@@ -1,0 +1,50 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import OpenConjectures.NumberTheory.OeisA271026.Statement
+public import OpenConjecturesTest.NumberTheory.FiniteSearch
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Data.Finset.Prod
+public import Mathlib.Data.Finset.Range
+
+@[expose] public section
+
+open OpenConjecturesTest.NumberTheory.FiniteSearch
+open OpenConjectures.NumberTheory.OeisA271026
+
+-- Source-aligned coordinate/count boundary; finite computation is not a conjecture proof.
+theorem OpenConjecturesTest.NumberTheory.OeisA271026.Meaning.boundaryCheck1 :
+  seventhQuarticCubicPentagonalRepresentationCount 0 = 1 := by
+  norm_num [seventhQuarticCubicPentagonalRepresentationCount, is_A271026_w_term,
+    A271026_unique_set, Finset.sum_range_succ, Finset.range_add_one, product_insert_left,
+    product_insert_right, Finset.singleton_product_singleton, Finset.filter_union,
+    Finset.filter_singleton, Finset.filter_insert, Int.sqrt]
+
+-- Source-aligned coordinate/count boundary; finite computation is not a conjecture proof.
+theorem OpenConjecturesTest.NumberTheory.OeisA271026.Meaning.boundaryCheck2 :
+  seventhQuarticCubicPentagonalRepresentationCount 1 = 4 := by
+  norm_num [seventhQuarticCubicPentagonalRepresentationCount, is_A271026_w_term,
+    A271026_unique_set, Finset.sum_range_succ, Finset.range_add_one, product_insert_left,
+    product_insert_right, Finset.singleton_product_singleton, Finset.filter_union,
+    Finset.filter_singleton, Finset.filter_insert, Int.sqrt]
+
+
+-- A nonunit value of the displayed source formula; this does not prove universality.
+set_option maxHeartbeats 4000000 in
+-- The explicit finite representation calculation needs additional simplification steps.
+theorem OpenConjecturesTest.NumberTheory.OeisA271026.Meaning.nonunitCount4 :
+    seventhQuarticCubicPentagonalRepresentationCount 4 = 4 := by
+  norm_num [seventhQuarticCubicPentagonalRepresentationCount, is_A271026_w_term,
+    A271026_unique_set, Finset.sum_range_succ, Finset.range_add_one, product_insert_left,
+    product_insert_right, Finset.singleton_product_singleton, Finset.filter_union,
+    Finset.filter_singleton, Finset.filter_insert, Int.sqrt]

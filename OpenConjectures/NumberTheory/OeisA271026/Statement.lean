@@ -1,0 +1,97 @@
+/-
+Copyright 2026 The Formal Conjectures Authors.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    https://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-/
+
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
+Meta's notice covers integration and adaptation changes only.
+The original upstream code retains its notices and license terms.
+Mathematical-source prose is comparison evidence kept separately.
+-/
+
+module
+
+public import Mathlib.Data.Finset.Defs
+public import Mathlib.Data.Finset.Range
+public import Mathlib.Data.Nat.Basic
+public import Mathlib.Data.Set.Defs
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+
+@[expose] public section
+
+/-!
+# Seventh, quartic, cubic and pentagonal sums
+
+This adapts the selected source statement and its necessary definition closure. Representation
+counts retain ordering, sign restrictions, exact coefficients and endpoints. Statements with
+finite verification bounds are not promoted as open targets.
+
+Closed propositions below denote unproved source targets. No proof or answer is supplied.
+Current status is qualified by the archived source; source allocation is not release approval.
+
+## Mathematical sources
+* http://math.scichina.com:8081/sciAe/EN/abstract/abstract517007.shtml
+* https://doi.org/10.4064/aa127-2-1
+* https://oeis.org/A271026
+* https://oeis.org/A271026/b271026.txt
+
+## Immutable code sources
+* https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_271026_conjecture_0.lean
+* https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_A271026_conjecture_i.lean
+* https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/271026_a5dfc857.lean
+* https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/271026_39e664b8.lean
+* https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/271026_a5dfc857.lean
+-/
+
+namespace OpenConjectures.NumberTheory.OeisA271026
+
+open Nat Int Finset
+
+/-- Discriminant test for an integral generalized pentagonal remainder. -/
+def is_A271026_w_term (R : ℕ) : Bool :=
+  (Nat.sqrt (24 * R + 1)) ^ 2 = 24 * R + 1
+
+/-- The displayed source representation count, using the indicated finite search bounds. -/
+def seventhQuarticCubicPentagonalRepresentationCount (n : ℕ) : ℕ :=
+  Finset.sum (Finset.range (n + 1)) fun x =>
+  if x^7 > n then 0 else
+  Finset.sum (Finset.range (n + 1)) fun y =>
+    if x^7 + y^4 > n then 0 else
+    Finset.sum (Finset.range (n + 1)) fun z =>
+      let S := x^7 + y^4 + z^3
+      if S > n then 0 else
+      let R := n - S
+      if is_A271026_w_term R then 1 else 0
+
+/-- The fifteen singleton-count values in the source mixed-power representation. -/
+def A271026_unique_set : Finset ℕ :=
+  {0, 47, 61, 62, 112, 175, 448, 573, 714, 1073, 1175, 1839, 2167, 8043, 13844}
+
+/-- An independent source clause over the displayed integer domain and hypotheses. -/
+def seventhQuarticCubicUniversality : Prop :=
+  ∀ n : ℕ, seventhQuarticCubicPentagonalRepresentationCount n > 0
+
+/-- The source singleton classification with its stated domain and exceptions. -/
+def seventhQuarticCubicSingletonClassification : Prop :=
+  ∀ n : ℕ, seventhQuarticCubicPentagonalRepresentationCount n = 1 ↔ n ∈ A271026_unique_set
+
+end OpenConjectures.NumberTheory.OeisA271026
