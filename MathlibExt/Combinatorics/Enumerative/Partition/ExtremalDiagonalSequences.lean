@@ -16,7 +16,6 @@ import Mathlib.Combinatorics.Enumerative.Partition.Glaisher
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.Range
 import Mathlib.Tactic.Ring
-import MathlibExt.Combinatorics.Enumerative.Partition.LitCellsIncreasing
 
 /-!
 # Diagonal sequences of the maximal and minimal partitions
@@ -80,8 +79,10 @@ particular it is constant on each diagonal class.
   Theorem 7.B.5 (https://doi.org/10.1007/978-0-387-68276-1).
 * Michael Neubauer and Harmony Vargas, *Diagonal Sequences of Integer Partitions*, INTEGERS 25
   (2025), Article A60, pp. 1–17, Proposition 3 (p. 6). The proof here uses the row-end count
-  `rowEnds_eq_sum_replicate` and the crossing lemma `mem_of_le_of_le` in this module, and
-  `rowLen_zero_eq_sup_parts` in `MathlibExt.Combinatorics.Enumerative.Partition.LitCellsIncreasing`.
+  `rowEnds_eq_sum_replicate` and the crossing lemma `mem_of_le_of_le` in this module. The private
+  `rowLen_zero_eq_sup_parts` here adapts the argument in
+  `litCellsIncreasing_generatingFunction.card_conjugate` from
+  `MathlibExt.Combinatorics.Enumerative.Partition.LitCellsIncreasing`.
 * The row-end construction reuses `rowEnds_bijOn` in this module,
   `MathlibExt.Combinatorics.Enumerative.Partition.ExtremalDiagonalSequences`, and follows the
   fixed-suffix step of `card_diagonalClass_filter_eq_ncard_freeWords` here.
@@ -1211,6 +1212,23 @@ private theorem rowEnds_eq_sum_replicate {n : ℕ} (p : Nat.Partition n) (q L : 
 private theorem colLen_zero_eq_card_parts {n : ℕ} (β : Nat.Partition n) :
     (ofPartition β).colLen 0 = β.parts.card := by
   rw [← length_rowLens, ← coe_rowLens, Multiset.coe_card]
+
+-- The first row is longest, with length zero for the empty diagram.
+private theorem rowLen_zero_eq_sup_parts {n : ℕ} (p : Nat.Partition n) :
+    (ofPartition p).rowLen 0 = p.parts.sup := by
+  let μ := ofPartition p
+  rw [← coe_rowLens p]
+  change μ.rowLen 0 = (μ.rowLens : Multiset ℕ).sup
+  apply le_antisymm
+  · by_cases h : 0 < μ.rowLen 0
+    · apply Multiset.le_sup
+      have hcol := mem_iff_lt_colLen.mp (mem_iff_lt_rowLen.mpr h)
+      exact List.mem_map.mpr ⟨0, List.mem_range.mpr hcol, rfl⟩
+    · exact (Nat.eq_zero_of_not_pos h).le.trans (Nat.zero_le _)
+  · apply Multiset.sup_le.mpr
+    intro b hb
+    obtain ⟨i, _, rfl⟩ := List.mem_map.mp (show b ∈ μ.rowLens from hb)
+    exact μ.rowLen_anti 0 i (Nat.zero_le i)
 
 private theorem le_card_parts_of_staircase {n : ℕ} {β : Nat.Partition n} {q : ℕ}
     (hq : ∀ j ∈ Icc 1 q, diagonalSequence β.parts j = j) : q ≤ β.parts.card := by
