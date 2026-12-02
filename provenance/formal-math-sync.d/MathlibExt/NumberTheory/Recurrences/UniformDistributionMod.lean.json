@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Recurrences/UniformDistributionMod.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b003ce2be5f112ca8d8c86ff2644a937aaf2ba7d908f4970fb56a791c9055357", "rationale": "Move the least-period and uniform-distribution interface and prove Bumby’s progression theorem, preserving the statements and docstrings."}
+  ]
+}
