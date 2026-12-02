@@ -8,9 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.Combinatorics.SimpleGraph.Finite
-public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.LinearAlgebra.Matrix.Symmetric
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Data.Fintype.Order
@@ -360,10 +360,10 @@ theorem one_le_remeetingTime (hnonneg : ∀ i j, 0 ≤ W i j) (hsymm : W.IsSymm)
 
 end effectiveDegree
 
-/-- **Simpson degree and number of neighbours** (Allen, Lippner and Nowak 2019, Eq. (1) and the
-text after it). Let `i` be a vertex whose edge weights `w_ij = W i j` are nonnegative and sum to
-`1`, let `κ_i = (∑_j w_ij²)⁻¹` be its Simpson degree, and let `k_i = #{j | 0 < w_ij}` be its
-number of neighbours. Then
+/-- **Simpson degree and number of neighbours** (Allen, Lippner and Nowak 2019, Results, "Model",
+Eq. (1) and the text after it). Let `i` be a vertex whose edge weights `w_ij = W i j` are
+nonnegative and sum to `1`, let `κ_i = (∑_j w_ij²)⁻¹` be its Simpson degree, and let
+`k_i = #{j | 0 < w_ij}` be its number of neighbours. Then
 
 * `κ_i⁻¹ = ∑_{j, l} [j = l] w_ij w_il` is the probability that two neighbours, drawn independently
   with probability `w_ij` each, coincide;
@@ -459,11 +459,12 @@ theorem sum_remeetingTime_eq_card_sq {W : Matrix V V ℝ} (hnonneg : ∀ i j, 0 
   exact ⟨hsum, by rw [effectiveDegree, hsum]⟩
 
 /-- **The effective degree lies between the extreme Simpson degrees** (Allen, Lippner and Nowak
-2019, p. 4). On a connected isothermal graph (weights `w_ij = w_ji ≥ 0` with `∑_j w_ij = 1` for
-every vertex `i`, whose edges of positive weight form a connected graph), the effective degree
-`κ̃ = (∑_i τ_i) / ∑_i τ_i κ_i⁻¹`, a weighted harmonic average of the Simpson degrees with positive
-weights `τ_i`, lies between the least and the greatest Simpson degree:
-`⨅ i, κ_i ≤ κ̃ ≤ ⨆ i, κ_i`. -/
+2019, Results, "Random isothermal graphs"). On a connected isothermal graph (weights
+`w_ij = w_ji ≥ 0` with `∑_j w_ij = 1` for every vertex `i`, whose edges of positive weight form a
+connected graph, so that there is a vertex), the effective degree `κ̃ = (∑_i τ_i) / ∑_i τ_i κ_i⁻¹`
+lies between the least and the greatest Simpson degree: `⨅ i, κ_i ≤ κ̃ ≤ ⨆ i, κ_i`. It is a
+weighted harmonic average of the Simpson degrees, whose weights, the remeeting times `τ_i`, are
+positive (`coalescenceTime_spec`). -/
 theorem effectiveDegree_mem_Icc {W : Matrix V V ℝ} (hnonneg : ∀ i j, 0 ≤ W i j)
     (hsymm : W.IsSymm) (hrow : ∀ i, ∑ j, W i j = 1)
     (hconn : (SimpleGraph.fromRel fun i j => 0 < W i j).Connected) :
@@ -504,10 +505,11 @@ theorem effectiveDegree_mem_Icc {W : Matrix V V ℝ} (hnonneg : ∀ i j, 0 ≤ W
           mul_le_mul_of_nonneg_left ((one_le_div (hκ i)).mpr h1) (hτ i).le
       _ = simpsonDegree W i₁ * (remeetingTime W i * (simpsonDegree W i)⁻¹) := by ring
 
-/-- **Effective degree of an unweighted regular graph** (Allen, Lippner and Nowak 2019, p. 3 and
-Fig. 2b). Let `G` be a connected `k`-regular simple graph on a finite vertex set, weighted
-isothermally: `w_ij = 1/k` when `i` and `j` are adjacent and `w_ij = 0` otherwise. Then every vertex
-has Simpson degree `κ_i = k`, and the effective degree is `κ̃ = k`. -/
+/-- **Effective degree of an unweighted regular graph** (Allen, Lippner and Nowak 2019, Results,
+"Condition for success", after Eq. (3), and Fig. 2b). Let `G` be a connected `k`-regular simple
+graph on a finite vertex set, weighted isothermally: `w_ij = 1/k` when `i` and `j` are adjacent and
+`w_ij = 0` otherwise. Then every vertex has Simpson degree `κ_i = k`, and the effective degree is
+`κ̃ = k`. -/
 theorem effectiveDegree_of_isRegularOfDegree (G : SimpleGraph V) [DecidableRel G.Adj] {k : ℕ}
     (hreg : G.IsRegularOfDegree k) (hconn : G.Connected) {W : Matrix V V ℝ}
     (hW : ∀ i j, W i j = if G.Adj i j then (k : ℝ)⁻¹ else 0) :
