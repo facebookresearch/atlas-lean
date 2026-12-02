@@ -5,6 +5,7 @@
 - [Stationary families of countable sets](is-stationary-omega.md)
 - [Closure points of a finitary function](closure-points.md)
 - [Closure points of a sequence of finitary functions](closure-points-seq.md)
+- [Membership in $P_\kappa(\lambda)$](membership-in-p-kappa-lambda.md)
 - [Closure points and clubs of countable subsets](closure-points-and-clubs-of-countable-su.md)
 - [Subsets of $\lambda$ of size less than $\kappa$](subsets-of-lambda-of-size-less-than-kapp.md)
 - [Club subset of $P_\kappa(\lambda)$](club-subset-of-p-kappa-lambda.md)

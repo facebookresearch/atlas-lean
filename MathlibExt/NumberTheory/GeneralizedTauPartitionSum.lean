@@ -12,6 +12,7 @@ public import Mathlib.Combinatorics.Enumerative.Partition.Basic
 public import MathlibExt.NumberTheory.GeneralizedTau
 import Mathlib.Combinatorics.Enumerative.Partition.GenFun
 import Mathlib.Data.Nat.Choose.Sum
+import Mathlib.Data.ZMod.Basic
 import Mathlib.RingTheory.PowerSeries.Expand
 import Mathlib.RingTheory.PowerSeries.WellKnown
 
@@ -22,13 +23,17 @@ For a positive natural number $k$ and a natural number $n$, both $\tau_k(n+1)$ a
 $\tau_{-k}(n+1)$ are sums over partitions of $n$, with one binomial weight per distinct part.
 For the positive exponent, any part with multiplicity greater than $k$ makes the weight vanish.
 For the negative exponent, the reciprocal Euler factors give the unrestricted weights.
-The empty partition contributes $1$ to both sums when $n=0$.
+The empty partition contributes $1$ to both sums when $n=0$. Modulo $2$, for $k\ge 1$,
+only the partitions in which every occupied part has an odd binomial weight contribute to
+$\tau_k(n+1)$, and each contributes $1$.
 
 ## References
 
 * S. Sriram and A. David Christopher, *Congruences Relating Regular Partition Functions, a
   Generalized Tau Function, and Partition Function Weighted Composition Sums*, INTEGERS 24 (2024),
-  Article A39, pp. 1–30, Theorem 1(a,b) (pp. 6–7, equations (5)–(6)).
+  Article A39, pp. 1–30, Theorem 1(a,b) (pp. 6–7, equations (5)–(6)) and
+  Theorem 2 (p. 7, equation (7)).
+  https://math.colgate.edu/~integers/y39/y39.pdf
 * Leonhard Euler, *Evolutio producti infiniti $(1-x)(1-x^2)(1-x^3)$ etc. in seriem simplicem*,
   Acta Academiae Scientiarum Imperialis Petropolitanae, vol. 1780, part I (1783), pp. 47–55;
   the pentagonal number theorem used in equation (1) of A39.
@@ -122,5 +127,60 @@ public theorem generalizedTau_succ_eq_partition_sum (k : ℕ) (hk : 0 < k) (n : 
     have hcoeff := congrArg (coeff n) hu.symm
     simpa only [coeff_mk, Nat.Partition.coeff_genFun, Finsupp.prod, Multiset.toFinsupp_support,
       Multiset.toFinsupp_apply, negWeight] using hcoeff
+
+/-- **Parity of the generalized tau function via part frequencies.** Let $k \ge 1$ and $n \ge 0$ be
+natural numbers, and let $A$ be the set of integers $a$ with $1 \le a \le k$ and $\binom{k}{a}$
+odd. Then $\tau_k(n + 1)$ is congruent modulo $2$ to the number of partitions of $n$ in which the
+number of times each part occurs lies in $A$.
+
+Source: S. Sriram and A. David Christopher, *Congruences Relating Regular Partition Functions, a
+Generalized Tau Function, and Partition Function Weighted Composition Sums*, INTEGERS 24 (2024),
+Article A39, Theorem 2 (`integers-2024-A39-thm-2`). -/
+public theorem generalizedTau_succ_modEq_card_frequency_two (k : ℕ) (hk : 0 < k) (n : ℕ) :
+    generalizedTau k (n + 1) ≡
+      ((Finset.univ.filter fun p : Nat.Partition n =>
+        ∀ i ∈ p.parts,
+          p.parts.count i ∈ (Finset.Icc 1 k).filter (fun a => Odd (k.choose a))).card : ℤ)
+      [ZMOD 2] := by
+  classical
+  let allowed := (Finset.Icc 1 k).filter fun a => Odd (k.choose a)
+  let good (p : Nat.Partition n) := ∀ a ∈ p.parts, p.parts.count a ∈ allowed
+  let bounded (p : Nat.Partition n) := ∀ a ∈ p.parts, p.parts.count a ≤ k
+  have hallowed (p : Nat.Partition n) {a : ℕ} (ha : a ∈ p.parts) :
+      p.parts.count a ∈ allowed ↔ Odd (k.choose (p.parts.count a)) := by
+    simp only [allowed, Finset.mem_filter, Finset.mem_Icc]
+    refine ⟨And.right, fun h => ⟨⟨Multiset.count_pos.mpr ha, ?_⟩, h⟩⟩
+    by_contra! hlt
+    simp only [Nat.choose_eq_zero_of_lt hlt, Nat.not_odd_zero] at h
+  -- In characteristic two each partition weight is the indicator of admissibility.
+  have hweight (p : Nat.Partition n) :
+      (∏ a ∈ p.parts.toFinset, (k.choose (p.parts.count a) : ZMod 2)) =
+        if good p then 1 else 0 := by
+    by_cases hp : good p
+    · rw [ite_eq_left hp]
+      refine Finset.prod_eq_one fun a ha => ZMod.natCast_eq_one_iff_odd.mpr ?_
+      have hamem := Multiset.mem_toFinset.mp ha
+      exact (hallowed p hamem).mp (hp a hamem)
+    · rw [ite_eq_right hp]
+      obtain ⟨a, ha⟩ := not_forall.mp hp
+      obtain ⟨hamem, hbad⟩ := not_forall.mp ha
+      refine Finset.prod_eq_zero (Multiset.mem_toFinset.mpr hamem) ?_
+      have hnot := mt (hallowed p hamem).mpr hbad
+      simpa only [← ZMod.natCast_ne_zero_iff_odd, not_not] using hnot
+  have hf : (Finset.univ.filter bounded).filter good = Finset.univ.filter good := by
+    ext p
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+    exact ⟨And.right, fun hp => ⟨fun a ha =>
+      (Finset.mem_Icc.mp (Finset.mem_filter.mp (hp a ha)).1).2, hp⟩⟩
+  have hneg : (-1 : ZMod 2) = 1 := by decide
+  apply (ZMod.intCast_eq_intCast_iff _ _ 2).mp
+  rw [(generalizedTau_succ_eq_partition_sum k hk n).1]
+  simp only [Int.cast_sum, Int.cast_prod, Int.cast_mul, Int.cast_pow, Int.cast_neg,
+    Int.cast_one, Int.cast_natCast, hneg, one_pow, one_mul, hweight]
+  rw [← Finset.sum_filter]
+  change (∑ _ ∈ (Finset.univ.filter bounded).filter good, (1 : ZMod 2)) =
+    ((Finset.univ.filter good).card : ZMod 2)
+  rw [hf]
+  simp
 
 end MetaMathlibExt
