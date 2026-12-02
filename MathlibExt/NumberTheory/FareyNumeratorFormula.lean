@@ -78,7 +78,12 @@ private theorem sum_moebius_div_eq (h n : ℕ) :
   rw [hquot]
   ring
 
-private theorem card_coprime_Ioc_mul_lower (h n k : ℕ) (hh : 0 < h) (hkn : k * h ≤ n) :
+/-- **Coprime count above a multiple.** For `0 < h` and `k * h ≤ n`, the number of integers
+`b` coprime to `h` with `k * h < b ≤ n` equals
+`n * φ(h) / h - k * φ(h) - ∑_{d ∣ h} μ(d) * ((n mod d) / d)`, where `φ` is Euler's totient
+function and `μ` the Möbius function; the term `k * φ(h)` counts the first `k` complete
+blocks. -/
+public theorem card_coprime_Ioc_mul_lower (h n k : ℕ) (hh : 0 < h) (hkn : k * h ≤ n) :
     (((Ioc (k * h) n).filter h.Coprime).card : ℚ) =
       (n : ℚ) * Nat.totient h / h - (k : ℚ) * Nat.totient h -
         ∑ d ∈ h.divisors, (moebius d : ℚ) * ((n % d : ℚ) / d) := by
