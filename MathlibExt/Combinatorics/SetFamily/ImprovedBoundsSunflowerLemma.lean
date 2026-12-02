@@ -48,7 +48,8 @@ Choose `K` maximising `#{A ∈ F | K ⊆ A} · κ ^ |K|` with `κ = 128 r (⌊lo
 `|K| < w`, the link `{A \ K | K ⊆ A ∈ F}` has more than `κ` members, and maximality makes it
 relatively `κ`-spread; dropping the empty petal costs a factor `2`, so the nonempty petals are
 relatively `κ / 2`-spread. `SetFamily.exists_pairwiseDisjoint_of_isRelSpread` gives `r` pairwise
-disjoint petals, and adding `K` back gives a sunflower with kernel `K`.
+disjoint petals, and adding `K` back gives a sunflower with kernel `K`. A family over an infinite
+ground type is first moved to the finite union of its members.
 
 ## References
 
@@ -101,14 +102,8 @@ private lemma exists_link (F : Finset (Finset α)) {w κ : ℕ} (hκ : 1 ≤ κ)
     rw [card_union_of_disjoint hT.symm, pow_add, ← mul_assoc] at h
     exact Nat.le_of_mul_le_mul_right (by simpa [mul_right_comm] using h) (pow_pos hκpos _)
 
-/-- **A sunflower bound of order `(r log w) ^ w`.** Let `F` be a finite family of finite subsets
-of a finite type, each with at most `w` elements. If `F` has more than
-`(128 r (⌊log₂ w⌋ + 1)) ^ w` members, then `F` contains a sunflower with `r` petals: a subfamily
-`S ⊆ F` with `|S| = r` whose pairwise intersections are all equal.
-
-The bound has the form of T. Bell, S. Chueluecha and L. Warnke, *Note on sunflowers*, Discrete
-Math. 344 (2021), Theorem 1, which concerns sets of size exactly `w`. -/
-public theorem exists_isDeltaSystem_of_log_pow_lt_card (r w : ℕ) (F : Finset (Finset α))
+/-- The case of a finite ground type of `exists_isDeltaSystem_of_log_pow_lt_card`. -/
+private lemma exists_isDeltaSystem_of_finite (r w : ℕ) (F : Finset (Finset α))
     (hF : ∀ A ∈ F, #A ≤ w) (hcard : (128 * r * (Nat.log 2 w + 1)) ^ w < #F) :
     ∃ S ⊆ F, #S = r ∧ IsDeltaSystem S := by
   rcases Nat.eq_zero_or_pos r with rfl | hr
@@ -221,6 +216,49 @@ public theorem exists_isDeltaSystem_of_log_pow_lt_card (r w : ℕ) (F : Finset (
       simp only [mem_inter, mem_union]
       tauto
     rw [this, disjoint_iff_inter_eq_empty.1 hd, empty_union]
+
+omit [Finite α] in
+/-- **A sunflower bound of order `(r log w) ^ w`.** Let `F` be a finite family of finite sets,
+each with at most `w` elements. If `F` has more than
+`(128 r (⌊log₂ w⌋ + 1)) ^ w` members, then `F` contains a sunflower with `r` petals: a subfamily
+`S ⊆ F` with `|S| = r` whose pairwise intersections are all equal.
+
+The bound has the form of T. Bell, S. Chueluecha and L. Warnke, *Note on sunflowers*, Discrete
+Math. 344 (2021), Theorem 1, which concerns sets of size exactly `w`. -/
+public theorem exists_isDeltaSystem_of_log_pow_lt_card (r w : ℕ) (F : Finset (Finset α))
+    (hF : ∀ A ∈ F, #A ≤ w) (hcard : (128 * r * (Nat.log 2 w + 1)) ^ w < #F) :
+    ∃ S ⊆ F, #S = r ∧ IsDeltaSystem S := by
+  set U := F.biUnion id
+  let e : Finset U ↪ Finset α := ⟨fun B => B.map (Function.Embedding.subtype _),
+    Finset.map_injective _⟩
+  set F' : Finset (Finset U) := univ.filter fun B => e B ∈ F
+  have hmap : F'.map e = F := by
+    ext A
+    simp only [mem_map, F', mem_filter, mem_univ, true_and]
+    constructor
+    · rintro ⟨B, hB, rfl⟩
+      exact hB
+    · intro hA
+      have h : e (A.subtype (· ∈ U)) = A := by
+        simp only [e, Function.Embedding.coeFn_mk]
+        rw [subtype_map_of_mem (s := A) (p := fun x => x ∈ U) fun x hx =>
+          mem_biUnion.2 ⟨A, hA, hx⟩]
+      exact ⟨_, by rw [h]; exact hA, h⟩
+  have hF' : ∀ B ∈ F', #B ≤ w := fun B hB => by
+    have := hF (e B) (mem_filter.1 hB).2
+    simpa [e] using this
+  have hcard' : (128 * r * (Nat.log 2 w + 1)) ^ w < #F' := by
+    rwa [← card_map e, hmap]
+  obtain ⟨S', hS'F, hS', Y, hY⟩ := exists_isDeltaSystem_of_finite r w F' hF' hcard'
+  refine ⟨S'.map e, ?_, by rw [card_map, hS'], Y.map (Function.Embedding.subtype _), ?_⟩
+  · rw [← hmap]
+    exact map_subset_map.2 hS'F
+  · intro A hA B hB hAB
+    obtain ⟨A', hA', rfl⟩ := mem_map.1 hA
+    obtain ⟨B', hB', rfl⟩ := mem_map.1 hB
+    have hne : A' ≠ B' := fun h => hAB (h ▸ rfl)
+    simp only [e, Function.Embedding.coeFn_mk]
+    rw [← map_inter, hY A' hA' B' hB' hne]
 
 end MathlibExt.Combinatorics.SetFamily.SunflowerLemma
 
