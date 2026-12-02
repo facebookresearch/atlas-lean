@@ -51,7 +51,7 @@ larger of the two counts; it is not functional. -/
 def maxCount : MeasureAutomaton .sum Letter e (Fin 4) where
   init := 0
   final := {3}
-  trans := {(0, a, 1), (0, b, 1), (1, a, 1), (1, b, 1), (1, e, 3),
+  trans := {(0, e, 3), (0, a, 1), (0, b, 1), (1, a, 1), (1, b, 1), (1, e, 3),
             (0, a, 2), (0, b, 2), (2, a, 2), (2, b, 2), (2, e, 3)}
   weight t := countWeight t.1
   source_not_final := by decide
@@ -77,8 +77,10 @@ example : maxCount.quantLang [a, b] = ⊥ := by decide +kernel
 /-- A terminal symbol before the end makes a word undefined. -/
 example : maxCount.quantLang [a, e, a, e] = ⊥ := by decide +kernel
 
-/-- No transition reads the terminal symbol from the initial state. -/
-example : maxCount.quantLang [e] = ⊥ := by decide +kernel
+/-- Figure 1 includes a zero-weight terminal edge directly from the initial to the final state.
+The word with no payload is accepted, unlike the empty word with no terminal transition. -/
+example : maxCount.runValues [e] = {0} := by decide +kernel
+example : maxCount.quantLang [e] = ((0 : ℚ) : WithBot ℚ) := by decide +kernel
 
 /-- Undefined lies below every rational. -/
 example : maxCount.quantLang [a, b] < ((-5 : ℚ) : WithBot ℚ) := by decide +kernel
