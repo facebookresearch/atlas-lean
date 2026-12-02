@@ -7,4 +7,4 @@ This resolves [Erdős Problem 292 (largest denominators of Egyptian fractions fo
 ## Sources
 
 - T. F. Bloom, Erdős Problems, Problem #292, https://www.erdosproblems.com/292.
-- G. Martin, Denser Egyptian fractions, Acta Arith. (2000), 231–260.
+- G. Martin, Denser Egyptian fractions, Acta Arith. 95 (2000), 231–260, Theorem 3 with r = 1 (the integers that are not largest denominators have density zero).
