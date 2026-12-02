@@ -26,5 +26,3 @@ Transmission and within-host models under treatment and vaccination: competition
 - [Virus and CTL response on multi-epitope networks](virus-and-ctl-response-on-multi-epitope-networks/README.md)
 - [Within-host hepatitis C dynamics with hepatocyte proliferation](within-host-hepatitis-c-dynamics-with-hepatocyte-proliferation/README.md)
 - [Waning and boosting of immune status](waning-and-boosting-of-immune-status/README.md)
-- [CTL-response viral model with distributed delays](ctl-response-viral-model-with-distributed-delays/README.md)
-- [Within-host HIV model with homeostatic proliferation](within-host-hiv-model-with-homeostatic-proliferation/README.md)
