@@ -1522,6 +1522,63 @@ private theorem existsUnique_distinct_in_diagonalClass {n : ℕ} (p : Nat.Partit
 
 end card_diagonalClass_eq_prod_choose
 
+open card_diagonalClass_eq_prod_choose in
+/-- **Counting vn-arrangements of a multiset.** Let $t$ be a natural number, let $b_0, b_1, \dots$
+be natural numbers, and let $M$ be the multiset of integers containing $b_i$ copies of $i$ for
+each $0 \le i \le t$, so that $M$ has $m = b_0 + \dots + b_t$ elements. Then the number of
+vn-arrangements of $M$, that is, orderings $(v_1, \dots, v_m)$ of $M$ with $v_{j+1} - v_j \le 1$
+for all $j$, is $\prod_{i=0}^{t-1} \binom{b_i + b_{i+1}}{b_i}$.
+
+Zero multiplicities are allowed. When $t = 0$, the multiset has only copies of zero and
+has one arrangement, even when it is empty; the product is then empty and equals $1$.
+
+Source: Michael Neubauer and Harmony Vargas, *Diagonal Sequences of Integer Partitions*,
+INTEGERS 25 (2025), Article A60, Proposition 6. -/
+public theorem vnArrangementCount_one_eq_prod (t : ℕ) (b : ℕ → ℕ) :
+    vnArrangementCount 1 (∑ i ∈ Finset.range (t + 1), Multiset.replicate (b i) (i : ℤ)) =
+      ∏ i ∈ Finset.range t, (b i + b (i + 1)).choose (b i) := by
+  have hcount := ncard_freeWords t 0 b
+  rw [zero_add, ← Nat.range_succ_eq_Icc_zero, Nat.Ico_zero_eq_range] at hcount
+  rw [vnArrangementCount, ← hcount]
+  symm
+  let M : Multiset ℕ := ∑ i ∈ Finset.range (t + 1), Multiset.replicate (b i) i
+  let N : Multiset ℤ := ∑ i ∈ Finset.range (t + 1), Multiset.replicate (b i) (i : ℤ)
+  change (freeWords M).ncard =
+    Set.ncard {w : List ℤ | (w : Multiset ℤ) = N ∧ w.IsChain fun x y => y - x ≤ (1 : ℤ)}
+  have hmap : M.map (fun x : ℕ => (x : ℤ)) = N := by
+    change Multiset.mapAddMonoidHom (fun x : ℕ => (x : ℤ))
+      (∑ i ∈ Finset.range (t + 1), Multiset.replicate (b i) i) = N
+    rw [map_sum]
+    exact Finset.sum_congr rfl fun i _ => Multiset.map_replicate _ (b i) i
+  have hinj : Function.Injective (fun x : ℕ => (x : ℤ)) := fun _ _ h => Int.ofNat.inj h
+  have hchain (w : List ℕ) :
+      (w.map fun x : ℕ => (x : ℤ)).IsChain (fun x y => y - x ≤ (1 : ℤ)) ↔ Vn w := by
+    rw [List.isChain_map]
+    exact List.IsChain.iff fun x y => by omega
+  apply Set.ncard_congr (fun w _ => w.map fun x : ℕ => (x : ℤ))
+  · rintro w ⟨hw, hc⟩
+    refine ⟨?_, (hchain w).mpr hc⟩
+    rw [← Multiset.map_coe, hw, hmap]
+  · intro u v _ _ h
+    exact (List.map_injective_iff.mpr hinj) h
+  · rintro w ⟨hw, hc⟩
+    -- Every letter comes from a replicate of an index, so `Int.toNat` loses no information.
+    have hnonneg (x : ℤ) (hx : x ∈ w) : 0 ≤ x := by
+      have hxN : x ∈ N := hw ▸ Multiset.mem_coe.mpr hx
+      obtain ⟨i, _, hi⟩ := Multiset.mem_sum.mp hxN
+      rw [Multiset.eq_of_mem_replicate hi]
+      exact Int.natCast_nonneg i
+    have hcast : (w.map Int.toNat).map (fun x : ℕ => (x : ℤ)) = w := by
+      rw [List.map_map]
+      calc
+        _ = w.map id := List.map_congr_left fun x hx => Int.toNat_of_nonneg (hnonneg x hx)
+        _ = w := List.map_id w
+    refine ⟨w.map Int.toNat, ⟨?_, ?_⟩, hcast⟩
+    · apply Multiset.map_injective hinj
+      rw [Multiset.map_coe, hcast, hw, hmap]
+    · apply (hchain _).mp
+      rwa [hcast]
+
 open Finset YoungDiagram diagonalSequence_max_eq_min_and_multiset
   card_diagonalClass_eq_prod_choose in
 /-- **The largest part of a partition with given diagonal sequence.** Let $\alpha$ be a partition
