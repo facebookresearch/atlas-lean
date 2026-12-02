@@ -131,21 +131,6 @@ public theorem_wanted runLengthTransform_choose_eight_mul_sub_period_three (n : 
     ((∑ k ∈ Finset.range (n + 1), ((8 * k - 2 * n).choose (n + k) * n.choose k) % 2 : ℕ) : ℤ) =
       runLengthTransform (fun i => if i % 3 = 2 then 0 else 1) n
 
-
-/-- **Binomial parity sums detect run length divisibility.** For all natural numbers $m$ and $n$,
-the sum
-$$\sum_{k=0}^{n} \left( \binom{2^m k}{n + k} \binom{n}{k} \bmod 2 \right)$$
-equals $1$ if every maximal run of $1$s in the binary expansion of $n$ has length divisible by
-$m$, and $0$ otherwise.
-
-The paper takes $m \ge 2$; the statement holds for every $m$.
-
-Source: Narad Rampersad and Max Wiebe, *Sums of Products of Binomial Coefficients Mod 2 and
-2-Regular Sequences*, INTEGERS 24 (2024), Article A73, Theorem 16. -/
-public theorem_wanted sum_choose_two_pow_mul_mod_two_eq (m n : ℕ) :
-    ∑ k ∈ Finset.range (n + 1), ((2 ^ m * k).choose (n + k) * n.choose k) % 2 =
-      if ∀ ℓ ∈ binaryRunLengths n, m ∣ ℓ then 1 else 0
-
 end
 
 end MetaMathlibExt
