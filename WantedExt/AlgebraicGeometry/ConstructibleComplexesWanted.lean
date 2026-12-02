@@ -24,7 +24,7 @@ and derived functors; the cokernel statement for local systems
 and the kernel statement for local systems (`localSystem_kernel`) is proved in
 `MathlibExt.AlgebraicGeometry.ConstructibleComplexesLocalSystemKernel`.
 The perverse t-structure is not requested here.
-The theorem `constructible_scalarExtension` is proved in
+The theorems `scalarExtension_localSystem` and `constructible_scalarExtension` are proved in
 `MathlibExt.AlgebraicGeometry.ConstructibleComplexesConstructibleScalarExtension`.
 Sources: Dimca, *Sheaves in Topology*, Chapters 2–4; de Cataldo–Migliorini,
 https://arxiv.org/abs/0712.0349, §1.5.
