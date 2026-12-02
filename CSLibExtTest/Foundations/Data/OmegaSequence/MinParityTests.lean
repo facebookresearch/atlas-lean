@@ -62,7 +62,7 @@ theorem oneThenThreeTwo_minParity : ∃ n, Even n ∧ IsLeast (infOcc oneThenThr
   ⟨2, even_two, (frequently_oneThenThreeTwo_iff 2).mpr (Or.inl rfl), fun m hm => by
     rcases (frequently_oneThenThreeTwo_iff m).mp hm with rfl | rfl <;> omega⟩
 
-/-- The max-parity condition of the sequence itself is odd: `3` is the largest value occurring
+/-- The sequence itself satisfies the odd max-parity condition: `3` is the largest value occurring
 infinitely often. -/
 example : ParityOdd oneThenThreeTwo :=
   ⟨3, ⟨1, rfl⟩, (frequently_oneThenThreeTwo_iff 3).mpr (Or.inr rfl), fun m hm => by
@@ -136,8 +136,8 @@ theorem parityEven_const_iff (c : ℕ) : ParityEven (const c) ↔ Even c := by
     fun h => ⟨c, h, isGreatest_singleton⟩⟩
 
 /-- Without `ps k ≤ D` the equivalence fails: the constant sequence `1` does not satisfy the even
-min-parity condition, but with `D = 0` its truncated reversal `0 - 1 = 0, 0, ...` satisfies the
-even max-parity condition. -/
+min-parity condition, but with `D = 0` its reversal is the constant sequence `0 - 1 = 0`, which
+satisfies the even max-parity condition. -/
 example :
     ¬ ((∃ n, Even n ∧ IsLeast (infOcc (const 1)) n) ↔ ParityEven ((const 1).map (0 - ·))) := by
   rw [map_const, minParity_const_iff, parityEven_const_iff]

@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Foundations.Data.OmegaSequence.Parity
-import Mathlib.Order.Bounds.Image
 
 /-!
 # The min-parity condition and reversed priorities
@@ -42,8 +41,6 @@ The subtraction `D - ps k` is truncated subtraction of natural numbers; under th
 
 namespace Cslib.ωSequence
 
-open Filter
-
 variable {ps : ωSequence ℕ}
 
 theorem exists_isLeast_infOcc {d : ℕ} (hb : ∀ k, ps k ≤ d) : ∃ n ≤ d, IsLeast (infOcc ps) n := by
@@ -66,14 +63,13 @@ theorem infOcc_map_sub {D : ℕ} (hb : ∀ k, ps k ≤ D) :
     exact hn.mono fun j hj => by rw [hj]
 
 /-- **Reversing priorities exchanges the min-parity and max-parity conditions.** Let
-$(p_k)_{k \in \mathbb{N}}$ be a sequence of natural numbers with $p_k \le d$ for every $k$, and let
-$D \ge d$ be even. The sequence satisfies the *even min-parity condition* if there is an even $n$
-that is the least value occurring infinitely often in $(p_k)$. Then $(p_k)$ satisfies the even
-min-parity condition if and only if the sequence $(D - p_k)_{k \in \mathbb{N}}$ satisfies the even
-max-parity condition.
+$d \in \mathbb{N}$, let $(p_k)_{k \in \mathbb{N}}$ be a sequence of natural numbers with $p_k \le d$
+for every $k$, and let $D \ge d$ be an even natural number. The sequence satisfies the *even
+min-parity condition* if there is an even $n$ that is the least value occurring infinitely often
+in $(p_k)$. Then $(p_k)$ satisfies the even min-parity condition if and only if the sequence
+$(D - p_k)_{k \in \mathbb{N}}$ satisfies the even max-parity condition.
 
-Each $D - p_k$ is a difference of natural numbers with $p_k \le D$, so the truncated subtraction
-of natural numbers does not truncate.
+Since $p_k \le d \le D$, the natural-number subtraction $D - p_k$ does not truncate.
 
 Source: M. Jurdziński, "Small progress measures for solving parity games", STACS 2000, LNCS 1770,
 Springer, 2000, Section 1 (the min-parity convention). -/
