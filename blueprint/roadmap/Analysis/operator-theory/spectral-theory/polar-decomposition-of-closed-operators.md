@@ -8,8 +8,9 @@ There is a unique bounded partial isometry $U:H\to K$ with initial space $(\ker 
 
 ## Depends on
 
-- [Densely defined operators and adjoints](densely-defined-hilbert-operators-and-adjoints.md)
-- [Unbounded spectral resolution and calculus](unbounded-spectral-resolution-and-calculus.md)
+- [Closedness of a partial linear map](partial-hilbert-operators/closed-partial-linear-map.md)
+- [The adjoint of a partial linear map](partial-hilbert-operators/adjoint-of-a-partial-linear-map.md)
+- [Unbounded self-adjoint spectral theory](unbounded-self-adjoint-and-trace-class-operators.md)
 
 ## Proof depends on
 
@@ -24,3 +25,4 @@ Use the closed form $x\mapsto\|Tx\|^2$. For two Hilbert spaces, pass to the bloc
 
 - Michael Reed and Barry Simon, *Methods of Modern Mathematical Physics I: Functional Analysis*, revised and enlarged edition, Academic Press, 1980.
 - John B. Conway, *A Course in Functional Analysis*, second edition, Springer, 1990.
+- Tarcsay and Sebestyén, *Complex Analysis and Operator Theory* 19 (2025), article 178, Corollary 2.7, with G. Teschl, *Mathematical Methods in Quantum Mechanics*, Problem 3.11 (the two-space polar identities).

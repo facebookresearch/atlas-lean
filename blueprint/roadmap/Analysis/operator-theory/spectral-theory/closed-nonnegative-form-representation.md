@@ -12,8 +12,9 @@ The operator and the form need not be bounded. The density and closedness hypoth
 
 ## Depends on
 
-- [Densely defined operators and adjoints](densely-defined-hilbert-operators-and-adjoints.md)
-- [Unbounded spectral resolution and calculus](unbounded-spectral-resolution-and-calculus.md)
+- [Closedness of a partial linear map](partial-hilbert-operators/closed-partial-linear-map.md)
+- [The adjoint of a partial linear map](partial-hilbert-operators/adjoint-of-a-partial-linear-map.md)
+- [Unbounded self-adjoint spectral theory](unbounded-self-adjoint-and-trace-class-operators.md)
 
 ## Proof depends on
 
@@ -25,3 +26,4 @@ The operator and the form need not be bounded. The density and closedness hypoth
 
 - Michael Reed and Barry Simon, *Methods of Modern Mathematical Physics I: Functional Analysis*, revised and enlarged edition, Academic Press, 1980.
 - John B. Conway, *A Course in Functional Analysis*, second edition, Springer, 1990.
+- Tarcsay and Sebestyén, *Complex Analysis and Operator Theory* 19 (2025), article 178, Corollary 2.7 (closed nonnegative forms on an arbitrary Hilbert space).

@@ -9,7 +9,7 @@ The function $f$ may be unbounded. No nonzero or finite-dimensional hypothesis i
 ## Depends on
 
 - [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
-- [Densely defined Hilbert operators and adjoints](densely-defined-hilbert-operators-and-adjoints.md)
+- [The adjoint of a partial linear map](partial-hilbert-operators/adjoint-of-a-partial-linear-map.md)
 
 ## Proof depends on
 
@@ -21,5 +21,7 @@ The resolvent $R=(A+iI)^{-1}$ of $A$ is an everywhere-defined bounded normal ope
 
 ## Sources
 
-- Michael Reed and Barry Simon, *Methods of Modern Mathematical Physics I: Functional Analysis*, revised and enlarged edition, Academic Press, 1980.
+- Michael Reed and Barry Simon, *Methods of Modern Mathematical Physics I: Functional Analysis*, revised and enlarged edition, Academic Press, 1980. §VIII.3, Theorem VIII.4.
 - John B. Conway, *A Course in Functional Analysis*, second edition, Springer, 1990.
+- G. Teschl, *Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*, §3.1, Lemma 3.4 and Theorem 3.7 (the resolvent and separable multiplication representation).
+- Benedikter, course notes, §3.1 (the separable multiplication representation).

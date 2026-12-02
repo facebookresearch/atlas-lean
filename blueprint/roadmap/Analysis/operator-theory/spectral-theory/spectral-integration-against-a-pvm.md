@@ -26,3 +26,4 @@ Let $g_n=g\,1_{\{|g|\le n\}}$. On $D_g$ define $g(P)y$ as the norm limit of $g_n
 
 - Michael Reed and Barry Simon, *Methods of Modern Mathematical Physics I: Functional Analysis*, revised and enlarged edition, Academic Press, 1980.
 - John B. Conway, *A Course in Functional Analysis*, second edition, Springer, 1990.
+- G. Teschl, *Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*, §§2.2 and 3.1, Theorem 3.1 (spectral integration).

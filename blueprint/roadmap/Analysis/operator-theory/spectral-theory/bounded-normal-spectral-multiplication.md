@@ -25,3 +25,4 @@ Use the commuting self-adjoint real and imaginary parts and their joint spectral
 
 - Michael Reed and Barry Simon, *Methods of Modern Mathematical Physics I: Functional Analysis*, revised and enlarged edition, Academic Press, 1980.
 - John B. Conway, *A Course in Functional Analysis*, second edition, Springer, 1990.
+- C. Remling, course notes, Theorem 10.7 (the bounded-normal multiplication representation).

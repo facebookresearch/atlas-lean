@@ -16,26 +16,15 @@ Density makes $z$ unique; define $T^*y=z$ on this domain. The adjoint need not h
 
 - [Cauchy–Schwarz](../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
 
-## Counterparts in Mathlib and ATLAS
+## Definitions
 
-`LinearPMap` represents a linear map on a specified submodule. Its graph is
-`LinearPMap.graph`, and `LinearPMap.IsClosed` means that this graph is closed
-in the product topology. For complete $H$, `LinearPMap.adjoint` has domain
-consisting of $y$ for which $x\mapsto\langle y,Tx\rangle$ is continuous on $D(T)$.
-When $D(T)$ is dense, Hilbert-space Riesz representation identifies this with
-exactly the domain above and gives the same adjoint values. When the domain
-is not dense, Mathlib retains this continuity domain but assigns the zero
-map on it; that junk case is not the densely defined adjoint described above.
+- [The adjoint of a partial linear map](partial-hilbert-operators/adjoint-of-a-partial-linear-map.md) gives its full domain and its values for dense and non-dense domains.
+- [Closedness of a partial linear map](partial-hilbert-operators/closed-partial-linear-map.md) is closedness of the graph in the product topology.
 
-For an operator on $H$, `LinearPMap.isSelfAdjoint_def` states self-adjointness
-as $A\dagger=A$, equality of both domains and values. ATLAS's
-`LinearPMap.naturalComp` has domain exactly
-$\{x\in D(B):Bx\in D(A)\}$, with that equivalence given by
-`LinearPMap.mem_domain_naturalComp`. These counterparts supply the existing
-objects and their domain conventions; no single declaration is claimed to
-state this whole overview.
+The natural composition of $A$ and $B$ has domain $\{x\in D(B):Bx\in D(A)\}$. Its precise counterparts are recorded in this overview's annotation.
 
 ## Sources
 
 - Michael Reed and Barry Simon, *Methods of Modern Mathematical Physics I: Functional Analysis*, revised and enlarged edition, Academic Press, 1980.
 - John B. Conway, *A Course in Functional Analysis*, second edition, Springer, 1990.
+- G. Teschl, *Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*, §§2.2 and 3.1, Theorem 3.1 (operator and spectral definitions).
