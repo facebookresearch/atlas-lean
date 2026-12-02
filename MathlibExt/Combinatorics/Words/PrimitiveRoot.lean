@@ -149,10 +149,13 @@ copies of $v$, the power used by `MetaMathlibExt.IsPrimitiveWord`.
    and $i = j$.
 
 So the primitive word $R$ of item 1 is unique, and so is the exponent $k$: $R$ is the primitive
-root of $W$. That every nonempty word has a unique primitive root is Theorem 2.3 of Aleksi Saarela,
-*Systems of word equations, polynomials and linear algebra: A new approach*, European Journal of
-Combinatorics 47 (2015) (arXiv:1401.7498v1), and Theorem 1, item 2, of Aleksi Saarela, *Hardness
-Results for Constant-Free Pattern Languages and Word Equations*, ICALP 2020. -/
+root of $W$.
+
+Source: Aleksi Saarela, *Systems of word equations, polynomials and linear algebra: A new
+approach*, European Journal of Combinatorics 47 (2015), 1–14 (arXiv:1401.7498v1), Theorem 2.3.
+
+Source: Aleksi Saarela, *Hardness Results for Constant-Free Pattern Languages and Word Equations*,
+ICALP 2020, LIPIcs 168, Article 140, Theorem 1, item 2. -/
 theorem exists_isPrimitiveWord_and_unique :
     (∀ W : List α, W ≠ [] →
       ∃ (R : List α) (k : ℕ), IsPrimitiveWord R ∧ 1 ≤ k ∧ (replicate k R).flatten = W) ∧
