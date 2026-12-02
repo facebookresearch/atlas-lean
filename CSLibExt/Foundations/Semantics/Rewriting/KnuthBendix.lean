@@ -7,7 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import CSLibExt.Computability.Decidability.StringRewriting
 public import CSLibExt.Foundations.Semantics.Rewriting.Confluence
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.Algebra.Order.BigOperators.Group.List
@@ -21,7 +20,8 @@ public import Mathlib.Tactic.Linarith
 
 A string rewriting system over an alphabet `α` is a set `R` of rules `(l, r)` of words; a step
 replaces one occurrence of a left side `l` in a word by its right side `r` (`Step`). For a
-finite list of rules this is `Cslib.Decidability.Rewriting.Step` (`step_setOf_mem_iff`).
+finite list of rules it is the one-step relation `Cslib.Decidability.Rewriting.Step`, as
+`CSLibExtTest` checks.
 
 * `WeightedLexGT ω r` compares words by their total weight `Σ ω`, and words of equal weight
   lexicographically by a relation `r` on letters. For a finite alphabet, positive weights and a
@@ -83,16 +83,6 @@ inductive Step (R : Set (List α × List α)) : List α → List α → Prop
   | mk {l r : List α} (x y : List α) : (l, r) ∈ R → Step R (x ++ l ++ y) (x ++ r ++ y)
 
 variable {R : Set (List α × List α)}
-
--- For a finite list of rules, `Step` is the one-step relation of
--- `Cslib.Decidability.Rewriting`.
-theorem step_setOf_mem_iff (L : List (List α × List α)) {u v : List α} :
-    Step {p | p ∈ L} u v ↔ Decidability.Rewriting.Step L u v := by
-  constructor
-  · rintro ⟨x, y, h⟩
-    exact .mk x y h
-  · rintro ⟨x, y, h⟩
-    exact .mk x y h
 
 theorem step_iff {u v : List α} :
     Step R u v ↔ ∃ x l r y, (l, r) ∈ R ∧ u = x ++ l ++ y ∧ v = x ++ r ++ y := by

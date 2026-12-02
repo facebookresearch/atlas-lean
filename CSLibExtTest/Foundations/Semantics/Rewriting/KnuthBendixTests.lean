@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import CSLibExt.Computability.Decidability.StringRewriting
 public import CSLibExt.Foundations.Semantics.Rewriting.KnuthBendix
 
 @[expose] public section
@@ -107,6 +108,15 @@ example : KnuthBendixStep (WeightedLexGT (fun a : Fin 5 => if a = 1 then (2 : �
 
 /-- For a finite list of rules, `Step` is the one-step relation of
 `Cslib.Decidability.Rewriting`. -/
+theorem step_setOf_mem_iff {α : Type*} (L : List (List α × List α)) {u v : List α} :
+    Step {p | p ∈ L} u v ↔ Cslib.Decidability.Rewriting.Step L u v := by
+  constructor
+  · rintro ⟨x, y, h⟩
+    exact .mk x y h
+  · rintro ⟨x, y, h⟩
+    exact .mk x y h
+
+/-- For instance, with the one rule `0 → 1` over `ℕ`. -/
 example : Step {p | p ∈ [([0], [1])]} ([0] : List ℕ) [1] ↔
     Cslib.Decidability.Rewriting.Step [([0], [1])] [0] [1] :=
   step_setOf_mem_iff _
