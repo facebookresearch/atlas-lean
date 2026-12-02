@@ -45,18 +45,19 @@ decidable equality, and states the theorem for the `L`-bit strings `BitVec L`.
   `winProb_mrExp_sub_inv_card` and `winProb_mrExp_le_inv_card_add`: for every private-key scheme
   on a finite nonempty message type `M` and every recovery adversary `A`,
   `Pr[A recovers] - 1/|M| = Pr[W₁] - Pr[W₀] ≤ SSadv[A.toSSAdversary]`. Boneh and Shoup note that
-  equality holds in their inequality (2.5).
+  equality holds in their inequality (2.5). When messages have several lengths, `A.toSSAdversary`
+  may submit pairs of different lengths, which Attack Game 2.1 does not admit.
 * `winProb_mrExp_le_inv_card_add_of_semanticallySecure`: if `oneTimePKE S` is semantically secure
-  with error `ε` for the coins of `A`, for a length function that gives every message the same
-  length, then `Pr[A recovers] ≤ 1/|M| + ε`, since the ideal adversary, which sees only that
-  length, guesses a uniform message with probability `1/|M|`.
+  with error `ε` for the coins of `A`, information in `Unit`, guesses in `M` and a length function
+  that gives every message the same length, then `Pr[A recovers] ≤ 1/|M| + ε`, since the ideal
+  adversary, which sees only that length, guesses a uniform message with probability `1/|M|`.
 * `winProb_mrExp_le_of_semanticSecurity`: both bounds for `BitVec L`, where `1/|M| = 2^{-L}`, and
   the necessity of the equal-length hypothesis. On the message space `{0, 00}`
   (`zeroOrDoubleZero`), with the length of a bit string as length, two messages of equal length
   are equal. So the identity cipher (`identityCipher`) gives advantage `0` to every
-  semantic-security adversary that makes no query and submits pairs of equal length, and it is
-  semantically secure with error `0`, yet outputting the ciphertext recovers the message with
-  probability `1`, which is `1/2` more than guessing.
+  semantic-security adversary that makes no query and submits pairs of equal length, and its
+  one-time view is semantically secure with error `0` for that length function, yet outputting
+  the ciphertext recovers the message with probability `1`, which is `1/2` more than guessing.
 
 The framework has no cost model. The running time of `B`, that of `A` plus sampling two uniform
 messages and comparing two messages, is recorded by its explicit construction, not by a
@@ -93,8 +94,8 @@ structure MRAdversary (M C R : Type*) where
 public-key scheme with trivial public and secret keys whose encryption of `m` draws a fresh key
 `k ← Gen` and returns `Enc_k(m)`, and whose decryption always fails. In its semantic-security
 experiments the adversary receives one ciphertext `Enc_k(x)` under a key `k ← Gen` that it never
-sees (`ssReal_oneTimePKE`), so semantic security of `oneTimePKE S` with error `ε` is semantic
-security of `S` with error `ε` for the encryption of one message.
+sees (`ssReal_oneTimePKE`), so that `SemanticallySecure (oneTimePKE S) len coins H T ε` expresses
+the semantic security of `S` with error `ε` for the encryption of one message.
 
 Source: O. Goldreich, *Foundations of Cryptography, Vol. II: Basic Applications*, Cambridge
 University Press, 2004, Section 5.2. -/
@@ -117,9 +118,9 @@ section Experiments
 variable {M K C R : Type*} [Fintype M] [Nonempty M] [DecidableEq M]
 
 /-- **The message-recovery experiment** (Boneh and Shoup, Attack Game 2.2) of a private-key
-scheme `S` on a finite nonempty message type `M`: draw a uniform message `m`, a key `k ← Gen`, a
-ciphertext `c ← Enc_k(m)` and the adversary's coins `r`, and output `1` exactly when the
-adversary's guess `A.guess c r` is `m`. The adversary's success probability is
+scheme `S` on a finite nonempty message type `M` with decidable equality: draw a uniform message
+`m`, a key `k ← Gen`, a ciphertext `c ← Enc_k(m)` and the adversary's coins `r`, and output `1`
+exactly when the adversary's guess `A.guess c r` is `m`. The adversary's success probability is
 `winProb (mrExp S A)`, and Boneh and Shoup's message-recovery advantage is
 `|winProb (mrExp S A) - 1/|M||`.
 
@@ -130,11 +131,11 @@ noncomputable def mrExp (S : SymmEncScheme M K C) (A : MRAdversary M C R) : PMF 
     A.coins.map fun r => decide (A.guess c r = m)
 
 /-- **The semantic-security adversary built from a message-recovery adversary** (Boneh and
-Shoup, proof of Theorem 2.7). Its coins are two independent uniform messages `m₀`, `m₁` and coins
-`r` of `A`. It submits the challenge pair `(m₀, m₁)` without querying its encryption oracle, runs
-`A` once on the challenge ciphertext `c` with the coins `r`, and outputs `1` exactly when
-`A.guess c r = m₁`. Besides that run of `A`, it only samples two uniform messages and compares
-two messages.
+Shoup, proof of Theorem 2.7), on a finite nonempty message type with decidable equality. Its
+coins are two independent uniform messages `m₀`, `m₁` and coins `r` of `A`. It submits the
+challenge pair `(m₀, m₁)` without querying its encryption oracle, runs `A` once on the challenge
+ciphertext `c` with the coins `r`, and outputs `1` exactly when `A.guess c r = m₁`. Besides that
+run of `A`, it only samples two uniform messages and compares two messages.
 
 Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6 (2023),
 §2.2.3.1, proof of Theorem 2.7. -/
@@ -265,7 +266,7 @@ theorem mrExp_identityCipher_echo (M : Type*) [Fintype M] [Nonempty M] [Decidabl
   simp [mrExp, identityCipher, echo, PMF.pure_map, PMF.bind_const]
 
 -- Two messages of `{0, 00}` of the same length are equal.
-theorem eq_of_length_eq : ∀ m₀ m₁ : zeroOrDoubleZero,
+theorem zeroOrDoubleZero.eq_of_length_eq : ∀ m₀ m₁ : zeroOrDoubleZero,
     (m₀ : List Bool).length = (m₁ : List Bool).length → m₀ = m₁ := by
   decide
 
@@ -280,17 +281,18 @@ theorem advantage_identityCipher_eq_zero {R : Type*}
   have h := cpaAdvantage_eq_zero_of_equal_admissible_ciphertext_laws_of_queryBounded_zero
     (identityCipher zeroOrDoubleZero) B
     (fun m₀ m₁ => (m₀ : List Bool).length = (m₁ : List Bool).length) hB hLen
-    (fun m₀ m₁ hm => by rw [eq_of_length_eq m₀ m₁ hm])
+    (fun m₀ m₁ hm => by rw [zeroOrDoubleZero.eq_of_length_eq m₀ m₁ hm])
   rw [cpaAdvantage_eq] at h
   rw [advantage_comm]
   linarith [advantage_nonneg (cpaExp (identityCipher zeroOrDoubleZero) B true)
     (cpaExp (identityCipher zeroOrDoubleZero) B false)]
 
 -- The message of `{0, 00}` of length `n`, for `n` one or two.
-def ofLength (n : ℕ) : zeroOrDoubleZero :=
+def zeroOrDoubleZero.ofLength (n : ℕ) : zeroOrDoubleZero :=
   if n = 1 then ⟨[false], by decide⟩ else ⟨[false, false], by decide⟩
 
-theorem ofLength_length : ∀ m : zeroOrDoubleZero, ofLength (m : List Bool).length = m := by
+theorem zeroOrDoubleZero.ofLength_length :
+    ∀ m : zeroOrDoubleZero, zeroOrDoubleZero.ofLength (m : List Bool).length = m := by
   decide
 
 -- The identity cipher on `{0, 00}` is semantically secure with error `0`: the ideal adversary
@@ -300,11 +302,11 @@ theorem semanticallySecure_identityCipher {R : Type*} (coins : PMF R) (H T : Typ
     SemanticallySecure (oneTimePKE (identityCipher zeroOrDoubleZero))
       (fun m => (m : List Bool).length) coins H T 0 := by
   intro A
-  refine ⟨fun n v => coins.map fun r => A () (ofLength n) v r, fun X h f => ?_⟩
+  refine ⟨fun n v => coins.map fun r => A () (zeroOrDoubleZero.ofLength n) v r, fun X h f => ?_⟩
   rw [add_zero, ssReal_oneTimePKE]
   refine le_of_eq (congrArg winProb ?_)
   simp only [ssIdeal, identityCipher, PMF.pure_bind, PMF.pure_map, PMF.map_comp,
-    Function.comp_def, ofLength_length]
+    Function.comp_def, zeroOrDoubleZero.ofLength_length]
   rfl
 
 /-! ### The theorem -/
@@ -329,9 +331,10 @@ and possibly randomized encryption, and let `A` be a message-recovery adversary.
    (`zeroOrDoubleZero`), with the length of a bit string as length, two messages of equal length
    are equal. So the identity cipher (one key, ciphertext equal to the message) gives advantage
    `0` to every semantic-security adversary that makes no query and submits only pairs of equal
-   length, and it is semantically secure with error `0` for every coin distribution, information
-   type and guess type; yet the adversary that outputs the ciphertext recovers the message with
-   probability `1/|M| + 1/2 = 1`, which is `1/2` more than guessing.
+   length, and its one-time view `oneTimePKE` is `SemanticallySecure` with error `0` for that
+   length function, every coin distribution, every information type and every guess type with
+   decidable equality; yet the adversary that outputs the ciphertext recovers the message with
+   probability `1/|M| + 1/2`, which is `1/2` more than guessing.
 
 Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6 (2023),
 §2.2.2 (Attack Game 2.1) and §2.2.3.1 (Attack Game 2.2, Theorem 2.7). -/
@@ -360,7 +363,7 @@ theorem winProb_mrExp_le_of_semanticSecurity :
     rw [← FinEnum.card_eq_fintypeCard, FinEnum.card_bitVec]
     push_cast
     rfl
-  refine ⟨?_, ?_, eq_of_length_eq, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, zeroOrDoubleZero.eq_of_length_eq, ?_, ?_, ?_⟩
   · intro L K C R S A
     refine ⟨toSSAdversary_queryBounded A, ?_⟩
     simpa [hcard] using winProb_mrExp_le_inv_card_add S A

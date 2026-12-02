@@ -21,7 +21,8 @@ import Mathlib.Tactic.NormNum
   `2^{-L}`, and the one-time view of the pad is semantically secure with error `0`, so the
   hypothesis of the semantic-security bound can hold.
 * The identity cipher on `L`-bit strings: outputting the ciphertext recovers the message, and the
-  reduction's advantage `1 - 2^{-L}` meets the bound with equality.
+  reduction's advantage `1 - 2^{-L}` meets the bound with equality. On one-bit strings the
+  identity cipher is not semantically secure with error `1/4`, so that hypothesis is not trivial.
 * The identity cipher on `{0, 00}`: the reduction submits pairs of different lengths, which the
   semantic-security game does not admit, and its advantage is `1/2`.
 -/
@@ -89,6 +90,15 @@ example {R : Type*} (L : ℕ) (A : MRAdversary (BitVec L) (BitVec L) R) :
 example (L : ℕ) : winProb (mrExp (identityCipher (BitVec L)) (echo (BitVec L))) = 1 := by
   rw [mrExp_identityCipher_echo, winProb_pure]
   rfl
+
+-- The identity cipher on one-bit strings is not semantically secure with error `1/4`: the bound
+-- `1/2 + 1/4` would apply to the adversary that outputs the ciphertext, which always succeeds.
+example : ¬ SemanticallySecure (oneTimePKE (identityCipher (BitVec 1))) (fun _ => 1)
+    (echo (BitVec 1)).coins Unit (BitVec 1) (1 / 4) := fun h => by
+  have := winProb_mrExp_le_of_semanticSecurity.2.1 1 (identityCipher (BitVec 1)) (echo (BitVec 1))
+    (1 / 4) h
+  rw [mrExp_identityCipher_echo, winProb_pure] at this
+  norm_num at this
 
 -- The reduction's advantage is `1 - 2^{-L}`, so the bound `1 ≤ 2^{-L} + (1 - 2^{-L})` is tight.
 example (L : ℕ) :
