@@ -844,9 +844,16 @@ theorem sequentialMilnorInjection_eq_transported
   rw [sequentialMilnorInjection_π_direct]
   rw [sequentialMilnorLeftIso_inv_rawCokernelπ_early_assoc]
   rw [sequentialMilnorRawCokernelπ_f_assoc]
-  apply (cancel_epi (sequentialProductHomologyIso K i).hom).1
-  simpa only [Category.assoc, Iso.hom_inv_id_assoc] using
-    (sequentialLimitHomologyBoundary_comp_middleIso K hK i j hij).symm
+  let b : (sequentialProduct K).homology i ⟶ (limit K).homology j :=
+    sequentialLimitHomologyBoundary K hK i j hij
+  let m : (limit K).homology j ≅ (limit K).homology j :=
+    sequentialMilnorMiddleIso K hK i j hij
+  have hb : b ≫ m.hom = b :=
+    sequentialLimitHomologyBoundary_comp_middleIso K hK i j hij
+  change (sequentialProductHomologyIso K i).inv ≫ b =
+    (sequentialProductHomologyIso K i).inv ≫ b ≫ m.hom
+  exact congrArg (fun f : (sequentialProduct K).homology i ⟶ (limit K).homology j =>
+    (sequentialProductHomologyIso K i).inv ≫ f) hb.symm
 
 /-- The direct canonical edge is the right map transported from the actual
 five-term homology window. -/
@@ -880,7 +887,17 @@ theorem sequentialMilnorEdge_eq_transported
       rw [sequentialMilnorRawShortComplex_g_rawKernelι]
     _ = sequentialLimitHomologyToProduct K j ≫
         (sequentialProductHomologyIso K j).hom := by
-      rw [sequentialMilnorMiddleIso_inv_comp_toProduct_assoc]
+      let m : (limit K).homology j ≅ (limit K).homology j :=
+        sequentialMilnorMiddleIso K hK i j hij
+      let t : (limit K).homology j ⟶ (sequentialProduct K).homology j :=
+        sequentialLimitHomologyToProduct K j
+      have ht : m.inv ≫ t = t :=
+        sequentialMilnorMiddleIso_inv_comp_toProduct K hK i j hij
+      change m.inv ≫ t ≫ (sequentialProductHomologyIso K j).hom =
+        t ≫ (sequentialProductHomologyIso K j).hom
+      exact (Category.assoc m.inv t (sequentialProductHomologyIso K j).hom).symm.trans
+        (congrArg (fun f : (limit K).homology j ⟶ (sequentialProduct K).homology j =>
+          f ≫ (sequentialProductHomologyIso K j).hom) ht)
 
 /-- The direct canonical injection followed by the direct canonical edge is
 zero. -/
@@ -1064,9 +1081,26 @@ theorem sequentialMilnorShortComplex_g_toProduct
         sequentialLimitToProduct (sequentialHomologyTower K j) =
       homologyMap (sequentialLimitToProduct K) j ≫
         (sequentialProductHomologyIso K j).hom := by
-  rw [sequentialMilnorShortComplex_g,
-    sequentialMilnorEdge_toProduct,
-    sequentialLimitHomologyToProduct_eq]
+  let g : (limit K).homology j ⟶ limit (sequentialHomologyTower K j) :=
+    (sequentialMilnorShortComplex K hK i j hij).g
+  let e : (limit K).homology j ⟶ limit (sequentialHomologyTower K j) :=
+    sequentialMilnorEdge K hK i j hij
+  let l : limit (sequentialHomologyTower K j) ⟶
+      sequentialProduct (sequentialHomologyTower K j) :=
+    sequentialLimitToProduct (sequentialHomologyTower K j)
+  let t : (limit K).homology j ⟶ (sequentialProduct K).homology j :=
+    sequentialLimitHomologyToProduct K j
+  let h : (limit K).homology j ⟶ (sequentialProduct K).homology j :=
+    homologyMap (sequentialLimitToProduct K) j
+  have hg : g = e := sequentialMilnorShortComplex_g K hK i j hij
+  have he : e ≫ l = t ≫ (sequentialProductHomologyIso K j).hom :=
+    sequentialMilnorEdge_toProduct K hK i j hij
+  have ht : t = h := sequentialLimitHomologyToProduct_eq K j
+  change g ≫ l = h ≫ (sequentialProductHomologyIso K j).hom
+  exact (congrArg (fun f : (limit K).homology j ⟶ limit (sequentialHomologyTower K j) =>
+    f ≫ l) hg).trans (he.trans
+      (congrArg (fun f : (limit K).homology j ⟶ (sequentialProduct K).homology j =>
+        f ≫ (sequentialProductHomologyIso K j).hom) ht))
 
 /-- Every stage projection of the Milnor edge is the homology map of the
 corresponding projection from the inverse-limit complex. -/
@@ -1078,8 +1112,18 @@ theorem sequentialMilnorShortComplex_g_π
     (sequentialMilnorShortComplex K hK i j hij).g ≫
         limit.π (sequentialHomologyTower K j) (op n) =
       homologyMap (limit.π K (op n)) j := by
-  simpa only [sequentialMilnorShortComplex_X₂, sequentialMilnorShortComplex_g] using
+  let g : (limit K).homology j ⟶ limit (sequentialHomologyTower K j) :=
+    (sequentialMilnorShortComplex K hK i j hij).g
+  let e : (limit K).homology j ⟶ limit (sequentialHomologyTower K j) :=
+    sequentialMilnorEdge K hK i j hij
+  let q : limit (sequentialHomologyTower K j) ⟶ (K.obj (op n)).homology j :=
+    limit.π (sequentialHomologyTower K j) (op n)
+  have hg : g = e := sequentialMilnorShortComplex_g K hK i j hij
+  have he : e ≫ q = homologyMap (limit.π K (op n)) j :=
     sequentialMilnorEdge_π K hK i j hij n
+  change g ≫ q = homologyMap (limit.π K (op n)) j
+  exact (congrArg (fun f : (limit K).homology j ⟶ limit (sequentialHomologyTower K j) =>
+    f ≫ q) hg).trans he
 
 /-- The middle map induced by a map of towers is the actual homology map of
 the canonical map between inverse-limit complexes. -/
@@ -1119,9 +1163,30 @@ theorem sequentialMilnorShortComplex_g_naturality
         (sequentialMilnorShortComplex L hL i j hij).g =
       (sequentialMilnorShortComplex K hK i j hij).g ≫
         limMap (sequentialHomologyTowerMap α j) := by
-  simpa only [sequentialMilnorMiddleMap, sequentialMilnorShortComplex_X₂,
-    sequentialMilnorShortComplex_g] using
-      sequentialMilnorEdge_naturality hK hL α i j hij
+  let m : (limit K).homology j ⟶ (limit L).homology j :=
+    sequentialMilnorMiddleMap hK hL α i j hij
+  let gK : (limit K).homology j ⟶ limit (sequentialHomologyTower K j) :=
+    (sequentialMilnorShortComplex K hK i j hij).g
+  let gL : (limit L).homology j ⟶ limit (sequentialHomologyTower L j) :=
+    (sequentialMilnorShortComplex L hL i j hij).g
+  let eK : (limit K).homology j ⟶ limit (sequentialHomologyTower K j) :=
+    sequentialMilnorEdge K hK i j hij
+  let eL : (limit L).homology j ⟶ limit (sequentialHomologyTower L j) :=
+    sequentialMilnorEdge L hL i j hij
+  let r : limit (sequentialHomologyTower K j) ⟶ limit (sequentialHomologyTower L j) :=
+    limMap (sequentialHomologyTowerMap α j)
+  have hm : m = homologyMap (limMap α) j := rfl
+  have hgK : gK = eK := sequentialMilnorShortComplex_g K hK i j hij
+  have hgL : gL = eL := sequentialMilnorShortComplex_g L hL i j hij
+  have hn : homologyMap (limMap α) j ≫ eL = eK ≫ r :=
+    sequentialMilnorEdge_naturality hK hL α i j hij
+  change m ≫ gL = gK ≫ r
+  exact (congrArg₂
+    (fun (f : (limit K).homology j ⟶ (limit L).homology j)
+      (g : (limit L).homology j ⟶ limit (sequentialHomologyTower L j)) => f ≫ g)
+    hm hgL).trans (hn.trans
+      (congrArg (fun f : (limit K).homology j ⟶ limit (sequentialHomologyTower K j) =>
+        f ≫ r) hgK.symm))
 
 /-- A map of inverse towers induces a morphism of the actual canonical
 Milnor short complexes. -/
