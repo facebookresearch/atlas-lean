@@ -19,7 +19,9 @@ open Set
 
 -- The model `2 / (t - 3)` attains the lifespan bound, but has no finite limit at 3.
 -- Its totalized Lean value at 3 is irrelevant: continuity is required only on `[0,3)`.
-private example : (3 : ℝ) - 0 = 2 / |2 / (0 - 3 : ℝ)| := by
+private example : ∃ u v : ℝ → ℝ, u 0 < 0 ∧ ContinuousOn u (Ico 0 3) ∧
+    (∀ x ∈ Ioo 0 3, HasDerivAt u (v x) x) ∧
+    (∀ x ∈ Ioo 0 3, v x ≤ -(u x ^ 2) / 2) ∧ 3 - 0 = 2 / |u 0| := by
   let u : ℝ → ℝ := fun t ↦ 2 / (t - 3)
   let v : ℝ → ℝ := fun t ↦ -2 / (t - 3) ^ 2
   have hv (x : ℝ) (hx : x ∈ Ioo (0 : ℝ) 3) : HasDerivAt u (v x) x := by
@@ -35,6 +37,14 @@ private example : (3 : ℝ) - 0 = 2 / |2 / (0 - 3 : ℝ)| := by
     rw [div_pow]
     ring_nf
     rfl
+  refine ⟨u, v, by norm_num [u], hc, hv, he, ?_⟩
   apply le_antisymm
   · exact riccati_lifespan_le_of_neg (u := u) (v := v) (by norm_num) (by norm_num [u]) hc hv he
-  · norm_num
+  · norm_num [u]
+
+-- A reversed interval needs no ordering hypothesis and imposes no differential constraints.
+private example : (0 : ℝ) - 1 < 2 / |(-1 : ℝ)| := by
+  apply riccati_sub_lt_of_neg (u := fun _ ↦ -1) (v := fun _ ↦ 0) (by norm_num) (by norm_num)
+  · exact continuousOn_const
+  · simp
+  · simp
