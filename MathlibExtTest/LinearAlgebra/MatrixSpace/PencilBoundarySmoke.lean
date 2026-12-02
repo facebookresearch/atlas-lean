@@ -50,16 +50,21 @@ private lemma base_exit : base *ᵥ exitVector = 0 := by
 private lemma exit_not_range : exitVector ∉ base.mulVecLin.range := by
   rintro ⟨v, hv⟩
   have h := congrFun hv (1 : Fin 2)
-  simp [Matrix.mulVecLin_apply, base_mulVec, exitVector] at h
+  simp [base_mulVec, exitVector] at h
 
 private lemma base_rank : base.rank = 1 := by
   rw [base, Matrix.rank_diagonal, Fintype.card_subtype]
-  norm_num [Fin.univ_succ]
+  have hfilter : Finset.univ.filter (fun i : Fin 2 => (![1, 0] : Fin 2 → ℚ) i ≠ 0) =
+      {0} := by
+    ext i
+    fin_cases i <;> simp
+  rw [hfilter]
+  exact Finset.card_singleton 0
 
 private lemma pencil_one : pencil 1 = 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [pencil, base, direction, Matrix.diagonal_apply, Matrix.one_apply]
+    simp [pencil, base, direction]
 
 -- At the zero parameter the pencil is singular; at one it has full rank.
 example : (pencil 0).rank = 1 ∧ (pencil 1).rank = 2 := by
@@ -96,7 +101,7 @@ example (t : ℚ) :
         direction *ᵥ (fun _ : Fin 1 => exitVector) i.castSucc := by
     intro i
     exact Fin.elim0 i
-  simpa only [pencil, pow_zero, pow_one, one_mul, direction_exit] using
+  simpa only [pencil, Nat.zero_add, pow_zero, pow_one, one_mul, direction_exit] using
     Matrix.pencilChainPolynomial_eval_spec (k := 0) base direction
       (fun _ : Fin 1 => exitVector) base_exit hstep t
 
