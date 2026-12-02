@@ -26,3 +26,4 @@ The simplex category, simplicial and cosimplicial objects, simplicial sets with 
 - [Coherent realization and nerve](coherent-realization-and-nerve/README.md)
 - [Faces, boundaries and horns](faces-boundaries-and-horns/README.md)
 - [Hom simplicial sets, cubes and open boxes](hom-cubes-and-open-boxes/README.md)
+- [Higher-category development route](development-route/README.md)

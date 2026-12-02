@@ -9,3 +9,4 @@ Categories with Hom objects in a monoidal category, equipped with compatible uni
 - [Limits and colimits of simplicial categories](limits-and-colimits/README.md)
 - [Scalar, codiscrete and groupoid enrichment](enrichment-constructions/README.md)
 - [Simplicial quivers and computads](simplicial-quivers-and-computads/README.md)
+- [Enriched-category development route](development-route/README.md)

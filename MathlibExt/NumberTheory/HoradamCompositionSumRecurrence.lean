@@ -163,6 +163,22 @@ private lemma compositionSum_eq (q d e : ℂ) (n : ℕ) :
   simp only [Function.comp_apply, blockWeight, Finset.prod_mul_distrib]
   rw [Finset.prod_pow_eq_pow_sum, hsum, mul_comm]
 
+-- The affine coefficients have zero second difference after removing the common powers.
+private lemma affineGeometricSeries {R : Type*} [CommRing R] (u v z : R) :
+    mk (fun n => (u + v * (n : R)) * z ^ n) *
+        (1 - C (2 * z) * X + C (z ^ 2) * X ^ 2) = C u + C ((v - u) * z) * X := by
+  let W := mk (fun n => (u + v * (n : R)) * z ^ n)
+  change W * _ = _
+  rw [mul_add, mul_sub, mul_one, ← mul_assoc, ← mul_assoc, pow_two X, ← mul_assoc]
+  ext n
+  rcases n with _ | _ | n
+  · simp [W]
+  · simp [W]
+    ring
+  · simp only [map_add (coeff _), map_sub (coeff _), coeff_mk, coeff_succ_mul_X, coeff_mul_C,
+      coeff_C, Nat.succ_ne_zero, ite_false, W, Nat.cast_add, Nat.cast_one, pow_succ]
+    ring
+
 -- The block series is X * W. Its geometric denominator is (1 - dX)^2.
 private lemma weightedSeries (q d e : ℂ) :
     mk (compositionSum (blockWeight q d e)) *
@@ -177,16 +193,12 @@ private lemma weightedSeries (q d e : ℂ) :
     dsimp [T]
     ring
   have hW : W * T ^ 2 = C q + C (e * d) * X := by
-    rw [hT, mul_add, mul_sub, mul_one, ← mul_assoc, ← mul_assoc, pow_two X, ← mul_assoc]
-    ext n
-    rcases n with _ | _ | n
-    · simp [W, blockWeight]
-    · simp [W, blockWeight]
+    have hcoeff : W = mk (fun n => (q + (q + e) * (n : ℂ)) * d ^ n) := by
+      ext n
+      simp only [W, blockWeight, coeff_mk, Nat.cast_add, Nat.cast_one, Nat.add_sub_cancel]
       ring
-    · simp only [map_add (coeff _), map_sub (coeff _), coeff_mk, coeff_succ_mul_X, coeff_mul_C,
-        coeff_C, Nat.succ_ne_zero, ite_false, W, blockWeight, Nat.add_sub_cancel, Nat.cast_add,
-        Nat.cast_one, pow_succ]
-      ring
+    rw [hT, hcoeff]
+    simpa only [add_sub_cancel_left] using affineGeometricSeries q (q + e) d
   have hS : S - X * (W * S) = 1 := sub_eq_iff_eq_add.mpr (compositionSeries _)
   have hden : (1 - C (2 * d + q) * X - C (e * d - d ^ 2) * X ^ 2 : ℂ⟦X⟧) =
       T ^ 2 - X * (C q + C (e * d) * X) := by
@@ -211,6 +223,79 @@ private lemma weightedSum_recurrence (q d e : ℂ) (n : ℕ) (hn : 3 ≤ n) :
   linear_combination hrec
 
 end horadam_composition_sum_recurrence
+
+/-!
+## Affine-geometric Toeplitz–Hessenberg entries
+
+For any commutative ring and parameters $a,b,c,d$, the determinant series with superdiagonal
+$a$ and entries $(bi+c)d^i$ for $i>0$ satisfies the quadratic-denominator identity below.
+
+## References
+
+* Taras Goy and Mark Shattuck, *Determinantal Representations of Some Classical Recurrent
+  Sequences*, INTEGERS 25 (2025), Article A97, Lemma 3, pp. 4–5, equation (7).
+  https://math.colgate.edu/~integers/z97/z97.pdf#page=4
+* `MathlibExt.Combinatorics.Enumerative.ToeplitzHessenbergDetGenFun` proves the recurrence
+  `toeplitzHessenbergDet_genFun`, the division-free form of the identity in Taras Goy and
+  Mark Shattuck, *Determinants of Toeplitz-Hessenberg Matrices with Fuss-Catalan Entries*,
+  Journal of Integer Sequences 29 (2026), Article 26.1.2, pp. 1–23, Lemma 2, p. 4.
+-/
+
+open PowerSeries horadam_composition_sum_recurrence in
+/-- **Generating function of Toeplitz–Hessenberg determinants with entries $(bk + c)d^k$.** Let
+$R$ be a commutative ring and $a, b, c, d \in R$. Put $t_0 = a$ and $t_k = (bk + c) d^k$ for
+$k \ge 1$, and for $n \ge 1$ let $u_n$ be the determinant of the $n \times n$ matrix whose
+$(i, j)$ entry is $t_{i-j+1}$ if $j \le i + 1$ and $0$ otherwise. Then the formal power series
+$u(x) = \sum_{n \ge 1} u_n x^n$ over $R$ satisfies
+$$u(x) \bigl(1 + d(2a - b - c) x + a d^2 (a - c) x^2\bigr) = d x (b + c + a c d x).$$
+Since the second factor on the left has constant term $1$, this says
+$u(x) = dx(b + c + acdx)/(1 + d(2a - b - c)x + ad^2(a - c)x^2)$.
+
+Source: Taras Goy and Mark Shattuck, *Determinantal Representations of Some Classical
+Recurrent Sequences*, INTEGERS 25 (2025), Article A97, Lemma 3. -/
+public theorem toeplitzHessenberg_det_linear_mul_pow_generatingFunction
+    {R : Type*} [CommRing R] (a b c d : R) :
+    PowerSeries.mk (fun n => if n = 0 then 0 else
+        Matrix.det (fun i j : Fin n =>
+          if (j : ℕ) ≤ (i : ℕ) + 1 then
+            (if (i : ℕ) + 1 - (j : ℕ) = 0 then a
+              else (b * (((i : ℕ) + 1 - (j : ℕ) : ℕ) : R) + c) * d ^ ((i : ℕ) + 1 - (j : ℕ)))
+          else 0)) *
+      (1 + PowerSeries.C (d * (2 * a - b - c)) * X +
+        PowerSeries.C (a * d ^ 2 * (a - c)) * X ^ 2) =
+    PowerSeries.C d * X * (PowerSeries.C (b + c) + PowerSeries.C (a * c * d) * X) := by
+  let t : ℕ → R := fun i => if i = 0 then a else (b * (i : R) + c) * d ^ i
+  let F := mk (fun n => if n = 0 then 0 else toeplitzHessenbergDet t n)
+  let q := -a * d
+  let W := mk (fun n => ((b + c) + b * (n : R)) * q ^ n)
+  let H := C d * (X * W)
+  let P : PowerSeries R := 1 - C (2 * q) * X + C (q ^ 2) * X ^ 2
+  let N := C d * X * (C (b + c) + C (a * c * d) * X)
+  change F * _ = N
+  have hH : mk (fun i => if i = 0 then 0 else t i * (-t 0) ^ (i - 1)) = H := by
+    ext i
+    cases i with
+    | zero => simp only [H, coeff_mk, ite_true, coeff_C_mul, coeff_zero_X_mul, mul_zero]
+    | succ i =>
+      simp only [H, W, t, q, coeff_mk, coeff_C_mul, coeff_succ_X_mul, Nat.succ_ne_zero,
+        ite_false, ite_true, Nat.succ_sub_one, Nat.cast_succ, pow_succ, mul_pow]
+      ring
+  have hf : F = H + H * F := by
+    rw [← hH]
+    exact toeplitzHessenbergDet_genFun t
+  have hW : W * P = C (b + c) + C (a * c * d) * X := by
+    have he : (b - (b + c)) * q = a * c * d := by dsimp [q]; ring
+    simpa only [he] using affineGeometricSeries (b + c) b q
+  have hN : H * P = N := by
+    calc
+      H * P = C d * X * (W * P) := by dsimp only [H]; ring
+      _ = N := by rw [hW]
+  have hP : P - N = 1 + C (d * (2 * a - b - c)) * X + C (a * d ^ 2 * (a - c)) * X ^ 2 := by
+    dsimp only [P, N, q]
+    simp only [map_mul, map_neg, map_pow, map_add, map_sub]
+    ring
+  rw [← hP]
+  linear_combination P * hf + (1 + F) * hN
 
 open horadam_composition_sum_recurrence in
 /-- **Horadam composition sums satisfy the Horadam recurrence.** Let $p, q, r, s$ be complex
