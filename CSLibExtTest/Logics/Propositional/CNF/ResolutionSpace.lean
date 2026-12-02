@@ -80,6 +80,17 @@ example : treeLikeFrom ∅ [.download pos, .download neg, .resolve 0 pos neg,
 example : treeLikeFrom ∅ [.download pos, .download neg, .resolve 0 pos neg, .erase pos,
     .erase neg, .download pos, .download neg, .resolve 0 pos neg] = true := by decide
 
+-- A tautological clause can legally occupy both parent slots, but that uses it twice.
+private def taut : Clause := {(1, true), (1, false)}
+
+private def selfResolve : Refutation [taut, pos, neg] where
+  steps := [.download taut, .resolve 1 taut taut, .download pos, .download neg, .resolve 0 pos neg]
+  final := {taut, pos, neg, ∅}
+  valid := by decide
+  empty_mem := by decide
+
+example : treeLikeFrom ∅ selfResolve.steps = false := by decide
+
 private def emptyRefutation : Refutation [∅] where
   steps := [.download ∅]
   final := {∅}
