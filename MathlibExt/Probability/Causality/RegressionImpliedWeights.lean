@@ -16,8 +16,8 @@ public import Mathlib.Algebra.Order.Star.Real
 # Implied weights of the single-regression treatment-effect estimator
 
 Units `i : ι`, a finite type with `n` elements, carry a treatment indicator, an observed outcome
-`Y i` and a covariate vector `X i : κ → ℝ`, for a finite type `κ` (so `X i ∈ ℝ^k` with
-`k = #κ`). The indicator is encoded by the set `S` of treated units: `Z_i = 1` for `i ∈ S` and
+`Y i` and a covariate vector `X i : κ → ℝ`, for a finite type `κ` (so `X i ∈ ℝ^k`, where `k` is
+the number of elements of `κ`). The indicator is encoded by the set `S` of treated units: `Z_i = 1` for `i ∈ S` and
 `Z_i = 0` for `i ∈ Sᶜ`. Write `n_t = #S`, `n_c = #Sᶜ = n - n_t`, `X̄_t` and `X̄_c` for the group
 means of the covariates, and `S_t = ∑_{i ∈ S} (X i - X̄_t) * (X i - X̄_t)ᵀ` and
 `S_c = ∑_{i ∈ Sᶜ} (X i - X̄_c) * (X i - X̄_c)ᵀ` for the scaled within-group covariance matrices.
