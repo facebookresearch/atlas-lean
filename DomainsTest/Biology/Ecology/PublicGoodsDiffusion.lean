@@ -23,6 +23,9 @@ import Mathlib.Tactic.NormNum
   uniqueness of the stationary state, so `φ₀ = (1 + λ) / (1 + 2λ)` and `φ₁ = λ / (1 + 2λ)`. These
   satisfy `(1 + λ) φ₀ = 1 + λ φ₁`, and the limit theorems give `φ₀ → 1` and `φ₁ → 0` as `λ → 0`
   and `(1 + λ) / (1 + 2λ) → 1/2` as `λ → ∞`.
+* **The page-level theorem.** `stationaryState_spec` applies to the two cells, whose weights
+  have zero diagonal and are preserved by swapping the cells: it gives `φ₀ → 1/2` as `λ → ∞` and
+  the same `φ₀` and `φ₁` at both cells.
 * **The junk value.** On the same graph at `λ = -1/2`, outside the theorems' hypotheses, the
   stationary equations of the state with only cell `0` cooperating have no solution, and
   `stationaryState` is `0` there.
@@ -58,10 +61,20 @@ private theorem pair_connected : (SimpleGraph.fromRel fun i j => 0 < pair i j).C
   rw [h]
   exact SimpleGraph.connected_top
 
+private theorem pair_diag (i : Fin 2) : pair i i = 0 := by
+  fin_cases i <;> simp [pair]
+
+-- Swapping the two cells preserves the weights.
+private theorem pair_transitive (i j : Fin 2) :
+    ∃ σ : Fin 2 ≃ Fin 2, (∀ a b, pair (σ a) (σ b) = pair a b) ∧ σ i = j := by
+  refine ⟨Equiv.addRight (j - i), fun a b => ?_, by simp⟩
+  fin_cases i <;> fin_cases j <;> fin_cases a <;> fin_cases b <;> simp [pair]
+
 -- The stationary state with only cell `0` cooperating, from the definitions: the candidate solves
 -- the stationary equations, which have exactly one solution.
 private theorem pair_stationaryState {lam : ℝ} (hlam : 0 ≤ lam) :
-    stationaryState pair lam (Pi.single 0 1) = ![(1 + lam) / (1 + 2 * lam), lam / (1 + 2 * lam)] := by
+    stationaryState pair lam (Pi.single 0 1) =
+      ![(1 + lam) / (1 + 2 * lam), lam / (1 + 2 * lam)] := by
   have h2 : 1 + 2 * lam ≠ 0 := by positivity
   symm
   rw [← rate_eq_zero_iff_eq_stationaryState pair_nonneg pair_row hlam, rate_eq_zero_iff]
@@ -106,6 +119,18 @@ example : Tendsto (fun lam : ℝ => (1 + lam) / (1 + 2 * lam)) atTop (𝓝 (1 / 
   refine h.congr' ?_
   filter_upwards [eventually_ge_atTop 0] with lam hlam
   exact pair_retentionSelf hlam
+
+-- The theorem that states the page's results together applies to the two cells: all six of its
+-- hypotheses hold. It gives the limit `1/2` of `φ₀` as `λ → ∞`, and `φ₀` and `φ₁` the same at both
+-- cells.
+example : Tendsto (fun lam => retentionSelf pair lam 0) atTop (𝓝 (1 / 2)) ∧
+    ∀ lam : ℝ, 0 < lam → retentionSelf pair lam 1 = retentionSelf pair lam 0 ∧
+      retentionNeighbour pair lam 1 = retentionNeighbour pair lam 0 := by
+  have h := stationaryState_spec pair_nonneg pair_symm pair_diag pair_row pair_connected
+    pair_transitive
+  refine ⟨?_, fun lam hlam => (h.2.1 lam hlam 0 1).2⟩
+  have hinf := (h.2.2 0).2.2.2.1
+  rwa [Fintype.card_fin, Nat.cast_ofNat] at hinf
 
 /-! ### The junk value -/
 
