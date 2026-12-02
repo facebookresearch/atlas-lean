@@ -304,7 +304,7 @@ theorem isCoalescenceTime_coalescenceTime (hnonneg : ∀ i j, 0 ≤ W i j) (hsym
 -- `∑_i (1 + ∑_j w_ij τ_ij) = N²`. Summing the equations over all pairs, with their defect
 -- `-(1 + ∑_k w_ik τ_ik)` on the diagonal, the coalescence-time terms cancel, as the column sums of
 -- the matrix are `1` too.
-theorem IsCoalescenceTime.sum_remeeting (hsymm : W.IsSymm) (hrow : ∀ i, ∑ j, W i j = 1)
+theorem IsCoalescenceTime.sum_remeeting_eq_card_sq (hsymm : W.IsSymm) (hrow : ∀ i, ∑ j, W i j = 1)
     {τ : V → V → ℝ} (hτ : IsCoalescenceTime W τ) :
     ∑ i, (1 + ∑ j, W i j * τ i j) = (Fintype.card V : ℝ) ^ 2 := by
   classical
@@ -466,7 +466,7 @@ theorem sum_remeetingTime_eq_card_sq {W : Matrix V V ℝ} (hnonneg : ∀ i j, 0 
       effectiveDegree W =
         (Fintype.card V : ℝ) ^ 2 / ∑ i, remeetingTime W i * (simpsonDegree W i)⁻¹ := by
   have hsum : ∑ i, remeetingTime W i = (Fintype.card V : ℝ) ^ 2 :=
-    (isCoalescenceTime_coalescenceTime hnonneg hsymm hrow hconn).sum_remeeting hsymm hrow
+    (isCoalescenceTime_coalescenceTime hnonneg hsymm hrow hconn).sum_remeeting_eq_card_sq hsymm hrow
   exact ⟨hsum, by rw [effectiveDegree, hsum]⟩
 
 /-- **The effective degree lies between the extreme Simpson degrees.** On a connected isothermal
