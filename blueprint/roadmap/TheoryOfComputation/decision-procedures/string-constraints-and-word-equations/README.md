@@ -8,3 +8,5 @@
 - [Ordinary word equations](ordinary-word-equations/README.md)
 - [Bit-blasting word equations to the verified DPLL solver](bit-blasting-word-equations-to-the-verified-dpll/README.md)
 - [Length-directed Levi's lemma](levi-of-le.md)
+
+- [Substring extraction in SMT-LIB strings](smt-lib-substring.md)
