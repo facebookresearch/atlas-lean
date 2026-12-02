@@ -153,7 +153,7 @@ public theorem coprimalityDensity_eq_independent_set_product {k : ℕ}
         ((univ.filter fun S : Finset (Fin k) =>
             S.card = m ∧ ∀ e ∈ E, ¬ (e.1 ∈ S ∧ e.2 ∈ S)).card : ℝ) /
           ((p : ℕ) : ℝ) ^ m * (1 - 1 / ((p : ℕ) : ℝ)) ^ (k - m) := by
-  unfold coprimalityDensity
+  rw [coprimalityDensity_eq_edge_subset_product]
   apply tprod_congr
   intro p
   have h := (CoprimalityDensityIndependentSet.sum_edges_eq_sum_independent E
@@ -161,10 +161,7 @@ public theorem coprimalityDensity_eq_independent_set_product {k : ℕ}
     (CoprimalityDensityIndependentSet.sum_independent_by_card E (1 / ((p : ℕ) : ℝ)))
   simpa only [one_div_pow, mul_one_div] using h
 
-/-- **Euler product over independent subsets.** For a graph whose edges are oriented from the
-smaller to the larger endpoint, its coprimality density is the product over primes `p` of the
-sum over independent subsets. Each included vertex contributes `1 / p` and each excluded
-vertex contributes `1 - 1 / p`. -/
+-- Hu's formula before collecting independent subsets of the same size.
 public theorem coprimalityDensity_eq_independent_subset_product {k : ℕ}
     (E : Finset (Fin k × Fin k)) (hE : ∀ e ∈ E, e.1 < e.2) :
     coprimalityDensity E =
