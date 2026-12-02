@@ -101,31 +101,41 @@ public theorem centralTrinomial_one (a b : ℤ) : centralTrinomial a b 1 = b := 
   simp [AddMonoidAlgebra.one_def, -single_eq_C_mul_T]
 
 open Polynomial in
-/-- **Central trinomial coefficient modulo an integer as a middle coefficient.** Multiplying the
-Laurent polynomial by `X` shifts the constant term of its `n`th power to the coefficient of `X^n`
-in the corresponding quadratic power over `ZMod p`. -/
-public theorem centralTrinomial_cast_eq_coeff (a b : ℤ) (p n : ℕ) :
-    (centralTrinomial a b n : ZMod p) =
-      ((Polynomial.C (a : ZMod p) * X ^ 2 + Polynomial.C (b : ZMod p) * X +
-        Polynomial.C (a : ZMod p)) ^ n).coeff n := by
+/-- **Constant coefficient of a linear Laurent power as a middle coefficient modulo an integer.**
+For integer coefficients `α`, `β`, `γ` and natural numbers `p`, `n`, shifting the Laurent polynomial
+by `X` turns the constant coefficient of its `n`th power into the coefficient of `X^n` in the
+corresponding power of `γ * X^2 + β * X + α` over `ZMod p`. -/
+public theorem cast_linearLaurentForm_pow_coeff_zero (α β γ : ℤ) (p n : ℕ) :
+    (((LaurentPolynomial.C α * T (-1) + LaurentPolynomial.C β +
+        LaurentPolynomial.C γ * T 1) ^ n).coeff 0 : ZMod p) =
+      ((Polynomial.C (γ : ZMod p) * X ^ 2 + Polynomial.C (β : ZMod p) * X +
+        Polynomial.C (α : ZMod p)) ^ n).coeff n := by
   let P : (ZMod p)[X] :=
-    Polynomial.C (a : ZMod p) * X ^ 2 + Polynomial.C (b : ZMod p) * X + Polynomial.C (a : ZMod p)
+    Polynomial.C (γ : ZMod p) * X ^ 2 + Polynomial.C (β : ZMod p) * X + Polynomial.C (α : ZMod p)
+  let f := LaurentPolynomial.C α * T (-1) + LaurentPolynomial.C β + LaurentPolynomial.C γ * T 1
   let reduce := AddMonoidAlgebra.mapRingHom ℤ (Int.castRingHom (ZMod p))
-  have hmap : reduce (trinomialLaurent a b) =
-      LaurentPolynomial.C (a : ZMod p) * T (-1) + LaurentPolynomial.C (b : ZMod p) +
-        LaurentPolynomial.C (a : ZMod p) * T 1 := by
-    unfold trinomialLaurent
-    rw [← single_eq_C_mul_T a (-1), ← single_eq_C_mul_T a 1, ← single_eq_C b]
+  have hmap : reduce f =
+      LaurentPolynomial.C (α : ZMod p) * T (-1) + LaurentPolynomial.C (β : ZMod p) +
+        LaurentPolynomial.C (γ : ZMod p) * T 1 := by
+    dsimp only [f]
+    rw [← single_eq_C_mul_T α (-1), ← single_eq_C_mul_T γ 1, ← single_eq_C β]
     simp only [reduce, map_add, AddMonoidAlgebra.mapRingHom_single]
     simp only [single_eq_C_mul_T, T_zero, mul_one]
     rfl
-  have hshift : P.toLaurent = reduce (trinomialLaurent a b) * T 1 := by
+  have hshift : P.toLaurent = reduce f * T 1 := by
     rw [hmap]
     simp only [P, map_add, toLaurent_C_mul_eq, toLaurent_X_pow, toLaurent_X, toLaurent_C,
       add_mul, mul_T_assoc]
     norm_num
-    ac_rfl
-  have hpow : (P ^ n).toLaurent = reduce (trinomialLaurent a b ^ n) * T n := by
+    calc
+      _ = LaurentPolynomial.C (α : ZMod p) +
+          (LaurentPolynomial.C (γ : ZMod p) * T 2 + LaurentPolynomial.C (β : ZMod p) * T 1) :=
+        add_comm _ _
+      _ = LaurentPolynomial.C (α : ZMod p) +
+          (LaurentPolynomial.C (β : ZMod p) * T 1 + LaurentPolynomial.C (γ : ZMod p) * T 2) :=
+        congrArg (LaurentPolynomial.C (α : ZMod p) + ·) (add_comm _ _)
+      _ = _ := (add_assoc _ _ _).symm
+  have hpow : (P ^ n).toLaurent = reduce (f ^ n) * T n := by
     rw [map_pow, hshift, mul_pow, ← map_pow, T_pow, mul_one]
   have h := congrArg (fun f : LaurentPolynomial (ZMod p) => f.coeff (n : ℤ)) hpow
   change (P ^ n).toLaurent.coeff (Nat.castEmbedding n) = _ at h
@@ -133,9 +143,19 @@ public theorem centralTrinomial_cast_eq_coeff (a b : ℤ) (p n : ℕ) :
   change (P ^ n).coeff n = _ at h
   rw [T, AddMonoidAlgebra.coeff_mul_single_apply, add_neg_cancel, mul_one] at h
   change (P ^ n).coeff n = (AddMonoidAlgebra.mapRingHom ℤ (Int.castRingHom (ZMod p))
-    (trinomialLaurent a b ^ n)).coeff 0 at h
+    (f ^ n)).coeff 0 at h
   rw [AddMonoidAlgebra.coeff_mapRingHom] at h
-  simpa only [centralTrinomial, Int.coe_castRingHom] using h.symm
+  simpa only [f, Int.coe_castRingHom] using h.symm
+
+open Polynomial in
+/-- **Central trinomial coefficient modulo an integer as a middle coefficient.** Multiplying the
+Laurent polynomial by `X` shifts the constant term of its `n`th power to the coefficient of `X^n`
+in the corresponding quadratic power over `ZMod p`. -/
+public theorem centralTrinomial_cast_eq_coeff (a b : ℤ) (p n : ℕ) :
+    (centralTrinomial a b n : ZMod p) =
+      ((Polynomial.C (a : ZMod p) * X ^ 2 + Polynomial.C (b : ZMod p) * X +
+        Polynomial.C (a : ZMod p)) ^ n).coeff n := by
+  rw [centralTrinomial, trinomialLaurent, cast_linearLaurentForm_pow_coeff_zero]
 
 /-- **Generalized Motzkin numbers from three central trinomial coefficients.** For integers $a$, $b$
 let $T_r$ and $M_r$ be the constant terms of $(a x^{-1} + b + a x)^r$ and of

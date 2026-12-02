@@ -47,34 +47,6 @@ private theorem append_digit_of_digit_product {p : ℕ} (hp : p.Prime) (a : ℕ 
     mul_comm (a d)] at h
   exact h.trans ((digits u).symm.mul_right _)
 
--- The shifts in the initial range do not cross the last digit.
-private theorem linearCombination_no_carry_of_digit_product {a : ℕ → ℤ}
-    (c : ℕ → ℤ) (C p q m k d n : ℕ) (hp : p.Prime) (hm : m < p) (hsmall : d + C < p)
-    (hn : n = ((q * p + m) * p ^ k + (p ^ k - 1)) * p + d)
-    (digit : ∀ u v : ℕ, v < p → a (u * p + v) ≡ a u * a v [ZMOD p]) :
-    (∑ i ∈ Finset.range (C + 1), c i * a (n + i)) ≡
-      a q * a m * a (p - 1) ^ k * (∑ i ∈ Finset.range (C + 1), c i * a (d + i)) [ZMOD p] := by
-  let highDigits (j : ℕ) := (q * p + m) * p ^ j + (p ^ j - 1)
-  have hprefix (j : ℕ) : a (highDigits j) ≡ a q * a m * a (p - 1) ^ j [ZMOD p] := by
-    induction j with
-    | zero => simpa [highDigits] using digit q m hm
-    | succ j ih =>
-      have hpow := Nat.sub_add_cancel (Nat.one_le_pow j p hp.pos)
-      have hmul := congrArg (· * p) hpow
-      simp only [Nat.add_mul, Nat.one_mul] at hmul
-      have hs : highDigits (j + 1) = highDigits j * p + (p - 1) := by
-        simp only [highDigits, pow_succ, Nat.add_mul, Nat.mul_assoc]
-        omega
-      rw [hs, pow_succ, ← mul_assoc]
-      exact (digit _ _ (Nat.sub_lt hp.pos Nat.one_pos)).trans (ih.mul_right _)
-  rw [Finset.mul_sum]
-  apply Int.ModEq.sum
-  intro i hi
-  have hi' := Finset.mem_range.mp hi
-  rw [show n + i = highDigits k * p + (d + i) by rw [hn, Nat.add_assoc]]
-  have hterm := (digit (highDigits k) (d + i) (by omega)).trans ((hprefix k).mul_right _)
-  simpa only [mul_left_comm] using hterm.mul_left (c i)
-
 private theorem linearCombination_digit_decomposition_of_digit_product
     (a : ℕ → ℤ) (a_zero : a 0 = 1) (c : ℕ → ℤ) (h p q m k n₀ n : ℕ)
     (hp : p.Prime) (hph : h < p) (hm : m < p - 1) (hn₀ : n₀ < p)
@@ -214,7 +186,7 @@ public theorem centralTrinomial_two_shift_digit_decomposition
   let C := min 2 (s - 1)
   have hCp : C ≤ p - d - 1 := min_le_right ..
   exact linearCombination_digit_decomposition_of_digit_product T hzero c 2 p q m k d n
-    hp hp2 hm hd hn digits (linearCombination_no_carry_of_digit_product c C p q m k d n
-      hp (by omega) (by omega) hn (append_digit_of_digit_product hp T hzero digits))
+    hp hp2 hm hd hn digits (linearCombination_no_carry_of_append_digit c C p q m k d n
+      hp (by omega) (by omega) hn (append_digit_of_digit_product hp T hzero digits)).1
 
 end MetaMathlibExt
