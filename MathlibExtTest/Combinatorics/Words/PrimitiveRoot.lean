@@ -54,7 +54,8 @@ example {α : Type*} (W R : List α) (k : ℕ) (hW : IsPrimitiveWord W) (hR : Is
     (hk : 1 ≤ k) (h : (List.replicate k R).flatten = W) : R = W ∧ k = 1 :=
   exists_isPrimitiveWord_and_unique.2 R W k 1 hR hW hk le_rfl (by simpa using h)
 
-/-! The hypotheses cannot be dropped. -/
+/-! The hypotheses cannot all be dropped: item 1 fails for the empty word, and item 2 fails when
+both exponents are `0` or when a base is not primitive. -/
 
 /-- The empty word is no power `R^k` of a primitive word `R` with `k ≥ 1`. -/
 example :
@@ -64,7 +65,7 @@ example :
   simp [hk0] at h
   exact hR.1 h
 
-/-- With exponents `0`, the distinct primitive words `0` and `1` have equal powers. -/
+/-- With both exponents `0`, the distinct primitive words `0` and `1` have equal powers. -/
 example : IsPrimitiveWord ([0] : List ℕ) ∧ IsPrimitiveWord ([1] : List ℕ) ∧
     (List.replicate 0 [0]).flatten = (List.replicate 0 ([1] : List ℕ)).flatten ∧
     ([0] : List ℕ) ≠ [1] :=
