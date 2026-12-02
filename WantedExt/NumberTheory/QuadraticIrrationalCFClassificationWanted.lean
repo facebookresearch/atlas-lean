@@ -14,16 +14,14 @@ public import MathlibExt.NumberTheory.QuadraticIrrationalCFClassification
 public import WantedExt.NumberTheory.QuadraticIrrationalCFNonexistenceWanted
 
 /-!
-# Existence of continued fractions of `√d` and `(1 + √d)/2` with a given period (statements)
+# Fundamental unit from the period of `√d` (statement)
 
-Statement-only targets from Jun Ho Lee, *Classification for Existence of the Continued Fraction
-Expansions of √D and (1 + √D)/2*. They reuse the notation of the same author's
-`QuadraticIrrationalCFNonexistenceWanted`: for a symmetric sequence of positive integers
-`a₁, …, a_{l-1}`, `q_j = convergentDen a j` is the denominator of the `j`-th convergent of
-`[a₀; a₁, …]`, `r_j = convergentDen (fun n => a (n + 1)) (j - 1)` (for `j ≥ 1`) is the
-denominator of the `j`-th convergent `q_j / r_j` of `[a₁; a₂, …]`, and
-`HasPeriodicCF x a₀ a l c` says `x = [a₀; a₁, …, a_{l-1}, c]` with that period. `d` ranges
-over positive nonsquare integers.
+Statement-only target from Jun Ho Lee, *Classification for Existence of the Continued Fraction
+Expansions of √D and (1 + √D)/2*, INTEGERS 24 (2024), Article A50, Theorem 1, stated with
+Mathlib's regular continued fraction `GenContFract.of √d` and its convergents. The existence
+criteria for `√d` and `(1 + √d)/2` with a given symmetric period are proved in
+`MathlibExt.NumberTheory.QuadraticIrrationalCFClassification`, which this module publicly
+imports.
 -/
 
 namespace MetaMathlibExt
