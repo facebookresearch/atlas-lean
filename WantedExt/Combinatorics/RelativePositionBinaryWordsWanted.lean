@@ -149,27 +149,6 @@ public theorem_wanted isEquilibriousWord_iff_deletion_iterate_prepend (u : List 
     IsEquilibriousWord (u.map fun x => if x then 0 else 1) ↔
       ∀ w, BothLettersInfinite w → deletion^[k] (u ++ₛ w) = w
 
-open Filter in
-/-- **Upper and lower densities of a letter from its position function.** Let $w$ be an infinite
-binary word in which both letters occur infinitely often and let $\alpha$ be a letter. Write
-$\#_\alpha(m)$ for the number of occurrences of $\alpha$ among the first $m$ letters of $w$, and
-$p_\alpha(n)$ for the position (counted from $0$) of the $n$-th occurrence of $\alpha$. Then
-$\limsup_{m \to \infty} \#_\alpha(m)/m = \limsup_{n \to \infty} n/p_\alpha(n)$ and
-$\liminf_{m \to \infty} \#_\alpha(m)/m = \liminf_{n \to \infty} n/p_\alpha(n)$.
-
-Both sequences are bounded, so these are the classical upper and lower limits in $\mathbb{R}$.
-
-Source: Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in
-Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, Corollary 29
-(`jis-2025-25.1.5-cor-29`). -/
-public theorem_wanted limsup_liminf_letterCount_div {w : ℕ → Bool} (hw : BothLettersInfinite w)
-    (α : Bool) :
-    limsup (fun m : ℕ => (letterCount w α m : ℝ) / m) atTop =
-        limsup (fun n : ℕ => (n : ℝ) / letterPosition w α n) atTop ∧
-      liminf (fun m : ℕ => (letterCount w α m : ℝ) / m) atTop =
-        liminf (fun n : ℕ => (n : ℝ) / letterPosition w α n) atTop
-
-
 open Filter Topology in
 /-- **The frequency of $b$ from the growth of the relative position.** Let $w$ be an infinite
 binary word in which both letters $a$ and $b$ occur infinitely often, let $r$ be its relative
