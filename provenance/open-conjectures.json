@@ -190,6 +190,86 @@
       }
     },
     {
+      "path": "OpenConjectures/NumberTheory/CrystalComponentsUnique/Statement.lean",
+      "imported_sha256": "779dd23b7c058d702edd4dfbeb518ed7f08161bf000b4dc5e18ece0ce1bf6787",
+      "statements": [
+        "OpenConjectures.NumberTheory.CrystalComponentsUnique.crystal_components_unique"
+      ],
+      "upstream_code": [
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/fc100open/Isolated/Arxiv.«1601.03081».crystals_components_unique.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/fc100open/Isolated/Arxiv.«1601.03081».crystals_components_unique.lean",
+          "sha256": "781e7610b20e4d69f98f31f8bcda778d0955c68149ee05ea85eebaae5bff75a5",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2025 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/fc100open/Sources/Arxiv/1601.03081/UniqueCrystalComponents.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/fc100open/Sources/Arxiv/1601.03081/UniqueCrystalComponents.lean",
+          "sha256": "ee75266de7818c8c5686a59cdab96098ad9c70d1da1a61b171c281e36f9b8d29",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2025 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "67338a157bbb8d87e9a349d662f82a868bda6327",
+          "path": "FormalConjectures/Arxiv/1601.03081/UniqueCrystalComponents.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/Arxiv/1601.03081/UniqueCrystalComponents.lean",
+          "sha256": "ee75266de7818c8c5686a59cdab96098ad9c70d1da1a61b171c281e36f9b8d29",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2025 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.CrystalComponentsUnique.crystal_components_unique"
+        ],
+        "sources": [
+          {
+            "citation": "Marco Abrate, Stefano Barbero, Umberto Cerruti and Nadir Murru, The Biharmonic Mean, arXiv:1601.03081v1, formula 23, Definition 5 and the concluding conjecture of Section 4.",
+            "url": "https://arxiv.org/abs/1601.03081v1"
+          },
+          {
+            "citation": "Source bibliography: [1] M. Abrate, S. Barbero, U. Cerruti and N. Murru, Polynomial sequences on quadratic curves. To appear in Integers (2015)."
+          },
+          {
+            "citation": "Source bibliography: [2] P. S. Bullen, Handbook of means and their inequalities. Series: Mathematics and Its Applications Vol. 560 2nd ed., 2003."
+          },
+          {
+            "citation": "Source bibliography: [3] U. Cerruti and F. Vaccarino, R–algebras of linear recurrent sequences. J. Algebra 175 (1995), 1, 332–338."
+          },
+          {
+            "citation": "Source bibliography: [4] Oystein Ore, On the Averages of the Divisors of a Number. Amer. Math. Monthly (1948) 55, 615–619."
+          },
+          {
+            "citation": "Source bibliography: [5] Oystein Ore, Number Theory and its History. McGraw–Hill Book Company Inc., 1953"
+          },
+          {
+            "citation": "Source bibliography: [6] N. J. A. Sloane, The On–Line Encyclopedia of Integer Sequences, Published electronically at http://www.research.att.com/njas/sequences (2010)."
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://arxiv.org/abs/1601.03081"
+          },
+          {
+            "citation": "Full original bibliography, credits and source URLs: OpenConjectures/NumberTheory/CrystalComponentsUnique/SOURCE-CONTEXT.md in this repository."
+          }
+        ],
+        "comparison": "Domain: n, a, b, c and d range over natural numbers. IsCrystalWithComponents n a b is the source's Definition 5: n odd, a > 1, b > 1, n = ab, and B(a,b) a natural number. Integrality of B(a,b) = ((a+b)^2 + (ab+1)^2)/(2(a+1)(b+1)) (formula 23) is encoded as divisibility by the denominator, which is exact because the denominator is positive. Binders and hypotheses: the target quantifies all five variables universally and assumes both crystal decompositions of the same n; repeating oddness for the second pair is harmless. Conclusion: {a, b} = {c, d} as finite sets, i.e. the components agree up to order; order cannot matter because B is symmetric. Source to Lean: the conjecture that no other couple c, d > 1 with n = cd and integral B(c,d) exists is represented clause by clause. Lean to source: no extra hypothesis, constant or helper beyond Mathlib's Odd and finite-set insertion."
+      }
+    },
+    {
       "path": "OpenConjectures/NumberTheory/ErdosMoserEquation/Statement.lean",
       "imported_sha256": "4bfb7f609a3986c60e4cc016894745c2f26e7886aacecdf8a4acd27f4b883d8b",
       "statements": [
@@ -220,6 +300,218 @@
           }
         ],
         "comparison": "Both variables range over positive natural numbers; Finset.Ico 1 m includes1 and excludes m. The conclusion fixes exponent1 and base3. source_sum gives the shifted range-sum characterization; source_interface checks pair uniqueness. The known (1,3) solution and excluded (0,2) and (2,0) solutions show that the conditions are nonvacuous and both positivity guards matter. The retrieved references state the conjecture, not a proved uniqueness result."
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/ErdosProblem1107/Statement.lean",
+      "imported_sha256": "10418ba27cd1e53dfb512ad13f5c0ebc6a2d2be19e5ef375a15e29098d5afe39",
+      "statements": [
+        "OpenConjectures.NumberTheory.ErdosProblem1107.eventually_sum_of_few_powerful_numbers"
+      ],
+      "upstream_code": [
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "62f56e8e4dab933a720f649721875c478b0ecf1c",
+          "path": "FormalConjectures/ErdosProblems/1107.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/ErdosProblems/1107.lean",
+          "sha256": "18054319dac612daa79c139f8116f8dd2cb5069450258a8f60da49dda6d698e0",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2025 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.ErdosProblem1107.eventually_sum_of_few_powerful_numbers"
+        ],
+        "sources": [
+          {
+            "citation": "Erdős Problems #1107 (question of Erdős and Ivić, 1986 Oberwolfach problem book [Ob1]); archived page edited 18 November 2025.",
+            "url": "https://www.erdosproblems.com/1107"
+          },
+          {
+            "citation": "D. R. Heath-Brown, Ternary quadratic forms and sums of three square-full numbers (1988) [He88], settling the case r = 2."
+          },
+          {
+            "citation": "Source bibliography: [He88] Heath-Brown, D. R., Ternary quadratic forms and sums of three square-full numbers. (1988)"
+          },
+          {
+            "citation": "Reference keys recorded by the source page: He88, Ob1."
+          },
+          {
+            "citation": "Code reference listed in the source bibliography (not the pinned upstream code).",
+            "url": "https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/1107.lean"
+          },
+          {
+            "citation": "Code reference listed in the source bibliography (not the pinned upstream code).",
+            "url": "https://github.com/teorth/erdosproblems"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://oeis.org/A056828"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://oeis.org/A392342"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://oeis.org/A392343"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://oeis.org/A401477"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://oeis.org/A401478"
+          },
+          {
+            "citation": "Full original bibliography, credits and source URLs: OpenConjectures/NumberTheory/ErdosProblem1107/SOURCE-CONTEXT.md in this repository."
+          }
+        ],
+        "comparison": "Domain: r and n are natural numbers. The provider Nat.IsKFull r x (MathlibExt.NumberTheory.KFull) is x ≠ 0 and p^r ∣ x for every prime p ∣ x, the source's r-powerful numbers with the positive convention (1 allowed, 0 excluded). Binders: ∀ r ≥ 2, then eventually in n along atTop, matching 'every large integer'. Conclusion: a list of at most r+1 r-full numbers, repetition allowed, with sum n, matching 'the sum of at most r+1 many r-powerful numbers'. Source to Lean: every clause is represented. Lean to source: nothing is added. Status note: the universal statement includes r = 2, which Heath-Brown proved; the open content is r ≥ 3. The proposition is the affirmative answer to the source's question and is not asserted."
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/ErdosProblem364Strong/Statement.lean",
+      "imported_sha256": "1a5c1087d2a4a1f48dd6fad0fa8812db35715bfedf725d6876f1a301c933dcde",
+      "statements": [
+        "OpenConjectures.NumberTheory.ErdosProblem364Strong.powerful_second_successor_gap_lower_bound"
+      ],
+      "upstream_code": [
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/erdos/Isolated/Erdos364.erdos_364.variants.strong.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/erdos/Isolated/Erdos364.erdos_364.variants.strong.lean",
+          "sha256": "884a5764a6341f977202230e040b38d9f8408f0b9620de6a4afbf907acfec1d6",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2025 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/erdos/Sources/364.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/erdos/Sources/364.lean",
+          "sha256": "51175d75027a5c3e1f3a02b10ac1808a30a78367c9735a7ad3e94d857480f7cb",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2025 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "488aade228ec37880b8fec178c173c07d279bb53",
+          "path": "FormalConjectures/ErdosProblems/364.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/488aade228ec37880b8fec178c173c07d279bb53/FormalConjectures/ErdosProblems/364.lean",
+          "sha256": "51175d75027a5c3e1f3a02b10ac1808a30a78367c9735a7ad3e94d857480f7cb",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2025 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.ErdosProblem364Strong.powerful_second_successor_gap_lower_bound"
+        ],
+        "sources": [
+          {
+            "citation": "Erdős Problems #364, stronger gap conjecture; P. Erdős, Problems and results on number theoretic properties of consecutive integers and related questions, Proceedings of the Fifth Manitoba Conference on Numerical Mathematics (1976), 25–44 [Er76d].",
+            "url": "https://www.erdosproblems.com/364"
+          },
+          {
+            "citation": "Source bibliography: [Er76d] Erdős, P., Problems and results on number theoretic properties of consecutive integers and related questions. Proceedings of the Fifth Manitoba Conference on Numerical Mathematics (Univ. Manitoba, Winnipeg, Man., 1975) (1976), 25-44."
+          },
+          {
+            "citation": "Reference keys recorded by the source page: Ch25, Er76d, ErGr80, MoWa86, Sh25."
+          },
+          {
+            "citation": "Source credits and acknowledgments: Alfaiz, Stijn Cambie, Zachary Chase, Yuchen Li, and Desmond Weisenberg"
+          },
+          {
+            "citation": "Code reference listed in the source bibliography (not the pinned upstream code).",
+            "url": "https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/364.lean"
+          },
+          {
+            "citation": "Code reference listed in the source bibliography (not the pinned upstream code).",
+            "url": "https://github.com/teorth/erdosproblems"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://oeis.org/A060355"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://oeis.org/A076445"
+          },
+          {
+            "citation": "Full original bibliography, credits and source URLs: OpenConjectures/NumberTheory/ErdosProblem364Strong/SOURCE-CONTEXT.md in this repository."
+          }
+        ],
+        "comparison": "Domain: powerful numbers are Nat.IsKFull 2 (provider: positive, every prime divisor appears at least squared, 1 included), enumerated increasingly by Nat.nth from index 0, so n_0 = 1, n_1 = 4, n_2 = 8. Binders: one real c > 0, then every k. Conclusion: n_{k+2} − n_k > n_k^c, with both terms cast to ℝ before subtraction, so the difference is exact. Source to Lean: 'n_{k+2} − n_k > n_k^c for some constant c > 0' is represented; the source's 1-based indexing only shifts k. The source states no eventual qualifier and the universal form is kept; it is equivalent to the eventual form, since each early gap is at least 2 and n_k^c tends to 1 as c decreases. Lean to source: nothing is added. The main question about three consecutive powerful numbers is not encoded here."
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/ErdosProblem366/Statement.lean",
+      "imported_sha256": "7f951511b3c1097f95480cd0e7e92e18ce6f72aaef3ffe8408cdc1035dd89f66",
+      "statements": [
+        "OpenConjectures.NumberTheory.ErdosProblem366.two_full_successor_three_full_exists",
+        "OpenConjectures.NumberTheory.ErdosProblem366.consecutive_three_full_numbers_exist"
+      ],
+      "upstream_code": [
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "62f56e8e4dab933a720f649721875c478b0ecf1c",
+          "path": "FormalConjectures/ErdosProblems/366.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/ErdosProblems/366.lean",
+          "sha256": "eebae3b3d3728885ac1997e50068daf64f92a198a498687a359d865bf2c1f878",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2025 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.ErdosProblem366.two_full_successor_three_full_exists",
+          "OpenConjectures.NumberTheory.ErdosProblem366.consecutive_three_full_numbers_exist"
+        ],
+        "sources": [
+          {
+            "citation": "Erdős Problems #366; [Er76d, p.31], [ErGr80, p.68]; archived page edited 16 July 2026.",
+            "url": "https://www.erdosproblems.com/366"
+          },
+          {
+            "citation": "Reference keys recorded by the source page: Er76d, ErGr80, Go70, Gu04."
+          },
+          {
+            "citation": "Source credits and acknowledgments: Stijn Cambie, David Turturean, Ralf Stephan, Wouter van Doorn, and Desmond Weisenberg"
+          },
+          {
+            "citation": "Code reference listed in the source bibliography (not the pinned upstream code).",
+            "url": "https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/366.lean"
+          },
+          {
+            "citation": "Code reference listed in the source bibliography (not the pinned upstream code).",
+            "url": "https://github.com/teorth/erdosproblems"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://oeis.org/A060355"
+          },
+          {
+            "citation": "Full original bibliography, credits and source URLs: OpenConjectures/NumberTheory/ErdosProblem366/SOURCE-CONTEXT.md in this repository."
+          }
+        ],
+        "comparison": "Two closed propositions. Provider: Nat.IsKFull k n is n ≠ 0 and p^k ∣ n for every prime p ∣ n. two_full_successor_three_full_exists: ∃ n > 0 with n 2-full and n+1 3-full, the source's main question in the source's order; 0 < n is redundant because IsKFull excludes 0. consecutive_three_full_numbers_exist: ∃ n > 0 with n and n+1 both 3-full, the source's weaker question. Source to Lean: both questions are represented with natural-number domains and no further hypotheses. Lean to source: nothing is added. Excluded: the reversed 3-full/2-full pair (8,9) and the historical uniqueness claim refuted by (12167, 12168), known to Golomb. Both propositions are affirmative answers to yes/no questions and are not asserted."
       }
     },
     {
@@ -286,6 +578,365 @@
           }
         ],
         "comparison": "The claim concerns infinitude of all positive perfect natural numbers. Nat.Perfect n requires both the proper-divisor sum equation and n>0. source_unbounded proves equivalence to finding a perfect number beyond each bound. Zero and one are excluded,6 and28 are included, and12 is excluded. No evenness restriction is added and no equivalence with infinitude of Mersenne primes is asserted. The retrieved encyclopedic sources state the infinitude question as open."
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/InfinitelyManyPrimitiveWeirdNumbers/Statement.lean",
+      "imported_sha256": "e2e1dc3a58d321a5b02c03acef3064320f637bf8c0b07d24834a828c805c5422",
+      "statements": [
+        "OpenConjectures.NumberTheory.InfinitelyManyPrimitiveWeirdNumbers.infinitely_many_primitive_weird_numbers"
+      ],
+      "upstream_code": [
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "2c817e975be7a95478b72a8429155ca568e1a3de",
+          "path": "FormalConjectures/ErdosProblems/470.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/2c817e975be7a95478b72a8429155ca568e1a3de/FormalConjectures/ErdosProblems/470.lean",
+          "sha256": "028574fd20001b5003e65d0d40016c37f1bd0f032ebb8058c48d6613f8067643",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2025 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.InfinitelyManyPrimitiveWeirdNumbers.infinitely_many_primitive_weird_numbers"
+        ],
+        "sources": [
+          {
+            "citation": "Erdős Problems #470; archived page edited 18 January 2026.",
+            "url": "https://www.erdosproblems.com/470"
+          },
+          {
+            "citation": "Source bibliography: Erdős Problem 470(ii)"
+          },
+          {
+            "citation": "Source bibliography: Wikipedia, Weird number"
+          },
+          {
+            "citation": "Source bibliography: Giuseppe Melfi, On the conditional infiniteness of primitive weird numbers, Journal of Number Theory 147 (2015), 508–514"
+          },
+          {
+            "citation": "Source bibliography: Gianluca Amato, Maximilian F. Hasler, Giuseppe Melfi, and Maurizio Parton, Primitive abundant and weird numbers with many prime factors, Journal of Number Theory 201 (2019), 436–459"
+          },
+          {
+            "citation": "Source bibliography: Weird number; archived Wikipedia revision 1373975751; 2026-09-09T02:21:01Z"
+          },
+          {
+            "citation": "Source bibliography: last: Benkoski; first: Stan; title: E2308 (in Problems and Solutions); journal: The American Mathematical Monthly; volume: 79; issue: 7; page: 774; date: August–September 1972; doi: 10.2307/2316276; jstor: 2316276"
+          },
+          {
+            "citation": "Source bibliography: author: Richard K. Guy; authorlink: Richard K. Guy; title: Unsolved Problems in Number Theory; publisher: Springer-Verlag; year: 2004; isbn: 0-387-20860-7; oclc: 54611248"
+          },
+          {
+            "citation": "Source bibliography: last: Weisstein; first: Eric W.; title: Weird Number; url: https://mathworld.wolfram.com/WeirdNumber.html; website: mathworld.wolfram.com; publisher: Wolfram Research, Inc.; language: en",
+            "url": "https://mathworld.wolfram.com/WeirdNumber.html"
+          },
+          {
+            "citation": "Source bibliography: editor1-last: Sándor; editor1-first: József; editor2-last: Mitrinović; editor2-first: Dragoslav S.; editor3-last: Crstici; editor3-first: Borislav; title: Handbook of number theory I; location: Dordrecht; publisher: Springer-Verlag; year: 2006; isbn: 1-4020-4215-9; zbl: 1151.11300; pages: 113–114"
+          },
+          {
+            "citation": "Source bibliography: last1: Benkoski; first1: Stan; author2-link: Paul Erdős; first2: Paul; last2: Erdős; title: On Weird and Pseudoperfect Numbers; journal: Mathematics of Computation; volume: 28; issue: 126; pages: 617–623; date: April 1974; doi: 10.2307/2005938; jstor: 2005938; zbl: 0279.10005; mr: 347726; doi-access: free"
+          },
+          {
+            "citation": "Source bibliography: OEIS A006037: Weird numbers: abundant (A005101) but not pseudoperfect (A005835)"
+          },
+          {
+            "citation": "Source bibliography: last: Kravitz; first: Sidney; title: A search for large weird numbers; journal: Journal of Recreational Mathematics; volume: 9; issue: 2; pages: 82–85; publisher: Baywood Publishing; year: 1976; zbl: 0365.10003"
+          },
+          {
+            "citation": "Source bibliography: last: Melfi; first: Giuseppe; title: On the conditional infiniteness of primitive weird numbers; journal: Journal of Number Theory; volume: 147; pages: 508–514; publisher: Elsevier; year: 2015; doi: 10.1016/j.jnt.2014.07.024"
+          },
+          {
+            "citation": "Source bibliography: last1: Amato; first1: Gianluca; last2: Hasler; first2: Maximilian; last3: Melfi; first3: Giuseppe; last4: Parton; first4: Maurizio; title: Primitive abundant and weird numbers with many prime factors; journal: Journal of Number Theory; volume: 201; pages: 436–459; publisher: Elsevier; year: 2019; doi: 10.1016/j.jnt.2019.02.027; arxiv: 1802.07178; s2cid: 119136924"
+          },
+          {
+            "citation": "Source bibliography: urlname: WeirdNumber; title: Weird number"
+          },
+          {
+            "citation": "Reference keys recorded by the source page: BeEr74, Er77c, ErGr80, Fa22, Gu04, LiRi18, Me15."
+          },
+          {
+            "citation": "Source credits and acknowledgments: Desmond Weisenberg"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://arxiv.org/abs/2207.12906"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://doi.org/10.1016/j.jnt.2014.07.024"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://doi.org/10.1016/j.jnt.2019.02.027"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://en.wikipedia.org/w/index.php?oldid=1373975751"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://en.wikipedia.org/wiki/Weird_number"
+          },
+          {
+            "citation": "Code reference listed in the source bibliography (not the pinned upstream code).",
+            "url": "https://github.com/HowieHwong/lean-erdos-proofs/blob/40216cfee225ec5c9f122a48703e671a9f47db90/Erdos/P470.lean#L88"
+          },
+          {
+            "citation": "Code reference listed in the source bibliography (not the pinned upstream code).",
+            "url": "https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/470.lean"
+          },
+          {
+            "citation": "Code reference listed in the source bibliography (not the pinned upstream code).",
+            "url": "https://github.com/teorth/erdosproblems"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://ideaexchange.uakron.edu/honors_research_projects/728/"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://mathscinet.ams.org/mathscinet/relay-station?mr=3276337"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://mathscinet.ams.org/mathscinet/relay-station?mr=347726"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://oeis.org/A002975"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://oeis.org/A006037"
+          },
+          {
+            "citation": "Full original bibliography, credits and source URLs: OpenConjectures/NumberTheory/InfinitelyManyPrimitiveWeirdNumbers/SOURCE-CONTEXT.md in this repository."
+          }
+        ],
+        "comparison": "Domain: natural numbers. Provider: Mathlib's Nat.Weird is abundant (σ(n) > 2n) and not pseudoperfect over proper divisors. The source's 'σ(n) ≥ 2n and not pseudoperfect' agrees, since a perfect number is pseudoperfect. Helper: IsPrimitiveWeird n is weird with no weird proper divisor, the source's definition of primitive. Conclusion: the set of primitive weird numbers is infinite. Source to Lean: every clause is represented. Lean to source: nothing is added. The proposition is the affirmative answer and is not asserted."
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/MersenneDivisorSumDoublingRatio/Statement.lean",
+      "imported_sha256": "96208572fecc53edcb4b3a0ae0df96ae6e693e1046c1de5fd9f4fb1a2541c9fc",
+      "statements": [
+        "OpenConjectures.NumberTheory.MersenneDivisorSumDoublingRatio.mersenne_divisor_sum_doubling_ratio_tends_to_infinity"
+      ],
+      "upstream_code": [
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "71d1b446c02a001c3055e59bbe7fd968ac6c97dc",
+          "path": "FormalConjectures/ErdosProblems/893.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/71d1b446c02a001c3055e59bbe7fd968ac6c97dc/FormalConjectures/ErdosProblems/893.lean",
+          "sha256": "2a4aff097c6f44f2c0cf4137ce93f62c4df75c5b4201be85c65913b10776d4de",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2025 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.MersenneDivisorSumDoublingRatio.mersenne_divisor_sum_doubling_ratio_tends_to_infinity"
+        ],
+        "sources": [
+          {
+            "citation": "Erdős Problems #893.",
+            "url": "https://www.erdosproblems.com/893"
+          },
+          {
+            "citation": "V. Kovač and F. Luca, On the number of divisors of Mersenne numbers, arXiv:2506.04883 (2025) [KoLu25]; the heuristic was also found independently by Stijn Cambie.",
+            "url": "https://arxiv.org/abs/2506.04883"
+          },
+          {
+            "citation": "Source bibliography: P. Erdős, Some of my new and almost new problems and results in combinatorial number theory, in Number Theory (Eger, 1996) (1998), pages 169--180"
+          },
+          {
+            "citation": "Source bibliography: Vjekoslav Kovač and Florian Luca, On the number of divisors of Mersenne numbers, arXiv:2506.04883v4 (updated 3 February 2026)"
+          },
+          {
+            "citation": "Source bibliography: Thomas F. Bloom, Erdős Problem #893"
+          },
+          {
+            "citation": "Source bibliography: [KoLu25] V. Kovač and F. Luca, On the number of divisors of Mersenne numbers. arXiv:2506.04883 (2025)."
+          },
+          {
+            "citation": "Reference keys recorded by the source page: Er98, KoLu25."
+          },
+          {
+            "citation": "Source credits and acknowledgments: Stijn Cambie"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://arxiv.org/abs/2506.04883v4"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://doi.org/10.1515/9783110809794.169"
+          },
+          {
+            "citation": "Code reference listed in the source bibliography (not the pinned upstream code).",
+            "url": "https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/893.lean"
+          },
+          {
+            "citation": "Code reference listed in the source bibliography (not the pinned upstream code).",
+            "url": "https://github.com/teorth/erdosproblems"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://oeis.org/A046801"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://oeis.org/A401468"
+          },
+          {
+            "citation": "Full original bibliography, credits and source URLs: OpenConjectures/NumberTheory/MersenneDivisorSumDoublingRatio/SOURCE-CONTEXT.md in this repository."
+          }
+        ],
+        "comparison": "Domain: natural numbers. Helper: mersenneDivisorSum n = Σ_{1≤k≤n} τ(2^k − 1), the source's f(n); natural subtraction is exact for k ≥ 1. Conclusion: f(2n)/f(n) → ∞ as n → ∞, in ℝ. For n ≥ 1 the denominator is at least τ(1) = 1. Source to Lean: the literal question 'does f(2n)/f(n) tend to a limit?' was answered negatively by Kovač and Luca, who also give theoretical and numerical evidence that the ratio tends to infinity. The target is that remaining question. Lean to source: n = 0 gives a totalized ratio 0 outside the eventual domain; nothing else is added. The proposition is the affirmative answer and is not asserted."
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/OddWeirdNumberExistence/Statement.lean",
+      "imported_sha256": "a798c22dd50f68a94eb691d02287f91a90f5f6454f1e8022d6f150742f4d1e38",
+      "statements": [
+        "OpenConjectures.NumberTheory.OddWeirdNumberExistence.odd_weird_number_exists"
+      ],
+      "upstream_code": [
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "b82b08faa9006484021c12005ab41287fb2ffb69",
+          "path": "FormalConjectures/ErdosProblems/470.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/b82b08faa9006484021c12005ab41287fb2ffb69/FormalConjectures/ErdosProblems/470.lean",
+          "sha256": "028574fd20001b5003e65d0d40016c37f1bd0f032ebb8058c48d6613f8067643",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2025 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OddWeirdNumberExistence.odd_weird_number_exists"
+        ],
+        "sources": [
+          {
+            "citation": "Erdős Problems #470; archived page edited 18 January 2026.",
+            "url": "https://www.erdosproblems.com/470"
+          },
+          {
+            "citation": "Source bibliography: Thomas F. Bloom, Erdős Problem #470"
+          },
+          {
+            "citation": "Source bibliography: S. J. Benkoski and P. Erdős, On weird and pseudoperfect numbers, Mathematics of Computation 28 (1974), no. 126, 617–623"
+          },
+          {
+            "citation": "Source bibliography: Wenjie Fang, Searching on the boundary of abundance for odd weird numbers, arXiv:2207.12906v1"
+          },
+          {
+            "citation": "Source bibliography: Weird number; archived Wikipedia revision 1373975751; 2026-09-09T02:21:01Z"
+          },
+          {
+            "citation": "Source bibliography: last: Benkoski; first: Stan; title: E2308 (in Problems and Solutions); journal: The American Mathematical Monthly; volume: 79; issue: 7; page: 774; date: August–September 1972; doi: 10.2307/2316276; jstor: 2316276"
+          },
+          {
+            "citation": "Source bibliography: author: Richard K. Guy; authorlink: Richard K. Guy; title: Unsolved Problems in Number Theory; publisher: Springer-Verlag; year: 2004; isbn: 0-387-20860-7; oclc: 54611248"
+          },
+          {
+            "citation": "Source bibliography: last: Weisstein; first: Eric W.; title: Weird Number; url: https://mathworld.wolfram.com/WeirdNumber.html; website: mathworld.wolfram.com; publisher: Wolfram Research, Inc.; language: en",
+            "url": "https://mathworld.wolfram.com/WeirdNumber.html"
+          },
+          {
+            "citation": "Source bibliography: editor1-last: Sándor; editor1-first: József; editor2-last: Mitrinović; editor2-first: Dragoslav S.; editor3-last: Crstici; editor3-first: Borislav; title: Handbook of number theory I; location: Dordrecht; publisher: Springer-Verlag; year: 2006; isbn: 1-4020-4215-9; zbl: 1151.11300; pages: 113–114"
+          },
+          {
+            "citation": "Source bibliography: last1: Benkoski; first1: Stan; author2-link: Paul Erdős; first2: Paul; last2: Erdős; title: On Weird and Pseudoperfect Numbers; journal: Mathematics of Computation; volume: 28; issue: 126; pages: 617–623; date: April 1974; doi: 10.2307/2005938; jstor: 2005938; zbl: 0279.10005; mr: 347726; doi-access: free"
+          },
+          {
+            "citation": "Source bibliography: OEIS A006037: Weird numbers: abundant (A005101) but not pseudoperfect (A005835)"
+          },
+          {
+            "citation": "Source bibliography: last: Kravitz; first: Sidney; title: A search for large weird numbers; journal: Journal of Recreational Mathematics; volume: 9; issue: 2; pages: 82–85; publisher: Baywood Publishing; year: 1976; zbl: 0365.10003"
+          },
+          {
+            "citation": "Source bibliography: last: Melfi; first: Giuseppe; title: On the conditional infiniteness of primitive weird numbers; journal: Journal of Number Theory; volume: 147; pages: 508–514; publisher: Elsevier; year: 2015; doi: 10.1016/j.jnt.2014.07.024"
+          },
+          {
+            "citation": "Source bibliography: last1: Amato; first1: Gianluca; last2: Hasler; first2: Maximilian; last3: Melfi; first3: Giuseppe; last4: Parton; first4: Maurizio; title: Primitive abundant and weird numbers with many prime factors; journal: Journal of Number Theory; volume: 201; pages: 436–459; publisher: Elsevier; year: 2019; doi: 10.1016/j.jnt.2019.02.027; arxiv: 1802.07178; s2cid: 119136924"
+          },
+          {
+            "citation": "Source bibliography: urlname: WeirdNumber; title: Weird number"
+          },
+          {
+            "citation": "Reference keys recorded by the source page: BeEr74, Er77c, ErGr80, Fa22, Gu04, LiRi18, Me15."
+          },
+          {
+            "citation": "Source credits and acknowledgments: Desmond Weisenberg"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://arxiv.org/abs/2207.12906"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://arxiv.org/abs/2207.12906v1"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://doi.org/10.1090/S0025-5718-1974-0347726-9"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://en.wikipedia.org/w/index.php?oldid=1373975751"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://en.wikipedia.org/wiki/Weird_number"
+          },
+          {
+            "citation": "Code reference listed in the source bibliography (not the pinned upstream code).",
+            "url": "https://github.com/HowieHwong/lean-erdos-proofs/blob/40216cfee225ec5c9f122a48703e671a9f47db90/Erdos/P470.lean#L88"
+          },
+          {
+            "citation": "Code reference listed in the source bibliography (not the pinned upstream code).",
+            "url": "https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/470.lean"
+          },
+          {
+            "citation": "Code reference listed in the source bibliography (not the pinned upstream code).",
+            "url": "https://github.com/teorth/erdosproblems"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://ideaexchange.uakron.edu/honors_research_projects/728/"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://mathscinet.ams.org/mathscinet/relay-station?mr=3276337"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://mathscinet.ams.org/mathscinet/relay-station?mr=347726"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://oeis.org/A002975"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://oeis.org/A006037"
+          },
+          {
+            "citation": "Full original bibliography, credits and source URLs: OpenConjectures/NumberTheory/OddWeirdNumberExistence/SOURCE-CONTEXT.md in this repository."
+          }
+        ],
+        "comparison": "Domain: natural numbers. Provider: Mathlib's Nat.Weird is abundant and not pseudoperfect over proper divisors, equivalent to the source's σ(n) ≥ 2n and not pseudoperfect, because perfect numbers are pseudoperfect. Conclusion: ∃ n, n weird and odd. Source to Lean: 'are there any odd weird numbers?' is represented exactly. Lean to source: nothing is added. The proposition is the affirmative answer and is not asserted."
       }
     },
     {
