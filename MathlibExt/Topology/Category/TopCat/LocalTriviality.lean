@@ -96,12 +96,17 @@ def trivializationTargetProductHomeomorph (F : TopCat.{u}) (U : Set B) :
   invFun z := ⟨(z.1.1, z.2), z.1.2, Set.mem_univ _⟩
   left_inv z := by apply Subtype.ext; rfl
   right_inv z := by cases z; rfl
-  continuous_toFun :=
-    ((continuous_fst.comp continuous_subtype_val).subtype_mk
-      (fun z => z.2.1)).prod_mk (continuous_snd.comp continuous_subtype_val)
-  continuous_invFun :=
-    ((continuous_subtype_val.comp continuous_fst).prod_mk continuous_snd).subtype_mk
-      (fun z => ⟨z.1.2, Set.mem_univ _⟩)
+  continuous_toFun := by
+    have hfst : Continuous
+        (fun z : ↥(U ×ˢ (Set.univ : Set F)) => (⟨z.1.1, z.2.1⟩ : ↥U)) :=
+      (continuous_fst.comp continuous_subtype_val).subtype_mk (fun z => z.2.1)
+    have hsnd : Continuous (fun z : ↥(U ×ˢ (Set.univ : Set F)) => z.1.2) :=
+      continuous_snd.comp continuous_subtype_val
+    exact hfst.prodMk hsnd
+  continuous_invFun := by
+    have hprod : Continuous (fun z : ↥U × F => (z.1.1, z.2)) :=
+      (continuous_subtype_val.comp continuous_fst).prodMk continuous_snd
+    exact hprod.subtype_mk (fun z => ⟨z.1.2, Set.mem_univ _⟩)
 
 /-- Restrict a native trivialization to its exact source, obtaining a product chart
 of the preimage of its open base. The forward base coordinate is the original projection. -/
@@ -128,21 +133,21 @@ noncomputable def trivialBundleWithFiberOverOfTrivialization {F : TopCat.{u}}
     (e : Bundle.Trivialization F p) :
     CategoryTheory.MorphismProperty.TrivialBundleWithFiberOver F p
       (subspaceIncl e.baseSet) := by
-  let q : TopCat.of (p ⁻¹' e.baseSet) ⟶ TopCat.of e.baseSet :=
+  let q : TopCat.of ↥(p ⁻¹' e.baseSet) ⟶ TopCat.of ↥e.baseSet :=
     TopCat.subspaceMap p (fun _ hz => hz)
-  let c : TopCat.of (p ⁻¹' e.baseSet) ≅ TopCat.of (↥e.baseSet × F) :=
+  let c : TopCat.of ↥(p ⁻¹' e.baseSet) ≅ TopCat.of (↥e.baseSet × F) :=
     TopCat.isoOfHomeo (trivializationPreimageHomeomorph e)
-  have hc : c.hom ≫ TopCat.prodFst = q := by
+  have hc : c.hom ≫ TopCat.prodFst (X := TopCat.of ↥e.baseSet) (Y := F) = q := by
     apply TopCat.ext
     intro z
     apply Subtype.ext
     exact trivializationPreimageHomeomorph_fst e z
   let hProd : CategoryTheory.TrivialBundleWithFiber F
-      (TopCat.prodFst : TopCat.of (↥e.baseSet × F) ⟶ TopCat.of e.baseSet) :=
-    { r := TopCat.prodSnd
-      isLimit := TopCat.prodBinaryFanIsLimit (TopCat.of e.baseSet) F }
+      (TopCat.prodFst (X := TopCat.of ↥e.baseSet) (Y := F)) :=
+    { r := TopCat.prodSnd (X := TopCat.of ↥e.baseSet) (Y := F)
+      isLimit := TopCat.prodBinaryFanIsLimit (TopCat.of ↥e.baseSet) F }
   exact
-    { E' := TopCat.of (p ⁻¹' e.baseSet)
+    { E' := TopCat.of ↥(p ⁻¹' e.baseSet)
       p' := q
       t := TopCat.subspaceIncl (p ⁻¹' e.baseSet)
       sq := (TopCat.isPullback_preimageSubspace p e.baseSet).flip
@@ -156,7 +161,14 @@ noncomputable def trivializationOfTrivialBundleWithFiber {F : TopCat.{u}}
   baseSet := Set.univ
   open_baseSet := isOpen_univ
   source_eq := by ext z; simp
-  target_eq := by ext z; simp
+  target_eq := by
+    change (Set.univ : Set (B × F)) = Set.univ ×ˢ Set.univ
+    ext z
+    constructor
+    · intro _
+      exact ⟨Set.mem_univ _, Set.mem_univ _⟩
+    · intro _
+      exact Set.mem_univ _
   proj_toFun z _ := by
     change (h.productIso.hom z).1 = p z
     rw [h.productIso_hom]
@@ -235,8 +247,11 @@ theorem isLocallyTrivialAt_iff_exists_trivialization {F : TopCat.{u}}
   constructor
   · rintro ⟨U, hU, hpt, ⟨h⟩⟩
     letI : Nonempty (E → F) := ⟨fun _ => Classical.choice ‹Nonempty F›⟩
-    refine ⟨trivializationOfTrivialBundleWithFiberOver h hU ⟨pt, hpt⟩, ?_⟩
-    simpa only [trivializationOfTrivialBundleWithFiberOver_baseSet] using hpt
+    let e : Bundle.Trivialization F p :=
+      trivializationOfTrivialBundleWithFiberOver h hU ⟨pt, hpt⟩
+    have he : e.baseSet = U :=
+      trivializationOfTrivialBundleWithFiberOver_baseSet h hU ⟨pt, hpt⟩
+    exact ⟨e, he.symm ▸ hpt⟩
   · rintro ⟨e, hpt⟩
     exact isLocallyTrivialAt_of_trivialization e hpt
 
