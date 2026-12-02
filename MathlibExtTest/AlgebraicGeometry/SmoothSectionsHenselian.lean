@@ -38,3 +38,12 @@ example {R : Type u} [CommRing R] [HenselianLocalRing R]
           s.base (IsLocalRing.closedPoint R) = x.1} :=
   AlgebraicGeometry.Smooth.dense_setOf_exists_section_of_henselianLocalRing_of_isAlgClosed
     (𝟙 (Spec (CommRingCat.of R)))
+
+-- Every residue-field point of a smooth scheme over a Henselian local ring lifts to a section.
+example {R : Type u} [CommRing R] [HenselianLocalRing R] {X : Scheme.{u}}
+    (f : X ⟶ Spec (CommRingCat.of R)) [Smooth f]
+    (x₀ : Spec (CommRingCat.of (IsLocalRing.ResidueField R)) ⟶ X)
+    (hx₀ : x₀ ≫ f = Spec.map (CommRingCat.ofHom (algebraMap R (IsLocalRing.ResidueField R)))) :
+    ∃ s : Spec (CommRingCat.of R) ⟶ X, s ≫ f = 𝟙 _ :=
+  (AlgebraicGeometry.Smooth.exists_comp_eq_id_and_specMap_comp_eq_of_henselianLocalRing
+    f x₀ hx₀).imp fun _ h => h.1

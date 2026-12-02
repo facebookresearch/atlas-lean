@@ -75,6 +75,13 @@
 - [Contextual equivalence in PCF is a congruence](congr.md)
 - [Contextual approximation in PCF is reflexive](refl-2.md)
 - [Contextual equivalence is mutual contextual approximation in PCF](ctx-equiv-iff-ctx-approx.md)
+- [Effectful extensions of Boolean PCF](effectful-extensions-of-boolean-pcf/README.md)
+
+## Operational semantics and program equivalence
+
+Operational semantics over labelled transition systems, program behaviors and contextual equivalence in general, with its PCF and STLC instances, are developed alongside.
+
+- [Operational semantics and program equivalence](operational-semantics-and-program-equivalence/README.md)
 
 ## Related topics
 
