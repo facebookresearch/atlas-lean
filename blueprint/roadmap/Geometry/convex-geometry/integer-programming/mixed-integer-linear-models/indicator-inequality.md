@@ -6,7 +6,7 @@ At $z=1$ the row is the required inequality. At $z=0$ it holds throughout $X$ by
 
 ## Depends on
 
-- [Mixed-integer linear programs and their relaxations](mixed-integer-linear-program.md)
+- [Mixed-integer linear programs](mixed-integer-linear-program.md)
 
 ## Proof depends on
 

@@ -1,6 +1,7 @@
 # String constraints and word equations
 
 - [String constraints: syntax and semantics](string-constraints-syntax-and-semantics/README.md)
+- [Substring extraction in SMT-LIB strings](smt-lib-substring.md)
 - [Bounded string constraints: finite-search specification](bounded-string-constraints-finite-search-specifi/README.md)
 - [SAT and bounded string constraints: reduction correctness](sat-and-bounded-string-constraints-reduction-cor/README.md)
 - [PCP characterization of a string-constraint family](pcp-characterization-of-a-string-constraint-fami/README.md)
@@ -8,5 +9,3 @@
 - [Ordinary word equations](ordinary-word-equations/README.md)
 - [Bit-blasting word equations to the verified DPLL solver](bit-blasting-word-equations-to-the-verified-dpll/README.md)
 - [Length-directed Levi's lemma](levi-of-le.md)
-
-- [Substring extraction in SMT-LIB strings](smt-lib-substring.md)

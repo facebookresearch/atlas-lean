@@ -1,8 +1,8 @@
-# Mixed-integer linear programs and their relaxations
+# Mixed-integer linear programs
 
-Take a linear program with feasible region $P=\{x\in\mathbb R^n:Ax\le b,\ x\ge0\}$ and objective $\max c^{\mathsf T}x$. Designating a set of coordinates $I$ as integral restricts the feasible region to those $x\in P$ for which $x_i\in\mathbb Z$ for all $i\in I$. The other coordinates remain real. Designating all coordinates gives a pure integer linear program; designating none gives the original LP.
+Take a linear program with feasible region $P=\{x\in\mathbb R^n:Ax\le b,\ x\ge0\}$ and objective $\max c^{\mathsf T}x$. Choose a set $I\subseteq\{1,\ldots,n\}$ of coordinates. Require $x_i\in\mathbb Z$ for each $i\in I$ and leave the other coordinates real. The resulting optimization problem is mixed-integer when some but not all coordinates are required to be integral. Requiring all coordinates to be integral gives a pure integer linear program; with no integrality requirements one has the original LP.
 
-Dropping the integrality restrictions gives the LP relaxation. Every feasible mixed-integer point is feasible for the relaxation, so any finite upper bound on the relaxed maximization objective also bounds the mixed-integer objective. A fractional maximizer is not necessarily a mixed-integer feasible witness.
+The **LP relaxation** drops those integrality requirements while keeping the objective and all linear constraints. Feasibility in the relaxation therefore need not provide a feasible integer assignment.
 
 ## Depends on
 
@@ -15,4 +15,5 @@ None.
 
 ## Sources
 
-- NEOS Guide, [“Integer Programming”](https://neos-guide.org/guide/types/integer/), problem definition and LP-based branch and bound; MOSEK, *Modeling Cookbook* 3.4.0, chapter 9, [mixed integer optimization](https://docs.mosek.com/modeling-cookbook/mio.html).
+- S. P. Bradley, A. C. Hax and T. L. Magnanti, [*Applied Mathematical Programming*, chapter 9](https://web.mit.edu/15.053/www/AMP-Chapter-09.pdf), Addison-Wesley (1977), opening formulation and §9.5, “Basic Procedure”; §9.6 applies the same construction with continuous variables present.
+- MOSEK, [*Modeling Cookbook*, version 3.4.0, chapter 9](https://docs.mosek.com/modeling-cookbook/mio.html), formulation (9.1).
