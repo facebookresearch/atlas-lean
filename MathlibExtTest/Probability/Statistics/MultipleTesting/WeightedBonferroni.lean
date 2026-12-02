@@ -45,11 +45,13 @@ example : (0 : Fin 3) ∈ weightedBonferroniRejections (3 / 10) w3 x3 := by
   rw [mem_weightedBonferroniRejections_iff_div_le (by norm_num [w3])]
   norm_num [w3, x3]
 
-/-- A hypothesis of weight `0` is not rejected at a positive p-value, however small. -/
+/-- At `α = 0.3`, the hypothesis of weight `0` is not rejected at the positive p-value `0.001`:
+its threshold is `0`. -/
 example : (2 : Fin 3) ∉ weightedBonferroniRejections (3 / 10) w3 ![1, 1, 1 / 1000] := by
   norm_num [weightedBonferroniRejections, w3]
 
-/-- With unit weights, the weighted procedure is the Bonferroni procedure. -/
+/-- With unit weights at `α = 0.3`, the weighted procedure rejects what the Bonferroni procedure
+rejects, `{2}` (`weightedBonferroniRejections_one`). -/
 example : weightedBonferroniRejections (3 / 10) 1 x3 = {2} := by
   rw [weightedBonferroniRejections_one]
   ext j
@@ -69,8 +71,8 @@ theorem isValidPValue_one_sub :
     _ = ENNReal.ofReal t := by rw [Real.volume_Icc]; ring_nf
 
 /-- Non-vacuity and no independence: all three p-values equal the same uniform variable
-(perfectly dependent, all nulls true). With the weights `2, 1, 0` the weighted procedure still
-rejects some hypothesis with probability at most `α`. -/
+(perfectly dependent, all nulls true). For `0 < α < 1` and the weights `2, 1, 0`, the weighted
+procedure still rejects some hypothesis with probability at most `α`. -/
 example {α : ℝ} (hα₀ : 0 < α) (hα₁ : α < 1) :
     volume.restrict (Set.Icc (0 : ℝ) 1)
       {ω | (weightedBonferroniRejections α w3 (fun _ => ω) ∩ Finset.univ).Nonempty} ≤
