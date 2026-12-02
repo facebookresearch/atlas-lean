@@ -9,7 +9,7 @@ Standard deontic logic rules such pairs out by its no-conflict axiom, and simply
 1. In standard deontic logic, $\vdash\neg(\mathsf{O}\varphi\wedge\mathsf{O}\neg\varphi)$ for every $\varphi$; hence the premises $\mathsf{O}\varphi$ and $\mathsf{O}\neg\varphi$ are jointly inconsistent.
 2. (Deontic explosion.) Let $\Lambda$ be any set of formulas, with or without the instances of NC, and let $\mathsf{L}=\mathbf{K}\oplus\Lambda$ be the normal modal logic it generates, with $\mathsf{O}$ as its box. Then for all $\varphi,\psi$, the formula $\mathsf{O}\psi$ is a local consequence of the hypotheses $\{\mathsf{O}\varphi,\mathsf{O}\neg\varphi\}$ in $\mathsf{L}$: $\mathsf{O}\varphi,\mathsf{O}\neg\varphi\vdash_{\mathsf{L}}\mathsf{O}\psi$.
 
-**Why.** Part 1 is the axiom NC, $\mathsf{O}\varphi\to\neg\mathsf{O}\neg\varphi$, rewritten. For part 2, a normal modal logic proves the aggregation principle $(\mathsf{O}\varphi\wedge\mathsf{O}\chi)\to\mathsf{O}(\varphi\wedge\chi)$ ($\mathsf{O}$-C) and is closed under the rule $\mathsf{O}$-RM (if $\vdash\chi\to\psi$ then $\vdash\mathsf{O}\chi\to\mathsf{O}\psi$); aggregation collapses the two conflicting obligations into the single impossible obligation $\mathsf{O}(\varphi\wedge\neg\varphi)$, and $\mathsf{O}$-RM applied to the tautology $(\varphi\wedge\neg\varphi)\to\psi$ yields $\mathsf{O}\psi$.
+**Why.** Part 1 is the axiom NC, $\mathsf{O}\varphi\to\neg\mathsf{O}\neg\varphi$, rewritten. For part 2, a normal modal logic proves the aggregation principle $(\mathsf{O}\varphi\wedge\mathsf{O}\chi)\to\mathsf{O}(\varphi\wedge\chi)$ ($\mathsf{O}$-C): necessitate the propositional theorem $\varphi\to(\chi\to(\varphi\wedge\chi))$ and apply the boxing theorem for a two-premise implication chain. The logic is also closed under the rule $\mathsf{O}$-RM (if $\vdash\chi\to\psi$ then $\vdash\mathsf{O}\chi\to\mathsf{O}\psi$); aggregation collapses the two conflicting obligations into the single impossible obligation $\mathsf{O}(\varphi\wedge\neg\varphi)$, and $\mathsf{O}$-RM applied to the tautology $(\varphi\wedge\neg\varphi)\to\psi$ yields $\mathsf{O}\psi$.
 
 **Consequences for conflict-tolerant logics.** Call a deontic logic *conflict-tolerant* if a conflict $\mathsf{O}\varphi$, $\mathsf{O}\neg\varphi$ is consistent in it and does not make everything obligatory. A conflict-tolerant logic must reject NC and at least one ingredient of the explosion:
 
@@ -29,12 +29,9 @@ Rejecting NC alone is not enough: in $\mathbf{K}$ the set $\{\mathsf{O}j,\mathsf
 
 ## Proof depends on
 
+- [Boxing an implication chain](../../soundness-and-completeness-of-normal-modal-logic/box-foldr-imp.md)
 - [The monotonicity rule for necessity](../box-imp-box.md)
 - [Local consequence in a normal modal logic](../deduces.md)
-
-## Expansion
-
-The argument for part 2 also uses the aggregation theorem $\mathsf{O}$-C, $(\mathsf{O}\varphi\wedge\mathsf{O}\chi)\to\mathsf{O}(\varphi\wedge\chi)$, of every normal modal logic, obtained from the K axiom, necessitation and the tautology $\varphi\to(\chi\to(\varphi\wedge\chi))$. A good expansion adds a page stating and proving it and lists it here as a proof prerequisite, beside the monotonicity rule.
 
 ## Sources
 
