@@ -30,22 +30,25 @@ open scoped TensorProduct ZeroObject
 
 namespace FiniteFactorNonzeroTests
 
--- Select the ModuleCat scalar action used by the API, avoiding the second generic Int action.
-attribute [local -instance] CategoryTheory.Linear.preadditiveIntLinear
+-- Use the same standard integer dictionaries as the generic CommRing-based API.
+private abbrev apiIntRing : Ring ℤ := Int.instCommRing.toRing
+private abbrev apiIntCommSemiring : CommSemiring ℤ := Int.instCommRing.toCommSemiring
+private abbrev apiIntSemiring : Semiring ℤ := Int.instCommRing.toCommSemiring.toSemiring
+attribute [local instance] apiIntRing apiIntCommSemiring apiIntSemiring
 
 private abbrev C := ModuleCat.{0} ℤ
 private abbrev V := ModuleCat.of ℤ (Fin 2 → ℤ)
 
-local instance tensorMaps (K L : CochainComplex C ℤ) :
-    HomologicalComplex.HasMapBifunctor K L (ModuleCat.tensorBifunctorAt ℤ) (.up ℤ) := by
-  intro n
-  infer_instance
+private abbrev apiIntLinear : CategoryTheory.Linear ℤ C := ModuleCat.instLinear
+attribute [local instance] apiIntLinear
+
+attribute [local instance] CochainComplex.ModuleTensor.tensorHasMapBifunctorAt
 
 private abbrev unitVector : V := fun i => if i = 0 then (1 : ℤ) else 0
 private abbrev secondVector : V := fun i => if i = 1 then (1 : ℤ) else 0
 
 private def projection : V ⟶ V :=
-  ModuleCat.ofHom ((LinearMap.single (0 : Fin 2) : ℤ →ₗ[ℤ] (Fin 2 → ℤ)).comp
+  ModuleCat.ofHom ((LinearMap.single ℤ (fun _ : Fin 2 => ℤ) (0 : Fin 2) : ℤ →ₗ[ℤ] (Fin 2 → ℤ)).comp
     (LinearMap.proj (0 : Fin 2)))
 
 private lemma projection_unit : projection.hom unitVector = unitVector := by
@@ -72,7 +75,7 @@ private abbrev U : CochainComplex C ℤ :=
     intro i
     by_cases hi : i = 0
     · subst i
-      rw [differential_other 1 (by decide), CategoryTheory.Limits.comp_zero]
+      rw [differential_other (0 + 1) (by decide), CategoryTheory.Limits.comp_zero]
     · rw [differential_other i hi, CategoryTheory.Limits.zero_comp])
 
 private lemma U_d_zero : U.d 0 1 = projection :=
@@ -136,9 +139,8 @@ private def pairProbe : V ⊗[ℤ] V →ₗ[ℤ] ℤ :=
   TensorProduct.lift ((LinearMap.proj (0 : Fin 2) : V →ₗ[ℤ] ℤ).smulRight
     (LinearMap.proj (0 : Fin 2) : V →ₗ[ℤ] ℤ))
 
-private lemma pairProbe_tmul (x y : V) : pairProbe (x ⊗ₜ[ℤ] y) = x 0 * y 0 := by
-  rw [pairProbe, TensorProduct.lift.tmul]
-  rfl
+private lemma pairProbe_tmul (x y : V) : pairProbe (x ⊗ₜ[ℤ] y) = x 0 * y 0 :=
+  TensorProduct.lift.tmul _ x y
 
 private def sourcePlus : S.X 2 :=
   mkAt ℤ (linearComplex ℤ U U) U 1 1 2 (by decide) fPlus unitVector
@@ -183,10 +185,12 @@ private def sourceProbe : Cochain U U (-1) ⊗[ℤ] U.X 1 →ₗ[ℤ] ℤ :=
   TensorProduct.lift (minusHomProbe.smulRight (LinearMap.proj (0 : Fin 2) : V →ₗ[ℤ] ℤ))
 
 private lemma sourceProbe_unit : sourceProbe (fMinus ⊗ₜ[ℤ] (unitVector : U.X 1)) = 1 := by
-  rw [sourceProbe, TensorProduct.lift.tmul]
-  change ((fMinus.v 1 0 (by decide)).hom unitVector) 0 * unitVector 0 = (1 : ℤ)
-  rw [fMinus_v, projection_unit]
-  rfl
+  calc
+    _ = (minusHomProbe.smulRight (LinearMap.proj (0 : Fin 2) : V →ₗ[ℤ] ℤ))
+        fMinus (unitVector : U.X 1) := TensorProduct.lift.tmul _ _ _
+    _ = 1 := by
+      change ((fMinus.v 1 0 (by decide)).hom unitVector) 0 * unitVector 0 = (1 : ℤ)
+      simpa only [fMinus_v, projection_unit]
 
 private abbrev sourceProjection := tensorCellProjection ℤ (linearComplex ℤ U U) U (-1) 1 0
 
@@ -273,16 +277,14 @@ example : pairProbe ((tensorCellProjection ℤ U U 1 1 2).hom
   rw [finiteFactorHomTensorIso_hom]
   change pairProbe ((tensorCellProjection ℤ U U 1 1 2).hom
     ((forwardPlus.v 0 2 (by decide)).hom unitVector)) = (1 : ℤ)
-  rw [forwardPlus_cell, tensorCellProjection_mk, pairProbe_tmul]
-  rfl
+  simpa only [forwardPlus_cell, tensorCellProjection_mk, pairProbe_tmul]
 
 example : pairProbe ((tensorCellProjection ℤ U U 0 1 1).hom
     ((((Φ.hom.f 0).hom sourceMinus).v 1 1 (by decide)).hom unitVector)) = (-1 : ℤ) := by
   rw [finiteFactorHomTensorIso_hom]
   change pairProbe ((tensorCellProjection ℤ U U 0 1 1).hom
     ((forwardMinus.v 1 1 (by decide)).hom unitVector)) = (-1 : ℤ)
-  rw [forwardMinus_cell, map_neg, tensorCellProjection_mk, map_neg, pairProbe_tmul]
-  rfl
+  simpa only [forwardMinus_cell, map_neg, tensorCellProjection_mk, map_neg, pairProbe_tmul]
 
 example : sourceProbe (sourceProjection.hom ((Φ.inv.f 0).hom forwardMinus)) = (1 : ℤ) ∧
     sourceProjection.hom ((Φ.inv.f 0).hom forwardMinus) ≠ 0 := by
@@ -296,5 +298,165 @@ example : sourceProbe (sourceProjection.hom ((Φ.inv.f 0).hom forwardMinus)) = (
 
 example : sourceProbe (sourceProjection.hom ((Φ.inv.f 0).hom (-forwardMinus))) = (-1 : ℤ) := by
   rw [map_neg, map_neg, map_neg, inverse_cell, sourceProbe_unit]
+
+-- Two nonzero source summands of total degree zero produce distinct total-degree-one cells.
+private abbrev fZero : Cochain U U 0 := Cochain.ofHom (𝟙 U)
+private def sourceZero : S.X 0 :=
+  mkAt ℤ (linearComplex ℤ U U) U 0 0 0 (by decide) fZero unitVector
+private abbrev forwardZero : Cochain U T 0 :=
+  (homTensorDegree ℤ U U U 0).hom sourceZero
+private def twoSource : S.X 0 := (2 : ℤ) • sourceZero + sourceMinus
+private abbrev twoForward : Cochain U T 0 := (Φ.hom.f 0).hom twoSource
+
+private lemma fZero_v : fZero.v 1 1 (by decide) = 𝟙 V := by
+  simp only [fZero, Cochain.ofHom_v, HomologicalComplex.id_f]
+
+private lemma forwardZero_cell : (forwardZero.v 1 1 (by decide)).hom unitVector =
+    mkAt ℤ U U 1 0 1 (by decide) unitVector unitVector := by
+  have h := homTensorDegree_mk_v' ℤ U U U 0 0 0 (by decide) fZero unitVector
+    1 1 1 (by decide) (by decide) unitVector
+  rw [fZero_v] at h
+  simpa only [ModuleCat.id_apply, mul_zero, Int.negOnePow_zero, one_smul] using h
+
+private lemma twoForward_eq : twoForward = (2 : ℤ) • forwardZero + forwardMinus := by
+  rw [finiteFactorHomTensorIso_hom]
+  change (homTensorDegree ℤ U U U 0).hom ((2 : ℤ) • sourceZero + sourceMinus) = _
+  rw [map_add, map_smul]
+
+private lemma twoForward_cell : (twoForward.v 1 1 (by decide)).hom unitVector =
+    (2 : ℤ) • mkAt ℤ U U 1 0 1 (by decide) unitVector unitVector +
+      -mkAt ℤ U U 0 1 1 (by decide) unitVector unitVector := by
+  rw [twoForward_eq, Cochain.add_v, Cochain.smul_v, ModuleCat.hom_add,
+    ModuleCat.hom_smul, LinearMap.add_apply, LinearMap.smul_apply,
+    forwardZero_cell, forwardMinus_cell]
+
+private def targetZeroProbe (f : Cochain U T 0) : ℤ :=
+  pairProbe ((tensorCellProjection ℤ U U 1 0 1).hom ((f.v 1 1 (by decide)).hom unitVector))
+private def targetMinusProbe (f : Cochain U T 0) : ℤ :=
+  pairProbe ((tensorCellProjection ℤ U U 0 1 1).hom ((f.v 1 1 (by decide)).hom unitVector))
+
+private lemma targetZero_value : targetZeroProbe twoForward = 2 := by
+  have hz := tensorCellProjection_mk_eq_zero ℤ U U 1 0 1 0 1 (by decide)
+    (Or.inr (by decide : (1 : ℤ) ≠ 0)) unitVector unitVector
+  change pairProbe ((tensorCellProjection ℤ U U 1 0 1).hom
+    ((twoForward.v 1 1 (by decide)).hom unitVector)) = 2
+  simpa only [twoForward_cell, map_add, map_smul, map_neg, tensorCellProjection_mk, hz,
+    neg_zero, add_zero, pairProbe_tmul]
+
+private lemma targetMinus_value : targetMinusProbe twoForward = -1 := by
+  have hz := tensorCellProjection_mk_eq_zero ℤ U U 0 1 1 1 0 (by decide)
+    (Or.inr (by decide : (0 : ℤ) ≠ 1)) unitVector unitVector
+  change pairProbe ((tensorCellProjection ℤ U U 0 1 1).hom
+    ((twoForward.v 1 1 (by decide)).hom unitVector)) = -1
+  simpa only [twoForward_cell, map_add, map_smul, map_neg, hz, tensorCellProjection_mk,
+    smul_zero, zero_add, pairProbe_tmul]
+
+private def zeroHomProbe : Cochain U U 0 →ₗ[ℤ] ℤ where
+  toFun f := (LinearMap.proj (0 : Fin 2) : V →ₗ[ℤ] ℤ)
+    ((f.v 1 1 (by decide)).hom unitVector)
+  map_add' f g := by
+    rw [Cochain.add_v, ModuleCat.hom_add, LinearMap.add_apply]
+    exact (LinearMap.proj (0 : Fin 2) : V →ₗ[ℤ] ℤ).map_add _ _
+  map_smul' r f := by
+    rw [Cochain.smul_v, ModuleCat.hom_smul, LinearMap.smul_apply]
+    exact (LinearMap.proj (0 : Fin 2) : V →ₗ[ℤ] ℤ).map_smul _ _
+
+private def zeroSourceProbe : Cochain U U 0 ⊗[ℤ] U.X 0 →ₗ[ℤ] ℤ :=
+  TensorProduct.lift (zeroHomProbe.smulRight (LinearMap.proj (0 : Fin 2) : V →ₗ[ℤ] ℤ))
+private abbrev sourceProjectionZero := tensorCellProjection ℤ (linearComplex ℤ U U) U 0 0 0
+
+private lemma zeroSourceProbe_unit : zeroSourceProbe (fZero ⊗ₜ[ℤ] (unitVector : U.X 0)) = 1 := by
+  calc
+    _ = (zeroHomProbe.smulRight (LinearMap.proj (0 : Fin 2) : V →ₗ[ℤ] ℤ))
+        fZero (unitVector : U.X 0) := TensorProduct.lift.tmul _ _ _
+    _ = 1 := by
+      change ((fZero.v 1 1 (by decide)).hom unitVector) 0 * unitVector 0 = (1 : ℤ)
+      simpa only [fZero_v]
+
+private lemma piece_zero_zero :
+    homTensorFiniteFactorInversePiece ℤ U U U 0 0 forwardZero = sourceZero := by
+  have h := homTensorFiniteFactorInversePiece_forward ℤ U U U 0 0 0 (by decide)
+    (fZero ⊗ₜ[ℤ] (unitVector : U.X 0))
+  simpa only [forwardZero, sourceZero, mkAt] using h
+
+private lemma piece_one_minus :
+    homTensorFiniteFactorInversePiece ℤ U U U 0 1 forwardMinus = sourceMinus := by
+  have h := homTensorFiniteFactorInversePiece_forward ℤ U U U 0 (-1) 1 (by decide)
+    (fMinus ⊗ₜ[ℤ] (unitVector : U.X 1))
+  simpa only [forwardMinus, sourceMinus, mkAt] using h
+
+private lemma piece_zero_minus :
+    homTensorFiniteFactorInversePiece ℤ U U U 0 0 forwardMinus = 0 := by
+  have h := homTensorFiniteFactorInversePiece_forward_eq_zero ℤ U U U 0 (-1) 1 0
+    (by decide) (by decide) (fMinus ⊗ₜ[ℤ] (unitVector : U.X 1))
+  simpa only [forwardMinus, sourceMinus, mkAt] using h
+
+private lemma piece_one_zero :
+    homTensorFiniteFactorInversePiece ℤ U U U 0 1 forwardZero = 0 := by
+  have h := homTensorFiniteFactorInversePiece_forward_eq_zero ℤ U U U 0 0 0 1
+    (by decide) (by decide) (fZero ⊗ₜ[ℤ] (unitVector : U.X 0))
+  simpa only [forwardZero, sourceZero, mkAt] using h
+
+private lemma two_inverse : (Φ.inv.f 0).hom twoForward = (2 : ℤ) • sourceZero + sourceMinus := by
+  have hi : (Φ.inv.f 0).hom twoForward =
+      homTensorFiniteFactorInverseDegree ℤ U U U 0 1 0 twoForward :=
+    LinearMap.congr_fun (finiteFactorHomTensorIso_inv_f ℤ U U U 0 1 U_lo U_hi 0) twoForward
+  have hs : homTensorFiniteFactorInverseDegree ℤ U U U 0 1 0 twoForward =
+      homTensorFiniteFactorInversePiece ℤ U U U 0 0 twoForward +
+        homTensorFiniteFactorInversePiece ℤ U U U 0 1 twoForward := by
+    have hIcc : Finset.Icc (0 : ℤ) 1 = {0, 1} := by decide
+    simp only [homTensorFiniteFactorInverseDegree, hIcc, Finset.sum_insert,
+      Finset.mem_singleton, zero_ne_one, not_false_eq_true, Finset.sum_singleton,
+      LinearMap.add_apply]
+  calc
+    _ = homTensorFiniteFactorInversePiece ℤ U U U 0 0 twoForward +
+        homTensorFiniteFactorInversePiece ℤ U U U 0 1 twoForward := hi.trans hs
+    _ = (2 : ℤ) • sourceZero + sourceMinus := by
+      simp only [twoForward_eq, map_add, map_smul, piece_zero_zero, piece_zero_minus,
+        piece_one_zero, piece_one_minus, smul_zero, zero_add, add_zero]
+
+private lemma projection_zero_zero :
+    sourceProjectionZero.hom sourceZero = fZero ⊗ₜ[ℤ] (unitVector : U.X 0) := by
+  simpa only [sourceProjectionZero, sourceZero] using
+    tensorCellProjection_mk ℤ (linearComplex ℤ U U) U 0 0 0 (by decide) fZero unitVector
+
+private lemma projection_minus_minus :
+    sourceProjection.hom sourceMinus = fMinus ⊗ₜ[ℤ] (unitVector : U.X 1) := by
+  simpa only [sourceProjection, sourceMinus] using
+    tensorCellProjection_mk ℤ (linearComplex ℤ U U) U (-1) 1 0 (by decide) fMinus unitVector
+
+private lemma projection_zero_minus : sourceProjectionZero.hom sourceMinus = 0 := by
+  simpa only [sourceProjectionZero, sourceMinus] using
+    tensorCellProjection_mk_eq_zero ℤ (linearComplex ℤ U U) U 0 0 0 (-1) 1 (by decide)
+      (Or.inr (by decide : (1 : ℤ) ≠ 0)) fMinus unitVector
+
+private lemma projection_minus_zero : sourceProjection.hom sourceZero = 0 := by
+  simpa only [sourceProjection, sourceZero] using
+    tensorCellProjection_mk_eq_zero ℤ (linearComplex ℤ U U) U (-1) 1 0 0 0 (by decide)
+      (Or.inr (by decide : (0 : ℤ) ≠ 1)) fZero unitVector
+
+example : targetZeroProbe twoForward = 2 ∧ targetMinusProbe twoForward = -1 ∧ twoForward ≠ 0 := by
+  refine ⟨targetZero_value, targetMinus_value, ?_⟩
+  intro h
+  have h0 : targetMinusProbe (0 : Cochain U T 0) = 0 := by
+    simp only [targetMinusProbe, Cochain.zero_v, ModuleCat.hom_zero, LinearMap.zero_apply, map_zero]
+  have hv : (0 : ℤ) = -1 :=
+    h0.symm.trans ((congrArg targetMinusProbe h).symm.trans targetMinus_value)
+  exact (by decide : (0 : ℤ) ≠ -1) hv
+
+example : zeroSourceProbe (sourceProjectionZero.hom ((Φ.inv.f 0).hom twoForward)) = 2 ∧
+    sourceProbe (sourceProjection.hom ((Φ.inv.f 0).hom twoForward)) = 1 ∧
+    sourceProjection.hom (homTensorFiniteFactorInversePiece ℤ U U U 0 0 twoForward) = 0 ∧
+    sourceProjectionZero.hom (homTensorFiniteFactorInversePiece ℤ U U U 0 1 twoForward) = 0 := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · simpa only [two_inverse, map_add, map_smul, projection_zero_zero, projection_zero_minus,
+      add_zero, zeroSourceProbe_unit]
+  · rw [two_inverse, map_add, map_smul, projection_minus_zero, projection_minus_minus,
+      smul_zero, zero_add]
+    exact sourceProbe_unit
+  · simp only [twoForward_eq, map_add, map_smul, piece_zero_zero, piece_zero_minus,
+      add_zero, map_smul, projection_minus_zero, smul_zero]
+  · simp only [twoForward_eq, map_add, map_smul, piece_one_zero, piece_one_minus,
+      smul_zero, zero_add, projection_zero_minus]
 
 end FiniteFactorNonzeroTests
