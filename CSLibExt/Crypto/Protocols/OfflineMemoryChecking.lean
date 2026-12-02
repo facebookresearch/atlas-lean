@@ -53,15 +53,19 @@ def Accepts (init : Addr → Val) (addr : Fin T → Addr) (rd : Fin T → Val ×
     bag (fun a => (a, init a, 0)) + bag (fun s => (addr s, wr s, s.val + 1)) =
       bag (fun s => (addr s, rd s)) + bag (fun a => (a, final a))
 
-/-- **Testing the global checker.** It accepts exactly when each reported read predates its
-step's write and the initial and written entries balance the read and final entries, including
-multiplicities. -/
-theorem accepts_iff (init : Addr → Val) (addr : Fin T → Addr) (rd : Fin T → Val × ℕ)
+/-- **Global balance by counts.** For decidable address and value equality, the global check
+accepts exactly when each read predates its step's write and, for every triple `x`, its number of
+initial and written occurrences equals its number of read and final occurrences. -/
+theorem accepts_iff_counts [DecidableEq Addr] [DecidableEq Val]
+    (init : Addr → Val) (addr : Fin T → Addr) (rd : Fin T → Val × ℕ)
     (wr : Fin T → Val) (final : Addr → Val × ℕ) :
     Accepts init addr rd wr final ↔
-      (∀ s, (rd s).2 < s.val + 1) ∧
-        bag (fun a => (a, init a, 0)) + bag (fun s => (addr s, wr s, s.val + 1)) =
-          bag (fun s => (addr s, rd s)) + bag (fun a => (a, final a)) := Iff.rfl
+      (∀ s, (rd s).2 < s.val + 1) ∧ ∀ x : Addr × Val × ℕ,
+        (bag (fun a => (a, init a, 0))).count x +
+          (bag (fun s => (addr s, wr s, s.val + 1))).count x =
+        (bag (fun s => (addr s, rd s))).count x + (bag (fun a => (a, final a))).count x := by
+  rw [Accepts, Multiset.ext]
+  simp only [Multiset.count_add]
 
 /-- **Offline memory checking with local counters.** At each access, date the write one later than
 that access's claimed read timestamp, instead of using the step index. Check the same multiset
@@ -71,13 +75,18 @@ def AcceptsLocal (init : Addr → Val) (addr : Fin T → Addr) (rd : Fin T → V
   bag (fun a => (a, init a, 0)) + bag (fun s => (addr s, wr s, (rd s).2 + 1)) =
     bag (fun s => (addr s, rd s)) + bag (fun a => (a, final a))
 
-/-- **Testing the local-counter checker.** This is exactly multiset balance with each write dated
-one later than its paired read. -/
-theorem acceptsLocal_iff (init : Addr → Val) (addr : Fin T → Addr) (rd : Fin T → Val × ℕ)
+/-- **Local balance by counts.** For decidable address and value equality, the local check
+accepts exactly when every triple's number of initial and written occurrences equals its number
+of read and final occurrences. Each write is dated one after its own read. -/
+theorem acceptsLocal_iff_counts [DecidableEq Addr] [DecidableEq Val]
+    (init : Addr → Val) (addr : Fin T → Addr) (rd : Fin T → Val × ℕ)
     (wr : Fin T → Val) (final : Addr → Val × ℕ) :
-    AcceptsLocal init addr rd wr final ↔
-      bag (fun a => (a, init a, 0)) + bag (fun s => (addr s, wr s, (rd s).2 + 1)) =
-        bag (fun s => (addr s, rd s)) + bag (fun a => (a, final a)) := Iff.rfl
+    AcceptsLocal init addr rd wr final ↔ ∀ x : Addr × Val × ℕ,
+      (bag (fun a => (a, init a, 0))).count x +
+        (bag (fun s => (addr s, wr s, (rd s).2 + 1))).count x =
+      (bag (fun s => (addr s, rd s))).count x + (bag (fun a => (a, final a))).count x := by
+  rw [AcceptsLocal, Multiset.ext]
+  simp only [Multiset.count_add]
 
 /-- **Local counters forget execution order.** Reindexing the paired read/write accesses by any
 permutation leaves the local check unchanged, keeping the initial and final snapshots fixed. -/
@@ -85,7 +94,7 @@ theorem acceptsLocal_reindex (init : Addr → Val) (addr : Fin T → Addr) (rd :
     (wr : Fin T → Val) (final : Addr → Val × ℕ) (e : Equiv.Perm (Fin T)) :
     AcceptsLocal init (addr ∘ e) (rd ∘ e) (wr ∘ e) final ↔
       AcceptsLocal init addr rd wr final := by
-  simp only [acceptsLocal_iff]
+  unfold AcceptsLocal
   have h (f : Fin T → Addr × Val × ℕ) :
       Multiset.map (f ∘ e) Finset.univ.val = Multiset.map f Finset.univ.val := by
     rw [← Multiset.map_map, Multiset.map_univ_val_equiv]
@@ -101,9 +110,12 @@ private theorem readOnly_entry_value {init : Addr → Val} {addr : Fin T → Add
   intro t
   induction t using Nat.strong_induction_on with
   | ind t ih =>
+    classical
     intro hm
-    rw [← (acceptsLocal_iff ..).mp h, Multiset.mem_add] at hm
-    rcases hm with hi | hw
+    have hcount := (acceptsLocal_iff_counts ..).mp h (a, v, t)
+    rw [← Multiset.count_add, ← Multiset.count_add] at hcount
+    have hsource := Multiset.count_pos.mp (hcount ▸ Multiset.count_pos.mpr hm)
+    rcases Multiset.mem_add.mp hsource with hi | hw
     · obtain ⟨b, _, hb⟩ := Multiset.mem_map.mp hi
       have ha : b = a := congrArg Prod.fst hb
       have hv : init b = v := congrArg (fun p => p.2.1) hb
@@ -137,10 +149,13 @@ theorem local_counters_do_not_certify_writes :
       (rd 0).1 ≠ 0 ∧ ¬ Accepts (fun _ => 0) (fun _ => ()) rd wr final := by
   refine ⟨fun s => if s = 0 then (1, 1) else (0, 0),
     fun s => if s = 0 then 2 else 1, fun _ => (2, 2), ?_, ?_, ?_⟩
-  · rw [acceptsLocal_iff]
+  · rw [acceptsLocal_iff_counts]
+    simp_rw [← Multiset.count_add]
+    rw [← Multiset.ext]
     decide
   · decide
-  · rw [accepts_iff]
-    decide
+  · intro h
+    have hfirst := ((accepts_iff_counts ..).mp h).1 0
+    exact (by decide : ¬ (1 : ℕ) < (0 : Fin 2).val + 1) hfirst
 
 end Cslib.Crypto.Protocols.OfflineMemoryChecking
