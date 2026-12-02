@@ -17,7 +17,62 @@ import MathlibExt.Combinatorics.SimpleGraph.Lattice.CycleRank
 /-!
 # Intermediate genomes are non-crossing chord diagrams in the breakpoint graph
 
-WIP.
+The model is the circular breakpoint graph of Feijão, after Braga and Stoye: telomere vertices
+are added to the breakpoint graph of two genomes `A` and `B` so that every connected component
+is an alternating cycle of adjacencies of `A` and of `B`, an `AB`-cycle. Its vertices form a
+finite type `V`, the gene extremities and the added telomeres, with `|V| = 2n`. A genome on `V`
+is an involution `X : V → V`: `v` and `X v` form an adjacency when `X v ≠ v`, and the adjacencies
+cover all vertices when `X` has no fixed point, as those of `A` and `B` do. A double cut and join
+(`IsDCJ`) removes two adjacencies and joins their four extremities the other way (`dcj`), and the
+DCJ distance (`dcjDist`) is the least number of DCJs from one genome to another.
+`breakpointGraph X Y` is the union graph of two genomes, whose connected components `numCycles`
+counts.
+
+An intermediate genome of `A` and `B` in an independent component scenario
+(`IsICSIntermediate`) occurs in a sorting scenario of `d(A, B)` DCJs from `A` to `B` in which
+every DCJ acts within one `AB`-cycle (`IsDCJIn`). The chords of a genome `M` do not cross
+(`NoncrossingChords`) when, for any two adjacencies of `M` on one `AB`-cycle, deleting the
+extremities of one of them leaves those of the other connected. Read along a cycle, a chord
+diagram with this property is a noncrossing perfect matching of the positions
+(`NoncrossingPartition.IsNCMatching`): see `isNCMatching_of_isChordDiagramOn` and
+`isChordDiagramOn_of_isNCMatching`.
+
+## Main results
+
+* `intermediate_genomes_noncrossing`: `d(A, B) = n - c`, where `c` is the number of `AB`-cycles;
+  a genome covering all vertices lies on a sorting scenario of `d(A, B)` DCJs exactly when
+  `d(A, M) + d(M, B) = d(A, B)`; Feijão's Theorem 1, that the intermediate genomes in independent
+  component scenarios are the genomes whose adjacencies are non-crossing chords of the
+  `AB`-cycles covering all vertices; each `AB`-cycle with `2m` vertices carries `C_m` perfect
+  non-crossing chord diagrams; and there are `∏_K C_{|K|/2}` such intermediate genomes, the
+  product over the `AB`-cycles `K` (Feijão's Eq. (2)).
+
+## Proof
+
+`dcjDist_eq` proves the distance formula: one DCJ changes the number of cycles by at most one
+(`numCycles_dcj_le`), and a DCJ that creates an adjacency of the target genome splits a cycle in
+two (`numCycles_dcj_split`). `cycle_inequality` proves `c(A, M) + c(M, B) ≤ n + c(A, B)` for a
+genome `M` covering all vertices whose adjacencies lie within `AB`-cycles, with equality exactly
+when its chords do not cross (Feijão's Lemmas 2 and 3). A chord of `M` that is an adjacency of
+`A` but not of `B` is contracted by a DCJ on `B`, which keeps both sides of the inequality
+balanced and keeps the chords non-crossing or crossing (`noncrossingChords_dcj_iff`), and the
+same holds with `A` and `B` exchanged. When no chord of `M` joins two consecutive vertices of an
+`AB`-cycle with four or more vertices, the chords cross (`exists_short_chord`) and the inequality
+is strict (`numCycles_bounds`). The intermediate genomes are then the genomes with equality, and
+scenarios through them are built one cycle at a time (`exists_chain`). The count reads each chord
+diagram along its cycle (`card_chordDiagramOn`) and uses the count of noncrossing perfect
+matchings, `NoncrossingPartition.card_ncMatching`.
+
+The circular breakpoint graph is taken as given here; adding its telomere vertices to genomes
+with linear chromosomes, and the DCJ distance formula of Bergeron, Mixtacki and Stoye for such
+genomes (`WantedExt.Biology.ComputationalBiology.DCJDistanceWanted.dcj_distance`), are outside
+this file.
+
+## References
+
+* P. Feijão, "Reconstruction of ancestral gene orders using intermediate genomes",
+  BMC Bioinformatics 16 (Suppl. 14) (2015) S3, Methods (circular breakpoint graph, Theorem 1,
+  Lemmas 1–4, Eq. (2)).
 -/
 
 @[expose] public section
@@ -30,7 +85,11 @@ variable {V : Type*}
 
 /-! ### The model -/
 
--- The union graph of two genomes; for `A` and `B` it is the circular breakpoint graph.
+/-- **Circular breakpoint graph of two genomes.** For genomes `X` and `Y` on the vertex set `V`
+(involutions of `V`, an adjacency being a pair `{v, X v}` with `X v ≠ v`), the simple graph on `V`
+in which distinct vertices `u` and `v` are adjacent when `X u = v` or `Y u = v`. For genomes `A`
+and `B` on the vertices of their circular breakpoint graph `BP(A, B)` it is `BP(A, B)`, an
+adjacency common to `A` and `B` giving one edge. -/
 def breakpointGraph (X Y : V → V) : SimpleGraph V :=
   SimpleGraph.fromRel fun u v => X u = v ∨ Y u = v
 
@@ -91,6 +150,9 @@ variable [DecidableEq V]
 
 instance (X Y : V → V) : DecidableRel (breakpointGraph X Y).Adj := fun u v => by
   unfold breakpointGraph; simp only [fromRel_adj]; infer_instance
+
+instance (X Y : V → V) (W : V → Prop) [DecidablePred W] : DecidableRel (delGraph X Y W).Adj :=
+  fun u v => by unfold delGraph; simp only [fromRel_adj]; infer_instance
 
 -- Replace the adjacencies `{p, X p}` and `{r, X r}` by `{p, r}` and `{X p, X r}`.
 def dcj (X : V → V) (p r : V) : V → V := fun v =>
