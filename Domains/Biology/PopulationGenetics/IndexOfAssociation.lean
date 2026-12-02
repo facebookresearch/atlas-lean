@@ -226,6 +226,10 @@ theorem standardizedIndexOfAssociation_of_expectedMismatchVariance_eq_zero
     standardizedIndexOfAssociation x = -1 / (l - 1) := by
   rw [standardizedIndexOfAssociation, h, div_zero, zero_sub]
 
+theorem standardizedIndexOfAssociation_of_fin_one (x : Fin n → Fin 1 → α) :
+    standardizedIndexOfAssociation x = 0 := by
+  rw [standardizedIndexOfAssociation, Nat.cast_one, sub_self, div_zero]
+
 /-! ### Mismatch indicators -/
 
 theorem mismatchCount_eq_sum (x : Fin n → Fin l → α) (z : IsolatePair n) :
