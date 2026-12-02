@@ -2,13 +2,7 @@
 
 Lambek's syntactic calculus assigns words directed function types and accepts a sentence when its types derive a designated type. Chomsky conjectured that, despite the calculus's flexibility, the resulting grammars are no stronger than context-free grammars. Pentus proved this.
 
-**Lambek calculus.** Types are built from primitive types $p_1, p_2, \dots$ with the binary connectives $\bullet$, $\backslash$ and $/$. A sequent $\Gamma \to A$ has a nonempty finite sequence $\Gamma$ of types. The axioms are $p_i \to p_i$. The rules are as follows; in $(\to\backslash)$ and $(\to/)$, $\Pi$ must be nonempty:
-
-$$\frac{\Gamma \to A \quad \Delta \to B}{\Gamma\Delta \to A \bullet B}\qquad \frac{\Gamma A B \Delta \to C}{\Gamma\, (A \bullet B)\, \Delta \to C}\qquad \frac{A\,\Pi \to B}{\Pi \to A \backslash B}\qquad \frac{\Pi\, A \to B}{\Pi \to B / A}$$
-
-$$\frac{\Phi \to A \quad \Gamma B \Delta \to C}{\Gamma\, \Phi\, (A \backslash B)\, \Delta \to C}\qquad \frac{\Phi \to A \quad \Gamma B \Delta \to C}{\Gamma\, (B/A)\, \Phi\, \Delta \to C}\qquad \frac{\Phi \to B \quad \Gamma B \Delta \to A}{\Gamma \Phi \Delta \to A}\ (\mathrm{CUT})$$
-
-Cut elimination holds: every sequent derivable with $(\mathrm{CUT})$ is derivable without it. It follows that derivability of a sequent is decidable.
+Use the types and the associative, noncommutative sequent calculus of [Types of the Lambek calculus](../../np-completeness/strings-and-puzzles/lambek-calculus-derivability/ltype.md) and [Derivability in the Lambek calculus](../../np-completeness/strings-and-puzzles/lambek-calculus-derivability/derivable.md), with nonempty antecedents. Pentus presents identity axioms at primitive types; identity at composite types is derivable by induction using the connective rules. Cut elimination yields a decision procedure for derivability (Moortgat, §2.2).
 
 **Lambek grammars.** A *Lambek grammar* over a finite alphabet $T$ consists of a distinguished type $D$ and a map $f$ assigning to each $t \in T$ a finite set $f(t)$ of types. Its language $L(T, D, f)$ is the set of nonempty words $t_1 \cdots t_n$ for which there are types $B_i \in f(t_i)$ with $B_1 \cdots B_n \to D$ derivable.
 
@@ -18,18 +12,21 @@ The key lemma is a binary-reduction property. Let $\|A\|$ be the number of primi
 
 ## Depends on
 
+- [Types of the Lambek calculus](../../np-completeness/strings-and-puzzles/lambek-calculus-derivability/ltype.md)
+- [Derivability in the Lambek calculus](../../np-completeness/strings-and-puzzles/lambek-calculus-derivability/derivable.md)
 - [Context-free languages](../grammars-and-pushdown-automata/context-free-languages.md)
 
 ## Proof depends on
 
+- [Derivability in the Lambek calculus](../../np-completeness/strings-and-puzzles/lambek-calculus-derivability/derivable.md)
 - [Context-free languages](../grammars-and-pushdown-automata/context-free-languages.md)
 
 ## Expansion
 
-Proof outline (Pentus): (1) Lemma 1: cut-only derivations can be normalized so that the left premise of each cut is an axiom of Lcut_m (sequents with at most two antecedent types, all of length at most m). (2) Theorem 2 from Theorem 1 and Lemma 1, by inductions on Lcut⁻_m-derivations and on rewritings. (3) Theorem 1, the hard part, by induction on derivation length, using the free-group interpretation [[·]] (Lemma 2: derivable sequents have equal free-group values), the counters σ_i of primitive occurrences, and an interpolation lemma that splits a long antecedent at a type of bounded length. Step (3) is the substantive missing substep: it occupies Section 3 of the source, and its interpolation lemma has no page.
+Proof outline (Pentus): (1) Lemma 1: cut-only derivations can be normalized so that the left premise of each cut is an axiom of Lcut_m (sequents with at most two antecedent types, all of length at most m). (2) Theorem 2 from Theorem 1 and Lemma 1, by inductions on Lcut⁻_m-derivations and on rewritings. (3) For Theorem 1, rename primitive occurrences in the derivation to obtain a thin sequent, in which no primitive type occurs more than twice. Lemma 5 proves the bounded binary decomposition for thin sequents by induction on the number of antecedent types. The free-group estimates in Lemmas 6–8 identify a cut; Lemmas 2–4 supply the interpolating type without exceeding the length bound. Undo the renaming to recover the original sequent. Pentus invokes a modification of Roorda’s interpolation theorem for Lemma 3 (D. Roorda, *Resource Logics: Proof-theoretical Investigations*, 1991, p. 84); a full expansion must supply the version for nonempty antecedents.
 
 ## Sources
 
-- M. Pentus, "Lambek grammars are context free", in *Proceedings of the Eighth Annual IEEE Symposium on Logic in Computer Science (LICS 1993)*, IEEE, 1993, 429–433, [doi:10.1109/LICS.1993.287565](https://doi.org/10.1109/LICS.1993.287565); readable copy of the paper: [CiteSeerX](https://citeseerx.ist.psu.edu/document?doi=af2e17f6e1867267992713e2eb4b679ac1e9de89&repid=rep1&type=pdf). Section 1.1 (the Lambek calculus, its axioms and rules, and the nonemptiness conditions), Section 1.2 (Lambek grammars, their languages of nonempty words, and context-free grammars), Section 2 (Theorem 1, Lemma 1, Theorem 2 with the grammar construction), Section 3 (proof of Theorem 1, free-group interpretation, Lemma 2).
+- M. Pentus, "Lambek grammars are context free", in *Proceedings of the Eighth Annual IEEE Symposium on Logic in Computer Science (LICS 1993)*, IEEE, 1993, 429–433, [doi:10.1109/LICS.1993.287565](https://doi.org/10.1109/LICS.1993.287565); readable copy of the paper: [CiteSeerX](https://citeseerx.ist.psu.edu/document?doi=af2e17f6e1867267992713e2eb4b679ac1e9de89&repid=rep1&type=pdf). Section 1.1 (the Lambek calculus, its axioms and rules, and the nonemptiness conditions), Section 1.2 (Lambek grammars, their languages of nonempty words, and context-free grammars), Section 2 (Theorem 1, Lemma 1, Theorem 2 with the grammar construction), Section 3 (thin sequents, interpolation and the free-group argument, Lemmas 2–8, proof of Theorem 1).
 - M. Moortgat, "Categorial type logics", in J. van Benthem and A. ter Meulen (eds.), *Handbook of Logic and Language*, Elsevier and MIT Press, 1997, Chapter 2, 93–177, [doi:10.1016/B978-044481714-3/50005-9](https://doi.org/10.1016/B978-044481714-3/50005-9); readable copy of the chapter: [CiteSeerX](https://citeseerx.ist.psu.edu/document?doi=05b69c5e97e77e6a07fe91b2b664fd9eccd69c2b&repid=rep1&type=pdf). Section 2.2 ('Gentzen calculus, cut elimination and decidability': cut elimination for L, established in Lambek's paper, and the resulting decision procedure for theoremhood in NL, L, NLP and LP).
 - J. Lambek, "The mathematics of sentence structure", *The American Mathematical Monthly* 65(3) (1958), 154–170, [doi:10.2307/2310058](https://doi.org/10.2307/2310058). The original source of the calculus and of its cut-elimination theorem.
