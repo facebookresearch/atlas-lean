@@ -461,6 +461,36 @@ class FolderSurvives(unittest.TestCase):
         self.assertEqual(batch.wiki.topic_folders(edited["placements"]), {("Field/f", "Topic"): "named-folder"})
 
 
+class KeptForFolders(unittest.TestCase):
+    def test_the_last_placement_naming_a_folder_stays_while_its_topic_does(self) -> None:
+        topic = {"to": "Field/f", "title": "Topic"}
+        placements = {"MathlibExt/Gone": {**topic, "folder": "home"}, "MathlibExt/Stays": topic,
+                      "MathlibExt/Other": {"to": "Field/f", "title": "Other", "folder": "away"}}
+        kept = batch.kept_for_folders(placements, ["MathlibExt/Gone", "MathlibExt/Other"], {})
+        # The topic that keeps a placement keeps its folder; one with none left has no pages to move.
+        self.assertEqual([key for key, _ in kept], ["MathlibExt/Gone"])
+        self.assertIn("names the folder `home` of topic 'Topic'", kept[0][1])
+        # A surviving or added placement that names the folder is enough.
+        self.assertEqual(batch.kept_for_folders(placements, ["MathlibExt/Gone"],
+                                                {"MathlibExt/New": {**topic, "folder": "home"}}), [])
+        self.assertEqual(batch.kept_for_folders({**placements, "MathlibExt/Stays": {**topic, "folder": "home"}},
+                                                ["MathlibExt/Gone"], {}), [])
+
+
+class FolderChecks(unittest.TestCase):
+    def test_edited_placements_are_checked_with_the_subjects_before_any_write(self) -> None:
+        text = ('{\n "schema": "atlas-wiki-taxonomy/v1",\n "subjects": {"Algebra": {"fields": [{"slug": "groups", '
+                '"title": "Groups", "subfields": [{"slug": "sub", "title": "Sub"}]}]}},\n "placements": {\n'
+                '  "MathlibExt/B": {"to": "Algebra/groups", "title": "B"}\n },\n "mathlib_exclusions": {}\n}\n')
+        for spot in ({"to": "Algebra/groups", "title": "Topic", "folder": "sub"},
+                     {"to": "Algebra/groups", "title": "Groups", "folder": "elsewhere"}):
+            with self.subTest(spot=spot), self.assertRaises(SystemExit):
+                batch.edit_placements(text, {"MathlibExt/New": spot}, [])
+        fine = {"to": "Algebra/groups", "title": "Topic", "folder": "elsewhere"}
+        edited = json.loads(batch.edit_placements(text, {"MathlibExt/New": fine}, []))
+        self.assertEqual(edited["placements"]["MathlibExt/New"], fine)
+
+
 class Fields(unittest.TestCase):
     def test_fields_and_subfields(self) -> None:
         taxonomy = {"subjects": {"Algebra": {"fields": [{"slug": "groups", "subfields": [{"slug": "finite"}]},

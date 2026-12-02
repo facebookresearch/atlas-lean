@@ -401,6 +401,10 @@ This section studies the distances determined by finite point configurations.
         for spot in ({**base, "folder": "sub"}, {**base, "folder": "elsewhere"}):
             with self.subTest(spot=spot), self.assertRaises(SystemExit):
                 wiki.topic_folders({"MathlibExt/A": spot}, subjects)
+        # Not in a subject's not-yet-classified field, whose topics the wiki makes for unplaced modules.
+        with self.assertRaises(SystemExit):
+            wiki.topic_folders({"MathlibExt/A": {"to": "Field/not-yet-classified", "title": "Alpha invariants",
+                                                 "folder": "alpha-invariants"}})
         # Elsewhere, or in another field, the same name is fine.
         self.assertEqual(wiki.topic_folders({"MathlibExt/A": {**base, "folder": "group-basics"},
                                              "MathlibExt/B": {**other, "to": "Field/g"}}),
