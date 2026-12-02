@@ -117,17 +117,15 @@ Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylind
     [Fintype T] [DecidableEq T] (φ : α → α) (σ : Equiv.Perm T) : ℕ :=
   Fintype.card {F : α → T // ∀ c, F (φ c) = σ (F c)}
 
-/-- **Counting fixed tilings by filtering all assignments.** For finite cells and tile designs
-with decidable equality, keep exactly the assignments satisfying the fixed-point condition. -/
+/- Express the existing fixed-tiling count as a filter on all assignments. -/
 public theorem fixedTilingCount_eq_card_filter {α T : Type*} [Fintype α] [DecidableEq α]
     [Fintype T] [DecidableEq T] (φ : α → α) (σ : Equiv.Perm T) :
     fixedTilingCount φ σ =
       (Finset.univ.filter fun F : α → T => ∀ c, F (φ c) = σ (F c)).card :=
   Fintype.card_subtype _
 
-/-- **Least representative of a reversed coordinate.** For positive `n` and `x : ZMod n`,
-reversing the coordinate subtracts its least representative from `n - 1`. -/
-public theorem zmod_val_neg_one_sub (n : ℕ) [NeZero n] (x : ZMod n) :
+/- Reversing a coordinate subtracts its least representative from `n - 1`. -/
+private theorem zmod_val_neg_one_sub (n : ℕ) [NeZero n] (x : ZMod n) :
     (-1 - x).val = n - 1 - x.val := by
   have hx := ZMod.val_lt x
   have hn : 0 < n := NeZero.pos n
