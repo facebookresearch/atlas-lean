@@ -16,10 +16,10 @@ import CSLibExt.Crypto.SymmetricKey.NestedEncryption
 * Nesting the one-bit one-time pad: three layers encrypt `m` to `m ⊕ k₁ ⊕ k₂ ⊕ k₃`, and the
   nested pad decrypts correctly; one layer of any cipher is the cipher itself.
 * `reveal ks d` hides exactly the `d`-th key.
-* The pad gives advantage `0` to every zero-query adversary and preserves every admissibility
-  predicate, so the theorem gives advantage `0` to every nested adversary against every nesting
-  of the pad, and semantic security with error `0` with all keys but one revealed: the
-  hypotheses of the theorem can hold.
+* The pad gives advantage `0` to every zero-query adversary and preserves every predicate on
+  challenge pairs that holds of all pairs, so the theorem gives advantage `0` to every nested
+  adversary against every nesting of the pad, and semantic security with error `0` with all keys
+  but one revealed: the hypotheses of the theorem can hold.
 * The counterexample `swapPad`: the reduction built from `swapAttacker`, which hides the outer key,
   has advantage `1`, so it submits a pair of unequal lengths; an adversary that hides the inner key
   instead has advantage `0`, because the reduction then submits the adversary's own pair.
