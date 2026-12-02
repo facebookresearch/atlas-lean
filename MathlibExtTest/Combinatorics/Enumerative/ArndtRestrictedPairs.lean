@@ -161,13 +161,17 @@ private theorem oddParts : arndtCompositionCount (fun i => i % 2 = 1) 6 2 = 1 �
   · change (coeff 6 (arndtGF S)).coeff 1 = _
     simp [h6, Polynomial.coeff_X_pow]
 
--- With minimum part two, weight one is impossible and weight two is a singleton. Weight five
--- adds (3,2); weight seven admits (5,2), (4,3) and (3,2,2) as well as the singleton.
+-- With minimum part two, weight one is impossible and weights two to four are singletons.
+-- Weight five adds (3,2); weight seven admits (5,2), (4,3) and (3,2,2) as well as the singleton.
+-- The two cleared sides have coefficient zero at weight five, where the pair factor first acts.
 example : coeff 1 (arndtGF (fun i => 2 ≤ i)) = 0 ∧
     coeff 2 (arndtGF (fun i => 2 ≤ i)) = Polynomial.X ∧
     coeff 5 (arndtGF (fun i => 2 ≤ i)) = Polynomial.X + Polynomial.X ^ 2 ∧
     coeff 7 (arndtGF (fun i => 2 ≤ i)) =
-      Polynomial.X + 2 * Polynomial.X ^ 2 + Polynomial.X ^ 3 := by
+      Polynomial.X + 2 * Polynomial.X ^ 2 + Polynomial.X ^ 3 ∧
+    coeff 5 (arndtGF (fun i => 2 ≤ i) *
+      (1 - X - X ^ 2 + X ^ 3 - X ^ 5 * C (Polynomial.X ^ 2))) = 0 ∧
+    coeff 5 ((1 - X ^ 2) * (1 - X + X ^ 2 * C (Polynomial.X : Polynomial ℤ))) = 0 := by
   let S (i : ℕ) := 2 ≤ i
   let w (i : ℕ) := if i = 5 ∨ i = 6 then 1 else if i = 7 then 2 else 0
   have hw : ∀ i ≤ 7, pairCount S i = w i := by
@@ -181,17 +185,29 @@ example : coeff 1 (arndtGF (fun i => 2 ≤ i)) = 0 ∧
   have h1 : coeff 1 (arndtGF S) = 0 := by
     rw [step 1 (by decide)]
     norm_num [S, w, Finset.sum_range_succ]
-  have h2 : coeff 2 (arndtGF S) = Polynomial.X := by
-    rw [step 2 (by decide)]
-    norm_num [S, w, Finset.sum_range_succ]
-  refine ⟨h1, h2, ?_, ?_⟩
-  · change coeff 5 (arndtGF S) = _
+  have singleton (n : ℕ) (hlo : 2 ≤ n) (hhi : n ≤ 4) :
+      coeff n (arndtGF S) = Polynomial.X := by
+    interval_cases n <;> rw [step _ (by decide)] <;> norm_num [S, w, Finset.sum_range_succ]
+  have h2 := singleton 2 (by decide) (by decide)
+  have h3 := singleton 3 (by decide) (by decide)
+  have h4 := singleton 4 (by decide) (by decide)
+  have h5 : coeff 5 (arndtGF S) = Polynomial.X + Polynomial.X ^ 2 := by
     rw [step 5 (by decide)]
     norm_num [S, w, Finset.sum_range_succ, h0]
+  refine ⟨h1, h2, h5, ?_, ?_, ?_⟩
   · change coeff 7 (arndtGF S) = _
     rw [step 7 (by decide)]
     norm_num [S, w, Finset.sum_range_succ, h0, h1, h2]
     ring
+  · change coeff 5 (arndtGF S *
+      (1 - X - X ^ 2 + X ^ 3 - X ^ 5 * C (Polynomial.X ^ 2))) = 0
+    simp only [mul_sub, mul_add, mul_one, map_sub, map_add, ← mul_assoc, coeff_mul_C]
+    norm_num [coeff_succ_mul_X, coeff_mul_X_pow', h0, h2, h3, h4, h5]
+  · let Y := C (Polynomial.X : Polynomial ℤ)
+    change coeff 5 ((1 - X ^ 2) * (1 - X + X ^ 2 * Y)) = 0
+    rw [show (1 - X ^ 2) * (1 - X + X ^ 2 * Y) =
+      1 - X + X ^ 2 * Y - X ^ 2 + X ^ 3 - X ^ 4 * Y by ring]
+    norm_num [Y, map_sub, map_add, coeff_one, coeff_X, coeff_X_pow, coeff_mul_C]
 
 example : arndtGF (fun i => 2 ≤ i) *
     (1 - X - X ^ 2 + X ^ 3 - X ^ 5 * C (Polynomial.X ^ 2)) =
