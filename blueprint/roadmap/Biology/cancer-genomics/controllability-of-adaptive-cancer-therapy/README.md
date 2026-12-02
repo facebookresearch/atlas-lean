@@ -4,6 +4,9 @@ Control-theoretic limits of containing a tumour whose drug-resistance trait co-e
 
 - [Controllable sets in cancer models with co-evolving resistance](controllable-sets-in-cancer-models-with-co-evolving-resistance.md)
 - [Tumour growth models and their optimal control](tumour-growth-models-and-their-control/README.md)
+- [Hahnfeldt tumour–vasculature models](hahnfeldt-tumour-vasculature-models/README.md)
+- [Optimal therapy under drug-induced resistance](optimal-therapy-under-drug-induced-resistance/README.md)
+- [Spontaneous and drug-induced resistance](spontaneous-and-drug-induced-resistance/README.md)
 
 ## Subtopics
 

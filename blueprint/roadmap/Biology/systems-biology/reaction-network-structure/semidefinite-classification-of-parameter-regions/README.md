@@ -6,3 +6,4 @@ Convex relaxations of the polynomial steady-state equations of mass-action model
 - [Robust LMI certificates for inconsistent parameter boxes](robust-lmi-certificates-for-inconsistent-parameter-boxes.md)
 - [Connectivity of multistationarity regions](connectivity-of-multistationarity-regions/README.md)
 - [Steady-state region bounds by semidefinite programming](steady-state-region-bounds-by-semidefinite-programming/README.md)
+- [Parameter regions for multistationarity via positive parameterizations](parameter-regions-for-multistationarity-via-positive-parameterizations.md)
