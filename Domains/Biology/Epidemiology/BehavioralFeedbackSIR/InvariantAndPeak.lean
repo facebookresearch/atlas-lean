@@ -15,8 +15,8 @@ import Mathlib.Tactic.Linarith
 # Invariant of motion and peak of the behavioral-feedback SIR model
 
 This file collects, in one statement (`invariant_of_motion_and_peak`), the results of
-M. Alutto, L. Cianfanelli, G. Como and F. Fagnani, *Behavioral-feedback SIR epidemic model:
-analysis and control*, 2025 IEEE 64th Conference on Decision and Control (CDC), 3615–3621,
+M. Alutto, L. Cianfanelli, G. Como, F. Fagnani and F. Parise, *Behavioral-feedback SIR epidemic
+model: analysis and control*, 2025 IEEE 64th Conference on Decision and Control (CDC), 3615–3621,
 Section 2 (Lemma 1, Propositions 1–3, Lemma 2), Section 3 (Lemmas 4 and 5, and (20) of
 Lemma 6) and Section 4 (the policy (33)–(34) and Proposition 4), for the model
 `x' = -(b(x) / (1 + a y)) x y`, `y' = (b(x) / (1 + a y)) x y - γ y`, `z' = γ y`
@@ -87,9 +87,9 @@ variable {b : ℝ → ℝ} {a γ : ℝ}
   `u(t) = ρ(x(t), ȳ)` on `[t₁, t₂)` and `u = 0` on `[t₂, ∞)`; `u` is integrable on `[0, ∞)`
   and `∫₀^∞ u = (1 / (γ ȳ)) ∫_{x̄}^{h(x(0), y(0))} ρ(x, ȳ) dx`.
 
-Source: M. Alutto, L. Cianfanelli, G. Como, F. Fagnani, *Behavioral-feedback SIR epidemic model:
-analysis and control*, 2025 IEEE 64th Conference on Decision and Control (CDC), 3615–3621,
-Sections 2–4. -/
+Source: M. Alutto, L. Cianfanelli, G. Como, F. Fagnani, F. Parise, *Behavioral-feedback SIR
+epidemic model: analysis and control*, 2025 IEEE 64th Conference on Decision and Control (CDC),
+3615–3621, Sections 2–4. -/
 theorem invariant_of_motion_and_peak (ha : 0 ≤ a) (hγ : 0 < γ)
     (hb_pos : ∀ x ∈ Icc (0 : ℝ) 1, 0 < b x) (hb_diff : DifferentiableOn ℝ b (Icc 0 1))
     (hb_mono : MonotoneOn b (Icc 0 1)) :

@@ -23,8 +23,8 @@ import Mathlib.Tactic.Positivity
 /-!
 # The behavioral-feedback SIR model: unimodality and the peak of infection
 
-For the behavioral-feedback SIR model of `Basic.lean` (M. Alutto, L. Cianfanelli, G. Como and
-F. Fagnani, *Behavioral-feedback SIR epidemic model: analysis and control*, CDC 2025,
+For the behavioral-feedback SIR model of `Basic.lean` (M. Alutto, L. Cianfanelli, G. Como,
+F. Fagnani and F. Parise, *Behavioral-feedback SIR epidemic model: analysis and control*, CDC 2025,
 Section 2: Proposition 1, Lemma 2 and Proposition 3), this file proves that the infected
 fraction of a solution with `y(0) > 0` is strictly decreasing when `R(x(0), y(0)) ≤ 1`, and
 otherwise strictly increasing up to a peak time and strictly decreasing afterwards, and it
@@ -56,8 +56,7 @@ namespace Domains.Biology.Epidemiology.BehavioralFeedbackSIR
 
 /-- **Upper end of the domain of the peak map of the behavioral-feedback SIR model.**
 `y_a = 1` when `a = 0`, and `y_a = min 1 ((f(1) - γ) / (a γ))` when `a ≠ 0`, where
-`f(x) = x b(x)`, so that `f(1) = b(1)`; `x / 0 = 0`. When `γ > 0`, `a ≥ 0` and `γ < f(1)`,
-every `y ∈ (0, y_a]` has `0 < γ (1 + a y) ≤ f(1)`. -/
+`f(x) = x b(x)`, so that `f(1) = b(1)`; `x / 0 = 0`. -/
 noncomputable def peakBound (b : ℝ → ℝ) (a γ : ℝ) : ℝ :=
   if a = 0 then 1 else min 1 ((b 1 - γ) / (a * γ))
 
@@ -155,6 +154,7 @@ theorem invariant_sub_invariant (x y₁ y₂ : ℝ) :
   simp only [invariant]
   ring
 
+-- For `γ > 0`, `a ≥ 0` and `γ < f(1)`, every `y ∈ (0, y_a]` has `0 < γ (1 + a y) ≤ f(1)`.
 theorem mul_rate_threshold_le (ha : 0 ≤ a) (hγ : 0 < γ) (hb1 : γ < b 1) {y : ℝ}
     (hy : y ∈ Ioc 0 (peakBound b a γ)) : 0 < γ * (1 + a * y) ∧ γ * (1 + a * y) ≤ b 1 := by
   refine ⟨by have := hy.1; positivity, ?_⟩

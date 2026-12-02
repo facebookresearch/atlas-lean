@@ -22,9 +22,9 @@ import Mathlib.Tactic.Positivity
 
 For the behavioral-feedback SIR model with control
 `x' = -(1 - u) (b(x) / (1 + a y)) x y`, `y' = (1 - u) (b(x) / (1 + a y)) x y - γ y`
-(M. Alutto, L. Cianfanelli, G. Como and F. Fagnani, *Behavioral-feedback SIR epidemic model:
-analysis and control*, CDC 2025, Section 4: the policy (33)–(34) and Proposition 4), this file
-studies the feedback policy that applies no control below a capacity `ȳ` and the control
+(M. Alutto, L. Cianfanelli, G. Como, F. Fagnani and F. Parise, *Behavioral-feedback SIR epidemic
+model: analysis and control*, CDC 2025, Section 4: the policy (33)–(34) and Proposition 4), this
+file studies the feedback policy that applies no control below a capacity `ȳ` and the control
 `u = ρ(x, ȳ)` on `y = ȳ` while `x > x̄`, where `x̄ = susceptibleAtThreshold b a γ ybar`. Every
 closed-loop solution stays below the capacity; it costs nothing from `D⁻_ȳ`, and from `D⁺_ȳ` it
 holds `y = ȳ` until `x` reaches `x̄` and costs `(1 / (γ ȳ)) ∫_{x̄}^{h(x(0), y(0))} ρ(x, ȳ) dx`.

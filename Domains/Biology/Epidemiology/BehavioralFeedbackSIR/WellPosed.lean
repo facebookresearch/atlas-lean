@@ -21,8 +21,8 @@ import Mathlib.Tactic.Positivity
 /-!
 # The behavioral-feedback SIR model: existence and uniqueness of solutions
 
-For the behavioral-feedback SIR model of `Basic.lean` (M. Alutto, L. Cianfanelli, G. Como and
-F. Fagnani, *Behavioral-feedback SIR epidemic model: analysis and control*, CDC 2025,
+For the behavioral-feedback SIR model of `Basic.lean` (M. Alutto, L. Cianfanelli, G. Como,
+F. Fagnani and F. Parise, *Behavioral-feedback SIR epidemic model: analysis and control*, CDC 2025,
 Lemma 1), every initial state in the simplex has exactly one solution on `[0, ∞)`.
 
 The transmission rate `b` is only assumed differentiable on `[0, 1]`, so the vector field need

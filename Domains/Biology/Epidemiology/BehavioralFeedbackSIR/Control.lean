@@ -17,8 +17,8 @@ import Mathlib.Tactic.Positivity
 /-!
 # The behavioral-feedback SIR model under a capacity constraint
 
-For the behavioral-feedback SIR model of `Basic.lean` (M. Alutto, L. Cianfanelli, G. Como and
-F. Fagnani, *Behavioral-feedback SIR epidemic model: analysis and control*, CDC 2025,
+For the behavioral-feedback SIR model of `Basic.lean` (M. Alutto, L. Cianfanelli, G. Como,
+F. Fagnani and F. Parise, *Behavioral-feedback SIR epidemic model: analysis and control*, CDC 2025,
 Section 3: Lemmas 4 and 5, and (20) of Lemma 6), fix a capacity `ȳ ∈ (0, 1)` (the argument
 `ybar`) with `R(1 - ȳ, ȳ) > 1` and let `x̄ = f⁻¹(γ (1 + a ȳ))`
 (`susceptibleAtThreshold b a γ ybar`), so that `R(x̄, ȳ) = 1`. This file splits the states
@@ -58,19 +58,13 @@ def capacityRegion (ybar : ℝ) : Set (ℝ × ℝ) :=
 /-- **Region `D⁻_ȳ` of the behavioral-feedback SIR model.** For a capacity `ȳ` (the argument
 `ybar`), `D⁻_ȳ` is the set of states `(x, y)` of `capacityRegion ybar` with `R(x, y) ≤ 1`,
 `y = 0`, or `ψ(x, y) ≤ ψ(x̄, ȳ)`, where `R = reproductionNumber b a γ`, `ψ = invariant b a γ`
-and `x̄ = susceptibleAtThreshold b a γ ybar`. When `γ > 0`, `a ≥ 0`, `b` is positive,
-differentiable and non-decreasing on `[0, 1]`, `ȳ ∈ (0, 1)` and `R(1 - ȳ, ȳ) > 1`, every
-solution of the model starting in the simplex at a state of `D⁻_ȳ` stays in `D⁻_ȳ`, with
-`y ≤ ȳ` (`invariant_of_motion_and_peak`). -/
+and `x̄ = susceptibleAtThreshold b a γ ybar`. -/
 def safeRegion (b : ℝ → ℝ) (a γ ybar : ℝ) : Set (ℝ × ℝ) :=
   {p | p ∈ capacityRegion ybar ∧ (reproductionNumber b a γ p.1 p.2 ≤ 1 ∨ p.2 = 0 ∨
     invariant b a γ p.1 p.2 ≤ invariant b a γ (susceptibleAtThreshold b a γ ybar) ybar)}
 
 /-- **Region `D⁺_ȳ` of the behavioral-feedback SIR model.** For a capacity `ȳ` (the argument
-`ybar`), `D⁺_ȳ = capacityRegion ybar \ safeRegion b a γ ybar`. When `γ > 0`, `a ≥ 0`, `b` is
-positive, differentiable and non-decreasing on `[0, 1]`, `ȳ ∈ (0, 1)` and `R(1 - ȳ, ȳ) > 1`,
-every solution of the model starting in the simplex at a state of `D⁺_ȳ` has `y(t) > ȳ` at
-some time `t ≥ 0` (`invariant_of_motion_and_peak`). -/
+`ybar`), `D⁺_ȳ = capacityRegion ybar \ safeRegion b a γ ybar`. -/
 def unsafeRegion (b : ℝ → ℝ) (a γ ybar : ℝ) : Set (ℝ × ℝ) :=
   capacityRegion ybar \ safeRegion b a γ ybar
 
@@ -79,11 +73,7 @@ capacity `ȳ` (the argument `ybar`) and a state `(x, y)`, `h(x, y)` is the susce
 on the capacity line `y = ȳ` at the same level of the invariant: the value at `ψ(x, y)` of
 `Function.invFunOn` of `ψ(·, ȳ)` on `(x̄, 1 - ȳ]`, where `ψ = invariant b a γ` and
 `x̄ = susceptibleAtThreshold b a γ ybar`, that is a point `h` of `(x̄, 1 - ȳ]` with
-`ψ(h, ȳ) = ψ(x, y)` whenever one exists (an unspecified real number otherwise). When
-`γ > 0`, `a ≥ 0`, `b` is positive, differentiable and non-decreasing on `[0, 1]`, `ȳ ∈ (0, 1)`
-and `R(1 - ȳ, ȳ) > 1`, every solution of the model starting in the simplex at a state
-`(x(0), y(0))` of `D⁺_ȳ` first reaches `y = ȳ` with `x = h(x(0), y(0))`, and
-`h(x(0), y(0)) ∈ (x̄, 1 - ȳ]` (`invariant_of_motion_and_peak`). -/
+`ψ(h, ȳ) = ψ(x, y)` whenever one exists (an unspecified real number otherwise). -/
 noncomputable def susceptibleAtCapacity (b : ℝ → ℝ) (a γ ybar x y : ℝ) : ℝ :=
   Function.invFunOn (fun s => invariant b a γ s ybar)
     (Ioc (susceptibleAtThreshold b a γ ybar) (1 - ybar)) (invariant b a γ x y)
@@ -198,6 +188,8 @@ theorem peak_le_iff (h : IsSolution b a γ x y z) (ha : 0 ≤ a) (hγ : 0 < γ)
   rw [hinv, ← hφ]
   exact (strictMonoOn_peakMap ha hγ hb_pos hb_diff hb_mono hb1).le_iff_le hthB hybarB
 
+-- `D⁻_ȳ` is positively invariant: a solution starting in the simplex at a state of `D⁻_ȳ` stays
+-- in `D⁻_ȳ`, with `y ≤ ȳ`.
 theorem mem_safeRegion (h : IsSolution b a γ x y z) (ha : 0 ≤ a) (hγ : 0 < γ)
     (hb_pos : ∀ x ∈ Icc (0 : ℝ) 1, 0 < b x) (hb_diff : DifferentiableOn ℝ b (Icc 0 1))
     (hb_mono : MonotoneOn b (Icc 0 1)) (hybar : ybar ∈ Ioo (0 : ℝ) 1)
@@ -246,6 +238,7 @@ theorem mem_safeRegion (h : IsSolution b a γ x y z) (ha : 0 ≤ a) (hγ : 0 < �
     rw [h.invariant_eq ha hb_pos hb_diff hy0 hx0pos (by linarith) ht]
     exact hψ0
 
+-- A solution starting in the simplex at a state of `D⁺_ȳ` has `y(t) > ȳ` at some time `t ≥ 0`.
 theorem exists_capacity_lt (h : IsSolution b a γ x y z) (ha : 0 ≤ a) (hγ : 0 < γ)
     (hb_pos : ∀ x ∈ Icc (0 : ℝ) 1, 0 < b x) (hb_diff : DifferentiableOn ℝ b (Icc 0 1))
     (hb_mono : MonotoneOn b (Icc 0 1)) (hybar : ybar ∈ Ioo (0 : ℝ) 1)
@@ -268,7 +261,8 @@ theorem exists_capacity_lt (h : IsSolution b a γ x y z) (ha : 0 ≤ a) (hγ : 0
   rw [hinv] at hpk
   exact ⟨th, hth.le, not_le.1 hpk⟩
 
-
+-- A solution starting in the simplex at a state `(x(0), y(0))` of `D⁺_ȳ` first reaches `y = ȳ`
+-- with `x = h(x(0), y(0))`, and `h(x(0), y(0)) ∈ (x̄, 1 - ȳ]`.
 theorem exists_first_hit (h : IsSolution b a γ x y z) (ha : 0 ≤ a) (hγ : 0 < γ)
     (hb_pos : ∀ x ∈ Icc (0 : ℝ) 1, 0 < b x) (hb_diff : DifferentiableOn ℝ b (Icc 0 1))
     (hb_mono : MonotoneOn b (Icc 0 1)) (hybar : ybar ∈ Ioo (0 : ℝ) 1)

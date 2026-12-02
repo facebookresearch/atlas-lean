@@ -21,10 +21,10 @@ import Mathlib.Tactic.Positivity
 /-!
 # The behavioral-feedback SIR model: definitions and the invariant of motion
 
-The behavioral-feedback SIR model of M. Alutto, L. Cianfanelli, G. Como and F. Fagnani,
-*Behavioral-feedback SIR epidemic model: analysis and control*, 2025 IEEE 64th Conference on
-Decision and Control (CDC), 3615–3621, Section 2, evolves the susceptible, infected and
-recovered fractions `(x, y, z)` by
+The behavioral-feedback SIR model of M. Alutto, L. Cianfanelli, G. Como, F. Fagnani and
+F. Parise, *Behavioral-feedback SIR epidemic model: analysis and control*, 2025 IEEE 64th
+Conference on Decision and Control (CDC), 3615–3621, Section 2, evolves the susceptible,
+infected and recovered fractions `(x, y, z)` by
 `x' = -(b(x) / (1 + a y)) x y`, `y' = (b(x) / (1 + a y)) x y - γ y`, `z' = γ y`,
 with recovery rate `γ > 0`, prevalence sensitivity `a ≥ 0` and a transmission rate
 `b : [0, 1] → (0, ∞)` that is differentiable and non-decreasing.
@@ -68,21 +68,18 @@ namespace Domains.Biology.Epidemiology.BehavioralFeedbackSIR
 /-- **Reproduction number of the behavioral-feedback SIR model.** For a transmission rate
 `b : ℝ → ℝ`, a prevalence sensitivity `a` and a recovery rate `γ`, the reproduction number at
 the susceptible and infected fractions `(x, y)` is `R(x, y) = x b(x) / (γ (1 + a y))`, with
-`x / 0 = 0`. For `γ ≠ 0`, the right-hand side `(b(x) / (1 + a y)) x y - γ y` of the infected
-equation equals `(R(x, y) - 1) γ y`. -/
+`x / 0 = 0`. -/
 noncomputable def reproductionNumber (b : ℝ → ℝ) (a γ x y : ℝ) : ℝ :=
   x * b x / (γ * (1 + a * y))
 
 /-- **Companion of the reproduction number of the behavioral-feedback SIR model.**
-`ρ(x, y) = 1 - 1 / R(x, y)`, where `R = reproductionNumber b a γ` and `1 / 0 = 0`. When
-`R(x, y) > 0`, `ρ(x, y) ≥ 0` if and only if `R(x, y) ≥ 1`. -/
+`ρ(x, y) = 1 - 1 / R(x, y)`, where `R = reproductionNumber b a γ` and `1 / 0 = 0`. -/
 noncomputable def rho (b : ℝ → ℝ) (a γ x y : ℝ) : ℝ :=
   1 - 1 / reproductionNumber b a γ x y
 
 /-- **Integrating exponent of the invariant of motion of the behavioral-feedback SIR model.**
-`g(x) = ∫₁ˣ γ a / (s b(s)) ds`, an interval integral (so `g(x) = -∫ₓ¹ γ a / (s b(s)) ds` for
-`x ≤ 1`), with `x / 0 = 0` in the integrand and Lean's value `0` for a non-integrable
-integrand. -/
+`g(x) = ∫₁ˣ γ a / (s b(s)) ds`, an interval integral, with `x / 0 = 0` in the integrand and
+Lean's value `0` for a non-integrable integrand. -/
 noncomputable def integratingExponent (b : ℝ → ℝ) (a γ x : ℝ) : ℝ :=
   ∫ s in (1 : ℝ)..x, γ * a / (s * b s)
 
@@ -106,6 +103,20 @@ def IsSolution (b : ℝ → ℝ) (a γ : ℝ) (x y z : ℝ → ℝ) : Prop :=
     HasDerivWithinAt z (γ * y t) (Ici 0) t
 
 variable {b : ℝ → ℝ} {a γ : ℝ}
+
+-- For `γ ≠ 0`, the right-hand side `(b(x) / (1 + a y)) x y - γ y` of the infected equation
+-- equals `(R(x, y) - 1) γ y`.
+theorem infected_rhs_eq (hγ : γ ≠ 0) (x y : ℝ) :
+    b x / (1 + a * y) * x * y - γ * y = (reproductionNumber b a γ x y - 1) * γ * y := by
+  rcases eq_or_ne (1 + a * y) 0 with h0 | h0
+  · simp [reproductionNumber, h0]
+  · simp only [reproductionNumber]
+    field_simp
+
+-- When `R(x, y) > 0`, `ρ(x, y) ≥ 0` if and only if `R(x, y) ≥ 1`.
+theorem rho_nonneg_iff {x y : ℝ} (hR : 0 < reproductionNumber b a γ x y) :
+    0 ≤ rho b a γ x y ↔ 1 ≤ reproductionNumber b a γ x y := by
+  rw [rho, sub_nonneg, div_le_one hR]
 
 /-! ### Linear equations along a curve -/
 
