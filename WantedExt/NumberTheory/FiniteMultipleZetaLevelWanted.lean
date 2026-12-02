@@ -18,6 +18,7 @@ public import MathlibExt.NumberTheory.FiniteMultipleZetaLevelColoredFiniteMZVOne
 public import MathlibExt.NumberTheory.FiniteMultipleZetaLevelExistsBoundBernoulliIffFiniteIInter
 public import MathlibExt.NumberTheory.FiniteMultipleZetaLevelFermatQuotientTwo
 public import MathlibExt.NumberTheory.FiniteMultipleZetaLevelExistsBoundFermatQuotientIffFiniteIInter
+public import MathlibExt.NumberTheory.FiniteMultipleZetaLevelReversal
 
 /-!
 # Regular primes, non-Wieferich primes and finite multiple zeta values of level `N`
@@ -59,29 +60,6 @@ theorem coloredFiniteMZV_zero (p N : ℕ) (k : Fin 0 → ℕ) (α : Fin 0 → ZM
     ⟨fun a => Fin.elim0 a, fun i => Fin.elim0 i⟩]
   simp
 
-/-- **Sums over a subinterval of $(0, p)$ as colored finite multiple zeta values.** Let
-$N \ge 1$, $0 \le j < N$, and let $k = (k_1, \dots, k_r)$ be a tuple of natural numbers of weight
-$w = k_1 + \dots + k_r$. For a prime $p$ and $\alpha \in (\mathbb{Z}/N\mathbb{Z})^r$ let
-$\zeta^{\alpha}_{p,N}(k) \in \mathbb{Z}/p\mathbb{Z}$ be the colored finite multiple harmonic sum,
-the sum of $1/(m_1^{k_1} \cdots m_r^{k_r})$ over the integers $0 < m_1 < \dots < m_r < p$ with
-$m_i \equiv \alpha_i \pmod{N}$ for all $i$. Then for all but finitely many primes $p$, with
-$\alpha = (-jp, \dots, -jp) \in (\mathbb{Z}/N\mathbb{Z})^r$,
-$\sum 1/(m_1^{k_1} \cdots m_r^{k_r}) = N^w \zeta^{\alpha}_{p,N}(k)$ in $\mathbb{Z}/p\mathbb{Z}$,
-where the sum is over the integers $m_1, \dots, m_r$ with
-$jp/N < m_1 < \dots < m_r < (j+1)p/N$.
-
-The entries of $k$ may be $0$; the paper's indices have positive entries.
-
-Source: Seki, *Regular Primes, Non-Wieferich Primes, and Finite Multiple Zeta Values of
-Level N*, INTEGERS 24 (2024), Article A22, Lemma 1 (`integers-2024-A22-lem-1`). -/
-public theorem_wanted sum_Ioo_eq_pow_mul_coloredFiniteMZV {N j r : ℕ} (hN : 0 < N) (hj : j < N)
-    (k : Fin r → ℕ) :
-    ∀ᶠ p in atTop, p.Prime →
-      (∑ m ∈ (Finset.univ : Finset (Fin r → Fin p)).filter
-          (fun m : Fin r → Fin p => StrictMono m ∧
-            ∀ i, j * p < N * (m i : ℕ) ∧ N * (m i : ℕ) < (j + 1) * p),
-        ∏ i, (((m i : ℕ) : ZMod p)⁻¹) ^ k i) =
-        (N : ZMod p) ^ (∑ i, k i) * coloredFiniteMZV p N k fun _ => -(j : ZMod N) * p
 
 /-- **Level-$12$ colored finite zeta values and Bernoulli numbers.** Let $k \ge 3$ be odd. For a
 prime $p > k$ write $Z_p(k) = B_{p-k}/k \in \mathbb{Z}/p\mathbb{Z}$, where $B_n$ is the $n$-th
@@ -128,24 +106,6 @@ public theorem_wanted exists_odd_not_dvd_bernoulli_num_le {p : ℕ} (hp : p.Prim
     ∃ k, Odd k ∧ 3 ≤ k ∧ ¬ (p : ℤ) ∣ (bernoulli' (p - k)).num ∧
       k ≤ if p % 4 = 1 then (p - 3) / 2 else (p - 5) / 2
 
-/-- **Reversal for finite multiple zeta values of level $N$.** Let $N \ge 1$, let
-$k = (k_1, \dots, k_r)$ be a tuple of natural numbers of weight $w = k_1 + \dots + k_r$, and let
-$c$ be a color map, which sends each $a \in \mathbb{Z}/N\mathbb{Z}$ either to $\emptyset$ or to a
-tuple in $(\mathbb{Z}/N\mathbb{Z})^r$. Write $k^{\leftarrow} = (k_r, \dots, k_1)$, and let
-$c^{\leftarrow}$ be the color map with $c^{\leftarrow}(a) = (a - \alpha_r, \dots, a - \alpha_1)$
-when $c(a) = (\alpha_1, \dots, \alpha_r)$ and $c^{\leftarrow}(a) = \emptyset$ when
-$c(a) = \emptyset$. Then for all but finitely many primes $p$, the $p$-components of the finite
-multiple zeta values of level $N$ with these color maps satisfy
-$\zeta^{c}_{\mathcal{A},N}(k)_p = (-1)^w \zeta^{c^{\leftarrow}}_{\mathcal{A},N}(k^{\leftarrow})_p$
-in $\mathbb{Z}/p\mathbb{Z}$.
-
-Source: Seki, *Regular Primes, Non-Wieferich Primes, and Finite Multiple Zeta Values of
-Level N*, INTEGERS 24 (2024), Article A22, Proposition 1 (`integers-2024-A22-prop-1`). -/
-public theorem_wanted finiteMZVColored_eq_neg_one_pow_mul_reverse {N r : ℕ} (hN : 0 < N)
-    (k : Fin r → ℕ) (c : ZMod N → Option (Fin r → ZMod N)) :
-    ∀ᶠ p in atTop, p.Prime →
-      finiteMZVColored p N k c = (-1) ^ (∑ i, k i) *
-        finiteMZVColored p N (k ∘ Fin.rev) (fun a => (c a).map fun β i => a - β (Fin.rev i))
 
 /-- **Regular and non-Wieferich primes give non-vanishing finite multiple zeta values.**
 (i) Suppose that infinitely many odd primes $p$ are regular, in the sense that $p$ does not

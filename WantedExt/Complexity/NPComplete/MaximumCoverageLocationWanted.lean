@@ -16,6 +16,7 @@ on Algebraic and Discrete Methods 4 (1983), 253-261, doi:10.1137/0604028.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -61,11 +62,9 @@ canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances. The radius `r(v)` is a pair
 `(a, b)` of naturals with `a > 0` and `b > 0`, standing for `a / b`.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: vertex count `n` (vertices `Fin n`), the edge list with lengths (an entry
@@ -138,12 +137,17 @@ noncomputable def maximumCoverageLocationDec :
   | some i => decide (WellFormed i ∧ MaximumCoverageLocationFeasible i)
   | none => false
 
-/-- **MAXIMUM COVERAGE LOCATION ON A NETWORK is NP-complete.** Source: Megiddo, Zemel, and
-Hakimi (1983). -/
-public theorem_wanted maximumCoverageLocation_npComplete :
-    maximumCoverageLocationDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L maximumCoverageLocationDec
+/-- **MAXIMUM COVERAGE LOCATION ON A NETWORK belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted maximumCoverageLocation_mem_NP :
+    maximumCoverageLocationDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MAXIMUM COVERAGE LOCATION ON A NETWORK.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Megiddo, Zemel, and Hakimi (1983). -/
+public theorem_wanted satDec_polyManyOneRed_maximumCoverageLocation :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec maximumCoverageLocationDec
 
 end MetaMathlibExt.Complexity.NPComplete.MaximumCoverageLocation

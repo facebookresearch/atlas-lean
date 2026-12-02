@@ -14,3 +14,4 @@ Conjugacy classes of groups as a structural invariant: class sizes and breadth, 
 - [Thompson's conjecture on conjugacy class sizes](thompson-s-conjecture-on-conjugacy-class-sizes/README.md)
 - [Torsion-free groups with three conjugacy classes](torsion-free-groups-with-three-conjugacy-classes/README.md)
 - [The set of commuting probabilities is closed](comm-prob-closed.md)
+- [Conjugation, centralizers and normalizers](conjugation-and-the-class-equation/README.md)
