@@ -120,7 +120,8 @@ private lemma coe_unitSquaresFinset (n : ℕ) [NeZero n] :
     Finset.mem_univ, true_and, eq_comm (b := x)]
   exact exists_congr fun a => by rw [← ZMod.isUnit_iff_coprime, ZMod.natCast_zmod_val]
 
--- The squares modulo 9 are 1, 4, 7; for target 0 all three summands are needed modulo 3.
+-- The unit squares modulo 9 are 1, 4, 7; with all three coefficients 1, attaining 0 modulo 3
+-- requires all three summands.
 example : unitSquareSet 9 = ({1, 4, 7} : Set (ZMod 9)) := by
   rw [← coe_unitSquaresFinset, show unitSquaresFinset 9 = {1, 4, 7} by decide]
   simp only [Finset.coe_insert, Finset.coe_singleton]
