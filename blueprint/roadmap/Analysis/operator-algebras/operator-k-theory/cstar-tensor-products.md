@@ -86,4 +86,4 @@ property must belong to the constructed completion.
 - Bruce Blackadar, *K-Theory for Operator Algebras*.
 
 Edition, passage and scope details are recorded in the
-[source inventory](../../../../sources/functional-analysis-operator-k-foundations.md#cstar-tensor-scope).
+[source inventory](../../../../sources/functional-analysis-operator-k-foundations.md#c-star-tensor-scope).
