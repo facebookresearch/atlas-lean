@@ -9,13 +9,12 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.LucasSequence
+import Mathlib.Algebra.Order.Ring.Abs
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
-import Mathlib.Tactic.LinearCombination
-import MathlibExt.NumberTheory.Recurrences.LucasSequenceAddition
 
 /-!
-# Sign changes and nondivisibility of Lucas sequences
+# Sign changes, growth and nondivisibility of Lucas sequences
 
 Negating $P$ changes signs, not absolute values. When $P,Q \ne 0$ and $D = P^2-4Q > 0$,
 $|U_n|$ increases strictly from $n=2$ and $|V_n|$ from $n=1$. If moreover $P>0$, then
@@ -41,23 +40,8 @@ no coprimality of $P$ and $Q$ is needed.
 
 namespace MetaMathlibExt
 
-open MathlibExt.NumberTheory.Recurrences.KruchininPerminovaHadamardWanted
-  (lucasV_eq_two_mul_lucasU_add_one_sub)
-
 private theorem lucasU_two (L : LucasSequenceParams) : lucasU L 2 = L.p := by
   rw [lucasU_add_two L 0, lucasU_zero, lucasU_one, mul_one, mul_zero, sub_zero]
-
-private theorem lucasV_zero (L : LucasSequenceParams) : lucasV L 0 = 2 := by
-  rw [lucasV_eq_two_mul_lucasU_add_one_sub, lucasU_one, lucasU_zero, mul_one, mul_zero, sub_zero]
-
-private theorem lucasV_one (L : LucasSequenceParams) : lucasV L 1 = L.p := by
-  rw [lucasV_eq_two_mul_lucasU_add_one_sub, lucasU_two, lucasU_one]
-  ring
-
-private theorem lucasV_add_two (L : LucasSequenceParams) (n : ℕ) :
-    lucasV L (n + 2) = L.p * lucasV L (n + 1) - L.q * lucasV L n := by
-  simp only [lucasV_eq_two_mul_lucasU_add_one_sub]
-  linear_combination 2 * lucasU_add_two L (n + 1) - L.p * lucasU_add_two L n
 
 /-- **Lucas sequences under negation of the first parameter.** For integers $P$ and $Q \ne 0$ and
 every natural number $n$, the Lucas sequences $U$ and $V$ satisfy
