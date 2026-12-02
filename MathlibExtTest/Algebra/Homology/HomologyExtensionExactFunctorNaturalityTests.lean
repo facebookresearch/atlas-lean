@@ -636,16 +636,16 @@ private lemma cokernelComparisonValue :
     ULift.up (sourceCokernelReader.hom rawCokernelClass) at h
   exact h.trans (congrArg (ULift.up : ZMod 3 → ULift.{2} (ZMod 3)) sourceCokernelValue)
 
-private abbrev E₋₁ := hS.homologyExtensionSequence (-2) (-1) 0 rfl rfl
-private def rawKernelClass : (kernel δ₀ : C) := E₋₁.g.hom middleClass
+private abbrev extensionAtMinusOne := hS.homologyExtensionSequence (-2) (-1) 0 rfl rfl
+private def rawKernelClass : (kernel δ₀ : C) := extensionAtMinusOne.g.hom middleClass
 private def sourcePReader : P.homology (-1) ⟶ K.X 0 :=
   zeroIncomingDecode P (-1) (P_d (c.prev (-1)) (-1)) ≫ (shiftX (-1)).hom
 private def sourceKernelReader : (kernel δ₀ : C) ⟶ K.X 0 := kernel.ι δ₀ ≫ sourcePReader
 
 private lemma sourceKernelValue : sourceKernelReader.hom rawKernelClass = (3 : ZMod 9) := by
-  have h : E₋₁.g ≫ sourceKernelReader = middleDetect := by
+  have h : extensionAtMinusOne.g ≫ sourceKernelReader = middleDetect := by
     rw [sourceKernelReader, ← Category.assoc]
-    change (E₋₁.g ≫ kernel.ι δ₀) ≫ sourcePReader =
+    change (extensionAtMinusOne.g ≫ kernel.ι δ₀) ≫ sourcePReader =
       HomologicalComplex.homologyMap S.g (-1) ≫ sourcePReader
     exact congrArg (fun z => z ≫ sourcePReader)
       (hS.homologyExtensionSequence_g_ι (-2) (-1) 0 rfl rfl)
@@ -655,17 +655,17 @@ private lemma sourceKernelValue : sourceKernelReader.hom rawKernelClass = (3 : Z
 
 private abbrev δG₀ := hSG.δ (-1) 0 rfl
 private abbrev eK := connectingKernelMapFunctorIso hS G (-1) 0 rfl
-private abbrev eE₋₁ := homologyExtensionMapFunctorIso hS G (-2) (-1) 0 rfl rfl
-private abbrev eP₋₁ := (HomologicalComplex.mapHomologyFunctorIso (-1) G).app P
+private abbrev extensionComparisonAtMinusOne := homologyExtensionMapFunctorIso hS G (-2) (-1) 0 rfl rfl
+private abbrev shiftHomologyComparisonAtMinusOne := (HomologicalComplex.mapHomologyFunctorIso (-1) G).app P
 private def liftedKernelClass : G.obj (kernel δ₀) := ULift.up rawKernelClass
 private def targetKernelReader : (kernel δG₀ : D) ⟶ G.obj (K.X 0) :=
-  kernel.ι δG₀ ≫ eP₋₁.hom ≫ G.map sourcePReader
+  kernel.ι δG₀ ≫ shiftHomologyComparisonAtMinusOne.hom ≫ G.map sourcePReader
 
 private lemma kernelReaderComparison :
     eK.hom ≫ targetKernelReader = G.map sourceKernelReader := by
   have hs := connectingKernelMapFunctorIso_hom_ι hS G (-1) 0 rfl
-  change eK.hom ≫ kernel.ι δG₀ = G.map (kernel.ι δ₀) ≫ eP₋₁.inv at hs
-  change eK.hom ≫ (kernel.ι δG₀ ≫ eP₋₁.hom ≫ G.map sourcePReader) =
+  change eK.hom ≫ kernel.ι δG₀ = G.map (kernel.ι δ₀) ≫ shiftHomologyComparisonAtMinusOne.inv at hs
+  change eK.hom ≫ (kernel.ι δG₀ ≫ shiftHomologyComparisonAtMinusOne.hom ≫ G.map sourcePReader) =
     G.map (kernel.ι δ₀ ≫ sourcePReader)
   rw [← Category.assoc, ← Category.assoc, hs]
   simp only [Category.assoc, Iso.inv_hom_id_assoc]
@@ -697,7 +697,7 @@ example :
 
 example :
     targetKernelReader.hom (eK.hom.hom liftedKernelClass) = ULift.up (3 : ZMod 9) ∧
-    targetKernelReader.hom (eE₋₁.hom.τ₃.hom liftedKernelClass) = ULift.up (3 : ZMod 9) ∧
+    targetKernelReader.hom (extensionComparisonAtMinusOne.hom.τ₃.hom liftedKernelClass) = ULift.up (3 : ZMod 9) ∧
     rawKernelClass ≠ 0 ∧ eK.hom.hom liftedKernelClass ≠ 0 := by
   refine ⟨kernelComparisonValue, ?_, ?_, ?_⟩
   · rw [homologyExtensionMapFunctorIso_hom_τ₃]
