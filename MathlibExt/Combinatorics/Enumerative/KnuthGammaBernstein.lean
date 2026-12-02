@@ -419,11 +419,8 @@ public theorem sum_gammaBinom_of_binomial_poly_identity_p_even (s n m r : ℕ)
   have hv' : v = 2 * t := by dsimp [t]; ring
   have hpoly : ∑ k ∈ Icc m r, C (g k * (-1) ^ q k) * (1 + X : ℂ[X]) ^ q k =
       ∑ k ∈ Icc s n, C ((-1) ^ p k * f k) * (X : ℂ[X]) ^ p k := by
-    apply Polynomial.eq_of_infinite_eval_eq
-    apply Set.infinite_univ.mono
-    intro z _
-    simp only [Set.mem_ofPred_eq, eval_finsetSum, eval_mul, eval_C, eval_pow, eval_add, eval_one,
-      eval_X]
+    refine Polynomial.funext fun z => ?_
+    simp only [eval_finsetSum, eval_mul, eval_C, eval_pow, eval_add, eval_one, eval_X]
     have hz := (hP (-(1 + z))).symm
     rw [show 1 + -(1 + z) = -z by ring, show -(1 + z) = (-1) * (1 + z) by ring,
       show -z = (-1) * z by ring] at hz

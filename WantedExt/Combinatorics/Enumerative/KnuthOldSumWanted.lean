@@ -10,7 +10,6 @@ module
 
 import Batteries.Util.ProofWanted
 import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
-import Mathlib.Data.Nat.Choose.Cast
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 public import Mathlib.Combinatorics.Enumerative.Catalan.Basic
 public import MathlibExt.Analysis.SpecialFunctions.HalfAngleBetaIntegral
