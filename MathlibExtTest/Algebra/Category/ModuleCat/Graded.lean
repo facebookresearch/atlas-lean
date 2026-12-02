@@ -149,11 +149,12 @@ private lemma shifted_x1_mem : x1 ∈ shiftedRegular.grade (-1) := by
 private lemma shifted_product_mem : x0 * x1 ∈ shiftedRegular.grade 0 := by
   change x0 * x1 ∈ GradedModuleCat.gradedRingObjectGrade (𝒜 := A) 2
   rw [GradedModuleCat.gradedRingObject_grade_of_nonneg 2 (by decide)]
-  exact SetLike.mul_mem_graded
-    (MvPolynomial.isHomogeneous_X (R := ℚ) 0)
-    (MvPolynomial.isHomogeneous_X (R := ℚ) 1)
+  have hx0 : x0 ∈ A 1 := MvPolynomial.isHomogeneous_X (R := ℚ) 0
+  have hx1 : x1 ∈ A 1 := MvPolynomial.isHomogeneous_X (R := ℚ) 1
+  have hmul : x0 * x1 ∈ A (1 + 1) := SetLike.mul_mem_graded hx0 hx1
+  exact hmul
 
-private def shiftedPieces : ⨁ i : ℤ, shiftedRegular.grade i :=
+private def shiftedPieces : ⨁ i, shiftedRegular.grade i :=
   letI : DirectSum.Decomposition shiftedRegular.grade := shiftedRegular.decomposition
   DirectSum.decompose shiftedRegular.grade (x1 + x0 * x1)
 
@@ -196,7 +197,7 @@ private def toZeroGrade : P →+ zeroGrade 0 where
   map_zero' := rfl
   map_add' _ _ := rfl
 
-private def zeroDecompose : P →+ ⨁ n : ℕ, zeroGrade n :=
+private def zeroDecompose : P →+ ⨁ n, zeroGrade n :=
   (DirectSum.of (fun n => zeroGrade n) 0).comp toZeroGrade
 
 private instance zeroGradeRing : GradedRing zeroGrade where
@@ -250,10 +251,12 @@ private abbrev Q := HomogeneousLocalizationModule (𝒜 := zeroGrade) zeroRegula
 
 private def unitFraction : HomogeneousFraction (𝒜 := zeroGrade) zeroRegular denominators where
   deg := 0
-  m := 1
+  m := (1 : P)
   m_mem := by
     change (1 : P) ∈ GradedModuleCat.gradedRingObjectGrade (𝒜 := zeroGrade) 0
-    simp [GradedModuleCat.gradedRingObjectGrade, zeroGrade]
+    rw [GradedModuleCat.gradedRingObject_grade_of_nonneg 0 (by decide)]
+    change (1 : P) ∈ zeroGrade 0
+    simp [zeroGrade]
   s := 1
   s_mem := by simp [zeroGrade]
   s_in_S := denominators.one_mem
@@ -264,7 +267,9 @@ private def idempotentFraction :
   m := e
   m_mem := by
     change e ∈ GradedModuleCat.gradedRingObjectGrade (𝒜 := zeroGrade) 0
-    simp [GradedModuleCat.gradedRingObjectGrade, zeroGrade]
+    rw [GradedModuleCat.gradedRingObject_grade_of_nonneg 0 (by decide)]
+    change e ∈ zeroGrade 0
+    simp [zeroGrade]
   s := 1
   s_mem := by simp [zeroGrade]
   s_in_S := denominators.one_mem
@@ -304,7 +309,7 @@ private lemma weak_classes_equal : unitClass = idempotentClass := by
   apply Quotient.sound
   refine ⟨e, Submonoid.mem_powers e, ?_⟩
   change e * ((1 : P) * 1 - (1 : P) * e) = 0
-  norm_num [e]
+  apply Prod.ext <;> norm_num [e]
 
 private def double : HomStruct (𝒜 := zeroGrade) zeroRegular zeroRegular :=
   ⟨(LinearMap.id : P →ₗ[P] P) + LinearMap.id, by
@@ -327,7 +332,7 @@ example : (1 : P) - e ≠ 0 ∧ e * ((1 : P) - e) = 0 ∧ e ∈ denominators := 
   · intro hz
     have h := congrArg (fun z : P => z.2) hz
     norm_num [e] at h
-  · norm_num [e]
+  · apply Prod.ext <;> norm_num [e]
 
 example : unitFraction ≠ idempotentFraction ∧ unitClass = idempotentClass ∧
     firstCoordinate unitClass = 1 ∧ unitClass ≠ 0 := by
