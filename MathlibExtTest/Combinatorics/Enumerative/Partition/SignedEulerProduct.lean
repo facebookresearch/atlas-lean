@@ -24,12 +24,6 @@ example : rescale (-1) (qEulerProduct 1) =
 
 local notation "𝔣" => qEulerProduct
 
-private lemma coeff_two_mul (F G : ℤ⟦X⟧) :
-    coeff 2 (F * G) = coeff 0 F * coeff 2 G + coeff 1 F * coeff 1 G + coeff 2 F * coeff 0 G := by
-  have h : Finset.antidiagonal 2 = {(0, 2), (1, 1), (2, 0)} := by decide
-  rw [coeff_mul, h]
-  norm_num [add_assoc]
-
 -- Modulo X³, f₁ = 1 - X - X², f₂ = 1 - X², and each other factor is 1.
 -- The degree-two terms on the right contribute −3 and −1; on the left f₂⁴ contributes −4.
 example :
@@ -52,9 +46,11 @@ example :
   have hf₂₂ : coeff 2 (𝔣 2) = -1 := by
     rw [qEulerProduct_eq_expand 2 two_ne_zero]
     exact (coeff_expand_mul 2 two_ne_zero _ 1).trans hp₁
+  have hdiag : Finset.antidiagonal 2 = {(0, 2), (1, 1), (2, 0)} := by decide
   constructor <;>
-    norm_num [pow_succ, coeff_two_mul, coeff_one_mul, coeff_zero_eq_constantCoeff_apply,
-      coeff_succ_X_mul, constantCoeff_qEulerProduct, hz, hf₁₁, hf₁₂, hf₂₂]
+    norm_num [pow_succ, PowerSeries.coeff_mul 2, hdiag, coeff_one_mul,
+      coeff_zero_eq_constantCoeff_apply, PowerSeries.coeff_X, constantCoeff_qEulerProduct,
+      hz, hf₁₁, hf₁₂, hf₂₂]
 
 -- As a client, extract the coefficient of X from the proved dissection.
 example :
