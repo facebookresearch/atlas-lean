@@ -16,6 +16,8 @@ import Mathlib.Algebra.Ring.Int.Defs
 import Mathlib.Algebra.Ring.Parity
 import Mathlib.Algebra.MvPolynomial.Degrees
 import Mathlib.Algebra.Polynomial.Coeff
+import Mathlib.Algebra.Polynomial.Eval.Degree
+import Mathlib.Algebra.Polynomial.Expand
 import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
@@ -333,26 +335,16 @@ private theorem fried_diagonal_expansion (n : ℕ) :
 private theorem coeff_one_sub_X_pow_pow (n d j : ℕ) (hd : 0 < d) :
     (((1 : Polynomial ℤ) - Polynomial.X ^ d) ^ n).coeff (d * j) =
       (-1 : ℤ) ^ j * (n.choose j : ℤ) := by
-  have hexp : (((1 : Polynomial ℤ) - Polynomial.X ^ d) ^ n) =
-      ∑ b ∈ Finset.range (n + 1),
-        Polynomial.C ((-1 : ℤ) ^ b * (n.choose b : ℤ)) * Polynomial.X ^ (d * b) := by
-    rw [show (1 : Polynomial ℤ) - Polynomial.X ^ d = -(Polynomial.X ^ d) + 1 by ring, add_pow]
-    apply Finset.sum_congr rfl
-    intro b _
-    rw [one_pow, mul_one, neg_pow, pow_mul, map_mul, map_pow, map_neg, map_one, map_natCast]
-    ring
-  rw [hexp, Polynomial.finsetSum_coeff]
-  simp only [Polynomial.coeff_C_mul_X_pow]
-  rw [Finset.sum_eq_single j]
-  · simp [mul_comm]
-  · intro b _ hb
-    have hne : d * j ≠ d * b := by
-      intro h
-      exact hb (Nat.eq_of_mul_eq_mul_left hd h).symm
-    simp [hne]
-  · intro hj
-    simp only [Finset.mem_range, not_lt] at hj
-    simp [Nat.choose_eq_zero_of_lt (show n < j by omega)]
+  let X : Polynomial ℤ := Polynomial.X
+  let p : Polynomial ℤ := ((1 + X) ^ n).comp (Polynomial.C (-1) * X)
+  have h : Polynomial.expand ℤ d p = (1 - X ^ d) ^ n := by
+    simp only [p, X, Polynomial.pow_comp, Polynomial.add_comp, Polynomial.one_comp,
+      Polynomial.X_comp, map_pow, map_add, map_one, Polynomial.expand_X,
+      map_neg, neg_mul, one_mul, sub_eq_add_neg]
+  change ((1 - X ^ d) ^ n).coeff (d * j) = _
+  rw [← h, Polynomial.coeff_expand_mul' hd]
+  change (((1 + X) ^ n).comp (Polynomial.C (-1) * X)).coeff j = _
+  rw [Polynomial.comp_C_mul_X_coeff, Polynomial.coeff_one_add_X_pow, mul_comm]
 
 private theorem alternating_choose_convolution (n r : ℕ) :
     ∑ s ∈ Finset.range (2 * r + 1), (-1 : ℤ) ^ s * (n.choose s : ℤ) * n.choose (2 * r - s) =
