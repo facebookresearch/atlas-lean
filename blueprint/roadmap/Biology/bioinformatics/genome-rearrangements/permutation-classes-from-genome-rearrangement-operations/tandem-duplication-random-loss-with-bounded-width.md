@@ -12,7 +12,7 @@ steps, where $\mathrm{desc}(\sigma)$ is the number of descents. The permutations
 
 **Theorem ($p$ steps).** For all $K,p$, $\mathcal C(K,p)$ is a pattern-avoiding class with a finite basis, all of whose patterns have size at most $(Kp+2)^2-2$.
 
-**Theorem (number of steps).** The number of width-$K$ steps needed to obtain a permutation of $S_n$ from the identity is $\Omega\!\big(\log n+n^2/K^2\big)$ in the worst case and on average, and a bucket-sorting scenario achieves $O\!\big(\tfrac nK\log K+\tfrac{n^2}{K^2}\big)$ in the worst case and on average; $K$ may depend on $n$.
+**Theorem (number of steps).** For finite $K\ge2$, the number of width-$K$ steps needed to obtain a permutation of $S_n$ from the identity is $\Omega\!\big(\log n+n^2/K^2\big)$ in the worst case and on average, and for $2\le K\le n$ (the setting of the source's Section 3, where $K=n$ is the whole-genome case) a bucket-sorting scenario achieves $O\!\big(\tfrac nK\log K+\tfrac{n^2}{K^2}\big)$ in the worst case and on average; $K$ may depend on $n$.
 
 ## Expansion
 
@@ -20,4 +20,4 @@ A whole-genome step outputs a subsequence of the genome followed by the compleme
 
 ## Sources
 
-- Mathilde Bouvel, Dominique Rossin, "A variant of the tandem duplication - random loss model of genome rearrangement", arXiv:0801.2524: Section 2.1 (whole-genome theorem and its pattern class), Section 2.2 (one-step basis $\{321,3142,2143\}\cup D$), Section 2.3 (finite basis of size bound $(Kp+2)^2-2$), Section 3 (upper and lower bounds on the number of steps). <https://doi.org/10.48550/arXiv.0801.2524> Published version: Theoretical Computer Science 410, 8-10 (2009), <https://doi.org/10.1016/j.tcs.2008.11.017>.
+- Mathilde Bouvel, Dominique Rossin, "A variant of the tandem duplication - random loss model of genome rearrangement", arXiv:0801.2524v1 (2008): Section 2.1 (whole-genome theorem and its pattern class), Section 2.2 (one-step basis $\{321,3142,2143\}\cup D$), Section 2.3 (finite basis of size bound $(Kp+2)^2-2$), Section 3 (upper and lower bounds on the number of steps: Algorithm 2 and Propositions 20 to 23). <https://arxiv.org/abs/0801.2524v1> Published version: Theoretical Computer Science 410, 8-10 (2009), <https://doi.org/10.1016/j.tcs.2008.11.017>.
