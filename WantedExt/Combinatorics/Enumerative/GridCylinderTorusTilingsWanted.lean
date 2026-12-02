@@ -270,6 +270,7 @@ public theorem_wanted cylinder_r2f_odd {T : Type*} [Fintype T] [DecidableEq T]
 -- `rectangularTorus_identity` is proved in
 -- `MathlibExt.Combinatorics.Enumerative.GridCylinderTorusTilings`.
 
+
 /-- **Half-turn fixed points on the rectangular torus, both sides odd.** Let $T$ be a finite
 set of tile designs, $\sigma$ a permutation of $T$ with $\sigma^2 = 1$, and $n, m$ positive odd
 integers. For a shift $(a, b) \in \mathbb{Z}/n \times \mathbb{Z}/m$, count the maps
@@ -286,6 +287,8 @@ public theorem_wanted rectangularTorus_r2_odd_odd {T : Type*} [Fintype T] [Decid
     (hn : Odd n) (hm : Odd m) :
     torusShiftSum n m (cellR2 n m) σ =
       n * m * Fintype.card T ^ ((n * m - 1) / 2) * tileFixedCount σ 1
+
+
 
 /-- **Torus fixed-tiling sum for the reflection $f$, $n$ even.** Let $n$ and $m$ be positive
 integers with $n$ even, let $T$ be a finite set of tiles, let $\sigma$ be a permutation of $T$ with
