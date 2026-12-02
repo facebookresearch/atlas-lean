@@ -91,7 +91,7 @@ theorem isPrimitiveWord_singleton (a : α) : MetaMathlibExt.IsPrimitiveWord [a] 
     List.length_nil, Nat.zero_add] at hlen
   exact Nat.eq_one_of_mul_eq_one_right hlen
 
--- A word `a ... a b` with `b ≠ a` is primitive: `b` occurs in it once.
+-- The word `List.replicate i a ++ [b]` with `b ≠ a` is primitive: `b` occurs in it once.
 theorem isPrimitiveWord_replicate_append_singleton {a b : α} (hab : b ≠ a) (i : ℕ) :
     MetaMathlibExt.IsPrimitiveWord (List.replicate i a ++ [b]) := by
   classical
