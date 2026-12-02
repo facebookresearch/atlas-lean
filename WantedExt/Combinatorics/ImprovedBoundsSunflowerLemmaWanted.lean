@@ -14,8 +14,8 @@ public import MathlibExt.Combinatorics.SetFamily.ImprovedBoundsSunflowerLemma
 # Improved bounds for the sunflower lemma
 
 Theorem 1.4 of Alweiss, Lovett, Wu and Zhang, *Improved bounds for the sunflower lemma*, Annals
-of Mathematics 194 (3), 2021, is proved as `ImprovedBoundsSunflowerLemma.theorem_1_4` (in the
-namespace `MathlibExt.Combinatorics.ImprovedBoundsSunflowerLemmaWanted`) in `MathlibExt/Combinatorics/SetFamily/ImprovedBoundsSunflowerLemma.lean`, together with the
-definitions `Set.IsSunflower` and `Set.IsSystem`, all under their names from this module, which
-re-exports them.
+of Mathematics 194 (3), 2021, is `ImprovedBoundsSunflowerLemma.theorem_1_4`, in the namespace
+`MathlibExt.Combinatorics.ImprovedBoundsSunflowerLemmaWanted`. This module re-exports it, with the
+definitions `Set.IsSunflower` and `Set.IsSystem`, from
+`MathlibExt/Combinatorics/SetFamily/ImprovedBoundsSunflowerLemma.lean`.
 -/
