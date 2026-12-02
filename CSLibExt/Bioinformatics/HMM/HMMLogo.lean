@@ -264,7 +264,7 @@ section Real
 
 variable (h : ProfileHMM L α ℝ)
 
-/-- **Probability of a walk through a profile HMM.** A walk from the begin state to the end state
+/-- **Weight of a walk through a profile HMM.** A walk from the begin state to the end state
 is given by the list `w` of the types of the states it visits after the begin state: a state of
 type `M` or `D` is at the node after the current one, a state of type `I` at the current node. Its
 weight is the product of the transition weights `trans k s t` along the walk and of the weight
@@ -275,7 +275,7 @@ Source: Schuster-Böckler, Schultz and Rahmann (2004), Background: a path throug
 model from the begin state to the end state follows the transition probabilities. -/
 def walkProb (w : List ProfileState) : ℝ := h.walkFrom (.M, 0) w
 
-/-- **Hitting probability of a profile HMM state.** The sum `∑'` of the weights `walkProb` of the
+/-- **Hitting weight of a profile HMM state.** The sum `∑'` of the weights `walkProb` of the
 walks that visit the state of type `s` at node `i` after the begin state. The begin state is not
 counted as a visit, so the value for the begin state `(M, 0)` is `0`; and, as `∑'` is, the sum is
 `0` when the family of weights is not summable.
@@ -289,7 +289,7 @@ noncomputable def hit (s : ProfileState) (i : ℕ) : ℝ :=
 def letters (s : ProfileState) (i : ℕ) (w : List ProfileState) : ℕ :=
   if s = .D then 0 else (visitsFrom (.M, 0) w).count (s, i)
 
-/-- **Expected contribution of a profile HMM state.** Each visit to a match or insert state emits
+/-- **Weighted contribution of a profile HMM state.** Each visit to a match or insert state emits
 one letter, and a delete state emits none. The contribution of the state of type `s` at node `i` to
 a walk is the number of letters it emits along the walk, and `contrib s i` is the sum `∑'` over
 walks of the contribution times the weight `walkProb` of the walk, which is `0` when that family
@@ -299,7 +299,7 @@ Source: Schuster-Böckler, Schultz and Rahmann (2004), Definition 2. -/
 noncomputable def contrib (s : ProfileState) (i : ℕ) : ℝ :=
   ∑' w, (letters s i w : ℝ) * h.walkProb w
 
-/-- **Expected length of the sequence a profile HMM emits.** The sum `∑'` over walks of the number
+/-- **Weighted length of the sequences a profile HMM emits.** The sum `∑'` over walks of the number
 of visits the walk makes to match and insert states (each visit emits one letter) times the
 weight `walkProb` of the walk, which is `0` when that family is not summable.
 
@@ -1389,7 +1389,7 @@ noncomputable def passFrom (h : ProfileHMM L α ℝ) : ℕ → ℕ → ℝ → T
       (m * h.trans i .M .M + d * h.trans i .D .M + ι * (h.trans i .I .M / (1 - h.trans i .I .I)))
     pure ((m, d, ι) :: rest)
 
-/-- **Forward pass for the hitting probabilities of a profile HMM.** Starting from
+/-- **Forward pass for the hitting weights of a profile HMM.** Starting from
 `m = A(B, M 1) = trans 0 M M` at node `1`, it lists for each node `i = 1, …, L` the triple
 `(m, d, ι)` with `d = 1 - m` and `ι = m A(M i, I i) + d A(D i, I i)`, and passes
 `m A(M i, M (i + 1)) + d A(D i, M (i + 1)) + ι A(I i, M (i + 1)) / (1 - A(I i, I i))` on to node
@@ -1478,10 +1478,10 @@ noncomputable def logoStack [Fintype α] (h : ProfileHMM L α ℝ) (π : α → 
     letterHeight := fun a => e a * infoContent e π }
 
 /-- **HMM logo of a profile HMM.** For a background `π`, the stacks of the emitting states
-`M 1, I 1, M 2, …, I (L - 1), M L`. The stack of the state `s` with emission weights `e` has width
-its expected contribution `contrib`, of which a first part of width its hitting probability `hit`
-is shaded darker, height the information content `infoContent e π` of `e` against `π`, and letters
-of heights `e a · infoContent e π`.
+`M 1, I 1, M 2, …, I (L - 1), M L`. The stack of the state `s` at node `i` with emission weights `e`
+has width `contrib s i`, of which a first part of width `hit s i` is shaded darker, height the
+information content `infoContent e π` of `e` against `π`, and letters of heights
+`e a · infoContent e π`.
 
 Source: Schuster-Böckler, Schultz and Rahmann (2004), HMM Logo layout. -/
 noncomputable def logo [Fintype α] (h : ProfileHMM L α ℝ) (π : α → ℝ) : List (LogoStack α) :=
@@ -1598,8 +1598,9 @@ self-loops of probability less than `1`. Write `h(s i)` for `hit s i`, `c(s i)` 
 `A` for the transition probabilities and `B` for the begin state. Then:
 
 * the weights `walkProb` of the walks are nonnegative and sum to `1`, so they are the law of a
-  random walk, under which `hit s i` is the probability of visiting the state, `contrib s i` the
-  expected number of letters it emits and `expectedLength` the expected number of letters;
+  random walk, under which `hit s i` is the probability of visiting the state after the begin state,
+  `contrib s i` the expected number of letters it emits and `expectedLength` the expected number of
+  letters;
 * a walk of positive probability visits exactly one of `M i`, `D i` for each `1 ≤ i ≤ L`, and
   `h(D i) = 1 - h(M i)`;
 * `h(M 1) = A(B, M 1)` when `L ≥ 1`;
