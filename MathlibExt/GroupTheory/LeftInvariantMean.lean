@@ -26,7 +26,7 @@ on its underlying set. Inversion exchanges the two translation conventions for i
 
 open BoundedContinuousFunction WithTopology
 
-namespace Group
+namespace MetaMathlibExt
 
 /-- **Left-invariant mean on a group.** For a group $G$, a real linear functional $m$ on the
 bounded real functions on $G$ is a left-invariant mean if $m(1)=1$, $m(f)\geq 0$ for pointwise
@@ -126,6 +126,6 @@ theorem nonempty_leftInvariantMean_iff (G : Type*) [Group G] :
     obtain ⟨M, _⟩ := (exists_leftInvariantMean_iff_right_invariant m).mpr hm
     exact ⟨M⟩
 
-end Group
+end MetaMathlibExt
 
 end
