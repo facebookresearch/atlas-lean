@@ -646,6 +646,18 @@ theorem bpz2026CycleElevenConstruction :
   ∃ A : Finset (Fin 174 → ZMod 11), IsCycleCode 11 A ∧ A.card = bpzC11Pi58.code.toNat :=
   c11Profile58.exists_code
 
+/-- **Code size from the final squaring.** The dimension-174 eleven-cycle code size is
+$(c-p)^2+2ap$, where the three integers below are the code, pairs and auxiliary coordinates
+of the twenty-nine-block profile of Buys, Polak, and Zuiddam. -/
+theorem bpz_c11_pi58_code_toNat :
+    bpzC11Pi58.code.toNat =
+      let c : ℤ := 932341770021657459285163197735343854522884916088515713766541141
+      let p : ℤ := 197890567060971998317506723577638345804884894058852944254599168
+      let a : ℤ := 866143292379906726219040768719068241182768581414114645076082688
+      ((c - p) ^ 2 + 2 * a * p).toNat := by
+  norm_num [bpzC11Pi58, bpzC11Pi29, bpzC11Pi15, bpzC11Pi14, bpzC11Pi8, bpzC11Pi7,
+    bpzC11Pi4, bpzC11Pi3, bpzC11Pi2, bpzC11Pi1, PortTuple.star_eq_mk]
+
 /-- **Buys–Polak–Zuiddam lower bound for the capacity of the eleven-cycle.** Let $c$ be the code
 coordinate of the fifty-eight-block eleven-cycle profile $\pi_{58}$ of Buys–Polak–Zuiddam. Then
 $\max(c, 0)^{1/174}$ is at most the Shannon capacity of the $11$-cycle, as an inequality in
@@ -653,7 +665,9 @@ $[0, \infty]$.
 
 Source: BPZ, arXiv:2607.29681, exact eleven-cycle root rate. -/
 theorem bpz2026CycleElevenLowerBound :
-  ENNReal.rpow (bpzC11Pi58.code.toNat : ENNReal) ((174 : ℝ)⁻¹) ≤ shannonCapacityCycle 11 :=
-  cycleConstruction_implies_lowerBound 11 174 _ (by decide) bpz2026CycleElevenConstruction
+  ENNReal.rpow (bpzC11Pi58.code.toNat : ENNReal) ((174 : ℝ)⁻¹) ≤ shannonCapacityCycle 11 := by
+  have h := bpz2026CycleElevenConstruction
+  rw [bpz_c11_pi58_code_toNat] at h ⊢
+  exact cycleConstruction_implies_lowerBound 11 174 _ (by decide) h
 
 end MathlibExt.Combinatorics.Coding.CycleShannonBoundsWanted

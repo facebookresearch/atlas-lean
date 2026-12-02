@@ -36,6 +36,15 @@ example : ENNReal.rpow 5 ((2 : ℝ)⁻¹) ≤ shannonCapacityCycle 5 := by
   rw [isCycleCode_iff_eq_of_confusable]
   decide +kernel
 
+-- Exact decimal size from the profile and product schedule in §3, "The cycle C11".
+-- The public computation rule supplies the inputs to the final squaring, not this decimal.
+example : bpzC11Pi58.code.toNat =
+    (8822217441006320056747696180139337350114195327 * 10 ^ 40 +
+      1131549428010250540101885027615571257212) * 10 ^ 40 +
+      8940587489665742428394773529899847139897 := by
+  rw [bpz_c11_pi58_code_toNat]
+  decide +kernel
+
 example : ∃ A : Finset (Fin 174 → ZMod 11), IsCycleCode 11 A ∧ A.card = bpzC11Pi58.code.toNat :=
   bpz2026CycleElevenConstruction
 
