@@ -27,6 +27,16 @@ example : squareOrUnit.Prespinal := by
     exact (not_lt_of_ge (Subsingleton.elim j i).le hij).elim
   · decide
 
+-- With columns (2,0) and (1,3), the first column has zero below its pivot. The
+-- second column has a nonzero entry above its pivot, so transposing the zero condition fails.
+private def twoColumnSpine (i j : Fin 2) : ℕ :=
+  if i = 0 then (if j = 0 then 2 else 0) else (if j = 0 then 1 else 3)
+
+private def twoJoinands : Finset (Fin 2 → ℕ) := {twoColumnSpine 0, twoColumnSpine 1}
+
+example : Spinal (1 : Fin 2 → ℕ) twoJoinands := by
+  refine ⟨by decide, ?_, ?_, twoColumnSpine, ?_, ?_, ?_⟩ <;> decide
+
 -- If the left column occurs on the right, no matrix substitution produces a spine.
 example (E : SimpleEquation 2) (h : (1 : Fin 2 → ℕ) ∈ E.rhs) : ¬ E.Prespinal :=
   E.spineless_of_one_mem h
