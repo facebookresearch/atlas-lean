@@ -673,7 +673,8 @@ omit [Fintype α] [Nonempty α] in
 private lemma take_suffix_eq_iff (S : List α) {i L : ℕ} (hi : i < S.length)
     (hL : L ≤ (suffix S ((suffixArray S).getD i 0)).length) (r : ℕ) :
     (i ≤ r ∧ r < S.length ∧
-        (suffix S ((suffixArray S).getD r 0)).take L = (suffix S ((suffixArray S).getD i 0)).take L) ↔
+        (suffix S ((suffixArray S).getD r 0)).take L =
+          (suffix S ((suffixArray S).getD i 0)).take L) ↔
       (i ≤ r ∧ r < skipChain S L (i + 1)) := by
   have hsa : (suffixArray S).length = S.length := suffixArray_length S
   rw [getD_eq_getElem' (suffixArray S) (r := i) (by omega)] at hL ⊢
@@ -697,7 +698,8 @@ private lemma take_suffix_eq_iff (S : List α) {i L : ℕ} (hi : i < S.length)
     have hprev := back (J - 1) (by omega) (by omega) (by omega)
     have hsorted := List.pairwise_iff_getElem.1 (pairwise_suffix_suffixArray S)
     have h1 := hsorted (J - 1) J (by simp; omega) (by simp; omega) (by omega)
-    have h2 : suffix S ((suffixArray S)[J]'(by omega)) ≤ suffix S ((suffixArray S)[r]'(by omega)) := by
+    have h2 : suffix S ((suffixArray S)[J]'(by omega)) ≤
+        suffix S ((suffixArray S)[r]'(by omega)) := by
       rcases Nat.eq_or_lt_of_le hJr with heq | hlt
       · simp only [heq, le_refl]
       · have := hsorted J r (by simp; omega) (by simp; omega) hlt
@@ -824,7 +826,8 @@ private lemma filteredFold_apply (q : α → ℝ) :
       simp [hs', score, Fin.sum_univ_succ]
     have hlik : ∀ b, bgLik q (Fin.cons b w' : Fin (m + 1) → α) = q b * bgLik q w' := fun b => by
       simp [bgLik, Fin.prod_univ_succ]
-    have hcond : ∀ b, (∀ k : Fin (m + 1), θ k ≤ ((x - score Z (Fin.cons b w' : Fin (m + 1) → α) : ℤ) : ℝ) +
+    have hcond : ∀ b, (∀ k : Fin (m + 1),
+        θ k ≤ ((x - score Z (Fin.cons b w' : Fin (m + 1) → α) : ℤ) : ℝ) +
           prefixScore (castPSSM Z) (Fin.cons b w' : Fin (m + 1) → α) k) ↔
         (θ 0 ≤ ((x - s' : ℤ) : ℝ) ∧ ∀ k : Fin m, θ k.succ ≤ ((x - s' : ℤ) : ℝ) +
           prefixScore (castPSSM fun i => Z i.succ) w' k) := fun b => by
