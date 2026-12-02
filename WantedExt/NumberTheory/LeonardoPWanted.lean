@@ -72,18 +72,6 @@ theorem_wanted seqAZ_eq_sum_fibonacciP (p j m : ℕ) (hp : 1 ≤ p)
     seqAZ p ((m * p + j : ℕ) : ℤ) =
       ∑ i ∈ Finset.range (m + 1), (MetaMathlibExt.fibonacciP p (i * p + j) : ℤ)
 
-/-- **Recurrence for the sequence $A_p$.** For natural numbers $p \ge 2$ and $n \ge 1$, the
-auxiliary sequence $A_p$ satisfies $A_p(n) = A_p(n-1) + A_p(n-p-1) + 1$ if
-$n \equiv 1 \pmod p$, and $A_p(n) = A_p(n-1) + A_p(n-p-1)$ otherwise.
-
-Source: "On Generalized Leonardo `p`-Numbers", Journal
-of Integer Sequences 27 (2024), Article 24.4.6,
-Proposition 7. -/
-theorem_wanted seqAZ_recurrence (p n : ℕ) (hp : 2 ≤ p)
-    (hn : 1 ≤ n) :
-    seqAZ p (n : ℤ) =
-      seqAZ p ((n : ℤ) - 1) + seqAZ p ((n : ℤ) - p - 1) +
-        (if n % p = 1 % p then 1 else 0)
 
 /-- **Recurrence for the sequence $B_p$.** For natural numbers $p \ge 2$ and $n \ge 1$, the
 auxiliary sequence $B_p$ satisfies $B_p(n) = B_p(n-1) + B_p(n-p-1) + \varepsilon$, where
