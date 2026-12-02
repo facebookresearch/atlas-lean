@@ -6,7 +6,7 @@ contraction laws. At the scale of a whole muscle, Hill-type musculotendon models
 forces. In continuum models, fibre-reinforced hyperelastic laws give the passive response of soft tissue, an active part
 of the kinematics represents contraction, and quasilinear viscoelasticity adds relaxation. Benchmark data fix common
 tests for cardiac mechanics solvers, and finite element methods for nearly incompressible tissue come with an error
-estimate and a stabilization. Smooth muscle couples a latch-state kinetic model to the mechanics of contractile units.
+estimate. Smooth muscle couples a latch-state kinetic model to the mechanics of contractile units.
 These pages state model definitions and the results proved about them, each with its hypotheses. Model predictions and
 numerical observations are not stated as general laws of physiology.
 

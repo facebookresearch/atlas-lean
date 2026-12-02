@@ -24,6 +24,8 @@ from computational fluid dynamics.
 
 ## Depends on
 
+- [Finite-state Markov chain with a given transition matrix](../../../../../Probability/markov-chains/finite-markov-chains/is-finite-markov-chain.md), for the finite chain specified by these transition probabilities and the initial state
+
 ## Proof depends on
 
 ## Sources
