@@ -43,7 +43,7 @@ example (x : ℝ) : G2.gcInflationFactor 0 ∅ x = 0 := by
 
 /-- With one null marker the estimate is almost surely positive. -/
 example : ∀ᵐ x ∂(gaussianReal 0 2), 0 < G2.gcInflationFactor 0 {()} x :=
-  G2.ae_gcInflationFactor_pos ⟨(), Finset.mem_singleton_self ()⟩ fun _ _ => rfl
+  G2.ae_gcInflationFactor_pos ∅ (fun _ _ _ => rfl) (by simp)
 
 /-- The null law of `x²` under `𝒩(0, 2)` has median `2 m₁`, and no other. -/
 example (m : ℝ) :
@@ -53,7 +53,7 @@ example (m : ℝ) :
 
 /-- Scaling every statistic by `3` scales the estimate by `3`. -/
 example (s : Finset ℕ) (T : ℕ → ℝ) : medianRatio s (fun k => 3 * T k) = 3 * medianRatio s T :=
-  medianRatio_const_mul s T (by norm_num)
+  medianRatio_const_mul s T 3
 
 /-- With one study, the inverse-variance statistic is the study's own `β² / v`. -/
 example (b v : ℝ) (hv : v ≠ 0) : ivwStat ![v] ![b] = b ^ 2 / v := by
