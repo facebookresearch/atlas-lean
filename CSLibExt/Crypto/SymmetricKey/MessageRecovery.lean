@@ -38,9 +38,9 @@ decidable equality, and states the theorem for the `L`-bit strings `BitVec L`.
   `advantage (cpaExp S B false) (cpaExp S B true)`, twice the framework's guessing advantage
   `cpaAdvantage S B`.
 * `oneTimePKE`: a private-key scheme as a public-key scheme with trivial keys whose encryption
-  draws a fresh key, so that semantic security with error `ε` (`SemanticallySecure`, Goldreich's
-  Definition 5.2.2 in concrete form) applies to one encryption under a key the adversary never
-  sees.
+  draws a fresh key, so that semantic security with error `ε`, as `SemanticallySecure` of
+  `CSLibExt.Crypto.PublicKey.SemanticSecurity` defines it, applies to one encryption under a key
+  the adversary never sees.
 * `cpaExp_toSSAdversary_true`, `winProb_cpaExp_toSSAdversary_false`,
   `winProb_mrExp_sub_inv_card` and `winProb_mrExp_le_inv_card_add`: for every private-key scheme
   on a finite nonempty message type `M` and every recovery adversary `A`,
@@ -51,13 +51,16 @@ decidable equality, and states the theorem for the `L`-bit strings `BitVec L`.
   with error `ε` for the coins of `A`, information in `Unit`, guesses in `M` and a length function
   that gives every message the same length, then `Pr[A recovers] ≤ 1/|M| + ε`, since the ideal
   adversary, which sees only that length, guesses a uniform message with probability `1/|M|`.
+  `SemanticallySecure` counts every function as an adversary, so this is a statement about
+  statistical security; the computational content is the bound above, stated per adversary.
 * `winProb_mrExp_le_of_semanticSecurity`: both bounds for `BitVec L`, where `1/|M| = 2^{-L}`, and
-  the necessity of the equal-length hypothesis. On the message space `{0, 00}`
-  (`zeroOrDoubleZero`), with the length of a bit string as length, two messages of equal length
-  are equal. So the identity cipher (`identityCipher`) gives advantage `0` to every
-  semantic-security adversary that makes no query and submits pairs of equal length, and its
-  one-time view is semantically secure with error `0` for that length function, yet outputting
-  the ciphertext recovers the message with probability `1`, which is `1/2` more than guessing.
+  an example of what goes wrong when messages have several lengths, which is not in Boneh and
+  Shoup's book. On the message space `{0, 00}` (`zeroOrDoubleZero`), with the length of a bit
+  string as length, two messages of equal length are equal. So the identity cipher
+  (`identityCipher`) gives advantage `0` to every semantic-security adversary that makes no query
+  and submits pairs of equal length, and its one-time view is semantically secure with error `0`
+  for that length function, yet outputting the ciphertext recovers the message with probability
+  `1`, which is `1/2` more than guessing.
 
 The framework has no cost model. The running time of `B`, that of `A` plus sampling two uniform
 messages and comparing two messages, is recorded by its explicit construction, not by a
@@ -68,8 +71,6 @@ hypothesis.
 * D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6 (2023),
   §2.2.2 (Attack Game 2.1, Definition 2.2, Remark 2.1) and §2.2.3.1 (Attack Game 2.2,
   Definition 2.3, Theorem 2.7). <https://toc.cryptobook.us/book.pdf>
-* O. Goldreich, *Foundations of Cryptography, Vol. II: Basic Applications*, Cambridge University
-  Press, 2004, Section 5.2.
 -/
 
 @[expose] public section
@@ -91,14 +92,12 @@ structure MRAdversary (M C R : Type*) where
   guess : C → R → M
 
 /-- **The one-time public-key view of a private-key scheme.** For a private-key scheme `S`, the
-public-key scheme with trivial public and secret keys whose encryption of `m` draws a fresh key
-`k ← Gen` and returns `Enc_k(m)`, and whose decryption always fails. In its semantic-security
-experiments the adversary receives one ciphertext `Enc_k(x)` under a key `k ← Gen` that it never
-sees (`ssReal_oneTimePKE`), so that `SemanticallySecure (oneTimePKE S) len coins H T ε` expresses
-the semantic security of `S` with error `ε` for the encryption of one message.
+public-key scheme whose public and secret keys are trivial, whose encryption of `m` draws a fresh
+key `k ← Gen` and returns `Enc_k(m)`, as the challenger of Boneh and Shoup's one-time game does,
+and whose decryption always fails.
 
-Source: O. Goldreich, *Foundations of Cryptography, Vol. II: Basic Applications*, Cambridge
-University Press, 2004, Section 5.2. -/
+Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6 (2023),
+§2.2.2, Attack Game 2.1. -/
 noncomputable def oneTimePKE {M K C : Type*} (S : SymmEncScheme M K C) :
     PKEScheme M Unit Unit C where
   gen := PMF.pure ((), ())
@@ -120,9 +119,7 @@ variable {M K C R : Type*} [Fintype M] [Nonempty M] [DecidableEq M]
 /-- **The message-recovery experiment** (Boneh and Shoup, Attack Game 2.2) of a private-key
 scheme `S` on a finite nonempty message type `M` with decidable equality: draw a uniform message
 `m`, a key `k ← Gen`, a ciphertext `c ← Enc_k(m)` and the adversary's coins `r`, and output `1`
-exactly when the adversary's guess `A.guess c r` is `m`. The adversary's success probability is
-`winProb (mrExp S A)`, and Boneh and Shoup's message-recovery advantage is
-`|winProb (mrExp S A) - 1/|M||`.
+exactly when the adversary's guess `A.guess c r` is `m`.
 
 Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6 (2023),
 §2.2.3.1, Attack Game 2.2. -/
@@ -324,17 +321,25 @@ and possibly randomized encryption, and let `A` be a message-recovery adversary.
    `A.toSSAdversary` between the experiments that encrypt `m₀` and `m₁`. Besides one run of `A`,
    `A.toSSAdversary` only samples two uniform `L`-bit messages and compares two `L`-bit strings.
 2. If `S` is one-time semantically secure with error `ε`, that is, `oneTimePKE S` is
-   `SemanticallySecure` with error `ε` for the coins of `A`, information in `Unit`, guesses in
-   `BitVec L` and the length function `fun _ => L`, then `A` recovers a uniform message with
-   probability at most `2^{-L} + ε`.
-3. Both bounds need every message to have the same length. On the message space `{0, 00}`
-   (`zeroOrDoubleZero`), with the length of a bit string as length, two messages of equal length
-   are equal. So the identity cipher (one key, ciphertext equal to the message) gives advantage
-   `0` to every semantic-security adversary that makes no query and submits only pairs of equal
-   length, and its one-time view `oneTimePKE` is `SemanticallySecure` with error `0` for that
-   length function, every coin distribution, every information type and every guess type with
-   decidable equality; yet the adversary that outputs the ciphertext recovers the message with
-   probability `1/|M| + 1/2`, which is `1/2` more than guessing.
+   semantically secure with error `ε` as the framework's `SemanticallySecure` defines it, for the
+   coins of `A`, information in `Unit`, guesses in `BitVec L` and the length function
+   `fun _ => L`, then `A` recovers a uniform message with probability at most `2^{-L} + ε`. Since
+   `SemanticallySecure` counts every function as an adversary, this part is a statement about
+   statistical security; the computational content is part 1, stated per adversary.
+3. The two parts use that every message has the same length: part 1 so that Attack Game 2.1
+   admits the pairs that `A.toSSAdversary` submits, which it does only when their two messages
+   have the same length (the inequality itself holds for every finite message type), and part 2
+   so that the length function is constant. Without it, both conclusions fail for a semantically
+   secure cipher. On the message space `{0, 00}` (`zeroOrDoubleZero`), with the length of a bit
+   string as length, two messages of equal length are equal. So the identity cipher (one key,
+   ciphertext equal to the message) gives advantage `0` to every semantic-security adversary that
+   makes no query and submits only pairs of equal length, and its one-time view `oneTimePKE` is
+   `SemanticallySecure` with error `0` for that length function, every coin distribution, every
+   information type and every guess type with decidable equality; yet the adversary that outputs
+   the ciphertext recovers the message with probability `1/|M| + 1/2`, which is `1/2` more than
+   guessing. Boneh and Shoup state Theorem 2.7 for every message space; this example is not in
+   their book, whose Exercise 2.12 asks instead for a cipher secure against message recovery that
+   is not semantically secure.
 
 Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6 (2023),
 §2.2.2 (Attack Game 2.1) and §2.2.3.1 (Attack Game 2.2, Theorem 2.7). -/
