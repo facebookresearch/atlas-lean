@@ -29,7 +29,7 @@ import Mathlib.Tactic.NormNum
 * **The asymptotic hypotheses can hold.** The family whose key is the function itself has PRF
   advantage `0` against every distinguisher, so the theorem makes its keys jointly pseudorandom
   against the distinguishers making at most `t n` queries, for every number of keys and every
-  query budget.
+  query budget, also through the instance for query-bounded distinguishers.
 -/
 
 namespace Cslib.Crypto.PRFTests.MultiKeyPRF
@@ -176,6 +176,13 @@ example (Q : Polynomial ℕ) (t : ℕ → ℕ) :
       (fun D : (n : ℕ) → Unit → OracleComp (Fin (Q.eval n) × Bool) Bool Bool =>
         ∀ n s, FreeM.IsQueryBounded (t n) (D n s)) :=
   multiKey_prf_of_prf.2 evalF Q t _ (fun _ => True) (fun _ hD => ⟨hD, trivial⟩)
+    fun B _ => negligibleAdv_zero.mono fun n => (prfAdvantage_evalF n (B n)).le
+
+-- The same through the instance for the distinguishers making at most `t n` queries.
+example (Q : Polynomial ℕ) (t : ℕ → ℕ) :
+    PRFSecure (S := fun _ => Unit) (fun n => multiKey (evalF n) (Q.eval n))
+      fun D => ∀ n s, FreeM.IsQueryBounded (t n) (D n s) :=
+  prfSecure_multiKey_of_queryBounded evalF Q t
     fun B _ => negligibleAdv_zero.mono fun n => (prfAdvantage_evalF n (B n)).le
 
 end Cslib.Crypto.PRFTests.MultiKeyPRF
