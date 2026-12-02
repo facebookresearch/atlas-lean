@@ -14231,6 +14231,7 @@
   "MathlibExt/Geometry/Euclidean/DeGuaHeron": {"to": "Geometry/euclidean-geometry/solid-and-spherical", "title": "De Gua's theorem"},
   "MathlibExt/Geometry/Euclidean/DescartesCircleTheorem": {"to": "Geometry/euclidean-geometry/circles-and-conics", "title": "Descartes' circle theorem"},
   "MathlibExt/Geometry/Euclidean/DiscreteGroups": {"to": "Geometry/euclidean-geometry/isometries-and-symmetry", "title": "Discrete groups of plane isometries"},
+  "MathlibExt/Geometry/Euclidean/EllipseReflection": {"to": "Geometry/euclidean-geometry/circles-and-conics", "title": "Conics"},
   "MathlibExt/Geometry/Euclidean/Ellipsoid": {"to": "Geometry/convex-geometry", "title": "Ellipsoidal bodies"},
   "MathlibExt/Geometry/Euclidean/ErdosAnning": {"to": "Geometry/discrete-geometry", "title": "Erdős–Anning theorem"},
   "MathlibExt/Geometry/Euclidean/EulerOI": {"to": "Geometry/euclidean-geometry/triangle-geometry", "title": "Euler's theorem in geometry"},
