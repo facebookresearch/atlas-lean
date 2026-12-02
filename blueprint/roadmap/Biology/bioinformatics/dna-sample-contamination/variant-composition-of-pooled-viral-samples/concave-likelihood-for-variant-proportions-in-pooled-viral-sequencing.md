@@ -11,12 +11,14 @@ At each of $s$ marker polymorphisms, the sequencing reads give $c_i^a$ reads wit
 **Lemma (likelihood).** For a sample with counts $(c_i^a, c_i^r)_{i \le s}$ and signature matrix $P$, the log-likelihood of the variant proportions is, up to an additive constant,
 
 $$
-\ell(w) = \sum_{i=1}^s c_i^a \log\Big(\sum_{j=1}^v P_{ij} w_j\Big) + \sum_{i=1}^s c_i^r \log\Big(1 - \sum_{j=1}^v P_{ij} w_j\Big).
+\ell(w) = \sum_{i=1}^s c_i^a \log\Big(\sum_{j=1}^v P_{ij} w_j\Big) + \sum_{i=1}^s c_i^r \log\Big(1 - \sum_{j=1}^v P_{ij} w_j\Big)
 $$
+
+(with $\log 0 = -\infty$ and $0 \log 0 = 0$).
 
 ## Remarks
 
-The source's Lemma 2 states that "the function $\ell : \mathcal S \to \mathbb R$ defined in Lemma 1 is concave" (Section 3.4), and its proof, in Appendix A, computes the Hessian of $\ell$. As stated this fails: $\ell$ takes the value $-\infty$ on part of $\mathcal S$ as soon as some $P_{ij} = 0$ at a site with $c_i^a > 0$, or some $P_{ij} = 1$ at a site with $c_i^r > 0$. For $v = s = 2$, $P = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$ and $c^a = c^r = (1, 0)$, $\ell(w) = \log w_1 + \log w_2$, which is $-\infty$ at both vertices of $\mathcal S$.
+The source's Lemma 2 states that "the function $\ell : \mathcal S \to \mathbb R$ defined in Lemma 1 is concave" (Section 3.4), and its proof, in Appendix A, computes the Hessian of $\ell$. As stated this fails, since $\ell$ is not real-valued on all of $\mathcal S$: it takes the value $-\infty$ on part of $\mathcal S$ as soon as some $P_{ij} = 0$ at a site with $c_i^a > 0$, or some $P_{ij} = 1$ at a site with $c_i^r > 0$. For $v = s = 2$, $P = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$ and $c^a = c^r = (1, 0)$, $\ell(w) = \log w_1 + \log w_2$, which is $-\infty$ at both vertices of $\mathcal S$.
 
 ## Expansion
 
