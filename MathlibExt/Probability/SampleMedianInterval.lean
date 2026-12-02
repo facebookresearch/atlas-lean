@@ -11,6 +11,8 @@ module
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 public import Mathlib.Data.Fintype.Fin
+public import Mathlib.Order.Interval.Set.Defs
+public import MathlibExt.Probability.Statistics.Measurement.Scales
 
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Algebra.Order.Ring.Abs
@@ -40,20 +42,11 @@ private theorem pairLoss_lt {a b t : ℝ} (hab : a ≤ b) (ht : t < a ∨ b < t)
   · rw [abs_of_nonpos (sub_nonpos.mpr (hab.trans ht.le)), abs_of_nonpos (sub_nonpos.mpr ht.le)]
     linarith
 
-@[expose] public section
-
-/-- **Absolute-deviation minimizers of a sample are the median interval.** For a nonempty
-sample of `n + 1` real numbers, write its order statistics as a monotone sequence indexed by
-`Fin (n + 1)`, counting repeated observations with their multiplicities. The minimizers of the
-sum of absolute deviations are exactly the closed interval between the order statistics at
-zero-based indices `n / 2` and its reverse `n - n / 2`. The interval collapses to a point for
-an odd sample size or if the two middle order statistics agree. For an empty sample the sum
-is identically zero and every real number minimizes it. -/
-theorem sample_median_interval_iff_minimizes {n : ℕ} {x : Fin (n + 1) → ℝ} (hx : Monotone x)
+private theorem sorted_minimizes_iff {n : ℕ} {x : Fin (n + 1) → ℝ} (hx : Monotone x)
     (m : ℝ) :
-    let a : Fin (n + 1) := ⟨n / 2, by omega⟩
-    (∀ t : ℝ, (∑ i, |x i - m|) ≤ ∑ i, |x i - t|) ↔ x a ≤ m ∧ m ≤ x a.rev := by
-  intro a
+    (∀ t : ℝ, (∑ i, |x i - m|) ≤ ∑ i, |x i - t|) ↔
+      x ⟨n / 2, by omega⟩ ≤ m ∧ m ≤ x (Fin.rev ⟨n / 2, by omega⟩) := by
+  let a : Fin (n + 1) := ⟨n / 2, by omega⟩
   let loss (t : ℝ) : ℝ := ∑ i, |x i - t|
   let pair (t : ℝ) (i : Fin (n + 1)) : ℝ := |x i - t| + |x i.rev - t|
   have ha_le : a ≤ a.rev := by
@@ -103,6 +96,28 @@ theorem sample_median_interval_iff_minimizes {n : ℕ} {x : Fin (n + 1) → ℝ}
     have htotal := sum_le_sum (s := univ) (fun i _ => hpair hlo hhi t i)
     rw [hsum, hsum] at htotal
     linarith
+
+@[expose] public section
+
+open MathlibExt.Probability.Statistics.Measurement in
+/-- **Absolute-deviation minimizers of a sample are the median interval.** For any nonempty
+sample `x` of `n + 1` real observations, in any order and counted with multiplicities, a real
+number `m` minimizes the sum of absolute deviations if and only if it lies in the closed
+interval from `lowerMedian x` to `upperMedian x`. These endpoints are the order statistics
+at zero-based indices `n / 2` and `(n + 1) / 2`. For odd sample sizes, or when the middle
+observations agree, the interval is a single point. For an empty sample the sum is identically
+zero, so every real number minimizes it; that case has no median interval. -/
+theorem forall_sum_abs_sub_le_iff_mem_median_interval {n : ℕ} (x : Fin (n + 1) → ℝ) (m : ℝ) :
+    (∀ t : ℝ, (∑ i, |x i - m|) ≤ ∑ i, |x i - t|) ↔
+      m ∈ Set.Icc (lowerMedian x) (upperMedian x) := by
+  have hsum (t : ℝ) : (∑ i, |orderStatistic x i - t|) = ∑ i, |x i - t| :=
+    (Tuple.sort x).bijective.sum_comp (fun i => |x i - t|)
+  have hupper : Fin.rev (⟨n / 2, by omega⟩ : Fin (n + 1)) = ⟨(n + 1) / 2, by omega⟩ := by
+    apply Fin.ext
+    simp only [Fin.val_rev]
+    omega
+  simpa only [hsum, hupper, lowerMedian, upperMedian, Set.mem_Icc] using
+    sorted_minimizes_iff (monotone_orderStatistic x) m
 
 end
 

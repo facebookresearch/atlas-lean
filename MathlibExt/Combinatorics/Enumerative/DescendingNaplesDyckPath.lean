@@ -744,6 +744,43 @@ private theorem strict_add_count {n k : ℕ} :
 end descendingNaplesCount_eq_choose
 
 open descendingNaplesCount_eq_choose descendingNaplesCount_eq_card_kDyckPath in
+/-- **Strictly $k$-Naples counts and walks touching the floor.** For $n \ge 1$ and $k \ge 1$,
+weakly decreasing strictly $k$-Naples parking functions of length $n$ are counted by the
+$k$-Dyck paths of semilength $n$ that reach height $-k$. -/
+public theorem descendingStrictNaplesCount_eq_card_floor_touching {n k : ℕ} (hn : 1 ≤ n)
+    (hk : 1 ≤ k) :
+    descendingStrictNaplesCount n k = (Finset.univ.filter fun p : Fin (2 * n) → Bool =>
+      IsKDyckPath n k p ∧ ∃ j ≤ 2 * n, latticeHeight p j = -(k : ℤ)).card := by
+  let big := Finset.univ.filter (IsKDyckPath n k)
+  let small := Finset.univ.filter (IsKDyckPath n (k - 1))
+  have hsub : small ⊆ big := by
+    intro p hp
+    have h := (Finset.mem_filter.mp hp).2
+    exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, h.1,
+      fun j hj => (show -(k : ℤ) ≤ -((k - 1 : ℕ) : ℤ) by omega).trans (h.2.1 j hj), h.2.2⟩
+  have hdiff : big \ small = (Finset.univ.filter fun p : Fin (2 * n) → Bool =>
+      IsKDyckPath n k p ∧ ∃ j ≤ 2 * n, latticeHeight p j = -(k : ℤ)) := by
+    ext p
+    simp only [big, small, Finset.mem_sdiff, Finset.mem_filter, Finset.mem_univ, true_and]
+    refine and_congr_right fun hp => ⟨?_, ?_⟩
+    · intro h
+      by_contra htouch
+      apply h
+      refine ⟨hp.1, fun j hj => ?_, hp.2.2⟩
+      have hlo := hp.2.1 j hj
+      have hne : latticeHeight p j ≠ -(k : ℤ) := fun he => htouch ⟨j, hj, he⟩
+      omega
+    · rintro ⟨j, hj, he⟩ hs
+      have hlo := hs.2.1 j hj
+      omega
+  have hcounts := strict_add_count (n := n) (k := k)
+  rw [card_kDyckPath hn, card_kDyckPath hn] at hcounts
+  have h := Finset.card_sdiff_add_card_eq_card hsub
+  rw [hdiff] at h
+  change _ + small.card = big.card at hcounts h
+  omega
+
+open descendingNaplesCount_eq_choose descendingNaplesCount_eq_card_kDyckPath in
 /-- **Counting descending $k$-Naples parking functions.** For all natural numbers $n \ge 1$ and
 $k \ge 1$, the number of weakly decreasing $k$-Naples parking functions of length $n$ is
 $\binom{2n-1}{n} - \binom{2n-1}{n+k+1}$, and the number of weakly decreasing strictly
