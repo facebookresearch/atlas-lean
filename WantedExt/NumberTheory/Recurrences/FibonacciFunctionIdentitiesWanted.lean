@@ -314,31 +314,6 @@ public theorem_wanted gibonacci_product_four_index_identity
       G (k + s) * H (r + t)
 
 
-/-- **Two-sequence Catalan-type identity for gibonacci sequences.** Let $F_m$ be the Fibonacci
-numbers, extended to all integers $m$ by $F_{m+2} = F_{m+1} + F_m$, and let $G$ and $H$ be
-gibonacci sequences, that is, functions $X : \mathbb{Z} \to \mathbb{R}$ with
-$X_{j+2} = X_{j+1} + X_j$ for every integer $j$. Then for all integers $k$, $r$, $s$, $t$,
-
-$$
-G_{k+s-r} H_{k+r+t} + G_{k+s+r} H_{k-r+t} =
-2 G_{k+s} H_{k+t} +
-(-1)^{k+r} F_r^2 \bigl(G_0 (H_{s+t} + H_{s+t-2}) + G_1 (H_{s+t+1} + H_{s+t-1})\bigr) -
-(-1)^{k+r} F_r^2 (G_{s+1} + G_{s-1}) (H_{t+1} + H_{t-1}).
-$$
-
-Source: Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of
-Integer Sequences 27 (2024), Article 24.6.2, Proposition 45
-(`jis-2024-24.6.2-prop-45`). -/
-public theorem_wanted gibonacci_catalan_type_two_sequence
-    (G H : ℤ → ℝ) (hG : ∀ j : ℤ, G (j + 2) = G (j + 1) + G j)
-    (hH : ∀ j : ℤ, H (j + 2) = H (j + 1) + H j) (k r s t : ℤ) :
-    G (k + s - r) * H (k + r + t) + G (k + s + r) * H (k - r + t) =
-      2 * G (k + s) * H (k + t) +
-        (-1 : ℝ) ^ (k + r) * (Int.fib r : ℝ) ^ 2 *
-          (G 0 * (H (s + t) + H (s + t - 2)) + G 1 * (H (s + t + 1) + H (s + t - 1))) -
-        (-1 : ℝ) ^ (k + r) * (Int.fib r : ℝ) ^ 2 *
-          (G (s + 1) + G (s - 1)) * (H (t + 1) + H (t - 1))
-
 /-- **Gibonacci identity with Fibonacci-square denominators.** Let $G : \mathbb{Z} \to \mathbb{R}$,
 written $j \mapsto G_j$, satisfy $G_{j+2} = G_{j+1} + G_j$ for every integer $j$, and let $F_m$ be
 the Fibonacci numbers, extended to negative indices by $F_{-m} = (-1)^{m+1} F_m$. Then for all
