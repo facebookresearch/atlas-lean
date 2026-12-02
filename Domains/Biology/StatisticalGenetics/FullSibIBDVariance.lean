@@ -62,7 +62,8 @@ Poisson processes of crossovers, so these assumptions are satisfiable.
 for a finite nonempty family of autosomes with lengths `l k > 0`, total length `L = ∑ k, l k` and
 `n` autosomes, and positions `x`, `y` in `[0, l k]` with `r = haldane |x - y|`:
 
-* `E[π] = 1 / 2` and `Var[π] = 1 / 8` at one locus;
+* `E[π] = 1 / 2` and `Var[π] = 1 / 8` at one locus, so the standard deviation of `π` there is
+  within `0.0005` of `0.354`;
 * `Cov(δ^(p)_x, δ^(p)_y) = Cov(δ^(m)_x, δ^(m)_y) = 1 / 4 * (1 - 2 * r) ^ 2
   = 1 / 4 * exp (-(4 * |x - y|))`;
 * the chromosome-wide IBD proportion of autosome `k` has variance
@@ -82,16 +83,24 @@ for a finite nonempty family of autosomes with lengths `l k > 0`, total length `
   (∑ k, (8 * exp (-(4 * l k)) + exp (-(8 * l k)))) / (512 * L ^ 2)`;
 * the genome-wide IBD and IBD2 proportions have covariance `Var[π_g]`, so their correlation is
   the ratio of their standard deviations;
-* for `n = 22` and `L = 35`, bounds that give the numerical values Visscher et al. report:
-  `0.354`, `0.039`, an IBD2 variance larger by about 30 %, and the correlation `0.89`.
+* for `n = 22` and `L = 35`, bounds that give the genome-wide numerical values Visscher et al.
+  report: `0.039`, an IBD2 variance larger by about 30 %, and the correlation `0.89`; the ratio
+  `√((1 / 16) / (5 / 64))` of the first-order standard deviations `√(1 / (16 * L))` and
+  `√(5 / (64 * L))`, the same for every `L`, is also within `0.005` of `0.89`.
 
 Visscher et al. approximate the genome-wide variances in two steps: they replace each
 `haldane (2 * l k)` and `haldane (4 * l k)` by its limit `1 / 2`, which for `n = 22` gives
 `1 / (16 * L) - 22 / (64 * L ^ 2)` and `5 / (64 * L) - 99 / (256 * L ^ 2)`, and they round both
 coefficients `22 / 64 = 11 / 32` and `99 / 256` of `1 / L ^ 2` to `1 / 3`, which gives
 `1 / (16 * L) - 1 / (3 * L ^ 2)` and `5 / (64 * L) - 1 / (3 * L ^ 2)`. The theorem keeps the
-exact remainders of the first step, and states the numerical values as bounds on the expressions
-that the first step gives.
+exact remainders of the first step. Its genome-wide numerical clauses are about the expressions
+of the first step for `n = 22` and `L = 35`, `V₁ = 1 / (16 * 35) - 22 / (64 * 35 ^ 2)` and
+`V₂ = 5 / (64 * 35) - 99 / (256 * 35 ^ 2)`: `√V₁` is within `0.0005` of `0.039`, `V₂ / V₁` lies
+between `1.27` and `1.28`, and `√(V₁ / V₂) = √(472 / 601)` is within `0.005` of `0.89`. Its other
+two numerical clauses are about exact values: `√((1 / 16) / (5 / 64))`, the ratio of the
+first-order standard deviations that Visscher et al. use for the correlation, is also within
+`0.005` of `0.89`, and the standard deviation `√(1 / 8)` of `π` at one locus is within `0.0005`
+of `0.354`.
 
 ## References
 
@@ -828,14 +837,19 @@ Then:
 * the genome-wide IBD and IBD2 proportions have covariance `Var[π_g]`, so their correlation,
   the covariance divided by the product of the standard deviations, equals the ratio of the
   standard deviation of `π_g` to that of the genome-wide IBD2 proportion; the square root of the
-  ratio of the two values above is within `0.005` of `0.89`, and so is `√((1 / 16) / (5 / 64))`,
-  the ratio of the first-order standard deviations `√(1 / (16 * L))` and `√(5 / (64 * L))` that
-  Visscher et al. use.
+  IBD value above divided by the IBD2 value above, which is `√(472 / 601)`, is within `0.005` of
+  `0.89`, and so is `√((1 / 16) / (5 / 64))`, the ratio of the first-order standard deviations
+  `√(1 / (16 * L))` and `√(5 / (64 * L))` that Visscher et al. use.
 
 Visscher et al. state the genome-wide variances with `≈`, after replacing each
 `haldane (2 * l k)` and `haldane (4 * l k)` by `1 / 2` and then the coefficients `22 / 64` and
-`99 / 256` by `1 / 3`; here the remainders of the first replacement are exact, and the numerical
-values are bounds on the expressions that it gives. -/
+`99 / 256` by `1 / 3`; here the remainders of the first replacement are exact. The genome-wide
+numerical clauses are about the expressions that the first replacement gives for `n = 22` and
+`L = 35`: `0.039` is compared with the square root of `1 / (16 * 35) - 22 / (64 * 35 ^ 2)`,
+`1.27` and `1.28` with the ratio of `5 / (64 * 35) - 99 / (256 * 35 ^ 2)` to it, and the first
+`0.89` with the square root of the inverse ratio, `√(472 / 601)`. The other two numerical clauses
+are about exact values: `0.354` is compared with `√(1 / 8)`, the standard deviation of `π` at
+one locus, and the second `0.89` with `√((1 / 16) / (5 / 64))`. -/
 theorem variance_ibd_sharing [IsProbabilityMeasure μ] [Fintype ι] [Nonempty ι]
     (hl : ∀ k, 0 < l k) :
     (∀ k, ∀ x ∈ Icc 0 (l k),
