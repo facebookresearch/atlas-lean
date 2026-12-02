@@ -22,6 +22,8 @@ public import MathlibExt.Data.Int.GCD
 public import MathlibExt.FieldTheory.Finite.NormalBasisTraceZero
 public import MathlibExt.FieldTheory.FiniteFieldNormalBasis
 public import MathlibExt.FieldTheory.NormalBasisFrobeniusRotation
+public import MathlibExt.FieldTheory.Finite.TraceZeroNecklaces
+public import MathlibExt.Combinatorics.Enumerative.AperiodicProductNecklace
 
 /-!
 # Necklaces over a group with identity product
@@ -62,26 +64,6 @@ public theorem_wanted card_identityProduct_period_eq_sum_smallestPeriod (G : Typ
     Set.ncard {x : Fin n → G | (List.ofFn x).prod = 1 ∧ x ∘ ⇑((finRotate n) ^ k) = x} =
       ∑ d ∈ k.divisors, Set.ncard {x : Fin n → G | (List.ofFn x).prod = 1 ∧
         x ∘ ⇑((finRotate n) ^ d) = x ∧ ∀ l, 0 < l → l < d → x ∘ ⇑((finRotate n) ^ l) ≠ x}
-
-/-- **Counting aperiodic necklaces with identity product.** Let $G$ be a finite group and
-$n \ge 1$. For an $n$-tuple $x = (x_0, \dots, x_{n-1}) \in G^n$ let its rotation orbit be the set
-of its cyclic rotations $(x_m, x_{m+1}, \dots, x_{m+n-1})$, $m \ge 0$, with indices taken mod
-$n$. Then the number of rotation orbits with exactly $n$ elements of tuples $x$ with
-$x_0 x_1 \cdots x_{n-1} = 1$ is
-
-$$\frac{1}{n} \sum_{d \mid n} \mu(n/d) \, r_{n/d}(G) \, |G|^{d-1},$$
-
-where $\mu$ is the Möbius function and $r_k(G)$ is the number of $g \in G$ with $g^k = 1$.
-
-Source: Darij Grinberg and Peter Mao, *Necklaces over a Group with Identity Product*,
-Journal of Integer Sequences 29 (2026), Article 26.4.6, Theorem 16
-(`jis-2026-26.4.6-thm-16`). -/
-public theorem_wanted aperiodic_identityProductNecklace_count (G : Type*) [Group G] [Fintype G]
-    [DecidableEq G] (n : ℕ) (hn : 0 < n) :
-    (Set.ncard {O : Set (Fin n → G) | ∃ x, (List.ofFn x).prod = 1 ∧
-        O = tupleRotationOrbit x ∧ O.ncard = n} : ℚ) =
-      (1 / n : ℚ) * ∑ d ∈ n.divisors, (μ (n / d) : ℚ) *
-        (Fintype.card {g : G // g ^ (n / d) = 1} : ℚ) * (Fintype.card G : ℚ) ^ (d - 1)
 
 /-- **Identity-product necklaces with a given smallest period.** Let $G$ be a finite group, let
 $n \ge 1$ and let $k$ be a divisor of $n$. The number of rotation orbits of size $k$ of $n$-tuples
@@ -143,64 +125,11 @@ public theorem_wanted productInNecklace_count (G : Type*) [Group G] [Fintype G] 
       (1 / n : ℚ) * ∑ d ∈ n.divisors, (Nat.totient (n / d) : ℚ) *
         (Set.ncard {a : G | a ^ (n / d) ∈ K} : ℚ) * (Fintype.card G : ℚ) ^ (d - 1)
 
-/-- **Counting aperiodic necklaces with product in a conjugation-closed set.** Let $G$ be a
-finite group, let $K \subseteq G$ satisfy $g c g^{-1} \in K$ for all $g \in G$ and $c \in K$, and
-let $n \ge 1$. For an $n$-tuple $x = (x_0, \dots, x_{n-1}) \in G^n$ let its rotation orbit be the
-set of its cyclic rotations $(x_m, x_{m+1}, \dots, x_{m+n-1})$, $m \ge 0$, with indices taken mod
-$n$. Then the number of rotation orbits with exactly $n$ elements of tuples $x$ with
-$x_0 x_1 \cdots x_{n-1} \in K$ is
-
-$$\frac{1}{n} \sum_{d \mid n} \mu(n/d) \, \#\{a \in G : a^{n/d} \in K\} \, |G|^{d-1},$$
-
-where $\mu$ is the Möbius function.
-
-Source: Darij Grinberg and Peter Mao, *Necklaces over a Group with Identity Product*,
-Journal of Integer Sequences 29 (2026), Article 26.4.6, Theorem 24
-(`jis-2026-26.4.6-thm-24`). -/
-public theorem_wanted aperiodic_productInNecklace_count (G : Type*) [Group G] [Fintype G]
-    (K : Set G) (hK : ∀ g k, k ∈ K → g * k * g⁻¹ ∈ K) (n : ℕ) (hn : 0 < n) :
-    (Set.ncard {O : Set (Fin n → G) | ∃ x, (List.ofFn x).prod ∈ K ∧
-        O = tupleRotationOrbit x ∧ O.ncard = n} : ℚ) =
-      (1 / n : ℚ) * ∑ d ∈ n.divisors, (μ (n / d) : ℚ) *
-        (Set.ncard {a : G | a ^ (n / d) ∈ K} : ℚ) * (Fintype.card G : ℚ) ^ (d - 1)
 
 section FiniteField
 
 variable (F K : Type*) [Field F] [Fintype F] [Field K] [Fintype K] [Algebra F K]
 
-/-- **Rotation orbits correspond to conjugate elements.** Let $K$ be a finite field that is an
-algebra over a finite field $F$, let $q = |F|$ and $n = [K : F]$, and let $\beta \in K$ be such
-that $\beta, \beta^q, \dots, \beta^{q^{n-1}}$ are linearly independent over $F$. Define
-$\Phi : F^n \to K$ by $\Phi(a_0, \dots, a_{n-1}) = \sum_{i=0}^{n-1} a_i \beta^{q^i}$. Then for all
-$a, b \in F^n$, the tuple $b$ lies in the rotation orbit of $a$ if and only if $\Phi(a)$ and
-$\Phi(b)$ have the same minimal polynomial over $F$.
-
-Source: Darij Grinberg and Peter Mao, *Necklaces over a Group with Identity Product*,
-Journal of Integer Sequences 29 (2026), Article 26.4.6, Corollary 29
-(`jis-2026-26.4.6-cor-29`). -/
-public theorem_wanted normalBasisMap_rotation_iff_conj (n : ℕ)
-    (hn : Module.finrank F K = n) (β : K)
-    (hβ : LinearIndependent F (fun i : Fin n => β ^ (Fintype.card F ^ (i : ℕ))))
-    (a b : Fin n → F) :
-    b ∈ tupleRotationOrbit a ↔
-      minpoly F (∑ i, a i • β ^ (Fintype.card F ^ (i : ℕ))) =
-        minpoly F (∑ i, b i • β ^ (Fintype.card F ^ (i : ℕ)))
-
-/-- **Trace-zero Galois orbits and zero-sum necklaces.** Let $K$ be a finite field extension
-of a finite field $F$ and $n = [K : F]$. For $z \in K$ let its Galois orbit be the set of all
-$\sigma(z)$ with $\sigma$ an automorphism of $K$ fixing $F$, and for
-$a = (a_0, \dots, a_{n-1}) \in F^n$ let its rotation orbit be the set of its cyclic rotations
-$(a_m, a_{m+1}, \dots, a_{m+n-1})$, $m \ge 0$, with indices taken mod $n$. The number of Galois
-orbits of elements $z \in K$ with $\operatorname{Tr}_{K/F}(z) = 0$ equals the number of rotation
-orbits of tuples $a \in F^n$ with $a_0 + a_1 + \dots + a_{n-1} = 0$.
-
-Source: Darij Grinberg and Peter Mao, *Necklaces over a Group with Identity Product*,
-Journal of Integer Sequences 29 (2026), Article 26.4.6, Corollary 31
-(`jis-2026-26.4.6-cor-31`). -/
-public theorem_wanted card_traceZero_conjClasses (n : ℕ) (hn : Module.finrank F K = n) :
-    Set.ncard {O : Set K | ∃ z, Algebra.trace F K z = 0 ∧
-        O = Set.range (fun σ : K ≃ₐ[F] K => σ z)} =
-      Set.ncard {O : Set (Fin n → F) | ∃ a, ∑ i, a i = 0 ∧ O = tupleRotationOrbit a}
 
 /-- **Trace-zero Galois orbits of full size and aperiodic zero-sum necklaces.** Let $K$ be a
 finite field extension of a finite field $F$ and $n = [K : F]$. For $z \in K$ let its Galois

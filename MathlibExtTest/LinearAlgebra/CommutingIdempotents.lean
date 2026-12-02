@@ -18,14 +18,14 @@ private theorem exactSource {V : Type} [AddCommGroup V] [Module ℂ V] {ι : Typ
     (q : ι → Module.End ℂ V) (hq : ∀ i ∈ l, IsIdempotentElem (q i))
     (hc : ∀ i ∈ l, ∀ j ∈ l, Commute (q i) (q j)) :
     LinearMap.ker (l.map fun i => 1 - q i).prod = ⨆ i ∈ l, LinearMap.range (q i) :=
-  LinearMap.ker_list_prod_one_sub_eq_iSup_range l q hq hc
+  LinearMap.ker_list_prod_one_sub_eq_iSup_range_of_isIdempotentElem_of_commute l q hq hc
 
 /-- Two commuting idempotents: `ker ((1 - α) * (1 - β)) = range α ⊔ range β`. -/
 example {R V : Type*} [Ring R] [AddCommGroup V] [Module R V] {α β : Module.End R V}
     (hα : IsIdempotentElem α) (hβ : IsIdempotentElem β) (h : Commute α β) :
     LinearMap.ker ((1 - α) * (1 - β)) = LinearMap.range α ⊔ LinearMap.range β := by
-  have key := LinearMap.ker_list_prod_one_sub_eq_iSup_range [α, β] id
-    (by simp [hα, hβ]) (by simp [h, h.symm])
+  have key := LinearMap.ker_list_prod_one_sub_eq_iSup_range_of_isIdempotentElem_of_commute
+    [α, β] id (by simp [hα, hβ]) (by simp [h, h.symm])
   simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one, id_eq,
     List.mem_cons, List.not_mem_nil, or_false, iSup_or] at key
   rwa [iSup_sup_eq, iSup_iSup_eq_left, iSup_iSup_eq_left] at key
@@ -33,7 +33,8 @@ example {R V : Type*} [Ring R] [AddCommGroup V] [Module R V] {α β : Module.End
 /-- Boundary example: for the empty family the kernel is `⊥`. -/
 example {R V ι : Type*} [Ring R] [AddCommGroup V] [Module R V] (q : ι → Module.End R V) :
     LinearMap.ker (([] : List ι).map fun i => 1 - q i).prod = ⊥ := by
-  rw [LinearMap.ker_list_prod_one_sub_eq_iSup_range [] q (by simp) (by simp)]
+  rw [LinearMap.ker_list_prod_one_sub_eq_iSup_range_of_isIdempotentElem_of_commute [] q (by simp)
+    (by simp)]
   simp
 
 universe u v
@@ -42,4 +43,4 @@ universe u v
 example {R : Type u} {V : Type (max u v)} [Ring R] [AddCommGroup V] [Module R V]
     {q P : Module.End R V} (hq : IsIdempotentElem q) (hqP : Commute q P) :
     LinearMap.ker ((1 - q) * P) = LinearMap.range q ⊔ LinearMap.ker P :=
-  LinearMap.ker_one_sub_mul_eq_range_sup_ker hq hqP
+  LinearMap.ker_one_sub_mul_eq_range_sup_ker_of_isIdempotentElem_of_commute hq hqP
