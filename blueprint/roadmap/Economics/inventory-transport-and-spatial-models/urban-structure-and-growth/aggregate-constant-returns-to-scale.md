@@ -5,7 +5,7 @@ In the [Rossi-Hansberg–Wright urban growth model](urban-growth-model.md), fix 
 **Theorem.**
 
 1. Industry output is $Y(\mu) = Y_0\,\mu^{-s}$ with $Y_0 = AK^{\beta}H^{\alpha+\gamma}N^{1-\alpha-\beta+\epsilon}$ $u^{1-\alpha-\beta}$, and total commuting costs are $bN^{3/2}\mu^{-1/2}$.
-2. Output net of commuting costs, $Y(\mu) - bN^{3/2}\mu^{-1/2}$, has exactly one maximizer $\mu^* > 0$. It satisfies
+2. Output net of commuting costs, $Y(\mu) - bN^{3/2}\mu^{-1/2}$, is maximized at $\mu^* > 0$, which satisfies
 
     $$\mu^* = \Bigl[\frac{2s}{b}\frac{Y}{N}\Bigr]^{-2}N, \qquad bN^{3/2}(\mu^*)^{-1/2} = 2sY, \qquad Y = Y(\mu^*),$$
 
@@ -59,4 +59,4 @@ None beyond the statement prerequisites.
 
 ## Sources
 
-- E. Rossi-Hansberg and M. L. J. Wright, "Urban structure and growth", *Review of Economic Studies* 74(2):597–624, 2007, <https://doi.org/10.1111/j.1467-937X.2007.00432.x>: Section 2.6 (efficient allocations: the planner's resource constraint (6)) and Section 3.1 (the resource constraint in industry aggregates, the optimal number of cities (10), total commuting costs (11), the condition $\gamma_j + \epsilon_j < 1/2$, net output (12) with $F_j$, $\hat A_{tj}$, $\hat\alpha_j$, $\hat\beta_j$, $\hat\phi_j$, and Proposition 2). The source derives Proposition 2 from (10)–(12) in the text; the page proves the uniqueness of the optimal number of cities and the closed forms. (Read in the published version.)
+- E. Rossi-Hansberg and M. L. J. Wright, "Urban structure and growth", *Review of Economic Studies* 74(2):597–624, 2007, <https://doi.org/10.1111/j.1467-937X.2007.00432.x>: Section 2.6 (efficient allocations: the planner's resource constraint (6)) and Section 3.1 (the resource constraint in industry aggregates, the optimal number of cities (10), total commuting costs (11), the condition $\gamma_j + \epsilon_j < 1/2$, net output (12) with $F_j$, $\hat A_{tj}$, $\hat\alpha_j$, $\hat\beta_j$, $\hat\phi_j$, and Proposition 2). The source derives Proposition 2 from (10)–(12) in the text; the page proves the closed forms. (Read in the published version.)
