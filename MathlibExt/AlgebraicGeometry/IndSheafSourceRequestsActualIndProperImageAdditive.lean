@@ -132,7 +132,9 @@ section
 local instance sourceAbelianPreadditive (k : Type) [Field k] (X : TopCat.{0})
     [CompactSheafSource k X] : Preadditive (IndSheaf k X) := Abelian.toPreadditive
 
-private theorem ordinaryToIndAdditive (k : Type) [Field k] (X : TopCat.{0})
+/-- **Additivity of the ordinary embedding.** For a compact-sheaf source over a field $k$ and
+ordinary Ind realization data $S$, the embedding of ordinary sheaves preserves morphism sums. -/
+theorem ordinaryToInd_additive (k : Type) [Field k] (X : TopCat.{0})
     [CompactSheafSource k X] (S : OrdinaryIndSource k X) : (ordinaryToInd k X S).Additive := by
   have : PreservesFiniteLimits (ordinaryToInd k X S ⋙ Ind.inclusion (CompactSheaf k X)) :=
     preservesFiniteLimits_of_natIso (ordinaryToIndCompInclusion k X S).symm
@@ -140,23 +142,13 @@ private theorem ordinaryToIndAdditive (k : Type) [Field k] (X : TopCat.{0})
     preservesFiniteLimits_of_reflects_of_preserves _ (Ind.inclusion (CompactSheaf k X))
   exact preservesFiniteLimits_le_additiveFunctor _ _ _ inferInstance
 
-private theorem inverseImageGeneratorsAdditive (k : Type) [Field k] {X Y : TopCat.{0}}
-    [CompactSheafSource k X] (f : X ⟶ Y) (S : OrdinaryIndSource k X) :
-    (inverseImageGenerators k f S).Additive := by
-  let := ordinaryToIndAdditive k X S
-  have : (compactAsOrdinary k Y).Additive := ⟨rfl⟩
-  have : (TopCat.Sheaf.pullback (ModuleCat.{0} k) f).Additive :=
-    preservesFiniteColimits_le_additiveFunctor _ _ _ inferInstance
-  rw [inverseImageGenerators_eq_comp]
-  infer_instance
-
 /-- The same actual inverse-image extension is additive. -/
 theorem actual_ind_inverse_image_additive (k : Type) [Field k] (X Y : TopCat.{0})
     [CompactSheafSource k X] [CompactSheafSource k Y]
     (f : X ⟶ Y) (S : OrdinaryIndSource k X) (D : IndInverseImageSource k f S) :
     (indInverseImage k f S D).Additive := by
   let := indPointwise (inverseImageGenerators k f S)
-  let := inverseImageGeneratorsAdditive k f S
+  let := inverseImageGenerators_additive k f S (ordinaryToInd_additive k X S)
   have := indInverseImage_isLeftKanExtension k f S D
   exact pointwiseAdditive Ind.yoneda (inverseImageGenerators k f S)
     (indInverseImage k f S D) (inverseImageGeneratorUnit k f S D)
