@@ -58,8 +58,8 @@ hazard (`ProbabilityTheory.exists_measurable_hazard`).
   `H(T - a', T - a) > 0`; it has a plateau exactly over a stretch of zero hazard; and it is
   strictly increasing on a set of ages `I` if and only if `H(T - a', T - a) > 0` for all `a < a'`
   in `I`.
-* `constant_hazard`: for a hazard constant equal to `c`, `P(a, T) = 1 - e^{-c a}` and
-  `c = -ln (1 - P(a, T)) / a` for `a > 0`.
+* `constant_hazard`: for a hazard equal to `c` on `[T - a, T]` and `a ≥ 0`,
+  `P(a, T) = 1 - e^{-c a}`, and `c = -ln (1 - P(a, T)) / a` if `a > 0`.
 * `annual_risk`: the annual risk of infection `r(u) = 1 - exp (-H(u, u + 1))` is the fraction of
   those uninfected at `u`, in every cohort, who are infected by `u + 1`; it is `1 - e^{-c}` in a
   year of constant hazard `c`, and `c - c ^ 2 / 2 ≤ 1 - e^{-c} ≤ c` for `c ≥ 0`, with
@@ -213,8 +213,9 @@ theorem age_monotonicity (hnonneg : ∀ u, 0 ≤ hazard u) (hloc : LocallyIntegr
 /-- **Constant hazard and its inversion.** If the hazard is constant, `λ u = c`, on the calendar
 interval `[T - a, T]` of the life of a person of age `a ≥ 0` at time `T` (in particular if
 `λ ≡ c`), then `P(a, T) = probEverInfected λ a T = 1 - e^{-c a}`, and, if `a > 0`,
-`c = -ln (1 - P(a, T)) / a`. The inversion estimates a constant hazard from the proportion
-infected at age `a`, as from a tuberculin skin test survey of children of mean age `a`.
+`c = -ln (1 - P(a, T)) / a`. It is the classical inversion that estimates a constant hazard from
+the proportion infected at age `a`, as in a tuberculin skin test survey of children of mean age
+`a`.
 
 R. M. G. J. Houben and P. J. Dodd, PLoS Medicine 13 (2016), e1002152, S1 Text, “Uncertainty in
 ARI estimates from TST surveys”, where the probability of infection at age `a` under a constant
@@ -267,11 +268,12 @@ private theorem sub_sq_div_two_le_one_sub_exp_neg {c : ℝ} (hc : 0 ≤ c) :
   cohort: this is the annual risk of infection `r(u)`;
 * in a year of constant hazard, `λ v = c` for `v ∈ [u, u + 1]`, `r(u) = 1 - e^{-c}`;
 * for every `c ≥ 0`, `c - c ^ 2 / 2 ≤ 1 - e^{-c} ≤ c`, and `1 - e^{-c} ∼ c` as `c → 0`
-  (`Asymptotics.IsEquivalent`): `r ≈ λ` when `λ` is small, with an error of at most `λ ^ 2 / 2`.
+  (`Asymptotics.IsEquivalent`): in a year of small constant hazard `λ`, the annual risk is close
+  to `λ`, below it by at most `λ ^ 2 / 2`.
 
 The model is that of R. M. G. J. Houben and P. J. Dodd, PLoS Medicine 13 (2016), e1002152,
-Methods, and S1 Text, “Modelling LTBI burden given ARI”, which uses the approximation
-`1 - e^{-λ a} ≈ λ a` in “Uncertainty in ARI estimates from TST surveys”. -/
+Methods, and S1 Text, “Modelling LTBI burden given ARI”, which approximates `1 - e^{-λ a}` by
+`λ a` in “Uncertainty in ARI estimates from TST surveys”. -/
 theorem annual_risk (hloc : LocallyIntegrable hazard) (u : ℝ) :
     (∀ x, (probEverInfected hazard (x + 1) (u + 1) - probEverInfected hazard x u) /
         (1 - probEverInfected hazard x u) = 1 - Real.exp (-∫ v in u..u + 1, hazard v)) ∧

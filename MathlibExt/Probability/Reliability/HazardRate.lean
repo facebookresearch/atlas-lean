@@ -28,12 +28,13 @@ A real random variable `τ`, such as a lifetime or the time of a first event, ha
 
 * `measureReal_lt_eq_exp_of_hazard`: the survival function of such a `τ` is
   `P(τ > t) = exp (-∫ u in b..t, hazard u)` on `[b, T]`.
-* `exists_measurable_hazard`: every nonnegative hazard rate that is integrable on `[b, T]` is the
-  hazard rate on `[b, T]` of a measurable function of an exponential random variable of mean `1`.
+* `exists_measurable_hazard`: every hazard rate that is nonnegative and integrable on `[b, T]` is
+  the hazard rate on `[b, T]` of a measurable function of an exponential random variable of
+  mean `1`.
 
-The proofs go through the fundamental theorem of calculus for absolutely continuous functions:
-`t ↦ P(τ > t) * exp (∫ u in b..t, hazard u)` is absolutely continuous with derivative zero almost
-everywhere on `[b, T]`.
+The survival function is found with the fundamental theorem of calculus for absolutely continuous
+functions: `t ↦ P(τ > t) * exp (∫ u in b..t, hazard u)` is absolutely continuous on `[b, T]`, with
+derivative zero almost everywhere.
 -/
 
 @[expose] public section
