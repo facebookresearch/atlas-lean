@@ -103,7 +103,9 @@ example (b : Fin 2 → ZMod 2) : b ∈ tupleRotationOrbit e₀ ↔ b = e₀ ∨ 
       · exact h.2
   · rintro (rfl | rfl)
     · exact self_mem_tupleRotationOrbit _
-    · have hrot : e₀ ∘ ⇑(finRotate 2) = e₁ := by decide
+    · have hrot : e₀ ∘ ⇑(finRotate 2) = e₁ := by
+        funext i
+        fin_cases i <;> simp [Function.comp_apply, finRotate_apply]
       rw [← hrot]
       exact comp_finRotate_mem_tupleRotationOrbit _
 
