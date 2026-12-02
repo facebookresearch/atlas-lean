@@ -19,6 +19,7 @@ public import Mathlib.SetTheory.Cardinal.Finite
 public import MathlibExt.Combinatorics.Enumerative.StirlingFirstUnluckyRun
 public import MathlibExt.Combinatorics.Enumerative.StirlingLuckyDisplacement
 public import WantedExt.Combinatorics.Enumerative.LuckyCarsWanted
+public import MathlibExt.Combinatorics.Enumerative.StirlingLuckyBounds
 
 /-!
 # Lucky and displacement statistics of Stirling permutations
@@ -104,22 +105,6 @@ Proposition 3.8 (`jis-2024-24.6.7-prop-28`). -/
 public theorem_wanted stirling_second_lucky_odd (n : ℕ) (w : Fin (2 * n) → ℕ)
     (hw : IsStirlingPermutation n w) (x : ℕ) (hx : x ∈ stirlingLuckySet w)
     (hx2 : ((stirlingLuckySet w).filter (· < x)).card = 1) (hxn : n < x) : Odd x
-
-
-/-- **The first preference bounds the lucky cars.** Let $w$ be a Stirling permutation of
-order $n$, read as a parking function of length $2n$, with at least $3$ lucky cars, and let $x$
-be the second-smallest lucky car of $w$. If $x \ge n$, then the number of lucky cars of $w$ is
-at most $w_1$, and every lucky car parks in one of the spots $1, \dots, w_1$.
-
-Source: L. Colmenarejo et al., *On the Lucky and Displacement Statistics of
-Stirling Permutations*, Journal of Integer Sequences 27 (2024), Article 24.6.7,
-Lemma 3.10 (`jis-2024-24.6.7-lem-30`). -/
-public theorem_wanted stirling_first_pref_ge_lucky (n : ℕ) (w : Fin (2 * n) → ℕ)
-    (hw : IsStirlingPermutation n w) (h3 : 3 ≤ (stirlingLuckySet w).card) (x : ℕ)
-    (hx : x ∈ stirlingLuckySet w) (hx2 : ((stirlingLuckySet w).filter (· < x)).card = 1)
-    (hxn : n ≤ x) (i₀ : Fin (2 * n)) (hi₀ : i₀.val = 0) :
-    (stirlingLuckySet w).card ≤ w i₀ ∧
-      ∀ i : Fin (2 * n), i.val + 1 ∈ stirlingLuckySet w → stirlingParkSpot w i ≤ w i₀
 
 /-- **Admissible lucky sets with two elements.** Let $n$, $h$ and $i$ be natural numbers with
 $h < i \le 2n$. The set $\{h, i\}$ is an $n$-admissible lucky set if and only if $h = 1$ and
