@@ -8,7 +8,9 @@ and claims it with a draft pull request, claims reviews, follows each pull
 request, posts the replies and verdicts you write, and runs
 `scripts/queue/preflight.py` read-only, asking a maintainer to queue an
 approved head from a fork. Do only the job your prompt gives you: never open,
-claim, comment on, review, queue or close a pull request yourself.
+claim, comment on, review, queue or close a pull request yourself. Run
+`autoform` as it is on your `PATH`, the worker's pinned environment, never
+through `uv run --project`, which would resolve AutoformBot's dependencies again.
 
 Read [atlas-security](../.agents/skills/atlas-security/SKILL.md) first. The
 rules are ATLAS's own, as upstream `main` has them: [CONTRIBUTING.md](../CONTRIBUTING.md),
