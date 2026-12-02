@@ -11,7 +11,6 @@ module
 public import CSLibExt.Computability.Decidability.PCP
 public import Cslib.Foundations.Data.OmegaSequence.Init
 public import Mathlib.Algebra.FreeMonoid.Basic
-import Mathlib.Data.Nat.Periodic
 
 /-!
 # The infinite Post correspondence problem
@@ -19,8 +18,11 @@ import Mathlib.Data.Nat.Periodic
 For a pair of morphisms between free monoids on finite alphabets, an infinite solution
 is a stream whose every finite prefix has comparable images. The morphisms can erase
 letters; comparability does not require either output to grow without bound. We relate
-finite solutions in the same morphism model to the list-of-dominoes PCP and define
-ultimate periodicity separately from solvability.
+finite solutions in the same morphism model to the list-of-dominoes PCP.
+
+Ultimate periodicity is not a condition on solutions. For a stream `ω` it is expressed as
+`MetaMathlibExt.IsUltimatelyPeriodic ⇑ω`. The form $u v^\omega$ with nonempty $v$ is
+characterized by `Cslib.ωSequence.isUltimatelyPeriodic_iff_exists_append`.
 
 ## References
 
@@ -29,7 +31,7 @@ ultimate periodicity separately from solvability.
   pp. 551–557, §1, pp. 551–552.
 -/
 
-public section
+@[expose] public section
 
 namespace Cslib.Decidability.Post
 
@@ -51,13 +53,6 @@ The alphabets may be empty, and erasing letters is allowed. See Halava and Harju
 pp. 551–552. -/
 def InfinitePCP [Finite A] [Finite B] (h g : FreeMonoid A →* FreeMonoid B) : Prop :=
   ∃ ω : ωSequence A, IsInfiniteSolution h g ω
-
-/-- **Ultimate periodicity of an infinite word.** A stream `ω` is a finite word `u`
-followed by infinitely many copies of a nonempty finite word `v`. The initial word `u`
-may be empty. See Halava and Harju, §1, p. 552. -/
-def IsUltimatelyPeriodic (ω : ωSequence A) : Prop :=
-  ∃ u v : List A, ∃ hv : 0 < v.length,
-    u ++ω ⟨fun n ↦ v[n % v.length]'(Nat.mod_lt n hv)⟩ = ω
 
 /-- **Infinite solutions tested on lists.** A stream solves the instance if and only if
 any word agreeing with the stream at each of its positions has comparable images. -/
@@ -88,10 +83,10 @@ theorem infinitePCP_iff_forall_prefix [Finite A] [Finite B]
   exists_congr (isInfiniteSolution_iff_forall_prefix h g)
 
 /-- **A common erased letter gives an infinite solution.** Over finite alphabets, if both
-morphisms send a letter to the empty word then the instance has an infinite solution,
-obtained by repeating that letter. -/
+morphisms send a letter to the empty word then the instance has an infinite solution. -/
 theorem infinitePCP_of_erasing [Finite A] [Finite B] {h g : FreeMonoid A →* FreeMonoid B}
     (a : A) (hh : h (FreeMonoid.of a) = 1) (hg : g (FreeMonoid.of a) = 1) : InfinitePCP h g := by
+  -- Use the stream that repeats the erased letter.
   refine (infinitePCP_iff_forall_prefix h g).mpr ⟨ωSequence.const a, ?_⟩
   intro u hu
   have he : h (FreeMonoid.ofList u) = g (FreeMonoid.ofList u) := by
@@ -103,26 +98,6 @@ theorem infinitePCP_of_erasing [Finite A] [Finite B] {h g : FreeMonoid A →* Fr
         fun i ↦ by simpa using hu i.succ
       simp [FreeMonoid.ofList_cons, hb, hh, hg, ih htail]
   exact Or.inl (he ▸ List.prefix_rfl)
-
-/-- **Ultimate periodicity by a positive period after an offset.** A stream is ultimately
-periodic exactly when some suffix has a positive period. -/
-theorem isUltimatelyPeriodic_iff (ω : ωSequence A) :
-    IsUltimatelyPeriodic ω ↔ ∃ m p : ℕ, 0 < p ∧ ∀ n, ω (m + (n + p)) = ω (m + n) := by
-  constructor
-  · rintro ⟨u, v, hv, rfl⟩
-    exact ⟨u.length, v.length, hv, fun n ↦ by
-      simp only [ωSequence.get_append_right, ωSequence.get_fun, Nat.add_mod_right]⟩
-  · rintro ⟨m, p, hp, hω⟩
-    have hperiod : Function.Periodic (ω.drop m) p := fun n ↦ by
-      simpa only [ωSequence.get_drop] using hω n
-    refine ⟨ω.take m, (ω.drop m).take p, by simpa using hp, ?_⟩
-    trans ω.take m ++ω ω.drop m
-    · congr 1
-      apply ωSequence.ext
-      intro n
-      simpa only [ωSequence.get_fun, ωSequence.take_get, ωSequence.length_take] using
-        hperiod.map_mod_nat n
-    · exact ωSequence.append_take_drop m ω
 
 private def letterDomino (h g : FreeMonoid A →* FreeMonoid B) (a : A) : Domino B :=
   ((h (FreeMonoid.of a)).toList, (g (FreeMonoid.of a)).toList)
@@ -144,8 +119,9 @@ theorem pcp_iff_exists_nonempty_word [Fintype A] (e : Fin (Fintype.card A) ≃ A
     PCP (List.ofFn fun i ↦ ((h (FreeMonoid.of (e i))).toList, (g (FreeMonoid.of (e i))).toList)) ↔
       ∃ u : List A, u ≠ [] ∧ h (FreeMonoid.ofList u) = g (FreeMonoid.ofList u) := by
   change PCP (List.ofFn fun i ↦ letterDomino h g (e i)) ↔ _
+  rw [pcp_iff_exists_domino_cons]
   constructor
-  · rintro ⟨s, hs, hmem, he⟩
+  · rintro ⟨d, s, hmem, he⟩
     have preimage {s : List (Domino B)}
         (hm : ∀ d ∈ s, d ∈ List.ofFn fun i ↦ letterDomino h g (e i)) :
         ∃ u : List A, u.map (letterDomino h g) = s := by
@@ -155,14 +131,16 @@ theorem pcp_iff_exists_nonempty_word [Fintype A] (e : Fin (Fintype.card A) ≃ A
         obtain ⟨i, rfl⟩ := List.mem_ofFn.mp (hm d (by simp))
         obtain ⟨u, hu⟩ := ih fun d' hd' ↦ hm d' (List.mem_cons_of_mem _ hd')
         exact ⟨e i :: u, by simp [hu]⟩
-    obtain ⟨u, rfl⟩ := preimage hmem
-    refine ⟨u, fun hu ↦ hs (by simp [hu]), FreeMonoid.ext ?_⟩
-    rwa [← (mapped_word h g u).1, ← (mapped_word h g u).2]
+    obtain ⟨u, hu⟩ := preimage hmem
+    refine ⟨u, fun hnil ↦ by simp [hnil] at hu, FreeMonoid.ext ?_⟩
+    rwa [← (mapped_word h g u).1, ← (mapped_word h g u).2, hu]
   · rintro ⟨u, hu, he⟩
-    refine ⟨u.map (letterDomino h g), by simpa using hu, ?_, ?_⟩
+    obtain ⟨a, u, rfl⟩ := List.exists_cons_of_ne_nil hu
+    refine ⟨letterDomino h g a, u.map (letterDomino h g), ?_, ?_⟩
     · intro d hd
-      obtain ⟨a, -, rfl⟩ := List.mem_map.mp hd
-      exact List.mem_ofFn.mpr ⟨e.symm a, by simp⟩
-    · rw [(mapped_word h g u).1, (mapped_word h g u).2, he]
+      rw [← List.map_cons] at hd
+      obtain ⟨b, -, rfl⟩ := List.mem_map.mp hd
+      exact List.mem_ofFn.mpr ⟨e.symm b, by simp⟩
+    · rw [← List.map_cons, (mapped_word h g (a :: u)).1, (mapped_word h g (a :: u)).2, he]
 
 end Cslib.Decidability.Post

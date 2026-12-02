@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Computability.Decidability.InfinitePCP
+import CSLibExt.Foundations.Data.OmegaSequence.UltimatelyPeriodic
 import Mathlib.Data.Fintype.EquivFin
 
 /-!
@@ -76,16 +77,29 @@ example : ¬PCP [([()], [(), ()])] := by
   exact hu (List.length_eq_zero_iff.mp (by omega))
 
 -- The initial true is not repeated; the suffix from position one repeats false.
-example : IsUltimatelyPeriodic (ωSequence.mk fun n ↦ n == 0) := by
-  apply (isUltimatelyPeriodic_iff _).2
-  exact ⟨1, 1, by decide, fun n ↦ by simp⟩
+example : MetaMathlibExt.IsUltimatelyPeriodic ⇑(ωSequence.mk fun n ↦ n == 0) := by
+  apply (ωSequence.isUltimatelyPeriodic_iff_exists_append _).2
+  refine ⟨[true], [false], by decide, ωSequence.ext fun n ↦ ?_⟩
+  cases n with
+  | zero => simp
+  | succ n =>
+    rw [ωSequence.get_append_right' (by simp)]
+    simp
 
-example : ¬IsUltimatelyPeriodic (ωSequence.mk id) := by
-  rw [isUltimatelyPeriodic_iff]
-  rintro ⟨m, p, hp, h⟩
-  have h0 := h 0
-  simp only [ωSequence.get_fun, id_eq] at h0
+-- The identity stream cannot take the same value a positive block length apart.
+example : ¬MetaMathlibExt.IsUltimatelyPeriodic ⇑(ωSequence.mk id : ωSequence ℕ) := by
+  rw [ωSequence.isUltimatelyPeriodic_iff_exists_append]
+  rintro ⟨u, v, hv, he⟩
+  have h₀ := congrArg (fun s : ωSequence ℕ ↦ s (u.length + 0)) he
+  have h₁ := congrArg (fun s : ωSequence ℕ ↦ s (u.length + v.length)) he
+  simp only [ωSequence.get_append_right, ωSequence.get_fun, Nat.zero_mod, Nat.mod_self, id_eq]
+    at h₀ h₁
   omega
+
+-- This test deliberately checks that the defining equation is available to importers.
+example {A B : Type*} [Finite A] [Finite B] (h g : FreeMonoid A →* FreeMonoid B) :
+    InfinitePCP h g ↔ ∃ ω : ωSequence A, IsInfiniteSolution h g ω :=
+  Iff.rfl
 
 example (h g : FreeMonoid Empty →* FreeMonoid Unit) : ¬InfinitePCP h g := by
   rw [infinitePCP_iff_forall_prefix]
