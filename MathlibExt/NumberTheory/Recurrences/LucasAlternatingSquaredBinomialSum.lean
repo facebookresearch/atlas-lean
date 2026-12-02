@@ -91,7 +91,8 @@ private theorem sum_choose_sq_mul_neg_one_pow (n : ℕ) :
 end lucasU_lucasV_sum_choose_sq_alternating
 
 open Finset in
-open MathlibExt.NumberTheory.Recurrences.KruchininPerminovaHadamardWanted (two_mul_lucasU_add) in
+open MathlibExt.NumberTheory.Recurrences.KruchininPerminovaHadamardWanted
+  (sum_symm_mul_lucasU_eq_sum_mul_lucasV_mul_lucasU) in
 /-- **Lucas convolution with symmetric weights.** Let $P,Q$ be integers with $Q \ne 0$, and let
 $U = U(P,Q)$ and $V = V(P,Q)$ be the associated Lucas sequences. For a natural number $m$ and
 integer weights $a_k$ satisfying $a_{m-k}=a_k$ for every $0\le k\le m$,
@@ -101,28 +102,20 @@ public theorem sum_mul_lucasU_mul_lucasV_of_symm (P : LucasSequenceParams) (m : 
     (a : ℕ → ℤ) (ha : ∀ k ≤ m, a (m - k) = a k) :
     ∑ k ∈ range (m + 1), a k * lucasU P (m - k) * lucasV P k =
       (∑ k ∈ range (m + 1), a k) * lucasU P m := by
-  apply mul_left_cancel₀ (two_ne_zero (α := ℤ))
-  have hrefl : ∑ k ∈ range (m + 1), a k * lucasU P (m - k) * lucasV P k =
-      ∑ k ∈ range (m + 1), a k * lucasV P (m - k) * lucasU P k := by
-    rw [← sum_range_reflect]
-    refine sum_congr rfl fun k hk => ?_
-    have hk' : k ≤ m := Nat.lt_succ_iff.mp (mem_range.mp hk)
-    rw [show m + 1 - 1 - k = m - k by omega, Nat.sub_sub_self hk', ha k hk']
-    ring
-  calc 2 * ∑ k ∈ range (m + 1), a k * lucasU P (m - k) * lucasV P k
-      = ∑ k ∈ range (m + 1), a k * lucasU P (m - k) * lucasV P k +
-          ∑ k ∈ range (m + 1), a k * lucasV P (m - k) * lucasU P k := by
-        rw [two_mul, hrefl]
-    _ = ∑ k ∈ range (m + 1), a k * (2 * lucasU P m) := by
-        rw [← sum_add_distrib]
-        refine sum_congr rfl fun k hk => ?_
-        have h := two_mul_lucasU_add P (m - k) k
-        rw [Nat.sub_add_cancel (Nat.lt_succ_iff.mp (mem_range.mp hk))] at h
-        rw [h]
-        ring
-    _ = 2 * ((∑ k ∈ range (m + 1), a k) * lucasU P m) := by
-        rw [← sum_mul]
-        ring
+  -- Extend the weights to a symmetric array; it agrees with `a` on the antidiagonal.
+  have h := sum_symm_mul_lucasU_eq_sum_mul_lucasV_mul_lucasU P
+    (fun i j => (a (min i j) : ℝ)) (fun i j => by rw [min_comm]) 1 0 m
+  simp only [one_mul, mul_zero, add_zero, ← Int.cast_mul, ← Int.cast_sum] at h
+  have hz := (Int.cast_injective : Function.Injective (Int.cast : ℤ → ℝ)) h
+  have hw (k : ℕ) (hk : k ∈ range (m + 1)) : a (min (m - k) k) = a k := by
+    by_cases hle : m - k ≤ k
+    · rw [min_eq_left hle, ha k (Nat.lt_succ_iff.mp (mem_range.mp hk))]
+    · rw [min_eq_right (le_of_not_ge hle)]
+  have hsum : (∑ k ∈ range (m + 1), a (min (m - k) k) * lucasV P k * lucasU P (m - k)) =
+      ∑ k ∈ range (m + 1), a k * lucasU P (m - k) * lucasV P k := by
+    exact sum_congr rfl fun k hk => by rw [hw k hk, mul_right_comm]
+  rw [sum_congr rfl hw, hsum] at hz
+  exact hz.symm
 
 -- Keep the nonzero proofs in the Lucas parameters inline, as in the wanted statement.
 set_option backward.proofsInPublic true in
