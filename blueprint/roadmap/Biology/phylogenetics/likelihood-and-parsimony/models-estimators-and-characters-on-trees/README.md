@@ -14,3 +14,4 @@ These articles concern models of evolution on trees and what can be inferred fro
 - [Reciprocal best match graphs](reciprocal-best-match-graphs/README.md)
 - [Sequence-length requirement of maximum likelihood](sequence-length-requirement-of-maximum-likelihood/README.md)
 - [Species-tree estimation without a molecular clock](species-tree-estimation-without-a-molecular-clock/README.md)
+- [Multiscale segmentation of traits on trees](multiscale-segmentation-of-traits-on-trees/README.md)
