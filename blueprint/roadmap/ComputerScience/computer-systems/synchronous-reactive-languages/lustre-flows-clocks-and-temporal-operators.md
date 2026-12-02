@@ -26,3 +26,4 @@ None.
 ## Sources
 
 - [N. Halbwachs, P. Caspi, P. Raymond and D. Pilaud, "The synchronous data flow programming language LUSTRE", *Proceedings of the IEEE* 79(9):1305–1320, 1991](https://doi.org/10.1109/5.97300): Section II.A (flows, clocks, the basic clock, clocks defined by boolean flows, multiform time; Tables 1–2), Section II.B (equations and the substitution principle; data operators; $\mathtt{pre}$, $\mathtt{->}$, $\mathtt{when}$, $\mathtt{current}$; assertions), Section II.C (nodes, the COUNTER examples) and Section II.D (filters as $0.0 \mathbin{\mathtt{->}} \mathtt{pre}(\cdot)$), pp. 1306–1308; Section III.A, which reads equations in the sense of Kahn as least solutions in the prefix ordering of sequences
+- [N. Halbwachs, P. Caspi, P. Raymond and D. Pilaud, "The synchronous data flow programming language LUSTRE", *Proceedings of the IEEE* 79(9):1305–1320, 1991 — readable copy](http://homepage.divms.uiowa.edu/~tinelli/classes/181/Fall15/Papers/Halb91.pdf)

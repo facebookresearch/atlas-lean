@@ -22,3 +22,4 @@ None.
 ## Sources
 
 - [E. D. Demaine, J. Iacono and S. Langerman, "Retroactive data structures", *ACM Transactions on Algorithms* 3(2), Article 13, 2007](https://doi.org/10.1145/1240233.1240236): Section 1.1 (comparison with persistence), Section 2.1 (partial retroactivity: the update list $U$, $\mathrm{Insert}(t,u)$, $\mathrm{Delete}(t)$), Section 2.2 (full retroactivity, $\mathrm{Query}(t, \cdot)$), Section 2.3 (parameters $m$, $r$, $n$) and Section 2.4 (valid operations); Section 5.4 and Fig. 1 for the priority-queue cascade
+- [E. D. Demaine, J. Iacono and S. Langerman, "Retroactive data structures", *ACM Transactions on Algorithms* 3(2), Article 13, 2007, authors' copy — readable copy](https://erikdemaine.org/papers/Retroactive_TALG/paper.pdf)

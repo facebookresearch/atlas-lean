@@ -34,3 +34,4 @@ None.
 ## Sources
 
 - [N. Halbwachs, P. Caspi, P. Raymond and D. Pilaud, "The synchronous data flow programming language LUSTRE", *Proceedings of the IEEE* 79(9):1305–1320, 1991](https://doi.org/10.1109/5.97300): Section III.A (static verifications: definition checking, no recursive calls, clock consistency, no uninitialized expressions, no cyclic definitions, the $X = 3*X+1$ and conditional examples; the clock calculus rules, syntactic unification of clocks and its example; the $y = x + (x \mathbin{\mathtt{when}} b)$ example), Section III.B (node expansion) and Section III.C (single-loop code; ordering guaranteed by the static checks), pp. 1310–1311
+- [N. Halbwachs, P. Caspi, P. Raymond and D. Pilaud, "The synchronous data flow programming language LUSTRE", *Proceedings of the IEEE* 79(9):1305–1320, 1991 — readable copy](http://homepage.divms.uiowa.edu/~tinelli/classes/181/Fall15/Papers/Halb91.pdf)
