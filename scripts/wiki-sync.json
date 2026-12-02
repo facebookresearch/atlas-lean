@@ -42092,6 +42092,7 @@
 "Cslib.Planning.Strips.Task.toResultLTS": "9cd1ce8036d29fde",
 "Cslib.Planning.Strips.Task.toResultLTS_tr_iff": "ac94a96d6beb15d6",
 "Cslib.Planning.Strips.Task.validPlan_nil_iff": "51c81a6e820bc609",
+"Cslib.PolynomialHierarchyCollapseWanted.ph_eq_SigmaK_of_SigmaK_eq_PiK": "73af51c0f336c7c5",
 "Cslib.PolynomiallyBounded.add": "3f72ecea1d812a1d",
 "Cslib.PolynomiallyBounded.comp": "d37402fb6315fb3f",
 "Cslib.PolynomiallyBounded.const": "cb089eb9b6f55fca",
