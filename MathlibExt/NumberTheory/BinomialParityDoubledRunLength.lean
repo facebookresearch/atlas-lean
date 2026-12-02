@@ -26,7 +26,9 @@ $\ell$ of the runs of ones in the binary expansion of $n$.
 The proof uses the binary digit criterion from Lucas's theorem and tracks the carries in
 $n+3k$ and $6k$ from the least significant end. At a zero digit the remaining counts factor
 through the initial carry state, so each run contributes independently. For all natural `n`,
-the analogous sum for $\binom{8k-2n}{n+k}\binom{n}{k}$ has run weights `1, 1, 0` repeating.
+the analogous sum for $\binom{8k-2n}{n+k}\binom{n}{k}$ is the product, over the lengths $\ell$
+of the runs of ones, of $0$ if $\ell \equiv 2 \pmod 3$ and $1$ otherwise (the run length
+transform of $1, 1, 0, 1, 1, 0, \dots$, indexed from $0$).
 Here a negative top entry contributes zero; the signed carry recurrence reduces to three
 states with a cyclic update on a one digit and a reset on a zero digit. Their matrices
 agree with the public linear representation for a run length transform.
