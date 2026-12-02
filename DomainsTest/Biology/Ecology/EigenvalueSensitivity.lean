@@ -74,7 +74,7 @@ private theorem hdot : v0 ⬝ᵥ w0 = 1 := by
   norm_num [dotProduct, Fin.sum_univ_two, w0, v0]
 
 /-- The dominant eigenvalue's sensitivities: `∂λ/∂a₀₀ = 1`, `∂λ/∂a₁₁ = 0`. -/
-example : ∃ Λ : (Fin 2 → Fin 2 → ℝ) → ℝ, Λ proj = 2 ∧ DifferentiableAt ℝ Λ proj ∧
+example : v0 ⬝ᵥ w0 ≠ 0 ∧ ∃ Λ : (Fin 2 → Fin 2 → ℝ) → ℝ, Λ proj = 2 ∧ DifferentiableAt ℝ Λ proj ∧
     (Matrix.of proj).charpoly.eval (Λ proj) = 0 ∧
     fderiv ℝ Λ proj (Pi.single 0 (Pi.single 0 1)) = 1 ∧
     fderiv ℝ Λ proj (Pi.single 1 (Pi.single 1 1)) = 0 := by
@@ -83,7 +83,7 @@ example : ∃ Λ : (Fin 2 → Fin 2 → ℝ) → ℝ, Λ proj = 2 ∧ Differenti
   have hroot0 : (Matrix.of proj).charpoly.eval (Λ proj) = 0 := by
     have hmem := Filter.Eventually.self_of_nhds hroot
     exact hmem
-  refine ⟨Λ, hΛa, hdiff, hroot0, ?_, ?_⟩
+  refine ⟨hdot_ne, Λ, hΛa, hdiff, hroot0, ?_, ?_⟩
   · rw [hderiv 0 0, hdot]
     norm_num [w0, v0]
   · rw [hderiv 1 1, hdot]
@@ -147,7 +147,7 @@ private theorem hdot2 : v2 ⬝ᵥ w2 = 3 := by
 
 /-- Off-diagonal sensitivities distinguish rows from columns: `∂λ/∂a₀₁ = 1 / 3` while
 `∂λ/∂a₁₀ = 2 / 3`. -/
-example : ∃ Λ : (Fin 2 → Fin 2 → ℝ) → ℝ, Λ proj2 = 2 ∧ DifferentiableAt ℝ Λ proj2 ∧
+example : v2 ⬝ᵥ w2 ≠ 0 ∧ ∃ Λ : (Fin 2 → Fin 2 → ℝ) → ℝ, Λ proj2 = 2 ∧ DifferentiableAt ℝ Λ proj2 ∧
     (Matrix.of proj2).charpoly.eval (Λ proj2) = 0 ∧
     fderiv ℝ Λ proj2 (Pi.single 0 (Pi.single 1 1)) = 1 / 3 ∧
     fderiv ℝ Λ proj2 (Pi.single 1 (Pi.single 0 1)) = 2 / 3 := by
@@ -156,7 +156,7 @@ example : ∃ Λ : (Fin 2 → Fin 2 → ℝ) → ℝ, Λ proj2 = 2 ∧ Different
   have hroot0 : (Matrix.of proj2).charpoly.eval (Λ proj2) = 0 := by
     have hmem := Filter.Eventually.self_of_nhds hroot
     exact hmem
-  refine ⟨Λ, hΛa, hdiff, hroot0, ?_, ?_⟩
+  refine ⟨hdot_ne, Λ, hΛa, hdiff, hroot0, ?_, ?_⟩
   · rw [hderiv 0 1, hdot2]
     norm_num [w2, v2]
   · rw [hderiv 1 0, hdot2]

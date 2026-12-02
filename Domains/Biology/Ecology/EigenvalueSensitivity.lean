@@ -56,7 +56,7 @@ exactly one of its characteristic polynomial. -/
 def IsSimpleEigenvalue (a : Fin n → Fin n → ℝ) (lam : ℝ) : Prop :=
   (Matrix.of a).charpoly.rootMultiplicity lam = 1
 
-/-- Evaluating the characteristic polynomial is the determinant of the scalar matrix. -/
+/-- Evaluating the characteristic polynomial of `M` at `t` gives the determinant of `t • 1 - M`. -/
 private theorem eval_charpoly_eq_det (M : Matrix (Fin n) (Fin n) ℝ) (t : ℝ) :
     M.charpoly.eval t = (Matrix.scalar (Fin n) t - M).det := by
   rw [Matrix.charpoly, ← coe_evalRingHom, RingHom.map_det]
