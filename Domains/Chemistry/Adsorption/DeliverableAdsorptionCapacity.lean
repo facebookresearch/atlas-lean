@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Analysis.Real.Sqrt
+public import Domains.Chemistry.Adsorption.LangmuirIsotherm
 
 /-!
 # Deliverable adsorption capacity
@@ -32,13 +32,18 @@ For single-site Langmuir uptake with site capacity `qₘ > 0` and `0 < p_min < p
 unique maximizing affinity among `b > 0` is `1 / √(p_max * p_min)`. The maximum delivered is
 `qₘ * (√p_max - √p_min) / (√p_max + √p_min)`, not the site capacity `qₘ`.
 
-Source: L. Zhang et al., [*Fundamentals of hydrogen storage in nanoporous materials*](https://doi.org/10.1088/2516-1083/ac8d44),
-§3.1.2 (usable capacity).
+Source:
+* L. Zhang et al., [*Fundamentals of hydrogen storage in nanoporous materials*](https://doi.org/10.1088/2516-1083/ac8d44),
+  *Progress in Energy* 4 (2022), 042013, §3.1.2 (usable capacity).
+* S. K. Bhatia and A. L. Myers, [*Optimum conditions for adsorptive storage*](https://doi.org/10.1021/la0523816),
+  *Langmuir* 22 (2006), 1688–1700 (optimal Langmuir affinity).
 -/
 
 @[expose] public section
 
 namespace Domains.Chemistry.Adsorption.DeliverableAdsorptionCapacity
+
+open LangmuirIsotherm (langmuirLoading langmuirCoverage)
 
 /-- The temperature-pressure swing delivers `q p_max T₁ - q p_min T₂`. This difference is defined
 for all real inputs. In a physical swing, `q p T` is the equilibrium uptake at pressure `p` and
@@ -126,28 +131,27 @@ theorem isothermalDeliverableCapacity_le_swing {q : ℝ → ℝ → ℝ} {p_max 
     isothermalDeliverableCapacity q p_max p_min T₁ ≤ swingDeliverableCapacity q p_max T₁ p_min T₂ :=
   sub_le_sub_left hres _
 
-/-- At fixed temperature, the single-site Langmuir model `q(p) = qₘ b p / (1 + b p)` delivers
-`qₘ * (b p_max / (1 + b p_max) - b p_min / (1 + b p_min))`. This difference of fractional
-coverages times site capacity uses total real division; its adsorption interpretation assumes
-`0 < qₘ`, `0 < b`, `0 ≤ p_min < p_max`, and one fixed positive temperature and uptake basis. -/
+/-- At fixed temperature, the single-site Langmuir model delivers the loading at `p_max` minus
+that at `p_min`. Its adsorption interpretation assumes `0 < qₘ`, `0 < b`, `0 ≤ p_min < p_max`,
+and one fixed positive temperature and uptake basis; the difference is defined for all reals. -/
 noncomputable def langmuirDeliverableCapacity (qₘ b p_max p_min : ℝ) : ℝ :=
-  qₘ * (b * p_max / (1 + b * p_max) - b * p_min / (1 + b * p_min))
+  langmuirLoading qₘ b p_max - langmuirLoading qₘ b p_min
 
-/-- For every real `qₘ, b, p_max, p_min, T`, specializing the isothermal difference to the
-single-site uptake `qₘ * (b * p / (1 + b * p))` gives `langmuirDeliverableCapacity` exactly.
+/-- For every real `qₘ, b, p_max, p_min, T`, the isothermal difference for `langmuirLoading`
+is exactly `langmuirDeliverableCapacity`.
 The physical specialization has `0 < qₘ`, `0 < b`, `0 ≤ p_min < p_max`, and a common `0 < T`
 at which the affinity is held fixed. -/
 theorem isothermalDeliverableCapacity_langmuir (qₘ b p_max p_min T : ℝ) :
-    isothermalDeliverableCapacity (fun p _ => qₘ * (b * p / (1 + b * p))) p_max p_min T =
+    isothermalDeliverableCapacity (fun p _ => langmuirLoading qₘ b p) p_max p_min T =
       langmuirDeliverableCapacity qₘ b p_max p_min :=
-  (mul_sub ..).symm
+  rfl
 
 -- Write the pressures as x² and y². The square is the remainder in the AM–GM bound;
 -- keeping it instead of just its sign also identifies the equality case.
 private theorem langmuir_gap_sq (qₘ : ℝ) {x y b : ℝ} (hx : 0 < x) (hy : 0 < y) (hb : 0 < b) :
     qₘ * (x - y) / (x + y) - langmuirDeliverableCapacity qₘ b (x ^ 2) (y ^ 2) =
       qₘ * (x - y) / ((x + y) * (1 + b * x ^ 2) * (1 + b * y ^ 2)) * (b * (x * y) - 1) ^ 2 := by
-  unfold langmuirDeliverableCapacity
+  unfold langmuirDeliverableCapacity langmuirLoading langmuirCoverage
   field_simp
   ring
 
