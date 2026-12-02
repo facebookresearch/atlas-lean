@@ -974,10 +974,11 @@ def partitionDistinctMinPartCount (n l : ℕ) : ℕ :=
   (Nat.Partition.restricted n (fun x => l ≤ x) ∩
     Nat.Partition.distincts n).card
 
-/-- **Only the singleton below the first two-element maximum.** If `1 ≤ n ≤ l + 1`, the
-only strongly sparse `l`-strong Schreier set with maximum `n` is `{n}`, so the count is one. -/
+/-- **One set below the first two-element maximum.** If `1 ≤ n ≤ l + 1`, the number of
+strongly sparse `l`-strong Schreier sets with maximum `n` is one. -/
 theorem stronglySparseStrongCount_eq_one (n l : ℕ) (hn : 1 ≤ n) (hle : n ≤ l + 1) :
     stronglySparseStrongCount n l = 1 := by
+  -- The only such set is the singleton `{n}`.
   have hfamily : (Finset.Icc 1 n).powerset.filter (fun A => n ∈ A ∧
       IsStronglySparse A ∧ IsStrongSchreier l A) = {{n}} := by
     ext A
