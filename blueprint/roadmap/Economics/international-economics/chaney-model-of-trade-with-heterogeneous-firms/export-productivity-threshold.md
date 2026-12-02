@@ -16,7 +16,19 @@ In [Chaney's multi-country model of trade with heterogeneous firms](chaney-model
 
 **Proof.** (1) With $K = \mu Y_jP_j^{\sigma-1} > 0$, the operating profit is $g(p) = K(p - c)p^{-\sigma}$ for $p > 0$, with $g'(p) = Kp^{-\sigma-1}\bigl[(1 - \sigma)p + \sigma c\bigr]$. Since $\sigma > 1$, $g' > 0$ for $p < \sigma c/(\sigma - 1)$ and $g' < 0$ after it, so $p = \sigma c/(\sigma-1)$ is the unique maximizer. At this price $p - c = p/\sigma$, so the operating profit is $pq/\sigma = x_{ij}(\varphi)/\sigma$, and subtracting the fixed cost gives the displayed formula.
 
-(2) The bracket is a positive constant times $\varphi^{-1}$, so $\pi_{ij}(\varphi) = A\varphi^{\sigma-1} - f_{ij}$ with $A = \frac{\mu}{\sigma}Y_j\bigl[\frac{\sigma}{\sigma-1}\frac{w_i\tau_{ij}}{P_j}\bigr]^{1-\sigma} > 0$; since $\sigma - 1 > 0$ this is continuous, strictly increasing, tends to $-f_{ij}$ at $0$ and to $+\infty$ at $\infty$. Solving $A\varphi^{\sigma-1} = f_{ij}$ gives $\varphi^{\sigma-1} = \frac{\sigma f_{ij}}{\mu Y_j}\bigl[\frac{\sigma}{\sigma-1}\frac{w_i\tau_{ij}}{P_j}\bigr]^{\sigma-1}$, that is $\varphi = (\sigma/\mu)^{1/(\sigma-1)}(f_{ij}/Y_j)^{1/(\sigma-1)}\frac{\sigma}{\sigma-1}\frac{w_i\tau_{ij}}{P_j} = \bar\varphi_{ij}$. Finally $\pi_{ij}(\bar\varphi_{ij}) = 0$ means $x_{ij}(\bar\varphi_{ij})/\sigma = f_{ij}$.
+(2) The bracket is a positive constant times $\varphi^{-1}$, so $\pi_{ij}(\varphi) = A\varphi^{\sigma-1} - f_{ij}$ with
+
+$$A = \frac{\mu}{\sigma}Y_j\bigl[\frac{\sigma}{\sigma-1}\frac{w_i\tau_{ij}}{P_j}\bigr]^{1-\sigma} > 0;$$
+
+since $\sigma - 1 > 0$ this is continuous, strictly increasing, tends to $-f_{ij}$ at $0$ and to $+\infty$ at $\infty$. Solving $A\varphi^{\sigma-1} = f_{ij}$ gives
+
+$$\varphi^{\sigma-1} = \frac{\sigma f_{ij}}{\mu Y_j}\bigl[\frac{\sigma}{\sigma-1}\frac{w_i\tau_{ij}}{P_j}\bigr]^{\sigma-1},$$
+
+that is
+
+$$\varphi = (\sigma/\mu)^{1/(\sigma-1)}(f_{ij}/Y_j)^{1/(\sigma-1)}\frac{\sigma}{\sigma-1}\frac{w_i\tau_{ij}}{P_j} = \bar\varphi_{ij}.$$
+
+Finally $\pi_{ij}(\bar\varphi_{ij}) = 0$ means $x_{ij}(\bar\varphi_{ij})/\sigma = f_{ij}$.
 
 ## Depends on
 

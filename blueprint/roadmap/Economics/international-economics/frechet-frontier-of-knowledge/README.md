@@ -1,6 +1,10 @@
 # Fréchet frontier of knowledge
 
-If a new idea has productivity $zq'^{\beta}$, combining a power-law original component $z$, arriving at rate $\alpha_t z^{-\theta}$ above $z$ ($\theta > 0$, $\alpha_t > 0$), with an insight $q'$ drawn from a source distribution $G_t$ on $(0, \infty)$ with $q^{\beta\theta}[1 - G_t(q)] \to 0$ as $q \to \infty$, and if the accumulated scale $\lambda_t = \int_{-\infty}^t \alpha_\tau\int_0^\infty x^{\beta\theta}\,dG_\tau(x)\,d\tau$ is finite and tends to infinity, then for any initial frontier the frontier of knowledge rescaled by $\lambda_t^{1/\theta}$ converges to the Fréchet distribution $e^{-q^{-\theta}}$.
+If a new idea has productivity $zq'^{\beta}$, combining a power-law original component $z$, arriving at rate $\alpha_t z^{-\theta}$ above $z$ ($\theta > 0$, $\alpha_t > 0$), with an insight $q'$ drawn from a source distribution $G_t$ on $(0, \infty)$ with $q^{\beta\theta}[1 - G_t(q)] \to 0$ as $q \to \infty$, and if the accumulated scale
+
+$$\lambda_t = \int_{-\infty}^t \alpha_\tau\int_0^\infty x^{\beta\theta}\,dG_\tau(x)\,d\tau$$
+
+is finite and tends to infinity, then for any initial frontier the frontier of knowledge rescaled by $\lambda_t^{1/\theta}$ converges to the Fréchet distribution $e^{-q^{-\theta}}$.
 
 ## Idea
 

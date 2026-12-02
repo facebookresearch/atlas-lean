@@ -1,6 +1,10 @@
 # Comparative advantage and heterogeneous firms
 
-In the Bernard–Redding–Schott model, where entry and production in industry $i$ use factors in the same proportions, firms draw productivity $\varphi$ from a density $g$ with $\int_0^\infty \varphi^{\sigma-1}g(\varphi)\,d\varphi < \infty$ ($\sigma > 1$ the elasticity of substitution), pay a fixed production cost $f_i$ and a sunk entry cost $f_{ei}$ in units of the industry's input bundle, and exit at rate $\delta \in (0, 1)$. The free-entry condition $(f_i/\delta)\int_{\varphi^*}^\infty[(\varphi/\varphi^*)^{\sigma-1} - 1]g(\varphi)\,d\varphi = f_{ei}$ then pins down the productivity cutoff $\varphi^*$ independently of factor rewards, so in steady states with positive production in the industry a move from autarky to costless free trade leaves the cutoff and average productivity unchanged.
+In the Bernard–Redding–Schott model, where entry and production in industry $i$ use factors in the same proportions, firms draw productivity $\varphi$ from a density $g$ with $\int_0^\infty \varphi^{\sigma-1}g(\varphi)\,d\varphi < \infty$ ($\sigma > 1$ the elasticity of substitution), pay a fixed production cost $f_i$ and a sunk entry cost $f_{ei}$ in units of the industry's input bundle, and exit at rate $\delta \in (0, 1)$. The free-entry condition
+
+$$(f_i/\delta)\int_{\varphi^*}^\infty[(\varphi/\varphi^*)^{\sigma-1} - 1]g(\varphi)\,d\varphi = f_{ei}$$
+
+then pins down the productivity cutoff $\varphi^*$ independently of factor rewards, so in steady states with positive production in the industry a move from autarky to costless free trade leaves the cutoff and average productivity unchanged.
 
 ## Idea
 
