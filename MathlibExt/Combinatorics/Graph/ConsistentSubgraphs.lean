@@ -442,7 +442,8 @@ theorem root_subtrees_cover [DecidableEq V] [DecidableRel G.Adj] (hw : G.IsAcycl
 noncomputable def subtreeCount (v : V) : ℕ := cdagOn G (extendedDescendants G v)
 
 /-- In a finite acyclic digraph in which every vertex has at most one parent, the count is the
-product of the subtree counts over all roots. For the empty digraph this is the empty product. -/
+product of the subtree counts over all roots. When `V` has no vertices, the product is empty and
+the count is 1. -/
 theorem cdag_forest [DecidableRel G.Adj] (hw : G.IsAcyclic) (hp : Relator.LeftUnique G.Adj) :
     cdag G = ∏ r ∈ roots G, subtreeCount G r := by
   classical
