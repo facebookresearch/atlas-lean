@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Batteries.Util.ProofWanted
+public import MathlibExt.Combinatorics.Enumerative.UniqueParkingSteps
 import Mathlib.Tactic.FinCases
 public import Mathlib.Algebra.Polynomial.Basic
 public import Mathlib.Combinatorics.Enumerative.Catalan.Basic
@@ -164,38 +165,6 @@ Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6, Theorem 41
 (`jis-2024-24.8.6-thm-41`). -/
 public theorem_wanted card_peakless_tieless_first_lt_last (n : ℕ) :
     ((ptpfEnds (n + 1) (fun a b : Fin (n + 1) => a < b) : ℕ) : ℚ) = fineNumber (n + 1)
-
-/-- **Every statistic encoding comes from a parking function.** Write a parking function $f$ of
-length $n$ as the sequence $(a_1, \dots, a_n)$ with $a_j = f(j-1) + 1$. Its statistic encoding is
-the word $w_1 \cdots w_{n-1}$ over the letters $A$, $D$, $T$ with $w_j = A$ if $a_j < a_{j+1}$
-(an ascent), $w_j = D$ if $a_j > a_{j+1}$ (a descent) and $w_j = T$ if $a_j = a_{j+1}$ (a tie).
-For every natural number $n$, every word of length $n - 1$ over $A$, $D$, $T$ (the empty word
-when $n = 0$) is the statistic encoding of some parking function of length $n$.
-
-Source: Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
-Alex Moon, John O. Museus and Eric Redmon, *On Some Discrete Statistics of Parking
-Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6, Theorem 48
-(`jis-2024-24.8.6-thm-48`). -/
-public theorem_wanted exists_parkingFunction_statEnc (n : ℕ) (w : Fin (n - 1) → Ordering) :
-    ∃ f : Fin n → Fin n, IsParkingFunction n f ∧ statEnc n f = w
-
-/-- **Uniquely encoded parking functions have steps of at most one and no gaps.** The statistic
-encoding of $f : \{0, \dots, n-1\} \to \{0, \dots, n-1\}$ is the word over $\{A, D, T\}$ whose
-letter at each position $0 \le i \le n - 2$ is $A$, $D$ or $T$ according as $f(i) < f(i+1)$,
-$f(i) > f(i+1)$ or $f(i) = f(i+1)$. Let $f$ be a parking function of length $n$ such that every
-parking function of length $n$ with the same statistic encoding equals $f$. Then
-$|f(i+1) - f(i)| \le 1$ for all $0 \le i \le n - 2$, and for all $q < p$ in $\{0, \dots, n-1\}$,
-if $p$ is a value of $f$ then so is $q$.
-
-Source: Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
-Alex Moon, John O. Museus and Eric Redmon, *On Some Discrete Statistics of Parking
-Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6, Lemma 49
-(`jis-2024-24.8.6-lem-49`). -/
-public theorem_wanted unique_statEnc_adjacent_and_downward_closed (n : ℕ)
-    (f : Fin n → Fin n) (hf : IsParkingFunction n f)
-    (huniq : ∀ g : Fin n → Fin n, IsParkingFunction n g → statEnc n g = statEnc n f → g = f) :
-    (∀ i j : Fin n, j.val = i.val + 1 → (f j : ℕ) ≤ f i + 1 ∧ (f i : ℕ) ≤ f j + 1) ∧
-    ∀ p q : Fin n, q < p → (∃ i, f i = p) → ∃ i, f i = q
 
 /-- **The sorted rearrangement of a uniquely encoded parking function.** The statistic encoding
 of $f : \{0, \dots, n-1\} \to \{0, \dots, n-1\}$ is the word over $\{A, D, T\}$ whose letter at

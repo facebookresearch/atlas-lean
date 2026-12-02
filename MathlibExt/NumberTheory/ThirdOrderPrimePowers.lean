@@ -54,6 +54,14 @@ of Integer Sequences 29 (2026), Article 26.2.3. -/
 public def IsSumOfTwoPrimePowers (n : ℤ) : Prop :=
   ∃ p q a b : ℕ, p.Prime ∧ q.Prime ∧ n = (p : ℤ) ^ a + (q : ℤ) ^ b
 
+/-- **Natural witnesses for a sum of two prime powers.** If the integer cast of a natural
+number `n` is a sum of two prime powers, the same equality holds in `ℕ`. -/
+public theorem IsSumOfTwoPrimePowers.exists_nat_eq_add_pow {n : ℕ}
+    (h : IsSumOfTwoPrimePowers (n : ℤ)) :
+    ∃ p q a b : ℕ, p.Prime ∧ q.Prime ∧ n = p ^ a + q ^ b := by
+  obtain ⟨p, q, a, b, hp, hq, he⟩ := h
+  exact ⟨p, q, a, b, hp, hq, by exact_mod_cast he⟩
+
 /-- **$2$ is a sum of two prime powers.** The integer $2$ is a sum of two prime powers, since
 $2 = 2^0 + 2^0$.
 
