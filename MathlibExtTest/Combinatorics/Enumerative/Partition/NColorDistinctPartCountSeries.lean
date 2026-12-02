@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Combinatorics.Enumerative.Partition.NColorDistinctPartCountSeries
-import MathlibExt.Combinatorics.Enumerative.Partition.NColorOddPartsDivisorSum
 import Mathlib.Tactic.NormNum
 
 open Finset MetaMathlibExt PowerSeries
@@ -71,12 +70,8 @@ example :
     ((∑ s ∈ (nColorPartitions 2).filter (fun s => s.Nodup ∧ Even s.card), s.card) = 0) ∧
     ((∑ k ∈ Icc 1 2,
       sigmaOdd k * ((nColorPartitions (2 - k)).filter Multiset.Nodup).card) = 2) := by
-  have h1 : sigmaOdd 1 = 1 := by
-    rw [← sum_odd_sizes_dvd_eq_sigmaOdd (m := 1) (by decide) (by decide)]
-    decide +kernel
-  have h2 : sigmaOdd 2 = 1 := by
-    rw [← sum_odd_sizes_dvd_eq_sigmaOdd (m := 2) (by decide) (by decide)]
-    decide +kernel
+  have h1 : sigmaOdd 1 = 1 := by rw [sigmaOdd.eq_def]; decide
+  have h2 : sigmaOdd 2 = 1 := by rw [sigmaOdd.eq_def]; decide
   rw [nColorPartitions_card_small.2.2.2.2]
   refine ⟨by decide +kernel, by decide +kernel, ?_⟩
   rw [show Icc 1 2 = {1, 2} by decide]

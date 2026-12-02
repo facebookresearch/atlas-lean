@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Enumerative.Partition.StanleyElderParts
-import MathlibExt.Combinatorics.Enumerative.Partition.NColorOddPartsDivisorSum
 import Mathlib.RingTheory.PowerSeries.Expand
 import Mathlib.RingTheory.PowerSeries.WellKnown
 import Mathlib.Tactic.LinearCombination
@@ -288,23 +287,35 @@ private theorem card_eq_sum_size_card {s : Multiset (ℕ × ℕ)} {m : ℕ}
   simpa only [Multiset.count_map, Multiset.card_map, @eq_comm ℕ] using
     (Multiset.sum_count_eq_card hbounded).symm
 
+-- Divisors of a positive `t ≤ m` already lie in the range of sizes `1, …, m`.
+private theorem sum_odd_sizes_dvd_eq_sigmaOdd {m t : ℕ} (ht : 0 < t) (htm : t ≤ m) :
+    (∑ j ∈ (Icc 1 m).filter Odd, if j ∣ t then j else 0) = sigmaOdd t := by
+  classical
+  rw [← sum_filter, sigmaOdd.eq_def]
+  congr 1
+  ext j
+  simp only [mem_filter, mem_Icc, Nat.mem_divisors]
+  constructor
+  · rintro ⟨⟨_, hjodd⟩, hjdvd⟩
+    exact ⟨⟨hjdvd, ht.ne'⟩, hjodd⟩
+  · rintro ⟨hj, hjodd⟩
+    have hjmem := Nat.mem_divisors.mpr hj
+    exact ⟨⟨⟨Nat.pos_of_mem_divisors hjmem, (Nat.divisor_le hjmem).trans htm⟩, hjodd⟩, hj.1⟩
+
 -- Sum the fixed-size count identity coefficientwise. A coefficient of degree `m` only
 -- needs sizes up to `m`, and the constant coefficient of the Lambert sum is zero.
-private theorem total_distinct_parts (m : ℕ) (hm : 1 ≤ m) :
-    (∑ s ∈ (nColorPartitions m).filter Multiset.Nodup, s.card) =
-      ∑ k ∈ Icc 1 m, sigmaOdd k * ((nColorPartitions (m - k)).filter Multiset.Nodup).card := by
+private theorem total_distinct_parts (m : ℕ) :
+    (∑ s ∈ distinctPartitions m, s.card) =
+      ∑ k ∈ Icc 1 m, sigmaOdd k * (distinctPartitions (m - k)).card := by
   classical
-  let D : ℚ⟦X⟧ := mk fun n => (((nColorPartitions n).filter Multiset.Nodup).card : ℚ)
+  let D : ℚ⟦X⟧ := mk fun n => ((distinctPartitions n).card : ℚ)
   let L : ℚ⟦X⟧ := ∑ j ∈ Icc 1 m, plusLambert j
-  have hsize : (∑ s ∈ (nColorPartitions m).filter Multiset.Nodup, s.card) =
-      ∑ j ∈ Icc 1 m, ∑ s ∈ (nColorPartitions m).filter Multiset.Nodup,
-        (s.filter fun p => p.1 = j).card := by
+  have hsize : (∑ s ∈ distinctPartitions m, s.card) = ∑ j ∈ Icc 1 m, countParts m j := by
+    unfold countParts
     rw [sum_comm]
     exact sum_congr rfl fun s hs => card_eq_sum_size_card (mem_filter.mp hs).1
-  have hgen (j : ℕ) :
-      ((∑ s ∈ (nColorPartitions m).filter Multiset.Nodup, (s.filter fun p => p.1 = j).card :
-        ℕ) : ℚ) = coeff m (plusLambert j * D) := by
-    simpa only [coeff_mk, plusLambert, D] using
+  have hgen (j : ℕ) : (countParts m j : ℚ) = coeff m (plusLambert j * D) := by
+    simpa only [coeff_mk, countParts, distinctPartitions, plusLambert, D] using
       congrArg (coeff m) (nColor_distinctPartsCountOf_generatingFunction j)
   have hcoeff (t : ℕ) (htm : t ≤ m) : coeff t L = if 0 < t then (sigmaOdd t : ℚ) else 0 := by
     rw [show L = ∑ j ∈ Icc 1 m, plusLambert j from rfl, coeff_sum_plusLambert m t htm]
@@ -313,10 +324,10 @@ private theorem total_distinct_parts (m : ℕ) (hm : 1 ≤ m) :
       exact_mod_cast sum_odd_sizes_dvd_eq_sigmaOdd ht htm
     · simp [ht]
   have hL : coeff m (L * D) = (∑ k ∈ Icc 1 m,
-      (sigmaOdd k : ℚ) * ((nColorPartitions (m - k)).filter Multiset.Nodup).card) := by
+      (sigmaOdd k : ℚ) * (distinctPartitions (m - k)).card) := by
     rw [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ
       (fun a b => coeff a L * coeff b D), Nat.range_succ_eq_Icc_zero]
-    rw [← Finset.insert_Icc_succ_left_eq_Icc (Nat.le_of_lt hm)]
+    rw [← Finset.insert_Icc_succ_left_eq_Icc (Nat.zero_le m)]
     change (∑ k ∈ insert 0 (Icc 1 m), coeff k L * coeff (m - k) D) = _
     rw [sum_insert (by simp), hcoeff 0 (Nat.zero_le _)]
     simp only [Nat.lt_irrefl, ite_false, zero_mul, zero_add]
@@ -324,9 +335,8 @@ private theorem total_distinct_parts (m : ℕ) (hm : 1 ≤ m) :
     have hkpos : 0 < k := (mem_Icc.mp hk).1
     rw [hcoeff k (mem_Icc.mp hk).2, ite_eq_left hkpos]
     simp only [D, coeff_mk]
-  have hrat : ((∑ s ∈ (nColorPartitions m).filter Multiset.Nodup, s.card : ℕ) : ℚ) =
-      ∑ k ∈ Icc 1 m,
-        (sigmaOdd k : ℚ) * ((nColorPartitions (m - k)).filter Multiset.Nodup).card := by
+  have hrat : ((∑ s ∈ distinctPartitions m, s.card : ℕ) : ℚ) =
+      ∑ k ∈ Icc 1 m, (sigmaOdd k : ℚ) * (distinctPartitions (m - k)).card := by
     rw [hsize, Nat.cast_sum, ← hL]
     simp_rw [hgen, ← map_sum]
     rw [← sum_mul]
@@ -347,10 +357,11 @@ public theorem nColor_distinctTotalParts_eq_sum_sigmaOdd (m : ℕ) (hm : 1 ≤ m
         ∑ s ∈ (nColorPartitions m).filter (fun s => s.Nodup ∧ Even s.card), s.card =
       ∑ k ∈ Finset.Icc 1 m, sigmaOdd k * ((nColorPartitions (m - k)).filter fun s => s.Nodup).card
     := by
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hm)
   classical
-  have hsplit := sum_filter_add_sum_filter_not ((nColorPartitions m).filter Multiset.Nodup)
+  have hsplit := sum_filter_add_sum_filter_not ((nColorPartitions (m + 1)).filter Multiset.Nodup)
     (fun s => Odd s.card) Multiset.card
   simp only [filter_filter, Nat.not_odd_iff_even] at hsplit
-  exact hsplit.trans (total_distinct_parts m hm)
+  exact hsplit.trans (total_distinct_parts (m + 1))
 
 end MetaMathlibExt

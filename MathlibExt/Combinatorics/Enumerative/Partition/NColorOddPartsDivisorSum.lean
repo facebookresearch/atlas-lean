@@ -151,48 +151,6 @@ private lemma sum_by_odd_divisors (m : ℕ) (f : ℕ → ℕ) :
       simp_rw [sum_sigma, sum_const, Nat.card_Icc, Nat.add_sub_cancel, Nat.nsmul_eq_mul,
         sigmaOdd, sum_mul]
 
-/-- **Odd-divisor sums from bounded sizes.** If `0 < t ≤ m`, summing each odd size `j` from
-`1` to `m` that divides `t`, with weight `j`, gives `sigmaOdd t`. -/
-public theorem sum_odd_sizes_dvd_eq_sigmaOdd {m t : ℕ} (ht : 0 < t) (htm : t ≤ m) :
-    ∑ j ∈ (Icc 1 m).filter Odd, (if j ∣ t then j else 0) = sigmaOdd t := by
-  have h := sum_by_odd_divisors m (fun k => if k = t then 1 else 0)
-  have htmem : t ∈ Icc 1 m := mem_Icc.mpr ⟨ht, htm⟩
-  have hr : (∑ k ∈ Icc 1 m, sigmaOdd k * (if k = t then 1 else 0)) = sigmaOdd t := by
-    simp only [mul_ite, mul_one, mul_zero, sum_ite_eq', htmem, ite_true]
-  rw [hr] at h
-  rw [← h]
-  calc
-    _ = ∑ j ∈ (Icc 1 m).filter Odd, ∑ _ ∈ Icc 1 j, if j ∣ t then 1 else 0 := by
-      refine sum_congr rfl fun j _ => ?_
-      simp only [sum_const, Nat.card_Icc, Nat.add_sub_cancel, Nat.nsmul_eq_mul, mul_ite,
-        mul_one, mul_zero]
-    _ = ∑ p ∈ oddColoredParts m, if p.1 ∣ t then 1 else 0 := by
-      symm
-      refine sum_finset_product _ _ _ (fun p => ?_)
-      simp only [mem_oddColoredParts, mem_filter, mem_Icc]
-      constructor
-      · rintro ⟨⟨hc, hcd, hdm⟩, ho⟩
-        exact ⟨⟨⟨hc.trans hcd, hdm⟩, ho⟩, hc, hcd⟩
-      · rintro ⟨⟨⟨_, hdm⟩, ho⟩, hc, hcd⟩
-        exact ⟨⟨hc, hcd, hdm⟩, ho⟩
-    _ = _ := by
-      refine sum_congr rfl fun p hp => ?_
-      obtain ⟨⟨hc, hcd, _⟩, _⟩ := mem_oddColoredParts.mp hp
-      have hpos : 0 < p.1 := hc.trans hcd
-      by_cases hd : p.1 ∣ t
-      · have hq : t / p.1 ∈ Icc 1 (m / p.1) :=
-          mem_Icc.mpr ⟨Nat.div_pos (Nat.le_of_dvd ht hd) hpos, Nat.div_le_div_right htm⟩
-        have he (q : ℕ) : q * p.1 = t ↔ q = t / p.1 := by
-          constructor
-          · rintro rfl
-            rw [Nat.mul_div_cancel _ hpos]
-          · rintro rfl
-            exact Nat.div_mul_cancel hd
-        simp only [he, sum_ite_eq', hd, hq, ite_true]
-      · rw [ite_eq_right hd]
-        refine (sum_eq_zero fun q _ => ite_eq_right (fun he => hd ⟨q, ?_⟩)).symm
-        simpa [mul_comm] using he.symm
-
 /-- **Odd divisor sums count the parts of $n$-color partitions into odd parts.** Say that an
 $n$-color partition has odd parts when every part has odd size. For $m \ge 1$, let $U_o(m)$
 (resp. $U_e(m)$) be the total number of parts over the $n$-color partitions of $m$ with odd parts
