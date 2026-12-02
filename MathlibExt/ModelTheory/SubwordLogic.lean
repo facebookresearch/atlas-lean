@@ -8,16 +8,17 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.ModelTheory.Semantics
+public import Mathlib.ModelTheory.Order
 public import Mathlib.Data.List.Basic
 
 /-!
 # First-order logic of the subword ordering
 
 The words over an alphabet `A` are `List A`, ordered by the scattered subword relation
-`List.Sublist`. The pure language has this relation and logical equality; the basic language
-adds a constant for every word. The truth problem for a fixed alphabet is membership in the
-complete theory of the word structure for that alphabet.
+`List.Sublist`. The pure language is Mathlib's language of orders `Language.order`, with logical
+equality; its one relation symbol `le` is interpreted by this relation. The basic language
+`Language.order[[List A]]` adds a constant for every word. The truth problem for a fixed alphabet
+is membership in the complete theory of the word structure for that alphabet.
 
 We use named-variable surface formulas so that the finite-variable fragment counts distinct
 names, not binder depth or numbers of occurrences. Translation uses Mathlib's terms and
@@ -38,41 +39,31 @@ namespace FirstOrder.SubwordLogic
 
 universe u v
 
-/-- The sole nonlogical predicate, the binary subword ordering. -/
-inductive SubwordRelation : Nat → Type
-  | below : SubwordRelation 2
+/-- The pure language is Mathlib's language of orders, whose only symbol is the binary relation
+symbol `le`. -/
+abbrev pureLanguage : Language.{0, 0} := Language.order
 
-/-- The word language with constant names `C` and no positive-arity function symbols. -/
-def language (C : Type u) : Language.{u, 0} where
-  Functions
-    | 0 => C
-    | _ + 1 => PEmpty
-  Relations := SubwordRelation
+/-- The basic language adds to the pure language a separate constant for each word. -/
+abbrev basicLanguage (A : Type u) : Language.{u, 0} := Language.order[[List A]]
 
-/-- The pure language has no constant names. -/
-abbrev pureLanguage : Language.{0, 0} := language Empty
-
-/-- The basic language has a separate constant name for each word. -/
-abbrev basicLanguage (A : Type u) : Language.{u, 0} := language (List A)
-
-/-- The word structure over `A`, with each constant given its indicated word and the
-binary predicate interpreted by scattered subword inclusion (not by substring inclusion). -/
-abbrev wordStructure {C : Type u} {A : Type v} (constants : C → List A) :
-    (language C).Structure (List A) where
-  funMap := fun {n} => match n with
-    | 0 => fun c _ => constants c
-    | _ + 1 => fun c => PEmpty.elim c
-  RelMap := fun r xs => match r with
-    | .below => List.Sublist (xs 0) (xs 1)
+/-- The word structure over `A` for the pure language: `le` is interpreted by scattered subword
+inclusion `List.Sublist`, not by substring inclusion and not by the lexicographic order `≤` on
+lists. -/
+abbrev wordStructure (A : Type u) : pureLanguage.Structure (List A) where
+  RelMap
+    | .le => fun xs => List.Sublist (xs 0) (xs 1)
 
 /-- The pure truth problem at alphabet `A`, expressed as the set of true sentences. -/
 def pureTruth (A : Type u) : pureLanguage.Theory :=
-  letI : pureLanguage.Structure (List A) := wordStructure (Empty.elim : Empty → List A)
+  letI : pureLanguage.Structure (List A) := wordStructure A
   pureLanguage.completeTheory (List A)
 
-/-- The basic truth problem at alphabet `A`, with each word constant interpreted by itself. -/
+/-- The basic truth problem at alphabet `A`, expressed as the set of true sentences: `le` is
+interpreted as in `wordStructure`, and each word constant by itself. -/
 def basicTruth (A : Type u) : (basicLanguage A).Theory :=
-  letI : (basicLanguage A).Structure (List A) := wordStructure (id : List A → List A)
+  letI : (basicLanguage A).Structure (List A) :=
+    @Language.sumStructure Language.order (Language.constantsOn (List A)) (List A)
+      (wordStructure A) (Language.constantsOn.structure id)
   (basicLanguage A).completeTheory (List A)
 
 /-- Surface syntax over a first-order language `L` with variable names in `V`.
