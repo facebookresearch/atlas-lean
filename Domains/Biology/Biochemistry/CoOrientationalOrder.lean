@@ -44,7 +44,7 @@ changes, swapping and rotation, and its normalization, follow.
 
 ## Main results
 
-* `orientational_coOrientational_order_parameters`: the matrix form of the mean order tensor,
+* `orientational_and_co_orientational_order_parameters`: the matrix form of the mean order tensor,
   `OOP = √(⟨cos 2φᵢ⟩² + ⟨sin 2φᵢ⟩²)`, its range, alignment and isotropy cases, directors, and
   invariance under sign changes and rotations; and for `COOP`, the relative angles, its closed
   form, its expression through a director, its invariance under sign changes, swapping and
@@ -516,7 +516,7 @@ under a rotation of `Q` (Theorem 2), and `COOP = 1` for a family compared with i
 (Theorem 3); it states that `OOP` ranges from `0`, for isotropic fibers, to `1`, for aligned
 ones, and that `COOP` was designed to range between `0` and `1`. Its Supplemental Text S1
 identifies `OOP` with `√(⟨sin 2φᵢ⟩² + ⟨cos 2φᵢ⟩²)` and shows its invariance under sign changes. -/
-theorem orientational_coOrientational_order_parameters (φ α β : Fin n → ℝ) :
+theorem orientational_and_co_orientational_order_parameters (φ α β : Fin n → ℝ) :
     meanOrderTensor (fun i ↦ pseudoVector (φ i)) =
         !![𝔼 i, cos (2 * φ i), 𝔼 i, sin (2 * φ i); 𝔼 i, sin (2 * φ i), -𝔼 i, cos (2 * φ i)] ∧
       orientationalOrderParameter φ = √((𝔼 i, cos (2 * φ i)) ^ 2 + (𝔼 i, sin (2 * φ i)) ^ 2) ∧
