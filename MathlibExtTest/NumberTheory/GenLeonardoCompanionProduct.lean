@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Mathlib.Tactic.NormNum
-import MathlibExt.NumberTheory.GenLeonardoCompanionProduct
+import MathlibExt.NumberTheory.GenLeonardoRecurrence
 
 open MetaMathlibExt
 

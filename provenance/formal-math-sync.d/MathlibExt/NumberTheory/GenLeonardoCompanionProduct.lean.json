@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/GenLeonardoCompanionProduct.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "c814d56475e31feda3c84a85e51d7a110e0521c28a70f4381687cf47a2176abc", "rationale": "Move and prove genLeonardo_mul_companion (Theorem 2.2) from WantedExt/NumberTheory/GenLeonardoWanted.lean, retaining its name, statement, and docstring."}
-  ]
-}
