@@ -49,7 +49,8 @@ theorem indepFun_fst_snd (hα : 0 < α) : IndepFun Prod.fst Prod.snd (model μ �
   have := isProbabilityMeasure_model (μ := μ) (σ := σ) hα
   exact (indepFun_iff_hasLaw_prodMk_prod (hasLaw_fst hα) (hasLaw_snd hα)).2 HasLaw.id
 
-/-- On the product law, the law of `X = B + S` is Lebesgue measure with the marginal density. -/
+/-- For `σ > 0` and `α > 0`, the law of the sum of the coordinates under the product law is
+Lebesgue measure with the marginal density. -/
 theorem hasLaw_add_model (hσ : 0 < σ) (hα : 0 < α) :
     HasLaw (Prod.fst + Prod.snd) (volume.withDensity fun x ↦ ENNReal.ofReal
         (1 / α * Real.exp (-(x - μ) / α + σ ^ 2 / (2 * α ^ 2)) *
@@ -60,7 +61,7 @@ theorem hasLaw_add_model (hσ : 0 < σ) (hα : 0 < α) :
 
 /-! ### Consequences -/
 
-/-- The marginal density of the observation integrates to `1`. -/
+/-- For `σ > 0` and `α > 0`, the marginal density of the observation integrates to `1`. -/
 theorem lintegral_marginal_density (hσ : 0 < σ) (hα : 0 < α) :
     ∫⁻ x, ENNReal.ofReal (1 / α * Real.exp (-(x - μ) / α + σ ^ 2 / (2 * α ^ 2)) *
       cdf (gaussianReal 0 1) ((x - μ - σ ^ 2 / α) / σ)) = 1 := by

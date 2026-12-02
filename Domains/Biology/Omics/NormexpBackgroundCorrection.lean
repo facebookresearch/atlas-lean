@@ -268,7 +268,7 @@ private lemma measurable_condDensity (μ σ α : ℝ) :
   exact measurable_uncurry_gaussianPDFReal.comp
     (by fun_prop : Measurable fun p : ℝ × ℝ ↦ (p.1 - μ - σ ^ 2 / α, (σ ^ 2).toNNReal, p.2))
 
-/-- The density of `(B + S, S)` is the page's joint density. -/
+/-- The density of `(B + S, S)` is the normexp joint density. -/
 private lemma density_eq_jointDensity {σ α : ℝ} (hσ : 0 < σ) (hα : 0 < α) (μ x s : ℝ) :
     gaussianPDF μ (σ ^ 2).toNNReal (x - s) * expDensity α s =
       ENNReal.ofReal (jointDensity μ σ α x s) := by
