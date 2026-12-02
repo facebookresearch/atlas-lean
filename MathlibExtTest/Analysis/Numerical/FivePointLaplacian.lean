@@ -53,4 +53,24 @@ example : ¬ IsDiscreteDirichletSolution 2 (fun _ => 0) (fun _ => 1)
   have h₀ : (0 : ℝ) = 1 := hh.2 ⟨(0, 1), edge_mem⟩
   norm_num at h₀
 
+private def center : ↥(interiorMesh 2) := ⟨(1, 1), center_mem⟩
+
+private def east : ↥(closedMesh 2) :=
+  ⟨(2, 1), horizontal_mem center 1 (by decide) (by decide)⟩
+
+-- This function is defined by equality of closed-mesh points, not by restricting
+-- a function on all integer indices. Only its east neighbor is nonzero.
+private def eastMass (p : ↥(closedMesh 2)) : ℝ := if p = east then 3 else 0
+
+example : fivePointLaplacian 2 eastMass center = 12 := by
+  rw [fivePointLaplacian_apply]
+  norm_num [eastMass, east, center, Subtype.ext_iff, Prod.ext_iff]
+
+-- With zero mesh and boundary data, changing only the interior forcing is detected.
+example : ¬ IsDiscreteDirichletSolution 2 (fun _ => 1) (fun _ => 0) (fun _ => 0) := by
+  intro h
+  have hi := ((isDiscreteDirichletSolution_iff 2 _ _ _).mp h).1 center
+  rw [fivePointLaplacian_apply] at hi
+  norm_num at hi
+
 end MathlibExtTest.Analysis.Numerical.FivePointLaplacian
