@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/SmallSumsetBasis.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a381f01dc26256f5678a582e6eb641be3b6c89d3d62dd3c11bab8c1a961a7bde", "rationale": "Prove the Erdős Problem 806 statement imported in Atlas pull request #1911. Move the unchanged proposition and its proof to MathlibExt, and retain the original WantedExt import as a public compatibility shim."}
+  ]
+}
