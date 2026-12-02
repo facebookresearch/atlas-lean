@@ -14,3 +14,11 @@
 - [Feasible instances of MAXIMUM BISECTION on unit disk graphs](max-bisection-unit-disk-feasible.md)
 - [MAXIMUM BISECTION on unit disk graphs as a decision problem](max-bisection-unit-disk-dec.md)
 - [MAXIMUM BISECTION on unit disk graphs is NP-complete](max-bisection-unit-disk-np-complete.md)
+
+- [MAXIMUM BISECTION on unit disk graphs belongs to NP](max-bisection-unit-disk-mem-np.md)
+
+- [SAT reduces to MAXIMUM BISECTION on unit disk graphs](sat-dec-poly-many-one-red-max-bisection.md)
+
+- [MAXIMUM CUT belongs to NP](max-cut-mem-np.md)
+
+- [SAT reduces to MAXIMUM CUT](sat-dec-poly-many-one-red-max-cut.md)

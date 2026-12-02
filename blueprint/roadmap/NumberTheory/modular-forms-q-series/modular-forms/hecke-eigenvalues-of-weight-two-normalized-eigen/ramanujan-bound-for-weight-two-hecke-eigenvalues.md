@@ -1,7 +1,7 @@
 # Ramanujan bound for the Hecke eigenvalues of weight two
 
 Let $N \ge 1$ and let $p$ be a prime not dividing $N$. Then every eigenvalue $\lambda$ of the
-[Hecke operator $T_p$](../modular-curves-and-hecke-operators-of-level-n/hecke-operators-of-level-n.md) on the space
+[Hecke operator $T_p$](../modular-curves-and-hecke-operators-of-level-n/hecke-operators-of-level-n-steps/hecke-operators-of-level-n.md) on the space
 $S_2(\Gamma_0(N))$ of [cusp forms](../modular-curves-and-hecke-operators-of-level-n/cusp-form.md) of weight $2$ for
 [$\Gamma_0(N)$](../modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma0.md) satisfies
 
@@ -29,7 +29,7 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Depends on
 
-- [Hecke operators $T_n$ on weight-two cusp forms for a group of level $N$](../modular-curves-and-hecke-operators-of-level-n/hecke-operators-of-level-n.md), for $T_p$
+- [Hecke operators $T_n$ on weight-two cusp forms for a group of level $N$](../modular-curves-and-hecke-operators-of-level-n/hecke-operators-of-level-n-steps/hecke-operators-of-level-n.md), for $T_p$
 - [Cusp form](../modular-curves-and-hecke-operators-of-level-n/cusp-form.md), for $S_2(\Gamma_0(N))$
 - [Congruence subgroup $\Gamma_0(N)$](../modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma0.md)
 

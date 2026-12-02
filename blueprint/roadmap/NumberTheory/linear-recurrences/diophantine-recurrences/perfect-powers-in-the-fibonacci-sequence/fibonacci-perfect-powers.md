@@ -1,6 +1,6 @@
 # Perfect powers in the Fibonacci sequence, as a statement
 
-The statement that for all natural numbers $n$, $a > 1$ and $b > 1$ with $F_n = a^b$, either $F_n = 8$ or $F_n = 144$, where $F_n$ is the $n$-th Fibonacci number: the only Fibonacci numbers that are perfect powers $a^b$ with $a, b > 1$ are $8$ and $144$.
+The statement that for all natural numbers $n$, $a > 1$ and $b > 1$ with $F_n = a^b$, either $F_n = 8$ or $F_n = 144$, where $F_n$ is the $n$-th Fibonacci number: every Fibonacci number that is a perfect power $a^b$ with $a, b > 1$ is $8$ or $144$.
 
 This page records the statement as a proposition. Its resolution: [The only Fibonacci perfect powers greater than one are 8 and 144](fibonacci-perfect-powers-holds.md).
 
