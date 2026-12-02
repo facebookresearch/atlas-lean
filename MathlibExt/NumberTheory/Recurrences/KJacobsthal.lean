@@ -69,6 +69,12 @@ def companionKJacobsthal (k : ℕ) (a b : ℤ) : ℕ → ℤ
   | 1 => b
   | n + 2 => k * companionKJacobsthal k a b (n + 1) + 2 * companionKJacobsthal k a b n
 
+/- The zeroth companion k-Jacobsthal number is its first seed. -/
+theorem companionKJacobsthal_zero (k : ℕ) (a b : ℤ) : companionKJacobsthal k a b 0 = a := rfl
+
+/- The first companion k-Jacobsthal number is its second seed. -/
+theorem companionKJacobsthal_one (k : ℕ) (a b : ℤ) : companionKJacobsthal k a b 1 = b := rfl
+
 /-- **Recurrence of the companion $k$-Jacobsthal numbers.** For every natural number $k$, all
 integers $a, b$ and every natural number $n$, the companion $k$-Jacobsthal numbers satisfy
 $\mathcal{J}_{k,n+2}(a, b) = k\,\mathcal{J}_{k,n+1}(a, b) + 2\,\mathcal{J}_{k,n}(a, b)$.
