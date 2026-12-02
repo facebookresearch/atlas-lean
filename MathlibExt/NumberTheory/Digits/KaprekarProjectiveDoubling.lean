@@ -143,13 +143,14 @@ Source: Evan Chen, Ken Ono, Richard E. Schwartz, and Dinesh Thakur, *Four-Digit 
 Dynamics in Odd Bases*, Journal of Integer Sequences 29 (2026), Article 26.4.7, Lemma 20
 (`jis-2026-26.4.7-lem-20`). -/
 public theorem projective_doubling_minimalPeriod_le_projectiveOrderTwo (B : ℕ)
-    (hB : Odd B) (_hB3 : 3 < B) (S : Finset (Finset (ZMod B)))
+    (hB : Odd B) (hB3 : 3 < B) (S : Finset (Finset (ZMod B)))
     (hS : S.card = 2 ∧ ∀ C ∈ S, ∃ x : ZMod B, x ≠ 0 ∧ C = {x, -x}) :
     0 < Function.minimalPeriod
         (fun T : Finset (Finset (ZMod B)) => T.image fun C => C.image (· * 2)) S ∧
       Function.minimalPeriod
         (fun T : Finset (Finset (ZMod B)) => T.image fun C => C.image (· * 2)) S ≤
         projectiveOrderTwo B := by
+  have _ := hB3
   obtain ⟨hpos, hpow⟩ := projectiveOrderTwo_pos_and_pow hB
   -- The `λ(B)`-th iterate multiplies each class `{x, -x}` of `S` by `2 ^ λ(B) = ±1`.
   have hper : Function.IsPeriodicPt
