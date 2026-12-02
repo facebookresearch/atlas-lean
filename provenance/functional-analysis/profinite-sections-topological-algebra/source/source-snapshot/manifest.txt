@@ -1,0 +1,137 @@
+{
+  "schema": "atlas.mathlibext-source-snapshot.v1",
+  "library": "MathlibExt",
+  "encoding": "UTF-8 JSON Lines with literal source_text strings; standard JSON escaping only",
+  "source_version": "Selected exact original records for the existing Topology17 theme; original source hashes and authors remain unchanged.",
+  "file_count": 17,
+  "original_bytes": 70054,
+  "chunks": [
+    {
+      "file": "part-0001.txt",
+      "sha256": "fadd958f23c69ba28922e20130e1660b49b34ac654ef0b9a11e26078bc2c8f3e",
+      "bytes": 75473,
+      "rows": 17
+    }
+  ],
+  "files": [
+    {
+      "original_path": "MathlibExt/Algebra/Ring/GeneratingTuples.lean",
+      "original_sha256": "47cd67da3bb671d6ee4c05b54dec521a50cc79b93d85dceb8653a95bce0c8ae4",
+      "original_bytes": 4439,
+      "snapshot_file": "part-0001.txt",
+      "snapshot_line": 1
+    },
+    {
+      "original_path": "MathlibExt/Topology/Algebra/Group/ClosedSubgroupRetraction.lean",
+      "original_sha256": "6e48b230ea510593e11ce97eaf2cb69e89ab7385e0d36d8ac8289dea7f2f3cec",
+      "original_bytes": 4412,
+      "snapshot_file": "part-0001.txt",
+      "snapshot_line": 2
+    },
+    {
+      "original_path": "MathlibExt/Topology/Algebra/Group/IdentityComponent.lean",
+      "original_sha256": "50abd8b0b185b8fdc82d1d37d394a3c13974b21b593e59ae2293162589d70e71",
+      "original_bytes": 1166,
+      "snapshot_file": "part-0001.txt",
+      "snapshot_line": 3
+    },
+    {
+      "original_path": "MathlibExt/Topology/Algebra/Group/OpenNormalBelowOpen.lean",
+      "original_sha256": "389261a6fb82f853740e7fba886974d045826a68d33899dfa5c32df1adacf07e",
+      "original_bytes": 6080,
+      "snapshot_file": "part-0001.txt",
+      "snapshot_line": 4
+    },
+    {
+      "original_path": "MathlibExt/Topology/Algebra/Group/OpenNormalComap.lean",
+      "original_sha256": "57b8bd39e148525ec4cd26d734fec7fa4766f76a4f46641b895df66467656b2d",
+      "original_bytes": 4677,
+      "snapshot_file": "part-0001.txt",
+      "snapshot_line": 5
+    },
+    {
+      "original_path": "MathlibExt/Topology/Algebra/Group/ProfiniteCoset.lean",
+      "original_sha256": "bba677310d8bd33e72f37a1a503d802210a88b97ba6fcff4a5bf856ac292ebdb",
+      "original_bytes": 4165,
+      "snapshot_file": "part-0001.txt",
+      "snapshot_line": 6
+    },
+    {
+      "original_path": "MathlibExt/Topology/Algebra/Group/ProfiniteCosetLimit.lean",
+      "original_sha256": "6c6753c536010544bc79424364c7a3cc3abe6813423b3581ecba2f238be2876c",
+      "original_bytes": 7635,
+      "snapshot_file": "part-0001.txt",
+      "snapshot_line": 7
+    },
+    {
+      "original_path": "MathlibExt/Topology/Algebra/Group/ProfiniteCosetSection.lean",
+      "original_sha256": "cc9607d506a08013944ab596fc8aab851a266f01f7ae8f4f85e75c7e5561d1eb",
+      "original_bytes": 7848,
+      "snapshot_file": "part-0001.txt",
+      "snapshot_line": 8
+    },
+    {
+      "original_path": "MathlibExt/Topology/Algebra/Group/ProfiniteCosetSectionNormal.lean",
+      "original_sha256": "8cba64761b3406a0b225d82244a30bc9b01cfbdceb7af3c1e7901c98db69764c",
+      "original_bytes": 2697,
+      "snapshot_file": "part-0001.txt",
+      "snapshot_line": 9
+    },
+    {
+      "original_path": "MathlibExt/Topology/Algebra/Group/ProfiniteCosetSectionZorn.lean",
+      "original_sha256": "5d3232e49913f88e99e8a058d1a0a8001486bcbbc695f0df439bbc732967100e",
+      "original_bytes": 11041,
+      "snapshot_file": "part-0001.txt",
+      "snapshot_line": 10
+    },
+    {
+      "original_path": "MathlibExt/Topology/Algebra/Group/Transversal.lean",
+      "original_sha256": "3628760722a6c9fbc245ac753de15ee711cd0e50f1cbf3e2c958a6ca72549d31",
+      "original_bytes": 2807,
+      "snapshot_file": "part-0001.txt",
+      "snapshot_line": 11
+    },
+    {
+      "original_path": "MathlibExt/Topology/Algebra/IsUniformGroup/CompleteNeighborhood.lean",
+      "original_sha256": "474c27dff976cbf2c85ff2f6cc54b9ee5acf96c94569d4e47c0a597232bcc382",
+      "original_bytes": 1051,
+      "snapshot_file": "part-0001.txt",
+      "snapshot_line": 12
+    },
+    {
+      "original_path": "MathlibExt/Topology/Algebra/Matrix/LocallyCompact.lean",
+      "original_sha256": "33e98c780394bb86a436dbb2b74549c9cbf300f5020ea776087d606a7e13bbdc",
+      "original_bytes": 1523,
+      "snapshot_file": "part-0001.txt",
+      "snapshot_line": 13
+    },
+    {
+      "original_path": "MathlibExt/Topology/Algebra/Order/RealOpenUnitInterval.lean",
+      "original_sha256": "39678d08c389ca11bc640310b42ba1b63f0f210c801d47e9c647021977eea103",
+      "original_bytes": 1258,
+      "snapshot_file": "part-0001.txt",
+      "snapshot_line": 14
+    },
+    {
+      "original_path": "MathlibExt/Topology/Algebra/ProperAction/Compact.lean",
+      "original_sha256": "b5e4c0bf58285f0717c3c0fb1767e80f2401acfb8333e5d8a98c4093e0cf4a0d",
+      "original_bytes": 1143,
+      "snapshot_file": "part-0001.txt",
+      "snapshot_line": 15
+    },
+    {
+      "original_path": "MathlibExt/Topology/Algebra/Ring/TopologicalStableRank.lean",
+      "original_sha256": "f38a1e83fef37569eeffa54b642e1332883a7f9793bde91e128e0bf4c11f375a",
+      "original_bytes": 4460,
+      "snapshot_file": "part-0001.txt",
+      "snapshot_line": 16
+    },
+    {
+      "original_path": "MathlibExt/Topology/LocalHomeomorph/ProfiniteSection.lean",
+      "original_sha256": "96b468a4529948afd810f51a21052f504889099e48178ca17a9791d957a20456",
+      "original_bytes": 3652,
+      "snapshot_file": "part-0001.txt",
+      "snapshot_line": 17
+    }
+  ]
+}
