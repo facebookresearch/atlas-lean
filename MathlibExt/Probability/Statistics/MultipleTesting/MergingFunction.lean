@@ -56,9 +56,10 @@ product σ-algebra, and take `F` real-valued with nonnegative values.
 ## References
 
 * V. Vovk and R. Wang, *Combining p-values via averaging*, Biometrika 107 (2020),
-  <https://doi.org/10.1093/biomet/asaa027>: Section 2 (Eq. (4)–(6) and the comparison of a
-  p-variable with its distributional transform) and Section 3.2 (asymptotic precision). Numbering
-  follows the preprint <https://arxiv.org/abs/1212.4966>, version 5.
+  <https://doi.org/10.1093/biomet/asaa027>: Eq. (1) (the Bonferroni function, the case
+  `r = -∞` of Proposition 8), Section 2 (Eq. (4)–(6) and the comparison of a p-variable with its
+  distributional transform) and Section 3.2 (asymptotic precision). Numbering follows the
+  preprint <https://arxiv.org/abs/1212.4966>, version 5.
 * L. Rüschendorf, *On the distributional transform, Sklar's theorem, and the empirical copula
   process*, J. Statist. Plann. Inference 139 (2009), 3921–3927, Proposition 2.1.
 -/
@@ -144,12 +145,11 @@ def IsAsymptoticallyPreciseFamily (F : (K : ℕ) → (Fin K → I) → ℝ) : Pr
     ∀ a ∈ Ioo (0 : ℝ) 1, ∀ᶠ K in Filter.atTop, ¬IsMergingFunction fun p => a * F K p
 
 /-- **p-value merging functions through the worst case over dependence** (Vovk and Wang 2020,
-Eq. (5)).
-A function $F : [0, 1]^K \to \mathbb{R}$ is a merging function if and only if it is increasing,
-Borel measurable and nonnegative and, for every $\varepsilon \in (0, 1)$,
-$$\sup \mathbb{P}(F(U_1, \dots, U_K) \le \varepsilon) \le \varepsilon,$$
-the supremum taken over all probability spaces $(\Omega, \mathbb{P})$ with $\Omega$ in `Type`
-and all random variables $U_1, \dots, U_K : \Omega \to [0, 1]$, each uniformly distributed on
+Eq. (5)). A function $F : [0, 1]^K \to \mathbb{R}$ is a merging function if and only if it is
+increasing, Borel measurable and nonnegative and, for every $\varepsilon \in (0, 1)$, the
+supremum of $\mathbb{P}(F(U_1, \dots, U_K) \le \varepsilon)$ is at most $\varepsilon$, the
+supremum taken over all probability spaces $(\Omega, \mathbb{P})$ with $\Omega$ in `Type` and
+all random variables $U_1, \dots, U_K : \Omega \to [0, 1]$, each uniformly distributed on
 $[0, 1]$, with arbitrary dependence (`mergingSup`). -/
 theorem isMergingFunction_iff_mergingSup_le {F : (Fin K → I) → ℝ} :
     IsMergingFunction F ↔ Monotone F ∧ Measurable F ∧ (∀ p, 0 ≤ F p) ∧
@@ -198,18 +198,18 @@ theorem isValidPValue_of_hasLaw (hF : IsMergingFunction F) {Ω : Type*} [Measura
     at h
 
 /-- **p-value merging functions merge arbitrarily dependent p-variables** (Vovk and Wang 2020,
-Section 2). Let
-$F : [0, 1]^K \to \mathbb{R}$ be a merging function and let $P_1, \dots, P_K : \Omega \to
-[0, 1]$ be p-variables on one probability space $(\Omega, \mu)$, with arbitrary dependence: each
-$P_k$ is almost everywhere measurable and $\mu(P_k \le t) \le t$ for every $t \in [0, 1]$. Then
-$F(P_1, \dots, P_K)$ is a p-variable: $\mu(F(P_1, \dots, P_K) \le t) \le t$ for every
-$t \in [0, 1]$.
+Section 2). Let $F : [0, 1]^K \to \mathbb{R}$ be a merging function and let
+$P_1, \dots, P_K : \Omega \to [0, 1]$ be p-variables on one probability space
+$(\Omega, \mu)$, with arbitrary dependence: each $P_k$ is almost everywhere measurable and
+$\mu(P_k \le t) \le t$ for every $t \in [0, 1]$. Then $F(P_1, \dots, P_K)$ is a p-variable:
+$\mu(F(P_1, \dots, P_K) \le t) \le t$ for every $t \in [0, 1]$.
 
 On $\Omega \times [0, 1]$, with $\Theta$ uniform on $[0, 1]$ and independent of
 $P_1, \dots, P_K$, the distributional transform
 $U_k = \mu(P_k < P_k(\omega)) + \Theta \cdot \mu(P_k = P_k(\omega))$ is uniform on $[0, 1]$
-(`MathlibExt.Probability.hasLaw_distribTransform`) and $U_k \le \mu(P_k \le P_k(\omega)) \le
-P_k(\omega)$; as $F$ is increasing, $F(U_1, \dots, U_K) \le F(P_1, \dots, P_K)$. -/
+(`MathlibExt.Probability.hasLaw_distribTransform`) and
+$U_k \le \mu(P_k \le P_k(\omega)) \le P_k(\omega)$; as $F$ is increasing,
+$F(U_1, \dots, U_K) \le F(P_1, \dots, P_K)$. -/
 theorem isValidPValue_comp (hF : IsMergingFunction F) {Ω : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} [IsProbabilityMeasure μ] {P : Fin K → Ω → I}
     (hPm : ∀ k, AEMeasurable (P k) μ) (hP : ∀ k, IsValidPValue μ fun ω => (P k ω : ℝ)) :
