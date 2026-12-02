@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.Geometry.Hyperbolic.Lorentzian
 public import MathlibExt.Geometry.Manifold.Lorentzian.Causal
 public import MathlibExt.Geometry.Manifold.Lorentzian.Curvature
 public import MathlibExt.Geometry.Manifold.Lorentzian.Geodesic
@@ -48,14 +49,23 @@ def e₀ : F := EuclideanSpace.single 0 1
 /-- The unit vector `∂₁` of the first space direction. -/
 def e₁ : F := EuclideanSpace.single 1 1
 
-/-- The Minkowski bilinear form `η(v, w) = ⟪v, w⟫ - 2 v₀ w₀ = -v₀w₀ + v₁w₁ + v₂w₂ + v₃w₃`. -/
+/-- Split the first coordinate off `ℝ⁴` to use the time–space model of Minkowski space. -/
+def splitTimeSpace : F ≃ₗ[ℝ] MathlibExt.Hyperbolic.Minkowski 3 :=
+  (EuclideanSpace.finAddEquivProd (𝕜 := ℝ) (n := 1) (m := 3)).toLinearEquiv.trans
+    ((PiLp.equivOfUnique 2 ℝ (fun _ : Fin 1 ↦ ℝ)).toLinearEquiv.prodCongr (.refl ℝ _))
+
+/-- The pullback of `MathlibExt.Hyperbolic.lorentzForm` to the `ℝ⁴` spacetime chart. -/
 def η : F →L[ℝ] F →L[ℝ] ℝ :=
-  innerSL ℝ - (2 : ℝ) • (EuclideanSpace.proj (0 : Fin 4)).smulRight
-    (EuclideanSpace.proj (0 : Fin 4) : F →L[ℝ] ℝ)
+  LinearMap.toContinuousLinearMap (LinearMap.toContinuousLinearMap.toLinearMap.comp
+    (MathlibExt.Hyperbolic.lorentzForm.comp splitTimeSpace.toLinearMap splitTimeSpace.toLinearMap))
 
 lemma η_apply (v w : F) : η v w = inner ℝ v w - 2 * (v 0 * w 0) := by
-  simp [η]
-  rfl
+  change MathlibExt.Hyperbolic.lorentzForm (splitTimeSpace v) (splitTimeSpace w) = _
+  rw [MathlibExt.Hyperbolic.lorentzForm_eq_sum, PiLp.inner_apply, Fin.sum_univ_four,
+    Fin.sum_univ_three]
+  change -(v 0 * w 0) + (v 1 * w 1 + v 2 * w 2 + v 3 * w 3) = _
+  simp only [RCLike.inner_apply, conj_trivial]
+  ring
 
 /-- `η` as a bilinear form on the tangent space of `ℝ⁴` at `x`. -/
 def ηT (x : F) : TangentSpace 𝓘(ℝ, F) x →L[ℝ] TangentSpace 𝓘(ℝ, F) x →L[ℝ] ℝ := η
@@ -63,9 +73,8 @@ def ηT (x : F) : TangentSpace 𝓘(ℝ, F) x →L[ℝ] TangentSpace 𝓘(ℝ, F
 /-- `∂₀` as a tangent vector of `ℝ⁴` at `x`. -/
 def e₀T (x : F) : TangentSpace 𝓘(ℝ, F) x := e₀
 
-lemma η_symm (v w : F) : η v w = η w v := by
-  rw [η_apply, η_apply, real_inner_comm]
-  ring
+lemma η_symm (v w : F) : η v w = η w v :=
+  MathlibExt.Hyperbolic.lorentzForm_comm (splitTimeSpace v) (splitTimeSpace w)
 
 lemma η_e₀_left (w : F) : η e₀ w = - w 0 := by
   rw [η_apply, e₀, EuclideanSpace.inner_single_left]
@@ -87,19 +96,14 @@ lemma η_e₀_e₁ : η e₀ e₁ = 0 := by
 /-- The Minkowski metric is a smooth Lorentzian metric on `ℝ⁴`. -/
 def minkowskiMetric : LorentzianMetric 𝓘(ℝ, F) F where
   g := ηT
-  symm _ := by
-    change ∀ v w : F, η v w = η w v
-    intro v w
-    rw [η_apply, η_apply, real_inner_comm]
-    ring
+  symm _ := η_symm
   exists_timelike_posDef _ := by
-    refine ⟨e₀, by change η e₀ e₀ < 0; rw [η_e₀_e₀]; norm_num, ?_⟩
-    change ∀ w : F, η e₀ w = 0 → w ≠ 0 → 0 < η w w
-    intro w hw hne
-    have h0 : w 0 = 0 := by rw [η_e₀_left] at hw; linarith
-    rw [η_apply, h0, real_inner_self_eq_norm_sq]
-    have : 0 < ‖w‖ := norm_pos_iff.mpr hne
-    nlinarith
+    have ht : MathlibExt.Hyperbolic.IsTimelike (splitTimeSpace e₀) := by
+      change η e₀ e₀ < 0
+      rw [η_e₀_e₀]
+      norm_num
+    exact ⟨e₀, ht, fun w hw hne ↦ ht.isSpacelike_of_orthogonal
+      (splitTimeSpace.map_ne_zero_iff.mpr hne) hw⟩
   contMDiff := by
     intro x
     rw [contMDiffAt_section_iff]
