@@ -116,7 +116,7 @@ example : simpsonDegree alternating 0 = 8 / 5 := by
 
 /-- Vertex `0` has two neighbours, of unequal weights, so its Simpson degree is below `2`. -/
 example : simpsonDegree alternating 0 < 2 := by
-  have h := (simpsonDegree_le_card (W := alternating) (i := 0)
+  have h := (simpsonDegree_spec (W := alternating) (i := 0)
     (fun j => by fin_cases j <;> norm_num [alternating])
     (by simp [alternating, Fin.sum_univ_four]; norm_num)).2.2.2
   have hcard : (Finset.univ.filter fun j => 0 < alternating 0 j).card = 2 := by

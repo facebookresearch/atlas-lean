@@ -35,7 +35,7 @@ effective degree `κ̃ = (∑_i τ_i) / ∑_i τ_i κ_i⁻¹`.
 
 ## Main results
 
-* `simpsonDegree_le_card`: `κ_i` is the inverse probability that two neighbours drawn
+* `simpsonDegree_spec`: `κ_i` is the inverse probability that two neighbours drawn
   independently coincide; it is at most the number of neighbours `k_i`, with equality exactly when
   all edges at `i` have equal weight.
 * `coalescenceTime_spec`: on a connected isothermal graph the coalescence-time equations have
@@ -64,7 +64,10 @@ variable {V : Type*} [Fintype V]
 2019, Eqs. (1) and (3)). Let `W` be the weight matrix of a weighted graph on a finite vertex set
 `V`, with `w_ij = W i j`. In the source the graph is connected and isothermal: `w_ij = w_ji ≥ 0`,
 `w_ii = 0`, `∑_j w_ij = 1` for every vertex `i`, and the edges of positive weight form a connected
-graph. The definitions apply to every real matrix; the results about them state their hypotheses.
+graph. The definitions apply to every real matrix, with Lean's conventions `0⁻¹ = 0` and
+`x / 0 = 0`: a vertex whose weights all vanish has `κ_i = 0`, and `κ̃ = 0` when
+`∑_i τ_i κ_i⁻¹ = 0`; neither case arises in the source's setting. The results about the
+definitions state their hypotheses.
 
 * The **Simpson degree** of a vertex `i` is `κ_i = (∑_j w_ij²)⁻¹` (`simpsonDegree`).
 * The **coalescence times** `τ_ij` solve `τ_ii = 0` and `τ_ij = 1 + ½ ∑_k (w_ik τ_jk + w_jk τ_ik)`
@@ -360,18 +363,20 @@ theorem one_le_remeetingTime (hnonneg : ∀ i j, 0 ≤ W i j) (hsymm : W.IsSymm)
 
 end effectiveDegree
 
-/-- **Simpson degree and number of neighbours** (Allen, Lippner and Nowak 2019, Results, "Model",
-Eq. (1) and the text after it). Let `i` be a vertex whose edge weights `w_ij = W i j` are
-nonnegative and sum to `1`, let `κ_i = (∑_j w_ij²)⁻¹` be its Simpson degree, and let
-`k_i = #{j | 0 < w_ij}` be its number of neighbours. Then
+/-- **Simpson degree and number of neighbours.** Let `i` be a vertex whose edge weights
+`w_ij = W i j` are nonnegative and sum to `1`, let `κ_i = (∑_j w_ij²)⁻¹` be its Simpson degree, and
+let `k_i = #{j | 0 < w_ij}` be its number of neighbours. Then
 
 * `κ_i⁻¹ = ∑_{j, l} [j = l] w_ij w_il` is the probability that two neighbours, drawn independently
   with probability `w_ij` each, coincide;
 * `κ_i ≤ k_i`;
 * `κ_i = k_i` exactly when all edges at `i` have equal weight (`w_ij = w_il` whenever `0 < w_ij`
   and `0 < w_il`);
-* and `κ_i < k_i` otherwise. -/
-theorem simpsonDegree_le_card [DecidableEq V] {W : Matrix V V ℝ} {i : V}
+* and `κ_i < k_i` otherwise.
+
+Source: B. Allen, G. Lippner and M. A. Nowak, "Evolutionary games on isothermal graphs",
+Nat. Commun. 10 (2019) 5107, Results, "Model", Eq. (1) and the text after it. -/
+theorem simpsonDegree_spec [DecidableEq V] {W : Matrix V V ℝ} {i : V}
     (hnonneg : ∀ j, 0 ≤ W i j) (hrow : ∑ j, W i j = 1) :
     (simpsonDegree W i)⁻¹ = (∑ j, ∑ l, if j = l then W i j * W i l else 0) ∧
       simpsonDegree W i ≤ #{j | 0 < W i j} ∧
@@ -425,13 +430,16 @@ theorem simpsonDegree_le_card [DecidableEq V] {W : Matrix V V ℝ} {i : V}
   rw [simpsonDegree, inv_inv]
   simp [sq]
 
-/-- **Coalescence times on a connected isothermal graph** (Allen, Lippner and Nowak 2019,
-Eqs. (16) and (18)). Let the weights `w_ij = W i j` be symmetric and nonnegative, with
-`∑_j w_ij = 1` for every vertex `i`, and let the edges of positive weight form a connected graph.
-Then the coalescence-time equations `τ_ii = 0` and `τ_ij = 1 + ½ ∑_k (w_ik τ_jk + w_jk τ_ik)` for
-`i ≠ j` have exactly one solution, `coalescenceTime W`. It is symmetric (`τ_ij = τ_ji`) and
-nonnegative, `τ_ij ≥ 1` for `i ≠ j`, and every remeeting time `τ_i = 1 + ∑_j w_ij τ_ij` is at
-least `1`. -/
+/-- **Coalescence times on a connected isothermal graph.** Let the weights `w_ij = W i j` be
+symmetric and nonnegative, with `∑_j w_ij = 1` for every vertex `i`, and let the edges of positive
+weight form a connected graph. Then the coalescence-time equations `τ_ii = 0` and
+`τ_ij = 1 + ½ ∑_k (w_ik τ_jk + w_jk τ_ik)` for `i ≠ j` have exactly one solution,
+`coalescenceTime W`. It is symmetric (`τ_ij = τ_ji`) and nonnegative, `τ_ij ≥ 1` for `i ≠ j`, and
+every remeeting time `τ_i = 1 + ∑_j w_ij τ_ij` is at least `1`.
+
+Source: B. Allen, G. Lippner and M. A. Nowak, "Evolutionary games on isothermal graphs",
+Nat. Commun. 10 (2019) 5107, Methods, "Coalescence and remeeting times", Eqs. (16) and (18),
+which give the equations; the source does not state the other claims. -/
 theorem coalescenceTime_spec {W : Matrix V V ℝ} (hnonneg : ∀ i j, 0 ≤ W i j) (hsymm : W.IsSymm)
     (hrow : ∀ i, ∑ j, W i j = 1) (hconn : (SimpleGraph.fromRel fun i j => 0 < W i j).Connected) :
     (∀ τ, IsCoalescenceTime W τ ↔ τ = coalescenceTime W) ∧
@@ -444,10 +452,13 @@ theorem coalescenceTime_spec {W : Matrix V V ℝ} (hnonneg : ∀ i j, 0 ≤ W i 
     fun i j hij => hτ.one_le hnonneg hrow hij, one_le_remeetingTime hnonneg hsymm hrow hconn⟩
   exact (existsUnique_isCoalescenceTime hnonneg hsymm hrow hconn).unique h hτ
 
-/-- **Sum of the remeeting times** (Allen, Lippner and Nowak 2019, Eqs. (3) and (19)). On a
-connected isothermal graph with `N` vertices (weights `w_ij = w_ji ≥ 0` with `∑_j w_ij = 1` for
-every vertex `i`, whose edges of positive weight form a connected graph), the remeeting times sum
-to `∑_i τ_i = N²`, so the effective degree is `κ̃ = N² / ∑_i τ_i κ_i⁻¹`. -/
+/-- **Sum of the remeeting times.** On a connected isothermal graph with `N` vertices (weights
+`w_ij = w_ji ≥ 0` with `∑_j w_ij = 1` for every vertex `i`, whose edges of positive weight form a
+connected graph), the remeeting times sum to `∑_i τ_i = N²`, so the effective degree is
+`κ̃ = N² / ∑_i τ_i κ_i⁻¹`.
+
+Source: B. Allen, G. Lippner and M. A. Nowak, "Evolutionary games on isothermal graphs",
+Nat. Commun. 10 (2019) 5107, Methods, Eq. (19), and Results, "Condition for success", Eq. (3). -/
 theorem sum_remeetingTime_eq_card_sq {W : Matrix V V ℝ} (hnonneg : ∀ i j, 0 ≤ W i j)
     (hsymm : W.IsSymm) (hrow : ∀ i, ∑ j, W i j = 1)
     (hconn : (SimpleGraph.fromRel fun i j => 0 < W i j).Connected) :
@@ -458,13 +469,15 @@ theorem sum_remeetingTime_eq_card_sq {W : Matrix V V ℝ} (hnonneg : ∀ i j, 0 
     (isCoalescenceTime_coalescenceTime hnonneg hsymm hrow hconn).sum_remeeting hsymm hrow
   exact ⟨hsum, by rw [effectiveDegree, hsum]⟩
 
-/-- **The effective degree lies between the extreme Simpson degrees** (Allen, Lippner and Nowak
-2019, Results, "Random isothermal graphs"). On a connected isothermal graph (weights
-`w_ij = w_ji ≥ 0` with `∑_j w_ij = 1` for every vertex `i`, whose edges of positive weight form a
-connected graph, so that there is a vertex), the effective degree `κ̃ = (∑_i τ_i) / ∑_i τ_i κ_i⁻¹`
-lies between the least and the greatest Simpson degree: `⨅ i, κ_i ≤ κ̃ ≤ ⨆ i, κ_i`. It is a
-weighted harmonic average of the Simpson degrees, whose weights, the remeeting times `τ_i`, are
-positive (`coalescenceTime_spec`). -/
+/-- **The effective degree lies between the extreme Simpson degrees.** On a connected isothermal
+graph (weights `w_ij = w_ji ≥ 0` with `∑_j w_ij = 1` for every vertex `i`, whose edges of positive
+weight form a connected graph, so that there is a vertex), the effective degree
+`κ̃ = (∑_i τ_i) / ∑_i τ_i κ_i⁻¹` lies between the least and the greatest Simpson degree:
+`⨅ i, κ_i ≤ κ̃ ≤ ⨆ i, κ_i`. It is a weighted harmonic average of the Simpson degrees, whose
+weights, the remeeting times `τ_i`, are positive (`coalescenceTime_spec`).
+
+Source: B. Allen, G. Lippner and M. A. Nowak, "Evolutionary games on isothermal graphs",
+Nat. Commun. 10 (2019) 5107, Results, "Random isothermal graphs". -/
 theorem effectiveDegree_mem_Icc {W : Matrix V V ℝ} (hnonneg : ∀ i j, 0 ≤ W i j)
     (hsymm : W.IsSymm) (hrow : ∀ i, ∑ j, W i j = 1)
     (hconn : (SimpleGraph.fromRel fun i j => 0 < W i j).Connected) :
@@ -505,11 +518,16 @@ theorem effectiveDegree_mem_Icc {W : Matrix V V ℝ} (hnonneg : ∀ i j, 0 ≤ W
           mul_le_mul_of_nonneg_left ((one_le_div (hκ i)).mpr h1) (hτ i).le
       _ = simpsonDegree W i₁ * (remeetingTime W i * (simpsonDegree W i)⁻¹) := by ring
 
-/-- **Effective degree of an unweighted regular graph** (Allen, Lippner and Nowak 2019, Results,
-"Condition for success", after Eq. (3), and Fig. 2b). Let `G` be a connected `k`-regular simple
+/-- **Effective degree of an unweighted regular graph.** Let `G` be a connected `k`-regular simple
 graph on a finite vertex set, weighted isothermally: `w_ij = 1/k` when `i` and `j` are adjacent and
 `w_ij = 0` otherwise. Then every vertex has Simpson degree `κ_i = k`, and the effective degree is
-`κ̃ = k`. -/
+`κ̃ = k`. For `k ≥ 1` this weighting is isothermal, as in the source. For `k = 0` the graph is a
+single vertex with `W = 0`, which is not isothermal, and both equalities hold only by Lean's
+conventions `0⁻¹ = 0` and `x / 0 = 0`.
+
+Source: B. Allen, G. Lippner and M. A. Nowak, "Evolutionary games on isothermal graphs",
+Nat. Commun. 10 (2019) 5107, Results, "Condition for success", the text after Eq. (3), and
+Fig. 2b. -/
 theorem effectiveDegree_of_isRegularOfDegree (G : SimpleGraph V) [DecidableRel G.Adj] {k : ℕ}
     (hreg : G.IsRegularOfDegree k) (hconn : G.Connected) {W : Matrix V V ℝ}
     (hW : ∀ i j, W i j = if G.Adj i j then (k : ℝ)⁻¹ else 0) :
