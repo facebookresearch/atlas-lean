@@ -18,7 +18,7 @@ prerequisites and links it under the dependency sections below:
 
 ## Depends on
 
-- [History-dependent randomized policies and trajectory laws](history-dependent-randomized-policies-and-trajectory-laws.md)
+- [History-dependent randomized policies and trajectory laws](history-dependent-policies/history-dependent-randomized-policies-and-trajectory-laws.md)
 
 ## Proof depends on
 
