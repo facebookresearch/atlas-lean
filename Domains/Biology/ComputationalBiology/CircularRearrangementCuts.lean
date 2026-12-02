@@ -1136,4 +1136,175 @@ theorem card_cuts_eq_two_iff (α : hyperoctahedral n) :
     change cuts α.1 = cuts (inversion s ℓ h).1 at this
     rw [this, card_cuts_inversion s h hℓ hℓn]
 
+
+lemma sign_segPerm (s : ZMod n) {x p y : ℕ} {fx fy : Bool} (h : x + p + y ≤ n) (z : ZMod n) :
+    ((segPerm s x p y fx fy h).1 (z, false)).2 = bSign x p y fx fy (z - s).val := by
+  change (rot s (swapFun x p y fx fy (z + -s, false))).2 = _
+  simp [swapFun, sub_eq_add_neg]
+
+omit [NeZero n] in
+/-- Whether two positions keep the same relative orientation is a property of the coset. -/
+lemma sign_eq_iff_of_genome_eq {β γ : hyperoctahedral n}
+    (hq : (Quotient.mk _ β : Genome n) = Quotient.mk _ γ) (u v : ZMod n) :
+    (β.1 (u, false)).2 = (β.1 (v, false)).2 ↔ (γ.1 (u, false)).2 = (γ.1 (v, false)).2 := by
+  have hd : γ * β⁻¹ ∈ dihedral n := QuotientGroup.rightRel_apply.mp (Quotient.exact hq)
+  obtain ⟨g, hg⟩ := hd
+  have hγ : γ = dihedralHom n g * β := by rw [hg, inv_mul_cancel_right]
+  rw [hγ]
+  change _ ↔ (dihedralPerm n g (β.1 (u, false))).2 = (dihedralPerm n g (β.1 (v, false))).2
+  cases g <;> simp
+
+lemma cuts_transposition (s : ZMod n) {x y : ℕ} {fx fy : Bool} (h : x + 0 + y ≤ n) (hx : 0 < x)
+    (hy : 0 < y) (hxy : x + y < n) (hf : ¬(fx = true ∧ fy = true)) :
+    cuts (segPerm s x 0 y fx fy h).1 =
+      {s - 1, s + ((x - 1 : ℕ) : ZMod n), s + ((x + y - 1 : ℕ) : ZMod n)} := by
+  ext z
+  rw [mem_cuts_segPerm, mem_cuts_swapPerm_interchange h hx hy hxy, Finset.mem_insert,
+    Finset.mem_insert, Finset.mem_singleton, ← sub_val_eq_iff (by omega),
+    ← sub_val_eq_iff (by omega), sub_eq_add_neg s, ← natCast_pred_eq_neg_one,
+    ← sub_val_eq_iff (by omega)]
+  generalize (z - s).val = v
+  cases fx <;> cases fy <;> simp_all <;> omega
+
+lemma card_cuts_transposition (s : ZMod n) {x y : ℕ} {fx fy : Bool} (h : x + 0 + y ≤ n)
+    (hx : 0 < x) (hy : 0 < y) (hxy : x + y < n) (hf : ¬(fx = true ∧ fy = true)) :
+    (cuts (segPerm s x 0 y fx fy h).1).card = 3 := by
+  rw [cuts_transposition s h hx hy hxy hf, sub_eq_add_neg s, ← natCast_pred_eq_neg_one,
+    Finset.card_insert_of_notMem, Finset.card_pair]
+  · rw [Ne, add_natCast_inj (by omega) (by omega)]; omega
+  · rw [Finset.mem_insert, Finset.mem_singleton, add_natCast_inj (by omega) (by omega),
+      add_natCast_inj (by omega) (by omega)]
+    omega
+
+/-- A coset is a signed transposition if it is the coset of the exchange of two adjacent
+segments, at most one of them inverted, that leaves a third, nonempty segment in place. -/
+def IsSignedTransposition (α : hyperoctahedral n) : Prop :=
+  ∃ (s : ZMod n) (x y : ℕ) (fx fy : Bool) (h : x + 0 + y ≤ n), 0 < x ∧ 0 < y ∧ x + y < n ∧
+    ¬(fx = true ∧ fy = true) ∧
+      (Quotient.mk _ α : Genome n) = Quotient.mk _ (segPerm s x 0 y fx fy h)
+
+lemma natCast_sub_sub_one {b : ℕ} (hb : b < n) :
+    ((n - b - 1 : ℕ) : ZMod n) = -(b : ZMod n) - 1 := by
+  rw [Nat.cast_sub (by omega), Nat.cast_sub hb.le, ZMod.natCast_self, Nat.cast_one]; ring
+
+lemma transposition_of_cuts (i : ZMod n) {a b : ℕ} (ha : 0 < a) (hab : a < b) (hb : b < n)
+    (q : Genome n) (hq : genomeCuts q = {i, i + (a : ZMod n), i + (b : ZMod n)}) :
+    ∃ (s : ZMod n) (x y : ℕ) (fx fy : Bool) (h : x + 0 + y ≤ n), 0 < x ∧ 0 < y ∧ x + y < n ∧
+      ¬(fx = true ∧ fy = true) ∧ q = Quotient.mk _ (segPerm s x 0 y fx fy h) := by
+  classical
+  have h1 : a + 0 + (b - a) ≤ n := by omega
+  have h4 : (n - b) + 0 + a ≤ n := by omega
+  set T : Bool → Bool → hyperoctahedral n := fun fx fy => segPerm (i + 1) a 0 (b - a) fx fy h1
+  set T4 := segPerm (i + (b : ZMod n) + 1) (n - b) 0 a true false h4
+  -- the four cosets have cut set `{i, i + a, i + b}`
+  have hS : ∀ fx fy, ¬(fx = true ∧ fy = true) →
+      cuts (T fx fy).1 = {i, i + (a : ZMod n), i + (b : ZMod n)} := by
+    intro fx fy hf
+    rw [cuts_transposition _ h1 ha (by omega) (by omega) hf, add_sub_cancel_right,
+      Nat.cast_sub (by omega : 1 ≤ a), show a + (b - a) - 1 = b - 1 by omega,
+      Nat.cast_sub (by omega : 1 ≤ b), Nat.cast_one]
+    congr 2 <;> ring
+  have hS4 : cuts T4.1 = {i, i + (a : ZMod n), i + (b : ZMod n)} := by
+    rw [cuts_transposition _ h4 (by omega) ha (by omega) (by simp), add_sub_cancel_right,
+      show n - b - 1 = n - b - 1 from rfl, natCast_sub_sub_one hb,
+      show n - b + a - 1 = n - (b - a) - 1 by omega, natCast_sub_sub_one (by omega : b - a < n),
+      Nat.cast_sub hab.le]
+    ext z
+    simp only [Finset.mem_insert, Finset.mem_singleton]
+    constructor
+    · rintro (h | h | h) <;> [right; left; right] <;> [right; skip; left] <;> rw [h] <;> ring
+    · rintro (h | h | h) <;> [right; right; left] <;> [left; right; skip] <;> rw [h] <;> ring
+  -- their sign patterns at three positions tell them apart
+  have sT : ∀ fx fy z, ((T fx fy).1 (z, false)).2 = bSign a 0 (b - a) fx fy (z - (i + 1)).val :=
+    fun fx fy z => sign_segPerm _ h1 z
+  have v0 : (i + 1 - (i + 1)).val = 0 := by simp
+  have v1 : (i + 1 + (a : ZMod n) - (i + 1)).val = a := by
+    rw [add_sub_cancel_left, ZMod.val_cast_of_lt (by omega)]
+  have v2 : (i - (i + 1)).val = n - 1 := by
+    rw [sub_val_eq_iff (by omega), natCast_pred_eq_neg_one]; ring
+  have w0 : (i + 1 - (i + (b : ZMod n) + 1)).val = n - b := by
+    rw [sub_val_eq_iff (by omega), Nat.cast_sub hb.le, ZMod.natCast_self]; ring
+  have w1 : (i + 1 + (a : ZMod n) - (i + (b : ZMod n) + 1)).val = n - (b - a) := by
+    rw [sub_val_eq_iff (by omega), Nat.cast_sub (by omega), ZMod.natCast_self,
+      Nat.cast_sub hab.le]; ring
+  have w2 : (i - (i + (b : ZMod n) + 1)).val = n - b - 1 := by
+    rw [sub_val_eq_iff (by omega), natCast_sub_sub_one hb]; ring
+  have p1 := fun fx fy => sT fx fy (i + 1)
+  have p2 := fun fx fy => sT fx fy (i + 1 + (a : ZMod n))
+  have p3 := fun fx fy => sT fx fy i
+  rw [v0] at p1; rw [v1] at p2; rw [v2] at p3
+  have q1 := sign_segPerm (fx := true) (fy := false) (i + (b : ZMod n) + 1) h4 (i + 1)
+  have q2 := sign_segPerm (fx := true) (fy := false) (i + (b : ZMod n) + 1) h4
+    (i + 1 + (a : ZMod n))
+  have q3 := sign_segPerm (fx := true) (fy := false) (i + (b : ZMod n) + 1) h4 i
+  rw [w0] at q1; rw [w1] at q2; rw [w2] at q3
+  have r1 : ∀ fx fy, ((T fx fy).1 (i + 1, false)).2 = fx := fun fx fy => by
+    rw [p1]; simp only [bSign]; split_ifs <;> first | rfl | omega
+  have r2 : ∀ fx fy, ((T fx fy).1 (i + 1 + (a : ZMod n), false)).2 = fy := fun fx fy => by
+    rw [p2]; simp only [bSign]; split_ifs <;> first | rfl | omega
+  have r3 : ∀ fx fy, ((T fx fy).1 (i, false)).2 = false := fun fx fy => by
+    rw [p3]; simp only [bSign]; split_ifs <;> first | rfl | omega
+  have s1 : (T4.1 (i + 1, false)).2 = false := by
+    rw [q1]; simp only [bSign]; split_ifs <;> first | rfl | omega
+  have s2 : (T4.1 (i + 1 + (a : ZMod n), false)).2 = false := by
+    rw [q2]; simp only [bSign]; split_ifs <;> first | rfl | omega
+  have s3 : (T4.1 (i, false)).2 = true := by
+    rw [q3]; simp only [bSign]; split_ifs <;> first | rfl | omega
+  -- the fiber of `{i, i + a, i + b}` has four cosets
+  set S : Finset (ZMod n) := {i, i + (a : ZMod n), i + (b : ZMod n)}
+  have hcardS : S.card = 3 := by
+    rw [Finset.card_insert_of_notMem, Finset.card_pair]
+    · rw [Ne, add_right_inj, zmod_eq_iff, ZMod.val_cast_of_lt (by omega),
+        ZMod.val_cast_of_lt hb]; omega
+    · rw [Finset.mem_insert, Finset.mem_singleton]
+      intro h
+      rcases h with h | h
+      · have := congrArg ZMod.val (add_eq_left.mp h.symm)
+        rw [ZMod.val_cast_of_lt (by omega), ZMod.val_zero] at this; omega
+      · have := congrArg ZMod.val (add_eq_left.mp h.symm)
+        rw [ZMod.val_cast_of_lt hb, ZMod.val_zero] at this; omega
+  have hF : (univ.filter fun r : Genome n => genomeCuts r = S).card = 4 := by
+    have := genomeCount_eq_allCut n S
+    rw [hcardS, allCut_three, genomeCount, Nat.card_eq_fintype_card, Fintype.card_subtype] at this
+    exact this
+  set Q : Bool → Bool → Genome n := fun fx fy => Quotient.mk _ (T fx fy)
+  set Q4 : Genome n := Quotient.mk _ T4
+  have hne : ∀ {β γ : hyperoctahedral n} (u v : ZMod n),
+      (β.1 (u, false)).2 = (β.1 (v, false)).2 → (γ.1 (u, false)).2 ≠ (γ.1 (v, false)).2 →
+        (Quotient.mk _ β : Genome n) ≠ Quotient.mk _ γ :=
+    fun u v h1 h2 hq => h2 ((sign_eq_iff_of_genome_eq hq u v).1 h1)
+  have d12 : Q false false ≠ Q true false := hne (i + 1) i (by rw [r1, r3]) (by rw [r1, r3]; simp)
+  have d13 : Q false false ≠ Q false true := hne (i + 1) (i + 1 + (a : ZMod n))
+    (by rw [r1, r2]) (by rw [r1, r2]; simp)
+  have d14 : Q false false ≠ Q4 := hne (i + 1) i (by rw [r1, r3]) (by rw [s1, s3]; simp)
+  have d23 : Q true false ≠ Q false true := hne (i + 1 + (a : ZMod n)) i
+    (by rw [r2, r3]) (by rw [r2, r3]; simp)
+  have d24 : Q true false ≠ Q4 := hne (i + 1 + (a : ZMod n)) i (by rw [r2, r3])
+    (by rw [s2, s3]; simp)
+  have d34 : Q false true ≠ Q4 := hne (i + 1) i (by rw [r1, r3]) (by rw [s1, s3]; simp)
+  have hsub : ({Q false false, Q true false, Q false true, Q4} : Finset (Genome n)) ⊆
+      univ.filter fun r : Genome n => genomeCuts r = S := by
+    intro r hr
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hr
+    rw [Finset.mem_filter]
+    refine ⟨mem_univ _, ?_⟩
+    rcases hr with rfl | rfl | rfl | rfl
+    · exact hS false false (by simp)
+    · exact hS true false (by simp)
+    · exact hS false true (by simp)
+    · exact hS4
+  have hcard4 : ({Q false false, Q true false, Q false true, Q4} : Finset (Genome n)).card = 4 := by
+    rw [Finset.card_insert_of_notMem, Finset.card_insert_of_notMem, Finset.card_pair d34]
+    · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]; exact ⟨d23, d24⟩
+    · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]; exact ⟨d12, d13, d14⟩
+  have heq := Finset.eq_of_subset_of_card_le hsub (by rw [hF, hcard4])
+  have hqmem : q ∈ ({Q false false, Q true false, Q false true, Q4} : Finset (Genome n)) := by
+    rw [heq, Finset.mem_filter]; exact ⟨mem_univ _, hq⟩
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hqmem
+  rcases hqmem with h | h | h | h
+  · exact ⟨_, _, _, false, false, h1, ha, by omega, by omega, by simp, h⟩
+  · exact ⟨_, _, _, true, false, h1, ha, by omega, by omega, by simp, h⟩
+  · exact ⟨_, _, _, false, true, h1, ha, by omega, by omega, by simp, h⟩
+  · exact ⟨_, _, _, true, false, h4, by omega, ha, by omega, by simp, h⟩
+
 end Domains.Biology.ComputationalBiology.CircularRearrangementCuts
