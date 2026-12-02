@@ -15,8 +15,6 @@ import Mathlib.Tactic.NormNum
 open MathlibExt.Analysis.Fourier.DiscreteTimeFourier
 open scoped lp
 
-private instance : Fact (0 < (1 : ℝ)) := ⟨zero_lt_one⟩
-
 private noncomputable def impulse : ℓ¹(ℤ, ℂ) := lp.single 1 2 (3 + Complex.I)
 
 -- Positive time index contributes at the negative Fourier coefficient, not the positive one.
