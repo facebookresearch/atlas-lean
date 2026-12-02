@@ -56,10 +56,8 @@ theorem midpointMedian_nonneg {s : Multiset ℝ} (h : ∀ x ∈ s, 0 ≤ x) : 0 
   rw [midpointMedian_eq_sorted]
   exact div_nonneg (add_nonneg (hm _) (hm _)) (by norm_num)
 
-/-- **The midpoint median is positively homogeneous.** For every finite real multiset `s` and
-every real `c ≥ 0`, multiplying every observation by `c` multiplies the midpoint median by `c`:
-`midpointMedian (s.map (c * ·)) = c * midpointMedian s`, including when `s` is empty. -/
-theorem midpointMedian_map_mul {c : ℝ} (hc : 0 ≤ c) (s : Multiset ℝ) :
+/-- Multiplying every observation by `c ≥ 0` multiplies the midpoint median by `c`. -/
+private theorem midpointMedian_map_mul_of_nonneg {c : ℝ} (hc : 0 ≤ c) (s : Multiset ℝ) :
     (s.map (c * ·)).midpointMedian = c * s.midpointMedian := by
   rcases hc.eq_or_lt with rfl | hc
   · have h (n : ℕ) : ((s.map (0 * ·)).sort (· ≤ ·))[n]?.getD 0 = 0 := by
@@ -77,21 +75,49 @@ theorem midpointMedian_map_mul {c : ℝ} (hc : 0 ≤ c) (s : Multiset ℝ) :
     simp only [midpointMedian_eq_sorted, ← hsort, List.length_map, List.getElem?_map, hget]
     ring
 
-/-- **A sample of positive observations has a positive midpoint median.** If the finite real
-multiset `s` is nonempty and every observation in it is positive, then its midpoint median is
-positive. -/
-theorem midpointMedian_pos {s : Multiset ℝ} (hs : s ≠ 0) (h : ∀ x ∈ s, 0 < x) :
-    0 < midpointMedian s := by
-  have hlen : 0 < (s.sort (· ≤ ·)).length := by
-    rw [Multiset.length_sort]
-    exact Multiset.card_pos.2 hs
-  have hm (n : ℕ) (hn : n < (s.sort (· ≤ ·)).length) : 0 < (s.sort (· ≤ ·))[n]?.getD 0 := by
-    rw [List.getElem?_eq_getElem hn, Option.getD_some]
-    exact h _ ((Multiset.mem_sort _).mp (List.getElem_mem hn))
-  have h1 := hm (((s.sort (· ≤ ·)).length - 1) / 2) (by omega)
-  have h2 := hm ((s.sort (· ≤ ·)).length / 2) (by omega)
+/-- **The midpoint median is odd.** For every finite real multiset `s`, negating every
+observation negates the midpoint median: `midpointMedian (s.map (- ·)) = - midpointMedian s`,
+including when `s` is empty. -/
+theorem midpointMedian_map_neg (s : Multiset ℝ) :
+    (s.map (- ·)).midpointMedian = - s.midpointMedian := by
+  have hsort : (s.map (- ·)).sort (· ≤ ·) = ((s.sort (· ≤ ·)).map (- ·)).reverse := by
+    refine List.Perm.eq_of_pairwise' (r := (· ≤ ·)) ((s.map (- ·)).pairwise_sort _) ?_ ?_
+    · rw [List.pairwise_reverse, List.pairwise_map]
+      exact (s.pairwise_sort _).imp fun h => neg_le_neg h
+    · rw [← Multiset.coe_eq_coe, Multiset.sort_eq, Multiset.coe_reverse, ← Multiset.map_coe,
+        Multiset.sort_eq]
+  have hget (o : Option ℝ) : (o.map (- ·)).getD 0 = - o.getD 0 := by
+    cases o <;> simp
   simp only [midpointMedian_eq_sorted]
-  linarith
+  rw [hsort]
+  set xs := s.sort (· ≤ ·) with hxs
+  rcases Nat.eq_zero_or_pos xs.length with h0 | hpos
+  · simp [List.length_eq_zero_iff.1 h0]
+  · simp only [List.length_reverse, List.length_map]
+    rw [List.getElem?_reverse (by simp only [List.length_map]; omega),
+      List.getElem?_reverse (by simp only [List.length_map]; omega)]
+    simp only [List.length_map, List.getElem?_map, hget]
+    have e1 : xs.length - 1 - (xs.length - 1) / 2 = xs.length / 2 := by omega
+    have e2 : xs.length - 1 - xs.length / 2 = (xs.length - 1) / 2 := by omega
+    rw [e1, e2]
+    ring
+
+/-- **The midpoint median is homogeneous.** For every finite real multiset `s` and every real
+`c`, multiplying every observation by `c` multiplies the midpoint median by `c`:
+`midpointMedian (s.map (c * ·)) = c * midpointMedian s`, including when `s` is empty. For
+`c < 0` the order of the observations is reversed, and the two middle values swap. -/
+theorem midpointMedian_map_mul (c : ℝ) (s : Multiset ℝ) :
+    (s.map (c * ·)).midpointMedian = c * s.midpointMedian := by
+  rcases le_or_gt 0 c with hc | hc
+  · exact midpointMedian_map_mul_of_nonneg hc s
+  · have hmap : s.map (c * ·) = (s.map ((-c) * ·)).map (- ·) := by
+      rw [Multiset.map_map]
+      congr 1
+      funext x
+      simp only [Function.comp_apply]
+      ring
+    rw [hmap, midpointMedian_map_neg, midpointMedian_map_mul_of_nonneg (by linarith)]
+    ring
 
 /-- **The midpoint median lies between two levels that split the sample.** Let `s` be a finite
 real multiset of size `n` and let `a, b` be reals. If fewer than half of the observations are at
@@ -159,5 +185,20 @@ theorem midpointMedian_mem_Ioc {s : Multiset ℝ} {a b : ℝ}
   rw [midpointMedian_eq_sorted, ← hxs, List.getElem?_eq_getElem (by omega),
     List.getElem?_eq_getElem (by omega), Option.getD_some, Option.getD_some]
   constructor <;> linarith
+
+/-- **A sample that is mostly positive has a positive midpoint median.** If fewer than half of
+the observations of the finite real multiset `s` are at most `0` (`2 · #{x ∈ s | x ≤ 0} < n`
+for the size `n` of `s`, counting repetitions), in particular if `s` is nonempty and all its
+observations are positive, then the midpoint median of `s` is positive. -/
+theorem midpointMedian_pos {s : Multiset ℝ}
+    (h : 2 * (s.filter (· ≤ 0)).card < Multiset.card s) : 0 < midpointMedian s := by
+  have hne : s ≠ 0 := by
+    rintro rfl
+    simp at h
+  obtain ⟨b, hb, hmax⟩ := s.toFinset.exists_max_image id (Multiset.toFinset_nonempty.2 hne)
+  have hall : s.filter (· ≤ b) = s :=
+    Multiset.filter_eq_self.2 fun x hx => hmax x (Multiset.mem_toFinset.2 hx)
+  have hcard : 0 < Multiset.card s := Multiset.card_pos.2 hne
+  exact (midpointMedian_mem_Ioc h (by rw [hall]; omega)).1
 
 end Multiset
