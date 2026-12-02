@@ -147,11 +147,12 @@ private theorem squareWord_position_diverges :
   have hpos (n : ℕ) : letterPosition squareWord true (n + 1) = n ^ 2 := by
     rw [letterPosition_succ]
     symm
+    have hInf := bothLettersInfinite_iff.mp squareWord_infinite true
     refine Nat.eq_nth_of_strictMonoOn_of_mapsTo_of_surjOn (fun k : ℕ => k ^ 2) ?_ ?_
-      (strictMono_sq.strictMonoOn _) (fun hf => ((bothLettersInfinite_iff.mp squareWord_infinite true) hf).elim)
+      (strictMono_sq.strictMonoOn _) (fun hf => (hInf hf).elim)
     · intro k hk
       have heq : k.sqrt ^ 2 = k := by simpa [squareWord] using hk
-      exact ⟨k.sqrt, fun hf => ((bothLettersInfinite_iff.mp squareWord_infinite true) hf).elim, heq⟩
+      exact ⟨k.sqrt, fun hf => (hInf hf).elim, heq⟩
     · intro k _
       change squareWord (k ^ 2) = true
       simp [squareWord]
