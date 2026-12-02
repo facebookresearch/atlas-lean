@@ -143,7 +143,6 @@ public theorem_wanted robin_inequality_two_pow_mul_odd_and_twentyOne_free :
     ∀ n : ℕ, 5040 < n → (∀ p : ℕ, p.Prime → ¬ p ^ 21 ∣ n) →
       (ArithmeticFunction.sigma 1 n : ℝ) < exp eulerMascheroniConstant * n * log (log n)
 
-
 /-- **Lower bound for the derivative $H'(x)$.** With $H$ the real extension of the harmonic numbers
 and $\log$ the natural logarithm, every real $x \ge 4$ satisfies
 $$H'(x) > \frac{H(x) \log H(x)}{x^2}.$$

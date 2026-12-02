@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/HarmonicExtensionNatCast.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "82bd70e150476391ca93fafeaf1f16e1b45862b81ce165f63c22d2a1057266ef", "rationale": "Move the definition `harmonicExtension` unchanged and prove `harmonicExtension_natCast` from WantedExt/NumberTheory/RobinKanekoLagariasWanted.lean, preserving both docstrings and the theorem statement. Also: Expose the integral formula through a public equality used by the logarithmic bounds."}
-  ]
-}
