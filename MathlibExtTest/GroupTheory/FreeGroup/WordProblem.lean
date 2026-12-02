@@ -35,4 +35,4 @@ example : FreeGroup.mk ([(0, true), (0, true)] : List (Fin 1 × Bool)) ≠ 1 := 
   exact (by decide : reduce ([(0, true), (0, true)] : List (Fin 1 × Bool)) ≠ []) hempty
 
 example : WordProblemSolvable (MonoidHom.id (FreeGroup (Fin 2))) :=
-  word_problem_solvable_id 2
+  MetaMathlibExt.word_problem_solvable_id 2

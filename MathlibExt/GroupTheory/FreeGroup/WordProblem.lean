@@ -27,9 +27,9 @@ represents the identity precisely when its reduced form is empty.
 [loeh]: https://loeh.app.uni-regensburg.de/teaching/ggt_ss22/lecture_notes.pdf
 -/
 
-namespace FreeGroup
+namespace MetaMathlibExt
 
-open MathlibExt.GroupTheory.WordProblemSolvableShared
+open FreeGroup MathlibExt.GroupTheory.WordProblemSolvableShared
 
 private abbrev Letter (n : ℕ) := Fin n × Bool
 
@@ -77,4 +77,4 @@ public theorem word_problem_solvable_id (n : ℕ) :
   exact hempty.computablePred.of_eq fun w => by
     rw [List.length_eq_zero_iff, MonoidHom.id_apply, ← toWord_eq_nil_iff, toWord_mk]
 
-end FreeGroup
+end MetaMathlibExt
