@@ -31,13 +31,15 @@ location `k` when it matches `g` at offset `k` (`Cslib.Algorithms.Lean.StringMat
      in which some string `r` with `|r| > 2ℓ - 2` occurs at two different locations, then every
      shortest common superstring of `S` is strictly shorter than `g₀`.
 
-  The bound `2ℓ - 2` is compared in `ℤ`, so for `ℓ = 0` the first clause covers every string `r`.
+  The bound `2ℓ - 2` is compared in `ℤ`, so for `ℓ = 0` both clauses cover every string `r`, the
+  empty one included.
 
 ## Implementation notes
 
-The proof is the source's: when `r = x y z`, with `|x| = |z| = ℓ - 1` and `|y| ≥ 1`, occurs in a
-common superstring `g` at locations `i < j`, deleting the `y` of the occurrence at `j` leaves a
-shorter common superstring. A read overlapping the deleted `y` lies within that occurrence of `r`,
+The proof is the source's: for `ℓ ≥ 1`, when `r = x y z`, with `|x| = |z| = ℓ - 1` and `|y| ≥ 1`,
+occurs in a common superstring `g` at locations `i < j`, deleting the `y` of the occurrence at `j`
+leaves a shorter common superstring (for `ℓ = 0` every read is empty, and the empty string is a
+shorter common superstring). A read overlapping the deleted `y` lies within that occurrence of `r`,
 as the window of `r` of length `ℓ` at some offset `o`. The source then reads it off the occurrence
 at `i`, which the deletion leaves whole when the two occurrences do not overlap. In general `r` has
 period `d = j - i` when `d < |r|`, so the same window occurs in `r` at an offset `o' ≤ o` with
@@ -196,7 +198,8 @@ shorter than.
    `|r| > 2ℓ - 2` occurs at two different locations, then every shortest common superstring of `S`
    is strictly shorter than `g₀`.
 
-The bound `2ℓ - 2` is compared in `ℤ`, so for `ℓ = 0` the first clause covers every string `r`.
+The bound `2ℓ - 2` is compared in `ℤ`, so for `ℓ = 0` both clauses cover every string `r`, the
+empty one included.
 
 Source: P. Medvedev, "Modeling Biological Problems in Computer Science: A Case Study in Genome
 Assembly", arXiv:1706.05429v2 (2018), Section 6, Theorem 1 and its proof. -/
