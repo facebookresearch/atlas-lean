@@ -56,7 +56,7 @@ example : encrypt g₅ (g₅ ^ 3) (g₅ ^ 2) (2 : ZMod 5) * encrypt g₅ (g₅ ^
     encrypt g₅ (g₅ ^ 3) (g₅ ^ 2 * g₅ ^ 4) (2 + 4 : ZMod 5) :=
   (multiplicative_homomorphism g₅ g₅_pow).1 _ (by decide) _ _ _ _
 
--- The randomness adds up to `6 = 1` in `ZMod 5`, and `(g₅ ^ 3) * g₅ ^ 2 * g₅ ^ 4 = g₅ ^ 9 = g₅ ^ 4`.
+-- The randomness adds up to `6 = 1` in `ZMod 5`, and `g₅ ^ 3 * g₅ ^ 2 * g₅ ^ 4 = g₅ ^ 9 = g₅ ^ 4`.
 example : encrypt g₅ (g₅ ^ 3) (g₅ ^ 2) (2 : ZMod 5) * encrypt g₅ (g₅ ^ 3) (g₅ ^ 4) (4 : ZMod 5) =
     (g₅, g₅ ^ 4) := by
   decide
