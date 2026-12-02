@@ -138,4 +138,29 @@ example : ¬ Nonempty (FiniteChaseSequence {ind} start) := not_nonempty_finiteCh
 
 example : infiniteChaseSequence.result.Infinite := infinite_result
 
+/-- Each transition of the growing chain remains legal when there is a second dependency. -/
+example (i : ℕ) : Step {ind, self₀} (chain i) (chain (i + 1)) := by
+  obtain ⟨σ, hσ, ū, happ, heq⟩ := infiniteChaseSequence.step i
+  exact ⟨σ, Or.inl hσ, ū, happ, heq⟩
+
+private theorem self₀_ne_ind : self₀ ≠ ind := by
+  intro h
+  have heq := congrArg (fun σ : IND schema => (0 : Fin 2) ∈ Set.range σ.lhs) h
+  have hz : (0 : Fin 2) ∈ Set.range self₀.lhs := ⟨⟨0, Nat.one_pos⟩, rfl⟩
+  obtain ⟨i, hi⟩ := heq.mp hz
+  exact (by decide : (1 : Fin 2) ≠ 0) hi
+
+/-- Every step can be legal while a dependency at a later stage is starved forever. -/
+example : ¬ ∃ s : InfiniteChaseSequence {ind, self₀} start, s.sets = chain := by
+  rintro ⟨s, hs⟩
+  let t : schema.Attr self₀.source → Term schema Bool Empty := (atom 1).2
+  have hmem : ⟨self₀.source, t⟩ ∈ s.sets 1 := hs ▸ atom_mem_chain le_rfl
+  obtain ⟨j, -, hj⟩ := s.fair 1 self₀ (Or.inr rfl) t hmem
+  rw [hs, newAtom_self₀ t] at hj
+  obtain ⟨k, -, hk⟩ := hj
+  have hh := congrFun (mk_eq_mk_iff.mp hk) (1 : Fin 2)
+  cases k with
+  | zero => exact nomatch hh
+  | succ k => exact self₀_ne_ind (Term.fresh.inj hh).1
+
 end Cslib.Databases.INDChase.Tests
