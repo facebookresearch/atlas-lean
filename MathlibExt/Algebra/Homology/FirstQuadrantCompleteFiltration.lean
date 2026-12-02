@@ -54,18 +54,29 @@ noncomputable def horizontalCompleteFilteredTotalToTotal (i : EInt) :
 /-- Every completed stage inclusion is monic in the canonical diagram. -/
 instance horizontalCompleteFilteredTotalToTotal_mono (i : EInt) :
     Mono (horizontalCompleteFilteredTotalToTotal K i) := by
+  dsimp only [horizontalCompleteFilteredTotalToTotal]
   induction i using WithBotTop.rec with
   | bot =>
-      change Mono (0 : (0 : ChainComplex C ℕ) ⟶ K.total (ComplexShape.down ℕ))
-      infer_instance
+      have hz : IsZero (K.partialTotalEIntFiltration.obj (⊥ : EInt)) := by
+        rw [K.partialTotalEIntFiltration_obj_bot]
+        exact isZero_zero _
+      exact hz.mono _
   | top =>
-      change Mono (𝟙 (K.total (ComplexShape.down ℕ)))
+      have hid : homOfLE (show (⊤ : EInt) ≤ ⊤ from le_top) = 𝟙 (⊤ : EInt) :=
+        Subsingleton.elim _ _
+      rw [hid, Functor.map_id]
       infer_instance
   | coe a =>
       by_cases ha : 0 ≤ a
-      · change Mono (CategoryTheory.Functor.nonnegativeIntToTopMap K.partialTotalFunctor
-          (K.total (ComplexShape.down ℕ)) K.partialTotalToTotal a)
-        rw [CategoryTheory.Functor.nonnegativeIntToTopMap_of_nonneg _ _ _ a ha]
+      · have hmap : K.partialTotalEIntFiltration.map
+            (homOfLE (show (a : EInt) ≤ ⊤ from le_top)) =
+              CategoryTheory.Functor.nonnegativeIntToTopMap K.partialTotalFunctor
+                (K.total (ComplexShape.down ℕ)) K.partialTotalToTotal a := by
+          simpa only [partialTotalEIntFiltration] using
+            CategoryTheory.Functor.nonnegativeEIntExtension_map_to_top
+              K.partialTotalFunctor (K.total (ComplexShape.down ℕ)) K.partialTotalToTotal a
+        rw [hmap, CategoryTheory.Functor.nonnegativeIntToTopMap_of_nonneg _ _ _ a ha,
+          K.partialTotalToTotal_app]
         infer_instance
       · have hz := CategoryTheory.Functor.isZero_nonnegativeIntObj_of_neg
           K.partialTotalFunctor a (by omega)
@@ -158,7 +169,27 @@ theorem horizontalCompleteFiltrationSpectralObject_δ
           (CochainComplex.mappingConeCompTriangle
             ((horizontalCompleteFiltrationCochainDiagram K).map f)
             ((horizontalCompleteFiltrationCochainDiagram K).map g))) n n' h := by
-  rfl
+  let G := horizontalCompleteFiltrationCochainDiagram K
+  let S := HomotopyCategory.spectralObjectMappingCone C
+  have hδ : (S.precomp G).δ f g =
+      ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).mapTriangle.obj
+        (CochainComplex.mappingConeCompTriangle (G.map f) (G.map g))).mor₃ := by
+    simp [S, Triangulated.SpectralObject.δ, Triangulated.SpectralObject.precomp,
+      HomotopyCategory.spectralObjectMappingCone, Functor.mapComposableArrows,
+      Functor.mapComposableArrowsObjMk₁Iso, ComposableArrows.isoMk₁,
+      ComposableArrows.Precomp.obj, ComposableArrows.Precomp.map,
+      HomotopyCategory.composableArrowsFunctor, CochainComplex.mappingCone.map_id]
+  have hδ' : K.partialTotalHomotopySpectralObject.δ f g =
+      ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).mapTriangle.obj
+        (CochainComplex.mappingConeCompTriangle
+          ((horizontalCompleteFiltrationCochainDiagram K).map f)
+          ((horizontalCompleteFiltrationCochainDiagram K).map g))).mor₃ := by
+    simpa only [S, G, partialTotalHomotopySpectralObject, partialTotalCochainFiltration,
+      horizontalCompleteFiltrationCochainDiagram] using hδ
+  dsimp only [partialTotalSpectralObject]
+  rw [Triangulated.SpectralObject.mapHomologicalFunctor_δ]
+  dsimp only [Functor.homologySequenceδ, Triangulated.SpectralObject.triangle]
+  rw [hδ']
 
 end HomologicalComplex₂
 
