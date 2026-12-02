@@ -23,4 +23,4 @@ the first aiming at a local error $\epsilon$ per step, the second at an error $\
 
 ## Sources
 
-- T. A. Driscoll and R. J. Braun, *Fundamentals of Numerical Computation*, online edition, Section 6.5, "Adaptive Runge–Kutta": Section 6.5.1 (the estimate (6.5.1), the predictions (6.5.3) and (6.5.4), Algorithm 6.5.1) and Section 6.5.2 (embedded formulas and the Bogacki–Shampine table (6.5.5)). <https://fncbook.com/adaptive-rk>
+- T. A. Driscoll and R. J. Braun, *Fundamentals of Numerical Computation*, online edition, Section 6.5, "Adaptive Runge–Kutta": Section 6.5.1 (the estimate (6.5.1), the predictions (6.5.3) and (6.5.4), Algorithm 6.5.1, whose step 2 adopts $\tilde u_{i+1}$ when the error is small enough) and Section 6.5.2 (embedded formulas and the Bogacki–Shampine table (6.5.5)). <https://fncbook.com/adaptive-rk>

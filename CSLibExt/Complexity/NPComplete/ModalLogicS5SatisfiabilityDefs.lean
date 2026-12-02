@@ -1,0 +1,105 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
+# MODAL LOGIC S5-SATISFIABILITY: definitions
+
+Source:
+M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
+Theory of NP-Completeness*, W. H. Freeman (1979), problem [LO13] MODAL LOGIC
+S5-SATISFIABILITY;
+R. E. Ladner, "The computational complexity of provability in systems of modal
+propositional logic", SIAM Journal on Computing 6 (1977), 467-480,
+doi:10.1137/0206033.
+-/
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Logics.Modal.Kripke
+
+/-!
+# MODAL LOGIC S5-SATISFIABILITY: definitions
+
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.ModalLogicS5SatisfiabilityWanted` uses, moved here from that module
+so that its proof can import them from `CSLibExt`.
+
+INSTANCE: a set `U` of variables and a modal formula `A` over `U`, built from the variables
+with `∧`, `¬` and the necessity operator `□`. QUESTION: is `A` S5-satisfiable, that is, true at
+some world of a Kripke model whose accessibility relation is an equivalence relation?
+
+The variables are `u₀, ..., u_{n-1}`. The formula is written in postfix (reverse Polish)
+notation as a list of tokens: `0` is `∧` (binary), `1` is `¬`, `2` is `□` (unary), and `k + 3`
+is the variable `uₖ`. `parse` reads the tokens with a stack into the repository's modal
+formulas `Cslib.Modal.Formula ℕ`, with `∧` and `¬` as `Formula.and` and `Formula.neg`; a
+token list is a formula exactly when `parse` returns one. Satisfaction is
+`Cslib.Modal.KripkeModel.Satisfies`, and the models of S5 are those whose relation is an
+`Equivalence`, as in `Cslib.Modal.satisfiable_S5`.
+
+Ladner proves that non-provability in S5 is NP-complete; by the completeness of S5 for
+equivalence models, `A` is S5-satisfiable exactly when `¬A` is not S5-provable.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+Source:
+M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
+Theory of NP-Completeness*, W. H. Freeman (1979), problem [LO13] MODAL LOGIC
+S5-SATISFIABILITY;
+R. E. Ladner, "The computational complexity of provability in systems of modal
+propositional logic", SIAM Journal on Computing 6 (1977), 467-480,
+doi:10.1137/0206033.
+-/
+
+@[expose] public section
+
+namespace MetaMathlibExt.Complexity.NPComplete.ModalLogicS5Satisfiability
+
+open Cslib.Modal
+
+/-- An instance: a number `n` and a raw list of natural tokens, read as the postfix token list
+of a formula over `n` variables. A token list may be empty or fail to parse; which formula it
+represents is defined only when parsing succeeds. Successful parsing and the variable bound `n`
+are part of `WellFormed`. -/
+abbrev ModalLogicS5SatisfiabilityInstance := ℕ × List ℕ
+
+/-- Read a postfix token list onto a stack of formulas: `0` pops `ψ` and `φ` and pushes
+`φ ∧ ψ`, `1` pops `φ` and pushes `¬φ`, `2` pops `φ` and pushes `□φ`, and `k + 3` pushes the
+variable `uₖ`. The result is the single formula left on the stack, or `none` when a token
+lacks its operands or more than one formula is left. -/
+def parse : List ℕ → List (Formula ℕ) → Option (Formula ℕ)
+  | [], [φ] => some φ
+  | [], _ => none
+  | 0 :: rest, ψ :: φ :: stack => parse rest (Formula.and φ ψ :: stack)
+  | 1 :: rest, φ :: stack => parse rest (Formula.neg φ :: stack)
+  | 2 :: rest, φ :: stack => parse rest (Formula.box φ :: stack)
+  | (k + 3) :: rest, stack => parse rest (Formula.atom k :: stack)
+  | _ :: _, _ => none
+
+/-- Well-formedness of an instance: the tokens form a formula, and every variable token names
+one of the `n` variables. -/
+def WellFormed (i : ModalLogicS5SatisfiabilityInstance) : Prop :=
+  (parse i.2 []).isSome ∧ ∀ t ∈ i.2, 3 ≤ t → t - 3 < i.1
+
+/-- The formula is true at some world of a Kripke model whose relation is an equivalence. -/
+def ModalLogicS5SatisfiabilityFeasible (i : ModalLogicS5SatisfiabilityInstance) : Prop :=
+  ∃ φ, parse i.2 [] = some φ ∧
+    ∃ (W : Type) (M : KripkeModel W ℕ) (w : W), Equivalence M.rel ∧ M.Satisfies w φ
+
+open Classical in
+/-- MODAL LOGIC S5-SATISFIABILITY as a decision problem over bitstrings. -/
+noncomputable def modalLogicS5SatisfiabilityDec :
+    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
+  match MetaMathlibExt.BitstringEncoding.bitDecode
+      (α := ModalLogicS5SatisfiabilityInstance) x with
+  | some i => decide (WellFormed i ∧ ModalLogicS5SatisfiabilityFeasible i)
+  | none => false
+
+end MetaMathlibExt.Complexity.NPComplete.ModalLogicS5Satisfiability

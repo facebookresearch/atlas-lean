@@ -81,8 +81,8 @@ lemma symplecticEulerMatrix_det {m k h : ℝ} (hm : m ≠ 0) :
   field_simp
   ring
 
-/-- The explicit Euler matrix has determinant `1 + h^2 * k / m`: it
-expands phase volume whenever `h^2 * k / m > 0`. -/
+/-- For every real `m ≠ 0`, `k`, `h`, the explicit Euler matrix has determinant
+`1 + h^2 * k / m`: it expands phase volume whenever `h^2 * k / m > 0`. -/
 lemma explicitEulerMatrix_det {m k h : ℝ} (hm : m ≠ 0) :
     (explicitEulerMatrix m k h).det = 1 + h ^ 2 * k / m := by
   simp [explicitEulerMatrix, Matrix.det_fin_two, Matrix.of_apply]
