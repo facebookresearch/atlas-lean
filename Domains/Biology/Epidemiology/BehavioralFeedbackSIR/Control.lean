@@ -74,11 +74,12 @@ some time `t ≥ 0` (`invariant_of_motion_and_peak`). -/
 def unsafeRegion (b : ℝ → ℝ) (a γ ybar : ℝ) : Set (ℝ × ℝ) :=
   capacityRegion ybar \ safeRegion b a γ ybar
 
-/-- **Susceptible fraction on the capacity line at the same level of the invariant, in the
-behavioral-feedback SIR model.** For a capacity `ȳ` (the argument `ybar`) and a state `(x, y)`,
-`h(x, y)` is the value at `ψ(x, y)` of `Function.invFunOn` of `ψ(·, ȳ)` on `(x̄, 1 - ȳ]`, where
-`ψ = invariant b a γ` and `x̄ = susceptibleAtThreshold b a γ ybar`: a point `h` of `(x̄, 1 - ȳ]`
-with `ψ(h, ȳ) = ψ(x, y)` whenever one exists (an unspecified real number otherwise). When
+/-- **Susceptible fraction `h` on the capacity line of the behavioral-feedback SIR model.** For a
+capacity `ȳ` (the argument `ybar`) and a state `(x, y)`, `h(x, y)` is the susceptible fraction
+on the capacity line `y = ȳ` at the same level of the invariant: the value at `ψ(x, y)` of
+`Function.invFunOn` of `ψ(·, ȳ)` on `(x̄, 1 - ȳ]`, where `ψ = invariant b a γ` and
+`x̄ = susceptibleAtThreshold b a γ ybar`, that is a point `h` of `(x̄, 1 - ȳ]` with
+`ψ(h, ȳ) = ψ(x, y)` whenever one exists (an unspecified real number otherwise). When
 `γ > 0`, `a ≥ 0`, `b` is positive, differentiable and non-decreasing on `[0, 1]`, `ȳ ∈ (0, 1)`
 and `R(1 - ȳ, ȳ) > 1`, every solution of the model starting in the simplex at a state
 `(x(0), y(0))` of `D⁺_ȳ` first reaches `y = ȳ` with `x = h(x(0), y(0))`, and
