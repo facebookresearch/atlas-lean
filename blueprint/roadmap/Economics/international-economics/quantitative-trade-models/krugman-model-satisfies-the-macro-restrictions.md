@@ -1,12 +1,14 @@
 # The Krugman model satisfies the macro-level restrictions
 
 The *Krugman economy* is the special case of a [quantitative trade model](quantitative-trade-model.md) with:
+
 - monopolistic competition with free entry;
 - one technique ($\underline t = \bar t = 1$);
 - no fixed exporting costs;
 - a degenerate distribution of unit labor requirements: every firm of country $i$ has $\alpha_{ij} = \alpha_i > 0$ for every destination $j$.
 
 All $\tau_{ij}$ are finite, and the equilibrium relations are as follows.
+
 - **Prices and demand.** A firm of $i$ charges $p_{ij} = \kappa w_i\tau_{ij}\alpha_i$ in $j$, with $\kappa = \sigma/(\sigma - 1)$. Every country is served by every other, so
 
     $$P_j^{1-\sigma} = \sum_iN_i(\kappa w_i\tau_{ij}\alpha_i)^{1-\sigma}, \qquad X_{ij} = N_i\Bigl(\frac{\kappa w_i\tau_{ij}\alpha_i}{P_j}\Bigr)^{1-\sigma}Y_j.$$
