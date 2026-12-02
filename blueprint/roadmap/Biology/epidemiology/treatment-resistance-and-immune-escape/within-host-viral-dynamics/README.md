@@ -5,6 +5,7 @@ Ordinary differential equation models of a virus spreading among target cells in
 - [Basic viral dynamics model and its within-host basic reproductive number](basic-viral-dynamics-model-and-its-reproductive-number.md)
 - [Viral load decay under fully suppressive therapy](viral-load-decay-under-fully-suppressive-therapy.md)
 - [Net decay rate of the latent reservoir under suppressive therapy](net-decay-rate-of-the-latent-reservoir.md)
+- [Within-host and pathogen-specific models](within-host-and-pathogen-specific-models/README.md)
 - [Global stability of the target-cell model by the Li–Muldowney criterion](global-stability-of-the-target-cell-model-by-the-li-muldowney-criterion.md)
 - [SARS-CoV-2 within-host model with cytokine-mediated immunity](sars-cov-2-within-host-model-with-cytokine-mediated-immunity.md)
 - [Acute target-cell-limited infection](acute-target-cell-limited-infection/README.md)

@@ -4,3 +4,5 @@ Imposing that an ODE model of a biochemical network starts at steady state requi
 
 - [Acyclic steady-state graphs give explicit nonnegative steady states](acyclic-steady-state-graphs-give-explicit-nonnegative-steady-states.md)
 - [Linear elimination of steady-state variables](linear-elimination-of-steady-state-variables/README.md)
+- [Tropical equilibration of reaction networks](tropical-equilibration-of-reaction-networks/README.md)
+- [Tropical reduction of biochemical networks](tropical-reduction-of-biochemical-networks/README.md)
