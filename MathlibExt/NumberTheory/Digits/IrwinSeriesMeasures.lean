@@ -18,6 +18,11 @@ public import MathlibExt.NumberTheory.Digits.OrdinaryMomentRecurrence
 
 This module defines Irwin sums, digit-string measures, and their ordinary and complementary
 moments. It gives the digit count of zero and the value and Dirac mass of the empty string.
+
+## References
+
+* Jean-François Burnol, *Measures for the Summation of Irwin Series*, INTEGERS 26 (2026),
+  Article A11, Section 4, Definition 1 and the definition of ordinary moments before Corollary 1.
 -/
 
 namespace MetaMathlibExt
@@ -250,6 +255,24 @@ Source: Jean-François Burnol,
 Lemma 2. -/
 public def affineScaleSet (b l : ℕ) (x : ℝ) (U : Set ℝ) : Set ℝ :=
   (fun y : ℝ => (b : ℝ) ^ l * y - (b : ℝ) ^ l * x) '' U
+
+/-- **Finiteness from summable digit-string weights.** For a base $b$ and a digit $d < b$,
+the Irwin measure $\mu_k$ is finite if the real weights of the strings with exactly $k$
+occurrences of $d$ are summable. -/
+public theorem isFiniteMeasure_irwinMeasure_of_summable (b d k : ℕ) (hd : d < b)
+    (h : Summable (fun X : {X : List (Fin b) // X.count ⟨d, hd⟩ = k} =>
+      (stringWeight b X.1).toReal)) : IsFiniteMeasure (irwinMeasure b d k hd) := by
+  refine ⟨?_⟩
+  rw [irwinMeasure, Measure.sum_apply _ MeasurableSet.univ]
+  simp only [stringAtom, smul_apply, Measure.dirac_apply_of_mem (mem_univ _), smul_eq_mul, mul_one]
+  simpa only [stringWeight, ENNReal.ofReal_toReal ENNReal.ofReal_ne_top] using h.tsum_ofReal_lt_top
+
+/-- **Integral formula for the ordinary moments.** For a base $b$, a digit $d < b$ and natural
+numbers $k$ and $m$, the ordinary moment $u_{k;m}$ is the integral of $x^m$ on $[0,1)$ with
+respect to the Irwin measure $\mu_k$ of base $b$ and digit $d$. -/
+public theorem ordinaryMoment_eq_integral (b d k m : ℕ) (hd : d < b) :
+    ordinaryMoment b d k m hd = ∫ x in Ico (0 : ℝ) 1, x ^ m ∂irwinMeasure b d k hd :=
+  rfl
 
 /-- **Zero has no digits.** For all natural numbers $b$ and $d$, the digit $d$ occurs $0$ times in
 the minimal base-$b$ representation of $0$, which is empty.

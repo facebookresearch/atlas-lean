@@ -21,12 +21,13 @@ NP-Completeness*, W. H. Freeman (1979), problem [GT2] DOMINATING SET.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Analysis.Convex.Hull
 public import Mathlib.Basic.Real.Basic
-public import WantedExt.Complexity.NPComplete.DominatingSetWanted
+public import CSLibExt.Complexity.NPComplete.DominatingSetDefs
 
 @[expose] public section
 
@@ -47,7 +48,7 @@ lines are `y = 1` and `y = 0` in `ℝ × ℝ`; vertex `v` gets the trapezoid wit
 `convexHull`) of its four corners (`trapezoid`), and two distinct vertices are adjacent exactly
 when their trapezoids meet (`IsTrapezoidGraph`). The complement of `G` is Mathlib's `Gᶜ`.
 
-This is the restriction of DOMINATING SET ([GT2], `DominatingSetWanted`) to co-trapezoid graphs.
+This is the restriction of DOMINATING SET ([GT2], `DominatingSetDefs`) to co-trapezoid graphs.
 The instance type, the graph and the question are the parent's
 (`DominatingSet.DominatingSetInstance`, `DominatingSet.Graph`,
 `DominatingSet.DominatingSetFeasible`); `WellFormed` is the parent's plus the restriction and
@@ -57,15 +58,15 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- The trapezoid between the lines `y = 1` and `y = 0` with top side `[a, b]` and bottom side
-`[c, d]`: the convex hull of its corners `(a, 1)`, `(b, 1)`, `(c, 0)`, `(d, 0)`. -/
+/-- The trapezoid between the lines `y = 1` and `y = 0` whose top side joins `(a, 1)` and
+`(b, 1)` and whose bottom side joins `(c, 0)` and `(d, 0)`: the convex hull of these four corners.
+No order of the endpoints is assumed; `a ≤ b` and `c ≤ d` are imposed only in `IsTrapezoidGraph`.
+-/
 def trapezoid (a b c d : ℝ) : Set (ℝ × ℝ) :=
   convexHull ℝ {(a, 1), (b, 1), (c, 0), (d, 0)}
 
@@ -92,12 +93,18 @@ noncomputable def dominatingSetCoTrapezoidGraphsDec :
   | some i => decide (WellFormed i ∧ DominatingSet.DominatingSetFeasible i)
   | none => false
 
-/-- **DOMINATING SET for co-trapezoid graphs is NP-complete.** Source: Keil and Belleville
-(2004); Garey and Johnson (1979), [GT2]. -/
-public theorem_wanted dominatingSetCoTrapezoidGraphs_npComplete :
-    dominatingSetCoTrapezoidGraphsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L dominatingSetCoTrapezoidGraphsDec
+/-- **DOMINATING SET for co-trapezoid graphs belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted dominatingSetCoTrapezoidGraphs_mem_NP :
+    dominatingSetCoTrapezoidGraphsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to DOMINATING SET for co-trapezoid graphs.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Keil and Belleville (2004); Garey and Johnson (1979),
+[GT2]. -/
+public theorem_wanted satDec_polyManyOneRed_dominatingSetCoTrapezoidGraphs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec dominatingSetCoTrapezoidGraphsDec
 
 end MetaMathlibExt.Complexity.NPComplete.DominatingSetCoTrapezoidGraphs
