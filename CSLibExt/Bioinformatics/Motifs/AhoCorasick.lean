@@ -40,9 +40,9 @@ alphabet is any type with decidable equality.
 
 * `automaton_counts_keyword_occurrences`: the transition is the longest-prefix-suffix rule; after
   reading a word `x` the automaton is in the longest state that is a suffix of `x`; and for a
-  nonempty keyword `w`, the first `i` letters of a text end with `w` exactly when the state
-  reached after them ends with `w`, so the number of occurrences of `w` in the text, overlaps
-  counted, is the number of positions `1 ≤ i ≤ n` at which the state ends with `w`.
+  nonempty keyword `w`, the first `i` letters of a text `x` end with `w` exactly when the state
+  reached after them ends with `w`, so the number of occurrences of `w` in `x`, overlaps counted,
+  is the number of positions `1 ≤ i ≤ |x|` at which the state ends with `w`.
 
 ## References
 
