@@ -67,6 +67,7 @@ public import MathlibExt.Combinatorics.Enumerative.TribonacciAlternateTail
 public import MathlibExt.Combinatorics.Enumerative.NColorCompositionAllowedRecurrence
 public import MathlibExt.Combinatorics.Enumerative.NColorCompositionAllowedTernary
 public import MathlibExt.Combinatorics.Enumerative.NColorCompositionAllowedTwoType
+public import MathlibExt.Combinatorics.Enumerative.NColorCompositionAllowedModThree
 
 set_option autoImplicit false
 
@@ -134,19 +135,6 @@ theorem_wanted ccoAllowed_eq_sum (b n : ℕ) (hb : 1 ≤ b) (hn : 1 ≤ n) :
             Nat.choose (i + m - 1) (m - 1) *
               Nat.choose m (n - b * m - i)
           else 0
-
-/-- **n-color compositions with colors 2, 3 and compositions with parts not divisible by 3.** For
-every natural number $n \ge 1$, there is a bijection between $\mathrm{CCo}_{2,3}(n+1)$, the
-$n$-color compositions of $n+1$ using only the colors $2$ and $3$, and the compositions of $n$ all
-of whose parts are congruent to $1$ or $2$ modulo $3$.
-
-Source: Brian Hopkins and Hua Wang, "Allowing or Prohibiting
-Two Consecutive Colors in `n`-Color Compositions",
-Theorem 4. -/
-theorem_wanted nonempty_equiv_colorCompAllowed_two_composition_mod_three
-    (n : ℕ) (hn : 1 ≤ n) :
-    Nonempty (ColorCompAllowed 2 (n + 1) ≃
-      { c : Composition n // ∀ k ∈ c.blocks, k % 3 = 1 ∨ k % 3 = 2 })
 
 /-- **Fibonacci identity for n-color compositions with colors 3 and 4.** For a natural number
 $m$, let $\operatorname{cco}_{3,4}(m)$ be the number of $n$-color compositions of $m$ in which
