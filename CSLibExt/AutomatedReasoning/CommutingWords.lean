@@ -76,7 +76,7 @@ theorem append_comm_iff_exists_flatten_replicate {u v : List α} :
 /-! ### Consequences -/
 
 -- A word that commutes with a primitive word `u` is a power of `u`.
-theorem exists_eq_flatten_replicate_of_append_comm_of_isPrimitiveWord {u v : List α}
+theorem exists_eq_flatten_replicate_of_isPrimitiveWord_of_append_comm {u v : List α}
     (hu : MetaMathlibExt.IsPrimitiveWord u) (h : u ++ v = v ++ u) :
     ∃ q : ℕ, v = (List.replicate q u).flatten := by
   obtain ⟨w, p, q, rfl, rfl⟩ := append_comm_iff_exists_flatten_replicate.mp h
@@ -106,7 +106,7 @@ theorem isPrimitiveWord_replicate_append_singleton {a b : α} (hab : b ≠ a) (i
 theorem exists_eq_replicate_of_append_comm_singleton {a : α} {v : List α}
     (h : [a] ++ v = v ++ [a]) : ∃ n : ℕ, v = List.replicate n a := by
   obtain ⟨n, hn⟩ :=
-    exists_eq_flatten_replicate_of_append_comm_of_isPrimitiveWord (isPrimitiveWord_singleton a) h
+    exists_eq_flatten_replicate_of_isPrimitiveWord_of_append_comm (isPrimitiveWord_singleton a) h
   exact ⟨n, by rw [hn, List.flatten_replicate_singleton]⟩
 
 end Cslib.AutomatedReasoning.StringConstraints
