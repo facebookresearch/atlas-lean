@@ -11,3 +11,4 @@ Arithmetic of polynomials in one indeterminate: coefficients and monomials, degr
 - [Values of a rational polynomial at multiples of high powers](exists-eval-eq-coeff-zero-add-pow-mul.md)
 - [Irreducibility from a cycle on all but one root](irreducible-of-cycle-on-other-roots.md)
 - [Laurent polynomials over a unique factorization domain](unique-factorization-monoid.md)
+- [Resultants, linear factors and polynomial ideals](resultants-linear-factors-and-polynomial-ideals/README.md)

@@ -13,6 +13,7 @@ public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Order.Lattice.Nat
 public import MathlibExt.Data.Nat.DyadicBlock
+public import MathlibExt.GameTheory.ChocolateBarFloorQuotient
 public import MathlibExt.GameTheory.ChocolateBarNSProperty
 public import MathlibExt.GameTheory.ChocolateBarNSPropertyExistsOfLtXor
 public import MathlibExt.GameTheory.ChocolateBarNSPropertyExistsOfLtFoldlXor
@@ -84,60 +85,6 @@ public theorem nimPassIndicator_zero {s : ℕ} {m : Fin s → ℕ} (hm : ∀ i, 
   rw [nimPassIndicator, ite_eq_right_iff]
   rintro ⟨j, hj⟩
   exact absurd hj (Nat.not_le.mpr (hm j))
-
-/-- **NS property of sections and the three-dimensional chocolate bar.** Let
-$F : \mathbb{N} \times \mathbb{N} \to \mathbb{N}$ be monotone for the componentwise order. Then
-the sections $x \mapsto F(n, x)$ and $w \mapsto F(w, n)$ have the NS property for every
-$n \in \mathbb{N}$ if and only if, for all natural numbers $w$, $x$, $y$ with $y \le F(w, x)$,
-the Grundy number of the chocolate bar $\mathrm{CB}(F, w, x, y)$, whose column at $(u, v)$
-(with $u \le w$, $v \le x$) has height $\min(F(u, v), y) + 1$, equals the nim-sum
-$w \oplus x \oplus y$ (bitwise exclusive or).
-
-Source: Ryohei Miyadera, Hikaru Manabe and Aditi Singh, *Generalizations of
-Two-Dimensional and Three-Dimensional Chocolate Bar Games*, INTEGERS 25 (2025),
-Article G3, Theorem 3 (`integers-2025-G3-thm-3`). -/
-public theorem_wanted sections_hasNSProperty_iff_heightChocolateBarGrundy_eq_xor
-    {F : ℕ → ℕ → ℕ} (hF : Monotone fun p : ℕ × ℕ ↦ F p.1 p.2) :
-    ((∀ n, HasNSProperty (F n)) ∧ ∀ n, HasNSProperty fun w ↦ F w n) ↔
-      ∀ w x y, y ≤ F w x →
-        heightChocolateBarGrundy (fun v ↦ F (v 0) (v 1)) ![w, x] y = w ^^^ x ^^^ y
-
-/-- **P-positions of a three-dimensional chocolate bar with floor-quotient height.** Let $k$ be a
-natural number with $k \equiv 3 \pmod 4$, and let $F(w, x) = \lfloor (w + x) / k \rfloor$. For
-all $w, x, y \in \mathbb{N}$ with $y \le F(w, x)$, the three-dimensional chocolate bar
-$\mathrm{CB}(F, w, x, y)$ has Grundy number $0$ (is a P-position) if and only if
-$w \oplus x \oplus y = 0$, where $\oplus$ denotes nim-sum (bitwise exclusive or).
-
-Source: Ryohei Miyadera, Hikaru Manabe and Aditi Singh, *Generalizations of
-Two-Dimensional and Three-Dimensional Chocolate Bar Games*, INTEGERS 25 (2025),
-Article G3, Theorem 8 (`integers-2025-G3-thm-8`). -/
-public theorem_wanted heightChocolateBarGrundy_add_div_eq_zero_iff {k : ℕ} (hk : k % 4 = 3)
-    {w x y : ℕ} (hy : y ≤ (w + x) / k) :
-    heightChocolateBarGrundy (fun v ↦ (v 0 + v 1) / k) ![w, x] y = 0 ↔ w ^^^ x ^^^ y = 0
-
-/-- **Height-one chocolate bars with nim-sum Grundy numbers.** Let $s \in \mathbb{N}$ and let
-$F : \mathbb{N}^s \to \mathbb{N}$ be monotone for the coordinatewise order, with $F(x) \le 1$ for
-all $x$. For $x \in \mathbb{N}^s$, $i < s$ and $t \in \mathbb{N}$ write $x[i \mapsto t]$ for $x$
-with its $i$-th coordinate replaced by $t$, and suppose that for all $x$ and $i$ there is a $t$
-with $F(x[i \mapsto t]) = 1$. Write $\oplus$ for nim-sum. Then the following are equivalent:
-(a) for all $x \in \mathbb{N}^s$ and $i < s$ there is an even $m \in \mathbb{N}$ (depending on $x$
-and $i$) such that $F(x[i \mapsto t]) = 1$ for $t \ge m$ and $F(x[i \mapsto t]) = 0$ for $t < m$;
-(b) for all $x \in \mathbb{N}^s$ and $y \in \mathbb{N}$ with $y \le F(x)$, the Grundy number of the
-chocolate bar $\mathrm{CB}(F, x_0, \dots, x_{s-1}, y)$ is
-$x_0 \oplus \cdots \oplus x_{s-1} \oplus y$.
-
-The hypothesis that every section takes the value $1$ is that of Lemma 9, from which the
-corollary is derived.
-
-Source: Ryohei Miyadera, Hikaru Manabe and Aditi Singh, *Generalizations of
-Two-Dimensional and Three-Dimensional Chocolate Bar Games*, INTEGERS 25 (2025),
-Article G3, Corollary 1 (`integers-2025-G3-cor-1`). -/
-public theorem_wanted indicator_sections_iff_heightChocolateBarGrundy_eq_xor {s : ℕ}
-    {F : (Fin s → ℕ) → ℕ} (hF : Monotone F) (hle : ∀ x, F x ≤ 1)
-    (hone : ∀ (x : Fin s → ℕ) i, ∃ t, F (Function.update x i t) = 1) :
-    (∀ (x : Fin s → ℕ) i, ∃ m, Even m ∧
-        (fun t ↦ F (Function.update x i t)) = (Set.Ici m).indicator 1) ↔
-      ∀ x y, y ≤ F x → heightChocolateBarGrundy F x y = (List.ofFn x).foldl (· ^^^ ·) 0 ^^^ y
 
 end
 

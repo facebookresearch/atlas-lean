@@ -31,13 +31,16 @@ namespace SSet
 variable {X Y : SSet.{u}} (f : X ⟶ Y) [Mono f] (n : ℕ)
 
 /-- For simplicial sets `X, Y : SSet.{u}`, a monomorphism `f : X ⟶ Y`, and `n : ℕ`, the embedding
-`X.nonDegenerate n ↪ Y.nonDegenerate n` sends `x` to the simplex `f.app _ x`. Monomorphisms
-preserve and reflect nondegeneracy, and their maps on simplices are injective. -/
+`X.nonDegenerate n ↪ Y.nonDegenerate n` sends `x` to the simplex `f.app _ x`. The image is
+nondegenerate by `SSet.nonDegenerate_iff_of_mono`: a monomorphism preserves and reflects
+nondegeneracy of every simplex. The map is injective because `f` is injective on simplices. -/
 def nonDegenerateEmbeddingOfMono : X.nonDegenerate n ↪ Y.nonDegenerate n where
   toFun x := ⟨f.app _ x.1, (nonDegenerate_iff_of_mono f x.1).mpr x.2⟩
   inj' a b h := Subtype.ext (show a.1 = b.1 from
     (mono_iff_injective _).mp inferInstance (congrArg Subtype.val h))
 
+/-- Pointwise equation: `nonDegenerateEmbeddingOfMono f n` sends a nondegenerate simplex
+`x : X.nonDegenerate n` to the simplex `f.app _ x.val` of `Y`. -/
 @[simp]
 lemma nonDegenerateEmbeddingOfMono_apply (x : X.nonDegenerate n) :
     (nonDegenerateEmbeddingOfMono f n x).val = f.app _ x.val := rfl

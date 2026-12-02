@@ -10,3 +10,5 @@
 - [Long-run fraction of up time of an alternating renewal process](long-run-fraction-of-up-time-of-an-alternating-renewal-process.md)
 - [Reliability of series, parallel and k-out-of-n systems](reliability-of-series-parallel-and-k-out-of-n-systems.md)
 - [K Out Of NEvent](k-out-of-nevent.md)
+- [Fracture, fatigue damage and failure margins](fracture-fatigue-damage-and-failure-margins/README.md)
+- [Failure probability given a sensor reading](failure-probability-given-a-sensor-reading/README.md)

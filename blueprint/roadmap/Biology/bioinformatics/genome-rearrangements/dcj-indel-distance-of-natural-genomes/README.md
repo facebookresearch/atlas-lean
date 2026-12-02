@@ -4,3 +4,6 @@ The DCJ-indel distance counts double-cut-and-join operations plus insertions and
 
 - [DCJ-indel distance and indel-potential of singular genomes](dcj-indel-distance-and-indel-potential.md)
 - [Optimal capping and the DCJ-indel distance of natural genomes](optimal-capping-and-the-natural-genome-distance.md)
+- [DCJ-indel distances with duplicated genes](dcj-indel-distances-with-duplicated-genes/README.md)
+- [Intergene-size-aware DCJ scenarios](intergene-size-aware-dcj-scenarios/README.md)
+- [Family-free genome rearrangement distances](family-free-genome-rearrangement-distances/README.md)

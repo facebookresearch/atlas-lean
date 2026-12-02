@@ -21,3 +21,8 @@ Continuum neural fields, firing-rate and threshold-linear networks, and networks
 - [Wave propagation in predictive-coding hierarchies](wave-propagation-in-predictive-coding-hierarchies/README.md)
 - [Winner-take-all in adaptive phase oscillator networks](winner-take-all-in-adaptive-phase-oscillator-networks/README.md)
 - [Z2-symmetric two-delay neocortex model](z2-symmetric-two-delay-neocortex-model/README.md)
+- [Neural field models](neural-field-models/README.md)
+- [Neural networks, fields and perception](neural-networks-fields-and-perception/README.md)
+- [Liley mean field model of the EEG](liley-mean-field-model-of-the-eeg/README.md)
+- [Mean-field limits and neural fields](mean-field-limits-and-neural-fields/README.md)
+- [Neural circuits, dynamics and computation](neural-circuits-dynamics-and-computation/README.md)
