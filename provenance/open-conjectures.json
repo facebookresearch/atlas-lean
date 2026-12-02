@@ -11649,6 +11649,130 @@
       }
     },
     {
+      "path": "OpenConjectures/NumberTheory/OeisA38552/Statement.lean",
+      "imported_sha256": "eb69362aef0c1ebef7dfbfdebcec878e01a524b2cca22f77fd72bec7dcf1c3d6",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA38552.maximal_squarefree_class_number_is_maximal_discriminant",
+        "OpenConjectures.NumberTheory.OeisA38552.maximal_even_discriminant_below_maximal_odd"
+      ],
+      "upstream_code": [
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "62f56e8e4dab933a720f649721875c478b0ecf1c",
+          "path": "FormalConjectures/OEIS/38552.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/OEIS/38552.lean",
+          "sha256": "53f27a995a163dd2c1d0d6c9e1ea9e15e9cf2ef3908e46db665336d0f6c7abde",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA38552.maximal_squarefree_class_number_is_maximal_discriminant",
+          "OpenConjectures.NumberTheory.OeisA38552.maximal_even_discriminant_below_maximal_odd"
+        ],
+        "sources": [
+          {
+            "citation": "OEIS Foundation, A038552, archived revision 51. Sequence creator credit: Robert Brewer.",
+            "url": "https://oeis.org/A038552"
+          },
+          {
+            "citation": "A038552: Charles R Greathouse IV, recorded contributions at ext[2].",
+            "url": "https://oeis.org/A038552"
+          },
+          {
+            "citation": "A038552: Dean Hickerson, recorded contributions at ext[1].",
+            "url": "https://oeis.org/A038552"
+          },
+          {
+            "citation": "A038552: Jianing Song, recorded contributions at comment[0].",
+            "url": "https://oeis.org/A038552"
+          },
+          {
+            "citation": "A038552: Michel Marcus, recorded contributions at program[0].",
+            "url": "https://oeis.org/A038552"
+          },
+          {
+            "citation": "A038552: Ralf Stephan, recorded contributions at comment[1].",
+            "url": "https://oeis.org/A038552"
+          },
+          {
+            "citation": "A038552: Robert G. Wilson v, recorded contributions at ext[0].",
+            "url": "https://oeis.org/A038552"
+          },
+          {
+            "citation": "Charles R Greathouse IV, Table of n, a(n) for n = 1..100"
+          },
+          {
+            "citation": "Duncan A. Buell, Small class numbers and extreme values of L-functions of quadratic fields, Math. Comp., 31 (1977), 786-796."
+          },
+          {
+            "citation": "Ralf Stephan, Prove or disprove. 100 Conjectures from the OEIS, #16, arXiv:math/0409509 [math.CO], 2004."
+          },
+          {
+            "citation": "M. Watkins, Class numbers of imaginary quadratic fields, Mathematics of Computation 73 (2004), pp. 907-938."
+          },
+          {
+            "citation": "Eric Weisstein's World of Mathematics, Class Number"
+          },
+          {
+            "citation": "A038552, source reference: /A038552/b038552.txt (archived relative href, relative to https://oeis.org)."
+          },
+          {
+            "citation": "A038552, source reference: https://arxiv.org/abs/math/0409509.",
+            "url": "https://arxiv.org/abs/math/0409509"
+          },
+          {
+            "citation": "A038552, source reference: https://doi.org/10.1090/S0025-5718-03-01517-5.",
+            "url": "https://doi.org/10.1090/S0025-5718-03-01517-5"
+          },
+          {
+            "citation": "A038552, source reference: https://doi.org/10.1090/S0025-5718-1977-0439802-X.",
+            "url": "https://doi.org/10.1090/S0025-5718-1977-0439802-X"
+          },
+          {
+            "citation": "A038552, source reference: https://mathworld.wolfram.com/ClassNumber.html.",
+            "url": "https://mathworld.wolfram.com/ClassNumber.html"
+          },
+          {
+            "citation": "Public mathematical or code source reference: /A038552/b038552.txt"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/math/0409509",
+            "url": "https://arxiv.org/abs/math/0409509"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.1090/S0025-5718-03-01517-5",
+            "url": "https://doi.org/10.1090/S0025-5718-03-01517-5"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.1090/S0025-5718-1977-0439802-X",
+            "url": "https://doi.org/10.1090/S0025-5718-1977-0439802-X"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/OEIS/38552.lean",
+            "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/OEIS/38552.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://mathworld.wolfram.com/ClassNumber.html",
+            "url": "https://mathworld.wolfram.com/ClassNumber.html"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://oeis.org/A038552",
+            "url": "https://oeis.org/A038552"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://www.apache.org/licenses/LICENSE-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        ],
+        "comparison": "maximal_squarefree_class_number_is_maximal_discriminant: A greatest squarefree parameter for an imaginary quadratic class number is also the greatest absolute negative fundamental discriminant for that class number. Closed mathematical clause: ∀ n k : ℕ, IsGreatestSquarefreeClassParameter n k →\n    IsGreatest (negativeFundamentalClassParameters n) k. Source location A038552, revision 51, comment[0]. maximal_even_discriminant_below_maximal_odd: For an even class number, if the greatest even and odd absolute negative fundamental discriminants exist, the even maximum is smaller. Closed mathematical clause: ∀ n k k' : ℕ, Even n →\n    IsGreatest {m : ℕ | Odd m ∧ m ∈ negativeFundamentalClassParameters n} k →\n    IsGreatest {m : ℕ | Even m ∧ m ∈ negativeFundamentalClassParameters n} k' → k' < k. Source location A038552, revision 51, comment[0]. Definitions and domains follow the cited mathematical sources; all closed targets are unproved statements, not assumptions or proofs. No conjecture proof is supplied by this source comparison. The mod24 observation is held. Both targets use canonical imaginary quadratic class numbers and negative fundamental discriminants. The discriminant predicate is defined in MathlibExt.NumberTheory.DirichletCharacter.Quadratic; no proof of these targets is supplied."
+      }
+    },
+    {
       "path": "OpenConjectures/NumberTheory/OeisA386548/Statement.lean",
       "imported_sha256": "7fb0938c1a8ffabc384dff6ad06c558e73dbf76291d52e3b89df5c394771eb00",
       "statements": [
