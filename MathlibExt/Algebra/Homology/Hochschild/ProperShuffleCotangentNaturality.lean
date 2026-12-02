@@ -89,9 +89,34 @@ private theorem shuffleCutEnd_linear_naturality (g : A →ₗ[k] B) {n : ℕ}
   apply MultilinearMap.ext
   intro a
   simp only [LinearMap.compMultilinearMap_apply, LinearMap.comp_apply,
-    TensorPower.signedShuffleEnd, LinearMap.sum_apply,
-    ← Int.cast_smul_eq_zsmul k, LinearMap.smul_apply, map_sum, map_smul,
-    Pi.smul_apply, map_zsmul, LinearEquiv.coe_toLinearMap,
+    TensorPower.signedShuffleEnd, LinearMap.sum_apply, map_sum]
+  apply Finset.sum_congr rfl
+  intro s hs
+  have hA :
+      (AlgebraicTopology.EilenbergZilber.shuffleSignZ s •
+        (PiTensorProduct.reindex k (fun _ : Fin (p + q) => A) s.perm).toLinearMap)
+          (PiTensorProduct.tprod k a) =
+        AlgebraicTopology.EilenbergZilber.shuffleSignZ s •
+          (PiTensorProduct.reindex k (fun _ : Fin (p + q) => A) s.perm)
+            (PiTensorProduct.tprod k a) :=
+    map_zsmul
+      (LinearMap.evalAddMonoidHom (PiTensorProduct.tprod k a) :
+        Module.End k (TensorPower k (p + q) A) →+ TensorPower k (p + q) A)
+      (PiTensorProduct.reindex k (fun _ : Fin (p + q) => A) s.perm).toLinearMap
+      (AlgebraicTopology.EilenbergZilber.shuffleSignZ s)
+  have hB :
+      (AlgebraicTopology.EilenbergZilber.shuffleSignZ s •
+        (PiTensorProduct.reindex k (fun _ : Fin (p + q) => B) s.perm).toLinearMap)
+          (PiTensorProduct.tprod k (fun i => g (a i))) =
+        AlgebraicTopology.EilenbergZilber.shuffleSignZ s •
+          (PiTensorProduct.reindex k (fun _ : Fin (p + q) => B) s.perm)
+            (PiTensorProduct.tprod k (fun i => g (a i))) :=
+    map_zsmul
+      (LinearMap.evalAddMonoidHom (PiTensorProduct.tprod k (fun i => g (a i))) :
+        Module.End k (TensorPower k (p + q) B) →+ TensorPower k (p + q) B)
+      (PiTensorProduct.reindex k (fun _ : Fin (p + q) => B) s.perm).toLinearMap
+      (AlgebraicTopology.EilenbergZilber.shuffleSignZ s)
+  simp only [hA, hB, map_zsmul, LinearEquiv.coe_toLinearMap,
     PiTensorProduct.reindex_tprod, PiTensorProduct.map_tprod]
 
 private theorem coefficientShuffleCutEnd_linear_naturality (g : A →ₗ[k] B)
@@ -412,8 +437,6 @@ theorem originalBoundary_naturality (g : A →ₐ[k] B) (f : M →ₗ[k] N)
       h).trans
     (congrArg (linearMap g.toNonUnitalAlgHom f n) (originalBoundary_value k n x))
 
-end IndependentWorlds
-
 section Complexes
 
 variable (k : Type u) [CommRing k]
@@ -570,20 +593,37 @@ theorem chainMap_comp {C : Type v} [CommRing C] [Algebra k C]
         intro a m
         change f' (f (a • m)) = h (g a) • f' (f m)
         rw [hf, hf']) := by
-  apply HomologicalComplex.hom_ext
-  intro n
-  apply ModuleCat.hom_ext
-  apply LinearMap.ext
-  intro x
   have hc : ∀ a m, (f'.comp f) (a • m) = (h.comp g) a • (f'.comp f) m := by
     intro a m
     change f' (f (a • m)) = h (g a) • f' (f m)
     rw [hf, hf']
-  change ((chainMap k h f' hf').f n).hom (((chainMap k g f hf).f n).hom x) =
-    ((chainMap k (h.comp g) (f'.comp f) hc).f n).hom x
-  simpa only [chainMap_f k h f' hf' n, chainMap_f k g f hf n,
-    chainMap_f k (h.comp g) (f'.comp f) hc n] using
-    DFunLike.congr_fun (quotientLinearMap_comp k g h f f' n) x
+  have hRaw :
+      originalAlgebraCoefficientChainMap k g f hf ≫
+        originalAlgebraCoefficientChainMap k h f' hf' =
+      originalAlgebraCoefficientChainMap k (h.comp g) (f'.comp f) hc := by
+    apply HomologicalComplex.hom_ext
+    intro n
+    apply ModuleCat.hom_ext
+    change (((originalAlgebraCoefficientChainMap k h f' hf').f n).hom).comp
+        (((originalAlgebraCoefficientChainMap k g f hf).f n).hom) =
+      ((originalAlgebraCoefficientChainMap k (h.comp g) (f'.comp f) hc).f n).hom
+    rw [originalAlgebraCoefficientChainMap_f, originalAlgebraCoefficientChainMap_f,
+      originalAlgebraCoefficientChainMap_f]
+    exact linearMap_comp g.toNonUnitalAlgHom h.toNonUnitalAlgHom f f' n
+  have hProjection :
+      properShuffleProjection k A M ≫ (chainMap k g f hf ≫ chainMap k h f' hf') =
+        properShuffleProjection k A M ≫ chainMap k (h.comp g) (f'.comp f) hc := by
+    rw [← Category.assoc, chainMap_projection, Category.assoc, chainMap_projection,
+      ← Category.assoc, hRaw, chainMap_projection]
+  apply HomologicalComplex.hom_ext
+  intro n
+  haveI : Epi ((properShuffleProjection k A M).f n) := by
+    apply (ModuleCat.epi_iff_surjective _).mpr
+    change Function.Surjective (rawPositiveRelations k A M n).mkQ
+    exact Submodule.mkQ_surjective _
+  apply (cancel_epi ((properShuffleProjection k A M).f n)).1
+  exact congrArg
+    (fun t : chainComplex k A M ⟶ positiveQuotient k C P => t.f n) hProjection
 
 /-- Let k be a commutative ring, A and B commutative k-algebras, M a left A-module and N a left
 B-module, with their k-actions induced by the algebra maps. Let g : A → B be a k-algebra map and
@@ -694,5 +734,7 @@ theorem augmentation_naturality (g : A →ₐ[k] B) (f : M →ₗ[k] N)
     (scalarAugmentation_naturality k g f hf)
 
 end Complexes
+
+end IndependentWorlds
 
 end ModuleCat.Algebra.Hochschild.Symmetric.RationalProperShuffle
