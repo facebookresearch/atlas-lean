@@ -339,8 +339,8 @@ lemma ae_integrable_sectionXY :
   (integrable_comp_eZXY_symm P).prod_right_ae
 
 -- A positive integrable function has a positive integral.
-lemma integral_pos_of_integrable {α : Type*} [MeasurableSpace α] {μ : Measure α} [NeZero μ]
-    {f : α → ℝ} (hf : Integrable f μ) (hpos : ∀ a, 0 < f a) : 0 < ∫ a, f a ∂μ := by
+private lemma integral_pos_of_integrable {α : Type*} [MeasurableSpace α] {μ : Measure α}
+    [NeZero μ] {f : α → ℝ} (hf : Integrable f μ) (hpos : ∀ a, 0 < f a) : 0 < ∫ a, f a ∂μ := by
   rw [integral_pos_iff_support_of_nonneg (fun a => (hpos a).le) hf]
   have hsupp : Function.support f = Set.univ :=
     Set.eq_univ_of_forall fun a => (hpos a).ne'
@@ -397,7 +397,6 @@ lemma map_withDensity_swapXY (f : ℝ × ℝ × (Fin d → ℝ) → ℝ≥0∞) 
   rw [MetaMathlibExt.map_withDensity_measurableEquiv, measurePreserving_swapXY.map_eq]
   rfl
 
-
 lemma lawZ_eq : lawZ P = volume.withDensity fun z => ENNReal.ofReal (densZ P z) := by
   have hmap : lawZ P = ((jointLaw P).map eZXY).map Prod.fst := by
     rw [lawZ, Measure.map_map measurable_fst eZXY.measurable]
@@ -416,7 +415,7 @@ instance : IsProbabilityMeasure (lawZ P) := by
   infer_instance
 
 -- A nonnegative integrable function divided by its positive integral has total mass one.
-lemma lintegral_ofReal_div_integral {α : Type*} [MeasurableSpace α] {μ : Measure α}
+private lemma lintegral_ofReal_div_integral {α : Type*} [MeasurableSpace α] {μ : Measure α}
     {f : α → ℝ} (hf : Integrable f μ) (hf0 : ∀ a, 0 ≤ f a) (hpos : 0 < ∫ a, f a ∂μ) :
     ∫⁻ a, ENNReal.ofReal (f a / ∫ a, f a ∂μ) ∂μ = 1 := by
   rw [← ofReal_integral_eq_lintegral_ofReal (hf.div_const _)
@@ -486,7 +485,7 @@ noncomputable def ciLaw : Measure (ℝ × ℝ × (Fin d → ℝ)) :=
 
 -- A measure with density composed with a Markov kernel that agrees almost everywhere with a
 -- density kernel.
-lemma compProd_eq_withDensity {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
+private lemma compProd_eq_withDensity {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
     (μ : Measure α) [SFinite μ] (ν : Measure β) [SFinite ν] {F : α → ℝ≥0∞} (hF : Measurable F)
     {G : α → β → ℝ≥0∞} (hG : Measurable (Function.uncurry G)) (hG_top : ∀ a b, G a b ≠ ∞)
     (κ : Kernel α β) [IsMarkovKernel κ] (hκ : ∀ a, ∫⁻ b, G a b ∂ν = 1 → κ a = ν.withDensity (G a))
@@ -926,13 +925,13 @@ end Independence
 
 section NoZ
 
--- The point of `Fin 0 → ℝ`.
+-- Lebesgue measure on `Fin 0 → ℝ` is the Dirac mass at its only point.
 lemma volume_fin_zero :
     (volume : Measure (Fin 0 → ℝ)) = Measure.dirac fun i => i.elim0 := by
   rw [volume_pi, Measure.pi_of_empty]
   congr 1
 
--- `y ↦ (y, z)` is the only point when `Z` is absent.
+-- `(y, z) ↦ y`, an equivalence when `Z` is absent.
 noncomputable def dropZ₁ : ℝ × (Fin 0 → ℝ) ≃ᵐ ℝ :=
   (MeasurableEquiv.prodCongr (MeasurableEquiv.refl ℝ)
     (MeasurableEquiv.ofUniqueOfUnique (Fin 0 → ℝ) PUnit.{1})).trans

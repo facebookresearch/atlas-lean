@@ -31,7 +31,7 @@ open scoped ENNReal
 
 namespace MathlibExtTest.InformationTheory.ConditionalKLDivergence
 
-/-- Constant kernels: the conditional divergence is `μ univ` times the divergence of their values. -/
+/-- Constant kernels: the conditional divergence is `μ univ` times the divergence of the values. -/
 example {α : Type*} [MeasurableSpace α] (μ : Measure α) [IsFiniteMeasure μ] (ν₁ ν₂ : Measure ℝ)
     [IsFiniteMeasure ν₁] [IsFiniteMeasure ν₂] :
     klDiv (μ ⊗ₘ Kernel.const α ν₁) (μ ⊗ₘ Kernel.const α ν₂) = μ Set.univ * klDiv ν₁ ν₂ := by
