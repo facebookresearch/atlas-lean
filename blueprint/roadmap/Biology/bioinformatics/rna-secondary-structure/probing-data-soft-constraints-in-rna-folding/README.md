@@ -4,3 +4,4 @@ Integration of chemical and enzymatic footprinting data (SHAPE, in-line probing)
 
 - [Probing-weighted partition function of RNA secondary structures](probing-weighted-partition-function-of-rna-secondary-structures.md)
 - [Probing-weighted ensemble reduces expected distance to footprinting data](probing-weighted-ensemble-reduces-expected-distance-to-footprinting-data.md)
+- [Conformational ratio reconstruction from probing data](conformational-ratio-reconstruction-from-probing-data/README.md)
