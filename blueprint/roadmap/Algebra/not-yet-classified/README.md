@@ -100,3 +100,6 @@ Topics added since this subject's fields were last revised.
 - [Sum Range Drop](sum-range-drop/README.md)
 - [Two Sided](is-two-sided.md)
 - [Weighted Finite Injection](sum-le-mul-sum-of-injective.md)
+- [Finite Cuntz families by binary leaf splitting](finite/README.md)
+- [Finite left- and right-generating tuples](generating-tuples/README.md)
+- [Star projection from a finite orthogonal sum](finset-sum-of-pairwise-mul-eq-zero.md)
