@@ -109,7 +109,7 @@ public theorem bernoulli_eq_neg_sum (n : ℕ) (hn : 1 ≤ n) :
     push_cast
     field_simp
   · intro k hk
-    by_contra! hout
+    by_contra hout
     have hlt : m < k := by simpa using hout
     exact hk (by simp [Nat.stirlingSecond_eq_zero_of_lt hlt])
 
