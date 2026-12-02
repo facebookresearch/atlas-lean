@@ -8,7 +8,7 @@ Let $Y$ be an atomically closed agenda with at least two atomic propositions, $|
 
 ## Proof depends on
 
-None beyond the statement prerequisites; the proof of Theorem 2 uses the paper's Lemmas 1–3 (IIA gives a decision method per proposition; these methods commute with the shift and minimum operations; responsiveness forces unanimous zeros to be kept) and an induction on the number of individuals.
+None beyond the statement prerequisites; the proof of Theorem 2 uses the paper's Lemmas 1–3 (IIA gives a decision method per proposition; these methods commute with the shift and minimum operations; responsiveness forces unanimous zeros to be kept) and, for the fixed number $n$ of individuals, an induction over $k = 0, \dots, n$.
 
 ## Sources
 

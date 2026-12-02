@@ -1,6 +1,6 @@
 # Inductive reduction of Arrow's theorem
 
-A unanimous, independent and non-dictatorial social welfare function for $n \ge 2$ voters and $m + 1 \ge 4$ alternatives can be restricted to one for $n$ voters and $m$ alternatives, and one for $n + 1$ voters can be turned into one for $n$ voters; so a counterexample to Arrow's theorem would give one for two voters and three alternatives, a finite case a computer can check.
+A social welfare function for $n \ge 2$ voters and $m + 1 \ge 4$ alternatives that is unanimous, independent of irrelevant alternatives and non-dictatorial gives one with the same three properties for the same $n$ voters and $m$ alternatives, and one for $n + 1$ voters and $m \ge 3$ alternatives gives one for $n$ voters and the same $m \ge 3$ alternatives; so a counterexample to Arrow's theorem would give one for two voters and three alternatives, a finite case a computer can check.
 
 ## Idea
 

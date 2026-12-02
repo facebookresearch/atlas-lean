@@ -1,6 +1,6 @@
 # Distortion of cardinal utilities
 
-When voters hold nonnegative integer utilities with a common sum but report only the induced rankings, and ties in the election are broken toward a candidate of least total utility, a positional scoring rule on $m \ge 3$ candidates whose second-place score is at least the average of the other scores, such as Borda or veto, can elect a candidate of zero total utility while every other candidate has positive total utility, whenever the number of voters is a positive multiple of $m - 1$; and no voting rule at all is exact, even with three voters and two candidates.
+When voters hold nonnegative integer utilities with a common sum but report only the induced rankings, and ties in the election are broken toward a candidate of least total utility, a positional scoring rule with integer scores on $m \ge 3$ candidates whose second-place score is at least the average of the other scores, such as Borda or veto, can elect a candidate of zero total utility while every other candidate has positive total utility, whenever the number of voters is a positive multiple of $m - 1$; and every voting rule for three voters and two candidates has distortion greater than $1$.
 
 ## Idea
 

@@ -1,6 +1,6 @@
 # Impossibility domains for binary aggregation
 
-A set $X \subseteq \{0, 1\}^m$ of feasible yes/no evaluations of $m$ issues, with each issue taking both values in $X$, has the property that every issue-by-issue (IIA) and Paretian aggregation of profiles in $X$ into $X$ is dictatorial, for every finite society, if and only if $X$ is totally blocked and is not an affine subspace of $\{0, 1\}^m$ over the two-element field.
+A set $X \subseteq \{0, 1\}^m$ of feasible yes/no evaluations of $m \ge 1$ issues, with each issue taking both values in $X$, has the property that every issue-by-issue (IIA) and Paretian aggregation of profiles in $X$ into $X$ is dictatorial, for every finite non-empty society, if and only if $X$ is totally blocked and is not an affine subspace of $\{0, 1\}^m$ over the two-element field.
 
 ## Idea
 

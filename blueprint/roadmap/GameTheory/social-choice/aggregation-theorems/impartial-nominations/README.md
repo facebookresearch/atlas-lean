@@ -4,12 +4,16 @@ A rule that picks one winner among $n \ge 2$ agents from each agent's nomination
 
 ## Idea
 
-Impartiality lets an agent's ballot decide between other candidates but never his own fate. Holzman and Moulin show that if ballots are also anonymous, so that only the number of nominations each agent receives matters, the winner cannot depend on the nominations at all.
+Impartiality lets an agent's ballot decide between other candidates but never his own fate. Holzman and Moulin show that if ballots are also anonymous, so that only the number of nominations each agent receives matters, the winner cannot depend on the nominations at all. They also show that no impartial rule both gives the prize to an agent nominated by everyone else and never gives it to an agent nominated by nobody: averaging a rule over all renamings of the agents yields a symmetric randomized rule, and a counting argument over nomination graphs with one cycle forces such a rule to give a unanimous nominee probability exactly $(n - 1)/n$.
 
 ## Statements
 
 - [Impartial rules with anonymous ballots are constant](impartial-anonymous-ballot-rules-are-constant.md)
+- [No impartial nomination rule satisfies both unanimity axioms](no-impartial-rule-satisfies-both-unanimities.md)
+- [A unanimous nominee wins with probability (n − 1)/n under symmetric impartial rules](symmetric-impartial-rules-and-unanimous-nominees.md): the randomized step
+- [No monotone impartial nomination rule excludes no one and is negatively unanimous](no-monotone-impartial-rule-excludes-no-one-and-is-negatively-unanimous.md): the corollary for monotone rules
 - [Nomination rules and their axioms](nomination-rule.md): the model and the axioms
+- [Randomized nomination rules and symmetrization](randomized-nomination-rule.md): the randomized model
 
 ## Sources
 

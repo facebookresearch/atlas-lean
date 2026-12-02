@@ -4,7 +4,7 @@ When objects are assigned to players who bid money for bundles and share a commo
 
 ## Idea
 
-Haake, Raith and Su obtain the prices from a compensation procedure: each player first pays her bid on the bundle the utilitarian assignment gives her, and the surplus over the cost is returned to envious players as discounts. For the compensation procedure and its analysis, see Haake, Raith and Su (Sections 3–4).
+Haake, Raith and Su obtain the prices from a compensation procedure: each player first pays her bid on the bundle the utilitarian assignment gives her; envious players are then compensated out of the surplus over the cost, and any surplus left over is distributed among the players in a way that keeps envy-freeness, for example equally. For the compensation procedure and its analysis, see Haake, Raith and Su (Sections 3–4).
 
 ## Statements
 

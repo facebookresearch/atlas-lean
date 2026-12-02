@@ -1,6 +1,6 @@
 # Judgement aggregation in many-valued logic
 
-For an agenda of propositions with at least two atoms that is closed under the atoms they contain, under repeated negation of atoms and under conjunctions of literals, an aggregation of individual truth valuations into a collective one, in Post's $t$-valued logic, is responsive and decides each proposition from the individual values of that proposition alone exactly when it copies one fixed individual.
+For an atomically closed agenda with at least two atoms (one that contains every atom occurring in its propositions, the negations $\neg^k p$ with $k < t$ of each of its atoms $p$, and the conjunction of any two of its literals), an aggregation of individual truth valuations into a collective one, in Post's $t$-valued logic, is responsive and decides each proposition from the individual values of that proposition alone exactly when it copies one fixed individual.
 
 ## Idea
 
