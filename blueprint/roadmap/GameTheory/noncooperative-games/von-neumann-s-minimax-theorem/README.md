@@ -1,10 +1,17 @@
 # Von Neumann's minimax theorem
 
+For finite zero-sum matrix games, optimal strategies form a Nash equilibrium, and a best response can be taken to be pure.
+
 - [Saddle point of a matrix game](matrix-game-exists-is-saddle-point-on.md)
 - [Von Neumann's minimax theorem](matrix-game-minimax.md)
 - [Zero-sum value as a linear program](zero-sum-value-as-a-linear-program.md)
 - [Optimal strategy sets of a finite zero-sum game are convex polytopes](optimal-strategy-sets-are-convex.md)
 - [Extensive-Form Games and the Sequence Form](extensive-form-and-sequence-form/README.md)
+
+## Subtopics
+
+- [Optimal strategies of a zero-sum matrix game form a Nash equilibrium](optimal-strategies-of-a-zero-sum-matrix-game-for/README.md)
+- [Pure best responses in finite zero-sum matrix games](pure-best-responses-in-finite-zero-sum-matrix-ga/README.md)
 
 ## Related topics
 

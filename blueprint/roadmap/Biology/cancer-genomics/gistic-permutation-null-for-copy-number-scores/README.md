@@ -8,3 +8,5 @@
 - [Convolution step](permutation-null-succ.md)
 - [Window minimum over consecutive markers](window-min.md)
 - [GeneGISTIC null](gene-null-eq-count.md)
+- [Copy number, purity and structural variants](copy-number-purity-and-structural-variants/README.md)
+- [Mutual exclusivity of cancer alterations](mutual-exclusivity-of-cancer-alterations/README.md)

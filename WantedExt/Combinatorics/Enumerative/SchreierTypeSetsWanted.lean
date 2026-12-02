@@ -78,19 +78,6 @@ def IsStronglySparse (A : Finset ℕ) : Prop :=
 instance (A : Finset ℕ) : Decidable (IsStronglySparse A) := by
   unfold IsStronglySparse; infer_instance
 
-/-- **Partitions into exactly $k$ parts.** For natural numbers $u$ and $k$, $p(u, k)$ is the
-number of partitions of $u$ into exactly $k$ parts. -/
-def partitionExactCount (u k : ℕ) : ℕ :=
-  (Finset.univ.filter (fun P : Nat.Partition u =>
-    P.parts.card = k)).card
-
-/-- **Number of Schreier sparse sets with given minimum and maximum.** For natural numbers $n$
-and $m$, $|F_{n,m}|$ is the number of sets $F \subseteq \{1, \dots, n\}$ that are Schreier and
-sparse, contain $n$, and have minimum $m$. -/
-def schreierSparseMinCount (n m : ℕ) : ℕ :=
-  ((Finset.Icc 1 n).powerset.filter (fun F => IsSchreier F ∧
-    IsSparse F ∧ n ∈ F ∧ m ∈ F ∧ ∀ a ∈ F, m ≤ a)).card
-
 /-- **Number of sparse strong Schreier sets with maximum $n$.** For natural numbers $n$ and
 $\ell$, $|A_{n,\ell}|$ is the number of sets $A \subseteq \{1, \dots, n\}$ with $n \in A$ that
 are sparse and $\ell$-strong Schreier. -/
@@ -140,16 +127,6 @@ integers summing to $u$) into exactly $s$ parts, each at least $v$. -/
 def compositionMinPartExactCount (u v s : ℕ) : ℕ :=
   Fintype.card {c : Composition u //
     (∀ x ∈ c.blocks, v ≤ x) ∧ c.length = s}
-
-/-- **Schreier sparse sets with given minimum and maximum.** For natural numbers $m$ and $n$
-with $m + 1 \le n$, the number of Schreier sparse sets $F \subseteq \{1, \dots, n\}$ with
-$n \in F$ and $\min F = m + 1$ equals $p(n - 1, m)$, the number of partitions of $n - 1$ into
-exactly $m$ parts.
-
-Source: Kevin Beanland and Hùng Việt Chu, "On Schreier-Type
-Sets, Partitions, and Compositions", Proposition 2. -/
-theorem_wanted schreierSparseMinCount_eq (m n : ℕ) (hmn : m + 1 ≤ n) :
-    schreierSparseMinCount n (m + 1) = partitionExactCount (n - 1) m
 
 /-- **Sparse strong Schreier sets as a sum of partition counts.** For every integer $n \ge 1$
 and every natural number $\ell$, the number of sparse $\ell$-strong Schreier sets
