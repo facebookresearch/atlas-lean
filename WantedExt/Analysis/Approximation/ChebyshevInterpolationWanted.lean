@@ -12,7 +12,6 @@ public import Batteries.Util.ProofWanted
 public import MathlibExt.Analysis.Approximation.ChebyshevAnalytic
 public import MathlibExt.Analysis.Approximation.ChebyshevLebesgue
 public import MathlibExt.Analysis.Approximation.ChebyshevSeries
-public import MathlibExt.Analysis.Approximation.Equioscillation
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Extremal
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.Calculus.FDeriv.Defs

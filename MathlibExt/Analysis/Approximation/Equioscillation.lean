@@ -54,8 +54,8 @@ For continuous functions on a nondegenerate compact interval, a best approximati
 exists. Unless the fit is exact, the residual must alternate at `n + 2` extreme points:
 with fewer sign changes, a sign-matching polynomial gives a uniform improvement.
 See L. N. Trefethen, *Approximation Theory and Approximation Practice*
-(SIAM, 2013), Chapter 7, and R. A. DeVore and G. G. Lorentz, *Constructive
-Approximation*, Chapter 2.
+(SIAM, 2013), Chapter 10 (Theorem 10.1), and R. A. DeVore and G. G. Lorentz,
+*Constructive Approximation*, Chapter 3.
 -/
 
 @[expose] public section
@@ -709,10 +709,11 @@ private theorem equioscillates_of_chain {f : ℝ → ℝ} {a b E σ : ℝ} {n : 
       exact (hT _ (ho i hi.2 hv)).2
 
 /-- **Existence and equioscillation of the best approximation** (Chebyshev's alternation
- theorem, necessity and existence). A continuous function on a nondegenerate compact interval
- has an equioscillating approximation of degree at most `n`, with the maximum absolute error
- attained at `n + 2` alternating points. The existing sufficiency theorem makes the approximation
- unique. See Trefethen, *Approximation Theory and Approximation Practice*, Theorem 10.1. -/
+theorem, necessity and existence). A continuous function on a nondegenerate compact interval
+has an equioscillating approximation of degree at most `n`, with the maximum absolute error
+attained at `n + 2` alternating points. By `not_lt_of_equioscillates` and `eq_of_equioscillates`,
+this is the unique best approximation. See Trefethen, *Approximation Theory and Approximation
+Practice*, Theorem 10.1. -/
 theorem exists_equioscillates_of_continuousOn {f : ℝ → ℝ} {a b : ℝ} (hab : a < b)
     (hf : ContinuousOn f (Set.Icc a b)) (n : ℕ) :
     ∃ (p : ℝ[X]) (E σ : ℝ) (x : ℕ → ℝ), Equioscillates f a b n p E σ x := by
