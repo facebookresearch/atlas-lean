@@ -560,8 +560,8 @@ along it: `α ↦ swap x y * α`; let `α'` be the last genome. Do the same from
 gives a genome `β'` and fusions from `β` to `β'`, read backwards as fissions from `β'` to `β`.
 Then, starting from `α'`, at most `card E` times and while `genes` holds a gene moved by
 `β' * α⁻¹`, where `α` is the current genome: take the first such gene `x`, split along `x` and
-`y = (β' * α⁻¹) x`, `σ = swap x y * α`, take the first pair `(u, v)`, if there is one, with `u` and
-`v` on one cycle of `β' * σ⁻¹` but on different chromosomes of `σ`, and apply the
+`y = (β' * α⁻¹) x`, `σ = swap x y * α`, take the first pair `(u, v)` with `u` and `v` on one
+cycle of `β' * σ⁻¹` but on different chromosomes of `σ` (stopping if there is none), and apply the
 block-interchange `α ↦ swap u v * σ`. The steps are the fusions, then the block-interchanges, then
 the fissions.
 
