@@ -291,7 +291,7 @@ private theorem card_eq_sum_size_card {s : Multiset (ℕ × ℕ)} {m : ℕ}
 private theorem sum_odd_sizes_dvd_eq_sigmaOdd {m t : ℕ} (ht : 0 < t) (htm : t ≤ m) :
     (∑ j ∈ (Icc 1 m).filter Odd, if j ∣ t then j else 0) = sigmaOdd t := by
   classical
-  rw [← sum_filter, sigmaOdd.eq_def]
+  rw [← sum_filter, sigmaOdd_eq_sum_odd_divisors]
   congr 1
   ext j
   simp only [mem_filter, mem_Icc, Nat.mem_divisors]
