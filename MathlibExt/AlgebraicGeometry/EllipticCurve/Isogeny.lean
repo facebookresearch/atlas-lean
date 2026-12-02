@@ -221,7 +221,7 @@ theorem zsmul_point (W : WeierstrassCurve F) [W.IsElliptic] [IsAlgClosed F] [Dec
 open scoped Classical in
 /-- The valuation at infinity of `p(x) + q(x) y ∈ A_W`: the larger of `exp (2 deg p)` (when
 `p ≠ 0`) and `exp (2 deg q + 3)` (when `q ≠ 0`), as `x` and `y` have poles of orders `2` and `3`. -/
-private theorem valuationAtInfinity_smul_basis (W : WeierstrassCurve F) (p q : F[X]) :
+theorem valuationAtInfinity_smul_basis (W : WeierstrassCurve F) (p q : F[X]) :
     W.valuationAtInfinity (algebraMap _ W.toAffine.FunctionField
         (p • (1 : W.toAffine.CoordinateRing) + q • Affine.CoordinateRing.mk W.toAffine X)) =
       max (if p = 0 then 0 else WithZero.exp ((p.natDegree : ℤ) * 2))
