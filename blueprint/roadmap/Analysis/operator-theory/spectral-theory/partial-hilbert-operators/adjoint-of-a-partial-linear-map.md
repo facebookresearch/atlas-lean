@@ -10,7 +10,7 @@ For a partial operator $A$ on the complete space $E$, self-adjointness means $A^
 
 ## Implementation
 
-`LinearPMap.adjoint` in `Mathlib.Analysis.InnerProductSpace.LinearPMap`; the self-adjointness equality is `LinearPMap.isSelfAdjoint_def`.
+`LinearPMap.adjoint` in `Mathlib.Analysis.InnerProductSpace.LinearPMap`; the self-adjointness equality is `LinearPMap.isSelfAdjoint_def`. The dense-domain value characterization is `LinearPMap.adjoint_apply_eq`, and the non-dense-domain zero value is `LinearPMap.adjoint_apply_of_not_dense`.
 
 ## Sources
 

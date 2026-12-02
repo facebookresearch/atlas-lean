@@ -17,4 +17,4 @@ An operator is trace class when this sum is finite for some orthonormal basis. T
 - Michael Reed and Barry Simon, *Methods of Modern Mathematical Physics I: Functional Analysis*, revised and enlarged edition, Academic Press, 1980.
 - John B. Conway, *A Course in Functional Analysis*, second edition, Springer, 1990.
 - John B. Conway, *A Course in Operator Theory*, American Mathematical Society, 2000.
-- J. Peterson, *Notes on von Neumann algebras*, Vanderbilt University course notes, version of April 5, 2013, §2.1: Lemma 2.1.1, Corollary 2.1.3, Lemma 2.1.4 and Theorem 2.1.5; the finite-rank approximation remark after Theorem 2.1.5 and Theorem 2.3.1 give compactness.
+- J. Peterson, *Notes on von Neumann algebras*, Vanderbilt University course notes, version of April 5, 2013, §2.1: Lemma 2.1.1, Corollary 2.1.3, Lemma 2.1.4 and Theorem 2.1.5.

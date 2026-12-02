@@ -43,6 +43,7 @@ It also writes out these steps of its own proof:
 
 ## Depends on
 
+- [Unbounded self-adjoint spectral theory](../../Analysis/operator-theory/spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md), for spectral projections of the modulus
 - [Unitary representations of locally compact groups and representations of compact groups](unitary-representations-and-representations-of-compact-groups.md), for unitary representations of locally compact groups, the space $L^2(G)$ and its left and right regular representations, for all the items
 - [Polar decomposition of closed operators](../../Analysis/operator-theory/spectral-theory/polar-decomposition-of-closed-operators.md), for the coefficient-map factorization
 

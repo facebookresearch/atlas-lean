@@ -6,7 +6,13 @@ $$P\!\left(\bigcup_nE_n\right)x=\sum_nP(E_n)x$$
 
 with convergence in the Hilbert norm. Thus the countable additivity is in the strong operator topology.
 
-For $x,y\in H$, the associated finite scalar measure is $\mu_{x,y}(E)=\langle x,P(E)y\rangle$, with inner product linear in the second argument. In particular $\mu_x=\mu_{x,x}$ is positive and $\mu_x(X)=\|x\|^2$. The space $H$ may be nonseparable or zero.
+The space $H$ may be nonseparable or zero.
+
+## Remarks
+
+The following are background properties of a projection-valued measure, rather than part of the defining axioms.
+
+For $x,y\in H$, the associated finite scalar measure is $\mu_{x,y}(E)=\langle x,P(E)y\rangle$, with inner product linear in the second argument. In particular $\mu_x=\mu_{x,x}$ is positive and $\mu_x(X)=\|x\|^2$.
 
 ## Depends on
 
