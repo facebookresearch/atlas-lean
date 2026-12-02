@@ -1,6 +1,6 @@
 # Equal-area rectangular tiles with pairwise different perimeters
 
-**Question as posed (TOPP 78).** Can a rectangle be tiled nontrivially by finitely many rectangles of equal area and pairwise distinct perimeters? TOPP distinguishes real side lengths from the conjectured impossibility with rational side lengths, and asks for higher-dimensional analogues.
+**Question as posed (TOPP 78).** Can a rectangle be tiled by a finite collection of at least two rectangles of equal area and pairwise distinct perimeters? TOPP distinguishes real side lengths from the conjectured impossibility with rational side lengths, and asks for higher-dimensional analogues.
 
 ## Depends on
 
