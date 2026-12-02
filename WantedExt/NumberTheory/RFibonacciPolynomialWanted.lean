@@ -176,24 +176,6 @@ public theorem_wanted negRLucas_eq_sum' {K : Type*} [Field K] [CharZero K] {r n 
             (↑y⁻¹ : K) ^ ((n - 1 - k) / r) * (-x) ^ (k + 1)
         + if r ∣ n then (r : K) * (↑y⁻¹ : K) ^ (n / r) else 0
 
-
-/-- **Binet formula for the companion sequence $V^{(-r)}$.** Let $K$ be a field, $r \ge 2$ a
-natural number, $x \in K$ and $y$ a unit of $K$, and let $V^{(-r)}_n(x, y)$ be the companion
-sequence of the $(-r)$-Fibonacci polynomials. Suppose $\beta_0, \dots, \beta_r \in K$ are
-pairwise distinct and $t^{r+1} - y^{-1} t + x y^{-1} = \prod_{k=0}^{r} (t - \beta_k)$ in the
-polynomial ring $K[t]$. Then $V^{(-r)}_n(x, y) = \sum_{k=0}^{r} \beta_k^n$ for every natural
-number $n$.
-
-Source: Abbad and Belbachir, *The r-Fibonacci Polynomial and Its Companion
-Sequences Linked with Some Classical Sequences*, INTEGERS 25 (2025),
-Article A38, Theorem 9 (`integers-2025-A38-thm-9`). -/
-public theorem_wanted negRLucas_eq_sum_roots {K : Type*} [Field K] {r : ℕ} (hr : 2 ≤ r)
-    (x : K) (y : Kˣ) (β : Fin (r + 1) → K) (hβ : Function.Injective β)
-    (hP : (Polynomial.X ^ (r + 1) - Polynomial.C (↑y⁻¹ : K) * Polynomial.X
-      + Polynomial.C (x * ↑y⁻¹) : Polynomial K) = ∏ k, (Polynomial.X - Polynomial.C (β k)))
-    (n : ℕ) :
-    negRLucas r x y n = ∑ k, β k ^ n
-
 end
 
 end MetaMathlibExt
