@@ -19,8 +19,9 @@ Concrete values of `eggsLaid`, including the boundary cases of a female that die
 end of a cycle, before the first cycle ends, and the value `0` that `Set.ncard` gives when
 `δ = 0`; `ovipositionRate` for a lifespan fixed at one age; and non-vacuity witnesses for
 `oviposition_rate_of_gonotrophic_cycle`: the rate `ε / (exp 1 - 1)` for unit death rate and
-cycle length, the bound with explicit batch sizes, the strict decrease in the death rate, and
-the maximal rate `26.9 < βmax < 27` for `εmax = 93.6` eggs, `δ = 3` days and `μ = 0.096` per day.
+cycle length, the limit `30 = 90 / 3` as the death rate tends to `0`, the rate `0` with no eggs,
+the bound with explicit batch sizes, the strict decrease in the death rate, and the maximal rate
+`26.9 < βmax < 27` for `εmax = 93.6` eggs, `δ = 3` days and `μ = 0.096` per day.
 -/
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
@@ -88,6 +89,19 @@ example (ε : ℝ) :
   simp only [mul_one] at h
   exact ⟨h.2.2.2.2.2.1, h.2.1, h.1⟩
 
+-- With `90` eggs a batch and a cycle of `3` days, the rate tends to one batch per cycle, `30` eggs
+-- a day, as the death rate tends to `0`.
+example : Tendsto (fun m => ovipositionRate 90 3 (expMeasure m)) (𝓝[>] 0) (𝓝 30) := by
+  have h := (oviposition_rate_of_gonotrophic_cycle (μ := 1) one_pos three_pos 90 90).2.2.2.2.2
+  have hlim := h.2.2.2.2.2.1
+  norm_num at hlim
+  exact hlim
+
+-- With no eggs the rate is `0` at every death rate, the degenerate case of the monotonicity.
+example (μ : ℝ) (hμ : 0 < μ) : ovipositionRate 0 3 (expMeasure μ) = 0 := by
+  rw [(oviposition_rate_of_gonotrophic_cycle hμ three_pos 0 0).2.2.2.2.2.1]
+  simp
+
 -- Batches of `70` and `90` eggs: the smaller batch gives the strictly smaller rate.
 example :
     ovipositionRate 70 3 (expMeasure (1 / 10)) < ovipositionRate 90 3 (expMeasure (1 / 10)) := by
@@ -111,13 +125,13 @@ private theorem exp_288_mem : 1.3334 < Real.exp 0.288 ∧ Real.exp 0.288 < 1.333
     norm_num [Finset.sum_range_succ, Nat.factorial] at h
     linarith
 
--- The page's numbers: `εmax = 93.6` eggs, `δ = 3` days and `μ = 0.096` per day give
--- `26.9 < βmax < 27` eggs per female per day.
+-- The values of White et al. (2011), Table 1, `εmax = 93.6` eggs, `δ = 3` days and the posterior
+-- median `μ = 0.096` per day, give `26.9 < βmax < 27` eggs per female per day.
 example :
     26.9 < ovipositionRate 93.6 3 (expMeasure 0.096) ∧
       ovipositionRate 93.6 3 (expMeasure 0.096) < 27 := by
-  rw [(oviposition_rate_of_gonotrophic_cycle (by norm_num : (0 : ℝ) < 0.096) three_pos 93.6
-    93.6).2.2.2.2.2.1, show (0.096 : ℝ) * 3 = 0.288 by norm_num]
+  have h := oviposition_rate_of_gonotrophic_cycle (μ := 0.096) (by norm_num) three_pos 93.6 93.6
+  rw [h.2.2.2.2.2.1, show (0.096 : ℝ) * 3 = 0.288 by norm_num]
   obtain ⟨h1, h2⟩ := exp_288_mem
   constructor
   · rw [lt_div_iff₀ (by linarith)]
