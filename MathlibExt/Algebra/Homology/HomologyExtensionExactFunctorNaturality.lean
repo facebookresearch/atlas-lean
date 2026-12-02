@@ -81,6 +81,7 @@ theorem homologyExtensionMapFunctorIso_naturality_τ₁ (hS : S.ShortExact) (F G
   let hG : SG.ShortExact := hS.map_of_exact (G.mapHomologicalComplex c)
   let φ : SF ⟶ SG := S.mapNatTrans (τ.mapHomologicalComplex c)
   let ψ := homologyExtensionSequenceMap φ hF hG k i j hki hij
+  let ψ₁ : cokernel (hF.δ k i hki) ⟶ cokernel (hG.δ k i hki) := ψ.τ₁
   let eF := connectingCokernelMapFunctorIso hS F k i hki
   let eG := connectingCokernelMapFunctorIso hS G k i hki
   let eHF := (HomologicalComplex.mapHomologyFunctorIso i F).app S.X₁
@@ -92,7 +93,7 @@ theorem homologyExtensionMapFunctorIso_naturality_τ₁ (hS : S.ShortExact) (F G
   have hπG : G.map (cokernel.π (hS.δ k i hki)) ≫ eG.hom =
       eHG.inv ≫ cokernel.π (hG.δ k i hki) :=
     connectingCokernelMapFunctorIso_π_hom hS G k i hki
-  have hψ : cokernel.π (hF.δ k i hki) ≫ ψ.τ₁ =
+  have hψ : cokernel.π (hF.δ k i hki) ≫ ψ₁ =
       HomologicalComplex.homologyMap φ.τ₁ i ≫ cokernel.π (hG.δ k i hki) :=
     homologyExtensionSequenceMap_π φ hF hG k i j hki hij
   have hτ : τ.app (S.X₁.homology i) ≫ eHG.inv =
@@ -101,12 +102,12 @@ theorem homologyExtensionMapFunctorIso_naturality_τ₁ (hS : S.ShortExact) (F G
   have hn : q ≫ τ.app (cokernel (hS.δ k i hki)) =
       τ.app (S.X₁.homology i) ≫ G.map (cokernel.π (hS.δ k i hki)) :=
     τ.naturality (cokernel.π (hS.δ k i hki))
-  change τ.app (cokernel (hS.δ k i hki)) ≫ eG.hom = eF.hom ≫ ψ.τ₁
+  change τ.app (cokernel (hS.δ k i hki)) ≫ eG.hom = eF.hom ≫ ψ₁
   apply (@cancel_epi D _ _ _ _ q hq _ _).1
   rw [← Category.assoc, hn, Category.assoc, hπG, ← Category.assoc, hτ,
     Category.assoc, ← hψ]
-  simpa only [Category.assoc] using
-    congrArg (fun a => a ≫ ψ.τ₁) hπF.symm
+  exact (Category.assoc eHF.inv (cokernel.π (hF.δ k i hki)) ψ₁).symm.trans
+    ((congrArg (fun a => a ≫ ψ₁) hπF.symm).trans (Category.assoc q eF.hom ψ₁))
 
 /-- For abelian C,D, exact zero-preserving F,G : C→D, a short exact sequence S of
 c-complexes, actual arrows k→i→j and τ:F⇒G, the right comparison square is
@@ -129,6 +130,7 @@ theorem homologyExtensionMapFunctorIso_naturality_τ₃ (hS : S.ShortExact) (F G
   let hG : SG.ShortExact := hS.map_of_exact (G.mapHomologicalComplex c)
   let φ : SF ⟶ SG := S.mapNatTrans (τ.mapHomologicalComplex c)
   let ψ := homologyExtensionSequenceMap φ hF hG k i j hki hij
+  let ψ₃ : kernel (hF.δ i j hij) ⟶ kernel (hG.δ i j hij) := ψ.τ₃
   let eF := connectingKernelMapFunctorIso hS F i j hij
   let eG := connectingKernelMapFunctorIso hS G i j hij
   let eHF := (HomologicalComplex.mapHomologyFunctorIso i F).app S.X₃
@@ -143,7 +145,7 @@ theorem homologyExtensionMapFunctorIso_naturality_τ₃ (hS : S.ShortExact) (F G
     connectingKernelMapFunctorIso_hom_ι hS F i j hij
   have hιG : eG.hom ≫ r = G.map (kernel.ι (hS.δ i j hij)) ≫ eHG.inv :=
     connectingKernelMapFunctorIso_hom_ι hS G i j hij
-  have hψ : ψ.τ₃ ≫ r =
+  have hψ : ψ₃ ≫ r =
       kernel.ι (hF.δ i j hij) ≫ HomologicalComplex.homologyMap φ.τ₃ i :=
     homologyExtensionSequenceMap_ι φ hF hG k i j hki hij
   have hτ : τ.app (S.X₃.homology i) ≫ eHG.inv =
@@ -152,11 +154,11 @@ theorem homologyExtensionMapFunctorIso_naturality_τ₃ (hS : S.ShortExact) (F G
   have hn : F.map (kernel.ι (hS.δ i j hij)) ≫ τ.app (S.X₃.homology i) =
       τ.app (kernel (hS.δ i j hij)) ≫ G.map (kernel.ι (hS.δ i j hij)) :=
     τ.naturality (kernel.ι (hS.δ i j hij))
-  change τ.app (kernel (hS.δ i j hij)) ≫ eG.hom = eF.hom ≫ ψ.τ₃
+  change τ.app (kernel (hS.δ i j hij)) ≫ eG.hom = eF.hom ≫ ψ₃
   apply (@cancel_mono D _ _ _ _ r hr _ _).1
   rw [Category.assoc, hιG, ← Category.assoc, ← hn, Category.assoc, hτ,
     ← Category.assoc, ← hιF, Category.assoc, ← hψ]
-  simp only [Category.assoc]
+  exact (Category.assoc eF.hom ψ₃ r).symm
 
 /-- Let C,D be abelian, F,G:C→D preserve zero morphisms and finite limits and
 colimits, S be a short exact sequence of c-complexes, k→i→j actual shape arrows,
