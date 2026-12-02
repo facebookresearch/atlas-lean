@@ -67,3 +67,54 @@ example (hU : IsOpen U) (hb : Bornology.IsBounded U) (β : Lp ℝ ⊤ μU) (desi
   ring
 
 end
+
+section NonzeroCoefficient
+
+open MathlibExt.Analysis.PDE.EllipticRegularityWanted
+open scoped RealInnerProductSpace
+
+local notation "U₁" => Metric.ball (0 : E 1) 1
+local notation "μ₁" => volume.restrict U₁
+local notation "L₂" => Lp ℝ 2 μ₁
+local notation "h₁" => (by decide : 0 < 1)
+local notation "hopen" => (Metric.isOpen_ball : IsOpen U₁)
+local notation "hbounded" => (Metric.isBounded_ball : Bornology.IsBounded U₁)
+local notation "P₁" => poissonSolutionOperator h₁ hopen hbounded
+
+local instance : IsFiniteMeasure μ₁ :=
+  isFiniteMeasure_restrict.mpr (measure_ball_lt_top.ne : volume U₁ ≠ ∞)
+
+private noncomputable def unitLoad : L₂ := Lp.const 2 μ₁ 1
+
+private theorem unitLoad_ne_zero : unitLoad ≠ 0 := by
+  intro h
+  have hOne : (unitLoad : E 1 → ℝ) =ᵐ[μ₁] fun _ => 1 := Lp.coeFn_const 2 μ₁ 1
+  have hZero : (unitLoad : E 1 → ℝ) =ᵐ[μ₁] fun _ => 0 := by
+    rw [h]
+    exact Lp.coeFn_zero ℝ 2 μ₁
+  have hf : ∀ᵐ x ∂μ₁, False := (hOne.symm.trans hZero).mono fun _ hx => one_ne_zero hx
+  have hz : volume U₁ = 0 := by simpa [ae_iff] using hf
+  exact (Metric.measure_ball_pos volume (0 : E 1) zero_lt_one).ne' hz
+
+/-- On the open unit ball in dimension one, the nonzero constant load gives a weak Dirichlet
+solution. Reciprocity compares its response with the response to the constant load two. -/
+example : unitLoad ≠ 0 ∧ MemH10On U₁ (P₁ unitLoad) ∧
+    IsWeakSolutionOn U₁ laplacianCoeff 0 0 unitLoad (P₁ unitLoad) ∧
+    ⟪P₁ unitLoad, (Lp.const 2 μ₁ 2 : L₂)⟫ = ⟪unitLoad, P₁ (Lp.const 2 μ₁ 2)⟫ := by
+  have h := poissonSolutionOperator_spec h₁ hopen hbounded unitLoad
+  exact ⟨unitLoad_ne_zero, h.1, h.2,
+    poissonSolutionOperator_inner h₁ hopen hbounded unitLoad (Lp.const 2 μ₁ 2)⟩
+
+/-- At coefficient one the control is the load. Choosing the desired state to be the realized
+state plus that load makes the adjoint use the same load, rather than its negative. -/
+example :
+    let β := Lp.const ⊤ μ₁ (1 : ℝ)
+    controlToState h₁ hopen hbounded β unitLoad = P₁ unitLoad ∧
+      adjointState h₁ hopen hbounded β (P₁ unitLoad + unitLoad) unitLoad = P₁ unitLoad := by
+  intro β
+  have hβ : (β : E 1 → ℝ) =ᵐ[μ₁] fun _ => 1 := Lp.coeFn_const ⊤ μ₁ 1
+  have h := controlToState_apply_of_ae_eq_one h₁ hopen hbounded β hβ unitLoad
+  refine ⟨h, ?_⟩
+  rw [adjointState_apply, h, add_sub_cancel_left]
+
+end NonzeroCoefficient
