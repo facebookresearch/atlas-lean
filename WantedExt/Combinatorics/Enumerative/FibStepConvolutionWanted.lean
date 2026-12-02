@@ -56,6 +56,7 @@ public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumSumFibSt
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumFibStepMulAdd
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumJacobsthalMulTrib
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumNegOnePowSubEven
+public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionFibStepGFMixedTriple
 
 set_option autoImplicit false
 
@@ -260,24 +261,6 @@ theorem_wanted two_mul_compProdSum_pell_fib_trib (n : ℕ) :
           fibStep 2, fibStep 3] i k) n =
       (MetaMathlibExt.pellNumber (n + 1) : ℤ) - fibStep 3 (n + 3) -
         fibStep 3 (n + 2) + 2 * fibStep 2 (n + 2)
-
-/-- **Generating-function form of the triple convolution with two consecutive step sequences.**
-For a natural number $s$ let $F^{(s)}(X) = \sum_{n \ge 0} F^{(s)}_n X^n$ be the ordinary
-generating function, with rational coefficients, of the Fibonacci $s$-step numbers
-$F^{(s)}_n$. For all natural numbers $m \ge 1$ and $p \ge 1$, the formal power series over
-$\mathbb{Q}$ satisfy
-$$
-X^m F^{(m)}(X) F^{(m+1)}(X) F^{(p)}(X) = F^{(p)}(X) F^{(m+1)}(X) - F^{(p)}(X) F^{(m)}(X).
-$$
-
-Source: Robert Frontczak and Karol Gryszka, "General
-Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Theorem 25. -/
-theorem_wanted fibStepGF_mixed_triple (m p : ℕ) (hm : 1 ≤ m)
-    (hp : 1 ≤ p) :
-    PowerSeries.X ^ m * fibStepGF m * fibStepGF (m + 1) *
-        fibStepGF p =
-      fibStepGF p * fibStepGF (m + 1) - fibStepGF p * fibStepGF m
 
 /-- **Triple convolution of two consecutive Fibonacci step sequences with a third.** Write
 $F^{(s)}_k$ for the Fibonacci $s$-step numbers, and write $\sum_{K(3,N)}$ for a sum over all

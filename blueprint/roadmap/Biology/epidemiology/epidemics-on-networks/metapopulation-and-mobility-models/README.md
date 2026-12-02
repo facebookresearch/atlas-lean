@@ -8,3 +8,4 @@ Epidemics carried by movement between places: metapopulation models with travel 
 - [Multi-patch SIS models with infection during travel](multi-patch-sis-with-infection-during-travel/README.md)
 - [Metastable coarse-graining of agent-based epidemics](metastable-coarse-graining-of-agent-based-epidemics/README.md)
 - [Networked SEIRS with population flows](networked-seirs-with-population-flows/README.md)
+- [Spatial spread and epidemic data](spatial-spread-and-epidemic-data/README.md)
