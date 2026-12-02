@@ -21,9 +21,8 @@ namespace MathlibExt.Analysis.Fourier.DiscreteTimeFourier
 open MathlibExt.Analysis.FunctionalAnalysis.IntConvolution (l1Conv)
 open MathlibExt.Analysis.WienerOneOverFWanted.Analysis.WienerOneOverF (InWienerAlgebra)
 
-private instance : Fact (0 < (1 : ℝ)) := ⟨zero_lt_one⟩
-
-/-- Let $x\in\ell^1(\mathbb Z;\mathbb C)$. Its discrete-time Fourier transform is
+/-- **Discrete-time Fourier transform of an absolutely summable sequence.**
+Let $x\in\ell^1(\mathbb Z;\mathbb C)$. Its discrete-time Fourier transform is
 $X(\nu)=\sum_{n\in\mathbb Z}x_n e^{-2\pi i\nu n}$. The series is absolutely convergent,
 and the finite partial sums converge in the supremum norm on the circle. The real-frequency
 function is continuous and $1$-periodic, with $|X(\nu)|\le\|x\|_1$; on the unit circle it
