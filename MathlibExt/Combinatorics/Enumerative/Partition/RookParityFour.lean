@@ -8,9 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Combinatorics.Enumerative.Partition.RookParityFive
-import all MathlibExt.Combinatorics.Enumerative.Partition.RookParityFive
-import all MathlibExt.Combinatorics.Enumerative.Partition.RookDecomposition
+public import MathlibExt.Combinatorics.Enumerative.Partition.RookParity
+import Mathlib.Data.List.GetD
 
 /-!
 # Parity of partitions with max-rook number four
@@ -24,7 +23,7 @@ namespace maxRookPartitionCount_four_mod_two
 
 open Finset YoungDiagram
 open maxRookPartitionCount_three_genFun (hasStaircase le_rook_iff_staircase)
-open maxRookPartitionCount_five_mod_two (shape shape_injective exists_shape shape_transpose
+open RookParity (shape shape_injective exists_shape shape_transpose
   rowLen_shape card_shape shape_congr)
 
 private abbrev FixedDiagram := RookParity.FixedDiagram 4
@@ -64,7 +63,7 @@ private theorem rook_four (μ : YoungDiagram) (hm : μ.transpose = μ) :
 private theorem rook_shape_two (a b : ℕ) (hl : [a, b].SortedGE) :
     boardMaxRookNumber (shape [a, b] hl).cells = 4 ↔ 2 ≤ a ∧ 1 ≤ b := by
   have hmiss : (2, 2) ∉ shape [a, b] hl := by
-    rw [maxRookPartitionCount_five_mod_two.mem_shape]
+    rw [RookParity.mem_shape]
     simp
   have h2 : (shape [a, b] hl).rowLen 2 ≤ 2 := by
     by_contra! hh
@@ -132,8 +131,8 @@ private theorem card_even (s : ℕ) (hs : 6 < s) : Nat.card (FixedDiagram (4 + 2
     constructor
     · intro i j h
       have he := congrArg (fun z : FixedDiagram (4 + 2 * s) ↦ z.1.1) h
-      have hp := shape_injective (l := [s-(i.val + 1), i.val + 1])
-        (l' := [s-(j.val + 1), j.val + 1]) rfl he
+      have hp := shape_injective (l := [s - (i.val + 1), i.val + 1])
+        (l' := [s - (j.val + 1), j.val + 1]) rfl he
       apply Fin.ext
       simpa using congrArg (fun z : List ℕ => z.getD 1 0) hp
     · intro z

@@ -9,7 +9,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Algebra.Group.Pointwise.Set.Basic
 public import Mathlib.Data.ZMod.Basic
+public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSum
+import MathlibExt.NumberTheory.QuadraticResidueWeightedZeroSumConstants
 import Mathlib.Combinatorics.Additive.CauchyDavenport
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.FieldTheory.Finite.Basic
@@ -29,7 +32,9 @@ positions before applying the square-weight theorem.
 Consequently, a sequence with at least three unit entries has a square-weighted zero sum
 modulo $p^r$ for every prime $p \ge 7$ and natural $r$: assign weight $1$ to the remaining
 entries and choose the three square weights to cancel their sum. This includes $r=0$,
-when the ring is trivial.
+when the ring is trivial. For any odd prime $p$ and $r>0$, three unit coefficients also
+suffice if the last two summands may be zero: solve for their square weights modulo $p$,
+then absorb the error of the lift into the first, mandatory unit-square weight.
 
 ## References
 
@@ -42,6 +47,15 @@ when the ring is trivial.
 * M. N. Chintamani and B. K. Moriya, *Generalizations of some zero sum theorems*, Proceedings
   of the Indian Academy of Sciences (Mathematical Sciences) 122 (2012), pp. 15–21, Lemma 1
   (the original result cited by Mondal, Paul and Paul).
+* Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
+  Sequences 27 (2024), Article 24.6.6, pp. 1–16, Lemma 27 (p. 11).
+  https://cs.uwaterloo.ca/journals/JIS/VOL27/Paul2/paul2.pdf
+* Sukumar Das Adhikari, Chantal David and Jorge Jiménez Urroz, *Generalizations of some zero-sum
+  theorems*, INTEGERS 8 (2008), Article A52, Theorem 7 and its proof, cited by Paul and Paul
+  for Lemma 27.
+* The two optional weights use `exists_scaled_squares_add_eq` from
+  `MathlibExt.NumberTheory.QuadraticResidueWeightedZeroSumConstants`; the remaining weight
+  uses the same principal-unit lift as `unit_square_three_sumset_eq_univ`.
 -/
 
 namespace MetaMathlibExt
@@ -260,5 +274,53 @@ public theorem unit_square_weighted_zero_sum_prime_power (p r k : ℕ) (hp : p.P
       Finset.sum_congr rfl fun i hi => by rw [hw_rest i (Finset.mem_sdiff.mp hi).2, one_mul]
     rw [hrest, Finset.sum_map]
     simp only [hw, hsum, add_neg_cancel]
+
+/-- **Three unit-square cosets sum to every residue modulo an odd prime power.** Let $p$ be an
+odd prime, let $r \ge 1$, and let $A = U(p^r)^2$ be the set of squares of units of
+$\mathbb{Z}/p^r\mathbb{Z}$; for $y \in \mathbb{Z}/p^r\mathbb{Z}$ write $Ay = \{ay : a \in A\}$.
+For all units $y_1, y_2, y_3$ of $\mathbb{Z}/p^r\mathbb{Z}$, every element of
+$\mathbb{Z}/p^r\mathbb{Z}$ is a sum $x_1 + x_2 + x_3$ with $x_1 \in Ay_1$,
+$x_2 \in Ay_2 \cup \{0\}$ and $x_3 \in Ay_3 \cup \{0\}$.
+
+Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
+Sequences 27 (2024), Article 24.6.6, Lemma 27. -/
+public theorem three_unitSquare_cosets_cover (p r : ℕ) (hp : p.Prime)
+    (hpOdd : Odd p) (hr : 0 < r) (y₁ y₂ y₃ : ZMod (p ^ r))
+    (hy₁ : IsUnit y₁) (hy₂ : IsUnit y₂) (hy₃ : IsUnit y₃) :
+    unitSquareSet (p ^ r) * {y₁} +
+      (unitSquareSet (p ^ r) * {y₂} ∪ {0} + (unitSquareSet (p ^ r) * {y₃} ∪ {0})) =
+        Set.univ := by
+  apply Set.eq_univ_of_forall
+  intro z
+  classical
+  let : Fact p.Prime := ⟨hp⟩
+  have hpr : p ∣ p ^ r := dvd_pow_self p hr.ne'
+  let ρ := ZMod.castHom hpr (ZMod p)
+  have hp₂ : p ≠ 2 := fun h => (by decide : ¬ Odd 2) (h ▸ hpOdd)
+  obtain ⟨u, v, huv⟩ := exists_scaled_squares_add_eq hp₂
+    ((hy₂.map ρ).ne_zero) ((hy₃.map ρ).ne_zero) (ρ z - ρ y₁)
+  let lift (t : ZMod p) : ZMod (p ^ r) := t.val
+  have hρ (t : ZMod p) : ρ (lift t) = t := by simp [ρ, lift]
+  have mem_optional (t : ZMod p) (y : ZMod (p ^ r)) :
+      lift t ^ 2 * y ∈ unitSquareSet (p ^ r) * {y} ∪ {0} := by
+    by_cases ht : t = 0
+    · exact Or.inr (by simp [ht, lift])
+    · have hunit : IsUnit (lift t) := (ZMod.isUnit_natCast_iff_not_dvd_pow hp hr).mpr fun hd =>
+        ht ((ZMod.natCast_zmod_val t).symm ▸ (ZMod.natCast_eq_zero_iff _ _).mpr hd)
+      exact Or.inl (Set.mul_mem_mul (mem_unitSquareSet_iff.mpr ⟨lift t, hunit, rfl⟩) (by simp))
+  let b := z - (lift u ^ 2 * y₂ + lift v ^ 2 * y₃)
+  obtain ⟨c, hc⟩ := hy₁
+  let d := b * (↑c⁻¹ : ZMod (p ^ r))
+  have hd : d * y₁ = b := by rw [← hc]; simp [d, mul_assoc]
+  have hb : ρ b = ρ y₁ := by
+    simp only [b, map_sub, map_add, map_mul, map_pow, hρ, huv, sub_sub_cancel]
+  have hdρ : ρ d = 1 := by
+    apply mul_right_cancel₀ ((hc ▸ c.isUnit).map ρ).ne_zero
+    rw [one_mul, ← map_mul, hd, hb]
+  obtain ⟨w, hw, hw₂⟩ := exists_unit_sq_of_reduction_one hp hpOdd hpr d hdρ
+  refine Set.mem_add.mpr ⟨w ^ 2 * y₁, ?_, _, Set.mem_add.mpr
+    ⟨_, mem_optional u y₂, _, mem_optional v y₃, rfl⟩, ?_⟩
+  · exact Set.mul_mem_mul (mem_unitSquareSet_iff.mpr ⟨w, hw, rfl⟩) (by simp)
+  · rw [hw₂, hd, sub_add_cancel]
 
 end MetaMathlibExt

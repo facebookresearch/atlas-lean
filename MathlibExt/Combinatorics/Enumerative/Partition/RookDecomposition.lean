@@ -12,7 +12,7 @@ public import Mathlib.Combinatorics.Enumerative.Partition.Basic
 public import Mathlib.Data.Finset.Powerset
 public import Mathlib.RingTheory.PowerSeries.Basic
 
-import Mathlib.Combinatorics.Enumerative.Partition.YoungDiagram
+public import Mathlib.Combinatorics.Enumerative.Partition.YoungDiagram
 import Mathlib.Data.Finset.NatAntidiagonal
 import Mathlib.Data.List.GetD
 import Mathlib.SetTheory.Cardinal.Finite
@@ -137,7 +137,8 @@ private theorem count_lt_sort_getD {a : ℕ} {l : List ℕ} (hl : l.SortedGE) (i
         have h := ih hxs i
         simpa [List.getD, hx, hfilter] using h
 
-private theorem ferrersBoard_eq {n : ℕ} (p : Nat.Partition n) :
+/-- The Ferrers board of a partition is the cell set of its Young diagram. -/
+public theorem ferrersBoard_eq {n : ℕ} (p : Nat.Partition n) :
     partitionFerrersBoard p = (ofPartition p).cells := by
   ext ⟨i, j⟩
   rw [partitionFerrersBoard, mem_filter, mem_product, mem_range, mem_range, mem_cells]
@@ -164,10 +165,12 @@ private theorem ferrersBoard_eq {n : ℕ} (p : Nat.Partition n) :
     exact (card_le_card fun _ hc => (mem_cells _).mpr (mem_row_iff.mp hc).1).trans
       (card_ofPartition p).le
 
-private def hasStaircase (k : ℕ) (μ : YoungDiagram) : Prop :=
+/-- Every cell on the antidiagonal of length `k` belongs to the diagram. -/
+@[expose] public def hasStaircase (k : ℕ) (μ : YoungDiagram) : Prop :=
   ∀ i j : ℕ, i + j + 1 = k → (i, j) ∈ μ
 
-private theorem le_rook_iff_staircase (μ : YoungDiagram) (k : ℕ) :
+/-- At least `k` non-attacking rooks fit if and only if the diagram contains the `k`-staircase. -/
+public theorem le_rook_iff_staircase (μ : YoungDiagram) (k : ℕ) :
     k ≤ boardMaxRookNumber μ.cells ↔ hasStaircase k μ := by
   constructor
   · intro hk i j hij
