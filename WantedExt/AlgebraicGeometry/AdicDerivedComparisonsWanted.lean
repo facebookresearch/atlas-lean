@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.AlgebraicGeometry.AdicDerivedSectionsDirectImage
 public import MathlibExt.AlgebraicGeometry.AdicDerivedContracts
 
 @[expose] public noncomputable section
@@ -40,9 +41,5 @@ open MathlibExt.AlgebraicGeometry.AdicDerivedContracts
 /-- The adjunction `Lf^* ⊣ Rf_*` with the expected unit. -/
 public def_wanted derivedAdjunction (R : Type) [CommRing R] {Y X : Scheme.{0}} (f : Y ⟶ X) :
     DerivedAdjunction R f
-
-/-- `RΓ(X, Rf_* -) ≅ RΓ(Y, -)`, compatible with the underived identification. -/
-public def_wanted globalSectionsPushforward (R : Type) [CommRing R] {Y X : Scheme.{0}}
-    (f : Y ⟶ X) : GlobalSectionsPushforward R f
 
 end WantedExt.AlgebraicGeometry.AdicDerivedComparisonsWanted
