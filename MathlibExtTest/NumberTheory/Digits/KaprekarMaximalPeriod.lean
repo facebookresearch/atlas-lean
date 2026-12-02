@@ -38,10 +38,9 @@ private theorem cycle_period_three {α : Type*} {f : α → α} {x y z : α}
   have hp : IsPeriodicPt f 3 x := by
     change f^[3] x = x
     simp [iterate_succ_apply', hxy, hyz, hzx]
-  rcases (Nat.dvd_prime (by decide : Nat.Prime 3)).mp (isPeriodicPt_iff_minimalPeriod_dvd.mp hp)
-    with h | h
-  · exact (hne (hxy ▸ (minimalPeriod_eq_one_iff_isFixedPt.mp h).eq.symm)).elim
-  · exact h
+  have hfix : ¬ IsFixedPt f x := fun hf => hne (hf.eq.symm.trans hxy)
+  have : Fact (Nat.Prime 3) := ⟨by decide⟩
+  exact Function.minimalPeriod_eq_prime hp hfix
 
 -- The three exhibited points form a 3-cycle; the odd-coordinate restriction excludes all others.
 private theorem base_seven_period_three :
