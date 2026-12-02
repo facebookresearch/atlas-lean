@@ -23,13 +23,14 @@ doi:10.1016/0167-6377(83)90016-0.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import Mathlib.Combinatorics.SimpleGraph.Maps
 public import MathlibExt.Combinatorics.SimpleGraph.Planarity
-public import WantedExt.Complexity.NPComplete.MaxCutWanted
+public import CSLibExt.Complexity.NPComplete.MaxCutDefs
 
 @[expose] public section
 
@@ -52,7 +53,7 @@ planar graphs the problem is polynomial (Hadlock 1975), and Barahona's polynomia
 covers graphs not contractible to `K₅`; apex graphs are the next step.
 
 This is the restriction of SIMPLE MAX CUT ([ND16]; MAXIMUM CUT with unit weights,
-`WantedExt.Complexity.NPComplete.MaxCutWanted`, whose question already counts edges) to apex
+`CSLibExt.Complexity.NPComplete.MaxCutDefs`, whose question already counts edges) to apex
 graphs, with `K` positive as in [ND16]. The instance, the simple-edge-list conditions and the
 question are those of that module, reused here, as in
 `WantedExt.Complexity.NPComplete.SimpleMaxCutDegreeThreeWanted`. `G - v` is the subgraph
@@ -65,11 +66,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- `G` is an apex graph: deleting some vertex `v` leaves a planar graph. -/
@@ -95,12 +94,18 @@ noncomputable def simpleMaxCutApexDec :
   | some i => decide (WellFormed i ∧ SimpleMaxCutApexFeasible i)
   | none => false
 
-/-- **SIMPLE MAX CUT on apex graphs is NP-complete.** Source: Garey and Johnson (1979), [ND16];
-ISGCI gc_1181 (Kamiński 2010; Barahona 1983). -/
-public theorem_wanted simpleMaxCutApex_npComplete :
-    simpleMaxCutApexDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L simpleMaxCutApexDec
+/-- **SIMPLE MAX CUT on apex graphs belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted simpleMaxCutApex_mem_NP :
+    simpleMaxCutApexDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to SIMPLE MAX CUT on apex graphs.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [ND16]; ISGCI gc_1181 (Kamiński
+2010; Barahona 1983). -/
+public theorem_wanted satDec_polyManyOneRed_simpleMaxCutApex :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec simpleMaxCutApexDec
 
 end MetaMathlibExt.Complexity.NPComplete.SimpleMaxCutApex

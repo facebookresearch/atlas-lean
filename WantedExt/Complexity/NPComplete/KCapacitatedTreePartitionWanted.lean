@@ -23,6 +23,7 @@ problems", SIAM Journal on Computing 24 (1995), 296-317, doi:10.1137/S0097539793
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
@@ -59,11 +60,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- Well-formedness of an instance: the edge list describes a simple graph on `Fin n` (no
@@ -74,7 +73,8 @@ def WellFormed (i : BoundedDiameterSpanningTreeInstance) : Prop :=
     ∀ e ∈ endpoints i, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ endpoints i) ∧
     0 < i.2.2.1 ∧ 0 < i.2.2.2
 
-/-- The spanning subgraph of `G` with the edges listed in `F`. -/
+/-- The simple graph on the vertices `0, ..., n - 1` made from the edges listed in `F`; it is a
+spanning subgraph of `G` when `F` is a sublist of the input edges, as feasibility requires. -/
 def forest (i : BoundedDiameterSpanningTreeInstance) (F : List (ℕ × ℕ × ℕ)) :
     SimpleGraph (Fin i.1) :=
   Cslib.Complexity.Karp.edgeGraph i.1 (F.map fun e => (e.1, e.2.1))
@@ -95,13 +95,18 @@ noncomputable def kCapacitatedTreePartitionDec :
   | some i => decide (WellFormed i ∧ KCapacitatedTreePartitionFeasible i)
   | none => false
 
-/-- **k-CAPACITATED TREE PARTITION is NP-complete.** Source: Crescenzi and Kann, MINIMUM
-K-CAPACITATED TREE PARTITION; Imielińska, Kalantari and Khachiyan (1993), as recorded by Goemans
-and Williamson (1995). -/
-public theorem_wanted kCapacitatedTreePartition_npComplete :
-    kCapacitatedTreePartitionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L kCapacitatedTreePartitionDec
+/-- **k-CAPACITATED TREE PARTITION belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted kCapacitatedTreePartition_mem_NP :
+    kCapacitatedTreePartitionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to k-CAPACITATED TREE PARTITION.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Crescenzi and Kann, MINIMUM K-CAPACITATED TREE PARTITION;
+Imielińska, Kalantari and Khachiyan (1993), as recorded by Goemans and Williamson (1995). -/
+public theorem_wanted satDec_polyManyOneRed_kCapacitatedTreePartition :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec kCapacitatedTreePartitionDec
 
 end MetaMathlibExt.Complexity.NPComplete.KCapacitatedTreePartition

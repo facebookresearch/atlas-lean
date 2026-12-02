@@ -16,7 +16,7 @@ uniform bound of Dimitrov, Gao and Habegger on the rational points of curves of 
 [Faltings's theorem](arithmetic-geometry/faltings-s-theorem/README.md) and the Weil conjectures over finite fields.
 
 - [Schemes and morphisms](schemes-and-morphisms/README.md)
-- [Grothendieck topologies on schemes](grothendieck-topologies/README.md)
+- [Grothendieck topologies and étale cohomology](grothendieck-topologies/README.md)
 - [Varieties and projective geometry](varieties-and-projective-geometry/README.md)
 - [Birational geometry and vanishing theorems](birational-geometry/README.md)
 - [Algebraic curves](algebraic-curves/README.md)
@@ -24,4 +24,13 @@ uniform bound of Dimitrov, Gao and Habegger on the rational points of curves of 
 - [Abelian varieties and abelian schemes](abelian-varieties/README.md)
 - [Arithmetic geometry](arithmetic-geometry/README.md)
 - [Arakelov geometry](arakelov-geometry/README.md)
+- [Group schemes](group-schemes/README.md)
+- [Logarithmic geometry](logarithmic-geometry/README.md)
+- [Derived algebraic geometry](derived-algebraic-geometry/README.md)
+- [Moduli of bundles and geometric Langlands](moduli-of-bundles/README.md)
+- [Hodge theory and transcendental methods](hodge-theory/README.md)
+- [Constructible sheaves and D-modules](constructible-sheaves-and-d-modules/README.md)
+- [Motivic homotopy theory](motivic-homotopy-theory/README.md)
+- [p-adic cohomology](p-adic-cohomology/README.md)
+- [Nonarchimedean analytic geometry](nonarchimedean-geometry/README.md)
 - [Not yet classified](not-yet-classified/README.md)

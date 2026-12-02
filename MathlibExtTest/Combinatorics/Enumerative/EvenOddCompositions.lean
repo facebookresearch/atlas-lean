@@ -56,4 +56,46 @@ example : Nat.card {c : Composition 5 //
   rw [he] at hcount
   contradiction
 
+-- With no allowed small values, the terms for a positive mark count cancel (k = 1).
+example : compositionOddMinusEven 3 (fun c =>
+    (c.blocks.filter fun a => a < 1).length = 1 ∧ IsHuangSmallPartPlacement 1 c.blocks) = 0 := by
+  rw [show 3 = 3 + 1 - 1 by decide,
+    compositionOddMinusEven_huang_eq_sum 1 1 3 (by decide) (by decide)]
+  decide
+
+-- No marks: the generalized binomial convention gives one empty coloring.
+example : compositionOddMinusEven 1 (fun c =>
+    (c.blocks.filter fun a => a < 1).length = 0 ∧ IsHuangSmallPartPlacement 1 c.blocks) = 1 := by
+  rw [show 1 = 1 + 1 - 1 by decide,
+    compositionOddMinusEven_huang_eq_sum 1 0 1 (by decide) (by decide)]
+  decide
+
+-- This instance includes both an odd shift count and a nonzero exclusion term.
+example : compositionOddMinusEven 10 (fun c =>
+    (c.blocks.filter fun a => a < 3).length = 1 ∧ IsHuangSmallPartPlacement 3 c.blocks) = 6 := by
+  rw [show 10 = 8 + 3 - 1 by decide,
+    compositionOddMinusEven_huang_eq_sum 3 1 8 (by decide) (by decide)]
+  decide
+
+-- With no small parts at the lower endpoint, there is one empty coloring.
+example : compositionOddMinusEven 2 (fun c =>
+    (c.blocks.filter fun a => a < 2).length = 0 ∧ IsHuangSmallPartPlacement 2 c.blocks) = 1 := by
+  rw [show 2 = 1 + 2 - 1 by decide,
+    compositionOddMinusEven_huang_eq_sum_monomial 2 0 1 (by decide) (by decide)]
+  decide
+
+-- For one small part and k = 3, both color 0 and color 1 contribute.
+example : compositionOddMinusEven 8 (fun c =>
+    (c.blocks.filter fun a => a < 3).length = 1 ∧ IsHuangSmallPartPlacement 3 c.blocks) = 3 := by
+  rw [show 8 = 6 + 3 - 1 by decide,
+    compositionOddMinusEven_huang_eq_sum_monomial 3 1 6 (by decide) (by decide)]
+  decide
+
+-- With one small part and k = 2, odd shifts outweigh the even shifts.
+example : compositionOddMinusEven 9 (fun c =>
+    (c.blocks.filter fun a => a < 2).length = 1 ∧ IsHuangSmallPartPlacement 2 c.blocks) = -3 := by
+  rw [show 9 = 8 + 2 - 1 by decide,
+    compositionOddMinusEven_huang_eq_sum_monomial 2 1 8 (by decide) (by decide)]
+  decide
+
 end MetaMathlibExt
