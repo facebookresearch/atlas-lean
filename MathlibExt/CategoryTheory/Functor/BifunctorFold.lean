@@ -248,9 +248,10 @@ theorem iso_naturality {n : ℕ} {P Q P' Q' : C}
       map_eqToHom F f (List.ofFn_zero (f := M))
     have hg : map F g (List.ofFn N) ≫ eQ'.hom = eQ.hom ≫ g :=
       map_eqToHom F g (List.ofFn_zero (f := N))
-    simpa only [iso_zero, eP, eQ, eP', eQ'] using
-      square_transport eP eQ eP' eQ' (map F f (List.ofFn M))
-        (map F g (List.ofFn N)) f g e e' hf hg hprefix
+    change map F f (List.ofFn M) ≫ (eP' ≪≫ e' ≪≫ eQ'.symm).hom =
+      (eP ≪≫ e ≪≫ eQ.symm).hom ≫ map F g (List.ofFn N)
+    exact square_transport eP eQ eP' eQ' (map F f (List.ofFn M))
+      (map F g (List.ofFn N)) f g e e' hf hg hprefix
   | succ n ih =>
     let Mt := Fin.tail M
     let Nt := Fin.tail N
@@ -268,9 +269,11 @@ theorem iso_naturality {n : ℕ} {P Q P' Q' : C}
     have hg : map F g (List.ofFn N) ≫ eQ'.hom = eQ.hom ≫ map F b (List.ofFn Nt) :=
       map_eqToHom F g (List.ofFn_succ (f := N))
     have hs := ih a b u u' Mt Nt ht (factorIso_square F f g e e' (h 0) hprefix)
-    simpa only [iso_succ, eP, eQ, eP', eQ', Mt, Nt, ht, a, b, u, u'] using
-      square_transport eP eQ eP' eQ' (map F f (List.ofFn M))
-        (map F g (List.ofFn N)) (map F a (List.ofFn Mt)) (map F b (List.ofFn Nt))
-        (iso F u Mt Nt ht) (iso F u' Mt Nt ht) hf hg hs
+    change map F f (List.ofFn M) ≫
+        (eP' ≪≫ iso F u' Mt Nt ht ≪≫ eQ'.symm).hom =
+      (eP ≪≫ iso F u Mt Nt ht ≪≫ eQ.symm).hom ≫ map F g (List.ofFn N)
+    exact square_transport eP eQ eP' eQ' (map F f (List.ofFn M))
+      (map F g (List.ofFn N)) (map F a (List.ofFn Mt)) (map F b (List.ofFn Nt))
+      (iso F u Mt Nt ht) (iso F u' Mt Nt ht) hf hg hs
 
 end CategoryTheory.Functor.BifunctorFold
