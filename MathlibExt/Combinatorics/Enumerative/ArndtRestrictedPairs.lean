@@ -10,12 +10,22 @@ module
 
 public import Mathlib.Algebra.Polynomial.Coeff
 public import MathlibExt.Combinatorics.Enumerative.ArndtCompositions
+import Mathlib.RingTheory.PowerSeries.WellKnown
 
 /-!
 # The restricted Arndt generating function
 
 Splitting off the first two parts of a tuple leaves another Arndt composition. Grouping by
 both weights counts each descending allowed pair separately, even at the same total weight.
+For a lower bound `ℓ ≥ 1` on all parts, clearing the two geometric denominators of the singleton
+and pair series gives the formula for the bivariate generating function.
+
+## References
+
+* Mohammed L. Nadji, Moussa Ahmia, Daniel F. Checa, and José L. Ramírez, *Arndt Compositions with
+  Restricted Parts, Palindromes, and Colored Variants*, Journal of Integer Sequences 28 (2025),
+  Article 25.3.6, Section 2, Theorem 1 and Corollary 6 (p. 8).
+  https://cs.uwaterloo.ca/journals/JIS/VOL28/Ramirez/ramirez19.pdf
 -/
 
 namespace MetaMathlibExt
@@ -158,8 +168,11 @@ private lemma count_eq_zero_of_lt {n k : ℕ} (h : n < k) : arndtCompositionCoun
   simp [hs] at hk
   omega
 
--- Both coefficients can be read at arbitrary indices: positivity makes lengths above n vanish.
-private lemma coeff_coeff (n k : ℕ) :
+/-- **Weight and length coefficients of the Arndt generating function.** For any set of allowed
+parts `S` and any natural indices `n` and `k`, the coefficient of `x^n y^k` is the number of
+Arndt compositions of weight `n` and length `k` with parts in `S`. This holds also when `n < k`,
+in which case positivity of the parts makes the count zero. -/
+lemma coeff_coeff_arndtGF (n k : ℕ) :
     (PowerSeries.coeff n (arndtGF S)).coeff k = (arndtCompositionCount S n k : ℤ) := by
   rw [coeff_arndtGF, Polynomial.finsetSum_coeff]
   simp only [Polynomial.coeff_natCast_mul, Polynomial.coeff_X_pow, mul_ite, mul_one, mul_zero,
@@ -213,10 +226,84 @@ theorem arndtGF_mul_one_sub_pairs (S : ℕ → Prop) [DecidablePred S]
   apply Finsupp.ext
   intro k
   simp only [Polynomial.coeff_add, Polynomial.coeff_X_pow_mul', Polynomial.finsetSum_coeff,
-    Q, PowerSeries.coeff_mk, Polynomial.coeff_natCast_mul, RestrictedArndt.coeff_coeff]
+    Q, PowerSeries.coeff_mk, Polynomial.coeff_natCast_mul, RestrictedArndt.coeff_coeff_arndtGF]
   by_cases h : S n <;> by_cases hn : n = 0 <;> rcases k with _ | _ | k <;>
     simp_all [RestrictedArndt.count_zero, RestrictedArndt.count_one S hS,
       RestrictedArndt.count_pair, Polynomial.coeff_one, Polynomial.coeff_X]
+
+open Finset in
+private lemma card_pairs_ge (ℓ n : ℕ) (hℓ : 1 ≤ ℓ) :
+    (RestrictedArndt.pairs (fun i => ℓ ≤ i) n).card = (n + 1 - 2 * ℓ) / 2 := by
+  rw [← card_range ((n + 1 - 2 * ℓ) / 2)]
+  apply card_nbij' (fun p : ℕ × ℕ => p.2 - ℓ) (fun j => (n - (ℓ + j), ℓ + j))
+  · rintro ⟨a, b⟩ hp
+    obtain ⟨_, hab, _, hb, hs⟩ := (RestrictedArndt.mem_pairs (fun i => ℓ ≤ i)).mp hp
+    apply mem_range.mpr
+    change b - ℓ < (n + 1 - 2 * ℓ) / 2
+    change ℓ ≤ b at hb
+    omega
+  · intro j hj
+    have hj' : j < (n + 1 - 2 * ℓ) / 2 := mem_range.mp hj
+    apply (RestrictedArndt.mem_pairs (fun i => ℓ ≤ i)).mpr
+    exact ⟨by omega, by omega, show ℓ ≤ n - (ℓ + j) by omega,
+      show ℓ ≤ ℓ + j by omega, by omega⟩
+  · rintro ⟨a, b⟩ hp
+    obtain ⟨_, _, _, hb, hs⟩ := (RestrictedArndt.mem_pairs (fun i => ℓ ≤ i)).mp hp
+    change ℓ ≤ b at hb
+    change (n - (ℓ + (b - ℓ)), ℓ + (b - ℓ)) = (a, b)
+    congr 1 <;> omega
+  · intro j _
+    exact Nat.add_sub_cancel_left ℓ j
+
+open PowerSeries in
+private lemma upperTail_mul_one_sub_X (d : ℕ) :
+    (mk fun n => if d ≤ n then (1 : Polynomial ℤ) else 0) * (1 - X) = X ^ d := by
+  have h : (mk fun n => if d ≤ n then (1 : Polynomial ℤ) else 0) =
+      X ^ d * mk 1 := by
+    ext n
+    simp [coeff_X_pow_mul']
+  rw [h, mul_assoc, mk_one_mul_one_sub_eq_one, mul_one]
+
+/-- **Generating function of Arndt compositions with bounded smallest part.** For a natural
+number $\ell \ge 1$, let $B(x, y; \ell)$ be the formal power series in $x$ over $\mathbb{Z}[y]$
+whose coefficient of $x^n y^k$ is the number of Arndt compositions of $n$ with $k$ parts, all at
+least $\ell$. Then
+$$B(x, y; \ell) \left(1 - x - x^2 + x^3 - x^{2\ell+1} y^2\right) = (1 - x^2)(1 - x + x^\ell y).$$
+
+Source: Mohammed L. Nadji, Moussa Ahmia, Daniel F. Checa, and José L. Ramírez, *Arndt
+Compositions with Restricted Parts, Palindromes, and Colored Variants*, Journal of Integer
+Sequences 28 (2025), Article 25.3.6, Corollary 6 (`jis-2025-25.3.6-cor-6`). -/
+theorem arndtGF_ge_mul (ℓ : ℕ) (hℓ : 1 ≤ ℓ) :
+    arndtGF (fun i => ℓ ≤ i) *
+        (1 - PowerSeries.X - PowerSeries.X ^ 2 + PowerSeries.X ^ 3 -
+          PowerSeries.X ^ (2 * ℓ + 1) * PowerSeries.C (Polynomial.X ^ 2)) =
+      (1 - PowerSeries.X ^ 2) *
+        (1 - PowerSeries.X + PowerSeries.X ^ ℓ * PowerSeries.C Polynomial.X) := by
+  let P := PowerSeries.mk fun n => if ℓ ≤ n then (1 : Polynomial ℤ) else 0
+  let Q := PowerSeries.mk fun n => ((RestrictedArndt.pairs (fun i => ℓ ≤ i) n).card : Polynomial ℤ)
+  have hpair : arndtGF (fun i => ℓ ≤ i) * (1 - PowerSeries.C (Polynomial.X ^ 2) * Q) =
+      1 + PowerSeries.C Polynomial.X * P := arndtGF_mul_one_sub_pairs _ (by omega)
+  have hP : P * (1 - PowerSeries.X) = PowerSeries.X ^ ℓ := upperTail_mul_one_sub_X ℓ
+  have hQ : Q * (1 - PowerSeries.X ^ 2) =
+      PowerSeries.mk (fun n => if 2 * ℓ + 1 ≤ n then (1 : Polynomial ℤ) else 0) := by
+    apply PowerSeries.ext
+    intro n
+    simp only [Q, mul_sub, mul_one, map_sub, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_mk,
+      card_pairs_ge ℓ _ hℓ]
+    by_cases hn : 2 * ℓ + 1 ≤ n
+    · have h₂ : 2 ≤ n := by omega
+      have hstep : (n + 1 - 2 * ℓ) / 2 = (n - 2 + 1 - 2 * ℓ) / 2 + 1 := by omega
+      rw [ite_eq_left hn, ite_eq_left h₂, hstep, Nat.cast_add, Nat.cast_one, add_sub_cancel_left]
+    · have hzero : (n + 1 - 2 * ℓ) / 2 = 0 := by omega
+      have hzero' : (n - 2 + 1 - 2 * ℓ) / 2 = 0 := by omega
+      simp [hn, hzero, hzero']
+  have hQ' : Q * (1 - PowerSeries.X ^ 2) * (1 - PowerSeries.X) =
+      PowerSeries.X ^ (2 * ℓ + 1) := by
+    rw [hQ, upperTail_mul_one_sub_X]
+  calc
+    _ = (arndtGF (fun i => ℓ ≤ i) * (1 - PowerSeries.C (Polynomial.X ^ 2) * Q)) *
+          (1 - PowerSeries.X ^ 2) * (1 - PowerSeries.X) := by rw [← hQ']; ring
+    _ = _ := by rw [hpair, ← hP]; ring
 
 end
 
