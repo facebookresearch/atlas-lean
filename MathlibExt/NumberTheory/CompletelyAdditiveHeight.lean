@@ -527,7 +527,7 @@ public noncomputable def canonicalSeqHeight (π : ℕ → ℕ) : ℕ → ℕ :=
   additiveOfPrimeValues fun p => seqHeightIndex π (Nat.count Nat.Prime p + 1)
 
 /-- **The canonical height of a prime.** A prime whose one-based index is $i$ has the
-height of the block containing $i$ in the given profile. -/
+height of the block containing $i$ in the given profile, or height $0$ if no block contains $i$. -/
 public theorem canonicalSeqHeight_apply_prime (π : ℕ → ℕ) {p : ℕ} (hp : p.Prime) :
     canonicalSeqHeight π p = seqHeightIndex π (Nat.count Nat.Prime p + 1) :=
   additiveOfPrimeValues_prime _ hp
