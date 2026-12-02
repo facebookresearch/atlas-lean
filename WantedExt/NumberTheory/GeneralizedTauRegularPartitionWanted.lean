@@ -33,6 +33,7 @@ public import MathlibExt.NumberTheory.GeneralizedTauCoprime
 public import MathlibExt.NumberTheory.GeneralizedTauPrimePower
 public import MathlibExt.NumberTheory.GeneralizedTauTwoMulPrimeAddOne
 public import MathlibExt.NumberTheory.RamanujanTauModTwentyFive
+public import MathlibExt.NumberTheory.RamanujanTauModSeven
 
 /-!
 # Regular partition functions and a generalized tau function
@@ -91,20 +92,6 @@ public theorem_wanted card_twentyfive_regular_modEq_mul_sigma (n : ℕ) (hn : 0 
     ((Nat.Partition.restricted (n) (¬ 25 ∣ ·)).card : ℤ) ≡ ((n + 1 : ℕ) : ℤ)
         * (ArithmeticFunction.sigma 1 (n + 1) : ℤ) [ZMOD 5]
 
-/-- **Ramanujan's $\tau$ modulo $7$ via triangular numbers.** Let $\tau = \tau_{24}$ be Ramanujan's
-tau function, where $\tau_k$ is the generalized tau function. For every integer $n \ge 1$,
-$\tau(n + 1)$ is congruent modulo $7$ to the sum of $(-1)^{m + r} (2m + 1)(2r + 1)$ over all
-pairs of integers $m, r \ge 0$ with $m(m + 1)/2 + 7r(r + 1)/2 = n$.
-
-Source: S. Sriram and A. David Christopher, *Congruences Relating Regular Partition Functions, a
-Generalized Tau Function, and Partition Function Weighted Composition Sums*, INTEGERS 24 (2024),
-Article A39, Theorem 8 (`integers-2024-A39-thm-8`). -/
-public theorem_wanted ramanujanTau_succ_modEq_triangular_sum_seven (n : ℕ) (hn : 0 < n) :
-    generalizedTau 24 (n + 1) ≡
-      ∑ m ∈ Finset.range (n + 1), ∑ r ∈ Finset.range (n + 1),
-        if m * (m + 1) / 2 + 7 * (r * (r + 1) / 2) = n then
-          (-1 : ℤ) ^ (m + r) * ((2 * m + 1 : ℕ) : ℤ) * ((2 * r + 1 : ℕ) : ℤ)
-        else 0 [ZMOD 7]
 
 /-- **Ramanujan's $\tau$ modulo $11$ via pentagonal numbers.** Let $\tau = \tau_{24}$ be Ramanujan's
 tau function, where $\tau_k$ is the generalized tau function, and let $P(r) = r(3r - 1)/2$ for
@@ -122,22 +109,6 @@ public theorem_wanted ramanujanTau_succ_modEq_pentagonal_sum_eleven (n : ℕ) (h
         if pentagonal l + pentagonal m + 11 * pentagonal s + 11 * pentagonal r = n then
           ((l + m + s + r).negOnePow : ℤ)
         else 0 [ZMOD 11]
-
-
-/-- **Ramanujan's $\tau$ modulo $23$ via pentagonal numbers.** Let $\tau = \tau_{24}$ be
-Ramanujan's tau function, where $\tau_k$ is the generalized tau function, and let
-$P(r) = r(3r - 1)/2$ for integers $r$. For every integer $n \ge 1$, $\tau(n + 1)$ is congruent
-modulo $23$ to the sum of $(-1)^{r + s}$ over all pairs of integers $(r, s)$ with
-$P(r) + 23P(s) = n$.
-
-Source: S. Sriram and A. David Christopher, *Congruences Relating Regular Partition Functions, a
-Generalized Tau Function, and Partition Function Weighted Composition Sums*, INTEGERS 24 (2024),
-Article A39, Theorem 13 (`integers-2024-A39-thm-13`). -/
-public theorem_wanted ramanujanTau_succ_modEq_pentagonal_sum_twentythree (n : ℕ) (hn : 0 < n) :
-    generalizedTau 24 (n + 1) ≡
-      ∑ r ∈ Finset.Icc (-(n : ℤ)) n, ∑ s ∈ Finset.Icc (-(n : ℤ)) n,
-        if pentagonal r + 23 * pentagonal s = n then ((r + s).negOnePow : ℤ) else 0
-      [ZMOD 23]
 
 
 /-- **$\tau_{-k}$ and partition convolutions modulo a prime.** Let $l$ be an odd prime, let $k$ be a
