@@ -897,11 +897,14 @@ private lemma tendsto_star_interval {h a b : ℝ} (hh : 0 < h) (ha : 0 ≤ a) (h
 
 /-! ### The statement -/
 
-/-- **Probability of a last-one-out gene distribution** (Bremer, Martin and Steel 2025,
-Proposition 1 and the star tree). A gene present at the top of the stem of a planted tree `T` with
-edge lengths is lost along each lineage after independent exponential waiting times with rate
-`μ`, one per edge (`lossTimes μ T`); `lastOneOutProb μ T = φ_T` and `noLeafProb μ T = π_T` are the
-probabilities that it is retained at exactly one leaf and at no leaf. Then:
+/-- **Probability of a last-one-out gene distribution.** A gene present at the top of the stem of
+a planted tree `T` with edge lengths is lost along each lineage after independent exponential
+waiting times with rate `μ`, one per edge (`lossTimes μ T`); `lastOneOutProb μ T = φ_T` and
+`noLeafProb μ T = π_T` are the probabilities that it is retained at exactly one leaf and at no
+leaf. The recursion with its base and binary cases and the binomial count are Proposition 1 of
+Bremer, Martin and Steel (2025) and the remark before it; the star-tree formula, its maximum, the
+limit `e^{-1}` and the limit `0` of the average under the uniform prior are from their analysis of
+the star tree. Then:
 
 * **recursion:** for a loss rate `μ > 0` and a stem of length `ℓ > 0` whose lower end is the
   root of `k ≥ 2` subtrees `T_i = sub i`, each with its own stem edge and all with positive edge
