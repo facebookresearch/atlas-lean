@@ -7,18 +7,14 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Mathlib.AlgebraicTopology.Reedy.Basic
-public import Mathlib.AlgebraicTopology.SimplexCategory.Basic
-public import Mathlib.Order.SuccPred.Nat
+public import Mathlib.AlgebraicTopology.Reedy.SimplexCategory
 
 /-!
-# The Reedy structure on the simplex category
+# The canonical epi--image--mono factorization of simplex maps
 
-Epimorphisms lower simplex degree, monomorphisms raise it, and the canonical image factorization is
-the unique epi--mono factorization because `SimplexCategory` is skeletal.
-
-This file supplies structural Reedy data only.  It defines no diagram model structure, latching or
-matching object, or model-category instance.
+Mathlib supplies the simplex category's Reedy structure. This file gives its
+explicit image factorization and identifies the entire record with Mathlib's
+selected factor, retaining the middle simplex and both morphisms.
 -/
 
 @[expose] public section
@@ -27,48 +23,25 @@ set_option autoImplicit false
 
 noncomputable section
 
-open CategoryTheory CategoryTheory.Limits CategoryTheory.MorphismProperty
-open HomotopicalAlgebra
+open CategoryTheory HomotopicalAlgebra MorphismProperty Limits
 
 namespace SimplexCategory
 
-/-- The canonical Reedy structure on the simplex category: epimorphisms lower degree and
-monomorphisms raise it. -/
-noncomputable def reedyStructure :
-    ReedyStructure (epimorphisms SimplexCategory)
-      (monomorphisms SimplexCategory) ℕ where
-  deg X := X.len
-  lt₁ {X Y} f hf hf' := by
-    let _ : Epi f := hf
-    apply lt_of_le_of_ne (len_le_of_epi f)
-    intro h
-    apply hf'
-    obtain rfl : X = Y := by aesop
-    rw [eq_id_of_epi f]
-    exact .mk X
-  lt₂ {X Y} f hf hf' := by
-    let _ : Mono f := hf
-    apply lt_of_le_of_ne (len_le_of_mono f)
-    intro h
-    apply hf'
-    obtain rfl : X = Y := by aesop
-    rw [eq_id_of_mono f]
-    exact .mk X
-  nonempty_unique {X Y} f := by
-    let canonical :
-        (epimorphisms SimplexCategory).MapFactorizationData
-          (monomorphisms SimplexCategory) f :=
-      .mk (image f) (factorThruImage f) (image.ι f) (image.fac f)
-        (by infer_instance) (by infer_instance)
-    refine ⟨{ default := canonical, uniq := ?_ }⟩
-    rintro ⟨Z, i, p, hfac, hi, hp⟩
-    let _ : Epi i := hi
-    let _ : Mono p := hp
-    obtain rfl : image f = Z := image_eq hfac
-    have hi' : factorThruImage f = i := factorThruImage_eq hfac
-    have hp' : image.ι f = p := image_ι_eq hfac
-    subst i
-    subst p
-    rfl
+/-- The complete original epi--image--mono factorization of a simplex map. -/
+def reedyFactor {i j : SimplexCategory} (f : i ⟶ j) :
+    (epimorphisms SimplexCategory).MapFactorizationData (monomorphisms SimplexCategory) f :=
+  MorphismProperty.MapFactorizationData.mk (image f) (factorThruImage f) (image.ι f)
+    (image.fac f) inferInstance inferInstance
+
+/-- Every original complete epi--mono factor is the canonical native record. -/
+theorem reedyFactor_unique {i j : SimplexCategory} (f : i ⟶ j)
+    (a : (epimorphisms SimplexCategory).MapFactorizationData (monomorphisms SimplexCategory) f) :
+    a = reedyFactor f := by
+  exact Subsingleton.elim _ _
+
+/-- The original image factor is exactly Mathlib's selected native factor, including both maps. -/
+theorem reedyFactor_eq_canonical {i j : SimplexCategory} (f : i ⟶ j) :
+    reedyFactor f = reedyStructure.mapFactorizationData f :=
+  (reedyFactor_unique f _).symm
 
 end SimplexCategory
