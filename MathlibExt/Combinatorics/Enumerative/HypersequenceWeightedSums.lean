@@ -180,6 +180,6 @@ public theorem sum_pow_mul_eq (a : ℕ → ℂ) (ℓ n : ℕ) :
         ∑ j ∈ range (ℓ + 1), (ℓ.choose j : ℂ) *
           (∑ m ∈ range (j + 1), (-1) ^ m * (m.factorial : ℂ) * (Nat.stirlingSecond j m : ℂ) *
             hypersequence a (m + 1) n) * ((n : ℂ) + 1) ^ (ℓ - j) := by
-  simpa only [hypersequence_zero, Nat.zero_add] using sum_pow_mul_hypersequence_eq a ℓ n 0
+  simpa only [sum_mul_hypersequence_zero, Nat.zero_add] using sum_pow_mul_hypersequence_eq a ℓ n 0
 
 end MetaMathlibExt
