@@ -4,3 +4,4 @@ Cell differentiation modelled as noisy gradient dynamics on a Waddington-type ep
 
 - [Small-noise cell-type selection in a stochastic epigenetic landscape](small-noise-cell-type-selection-in-a-stochastic-epigenetic-landscape.md)
 - [Catastrophe manifolds of cell-fate landscapes](catastrophe-manifolds-of-cell-fate-landscapes/README.md)
+- [Multistability-equivalent gene regulatory networks](multistability-equivalent-gene-regulatory-networks/README.md)
