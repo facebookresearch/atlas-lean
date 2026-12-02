@@ -34,25 +34,25 @@ median of `χ²₁` (`ProbabilityTheory.isMedian_chiSquareMeasure_one_iff`), and
 
 ## Main definitions
 
-* `CommonInflationModel.gcInflationFactor G μ s ω`: the genomic control inflation factor `λ̂` of
-  a scan whose z-scores are the null scores of `G` plus association signals `μ`, at the sample
-  point `ω`. Its value is the median ratio `medianRatio s T` of the statistics
-  `T_k = (Z_k + μ_k)²`; the deterministic results below are stated for `medianRatio`, an
-  undocumented helper, so they hold for any statistics.
+* `gcInflationFactor G μ s ω`: the genomic control inflation factor `λ̂` of a scan whose z-scores
+  are the null scores of the common-inflation model `G` plus association signals `μ`, at the
+  sample point `ω`. Its value is the median ratio `medianRatio s T` of the statistics
+  `T_k = (Z_k + μ_k)²` (`gcInflationFactor_eq_medianRatio`); the deterministic results below are
+  stated for `medianRatio`, an undocumented helper, so they hold for any statistics.
 
 ## Main results
 
-* `CommonInflationModel.hasLaw_sq_and_isMedian_iff`: the statistic `Z_j²` of every marker has law
-  `λ · χ²₁`, whose only median is `λ · m₁`.
-* `CommonInflationModel.ae_gcInflationFactor_pos`: if fewer than half of the markers of `s` carry
-  a signal (in particular, if `s` is nonempty and none does), then `λ̂ > 0` almost surely.
-* `CommonInflationModel.ae_tendsto_gcInflationFactor`: if the markers are the natural numbers,
-  the null scores are pairwise independent and the signals vanish outside a set of markers of
-  density zero, then `λ̂` of the markers `0, …, n - 1` tends to `λ` almost surely.
+* `hasLaw_sq_and_isMedian_iff`: the statistic `Z_j²` of every marker has law `λ · χ²₁`, whose only
+  median is `λ · m₁`.
+* `ae_gcInflationFactor_pos`: if fewer than half of the markers of `s` carry a signal (in
+  particular, if `s` is nonempty and none does), then `λ̂ > 0` almost surely.
+* `midpointMedian_div_gcInflationFactor`: if `λ̂ ≠ 0`, the corrected statistics `T_k / λ̂` have
+  median exactly `m₁`, hence median ratio `1`.
+* `ae_tendsto_gcInflationFactor`: if the markers are the natural numbers, the null scores are
+  pairwise independent and the signals vanish outside a set of markers of density zero, then `λ̂`
+  of the markers `0, …, n - 1` tends to `λ` almost surely.
 * `medianRatio_const_mul`: for every real `c`, multiplying every statistic by `c` multiplies `λ̂`
   by `c`.
-* `midpointMedian_div_medianRatio`: if `λ̂ ≠ 0`, the corrected statistics `T_k / λ̂` have median
-  exactly `m₁`, hence median ratio `1`.
 * `div_medianRatio_eq`: for `T_k = β̂_k² / V_k`, `T_k / λ̂ = β̂_k² / (λ̂ · V_k)`: dividing the
   statistics by `λ̂` is inflating the variances by `λ̂`; likewise for the factor `max(λ̂, 1)`,
   which never enlarges a statistic with a nonnegative variance.
@@ -62,6 +62,10 @@ median of `χ²₁` (`ProbabilityTheory.isMedian_chiSquareMeasure_one_iff`), and
 * `ivwStat_mul_medianRatio`: dividing inverse-variance meta-analysis statistics by their own
   median ratio, when it is nonzero, is inflating every study's variance by it; the combined
   estimates do not change, and the corrected statistics have median ratio `1`.
+
+The declarations live in the namespace
+`Domains.Biology.StatisticalGenetics.GenomicControlInflationFactor` and refer to the
+common-inflation model by its existing names.
 
 Mägi and Morris divide the median by `0.456`, the value they give for the median of the
 statistics under the null hypothesis; `m₁` here is the exact median of `χ²₁`, which is below
@@ -78,9 +82,10 @@ statistics under the null hypothesis; `m₁` here is the exact median of `χ²�
 @[expose] public section
 
 open MeasureTheory ProbabilityTheory MathlibExt.Probability.Statistics Filter
+  MathlibExt.Biology.StatisticalGenetics.RareVariantInference.GenomicControl
 open scoped NNReal Topology
 
-namespace MathlibExt.Biology.StatisticalGenetics.RareVariantInference.GenomicControl
+namespace Domains.Biology.StatisticalGenetics.GenomicControlInflationFactor
 
 variable {ι : Type*}
 
@@ -88,7 +93,7 @@ variable {ι : Type*}
 
 /- The median ratio `median(T_k : k ∈ s) / (Φ⁻¹(3/4))²` of the statistics `T` at the markers of
 `s`, with the midpoint median (`0` for no markers). It is the value of the documented
-`CommonInflationModel.gcInflationFactor`. -/
+`gcInflationFactor` (`gcInflationFactor_eq_medianRatio`). -/
 noncomputable def medianRatio (s : Finset ι) (T : ι → ℝ) : ℝ :=
   (s.val.map T).midpointMedian / cdfQuantile (gaussianReal 0 1) (3 / 4) ^ 2
 
@@ -115,11 +120,9 @@ theorem medianRatio_const_mul (s : Finset ι) (T : ι → ℝ) (c : ℝ) :
   unfold medianRatio
   rw [hmap, Multiset.midpointMedian_map_mul, mul_div_assoc]
 
-/-- **Corrected statistics have the null median.** Let `λ̂ = median(T_k : k ∈ s) / m₁` be the
-median ratio of the statistics `T_k` at the markers of a finite set `s`, with the midpoint median
-and `m₁ = (Φ⁻¹(3/4))²`, the median of `χ²₁`, and suppose `λ̂ ≠ 0`. Then the genomic control
-statistics `T_k / λ̂` have midpoint median exactly `m₁`, so their own median ratio is `1`:
-correcting them a second time changes nothing. -/
+/- If the median ratio `λ̂` of the statistics `T_k`, `k ∈ s`, is nonzero, the statistics `T_k / λ̂`
+have midpoint median exactly `m₁ = (Φ⁻¹(3/4))²`, so their own median ratio is `1`. The documented
+form for the genomic control inflation factor is `midpointMedian_div_gcInflationFactor`. -/
 theorem midpointMedian_div_medianRatio (s : Finset ι) {T : ι → ℝ} (h : medianRatio s T ≠ 0) :
     (s.val.map fun k => T k / medianRatio s T).midpointMedian =
         cdfQuantile (gaussianReal 0 1) (3 / 4) ^ 2 ∧
@@ -188,9 +191,15 @@ effect-estimate variance by `λ̂` (`div_medianRatio_eq`). Mägi and Morris (201
 they give for it under the null hypothesis, and apply the factor to each study, separately for
 directly genotyped and imputed markers (`midpointMedian_classwise`), and to the meta-analysis
 statistics (`ivwStat_mul_medianRatio`). -/
-noncomputable def CommonInflationModel.gcInflationFactor (G : CommonInflationModel P ι)
-    (μ : ι → Ω → ℝ) (s : Finset ι) (ω : Ω) : ℝ :=
+noncomputable def gcInflationFactor (G : CommonInflationModel P ι) (μ : ι → Ω → ℝ)
+    (s : Finset ι) (ω : Ω) : ℝ :=
   medianRatio s fun k => (G.score k ω + μ k ω) ^ 2
+
+-- The genomic control inflation factor is the median ratio of the scan's statistics.
+theorem gcInflationFactor_eq_medianRatio (G : CommonInflationModel P ι) (μ : ι → Ω → ℝ)
+    (s : Finset ι) (ω : Ω) :
+    gcInflationFactor G μ s ω = medianRatio s fun k => (G.score k ω + μ k ω) ^ 2 :=
+  rfl
 
 /-- Pushing a law on `ℝ` forward by `x ↦ c · x`, `c > 0`, rescales the lower half-lines. -/
 private theorem measureReal_map_mul_Iic {c : ℝ} (hc : 0 < c) (ν : Measure ℝ) (a : ℝ) :
@@ -211,7 +220,7 @@ private theorem measureReal_map_mul_Ici {c : ℝ} (hc : 0 < c) (ν : Measure ℝ
   rw [div_le_iff₀ hc, mul_comm]
 
 /-- The 1-df statistic `Z_j²` of a common-inflation model has law `λ · χ²₁`. -/
-private theorem CommonInflationModel.hasLaw_score_sq (G : CommonInflationModel P ι) (j : ι) :
+private theorem hasLaw_score_sq (G : CommonInflationModel P ι) (j : ι) :
     HasLaw (fun ω => G.score j ω ^ 2) ((chiSquareMeasure 1).map ((G.lam : ℝ) * ·)) P := by
   have h := (hasLaw_map (P := chiSquareMeasure 1)
     (measurable_const_mul (G.lam : ℝ)).aemeasurable).comp (G.hasLaw_sq_div j)
@@ -225,16 +234,15 @@ the 1-df statistic `Z_j²` of every marker `j` has law `λ · χ²₁`, the imag
 `x ↦ λ · x`, and a real number `m` is a median of that law if and only if `m = λ · m₁`, with
 `m₁ = (Φ⁻¹(3/4))²`. So the null law has exactly one median, and dividing it by `m₁` gives
 `λ`. -/
-theorem CommonInflationModel.hasLaw_sq_and_isMedian_iff (G : CommonInflationModel P ι) (j : ι)
-    (m : ℝ) :
+theorem hasLaw_sq_and_isMedian_iff (G : CommonInflationModel P ι) (j : ι) (m : ℝ) :
     HasLaw (fun ω => G.score j ω ^ 2) ((chiSquareMeasure 1).map (fun x => (G.lam : ℝ) * x)) P ∧
       (IsMedian (P.map fun ω => G.score j ω ^ 2) m ↔
         m = G.lam * cdfQuantile (gaussianReal 0 1) (3 / 4) ^ 2) := by
   have hlam := G.lam_pos
-  refine ⟨G.hasLaw_score_sq j, ?_⟩
+  refine ⟨hasLaw_score_sq G j, ?_⟩
   have hiff : IsMedian (P.map fun ω => G.score j ω ^ 2) m ↔
       IsMedian (chiSquareMeasure 1) (m / G.lam) := by
-    rw [(G.hasLaw_score_sq j).map_eq]
+    rw [(hasLaw_score_sq G j).map_eq]
     simp only [IsMedian, measureReal_map_mul_Iic hlam, measureReal_map_mul_Ici hlam]
   rw [hiff, isMedian_chiSquareMeasure_one_iff, div_eq_iff hlam.ne', mul_comm]
 
@@ -246,10 +254,10 @@ lie in `A` (`2 · #{k ∈ s | k ∈ A} < #s`); with `A` empty, this asks only th
 Then the genomic control inflation factor `λ̂ = median(T_k : k ∈ s) / m₁` is positive at
 `P`-almost every sample point: every null score is almost surely nonzero, since `𝒩(0, λ)` with
 `λ > 0` has no atoms, so more than half of the statistics are positive. -/
-theorem CommonInflationModel.ae_gcInflationFactor_pos (G : CommonInflationModel P ι)
+theorem ae_gcInflationFactor_pos (G : CommonInflationModel P ι)
     {μ : ι → Ω → ℝ} {s : Finset ι} (A : Set ι) [DecidablePred (· ∈ A)]
     (hμ : ∀ k ∈ s, k ∉ A → μ k = 0) (hA : 2 * (s.filter (· ∈ A)).card < s.card) :
-    ∀ᵐ ω ∂P, 0 < G.gcInflationFactor μ s ω := by
+    ∀ᵐ ω ∂P, 0 < gcInflationFactor G μ s ω := by
   have h0 (k : ι) : ∀ᵐ ω ∂P, G.score k ω ≠ 0 := by
     have := nullSingletonClass_gaussianReal (μ := 0) G.lam_ne_zero
     rw [ae_iff]
@@ -277,11 +285,25 @@ theorem CommonInflationModel.ae_gcInflationFactor_pos (G : CommonInflationModel 
   change 2 * (s.filter fun k => T k ≤ 0).card < s.card
   omega
 
+/-- **Corrected statistics have the null median.** In a common-inflation model with null scores
+`Z_k ∼ 𝒩(0, λ)`, let a scan observe the statistics `T_k = (Z_k + μ_k)²` at the markers of a
+finite set `s`, and let `λ̂ = median(T_k : k ∈ s) / m₁` be its genomic control inflation factor
+at a sample point `ω`, with the midpoint median and `m₁ = (Φ⁻¹(3/4))²`, the median of `χ²₁`. If
+`λ̂ ≠ 0`, then the genomic control statistics `T_k / λ̂` have midpoint median exactly `m₁`, so
+their own median ratio, `median(T_k / λ̂ : k ∈ s) / m₁`, is `1`: correcting them a second time
+changes nothing. -/
+theorem midpointMedian_div_gcInflationFactor (G : CommonInflationModel P ι) (μ : ι → Ω → ℝ)
+    (s : Finset ι) (ω : Ω) (h : gcInflationFactor G μ s ω ≠ 0) :
+    (s.val.map fun k => (G.score k ω + μ k ω) ^ 2 / gcInflationFactor G μ s ω).midpointMedian =
+        cdfQuantile (gaussianReal 0 1) (3 / 4) ^ 2 ∧
+      medianRatio s (fun k => (G.score k ω + μ k ω) ^ 2 / gcInflationFactor G μ s ω) = 1 :=
+  midpointMedian_div_medianRatio (T := fun k => (G.score k ω + μ k ω) ^ 2) s h
+
 /-! ### Consistency -/
 
 /-- The strong law of large numbers for the null statistics: the fraction of the markers
 `0, …, n - 1` whose null statistic is at most `a` tends to `P(λ · χ²₁ ≤ a)` almost surely. -/
-private theorem CommonInflationModel.ae_tendsto_card_score_sq_le (G : CommonInflationModel P ℕ)
+private theorem ae_tendsto_card_score_sq_le (G : CommonInflationModel P ℕ)
     (hind : Pairwise fun i j => IndepFun (G.score i) (G.score j) P) (a : ℝ) :
     ∀ᵐ ω ∂P, Tendsto
       (fun n : ℕ => (((Finset.range n).filter fun k => G.score k ω ^ 2 ≤ a).card : ℝ) / n)
@@ -307,7 +329,7 @@ private theorem CommonInflationModel.ae_tendsto_card_score_sq_le (G : CommonInfl
     have hX0 : X 0 = (Set.Iic a).indicator (1 : ℝ → ℝ) ∘ fun ω => G.score 0 ω ^ 2 := by
       funext ω
       simp [hX, hψ, Set.indicator_apply]
-    rw [hX0, (G.hasLaw_score_sq 0).integral_comp
+    rw [hX0, (hasLaw_score_sq G 0).integral_comp
       ((stronglyMeasurable_one.indicator measurableSet_Iic).aestronglyMeasurable),
       integral_indicator_one measurableSet_Iic, measureReal_map_mul_Iic G.lam_pos, cdf_eq_real]
   filter_upwards [strong_law_ae_real X hint hindX hident] with ω hω
@@ -318,9 +340,8 @@ private theorem CommonInflationModel.ae_tendsto_card_score_sq_le (G : CommonInfl
 
 /-- Changing the statistics of a set of markers of density zero does not change the limit of
 the fraction of statistics at most `a`. -/
-private theorem CommonInflationModel.tendsto_card_sq_le_of_sparse
-    (G : CommonInflationModel P ℕ) {μ : ℕ → Ω → ℝ} (A : Set ℕ) [DecidablePred (· ∈ A)]
-    (hμ : ∀ k ∉ A, μ k = 0)
+private theorem tendsto_card_sq_le_of_sparse (G : CommonInflationModel P ℕ) {μ : ℕ → Ω → ℝ}
+    (A : Set ℕ) [DecidablePred (· ∈ A)] (hμ : ∀ k ∉ A, μ k = 0)
     (hA : Tendsto (fun n : ℕ => (((Finset.range n).filter (· ∈ A)).card : ℝ) / n) atTop (𝓝 0))
     (ω : Ω) (a L : ℝ)
     (h : Tendsto
@@ -370,17 +391,17 @@ fraction of the markers `0, …, n - 1` that lie in `A` tends to `0`. Then for `
 sample point, the genomic control inflation factor `λ̂_n` of the markers `0, …, n - 1` tends to
 `λ` as `n → ∞`; equivalently, the median of `T_0, …, T_{n-1}` tends to `λ · m₁`, the median of
 the null law `λ · χ²₁`. -/
-theorem CommonInflationModel.ae_tendsto_gcInflationFactor (G : CommonInflationModel P ℕ)
+theorem ae_tendsto_gcInflationFactor (G : CommonInflationModel P ℕ)
     (hind : Pairwise fun i j => IndepFun (G.score i) (G.score j) P) {μ : ℕ → Ω → ℝ}
     (A : Set ℕ) [DecidablePred (· ∈ A)] (hμ : ∀ k ∉ A, μ k = 0)
     (hA : Tendsto (fun n : ℕ => (((Finset.range n).filter (· ∈ A)).card : ℝ) / n) atTop (𝓝 0)) :
-    ∀ᵐ ω ∂P, Tendsto (fun n => G.gcInflationFactor μ (Finset.range n) ω) atTop (𝓝 G.lam) := by
+    ∀ᵐ ω ∂P, Tendsto (fun n => gcInflationFactor G μ (Finset.range n) ω) atTop (𝓝 G.lam) := by
   set m₁ := cdfQuantile (gaussianReal 0 1) (3 / 4) ^ 2 with hm₁_def
   have hm₁ : 0 < m₁ := chiSqOneMedian_pos
   have hlam := G.lam_pos
   have hF : cdf (chiSquareMeasure 1) m₁ = 1 / 2 := cdf_chiSquareMeasure_one_sq_cdfQuantile
   have key (j : ℕ) : ∀ᵐ ω ∂P, ∀ᶠ n in atTop,
-      |G.gcInflationFactor μ (Finset.range n) ω - G.lam| ≤ 1 / (j + 1) := by
+      |gcInflationFactor G μ (Finset.range n) ω - G.lam| ≤ 1 / (j + 1) := by
     set δ : ℝ := m₁ / (j + 1) with hδ_def
     have hδ : 0 < δ := by positivity
     set a := G.lam * m₁ - δ with ha_def
@@ -400,10 +421,10 @@ theorem CommonInflationModel.ae_tendsto_gcInflationFactor (G : CommonInflationMo
         linarith
       rw [← hF]
       exact strictMonoOn_cdf_chiSquareMeasure_one (sq_nonneg _) (hm₁.le.trans hlt.le) hlt
-    filter_upwards [G.ae_tendsto_card_score_sq_le hind a, G.ae_tendsto_card_score_sq_le hind b]
+    filter_upwards [ae_tendsto_card_score_sq_le G hind a, ae_tendsto_card_score_sq_le G hind b]
       with ω ha hb
-    have ha' := G.tendsto_card_sq_le_of_sparse A hμ hA ω a _ ha
-    have hb' := G.tendsto_card_sq_le_of_sparse A hμ hA ω b _ hb
+    have ha' := tendsto_card_sq_le_of_sparse G A hμ hA ω a _ ha
+    have hb' := tendsto_card_sq_le_of_sparse G A hμ hA ω b _ hb
     filter_upwards [ha'.eventually (gt_mem_nhds hFa), hb'.eventually (lt_mem_nhds hFb),
       eventually_ge_atTop 1] with n hna hnb hn1
     set T : ℕ → ℝ := fun k => (G.score k ω + μ k ω) ^ 2 with hT
@@ -425,7 +446,7 @@ theorem CommonInflationModel.ae_tendsto_gcInflationFactor (G : CommonInflationMo
       exact_mod_cast this
     have hmem := Multiset.midpointMedian_mem_Ioc (s := (Finset.range n).val.map T) (a := a)
       (b := b) (by rw [hfilter, hcard]; exact h2a) (by rw [hfilter, hcard]; exact h2b)
-    have hval : G.gcInflationFactor μ (Finset.range n) ω =
+    have hval : gcInflationFactor G μ (Finset.range n) ω =
         ((Finset.range n).val.map T).midpointMedian / m₁ := rfl
     have hlow : a / m₁ = G.lam - 1 / (j + 1) := by
       rw [ha_def, hδ_def]
@@ -516,4 +537,4 @@ theorem ivwStat_mul_medianRatio {n : ℕ} (s : Finset ι) (v β : Fin n → ι �
   · subst hLdef
     exact (midpointMedian_div_medianRatio s hL).2
 
-end MathlibExt.Biology.StatisticalGenetics.RareVariantInference.GenomicControl
+end Domains.Biology.StatisticalGenetics.GenomicControlInflationFactor
