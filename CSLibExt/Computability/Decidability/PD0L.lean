@@ -238,8 +238,8 @@ theorem word_one_eq_some_iff (S : PD0L A 1) {a : A} (hs : S.seed = [a]) (w : ℕ
     exact congrArg some (by simpa only [it k] using hw k i (by simpa only [← it k] using hi))
 
 /-- **Existing infinite morphic words are coded D0L limits.** If an infinite word `w` is
-morphic over a finite generating alphabet, its existing generator and coding give a
-period-one system with a one-letter seed whose coded limit is `w` at every position.
+morphic over a finite generating alphabet, then some period-one system over that alphabet has a
+limit whose coding is `w` at every position.
 
 Source: Endrullis and Hendriks, *On Periodically Iterated Morphisms*, §1, paragraph after
 Definition 1.1. -/
