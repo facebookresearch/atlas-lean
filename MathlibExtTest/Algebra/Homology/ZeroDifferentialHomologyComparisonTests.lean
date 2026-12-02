@@ -46,7 +46,7 @@ private def twiceGraded : degreeFamily ⟶ degreeFamily := fun _ => twice
 private def twiceComplex : K ⟶ K :=
   (HomologicalComplex.zeroDifferentialFunctor (C := V) shape).map twiceGraded
 
-private theorem twice_degree_zero : (twiceComplex.f 0).hom (1 : ℤ) = 2 := by
+private theorem twice_degree_zero : (twiceComplex.f 0).hom (1 : ℤ) = (2 : ℤ) := by
   change ((2 : ℤ) • (LinearMap.id : ℤ →ₗ[ℤ] ℤ)) (1 : ℤ) = 2
   norm_num
 
@@ -77,9 +77,17 @@ private theorem native_unit_value : nativeCoordinates.hom unitClass = (1 : ℤ) 
   have h := HomologicalComplex.zeroDifferentialClassMap_homologyIso
     K 0 differentials_zero
   have hv := congrArg (fun f : K.X 0 ⟶ K.X 0 => f.hom (1 : ℤ)) h
-  simpa only [nativeCoordinates, unitClass_eq_native,
-    ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_id,
-    LinearMap.id_apply] using hv
+  have hcomp :
+      (((HomologicalComplex.zeroDifferentialClassMap K 0 differentials_zero) ≫
+        (HomologicalComplex.zeroDifferentialHomologyIso K 0 differentials_zero).hom).hom)
+          (1 : ℤ) =
+      ((HomologicalComplex.zeroDifferentialHomologyIso K 0 differentials_zero).hom).hom
+        ((HomologicalComplex.zeroDifferentialClassMap K 0 differentials_zero).hom (1 : ℤ)) :=
+    ModuleCat.comp_apply (HomologicalComplex.zeroDifferentialClassMap K 0 differentials_zero)
+      (HomologicalComplex.zeroDifferentialHomologyIso K 0 differentials_zero).hom (1 : ℤ)
+  have hid : (𝟙 (K.X 0)).hom (1 : ℤ) = (1 : ℤ) := ModuleCat.id_apply _ _
+  rw [hcomp, hid] at hv
+  exact hv
 
 private theorem comparison_eq_native : comparisonCoordinates = nativeCoordinates := rfl
 
@@ -107,14 +115,16 @@ private theorem unitClass_nonzero : unitClass ≠ 0 := by
   intro h
   have hv := native_unit_value
   rw [h, map_zero] at hv
-  norm_num at hv
+  change (0 : ℤ) = 1 at hv
+  exact (by norm_num : (0 : ℤ) ≠ 1) hv
 
 private theorem mappedClass_nonzero :
     (HomologicalComplex.homologyMap twiceComplex 0).hom unitClass ≠ 0 := by
   intro h
   have hv := mapped_unit_value
   rw [h, map_zero] at hv
-  norm_num at hv
+  change (0 : ℤ) = 2 at hv
+  exact (by norm_num : (0 : ℤ) ≠ 2) hv
 
 example : nativeCoordinates.hom unitClass = (1 : ℤ) := native_unit_value
 
@@ -122,7 +132,7 @@ example : comparisonCoordinates.hom unitClass = (1 : ℤ) := by
   rw [comparison_eq_native]
   exact native_unit_value
 
-example : (twiceComplex.f 0).hom (1 : ℤ) = 2 := twice_degree_zero
+example : (twiceComplex.f 0).hom (1 : ℤ) = (2 : ℤ) := twice_degree_zero
 
 example :
     comparisonCoordinates.hom
@@ -147,7 +157,8 @@ example :
   intro h
   have hv := mapped_unit_value
   rw [h, ModuleCat.hom_id, LinearMap.id_apply, comparison_eq_native, native_unit_value] at hv
-  norm_num at hv
+  change (1 : ℤ) = 2 at hv
+  exact (by norm_num : (1 : ℤ) ≠ 2) hv
 
 example :
     comparisonCoordinates.hom
