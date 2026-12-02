@@ -29,8 +29,12 @@ selection event `V > v*`:
 
 * an exact value `v > v*` contributes `f(v | θ) / (1 - F(v* | θ))`;
 * a lower bound `vL` contributes `(1 - F(max vL v* | θ)) / (1 - F(v* | θ))`;
-* a range `(vL, vU]` with `vU > v*` contributes
+* a range `(vL, vU]` with `vL ≤ vU` and `vU > v*` contributes
   `(F(vU | θ) - F(max vL v* | θ)) / (1 - F(v* | θ))`.
+
+For an exact value `v ≤ v*`, a range with `vU ≤ v*` or one with `vU < vL`, the observation's
+conditional density or probability given its selection is `0`, which these formulas, read by
+`DelayObservation.factor` for all real arguments, need not give.
 
 A delay on `[0, ∞)` with a density has `F(0 | θ) = 0`, so the truncation point `v* = 0` imposes
 nothing: the denominator is `1`, and the factors are the untruncated `f(v | θ)`, `1 - F(vL | θ)`
@@ -69,9 +73,11 @@ range lies above the truncation point.
 
 ## Implementation notes
 
-* An observation without a truncation bound has the truncation point `0`, as in the source: for a
-  delay on `[0, ∞)` with a density, `F(0 | θ) = 0`, and conditioning on `V > 0` changes nothing
-  (item 4 of `cond_eq_delayLikelihood`).
+* An observation without a truncation bound has the truncation point `0`. This is a convention:
+  the source defines a truncation bound `s_j^*` only for the pairs whose infector's travel history
+  imposes one. For a delay on `[0, ∞)` with a density, `F(0 | θ) = 0`, and conditioning on `V > 0`
+  changes nothing (item 4 of `cond_eq_delayLikelihood`), so the convention gives the untruncated
+  factors.
 * The density and the distribution function are real functions of `θ` and of the delay, as in the
   source. `cond_eq_delayLikelihood` ties them to the law of the delays: a probability measure `μ`
   on `ℝ` with density `f θ` with respect to Lebesgue measure and distribution function
@@ -106,7 +112,10 @@ namespace DelayObservation
 
 -- The likelihood factor of an observation that is included only because its delay exceeds
 -- `vstar`, for a density `f` and a distribution function `F`. Truncation at `vstar = 0` imposes
--- nothing on a delay on `[0, ∞)` with a density, as `F 0 = 0` there.
+-- nothing on a delay on `[0, ∞)` with a density, as `F 0 = 0` there. The value is the conditional
+-- density or probability given the selection for an exact value `v > vstar`, a lower bound, and a
+-- range with `vL ≤ vU` and `vU > vstar`; for other exact values and ranges that conditional density
+-- or probability is `0`, which the formulas need not give.
 noncomputable def factor (f F : ℝ → ℝ) (vstar : ℝ) : DelayObservation → ℝ
   | exact v => f v / (1 - F vstar)
   | rightCensored vL => (1 - F (max vL vstar)) / (1 - F vstar)
@@ -197,16 +206,20 @@ is
 * `f θ v / (1 - F θ (vstar j))` for an exact value `v > vstar j`;
 * `(1 - F θ (max vL (vstar j))) / (1 - F θ (vstar j))` for a lower bound `vL`;
 * `(F θ vU - F θ (max vL (vstar j))) / (1 - F θ (vstar j))` for a range `(vL, vU]` with
-  `vU > vstar j`;
+  `vL ≤ vU` and `vU > vstar j`;
 
 and the likelihood of `θ` is the product of the factors,
 `delayLikelihood f F obs vstar θ = ∏ j, (obs j).factor (f θ) (F θ) (vstar j)`. The formulas are
-read for all real arguments, with `x / 0 = 0`. When `F θ` vanishes on `(-∞, 0]`, as for a delay on
-`[0, ∞)` with a density, the factors for `vstar j = 0` are the untruncated `f θ v`, `1 - F θ vL` and
-`F θ vU - F θ vL`. With `ι = A ⊕ B`, exact values for `A` and censored observations for `B`, the
-onset-to-death likelihood `(∏ a, f θ (v a)) * ∏ b, (1 - F θ (vL b))` of exact delays `v a` and
-lower bounds `vL b`, untruncated (`vstar = 0`, for `F θ` vanishing on `(-∞, 0]`), and the
-serial-interval likelihood `(∏ a, f θ (s a) / (1 - F θ (sstar (inl a)))) *
+read for all real arguments, with `x / 0 = 0`. Outside the conditions on exact values and ranges
+above they need not be conditional densities or probabilities: for an exact value `v ≤ vstar j`, a
+range with `vU ≤ vstar j` or one with `vU < vL`, the conditional density or probability of the
+observation given its selection is `0`, while the formulas can give nonzero values. When `F θ`
+vanishes on `(-∞, 0]`, as for a delay on `[0, ∞)` with a density, the factors for `vstar j = 0` are
+the untruncated `f θ v`, `1 - F θ vL` and `F θ vU - F θ vL`. With `ι = A ⊕ B` for finite types `A`
+and `B`, exact values for `A` and censored observations for `B`, the onset-to-death likelihood
+`(∏ a, f θ (v a)) * ∏ b, (1 - F θ (vL b))` of exact delays `v a` and lower bounds `vL b`,
+untruncated (`vstar = 0`, for `F θ` vanishing on `(-∞, 0]`), and the serial-interval likelihood
+`(∏ a, f θ (s a) / (1 - F θ (sstar (inl a)))) *
 ∏ b, (F θ (sU b) - F θ (max (sL b) (sstar (inr b)))) / (1 - F θ (sstar (inr b)))` of exact values
 `s a` and ranges `(sL b, sU b]` truncated at `sstar` are instances.
 
@@ -475,12 +488,12 @@ theorem pi_cond_eq_lintegral_delayLikelihood (hf : Measurable (f θ)) (hf₀ : �
     simp only
     rw [indicator_of_notMem ha, ENNReal.ofReal_zero]
 
-/-- **The censored and truncated likelihood of delays is the exact likelihood.** Let `V j`,
-`j : A ⊕ B`, be independent delays on a probability space `(Ω, P)`, each with law `μ`, where `μ`
-has the measurable density `f θ ≥ 0` with respect to Lebesgue measure and `F θ` is its
-distribution function `cdf μ`, so that `F θ x = P(V j ≤ x)`. The factor of each observation is the
-probability, or for an exact value the density, of the observed event conditional on the selection
-event:
+/-- **The censored and truncated likelihood of delays is the exact likelihood.** For finite index
+types `A` and `B`, let `V j`, `j : A ⊕ B`, be independent delays on a probability space `(Ω, P)`,
+each with law `μ`, where `μ` has the measurable density `f θ ≥ 0` with respect to Lebesgue measure
+and `F θ` is its distribution function `cdf μ`, so that `F θ x = P(V j ≤ x)`. The factor of each
+observation is the probability, or for an exact value the density, of the observed event
+conditional on the selection event:
 
 1. for every truncation point `v*` and lower bound `vL`, `P(V j > vL | V j > v*)` is the factor
    `(1 - F θ (max vL v*)) / (1 - F θ v*)` of `rightCensored vL`;
