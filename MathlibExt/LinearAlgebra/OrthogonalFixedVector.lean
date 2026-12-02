@@ -151,6 +151,16 @@ theorem exists_ne_zero_mulVec_eq_self_of_mem_orthogonalGroup_of_det_eq_neg_one_o
 
 end Field
 
+omit [DecidableEq n] in
+-- A nonzero real vector `v`, divided by `√(v ⬝ᵥ v)`, is a unit vector.
+theorem inv_sqrt_smul_dotProduct_self_eq_one {v : n → ℝ} (hv : v ≠ 0) :
+    ((Real.sqrt (v ⬝ᵥ v))⁻¹ • v) ⬝ᵥ ((Real.sqrt (v ⬝ᵥ v))⁻¹ • v) = 1 := by
+  have hpos : 0 < v ⬝ᵥ v :=
+    lt_of_le_of_ne (Finset.sum_nonneg fun i _ => mul_self_nonneg (v i))
+      (Ne.symm (dotProduct_self_eq_zero.not.mpr hv))
+  rw [smul_dotProduct, dotProduct_smul, smul_eq_mul, smul_eq_mul, ← mul_assoc, ← sq, inv_pow,
+    Real.sq_sqrt hpos.le, inv_mul_cancel₀ hpos.ne']
+
 /-- **Rotations in odd dimension fix a unit vector.** Let `A` be a real orthogonal matrix of
 determinant `1` (`A ∈ Matrix.specialOrthogonalGroup n ℝ`) of odd size. Then there is a vector `v`
 with `v ⬝ᵥ v = 1` and `A *ᵥ v = v`. -/
@@ -159,13 +169,7 @@ theorem exists_dotProduct_self_eq_one_and_mulVec_eq_self_of_mem_specialOrthogona
     ∃ v : n → ℝ, v ⬝ᵥ v = 1 ∧ A *ᵥ v = v := by
   obtain ⟨v, hv, hAv⟩ :=
     exists_ne_zero_mulVec_eq_self_of_mem_specialOrthogonalGroup_of_odd_card hA hn
-  have hpos : 0 < v ⬝ᵥ v :=
-    lt_of_le_of_ne (Finset.sum_nonneg fun i _ => mul_self_nonneg (v i))
-      (Ne.symm (dotProduct_self_eq_zero.not.mpr hv))
-  set c := (Real.sqrt (v ⬝ᵥ v))⁻¹
-  refine ⟨c • v, ?_, by rw [mulVec_smul, hAv]⟩
-  rw [smul_dotProduct, dotProduct_smul, smul_eq_mul, smul_eq_mul, ← mul_assoc, ← sq, inv_pow,
-    Real.sq_sqrt hpos.le, inv_mul_cancel₀ hpos.ne']
+  exact ⟨_, inv_sqrt_smul_dotProduct_self_eq_one hv, by rw [mulVec_smul, hAv]⟩
 
 end Matrix
 

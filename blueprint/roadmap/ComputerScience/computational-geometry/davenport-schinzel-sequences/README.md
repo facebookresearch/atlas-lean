@@ -11,3 +11,4 @@ Sequences with forbidden alternations and the complexity of lower envelopes.
 - [Order-three Davenport–Schinzel sequences have length $\Theta(n\,\alpha(n))$](order-three-davenport-schinzel-sequences-have-length-theta-n-alpha-n.md)
 - [Computing a lower envelope by divide and conquer](computing-a-lower-envelope-by-divide-and-conquer.md)
 - [Inverse Ackermann function](inverse-ackermann-function.md)
+- [Attainment of the extremal Davenport–Schinzel length](is-greatest-extremal-length.md)
