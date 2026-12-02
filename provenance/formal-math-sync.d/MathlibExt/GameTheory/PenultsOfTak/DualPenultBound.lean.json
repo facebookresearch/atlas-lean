@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GameTheory/PenultsOfTak/DualPenultBound.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "260ec5eef5d03c6a98db4f05f8e16f148c9066e770b82ac2851dee608245b1e9", "rationale": "Moved the token bound for dual Impartial Tic penults from WantedExt/GameTheory/PenultsOfTakWanted.lean when the wanted statement was proved; same name and statement. Also: Prove the full interval of dual Impartial Tic penult sizes via the hole criterion and explicit board constructions."}
+  ]
+}

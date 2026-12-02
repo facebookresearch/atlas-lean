@@ -304,6 +304,13 @@ public theorem hasEdge_eq_true {α : Type u} [DecidableEq α]
     g.hasEdge source target = true ↔ g.Edge source target := by
   simp [hasEdge, Edge]
 
+/-- **Adjacency entry count.** For a directed graph $G$ given by an out-neighbour list
+$\mathrm{adj}(v)$ for each vertex $v$, the adjacency entry count of $G$ is the total length
+$\sum_{v} |\mathrm{adj}(v)|$ of these lists over all vertices $v$, so repeated entries and
+self-loops are counted with multiplicity. -/
+public def adjacencyEntryCount (graph : DirectedAdjacency V) : Nat :=
+  (graph.vertices.map fun vertex => (graph.adjacency vertex).length).sum
+
 end DirectedAdjacency
 
 end Cslib.Algorithms.Lean

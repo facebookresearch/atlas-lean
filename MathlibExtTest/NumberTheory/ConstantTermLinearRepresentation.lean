@@ -77,6 +77,23 @@ example (e : Fin 1 → ℤ) (he : e ≠ 0) :
     (by decide) (by decide) P Pt (fun j => by simp [hsq])).2 2
   simp [hct]
 
+-- For P = x⁻⁴ and Q = x⁻¹, the digits 2, 0, 2 visit x⁻³, x⁻¹, x⁻³.
+example :
+    let P : AddMonoidAlgebra ℤ (Fin 1 → ℤ) := single (fun _ => -4) 1
+    let Q : AddMonoidAlgebra ℤ (Fin 1 → ℤ) := single (fun _ => -1) 1
+    laurentDeg ([2, 0, 2].foldl (fun R k => laurentCartier 3 (P ^ k * R)) Q) ≤ 3 := by
+  intro P Q
+  have h := laurentDeg_foldl_laurentCartier_le Nat.prime_three P Q [2, 0, 2] (by decide)
+  simpa [P, Q, laurentDeg, coeff_single] using h
+
+-- Truncated subtraction gives the initial degree bound for a constant multiplier.
+example {r p : ℕ} (hp : p.Prime) (Q : AddMonoidAlgebra ℤ (Fin r → ℤ))
+    (ks : List ℕ) (hks : ∀ k ∈ ks, k < p) :
+    laurentDeg (ks.foldl (fun R _ => laurentCartier p R) Q) ≤ laurentDeg Q := by
+  have h₁ : laurentDeg (1 : AddMonoidAlgebra ℤ (Fin r → ℤ)) = 0 := by
+    simp [laurentDeg, one_def, coeff_single]
+  simpa [h₁] using laurentDeg_foldl_laurentCartier_le hp 1 Q ks hks
+
 -- With P = 3x^2 + 5, p = 2, m = 1 and i = 0, the Cartier operator keeps 3x + 5:
 -- the sum over the box [-1, 1] reads the coefficients at exponents 2 and 0.
 example :
@@ -138,3 +155,28 @@ example :
   obtain ⟨s, hs⟩ := exists_gammaZero_pow_eq_single Nat.prime_two 1 2
   refine ⟨s, fun n hn => ?_⟩
   exact (congrArg (fun M : Matrix T T (ZMod 2) => M i j) (hs n hn)).trans (by decide +revert)
+
+-- Modulo 8, the initial dilation sends -1 to -2. That entry eventually vanishes,
+-- and the origin entry of each stabilized power is 1.
+example :
+    let T := Fintype.piFinset fun _ : Fin 1 => Finset.Icc (-2 : ℤ) 2
+    let A := Matrix.of fun i j : ↥T => if i.val = (2 : ℕ) • j.val then (1 : ZMod 8) else 0
+    let i : ↥T := ⟨fun _ => -2, by decide⟩
+    let j : ↥T := ⟨fun _ => -1, by decide⟩
+    let z : ↥T := ⟨0, by decide⟩
+    A i j = 1 ∧ ∃ s : ℕ, ∀ n ≥ s, (A ^ n) i j = 0 ∧ (A ^ n) z z = 1 := by
+  intro T A i j z
+  refine ⟨by decide +revert, ?_⟩
+  obtain ⟨s, hs⟩ := exists_gammaZero_pow_eq_single_zmod Nat.prime_two 3 (by decide) 1 2
+  refine ⟨s, fun n hn => ⟨?_, ?_⟩⟩
+  · exact (congrArg (fun M : Matrix T T (ZMod 8) => M i j) (hs n hn)).trans (by decide +revert)
+  · exact (congrArg (fun M : Matrix T T (ZMod 8) => M z z) (hs n hn)).trans (by decide +revert)
+
+-- A zero-width box has only the origin: the stabilized matrix is the identity.
+example :
+    let T := Fintype.piFinset fun _ : Fin 1 => Finset.Icc (-(0 : ℤ)) 0
+    let A := Matrix.of fun i j : ↥T => if i.val = (3 : ℕ) • j.val then (1 : ZMod 9) else 0
+    ∃ s : ℕ, ∀ n ≥ s, A ^ n = 1 := by
+  intro T A
+  obtain ⟨s, hs⟩ := exists_gammaZero_pow_eq_single_zmod Nat.prime_three 2 (by decide) 1 0
+  exact ⟨s, fun n hn => (hs n hn).trans (by decide +revert)⟩
