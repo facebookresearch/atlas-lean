@@ -28,8 +28,8 @@ each query with an independent uniform message.
   encryption oracle, and the game, which outputs `1` when two of the answers are equal.
   `RepeatAdversary.QueryBounded q` says that the adversary makes at most `q` queries along every
   path.
-* `LRCPAAdversary` and `lrCpaExp`: the left-or-right CPA experiment of Boneh and Shoup
-  (Attack Game 5.2), in which every query is a pair of messages `(m₀, m₁)`, answered in
+* `LRCPAAdversary` and `lrCpaExp`: the multi-challenge left-or-right CPA experiment of Boneh and
+  Shoup (Attack Game 5.2), in which every query is a pair of messages `(m₀, m₁)`, answered in
   Experiment `b` by a fresh encryption of `m_b`. Their CPA advantage
   `CPAadv[B] = |Pr[W₀] - Pr[W₁]|`, where `W_b` is the event that `B` outputs `1` in Experiment `b`,
   is `advantage (lrCpaExp S B false) (lrCpaExp S B true)`. Messages are elements of a type, so the
@@ -46,7 +46,7 @@ each query with an independent uniform message.
   `Pr[A wins] ≤ CPAadv[B] + q (q - 1) / (2 |M|)`, by the birthday bound
   `Cslib.Crypto.Birthday.collisionProb_le`.
 * `LRCPAAdversary.toCPA B t`: for `t ≥ 1` and a message type with a default element, the hybrid
-  reduction from the left-or-right experiment to the framework's CPA indistinguishability
+  reduction from the multi-challenge experiment to the framework's CPA indistinguishability
   experiment `cpaGame`, which has one challenge and an encryption oracle. It draws an index `i`
   uniformly below `t`, answers the queries of `B` before query number `i` with encryptions of their
   right messages, submits query number `i` as its challenge, and answers the later queries with
@@ -54,8 +54,8 @@ each query with an independent uniform message.
   query number `i`). It is the adversary of Boneh and Shoup's proof of Theorem 5.1, with the
   encryption oracle in place of the fresh keys of the multi-key game.
   `LRCPAAdversary.advantage_lrCpaExp_eq`: if `B` makes at most `q ≤ t` queries, then
-  `CPAadv[B] = 2 t · cpaAdvantage S (B.toCPA t)` exactly (`cpaAdvantage` is the guessing advantage,
-  half the distinguishing advantage). So
+  `CPAadv[B] = 2 t · cpaAdvantage S (B.toCPA t)` exactly, `t` times the distinguishing advantage
+  of `B.toCPA t` (`cpaAdvantage` is the guessing advantage, half the distinguishing advantage). So
   `Pr[A wins] ≤ 2 t · cpaAdvantage S ((A.toLRCPA q).toCPA t) + q (q - 1) / (2 |M|)` for every
   `t ≥ max q 1` (`RepeatAdversary.winProb_repeatGame_le_cpaAdvantage`).
 * `asymptoticallySecure_repeatGame`: for correct schemes `S n` on the `ℓ n`-bit messages
@@ -130,11 +130,11 @@ noncomputable def repeatGame [DecidableEq C] (S : SymmEncScheme M K C)
   S.gen.bind fun k => A.coins.bind fun r =>
     (evalLog (S.enc k) (A.run r)).map fun p => !decide (p.2.map Prod.snd).Nodup
 
-/-! ### The left-or-right CPA experiment -/
+/-! ### The multi-challenge left-or-right CPA experiment -/
 
-/-- **Left-or-right CPA adversary** (Boneh and Shoup, Attack Game 5.2): with coins `r ← coins`,
-the computation `run r` makes adaptive queries, each a pair of messages `(m₀, m₁)`, receives a
-ciphertext for each, and outputs a bit.
+/-- **Multi-challenge left-or-right CPA adversary** (Boneh and Shoup, Attack Game 5.2): with coins
+`r ← coins`, the computation `run r` makes adaptive queries, each a pair of messages `(m₀, m₁)`,
+receives a ciphertext for each, and outputs a bit.
 
 Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6, 2023,
 Section 5.3, Attack Game 5.2. -/
@@ -148,10 +148,11 @@ structure LRCPAAdversary (M C R : Type*) where
 def LRCPAAdversary.QueryBounded (q : ℕ) (A : LRCPAAdversary M C R) : Prop :=
   ∀ r, IsQueryBounded q (A.run r)
 
-/-- **Left-or-right CPA experiment** (Boneh and Shoup, Attack Game 5.2, Experiment `b`): a key
-`k ← Gen` and the adversary's coins are drawn, every query `(m₀, m₁)` of the adversary is answered
-by a fresh encryption of `m_b` under `k`, that is of `m₀` for `b = false` (Experiment `0`) and of
-`m₁` for `b = true` (Experiment `1`), and the experiment outputs the adversary's bit.
+/-- **Multi-challenge left-or-right CPA experiment** (Boneh and Shoup, Attack Game 5.2,
+Experiment `b`): a key `k ← Gen` and the adversary's coins are drawn, every query `(m₀, m₁)` of the
+adversary is answered by a fresh encryption of `m_b` under `k`, that is of `m₀` for `b = false`
+(Experiment `0`) and of `m₁` for `b = true` (Experiment `1`), and the experiment outputs the
+adversary's bit.
 
 Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6, 2023,
 Section 5.3, Attack Game 5.2. -/
@@ -193,16 +194,16 @@ def pairRun (ρ : ℕ → M) : ℕ → List C → OracleComp M C α → OracleCo
   | _, cs, .pure _ => .pure (decide cs.Nodup)
   | j, cs, .liftBind m k => .liftBind (m, ρ j) fun c => pairRun ρ (j + 1) (cs ++ [c]) (k c)
 
-/-- **The left-or-right reduction of a repeated-ciphertext adversary** (Boneh and Shoup,
-Exercise 5.12): for an adversary `A` and a number `q`, the left-or-right CPA adversary whose coins
-are the coins `r` of `A` together with `ρ : ℕ → M`, where `ρ 0, …, ρ (q - 1)` are independent
-uniform messages and `ρ j` is the default message for `j ≥ q`. It runs `A` on `r`, answers the
-query of `A` number `j` (counting from `0`), a message `m`, by the left-or-right query `(m, ρ j)`,
-and outputs `1` (`true`) iff the ciphertexts it receives are pairwise distinct, so `0` iff two of
-them are equal.
+/-- **The left-or-right reduction of a repeated-ciphertext adversary**, a reduction for Boneh and
+Shoup's Exercise 5.12: for an adversary `A` and a number `q`, the multi-challenge left-or-right CPA
+adversary whose coins are the coins `r` of `A` together with `ρ : ℕ → M`, where
+`ρ 0, …, ρ (q - 1)` are independent uniform messages and `ρ j` is the default message for `j ≥ q`.
+It runs `A` on `r`, answers the query of `A` number `j` (counting from `0`), a message `m`, by the
+left-or-right query `(m, ρ j)`, and outputs `1` (`true`) iff the ciphertexts it receives are
+pairwise distinct, so `0` iff two of them are equal.
 
 Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6, 2023,
-Exercise 5.12. -/
+Exercise 5.12 (the repeated-ciphertext game). -/
 noncomputable def toLRCPA [Fintype M] [Inhabited M] (A : RepeatAdversary M C R) (q : ℕ) :
     LRCPAAdversary M C (R × (ℕ → M)) where
   coins := A.coins.bind fun r => (U (Fin q → M)).map fun f : Fin q → M =>
@@ -380,17 +381,17 @@ def splitAt [Inhabited M] (i : ℕ) :
       if j < i then .liftBind m.2 fun c => splitAt i (j + 1) (k c)
       else .pure (m, fun c => leftQueries (k c))
 
-/-- **The hybrid reduction of a left-or-right CPA adversary**: for a left-or-right CPA adversary
-`B` and a number `t ≥ 1`, the CPA adversary (`CPAAdversary`) whose coins are the coins `r` of `B`
-together with an index `i` drawn uniformly from `0, …, t - 1`. Its first stage runs `B` on `r`,
-answers the queries `(m₀, m₁)` of `B` numbered `0, …, i - 1` by encryption-oracle queries on `m₁`,
-and at the query of `B` number `i` stops and outputs that pair as its challenge. Its second stage
-continues `B` with the challenge ciphertext as the answer to that query, answers every later query
-`(m₀, m₁)` of `B` by an oracle query on `m₀`, and outputs the bit of `B`. If `B` stops after at most
-`i` queries, the challenge pair is `(default, default)` and the second stage outputs the bit of `B`
-without querying. This is the adversary of Boneh and Shoup's proof of Theorem 5.1, which answers
-the queries of `B` other than number `i` with fresh keys of its own, with the encryption oracle in
-place of those keys.
+/-- **The hybrid reduction of a multi-challenge CPA adversary**: for a multi-challenge
+left-or-right CPA adversary `B` and a number `t ≥ 1`, the single-challenge CPA adversary
+(`CPAAdversary`) whose coins are the coins `r` of `B` together with an index `i` drawn uniformly
+from `0, …, t - 1`. Its first stage runs `B` on `r`, answers the queries `(m₀, m₁)` of `B`
+numbered `0, …, i - 1` by encryption-oracle queries on `m₁`, and at the query of `B` number `i`
+stops and outputs that pair as its challenge. Its second stage continues `B` with the challenge
+ciphertext as the answer to that query, answers every later query `(m₀, m₁)` of `B` by an oracle
+query on `m₀`, and outputs the bit of `B`. If `B` stops after at most `i` queries, the challenge
+pair is `(default, default)` and the second stage outputs the bit of `B` without querying. This is
+the adversary of Boneh and Shoup's proof of Theorem 5.1, which answers the queries of `B` other
+than number `i` with fresh keys of its own, with the encryption oracle in place of those keys.
 
 Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6, 2023,
 Section 5.2, proof of Theorem 5.1. -/
@@ -538,7 +539,7 @@ theorem cpaExp_toCPA [Inhabited M] (S : SymmEncScheme M K C) (B : LRCPAAdversary
   exact evalPMF_splitAt (S.enc k) b (B.run r) (Nat.zero_le _)
 
 -- The hybrid argument, exactly: for an adversary making at most `q ≤ t` queries, its
--- left-or-right advantage is `2 t` times the CPA advantage of the hybrid reduction.
+-- multi-challenge advantage is `2 t` times the CPA advantage of the hybrid reduction.
 theorem advantage_lrCpaExp_eq [Inhabited M] (S : SymmEncScheme M K C)
     {B : LRCPAAdversary M C R} {q : ℕ} (hB : B.QueryBounded q) {t : ℕ} [NeZero t] (hqt : q ≤ t) :
     advantage (lrCpaExp S B false) (lrCpaExp S B true) = 2 * t * cpaAdvantage S (B.toCPA t) := by
@@ -643,9 +644,9 @@ theorem asymptoticallySecure_repeatGame_of_polyQueryCPASecure {ℓ : ℕ → ℕ
    `CPAadv[B] + C(q, 2) / 2 ^ n`. Here `B = A.toLRCPA q` is the reduction that draws `q`
    independent uniform `n`-bit messages `ρ 0, …, ρ (q - 1)` up front, answers the query of `A`
    number `j`, a message `m`, by the left-or-right query `(m, ρ j)`, and outputs `0` iff two of the
-   answers are equal; and `CPAadv[B] = |Pr[W₀] - Pr[W₁]|` is its advantage in the left-or-right
-   CPA experiment `lrCpaExp` (Attack Game 5.2), `W_b` being the event that `B` outputs `1` in
-   Experiment `b`.
+   answers are equal; and `CPAadv[B] = |Pr[W₀] - Pr[W₁]|` is its advantage in the
+   multi-challenge left-or-right CPA experiment `lrCpaExp` (Attack Game 5.2), `W_b` being the
+   event that `B` outputs `1` in Experiment `b`.
 2. Let `S n` be a correct private-key encryption scheme on the `ℓ n`-bit messages `BitVec (ℓ n)`
    for every `n`, with keys in any types and ciphertexts of decidable equality, such that
    `2 ^ (-ℓ n)` is negligible (`NegligibleAdv`). Let a class of admissible families of
@@ -658,6 +659,9 @@ theorem asymptoticallySecure_repeatGame_of_polyQueryCPASecure {ℓ : ℕ → ℕ
    (`cpaAdvantage`, the guessing advantage in the CPA indistinguishability experiment `cpaGame`),
    then every admissible family of repeated-ciphertext adversaries obtains two equal ciphertexts
    with negligible probability.
+
+Exercise 5.12 asks for the bound `2 ε` in place of the bound of part 1, `ε` being the CPA
+advantage of a reduction built from `A`.
 
 Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6, 2023,
 Exercise 5.12 and Section 5.3, Attack Game 5.2. -/
