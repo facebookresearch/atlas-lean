@@ -8,11 +8,18 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Combinatorics.Enumerative.IdentityProductNecklacePiCyclic
-import Mathlib.Algebra.BigOperators.Group.List.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.BigOperators.Group.List.Basic
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.Nat.Totient
+public import Mathlib.Data.Set.Card
+public import Mathlib.Logic.Equiv.Fin.Rotate
+public import Mathlib.NumberTheory.Divisors
+import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.List.OfFn
 import Mathlib.GroupTheory.OrderOfElement
 import MathlibExt.Combinatorics.Enumerative.IdentityProductNecklace
+import MathlibExt.Combinatorics.Enumerative.TupleRotationOrbit
 
 /-!
 # Homogeneous necklaces
@@ -60,38 +67,29 @@ public def cyclicTupleDifference {n : ℕ} (x : Fin (n + 1) → G) :
     simp [f]⟩
 
 /- The coordinate formula for the cyclic adjacent difference. -/
+@[simp]
 public theorem cyclicTupleDifference_apply {n : ℕ} (x : Fin (n + 1) → G) (i : Fin (n + 1)) :
     (cyclicTupleDifference x).val i = (x i)⁻¹ * x (finRotate (n + 1) i) := by
   rfl
 
-private def integrate {n : ℕ} (g : G) (a : Fin n → G) (i : Fin (n + 1)) : G :=
-  g * ((List.ofFn a).take i.val).prod
-
-private theorem integrate_step {n : ℕ} (g : G) (a : Fin n → G) (i : Fin n) :
-    integrate g a i.succ = integrate g a i.castSucc * a i := by
-  simp only [integrate, Fin.val_succ, Fin.val_castSucc]
-  rw [List.take_succ_eq_append_getElem (by simp), List.prod_append,
-    List.prod_singleton, List.getElem_ofFn, mul_assoc]
-
 private def cyclicTupleDifferenceEquiv (n : ℕ) :
     (Fin (n + 1) → G) ≃ G × {a : Fin (n + 1) → G // (List.ofFn a).prod = 1} where
   toFun x := (x 0, cyclicTupleDifference x)
-  invFun p i := integrate p.1 p.2.val i.castSucc
+  invFun p i := p.1 * Fin.partialProd p.2.val i.castSucc
   left_inv x := by
     funext i
-    change integrate (x 0) (cyclicTupleDifference x).val i.castSucc = x i
+    change x 0 * Fin.partialProd (cyclicTupleDifference x).val i.castSucc = x i
     induction i using Fin.induction with
-    | zero => simp [integrate]
+    | zero => rw [Fin.castSucc_zero, Fin.partialProd_zero, mul_one]
     | succ i ih =>
-      rw [show i.succ.castSucc = i.castSucc.succ from rfl, integrate_step, ih,
-        cyclicTupleDifference_apply]
-      rw [mul_inv_cancel_left]
+      rw [show i.succ.castSucc = i.castSucc.succ from rfl, Fin.partialProd_succ, ← mul_assoc, ih,
+        cyclicTupleDifference_apply, mul_inv_cancel_left]
       exact congrArg x (finRotate_of_lt i.isLt)
   right_inv := by
     rintro ⟨g, a⟩
-    let f (i : Fin (n + 2)) := integrate g a.val i
+    let f (i : Fin (n + 2)) := g * Fin.partialProd a.val i
     let x (i : Fin (n + 1)) := f i.castSucc
-    have h0 : x 0 = g := by simp [x, f, integrate]
+    have h0 : x 0 = g := by simp [x, f, Fin.partialProd_zero]
     change (x 0, cyclicTupleDifference x) = (g, a)
     refine Prod.ext h0 (Subtype.ext (funext fun i => ?_))
     have hlast : f (Fin.last (n + 1)) = g := by
@@ -102,9 +100,8 @@ private def cyclicTupleDifferenceEquiv (n : ℕ) :
       exact Fin.lastCases (by rw [Fin.snoc_last, h0, hlast])
         (fun j => Fin.snoc_castSucc _ _ j) j
     rw [cyclicTupleDifference_apply, ← snoc_succ_eq_rotate x i, hf]
-    change (f i.castSucc)⁻¹ * f i.succ = a.val i
-    rw [show f i.succ = f i.castSucc * a.val i from integrate_step g a.val i,
-      inv_mul_cancel_left]
+    change (g * Fin.partialProd a.val i.castSucc)⁻¹ * (g * Fin.partialProd a.val i.succ) = a.val i
+    rw [mul_inv_rev, mul_assoc, inv_mul_cancel_left, Fin.partialProd_right_inv]
 
 private def homogeneousOrbit {n : ℕ} (x : Fin n → G) : Set (Fin n → G) :=
   {y | ∃ (m : ℕ) (h : G), y = fun i => h * x (((finRotate n) ^ m) i)}
