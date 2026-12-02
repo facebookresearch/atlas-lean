@@ -72,6 +72,13 @@ Signed Patterns*, INTEGERS 26 (2026), Article A74, Introduction. -/
 def SignedInvSeqContains {n : ℕ} (e : Fin n → ℕ × Bool) (p : SignedPattern2) : Prop :=
   ∃ i j : Fin n, i < j ∧ compare (e i).1 (e j).1 = p.ord ∧ (e i).2 = p.bar₁ ∧ (e j).2 = p.bar₂
 
+/-- **Witnesses for signed pattern containment.** A word contains `p` exactly when an increasing
+pair of indices realizes its magnitude comparison and both of its bar tags. -/
+theorem signedInvSeqContains_iff {n : ℕ} (e : Fin n → ℕ × Bool) (p : SignedPattern2) :
+    SignedInvSeqContains e p ↔
+      ∃ i j : Fin n, i < j ∧ compare (e i).1 (e j).1 = p.ord ∧
+        (e i).2 = p.bar₁ ∧ (e j).2 = p.bar₂ := Iff.rfl
+
 /-- **Number of signed inversion sequences avoiding a set of patterns.** A signed inversion
 sequence of length $n$ is a word $e_1 \cdots e_n$ in which each entry $e_i$ is a natural number
 $|e_i| \le i - 1$, either barred or not; that is, $e_i \in \lbrace 0, \bar 0, 1, \bar 1, \dots,
@@ -83,6 +90,14 @@ Source: Toufik Mansour and Amir Safadi, *Signed Inversion Sequences Avoiding a S
 Signed Patterns*, INTEGERS 26 (2026), Article A74, Introduction. -/
 noncomputable def signedInvAvoidCount (B : Finset SignedPattern2) (n : ℕ) : ℕ :=
   Nat.card {e : Fin n → ℕ × Bool // (∀ i, (e i).1 ≤ i) ∧ ∀ p ∈ B, ¬ SignedInvSeqContains e p}
+
+/-- **Cardinality of the signed avoider subtype.** The count of length-`n` avoiders is the
+cardinality of the subtype satisfying both the inversion bounds and avoidance of every pattern
+in `B`. -/
+theorem signedInvAvoidCount_eq_card (B : Finset SignedPattern2) (n : ℕ) :
+    signedInvAvoidCount B n =
+      Nat.card {e : Fin n → ℕ × Bool // (∀ i, (e i).1 ≤ i) ∧ ∀ p ∈ B, ¬ SignedInvSeqContains e p} :=
+  rfl
 
 /-- **Signed inversion sequences of length zero.** The empty sequence is the only signed inversion
 sequence of length $0$, and it contains no pattern, so for every finite set $B$ of length-2 signed
