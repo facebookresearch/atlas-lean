@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.LinearAlgebra.Matrix.HyperFibonacciToeplitz
-import Mathlib.Tactic.NormNum
 
 open MetaMathlibExt Matrix
 
