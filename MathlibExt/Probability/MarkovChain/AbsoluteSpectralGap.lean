@@ -33,75 +33,93 @@ open scoped ENNReal
 namespace MathlibExt.Probability.AbsoluteSpectralGap
 
 variable {S : Type*}
-/-- The lazy version of a reversible stochastic chain. -/
+
+/-- The lazy version `(1 / 2) • (1 + P)` of a square matrix `P`. -/
 noncomputable def lazyTransition [DecidableEq S]
     (P : Matrix S S ℝ) : Matrix S S ℝ :=
   (1 / 2 : ℝ) • ((1 : Matrix S S ℝ) + P)
+
 /-- The lazy transition matrix is the average of the identity and the original transition. -/
 theorem lazyTransition_eq [DecidableEq S] (P : Matrix S S ℝ) :
     lazyTransition P = (1 / 2 : ℝ) • ((1 : Matrix S S ℝ) + P) := by
   rfl
 variable [Fintype S]
+
 /-- The real pairing of two functions on a finite state space, with weights `π`. -/
 noncomputable def weightedPairing (π f g : S → ℝ) : ℝ := ∑ x, π x * f x * g x
+
 /-- The weighted pairing is the sum of the pointwise weighted products. -/
 theorem weightedPairing_eq_sum (π f g : S → ℝ) :
     weightedPairing π f g = ∑ x, π x * f x * g x := by
   rw [weightedPairing]
+
 /-- The nonzero functions with zero mean under the weights `π`. -/
 abbrev MeanZeroVector (π : S → ℝ) := {f : S → ℝ // f ≠ 0 ∧ ∑ x, π x * f x = 0}
+
 /-- The modulus of the pairing of `f` with `P *ᵥ f`, divided by the self-pairing of `f`. -/
 noncomputable def absRayleigh (π : S → ℝ) (P : Matrix S S ℝ) (f : S → ℝ) : ℝ :=
   |weightedPairing π f (P *ᵥ f)| / weightedPairing π f f
+
 /-- The absolute Rayleigh quotient uses the modulus of the numerator and the unchanged
 self-pairing in the denominator. -/
 theorem absRayleigh_eq (π : S → ℝ) (P : Matrix S S ℝ) (f : S → ℝ) :
     absRayleigh π P f = |weightedPairing π f (P *ᵥ f)| / weightedPairing π f f := by
   rw [absRayleigh]
+
 /-- The supremum of the absolute Rayleigh quotients on nonzero mean-zero functions. -/
 noncomputable def contractionFactor (π : S → ℝ) (P : Matrix S S ℝ) : ℝ :=
   sSup (Set.range fun f : MeanZeroVector π => absRayleigh π P f.val)
+
 /-- The contraction factor is the supremum of the absolute Rayleigh quotients over nonzero
 mean-zero functions. -/
 theorem contractionFactor_eq_sSup (π : S → ℝ) (P : Matrix S S ℝ) :
     contractionFactor π P = sSup (Set.range fun f : MeanZeroVector π => absRayleigh π P f.val) := by
   rw [contractionFactor]
+
 /-- On nonzero mean-zero functions, take the supremum of the square root of the ratio of
 self-pairings after and before applying `P`. For positive weights these are weighted norm ratios. -/
 noncomputable def l2ContractionFactor (π : S → ℝ) (P : Matrix S S ℝ) : ℝ :=
   sSup (Set.range fun f : MeanZeroVector π =>
     √(weightedPairing π (P *ᵥ f.val) (P *ᵥ f.val) / weightedPairing π f.val f.val))
+
 /-- The exact self-pairing formula for the supremum over nonzero mean-zero functions. -/
 theorem l2ContractionFactor_eq_sSup (π : S → ℝ) (P : Matrix S S ℝ) :
     l2ContractionFactor π P = sSup (Set.range fun f : MeanZeroVector π =>
       √(weightedPairing π (P *ᵥ f.val) (P *ᵥ f.val) / weightedPairing π f.val f.val)) := by
   rw [l2ContractionFactor]
+
 /-- The supremum of signed Rayleigh quotients on nonzero mean-zero functions. -/
 noncomputable def signedRayleighSup (π : S → ℝ) (P : Matrix S S ℝ) : ℝ :=
   sSup (Set.range fun f : MeanZeroVector π =>
     weightedPairing π f.val (P *ᵥ f.val) / weightedPairing π f.val f.val)
+
 /-- The signed Rayleigh supremum retains the sign of the numerator. -/
 theorem signedRayleighSup_eq_sSup (π : S → ℝ) (P : Matrix S S ℝ) :
     signedRayleighSup π P = sSup (Set.range fun f : MeanZeroVector π =>
       weightedPairing π f.val (P *ᵥ f.val) / weightedPairing π f.val f.val) := by
   rw [signedRayleighSup]
+
 /-- The absolute spectral gap is one minus the absolute contraction factor. -/
 noncomputable def absoluteGap (π : S → ℝ) (P : Matrix S S ℝ) : ℝ := 1 - contractionFactor π P
 /-- The absolute gap is computed from the absolute Rayleigh supremum, not the signed one. -/
 theorem absoluteGap_eq_one_sub (π : S → ℝ) (P : Matrix S S ℝ) :
     absoluteGap π P = 1 - contractionFactor π P := by
   rw [absoluteGap]
+
 /-- The relaxation time is the extended nonnegative reciprocal of the absolute spectral gap. -/
 noncomputable def relaxationTime (π : S → ℝ) (P : Matrix S S ℝ) : ℝ≥0∞ :=
   (ENNReal.ofReal (absoluteGap π P))⁻¹
+
 /-- The extended-real reciprocal gives the relaxation time and allows an infinite value. -/
 theorem relaxationTime_eq_inv (π : S → ℝ) (P : Matrix S S ℝ) :
     relaxationTime π P = (ENNReal.ofReal (absoluteGap π P))⁻¹ := by
   rw [relaxationTime]
+
 /-- A chain with zero absolute gap has infinite relaxation time. -/
 theorem relaxationTime_eq_top_of_gap_eq_zero {π : S → ℝ} {P : Matrix S S ℝ}
     (h : absoluteGap π P = 0) : relaxationTime π P = ⊤ := by
   simp [relaxationTime_eq_inv, h]
+
 /-- A reversible stochastic matrix does not increase the squared norm under nonnegative
 stationary weights. This inequality holds without the mean-zero assumption. -/
 theorem weightedPairing_mulVec_self_le [DecidableEq S] {π : S → ℝ} {P : Matrix S S ℝ}
@@ -109,125 +127,7 @@ theorem weightedPairing_mulVec_self_le [DecidableEq S] {π : S → ℝ} {P : Mat
     (f : S → ℝ) : weightedPairing π (P *ᵥ f) (P *ᵥ f) ≤ weightedPairing π f f := by
   simpa only [weightedPairing, pow_two, mul_assoc] using
     PoincareMixing.sum_mul_sq_mulVec_le hπ hP hrev f
-/-- The weighted variance is the squared weighted norm of the function after subtracting
-its weighted mean, when the weights form a probability distribution. -/
-theorem weightedVariance_eq_sum_mul_sq_sub_mean
-    (π f : S → ℝ) (hπ₁ : ∑ x, π x = 1) :
-    DirichletForm.weightedVariance π f =
-      ∑ x, π x * (f x - ∑ y, π y * f y) ^ 2 := by
-  classical
-  unfold DirichletForm.weightedVariance
-  let m : ℝ := ∑ x, π x * f x
-  let A : ℝ := ∑ x, π x * f x ^ 2
-  have hfirst :
-      (∑ x, ∑ y, f x ^ 2 * (π x * π y)) = A := by
-    calc
-      _ = ∑ x, (f x ^ 2 * π x) * (∑ y, π y) := by
-        apply Finset.sum_congr rfl
-        intro x hx
-        calc
-          ∑ y, f x ^ 2 * (π x * π y)
-              = ∑ y, (f x ^ 2 * π x) * π y := by
-                  apply Finset.sum_congr rfl
-                  intro y hy
-                  ring
-          _ = (f x ^ 2 * π x) * (∑ y, π y) := by
-                rw [Finset.mul_sum]
-      _ = A := by simp [A, hπ₁, mul_comm]
-  have hlast :
-      (∑ x, ∑ y, f y ^ 2 * (π x * π y)) = A := by
-    rw [Finset.sum_comm]
-    calc
-      _ = ∑ y, (f y ^ 2 * π y) * (∑ x, π x) := by
-        apply Finset.sum_congr rfl
-        intro y hy
-        calc
-          ∑ x, f y ^ 2 * (π x * π y)
-              = ∑ x, (f y ^ 2 * π y) * π x := by
-                  apply Finset.sum_congr rfl
-                  intro x hx
-                  ring
-          _ = (f y ^ 2 * π y) * (∑ x, π x) := by
-                rw [Finset.mul_sum]
-      _ = A := by simp [A, hπ₁, mul_comm]
-  have hcross :
-      (∑ x, ∑ y, (f x * f y) * (π x * π y)) = m ^ 2 := by
-    calc
-      _ = ∑ x, (π x * f x) * (∑ y, π y * f y) := by
-        apply Finset.sum_congr rfl
-        intro x hx
-        calc
-          ∑ y, (f x * f y) * (π x * π y)
-              = ∑ y, (π x * f x) * (π y * f y) := by
-                  apply Finset.sum_congr rfl
-                  intro y hy
-                  ring
-          _ = (π x * f x) * (∑ y, π y * f y) := by
-                rw [Finset.mul_sum]
-      _ = (∑ x, π x * f x) * (∑ y, π y * f y) := by
-        rw [← Finset.sum_mul]
-      _ = m ^ 2 := by
-        dsimp [m]
-        ring
-  have hcross₂ :
-      (∑ x, ∑ y, 2 * (f x * f y) * (π x * π y)) =
-        2 * m ^ 2 := by
-    calc
-      (∑ x, ∑ y, 2 * (f x * f y) * (π x * π y))
-          = ∑ x, 2 * (∑ y, (f x * f y) * (π x * π y)) := by
-              apply Finset.sum_congr rfl
-              intro x hx
-              calc
-                (∑ y, 2 * (f x * f y) * (π x * π y))
-                    = ∑ y, 2 * ((f x * f y) * (π x * π y)) := by
-                        apply Finset.sum_congr rfl
-                        intro y hy
-                        ring
-                _ = 2 * (∑ y, (f x * f y) * (π x * π y)) := by
-                      rw [Finset.mul_sum]
-      _ = 2 * (∑ x, ∑ y, (f x * f y) * (π x * π y)) := by
-            rw [Finset.mul_sum]
-      _ = 2 * m ^ 2 := by
-            rw [hcross]
-  have hdouble :
-      (∑ x, ∑ y, (f x - f y) ^ 2 * (π x * π y)) =
-        2 * (A - m ^ 2) := by
-    calc
-      _ = ∑ x, ∑ y,
-          (f x ^ 2 * (π x * π y) -
-            2 * (f x * f y) * (π x * π y) +
-            f y ^ 2 * (π x * π y)) := by
-              apply Finset.sum_congr rfl
-              intro x hx
-              apply Finset.sum_congr rfl
-              intro y hy
-              ring
-      _ = (∑ x, ∑ y, f x ^ 2 * (π x * π y)) -
-          (∑ x, ∑ y, 2 * (f x * f y) * (π x * π y)) +
-          (∑ x, ∑ y, f y ^ 2 * (π x * π y)) := by
-            simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib]
-      _ = 2 * (A - m ^ 2) := by
-            rw [hfirst, hcross₂, hlast]
-            ring
-  have hcentered :
-      (∑ x, π x * (f x - m) ^ 2) = A - m ^ 2 := by
-    calc
-      _ = ∑ x, (π x * f x ^ 2 -
-          2 * m * (π x * f x) + π x * m ^ 2) := by
-            apply Finset.sum_congr rfl
-            intro x hx
-            ring
-      _ = A - 2 * m * m + m ^ 2 := by
-            simp_rw [Finset.sum_add_distrib, Finset.sum_sub_distrib]
-            rw [← Finset.mul_sum, ← Finset.sum_mul]
-            simp [A, m, hπ₁]
-      _ = A - m ^ 2 := by ring
-  have hcentered' :
-      (∑ x, π x * (f x - ∑ y, π y * f y) ^ 2) =
-        A - (∑ y, π y * f y) ^ 2 := by
-    simpa [m] using hcentered
-  rw [hdouble, ← hcentered']
-  ring
+
 /-- The Dirichlet form of a reversible stochastic matrix is the weighted
 inner product of f with (I - P)f. -/
 theorem dirichletForm_eq_weightedPairing_sub
@@ -244,9 +144,10 @@ theorem dirichletForm_eq_weightedPairing_sub
   simp only [weightedPairing]
   simp_rw [mul_sub]
   rw [Finset.sum_sub_distrib]
-/-- The signed Rayleigh quotient of a lazy chain is the affine transformation
-of the original signed Rayleigh quotient. -/
-theorem lazy_signedRayleigh_quotient
+
+/-- The weighted pairing of f with lazyTransition P *ᵥ f is half
+the sum of the self-pairing of f and the pairing of f with P *ᵥ f. -/
+theorem weightedPairing_lazyTransition_mulVec
     [DecidableEq S]
     (π : S → ℝ) (P : Matrix S S ℝ) (f : S → ℝ) :
     weightedPairing π f (lazyTransition P *ᵥ f) =
@@ -267,8 +168,9 @@ theorem lazy_signedRayleigh_quotient
           (∑ x, π x * f x * f x +
             ∑ x, π x * f x * (P *ᵥ f) x) := by
           rw [← Finset.mul_sum, Finset.sum_add_distrib]
-/-- The absolute spectral gap of a lazy reversible chain is determined
-by its signed Rayleigh supremum. -/
+
+/-- The absolute spectral gap of lazyTransition P is one minus the
+supremum of its absolute Rayleigh quotients over nonzero mean-zero functions. -/
 theorem lazy_absoluteGap_eq
     [DecidableEq S]
     (π : S → ℝ) (P : Matrix S S ℝ) :
@@ -277,16 +179,18 @@ theorem lazy_absoluteGap_eq
         |weightedPairing π f.val (lazyTransition P *ᵥ f.val)| /
           weightedPairing π f.val f.val) := by
   simp [absoluteGap, contractionFactor, absRayleigh]
-/-- A lazy transition matrix has a nonnegative weighted quadratic form
-when the original transition matrix is stochastic and reversible. -/
-theorem lazy_transition_nonnegative_spectrum
+
+/-- For nonnegative weights π and a stochastic matrix P in detailed
+balance with π, the π-weighted quadratic form of lazyTransition P
+is nonnegative for every f. -/
+theorem weightedPairing_lazyTransition_mulVec_nonneg
     [DecidableEq S] {π : S → ℝ} {P : Matrix S S ℝ}
     (hπ : ∀ x, 0 ≤ π x)
     (hP : P ∈ rowStochastic ℝ S)
     (hrev : IsDetailedBalance π P)
     (f : S → ℝ) :
     0 ≤ weightedPairing π f (lazyTransition P *ᵥ f) := by
-  rw [lazy_signedRayleigh_quotient]
+  rw [weightedPairing_lazyTransition_mulVec]
   let g := P *ᵥ f
   have hquad :
       0 ≤ weightedPairing π (f + g) (f + g) := by
@@ -335,8 +239,10 @@ theorem lazy_transition_nonnegative_spectrum
   rw [hexpand] at hquad
   dsimp [g] at hbound hquad
   linarith
-/-- For a lazy chain, the absolute Rayleigh quotient equals the signed
-Rayleigh quotient, provided the weights are nonnegative. -/
+
+/-- For nonnegative weights π and a stochastic matrix P in detailed
+balance with π, the absolute Rayleigh quotient of lazyTransition P
+at f equals its signed Rayleigh quotient. -/
 theorem lazy_absRayleigh_eq_signed
     [DecidableEq S] {π : S → ℝ} {P : Matrix S S ℝ}
     (hπ : ∀ x, 0 ≤ π x)
@@ -348,9 +254,11 @@ theorem lazy_absRayleigh_eq_signed
         weightedPairing π f f := by
   unfold absRayleigh
   have hnonneg :=
-    lazy_transition_nonnegative_spectrum hπ hP hrev f
+    weightedPairing_lazyTransition_mulVec_nonneg hπ hP hrev f
   rw [abs_of_nonneg hnonneg]
-/-- The absolute spectral gap is nonnegative for a lazy reversible chain. -/
+
+/-- For nonnegative weights π and a stochastic matrix P in detailed
+balance with π, the absolute spectral gap of lazyTransition P is nonnegative. -/
 theorem lazy_absoluteGap_nonneg
     [DecidableEq S] {π : S → ℝ} {P : Matrix S S ℝ}
     (hπ : ∀ x, 0 ≤ π x)
@@ -388,10 +296,10 @@ theorem lazy_absoluteGap_nonneg
       linarith
     have hNnonneg : 0 ≤ N := by
       dsimp [N]
-      exact lazy_transition_nonnegative_spectrum hπ hP hrev g
+      exact weightedPairing_lazyTransition_mulVec_nonneg hπ hP hrev g
     have hNleA : N ≤ A := by
       dsimp [N]
-      rw [lazy_signedRayleigh_quotient]
+      rw [weightedPairing_lazyTransition_mulVec]
       dsimp [A]
       linarith
     by_cases hAzero : A = 0
@@ -414,4 +322,5 @@ theorem lazy_absoluteGap_nonneg
   · have hR : R = ∅ :=
       Set.not_nonempty_iff_eq_empty.mp hne
     simp [R, hR]
+
 end MathlibExt.Probability.AbsoluteSpectralGap
