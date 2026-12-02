@@ -38,13 +38,13 @@ variable {C : Type u} [Category.{v} C] [MonoidalCategory C]
   {A B D : C} [MonObj A] [MonObj B] [MonObj D]
 
 /-- Restriction by the actual identity scalar map has the unchanged module carrier. -/
-def restrictionIdIso : Mod.comap (𝟙 A) ≅ 𝟭 (Mod C A) :=
-  NatIso.ofComponents (F := Mod.comap (𝟙 A)) (G := 𝟭 (Mod C A)) (fun M =>
-    { hom := Mod.Hom.mk' (M := (Mod.comap (𝟙 A)).obj M) (N := M) (𝟙 M.X) (by
+def restrictionIdIso : Mod.comap (D := C) (𝟙 A) ≅ 𝟭 (Mod C A) :=
+  NatIso.ofComponents (F := Mod.comap (D := C) (𝟙 A)) (G := 𝟭 (Mod C A)) (fun M =>
+    { hom := Mod.Hom.mk' (M := (Mod.comap (D := C) (𝟙 A)).obj M) (N := M) (𝟙 M.X) (by
         change (((𝟙 A) ▷ M.X) ≫ M.mod.smul) ≫ 𝟙 M.X =
           (A ◁ 𝟙 M.X) ≫ M.mod.smul
         simp)
-      inv := Mod.Hom.mk' (M := M) (N := (Mod.comap (𝟙 A)).obj M) (𝟙 M.X) (by
+      inv := Mod.Hom.mk' (M := M) (N := (Mod.comap (D := C) (𝟙 A)).obj M) (𝟙 M.X) (by
         change M.mod.smul ≫ 𝟙 M.X =
           (A ◁ 𝟙 M.X) ≫ ((𝟙 A) ▷ M.X) ≫ M.mod.smul
         simp)
@@ -64,15 +64,16 @@ def restrictionIdIso : Mod.comap (𝟙 A) ≅ 𝟭 (Mod C A) :=
 
 /-- Both restriction stages agree with restriction by the composite scalar map. -/
 def restrictionCompIso (p : A ⟶ B) [IsMonHom p] (q : B ⟶ D) [IsMonHom q] :
-    Mod.comap q ⋙ Mod.comap p ≅ Mod.comap (p ≫ q) :=
-  NatIso.ofComponents (F := Mod.comap q ⋙ Mod.comap p) (G := Mod.comap (p ≫ q)) (fun M =>
-    { hom := Mod.Hom.mk' (M := (Mod.comap q ⋙ Mod.comap p).obj M)
-        (N := (Mod.comap (p ≫ q)).obj M) (𝟙 M.X) (by
+    Mod.comap (D := C) q ⋙ Mod.comap (D := C) p ≅ Mod.comap (D := C) (p ≫ q) :=
+  NatIso.ofComponents (F := Mod.comap (D := C) q ⋙ Mod.comap (D := C) p)
+    (G := Mod.comap (D := C) (p ≫ q)) (fun M =>
+    { hom := Mod.Hom.mk' (M := (Mod.comap (D := C) q ⋙ Mod.comap (D := C) p).obj M)
+        (N := (Mod.comap (D := C) (p ≫ q)).obj M) (𝟙 M.X) (by
         change ((p ▷ M.X) ≫ (q ▷ M.X) ≫ M.mod.smul) ≫ 𝟙 M.X =
           (A ◁ 𝟙 M.X) ≫ ((p ≫ q) ▷ M.X) ≫ M.mod.smul
         simp [comp_whiskerRight, Category.assoc])
-      inv := Mod.Hom.mk' (M := (Mod.comap (p ≫ q)).obj M)
-        (N := (Mod.comap q ⋙ Mod.comap p).obj M) (𝟙 M.X) (by
+      inv := Mod.Hom.mk' (M := (Mod.comap (D := C) (p ≫ q)).obj M)
+        (N := (Mod.comap (D := C) q ⋙ Mod.comap (D := C) p).obj M) (𝟙 M.X) (by
         change (((p ≫ q) ▷ M.X) ≫ M.mod.smul) ≫ 𝟙 M.X =
           (A ◁ 𝟙 M.X) ≫ (p ▷ M.X) ≫ (q ▷ M.X) ≫ M.mod.smul
         simp [comp_whiskerRight, Category.assoc])
@@ -177,7 +178,7 @@ theorem inductionCompIso_generator (p : A ⟶ B) [IsMonHom p]
 
 /-- Equal scalar maps give an identity comparison on the restricted carriers. -/
 def restrictionCongrIso {p p' : A ⟶ B} [IsMonHom p] [IsMonHom p'] (h : p = p') :
-    Mod.comap p ≅ Mod.comap p' := by
+    Mod.comap (D := C) p ≅ Mod.comap (D := C) p' := by
   cases h
   exact Iso.refl _
 
@@ -214,10 +215,11 @@ theorem inductionCongrIso_conjugate {p p' : A ⟶ B} [IsMonHom p] [IsMonHom p']
 /-- Restriction composition retains both routes and scalar associativity transport. -/
 theorem restriction_associativity {E : C} [MonObj E]
     (p : A ⟶ B) [IsMonHom p] (q : B ⟶ D) [IsMonHom q] (r : D ⟶ E) [IsMonHom r] :
-    whiskerRight (restrictionCompIso q r).hom (Mod.comap p) ≫
+    whiskerRight (restrictionCompIso q r).hom (Mod.comap (D := C) p) ≫
         (restrictionCompIso p (q ≫ r)).hom =
-      (Functor.associator (Mod.comap r) (Mod.comap q) (Mod.comap p)).hom ≫
-        whiskerLeft (Mod.comap r) (restrictionCompIso p q).hom ≫
+      (Functor.associator (Mod.comap (D := C) r) (Mod.comap (D := C) q)
+        (Mod.comap (D := C) p)).hom ≫
+        whiskerLeft (Mod.comap (D := C) r) (restrictionCompIso p q).hom ≫
           (restrictionCompIso (p ≫ q) r).hom ≫
             (restrictionCongrIso (Category.assoc p q r)).hom := by
   apply NatTrans.ext
@@ -233,8 +235,8 @@ theorem restriction_associativity {E : C} [MonObj E]
 /-- The source scalar identity is the actual target unitor for restriction. -/
 theorem restriction_unit_source (p : A ⟶ B) [IsMonHom p] :
     (restrictionCompIso (𝟙 A) p).hom ≫ (restrictionCongrIso (Category.id_comp p)).hom =
-      whiskerLeft (Mod.comap p) (restrictionIdIso (A := A)).hom ≫
-        (Functor.rightUnitor (Mod.comap p)).hom := by
+      whiskerLeft (Mod.comap (D := C) p) (restrictionIdIso (A := A)).hom ≫
+        (Functor.rightUnitor (Mod.comap (D := C) p)).hom := by
   apply NatTrans.ext
   funext M
   apply Mod.hom_ext
@@ -246,8 +248,8 @@ theorem restriction_unit_source (p : A ⟶ B) [IsMonHom p] :
 /-- The target scalar identity is the actual source unitor for restriction. -/
 theorem restriction_unit_target (p : A ⟶ B) [IsMonHom p] :
     (restrictionCompIso p (𝟙 B)).hom ≫ (restrictionCongrIso (Category.comp_id p)).hom =
-      whiskerRight (restrictionIdIso (A := B)).hom (Mod.comap p) ≫
-        (Functor.leftUnitor (Mod.comap p)).hom := by
+      whiskerRight (restrictionIdIso (A := B)).hom (Mod.comap (D := C) p) ≫
+        (Functor.leftUnitor (Mod.comap (D := C) p)).hom := by
   apply NatTrans.ext
   funext M
   apply Mod.hom_ext
