@@ -22,9 +22,10 @@ import Domains.Biology.Omics.PooledVariantComposition
   maximum-likelihood composition is `(1/2, 1/2)`, by symmetry.
 * With entries `0` and `1` in `P`, the Lean values of `ℓ` (`log 0 = 0`) are not concave on the
   simplex: concavity holds on the effective domain only.
-* When no composition gives the counts a positive likelihood (an empty effective domain), every
-  composition is a maximum-likelihood composition, even though `P` has full column rank and every
-  count is positive: uniqueness needs a nonempty effective domain. -/
+* For one signature matrix with entries in `[0, 1]` and full column rank, and positive counts, no
+  composition gives the counts a positive likelihood (the effective domain is empty): every
+  composition is then a maximum-likelihood composition, so uniqueness needs a nonempty effective
+  domain. -/
 
 open Matrix Real Set
 open MathlibExt.Analysis.Convex.ConstrainedOptimization
