@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/TotienomialCoefficient.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d872d48cc8716c7fb0d2b53dadd6c6288534c01d78323ca48f3a02ef59b2e4eb", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #970) Also: Expose the zero-based factorial product and a denominator-clearing criterion for nonzero factorials.", "upstream_sha256": "549358fbf97b8df6d942f215cd0731008d0ffa1370b5b46361164d62d8d4577b"}
+  ]
+}

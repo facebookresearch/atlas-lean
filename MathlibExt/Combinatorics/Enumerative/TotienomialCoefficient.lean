@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Data.Nat.Totient
+import Mathlib.Algebra.BigOperators.Intervals
 
 /-!
 Verified Edgar-Spivey JIS source:
@@ -29,6 +30,13 @@ the values $f(i)$ for $1 \le i \le n$; for $n = 0$ it is the empty product $1$.
 Source: https://cs.uwaterloo.ca/journals/JIS/VOL19/Edgar/edgar3.tex -/
 def generalizedFactorial (f : ℕ → ℕ) (n : ℕ) : ℕ :=
   Finset.prod (Finset.Icc 1 n) f
+
+/-- **Zero-based product for generalized factorials.** For any sequence `f` and length `n`, the
+product of its entries at indices `1` through `n` is the product of `f (i + 1)` over `i < n`. -/
+theorem generalizedFactorial_eq_prod_range (f : ℕ → ℕ) (n : ℕ) :
+    generalizedFactorial f n = ∏ i ∈ Finset.range n, f (i + 1) := by
+  rw [generalizedFactorial, ← Finset.Ico_add_one_right_eq_Icc, Finset.prod_Ico_eq_prod_range]
+  simp only [Nat.add_sub_cancel, add_comm 1]
 
 /-- **Positive sequence.** A sequence $f \colon \mathbb{N} \to \mathbb{N}$ is positive when
 $f(i) > 0$ for every $i > 0$; the value $f(0)$ is unrestricted.
@@ -75,6 +83,16 @@ theorem generalizedBinomialCoefficient_mul_denominator {f : ℕ → ℕ}
   exact mul_ne_zero
     (Nat.cast_ne_zero.mpr (Nat.ne_of_gt (generalizedFactorial_pos hf n)))
     (Nat.cast_ne_zero.mpr (Nat.ne_of_gt (generalizedFactorial_pos hf m)))
+
+/-- **Clear the factorial denominator.** For any sequence `f`, if its generalized factorials at
+`n` and `m` are nonzero, then its generalized binomial coefficient at `(n, m)` equals `q` exactly
+when the factorial at `n + m` equals `q` times the product of those two factorials. -/
+theorem generalizedBinomialCoefficient_eq_iff_of_ne_zero {f : ℕ → ℕ} (n m : ℕ) {q : ℚ}
+    (hn : generalizedFactorial f n ≠ 0) (hm : generalizedFactorial f m ≠ 0) :
+    generalizedBinomialCoefficient f n m = q ↔
+      (generalizedFactorial f (n + m) : ℚ) =
+        q * ((generalizedFactorial f n : ℚ) * (generalizedFactorial f m : ℚ)) :=
+  div_eq_iff (mul_ne_zero (Nat.cast_ne_zero.mpr hn) (Nat.cast_ne_zero.mpr hm))
 
 /-- **Totienomial coefficient.** Let $\varphi$ be Euler's totient function and write
 $k!_\varphi = \varphi(1) \varphi(2) \cdots \varphi(k)$. For natural numbers $n$ and $m$, the

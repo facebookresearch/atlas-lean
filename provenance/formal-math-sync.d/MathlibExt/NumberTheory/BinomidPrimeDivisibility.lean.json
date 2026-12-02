@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/BinomidPrimeDivisibility.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "232c7a6714e2dce0f14f65c0bb57e86db9641c0176fe4052c8ed3d03d266a92e", "rationale": "Moved the prime divisibility theorem for nomid coefficients from WantedExt/NumberTheory/BinomidIndexWanted.lean when proved, preserving its name, statement, and docstring. Also: Prove `IsLexMinimalExtensionOf.exists_nomid_eq_one` and use public partial-sum and factorial lemmas for both parts of Corollary 2."}
+  ]
+}
