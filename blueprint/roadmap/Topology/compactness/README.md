@@ -4,6 +4,7 @@ Compact, locally compact, σ-compact, Lindelöf, countably compact and paracompa
 
 - [The continuous image of a compact space is compact](compact-image.md)
 - [A closed subset of a compact space is compact](closed-subset-compact.md)
+- [Ends of locally compact spaces](ends-of-locally-compact-spaces.md)
 - [Generalized tube lemma for a product of two compact sets](generalized-tube-lemma.md)
 - [Every infinite subset of a compact space has a limit point](compact-implies-limit-point-compact.md)
 - [Finite topological spaces are compact](finite-topological-space-compact.md)
