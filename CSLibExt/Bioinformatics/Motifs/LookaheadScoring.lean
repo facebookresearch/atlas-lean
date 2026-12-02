@@ -12,6 +12,64 @@ public import CSLibExt.Bioinformatics.Motifs.GoodWord
 public import CSLibExt.Algorithms.Lean.DataStructures.SuffixArray
 public import Cslib.Algorithms.Lean.TimeM
 
+/-!
+# Lookahead scoring for PSSM matching
+
+A position-specific scoring matrix (PSSM) `M : Fin m → α → ℝ` scores a word `w` of length `m`
+by `sc(w, M) = ∑_h M(h, w_h)` (`PWM.score`). Lookahead scoring abandons a window as soon as the
+positions left cannot lift its prefix score to the threshold: with `σ_d` the sum of the column
+maxima after depth `d` (`GoodWord.best M (remaining d.succ)`), the intermediate threshold is
+`th_d = th - σ_d`, and a word scores at least `th` exactly when every prefix score
+`pfxsc_d(w, M)` reaches `th_d` (Lemma 1 of the source).
+
+## Main definitions
+
+* `prefixScore`, `intermediateThreshold`: `pfxsc_d` and `th_d`.
+* `laSearch`: the lookahead scan of every window of a text, in the `TimeM` cost model below.
+* `skipTable`, `esaSearch`: the skip table of the enhanced suffix array (`suffixArray`,
+  `lcpArray`) and the search that uses it to skip the suffixes sharing a failed prefix.
+* `reducedPSSM`: the transformed matrix `M̲(i, b) = max {M(i, a) | Φ(a) = b}` of a surjective
+  alphabet map `Φ` (Definition 2 of the source).
+* `restrictedDist`, `pValueThreshold`: for an integer matrix, the score distribution computed
+  column by column with the partial scores below the intermediate thresholds dropped, and the
+  score threshold of a p-value found by stepping the threshold down from `sc_max + 1`.
+
+## Main result
+
+`intermediate_thresholds_pssm_search` collects Lemma 1, the exactness and cost of LAsearch,
+the skip-table intervals and the exactness of ESAsearch, Lemma 2 and its exact filter, and the
+restricted distribution, the p-value threshold and the invariance of the score distribution
+under permuting the positions.
+
+## Cost model
+
+`laSearch` charges one unit for each position it evaluates, that is, one matrix lookup, one
+addition and one comparison with an intermediate threshold; list operations and control flow
+are free. Its cost is a count of evaluated positions, not a machine running time. No cost is
+claimed for the other algorithms.
+
+## Implementation notes
+
+The suffix array here has no sentinel: it sorts the `n` nonempty suffixes of `S`, so rank `i`
+ranges over `[0, n - 1]` and a suffix starting after `n - m` has no window. `esaSearch` scores
+each visited window from depth `0` rather than reusing the prefix scores that it shares with
+the previous suffix, and reports a matching window without skipping the suffixes that share it;
+it skips the suffixes that share a failed prefix exactly as the source's ESAsearch does.
+`pValueThreshold` recomputes the restricted distribution for each threshold instead of keeping
+the buffers of the source's LazyDistrib.
+
+Not covered: the source's running-time analysis of ESAsearch and its expected-time claims, the
+`O(m)` space bound, and the choice of reduced amino-acid alphabets.
+
+## References
+
+* M. Beckstette, R. Homann, R. Giegerich and S. Kurtz, *Fast index based algorithms and software
+  for matching position specific scoring matrices*, BMC Bioinformatics 7 (2006), 389,
+  <https://doi.org/10.1186/1471-2105-7-389>: Lemma 1 and LAsearch, ESAsearch and the skip table,
+  Definition 2 and Lemma 2, and the restricted probability computation and LazyDistrib with the
+  permuted matrix.
+-/
+
 @[expose] public section
 
 set_option autoImplicit false
@@ -682,7 +740,7 @@ private lemma score_le_score_reducedPSSM (M : Fin m → α → ℝ) {Φ : α →
 
 omit [Fintype α] [Nonempty α] [DecidableEq β] in
 private lemma textWindow_map (Φ : α → β) (S : List α) (j : Fin (S.length + 1 - m)) :
-    textWindow (S.map Φ) ⟨j.val, by simpa using j.isLt⟩ = Φ ∘ textWindow S j := by
+    textWindow (S.map Φ) ⟨j.val, by simp⟩ = Φ ∘ textWindow S j := by
   funext h
   simp [textWindow]
 
@@ -691,7 +749,7 @@ private lemma isMatch_reducedPSSM {M : Fin m → α → ℝ} {Φ : α → β} (h
     {th : ℝ} {S : List α} {p : ℕ} (h : IsMatch M th S p) :
     IsMatch (reducedPSSM M Φ hΦ) th (S.map Φ) p := by
   obtain ⟨j, rfl, hj⟩ := h
-  exact ⟨⟨j.val, by simpa using j.isLt⟩, rfl,
+  exact ⟨⟨j.val, by simp⟩, rfl,
     (textWindow_map Φ S j).symm ▸ hj.trans (score_le_score_reducedPSSM M hΦ _)⟩
 
 omit [Nonempty α] in
@@ -957,5 +1015,86 @@ private lemma scoreDist_perm (q : α → ℝ) (Z : Fin m → α → ℤ) (σ : E
   rw [hsc, hlik]
 
 end Distribution
+
+/-! ## Intermediate thresholds for PSSM search -/
+
+open MathlibExt.Probability.FiniteDist in
+/-- **Intermediate thresholds for PSSM search** (Beckstette, Homann, Giegerich and Kurtz 2006).
+Let `M` be a PSSM of length `m ≥ 1` over a finite nonempty alphabet `α` and `th` a real
+threshold, with intermediate thresholds `th_d` and prefix scores `pfxsc_d`.
+
+1. (Lemma 1) For every word `w` of length `m`, `pfxsc_d(w, M) ≥ th_d` for all `d ∈ [0, m - 1]` if
+   and only if `sc(w, M) ≥ th`.
+2. (LAsearch) For every text `S`, LAsearch returns the increasing list of the positions
+   `j ∈ [0, |S| - m]` with `sc(S[j..j+m-1], M) ≥ th`, at cost `∑_j k_j`, where
+   `k_j = min(m, ℓ_j + 1) ≤ m` is the number of positions it evaluates at `j` and `ℓ_j` is the
+   number of leading depths `0, 1, …` of the window `S[j..j+m-1]` whose prefix scores meet their
+   intermediate thresholds.
+3. (ESAsearch) Two words that agree at the positions `0, …, d` have the same prefix score of
+   depth `d`. For every linear order on `α`, every text `S` of length `n`, every rank `i < n` of
+   the suffix array of `S` and every `L` at most the length of the suffix at rank `i`, the ranks
+   `r ≥ i` whose suffix has the same first `L` letters as the suffix at rank `i` are exactly
+   those with `r < J`, where `J` is the rank reached from `i + 1` by replacing the current rank
+   `j` with `skp[j]` while `j < n` and `lcp[j] ≥ L` (`skp` the skip table, `lcp[0] = 0` and
+   `lcp[j]` the longest-common-prefix length of the suffixes at ranks `j - 1` and `j`); and
+   ESAsearch returns the suffix array of `S` filtered to the positions `p ∈ [0, n - m]` with
+   `sc(S[p..p+m-1], M) ≥ th`.
+4. (Lemma 2) For every surjective map `Φ : α → β`, every word `w` has
+   `sc(w, M) ≤ sc(Φ(w), M̲)` for the alphabet-reduced PSSM `M̲`; every match position of `M` in
+   a text `S` is a match position of `M̲` in `Φ(S)` (the text with `Φ` applied letterwise), and
+   the match positions of `M̲` in `Φ(S)` at which `M` scores at least `th` are, in increasing
+   order, the match positions of `M` in `S`.
+5. (LazyDistrib) For every integer PSSM `Z` of length `m`, letter weights `q` and integers `t`,
+   `u`, the restricted score distribution of `Z` for `t` gives `u` the weight
+   `∑_{w : sc(w, Z) = u} ∏_i q(w_i)` if `u ≥ t` and `0` otherwise. If `q` is a probability
+   distribution and `0 ≤ π`, the p-value threshold of `Z` for `π` is the least integer
+   `t ≥ sc_min(Z)` whose tail probability `P(sc(X, Z) ≥ t) = ∑_{w : sc(w, Z) ≥ t} ∏_i q(w_i)`
+   is at most `π`, and for `π < 1` it is the least integer with tail probability at most `π`.
+   For every permutation `σ` of the positions, the matrix `(h, a) ↦ Z(σ(h), a)` has the same
+   score distribution `t ↦ ∑_{w : sc(w, Z) = t} ∏_i q(w_i)` as `Z`.
+
+Here a match position of a PSSM in a text `S` is a position `p ∈ [0, |S| - m]` whose window
+`S[p..p+m-1]` scores at least `th`, and `sc_min(Z)` is the sum of the column minima of `Z`. -/
+theorem intermediate_thresholds_pssm_search [NeZero m] {β : Type*} [DecidableEq β]
+    (M : Fin m → α → ℝ) (th : ℝ) :
+    (∀ w : Fin m → α,
+      (∀ d, intermediateThreshold M th d ≤ prefixScore M w d) ↔ th ≤ score M w) ∧
+    (∀ S : List α, (laSearch M th S).ret = matchList M th S ∧
+      (laSearch M th S).time =
+        ∑ j : Fin (S.length + 1 - m), min m (passDepth M th (textWindow S j) + 1) ∧
+      ∀ j : Fin (S.length + 1 - m), min m (passDepth M th (textWindow S j) + 1) ≤ m) ∧
+    (∀ (w w' : Fin m → α) (d : Fin m), (∀ e ≤ d, w e = w' e) →
+      prefixScore M w d = prefixScore M w' d) ∧
+    (∀ [LinearOrder α] (S : List α) (i L : ℕ), i < S.length →
+      L ≤ (suffix S ((suffixArray S).getD i 0)).length → ∀ r : ℕ,
+        (i ≤ r ∧ r < S.length ∧ (suffix S ((suffixArray S).getD r 0)).take L =
+            (suffix S ((suffixArray S).getD i 0)).take L) ↔
+          (i ≤ r ∧ r < skipChain S L (i + 1))) ∧
+    (∀ [LinearOrder α] (S : List α),
+      esaSearch M th S = (suffixArray S).filter fun p => decide (IsMatch M th S p)) ∧
+    (∀ (Φ : α → β) (hΦ : Function.Surjective Φ),
+      (∀ w : Fin m → α, score M w ≤ score (reducedPSSM M Φ hΦ) (Φ ∘ w)) ∧
+      ∀ S : List α, (∀ p, IsMatch M th S p → IsMatch (reducedPSSM M Φ hΦ) th (S.map Φ) p) ∧
+        (matchList (reducedPSSM M Φ hΦ) th (S.map Φ)).filter
+          (fun p => decide (IsMatch M th S p)) = matchList M th S) ∧
+    (∀ (Z : Fin m → α → ℤ) (q : α → ℝ) (t u : ℤ),
+      restrictedDist q Z t u = if t ≤ u then ∑ w with score Z w = u, bgLik q w else 0) ∧
+    (∀ (Z : Fin m → α → ℤ) (q : α → ℝ), IsDist q → ∀ π : ℝ, 0 ≤ π →
+      IsLeast {t | minScore Z ≤ t ∧ ∑ w with t ≤ score Z w, bgLik q w ≤ π}
+          (pValueThreshold q Z π) ∧
+        (π < 1 → IsLeast {t | ∑ w with t ≤ score Z w, bgLik q w ≤ π} (pValueThreshold q Z π))) ∧
+    (∀ (Z : Fin m → α → ℤ) (q : α → ℝ) (σ : Equiv.Perm (Fin m)),
+      scoreDist q (fun h => Z (σ h)) = scoreDist q Z) :=
+  ⟨forall_intermediateThreshold_le_iff M th,
+    fun S => ⟨laSearch_ret M th S, laSearch_time M th S, fun _ => min_le_left _ _⟩,
+    fun _ _ d h => prefixScore_congr M d h,
+    fun S _ _ hi hL r => take_suffix_eq_iff S hi hL r,
+    fun S => esaSearch_eq M th S,
+    fun Φ hΦ => ⟨score_le_score_reducedPSSM M hΦ, fun S =>
+      ⟨fun _ h => isMatch_reducedPSSM hΦ h, filter_matchList_reducedPSSM M hΦ th S⟩⟩,
+    fun Z q t u => by rw [restrictedDist_apply, scoreDist_apply],
+    fun Z q hq π hπ => ⟨pValueThreshold_isLeast hq.1 Z hπ,
+      fun hπ1 => pValueThreshold_isLeast_of_lt_one hq Z hπ hπ1⟩,
+    fun Z q σ => scoreDist_perm q Z σ⟩
 
 end Cslib.Bioinformatics.Motifs.PWM.Lookahead
