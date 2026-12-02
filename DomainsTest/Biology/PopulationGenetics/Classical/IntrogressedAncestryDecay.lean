@@ -82,8 +82,8 @@ example {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure
   rw [h.2.2 1 0 T hT, (h.1 T hT).2]
   ring
 
--- A deleterious allele more frequent in the recipient than in the donor (`f_N < f_H`) makes the
--- introgressed allele rise: for `T > 0` and `f₀ > 0` the expectation exceeds `f₀`.
+-- With `f_N < f_H` the linked term of the linear model is negative: for `T > 0` and `f₀ > 0` the
+-- expectation of the model's value exceeds `f₀`.
 example {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] {r L s : ℝ}
     (hs : 0 < s) {f₀ : ℝ} (hf₀ : 0 < f₀) {τ : Ω → ℝ≥0∞} (hτ : Measurable τ)
     (hsurv : ∀ t : ℝ, 0 ≤ t → P.real {ω | ENNReal.ofReal t < τ ω} = Real.exp (-(r * L * t)))
