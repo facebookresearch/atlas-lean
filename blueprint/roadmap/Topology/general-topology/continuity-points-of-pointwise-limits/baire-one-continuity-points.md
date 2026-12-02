@@ -20,7 +20,7 @@ Shrink $W$ about one of its points until $f_p(W)$ lies in a ball of radius $\eta
 
 ## A derivative as a pointwise limit
 
-Let $I$ be an open real interval, $F$ a real Banach space, and $g:I\to F$ differentiable at every point. Its derivative $g':I\to F$ is continuous at every point of a dense $G_\delta$ in $I$, for the norm topology of $F$. This does not assert that $g$ is continuously differentiable on an open dense set.
+Let $I$ be an open real interval, $F$ a real Banach space, and $g:I\to F$ differentiable at every point. Its [derivative](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md) $g':I\to F$ is continuous at every point of a dense $G_\delta$ in $I$, for the norm topology of $F$. This does not assert that $g$ is continuously differentiable on an open dense set.
 
 For positive integers $n$, take $h_n(x)=1/n$ if $I$ has no finite right endpoint. If its right endpoint is $b<\infty$, take $h_n(x)=\min\{1/n,(b-x)/2\}$. In both cases the step is positive, is continuous in $x$, tends to zero, and keeps $x+h_n(x)$ in $I$. Thus the difference quotients
 
@@ -28,21 +28,20 @@ $$
 q_n(x)=\frac{g(x+h_n(x))-g(x)}{h_n(x)}
 $$
 
-are continuous on the **whole** interval and converge pointwise to $g'$. In the general result the Baire property of $X$ is a hypothesis. Here it follows from the category theorem: $\mathbb R$ is a complete metric space, and its open subspace $I$ is Baire. We can therefore apply the result to the pointwise limit of the $q_n$ on $I$. A fixed step $1/n$ without the endpoint adjustment would not define a map on all of a bounded interval.
+are continuous on the **whole** interval and converge pointwise to $g'$. In the general result the Baire property of $X$ is a hypothesis. Here it follows from the [Baire category theorem](../baire-category-theorem.md): $\mathbb R$ is a complete metric space, and its open subspace $I$ is Baire. We can therefore apply the result to the pointwise limit of the $q_n$ on $I$. A fixed step $1/n$ without the endpoint adjustment would not define a map on all of a bounded interval.
 
 ## Depends on
 
 - [Continuous maps](../../topological-spaces/continuous-map.md)
 - [Metric balls](../../metric-spaces/metric-open-ball.md)
-- [Density tested on nonempty open sets](../../topological-spaces/topological-bases-and-countability-axioms/dense-iff-meets-nonempty-basis-elements.md)
-- [Derivative at a point](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 
 ## Proof depends on
 
-- [Baire category theorem](../baire-category-theorem.md)
+- [Density tested on nonempty open sets](../../topological-spaces/topological-bases-and-countability-axioms/dense-iff-meets-nonempty-basis-elements.md)
 - [Closed sets](../../topological-spaces/open-and-closed-sets/closed-set.md)
 - [Interiors](../../topological-spaces/open-and-closed-sets/interior-of-subset.md)
 
 ## Sources
 
-- Frédéric Paulin, *Topologie, analyse et calcul différentiel*, ENS course, 2008–09, §5.7, [Proposition 5.47 and its proof, pp. 173–174](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_analyseI.pdf#page=173), and [Corollary 5.48, p. 174](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_analyseI.pdf#page=174). The oscillation formulation identifies the entire continuity set; the variable steps make the interval argument global.
+- Frédéric Paulin, *Topologie, analyse et calcul différentiel*, ENS course, 2008–09, §5.7, [Proposition 5.47 and its proof, pp. 173–174](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_analyseI.pdf#page=173), and [Porisme 5.48, p. 174](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_analyseI.pdf#page=174). Proposition 5.47 proves ambient continuity outside a meagre set by finding a dense $G_\delta$ of continuity points. Porisme 5.48 applies it to derivatives; the variable steps above keep the difference quotients inside the interval.
+- Luis Bernal-González and Antonio Bonilla, [*Prescribed sets of continuity: Baire–Kuratowski theorem, derivatives, and lineability*](https://doi.org/10.1016/j.jmaa.2022.126373), *Journal of Mathematical Analysis and Applications* **515** (2022), article 126373, §1, first paragraph. For a map from a topological space to a metrizable space, the whole set of continuity points is a $G_\delta$; this part does not require a Baire domain.
