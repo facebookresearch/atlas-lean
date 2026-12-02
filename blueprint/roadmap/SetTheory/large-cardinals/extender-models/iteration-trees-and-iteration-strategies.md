@@ -1,8 +1,17 @@
 # Iteration trees and iteration strategies for premice
 
-Comparing two mice requires iterating them by extenders along a tree of models rather than a linear chain. Iterability is the existence of a strategy that always provides wellfounded branches at limit stages.
+For mice below a strong cardinal, comparison by linear iteration, iterating away the least disagreement, already succeeds. Beyond a strong cardinal linear comparison moves generators, and, apart from tricks that reach a little further, comparing two mice requires iterating them by extenders along a tree of models. Iterability is the existence of a strategy that always provides wellfounded branches at limit stages.
 
-Premice, initial segments $\trianglelefteq$, soundness and the projecta $\rho_n$ are as on [fine extender sequences and premice](fine-extender-sequences-and-premice.md); extenders, $\operatorname{crit}$, $\operatorname{lh}$ and $\nu$ as on [extenders](extender-over-a-transitive-model.md). For a premouse $\mathcal N$, an extender $E$ over $C_0(\mathcal N)$ with $\operatorname{crit}(E) < \rho_n(\mathcal N)$, $\operatorname{Ult}_n(\mathcal N, E)$ is the premouse whose $\Sigma_0$ code is the $\Sigma_n$ ultrapower $\operatorname{Ult}_n(C_0(\mathcal N), E)$.
+Premice, initial segments $\trianglelefteq$, soundness and the projecta $\rho_n$ for $n \le \omega$, including the conventions $\rho_0(\mathcal M) = \mathrm{On} \cap C_0(\mathcal M)$, $p_0(\mathcal M) = \emptyset$ and 0-soundness of every potential premouse, are as on [fine extender sequences and premice](fine-extender-sequences-and-premice.md); extenders, $\operatorname{crit}$, $\operatorname{lh}$ and $\nu$ as on [extenders](extender-over-a-transitive-model.md). For a premouse $\mathcal N$, an extender $E$ over $C_0(\mathcal N)$ with $\operatorname{crit}(E) < \rho_n(\mathcal N)$, $\operatorname{Ult}_n(\mathcal N, E)$ is the premouse whose $\Sigma_0$ code is the $\Sigma_n$ ultrapower $\operatorname{Ult}_n(C_0(\mathcal N), E)$.
+
+**Embeddings that preserve fine structure.** Let $\pi : C_0(\mathcal M) \to C_0(\mathcal N)$ and $n < \omega$. Then $\pi$ is an *$n$-embedding* if
+
+1. $\mathcal M$ and $\mathcal N$ are $n$-sound;
+2. $\pi$ is $r\Sigma_{n+1}$-elementary;
+3. $\pi(p_i(\mathcal M)) = p_i(\mathcal N)$ for all $i \le n$; and
+4. $\pi(\rho_i(\mathcal M)) = \rho_i(\mathcal N)$ for all $i < n$, and $\sup\{ \pi(\xi) : \xi < \rho_n(\mathcal M) \} = \rho_n(\mathcal N)$.
+
+An *$\omega$-embedding* is a fully elementary $\pi$; such a map preserves all projecta and standard parameters.
 
 **Tree orders.** A *tree order* on an ordinal $\alpha$ is a strict partial order $T$ on $\alpha$ with least element $0$ such that for all $\gamma < \alpha$: $\beta \mathrel T \gamma$ implies $\beta < \gamma$; $\{ \beta : \beta \mathrel T \gamma \}$ is wellordered by $T$; $\gamma$ is a successor ordinal iff it is a $T$-successor; and if $\gamma$ is a limit then $\{\beta : \beta \mathrel T \gamma\}$ is cofinal in $\gamma$. For a successor $\gamma$, $\operatorname{pred}_T(\gamma)$ is its immediate $T$-predecessor.
 
@@ -29,7 +38,8 @@ None.
 ## Expansion
 
 - Establish the closeness of $E_\alpha$ to $\mathcal M^*_{\alpha+1}$ (Lemma 3.6) and the preservation of soundness, projecta and standard parameters along branches without drops (Lemma 2.23 and Theorem 3.8). These results justify the degree and the iteration embeddings $i_{\alpha,\beta}$. Steel refers to Mitchell–Steel (1994), §6.1.5 and §§4.5–4.7, for the proofs.
+- Missing definitions used by the game and by $n$-embeddings: the $r\Sigma_n$ formulas over $C_0(\mathcal M)$, and the $\Sigma_n$ ultrapower $\operatorname{Ult}_n(C_0(\mathcal M), E)$ formed from $r\Sigma_n$-definable functions when $\operatorname{crit}(E) < \rho_n(\mathcal M)$ and $\mathcal M$ is $n$-sound (source p. 19, which refers to Mitchell–Steel 1994, §4). Their basic property, that the canonical embedding of a $\Sigma_n$ ultrapower is an $n$-embedding (source Lemma 2.21, p. 19), is a missing subresult too.
 
 ## Sources
 
-- [J. R. Steel, *An Outline of Inner Model Theory*, author's preprint dated October 26, 2006](https://math.berkeley.edu/~steel/papers/steel1.pdf): the definition of Ult_n(M, E) after Lemma 2.23 (p. 20); §3.1, Definitions 3.1–3.3 and the rules of G_k(M, θ) (pp. 22–25); Definition 3.4 and Lemma 3.5 (p. 25); Definition 3.7 and Definition 3.9 (p. 26); the remark on the informal use of ‘mouse’ (p. 27); Definition 3.10 (p. 27). Published in M. Foreman and A. Kanamori (eds.), *Handbook of Set Theory*, Springer, 2010, pp. 1595–1684, [doi:10.1007/978-1-4020-5764-9_20](https://doi.org/10.1007/978-1-4020-5764-9_20); numbering and pages were checked in the preprint only.
+- [J. R. Steel, *An Outline of Inner Model Theory*, author's preprint dated October 26, 2006](https://math.berkeley.edu/~steel/papers/steel1.pdf): §2.4, the conventions on ρ₀, p₀ and 0-soundness and Definition 2.20 (p. 19), and the definition of Ult_n(M, E) after Lemma 2.23 (p. 20); §3, the discussion of linear iteration, comparison below a strong cardinal and moving generators beyond one (pp. 21–22); §3.1, Definitions 3.1–3.3 and the rules of G_k(M, θ) (pp. 22–25), Definition 3.4 and Lemma 3.5 (p. 25), Definition 3.7 and Definition 3.9 (p. 26), the remark on the informal use of ‘mouse’ (p. 27); §3.2, Definition 3.10 (p. 27). Published in M. Foreman and A. Kanamori (eds.), *Handbook of Set Theory*, Springer, 2010, pp. 1595–1684, [doi:10.1007/978-1-4020-5764-9_20](https://doi.org/10.1007/978-1-4020-5764-9_20); numbering and pages were checked in the preprint only.

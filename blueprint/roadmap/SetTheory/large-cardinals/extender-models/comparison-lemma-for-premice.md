@@ -1,6 +1,6 @@
 # The comparison lemma for iterable premice
 
-Comparison is the basic tool of inner model theory. Two sufficiently iterable premice can be iterated until one becomes an initial segment of the other, and the one that lands below is mapped elementarily, without dropping, into its final model.
+Comparison is the most important use of iterability. Two sufficiently iterable premice can be iterated until one becomes an initial segment of the other, and the one that lands below is mapped elementarily, without dropping, into its final model.
 
 Iteration trees, strategies and dropping are as on [iteration trees and iteration strategies](iteration-trees-and-iteration-strategies.md); premice and $k$-soundness as on [fine extender sequences and premice](fine-extender-sequences-and-premice.md). For a cardinal $\theta$, $\theta^+$ is its cardinal successor.
 
@@ -34,4 +34,4 @@ In the first case $i^{\mathcal T}_{0,\alpha} : \mathcal M \to \mathcal M^{\mathc
 
 ## Sources
 
-- [J. R. Steel, *An Outline of Inner Model Theory*, author's preprint dated October 26, 2006](https://math.berkeley.edu/~steel/papers/steel1.pdf): §3.2, Definition 3.10 and Theorem 3.11 (the Comparison Lemma) with its proof (pp. 27–31); Corollary 3.12 with its proof (p. 31); the remark on p. 12 that the initial segment condition is crucial for termination. Published in M. Foreman and A. Kanamori (eds.), *Handbook of Set Theory*, Springer, 2010, pp. 1595–1684, [doi:10.1007/978-1-4020-5764-9_20](https://doi.org/10.1007/978-1-4020-5764-9_20); numbering and pages were checked in the preprint only.
+- [J. R. Steel, *An Outline of Inner Model Theory*, author's preprint dated October 26, 2006](https://math.berkeley.edu/~steel/papers/steel1.pdf): §3.2, Definition 3.10 and Theorem 3.11 (the Comparison Lemma) with its proof (pp. 27–31); Corollary 3.12 with its proof (p. 31); §3.2, the opening sentence on comparison as the most important use of iterability (p. 27); §2.2, the remark on p. 12 that the initial segment condition is crucial for termination; §2.4, Definition 2.20 for the k-embeddings of the theorem (p. 19); §2.3, Definition 2.17 for ρ_ω (pp. 17–18). Published in M. Foreman and A. Kanamori (eds.), *Handbook of Set Theory*, Springer, 2010, pp. 1595–1684, [doi:10.1007/978-1-4020-5764-9_20](https://doi.org/10.1007/978-1-4020-5764-9_20); numbering and pages were checked in the preprint only.
