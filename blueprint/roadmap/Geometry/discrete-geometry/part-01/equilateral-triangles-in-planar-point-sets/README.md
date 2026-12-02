@@ -1,4 +1,4 @@
-# Equilateral triangles in planar point sets
+# Equilateral triangles in Euclidean point sets
 
 - [Equilateral triangle with given side](is-equilateral-triangle.md)
 - [Unit equilateral triangle](is-unit-equilateral-triangle.md)
