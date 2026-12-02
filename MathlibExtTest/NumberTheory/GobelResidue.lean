@@ -22,7 +22,7 @@ theorem gobelSequence_two_two_two_padic_nonneg :
   have hp : Nat.Prime 3 := by decide
   have hnr : padicValNat 3 (2).factorial ≤ 1 := by decide +kernel
   have hR : gobelResidue 2 3 1 2 = some 0 := by
-    rw [gobelResidue_eq_withSeed]
+    rw [gobelResidue_eq_seed_two]
     repeat rw [gobelResidueWithSeed_succ]
     rw [gobelResidueWithSeed_one]
     decide +kernel
@@ -36,7 +36,8 @@ private theorem square_step {l n : ℕ} (hn : 1 ≤ n) {a b : ℚ}
     (ha : gobelSequence 2 l n = a) (hb : (n + 1 : ℚ) * b = a * ((n : ℚ) + a)) :
     gobelSequence 2 l (n + 1) = b := by
   apply mul_left_cancel₀ (by positivity : (n + 1 : ℚ) ≠ 0)
-  simpa only [gobelSequence_succ 2 l n hn, ha, show 2 - 1 = (1 : ℕ) by decide, pow_one] using hb.symm
+  simpa only [gobelSequence_succ 2 l n hn, ha, show 2 - 1 = (1 : ℕ) by decide, pow_one]
+    using hb.symm
 
 private theorem seed_two_seven : gobelSequence 2 2 7 = 3520 := by
   have h₆ := square_step (n := 5) (by decide) gobelSequence_two_two_small.2.2.2

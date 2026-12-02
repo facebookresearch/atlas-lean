@@ -20,14 +20,14 @@ example (p r k l n : ℕ) (hp : p.Prime) (hr : 1 ≤ r) (hk : r + 1 ≤ k) (hkl 
 
 -- The initial value does not depend on the exponent.
 example (k : ℕ) : gobelResidue k 3 1 1 = some 2 := by
-  rw [gobelResidue_eq_withSeed, gobelResidueWithSeed_one]
+  rw [gobelResidue_eq_seed_two, gobelResidueWithSeed_one]
   decide
 
 -- The period is 1, and the step from 2 to 3 starts in `ZMod 1`.
 example : gobelResidue 3 2 1 3 = some 0 := by
   rw [← gobelResidue_eq_of_modEq_totient 2 1 2 3 3 (by decide) (by decide)
     (by decide) (by decide) (by decide +kernel) (by decide) (by decide +kernel)]
-  rw [gobelResidue_eq_withSeed]
+  rw [gobelResidue_eq_seed_two]
   repeat rw [gobelResidueWithSeed_succ]
   rw [gobelResidueWithSeed_one]
   decide +kernel
@@ -36,7 +36,7 @@ example : gobelResidue 3 2 1 3 = some 0 := by
 example : gobelResidue 23 5 2 6 = some 3 := by
   rw [← gobelResidue_eq_of_modEq_totient 5 2 3 23 6 (by decide) (by decide)
     (by decide) (by decide) (by decide +kernel) (by decide) (by decide +kernel)]
-  rw [gobelResidue_eq_withSeed]
+  rw [gobelResidue_eq_seed_two]
   repeat rw [gobelResidueWithSeed_succ]
   rw [gobelResidueWithSeed_one]
   decide +kernel
@@ -45,7 +45,7 @@ example : gobelResidue 23 5 2 6 = some 3 := by
 example : gobelResidue 24 19 1 19 = none := by
   rw [← gobelResidue_eq_of_modEq_totient 19 1 6 24 19 (by decide) (by decide)
     (by decide) (by decide) (by decide +kernel) (by decide) (by decide +kernel)]
-  rw [gobelResidue_eq_withSeed]
+  rw [gobelResidue_eq_seed_two]
   repeat rw [gobelResidueWithSeed_succ]
   rw [gobelResidueWithSeed_one]
   decide +kernel
@@ -56,10 +56,13 @@ example : gobelResidueWithSeed 2 3 7 1 6 = some 6 ∧ gobelResidueWithSeed 2 3 7
   rw [gobelResidueWithSeed_one]
   decide +kernel
 
--- Reducing the exponent and seed simultaneously preserves that failure.
-example : gobelResidueWithSeed 8 10 7 1 7 = none := by
-  rw [gobelResidueWithSeed_eq_of_modEq (by decide) (Or.inr ⟨by decide, by decide, by decide +kernel⟩)
-    (by decide : 10 ≡ 3 [MOD 7]) (by decide : 1 ≤ 7) (k₂ := 2)]
+-- Check the shifted exponent and seed independently using the same expected residues.
+example : gobelResidueWithSeed 8 10 7 1 6 = some 6 ∧ gobelResidueWithSeed 8 10 7 1 7 = none := by
   repeat rw [gobelResidueWithSeed_succ]
   rw [gobelResidueWithSeed_one]
   decide +kernel
+
+-- A client can transfer the failure by reducing the exponent and seed simultaneously.
+example : gobelResidueWithSeed 8 10 7 1 7 = gobelResidueWithSeed 2 3 7 1 7 :=
+  gobelResidueWithSeed_eq_of_modEq (by decide)
+    (Or.inr ⟨by decide, by decide, by decide +kernel⟩) (by decide) (by decide)
