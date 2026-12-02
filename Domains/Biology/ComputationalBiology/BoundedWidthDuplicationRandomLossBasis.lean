@@ -520,6 +520,245 @@ theorem insertFixed_deleteAt (hl : l.Perm (List.range N)) {s P y : ℕ} (hsP : s
 
 end Delete
 
+/-! ### One-line notations as lists of natural numbers -/
+
+-- The one-line notation of `σ`, as a list of natural numbers.
+def vals {n : ℕ} (σ : Equiv.Perm (Fin n)) : List ℕ := (List.ofFn σ).map Fin.val
+
+theorem map_val_finRange (n : ℕ) : (List.finRange n).map Fin.val = List.range n :=
+  List.ext_getElem (by simp) fun i _ _ => by simp
+
+theorem ofFn_perm_finRange {n : ℕ} (σ : Equiv.Perm (Fin n)) :
+    (List.ofFn σ).Perm (List.finRange n) :=
+  (List.perm_ext_iff_of_nodup (List.nodup_ofFn.2 σ.injective) (List.nodup_finRange n)).2
+    fun x => by simp [List.mem_ofFn, σ.surjective x]
+
+theorem vals_perm {n : ℕ} (σ : Equiv.Perm (Fin n)) : (vals σ).Perm (List.range n) := by
+  rw [vals, ← map_val_finRange]
+  exact (ofFn_perm_finRange σ).map _
+
+@[simp] theorem length_vals {n : ℕ} (σ : Equiv.Perm (Fin n)) : (vals σ).length = n := by
+  simp [vals]
+
+theorem getElem_vals {n : ℕ} (σ : Equiv.Perm (Fin n)) {i : ℕ} (hi : i < (vals σ).length) :
+    (vals σ)[i] = (σ ⟨i, by have := length_vals σ; omega⟩ : ℕ) := by
+  simp [vals]
+
+theorem widthObtainable_iff_reach_vals {K n k : ℕ} (σ : Equiv.Perm (Fin n)) :
+    WidthObtainable K n k (List.ofFn σ) ↔ Reach (K : ℕ∞) k (List.range n) (vals σ) := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · have h0 : List.ofFn σ = [] := by simp
+    have h1 : vals σ = [] := by simp [vals]
+    rw [WidthObtainable, h0, h1, List.finRange_zero, List.range_zero]
+    exact iff_of_true (Reach.mono_steps (show Reach _ 0 [] [] from rfl) (Nat.zero_le k))
+      (Reach.mono_steps (show Reach _ 0 [] [] from rfl) (Nat.zero_le k))
+  constructor
+  · intro h
+    have := h.map Fin.val (Fin.val_injective.injOn)
+    rwa [map_val_finRange] at this
+  · intro h
+    let g : ℕ → Fin n := fun v => if hv : v < n then ⟨v, hv⟩ else ⟨0, hn⟩
+    have hg : ∀ x : Fin n, g x = x := fun x => by simp [g]
+    have := h.map g (fun x hx y hy hxy => by
+      have hx' := List.mem_range.1 hx
+      have hy' := List.mem_range.1 hy
+      simpa [g, hx', hy'] using congrArg Fin.val hxy)
+    rw [← map_val_finRange, vals, List.map_map, List.map_map] at this
+    exact (by simpa [Function.comp_def, hg] using this :
+      Reach (K : ℕ∞) k (List.finRange n) (List.ofFn σ))
+
+-- Deleting one entry of a permutation is a pattern of it.
+theorem exists_hasPattern_vals_deleteAt {M : ℕ} (β : Equiv.Perm (Fin (M + 1)))
+    (a : Fin (M + 1)) :
+    ∃ β' : Equiv.Perm (Fin M), HasPattern β β' ∧ vals β' = deleteAt (vals β) a := by
+  set b := β a
+  let std : ℕ → ℕ := fun v => if (b : ℕ) < v then v - 1 else v
+  have hne : ∀ t : Fin M, β (a.succAbove t) ≠ b := fun t h =>
+    Fin.succAbove_ne a t (β.injective h)
+  have hlt : ∀ t : Fin M, std (β (a.succAbove t)) < M := by
+    intro t
+    have h1 := (β (a.succAbove t)).isLt
+    have h2 := b.isLt
+    have h3 : (β (a.succAbove t) : ℕ) ≠ b := fun h => hne t (Fin.ext h)
+    simp only [std]
+    split_ifs <;> omega
+  have hmono : ∀ u v : Fin (M + 1), u ≠ b → v ≠ b → (u < v ↔ std u < std v) := by
+    intro u v hu hv
+    have hu' : (u : ℕ) ≠ b := fun h => hu (Fin.ext h)
+    have hv' : (v : ℕ) ≠ b := fun h => hv (Fin.ext h)
+    rw [Fin.lt_def]
+    simp only [std]
+    split_ifs <;> omega
+  let g : Fin M → Fin M := fun t => ⟨std (β (a.succAbove t)), hlt t⟩
+  have hg : Function.Injective g := by
+    intro t₁ t₂ h
+    have h' : std (β (a.succAbove t₁)) = std (β (a.succAbove t₂)) := congrArg Fin.val h
+    have e1 := (hmono _ _ (hne t₁) (hne t₂)).not.2 (by omega)
+    have e2 := (hmono _ _ (hne t₂) (hne t₁)).not.2 (by omega)
+    exact a.succAbove_right_injective (β.injective (le_antisymm (not_lt.1 e2) (not_lt.1 e1)))
+  let β' : Equiv.Perm (Fin M) := Equiv.ofBijective g (Finite.injective_iff_bijective.1 hg)
+  refine ⟨β', ⟨a.succAbove, fun i j h => Fin.strictMono_succAbove a h, fun i j => ?_⟩, ?_⟩
+  · rw [hmono _ _ (hne i) (hne j)]
+    rfl
+  · have hl := vals_perm β
+    refine List.ext_getElem (by rw [length_vals, length_deleteAt hl a.isLt]; simp) fun t h₁ h₂ => ?_
+    rw [getElem_vals]
+    have hab : (vals β)[(a : ℕ)]'(by simpa using a.isLt) = b := by rw [getElem_vals]
+    by_cases hta : t < a
+    · rw [getElem_deleteAt_of_lt (by simpa using a.isLt) hta, hab, getElem_vals]
+      have : a.succAbove ⟨t, by simpa using h₁⟩ = ⟨t, by omega⟩ :=
+        Fin.succAbove_of_castSucc_lt _ _ (by simpa [Fin.lt_def] using hta)
+      simp [β', g, std, this]
+    · rw [getElem_deleteAt_of_ge (by simpa using a.isLt) (by omega), hab, getElem_vals]
+      have : a.succAbove ⟨t, by simpa using h₁⟩ = ⟨t + 1, by simp at h₁; omega⟩ :=
+        Fin.succAbove_of_le_castSucc _ _ (by simp [Fin.le_def]; omega)
+      simp [β', g, std, this]
+
+/-! ### The size of a minimal excluded permutation -/
+
+-- A permutation that is not obtainable in at most `p` steps of width at most `K`, all of whose
+-- patterns with fewer entries are, has at most `(K p) ^ 2 + 2 K p + 2` entries.
+theorem le_of_minimal {K p N : ℕ} {β : Equiv.Perm (Fin N)}
+    (hβ : ¬ ∃ k ≤ p, WidthObtainable K N k (List.ofFn β))
+    (hmin : ∀ (j : ℕ) (π : Equiv.Perm (Fin j)), j < N → HasPattern β π →
+      ∃ k ≤ p, WidthObtainable K j k (List.ofFn π)) :
+    N ≤ (K * p) ^ 2 + 2 * (K * p) + 2 := by
+  classical
+  rcases N with _ | M
+  · omega
+  set P := K * p with hP
+  set L := vals β with hLdef
+  have hL : L.Perm (List.range (M + 1)) := vals_perm β
+  have hlen : L.length = M + 1 := length_vals β
+  -- every deletion is obtainable, by a scenario that touches at most `K p` positions
+  have hdel : ∀ a < M + 1, ∃ U : Finset ℕ, U.card ≤ P ∧ ∃ k ≤ p,
+      ReachWithin K U k (List.range M) (deleteAt L a) ∧ (deleteAt L a).Perm (List.range M) := by
+    intro a ha
+    obtain ⟨β', hpat, hv⟩ := exists_hasPattern_vals_deleteAt β ⟨a, ha⟩
+    obtain ⟨k, hk, ho⟩ := hmin M β' (by omega) hpat
+    obtain ⟨U, hU, hr⟩ := exists_reachWithin ((widthObtainable_iff_reach_vals β').1 ho)
+    refine ⟨U, hU.trans ?_, k, hk, ?_, ?_⟩
+    · rw [hP, mul_comm K p]
+      exact Nat.mul_le_mul_right K hk
+    · rw [← hv]
+      exact hr
+    · rw [← hv]
+      exact vals_perm β'
+  -- inserting a fixed point back would make `β` obtainable
+  have hins : ∀ (a y k : ℕ) (U : Finset ℕ), k ≤ p →
+      ReachWithin K U k (List.range M) (deleteAt L a) → y ∉ U → y ≤ M →
+      insertFixed y (deleteAt L a) = L → False := by
+    intro a y k U hk hr hyU hy he
+    have := hr.reach_insertFixed hyU hy
+    rw [he] at this
+    exact hβ ⟨k, hk, (widthObtainable_iff_reach_vals β).2 this⟩
+  by_cases hz : ∃ z < M + 1, IsSep L z
+  · -- some position is separating
+    obtain ⟨z, hzN, hzs⟩ := hz
+    have hV : (nonSep L).card ≤ P := by
+      obtain ⟨U, hU, k, -, hr, -⟩ := hdel z hzN
+      exact (card_nonSep_le_of_isSep hL hzN hzs).trans ((Finset.card_le_card hr.nonSep_subset).trans hU)
+    -- no `P + 1` consecutive separating positions
+    have hrun : ∀ j, j < M + 1 → IsSep L j →
+        ∃ t, j ≤ t ∧ t ≤ j + P ∧ (M + 1 ≤ t ∨ ¬ IsSep L t) := by
+      intro j hj hjs
+      by_contra hc
+      push Not at hc
+      have hall : ∀ t, j ≤ t → t ≤ j + P → IsSep L t := fun t h₁ h₂ => (hc t h₁ h₂).2
+      have hjP : j + P < M + 1 := (hc (j + P) (by omega) le_rfl).1
+      obtain ⟨U, hU, k, hk, hr, hperm⟩ := hdel j hj
+      by_cases hex : ∃ y, j ≤ y ∧ y < j + P ∧ y ∉ U
+      · obtain ⟨y, hy₁, hy₂, hyU⟩ := hex
+        exact hins j y k U hk hr hyU (by omega) (insertFixed_deleteAt hL hjP hall hy₁ (by omega))
+      · push Not at hex
+        have hsub : Finset.Ico j (j + P) ⊆ U := fun y hy => by
+          obtain ⟨h₁, h₂⟩ := Finset.mem_Ico.1 hy
+          exact hex y h₁ h₂
+        have hUeq : U = Finset.Ico j (j + P) :=
+          (Finset.eq_of_subset_of_card_le hsub (by simpa using hU)).symm
+        have hjj : L[j]'(by omega) = j := getElem_eq_of_isSep hL hjs (by omega)
+        have hid : deleteAt L j = List.range M := by
+          refine eq_range_of_forall hperm fun i hi => ?_
+          have hlen' : (deleteAt L j).length = M := by rw [length_deleteAt hL hj]; simp
+          by_cases hiU : i ∈ U
+          · rw [hUeq, Finset.mem_Ico] at hiU
+            refine getElem_eq_of_isSep hperm ⟨?_, ?_⟩ hi
+            · have := (isCut_deleteAt_iff_of_ge hL hj (c := i) (by omega) (by omega)
+                (by omega)).2 (hall (i + 1) (by omega) (by omega)).1
+              exact this
+            · exact (isCut_deleteAt_iff_of_ge hL hj (c := i + 1) (by omega) (by omega)
+                (by omega)).2 (hall (i + 1) (by omega) (by omega)).2
+          · obtain ⟨_, hii, _⟩ := hr.untouched hiU (by omega)
+            exact hii
+        exact hins j j 0 ∅ (Nat.zero_le _) (by rw [hid]; rfl) (Finset.notMem_empty _) (by omega)
+          (insertFixed_deleteAt hL hjP hall le_rfl (by omega))
+    -- count the separating positions by the first position after them that is not separating
+    set S := (Finset.range (M + 1)).filter fun j => IsSep L j
+    have hsplit : (nonSep L).card + S.card = M + 1 := by
+      rw [nonSep, hlen, add_comm, Finset.card_filter_add_card_filter_not, Finset.card_range]
+    have hex : ∀ j, ∃ t, j ≤ t ∧ (M + 1 ≤ t ∨ ¬ IsSep L t) :=
+      fun j => ⟨max j (M + 1), le_max_left _ _, Or.inl (le_max_right _ _)⟩
+    let f : ℕ → ℕ := fun j => Nat.find (hex j)
+    have hf₁ : ∀ j, j ≤ f j ∧ (M + 1 ≤ f j ∨ ¬ IsSep L (f j)) := fun j => Nat.find_spec (hex j)
+    have hfS : ∀ j ∈ S, f j ≤ j + P ∧ f j ≤ M + 1 ∧ j < f j := by
+      intro j hj
+      simp only [S, Finset.mem_filter, Finset.mem_range] at hj
+      obtain ⟨t, ht₁, ht₂, ht₃⟩ := hrun j hj.1 hj.2
+      refine ⟨(Nat.find_min' (hex j) ⟨ht₁, ht₃⟩).trans ht₂,
+        Nat.find_min' (hex j) ⟨by omega, Or.inl le_rfl⟩, lt_of_le_of_ne (hf₁ j).1 fun h => ?_⟩
+      rcases (hf₁ j).2 with h' | h'
+      · omega
+      · exact h' (h ▸ hj.2)
+    have himg : S.image f ⊆ insert (M + 1) (nonSep L) := by
+      intro t ht
+      obtain ⟨j, hj, rfl⟩ := Finset.mem_image.1 ht
+      obtain ⟨-, hfM, -⟩ := hfS j hj
+      rcases (hf₁ j).2 with h' | h'
+      · exact Finset.mem_insert.2 (Or.inl (by omega))
+      · rcases Nat.lt_or_ge (f j) (M + 1) with h'' | h''
+        · exact Finset.mem_insert_of_mem
+            (Finset.mem_filter.2 ⟨Finset.mem_range.2 (by rw [hlen]; exact h''), h'⟩)
+        · exact Finset.mem_insert.2 (Or.inl (by omega))
+    have hfib : ∀ t ∈ S.image f, (S.filter fun j => f j = t).card ≤ P := by
+      intro t _
+      refine (Finset.card_le_card (t := Finset.Ico (t - P) t) fun j hj => ?_).trans
+        (by simp only [Nat.card_Ico]; omega)
+      obtain ⟨hjS, hjt⟩ := Finset.mem_filter.1 hj
+      obtain ⟨h₁, -, h₃⟩ := hfS j hjS
+      exact Finset.mem_Ico.2 ⟨by omega, by omega⟩
+    have hS : S.card ≤ P * ((nonSep L).card + 1) := by
+      refine (Finset.card_le_mul_card_image S P hfib).trans (Nat.mul_le_mul_left P ?_)
+      exact (Finset.card_le_card himg).trans (Finset.card_insert_le _ _)
+    have h1 : S.card ≤ P * (P + 1) := hS.trans (Nat.mul_le_mul_left P (by omega))
+    have e : P * (P + 1) = P ^ 2 + P := by ring
+    have hsq : (K * p) ^ 2 = P ^ 2 := rfl
+    linarith
+  · -- no position is separating: delete the middle entry
+    push Not at hz
+    set a := M / 2
+    have ha : a < M + 1 := by omega
+    obtain ⟨U, hU, k, -, hr, hperm⟩ := hdel a ha
+    set L' := deleteAt L a
+    have hlen' : L'.length = M := by rw [length_deleteAt hL ha]; simp
+    have hV : (nonSep L').card ≤ P := (Finset.card_le_card hr.nonSep_subset).trans hU
+    have hb : L[a]'(by omega) ≤ M := Nat.lt_succ_iff.1 (lt_of_mem_perm_range hL (List.getElem_mem _))
+    set T := (Finset.range M).filter fun j => IsSep L' j
+    have hsplit : (nonSep L').card + T.card = M := by
+      rw [nonSep, hlen', add_comm, Finset.card_filter_add_card_filter_not, Finset.card_range]
+    have hT : T.card ≤ max a (L[a]'(by omega)) - min a (L[a]'(by omega)) := by
+      refine (Finset.card_le_card (t := Finset.Ico (min a (L[a]'(by omega)))
+        (max a (L[a]'(by omega)))) fun j hj => ?_).trans (by simp)
+      obtain ⟨hjM, hjs⟩ := Finset.mem_filter.1 hj
+      obtain ⟨h₁, h₂⟩ := isSep_deleteAt_mem hL hz ha (by simp at hjM; omega) hjs
+      exact Finset.mem_Ico.2 ⟨h₁, h₂⟩
+    have : max a (L[a]'(by omega)) - min a (L[a]'(by omega)) ≤ M - a := by
+      rcases le_total a (L[a]'(by omega)) with h | h
+      · rw [max_eq_right h, min_eq_left h]; omega
+      · rw [max_eq_left h, min_eq_right h]; omega
+    have h1 : M + 1 ≤ 2 * P + 2 := by omega
+    have hsq : 0 ≤ P ^ 2 := Nat.zero_le _
+    linarith
+
 end Basis
 
 end Domains.Biology.ComputationalBiology.BoundedWidthDuplicationRandomLoss
