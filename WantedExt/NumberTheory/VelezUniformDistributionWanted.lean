@@ -14,28 +14,11 @@ public import MathlibExt.NumberTheory.Recurrences.SubsequenceSecondOrderRecurren
 public import Mathlib.NumberTheory.LegendreSymbol.Basic
 public import MathlibExt.NumberTheory.Recurrences.IrregularRecurrenceDivisibility
 public import MathlibExt.NumberTheory.Recurrences.IrregularRecurrenceInitialZero
+public import MathlibExt.NumberTheory.Recurrences.RegularRecurrencePeriods
 
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- The period length `λ_w(m)`: the least positive `ℓ` with `w (n + ℓ) ≡ w n (mod m)` for all
-`n` (`0` if there is none).
-
-Source: Somer and Křížek, *Generalization of a Theorem of Vélez on
-Uniform Distribution in Second-Order Linear Recurrences*, INTEGERS
-25 (2025), Article A1, Section 1. -/
-public noncomputable def recurrencePeriodMod (w : ℕ → ℤ) (m : ℕ) : ℕ :=
-  sInf {ℓ | 0 < ℓ ∧ ∀ n : ℕ, w (n + ℓ) ≡ w n [ZMOD m]}
-
-/-- The restricted period `h_w(m)`: the least positive `f` such that, for some fixed multiplier `M`
-coprime to `m`, `w (n + f) ≡ M * w n (mod m)` for all `n` (`0` if there is none).
-
-Source: Somer and Křížek, *Generalization of a Theorem of Vélez on
-Uniform Distribution in Second-Order Linear Recurrences*, INTEGERS
-25 (2025), Article A1, Section 1, (1.1). -/
-public noncomputable def recurrenceRestrictedPeriodMod (w : ℕ → ℤ) (m : ℕ) : ℕ :=
-  sInf {f | 0 < f ∧ ∃ M : ℤ, IsCoprime M m ∧ ∀ n : ℕ, w (n + f) ≡ M * w n [ZMOD m]}
 
 /-- The number of `n < L` with `w n ≡ x (mod m)`.
 
@@ -272,23 +255,6 @@ public theorem_wanted not_isRegularMod_two_iff
         (hw01 : ¬ ((2 : ℤ) ∣ w 0 ∧ (2 : ℤ) ∣ w 1)) :
     (¬ IsRegularMod w 2 ↔ (2 : ℤ) ∣ a ∧ ¬ (2 : ℤ) ∣ b ∧ ¬ (2 : ℤ) ∣ w 0 ∧ ¬ (2 : ℤ) ∣ w 1) ∧
       (¬ IsRegularMod w 2 → (2 : ℤ) ∣ a ^ 2 + 4 * b ∧ ∀ n : ℕ, ¬ (2 : ℤ) ∣ w n)
-
-/-- **Lemma 2.2 (vii)**, without the multiplier. If `p` is prime, `p ∤ b` and two recurrences
-`w, w'` with the same parameters `(a, b)` are both `p`-regular, then for every `e ≥ 1` they have the
-same period length `λ(pᵉ)` and the same restricted period `h(pᵉ)`, hence the same
-`E(pᵉ) = λ(pᵉ)/h(pᵉ)`. (The congruence `M_w(pᵉ) ≡ M_{w'}(pᵉ)` of multipliers is not formalized.)
-Here `w` and `w'` both satisfy `x_{n+2} = a x_{n+1} + b x_n`.
-
-Source: Somer and Křížek, *Generalization of a Theorem of Vélez on
-Uniform Distribution in Second-Order Linear Recurrences*, INTEGERS
-25 (2025), Article A1, Lemma 2.2 (vii) (`integers-2025-A1-lem-2-2`). -/
-public theorem_wanted recurrencePeriodMod_eq_of_isRegularMod
-    {a b : ℤ} {w : ℕ → ℤ} (hw : ∀ n : ℕ, w (n + 2) = a * w (n + 1) + b * w n) {w' : ℕ → ℤ}
-        (hw' : ∀ n : ℕ, w' (n + 2) = a * w' (n + 1) + b * w' n)
-    {p e : ℕ} [Fact p.Prime] (he : 1 ≤ e) (hb : ¬ (p : ℤ) ∣ b)
-    (hreg : IsRegularMod w p) (hreg' : IsRegularMod w' p) :
-    recurrencePeriodMod w (p ^ e) = recurrencePeriodMod w' (p ^ e) ∧
-      recurrenceRestrictedPeriodMod w (p ^ e) = recurrenceRestrictedPeriodMod w' (p ^ e)
 
 end
 
