@@ -10,8 +10,8 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.LinearAlgebra.AffineSpace.AffineSubspace.Basic
+public import MathlibExt.Geometry.Euclidean.StraightedgeAndCompassMarking
 
-import Mathlib.Data.Set.Finite.Basic
 import Mathlib.Logic.Relation
 import MathlibExt.Geometry.Euclidean.CompassConstruction
 
@@ -57,8 +57,8 @@ private inductive Draw (S : Set Plane) : Set Plane → Prop
 private inductive Step : Configuration → Configuration → Prop
   | draw {C : Configuration} {L : Set Plane} (h : Draw C.points L) :
       Step C { C with curves := insert L C.curves }
-  | mark {C : Configuration} {L K : Set Plane} {p : Plane} (hL : L ∈ C.curves) (hK : K ∈ C.curves)
-      (hfin : (L ∩ K).Finite) (hp : p ∈ L ∩ K) : Step C { C with points := insert p C.points }
+  | mark {C : Configuration} {p : Plane} (hp : Markable C.curves p) :
+      Step C { C with points := insert p C.points }
 
 private abbrev Reachable (S : Set Plane) (C : Configuration) : Prop :=
   Relation.ReflTransGen Step ⟨S, ∅⟩ C
@@ -105,9 +105,10 @@ private theorem Reachable.append {S : Set Plane} {C D : Configuration}
     | draw h =>
       simpa only [appendConfiguration, insert_union] using
         (Step.draw (C := appendConfiguration C _) (h.mono subset_union_left))
-    | mark hL hK hf hp =>
+    | mark h =>
+      obtain ⟨L, hL, K, hK, hf, hp⟩ := h
       simpa only [appendConfiguration, insert_union] using
-        (Step.mark (C := appendConfiguration C _) (Or.inl hL) (Or.inl hK) hf hp)
+        (Step.mark (C := appendConfiguration C _) ⟨L, Or.inl hL, K, Or.inl hK, hf, hp⟩)
   have hstart : appendConfiguration C ⟨S, ∅⟩ = C := by
     cases C
     simp only [appendConfiguration, empty_union, union_eq_right.mpr hC.seed_subset]
@@ -151,7 +152,7 @@ private theorem draw_inter {S : Finset Plane} {hS : 2 ≤ S.card} {L K : Set Pla
   have hKC := hKU.mono ((Finset.coe_subset.mpr Finset.subset_union_right).trans hpts)
   have hmark : Step { C with curves := insert K (insert L C.curves) }
       ⟨insert p C.points, insert K (insert L C.curves)⟩ :=
-    .mark (mem_insert_of_mem _ (mem_insert _ _)) (mem_insert _ _) hf hp
+    .mark ⟨L, mem_insert_of_mem _ (mem_insert _ _), K, mem_insert _ _, hf, hp⟩
   exact ⟨_, ((hC.tail (.draw hLC)).tail (.draw hKC)).tail hmark, mem_insert _ _⟩
 
 /-- **Seed points.** Every point of a finite seed of at least two points is constructible from it
