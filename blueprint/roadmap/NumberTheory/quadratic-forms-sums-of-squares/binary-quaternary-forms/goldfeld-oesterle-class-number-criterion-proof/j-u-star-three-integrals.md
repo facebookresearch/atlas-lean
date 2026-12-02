@@ -54,7 +54,7 @@ $(\frac{\pi}{2})^2 2^{2s} d^{s - 1/2} d^{-s} = \frac{\pi^2}{4} 2^{2s} d^{-1/2}$.
 
 ## Proof depends on
 
-- [Bounding `J(U*)` by a dominating Dirichlet series](../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/oesterle-integral-shift-kernel-nonneg-no.md), for (3.4.2), applied with $H = G(U^*, \cdot)$
+- [Bounding $J(U^*)$ by a dominating Dirichlet series](../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/oesterle-integral-shift-kernel-nonneg-no.md), for (3.4.2), applied with $H = G(U^*, \cdot)$
 - [The squared series dominates $\Psi(s + \frac12) G(U^*, s + \frac12)$, coefficientwise](../../../zeta-l-functions/dedekind-zeta-functions/norm-convolution-tail-le-convolution-squ.md), for $\varphi$
 - [The coprime representation numbers of a positive definite form](../binary-quadratic-forms/zeta-mul-lseries-coprime-representation.md), for $\zeta(2s) B(s)$
 - [Expanding the dominating series of J(U*)](dominating-series-expansion.md), for the expansion of $\varphi$
