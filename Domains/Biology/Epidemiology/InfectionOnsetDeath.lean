@@ -49,10 +49,12 @@ ratios are read with `x / 0 = 0`.
 
 * `infection_onset_death_convolution`: for a completed epidemic, with finitely many cases in
   all, the cumulative deaths tend to `sCFR` times the final number of cases; under exponential
-  growth `Aon t = c * exp (r * t)`, the ratios `Ad t / Aon t` and, for `r > 0`, `D t / Ω t` are
-  `sCFR * M (-r)`, where `M (-r) < 1` for `r > 0` and `M (-r) = (1 + r / b) ^ (-k)` for a gamma
-  delay of shape `k` and rate `b`; and when a fraction `ε ∈ (0, 1]` of the cases is confirmed,
-  the ratios of deaths to confirmed cases are `ε⁻¹` times those of deaths to cases.
+  growth `Aon t = c * exp (r * t)` with `c > 0` and `∫₀^∞ e^{-ru} fOd(u) du < ∞`, the ratios
+  `Ad t / Aon t` and, for `r > 0`, `D t / Ω t` are `sCFR * M (-r)`, where `M (-r) < 1` for
+  `r > 0` and `M (-r) = (1 + r / b) ^ (-k)` for a gamma delay of shape `k > 0` and rate `b > 0`
+  (the finiteness condition then forces `r > -b`); and when a fraction `ε ∈ (0, 1]` of the
+  cases is confirmed, the ratios of deaths to confirmed cases are `ε⁻¹` times those of deaths
+  to cases.
 
 The gamma case is the moment generating function of the gamma distribution,
 `ProbabilityTheory.mgf_gammaMeasure_of_lt`.
