@@ -69,7 +69,8 @@ namespace MathlibExt.NumberTheory.DelannoyTriangleWanted
 /-- **Lemma 12** (Sun, Theorem 1.2(i)): for an odd prime
 `p`, `b, c ∈ ℤ` and `m ≢ 0 (mod p)`,
 `∑_{k=0}^{p-1} T_k(b, c) / m^k ≡ (((m - b)² - 4c)/p) (mod p)`,
-with `1/m^k` read as `(m⁻¹)^k` in `ZMod p`.
+with `1/m^k` read as `(m⁻¹)^k` in `ZMod p`. When the discriminant is zero in `ZMod p`,
+the Legendre symbol is zero, so the sum also vanishes.
 
 Source: Chahinaze Djadi and Hacène Belbachir,
 "Congruence Properties for the Delannoy Triangle
