@@ -189,7 +189,9 @@ public theorem dumontThomas_numeration {A : Type*} (η : A → List A)
     (hw'.symm.trans hw)⟩
 
 -- Expansion of the first k pairs, from the most significant to the least significant.
-private def dtWord {A : Type*} (η : A → List A) (s : ℕ → List A × A) (k : ℕ) : List A :=
+/-- **The word expanded by an admissible path.** Concatenate the iterated images of the
+path's prefix words in descending order of depth. -/
+@[expose] public def dtWord {A : Type*} (η : A → List A) (s : ℕ → List A × A) (k : ℕ) : List A :=
   ((List.range k).reverse.map fun j => morphIterate η j (s j).1).flatten
 
 private theorem dtWord_succ {A : Type*} (η : A → List A) (s : ℕ → List A × A) (k : ℕ) :
@@ -202,7 +204,10 @@ private theorem dtIterate_nil {A : Type*} (η : A → List A) (k : ℕ) :
   | zero => exact morphIterate_zero η _
   | succ k ih => rw [morphIterate_succ, ih, morphExtend_nil]
 
-private theorem dtWord_split {A : Type*} (η : A → List A) (s : ℕ → List A × A) (q p : ℕ) :
+/-- **Splitting an admissible expansion.** Expand the first `p` steps as a shifted path,
+apply `q` further substitutions to that word, then append the expansion of the last `q` steps. -/
+public theorem dtWord_split {A : Type*} (η : A → List A) (s : ℕ → List A × A)
+    (q p : ℕ) :
     dtWord η s (q + p) = morphIterate η q (dtWord η (fun i => s (q + i)) p) ++ dtWord η s q := by
   induction p with
   | zero => simp [dtWord, dtIterate_nil]
@@ -217,7 +222,9 @@ private theorem dtWord_last_prefix {A : Type*} (η : A → List A)
     dtWord η s k ++ [(s 0).2] <+: morphIterate η k [a] := by
   simpa only [dtWord, Nat.sub_add_cancel hk] using hs.expansion_prefix η s (k - 1) a
 
-private theorem dtWord_length {A : Type*} (η : A → List A) (s : ℕ → List A × A) (k : ℕ) :
+/-- **Length of an admissible expansion.** The length is the sum of the lengths of the
+iterated prefix words making up the expansion. -/
+public theorem dtWord_length {A : Type*} (η : A → List A) (s : ℕ → List A × A) (k : ℕ) :
     (dtWord η s k).length = ∑ j ∈ Finset.range k, (morphIterate η j (s j).1).length := by
   induction k with
   | zero => simp [dtWord]
