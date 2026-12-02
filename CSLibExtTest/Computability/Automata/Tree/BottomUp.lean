@@ -26,15 +26,19 @@ private abbrev L : Language where
   Functions := Sym
   Relations := fun _ ↦ Empty
 
+private instance (n : ℕ) : Finite (Sym n) := by
+  let code : Sym n → Bool := fun f ↦ match f with
+    | Sym.a => false
+    | Sym.b | Sym.fork => true
+  apply Finite.of_injective code
+  intro x y h
+  cases x <;> cases y <;> first | rfl | exact Bool.noConfusion h
+
 private instance : Finite (Symbol L) := by
-  let decode : Fin 3 → Symbol L :=
-    Fin.cases ⟨0, Sym.a⟩ (Fin.cases ⟨0, Sym.b⟩ (fun _ ↦ ⟨2, Sym.fork⟩))
-  apply Finite.of_surjective decode
-  rintro ⟨n, (f : Sym n)⟩
-  cases f with
-  | a => exact ⟨0, rfl⟩
-  | b => exact ⟨1, rfl⟩
-  | fork => exact ⟨2, rfl⟩
+  apply finite_ranked_symbols_of_arity_lt L 3
+  intro n f
+  change Sym n at f
+  cases f <;> decide
 
 private def a : L.Term Empty := .func Sym.a Fin.elim0
 private def b : L.Term Empty := .func Sym.b Fin.elim0
@@ -98,11 +102,21 @@ example : ∃ r s, nondet.IsRun a r ∧ nondet.IsRun a s ∧ r ≠ s := by
   obtain ⟨s, hs, hs₀⟩ := runAt true
   exact ⟨r, s, hr, hs, fun h ↦ Bool.noConfusion (hr₀.symm.trans ((congrFun h .root).trans hs₀))⟩
 
+-- Two distinct targets for the same nullary rule also refute determinism directly.
+example : ¬ nondet.Deterministic := by
+  intro h
+  have hf := (deterministic_iff_subsingleton_targets nondet).mp h Sym.a Fin.elim0
+  have he := hf.elim ⟨false, trivial⟩ ⟨true, trivial⟩
+  exact Bool.noConfusion (congrArg Subtype.val he)
+
 -- Clients of determinism and recognizability need not unfold either predicate.
 example {t : L.Term Empty} {r s : GroundTreePosition t → Bool}
     (hr : treeAut.IsRun t r) (hs : treeAut.IsRun t s) : r = s := by
-  apply (deterministic_of_step treeAut ?_).run_unique hr hs
-  intro n f qs q q' h h'
+  apply ((deterministic_iff_subsingleton_targets treeAut).mpr ?_).run_unique hr hs
+  intro n f qs
+  refine ⟨?_⟩
+  rintro ⟨q, h⟩ ⟨q', h'⟩
+  apply Subtype.ext
   change Sym n at f
   cases f with
   | a => exact (show q = false from h).trans (show q' = false from h').symm
