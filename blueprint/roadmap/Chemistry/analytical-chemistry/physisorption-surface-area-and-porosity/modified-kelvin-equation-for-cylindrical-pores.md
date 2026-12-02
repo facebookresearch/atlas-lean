@@ -11,7 +11,16 @@ $$
 $$
 
 where $\gamma > 0$ is the surface tension, $V_m > 0$ the molar volume of the bulk liquid, $p^\circ > 0$ its saturation
-pressure and $T > 0$ the temperature. Hence $0 < p/p^\circ < 1$, and with the fluid parameters fixed the estimated
+pressure and $T > 0$ the temperature.
+
+## Remarks
+
+The bounds and the monotonicity in the effective radius, and the failure of monotonicity in $r_p$, are derived in
+the Expansion; the report does not state them. The report gives Eqn (7), its combination with a thickness curve and
+the underestimate of narrow mesopore sizes in Section 7.2, and the delayed condensation from metastability of the
+adsorbed multilayer in Section 4.3.1.
+
+Hence $0 < p/p^\circ < 1$, and with the fluid parameters fixed the estimated
 pressure increases with the effective radius $r_p - t_c$ (not with $r_p$ when $t_c$ also changes). When $t_c$ is taken
 from a thickness curve that itself depends on $p/p^\circ$, the relation is implicit in the pressure.
 
@@ -37,7 +46,9 @@ None.
 ## Expansion
 
 The bounds follow from the negative right side; the monotonicity is that of $-c/x$ in $x = r_p - t_c > 0$ with
-$c = 2\gamma V_m/(RT) > 0$.
+$c = 2\gamma V_m/(RT) > 0$. The estimate depends on $r_p$ and $t_c$ only through $r_p - t_c$, so a wider pore with a thicker
+film can condense at a lower pressure: $(r_p, t_c) = (4, 3)$ gives $r_p - t_c = 1$ and
+$\ln(p/p^\circ) = -c$, below the value $-c/2$ for $(r_p, t_c) = (3, 1)$, where $r_p - t_c = 2$.
 
 ## Sources
 
