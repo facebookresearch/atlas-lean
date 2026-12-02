@@ -29,9 +29,10 @@ mixed terms in the inner product with the side.
 
 public section
 
+open EuclideanGeometry
 open scoped RealInnerProductSpace
 
-namespace EuclideanGeometry
+namespace MathlibExt.Geometry.Euclidean
 
 variable {V P : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [MetricSpace P]
   [NormedAddTorsor V P]
@@ -74,4 +75,4 @@ theorem inner_midpoint_vsub_side_eq_zero_of_orthodiagonal {A B C D M : P}
   simp only [inner_add_left, real_inner_smul_left, inner_sub_right, hAB, hDC, hdots,
     mul_zero, add_zero, zero_add, sub_self]
 
-end EuclideanGeometry
+end MathlibExt.Geometry.Euclidean
