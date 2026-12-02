@@ -158,12 +158,16 @@ def coefficientBarSimplicial : SimplicialObject A where
   map_id Δ := by
     apply coefficientBar_hom_ext M
     intro F
-    rw [coefficientBarι_simplexMap, nerve.mapLeftHom_id, M.map_id]
+    rw [coefficientBarι_simplexMap (Δ := Δ) (Δ' := Δ) M (𝟙 Δ) F,
+      nerve.mapLeftHom_id, M.map_id]
     simp only [Category.id_comp, Category.comp_id]
-  map_comp f g := by
+  map_comp {Δ₁ Δ₂ Δ₃} f g := by
     apply coefficientBar_hom_ext M
     intro F
-    rw [coefficientBarι_simplexMap, coefficientBarι_simplexMap_assoc, coefficientBarι_simplexMap]
+    rw [coefficientBarι_simplexMap (Δ := Δ₁) (Δ' := Δ₃) M (f ≫ g) F,
+      coefficientBarι_simplexMap_assoc (Δ := Δ₁) (Δ' := Δ₂) M f F
+        (coefficientBarSimplexMap M g),
+      coefficientBarι_simplexMap (Δ := Δ₂) (Δ' := Δ₃) M g ((nerve C).map f F)]
     rw [← Category.assoc, ← M.map_comp, nerve.mapLeftHom_comp]
 
 /-- The degree-n object of the coefficient bar is its original chain-indexed coproduct. -/
