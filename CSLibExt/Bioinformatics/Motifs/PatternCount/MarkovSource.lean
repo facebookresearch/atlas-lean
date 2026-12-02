@@ -153,8 +153,7 @@ probabilities `π` when, with `P(A)` the measure of an event `A` as a real numbe
 * for `d < j ≤ ℓ` and every context `c`, the numbers `π_j(c, b)` are nonnegative with sum `1`
   over the letters `b`.
 
-The names "starting distribution" and "Markov chain" presume that `P` is a probability measure, as
-the results here assume.
+The names "starting distribution" and "Markov chain" presume that `P` is a probability measure.
 
 Source: G. Nuel, L. Regad, J. Martin and A.-C. Camproux, Algorithms for Molecular Biology 5
 (2010), 15, Methods, "Model and notations". -/
@@ -605,14 +604,14 @@ the others. Let `ℙ` (the argument `P`) be a probability measure on `Ω`, with 
 3. Such automata exist: the Nerode automaton of `α*W` with the last `d` letters read kept in its
    state has finitely many states, recognizes `α*W` and is non `d`-ambiguous.
 
-Source: G. Nuel, L. Regad, J. Martin and A.-C. Camproux, Algorithms for Molecular Biology 5
-(2010), 15, Methods, Theorem 1 (the embedding chain and Eq 4), Proposition 2 (Eq 5), Corollary 3
-(Eq 6), Proposition 4 and Corollary 5 (Eqs 7–9), and Algorithms 1–3 with Eq (10) and the
-logarithmic dependence of Algorithm 3 on the lengths. The source assumes only that no word of `W`
-is shorter than `d`, takes the automaton minimal, and states the costs of the algorithms as
-orders of magnitude. Its Algorithm 3 computes the powers `(P + y Q)^(2^k)` once and reuses them,
-while `recycleBinaryPowers` computes each power `(P + y Q)^(ℓ_j - ℓ_{j-1})` by its own binary
-exponentiation, a variant whose cost is the bound above. The explicit bound on the number of
+Source: G. Nuel, L. Regad, J. Martin and A.-C. Camproux, Algorithms for Molecular Biology 5 (2010),
+15, Methods, Theorem 1 (the embedding chain and Eq 4), Proposition 2 (Eq 5), Corollary 3 (Eq 6),
+Proposition 4 and Corollary 5 (Eqs 7–9), and Algorithms 1–3 with Eq (10) and the logarithmic
+dependence of Algorithm 3 on the lengths. The source assumes only that no word of `W` is shorter
+than `d`, takes the automaton minimal, and states the costs of the algorithms as orders of
+magnitude. Its Algorithm 3 computes the powers `(P + y Q)^(2^k)` once and reuses them, while
+`recycleBinaryPowers` computes each power `(P + y Q)^(ℓ_j - ℓ_{j-1})` by its own binary
+exponentiation, a variant whose cost is at most the bound above. The explicit bound on the number of
 products and the existence statement 3 are not in the source. -/
 theorem automaton_embedding_generating_function [Fintype α] [DecidableEq α] {M : DFA α σ}
     {W : Finset (List α)} {d : ℕ} (hrec : M.accepts = patternLanguage W)
