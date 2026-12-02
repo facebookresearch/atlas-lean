@@ -32,7 +32,7 @@ $\lambda \ge \lambda_0$ (where $V \ge e^2$, so $U \ge 4$). Oesterlé absorbs thi
 
 - [Oesterlé's fundamental identity](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/oesterle-fundamental-identity.md), for $J(U) = -J(U^*)$
 - [The closing inequalities of Oesterlé's proof](../closing-inequalities-proof/closing-inequalities.md), for (3.5.5) and (3.5.6)
-- [Comparing Oesterlé's products over `P_U(d)` and `P(d)`](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/prod-norm-euler-factor-div-le.md), applied with $P = P(d)$ and $u = U^{-1/2}$
+- [Comparing Oesterlé's products over $P_U(d)$ and $P(d)$](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/prod-norm-euler-factor-div-le.md), applied with $P = P(d)$ and $u = U^{-1/2}$
 - [Genus theory bound on the prime divisors of a fundamental discriminant](../../genus-two-power-dvd-class-number.md), for $|P(d)| \le \log_2 h$
 - [Split primes below Oesterlé's parameter $U$](../split-primes-below-parameter.md), for $U$ and $m$
 
