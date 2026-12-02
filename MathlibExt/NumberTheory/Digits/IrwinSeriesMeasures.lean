@@ -175,16 +175,16 @@ Series*, INTEGERS 26 (2026), Article A11, Theorem 3. -/
 public noncomputable def leadingIrwinSum (b d k n : ℕ) : ℝ :=
   ∑' m : ℕ, leadingReciprocalTerm b d k n m
 
-/-- **Identifying a prefix-restricted Irwin sum.** If the prefix-restricted reciprocal terms
-in base $b$ with digit $d$, count $k$ and prefix $n$ sum to $s$, then the corresponding
-prefix-restricted Irwin sum is $s$. -/
+/- Transfer a `HasSum` proof across the named sum without unfolding it in clients. -/
 public theorem leadingIrwinSum_eq_of_hasSum {b d k n : ℕ} {s : ℝ}
     (h : HasSum (leadingReciprocalTerm b d k n) s) : leadingIrwinSum b d k n = s :=
   h.tsum_eq
 
-/-- **Nonzero prefix-restricted reciprocal terms.** The term at $m$ is nonzero exactly when
-$m$ is positive, its base-$b$ digit list is at least as long as that of $n$, its leading digits
-of that length give $n$, and its base-$b$ digit count for $d$ is $k$. -/
+/-- **Nonzero prefix-restricted reciprocal terms.** Write $L(x)$ for the length of the
+base-$b$ digit list of $x$. The term at $m$ is nonzero exactly when $m > 0$, $L(n) \le L(m)$,
+the natural-number quotient of $m$ by $b^{L(m)-L(n)}$ is $n$, and the digit count of $d$ in
+$m$ is $k$. For $b > 1$, the quotient condition with this length bound says that the digit
+list of $m$, read from the most significant end, begins with that of $n$. -/
 public theorem leadingReciprocalTerm_ne_zero_iff {b d k n m : ℕ} :
     leadingReciprocalTerm b d k n m ≠ 0 ↔
       0 < m ∧ integerLength b n ≤ integerLength b m ∧
