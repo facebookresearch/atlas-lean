@@ -16,7 +16,17 @@ import Mathlib.Data.Bool.Basic
 
 The letter `a` is encoded by `true` and `b` by `false`. Occurrences are numbered from one,
 and positions in the word from zero. In a word made of `ab` and `ba` blocks, each block
-contains the next occurrence of each letter.
+contains the next occurrence of each letter. Conversely, an infinite word in which both letters
+occur infinitely often and all relative positions are `1` or `-1` is made of such blocks.
+
+## References
+
+* Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in Binary
+  Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5. Sections 1–3 give the
+  definitions, Lemma 13 (p. 8) relates runs and gaps, and Proposition 69 (p. 34) computes
+  relative position for `ab` and `ba` blocks. The proof of Theorem 70 (p. 34) uses the converse
+  that unit relative positions force such blocks.
+  https://cs.uwaterloo.ca/journals/JIS/VOL28/Coons/coons6.pdf
 -/
 
 namespace MetaMathlibExt
@@ -34,6 +44,16 @@ Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, S
 public def BothLettersInfinite (w : ℕ → Bool) : Prop :=
   {i | w i = true}.Infinite ∧ {i | w i = false}.Infinite
 
+/-- **Characterizing words with infinitely many occurrences of both letters.** A binary word
+has infinitely many occurrences of both letters if and only if, for each choice of letter,
+its set of positions is infinite. -/
+theorem bothLettersInfinite_iff {w : ℕ → Bool} :
+    BothLettersInfinite w ↔ ∀ α : Bool, {i | w i = α}.Infinite := by
+  refine ⟨fun h α => ?_, fun h => ⟨h true, h false⟩⟩
+  cases α
+  · exact h.2
+  · exact h.1
+
 /-- **Position function of a letter.** For an infinite binary word $w = \ell_0 \ell_1 \cdots$,
 a letter $\alpha$ and $n \ge 1$, $p_\alpha(n)$ is the position of the $n$-th occurrence of $\alpha$
 in $w$, counting positions from $0$; that is, $p_\alpha(n)$ is the $n$-th smallest index $i$ with
@@ -48,6 +68,11 @@ Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, S
 public noncomputable def letterPosition (w : ℕ → Bool) (α : Bool) (n : ℕ) : ℕ :=
   Nat.nth (fun i => w i = α) (n - 1)
 
+/- Translate from one-based occurrence numbers to `Nat.nth`'s zero-based indices. -/
+theorem letterPosition_succ (w : ℕ → Bool) (α : Bool) (n : ℕ) :
+    letterPosition w α (n + 1) = Nat.nth (fun i => w i = α) n := by
+  rw [letterPosition, Nat.add_sub_cancel]
+
 /-- **Relative position function.** Let $w = \ell_0 \ell_1 \ell_2 \cdots$ be an infinite word over
 $\{a, b\}$, and for a letter $\alpha$ and $n \ge 1$ let $p_\alpha(n)$ be the position (counting
 from $0$) of the $n$-th occurrence of $\alpha$ in $w$, or $0$ if $\alpha$ occurs fewer than $n$
@@ -59,6 +84,10 @@ Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, S
 (definition of the relative position function). -/
 public noncomputable def relativePosition (w : ℕ → Bool) (n : ℕ) : ℤ :=
   (letterPosition w false n : ℤ) - letterPosition w true n
+
+/- Express relative position as the signed difference of the two positions. -/
+theorem relativePosition_eq_sub (w : ℕ → Bool) (n : ℕ) :
+    relativePosition w n = (letterPosition w false n : ℤ) - letterPosition w true n := rfl
 
 /-- **Relative position from matching occurrence counts.** Let $w = \ell_0 \ell_1 \ell_2 \cdots$
 be an infinite word over $\{a, b\}$, with `true` encoding $a$ and `false` encoding $b$. Let
@@ -155,6 +184,18 @@ Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, S
 public def letterCount (w : ℕ → Bool) (α : Bool) (m : ℕ) : ℕ :=
   ((Finset.range m).filter fun i => w i = α).card
 
+/- Express the prefix count in the indexing convention of `Nat.count`. -/
+theorem letterCount_eq_count (w : ℕ → Bool) (α : Bool) (m : ℕ) :
+    letterCount w α m = Nat.count (fun i => w i = α) m :=
+  (Nat.count_eq_card_filter_range _ _).symm
+
+/-- **The two letter counts sum to the prefix length.** In any binary word the counts of `true`
+and `false` over the first `m` letters sum to `m`. -/
+theorem letterCount_true_add_false (w : ℕ → Bool) (m : ℕ) :
+    letterCount w true m + letterCount w false m = m := by
+  simpa [letterCount] using
+    (Finset.range m).card_filter_add_card_filter_not (fun i => w i = true)
+
 /-- **The letter-counting function at zero.** For every infinite binary word $w$ and every
 letter $\alpha$, $\#_\alpha(0) = 0$, where $\#_\alpha(m)$ is the number of letters $\alpha$ among
 the first $m$ letters of $w$.
@@ -212,6 +253,23 @@ public theorem isSubstitutionImage_id (w : ℕ → Bool) :
   simp only [List.flatMap_singleton', List.length_ofFn] at hi ⊢
   simp [List.getD_eq_getElem?_getD, hi]
 
+-- Each preceding pair contributes exactly one occurrence of each letter.
+private theorem letterCount_two_mul {w : ℕ → Bool} {k : ℕ}
+    (h : ∀ i < k, w (2 * i) ≠ w (2 * i + 1)) (α : Bool) :
+    letterCount w α (2 * k) = k := by
+  induction k with
+  | zero => exact letterCount_zero w α
+  | succ k ih =>
+    have hop : w (2 * k + 1) = !w (2 * k) := Bool.eq_not_iff.mpr (h k (by omega)).symm
+    rw [Nat.mul_succ, letterCount_succ, letterCount_succ,
+      ih (fun i hi => h i (hi.trans (Nat.lt_succ_self k))), hop]
+    cases w (2 * k) <;> cases α <;> simp
+
+private theorem letterPosition_count_succ (w : ℕ → Bool) (i : ℕ) :
+    letterPosition w (w i) (letterCount w (w i) i + 1) = i := by
+  simpa only [letterPosition, Nat.add_sub_cancel, Nat.count_eq_card_filter_range, letterCount]
+    using Nat.nth_count (p := fun j => w j = w i) (n := i) rfl
+
 /-- **Relative positions of a word made of $ab$ and $ba$ blocks.** Let
 $w = \ell_0 \ell_1 \ell_2 \cdots$ be an infinite word over $\{a, b\}$ such that every block
 $\ell_{2i} \ell_{2i+1}$ ($i \ge 0$) is $ab$ or $ba$, and let $r$ be its relative position
@@ -229,18 +287,11 @@ public theorem relativePosition_of_dimers {w : ℕ → Bool}
     relativePosition w n = if w (2 * (n - 1)) then 1 else -1 := by
   have opposite (k : ℕ) : w (2 * k + 1) = !w (2 * k) :=
     Bool.eq_not_iff.mpr (hdim k).symm
-  have count_blocks (α : Bool) (k : ℕ) : letterCount w α (2 * k) = k := by
-    induction k with
-    | zero => exact letterCount_zero w α
-    | succ k ih =>
-      rw [Nat.mul_succ, letterCount_succ, letterCount_succ, ih, opposite]
-      cases w (2 * k) <;> cases α <;> simp
   obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
-  have pos (i : ℕ) : letterPosition w (w i) (letterCount w (w i) i + 1) = i := by
-    simpa only [letterPosition, Nat.add_sub_cancel, Nat.count_eq_card_filter_range, letterCount]
-      using Nat.nth_count (p := fun j => w j = w i) (n := i) rfl
-  have first := pos (2 * k)
-  have second := pos (2 * k + 1)
+  have first := letterPosition_count_succ w (2 * k)
+  have second := letterPosition_count_succ w (2 * k + 1)
+  have count_blocks (α : Bool) : letterCount w α (2 * k) = k :=
+    letterCount_two_mul (fun i _ => hdim i) α
   rw [count_blocks] at first
   rw [letterCount_succ, ite_eq_right (hdim k), Nat.add_zero, count_blocks] at second
   rw [opposite] at second
@@ -356,5 +407,40 @@ public theorem subword_run_iff_letterPosition_diff {w : ℕ → Bool}
       rw [show n - 1 + 1 = n by omega] at hwit
       exact (not_lt_of_ge hwit) hu
     simpa only [p, Bool.not_eq_true] using hno
+
+/-- **Unit relative positions force $ab$ and $ba$ blocks.** Let $w = \ell_0 \ell_1 \ell_2 \cdots$
+be an infinite word over $\{a, b\}$ indexed from $0$, in which both letters occur infinitely often.
+Write $r(n) = p_b(n) - p_a(n)$, where $p_\alpha(n)$ is the position of the $n$-th occurrence of
+$\alpha$. If $r(n) \in \{1, -1\}$ for every $n \ge 1$, then every block $\ell_{2k} \ell_{2k+1}$
+with $k \ge 0$ is $ab$ or $ba$.
+
+Source: Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in
+Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, proof of
+Theorem 70 (p. 34). -/
+public theorem dimers_of_unit_relativePosition {w : ℕ → Bool} (hw : BothLettersInfinite w)
+    (hr : ∀ k, relativePosition w (k + 1) = 1 ∨ relativePosition w (k + 1) = -1)
+    (k : ℕ) : w (2 * k) ≠ w (2 * k + 1) := by
+  induction k using Nat.strongRecOn with
+  | ind k ih =>
+    intro hs
+    have hc (α : Bool) : letterCount w α (2 * k) = k := letterCount_two_mul ih α
+    have here := letterPosition_count_succ w (2 * k)
+    rw [hc] at here
+    have hne : w (2 * k) ≠ !w (2 * k) := by cases w (2 * k) <;> decide
+    have hcount : letterCount w (!w (2 * k)) (2 * k + 1 + 1) = k := by
+      rw [letterCount_succ, letterCount_succ, ← hs, ite_eq_right hne, Nat.add_zero, hc]
+    have hInf : {i | w i = !w (2 * k)}.Infinite := by
+      cases w (2 * k)
+      · exact hw.1
+      · exact hw.2
+    have late : 2 * k + 1 + 1 ≤ letterPosition w (!w (2 * k)) (k + 1) := by
+      rw [letterPosition, Nat.add_sub_cancel]
+      apply (Nat.count_le_iff_le_nth hInf).mp
+      rw [Nat.count_eq_card_filter_range]
+      exact hcount.le
+    have hunit := hr k
+    rw [relativePosition] at hunit
+    cases hbit : w (2 * k) <;> simp only [hbit, Bool.not_true, Bool.not_false] at here late <;>
+      omega
 
 end MetaMathlibExt

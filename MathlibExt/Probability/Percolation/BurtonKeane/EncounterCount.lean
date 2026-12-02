@@ -21,8 +21,10 @@ A spanning forest connecting boundary sites has degree at least three at each en
 Its leaves bound the number of such points, so translation invariance gives encounter probability
 zero by the boundary-to-volume ratio.
 
-The spanning-forest proof is adapted from the `CanonForestCount`, `DecoupledForestCount`, and
-`CanonTrifProb` modules in the archived ATLAS statistical mechanics development.
+The spanning-forest proof is adapted from `Code/Percolation/CanonForestCount.lean`,
+`Code/Percolation/DecoupledForestCount.lean` and `Code/Percolation/CanonTrifProb.lean` in the ATLAS
+statistical mechanics development `Atlas/StatisticalMechanics`, archived at revision
+`b3e6456f202e219dc2713f0ef14afb0f7a4c9c2d`.
 -/
 
 namespace MathlibExt.Probability.Percolation.BurtonKeaneWanted
