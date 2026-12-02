@@ -155,7 +155,8 @@ private theorem PrefixRule.inv {f : Cube n ≃ₜ Cube n} {x : Cube n} {a b : De
   rw [Homeomorph.inv_apply, f.symm_apply_apply, hw']
   exact ⟨hxy, hy⟩
 
-/-- A finite partition of the cube into dyadic boxes, with a prefix rule on each box. -/
+/-- The homeomorphism `f` admits a finite partition of the cube into pairwise disjoint dyadic
+boxes, on each of which `f` acts by a prefix rule. -/
 def HasPrefixPartition (f : Cube n ≃ₜ Cube n) : Prop :=
   ∃ (ι : Type) (_ : Finite ι) (x : ι → Cube n) (a b : ι → Depth n),
     (∀ y, ∃ i, y ∈ box (a i) (x i)) ∧
@@ -235,6 +236,6 @@ theorem mem_group_iff {f : Cube n ≃ₜ Cube n} :
   hasPrefixPartition_iff f
 
 /-- The rank-one Brin–Thompson group is Thompson's group `V`. -/
-abbrev ThompsonV := group 1
+abbrev thompsonV := group 1
 
 end BrinThompson
