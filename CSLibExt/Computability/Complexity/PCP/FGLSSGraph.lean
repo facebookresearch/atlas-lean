@@ -97,8 +97,7 @@ def fglssGraph (queries : List Bool × List Bool → List ℕ)
     rintro v ⟨p, hv, hw, h⟩
     exact h rfl⟩
 
-/-- **Adjacency from the original query lists.** The graph has an edge precisely when a position
-in both query lists receives unequal bits. Multiplicity of that position does not matter. -/
+/- Accessor for the defining adjacency relation using membership in the original query lists. -/
 theorem fglssGraph_adj_iff {v w : FGLSSView queries accepts x r} :
     (fglssGraph queries accepts x r).Adj v w ↔
       ∃ (p : ℕ) (hv : p ∈ queries (x, List.ofFn v.coins))
@@ -141,29 +140,5 @@ theorem accepts_iff_exists_fglssView (ρ : Fin r → Bool) (proof : ℕ → Bool
   · rintro ⟨v, hc, ha⟩
     rw [← hc, ← hmap v.coins v.answer ha]
     exact v.accepted
-
-/-- **PCP witnesses in terms of accepting views.** A language in `PCP(rbound, qbound)` supplies
-polynomial-time query and decision maps, with the same query bound. At each input `x`, it has
-completeness at least `2/3` and soundness at most `1/3` when a successful random string is counted
-by the existence of a matching vertex for that proof. -/
-theorem exists_fglss_verifier_of_pcp {rbound qbound : ℕ → ℕ}
-    {L : MetaMathlibExt.ComplexityTheory.DecisionProblem} (h : L ∈ Classes.PCP rbound qbound) :
-    ∃ (queries : List Bool × List Bool → List ℕ)
-      (accepts : List Bool × List Bool × List Bool → Bool),
-      MetaMathlibExt.ComplexityTheory.IsPolyTime queries ∧
-      MetaMathlibExt.ComplexityTheory.IsPolyTime accepts ∧
-      (∀ x rand, (queries (x, rand)).length ≤ qbound x.length) ∧
-      ∀ x,
-        (L x = true → ∃ proof : ℕ → Bool,
-          3 * Set.ncard {ρ : Fin (rbound x.length) → Bool |
-            ∃ v : FGLSSView queries accepts x (rbound x.length),
-              v.coins = ρ ∧ ∀ p, v.answer p = proof p.val} ≥ 2 * 2 ^ (rbound x.length)) ∧
-        (L x = false → ∀ proof : ℕ → Bool,
-          3 * Set.ncard {ρ : Fin (rbound x.length) → Bool |
-            ∃ v : FGLSSView queries accepts x (rbound x.length),
-              v.coins = ρ ∧ ∀ p, v.answer p = proof p.val} ≤ 2 ^ (rbound x.length)) := by
-  obtain ⟨Q, D, hQ, hD, hbound, hsuccess⟩ := h
-  refine ⟨Q, D, hQ, hD, hbound, fun x => ?_⟩
-  simpa only [accepts_iff_exists_fglssView] using hsuccess x
 
 end Cslib.Complexity.PCP
