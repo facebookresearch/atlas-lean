@@ -8,9 +8,10 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Analysis.Complex.Trigonometric
 public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.Complex.Trigonometric
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import MathlibExt.Analysis.SpecialFunctions.ExpSubOneMittagLeffler
 
 /-!
 # High-temperature energy of a quantum oscillator
@@ -33,8 +34,9 @@ namespace Domains.Chemistry.Thermodynamics.QuantumOscillatorHighTemp
 
 open Filter Asymptotics Topology Set
 
-/-- Planck's mean energy for a single oscillator without the zero-point term. The physical
-parameters `h, ν, k, T` are all positive; this formula extends to all reals by total division. -/
+/-- For a single oscillator without the zero-point term, Planck's mean energy is
+`hν / (exp(hν/(kT)) - 1)`. The physical parameters `h, ν, k, T` are all positive;
+total real division defines the expression for all real arguments. -/
 noncomputable def planckOscillatorEnergy (h ν k T : ℝ) : ℝ :=
   h * ν / (Real.exp (h * ν / (k * T)) - 1)
 
@@ -95,71 +97,35 @@ theorem oscillatorEnergy_bracketing {h ν k T : ℝ}
         mul_lt_mul_of_pos_left (sinh_lt_mul_cosh (half_pos hx)) hc
       _ = _ := by ring
 
--- Clearing the denominator lets us use the Taylor estimate for exp itself, even though
--- the totalized quotient x / (exp x - 1) does not take its limiting value at zero.
-private theorem scaled_taylor_error {x : ℝ} (hx : 0 < x) (h1 : x ≤ 1) :
-    |x - (1 - x / 2 + x ^ 2 / 12) * (Real.exp x - 1)| ≤ x ^ 5 := by
-  let q := 1 - x / 2 + x ^ 2 / 12
-  let p := 1 + x + x ^ 2 / 2 + x ^ 3 / 6 + x ^ 4 / 24
-  have ht : |Real.exp x - p| ≤ x ^ 5 / 100 := by
-    have h := Real.exp_bound (by rwa [abs_of_pos hx] : |x| ≤ 1) (n := 5) (by decide)
-    norm_num [Finset.sum_range_succ, Nat.factorial, abs_of_pos hx] at h
-    convert h using 2
-    ring
-  have hq : |q| ≤ 1 := by
-    apply abs_le.mpr
-    dsimp [q]
-    constructor <;> nlinarith [sq_nonneg x, mul_nonneg hx.le (sub_nonneg.mpr h1)]
-  have hid : x - q * (Real.exp x - 1) = x ^ 5 * (2 - x) / 288 - q * (Real.exp x - p) := by
-    dsimp [p, q]
-    ring
-  change |x - q * (Real.exp x - 1)| ≤ x ^ 5
-  rw [hid]
-  calc
-    _ ≤ |x ^ 5 * (2 - x) / 288| + |q * (Real.exp x - p)| := abs_sub _ _
-    _ ≤ x ^ 5 * (2 - x) / 288 + 1 * (x ^ 5 / 100) := by
-      have : 0 ≤ 2 - x := by linarith
-      rw [abs_of_nonneg (by positivity : 0 ≤ x ^ 5 * (2 - x) / 288), abs_mul]
-      exact add_le_add_right (mul_le_mul hq ht (abs_nonneg _) zero_le_one) _
-    _ ≤ x ^ 5 := by nlinarith [pow_nonneg hx.le 5, pow_nonneg hx.le 6]
-
-private theorem planck_factor_error {x : ℝ} (hx : 0 < x) (h1 : x ≤ 1) :
-    |x / (Real.exp x - 1) - (1 - x / 2 + x ^ 2 / 12)| ≤ x ^ 4 := by
-  have he : x ≤ Real.exp x - 1 := by linarith [Real.add_one_le_exp x]
-  have hd := hx.trans_le he
-  rw [div_sub' hd.ne', abs_div, abs_of_pos hd, div_le_iff₀ hd, mul_comm (Real.exp x - 1)]
-  calc
-    _ ≤ x ^ 5 := scaled_taylor_error hx h1
-    _ = x ^ 4 * x := pow_succ x 4
-    _ ≤ _ := mul_le_mul_of_nonneg_left he (pow_nonneg hx.le 4)
-
-/-- With fixed positive `h, ν, k`, the all-real Planck formula has this expansion as `T → +∞`,
-hence eventually at physical temperatures `T > 0`. The error after the `1/T` term is `O(T⁻³)`. -/
+/-- For fixed `h, ν, k > 0`, the Planck energy equals `kT - hν/2 + (hν)²/(12kT) + O(T⁻³)`
+as `T → +∞`. The formula is defined on all reals; the limit uses physical temperatures `T > 0`. -/
 theorem planckOscillatorEnergy_expansion {h ν k : ℝ} (hh : 0 < h) (hν : 0 < ν) (hk : 0 < k) :
     (fun T => planckOscillatorEnergy h ν k T - (k * T - h * ν / 2 + (h * ν) ^ 2 / (12 * k * T)))
       =O[atTop] (fun T : ℝ => (T ^ 3)⁻¹) := by
-  apply IsBigO.of_bound ((h * ν) ^ 4 / k ^ 3)
-  filter_upwards [eventually_gt_atTop (h * ν / k)] with T hT
-  have hT₀ := (div_pos (mul_pos hh hν) hk).trans hT
-  have hc := mul_pos hk hT₀
+  obtain ⟨C, _, hC⟩ := MetaMathlibExt.abs_one_div_exp_sub_one_sub_laurent_le 1
+  apply IsBigO.of_bound (h * ν * C * (h * ν / k) ^ 3)
+  filter_upwards [eventually_gt_atTop (0 : ℝ)] with T hT
   let x := h * ν / (k * T)
-  have hx : 0 < x := div_pos (mul_pos hh hν) hc
-  have h1 : x ≤ 1 := (div_le_iff₀ hc).mpr (by linarith [(div_lt_iff₀ hk).mp hT])
+  have ha := mul_pos hh hν
+  have hx : 0 < x := div_pos ha (mul_pos hk hT)
+  have hb := hC x hx.ne'
+  norm_num [bernoulli_two, Nat.factorial, abs_of_pos hx] at hb
   have hid : planckOscillatorEnergy h ν k T - (k * T - h * ν / 2 + (h * ν) ^ 2 / (12 * k * T)) =
-      k * T * (x / (Real.exp x - 1) - (1 - x / 2 + x ^ 2 / 12)) := by
+      h * ν * (1 / (Real.exp x - 1) - 1 / x + 1 / 2 - 1 / 12 * x) := by
     unfold planckOscillatorEnergy
     change h * ν / (Real.exp x - 1) - _ = _
     generalize Real.exp x - 1 = d
     dsimp [x]
     field_simp
-  simp only [Real.norm_eq_abs, hid, abs_mul, abs_of_pos hc,
-    abs_of_pos (inv_pos.mpr (pow_pos hT₀ 3))]
+    ring
+  simp only [Real.norm_eq_abs, hid, abs_mul, abs_of_pos ha,
+    abs_of_pos (inv_pos.mpr (pow_pos hT 3))]
   calc
-    _ ≤ k * T * x ^ 4 := mul_le_mul_of_nonneg_left (planck_factor_error hx h1) hc.le
-    _ = _ := by dsimp [x]; field_simp
+    _ ≤ h * ν * (C * x ^ 3) := mul_le_mul_of_nonneg_left (by convert hb using 2; ring) ha.le
+    _ = _ := by dsimp [x]; ring
 
-/-- With fixed `h, ν, k > 0`, the zero-point shift cancels the constant term in the all-real
-energy formula. As `T → +∞` through eventually positive temperatures its error is `O(T⁻³)`. -/
+/-- For fixed `h, ν, k > 0`, the zero-point energy equals `kT + (hν)²/(12kT) + O(T⁻³)` as
+`T → +∞`. The formula is defined on all reals; the limit uses physical temperatures `T > 0`. -/
 theorem zeroPointOscillatorEnergy_expansion {h ν k : ℝ} (hh : 0 < h) (hν : 0 < ν) (hk : 0 < k) :
     (fun T => zeroPointOscillatorEnergy h ν k T - (k * T + (h * ν) ^ 2 / (12 * k * T)))
       =O[atTop] (fun T : ℝ => (T ^ 3)⁻¹) := by
@@ -197,6 +163,8 @@ heat capacity at fixed frequency. Both all-real energy functions are differentia
 no physical interpretation of their derivatives outside the positive regime is needed. -/
 theorem deriv_zeroPointOscillatorEnergy {h ν k T : ℝ}
     (hh : 0 < h) (hν : 0 < ν) (hk : 0 < k) (hT : 0 < T) :
+    DifferentiableAt ℝ (planckOscillatorEnergy h ν k) T ∧
+    DifferentiableAt ℝ (zeroPointOscillatorEnergy h ν k) T ∧
     deriv (zeroPointOscillatorEnergy h ν k) T = deriv (planckOscillatorEnergy h ν k) T := by
   have hc := mul_pos hk hT
   have hx := div_pos (mul_pos hh hν) hc
@@ -205,6 +173,7 @@ theorem deriv_zeroPointOscillatorEnergy {h ν k T : ℝ}
     exact (differentiableAt_const _).div
       (((differentiableAt_const _).div ((differentiableAt_const k).mul differentiableAt_id)
         hc.ne').exp.sub (differentiableAt_const 1)) (sub_pos.mpr (Real.one_lt_exp_iff.mpr hx)).ne'
-  exact (hd.hasDerivAt.add_const (h * ν / 2)).deriv
+  have hz := hd.hasDerivAt.add_const (h * ν / 2)
+  exact ⟨hd, hz.differentiableAt, hz.deriv⟩
 
 end Domains.Chemistry.Thermodynamics.QuantumOscillatorHighTemp

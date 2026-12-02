@@ -32,6 +32,8 @@ private theorem unit_coth : zeroPointOscillatorEnergy 1 1 1 1 =
     zero_lt_one zero_lt_one zero_lt_one zero_lt_one
 
 private theorem unit_heat_capacity :
+    DifferentiableAt ℝ (planckOscillatorEnergy 1 1 1) 1 ∧
+    DifferentiableAt ℝ (zeroPointOscillatorEnergy 1 1 1) 1 ∧
     deriv (zeroPointOscillatorEnergy 1 1 1) 1 = deriv (planckOscillatorEnergy 1 1 1) 1 :=
   deriv_zeroPointOscillatorEnergy zero_lt_one zero_lt_one zero_lt_one zero_lt_one
 
