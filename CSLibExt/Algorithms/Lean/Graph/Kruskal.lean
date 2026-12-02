@@ -12,6 +12,7 @@ public import CSLibExt.Algorithms.Lean.DataStructures.UnionFind
 public import Mathlib.Data.List.Sort
 public import Mathlib.Logic.Relation
 public import Mathlib.Algebra.BigOperators.Group.List.Basic
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 
 /-!
 # Deterministic Kruskal spanning forests
@@ -905,5 +906,163 @@ public theorem kruskal_minimal {n : Nat} (graph : Graph n)
     _ ≤ totalWeight edges.reverse := bound
     _ = totalWeight edges := by
       simp only [totalWeight, List.map_reverse, List.sum_reverse]
+
+private theorem scan_filter_outside {n : Nat} (P : WeightedEdge n → Bool)
+    (state : State n) (edges : List (WeightedEdge n))
+    (outside : ∀ e ∈ edges, ¬ P e) :
+    (scan state edges).chosenRev.filter P = state.chosenRev.filter P := by
+  induction edges generalizing state with
+  | nil => rfl
+  | cons e es ih =>
+    rw [scan, ih _ (fun f hf => outside f (List.mem_cons_of_mem _ hf))]
+    unfold State.step
+    split
+    · rfl
+    · exact List.filter_cons_of_neg (outside e List.mem_cons_self)
+
+private theorem scan_filter_downward {n : Nat} (P : WeightedEdge n → Bool)
+    (state : State n) (edges : List (WeightedEdge n))
+    (down : edges.Pairwise fun a b => P b → P a) :
+    (scan state edges).chosenRev.filter P =
+      (scan state (edges.filter P)).chosenRev.filter P := by
+  induction edges generalizing state with
+  | nil => rfl
+  | cons e es ih =>
+    obtain ⟨he, htail⟩ := List.pairwise_cons.mp down
+    by_cases hp : P e
+    · rw [List.filter_cons_of_pos hp, scan, scan]
+      exact ih _ htail
+    · have ho : ∀ f ∈ e :: es, ¬ P f := by
+        intro f hf hPf
+        rcases List.mem_cons.mp hf with rfl | hf
+        · exact hp hPf
+        · exact hp (he _ hf hPf)
+      rw [scan_filter_outside P state _ ho, List.filter_eq_nil_iff.mpr ho, scan]
+
+/-- **Kruskal preserves connectivity of every initial segment of the edge order.**
+Let $P$ be a test on validated edges such that if $P$ holds on an edge, it holds on
+any edge with a lexicographically smaller or equal key. Two vertices are connected
+by $P$-edges of Kruskal's output if and only if the valid $P$-edges connect them. -/
+public theorem kruskal_connected_filter_iff {n : Nat} (graph : Graph n)
+    (P : WeightedEdge n → Bool)
+    (down : ∀ a ∈ validEdges graph, ∀ b ∈ validEdges graph, KeyLE a.key b.key → P b → P a)
+    (u v : Fin n) :
+    Connected ((kruskal graph).filter P) u v ↔ Connected ((validEdges graph).filter P) u v := by
+  let state : State n := ⟨initialForest n, []⟩
+  let ordered := (orderedEdges graph).filter P
+  have hdown : (orderedEdges graph).Pairwise (fun a b => P b → P a) := by
+    apply List.Pairwise.imp_of_mem _ (pairwise_sortEdges (validEdges graph))
+    intro a b ha hb hab hPb
+    exact down a ((mem_sortEdges_iff _ _).mp ha) b ((mem_sortEdges_iff _ _).mp hb) hab hPb
+  have hw : (scan state (orderedEdges graph)).chosenRev.filter P =
+      (scan state ordered).chosenRev := by
+    rw [scan_filter_downward P state _ hdown]
+    apply List.filter_eq_self.mpr
+    obtain ⟨picked, hsub, hchosen⟩ := scan_decompose state ordered
+    intro e he
+    have he' : e ∈ picked := by
+      rw [hchosen] at he
+      simpa [state] using he
+    exact (List.mem_filter.mp (hsub.mem he')).2
+  constructor
+  · apply connectedRev_mono
+    intro e he
+    obtain ⟨hs, hp⟩ := List.mem_filter.mp (List.mem_reverse.mp he)
+    exact List.mem_reverse.mpr (List.mem_filter.mpr ⟨kruskal_edge_mem_valid graph hs, hp⟩)
+  · intro hc
+    change ConnectedRev (((scan state (orderedEdges graph)).chosenRev.reverse.filter P).reverse)
+      u v
+    rw [List.filter_reverse, List.reverse_reverse, hw]
+    apply connectedRev_le ((validEdges graph).filter P).reverse _ (connectedRev_equivalence _)
+      _ hc
+    intro e he
+    obtain ⟨he, hp⟩ := List.mem_filter.mp (List.mem_reverse.mp he)
+    have he' : e ∈ orderedEdges graph := (mem_sortEdges_iff _ _).mpr he
+    exact scan_connects_processed (initial_invariant n) ordered e (List.mem_filter.mpr ⟨he', hp⟩)
+
+/-- The simple graph obtained by forgetting edge labels and excluding loops. -/
+public def edgeListGraph {n : Nat} (edges : List (WeightedEdge n)) : SimpleGraph (Fin n) where
+  Adj u v := u ≠ v ∧ ∃ e ∈ edges,
+    (u = e.source ∧ v = e.target) ∨ (u = e.target ∧ v = e.source)
+  symm := ⟨by
+    rintro u v ⟨hne, e, he, hu | hu⟩
+    · exact ⟨hne.symm, e, he, Or.inr ⟨hu.2, hu.1⟩⟩
+    · exact ⟨hne.symm, e, he, Or.inl ⟨hu.2, hu.1⟩⟩⟩
+  loopless := ⟨fun _ h => h.1 rfl⟩
+
+private theorem edgeListGraph_cons {n : Nat} (e : WeightedEdge n)
+    (edges : List (WeightedEdge n)) :
+    edgeListGraph (e :: edges) = edgeListGraph edges ⊔ SimpleGraph.edge e.source e.target := by
+  ext u v
+  rw [SimpleGraph.sup_adj, SimpleGraph.edge_adj]
+  change (_ ∧ ∃ f, _ ∧ _) ↔ (_ ∧ ∃ f, _ ∧ _) ∨ _
+  simp only [List.mem_cons]
+  constructor
+  · rintro ⟨hd, f, rfl | hf, hends⟩
+    · exact Or.inr ⟨hends, hd⟩
+    · exact Or.inl ⟨hd, f, hf, hends⟩
+  · rintro (⟨hd, f, hf, hends⟩ | ⟨hends, hd⟩)
+    · exact ⟨hd, f, Or.inr hf, hends⟩
+    · exact ⟨hd, e, Or.inl rfl, hends⟩
+
+private theorem connectedRev_iff_reachable_edgeListGraph {n : Nat}
+    (edges : List (WeightedEdge n)) (u v : Fin n) :
+    ConnectedRev edges u v ↔ (edgeListGraph edges).Reachable u v := by
+  refine ⟨connectedRev_le edges _ ⟨fun _ => .rfl, fun h => h.symm, fun h k => h.trans k⟩ ?_, ?_⟩
+  · intro e he
+    by_cases h : e.source = e.target
+    · exact h ▸ SimpleGraph.Reachable.rfl
+    · exact (show (edgeListGraph edges).Adj e.source e.target from
+        ⟨h, e, he, Or.inl ⟨rfl, rfl⟩⟩).reachable
+  · rintro ⟨w⟩
+    induction w with
+    | nil => exact connectedRev_refl edges _
+    | @cons a b c hab rest ih =>
+      obtain ⟨_, e, he, hends⟩ := hab
+      have hc := connectedRev_mem edges e he
+      apply (connectedRev_equivalence edges).trans _ ih
+      rcases hends with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+      · exact hc
+      · exact (connectedRev_equivalence edges).symm hc
+
+/-- Edge-list connectivity agrees with reachability in the associated simple graph. -/
+public theorem connected_iff_reachable_edgeListGraph {n : Nat}
+    (edges : List (WeightedEdge n)) (u v : Fin n) :
+    Connected edges u v ↔ (edgeListGraph edges).Reachable u v := by
+  have hp := List.reverse_perm (l := edges)
+  exact (connectedRev_perm hp u v).trans (connectedRev_iff_reachable_edgeListGraph _ _ _)
+
+private theorem isAcyclic_edgeListGraph_of_acyclicRev {n : Nat} {edges : List (WeightedEdge n)}
+    (h : AcyclicRev edges) : (edgeListGraph edges).IsAcyclic := by
+  induction edges with
+  | nil =>
+    have hb : edgeListGraph ([] : List (WeightedEdge n)) = ⊥ := by
+      ext u v
+      change (_ ∧ ∃ e ∈ ([] : List (WeightedEdge n)), _) ↔ False
+      simp
+    rw [hb]
+    exact SimpleGraph.isAcyclic_bot
+  | cons e es ih =>
+    obtain ⟨hsep, hes⟩ := h
+    rw [edgeListGraph_cons]
+    exact (ih hes).sup_edge_of_not_reachable
+      (fun hr => hsep ((connectedRev_iff_reachable_edgeListGraph _ _ _).mpr hr))
+
+/-- The simple graph of Kruskal's selected list is acyclic. -/
+public theorem kruskal_edgeListGraph_isAcyclic {n : Nat} (g : Graph n) :
+    (edgeListGraph (kruskal g)).IsAcyclic := by
+  apply isAcyclic_edgeListGraph_of_acyclicRev
+  exact (acyclicRev_perm (List.reverse_perm (l := kruskal g))).mp (kruskal_acyclic g)
+
+/-- An accepted edge cannot be a loop: its endpoints were in different components when
+it was accepted. -/
+public theorem kruskal_noLoop {n : Nat} (g : Graph n) {e : WeightedEdge n}
+    (he : e ∈ kruskal g) : e.source ≠ e.target := by
+  have hae : AcyclicRev (kruskal g).reverse := kruskal_acyclic g
+  have hn := (acyclicRev_erase hae e (List.mem_reverse.mpr he)).1
+  intro h
+  apply hn
+  rw [h]
+  exact connectedRev_refl _ _
 
 end Cslib.Algorithms.Lean.Kruskal
