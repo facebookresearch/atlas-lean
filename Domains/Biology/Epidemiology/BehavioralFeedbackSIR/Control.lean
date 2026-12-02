@@ -19,8 +19,9 @@ import Mathlib.Tactic.Positivity
 
 For the behavioral-feedback SIR model of `Basic.lean` (M. Alutto, L. Cianfanelli, G. Como and
 F. Fagnani, *Behavioral-feedback SIR epidemic model: analysis and control*, CDC 2025,
-Section 3, Lemmas 3–6), fix a capacity `ȳ ∈ (0, 1)` with `R(1 - ȳ, ȳ) > 1` and let
-`x̄ = f⁻¹(γ (1 + a ȳ))` (`susceptibleAtThreshold b a γ ȳ`), so that `R(x̄, ȳ) = 1`. This file
+Section 3, Lemmas 3–6), fix a capacity `ȳ ∈ (0, 1)` (the argument `ybar`) with
+`R(1 - ȳ, ȳ) > 1` and let `x̄ = f⁻¹(γ (1 + a ȳ))` (`susceptibleAtThreshold b a γ ybar`), so that
+`R(x̄, ȳ) = 1`. This file
 splits the states below the capacity into those whose uncontrolled solution stays below it and
 those whose uncontrolled solution exceeds it.
 

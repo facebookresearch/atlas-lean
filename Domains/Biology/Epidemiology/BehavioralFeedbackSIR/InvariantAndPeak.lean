@@ -44,7 +44,7 @@ namespace Domains.Biology.Epidemiology.BehavioralFeedbackSIR
 variable {b : ℝ → ℝ} {a γ : ℝ}
 
 /-- **Invariant of motion and peak of the behavioral-feedback SIR model.** Let `γ > 0`,
-`a ≥ 0`, and let `b : ℝ → ℝ` be positive, differentiable and monotone on `[0, 1]`; write
+`a ≥ 0`, and let `b : ℝ → ℝ` be positive, differentiable and non-decreasing on `[0, 1]`; write
 `f(x) = x b(x)`, `R = reproductionNumber b a γ`, `ρ = rho b a γ`,
 `g = integratingExponent b a γ`, `ψ = invariant b a γ`, `y_a = peakBound b a γ`,
 `f⁻¹(γ (1 + a y)) = susceptibleAtThreshold b a γ y` and `φ = peakMap b a γ`. Then:
@@ -63,11 +63,11 @@ variable {b : ℝ → ℝ} {a γ : ℝ}
   derivative `(h, k) ↦ e^{-g(x)} ρ(x, y) h + e^{-g(x)} k`, so `ψ_x = e^{-g(x)} ρ(x, y)` and
   `ψ_y = e^{-g(x)}`; and `ψ(x(t), y(t)) = ψ(x(0), y(0))` for all `t ≥ 0` along every solution
   starting in the simplex with `x(0) > 0`.
-* **Peak.** For such a solution with `y(0) > 0`: if `R(x(0), y(0)) ≤ 1`, then `y(t) ≤ y(0)` for
-  all `t ≥ 0`. If `R(x(0), y(0)) > 1`, then for every `y ∈ (0, y_a]` there is exactly one
-  `x ∈ [0, 1]` with `x b(x) = γ (1 + a y)`; `φ` is strictly increasing on `(0, y_a]`, with
-  derivative `φ'(y) = e^{-g(f⁻¹(γ (1 + a y)))}` at every `y ∈ (0, y_a)`; and there is a time
-  `t̂ > 0` with `y(t) ≤ y(t̂)` for all `t ≥ 0`,
+* **Peak.** For every solution starting in the simplex with `y(0) > 0`: if `R(x(0), y(0)) ≤ 1`,
+  then `y(t) ≤ y(0)` for all `t ≥ 0`. If `R(x(0), y(0)) > 1`, then for every `y ∈ (0, y_a]`
+  there is exactly one `x ∈ [0, 1]` with `x b(x) = γ (1 + a y)`; `φ` is strictly increasing on
+  `(0, y_a]`, with derivative `φ'(y) = e^{-g(f⁻¹(γ (1 + a y)))}` at every `y ∈ (0, y_a)`; and
+  there is a time `t̂ > 0` with `y(t) ≤ y(t̂)` for all `t ≥ 0`,
   `y(t̂) = φ⁻¹(ψ(x(0), y(0)))` (`Function.invFunOn φ (Ioc 0 y_a)`) and
   `x(t̂) b(x(t̂)) = γ (1 + a y(t̂))`.
 * **Control.** Let `ȳ ∈ (0, 1)` with `R(1 - ȳ, ȳ) > 1` and `x̄ = f⁻¹(γ (1 + a ȳ))`. Then

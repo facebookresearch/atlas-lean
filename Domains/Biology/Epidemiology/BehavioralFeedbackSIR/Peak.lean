@@ -43,6 +43,7 @@ characterizes the peak through the invariant of motion.
 * `IsSolution.strictAntiOn_infected`, `IsSolution.exists_peak_time`: the unimodality of the
   infected fraction.
 * `strictMonoOn_peakMap`: `φ` is strictly increasing on `(0, y_a]` when `f(1) > γ`.
+* `hasDerivAt_peakMap`: `φ'(y) = e^{-g(f⁻¹(γ (1 + a y)))}` on `(0, y_a)` when `f(1) > γ`.
 * `IsSolution.peak`: the peak value is `φ⁻¹(ψ(x(0), y(0)))` and lies on the curve `R = 1`.
 -/
 
