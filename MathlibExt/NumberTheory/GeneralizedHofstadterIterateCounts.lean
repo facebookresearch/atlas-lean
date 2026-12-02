@@ -43,10 +43,7 @@ open Function hofCount_one_succ_le
 parameter $k$, the first $m$ letters of the length-$n$ prefix form the length-$m$ prefix. -/
 public theorem take_hofPrefix {k m n : ℕ} (h : m ≤ n) :
     (hofPrefix k n).take m = hofPrefix k m := by
-  rw [hofPrefix_eq_map, ← List.map_take, hofPrefix_eq_map]
-  apply List.ext_getElem
-  · simp [Nat.min_eq_left h]
-  · simp
+  rw [hofPrefix_eq_map, ← List.map_take, List.take_range, Nat.min_eq_left h, hofPrefix_eq_map]
 
 /-- **A fixed marked offset gives an iterated Hofstadter count.** Let $k \ge 1$ and let $x_k$ be
 the fixed point starting with $k$ of the substitution $k \mapsto k\,1$, $a \mapsto a+1$ for
@@ -118,7 +115,7 @@ private theorem exists_unique_above_in_block {k j a : ℕ} (ha : 1 ≤ a) (hak :
     (hj : j < k) :
     ∃ b v, (hofTauList k)^[j] [a] = b :: v ∧ j < b ∧ ∀ c ∈ v, ¬ j < c := by
   by_cases h : a + j ≤ k
-  · exact ⟨a + j, [], iterate_before_top j h, by omega, by simp⟩
+  · exact ⟨a + j, [], MetaMathlibExt.iterate_before_top j h, by omega, by simp⟩
   · refine ⟨k, _, iterate_letter hak hj.le (by omega), hj, ?_⟩
     intro c hc
     have hc' := List.mem_range'_1.mp hc
@@ -138,7 +135,7 @@ private theorem no_mark_in_lower_letter_block {k i : ℕ} (hi : i < k) (w : List
     intro b hb
     rcases List.mem_append.mp hb with hb | hb
     · by_cases h : a + i ≤ k
-      · rw [iterate_before_top i h, List.mem_singleton] at hb
+      · rw [MetaMathlibExt.iterate_before_top i h, List.mem_singleton] at hb
         omega
       · rw [iterate_letter ha.2.le hi.le (by omega)] at hb
         rcases List.mem_cons.mp hb with rfl | hb
