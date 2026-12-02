@@ -14,7 +14,7 @@ import MathlibExt.Combinatorics.Words.DumontThomasRightNumeration
 import Mathlib.Order.Filter.AtTopBot.Basic
 
 /-!
-# Automaticity of two-sided substitution-periodic words
+# Reading two-sided periodic points with the seed automaton
 
 For a substitution and a two-sided periodic point with growing left and right seeds and least
 period `p`, every integer has a Dumont–Thomas complement representation. For every such
@@ -109,7 +109,8 @@ private theorem exists_rep_neg {A : Type*} {η : A → List A} {u : ℤ → A} {
   change IsDumontThomasRep η u p (((dtWord η s k).length : ℤ) - L) _ at hvalue
   rwa [heq] at hvalue
 
-/-- **Two-sided periodic points are automatic.** Let $\eta$ be a substitution on an alphabet
+/-- **Two-sided periodic points are read by their seed automaton.**
+Let $\eta$ be a substitution on an alphabet
 $A$, and let $u : \mathbb{Z} \to A$ be a two-sided periodic point of $\eta$ whose least period
 is $p$ and whose seed letters $u_{-1}$ and $u_0$ are growing ($|\eta^k(u_{-1})| \to \infty$
 and $|\eta^k(u_0)| \to \infty$ as $k \to \infty$). Let $\mathcal{A}_{\eta,s}$ be the automaton
