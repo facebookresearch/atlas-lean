@@ -19,11 +19,17 @@ import Mathlib.RingTheory.Ideal.BigOperators
 /-!
 # Deep congruences for Newton power sums
 
-Newton's recurrence identifies the positive power sums with the coefficients of the negative
-logarithmic derivative of the signed coefficient series, multiplied by the variable. For the
-quotient of two such series the positive coefficients through degree `N` belong to the ideal.
-Multiplication by successive Euler factors kills these coefficients in order. Each factor's
-contribution in degree `N` belongs to `N` times the ideal by the divided-power property.
+For a monic polynomial `P`, let `F` be its signed coefficient series, with constant term one.
+Newton's recurrence identifies the coefficient of degree `n ≥ 1` in `-X F'/F` with the `n`th
+power sum of `P`.
+
+Suppose `P` and `Q` are monic and their elementary symmetric coefficients agree modulo a
+divided-power ideal `I` in degrees `1` through `N`, where `N ≥ 1`. Then the quotient of the
+signed coefficient series of `Q` by that of `P` has constant term one and coefficients in `I`
+in degrees `1` through `N`. Multiplication by successive factors `1 - a X^k`, with `a ∈ I`,
+clears these coefficients in order. For each such factor `E`, the divided-power property puts the
+coefficient of degree `N` in `X E'/E` in `N` times `I`. Adding the contributions gives the same
+congruence for the difference of the `N`th power sums.
 -/
 
 namespace MetaMathlibExt
