@@ -8,3 +8,4 @@ A pangenome graph stores many haplotypes as walks in a bidirected graph. Choosin
 - [Metagenomics, pan-genomes and variant calling](metagenomics-pan-genomes-and-variant-calling/README.md)
 - [Sequence-to-graph alignment](sequence-to-graph-alignment/README.md)
 - [Haplotype likelihoods on variation graphs](haplotype-likelihoods-on-variation-graphs/README.md)
+- [Axiomatic string-graph representations of pangenomes](axiomatic-string-graph-representations-of-pangenomes/README.md)
