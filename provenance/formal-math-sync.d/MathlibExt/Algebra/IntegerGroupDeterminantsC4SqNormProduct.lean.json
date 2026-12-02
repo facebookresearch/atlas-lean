@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Algebra/IntegerGroupDeterminantsC4SqNormProduct.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "079aa860a4a25696fd6e1b7350264aaaca07aefd10c04cf283f8f436d06d52ff", "rationale": "Moved from WantedExt/Algebra/IntegerGroupDeterminantsC4SqWanted.lean when the two Gaussian norm product formulas were proved, preserving the declaration name and statement. Also: Prove the two Gaussian norm formulas as differences of squares and move the declaration here unchanged. Also: Move and prove Lemma 16 with its statement and docstring intact."}
-  ]
-}

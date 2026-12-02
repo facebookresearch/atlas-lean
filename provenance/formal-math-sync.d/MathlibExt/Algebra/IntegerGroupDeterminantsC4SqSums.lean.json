@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Algebra/IntegerGroupDeterminantsC4SqSums.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c8063e18af6d1aef21d2449115ca9d15d2e46a90dcfd1da00d5fa37e613a4f5e", "rationale": "Moved from WantedExt/Algebra/IntegerGroupDeterminantsC4SqWanted.lean when the wanted statement was proved; same names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Algebra/IntegerGroupDeterminantsC4SqWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Expose the row-sum and difference computations used in the norm valuation proof. Also: Keep the public computation rewrites without separate graph pages for the defining formulas."}
-  ]
-}
