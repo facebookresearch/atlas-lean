@@ -24,6 +24,7 @@ namespace DomainsTest.Biology.StatisticalGenetics.MaxCredibleAlleleFrequency
 
 open Finset ProbabilityTheory
 open MathlibExt.Biology.PopulationGenetics.HardyWeinberg
+open WantedExt.Biology.StatisticalGenetics.BernsteinABOWanted (carrierProb)
 open WantedExt.Biology.StatisticalGenetics.RischRecurrenceWanted (prevalence)
 open Domains.Biology.StatisticalGenetics.MaxCredibleAlleleFrequency
 
@@ -74,13 +75,13 @@ example : (gamete het true).toReal = 1 / 2 := by
 example : ∑ g ∈ univ.filter (fun g : Bool × Bool => g.1 = true ∨ g.2 = true),
     (offspring het g).toReal = 3 / 4 := by
   rw [sum_offspring_toReal_carriers, gamete_het]
-  norm_num [ENNReal.toReal_inv]
+  norm_num [carrierProb, ENNReal.toReal_inv]
 
 /-- With every carrier affected and nobody else, the prevalence is `π = 3/4`, all cases are
 attributable to `true` (`A = 1`) and the penetrance is `φ = 1`. The hypotheses of the dominant
 model hold, but the allele frequency `1/2` exceeds `q_max = π · A / (2 · φ) = 3/8`: the bound
 `q ≤ q_max` holds only to first order in `q`. The carrier-frequency bound
-`1 - (1 - q)² ≤ 2 · q_max` holds, with equality. -/
+`carrierProb q ≤ 2 · q_max` holds, with equality. -/
 example :
     prevalence (fun g => (offspring het g).toReal) carrierPenetrance ≤ 3 / 4 ∧
     ∑ g ∈ univ.filter (fun g : Bool × Bool => g.1 = true ∨ g.2 = true),
@@ -91,9 +92,31 @@ example :
       ∑ g ∈ univ.filter (fun g : Bool × Bool => g.1 = true ∨ g.2 = true),
         (offspring het g).toReal * carrierPenetrance g ∧
     maxCredibleAFDominant (3 / 4) 1 1 < (gamete het true).toReal ∧
-    1 - (1 - (gamete het true).toReal) ^ 2 = 2 * maxCredibleAFDominant (3 / 4) 1 1 := by
+    carrierProb (gamete het true).toReal = 2 * maxCredibleAFDominant (3 / 4) 1 1 := by
   simp only [prevalence, Finset.sum_filter, Fintype.sum_prod_type, Fintype.sum_bool,
-    offspring_het, gamete_het, maxCredibleAFDominant, carrierPenetrance]
+    offspring_het, gamete_het, maxCredibleAFDominant, carrierPenetrance, carrierProb]
+  norm_num [ENNReal.toReal_inv]
+
+/-- Being affected exactly when homozygous for `true`. -/
+abbrev homPenetrance (g : Bool × Bool) : ℝ := if g = (true, true) then 1 else 0
+
+/-- The recessive bound is attained: with `S = {true}` and the homozygotes `(true, true)`
+affected, the prevalence is `π = 1/4`, all cases are due to the gene (`G = 1`), the penetrance
+is `φ = 1` and `true` is all of the gene's pathogenic alleles (`A = 1`); the allele frequency
+`1/2` equals `A · √(π · G / φ)`. -/
+example :
+    prevalence (fun g => (offspring het g).toReal) homPenetrance ≤ 1 / 4 ∧
+    ∑ g ∈ ({true} : Finset Bool) ×ˢ {true}, (offspring het g).toReal * homPenetrance g ≤
+      1 * prevalence (fun g => (offspring het g).toReal) homPenetrance ∧
+    1 * ∑ g ∈ ({true} : Finset Bool) ×ˢ {true}, (offspring het g).toReal ≤
+      ∑ g ∈ ({true} : Finset Bool) ×ˢ {true}, (offspring het g).toReal * homPenetrance g ∧
+    (gamete het true).toReal ≤ 1 * ∑ a ∈ ({true} : Finset Bool), (gamete het a).toReal ∧
+    (gamete het true).toReal = maxCredibleAFRecessive (1 / 4) 1 1 1 := by
+  have hs : Real.sqrt (1 / 4 * 1 / 1) = 1 / 2 := by
+    rw [show (1 / 4 : ℝ) * 1 / 1 = (1 / 2) ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+  simp only [prevalence, Fintype.sum_prod_type, Fintype.sum_bool,
+    Finset.singleton_product_singleton, Finset.sum_singleton, offspring_het, gamete_het,
+    maxCredibleAFRecessive, homPenetrance, hs]
   norm_num [ENNReal.toReal_inv]
 
 /-! ### Maximum tolerated counts -/
