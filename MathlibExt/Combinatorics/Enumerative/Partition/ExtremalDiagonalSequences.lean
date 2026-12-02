@@ -62,6 +62,13 @@ allowing the zero row just after the last part.
 For two partitions of the same size, conjugation reverses the order of their prefix sums.
 The row and column prefixes count cells in two strips sharing a rectangle.
 
+In each diagonal class the maximal partition majorizes every member, and every member
+majorizes the minimal partition. On each diagonal the rows that contain a cell of the
+maximal partition form an initial segment because its parts strictly decrease. Every member
+has the same number of cells on that diagonal, so none has more in the first `k` rows.
+Summing over diagonals gives the upper bound. Conjugation preserves diagonal counts and
+reverses majorization, giving the lower bound.
+
 For any partition of a natural number, including the empty partition of zero, the sum of
 the squared row and column lengths is a weighted sum of the diagonal cell counts. In
 particular it is constant on each diagonal class.
@@ -72,7 +79,8 @@ particular it is constant on each diagonal class.
   (2025), Article A60, pp. 1–17. Corollary 3 (p. 5), Proposition 8 (p. 10), Theorem 1 (p. 12),
   and Corollary 6 (1)–(2) (pp. 12–13) and (5) (p. 13). The distinct-parts representative
   corresponds to Proposition 1 (pp. 4–5) and gives the count in Corollary 2 (p. 5).
-  The formula for the sum of squares is Proposition 4 (p. 7).
+  The formula for the sum of squares is Proposition 4 (p. 7), and the majorization bounds
+  are Proposition 5 (p. 7).
 * The proof of Proposition 5 (p. 7) of Neubauer and Vargas cites the conjugation rule from
   Albert W. Marshall, Ingram Olkin, and Barry C. Arnold, *Inequalities: Theory of Majorization
   and Its Applications*, 2nd ed., Springer Series in Statistics, Springer, New York, 2011,
@@ -2044,6 +2052,49 @@ private theorem rowLen_eq_getD_sort_parts {n : ℕ} (p : Nat.Partition n) (i : �
     (ofPartition p).rowLen i = (p.parts.sort (· ≥ ·)).getD i 0 :=
   rowLen_ofRowLens_getD _ i
 
+private theorem ofPartition_conjugate_eq_transpose {n : ℕ} (r : Nat.Partition n) :
+    ofPartition r.conjugate = (ofPartition r).transpose :=
+  ofPartition_toPartition _
+
+private theorem parts_conjugate_eq_conjugateParts {n : ℕ} (r : Nat.Partition n) :
+    r.conjugate.parts = conjugateParts r.parts := by
+  rw [← coe_rowLens r.conjugate, ofPartition_conjugate_eq_transpose,
+    ← sort_conjugateParts_eq_rowLens_transpose, Multiset.sort_eq]
+
+private theorem diagonalSequence_parts_conjugate {n : ℕ} (r : Nat.Partition n) :
+    diagonalSequence r.conjugate.parts = diagonalSequence r.parts := by
+  rw [parts_conjugate_eq_conjugateParts, ← diagonal_conjugate]
+
+-- Realize the maximal list at the size of any partition in its diagonal class.
+private theorem exists_diagonalMaxRepresentative {n : ℕ} (p : Nat.Partition n)
+    (q : ℕ) (s : ℕ → ℕ)
+    (hd : diagonalSequence p.parts = diagonalOfList (diagonalNormalForm q s)) :
+    ∃ γ : Nat.Partition n, γ.parts = ↑(diagonalMaxPartition q s) ∧
+      γ.parts.sort (· ≥ ·) = diagonalMaxPartition q s ∧
+      diagonalSequence γ.parts = diagonalOfList (diagonalNormalForm q s) := by
+  let rows := diagonalMaxPartition q s
+  have hpos : ∀ x ∈ rows, 0 < x := diagonalMaxPartition_pos q s
+  have hsorted : rows.SortedGT := diagonalMaxPartition_sortedGT q s
+  let β := Nat.Partition.ofMultiset (rows : Multiset ℕ)
+  have hβ : β.parts = (rows : Multiset ℕ) := by
+    rw [Nat.Partition.ofMultiset_parts]
+    exact Multiset.filter_eq_self.mpr fun x hx => (hpos x hx).ne'
+  have hdβ : diagonalSequence β.parts = diagonalOfList (diagonalNormalForm q s) := by
+    rw [hβ]
+    exact diagonal_max q s
+  have hsize := size_eq_of_diagonalSequence_eq p β (hd.trans hdβ.symm)
+  let γ : Nat.Partition n := ⟨β.parts, β.parts_pos, β.parts_sum.trans hsize.symm⟩
+  refine ⟨γ, hβ, ?_, hdβ⟩
+  change β.parts.sort (· ≥ ·) = rows
+  rw [hβ]
+  exact List.mergeSort_eq_self _ (hsorted.pairwise.imp fun h => h.le)
+
+private theorem sort_parts_conjugate_of_diagonalMax {n : ℕ} (r : Nat.Partition n)
+    (q : ℕ) (s : ℕ → ℕ) (h : r.parts = ↑(diagonalMaxPartition q s)) :
+    r.conjugate.parts.sort (· ≥ ·) = diagonalMinPartition q s := by
+  rw [parts_conjugate_eq_conjugateParts, h, conjugateParts_diagonalMaxPartition]
+  exact List.mergeSort_eq_self _ (sortedGE_blocks q (fun k => s k + 1)).pairwise
+
 /-- **Repeated parts and large gaps in a diagonal class.** Let $q \ge 0$ and
 $s_1, \dots, s_q \ge 0$ be natural numbers, write $v^{(m)}$ for $m$ copies of $v$, and let
 $\bar\alpha$ and $\underline\alpha$ be the partitions with parts
@@ -2067,30 +2118,19 @@ public theorem exists_eq_succ_of_ne_diagonalMaxPartition {n : ℕ} (p : Nat.Part
       ∃ i, i < p.parts.card ∧
         (p.parts.sort (· ≥ ·)).getD (i + 1) 0 + 1 < (p.parts.sort (· ≥ ·)).getD i 0) := by
   let rows := diagonalMaxPartition q s
-  have hpos : ∀ x ∈ rows, 0 < x := diagonalMaxPartition_pos q s
   have hsorted : rows.SortedGT := diagonalMaxPartition_sortedGT q s
-  let β := Nat.Partition.ofMultiset (rows : Multiset ℕ)
-  have hβ : β.parts = (rows : Multiset ℕ) := by
-    rw [Nat.Partition.ofMultiset_parts]
-    exact Multiset.filter_eq_self.mpr fun x hx => (hpos x hx).ne'
-  have hdβ : diagonalSequence β.parts = diagonalOfList (diagonalNormalForm q s) := by
-    rw [hβ]
-    exact diagonal_max q s
-  -- The explicit descending representative is in the same class, including at size zero.
+  obtain ⟨γ, hγ, hγsort, hdγ⟩ := exists_diagonalMaxRepresentative p q s hd
   have hmax {r : Nat.Partition n}
       (hr : diagonalSequence r.parts = diagonalOfList (diagonalNormalForm q s))
       (hn : r.parts.Nodup) : r.parts.sort (· ≥ ·) = rows := by
-    have hsize := size_eq_of_diagonalSequence_eq r β (hr.trans hdβ.symm)
-    let γ : Nat.Partition n := ⟨β.parts, β.parts_pos, β.parts_sum.trans hsize.symm⟩
-    have hγ : γ ∈ diagonalClass r := mem_diagonalClass_iff.mpr (hdβ.trans hr.symm)
+    have hmem : γ ∈ diagonalClass r := mem_diagonalClass_iff.mpr (hdγ.trans hr.symm)
     have hnγ : γ.parts.Nodup := by
-      change β.parts.Nodup
-      rw [hβ, Multiset.coe_nodup]
+      rw [hγ, Multiset.coe_nodup]
       exact (List.sortedGT_iff_nodup_and_sortedGE.mp hsorted).1
     obtain ⟨u, _, hu⟩ := existsUnique_distinct_in_diagonalClass r
-    have he : r = γ := (hu r ⟨mem_diagonalClass_self r, hn⟩).trans (hu γ ⟨hγ, hnγ⟩).symm
-    rw [he, show γ.parts = β.parts from rfl, hβ]
-    exact List.mergeSort_eq_self _ (hsorted.pairwise.imp fun h => h.le)
+    have he : r = γ := (hu r ⟨mem_diagonalClass_self r, hn⟩).trans (hu γ ⟨hmem, hnγ⟩).symm
+    rw [he]
+    exact hγsort
   have hrepeat {r : Nat.Partition n}
       (hr : diagonalSequence r.parts = diagonalOfList (diagonalNormalForm q s))
       (hne : r.parts.sort (· ≥ ·) ≠ rows) : ∃ i, i + 1 < r.parts.card ∧
@@ -2110,27 +2150,20 @@ public theorem exists_eq_succ_of_ne_diagonalMaxPartition {n : ℕ} (p : Nat.Part
     rwa [Multiset.sort_eq] at hn
   refine ⟨hrepeat hd, ?_⟩
   intro hne
-  have hshape (r : Nat.Partition n) : ofPartition r.conjugate = (ofPartition r).transpose :=
-    ofPartition_toPartition _
-  have hconj (r : Nat.Partition n) : r.conjugate.parts = conjugateParts r.parts := by
-    rw [← coe_rowLens r.conjugate, hshape, ← sort_conjugateParts_eq_rowLens_transpose,
-      Multiset.sort_eq]
-  have hd' : diagonalSequence p.conjugate.parts = diagonalOfList (diagonalNormalForm q s) := by
-    rw [hconj, ← diagonal_conjugate, hd]
   have hne' : p.conjugate.parts.sort (· ≥ ·) ≠ rows := by
     intro he
     apply hne
     have hp' : p.conjugate.parts = (rows : Multiset ℕ) := by
       rw [← Multiset.sort_eq p.conjugate.parts (· ≥ ·), he]
-    rw [← Nat.Partition.conjugate_conjugate p, hconj, hp', conjugateParts_diagonalMaxPartition]
-    exact List.mergeSort_eq_self _ (sortedGE_blocks q (fun k => s k + 1)).pairwise
-  obtain ⟨j, hj, he⟩ := hrepeat hd' hne'
-  rw [← rowLen_eq_getD_sort_parts, ← rowLen_eq_getD_sort_parts, hshape,
-    rowLen_transpose, rowLen_transpose] at he
+    rw [← Nat.Partition.conjugate_conjugate p]
+    exact sort_parts_conjugate_of_diagonalMax p.conjugate q s hp'
+  obtain ⟨j, hj, he⟩ := hrepeat ((diagonalSequence_parts_conjugate p).trans hd) hne'
+  rw [← rowLen_eq_getD_sort_parts, ← rowLen_eq_getD_sort_parts,
+    ofPartition_conjugate_eq_transpose p, rowLen_transpose, rowLen_transpose] at he
   let μ := ofPartition p
   have hjpos : 0 < μ.colLen (j + 1) := by
     have hcell : (j + 1, 0) ∈ μ.transpose := mem_iff_lt_colLen.mpr (by
-      rw [← hshape, colLen_zero_eq_card_parts]
+      rw [← ofPartition_conjugate_eq_transpose p, colLen_zero_eq_card_parts]
       exact hj)
     simpa only [rowLen_transpose] using mem_iff_lt_rowLen.mp hcell
   obtain ⟨i, hi⟩ := Nat.exists_eq_succ_of_ne_zero hjpos.ne'
@@ -2297,7 +2330,7 @@ private theorem card_cut_le_of_initial {A B : Finset ℕ} (hc : A.card = B.card)
     exact card_le_card fun i hi => mem_range.mpr (mem_filter.mp hi).2
 
 private def diagRows (l : List ℕ) (d : ℕ) : Finset ℕ :=
-  (range (d+1)).filter fun i => d < l.getD i 0 + i
+  (range (d + 1)).filter fun i => d < l.getD i 0 + i
 
 private theorem sum_take_getD (a : List ℕ) (k : ℕ) :
     (a.take k).sum = ∑ i ∈ range k, a.getD i 0 := by
@@ -2371,7 +2404,7 @@ private theorem diagRows_initial {a : List ℕ} (ha : a.SortedGT) (d : ℕ)
   omega
 
 private theorem diagRows_card {n : ℕ} (p : Nat.Partition n) (d : ℕ) :
-    (diagRows (p.parts.sort (· ≥ ·)) d).card = diagonalSequence p.parts (d+1) := by
+    (diagRows (p.parts.sort (· ≥ ·)) d).card = diagonalSequence p.parts (d + 1) := by
   rw [diagonalSequence_eq]
   simp only [diagRows, rowLen_eq_getD_sort_parts, Nat.succ_le_iff]
 
@@ -2411,43 +2444,23 @@ public theorem diagonalMaxPartition_majorizes_majorizes_min {n : ℕ}
     PartitionMajorizes (diagonalMaxPartition q s) (p.parts.sort (· ≥ ·)) ∧
       PartitionMajorizes (p.parts.sort (· ≥ ·)) (diagonalMinPartition q s) := by
   let rows := diagonalMaxPartition q s
-  have hpos : ∀ x ∈ rows, 0 < x := diagonalMaxPartition_pos q s
   have hsorted : rows.SortedGT := diagonalMaxPartition_sortedGT q s
-  let β := Nat.Partition.ofMultiset (rows : Multiset ℕ)
-  have hβ : β.parts = (rows : Multiset ℕ) := by
-    rw [Nat.Partition.ofMultiset_parts]
-    exact Multiset.filter_eq_self.mpr fun x hx => (hpos x hx).ne'
-  have hdβ : diagonalSequence β.parts = diagonalOfList (diagonalNormalForm q s) := by
-    rw [hβ]; exact diagonal_max q s
-  have hsize := size_eq_of_diagonalSequence_eq p β (hd.trans hdβ.symm)
-  let γ : Nat.Partition n := ⟨β.parts, β.parts_pos, β.parts_sum.trans hsize.symm⟩
-  have hγ : γ.parts = (rows : Multiset ℕ) := hβ
-  have hdγ : diagonalSequence γ.parts = diagonalOfList (diagonalNormalForm q s) := hdβ
-  have hγsort : γ.parts.sort (· ≥ ·) = rows := by
-    rw [hγ]; exact List.mergeSort_eq_self _ (hsorted.pairwise.imp fun h => h.le)
+  obtain ⟨γ, hγ, hγsort, hdγ⟩ := exists_diagonalMaxRepresentative p q s hd
   have hmax (r : Nat.Partition n)
       (hr : diagonalSequence r.parts = diagonalOfList (diagonalNormalForm q s)) :
       PartitionMajorizes rows (r.parts.sort (· ≥ ·)) := by
     apply majorizes_of_diagRows hsorted
     intro d
     calc
-      _ = diagonalSequence r.parts (d+1) := diagRows_card r d
-      _ = diagonalSequence γ.parts (d+1) := congrFun (hr.trans hdγ.symm) _
+      _ = diagonalSequence r.parts (d + 1) := diagRows_card r d
+      _ = diagonalSequence γ.parts (d + 1) := congrFun (hr.trans hdγ.symm) _
       _ = _ := by simpa only [hγsort] using (diagRows_card γ d).symm
-  have hshape (r : Nat.Partition n) : ofPartition r.conjugate = (ofPartition r).transpose :=
-    ofPartition_toPartition _
-  have hconj (r : Nat.Partition n) : r.conjugate.parts = conjugateParts r.parts := by
-    rw [← coe_rowLens r.conjugate, hshape, ← sort_conjugateParts_eq_rowLens_transpose,
-      Multiset.sort_eq]
-  have hd' : diagonalSequence p.conjugate.parts = diagonalOfList (diagonalNormalForm q s) := by
-    rw [hconj, ← diagonal_conjugate, hd]
-  have hmin : γ.conjugate.parts.sort (· ≥ ·) = diagonalMinPartition q s := by
-    rw [hconj, hγ, conjugateParts_diagonalMaxPartition]
-    exact List.mergeSort_eq_self _ (sortedGE_blocks q (fun k => s k + 1)).pairwise
+  have hmin := sort_parts_conjugate_of_diagonalMax γ q s hγ
   refine ⟨hmax p hd, ?_⟩
   rw [← hmin, partitionMajorizes_iff_conjugate]
-  rw [← hconj γ.conjugate, Nat.Partition.conjugate_conjugate, hγsort, ← hconj p]
-  exact hmax p.conjugate hd'
+  rw [← parts_conjugate_eq_conjugateParts γ.conjugate, Nat.Partition.conjugate_conjugate,
+    hγsort, ← parts_conjugate_eq_conjugateParts p]
+  exact hmax p.conjugate ((diagonalSequence_parts_conjugate p).trans hd)
 
 end MetaMathlibExt
 
