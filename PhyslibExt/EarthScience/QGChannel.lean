@@ -75,7 +75,8 @@ def PeriodicSeam (I : Set ℝ) (Lx Ly : ℝ) (ψ : Field) : Prop :=
   ∀ t ∈ I, ∀ y ∈ Icc 0 Ly, ∀ j : ℕ, j ≤ 3 →
     iteratedFDeriv ℝ j (joint ψ) (t, 0, y) = iteratedFDeriv ℝ j (joint ψ) (t, Lx, y)
 
-/-- The streamfunction is zero along both meridional walls at every time in `I`. -/
+/-- The streamfunction is zero on the southern wall (`y = 0`) and the northern wall (`y = Ly`)
+at every time in `I`. -/
 def ZeroWalls (I : Set ℝ) (Lx Ly : ℝ) (ψ : Field) : Prop :=
   ∀ t ∈ I, ∀ x ∈ Icc 0 Lx, ψ t x 0 = 0 ∧ ψ t x Ly = 0
 
