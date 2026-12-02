@@ -103,7 +103,7 @@ theorem bernoulliLikelihood_eq_pow {n : ℕ} (x : Fin n → Bool) (θ : ℝ) :
         (1 - θ) ^ (n - (Finset.univ.filter (fun i => x i = true)).card) := by
         rw [h1, h2, hcard]
 
-/-- All successes: the sample proportion is `1`. -/
+/-- For `0 < n`, all successes give sample proportion `1`. -/
 theorem sampleProportion_eq_one_of_all_true {n : ℕ} (x : Fin n → Bool)
     (hn : 0 < n) (hx : ∀ i, x i = true) : sampleProportion x = 1 := by
   unfold sampleProportion

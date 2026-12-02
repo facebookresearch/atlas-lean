@@ -155,8 +155,8 @@ private theorem height_le_height_of_isUnramifiedAt [IsNoetherianRing R] [IsNoeth
 end Algebra.IsUnramifiedAt.DimensionAux
 
 open Algebra.IsUnramifiedAt.DimensionAux in
-/-- If `S` is unramified over a normal Noetherian domain `R` at `q` and
-`dim R_{q ∩ R} ≤ dim S_q`, then `S` is étale at `q` and `S_q` is `R`-flat. -/
+/-- If `S` is an algebra of finite type over a normal Noetherian domain `R`, unramified over `R`
+at a prime `q`, and `dim R_{q ∩ R} ≤ dim S_q`, then `S` is étale at `q` and `S_q` is `R`-flat. -/
 public theorem Algebra.IsUnramifiedAt.isEtaleAt_of_ringKrullDim_le
     (R : Type u) [CommRing R] [IsDomain R] [IsNoetherianRing R] [IsIntegrallyClosed R]
     (S : Type v) [CommRing S] [Algebra R S] [Algebra.FiniteType R S]
