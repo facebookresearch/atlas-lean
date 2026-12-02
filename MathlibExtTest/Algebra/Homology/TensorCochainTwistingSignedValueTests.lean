@@ -32,8 +32,18 @@ open scoped TensorProduct
 
 namespace TensorCochainTwistingSignedValueTests
 
+private abbrev zRing : Ring ℤ := (inferInstanceAs (CommRing ℤ)).toRing
+private abbrev zCommSemiring : CommSemiring ℤ :=
+  (inferInstanceAs (CommRing ℤ)).toCommSemiring
+private abbrev zSemiring : Semiring ℤ :=
+  (inferInstanceAs (CommRing ℤ)).toCommSemiring.toSemiring
+attribute [local instance] zRing zCommSemiring zSemiring
+
 private abbrev V := ModuleCat.of ℤ ℤ
 private abbrev M := ModuleCat.{0} ℤ
+
+private abbrev zLinear : CategoryTheory.Linear ℤ M := ModuleCat.instLinear
+attribute [local instance] zLinear
 private abbrev G := GradedObject ℤ M
 private abbrev H := CochainComplex M ℤ
 
@@ -65,7 +75,7 @@ local instance : ∀ W X Y Z : G, GradedObject.HasTensor₄ObjExt W X Y Z := by
   intros
   infer_instance
 
-private def K : H where
+private abbrev K : H where
   X _ := V
   d _ _ := 0
   shape _ _ _ := rfl
@@ -73,7 +83,7 @@ private def K : H where
 
 private def scale (a : ℤ) : V ⟶ V := a • 𝟙 V
 
-private def step (a n : ℤ) : HomComplex.Cochain K K n :=
+private abbrev step (a n : ℤ) : HomComplex.Cochain K K n :=
   HomComplex.Cochain.mk (fun _ _ _ => scale a)
 
 private lemma step_comp_one (a m n : ℤ) :
@@ -82,7 +92,8 @@ private lemma step_comp_one (a m n : ℤ) :
   intro p q h
   rw [HomComplex.Cochain.comp_v (step a m) (step 1 n) rfl
     p (p + m) q rfl (by omega)]
-  simp only [step, HomComplex.Cochain.mk_v, scale, one_smul, Category.comp_id]
+  simp only [step, HomComplex.Cochain.mk_v, HomComplex.Cochain.mk,
+    HomComplex.Cochain.v, scale, one_smul, Category.comp_id]
 
 private lemma homId_comp_step (a n : ℤ) :
     (HomComplex.Cochain.ofHom (𝟙 K)).comp (step a n) (zero_add n) = step a n := by
@@ -112,14 +123,16 @@ private lemma tensor_step_ι (a b m n i j r s : ℤ) (hij : i + j = r)
       (n * i).negOnePow • ((scale a ⊗ₘ scale b) ≫
         HomologicalComplex.ιTensorObj K K (i + m) (j + n) s (by omega)) := by
   rw [HomComplex.Cochain.tensor_v, HomologicalComplex.ι_mapBifunctorDesc]
-  simp only [step, HomComplex.Cochain.mk_v, Linear.units_smul_comp]
+  simp only [step, HomComplex.Cochain.mk_v, HomComplex.Cochain.mk,
+    HomComplex.Cochain.v, Linear.units_smul_comp]
 
 private lemma first_ι :
     i₀₀ ≫ first.v 0 1 rfl = (scale 2 ⊗ₘ 𝟙 V) ≫ i₁₀ := by
   rw [HomComplex.Cochain.tensorRightId_v, HomComplex.Cochain.tensor_v,
     HomologicalComplex.ι_mapBifunctorDesc]
-  simp only [step, HomComplex.Cochain.mk_v, HomComplex.Cochain.ofHom_v,
-    HomologicalComplex.id_f, zero_mul, Int.negOnePow_zero, one_smul, zero_add]
+  simp only [step, HomComplex.Cochain.mk_v, HomComplex.Cochain.mk,
+    HomComplex.Cochain.v, HomComplex.Cochain.ofHom_v,
+    HomologicalComplex.id_f, zero_mul, mul_zero, Int.negOnePow_zero, one_smul, zero_add]
 
 private lemma second_ι :
     i₁₀ ≫ second.v 1 2 rfl = -((𝟙 V ⊗ₘ scale 3) ≫ i₁₁) := by
@@ -143,7 +156,7 @@ private lemma direct_ι :
     i₀₀ ≫ direct.v 0 2 rfl = (scale 2 ⊗ₘ scale 3) ≫ i₁₁ := by
   dsimp only [direct]
   rw [step_comp_one, homId_comp_step]
-  simpa only [zero_mul, Int.negOnePow_zero, one_smul, zero_add] using
+  simpa only [zero_mul, mul_zero, Int.negOnePow_zero, one_smul, zero_add] using
     tensor_step_ι 2 3 1 1 0 0 0 2 rfl rfl
 
 private def multiply : V ⊗ V ⟶ V :=
@@ -155,14 +168,13 @@ private def detector : T.X 2 ⟶ V :=
     (fun i j _ => if i = 1 ∧ j = 1 then multiply else 0)
 
 private lemma detector_ι : i₁₁ ≫ detector = multiply := by
-  rw [detector, HomologicalComplex.ι_mapBifunctorDesc]
-  simp
+  simp only [detector, HomologicalComplex.ι_mapBifunctorDesc, if_pos ⟨rfl, rfl⟩]
 
 private lemma tensor_value (a b : ℤ) :
     ((scale a ⊗ₘ scale b) ≫ multiply).hom ((1 : ℤ) ⊗ₜ[ℤ] (1 : ℤ)) = a * b := by
   change multiply.hom ((scale a ⊗ₘ scale b) ((1 : ℤ) ⊗ₜ[ℤ] (1 : ℤ))) = a * b
   rw [ModuleCat.MonoidalCategory.tensorHom_tmul]
-  simp [scale, multiply]
+  simp [scale, multiply, TensorProduct.lid_tmul]
 
 private def input : T.X 0 := i₀₀.hom ((1 : ℤ) ⊗ₜ[ℤ] (1 : ℤ))
 private def oddInput : T.X 1 := i₁₀.hom ((2 : ℤ) ⊗ₜ[ℤ] (1 : ℤ))
@@ -197,7 +209,9 @@ private lemma odd_value : oddProbe = -6 := by
   have hv := ConcreteCategory.congr_hom hc ((2 : ℤ) ⊗ₜ[ℤ] (1 : ℤ))
   simp only [ConcreteCategory.comp_apply, ModuleCat.hom_neg, LinearMap.neg_apply] at hv
   change oddProbe = -multiply.hom ((𝟙 V ⊗ₘ scale 3) ((2 : ℤ) ⊗ₜ[ℤ] (1 : ℤ))) at hv
-  exact hv.trans (by rw [ModuleCat.MonoidalCategory.tensorHom_tmul]; norm_num [scale, multiply])
+  exact hv.trans (by
+    rw [ModuleCat.MonoidalCategory.tensorHom_tmul]
+    norm_num [scale, multiply, TensorProduct.lid_tmul])
 
 example : probe successive = -6 ∧ probe direct = 6 := ⟨successive_value, direct_value⟩
 

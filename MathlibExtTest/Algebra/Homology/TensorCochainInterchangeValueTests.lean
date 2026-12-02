@@ -29,10 +29,20 @@ open scoped TensorProduct
 
 namespace TensorCochainInterchangeValueTests
 
+private abbrev qRing : Ring ℚ := (inferInstanceAs (CommRing ℚ)).toRing
+private abbrev qCommSemiring : CommSemiring ℚ :=
+  (inferInstanceAs (CommRing ℚ)).toCommSemiring
+private abbrev qSemiring : Semiring ℚ :=
+  (inferInstanceAs (CommRing ℚ)).toCommSemiring.toSemiring
+attribute [local instance] qRing qCommSemiring qSemiring
+
 private abbrev V := ModuleCat.of ℚ ℚ
 private abbrev M := ModuleCat.{0} ℚ
 
-private def K : CochainComplex M ℤ where
+private abbrev qLinear : CategoryTheory.Linear ℚ M := ModuleCat.instLinear
+attribute [local instance] qLinear
+
+private abbrev K : CochainComplex M ℤ where
   X _ := V
   d _ _ := 0
   shape _ _ _ := rfl
@@ -45,7 +55,7 @@ private instance allTensorPairs :
   intro i
   infer_instance
 
-private def step (n : ℤ) : HomComplex.Cochain K K n :=
+private abbrev step (n : ℤ) : HomComplex.Cochain K K n :=
   HomComplex.Cochain.mk (fun _ _ _ => 𝟙 V)
 
 private lemma step_comp (m n : ℤ) :
@@ -53,7 +63,8 @@ private lemma step_comp (m n : ℤ) :
   apply HomComplex.Cochain.ext
   intro p q h
   rw [HomComplex.Cochain.comp_v (step m) (step n) rfl p (p + m) q rfl (by omega)]
-  simp only [step, HomComplex.Cochain.mk_v, Category.id_comp]
+  simp only [step, HomComplex.Cochain.mk_v, HomComplex.Cochain.mk,
+    HomComplex.Cochain.v, Category.id_comp]
 
 private abbrev T := HomologicalComplex.tensorObj K K
 private abbrev first : HomComplex.Cochain T T 1 :=
@@ -76,11 +87,12 @@ private lemma tensor_step_ι (m n i j r s : ℤ) (hij : i + j = r)
       (n * i).negOnePow •
         HomologicalComplex.ιTensorObj K K (i + m) (j + n) s (by omega) := by
   rw [HomComplex.Cochain.tensor_v, HomologicalComplex.ι_mapBifunctorDesc]
-  simp only [step, HomComplex.Cochain.mk_v, MonoidalCategory.id_tensorHom_id,
+  simp only [step, HomComplex.Cochain.mk_v, HomComplex.Cochain.mk,
+    HomComplex.Cochain.v, MonoidalCategory.id_tensorHom_id,
     Linear.units_smul_comp, Category.id_comp]
 
 private lemma first_ι : i₀₀ ≫ first.v 0 1 rfl = i₁₀ := by
-  simpa only [zero_mul, Int.negOnePow_zero, one_smul, zero_add] using
+  simpa only [zero_mul, mul_zero, Int.negOnePow_zero, one_smul, zero_add] using
     tensor_step_ι 1 0 0 0 0 1 rfl rfl
 
 private lemma second_ι : i₁₀ ≫ second.v 1 2 rfl = -i₁₁ := by
@@ -95,7 +107,7 @@ private lemma successive_ι : i₀₀ ≫ successive.v 0 2 rfl = -i₁₁ := by
 private lemma direct_ι : i₀₀ ≫ direct.v 0 2 rfl = i₁₁ := by
   dsimp only [direct]
   rw [step_comp, step_comp]
-  simpa only [zero_mul, Int.negOnePow_zero, one_smul, zero_add] using
+  simpa only [zero_mul, mul_zero, Int.negOnePow_zero, one_smul, zero_add] using
     tensor_step_ι 1 1 0 0 0 2 rfl rfl
 
 private def multiply : V ⊗ V ⟶ V :=
@@ -107,8 +119,7 @@ private def detector : T.X 2 ⟶ V :=
     (fun i j _ => if i = 1 ∧ j = 1 then multiply else 0)
 
 private lemma detector_ι : i₁₁ ≫ detector = multiply := by
-  rw [detector, HomologicalComplex.ι_mapBifunctorDesc]
-  simp
+  simp only [detector, HomologicalComplex.ι_mapBifunctorDesc, if_pos ⟨rfl, rfl⟩]
 
 private def input : T.X 0 := i₀₀.hom ((1 : ℚ) ⊗ₜ[ℚ] (1 : ℚ))
 private def probe (f : HomComplex.Cochain T T 2) : ℚ :=
@@ -120,7 +131,7 @@ private lemma successive_value : probe successive = -1 := by
   have hv := ConcreteCategory.congr_hom h ((1 : ℚ) ⊗ₜ[ℚ] (1 : ℚ))
   simp only [ConcreteCategory.comp_apply, ModuleCat.hom_neg, LinearMap.neg_apply] at hv
   change probe successive = -multiply.hom ((1 : ℚ) ⊗ₜ[ℚ] (1 : ℚ)) at hv
-  exact hv.trans (by simp [multiply])
+  exact hv.trans (by simp [multiply, TensorProduct.lid_tmul])
 
 private lemma direct_value : probe direct = 1 := by
   have h : (i₀₀ ≫ direct.v 0 2 rfl) ≫ detector = multiply := by
@@ -128,7 +139,7 @@ private lemma direct_value : probe direct = 1 := by
   have hv := ConcreteCategory.congr_hom h ((1 : ℚ) ⊗ₜ[ℚ] (1 : ℚ))
   simp only [ConcreteCategory.comp_apply] at hv
   change probe direct = multiply.hom ((1 : ℚ) ⊗ₜ[ℚ] (1 : ℚ)) at hv
-  exact hv.trans (by simp [multiply])
+  exact hv.trans (by simp [multiply, TensorProduct.lid_tmul])
 
 example : probe successive = -1 ∧ probe direct = 1 := ⟨successive_value, direct_value⟩
 
