@@ -37,15 +37,19 @@ by `w`, and:
   of occurrences of the word (`card_mem_closedBall_eq_card_window`);
 * the point of a word determines the word, its length included (`eq_of_forwardPoint_eq`).
 
-The ball of a letter is inscribed in the ball of radius `r` at the letter's vertex, the ball of a
-two-letter word `ab` is inscribed in the ball of `b` (`closedBall_one_inscribed`,
-`closedBall_two_inscribed`), the balls of distinct letters have disjoint interiors, and they are
-tangent when `(1 - t) * dist (V a) (V b) = 2 * t * r` (`closedBall_one_inter_closedBall_one`).
+The balls of distinct letters have disjoint interiors (`disjoint_interior_closedBall_one`). In a
+strictly convex space (`StrictConvexSpace ℝ E`), the ball of a letter is inscribed in the ball of
+radius `r` at the letter's vertex, the ball of a two-letter word `ab` is inscribed in the ball of
+`b` (`closedBall_one_inscribed`, `closedBall_two_inscribed`), and the balls of `a` and `b` meet in
+exactly one point when `(1 - t) * dist (V a) (V b) = 2 * t * r`
+(`closedBall_one_inter_closedBall_one`).
 
-These are the properties that Z. Sun, S. Pei, R. L. He and S. S.-T. Yau, *A novel numerical
-representation for proteins: three-dimensional chaos game representation and its extended natural
-vector*, Computational and Structural Biotechnology Journal 18 (2020), 1904–1913, Theorem 1,
-state for the twenty vertices of a regular dodecahedron.
+For the twenty vertices of a regular dodecahedron, Z. Sun, S. Pei, R. L. He and S. S.-T. Yau,
+*A novel numerical representation for proteins: three-dimensional chaos game representation and
+its extended natural vector*, Computational and Structural Biotechnology Journal 18 (2020),
+1904–1913, Theorem 1, state these properties for words of one and two letters, except that they
+say that the balls of distinct letters do not meet, and that the point after `n` letters of one
+sequence determines its first `n` letters.
 -/
 
 @[expose] public section
@@ -64,7 +68,15 @@ variable [AddCommGroup E] [Module ℝ E]
 `V : α → E` in a real vector space `E`, a contraction ratio `t` and a seed `x`, the point reached by
 reading a word `s` of length `n` from left to right: `x` for the empty word, and
 `(1 - t) • V a + t • y` for a word whose last letter is `a`, where `y` is the point of the word
-without its last letter. -/
+without its last letter.
+
+Source: H. J. Jeffrey, *Chaos game representation of gene structure*, Nucleic Acids Research 18
+(1990), 2163–2170, <https://doi.org/10.1093/nar/18.8.2163>, with ratio one half towards the
+corners of a square; Z. Sun, S. Pei, R. L. He and S. S.-T. Yau, *A novel numerical representation
+for proteins: three-dimensional chaos game representation and its extended natural vector*,
+Computational and Structural Biotechnology Journal 18 (2020), 1904–1913, Eq. (1),
+<https://doi.org/10.1016/j.csbj.2020.07.004>, with a general ratio towards the vertices of a
+dodecahedron. -/
 noncomputable def forwardPoint (V : α → E) (t : ℝ) (x : E) : {n : ℕ} → (Fin n → α) → E
   | 0, _ => x
   | n + 1, s => (1 - t) • V (s (Fin.last n)) + t • forwardPoint V t x (Fin.init s)
@@ -407,9 +419,7 @@ private theorem closedBall_inscribed {q v : E} {ρ R : ℝ} (hρR : ρ < R) (hvq
     closedBall q ρ ⊆ closedBall c R ∧ closedBall q ρ ∩ sphere c R = {v} := by
   have hρ : 0 ≤ ρ := hvq ▸ dist_nonneg
   have hR : 0 < R := by linarith
-  refine ⟨fun x hx => ?_, ?_⟩
-  · rw [mem_closedBall] at hx ⊢
-    linarith [dist_triangle x q c]
+  refine ⟨closedBall_subset_closedBall' (by rw [hqc]; linarith), ?_⟩
   · ext x
     simp only [Set.mem_inter_iff, mem_closedBall, mem_sphere, Set.mem_singleton_iff]
     constructor
@@ -466,7 +476,7 @@ theorem closedBall_two_inscribed (hV : ∀ a, dist (V a) c = r) (ht0 : 0 < t) (h
         closedBall (forwardPoint V t c ![b]) (t * r) ∧
       closedBall (forwardPoint V t c ![a, b]) (t ^ 2 * r) ∩
           sphere (forwardPoint V t c ![b]) (t * r) = {(1 - t) • V b + t • V a} := by
-  have hn (x : E) (s : ℝ) (hs : 0 ≤ s) (y : E) : ‖s • y‖ = s * ‖y‖ := by
+  have hn (s : ℝ) (hs : 0 ≤ s) (y : E) : ‖s • y‖ = s * ‖y‖ := by
     rw [norm_smul, Real.norm_of_nonneg hs]
   have hlt : t ^ 2 * r < t * r := by
     have := mul_pos (mul_pos ht0 hr) (sub_pos.2 ht1)
@@ -474,14 +484,14 @@ theorem closedBall_two_inscribed (hV : ∀ a, dist (V a) c = r) (ht0 : 0 < t) (h
   apply closedBall_inscribed hlt
   · rw [forwardPoint_two, dist_eq_norm, show (1 - t) • V b + t • V a -
       ((1 - t) • V b + t • ((1 - t) • V a + t • c)) = (t * t) • (V a - c) by module,
-      hn c _ (by positivity), ← dist_eq_norm, hV]
+      hn _ (by positivity), ← dist_eq_norm, hV]
     ring
   · rw [forwardPoint_two, forwardPoint_one, dist_eq_norm, show (1 - t) • V b +
       t • ((1 - t) • V a + t • c) - ((1 - t) • V b + t • c) = (t * (1 - t)) • (V a - c) by module,
-      hn c _ (mul_nonneg ht0.le (by linarith)), ← dist_eq_norm, hV]
+      hn _ (mul_nonneg ht0.le (by linarith)), ← dist_eq_norm, hV]
     ring
   · rw [forwardPoint_one, dist_eq_norm, show (1 - t) • V b + t • V a - ((1 - t) • V b + t • c) =
-      t • (V a - c) by module, hn c _ ht0.le, ← dist_eq_norm, hV]
+      t • (V a - c) by module, hn _ ht0.le, ← dist_eq_norm, hV]
 
 theorem closedBall_one_inter_closedBall_one (ht1 : t ≤ 1) {a b : α}
     (h : (1 - t) * dist (V a) (V b) = 2 * t * r) :

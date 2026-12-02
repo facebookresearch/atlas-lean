@@ -27,8 +27,10 @@ Definition 1) has centre `u X₀ + (1 - u) ω` and radius `u`; the ball controll
 `ω₁ω₂` (`dipeptideBall`, their Definition 2) has centre `u (1 - u) (ω₁ - X₀) + (u X₀ + (1 - u) ω₂)`
 and radius `u²`.
 
-`protein_chaos_game_representation` states their Theorem 1, with disjoint interiors in place of
-disjoint balls, and the metric facts about the dodecahedron that it uses: every vertex lies on the
+`protein_chaos_game_representation` states their Theorem 1, with its part (7) strengthened to
+proteins of any lengths and to the recovery of `n` as well as of the prefix, and with disjoint
+interiors in place of disjoint balls, together with the metric facts about the dodecahedron that it
+uses: every vertex lies on the
 boundary of `B`, distinct vertices are at least the edge length `a = 4 / (√3 (1 + √5))` apart, each
 vertex is at distance `a` from exactly three others, and `u = a / (2 + a)`. The proofs instantiate
 the controlled balls of the chaos game (`ChaosGameBalls`) with `t = u`, `r = 1` and `c = X₀`.
@@ -102,7 +104,12 @@ $(-\varphi, 0, -1/\varphi)$ for `I`, `H`, `W` and `T`; $(0, 1/\varphi, \varphi)$
 $(0, -1/\varphi, \varphi)$, $(0, 1/\varphi, -\varphi)$ and $(0, -1/\varphi, -\varphi)$ for `F`, `M`,
 `S` and `D`; and $(1, 1, 1)$, $(1, -1, 1)$, $(1, 1, -1)$, $(-1, 1, 1)$, $(-1, -1, 1)$,
 $(-1, 1, -1)$, $(-1, -1, -1)$ and $(1, -1, -1)$ for `A`, `L`, `C`, `Y`, `K`, `N`, `E` and `V`.
-Rounded to four decimals, these are the coordinates in Table 1 of Sun, Pei, He and Yau (2020). -/
+Rounded to four decimals, these are the coordinates in Table 1 of Sun, Pei, He and Yau (2020).
+
+Source: Z. Sun, S. Pei, R. L. He and S. S.-T. Yau, *A novel numerical representation for
+proteins: three-dimensional chaos game representation and its extended natural vector*,
+Computational and Structural Biotechnology Journal 18 (2020), 1904–1913, Table 1,
+<https://doi.org/10.1016/j.csbj.2020.07.004>. -/
 noncomputable def vertex (ω : AminoAcid) : EuclideanSpace ℝ (Fin 3) :=
   center + (√3)⁻¹ • offset ω
 
@@ -110,7 +117,12 @@ noncomputable def vertex (ω : AminoAcid) : EuclideanSpace ℝ (Fin 3) :=
 $\omega_1 \cdots \omega_N$, given as `p : Fin N → AminoAcid` with $\omega_{i+1}$ equal to `p i`, the
 chaos game points are $X_0 = (1, 1, 1)$ and $X_n = (1 - u)\,\omega_n + u\,X_{n-1}$ for
 $1 \le n \le N$, where each amino acid stands for its vertex (`vertex`) and
-$u = (\sqrt5 - 1)/(\sqrt5 + 2\sqrt3 - 1)$; `cgrPoint p n` is $X_n$ for $0 \le n \le N$. -/
+$u = (\sqrt5 - 1)/(\sqrt5 + 2\sqrt3 - 1)$; `cgrPoint p n` is $X_n$ for $0 \le n \le N$.
+
+Source: Z. Sun, S. Pei, R. L. He and S. S.-T. Yau, *A novel numerical representation for
+proteins: three-dimensional chaos game representation and its extended natural vector*,
+Computational and Structural Biotechnology Journal 18 (2020), 1904–1913, Eq. (1),
+<https://doi.org/10.1016/j.csbj.2020.07.004>. -/
 noncomputable def cgrPoint {N : ℕ} (p : Fin N → AminoAcid) (n : Fin (N + 1)) :
     EuclideanSpace ℝ (Fin 3) :=
   forwardPointAt vertex contraction center p n (Nat.lt_succ_iff.mp n.isLt)
@@ -118,7 +130,12 @@ noncomputable def cgrPoint {N : ℕ} (p : Fin N → AminoAcid) (n : Fin (N + 1))
 /-- **Ball controlled by an amino acid in the three-dimensional chaos game representation.** For
 an amino acid $\omega$, the closed ball $B_\omega$ with centre $u X_0 + (1 - u)\,\omega$ and radius
 $u$, where $X_0 = (1, 1, 1)$, the amino acid stands for its vertex (`vertex`) and
-$u = (\sqrt5 - 1)/(\sqrt5 + 2\sqrt3 - 1)$. -/
+$u = (\sqrt5 - 1)/(\sqrt5 + 2\sqrt3 - 1)$.
+
+Source: Z. Sun, S. Pei, R. L. He and S. S.-T. Yau, *A novel numerical representation for
+proteins: three-dimensional chaos game representation and its extended natural vector*,
+Computational and Structural Biotechnology Journal 18 (2020), 1904–1913, Definition 1,
+<https://doi.org/10.1016/j.csbj.2020.07.004>, which does not say whether the ball is closed. -/
 noncomputable def aminoBall (ω : AminoAcid) : Set (EuclideanSpace ℝ (Fin 3)) :=
   closedBall (contraction • center + (1 - contraction) • vertex ω) contraction
 
@@ -126,7 +143,12 @@ noncomputable def aminoBall (ω : AminoAcid) : Set (EuclideanSpace ℝ (Fin 3)) 
 amino acids $\omega_1$ and $\omega_2$, the closed ball $B_{\omega_1\omega_2}$ with centre
 $u(1 - u)(\omega_1 - X_0) + (u X_0 + (1 - u)\,\omega_2)$ and radius $u^2$, where
 $X_0 = (1, 1, 1)$, amino acids stand for their vertices (`vertex`) and
-$u = (\sqrt5 - 1)/(\sqrt5 + 2\sqrt3 - 1)$. -/
+$u = (\sqrt5 - 1)/(\sqrt5 + 2\sqrt3 - 1)$.
+
+Source: Z. Sun, S. Pei, R. L. He and S. S.-T. Yau, *A novel numerical representation for
+proteins: three-dimensional chaos game representation and its extended natural vector*,
+Computational and Structural Biotechnology Journal 18 (2020), 1904–1913, Definition 2,
+<https://doi.org/10.1016/j.csbj.2020.07.004>, which does not say whether the ball is closed. -/
 noncomputable def dipeptideBall (ω₁ ω₂ : AminoAcid) : Set (EuclideanSpace ℝ (Fin 3)) :=
   closedBall ((contraction * (1 - contraction)) • (vertex ω₁ - center) +
     (contraction • center + (1 - contraction) • vertex ω₂)) (contraction ^ 2)
@@ -153,8 +175,7 @@ private theorem one_lt_sqrt_three : 1 < √3 := by nlinarith [sqrt_three_sq, Rea
 
 private theorem dist_sq_eq (x y : EuclideanSpace ℝ (Fin 3)) :
     dist x y ^ 2 = (x 0 - y 0) ^ 2 + (x 1 - y 1) ^ 2 + (x 2 - y 2) ^ 2 := by
-  rw [EuclideanSpace.dist_eq, Real.sq_sqrt (Finset.sum_nonneg fun i _ => sq_nonneg _),
-    Fin.sum_univ_three]
+  rw [EuclideanSpace.dist_sq_eq, Fin.sum_univ_three]
   simp [Real.dist_eq, sq_abs]
 
 private theorem norm_offset (ω : AminoAcid) : ‖offset ω‖ = √3 := by
@@ -174,7 +195,7 @@ private def neighbours : AminoAcid → Finset AminoAcid
   | F => {M, A, Y} | M => {F, L, K} | S => {D, C, N} | D => {S, E, V}
 
 set_option maxHeartbeats 1000000 in
--- The case split checks all `20 * 20` pairs of vertices.
+-- The case split checks all `20 * 20` pairs of vertices, which exceeds the default limit.
 private theorem dist_offset_sq (ω ω' : AminoAcid) :
     (ω' ∈ neighbours ω ∧ dist (offset ω) (offset ω') ^ 2 = 6 - 2 * √5) ∨
       (ω' ∉ neighbours ω ∧ (ω = ω' ∨ 4 ≤ dist (offset ω) (offset ω') ^ 2)) := by
@@ -430,10 +451,17 @@ vertex is at distance exactly $a$ from exactly three vertices, and $u = a/(2 + a
    points $X_n$ and $X'_m$, if $X_n = X'_m$ then $n = m$ and $\omega_i = \omega'_i$ for
    $1 \le i \le n$: the point $X_n$ determines $n$ and the prefix $\omega_1 \cdots \omega_n$.
 
-Source: Z. Sun, S. Pei, R. L. He and S. S.-T. Yau (2020), Theorem 1, whose parts (1)–(7) are
-clauses 1–5, except that its part (5) says that the balls of distinct amino acids do not meet,
-which fails for adjacent vertices, whose balls the same part calls tangent; clause 3 says that
-their interiors are disjoint. -/
+Clauses 1, 2 and 4 are parts (1)–(4) and (6) of Theorem 1 of Sun, Pei, He and Yau (2020). Its
+part (5) says that the balls of distinct amino acids do not meet and that the balls of adjacent
+vertices are tangent; for closed balls, as here, tangent balls meet in one point, so clause 3
+states disjoint interiors instead. Its part (7) says that, for one protein and one $n$, the point
+$X_n$ determines $\omega_1 \cdots \omega_n$; clause 5 is stronger, as it compares two proteins of
+any lengths and also recovers $n$.
+
+Source: Z. Sun, S. Pei, R. L. He and S. S.-T. Yau, *A novel numerical representation for
+proteins: three-dimensional chaos game representation and its extended natural vector*,
+Computational and Structural Biotechnology Journal 18 (2020), 1904–1913, Theorem 1,
+<https://doi.org/10.1016/j.csbj.2020.07.004>. -/
 theorem protein_chaos_game_representation :
     ((∀ ω, dist (vertex ω) center = 1) ∧
       (∀ ω ω', ω ≠ ω' → edgeLength ≤ dist (vertex ω) (vertex ω')) ∧
