@@ -13,6 +13,7 @@ public import Mathlib.Data.Int.ModEq
 public import Mathlib.Data.Nat.Digits.Defs
 import Mathlib.Algebra.BigOperators.ModEq
 import Mathlib.Algebra.BigOperators.Ring.List
+import Mathlib.Algebra.Polynomial.Degree.SmallDegree
 import Mathlib.Algebra.Polynomial.Eval.Degree
 import Mathlib.Algebra.Polynomial.Expand
 import Mathlib.Algebra.QuadraticDiscriminant
@@ -89,31 +90,24 @@ private theorem middleCoeff_append_digit {p : ℕ} (hp : p.Prime)
       exact (hne (Prod.ext hid (by omega))).elim
     · rw [coeff_expand hp.pos, ite_eq_right hj, mul_zero]
 
-open Polynomial in
-private theorem weightedQuadratic_natDegree_le {p : ℕ} (α β γ : ZMod p) :
-    (Polynomial.C γ * X ^ 2 + Polynomial.C β * X + Polynomial.C α).natDegree ≤ 2 := by
-  have h₁ : (Polynomial.C γ * X ^ 2).natDegree ≤ 2 := natDegree_C_mul_X_pow_le γ 2
-  have h₂ : (Polynomial.C β * X).natDegree ≤ 1 := by
-    simpa only [pow_one] using natDegree_C_mul_X_pow_le β 1
-  exact natDegree_add_le_of_degree_le (natDegree_add_le_of_degree_le h₁ (h₂.trans (by decide)))
-    (by rw [natDegree_C]; decide)
-
-private theorem linearLaurent_append_digit (α β γ : ℤ) {p : ℕ} (hp : p.Prime)
+-- Appending a digit multiplies the two constant coefficients modulo the prime.
+public theorem linearLaurent_append_digit (α β γ : ℤ) {p : ℕ} (hp : p.Prime)
     (u d : ℕ) (hd : d < p) :
     let f := linearLaurent α β γ
     (f ^ (u * p + d)).coeff 0 ≡ (f ^ u).coeff 0 * (f ^ d).coeff 0 [ZMOD p] := by
   dsimp only
   rw [← ZMod.intCast_eq_intCast_iff, Int.cast_mul]
   simp only [linearLaurent, cast_linearLaurentForm_pow_coeff_zero]
-  exact middleCoeff_append_digit hp _ (weightedQuadratic_natDegree_le (α : ZMod p) β γ) u d hd
+  exact middleCoeff_append_digit hp _ Polynomial.natDegree_quadratic_le u d hd
 
-private theorem centralTrinomial_append_digit (a b : ℤ) {p : ℕ} (hp : p.Prime)
+-- The digit-append law for the central trinomial sequence.
+public theorem centralTrinomial_append_digit (a b : ℤ) {p : ℕ} (hp : p.Prime)
     (u d : ℕ) (hd : d < p) :
     centralTrinomial a b (u * p + d) ≡
       centralTrinomial a b u * centralTrinomial a b d [ZMOD p] := by
   rw [← ZMod.intCast_eq_intCast_iff, Int.cast_mul]
   simp only [centralTrinomial_cast_eq_coeff]
-  exact middleCoeff_append_digit hp _ (weightedQuadratic_natDegree_le (a : ZMod p) b a) u d hd
+  exact middleCoeff_append_digit hp _ Polynomial.natDegree_quadratic_le u d hd
 
 /-- **Digit decomposition without a carry for shifted sums.** Let `a` be an integer sequence
 whose values multiply modulo the prime `p` when a base-`p` digit is appended. Form `n` by
@@ -352,13 +346,7 @@ public theorem centralTrinomial_prime_minus_one_sq
     exact fun h => (not_le_of_gt hp2) (Nat.le_of_dvd (by decide)
       ((ZMod.natCast_eq_zero_iff 2 p).mp h))
   let : NeZero (2 : ZMod p) := ⟨htwo⟩
-  have hQdeg : Q.natDegree ≤ 2 := by
-    apply Polynomial.natDegree_add_le_of_degree_le
-    · apply Polynomial.natDegree_add_le_of_degree_le
-      · exact Polynomial.natDegree_C_mul_X_pow_le A 2
-      · simpa only [pow_one] using
-          (Polynomial.natDegree_C_mul_X_pow_le B 1).trans (by decide : 1 ≤ 2)
-    · simp
+  have hQdeg : Q.natDegree ≤ 2 := Polynomial.natDegree_quadratic_le
   have htop : (Q ^ (p - 1)).coeff (2 * (p - 1)) = 1 := by
     rw [Nat.mul_comm 2, Polynomial.coeff_pow_of_natDegree_le hQdeg]
     have h : Q.coeff 2 = A := by
@@ -405,9 +393,9 @@ public theorem centralTrinomial_prime_minus_one_sq
     have h : (Q ^ (p - 1)).coeff (p - 1) = -1 := by linear_combination hEval
     rw [h, neg_sq, one_pow]
 
-/-- Characteristic `p` gives a repeating `1, -1, 0` coefficient pattern below degree `p`.
-At degree `p`, the `p`th power itself has coefficient one. -/
-private theorem centralTrinomial_one_one_prime_coeffs (p : ℕ) [Fact p.Prime] :
+-- Characteristic `p` gives a repeating `1, -1, 0` coefficient pattern below degree `p`.
+-- At degree `p`, the `p`th power itself has coefficient one.
+public theorem centralTrinomial_one_one_prime_coeffs (p : ℕ) [Fact p.Prime] :
     (centralTrinomial 1 1 p : ZMod p) = 1 ∧
       (centralTrinomial 1 1 (p - 1) : ZMod p) =
         if (p - 1) % 3 = 0 then 1 else if (p - 1) % 3 = 1 then -1 else 0 := by

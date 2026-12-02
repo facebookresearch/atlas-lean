@@ -43,41 +43,10 @@ namespace a005717_zero_density
 
 /-! ### The sequence in terms of central trinomial coefficients -/
 
-/-- Multiplication by the trinomial combines the three neighboring coefficients. -/
-private theorem coeff_pow_succ (a b : ℤ) (n : ℕ) (k : ℤ) :
-    (trinomialLaurent a b ^ (n + 1)).coeff k =
-      (trinomialLaurent a b ^ n).coeff (k + 1) * a +
-        (trinomialLaurent a b ^ n).coeff k * b +
-        (trinomialLaurent a b ^ n).coeff (k - 1) * a := by
-  rw [pow_succ]
-  nth_rw 2 [trinomialLaurent]
-  rw [← single_eq_C_mul_T, ← single_eq_C_mul_T, ← single_eq_C]
-  simp only [mul_add, AddMonoidAlgebra.coeff_add, Finsupp.add_apply,
-    AddMonoidAlgebra.coeff_mul_single_apply, neg_neg, neg_zero, add_zero, sub_eq_add_neg]
-
-/-- Twice the sequence is the difference of two consecutive central trinomial coefficients. -/
-private theorem two_mul_a005717 (n : ℕ) :
-    2 * a005717 n = centralTrinomial 1 1 (n + 1) - centralTrinomial 1 1 n := by
-  have hinv : invert (trinomialLaurent 1 1) = trinomialLaurent 1 1 := by
-    simp [trinomialLaurent, add_comm, add_left_comm]
-  have hsym : (trinomialLaurent 1 1 ^ n).coeff 1 = (trinomialLaurent 1 1 ^ n).coeff (-1) := by
-    simpa only [map_pow, hinv] using invert_apply (trinomialLaurent 1 1 ^ n) 1
-  have ha : a005717 n = (trinomialLaurent 1 1 ^ n).coeff (-1) := by
-    simp only [a005717, T, AddMonoidAlgebra.coeff_mul_single_apply]
-    norm_num
-  rw [ha, centralTrinomial, centralTrinomial, coeff_pow_succ, zero_add, zero_sub, hsym]
-  ring
-
 /-! ### Central trinomial coefficients modulo `p` -/
 
 /-- The central trinomial coefficient $T_n$ reduced modulo `p`. -/
 private noncomputable def res (p n : ℕ) : ZMod p := (centralTrinomial 1 1 n : ZMod p)
-
-private theorem centralTrinomial_zero : centralTrinomial 1 1 0 = 1 := by
-  simpa using congrArg (fun l : List ℤ => l[0]!) centralTrinomial_one_one_values
-
-private theorem centralTrinomial_one : centralTrinomial 1 1 1 = 1 := by
-  simpa using congrArg (fun l : List ℤ => l[1]!) centralTrinomial_one_one_values
 
 private theorem centralTrinomial_two : centralTrinomial 1 1 2 = 3 := by
   simpa using congrArg (fun l : List ℤ => l[2]!) centralTrinomial_one_one_values
@@ -97,22 +66,12 @@ private theorem res_eq_res_iff (p m n : ℕ) :
 
 variable {p : ℕ}
 
-/-- The residue of $T_n$ is the product of the residues of $T_d$ over the base-`p` digits `d`. -/
-private theorem res_digits (hp : p.Prime) (n : ℕ) :
-    res p n = ((Nat.digits p n).map (res p)).prod := by
-  have h := (ZMod.intCast_eq_intCast_iff _ _ p).2
-    (constantTerm_linearLaurent_pow_digits 1 1 1 1 1 p n hp).2
-  rw [res, h, Int.cast_list_prod, List.map_map]
-  rfl
-
 /-- Appending a base-`p` digit multiplies the residue by the residue of the digit. -/
 private theorem res_mul_add (hp : p.Prime) (u d : ℕ) (hd : d < p) :
     res p (u * p + d) = res p u * res p d := by
-  rcases Nat.eq_zero_or_pos u with rfl | hu
-  · simp [res_zero]
-  · rw [res_digits hp, show u * p + d = d + p * u by ring,
-      Nat.digits_add p hp.one_lt d u hd (Or.inr hu.ne'), List.map_cons, List.prod_cons,
-      ← res_digits hp, mul_comm]
+  have h := centralTrinomial_append_digit 1 1 hp u d hd
+  rw [← ZMod.intCast_eq_intCast_iff, Int.cast_mul] at h
+  exact h
 
 /-- Appending `K` base-`p` digits multiplies the residue by the residue of the appended number. -/
 private theorem res_mul_pow_add (hp : p.Prime) (K u v : ℕ) (hv : v < p ^ K) :
@@ -164,86 +123,15 @@ private theorem res_ne_zero (hp : p.Prime) (h : ∀ r < p, res p r ≠ 0) (n : �
 
 /-! ### The coefficient `T (p - 1)` modulo `p` -/
 
-/-- Each multiplication by the trinomial moves an exponent by at most one. -/
-private theorem coeff_pow_eq_zero (r : ℕ) (j : ℤ) (hj : r < j.natAbs) :
-    (trinomialLaurent 1 1 ^ r).coeff j = 0 := by
-  induction r generalizing j with
-  | zero =>
-    have hj' : (0 : ℤ) ≠ j := by omega
-    simp [← T_zero, hj']
-  | succ r ih =>
-    rw [coeff_pow_succ, ih _ (by omega), ih _ (by omega), ih _ (by omega)]
-    simp
-
-/-- Frobenius: modulo `p`, the `p`-th power of the trinomial is $x^{-p} + 1 + x^p$. -/
-private theorem coeff_pow_prime (hp : p.Prime) (j : ℤ) (hj : 0 < j) :
-    (((trinomialLaurent 1 1 ^ p).coeff j : ℤ) : ZMod p) = if j = p then 1 else 0 := by
-  have hP : trinomialLaurent 1 1 = T (-1) + T 0 + T 1 := by
-    simp [trinomialLaurent]
-  rw [hP, add_pow_prime_eq' hp, add_pow_prime_eq' hp, T_pow, T_pow, T_pow]
-  simp only [AddMonoidAlgebra.coeff_add, Finsupp.add_apply, AddMonoidAlgebra.coeff_natCast_mul,
-    T_apply, Int.cast_add, Int.cast_mul, Int.cast_natCast, ZMod.natCast_self, zero_mul, add_zero]
-  have h1 : ¬((p : ℤ) * -1 = j) := by omega
-  have h2 : ¬((p : ℤ) * 0 = j) := by omega
-  simp only [h1, h2, ite_false, mul_one, eq_comm (a := (p : ℤ)), Int.cast_zero, zero_add]
-  split_ifs <;> simp
-
-/-- Modulo `p`, the central trinomial coefficient $T_{p-1}$ is $0$, $1$ or $-1$.
-
-Write $c_j$ for the coefficients of $(x^{-1} + 1 + x)^{p-1}$ modulo `p`. Multiplying by
-$x^{-1} + 1 + x$ and using the Frobenius identity gives $c_{j-1} + c_j + c_{j+1} = 0$ for
-$0 < j < p$, so $c_j$ is periodic with period $3$ for $0 \le j \le p - 1$, while the end values are
-$c_{p-1} = 1$, $c_{p-2} = -1$ and $c_{p-3} = 0$. -/
-private theorem res_prime_sub_one (hp : p.Prime) (hp3 : 3 ≤ p) :
+/-- Modulo `p`, the central trinomial coefficient $T_{p-1}$ is $0$, $1$ or $-1$. -/
+private theorem res_prime_sub_one (hp : p.Prime) :
     res p (p - 1) = 0 ∨ res p (p - 1) = 1 ∨ res p (p - 1) = -1 := by
-  set c : ℤ → ZMod p := fun j => ((trinomialLaurent 1 1 ^ (p - 1)).coeff j : ZMod p) with hc
-  have hE (j : ℤ) (hj : 0 < j) : c (j + 1) + c j + c (j - 1) = if j = p then 1 else 0 := by
-    have h := coeff_pow_succ 1 1 (p - 1) j
-    rw [Nat.sub_add_cancel hp.one_le] at h
-    rw [← coeff_pow_prime hp j hj, h]
-    simp [hc]
-  have hzero (j : ℤ) (hj : (p : ℤ) ≤ j) : c j = 0 := by
-    simp only [hc, coeff_pow_eq_zero (p - 1) j (by omega), Int.cast_zero]
-  have h1 : c (p - 1) = 1 := by
-    have := hE p (by exact_mod_cast hp.pos)
-    rw [ite_eq_left rfl, hzero (p + 1) (by omega), hzero p le_rfl] at this
-    simpa using this
-  have h2 : c (p - 2) = -1 := by
-    have := hE (p - 1) (by omega)
-    rw [ite_eq_right (by omega), show (p : ℤ) - 1 + 1 = p by ring, hzero p le_rfl, h1,
-      show (p : ℤ) - 1 - 1 = p - 2 by ring] at this
-    linear_combination this
-  have h3 : c (p - 3) = 0 := by
-    have := hE (p - 2) (by omega)
-    rw [ite_eq_right (by omega), show (p : ℤ) - 2 + 1 = p - 1 by ring, h1, h2,
-      show (p : ℤ) - 2 - 1 = p - 3 by ring] at this
-    linear_combination this
-  have hper (j : ℤ) (hj0 : 0 ≤ j) (hj3 : j + 3 ≤ p) : c (j + 3) = c j := by
-    have e1 := hE (j + 1) (by omega)
-    have e2 := hE (j + 2) (by omega)
-    rw [ite_eq_right (by omega), show j + 1 + 1 = j + 2 by ring, show j + 1 - 1 = j by ring] at e1
-    rw [ite_eq_right (by omega), show j + 2 + 1 = j + 3 by ring,
-      show j + 2 - 1 = j + 1 by ring] at e2
-    linear_combination e2 - e1
-  have hk (k : ℕ) (hk : 3 * k ≤ p) : c (3 * k) = c 0 := by
-    induction k with
-    | zero => simp
-    | succ k ih =>
-      rw [show ((k + 1 : ℕ) : ℤ) = k + 1 by push_cast; ring,
-        show (3 : ℤ) * (k + 1) = 3 * k + 3 by ring, hper _ (by positivity) (by omega)]
-      exact ih (by omega)
-  have hres : res p (p - 1) = c 0 := rfl
-  have hdiv := Nat.div_add_mod (p - 1) 3
-  have hmod := Nat.mod_lt (p - 1) (show 0 < 3 by norm_num)
-  have h3k := hk ((p - 1) / 3) (by omega)
-  rw [hres, ← h3k]
-  interval_cases hr : (p - 1) % 3
-  · refine Or.inr (Or.inl ?_)
-    rw [show (3 : ℤ) * ((p - 1) / 3 : ℕ) = p - 1 by omega, h1]
-  · refine Or.inr (Or.inr ?_)
-    rw [show (3 : ℤ) * ((p - 1) / 3 : ℕ) = p - 2 by omega, h2]
-  · refine Or.inl ?_
-    rw [show (3 : ℤ) * ((p - 1) / 3 : ℕ) = p - 3 by omega, h3]
+  let : Fact p.Prime := ⟨hp⟩
+  rw [res, (centralTrinomial_one_one_prime_coeffs p).2]
+  split_ifs
+  · exact Or.inr (Or.inl rfl)
+  · exact Or.inr (Or.inr rfl)
+  · exact Or.inl rfl
 
 /-- Two steps of the recurrence below `p` give $T_{p-3} \equiv -T_{p-2} \pmod p$. -/
 private theorem res_sub_three_add_res_sub_two (hp : p.Prime) (hp5 : 5 ≤ p) :
@@ -306,15 +194,15 @@ private theorem hasDensity_of_squeeze {S : Set ℕ} {α : ℝ}
     (h : ∀ ε > 0, ∃ L U : Set ℕ, ∃ ℓ u : ℝ, L ⊆ S ∧ S ⊆ U ∧ L.HasDensity ℓ ∧ U.HasDensity u ∧
       α - ε ≤ ℓ ∧ u ≤ α + ε) :
     S.HasDensity α := by
-  rw [Set.HasDensity, tendsto_order]
+  simp only [Set.HasDensity, tendsto_order] at h ⊢
   constructor
   · intro a ha
     obtain ⟨L, -, ℓ, -, hL, -, hLd, -, hℓ, -⟩ := h ((α - a) / 2) (by linarith)
-    filter_upwards [(tendsto_order.1 hLd).1 a (by linarith)] with N hN
+    filter_upwards [hLd.1 a (by linarith)] with N hN
     exact hN.trans_le (partialDensity_mono hL N)
   · intro a ha
     obtain ⟨-, U, -, u, -, hU, -, hUd, -, hu⟩ := h ((a - α) / 2) (by linarith)
-    filter_upwards [(tendsto_order.1 hUd).2 a (by linarith)] with N hN
+    filter_upwards [hUd.2 a (by linarith)] with N hN
     exact (partialDensity_mono hU N).trans_lt hN
 
 /-- Counts below `N` only depend on the predicate below `N`. -/
@@ -701,7 +589,7 @@ public theorem a005717_zero_density
     · exact hp3 rfl
     · exact absurd hp (by decide)
   have hτ : res p (p - 1) ^ 2 = 1 := by
-    rcases res_prime_sub_one hp (by omega) with h | h | h
+    rcases res_prime_sub_one hp with h | h | h
     · exact absurd h (hne _)
     · rw [h, one_pow]
     · rw [h]
