@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.LucasSequence
+public import MathlibExt.NumberTheory.Recurrences.NondegenerateLucasPair
 public import Mathlib.Algebra.BigOperators.Intervals
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Dynamics.PeriodicPts.Lemmas
@@ -27,13 +28,18 @@ solution by the same Lucas term. If the modulus is also coprime to $P-Q-1$, tele
 that it divides the sum over any whole number of periods. The average set is closed under
 least common multiples. For members of that set, any whole number of blocks has sum divisible
 by the member, both for the Lucas sequence and for any recurrence with the same parameters.
+If $P=Q+1$, $Q\neq\pm1$ and the pair is nondegenerate, the first-order recurrence
+$U_{n+1}=Q U_n+1$ gives equality of the two periods at every positive modulus coprime to $Q$.
 
 ## References
 
 * Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Average of Terms of
   Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, pp. 1–41,
   Theorem 1.1 and Section 2, especially Theorem 2.5 (p. 13), which uses Theorem 2.4
-  (p. 12) for the closure of the period set.
+  (p. 12) for the closure of the period set; Theorem 3.3 (p. 33) and its first-order
+  recurrence (3.1), https://math.colgate.edu/~integers/y36/y36.pdf.
+* The proof for $P=Q+1$ uses `lucasUPeriod_isPeriod_of_secondOrder` and `lucasUPeriod_dvd_iff`
+  from this module.
 -/
 
 namespace MetaMathlibExt
@@ -70,6 +76,14 @@ Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, Section 1, eq
 (1.10) and (1.12). -/
 noncomputable def lucasURestrictedPeriod (params : LucasSequenceParams) (m : ℕ) : ℕ :=
   sInf {s : ℕ | 0 < s ∧ (m : ℤ) ∣ lucasU params s ∧ IsCoprime (lucasU params (s + 1)) (m : ℤ)}
+
+/-- **Upper bound on a restricted Lucas period.** A positive index $r$ with $m\mid U_r$
+and $U_{r+1}$ coprime to $m$ is at least the restricted period modulo $m$. -/
+public theorem lucasURestrictedPeriod_le_of_return (params : LucasSequenceParams) (m r : ℕ)
+    (hr : 0 < r) (hzero : (m : ℤ) ∣ lucasU params r)
+    (hcop : IsCoprime (lucasU params (r + 1)) (m : ℤ)) :
+    lucasURestrictedPeriod params m ≤ r :=
+  Nat.sInf_le ⟨hr, hzero, hcop⟩
 
 /-- **Moduli divisible by their Lucas period.** For the Lucas sequence $U$ with integer
 parameters $P$ and $Q \ne 0$ ($U_0 = 0$, $U_1 = 1$, $U_{j+2} = P U_{j+1} - Q U_j$), $S(U)$ is
@@ -351,6 +365,59 @@ public theorem lucasUPeriod_dvd_iff (params : LucasSequenceParams) (m r : ℕ) :
   refine and_congr (ZMod.intCast_zmod_eq_zero_iff_dvd _ m) ?_
   rw [eq_comm]
   simpa only [u, Int.cast_one] using ZMod.intCast_eq_intCast_iff_dvd_sub 1 (lucasU params (r + 1)) m
+
+/-- **Lucas sequences with $P = Q + 1$.** Let $U$ be the Lucas sequence with integer parameters
+$P$ and $Q$, where $P = Q + 1$, $Q \neq \pm 1$ and the pair $(P, Q)$ is nondegenerate, and write
+$\pi(n)$ and $\rho(n)$ for the period and the restricted period of $U$ modulo $n$. Then
+$P^2 - 4Q = (Q - 1)^2$; for every natural number $n$, $(Q - 1) U_n = Q^n - 1$ and
+$U_{n+1} = Q U_n + 1$; $U_i \equiv 1 \pmod Q$ for every $i \ge 1$; and $\pi(n) = \rho(n)$ for
+every positive integer $n$ with $\gcd(n, Q) = 1$.
+
+Source: Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Average of Terms of
+Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, Theorem 3.3
+(`integers-2024-A36-thm-3-3`). -/
+public theorem lucasUPeriod_eq_restricted_of_p_eq_q_add_one
+    (params : LucasSequenceParams) (hp : params.p = params.q + 1) (hq1 : params.q ≠ 1)
+    (hq2 : params.q ≠ -1) (hnd : IsNondegenerateLucasPair params.p params.q) :
+    params.p ^ 2 - 4 * params.q = (params.q - 1) ^ 2 ∧
+    (∀ n, (params.q - 1) * lucasU params n = params.q ^ n - 1) ∧
+    (∀ n, lucasU params (n + 1) = params.q * lucasU params n + 1) ∧
+    (∀ i, 1 ≤ i → lucasU params i ≡ 1 [ZMOD params.q]) ∧
+    ∀ n : ℕ, 0 < n → IsCoprime (n : ℤ) params.q →
+      lucasUPeriod params n = lucasURestrictedPeriod params n := by
+  -- Retain the source hypotheses even though the recurrence argument does not require them.
+  have _ := And.intro hq1 (And.intro hq2 hnd)
+  have hstep (k : ℕ) : lucasU params (k + 1) = params.q * lucasU params k + 1 := by
+    induction k with
+    | zero => simp only [lucasU_zero, lucasU_one, mul_zero, zero_add]
+    | succ k ih =>
+      rw [lucasU_add_two, hp]
+      linear_combination ih
+  refine ⟨by rw [hp]; ring, ?_, hstep, ?_, ?_⟩
+  · intro k
+    induction k with
+    | zero => simp only [lucasU_zero, mul_zero, pow_zero, sub_self]
+    | succ k ih =>
+      rw [hstep, pow_succ]
+      linear_combination params.q * ih
+  · intro i hi
+    obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : i ≠ 0)
+    rw [hstep]
+    exact Int.modEq_iff_dvd.mpr ⟨-lucasU params k, by ring⟩
+  · intro m hm hcop
+    obtain ⟨hπpos, hρpos, -, hρ⟩ :=
+      lucasUPeriod_isPeriod_of_secondOrder params m hm hcop _ (lucasU_add_two params)
+    have hρzero : (m : ℤ) ∣ lucasU params (lucasURestrictedPeriod params m) := by
+      simpa only [Nat.zero_add, lucasU_zero, mul_zero, Int.modEq_zero_iff_dvd] using hρ 0
+    have hπρ : lucasUPeriod params m ∣ lucasURestrictedPeriod params m := by
+      refine (lucasUPeriod_dvd_iff params m _).mpr ⟨hρzero, ?_⟩
+      rw [hstep, add_sub_cancel_right]
+      exact dvd_mul_of_dvd_right hρzero _
+    obtain ⟨hπzero, hπone⟩ :=
+      (lucasUPeriod_dvd_iff params m (lucasUPeriod params m)).mp dvd_rfl
+    exact le_antisymm (Nat.le_of_dvd hρpos hπρ)
+      (lucasURestrictedPeriod_le_of_return params m _ hπpos hπzero
+        (by simpa only [sub_add_cancel] using IsCoprime.add_one_left_of_dvd hπone))
 
 /-- **Membership in the Lucas average set by return and sum.** For integer parameters $P,Q$
 with $Q\ne0$, a natural number $m$ lies in the Lucas average set exactly when it is positive and

@@ -6,3 +6,4 @@ Exact and approximate next-reaction-time laws for Gillespie-type simulation when
 - [Impulsive models of unequal protein partitioning](impulsive-models-of-unequal-protein-partitioning/README.md)
 - [Couplings of stochastic reaction network simulations](couplings-of-stochastic-reaction-network-simulations/README.md)
 - [Multilevel tau-leaping for reaction networks](multilevel-tau-leaping-for-reaction-networks/README.md)
+- [mRNA statistics across the cell cycle](mrna-statistics-across-the-cell-cycle/README.md)
