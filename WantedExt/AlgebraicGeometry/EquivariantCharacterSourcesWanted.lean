@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.AlgebraicGeometry.MultiplicativeGroupIntegerCharacter
 public import MathlibExt.AlgebraicGeometry.EquivariantCharacterLineModels
 
 /-!
@@ -29,9 +30,6 @@ open _root_.CategoryTheory.MonObj
 open MathlibExt.AlgebraicGeometry
 open AlgebraicWeightBundleModels AlgebraicEquivariantChowModels EquivariantCharacterLineModels
 open LinearizedLineBundles TorusFixedSchemeModels AlgebraicBundleGeometry
-
-/-- Adapt the actual Laurent-coordinate character classification. -/
-def_wanted actual_integer_character (chi : Character Gm) : IntegerCharacter chi
 
 /-- Construct the native cartesian module of these original equivariant functions. -/
 def_wanted actual_character_module {X : Over base} [ModObj Gm X]
