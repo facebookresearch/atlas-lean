@@ -24,11 +24,19 @@ and define $[a, f] \mathrel{\tilde\in} [b, g]$ likewise with $\in$. The classes 
 
 ## Depends on
 
-None.
+- [Transitive set](../../axiomatic-set-theory/transitive-sets-and-von-neumann-ordinals/transitive-set.md)
 
 ## Proof depends on
 
 None.
+
+## Expansion
+
+The definition also uses notions that have no page yet. A good expansion adds them and links them under `## Depends on`:
+
+- rudimentary functions and rudimentarily closed sets (required of $M$ and $N$; Steel's outline uses them without defining them);
+- $\Sigma_0$-elementary embeddings between transitive rudimentarily closed structures, and the critical point $\operatorname{crit}(j)$ of such an embedding;
+- the wellfounded part $\operatorname{wfp}(N)$ of a possibly illfounded structure, used for pre-extenders and for $\operatorname{Ult}(M, E)$.
 
 ## Sources
 
