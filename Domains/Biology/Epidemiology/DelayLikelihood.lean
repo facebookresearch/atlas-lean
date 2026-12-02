@@ -67,9 +67,21 @@ range lies above the truncation point.
   `1 - F(v*)` gives the conditional probability exactly when `vL ≥ v*`, for a distribution
   function that is strictly increasing on `[0, ∞)`.
 
+## Implementation notes
+
+* An observation without a truncation bound has the truncation point `0`, as in the source: for a
+  delay on `[0, ∞)` with a density, `F(0 | θ) = 0`, and conditioning on `V > 0` changes nothing
+  (item 4 of `cond_eq_delayLikelihood`).
+* The density and the distribution function are real functions of `θ` and of the delay, as in the
+  source. `cond_eq_delayLikelihood` ties them to the law of the delays: a probability measure `μ`
+  on `ℝ` with density `f θ` with respect to Lebesgue measure and distribution function
+  `F θ = cdf μ`.
+* In the joint statement the observations are indexed by `A ⊕ B`, as the source's sets `A` and
+  `B`: exact values for `A`, whose density the likelihood is, and censored observations for `B`.
+
 The statistical properties of estimators built from the likelihood, such as the consistency of the
 maximum likelihood estimator or the bias from treating lower bounds as exact delays, are not
-formalized here.
+modelled in this file.
 -/
 
 @[expose] public section
@@ -197,9 +209,10 @@ serial-interval likelihood `(∏ a, f θ (s a) / (1 - F θ (sstar (inl a)))) *
 ∏ b, (F θ (sU b) - F θ (max (sL b) (sstar (inr b)))) / (1 - F θ (sstar (inr b)))` of exact values
 `s a` and ranges `(sL b, sU b]` truncated at `sstar` are instances.
 
-J. T. Wu, K. Leung, M. Bushman, et al., *Estimating clinical severity of COVID-19 from the
+Source: J. T. Wu, K. Leung, M. Bushman, et al., *Estimating clinical severity of COVID-19 from the
 transmission dynamics in Wuhan, China*, Nature Medicine 26 (2020), 506–510, Methods, likelihoods
-of the onset-to-death delays and of the serial intervals. -/
+of the onset-to-death delays and of the serial intervals, where the factor of a range is written
+with `F(s_j^L | θ)`, which is the factor here when `s_j^L ≥ s_j^*`. -/
 noncomputable def delayLikelihood {Θ ι : Type*} [Fintype ι] (f F : Θ → ℝ → ℝ)
     (obs : ι → DelayObservation) (vstar : ι → ℝ) (θ : Θ) : ℝ :=
   ∏ j, (obs j).factor (f θ) (F θ) (vstar j)
@@ -490,9 +503,10 @@ conditional on every observation being selected, the exact likelihood of indepen
 truncated observations. With `x / 0 = 0`, each statement also holds when a selection event
 `V j > v*` has probability `0`, both sides being `0`.
 
-J. T. Wu, K. Leung, M. Bushman, et al., *Estimating clinical severity of COVID-19 from the
+Source: J. T. Wu, K. Leung, M. Bushman, et al., *Estimating clinical severity of COVID-19 from the
 transmission dynamics in Wuhan, China*, Nature Medicine 26 (2020), 506–510, Methods, likelihoods
-of the onset-to-death delays and of the serial intervals. -/
+of the onset-to-death delays and of the serial intervals, products of such factors, where the
+factor of a range is written with `F(s_j^L | θ)`, the factor here when `s_j^L ≥ s_j^*`. -/
 theorem cond_eq_delayLikelihood {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
     [IsProbabilityMeasure P] {V : A ⊕ B → Ω → ℝ} (hf : Measurable (f θ)) (hf₀ : ∀ x, 0 ≤ f θ x)
     (hμ : μ = volume.withDensity fun x ↦ ENNReal.ofReal (f θ x)) (hF : ∀ x, F θ x = cdf μ x)
@@ -590,9 +604,10 @@ event `V > v*`. For a range with `0 ≤ vL ≤ vU` and `v* < vU`, likewise,
 if inclusion requires `V > 2`, the observation `V > 1` has conditional probability `1`, whereas
 `(1 - F 1) / (1 - F 2) > 1`.
 
-The setting is that of J. T. Wu, K. Leung, M. Bushman, et al., *Estimating clinical severity of
-COVID-19 from the transmission dynamics in Wuhan, China*, Nature Medicine 26 (2020), 506–510,
-Methods, likelihood of the serial intervals. -/
+Source: J. T. Wu, K. Leung, M. Bushman, et al., *Estimating clinical severity of COVID-19 from the
+transmission dynamics in Wuhan, China*, Nature Medicine 26 (2020), 506–510, Methods, likelihood of
+the serial intervals, which divides the untruncated factor `F(s_j^U | θ) - F(s_j^L | θ)` of each
+range by `1 - F(s_j^* | θ)`. -/
 theorem untruncated_div_eq_cond_iff (hV : HasLaw V μ P) (hF : ∀ x, F x = cdf μ x)
     (hF_mono : StrictMonoOn F (Ici 0)) :
     (∀ vstar vL, 0 ≤ vL →
