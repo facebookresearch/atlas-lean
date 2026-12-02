@@ -16,37 +16,43 @@ import Mathlib.Tactic.FinCases
 
 namespace ConsistentSubgraphsTest
 
-open ConsistentSubgraphs Finset Relation
+open Digraph Finset Relation
 
-private theorem empty_count : cdag (fun _ _ : Fin 0 ↦ False) = 1 := by simp [cdag_discrete]
+private theorem empty_count : cdag (⊥ : Digraph (Fin 0)) = 1 := by simp [cdag_discrete]
 
-private theorem singleton_count : cdag (fun _ _ : Fin 1 ↦ False) = 2 := by simp [cdag_discrete]
+private theorem singleton_count : cdag (⊥ : Digraph (Fin 1)) = 2 := by simp [cdag_discrete]
 
-private theorem discrete_three : cdag (fun _ _ : Fin 3 ↦ False) = 8 := by simp [cdag_discrete]
+private theorem discrete_three : cdag (⊥ : Digraph (Fin 3)) = 8 := by simp [cdag_discrete]
+
+-- The ambient graph is infinite; only the two retained vertices are enumerated.
+private theorem infinite_carrier :
+    cdagOn (⟨fun a b : ℕ ↦ a = 100 ∧ b = 101⟩ : Digraph ℕ) {100, 101} = 3 := by
+  rw [cdagOn_eq_filter]
+  decide
 
 private theorem chain_four : cdag (chain 4) = 5 := cdag_chain 4
 
-private abbrev diamond (a b : Fin 4) :=
-  (a, b) ∈ ({(0, 1), (0, 2), (1, 3), (2, 3)} : Finset (Fin 4 × Fin 4))
+private abbrev diamond : Digraph (Fin 4) :=
+  ⟨fun a b ↦ (a, b) ∈ ({(0, 1), (0, 2), (1, 3), (2, 3)} : Finset (Fin 4 × Fin 4))⟩
 
 private theorem diamond_count : cdag diamond = 6 := by rw [cdag_eq_filter]; decide
 
-private theorem diamond_parents : parents diamond 3 = {1, 2} := by
+private theorem diamond_parents : diamond.parentsOf 3 = {1, 2} := by
   ext i
-  fin_cases i <;> simp [parents, diamond]
+  fin_cases i <;> simp [parentsOf]
 
 private theorem diamond_anc : extendedAncestors diamond 3 = univ := by
   apply eq_univ_of_forall
   intro i
   apply mem_extendedAncestors.mpr
   fin_cases i
-  · exact (ReflTransGen.single (by decide : diamond 0 1)).tail (by decide)
+  · exact (ReflTransGen.single (by decide : diamond.Adj 0 1)).tail (by decide)
   · exact .single (by decide)
   · exact .single (by decide)
   · exact .refl
 
-private theorem leaf_desc {V : Type*} [Fintype V] [DecidableEq V] (E : V → V → Prop) (v : V)
-    (hv : ∀ w, ¬ E v w) : extendedDescendants E v = {v} := by
+private theorem leaf_desc {V : Type*} [Fintype V] [DecidableEq V] (G : Digraph V) (v : V)
+    (hv : ∀ w, ¬ G.Adj v w) : extendedDescendants G v = {v} := by
   ext x
   simp only [mem_extendedDescendants, mem_singleton]
   constructor
@@ -72,15 +78,33 @@ private theorem diamond_pivot :
 private theorem diamond_dual : cdag (reverse diamond) = 6 :=
   (cdag_reverse diamond).symm.trans diamond_count
 
-private abbrev fork (a b : Fin 3) := (a, b) ∈ ({(0, 1), (0, 2)} : Finset (Fin 3 × Fin 3))
+private abbrev fork : Digraph (Fin 3) :=
+  ⟨fun a b ↦ (a, b) ∈ ({(0, 1), (0, 2)} : Finset (Fin 3 × Fin 3))⟩
 
-private theorem ranked_acyclic {n : ℕ} {E : Fin n → Fin n → Prop}
-    (h : ∀ a b, E a b → a.val < b.val) : Acyclic E := (measure Fin.val).wf.mono h
+private theorem ranked_acyclic {n : ℕ} {G : Digraph (Fin n)}
+    (h : ∀ a b, G.Adj a b → a.val < b.val) : G.IsAcyclic :=
+  isAcyclic_iff_wellFounded.mpr ((measure Fin.val).wf.mono h)
 
 private theorem fork_tree :
-    subtreeCount fork 0 = 1 + ∏ w ∈ children fork 0, subtreeCount fork w :=
+    subtreeCount fork 0 = 1 + ∏ w ∈ fork.childrenOf 0, subtreeCount fork w :=
   subtreeCount_eq_one_add_prod fork (ranked_acyclic (by decide))
-    (by unfold HasUniqueParents; decide) 0
+    (by unfold Relator.LeftUnique; decide) 0
+
+private theorem fork_rooted : fork.IsRootedTree 0 := by
+  refine ⟨ranked_acyclic (by decide), by decide, ?_, ?_⟩
+  · intro v hv
+    refine ⟨0, ?_, ?_⟩
+    · fin_cases v <;> first | decide | exact (hv rfl).elim
+    · intro p e
+      exact (by decide : ∀ a b, fork.Adj a b → a = 0) p v e
+  · intro v
+    fin_cases v
+    · exact .refl
+    · exact .single (by decide)
+    · exact .single (by decide)
+
+private theorem fork_root_product : cdag fork = 1 + ∏ w ∈ fork.childrenOf 0, subtreeCount fork w :=
+  cdag_of_isRootedTree fork fork_rooted
 
 private theorem fork_values : subtreeCount fork 0 = 5 ∧ subtreeCount fork 1 = 2 ∧
     subtreeCount fork 2 = 2 := by
@@ -98,9 +122,10 @@ private theorem fork_values : subtreeCount fork 0 = 5 ∧ subtreeCount fork 1 = 
   rw [h, h₁, h₂, cdagOn_eq_filter, cdagOn_eq_filter, cdagOn_eq_filter]
   decide
 
-private abbrev forest (a b : Fin 4) := (a, b) ∈ ({(0, 1), (2, 3)} : Finset (Fin 4 × Fin 4))
+private abbrev forest : Digraph (Fin 4) :=
+  ⟨fun a b ↦ (a, b) ∈ ({(0, 1), (2, 3)} : Finset (Fin 4 × Fin 4))⟩
 
-private theorem forest_roots : roots forest = {0, 2} := by
+private theorem forest_roots : forest.roots = {0, 2} := by
   ext x
   simp only [roots, mem_filter, mem_univ, true_and]
   revert x
@@ -108,7 +133,7 @@ private theorem forest_roots : roots forest = {0, 2} := by
 
 private theorem two_tree_forest : cdag forest = subtreeCount forest 0 * subtreeCount forest 2 := by
   rw [cdag_forest forest (ranked_acyclic (by decide))
-    (by unfold HasUniqueParents; decide), forest_roots]
+    (by unfold Relator.LeftUnique; decide), forest_roots]
   simp
 
 private theorem two_tree_count : cdag forest = 9 := by rw [cdag_eq_filter]; decide
@@ -118,9 +143,9 @@ private theorem two_tree_count : cdag forest = 9 := by rw [cdag_eq_filter]; deci
 private abbrev sevenEdges : Finset (Fin 7 × Fin 7) :=
   {(0, 1), (0, 2), (0, 4), (1, 3), (2, 3), (3, 5), (5, 6)}
 
-private abbrev seven (a b : Fin 7) := (a, b) ∈ sevenEdges
+private abbrev seven : Digraph (Fin 7) := ⟨fun a b ↦ (a, b) ∈ sevenEdges⟩
 
-private theorem seven_profile : Fintype.card (Fin 7) = 7 ∧ sevenEdges.card = 7 ∧ Acyclic seven :=
+private theorem seven_profile : Fintype.card (Fin 7) = 7 ∧ sevenEdges.card = 7 ∧ seven.IsAcyclic :=
   ⟨by decide, by decide, ranked_acyclic (by decide)⟩
 
 private theorem seven_count : cdag seven = 15 := by rw [cdag_eq_filter]; decide
@@ -136,7 +161,7 @@ private theorem seven_branch :
     rw [mem_extendedDescendants]
     constructor
     · intro p
-      have step : ∀ a ∈ D, ∀ b, seven a b → b ∈ D := by decide
+      have step : ∀ a ∈ D, ∀ b, seven.Adj a b → b ∈ D := by decide
       induction p with
       | refl => decide
       | tail _ e ih => exact step _ ih _ e
@@ -145,7 +170,7 @@ private theorem seven_branch :
       rcases hx with rfl | rfl | rfl
       · exact .refl
       · exact .single (by decide)
-      · exact (ReflTransGen.single (by decide : seven 3 5)).tail (by decide)
+      · exact (ReflTransGen.single (by decide : seven.Adj 3 5)).tail (by decide)
   have anc : extendedAncestors seven 3 = A := by
     ext x
     rw [mem_extendedAncestors]
@@ -156,7 +181,7 @@ private theorem seven_branch :
     · intro hx
       simp only [A, mem_insert, mem_singleton] at hx
       rcases hx with rfl | rfl | rfl | rfl
-      · exact (ReflTransGen.single (by decide : seven 0 1)).tail (by decide)
+      · exact (ReflTransGen.single (by decide : seven.Adj 0 1)).tail (by decide)
       · exact .single (by decide)
       · exact .single (by decide)
       · exact .refl
