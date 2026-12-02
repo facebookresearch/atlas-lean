@@ -13,6 +13,14 @@ Homotopy of maps and spaces: paths and path homotopy, homotopy equivalences, con
 - [Eilenberg–MacLane space](is-eilenberg-maclane-space.md)
 - [Stable equivalence: a map of sequential spectra inducing isomorphisms on all homotopy groups π_k, k ∈ Z](stable-equivalence-spectra.md)
 - [The fundamental groupoid](fundamental-groupoid.md)
+- [Coverings of the Hawaiian earring](coverings-of-the-hawaiian-earring/README.md)
+
+## Sources
+
+- For the covering-space example linked above, see [the standing hypotheses for the classical universal-cover construction](https://github.com/TauCetiProject/TauCetiRoadmap/blob/8cc2f79f60ebc394160c214a3d0abd16c3c0aff9/Completed/UniversalCovers/README.md#standing-hypotheses-and-basepoint-policy).
+
+## CW complexes and fibrations
+
 - [CW complexes](cw-complex.md)
 - [Cofibrations and homotopy extension](cofibration.md)
 - [A CW subcomplex is a cofibration](cw-pair-cofibration.md)
