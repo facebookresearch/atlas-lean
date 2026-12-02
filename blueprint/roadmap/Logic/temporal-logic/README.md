@@ -21,3 +21,7 @@ Linear and branching-time temporal logics interpreted over infinite words and tr
 - [Interval temporal logics](interval-temporal-logics/README.md)
 - [Module checking](module-checking/README.md)
 - [Quantitative temporal logics](quantitative-temporal-logics/README.md)
+- [Strategy logic](strategy-logic/README.md)
+- [Temporal logics on data words](temporal-logics-on-data-words/README.md)
+- [Temporal logics with atoms](temporal-logics-with-atoms/README.md)
+- [Extensions of LTL with counting and data](extensions-of-ltl-with-counting-and-data/README.md)

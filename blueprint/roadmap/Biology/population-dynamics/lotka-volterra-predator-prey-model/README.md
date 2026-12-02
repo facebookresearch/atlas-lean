@@ -11,3 +11,12 @@
 
 - [Spatial, Allee, tumour, and eco-evolutionary population dynamics](spatial-and-game-population-dynamics/README.md)
 - [Interacting species](interacting-species/README.md)
+
+- [Clone-consistent ecosystem models](clone-consistent-ecosystem-models/README.md)
+- [Coupled logistic predator–prey map](coupled-logistic-predator-prey-map/README.md)
+- [Eco-epidemiological predator–prey model with alternative food](eco-epidemiological-predator-prey-with-alternative-food/README.md)
+- [Fear, refuge and hunting cooperation in predator–prey models](fear-refuge-and-hunting-cooperation-predator-prey-model/README.md)
+- [Stochastic ratio-dependent predator-prey diffusion](stochastic-ratio-dependent-predator-prey-diffusion/README.md)
+- [CRISPR host-virus coevolution models](crispr-host-virus-coevolution-models/README.md)
+- [Species co-occurrence affinity](species-co-occurrence-affinity/README.md)
+- [Stage-structured Wolbachia invasion model](stage-structured-wolbachia-invasion-model/README.md)

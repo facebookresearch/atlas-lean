@@ -133,6 +133,7 @@
 ## Networks: the tree of blobs
 - [Tree of blobs of a species network under the coalescent](tree-of-blobs-identifiability/README.md)
 - [Species tree estimation under taxon deletion](species-tree-estimation-under-taxon-deletion/README.md)
+- [Depth and anomaly definitions for species trees](depth-and-anomaly-definitions/README.md)
 - [Depth characterization of anomaly-producing species trees](depth-characterization-of-anomaly-producing-species-trees.md)
 - [Anomalous gene trees in phylogenetic networks](anomalous-gene-trees-in-phylogenetic-networks/README.md)
 - [Ranked gene tree probabilities](ranked-gene-tree-probabilities/README.md)

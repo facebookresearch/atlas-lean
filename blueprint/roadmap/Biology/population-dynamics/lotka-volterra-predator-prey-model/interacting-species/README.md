@@ -14,3 +14,6 @@ Predation, competition and mutualism between species: Lotka–Volterra and preda
 - [Predator-mediated apparent competition](predator-mediated-apparent-competition/README.md)
 - [Savanna grazing and browsing dynamics](savanna-grazing-and-browsing-dynamics/README.md)
 - [Stochastic stage-structured predator-prey model](stochastic-stage-structured-predator-prey-model/README.md)
+- [Crop–locust–pesticide model](crop-locust-pesticide-model/README.md)
+- [Invasion criterion in consumer-resource models](invasion-criterion-in-consumer-resource-models/README.md)
+- [Optimal diet choice and multi-prey functional response](optimal-diet-choice-and-multi-prey-functional-response/README.md)

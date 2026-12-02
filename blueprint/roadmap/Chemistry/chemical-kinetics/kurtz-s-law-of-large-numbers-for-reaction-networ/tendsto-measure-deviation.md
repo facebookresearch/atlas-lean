@@ -43,5 +43,5 @@ the null sets where the time-change equations fail, [Kurtz's pathwise estimate](
 puts the event, for large $N$, inside the union of $\{D_N(0) \ge \delta_0\}$ and of the events
 $\{\exists\, a \in [0, (B + 1) T],\ |Y_{N,r}(N a)/N - a| > \eta\}$, for suitable
 $\delta_0, \eta > 0$ and $B \ge 0$; the initial condition and the
-[uniform law of large numbers for unit Poisson clocks](../../../Biology/epidemiology/stochastic-sir-epidemic-and-its-law-of-large-num/tendsto-measure-poisson-clock.md)
+[uniform law of large numbers for unit Poisson clocks](../../../Biology/epidemiology/stochastic-epidemic-models/stochastic-sir-epidemic-and-its-law-of-large-num/tendsto-measure-poisson-clock.md)
 make their outer measures tend to $0$.

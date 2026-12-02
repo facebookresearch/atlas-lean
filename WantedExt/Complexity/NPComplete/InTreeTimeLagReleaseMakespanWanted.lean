@@ -69,7 +69,11 @@ reduction from every language in `NP`
 -/
 
 /-- An instance: the release dates `r₀, …, rₙ₋₁`, the pairs `(i, j)` with `i → j`, the time
-lag `l` and the bound `K`. -/
+lag `l` and the bound `K`. The raw type is any such tuple: the number of jobs `n` is the length
+of the release-date list, and the pair list may name a job `≥ n`, list a pair twice or a pair
+`(j, j)`, and need not be transitive or an in-tree. `WellFormed` asks for pairs of jobs below
+`n` whose relation (`Prec`, read by membership) is a strict partial order, so the list contains
+its transitive closure, in which every job has at most one immediate successor. -/
 abbrev InTreeTimeLagReleaseMakespanInstance := List ℕ × List (ℕ × ℕ) × ℕ × ℕ
 
 /-- The jobs of the instance, `Fin n` for `n` release dates. -/
