@@ -107,8 +107,8 @@ example : P[|(C₁ : Set (Fin 20)) ∪ ((C₁ : Set (Fin 20))ᶜ ∩ B₁)].real
 /-! ### Boundary cases -/
 
 /- No consanguinity, `F = 0` (`C = ∅`), with the founder event `B = {0, …, 5}` of probability
-`D = 3/10` and the cases `K = {0, 1, 2}` (`q = 1/2`): every case is due to the founder event, the
-value `100%` of the groups with `F = 0` in the source's table. -/
+`D = 3/10` and the cases `K = {0, 1, 2}` (`q = 1/2`): every case is due to the founder event, as
+the source's table gives `100%` for the groups with `F = 0` and `D > 0`. -/
 
 private def B₀ : Finset (Fin 20) := {0, 1, 2, 3, 4, 5}
 private def K₀ : Finset (Fin 20) := {0, 1, 2}
