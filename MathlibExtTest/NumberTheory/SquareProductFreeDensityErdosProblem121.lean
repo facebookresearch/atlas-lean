@@ -13,9 +13,22 @@ import Mathlib.Order.Interval.Finset.Nat
 
 open MathlibExt.NumberTheory.SquareProductFreeDensityErdosProblem121Wanted
 
+-- With only four elements, the entire interval is admissible.
+example : maxSquareProductFree 5 4 = 4 := by
+  have hgreatest := maxSquareProductFree_five_attained 4
+  have hcard : (Finset.Icc 1 4 : Finset ℕ).card = 4 := by decide
+  apply le_antisymm
+  · obtain ⟨A, hA, _, hsize⟩ := hgreatest.1
+    exact hsize ▸ (Finset.card_le_card hA).trans_eq hcard
+  · apply hgreatest.2
+    refine ⟨Finset.Icc 1 4, Finset.Subset.rfl, ?_, hcard⟩
+    intro S hS hfive
+    have hle := (Finset.card_le_card hS).trans_eq hcard
+    omega
+
 -- At N = 6 the whole interval is not admissible: 1 * 2 * 3 * 4 * 6 = 12².
 example : maxSquareProductFree 5 6 < 6 := by
-  obtain ⟨A, hA, hfree, hcard⟩ := maxSquareProductFree_five_attained 6
+  obtain ⟨A, hA, hfree, hcard⟩ := (maxSquareProductFree_five_attained 6).1
   by_contra! h
   have hIcc : (Finset.Icc 1 6 : Finset ℕ).card = 6 := by decide
   have hEq : A = Finset.Icc 1 6 := Finset.eq_of_subset_of_card_le hA (by
@@ -26,5 +39,9 @@ example : maxSquareProductFree 5 6 < 6 := by
   exact hfree S (by decide) (by decide) ⟨12, by decide⟩
 
 example : ¬ fiveProductFreeAlmostFull := fiveProductFreeAlmostFull_refuted
+
+-- The k = 2 obstruction follows directly from the existing size-five result.
+example (h : oddProductFreeAlmostFull) : False :=
+  fiveProductFreeAlmostFull_refuted h.five
 
 example : ¬ oddProductFreeAlmostFull := oddProductFreeAlmostFull_refuted
