@@ -655,6 +655,113 @@ theorem mulVec_two_nonneg {o : Matrix (Fin 2) (Fin 2) ℝ} (ho : ∀ i j, 0 ≤ 
     (hf0 : 0 ≤ f) (hf1 : f ≤ 1) (i : Fin 2) : 0 ≤ (o *ᵥ ![f, 1 - f]) i :=
   mulVec_nonneg ho (fun j => by fin_cases j <;> simp [hf0, hf1]) i
 
+theorem kellyLinear_sub (o : Matrix (Fin 2) (Fin 2) ℝ) (h0 : o 0 1 < o 0 0) (h1 : o 1 0 < o 1 1)
+    (p p' : ℝ) :
+    kellyLinear o p - kellyLinear o p' =
+      (p - p') * (o 1 1 / (o 1 1 - o 1 0) + o 0 1 / (o 0 0 - o 0 1)) := by
+  have ha : o 0 0 - o 0 1 ≠ 0 := (sub_pos.mpr h0).ne'
+  have ha' : o 0 1 - o 0 0 ≠ 0 := (sub_neg.mpr h0).ne
+  have hb : o 1 1 - o 1 0 ≠ 0 := (sub_pos.mpr h1).ne'
+  simp only [kellyLinear]
+  field_simp
+  ring
+
+/-- The linear expression of the Kelly fraction is strictly increasing in the probability of the
+first environment. -/
+theorem kellyLinear_strictMono {o : Matrix (Fin 2) (Fin 2) ℝ} (ho : ∀ i j, 0 ≤ o i j)
+    (h0 : o 0 1 < o 0 0) (h1 : o 1 0 < o 1 1) : StrictMono (kellyLinear o) := by
+  intro p p' hpp'
+  have hslope : 0 < o 1 1 / (o 1 1 - o 1 0) + o 0 1 / (o 0 0 - o 0 1) := by
+    have : 0 < o 1 1 / (o 1 1 - o 1 0) :=
+      div_pos (lt_of_le_of_lt (ho 1 0) h1) (sub_pos.mpr h1)
+    have : 0 ≤ o 0 1 / (o 0 0 - o 0 1) := div_nonneg (ho 0 1) (sub_pos.mpr h0).le
+    linarith
+  have := kellyLinear_sub o h0 h1 p' p
+  nlinarith
+
+theorem kellyFraction_eq_zero {o : Matrix (Fin 2) (Fin 2) ℝ} (ho : ∀ i j, 0 ≤ o i j)
+    (h0 : o 0 1 < o 0 0) (h1 : o 1 0 < o 1 1) {pMinus p : ℝ} (hl : kellyLinear o pMinus = 0)
+    (hp : p ≤ pMinus) : kellyFraction o p = 0 := by
+  have := (kellyLinear_strictMono ho h0 h1).monotone hp
+  exact max_eq_left ((min_le_right _ _).trans (this.trans hl.le))
+
+theorem kellyFraction_eq_one {o : Matrix (Fin 2) (Fin 2) ℝ} (ho : ∀ i j, 0 ≤ o i j)
+    (h0 : o 0 1 < o 0 0) (h1 : o 1 0 < o 1 1) {pPlus p : ℝ} (hl : kellyLinear o pPlus = 1)
+    (hp : pPlus ≤ p) : kellyFraction o p = 1 := by
+  have := (kellyLinear_strictMono ho h0 h1).monotone hp
+  unfold kellyFraction
+  rw [min_eq_left (hl.symm.le.trans this)]
+  exact max_eq_right zero_le_one
+
+theorem kellyFraction_eq_kellyLinear {o : Matrix (Fin 2) (Fin 2) ℝ} (ho : ∀ i j, 0 ≤ o i j)
+    (h0 : o 0 1 < o 0 0) (h1 : o 1 0 < o 1 1) {pMinus pPlus p : ℝ} (hlMinus : kellyLinear o pMinus = 0)
+    (hlPlus : kellyLinear o pPlus = 1) (hp : p ∈ Set.Icc pMinus pPlus) :
+    kellyFraction o p = kellyLinear o p := by
+  have hMinus := (kellyLinear_strictMono ho h0 h1).monotone hp.1
+  have hPlus := (kellyLinear_strictMono ho h0 h1).monotone hp.2
+  unfold kellyFraction
+  rw [min_eq_right (hPlus.trans hlPlus.le)]
+  exact max_eq_right (hlMinus.symm.le.trans hMinus)
+
+/-- The Kuhn–Tucker inequality is an equality for every strategy exactly when `0 < p < 1` and the
+linear expression lies in `[0, 1]`. -/
+theorem kelly_ratio_eq_one_iff {o : Matrix (Fin 2) (Fin 2) ℝ} (ho : ∀ i j, 0 ≤ o i j)
+    (h0 : o 0 1 < o 0 0) (h1 : o 1 0 < o 1 1) {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
+    (∀ f ∈ Set.Icc (0 : ℝ) 1,
+      p * ((o *ᵥ ![f, 1 - f]) 0 / (o *ᵥ ![kellyFraction o p, 1 - kellyFraction o p]) 0) +
+        (1 - p) * ((o *ᵥ ![f, 1 - f]) 1 /
+          (o *ᵥ ![kellyFraction o p, 1 - kellyFraction o p]) 1) = 1) ↔
+      0 < p ∧ p < 1 ∧ 0 ≤ kellyLinear o p ∧ kellyLinear o p ≤ 1 := by
+  simp only [mulVec_two_zero, mulVec_two_one, kellyFraction_eq_clampK, kellyLinear_eq_lin,
+    ← mul_div_assoc]
+  exact ratio_eq_one_iff (ho 0 1) (ho 1 0) (sub_pos.mpr h0) (sub_pos.mpr h1) hp0 hp1
+
+/-- The Kelly fraction is the unique maximizer of the two-environment growth rate over `[0, 1]`. -/
+theorem growthRate_two_le_kelly {o : Matrix (Fin 2) (Fin 2) ℝ} (ho : ∀ i j, 0 ≤ o i j)
+    (h0 : o 0 1 < o 0 0) (h1 : o 1 0 < o 1 1) {p f : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
+    (hf0 : 0 ≤ f) (hf1 : f ≤ 1) :
+    growthRate o ![p, 1 - p] ![f, 1 - f] ≤
+        growthRate o ![p, 1 - p] ![kellyFraction o p, 1 - kellyFraction o p] ∧
+      (growthRate o ![p, 1 - p] ![f, 1 - f] =
+          growthRate o ![p, 1 - p] ![kellyFraction o p, 1 - kellyFraction o p] →
+        f = kellyFraction o p) := by
+  simp only [growthRate_two, mulVec_two_zero, mulVec_two_one, kellyFraction_eq_clampK]
+  exact rpow_le_clampK (ho 0 1) (ho 1 0) (sub_pos.mpr h0) (sub_pos.mpr h1) hp0 hp1 hf0 hf1
+
+private lemma weights_two (g : StdSimplex ℝ (Fin 2)) :
+    ⇑g.weights = ![g.weights 0, 1 - g.weights 0] := by
+  have h := g.total_fin_two
+  funext i
+  fin_cases i
+  · simp
+  · simp only [Fin.mk_one, Fin.isValue, Matrix.cons_val_one, Matrix.cons_val_fin_one]
+    linarith
+
+/-- For two environments with `P(X = 0) = p`, the Kelly strategies, the maximizers of the growth
+rate over the simplex, are exactly the strategies whose first coordinate is the Kelly fraction. -/
+theorem forall_growthRate_two_le_iff {o : Matrix (Fin 2) (Fin 2) ℝ} (ho : ∀ i j, 0 ≤ o i j)
+    (h0 : o 0 1 < o 0 0) (h1 : o 1 0 < o 1 1) {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
+    (f : StdSimplex ℝ (Fin 2)) :
+    (∀ g : StdSimplex ℝ (Fin 2),
+        growthRate o ![p, 1 - p] g.weights ≤ growthRate o ![p, 1 - p] f.weights) ↔
+      f.weights 0 = kellyFraction o p := by
+  have hmem : ∀ g : StdSimplex ℝ (Fin 2), 0 ≤ g.weights 0 ∧ g.weights 0 ≤ 1 := fun g =>
+    ⟨g.weights_nonneg 0, by linarith [g.total_fin_two, g.weights_nonneg 1]⟩
+  have hK := kellyFraction_mem_Icc o p
+  set κ : StdSimplex ℝ (Fin 2) := StdSimplex.duple 0 1 hK.1 (sub_nonneg.mpr hK.2)
+    (add_sub_cancel _ _) with hκ
+  have hκ0 : κ.weights 0 = kellyFraction o p := by
+    simp [hκ, StdSimplex.duple]
+  constructor
+  · intro hmax
+    have hle := hmax κ
+    rw [weights_two κ, weights_two f, hκ0] at hle
+    have hge := (growthRate_two_le_kelly ho h0 h1 hp0 hp1 (hmem f).1 (hmem f).2).1
+    exact (growthRate_two_le_kelly ho h0 h1 hp0 hp1 (hmem f).1 (hmem f).2).2 (le_antisymm hge hle)
+  · intro hf g
+    rw [weights_two g, weights_two f, hf]
+    exact (growthRate_two_le_kelly ho h0 h1 hp0 hp1 (hmem g).1 (hmem g).2).1
+
 end TwoEnvironments
 
 /-! ### Fair randomization of the initial sizes -/
@@ -1391,6 +1498,86 @@ private lemma competition_core {o : Matrix (Fin 2) (Fin 2) ℝ} (ho : ∀ i j, 0
     · have hc := hc1 ⟨t, by rw [← hqt]; exact zero_lt_one⟩
       simp only [hS, ← hqt, zero_mul, sub_zero, one_mul, zero_add] at hSt
       exact eq_of_mulVec_two_one_eq h1 ((div_eq_one_iff_eq hc.ne').mp hSt)
+
+/-- For independent environments, the Kelly fraction of the mean environment probability over the
+horizon is the unique Nash equilibrium of the competitive game. -/
+private lemma isNash_iff_core {o : Matrix (Fin 2) (Fin 2) ℝ} (ho : ∀ i j, 0 ≤ o i j)
+    (h0 : o 0 1 < o 0 0) (h1 : o 1 0 < o 1 1) {X : ℕ → Ω → Fin 2} (hX : ∀ t, Measurable (X t))
+    (hind : iIndepFun X P) {q : ℕ → ℝ} (hq : ∀ t, P.real {ω | X t ω = 0} = q t)
+    {W₀ V₀ : Ω → ℝ} {L : ℝ} (hL : 0 < L) (hW : pdf.IsUniform W₀ (Set.Icc 0 L) P)
+    (hV : pdf.IsUniform V₀ (Set.Icc 0 L) P) (hWm : Measurable W₀) (hVm : Measurable V₀)
+    (hWV : IndepFun W₀ V₀ P) (hWVX : IndepFun (fun ω => (W₀ ω, V₀ ω)) (fun ω t => X t ω) P)
+    {n : ℕ} (hn : 0 < n) (fK : ℝ) (hfK : fK = kellyFraction o ((∑ t ∈ range n, q t) / n))
+    (σ : Fin 2 → Set.Icc (0 : ℝ) 1) :
+    (competitiveGame P o X W₀ V₀ n).IsNash σ ↔ ∀ i, (σ i : ℝ) = fK := by
+  obtain ⟨hself, hlt, hsum, hsumK⟩ := competition_core ho h0 h1 hX hind hq hL hW hV hWm hVm hWV
+    hWVX hn fK hfK
+  have hfK01 : fK ∈ Set.Icc (0 : ℝ) 1 := hfK ▸ kellyFraction_mem_Icc o _
+  have hle : ∀ f ∈ Set.Icc (0 : ℝ) 1,
+      competitivePayoff P o X W₀ V₀ n ![f, 1 - f] ![fK, 1 - fK] ≤ 1 / 2 := by
+    intro f hf
+    by_cases h : f = fK
+    · rw [h, hself]
+    · exact (hlt f hf h).le
+  rw [competitiveGame_isNash_iff]
+  constructor
+  · rintro ⟨hN0, hN1⟩
+    have e1 : (σ 1 : ℝ) = fK := by
+      by_contra hne
+      have a := hN0 fK hfK01
+      have b := hN1 fK hfK01
+      have c := hsumK (σ 1)
+      have d := hsumK (σ 0)
+      have e := hlt (σ 1) (σ 1).2 hne
+      have g := hle (σ 0) (σ 0).2
+      have hh := hsum (σ 0) (σ 1)
+      linarith
+    have e0 : (σ 0 : ℝ) = fK := by
+      by_contra hne
+      have a := hN0 fK hfK01
+      have b := hN1 fK hfK01
+      have c := hsumK (σ 1)
+      have d := hsumK (σ 0)
+      have e := hlt (σ 0) (σ 0).2 hne
+      have g := hle (σ 1) (σ 1).2
+      have hh := hsum (σ 0) (σ 1)
+      linarith
+    intro i
+    rcases fin_two_cases i with rfl | rfl
+    · exact e0
+    · exact e1
+  · intro h
+    refine ⟨fun f hf => ?_, fun g hg => ?_⟩
+    · rw [h 0, h 1, hself]
+      exact hle f hf
+    · rw [h 0, h 1, hself]
+      exact hle g hg
+
+/-- `E[W_n(f) / W_n(f*)] = (p α₁ + (1 - p) α₂) ^ n` for i.i.d. environments, where
+`αᵢ = ōᵢ(f) / ōᵢ(f*)`. -/
+private lemma integral_ratio_eq {o : Matrix (Fin 2) (Fin 2) ℝ} {X : ℕ → Ω → Fin 2}
+    (hX : ∀ t, Measurable (X t)) (hind : iIndepFun X P) {p : ℝ}
+    (hp : ∀ t, P.real {ω | X t ω = 0} = p) (n : ℕ) (f g : ℝ) :
+    ∫ ω, lineageSize o ![f, 1 - f] (X · ω) n / lineageSize o ![g, 1 - g] (X · ω) n ∂P =
+      (p * ((o *ᵥ ![f, 1 - f]) 0 / (o *ᵥ ![g, 1 - g]) 0) +
+        (1 - p) * ((o *ᵥ ![f, 1 - f]) 1 / (o *ᵥ ![g, 1 - g]) 1)) ^ n := by
+  set α : Fin 2 → ℝ := fun i => (o *ᵥ ![f, 1 - f]) i / (o *ᵥ ![g, 1 - g]) i with hα
+  set E : Ω → (Fin n → Fin 2) := fun ω t => X t ω with hE_def
+  have hE : Measurable E := measurable_pi_iff.mpr (fun t => hX t)
+  have hint : (fun ω => lineageSize o ![f, 1 - f] (X · ω) n / lineageSize o ![g, 1 - g] (X · ω) n)
+      = fun ω => (fun x : Fin n → Fin 2 => ∏ t, α (x t)) (E ω) := by
+    ext ω
+    simp only [lineageSize_eq_fin, hα, hE_def, Finset.prod_div_distrib]
+  rw [hint, integral_comp_eq_sum hE (fun x : Fin n → Fin 2 => ∏ t, α (x t))]
+  have hpath : ∀ x : Fin n → Fin 2, P.real {ω | E ω = x} = pathWeight (fun _ => p) x := by
+    intro x
+    have hset : {ω | E ω = x} = {ω | ∀ t : Fin n, X t ω = x t} := by
+      ext ω
+      simp [hE_def, funext_iff]
+    rw [hset, prob_path hind]
+    exact Finset.prod_congr rfl fun t _ => prob_env hX (q := fun _ => p) hp t (x t)
+  simp only [hpath]
+  rw [sum_pathWeight_mul_prod (fun _ => p) n α, Fin.prod_const]
 
 end CompetitionTwo
 
