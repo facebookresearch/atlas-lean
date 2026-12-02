@@ -12,7 +12,7 @@ public import Mathlib.Combinatorics.Enumerative.Partition.Basic
 public import Mathlib.Data.Int.Interval
 import all MathlibExt.Combinatorics.Enumerative.Partition.OverpartitionCongruence
 import all MathlibExt.Combinatorics.Enumerative.Partition.OverpartitionOddSquareRecurrence
-import Mathlib.Combinatorics.Enumerative.Partition.GenFun
+import Mathlib.Combinatorics.Enumerative.Partition.Glaisher
 
 /-! # Pentagonal recurrence for partitions into distinct parts -/
 
@@ -24,42 +24,10 @@ open scoped BigOperators PowerSeries.WithPiTopology
 private noncomputable def distinctSeries : ℤ⟦X⟧ :=
   PowerSeries.mk fun n => ((Nat.Partition.distincts n).card : ℤ)
 
-private lemma distinct_coeff_genFun (n : ℕ) :
-    distinctSeries.coeff n = (Nat.Partition.genFun
-      (fun _ c => if c < 2 then (1 : ℤ) else 0)).coeff n := by
-  simp only [distinctSeries, coeff_mk, Nat.Partition.coeff_genFun, Finsupp.prod]
-  simp_rw [Finset.prod_boole]
-  rw [Finset.sum_boole]
-  congr 2
-  ext p
-  simp only [Nat.Partition.distincts, Finset.mem_filter, Finset.mem_univ, true_and,
-    Multiset.nodup_iff_count_le_one, Multiset.toFinsupp_support, Multiset.toFinsupp_apply,
-    Multiset.mem_toFinset]
-  constructor
-  · intro h i _
-    have hi := h i
-    omega
-  · intro h i
-    by_cases hi : i ∈ p.parts
-    · have hc := h i hi
-      omega
-    · simp [Multiset.count_eq_zero.mpr hi]
-
-private lemma distinct_genFun_term (i : ℕ) :
-    (1 : ℤ⟦X⟧) + ∑' j : ℕ, (if j + 1 < 2 then (1 : ℤ) else 0) •
-      X ^ ((i + 1) * (j + 1)) = 1 + X ^ (i + 1) := by
-  rw [tsum_eq_single 0 fun j hj => by
-    have hj' : ¬ (j + 1 < 2) := by omega
-    simp [hj']]
-  simp
-
 private lemma distinct_hasProd :
     HasProd (fun i : ℕ => (1 : ℤ⟦X⟧) + X ^ (i + 1)) distinctSeries := by
-  have h := Nat.Partition.hasProd_genFun
-    (fun (_ : ℕ) c => if c < 2 then (1 : ℤ) else 0)
-  rw [show Nat.Partition.genFun (fun _ c => if c < 2 then (1 : ℤ) else 0) =
-    distinctSeries from (PowerSeries.ext distinct_coeff_genFun).symm] at h
-  exact h.congr_fun fun i => (distinct_genFun_term i).symm
+  simpa [distinctSeries, Nat.Partition.countRestricted_two, Finset.sum_range_succ] using
+    Nat.Partition.hasProd_powerSeriesMk_card_countRestricted ℤ (m := 2) (by decide)
 
 private lemma distinct_mul_euler :
     distinctSeries * pentagonalSeries ℤ = expand 2 two_ne_zero (pentagonalSeries ℤ) := by
