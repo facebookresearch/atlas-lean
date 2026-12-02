@@ -22,6 +22,11 @@ outputs `0` iff the two ciphertexts are equal. In the left-or-right experiment o
 then `(m₀, m₀)`, those of their Example 5.1, whose adversary outputs the opposite bit. It uses no
 coins and makes one oracle query (`CPAAdversary.reEncrypt_queryBounded`).
 
+`Cslib.Crypto.PRG.replayAttack` (`CSLibExt.Crypto.SymmetricKey.PRG`) is the same attack, there
+on the stream cipher, but it is typed `CPAAdversary Y Y Unit`, with ciphertexts of the message
+type, and it queries `m₀` before the challenge. `reEncrypt` allows ciphertexts of any type, as the
+schemes here need, and asks for the challenge first, as in Boneh and Shoup's Example 5.1.
+
 * `cpaExp_reEncrypt`: let the scheme be correct (`SymmEncScheme.Correct`), let `m₀ ≠ m₁`, and
   let the encryption of `m₀` be a point mass under every key in the support of key generation.
   Then the experiment `cpaExp` with challenge bit `b` outputs `b` with probability `1`. Under
@@ -36,7 +41,7 @@ coins and makes one oracle query (`CPAAdversary.reEncrypt_queryBounded`).
   the support of key generation, by a bijection from messages to ciphertexts, so
   deterministically. Distinct messages have disjoint sets of possible ciphertexts, as decryption
   tells them apart.
-* `deterministic_not_cpaSecure`: let `S n` be a private-key encryption scheme on the `n`-bit
+* `deterministic_reEncrypt_attack`: let `S n` be a private-key encryption scheme on the `n`-bit
   messages `BitVec n` for every security parameter `n`, with ciphertexts of decidable equality,
   correct for every `n ≥ n₀`. If for every `n ≥ n₀` the encryption of `0ⁿ` is a point mass under
   every key in the support of key generation, the adversary `reEncrypt 0ⁿ 1ⁿ` wins the CPA game
@@ -54,8 +59,6 @@ The adversary here is explicit: it makes one query and compares two ciphertexts.
 
 * D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6, 2023,
   Section 5.3 (Attack Game 5.2 and Example 5.1) and Exercise 5.10(a).
-* J. Katz and Y. Lindell, *Introduction to Modern Cryptography*, 3rd ed., CRC Press, 2020,
-  Section 3.4.
 -/
 
 @[expose] public section
@@ -206,16 +209,16 @@ encryption oracle for an encryption of `0ⁿ`, and outputs `0` iff the two ciphe
 
 1. If for every `n ≥ n₀` the encryption of `0ⁿ` is a point mass under every key in the support
    of key generation, then for every `n ≥ n₀` with `n > 0` the adversary `A n` wins the CPA
-   indistinguishability experiment `cpaGame` with probability `1`, and its CPA advantage in
-   Boneh and Shoup's distinguishing form `|Pr[b' = 1 | b = 1] - Pr[b' = 1 | b = 0]|`
-   (`advantage` of the two worlds of `cpaExp`) is `1`.
+   indistinguishability experiment `cpaGame` with probability `1`, and its distinguishing
+   advantage `|Pr[b' = 1 | b = 1] - Pr[b' = 1 | b = 0]|` (`advantage` of the two worlds of
+   `cpaExp`), the CPA advantage of Boneh and Shoup, is `1`.
 2. If for every `n ≥ n₀` the ciphertext type of `S n` is finite with at most `2 ^ n` elements,
-   the number of messages (zero ciphertext expansion), then the CPA advantage
+   the number of messages (zero ciphertext expansion), then the guessing advantage
    `cpaAdvantage` of the adversary family `A` is not negligible (`NegligibleAdv`).
 
 Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6, 2023,
 Section 5.3, Example 5.1, and Exercise 5.10(a). -/
-theorem deterministic_not_cpaSecure {K C : ℕ → Type*} [∀ n, DecidableEq (C n)]
+theorem deterministic_reEncrypt_attack {K C : ℕ → Type*} [∀ n, DecidableEq (C n)]
     (S : (n : ℕ) → SymmEncScheme (BitVec n) (K n) (C n)) (n₀ : ℕ)
     (hS : ∀ n ≥ n₀, (S n).Correct) :
     ((∀ n ≥ n₀, ∀ k ∈ (S n).gen.support, ∃ c, (S n).enc k 0 = PMF.pure c) →
@@ -237,7 +240,7 @@ theorem deterministic_not_cpaSecure {K C : ℕ → Type*} [∀ n, DecidableEq (C
     (S n).exists_bijective_of_card_le (hS n hn₀) (by rwa [natCard_bitVec]) k hk
   exact ⟨e 0, he 0⟩
 
--- Under the hypotheses of the second case of `deterministic_not_cpaSecure`, the family is not
+-- Under the hypotheses of the second case of `deterministic_reEncrypt_attack`, the family is not
 -- `PolyQueryCPASecure`, whatever the (nonempty) types of adversary coins: the re-encryption
 -- adversary, with its coins fixed, makes one query.
 theorem not_polyQueryCPASecure_of_card_le {K C : ℕ → Type*}
@@ -259,6 +262,6 @@ theorem not_polyQueryCPASecure_of_card_le {K C : ℕ → Type*}
   have hadv : ∀ n, cpaAdvantage (S n) (A n) =
       cpaAdvantage (S n) (CPAAdversary.reEncrypt 0 (BitVec.allOnes n)) := fun n => by
     rw [cpaAdvantage, cpaAdvantage, cpaGame, cpaGame, hexp]
-  exact (deterministic_not_cpaSecure S n₀ hS).2 hcard ((hsec A hA).mono fun n => (hadv n).ge)
+  exact (deterministic_reEncrypt_attack S n₀ hS).2 hcard ((hsec A hA).mono fun n => (hadv n).ge)
 
 end Cslib.Crypto.Framework
