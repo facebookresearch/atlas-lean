@@ -46,7 +46,7 @@ private theorem mapped_cokernel_projection_epi (F : C ⥤ D)
     CokernelCofork.ofπ (cokernel.π f) (cokernel.condition f)
   have hq : IsColimit q := cokernelIsCokernel f
   change Epi (q.map F).π
-  exact epi_of_isColimit_cofork (c := q.map F) (CokernelCofork.mapIsColimit hq F)
+  exact epi_of_isColimit_cofork (c := q.map F) (CokernelCofork.mapIsColimit q hq F)
 
 private theorem homology_comparison_inv_transformation (F G : C ⥤ D)
     [F.PreservesZeroMorphisms] [G.PreservesZeroMorphisms]
@@ -104,7 +104,9 @@ theorem homologyExtensionMapFunctorIso_naturality_τ₁ (hS : S.ShortExact) (F G
   change τ.app (cokernel (hS.δ k i hki)) ≫ eG.hom = eF.hom ≫ ψ.τ₁
   apply (@cancel_epi D _ _ _ _ q hq _ _).1
   rw [← Category.assoc, hn, Category.assoc, hπG, ← Category.assoc, hτ,
-    Category.assoc, ← hψ, ← Category.assoc, ← hπF, Category.assoc]
+    Category.assoc, ← hψ]
+  simpa only [Category.assoc] using
+    congrArg (fun a => a ≫ ψ.τ₁) hπF.symm
 
 /-- For abelian C,D, exact zero-preserving F,G : C→D, a short exact sequence S of
 c-complexes, actual arrows k→i→j and τ:F⇒G, the right comparison square is
@@ -153,7 +155,8 @@ theorem homologyExtensionMapFunctorIso_naturality_τ₃ (hS : S.ShortExact) (F G
   change τ.app (kernel (hS.δ i j hij)) ≫ eG.hom = eF.hom ≫ ψ.τ₃
   apply (@cancel_mono D _ _ _ _ r hr _ _).1
   rw [Category.assoc, hιG, ← Category.assoc, ← hn, Category.assoc, hτ,
-    ← Category.assoc, ← hιF, Category.assoc, ← hψ, ← Category.assoc]
+    ← Category.assoc, ← hιF, Category.assoc, ← hψ]
+  simp only [Category.assoc]
 
 /-- Let C,D be abelian, F,G:C→D preserve zero morphisms and finite limits and
 colimits, S be a short exact sequence of c-complexes, k→i→j actual shape arrows,
