@@ -59,12 +59,6 @@ def IsSparse (A : Finset ℕ) : Prop :=
     (∀ x ∈ A, a < x → b ≤ x) → (∀ x ∈ A, b < x → c ≤ x) →
       b - a ≤ c - b
 
-/-- **Consecutive triples characterize sparsity.** A finite set is sparse exactly when each
-increasing consecutive triple has first gap at most its second gap. -/
-theorem isSparse_iff (A : Finset ℕ) : IsSparse A ↔
-    ∀ a ∈ A, ∀ b ∈ A, ∀ c ∈ A, a < b → b < c →
-      (∀ x ∈ A, a < x → b ≤ x) → (∀ x ∈ A, b < x → c ≤ x) → b - a ≤ c - b := Iff.rfl
-
 instance (A : Finset ℕ) : Decidable (IsSparse A) := by
   unfold IsSparse; infer_instance
 
@@ -86,7 +80,7 @@ private theorem sparse_cons {a b c : ℕ} {t : List ℕ}
   obtain ⟨hab, ht⟩ := List.pairwise_cons_cons_iff_of_trans.mp hs
   have hbc := (List.pairwise_cons_cons_iff_of_trans.mp ht).1
   have hct := List.pairwise_cons.mp (List.pairwise_cons.mp ht).2 |>.1
-  simp only [isSparse_iff, List.mem_toFinset, List.mem_cons]
+  simp only [IsSparse, List.mem_toFinset, List.mem_cons]
   constructor
   · intro h
     constructor
@@ -353,9 +347,11 @@ def schreierSparseMinCount (n m : ℕ) : ℕ :=
   ((Finset.Icc 1 n).powerset.filter (fun F => IsSchreier F ∧
     IsSparse F ∧ n ∈ F ∧ m ∈ F ∧ ∀ a ∈ F, m ≤ a)).card
 
-/-- **Sparse sets with a prescribed minimum.** For a positive minimum $m$, count sparse
-subsets of $[m,n]$ containing both endpoints and having at most $m$ elements. -/
-theorem schreierSparseMinCount_eq_card_filter (n m : ℕ) (hm : 1 ≤ m) :
+/-- **Schreier sparse sets with given minimum as sparse subsets of an interval.** For natural
+numbers $n$ and $m$, the number $|F_{n,m}|$ of Schreier sparse sets $F \subseteq \{1, \dots, n\}$
+with $n \in F$ and $\min F = m$ equals the number of sparse sets $F \subseteq \{m, \dots, n\}$
+with $m, n \in F$ and $|F| \le m$. -/
+theorem schreierSparseMinCount_eq_card_filter (n m : ℕ) :
     schreierSparseMinCount n m = ((Finset.Icc m n).powerset.filter
       fun F => IsSparse F ∧ n ∈ F ∧ m ∈ F ∧ F.card ≤ m).card := by
   unfold schreierSparseMinCount
@@ -368,14 +364,11 @@ theorem schreierSparseMinCount_eq_card_filter (n m : ℕ) (hm : 1 ≤ m) :
       hSparse, hn, hmF, hSch m hmF⟩
   · rintro ⟨hs, hSparse, hn, hmF, hcard⟩
     have hmin (a : ℕ) (ha : a ∈ F) := (Finset.mem_Icc.mp (hs ha)).1
-    exact ⟨fun a ha => Finset.mem_Icc.mpr ⟨hm.trans (hmin a ha), (Finset.mem_Icc.mp (hs ha)).2⟩,
-      fun a ha => hcard.trans (hmin a ha), hSparse, hn, hmF, hmin⟩
-
-/-- **Partitions of given size.** Count the partitions of $u$ whose multiset of parts has
-cardinality $k$, with multiplicities. -/
-theorem partitionExactCount_eq_card_filter (u k : ℕ) :
-    partitionExactCount u k = (Finset.univ.filter (fun P : Nat.Partition u =>
-      P.parts.card = k)).card := rfl
+    refine ⟨?_, fun a ha => hcard.trans (hmin a ha), hSparse, hn, hmF, hmin⟩
+    intro a ha
+    exact Finset.mem_Icc.mpr
+      ⟨((Finset.card_pos.mpr ⟨m, hmF⟩).trans_le hcard).trans_le (hmin a ha),
+        (Finset.mem_Icc.mp (hs ha)).2⟩
 
 /-- **Schreier sparse sets with given minimum and maximum.** For natural numbers $m$ and $n$
 with $m + 1 \le n$, the number of Schreier sparse sets $F \subseteq \{1, \dots, n\}$ with
@@ -387,7 +380,8 @@ Sets, Partitions, and Compositions", Proposition 2. -/
 theorem schreierSparseMinCount_eq (m n : ℕ) (hmn : m + 1 ≤ n) :
     schreierSparseMinCount n (m + 1) = partitionExactCount (n - 1) m := by
   obtain ⟨u, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
-  rw [schreierSparseMinCount_eq_card_filter _ _ (by omega), partitionExactCount_eq_card_filter]
+  rw [schreierSparseMinCount_eq_card_filter]
+  unfold partitionExactCount
   let A := (Finset.Icc (m + 1) (u + 1)).powerset.filter
     fun F => IsSparse F ∧ u + 1 ∈ F ∧ m + 1 ∈ F ∧ F.card ≤ m + 1
   let B := Finset.univ.filter (fun P : Nat.Partition u => P.parts.card = m)

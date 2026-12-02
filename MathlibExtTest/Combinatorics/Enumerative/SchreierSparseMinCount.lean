@@ -13,24 +13,30 @@ import MathlibExt.Combinatorics.Enumerative.SchreierSparseCount
 open MathlibExt.Combinatorics.Enumerative.SchreierTypeSetsWanted
 
 -- For computation, express sparsity as the inequality on each consecutive triple.
-private theorem count_by_triples (n m : ℕ) (hm : 1 ≤ m) :
+private theorem count_by_triples (n m : ℕ) :
     schreierSparseMinCount n m = ((Finset.Icc m n).powerset.filter (fun F =>
       (∀ a ∈ F, ∀ b ∈ F, ∀ c ∈ F, a < b → b < c →
         (∀ x ∈ F, a < x → b ≤ x) → (∀ x ∈ F, b < x → c ≤ x) → b - a ≤ c - b) ∧
       n ∈ F ∧ m ∈ F ∧ F.card ≤ m)).card := by
-  rw [schreierSparseMinCount_eq_card_filter n m hm]
+  rw [schreierSparseMinCount_eq_card_filter]
   apply congrArg Finset.card
   ext F
-  simp only [Finset.mem_filter, isSparse_iff]
+  refine Finset.mem_filter.trans ?_
+  simp only [Finset.mem_filter, IsSparse]
 
 -- The only set at maximum 4 and minimum 3 is {3,4}.
 example : schreierSparseMinCount 4 3 = 1 := by
-  rw [count_by_triples _ _ (by decide)]
+  rw [count_by_triples]
+  decide +kernel
+
+-- No set with maximum 4 has minimum zero.
+example : schreierSparseMinCount 4 0 = 0 := by
+  rw [count_by_triples]
   decide +kernel
 
 -- The only partition of 3 with two parts is {1,2}.
 example : partitionExactCount 3 2 = 1 := by
-  rw [partitionExactCount_eq_card_filter]
+  unfold partitionExactCount
   let target : Nat.Partition 3 := ⟨{1, 2}, by simp, by decide⟩
   apply Finset.card_eq_one.mpr
   refine ⟨target, ?_⟩
@@ -54,11 +60,11 @@ example : partitionExactCount 3 2 = 1 := by
 
 -- The smallest maximum allows just the singleton and the empty partition, respectively.
 example : schreierSparseMinCount 1 1 = 1 := by
-  rw [count_by_triples _ _ (by decide)]
+  rw [count_by_triples]
   decide +kernel
 
 example : partitionExactCount 0 0 = 1 := by
-  rw [partitionExactCount_eq_card_filter]
+  unfold partitionExactCount
   decide +kernel
 
 example : schreierSparseMinCount 4 3 = partitionExactCount 3 2 :=
