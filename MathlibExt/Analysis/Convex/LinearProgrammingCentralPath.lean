@@ -28,9 +28,9 @@ import Mathlib.Topology.Order.Compact
 
 The model is `min cᵀx` on `Ax = b, x ≥ 0`; the barrier is minimized over the positive feasible
 points. The central-path equations furnish a certificate of strict minimization without requiring
-full row rank. Under strict primal and dual feasibility, the barrier attains its minimum on a
-compact sublevel set. Stationarity on the constraint kernel produces a dual multiplier; full row
-rank makes it unique.
+full row rank. For `μ > 0`, under strict primal and dual feasibility, the barrier attains its
+minimum on a compact sublevel set. Stationarity on the constraint kernel produces a dual
+multiplier; full row rank makes it unique.
 -/
 
 open Matrix
