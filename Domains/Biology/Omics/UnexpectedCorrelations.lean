@@ -162,6 +162,7 @@ theorem pathCoefficient_eq_inv (hB : ∀ v u, v ≤ u → B v u = 0)
     W u v = (1 - B)⁻¹ v u := by
   rw [hW, inv_one_sub_apply_eq_sum_pathWeight hB v u]
 
+-- The only path from `u` to itself is `[u]`, of weight `1`, so `a_o = W o o = 1`.
 theorem pathCoefficient_self (hW : ∀ u v, W u v = ∑ p ∈ increasingPaths u v, pathWeight B p)
     (u : Fin n) : W u u = 1 := by
   simp [hW, increasingPaths_self, pathWeight]
@@ -193,6 +194,7 @@ private theorem sum_erase_eq_sum_ite (o : Fin n) (f : Fin n → ℝ) (g : Fin n 
   simp only [↓reduceIte, zero_mul, zero_add]
   exact Finset.sum_congr rfl fun u hu => by simp [Finset.ne_of_mem_erase hu]
 
+-- `E M_v = a_v E M_o`, as the noise has mean `0`.
 theorem IsEquilibriumState.integral_expression [IsProbabilityMeasure μ]
     (h : IsEquilibriumState B o μ e M)
     (hB : ∀ v u, v ≤ u → B v u = 0) (ho : ∀ u, B o u = 0)
@@ -206,6 +208,7 @@ theorem IsEquilibriumState.integral_expression [IsProbabilityMeasure μ]
     rw [integral_const_mul, h.integral_noise u hu, mul_zero]
   · simp
 
+-- `cov(η_v, η_w) = ∑ u ≠ o, W u v * W u w * Var(e u)`, by independence.
 theorem IsEquilibriumState.covariance_noise [IsProbabilityMeasure μ]
     (h : IsEquilibriumState B o μ e M)
     (hB : ∀ v u, v ≤ u → B v u = 0) (ho : ∀ u, B o u = 0)
@@ -220,6 +223,7 @@ theorem IsEquilibriumState.covariance_noise [IsProbabilityMeasure μ]
   simp only [↓reduceIte, zero_mul, zero_add]
   exact Finset.sum_congr rfl fun u hu => by simp [Finset.ne_of_mem_erase hu]
 
+-- `cov(M_v, M_w) = a_v a_w Var(M_o) + cov(η_v, η_w)`.
 theorem IsEquilibriumState.covariance_expression [IsProbabilityMeasure μ]
     (h : IsEquilibriumState B o μ e M)
     (hB : ∀ v u, v ≤ u → B v u = 0) (ho : ∀ u, B o u = 0)
@@ -230,6 +234,7 @@ theorem IsEquilibriumState.covariance_expression [IsProbabilityMeasure μ]
     h.eq_sum_pathCoefficient hB hW w, covariance_sum_mul_sum h.indep h.memLp, h.root_eq ho,
     ← Finset.add_sum_erase _ _ (mem_univ o)]
 
+-- The noise terms are independent of the root variable.
 theorem IsEquilibriumState.indepFun_noise (h : IsEquilibriumState B o μ e M)
     (hB : ∀ v u, v ≤ u → B v u = 0) (ho : ∀ u, B o u = 0)
     (hW : ∀ u v, W u v = ∑ p ∈ increasingPaths u v, pathWeight B p)
@@ -249,6 +254,8 @@ theorem IsEquilibriumState.indepFun_noise (h : IsEquilibriumState B o μ e M)
     simp only [Function.comp_apply]
     exact (Finset.sum_coe_sort (univ.erase o) fun u => W u v * e u ω).symm
 
+-- If every noise variance is at most `s`, then
+-- `|cov(η_v, η_w)| ≤ (∑ u ≠ o, |W u v| * |W u w|) * s`.
 theorem IsEquilibriumState.abs_covariance_noise_le [IsProbabilityMeasure μ]
     (h : IsEquilibriumState B o μ e M)
     (hB : ∀ v u, v ≤ u → B v u = 0) (ho : ∀ u, B o u = 0)
@@ -311,6 +318,9 @@ section ErrorEstimate
 
 variable {ι : Type*} {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
 
+-- The error estimate in exact form: if no true link is unexpected and each false link is
+-- unexpected with probability `1 / 2`, then twice the expected proportion of unexpected links is
+-- the proportion of false links, and on average half of the false links are not unexpected.
 theorem integral_twice_unexpected_proportion (L F : Finset ι) (hFL : F ⊆ L) (U : ι → Set Ω)
     (hU : ∀ ℓ ∈ L, MeasurableSet (U ℓ)) (htrue : ∀ ℓ ∈ L, ℓ ∉ F → μ.real (U ℓ) = 0)
     (hfalse : ∀ ℓ ∈ F, μ.real (U ℓ) = 1 / 2) :
