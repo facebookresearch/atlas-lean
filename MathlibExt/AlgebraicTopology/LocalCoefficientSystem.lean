@@ -10,6 +10,7 @@ module
 public import Mathlib.Algebra.Category.Grp.Basic
 public import Mathlib.AlgebraicTopology.FundamentalGroupoid.FundamentalGroup
 public import Mathlib.CategoryTheory.Action.Basic
+public import MathlibExt.CategoryTheory.Groupoid.ConnectedSingleObj
 
 /-!
 # Local coefficients and monodromy
@@ -27,6 +28,12 @@ noncomputable section
 open CategoryTheory
 
 universe u v
+
+/-- Paths between points exhibit the fundamental groupoid as a connected category. -/
+instance FundamentalGroupoid.isConnectedOfPathConnected {X : Type u} [TopologicalSpace X]
+    [PathConnectedSpace X] : IsConnected (FundamentalGroupoid X) :=
+  zigzag_isConnected fun a b ↦ Zigzag.of_hom (j₁ := a) (j₂ := b)
+    (Path.Homotopic.Quotient.mk (PathConnectedSpace.somePath a.as b.as))
 
 /-- A local system of abelian groups on a space sends points to abelian groups and endpoint-fixed
 homotopy classes of paths to transport maps. -/
@@ -64,13 +71,9 @@ def basedLoops (x : X) : SingleObj (FundamentalGroup X x) ⥤ FundamentalGroupoi
 /-- The based-loop inclusion is an equivalence when every point can be joined to the basepoint. -/
 noncomputable def basedLoopsEquivalence [PathConnectedSpace X] (x : X) :
     SingleObj (FundamentalGroup X x) ≌ FundamentalGroupoid X := by
-  let ff : (basedLoops x).FullyFaithful := { preimage := fun f ↦ End.of f }
-  letI : (basedLoops x).IsEquivalence := {
-    full := ff.full
-    faithful := ff.faithful
-    essSurj := ⟨fun y ↦ ⟨SingleObj.star _,
-      ⟨(Groupoid.isoEquivHom (FundamentalGroupoid.mk x) y).symm
-        (Path.Homotopic.Quotient.mk (PathConnectedSpace.somePath x y.as))⟩⟩⟩ }
+  letI : (basedLoops x).IsEquivalence :=
+    MathlibExt.CategoryTheory.Groupoid.singleObj_end_functor_isEquivalence
+      (FundamentalGroupoid.mk x)
   exact (basedLoops x).asEquivalence
 
 /-- On a path-connected space the fibre at `x`, with transport around its loops, classifies

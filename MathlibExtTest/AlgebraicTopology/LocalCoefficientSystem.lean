@@ -19,6 +19,9 @@ universe u v
 
 variable {X : Type u} [TopologicalSpace X]
 
+-- A path between any two points makes the fundamental groupoid a connected category.
+example [PathConnectedSpace X] : IsConnected (FundamentalGroupoid X) := inferInstance
+
 -- No connectedness hypothesis is needed to transport between the endpoints of a path.
 example (L : LocalCoefficientSystem.{u, v} X) {x y : X}
     (p : Path.Homotopic.Quotient x y) :
