@@ -191,13 +191,13 @@ related_formalizations:
       reasons for divergences; provenance/README.md describes the scheme. Code
       provenance and the available author credits are recorded across that
       manifest and the files' headers and module documentation.
-  - id: "https://github.com/facebookresearch/atlas-lean/tree/main/Atlas/StatisticalMechanics"
+  - id: "https://github.com/facebookresearch/atlas-lean/tree/b3e6456f202e219dc2713f0ef14afb0f7a4c9c2d/Atlas/StatisticalMechanics"
     relationship: "adapts"
     note: >-
       The Kingman, percolation-sharpness and Ising-sharpness results, with the
       modules they depend on, were ported from this archived development to the
-      root libraries; its MIGRATED.md maps the ported source files to their
-      root modules.
+      root libraries; docs/provenance/statistical-mechanics-migration.md maps
+      the ported source files to their root modules.
   - id: "https://github.com/leanprover-community/mathlib4"
     relationship: "builds-on"
     note: >-

@@ -1,0 +1,12 @@
+# TRAVELING REPAIRMAN (MINIMUM LATENCY)
+
+- [TRAVELING REPAIRMAN (MINIMUM LATENCY) is NP-complete](traveling-repairman-minimum-latency-is-n.md)
+- [Traveling Repairman Instance](traveling-repairman-instance.md)
+- [Dist](dist.md)
+- [Route Length](route-length.md)
+- [Total Latency](total-latency.md)
+- [Well Formed](well-formed-2.md)
+- [Traveling Repairman Feasible](traveling-repairman-feasible.md)
+- [Traveling Repairman Dec](traveling-repairman-dec.md)
+- [TRAVELING REPAIRMAN (MINIMUM LATENCY) belongs to NP](traveling-repairman-mem-np.md)
+- [SAT reduces to TRAVELING REPAIRMAN (MINIMUM LATENCY)](sat-dec-poly-many-one-red-traveling-repa.md)
