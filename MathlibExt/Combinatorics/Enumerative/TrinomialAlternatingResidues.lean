@@ -100,10 +100,6 @@ private lemma cyclicSum_eq_range (m n x : ℕ) :
   simp only [AddMonoidAlgebra.single_pow, nsmul_one, AddMonoidAlgebra.single_mul_single,
     zero_add, coeff_single, Finsupp.single_apply]
 
-private lemma trinomialCoefficient_zero_of_bound (n j : ℕ) (h : 2 * n < j) :
-    trinomialCoefficient n j = 0 :=
-  coeff_eq_zero_of_natDegree_lt ((trinomialPoly_degree n).trans_lt h)
-
 /-- Reindex the retained columns by the Euclidean quotient, ignoring only zero terms
 beyond the degree of the row. -/
 private lemma cyclicSum_eq_progression (m n x : ℕ) (hm : Odd m) (hx : x < m) :

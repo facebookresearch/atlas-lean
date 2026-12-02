@@ -12,3 +12,4 @@ Start with the [reading path from elementary to olympiad geometry](olympiad-read
 - [Solid and spherical geometry](solid-and-spherical/README.md)
 - [Isometries and crystallographic groups](isometries-and-symmetry/README.md)
 - [Foundations and constructions](foundations-and-constructions/README.md)
+- [Multiple view geometry](multiple-view-geometry/README.md)

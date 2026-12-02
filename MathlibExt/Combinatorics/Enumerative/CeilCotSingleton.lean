@@ -9,6 +9,7 @@ module
 
 public import Mathlib.Algebra.Order.Floor.Ring
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.Data.Nat.Nth
 public import Mathlib.Data.Set.Card
 import Mathlib.Analysis.Convex.SpecificFunctions.Deriv
 import Mathlib.Analysis.Real.Pi.Bounds
@@ -28,10 +29,17 @@ value theorem shows that the real-valued cotangent increases by more than one in
 any two consecutive steps on this range. For an integer $r \ge 1$, counting the disjoint
 fibers for values $1$ through $r$ gives the number of indices $m \ge 2$ with ceiling at most $r$.
 
+For the negative cotangent floors, the $n$th positive singleton value in absolute value
+and its unique index $m ≥ 2$ satisfy Jeffery's identity for every $n ≥ 1$. The proof
+shows that these singleton values occur infinitely often, so the indexing never uses
+the default value of `Nat.nth`.
+
 ## References
 
 * Sela Fried, *Proofs of Ten Conjectures From the OEIS*, Journal of Integer Sequences 29 (2026),
-  Article 26.1.8, pp. 1–23, Lemma 9 (p. 13), Lemma 10 (pp. 13–14), and Lemma 11 (p. 14).
+  Article 26.1.8, pp. 1–23, Lemma 9 (p. 13), Lemma 10 (pp. 13–14), Lemma 11 (p. 14), and
+  Theorem 12 (p. 14).
+  https://cs.uwaterloo.ca/journals/JIS/VOL29/Fried/fried21.pdf#page=14
 * The derivative computation uses `MetaMathlibExt.hasDerivAt_cot` from
   `MathlibExt.NumberTheory.WatsonCotangentDerivatives`.
 -/
@@ -322,6 +330,198 @@ public theorem ncard_ceil_cot_le_eq_two_mul_sub_singletons (r : ℕ) (hr : 1 ≤
         simp [Finset.sum_const, hcard, Nat.mul_comm]
   change {m : ℕ | 2 ≤ m ∧ g m ≤ r}.ncard = 2 * r - (I.filter fun j => mult j = 1).card
   rw [hunion, hsum]
+  omega
+
+-- A slope strictly greater than 1/2 ensures infinitely many singleton fibers.
+private theorem ceil_cot_linear_bound {m : ℕ} (hm : 3 ≤ m) :
+    17 * (m : ℤ) < 32 * ⌈cot (π / (2 * (m : ℝ)))⌉ := by
+  let t := π / (2 * (m : ℝ))
+  have hm' : (3 : ℝ) ≤ m := by exact_mod_cast hm
+  have ht : 0 < t := by dsimp [t]; positivity
+  have ht₆ : t ≤ π / 6 := by
+    dsimp [t]
+    gcongr
+    linarith
+  have hs : 0 < sin t := sin_pos_of_pos_of_lt_pi ht (by linarith [pi_pos])
+  have hcos := cos_le_cos_of_nonneg_of_le_pi ht.le (by linarith [pi_pos]) ht₆
+  rw [cos_pi_div_six] at hcos
+  have hsqrt : (17 / 10 : ℝ) ≤ √3 := by
+    nlinarith [sq_sqrt (by norm_num : (0 : ℝ) ≤ 3), sqrt_nonneg (3 : ℝ)]
+  have hcot : (17 : ℝ) * m < 32 * cot t := by
+    rw [cot_eq_cos_div_sin, ← mul_div_assoc, lt_div_iff₀ hs]
+    calc
+      17 * (m : ℝ) * sin t ≤ 17 * (m : ℝ) * t := by gcongr; exact sin_le ht.le
+      _ = 17 * π / 2 := by dsimp [t]; field_simp
+      _ < 32 * cos t := by linarith [pi_lt_d2]
+  have h : (17 : ℝ) * m < 32 * (↑⌈cot t⌉ : ℝ) :=
+    hcot.trans_le (mul_le_mul_of_nonneg_left (Int.le_ceil (cot t)) (by norm_num))
+  dsimp only [t] at h
+  exact_mod_cast h
+
+/-- **Jeffery's conjecture on singletons of $\lfloor \cot(\pi/(2m)) \rfloor$.** Let
+$f(m) = \lfloor \cot(\pi / (2m)) \rfloor$ for nonzero integers $m$. Let $a_1 < a_2 < \cdots$ list
+the integers $k \ge 1$ for which exactly one integer $m \ge 2$ satisfies $f(-m) = -k$, and let
+$b_1 < b_2 < \cdots$ list the integers $k \ge 2$ with $f(-k-1) < f(-k) < f(-k+1)$. Then for every
+integer $n \ge 1$, $2a_n = b_n + n - 1$ (A223577, A223578).
+
+If either list has fewer than $n$ terms, its $n$-th term is taken to be $0$.
+
+Source: Sela Fried, *Proofs of Ten Conjectures From the OEIS*, Journal of Integer Sequences 29
+(2026), Article 26.1.8, Theorem 12 (`jis-2026-26.1.8-thm-12`). -/
+public theorem jeffery_floor_cot_singletons (n : ℕ) (hn : 1 ≤ n) :
+    let f : ℤ → ℤ := fun m => ⌊Real.cot (Real.pi / (2 * m))⌋
+    let A : ℕ → Prop := fun k => 1 ≤ k ∧ ∃! m : ℕ, 2 ≤ m ∧ -(k : ℤ) = f (-(m : ℤ))
+    let B : ℕ → Prop := fun k => 2 ≤ k ∧
+      f (-(k : ℤ) - 1) < f (-(k : ℤ)) ∧ f (-(k : ℤ)) < f (-(k : ℤ) + 1)
+    2 * Nat.nth A (n - 1) = Nat.nth B (n - 1) + n - 1 := by
+  classical
+  intro f A B
+  let g : ℕ → ℤ := fun m => ⌈cot (π / (2 * (m : ℝ)))⌉
+  let fiber (r : ℕ) : Set ℕ := {m | 1 ≤ m ∧ g m = (r : ℤ)}
+  have hf (m : ℕ) : f (-(m : ℤ)) = -g m := by
+    dsimp only [f, g]
+    simp only [Int.cast_neg, Int.cast_natCast, mul_neg, div_neg, ← tan_inv_eq_cot, tan_neg,
+      inv_neg, Int.floor_neg]
+  have hg₁ : g 1 = 0 := by norm_num [g, cot_eq_cos_div_sin, cos_pi_div_two]
+  have hmono : MonotoneOn g (Set.Ici 1) :=
+    monotoneOn_nat_Ici_of_le_succ ceil_cot_pi_div_two_mul_steps.1
+  have hA (r : ℕ) : A r ↔ 1 ≤ r ∧ ∃ m, fiber r = {m} := by
+    dsimp only [A]
+    simp only [hf, neg_inj, eq_comm (a := (r : ℤ))]
+    apply and_congr_right
+    intro hr
+    have he (m : ℕ) : (2 ≤ m ∧ g m = r) ↔ m ∈ fiber r := by
+      change (2 ≤ m ∧ g m = r) ↔ 1 ≤ m ∧ g m = r
+      refine ⟨fun h => ⟨by omega, h.2⟩, fun h => ⟨?_, h.2⟩⟩
+      by_contra! hm
+      have e : m = 1 := by omega
+      rw [e, hg₁] at h
+      omega
+    simp only [he, Set.eq_singleton_iff_unique_mem, ExistsUnique]
+  have hB (m : ℕ) : B m ↔ 2 ≤ m ∧ g (m - 1) < g m ∧ g m < g (m + 1) := by
+    dsimp only [B]
+    apply and_congr_right
+    intro hm
+    have hprev : -(m : ℤ) + 1 = -((m - 1 : ℕ) : ℤ) := by omega
+    have hnext : -(m : ℤ) - 1 = -((m + 1 : ℕ) : ℤ) := by omega
+    rw [hprev, hnext, hf, hf, hf]
+    simp only [neg_lt_neg_iff, and_comm]
+  have hloc {r m : ℕ} (hr : 1 ≤ r) (h : fiber r = {m}) : B m ∧ g m = r := by
+    have hm : m ∈ fiber r := by rw [h]; exact Set.mem_singleton _
+    have hm₁ : 1 ≤ m := hm.1
+    have hm₂ : 2 ≤ m := by
+      by_contra! hm₂
+      obtain rfl : m = 1 := by omega
+      have he : g 1 = (r : ℤ) := hm.2
+      rw [hg₁] at he
+      omega
+    obtain ⟨hp, hgm, hs⟩ := (ceil_cot_singleton_iff r m hr hm₂).mp h
+    change g (m - 1) = (r : ℤ) - 1 at hp
+    change g m = (r : ℤ) at hgm
+    change g (m + 1) = (r : ℤ) + 1 at hs
+    exact ⟨(hB m).mpr ⟨hm₂, by omega, by omega⟩, hgm⟩
+  let value (m : ℕ) : ℕ := (g m).toNat
+  have hvalue {m : ℕ} (hm : B m) : A (value m) ∧ fiber (value m) = {m} := by
+    obtain ⟨hm₂, hp, hs⟩ := (hB m).mp hm
+    have hgprev : 0 ≤ g (m - 1) := hg₁ ▸ hmono (by decide : 1 ∈ Set.Ici (1 : ℕ))
+      (show 1 ≤ m - 1 by omega) (show 1 ≤ m - 1 by omega)
+    have hr : 1 ≤ value m := by dsimp [value]; omega
+    have hcast : (value m : ℤ) = g m := by dsimp [value]; omega
+    have hstep (j : ℕ) (hj : 1 ≤ j) : g (j + 1) ≤ g j + 1 := (ceil_cot_step_bounds j hj).2
+    have hprev := hstep (m - 1) (by omega)
+    have hnext := hstep m (by omega)
+    rw [Nat.sub_add_cancel (show 1 ≤ m by omega)] at hprev
+    have hfiber : fiber (value m) = {m} := (ceil_cot_singleton_iff (value m) m hr hm₂).mpr <|
+      show g (m - 1) = (value m : ℤ) - 1 ∧ g m = value m ∧
+          g (m + 1) = (value m : ℤ) + 1 from
+        ⟨by rw [hcast]; omega, hcast.symm, by rw [hcast]; omega⟩
+    exact ⟨(hA _).mpr ⟨hr, m, hfiber⟩, hfiber⟩
+  have hcast {m : ℕ} (hm : B m) : (value m : ℤ) = g m :=
+    (hloc ((hA _).mp (hvalue hm).1).1 (hvalue hm).2).2.symm
+  have hstrict : StrictMonoOn value (Set.ofPred B) := by
+    intro a ha b hb hab
+    have haba := hmono (show 1 ≤ a from (le_trans (by decide) ((hB a).mp ha).1))
+      (show 1 ≤ b from (le_trans (by decide) ((hB b).mp hb).1)) hab.le
+    have hne : value a ≠ value b := by
+      intro he
+      have h := (hvalue ha).2.symm.trans (he ▸ (hvalue hb).2)
+      exact hab.ne (Set.singleton_injective h)
+    exact lt_of_le_of_ne (by exact_mod_cast (hcast ha).trans_le (haba.trans_eq (hcast hb).symm)) hne
+  -- The finite count from Lemma 10 is the number of elements of A up through r.
+  have hcount (r : ℕ) :
+      ((Finset.Icc 1 r).filter fun j => (fiber j).ncard = 1) =
+        (Finset.range (r + 1)).filter A := by
+    ext j
+    simp only [Finset.mem_filter, Finset.mem_Icc, Finset.mem_range, Set.ncard_eq_one, hA,
+      Nat.lt_succ_iff]
+    tauto
+  have hcount_le (r : ℕ) (hr : 1 ≤ r) :
+      {m : ℕ | 2 ≤ m ∧ g m ≤ r}.ncard = 2 * r - Nat.count A (r + 1) := by
+    rw [Nat.count_eq_card_filter_range, ← hcount]
+    exact ncard_ceil_cot_le_eq_two_mul_sub_singletons r hr
+  have hinf : (Set.ofPred A).Infinite := by
+    intro hfin
+    let t := hfin.toFinset.card + 1
+    have hsize := Nat.count_le_card hfin (17 * t + 1)
+    have hsmall : {m : ℕ | 2 ≤ m ∧ g m ≤ (17 * t : ℕ)} ⊆ Set.Icc 1 (32 * t) := by
+      rintro m ⟨hm, hgm⟩
+      refine ⟨by omega, ?_⟩
+      change m ≤ 32 * t
+      by_contra! hlarge
+      have hg := ceil_cot_linear_bound (m := m) (by dsimp [t] at hlarge; omega)
+      dsimp only [g] at hgm
+      push_cast at hgm
+      omega
+    have hc := Set.ncard_le_ncard hsmall (Set.finite_Icc ..)
+    rw [hcount_le _ (by dsimp [t]; omega), ← Finset.coe_Icc, Set.ncard_coe_finset,
+      Nat.card_Icc] at hc
+    dsimp [t] at hc hsize
+    omega
+  let r := Nat.nth A (n - 1)
+  have hrA : A r := Nat.nth_mem_of_infinite hinf _
+  obtain ⟨hr, m, hm⟩ := (hA r).mp hrA
+  obtain ⟨hmB, hgm⟩ := hloc hr hm
+  have hvm : value m = r := by dsimp [value]; omega
+  have hrank : Nat.count B m = Nat.count A r := by
+    simp only [Nat.count_eq_card_filter_range]
+    refine Finset.card_bij (fun a _ => value a) ?_ ?_ ?_
+    · intro a ha
+      obtain ⟨hal, haB⟩ := Finset.mem_filter.mp ha
+      refine Finset.mem_filter.mpr ⟨Finset.mem_range.mpr ?_, (hvalue haB).1⟩
+      exact (hstrict haB hmB (Finset.mem_range.mp hal)).trans_eq hvm
+    · intro a ha b hb he
+      exact hstrict.injOn (Finset.mem_filter.mp ha).2 (Finset.mem_filter.mp hb).2 he
+    · intro j hj
+      obtain ⟨hjl, hjA⟩ := Finset.mem_filter.mp hj
+      obtain ⟨hj₁, a, ha⟩ := (hA j).mp hjA
+      obtain ⟨haB, hva⟩ := hloc hj₁ ha
+      have hv : value a = j := by dsimp [value]; omega
+      have hal : a < m := (hstrict.lt_iff_lt haB hmB).mp <| by
+        simpa only [hv, hvm] using Finset.mem_range.mp hjl
+      exact ⟨a, Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hal, haB⟩, hv⟩
+  have hnr : Nat.count A r = n - 1 := Nat.count_nth_of_infinite hinf _
+  have hnm : Nat.nth B (n - 1) = m := by rw [← hnr, ← hrank, Nat.nth_count hmB]
+  have hs : Nat.count A (r + 1) = n := by rw [Nat.count_succ_eq_succ_count_iff.mpr hrA, hnr]; omega
+  have hI : {a : ℕ | 2 ≤ a ∧ g a ≤ r} = Set.Icc 2 m := by
+    ext a
+    change (2 ≤ a ∧ g a ≤ r) ↔ 2 ≤ a ∧ a ≤ m
+    apply and_congr_right
+    intro ha
+    have hm₂ := ((hB m).mp hmB).1
+    constructor
+    · intro hga
+      by_contra! hma
+      have he := hmono (show 1 ≤ m by omega) (show 1 ≤ a by omega) hma.le
+      have haf : a ∈ fiber r := ⟨by omega, by omega⟩
+      rw [hm, Set.mem_singleton_iff] at haf
+      omega
+    · intro ham
+      exact (hmono (show 1 ≤ a by omega) (show 1 ≤ m by omega) ham).trans_eq hgm
+  have hc := hcount_le r hr
+  rw [hI, hs, ← Finset.coe_Icc, Set.ncard_coe_finset, Nat.card_Icc] at hc
+  change 2 * r = Nat.nth B (n - 1) + n - 1
+  rw [hnm]
+  have hm₂ := ((hB m).mp hmB).1
   omega
 
 end MetaMathlibExt

@@ -13,3 +13,6 @@
 - [Coverage-preserving assembly graphs](coverage-preserving-assembly-graphs/README.md)
 - [RowDiff sparsification of de Bruijn graph annotations](rowdiff-sparsification-of-de-bruijn-graph-annotations/README.md)
 - [Compacted de Bruijn graph and unitigs](compacted-de-bruijn-graph-and-unitigs.md)
+- [Compacted de Bruijn graphs of complete genomes](compacted-de-bruijn-graphs-of-complete-genomes/README.md)
+- [Variable-order de Bruijn graphs](variable-order-de-bruijn-graphs/README.md)
+- [Strings with the same q-gram composition](qgram/README.md)
