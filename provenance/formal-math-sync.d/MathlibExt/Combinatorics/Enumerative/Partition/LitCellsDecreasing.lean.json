@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/Partition/LitCellsDecreasing.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0e05c2b71aa1f9ee0e193e90919112bab61f5f6099fa6d6c2bed0628e37dcd77", "rationale": "Move and prove the first-column generating function from WantedExt/Combinatorics/Enumerative/Partition/LitCellsPartitionsWanted.lean. Preserve the qualified names, docstrings, and statements of the theorem and the two definitions it uses. Also: Prove the total lit-cell generating function coefficientwise by counting staircase thresholds, preserving the original theorem statement and docstring. Also: Prove the bounded-parts lit-cell generating function by the triangular and Gaussian recurrences, retaining the original qualified name and source statement."}
+  ]
+}

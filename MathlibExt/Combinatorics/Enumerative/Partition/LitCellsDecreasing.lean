@@ -12,6 +12,8 @@ public import Mathlib.RingTheory.PowerSeries.PiTopology
 public import MathlibExt.Combinatorics.Enumerative.Partition.TriangularQBinomial
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.MinMax
+import Mathlib.RingTheory.PowerSeries.Inverse
+import Mathlib.Tactic.Ring
 
 /-!
 # Lit cells of weakly decreasing bargraphs
@@ -335,6 +337,142 @@ public theorem litCellsDecreasing_generatingFunction :
   apply (hasSum_iff_hasSum_coeff ℤ).mpr
   intro n
   simpa only [coeff_mk, litCellsTail] using hasSum_litCellsTail n
+
+namespace BoundedLitCells
+
+open Finset
+open MathlibExt (gaussBinom qPochFin)
+
+-- The length fibers of the lit-cell bound are the exact-length triangular series.
+private theorem bounded_eq_sum (k m : ℕ) :
+    (mk fun n => ((univ.filter fun p : Nat.Partition n =>
+      p.parts.card ≤ m ∧ litCellsDecreasing p ≤ k).card : ℤ)) =
+      ∑ i ∈ range (m + 1), triangularQBinomial k i := by
+  apply PowerSeries.ext
+  intro n
+  let fits := univ.filter fun p : Nat.Partition n => p.parts.card ≤ m ∧ litCellsDecreasing p ≤ k
+  have hmap (p : Nat.Partition n) (hp : p ∈ fits) : p.parts.card ∈ range (m + 1) :=
+    mem_range.mpr (Nat.lt_succ_of_le (mem_filter.mp hp).2.1)
+  rw [coeff_mk, map_sum]
+  change (fits.card : ℤ) = _
+  rw [card_eq_sum_card_fiberwise hmap, Nat.cast_sum]
+  refine sum_congr rfl fun i hi => ?_
+  rw [triangularQBinomial, coeff_mk]
+  congr 2
+  ext p
+  simp only [fits, mem_filter, mem_univ, true_and, litCellsDecreasing_le_iff, FitsStaircase]
+  obtain him := mem_range_succ_iff.mp hi
+  constructor
+  · rintro ⟨⟨_, hf⟩, rfl⟩
+    exact ⟨rfl, hf⟩
+  · rintro ⟨rfl, hf⟩
+    exact ⟨⟨him, hf⟩, rfl⟩
+
+private noncomputable abbrev rectangle (h m : ℕ) : ℤ⟦X⟧ := gaussBinom X (h + m) h
+
+private theorem poch_unit (n : ℕ) : IsUnit (qPochFin (X : ℤ⟦X⟧) n) := by
+  apply PowerSeries.isUnit_iff_constantCoeff.mpr
+  suffices constantCoeff (qPochFin (X : ℤ⟦X⟧) n) = 1 by rw [this]; exact isUnit_one
+  induction n with
+  | zero => simp
+  | succ n ih => simp [MathlibExt.qPochFin_succ, ih]
+
+-- Transposing the bounding rectangle interchanges its sides. The product formula suffices:
+-- every finite q-Pochhammer factor has constant coefficient one.
+private theorem rectangle_symm (h m : ℕ) : rectangle h m = rectangle m h := by
+  have hh := MathlibExt.gaussBinom_mul_qPochFin_mul_qPochFin (X : ℤ⟦X⟧) (h + m) h (by omega)
+  have hm := MathlibExt.gaussBinom_mul_qPochFin_mul_qPochFin (X : ℤ⟦X⟧) (m + h) m (by omega)
+  simp only [Nat.add_sub_cancel_left] at hh hm
+  change rectangle h m * _ * _ = _ at hh
+  change rectangle m h * _ * _ = _ at hm
+  rw [Nat.add_comm m h] at hm
+  apply (poch_unit m).mul_left_inj.mp
+  apply (poch_unit h).mul_left_inj.mp
+  rw [mul_right_comm (rectangle h m)]
+  exact hh.trans hm.symm
+
+private theorem rectangle_step (h m : ℕ) :
+    rectangle (h + 1) (m + 1) = rectangle (h + 1) m + X ^ (m + 1) * rectangle h (m + 1) := by
+  rw [rectangle_symm (h + 1) (m + 1), rectangle_symm (h + 1) m, rectangle_symm h (m + 1)]
+  unfold rectangle
+  rw [show m + 1 + (h + 1) = m + (h + 1) + 1 by omega, MathlibExt.gaussBinom_succ_succ,
+    show m + 1 + h = m + (h + 1) by omega]
+
+-- Raising the staircase by one adds one cell in every nonempty column. Summing the
+-- exact-length recurrence gives the same two-dimensional recursion as the rectangles.
+private noncomputable abbrev partialTriangle (r m : ℕ) : ℤ⟦X⟧ :=
+  ∑ i ∈ range (m + 1), triangularQBinomial r i
+
+private noncomputable abbrev summand (s h m i : ℕ) : ℤ⟦X⟧ :=
+  triangularQBinomial s i * X ^ (i * h) * rectangle h (m - i)
+
+private theorem sum_step (s h m : ℕ) :
+    (∑ i ∈ range (m + 1 + 1), summand s (h + 1) (m + 1) i) =
+      (∑ i ∈ range (m + 1), summand s (h + 1) m i) +
+        X ^ (m + 1) * ∑ i ∈ range (m + 1 + 1), summand s h (m + 1) i := by
+  rw [sum_range_succ (summand s (h + 1) (m + 1)), sum_range_succ (summand s h (m + 1)),
+    mul_add, Finset.mul_sum, ← add_assoc, ← sum_add_distrib]
+  congr 1
+  · refine sum_congr rfl fun i hi => ?_
+    have him := mem_range_succ_iff.mp hi
+    have hs : m + 1 - i = m - i + 1 := by omega
+    have hexp : i * (h + 1) + (m - i + 1) = m + 1 + i * h := by rw [Nat.mul_add]; omega
+    simp only [summand, hs, rectangle_step, mul_add]
+    congr 1
+    calc
+      _ = triangularQBinomial s i * X ^ (i * (h + 1) + (m - i + 1)) * rectangle h (m - i + 1) := by
+        rw [pow_add]; ring
+      _ = _ := by rw [hexp, pow_add]; ring
+  · simp [summand, rectangle, Nat.mul_add, pow_add]
+    ring
+
+private theorem raise_staircase (s h m : ℕ) (hm : m ≤ s + 1) :
+    partialTriangle (s + h) m = ∑ i ∈ range (m + 1), summand s h m i := by
+  induction h generalizing m with
+  | zero => simp [partialTriangle, summand, rectangle]
+  | succ h ih =>
+    induction m with
+    | zero => simp [partialTriangle, summand, rectangle, triangularQBinomial_zero_right]
+    | succ m ihm =>
+      change partialTriangle (s + h + 1) (m + 1) = _
+      have hstep := triangularQBinomial_recursion.1 (s + h) (m + 1) (by omega)
+      calc
+        _ = partialTriangle (s + h + 1) m + triangularQBinomial (s + h + 1) (m + 1) :=
+          sum_range_succ ..
+        _ = _ := by
+          rw [hstep, sum_step s h m]
+          change partialTriangle (s + (h + 1)) m + X ^ (m + 1) * partialTriangle (s + h) (m + 1) = _
+          rw [ihm (by omega), ih (m + 1) hm]
+
+end BoundedLitCells
+
+/-- **Lit cells of weakly decreasing partitions with few parts.** Let $k$ and $s$ be natural
+numbers with $s \le k$. Write $\binom{M}{m}_q$ for the Gaussian binomial coefficient, and $t[s, i]$
+for the triangular $q$-binomial coefficient: the generating function of partitions with exactly
+$i$ parts $x_1 \ge \cdots \ge x_i$ such that $x_j + j - 1 \le s$ for $1 \le j \le i$. Let
+$\mathrm{lit}[k, s] \in \mathbb{Z}[[q]]$ be the power series whose coefficient of $q^n$ is the
+number of partitions of $n$ with at most $s + 1$ parts and at most $k$ lit cells as weakly
+decreasing bargraphs. Then
+$$\mathrm{lit}[k, s] = \sum_{i=0}^{s} t[s, i] \, q^{i(k-s)} \binom{k + 1 - i}{k - s}_q.$$
+
+Source: Aubrey Blecher, Arnold Knopfmacher, and Michael Mays, *Casting Light on Integer
+Partitions*, INTEGERS 24 (2024), Article A56, Proposition 5, eq. (13), p. 10
+(`integers-2024-A56-prop-5`). -/
+public theorem litCellsDecreasing_le_generatingFunction {k s : ℕ} (hsk : s ≤ k) :
+    (mk fun n => ((Finset.univ.filter fun p : Nat.Partition n =>
+        p.parts.card ≤ s + 1 ∧ litCellsDecreasing p ≤ k).card : ℤ)) =
+      ∑ i ∈ Finset.range (s + 1), triangularQBinomial s i * X ^ (i * (k - s)) *
+        MathlibExt.gaussBinom X (k + 1 - i) (k - s) := by
+  obtain ⟨h, rfl⟩ := Nat.exists_eq_add_of_le hsk
+  rw [BoundedLitCells.bounded_eq_sum]
+  change BoundedLitCells.partialTriangle (s + h) (s + 1) = _
+  rw [BoundedLitCells.raise_staircase s h (s + 1) le_rfl, Finset.sum_range_succ]
+  have hz := triangularQBinomial_recursion.2.2.2.2 s (s + 1) (by omega)
+  simp only [BoundedLitCells.summand, hz, zero_mul, add_zero, Nat.add_sub_cancel_left]
+  apply Finset.sum_congr rfl
+  intro i hi
+  unfold BoundedLitCells.rectangle
+  rw [show h + (s + 1 - i) = s + h + 1 - i by have := Finset.mem_range.mp hi; omega]
 
 end
 

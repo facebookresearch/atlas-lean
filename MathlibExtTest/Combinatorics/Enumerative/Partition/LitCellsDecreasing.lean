@@ -139,3 +139,26 @@ example :
     litCells_p4 _ _ (by decide) (by decide), litCells_p4 _ _ (by decide) (by decide),
     litCells_p4 _ _ (by decide) (by decide)]
   decide +kernel
+
+-- With s = 0 only single-part partitions and the empty partition are admitted.
+example : (mk fun n => ((Finset.univ.filter fun p : Nat.Partition n =>
+    p.parts.card ≤ 0 + 1 ∧ litCellsDecreasing p ≤ 2).card : ℤ)) = 1 + X + X ^ 2 := by
+  rw [litCellsDecreasing_le_generatingFunction (s := 0) (k := 2) (by decide)]
+  simp [MathlibExt.gaussBinom, triangularQBinomial_zero_right]
+
+-- At s = k the rectangle and the shift disappear, leaving the whole staircase.
+example (k : ℕ) : (mk fun n => ((Finset.univ.filter fun p : Nat.Partition n =>
+    p.parts.card ≤ k + 1 ∧ litCellsDecreasing p ≤ k).card : ℤ)) = trianglePartitionSeries k := by
+  rw [litCellsDecreasing_le_generatingFunction (s := k) (k := k) le_rfl]
+  simp [trianglePartitionSeries]
+
+-- At size four and light bound three the part cap 2 allows (3,1) and (2,2), not (2,1,1).
+example : (Finset.univ.filter fun p : Nat.Partition 4 =>
+    p.parts.card ≤ 2 ∧ litCellsDecreasing p ≤ 3).card = 2 := by
+  rw [univ_eq_partitions4, Finset.card_filter]
+  simp only [partitions4]
+  repeat rw [Finset.sum_insert (by decide +kernel)]
+  rw [Finset.sum_singleton]
+  repeat rw [litCells_p4 _ _ (by decide) (by decide)]
+  repeat rw [parts_p4 _ _ (by decide)]
+  decide +kernel
