@@ -20,6 +20,7 @@ public import MathlibExt.Combinatorics.Enumerative.OneMeteredParkingFunctions
 public import MathlibExt.Combinatorics.Enumerative.OneMeteredTwoSpots
 public import MathlibExt.Combinatorics.Enumerative.ParkingFunction
 public import MathlibExt.Combinatorics.Enumerative.TwoMeteredParkingFunctions
+public import MathlibExt.Combinatorics.Enumerative.MeteredParkingShuffleCount
 
 namespace MetaMathlibExt
 
@@ -135,23 +136,6 @@ public theorem_wanted meteredParkingCount_sub_two_pred (k : ℕ) :
         ∑ i ∈ Finset.Icc 1 (k + 1), ∑ s ∈ Finset.range (k + 2 - i),
           k.choose s * i * (s + 1) ^ (s - 1) * (k + 1 - s) ^ (k - 1 - s)
 
-/-- **Number of parking-function shuffles.** Let $1 \le m \le n$ and $1 \le k \le n$, and write
-$\mathrm{Sh}_m(k - 1, n - k)$ for the set of $(m, n)$-parking-function shuffles with parameter
-$k$, words of length $m - 1$ with entries in $\{0, \dots, n-1\}$. Then
-$|\mathrm{Sh}_m(k - 1, n - k)|$ equals $\binom{m-1}{n-k}(n-m+1)\,k^{m-n+k-2}(n-k+1)^{n-k-1}$
-if $k > n - m + 1$, equals $m^{m-2}$ if $k = n - m + 1$, and equals $0$ if $k < n - m + 1$.
-The exponent $-1$ occurs only on the base $1$ (at $k = n$, and at $m = 1$), and $1^{-1} = 1$.
-
-Source: Spencer Daugherty, Pamela E. Harris, Ian Klein, and Matt McClinton, *Metered Parking
-Functions*, INTEGERS 25 (2025), Article A73, Lemma 4 (`integers-2025-A73-lem-4`). -/
-public theorem_wanted isParkingShuffle_card {m' n k : ℕ} (hmn : m' + 1 ≤ n)
-    (hk : k ∈ Finset.Icc 1 n) :
-    (Finset.univ.filter fun π : Fin m' → Fin n => IsParkingShuffle m' n k π).card =
-      if n - (m' + 1) + 1 < k then
-        m'.choose (n - k) * (n - (m' + 1) + 1) * k ^ (m' + 1 + k - n - 2) *
-          (n - k + 1) ^ (n - k - 1)
-      else if k = n - (m' + 1) + 1 then (m' + 1) ^ (m' + 1 - 2)
-      else 0
 
 /-- **Characterization of $(m-2)$-metered parking functions.** Let $2 < m \le n + 1$,
 $f : \{0, \dots, m-1\} \to \{0, \dots, n-1\}$, $1 \le k \le n$ and $j \in \mathbb{N}$. Write
