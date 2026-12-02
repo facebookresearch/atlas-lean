@@ -9,9 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.Process.PoissonProcess
-public import MathlibExt.Probability.Distributions.GammaMoments
 public import Mathlib.Probability.Moments.Variance
 import MathlibExt.Probability.Distributions.ExponentialMoments
+import MathlibExt.Probability.Distributions.GammaMoments
 import Mathlib.Order.Interval.Set.Nat
 
 /-!
@@ -71,7 +71,7 @@ which one of them arose (`exists_founder`).
 @[expose] public section
 
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal ENNReal
+open scoped NNReal
 
 namespace Domains.Biology.CancerGenomics.PassengerMutationClock
 
@@ -108,7 +108,8 @@ noncomputable def divisionsUntil (T : ℕ → Ω → ℝ) (N : ℕ) (ω : Ω) : 
   sInf {s : ℝ≥0 | count T s ω = N}
 
 -- The potential doubling time `T_pot = λ T_s / LI` of a population with S-phase duration `T_s`
--- and S-phase labelling index `LI`, where `λ` corrects for the age distribution of the cells.
+-- and S-phase labelling index `LI`, where `λ` corrects for the non-uniform age distribution of
+-- cells through the cycle.
 noncomputable def potentialDoublingTime (lam Ts LI : ℝ) : ℝ :=
   lam * Ts / LI
 
@@ -252,14 +253,13 @@ private lemma passengerRate_source :
 
 /-! ### The main theorem -/
 
-/-- **Gamma waiting time for passenger mutations along a cell lineage.** This is the model of
-Yachida et al. (2010, Methods, "Modeling Tumor Evolution").
+/-- **Gamma waiting time for passenger mutations along a cell lineage.**
 
-Measure time in divisions along a cell lineage followed from tumour initiation. Passengers in a
-sequenced target of `L ≥ 1` base pairs arise at a point-mutation rate `u > 0` per base pair per
-division, and the waiting times `T 0, T 1, …` between successive passengers acquired after
-initiation, `T 0` being the wait for the first, are independent and exponential with rate
-`r = u L` (`IsPassengerClock`). Then:
+Measure time in divisions along a cell lineage followed from tumour initiation (Yachida et al.
+2010, Methods, "Modeling Tumor Evolution"). Passengers in a sequenced target of `L ≥ 1` base pairs
+arise at a point-mutation rate `u > 0` per base pair per division, and the waiting times
+`T 0, T 1, …` between successive passengers acquired after initiation, `T 0` being the wait for
+the first, are independent and exponential with rate `r = u L` (`IsPassengerClock`). Then:
 
 * the passenger count `count T s`, the number of `n ≥ 1` with `T 0 + ⋯ + T (n - 1) ≤ s` (`0` if
   there are infinitely many), is a homogeneous Poisson process of rate `r` (`IsPoissonProcess`);
@@ -274,7 +274,7 @@ initiation, `T 0` being the wait for the first, are independent and exponential 
   `(T_gen / r)(N + √N)`: this is the estimate `T = (T_gen / r)(N ± √N)`. In particular this holds
   for `T_gen = T_pot = λ T_s / LI` (`potentialDoublingTime`), the potential doubling time of a
   population with S-phase duration `T_s > 0` and S-phase labelling index `LI > 0`, where the
-  factor `λ > 0` corrects for the age distribution of the cells.
+  factor `λ > 0` corrects for the non-uniform age distribution of cells through the cycle.
 
 For clonal founding, let the cells form a genealogy: a partial order `≤`, where `a ≤ c` when `a`
 is `c` or an ancestor of `c`, in which the ancestors of each cell form a finite chain. Each
