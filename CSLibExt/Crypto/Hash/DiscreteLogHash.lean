@@ -75,13 +75,8 @@ open Cslib.Probability.PMF (uniformOfFintype uniformOfFintype_apply uniformOfFin
 -- A test that holds whenever another one does succeeds at least as often.
 private theorem winProb_map_le_of_imp {α : Type*} (μ : PMF α) {f f' : α → Bool}
     (h : ∀ a, f a = true → f' a = true) : winProb (μ.map f) ≤ winProb (μ.map f') := by
-  rw [winProb, winProb]
-  refine ENNReal.toReal_mono (PMF.apply_ne_top _ _) ?_
-  simp only [PMF.map_apply]
-  refine tsum_le_tsum fun a => ?_
-  cases hfa : f a
-  · simp
-  · simp [h a hfa]
+  simpa only [PMF.pure_bind] using Framework.winProb_bind_map_mono (PMF.pure ()) μ
+    (f := fun _ => f) (g := fun _ => f') fun _ _ a ha => h a ha
 
 -- Running an experiment on a uniform sample: `Pr[1]` is the average of the `Pr[1]` of its runs.
 private theorem winProb_uniform_bind {Ω : Type*} [Fintype Ω] [Nonempty Ω] (F : Ω → PMF Bool) :

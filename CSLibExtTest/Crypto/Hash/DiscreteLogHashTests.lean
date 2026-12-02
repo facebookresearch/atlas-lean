@@ -29,7 +29,9 @@ and `q = 5`:
 
 **A family.** With the classes of families whose collision finders draw uniform coins and whose
 discrete-logarithm algorithms have negligible advantage, the asymptotic clause of
-`collision_resistant_of_dlog` applies: its hypotheses can all hold.
+`collision_resistant_of_dlog` applies to the constant family `n ↦ ZMod 5`, and its hypotheses can
+all hold: `wrongFinder`, from which the algorithm computes the discrete logarithm plus `1`, gives an
+admissible family.
 -/
 
 @[expose] public section
@@ -147,7 +149,7 @@ example : (3 : ZMod 5) = (1 - 4) / (0 - 1) :=
 
 /-- For the constant family `n ↦ ZMod 5`, a family of collision finders with uniform coins whose
 discrete-logarithm algorithms have negligible advantage has negligible collision advantage. -/
-example (A : ℕ → CollisionFinder G5 (ZMod 5 × ZMod 5) Unit)
+theorem negligibleAdv_collAdvantage (A : ℕ → CollisionFinder G5 (ZMod 5 × ZMod 5) Unit)
     (hcoins : ∀ n, (A n).coins = uniformOfFintype Unit)
     (hA : NegligibleAdv fun n => winProb (dlogGame 5 g (solver (A n)))) :
     NegligibleAdv fun n => collAdvantage (hashFamily 5 g) (A n) :=
@@ -157,5 +159,29 @@ example (A : ℕ → CollisionFinder G5 (ZMod 5 × ZMod 5) Unit)
       NegligibleAdv fun n => winProb (dlogGame 5 g (solver (A n))))
     (fun B => NegligibleAdv fun n => winProb (dlogGame 5 g (B n)))
     (fun _ h => h.1) (fun _ h => h.2) (fun _ h => h) A ⟨hcoins, hA⟩
+
+/-- A collision finder whose discrete-logarithm algorithm is always wrong: for the discrete
+logarithm `α` of the key it outputs `((α + 1, 0), (0, 1))`, from which the algorithm computes
+`α + 1`. -/
+noncomputable def wrongFinder : CollisionFinder G5 (ZMod 5 × ZMod 5) Unit where
+  coins := uniformOfFintype Unit
+  find h _ := ((Multiplicative.toAdd h + 1, 0), (0, 1))
+
+theorem dlogGame_solver_wrongFinder : winProb (dlogGame 5 g (solver wrongFinder)) = 0 := by
+  have hsolver : solver wrongFinder = fun h _ => Multiplicative.toAdd h + 1 := by
+    funext h s
+    simp [solver, wrongFinder, Cslib.Crypto.Protocols.Commitment.Pedersen.extract]
+  rw [dlogGame, winProb_map_uniform, hsolver]
+  have : (univ.filter fun ω : ZMod 5 × Unit =>
+      decide (gpow g (Multiplicative.toAdd (gpow g ω.1) + 1) = gpow g ω.1) = true).card = 0 := by
+    decide
+  rw [this]
+  simp
+
+/-- The hypotheses of the asymptotic clause can hold together: the constant family of
+`wrongFinder` draws uniform coins and its algorithms have advantage `0`. -/
+example : NegligibleAdv fun _ : ℕ => collAdvantage (hashFamily 5 g) wrongFinder :=
+  negligibleAdv_collAdvantage (fun _ => wrongFinder) (fun _ => rfl)
+    (by simpa [dlogGame_solver_wrongFinder] using negligibleAdv_zero)
 
 end Cslib.Crypto.DiscreteLogHashTests
