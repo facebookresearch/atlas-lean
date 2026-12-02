@@ -16,6 +16,7 @@ public import Mathlib.Data.Finset.Sigma
 public import Mathlib.Logic.Relation
 public import Mathlib.Order.Lattice.Nat
 public import MathlibExt.NumberTheory.CommaSequence
+public import MathlibExt.NumberTheory.Digits.CommaDangerFinal
 public import MathlibExt.NumberTheory.Digits.CommaNotReachShift
 
 namespace MetaMathlibExt
@@ -30,26 +31,6 @@ Source: Dougherty, *Comma Sequences*, JIS 28, lines 134–137. -/
 public theorem_wanted commaSequence_terminates_of_base_le_633
     (b v : ℕ) (hb1 : 3 ≤ b) (hb2 : b ≤ 633) (hv : 0 < v) :
     IsCommaTerminating b v
-
-/-- The set `U(b, d)` of minimal `u`'s: `u = (r, s)_b = r b + s` with digits `r, s < b`,
-`0 < s` and `r + s < b`, or `r + s = b` and `s < d`; for `d = 1` the condition is
-`r + s ≤ b`, `0 < s`.
-
-Source: Robert Dougherty-Bliss and Natalya Ter-Saakov, *The Comma Sequence is Finite in Other
-Bases*, Journal of Integer Sequences 28 (2025), Article 25.5.5, Lemma 6 (c), (d). -/
-public def commaDangerFinalSet (b d : ℕ) : Finset ℕ :=
-  ((Finset.range b ×ˢ Finset.range b).filter fun p =>
-      if d = 1 then p.1 + p.2 ≤ b ∧ 0 < p.2
-      else (p.1 + p.2 < b ∧ 0 < p.2) ∨ (p.1 + p.2 = b ∧ p.2 < d)).image
-    fun p => p.1 * b + p.2
-
-/-- Characteristic values: `U(3, 1) = {1, 2, 4, 5, 7}` and `U(3, 2) = {1, 2, 4, 7}`.
-
-Source: Robert Dougherty-Bliss and Natalya Ter-Saakov, *The Comma Sequence is Finite in Other
-Bases*, Journal of Integer Sequences 28 (2025), Article 25.5.5, the example after Lemma 6. -/
-public theorem commaDangerFinalSet_three :
-    commaDangerFinalSet 3 1 = {1, 2, 4, 5, 7} ∧ commaDangerFinalSet 3 2 = {1, 2, 4, 7} := by
-  decide
 
 /-- The sum `∑ S_b(d, u)` of the arithmetic-progression cycle
 `S_b(d, u) = ⟨((m d - u) mod b) b + d : 0 ≤ m < b / gcd(b, d)⟩` of comma differences.
@@ -135,19 +116,6 @@ public theorem_wanted commaDangerInterval_card_not_reach (b m : ℕ) (hb : 2 ≤
         ∀ t, Relation.ReflTransGen (IsCommaSucc b) v t → t < b ^ m).card + 1 =
       ((Finset.Icc 1 b ×ˢ Finset.range (b + 1)).filter fun p =>
         p.1 * (p.1 + 3) / 2 + p.2 * p.1 ≤ b).card
-
-/-- For `1 ≤ d < b` and `k > 2`, the values `u` with `0 < u ≤ b²` such that `d b^k - u` is the
-final value of a comma sequence in the interval `[d b^k - b², d b^k)` (it is terminal or its
-successor is at least `d b^k`) are exactly `U(b, d)`.
-
-Source: Robert Dougherty-Bliss and Natalya Ter-Saakov, *The Comma Sequence is Finite in Other
-Bases*, Journal of Integer Sequences 28 (2025), Article 25.5.5,
-Lemma 6 (`jis-2025-25.5.5-lem-6`). -/
-public theorem_wanted commaDanger_final_iff_mem (b d k u : ℕ) (hb : 2 ≤ b) (hd : 1 ≤ d)
-    (hdb : d < b) (hk : 2 < k) :
-    (0 < u ∧ u ≤ b ^ 2 ∧ (IsCommaTerminal b (d * b ^ k - u) ∨
-        ∀ m, IsCommaSucc b (d * b ^ k - u) m → d * b ^ k ≤ m)) ↔
-      u ∈ commaDangerFinalSet b d
 
 /-- For each base `b ≥ 2` there are `L(b) > 0` and a threshold `K` such that, for `1 ≤ d < b`,
 `0 < u ≤ b²` and `k ≥ K`, the comma map `(d, u, k) → (d', u', k')` depends on `k` only through

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/MachineLearning/LatentVariable/BernoulliMixture.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8cc7626f30bb870740fc2a27957ee01863155e85e99a5694f8abbc767dd9148e", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #989); display math moved to its own line so the site renders it", "upstream_sha256": "6fff54f2db48f8ffd0b457717554edf37d4772b6a1c1b3deeae92e3935d51d62"}
+  ]
+}

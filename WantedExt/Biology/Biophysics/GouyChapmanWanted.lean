@@ -89,15 +89,6 @@ public theorem_wanted existsUnique_charge (h : ℝ) :
       ∀ Φ Φ' : ℝ → ℝ, IsDecayingPBSolution Φ Φ' → -Φ' 0 = h →
         ∀ X, 0 ≤ X → Φ X = gcProfile (h / (2 + Real.sqrt (4 + h ^ 2))) X
 
-/-- **Surface-potential identities** (Tokmakoff, Section 6.7, corrected reading): for every real
-`Φ₀` and `g = tanh(Φ₀/4)`, `exp(-Φ₀/2) = (1 - g)/(1 + g)`; and for every `g > 0`,
-`(1 - g)/(1 + g) = -tanh(ln g / 2)`. (The printed chain equals `exp(-Φ₀/2)`, not `g`.)
-
-Source: Tokmakoff, Section 6.7. -/
-public theorem_wanted surface_potential_identities :
-    (∀ Φ₀ : ℝ, Real.exp (-Φ₀ / 2) = (1 - Real.tanh (Φ₀ / 4)) / (1 + Real.tanh (Φ₀ / 4))) ∧
-      ∀ g : ℝ, 0 < g → (1 - g) / (1 + g) = -Real.tanh (Real.log g / 2)
-
 
 /-- **The printed branch for positive charge** (Tokmakoff, Section 6.7): for `e, ε, k_B, T, C₀ > 0`
 and `σ > 0`, with `h = 4π ℓ_B σ λ_D / e` and `a = x₀ / λ_D > 0`,

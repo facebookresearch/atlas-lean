@@ -65,4 +65,36 @@ example :
     ring
   · norm_num [F, Int.fib, Int.even_iff, Nat.fib]
 
+-- The two sides of the undivided identity, without assuming they agree.
+private noncomputable def derivativeLeft (W : ℤ → ℝ) (k : ℤ) : ℝ :=
+  (W (k - 1) + W (k - 3)) * W (k - 1) * W (k + 1) * W (k + 2) +
+    W (k - 2) * (W k + W (k - 2)) * W (k + 1) * W (k + 2) +
+    W (k - 2) * W (k - 1) * (W k + W (k + 2)) * W (k + 2) +
+    W (k - 2) * W (k - 1) * W (k + 1) * (W (k + 3) + W (k + 1))
+
+private noncomputable def derivativeRight (W : ℤ → ℝ) (p : ℝ) (k : ℤ) : ℝ :=
+  2 * W k * (W (k + 1) + W (k - 1)) *
+    (2 * W k ^ 2 + (-1 : ℝ) ^ k * ((p * W 0 * W 1 + W 0 ^ 2 - W 1 ^ 2) * (p ^ 2 - 1)))
+
+private noncomputable def mixedPowers (i : ℤ) : ℝ := (2 : ℝ) ^ i + 2 * (-1 / 2 : ℝ) ^ i
+
+private theorem mixedPowers_rec (i : ℤ) :
+    mixedPowers (i + 2) = (3 / 2) * mixedPowers (i + 1) + mixedPowers i := by
+  simp only [mixedPowers, show i + 2 = i + 1 + 1 by omega,
+    zpow_add_one₀ (show (2 : ℝ) ≠ 0 by norm_num),
+    zpow_add_one₀ (show (-1 / 2 : ℝ) ≠ 0 by norm_num)]
+  ring
+
+-- At k = -1 the signed seed is nonzero, so changing its sign would break this check.
+example : derivativeLeft mixedPowers (-1) = -22365 / 32 ∧
+    derivativeRight mixedPowers (3 / 2) (-1) = -22365 / 32 := by
+  constructor <;> simp only [derivativeLeft, derivativeRight, mixedPowers, div_zpow] <;> norm_num
+
+-- Independently check the p = 0 case on the period-two sequence.
+example : derivativeLeft periodTwo (-1) = 40 ∧ derivativeRight periodTwo 0 (-1) = 40 := by
+  constructor <;> norm_num [derivativeLeft, derivativeRight, periodTwo, Int.even_iff]
+
+example : derivativeLeft mixedPowers (-1) = derivativeRight mixedPowers (3 / 2) (-1) :=
+  generalized_fibonacci_gelin_cesaro_derivative mixedPowers (3 / 2) mixedPowers_rec (-1)
+
 end MetaMathlibExt.generalized_fibonacci_gelin_cesaro_alternating_sum.Tests
