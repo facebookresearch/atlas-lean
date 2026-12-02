@@ -1,6 +1,6 @@
 # Points of continuity of a Baire-one map
 
-Let $X$ be a Baire space: every countable intersection of dense open sets is dense. Let $Y$ be a metric space. A map $f:X\to Y$ is of **Baire class one** if there is a sequence of continuous maps $f_n:X\to Y$ with $f_n(x)\to f(x)$ for every $x\in X$. Then the set of points at which $f$ is continuous is a dense $G_\delta$ in $X$. Its complement is meagre. The domain need not be metrizable, and the target need not be complete or separable.
+Let $X$ be a Baire space: every countable intersection of dense open sets is dense. Let $Y$ be a metric space. A map $f:X\to Y$ is of **Baire class one** if there is a sequence of continuous maps $f_n:X\to Y$ with $f_n(x)\to f(x)$ for every $x\in X$. Then $f$ is continuous at every point of a dense $G_\delta$ subset of $X$. Thus its set of continuity points is dense and its set of discontinuities is meagre. The domain need not be metrizable, and the target need not be complete or separable.
 
 Continuity here is tested from **all** of $X$. It is not enough that the restriction of $f$ to a dense $G_\delta$ be continuous. For example, the indicator of the rationals is constant on the irrationals, a dense $G_\delta$ in the real line, but is continuous at no point of the line. In particular it cannot be of Baire class one.
 
@@ -44,4 +44,3 @@ are continuous on the **whole** interval and converge pointwise to $g'$. In the 
 ## Sources
 
 - Frédéric Paulin, *Topologie, analyse et calcul différentiel*, ENS course, 2008–09, §5.7, [Proposition 5.47 and its proof, pp. 173–174](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_analyseI.pdf#page=173), and [Porisme 5.48, p. 174](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_analyseI.pdf#page=174). Proposition 5.47 proves ambient continuity outside a meagre set by finding a dense $G_\delta$ of continuity points. Porisme 5.48 applies it to derivatives; the variable steps above keep the difference quotients inside the interval.
-- Luis Bernal-González and Antonio Bonilla, [*Prescribed sets of continuity: Baire–Kuratowski theorem, derivatives, and lineability*](https://doi.org/10.1016/j.jmaa.2022.126373), *Journal of Mathematical Analysis and Applications* **515** (2022), article 126373, §1, first paragraph. For a map from a topological space to a metrizable space, the whole set of continuity points is a $G_\delta$; this part does not require a Baire domain.
