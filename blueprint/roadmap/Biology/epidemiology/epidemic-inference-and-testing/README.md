@@ -23,7 +23,4 @@ Estimation from epidemiological and diagnostic data: contact matrices stratified
 - [Dynamic group testing for epidemic control](dynamic-group-testing-for-epidemic-control/README.md)
 - [Nested-pool group testing](nested-pool-group-testing/README.md)
 - [Epidemic inference and surveillance](epidemic-inference-and-surveillance/README.md)
-- [Bayesian spatio-temporal disease mapping](bayesian-spatio-temporal-disease-mapping/README.md)
 - [Epidemic inference on dynamic networks](epidemic-inference-on-dynamic-networks/README.md)
-- [Optimal adaptive testing for epidemic control](optimal-adaptive-testing-for-epidemic-control/README.md)
-- [Projective-plane pooling matrices](projective-plane-pooling-matrices/README.md)

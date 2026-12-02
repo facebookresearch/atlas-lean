@@ -1,5 +1,4 @@
 # Branching-process approximation of early epidemics
-- [Self-exciting point-process epidemic models](self-exciting-point-process-epidemic-models/README.md)
 
 ## The coupled processes
 
