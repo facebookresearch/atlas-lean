@@ -11,6 +11,8 @@ module
 import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.Enumerative.InversionSequenceWilf201210
 public import MathlibExt.Combinatorics.Enumerative.InversionSequenceAvoid011102120
+public import MathlibExt.Combinatorics.Enumerative.InversionSequenceAvoidSeven
+public import MathlibExt.Combinatorics.Enumerative.InversionSequencePatternReductions
 public import Mathlib.Combinatorics.Enumerative.Catalan.Basic
 
 /-!
@@ -162,27 +164,6 @@ public theorem_wanted invSeq_wilf_102_110_six_class :
       invSeqAvoidCount ({![0, 1, 1], ![0, 2, 1], ![1, 0, 2], ![1, 1, 0], ![2, 0, 1], ![2, 1, 0]}
           : Set (Fin 3 → ℕ))
 
-/-- **A common generating function for three sets of seven patterns.** Let
-$B_1 = \{010, 011, 100, 101, 102, 201, 210\}$, $B_2 = \{010, 011, 100, 102, 110, 201, 210\}$ and
-$B_3 = \{010, 011, 101, 102, 110, 201, 210\}$, where a pattern is written as a digit string ($101$
-is the triple $(1, 0, 1)$). For a set $B$ of patterns let
-$F_B(x) = \sum_{n \ge 1} |I_n(B)| x^n \in \mathbb{Q}[[x]]$ be the generating function of the
-inversion sequences avoiding every pattern in $B$. Then for each $j \in \{1, 2, 3\}$,
-$$(1 - x)(1 - 2x)^2 F_{B_j}(x) = x(1 - 2x)^2 + x^2(1 - x)^2.$$
-
-Since $(1 - x)(1 - 2x)^2$ is a unit in $\mathbb{Q}[[x]]$, this says
-$F_{B_j}(x) = x/(1 - x) + x^2(1 - x)/(1 - 2x)^2$.
-
-Source: Toufik Mansour, *Inversion Sequences Avoiding a Set of Length-3 Patterns*, INTEGERS 24
-(2024), Article A76, Theorem 16 (`integers-2024-A76-thm-16`). -/
-public theorem_wanted invSeqAvoidGF_010_011_102_201_210_seven :
-    ∀ B : Set (Fin 3 → ℕ),
-      (B = {![0, 1, 0], ![0, 1, 1], ![1, 0, 0], ![1, 0, 1], ![1, 0, 2], ![2, 0, 1], ![2, 1, 0]} ∨
-        B = {![0, 1, 0], ![0, 1, 1], ![1, 0, 0], ![1, 0, 2], ![1, 1, 0], ![2, 0, 1], ![2, 1, 0]} ∨
-        B = {![0, 1, 0], ![0, 1, 1], ![1, 0, 1], ![1, 0, 2], ![1, 1, 0], ![2, 0, 1], ![2, 1, 0]}) →
-      (1 - X) * (1 - 2 * X) ^ 2 * invSeqAvoidGF B =
-        X * (1 - 2 * X) ^ 2 + X ^ 2 * (1 - X) ^ 2
-
 /-- **Eight-pattern sets differing in 201 and 210: equivalence and generating function.** Write a
 length-3 pattern as the word of its values, so $101$ is the pattern $(1, 0, 1)$. For a set $B$ of
 patterns let $|I_n(B)|$ be the number of inversion sequences of length $n$ that avoid every
@@ -299,67 +280,6 @@ public theorem_wanted invSeq_wilfClassCount :
         (P.powersetCard d : Set (Finset (Fin 3 → ℕ))))
     w 5 = 219 ∧ w 6 = 167 ∧ w 7 = 105 ∧ w 8 = 61 ∧ w 9 = 35 ∧ w 10 = 21 ∧ w 11 = 10 ∧
       w 12 = 4 ∧ w 13 = 1
-
-/-- **Reducible sets of length-3 patterns for inversion sequences.** An inversion sequence of
-length $n$ is a sequence $e_0 e_1 \cdots e_{n-1}$ of natural numbers with $e_i \le i$ for all $i$;
-write a length-3 pattern as a digit string ($101$ is the pattern $(1, 0, 1)$). For each pair
-$(C, \tau)$ listed below and every $n$, every inversion sequence of length $n$ that avoids every
-pattern in $C$ also avoids $\tau$, so $C \cup \{\tau\}$ and $C$ are avoided by the same inversion
-sequences. The pairs are: $C = \{001\}$ with $\tau \in \{101, 102, 201\}$;
-$C = \{011\}$ with $\tau \in \{101, 110\}$; $C = \{012\}$ with $\tau \in \{102, 120\}$;
-$C = \{021\}$ with $\tau \in \{201, 210\}$; $C = \{000, 001\}$ with $\tau = 100$;
-$C = \{000, 011\}$ with $\tau \in \{100, 201, 210\}$;
-$C = \{000, 012\}$ with $\tau \in \{201, 210\}$; $C = \{000, 021\}$ with $\tau = 100$;
-$C = \{001, 010\}$ with $\tau \in \{021, 100, 110, 120, 210\}$;
-$C = \{001, 011\}$ with $\tau = 021$; $C = \{001, 012\}$ with $\tau = 021$;
-$C = \{001, 110\}$ with $\tau = 210$; $C = \{001, 120\}$ with $\tau = 210$;
-$C = \{010, 011\}$ with $\tau = 100$; $C = \{010, 012\}$ with $\tau \in \{101, 201\}$;
-$C = \{010, 021\}$ with $\tau \in \{100, 101, 102, 110, 120\}$;
-$C = \{001, 011, 012\}$ with $\tau = 210$; $C = \{001, 011, 100\}$ with $\tau = 210$; and
-$C = \{001, 012, 100\}$ with $\tau = 210$.
-
-Source: Toufik Mansour, *Inversion Sequences Avoiding a Set of Length-3 Patterns*, INTEGERS 24
-(2024), Article A76, Theorem 2 (`integers-2024-A76-thm-2`). -/
-public theorem_wanted invSeq_reducible_pattern_sets :
-    ∀ Cτ ∈ ([(({![0, 0, 1]} : Set (Fin 3 → ℕ)), ![1, 0, 1]),
-        (({![0, 0, 1]} : Set (Fin 3 → ℕ)), ![1, 0, 2]),
-        (({![0, 0, 1]} : Set (Fin 3 → ℕ)), ![2, 0, 1]),
-        (({![0, 1, 1]} : Set (Fin 3 → ℕ)), ![1, 0, 1]),
-        (({![0, 1, 1]} : Set (Fin 3 → ℕ)), ![1, 1, 0]),
-        (({![0, 1, 2]} : Set (Fin 3 → ℕ)), ![1, 0, 2]),
-        (({![0, 1, 2]} : Set (Fin 3 → ℕ)), ![1, 2, 0]),
-        (({![0, 2, 1]} : Set (Fin 3 → ℕ)), ![2, 0, 1]),
-        (({![0, 2, 1]} : Set (Fin 3 → ℕ)), ![2, 1, 0]),
-        (({![0, 0, 0], ![0, 0, 1]} : Set (Fin 3 → ℕ)), ![1, 0, 0]),
-        (({![0, 0, 0], ![0, 1, 1]} : Set (Fin 3 → ℕ)), ![1, 0, 0]),
-        (({![0, 0, 0], ![0, 1, 1]} : Set (Fin 3 → ℕ)), ![2, 0, 1]),
-        (({![0, 0, 0], ![0, 1, 1]} : Set (Fin 3 → ℕ)), ![2, 1, 0]),
-        (({![0, 0, 0], ![0, 1, 2]} : Set (Fin 3 → ℕ)), ![2, 0, 1]),
-        (({![0, 0, 0], ![0, 1, 2]} : Set (Fin 3 → ℕ)), ![2, 1, 0]),
-        (({![0, 0, 0], ![0, 2, 1]} : Set (Fin 3 → ℕ)), ![1, 0, 0]),
-        (({![0, 0, 1], ![0, 1, 0]} : Set (Fin 3 → ℕ)), ![0, 2, 1]),
-        (({![0, 0, 1], ![0, 1, 0]} : Set (Fin 3 → ℕ)), ![1, 0, 0]),
-        (({![0, 0, 1], ![0, 1, 0]} : Set (Fin 3 → ℕ)), ![1, 1, 0]),
-        (({![0, 0, 1], ![0, 1, 0]} : Set (Fin 3 → ℕ)), ![1, 2, 0]),
-        (({![0, 0, 1], ![0, 1, 0]} : Set (Fin 3 → ℕ)), ![2, 1, 0]),
-        (({![0, 0, 1], ![0, 1, 1]} : Set (Fin 3 → ℕ)), ![0, 2, 1]),
-        (({![0, 0, 1], ![0, 1, 2]} : Set (Fin 3 → ℕ)), ![0, 2, 1]),
-        (({![0, 0, 1], ![1, 1, 0]} : Set (Fin 3 → ℕ)), ![2, 1, 0]),
-        (({![0, 0, 1], ![1, 2, 0]} : Set (Fin 3 → ℕ)), ![2, 1, 0]),
-        (({![0, 1, 0], ![0, 1, 1]} : Set (Fin 3 → ℕ)), ![1, 0, 0]),
-        (({![0, 1, 0], ![0, 1, 2]} : Set (Fin 3 → ℕ)), ![1, 0, 1]),
-        (({![0, 1, 0], ![0, 1, 2]} : Set (Fin 3 → ℕ)), ![2, 0, 1]),
-        (({![0, 1, 0], ![0, 2, 1]} : Set (Fin 3 → ℕ)), ![1, 0, 0]),
-        (({![0, 1, 0], ![0, 2, 1]} : Set (Fin 3 → ℕ)), ![1, 0, 1]),
-        (({![0, 1, 0], ![0, 2, 1]} : Set (Fin 3 → ℕ)), ![1, 0, 2]),
-        (({![0, 1, 0], ![0, 2, 1]} : Set (Fin 3 → ℕ)), ![1, 1, 0]),
-        (({![0, 1, 0], ![0, 2, 1]} : Set (Fin 3 → ℕ)), ![1, 2, 0]),
-        (({![0, 0, 1], ![0, 1, 1], ![0, 1, 2]} : Set (Fin 3 → ℕ)), ![2, 1, 0]),
-        (({![0, 0, 1], ![0, 1, 1], ![1, 0, 0]} : Set (Fin 3 → ℕ)), ![2, 1, 0]),
-        (({![0, 0, 1], ![0, 1, 2], ![1, 0, 0]} : Set (Fin 3 → ℕ)), ![2, 1, 0])]
-      : List (Set (Fin 3 → ℕ) × (Fin 3 → ℕ))),
-      ∀ (n : ℕ) (e : Fin n → ℕ), (∀ i, e i ≤ i) → (∀ p ∈ Cτ.1, ¬ InvSeqContainsPattern e p) →
-        ¬ InvSeqContainsPattern e Cτ.2
 
 /-- **A Catalan generating function for two sets of five patterns.** Let
 $B = \{010, 101, 102, 201, 210\}$ and $B' = \{011, 101, 110, 201, 210\}$, where a pattern is

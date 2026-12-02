@@ -267,14 +267,23 @@ private lemma gamma_gap_measure (n : ℕ) (r t : ℝ) (hr : 0 < r) (ht : 0 ≤ t
   rw [pow_succ, mul_pow]
   field_simp
 
-private lemma arrivalTime_mono {Ω : Type*} (T : ℕ → Ω → ℝ) (ω : Ω)
+/-- **Initial arrival time.** The distinguished epoch before any interarrivals is zero. -/
+@[simp]
+theorem arrivalTime_zero (T : ℕ → Ω → ℝ) (ω : Ω) : arrivalTime T 0 ω = 0 := by
+  simp [arrivalTime]
+
+/-- **Nondecreasing arrival times.** If the interarrival times on a path are nonnegative,
+its arrival times are nondecreasing. -/
+theorem arrivalTime_mono {Ω : Type*} (T : ℕ → Ω → ℝ) (ω : Ω)
     (hT : ∀ i, 0 ≤ T i ω) : Monotone (fun n ↦ arrivalTime T n ω) := by
   apply monotone_nat_of_le_succ
   intro n
   simp only [arrivalTime, Finset.sum_range_succ]
   exact le_add_of_nonneg_right (hT n)
 
-private lemma count_of_gap {Ω : Type*} (T : ℕ → Ω → ℝ) (t : ℝ≥0) (ω : Ω)
+/-- **Count between arrival times.** For nonnegative interarrivals, if `t` is at or after
+the `k`-th epoch but strictly before the next, exactly `k` arrivals are counted. -/
+theorem count_of_gap {Ω : Type*} (T : ℕ → Ω → ℝ) (t : ℝ≥0) (ω : Ω)
     (hT : ∀ i, 0 ≤ T i ω) (k : ℕ)
     (hk : arrivalTime T k ω ≤ t ∧ t < arrivalTime T (k + 1) ω) :
     count T t ω = k := by
@@ -291,6 +300,12 @@ private lemma count_of_gap {Ω : Type*} (T : ℕ → Ω → ℝ) (t : ℝ≥0) (
       exact (hm (by omega)).trans hk.1
   unfold count
   rw [heq, Set.ncard_Iio_nat]
+
+/-- **Count on an infinite arrival set.** If infinitely many positive-indexed arrival
+indices have arrived by `t`, the natural-valued count defaults to zero. -/
+theorem count_eq_zero_of_infinite (T : ℕ → Ω → ℝ) (t : ℝ≥0) (ω : Ω)
+    (h : {n : ℕ | arrivalTime T (n + 1) ω ≤ t}.Infinite) : count T t ω = 0 :=
+  h.ncard
 
 private lemma ae_nonneg_exp (r : ℝ) :
     ∀ᵐ x ∂expMeasure r, 0 ≤ x := by
@@ -427,7 +442,8 @@ private theorem ae_interarrival_pos {T : ℕ → Ω → ℝ} {r : ℝ≥0} (hr :
   simpa only [not_lt, expMeasure_Iic (NNReal.coe_pos.mpr hr) 0, mul_zero, neg_zero,
     Real.exp_zero, sub_self, ENNReal.ofReal_zero, ite_eq_left le_rfl] using h
 
-private theorem arrivalTime_succ (T : ℕ → Ω → ℝ) (n : ℕ) (ω : Ω) :
+/-- **Successive arrival times.** The next epoch adds the next interarrival time. -/
+theorem arrivalTime_succ (T : ℕ → Ω → ℝ) (n : ℕ) (ω : Ω) :
     arrivalTime T (n + 1) ω = arrivalTime T n ω + T n ω := by
   simp [arrivalTime, Finset.sum_range_succ]
 

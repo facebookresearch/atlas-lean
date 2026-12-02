@@ -15,6 +15,7 @@ public import Mathlib.RingTheory.PowerSeries.Basic
 public import MathlibExt.Combinatorics.AssociatedStirlingEulerian
 public import MathlibExt.Combinatorics.Enumerative.FenceTiling
 public import MathlibExt.Combinatorics.Enumerative.RestrictedCombinations
+public import MathlibExt.Combinatorics.Enumerative.RestrictedCombinationsWellBased
 public import MathlibExt.Combinatorics.Enumerative.RestrictedPermutationsMultiples
 public import MathlibExt.Combinatorics.Enumerative.SubwordShiftSet
 public import MathlibExt.NumberTheory.Recurrences.HonsbergerFibonacciP
@@ -136,78 +137,6 @@ public theorem_wanted restrictedCombinationCount_multiples_eq_card_strongPerms
         (∀ i, ((π i : ℕ) : ℤ) - (i : ℕ) ∈ ({-(m : ℤ), 0, ((j * m : ℕ) : ℤ)} : Finset ℤ)) ∧
         excedanceCount (n + j * m) π = k}
 
-/-- **The $(1,t)$-bonacci polynomials.** Fix a natural number $s$ and put $t = s + 1$. The
-$(1,t)$-bonacci polynomials $f^{(t)}_n(x)$, $n \ge 0$, are the polynomials with natural-number
-coefficients defined by $f^{(t)}_0(x) = 1$ and, for every $n \ge 0$,
-$f^{(t)}_{n+1}(x) = f^{(t)}_n(x) + x \, f^{(t)}_{n-s}(x)$ if $s \le n$ and
-$f^{(t)}_{n+1}(x) = f^{(t)}_n(x)$ if $n < s$.
-
-Equivalently, $f^{(t)}_n(x) = f^{(t)}_{n-1}(x) + x \, f^{(t)}_{n-t}(x) + \delta_{n,0}$ with
-$f^{(t)}_n(x) = 0$ for $n < 0$.
-
-Source: Michael A. Allen, *Connections Between Combinations Without Specified Separations and
-Strongly Restricted Permutations, Compositions, and Bit Strings*, Journal of Integer
-Sequences 28 (2025), Article 25.3.7, Section 3.2. -/
-public noncomputable def oneTBonacciPolynomial (s : ℕ) : ℕ → Polynomial ℕ
-  | 0 => 1
-  | n + 1 =>
-    oneTBonacciPolynomial s n +
-      Polynomial.X * (if s ≤ n then oneTBonacciPolynomial s (n - s) else 0)
-termination_by n => n
-decreasing_by all_goals omega
-
-/-- **Initial value of the $(1,t)$-bonacci polynomials.** For every natural number $s$, the
-$(1,s+1)$-bonacci polynomial of index $0$ is $f^{(s+1)}_0(x) = 1$.
-
-Source: Michael A. Allen, *Connections Between Combinations Without Specified Separations and
-Strongly Restricted Permutations, Compositions, and Bit Strings*, Journal of Integer
-Sequences 28 (2025), Article 25.3.7, Section 3.2. -/
-public theorem oneTBonacciPolynomial_zero (s : ℕ) : oneTBonacciPolynomial s 0 = 1 := by
-  rw [oneTBonacciPolynomial]
-
-/-- **Recurrence for the $(1,t)$-bonacci polynomials.** For all natural numbers $s$ and $n$ with
-$s \le n$, the $(1,s+1)$-bonacci polynomials $f^{(s+1)}_m(x)$, $m \ge 0$, satisfy
-$f^{(s+1)}_{n+1}(x) = f^{(s+1)}_n(x) + x \, f^{(s+1)}_{n-s}(x)$.
-
-Source: Michael A. Allen, *Connections Between Combinations Without Specified Separations and
-Strongly Restricted Permutations, Compositions, and Bit Strings*, Journal of Integer
-Sequences 28 (2025), Article 25.3.7, Section 3.2. -/
-public theorem oneTBonacciPolynomial_succ_of_le (s n : ℕ) (h : s ≤ n) :
-    oneTBonacciPolynomial s (n + 1) =
-      oneTBonacciPolynomial s n + Polynomial.X * oneTBonacciPolynomial s (n - s) := by
-  rw [oneTBonacciPolynomial]
-  simp [h]
-
-/-- **The $(1,t)$-bonacci polynomials below the recurrence range.** For all natural numbers $s$
-and $n$ with $n < s$, the $(1,s+1)$-bonacci polynomials $f^{(s+1)}_m(x)$, $m \ge 0$, satisfy
-$f^{(s+1)}_{n+1}(x) = f^{(s+1)}_n(x)$.
-
-Source: Michael A. Allen, *Connections Between Combinations Without Specified Separations and
-Strongly Restricted Permutations, Compositions, and Bit Strings*, Journal of Integer
-Sequences 28 (2025), Article 25.3.7, Section 3.2. -/
-public theorem oneTBonacciPolynomial_succ_of_lt (s n : ℕ) (h : n < s) :
-    oneTBonacciPolynomial s (n + 1) = oneTBonacciPolynomial s n := by
-  rw [oneTBonacciPolynomial]
-  simp [show ¬ s ≤ n by omega]
-
-/-- **Excedances of strongly restricted permutations with displacements $-m$, $0$, $jm$.** Let
-$m, j, i, r, k$ be natural numbers with $j \ge 1$ and $r < m$, and let $f_n(x)$ be the
-$(1, j+1)$-bonacci polynomials with natural-number coefficients: $f_0(x) = 1$, and
-$f_{n+1}(x) = f_n(x) + x f_{n-j}(x)$ if $n \ge j$, $f_{n+1}(x) = f_n(x)$ if $n < j$. Then the
-number of permutations $\pi$ of $\{0, 1, \dots, im + r - 1\}$ with $\pi(a) - a \in \{-m, 0, jm\}$
-for every $a$ and with exactly $k$ excedances (points $a$ with $\pi(a) > a$) equals the
-coefficient of $x^k$ in $f_i(x)^{m-r} f_{i+1}(x)^r$.
-
-Source: Michael A. Allen, *Connections Between Combinations Without Specified Separations and
-Strongly Restricted Permutations, Compositions, and Bit Strings*, Journal of Integer
-Sequences 28 (2025), Article 25.3.7, Corollary 14. -/
-public theorem_wanted card_strongPerms_multiples_excedance_eq_coeff
-    (m j i r k : ℕ) (hj : 1 ≤ j) (hr : r < m) :
-    Nat.card {π : Equiv.Perm (Fin (i * m + r)) //
-        (∀ x, ((π x : ℕ) : ℤ) - (x : ℕ) ∈ ({-(m : ℤ), 0, ((j * m : ℕ) : ℤ)} : Finset ℤ)) ∧
-        excedanceCount (i * m + r) π = k} =
-      ((oneTBonacciPolynomial j i) ^ (m - r) * (oneTBonacciPolynomial j (i + 1)) ^ r).coeff k
-
 /-- **Combinations avoiding an interval of differences with one value removed.** Let $p$, $q$
 and $n$ be natural numbers with $p < q < 2p$, let $Q = \{1, \dots, q\} \setminus \{p\}$, and let
 $S^Q_n$ be the number of subsets of $\{1, \dots, n\}$ in which no two elements differ by an
@@ -222,29 +151,6 @@ public theorem_wanted restrictedCombinationTotal_Icc_erase_eq_card_compositions
     restrictedCombinationTotal ((Finset.Icc 1 q).erase p) n =
       Nat.card {c : Composition (n + q) //
         ∀ b ∈ c.blocks, b = 1 ∨ (q + 1 ≤ b ∧ p ∣ b - (q + 1))}
-
-/-- **Bivariate generating function for well-based forbidden differences.** Let $Q$ be a finite
-set of positive integers that is well based, and write $S^Q_{n,k}$ for the number of $k$-subsets
-of $\{1, \dots, n\}$ in which no two elements differ by an element of $Q$. In the ring
-$\mathbb{Z}[y][[x]]$ of formal power series in $x$ with coefficients in $\mathbb{Z}[y]$, let
-$g(x, y) = \sum_{n \ge 0} \sum_{k=0}^{n} S^Q_{n,k} \, y^k x^n$ and
-$c = 1 + \sum_{q \in Q} x^q y$. Then $g(x, y) \, \bigl((1 - x) \, c - x y\bigr) = c$; since
-$(1 - x) c - x y$ has constant term $1$, this says $g = c / ((1 - x) c - x y)$.
-
-The empty set counts as well based, so the case $Q = \emptyset$, where $g = 1/(1 - x - xy)$,
-is included.
-
-Source: Michael A. Allen, *Connections Between Combinations Without Specified Separations and
-Strongly Restricted Permutations, Compositions, and Bit Strings*, Journal of Integer
-Sequences 28 (2025), Article 25.3.7, Corollary 24. -/
-public theorem_wanted restrictedCombination_bivariate_genFun_of_isWellBased
-    (Q : Finset ℕ) (hQ0 : 0 ∉ Q) (hQ : IsWellBased Q) :
-    PowerSeries.mk (fun n => ∑ k ∈ Finset.range (n + 1),
-        (restrictedCombinationCount Q n k : Polynomial ℤ) * Polynomial.X ^ k) *
-        ((1 - PowerSeries.X) *
-            (1 + ∑ qi ∈ Q, PowerSeries.X ^ qi * PowerSeries.C Polynomial.X) -
-          PowerSeries.X * PowerSeries.C Polynomial.X) =
-      1 + ∑ qi ∈ Q, PowerSeries.X ^ qi * PowerSeries.C Polynomial.X
 
 /-- **Two dominoes on a 4-board.** For $Q = \{1\}$ the $Q$-comb is a domino, and the number
 $B^{\{1\}}_{4,2}$ of restricted-overlap tilings of a $4$-board with squares and two $Q$-combs is
@@ -269,23 +175,6 @@ Sequences 28 (2025), Article 25.3.7, Section 1. -/
 public theorem restrictedOverlapTilingCount_singleton_two_four_two :
     restrictedOverlapTilingCount {2} 4 2 = 1 := by
   decide
-
-/-- **Restricted combinations and restricted-overlap tilings.** Let $Q$ be a finite set of
-natural numbers and let $q$ be its largest element ($q = 0$ if $Q$ is empty). Write
-$S^Q_{n,k}$ for the number of $k$-subsets of $\{1, \dots, n\}$ in which no two distinct
-elements differ by an element of $Q$, $S^Q_n = \sum_{k=0}^{n} S^Q_{n,k}$, and $B^Q_{m,k}$ for
-the number of restricted-overlap tilings of an $m$-board with squares and $k$ $Q$-combs. Then
-for all natural numbers $n$ and $k$, $S^Q_{n,k} = B^Q_{n+q,k}$ and
-$S^Q_n = \sum_{j=0}^{n+q} B^Q_{n+q,j}$.
-
-Source: Michael A. Allen, *Connections Between Combinations Without Specified Separations and
-Strongly Restricted Permutations, Compositions, and Bit Strings*, Journal of Integer
-Sequences 28 (2025), Article 25.3.7, Theorem 1. -/
-public theorem_wanted restrictedCombinationCount_eq_restrictedOverlapTilingCount
-    (Q : Finset ℕ) (n k : ℕ) :
-    restrictedCombinationCount Q n k = restrictedOverlapTilingCount Q (n + Q.sup id) k ∧
-      restrictedCombinationTotal Q n = ∑ j ∈ Finset.range (n + Q.sup id + 1),
-        restrictedOverlapTilingCount Q (n + Q.sup id) j
 
 /-- **Metatiles with at most two combs.** Let $Q$ be a finite set of natural numbers and $q$ its
 largest element ($q = 0$ for $Q = \emptyset$). The set $Q$ has metatiles with at most two combs

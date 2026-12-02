@@ -48,14 +48,17 @@ noncomputable def potential {n : ℕ} (a : Fin n → ℝ) (x : Fin n → Euclide
     (y : EuclideanSpace ℝ (Fin 3)) : ℝ :=
   ∑ k, a k / ‖y - x k‖
 
-/-- The equilibrium set of `u`: the points off the charges where the derivative of `u` vanishes
-(Eremenko's equilibrium points, `grad u = 0`). -/
+/-- For charges `a_1, …, a_n ∈ ℝ` at points `x_1, …, x_n` of `ℝ³` and the Newtonian potential
+`u(y) = ∑_k a_k/|y - x_k|`, the equilibrium set of `u` is the set of points `y ∈ ℝ³` with
+`y ≠ x_k` for every `k` at which the derivative of `u` vanishes (Eremenko's equilibrium points,
+`grad u = 0`). -/
 def equilibriumSet {n : ℕ} (a : Fin n → ℝ) (x : Fin n → EuclideanSpace ℝ (Fin 3)) :
     Set (EuclideanSpace ℝ (Fin 3)) :=
   {y | (∀ k, y ≠ x k) ∧ fderiv ℝ (potential a x) y = 0}
 
 /-- Maxwell's bound (Eremenko, Question 2 on equilibrium points of Newtonian potentials): for `n`
-positive charges at distinct points of `ℝ³`, a finite equilibrium set of `u` has at most `(n - 1)²`
+positive charges `a_1, …, a_n > 0` at distinct points `x_1, …, x_n` of `ℝ³`, if the equilibrium
+set of the Newtonian potential `u(y) = ∑_k a_k/|y - x_k|` is finite, it has at most `(n - 1)²`
 points. -/
 def maxwellBound : Prop :=
   ∀ (n : ℕ) (a : Fin n → ℝ) (x : Fin n → EuclideanSpace ℝ (Fin 3)), (∀ k, 0 < a k) →
