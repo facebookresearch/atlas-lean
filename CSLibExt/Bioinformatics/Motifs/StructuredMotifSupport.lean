@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.InformationTheory.Hamming
+public import Mathlib.Order.Interval.Basic
 
 /-!
 # Suffix support for repeated structured motifs
@@ -19,7 +20,9 @@ fixed positive lengths, forgetting the first component has fibers bounded by the
 Iterating gives the suffix bound independently of the component matching rule.
 
 Reference: Y. Zhang and M. J. Zaki, *EXMOTIF: efficient structured motif extraction*,
-Algorithms for Molecular Biology 1 (2006), 21, equations (1)–(3) and Theorem 1.
+Algorithms for Molecular Biology 1 (2006), 21. The Introduction defines structured motifs and
+the two support counts; Theorem 1 in “Solving repeated structured motif identification problem”
+gives the suffix bound.
 <https://doi.org/10.1186/1748-7188-1-21>
 -/
 
@@ -29,43 +32,34 @@ namespace Cslib.Bioinformatics.Motifs.StructuredMotifSupport
 
 variable {α ι : Type*}
 
-/-- Inclusive lower and upper bounds on the number of unused letters between components. -/
-structure GapRange where
-  /-- The shortest permitted gap. -/
-  lower : ℕ
-  /-- The longest permitted gap. -/
-  upper : ℕ
-  /-- The interval of permitted gaps is nonempty. -/
-  lower_le : lower ≤ upper
-
 /-- The number of permitted gap lengths. -/
-def GapRange.span (g : GapRange) : ℕ := g.upper - g.lower + 1
+def gapSpan (g : NonemptyInterval ℕ) : ℕ := g.snd - g.fst + 1
 
 /-- Every gap range permits at least one length. -/
-theorem GapRange.one_le_span (g : GapRange) : 1 ≤ g.span := Nat.le_add_left 1 _
+theorem one_le_gapSpan (g : NonemptyInterval ℕ) : 1 ≤ gapSpan g := Nat.le_add_left 1 _
 
 /-- The component starting at `p` with length `n` may precede the component starting at `t`. -/
-def GapRange.Allows (g : GapRange) (p n t : ℕ) : Prop :=
-  p + n + g.lower ≤ t ∧ t ≤ p + n + g.upper
+def GapAllows (g : NonemptyInterval ℕ) (p n t : ℕ) : Prop :=
+  p + n + g.fst ≤ t ∧ t ≤ p + n + g.snd
   deriving Decidable
 
 /-- Admissible consecutive starts are precisely those separated by the component length and
 some permitted gap. For given starts the gap is their distance minus the component length. -/
-theorem GapRange.allows_iff_exists_gap (g : GapRange) (p n t : ℕ) :
-    g.Allows p n t ↔ ∃ d, g.lower ≤ d ∧ d ≤ g.upper ∧ p + n + d = t := by
+theorem allows_iff_exists_gap (g : NonemptyInterval ℕ) (p n t : ℕ) :
+    GapAllows g p n t ↔ ∃ d ∈ g, p + n + d = t := by
   constructor
   · rintro ⟨hl, hu⟩
-    exact ⟨t - (p + n), by omega, by omega, by omega⟩
-  · rintro ⟨d, hl, hu, rfl⟩
+    exact ⟨t - (p + n), ⟨by omega, by omega⟩, by omega⟩
+  · rintro ⟨d, ⟨hl, hu⟩, rfl⟩
     exact ⟨Nat.add_le_add_left hl _, Nat.add_le_add_left hu _⟩
 
 /-- For positive length the inclusive end is `p + n - 1`. It must strictly precede `t`, and
 exactly `t - (p + n - 1) - 1` unused letters lie between the components. The strict inequality
 is necessary because subtraction on natural numbers is truncated. -/
-theorem GapRange.allows_iff_end (g : GapRange) {p n t : ℕ} (hn : 0 < n) :
-    g.Allows p n t ↔
-      p + n - 1 < t ∧ g.lower ≤ t - (p + n - 1) - 1 ∧ t - (p + n - 1) - 1 ≤ g.upper := by
-  unfold GapRange.Allows
+theorem allows_iff_end (g : NonemptyInterval ℕ) {p n t : ℕ} (hn : 0 < n) :
+    GapAllows g p n t ↔
+      p + n - 1 < t ∧ t - (p + n - 1) - 1 ∈ g := by
+  rw [NonemptyInterval.mem_def, GapAllows]
   omega
 
 /-- A fixed positive length and a Boolean matching rule on words of precisely that length. -/
@@ -119,10 +113,10 @@ inductive StructuredMotif (α : Type*) where
   /-- A single fixed-length component. -/
   | single (c : Component α)
   /-- Prepend one component and the gap separating it from the remaining motif. -/
-  | cons (c : Component α) (g : GapRange) (rest : StructuredMotif α)
+  | cons (c : Component α) (g : NonemptyInterval ℕ) (rest : StructuredMotif α)
 
 /-- Gap ranges in left-to-right order; the number of components is one more than this length. -/
-def StructuredMotif.gaps : StructuredMotif α → List GapRange
+def StructuredMotif.gaps : StructuredMotif α → List (NonemptyInterval ℕ)
   | .single _ => []
   | .cons _ g t => g :: t.gaps
 
@@ -133,10 +127,10 @@ def StructuredMotif.suffix : (m : StructuredMotif α) → Fin (m.gaps.length + 1
 
 /-- Product of the spans of exactly the gaps discarded in passing to suffix `i`. -/
 def gapSpanProd (m : StructuredMotif α) (i : Fin (m.gaps.length + 1)) : ℕ :=
-  ((m.gaps.take i.val).map GapRange.span).prod
+  ((m.gaps.take i.val).map gapSpan).prod
 
 /-- A tuple of start positions with exactly one entry for each component. -/
-def StructuredMotif.Starts : StructuredMotif α → Type
+abbrev StructuredMotif.Starts : StructuredMotif α → Type
   | .single _ => ℕ
   | .cons _ _ t => ℕ × t.Starts
 
@@ -161,7 +155,8 @@ def occurrencesSeq (m : StructuredMotif α) (s : List α) : Finset m.Starts :=
   match m with
   | .single c => c.starts s
   | .cons c g t =>
-    ((c.starts s) ×ˢ (occurrencesSeq t s)).filter fun z => g.Allows z.1 c.width (t.firstStart z.2)
+    ((c.starts s) ×ˢ (occurrencesSeq t s)).filter fun z =>
+      GapAllows g z.1 c.width (t.firstStart z.2)
 
 /-- Occurrences in a finite collection, tagged by the sequence index. -/
 def occurrences [Fintype ι] (m : StructuredMotif α) (S : ι → List α) : Finset (Σ _ : ι, m.Starts) :=
@@ -176,12 +171,12 @@ def sequenceSupport [Fintype ι] (m : StructuredMotif α) (S : ι → List α) :
   (Finset.univ.filter fun j => 0 < (occurrencesSeq m (S j)).card).card
 
 /-- Membership after prepending amounts to a head match, a suffix occurrence, and a valid gap. -/
-theorem mem_occurrencesSeq_cons {c : Component α} {g : GapRange} {m : StructuredMotif α}
+theorem mem_occurrencesSeq_cons {c : Component α} {g : NonemptyInterval ℕ} {m : StructuredMotif α}
     {s : List α} {p : ℕ} {v : m.Starts} :
     (p, v) ∈ occurrencesSeq (.cons c g m) s ↔
-      (p ∈ c.starts s ∧ v ∈ occurrencesSeq m s) ∧ g.Allows p c.width (m.firstStart v) := by
+      (p ∈ c.starts s ∧ v ∈ occurrencesSeq m s) ∧ GapAllows g p c.width (m.firstStart v) := by
   change (p, v) ∈ ((c.starts s) ×ˢ (occurrencesSeq m s)).filter
-    (fun z : ℕ × m.Starts => g.Allows z.1 c.width (m.firstStart z.2)) ↔ _
+    (fun z : ℕ × m.Starts => GapAllows g z.1 c.width (m.firstStart z.2)) ↔ _
   rw [Finset.mem_filter, Finset.mem_product]
 
 /-- Counting the tagged occurrence set gives the weighted support. -/
@@ -196,23 +191,23 @@ theorem sequenceSupport_le_weightedSupport [Fintype ι] (m : StructuredMotif α)
   exact Finset.sum_le_sum fun j _ => by split <;> omega
 
 /-- Each occurrence of the tail has at most one extension for each permitted gap length. -/
-theorem card_extension_fiber_le (c : Component α) (g : GapRange) (m : StructuredMotif α)
+theorem card_extension_fiber_le (c : Component α) (g : NonemptyInterval ℕ) (m : StructuredMotif α)
     (s : List α) (v : m.Starts) :
     ((occurrencesSeq (.cons c g m) s).filter (fun z : ℕ × m.Starts => z.2 = v)).card ≤
-      g.span := by
+      gapSpan g := by
   let F := (occurrencesSeq (.cons c g m) s).filter (fun z : ℕ × m.Starts => z.2 = v)
   let gap (z : ℕ × m.Starts) := m.firstStart v - (z.1 + c.width)
   have valid {z : ℕ × m.Starts} (hz : z ∈ F) :
-      z.2 = v ∧ g.Allows z.1 c.width (m.firstStart v) := by
+      z.2 = v ∧ GapAllows g z.1 c.width (m.firstStart v) := by
     obtain ⟨hm, hv⟩ := Finset.mem_filter.mp hz
     exact ⟨hv, hv ▸ (mem_occurrencesSeq_cons.mp hm).2⟩
   have bounds {z : ℕ × m.Starts} (hz : z ∈ F) :
-      g.lower ≤ gap z ∧ gap z ≤ g.upper ∧ z.1 + c.width + gap z = m.firstStart v := by
+      g.fst ≤ gap z ∧ gap z ≤ g.snd ∧ z.1 + c.width + gap z = m.firstStart v := by
     obtain ⟨hl, hu⟩ := (valid hz).2
     dsimp [gap]
     omega
   calc
-    F.card ≤ (Finset.Icc g.lower g.upper).card := by
+    F.card ≤ (Finset.Icc g.fst g.snd).card := by
       apply Finset.card_le_card_of_injOn gap
       · intro z hz
         exact Finset.mem_Icc.mpr ⟨(bounds hz).1, (bounds hz).2.1⟩
@@ -221,15 +216,15 @@ theorem card_extension_fiber_le (c : Component α) (g : GapRange) (m : Structure
         have h₁ := (bounds hx).2.2
         have h₂ := (bounds hy).2.2
         omega
-    _ = g.span := by
-      rw [Nat.card_Icc, GapRange.span]
-      have := g.lower_le
+    _ = gapSpan g := by
+      rw [Nat.card_Icc, gapSpan]
+      have := g.fst_le_snd
       omega
 
 /-- Prepending a component multiplies the possible number of occurrences by at most the gap span. -/
-theorem weightedSupport_cons_le [Fintype ι] (c : Component α) (g : GapRange)
+theorem weightedSupport_cons_le [Fintype ι] (c : Component α) (g : NonemptyInterval ℕ)
     (m : StructuredMotif α) (S : ι → List α) :
-    weightedSupport (.cons c g m) S ≤ weightedSupport m S * g.span := by
+    weightedSupport (.cons c g m) S ≤ weightedSupport m S * gapSpan g := by
   unfold weightedSupport
   rw [Finset.sum_mul]
   apply Finset.sum_le_sum
@@ -247,22 +242,22 @@ theorem weightedSupport_cons_le [Fintype ι] (c : Component α) (g : GapRange)
 @[simp] theorem gapSpanProd_zero (m : StructuredMotif α) : gapSpanProd m 0 = 1 := rfl
 
 /-- Discarding the head gap contributes exactly its span to the product. -/
-theorem gapSpanProd_cons_succ (c : Component α) (g : GapRange) (m : StructuredMotif α)
+theorem gapSpanProd_cons_succ (c : Component α) (g : NonemptyInterval ℕ) (m : StructuredMotif α)
     (i : Fin (m.gaps.length + 1)) :
-    gapSpanProd (.cons c g m) i.succ = g.span * gapSpanProd m i := rfl
+    gapSpanProd (.cons c g m) i.succ = gapSpan g * gapSpanProd m i := rfl
 
 /-- All products of discarded gap spans are positive, including the empty product. -/
 theorem gapSpanProd_pos (m : StructuredMotif α) (i : Fin (m.gaps.length + 1)) :
     0 < gapSpanProd m i := by
   induction m with
   | single c =>
-    change 0 < (([].take i.val).map GapRange.span).prod
+    change 0 < (([].take i.val).map gapSpan).prod
     simp
   | cons c g t ih =>
     refine Fin.cases (by simp) (fun j => ?_) i
-    exact Nat.mul_pos g.one_le_span (ih j)
+    exact Nat.mul_pos (one_le_gapSpan g) (ih j)
 
-private theorem sequenceSupport_cons_le [Fintype ι] (c : Component α) (g : GapRange)
+private theorem sequenceSupport_cons_le [Fintype ι] (c : Component α) (g : NonemptyInterval ℕ)
     (m : StructuredMotif α) (S : ι → List α) :
     sequenceSupport (.cons c g m) S ≤ sequenceSupport m S := by
   apply Finset.card_le_card
@@ -286,13 +281,13 @@ theorem weightedSupport_le_suffix_mul [Fintype ι] (m : StructuredMotif α) (S :
   induction m with
   | single c =>
     change weightedSupport (.single c) S ≤ weightedSupport (.single c) S *
-      (([].take i.val).map GapRange.span).prod
+      (([].take i.val).map gapSpan).prod
     simp
   | cons c g t ih =>
     refine Fin.cases (by simp) (fun j => ?_) i
     change weightedSupport (.cons c g t) S ≤ weightedSupport (t.suffix j) S *
-      (g.span * gapSpanProd t j)
-    rw [Nat.mul_left_comm, Nat.mul_comm g.span]
+      (gapSpan g * gapSpanProd t j)
+    rw [Nat.mul_left_comm, Nat.mul_comm (gapSpan g)]
     exact (weightedSupport_cons_le c g t S).trans (Nat.mul_le_mul_right _ (ih j))
 
 /-- A quorum reached by the full motif is bounded by suffix support times the discarded spans. -/
@@ -334,7 +329,7 @@ def Component.letter [DecidableEq α] (a : α) : Component α := exact [a] (by s
 Thus weighted support, unlike sequence support, need not decrease on extension. -/
 theorem weightedSupport_counterexample :
     let g := Component.letter 'G'
-    let m := StructuredMotif.cons g ⟨1, 3, by decide⟩ (.single (.letter 'T'))
+    let m := StructuredMotif.cons g ⟨(1, 3), by decide⟩ (.single (.letter 'T'))
     let S := fun _ : Unit => "GCTTT".toList
     weightedSupport m S = 3 ∧ weightedSupport (.single g) S = 1 ∧
       weightedSupport (.single g) S < weightedSupport m S := by decide
@@ -342,7 +337,7 @@ theorem weightedSupport_counterexample :
 /-- In `GGGT`, the only `T` extends to `G[0,2]T` in all three permitted ways. Hence a proper
 suffix with a nonsingleton gap attains the span bound with positive support. -/
 theorem weightedSupport_suffix_bound_attained :
-    let m := StructuredMotif.cons (.letter 'G') ⟨0, 2, by decide⟩ (.single (.letter 'T'))
+    let m := StructuredMotif.cons (.letter 'G') ⟨(0, 2), by decide⟩ (.single (.letter 'T'))
     let S := fun _ : Unit => "GGGT".toList
     weightedSupport m S = 3 ∧ weightedSupport (m.suffix 1) S = 1 ∧
       weightedSupport m S = weightedSupport (m.suffix 1) S * gapSpanProd m 1 := by decide
