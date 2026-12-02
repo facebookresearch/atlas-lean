@@ -12,9 +12,12 @@ import Batteries.Util.ProofWanted
 public import Mathlib.RingTheory.Radical.Basic
 public import Mathlib.RingTheory.UniqueFactorizationDomain.Nat
 public import MathlibExt.NumberTheory.Bernoulli.DifferenceDenominatorLCM
+public import MathlibExt.NumberTheory.Bernoulli.IntegralDerivativeSmallIndices
+public import MathlibExt.NumberTheory.Bernoulli.KellnerSondowBernoulliDenominator
 public import MathlibExt.NumberTheory.Bernoulli.OddRadical
 public import MathlibExt.NumberTheory.Bernoulli.PolynomialDenominatorRadical
 public import MathlibExt.NumberTheory.BernoulliDerivativeDenominatorBernoulliDerivativeIntegralIff
+public import MathlibExt.NumberTheory.Bernoulli.KellnerDerivativeImplications
 
 namespace MetaMathlibExt
 
@@ -22,35 +25,6 @@ namespace MetaMathlibExt
 
 open Polynomial UniqueFactorizationMonoid
 
-/-- **Product formula for the denominator of $B_n(x) - B_n$.** Let $n \ge 1$, let $B_n(x)$ be
-the $n$-th Bernoulli polynomial and $B_n = B_n(0)$ the $n$-th Bernoulli number, and write
-$s_p(n)$ for the sum of the base-$p$ digits of $n$. Then $\mathbb{D}_n$, the product of the
-primes $p$ with $s_p(n) \ge p$, equals the denominator of the polynomial $B_n(x) - B_n$.
-
-Source: Bernd C. Kellner, *On the Finiteness of Bernoulli Polynomials Whose Derivative Has Only
-Integral Coefficients*, Journal of Integer Sequences 27 (2024), Article 24.2.8, Section 2,
-definition of `𝔻_n` and equation (2.3), quoting Kellner (2017), Section 5. -/
-public theorem_wanted bernoulliDiffDenominator_eq_polynomialDenominator (n : ℕ) (hn : 1 ≤ n) :
-    bernoulliDiffDenominator n =
-      polynomialDenominator (Polynomial.bernoulli n - C (_root_.bernoulli n))
-
-/-- **Kellner's large-prime conjectures imply the Bernoulli derivative conjectures.** For
-$n \in \mathbb{N}$ let $\mathbb{D}^{+}_n$ be the product of the primes $p > \sqrt{n}$ whose
-base-$p$ digit sum $s_p(n)$ satisfies $s_p(n) \ge p$, let $\omega(m)$ be the number of distinct
-prime factors of $m$, and let $\overline{\mathcal{S}}$ be the set of $n \ge 1$ such that the
-derivative $B_n'(x)$ of the Bernoulli polynomial $B_n(x)$ has integer coefficients. If
-$\mathbb{D}^{+}_n > 1$ for every $n > 192$, then
-$\overline{\mathcal{S}} = \{1, 2, 4, 6, 10, 12, 28, 30, 36, 60\}$. If there is a real number
-$\kappa > 1$ with $\omega(\mathbb{D}^{+}_n) \sim \kappa \sqrt{n} / \log n$ as $n \to \infty$, then
-$\overline{\mathcal{S}}$ is finite.
-
-Source: Bernd C. Kellner, *On the Finiteness of Bernoulli Polynomials Whose Derivative Has Only
-Integral Coefficients*, Journal of Integer Sequences 27 (2024), Article 24.2.8, Theorem 3
-(`jis-2024-24.2.8-thm-3`). -/
-public theorem_wanted kellner_conjectures_imply_bernoulli_integral_derivative_conjectures :
-    (KellnerLargePartConjecture →
-      bernoulliIntegralDerivativeIndices 1 = {1, 2, 4, 6, 10, 12, 28, 30, 36, 60}) ∧
-    (KellnerLargePartAsymptoticConjecture → (bernoulliIntegralDerivativeIndices 1).Finite)
 
 /-- **Bordellès–Luca–Moree–Shparlinski asymptotic and finiteness of integral derivatives.** For
 $n \in \mathbb{N}$ let $\mathbb{D}^{+}_n$ be the product of the primes $p > \sqrt{n}$ whose
@@ -67,18 +41,6 @@ Integral Coefficients*, Journal of Integer Sequences 27 (2024), Article 24.2.8, 
 Bordellès, Luca, Moree, and Shparlinski (2018), Corollary 1.6 (`jis-2024-24.2.8-cor-4`). -/
 public theorem_wanted kellnerLargePartAsymptoticConjecture_and_finite_integral_derivative :
     KellnerLargePartAsymptoticConjecture ∧ (bernoulliIntegralDerivativeIndices 1).Finite
-
-/-- **Constraints on Bernoulli polynomials with integral derivative.** Let $n \ge 1$ be such that
-the derivative $B_n'(x)$ of the Bernoulli polynomial $B_n(x)$ has integer coefficients. Then
-$n + 1$ is prime, and if $n \notin \{1, 2, 4, 6, 10, 12, 28, 30, 36, 60\}$, then $n > 10^7$.
-
-Source: Bernd C. Kellner, *On the Finiteness of Bernoulli Polynomials Whose Derivative Has Only
-Integral Coefficients*, Journal of Integer Sequences 27 (2024), Article 24.2.8, Theorem 5
-(`jis-2024-24.2.8-thm-5`). -/
-public theorem_wanted bernoulli_integral_derivative_succ_prime_and_large :
-    (∀ n ∈ bernoulliIntegralDerivativeIndices 1, (n + 1).Prime) ∧
-    ∀ n ∈ bernoulliIntegralDerivativeIndices 1,
-      n ∉ ({1, 2, 4, 6, 10, 12, 28, 30, 36, 60} : Set ℕ) → 10 ^ 7 < n
 
 /-- **Indices with $\mathbb{D}_n = \operatorname{rad}(n + 1)$.** Write $s_p(m)$ for the sum of
 the base-$p$ digits of $m$, let $\mathbb{D}_m$ be the product of the primes $p$ with

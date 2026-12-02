@@ -1,6 +1,7 @@
 # Cache-oblivious algorithms
 
 - [The ideal-cache model](the-ideal-cache-model.md)
+- [Cache complexity and cache-oblivious algorithms](cache-complexity-and-cache-oblivious-algorithms.md)
 - [k-mergers](k-mergers.md)
 - [A k-merger fits in quadratic space](a-k-merger-fits-in-quadratic-space.md)
 - [Circular queues cost one miss per line](circular-queues-cost-one-miss-per-line.md)
@@ -11,3 +12,5 @@
 - [Cache-oblivious distribution sort](cache-oblivious-distribution-sort.md)
 - [Cache-complexity lower bound for sorting](cache-complexity-lower-bound-for-sorting.md)
 - [LRU simulates the ideal cache up to a factor of two](lru-simulates-the-ideal-cache-up-to-a-factor-of.md)
+- [Run legal](run-legal.md)
+- [Cache Misses le](cache-misses-le.md)

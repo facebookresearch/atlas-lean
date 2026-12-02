@@ -118,7 +118,7 @@ noncomputable def intervene (k : Fin n) (a : Ω k) : KernelCBN n Ω where
   pa j := if j = k then ∅ else c.pa j
   kernel j := if h : j = k then Kernel.const _ (Measure.dirac (h.symm ▸ a))
     else (c.kernel j).comap
-      (fun z (i : c.pa j) => z ⟨i.1, by rw [if_neg h]; exact i.2⟩) (by measurability)
+      (fun z (i : c.pa j) => z ⟨i.1, by rw [ite_eq_right h]; exact i.2⟩) (by measurability)
   isMarkovKernel j := by
     split
     · infer_instance
@@ -183,7 +183,9 @@ theorem intervene_kernel_of_eq {k : Fin n} (j : Fin n) (hjk : j = k) (a : Ω k) 
   rw [dite_eq_left hjk]
   rfl
 
-/-- Prefix version: under intervention, the marginal at the intervened coordinate is Dirac. -/
+/-- Under the intervention setting node `k` to `a`, for every prefix length `m`
+with `k < m ≤ n`, the marginal of the prefix joint law at the intervened coordinate is the Dirac
+measure at `a`. -/
 theorem map_jointPrefix_intervene (k : Fin n) (a : Ω k) :
     ∀ (m : ℕ) (h : m ≤ n) (hkm : k.1 < m),
     ((c.intervene k a).jointPrefix m h).map (fun x => x ⟨k.1, hkm⟩) = Measure.dirac a

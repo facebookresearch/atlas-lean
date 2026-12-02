@@ -12,6 +12,9 @@ import MathlibExt.NumberTheory.GeneralizedHofstadterOrderHofLEqAddHofCount
 
 /-!
 # Tests for the image length `L_k` as a letter count
+
+The last two examples check the basic properties of the iterates of `F_k`: the collision at `1`
+and `2`, and the surjectivity of a positive iterate.
 -/
 
 namespace MathlibExtTest.NumberTheory.GeneralizedHofstadterOrderHofLEqAddHofCount
@@ -37,5 +40,17 @@ example (n : ℕ) : hofL 1 n = 2 * n := by
   have h := (hofL_eq_add_hofCount (by decide : 1 ≤ 1) n).2
   simp only [Nat.sub_self, Function.iterate_zero_apply] at h
   omega
+
+-- A positive iterate takes the same value at `1` and `2`.
+example : (hofstadterF 2)^[3] 1 = (hofstadterF 2)^[3] 2 := by
+  obtain ⟨h₁, h₂, _, _, _, _, _, _, _⟩ :=
+    hofstadterF_iterate_basic (by decide : 1 ≤ 3) (by decide : 1 ≤ 2)
+  exact h₁.trans h₂.symm
+
+-- A positive iterate is surjective.
+example (n : ℕ) : ∃ m : ℕ, (hofstadterF 1)^[2] m = n := by
+  obtain ⟨_, _, _, _, _, _, _, hsurj, _⟩ :=
+    hofstadterF_iterate_basic (by decide : 1 ≤ 2) (by decide : 1 ≤ 1)
+  exact hsurj n
 
 end MathlibExtTest.NumberTheory.GeneralizedHofstadterOrderHofLEqAddHofCount

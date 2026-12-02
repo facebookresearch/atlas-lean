@@ -37,6 +37,7 @@ A sum of $n$ rounded products is accurate to $\gamma_n = nu/(1 - nu)$ relative t
 - [Element growth in Gaussian elimination with partial pivoting](growth-in-gaussian-elimination-with-partial-pivoting.md)
 - [$3\gamma_n + \gamma_n^2 \le \gamma_{3n}$](three-mul-gamma-add-sq-le-gamma.md)
 - [Certified enclosure for a rounded recursive log-likelihood sum](abs-rsum-sub-sum-le.md)
+- [Rounded summation error bound](rounded-summation-error-bound/README.md)
 
 ## Forward and backward error
 
@@ -54,8 +55,24 @@ A sum of $n$ rounded products is accurate to $\gamma_n = nu/(1 - nu)$ relative t
 
 - [Probabilistic rounding error analysis](probabilistic-rounding-error-analysis/README.md)
 
+## Softmax and log-sum-exp
+
+- [Softmax and log-sum-exp](softmax-and-log-sum-exp/README.md)
+
 ## Related topics
 
 - [Floating-point rounding](../floating-point-rounding/README.md): the rounding model.
 - [Perturbation theory for linear systems](../../../LinearAlgebra/matrix-decompositions/perturbation-theory-for-linear-systems/README.md): condition numbers, which turn backward errors into forward errors.
 - [LU decomposition](../../../LinearAlgebra/matrix-decompositions/lu-decomposition/README.md): the exact factorization.
+
+- [Factors](factors.md)
+
+- [Factor](factor.md)
+
+- [Multiplier](multiplier.md)
+
+- [Pivot Row](pivot-row.md)
+
+- [Pivoted](pivoted.md)
+
+- [Schur](schur.md)

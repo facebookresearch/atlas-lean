@@ -30,3 +30,7 @@
 - [Steps do not enlarge the modified variables](mod-vars-subset.md)
 - [A heap step only changes assignable variables](store-agree.md)
 - [Heap executions only change assignable variables](store-agree-2.md)
+
+A small heap language with allocation sites, an interface for later pointer analysis, has its own small-step semantics.
+
+- [A heap language for pointer analysis](a-heap-language-for-pointer-analysis/README.md)

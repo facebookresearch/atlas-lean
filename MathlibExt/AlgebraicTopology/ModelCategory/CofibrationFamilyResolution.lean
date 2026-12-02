@@ -19,9 +19,11 @@ public import Mathlib.SetTheory.Cardinal.HasCardinalLT
 /-!
 # Small original families resolved by cofibrations
 
-The original indexing type is retained. Both comparison legs are trivial
-fibrations, and one constructed regular cardinal controls every original and
-resolved endpoint and the actual native small-object argument.
+Let C be a model category with `IsLocallyPresentable.{w} C`, and let the original
+indexing type I satisfy `Small.{w} I`. Both comparison legs are trivial fibrations.
+One constructed regular cardinal bounds all original and resolved endpoints and
+provides the small-object argument for the resolved family. The original index
+and supplied working-size bound are retained.
 -/
 
 @[expose] public section
@@ -40,8 +42,11 @@ namespace HomotopicalAlgebra
 variable {C : Type u} [Category.{v} C] [ModelCategory C]
   [IsLocallyPresentable.{w} C] {I : Type s} [Small.{w} I]
 
-/-- Every original small family has actual cofibration resolutions, with both
-comparison legs, all four endpoint ranks and native SOA at one produced cardinal. -/
+/-- In a locally presentable model category (`IsLocallyPresentable.{w} C`), an
+I-indexed arrow family with `Small.{w} I` admits cofibration resolutions with two
+trivial-fibration comparison legs. One produced regular cardinal bounds the
+original index, the supplied type `fixed`, and all four endpoint presentability
+ranks, and provides the small-object argument for the resolved family. -/
 theorem exists_small_cofibration_family_resolution
     (S : I → Arrow C) (fixed : Type w) :
     ∃ (T : I → Arrow C) (r : ∀ i, T i ⟶ S i)

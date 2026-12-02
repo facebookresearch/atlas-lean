@@ -11,6 +11,9 @@ module
 public import MathlibExt.Geometry.Convex.IlluminationFiniteMinimum
 public import MathlibExt.Geometry.Convex.IlluminationInteriorCovering
 public import MathlibExt.Geometry.Convex.IlluminationInteriorEquivalence
+public import MathlibExt.Geometry.Convex.IlluminationUniformInteriorCovering
+public import MathlibExt.Geometry.Convex.UniformSymmetricExternalIllumination
+public import MathlibExt.Geometry.Convex.IlluminationHomothetEquivalence
 import Batteries.Util.ProofWanted
 
 /-!
@@ -64,28 +67,6 @@ arXiv:2404.00547v1, introduction. -/
 theorem_wanted lassak1984SymmetricExactValue :
   IsLeast {q : ℕ | UniformSymmetricInteriorTranslateBound 3 q} 8
 
-/-- **Directional and exterior-point illumination are equivalent.** Let $n \ge 1$, let
-$K \subseteq \mathbb{R}^n$ be a convex body and let $q$ be a natural number. Then some $q$ unit
-vectors $v_1, \dots, v_q$ illuminate $K$ if and only if some $q$ points $p_1, \dots, p_q$ outside
-$K$ illuminate $K$. Here the vectors illuminate $K$ when every boundary point $x$ of $K$ has an $i$
-and a $t > 0$ with $x + t v_i$ in the interior of $K$, and the points illuminate $K$ when every
-boundary point $x$ of $K$ has an $i$ and a $t > 1$ with $p_i + t (x - p_i)$ in the interior of $K$.
-
-Source: Bezdek and Khan, arXiv:1602.06040v2, introduction. -/
-theorem_wanted directionalExternalFormulationsEquivalent :
-    ∀ n : ℕ, 0 < n → ∀ K : Set (EuclideanSpace ℝ (Fin n)), IsConvexBody K →
-      ∀ q : ℕ, IlluminatedByDirections K q ↔ IlluminatedByExternalPoints K q
-
-/-- **Directional illumination is equivalent to covering by smaller homothets.** Let $n \ge 1$,
-let $K \subseteq \mathbb{R}^n$ be a convex body and let $q$ be a natural number. Then some $q$
-unit vectors illuminate $K$ if and only if $K$ is covered by $q$ homothets
-$v_1 + r_1 K, \dots, v_q + r_q K$ with $v_i \in \mathbb{R}^n$ and $0 < r_i < 1$, repetitions
-allowed.
-
-Source: Bezdek and Khan, arXiv:1602.06040v2, introduction. -/
-theorem_wanted directionalHomothetFormulationsEquivalent :
-    ∀ n : ℕ, 0 < n → ∀ K : Set (EuclideanSpace ℝ (Fin n)), IsConvexBody K →
-      ∀ q : ℕ, IlluminatedByDirections K q ↔ CoveredBySmallerPositiveHomothets K q
 
 /-- **Directional and exterior-point illumination numbers are equal.** For every $n \ge 1$ and
 every convex body $K \subseteq \mathbb{R}^n$, the directional illumination number of $K$ equals
@@ -98,33 +79,5 @@ equivalence, whose Lean proof is also requested here. -/
 theorem_wanted directionalExternalIlluminationNumbersEqual (n : ℕ) (hn : 0 < n)
     (K : Set (EuclideanSpace ℝ (Fin n))) (hK : IsConvexBody K) :
     directionalIlluminationNumber K = externalPointIlluminationNumber K
-
-/-- **Uniform covering by interior translates and uniform directional illumination.** For
-integers $n \ge 1$ and $q \ge 0$, every convex body in $\mathbb{R}^n$ (a compact convex set with
-nonempty interior) can be covered by $q$ translates of its interior if and only if every convex
-body $K$ in $\mathbb{R}^n$ is illuminated by $q$ directions: there are unit vectors
-$v_1, \dots, v_q$ such that each boundary point $x$ of $K$ has some $i$ and some $t > 0$ with
-$x + t v_i$ in the interior of $K$.
-
-Source: Arman, Kaire and Prymak, arXiv:2510.25968v3, introduction; follows from the
-finite-count equivalence, whose Lean proof is also requested here. -/
-theorem_wanted uniformDirectionalIlluminationInterpretation (n : ℕ) (hn : 0 < n) (q : ℕ) :
-    UniformInteriorTranslateBound n q ↔
-      ∀ K : Set (EuclideanSpace ℝ (Fin n)), IsConvexBody K → IlluminatedByDirections K q
-
-/-- **Uniform covering of symmetric bodies and uniform illumination by external points.** For
-integers $n \ge 1$ and $q \ge 0$, every centrally symmetric convex body in $\mathbb{R}^n$ (a
-compact convex set with nonempty interior that is symmetric about some point) can be covered by
-$q$ translates of its interior if and only if every centrally symmetric convex body $K$ in
-$\mathbb{R}^n$ is illuminated by $q$ external points: there are points $p_1, \dots, p_q$ outside
-$K$ such that each boundary point $x$ of $K$ has some $i$ and some $t > 1$ with
-$p_i + t(x - p_i)$ in the interior of $K$.
-
-Source: Arman, Kaire and Prymak, arXiv:2510.25968v3, introduction, and Bezdek and Khan,
-arXiv:1602.06040v2, introduction; follows from the two finite-count equivalences. -/
-theorem_wanted uniformSymmetricExternalIlluminationInterpretation (n : ℕ) (hn : 0 < n) (q : ℕ) :
-    UniformSymmetricInteriorTranslateBound n q ↔
-      ∀ K : Set (EuclideanSpace ℝ (Fin n)), IsConvexBody K → IsCentrallySymmetric K →
-        IlluminatedByExternalPoints K q
 
 end ConvexCovering

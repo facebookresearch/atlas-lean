@@ -20,6 +20,7 @@ strong sense, citing Du and Leung 1989).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -63,11 +64,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- Well-formedness of an instance: a well-formed RESOURCE-CONSTRAINED PROJECT SCHEDULING
@@ -84,12 +83,18 @@ noncomputable def fiveProcessorTaskSizeMakespanDec :
   | some i => decide (WellFormed i ∧ RCPSPFeasible i)
   | none => false
 
-/-- **FIVE-PROCESSOR TASKS, MAKESPAN `P5|size_i|C_max` is NP-complete.** Source: Du and Leung
-(1989), as recorded in the Brucker-Knust classification. -/
-public theorem_wanted fiveProcessorTaskSizeMakespan_npComplete :
-    fiveProcessorTaskSizeMakespanDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L fiveProcessorTaskSizeMakespanDec
+/-- **FIVE-PROCESSOR TASKS, MAKESPAN `P5|size_i|C_max` belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted fiveProcessorTaskSizeMakespan_mem_NP :
+    fiveProcessorTaskSizeMakespanDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to FIVE-PROCESSOR TASKS, MAKESPAN `P5|size_i|C_max`.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Du and Leung (1989), as recorded in the Brucker-Knust
+classification. -/
+public theorem_wanted satDec_polyManyOneRed_fiveProcessorTaskSizeMakespan :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec fiveProcessorTaskSizeMakespanDec
 
 end MetaMathlibExt.Complexity.NPComplete.FiveProcessorTaskSizeMakespan
