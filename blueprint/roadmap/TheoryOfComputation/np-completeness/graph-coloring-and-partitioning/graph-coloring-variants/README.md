@@ -115,3 +115,4 @@
 - [GRAPH GRUNDY NUMBERING for planar digraphs with in- and out-degrees at most `5` belongs to NP](planar-grundy-numbering-degree-five-mem.md)
 - [SAT reduces to GRAPH GRUNDY NUMBERING for planar digraphs with in- and out-degrees at most `5`](sat-dec-poly-many-one-red-planar-grundy-2.md)
 - [GRUNDY NUMBERING FOR PLANAR DIGRAPHS WITH IN- AND OUT-DEGREE AT MOST 5 is NP-complete](planar-grundy-numbering-degree-five-np-complete.md)
+- [RAINBOW CONNECTION NUMBER AT MOST 2](rainbow-connection-number-at-most-2/README.md)
