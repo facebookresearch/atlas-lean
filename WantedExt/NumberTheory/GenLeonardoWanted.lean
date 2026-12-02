@@ -17,7 +17,6 @@ public import MathlibExt.NumberTheory.GenLeonardo
 public import WantedExt.NumberTheory.LeonardoPWanted
 public import MathlibExt.NumberTheory.GenLeonardoGenLeonardoBinomialAlternating
 public import MathlibExt.NumberTheory.GenLeonardoEqLeonardoPKOne
-public import MathlibExt.NumberTheory.GenLeonardoCompanionProduct
 
 namespace MetaMathlibExt
 
