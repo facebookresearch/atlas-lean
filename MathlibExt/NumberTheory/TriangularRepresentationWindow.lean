@@ -88,6 +88,17 @@ Representations of Integers as Sums of Squares and Triangular Numbers*, INTEGERS
 public noncomputable def sumOfTriangularRepCount (k : ℤ) (n : ℕ) : ℤ :=
   PowerSeries.coeff n ((isUnit_triangularThetaSeries.unit ^ k : (PowerSeries ℤ)ˣ) : PowerSeries ℤ)
 
+/-- **Representation counts from a theta unit.** If a unit $u$ in the integer power series ring
+has underlying series equal to the triangular theta series, then the coefficient of $q^n$ in $u^k$
+is the triangular representation count $t_k(n)$ for any integer $k$ and natural number $n$. -/
+public theorem sumOfTriangularRepCount_eq_coeff_of_unit (u : (PowerSeries ℤ)ˣ)
+    (hu : (u : PowerSeries ℤ) = triangularThetaSeries) (k : ℤ) (n : ℕ) :
+    sumOfTriangularRepCount k n =
+      PowerSeries.coeff n ((u ^ k : (PowerSeries ℤ)ˣ) : PowerSeries ℤ) := by
+  have h : u = isUnit_triangularThetaSeries.unit := Units.ext (hu.trans (IsUnit.unit_spec _).symm)
+  subst u
+  rfl
+
 -- In the quotient by `(X ^ p)` the reduced theta unit has order dividing `p`.
 private theorem sumOfTriangularRepCount_cast_add_mul_prime {n p : ℕ} (hp : p.Prime)
     (hpn : n < p) (k r : ℤ) :
