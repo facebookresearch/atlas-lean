@@ -10,6 +10,7 @@ import os
 import re
 import sys
 import tempfile
+import tomllib
 import unittest
 import urllib.error
 import urllib.parse
@@ -17,6 +18,7 @@ import urllib.request
 from contextlib import redirect_stderr, redirect_stdout
 from datetime import datetime, timedelta, timezone
 from email.message import Message
+from itertools import groupby
 from html import escape
 from pathlib import Path
 from unittest import mock
@@ -1466,67 +1468,156 @@ class Allocation(unittest.TestCase):
         result = json.loads(run(self.site([recent, pull(702, body="GraphWork/g0")], items=tasks),
                                 "--json", env=TOKEN)[1])
         self.assertEqual(result["allocation"]["next_type"], "formalization")
-        self.assertEqual(next_task.allocate(30, 0, True, True)["next_type"], "graph")
-        self.assertEqual(next_task.allocate(30, 11, True, True)["next_type"], "formalization")
-        with self.assertRaises(ValueError):
-            next_task.allocate(-1, 0, True, True)
+        self.assertEqual(result["allocation"]["feedback"]["balance"], -2)
+        self.assertEqual(next_task.allocate(0, True, True)["next_type"], "graph")
+        self.assertEqual(next_task.allocate(45, True, True)["next_type"], "graph")
+        self.assertEqual(next_task.allocate(-1, True, True)["next_type"], "formalization")
+        for bad in (-46, 46, True, 1.0, "0", None):
+            with self.assertRaises(ValueError):
+                next_task.allocate(bad, True, True)
 
-    def test_feedback_prevents_synchronized_workers_locking_one_category(self) -> None:
-        for batch in (2, 4, 6, 8):
-            formal = graph = 0
-            for _ in range(40):
-                choice = next_task.allocate(formal, graph, True, True)["next_type"]
-                if choice == "graph":
-                    graph += batch
+    @staticmethod
+    def choose(pulls: list[dict], formal: set[int], graph: set[int]) -> str:
+        balance = next_task.recent_work(pulls, formal, graph, TASKS["commit_date"])["balance"]
+        return next_task.allocate(balance, True, True)["next_type"]
+
+    @staticmethod
+    def claim(pulls: list[dict], formal: set[int], graph: set[int], kind: str, number: int,
+              created_at: str = "2026-11-21T00:00:00Z") -> None:
+        pulls.append(pull(number, created_at=created_at))
+        (graph if kind == "graph" else formal).add(number)
+
+    @staticmethod
+    def runs(kinds: list[str]) -> dict[str, int]:
+        """The longest run of each category in *kinds*."""
+        longest = {"graph": 0, "formalization": 0}
+        for kind, group in groupby(kinds):
+            longest[kind] = max(longest[kind], len(list(group)))
+        return longest
+
+    def test_the_report_gives_the_bounded_balance_and_no_window(self) -> None:
+        task = item(101, "statement", "Allocation.f0")
+        result = json.loads(run(self.site([pull(450, body=task["article_id"])]), "--json", env=TOKEN)[1])
+        allocation = result["allocation"]
+        self.assertNotIn("work_window", allocation)
+        self.assertEqual(allocation["recent_work"], {"formalization": 1, "graph": 0})
+        self.assertEqual(allocation["recent_work_prs"], 1)
+        self.assertEqual(allocation["feedback"],
+                         {"balance": 1, "bound": 45, "formalization_unit": 1, "graph_unit": -3})
+        self.assertEqual(allocation["next_type"], "graph")
+        result = json.loads(run(self.site([pull(451, body="GraphWork/g0")]), "--json", env=TOKEN)[1])
+        self.assertEqual(result["allocation"]["feedback"]["balance"], -3)
+        self.assertEqual(result["allocation"]["recent_work"], {"formalization": 0, "graph": 1})
+        self.assertEqual(result["allocation"]["next_type"], "formalization")
+
+    def test_the_balance_is_clamped_at_each_claim_in_creation_order(self) -> None:
+        early, late = "2026-11-20T13:00:00Z", "2026-11-20T14:00:00Z"
+        formal_first, formal, graph = [], set(), set()
+        for n in range(50):
+            self.claim(formal_first, formal, graph, "formalization", 100 + n, early)
+        for n in range(16):
+            self.claim(formal_first, formal, graph, "graph", 1 + n, late)
+        # Clamping only the totals would give min(45, 50 - 48) = 2 and graph; clamping each claim gives -3.
+        self.assertEqual(next_task.recent_work(formal_first, formal, graph, TASKS["commit_date"]),
+                         {"balance": -3, "formalization": 50, "graph": 16})
+        self.assertEqual(self.choose(formal_first, formal, graph), "formalization")
+        # The order the API lists them in does not matter; their creation instants do.
+        self.assertEqual(self.choose(list(reversed(formal_first)), formal, graph), "formalization")
+        graph_first = [dict(row, created_at=late if row["number"] in formal else early) for row in formal_first]
+        # -48 clamps to -45 before the formalization claims add 50.
+        self.assertEqual(next_task.recent_work(graph_first, formal, graph, TASKS["commit_date"])["balance"], 5)
+        self.assertEqual(self.choose(graph_first, formal, graph), "graph")
+        # In one instant the PR number orders them.
+        same = [dict(row, created_at=early) for row in formal_first]
+        self.assertEqual(next_task.recent_work(same, formal, graph, TASKS["commit_date"])["balance"], 5)
+        renumbered, formal2, graph2 = [], set(), set()
+        for n in range(50):
+            self.claim(renumbered, formal2, graph2, "formalization", 1 + n, early)
+        for n in range(16):
+            self.claim(renumbered, formal2, graph2, "graph", 100 + n, early)
+        self.assertEqual(next_task.recent_work(renumbered, formal2, graph2, TASKS["commit_date"])["balance"], -3)
+
+    def test_duplicate_rows_and_historical_claims_do_not_move_the_balance(self) -> None:
+        g = pull(10, created_at="2026-11-21T00:00:00Z")
+        self.assertEqual(next_task.recent_work([g, g, dict(g, created_at="2026-11-22T00:00:00Z")], set(), {10},
+                                               TASKS["commit_date"]),
+                         {"balance": -3, "formalization": 0, "graph": 1})
+        # The earliest creation instant of a PR listed twice decides whether it is historical.
+        self.assertEqual(next_task.recent_work([dict(g, created_at="2026-11-19T00:00:00Z"), g], set(), {10},
+                                               TASKS["commit_date"])["balance"], 0)
+        old = [pull(n, created_at="2026-11-19T00:00:00Z") for n in range(1, 101)]
+        self.assertEqual(next_task.recent_work(old, set(), {row["number"] for row in old}, TASKS["commit_date"]),
+                         {"balance": 0, "formalization": 0, "graph": 0})
+        self.assertEqual(self.choose(old, set(), {row["number"] for row in old}), "graph")
+        # A claim in the inventory's own second counts.
+        edge = pull(200, created_at="2026-11-20T12:00:00Z")
+        self.assertEqual(next_task.recent_work([edge], {200}, set(), TASKS["commit_date"])["balance"], 1)
+
+    def test_a_large_formalization_cohort_gives_at_most_16_graph_claims_then_spaced_turns(self) -> None:
+        pulls, formal, graph = [], set(), set()
+        for n in range(238):
+            self.claim(pulls, formal, graph, "formalization", 1 + n)
+        self.assertEqual(next_task.recent_work(pulls, formal, graph, TASKS["commit_date"]),
+                         {"balance": 45, "formalization": 238, "graph": 0})
+        kinds = []
+        for step in range(400):
+            kind = self.choose(pulls, formal, graph)
+            kinds.append(kind)
+            self.claim(pulls, formal, graph, kind, 1000 + step)
+        self.assertEqual(kinds[:17], ["graph"] * 16 + ["formalization"])
+        settled = kinds[16:]
+        self.assertEqual(settled[:8], ["formalization"] * 3 + ["graph"] + ["formalization"] * 3 + ["graph"])
+        self.assertEqual(self.runs(settled), {"graph": 1, "formalization": 3})
+        # No recurring bursts: never two graph turns in any four, and a quarter overall.
+        self.assertTrue(all(settled[i:i + 4].count("graph") <= 1 for i in range(len(settled) - 3)))
+        self.assertLess(abs(settled.count("graph") / len(settled) - 0.25), 0.01)
+        self.assertEqual(next_task.recent_work(pulls, formal, graph, TASKS["commit_date"])["balance"]
+                         in range(-3, 1), True)
+
+    def test_synchronized_batches_settle_near_the_target_with_or_without_a_backlog(self) -> None:
+        for backlog in (0, 238):
+            for batch in (1, 2, 4, 6, 8):
+                pulls, formal, graph, kinds = [], set(), set(), []
+                for n in range(backlog):
+                    self.claim(pulls, formal, graph, "formalization", 1 + n)
+                number = backlog + 1
+                for _ in range(200):
+                    choice = self.choose(pulls, formal, graph)
+                    kinds.append(choice)
+                    for _ in range(batch):
+                        self.claim(pulls, formal, graph, choice, number)
+                        number += 1
+                tail = kinds[40:]
+                self.assertLess(abs(tail.count("graph") / len(tail) - 0.25), 0.02, (backlog, batch))
+                self.assertEqual(self.runs(tail), {"graph": 1, "formalization": 3}, (backlog, batch))
+                if backlog:
+                    self.assertLessEqual(self.runs(kinds[:40])["graph"], 16, batch)
                 else:
-                    formal += batch
-            self.assertEqual(graph * 4, formal + graph)
-            self.assertGreater(formal, 0)
-        # An out-of-turn formalization claim cannot consume a graph turn forever.
-        self.assertEqual(next_task.allocate(1, 0, True, True)["next_type"], "graph")
+                    self.assertEqual(kinds[:8], ["graph", "formalization", "formalization", "formalization"] * 2)
 
-    def test_feedback_window_caps_a_large_formalization_only_cohort(self) -> None:
-        pulls = [pull(1000 + n) for n in range(238)]
-        formal = {p["number"] for p in pulls}
-        self.assertEqual(next_task.recent_work_counts(pulls, formal, set(), TASKS["commit_date"]),
-                         {"formalization": 63, "graph": 0})
-        graph = set()
-        for step in range(16):
-            counts = next_task.recent_work_counts(pulls, formal, graph, TASKS["commit_date"])
-            self.assertEqual(next_task.allocate(counts["formalization"], counts["graph"], True, True)["next_type"],
-                             "graph")
-            p = pull(2000 + step)
-            pulls.append(p)
-            graph.add(p["number"])
-        counts = next_task.recent_work_counts(pulls, formal, graph, TASKS["commit_date"])
-        self.assertEqual(counts, {"formalization": 47, "graph": 16})
-        self.assertEqual(next_task.allocate(47, 16, True, True)["next_type"], "formalization")
-
-    def test_feedback_window_orders_by_creation_time_then_pr_number(self) -> None:
-        old = [pull(5000 + n, created_at="2026-11-20T13:00:00Z") for n in range(100)]
-        newest = pull(1, created_at="2026-11-20T14:00:00Z")
-        rows = [newest, *reversed(old), newest]
-        counts = next_task.recent_work_counts(rows, {p["number"] for p in old}, {1}, TASKS["commit_date"])
-        self.assertEqual(counts, {"formalization": 62, "graph": 1})
-        same_time = dict(newest, created_at=old[0]["created_at"])
-        counts = next_task.recent_work_counts([same_time, *old], {p["number"] for p in old}, {1},
-                                              TASKS["commit_date"])
-        self.assertEqual(counts, {"formalization": 63, "graph": 0})
-
-    def test_bounded_feedback_keeps_parallel_batches_near_the_target(self) -> None:
-        for batch in (1, 2, 4, 6, 8):
-            pulls, formal, graph, kinds = [], set(), set(), []
-            for step in range(256):
-                counts = next_task.recent_work_counts(pulls, formal, graph, TASKS["commit_date"])
-                choice = next_task.allocate(counts["formalization"], counts["graph"], True, True)["next_type"]
-                kinds.append(choice)
-                for offset in range(batch):
-                    p = pull(step * batch + offset + 1)
-                    pulls.append(p)
-                    (graph if choice == "graph" else formal).add(p["number"])
-            self.assertLess(abs(kinds.count("graph") / len(kinds) - 0.25), 0.04)
-            self.assertIn("graph", kinds[-64:])
-            self.assertIn("formalization", kinds[-64:])
+    def test_out_of_turn_formalization_claims_cannot_consume_a_graph_turn(self) -> None:
+        pulls, formal, graph, kinds, number = [], set(), set(), [], 1
+        for _ in range(60):
+            if self.choose(pulls, formal, graph) == "graph":
+                # Another author's formalization claim lands while graph is due: graph stays due.
+                self.claim(pulls, formal, graph, "formalization", number)
+                number += 1
+                self.assertEqual(self.choose(pulls, formal, graph), "graph")
+            kind = self.choose(pulls, formal, graph)
+            kinds.append(kind)
+            self.claim(pulls, formal, graph, kind, number)
+            number += 1
+        self.assertEqual(self.runs(kinds)["graph"], 1)
+        self.assertGreaterEqual(kinds.count("graph"), 15)
+        # Across every claim, compliant or not, graph still takes a quarter.
+        self.assertEqual(4 * len(graph), len(formal) + len(graph))
+        # Formalization-only arrivals alone move the balance back to a graph turn.
+        pulls, formal, graph = [], set(), {1}
+        pulls.append(pull(1))
+        self.assertEqual(self.choose(pulls, formal, graph), "formalization")
+        for n in range(2, 5):
+            self.claim(pulls, formal, graph, "formalization", n)
+        self.assertEqual(self.choose(pulls, formal, graph), "graph")
 
     def test_text_reports_allocation_and_selected_pool_fallback(self) -> None:
         code, out, err = run(self.site(), env=TOKEN)
@@ -1622,6 +1713,38 @@ class Allocation(unittest.TestCase):
         result = json.loads(out)
         self.assertNotIn("graph", result)
         self.assertNotIn("allocation", result)
+        self.assertNotIn(next_task.GRAPH_TASKS, [url for url, _ in site.read])
+
+
+class WorkerProfile(unittest.TestCase):
+    """AutoformBot's worker loop (.autoform/work.toml) is assigned proofs only, so it must not take the default
+    allocation, whose next can hold graph rows the worker cannot map."""
+
+    def test_the_worker_profile_asks_the_picker_for_proofs_only(self) -> None:
+        profile = tomllib.loads((Path(__file__).resolve().parents[1] / ".autoform" / "work.toml").read_text())
+        tasks = profile["tasks"]
+        self.assertEqual(tasks["phases"], ["proof"])
+        self.assertEqual(tasks["tasks_option"], "--tasks")
+        command = tasks["command"]
+        self.assertEqual(command[:2], ["python3", "scripts/next_task.py"])
+        self.assertEqual(command[command.index("--type") + 1], "proof")
+        self.assertIn("--json", command)
+        items = [item(1201, "statement", "Worker.s0"), item(1202, "proof", "Worker.p0"),
+                 item(1203, "proof", "Worker.p1")]
+        site = graph_site(dict(GRAPH, nodes=[node("GraphWork/w0")]), tasks=dict(TASKS, items=items),
+                          open_pages=([pull(1300, body=items[1]["article_id"])],), merged={})
+        with tempfile.TemporaryDirectory() as folder:
+            local = Path(folder) / "tasks.json"
+            local.write_text(json.dumps(dict(TASKS, items=items)))
+            code, out, err = run(site, *command[2:], tasks["tasks_option"], str(local), env=TOKEN)
+        self.assertEqual((code, err), (0, ""))
+        result = json.loads(out)
+        self.assertNotIn("allocation", result)
+        self.assertNotIn("graph", result)
+        self.assertEqual([row["phase"] for row in result["next"]], ["proof"])
+        self.assertEqual(result["next"][0]["claim_target"], items[2]["article_id"])
+        self.assertEqual(result["taken_by"], [{"node_id": items[1]["node_id"], "pull_requests": [1300]}])
+        self.assertEqual(result["selection"]["type"], "proof")
         self.assertNotIn(next_task.GRAPH_TASKS, [url for url, _ in site.read])
 
 
