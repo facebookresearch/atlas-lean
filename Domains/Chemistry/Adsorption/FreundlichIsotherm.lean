@@ -76,13 +76,17 @@ it is Henry's law on the physical domain `0 < K_F`, `0 ≤ C_e`. -/
   simp [freundlichUptake]
 
 /-- For `0 < K_F` and `0 < C_e`, the logarithm of uptake is `log K_F + (1 / n) * log C_e`.
-The physical log-log law has `0 < n`, but the identity for the total formula holds for all `n`. -/
+The physical log-log law has `0 < n`, but the identity for the total formula holds for all `n`.
+At `n = 0`, Lean takes `1 / 0 = 0`, so uptake is identically `K_F` and its logarithm is `log K_F`.
+-/
 theorem log_freundlichUptake {K_F C_e : ℝ} (n : ℝ) (hK : 0 < K_F) (hC : 0 < C_e) :
     Real.log (freundlichUptake K_F n C_e) = Real.log K_F + (1 / n) * Real.log C_e := by
   rw [freundlichUptake, Real.log_mul hK.ne' (Real.rpow_pos_of_pos hC _).ne', Real.log_rpow hC]
 
 /-- At `0 < C_e` the total uptake function has derivative `(K_F / n) * C_e ^ (1 / n - 1)`.
-The physical model has `0 < K_F` and `0 < n`, but the derivative formula needs neither. -/
+The physical model has `0 < K_F` and `0 < n`, but the derivative formula needs neither.
+At `n = 0`, Lean takes `1 / 0 = 0`, so uptake is constant at `K_F` and its derivative is `0`
+at every positive concentration. -/
 theorem hasDerivAt_freundlichUptake (K_F n : ℝ) {C_e : ℝ} (hC : 0 < C_e) :
     HasDerivAt (freundlichUptake K_F n) ((K_F / n) * C_e ^ (1 / n - 1)) C_e := by
   unfold freundlichUptake
