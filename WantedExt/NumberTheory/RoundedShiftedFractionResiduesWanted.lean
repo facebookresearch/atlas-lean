@@ -14,14 +14,18 @@ public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 public import MathlibExt.NumberTheory.AlternatingReciprocalIntegral
 public import MathlibExt.NumberTheory.AlternatingSumFloorDiv
 public import MathlibExt.NumberTheory.CeilQuotientOddCount
+public import MathlibExt.NumberTheory.DicksonTwoSquareDivisors
 public import MathlibExt.NumberTheory.DivisorCountBound
+public import MathlibExt.NumberTheory.DivisorSummatoryAsymptotic
 public import MathlibExt.NumberTheory.FloorDivisionCounts
 public import MathlibExt.NumberTheory.FloorQuotientDivisorSummatory
 public import MathlibExt.NumberTheory.FloorQuotientOddCount
+public import MathlibExt.NumberTheory.JacobiTwoSquareDivisors
 public import MathlibExt.NumberTheory.RoundQuotientOddCount
 public import MathlibExt.NumberTheory.RoundedQuotientLatticeDisc
 public import MathlibExt.NumberTheory.RoundedQuotientThresholdCounts
 public import MathlibExt.NumberTheory.ShiftedFloorThresholdCounts
+public import MathlibExt.Geometry.LatticePointAsymptotics
 
 namespace MetaMathlibExt
 
@@ -62,20 +66,6 @@ public theorem shiftedFloorResidueCount_modulus_one (n : ℕ) (α ν : ℝ)
   rw [Finset.filter_true_of_mem (fun k _ => by simp [Int.ModEq])]
   simp
 
-/-- **Dirichlet's asymptotic for the divisor summatory function.** Let $\tau(m)$ be the number of
-positive divisors of $m$, let $D(x) = \sum_{1 \le m \le x} \tau(m)$ for real $x$, and let
-$\gamma$ be the Euler–Mascheroni constant. There is a real constant $C$ such that
-$|D(x) - (x \log x + (2\gamma - 1)\, x)| \le C \sqrt{x}$ for every real $x \ge 1$.
-
-Source: Nicholas Dent and Caleb M. Shor, *On Residues of Rounded Shifted
-Fractions with a Common Numerator*, Journal of Integer Sequences 27 (2024),
-Article 24.2.5, Theorem 6 (`jis-2024-24.2.5-thm-6`). -/
-public theorem_wanted divisor_summatory_asymptotic :
-    ∃ C : ℝ, ∀ x : ℝ, 1 ≤ x →
-      |(∑ m ∈ Finset.Icc 1 ⌊x⌋₊, (m.divisors.card : ℝ)) -
-          (x * Real.log x + (2 * Real.eulerMascheroniConstant - 1) * x)| ≤
-        C * Real.sqrt x
-
 /-- **Asymptotics of the floor parity count.** Let $\mathcal{F}_n$ be the number of integers $k$
 with $1 \le k \le n$ for which $\lfloor n/k \rfloor$ is odd. There is a real constant $C$ such
 that $|\mathcal{F}_n - n \log 2| \le C \sqrt{n}$ for every integer $n \ge 1$, and
@@ -89,42 +79,6 @@ public theorem_wanted floorQuotientOddCount_asymptotic :
       |(floorQuotientOddCount n : ℝ) - n * Real.log 2| ≤ C * Real.sqrt n) ∧
     Tendsto (fun n : ℕ => (floorQuotientOddCount n : ℝ) / n) atTop
       (𝓝 (Real.log 2))
-
-
-/-- **Jacobi's formula for the number of representations as a sum of two squares.** For every
-integer $n \ge 1$, the number $r_2(n)$ of pairs $(a, b) \in \mathbb{Z}^2$ with $a^2 + b^2 = n$
-equals $4\,(d_{1,4}(n) - d_{3,4}(n))$, where $d_{r,4}(n)$ is the number of positive divisors of
-$n$ congruent to $r$ modulo $4$.
-
-Source: Nicholas Dent and Caleb M. Shor, *On Residues of Rounded Shifted
-Fractions with a Common Numerator*, Journal of Integer Sequences 27 (2024),
-Article 24.2.5, Theorem 16 (`jis-2024-24.2.5-thm-16`). -/
-public theorem_wanted card_sq_add_sq_eq (n : ℕ) (hn : 0 < n) :
-    (Nat.card {p : ℤ × ℤ // p.1 ^ 2 + p.2 ^ 2 = n} : ℤ) =
-      4 * (((n.divisors.filter (fun d : ℕ => d % 4 = 1)).card : ℤ) -
-        (n.divisors.filter (fun d : ℕ => d % 4 = 3)).card)
-
-/-- **The rounding sequence parity count drops by at most one.** For every natural number $n$,
-the rounding sequence parity count $\mathcal{R}$ satisfies
-$\mathcal{R}_{n+1} \ge \mathcal{R}_n - 1$.
-
-Source: Nicholas Dent and Caleb M. Shor, *On Residues of Rounded Shifted
-Fractions with a Common Numerator*, Journal of Integer Sequences 27 (2024),
-Article 24.2.5, Corollary 19 (`jis-2024-24.2.5-cor-19`). -/
-public theorem_wanted roundQuotientOddCount_sub_one_le_succ (n : ℕ) :
-    (roundQuotientOddCount n : ℤ) - 1 ≤ roundQuotientOddCount (n + 1)
-
-/-- **Gauss's bound for lattice points in a disc.** There is a constant $C$ such that for every
-real $x \ge 1$, the number $N(x)$ of integer pairs $(a, b)$ with $a^2 + b^2 \le x$ satisfies
-$|N(x) - \pi x| \le C \sqrt{x}$.
-
-Source: Nicholas Dent and Caleb M. Shor, *On Residues of Rounded Shifted
-Fractions with a Common Numerator*, Journal of Integer Sequences 27 (2024),
-Article 24.2.5, Theorem 20 (`jis-2024-24.2.5-thm-20`). -/
-public theorem_wanted gauss_circle_asymptotic :
-    ∃ C : ℝ, ∀ x : ℝ, 1 ≤ x →
-      |(Nat.card {p : ℤ × ℤ // ((p.1 : ℝ) ^ 2 + (p.2 : ℝ) ^ 2) ≤ x} : ℝ) -
-          Real.pi * x| ≤ C * Real.sqrt x
 
 
 /-- **Floor-sum formulas for the shifted floor residue counts.** Let $n$ and $m$ be natural
@@ -346,21 +300,6 @@ public theorem_wanted card_hexagonal_lattice_disc_eq (n : ℕ) :
       1 + 6 * shiftedFloorResidueCount n 0 0 1 3 ∧
     shiftedFloorResidueCount n 0 0 1 3 =
       ((Finset.Icc 1 n).filter (fun k => n / k % 3 = 1)).card
-
-/-- **Dickson's divisor formula for $x^2 + 2y^2$.** For every integer $n \ge 1$, the number of
-pairs $(x, y) \in \mathbb{Z}^2$ with $x^2 + 2y^2 = n$ equals
-$2\,(d_1(n) + d_3(n) - d_5(n) - d_7(n))$, where $d_r(n)$ denotes the number of positive divisors
-$d$ of $n$ with $d \equiv r \pmod 8$.
-
-Source: Nicholas Dent and Caleb M. Shor, *On Residues of Rounded Shifted
-Fractions with a Common Numerator*, Journal of Integer Sequences 27 (2024),
-Article 24.2.5, Proposition 48 (`jis-2024-24.2.5-prop-48`). -/
-public theorem_wanted card_sq_add_two_mul_sq_eq (n : ℕ) (hn : 0 < n) :
-    (Nat.card {p : ℤ × ℤ // p.1 ^ 2 + 2 * p.2 ^ 2 = n} : ℤ) =
-      2 * (((n.divisors.filter (fun d : ℕ => d % 8 = 1)).card : ℤ) +
-        (n.divisors.filter (fun d : ℕ => d % 8 = 3)).card -
-        (n.divisors.filter (fun d : ℕ => d % 8 = 5)).card -
-        (n.divisors.filter (fun d : ℕ => d % 8 = 7)).card)
 
 /-- **Lattice points in the ellipse $x^2 + 2y^2 \le n$.** For a natural number $n$, let $F(n)$ be
 the number of pairs $(x, y) \in \mathbb{Z}^2$ with $x^2 + 2y^2 \le n$, and let

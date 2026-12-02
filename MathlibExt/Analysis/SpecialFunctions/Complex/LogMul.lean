@@ -85,10 +85,12 @@ public theorem exists_log_mul_eq_add_log_add_int_mul_two_pi_I_of_ne_zero {z₁ z
   · rw [arg_eq_zero_iff.2 ⟨(pos_iff.1 hpos).1.le, (pos_iff.1 hpos).2.symm⟩, zero_add]
     exact ⟨neg_pi_lt_arg z₂, arg_le_pi z₂⟩
 
-/-- **Logarithm of a product** (Theorem 3 of Lecture 2 of the MIT 18.112 notes). For `z₁`, `z₂`
-and `z₁ * z₂` in the slit plane, `log (z₁ * z₂) = log z₁ + log z₂ + n * (2 * π * I)` for an integer
-`n ∈ {-1, 0, 1}`, and `n = 0` when `-π < arg z₁ + arg z₂ < π`; in particular `n = 0` when
-`z₁ > 0`.
+/-- **Logarithm of a product** (Theorem 3 in Lecture 2 of Zuoqin Wang's lecture notes for
+Sigurdur Helgason's *18.112 Functions of a Complex Variable*, MIT OpenCourseWare, Fall 2008,
+<https://ocw.mit.edu/courses/18-112-functions-of-a-complex-variable-fall-2008/resources/lecture2/>).
+For `z₁`, `z₂` and `z₁ * z₂` in the slit plane, `log (z₁ * z₂) = log z₁ + log z₂ + n * (2 * π * I)`
+for an integer `n ∈ {-1, 0, 1}`, and `n = 0` when `-π < arg z₁ + arg z₂ < π`; in particular
+`n = 0` when `z₁ > 0`.
 
 On the slit plane Mathlib's `log` and `arg` are the source's `Log` and `Arg`, with
 `arg w ∈ (-π, π)`. The source defines `Log` only there, so it requires the product to lie there

@@ -17,6 +17,7 @@ Large-scale and analytic properties of finitely generated groups: growth, word-h
 - [Permutation stability](permutation-stability/README.md)
 - [Power quotients of hyperbolic groups](power-quotients-of-hyperbolic-groups/README.md)
 - [Property (T) for automorphism groups of free groups](property-t-for-automorphism-groups-of-free-group/README.md)
+- [Small-displacement subgroups (compactness step of the Margulis lemma)](small-displacement-subgroups-compactness-step-of/README.md)
 - [Sofic groups](sofic-groups/README.md)
 - [Surface subgroups of Kleinian groups](surface-subgroups-of-kleinian-groups/README.md)
 - [Word metrics and quasi-isometries](word-metrics-and-quasi-isometries/README.md)
@@ -24,3 +25,5 @@ Large-scale and analytic properties of finitely generated groups: growth, word-h
 - [Uniform bounded height for self quasi-isometries of solvable Lie models](uniform-bounded-height-solvable-lie-group.md)
 - [Coarse recognition of finite-covolume solvable lattices](coarse-recognition-solvable-lattices.md)
 - [Domino problem on groups](domino-problem-on-groups/README.md)
+- [Ping-pong and free subgroups](ping-pong-and-free-subgroups/README.md)
+- [Growth types and exponential growth](growth-types-and-exponential-growth/README.md)
