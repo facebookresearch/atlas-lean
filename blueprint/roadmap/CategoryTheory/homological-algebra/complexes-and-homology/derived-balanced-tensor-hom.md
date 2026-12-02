@@ -19,17 +19,16 @@ conditions.
 
 ## Depends on
 
-- [The derived category of an abelian category](../homotopy-and-derived-categories/derived-category.md)
+- [The derived category](../homotopy-and-derived-categories/derived-category.md)
 - [The balanced tensor complex](balanced-tensor-complex.md)
-- [Unbounded resolution methods](../homotopy-and-derived-categories/unbounded-resolution-methods.md) for K-flat and K-injective computation
+- [K-flat and K-injective model methods](../homotopy-and-derived-categories/unbounded-resolution-methods.md)
 
 ## Proof depends on
 
-- [Hom cochains](hom-cochains-from-a-chain-complex/README.md)
+- [The full Hom cochain complex](hom-cochains-from-a-chain-complex/hom-cochain-complex.md)
 
 ## Sources
 
-- Henri Cartan and Samuel Eilenberg, *Homological Algebra*, Princeton University Press, 1956,
-  [book](https://doi.org/10.1515/9781400883844), Chapter VI.
-- Charles A. Weibel, *An Introduction to Homological Algebra*, Cambridge University Press, 1994,
-  [book](https://doi.org/10.1017/CBO9781139644136), Chapters 3 and 10.
+- Henri Cartan and Samuel Eilenberg, *Homological Algebra*, Princeton University Press, 1956, [book](https://doi.org/10.1515/9781400883844), “Homology” and “Derived Functors of Tensor Product and Hom”.
+- Sergei I. Gelfand and Yuri I. Manin, *Methods of Homological Algebra*, second edition, Springer, 2003, [Derived Categories and Derived Functors](https://doi.org/10.1007/978-3-662-12492-5_3), [Introduction to Homotopic Algebra](https://doi.org/10.1007/978-3-662-12492-5_5).
+- Nicolas Spaltenstein, [*Resolutions of unbounded complexes*](https://www.numdam.org/item/CM_1988__65_2_121_0/), Compositio Mathematica, 1988.

@@ -15,7 +15,7 @@ homology with Harrison chains or derived Ext.
 
 1. Begin with the universal derivation and a simplicial polynomial R-algebra
    resolution P• → A. Apply the differentials termwise and extend coefficients
-   to A to form Ω[P•/R] ⊗[P•] A.
+   to A to form $\Omega_{P_\bullet/R}\otimes_{P_\bullet}A$.
 2. Normalize this simplicial module and compare polynomial resolutions through
    actual resolution maps and homotopies. Construct the resulting cotangent
    object in the derived category.
@@ -26,13 +26,13 @@ homology with Harrison chains or derived Ext.
 5. Interpret derived Hom from L_{A/R} through derivations and square-zero
    extensions, then formulate lifting obstructions for specified problems.
 
-The [resolution cotangent complex](../not-yet-classified/resolution-cotangent/resolution-cotangent-complex.md)
+The [resolution cotangent complex](../../not-yet-classified/resolution-cotangent/resolution-cotangent-complex.md)
 fixes the polynomial-resolution expression and its grading. Model independence
 and the derived universal properties must compare those actual complexes.
 
 ### Universal properties and computation
 
-The augmentation to Ω[A/R] should induce
+The augmentation to $\Omega_{A/R}$ should induce
 
 $$
 H_0(L_{A/R})\cong\Omega_{A/R}.
@@ -61,7 +61,7 @@ Identify each arrow through polynomial models and the corresponding universal
 derivation. Naturality should hold for diagrams of composable ring maps and be
 compatible with their coefficient transport.
 
-For an ordinary pushout B = A ⊗[R] S, construct the cotangent base-change map and
+For an ordinary pushout $B=A\otimes_R S$, construct the cotangent base-change map and
 state the Tor-independence condition needed by its comparison theorem. Derived
 pushouts provide a separate general formulation. Comparing a derived pushout
 with its ordinary ring requires its own computation hypotheses.
@@ -98,21 +98,20 @@ of the phrase “cotangent obstruction.”
 
 ## Depends on
 
-- [Derived categories of abelian categories](../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/derived-category.md) for the derived comparisons
-- [Derived balanced tensor and tensor–Hom](../../CategoryTheory/homological-algebra/complexes-and-homology/derived-balanced-tensor-hom.md)
-- [Algebras and differentials](README.md)
-- [Resolution cotangent complexes](../not-yet-classified/resolution-cotangent/README.md)
-- [Tensor product of complexes](../../CategoryTheory/homological-algebra/complexes-and-homology/tensor-product-chain-complexes.md)
+- [The derived category](../../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/derived-category.md)
+- [Derived balanced tensor and tensor–Hom](../../../CategoryTheory/homological-algebra/complexes-and-homology/derived-balanced-tensor-hom.md)
+- [Cochain complexes](../../../CategoryTheory/homological-algebra/complexes-and-homology/cochain-complex.md)
+- [Kähler differentials](module-of-kahler-differentials.md)
+- [The polynomial-resolution cotangent complex](../../not-yet-classified/resolution-cotangent/resolution-cotangent-complex.md)
 
 ## Proof depends on
 
-- [Homotopy and derived categories](../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/README.md)
-- [Projective linear Ext and derived Ext](../../CategoryTheory/homological-algebra/resolutions-and-derived-functors/projective-linear-ext-and-derived-category-ext/README.md)
-- [Resolutions and derived functors](../../CategoryTheory/homological-algebra/resolutions-and-derived-functors/README.md)
+- [Homotopy equivalence](../../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/chain-homotopy-equivalence.md)
+- [The comparison with derived Ext](../../../CategoryTheory/homological-algebra/resolutions-and-derived-functors/projective-linear-ext-and-derived-category-ext/linear-yoneda-homology-iso-ext.md)
 
 ## Sources
 
-- Charles A. Weibel, *An Introduction to Homological Algebra*, Cambridge University Press, 1994,
-  [book](https://doi.org/10.1017/CBO9781139644136), Chapters 8–9.
-- Jean-Louis Loday, *Cyclic Homology*, second edition, Springer, 1998,
-  [book](https://doi.org/10.1007/978-3-662-11389-9).
+- Daniel Quillen, [*On the (co-)homology of commutative rings*](https://doi.org/10.1090/pspum/017/0257068), Proceedings of Symposia in Pure Mathematics, 1970.
+- Charles A. Weibel, *An Introduction to Homological Algebra*, Cambridge University Press, 1994, [book](https://doi.org/10.1017/CBO9781139644136), “Simplicial Methods in Homological Algebra” and “Hochschild and Cyclic Homology”.
+- Jean-Louis Loday, *Cyclic Homology*, second edition, Springer, 1998, [Smooth Algebras and Other Examples](https://doi.org/10.1007/978-3-662-11389-9_3).
+- Srikanth B. Iyengar, [*André–Quillen homology of commutative algebras*](https://doi.org/10.1090/conm/436/08410), Contemporary Mathematics, 2007; [lecture preprint](https://arxiv.org/abs/math/0609151), for cotangent-complex constructions and their computation conditions.

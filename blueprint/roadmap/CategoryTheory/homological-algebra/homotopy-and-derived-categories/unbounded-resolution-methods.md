@@ -8,9 +8,11 @@ property. K-flatness concerns preservation of acyclicity under balanced tensorin
 Bounded-below complexes of injectives and bounded-above complexes of projectives supply
 basic cases. Morphisms with K-injective targets or K-projective sources are represented
 by homotopy classes, and quasi-isomorphisms between such models are homotopy equivalences.
-Existence for unbounded module complexes and extension to other abelian categories are
-separate from these characterizations; enough projectives or injectives alone does not
-replace the relevant unbounded model-existence hypotheses.
+Unbounded existence and extension to other abelian categories are separate theorems.
+Objectwise projective or injective resolutions do not establish the K-property for an
+unbounded complex: an acyclic complex of free modules can fail to be contractible. The
+module case has unbounded K-projective and K-injective replacements; other abelian
+categories retain the hypotheses of their own existence theorems.
 
 ## Model criteria and existing counterparts
 
@@ -33,16 +35,17 @@ categories, then distinguish which arguments extend to other abelian categories.
 
 ## Depends on
 
-- [The derived category of an abelian category](derived-category.md)
-- [Resolutions and derived functors](../resolutions-and-derived-functors/README.md)
+- [The derived category](derived-category.md)
+- [Cochain complexes](../complexes-and-homology/cochain-complex.md)
 
 ## Proof depends on
 
 - [Homotopy equivalence](chain-homotopy-equivalence.md)
+- [The full Hom cochain complex](../complexes-and-homology/hom-cochains-from-a-chain-complex/hom-cochain-complex.md)
 
 ## Sources
 
-- Charles A. Weibel, *An Introduction to Homological Algebra*, Cambridge University Press, 1994,
-  [book](https://doi.org/10.1017/CBO9781139644136), Chapter 10.
-- Sergei I. Gelfand and Yuri I. Manin, *Methods of Homological Algebra*, Springer, 2003,
-  [book](https://doi.org/10.1007/978-3-662-12492-5).
+- Nicolas Spaltenstein, [*Resolutions of unbounded complexes*](https://www.numdam.org/item/CM_1988__65_2_121_0/), Compositio Mathematica, 1988.
+- Charles A. Weibel, *An Introduction to Homological Algebra*, Cambridge University Press, 1994, [book](https://doi.org/10.1017/CBO9781139644136), “The Derived Category”.
+- Sergei I. Gelfand and Yuri I. Manin, *Methods of Homological Algebra*, second edition, Springer, 2003, [Introduction to Homotopic Algebra](https://doi.org/10.1007/978-3-662-12492-5_5).
+- The Stacks Project, [*Derived Categories*](https://stacks.math.columbia.edu/download/derived.pdf), “K-injective complexes.”

@@ -10,3 +10,5 @@ canonical topologies, hypercovers, points of sites and sheaf cohomology.
 
 - [Sites and sheaves: a graduate reading guide](curriculum/README.md)
 - [Derived sheaf and diagram methods](derived-sheaf-and-diagram-methods.md)
+
+- [Grothendieck topologies](grothendieck-topology.md)
