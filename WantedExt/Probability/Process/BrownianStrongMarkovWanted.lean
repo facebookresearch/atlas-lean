@@ -61,14 +61,4 @@ theorem_wanted IsBrownianReal.strongMarkov {Ω : Type*} [MeasurableSpace Ω] {P 
           (fun ω (t : ℝ≥0) ↦ B ((T ω).untopA + t) ω - B (T ω).untopA ω) inferInstance)
         hT.measurableSpace (P[|{ω | T ω ≠ ⊤}])
 
-/-- **Reflection principle.** For a Brownian motion `B` with continuous paths,
-`S_t = sup_{s ≤ t} B s`, `t > 0`, `a ≥ 0` and `b ≤ a`, `P(S_t ≥ a, B_t ≤ b) = P(B_t ≥ 2a - b)`
-(Le Gall, ENS notes *Intégration, Probabilités et Processus Aléatoires*, Théorème 14.5.2, proved
-by applying the strong Markov property at the hitting time of `a`). -/
-theorem_wanted IsBrownianReal.reflection_principle {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ} (hB : IsBrownianReal B P)
-    (hcont : ∀ ω, Continuous fun t ↦ B t ω) {t : ℝ≥0} (ht : 0 < t) {a b : ℝ} (ha : 0 ≤ a)
-    (hba : b ≤ a) :
-    P {ω | a ≤ ⨆ s : Set.Icc (0 : ℝ≥0) t, B s ω ∧ B t ω ≤ b} = P {ω | 2 * a - b ≤ B t ω}
-
 end MathlibExt.Probability.BrownianStrongMarkovWanted
