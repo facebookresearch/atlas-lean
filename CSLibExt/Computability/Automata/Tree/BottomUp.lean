@@ -9,6 +9,8 @@ module
 
 public import CSLibExt.Foundations.Unification.Ranked
 
+import Mathlib.Basic.Finite.Sigma
+
 /-!
 # Bottom-up finite tree automata
 
@@ -33,6 +35,17 @@ namespace Cslib.Automata
 
 open FirstOrder
 open Unification.FirstOrderTerms (Symbol)
+
+/-- **Finiteness of a bounded ranked alphabet.** If each arity has finitely many symbols and
+every symbol has arity less than `k`, the whole arity-tagged alphabet is finite. -/
+theorem finite_ranked_symbols_of_arity_lt (L : Language) (k : ℕ)
+    [∀ n, Finite (L.Functions n)] (h : ∀ ⦃n : ℕ⦄, L.Functions n → n < k) :
+    Finite (Symbol L) := by
+  let includeSymbol : (Σ n : Fin k, L.Functions n.val) → Symbol L :=
+    fun ⟨n, f⟩ ↦ ⟨n.val, f⟩
+  apply Finite.of_surjective includeSymbol
+  rintro ⟨n, f⟩
+  exact ⟨⟨⟨n, h f⟩, f⟩, rfl⟩
 
 /-- **Position in a ranked ground term.** A position is the root or a position in the child
 selected by an index `i : Fin n` of an `n`-ary function symbol. Indices start at zero. Thus this
@@ -126,12 +139,17 @@ theorem isRecognizable_language {S : Type} [Finite S] (A : BottomUpTreeAutomaton
     IsRecognizable A.language :=
   ⟨S, inferInstance, A, rfl⟩
 
-/-- **Witness for bottom-up determinism.** If every symbol and ordered tuple of child states
-has at most one target, the finite tree automaton is deterministic. -/
-theorem deterministic_of_step (A : BottomUpTreeAutomaton L Q)
-    (h : ∀ ⦃n : ℕ⦄ (f : L.Functions n) (qs : Fin n → Q),
-      ∀ ⦃q q' : Q⦄, A.step f qs q → A.step f qs q' → q = q') : A.Deterministic :=
-  h
+/-- **Determinism and target fibers.** A finite bottom-up automaton is deterministic exactly
+when, for each ranked symbol and ordered child-state tuple, the subtype of possible parent
+states is subsingleton. The subtype may be empty. -/
+theorem deterministic_iff_subsingleton_targets (A : BottomUpTreeAutomaton L Q) :
+    A.Deterministic ↔ ∀ ⦃n : ℕ⦄ (f : L.Functions n) (qs : Fin n → Q),
+      Subsingleton {q // A.step f qs q} := by
+  constructor
+  · intro h n f qs
+    exact ⟨fun q q' ↦ Subtype.ext (h f qs q.property q'.property)⟩
+  · intro h n f qs q q' hq hq'
+    exact congrArg Subtype.val ((h f qs).elim ⟨q, hq⟩ ⟨q', hq'⟩)
 
 /-- **Uniqueness of deterministic bottom-up runs.** For a deterministic bottom-up finite tree
 automaton, two runs on the same ground term agree at every position, whether or not the root
@@ -146,7 +164,10 @@ theorem Deterministic.run_unique {A : BottomUpTreeAutomaton L Q} (hA : A.Determi
       fun i ↦ ih i (hr.2 i) (hs.2 i)
     have hq : (fun i ↦ r (.child i .root)) = (fun i ↦ s (.child i .root)) :=
       funext fun i ↦ congrFun (hc i) .root
-    have hroot : r .root = s .root := hA f _ (hq ▸ hr.1) hs.1
+    have targets := (deterministic_iff_subsingleton_targets A).mp hA f
+      (fun i ↦ s (.child i .root))
+    have hroot : r .root = s .root := congrArg Subtype.val
+      (targets.elim ⟨r .root, hq ▸ hr.1⟩ ⟨s .root, hs.1⟩)
     funext p
     cases p with
     | root => exact hroot
