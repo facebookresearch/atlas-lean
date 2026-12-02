@@ -56,37 +56,4 @@ namespace WantedExt.Biology.Biophysics.ToricSteadyStatesWanted
 
 variable {C S : Type*} [Fintype C] [Fintype S]
 
-/-- For finitely many species (`[Fintype S]`), `x` solves the binomial system (3.1):
-`b^i_c x^{y_{c'}} = b^i_{c'} x^{y_c}` for all `c, c'` in the block of `i`, where
-`x^{y_c} = ∏_{s : S} x_s ^ (y_c s)`. -/
-def SolvesBinomials (y : C → S → ℕ) {M : Submodule ℝ (C → ℝ)} {ι : Type*}
-    (b : Module.Basis ι ℝ M) (part : C → ι) (x : S → ℝ) : Prop :=
-  ∀ i c c', part c = i → part c' = i →
-    (b i : C → ℝ) c * ∏ s, x s ^ y c' s = (b i : C → ℝ) c' * ∏ s, x s ^ y c s
-
-/-- **Monomial parametrization of the positive steady states** (Pérez Millán–Dickenstein–Shiu–
-Conradi 2012, Theorem 3.11). For finitely many complexes (`[Fintype C]`) and species
-(`[Fintype S]`), assume Conditions 3.1, 3.4 and 3.6, let `A : W → S → ℤ`, for a finite index set
-`W` (`[Fintype W]`), have linearly independent rows (rank `w = card W`) and kernel equal to the
-span of the differences `y_{c'} - y_c` for `c, c'` in a common block, and let `x̃` be a positive
-steady state. Then a positive `x` solves the binomial system (3.1) if and only if
-`x = (x̃_s ∏_{w : W} t_w ^ A_{ws})_s` for some positive `t : W → ℝ`, and this monomial map is
-injective on positive `t`.
-
-Source: M. Pérez Millán, A. Dickenstein, A. Shiu, C. Conradi, Bull. Math. Biol. 74 (2012)
-1027–1065, Theorem 3.11. -/
-theorem_wanted pos_solutions_eq_monomial_image (y : C → S → ℕ) {κ : C → C → ℝ}
-    (hκ : ∀ c c', 0 ≤ κ c c') {ι : Type*} (b : Module.Basis ι ℝ (LinearMap.ker (sigmaMap y κ)))
-    (part : C → ι) (h31 : Condition31 y κ b part) (h34 : Condition34 b part)
-    (h36 : Condition36 y b part) {W : Type*} [Fintype W] (A : W → S → ℤ)
-    (hA : LinearIndependent ℝ fun w s => (A w s : ℝ))
-    (hker : ∀ v : S → ℝ, (∀ w, ∑ s, (A w s : ℝ) * v s = 0) ↔
-      v ∈ Submodule.span ℝ {u | ∃ c c', part c = part c' ∧ u = fun s => (y c' s : ℝ) - y c s})
-    {x₀ : S → ℝ} (hx₀ : ∀ s, 0 < x₀ s) (hss : massActionField y κ x₀ = 0) :
-    (∀ x : S → ℝ, (∀ s, 0 < x s) →
-      (SolvesBinomials y b part x ↔
-        ∃ t : W → ℝ, (∀ w, 0 < t w) ∧ x = fun s => x₀ s * ∏ w, t w ^ A w s)) ∧
-    ∀ t t' : W → ℝ, (∀ w, 0 < t w) → (∀ w, 0 < t' w) →
-      (fun s => x₀ s * ∏ w, t w ^ A w s) = (fun s => x₀ s * ∏ w, t' w ^ A w s) → t = t'
-
 end WantedExt.Biology.Biophysics.ToricSteadyStatesWanted
