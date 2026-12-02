@@ -32,8 +32,8 @@ claim covers every finite degree.
 
 The claim holds for every homogeneous $W$ of degree $d$, since the identity
 $W(\alpha x) = \alpha^d W(x)$ transports a bound on the $\varepsilon$-neighbourhood of $R$ to the
-$|\alpha| \varepsilon$-neighbourhood of $\alpha R$; Pestov's counterexample is an inhomogeneous
-polynomial of degree two.
+$|\alpha| \varepsilon$-neighbourhood of $\alpha R$; the counterexample of Plichko and Zagorodnyuk
+(J. Math. Anal. Appl. 220 (1998), Proposition 6) is an inhomogeneous polynomial of degree two.
 
 Source: S. Mazur, Problem 75 of the Scottish Book (1935), in Ulam's translation as quoted by
 V. Pestov, "Two 1935 questions of Mazur about polynomials in Banach spaces: a counter-example",
@@ -57,18 +57,16 @@ real $\alpha \ne 0$ such that the values $|W(x)|$ are bounded on some open
 $\varepsilon$-neighbourhood of $R$ with $\varepsilon > 0$ but unbounded on every open
 $\delta$-neighbourhood of $\alpha R = \{\alpha r : r \in R\}$ with $\delta > 0$.
 
-Source: S. Mazur, Problem 75 of the Scottish Book; refuted by
-V. Pestov, whose counterexample to Problem 55 is a continuous
-scalar-valued inhomogeneous 2-polynomial `W` on `ℓ²`, bounded on an
-`ε`-neighbourhood of an unbounded set `R`, but unbounded on
-`(1 / 2) R`, hence unbounded on every neighbourhood of `(1 / 2) R`
-("Two 1935 questions of Mazur about polynomials in Banach spaces:
-a counter-example", 1997, arXiv:funct-an/9705002). Plichko and
-Zagorodnyuk gave an independent negative solution ("On automatic
-continuity and three problems of 'The Scottish Book' concerning the
-boundedness of polynomial functionals", J. Math. Anal. Appl. 220
-(1998), 477–494). In the Euclidean case the statement is true, per
-typescript Ad 75.
+Source: S. Mazur, Problem 75 of the Scottish Book; refuted by A. Plichko and A. Zagorodnyuk,
+"On automatic continuity and three problems of 'The Scottish Book' concerning the boundedness of
+polynomial functionals", J. Math. Anal. Appl. 220 (1998), 477–494, Section 3, Proposition 6,
+p. 487, https://doi.org/10.1006/jmaa.1997.5826: for a minimal sequence $(x_m)$ in a normed space
+there are numbers $a_m > 0$ and a continuous polynomial of degree two that is bounded on the
+neighbourhood of radius $1$ of $M = \{a_m x_m\}$ but unbounded on $aM$ whenever $a \ne a^2$.
+V. Pestov's preprint "Two 1935 questions of Mazur about polynomials in Banach spaces:
+a counter-example" (1997, arXiv:funct-an/9705002, Sections 2–3), which Plichko and Zagorodnyuk
+cite, reports a counterexample of degree two on $\ell^2$ with $a = 1/2$. In the Euclidean case
+the statement is true, per typescript Ad 75.
 -/
 theorem_wanted mazur75_refuted : ¬ ScottishBookProblem75Claim
 
