@@ -90,7 +90,8 @@ example :
     rw [show ({0, 1} ∩ {1, 2} : Finset (Fin 3)).card = 1 by decide,
       show ({0, 1} ∪ {1, 2} : Finset (Fin 3)).card = 3 by decide]
     norm_num
-  have hlaw := (hasLaw_signatureAgreements_binomial (π := fun r (ω : Fin 2 → Equiv.Perm (Fin 3)) => ω r)
+  have hlaw := (hasLaw_signatureAgreements_binomial
+    (π := fun r (ω : Fin 2 → Equiv.Perm (Fin 3)) => ω r)
     (iIndepFun_pi (X := fun _ => id) fun _ => aemeasurable_id)
     (fun r => (measurePreserving_eval
       (fun _ : Fin 2 => uniformOn (Set.univ : Set (Equiv.Perm (Fin 3)))) r).hasLaw)
