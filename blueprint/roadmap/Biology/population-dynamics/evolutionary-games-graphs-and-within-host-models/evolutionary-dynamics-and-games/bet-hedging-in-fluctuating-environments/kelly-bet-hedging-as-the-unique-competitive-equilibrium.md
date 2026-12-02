@@ -16,7 +16,7 @@ $$\ell(p) = \frac{(1-p)\,o_{12}}{o_{12} - o_{11}} + \frac{p\,o_{22}}{o_{22} - o_
 
 Tal and Tran also state that $(f_{\mathrm{Kelly}}, f_{\mathrm{Kelly}})$ is a strict Nash equilibrium for the payoff "reach lineage size $c$ first", $M_c(f, g) = P(T(f,c) < T(g,c)) + P(T(f,c) = T(g,c),\ W_0 W_{T(f,c)}(f) > V_0 W_{T(g,c)}(g))$, where $T(f, c)$ is the first generation at which the lineage with strategy $f$ reaches size $c$, for every target size $c$ (Appendix J, Propositions 5 and 6; Methods, "Minimum Time to Reach a Population Threshold Size", Eq. (6), conditions the payoff on at least one lineage reaching $c$); under the hypotheses above this can fail (see the Expansion).
 
-Tal and Tran's Proposition 2 (Appendix I) prints the condition for $E[W_n(f)/W_n(f_{\mathrm{Kelly}})] = 1$ as $p_- < p < p_+$, which fails at an endpoint $p_-$ or $p_+$ lying strictly between $0$ and $1$, where the equality also holds; its proof gives the closed interval. The theorem's condition, in item 3, is $0 < p < 1$ and $p_- \le p \le p_+$.
+Tal and Tran's Proposition 2 (Appendix I) prints the condition for $E[W_n(f)/W_n(f_{\mathrm{Kelly}})] = 1$ as $p_- < p < p_+$, which fails at an endpoint $p_-$ or $p_+$ lying strictly between $0$ and $1$, where the equality also holds; its proof claims the closed interval $[p_-, p_+]$, which fails at $p = p_- = 0$ (when $o_{12} = 0$) and at $p = p_+ = 1$ (when $o_{21} = 0$). The theorem's condition, in item 3, is $0 < p < 1$ and $p_- \le p \le p_+$.
 
 ## Expansion
 
