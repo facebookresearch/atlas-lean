@@ -138,7 +138,9 @@ population, a finite type such as its age groups, have sizes `N a` and, for a ca
 levels `s : σ` and disability weights `w s`, prevalences `P a s`, so that the stratum's unadjusted
 years lived with disability are `yld (P a) w = ∑ s, P a s * w s` and its rate per `100000` is
 `100000 * yld (P a) w / N a`. Under a reference population with sizes `S a`, the age-standardized
-rate, the directly standardized rate of the stratum rates, is
+rate is the directly standardized rate of the stratum rates `T a`: the crude rate
+`directlyStandardizedRate S T = (∑ a, T a * S a) / ∑ a, S a` of a population with the reference
+sizes and the stratum rates. It is
 
 `directlyStandardizedRate S (fun a => 100000 * yld (P a) w / N a) =
   100000 * (∑ a, S a * (yld (P a) w / N a)) / ∑ a, S a`,
@@ -167,16 +169,16 @@ section Combination
 variable {ι : Type*} {w : ι → ℝ} {C D : Finset ι}
 
 -- The combined disability `1 - ∏ i ∈ C, (1 - w i)` of a finite set `C` of co-occurring health
--- states with disability weights `w`: disabilities compose on the remaining-health scale. It is
--- left without a docstring on purpose, so that `yld` is the one documented definition of this
--- file.
+-- states with disability weights `w`: disabilities compose on the remaining-health scale. It has
+-- no docstring, and so no page of its own: the docstrings of the theorems that use it state it.
 @[nolint docBlame]
 def combinedDisability (w : ι → ℝ) (C : Finset ι) : ℝ :=
   1 - ∏ i ∈ C, (1 - w i)
 
 -- The share `w i * (combinedDisability w C / ∑ j ∈ C, w j)` of the combined disability of `C`
 -- charged to the state `i`, its apportionment in proportion to the weights; with `x / 0 = 0` it
--- is `0` when `∑ j ∈ C, w j = 0`. Left without a docstring on purpose, as `combinedDisability`.
+-- is `0` when `∑ j ∈ C, w j = 0`. As for `combinedDisability`, the docstrings of the theorems
+-- that use it state it.
 @[nolint docBlame]
 noncomputable def apportionedDisability (w : ι → ℝ) (C : Finset ι) (i : ι) : ℝ :=
   w i * (combinedDisability w C / ∑ j ∈ C, w j)
@@ -420,17 +422,14 @@ variable {κ : Type*} [DecidableEq κ] {σ : κ → Type*} [∀ k, Fintype (σ k
   {Ω : Type*} [MeasurableSpace Ω]
 
 -- The comorbidity-adjusted YLD of cause `k`: `N` times the expected amount
--- `∑ i ∈ C ω with i.1 = k, apportionedDisability w (C ω) i` of the combined disability charged
+-- `∑ i ∈ C ω with i.1 = k, apportionedDisability w' (C ω) i` of the combined disability charged
 -- to the states of cause `k`, for a random set `C` of health states `⟨k, s⟩` with weights
--- `w k s`, under the law `μ`. Left without a docstring on purpose, as `combinedDisability`.
+-- `w' ⟨k, s⟩ = w k s`, under the law `μ`. As for `combinedDisability`, the docstrings of the
+-- theorems that use it state it.
 @[nolint docBlame]
 noncomputable def comorbidityAdjustedYLD (μ : Measure Ω) (N : ℝ) (C : Ω → Finset (Σ k, σ k))
     (w : (k : κ) → σ k → ℝ) (k : κ) : ℝ :=
   N * ∫ ω, ∑ i ∈ C ω with i.1 = k, apportionedDisability (fun i => w i.1 i.2) (C ω) i ∂μ
-
-private theorem measurable_comp_finset {α : Type*} [Finite α] {C : Ω → Finset α} (hC : Measurable C)
-    (g : Finset α → ℝ) : Measurable fun ω => g (C ω) :=
-  Measurable.of_discrete.comp hC
 
 private theorem integrable_comp_finset {α : Type*} [Finite α] {μ : Measure Ω} [IsFiniteMeasure μ]
     {C : Ω → Finset α} (hC : Measurable C) (g : Finset α → ℝ) :
@@ -538,10 +537,16 @@ measure `μ` and `C` is measurable, and suppose that
 * almost surely an individual has at most one severity level of each cause: two states of `C ω`
   of the same cause are equal.
 
-Then, with `w' ⟨k, s⟩ = w k s` and `yld (P k) (w k) = ∑ s, P k s * w k s` the unadjusted YLD of
-cause `k`,
+The individual's combined disability is `combinedDisability w' (C ω) = 1 - ∏ i ∈ C ω, (1 - w' i)`,
+where `w' ⟨k, s⟩ = w k s`. It is apportioned among the states of `C ω` in proportion to their
+weights, `apportionedDisability w' (C ω) i = w' i * (combinedDisability w' (C ω) / ∑ j ∈ C ω, w' j)`
+(`0` when the sum is `0`, by `x / 0 = 0`), and the comorbidity-adjusted YLD of cause `k` is `N`
+times the expected amount charged to its states,
+`comorbidityAdjustedYLD μ N C w k = N * ∫ ω, A ω ∂μ`, where
+`A ω = ∑ i ∈ C ω with i.1 = k, apportionedDisability w' (C ω) i`. With
+`yld (P k) (w k) = ∑ s, P k s * w k s` the unadjusted YLD of cause `k`,
 
-* the expected combined disability `combinedDisability w' (C ω) = 1 - ∏ i ∈ C ω, (1 - w' i)` is
+* the expected combined disability is
   `∫ ω, combinedDisability w' (C ω) ∂μ = 1 - ∏ k, (1 - yld (P k) (w k) / N)`;
 * the comorbidity-adjusted YLDs of all causes sum to `N` times it:
   `∑ k, comorbidityAdjustedYLD μ N C w k = N * (1 - ∏ k, (1 - yld (P k) (w k) / N))`.
