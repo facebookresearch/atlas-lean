@@ -9,8 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.GroupTheory.WordProblemSolvableShared
-import Mathlib.Computability.Primrec.List
-import MathlibExt.GroupTheory.FreeGroup.ComputableReduction
 
 /-!
 # The word problem for free groups of finite rank

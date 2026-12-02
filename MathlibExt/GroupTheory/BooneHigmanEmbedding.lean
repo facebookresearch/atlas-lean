@@ -38,7 +38,6 @@ import Mathlib.Algebra.Group.Subgroup.Pointwise
 import Mathlib.Computability.Primrec.List
 import Mathlib.GroupTheory.FreeGroup.Reduce
 import MathlibExt.Computability.RE
-import MathlibExt.GroupTheory.FreeGroup.ComputableReduction
 
 /-!
 # Boone–Higman theorem (easy direction)

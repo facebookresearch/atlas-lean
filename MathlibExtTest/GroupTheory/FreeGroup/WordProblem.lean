@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.GroupTheory.FreeGroup.ComputableReduction
 import MathlibExt.GroupTheory.FreeGroup.WordProblem
 
 /-! # Tests for the word problem in free groups of finite rank -/
