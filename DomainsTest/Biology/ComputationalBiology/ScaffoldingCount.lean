@@ -59,7 +59,8 @@ example (p : ℕ) : ¬ IsScaffolding 1 p {s(((0 : Fin 1), false), ((0 : Fin 1), 
 
 -- Two adjacencies closing contigs `0` and `1` into a circle are not a scaffolding.
 example (p : ℕ) : ¬ IsScaffolding 2 p
-    {s(((0 : Fin 2), true), ((1 : Fin 2), false)), s(((1 : Fin 2), true), ((0 : Fin 2), false))} := by
+    {s(((0 : Fin 2), true), ((1 : Fin 2), false)),
+      s(((1 : Fin 2), true), ((0 : Fin 2), false))} := by
   intro h
   obtain ⟨hS, hcard⟩ := isScaffolding_iff.mp h
   have hC := hS.card_add_card_connectedComponent
