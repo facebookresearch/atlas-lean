@@ -21,16 +21,21 @@ We use complex coordinates based at the intersection of the two secants. In this
 system the equations of circles through the origin become real-linear equations on the
 reciprocal of a nonzero point. Solving those equations gives the spiral-similarity identity.
 
-See Y. Zhao, *Cyclic quadrilaterals: the big picture*, §4, and *Lemmas in Euclidean Geometry*,
-Lemma 3, and K. S. Kedlaya, *Geometry Unbound*, §3.3.
+See Y. Zhao, *Cyclic quadrilaterals: the big picture*, §4, Facts 4–6, and *Lemmas in Euclidean
+Geometry*, Lemma 3, and K. S. Kedlaya, *Geometry Unbound*, §3.3.
 -/
 
 public section
 
+open scoped ComplexConjugate
+
 namespace Complex
 
-/-- The real determinant of the pair of complex vectors `a` and `b`. -/
-@[expose] def radialDet (a b : ℂ) : ℝ := a.re * b.im - a.im * b.re
+private def radialDet (a b : ℂ) : ℝ := a.re * b.im - a.im * b.re
+
+private lemma radialDet_eq_conj_mul_im (a b : ℂ) : radialDet a b = (conj a * b).im := by
+  simp only [radialDet, mul_im, conj_re, conj_im]
+  ring
 
 private def circleEquation (u z : ℂ) : Prop :=
   normSq z = 2 * (u.re * z.re + u.im * z.im)
@@ -47,28 +52,11 @@ private lemma circleEquation_shift (x u z : ℂ) :
   rw [circleEquation_iff, dist_eq_norm, dist_eq_norm, dist_eq_norm, dist_eq_norm]
   rw [show z - x - (u - x) = z - u by abel, show 0 - (u - x) = x - u by abel]
 
-private lemma normSq_ne_zero_of_ne_zero {z : ℂ} (hz : z ≠ 0) : normSq z ≠ 0 := by
-  rw [← Complex.sq_norm]
-  exact pow_ne_zero 2 (norm_ne_zero_iff.mpr hz)
-
-private noncomputable def reciprocal (z : ℂ) : ℂ := ⟨z.re / normSq z, -z.im / normSq z⟩
-
-private lemma mul_reciprocal {z : ℂ} (hz : z ≠ 0) : z * reciprocal z = 1 := by
-  have hn := normSq_ne_zero_of_ne_zero hz
-  apply Complex.ext
-  · simp only [mul_re, reciprocal, one_re]
-    field_simp [hn]
-    rw [normSq_apply]
-    ring
-  · simp only [mul_im, reciprocal, one_im]
-    field_simp [hn]
-    ring
-
-private lemma radialDet_reciprocal_ne_zero {a b : ℂ} (h : radialDet a b ≠ 0)
-    (ha : a ≠ 0) (hb : b ≠ 0) : radialDet (reciprocal a) (reciprocal b) ≠ 0 := by
+private lemma radialDet_inv_ne_zero {a b : ℂ} (h : radialDet a b ≠ 0)
+    (ha : a ≠ 0) (hb : b ≠ 0) : radialDet a⁻¹ b⁻¹ ≠ 0 := by
   intro he
-  change a.re / normSq a * (-b.im / normSq b) - (-a.im / normSq a) * (b.re / normSq b) = 0 at he
-  field_simp [normSq_ne_zero_of_ne_zero ha, normSq_ne_zero_of_ne_zero hb] at he
+  simp only [radialDet, inv_re, inv_im] at he
+  field_simp [mt normSq_eq_zero.mp ha, mt normSq_eq_zero.mp hb] at he
   apply h
   unfold radialDet
   linear_combination -he
@@ -100,21 +88,21 @@ private lemma inverseLine_smul_left (p w : ℂ) (s : ℝ) :
   ring
 
 private lemma inverseLine_circle {u z : ℂ} (h : circleEquation u z) (hz : z ≠ 0) :
-    inverseLine u (reciprocal z) = 1 := by
-  simp only [inverseLine, mul_re, reciprocal]
-  field_simp [normSq_ne_zero_of_ne_zero hz]
+    inverseLine u z⁻¹ = 1 := by
+  simp only [inverseLine, mul_re, inv_re, inv_im]
+  field_simp [mt normSq_eq_zero.mp hz]
   unfold circleEquation at h
   linear_combination -h
 
 private lemma inverseLine_circle_scale {u z : ℂ} {s : ℝ} (h : circleEquation u (s • z))
-    (hs : s ≠ 0) (hz : z ≠ 0) : inverseLine u (reciprocal z) = s := by
+    (hs : s ≠ 0) (hz : z ≠ 0) : inverseLine u z⁻¹ = s := by
   unfold circleEquation at h
   simp only [normSq_apply, Complex.smul_re, Complex.smul_im] at h
   have he : s * (2 * (u.re * z.re + u.im * z.im) - s * (z.re * z.re + z.im * z.im)) = 0 := by
     linear_combination -h
   have he' := sub_eq_zero.mp ((mul_eq_zero.mp he).resolve_left hs)
-  simp only [inverseLine, mul_re, reciprocal]
-  field_simp [normSq_ne_zero_of_ne_zero hz]
+  simp only [inverseLine, mul_re, inv_re, inv_im]
+  field_simp [mt normSq_eq_zero.mp hz]
   rw [normSq_apply]
   linear_combination he'
 
@@ -136,7 +124,7 @@ private lemma spiral_product {a b o u v : ℂ} {α β : ℝ} (hd : radialDet a b
     (vc : circleEquation v (α • a)) (vd : circleEquation v (β • b))
     (vo : circleEquation v o) :
     ((α : ℂ) * a - o) * (b - o) = ((β : ℂ) * b - o) * (a - o) := by
-  obtain ⟨s, t, hw⟩ := radial_coordinates (radialDet_reciprocal_ne_zero hd ha hb) (reciprocal o)
+  obtain ⟨s, t, hw⟩ := radial_coordinates (radialDet_inv_ne_zero hd ha hb) o⁻¹
   have hu := inverseLine_circle uo ho
   have hv := inverseLine_circle vo ho
   simp only [hw, inverseLine_coords, inverseLine_circle ua ha, inverseLine_circle ub hb,
@@ -147,22 +135,22 @@ private lemma spiral_product {a b o u v : ℂ} {α β : ℝ} (hd : radialDet a b
   have ht : (α - β) * t = α - 1 := by linear_combination α * hu - hv
   have hs' : ((α : ℂ) - (β : ℂ)) * (s : ℂ) = 1 - (β : ℂ) := by exact_mod_cast hs
   have ht' : ((α : ℂ) - (β : ℂ)) * (t : ℂ) = (α : ℂ) - 1 := by exact_mod_cast ht
-  have hrec : ((α : ℂ) - (β : ℂ)) * reciprocal o =
-      (1 - (β : ℂ)) * reciprocal a + ((α : ℂ) - 1) * reciprocal b := by
+  have hrec : ((α : ℂ) - (β : ℂ)) * o⁻¹ =
+      (1 - (β : ℂ)) * a⁻¹ + ((α : ℂ) - 1) * b⁻¹ := by
     rw [hw, Complex.real_smul, Complex.real_smul]
-    linear_combination reciprocal a * hs' + reciprocal b * ht'
+    linear_combination a⁻¹ * hs' + b⁻¹ * ht'
   have hprod : ((α : ℂ) - (β : ℂ)) * a * b =
       ((1 - (β : ℂ)) * b + ((α : ℂ) - 1) * a) * o := by
     calc
-      _ = (((α : ℂ) - (β : ℂ)) * reciprocal o) * (a * b * o) := by
+      _ = (((α : ℂ) - (β : ℂ)) * o⁻¹) * (a * b * o) := by
         calc
-          _ = ((α : ℂ) - (β : ℂ)) * a * b * (o * reciprocal o) := by
-            rw [mul_reciprocal ho, mul_one]
+          _ = ((α : ℂ) - (β : ℂ)) * a * b * (o * o⁻¹) := by
+            rw [mul_inv_cancel₀ ho, mul_one]
           _ = _ := by ring
       _ = _ := by
         rw [hrec]
-        linear_combination (1 - (β : ℂ)) * b * o * mul_reciprocal ha +
-          ((α : ℂ) - 1) * a * o * mul_reciprocal hb
+        linear_combination (1 - (β : ℂ)) * b * o * mul_inv_cancel₀ ha +
+          ((α : ℂ) - 1) * a * o * mul_inv_cancel₀ hb
   linear_combination hprod
 
 private lemma spiral_maps {A B C D O : ℂ} (ha : O ≠ A)
@@ -184,16 +172,22 @@ private lemma spiral_maps {A B C D O : ℂ} (ha : O ≠ A)
   · rw [div_mul_cancel₀ _ hn]; abel
   · rw [h₂]; abel
 
-/-- **Center of a spiral similarity.** The secants `AC` and `BD` meet at `X`: in coordinates
-based at `X`, the frame `A - X`, `B - X` has nonzero real determinant, and `C - X`, `D - X`
-are their respective real multiples `α`, `β`, neither zero nor one. There are circles through
-`X, A, B` and `X, C, D`. If `O ≠ X` lies on both, it is distinct from `A, B, C, D` and
-`(C - O) * (B - O) = (D - O) * (A - O)`. The specified complex multipliers about `O` carry
-`A, B` to `C, D` and `A, C` to `B, D`. In the tangent case at `X`, expressed by parallel
-radius vectors from `X` to the two centers, one has `α = β`: the map is the homothety about
-`X`, and `D - C = α • (B - A)`. -/
+/-- **Center of a spiral similarity.** Let the secants `AC` and `BD` meet at `X`, with
+`(conj (A - X) * (B - X)).im ≠ 0` (the oriented real determinant of their directions).
+Suppose `C - X = α • (A - X)` and `D - X = β • (B - X)` for real `α, β`, neither zero nor
+one. Then there are circle centers `U` and `V` with `dist A U = dist B U = dist X U` and
+`dist C V = dist D V = dist X V`, respectively.
+
+For any such centers, if `O ≠ X` lies on both circles, then `O` is distinct from all four
+vertices and `(C - O) * (B - O) = (D - O) * (A - O)`. The map
+`z ↦ O + (C - O) / (A - O) * (z - O)` sends `A, B` to `C, D` respectively, and
+`z ↦ O + (B - O) / (A - O) * (z - O)` sends `A, C` to `B, D` respectively.
+
+If the circles are tangent at `X`, expressed by `V - X = l • (U - X)` for some real `l`,
+then `α = β`, the homothety `z ↦ X + α • (z - X)` sends `A, B` to `C, D`,
+and `D - C = α • (B - A)`. -/
 lemma spiral_similarity_center {A B C D X : ℂ} {α β : ℝ}
-    (hd : radialDet (A - X) (B - X) ≠ 0)
+    (harea : (conj (A - X) * (B - X)).im ≠ 0)
     (hc : C - X = α • (A - X)) (he : D - X = β • (B - X))
     (hα : α ≠ 0) (hβ : β ≠ 0) (hα₁ : α ≠ 1) (hβ₁ : β ≠ 1) :
     (∃ U : ℂ, dist A U = dist X U ∧ dist B U = dist X U) ∧
@@ -211,6 +205,8 @@ lemma spiral_similarity_center {A B C D X : ℂ} {α β : ℝ}
         dist C V = dist X V → dist D V = dist X V →
         (∃ l : ℝ, V - X = l • (U - X)) →
         α = β ∧ X + α • (A - X) = C ∧ X + α • (B - X) = D ∧ D - C = α • (B - A)) := by
+  have hd : radialDet (A - X) (B - X) ≠ 0 := by
+    rwa [radialDet_eq_conj_mul_im]
   have ha : A - X ≠ 0 := by
     intro h
     apply hd
