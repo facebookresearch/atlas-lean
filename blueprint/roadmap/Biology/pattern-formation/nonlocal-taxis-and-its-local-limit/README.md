@@ -6,3 +6,10 @@ Nonlocal adhesion and chemotaxis models in which a gradient in the taxis flux is
 - [Local limit of nonlocal hapto- and chemotaxis systems](local-limit-of-nonlocal-taxis-systems.md)
 
 - [Density-suppressed motility aggregation](density-suppressed-motility-aggregation/README.md)
+- [Hybrid alignment–chemotaxis particle models](hybrid-alignment-chemotaxis-particle-models/README.md)
+- [Hydrodynamic limit of chemotactic zero-range processes](hydrodynamic-limit-of-chemotactic-zero-range-processes/README.md)
+- [Parabolic–elliptic limit of Keller–Segel](parabolic-elliptic-limit-of-keller-segel/README.md)
+- [Reconstruction of kinetic chemotaxis kernels](reconstruction-of-kinetic-chemotaxis-kernels/README.md)
+- [Nonlocal Fisher–KPP equation](nonlocal-fisher-kpp-equation/README.md)
+- [Bayesian inversion of kinetic chemotaxis](bayesian-inversion-of-kinetic-chemotaxis/README.md)
+- [Look-ahead chemotaxis of active Brownian ants](look-ahead-chemotaxis-of-active-brownian-ants/README.md)

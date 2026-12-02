@@ -41,6 +41,8 @@ public import MathlibExt.Combinatorics.Words.FibonacciSwitch
 public import MathlibExt.Combinatorics.Words.SubstitutionImageFrequency
 public import MathlibExt.Combinatorics.Words.FibonacciLetterPositions
 public import MathlibExt.Combinatorics.Words.LetterFrequencyEquivalences
+public import MathlibExt.Combinatorics.Words.FibonacciDeletion
+public import MathlibExt.Combinatorics.Words.ThueMorseRelativePosition
 
 /-!
 # Relative position in binary words (Coons–Ramsey–Strungaru)
@@ -147,27 +149,6 @@ public theorem_wanted isEquilibriousWord_iff_deletion_iterate_prepend (u : List 
     IsEquilibriousWord (u.map fun x => if x then 0 else 1) ↔
       ∀ w, BothLettersInfinite w → deletion^[k] (u ++ₛ w) = w
 
-open Filter in
-/-- **Upper and lower densities of a letter from its position function.** Let $w$ be an infinite
-binary word in which both letters occur infinitely often and let $\alpha$ be a letter. Write
-$\#_\alpha(m)$ for the number of occurrences of $\alpha$ among the first $m$ letters of $w$, and
-$p_\alpha(n)$ for the position (counted from $0$) of the $n$-th occurrence of $\alpha$. Then
-$\limsup_{m \to \infty} \#_\alpha(m)/m = \limsup_{n \to \infty} n/p_\alpha(n)$ and
-$\liminf_{m \to \infty} \#_\alpha(m)/m = \liminf_{n \to \infty} n/p_\alpha(n)$.
-
-Both sequences are bounded, so these are the classical upper and lower limits in $\mathbb{R}$.
-
-Source: Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in
-Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, Corollary 29
-(`jis-2025-25.1.5-cor-29`). -/
-public theorem_wanted limsup_liminf_letterCount_div {w : ℕ → Bool} (hw : BothLettersInfinite w)
-    (α : Bool) :
-    limsup (fun m : ℕ => (letterCount w α m : ℝ) / m) atTop =
-        limsup (fun n : ℕ => (n : ℝ) / letterPosition w α n) atTop ∧
-      liminf (fun m : ℕ => (letterCount w α m : ℝ) / m) atTop =
-        liminf (fun n : ℕ => (n : ℝ) / letterPosition w α n) atTop
-
-
 open Filter Topology in
 /-- **The frequency of $b$ from the growth of the relative position.** Let $w$ be an infinite
 binary word in which both letters $a$ and $b$ occur infinitely often, let $r$ be its relative
@@ -219,18 +200,6 @@ public theorem_wanted relativePosition_letterPosition_mean_values {w : ℕ → B
 
 
 
-/-- **Relative position of the deleted Fibonacci word.** Let $f = abaababaabaab\cdots$ be the
-Fibonacci word, the fixed point of $a \mapsto ab$, $b \mapsto a$. Let $D(f)$ be the word obtained
-from $f$ by deleting its first $b$ and then the first $a$ of the result, and for an infinite
-word $v$ over $\{a, b\}$ let $r_v(n) = p_b(n) - p_a(n)$, where $p_a(n)$ and $p_b(n)$ are the
-positions of the $n$-th $a$ and the $n$-th $b$ in $v$. Then $r_{D(f)}(n) = n + 1$ for every
-$n \ge 1$.
-
-Source: Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in
-Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, Theorem 43
-(`jis-2025-25.1.5-thm-43`). -/
-public theorem_wanted relativePosition_deletion_fibonacciWord (n : ℕ) (hn : 1 ≤ n) :
-    relativePosition (deletion (fun i => !fibInf i)) n = n + 1
 
 /-- **Relative position of iterated deletions of the Fibonacci word.** Let
 $f = abaababaabaab\cdots$ be the Fibonacci word, the fixed point of $a \mapsto ab$,
@@ -357,21 +326,6 @@ public theorem_wanted iccanobiF_fixed_points :
       ∀ n, 2 ≤ n → relativePosition ([true, false] ++ₛ f) n = n - 1 ∧
         relativePosition ([false, true] ++ₛ f) n = n - 1
 
-/-- **Relative positions of the Fibonacci word with an equilibrious word prepended.** Let
-$f = abaab\cdots$ be the infinite Fibonacci word with $0$ read as $a$ and $1$ as $b$, let $j \ge 0$,
-let $u$ be a finite word over $\{a, b\}$ of length $2j$ in which $a$ and $b$ occur equally often
-(an equilibrious word), and let $r$ be the relative position function of the concatenation $uf$.
-Then $r(n) = n - j$ for all $n > j$. If moreover $u = (ab)^j$, then $r(n) = 1$ for all
-$1 \le n \le j$.
-
-Source: Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in
-Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, Theorem 55
-(`jis-2025-25.1.5-thm-55`). -/
-public theorem_wanted relativePosition_prepend_equilibrious_fibonacci (u : List Bool) {j : ℕ}
-    (hu : u.length = 2 * j) (hequi : IsEquilibriousWord (u.map fun x => if x then 0 else 1)) :
-    (∀ n, j < n → relativePosition (u ++ₛ (fun i => !fibInf i)) n = n - j) ∧
-      (u = (List.replicate j [true, false]).flatten →
-        ∀ n, 1 ≤ n → n ≤ j → relativePosition (u ++ₛ (fun i => !fibInf i)) n = 1)
 
 /-- **Position identities for the extended Pisa substitution.** Let $k \ge 1$, $l \ge 0$ and
 $m \ge 1$ be natural numbers, let $\sigma$ be the substitution $a \mapsto a^k b a^l$,
@@ -619,19 +573,6 @@ public theorem_wanted primitive_asymptotically_linear_classification (ϱ : Bool 
             (!![(ϱ true).count true, (ϱ false).count true; (ϱ true).count false,
             (ϱ false).count false] : Matrix (Fin 2) (Fin 2) ℕ) 1 1].TFAE
 
-/-- **Characterization of the Thue–Morse word by its relative positions.** Let
-$w = \ell_0 \ell_1 \ell_2 \cdots$ be an infinite word over $\{a, b\}$ that starts with $a$ and in
-which both letters occur infinitely often, and let $r$ be its relative position function. Then
-$r(n) = 1$ when $\ell_{n-1} = a$ and $r(n) = -1$ when $\ell_{n-1} = b$, for all $n \ge 1$, if and
-only if $w$ is the Thue–Morse word $t = abbabaab\cdots$ (the Thue–Morse sequence with $0$ read as
-$a$ and $1$ as $b$).
-
-Source: Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in
-Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, Theorem 70
-(`jis-2025-25.1.5-thm-70`). -/
-public theorem_wanted relativePosition_self_coding_iff_thueMorse {w : ℕ → Bool}
-    (hw : BothLettersInfinite w) (h₀ : w 0 = true) :
-    (∀ n, 1 ≤ n → relativePosition w n = if w (n - 1) then 1 else -1) ↔ w = (fun i => !thueMorse i)
 
 /-- **Characterization of the Thue–Morse word among words starting with $abba$.** Let
 $w = \ell_0 \ell_1 \ell_2 \cdots$ be an infinite word over $\{a, b\}$ that begins with $abba$ and in

@@ -1,4 +1,4 @@
-# Random walks in independent random environments
+# IID random environments
 
 - [Almost-sure directional transience implies ballisticity](directional-transience-implies-ballisticity.md)
 - [A directional zero–one law under strict ellipticity](directional-zero-one.md)
