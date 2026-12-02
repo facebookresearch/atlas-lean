@@ -25,8 +25,9 @@ jets through order three at the two zonal ends. Values outside that neighborhood
 
 ## ii. Key results
 
-`wall_derivatives` gives the two tangential derivatives of a zero wall trace, including at the
-corners. `zonal_transport_eq_zero` integrates the actual zonal velocity across the channel.
+For a smooth extension, `wall_derivatives` proves that both tangential derivatives exist and
+vanish on a zero wall trace, including at the corners. `zonal_transport_eq_zero` integrates the
+zonal velocity across the channel.
 `energy` and `enstrophy` are integrals over the rectangle, not pointwise flux divergences.
 
 ## iii. Table of contents
@@ -103,19 +104,35 @@ potential vorticity, including its planetary contribution. -/
 def enstrophy (Lx Ly Ld β : ℝ) (ψ : Field) (t : ℝ) : ℝ :=
   (∫ x in 0..Lx, ∫ y in 0..Ly, (potentialVorticity Ld β ψ t x y) ^ 2) / 2
 
-/-- At either zero wall the time and zonal derivatives vanish, including at the zonal endpoints. -/
+/-- For a smooth extension with zero wall values, the ambient time and zonal derivatives exist
+and equal zero on both walls, including at the zonal endpoints. -/
 lemma wall_derivatives {I : Set ℝ} {Lx Ly : ℝ} {ψ : Field} (hI : IsOpen I) (hLx : 0 < Lx)
-    (hw : ZeroWalls I Lx Ly ψ) {t x y : ℝ} (ht : t ∈ I) (hx : x ∈ Icc 0 Lx)
-    (hy : y = 0 ∨ y = Ly) : dt ψ t x y = 0 ∧ dx ψ t x y = 0 := by
-  have wall (s : ℝ) (hs : s ∈ I) (z : ℝ) (hz : z ∈ Icc 0 Lx) : ψ s z y = 0 := by
+    (hLy : 0 ≤ Ly) (hs : SmoothNear I Lx Ly ψ) (hw : ZeroWalls I Lx Ly ψ)
+    {t x y : ℝ} (ht : t ∈ I) (hx : x ∈ Icc 0 Lx) (hy : y = 0 ∨ y = Ly) :
+    HasDerivAt (fun s ↦ ψ s x y) 0 t ∧ HasDerivAt (fun z ↦ ψ t z y) 0 x := by
+  have wall (s : ℝ) (hsI : s ∈ I) (z : ℝ) (hz : z ∈ Icc 0 Lx) : ψ s z y = 0 := by
     rcases hy with rfl | rfl
-    · exact (hw s hs z hz).1
-    · exact (hw s hs z hz).2
+    · exact (hw s hsI z hz).1
+    · exact (hw s hsI z hz).2
   constructor
   · exact ((hasDerivWithinAt_const t I (0 : ℝ)).congr_of_mem
-      (fun s hs ↦ wall s hs x hx) ht).deriv_eq_zero (hI.uniqueDiffOn t ht)
-  · exact ((hasDerivWithinAt_const x (Icc 0 Lx) (0 : ℝ)).congr_of_mem
-      (fun z hz ↦ wall t ht z hz) hx).deriv_eq_zero (uniqueDiffOn_Icc hLx x hx)
+      (fun s hsI ↦ wall s hsI x hx) ht).hasDerivAt (hI.mem_nhds ht)
+  · obtain ⟨U, hU, hsub, hreg⟩ := hs
+    have hyI : y ∈ Icc 0 Ly := by
+      rcases hy with rfl | rfl
+      · exact ⟨le_rfl, hLy⟩
+      · exact ⟨hLy, le_rfl⟩
+    have hpt : (t, x, y) ∈ U := hsub ⟨ht, hx, hyI⟩
+    have hdiff : DifferentiableAt ℝ (joint ψ) (t, x, y) :=
+      (hreg.contDiffAt (hU.mem_nhds hpt)).differentiableAt (by decide)
+    have hline : DifferentiableAt ℝ (fun z : ℝ ↦ (t, z, y)) x := by fun_prop
+    have hamb : DifferentiableAt ℝ (fun z ↦ ψ t z y) x := by
+      change DifferentiableAt ℝ ((joint ψ) ∘ fun z : ℝ ↦ (t, z, y)) x
+      exact hdiff.comp x hline
+    have hzero := (hasDerivWithinAt_const x (Icc 0 Lx) (0 : ℝ)).congr_of_mem
+      (fun z hz ↦ wall t ht z hz) hx
+    exact hamb.hasDerivAt.congr_deriv
+      ((uniqueDiffOn_Icc hLx x hx).eq_deriv _ hamb.hasDerivAt.hasDerivWithinAt hzero)
 
 /-- Net zonal transport across a fixed cross-section is zero: integrating `−ψ_y` gives the
 streamfunction on the lower wall minus its value on the upper wall. -/
