@@ -21,10 +21,9 @@ public import Mathlib.Data.Set.Finite.Basic
 
 V. Antimirov's partial derivatives, as T. Nipkow and D. Traytel present them (Section 4.2 of the
 paper cited below). For a Mathlib `RegularExpression α` over an alphabet with decidable equality,
-`r.pder a` is the finite set of partial derivatives of `r` with respect to the letter `a`. It
-refines the Brzozowski derivative `RegularExpression.deriv` by splitting its sums into sets:
-the union of the languages of the partial derivatives is the language of the derivative, which
-is the left quotient `Language.leftQuotient r.matches' [a]`. The sets of partial derivatives
+`r.pder a` is the finite set of partial derivatives of `r` with respect to the letter `a`. The
+union of their languages is the language of the Brzozowski derivative `RegularExpression.deriv`,
+which is the left quotient `Language.leftQuotient r.matches' [a]`. The sets of partial derivatives
 reached from `{r}` along words are finitely many, so they are the states of an automaton for
 `r.matches'`.
 
@@ -69,7 +68,7 @@ namespace RegularExpression
 variable {α : Type*}
 
 -- Mathlib's `RegularExpression` has no `DecidableEq` instance; partial derivatives are finsets,
--- which need one.
+-- which need one. An instance that Mathlib or CSLib provides later should replace this one.
 deriving instance DecidableEq for RegularExpression
 
 theorem matchEpsilon_iff : ∀ r : RegularExpression α, r.matchEpsilon ↔ [] ∈ r.matches'
@@ -96,9 +95,13 @@ $\mathrm{pder}_a(r \cdot s) = (\mathrm{pder}_a\,r \odot s) \cup \mathrm{pder}_a\
 $\mathrm{matchEpsilon}(r)$ and $\mathrm{pder}_a\,r \odot s$ otherwise; and
 $\mathrm{pder}_a(r^*) = \mathrm{pder}_a\,r \odot r^*$. Here
 $R \odot s = \{t \cdot s : t \in R\}$, and $\mathrm{matchEpsilon}(r)$ holds exactly when the
-empty word belongs to the language $L(r)$ of $r$. (T. Nipkow and D. Traytel, *Unified decision
-procedures for regular expression equivalence*, ITP 2014, LNCS 8558, Section 4.2, crediting
-V. Antimirov, *Theoretical Computer Science* 155 (1996).) -/
+empty word belongs to the language $L(r)$ of $r$.
+
+Source: T. Nipkow and D. Traytel, "Unified decision procedures for regular expression
+equivalence", Interactive Theorem Proving (ITP 2014), Lecture Notes in Computer Science 8558,
+Springer, 2014, Section 4.2 (the definition of pder), crediting V. Antimirov, "Partial
+derivatives of regular expressions and finite automaton constructions", Theoretical Computer
+Science 155 (1996). -/
 def pder : RegularExpression α → α → Finset (RegularExpression α)
   | 0, _ => ∅
   | 1, _ => ∅
@@ -149,14 +152,16 @@ theorem matches'_deriv (r : RegularExpression α) (a : α) :
   rw [Language.mem_leftQuotient, ← rmatch_iff_matches', ← rmatch_iff_matches']
   rfl
 
-/-- **Partial derivatives split the Brzozowski derivative.** For a regular expression $r$ over
-an alphabet with decidable equality and a letter $a$, the union of the languages of the partial
-derivatives of $r$ with respect to $a$ is the language of the Brzozowski derivative
-$\partial_a r$ of $r$ with respect to $a$:
-$\bigcup_{s \in \mathrm{pder}_a r} L(s) = L(\partial_a r)$. (T. Nipkow and D. Traytel, *Unified
-decision procedures for regular expression equivalence*, ITP 2014, LNCS 8558: it combines the
-characteristic properties of derivatives, Section 4.1, and of partial derivatives,
-Section 4.2.) -/
+/-- **Partial derivatives and the Brzozowski derivative have the same language.** For a regular
+expression $r$ over an alphabet with decidable equality and a letter $a$, the union of the
+languages of the partial derivatives of $r$ with respect to $a$ is the language of the Brzozowski
+derivative $\partial_a r$ of $r$ with respect to $a$:
+$\bigcup_{s \in \mathrm{pder}_a r} L(s) = L(\partial_a r)$.
+
+Source: T. Nipkow and D. Traytel, "Unified decision procedures for regular expression
+equivalence", Interactive Theorem Proving (ITP 2014), Lecture Notes in Computer Science 8558,
+Springer, 2014, Sections 4.1 and 4.2 (the characteristic properties of derivatives and of partial
+derivatives, which this combines). -/
 theorem iSup_matches'_pder (r : RegularExpression α) (a : α) :
     ⨆ s ∈ r.pder a, s.matches' = (r.deriv a).matches' := by
   ext x
@@ -199,9 +204,13 @@ theorem iSup_matches'_pder (r : RegularExpression α) (a : α) :
 alphabet with decidable equality and a letter $a$, the left quotient
 $a^{-1}L(r) = \{x : ax \in L(r)\}$ of the language of $r$ is the union of the languages of the
 partial derivatives of $r$ with respect to $a$:
-$a^{-1}L(r) = \bigcup_{s \in \mathrm{pder}_a r} L(s)$. (T. Nipkow and D. Traytel, *Unified
-decision procedures for regular expression equivalence*, ITP 2014, LNCS 8558, Section 4.2,
-crediting V. Antimirov.) -/
+$a^{-1}L(r) = \bigcup_{s \in \mathrm{pder}_a r} L(s)$.
+
+Source: T. Nipkow and D. Traytel, "Unified decision procedures for regular expression
+equivalence", Interactive Theorem Proving (ITP 2014), Lecture Notes in Computer Science 8558,
+Springer, 2014, Section 4.2 (the characteristic property of partial derivatives), crediting
+V. Antimirov, "Partial derivatives of regular expressions and finite automaton constructions",
+Theoretical Computer Science 155 (1996). -/
 theorem iSup_matches'_pder_eq_leftQuotient (r : RegularExpression α) (a : α) :
     ⨆ s ∈ r.pder a, s.matches' = r.matches'.leftQuotient [a] := by
   rw [iSup_matches'_pder, matches'_deriv]
@@ -290,10 +299,13 @@ private theorem foldl_biUnion_pder_subset (r : RegularExpression α) :
 alphabet $\alpha$ with decidable equality. Start from the set $\{r\}$ and read a word
 $w = a_1 \cdots a_n$ over $\alpha$ letter by letter, replacing the current finite set $R$ of
 regular expressions by $\bigcup_{s \in R} \mathrm{pder}_{a_i} s$ at the $i$-th letter. Over all
-words $w$ over $\alpha$, only finitely many sets are reached. (T. Nipkow and D. Traytel, *Unified
-decision procedures for regular expression equivalence*, ITP 2014, LNCS 8558, Section 4.2, the
-finiteness of the interpretation $P$; V. Antimirov, *Theoretical Computer Science* 155
-(1996).) -/
+words $w$ over $\alpha$, only finitely many sets are reached.
+
+Source: T. Nipkow and D. Traytel, "Unified decision procedures for regular expression
+equivalence", Interactive Theorem Proving (ITP 2014), Lecture Notes in Computer Science 8558,
+Springer, 2014, Section 4.2 (the finiteness of the interpretation P), crediting V. Antimirov,
+"Partial derivatives of regular expressions and finite automaton constructions", Theoretical
+Computer Science 155 (1996). -/
 theorem finite_range_foldl_biUnion_pder (r : RegularExpression α) :
     (Set.range fun w : List α ↦
       w.foldl (fun R a ↦ R.biUnion (·.pder a)) ({r} : Finset (RegularExpression α))).Finite := by
@@ -305,7 +317,7 @@ theorem finite_range_foldl_biUnion_pder (r : RegularExpression α) :
 
 private theorem mem_acceptsFrom_pder {S₀ : Set (RegularExpression α)} :
     ∀ (x : List α) (s : RegularExpression α),
-      x ∈ (⟨fun s a ↦ ↑(s.pder a), S₀, {s | s.matchEpsilon}⟩ :
+      x ∈ ({ step := fun s a ↦ ↑(s.pder a), start := S₀, accept := {s | s.matchEpsilon} } :
         NFA α (RegularExpression α)).acceptsFrom {s} ↔ x ∈ s.matches'
   | [], s => by
     rw [NFA.nil_mem_acceptsFrom]
@@ -329,11 +341,17 @@ $\mathrm{matchEpsilon}(s)$. Then $M$ accepts exactly the language $L(r)$ of $r$,
 finitely many states are reachable from $r$. The deterministic automaton that the subset
 construction gives from $M$, whose states are the sets of regular expressions over $\alpha$,
 also accepts exactly $L(r)$, and only finitely many of its states are reachable from its start
-state $\{r\}$. (T. Nipkow and D. Traytel, *Unified decision procedures for regular expression
-equivalence*, ITP 2014, LNCS 8558, Sections 4 and 4.2; V. Antimirov, *Theoretical Computer
-Science* 155 (1996).) -/
+state $\{r\}$.
+
+Source: T. Nipkow and D. Traytel, "Unified decision procedures for regular expression
+equivalence", Interactive Theorem Proving (ITP 2014), Lecture Notes in Computer Science 8558,
+Springer, 2014, Section 4 (partial derivatives as a nondeterministic automaton, or a
+deterministic one after the subset construction) and Section 4.2 (the interpretation P),
+crediting V. Antimirov, "Partial derivatives of regular expressions and finite automaton
+constructions", Theoretical Computer Science 155 (1996). -/
 theorem pder_automaton_accepts_and_finite (r : RegularExpression α) :
-    let M : NFA α (RegularExpression α) := ⟨fun s a ↦ ↑(s.pder a), {r}, {s | s.matchEpsilon}⟩
+    let M : NFA α (RegularExpression α) :=
+      { step := fun s a ↦ ↑(s.pder a), start := {r}, accept := {s | s.matchEpsilon} }
     M.accepts = r.matches' ∧ (⋃ w, M.eval w).Finite ∧
       M.toDFA.accepts = r.matches' ∧ (Set.range M.toDFA.eval).Finite := by
   intro M
