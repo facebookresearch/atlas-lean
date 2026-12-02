@@ -30,8 +30,11 @@ differ at locus `j` and `0` otherwise. Over the `M = n.choose 2` pairs, `V_D` is
 ## Main definition
 
 * `standardizedIndexOfAssociation x`: the standardized index of association
-  `I_A^S = (V_D / V_e - 1) / (l - 1)`, read with Lean's convention `t / 0 = 0`: it is
-  `-1 / (l - 1)` when `V_e = 0`, where the index is undefined, and `0` when `l = 1`.
+  `I_A^S = (V_D / V_e - 1) / (l - 1)`, read with Lean's convention `t / 0 = 0`. The index is
+  meant for `V_e > 0`; the formula gives `-1 / (l - 1)` when `V_e = 0`
+  (`standardizedIndexOfAssociation_of_expectedMismatchVariance_eq_zero`), as for every sample
+  with `n ≤ 1` (`expectedMismatchVariance_of_le_one`), and `0` when `l = 1`
+  (`standardizedIndexOfAssociation_of_fin_one`).
 
 ## Main results
 
@@ -204,13 +207,12 @@ standardized index of association is
 
 `I_A^S = (V_D / V_e - 1) / (l - 1)`.
 
-Here `V_D / V_e - 1` is the index of association `I_A` of Maynard Smith et al. (1993, Eq. 3),
-who write `h_j = 1 - ∑_i p_ij ^ 2` without the factor `n / (n - 1)`. The LIAN 3.7 documentation
-(§4.2.1) gives the formulas for `h_j` and `I_A^S` used here, dividing `I_A` by `l - 1` because it
-scales with `l - 1`, which it cites to Hudson (1994); LIAN 3.7's code divides by `M - 1` instead
-of `M` in `V_D` and leaves `V_e` unchanged. The index is meant for `n ≥ 2`, `l ≥ 2` and
-`V_e > 0`. With Lean's convention `t / 0 = 0` the formula gives `-1 / (l - 1)` when `V_e = 0`, as
-for every sample with `n ≤ 1`, and `0` when `l = 1`. -/
+The index is meant for `n ≥ 2`, `l ≥ 2` and `V_e > 0`; the divisions are read with Lean's
+convention `t / 0 = 0`. Here `V_D / V_e - 1` is the index of association `I_A` of Maynard Smith
+et al. (1993, Eq. 3), who write `h_j = 1 - ∑_i p_ij ^ 2` without the factor `n / (n - 1)`. The
+LIAN 3.7 documentation (§4.2.1) gives the formulas for `h_j` and `I_A^S` used here and divides
+`I_A` by `l - 1`, citing Hudson (1994) for its scaling with `l - 1`; LIAN 3.7's code divides by
+`M - 1` instead of `M` in `V_D` and leaves `V_e` unchanged. -/
 noncomputable def standardizedIndexOfAssociation (x : Fin n → Fin l → α) : ℝ :=
   (mismatchVariance x / expectedMismatchVariance x - 1) / (l - 1)
 
@@ -236,6 +238,7 @@ theorem mismatchCount_mk (x : Fin n → Fin l → α) {a b : Fin n} (h : ¬s(a, 
     mismatchCount x ⟨s(a, b), h⟩ = hammingDist (x a) (x b) :=
   rfl
 
+-- With at most one isolate every gene diversity, and so `V_e`, is `0`.
 theorem geneDiversity_of_le_one (x : Fin n → Fin l → α) (hn : n ≤ 1) (j : Fin l) :
     geneDiversity x j = 0 := by
   rw [geneDiversity]
@@ -245,6 +248,8 @@ theorem expectedMismatchVariance_of_le_one (x : Fin n → Fin l → α) (hn : n 
     expectedMismatchVariance x = 0 := by
   simp [expectedMismatchVariance, geneDiversity_of_le_one x hn]
 
+-- The values the formula gives, with `t / 0 = 0`, where the index is not meant to be used:
+-- `-1 / (l - 1)` when `V_e = 0`, and `0` at a single locus.
 theorem standardizedIndexOfAssociation_of_expectedMismatchVariance_eq_zero
     (x : Fin n → Fin l → α) (h : expectedMismatchVariance x = 0) :
     standardizedIndexOfAssociation x = -1 / (l - 1) := by
