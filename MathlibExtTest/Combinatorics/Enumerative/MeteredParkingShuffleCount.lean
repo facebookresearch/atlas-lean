@@ -62,4 +62,48 @@ example : (univ.filter fun π : Fin 2 → Fin 4 => IsParkingShuffle 2 4 4 π) =
 example : (univ.filter fun π : Fin 2 → Fin 4 => IsParkingShuffle 2 4 4 π).card = 8 :=
   isParkingShuffle_card (by decide) (by decide)
 
+-- Compute independently by checking thresholds on all words, with the head counted separately.
+private theorem fixed_head_card_thresholds (r n j : ℕ) :
+    (univ.filter fun f : Fin (r + 1) → Fin n =>
+      IsPartialParkingFunction (r + 1) n f ∧ (f 0).val + 1 = j).card =
+    (univ.filter fun f : Fin (r + 1) → Fin n =>
+      (∀ t : Fin n, (if t ≤ f 0 then 1 else 0) +
+        (univ.filter fun i => t ≤ Fin.tail f i).card ≤ n - t.val) ∧ (f 0).val + 1 = j).card := by
+  congr 1
+  ext f
+  have h := isPartialParkingFunction_cons_iff (f 0) (Fin.tail f)
+  rw [Fin.cons_self_tail] at h
+  simp only [mem_filter_univ, h]
+
+-- With three cars and four spots only the tail (4, 4) fails when the first entry is 2.
+example : (univ.filter fun f : Fin 3 → Fin 4 =>
+    IsPartialParkingFunction 3 4 f ∧ (f 0).val + 1 = 2).card = 15 := by
+  rw [fixed_head_card_thresholds 2]
+  decide
+
+-- Example 9 of the source: four of the sixteen tails fail when the first entry is 3.
+example : (univ.filter fun f : Fin 3 → Fin 4 =>
+    IsPartialParkingFunction 3 4 f ∧ (f 0).val + 1 = 3).card = 12 := by
+  rw [fixed_head_card_thresholds 2]
+  decide
+
+-- With one car, even the last preference always parks.
+example : (univ.filter fun f : Fin 1 → Fin 4 =>
+    IsPartialParkingFunction 1 4 f ∧ (f 0).val + 1 = 4).card = 1 := by
+  rw [fixed_head_card_thresholds 0]
+  decide
+
+-- The closed forms on either side of the threshold agree with the independent counts.
+example : (univ.filter fun f : Fin 3 → Fin 4 =>
+    IsPartialParkingFunction 3 4 f ∧ (f 0).val + 1 = 2).card = 15 := by
+  have h := parkingFunction_first_entry_card (m := 3) (n := 4) (j := 2)
+    (by decide) (by decide) (by decide)
+  exact h.trans (by decide)
+
+example : (univ.filter fun f : Fin 3 → Fin 4 =>
+    IsPartialParkingFunction 3 4 f ∧ (f 0).val + 1 = 3).card = 12 := by
+  have h := parkingFunction_first_entry_card (m := 3) (n := 4) (j := 3)
+    (by decide) (by decide) (by decide)
+  exact h.trans (by decide)
+
 end MetaMathlibExt

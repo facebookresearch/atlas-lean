@@ -44,6 +44,8 @@ have the parity of their indices on the summation interval and `-1 < v.re`.
   `p = q = id` of equation (38).
 * I. Gradshteyn and I. Ryzhik, *Table of Integrals, Series, and Products*, 7th edition,
   Elsevier, 2007, entry 3.621.5 (the beta integral credited in Adegoke's Lemma 1).
+* Adegoke, Theorem 17, second identity (p. 19): evaluating equation (44) at $x = 2$
+  corresponds to evaluating the Bernstein form (50) at $x = 1/2$ and multiplying by $2^n$.
 -/
 
 namespace MetaMathlibExt
@@ -269,15 +271,144 @@ private lemma sum_even_moments (t : ℂ) (f : ℕ → ℂ) (n : ℕ) :
       rw [hdiv, sum_range_succ _ (n / 2 + 1),
         show n + 1 = 2 * (n / 2 + 1) by omega, monomialMoment_even]
 
+private lemma moment_binomial_mul (t a b : ℂ) (p q : ℂ[X]) (n : ℕ) :
+    moment t ((C a * p + C b) ^ n * q) =
+      ∑ k ∈ range (n + 1),
+        (n.choose k : ℂ) * a ^ k * b ^ (n - k) * moment t (p ^ k * q) := by
+  rw [add_pow, sum_mul, map_sum]
+  refine sum_congr rfl fun k _ ↦ ?_
+  rw [mul_pow, ← map_pow, ← map_pow, ← Polynomial.C_eq_natCast,
+    show C (a ^ k) * p ^ k * C (b ^ (n - k)) * C (n.choose k : ℂ) * q =
+      C ((n.choose k : ℂ) * a ^ k * b ^ (n - k)) * (p ^ k * q) by simp only [map_mul]; ring,
+    moment_C_mul]
+
 private lemma moment_binomial (t a b : ℂ) (p : ℂ[X]) (n : ℕ) :
     moment t ((C a * p + C b) ^ n) =
       ∑ k ∈ range (n + 1), (n.choose k : ℂ) * a ^ k * b ^ (n - k) * moment t (p ^ k) := by
-  rw [add_pow, map_sum]
-  refine sum_congr rfl fun k _ ↦ ?_
-  rw [mul_pow, ← map_pow, ← map_pow, ← Polynomial.C_eq_natCast,
-    show C (a ^ k) * p ^ k * C (b ^ (n - k)) * C (n.choose k : ℂ) =
-      C ((n.choose k : ℂ) * a ^ k * b ^ (n - k)) * p ^ k by simp only [map_mul]; ring,
-    moment_C_mul]
+  simpa only [mul_one] using moment_binomial_mul t a b p 1 n
+
+/-- **Two-parameter generalization of Knuth's old sum.** For all natural numbers $m$ and $n$ and
+every real number $v > -1$,
+$$
+\sum_{k=0}^{n} \frac{(-1)^k \binom{n}{k}}{2^{k+m}} \binom{2k+2m+v}{(2k+2m+v)/2}
+\binom{k+m+v}{v/2}^{-1}
+$$
+equals, if $n$ is even,
+$$
+\sum_{k=0}^{\lfloor m/2 \rfloor} \frac{\binom{m}{2k}}{2^{n+2k}} \binom{2k+n}{(2k+n)/2}
+\binom{(2k+n+v)/2}{(2k+n)/2}^{-1}
+$$
+and, if $n$ is odd,
+$$
+-\sum_{k=1}^{\lfloor (m+1)/2 \rfloor} \frac{\binom{m}{2k-1}}{2^{n+2k-1}}
+\binom{2k+n-1}{(2k+n-1)/2} \binom{(2k+n-1+v)/2}{(2k+n-1)/2}^{-1}.
+$$
+Here $\binom{a}{b} = \Gamma(a+1)/(\Gamma(b+1)\,\Gamma(a-b+1))$ is the generalized binomial
+coefficient of complex arguments, which at natural arguments is the ordinary binomial coefficient.
+
+This is equation (14) of the source.
+
+Source: Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related
+Sums*, INTEGERS 26 (2026), Article A19, Theorem 2 (`integers-2026-A19-thm-2`). -/
+public theorem knuth_old_sum_gammaBinom_shift (m n : ℕ) (v : ℝ) (hv : -1 < v) :
+    ∑ k ∈ range (n + 1),
+        (-1 : ℂ) ^ k * (n.choose k : ℂ) / 2 ^ (k + m) *
+          gammaBinom (2 * k + 2 * m + v) ((2 * k + 2 * m + v) / 2) *
+          (gammaBinom (k + m + v) (v / 2))⁻¹ =
+      if Even n then
+        ∑ k ∈ range (m / 2 + 1),
+          (m.choose (2 * k) : ℂ) / 2 ^ (n + 2 * k) *
+            gammaBinom (2 * k + n) ((2 * k + n) / 2) *
+            (gammaBinom ((2 * k + n + v) / 2) ((2 * k + n) / 2))⁻¹
+      else
+        -∑ k ∈ Icc 1 ((m + 1) / 2),
+          (m.choose (2 * k - 1) : ℂ) / 2 ^ (n + 2 * k - 1) *
+            gammaBinom (2 * k + n - 1) ((2 * k + n - 1) / 2) *
+            (gammaBinom ((2 * k + n - 1 + v) / 2) ((2 * k + n - 1) / 2))⁻¹ := by
+  let t : ℂ := (v : ℂ) / 2
+  have ht : -(1 / 2 : ℝ) < t.re := by
+    dsimp [t]
+    rw [Complex.div_ofNat_re, Complex.ofReal_re]
+    linarith
+  have hv' : (v : ℂ) = 2 * t := by dsimp [t]; ring
+  -- The two binomial expansions use the bases `1 + X` and `X`, respectively.
+  have hpoly : ((C (-1) * (1 + X) + C 1) ^ n * (1 + X) ^ m : ℂ[X]) =
+      C ((-1 : ℂ) ^ n) * ((C 1 * X + C 1) ^ m * X ^ n) := by
+    rw [show (C (-1) * (1 + X) + C 1 : ℂ[X]) = C (-1) * X by simp [mul_add],
+      mul_pow, ← map_pow]
+    simp only [map_one, one_mul]
+    ring
+  have h := congrArg (moment t) hpoly
+  simp only [moment_binomial_mul, moment_C_mul, ← pow_add, moment_one_add_X_pow t ht,
+    moment_X_pow, one_pow, mul_one] at h
+  have hweight (d : ℕ) (hd : d % 2 = 0) :
+      monomialMoment t d = 1 / 2 ^ d * gammaBinom d ((d : ℂ) / 2) *
+        (gammaBinom (((d : ℂ) + 2 * t) / 2) ((d : ℂ) / 2))⁻¹ := by
+    obtain ⟨j, rfl⟩ : ∃ j, d = 2 * j := ⟨d / 2, by omega⟩
+    rw [monomialMoment_even, ← evenMoment_eq t ht j,
+      show ((↑(2 * j) : ℂ) / 2) = j by push_cast; ring, gammaBinom_natCast]
+    push_cast
+    rfl
+  rw [hv']
+  refine Eq.trans ?_ (h.trans ?_)
+  · refine sum_congr rfl fun k _ ↦ ?_
+    rw [show (2 * t) / 2 = t by ring, ← shiftedMoment_eq t ht (k + m)]
+    push_cast
+    rw [show 2 * ((k : ℂ) + m) + 2 * t = 2 * k + 2 * m + 2 * t by ring]
+    simp only [div_eq_mul_inv, one_mul]
+    ac_rfl
+  -- A monomial survives exactly when its degree `k + n` is even.
+  let s : Finset ℕ := (range (m + 1)).filter fun k ↦ k % 2 = n % 2
+  have hsum : (∑ k ∈ s, (m.choose k : ℂ) * monomialMoment t (k + n)) =
+      ∑ k ∈ range (m + 1), (m.choose k : ℂ) * monomialMoment t (k + n) := by
+    apply sum_subset (filter_subset _ _)
+    intro k hk hks
+    simp only [mem_filter, hk, true_and] at hks
+    rw [show k + n = 2 * ((k + n) / 2) + 1 by omega, monomialMoment_odd, mul_zero]
+  rw [← hsum]
+  by_cases hn : Even n
+  · have hn₂ : n % 2 = 0 := by obtain ⟨j, hj⟩ := hn; omega
+    rw [ite_eq_left hn, hn.neg_one_pow, one_mul]
+    symm
+    refine sum_bij (fun k _ ↦ 2 * k) ?_ ?_ ?_ ?_
+    · intro k hk
+      simp only [s, mem_filter, mem_range] at hk ⊢
+      omega
+    · intro i _ j _ hij
+      omega
+    · intro k hk
+      simp only [s, mem_filter, mem_range] at hk
+      exact ⟨k / 2, mem_range.mpr (by omega), by omega⟩
+    · intro k _
+      rw [hweight (2 * k + n) (by omega), Nat.add_comm n (2 * k)]
+      push_cast
+      simp only [div_eq_mul_inv, one_mul, mul_assoc]
+  · have hn₂ : n % 2 = 1 := by
+      by_contra! hne
+      exact hn ⟨n / 2, by omega⟩
+    have hn' : Odd n := ⟨n / 2, by omega⟩
+    rw [ite_eq_right hn, hn'.neg_one_pow, neg_one_mul]
+    congr 1
+    symm
+    refine sum_bij (fun k _ ↦ 2 * k - 1) ?_ ?_ ?_ ?_
+    · intro k hk
+      simp only [s, mem_filter, mem_range, mem_Icc] at hk ⊢
+      omega
+    · intro i hi j hj hij
+      simp only [mem_Icc] at hi hj
+      omega
+    · intro k hk
+      simp only [s, mem_filter, mem_range] at hk
+      exact ⟨(k + 1) / 2, mem_Icc.mpr ⟨by omega, by omega⟩, by omega⟩
+    · intro k hk
+      have hk₁ := (mem_Icc.mp hk).1
+      have hdeg : 2 * k - 1 + n = n + 2 * k - 1 := by omega
+      have hcast : (↑(n + 2 * k - 1) : ℂ) = 2 * (k : ℂ) + n - 1 := by
+        rw [Nat.cast_sub (by omega : 1 ≤ n + 2 * k)]
+        push_cast
+        ring
+      rw [hdeg, hweight (n + 2 * k - 1) (by omega), hcast]
+      simp only [div_eq_mul_inv, one_mul, mul_assoc]
 
 /-- **Generalized central binomial polynomial identity, Bernstein form.** Let $\binom{a}{b}$
 denote the generalized binomial coefficient $\Gamma(a+1)/(\Gamma(b+1)\Gamma(a-b+1))$. For every
@@ -374,6 +505,36 @@ public theorem sum_choose_two_mul_inv_gammaBinom (n : ℕ) (v : ℝ) (hv : -1 < 
   · intro k hk hkn
     have hlt : k < n := lt_of_le_of_ne (Nat.le_of_lt_succ (mem_range.mp hk)) hkn
     rw [zero_pow (Nat.sub_ne_zero_of_lt hlt), mul_zero]
+
+/-- **Binomial transform of generalized central binomial ratios.**
+Write $\binom{u}{w} = \Gamma(u+1)/(\Gamma(w+1)\Gamma(u-w+1))$ for the generalized binomial
+coefficient of complex $u$, $w$, which for natural $u$, $w$ is the ordinary binomial coefficient.
+For every natural number $n$ and every real $v > -1$,
+$$
+\sum_{k=0}^{n} \binom{n}{k} \frac{1}{2^k} \binom{2k+v}{(2k+v)/2} \binom{k+v}{v/2}^{-1}
+= \sum_{k=0}^{\lfloor n/2 \rfloor} \binom{n}{2k} \frac{2^n}{2^{4k}} \binom{2k}{k}
+\binom{(2k+v)/2}{k}^{-1}.
+$$
+
+Source: Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related
+Sums*, INTEGERS 26 (2026), Article A19, Theorem 17 (`integers-2026-A19-thm-17`). -/
+public theorem sum_choose_two_pow_gammaBinom (n : ℕ) (v : ℝ) (hv : -1 < v) :
+    ∑ k ∈ range (n + 1),
+        (n.choose k : ℂ) / 2 ^ k * gammaBinom (2 * k + v) ((2 * k + v) / 2) *
+          (gammaBinom (k + v) (v / 2))⁻¹ =
+      ∑ k ∈ range (n / 2 + 1),
+        (n.choose (2 * k) : ℂ) * 2 ^ n / 2 ^ (4 * k) * ((2 * k).choose k : ℂ) *
+          (gammaBinom ((2 * k + v) / 2) k)⁻¹ := by
+  have h := congrArg (fun z : ℂ => 2 ^ n * z) (knuth_poly_gammaBinom_mul_pow n v hv (1 / 2))
+  simp only [show (1 : ℂ) - 1 / 2 = 1 / 2 by norm_num, mul_sum] at h
+  refine (sum_congr rfl fun k hk => ?_).trans (h.trans (sum_congr rfl fun k _ => ?_))
+  · have hkn : k ≤ n := Nat.le_of_lt_succ (mem_range.mp hk)
+    rw [mul_assoc _ ((1 / 2 : ℂ) ^ k), ← pow_add, Nat.add_sub_cancel' hkn,
+      mul_left_comm _ _ ((1 / 2 : ℂ) ^ n), ← mul_pow,
+      show (2 : ℂ) * (1 / 2) = 1 by norm_num, one_pow, mul_one]
+  · rw [show 4 * k = 2 * k + 2 * k by omega, pow_add (2 : ℂ), div_pow, one_pow]
+    simp only [div_eq_mul_inv, one_mul, mul_inv_rev]
+    ac_rfl
 
 private noncomputable def simonsCoeff (n k : ℕ) : ℂ := (n.choose k : ℂ) * ((n + k).choose k : ℂ)
 
