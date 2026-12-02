@@ -12,7 +12,9 @@ public import Mathlib.Data.Nat.Choose.Basic
 public import MathlibExt.NumberTheory.BinomialModTwoRunLength
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Nat.Choose.Lucas
+import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
+import MathlibExt.NumberTheory.RunLengthTransformLinearRecurrence
 
 /-!
 # Run length transforms of two binomial parity sums
@@ -25,13 +27,16 @@ $(\ell+1)/2$ for odd $\ell$.
 
 The proof uses the binary digit criterion from Lucas's theorem and tracks the carries in
 $n+3k$ and $6k$ from the least significant end. At a zero digit the remaining counts factor
-through the initial carry state, so each run contributes independently.
+through the initial carry state, so each run contributes independently. In the reversed case,
+the six carry counts are compared with the order-four companion representation.
 
 ## References
 
 * Narad Rampersad and Max Wiebe, *Sums of Products of Binomial Coefficients Mod 2 and
   2-Regular Sequences*, INTEGERS 24 (2024), Article A73, pp. 1–17, Definition 1,
-  Section 2 (equations (3)–(4)), and Theorems 8 (p. 9) and 14 (p. 12).
+  Section 2 (equations (3)–(4)), and Theorems 1 (p. 5), 8 (p. 9), and 14 (p. 12).
+  Theorem 1 is used via `runLengthTransform_linearRecurrence_eq_linearRep` in
+  `MathlibExt.NumberTheory.RunLengthTransformLinearRecurrence`.
   https://math.colgate.edu/~integers/y73/y73.pdf
 * Édouard Lucas, *Théorie des fonctions numériques simplement périodiques*,
   American Journal of Mathematics 1 (1878), pp. 184–196, 197–240, 289–321.
@@ -205,47 +210,84 @@ private theorem alternatingWeight_add_four (i : ℕ) :
     show (i + 2) % 2 = i % 2 by omega]
   split <;> omega
 
--- The open run contributes S(c) when the digits end or a zero is read.
-private def alternatingRuns (bs : List ℕ) (c : ℕ) : ℤ :=
-  ((bitRunLengths bs c).map alternatingWeight).prod
+private def alternatingCoeffs (i : Fin 4) : ℤ :=
+  if (i : ℕ) = 1 then 2 else if (i : ℕ) = 3 then -1 else 0
 
-private theorem alternatingRuns_nil (c : ℕ) :
-    alternatingRuns [] c = alternatingWeight c := by
-  by_cases hc : c = 0 <;> simp [alternatingRuns, bitRunLengths, hc, alternatingWeight]
+private theorem alternatingWeight_recurrence (m : ℕ) (hm : 3 ≤ m) :
+    alternatingWeight (m + 1) =
+      ∑ i : Fin 4, alternatingCoeffs i * alternatingWeight (m - i) := by
+  have h := alternatingWeight_add_four (m - 3)
+  rw [show m - 3 + 4 = m + 1 by omega, show m - 3 + 2 = m - 1 by omega] at h
+  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero]
+  norm_num [alternatingCoeffs, Fin.val_succ, Fin.val_zero]
+  omega
 
-private theorem alternatingRuns_cons_zero (bs : List ℕ) (c : ℕ) :
-    alternatingRuns (0 :: bs) c = alternatingWeight c * alternatingRuns bs 0 := by
-  by_cases hc : c = 0 <;> simp [alternatingRuns, bitRunLengths, hc, alternatingWeight]
+open Matrix in
+private def alternatingMatrix (b : ℕ) : Matrix (Fin 4) (Fin 4) ℤ :=
+  if b = 0 then Matrix.of fun i j => if j = 0 then alternatingWeight i else 0
+  else Matrix.of fun i j =>
+    if (i : ℕ) < 3 then (if (j : ℕ) = i + 1 then 1 else 0) else alternatingCoeffs (Fin.rev j)
 
-private theorem alternatingRuns_cons_one (bs : List ℕ) (c : ℕ) :
-    alternatingRuns (1 :: bs) c = alternatingRuns bs (c + 1) := by
-  simp [alternatingRuns, bitRunLengths]
+-- The column stores the four weights following a run of c ones.
+private def alternatingColumn (c : ℕ) (i : Fin 4) : ℤ := alternatingWeight (c + i)
 
-private theorem alternatingRuns_add_four (bs : List ℕ) (c : ℕ) :
-    alternatingRuns bs (c + 4) = 2 * alternatingRuns bs (c + 2) - alternatingRuns bs c := by
-  induction bs generalizing c with
-  | nil => simpa only [alternatingRuns_nil] using alternatingWeight_add_four c
-  | cons b bs ih =>
-    by_cases hb : b = 1
-    · subst b
-      simpa only [alternatingRuns_cons_one, Nat.add_right_comm] using ih (c + 1)
-    · have hclose (i : ℕ) :
-          alternatingRuns (b :: bs) i = alternatingWeight i * alternatingRuns bs 0 := by
-        simpa only [alternatingRuns, bitRunLengths, hb, ite_false,
-          Nat.zero_ne_one] using alternatingRuns_cons_zero bs i
-      simp only [hclose, alternatingWeight_add_four]
-      ring
+open Matrix in
+private theorem alternatingMatrix_zero (c : ℕ) :
+    alternatingMatrix 0 *ᵥ alternatingColumn c = alternatingWeight c • alternatingColumn 0 := by
+  funext i
+  simp [alternatingMatrix, alternatingColumn, mulVec_apply_eq_sum, mul_comm]
 
--- The six carry counts are linear combinations of the four open-run weights.
-private theorem alternatingCounts_eq_runs (n : ℕ) :
+open Matrix in
+private theorem alternatingMatrix_one (c : ℕ) :
+    alternatingMatrix 1 *ᵥ alternatingColumn c = alternatingColumn (c + 1) := by
+  funext i
+  have h := alternatingWeight_add_four c
+  fin_cases i <;> norm_num [alternatingMatrix, alternatingColumn, mulVec_apply_eq_sum,
+    Fin.sum_univ_succ, alternatingCoeffs, Fin.rev, Nat.add_assoc]
+  omega
+
+open Matrix in
+private def alternatingValue (bs : List ℕ) (c : ℕ) : ℤ :=
+  (((bs.reverse.map alternatingMatrix).prod) *ᵥ alternatingColumn c) 0
+
+private theorem alternatingValue_nil (c : ℕ) : alternatingValue [] c = alternatingWeight c := by
+  simp [alternatingValue, alternatingColumn]
+
+open Matrix in
+private theorem alternatingValue_cons_zero (bs : List ℕ) (c : ℕ) :
+    alternatingValue (0 :: bs) c = alternatingWeight c * alternatingValue bs 0 := by
+  simp only [alternatingValue, List.reverse_cons, List.map_append, List.map_cons, List.map_nil,
+    List.prod_append, List.prod_cons, List.prod_nil, mul_one, ← mulVec_mulVec,
+    alternatingMatrix_zero, mulVec_smul, Pi.smul_apply, smul_eq_mul]
+
+open Matrix in
+private theorem alternatingValue_cons_one (bs : List ℕ) (c : ℕ) :
+    alternatingValue (1 :: bs) c = alternatingValue bs (c + 1) := by
+  simp only [alternatingValue, List.reverse_cons, List.map_append, List.map_cons, List.map_nil,
+    List.prod_append, List.prod_cons, List.prod_nil, mul_one, ← mulVec_mulVec,
+    alternatingMatrix_one]
+
+open Matrix in
+private theorem alternatingValue_add_four (bs : List ℕ) (c : ℕ) :
+    alternatingValue bs (c + 4) = 2 * alternatingValue bs (c + 2) - alternatingValue bs c := by
+  have hcol : alternatingColumn (c + 4) = (2 : ℤ) • alternatingColumn (c + 2) -
+      alternatingColumn c := by
+    funext i
+    simpa only [alternatingColumn, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, Nat.add_right_comm]
+      using alternatingWeight_add_four (c + i)
+  simp only [alternatingValue, hcol, mulVec_sub, mulVec_smul, Pi.sub_apply, Pi.smul_apply,
+    smul_eq_mul]
+
+-- The six carry counts are linear combinations of the four companion-matrix evaluations.
+private theorem alternatingCounts_eq_linearValue (n : ℕ) :
     alternatingCounts n =
-      let t := alternatingRuns (Nat.digits 2 n)
+      let t := alternatingValue (Nat.digits 2 n)
       (t 0, t 1, t 0, t 2 - t 0, 0, t 3 - t 1) := by
   induction n using Nat.strong_induction_on with
   | ind n ih =>
     by_cases hn : n = 0
     · subst n
-      simp only [Nat.digits_zero, alternatingRuns_nil]
+      simp only [Nat.digits_zero, alternatingValue_nil]
       decide
     let a := n % 2
     let m := n / 2
@@ -255,12 +297,13 @@ private theorem alternatingCounts_eq_runs (n : ℕ) :
     have hd : Nat.digits 2 n = a :: Nat.digits 2 m := Nat.digits_def' (by decide) (by omega)
     rw [hd, ← hn', alternatingCounts_step m a ha, ih m hm]
     rcases (show a = 0 ∨ a = 1 by omega) with h | h
-    · norm_num [h, alternatingRuns_cons_zero, alternatingWeight, Nat.even_iff]
+    · norm_num [h, alternatingValue_cons_zero, alternatingWeight, Nat.even_iff]
       omega
-    · simp only [h, ↓reduceIte, alternatingRuns_cons_one, Prod.mk.injEq]
-      norm_num [alternatingRuns_add_four]
+    · simp only [h, ↓reduceIte, alternatingValue_cons_one, Prod.mk.injEq]
+      norm_num [alternatingValue_add_four]
       omega
 
+open Matrix in
 /-- **Rampersad–Wiebe Theorem 14.** Let $T$ be the run length transform of the sequence $S$ with
 $S(i) = 1$ for even $i$ and $S(i) = (i + 1)/2$ for odd $i$, i.e. of $1, 1, 1, 2, 1, 3, 1, 4, \dots$.
 Then for every natural number $n$,
@@ -272,6 +315,15 @@ Sequences*, INTEGERS 24 (2024), Article A73, Theorem 14. -/
 public theorem runLengthTransform_choose_six_mul_alternating (n : ℕ) :
     ((∑ k ∈ Finset.range (n + 1), ((6 * k).choose (n + 3 * k) * n.choose k) % 2 : ℕ) : ℤ) =
       runLengthTransform (fun i => if Even i then 1 else (i / 2 + 1 : ℤ)) n := by
-  exact congrArg Prod.fst (alternatingCounts_eq_runs n)
+  change (alternatingCounts n).1 = runLengthTransform alternatingWeight n
+  rw [runLengthTransform_linearRecurrence_eq_linearRep 3 alternatingCoeffs alternatingWeight
+    (by decide) alternatingWeight_recurrence n]
+  have hcolumn : alternatingColumn 0 = (fun i : Fin 4 => alternatingWeight i) := by
+    funext i
+    simp [alternatingColumn]
+  have h := congrArg Prod.fst (alternatingCounts_eq_linearValue n)
+  change _ = alternatingValue (Nat.digits 2 n) 0 at h
+  unfold alternatingValue alternatingMatrix at h
+  simpa only [hcolumn, single_one_dotProduct] using h
 
 end MetaMathlibExt
