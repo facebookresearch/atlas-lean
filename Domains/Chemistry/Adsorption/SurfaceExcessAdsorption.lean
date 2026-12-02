@@ -67,8 +67,10 @@ the excess `σ` can have either sign. The formula itself takes arbitrary real ar
 noncomputable def absoluteAdsorbedAmount (σ c_g V_a : ℝ) : ℝ := σ + c_g * V_a
 
 /-- For arbitrary real `n, c_g, V_g, V_a`, absolute uptake equals `n - c_g * (V_g - V_a)`.
-When `0 ≤ c_g` and `0 ≤ V_a ≤ V_g`, the subtracted term counts bulk gas outside the adsorption
-space. No sign or containment hypotheses are needed for the identity. -/
+When the Gibbs dividing surface coincides with the adsorbing surface, the adsorption space lies
+inside the reference volume `V_g` (`0 ≤ V_a ≤ V_g`), and `0 ≤ c_g`, the term `c_g * (V_g - V_a)`
+counts the bulk gas outside the adsorption space. The identity itself needs none of these
+physical assumptions. -/
 theorem absoluteAdsorbedAmount_eq_sub (n c_g V_g V_a : ℝ) :
     absoluteAdsorbedAmount (surfaceExcessAmount n c_g V_g) c_g V_a = n - c_g * (V_g - V_a) := by
   change n - c_g * V_g + c_g * V_a = _
