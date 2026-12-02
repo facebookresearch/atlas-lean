@@ -16,7 +16,9 @@ With affinity `b = 2`, capacity `qₘ = 5`, and physical pressures `P ≥ 0`, th
 zero uptake at zero, half coverage at `P = 1 / 2`, and coverage `6 / 7` at `P = 3`. They check
 recovery of pressure `3` from that fraction, strict growth from pressure `1 / 2` to `3`, and
 pressure derivatives `2` and `10` at zero and `10 / 49` for loading at `3`. At `P = -1`, outside
-the physical domain, the total extension gives coverage `2`, not an occupied fraction.
+the physical domain, the total extension gives coverage `2`, not an occupied fraction. For `b = 2`
+the reciprocal-parameter bridge also recovers loading `30 / 7` at `P = 3` and zero coverage at
+the nonphysical pole `P = -1 / 2`. The bridge fails for `b = 0`, `P = 1`.
 -/
 
 @[expose] public section
@@ -59,5 +61,18 @@ private theorem slope_at_three : HasDerivAt (langmuirLoading 5 2) (10 / 49) 3 :=
 
 private theorem outside_physical_domain : langmuirCoverage 2 (-1) = 2 := by
   norm_num [langmuirCoverage]
+
+open MathlibExt.Biology.Dynamics.MichaelisMenten
+
+private theorem loading_via_reciprocal : langmuirLoading 5 2 3 = 30 / 7 := by
+  rw [langmuirLoading_eq_mmRate 5 (by norm_num : (2 : ℝ) ≠ 0)]
+  norm_num [mmRate]
+
+private theorem coverage_at_common_pole : langmuirCoverage 2 (-(1 / 2)) = 0 := by
+  rw [langmuirCoverage_eq_mmRate (by norm_num : (2 : ℝ) ≠ 0)]
+  norm_num [mmRate]
+
+private theorem zero_affinity_is_not_a_bridge : langmuirCoverage 0 1 ≠ mmRate 1 (1 / 0) 1 := by
+  norm_num [langmuirCoverage, mmRate]
 
 end Domains.Chemistry.Adsorption.LangmuirIsotherm
