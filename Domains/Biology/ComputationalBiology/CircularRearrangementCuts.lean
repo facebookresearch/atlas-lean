@@ -1252,7 +1252,7 @@ lemma transposition_of_cuts (i : ZMod n) {a b : ℕ} (ha : 0 < a) (hab : a < b) 
     rw [cuts_transposition _ h1 ha (by omega) (by omega) hf, add_sub_cancel_right,
       Nat.cast_sub (by omega : 1 ≤ a), show a + (b - a) - 1 = b - 1 by omega,
       Nat.cast_sub (by omega : 1 ≤ b), Nat.cast_one]
-    congr 2 <;> ring
+    congr 2 <;> ring_nf
   have hS4 : cuts T4.1 = {i, i + (a : ZMod n), i + (b : ZMod n)} := by
     rw [cuts_transposition _ h4 (by omega) ha (by omega) (by simp), add_sub_cancel_right,
       show n - b - 1 = n - b - 1 from rfl, natCast_sub_sub_one hb,
