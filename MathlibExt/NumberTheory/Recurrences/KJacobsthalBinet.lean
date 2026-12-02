@@ -10,10 +10,12 @@ module
 
 public import MathlibExt.NumberTheory.Recurrences.KJacobsthal
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import MathlibExt.NumberTheory.Recurrences.LucasBinetFormula
 import MathlibExt.NumberTheory.Recurrences.LucasCompanionSquare
+import MathlibExt.NumberTheory.Recurrences.LucasSequenceAddition
 
 /-!
 # Binet-type identities for k-Jacobsthal numbers
@@ -24,10 +26,14 @@ characteristic roots. The square identity holds over the integers. Unlike the so
 restriction to positive `k`, these formulas also hold at `k = 0`: the roots remain distinct
 and the positive root remains nonzero.
 
+For natural numbers `k`, `m`, and `n`, we also give the two addition formulas at `m + n` over
+`ℤ`, including `k = 0`. The first specializes Lucas sequence addition; for the companion
+formula, adding the two root-product identities cancels the mixed terms.
+
 ## References
 
 * Weerayuth Nilsrakoo and Achariya Nilsrakoo, *An Integral Representation of k-Jacobsthal and
-  k-Jacobsthal–Lucas Numbers*, INTEGERS 25 (2025), Article A74, pp. 1–15, Lemma 1 and
+  k-Jacobsthal–Lucas Numbers*, INTEGERS 25 (2025), Article A74, pp. 1–15, Lemmas 1 and 2 and
   equations (4) and (5) (p. 3). <https://math.colgate.edu/~integers/z74/z74.pdf>
 * D. Jhala, K. Sisodiya and G. P. S. Rathore, *On some identities for k-Jacobsthal numbers*,
   International Journal of Mathematical Analysis 7 (2013), no. 9–12, pp. 551–556,
@@ -37,8 +43,9 @@ and the positive root remains nonzero.
   pp. 489–494, Proposition 2.1 (the Binet formula for $j_{k,n}$).
   <https://doi.org/10.12988/ijma.2014.4249>
 * Ş. Uygun, *On the k-Jacobsthal Lucas Numbers of Arithmetic Indexes*, International Journal of
-  Contemporary Mathematical Sciences 11 (2016), no. 4, pp. 173–183, equation (2.9)
-  (the square identity, credited in Remark 1 of Nilsrakoo and Nilsrakoo).
+  Contemporary Mathematical Sciences 11 (2016), no. 4, pp. 173–183, equations (2.5) and (2.9)
+  (the first addition formula and the square identity, credited in Remark 1 of Nilsrakoo and
+  Nilsrakoo).
   <https://doi.org/10.12988/ijcms.2016.51263>
 * Benjamin Earp-Lynch, Simon Earp-Lynch, Omar Kihel and Puntani Pongsumpun, *Extension of the
   Equation $\sum_{j=1}^k j F_j^p = F_n^q$ to a Family of Lucas Sequences*, The Fibonacci
@@ -50,6 +57,8 @@ and the positive root remains nonzero.
   `MathlibExt.NumberTheory.Recurrences.KJacobsthal` and uses `lucas_binet_formulas_of_field`
   from `MathlibExt.NumberTheory.Recurrences.LucasBinetFormula`. For the square identity we
   specialize `lucasV_sq_eq` from `MathlibExt.NumberTheory.Recurrences.LucasCompanionSquare`.
+* For the first addition formula, we specialize `two_mul_lucasU_add` from
+  `MathlibExt.NumberTheory.Recurrences.LucasSequenceAddition`.
 -/
 
 namespace MetaMathlibExt
@@ -107,5 +116,44 @@ public theorem kJacobsthal_binet_identities (k n : ℕ) :
     rw [hp, hq] at hnorm
     rw [hnorm, pow_add]
     ring
+
+/-- **Addition formulas for k-Jacobsthal numbers.** Let $k$, $m$ and $n$ be natural numbers and
+let $J_{k,n} = U_n(k, -2)$ and $j_{k,n} = V_n(k, -2)$ be the $k$-Jacobsthal and
+$k$-Jacobsthal–Lucas numbers. Then $2J_{k,m+n} = J_{k,m} j_{k,n} + J_{k,n} j_{k,m}$ and
+$2j_{k,m+n} = j_{k,m} j_{k,n} + (k^2 + 8) J_{k,m} J_{k,n}$.
+
+Source: Weerayuth Nilsrakoo and Achariya Nilsrakoo, *An Integral Representation of k-Jacobsthal and
+k-Jacobsthal-Lucas Numbers*, INTEGERS 25 (2025), Article A74,
+Lemma 2 (`integers-2025-A74-lem-2`). -/
+public theorem kJacobsthal_add_formulas (k m n : ℕ) :
+    2 * lucasU (kJacobsthalParams k) (m + n) =
+        lucasU (kJacobsthalParams k) m * lucasV (kJacobsthalParams k) n +
+          lucasU (kJacobsthalParams k) n * lucasV (kJacobsthalParams k) m ∧
+      2 * lucasV (kJacobsthalParams k) (m + n) =
+        lucasV (kJacobsthalParams k) m * lucasV (kJacobsthalParams k) n +
+          ((k : ℤ) ^ 2 + 8) * lucasU (kJacobsthalParams k) m * lucasU (kJacobsthalParams k) n := by
+  constructor
+  · have h :=
+      MathlibExt.NumberTheory.Recurrences.KruchininPerminovaHadamardWanted.two_mul_lucasU_add
+        (kJacobsthalParams k) m n
+    simpa only [mul_comm (lucasV (kJacobsthalParams k) m)] using h
+  · let σ := ((k : ℝ) + Δ[k]) / 2
+    have hplus (i : ℕ) : jL[k, i] + Δ[k] * J[k, i] = 2 * σ ^ i :=
+      (kJacobsthal_binet_identities k i).1
+    have hminus (i : ℕ) : jL[k, i] - Δ[k] * J[k, i] = 2 * ((-2 : ℝ) / σ) ^ i := by
+      rw [(kJacobsthal_binet_identities k i).2.1, div_pow (-2 : ℝ) σ, mul_div_assoc]
+    have haddPlus : 2 * (jL[k, m + n] + Δ[k] * J[k, m + n]) =
+        (jL[k, m] + Δ[k] * J[k, m]) * (jL[k, n] + Δ[k] * J[k, n]) := by
+      simp only [hplus, pow_add]
+      ring
+    have haddMinus : 2 * (jL[k, m + n] - Δ[k] * J[k, m + n]) =
+        (jL[k, m] - Δ[k] * J[k, m]) * (jL[k, n] - Δ[k] * J[k, n]) := by
+      simp only [hminus, pow_add]
+      ring
+    have hsq : Δ[k] ^ 2 = (k : ℝ) ^ 2 + 8 := Real.sq_sqrt (by positivity)
+    have h : 2 * jL[k, m + n] = jL[k, m] * jL[k, n] + ((k : ℝ) ^ 2 + 8) * J[k, m] * J[k, n] := by
+      rw [← hsq]
+      linear_combination (haddPlus + haddMinus) / 2
+    exact_mod_cast h
 
 end MetaMathlibExt
