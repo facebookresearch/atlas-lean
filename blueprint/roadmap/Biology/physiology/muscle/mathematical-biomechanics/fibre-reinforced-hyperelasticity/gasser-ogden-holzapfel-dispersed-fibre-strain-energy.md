@@ -15,9 +15,14 @@ $$\overline\Psi = \tfrac{1}{2} c \bigl( \overline I_1 - 3 \bigr) + \sum_{i=1,2} 
 Here $c$ is the neo-Hookean parameter, $k_1 > 0$ is a stress-like and $k_2 > 0$ a dimensionless parameter, and
 $\overline E_i$ is a strain-like quantity for the mean direction of family $i$. Writing
 $\overline I_{4i} = \mathbf{a}_{0i} \cdot \overline{\mathbf{C}} \mathbf{a}_{0i}$, it equals
-$\overline E_i = \kappa \overline I_1 + (1 - 3\kappa) \overline I_{4i} - 1$. For $\kappa = 0$ the energy reduces to the
-model without dispersion. Fibres do not support compression: the anisotropic part $(1 - 3\kappa) \, \mathbf{a}_{0i} \otimes \mathbf{a}_{0i}$
+$\overline E_i = \kappa \overline I_1 + (1 - 3\kappa) \overline I_{4i} - 1$. Fibres do not support compression: the anisotropic part $(1 - 3\kappa) \, \mathbf{a}_{0i} \otimes \mathbf{a}_{0i}$
 contributes to $\mathbf{H}_i$ only when $\overline{\mathbf{C}} : (\mathbf{a}_{0i} \otimes \mathbf{a}_{0i}) > 1$.
+
+## Remarks
+
+These remarks are background from the source; they are not part of the definition.
+
+- For $\kappa = 0$ the energy reduces to the model without dispersion.
 
 ## Depends on
 

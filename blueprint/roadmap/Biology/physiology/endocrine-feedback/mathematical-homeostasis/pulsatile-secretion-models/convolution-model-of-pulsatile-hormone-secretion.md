@@ -18,7 +18,7 @@ The term $C(0)E(t)$ accounts for the hormone present at the first sample. With o
 
 ## Context
 
-Gaussian events are an approximation chosen for 10-minute sampling, at which brief secretory bursts appear as single elevated points. The parameters are estimated by weighted nonlinear least squares against data $Y_i$ with measurement errors $\mathrm{SEM}_i$. The linked page states the [fit measure and insertion index for AutoDecon](autodecon-pulse-detection-algorithm.md), not the full burst-selection algorithm.
+Gaussian events are an approximation chosen for 10-minute sampling, at which brief secretory bursts appear as single elevated points. The parameters are estimated by weighted nonlinear least squares against data $Y_i$ with measurement errors $\mathrm{SEM}_i$. The linked page states the [fit measure and insertion index for AutoDecon](fit-measure-and-insertion-index-for-autodecon.md), not the full burst-selection algorithm.
 
 ## Depends on
 

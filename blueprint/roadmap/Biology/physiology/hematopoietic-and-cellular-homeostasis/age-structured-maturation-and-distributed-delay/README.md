@@ -6,5 +6,5 @@ a connection using characteristics; no equivalence theorem between the two model
 Read the model restrictions before the two results.
 
 - [McKendrick maturation model with variable ageing rate](mckendrick-maturation-model-with-variable-ageing-rate.md)
-- [Positivity of the distributed delay equation with positive initial population](nonnegativity-of-the-state-dependent-distributed-delay-equation.md)
+- [Positivity of the distributed delay equation with positive initial population](positivity-of-the-distributed-delay-equation-with-positive-initial-population.md)
 - [Characteristic roots of the linearized distributed delay equation](characteristic-roots-of-the-linearized-distributed-delay-equation.md)

@@ -19,7 +19,13 @@ $$m_{NaP\infty}(V) = \bigl(1 + e^{(V - V_{mNaP})/k_{mNaP}}\bigr)^{-1}, \quad h_{
 
 with $V_{min} < V_{max}$, positive conductances, $\tau_{hNaPmax} > 0$ and nonzero slope parameters $k_{mNaP}$,
 $k_{hNaP}$, $k_{\tau hNaP}$ (these conditions, including the nonvanishing of the slopes, are page restrictions, needed for the displayed formulas to be defined; the source gives parameter values, not these conditions). Persistent-sodium activation is instantaneous;
-fast spiking currents are omitted. In the source the three leak reversal potentials are spread over
+fast spiking currents are omitted.
+
+## Remarks
+
+Background from the source, not part of the definition.
+
+In the source the three leak reversal potentials are spread over
 $[-63.5, -54.5]$ mV so that one neuron is intrinsically quiescent and two oscillate at different frequencies, and the
 common weight $w$ is varied.
 

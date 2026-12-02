@@ -31,10 +31,17 @@ with global-area, local-area and volume coefficients $k_a$, $k_d$, $k_v$. This p
 $V_0^{\mathrm{tot}}$ positive and $k_a$, $k_d$, $k_v$ and $k_b$ nonnegative (page restrictions).
 
 In the **stress-free** version of the model, each spring $i$ has its own reference length $l_0^i > 0$, equal to its length
-in the initial triangulation, its own maximum extension $l_m^i = l_0^i x_0$ for a common factor $x_0 > 1$ (the source takes
-$x_0 = 2.2$),
+in the initial triangulation, its own maximum extension $l_m^i = l_0^i x_0$ for a common factor $x_0 > 1$,
 and its own given constants $p^i > 0$ and $k_p^i > 0$; spring $i$ enters $V_{\mathrm{in\text{-}plane}}$ with $l_m^i$, $p^i$
-and $k_p^i$ in place of $l_m$, $p$ and $k_p$. The source computes these constants "individually for each spring based on
+and $k_p^i$ in place of $l_m$, $p$ and $k_p$.
+
+## Remarks
+
+Background from the source, not part of the definition.
+
+The source takes $x_0 = 2.2$.
+
+The source computes these constants "individually for each spring based on
 Eq. 6 and a given $\mu_0$", and asserts that each spring is then at equilibrium at $l_0^i$. This page does not state
 that procedure or that equilibrium: Eq. (6) is written with $x_0 = l_0 / l_m < 1$, while the stress-free
 paragraph uses $l_m^i = l_0^i \times x_0$ with $x_0 = 2.2$, and the source does not state how the two senses of $x_0$

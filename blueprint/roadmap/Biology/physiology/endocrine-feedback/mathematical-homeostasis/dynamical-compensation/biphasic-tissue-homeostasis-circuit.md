@@ -1,19 +1,31 @@
 # Biphasic tissue-homeostasis circuit
 
-In a tissue-homeostasis circuit, a cell mass $Z$ adjusts its growth rate to an input $y$ that the cells themselves control. In the biphasic instance below, net growth is negative at low and high $y$ and positive in between. From simulations of these instances, the source argues that such control eliminates mutants that misread $y$ strongly, while mutants with a mild misreading can still have a growth advantage; no general result of this kind is stated here.
+In a tissue-homeostasis circuit, a cell mass $Z$ adjusts its growth rate to an input $y$ that the cells themselves control.
 
 **Definition.** A *tissue-homeostasis circuit* is the system
 
 $$\dot Z=Z\bigl(\lambda_+(y)-\lambda_-(y)\bigr)=Z\,\lambda(y),\qquad \dot y=\mu\,(M-Zy),$$
 
-where $Z\ge0$ is the cell mass, $y>0$ the input, $\lambda_+$ and $\lambda_-$ the $y$-dependent proliferation and removal rates, and $M,\mu>0$ constants. Here the cells increase the removal of $y$, so steady states with $Z>0$ satisfy $\lambda(y_{st})=0$ and $Z_{st}y_{st}=M$. In its Figure 1 simulations the source uses two instances:
+where $Z\ge0$ is the cell mass, $y>0$ the input, $\lambda_+$ and $\lambda_-$ the $y$-dependent proliferation and removal rates, and $M,\mu>0$ constants. In its Figure 1 simulations the source uses two instances:
 
-- *monophasic*: $\lambda_+(y)=y/10$ and $\lambda_-(y)=0.5$, so $\lambda$ is increasing in $y$;
-- *biphasic*: $\lambda_+(y)=\dfrac{4.8}{1+(7/y)^5}$ and $\lambda_-(y)=\dfrac{6}{1+(8/y)^5}+0.1$, with $\lambda$ negative at low and high $y$ and positive in between; the source states that this biphasic curve crosses zero twice, with the stable steady state at $y=y_{ST}$ and an unstable fixed point at $y_{UST}>y_{ST}$;
+- *monophasic*: $\lambda_+(y)=y/10$ and $\lambda_-(y)=0.5$;
+- *biphasic*: $\lambda_+(y)=\dfrac{4.8}{1+(7/y)^5}$ and $\lambda_-(y)=\dfrac{6}{1+(8/y)^5}+0.1$;
 
 with $M=25$ and $\mu=0.25$. Solutions start with $Z(0)\ge0$ and $y(0)>0$. A *sensing mutant* with a $k$-fold misreading of $y$, $k>0$, is a second population with
 
 $$\dot Z_{mut}=Z_{mut}\,\lambda(ky),\qquad \dot y=\mu\bigl(M-(Z+Z_{mut})y\bigr).$$
+
+## Remarks
+
+Background from the source, not part of the definition.
+
+In the biphasic instance, net growth is negative at low and high $y$ and positive in between. From simulations of these instances, the source argues that such control eliminates mutants that misread $y$ strongly, while mutants with a mild misreading can still have a growth advantage; no general result of this kind is stated here.
+
+Here the cells increase the removal of $y$, so steady states with $Z>0$ satisfy $\lambda(y_{st})=0$ and $Z_{st}y_{st}=M$.
+
+In the monophasic instance $\lambda$ is increasing in $y$.
+
+In the biphasic instance $\lambda$ is negative at low and high $y$ and positive in between; the source states that this biphasic curve crosses zero twice, with the stable steady state at $y=y_{ST}$ and an unstable fixed point at $y_{UST}>y_{ST}$.
 
 ## Context
 

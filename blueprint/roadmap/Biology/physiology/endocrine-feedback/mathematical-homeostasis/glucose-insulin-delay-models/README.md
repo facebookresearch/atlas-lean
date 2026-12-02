@@ -5,5 +5,6 @@ Models of the glucose–insulin feedback loop with explicit delays, in insulin s
 - [Discrete single-delay model of the intravenous glucose tolerance test](discrete-single-delay-model-of-the-ivgtt.md)
 - [Delay-dependent global stability of the single-delay glucose–insulin model](delay-dependent-global-stability-of-the-single-delay-model.md)
 - [Two-delay glucose–insulin model](two-delay-glucose-insulin-model.md)
+- [Unique positive steady state of the two-delay glucose–insulin model](unique-positive-steady-state-of-the-two-delay-model.md)
 - [Delay-independent stability of the two-delay glucose–insulin model](delay-independent-stability-of-the-two-delay-model.md)
 - [One-compartment delay model of glucose–insulin interaction](one-compartment-delay-model-of-glucose-insulin-interaction.md)

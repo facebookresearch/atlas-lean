@@ -2,15 +2,21 @@
 
 Let $G = (-\infty, 0^-] \cup [0^+, +\infty)$, the real line with the origin doubled into two distinct points $0^-$ and $0^+$ (the two sides of a barrier), and fix a permeability parameter $\kappa > 0$.
 
-**Definition (Lejay 2016, Definition 1).** The *snapping out Brownian motion* (SNOB) is the strong Markov process on $G$ obtained by the piecing-out procedure from elastic Brownian motion on a half-line: started at $x \in G$, it moves as a Brownian motion reflected at the barrier on the side of $x$, with $L_t$ its symmetric local time at the barrier (the normalization of the source's Section 2, in which elastic Brownian motion with parameter $\kappa$ is reflected Brownian motion killed when $L_t$ exceeds an independent exponential random variable with parameter $\kappa$); at the successive times when $L_t$ exceeds $u_k$, where $u_0 = 0$ and the increments $u_k - u_{k-1}$ are independent exponential random variables with parameter $\kappa$, it is reborn at $0^+$ or $0^-$ with probability $\tfrac12$ each. Equivalently its sign changes when $L_t$ exceeds $s_k$, with $s_0 = 0$ and independent increments $s_k - s_{k-1} \sim \mathrm{Exp}(\kappa/2)$. Its modulus $|X|$ is a reflected Brownian motion.
+**Definition (Lejay 2016, Definition 1).** The *snapping out Brownian motion* (SNOB) is the strong Markov process on $G$ obtained by the piecing-out procedure from elastic Brownian motion on a half-line: started at $x \in G$, it moves as a Brownian motion reflected at the barrier on the side of $x$, with $L_t$ its symmetric local time at the barrier (the normalization of the source's Section 2, in which elastic Brownian motion with parameter $\kappa$ is reflected Brownian motion killed when $L_t$ exceeds an independent exponential random variable with parameter $\kappa$); at the successive times when $L_t$ exceeds $u_k$, where $u_0 = 0$ and the increments $u_k - u_{k-1}$ are independent exponential random variables with parameter $\kappa$, it is reborn at $0^+$ or $0^-$ with probability $\tfrac12$ each.
+
+The parameter $\kappa$ is that of the source's Definition 1 and Proposition 1. The source's introductory description (its p. 3) states the rebirth threshold with parameter $2\kappa$ and the sign-change threshold with parameter $\kappa$; this page follows Definition 1.
+
+## Remarks
+
+Background from the source, not part of the definition.
+
+Equivalently its sign changes when $L_t$ exceeds $s_k$, with $s_0 = 0$ and independent increments $s_k - s_{k-1} \sim \mathrm{Exp}(\kappa/2)$. Its modulus $|X|$ is a reflected Brownian motion.
 
 **Characterization (Lejay 2016, Proposition 1).** The resolvent $(G_\alpha)_{\alpha > 0}$ of the SNOB solves, for every bounded continuous $f$ on $G$ vanishing at infinity,
 
 $$\left(\alpha - \tfrac12\Delta\right)G_\alpha f = f \ \text{on } G, \qquad \nabla G_\alpha f(0^+) = \nabla G_\alpha f(0^-), \qquad \frac{\kappa}{2}\bigl(G_\alpha f(0^+) - G_\alpha f(0^-)\bigr) = \nabla G_\alpha f(0),$$
 
 so the process represents diffusion across a semi-permeable barrier: the flux is continuous and the jump of the density is proportional to the flux.
-
-The parameter $\kappa$ is that of the source's Definition 1 and Proposition 1. The source's introductory description (its p. 3) states the rebirth threshold with parameter $2\kappa$ and the sign-change threshold with parameter $\kappa$; this page follows Definition 1.
 
 ## Context
 

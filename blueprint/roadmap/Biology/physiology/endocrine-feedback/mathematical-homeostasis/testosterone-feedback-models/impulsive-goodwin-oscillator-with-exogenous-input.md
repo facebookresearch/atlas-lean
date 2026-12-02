@@ -14,7 +14,7 @@ with firing times and weights
 
 $$t_{k+1}=t_k+\Phi\bigl(Cx(t_k^-)\bigr),\qquad \lambda_k=F\bigl(Cx(t_k^-)\bigr),$$
 
-where the frequency modulation function $\Phi$ and the amplitude modulation function $F$, taken here as functions on $\mathbb R$, are continuous, strictly positive and bounded above and below, with $\Phi$ monotonically increasing and $F$ monotonically decreasing. The states are non-negative concentrations, a solution is determined by $x(t_0)$ and $t_0$, and with $\beta\equiv0$ the model is the autonomous impulsive Goodwin oscillator.
+where the frequency modulation function $\Phi$ and the amplitude modulation function $F$, taken here as functions on $\mathbb R$, are continuous, strictly positive and bounded above and below, with $\Phi$ monotonically increasing and $F$ monotonically decreasing. The states, which are concentrations, are taken in $\mathbb R_+$, as in the source; that solutions remain there is not asserted. A solution is determined by $x(t_0)$ and $t_0$, and with $\beta\equiv0$ the model is the autonomous impulsive Goodwin oscillator.
 
 ## Context
 

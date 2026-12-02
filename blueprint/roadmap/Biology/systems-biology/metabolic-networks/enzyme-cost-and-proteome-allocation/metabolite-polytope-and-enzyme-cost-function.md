@@ -31,7 +31,7 @@ None.
 
 *Faces.* The source calls the faces from the bounds $x^{\min},x^{\max}$ P-faces and those where some reaction is at equilibrium, $\Theta_l=0$, E-faces.
 
-*Printed sign.* The page follows the source's condition $\Theta_l\,v_l>0$ and does not adopt the sign identity printed after it in the source's Materials and Methods.
+*Printed sign.* The source writes the condition $\Theta_l\,v_l>0$ and continues "and thus $\operatorname{sign}(v_l)=\operatorname{sign}(\Delta_rG'^{\circ}_l/RT+\sum_in_{il}x_i)$"; since $\Theta_l$ is minus that bracket, the page keeps $\Theta_l\,v_l>0$ and does not adopt the printed identity.
 
 *Convexity.* The source's convexity result for $q(\cdot,v)$, proved in its supporting text, is not part of this page. A convexity statement for convenience-type rate laws appears on the [specific-flux page](../specific-flux-optimization-by-enzyme-expression-control/specific-flux-maximization-as-enzyme-cost-minimization-over-metabolites.md), from another source.
 

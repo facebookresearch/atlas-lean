@@ -16,7 +16,7 @@ objective functional is
 
 $$\int_{t_0}^{t_f} \Bigl( \sum_{m=1}^{M} e_m^2 + w \sum_{k=1}^{K} e_{\mathrm{T}k}^2 \Bigr) \, dt$$
 
-for a weight $w > 0$ that penalizes the ideal actuators (the source takes $w = 1000$).
+for a weight $w > 0$ that penalizes the ideal actuators.
 
 Each muscle has first-order activation dynamics from $e$ to its activation $a$ and Hill-type contraction dynamics. The
 activation law, the force curves $f_{\mathrm{t}}$, $f_{\mathrm{act}}$, $f_{\mathrm{v}}$, $f_{\mathrm{pas}}$ and the functions $f_1, \dots, f_4$
@@ -48,13 +48,17 @@ The contraction dynamics can be imposed in four ways:
     $d\tilde l_{\mathrm{M}}/dt = (v_{\mathrm{M}}^{\max} / l_{\mathrm{M}}^0) \, u_{\mathrm{v}}$, with the path constraint
     $f_4(a, \tilde l_{\mathrm{M}}, u_{\mathrm{v}}) = 0$.
 
-Among the source's bounds are $0.01 \le a \le 1$ in every formulation,
-$0.4 \le \tilde l_{\mathrm{M}} \le 1.6$ for normalized fiber length and
-$-50 \le u_{\mathrm{F}} \le 50$, $-1 \le u_{\mathrm{v}} \le 1$ for the extra controls.
-The source states that evaluating $f_1$ and $f_2$ requires dividing by muscle activation.
-The source takes $T_{\max} = 150$ Nm and $s_{\mathrm{F}} = 10$.
 Only the displayed objective and constraint operators are defined here, not the full state-bounded feasible set,
 the existence of an optimum or a comparison of the four formulations.
+
+## Remarks
+
+These remarks are background from the source; they are not part of the definition.
+
+- The source takes $w = 1000$, $T_{\max} = 150$ Nm and $s_{\mathrm{F}} = 10$.
+- Among the source's bounds are $0.01 \le a \le 1$ in every formulation, $0.4 \le \tilde l_{\mathrm{M}} \le 1.6$ for normalized fiber
+  length, and $-50 \le u_{\mathrm{F}} \le 50$, $-1 \le u_{\mathrm{v}} \le 1$ for the extra controls.
+- The source states that evaluating $f_1$ and $f_2$ requires dividing by muscle activation.
 
 ## Depends on
 

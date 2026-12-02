@@ -11,13 +11,18 @@ Here $\gamma_f = \xi_f$ is the cellular shortening along the fibre. The other tw
 
 $$\gamma_n = \kappa \, \xi_f, \qquad \gamma_s = \frac{1}{(1 + \gamma_f)(1 + \gamma_n)} - 1,$$
 
-where $\kappa > 0$ is a constant linking the cellular shortening to the macroscopic cross-fibre active strain. The formula
-for $\gamma_s$ follows from the volume-conservation condition $\det \mathbf{F}_A = 1$. On this page
+where $\kappa > 0$ is a constant linking the cellular shortening to the macroscopic cross-fibre active strain. On this page
 $(1 + \gamma_f)(1 + \gamma_n) > 0$.
+
+## Remarks
+
+These remarks are background from the source; they are not part of the definition.
 
 The model is motivated by measurements in which cross-fibre shortening in the left ventricular wall exceeds fibre
 shortening, and by the hypothesis that layers of cardiomyocytes, held in an inextensible collagen network, slide over one
 another during contraction. The source takes $\kappa$ constant, with value $4$.
+
+The formula for $\gamma_s$ follows from the volume-conservation condition $\det \mathbf{F}_A = 1$.
 
 ## Depends on
 

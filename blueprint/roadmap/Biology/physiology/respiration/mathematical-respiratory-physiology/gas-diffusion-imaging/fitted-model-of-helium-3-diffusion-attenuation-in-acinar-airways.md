@@ -7,13 +7,12 @@ gradient, the diffusion-attenuated signal at diffusion weighting $b \ge 0$ is
 $$S(b; \alpha) = S_0 \exp\bigl[-b\, D(\alpha)\bigr], \qquad D(\alpha) = D_L \cos^2\alpha + D_T \sin^2\alpha ,$$
 
 with longitudinal and transverse diffusion coefficients $D_L$ and $D_T$ and signal $S_0 > 0$ without diffusion weighting.
-For a voxel containing airways whose orientations are uniformly distributed, the signal is the orientation average of
-$S(b; \alpha)$, which for $b > 0$ and $D_{AN} = D_L - D_T > 0$ equals, by the
-[closed form of the orientation-averaged signal](closed-form-and-limits-of-the-orientation-averaged-helium-3-signal.md),
+For a voxel containing airways whose orientations are uniformly distributed on the sphere, the signal is the
+[orientation average](anisotropic-diffusion-model-of-the-helium-3-signal-in-acinar-airways.md)
 
-$$S(b) = S_0\, e^{-b D_T} \left(\frac{\pi}{4 b D_{AN}}\right)^{1/2} \Phi\bigl[(b D_{AN})^{1/2}\bigr],$$
+$$S(b)=\int_0^\pi S(b;\alpha)\,\frac{\sin\alpha}{2}\,d\alpha .$$
 
-where $\Phi = 1 - \operatorname{erfc}$ is the error function. The **fitted model** prescribes the dependence on $b$ and on the geometry:
+The **fitted model** prescribes the dependence on $b$ and on the geometry:
 
 $$D_L = D_{L0}\,(1 - \beta_L\, b\, D_{L0}), \qquad D_T = D_{T0}\,(1 + \beta_T\, b\, D_{T0}),$$
 
@@ -27,6 +26,18 @@ lengths. The coefficient $\beta_L$ is $\beta_L = (R/L^{(1)}_{diff})^2\, g(r/R)$,
 input of the model stated here: the source fits $g$ to its simulations but prints the fitted expression with two
 different exponents (see Sources), so this page takes $g$ as given.
 
+## Remarks
+
+Background from the source, not part of the definition.
+
+For $b > 0$ and $D_{AN} = D_L - D_T > 0$ this average equals, by the
+[closed form of the orientation-averaged signal](closed-form-and-limits-of-the-orientation-averaged-helium-3-signal.md),
+
+$$S(b) = S_0\, e^{-b D_T} \left(\frac{\pi}{4 b D_{AN}}\right)^{1/2} \Phi\bigl[(b D_{AN})^{1/2}\bigr],$$
+
+where $\Phi = 1 - \operatorname{erfc}$ is the error function (see the
+[complementary error function](<../../../../../Analysis/partial-differential-equations/heat-equation/fick-diffusion/erfc.md>)).
+
 The source reports an average accuracy of about 1–3% for its own Monte Carlo fit within the range
 $R/L^{(1)}_{diff} < 0.7$ and $r/R > 0.4$. That numerical report concerns the source's fitted $g$, not an arbitrary input
 function in the family defined here, and is not a guarantee about real lungs.
@@ -34,10 +45,7 @@ function in the family defined here, and is not a guarantee about real lungs.
 ## Depends on
 
 - [Anisotropic diffusion model of the helium-3 signal in acinar airways](anisotropic-diffusion-model-of-the-helium-3-signal-in-acinar-airways.md),
-  the earlier model that this one extends
-- [Closed form and small-b limit of the orientation-averaged helium-3 signal](closed-form-and-limits-of-the-orientation-averaged-helium-3-signal.md),
-  for the closed form of the voxel signal
-- [Complementary error function](<../../../../../Analysis/partial-differential-equations/heat-equation/fick-diffusion/erfc.md>), for the error function in the statement
+  for the orientation-average signal integral
 
 ## Proof depends on
 

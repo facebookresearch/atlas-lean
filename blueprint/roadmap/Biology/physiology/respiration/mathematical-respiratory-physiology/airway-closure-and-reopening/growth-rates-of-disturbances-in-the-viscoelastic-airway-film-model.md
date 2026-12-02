@@ -1,8 +1,7 @@
 # Linear growth rate of disturbances in the viscoelastic airway film model
 
 Let $We > 0$ (the Weissenberg number), $\mu_s \in [0, 1]$ (the solvent viscosity fraction; both ranges are page restrictions)
-and $\lambda_2 = We\, \mu_s$ (the retardation parameter), so that $\lambda_2 > 0$ exactly when $\mu_s > 0$, and for a wave number $k > 0$ write $s(k) = k^2 (1 - k^2)$. The source derives, from its lubrication
-equations for a thin Jeffreys viscoelastic liquid layer lining a rigid tube around a passive air core, the dispersion relation
+and $\lambda_2 = We\, \mu_s$ (the retardation parameter), so that $\lambda_2 > 0$ exactly when $\mu_s > 0$, and for a wave number $k > 0$ write $s(k) = k^2 (1 - k^2)$. Consider the dispersion relation
 
 $$3\lambda_2\, g^2 + \bigl(3 - s(k)\, We\bigr)\, g - s(k) = 0$$
 
@@ -17,6 +16,11 @@ $\mu_s = 0$ and hence $\lambda_2 = 0$, the linear growth rate is
 $$g(k) = \frac{s(k)}{3 - We\, s(k)},$$
 
 defined at every $k > 0$ with $3 - We\, s(k) \ne 0$ (page restriction).
+
+## Remarks
+
+Background from the source, not part of the definition. The source derives the dispersion relation from its
+lubrication equations for a thin Jeffreys viscoelastic liquid layer lining a rigid tube around a passive air core.
 
 ## Depends on
 

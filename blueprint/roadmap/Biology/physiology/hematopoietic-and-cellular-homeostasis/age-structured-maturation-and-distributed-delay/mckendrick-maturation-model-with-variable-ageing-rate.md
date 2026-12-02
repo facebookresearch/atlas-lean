@@ -14,8 +14,7 @@ $$\partial_t n(t, a) + V_a(t)\, \partial_a n(t, a) = -\bigl[\mu(x(t)) + h_t(a)\b
 $$\frac{d}{dt} x(t) = F\Bigl(x(t), \int_0^\infty h_t(s)\, n(t, s)\, ds\Bigr) - \gamma(x(t))\, x(t), \qquad x(0) = x_0,$$
 
 where $F$ is the influx into the mature compartment as a function of the mature population and of the number of
-individuals maturing at time $t$, and $\gamma(x(t))$ is the clearance rate of mature individuals. (The source writes the
-initial condition of the mature population as $x(0) = x_0$ while the age-structured equation starts at $t_0$.)
+individuals maturing at time $t$, and $\gamma(x(t))$ is the clearance rate of mature individuals.
 
 Separately, the source specifies the following **state-dependent distributed delay equation** as an initial value
 problem; no equivalence with the age-structured equations above is asserted here:
@@ -37,6 +36,12 @@ A pair $(n,x)$ is considered for the PDE system only when its coupling integral
 $\int_0^\infty h_t(s)n(t,s)\,ds$ is finite for each $t$.
 For the delay equation, use a pointwise bounded and uniformly continuous history $\rho$ on $(-\infty,t_0]$,
 as in Section 3 of the source, and require its displayed delay integral to converge absolutely.
+
+## Remarks
+
+Background from the source, not part of the definition.
+
+The source writes the initial condition of the mature population as $x(0) = x_0$ while the age-structured equation starts at $t_0$.
 
 ## Context
 

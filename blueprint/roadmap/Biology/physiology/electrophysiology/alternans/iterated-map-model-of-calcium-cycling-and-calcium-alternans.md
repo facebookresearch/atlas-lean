@@ -11,7 +11,7 @@ $$l_{k+1} = l_k - g(n_k, l_k) + h\big(\sigma, g(n_k, l_k)\big), \qquad g(n_k, l_
 
 Its ingredients are:
 
-- $M$, the number of neighbours that can recruit a CRU, a nonnegative integer ($M = 6$ in the source).
+- $M$, the number of neighbours that can recruit a CRU, a nonnegative integer.
 - The primary spark probability $\alpha(l) = \alpha_0/\big(1 + e^{-(l - l_\alpha)/s_\alpha}\big)$.
 - The recruitment probability $\gamma(l) = \gamma_0/\big(1 + e^{-(l - l_\gamma)/s_\gamma}\big)$, with
   $\alpha_0, \gamma_0 \in [0, 1]$ and slope parameters $s_\alpha, s_\gamma \ne 0$.
@@ -24,6 +24,12 @@ Its ingredients are:
 The restrictions $N_T \ge 1$ and $M \ge 0$ integers, $T, \tau_\beta, \tau_r > 0$, $s_\alpha, s_\gamma \ne 0$ and the
 logarithm's domain are stated by this page so that every formula is defined. Here $\alpha$, $\gamma$ and $\varepsilon$ are evaluated at $l = l_k$. The SR load update is calcium conservation:
 $l_{k+1} = l_k - \varepsilon n_{k+1} + u_{k+1}$, with release $\varepsilon n_{k+1}$ and uptake $u_{k+1} = h$.
+
+## Remarks
+
+Background from the source, not part of the definition.
+
+The source takes $M = 6$.
 
 **Role of $\beta$.** In the source's derivation of the map (p. 3), at beat $k + 1$ there are $\beta N_k$ unrecovered and
 $N_T - \beta N_k$ recovered CRUs; the sentence that introduces $\beta$ calls it "the probability of a CRU recovering from

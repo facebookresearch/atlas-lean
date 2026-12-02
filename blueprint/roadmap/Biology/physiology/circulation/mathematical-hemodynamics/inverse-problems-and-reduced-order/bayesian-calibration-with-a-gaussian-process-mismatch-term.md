@@ -43,19 +43,25 @@ $$y(t) = m(\theta, t) + \Gamma(t), \qquad \Gamma(t) = f(t) + u(t), \qquad
 f \sim \mathrm{GP}(0, K \mid \eta), \quad u(t) \sim \mathrm{MVN}(0, \sigma_n^2 I),$$
 
 where $f$ is a latent Gaussian process with zero mean and covariance $K$ depending on hyperparameters $\eta$, $f$ and $u$
-are independent, and $\sigma_n^2 > 0$ is the residual noise variance. At the measurement times $K$ is the kernel matrix
-of the covariance function, which is positive semidefinite, so $C = K + \sigma_n^2 I$ is positive definite, and
-$y(t) - m(\theta, t) = f + u$ has the density of $\mathrm{MVN}(0, C)$. The likelihood is therefore that of
+are independent, and $\sigma_n^2 > 0$ is the residual noise variance. At the measurement times $K$ is the kernel matrix of the covariance function and $C = K + \sigma_n^2 I$. The likelihood is that of
 $\mathrm{MVN}(m(\theta, t), C)$:
 
 $$p(y \mid \theta, C) = \det(2\pi C)^{-1/2}
 \exp\!\left( -\frac12 \big( y(t) - m(\theta, t) \big)^{\mathsf T} C^{-1} \big( y(t) - m(\theta, t) \big) \right).$$
 
-The first model is the limiting case of the second with $f$ removed and $\sigma_n^2 = \sigma^2$. The mismatch
-$\Gamma$ lumps together the discrepancy between the real system and the model and the error from assuming independent
-noise for correlated measurement errors; the source does not separate them. Inference is Bayesian, with posterior
+Inference is Bayesian, with posterior
 
 $$p(\theta, \eta \mid y) \propto p(y \mid \theta, \eta) \, p(\theta, \eta).$$
+
+## Remarks
+
+Background from the source, not part of the definition.
+
+The kernel matrix is positive semidefinite, so $C$ is positive definite, and $y(t) - m(\theta, t) = f + u$ has the density of $\mathrm{MVN}(0, C)$; this makes the likelihood well defined.
+
+The first model is the limiting case of the second with $f$ removed and $\sigma_n^2 = \sigma^2$. The mismatch
+$\Gamma$ lumps together the discrepancy between the real system and the model and the error from assuming independent
+noise for correlated measurement errors; the source does not separate them.
 
 In the source the biophysical parameters have rescaled $\mathrm{Beta}(1, 1)$ priors on physiological ranges (a
 hierarchical prior for vessel-specific stiffnesses), the covariance $K$ is a neural-network covariance function with
@@ -84,4 +90,4 @@ statistical model.
 - L. M. Paun, M. J. Colebank, M. S. Olufsen, N. A. Hill and D. Husmeier, "Assessing model mismatch and model selection
   in a Bayesian uncertainty quantification analysis of a fluid-dynamics model of pulmonary blood circulation", *Journal
   of the Royal Society Interface* 17(173) (2020), 20200886, <https://doi.org/10.1098/rsif.2020.0886>; published version
-  (PubMed Central): Section 3.1, equations (3.1) and (3.3)–(3.8); Sections 4.1–4.3, equations (4.1)–(4.8).
+  (PubMed Central): Section 3.1, equations (3.1) and (3.3)–(3.8); Section 4.1, equations (4.1) and (4.3) (likelihoods); Section 4.2, equations (4.5)–(4.7) (statistical models); Section 4.3 (priors); Section 4.4, equation (4.8) (posterior).

@@ -32,7 +32,11 @@ where $\mathbf{g}$ is the current metric. The Kirchhoff stress is given by the D
 $\boldsymbol{\tau} = 2 \, \partial_{\mathbf{g}} \Psi$, so it splits as
 $\boldsymbol{\tau} = \hat{\boldsymbol{\tau}}_p(\mathbf{g}; \mathbf{F}) + \hat{\boldsymbol{\tau}}_a(\mathbf{g}; \mathbf{F}_e)$.
 
-The source contrasts this additive split with formulations in which the whole energy is a function of $\mathbf{F}_e$.
+## Remarks
+
+These remarks are background from the source; they are not part of the definition.
+
+- The source contrasts this additive split with formulations in which the whole energy is a function of $\mathbf{F}_e$.
 
 ## Depends on
 

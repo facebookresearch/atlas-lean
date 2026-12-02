@@ -6,7 +6,7 @@ A fluxomer is the rate at which one reaction carries specific labeled substrate 
 
 **Definition.** For a reaction $i$ consuming $r$ atoms and a binary labeling pattern $\sigma\in\{0,1\}^r$ ($1$ labeled, $0$ unlabeled), the **fluxomer** $f_i(\sigma)$ is the rate at which reaction $i$ transfers substrate molecules whose consumed atoms carry the pattern $\sigma$ into products. A pattern with entries $x$ denotes the sum over both values at those positions; in particular the flux of reaction $i$ is $f_i=f_i(x\cdots x)=\sum_{\sigma}f_i(\sigma)$. The fractional abundance of an isotopomer of a pool equals the fraction of each outgoing flux carried by the corresponding fluxomers, for instance $B_{01}=f_5(01)/f_5$ for a pool $B$ with outflux $f_5$.
 
-**Balance equations.** Collect the fluxes in $u\in\mathbb R^n$ and the fluxomers in $x\in\mathbb R^m$, so that $u=Ux$ for the fixed $0$–$1$ matrix $U$ that sums each reaction's fluxomers. For a pool $P$ write $\mathrm{out}_P(u)$ for the sum of the fluxes leaving $P$. For a reaction $i$ that consumes atoms from $P$ and a labeling $\tau$ of those atoms, write $\mathrm{in}_P(\tau)=h^{\mathsf T}x$ for the sum of the fluxomers of the reactions producing $P$ whose labeling, carried by their atom transitions onto the atoms of $P$ that reaction $i$ consumes, equals $\tau$ (their other atoms summed over); $h\in\{0,1\}^m$ is fixed by the atom transitions. Let $x_k=f_i(\sigma)$ be a fluxomer. If reaction $i$ draws its atoms from one pool $P$, then
+**Balance equations.** The **fluxomer balance system** consists of the following rows under the assumptions above. Collect the fluxes in $u\in\mathbb R^n$ and the fluxomers in $x\in\mathbb R^m$, so that $u=Ux$ for the fixed $0$–$1$ matrix $U$ that sums each reaction's fluxomers. For a pool $P$ write $\mathrm{out}_P(u)$ for the sum of the fluxes leaving $P$. For a reaction $i$ that consumes atoms from $P$ and a labeling $\tau$ of those atoms, write $\mathrm{in}_P(\tau)=h^{\mathsf T}x$ for the sum of the fluxomers of the reactions producing $P$ whose labeling, carried by their atom transitions onto the atoms of $P$ that reaction $i$ consumes, equals $\tau$ (their other atoms summed over); $h\in\{0,1\}^m$ is fixed by the atom transitions. Let $x_k=f_i(\sigma)$ be a fluxomer. If reaction $i$ draws its atoms from one pool $P$, then
 
 $$
 x_k=\frac{f_i}{\mathrm{out}_P(u)}\,\mathrm{in}_P(\sigma).
@@ -18,7 +18,17 @@ $$
 x_k=\frac{f_i}{\mathrm{out}_{P_1}(u)\,\mathrm{out}_{P_2}(u)}\,\mathrm{in}_{P_1}(\sigma_1)\,\mathrm{in}_{P_2}(\sigma_2).
 $$
 
-Here $f_i$ is a component of $u$, so each prefactor is a rational function $g_k(u)$ and each $\mathrm{in}_P$ is a linear form $h^{\mathsf T}x$. These forms follow the source's Eqs. (3)–(4) and its general matrix definitions (8)–(10). For two-pool reactions they are the rows of its Eq. (6), $x=g(u)\circ(H_1x)\circ(H_2x)$ with entrywise product $\circ$, where by its Eqs. (7)–(10) $g_k(u)=f_i/\bigl(\mathrm{out}_{P_1}(u)\,\mathrm{out}_{P_2}(u)\bigr)$ and the $k$-th rows of $H_1$, $H_2$ are the vectors $h$ of $\mathrm{in}_{P_1}(\sigma_1)$ and $\mathrm{in}_{P_2}(\sigma_2)$. The source's Eq. (7) states only that $x_j$ enters a source pool of a reaction producing $x_k$; the matching of labels is part of the definition here. The pool-C denominator printed in the source's example Eq. (5) is not adopted.
+Here $f_i$ is a component of $u$, so each prefactor is a rational function $g_k(u)$ and each $\mathrm{in}_P$ is a linear form $h^{\mathsf T}x$. For two-pool reactions the balance equations are the rows of the source's Eq. (6), $x=g(u)\circ(H_1x)\circ(H_2x)$ with entrywise product $\circ$, where by its Eqs. (7)–(10) $g_k(u)=f_i/\bigl(\mathrm{out}_{P_1}(u)\,\mathrm{out}_{P_2}(u)\bigr)$ and the $k$-th rows of $H_1$, $H_2$ are the vectors $h$ of $\mathrm{in}_{P_1}(\sigma_1)$ and $\mathrm{in}_{P_2}(\sigma_2)$. The matching of labels is part of the definition here.
+
+## Remarks
+
+Background from the source, not part of the definition.
+
+These forms follow the source's Eqs. (3)–(4) and its general matrix definitions (8)–(10).
+
+The source's Eq. (7) states only that $x_j$ enters a source pool of a reaction producing $x_k$.
+
+The source's example Eq. (5) prints the pool-C factor as $(f_1(xx01)+f_5(01))/f_4$, whereas its Eq. (2) gives $C_{ij}=f_4(xxij)/f_4=f_{5r}(ij)/f_{5r}$. The page uses the general balance and matrix definitions rather than adopting the printed pool-C denominator in that example.
 
 ## Depends on
 

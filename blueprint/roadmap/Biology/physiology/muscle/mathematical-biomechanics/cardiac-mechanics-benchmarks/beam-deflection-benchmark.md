@@ -18,9 +18,14 @@ $C = 2$ kPa, $b_f = 8$, $b_t = 2$ and $b_{fs} = 4$.
 - **Pressure load:** a pressure of $0.004$ kPa acts on the face $z = 0$. The load follows the deformation: its
     direction follows the deformed surface normal, and its magnitude scales with the deformed area.
 
-The source presents its problem descriptions as complete and reproducible. The boundary data it lists for them are the
-Dirichlet conditions and the applied pressure conditions, given above. This page supplies these data and adds no other
-boundary condition; it does not define a boundary value problem.
+This page supplies these data and adds no other boundary condition; it does not define a boundary value problem.
+
+## Remarks
+
+These remarks are background from the source; they are not part of the definition.
+
+- The source presents its problem descriptions as complete and reproducible. The boundary data it lists for them are the
+  Dirichlet conditions and the applied pressure conditions, given above.
 
 ## Depends on
 

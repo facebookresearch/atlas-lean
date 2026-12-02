@@ -18,9 +18,14 @@ isotropic parameters $C = 10$ kPa and $b_f = b_t = b_{fs} = 1$. The base plane i
 of $10$ kPa acts on the endocardial surface; its direction follows the deformed surface normal, and its magnitude
 scales with the deformed area.
 
-The source presents its problem descriptions as complete and reproducible. The boundary data it lists for them are the
-Dirichlet conditions and the applied pressure conditions, given above. This page supplies these data and adds no other
-boundary condition; it does not define a boundary value problem.
+This page supplies these data and adds no other boundary condition; it does not define a boundary value problem.
+
+## Remarks
+
+These remarks are background from the source; they are not part of the definition.
+
+- The source presents its problem descriptions as complete and reproducible. The boundary data it lists for them are the
+  Dirichlet conditions and the applied pressure conditions, given above.
 
 ## Depends on
 

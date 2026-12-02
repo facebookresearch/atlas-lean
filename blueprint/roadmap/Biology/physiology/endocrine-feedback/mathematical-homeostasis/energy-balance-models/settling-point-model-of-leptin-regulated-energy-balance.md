@@ -30,7 +30,7 @@ None.
 
 ## Expansion
 
-This page is a definition. The source states no parameter domains; the positivity of the parameters, the constancy and positivity of $V_b$, and the restriction of solutions to positive fat energy and non-negative plasma leptin are taken here, and the main-text parameter table of the source lists positive values. The saturating terms are Michaelis–Menten functions of $L_p$ and $L_b$; the source's symbols $\mathrm{BloodVolume}$, $\mathrm{RenClearance}$, $\mathrm{Lep}_{\mathrm{plasma}}$ and $\mathrm{Lep}_{\mathrm{Brain}}$ are written $V_b$, $\mathrm{RC}$, $L_p$ and $L_b$.
+This page is a definition. The source states no parameter domains; the positivity of the parameters, the constancy and positivity of $V_b$, and the restriction of solutions to positive fat energy and non-negative plasma leptin are taken here. The source's Table 1 gives positive values for $k_1,\dots,k_8$, $R_{\mathrm{syn}}$, $\mathrm{GFR}$, $\mathrm{RC}$ and $\rho_{\mathrm{food}}$; its negative entries $a_1,a_2$ belong to the set-point comparison model, and it does not list $V_b$, $\rho_{\mathrm{fat}}$ or $FFM$. The saturating terms are Michaelis–Menten functions of $L_p$ and $L_b$; the source's symbols $\mathrm{BloodVolume}$, $\mathrm{RenClearance}$, $\mathrm{Lep}_{\mathrm{plasma}}$ and $\mathrm{Lep}_{\mathrm{Brain}}$ are written $V_b$, $\mathrm{RC}$, $L_p$ and $L_b$.
 
 ## Sources
 

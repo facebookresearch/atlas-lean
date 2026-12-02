@@ -18,27 +18,31 @@ where
 
 $$\frac{\partial \mathbf{x}}{\partial u} = \bigl( r_s \cos u \cos v, \; r_s \cos u \sin v, \; -r_l \sin u \bigr), \qquad \frac{\partial \mathbf{x}}{\partial v} = \bigl( -r_s \sin u \sin v, \; r_s \sin u \cos v, \; 0 \bigr).$$
 
-The fibre angle runs from $+90^\circ$ at the endocardium to $-90^\circ$ at the epicardium. The apex $u = -\pi$ is a fibre
-singularity, and the source prescribes no treatment of it.
-
 The passive material obeys the [Guccione strain energy](../fibre-reinforced-hyperelasticity/guccione-strain-energy.md)
-with $C = 2$ kPa, $b_f = 8$, $b_t = 2$ and $b_{fs} = 4$. The source prescribes the stress of this problem by
+with $C = 2$ kPa, $b_f = 8$, $b_t = 2$ and $b_{fs} = 4$, under the incompressibility constraint $J=\det\mathbf F=1$. The source prescribes the stress of this problem by
 
 $$\mathbf{T} = \mathbf{T}_p + T_a \, \mathbf{f} \mathbf{f}^{\mathrm{T}}, \qquad \mathbf{T}_p = \frac{\partial W}{\partial \mathbf{E}}, \qquad T_a = 60 \text{ kPa},$$
 
 where $\mathbf{T}_p$ is the energy-derived passive stress of the Guccione law, $\mathbf{f}$ is the unit column vector in the
 fibre direction, and the active stress $T_a \, \mathbf{f} \mathbf{f}^{\mathrm{T}}$ is a constant, homogeneous second Piola–Kirchhoff
-stress in the fibre direction. As for the Guccione law, the source leaves the method of enforcing $J = 1$ to the solver;
-this page states no constraint-reaction term and does not identify $\mathbf{T}$ with the full stress of the constrained
+stress in the fibre direction. This page states no constraint-reaction term and does not identify $\mathbf{T}$ with the full stress of the constrained
 material.
 
 A constant pressure of $15$ kPa acts on the endocardium. Its direction follows the deformed surface normal, and its
-magnitude scales with the deformed area. The problem is quasi-static, and the source leaves the order in which the active stress and the pressure are
-applied to the solver.
+magnitude scales with the deformed area. The problem is quasi-static.
 
-The source presents its problem descriptions as complete and reproducible. The boundary data it lists for them are the
-Dirichlet conditions and the applied pressure conditions, given above. This page supplies these data and adds no other
-boundary condition; it does not define a boundary value problem.
+This page supplies these data and adds no other boundary condition; it does not define a boundary value problem.
+
+## Remarks
+
+These remarks are background from the source; they are not part of the definition.
+
+- The fibre angle runs from $+90^\circ$ at the endocardium to $-90^\circ$ at the epicardium.
+- The apex $u = -\pi$ is a fibre singularity, and the source prescribes no treatment of it.
+- The source presents its problem descriptions as complete and reproducible. The boundary data it lists for them are the
+  Dirichlet conditions and the applied pressure conditions, given above.
+- As for the Guccione law, the source leaves the method of enforcing $J = 1$ to the solver.
+- The source leaves the order in which the active stress and the pressure are applied to the solver.
 
 ## Depends on
 

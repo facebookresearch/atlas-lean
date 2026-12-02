@@ -14,7 +14,7 @@ Here $V(0)\in[0,\Delta)$ is part of the data. $A$ and $C$ are continuous, and $V
 
 $$H_r(t)=e^{-k_r(t-nT_r)}\quad(nT_r\le t<(n+1)T_r,\ n\ge0)$$
 
-of period $T_r>0$ and decay $k_r>0$, times a non-negative circadian signal $H_c$ of period $24$ h (in the source's simulations $H_c(t)=0.55-0.45\cos(\omega(t-t_0))$, $\omega=2\pi/1440$ min$^{-1}$).
+of period $T_r>0$ and decay $k_r>0$, times a non-negative circadian signal $H_c$ of period $24$ h (in the source's simulations $H_c(t)=0.55-0.45\cos(\omega(t-t_c))$, $\omega=2\pi/1440$ min$^{-1}$, with a phase shift $t_c$ that the source writes as $t_0$).
 
 ## Context
 

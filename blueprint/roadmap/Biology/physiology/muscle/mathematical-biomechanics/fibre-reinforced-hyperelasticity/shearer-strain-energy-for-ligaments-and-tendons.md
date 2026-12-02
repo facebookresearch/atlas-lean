@@ -1,8 +1,7 @@
 # Shearer strain energy for ligaments and tendons
 
 Shearer's strain energy models an incompressible ligament or tendon whose fascicles contain crimped collagen fibrils. The
-crimp angle grows from zero on the fascicle axis to an outer value $\theta_o$, here with $0 < \theta_o < \pi/2$. Fibrils straighten progressively as the fascicle is stretched, and all are taut
-once the fibre stretch reaches $1/\cos\theta_o$.
+crimp angle grows from zero on the fascicle axis to an outer value $\theta_o$, here with $0 < \theta_o < \pi/2$.
 
 Write the energy in terms of the [strain invariants](strain-invariants-of-a-fibre-reinforced-solid.md) $I_1$ and $I_4$:
 
@@ -22,6 +21,10 @@ with
 
 $$\beta = \frac{2 (1 - \cos^3 \theta_o)}{3 \sin^2 \theta_o}, \qquad \eta = -\frac{1}{2} - \frac{\cos^2 \theta_o}{\sin^2 \theta_o} \log \frac{1}{\cos \theta_o} .$$
 
+## Remarks
+
+These remarks are background from the source; they are not part of the definition.
+
 The integration constants are fixed by $W_f = 0$ at $I_4 = 1$ and by continuity of $W_f$ at $I_4 = 1/\cos^2 \theta_o$. With
 $\lambda = \sqrt{I_4}$, the fibre traction $2 I_4 W_f'(I_4)$ equals
 
@@ -30,6 +33,8 @@ $\lambda = \sqrt{I_4}$, the fibre traction $2 I_4 W_f'(I_4)$ equals
 
 This is the average traction of a fascicle whose crimp angle at normalized radius $\rho$ is
 $\sin^{-1}(\sin\theta_o \, \rho)$.
+
+Fibrils straighten progressively as the fascicle is stretched, and all are taut once the fibre stretch reaches $1/\cos\theta_o$.
 
 ## Depends on
 

@@ -13,15 +13,14 @@ mass reads $\sum_{j \in S} L_{ij} Q_j + Q_{0i} = 0$, where $Q_{0i}$ is the inflo
 negative) and $Q_{0i} = 0$ at interior nodes. With $K_{ik} = \sum_{j \in S} L_{ij} M_{jk}$ this gives
 $\sum_k K_{ik} p_k = -Q_{0i}$. A pressure condition at node $i$ replaces the $i$-th row by a single diagonal entry $1$ and the
 right side by the prescribed pressure; write $\tilde K$ and $b$ for the matrix and right side after all such replacements
-(the source writes $K$ and $-Q_{0i}$ for both). The source states that when flow or pressure is known at every boundary
-node, including at least one pressure, the system determines all flows.
+(the source writes $K$ and $-Q_{0i}$ for both).
 
 **Incomplete data.** Let $I$ be the set of interior nodes and $B$ the set of boundary nodes with known conditions. The
 constraints
 
 $$\sum_{k \in N} \tilde K_{ik} \, p_k = b_i, \qquad i \in I \cup B,$$
 
-are assumed feasible. When some boundary node has no known condition, the source calls the system underdetermined. Choose a target pressure $p_{0k}$ at each node, a target wall shear stress
+are assumed feasible. Choose a target pressure $p_{0k}$ at each node, a target wall shear stress
 $\tau_{0j}$ in each segment, including its sign, and weighting factors $k_p > 0$ and $k_\tau \ge 0$ (a page restriction), and let $w_k = \frac{1}{2} \sum \ell_j$, the
 sum running over the segments $j$ meeting node $k$. The wall shear stress of segment $j$ is taken proportional to its flow,
 $\tau_j = c_j Q_j$ with $c_j = 4 \mu / (\pi r_j^3)$ held fixed during the optimization; the viscosity $\mu$ in $c_j$ is written without a segment index, as in the source. A **least-squares flow estimate** is a choice of node
@@ -30,7 +29,18 @@ unique),
 
 $$\mathcal{D} = \frac{1}{2} k_p \sum_{k \in N} w_k \, (p_k - p_{0k})^2 + \frac{1}{2} k_\tau \sum_{j \in S} \ell_j \, (\tau_j - \tau_{0j})^2,$$
 
-subject to the constraints. With Lagrange multipliers $\lambda_i$, $i \in I \cup B$, the Lagrangian
+subject to the constraints.
+
+## Remarks
+
+Background from the source, not part of the definition.
+
+The source states that when flow or pressure is known at every boundary
+node, including at least one pressure, the system determines all flows.
+
+When some boundary node has no known condition, the source calls the system underdetermined.
+
+With Lagrange multipliers $\lambda_i$, $i \in I \cup B$, the Lagrangian
 $\mathcal{D} + \sum_{i \in I \cup B} \lambda_i \big( \sum_k \tilde K_{ik} p_k - b_i \big)$ is stationary exactly when the
 constraints hold and, for every $i \in N$,
 
