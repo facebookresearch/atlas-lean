@@ -18,14 +18,18 @@ import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
 
 Project the cover onto the cyclic factor and evaluate its subset-sum generating function at a
 nontrivial character. Constant multiplicity makes this evaluation zero, so a factor corresponding
-to one index must vanish.
+to one index must vanish. In the cyclic group, selecting one index of each nontrivial order from
+a perfect $m$-cover gives a perfect $1$-cover: no selected term belongs to the subgroup that
+contains the terms of smaller order.
 
 ## References
 
 * John Greene and Clayton Higgins, *Maximal Subset Sums in a Group of Order a Power of 2*,
-  Journal of Integer Sequences 28 (2025), Article 25.7.8, pp. 1–18, Corollary 14 (p. 8).
-  The argument uses the projection of Lemma 6 (p. 4) and evaluates the generating function from
-  the necessity direction of Theorem 12 (p. 7) at a root of unity.
+  Journal of Integer Sequences 28 (2025), Article 25.7.8, pp. 1–18, Corollaries 13 (p. 7) and
+  14 (p. 8). The argument uses the projection of Lemma 6 (p. 4) and evaluates the generating
+  function from the necessity direction of Theorem 12 (p. 7) at a root of unity. For
+  Corollary 13, the construction uses the criterion of Lemma 16 (p. 8), formalized as
+  `PerfectSubsetSumCover.coverCount_le_one_of_not_mem_oddCombinations`.
 -/
 
 namespace MetaMathlibExt
@@ -92,5 +96,54 @@ public theorem exists_snd_addOrderOf_of_isPerfectMCover {H : Type*} [AddCommGrou
   obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : j ≠ 0)
   exact exists_addOrderOf_of_isPerfectMCover_zmod
     (isPerfectMCover_fst_snd hH (ZMod.card (2 ^ n)) hs).2 k (by omega)
+
+/-- **Perfect $m$-covers of $\mathbb{Z}_{2^n}$ contain perfect covers.** Let
+$s = (s_i)_{i \in \iota}$ be a family in $\mathbb{Z}_{2^n}$ indexed by a finite type $\iota$. If
+$s$ is a perfect $m$-cover of $\mathbb{Z}_{2^n}$, then there is a finite set $T \subseteq \iota$
+such that the subfamily $(s_i)_{i \in T}$ is a perfect $1$-cover of $\mathbb{Z}_{2^n}$.
+
+Source: John Greene and Clayton Higgins, *Maximal Subset Sums in a Group of Order a Power
+of 2*, Journal of Integer Sequences 28 (2025), Article 25.7.8, Corollary 13
+(`jis-2025-25.7.8-cor-13`). -/
+public theorem exists_perfectCover_subfamily_zmod {n m : ℕ} {ι : Type*} [Fintype ι]
+    {s : ι → ZMod (2 ^ n)} (hs : IsPerfectMCover m s) :
+    ∃ T : Finset ι, IsPerfectMCover 1 (fun i : T => s i) := by
+  classical
+  have horders (i : Fin n) : ∃ a, addOrderOf (s a) = 2 ^ (i.val + 1) :=
+    exists_addOrderOf_of_isPerfectMCover_zmod hs i.val i.isLt
+  choose f horder using horders
+  have hf : Function.Injective f := by
+    intro i j hij
+    apply Fin.ext
+    exact Nat.succ.inj (Nat.pow_right_injective (by decide : 1 < (2 : ℕ))
+      ((horder i).symm.trans ((congrArg (addOrderOf ∘ s) hij).trans (horder j))))
+  have hsmall (i : Fin n) : (s ∘ f) i ∉ oddCombinations ((Finset.Iio i).image (s ∘ f)) := by
+    let H := (AddMonoidHom.mulLeft ((2 ^ i.val : ℕ) : ZMod (2 ^ n))).ker
+    have hmem (x : ZMod (2 ^ n)) : x ∈ H ↔ addOrderOf x ∣ 2 ^ i.val := by
+      rw [AddMonoidHom.mem_ker, AddMonoidHom.coe_mulLeft, ← nsmul_eq_mul,
+        addOrderOf_dvd_iff_nsmul_eq_zero]
+    have hH : ∀ x ∈ (Finset.Iio i).image (s ∘ f), x ∈ H := by
+      rintro _ hx
+      obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp hx
+      have hjlt : j < i := Finset.mem_Iio.mp hj
+      exact (hmem _).mpr (by simpa only [Function.comp_apply, horder] using
+        (pow_dvd_pow 2 (Nat.succ_le_of_lt (show j.val < i.val from hjlt))))
+    intro hi
+    have hdvd := (hmem _).mp (oddCombinations_subset_addSubgroup hH hi)
+    rw [Function.comp_apply, horder] at hdvd
+    exact (Nat.not_dvd_of_pos_of_lt (by positivity)
+      (Nat.pow_lt_pow_right (by decide) i.val.lt_succ_self)) hdvd
+  have hc : IsPerfectMCover 1 (s ∘ f) :=
+    (coverCount_le_one_of_not_mem_oddCombinations hsmall).2 (by
+      rw [Nat.card_eq_fintype_card, ZMod.card])
+  let T := Finset.univ.image f
+  let g (i : Fin n) : T := ⟨f i, Finset.mem_image_of_mem f (Finset.mem_univ i)⟩
+  let e : Fin n ≃ T := Equiv.ofBijective g ⟨fun i j h => hf (congrArg Subtype.val h), by
+    rintro ⟨a, ha⟩
+    obtain ⟨i, -, hi⟩ := Finset.mem_image.mp ha
+    exact ⟨i, Subtype.ext hi⟩⟩
+  refine ⟨T, (isPerfectMCover_iff_coverCount _ _).mpr fun x => ?_⟩
+  rw [← coverCount_reindex e]
+  exact (isPerfectMCover_iff_coverCount _ _).mp hc x
 
 end MetaMathlibExt
