@@ -55,6 +55,10 @@ The binomial sum `ccoAllowed_one_eq_sum` is proved in
 Theorem 12's mod-four bijection is proved in
 `MathlibExt.Combinatorics.Enumerative.NColorCompositionProhibitedModFour`, which also defines
 `ColorCompProhibited`. Both are re-exported here under their original names.
+
+Proposition 11's recurrence is proved in
+`MathlibExt.Combinatorics.Enumerative.NColorCompositionProhibitedRecurrence`, which also defines
+`ccoProhibited` and `ccoProhibitedZ`. All three are re-exported here under their original names.
 -/
 module
 
@@ -73,6 +77,8 @@ public import MathlibExt.Combinatorics.Enumerative.NColorCompositionAllowedTerna
 public import MathlibExt.Combinatorics.Enumerative.NColorCompositionAllowedTwoType
 public import MathlibExt.Combinatorics.Enumerative.NColorCompositionAllowedModThree
 public import MathlibExt.Combinatorics.Enumerative.NColorCompositionProhibitedModFour
+public import MathlibExt.Combinatorics.Enumerative.NColorCompositionProhibitedPalindrome
+public import MathlibExt.Combinatorics.Enumerative.NColorCompositionProhibitedRecurrence
 
 set_option autoImplicit false
 
@@ -89,27 +95,12 @@ def ColorCompProhibit2 (n : ℕ) : Type :=
     (∀ pc ∈ l, 1 ≤ pc.2 ∧ pc.2 ≤ pc.1 ∧ pc.2 ≠ 2) ∧
       (l.map Prod.fst).sum = n }
 
-/-- **Number of n-color compositions with two prohibited consecutive colors.** For natural numbers
-$b$ and $n$, $\mathrm{cco}_{\widehat{b,b+1}}(n)$ is the number of elements of
-$\mathrm{CCo}_{\widehat{b,b+1}}(n)$, that is, the number of $n$-color compositions of $n$ in which
-no part has color $b$ or $b+1$. -/
-noncomputable def ccoProhibited (b n : ℕ) : ℕ :=
-  Nat.card (ColorCompProhibited b n)
-
 /-- **Count of n-color compositions avoiding color 2.** An $n$-color composition of a natural
 number $n$ is a finite sequence of parts, each a positive integer $k$ carrying a color $c$ with
 $1 \le c \le k$, whose sizes sum to $n$. For a natural number $n$, $\operatorname{cco}_{\hat 2}(n)$
 is the number of $n$-color compositions of $n$ in which no part has color $2$. -/
 noncomputable def ccoProhibit2 (n : ℕ) : ℕ :=
   Nat.card (ColorCompProhibit2 n)
-
-
-/-- **Integer extension of the count of n-color compositions avoiding two consecutive colors.**
-For a natural number $b$, this is the function from the integers to the integers that sends
-$n \ge 0$ to $\operatorname{cco}_{\widehat{b,b+1}}(n)$, the number of $n$-color compositions of
-$n$ in which no part has color $b$ or $b+1$, and sends every $n < 0$ to $0$. -/
-noncomputable def ccoProhibitedZ (b : ℕ) (n : ℤ) : ℤ :=
-  if 0 ≤ n then (ccoProhibited b n.toNat : ℤ) else 0
 
 /-- **Double-sum formula for n-color compositions with two consecutive colors.** Let $b \ge 1$
 and $n \ge 1$ be natural numbers, and let $\operatorname{cco}_{b,b+1}(n)$ be the number of
@@ -142,38 +133,6 @@ Two Consecutive Colors in `n`-Color Compositions",
 Proposition 10. -/
 theorem_wanted ccoAllowed_three_add (n : ℕ) (hn : 3 ≤ n) :
     ccoAllowed 3 n + ccoAllowed 3 (n - 2) = Nat.fib (n - 1)
-
-/-- **Recurrence for n-color compositions avoiding two consecutive colors.** Fix a natural number
-$b \ge 1$. For an integer $m$, let $c(m)$ be the number of $n$-color compositions of $m$ in
-which no part has color $b$ or $b+1$ when $m \ge 0$, and $c(m) = 0$ when $m < 0$. Then for
-every integer $n \ge 3$,
-$$c(n) = 3\,c(n-1) - c(n-2) - c(n-b) + c(n-b-2).$$
-
-The source states the recurrence without a range, but it fails at $n = 0$, $1$ and $2$.
-
-Source: Brian Hopkins and Hua Wang, "Allowing or Prohibiting
-Two Consecutive Colors in `n`-Color Compositions",
-Proposition 11. -/
-theorem_wanted ccoProhibitedZ_recurrence (b : ℕ) (hb : 1 ≤ b)
-    (n : ℤ) (hn : 3 ≤ n) :
-    ccoProhibitedZ b n = 3 * ccoProhibitedZ b (n - 1) -
-      ccoProhibitedZ b (n - 2) - ccoProhibitedZ b (n - b) +
-      ccoProhibitedZ b (n - b - 2)
-
-/-- **n-color compositions without colors 1, 2 and palindromic compositions.** For every natural
-number $n \ge 1$, there is a bijection between $\mathrm{CCo}_{\widehat{1,2}}(n)$, the $n$-color
-compositions of $n$ in which no part has color $1$ or $2$, and the palindromic compositions of
-$\max(2n-5, 0)$ that have no part equal to $2$ and an odd number of parts.
-
-Source: Brian Hopkins and Hua Wang, "Allowing or Prohibiting
-Two Consecutive Colors in `n`-Color Compositions",
-Theorem 13. -/
-theorem_wanted nonempty_equiv_colorCompProhibited_one_palindromic
-    (n : ℕ) (hn : 1 ≤ n) :
-    Nonempty (ColorCompProhibited 1 n ≃
-      { c : Composition (2 * n - 5) //
-        (∀ k ∈ c.blocks, k ≠ 2) ∧ c.blocks = c.blocks.reverse ∧
-          Odd c.blocks.length })
 
 /-- **n-color compositions avoiding colors 1 and 2 versus avoiding color 2.** For a natural number
 $m$, let $\operatorname{cco}_{\widehat{1,2}}(m)$ be the number of $n$-color compositions of $m$ in
