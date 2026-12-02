@@ -80,6 +80,26 @@ private theorem newer_no_closed_bang {e : Edition} {z : Zone Bool} {B : F} (d : 
 example : ¬ Derivable .newer ⟨0, []⟩ (.bang (.unit : F)) :=
   fun d ↦ newer_no_closed_bang d rfl rfl _ rfl
 
+-- With an empty antecedent, a last diamond-right rule is impossible (it leaves a bracket).
+-- Old contraction cannot erase that bracket: its copied stoup is nonempty and survives outside.
+private theorem older_no_closed_diamond {e : Edition} {z : Zone Bool} {B : F}
+    (d : Derivable e z B) : e = .older → z = ⟨0, []⟩ → ∀ A, B ≠ .diamond A := by
+  have emptyRight {s t : Multiset F} (h : s + t = 0) : t = 0 := by
+    have hc := congrArg Multiset.card h
+    simpa using (Nat.add_eq_zero_iff.mp (by simpa using hc) : s.card = 0 ∧ t.card = 0).2
+  cases d <;> intro he hz A hA <;> first
+    | solve | cases he
+    | solve | cases hA
+    | solve | simp [Zone.mk.injEq] at hz
+    | solve
+      | have hz' := fill_empty hz
+        simp [Zone.mk.injEq] at hz'
+    | have hs := congrArg Zone.stoup (fill_empty hz)
+      exact absurd (emptyRight hs) (by assumption)
+
+example : ¬ Derivable .older ⟨0, []⟩ (.diamond (.unit : F)) :=
+  fun d ↦ older_no_closed_diamond d rfl rfl _ rfl
+
 -- A genuine nested derivation: introduce a diamond, then apply a left division rule
 -- inside the bracket rather than moving either formula to the outer zone.
 example (e : Edition) :
