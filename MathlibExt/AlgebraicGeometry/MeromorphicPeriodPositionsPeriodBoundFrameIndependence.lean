@@ -552,6 +552,55 @@ private theorem period_positive_value (p : ℕ) [Fact p.Prime] {E : MixedField p
 
 end Transport
 
+/-- Changing either frame multiplies the period element on the left and right by positive
+group elements. The two factors are the images of the formal frame changes. -/
+public theorem periodElement_changeFrames
+    (p : ℕ) [Fact p.Prime] {E : MixedField p} (K : CoefficientData p E)
+    (R : AffineRealization p) (I : IntegerPresentation p K)
+    (A : RelativeFFCurveFamilies.Family p K I) {S : Base p K}
+    (T : Untilting p K S) (D : UntiltingCartierModels.Divisor p K R I A T)
+    (V : UntiltingCartierChartModels.PeriodChart p K R I A T D)
+    {X Z : ESpace p E.field} (d : Z ⟶ X) (U : Puncture p E.field d)
+    (Q : PoleChart p E.field d U)
+    (B : PeriodBridge p K R I A T D V d U Q)
+    (G : Over (Spec (.of E.field))) [GrpObj G]
+    (H : ∀ W : ESpace p E.field, GroupDescent p E.field G W)
+    (P : PullbackPreservation p E.field G H)
+    (Aq : Algebraization p E.field G H Q.space)
+    (Bq : FpqcPreservesTorsors E.field G (completionBaseMap p E.field d U Q))
+    (F : SourceFrames p E.field G H P d U Q Aq)
+    (h : IsUnit (sectionMap p E.field Q.puncture.map Q.parameter))
+    (C : MeromorphicTorsorCompletion.CompletionComparison p E.field G H P d U Q Aq Bq F h)
+    (M : Hecke p E.field G H P d U)
+    (left : IntegralFrame p E.field G H d U Q (originalModification p E.field G H P d U M).left)
+    (right : IntegralFrame p E.field G H d U Q (originalModification p E.field G H P d U M).right)
+    (left' : IntegralFrame p E.field G H d U Q (originalModification p E.field G H P d U M).left)
+    (right' : IntegralFrame p E.field G H d U Q (originalModification p E.field G H P d U M).right)
+      :
+    ∃ a' b' : PeriodGroupPositionModels.PositiveGroup p K V.chart.refinement.untilt V.scalar G,
+      periodElement p K R I A T D V d U Q B G H P Aq Bq F h C M left' right' =
+      PeriodGroupPositionModels.positiveMap p K V.chart.refinement.untilt
+        V.scalar V.parameter G a' *
+        periodElement p K R I A T D V d U Q B G H P Aq Bq F h C M left right *
+          PeriodGroupPositionModels.positiveMap p K V.chart.refinement.untilt
+            V.scalar V.parameter G b' := by
+  obtain ⟨a, b, hg⟩ := framedElement_double_mul p E.field G H P d U Q Aq Bq F h C M
+    left left' right right'
+  let a' : PeriodGroupPositionModels.PositiveGroup p K V.chart.refinement.untilt V.scalar G :=
+    ((groups E.field G).map (positivePeriodTestMap p K R I A T D V d U Q B)).hom a
+  let b' : PeriodGroupPositionModels.PositiveGroup p K V.chart.refinement.untilt V.scalar G :=
+    ((groups E.field G).map (positivePeriodTestMap p K R I A T D V d U Q B)).hom b
+  have he : periodElement p K R I A T D V d U Q B G H P Aq Bq F h C M left' right' =
+      PeriodGroupPositionModels.positiveMap p K V.chart.refinement.untilt
+        V.scalar V.parameter G a' *
+        periodElement p K R I A T D V d U Q B G H P Aq Bq F h C M left right *
+          PeriodGroupPositionModels.positiveMap p K V.chart.refinement.untilt
+            V.scalar V.parameter G b' := by
+    unfold periodElement
+    rw [hg, map_mul, map_mul, period_positive_value p K R I A T D V d U Q B G a,
+      period_positive_value p K R I A T D V d U Q B G b]
+  exact ⟨a', b', he⟩
+
 /-- For a fixed completed comparison, replacing either integral frame preserves the
 representation-lattice Plücker bound. -/
 public theorem periodBound_frame_independence
@@ -581,21 +630,8 @@ public theorem periodBound_frame_independence
     IsPeriodBounded p K R I A T D V d U Q B G H P Aq Bq F h C M left right μ ↔
       IsPeriodBounded p K R I A T D V d U Q B G H P Aq Bq F h C M left' right' μ
     := by
-  obtain ⟨a, b, hg⟩ := framedElement_double_mul p E.field G H P d U Q Aq Bq F h C M
-    left left' right right'
-  let a' : PeriodGroupPositionModels.PositiveGroup p K V.chart.refinement.untilt V.scalar G :=
-    ((groups E.field G).map (positivePeriodTestMap p K R I A T D V d U Q B)).hom a
-  let b' : PeriodGroupPositionModels.PositiveGroup p K V.chart.refinement.untilt V.scalar G :=
-    ((groups E.field G).map (positivePeriodTestMap p K R I A T D V d U Q B)).hom b
-  have he : periodElement p K R I A T D V d U Q B G H P Aq Bq F h C M left' right' =
-      PeriodGroupPositionModels.positiveMap p K V.chart.refinement.untilt
-        V.scalar V.parameter G a' *
-        periodElement p K R I A T D V d U Q B G H P Aq Bq F h C M left right *
-          PeriodGroupPositionModels.positiveMap p K V.chart.refinement.untilt
-            V.scalar V.parameter G b' := by
-    unfold periodElement
-    rw [hg, map_mul, map_mul, period_positive_value p K R I A T D V d U Q B G a,
-      period_positive_value p K R I A T D V d U Q B G b]
+  obtain ⟨a', b', he⟩ := periodElement_changeFrames
+      p K R I A T D V d U Q B G H P Aq Bq F h C M left right left' right'
   unfold IsPeriodBounded
   rw [he]
   constructor

@@ -14,7 +14,7 @@ public import MathlibExt.AlgebraicGeometry.AnalyticProObjectSites
 public import MathlibExt.AlgebraicGeometry.MeromorphicPeriodPositionsGenericPeriodMapBijective
 public import MathlibExt.AlgebraicGeometry.MeromorphicPeriodPositionsLocalPositionIffPeriod
 public import MathlibExt.AlgebraicGeometry.MeromorphicPeriodPositionsPeriodModuleGeneratorMap
-public import MathlibExt.AlgebraicGeometry.MeromorphicPeriodPositionsPeriodBoundFrameIndependence
+public import MathlibExt.AlgebraicGeometry.MeromorphicPeriodPositionFrameIndependence
 
 /-!
 # Actual source period bridges and Hecke position comparison requests
@@ -133,15 +133,6 @@ public def_wanted representedPeriodLattice
     PeriodGroupPositionModels.RepresentedLattice p K V.chart.refinement.untilt
       V.scalar V.parameter G ρ
         (periodElement p K R I A T D V d U Q B G H P Aq Bq F h C M left right)
-
-/-- Every change of original integral frames preserves the actual relative position. -/
-public theorem_wanted periodPosition_frame_independence
-    [ReductiveGroupSchemeModels.IsReductive (Spec (.of E.field)) G]
-    (left' : IntegralFrame p E.field G H d U Q (originalModification p E.field G H P d U M).left)
-    (right' : IntegralFrame p E.field G H d U Q (originalModification p E.field G H P d U M).right)
-    (μ : Cocharacter E.field G) :
-    HasPeriodPosition p K R I A T D V d U Q B G H P Aq Bq F h C M left right μ ↔
-      HasPeriodPosition p K R I A T D V d U Q B G H P Aq Bq F h C M left' right' μ
 
 end SourcePeriods
 
