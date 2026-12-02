@@ -12,6 +12,7 @@ public import MathlibExt.Algebra.DeepPowerSumCongruences.PEquivClass
 import MathlibExt.Algebra.DeepPowerSumCongruences.PowerSumExp
 import Mathlib.Algebra.CharP.Frobenius
 import Mathlib.Algebra.Field.ZMod
+import Mathlib.NumberTheory.Padics.PadicNumbers
 
 /-!
 # Integrality of partition class sums
@@ -148,14 +149,6 @@ private theorem split_iff_tag {p : ℕ} [Fact p.Prime] {s t : Multiset ℕ}
   obtain rfl := reduced_inj a b hpa hpb hra hrb ((tag_split ha).symm.trans (h.trans (tag_split hb)))
   exact .trans _ _ _ ha (.symm _ _ hb)
 
-private def localRat (p : ℕ) [hp : Fact p.Prime] : Subring ℚ where
-  carrier := {q | ¬ p ∣ q.den}
-  zero_mem' := by simp [hp.out.not_dvd_one]
-  one_mem' := by simp [hp.out.not_dvd_one]
-  neg_mem' := fun h => by simpa only [Set.mem_ofPred_eq, Rat.neg_den] using h
-  add_mem' := fun {x y} hx hy h => (hp.out.dvd_mul.mp (h.trans (Rat.add_den_dvd x y))).elim hx hy
-  mul_mem' := fun {x y} hx hy h => (hp.out.dvd_mul.mp (h.trans (Rat.mul_den_dvd x y))).elim hx hy
-
 private theorem tag_map {R S : Type*} [CommSemiring R] [CommSemiring S] (f : R →+* S)
     (s : Multiset ℕ) : (tagPoly R s).map f = tagPoly S s := by
   induction s using Multiset.induction with
@@ -222,20 +215,22 @@ universe u
 -- Weights with an integral signed cycle expansion on every finite alphabet.
 private def good (p n : ℕ) [Fact p.Prime] : AddSubgroup (n.Partition → ℚ) where
   carrier := {f | ∀ (σ : Type u) [Fintype σ],
-    weighted σ f ∈ (MvPolynomial.map (localRat p).subtype).range}
+    weighted σ f ∈ (MvPolynomial.map (Rat.padicValuation p).integer.subtype).range}
   zero_mem' := by intro σ _; simp [weighted]
   add_mem' := by
     intro f g hf hg σ _
-    convert ((MvPolynomial.map (σ := σ) (localRat p).subtype).range.add_mem (hf σ) (hg σ)) using 1
+    let φ := MvPolynomial.map (σ := σ) (Rat.padicValuation p).integer.subtype
+    convert φ.range.add_mem (hf σ) (hg σ) using 1
     simp [weighted, add_mul, Finset.sum_add_distrib]
   neg_mem' := by
     intro f hf σ _
-    convert ((MvPolynomial.map (σ := σ) (localRat p).subtype).range.neg_mem (hf σ)) using 1
+    let φ := MvPolynomial.map (σ := σ) (Rat.padicValuation p).integer.subtype
+    convert φ.range.neg_mem (hf σ) using 1
     simp [weighted, Finset.sum_neg_distrib]
 
 private theorem one_good (p n : ℕ) [Fact p.Prime] : (1 : n.Partition → ℚ) ∈ good.{u} p n := by
   intro σ _
-  refine ⟨MvPolynomial.esymm σ (localRat p) n, ?_⟩
+  refine ⟨MvPolynomial.esymm σ (Rat.padicValuation p).integer n, ?_⟩
   simp only [MvPolynomial.map_esymm, esymm_eq_sum_partitions, weighted, Pi.one_apply, one_mul,
     MvPolynomial.smul_eq_C_mul, weight, powerPart]
 
@@ -259,15 +254,16 @@ private theorem coord_operator (p n k : ℕ) [Fact p.Prime] :
     (fun l : n.Partition => (coord k l.parts : ℚ)) ∈ operators.{u} p n := by
   intro f hf σ _
   obtain ⟨P, hP⟩ := hf (σ × Bool)
-  refine ⟨(stretch σ (localRat p) P).coeff k, ?_⟩
+  refine ⟨(stretch σ (Rat.padicValuation p).integer P).coeff k, ?_⟩
   rw [← coeff_map, stretch_map, hP, stretch_weighted]
   rfl
 
-private theorem const_operator (p n : ℕ) [Fact p.Prime] {q : ℚ} (hq : q ∈ localRat p) :
+private theorem const_operator (p n : ℕ) [Fact p.Prime] {q : ℚ}
+    (hq : q ∈ (Rat.padicValuation p).integer) :
     (fun _ : n.Partition => q) ∈ operators.{u} p n := by
   intro f hf σ _
   obtain ⟨P, hP⟩ := hf σ
-  refine ⟨MvPolynomial.C (⟨q, hq⟩ : localRat p) * P, ?_⟩
+  refine ⟨MvPolynomial.C (⟨q, hq⟩ : (Rat.padicValuation p).integer) * P, ?_⟩
   rw [map_mul, MvPolynomial.map_C, hP]
   simp [weighted, Finset.mul_sum, mul_assoc]
 
@@ -288,13 +284,14 @@ private theorem separating_factor {p n : ℕ} [Fact p.Prime] {x y : n.Partition}
   let d := coord k x.parts - coord k y.parts
   change ¬ (p : ℤ) ∣ d at hk
   have hd : d ≠ 0 := fun hz => hk (hz ▸ dvd_zero _)
-  have hu : (d : ℚ)⁻¹ ∈ localRat p := by
-    change ¬ p ∣ ((d : ℚ)⁻¹).den
-    rwa [Rat.den_inv_of_ne_zero (Int.cast_ne_zero.mpr hd), Rat.num_intCast, ← Int.natCast_dvd]
+  have hu : (d : ℚ)⁻¹ ∈ (Rat.padicValuation p).integer := by
+    rw [Valuation.mem_integer_iff, map_inv₀, Rat.padicValuation_cast,
+      Int.padicValuation_eq_one_iff.mpr hk, inv_one]
   let w : n.Partition → ℚ := fun l => coord k l.parts
   let b : n.Partition → ℚ := fun _ => coord k y.parts
   let v : n.Partition → ℚ := fun _ => (d : ℚ)⁻¹
-  have hb : b ∈ operators.{u} p n := const_operator _ _ (intCast_mem (localRat p) _)
+  have hb : b ∈ operators.{u} p n :=
+    const_operator _ _ (intCast_mem (Rat.padicValuation p).integer _)
   refine ⟨(w - b) * v, (operators.{u} p n).mul_mem ((operators.{u} p n).sub_mem
     (coord_operator p n k) hb) (const_operator p n hu), ?_, by simp [w, b, v]⟩
   · change (_ - _) * (d : ℚ)⁻¹ = 1
@@ -336,8 +333,8 @@ private theorem class_operator {p n : ℕ} [Fact p.Prime] (l : n.Partition) :
     simp [Finset.prod_apply, H, h]
 
 private theorem class_good (σ : Type u) [Fintype σ] {p n : ℕ} [Fact p.Prime]
-    (l : n.Partition) :
-    pEquivClassSum σ p l.parts ∈ (MvPolynomial.map (localRat p).subtype).range := by
+    (l : n.Partition) : pEquivClassSum σ p l.parts ∈
+      (MvPolynomial.map (Rat.padicValuation p).integer.subtype).range := by
   classical
   obtain ⟨f, hf, hval⟩ := class_operator.{u} (p := p) l
   have hg : f ∈ good.{u} p n := by simpa using hf 1 (one_good.{u} p n)
@@ -364,6 +361,6 @@ public theorem pEquivClassSum_coeff_den_not_dvd (σ : Type*) [Fintype σ] {p : �
     ¬ p ∣ ((pEquivClassSum σ p l.parts).coeff m).den := by
   obtain ⟨P, hP⟩ := class_good σ l (p := p)
   rw [← hP, MvPolynomial.coeff_map]
-  exact (P.coeff m).property
+  exact Rat.padicValuation_le_one_iff.mp ((Valuation.mem_integer_iff _ _).mp (P.coeff m).property)
 
 end MetaMathlibExt
