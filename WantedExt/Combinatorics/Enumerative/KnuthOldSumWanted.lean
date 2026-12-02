@@ -54,7 +54,6 @@ namespace MetaMathlibExt
 
 open Finset
 
-
 /-- **The generalized binomial coefficient with lower argument zero.** For every complex number $u$
 with $\operatorname{Re} u > -1$, the generalized binomial coefficient of complex arguments
 $\binom{u}{0} = \Gamma(u+1)/(\Gamma(1)\,\Gamma(u+1))$ equals $1$.
@@ -149,26 +148,6 @@ public theorem_wanted knuth_old_sum_gammaBinom (n : ℕ) (v : ℝ) (hv : -1 < v)
         (n.choose (n / 2) : ℂ) / 2 ^ n * (gammaBinom ((n + v) / 2) (v / 2))⁻¹
       else 0
 
-/-- **Even-index binomial sum with inverse generalized binomial coefficients.**
-Write $\binom{u}{w} = \Gamma(u+1)/(\Gamma(w+1)\Gamma(u-w+1))$ for the generalized binomial
-coefficient of complex $u$, $w$, which for natural $u$, $w$ is the ordinary binomial coefficient.
-For every natural number $n$ and every real $v > -1$,
-$$
-\sum_{k=0}^{\lfloor n/2 \rfloor} \binom{n}{2k} \frac{1}{2^{2k}} \binom{2k}{k}
-\binom{(2k+v)/2}{k}^{-1}
-= \frac{1}{2^n} \binom{2n+v}{(2n+v)/2} \binom{n+v}{v/2}^{-1}.
-$$
-
-This is equation (16) of the source, the case $n = 0$ of its two-parameter identity (14), whose
-parameter $m$ is called $n$ here.
-
-Source: Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related
-Sums*, INTEGERS 26 (2026), Article A19, Corollary 2 (`integers-2026-A19-cor-2`). -/
-public theorem_wanted sum_choose_two_mul_inv_gammaBinom (n : ℕ) (v : ℝ) (hv : -1 < v) :
-    ∑ k ∈ range (n / 2 + 1),
-        (n.choose (2 * k) : ℂ) / 2 ^ (2 * k) * ((2 * k).choose k : ℂ) *
-          (gammaBinom ((2 * k + v) / 2) k)⁻¹ =
-      1 / 2 ^ n * gammaBinom (2 * n + v) ((2 * n + v) / 2) * (gammaBinom (n + v) (v / 2))⁻¹
 
 /-- **Odd-index binomial sum with inverse generalized binomial coefficients.**
 Write $\binom{u}{w} = \Gamma(u+1)/(\Gamma(w+1)\Gamma(u-w+1))$ for the generalized binomial
@@ -464,7 +443,6 @@ public theorem_wanted sum_gammaBinom_of_binomial_poly_identity_q_odd (s n m r : 
         g (2 * k - 1) / 2 ^ q (2 * k - 1) *
           gammaBinom (q (2 * k - 1)) ((q (2 * k - 1) : ℂ) / 2) *
           (gammaBinom ((q (2 * k - 1) + v) / 2) (v / 2))⁻¹
-
 
 /-- **Central binomial sums from a polynomial identity: left exponents odd at even indices.**
 Write $\binom{u}{w} = \Gamma(u+1)/(\Gamma(w+1)\Gamma(u-w+1))$ for the generalized binomial
