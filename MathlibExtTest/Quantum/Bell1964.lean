@@ -46,6 +46,30 @@ example {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasur
     · exact ae_of_all _ fun _ ↦ rfl
   · cases p <;> cases q <;> cases r <;> norm_num [correlation, response, spin, axis]
 
+-- With total mass two, the product integral of two constant positive responses is two, not one.
+example : correlation (Measure.dirac () + Measure.dirac ())
+    (fun (_ : Unit) (_ : Unit) ↦ (1 : ℝ)) (fun _ _ ↦ (1 : ℝ)) () () = 2 := by
+  norm_num [correlation, Measure.real, ENNReal.toReal_add]
+
+-- Identical unit directions have negative, not positive, singlet correlation.
+example (a : Direction) : singlet a a = -1 := by
+  have h : ‖a.val‖ = 1 := mem_sphere_zero_iff_norm.mp a.prop
+  simp [singlet, h]
+
+-- The general inequality also applies to Boolean settings when anticorrelation actually fails at c.
+example {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ] :
+    let A := fun (_ : Bool) (_ : Ω) ↦ (1 : ℝ)
+    let B := fun (s : Bool) (_ : Ω) ↦ if s then (1 : ℝ) else -1
+    let P := correlation μ A B
+    (∀ᵐ ω ∂μ, B true ω ≠ -A true ω) ∧ |P true false - P true true| ≤ 1 + P false true := by
+  refine ⟨ae_of_all _ fun _ ↦ by norm_num, ?_⟩
+  apply abs_correlation_sub_le μ _ _ (fun _ ↦ measurable_const) (fun _ ↦ measurable_const)
+  · intro s ω
+    norm_num
+  · intro s ω
+    cases s <;> norm_num
+  · exact ae_of_all _ fun _ ↦ rfl
+
 -- No perfectly anticorrelated local sign model can reproduce all singlet correlations.
 example {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
     (A B : Direction → Ω → ℝ) (hA : ∀ s, Measurable (A s)) (hB : ∀ s, Measurable (B s))

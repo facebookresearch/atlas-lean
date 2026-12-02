@@ -10,7 +10,7 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Geometry.Euclidean.Angle.Unoriented.Basic
-public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import MathlibExt.Quantum.BellCorrelation
 import Mathlib.Tactic.NormNum
 
 /-!
@@ -28,42 +28,12 @@ open MeasureTheory InnerProductGeometry
 
 namespace Bell1964
 
-/-- The correlation of two local responses, averaged over a shared hidden variable. -/
-@[expose] public noncomputable def correlation {Ω S : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
-    (A B : S → Ω → ℝ) (a b : S) : ℝ := ∫ ω, A a ω * B b ω ∂μ
-
 /-- Spin-measurement settings: the unit sphere in real three-dimensional Euclidean space. -/
 public abbrev Direction := ↥(Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1)
 
-/-- The singlet correlation law for two spin directions, taken as input from quantum mechanics. -/
+/-- For unit spin directions `a` and `b`, the singlet correlation is the negative of their
+real inner product. In particular, coincident directions have correlation `-1`. -/
 @[expose] public noncomputable def singlet (a b : Direction) : ℝ := -inner ℝ a.val b.val
-
-private theorem integrable_prod {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    [IsProbabilityMeasure μ] {f g : Ω → ℝ} (hf : Measurable f) (hg : Measurable g)
-    (hf' : ∀ ω, |f ω| = 1) (hg' : ∀ ω, |g ω| = 1) : Integrable (fun ω ↦ f ω * g ω) μ := by
-  apply (integrable_const (μ := μ) (1 : ℝ)).mono' (hf.mul hg).aestronglyMeasurable
-  exact ae_of_all _ fun ω ↦ by simp [Real.norm_eq_abs, hf', hg']
-
-private theorem local_bound {Ω S : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
-    [IsProbabilityMeasure μ] (A B : S → Ω → ℝ) (hA : ∀ s, Measurable (A s))
-    (hB : ∀ s, Measurable (B s)) (hA₁ : ∀ s ω, |A s ω| = 1) (hB₁ : ∀ s ω, |B s ω| = 1)
-    (a b c : S) (hb : ∀ᵐ ω ∂μ, B b ω = -A b ω) (hc : ∀ᵐ ω ∂μ, B c ω = -A c ω) :
-    |correlation μ A B a b - correlation μ A B a c| ≤ 1 + correlation μ A B b c := by
-  have hint (i j : S) := integrable_prod (μ := μ) (hA i) (hB j) (hA₁ i) (hB₁ j)
-  unfold correlation
-  rw [← integral_sub (hint a b) (hint a c)]
-  apply abs_integral_le_integral_abs.trans_eq
-  calc
-    ∫ ω, |A a ω * B b ω - A a ω * B c ω| ∂μ = ∫ ω, 1 + A b ω * B c ω ∂μ := by
-      apply integral_congr_ae
-      filter_upwards [hb, hc] with ω eb ec
-      rw [← mul_sub, abs_mul, hA₁, one_mul, eb, ec]
-      rcases (abs_eq (by norm_num : (0 : ℝ) ≤ 1)).mp (hA₁ b ω) with h | h <;>
-        rcases (abs_eq (by norm_num : (0 : ℝ) ≤ 1)).mp (hA₁ c ω) with k | k <;>
-        norm_num [h, k]
-    _ = 1 + ∫ ω, A b ω * B c ω ∂μ := by
-      rw [integral_add (integrable_const _) (hint b c)]
-      simp
 
 private theorem norm_direction (a : Direction) : ‖a.val‖ = 1 := mem_sphere_zero_iff_norm.mp a.prop
 
@@ -111,10 +81,10 @@ private theorem planar_witness : ∃ a b c : Direction,
 
 universe u
 
-/-- Bell's 1964 inequality and its violation by the singlet correlation. Local measurable sign
-responses obey the bound when they anticorrelate almost surely at the two settings in question.
-For unit directions with angles π/3, π/3 and 2π/3, the singlet law gives 1 on the left and 1/2 on
-the right. Such directions exist even in the equatorial plane. -/
+/-- Bell's 1964 inequality and its singlet violation. For measurable local sign responses on a
+probability space, let `P = correlation μ A B`. If the responses are opposite almost surely at
+`b` and at `c`, then `|P(a,b) − P(a,c)| ≤ 1 + P(b,c)`. The singlet law gives `1` on the left and
+`1/2` on the right at angles `π/3, π/3, 2π/3`. Such directions exist in the equatorial plane. -/
 public theorem bell_1964 :
     (∀ {Ω : Type u} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
       (A B : Direction → Ω → ℝ), (∀ s, Measurable (A s)) → (∀ s, Measurable (B s)) →
@@ -127,7 +97,8 @@ public theorem bell_1964 :
     ∃ a b c : Direction, a.val 2 = 0 ∧ b.val 2 = 0 ∧ c.val 2 = 0 ∧
       angle a.val b.val = Real.pi / 3 ∧ angle b.val c.val = Real.pi / 3 ∧
       angle a.val c.val = 2 * Real.pi / 3 ∧ 1 + singlet b c < |singlet a b - singlet a c| :=
-  ⟨fun μ _ A B hA hB hA₁ hB₁ ↦ local_bound μ A B hA hB hA₁ hB₁,
+  ⟨fun μ _ A B hA hB hA₁ hB₁ a b c hb _ ↦
+      abs_correlation_sub_le μ A B hA hB hA₁ hB₁ a b c hb,
    fun _ _ _ ↦ singlet_values, planar_witness⟩
 
 end Bell1964
