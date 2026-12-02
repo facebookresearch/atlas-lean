@@ -9,17 +9,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Combinatorics.Enumerative.TrinomialAlternatingProgression
-import MathlibExt.Combinatorics.Enumerative.TrinomialCoefficientRationalSeries
 import MathlibExt.Combinatorics.Enumerative.TrinomialEvenGenerating
 import Mathlib.Tactic.NormNum
 
 open Finset MetaMathlibExt
-
-private theorem rowZero (k : ℕ) (hk : 0 < k) : trinomialCoefficient 0 k = 0 := by
-  have h := trinomialCoefficient_eq_coeff 0 k
-  have h0 : (trinomialCoefficient 0 k : ℚ) = 0 := by
-    simpa [PowerSeries.coeff_zero_eq_constantCoeff, map_mul, map_pow, zero_pow hk.ne'] using h
-  exact_mod_cast h0
 
 private theorem rowOneAtZero : trinomialCoefficient 1 0 = 1 := by
   have h := eval_trinomial_row 1 0
@@ -28,26 +21,20 @@ private theorem rowOneAtZero : trinomialCoefficient 1 0 = 1 := by
 
 private theorem rowOneAtTwo : trinomialCoefficient 1 2 = 1 := by
   have h := trinomialCoefficient_absorption 1 2 (by decide)
-  norm_num [rowZero 1 (by decide), trinomialCoefficient_zero_zero] at h
+  norm_num [trinomialCoefficient_zero_of_bound 0 1 (by decide),
+    trinomialCoefficient_zero_zero] at h
   exact h
-
-private theorem rowOneAbove (k : ℕ) (hk : 2 < k) : trinomialCoefficient 1 k = 0 := by
-  have h := trinomialCoefficient_absorption 1 k (by decide)
-  have h1 : 1 ≤ k := by omega
-  have h2 : 2 ≤ k := by omega
-  have h0 : (k : ℚ) ≠ 0 := by exact_mod_cast (show k ≠ 0 by omega)
-  simp only [Nat.cast_one, div_one, Nat.sub_self, ite_eq_left h1, ite_eq_left h2,
-    rowZero (k - 1) (by omega), rowZero (k - 2) (by omega), Nat.cast_zero, mul_zero, add_zero] at h
-  exact_mod_cast (mul_eq_zero.mp h).resolve_left h0
 
 -- The even residue includes the constant and quadratic terms with opposite signs.
 example : (∑ k ∈ range (2 * 1 + 1), (trinomialCoefficient 1 (0 + 2 * k) : ℝ) * (-1) ^ k) = 0 := by
-  norm_num [sum_range_succ, rowOneAtZero, rowOneAtTwo, rowOneAbove 4 (by decide)]
+  norm_num [sum_range_succ, rowOneAtZero, rowOneAtTwo,
+    trinomialCoefficient_zero_of_bound 1 4 (by decide)]
 
 -- The odd residue has only the linear term in this row.
 example : (∑ k ∈ range (2 * 1 + 1), (trinomialCoefficient 1 (1 + 2 * k) : ℝ) * (-1) ^ k) = 1 := by
-  norm_num [sum_range_succ, trinomialCoefficient_one_one, rowOneAbove 3 (by decide),
-    rowOneAbove 5 (by decide)]
+  norm_num [sum_range_succ, trinomialCoefficient_one_one,
+    trinomialCoefficient_zero_of_bound 1 3 (by decide),
+    trinomialCoefficient_zero_of_bound 1 5 (by decide)]
 
 private theorem cos_three_halves : Real.cos (Real.pi * 3 / 2) = 0 := by
   rw [show Real.pi * 3 / 2 = Real.pi / 2 + Real.pi by ring, Real.cos_add_pi, Real.cos_pi_div_two,
