@@ -21,12 +21,13 @@ private def q : Quantiles := ⟨1, 3, by norm_num⟩
 -- The quantile interval maps to [0,1]; outliers are not clipped.
 example : q.scale 1 = 0 ∧ q.scale 3 = 1 ∧ q.scale 5 = 2 := by norm_num [Quantiles.scale, q]
 
+private theorem log_ten_hundred : Real.logb 10 100 = 2 := by
+  rw [show (100 : ℝ) = 10 ^ (2 : ℕ) by norm_num, Real.logb_pow]
+  norm_num
+
 -- The percentiles are in log units; log₁₀(100) is the midpoint here.
 example : q.scaleLog10 ⟨100, by norm_num⟩ = 1 / 2 := by
-  have h : Real.logb 10 100 = 2 := by
-    rw [show (100 : ℝ) = 10 ^ (2 : ℕ) by norm_num, Real.logb_pow]
-    norm_num
-  norm_num [Quantiles.scaleLog10, Quantiles.scale, q, h]
+  norm_num [Quantiles.scaleLog10, Quantiles.scale, q, log_ten_hundred]
 
 -- Illustrative inputs, not fitted coefficients from the data.
 private def model : Regression 2 where
@@ -50,8 +51,67 @@ example : (model.siteScore .eightMer x : ℝ) = -(7 / 2) := by
   norm_num [Regression.siteScore, Regression.rawScore, model, x, SiteType.cap, dotProduct,
     Fin.sum_univ_two, min_def]
 
+-- A fit with one indicator, one linearly scaled feature, and one positive log-scaled feature.
+-- The percentile pair depends on both the coordinate and the site type. These are toy parameters.
+private def features : Fin 3 → FeatureScale
+  | 0 => .encoded
+  | 1 => .linear fun t => if t = .eightMer then q else ⟨3, 7, by norm_num⟩
+  | 2 => .log10 fun t => if t = .eightMer then ⟨0, 4, by norm_num⟩ else ⟨1, 5, by norm_num⟩
+
+private noncomputable def rawFeatures (u : ℝ) : (i : Fin 3) → (features i).Input
+  | 0 => (1 : ℝ)
+  | 1 => u
+  | 2 => ⟨100, by norm_num⟩
+
+private def fit : Regression 3 where
+  intercept t := if t = .eightMer then 1 else -1
+  coefficient _ i := if i = 1 then -2 else 1
+
+private theorem encoded_score (t : SiteType) (u : ℝ) :
+    (features 0).normalize t (rawFeatures u 0) = 1 := rfl
+
+private theorem eight_linear (u : ℝ) : (features 1).normalize .eightMer (rawFeatures u 1) =
+    (u - 1) / (3 - 1) := rfl
+
+private theorem six_linear (u : ℝ) : (features 1).normalize .sixMer (rawFeatures u 1) =
+    (u - 3) / (7 - 3) := rfl
+
+private theorem eight_log (u : ℝ) : (features 2).normalize .eightMer (rawFeatures u 2) = 1 / 2 := by
+  change (Real.logb 10 100 - 0) / (4 - 0) = 1 / 2
+  norm_num [log_ten_hundred]
+
+private theorem six_log (u : ℝ) : (features 2).normalize .sixMer (rawFeatures u 2) = 1 / 4 := by
+  change (Real.logb 10 100 - 1) / (5 - 1) = 1 / 4
+  norm_num [log_ten_hundred]
+
+-- Identical raw inputs (1,5,100) give different unsaturated scores: the two scaled
+-- coordinates are (2,1/2) for an 8mer and (1/2,1/4) for a 6mer.
+private theorem two_types : (fit.scoreFromFeatures features .eightMer (rawFeatures 5) : ℝ) = -3 / 2 ∧
+    (fit.scoreFromFeatures features .sixMer (rawFeatures 5) : ℝ) = -3 / 4 := by
+  norm_num [Regression.scoreFromFeatures, Regression.siteScore, Regression.rawScore, fit, dotProduct,
+    Fin.sum_univ_three, encoded_score, eight_linear, six_linear, eight_log, six_log, SiteType.cap,
+    min_def]
+
+-- The first site's raw fit is +1/2, but its capped contribution is −0.03, even in the total.
+private theorem capped_eight : (fit.scoreFromFeatures features .eightMer (rawFeatures 3) : ℝ) =
+    -3 / 100 := by
+  norm_num [Regression.scoreFromFeatures, Regression.siteScore, Regression.rawScore, fit, dotProduct,
+    Fin.sum_univ_three, encoded_score, eight_linear, eight_log, SiteType.cap, min_def]
+
+example : contextPlusPlusScore fit features ({0} : Finset ℕ) (fun _ => .eightMer)
+    (fun _ => rawFeatures 5) = -3 / 2 := by
+  simpa [contextPlusPlusScore, transcriptScore] using two_types.1
+
+example : contextPlusPlusScore fit features (Finset.univ : Finset (Fin 2))
+    (fun h => if h = 0 then .eightMer else .sixMer)
+    (fun h => rawFeatures (if h = 0 then 3 else 5)) = -39 / 50 := by
+  norm_num [contextPlusPlusScore, transcriptScore, Fin.sum_univ_two, capped_eight, two_types.2]
+
+example : contextPlusPlusScore fit features (∅ : Finset ℕ) (fun _ => .eightMer)
+    (fun _ => rawFeatures 5) = 0 := by simp [contextPlusPlusScore]
+
 private def loss : LogScore := ⟨-1, by norm_num⟩
-private noncomputable def half : AIR := affectedIsoformRatio 1 1 (by norm_num)
+private noncomputable def half : unitInterval := affectedIsoformRatio 1 1 (by norm_num)
 private noncomputable def distal : ProfileSite := ⟨loss, half⟩
 private def proximal : ProfileSite := ⟨loss, 1⟩
 
