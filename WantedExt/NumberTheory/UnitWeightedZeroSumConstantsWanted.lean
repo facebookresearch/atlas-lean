@@ -138,18 +138,6 @@ public theorem_wanted exists_weight_mem_subspace {a m : ℕ} (hme : Even m) (hm 
     (W : Submodule (ZMod 2) (Fin (m + a) → ZMod 2)) (hW : Module.finrank (ZMod 2) W = m) :
     ∃ v ∈ W, (Finset.univ.filter fun j => v j = 1).card = m
 
-/-- **Largest subspaces of $\mathbb{Z}_2^{m+a}$ with no vector of weight $m$.** Let $a$ and $m$ be
-natural numbers with $m$ even and $2^a \le m$, and write $\mathbb{Z}_2 = \mathbb{Z}/2\mathbb{Z}$.
-The largest dimension of a subspace of $\mathbb{Z}_2^{m+a}$ containing no vector with exactly $m$
-coordinates equal to $1$ is $m - 1$.
-
-Source: Santanu Mondal, Krishnendu Paul and Shameek Paul, *On Unit-Weighted Zero-Sum Constants
-of `ℤ_n`*, INTEGERS 24 (2024), Article A38, Corollary 5.9 (`integers-2024-A38-cor-5-9`). -/
-public theorem_wanted max_finrank_avoiding_weight {a m : ℕ} (hme : Even m) (hm : 2 ^ a ≤ m) :
-    IsGreatest {d : ℕ | ∃ W : Submodule (ZMod 2) (Fin (m + a) → ZMod 2),
-      Module.finrank (ZMod 2) W = d ∧
-        ∀ v ∈ W, (Finset.univ.filter fun j => v j = 1).card ≠ m} (m - 1)
-
 /-- **Unit-weighted Erdős–Ginzburg–Ziv constant of $\mathbb{Z}_n$ for even $n$.** Let $n$ be a
 positive even integer, let $U(n)$ be the set of units of $\mathbb{Z}_n = \mathbb{Z}/n\mathbb{Z}$,
 and let $\Omega(n)$ be the number of prime factors of $n$ counted with multiplicity. Then
