@@ -79,7 +79,7 @@ example : (univ.filter fun a : ZMod key35.n => a.val.Coprime key35.n).card = 24 
 theorem dist_key35 :
     dist (uniformOfFintype (ZMod key35.n)) ((uniformOfFintype (ZMod key35.n)ˣ).map Units.val) =
       11 / 35 := by
-  rw [dist_uniformOfFintype_map_val_eq]
+  rw [Key.dist_uniformOfFintype_map_val_eq]
   norm_num [key35]
 
 /-- Both primes of `key35` have `3` bits. -/
@@ -120,7 +120,7 @@ example : runOn key33 (residueOfUnit one) 11 () ^ 3 = 11 :=
 /-- The factorization found from the challenge `3` is `(3, 11)`. -/
 example : IsFactorization key33.n ((3 : ZMod key33.n).val.gcd key33.n,
     key33.n / (3 : ZMod key33.n).val.gcd key33.n) :=
-  isFactorization_gcd key33 (by decide) (by decide)
+  key33.isFactorization_gcd (by decide) (by decide)
 
 /-- Cube roots of `3` and `11` modulo `33` exist: `9 ^ 3 = 3` and `11 ^ 3 = 11`. -/
 example : (9 : ZMod 33) ^ 3 = 3 ∧ (11 : ZMod 33) ^ 3 = 11 := by decide
@@ -133,12 +133,12 @@ example : runOn key33 (residueOfUnit one) 2 () = runOn key33 one 2 () :=
 
 /-- `φ(33) = 20`. -/
 theorem totient_key33 : key33.n.totient = 20 := by
-  rw [totient_n]
+  rw [Key.totient_n]
   decide
 
 /-- `φ(35) = 24`. -/
 theorem totient_key35 : key35.n.totient = 24 := by
-  rw [totient_n]
+  rw [Key.totient_n]
   decide
 
 /-- `one` wins the RSA-inversion experiment for `key33` only on the challenge `1`, with
