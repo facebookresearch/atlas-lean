@@ -24,14 +24,14 @@ import MathlibExt.Probability.Distributions.BinomialEventCount
 # Last-one-out gene distributions on a tree under differential loss
 
 A gene present at the top of the stem edge of a rooted tree with edge lengths is lost along each
-lineage by a continuous-time Markov process with loss rate `μ`: the gene leaves the state
+lineage by a continuous-time Markov process with loss rate `μ > 0`: the gene leaves the state
 "present" for the absorbing state "absent" at rate `μ`, so a gene present at the upper end of an
-edge of length `ℓ` is lost after an exponential waiting time with rate `μ`, measured from that
-end, and survives the edge when the waiting time exceeds `ℓ`, which has probability `e^{-μℓ}`.
-Losses on different edges, and so on different lineages below a vertex, are independent.
-Bremer, Martin and Steel (2025) compute the probability `φ_T` that the gene ends in exactly one
-leaf of the tree `T` (a *last-one-out* distribution) and the probability `π_T` that it ends in no
-leaf, by a recursion over the subtrees.
+edge is lost after an exponential waiting time with rate `μ`, measured from that end, and
+survives an edge of length `ℓ ≥ 0` when the waiting time exceeds `ℓ`, which has probability
+`e^{-μℓ}`. Losses on different edges, and so on different lineages below a vertex, are
+independent. Bremer, Martin and Steel (2025) compute the probability `φ_T` that the gene ends in
+exactly one leaf of the tree `T` (a *last-one-out* distribution) and the probability `π_T` that
+it ends in no leaf, by a recursion over the subtrees.
 
 ## The model
 
@@ -42,34 +42,42 @@ leaf, by a recursion over the subtrees.
   `ProbabilityTheory.expMeasure μ`, the joint law of independent loss times `τ e`, one per edge.
 * `Retained T τ v`: under the loss times `τ`, every edge on the path from the top of the stem to the
   leaf `v` is shorter than its loss time, so the gene reaches `v`. A lost gene is never regained.
-* `lastOneOutProb μ T` (`φ_T`) and `noLeafProb μ T` (`π_T`): the probabilities that the gene is
-  retained at exactly one leaf and at no leaf.
-* `lastOneOutDP μ T`: the dynamic program that computes `(φ, π)` for every subtree, from the
-  leaves to the root, in the cost model below.
+* `lastOneOutProb μ T` (`φ_T`) and `noLeafProb μ T` (`π_T`): the probabilities, under
+  `lossTimes μ T`, that the gene is retained at exactly one leaf and at no leaf.
+* `lastOneOutDP μ T`: a dynamic program from the leaves to the root, in the cost model below.
 
-## Main result
+## Main results
 
-`lastOneOut_gene_distribution` states the recursion of Bremer, Martin and Steel (Proposition 1),
-with the probability `e^{-μℓ}` of surviving the stem, its binary case and its base case, the
-dynamic program in time linear in the number of edges, the binomial law of the number of
-last-one-out genes among `n` genes, and the star tree: `φ_T = N x (1 - x)^{N-1}` with
-`x = e^{-μh}`, its maximum `(1 - 1/N)^{N-1}` over `μ > 0`, attained at `μ = (log N)/h`, the limit
-`e^{-1}` of that maximum, and the averages of `φ_T` over a uniform prior on the loss probability
-`1 - e^{-μh}` of a leaf edge, which is `1/(N+1)`, and over a loss rate uniform on an interval,
-both of which tend to `0` as `N` grows.
+`lastOneOut_gene_distribution` states, for a loss rate `μ > 0`:
 
-The recursion for `φ_T` is written as `e^{-μℓ} ∑_i φ_i ∏_{j ≠ i} π_j`; the source writes it as
+* the recursion of Bremer, Martin and Steel (Proposition 1) at a stem of length `ℓ > 0` above
+  `k ≥ 2` subtrees with positive edge lengths, with the probability `e^{-μℓ}` of surviving the
+  stem; its binary case `k = 2`; and its base case, a leaf edge of length `ℓ > 0`;
+* on a tree with positive edge lengths, that `lastOneOutDP` computes `(φ_S, π_S)` for every
+  subtree `S` at a cost of at most `11` per edge, and that the number of last-one-out genes among
+  `n` genes lost independently is binomial with parameters `n` and `φ_T`;
+* on the star tree of `N` leaf edges of length `h > 0` below a stem of length `0`:
+  `φ_T = N x (1 - x)^{N-1}` with `x = e^{-μh}`; for `N ≥ 2`, its maximum `(1 - 1/N)^{N-1}` over
+  `μ > 0`, attained at `μ = (log N)/h` and only there; the limit `e^{-1}` of `(1 - 1/N)^{N-1}` as
+  `N → ∞`; the average `1/(N+1)` of `φ_T`, for `N ≥ 1`, under a uniform prior on the loss
+  probability `1 - e^{-μh}` of a leaf edge, which tends to `0`; and the average over a loss rate
+  uniform on `[a, b]`, for `0 ≤ a < b`, which tends to `0` as `N → ∞`.
+
+The recursion holds for any number of subtrees and nonnegative edge lengths (`noLeafProb_node`,
+`lastOneOutProb_node`). It writes `φ_T` as `e^{-μℓ} ∑_i φ_i ∏_{j ≠ i} π_j`; the source writes
 `e^{-μℓ} π_1 ⋯ π_k ∑_i φ_i / π_i`, which agrees with it when every `π_i` is nonzero. The source's
-appendix gives the average under the uniform prior as `2/((N+1)(N+2))`; its change of variables
-`u = 1 - e^{-x}` drops the Jacobian `du = e^{-x} dx`, and the average is `1/(N+1)`.
+appendix gives the average under the uniform prior as `2/((N+1)(N+2))`: its change of variables
+`u = 1 - e^{-x}` drops the Jacobian, as `e^{-2x} dx = (1 - u) du`, and the average is
+`N ∫_0^1 (1 - u) u^{N-1} du = 1/(N+1)`.
 
 ## Cost model
 
 `lastOneOutDP` runs in `Cslib.Algorithms.Lean.TimeM` and charges one unit for each real addition,
 subtraction, multiplication, negation and exponential: `4` at a leaf, for `e^{-μℓ}` (a product, a
-negation and an exponential) and `1 - e^{-μℓ}`; `4` for each child merged into the running pair
-`(P, F) ↦ (P π_i, F π_i + P φ_i)`; and `7` at a node, for `e^{-μℓ}`, `e^{-μℓ} F`, `1 - e^{-μℓ}`,
-`e^{-μℓ} P` and their sum. Building the output tree costs nothing.
+negation and an exponential) and `1 - e^{-μℓ}`; at a node, the costs of the runs on its subtrees,
+`4` for each subtree whose pair `(f, p)` is merged into the running pair `(P, F)` by
+`(P, F) ↦ (P p, F p + P f)`, and `7` for `e^{-μℓ}`, `e^{-μℓ} F`, `1 - e^{-μℓ}`, `e^{-μℓ} P` and
+their sum. Building the output tree costs nothing.
 
 ## References
 
@@ -207,10 +215,11 @@ that end. -/
 noncomputable def lossTimes (μ : ℝ) (T : PlantedTree ℝ) : Measure (T.Edge → ℝ) :=
   Measure.pi fun _ => expMeasure μ
 
-/-- **Retention of a gene at a leaf in the last-one-out model.** Under the loss times
-`τ : T.Edge → ℝ`, the gene present at the top of the stem of `T` reaches the leaf `v`: the stem is
-shorter than its loss time and, below a node, the gene reaches `v` in the subtree that holds it.
-So every edge on the path from the top of the stem to `v` is shorter than its loss time. -/
+/-- **Retention of a gene at a leaf in the last-one-out model.** For loss times `τ : T.Edge → ℝ`
+and a leaf `v` of `T`, every edge on the path from the top of the stem of `T` to `v` is shorter
+than its loss time, so that the gene, present at the top of the stem and never regained once
+lost, reaches `v`: the leaf edge `leaf ℓ` has `ℓ < τ e`, and for `node ℓ k sub` the stem is
+shorter than its loss time and `v` is retained in the subtree `sub i` that holds it. -/
 def Retained : (T : PlantedTree ℝ) → (T.Edge → ℝ) → T.Leaf → Prop
   | leaf ℓ, τ, _ => ℓ < τ default
   | node ℓ k sub, τ, ⟨i, v⟩ =>
@@ -582,6 +591,7 @@ end Patterns
 
 /-! ### The recursion -/
 
+-- The edges of a node with nonnegative lengths: its stem and those of its subtrees.
 lemma label_node_nonneg {ℓ : ℝ} {k : ℕ} {sub : Fin k → PlantedTree ℝ}
     (hT : ∀ e, 0 ≤ (node ℓ k sub).label e) : 0 ≤ ℓ ∧ ∀ i e, 0 ≤ (sub i).label e :=
   forall_edge_node.mp hT
@@ -670,11 +680,13 @@ def mergeChildren : (k : ℕ) → (Fin k → ℝ × ℝ) → TimeM ℕ (ℝ × �
     ✓[4] pure (pf.1 * (c 0).2, pf.2 * (c 0).2 + pf.1 * (c 0).1)
 
 /-- **Dynamic program for the last-one-out model.** For the loss rate `μ`, the computation in
-`TimeM ℕ` that labels the stem of every subtree of `T` with a pair `(φ, π)`, from the leaves to
-the root: a leaf edge of length `ℓ` gets `(e^{-μℓ}, 1 - e^{-μℓ})` at a cost of `4`; a node
-`node ℓ k sub` first runs on each `sub i`, then merges the children's pairs `(φ_i, π_i)` with
-`(P, F) ↦ (P π_i, F π_i + P φ_i)` from `(1, 0)`, at a cost of `4` per child (`mergeChildren`),
-and gets `(e^{-μℓ} F, (1 - e^{-μℓ}) + e^{-μℓ} P)` at a cost of `7`. -/
+`TimeM ℕ` that runs from the leaves to the root of `T` and returns the tree of the shape of `T`
+with a pair of reals on the stem of every subtree: a leaf edge of length `ℓ` gets
+`(e^{-μℓ}, 1 - e^{-μℓ})`, at a cost of `4`; at `node ℓ k sub` it first runs on each subtree
+`sub i`, at the sum of their costs, then merges the pairs `(f_i, p_i)` on their stems into
+`(P, F)`, from `(1, 0)` by `(P, F) ↦ (P p_i, F p_i + P f_i)`, at a cost of `4` per subtree
+(`mergeChildren`), and the node gets `(e^{-μℓ} F, (1 - e^{-μℓ}) + e^{-μℓ} P)`, at a cost of `7`.
+-/
 noncomputable def lastOneOutDP (μ : ℝ) : PlantedTree ℝ → TimeM ℕ (PlantedTree (ℝ × ℝ))
   | leaf ℓ => do
     ✓[4] pure (leaf (exp (-(μ * ℓ)), 1 - exp (-(μ * ℓ))))
@@ -913,10 +925,11 @@ probabilities that it is retained at exactly one leaf and at no leaf. Then:
   `e^{-μ* h} = 1/N` and `φ_T = (1 - 1/N)^{N - 1}` at `μ*`, `φ_T ≤ (1 - 1/N)^{N - 1}` for every
   `μ > 0`, and `μ*` is the only `μ > 0` with equality; and `(1 - 1/N)^{N - 1} → e^{-1}` as
   `N → ∞`;
-* **averages:** for `h > 0`, under a uniform prior on the loss probability `y = 1 - e^{-μh}` of a
-  leaf edge in `[0, 1]`, that is at `μ = -log (1 - y) / h`, the average of `φ_T` is
-  `1/(N + 1)` for every `N ≥ 1` and tends to `0` as `N → ∞`; and for `0 ≤ a < b` the average
-  `(b - a)⁻¹ ∫_a^b φ_T dμ` over a loss rate uniform on `[a, b]` tends to `0` as `N → ∞`. -/
+* **averages:** on the star tree with `h > 0`, under a uniform prior on the loss probability
+  `y = 1 - e^{-μh}` of a leaf edge in `[0, 1]`, that is at `μ = -log (1 - y) / h`, the average of
+  `φ_T` is `1/(N + 1)` for every `N ≥ 1` and tends to `0` as `N → ∞`; and for `0 ≤ a < b` the
+  average `(b - a)⁻¹ ∫_a^b φ_T dμ` over a loss rate uniform on `[a, b]` tends to `0` as
+  `N → ∞`. -/
 theorem lastOneOut_gene_distribution :
     (∀ {μ ℓ : ℝ} {k : ℕ} (sub : Fin k → PlantedTree ℝ), 0 < μ → 0 < ℓ → 2 ≤ k →
       (∀ i e, 0 < (sub i).label e) →
