@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/GroupTheory/SeparatesCyclicSubgroupsKourovka8Problem73.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "d133da09bbd54fff672f612f185a8bb896d8ca270e93cfb130f2b0a688640b8e", "rationale": "Moves the Formal-Math-derived statement and definitions from WantedExt/GroupTheory/SeparatesCyclicSubgroupsKourovka8Problem73Wanted.lean and proves the refutation in ATLAS."}
+    {"path": "MathlibExt/GroupTheory/SeparatesCyclicSubgroupsKourovka8Problem73.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "e30b5ed99e955124e061b746ee8d0927d17e90e7a14d0fb971587910022a7510", "rationale": "Moves the Formal-Math-derived statement and definitions from WantedExt/GroupTheory/SeparatesCyclicSubgroupsKourovka8Problem73Wanted.lean and proves the refutation in ATLAS. Also: Keeps the defining equations available as public test API without generating duplicate pages, and makes the rotation-cubing lemma private."}
   ]
 }
