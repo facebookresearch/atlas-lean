@@ -113,6 +113,34 @@ example : ¬ Fits sample 1 1 2 := by
   rw [sample_count] at heq
   norm_num at heq
 
+private lemma viscosityProduct_zero (p : Measurements) : viscosityProduct p 0 = 0 := by
+  simp [viscosityProduct]
+
+private lemma viscosityProduct_negative (p : Measurements) {β : ℝ} (hβ : β < 0) :
+    viscosityProduct p β < 0 := by
+  unfold viscosityProduct
+  exact div_neg_of_pos_of_neg
+    (mul_pos (mul_pos (by norm_num) p.molarMass_pos) p.increment_pos)
+    (mul_neg_of_neg_of_pos
+      (mul_neg_of_pos_of_neg (mul_pos (by norm_num) Real.pi_pos) hβ) p.concentration_pos)
+
+private lemma nonpositive_coefficient_boundary (p : Measurements) {β : ℝ} (hβ : β ≤ 0) :
+    viscosityProduct p β ≤ 0 ∧ inferredRadius p β = 0 ∧ inferredAvogadro p β = 0 := by
+  have hp : viscosityProduct p β ≤ 0 := by
+    unfold viscosityProduct
+    exact div_nonpos_of_nonneg_of_nonpos
+      (mul_nonneg (mul_nonneg (by norm_num) p.molarMass_pos.le) p.increment_pos.le)
+      (mul_nonpos_of_nonpos_of_nonneg
+        (mul_nonpos_of_nonneg_of_nonpos
+          (mul_nonneg (by norm_num) Real.pi_pos.le) hβ) p.concentration_pos.le)
+  have hr : inferredRadius p β = 0 :=
+    Real.sqrt_eq_zero_of_nonpos
+      (div_nonpos_of_nonpos_of_nonneg hp (diffusionProduct_pos p).le)
+  exact ⟨hp, hr, by simp [inferredAvogadro, hr]⟩
+
+#print axioms viscosityProduct_zero
+#print axioms viscosityProduct_negative
+#print axioms nonpositive_coefficient_boundary
 #print axioms MolecularDimensions.fits_iff_products
 #print axioms MolecularDimensions.inferred_fits
 #print axioms MolecularDimensions.fits_iff_inferred

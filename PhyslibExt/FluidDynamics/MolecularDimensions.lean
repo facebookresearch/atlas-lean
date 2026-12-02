@@ -46,10 +46,11 @@ Einstein's numerical estimates.
 ## iv. References
 
 - A. Einstein, *Eine neue Bestimmung der Moleküldimensionen*, Annalen der Physik 324
-  (1906), 289–306, DOI: 10.1002/andp.19063240204 (the dissertation submitted in 1905).
+  (1906), 289–306, §4 (diffusion law, p. 303) and §5 (the two inference relations, p. 304),
+  DOI: 10.1002/andp.19063240204 (the dissertation submitted in 1905).
 - A. Einstein, *Berichtigung zu meiner Arbeit: Eine neue Bestimmung der
   Moleküldimensionen*, Annalen der Physik 339 (1911), 591–592,
-  DOI: 10.1002/andp.19113390313.
+  p. 592 (the corrected viscosity coefficient `5/2`), DOI: 10.1002/andp.19113390313.
 - M. Duerinckx and A. Gloria, *On Einstein's Effective Viscosity Formula*, EMS Press
   (2023), §1.1, DOI: 10.4171/MEMS/7.
 -/
@@ -60,22 +61,23 @@ namespace MolecularDimensions
 
 /-! ## A. Positive measurements and inference formulas -/
 
-/-- Positive data for the dilute-sphere inverse problem. The concentration is mass of solute
-per unit solution volume; the increment is the relative increase of viscosity. -/
+/-- Positive gas constant `R`, temperature `T`, solvent viscosity `η`, diffusion coefficient `D`,
+molar mass `M`, solute mass concentration `c`, and relative viscosity increment `κ`.
+The concentration is solute mass per unit solution volume, and `κ = η* / η - 1`. -/
 structure Measurements where
-  /-- Molar gas constant. -/
+  /-- Molar gas constant `R`. -/
   gasConstant : ℝ
-  /-- Absolute temperature. -/
+  /-- Absolute temperature `T`. -/
   temperature : ℝ
-  /-- Solvent viscosity. -/
+  /-- Solvent viscosity `η`. -/
   viscosity : ℝ
-  /-- Measured translational diffusion coefficient. -/
+  /-- Measured translational diffusion coefficient `D`. -/
   diffusivity : ℝ
-  /-- Solute molar mass. -/
+  /-- Solute molar mass `M`. -/
   molarMass : ℝ
-  /-- Solute mass concentration. -/
+  /-- Solute mass concentration `c`. -/
   concentration : ℝ
-  /-- Relative viscosity increment. -/
+  /-- Relative viscosity increment `κ`. -/
   increment : ℝ
   gasConstant_pos : 0 < gasConstant
   temperature_pos : 0 < temperature
@@ -85,19 +87,22 @@ structure Measurements where
   concentration_pos : 0 < concentration
   increment_pos : 0 < increment
 
-/-- A positive radius `a` and count per mole `N` fit both the viscosity and diffusion
-measurements at viscosity coefficient `β`. These are model hypotheses, not a Stokes-flow proof. -/
+/-- Positive radius `a` and molecular count per mole `N` satisfying the stipulated equations
+`κ = β * (4 * π / 3) * (c / M) * N * a^3` and `D = R * T / (6 * π * η * a * N)`.
+The measurements `R, T, η, D, M, c, κ` are positive. -/
 def Fits (p : Measurements) (β a N : ℝ) : Prop :=
   0 < a ∧ 0 < N ∧
     p.increment = β * (4 * Real.pi / 3) * (p.concentration / p.molarMass) * N * a ^ 3 ∧
     p.diffusivity = p.gasConstant * p.temperature / (6 * Real.pi * p.viscosity * a * N)
 
-/-- The product `N * a` prescribed by the diffusion measurement. -/
+/-- The positive linear product `q = R * T / (6 * π * η * D)` prescribed by diffusion:
+a positive fitting pair has `N * a = q`. -/
 noncomputable def diffusionProduct (p : Measurements) : ℝ :=
   p.gasConstant * p.temperature / (6 * Real.pi * p.viscosity * p.diffusivity)
 
-/-- The product `N * a^3` prescribed by the viscosity measurement when `β > 0`.
-Outside that domain this is only a totalized real expression. -/
+/-- The cubic-product expression `3 * M * κ / (4 * π * β * c)`, equal to `N * a^3` for a
+fitting pair with `β > 0`. For positive measurements it is `0` at `β = 0` and negative
+when `β < 0`. -/
 noncomputable def viscosityProduct (p : Measurements) (β : ℝ) : ℝ :=
   3 * p.molarMass * p.increment / (4 * Real.pi * β * p.concentration)
 
@@ -112,21 +117,24 @@ lemma viscosityProduct_pos (p : Measurements) {β : ℝ} (hβ : 0 < β) :
   exact div_pos (mul_pos (mul_pos (by norm_num) p.molarMass_pos) p.increment_pos)
     (mul_pos (mul_pos (mul_pos (by norm_num) Real.pi_pos) hβ) p.concentration_pos)
 
-/-- Radius obtained by dividing the prescribed cubic product by the linear one.
-It describes a molecular radius only for `β > 0`. -/
+/-- The inferred radius `sqrt (3 * M * κ / (4 * π * β * c * q))`, where
+`q = R * T / (6 * π * η * D)`: the square root of the cubic product divided by the linear
+product. For positive measurements it is positive when `β > 0` and `0` when `β ≤ 0`. -/
 noncomputable def inferredRadius (p : Measurements) (β : ℝ) : ℝ :=
   Real.sqrt (viscosityProduct p β / diffusionProduct p)
 
-/-- Count per mole inferred from the radius and diffusion measurement, for `β > 0`. -/
+/-- The inferred count per mole `q / inferredRadius p β`, where
+`q = R * T / (6 * π * η * D)`. For positive measurements it is positive when `β > 0`
+and `0` when `β ≤ 0`. -/
 noncomputable def inferredAvogadro (p : Measurements) (β : ℝ) : ℝ :=
   diffusionProduct p / inferredRadius p β
 
-/-- The inferred radius is positive on the physical coefficient domain. -/
+/-- For positive measurements and `β > 0`, the inferred radius is positive. -/
 lemma inferredRadius_pos (p : Measurements) {β : ℝ} (hβ : 0 < β) :
     0 < inferredRadius p β := by
   exact Real.sqrt_pos.mpr (div_pos (viscosityProduct_pos p hβ) (diffusionProduct_pos p))
 
-/-- The inferred molecular count per mole is positive. -/
+/-- For positive measurements and `β > 0`, the inferred count per mole is positive. -/
 lemma inferredAvogadro_pos (p : Measurements) {β : ℝ} (hβ : 0 < β) :
     0 < inferredAvogadro p β := by
   exact div_pos (diffusionProduct_pos p) (inferredRadius_pos p hβ)
@@ -176,7 +184,8 @@ private lemma viscosity_iff (p : Measurements) {β a N : ℝ} (hβ : 0 < β) :
     field_simp [hm]
     linear_combination -h
 
-/-- The two physical model equations prescribe the linear and cubic radius products. -/
+/-- For positive measurements and `β > 0`, fitting both model equations is equivalent to
+`a > 0`, `N > 0`, `N * a = diffusionProduct p`, and `N * a^3 = viscosityProduct p β`. -/
 lemma fits_iff_products (p : Measurements) {β a N : ℝ} (hβ : 0 < β) :
     Fits p β a N ↔ 0 < a ∧ 0 < N ∧ N * a = diffusionProduct p ∧
       N * a ^ 3 = viscosityProduct p β := by
@@ -186,7 +195,8 @@ lemma fits_iff_products (p : Measurements) {β a N : ℝ} (hβ : 0 < β) :
   · rintro ⟨ha, hN, hd, hv⟩
     exact ⟨ha, hN, (viscosity_iff p hβ).mpr hv, (diffusion_iff p ha hN).mpr hd⟩
 
-/-- The inferred values satisfy both original model equations, not just their quotient. -/
+/-- For positive measurements and `β > 0`, the inferred radius and count per mole are
+positive and satisfy both stipulated viscosity and diffusion equations. -/
 lemma inferred_fits (p : Measurements) {β : ℝ} (hβ : 0 < β) :
     Fits p β (inferredRadius p β) (inferredAvogadro p β) := by
   apply (fits_iff_products p hβ).mpr
@@ -204,7 +214,9 @@ lemma inferred_fits (p : Measurements) {β : ℝ} (hβ : 0 < β) :
         rw [hs]
         field_simp [ne_of_gt (diffusionProduct_pos p)]
 
-/-- The full positive solution set consists of exactly the inferred radius and molecular count. -/
+/-- For positive measurements and `β > 0`, a pair fits the two stipulated model equations
+if and only if its radius is `inferredRadius p β` and its count per mole is
+`inferredAvogadro p β`. -/
 theorem fits_iff_inferred (p : Measurements) {β a N : ℝ} (hβ : 0 < β) :
     Fits p β a N ↔ a = inferredRadius p β ∧ N = inferredAvogadro p β := by
   constructor
@@ -214,8 +226,8 @@ theorem fits_iff_inferred (p : Measurements) {β a N : ℝ} (hβ : 0 < β) :
   · rintro ⟨rfl, rfl⟩
     exact inferred_fits p hβ
 
-/-- The viscosity and diffusion measurements determine exactly one positive pair of
-molecular radius and Avogadro's number within the stipulated dilute-sphere model. -/
+/-- For positive measurements and viscosity coefficient `β > 0`, the stipulated viscosity
+and diffusion equations have exactly one positive pair of molecular radius and count per mole. -/
 theorem existsUnique_fit (p : Measurements) {β : ℝ} (hβ : 0 < β) :
     ∃! pair : ℝ × ℝ, Fits p β pair.1 pair.2 := by
   refine ⟨(inferredRadius p β, inferredAvogadro p β), inferred_fits p hβ, ?_⟩
@@ -223,8 +235,9 @@ theorem existsUnique_fit (p : Measurements) {β : ℝ} (hβ : 0 < β) :
   obtain ⟨ha, hN⟩ := (fits_iff_inferred p hβ).mp h
   exact Prod.ext ha hN
 
-/-- The inferred radius in the explicit measurement form, with the prescribed diffusion
-product `q = R*T/(6*π*η*D)`. The physical domain is `β > 0`. -/
+/-- For positive measurements and any real `β`, the inferred radius is
+`sqrt (3 * M * κ / (4 * π * β * c * q))`, where `q = R * T / (6 * π * η * D)`.
+It is positive for `β > 0` and equals `0` for `β ≤ 0`. -/
 lemma inferredRadius_eq (p : Measurements) (β : ℝ) :
     inferredRadius p β = Real.sqrt (3 * p.molarMass * p.increment /
       (4 * Real.pi * β * p.concentration * diffusionProduct p)) := by
@@ -232,8 +245,8 @@ lemma inferredRadius_eq (p : Measurements) (β : ℝ) :
 
 /-! ## C. Dependence on the viscosity coefficient -/
 
-/-- On fixed measurements, multiplying the viscosity coefficient by `k > 0` divides the
-inferred radius by `sqrt k`. -/
+/-- For fixed positive measurements, `β > 0`, and `k > 0`, multiplying the viscosity
+coefficient by `k` gives `inferredRadius p (k * β) = inferredRadius p β / sqrt k`. -/
 lemma inferredRadius_mul (p : Measurements) {β k : ℝ} (hβ : 0 < β) (hk : 0 < k) :
     inferredRadius p (k * β) = inferredRadius p β / Real.sqrt k := by
   have hq := ne_of_gt (diffusionProduct_pos p)
@@ -246,8 +259,8 @@ lemma inferredRadius_mul (p : Measurements) {β k : ℝ} (hβ : 0 < β) (hk : 0 
   unfold inferredRadius
   rw [heq, Real.sqrt_div (le_of_lt (div_pos (viscosityProduct_pos p hβ) (diffusionProduct_pos p)))]
 
-/-- On fixed data, the inferred count per mole scales with the square root of the
-coefficient in the viscosity law. -/
+/-- For fixed positive measurements, `β > 0`, and `k > 0`, the inferred count per mole
+satisfies `inferredAvogadro p (k * β) = sqrt k * inferredAvogadro p β`. -/
 lemma inferredAvogadro_mul (p : Measurements) {β k : ℝ} (hβ : 0 < β) (hk : 0 < k) :
     inferredAvogadro p (k * β) = Real.sqrt k * inferredAvogadro p β := by
   unfold inferredAvogadro
@@ -256,7 +269,7 @@ lemma inferredAvogadro_mul (p : Measurements) {β k : ℝ} (hβ : 0 < β) (hk : 
 
 /-- Replacing the original viscosity coefficient `1` by the corrected `5/2` multiplies
 Avogadro's number inferred from the same measurements by `sqrt (5/2)`. -/
-theorem correctedAvogadro (p : Measurements) :
+lemma correctedAvogadro (p : Measurements) :
     inferredAvogadro p (5 / 2) = Real.sqrt (5 / 2) * inferredAvogadro p 1 := by
   simpa using inferredAvogadro_mul p (β := 1) (k := 5 / 2) (by norm_num) (by norm_num)
 
