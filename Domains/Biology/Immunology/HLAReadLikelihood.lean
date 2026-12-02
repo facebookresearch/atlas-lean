@@ -296,8 +296,9 @@ theorem posterior_rescale (prior : A → ℝ) (run : List ℕ) (reads : List (Re
   exact mul_div_mul_left _ _ (mul_pos hc hd).ne'
 
 /-- Prepending a pair with no alignment to any candidate leaves every first-pass posterior weight
-unchanged: its positive Q93 fallback multiplies all unnormalized weights by the same factor.
-No positive-evidence assumption is required.
+unchanged (by `readsLikelihood_eq_prod`, `pairLikelihood`, and `phredErrorProb_mem_Ioc`, its Q93
+fallback multiplies all candidate likelihoods by the same strictly positive constant). No
+positive-evidence assumption is required.
 
 Source: Derived from the unaligned-pair rule of Shukla et al. (2015), Online Methods, “Allele
 inference”,
