@@ -59,8 +59,12 @@ reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- An instance: vertex count `n` (vertices `0, ..., n - 1`), edge list with weights
-`(u, v, w(u, v))`, the source-destination pairs `(sⱼ, dⱼ)`, and `K`. -/
+/-- An instance: vertex count `n` (vertices `0, ..., n - 1`), a list of edge triples `(u, v, w)`,
+each storing a weight `w` for the edge `{u, v}`, the source-destination pairs `(sⱼ, dⱼ)`, and `K`.
+The raw list stores a weight per triple, so it may list one undirected edge several times, in
+either orientation, with different weights. `WellFormed` requires that no edge be listed twice in
+either orientation, so a well-formed instance has a single weight `w(u, v)` per undirected
+edge. -/
 abbrev PointToPointConnectionInstance := ℕ × List (ℕ × ℕ × ℕ) × List (ℕ × ℕ) × ℕ
 
 /-- Well-formedness of an instance: the edge list describes a simple graph on `Fin n` (no
@@ -72,8 +76,9 @@ def WellFormed (i : PointToPointConnectionInstance) : Prop :=
       (e.2.1, e.1) ∉ i.2.1.map fun e => (e.1, e.2.1)) ∧
     (∀ q ∈ i.2.2.1, q.1 < i.1 ∧ q.2 < i.1) ∧ 0 < i.2.2.2
 
-/-- Some sublist `E'` of the edges has total weight at most `K` and connects every pair: in the
-graph with edge set `E'`, each destination `dⱼ` is reachable from its source `sⱼ`. -/
+/-- Some sublist `E'` of the edges has total weight at most `K` and connects every pair whose
+endpoints are both vertices: in the graph with edge set `E'`, each destination `dⱼ < n` is
+reachable from its source `sⱼ < n` (`WellFormed` rejects pairs with an endpoint out of range). -/
 def PointToPointConnectionFeasible (i : PointToPointConnectionInstance) : Prop :=
   ∃ E' : List (ℕ × ℕ × ℕ), E'.Sublist i.2.1 ∧ (E'.map fun e => e.2.2).sum ≤ i.2.2.2 ∧
     ∀ q ∈ i.2.2.1, ∀ (hs : q.1 < i.1) (hd : q.2 < i.1),

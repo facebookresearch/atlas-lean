@@ -1,6 +1,6 @@
 # Atomic congestion games with affine delays
 
-In an atomic congestion game each player is a unit of traffic. With affine delays the game is $(5/3, 1/3)$-smooth, so pure Nash equilibria, coarse correlated equilibria and no-regret play all cost at most $5/2$ times the optimum, against $4/3$ for nonatomic routing.
+In an atomic congestion game each player is a unit of traffic. With affine delays the game is $(5/3, 1/3)$-smooth, so pure Nash equilibria, coarse correlated equilibria and no-regret play all cost at most $5/2$ times the optimum, against $4/3$ for nonatomic routing. The singleton case, in which every strategy is a single resource, has the same price-of-anarchy bound of $5/2$.
 
 - [Christodoulou–Koutsoupias inequality](nat-mul-succ-le.md)
 - [Counting resource usage](sum-sum-uses.md)
@@ -8,6 +8,11 @@ In an atomic congestion game each player is a unit of traffic. With affine delay
 - [Affine congestion games are (5/3, 1/3)-smooth](is-smooth-of-affine.md)
 - [Price of anarchy 5/2 for affine congestion games](social-cost-le-of-is-pure-nash-of-affine.md)
 - [Price of anarchy 5/2 for no-regret play in affine congestion games](average-social-cost-le-of-affine.md)
+- [Efficiency of Atomic Congestion Games](atomic-congestion-efficiency/README.md)
+
+## Subtopics
+
+- [Price of anarchy in singleton congestion games](price-of-anarchy-in-singleton-congestion-games/README.md)
 
 ## Related topics
 
