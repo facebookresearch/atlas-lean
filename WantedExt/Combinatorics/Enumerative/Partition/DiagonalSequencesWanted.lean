@@ -53,18 +53,6 @@ public theorem_wanted exists_unique_diagonalNormalForm {n : ℕ} (hn : 0 < n)
         diagonalSequence p.parts = diagonalOfList (diagonalNormalForm q' s') →
         q' = q ∧ ∀ k ∈ Finset.Icc 1 q, s' k = s k
 
-/-- **Counting vn-arrangements of a multiset.** Let $t$ be a natural number, let $b_0, b_1, \dots$
-be natural numbers, and let $M$ be the multiset of integers containing $b_i$ copies of $i$ for
-each $0 \le i \le t$, so that $M$ has $m = b_0 + \dots + b_t$ elements. Then the number of
-vn-arrangements of $M$, that is, orderings $(v_1, \dots, v_m)$ of $M$ with $v_{j+1} - v_j \le 1$
-for all $j$, is $\prod_{i=0}^{t-1} \binom{b_i + b_{i+1}}{b_i}$.
-
-Source: Michael Neubauer and Harmony Vargas, *Diagonal Sequences of Integer Partitions*,
-INTEGERS 25 (2025), Article A60, Proposition 6. -/
-public theorem_wanted vnArrangementCount_one_eq_prod (t : ℕ) (b : ℕ → ℕ) :
-    vnArrangementCount 1 (∑ i ∈ Finset.range (t + 1), Multiset.replicate (b i) (i : ℤ)) =
-      ∏ i ∈ Finset.range t, (b i + b (i + 1)).choose (b i)
-
 /-- **Counting $k$-vn-arrangements of a multiset.** Let $k \le t$ be natural numbers, let
 $b_0, b_1, \dots$ be natural numbers, and let $M$ be the multiset of integers containing $b_i$
 copies of $i$ for each $0 \le i \le t$, so that $M$ has $m = b_0 + \dots + b_t$ elements. Then
