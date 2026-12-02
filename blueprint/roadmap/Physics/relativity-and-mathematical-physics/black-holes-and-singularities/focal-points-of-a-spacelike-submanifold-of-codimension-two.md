@@ -15,7 +15,7 @@ None.
 
 ## Remarks
 
-Equivalently, with null normal fields $k_{\pm}$ as on [closed trapped surface](closed-trapped-surface.md), $\gamma(\lambda_0)$ is a focal point along $\gamma = \gamma_{q,\pm}$ exactly when the map $(q', \lambda) \mapsto \exp_{q'}(\lambda k_{\pm}(q'))$ from $S \times \mathbb{R}$ fails to be an immersion at $(q, \lambda_0)$. Before the first focal point, these null geodesics sweep out a [smooth null hypersurface](smooth-null-hypersurface-before-the-first-focal-point.md); beyond it, a null geodesic orthogonal to $S$ enters the timelike future of $S$ ([boundary of the causal future of a compact set](boundary-of-the-causal-future-of-a-compact-set.md)).
+Equivalently, with the normalized future null normal bundle $N^{+}S$ of [closed trapped surface](closed-trapped-surface.md), $\gamma(\lambda_0)$ is a focal point along $\gamma(\lambda) = \exp_q(\lambda k)$, $k \in N^{+}S$, exactly when the map $(k', \lambda) \mapsto \exp(\lambda k')$ on $N^{+}S \times \mathbb{R}$ fails to be an immersion at $(k, \lambda_0)$. Before the first focal point, these null geodesics sweep out a [smooth null hypersurface](smooth-null-hypersurface-before-the-first-focal-point.md); beyond it, a null geodesic orthogonal to $S$ enters the timelike future of $S$ ([boundary of the causal future of a compact set](boundary-of-the-causal-future-of-a-compact-set.md)).
 
 ## Sources
 

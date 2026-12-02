@@ -4,7 +4,7 @@
 
 Let $(M, g)$ be a smooth manifold with a Lorentzian metric, as on [spacetime](spacetime.md). There is a unique covariant derivative $\nabla$ on $TM$ such that, for all smooth vector fields $X, Y, Z$ on $M$,
 
-1. $\nabla$ is torsion-free: $\nabla_X Y - \nabla_Y X = [X, Y]$, that is, its [The pointwise torsion tensor](../../../Geometry/riemannian-geometry/covariant-derivatives-and-affine-connections/torsion-of-a-tangent-connection/torsion-tensor.md) vanishes;
+1. $\nabla$ is torsion-free: $\nabla_X Y - \nabla_Y X = [X, Y]$, that is, its [torsion tensor](../../../Geometry/riemannian-geometry/covariant-derivatives-and-affine-connections/torsion-of-a-tangent-connection/torsion-tensor.md) vanishes;
 2. $\nabla$ is compatible with $g$: $X\, g(Y, Z) = g(\nabla_X Y, Z) + g(Y, \nabla_X Z)$.
 
 It is the Levi-Civita connection of $g$. In a chart, $\nabla_{\partial_i} \partial_j = \Gamma^k_{ij} \partial_k$ with $\Gamma^k_{ij} = \tfrac12 g^{km} (\partial_i g_{jm} + \partial_j g_{im} - \partial_m g_{ij})$.

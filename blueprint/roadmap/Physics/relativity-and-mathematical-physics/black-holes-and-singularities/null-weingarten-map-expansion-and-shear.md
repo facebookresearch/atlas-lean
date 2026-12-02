@@ -9,7 +9,7 @@ Let $(M, g, T)$ be a [spacetime](../lorentzian-geometry-and-causal-structure/spa
 3. The null Weingarten map is $b(\bar X) = \overline{\nabla_X K}$; it is well defined and self-adjoint for $h$. The null second fundamental form is $B(\bar X, \bar Y) = h(b(\bar X), \bar Y) = g(\nabla_X K, Y)$.
 4. The expansion (null mean curvature) is $\theta = \operatorname{tr} b$, the shear is the trace-free part $\hat b = b - \tfrac{\theta}{n-2} \operatorname{id}$, and the shear scalar is $\sigma = (\operatorname{tr} \hat b^2)^{1/2}$.
 
-Replacing $K$ by $fK$ with $f > 0$ multiplies $b$, $\theta$ and $\sigma$ by $f$. The generators of a null hypersurface form a twist-free congruence. When $N$ is swept out by the null normals $k_{\pm}$ of a spacelike surface $S$ of codimension two, $\theta$ restricted to $S$ is the null expansion $\theta_{\pm}$ of [the closed trapped surface page](closed-trapped-surface.md).
+Replacing $K$ by $fK$ with $f > 0$ multiplies $b$, $\theta$ and $\sigma$ by $f$. The generators of a null hypersurface form a twist-free congruence. When $N$ is swept out by the null geodesics with initial velocities a smooth null normal field $k$ of a spacelike surface $S$ of codimension two, $\theta$ restricted to $S$ is the null expansion $\theta_k$ of [the closed trapped surface page](closed-trapped-surface.md).
 
 ## Depends on
 
