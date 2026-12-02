@@ -9,19 +9,20 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Basic.Real.Basic
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.Finset.Piecewise
+public import Mathlib.Data.Matrix.Mul
 
-import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
 # Threshold rounding for weighted hypergraph vertex cover
 
-For a finite family of edges of size at most `k`, rounding a feasible fractional cover
-at the inclusive threshold `1 / k` hits every edge. A left-to-right scan may discard a
-vertex when all its incident edges are already hit. The approximation bound holds in
-any scan order; a retained vertex need only witness a new edge *at the time of selection*.
+Suppose `0 < k` and every edge has at most `k` vertices. For any feasible fractional cover `x`,
+the set of vertices satisfying `1 / k ≤ x v` hits every edge. Scanning exactly this set in any
+order preserves coverage: keep a vertex only if it hits an edge not hit by earlier choices.
+
+If the vertex weights are nonnegative and `x` is an **optimal** fractional cover, the set kept
+by any such scan weighs at most `k` times the weight of every integral vertex cover.
 
 The rank-four case is Algorithm 1 and Theorem 1 of W. Pan, S. I. Wanamaker,
 A. M. V. Ah-Fong, H. S. Judelson and S. Lonardi, “Novo&Stitch: accurate reconciliation
@@ -50,32 +51,27 @@ noncomputable def coverWeight (w : V → ℝ) (C : Finset V) : ℝ := ∑ v ∈ 
 def IsFractionalCover (E : Finset (Finset V)) (x : V → ℝ) : Prop :=
   (∀ v, 0 ≤ x v ∧ x v ≤ 1) ∧ ∀ e ∈ E, 1 ≤ ∑ v ∈ e, x v
 
-/-- For a finite vertex type and real vectors `w, x`, the LP objective is `∑ v, w v * x v`. -/
-noncomputable def lpObjective [Fintype V] (w x : V → ℝ) : ℝ := ∑ v, w v * x v
-
 /-- On a finite vertex type, `x` is optimal for `E` with weights `w` exactly when `x`
-is a fractional cover and its objective is no greater than that of any fractional cover. -/
+is a fractional cover and its objective `dotProduct w x = ∑ v, w v * x v` is no greater
+than the objective of any fractional cover. -/
 def IsOptimalFractionalCover [Fintype V] (E : Finset (Finset V)) (w x : V → ℝ) : Prop :=
-  IsFractionalCover E x ∧ ∀ y, IsFractionalCover E y → lpObjective w x ≤ lpObjective w y
-
-/-- For a finite set `C` of vertices with decidable equality, its integral indicator
-is the real vector equal to one on `C` and zero outside `C`. -/
-def coverIndicator [DecidableEq V] (C : Finset V) (v : V) : ℝ := if v ∈ C then 1 else 0
+  IsFractionalCover E x ∧ ∀ y, IsFractionalCover E y → dotProduct w x ≤ dotProduct w y
 
 /-- If `C` covers the finite family `E` on a finite vertex type with decidable equality,
-its indicator is a fractional cover of `E` and has objective `coverWeight w C` for any `w`. -/
+its indicator (one on `C`, zero elsewhere) is a fractional cover of `E`. For any real
+weights `w`, the dot product of `w` with this indicator equals `coverWeight w C`. -/
 theorem integral_relaxation [Fintype V] [DecidableEq V] {E : Finset (Finset V)}
     {C : Finset V} (hC : IsVertexCover E C) (w : V → ℝ) :
-    IsFractionalCover E (coverIndicator C) ∧
-      lpObjective w (coverIndicator C) = coverWeight w C := by
-  have hbox (v : V) : 0 ≤ coverIndicator C v ∧ coverIndicator C v ≤ 1 := by
-    by_cases h : v ∈ C <;> simp [coverIndicator, h]
+    IsFractionalCover E (C.piecewise 1 0) ∧
+      dotProduct w (C.piecewise 1 0) = coverWeight w C := by
+  have hbox (v : V) : 0 ≤ C.piecewise (1 : V → ℝ) 0 v ∧ C.piecewise (1 : V → ℝ) 0 v ≤ 1 := by
+    by_cases h : v ∈ C <;> simp [Finset.piecewise, h]
   refine ⟨⟨hbox, ?_⟩, ?_⟩
   · intro e he
     obtain ⟨v, hv, hvC⟩ := hC e he
-    simpa [coverIndicator, hvC] using
-      (Finset.single_le_sum (f := coverIndicator C) (fun a _ => (hbox a).1) hv)
-  · simp [lpObjective, coverWeight, coverIndicator, mul_ite]
+    simpa [Finset.piecewise, hvC] using
+      (Finset.single_le_sum (f := C.piecewise (1 : V → ℝ) 0) (fun a _ => (hbox a).1) hv)
+  · simp [dotProduct, coverWeight, Finset.piecewise, mul_ite]
 
 /-- On a finite vertex type, for real `x` and natural `k`, take exactly the vertices `v`
 with `1 / k ≤ x v` (including ties). Rounding guarantees below require `0 < k`. -/
@@ -104,13 +100,13 @@ theorem thresholdSet_isVertexCover [Fintype V] {E : Finset (Finset V)} {x : V �
     _ = 1 := mul_one_div_cancel hk'.ne'
 
 /-- If `0 < k` and both `w` and `x` are pointwise nonnegative on a finite vertex type,
-the weight of `thresholdSet x k` is at most `k * lpObjective w x`. No edge constraints
+the weight of `thresholdSet x k` is at most `k * dotProduct w x`. No edge constraints
 are needed for this cost bound. -/
 theorem thresholdSet_weight_le [Fintype V] {k : ℕ} (hk : 0 < k) {w x : V → ℝ}
     (hw : ∀ v, 0 ≤ w v) (hx : ∀ v, 0 ≤ x v) :
-    coverWeight w (thresholdSet x k) ≤ k * lpObjective w x := by
+    coverWeight w (thresholdSet x k) ≤ k * dotProduct w x := by
   have hk' : (0 : ℝ) < k := by exact_mod_cast hk
-  unfold coverWeight lpObjective
+  unfold coverWeight dotProduct
   rw [Finset.mul_sum]
   refine (Finset.sum_le_sum (g := fun v => (k : ℝ) * (w v * x v)) ?_).trans
     (Finset.sum_le_univ_sum_of_nonneg fun v => mul_nonneg hk'.le (mul_nonneg (hw v) (hx v)))
@@ -242,7 +238,7 @@ theorem singleEdge_tight {k : ℕ} (hk : 0 < k) :
     let E : Finset (Finset (Fin k)) := {Finset.univ}
     let w : Fin k → ℝ := fun _ => 1
     let x : Fin k → ℝ := fun _ => 1 / (k : ℝ)
-    IsOptimalFractionalCover E w x ∧ lpObjective w x = 1 ∧
+    IsOptimalFractionalCover E w x ∧ dotProduct w x = 1 ∧
       thresholdSet x k = Finset.univ ∧ (thresholdSet x k).card = k ∧
       coverWeight w (thresholdSet x k) = k ∧
       (∃ C, IsVertexCover E C ∧ coverWeight w C = 1) ∧
@@ -252,8 +248,8 @@ theorem singleEdge_tight {k : ℕ} (hk : 0 < k) :
   have h1 : (1 : ℝ) ≤ k := by exact_mod_cast hk
   have hsum : (∑ _v : Fin k, (1 : ℝ) / k) = 1 := by
     rw [Finset.sum_const, Finset.card_fin, nsmul_eq_mul, mul_one_div_cancel hk'.ne']
-  have hobj : lpObjective (fun _ : Fin k => 1) (fun _ => 1 / (k : ℝ)) = 1 := by
-    simpa [lpObjective] using hsum
+  have hobj : dotProduct (fun _ : Fin k => 1) (fun _ => 1 / (k : ℝ)) = 1 := by
+    simpa [dotProduct] using hsum
   have hset : thresholdSet (fun _ : Fin k => (1 : ℝ) / k) k = Finset.univ := by
     simp [thresholdSet]
   rw [hset]
@@ -262,7 +258,7 @@ theorem singleEdge_tight {k : ℕ} (hk : 0 < k) :
   · simpa using hsum.ge
   · intro y hy
     rw [hobj]
-    simpa [lpObjective] using hy.2 Finset.univ (Finset.mem_singleton_self _)
+    simpa [dotProduct] using hy.2 Finset.univ (Finset.mem_singleton_self _)
   · simp [coverWeight]
   · let v : Fin k := ⟨0, hk⟩
     exact ⟨{v}, by simp [IsVertexCover], by simp [coverWeight]⟩
