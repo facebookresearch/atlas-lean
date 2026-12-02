@@ -18,7 +18,10 @@ import Mathlib.Tactic.Push
 import Mathlib.Tactic.Ring
 
 /-!
-# Lower bound for the square-weighted Davenport constant of an odd square
+# Lower bounds for the square-weighted Davenport constant of an odd modulus
+
+For an odd modulus $n \ge 2$, the pair $(u,v)$ of Proposition 17 gives a lower bound of three:
+if a square-weighted sum vanishes modulo a prime power, both weight squares must vanish there.
 
 For an odd square $n \ge 2$, the square-weighted Davenport constant of $\mathbb Z_n$ is at
 least five. Write $d$ for the radical of $n$. Proposition 17 supplies units $u,v$ whose
@@ -34,8 +37,8 @@ shows that each weight vanishes in the prime-power component.
 ## References
 
 * Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-  Sequences 27 (2024), Article 24.6.6, pp. 1–16, Theorem 26 (pp. 10–11), using Lemma 25
-  (p. 10) and Proposition 17 (p. 8).
+  Sequences 27 (2024), Article 24.6.6, pp. 1–16, Theorems 19 (pp. 8–9) and 26 (pp. 10–11),
+  using Proposition 17 and Lemma 18 (p. 8) and Lemma 25 (p. 10).
   https://cs.uwaterloo.ca/journals/JIS/VOL27/Paul2/paul2.pdf
 * Santanu Mondal, Krishnendu Paul and Shameek Paul, *Extremal sequences for a weighted zero-sum
   constant*, INTEGERS 22 (2022), Article A93, pp. 1–16, Corollary 2 (p. 4), cited in the proof
@@ -70,6 +73,88 @@ private theorem dvd_roots_of_square_pair_sum {p u v a b : ℕ} [Fact p.Prime]
         simp [this]
   exact ⟨(ZMod.natCast_eq_zero_iff _ _).mp (eq_zero_of_pow_eq_zero (hall 0)),
     (ZMod.natCast_eq_zero_iff _ _).mp (eq_zero_of_pow_eq_zero (hall 1))⟩
+
+/- If the sum vanishes modulo `p ^ r`, both squares vanish modulo `p ^ r`.
+For `r ≥ 2`, reduction modulo `p` lets us cancel `p ^ 2` and apply the result at `r - 2`. -/
+private theorem pow_dvd_squares_of_square_pair_sum {p u v : ℕ} (hp : p.Prime)
+    (hpair : ∀ a b : ℕ, p ∣ a ^ 2 * u + b ^ 2 * v → p ∣ a ∧ p ∣ b)
+    (r a b : ℕ) (h : p ^ r ∣ a ^ 2 * u + b ^ 2 * v) : p ^ r ∣ a ^ 2 ∧ p ^ r ∣ b ^ 2 := by
+  induction r using Nat.twoStepInduction generalizing a b with
+  | zero => simp
+  | one =>
+    obtain ⟨ha, hb⟩ := hpair a b (by simpa only [pow_one] using h)
+    simpa only [pow_one] using ⟨ha.trans (dvd_pow_self a two_ne_zero),
+      hb.trans (dvd_pow_self b two_ne_zero)⟩
+  | more k ih _ =>
+    have hp' : p ∣ p ^ (k + 2) := dvd_pow_self _ (by omega)
+    obtain ⟨⟨a', rfl⟩, ⟨b', rfl⟩⟩ := hpair a b (hp'.trans h)
+    have hfactor : (p * a') ^ 2 * u + (p * b') ^ 2 * v =
+        p ^ 2 * (a' ^ 2 * u + b' ^ 2 * v) := by ring
+    rw [Nat.add_comm k 2, pow_add, hfactor, Nat.mul_dvd_mul_iff_left (pow_pos hp.pos _)] at h
+    obtain ⟨ha, hb⟩ := ih a' b' h
+    rw [Nat.add_comm k 2, pow_add, mul_pow, mul_pow]
+    exact ⟨Nat.mul_dvd_mul_left _ ha, Nat.mul_dvd_mul_left _ hb⟩
+
+/-- **The square-weighted Davenport constant of an odd modulus is at least three.** Let $n \ge 2$
+be odd, let $S(n)$ be the set of nonzero squares in $\mathbb{Z}_n$, and let $A$ be the set of
+integers $a$ with $0 \le a < n$ whose residue modulo $n$ lies in $S(n)$. Then the $A$-weighted
+Davenport constant $D_{S(n)}$ of $\mathbb{Z}_n$ is at least $3$.
+
+Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
+Sequences 27 (2024), Article 24.6.6, Theorem 19. -/
+public theorem weightedDavenport_squareSet_odd_lowerBound (n : ℕ)
+    (hn : 2 ≤ n) (hnOdd : Odd n) :
+    3 ≤ weightedDavenport (zmodWeightReps (squareSet n)) (ZMod n) := by
+  classical
+  let : NeZero n := ⟨by omega⟩
+  obtain ⟨u, v, -, -, hpair⟩ := exists_pair_units_avoiding_prime_squareWeights n hn hnOdd
+  let S := [u, v]
+  have hfree : IsWeightedZeroSumFree (zmodWeightReps (squareSet n)) S := by
+    by_contra hfree
+    obtain ⟨J, hJ, w, hw, hsum⟩ := not_isWeightedZeroSumFree_iff_exists_zmod_weights.mp hfree
+    -- Pad missing positions by zero so the same argument handles each possible support.
+    have hroot (i : Fin 2) : ∃ a : ℕ, (a : ZMod n) ^ 2 = if i ∈ J then w i else 0 := by
+      by_cases hi : i ∈ J
+      · obtain ⟨-, y, hy⟩ := mem_squareSet_iff.mp (hw i hi)
+        exact ⟨y.val, by simp [hi, hy]⟩
+      · exact ⟨0, by simp [hi]⟩
+    choose a ha using hroot
+    have hsum' : n ∣ a 0 ^ 2 * u.val + a 1 ^ 2 * v.val := by
+      apply (ZMod.natCast_eq_zero_iff _ _).mp
+      calc
+        _ = ∑ i : Fin 2, (a i : ZMod n) ^ 2 * S.get i := by
+          simp only [Fin.sum_univ_two, Nat.cast_add, Nat.cast_mul, Nat.cast_pow,
+            ZMod.natCast_zmod_val]
+          rfl
+        _ = 0 := by
+          simp only [ha, ite_mul, zero_mul, Finset.sum_ite_mem, Finset.univ_inter]
+          exact hsum
+    have hdiv (p r : ℕ) (hp : p.Prime) (hpr : p ^ r ∣ n) :
+        p ^ r ∣ a 0 ^ 2 ∧ p ^ r ∣ a 1 ^ 2 := by
+      by_cases hr : r = 0
+      · simp [hr]
+      let : Fact p.Prime := ⟨hp⟩
+      have hp' := hpair p hp ((dvd_pow_self p hr).trans hpr)
+      have hcast : (fun i : Fin 2 => (ZMod.cast (![u, v] i) : ZMod p)) =
+          ![(u.val : ZMod p), (v.val : ZMod p)] := by
+        funext i
+        fin_cases i <;> exact ZMod.cast_eq_val _
+      rw [hcast] at hp'
+      exact pow_dvd_squares_of_square_pair_sum hp (fun _ _ => dvd_roots_of_square_pair_sum hp')
+        r _ _ (hpr.trans hsum')
+    obtain ⟨i, hi⟩ := hJ
+    have hvanish : n ∣ a i ^ 2 := by
+      rw [Nat.dvd_iff_prime_pow_dvd_dvd]
+      intro p r hp hpr
+      fin_cases i
+      · exact (hdiv p r hp hpr).1
+      · exact (hdiv p r hp hpr).2
+    have hz := (ZMod.natCast_eq_zero_iff _ _).mpr hvanish
+    rw [Nat.cast_pow, ha, ite_eq_left hi] at hz
+    exact (mem_squareSet_iff.mp (hw i hi)).1 hz
+  have hlt := lt_weightedDavenport hfree
+  change (2 : ℕ∞) < _ at hlt
+  exact (ENat.add_one_le_iff (by simp : (2 : ℕ∞) ≠ ⊤)).mpr hlt
 
 /- The two pairs have scales $1$ and $pd$; one induction step removes $p^2$ from the sum. -/
 private theorem pow_dvd_roots_of_two_scaled_square_pairs {p u v d : ℕ} (hp : p.Prime)
