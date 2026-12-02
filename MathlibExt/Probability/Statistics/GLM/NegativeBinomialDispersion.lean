@@ -480,7 +480,9 @@ theorem inv_nbJointFisherInfo [DecidableEq ι] [DecidableEq κ] (θ : ℝ) (X : 
   simp [Matrix.mul_apply, hD]
 
 /-- **The `β`-block of the inverse joint Fisher information** is the inverse fixed-shape Fisher
-information (`inv_nbJointFisherInfo`). -/
+information, if the fixed-shape Fisher information `A = Xᵀ diag(F) X`, with
+`Fᵢ = nbFisherWeight θ ηᵢ` and `ηᵢ = (Xβ)ᵢ + oᵢ`, is invertible and the total shape information
+`D = ∑ᵢ nbShapeFisherInfo θ ηᵢ` is nonzero. -/
 theorem toBlocks₁₁_inv_nbJointFisherInfo [DecidableEq ι] [DecidableEq κ] (θ : ℝ) (X : Matrix ι κ ℝ)
     (o : ι → ℝ) (β : κ → ℝ)
     (hA : IsUnit (Xᵀ * diagonal (fun i => nbFisherWeight θ ((X *ᵥ β) i + o i)) * X))
