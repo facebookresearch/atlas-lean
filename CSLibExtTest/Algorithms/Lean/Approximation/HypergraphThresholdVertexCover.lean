@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Algorithms.Lean.Approximation.HypergraphThresholdVertexCover
-import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Tactic.NormNum
 
 /-! # Tests for inclusive threshold rounding and ordered greedy pruning -/
@@ -28,11 +27,11 @@ private noncomputable def quarter (_ : Fin 6) : ℝ := 1 / 4
 
 -- Charge one unit per incident edge, so the LP objective adds the two edge sums.
 private noncomputable def weight (v : Fin 6) : ℝ :=
-  coverIndicator leftEdge v + coverIndicator rightEdge v
+  leftEdge.piecewise (1 : Fin 6 → ℝ) 0 v + rightEdge.piecewise (1 : Fin 6 → ℝ) 0 v
 
 private theorem objective_edges (y : Fin 6 → ℝ) :
-    lpObjective weight y = (∑ v ∈ leftEdge, y v) + ∑ v ∈ rightEdge, y v := by
-  simp [lpObjective, weight, coverIndicator, add_mul, Finset.sum_add_distrib, ite_mul]
+    dotProduct weight y = (∑ v ∈ leftEdge, y v) + ∑ v ∈ rightEdge, y v := by
+  simp [dotProduct, weight, Finset.piecewise, add_mul, Finset.sum_add_distrib, ite_mul]
 
 private theorem four_uniform : ∀ e ∈ conflicts, e.card = 4 := by decide
 
@@ -67,14 +66,14 @@ example : coverWeight weight (greedyPrune conflicts scan) = 3 ∧
   rw [kept, rounded]
   have hu : (Finset.univ : Finset (Fin 6)) = {0, 1, 2, 3, 4, 5} := by decide
   rw [hu]
-  norm_num [coverWeight, weight, coverIndicator, leftEdge, rightEdge, Finset.sum_insert]
+  norm_num [coverWeight, weight, Finset.piecewise, leftEdge, rightEdge, Finset.sum_insert]
 
 example : IsVertexCover conflicts (greedyPrune conflicts scan) ∧
     ∀ C, IsVertexCover conflicts C → coverWeight weight (greedyPrune conflicts scan) ≤
       4 * coverWeight weight C := by
   refine greedyPrune_four_approx (fun e he => (four_uniform e he).le) ?_ optimal ?_
   · intro v
-    unfold weight coverIndicator
+    unfold weight Finset.piecewise
     split_ifs <;> norm_num
   · rw [rounded]
     decide
@@ -84,7 +83,7 @@ example :
     let E : Finset (Finset (Fin 4)) := {Finset.univ}
     let w : Fin 4 → ℝ := fun _ => 1
     let x : Fin 4 → ℝ := fun _ => 1 / 4
-    IsOptimalFractionalCover E w x ∧ lpObjective w x = 1 ∧
+    IsOptimalFractionalCover E w x ∧ dotProduct w x = 1 ∧
       thresholdSet x 4 = Finset.univ ∧ (thresholdSet x 4).card = 4 ∧
       coverWeight w (thresholdSet x 4) = 4 ∧
       (∃ C, IsVertexCover E C ∧ coverWeight w C = 1) ∧
