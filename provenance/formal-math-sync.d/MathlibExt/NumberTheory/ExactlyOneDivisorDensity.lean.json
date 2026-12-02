@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/ExactlyOneDivisorDensity.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e8c471803b32f81d170ecf9944c57ccf1d032a3d2537956786391de8eac0be04", "rationale": "Moved the monotonicity statement and its definitions from WantedExt/NumberTheory/ExactlyOneDivisorDensityErdosProblem692Wanted.lean, preserving their names and docstrings, and proved the statement by comparing counts over common periods. Also: Distinguish the periodic divisor test from the set with zero removed in the density docstring. Also: Expose the natural density as a convergent limit using the common-period proof and remove a redundant case exclusion. Also: State exactly what the n = 1 theorem proves (every m ≥ 3) in its docstring. Also: Promote the existing periodic-density lemma for reuse in Proposition 4.1."}
+  ]
+}

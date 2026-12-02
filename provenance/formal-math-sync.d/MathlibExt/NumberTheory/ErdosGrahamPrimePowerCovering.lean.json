@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/ErdosGrahamPrimePowerCovering.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "516adffe23bec0cd1cf5d14290b31743ed314ed6aed8474ea89cc87f39ed0e90", "rationale": "Move and prove Adenwalla Proposition 4.1 in the prime-power covering namespace."}
+  ]
+}
