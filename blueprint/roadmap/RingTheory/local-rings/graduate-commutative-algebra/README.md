@@ -1,0 +1,10 @@
+# Graduate commutative algebra
+
+A reading route through graduate commutative algebra, with two of its topics: Hilbert functions and
+multiplicities, and local cohomology and duality. The route also links the pages on depth,
+Cohen–Macaulay, Gorenstein and regular local rings, completion, homological dimension,
+differentials and Gröbner bases.
+
+- [Reading route: graduate commutative algebra](advanced-commutative-algebra-reading-route.md)
+- [Filtrations and Hilbert functions](filtrations-and-hilbert-functions/README.md)
+- [Local cohomology and duality](local-cohomology-and-duality/README.md)

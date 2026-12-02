@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/Homology/TotalComplexUpNat.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "039a0eefc66d4fc783dd4817b7e310fb18766bd55fa1c833c446046aa3daa81b", "rationale": "ATLAS mathematical documentation and retained upstream attribution describe nonnegative cochain totalization and its signed transposition. The public finite-antidiagonal result now reuses the existing downNatTotalFiberFinite proof of the identical p+q fiber; the total shape, symmetry signs, finite-coproduct hypotheses and universes are unchanged.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "67bf798f467efd0738c18e615fb311ec18e13844d5027b46ee220f4e435aa7e2"}
+  ]
+}

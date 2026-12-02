@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/Homology/TotalComplexSingle.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fdb698143a11185d6dfc8cb6614182456aa4f7ac3403b81bc25267de7f938738", "rationale": "ATLAS mathematical documentation describes the actual up/down single-row total isomorphisms and their naturality. One canonical summand rewrite and reassociated law is used per direction; original base and reassociated client spellings remain thin compatibility aliases without another proof family. All total isomorphisms, maps, coefficient objects and general category hypotheses are unchanged.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "db18cc2576761847b701a41aef0283f6b69d8f844c5556cdf4b5a2b34b761f35"}
+  ]
+}

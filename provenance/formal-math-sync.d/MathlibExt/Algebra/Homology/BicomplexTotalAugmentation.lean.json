@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/Homology/BicomplexTotalAugmentation.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ed09f8559097c48fb40c826c4b02dd9d8bb0eab0e1122e6ff971192d9258bc76", "rationale": "ATLAS mathematical documentation describes the first-column cokernel projection and supplied-map total augmentations, preserving the actual chain/cochain variance and kernel/cokernel triangles. Augmentation proofs now reuse the same canonical single-total summand law as naturality; all original maps, degrees and structural hypotheses are retained.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "86cc0852db70752106a0d5289fa1bd7b113d7a484d6d82e5cda58330f1d64f95"}
+  ]
+}

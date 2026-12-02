@@ -1,4 +1,4 @@
-# Joint Dickman law for consecutive integers
+# Joint Dickman law
 
 Natural-density limits for largest prime factors of consecutive integers.
 
