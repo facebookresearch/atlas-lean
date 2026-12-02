@@ -22,10 +22,11 @@ doi:10.1016/j.dam.2021.05.021, Table 1 (row K3,3-FREE*, column HAM CIR: "N [GJ]"
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.HamiltonianCycleUndirectedWanted
+public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
 public import WantedExt.Complexity.NPComplete.DominatingSetK33FreeWanted
 
 @[expose] public section
@@ -43,7 +44,7 @@ INSTANCE: a graph `G = (V, E)` with no subgraph homeomorphic to `K₃,₃`. QUES
 contain a Hamiltonian circuit?
 
 This is the restriction of HAMILTONIAN CIRCUIT
-(`WantedExt.Complexity.NPComplete.HamiltonianCycleUndirectedWanted`, [GT37]) to the class that
+(`CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs`, [GT37]) to the class that
 Johnson's 1985 table calls "K3,3-free" and de Figueiredo et al. call K3,3-FREE*: "the class of
 graphs that contain no subgraphs homeomorphic to K3,3; in other words, the class of graphs that do
 not contain K3,3 as a topological minor". The predicate is `DominatingSetK33Free.HasK33Subdivision`
@@ -59,11 +60,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- Well-formedness of an instance: a well-formed HAMILTONIAN CIRCUIT instance (`n > 0`, simple
@@ -80,13 +79,18 @@ noncomputable def hamiltonianCircuitK33FreeDec :
   | some i => decide (WellFormed i ∧ HamiltonianCycleUndirectedFeasible i)
   | none => false
 
-/-- **HAMILTONIAN CIRCUIT for K₃,₃-free graphs is NP-complete.** Source: Garey and Johnson (1979),
-[GT37], comment; Johnson (1985), Table 1; de Figueiredo, de Melo, Sasaki and Silva (2022), Table 1.
--/
-public theorem_wanted hamiltonianCircuitK33Free_npComplete :
-    hamiltonianCircuitK33FreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L hamiltonianCircuitK33FreeDec
+/-- **HAMILTONIAN CIRCUIT for K₃,₃-free graphs belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted hamiltonianCircuitK33Free_mem_NP :
+    hamiltonianCircuitK33FreeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to HAMILTONIAN CIRCUIT for K₃,₃-free graphs.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT37], comment; Johnson (1985),
+Table 1; de Figueiredo, de Melo, Sasaki and Silva (2022), Table 1. -/
+public theorem_wanted satDec_polyManyOneRed_hamiltonianCircuitK33Free :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec hamiltonianCircuitK33FreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.HamiltonianCircuitK33Free

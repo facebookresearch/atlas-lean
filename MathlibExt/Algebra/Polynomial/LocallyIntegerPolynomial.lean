@@ -8,16 +8,35 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Basic.Real.Basic
 public import Mathlib.LinearAlgebra.Lagrange
+import MathlibExt.Algebra.Polynomial.FactorialEvalBound
 import Mathlib.Algebra.Order.Ring.Abs
+import Mathlib.Algebra.Order.Archimedean.Real.Basic
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Data.Int.Interval
+import Mathlib.RingTheory.Int.Basic
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
 
 /-!
 # Locally integer polynomial functions
 
 A function on a set of integers is locally integer polynomial if it agrees with an integer
 polynomial on every finite subset. Such a function vanishes everywhere if it has infinitely
-many zeros.
+many zeros. If its absolute value is bounded by $C|x|^d$ at infinitely many inputs, for a real
+constant $C$ and a natural number $d$, it agrees everywhere with an integer polynomial. So does a
+function in $\mathrm{LIP}(\mathbb{Z})$ with $|f(x)| < (2|x| - 1)!/2^{2|x| - 1}$ for all but
+finitely many $x \in \mathbb{Z}$.
+
+## References
+
+* Alexander Borisov, *Locally Integer Polynomial Functions*, INTEGERS 25 (2025), Article A41,
+  Definition 1, Lemmas 1, 3 and 4, Example 2, and Theorems 2, 3 (pp. 5–6), 5 and 7 (p. 8).
+  https://math.colgate.edu/~integers/z41/z41.pdf
+* `MathlibExt.Algebra.Polynomial.LowDegreeInterpolant`, `mem_lifts_of_degree_lt_of_eval_eq`:
+  the same monic-remainder argument preserves evaluation at the interpolation nodes.
+* `MathlibExt.Algebra.Polynomial.FactorialEvalBound`: Borisov's Lemma 5, used for Theorem 7.
 -/
 
 open Polynomial
@@ -33,7 +52,7 @@ every finite subset $X \subseteq U$ there is a polynomial $p \in \mathbb{Z}[x]$ 
 for all $x \in X$.
 
 Source: Alexander Borisov, *Locally Integer Polynomial Functions*, INTEGERS 25 (2025),
-Article A41, Definitions 1 and 2. -/
+Article A41, Definition 1 and Lemma 1 (both stated there for infinite $U$). -/
 public def lipSubring (U : Set ℤ) : Subring (U → ℤ) where
   carrier := {f | ∀ X : Finset U, ∃ p : ℤ[X], ∀ x ∈ X, p.eval (x : ℤ) = f x}
   mul_mem' := by
@@ -108,7 +127,7 @@ is the Lagrange interpolation polynomial: the unique polynomial with rational co
 degree less than $|X|$ such that $f_X(x) = f(x)$ for every $x \in X$.
 
 Source: Alexander Borisov, *Locally Integer Polynomial Functions*, INTEGERS 25 (2025),
-Article A41, Section 1 and Definition 3. -/
+Article A41, Section 1 and Definition 2. -/
 public noncomputable def interpolationPoly (X : Finset ℤ) (f : ℤ → ℤ) : ℚ[X] :=
   Lagrange.interpolate X (fun z : ℤ => (z : ℚ)) fun z => (f z : ℚ)
 
@@ -172,6 +191,157 @@ public theorem lipSubring_isDomain {U : Set ℤ} (hU : U.Infinite) :
   · exact Or.inl (Subtype.ext (lip_eq_zero_of_infinite_zeros f.property hf))
   · exact Or.inr (Subtype.ext (lip_eq_zero_of_infinite_zeros g.property hg))
 
+/-- **Units of $\mathrm{LIP}(U)$.** For every infinite set $U \subseteq \mathbb{Z}$, the only
+units of the ring $\mathrm{LIP}(U)$ of locally integer polynomial functions on $U$ are the
+constant functions $1$ and $-1$.
+
+Source: Alexander Borisov, *Locally Integer Polynomial Functions*, INTEGERS 25 (2025),
+Article A41, Lemma 4 (`integers-2025-A41-lem-4`). -/
+public theorem lipSubring_units_eq {U : Set ℤ} (hU : U.Infinite)
+    (u : (lipSubring U)ˣ) : u = 1 ∨ u = -1 := by
+  have := lipSubring_isDomain hU
+  have hsq : (u : lipSubring U) * u = 1 := by
+    apply Subtype.ext
+    funext x
+    exact Int.isUnit_mul_self
+      (u.isUnit.map ((Pi.evalRingHom (fun _ : U => ℤ) x).comp (lipSubring U).subtype))
+  exact (mul_self_eq_one_iff.mp hsq).imp Units.ext Units.ext
+
+/-- **LIP functions with infinitely many prime values are irreducible.** Let
+$U \subseteq \mathbb{Z}$, and write $\mathrm{LIP}(U)$ for the ring of locally integer polynomial
+functions on $U$: the functions $U \to \mathbb{Z}$ whose restriction to every finite subset of $U$
+agrees with a polynomial with integer coefficients. Let $f \in \mathrm{LIP}(U)$. If $|f(x)|$ is a
+prime number for infinitely many $x \in U$, then $f$ is irreducible in the ring $\mathrm{LIP}(U)$.
+
+Source: Alexander Borisov, *Locally Integer Polynomial Functions*, INTEGERS 25 (2025),
+Article A41, Theorem 2 (`integers-2025-A41-thm-2`). -/
+public theorem irreducible_of_infinite_prime_values {U : Set ℤ} (f : lipSubring U)
+    (h : {x : U | ((f : U → ℤ) x).natAbs.Prime}.Infinite) : Irreducible f := by
+  constructor
+  · intro hf
+    obtain ⟨x, hx⟩ := h.nonempty
+    exact (Int.prime_iff_natAbs_prime.mpr hx).not_isUnit
+      (hf.map ((Pi.evalRingHom (fun _ : U => ℤ) x).comp (lipSubring U).subtype))
+  · intro g k hfg
+    have hcover : {x : U | (f.val x).natAbs.Prime} ⊆
+        {x | IsUnit (g.val x)} ∪ {x | IsUnit (k.val x)} := by
+      intro x hx
+      exact (Int.prime_iff_natAbs_prime.mpr hx).irreducible.isUnit_or_isUnit
+        (congrArg (fun a : lipSubring U => a.val x) hfg)
+    have unit_of_infinite (a : lipSubring U) (ha : {x | IsUnit (a.val x)}.Infinite) :
+        IsUnit a := by
+      have hz : a * a - 1 = 0 := by
+        apply Subtype.ext
+        apply lip_eq_zero_of_infinite_zeros (a * a - 1).property
+        exact ha.mono fun x hx => sub_eq_zero.mpr (Int.isUnit_mul_self hx)
+      exact IsUnit.of_mul_eq_one a (sub_eq_zero.mp hz)
+    exact (Set.infinite_union.mp (h.mono hcover)).imp (unit_of_infinite g) (unit_of_infinite k)
+
+private theorem abs_intCast_eval_le (p : ℤ[X]) {d : ℕ} (hp : p.natDegree ≤ d)
+    {x : ℤ} (hx : 1 ≤ |(x : ℝ)|) :
+    |((p.eval x : ℤ) : ℝ)| ≤ (∑ i ∈ p.support, |(p.coeff i : ℝ)|) * |(x : ℝ)| ^ d := by
+  rw [eval_eq_sum, sum_def, Int.cast_sum, Finset.sum_mul]
+  simp only [Int.cast_mul, Int.cast_pow]
+  calc
+    _ ≤ ∑ i ∈ p.support, |(p.coeff i : ℝ) * (x : ℝ) ^ i| := Finset.abs_sum_le_sum_abs _ _
+    _ ≤ _ := by
+      refine Finset.sum_le_sum fun i hi => ?_
+      rw [abs_mul, abs_pow]
+      exact mul_le_mul_of_nonneg_left
+        (pow_le_pow_right₀ hx ((le_natDegree_of_mem_supp i hi).trans hp)) (abs_nonneg _)
+
+/-- **A LIP function bounded by $C|x|^d$ infinitely often is a polynomial.** Let
+$U \subseteq \mathbb{Z}$, let $C$ be a real number and $d \ge 0$ an integer, and let
+$f \in \mathrm{LIP}(U)$. If $|f(x)| \le C|x|^d$ for infinitely many $x \in U$, then there is a
+polynomial $p \in \mathbb{Z}[x]$ with $f(x) = p(x)$ for all $x \in U$.
+
+Source: Alexander Borisov, *Locally Integer Polynomial Functions*, INTEGERS 25 (2025),
+Article A41, Theorem 3 (`integers-2025-A41-thm-3`). -/
+public theorem mem_range_polynomialToLIP_of_bound {U : Set ℤ} (C : ℝ) (d : ℕ)
+    (f : lipSubring U)
+    (h : {x : U | |(((f : U → ℤ) x : ℤ) : ℝ)| ≤ C * |((x : ℤ) : ℝ)| ^ d}.Infinite) :
+    f ∈ (polynomialToLIP U).range := by
+  classical
+  obtain ⟨S, -, hS⟩ := h.exists_subset_card_eq (d + 1)
+  let N := Lagrange.nodal S (fun u : U => (u : ℤ))
+  have hN : N.Monic := Lagrange.nodal_monic
+  have hdeg (q : ℤ[X]) : (q %ₘ N).degree < S.card :=
+    (degree_modByMonic_lt q hN).trans_eq Lagrange.degree_nodal
+  have hrem (q : ℤ[X]) (u : U) (hu : u ∈ S) : (q %ₘ N).eval (u : ℤ) = q.eval (u : ℤ) := by
+    have hz : N.eval₂ (RingHom.id ℤ) (u : ℤ) = 0 := by
+      simpa only [eval₂_id] using
+        (show N.eval (u : ℤ) = 0 from Lagrange.eval_nodal_at_node hu)
+    simpa only [eval₂_id] using eval₂_modByMonic_eq_self_of_root (p := q) hz
+  obtain ⟨p₀, hp₀⟩ := mem_lipSubring_iff.mp f.property S
+  let p := p₀ %ₘ N
+  have hpdeg : p.natDegree ≤ d := by
+    by_cases hp : p = 0
+    · simp [hp]
+    · have hd := hdeg p₀
+      rw [hS, ← natDegree_lt_iff_degree_lt hp] at hd
+      exact Nat.lt_succ_iff.mp hd
+  -- Any local witness at the fixed nodes and one extra point has the same remainder.
+  have hdvd (x : U) : N.eval (x : ℤ) ∣ f.val x - p.eval (x : ℤ) := by
+    obtain ⟨q, hq⟩ := mem_lipSubring_iff.mp f.property (insert x S)
+    have heq : q %ₘ N = p :=
+      eq_of_degrees_lt_of_eval_index_eq S Subtype.val_injective.injOn (hdeg q) (hdeg p₀)
+        fun u hu => (hrem q u hu).trans <| (hq u (Finset.mem_insert_of_mem hu)).trans <|
+          (hp₀ u hu).symm.trans (hrem p₀ u hu).symm
+    have heval := congrArg (eval (x : ℤ)) (modByMonic_add_div q N)
+    rw [eval_add, heq, eval_mul, hq x (Finset.mem_insert_self _ _)] at heval
+    exact ⟨(q /ₘ N).eval (x : ℤ), by rw [← heval, add_sub_cancel_left]⟩
+  let B : ℝ := ∑ u ∈ S, |((u : ℤ) : ℝ)|
+  let K : ℝ := ∑ i ∈ p.support, |(p.coeff i : ℝ)|
+  obtain ⟨M, hM⟩ := exists_nat_gt (max 1 (max (2 * B) ((2 : ℝ) ^ (d + 1) * (C + K))))
+  let small : Set U := Subtype.val ⁻¹' Set.Icc (-(M : ℤ)) (M : ℤ)
+  have hsmall : small.Finite := (Set.finite_Icc _ _).preimage Subtype.val_injective.injOn
+  let g := f - polynomialToLIP U p
+  have hg : {x : U | g.val x = 0}.Infinite := by
+    refine (h.sdiff hsmall).mono ?_
+    intro x hx
+    have hfx : |(f.val x : ℝ)| ≤ C * |((x : ℤ) : ℝ)| ^ d := hx.1
+    have hxM : (M : ℝ) < |((x : ℤ) : ℝ)| := by
+      have hxM' : (M : ℤ) < |(x : ℤ)| := lt_of_not_ge fun hle => hx.2 (abs_le.mp hle)
+      exact_mod_cast hxM'
+    let t : ℝ := |((x : ℤ) : ℝ)|
+    have hlarge : max 1 (max (2 * B) ((2 : ℝ) ^ (d + 1) * (C + K))) < t := hM.trans hxM
+    have ht : 1 ≤ t := (le_max_left _ _).trans hlarge.le
+    have hB : 2 * B ≤ t := (le_max_left _ _).trans ((le_max_right _ _).trans hlarge.le)
+    have hC : (2 : ℝ) ^ (d + 1) * (C + K) < t :=
+      (le_max_right _ _).trans_lt ((le_max_right _ _).trans_lt hlarge)
+    have ht0 : 0 < t := zero_lt_one.trans_le ht
+    have hlower : (t / 2) ^ (d + 1) ≤ |((N.eval (x : ℤ) : ℤ) : ℝ)| := by
+      rw [Lagrange.eval_nodal, Int.cast_prod, Finset.abs_prod, ← hS, ← Finset.prod_const]
+      refine Finset.prod_le_prod₀ (fun _ _ => by positivity) fun u hu => ?_
+      rw [Int.cast_sub]
+      have huB : |((u : ℤ) : ℝ)| ≤ B :=
+        Finset.single_le_sum (f := fun u : U => |((u : ℤ) : ℝ)|) (fun _ _ => abs_nonneg _) hu
+      have htri := abs_add_le (((x : ℤ) : ℝ) - ((u : ℤ) : ℝ)) ((u : ℤ) : ℝ)
+      rw [sub_add_cancel] at htri
+      change t ≤ _ at htri
+      linarith
+    have hgap : (C + K) * t ^ d < (t / 2) ^ (d + 1) := by
+      rw [div_pow, lt_div_iff₀ (by positivity : 0 < (2 : ℝ) ^ (d + 1)), pow_succ t]
+      calc
+        _ = ((2 : ℝ) ^ (d + 1) * (C + K)) * t ^ d := by ring
+        _ < t * t ^ d := mul_lt_mul_of_pos_right hC (pow_pos ht0 _)
+        _ = _ := mul_comm _ _
+    have hlt : |((f.val x - p.eval (x : ℤ) : ℤ) : ℝ)| < |((N.eval (x : ℤ) : ℤ) : ℝ)| := by
+      rw [Int.cast_sub]
+      calc
+        _ ≤ |(f.val x : ℝ)| + |((p.eval (x : ℤ) : ℤ) : ℝ)| := by
+          simpa only [sub_zero, zero_sub, abs_neg] using
+            (abs_sub_le (f.val x : ℝ) 0 ((p.eval (x : ℤ) : ℤ) : ℝ))
+        _ ≤ (C + K) * t ^ d := by
+          rw [add_mul]
+          exact add_le_add hfx (abs_intCast_eval_le p hpdeg ht)
+        _ < _ := hgap.trans_le hlower
+    have hz := Int.eq_zero_of_abs_lt_dvd ((abs_dvd _ _).mpr (hdvd x)) (by exact_mod_cast hlt)
+    change f.val x - (polynomialToLIP U p).val x = 0
+    simpa only [polynomialToLIP_apply] using hz
+  refine ⟨p, (sub_eq_zero.mp ?_).symm⟩
+  exact Subtype.ext (lip_eq_zero_of_infinite_zeros g.property hg)
+
 /-- **$\mathrm{LIP}(\mathbb{Z})$ is closed under the discrete derivative.** If $f$ lies in
 $\mathrm{LIP}(\mathbb{Z})$, the ring of locally integer polynomial functions
 $\mathbb{Z} \to \mathbb{Z}$, then so does the function $x \mapsto f(x) - f(x - 1)$.
@@ -194,5 +364,145 @@ public theorem lip_univ_sub_shift {f : ↥(Set.univ : Set ℤ) → ℤ}
   exact congrArg (f x - ·) (hp (shift x) hshift)
 
 end
+
+open Filter
+
+private theorem factorialRatio_step (d : ℕ) :
+    ((d + 1).factorial : ℚ) / 2 ^ (d + 1) = (d + 1 : ℚ) / 2 * (d.factorial : ℚ) / 2 ^ d := by
+  rw [Nat.factorial_succ, Nat.cast_mul, Nat.cast_succ, pow_succ]
+  ring
+
+private theorem factorialRatio_mono :
+    MonotoneOn (fun d : ℕ ↦ (d.factorial : ℚ) / 2 ^ d) (Set.Ici 1) := by
+  apply monotoneOn_of_le_add_one Set.ordConnected_Ici
+  intro d _ hd _
+  have hd' : (1 : ℚ) ≤ d := by exact_mod_cast (show 1 ≤ d from hd)
+  rw [factorialRatio_step, mul_div_assoc]
+  exact le_mul_of_one_le_left (div_nonneg (Nat.cast_nonneg _) (by positivity))
+    (by linarith)
+
+private theorem le_factorialRatio {d : ℕ} (hd : 2 ≤ d) :
+    (d : ℚ) / 4 ≤ (d.factorial : ℚ) / 2 ^ d := by
+  induction d, hd using Nat.le_induction with
+  | base => norm_num [Nat.factorial]
+  | succ d hd ih =>
+    have hd' : (2 : ℚ) ≤ d := by exact_mod_cast hd
+    rw [factorialRatio_step, mul_div_assoc, Nat.cast_succ]
+    calc
+      _ ≤ (d + 1 : ℚ) / 2 * (d / 4) := by nlinarith
+      _ ≤ _ := mul_le_mul_of_nonneg_left ih (by positivity)
+
+/-- **LIP functions on $\mathbb{Z}$ below the factorial bound are polynomials.** Let $f$ lie in
+$\mathrm{LIP}(\mathbb{Z})$, the ring of locally integer polynomial functions
+$\mathbb{Z} \to \mathbb{Z}$. If $|f(x)| < (2|x| - 1)!/2^{2|x| - 1}$ for all but finitely many
+$x \in \mathbb{Z}$, then there is a polynomial $p \in \mathbb{Z}[x]$ with $f(x) = p(x)$ for all
+$x \in \mathbb{Z}$.
+
+Source: Alexander Borisov, *Locally Integer Polynomial Functions*, INTEGERS 25 (2025),
+Article A41, Theorem 7 (`integers-2025-A41-thm-7`). -/
+public theorem mem_range_polynomialToLIP_of_factorial_bound
+    (f : lipSubring (Set.univ : Set ℤ))
+    (h : ∀ᶠ x : ℤ in cofinite,
+      |((((f : ↥(Set.univ : Set ℤ) → ℤ) ⟨x, Set.mem_univ x⟩ : ℤ)) : ℚ)| <
+        ((2 * x.natAbs - 1).factorial : ℚ) / 2 ^ (2 * x.natAbs - 1)) :
+    f ∈ (polynomialToLIP Set.univ).range := by
+  classical
+  let e : ℤ ↪ ↥(Set.univ : Set ℤ) :=
+    ⟨fun x ↦ ⟨x, Set.mem_univ x⟩, fun _ _ h ↦ congrArg Subtype.val h⟩
+  let S (n : ℕ) := (Finset.Icc (-(n : ℤ)) (n : ℤ)).map e
+  have hmem (n : ℕ) (x : ↥(Set.univ : Set ℤ)) : x ∈ S n ↔ -(n : ℤ) ≤ (x : ℤ) ∧ (x : ℤ) ≤ n := by
+    obtain ⟨x, hx⟩ := x
+    change e x ∈ S n ↔ _
+    simp only [S, Finset.mem_map, e.injective.eq_iff, exists_eq_right, Finset.mem_Icc]
+  have hcard (n : ℕ) : (S n).card = 2 * n + 1 := by
+    change ((Finset.Icc (-(n : ℤ)) (n : ℤ)).map e).card = _
+    rw [Finset.card_map, Int.card_Icc]
+    omega
+  have hinterp (n : ℕ) : ∃ p : ℤ[X], p.degree < (S n).card ∧
+      ∀ x ∈ S n, p.eval (x : ℤ) = (f : ↥(Set.univ : Set ℤ) → ℤ) x := by
+    obtain ⟨q, hq⟩ := mem_lipSubring_iff.mp f.property (S n)
+    let N := Lagrange.nodal (S n) (fun x : ↥(Set.univ : Set ℤ) ↦ (x : ℤ))
+    refine ⟨q %ₘ N, (degree_modByMonic_lt q Lagrange.nodal_monic).trans_eq
+      Lagrange.degree_nodal, fun x hx ↦ ?_⟩
+    have hz : N.eval₂ (RingHom.id ℤ) (x : ℤ) = 0 := by
+      simpa only [eval₂_id] using Lagrange.eval_nodal_at_node hx
+    rw [← hq x hx]
+    simpa only [eval₂_id] using eval₂_modByMonic_eq_self_of_root (p := q) hz
+  choose p hpdeg hpeval using hinterp
+  let value (x : ℤ) : ℚ := |(((f : ↥(Set.univ : Set ℤ) → ℤ) (e x) : ℤ) : ℚ)|
+  let bad : Set ℤ := {x | ¬ (value x < ((2 * x.natAbs - 1).factorial : ℚ) / 2 ^ (2 * x.natAbs - 1))}
+  have hbad : (insert 0 bad).Finite := (eventually_cofinite.mp h).insert 0
+  obtain ⟨K, hK⟩ := (hbad.image value).bddAbove
+  obtain ⟨M, hM⟩ := exists_nat_gt (max 2 (4 * K))
+  have hM2 : 2 ≤ M := by
+    have h₂ := (le_max_left 2 (4 * K)).trans_lt hM
+    exact_mod_cast h₂.le
+  have hMK : K < (M : ℚ) / 4 := by linarith [(le_max_right 2 (4 * K)).trans_lt hM]
+  -- A degree d interpolant has a sample of size at least d!/2^d on d+1 centred nodes.
+  have hbound (n : ℕ) : (p n).degree < M := by
+    by_contra! hlarge
+    have hp0 : p n ≠ 0 := by
+      intro hz
+      simp [hz] at hlarge
+    let d := (p n).natDegree
+    have hd : (p n).degree = d := degree_eq_natDegree hp0
+    have hMd : M ≤ d := by exact_mod_cast hd ▸ hlarge
+    have hd2n : d ≤ 2 * n := by
+      have hh := hpdeg n
+      rw [hcard, hd] at hh
+      exact Nat.le_of_lt_succ (by exact_mod_cast hh)
+    let t : ℤ := -(↑(d / 2) : ℤ)
+    let q : ℤ[X] := (p n).comp (X + C t)
+    have hqd : q.degree = d := by
+      rw [degree_eq_natDegree ((comp_X_add_C_ne_zero_iff).mpr hp0),
+        natDegree_comp, natDegree_X_add_C, mul_one]
+    obtain ⟨j, hj, hval⟩ := exists_factorial_div_two_pow_le_abs_eval q d hqd
+    have hj' : j ≤ d := Nat.le_of_lt_succ (Finset.mem_range.mp hj)
+    let x : ℤ := (j : ℤ) + t
+    have hxd : 2 * x.natAbs - 1 ≤ d := by
+      dsimp [x, t]
+      omega
+    have hx : e x ∈ S n := by
+      rw [hmem]
+      change -(n : ℤ) ≤ x ∧ x ≤ n
+      dsimp [x, t]
+      omega
+    have heq : q.eval (j : ℤ) = (f : ↥(Set.univ : Set ℤ) → ℤ) (e x) := by
+      change ((p n).comp (X + C t)).eval (j : ℤ) = _
+      rw [eval_comp, eval_add, eval_X, eval_C]
+      exact hpeval n (e x) hx
+    rw [heq] at hval
+    have hv : value x < (d.factorial : ℚ) / 2 ^ d := by
+      by_cases hxb : x ∈ insert 0 bad
+      · exact ((hK (Set.mem_image_of_mem value hxb)).trans_lt hMK).trans_le
+          ((div_le_div_of_nonneg_right (by exact_mod_cast hMd : (M : ℚ) ≤ d) (by norm_num)).trans
+            (le_factorialRatio (hM2.trans hMd)))
+      · have hg : value x < ((2 * x.natAbs - 1).factorial : ℚ) / 2 ^ (2 * x.natAbs - 1) :=
+          not_not.mp (fun hb ↦ hxb (Set.mem_insert_of_mem _ hb))
+        have hx0 : x ≠ 0 := fun hx0 ↦ hxb (hx0 ▸ Set.mem_insert 0 bad)
+        have hn0 : 0 < x.natAbs := Int.natAbs_pos.mpr hx0
+        exact hg.trans_le (factorialRatio_mono (a := 2 * x.natAbs - 1) (b := d)
+          (by change 1 ≤ 2 * x.natAbs - 1; omega) (show 1 ≤ d from by omega) hxd)
+    exact (not_lt_of_ge hval) hv
+  -- The degree bound makes every larger interpolant agree with the one on [-M,M].
+  refine ⟨p M, Subtype.ext (funext fun x ↦ ?_)⟩
+  let n := max M (x : ℤ).natAbs
+  have hMn : M ≤ n := le_max_left _ _
+  have hsub : S M ⊆ S n := by
+    intro y hy
+    rw [hmem] at hy ⊢
+    omega
+  have hMd : (M : WithBot ℕ) ≤ ↑(S M).card := by
+    rw [hcard]
+    exact_mod_cast (show M ≤ 2 * M + 1 by omega)
+  have heq : p M = p n :=
+    eq_of_degrees_lt_of_eval_index_eq (S M) Subtype.val_injective.injOn
+      ((hbound M).trans_le hMd) ((hbound n).trans_le hMd)
+      fun y hy ↦ (hpeval M y hy).trans (hpeval n y (hsub hy)).symm
+  rw [polynomialToLIP_apply, heq]
+  apply hpeval n
+  rw [hmem]
+  have hx : (x : ℤ).natAbs ≤ n := le_max_right _ _
+  omega
 
 end MetaMathlibExt
