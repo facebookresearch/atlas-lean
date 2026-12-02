@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.GroupTheory.Complement
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 public import Mathlib.GroupTheory.Subgroup.Simple
 
@@ -46,10 +47,7 @@ def IsIndecomposableGroup (G : Type u) [Group G] : Prop :=
   Nontrivial G ∧ ∀ (H K : Type u) [Group H] [Group K], (G ≃* H × K) →
     Subsingleton H ∨ Subsingleton K
 
-/-- **Criterion by excluding nontrivial products.** A group is indecomposable exactly when it is
-nontrivial and admits no multiplicative equivalence to a product of two nontrivial groups in its
-universe. -/
-theorem isIndecomposableGroup_iff {G : Type u} [Group G] : IsIndecomposableGroup G ↔
+private theorem isIndecomposableGroup_iff {G : Type u} [Group G] : IsIndecomposableGroup G ↔
     Nontrivial G ∧ ∀ (H K : Type u) [Group H] [Group K] [Nontrivial H] [Nontrivial K],
       IsEmpty (G ≃* H × K) := by
   constructor
@@ -80,24 +78,68 @@ theorem IsIndecomposableGroup.subsingleton_factor {G H K : Type*} [Group G] [Gro
   · exact Or.inl eH.injective.subsingleton
   · exact Or.inr eK.injective.subsingleton
 
+open scoped Pointwise in
+/-- **Criterion by complementary normal subgroups.** A group is indecomposable exactly when it is
+nontrivial and, whenever two normal subgroups are complementary (every element is uniquely a
+product in the prescribed order), at least one of them is trivial. -/
+theorem isIndecomposableGroup_iff_normal_complements {G : Type u} [Group G] :
+    IsIndecomposableGroup G ↔ Nontrivial G ∧
+      ∀ (A B : Subgroup G) [A.Normal] [B.Normal], A.IsComplement' B → A = ⊥ ∨ B = ⊥ := by
+  constructor
+  · intro h
+    refine ⟨h.1, ?_⟩
+    intro A B hA hB hAB
+    let eAB : A × B ≃* G :=
+      { Equiv.ofBijective (fun p : A × B => (p.1 : G) * (p.2 : G)) hAB with
+        map_mul' := by
+          rintro ⟨a, b⟩ ⟨c, d⟩
+          have hbc := Subgroup.commute_of_normal_of_disjoint B A hB hA hAB.disjoint.symm
+            b c b.property c.property
+          change ((a : G) * c) * ((b : G) * d) = ((a : G) * b) * ((c : G) * d)
+          simp only [mul_assoc]
+          rw [← mul_assoc (b : G) (c : G) (d : G), hbc.eq, mul_assoc] }
+    rcases h.subsingleton_factor eAB.symm with ha | hb
+    · exact Or.inl ((Subgroup.eq_bot_iff_forall A).mpr fun a h =>
+        congrArg Subtype.val (ha.elim (⟨a, h⟩ : A) 1))
+    · exact Or.inr ((Subgroup.eq_bot_iff_forall B).mpr fun b h =>
+        congrArg Subtype.val (hb.elim (⟨b, h⟩ : B) 1))
+  · rintro ⟨hG, h⟩
+    refine isIndecomposableGroup_iff.mpr ⟨hG, ?_⟩
+    intro H K _ _ _ _
+    refine ⟨fun e => ?_⟩
+    let A := ((MonoidHom.snd H K).comp e.toMonoidHom).ker
+    let B := ((MonoidHom.fst H K).comp e.toMonoidHom).ker
+    have hA (x : G) : x ∈ A ↔ (e x).2 = 1 := MonoidHom.mem_ker
+    have hB (x : G) : x ∈ B ↔ (e x).1 = 1 := MonoidHom.mem_ker
+    have hd : Disjoint A B := disjoint_iff_inf_le.mpr fun x hx => by
+      apply Subgroup.mem_bot.mpr
+      apply e.injective
+      rw [map_one]
+      exact Prod.ext ((hB x).mp hx.2) ((hA x).mp hx.1)
+    have hc : A.IsComplement' B := Subgroup.isComplement'_of_disjoint_and_mul_eq_univ hd <|
+      Set.eq_univ_of_forall fun x => Set.mem_mul.mpr
+        ⟨e.symm ((e x).1, 1), (hA _).mpr (by simp), e.symm (1, (e x).2),
+          (hB _).mpr (by simp), by rw [← map_mul]; simp⟩
+    rcases h A B hc with ha | hb
+    · obtain ⟨a, hne⟩ := exists_ne (1 : H)
+      have hx : e.symm (a, 1) ∈ A := (hA _).mpr (by simp)
+      have he := Subgroup.mem_bot.mp (ha ▸ hx)
+      exact hne (by simpa using congrArg (fun z => (e z).1) he)
+    · obtain ⟨b, hne⟩ := exists_ne (1 : K)
+      have hx : e.symm (1, b) ∈ B := (hB _).mpr (by simp)
+      have he := Subgroup.mem_bot.mp (hb ▸ hx)
+      exact hne (by simpa using congrArg (fun z => (e z).2) he)
+
 /-- **Simple groups are indecomposable.** A simple group cannot be a direct product of two
-nontrivial groups: the kernel of the first projection would be proper and nontrivial.
+nontrivial groups: such a product would give two complementary nontrivial normal subgroups.
 See Milne, Example 6.30(a). -/
 theorem isIndecomposableGroup_of_isSimpleGroup (G : Type*) [Group G] [IsSimpleGroup G] :
     IsIndecomposableGroup G := by
-  refine isIndecomposableGroup_iff.mpr ⟨inferInstance, ?_⟩
-  intro H K _ _ _ _
-  refine ⟨fun e => ?_⟩
-  let f : G →* H := (MonoidHom.fst H K).comp e.toMonoidHom
-  rcases Subgroup.Normal.eq_bot_or_eq_top f.ker with h | h
-  · obtain ⟨k, hk⟩ := exists_ne (1 : K)
-    have hf := f.ker_eq_bot_iff.mp h
-    exact hk (congrArg Prod.snd (e.symm.injective (hf (by simp [f] :
-      f (e.symm (1, k)) = f (e.symm (1, 1))))))
-  · obtain ⟨a, ha⟩ := exists_ne (1 : H)
-    have hm : e.symm (a, 1) ∈ f.ker := h.symm ▸ Subgroup.mem_top _
-    exact ha (by simpa only [f, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
-      MulEquiv.apply_symm_apply, MonoidHom.coe_fst, Prod.fst] using f.mem_ker.mp hm)
+  refine isIndecomposableGroup_iff_normal_complements.mpr ⟨inferInstance, ?_⟩
+  intro A B _ _ hAB
+  rcases Subgroup.Normal.eq_bot_or_eq_top A with hA | hA
+  · exact Or.inl hA
+  · exact Or.inr (top_disjoint.mp (hA ▸ hAB.disjoint))
 
 /-- **$S_3$ is indecomposable but not simple.** The permutation group on three points is
 indecomposable and its alternating subgroup $A_3$ is proper, nontrivial and normal.
