@@ -42,7 +42,7 @@ equivalently, a product of primes selected by their digit sums and the falling f
 
 * Bernd C. Kellner, *On the Finiteness of Bernoulli Polynomials Whose Derivative Has Only
   Integral Coefficients*, Journal of Integer Sequences 27 (2024), Article 24.2.8, pp. 1–11,
-  Theorem 9 and Theorem 13 (p. 6, equation (15); proof pp. 9–10).
+  Theorem 9 and Theorem 13 (p. 6, equation (15); proof p. 9).
 * Bernd C. Kellner and Jonathan Sondow, *On Carmichael and Polygonal Numbers, Bernoulli
   Polynomials, and Sums of Base-$p$ Digits*, INTEGERS 21 (2021), Article A52, pp. 1–21,
   Theorem 3.1, for the denominator formula used through
@@ -101,29 +101,22 @@ public theorem denom_bernoulli_eq_coprime_mul_radical (n : ℕ) (hn : 2 ≤ n) :
     polynomialDenominator (Polynomial.bernoulli (n - 1)) =
       bernoulliDiffDenominatorCoprimePart n * radical n := by
   have hm : 1 ≤ n - 1 := by omega
-  have hks := kellner_sondow_bernoulli_denom (n - 1) hm
-  rw [polynomialDenominator]
-  rw [hks]
   have h1 : n - 1 + 1 = n := by omega
   have h2 : n - 1 + 2 = n + 1 := by omega
-  rw [h1, h2] at hks ⊢
-  have hA : (∏ p ∈ (Finset.range (n + 1)).filter
-        (fun p => Nat.Prime p ∧ ¬ p ∣ n ∧ p ≤ (Nat.digits p n).sum), p) =
-      bernoulliDiffDenominatorCoprimePart n := rfl
-  rw [← hA]
-  rw [mul_assoc]
-  congr 1
-  rw [prod_dvd_merge, prod_dvd_eq_radical n (by omega)]
+  rw [polynomialDenominator_eq_lcm_support, kellner_sondow_bernoulli_denom _ hm, h1, h2,
+    ← bernoulliDiffDenominatorCoprimePart_eq_prod, mul_assoc, prod_dvd_merge,
+    prod_dvd_eq_radical n (by omega)]
 
 /-- **Coprimality of the coprime part.** For every natural number $n$, the product
 $\mathbb{D}_n^\perp$ is coprime to $n$. -/
 public theorem coprime_coprimePart (n : ℕ) :
     Nat.Coprime (bernoulliDiffDenominatorCoprimePart n) n := by
-  rw [bernoulliDiffDenominatorCoprimePart, Nat.coprime_prod_left_iff]
-  intro p hp
-  rw [Finset.mem_filter] at hp
-  obtain ⟨-, hprime, hndvd, -⟩ := hp
-  exact (hprime.coprime_iff_not_dvd).mpr hndvd
+  exact Nat.coprime_of_dvd fun _ hp hpd =>
+    ((prime_dvd_bernoulliDiffDenominatorCoprimePart_iff hp).mp hpd).1
+
+private theorem bernoulli_coprimePart_one : bernoulliDiffDenominatorCoprimePart 1 = 1 := by
+  have h := congrArg (fun xs : List ℕ => xs.headD 0) bernoulliDiffDenominatorCoprimePart_small
+  simpa only [List.headD_cons] using h
 
 /-- **Integrality of the derivative of a Bernoulli polynomial.** Let $n \ge 1$, let $B_m(x)$
 denote the $m$-th Bernoulli polynomial, write $s_p(n)$ for the sum of the base-$p$ digits of $n$,
@@ -143,7 +136,7 @@ public theorem bernoulli_derivative_integral_iff (n : ℕ) (hn : 1 ≤ n) :
   rcases eq_or_ne n 1 with rfl | hne
   · have hleft : 1 ∈ bernoulliIntegralDerivativeIndices 1 :=
       one_mem_bernoulliIntegralDerivativeIndices_one
-    have hD1 : bernoulliDiffDenominatorCoprimePart 1 = 1 := by decide +kernel
+    have hD1 := bernoulli_coprimePart_one
     have hD0 : polynomialDenominator (Polynomial.bernoulli (1 - 1)) =
         radical 1 := by
       have h0 : (1 : ℕ) - 1 = 0 := rfl
@@ -186,14 +179,11 @@ public theorem bernoulli_derivative_integral_iff (n : ℕ) (hn : 1 ≤ n) :
       by_contra hnot
       have hne1 : n + 1 ≠ 1 := by omega
       obtain ⟨p, hp, hdvd⟩ := Nat.exists_prime_and_dvd hne1
-      obtain ⟨q, hq⟩ := hdvd
-      have hplt : p < n + 1 := by
-        have hle : p ≤ n + 1 := Nat.le_of_dvd (by omega) ⟨q, hq⟩
-        have hne' : p ≠ n + 1 := by
-          intro heq
-          rw [heq] at hp
-          exact hnot hp
+      have hpn : p ≤ n := by
+        have hle := Nat.le_of_dvd (Nat.succ_pos n) hdvd
+        have hne' : p ≠ n + 1 := fun h => hnot (h ▸ hp)
         omega
+      obtain ⟨q, hq⟩ := hdvd
       have hndvd : ¬ p ∣ n := by
         intro hdvd2
         have hdvd1 : p ∣ n + 1 := ⟨q, hq⟩
@@ -206,14 +196,9 @@ public theorem bernoulli_derivative_integral_iff (n : ℕ) (hn : 1 ≤ n) :
         have hlt := Nat.mod_lt n hp.pos
         have hle := Nat.le_of_dvd (by omega) (Nat.dvd_of_mod_eq_zero h0)
         omega
-      have hsum : p ≤ (Nat.digits p n).sum := le_digit_sum_of_last_digit hp.one_lt (by omega) hmod
-      have hmem_filter : p ∈ (Finset.range (n + 1)).filter
-          (fun p => p.Prime ∧ ¬ p ∣ n ∧ p ≤ (Nat.digits p n).sum) := by
-        rw [Finset.mem_filter, Finset.mem_range]
-        exact ⟨by omega, hp, hndvd, hsum⟩
-      have hdvdD : p ∣ bernoulliDiffDenominatorCoprimePart n := by
-        rw [bernoulliDiffDenominatorCoprimePart]
-        exact Finset.dvd_prod_of_mem _ hmem_filter
+      have hsum : p ≤ (Nat.digits p n).sum := le_digit_sum_of_last_digit hp.one_lt hpn hmod
+      have hdvdD : p ∣ bernoulliDiffDenominatorCoprimePart n :=
+        (prime_dvd_bernoulliDiffDenominatorCoprimePart_iff hp).mpr ⟨hndvd, hsum⟩
       rw [hD, Nat.dvd_one] at hdvdD
       exact hp.ne_one hdvdD
     exact ⟨hpart1, hpart2, hpart3⟩
@@ -232,9 +217,7 @@ private theorem denom_bernoulli_eq_coprime_mul_radical_of_pos (m : ℕ) (hm : 1 
     polynomialDenominator (Polynomial.bernoulli (m - 1)) =
       bernoulliDiffDenominatorCoprimePart m * radical m := by
   obtain rfl | hm₂ := eq_or_lt_of_le hm
-  · have h := congrArg (fun xs : List ℕ => xs.headD 0) bernoulliDiffDenominatorCoprimePart_small
-    simp only [List.headD_cons] at h
-    rw [h, radical_one, mul_one, polynomialDenominator_bernoulli_zero]
+  · rw [bernoulli_coprimePart_one, radical_one, mul_one, polynomialDenominator_bernoulli_zero]
   · exact denom_bernoulli_eq_coprime_mul_radical m hm₂
 
 private theorem bernoulli_coprimePart_div_gcd_eq_prod (m n a c : ℕ) (hmn : m ≤ n)

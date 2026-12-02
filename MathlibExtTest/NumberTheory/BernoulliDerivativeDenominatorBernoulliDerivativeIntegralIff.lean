@@ -92,6 +92,58 @@ example : polynomialDenominator (derivative^[2] (Polynomial.bernoulli 1)) = 1 :=
     polynomialDenominator_eq_one_iff]
   simp
 
+-- Compute the two least common denominators directly from the seven coefficients.
+private theorem denom_bernoulli_six :
+    polynomialDenominator (Polynomial.bernoulli 6) = 42 ∧
+    polynomialDenominator ((56 : ℚ[X]) * Polynomial.bernoulli 6) = 3 := by
+  have compute (a m : ℕ) (h0 : ((a : ℚ) * _root_.bernoulli 6).den = m)
+      (h : ∀ i ≤ 6, ((a : ℚ) * (_root_.bernoulli (6 - i) * ((6 : ℕ).choose i : ℚ))).den ∣ m) :
+      polynomialDenominator ((a : ℚ[X]) * Polynomial.bernoulli 6) = m := by
+    apply Nat.dvd_antisymm
+    · rw [polynomialDenominator_dvd_iff]
+      intro i
+      by_cases hi : i ≤ 6
+      · simpa only [coeff_natCast_mul, coeff_bernoulli, ite_eq_left hi] using h i hi
+      · simp [coeff_bernoulli, hi]
+    · have hd := coeff_den_dvd_polynomialDenominator ((a : ℚ[X]) * Polynomial.bernoulli 6) 0
+      simpa [coeff_bernoulli, h0] using hd
+  have h₁ := compute 1 42 (by decide +kernel) (by
+    intro i hi
+    interval_cases i <;> decide +kernel)
+  have h₅₆ := compute 56 3 (by decide +kernel) (by
+    intro i hi
+    interval_cases i <;> decide +kernel)
+  exact ⟨by simpa using h₁, h₅₆⟩
+
+-- B₈″ = 56B₆. The original denominator is 42, the coprime part at 7 is 6,
+-- and the filtered product keeps only 3: the other eligible digit prime, 2, divides 56.
+example :
+    let D := polynomialDenominator (derivative^[2] (Polynomial.bernoulli 8))
+    D = 3 ∧
+      D = polynomialDenominator (Polynomial.bernoulli (8 - 2)) /
+        Nat.gcd (polynomialDenominator (Polynomial.bernoulli (8 - 2))) ((8 : ℕ).descFactorial 2) ∧
+      D = bernoulliDiffDenominatorCoprimePart (8 - 2 + 1) /
+        Nat.gcd (bernoulliDiffDenominatorCoprimePart (8 - 2 + 1)) ((8 : ℕ).descFactorial (2 - 1)) ∧
+      D = ∏ p ∈ (Finset.range (8 + 1)).filter (fun p => p.Prime ∧ ¬ p ∣ (8 : ℕ).descFactorial 2 ∧
+        p ≤ (Nat.digits p (8 - 2 + 1)).sum), p ∧
+      (∀ p : ℕ, p.Prime → p ≤ 2 → ¬ p ∣ D) := by
+  have hder : polynomialDenominator (derivative^[2] (Polynomial.bernoulli 8)) = 3 := by
+    rw [Function.iterate_succ_apply', Function.iterate_one, derivative_bernoulli,
+      ← C_eq_natCast, derivative_C_mul, derivative_bernoulli, C_eq_natCast, ← mul_assoc,
+      ← Nat.cast_mul]
+    exact denom_bernoulli_six.2
+  have hcop : bernoulliDiffDenominatorCoprimePart 7 = 6 := by
+    rw [bernoulliDiffDenominatorCoprimePart_eq_prod]
+    decide +kernel
+  dsimp only
+  rw [hder, show (8 : ℕ) - 2 = 6 by decide, denom_bernoulli_six.1,
+    show (6 : ℕ) + 1 = 7 by decide, hcop]
+  refine ⟨rfl, by decide, by decide, by decide +kernel, ?_⟩
+  intro p hp hle
+  have hp2 : p = 2 := le_antisymm hle hp.two_le
+  subst p
+  decide
+
 example : ¬ 2 ∣ polynomialDenominator (derivative^[2] (Polynomial.bernoulli 4)) :=
   (bernoulli_higher_derivative_denominator 2 4 (by decide) (by decide)).2.2.1 2 Nat.prime_two le_rfl
 
