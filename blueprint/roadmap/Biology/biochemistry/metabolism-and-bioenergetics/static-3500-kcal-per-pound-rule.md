@@ -1,12 +1,12 @@
 # Static 3,500 kcal per pound rule
 
-The 3,500 kcal rule estimates weight change from an energy deficit by counting each 3,500 kcal of cumulative deficit as one pound of body weight lost; held at a constant daily deficit, it predicts a straight-line weight loss that never levels off.
+The textbook figure that 1 lb of adipose tissue holds about 3,500 kcal is what motivates the 3,500 kcal rule, which estimates change in body weight, not adipose mass: each 3,500 kcal of cumulative deficit counts as one pound of body weight lost; held at a constant daily deficit, the rule predicts a straight-line loss that never levels off.
 
 **Definition.** Let $W_0$ be the starting body weight in pounds and $\Delta EB$ the energy balance, energy intake minus energy expenditure, in kcal per day. The *3,500 kcal rule* is the estimate
 
 $$W(t)=W_0+\frac{1}{3500}\int_0^t\Delta EB(s)\,ds ,$$
 
-with $t$ in days: each 3,500 kcal of cumulative deficit counts as one pound lost, and each 3,500 kcal of surplus as one pound gained. The *static* rule is the case where $\Delta EB$ is held at its starting value, $\Delta EB(s)=\Delta EB_0$ for all $s$, so that
+with $t$ in days: each 3,500 kcal of cumulative deficit counts as one pound of body weight lost, and each 3,500 kcal of surplus as one pound gained. The 3,500 kcal in the denominator is the textbook figure for 1 lb of adipose tissue, used here as an estimate for 1 lb of body-weight change; the two are not the same, because body weight lost is not only adipose tissue. The *static* rule is the case where $\Delta EB$ is held at its starting value, $\Delta EB(s)=\Delta EB_0$ for all $s$, so that
 
 $$W(t)=W_0+\frac{\Delta EB_0\,t}{3500}.$$
 
@@ -14,7 +14,7 @@ With $\Delta EB_0<0$ the static rule gives a weight that falls by the same amoun
 
 ## Context
 
-The source states that 1 lb of adipose tissue corresponds to about 3,500 kcal, so the effect of caloric restriction on the amount of adipose tissue can be estimated; that estimate is the rule above. The rule's origin assumes that only adipose tissue, taken as 87% fat, is lost. The required deficit per pound in fact depends on initial body fat: the 3,500 kcal figure roughly matches people with more than about 30 kg of body fat and overstates the deficit needed for leaner people, because some lean mass, with a lower energy density, is lost along with fat.
+Lippincott states that 1 lb of adipose tissue corresponds to about 3,500 kcal, so the effect of caloric restriction on the amount of adipose tissue can be estimated. The 3,500 kcal rule defined above is a different claim: it applies that same number to body weight, as Hall describes. They are not the same, because some of the weight lost is lean mass, which has a lower energy density than adipose tissue. The rule's origin assumes that only adipose tissue, taken as 87% fat, is lost. The required deficit per pound in fact depends on initial body fat: the 3,500 kcal figure roughly matches people with more than about 30 kg of body fat and overstates the deficit needed for leaner people, who lose a larger share of lean mass.
 
 The main error of the rule in practice is using a static $\Delta EB$. Conservation of energy makes the cumulative deficit equal the energy lost from the body, so the integral form is reasonable when $\Delta EB$ is tracked over time; but $\Delta EB$ changes during an intervention, and holding it fixed at its starting value overestimates weight loss and predicts no plateau. Models in which intake and expenditure depend on the body's energy stores, such as the [settling-point model of leptin-regulated energy balance](../../physiology/endocrine-feedback/mathematical-homeostasis/energy-balance-models/settling-point-model-of-leptin-regulated-energy-balance.md), let $\Delta EB$ change over time.
 
