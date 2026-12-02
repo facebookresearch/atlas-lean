@@ -16,7 +16,7 @@ $$a(k) = (-1)^k + \sum_{i=0}^{k-1} (-1)^{k-1+i}\binom{k}{i+1}\, i!\, 2^i .$$
 
 ## Remarks
 
-In the source (Stevenson, Terauds and Sumner, Section 4: Definition 4.1, Propositions 4.2, 4.5 and 4.7, Lemma 4.6), the cut set, its commutator form, its invariance and the count $\binom{n}{k}\,a(k)$ are stated as here. Lemma 4.6 of the source's arXiv preprint states the classes of inversions, transpositions and block interchanges with no condition on the length of an inversion, on the two segments or on $n$, allows one or more segments of a transposition to be inverted (the journal version: one of them), and prints $\{3, 4\}$ for block interchanges, where Lemma 4.6(iii) of the journal version gives $\{2, 3, 4\}$; the conditions in items 3 to 5 are derived in the Proof sketch.
+In the source (Stevenson, Terauds and Sumner, Section 4: Definition 4.1, Propositions 4.2, 4.5 and 4.7, Lemma 4.6), the cut set, its commutator form, its invariance and the count $\binom{n}{k}\,a(k)$ are stated as here (the source states the cut set and its commutator form for $\alpha \in H_n$). Lemma 4.6 of the source's arXiv preprint (v2) states the classes of inversions, transpositions and block interchanges with no condition on the length of an inversion, on the two segments or on $n$, allows one or more segments of a transposition to be inverted (the journal version: one of them), and prints $\{3, 4\}$ for block interchanges, where Lemma 4.6(iii) of the journal version gives $\{2, 3, 4\}$; the conditions in items 3 to 5 are derived in the Proof sketch.
 
 The values $a(k)$ form OEIS sequence A061714, the number of pure $k$-opt moves of a cyclic tour, as the source observes before its Proposition 4.7.
 
@@ -28,4 +28,4 @@ The conditions in items 3 to 5 are derived here, not taken from the source. An i
 
 ## Sources
 
-- Joshua Stevenson, Venta Terauds and Jeremy Sumner, "Rearrangement Events on Circular Genomes", *Bulletin of Mathematical Biology* 85 (2023), 107, <https://doi.org/10.1007/s11538-023-01209-5>. Preprint version: arXiv:2202.01968 (2022), Section 4 (definition of the cut set, its commutator characterization, the classification lemma for inversions, transpositions and block interchanges, and the proposition counting $k$-cut cosets), <https://doi.org/10.48550/arXiv.2202.01968>.
+- Joshua Stevenson, Venta Terauds and Jeremy Sumner, "Rearrangement Events on Circular Genomes", *Bulletin of Mathematical Biology* 85 (2023), 107, <https://doi.org/10.1007/s11538-023-01209-5>. Preprint version: arXiv:2202.01968v2 (2023), Section 4 (definition of the cut set, its commutator characterization, the classification lemma for inversions, transpositions and block interchanges, and the proposition counting $k$-cut cosets), <https://arxiv.org/abs/2202.01968v2>.
