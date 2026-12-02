@@ -10,7 +10,14 @@ module
 
 import MathlibExt.GroupTheory.AutomatonGroup
 
-namespace MathlibExtTest.AutomatonGroup
+/-!
+# Tests for invertible Mealy automata
+
+The binary adding machine tests the direction of the state action and its inverse, its tree
+sections, and the finitely generated group API through an ordinary module import.
+-/
+
+namespace MathlibExtTest.GroupTheory.AutomatonGroup
 
 open MathlibExt.GroupTheory
 open MathlibExt.GroupTheory.FiniteStateTree
@@ -50,4 +57,17 @@ example : (carryAutomaton.statePerm 0) ^ 2 ∈ carryAutomaton.group ∧
 example : IsAutomatonGroup carryAutomaton.group :=
   ⟨2, 2, carryAutomaton, ⟨MulEquiv.refl _⟩⟩
 
-end MathlibExtTest.AutomatonGroup
+-- The definitions and finiteness instances are available through a normal module import.
+example (p : Fin 2) : carryAutomaton.reached p [] = p := rfl
+
+example (p : Fin 2) (w : List (Fin 2)) : carryAutomaton.statePerm p w = carryAutomaton.run p w :=
+  rfl
+
+example (p : Fin 2) (w : List (Fin 2)) :
+    (carryAutomaton.statePerm p).symm w = carryAutomaton.decode p w := rfl
+
+example : carryAutomaton.group.FG := carryAutomaton.group_fg
+
+example : Group.FG carryAutomaton.group := inferInstance
+
+end MathlibExtTest.GroupTheory.AutomatonGroup
