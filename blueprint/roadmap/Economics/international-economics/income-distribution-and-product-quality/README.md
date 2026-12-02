@@ -27,19 +27,6 @@ Utility multiplies the quantity $z$ of the homogeneous good by the quality $q$ o
 - [Effects of lower trade costs in the two-quality trade equilibrium](effects-of-lower-trade-costs.md)
 - [Equiproportionate trade-cost reductions benefit all income groups](equiproportionate-trade-cost-reductions.md)
 - [Trade with incomplete specialization benefits some income group](trade-benefits-some-income-group.md)
-- [Integrated equilibrium of the two-country quality model](integrated-equilibrium.md)
-- [Opening to costless trade: the welfare index changes monotonically in income](opening-to-costless-trade-welfare-pattern.md)
-- [National demands at the integrated equilibrium: size and income comparisons](integrated-demand-comparisons.md)
-- [Two-quality trade with each quality made in one country](specialized-trade-configuration.md)
-- [Single-location configurations are trade equilibria near zero trade costs](single-location-configurations-near-zero-trade-costs.md)
-- [A tariff with rebated revenue shifts variety toward high quality](tariff-with-revenue-rebate.md)
-- [Welfare effect of a small tariff: composition and redistribution terms](tariff-welfare-decomposition.md)
-- [Many-country, many-quality version of the quality trade model](many-country-quality-trade-model.md)
-- [Common sales and the direction of net exports with many countries](many-country-break-even-and-net-exports.md)
-- [Richer countries demand relatively more high quality at equal variety](log-supermodular-quality-demand.md)
-- [Market comparisons at zero transport costs](zero-cost-market-comparisons.md)
-- [No-entry inequalities and demand ratios at fixed transport costs](no-entry-inequalities-and-demand-ratios.md)
-- [Specialization pattern near zero transport costs, conditional on convergence of varieties](specialization-pattern-near-zero-costs-conditional.md)
 
 ## Sources
 

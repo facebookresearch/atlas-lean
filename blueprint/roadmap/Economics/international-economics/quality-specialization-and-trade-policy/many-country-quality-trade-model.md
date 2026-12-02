@@ -1,6 +1,6 @@
 # Many-country, many-quality version of the quality trade model
 
-This extends the [Fajgelbaum–Grossman–Helpman model](nested-logit-quality-model.md) to many countries and qualities.
+This extends the [Fajgelbaum–Grossman–Helpman model](../income-distribution-and-product-quality/nested-logit-quality-model.md) to many countries and qualities.
 
 - **Countries and qualities.** There are $K \ge 2$ countries $k = 1, \dots, K$, each with population $N^k = 1$, and a finite set $Q \subset (0, \infty)$ of quality levels. All countries share the technologies $f_q > 0$, $c_q$ and the tastes $\theta_q \in (0, 1)$ of the model; firms price at mark-up $\theta_q/q$ over delivered cost. Write $\phi_q(y) = e^{(y - c_q)q - \theta_q}$ and $x_q = f_qq/\theta_q$.
 - **Incomes.** Country $k$'s income distribution $G^k$ has a density $g^k$ that is positive on $[y_{\min}, \infty)$ and zero below $y_{\min}$; $\mathbb E^k$ is the expectation under $G^k$.
@@ -15,7 +15,7 @@ This extends the [Fajgelbaum–Grossman–Helpman model](nested-logit-quality-mo
 
 ## Depends on
 
-- [Fajgelbaum–Grossman–Helpman model of income distribution and product quality](nested-logit-quality-model.md)
+- [Fajgelbaum–Grossman–Helpman model of income distribution and product quality](../income-distribution-and-product-quality/nested-logit-quality-model.md)
 
 ## Proof depends on
 

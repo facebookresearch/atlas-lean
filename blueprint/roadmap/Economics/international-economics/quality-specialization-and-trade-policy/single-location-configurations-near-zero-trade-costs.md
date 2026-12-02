@@ -32,7 +32,7 @@ that is, every producer breaks even. For a vector $\tilde n$ with positive entri
 ## Proof depends on
 
 - [Two-quality trade with each quality made in one country](specialized-trade-configuration.md)
-- [Unique autarky equilibrium with two quality levels](unique-autarky-equilibrium-with-two-qualities.md)
+- [Unique autarky equilibrium with two quality levels](../income-distribution-and-product-quality/unique-autarky-equilibrium-with-two-qualities.md)
 - [National demands at the integrated equilibrium: size and income comparisons](integrated-demand-comparisons.md)
 - [Dominated convergence theorem](../../../MeasureTheory/integration/dominated-convergence-theorem/tendsto-lintegral-of-dominated-convergence.md)
 

@@ -11,7 +11,7 @@ In the setting of the [integrated equilibrium of the two-country quality model](
 
 (1) With $G^R = G^P$ the expectations coincide, so $\bar d^R_q/\bar d^P_q = N^R/N^P > 1$.
 
-(2) $\bar\rho_L(y) = 1/(1 + (\bar n_H^{\theta_H}/\bar n_L^{\theta_L})e^{(H - L)y + \kappa})$, with $\kappa = c_LL - c_HH + \theta_L - \theta_H$, is continuous and strictly decreasing in $y$, with limit $0$ at $\infty$. The argument in the proof of [upward shift in incomes and the numbers of varieties in autarky](income-shift-and-autarky-varieties.md) (the layer-cake formula with exponent $1$, and right-continuity of distribution functions for strictness) applies to it verbatim and gives $\mathbb E^R[\bar\rho_L] < \mathbb E^P[\bar\rho_L]$. Hence $\bar d^R_L < \bar d^P_L$, and since $\bar\rho_H = 1 - \bar\rho_L$, $\mathbb E^R[\bar\rho_H] > \mathbb E^P[\bar\rho_H]$ and $\bar d^R_H > \bar d^P_H$.
+(2) $\bar\rho_L(y) = 1/(1 + (\bar n_H^{\theta_H}/\bar n_L^{\theta_L})e^{(H - L)y + \kappa})$, with $\kappa = c_LL - c_HH + \theta_L - \theta_H$, is continuous and strictly decreasing in $y$, with limit $0$ at $\infty$. The argument in the proof of [upward shift in incomes and the numbers of varieties in autarky](../income-distribution-and-product-quality/income-shift-and-autarky-varieties.md) (the layer-cake formula with exponent $1$, and right-continuity of distribution functions for strictness) applies to it verbatim and gives $\mathbb E^R[\bar\rho_L] < \mathbb E^P[\bar\rho_L]$. Hence $\bar d^R_L < \bar d^P_L$, and since $\bar\rho_H = 1 - \bar\rho_L$, $\mathbb E^R[\bar\rho_H] > \mathbb E^P[\bar\rho_H]$ and $\bar d^R_H > \bar d^P_H$.
 
 ## Depends on
 
@@ -19,7 +19,7 @@ In the setting of the [integrated equilibrium of the two-country quality model](
 
 ## Proof depends on
 
-- [Upward shift in incomes and the numbers of varieties in autarky](income-shift-and-autarky-varieties.md)
+- [Upward shift in incomes and the numbers of varieties in autarky](../income-distribution-and-product-quality/income-shift-and-autarky-varieties.md)
 - [Layer-cake formula for powers](../../../MeasureTheory/integration/layer-cake-formula/lintegral-rpow-eq-lintegral-meas-le-mul.md)
 
 ## Sources
