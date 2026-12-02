@@ -20,6 +20,7 @@ $\theta - 1$, so it drops out only with logarithmic utility.
 
 - [Direction of structural change](direction-of-structural-change.md)
 - [Aggregate balanced growth with structural change](aggregate-balanced-growth-with-structural-change.md)
+- [Employment shares along the aggregate balanced growth path](employment-shares-along-the-aggregate-balanced-growth-path.md)
 - [Multisector economy with different TFP growth rates](multisector-economy-with-different-tfp-growth.md) — the model
 
 ## Sources
