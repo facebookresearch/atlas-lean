@@ -31,6 +31,7 @@ For the compact-support topic: Tau Ceti Project, [differential geometry roadmap]
 - [Existence of smooth partitions of unity](partition-of-unity-existence.md)
 - [Differential of a smooth map at a point, acting on derivations](differential-smooth-map.md)
 - [Periods of differential forms](periods-of-differential-forms/README.md)
+- [Smooth structure on Grassmannians](smooth-structure-on-grassmannians/README.md)
 
 ## Sources
 
