@@ -12,6 +12,7 @@ import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.Enumerative.Partition.ReciprocalEulerDissection
 public import MathlibExt.Combinatorics.Enumerative.Partition.RegularPartitionsLK
 public import WantedExt.Combinatorics.Enumerative.Partition.PondPendCongruencesWanted
+public import MathlibExt.Combinatorics.Enumerative.Partition.SignedEulerProduct
 
 /-!
 # Congruences for `(ℓ, k)`-regular partitions
@@ -32,22 +33,6 @@ namespace MetaMathlibExt
 @[expose] public section
 
 local notation "𝔣" => qEulerProduct
-
-/-- **Parity of $(4, p)$-regular partitions in nonresidue progressions.** Let $p \ge 5$ be a
-prime and let $r$ be a natural number such that $8r + 1$ is not a square modulo $p$ (a quadratic
-nonresidue). Write $b_{4,p}(m)$ for the number of $(4, p)$-regular partitions of $m$, that is,
-partitions of $m$ none of whose parts is divisible by $4$ or by $p$. Then
-$b_{4,p}(pn + r) \equiv 0 \pmod 2$ for every natural number $n$.
-
-Restricting $r$ to natural numbers loses nothing: every residue class modulo $p$ has a
-natural-number representative.
-
-Source: Manjil P. Saikia and James A. Sellers, *Generalizing Recent Results of Kathiravan,
-Majumdar, Sangale, and Srinivas on `(ℓ, k)`-regular Partitions*, Journal of Integer Sequences
-28 (2025), Article 25.6.1, Theorem 1 (`jis-2025-25.6.1-thm-1`). -/
-public theorem_wanted regularPartitionCount_four_prime_mod_two {p r : ℕ} (hp : p.Prime)
-    (h5 : 5 ≤ p) (hr : ¬ IsSquare ((8 * r + 1 : ℕ) : ZMod p)) (n : ℕ) :
-    regularPartitionCount 4 p (p * n + r) ≡ 0 [MOD 2]
 
 /-- **Congruences modulo $12$ for $b_{4,9}$ along powers of $2$.** Let $b_{4,9}(n)$ be the
 number of partitions of $n$ with no part divisible by $4$ or by $9$. For all natural numbers
@@ -108,25 +93,6 @@ public theorem_wanted f3_sq_div_f1_sq_two_dissection :
     𝔣 3 ^ 2 * 𝔣 2 ^ 5 * 𝔣 8 * 𝔣 12 * 𝔣 24 =
       𝔣 1 ^ 2 * 𝔣 4 ^ 4 * 𝔣 6 * 𝔣 12 ^ 3 +
         2 * X * 𝔣 1 ^ 2 * 𝔣 2 * 𝔣 4 * 𝔣 6 ^ 2 * 𝔣 8 ^ 2 * 𝔣 24 ^ 2
-
-/-- **The 2-dissection of $1/(f_1 f_3)$.** Write $f_k = (q^k; q^k)_\infty$ for the Euler
-products. In the ring of integer power series in $q$,
-$$
-f_2^4 f_4 f_6^4 f_8^2 f_{12} f_{24}^2 =
-f_1 f_3 f_2^2 f_8^4 f_{12}^6 + q f_1 f_3 f_4^6 f_6^2 f_{24}^4.
-$$
-Since each $f_k$ with $k \ge 1$ has constant term $1$ and is therefore invertible, this is the
-identity $1 / (f_1 f_3) = f_8^2 f_{12}^5 / (f_2^2 f_4 f_6^4 f_{24}^2) +
-q f_4^5 f_{24}^2 / (f_2^4 f_6^2 f_8^2 f_{12})$ with both sides multiplied by
-$f_1 f_3 f_2^4 f_4 f_6^4 f_8^2 f_{12} f_{24}^2$.
-
-Source: Manjil P. Saikia and James A. Sellers, *Generalizing Recent Results of Kathiravan,
-Majumdar, Sangale, and Srinivas on `(ℓ, k)`-regular Partitions*, Journal of Integer Sequences
-28 (2025), Article 25.6.1, Lemma 11 (`jis-2025-25.6.1-lem-11`). -/
-public theorem_wanted one_div_f1_f3_two_dissection :
-    𝔣 2 ^ 4 * 𝔣 4 * 𝔣 6 ^ 4 * 𝔣 8 ^ 2 * 𝔣 12 * 𝔣 24 ^ 2 =
-      𝔣 1 * 𝔣 3 * 𝔣 2 ^ 2 * 𝔣 8 ^ 4 * 𝔣 12 ^ 6 +
-        X * 𝔣 1 * 𝔣 3 * 𝔣 4 ^ 6 * 𝔣 6 ^ 2 * 𝔣 24 ^ 4
 
 /-- **Generating function of $b_{4,9}$ at odd arguments.** Let $b_{4,9}(n)$ be the number of
 partitions of $n$ with no part divisible by $4$ or by $9$, and write $f_k = (q^k; q^k)_\infty$

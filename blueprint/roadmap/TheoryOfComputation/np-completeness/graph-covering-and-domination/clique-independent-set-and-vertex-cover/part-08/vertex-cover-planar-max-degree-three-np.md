@@ -2,6 +2,22 @@
 
 The decision problem VERTEX COVER ON PLANAR GRAPHS OF MAXIMUM DEGREE 3 belongs to NP, and every decision problem in NP has a polynomial-time many-one reduction to it.
 
+Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
+
+The proof has two independent parts: [VERTEX COVER on planar graphs of maximum degree 3 belongs to NP](vertex-cover-planar-max-degree-three-mem.md), and [VERTEX COVER reduces to VERTEX COVER on planar graphs of maximum degree 3](vertex-cover-dec-poly-many-one-red-verte.md), a reduction in the direction from VERTEX COVER to this problem. Since VERTEX COVER is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
+
+## Depends on
+
+- [VERTEX COVER ON PLANAR GRAPHS OF MAXIMUM DEGREE 3 as a decision problem](vertex-cover-planar-max-degree-three-dec.md)
+- [NP-complete decision problems](../../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+
+## Proof depends on
+
+- [VERTEX COVER on planar graphs of maximum degree 3 belongs to NP](vertex-cover-planar-max-degree-three-mem.md)
+- [VERTEX COVER reduces to VERTEX COVER on planar graphs of maximum degree 3](vertex-cover-dec-poly-many-one-red-verte.md)
+- [VERTEX-COVER (exact size $k$) is NP-complete](vertex-cover-dec-np-complete.md)
+- [NP-hardness transfers along reductions](../../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+
 ## Sources
 
 - M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of NP-Completeness*, W. H. Freeman (1979), problem [GT1] VERTEX COVER, p. 190, comment ("Equivalent complexity to INDEPENDENT SET with respect to restrictions on G"), and problem [GT20] INDEPENDENT SET, p. 195, comment ("Remains NP-complete for cubic planar graphs [Garey, Johnson, and Stockmeyer, 1976], [Garey and Johnson, 1977a], [Maier and Storer, 1977]").
