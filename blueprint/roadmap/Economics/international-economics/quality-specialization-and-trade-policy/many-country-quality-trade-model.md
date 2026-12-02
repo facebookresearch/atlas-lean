@@ -14,6 +14,7 @@ This extends the [Fajgelbaum–Grossman–Helpman model](../income-distribution-
     $$G^k_q(\tilde n) = \frac{1}{\tilde n_q}\,\mathbb E^k\Bigl[\frac{\tilde n_q^{\theta_q}\phi_q(y)}{\sum_{\omega \in Q}\tilde n_\omega^{\theta_\omega}\phi_\omega(y)}\Bigr]. \tag{22}$$
 
     The aggregate demand in $k$ for a local variety of quality $q$ is $d^k_q = G^k_q(\tilde n^k)$, and that for an imported variety is $\lambda_qd^k_q$.
+
 - **Diversified trade equilibrium.** This is a family $(n^k_q)$ with every $n^k_q > 0$ such that each producer breaks even: $d^k_q + \lambda_q\sum_{l \ne k}d^l_q = x_q$ for all $q \in Q$ and all $k$.
 - **Net exports.** Country $k'$'s net exports to country $k$ of quality $q$ are $\lambda_qd^k_qn^{k'}_q - \lambda_qd^{k'}_qn^k_q$.
 

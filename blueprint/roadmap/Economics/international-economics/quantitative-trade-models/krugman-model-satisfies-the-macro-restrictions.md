@@ -27,6 +27,7 @@ All $\tau_{ij}$ are finite, and the equilibrium relations are as follows.
     Hence, between any two equilibria with the same $L_j$, $f_j$, $\alpha_j$ and $\tau_{jj}$, $\hat W_j = \hat\lambda_{jj}^{1/\varepsilon}$.
 
 **Proof.**
+
 - (2) Each firm's variable profit is $1/\sigma$ of its revenue, by the markup $\kappa$. Summing over firms gives $\Pi_i = R_i/\sigma$.
 - (1) Free entry makes the budget read $Y_i = w_iL_i$. Labor-market clearing and free entry give $w_iL_i = R_i/\sigma + (\sigma - 1)R_i/\sigma = R_i$.
 - (3) Substitute $P_j$ into $X_{ij}$; the common factor $\kappa^{1-\sigma}$ cancels.

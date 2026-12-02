@@ -13,13 +13,18 @@ $$Q(s) = \ln\frac{A}{B} + \theta\ln\frac{C}{E}.$$
     $$a = (1 - \phi)(F - \phi)\bigl[(F + \phi)(1 - \phi) - \theta(1 + \phi)(F - \phi)\bigr], \qquad c = \tfrac14(1 + \phi)(F + \phi)\bigl[\theta(1 - \phi)(F + \phi) - (F - \phi)(1 + \phi)\bigr].$$
 
     $N$ is not the zero polynomial.
+
 2. $Q(1 - s) = -Q(s)$ and $Q(1/2) = 0$, and $Q$ has at most three zeros in $(0, 1)$.
 
 **Proof.** (1) $A + B = \phi + F$ and $C + E = 1 + \phi$, so
 
 $$Q' = \frac{\phi - F}{A} - \frac{F - \phi}{B} + \theta\Bigl(\frac{1 - \phi}{C} + \frac{1 - \phi}{E}\Bigr) = \frac{(\phi - F)(\phi + F)CE + \theta(1 - \phi)(1 + \phi)AB}{ABCE} = \frac{N}{ABCE}.$$
 
-Since $A(1 - s) = B(s)$ and $C(1 - s) = E(s)$, the quadratics $AB$ and $CE$ are symmetric about $s = 1/2$, with leading coefficients $-(F - \phi)^2$ and $-(1 - \phi)^2$. Hence $N(s) = a(s - 1/2)^2 + c$ with $a = -\theta(1 - \phi^2)(F - \phi)^2 + (F^2 - \phi^2)(1 - \phi)^2$ and $c = N(1/2) = \theta(1 - \phi^2)(\phi + F)^2/4 - (F^2 - \phi^2)(1 + \phi)^2/4$; factoring gives the displayed forms.
+Since $A(1 - s) = B(s)$ and $C(1 - s) = E(s)$, the quadratics $AB$ and $CE$ are symmetric about $s = 1/2$, with leading coefficients $-(F - \phi)^2$ and $-(1 - \phi)^2$. Hence $N(s) = a(s - 1/2)^2 + c$ with $a = -\theta(1 - \phi^2)(F - \phi)^2 + (F^2 - \phi^2)(1 - \phi)^2$ and
+
+$$c = N(1/2) = \theta(1 - \phi^2)(\phi + F)^2/4 - (F^2 - \phi^2)(1 + \phi)^2/4;$$
+
+factoring gives the displayed forms.
 
 Suppose $a = c = 0$. If $F = \phi$, then $c = \theta(1 - \phi^2)\phi^2 > 0$, a contradiction. If $F \ne \phi$, then $(F + \phi)(1 - \phi) = \theta(1 + \phi)(F - \phi)$ and $\theta(1 - \phi)(F + \phi) = (F - \phi)(1 + \phi)$. Multiplying and dividing by $\theta > 0$ gives $(F + \phi)(1 - \phi) = \pm(F - \phi)(1 + \phi)$, that is $F = 1$ or $F = \phi^2$. Then the first equation gives $\theta = 1$ or $\theta = -1$, both excluded.
 

@@ -9,7 +9,11 @@ In a diversified trade equilibrium of the [many-country, many-quality quality tr
 
 **Proof.** (1) Put $D_q = \sum_ld^l_q$. The break-even condition reads $d^k_q + \lambda_q(D_q - d^k_q) = x_q$, that is $(1 - \lambda_q)d^k_q = x_q - \lambda_qD_q$, the same for every $k$; since $\lambda_q < 1$, all $d^k_q$ are equal, to $d_q$ say. Then $d_q + \lambda_q(K - 1)d_q = x_q$.
 
-(2) With $S_q = \sum_ln^l_q$, (21) gives $\tilde n^k_q = (1 - \lambda_q)n^k_q + \lambda_qS_q$, so $\tilde n^{k'}_q - \tilde n^k_q = (1 - \lambda_q)(n^{k'}_q - n^k_q)$. Net exports are $\lambda_qd^k_qn^{k'}_q - \lambda_qd^{k'}_qn^k_q = \lambda_qd_q(n^{k'}_q - n^k_q)$ by (1), with $\lambda_qd_q > 0$.
+(2) With $S_q = \sum_ln^l_q$, (21) gives $\tilde n^k_q = (1 - \lambda_q)n^k_q + \lambda_qS_q$, so $\tilde n^{k'}_q - \tilde n^k_q = (1 - \lambda_q)(n^{k'}_q - n^k_q)$. Net exports are
+
+$$\lambda_qd^k_qn^{k'}_q - \lambda_qd^{k'}_qn^k_q = \lambda_qd_q(n^{k'}_q - n^k_q)$$
+
+by (1), with $\lambda_qd_q > 0$.
 
 ## Depends on
 

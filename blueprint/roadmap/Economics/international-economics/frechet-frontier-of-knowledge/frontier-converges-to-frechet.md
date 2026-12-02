@@ -15,7 +15,15 @@ $$\lim_{t \to \infty} F_t\bigl(\lambda_t^{1/\theta} q\bigr) = e^{-q^{-\theta}}.$
 
 Whatever the initial frontier and the source distributions, the suitably rescaled frontier thus becomes Fréchet with shape $\theta$, the tail exponent of the original components, while the source distribution affects only the scale $\lambda_t$ through its $\beta\theta$ moment.
 
-**Proof (the source's).** Under the power law, $\int_0^\infty A_t(q/q'^{\beta}) \, dG_t(q') = \alpha_t q^{-\theta} \int_0^\infty q'^{\beta\theta} \, dG_t(q')$, so the evolution equation becomes part 1. Integrating part 1 in $t$ from $0$ gives $F_t(q) = F_0(q) e^{-(\lambda_t - \lambda_0) q^{-\theta}}$, hence $F_t(\lambda_t^{1/\theta} q) = F_0(\lambda_t^{1/\theta} q) \, e^{-(1 - \lambda_0/\lambda_t) q^{-\theta}}$. As $\lambda_t \to \infty$, the first factor tends to $1$ because $F_0$ is a distribution function, and the second tends to $e^{-q^{-\theta}}$.
+**Proof (the source's).** Under the power law,
+
+$$\int_0^\infty A_t(q/q'^{\beta}) \, dG_t(q') = \alpha_t q^{-\theta} \int_0^\infty q'^{\beta\theta} \, dG_t(q'),$$
+
+so the evolution equation becomes part 1. Integrating part 1 in $t$ from $0$ gives $F_t(q) = F_0(q) e^{-(\lambda_t - \lambda_0) q^{-\theta}}$, hence
+
+$$F_t(\lambda_t^{1/\theta} q) = F_0(\lambda_t^{1/\theta} q) \, e^{-(1 - \lambda_0/\lambda_t) q^{-\theta}}.$$
+
+As $\lambda_t \to \infty$, the first factor tends to $1$ because $F_0$ is a distribution function, and the second tends to $e^{-q^{-\theta}}$.
 
 ## Depends on
 

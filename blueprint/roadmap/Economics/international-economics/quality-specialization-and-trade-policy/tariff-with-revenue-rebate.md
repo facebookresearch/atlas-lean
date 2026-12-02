@@ -4,11 +4,23 @@ In the setting of [two-quality trade with each quality made in one country](spec
 
 $$\rho^R_L(y; r) = \frac{n_L^{\theta_L}\phi_L(y)e^{(r - T)L}}{n_L^{\theta_L}\phi_L(y)e^{(r - T)L} + n_H^{\theta_H}\phi_H(y)e^{rH}}, \qquad \rho^R_H = 1 - \rho^R_L,$$
 
-while in $P$ the shares $\rho^P_q$ are the untaxed ones, $\rho^P_L = n_L^{\theta_L}\phi_L/(n_L^{\theta_L}\phi_L + n_H^{\theta_H}\phi_H)$. The rebate balances the budget: tariff revenue per resident is $T$ times imports per resident, so
+while in $P$ the shares $\rho^P_q$ are the untaxed ones,
+
+$$\rho^P_L = n_L^{\theta_L}\phi_L/(n_L^{\theta_L}\phi_L + n_H^{\theta_H}\phi_H).$$
+
+The rebate balances the budget: tariff revenue per resident is $T$ times imports per resident, so
 
 $$r = T\,\mathbb E^R[\rho^R_L(y; r)]. \tag{R}$$
 
-A *tariff equilibrium* is a triple $(n_L, n_H, r)$ with $n_L, n_H > 0$ satisfying (R) and the break-even conditions $N^P\mathbb E^P[\rho^P_L] + N^R\mathbb E^R[\rho^R_L(\cdot; r)] = n_Lx_L$ and $N^R\mathbb E^R[\rho^R_H(\cdot; r)] + N^P\mathbb E^P[\rho^P_H] = n_Hx_H$. Let $(\bar n_L, \bar n_H)$ be the [integrated equilibrium](integrated-equilibrium.md).
+A *tariff equilibrium* is a triple $(n_L, n_H, r)$ with $n_L, n_H > 0$ satisfying (R) and the break-even conditions
+
+$$N^P\mathbb E^P[\rho^P_L] + N^R\mathbb E^R[\rho^R_L(\cdot; r)] = n_Lx_L$$
+
+and
+
+$$N^R\mathbb E^R[\rho^R_H(\cdot; r)] + N^P\mathbb E^P[\rho^P_H] = n_Hx_H.$$
+
+Let $(\bar n_L, \bar n_H)$ be the [integrated equilibrium](integrated-equilibrium.md).
 
 **Theorem.**
 

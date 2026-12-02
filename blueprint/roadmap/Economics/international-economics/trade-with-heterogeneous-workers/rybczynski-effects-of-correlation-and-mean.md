@@ -15,7 +15,11 @@ where $f_s$ is the density of $s$. Write $s^* = (s - \mu)/\sigma_s$.
 
 3. Let $\bar s = \mu + \sigma_s\sigma_l\rho$. An increase in $\rho$, and also an increase in $\mu$, raises the output of every industry $i > i(\bar s)$ and lowers that of every industry $i < i(\bar s)$ in the range of $i(\cdot)$. With $\sigma_s = \sigma_l = 1$, as in the source, $\bar s = \mu + \rho$.
 
-**Proof.** (1) Under bivariate normality, $s$ is normal with mean $\mu$ and standard deviation $\sigma_s$, so $\ln f_s(s) = -\tfrac12(s^*)^2 - \ln(\sqrt{2\pi}\sigma_s)$. Given $s$, $l$ is normal with mean $\sigma_l\rho s^*$ and variance $\sigma_l^2(1 - \rho^2)$, so the moment-generating function of a normal variable gives $\mathbb E(e^l \mid s) = \exp\bigl(\sigma_l\rho s^* + \tfrac12\sigma_l^2(1 - \rho^2)\bigr)$. Taking logs of the definition of $Y(i(s))$ gives (1).
+**Proof.** (1) Under bivariate normality, $s$ is normal with mean $\mu$ and standard deviation $\sigma_s$, so $\ln f_s(s) = -\tfrac12(s^*)^2 - \ln(\sqrt{2\pi}\sigma_s)$. Given $s$, $l$ is normal with mean $\sigma_l\rho s^*$ and variance $\sigma_l^2(1 - \rho^2)$, so the moment-generating function of a normal variable gives
+
+$$\mathbb E(e^l \mid s) = \exp\bigl(\sigma_l\rho s^* + \tfrac12\sigma_l^2(1 - \rho^2)\bigr).$$
+
+Taking logs of the definition of $Y(i(s))$ gives (1).
 
 (2) At fixed prices and fixed $s$, the industry $i(s)$ and $t(s, i(s))$ do not depend on $\rho$ or $\mu$. Differentiating (1) in $\rho$ gives $\sigma_ls^* - \sigma_l^2\rho$. Since $\partial s^*/\partial\mu = -1/\sigma_s$, differentiating in $\mu$ gives $-\sigma_l\rho/\sigma_s + s^*/\sigma_s$.
 

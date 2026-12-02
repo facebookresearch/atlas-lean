@@ -12,7 +12,11 @@ that is, $G^k_q(\tilde n)$ is strictly log-supermodular in $(q, k)$. The same ho
 
 $$w^j(y) = \frac{\phi_q(y)g^j(y)/D(y)}{\int_{y_{\min}}^\infty\phi_q(z)g^j(z)/D(z)\,dz};$$
 
-the integral is finite and positive, since $0 < \phi_q/D \le \tilde n_q^{-\theta_q}$ and $g^j > 0$ there. Let $\psi(y) = \phi_{q'}(y)/\phi_q(y) = e^{(q' - q)y + c_qq - c_{q'}q' + \theta_q - \theta_{q'}}$, which is continuous and strictly increasing because $q' > q$. Then $\psi w^j$ is integrable, since $\phi_{q'}/D \le \tilde n_{q'}^{-\theta_{q'}}$, and by (22)
+the integral is finite and positive, since $0 < \phi_q/D \le \tilde n_q^{-\theta_q}$ and $g^j > 0$ there. Let
+
+$$\psi(y) = \phi_{q'}(y)/\phi_q(y) = e^{(q' - q)y + c_qq - c_{q'}q' + \theta_q - \theta_{q'}},$$
+
+which is continuous and strictly increasing because $q' > q$. Then $\psi w^j$ is integrable, since $\phi_{q'}/D \le \tilde n_{q'}^{-\theta_{q'}}$, and by (22)
 
 $$\frac{G^j_{q'}(\tilde n)}{G^j_q(\tilde n)} = \frac{\tilde n_{q'}^{\theta_{q'} - 1}}{\tilde n_q^{\theta_q - 1}}\int_{y_{\min}}^\infty\psi(y)w^j(y)\,dy.$$
 

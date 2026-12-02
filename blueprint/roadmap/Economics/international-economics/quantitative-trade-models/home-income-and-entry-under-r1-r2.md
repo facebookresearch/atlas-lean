@@ -1,6 +1,7 @@
 # Home income and entry under balanced trade and constant profit shares
 
 Let a [quantitative trade model](quantitative-trade-model.md) satisfy R1 and R2, write $\zeta_j$ for the constant profit share of R2 ($\Pi_j = \zeta_jR_j$), and fix a country $j$. As in the source, labor is fully employed and the representative agent's expenditure equals its income. *(These are the budget identities used here.)* The income is:
+
 - under perfect competition, $w_jL_j$ (profits are zero);
 - under monopolistic competition with restricted entry, $w_jL_j + \Pi_j$;
 - under free entry, $w_jL_j + \Pi_j - w_jN_jf_j$, where entry costs are paid out of profits and free entry gives $\Pi_j = w_jN_jf_j$.
@@ -12,6 +13,7 @@ Let a [quantitative trade model](quantitative-trade-model.md) satisfy R1 and R2,
 3. Hence, if country $j$'s labor is the numeraire in both equilibria ($w_j = w'_j = 1$), then $\hat Y_j = 1$ and $\hat W_j = 1/\hat P_j$.
 
 **Proof.**
+
 - (1) By R1, $R_j = Y_j$, and by R2, $\Pi_j = \zeta_jY_j$.
   - Perfect competition: $\Pi_j = 0$ and $Y_j = w_jL_j$.
   - Restricted entry: $Y_j = w_jL_j + \zeta_jY_j$, so $(1 - \zeta_j)Y_j = w_jL_j$. Moreover $\zeta_j < 1$, because $R_j - \Pi_j$ covers the variable costs, which are positive when sales are positive.

@@ -15,13 +15,33 @@ In the [Melitz–Pareto example](melitz-pareto-example.md), assume $\theta > \si
 
 **Proof.**
 
-(1) By the cutoff equation, $\bigl(\sigma c_{ij}/((\sigma - 1)P_j)\bigr)^{1-\sigma}Y_j = \sigma\xi_{ij}h_{ij}(\alpha^*_{ij})^{\sigma-1}$, so $r_{ij}(\alpha) = \sigma\xi_{ij}h_{ij}(\alpha/\alpha^*_{ij})^{1-\sigma}$. Since $\theta > \sigma - 1$, $\int_0^{a}\alpha^{1-\sigma}\theta\alpha^{\theta-1}d\alpha = \theta a^{\theta-\sigma+1}/(\theta - \sigma + 1)$. With $a = \alpha^*_{ij}$ this gives the first formula, and $\Phi_{ij} = N_i\xi_{ij}h_{ij}(\alpha^*_{ij}/\bar\alpha_i)^\theta$ gives $\Phi_{ij} = kX_{ij}$. Substituting (19), $X_{ij}$ is the product of the factor $\bar\alpha_i^{-\theta}N_i(w_i\tau_{ij})^{-\theta}(\xi_{ij}w_i^\mu)^{1-\theta/(\sigma-1)}$ and a factor that depends only on $j$ (through $P_j$, $Y_j$, $w_j$ and constants). Since $\sum_iX_{ij} = Y_j$, dividing by the sum over $i$ gives (23).
+(1) By the cutoff equation,
+
+$$\bigl(\sigma c_{ij}/((\sigma - 1)P_j)\bigr)^{1-\sigma}Y_j = \sigma\xi_{ij}h_{ij}(\alpha^*_{ij})^{\sigma-1},$$
+
+so
+
+$$r_{ij}(\alpha) = \sigma\xi_{ij}h_{ij}(\alpha/\alpha^*_{ij})^{1-\sigma}.$$
+
+Since $\theta > \sigma - 1$,
+
+$$\int_0^{a}\alpha^{1-\sigma}\theta\alpha^{\theta-1}d\alpha = \theta a^{\theta-\sigma+1}/(\theta - \sigma + 1).$$
+
+With $a = \alpha^*_{ij}$ this gives the first formula, and $\Phi_{ij} = N_i\xi_{ij}h_{ij}(\alpha^*_{ij}/\bar\alpha_i)^\theta$ gives $\Phi_{ij} = kX_{ij}$. Substituting (19), $X_{ij}$ is the product of the factor
+
+$$\bar\alpha_i^{-\theta}N_i(w_i\tau_{ij})^{-\theta}(\xi_{ij}w_i^\mu)^{1-\theta/(\sigma-1)}$$
+
+and a factor that depends only on $j$ (through $P_j$, $Y_j$, $w_j$ and constants). Since $\sum_iX_{ij} = Y_j$, dividing by the sum over $i$ gives (23).
 
 (2) In $X_{ij}/X_{jj}$ the denominator of (23) cancels. Only the factor $\tau_{ij}^{-\theta}$ depends on $\tau_{i'j}$ for $i' \ne j$, and only when $i' = i$.
 
 (3) For $\mu = 0$ the wage exponent is $-\theta$, and $\chi_{ij}$ depends only on $\bar\alpha_i$, $\xi_{ij}$, $\theta$ and $\sigma$. For $\mu > 0$ the wage exponent is as stated, and $\theta/(\sigma - 1) - 1 > 0$.
 
-(4) The profits of $i$'s firms from market $j$ are $X_{ij}/\sigma - \Phi_{ij} = X_{ij}(1/\sigma - k) = X_{ij}(\sigma - 1)/(\sigma\theta)$. Sum over $j$.
+(4) The profits of $i$'s firms from market $j$ are
+
+$$X_{ij}/\sigma - \Phi_{ij} = X_{ij}(1/\sigma - k) = X_{ij}(\sigma - 1)/(\sigma\theta).$$
+
+Sum over $j$.
 
 (5) By free entry and (4), $w_iN_if_i = \Pi_i = \frac{\sigma - 1}{\sigma\theta}R_i$, and the budget identity gives $Y_i = w_iL_i$. Using $\sum_j\Phi_{ij} = kR_i$ and $\sum_k\Phi_{ki} = kY_i$, labor-market clearing gives
 

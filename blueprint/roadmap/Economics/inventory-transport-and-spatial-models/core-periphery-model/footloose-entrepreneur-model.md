@@ -13,6 +13,7 @@ The *footloose-entrepreneur (FE) model* has the same regions, sectors, preferenc
     $$w_1 = \frac{Y_1}{G_1^{1-\sigma}} + \phi\frac{Y_2}{G_2^{1-\sigma}}, \qquad w_2 = \phi\frac{Y_1}{G_1^{1-\sigma}} + \frac{Y_2}{G_2^{1-\sigma}},$$
 
     where $\phi = T^{1-\sigma} \in (0, 1)$.
+
 - **Long run.** Real wages are $v_j = w_jG_j^{-\mu}$, with the same law of motion $\dot\lambda = \gamma\lambda(1 - \lambda)(v_1 - v_2)$. $\mathcal L_0^{FO}$ is the set of $\lambda$ at which an instantaneous equilibrium has $v_1 = v_2$.
 - **Natural parameters and variables.** $x_{FE} = (\sigma - \mu)/(\sigma + \mu)$ and $\theta_{FE} = \mu/(\sigma - 1)$. For $\lambda \in (0, 1)$: $\eta = \lambda w_1/((1 - \lambda)w_2)$, $Y = Y_1/Y_2$, $\Delta = G_1^{1-\sigma}/G_2^{1-\sigma}$ and $q = v_1/v_2$.
 - $\mathcal N_0^{FO}$ is the set of $\eta > 0$ at which the solution of the natural system (26) of [the natural state space](natural-state-space.md), with parameters $(\phi, x_{FE}, \theta_{FE})$, has $q = 1$.

@@ -3,6 +3,7 @@
 Let a [quantitative trade model](quantitative-trade-model.md) satisfy restrictions R1 (balanced trade), R2 (aggregate profits a constant share of revenues) and R3 (a CES import demand system with trade elasticity $\varepsilon < 0$), and fix a country $j$ and a foreign shock in country $j$. Real income is $W_j = y_j/P_j$, $\lambda_{jj} = X_{jj}/y_j$ is country $j$'s share of expenditure on domestic goods, and $\hat v = v'/v$.
 
 *Path hypothesis (P), labeled.* There is a family $s \mapsto e(s)$, $s \in [0, 1]$, of equilibria with the following properties.
+
 - Each $e(s)$ has the parameters of a foreign shock in country $j$ relative to the initial ones: $L_j$, $f_j$, $\tau_{jj}$ and $\xi_{jj}$ are unchanged, and the market structure is fixed.
 - $e(0)$ is the initial equilibrium and $e(1)$ the new one.
 - With country $j$'s labor as numeraire, every exogenous and endogenous variable is positive, finite and differentiable on $(0, 1)$, and $W_j$ and $\lambda_{jj}$ are continuous on $[0, 1]$. The endpoint $s = 1$ may have $\tau'_{ij} = +\infty$ for some $i \ne j$, reached as a limit.

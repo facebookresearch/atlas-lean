@@ -14,13 +14,22 @@ $$\frac{x_q}{1 + \lambda_q} = N^k\,\mathbb E^k\Bigl[\frac{(\tilde n^k_q)^{\theta
     $$\lambda_q < \frac{\tilde n^R_q}{\tilde n^P_q} < \frac{1}{\lambda_q} \qquad (q = L, H),$$
 
     and it is then unique, with $n^k_q = (\tilde n^k_q - \lambda_q\tilde n^l_q)/(1 - \lambda_q^2)$.
+
 3. In it, $n^R_q > n^P_q$ if and only if $\tilde n^R_q > \tilde n^P_q$.
 
 **Proof.** (1) For fixed $k$ the pair of equations is the market-clearing system of the [unique autarky equilibrium with two quality levels](unique-autarky-equilibrium-with-two-qualities.md) for population $N^k$ and income distribution $G^k$, with $x_q$ replaced by $x_q/(1 + \lambda_q) > 0$, that is with $f_q$ replaced by $f_q/(1 + \lambda_q)$; that theorem gives exactly one solution with both entries positive.
 
-(2) For each $q$, the map $(n^R_q, n^P_q) \mapsto (\tilde n^R_q, \tilde n^P_q) = (n^R_q + \lambda_qn^P_q, n^P_q + \lambda_qn^R_q)$ is linear with determinant $1 - \lambda_q^2 > 0$, so it is a bijection of $\mathbb R^2$, with inverse $n^k_q = (\tilde n^k_q - \lambda_q\tilde n^l_q)/(1 - \lambda_q^2)$. A trade equilibrium is a family with every $n^k_q > 0$ whose effective numbers solve the system; for $n^k_q > 0$ the effective numbers are positive, so by (1) they are the unique positive solutions. Hence an equilibrium exists exactly when the inverse map sends those solutions to positive numbers, that is when $\tilde n^R_q > \lambda_q\tilde n^P_q$ and $\tilde n^P_q > \lambda_q\tilde n^R_q$ for both $q$, which is the stated condition; and it is then unique.
+(2) For each $q$, the map
 
-(3) $n^R_q - n^P_q = \bigl[(\tilde n^R_q - \tilde n^P_q)(1 + \lambda_q)\bigr]/(1 - \lambda_q^2) = (\tilde n^R_q - \tilde n^P_q)/(1 - \lambda_q)$, which has the sign of $\tilde n^R_q - \tilde n^P_q$.
+$$(n^R_q, n^P_q) \mapsto (\tilde n^R_q, \tilde n^P_q) = (n^R_q + \lambda_qn^P_q, n^P_q + \lambda_qn^R_q)$$
+
+is linear with determinant $1 - \lambda_q^2 > 0$, so it is a bijection of $\mathbb R^2$, with inverse $n^k_q = (\tilde n^k_q - \lambda_q\tilde n^l_q)/(1 - \lambda_q^2)$. A trade equilibrium is a family with every $n^k_q > 0$ whose effective numbers solve the system; for $n^k_q > 0$ the effective numbers are positive, so by (1) they are the unique positive solutions. Hence an equilibrium exists exactly when the inverse map sends those solutions to positive numbers, that is when $\tilde n^R_q > \lambda_q\tilde n^P_q$ and $\tilde n^P_q > \lambda_q\tilde n^R_q$ for both $q$, which is the stated condition; and it is then unique.
+
+(3)
+
+$$n^R_q - n^P_q = \bigl[(\tilde n^R_q - \tilde n^P_q)(1 + \lambda_q)\bigr]/(1 - \lambda_q^2) = (\tilde n^R_q - \tilde n^P_q)/(1 - \lambda_q),$$
+
+which has the sign of $\tilde n^R_q - \tilde n^P_q$.
 
 ## Depends on
 

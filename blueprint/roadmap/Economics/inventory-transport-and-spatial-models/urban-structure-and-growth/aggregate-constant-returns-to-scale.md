@@ -10,14 +10,24 @@ In the [Rossi-Hansberg–Wright urban growth model](urban-growth-model.md), fix 
     $$\mu^* = \Bigl[\frac{2s}{b}\frac{Y}{N}\Bigr]^{-2}N, \qquad bN^{3/2}(\mu^*)^{-1/2} = 2sY, \qquad Y = Y(\mu^*),$$
 
     so total commuting costs at the optimal number of cities are a share $2s$ of output.
+
 3. At $\mu^*$, net output is
 
     $$\hat Y = F\hat A\,H^{\hat\alpha}K^{\hat\beta}N^{1-\hat\alpha-\hat\beta}u^{\hat\phi}, \qquad F = (1 - 2s)\Bigl[\frac{2s}{b}\Bigr]^{2s/(1-2s)},$$
 
     with $\hat A = A^{1/(1-2s)}$, $\hat\alpha = (\alpha + \gamma)/(1 - 2s)$, $\hat\beta = \beta/(1 - 2s)$ and $\hat\phi = (1 - \alpha - \beta)/(1 - 2s)$, and output is $Y = \hat Y/(1 - 2s)$.
+
 4. Consequently, for fixed $A$ and $u$, both industry output $Y$ and net output $\hat Y$ at the optimal number of cities are homogeneous of degree one in $(K, H, N)$.
 
-**Proof.** (1) A city with capital $k = K/\mu$, human capital $h = H/\mu$ and $n = N/\mu$ workers has total human capital $H/\mu$ and $N/\mu$ workers, so it produces $A(H/\mu)^{\gamma}(N/\mu)^{\epsilon}(K/\mu)^{\beta}(H/\mu)^{\alpha}(uN/\mu)^{1-\alpha-\beta}$, and $\mu$ such cities produce $Y_0\mu^{1-\gamma-\epsilon-\beta-\alpha-(1-\alpha-\beta)} = Y_0\mu^{-s}$. Each city's commuting costs are $b(N/\mu)^{3/2}$, a total of $bN^{3/2}\mu^{-1/2}$.
+**Proof.** (1) A city with capital $k = K/\mu$, human capital $h = H/\mu$ and $n = N/\mu$ workers has total human capital $H/\mu$ and $N/\mu$ workers, so it produces
+
+$$A(H/\mu)^{\gamma}(N/\mu)^{\epsilon}(K/\mu)^{\beta}(H/\mu)^{\alpha}(uN/\mu)^{1-\alpha-\beta},$$
+
+and $\mu$ such cities produce
+
+$$Y_0\mu^{1-\gamma-\epsilon-\beta-\alpha-(1-\alpha-\beta)} = Y_0\mu^{-s}.$$
+
+Each city's commuting costs are $b(N/\mu)^{3/2}$, a total of $bN^{3/2}\mu^{-1/2}$.
 
 (2) Let $f(\mu) = Y_0\mu^{-s} - c\mu^{-1/2}$ with $c = bN^{3/2} > 0$. Then $f'(\mu) = \mu^{-3/2}\bigl[c/2 - sY_0\mu^{1/2-s}\bigr]$. Since $1/2 - s > 0$ and $sY_0 > 0$, the bracket decreases strictly and continuously from $c/2 > 0$ (as $\mu \to 0$) to $-\infty$, so it has exactly one zero $\mu^*$, with $f' > 0$ before it and $f' < 0$ after it; hence $\mu^*$ is the unique maximizer. The condition $f'(\mu^*) = 0$ reads $\tfrac{c}{2}(\mu^*)^{-1/2} = sY_0(\mu^*)^{-s} = sY$, that is $bN^{3/2}(\mu^*)^{-1/2} = 2sY$; squaring $(\mu^*)^{1/2} = bN^{3/2}/(2sY)$ gives $\mu^* = b^2N^3/(4s^2Y^2) = [2sY/(bN)]^{-2}N$.
 
@@ -25,7 +35,17 @@ In the [Rossi-Hansberg–Wright urban growth model](urban-growth-model.md), fix 
 
 $$Y = Y_0(\mu^*)^{-s} = \Bigl(\frac{2s}{b}\Bigr)^{2s/(1-2s)}Y_0^{1/(1-2s)}N^{-3s/(1-2s)}, \qquad \hat Y = Y - 2sY = (1 - 2s)Y.$$
 
-Expanding $Y_0^{1/(1-2s)}$ gives $\hat AK^{\hat\beta}H^{\hat\alpha}u^{\hat\phi}N^{(1-\alpha-\beta+\epsilon-3s)/(1-2s)}$, and the exponent of $N$ is $(1 - \alpha - \beta - 3\gamma - 2\epsilon)/(1 - 2s) = 1 - \hat\alpha - \hat\beta$, because $(1 - 2\gamma - 2\epsilon) - (\alpha + \gamma) - \beta = 1 - \alpha - \beta - 3\gamma - 2\epsilon$.
+Expanding $Y_0^{1/(1-2s)}$ gives
+
+$$\hat AK^{\hat\beta}H^{\hat\alpha}u^{\hat\phi}N^{(1-\alpha-\beta+\epsilon-3s)/(1-2s)},$$
+
+and the exponent of $N$ is
+
+$$(1 - \alpha - \beta - 3\gamma - 2\epsilon)/(1 - 2s) = 1 - \hat\alpha - \hat\beta,$$
+
+because
+
+$$(1 - 2\gamma - 2\epsilon) - (\alpha + \gamma) - \beta = 1 - \alpha - \beta - 3\gamma - 2\epsilon.$$
 
 (4) The exponents of $H$, $K$ and $N$ in $\hat Y$ sum to $\hat\alpha + \hat\beta + (1 - \hat\alpha - \hat\beta) = 1$, so $\hat Y$ is homogeneous of degree one in $(K, H, N)$, and so is $Y = \hat Y/(1 - 2s)$.
 
