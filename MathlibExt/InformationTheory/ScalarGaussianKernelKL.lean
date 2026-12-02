@@ -207,7 +207,9 @@ theorem scalarGaussianKernelKLReal_dirac (m N V a : ℝ) :
       (Real.log (V / N) + (N + (a - m) ^ 2) / V - 1) / 2 := by
   rw [scalarGaussianKernelKLReal, integral_dirac]
 
-/-- Validation, point-mass input, measure level. -/
+/-- Validation, point-mass input, measure level: for `0 < N` and `0 < V`, with `k` the noise
+kernel `x ↦ N(x, N)`, `klDiv (δ_a ⊗ₘ k) (δ_a × N(m, V))` is
+`ofReal ((log (V / N) + (N + (a - m)²) / V - 1) / 2)`. -/
 theorem klDiv_compProd_gaussianNoiseKernel_dirac (m : ℝ) (N V : ℝ≥0) (hN : 0 < N) (hV : 0 < V)
     (a : ℝ) :
     klDiv ((Measure.dirac a) ⊗ₘ MetaMathlibExt.noiseKernel id measurable_id (gaussianReal 0 N))
@@ -250,7 +252,9 @@ theorem scalarGaussianKernelKLReal_gaussianReal (m N V μ₀ : ℝ) (s : ℝ≥0
   have hint : ∫ x, (x - m) ^ 2 ∂(gaussianReal μ₀ s) = s + (μ₀ - m) ^ 2 := by linarith
   rw [scalarGaussianKernelKLReal, hint]
 
-/-- Validation, Gaussian input, measure level. -/
+/-- Validation, Gaussian input, measure level: for `0 < N` and `0 < V`, with `k` the noise kernel
+`x ↦ N(x, N)`, `klDiv (N(μ₀, s) ⊗ₘ k) (N(μ₀, s) × N(m, V))` is
+`ofReal ((log (V / N) + (N + (s + (μ₀ - m)²)) / V - 1) / 2)`. -/
 theorem klDiv_compProd_gaussianNoiseKernel_gaussianReal (m μ₀ : ℝ) (N V s : ℝ≥0) (hN : 0 < N)
     (hV : 0 < V) :
     klDiv ((gaussianReal μ₀ s) ⊗ₘ MetaMathlibExt.noiseKernel id measurable_id (gaussianReal 0 N))
