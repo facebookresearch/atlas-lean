@@ -123,7 +123,7 @@ theorem existsUnique_polynomialRoot (d : ℕ) (hd : 0 < d) :
   exact ((rootRatio_eq_one (by linarith [hs.1])).mpr hs.2).trans
     ((rootRatio_eq_one (by linarith [ht.1])).mpr he).symm
 
-/-- The polynomial congestion root is at most one plus the degree. -/
+/-- If `d > 0`, `t > 1` and `t^(d+1) = (1+t)^d`, then `t ≤ d + 1`. -/
 theorem polynomialRoot_le {d : ℕ} {t : ℝ} (hd : 0 < d) (ht : 1 < t)
     (he : t ^ (d + 1) = (1 + t) ^ d) : t ≤ (d : ℝ) + 1 := by
   obtain ⟨s, hs, hs'⟩ := root_exists_in_Ioc d hd
@@ -153,8 +153,8 @@ theorem smoothMu_mem_Ico (d : ℕ) {φ : ℝ} (hφ : 0 ≤ φ) : smoothMu d φ �
   exact ⟨mul_nonneg (div_nonneg (Nat.cast_nonneg _) hden.le) (ratio_nonneg hφ),
     (mul_le_mul_of_nonneg_right hd (ratio_nonneg hφ)).trans_lt (by simpa using hr)⟩
 
-/-- Dividing the comparison coefficient by one minus the incumbent coefficient gives the
-prescribed root power. -/
+/-- For `φ ≥ 0`, the ratio of the comparison coefficient to one minus the incumbent coefficient
+is `smoothLambda d φ / (1 - smoothMu d φ) = φ^(d+1)`. -/
 theorem smoothLambda_div_one_sub_mu (d : ℕ) {φ : ℝ} (hφ : 0 ≤ φ) :
     smoothLambda d φ / (1 - smoothMu d φ) = φ ^ (d + 1) := by
   have h : 1 - smoothMu d φ ≠ 0 := sub_ne_zero.mpr (smoothMu_mem_Ico d hφ).2.ne.symm
@@ -183,7 +183,8 @@ private theorem stationary_factor {d : ℕ} {φ : ℝ} (hd : 0 < d) (hφ : 0 ≤
       _ = _ := by rw [← pow_succ', Nat.sub_add_cancel hd]
   rw [hμ, mul_assoc, hf, (rootRatio_eq_one hφ).mpr he, mul_one]
 
-/-- The real-load function for degree `d` is bounded by its value at the polynomial root. -/
+/-- Let `d > 0` and `φ > 1` satisfy `φ^(d+1) = (1+φ)^d`. For each `x ≥ 0`,
+`(1 + x)^d - smoothMu d φ * x^(d+1) ≤ smoothLambda d φ`. -/
 theorem pow_add_one_sub_le_smoothLambda {d : ℕ} {φ x : ℝ} (hd : 0 < d) (hφ : 1 < φ)
     (he : φ ^ (d + 1) = (1 + φ) ^ d) (hx : 0 ≤ x) :
     (1 + x) ^ d - smoothMu d φ * x ^ (d + 1) ≤ smoothLambda d φ := by
@@ -238,7 +239,8 @@ theorem pow_add_one_sub_le_smoothLambda {d : ℕ} {φ x : ℝ} (hd : 0 < d) (hφ
 theorem smoothLambda_pos (d : ℕ) {φ : ℝ} (hφ : 0 < φ) : 0 < smoothLambda d φ :=
   mul_pos (sub_pos.mpr (smoothMu_mem_Ico d hφ.le).2) (pow_pos hφ _)
 
-/-- The same smoothness coefficients bound all monomials of degree at most `d`. -/
+/-- Let `d > 0`, `j ≤ d` and `φ > 1` satisfy `φ^(d+1) = (1+φ)^d`. For each `x ≥ 0`,
+`(1 + x)^j ≤ smoothLambda d φ + smoothMu d φ * x^(j+1)`. -/
 theorem monomial_le_smoothCoefficients {d j : ℕ} {φ x : ℝ} (hd : 0 < d) (hj : j ≤ d)
     (hφ : 1 < φ) (he : φ ^ (d + 1) = (1 + φ) ^ d) (hx : 0 ≤ x) :
     (1 + x) ^ j ≤ smoothLambda d φ + smoothMu d φ * x ^ (j + 1) := by
@@ -398,11 +400,40 @@ theorem expected_socialCost_le_of_isCoarseCorrelatedEq_of_polynomial [Finite R]
   apply le_rootPower_mul (d := d) hφ
   simpa only [mul_zero, add_zero] using h
 
-end Game
-
-/-- The root-based factor is at most the degree-only factor `(d + 1)^(d + 1)`. -/
+/-- If `d > 0` and `φ > 1` satisfies `φ^(d+1) = (1+φ)^d`, then
+`φ^(d+1) ≤ (d + 1)^(d + 1)`. -/
 theorem polynomialRoot_pow_le {d : ℕ} {φ : ℝ} (hd : 0 < d) (hφ : 1 < φ)
     (he : φ ^ (d + 1) = (1 + φ) ^ d) : φ ^ (d + 1) ≤ ((d : ℝ) + 1) ^ (d + 1) :=
   pow_le_pow_left₀ (by linarith) (polynomialRoot_le hd hφ he) _
+
+/-- In a finite-player, finite-resource unweighted atomic congestion game with latency
+polynomials of degree at most `d > 0` and nonnegative coefficients, every pure Nash
+equilibrium has social cost at most `(d+1)^(d+1)` times the cost of every profile. -/
+theorem socialCost_le_degreeFactor_of_isPureNash [Finite R] {d : ℕ} (hd : 0 < d)
+    (a : R → Fin (d + 1) → ℝ) (ha : ∀ e j, 0 ≤ a e j)
+    (hdelay : ∀ e n, G.delay e n = ∑ j, a e j * (n : ℝ) ^ j.val)
+    {s : ∀ i, S i} (hs : IsPureNash G.cost s) (t : ∀ i, S i) :
+    socialCost G.cost s ≤ ((d : ℝ) + 1) ^ (d + 1) * socialCost G.cost t := by
+  obtain ⟨φ, ⟨hφ, he⟩, _⟩ := existsUnique_polynomialRoot d hd
+  exact (socialCost_le_of_isPureNash_of_polynomial G hd hφ he a ha hdelay hs t).trans
+    (mul_le_mul_of_nonneg_right (polynomialRoot_pow_le hd hφ he)
+      (socialCost_nonneg_of_polynomial G a ha hdelay t))
+
+/-- In an unweighted atomic congestion game with finitely many players, resources and strategies
+per player, assume all latency polynomials have degree at most `d > 0` and nonnegative
+coefficients. Every exact coarse correlated equilibrium has expected social cost at most
+`(d+1)^(d+1)` times the social cost of every profile. -/
+theorem expected_socialCost_le_degreeFactor_of_isCoarseCorrelatedEq [Finite R]
+    [∀ i, Fintype (S i)] {d : ℕ} (hd : 0 < d)
+    (a : R → Fin (d + 1) → ℝ) (ha : ∀ e j, 0 ≤ a e j)
+    (hdelay : ∀ e n, G.delay e n = ∑ j, a e j * (n : ℝ) ^ j.val)
+    {σ : (∀ i, S i) → ℝ} (hσ : IsCoarseCorrelatedEq G.cost σ 0) (t : ∀ i, S i) :
+    ∑ s, σ s * socialCost G.cost s ≤ ((d : ℝ) + 1) ^ (d + 1) * socialCost G.cost t := by
+  obtain ⟨φ, ⟨hφ, he⟩, _⟩ := existsUnique_polynomialRoot d hd
+  exact (expected_socialCost_le_of_isCoarseCorrelatedEq_of_polynomial G hd hφ he a ha hdelay
+    hσ t).trans (mul_le_mul_of_nonneg_right (polynomialRoot_pow_le hd hφ he)
+      (socialCost_nonneg_of_polynomial G a ha hdelay t))
+
+end Game
 
 end MathlibExt.GameTheory.PolynomialCongestionGame

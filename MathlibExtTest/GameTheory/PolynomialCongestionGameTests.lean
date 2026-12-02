@@ -119,19 +119,19 @@ private theorem cheap_cce : IsCoarseCorrelatedEq toy.cost cheapMass 0 := by
     rw [sum_cheapMass_mul, sum_cheapMass_mul, add_zero]
     exact cheap_nash i a
 
-/-- The point mass on the cheap profile has expected cost two and satisfies the degree-only
-bound obtained from the coarse correlated equilibrium theorem. -/
-example {φ : ℝ} (hφ : 1 < φ) (he : φ ^ (2 + 1 : ℕ) = (1 + φ) ^ (2 : ℕ)) :
+/-- In a two-player quadratic game, the exact degree-only factor is `3^3 = 27`.
+Both the pure Nash equilibrium and its point-mass coarse correlated equilibrium cost two,
+against the comparison profile's independently computed cost of ten. -/
+example :
     (∑ s, cheapMass s * socialCost toy.cost s) = 2 ∧
-      (∑ s, cheapMass s * socialCost toy.cost s) ≤ 27 * socialCost toy.cost expensive := by
-  refine ⟨(sum_cheapMass_mul _).trans cheap_cost, ?_⟩
-  have hpow : φ ^ (2 + 1 : ℕ) ≤ (27 : ℝ) := by
-    have h := polynomialRoot_pow_le (d := 2) (by decide) hφ he
-    norm_num at h ⊢
-    exact h
-  exact (expected_socialCost_le_of_isCoarseCorrelatedEq_of_polynomial (d := 2) toy
-    (by decide) hφ he coeff coeff_nonneg toy_delay cheap_cce expensive).trans
-      (mul_le_mul_of_nonneg_right hpow
-        (socialCost_nonneg_of_polynomial (d := 2) toy coeff coeff_nonneg toy_delay expensive))
+      (2 : ℝ) ≤ 27 * 10 ∧ (∑ s, cheapMass s * socialCost toy.cost s) ≤ 27 * 10 := by
+  have hscale : ((↑(2 : ℕ) : ℝ) + 1) ^ (2 + 1 : ℕ) = 27 := by norm_num
+  refine ⟨(sum_cheapMass_mul _).trans cheap_cost, ?_, ?_⟩
+  · simpa only [cheap_cost, expensive_cost, hscale] using
+      socialCost_le_degreeFactor_of_isPureNash (d := 2) toy
+        (by decide) coeff coeff_nonneg toy_delay cheap_nash expensive
+  · simpa only [expensive_cost, hscale] using
+      expected_socialCost_le_degreeFactor_of_isCoarseCorrelatedEq (d := 2) toy
+        (by decide) coeff coeff_nonneg toy_delay cheap_cce expensive
 
 end MathlibExtTest.GameTheory.PolynomialCongestionGame
