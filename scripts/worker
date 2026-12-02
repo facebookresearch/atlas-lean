@@ -41,11 +41,40 @@ if [[ ! -d "$AUTOFORM" ]]; then
   python3 -c 'import os, sys; os.rename(sys.argv[1], sys.argv[2])' "$staging" "$AUTOFORM" 2>/dev/null \
     || rm -rf "$staging"
 fi
-# uv may rewrite uv.lock's download addresses for a configured package index (same packages, same hashes): that
-# file aside, the checkout must be AutoformBot's at the pin.
 if [[ "$(git -C "$AUTOFORM" rev-parse HEAD 2>/dev/null || true)" != "$REF" ]] \
-  || ! git -C "$AUTOFORM" diff --quiet HEAD -- . ':(exclude)uv.lock'; then
+  || ! git -C "$AUTOFORM" checkout --quiet "$REF" -- uv.lock \
+  || ! git -C "$AUTOFORM" diff --quiet HEAD --; then
   echo "scripts/worker: $AUTOFORM is not AutoformBot at $REF unchanged; remove it and run again" >&2
+  exit 2
+fi
+# Each launch starts from the pinned uv.lock (restored above). uv may point it at a configured package index; the
+# result must name the same packages, versions, VCS revisions, artifact hashes and dependencies, and runs frozen.
+uv lock --quiet --project "$AUTOFORM"
+if ! uv run --quiet --no-project --python ">=3.11" python -I - "$AUTOFORM" "$REF" <<'PY'; then
+import subprocess, sys, tomllib
+root, ref = sys.argv[1:3]
+pinned = subprocess.run(["git", "-C", root, "show", f"{ref}:uv.lock"], check=True, capture_output=True, text=True)
+with open(f"{root}/uv.lock", "rb") as handle:
+    locks = (tomllib.loads(pinned.stdout), tomllib.load(handle))
+def packages(lock):
+    found = []
+    for package in lock.get("package", []):
+        ((kind, where),) = package["source"].items()
+        # An index's addresses may change; a VCS revision or a local path may not.
+        pin = where.rpartition("#")[2] if kind == "git" else "" if kind in ("registry", "url") else where
+        files = [package.get("sdist", {}), *package.get("wheels", [])]
+        groups = [package.get("dependencies", [])]
+        groups += [deps for key in ("optional-dependencies", "dev-dependencies") for deps in package.get(key, {}).values()]
+        found.append((package["name"], package.get("version", ""), kind, pin,
+                      tuple(sorted({entry["hash"] for entry in files if entry.get("hash")})),
+                      tuple(sorted({dep["name"] for deps in groups for dep in deps}))))
+    return sorted(found)
+pinned_packages, current_packages = map(packages, locks)
+if pinned_packages != current_packages:
+    names = sorted({entry[0] for entry in set(pinned_packages) ^ set(current_packages)})
+    sys.exit("scripts/worker: with your package index, uv resolves AutoformBot's dependencies differently from its pinned "
+             f"uv.lock ({', '.join(names) or 'duplicate entries'}); nothing was installed")
+PY
   exit 2
 fi
 
@@ -56,4 +85,4 @@ case "${1-}" in
 esac
 command="$1"
 shift
-exec uv run --quiet --project "$AUTOFORM" autoform work "$command" --checkout "$REPO_ROOT" "$@"
+exec uv run --frozen --quiet --project "$AUTOFORM" autoform work "$command" --checkout "$REPO_ROOT" "$@"
