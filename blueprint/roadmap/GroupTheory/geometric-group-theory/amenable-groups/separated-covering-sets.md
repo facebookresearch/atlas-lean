@@ -8,14 +8,6 @@ $$
 
 The shapes $E$ and $E'$ need not agree. This is a separated family with a bounded enlargement covering the group, not a claim that the translates of $E$ partition $G$.
 
-## Depends on
-
-None beyond groups and finite subsets.
-
-## Proof depends on
-
-None; this page defines the covering condition.
-
 ## Sources
 
 - T. Ceccherini-Silberstein and M. Coornaert, *The Garden of Eden theorem: old and new*, [arXiv:1707.08898v2](https://arxiv.org/abs/1707.08898v2), §5.3, definition preceding Example 5.14.
