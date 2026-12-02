@@ -1,6 +1,6 @@
 # Subdividing pseudosegments for extension
 
-**Question as posed (TOPP 34).** Given $n$ pseudosegments in the plane (bounded curves, any two meeting at most once), we may cut curves at some of their mutual intersection points. In the worst case, how many cuts are needed, as a function of $n$, so that the resulting pieces extend to an arrangement of pseudolines?
+**Question as posed (TOPP 34).** Given $n$ planar pseudosegments (finite-length arcs, any two meeting at most once), choose distinct original intersection points to designate as vertices and subdivide the incident arcs there. What is the worst-case minimum number of selected points needed for the resulting pieces to extend to a pseudoline arrangement? Each selected point counts once, even when it subdivides two arcs.
 
 ## Depends on
 
@@ -12,7 +12,7 @@ The question does not assume an answer.
 
 ## Expansion
 
-Specify the curves on both sides of a subdivision and extend the resulting pieces to curves going to infinity at both ends, with at most one meeting per pair.
+For each arrangement, minimize the size of the set of marked intersections, not the number of arc pieces it creates. Then maximize over arrangements of the given size. The extended curves must go to infinity at both ends, with each pair meeting at most once.
 
 ## Sources
 
