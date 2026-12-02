@@ -409,10 +409,13 @@ private def activeWords : List (Fin 1331) := bpzC11AuxWords.filter rawActive
 
 set_option maxRecDepth 4096 in
 private theorem coreSepCheck : coreWords.Pairwise (fun a b => ¬ rawConf a b) := by
+  simp only [coreWords, bpz_c11_base_words_eq, bpz_c11_ports_eq, rawConf, Confusable,
+    bpz_c11_decode_apply]
   decide +kernel
 
 set_option maxRecDepth 4096 in
 private theorem auxSepCheck : bpzC11AuxWords.Pairwise (fun a b => ¬ rawConf a b) := by
+  rw [bpz_c11_aux_words_eq]
   decide +kernel
 
 private theorem corePortCheck :
@@ -685,7 +688,7 @@ theorem bpz_c11_pi58_code_toNat :
       let a : ℤ := 866143292379906726219040768719068241182768581414114645076082688
       ((c - p) ^ 2 + 2 * a * p).toNat := by
   norm_num [bpzC11Pi58, bpzC11Pi29, bpzC11Pi15, bpzC11Pi14, bpzC11Pi8, bpzC11Pi7,
-    bpzC11Pi4, bpzC11Pi3, bpzC11Pi2, bpzC11Pi1, PortTuple.star_eq_mk]
+    bpzC11Pi4, bpzC11Pi3, bpz_c11_pi2_eq, bpzC11Pi1, PortTuple.star_eq_mk]
 
 /-- **Buys–Polak–Zuiddam lower bound for the capacity of the eleven-cycle.** Let $c$ be the code
 coordinate of the fifty-eight-block eleven-cycle profile $\pi_{58}$ of Buys–Polak–Zuiddam. Then
