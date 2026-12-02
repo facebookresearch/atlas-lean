@@ -850,19 +850,24 @@ private lemma firstCoordinate_kernel_zero : kernel.ι threeFirst ≫ firstCoordi
     (kernel.condition threeFirst)).trans
       (CategoryTheory.Limits.zero_comp (f := thirdId)).symm
 
+private abbrev HomThree : CochainComplex AddCommGrpCat.{0} ℤ :=
+  homCochainComplex PThree QThree
+
+private abbrev homThreePi (n : ℤ) :
+    HomThree.X n ≃+ (∀ r : ℤ, PThree.X (-r) ⟶ QThree.X (r + n)) :=
+  homCochainPiEquiv PThree QThree n
+
 private abbrev firstCochainThreeFamily (r : ℤ) : PThree.X (-r) ⟶ QThree.X (r + 0) :=
   if h : r = 0 then by subst r; exact firstCoordinate else 0
 
 private abbrev secondCochainThreeFamily (r : ℤ) : PThree.X (-r) ⟶ QThree.X (r + 0) :=
   if h : r = 0 then by subst r; exact secondCoordinate else 0
 
-private abbrev firstCochainThree :=
-  (homCochainPiEquiv PThree QThree 0).symm firstCochainThreeFamily
+private abbrev firstCochainThree : HomThree.X 0 :=
+  (homThreePi 0).symm firstCochainThreeFamily
 
-private abbrev secondCochainThree :=
-  (homCochainPiEquiv PThree QThree 0).symm secondCochainThreeFamily
-
-private abbrev HomThree := homCochainComplex PThree QThree
+private abbrev secondCochainThree : HomThree.X 0 :=
+  (homThreePi 0).symm secondCochainThreeFamily
 
 private lemma rankZero_hom_ext (n r : ℤ)
     (hr : chainRank (-r) = 0 ∨ coefficientRank (r + n) = 0)
@@ -879,7 +884,7 @@ private lemma rankZero_hom_ext (n r : ℤ)
     exact Fin.elim0 (Fin.cast hr i)
 
 private lemma homThreeDegreeOne_subsingleton : Subsingleton (HomThree.X 1) := by
-  refine ⟨fun f g => (homCochainPiEquiv PThree QThree 1).injective ?_⟩
+  refine ⟨fun f g => (homThreePi 1).injective ?_⟩
   funext r
   apply rankZero_hom_ext
   by_cases hr0 : r = 0
@@ -894,9 +899,9 @@ private lemma homThreeDegreeOne_subsingleton : Subsingleton (HomThree.X 1) := by
       simp [chainRank, h0, h1]
 
 private lemma homThreeDegreeZero_ext (f g : HomThree.X 0)
-    (h : homCochainPiEquiv PThree QThree 0 f 0 =
-      homCochainPiEquiv PThree QThree 0 g 0) : f = g := by
-  apply (homCochainPiEquiv PThree QThree 0).injective
+    (h : homThreePi 0 f 0 =
+      homThreePi 0 g 0) : f = g := by
+  apply (homThreePi 0).injective
   funext r
   by_cases hr0 : r = 0
   · subst r
@@ -922,14 +927,16 @@ private lemma upInt_next_zero : (ComplexShape.up ℤ).next 0 = 1 :=
 private lemma upInt_prev_zero : (ComplexShape.up ℤ).prev 0 = -1 :=
   (ComplexShape.up ℤ).prev_eq' (ComplexShape.up_mk (-1) 0 (by omega))
 
+private lemma homThree_id_d_zero : (𝟙 (HomThree.X 0)) ≫ HomThree.d 0 1 = 0 :=
+  (congrArg (fun d : HomThree.X 0 ⟶ HomThree.X 1 => (𝟙 (HomThree.X 0)) ≫ d)
+    homThree_d_zero_one).trans (Limits.comp_zero (f := 𝟙 (HomThree.X 0)))
+
 private abbrev homThreeCycleLift : HomThree.X 0 ⟶ HomThree.cycles 0 :=
-  HomThree.liftCycles (𝟙 (HomThree.X 0)) 1 upInt_next_zero
-    (by rw [homThree_d_zero_one]; simp)
+  HomThree.liftCycles (𝟙 (HomThree.X 0)) 1 upInt_next_zero homThree_id_d_zero
 
 private lemma homThreeCycleLift_i :
     homThreeCycleLift ≫ HomThree.iCycles 0 = 𝟙 (HomThree.X 0) :=
-  HomThree.liftCycles_i (𝟙 (HomThree.X 0)) 1 upInt_next_zero
-    (by rw [homThree_d_zero_one]; simp)
+  HomThree.liftCycles_i (𝟙 (HomThree.X 0)) 1 upInt_next_zero homThree_id_d_zero
 
 private abbrev homThreeClass : HomThree.X 0 ⟶ HomThree.homology 0 :=
   homThreeCycleLift ≫ HomThree.homologyπ 0
@@ -942,10 +949,14 @@ private abbrev coordinateUnit (i : Fin 2) : Fin 2 → ℤ := Pi.single i 1
 
 private def homThreeCoordinate (i : Fin 2) : HomThree.X 0 →+ ℤ :=
   AddMonoidHom.mk'
-    (fun z => ((homCochainPiEquiv PThree QThree 0 z 0).hom (coordinateUnit i)) 0)
+    (fun z => (((homThreePi 0 z 0 : V 2 ⟶ V 1).hom (coordinateUnit i)) (0 : Fin 1)))
     (by
       intro z z'
-      simp only [map_add, Pi.add_apply, ModuleCat.hom_add, LinearMap.add_apply])
+      have h := congrFun ((homThreePi 0).map_add z z') 0
+      have hc : (homThreePi 0 (z + z') 0 : V 2 ⟶ V 1) =
+          (homThreePi 0 z 0 : V 2 ⟶ V 1) + (homThreePi 0 z' 0 : V 2 ⟶ V 1) := h
+      exact congrFun (LinearMap.congr_fun (congrArg ModuleCat.Hom.hom hc) (coordinateUnit i))
+        (0 : Fin 1))
 
 private abbrev homThreeResidue (i : Fin 2) :
     HomThree.X 0 ⟶ AddCommGrpCat.of (ZMod 3) :=
@@ -955,26 +966,27 @@ private lemma threeFirst_zsmul : threeFirst = (3 : ℤ) • firstCoordinate := b
   simp only [threeFirst, thirdId, Preadditive.comp_zsmul, Category.comp_id]
 
 private lemma homThree_d_coordinate (z : HomThree.X (-1)) :
-    homCochainPiEquiv PThree QThree 0 ((HomThree.d (-1) 0).hom z) 0 =
-      (3 : ℤ) • (firstCoordinate ≫ homCochainPiEquiv PThree QThree (-1) z 1 +
-        homCochainPiEquiv PThree QThree (-1) z 0) := by
+    homThreePi 0 ((HomThree.d (-1) 0).hom z) 0 =
+      (3 : ℤ) • (firstCoordinate ≫ (homThreePi (-1) z 1 : V 1 ⟶ V 1) +
+        (homThreePi (-1) z 0 : V 2 ⟶ V 1)) := by
   have h := homCochainComplex_d_v PThree QThree (-1) 0 (by omega) z 0 0 (by omega)
   change (((HomThree.d (-1) 0).hom z).v 0 0 (by omega)) =
-    PThree.d 0 (-1) ≫ z.v 1 0 (by omega) +
-      (0 : ℤ).negOnePow • (z.v 0 (-1) (by omega) ≫ QThree.d (-1) 0) at h
+    (PThree.d 0 (-1) : V 2 ⟶ V 1) ≫ (z.v 1 0 (by omega) : V 1 ⟶ V 1) +
+      (0 : ℤ).negOnePow • ((z.v 0 (-1) (by omega) : V 2 ⟶ V 1) ≫
+        (QThree.d (-1) 0 : V 1 ⟶ V 1)) at h
   have hs : (0 : ℤ).negOnePow = 1 := by decide
   rw [pThree_d_zero_neg_one, qThree_d_neg_one_zero, hs, one_smul,
     threeFirst_zsmul, thirdId, Preadditive.zsmul_comp, Preadditive.comp_zsmul,
     Category.comp_id] at h
-  simpa only [homCochainPiEquiv_apply, zsmul_add] using h
+  simpa only [homThreePi, homCochainPiEquiv_apply, zsmul_add] using h
 
 private lemma homThree_d_residue (i : Fin 2) :
     HomThree.d (-1) 0 ≫ homThreeResidue i = 0 := by
   apply AddCommGrpCat.hom_ext
   apply AddMonoidHom.ext
   intro z
-  change (((homCochainPiEquiv PThree QThree 0 ((HomThree.d (-1) 0).hom z) 0).hom
-    (coordinateUnit i)) 0 : ZMod 3) = 0
+  change ((((homThreePi 0 ((HomThree.d (-1) 0).hom z) 0 : V 2 ⟶ V 1).hom
+    (coordinateUnit i)) (0 : Fin 1)) : ZMod 3) = 0
   rw [homThree_d_coordinate]
   simp only [ModuleCat.hom_zsmul, LinearMap.smul_apply, Pi.smul_apply, smul_eq_mul,
     Int.cast_mul]
@@ -1016,8 +1028,8 @@ private lemma firstClassThree_decode_zero : homThreeDecoder 0 firstClassThree = 
   have h := ConcreteCategory.congr_hom (homThreeClass_decoder 0) firstCochainThree
   change homThreeDecoder 0 firstClassThree = homThreeResidue 0 firstCochainThree at h
   exact h.trans (by
-    change (((homCochainPiEquiv PThree QThree 0 firstCochainThree 0).hom
-      (coordinateUnit 0)) 0 : ZMod 3) = 1
+    change ((((homThreePi 0 firstCochainThree 0 : V 2 ⟶ V 1).hom
+      (coordinateUnit 0)) (0 : Fin 1)) : ZMod 3) = 1
     rw [AddEquiv.apply_symm_apply]
     norm_num [firstCochainThreeFamily, firstCoordinate, coordinateUnit])
 
@@ -1025,8 +1037,8 @@ private lemma secondClassThree_decode_one : homThreeDecoder 1 secondClassThree =
   have h := ConcreteCategory.congr_hom (homThreeClass_decoder 1) secondCochainThree
   change homThreeDecoder 1 secondClassThree = homThreeResidue 1 secondCochainThree at h
   exact h.trans (by
-    change (((homCochainPiEquiv PThree QThree 0 secondCochainThree 0).hom
-      (coordinateUnit 1)) 0 : ZMod 3) = 1
+    change ((((homThreePi 0 secondCochainThree 0 : V 2 ⟶ V 1).hom
+      (coordinateUnit 1)) (0 : Fin 1)) : ZMod 3) = 1
     rw [AddEquiv.apply_symm_apply]
     norm_num [secondCochainThreeFamily, secondCoordinate, coordinateUnit])
 
@@ -1039,10 +1051,10 @@ private abbrev secondBoundaryThreeFamily (r : ℤ) :
   if h : r = 0 then by subst r; exact secondCoordinate else 0
 
 private abbrev firstBoundaryThree : HomThree.X (-1) :=
-  (homCochainPiEquiv PThree QThree (-1)).symm firstBoundaryThreeFamily
+  (homThreePi (-1)).symm firstBoundaryThreeFamily
 
 private abbrev secondBoundaryThree : HomThree.X (-1) :=
-  (homCochainPiEquiv PThree QThree (-1)).symm secondBoundaryThreeFamily
+  (homThreePi (-1)).symm secondBoundaryThreeFamily
 
 private lemma firstBoundaryThree_d :
     (HomThree.d (-1) 0).hom firstBoundaryThree = (3 : ℤ) • firstCochainThree := by
@@ -1060,27 +1072,33 @@ private lemma secondBoundaryThree_d :
 
 private lemma firstClassThree_order : (3 : ℤ) • firstClassThree = 0 := by
   have h := ConcreteCategory.congr_hom homThree_d_class firstBoundaryThree
-  change homThreeClass ((HomThree.d (-1) 0).hom firstBoundaryThree) = 0 at h
-  rw [firstBoundaryThree_d, map_zsmul] at h
-  exact h
+  change homThreeClass.hom ((HomThree.d (-1) 0).hom firstBoundaryThree) = 0 at h
+  have hm := map_zsmul homThreeClass.hom (3 : ℤ) firstCochainThree
+  exact hm.symm.trans ((congrArg homThreeClass.hom firstBoundaryThree_d).symm.trans h)
 
 private lemma secondClassThree_order : (3 : ℤ) • secondClassThree = 0 := by
   have h := ConcreteCategory.congr_hom homThree_d_class secondBoundaryThree
-  change homThreeClass ((HomThree.d (-1) 0).hom secondBoundaryThree) = 0 at h
-  rw [secondBoundaryThree_d, map_zsmul] at h
-  exact h
+  change homThreeClass.hom ((HomThree.d (-1) 0).hom secondBoundaryThree) = 0 at h
+  have hm := map_zsmul homThreeClass.hom (3 : ℤ) secondCochainThree
+  exact hm.symm.trans ((congrArg homThreeClass.hom secondBoundaryThree_d).symm.trans h)
 
 private lemma qThree_d_zero_one : QThree.d 0 1 = 0 := by
-  simpa only [coefficientStepThree, dite_eq_right (by decide : (0 : ℤ) ≠ -1)] using
-    (CochainComplex.of_d coefficientTerm coefficientStepThree 0)
+  let statement (j : ℤ) : Prop := HEq (QThree.d 0 j) (0 : QThree.X 0 ⟶ QThree.X 1)
+  have hstep : coefficientStepThree 0 = 0 := dite_eq_right (by decide : (0 : ℤ) ≠ -1)
+  have hbase : statement ((0 : ℤ) + 1) :=
+    (heq_of_eq ((CochainComplex.of_d coefficientTerm coefficientStepThree 0).trans hstep)).trans
+      (zeroHom_heq rfl (congrArg QThree.X (by omega : (0 : ℤ) + 1 = 1)))
+  exact eq_of_heq (Eq.mp (congrArg statement (by omega : (0 : ℤ) + 1 = 1)) hbase)
+
+private lemma qThree_id_d_zero : (𝟙 (V 1)) ≫ QThree.d 0 1 = 0 :=
+  (congrArg (fun d : V 1 ⟶ QThree.X 1 => (𝟙 (V 1)) ≫ d)
+    qThree_d_zero_one).trans (Limits.comp_zero (f := 𝟙 (V 1)))
 
 private abbrev qThreeCycleLift : V 1 ⟶ QThree.cycles 0 :=
-  QThree.liftCycles (𝟙 (V 1)) 1 upInt_next_zero
-    (by rw [qThree_d_zero_one]; simp)
+  QThree.liftCycles (𝟙 (V 1)) 1 upInt_next_zero qThree_id_d_zero
 
 private lemma qThreeCycleLift_i : qThreeCycleLift ≫ QThree.iCycles 0 = 𝟙 (V 1) :=
-  QThree.liftCycles_i (𝟙 (V 1)) 1 upInt_next_zero
-    (by rw [qThree_d_zero_one]; simp)
+  QThree.liftCycles_i (𝟙 (V 1)) 1 upInt_next_zero qThree_id_d_zero
 
 private abbrev qThreeClass : V 1 ⟶ QThree.homology 0 :=
   qThreeCycleLift ≫ QThree.homologyπ 0
@@ -1094,7 +1112,8 @@ private def qThreeResidue : V 1 ⟶ ModuleCat.of ℤ (ZMod 3) :=
     { toFun x := (x 0 : ZMod 3)
       map_add' x y := Int.cast_add (x 0) (y 0)
       map_smul' r x := by
-        simp only [Pi.smul_apply, smul_eq_mul, zsmul_eq_mul, Int.cast_mul] }
+        simp only [Pi.smul_apply, smul_eq_mul, zsmul_eq_mul, Int.cast_mul,
+          RingHom.id_apply] }
 
 private lemma qThree_d_residue : QThree.d (-1) 0 ≫ qThreeResidue = 0 := by
   rw [qThree_d_neg_one_zero]
@@ -1103,7 +1122,7 @@ private lemma qThree_d_residue : QThree.d (-1) 0 ≫ qThreeResidue = 0 := by
   intro x
   change (thirdId.hom x 0 : ZMod 3) = 0
   rw [thirdId_apply]
-  norm_num
+  rw [Int.cast_mul, show ((3 : ℤ) : ZMod 3) = 0 from by decide, zero_mul]
 
 private lemma qThree_residue_boundary :
     (QThree.sc 0).toCycles ≫ (QThree.iCycles 0 ≫ qThreeResidue) = 0 := by
@@ -1150,11 +1169,33 @@ private lemma imageFirstThree_projection :
     Iso.hom_inv_id_assoc] using
       (cokernel.π_desc (kernel.ι threeFirst) firstCoordinate firstCoordinate_kernel_zero)
 
-private abbrev outgoingImageThree := outgoingImageZeroComplex PThree
+private abbrev outgoingImageThree : ChainComplex (ModuleCat.{0} ℤ) ℤ :=
+  outgoingImageZeroComplex PThree
+
+private lemma outgoingImageThree_d_zero (i j : ℤ) : outgoingImageThree.d i j = 0 := rfl
+
+private lemma cyclesThree_d_zero (i j : ℤ) : (cyclesZeroComplex PThree).d i j = 0 := rfl
+
+private lemma outgoingImageThree_eq : outgoingImageThree.X 0 = Abelian.image threeFirst := by
+  rw [outgoingImageZeroComplex_X, downInt_next_zero, pThree_d_zero_neg_one]
 
 private abbrev outgoingImageThreeIso : outgoingImageThree.X 0 ≅ Abelian.image threeFirst :=
-  eqToIso (by
-    rw [outgoingImageZeroComplex_X, downInt_next_zero, pThree_d_zero_neg_one])
+  eqToIso outgoingImageThree_eq
+
+private lemma imageFactor_transport {C : Type*} [Category* C] [Abelian C]
+    {X Y Y' : C} (f : X ⟶ Y) (g : X ⟶ Y') (hY : Y = Y') (hf : HEq f g)
+    (hI : Abelian.image f = Abelian.image g) :
+    Abelian.factorThruImage f ≫ eqToHom hI = Abelian.factorThruImage g := by
+  cases hY
+  have hfg : f = g := eq_of_heq hf
+  cases hfg
+  simpa only [eqToHom_refl] using Category.comp_id (Abelian.factorThruImage f)
+
+private lemma pThree_outgoing_d_heq :
+    HEq (PThree.d 0 ((ComplexShape.down ℤ).next 0)) threeFirst := by
+  let statement (j : ℤ) : Prop := HEq (PThree.d 0 j) threeFirst
+  have h : statement (-1) := heq_of_eq pThree_d_zero_neg_one
+  exact Eq.mpr (congrArg statement downInt_next_zero) h
 
 private abbrev imagePhiThree : outgoingImageThree.X 0 ⟶ QThree.X 0 :=
   outgoingImageThreeIso.hom ≫ imageFirstThree
@@ -1164,11 +1205,24 @@ private lemma imagePhiThree_projection :
       PThree).f 0 ≫ imagePhiThree = firstCoordinate := by
   change Abelian.factorThruImage (PThree.d 0 ((ComplexShape.down ℤ).next 0)) ≫
     outgoingImageThreeIso.hom ≫ imageFirstThree = firstCoordinate
-  dsimp only [outgoingImageThreeIso]
-  rw [downInt_next_zero, pThree_d_zero_neg_one]
-  simpa only [eqToIso_refl, Iso.refl_hom, Category.id_comp] using imageFirstThree_projection
+  have hc : Abelian.factorThruImage (PThree.d 0 ((ComplexShape.down ℤ).next 0)) ≫
+      outgoingImageThreeIso.hom = Abelian.factorThruImage threeFirst :=
+    imageFactor_transport _ threeFirst (congrArg PThree.X downInt_next_zero)
+      pThree_outgoing_d_heq outgoingImageThree_eq
+  exact (Category.assoc _ outgoingImageThreeIso.hom imageFirstThree).symm.trans
+    ((congrArg (fun f : PThree.X 0 ⟶ Abelian.image threeFirst => f ≫ imageFirstThree)
+      hc).trans imageFirstThree_projection)
 
-private abbrev ImageHomThree := homCochainComplex outgoingImageThree QThree
+private abbrev ImageHomThree : CochainComplex AddCommGrpCat.{0} ℤ :=
+  homCochainComplex outgoingImageThree QThree
+
+private abbrev cyclesProjectionThree : PThree ⟶ outgoingImageThree :=
+  (cyclesComplexProjection (C := ModuleCat.{0} ℤ) (c := ComplexShape.down ℤ)).app PThree
+
+private abbrev imageHomMapThree : ImageHomThree ⟶ HomThree :=
+  homCochainComplexMap cyclesProjectionThree (𝟙 QThree)
+
+private lemma imageHomMapThree_eq : (homCyclesSequence PThree QThree).f = imageHomMapThree := rfl
 
 private abbrev imagePhiThreeFamily (r : ℤ) :
     outgoingImageThree.X (-r) ⟶ QThree.X (r + 0) :=
@@ -1181,8 +1235,18 @@ private lemma physicalZero_coordinate
     (A : ChainComplex (ModuleCat.{0} ℤ) ℤ) (B : CochainComplex (ModuleCat.{0} ℤ) ℤ)
     (z : (homCochainComplex A B).X 0) :
     homCochainComponent A B 0 z 0 = homCochainPiEquiv A B 0 z 0 := by
-  simp only [homCochainComponent, homCochainPiEquiv_apply,
-    HomologicalComplex.XIsoOfEq_rfl, Iso.refl_inv, Category.id_comp]
+  change (𝟙 (A.X 0)) ≫ z.v 0 0 rfl = z.v 0 0 rfl
+  exact Category.id_comp _
+
+private lemma physicalZero_map
+    {A A' : ChainComplex (ModuleCat.{0} ℤ) ℤ} {B : CochainComplex (ModuleCat.{0} ℤ) ℤ}
+    (f : A' ⟶ A) (z : (homCochainComplex A B).X 0) :
+    homCochainPiEquiv A' B 0 (((homCochainComplexMap f (𝟙 B)).f 0).hom z) 0 =
+      f.f 0 ≫ homCochainPiEquiv A B 0 z 0 := by
+  have h := homCochainComplexMap_v f (𝟙 B) 0 0 0 rfl z
+  change homCochainPiEquiv A' B 0 (((homCochainComplexMap f (𝟙 B)).f 0).hom z) 0 =
+    f.f 0 ≫ homCochainPiEquiv A B 0 z 0 ≫ 𝟙 (B.X 0) at h
+  exact h.trans (congrArg (fun k : A.X 0 ⟶ B.X 0 => f.f 0 ≫ k) (Category.comp_id _))
 
 private lemma imagePhiThree_d_zero :
     (ImageHomThree.d 0 1).hom imagePhiThreeCochain = 0 := by
@@ -1197,16 +1261,26 @@ private lemma imagePhiThree_d_zero :
   rw [hs, Limits.zero_comp, zero_add] at h
   by_cases hr : r = 0
   · subst r
-    simpa only [homCochainPiEquiv_symm_v, imagePhiThreeFamily, dite_eq_left,
-      qThree_d_zero_one, Limits.comp_zero, smul_zero] using h
+    have hd : QThree.d (0 + 1 - 1) (0 + 1) = 0 := by
+      change QThree.d 0 1 = 0
+      exact qThree_d_zero_one
+    exact h.trans ((congrArg (fun d => (1 : ℤ).negOnePow •
+      (imagePhiThreeCochain.v 0 (0 + 1 - 1) (by omega) ≫ d)) hd).trans
+        ((congrArg (fun k => (1 : ℤ).negOnePow • k) (Limits.comp_zero
+          (f := imagePhiThreeCochain.v 0 (0 + 1 - 1) (by omega)))).trans (smul_zero _)))
   · have hc : imagePhiThreeCochain.v r (r + 1 - 1) (by omega) = 0 := by
-      simp only [homCochainPiEquiv_symm_v, imagePhiThreeFamily, dite_eq_right hr,
-        Limits.zero_comp]
+      let e := QThree.XIsoOfEq (by omega : r + 0 = r + 1 - 1)
+      have hv := homCochainPiEquiv_symm_v outgoingImageThree QThree 0
+        imagePhiThreeFamily r (r + 1 - 1) (by omega)
+      have hf : imagePhiThreeFamily r = 0 := dite_eq_right hr
+      exact hv.trans ((congrArg
+        (fun f : outgoingImageThree.X (-r) ⟶ QThree.X (r + 0) => f ≫ e.hom) hf).trans
+          (Limits.zero_comp (f := e.hom)))
     simpa only [hc, Limits.zero_comp, smul_zero] using h
 
 private def imagePhiThreeMultiples : AddCommGrpCat.of ℤ ⟶ ImageHomThree.X 0 :=
   AddCommGrpCat.ofHom (AddMonoidHom.mk' (fun n : ℤ => n • imagePhiThreeCochain)
-    (by intro a b; simp only [add_zsmul]))
+    (by intro a b; exact add_zsmul imagePhiThreeCochain a b))
 
 private lemma imagePhiThreeMultiples_d : imagePhiThreeMultiples ≫ ImageHomThree.d 0 1 = 0 := by
   apply AddCommGrpCat.hom_ext
@@ -1238,44 +1312,93 @@ private lemma imagePhiThree_component_zero :
   simp only [physicalZero_coordinate, AddEquiv.apply_symm_apply,
     imagePhiThreeFamily, dite_eq_left]
 
+private lemma imagePhiThree_component_outside (p : ℤ) (hp : p ≠ 0) :
+    homCochainComponent outgoingImageThree QThree 0 imagePhiThreeCochain p = 0 := by
+  let a := (outgoingImageThree.XIsoOfEq (Int.neg_neg p)).inv
+  let e := QThree.XIsoOfEq (by omega : -p + 0 = 0 - p)
+  have hv := homCochainPiEquiv_symm_v outgoingImageThree QThree 0
+    imagePhiThreeFamily (-p) (0 - p) (by omega)
+  have hf : imagePhiThreeFamily (-p) = 0 := dite_eq_right (by omega : -p ≠ 0)
+  have hz : imagePhiThreeCochain.v (-p) (0 - p) (by omega) = 0 :=
+    hv.trans ((congrArg
+      (fun f : outgoingImageThree.X (-(-p)) ⟶ QThree.X (-p + 0) => f ≫ e.hom) hf).trans
+        (Limits.zero_comp (f := e.hom)))
+  change a ≫ imagePhiThreeCochain.v (-p) (0 - p) (by omega) = 0
+  exact (congrArg
+    (fun f : outgoingImageThree.X (-(-p)) ⟶ QThree.X (0 - p) => a ≫ f) hz).trans
+      (Limits.comp_zero (f := a))
+
 private lemma imagePhiThree_pullback :
     (((homCyclesSequence PThree QThree).f).f 0).hom imagePhiThreeCochain =
       firstCochainThree := by
+  change (imageHomMapThree.f 0).hom imagePhiThreeCochain = firstCochainThree
   apply homThreeDegreeZero_ext
-  rw [← physicalZero_coordinate, ← physicalZero_coordinate]
-  change homCochainComponent PThree QThree 0
-    (((homCochainComplexMap
-      ((cyclesComplexProjection (C := ModuleCat.{0} ℤ) (c := ComplexShape.down ℤ)).app PThree)
-      (𝟙 QThree)).f 0).hom imagePhiThreeCochain) 0 = _
-  rw [homCochainComponent_map, imagePhiThree_component_zero]
-  simpa only [HomologicalComplex.id_f, Category.comp_id, physicalZero_coordinate,
-    AddEquiv.apply_symm_apply, firstCochainThreeFamily, dite_eq_left] using
-      imagePhiThree_projection
+  have h := physicalZero_map cyclesProjectionThree imagePhiThreeCochain
+  have hc : homCochainPiEquiv outgoingImageThree QThree 0 imagePhiThreeCochain 0 =
+      imagePhiThree := by
+    exact (physicalZero_coordinate outgoingImageThree QThree imagePhiThreeCochain).symm.trans
+      imagePhiThree_component_zero
+  have hf : homThreePi 0 firstCochainThree 0 = firstCoordinate := by
+    simp only [firstCochainThree, AddEquiv.apply_symm_apply, firstCochainThreeFamily,
+      dite_eq_left]
+  exact (h.trans ((congrArg (fun k => cyclesProjectionThree.f 0 ≫ k) hc).trans
+    imagePhiThree_projection)).trans hf.symm
 
 private lemma imagePhiThree_class_pullback :
     (HomologicalComplex.homologyMap (homCyclesSequence PThree QThree).f 0)
       imagePhiThreeClass = firstClassThree := by
-  let f := (homCyclesSequence PThree QThree).f
-  have hc : HomologicalComplex.cyclesMap f 0 imagePhiThreeCycle =
-      homThreeCycleLift firstCochainThree := by
+  change (HomologicalComplex.homologyMap imageHomMapThree 0).hom
+    imagePhiThreeClass = firstClassThree
+  have hc : (HomologicalComplex.cyclesMap imageHomMapThree 0).hom imagePhiThreeCycle =
+      homThreeCycleLift.hom firstCochainThree := by
     apply (AddCommGrpCat.mono_iff_injective (HomThree.iCycles 0)).mp inferInstance
-    have h := ConcreteCategory.congr_hom (HomologicalComplex.cyclesMap_i f 0)
+    have h := ConcreteCategory.congr_hom (HomologicalComplex.cyclesMap_i imageHomMapThree 0)
       imagePhiThreeCycle
-    change HomThree.iCycles 0 (HomologicalComplex.cyclesMap f 0 imagePhiThreeCycle) =
-      (f.f 0).hom (ImageHomThree.iCycles 0 imagePhiThreeCycle) at h
-    rw [imagePhiThreeCycle_i, imagePhiThree_pullback] at h
+    change (HomThree.iCycles 0).hom
+        ((HomologicalComplex.cyclesMap imageHomMapThree 0).hom imagePhiThreeCycle) =
+      (imageHomMapThree.f 0).hom ((ImageHomThree.iCycles 0).hom imagePhiThreeCycle) at h
+    have hi₁ : (ImageHomThree.iCycles 0).hom imagePhiThreeCycle = imagePhiThreeCochain :=
+      imagePhiThreeCycle_i
+    have hi₂ : (imageHomMapThree.f 0).hom imagePhiThreeCochain = firstCochainThree :=
+      imagePhiThree_pullback
     have hi := ConcreteCategory.congr_hom homThreeCycleLift_i firstCochainThree
-    change HomThree.iCycles 0 (homThreeCycleLift firstCochainThree) = firstCochainThree at hi
-    exact h.trans hi.symm
-  have h := ConcreteCategory.congr_hom (HomologicalComplex.homologyπ_naturality f 0)
+    change (HomThree.iCycles 0).hom (homThreeCycleLift.hom firstCochainThree) =
+      firstCochainThree at hi
+    exact (h.trans ((congrArg (imageHomMapThree.f 0).hom hi₁).trans hi₂)).trans hi.symm
+  have h := ConcreteCategory.congr_hom
+    (HomologicalComplex.homologyπ_naturality imageHomMapThree 0)
     imagePhiThreeCycle
-  change (HomologicalComplex.homologyMap f 0) imagePhiThreeClass =
-    HomThree.homologyπ 0 (HomologicalComplex.cyclesMap f 0 imagePhiThreeCycle) at h
-  exact h.trans (congrArg (HomThree.homologyπ 0) hc)
+  change (HomologicalComplex.homologyMap imageHomMapThree 0).hom imagePhiThreeClass =
+    (HomThree.homologyπ 0).hom
+      ((HomologicalComplex.cyclesMap imageHomMapThree 0).hom imagePhiThreeCycle) at h
+  exact h.trans (congrArg (HomThree.homologyπ 0).hom hc)
 
 private abbrev EngineThree :=
   homUniversalCoefficientSequenceEngine PThree QThree 0 projectiveTermsThree
     projectiveImagesThree
+
+private abbrev LiftedHomThree : AddCommGrpCat.{1} :=
+  AddCommGrpCat.of (ULift.{1, 0} (HomThree.homology 0))
+
+private abbrev EngineThreeF :
+    AddCommGrpCat.of (∀ p : ℤ, ULift.{0, 1}
+      (Ext.{1} (PThree.homology p) (QThree.homology (0 - 1 - p)) 1)) ⟶ LiftedHomThree :=
+  EngineThree.f
+
+private abbrev EngineThreeG : LiftedHomThree ⟶
+    AddCommGrpCat.of (∀ p : ℤ, ULift.{1, 0}
+      (PThree.homology p ⟶ QThree.homology (0 - p))) :=
+  EngineThree.g
+
+private abbrev UCTThreeF :
+    AddCommGrpCat.of (∀ p : ℤ,
+      Ext.{1} (PThree.homology p) (QThree.homology (0 - 1 - p)) 1) ⟶ LiftedHomThree :=
+  UCTThree.f
+
+private abbrev UCTThreeG : LiftedHomThree ⟶
+    AddCommGrpCat.of (ULift.{1, 0}
+      (∀ p : ℤ, PThree.homology p ⟶ QThree.homology (0 - p))) :=
+  UCTThree.g
 
 private lemma projectiveOutgoingImageThree (p : ℤ) : Projective (outgoingImageThree.X p) := by
   change Projective (Abelian.image (PThree.d p ((ComplexShape.down ℤ).next p)))
@@ -1285,44 +1408,67 @@ private lemma projectiveOutgoingImageThree (p : ℤ) : Projective (outgoingImage
   exact projectiveImagesThree p
 
 private abbrev imageHomFamilyThree :=
-  (homZeroSourceCohomologyIso outgoingImageThree QThree 0 (by intro i j; rfl)
+  (homZeroSourceCohomologyIso outgoingImageThree QThree 0 outgoingImageThree_d_zero
     projectiveOutgoingImageThree).hom imagePhiThreeClass
 
 private lemma imageHomFamilyThree_zero :
     imageHomFamilyThree 0 = imagePhiThree ≫ qThreeClass := by
   have h := homZeroSourceCohomologyIso_apply outgoingImageThree QThree 0
-    (by intro i j; rfl) projectiveOutgoingImageThree imagePhiThreeCycle 0
+    outgoingImageThree_d_zero projectiveOutgoingImageThree imagePhiThreeCycle 0
+  change imageHomFamilyThree 0 = Int.triangularSign 0 •
+    (homZeroSourceCycleComponent outgoingImageThree QThree 0 outgoingImageThree_d_zero
+      imagePhiThreeCycle 0 ≫ QThree.homologyπ 0) at h
   have hc : homZeroSourceCycleComponent outgoingImageThree QThree 0
-      (by intro i j; rfl) imagePhiThreeCycle 0 = imagePhiThree ≫ qThreeCycleLift := by
+      outgoingImageThree_d_zero imagePhiThreeCycle 0 = imagePhiThree ≫ qThreeCycleLift := by
     apply (cancel_mono (QThree.iCycles 0)).1
-    rw [Category.assoc, qThreeCycleLift_i, Category.comp_id,
-      homZeroSourceCycleComponent_i, imagePhiThreeCycle_i]
-    exact imagePhiThree_component_zero
+    have hi := homZeroSourceCycleComponent_i outgoingImageThree QThree 0
+      outgoingImageThree_d_zero imagePhiThreeCycle 0
+    change homZeroSourceCycleComponent outgoingImageThree QThree 0
+        outgoingImageThree_d_zero imagePhiThreeCycle 0 ≫ QThree.iCycles 0 =
+      homCochainComponent outgoingImageThree QThree 0
+        ((ImageHomThree.iCycles 0).hom imagePhiThreeCycle) 0 at hi
+    have hr : (ImageHomThree.iCycles 0).hom imagePhiThreeCycle = imagePhiThreeCochain :=
+      imagePhiThreeCycle_i
+    have hp := congrArg (fun z : ImageHomThree.X 0 =>
+      homCochainComponent outgoingImageThree QThree 0 z 0) hr
+    have hl := hi.trans (hp.trans imagePhiThree_component_zero)
+    have hq : (imagePhiThree ≫ qThreeCycleLift) ≫ QThree.iCycles 0 = imagePhiThree :=
+      (Category.assoc imagePhiThree qThreeCycleLift (QThree.iCycles 0)).trans
+        ((congrArg (fun f : V 1 ⟶ QThree.X 0 => imagePhiThree ≫ f)
+          qThreeCycleLift_i).trans (Category.comp_id imagePhiThree))
+    exact hl.trans hq.symm
   have hs : Int.triangularSign 0 = 1 := by decide
   simpa only [hs, one_smul, hc, qThreeClass, Category.assoc] using h
 
 private lemma imageHomFamilyThree_outside (p : ℤ) (hp : p ≠ 0) : imageHomFamilyThree p = 0 := by
   have hc : homZeroSourceCycleComponent outgoingImageThree QThree 0
-      (by intro i j; rfl) imagePhiThreeCycle p = 0 := by
+      outgoingImageThree_d_zero imagePhiThreeCycle p = 0 := by
     apply (cancel_mono (QThree.iCycles (0 - p))).1
-    rw [homZeroSourceCycleComponent_i, imagePhiThreeCycle_i, Limits.zero_comp]
-    have hn : -p ≠ 0 := by omega
-    simp only [homCochainComponent, homCochainPiEquiv_symm_v, imagePhiThreeFamily,
-      dite_eq_right hn, Limits.zero_comp, Limits.comp_zero]
+    have hi := homZeroSourceCycleComponent_i outgoingImageThree QThree 0
+      outgoingImageThree_d_zero imagePhiThreeCycle p
+    have hr : (ImageHomThree.iCycles 0).hom imagePhiThreeCycle = imagePhiThreeCochain :=
+      imagePhiThreeCycle_i
+    have hm := congrArg (fun z : ImageHomThree.X 0 =>
+      homCochainComponent outgoingImageThree QThree 0 z p) hr
+    have hl := hi.trans (hm.trans (imagePhiThree_component_outside p hp))
+    exact hl.trans (Limits.zero_comp (f := QThree.iCycles (0 - p))).symm
   have h := homZeroSourceCohomologyIso_apply outgoingImageThree QThree 0
-    (by intro i j; rfl) projectiveOutgoingImageThree imagePhiThreeCycle p
+    outgoingImageThree_d_zero projectiveOutgoingImageThree imagePhiThreeCycle p
   simpa only [hc, Limits.zero_comp, smul_zero] using h
 
 private abbrev positiveBoundaryHomFamilyThree :=
   (homUctImagesCohomologyIso PThree QThree (-1) 0 (by omega) projectiveImagesThree).hom
     (ULift.up imagePhiThreeClass)
 
+private lemma boundaryImageThree_eq :
+    (homUctBoundaryPresentation PThree (-1)).X₁ = outgoingImageThree.X 0 := by
+  change Abelian.image (PThree.d 0 (-1)) =
+    Abelian.image (PThree.d 0 ((ComplexShape.down ℤ).next 0))
+  rw [downInt_next_zero]
+
 private abbrev boundaryImageThreeIso :
     (homUctBoundaryPresentation PThree (-1)).X₁ ≅ outgoingImageThree.X 0 :=
-  eqToIso (by
-    change Abelian.image (PThree.d 0 (-1)) =
-      Abelian.image (PThree.d 0 ((ComplexShape.down ℤ).next 0))
-    rw [downInt_next_zero])
+  eqToIso boundaryImageThree_eq
 
 private lemma positiveBoundaryHomFamilyThree_minus_one :
     positiveBoundaryHomFamilyThree (-1) =
@@ -1340,7 +1486,14 @@ private lemma positiveBoundaryHomFamilyThree_outside (p : ℤ) (hp : p ≠ -1) :
     imageHomFamilyThree p
   have hz : imageHomFamilyThree (p + 1) = 0 := imageHomFamilyThree_outside _ (by omega)
   change positiveBoundaryHomFamilyThree p = _ at h
-  simpa only [hz, Limits.zero_comp, Limits.comp_zero] using h
+  have hd := congrArg ULift.down h
+  have hzero : (positiveBoundaryHomFamilyThree p).down = 0 := by
+    simpa only [hz, Limits.zero_comp, Limits.comp_zero] using hd
+  have hup : ULift.up (positiveBoundaryHomFamilyThree p).down =
+      positiveBoundaryHomFamilyThree p := by
+    cases positiveBoundaryHomFamilyThree p
+    rfl
+  exact hup.symm.trans (congrArg ULift.up hzero)
 
 private abbrev boundaryGeneratorThree : (homUctBoundaryPresentation PThree (-1)).X₁ :=
   (Abelian.factorThruImage (PThree.d 0 (-1))).hom (coordinateUnit 0)
@@ -1348,10 +1501,14 @@ private abbrev boundaryGeneratorThree : (homUctBoundaryPresentation PThree (-1))
 private lemma boundaryImageThree_projection :
     Abelian.factorThruImage (PThree.d 0 (-1)) ≫ boundaryImageThreeIso.hom ≫
       imagePhiThree = firstCoordinate := by
-  dsimp only [boundaryImageThreeIso]
-  rw [downInt_next_zero]
-  simpa only [eqToIso_refl, Iso.refl_hom, Category.id_comp, Category.comp_id] using
-    imagePhiThree_projection
+  have hc : Abelian.factorThruImage (PThree.d 0 (-1)) ≫ boundaryImageThreeIso.hom =
+      Abelian.factorThruImage (PThree.d 0 ((ComplexShape.down ℤ).next 0)) :=
+    imageFactor_transport _ _ (congrArg PThree.X downInt_next_zero.symm)
+      ((heq_of_eq pThree_d_zero_neg_one).trans pThree_outgoing_d_heq.symm)
+      boundaryImageThree_eq
+  exact (Category.assoc _ boundaryImageThreeIso.hom imagePhiThree).symm.trans
+    ((congrArg (fun f : PThree.X 0 ⟶ outgoingImageThree.X 0 => f ≫ imagePhiThree)
+      hc).trans imagePhiThree_projection)
 
 private lemma positiveBoundaryHomThree_value :
     (positiveBoundaryHomFamilyThree (-1)).down.hom boundaryGeneratorThree = qThreeUnitClass := by
@@ -1360,10 +1517,7 @@ private lemma positiveBoundaryHomThree_value :
     (congrArg (fun f => f ≫ qThreeClass) boundaryImageThree_projection) (coordinateUnit 0)
   change (boundaryImageThreeIso.hom ≫ imagePhiThree ≫ qThreeClass).hom
     boundaryGeneratorThree = qThreeClass.hom (firstCoordinate.hom (coordinateUnit 0)) at h
-  exact h.trans (by
-    congr 1
-    funext i
-    norm_num [firstCoordinate, coordinateUnit, unitOne])
+  exact h.trans (by rfl)
 
 private abbrev positiveYonedaFamilyThree : EngineThree.X₁ :=
   (homUctProductPresentation PThree (fun p => QThree.homology (-1 - p))).g
@@ -1373,21 +1527,28 @@ private abbrev positiveYonedaThree : UCTThree.X₁ :=
   fun p => (positiveYonedaFamilyThree p).down
 
 private lemma UCTThree_f_apply (e : UCTThree.X₁) :
-    UCTThree.f e = EngineThree.f (fun p => ULift.up (e p)) := rfl
+    UCTThreeF.hom e = EngineThreeF.hom (fun p => ULift.up (e p)) := rfl
 
 private lemma UCTThree_g_apply (z : UCTThree.X₂) (p : ℤ) :
-    (UCTThree.g z).down p = (EngineThree.g z p).down := rfl
+    (UCTThreeG.hom z).down p = (EngineThreeG.hom z p).down := rfl
 
 private lemma positiveYonedaThree_left :
     UCTThree.f positiveYonedaThree = ULift.up firstClassThree := by
-  rw [UCTThree_f_apply]
+  change UCTThreeF.hom positiveYonedaThree = ULift.up firstClassThree
+  have ha := UCTThree_f_apply positiveYonedaThree
+  have he : (fun p => ULift.up (positiveYonedaThree p)) = positiveYonedaFamilyThree := by
+    funext p
+    change ULift.up (positiveYonedaFamilyThree p).down = positiveYonedaFamilyThree p
+    cases positiveYonedaFamilyThree p
+    rfl
   have h := ConcreteCategory.congr_hom
     (homUniversalCoefficientSequenceEngine_left_representative PThree QThree 0
       projectiveTermsThree projectiveImagesThree) (ULift.up imagePhiThreeClass)
-  change EngineThree.f positiveYonedaFamilyThree =
-    ULift.up ((HomologicalComplex.homologyMap (homCyclesSequence PThree QThree).f 0)
+  change EngineThreeF.hom positiveYonedaFamilyThree =
+    ULift.up ((HomologicalComplex.homologyMap imageHomMapThree 0).hom
       imagePhiThreeClass) at h
-  exact h.trans (congrArg ULift.up imagePhiThree_class_pullback)
+  exact ha.trans ((congrArg EngineThreeF.hom he).trans
+    (h.trans (congrArg ULift.up imagePhiThree_class_pullback)))
 
 private lemma positiveYonedaThree_normalization :
     positiveYonedaThree (-1) =
@@ -1401,14 +1562,28 @@ private lemma positiveYonedaThree_outside (p : ℤ) (hp : p ≠ -1) :
     positiveYonedaThree p = 0 := by
   have h := homUctProductPresentation_g_apply PThree
     (fun p => QThree.homology (-1 - p)) positiveBoundaryHomFamilyThree p
-  rw [positiveBoundaryHomFamilyThree_outside p hp] at h
-  simpa using congrArg ULift.down h
+  have hd := congrArg ULift.down h
+  change positiveYonedaThree p =
+    (homUctBoundaryPresentation_shortExact PThree p).extClass.comp
+      (Ext.mk₀ (positiveBoundaryHomFamilyThree p).down) (add_zero 1) at hd
+  have hz : (positiveBoundaryHomFamilyThree p).down =
+      (0 : (homUctBoundaryPresentation PThree p).X₁ ⟶ QThree.homology (-1 - p)) :=
+    congrArg ULift.down (positiveBoundaryHomFamilyThree_outside p hp)
+  have hm : Ext.mk₀ (positiveBoundaryHomFamilyThree p).down =
+      (0 : Ext.{1} (homUctBoundaryPresentation PThree p).X₁
+        (QThree.homology (-1 - p)) 0) :=
+    (congrArg Ext.mk₀ hz).trans (Ext.mk₀_zero _ _)
+  exact hd.trans ((congrArg (fun e : Ext.{1} (homUctBoundaryPresentation PThree p).X₁
+      (QThree.homology (-1 - p)) 0 =>
+    (homUctBoundaryPresentation_shortExact PThree p).extClass.comp e (add_zero 1)) hm).trans
+      (Ext.comp_zero (homUctBoundaryPresentation_shortExact PThree p).extClass
+        (QThree.homology (-1 - p)) 0 1 (add_zero 1)))
 
 private def secondInjectionThree : V 1 ⟶ V 2 :=
   ModuleCat.ofHom
     { toFun x i := if i = 1 then x 0 else 0
-      map_add' x y := by funext i; split_ifs <;> simp
-      map_smul' r x := by funext i; split_ifs <;> simp }
+      map_add' x y := by funext i; by_cases hi : i = 1 <;> simp [hi]
+      map_smul' r x := by funext i; by_cases hi : i = 1 <;> simp [hi] }
 
 private lemma secondInjectionThree_first : secondInjectionThree ≫ firstCoordinate = 0 := by
   apply ModuleCat.hom_ext
@@ -1416,7 +1591,8 @@ private lemma secondInjectionThree_first : secondInjectionThree ≫ firstCoordin
   intro x
   funext i
   simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.comp_apply,
-    firstCoordinate, secondInjectionThree]
+    firstCoordinate, secondInjectionThree, ModuleCat.hom_zero, LinearMap.zero_apply,
+    Pi.zero_apply]
   norm_num
 
 private lemma secondInjectionThree_cycle : secondInjectionThree ≫ PThree.d 0 (-1) = 0 := by
@@ -1434,11 +1610,21 @@ private lemma freeCycleThree_i : freeCycleThree ≫ PThree.iCycles 0 = secondInj
 private abbrev freeGeneratorThree : PThree.homology 0 :=
   (freeCycleThree ≫ PThree.homologyπ 0).hom unitOne
 
-private abbrev CyclesHomThree := homCochainComplex (cyclesZeroComplex PThree) QThree
+private abbrev CyclesHomThree : CochainComplex AddCommGrpCat.{0} ℤ :=
+  homCochainComplex (cyclesZeroComplex PThree) QThree
+
+private abbrev cyclesInclusionThree : cyclesZeroComplex PThree ⟶ PThree :=
+  (cyclesComplexInclusion (C := ModuleCat.{0} ℤ) (c := ComplexShape.down ℤ)).app PThree
+
+private abbrev cyclesHomMapThree : HomThree ⟶ CyclesHomThree :=
+  homCochainComplexMap cyclesInclusionThree (𝟙 QThree)
+
+private lemma cyclesHomMapThree_eq : (homCyclesSequence PThree QThree).g =
+    cyclesHomMapThree := rfl
 
 private abbrev restrictedSecondCycleThree : CyclesHomThree.cycles 0 :=
-  HomologicalComplex.cyclesMap (homCyclesSequence PThree QThree).g 0
-    (homThreeCycleLift secondCochainThree)
+  (HomologicalComplex.cyclesMap cyclesHomMapThree 0).hom
+    (homThreeCycleLift.hom secondCochainThree)
 
 private abbrev restrictedSecondClassThree : CyclesHomThree.homology 0 :=
   CyclesHomThree.homologyπ 0 restrictedSecondCycleThree
@@ -1446,59 +1632,80 @@ private abbrev restrictedSecondClassThree : CyclesHomThree.homology 0 :=
 private lemma restrictedSecondClassThree_map :
     HomologicalComplex.homologyMap (homCyclesSequence PThree QThree).g 0 secondClassThree =
       restrictedSecondClassThree := by
+  change (HomologicalComplex.homologyMap cyclesHomMapThree 0).hom secondClassThree =
+    restrictedSecondClassThree
   have h := ConcreteCategory.congr_hom
-    (HomologicalComplex.homologyπ_naturality (homCyclesSequence PThree QThree).g 0)
-    (homThreeCycleLift secondCochainThree)
+    (HomologicalComplex.homologyπ_naturality cyclesHomMapThree 0)
+    (homThreeCycleLift.hom secondCochainThree)
   exact h
 
 private abbrev restrictedSecondComponentThree : PThree.cycles 0 ⟶ QThree.cycles 0 :=
   homZeroSourceCycleComponent (cyclesZeroComplex PThree) QThree 0
-    (by intro i j; rfl) restrictedSecondCycleThree 0
+    cyclesThree_d_zero restrictedSecondCycleThree 0
 
 private lemma restrictedSecondComponentThree_i :
     restrictedSecondComponentThree ≫ QThree.iCycles 0 = PThree.iCycles 0 ≫ secondCoordinate := by
   have hi := ConcreteCategory.congr_hom
-    (HomologicalComplex.cyclesMap_i (homCyclesSequence PThree QThree).g 0)
-    (homThreeCycleLift secondCochainThree)
+    (HomologicalComplex.cyclesMap_i cyclesHomMapThree 0)
+    (homThreeCycleLift.hom secondCochainThree)
   have hraw := ConcreteCategory.congr_hom homThreeCycleLift_i secondCochainThree
-  change HomThree.iCycles 0 (homThreeCycleLift secondCochainThree) = secondCochainThree at hraw
-  change CyclesHomThree.iCycles 0 restrictedSecondCycleThree =
-    (((homCyclesSequence PThree QThree).g).f 0).hom
-      (HomThree.iCycles 0 (homThreeCycleLift secondCochainThree)) at hi
-  rw [hraw] at hi
+  change (HomThree.iCycles 0).hom (homThreeCycleLift.hom secondCochainThree) =
+    secondCochainThree at hraw
+  change (CyclesHomThree.iCycles 0).hom restrictedSecondCycleThree =
+    (cyclesHomMapThree.f 0).hom
+      ((HomThree.iCycles 0).hom (homThreeCycleLift.hom secondCochainThree)) at hi
+  have hr : (CyclesHomThree.iCycles 0).hom restrictedSecondCycleThree =
+      (cyclesHomMapThree.f 0).hom secondCochainThree :=
+    hi.trans (congrArg (cyclesHomMapThree.f 0).hom hraw)
   have h := homZeroSourceCycleComponent_i (cyclesZeroComplex PThree) QThree 0
-    (by intro i j; rfl) restrictedSecondCycleThree 0
-  rw [hi] at h
+    cyclesThree_d_zero restrictedSecondCycleThree 0
   change restrictedSecondComponentThree ≫ QThree.iCycles 0 =
     homCochainComponent (cyclesZeroComplex PThree) QThree 0
-      (((homCochainComplexMap
-        ((cyclesComplexInclusion (C := ModuleCat.{0} ℤ) (c := ComplexShape.down ℤ)).app PThree)
-        (𝟙 QThree)).f 0).hom secondCochainThree) 0 at h
-  rw [homCochainComponent_map] at h
-  simpa only [HomologicalComplex.id_f, Category.comp_id, physicalZero_coordinate,
-    AddEquiv.apply_symm_apply, secondCochainThreeFamily, dite_eq_left] using h
+      ((CyclesHomThree.iCycles 0).hom restrictedSecondCycleThree) 0 at h
+  have hc := congrArg (fun z : CyclesHomThree.X 0 =>
+    homCochainComponent (cyclesZeroComplex PThree) QThree 0 z 0) hr
+  have hm := physicalZero_map cyclesInclusionThree secondCochainThree
+  have hp := (physicalZero_coordinate (cyclesZeroComplex PThree) QThree
+    ((cyclesHomMapThree.f 0).hom secondCochainThree)).trans hm
+  have hs : homThreePi 0 secondCochainThree 0 = secondCoordinate := by
+    simp only [secondCochainThree, AddEquiv.apply_symm_apply, secondCochainThreeFamily,
+      dite_eq_left]
+  exact (h.trans (hc.trans hp)).trans (congrArg
+    (fun f : PThree.X 0 ⟶ QThree.X 0 => cyclesInclusionThree.f 0 ≫ f) hs)
 
 private abbrev rightHomThree : PThree.homology 0 ⟶ QThree.homology 0 :=
-  (UCTThree.g (ULift.up secondClassThree)).down 0
+  (UCTThreeG.hom (ULift.up secondClassThree)).down 0
 
 private lemma rightHomThree_cycles :
     PThree.homologyπ 0 ≫ rightHomThree =
       restrictedSecondComponentThree ≫ QThree.homologyπ 0 := by
+  let e : CyclesHomThree.homology 0 ≅
+      AddCommGrpCat.of (∀ p : ℤ, PThree.cycles p ⟶ QThree.homology (0 - p)) :=
+    homZeroSourceCohomologyIso (cyclesZeroComplex PThree) QThree 0 cyclesThree_d_zero
+      projectiveCyclesThree
   have h := ConcreteCategory.congr_hom
     (homUniversalCoefficientSequenceEngine_right_representative PThree QThree 0
-      projectiveTermsThree projectiveImagesThree) (ULift.up secondClassThree)
+      projectiveTermsThree projectiveImagesThree) (ULift.up secondClassThree : LiftedHomThree)
   have h0 := congrArg (fun k => (k 0).down) h
   change PThree.homologyπ 0 ≫
-    (EngineThree.g (ULift.up secondClassThree) 0).down =
-      (homZeroSourceCohomologyIso (cyclesZeroComplex PThree) QThree 0
-        (by intro i j; rfl) (fun p => projectiveCyclesThree p)).hom
-          (HomologicalComplex.homologyMap (homCyclesSequence PThree QThree).g 0
-            secondClassThree) 0 at h0
-  rw [← UCTThree_g_apply, restrictedSecondClassThree_map] at h0
+    (EngineThreeG.hom (ULift.up secondClassThree) 0).down =
+      e.hom.hom ((HomologicalComplex.homologyMap cyclesHomMapThree 0).hom
+        secondClassThree) 0 at h0
+  have hr : (HomologicalComplex.homologyMap cyclesHomMapThree 0).hom secondClassThree =
+      restrictedSecondClassThree := restrictedSecondClassThree_map
+  have hm := congrArg (fun z : CyclesHomThree.homology 0 => e.hom.hom z 0) hr
   have hc := homZeroSourceCohomologyIso_apply (cyclesZeroComplex PThree) QThree 0
-    (by intro i j; rfl) (fun p => projectiveCyclesThree p) restrictedSecondCycleThree 0
+    cyclesThree_d_zero projectiveCyclesThree restrictedSecondCycleThree 0
+  change e.hom.hom restrictedSecondClassThree 0 = Int.triangularSign 0 •
+    (restrictedSecondComponentThree ≫ QThree.homologyπ 0) at hc
   have hs : Int.triangularSign 0 = 1 := by decide
-  exact h0.trans (by simpa only [hs, one_smul] using hc)
+  have he : e.hom.hom restrictedSecondClassThree 0 =
+      restrictedSecondComponentThree ≫ QThree.homologyπ 0 := by
+    simpa only [hs, one_smul] using hc
+  have hstandard := congrArg
+    (fun f : PThree.homology 0 ⟶ QThree.homology 0 => PThree.homologyπ 0 ≫ f)
+    (UCTThree_g_apply (ULift.up secondClassThree : LiftedHomThree) 0)
+  exact hstandard.trans (h0.trans (hm.trans he))
 
 private lemma restrictedSecondComponentThree_unit :
     restrictedSecondComponentThree.hom (freeCycleThree.hom unitOne) =
@@ -1532,14 +1739,26 @@ private instance : Mono UCTThree.f :=
 
 private lemma positiveYonedaThree_nonzero : positiveYonedaThree ≠ 0 := by
   intro he
-  have h := congrArg (fun z : UCTThree.X₂ => homThreeDecoder 0 z.down) positiveYonedaThree_left
-  rw [he, map_zero, map_zero, firstClassThree_decode_zero] at h
-  exact (by decide : (0 : ZMod 3) ≠ 1) h
+  have hl : UCTThreeF.hom positiveYonedaThree = ULift.up firstClassThree :=
+    positiveYonedaThree_left
+  have hz : UCTThreeF.hom positiveYonedaThree = 0 :=
+    (congrArg UCTThreeF.hom he).trans (map_zero UCTThreeF.hom)
+  have hc : firstClassThree = 0 := congrArg ULift.down (hl.symm.trans hz)
+  have hd : (homThreeDecoder 0).hom firstClassThree = 0 :=
+    (congrArg (homThreeDecoder 0).hom hc).trans (map_zero (homThreeDecoder 0).hom)
+  exact (by decide : (0 : ZMod 3) ≠ 1) (hd.symm.trans firstClassThree_decode_zero)
 
 private lemma positiveYonedaThree_order : (3 : ℤ) • positiveYonedaThree = 0 := by
-  apply (AddCommGrpCat.mono_iff_injective UCTThree.f).mp inferInstance
-  rw [map_zsmul, positiveYonedaThree_left, map_zero]
-  exact congrArg ULift.up firstClassThree_order
+  apply (AddCommGrpCat.mono_iff_injective UCTThreeF).mp inferInstance
+  change UCTThreeF.hom ((3 : ℤ) • positiveYonedaThree) = UCTThreeF.hom 0
+  have hl : UCTThreeF.hom positiveYonedaThree = ULift.up firstClassThree :=
+    positiveYonedaThree_left
+  have hs : (3 : ℤ) • (ULift.up firstClassThree : LiftedHomThree) = 0 := by
+    change ULift.up ((3 : ℤ) • firstClassThree) = ULift.up (0 : HomThree.homology 0)
+    exact congrArg ULift.up firstClassThree_order
+  exact ((map_zsmul UCTThreeF.hom (3 : ℤ) positiveYonedaThree).trans
+    ((congrArg (fun z : LiftedHomThree => (3 : ℤ) • z) hl).trans hs)).trans
+      (map_zero UCTThreeF.hom).symm
 
 private lemma positiveYonedaThree_coordinate_nonzero : positiveYonedaThree (-1) ≠ 0 := by
   intro he
@@ -1552,15 +1771,21 @@ private lemma positiveYonedaThree_coordinate_nonzero : positiveYonedaThree (-1) 
 
 private lemma firstClassThree_right_zero : UCTThree.g (ULift.up firstClassThree) = 0 := by
   have h := ConcreteCategory.congr_hom UCTThree.zero positiveYonedaThree
-  change UCTThree.g (UCTThree.f positiveYonedaThree) = 0 at h
-  simpa only [positiveYonedaThree_left] using h
+  change UCTThreeG.hom (UCTThreeF.hom positiveYonedaThree) = 0 at h
+  have hl : UCTThreeF.hom positiveYonedaThree = ULift.up firstClassThree :=
+    positiveYonedaThree_left
+  exact (congrArg UCTThreeG.hom hl).symm.trans h
 
 private lemma rightHomThree_order : (3 : ℤ) • rightHomThree = 0 := by
-  have hs : (3 : ℤ) • (ULift.up secondClassThree : UCTThree.X₂) = 0 :=
-    congrArg ULift.up secondClassThree_order
-  have h := (map_zsmul UCTThree.g (3 : ℤ) (ULift.up secondClassThree)).symm.trans
-    ((congrArg UCTThree.g hs).trans (map_zero UCTThree.g))
-  have h0 := congrArg (fun z : UCTThree.X₃ => z.down 0) h
+  have hs : (3 : ℤ) • (ULift.up secondClassThree : LiftedHomThree) = 0 := by
+    change ULift.up ((3 : ℤ) • secondClassThree) = ULift.up (0 : HomThree.homology 0)
+    exact congrArg ULift.up secondClassThree_order
+  have h := (map_zsmul UCTThreeG.hom (3 : ℤ)
+    (ULift.up secondClassThree : LiftedHomThree)).symm.trans
+      ((congrArg UCTThreeG.hom hs).trans (map_zero UCTThreeG.hom))
+  have h0 := congrArg (fun z : ULift.{1, 0}
+    (∀ p : ℤ, PThree.homology p ⟶ QThree.homology (0 - p)) => z.down 0) h
+  change (3 : ℤ) • rightHomThree = 0 at h0
   exact h0
 
 private lemma rightHomThree_nonzero : rightHomThree ≠ 0 := by
