@@ -74,7 +74,6 @@ public theorem_wanted inclExclLikeSum_roundDown_extrema {n : ℕ} (hn : 2 ≤ n)
       inclExclLikeSum (fun y : ℝ => ⌈y - 1 / 2⌉) (fun _ : Fin n => 1 / 2 + 1 / (n : ℝ) ^ 2) =
         2 ^ (n - 2)
 
-
 /-- **Bounds for tail sums of Tverberg's ceiling sum.** Let $\ell \ge 2$. For a tuple
 $a = (a_1, \dots, a_\ell)$ of integers and natural numbers $m, K$, let
 $T(a, m, K) = \sum_{k=1}^{K} f^{(\lceil \cdot \rceil)}(a, m, k)$, where $f^{(\lceil \cdot \rceil)}$
