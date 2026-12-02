@@ -21,8 +21,9 @@ root of the word, is unique: if $R^i = S^j$ with $R$ and $S$ primitive and $i, j
 $R = S$ and $i = j$. Powers are those of `MetaMathlibExt.IsPrimitiveWord`: the $n$-th power $v^n$
 of a word $v$ is `(List.replicate n v).flatten`, the concatenation of $n$ copies of $v$.
 
-Existence takes a power representation of the word with a shortest base. For uniqueness, when
-$i = 1$ or $j = 1$ primitivity alone gives the claim. Otherwise $i, j \ge 2$, and the word
+Existence is proved by strong induction on the length: a nonempty word that is not primitive is a
+power, with exponent at least $2$, of a shorter word. For uniqueness, when $i = 1$ or $j = 1$,
+primitivity alone gives the claim. Otherwise $i, j \ge 2$, and the word
 $R^i = S^j$ has the periods $|R|$ and $|S|$ and is long enough for the periodicity lemma of Fine
 and Wilf, `List.HasPeriod.gcd`, to give it the period $d = \gcd(|R|, |S|)$; so $R$ and $S$ are
 powers of its prefix of length $d$, and primitivity forces $|R| = d = |S|$.
