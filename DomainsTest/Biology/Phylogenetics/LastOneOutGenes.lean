@@ -108,7 +108,8 @@ example : (lossTimes 1 cherry).real {τ | 1 < τ (stemEdge (1 : ℝ) 2 ![leaf 1,
 
 -- The dynamic program on the cherry: its root pair is `(φ, π)`, and it costs
 -- `4 + 4` at the leaves, `2 · 4` for merging them and `7` at the root.
-example : (lastOneOutDP 1 cherry).ret.stemLabel = (lastOneOutProb 1 cherry, noLeafProb 1 cherry) := by
+example :
+    (lastOneOutDP 1 cherry).ret.stemLabel = (lastOneOutProb 1 cherry, noLeafProb 1 cherry) := by
   rw [ret_lastOneOutDP one_pos cherry fun e => (cherry_label_pos e).le, stemLabel_subtreeMap]
 
 example : (lastOneOutDP 1 cherry).time = 23 := by
