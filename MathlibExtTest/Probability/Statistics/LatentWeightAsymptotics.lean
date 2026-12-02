@@ -90,7 +90,7 @@ theorem lawOf_singleton {α : Type*} [Fintype α] [MeasurableSpace α] [Measurab
   rw [measureReal_def, lawOf_apply, Finset.sum_eq_single x (fun y _ hy => by simp [hy]) (by simp)]
   simp [P.weights_nonneg x]
 
-instance {α : Type*} [Fintype α] [MeasurableSpace α] [MeasurableSingletonClass α]
+local instance {α : Type*} [Fintype α] [MeasurableSpace α] [MeasurableSingletonClass α]
     (P : StdSimplex ℝ α) : IsProbabilityMeasure (lawOf P) := by
   constructor
   rw [lawOf_apply]

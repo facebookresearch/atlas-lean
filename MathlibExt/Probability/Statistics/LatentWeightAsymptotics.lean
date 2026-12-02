@@ -39,18 +39,17 @@ bootstrap of `√n (λ̂*_n - λ̂_n)` is consistent for almost every sequence o
 ## Proof
 
 The closed form `λ_ℰ(Q) = ∑_x min_{y ∈ [x]} Q y` (`latentWeight_exchangeableDistributions`)
-extends to all vectors `v` of `EuclideanSpace ℝ (ι → 𝒳)` as `orbitMinSum v`. If `2 * δ` is the
-least gap between distinct weights of `P`, a perturbation `u` with `|u x| < δ` for every `x`
-moves every orbit minimum by the minimum of `u` over the minimizers of `P` in the orbit, so
-`orbitMinSum (P + u) - orbitMinSum P = limitFun P u = ∑_z |z| · min_{x ∈ C_z} u x`. Hence
-`orbitMinSum` is Hadamard directionally differentiable at `P` with derivative `limitFun P`, and
-the functional delta method (`TendstoInDistribution.functional_delta_of_continuous`) applied to
-the central limit theorem for the multinomial proportions (`multinomial_proportions_clt`) gives
-the limit law. When the minimizers are unique, `limitFun P` is the linear functional
-`G ↦ ⟪c, G⟫` with `c x = |[x]|` at the minimizers and `0` elsewhere (`limitCoeff P`), so the
-limit is a projection of a Gaussian vector; and `orbitMinSum` agrees with `⟪c, ·⟫` near `P`, so
-it is strictly differentiable there. The almost sure bootstrap delta method for the mean of the
-one-hot vectors of the observations
+extends to all vectors `v` of `EuclideanSpace ℝ (ι → 𝒳)` as `S v = ∑_x min_{y ∈ [x]} v y`. If
+`2 * δ` is the least gap between distinct weights of `P`, a perturbation `u` with `|u x| < δ` for
+every `x` moves every orbit minimum by the minimum of `u` over the minimizers of `P` in the orbit,
+so `S (P + u) - S P = L_P u`, where `L_P u = ∑_z |z| · min_{x ∈ C_z} u x`. Hence `S` is Hadamard
+directionally differentiable at `P` with derivative `L_P`, and the functional delta method
+(`TendstoInDistribution.functional_delta_of_continuous`) applied to the central limit theorem for
+the multinomial proportions (`multinomial_proportions_clt`) gives the limit law. When the
+minimizers are unique, `L_P` is the linear functional `G ↦ ⟪c, G⟫` with `c x = |[x]|` at the
+minimizers and `0` elsewhere, so the limit is a projection of a Gaussian vector; and `S` agrees
+with `⟪c, ·⟫` near `P`, so it is strictly differentiable there. The almost sure bootstrap delta
+method for the mean of the one-hot vectors of the observations
 (`Bootstrap.ae_tendstoInDistribution_bootstrapVec_of_hasStrictFDerivAt`) then gives the bootstrap
 statement, which transfers from the bootstrap world of the one-hot vectors to the resampling of
 the observations themselves (`bootstrapMeasure`), as both give the statistic the same law at
@@ -113,11 +112,11 @@ section Instances
 variable [Fintype ι] [DecidableEq ι] [Fintype 𝒳] [DecidableEq 𝒳]
 
 -- The closed form `∑_x min_{y ∈ [x]} v y` of the exchangeable weight, for any vector `v`.
-noncomputable def orbitMinSum (v : EuclideanSpace ℝ (ι → 𝒳)) : ℝ :=
+private noncomputable def orbitMinSum (v : EuclideanSpace ℝ (ι → 𝒳)) : ℝ :=
   ∑ x : ι → 𝒳, ⨅ y : coordOrbit x, v y
 
-theorem orbitMinSum_eq_latentWeight {v : EuclideanSpace ℝ (ι → 𝒳)} {Q : StdSimplex ℝ (ι → 𝒳)}
-    (h : ∀ a, v a = Q.weights a) :
+private theorem orbitMinSum_eq_latentWeight {v : EuclideanSpace ℝ (ι → 𝒳)}
+    {Q : StdSimplex ℝ (ι → 𝒳)} (h : ∀ a, v a = Q.weights a) :
     orbitMinSum v = latentWeight (exchangeableDistributions ι 𝒳) Q := by
   rw [(latentWeight_exchangeableDistributions Q).1, orbitMinSum]
   simp_rw [h]
@@ -143,7 +142,7 @@ theorem orbitMinimizers_nonempty (P : StdSimplex ℝ (ι → 𝒳)) {z : Finset 
   exact ⟨y, mem_filter.2 ⟨hy, h⟩⟩
 
 -- The limit functional `G ↦ ∑_z |z| · min_{x ∈ C_z} G x`, with `C_z` the minimizers of `P` in `z`.
-noncomputable def limitFun [Fintype ι] [DecidableEq ι] [Fintype 𝒳] [DecidableEq 𝒳]
+private noncomputable def limitFun [Fintype ι] [DecidableEq ι] [Fintype 𝒳] [DecidableEq 𝒳]
     (P : StdSimplex ℝ (ι → 𝒳)) (G : EuclideanSpace ℝ (ι → 𝒳)) : ℝ :=
   ∑ z ∈ (univ : Finset (ι → 𝒳)).image coordOrbit, (#z : ℝ) * ⨅ x : orbitMinimizers P z, G x
 
@@ -198,7 +197,7 @@ section Instances
 
 variable [Fintype ι] [DecidableEq ι] [Fintype 𝒳] [DecidableEq 𝒳]
 
-theorem orbitMinSum_add_sub {P : StdSimplex ℝ (ι → 𝒳)} {δ : ℝ}
+private theorem orbitMinSum_add_sub {P : StdSimplex ℝ (ι → 𝒳)} {δ : ℝ}
     (hδ : ∀ x y, P.weights x < P.weights y → 2 * δ ≤ P.weights y - P.weights x)
     {u : EuclideanSpace ℝ (ι → 𝒳)} (hu : ∀ x, |u x| < δ) :
     orbitMinSum (WithLp.toLp 2 (fun x => P.weights x) + u) -
@@ -208,7 +207,7 @@ theorem orbitMinSum_add_sub {P : StdSimplex ℝ (ι → 𝒳)} {δ : ℝ}
   simp_rw [iInf_add_eq hδ (u := fun x => u x) hu (coordOrbit_nonempty _), add_sub_cancel_left]
   exact sum_comp_coordOrbit fun z => ⨅ y : orbitMinimizers P z, u y
 
-theorem limitFun_smul (P : StdSimplex ℝ (ι → 𝒳)) {t : ℝ} (ht : 0 ≤ t)
+private theorem limitFun_smul (P : StdSimplex ℝ (ι → 𝒳)) {t : ℝ} (ht : 0 ≤ t)
     (k : EuclideanSpace ℝ (ι → 𝒳)) : limitFun P (t • k) = t * limitFun P k := by
   simp only [limitFun, Finset.mul_sum, PiLp.smul_apply, smul_eq_mul]
   refine Finset.sum_congr rfl fun z _ => ?_
@@ -225,15 +224,15 @@ theorem continuous_finsetInf_apply {κ : Type*} (s : Finset κ) :
     exact Continuous.finset_inf'_apply hs fun y _ =>
       (continuous_apply y).comp (PiLp.continuous_ofLp 2 _)
 
-theorem continuous_orbitMinSum : Continuous (orbitMinSum (ι := ι) (𝒳 := 𝒳)) :=
+private theorem continuous_orbitMinSum : Continuous (orbitMinSum (ι := ι) (𝒳 := 𝒳)) :=
   continuous_finsetSum _ fun _ _ => continuous_finsetInf_apply _
 
-theorem continuous_limitFun (P : StdSimplex ℝ (ι → 𝒳)) : Continuous (limitFun P) :=
+private theorem continuous_limitFun (P : StdSimplex ℝ (ι → 𝒳)) : Continuous (limitFun P) :=
   continuous_finsetSum _ fun z _ =>
     continuous_const.mul (continuous_finsetInf_apply (orbitMinimizers P z))
 
 -- The closed form is Hadamard directionally differentiable at `P`, with derivative `limitFun P`.
-theorem hasHadamardDerivWithinAt_orbitMinSum (P : StdSimplex ℝ (ι → 𝒳)) :
+private theorem hasHadamardDerivWithinAt_orbitMinSum (P : StdSimplex ℝ (ι → 𝒳)) :
     HasHadamardDerivWithinAt orbitMinSum (limitFun P) Set.univ Set.univ
       (WithLp.toLp 2 fun x => P.weights x) := by
   obtain ⟨δ, hδ0, hδ⟩ := exists_gap fun x => P.weights x
@@ -302,11 +301,11 @@ section Coeff
 variable {ι 𝒳 : Type*} [Fintype ι] [DecidableEq ι] [Fintype 𝒳] [DecidableEq 𝒳]
 
 -- The coefficients `c a = |[a]|` on the minimizers of `P` in the orbits, `0` elsewhere.
-noncomputable def limitCoeff (P : StdSimplex ℝ (ι → 𝒳)) : EuclideanSpace ℝ (ι → 𝒳) :=
+private noncomputable def limitCoeff (P : StdSimplex ℝ (ι → 𝒳)) : EuclideanSpace ℝ (ι → 𝒳) :=
   WithLp.toLp 2 fun a => if a ∈ orbitMinimizers P (coordOrbit a) then (#(coordOrbit a) : ℝ) else 0
 
 -- Sums against the coefficients, grouped by orbits.
-theorem sum_mul_limitCoeff (P : StdSimplex ℝ (ι → 𝒳)) {g : ℝ → ℝ} (hg : g 0 = 0)
+private theorem sum_mul_limitCoeff (P : StdSimplex ℝ (ι → 𝒳)) {g : ℝ → ℝ} (hg : g 0 = 0)
     (f : (ι → 𝒳) → ℝ) :
     ∑ a, f a * g (limitCoeff P a) =
       ∑ z ∈ (univ : Finset (ι → 𝒳)).image coordOrbit, ∑ a ∈ orbitMinimizers P z, f a * g #z := by
@@ -321,7 +320,7 @@ theorem sum_mul_limitCoeff (P : StdSimplex ℝ (ι → 𝒳)) {g : ℝ → ℝ} 
   rw [Finset.sum_congr rfl hterm, ← Finset.sum_filter, Finset.filter_mem_eq_inter,
     Finset.inter_eq_right.2 (orbitMinimizers_subset P _)]
 
-theorem inner_limitCoeff (P : StdSimplex ℝ (ι → 𝒳)) (G : EuclideanSpace ℝ (ι → 𝒳)) :
+private theorem inner_limitCoeff (P : StdSimplex ℝ (ι → 𝒳)) (G : EuclideanSpace ℝ (ι → 𝒳)) :
     inner ℝ (limitCoeff P) G =
       ∑ z ∈ (univ : Finset (ι → 𝒳)).image coordOrbit, ∑ a ∈ orbitMinimizers P z, G a * #z := by
   have h := sum_mul_limitCoeff P (g := id) rfl fun a => G a
@@ -331,7 +330,7 @@ theorem inner_limitCoeff (P : StdSimplex ℝ (ι → 𝒳)) (G : EuclideanSpace 
 
 variable {P : StdSimplex ℝ (ι → 𝒳)}
 
-theorem limitFun_eq_inner
+private theorem limitFun_eq_inner
     (hU : ∀ z ∈ (univ : Finset (ι → 𝒳)).image coordOrbit, #(orbitMinimizers P z) = 1)
     (G : EuclideanSpace ℝ (ι → 𝒳)) : limitFun P G = inner ℝ (limitCoeff P) G := by
   rw [inner_limitCoeff, limitFun]
@@ -340,7 +339,7 @@ theorem limitFun_eq_inner
   rw [ha, Finset.sum_singleton, finsetInf_singleton (f := fun x => G x)]
   ring
 
-theorem sum_weights_mul_limitCoeff
+private theorem sum_weights_mul_limitCoeff
     (hU : ∀ z ∈ (univ : Finset (ι → 𝒳)).image coordOrbit, #(orbitMinimizers P z) = 1)
     {g : ℝ → ℝ} (hg : g 0 = 0) :
     ∑ a, P.weights a * g (limitCoeff P a) =
