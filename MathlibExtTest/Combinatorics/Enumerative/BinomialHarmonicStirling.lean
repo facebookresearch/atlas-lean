@@ -200,3 +200,25 @@ example : (∑ j ∈ range 4,
   have h := sum_choose_harmonic_diff_rStirling 3 4 (7 / 2) sevenHalvesNotInteger
   rw [origMoment, show min (4 : ℕ) 3 + 1 = 4 by decide] at h
   simpa only [Nat.cast_ofNat] using h.symm.trans quartic_three
+
+-- Two nonzero contributions survive even though the Stirling range extends past n.
+example : (2 * (3 : ℚ) + 1) * ((3 : ℕ).centralBinom : ℚ) * ∑ k ∈ range (4 + 1),
+    4 ^ k / (2 * k + 1) * k.factorial * (Nat.stirlingSecond 4 k : ℚ) *
+      ((3 : ℕ).choose k : ℚ) / (k.centralBinom : ℚ) * (oddHarmonic (3 + 1) - oddHarmonic (k + 1)) =
+    544 := by
+  refine (sum_four_pow_centralBinom_oddHarmonic_eq_stirling 3 4).symm.trans ?_
+  norm_num [sum_range_succ, oddHarmonic, Nat.centralBinom, Nat.choose]
+
+-- Exponent zero includes k = 0 (with 0^0 = 1), not just the positive k terms.
+example : (2 * (2 : ℚ) + 1) * ((2 : ℕ).centralBinom : ℚ) * ∑ k ∈ range (0 + 1),
+    4 ^ k / (2 * k + 1) * k.factorial * (Nat.stirlingSecond 0 k : ℚ) *
+      ((2 : ℕ).choose k : ℚ) / (k.centralBinom : ℚ) * (oddHarmonic (2 + 1) - oddHarmonic (k + 1)) =
+    16 := by
+  refine (sum_four_pow_centralBinom_oddHarmonic_eq_stirling 2 0).symm.trans ?_
+  norm_num [sum_range_succ, oddHarmonic, Nat.centralBinom, Nat.choose]
+
+example (r : ℕ) : ∑ k ∈ range (r + 1),
+    4 ^ k / (2 * k + 1) * k.factorial * (Nat.stirlingSecond r k : ℚ) *
+      ((0 : ℕ).choose k : ℚ) / (k.centralBinom : ℚ) * (oddHarmonic 1 - oddHarmonic (k + 1)) =
+    0 := by
+  simpa [sum_range_succ] using (sum_four_pow_centralBinom_oddHarmonic_eq_stirling 0 r).symm
