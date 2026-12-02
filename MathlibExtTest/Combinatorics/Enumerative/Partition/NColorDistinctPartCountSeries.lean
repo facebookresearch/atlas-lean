@@ -70,8 +70,8 @@ example :
     ((∑ s ∈ (nColorPartitions 2).filter (fun s => s.Nodup ∧ Even s.card), s.card) = 0) ∧
     ((∑ k ∈ Icc 1 2,
       sigmaOdd k * ((nColorPartitions (2 - k)).filter Multiset.Nodup).card) = 2) := by
-  have h1 : sigmaOdd 1 = 1 := by rw [sigmaOdd.eq_def]; decide
-  have h2 : sigmaOdd 2 = 1 := by rw [sigmaOdd.eq_def]; decide
+  have h1 : sigmaOdd 1 = 1 := by rw [sigmaOdd_eq_sum_odd_divisors]; decide
+  have h2 : sigmaOdd 2 = 1 := by rw [sigmaOdd_eq_sum_odd_divisors]; decide
   rw [nColorPartitions_card_small.2.2.2.2]
   refine ⟨by decide +kernel, by decide +kernel, ?_⟩
   rw [show Icc 1 2 = {1, 2} by decide]
