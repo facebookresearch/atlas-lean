@@ -44,14 +44,6 @@ local notation "𝔉" k:arg => red (qEulerProduct k)
 local notation "G" => red (PowerSeries.mk oddDesignatedSummandsCount)
 local notation "σ" => expand 2 two_ne_zero (R := ZMod 4)
 
-private theorem euler_pow_mul_four_mod_four (k m : ℕ) (hk : 0 < k) (hm : 0 < m) :
-    𝔉 k ^ (4 * m) = 𝔉 (2 * k) ^ (2 * m) := by
-  ext n
-  simp only [← map_pow, coeff_map, Int.coe_castRingHom]
-  apply (ZMod.intCast_eq_intCast_iff _ _ 4).mpr
-  simpa [mul_comm k] using qEulerProduct_iterated_primePower_congruence 2 2 k 1 m
-    Nat.prime_two hk (by decide) hm (by decide) n
-
 private theorem constantCoeff_euler_mod_four {k : ℕ} (hk : 0 < k) :
     constantCoeff (𝔉 k) = 1 := by
   rw [← coeff_zero_eq_constantCoeff, coeff_map, coeff_zero_eq_constantCoeff,
@@ -67,11 +59,11 @@ public theorem oddDesignatedSummandsCount_generatingFunction_mod_four :
   have hr := congrArg red one_div_f1_f3_two_dissection
   simp only [map_mul, map_pow, map_add, map_X] at hg hr
   let P := 𝔉 2 ^ 4 * 𝔉 8 ^ 2 * 𝔉 12 ^ 2 * 𝔉 24 ^ 2
-  have h₂ : 𝔉 2 ^ 4 = 𝔉 4 ^ 2 := euler_pow_mul_four_mod_four 2 1 (by decide) (by decide)
-  have h₄ : 𝔉 4 ^ 4 = 𝔉 8 ^ 2 := euler_pow_mul_four_mod_four 4 1 (by decide) (by decide)
-  have h₁₂ : 𝔉 12 ^ 4 = 𝔉 24 ^ 2 := euler_pow_mul_four_mod_four 12 1 (by decide) (by decide)
+  have h₂ : 𝔉 2 ^ 4 = 𝔉 4 ^ 2 := map_qEulerProduct_pow_mul_four_zmod_four 2 1 (by decide)
+  have h₄ : 𝔉 4 ^ 4 = 𝔉 8 ^ 2 := map_qEulerProduct_pow_mul_four_zmod_four 4 1 (by decide)
+  have h₁₂ : 𝔉 12 ^ 4 = 𝔉 24 ^ 2 := map_qEulerProduct_pow_mul_four_zmod_four 12 1 (by decide)
   have h₂₈ : 𝔉 2 ^ 8 = 𝔉 8 ^ 2 :=
-    (euler_pow_mul_four_mod_four 2 2 (by decide) (by decide)).trans h₄
+    (map_qEulerProduct_pow_mul_four_zmod_four 2 2 (by decide)).trans h₄
   have he : 𝔉 2 ^ 2 * 𝔉 8 ^ 4 * 𝔉 12 ^ 6 = P * 𝔉 2 ^ 6 := by
     dsimp only [P]
     rw [show 𝔉 8 ^ 4 = (𝔉 8 ^ 2) ^ 2 by ring, ← h₂₈, ← h₁₂]
@@ -107,13 +99,12 @@ Partitions with Designated Summands*, INTEGERS 24 (2024), Article A16, Theorem 7
 public theorem oddDesignatedSummandsCount_four_mul_mod_four (n : ℕ) :
     oddDesignatedSummandsCount (4 * n) ≡ oddDesignatedSummandsCount n [ZMOD 4] := by
   have hexpand (k : ℕ) : σ (𝔉 (k + 1)) = 𝔉 (2 * (k + 1)) := by
-    rw [← map_expand, qEulerProduct_eq_expand (k + 1) (by omega),
-      qEulerProduct_eq_expand (2 * (k + 1)) (by omega), expand_mul]
-  have h₃ : 𝔉 3 ^ 4 = 𝔉 6 ^ 2 := euler_pow_mul_four_mod_four 3 1 (by decide) (by decide)
-  have h₆ : 𝔉 6 ^ 4 = 𝔉 12 ^ 2 := euler_pow_mul_four_mod_four 6 1 (by decide) (by decide)
+    rw [← map_expand, expand_qEulerProduct 2 (k + 1) two_ne_zero (Nat.succ_ne_zero k)]
+  have h₃ : 𝔉 3 ^ 4 = 𝔉 6 ^ 2 := map_qEulerProduct_pow_mul_four_zmod_four 3 1 (by decide)
+  have h₆ : 𝔉 6 ^ 4 = 𝔉 12 ^ 2 := map_qEulerProduct_pow_mul_four_zmod_four 6 1 (by decide)
   have h₁₈ : 𝔉 1 ^ 8 = 𝔉 4 ^ 2 :=
-    (euler_pow_mul_four_mod_four 1 2 (by decide) (by decide)).trans
-      (euler_pow_mul_four_mod_four 2 1 (by decide) (by decide))
+    (map_qEulerProduct_pow_mul_four_zmod_four 1 2 (by decide)).trans
+      (map_qEulerProduct_pow_mul_four_zmod_four 2 1 (by decide))
   -- The square of the integral generating-function equation, reduced modulo four.
   have hg := congrArg (fun F => (red F) ^ 2) oddDesignatedSummandsCount_generatingFunction
   simp only [map_mul, map_pow, mul_pow] at hg
@@ -131,7 +122,7 @@ public theorem oddDesignatedSummandsCount_four_mul_mod_four (n : ℕ) :
   have hFourth : 𝔉 6 ^ 2 * G ^ 4 = 𝔉 2 ^ 6 := by
     have hh := congrArg (fun F : S₄ => F ^ 2) hEven
     simp only [mul_pow, ← pow_mul, Nat.reduceMul, h₃] at hh
-    exact hh.trans (euler_pow_mul_four_mod_four 1 3 (by decide) (by decide))
+    exact hh.trans (map_qEulerProduct_pow_mul_four_zmod_four 1 3 (by decide))
   have hunitSix : IsUnit (𝔉 6 ^ 2) := by
     rw [PowerSeries.isUnit_iff_constantCoeff]
     simp (disch := decide) [constantCoeff_euler_mod_four]
@@ -156,7 +147,7 @@ public theorem oddDesignatedSummandsCount_four_mul_mod_four (n : ℕ) :
       _ = _ := by
         simp only [map_add, map_mul, map_pow, expand_X, map_ofNat, hexpand,
           Nat.reduceAdd, Nat.reduceMul]
-        rw [← euler_pow_mul_four_mod_four 12 1 (by decide) (by decide)]
+        rw [← map_qEulerProduct_pow_mul_four_zmod_four 12 1 (by decide)]
         ring
   have hcoeff : coeff (4 * n) G = coeff n G := calc
     _ = coeff (2 * n) (G ^ 2) := by
