@@ -15,15 +15,6 @@ where $g_{ij}(\alpha_i, c) = \int_{\{\alpha_{-i}:\ \alpha_{i'} > \alpha_ic_{ij}/
 
 - [Quantitative trade model (Arkolakis–Costinot–Rodríguez-Clare)](quantitative-trade-model.md)
 
-## Expansion
-
-This page becomes ready once:
-
-- a page is available for the integral with respect to an image measure with a density, $\int_\Omega F(\alpha_{\cdot j}(\omega))\,d\omega = \bar N\int F(\alpha)g_j(\alpha)\,d\alpha$ for measurable $F \ge 0$ (proof prerequisite);
-- a page is available for Tonelli's theorem on $(0, \infty) \times (0, \infty)^{n-1}$, to write the integral over the set where $i$ is the lowest-cost source as an iterated integral (proof prerequisite).
-
-Neither is located in the scopes checked (census v3 main references and Public's packet 1435092595278743). Given them, the proof is the source's: by (S), goods split into the sets $\Omega_{ij}$ where $i$ is the strict lowest-cost source; on $\Omega_{ij}$, $p_j(\omega)^{1-\sigma} = (c_{ij}\alpha_{ij}(\omega))^{1-\sigma}$; integrate over each set, and $\lambda_{ij}$ is its share of the sum.
-
 ## Sources
 
 - C. Arkolakis, A. Costinot and A. Rodríguez-Clare, "New trade models, same old gains?", *American Economic Review* 102(1):94–130, 2012, <https://doi.org/10.1257/aer.102.1.94>: Appendix A, (A1)–(A8) and Lemma 1, pp. 119–120. The source uses complete specialization under R3 from Section II.B; this page states it as the labeled hypothesis (S). Read in the published version.
