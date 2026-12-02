@@ -12,14 +12,6 @@ $$
 \mathbb E^{\sigma[i/\sigma'_i]}(\phi_i\mid s_0)\le\mathbb E^{\sigma}(\phi_i\mid s_0).
 $$
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 The model with invisible actions is more general than the one with visible actions. Nash equilibria need not exist with terminal rewards: a two-player zero-sum gadget has almost-optimal but no optimal strategies. With safety objectives for every player an equilibrium always exists.
