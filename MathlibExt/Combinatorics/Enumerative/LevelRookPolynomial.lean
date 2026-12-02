@@ -41,17 +41,7 @@ def levelRookOccupiedPolynomial (m : ℕ) (b : List ℕ) (l : ℕ) (x : ℤ) : �
 private theorem cell_lt {b : List ℕ} {F : Finset (ℕ × ℕ)}
     (hF : F ∈ filePlacements b) {c : ℕ × ℕ} (hc : c ∈ F) :
     c.1 < b.length ∧ c.2 < b.getD c.1 0 := by
-  have hcB := mem_powerset.mp (mem_filter.mp hF).1 hc
-  simp only [ferrersBoardCells, mem_filter, mem_product, mem_range] at hcB
-  exact ⟨hcB.1.1, hcB.2⟩
-
-private theorem card_le_columns {m : ℕ} {b : List ℕ} {F : Finset (ℕ × ℕ)}
-    (hF : F ∈ levelRookPlacements m b) : F.card ≤ b.length := by
-  have hfile := (mem_filter.mp hF).1
-  have hc := (mem_filter.mp hfile).2
-  rw [← hc, ← card_range b.length]
-  apply card_le_card
-  exact image_subset_iff.mpr fun c hc => mem_range.mpr (cell_lt hfile hc).1
+  exact mem_ferrersBoardCells.mp (mem_powerset.mp (mem_filter.mp hF).1 hc)
 
 /-- Grouping placements by cardinality gives the usual rook-number formula. -/
 theorem levelRookPolynomial_eq_sum (m : ℕ) (b : List ℕ) (x : ℤ) :
@@ -59,8 +49,10 @@ theorem levelRookPolynomial_eq_sum (m : ℕ) (b : List ℕ) (x : ℤ) :
       ∑ k ∈ range (b.length + 1),
         (levelRookNumber m b k : ℤ) * mFallingFactorial x (b.length - k) m := by
   unfold levelRookPolynomial levelRookNumber
-  rw [← sum_fiberwise_of_maps_to (g := Finset.card) (t := range (b.length + 1))
-    (fun F hF => mem_range.mpr (Nat.lt_succ_of_le (card_le_columns hF)))
+  rw [← sum_fiberwise_of_maps_to (s := levelRookPlacements m b)
+    (g := Finset.card) (t := range (b.length + 1))
+    (fun F hF => mem_range.mpr (Nat.lt_succ_of_le
+      (filePlacement_card_le_length (mem_filter.mp hF).1)))
     (fun F => mFallingFactorial x (b.length - F.card) m)]
   apply sum_congr rfl
   intro k hk
@@ -69,10 +61,6 @@ theorem levelRookPolynomial_eq_sum (m : ℕ) (b : List ℕ) (x : ℤ) :
         mFallingFactorial x (b.length - k) m :=
       sum_congr rfl fun F hF => by rw [(mem_filter.mp hF).2]
     _ = _ := by simp
-
-private theorem falling_succ (x : ℤ) (k m : ℕ) :
-    mFallingFactorial x (k + 1) m = mFallingFactorial x k m * (x - m * k) :=
-  prod_range_succ _ _
 
 private theorem extension_sum (m : ℕ) (hm : 0 < m) (b : List ℕ) (h : ℕ)
     (hmax : ∀ a ∈ b, a ≤ h) (F : Finset (ℕ × ℕ)) (hF : F ∈ levelRookPlacements m b)
@@ -90,17 +78,20 @@ private theorem extension_sum (m : ℕ) (hm : 0 < m) (b : List ℕ) (h : ℕ)
     rw [b.getD_eq_getElem _ hi] at hr
     exact hr.trans_le (hmax _ (List.getElem_mem hi))
   have hinj := card_image_iff.mp (mem_filter.mp hF).2
-  have hk := card_le_columns hF
+  have hk := filePlacement_card_le_length hfile
   simp only [card_insert_of_notMem (hnew _), Nat.add_sub_add_right, sum_const, nsmul_eq_mul]
   rw [levelRookAvailableRows_card m hm F h hinj hrows,
     show b.length + 1 - F.card = b.length - F.card + 1 by omega,
-    falling_succ, Nat.cast_sub hk]
+    mFallingFactorial_succ, Nat.cast_sub hk]
   ring
 
-/-- Let `m > 0`, let `B` have `n` columns, and let `h` be at least every height in `B`.
-Write `P_B(x)` for the m-level rook polynomial and `Q_B(x)` for its contribution from
-placements occupying level `h / m`. Appending a column of height `h` gives the polynomial
-`(x + h - m * n) * P_B(x) + (m - h % m) * Q_B(x)`. -/
+/-- Let $m > 0$ and let $B$ have $n$ columns, each of height at most $h$.
+Write $P_B(x)$ for the $m$-level rook polynomial at the integer $x$ and $Q_B(x)$ for the
+contribution from placements occupying level $\lfloor h/m \rfloor$. Appending a column of
+height $h$ gives
+$$
+P_{B+h}(x) = (x + h - mn) P_B(x) + (m - h \bmod m) Q_B(x).
+$$ -/
 theorem levelRookPolynomial_append (m : ℕ) (hm : 0 < m) (b : List ℕ) (h : ℕ)
     (hmax : ∀ a ∈ b, a ≤ h) (x : ℤ) :
     levelRookPolynomial m (b ++ [h]) x =
@@ -163,11 +154,13 @@ private theorem occupied_extension_sum (m : ℕ) (hm : 0 < m) (b : List ℕ) (h 
     rw [← sum_filter, sum_const, nsmul_eq_mul, levelRookAvailableRows_top_card m hm F h,
       ite_eq_right hc]
 
-/-- Let `m > 0`, let `B` have `n` columns, and let `h` be at least every height in `B`.
-Put `q = h / m` (the quotient) and `r = h % m` (the remainder). Write `P_B(x)` for the
-m-level rook polynomial and `Q_B(x)` for its contribution from placements occupying level `q`.
-After appending a column of height `h`, the contribution from placements occupying level `q` is
-`r * P_B(x) + (x + m * q - m * n + m - r) * Q_B(x)`. -/
+/-- Let $m > 0$ and let $B$ have $n$ columns, each of height at most $h$. Write
+$q = \lfloor h/m \rfloor$ and $r = h \bmod m$. Let $P_B(x)$ be the $m$-level rook polynomial
+at the integer $x$ and $Q_B(x)$ its contribution from placements occupying level $q$.
+After appending a column of height $h$, the contribution from placements occupying level $q$ is
+$$
+Q_{B+h}(x) = r P_B(x) + (x + mq - mn + m - r) Q_B(x).
+$$ -/
 theorem levelRookOccupiedPolynomial_append (m : ℕ) (hm : 0 < m) (b : List ℕ) (h : ℕ)
     (hmax : ∀ a ∈ b, a ≤ h) (x : ℤ) :
     levelRookOccupiedPolynomial m (b ++ [h]) (h / m) x =

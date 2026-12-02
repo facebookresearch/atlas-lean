@@ -29,13 +29,6 @@ namespace MetaMathlibExt
 
 open Finset
 
-private theorem mem_cells {b : List ℕ} {c : ℕ × ℕ} :
-    c ∈ ferrersBoardCells b ↔ c.1 < b.length ∧ c.2 < b.getD c.1 0 := by
-  simp only [ferrersBoardCells, mem_filter, mem_product, mem_range]
-  refine ⟨fun h => ⟨h.1.1, h.2⟩, fun ⟨hi, hr⟩ => ⟨⟨hi, hr.trans_le ?_⟩, hr⟩⟩
-  rw [b.getD_eq_getElem _ hi]
-  exact List.le_sum_of_mem (List.getElem_mem hi)
-
 /-- The number of cells cannot increase when moving up one level. Shifting
 each cell down by `m` rows gives an injection into the preceding level. -/
 theorem ferrers_level_card_succ_le (m : ℕ) (hm : 0 < m) (b : List ℕ) (l : ℕ) :
@@ -50,10 +43,10 @@ theorem ferrers_level_card_succ_le (m : ℕ) (hm : 0 < m) (b : List ℕ) (l : �
   apply card_le_card_of_injOn down
   · intro c hc
     obtain ⟨hboard, hlevel⟩ := mem_filter.mp hc
-    obtain ⟨hi, hr⟩ := mem_cells.mp hboard
+    obtain ⟨hi, hr⟩ := mem_ferrersBoardCells.mp hboard
     have hd := Nat.div_eq_sub_div hm (row_ge hc)
     apply mem_filter.mpr
-    refine ⟨mem_cells.mpr ⟨hi, (Nat.sub_le _ _).trans_lt hr⟩, ?_⟩
+    refine ⟨mem_ferrersBoardCells.mpr ⟨hi, (Nat.sub_le _ _).trans_lt hr⟩, ?_⟩
     change (c.2 - m) / m = l
     omega
   · intro c hc d hd he
@@ -72,7 +65,7 @@ level-number factorization. -/
 theorem ferrers_cell_level_lt (m : ℕ) (hm : 0 < m) (b : List ℕ) (n : ℕ)
     (hbn : ∀ h ∈ b, h ≤ m * n) {c : ℕ × ℕ} (hc : c ∈ ferrersBoardCells b) :
     c.2 / m < n := by
-  obtain ⟨hi, hr⟩ := mem_cells.mp hc
+  obtain ⟨hi, hr⟩ := mem_ferrersBoardCells.mp hc
   have hh : b.getD c.1 0 ≤ m * n := by
     rw [b.getD_eq_getElem _ hi]
     exact hbn _ (List.getElem_mem hi)

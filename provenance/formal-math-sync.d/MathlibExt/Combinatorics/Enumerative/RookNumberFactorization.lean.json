@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/RookNumberFactorization.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0d4f6e6e99fdc3e8cea1996cbf9600ad8a65481afa2dab96e509eb4c76040a29", "rationale": "Prove the Goldman–Joichi–White factorization of rook numbers (rookNumber_factorization) from weightedFileNumber_factorization at m = 1, preserving the statement and docstring. Also: Expose the existing m = 1 weighted-file equality for the singleton-board proof."}
-  ]
-}

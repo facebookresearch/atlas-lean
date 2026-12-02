@@ -67,8 +67,7 @@ private theorem weight_one (F : Finset (ℕ × ℕ)) :
     refine prod_eq_zero (i := a.2) (mem_image_of_mem _ ha) ?_
     simp only [show ¬ (F.filter fun c => c.2 = a.2).card ≤ 1 by omega, ↓reduceIte]
 
-/-- At `m = 1`, weighted file numbers are the ordinary rook numbers. -/
-public theorem weightedFileNumber_one (b : List ℕ) (k : ℕ) :
+private theorem weightedFileNumber_one (b : List ℕ) (k : ℕ) :
     weightedFileNumber 1 b k = levelRookNumber 1 b k := by
   unfold weightedFileNumber levelRookNumber levelRookPlacements
   simp_rw [weight_one]

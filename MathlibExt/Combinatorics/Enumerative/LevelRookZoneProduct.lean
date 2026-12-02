@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Combinatorics.Enumerative.WeightedFilePlacements
 import Mathlib.Data.List.GetD
+import Mathlib.Data.List.Pairwise
 import Mathlib.Algebra.BigOperators.Ring.Finset
 
 /-!
@@ -70,12 +71,13 @@ theorem levelRookZoneProduct_eq_prefix (m : ℕ) (b : List ℕ) (x : ℤ)
   simpa only [show b.length - 1 + 1 = b.length by omega,
     levelRookZoneProduct, levelRookZonePrefix] using hh
 
-private theorem height_mono {b : List ℕ} (hb : b.Pairwise (· ≤ ·)) {i j : ℕ}
+/-- In a weakly increasing board, the height at column `i` is at most the height at column
+`j` whenever `i ≤ j < b.length`. -/
+theorem ferrersColumnHeight_mono {b : List ℕ} (hb : b.Pairwise (· ≤ ·)) {i j : ℕ}
     (hij : i ≤ j) (hj : j < b.length) : b.getD i 0 ≤ b.getD j 0 := by
-  rcases hij.eq_or_lt with rfl | hlt
-  · rfl
-  · rw [b.getD_eq_getElem _ (hlt.trans hj), b.getD_eq_getElem _ hj]
-    exact List.pairwise_iff_getElem.mp hb _ _ _ _ hlt
+  have hi := hij.trans_lt hj
+  rw [b.getD_eq_getElem _ hi, b.getD_eq_getElem _ hj]
+  exact hb.rel_get_of_le (a := ⟨i, hi⟩) (b := ⟨j, hj⟩) hij
 
 private theorem earlier_factor_append (m : ℕ) (b : List ℕ) (h : ℕ) (x : ℤ)
     (hb : b.Pairwise (· ≤ ·)) (hfloor : b.getD (b.length - 1) 0 / m ≤ h / m)
@@ -90,9 +92,9 @@ private theorem earlier_factor_append (m : ℕ) (b : List ℕ) (h : ℕ) (x : �
     show ¬i + 1 = b.length by omega, show ¬i + 1 = b.length + 1 by omega, false_or]
   by_cases hend : b.getD (i + 1) 0 / m ≠ b.getD i 0 / m
   · have hlo : b.getD i 0 / m < h / m := by
-      have h1 := Nat.div_le_div_right (c := m) (height_mono hb (i := i) (j := i + 1)
+      have h1 := Nat.div_le_div_right (c := m) (ferrersColumnHeight_mono hb (i := i) (j := i + 1)
         (by omega) hi)
-      have h2 := Nat.div_le_div_right (c := m) (height_mono hb (i := i + 1)
+      have h2 := Nat.div_le_div_right (c := m) (ferrersColumnHeight_mono hb (i := i + 1)
         (j := b.length - 1) (by omega) (by omega))
       omega
     simp only [ite_eq_left hend]

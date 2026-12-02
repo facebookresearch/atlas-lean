@@ -34,10 +34,12 @@ namespace MetaMathlibExt
 
 open Finset
 
-/-- Let `m > 0` and let the Ferrers board have `n` weakly increasing column heights `b_i`,
-each at most `m * n`. Put `c_i = b_i / m` using integer division. Let `a_l` count the
-columns with `c_i ≤ l` and let `r_l` be the sum of `b_i % m` over the columns with `c_i = l`.
-The zone product equals the product of `x - m * (a_l - l - 1) + r_l` over `0 ≤ l < n`. -/
+/-- Let $m > 0$ and let the Ferrers board have $n$ weakly increasing heights $b_i \le mn$.
+Write $c_i = \lfloor b_i/m \rfloor$, $a_l = \#\{i < n : c_i \le l\}$, and
+$r_l = \sum_{i<n,\,c_i=l} (b_i \bmod m)$. For each integer $x$ the zone product equals
+$$
+\prod_{0 \le l < n} \bigl(x - m(a_l - l - 1) + r_l\bigr).
+$$ -/
 theorem levelRookZoneProduct_eq_levelProduct (m : ℕ) (hm : 0 < m) (b : List ℕ)
     (hb : b.Pairwise (· ≤ ·)) (hbn : ∀ h ∈ b, h ≤ m * b.length) (x : ℤ) :
     levelRookZoneProduct m b x =
@@ -55,11 +57,7 @@ theorem levelRookZoneProduct_eq_levelProduct (m : ℕ) (hm : 0 < m) (b : List �
     exact hbn _ (List.getElem_mem hi)
   have hc : ∀ i j, i ≤ j → j < n → c i ≤ c j := by
     intro i j hij hj
-    dsimp only [c]
-    rcases hij.eq_or_lt with rfl | hlt
-    · rfl
-    · rw [b.getD_eq_getElem _ (hlt.trans hj), b.getD_eq_getElem _ hj]
-      exact Nat.div_le_div_right (List.pairwise_iff_getElem.mp hb _ _ _ _ hlt)
+    exact Nat.div_le_div_right (ferrersColumnHeight_mono hb hij hj)
   have hbound : ∀ i < n, c i ≤ n := by
     intro i hi
     exact (Nat.div_le_div_right (c := m) (hheight i hi)).trans_eq

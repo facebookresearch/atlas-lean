@@ -42,7 +42,7 @@ open scoped ENNReal
 namespace MathlibExt.Probability.Statistics.WilcoxonSignOrbit
 
 /-- **Signed-rank statistic.** The statistic `W⁺`, the sum over the positive `x_i` of the rank
-`sampleRank (fun j => |x_j|) i = 1 + #{j | |x_j| < |x_i|}` of `|x_i|`. -/
+`sampleRank (fun j => |x j|) i = 1 + #{j | |x_j| < |x_i|}` of `|x_i|`. -/
 noncomputable def signedRankStatistic {n : ℕ} (x : Fin n → ℝ) : ℕ :=
   ∑ i ∈ Finset.univ.filter (fun i => 0 < x i), sampleRank (fun j => |x j|) i
 
