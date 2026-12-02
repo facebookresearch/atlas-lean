@@ -52,11 +52,11 @@ private lemma twice_injective : Function.Injective twice.hom := by
 
 private def degreeTwo : K ⟶ K where
   f i := if i = 2 then twice else 0
-  comm' _ _ _ := by simp [K_d]
+  comm' _ _ _ := by simp [CochainComplex.of.d]
 
 private def positiveDegrees : K ⟶ K where
   f i := if i = 0 then 0 else twice
-  comm' _ _ _ := by simp [K_d]
+  comm' _ _ _ := by simp [CochainComplex.of.d]
 
 private def S (n : ℕ) : CochainComplex MC ℕ := (HomologicalComplex.single MC c n).obj Z
 private def singleIso (n : ℕ) : (S n).X n ≅ Z := HomologicalComplex.singleObjXSelf c n Z
@@ -66,7 +66,7 @@ private lemma S_d (n i j : ℕ) : (S n).d i j = 0 :=
 
 private def generatorMap (n : ℕ) : S n ⟶ K where
   f i := if h : i = n then eqToHom (congrArg (S n).X h) ≫ (singleIso n).hom else 0
-  comm' i j _ := by simp [S_d, K_d]
+  comm' i j _ := by simp [S_d, CochainComplex.of.d]
 
 private lemma generatorMap_self (n : ℕ) : (generatorMap n).f n = (singleIso n).hom := by
   simp [generatorMap]
@@ -75,9 +75,7 @@ private def singleCycleLift (n : ℕ) : Z ⟶ (S n).cycles n :=
   (S n).liftCycles (singleIso n).inv (c.next n) rfl (by simp [S_d])
 
 private def cycleLift (n : ℕ) : Z ⟶ K.cycles n :=
-  K.liftCycles (𝟙 Z) (c.next n) rfl (by
-    simpa only [K_d] using
-      (CategoryTheory.Limits.comp_zero (f := 𝟙 Z) : (𝟙 Z) ≫ (0 : Z ⟶ Z) = 0))
+  K.liftCycles (𝟙 Z) (c.next n) rfl (by simp [CochainComplex.of.d])
 
 private def singleClass (n : ℕ) (r : ℤ) : (S n).homology n :=
   ((singleCycleLift n) ≫ (S n).homologyπ n).hom r
@@ -93,9 +91,7 @@ private lemma singleCycleLift_i (n : ℕ) :
   simp only [singleCycleLift, HomologicalComplex.liftCycles_i]
 
 private lemma cycleLift_i (n : ℕ) : cycleLift n ≫ K.iCycles n = 𝟙 Z := by
-  exact K.liftCycles_i (𝟙 Z) (c.next n) rfl (by
-    simpa only [K_d] using
-      (CategoryTheory.Limits.comp_zero (f := 𝟙 Z) : (𝟙 Z) ≫ (0 : Z ⟶ Z) = 0))
+  exact K.liftCycles_i (𝟙 Z) (c.next n) rfl (by simp [CochainComplex.of.d])
 
 private lemma homologyπ_decoder (n : ℕ) : K.homologyπ n ≫ decoder n = K.iCycles n := by
   have h := K.isoHomologyπ_hom_inv_id (c.prev n) n rfl (K_d _ _)
@@ -352,14 +348,13 @@ example : (comparison.inv.f 0).hom (3 : ℤ) = (-3 : ℤ) ∧
   constructor
   · exact (ConcreteCategory.congr_hom comparison_inv_zero (3 : ℤ)).trans
       (show (inSecond ≫ ambientBaseIso.inv ≫ first).hom (3 : ℤ) = (-3 : ℤ) from rfl)
-  · have hcomp : (comparison.hom ≫ comparison.inv).f 0 =
-        (inFirst ≫ ambientBaseIso.hom ≫ second) ≫
-          (inSecond ≫ ambientBaseIso.inv ≫ first) :=
-      (HomologicalComplex.comp_f comparison.hom comparison.inv 0).trans
-        (congrArg₂ (fun (f g : summand.X 0 ⟶ summand.X 0) => f ≫ g)
-          comparison_hom_zero comparison_inv_zero)
-    exact (ConcreteCategory.congr_hom hcomp (3 : ℤ)).trans
-      (show ((inFirst ≫ ambientBaseIso.hom ≫ second) ≫
-        (inSecond ≫ ambientBaseIso.inv ≫ first)).hom (3 : ℤ) = (3 : ℤ) from rfl)
+  · have hf : (comparison.hom.f 0).hom (3 : ℤ) = (-3 : ℤ) :=
+      (congrArg (fun m : Z ⟶ Z => m.hom (3 : ℤ)) comparison_hom_zero).trans
+        (show (inFirst ≫ ambientBaseIso.hom ≫ second).hom (3 : ℤ) = (-3 : ℤ) from rfl)
+    have hg : (comparison.inv.f 0).hom (-3 : ℤ) = (3 : ℤ) :=
+      (congrArg (fun m : Z ⟶ Z => m.hom (-3 : ℤ)) comparison_inv_zero).trans
+        (show (inSecond ≫ ambientBaseIso.inv ≫ first).hom (-3 : ℤ) = (3 : ℤ) from rfl)
+    change (comparison.inv.f 0).hom ((comparison.hom.f 0).hom (3 : ℤ)) = (3 : ℤ)
+    exact (congrArg (comparison.inv.f 0).hom hf).trans hg
 
 end MathlibExtTest.SplitImageComparison

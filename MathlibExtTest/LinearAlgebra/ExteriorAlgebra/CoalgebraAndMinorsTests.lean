@@ -280,7 +280,7 @@ private lemma diagonal23_minorIdeal :
   apply le_antisymm
   · rw [Ideal.span_le]
     rintro _ ⟨⟨sr, sc⟩, rfl⟩
-    exact (diagonal23_minor sr sc).symm ▸ Ideal.subset_span (Set.mem_singleton (6 : ℤ))
+    exact Ideal.subset_span (Set.mem_singleton_iff.mpr (diagonal23_minor sr sc))
   · rw [Ideal.span_le]
     intro a ha
     rcases Set.mem_singleton_iff.mp ha with rfl
