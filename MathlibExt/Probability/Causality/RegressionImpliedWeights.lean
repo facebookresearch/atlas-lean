@@ -50,13 +50,14 @@ that sum to one in each group and depend on the treatment indicators and the cov
   uniform exactly when `X̄_t = X̄_c`; they are the MRI weights at `x*`; and they may be negative.
 
 Most parts need only nonempty groups and an invertible `S_t + S_c`, which holds as soon as `S_t`
-is invertible (`isUnit_covariateScatter_add`): the unique fit (`existsUnique_isMin_uriRSS`), its
-coefficient (`coef_eq_of_isMin_uriRSS`), the sums (`sum_uriWeight_of_mem`,
-`sum_uriWeight_of_compl`), uniformity (`uriWeight_uniform_iff`), and the balance of both groups'
-weighted covariate sums at `x*` (`sum_uriWeight_smul_of_mem_eq_uriProfile`,
-`sum_uriWeight_smul_of_compl_eq_uriProfile`). The identity with the MRI weights
-(`uriWeight_eq_mriWeight_uriProfile`) uses the invertibility of `S_t` and of `S_c`, and
-`exists_uriWeight_neg` gives four units with one covariate for which a weight is negative.
+is invertible (`isUnit_covariateScatter_add`): the unique fit
+(`existsUnique_forall_uriRSS_le`), its coefficient (`coef_eq_of_forall_uriRSS_le`), the sums
+(`sum_uriWeight_of_mem`, `sum_uriWeight_of_compl`), uniformity (`uriWeight_uniform_iff`), and
+the balance of both groups' weighted covariate sums at `x*`
+(`sum_uriWeight_smul_of_mem_eq_uriProfile`, `sum_uriWeight_smul_of_compl_eq_uriProfile`). The
+identity with the MRI weights (`uriWeight_eq_mriWeight_uriProfile`) uses the invertibility of
+`S_t` and of `S_c`, and `exists_uriWeight_neg` gives four units with one covariate for which a
+weight is negative.
 
 The proof: the within-group slope `(S_t + S_c)⁻¹ * ∑ᵢ Y i * (X i - X̄_{g(i)})`, `g(i)` the group of
 `i`, with group intercepts solves the normal equations, so it minimizes the residual sum of
@@ -619,7 +620,7 @@ private theorem coef_eq_of_normal (hS : S.Nonempty) (hSc : Sᶜ.Nonempty)
   linarith
 
 -- With both groups nonempty and `S_t + S_c` invertible, the least squares fit is unique.
-theorem existsUnique_isMin_uriRSS (hS : S.Nonempty) (hSc : Sᶜ.Nonempty)
+theorem existsUnique_forall_uriRSS_le (hS : S.Nonempty) (hSc : Sᶜ.Nonempty)
     (hA : IsUnit (covariateScatter S X + covariateScatter Sᶜ X)) (Y : ι → ℝ) :
     ∃! θ : ℝ × (κ → ℝ) × ℝ, ∀ θ', uriRSS S X Y θ ≤ uriRSS S X Y θ' := by
   obtain ⟨h1, h2, h3⟩ := normal_fitCoef X hS hSc hA Y
@@ -638,12 +639,12 @@ theorem existsUnique_isMin_uriRSS (hS : S.Nonempty) (hSc : Sᶜ.Nonempty)
 
 -- Under the same hypotheses, the coefficient of `Z` in the least squares fit is the weighted
 -- difference of the group outcomes.
-theorem coef_eq_of_isMin_uriRSS (hS : S.Nonempty) (hSc : Sᶜ.Nonempty)
+theorem coef_eq_of_forall_uriRSS_le (hS : S.Nonempty) (hSc : Sᶜ.Nonempty)
     (hA : IsUnit (covariateScatter S X + covariateScatter Sᶜ X)) (Y : ι → ℝ)
     {θ : ℝ × (κ → ℝ) × ℝ} (hθ : ∀ θ', uriRSS S X Y θ ≤ uriRSS S X Y θ') :
     θ.2.2 = ∑ i ∈ S, uriWeight S X i * Y i - ∑ i ∈ Sᶜ, uriWeight S X i * Y i := by
   obtain ⟨h1, h2, h3⟩ := normal_fitCoef X hS hSc hA Y
-  have hfit : θ = fitCoef S X Y := (existsUnique_isMin_uriRSS X hS hSc hA Y).unique hθ
+  have hfit : θ = fitCoef S X Y := (existsUnique_forall_uriRSS_le X hS hSc hA Y).unique hθ
     fun θ' => by
       rw [uriRSS_eq_add_of_normal X Y _ θ' h1 h2 h3]
       exact le_add_of_nonneg_right (sum_nonneg fun i _ => sq_nonneg _)
@@ -741,8 +742,8 @@ theorem uniregression_implied_weights (S : Finset ι) (X : ι → κ → ℝ) (h
       IsUnit (covariateScatter S' X') ∧ IsUnit (covariateScatter S'ᶜ X') ∧
       ∃ i, uriWeight S' X' i < 0 := by
   have hA := isUnit_covariateScatter_add X Sᶜ ht
-  exact ⟨existsUnique_isMin_uriRSS X hS hSc hA,
-    fun Y _ hθ => coef_eq_of_isMin_uriRSS X hS hSc hA Y hθ, sum_uriWeight_of_mem X hS hSc,
+  exact ⟨existsUnique_forall_uriRSS_le X hS hSc hA,
+    fun Y _ hθ => coef_eq_of_forall_uriRSS_le X hS hSc hA Y hθ, sum_uriWeight_of_mem X hS hSc,
     sum_uriWeight_of_compl X hS hSc, uriWeight_uniform_iff X hS hSc hA,
     uriWeight_eq_mriWeight_uriProfile X hS hSc ht hc, exists_uriWeight_neg⟩
 
