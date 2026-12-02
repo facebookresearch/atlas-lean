@@ -1157,7 +1157,6 @@ Topics added since this subject's fields were last revised.
 - [Drinfeld Basis Torsion](drinfeld-basis-torsion/README.md)
 - [Torsion Cardinality](smul-some-eq-zero-iff.md)
 - [Supersingular Inertia](supersingular-inertia/README.md)
-- [Canonical Polarization Data](canonical-polarization-data/README.md)
 - [Modular Model Conductor](modular-model-conductor/README.md)
 - [Semistable Model](semistable-model/README.md)
 - [QMIsogeny](qmisogeny/README.md)
