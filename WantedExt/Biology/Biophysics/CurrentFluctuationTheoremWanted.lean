@@ -48,8 +48,6 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
-public import Mathlib.Analysis.SpecialFunctions.Log.Basic
-public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Data.EReal.Operations
 public import MathlibExt.Probability.LegendreTransform
 public import Domains.Biology.Biophysics.CurrentFluctuationTheorem
@@ -58,7 +56,7 @@ public import Domains.Biology.Biophysics.CurrentFluctuationTheorem
 
 namespace WantedExt.Biology.Biophysics.CurrentFluctuationTheoremWanted
 
-open Filter Topology MathlibExt.Probability.LegendreTransform
+open MathlibExt.Probability.LegendreTransform
 open scoped InnerProductSpace
 
 variable {Ω ι : Type*} [Fintype Ω] [DecidableEq Ω] [Fintype ι]

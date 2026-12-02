@@ -7,14 +7,13 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Mathlib.Analysis.Normed.Algebra.Exponential
+public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
-public import MathlibExt.Probability.LegendreTransform
 import Mathlib.LinearAlgebra.Matrix.Irreducible.Defs
 import Mathlib.Analysis.Matrix.GelfandRadius
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 
 
 /-!
@@ -24,18 +23,16 @@ Definitions of a Schnakenberg network, its standing assumptions, its cycle affin
 current generating function, together with common convergence and affinity-reflected symmetry.
 
 Sources: D. Andrieux and P. Gaspard, "Fluctuation theorem for currents and Schnakenberg network
-theory", Journal of Statistical Physics 127 (2007) 107–131, arXiv:cond-mat/0512254; equation numbers
-are those of the arXiv version (v3): equations (39), (72) and (73); J. Schnakenberg, "Network
-theory of microscopic and macroscopic behavior of master equation systems", Reviews of Modern
-Physics 48 (1976) 571–585.
+theory", Journal of Statistical Physics 127 (2007) 107–131, equation (39) of the arXiv version
+(cond-mat/0512254v3); J. Schnakenberg, "Network theory of microscopic and macroscopic behavior of
+master equation systems", Reviews of Modern Physics 48 (1976) 571–585.
 -/
 
 @[expose] public section
 
 namespace WantedExt.Biology.Biophysics.CurrentFluctuationTheoremWanted
 
-open Filter Topology MathlibExt.Probability.LegendreTransform
-open scoped InnerProductSpace
+open Filter Topology
 
 variable {Ω ι : Type*} [Fintype Ω] [DecidableEq Ω] [Fintype ι]
 

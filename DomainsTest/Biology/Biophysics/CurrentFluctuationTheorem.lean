@@ -17,10 +17,9 @@ A three-state network with a genuine chord and unequal forward and reverse rates
 common convergence and affinity-reflected symmetry across different initial states.
 
 Sources: D. Andrieux and P. Gaspard, "Fluctuation theorem for currents and Schnakenberg network
-theory", Journal of Statistical Physics 127 (2007) 107–131, arXiv:cond-mat/0512254; equation numbers
-are those of the arXiv version (v3): equations (39), (72) and (73); J. Schnakenberg, "Network
-theory of microscopic and macroscopic behavior of master equation systems", Reviews of Modern
-Physics 48 (1976) 571–585.
+theory", Journal of Statistical Physics 127 (2007) 107–131, equation (39) of the arXiv version
+(cond-mat/0512254v3); J. Schnakenberg, "Network theory of microscopic and macroscopic behavior of
+master equation systems", Reviews of Modern Physics 48 (1976) 571–585.
 -/
 
 namespace DomainsTest.Biology.Biophysics.CurrentFluctuationTheorem
@@ -62,7 +61,8 @@ private theorem triangle_all_states (lam : Unit → ℝ) :
       Tendsto (fun t : ℝ => -(1 / t) * Real.log (triangle.genFun lam t 0)) atTop (𝓝 q) ∧
       Tendsto (fun t : ℝ => -(1 / t) * Real.log (triangle.genFun lam t 1)) atTop (𝓝 q) ∧
       Tendsto (fun t : ℝ => -(1 / t) * Real.log (triangle.genFun lam t 2)) atTop (𝓝 q) ∧
-      triangle.Q 0 lam = triangle.Q 2 (fun l => triangle.affinity triangle_valid.isTree l - lam l) := by
+      triangle.Q 0 lam =
+        triangle.Q 2 (fun l => triangle.affinity triangle_valid.isTree l - lam l) := by
   obtain ⟨hconv, hsymm⟩ := Q_symm triangle triangle_valid lam
   obtain ⟨q, hq⟩ := hconv
   refine ⟨q, hq 0, hq 1, hq 2, ?_⟩
