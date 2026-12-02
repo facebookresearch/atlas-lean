@@ -31,6 +31,21 @@ example : bridge.walkBoundary 1 = some [1, 0] := rfl
 example : bridge.walkFace 0 = some [[0, 1]] := rfl
 example : bridge.ReachesOnBoundary 0 1 := ⟨1, rfl⟩
 
+-- A bridge's out-and-back walk has zero signed area, so it cannot be an outer boundary.
+private def bridgeWithOuter : DoublyConnectedEdgeList ℝ 2 2 1 :=
+  { bridge with faces := #v[⟨some 0, []⟩] }
+
+private theorem bridgeWithOuter_not_facesRealized : ¬ bridgeWithOuter.FacesRealized := by
+  rintro ⟨_, _, _, _, _, _, faces⟩
+  obtain ⟨es, walk, area⟩ := (faces 0).2.1 0 rfl
+  have hw : bridgeWithOuter.walkBoundary 0 = some [0, 1] := rfl
+  have hes := Option.some.inj (hw.symm.trans walk)
+  rw [← hes] at area
+  norm_num [signedAreaTwice, bridgeWithOuter, bridge, startPoint, endPoint, destination,
+    origin, twin, cross] at area
+
+example : ¬ bridgeWithOuter.IsValid := fun h => bridgeWithOuter_not_facesRealized h.2.2.2
+
 example : bridge.IsCombinatorial where
   twin_involutive := by intro e; fin_cases e <;> rfl
   twin_ne := by intro e; fin_cases e <;> decide +kernel
