@@ -70,8 +70,6 @@ public import Domains.Biology.ComputationalBiology.NoCommonMechanismParsimonyIsG
 
 namespace WantedExt.Biology.ComputationalBiology.NoCommonMechanismParsimonyWanted
 
-attribute [instance] UnrootedPhyloTree.fintype UnrootedPhyloTree.decRel
-
 section Model
 
 variable {X S V : Type} [Fintype S] [Fintype V] (G : SimpleGraph V) (ℓ : X → V)
