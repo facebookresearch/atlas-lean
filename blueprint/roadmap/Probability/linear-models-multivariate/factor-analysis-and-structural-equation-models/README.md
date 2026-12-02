@@ -2,6 +2,7 @@
 
 - [Recursive structural equation models](structural-equation/README.md)
 - [The one-factor model](the-one-factor-model/README.md)
+- [Approximate factor models and the number of factors](approximate-factor-models-and-the-number-of-factors/README.md)
 - [Factor-model reparametrization and group invariance](factor-model-reparametrization-and-group-invarian/README.md)
 - [Marginal success probability of a binary item](item-success-marginal.md)
 - [The marginal success probability is a latent average](item-success-marginal-eq-sum.md)
