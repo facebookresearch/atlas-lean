@@ -8,8 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Algebra.Order.Floor.Div
 public import Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
-import Mathlib.Algebra.Order.Floor.Div
 import Mathlib.RingTheory.Polynomial.Cyclotomic.Expand
 import Mathlib.RingTheory.Polynomial.Cyclotomic.Factorization
 
@@ -17,20 +17,25 @@ import Mathlib.RingTheory.Polynomial.Cyclotomic.Factorization
 # Baby-step giant-step evaluation of a diagonal linear map
 
 For a ring automorphism `ρ`, the diagonal with index `i` multiplies `ρ ^ i` of the input
-on the left by a known coefficient. Splitting `i = j + g * k` shares the first `g` rotations
-across all `h` blocks. The coefficient must be rotated *backwards* before the block sum is
-rotated forwards. The resulting identity requires `D ≤ g * h`, but neither commutativity
-nor periodicity. With `g = ⌈√D⌉` and `h = ⌈D/g⌉`, the schedule uses at most `2*g - 2`
-nonzero-index logical rotations; it does not count offline coefficient precomputation.
+on the left by a known coefficient. Splitting `i = j + g * k` gives the algebraic sum
+`bsgsLinearMap`. Algorithm 1 instead materializes the `g` baby steps in `bsgsCached` and
+reuses them across all `h` blocks. Each coefficient is rotated *backwards* before the block
+is rotated forwards. Equality requires `D ≤ g * h`, but neither commutativity nor periodicity.
+For `D > 0`, `g = ⌈√D⌉` and `h = ⌈D/g⌉`, the cached schedule uses at most `2*g - 2` rotations
+with positive exponents; this excludes offline coefficient precomputation.
 
 In HElib, `m ≥ 2`, `p` is a prime not dividing `m`, and `r ≥ 1`. The substitution
 `X ↦ X^t` acts on the cyclotomic quotient for each unit `t` modulo `m`. The factors
 of the cyclotomic polynomial modulo `p^r` used for packing have degree equal to the order
 of `p` modulo `m`. CRT and the chosen identifications of the factor rings give slot coordinates
-over the first factor ring `E`. For a chosen dimension, `C` indexes all the other coordinates:
-each `c : C` labels one hypercolumn. In a good dimension with the requisite key-switching
-matrices the counted rotations are single substitutions (Algorithm 1). In a bad dimension
-they are logical rotations, not a count of substitutions or key switches (Algorithm 2).
+over the first factor ring `E`. An arbitrary CRT isomorphism need not respect substitution.
+The good/bad characterization assumes compatible `HypercubeCoordinates`: the readout in each
+slot is the base readout translated by the Galois substitution. For finitely many columns,
+`hypercubeCoordinatesOfCRT` constructs these coordinates from surjective readouts with
+pairwise comaximal kernels and zero common kernel. For a chosen dimension, `C` indexes all
+the other coordinates: each `c : C` labels one hypercolumn. With the requisite key-switching
+matrices, the counted rotations in a good dimension are single substitutions (Algorithm 1). In a
+bad dimension they count logical rotations, not substitutions or key switches (Algorithm 2).
 The theorems concern plaintext algebra, not ciphertext noise or security.
 
 Source: Shai Halevi and Victor Shoup, *Faster Homomorphic Linear Transformations in HElib*,
@@ -54,6 +59,19 @@ undo the giant step on the coefficients `κ` before multiplication, setting entr
 def bsgsLinearMap {R : Type*} [Ring R] (ρ : R ≃+* R) (D g h : ℕ) (κ : ℕ → R) (v : R) : R :=
   ∑ k ∈ range h, (ρ ^ (g * k)) (∑ j ∈ range g,
     (if j + g * k < D then (ρ.symm ^ (g * k)) (κ (j + g * k)) else 0) * (ρ ^ j) v)
+
+/-- The cached schedule for `h` blocks of width `g`: tabulate the `g` baby rotations of `v`
+once, use only table lookups inside each block, and ignore coefficient indices at least `D`. -/
+def bsgsCached {R : Type*} [Ring R] (ρ : R ≃+* R) (D g h : ℕ) (κ : ℕ → R) (v : R) : R :=
+  let baby := Vector.ofFn fun j : Fin g => (ρ ^ j.val) v
+  ∑ k ∈ range h, (ρ ^ (g * k)) (∑ j : Fin g,
+    (if j.val + g * k < D then (ρ.symm ^ (g * k)) (κ (j.val + g * k)) else 0) * baby[j.val])
+
+/-- Materializing the baby steps preserves the algebraic block sum for all dimensions,
+coefficients, ring automorphisms, and inputs; the comparison requires no coverage hypothesis. -/
+theorem bsgsCached_eq_bsgsLinearMap {R : Type*} [Ring R] (ρ : R ≃+* R) (D g h : ℕ)
+    (κ : ℕ → R) (v : R) : bsgsCached ρ D g h κ v = bsgsLinearMap ρ D g h κ v := by
+  simp only [bsgsCached, bsgsLinearMap, Vector.getElem_ofFn, ← Fin.sum_univ_eq_sum_range]
 
 private theorem sum_blocks {A : Type*} [AddCommMonoid A] (f : ℕ → A) (g h : ℕ) :
     (∑ k ∈ range h, ∑ j ∈ range g, f (j + g * k)) = ∑ i ∈ range (g * h), f i := by
@@ -87,13 +105,11 @@ theorem bsgsLinearMap_eq_linearMap1D {R : Type*} [Ring R] (ρ : R ≃+* R) {D g 
         simp [f, mem_range.mp hi]
 
 /-- The ceiling of the square root of `D`, with value zero at the empty dimension. -/
-def bsgsBabySteps : ℕ → ℕ
-  | 0 => 0
-  | n + 1 => n.sqrt + 1
+abbrev bsgsBabySteps (D : ℕ) : ℕ := if D = 0 then 0 else (D - 1).sqrt + 1
 
 /-- The number of width-`g` blocks needed to cover `D` entries for `g > 0`.
-At `g = 0` natural division returns zero. -/
-def bsgsGiantSteps (D g : ℕ) : ℕ := (D + g - 1) / g
+At `g = 0` Mathlib's natural ceiling division returns zero. -/
+def bsgsGiantSteps (D g : ℕ) : ℕ := D ⌈/⌉ g
 
 /-- The square of the ceiling square root covers `D`, including `D = 0`. -/
 theorem le_bsgsBabySteps_sq (D : ℕ) : D ≤ bsgsBabySteps D ^ 2 := by
@@ -108,8 +124,8 @@ theorem bsgsBabySteps_pred_sq_lt {D : ℕ} (hD : 0 < D) : (bsgsBabySteps D - 1) 
 
 /-- For a positive width `g`, at most `h` giant steps suffice if and only if the `g` by `h`
 rectangle covers `D`. Thus the ceiling division is the least covering block count. -/
-theorem bsgsGiantSteps_le_iff {D g h : ℕ} (hg : 0 < g) : bsgsGiantSteps D g ≤ h ↔ D ≤ g * h := by
-  rw [bsgsGiantSteps, ← Nat.ceilDiv_eq_add_pred_div, ceilDiv_le_iff_le_mul hg]
+theorem bsgsGiantSteps_le_iff {D g h : ℕ} (hg : 0 < g) : bsgsGiantSteps D g ≤ h ↔ D ≤ g * h :=
+  ceilDiv_le_iff_le_mul hg
 
 /-- For every `D` and positive `g`, the chosen number of giant steps covers the input. -/
 theorem le_mul_bsgsGiantSteps (D : ℕ) {g : ℕ} (hg : 0 < g) : D ≤ g * bsgsGiantSteps D g :=
@@ -135,10 +151,12 @@ theorem bsgsGiantSteps_le_bsgsBabySteps (D : ℕ) :
     apply (bsgsGiantSteps_le_iff (Nat.succ_pos n.sqrt)).mpr
     simpa [pow_two, bsgsBabySteps] using le_bsgsBabySteps_sq (n + 1)
 
-/-- The two families of positive rotation indices have exactly `g - 1` and `h - 1` members.
-These count scheduled applications, not distinct automorphisms of a particular ring. -/
-theorem rotationCounts (g h : ℕ) :
-    (#(Ioo 0 g), #(Ioo 0 h)) = (g - 1, h - 1) := by simp [Nat.card_Ioo]
+/-- With positive width `g`, the cached schedule has `g - 1` positive baby indices and
+`h - 1` positive giant indices, each with positive exponent `g*k`. These count applications,
+not distinct ring automorphisms. For `g = 0` every giant exponent would instead be zero. -/
+theorem rotationCounts {g : ℕ} (hg : 0 < g) (h : ℕ) :
+    (#(Ioo 0 g), #(Ioo 0 h)) = (g - 1, h - 1) ∧ ∀ k ∈ Ioo 0 h, 0 < g * k :=
+  ⟨by simp [Nat.card_Ioo], fun _ hk => Nat.mul_pos hg (mem_Ioo.mp hk).1⟩
 
 /-- For the ceiling-square-root width `g` and corresponding ceiling-division height `h`,
 the `g - 1` baby and `h - 1` giant rotations total at most `2*g - 2`. -/
@@ -259,9 +277,9 @@ theorem cyclotomicSubstitution_mk {A : Type*} [CommRing A] {m : ℕ} (hm : 1 < m
   simp only [substHom, AdjoinRoot.liftAlgHom_mk, aeval_def]
   rfl
 
-/-- A monic factor lifted modulo `p^r` has degree the order of `p` modulo `m` if its
-reduction is an irreducible factor of the `m`-th cyclotomic polynomial modulo `p`.
-Here `p` is prime, `r > 0`, and `p` and `m` are coprime. -/
+/-- Let `p` be prime and coprime to `m`, and let `r > 0`. If the monic polynomial `F` divides
+`Φₘ` over `ZMod (p^r)` and its reduction modulo `p` is irreducible, then `F` has degree equal
+to the order of `p` modulo `m`. -/
 theorem slotFactor_natDegree {m p r : ℕ} [Fact p.Prime] (hr : 0 < r) (hp : p.Coprime m)
     (F : (ZMod (p ^ r))[X]) (hmon : F.Monic)
     (hdiv : F ∣ cyclotomic m (ZMod (p ^ r)))
@@ -274,8 +292,9 @@ theorem slotFactor_natDegree {m p r : ℕ} [Fact p.Prime] (hr : 0 < r) (hp : p.C
   simpa only [pow_one] using natDegree_of_dvd_cyclotomic_of_irreducible
     (p := p) (f := 1) (by simp) hp hF hirr
 
-/-- If the monic factors of the cyclotomic polynomial all have the same positive degree `d`,
-the number of slots is `φ(m) / d`. The coefficient ring must be nontrivial. -/
+/-- Over a nontrivial commutative ring, if `Φₘ` is a finite product of monic polynomials of
+common positive degree `d`, the number of indexed factors is `φ(m) / d`. This degree count
+alone does not make the factors independent CRT slots. -/
 theorem slotCount_of_factorization {A I : Type*} [CommRing A] [Nontrivial A] [Fintype I]
     {m d : ℕ} (hd : 0 < d) (F : I → A[X]) (hF : cyclotomic m _ = ∏ i, F i)
     (hmon : ∀ i, (F i).Monic) (hdeg : ∀ i, (F i).natDegree = d) :
@@ -313,7 +332,9 @@ pairwise coprimality; it is not an extra hypothesis. -/
   simp [J]
 
 /-- Given HElib's identifications of the factor rings with the first slot ring, the CRT
-coordinates of `plaintextCRT` take values in a product of copies of that *one* ring. -/
+coordinates of `plaintextCRT` take values in a product of copies of that *one* ring.
+The identifications need not be compatible with substitutions; using this encoding for the
+good/bad criterion additionally requires the shift rule of `HypercubeCoordinates`. -/
 noncomputable def plaintextSlots {m p r : ℕ} (hp : m.Coprime p) {I : Type*} [Fintype I]
     (F : I → (ZMod (p ^ r))[X]) (hF : cyclotomic m _ = ∏ i, F i) (first : I)
     (identify : (i : I) → AdjoinRoot (F i) ≃+* AdjoinRoot (F first)) :
@@ -322,15 +343,15 @@ noncomputable def plaintextSlots {m p r : ℕ} (hp : m.Coprime p) {I : Type*} [F
 
 open scoped Fin.NatCast
 
-/-- Shift every slot in a nonempty cyclic hypercolumn forward by one. Thus the value at
-output slot `q` comes from input slot `q - 1` modulo `D`. -/
-def slotRotation (E : Type*) [Ring E] (D : ℕ) [NeZero D] : (Fin D → E) ≃+* (Fin D → E) where
-  toFun v q := v (q - 1)
-  invFun v q := v (q + 1)
-  left_inv v := funext fun q => congrArg v (add_sub_cancel_right q 1)
-  right_inv v := funext fun q => congrArg v (sub_add_cancel q 1)
-  map_add' _ _ := rfl
-  map_mul' _ _ := rfl
+/-- Shift every slot in a cyclic hypercolumn forward by one. For positive width `D`, the
+value at output slot `q` comes from input slot `q - 1` modulo `D`. -/
+def slotRotation (E : Type*) [Ring E] (D : ℕ) : (Fin D → E) ≃+* (Fin D → E) :=
+  RingEquiv.piCongrLeft' (fun _ => E) (finRotate D)
+
+private theorem slotRotation_apply {E : Type*} [Ring E] {D : ℕ} [NeZero D]
+    (v : Fin D → E) (q : Fin D) :
+    slotRotation E D v q = v (q - 1) := by
+  rw [slotRotation, RingEquiv.piCongrLeft'_apply, finRotate_symm_apply]
 
 /-- After `i` rotations of a positive-length column over `E`, output `q` holds the value
 initially at `q - i` modulo `D`. -/
@@ -339,13 +360,11 @@ theorem slotRotation_pow_apply {E : Type*} [Ring E] {D : ℕ} [NeZero D] (i : �
   induction i generalizing v with
   | zero => simp [RingAut.one_apply]
   | succ i ih =>
-    rw [pow_succ, RingAut.mul_apply, ih]
-    change v (q - ↑i - 1) = v (q - ↑(i + 1))
-    rw [Nat.cast_add, Nat.cast_one, sub_sub]
+    rw [pow_succ, RingAut.mul_apply, ih, slotRotation_apply, Nat.cast_succ, sub_sub]
 
-/-- Given slot coordinates `e` on a ring, rotate in the cyclic dimension of size `D > 0`,
-leaving the hypercolumn index `c : C` unchanged. -/
-def hypercubeRotation {R E C : Type*} [Ring R] [Ring E] {D : ℕ} [NeZero D]
+/-- Given slot coordinates `e` on a ring, rotate in the cyclic dimension of size `D`,
+leaving the hypercolumn index `c : C` unchanged. At width zero there are no slots to move. -/
+def hypercubeRotation {R E C : Type*} [Ring R] [Ring E] {D : ℕ}
     (e : R ≃+* (C → Fin D → E)) : R ≃+* R :=
   e.trans ((RingEquiv.piCongrRight fun _ : C => slotRotation E D).trans e.symm)
 
@@ -359,8 +378,7 @@ theorem hypercubeRotation_pow_apply {R E C : Type*} [Ring R] [Ring E] {D : ℕ} 
   | succ i ih =>
     rw [pow_succ, RingAut.mul_apply, ih]
     simp only [hypercubeRotation, RingEquiv.trans_apply, RingEquiv.apply_symm_apply]
-    change e v c (q - ↑i - 1) = e v c (q - ↑(i + 1))
-    rw [Nat.cast_add, Nat.cast_one, sub_sub]
+    rw [RingEquiv.piCongrRight_apply, slotRotation_apply, Nat.cast_succ, sub_sub]
 
 /-- In any such system of cyclic slot coordinates, `D` rotations are the identity
 on the plaintext ring, even if the underlying substitution has larger order. -/
@@ -441,10 +459,10 @@ private theorem crt_bijective {R E I : Type*} [CommRing R] [CommRing E] [Finite 
     refine ⟨x, funext fun i => ?_⟩
     exact (congrArg (f i).kerLift (hx i)).trans (hy i)
 
-/-- Construct hypercube coordinates from CRT readouts, rather than postulating a rule for
-rotation. The readout at position zero of each column is onto. Its translates by `u^(-q)`
-have pairwise comaximal kernels with zero intersection. CRT makes the simultaneous readout a
-ring equivalence, and the position-zero read rule then follows from the definition. -/
+/-- For a finite column-index type `C` and positive dimension `D`, construct compatible
+`HypercubeCoordinates` from surjective position-zero readouts. Their translates by the
+given action of `u^(-q)` must have pairwise comaximal kernels with zero intersection.
+CRT then makes the simultaneous readout a ring equivalence with the required shift rule. -/
 @[no_expose] noncomputable def hypercubeCoordinatesOfCRT {G R E C : Type*} [Group G]
     [CommRing R] [CommRing E]
     [Finite C] (θ : G →* (R ≃+* R)) (u : G) (D : ℕ) [NeZero D] (base : C → R →+* E)
@@ -611,7 +629,10 @@ theorem rotation_ne_substitution_of_bad {A E C : Type*} [CommRing A] [CommRing E
 /-- For a nonsingleton HElib dimension of the specified quotient order `D`, rotation by one
 is a single polynomial substitution if and only if the generator already has order `D`
 before quotienting. The coefficient characteristic need not be prime: `p` coprime to `m`
-makes `m` a unit modulo `p^r`. Slot coordinates describe a nonempty family of nontrivial slots. -/
+makes `m` a unit modulo `p^r`. This assumes nontrivial slots, a column, and compatible
+`HypercubeCoordinates` for the Galois action: slot `q` is read after substitution by `u^(-q)`.
+For finite columns the CRT constructor derives this from surjective translated readouts
+with pairwise comaximal kernels and zero intersection, not from the quotient order alone. -/
 theorem plaintext_single_substitution_iff_good {m p r D : ℕ} [NeZero D] {E C : Type*}
     [CommRing E] [Nontrivial E] (hm : 1 < m) (hp : m.Coprime p) (previous : Subgroup (ZMod m)ˣ)
     (u : (ZMod m)ˣ) (size : D = dimensionSize previous u) (hd : 1 < D)
