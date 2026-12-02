@@ -173,7 +173,7 @@ theorem not_implements_of_infinite {σ : Signature} {B : Spaces σ} [Nonempty B.
       B.cipherCode.encode x ∈ {l : List Bool | l.length ≤ D.inputs} := by
     have := (h sk x).1
     simp only [List.length_append, MetaMathlibExt.BitstringEncoding.length_delimit] at this
-    show (B.cipherCode.encode x).length ≤ D.inputs
+    change (B.cipherCode.encode x).length ≤ D.inputs
     omega
   exact (Set.infinite_of_injective_forall_mem B.cipherCode.encode_injective hlen)
     (List.finite_length_le Bool D.inputs)

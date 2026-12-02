@@ -52,8 +52,13 @@ message `m ∈ G` under a public key `u` with randomness `β : ZMod q` as
   all binary encodings, `homomorphicScheme`, as a family that does not depend on the security
   parameter, compactly evaluates every circuit over `mulSignature`.
 
-The framework has no cost model. The evaluator's cost, one multiplication in each component per
-gate, from the ciphertexts alone, is read off its definition.
+`CompactlyEvaluates` asserts no efficiency, and the theorem states no running time. The
+framework's cost model, `PolynomialTime`, asks for machines that sample the specified laws exactly
+from fair coins, so that every outcome has a probability of the form `k / 2 ^ c`. ElGamal's key
+generation gives each of the `q` secret keys in `ZMod q`, and so each of `q` distinct encoded
+outputs, probability `1 / q`, which has that form only when `q` is a power of two; nothing here
+uses `PolynomialTime`. The evaluator's cost, one multiplication in each component per gate,
+computed from the ciphertexts alone, is read off its definition.
 
 ## References
 
@@ -210,9 +215,9 @@ public key, draws no coins and returns the value of the circuit on the ciphertex
 symbol acts on $G \times G$ as the componentwise product.
 
 Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6 (2023),
-Exercise 11.5 (p. 459), for the scheme and its multiplicative homomorphism; C. Gentry,
-*A Fully Homomorphic Encryption Scheme*, Stanford University, 2009, §2.1 (p. 27), for the
-evaluation algorithm. -/
+Exercise 11.5 (p. 459), for the scheme, and its part (c), for the componentwise product of
+ciphertexts; C. Gentry, *A Fully Homomorphic Encryption Scheme*, Stanford University, 2009, §2.1
+(p. 27), for the evaluation algorithm. -/
 noncomputable def homomorphicScheme (g : G) (groupCode : Encoding G Bool)
     (keyCode : Encoding (ZMod q) Bool) (cipherCode : Encoding (G × G) Bool) :
     Scheme (homomorphicSpaces groupCode keyCode cipherCode) where
