@@ -586,11 +586,11 @@ private lemma coefficientDouble_on_identity :
   calc
     (coefficient r ≫ coefficient 2).hom x =
         (coefficient 2).hom ((coefficient r).hom x) := rfl
-    _ = 2 * (r * x) :=
+    _ = (2 : ℤ) * ((r : ℤ) * (x : ℤ)) :=
       (coefficient_apply 2 ((coefficient r).hom x)).trans
-        (congrArg (fun z : ℤ => 2 * z) (coefficient_apply r x))
-    _ = (2 * r) * x := (mul_assoc 2 r x).symm
-    _ = (coefficient (2 * r)).hom x := (coefficient_apply (2 * r) x).symm
+        (congrArg (fun z : ℤ => 2 * z) (coefficient_apply (r : ℤ) (x : ℤ)))
+    _ = (2 * (r : ℤ)) * (x : ℤ) := (mul_assoc (2 : ℤ) (r : ℤ) (x : ℤ)).symm
+    _ = (coefficient (2 * r)).hom x := (coefficient_apply (2 * (r : ℤ)) (x : ℤ)).symm
 
 private lemma coefficientDouble_on_cycles :
     unitCycle ≫ cyclesMap coefficientDouble 0 = coefficient 2 ≫ unitCycle := by
@@ -679,7 +679,7 @@ example : (chainNullMap.f 0).hom 1 = 2 := by
   dsimp only [chainNullMap]
   rw [ChainComplex.nullHomotopicMap_f_zero]
   change (coefficient 2).hom 1 = 2
-  simpa only [coefficient_apply, mul_one]
+  exact (coefficient_apply 2 1).trans (mul_one 2)
 
 example :
     ((chainNullHomotopy.symm.mapLinearHomCochainComplex ℤ A).hom 1 0).hom (coefficient 3) =
@@ -690,9 +690,9 @@ example :
   change ((-𝟙 A) ≫ coefficient 3).hom x = (coefficient (-3)).hom x
   calc
     ((-𝟙 A) ≫ coefficient 3).hom x = (coefficient 3).hom (-x) := rfl
-    _ = 3 * (-x) := coefficient_apply 3 (-x)
-    _ = (-3) * x := by ring
-    _ = (coefficient (-3)).hom x := (coefficient_apply (-3) x).symm
+    _ = (3 : ℤ) * (-(x : ℤ)) := coefficient_apply 3 (-(x : ℤ))
+    _ = (-3 : ℤ) * (x : ℤ) := by ring
+    _ = (coefficient (-3)).hom x := (coefficient_apply (-3) (x : ℤ)).symm
 
 example :
     homologyMap ((linearHomCochainComplexFunctor ℤ C A).map
