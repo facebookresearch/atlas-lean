@@ -433,12 +433,15 @@ def load_taxonomy() -> dict:
 FOLDER_NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 
 
-def topic_folders(placements: dict) -> dict[tuple[str, str], str]:
+def topic_folders(placements: dict, subjects: dict | None = None) -> dict[tuple[str, str], str]:
     """The folder each topic's pages go in that a placement names with its optional `folder` key, by the topic's field
     and title: a topic with no such key takes its title's slug (slugify), as before. A topic whose title is longer than
-    slugify's limit can so keep the folder an editor named for its whole title. Placements of one topic that name
-    different folders, or a name that is no slug, a part's or a folder page's, or longer than a folder name can be,
-    stop the run."""
+    slugify's limit can so keep the folder an editor named for its whole title. The run stops on a name that is no
+    slug, a part's or a folder page's, or longer than a folder name can be; on placements of one topic that name
+    different folders; on a name that another topic of the field has or would be numbered to (its title's slug, or
+    that slug and a number), as two topics would then share or swap a folder; and, with the taxonomy's *subjects*, on
+    a name one of the field's subfields has, or a topic named as its field, whose pages go on the field's own page."""
+    where = TAXONOMY.relative_to(ROOT) if TAXONOMY.is_relative_to(ROOT) else TAXONOMY
     found: dict[tuple[str, str], str] = {}
     for key, spot in sorted(placements.items()):
         folder = spot.get("folder") if isinstance(spot, dict) else None
@@ -447,11 +450,30 @@ def topic_folders(placements: dict) -> dict[tuple[str, str], str]:
         topic = (spot["to"], spot["title"])
         if (not isinstance(folder, str) or not FOLDER_NAME.fullmatch(folder) or re.fullmatch(r"part-\d+", folder)
                 or folder in RESERVED_SLUGS or len(folder.encode()) > 255):
-            raise SystemExit(f"{TAXONOMY.relative_to(ROOT)}: the placement of {key} names the folder {folder!r}, which "
-                             "is no folder name a topic can take")
+            raise SystemExit(f"{where}: the placement of {key} names the folder {folder!r}, which is no folder name a "
+                             "topic can take")
         if found.setdefault(topic, folder) != folder:
-            raise SystemExit(f"{TAXONOMY.relative_to(ROOT)}: the placements of topic {topic[1]!r} in {topic[0]} name the "
-                             f"folders {found[topic]!r} and {folder!r}")
+            raise SystemExit(f"{where}: the placements of topic {topic[1]!r} in {topic[0]} name the folders "
+                             f"{found[topic]!r} and {folder!r}")
+    topics = {(spot["to"], spot["title"]) for spot in placements.values() if isinstance(spot, dict) and "to" in spot}
+    fields: dict[str, tuple[str, set[str]]] = {}
+    for subject, entry in ((subjects or {}).items()):
+        for spec in entry.get("fields", []) if isinstance(entry, dict) else []:
+            fields[f"{subject}/{spec['slug']}"] = (spec["title"], {sub["slug"] for sub in spec.get("subfields", [])})
+            for sub in spec.get("subfields", []):
+                fields[f"{subject}/{spec['slug']}/{sub['slug']}"] = (sub["title"], set())
+    for (to, title), folder in sorted(found.items()):
+        for other in sorted(topics):
+            if other[0] != to or other == (to, title):
+                continue
+            theirs = found.get(other) or slugify(other[1])
+            if folder == theirs or re.fullmatch(re.escape(slugify(other[1])) + r"-\d+", folder):
+                raise SystemExit(f"{where}: topic {title!r} in {to} names the folder {folder!r}, which topic "
+                                 f"{other[1]!r} of the field has or would be numbered to")
+        if to in fields and (folder in fields[to][1] or same_title(title, fields[to][0])):
+            raise SystemExit(f"{where}: topic {title!r} in {to} names the folder {folder!r}, which "
+                             + ("a subfield of the field has" if folder in fields[to][1] else
+                                "it cannot have: a topic named as its field has its pages on the field's own page"))
     return found
 
 
@@ -1004,7 +1026,7 @@ def subject_tree(subject: str, targets: list[Target], taxonomy: dict) -> Contain
             key = "/".join(target.module)
             topics[(f"{subject}/{UNPLACED['slug']}", topic_title(target.module[-1]))][key].append(target)
     at: dict[str, list] = defaultdict(list)
-    folders = topic_folders(taxonomy["placements"])
+    folders = topic_folders(taxonomy["placements"], taxonomy.get("subjects"))
     for (to, title), members in topics.items():
         at[to.split("/", 1)[1]].append(topic_node(title, members, folders.get((to, title))))
 
