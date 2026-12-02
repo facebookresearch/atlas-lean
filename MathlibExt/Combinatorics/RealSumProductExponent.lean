@@ -611,8 +611,7 @@ Zhelezov, The sum-product conjecture is false for real numbers, arXiv:2605.28781
 https://arxiv.org/abs/2605.28781; Optimization Problems, record 84b, Sum-product exponent for
 the reals, tables of known upper and lower bounds (source commit
 2c1968cd520b60f1cf3cf50749f7285e800e4e15),
-https://github.com/teorth/optimizationproblems/blob/2c1968cd520b60f1cf3cf50749f7285e800e4e15/
-constants/84b.md.
+https://github.com/teorth/optimizationproblems/blob/2c1968cd520b60f1cf3cf50749f7285e800e4e15/constants/84b.md.
 Moved from `OpenConjectures/Combinatorics/RealSumProductExponent`.
 -/
 public theorem elekesLowerBound_holds : elekesLowerBound := by
