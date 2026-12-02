@@ -25,7 +25,7 @@ mixed simplicial identities of coefficient bar maps.
 
 noncomputable section
 
-open CategoryTheory Limits
+open CategoryTheory Limits CategoryTheory.nerve
 
 universe w v₁ v₂ u₁ u₂
 
@@ -50,7 +50,7 @@ theorem leftHom_face_degeneracy_of_le {n : ℕ}
       i.succAbove (j.predAbove (0 : Fin (n + 2))) := by
     exact SimplexCategory.congr_toOrderHom_apply
       (SimplexCategory.δ_comp_σ_of_le hij) (0 : Fin (n + 2))
-  unfold degeneracyLeftHom faceLeftHom
+  unfold degeneracyLeftHom faceLeftHom mapLeftHom
   change (F.map _ ≫ F.map _) ≫ eqToHom _ = F.map _ ≫ F.map _
   rw [← F.map_comp]
   rw [← F.map_comp]
@@ -76,7 +76,7 @@ theorem leftHom_face_degeneracy_self {n : ℕ} (i : Fin (n + 1))
       (i.castSucc.succAbove (0 : Fin (n + 1))) = 0 := by
     exact SimplexCategory.congr_toOrderHom_apply
       (SimplexCategory.δ_comp_σ_self (i := i)) (0 : Fin (n + 1))
-  unfold degeneracyLeftHom faceLeftHom
+  unfold degeneracyLeftHom faceLeftHom mapLeftHom
   change (F.map _ ≫ F.map _) ≫ eqToHom _ = 𝟙 _
   rw [← F.map_comp]
   conv_lhs =>
@@ -102,7 +102,7 @@ theorem leftHom_face_degeneracy_succ {n : ℕ} (i : Fin (n + 1))
       (i.succ.succAbove (0 : Fin (n + 1))) = 0 := by
     exact SimplexCategory.congr_toOrderHom_apply
       (SimplexCategory.δ_comp_σ_succ (i := i)) (0 : Fin (n + 1))
-  unfold degeneracyLeftHom faceLeftHom
+  unfold degeneracyLeftHom faceLeftHom mapLeftHom
   change (F.map _ ≫ F.map _) ≫ eqToHom _ = 𝟙 _
   rw [← F.map_comp]
   conv_lhs =>
@@ -129,7 +129,7 @@ theorem leftHom_face_degeneracy_of_gt {n : ℕ}
       i.succAbove (j.predAbove (0 : Fin (n + 2))) := by
     exact SimplexCategory.congr_toOrderHom_apply
       (SimplexCategory.δ_comp_σ_of_gt hji) (0 : Fin (n + 2))
-  unfold degeneracyLeftHom faceLeftHom
+  unfold degeneracyLeftHom faceLeftHom mapLeftHom
   change (F.map _ ≫ F.map _) ≫ eqToHom _ = F.map _ ≫ F.map _
   rw [← F.map_comp]
   rw [← F.map_comp]
