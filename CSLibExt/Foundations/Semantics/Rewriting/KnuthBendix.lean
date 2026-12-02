@@ -69,7 +69,8 @@ variable {α : Type*}
 
 /-- **One-step rewriting by a set of string rewriting rules.** For a set `R` of rules `(l, r)`
 of words over `α`, a word `w` rewrites in one step to a word `w'` when `w = x l y` and
-`w' = x r y` for a rule `(l, r)` of `R` and words `x` and `y`. -/
+`w' = x r y` for a rule `(l, r)` of `R` and words `x` and `y` (Bhatia et al., arXiv:2008.05560,
+Section 5). -/
 inductive Step (R : Set (List α × List α)) : List α → List α → Prop
   | mk {l r : List α} (x y : List α) : (l, r) ∈ R → Step R (x ++ l ++ y) (x ++ r ++ y)
 
@@ -138,7 +139,8 @@ the pair of words to which a word made of two overlapping left sides rewrites in
 Either a nonempty word `a` is a suffix of a left side `x a` and a prefix of a left side `a y`,
 with rules `(x a, r₁)` and `(a y, r₂)`, and the pair is `(r₁ y, x r₂)`; or a left side `l` of a
 rule `(l, r₂)` occurs in the left side of a rule `(x l y, r₁)`, and the pair is
-`(r₁, x r₂ y)`. -/
+`(r₁, x r₂ y)`. The first kind is Bhatia et al.'s Definition 5.5 (arXiv:2008.05560); Book and
+Otto, *String-Rewriting Systems* (Springer, 1993), Chapter 2, take both kinds. -/
 inductive CriticalPair (R : Set (List α × List α)) : List α → List α → Prop
   | overlap {x a y r₁ r₂ : List α} : (x ++ a, r₁) ∈ R → (a ++ y, r₂) ∈ R → a ≠ [] →
       CriticalPair R (r₁ ++ y) (x ++ r₂)

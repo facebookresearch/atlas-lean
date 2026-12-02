@@ -36,7 +36,8 @@ rewriting theory behind it is in `CSLibExt.Foundations.Semantics.Rewriting.Knuth
 Two points of the statement are sharper than the source's Section 5. The critical pairs include
 those where one left side occurs inside another, which the source's Definition 5.5 leaves out
 and without which its Theorem 5.6 fails. The relations to complete present `G` as a monoid on
-`S`, so they include `s s⁻¹ = 1` for each letter `s` when they come from a group presentation.
+`S`: the relations of a group presentation are taken together with `s s⁻¹ = 1` for each letter
+`s`.
 
 ## References
 
