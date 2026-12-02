@@ -11,7 +11,9 @@ Portions of this file are adapted from
 `ZInQKernel/Contrib/OneProof/Ms7Mx/R16/ConstantFiberRank.lean`
 (https://github.com/Deicyde/diophantine-z-q), compared with the source file at commit
 `1df362a2961e9a968da731afa3e1d88fff1aa70d`. Copyright 2026 the contributors to
-Deicyde/diophantine-z-q. Licensed under the Apache License, Version 2.0.
+Deicyde/diophantine-z-q. Licensed under the Apache License, Version 2.0
+(https://www.apache.org/licenses/LICENSE-2.0).
+Authors: Jack McCarthy
 
 Changes from the source file:
 * `free_of_finrank_fiber_eq` is renamed `Module.free_of_isReduced_of_finrank_fiber_eq`, with its
@@ -25,8 +27,9 @@ Changes from the source file:
   `IsNoetherianRing R` is removed: finite presentation now comes from flatness and constant rank,
   through `Module.FinitePresentation.of_finite_of_flat_of_rankAtStalk_constant`, instead of from
   `Module.finitePresentation_of_finite`.
-* `finrank_fiber_localization` and `finrank_closedFiber_localization` keep their statements,
-  proofs and docstrings, and become private.
+* `finrank_fiber_localization` and `finrank_closedFiber_localization` keep their statements and
+  proofs and become private; the docstring of the second now says that the two fibre dimensions
+  agree.
 * The declarations move from the namespace `ZInQKernel.OneProof.R16.ConstantFiberRank` to
   `Module`, and `import Mathlib` is replaced by narrower imports in the module system. The module
   documentation keeps the source's sketch of the local proof; the rest of the module and
@@ -176,7 +179,7 @@ private theorem finrank_fiber_localization (p : Ideal R) [p.IsPrime]
     Q.ResidueField Q.ResidueField M
   rw [e1.finrank_eq, ← e2.finrank_eq, Module.finrank_baseChange]
 
-/-- The closed fibre of `R_p ⊗_R M` is the fibre of `M` at `p`. -/
+/-- The closed fibre of `R_p ⊗_R M` has the dimension of the fibre of `M` at `p`. -/
 private theorem finrank_closedFiber_localization (p : Ideal R) [p.IsPrime] :
     Module.finrank (IsLocalRing.ResidueField (Localization.AtPrime p))
         (IsLocalRing.ResidueField (Localization.AtPrime p) ⊗[Localization.AtPrime p]
@@ -190,9 +193,11 @@ variable [IsReduced R] [Module.Finite R M]
 
 /-- **Free stalks.** Let `R` be a reduced ring, not necessarily Noetherian, `M` a finitely
 generated `R`-module and `p` a prime of `R`. If every prime `q ≤ p` of `R` has the fibre
-dimension `dim_{κ(q)} κ(q) ⊗[R] M` of `p`, then `R_p ⊗[R] M` is free over `R_p`. This hypothesis
-holds when the fibre dimension is constant on `Spec R`, and also when it is only locally constant,
-since an open subset of `Spec R` that contains `p` contains every prime `q ≤ p`. -/
+dimension `dim_{κ(q)} κ(q) ⊗[R] M` of `p`, then `R_p ⊗[R] M` is free over `R_p`.
+
+Remark (not part of the statement): this hypothesis holds when the fibre dimension is constant on
+`Spec R`, and also when it is only locally constant, since an open subset of `Spec R` that
+contains `p` contains every prime `q ≤ p`. -/
 theorem free_localization_of_isReduced_of_finrank_fiber_eq (p : Ideal R) [p.IsPrime]
     (h : ∀ (q : Ideal R) [q.IsPrime], q ≤ p →
       Module.finrank q.ResidueField (q.Fiber M) = Module.finrank p.ResidueField (p.Fiber M)) :
