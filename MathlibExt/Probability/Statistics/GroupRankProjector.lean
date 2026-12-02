@@ -109,7 +109,8 @@ theorem groupRankProjector_row_sum (g : Fin N → Fin C) (hN : 0 < N)
   field_simp
   ring
 
-/-- The projector trace is the number of nonempty groups minus one. -/
+/-- If $N > 0$ observations are assigned to $C$ groups and every group is nonempty,
+the group rank projector has trace $C - 1$. -/
 theorem groupRankProjector_trace (g : Fin N → Fin C) (hN : 0 < N)
     (hn : ∀ c, 0 < sampleSize g c) :
     (∑ i, groupRankProjector g i i) = C - 1 := by

@@ -50,8 +50,7 @@ public theorem sum_levelRookPlacements_append (m : ℕ) (b : List ℕ) (h : ℕ)
     intro hc
     have hbF := (mem_filter.mp (show F ∈ filePlacements b from hF)).1
     have hcB := (mem_powerset.mp hbF) hc
-    simp only [ferrersBoardCells, mem_filter, mem_product, mem_range] at hcB
-    omega
+    exact (mem_ferrersBoardCells.mp hcB).1.false
   have hins (r : ℕ) : P (insert (b.length, r) F) ↔
       P F ∧ r / m ∉ F.image (fun c => c.2 / m) := by
     dsimp only [P]

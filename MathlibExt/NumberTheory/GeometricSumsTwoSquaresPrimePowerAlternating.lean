@@ -49,9 +49,11 @@ Let $p$ be a prime with $p \equiv 1 \pmod 4$, let $n$ be a positive odd integer,
 positive integer, and put $q = p^k$. Then there are integers $a, b$ with
 $\sum_{j=0}^{q-1} (-1)^j p^{nj} = 1 - p^n + p^{2n} - \cdots + p^{(q-1)n} = a^2 + b^2$.
 
-See Halbeisen, Hungerbühler and Lemmermeyer,
-*Geometric Sums as Sums of Two Squares*, Theorem 7 and the block factorization
-in the proof of Corollary 8. -/
+Corollary 8 in Halbeisen, Hungerbühler and Lemmermeyer,
+*Geometric Sums as Sums of Two Squares*, p. 15, uses ratio $-q^n=-p^{kn}$.
+The sum above uses ratio $-p^n$, with $n$ independent of $k$. It follows by
+applying the block factorization in the proof of Corollary 8 and then Theorem 7
+(p. 13) to each factor. -/
 public theorem altGeomSumPow_eq_sq_add_sq (p n k : ℕ) (hp : p.Prime)
     (hp4 : p % 4 = 1) (hn : Odd n) (hn0 : 0 < n) (hk : 1 ≤ k) :
     ∃ a b : ℤ,

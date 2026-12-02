@@ -62,36 +62,13 @@ private lemma variance_scalar (n c t : ℝ) (hn : n ≠ 0) (hnp : n + 1 ≠ 0) :
   field_simp [hn, hnp]
   ring
 
-private lemma average_sum {ι : Type*} (s : Finset ι) (f : ι → Equiv.Perm (Fin N) → ℝ) :
-    permAverage (fun σ => ∑ i ∈ s, f i σ) = ∑ i ∈ s, permAverage (f i) := by
-  simp only [permAverage, div_eq_mul_inv, ← Finset.sum_mul]
-  rw [Finset.sum_comm]
-
-private lemma average_const_mul (a : ℝ) (f : Equiv.Perm (Fin N) → ℝ) :
-    permAverage (fun σ => a * f σ) = a * permAverage f := by
-  simp only [permAverage, ← Finset.mul_sum, mul_div_assoc]
-
-private lemma average_add (f g : Equiv.Perm (Fin N) → ℝ) :
-    permAverage (fun σ => f σ + g σ) = permAverage f + permAverage g := by
-  simp only [permAverage, Finset.sum_add_distrib, add_div]
-
-private lemma average_sub (f g : Equiv.Perm (Fin N) → ℝ) :
-    permAverage (fun σ => f σ - g σ) = permAverage f - permAverage g := by
-  simp only [permAverage, Finset.sum_sub_distrib, sub_div]
-
-private lemma average_const (a : ℝ) : permAverage (fun _ : Equiv.Perm (Fin N) => a) = a := by
-  have h : (N.factorial : ℝ) ≠ 0 := by positivity
-  simp only [permAverage, Finset.sum_const, Finset.card_univ, Fintype.card_perm,
-    Fintype.card_fin, nsmul_eq_mul]
-  field_simp
-
 private lemma average_sq_sub (f : Equiv.Perm (Fin N) → ℝ) (a : ℝ)
     (hmean : permAverage f = a) :
     permAverage (fun σ => (f σ - a) ^ 2) = permAverage (fun σ => f σ ^ 2) - a ^ 2 := by
   have hexpand : (fun σ => (f σ - a) ^ 2) = fun σ => f σ ^ 2 - 2 * a * f σ + a ^ 2 := by
     funext σ
     ring
-  rw [hexpand, average_add, average_sub, average_const_mul, average_const, hmean]
+  rw [hexpand, permAverage_add, permAverage_sub, permAverage_const_mul, permAverage_const, hmean]
   ring
 
 private lemma variance_from_data (g : Fin N → Fin C) (hN : 2 ≤ N)
@@ -124,7 +101,7 @@ private lemma variance_from_data (g : Fin N → Fin C) (hN : 2 ≤ N)
       _ = ∑ i, ∑ j, ∑ k, ∑ l, A i j * A k l *
           fourthMomentKernel (moment4 N) (moment31 N) (moment22 N) (moment211 N)
             (moment1111 N) i j k l := by
-        simp only [Q, sq_quadraticForm, average_sum, average_const_mul, hkernel]
+        simp only [Q, sq_quadraticForm, permAverage_sum, permAverage_const_mul, hkernel]
       _ = _ := by
         have hc := contract_fourthMomentKernel A hsymm hrow
           (moment4 N) (moment31 N) (moment22 N) (moment211 N) (moment1111 N)
@@ -134,7 +111,7 @@ private lemma variance_from_data (g : Fin N → Fin C) (hN : 2 ≤ N)
   rw [average_sq_sub _ _ (kruskalWallis_mean g hN hn)]
   have hHsq : permAverage (fun σ => kruskalWallis g σ ^ 2) =
       (12 / ((N : ℝ) * (N + 1))) ^ 2 * permAverage (fun σ => Q σ ^ 2) := by
-    simp only [hHfun, mul_pow, average_const_mul]
+    simp only [hHfun, mul_pow, permAverage_const_mul]
   rw [hHsq, hQ]
   have hN0 : (N : ℝ) ≠ 0 := by
     have : (2 : ℝ) ≤ N := by exact_mod_cast hN
@@ -142,9 +119,10 @@ private lemma variance_from_data (g : Fin N → Fin C) (hN : 2 ≤ N)
   have hNp : (N : ℝ) + 1 ≠ 0 := by positivity
   exact variance_scalar N C (∑ i, 1 / (sampleSize g i : ℝ)) hN0 hNp
 
-/-- The exact null variance of the Kruskal–Wallis statistic for nonempty
-groups and at least two ranked positions, including the dimensions two and
-three where four distinct positions do not exist.
+/-- **Exact null variance of the Kruskal–Wallis statistic.** Assign `N ≥ 2` ranked positions
+to `C` nonempty groups of sizes `n_i`. Under the uniform law on rankings, the mean of `H`
+is `C - 1` and the average of `(H - (C - 1))^2` is
+`2 (C - 1) - 2 (3C² - 6C + N (2C² - 6C + 1)) / (5 N (N + 1)) - (6/5) ∑_i 1 / n_i`.
 
 Source: W. H. Kruskal, "A nonparametric test for the several sample problem",
 Ann. Math. Statist. 23 (1952), 525–540, p. 535, equation (6.5). -/

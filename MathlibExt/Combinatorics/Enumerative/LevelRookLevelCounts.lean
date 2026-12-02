@@ -32,13 +32,6 @@ namespace MetaMathlibExt
 
 open Finset
 
-private theorem mem_cells {b : List ℕ} {q : ℕ × ℕ} :
-    q ∈ ferrersBoardCells b ↔ q.1 < b.length ∧ q.2 < b.getD q.1 0 := by
-  simp only [ferrersBoardCells, mem_filter, mem_product, mem_range]
-  refine ⟨fun h => ⟨h.1.1, h.2⟩, fun ⟨hi, hr⟩ => ⟨⟨hi, hr.trans_le ?_⟩, hr⟩⟩
-  rw [b.getD_eq_getElem _ hi]
-  exact List.le_sum_of_mem (List.getElem_mem hi)
-
 private theorem row_level_card_all (m : ℕ) (hm : 0 < m) (h l : ℕ) :
     (((range h).filter fun r => r / m = l).card : ℤ) =
       (if l < h / m then (m : ℤ) else 0) +
@@ -66,7 +59,7 @@ private theorem column_level_fiber (m : ℕ) (b : List ℕ) (l i : ℕ) (hi : i 
   · intro q hq
     obtain ⟨hq, hcol⟩ := mem_filter.mp hq
     obtain ⟨hq, hlevel⟩ := mem_filter.mp hq
-    have hrow := (mem_cells.mp hq).2
+    have hrow := (mem_ferrersBoardCells.mp hq).2
     exact mem_filter.mpr ⟨mem_range.mpr (by simpa [hcol] using hrow), hlevel⟩
   · intro q hq r hr he
     have hqcol := (mem_filter.mp hq).2
@@ -75,7 +68,8 @@ private theorem column_level_fiber (m : ℕ) (b : List ℕ) (l i : ℕ) (hi : i 
   · intro r hr
     obtain ⟨hr, hlevel⟩ := mem_filter.mp hr
     refine ⟨(i, r), ?_, rfl⟩
-    exact mem_filter.mpr ⟨mem_filter.mpr ⟨mem_cells.mpr ⟨hi, mem_range.mp hr⟩, hlevel⟩, rfl⟩
+    exact mem_filter.mpr
+      ⟨mem_filter.mpr ⟨mem_ferrersBoardCells.mpr ⟨hi, mem_range.mp hr⟩, hlevel⟩, rfl⟩
 
 /-- A level contains `m` cells from every column whose boundary lies above it, together with
 the boundary remainders of the columns ending in that level. No sortedness or height bound
@@ -92,7 +86,7 @@ theorem levelRookLevel_card_eq (m : ℕ) (hm : 0 < m) (b : List ℕ) (l : ℕ) :
     calc
       L.card = ∑ i ∈ range b.length, (L.filter fun q => q.1 = i).card :=
         card_eq_sum_card_fiberwise (fun q hq =>
-          mem_range.mpr (mem_cells.mp (mem_filter.mp hq).1).1)
+          mem_range.mpr (mem_ferrersBoardCells.mp (mem_filter.mp hq).1).1)
       _ = _ := sum_congr rfl fun i hi => column_level_fiber m b l i (mem_range.mp hi)
   have hfull : ((range b.length).filter fun i => l < b.getD i 0 / m).card =
       b.length - ferrersPrefixCount b.length (fun i => b.getD i 0 / m) l := by

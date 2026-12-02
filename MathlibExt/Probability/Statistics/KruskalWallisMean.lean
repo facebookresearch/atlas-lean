@@ -35,20 +35,6 @@ open WantedExt.Probability.Statistics.KruskalWallisWanted
 
 variable {C N : ℕ}
 
-private lemma average_sum {ι : Type*} (s : Finset ι) (f : ι → Equiv.Perm (Fin N) → ℝ) :
-    permAverage (fun σ => ∑ i ∈ s, f i σ) = ∑ i ∈ s, permAverage (f i) := by
-  simp only [permAverage, div_eq_mul_inv, ← Finset.sum_mul]
-  rw [Finset.sum_comm]
-
-private lemma average_const_mul (a : ℝ) (f : Equiv.Perm (Fin N) → ℝ) :
-    permAverage (fun σ => a * f σ) = a * permAverage f := by
-  simp only [permAverage, ← Finset.mul_sum, mul_div_assoc]
-
-private lemma average_div (f : Equiv.Perm (Fin N) → ℝ) (a : ℝ) :
-    permAverage (fun σ => f σ / a) = permAverage f / a := by
-  simp only [permAverage, ← Finset.sum_div]
-  ring
-
 private lemma sum_sizes (g : Fin N → Fin C) : ∑ i, (sampleSize g i : ℝ) = N := by
   have h : ∑ i, sampleSize g i = N := by
     simpa only [sampleSize, ← Finset.card_eq_sum_ones, Finset.card_univ, Fintype.card_fin] using
@@ -74,9 +60,9 @@ theorem kruskalWallis_mean (g : Fin N → Fin C) (hN : 2 ≤ N)
     intro i _
     have hi : (sampleSize g i : ℝ) ≠ 0 := (Nat.cast_pos.mpr (hn i)).ne'
     field_simp
-  rw [hH, average_const_mul, average_sum]
+  rw [hH, permAverage_const_mul, permAverage_sum]
   have hm := (rankSum_moments g hN hn).2.1
-  simp only [average_div, hm]
+  simp only [permAverage_div, hm]
   have hterm (i : Fin C) :
       (sampleSize g i : ℝ) * (N - sampleSize g i) * (N + 1) / 12 / sampleSize g i =
         ((N : ℝ) - sampleSize g i) * (N + 1) / 12 := by

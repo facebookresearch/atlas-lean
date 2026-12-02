@@ -24,8 +24,7 @@ Exchangeability and the identity that a centered population sums to zero then de
 five fourth-moment equality patterns. The population power sums are calculated by induction.
 These are the fourth-moment inputs of the Kruskal–Wallis null variance calculation.
 
-The averaging and pair-reindexing arguments follow the private helpers in the repository's
-`KruskalWallisRankSumMoments` module. No deferred statement or theorem is used.
+The proof uses the permutation-averaging lemmas from `KruskalWallisRankSumMoments`.
 -/
 
 set_option autoImplicit false
@@ -33,35 +32,6 @@ set_option autoImplicit false
 namespace MathlibExt.Probability.Statistics.KruskalWallis
 
 variable {N m : ℕ}
-
-private lemma avg_sum {ι : Type*} (s : Finset ι) (f : ι → Equiv.Perm (Fin N) → ℝ) :
-    permAverage (fun σ => ∑ i ∈ s, f i σ) = ∑ i ∈ s, permAverage (f i) := by
-  simp only [permAverage, div_eq_mul_inv, ← Finset.sum_mul]
-  rw [Finset.sum_comm]
-
-private lemma avg_const (a : ℝ) : permAverage (fun _ : Equiv.Perm (Fin N) => a) = a := by
-  have h : (N.factorial : ℝ) ≠ 0 := by positivity
-  simp only [permAverage, Finset.sum_const, Finset.card_univ, Fintype.card_perm,
-    Fintype.card_fin, nsmul_eq_mul]
-  field_simp
-
-private lemma avg_mul_right (f : Equiv.Perm (Fin N) → ℝ) (π : Equiv.Perm (Fin N)) :
-    permAverage (fun σ => f (σ * π)) = permAverage f := by
-  simp only [permAverage]
-  rw [Fintype.sum_equiv (Equiv.mulRight π) (fun x => f (x * π)) f (fun x => rfl)]
-
-private noncomputable def actEmbeddings (π : Equiv.Perm (Fin N)) :
-    (Fin m ↪ Fin N) ≃ (Fin m ↪ Fin N) where
-  toFun f := f.trans π.toEmbedding
-  invFun f := f.trans π.symm.toEmbedding
-  left_inv f := by
-    apply Function.Embedding.ext
-    intro i
-    exact π.symm_apply_apply (f i)
-  right_inv f := by
-    apply Function.Embedding.ext
-    intro i
-    exact π.apply_symm_apply (f i)
 
 /-- **Uniform sampling without replacement.** Applying a uniformly random permutation to an
 injection of `m` positions into `N` points gives the uniform law on all such injections. The
@@ -79,16 +49,16 @@ public theorem permAverage_embedding (f : Fin m ↪ Fin N) (F : (Fin m ↪ Fin N
       apply Function.Embedding.ext
       intro i
       exact congrArg σ (hπ i)
-    have h := avg_mul_right (fun σ => F (f.trans σ.toEmbedding)) π
+    have h := permAverage_mul_right (fun σ => F (f.trans σ.toEmbedding)) π
     simpa only [hfun] using h
   have hsum : (∑ g : Fin m ↪ Fin N,
       permAverage (fun σ => F (g.trans σ.toEmbedding))) = ∑ g, F g := by
-    rw [← avg_sum]
+    rw [← permAverage_sum]
     have hfun : (fun σ : Equiv.Perm (Fin N) => ∑ g : Fin m ↪ Fin N, F (g.trans σ.toEmbedding)) =
         fun _ => ∑ g, F g := by
       funext σ
-      exact Equiv.sum_comp (actEmbeddings σ) F
-    rw [hfun, avg_const]
+      exact Equiv.sum_comp ((Equiv.refl (Fin m)).embeddingCongr σ) F
+    rw [hfun, permAverage_const]
   have hcard : (N.descFactorial m : ℝ) ≠ 0 := by
     let : Nonempty (Fin m ↪ Fin N) := ⟨f⟩
     have h : Fintype.card (Fin m ↪ Fin N) ≠ 0 := Fintype.card_ne_zero
@@ -98,42 +68,6 @@ public theorem permAverage_embedding (f : Fin m ↪ Fin N) (F : (Fin m ↪ Fin N
   apply (eq_div_iff hcard).2
   rw [← hsum]
   ring
-
-private lemma avg_apply (φ : Fin N → ℝ) (k : Fin N) :
-    permAverage (fun σ => φ (σ k)) = (∑ a, φ a) / N := by
-  let f : Fin 1 ↪ Fin N := Equiv.embeddingUnique.symm k
-  let F : (Fin 1 ↪ Fin N) → ℝ := fun g => φ (g 0)
-  have h := permAverage_embedding f F
-  have hsum : (∑ g : Fin 1 ↪ Fin N, F g) = ∑ j, φ j :=
-    Equiv.sum_comp Equiv.embeddingUnique φ
-  rw [hsum] at h
-  change permAverage (fun σ => φ (σ k)) = (∑ j, φ j) / (N.descFactorial 1 : ℝ) at h
-  simpa only [Nat.descFactorial_one] using h
-
-private lemma exists_perm_pair {k l k' l' : Fin N} (h : k ≠ l) (h' : k' ≠ l') :
-    ∃ π : Equiv.Perm (Fin N), π k = k' ∧ π l = l' := by
-  classical
-  have hl : Equiv.swap k k' l ≠ k' := by
-    intro e
-    rw [Equiv.swap_apply_eq_iff, Equiv.swap_apply_right] at e
-    exact h e.symm
-  refine ⟨Equiv.swap (Equiv.swap k k' l) l' * Equiv.swap k k', ?_, ?_⟩
-  · simp only [Equiv.Perm.coe_mul, Function.comp_apply, Equiv.swap_apply_left]
-    exact Equiv.swap_apply_of_ne_of_ne hl.symm h'
-  · simp only [Equiv.Perm.coe_mul, Function.comp_apply]
-    exact Equiv.swap_apply_left _ _
-
-private lemma avg_pair {k l k' l' : Fin N} (h : k ≠ l) (h' : k' ≠ l')
-    (φ ψ : Fin N → ℝ) :
-    permAverage (fun σ => φ (σ k') * ψ (σ l')) =
-      permAverage (fun σ => φ (σ k) * ψ (σ l)) := by
-  obtain ⟨π, hk, hl⟩ := exists_perm_pair h h'
-  have := avg_mul_right (fun σ => φ (σ k) * ψ (σ l)) π
-  simpa [hk, hl] using this
-
-private lemma avg_const_mul (a : ℝ) (f : Equiv.Perm (Fin N) → ℝ) :
-    permAverage (fun σ => a * f σ) = a * permAverage f := by
-  simp only [permAverage, ← Finset.mul_sum, mul_div_assoc]
 
 private theorem permAverage_zeroSum_pair_fourth (φ : Fin N → ℝ) (hφ : ∑ a, φ a = 0)
     (hN : 2 ≤ N) {k l : Fin N} (hkl : k ≠ l) :
@@ -151,16 +85,16 @@ private theorem permAverage_zeroSum_pair_fourth (φ : Fin N → ℝ) (hφ : ∑ 
   constructor
   · set c := permAverage (fun σ => φ (σ k) ^ 3 * φ (σ l)) with hc
     have hsum : (∑ j : Fin N, permAverage (fun σ => φ (σ k) ^ 3 * φ (σ j))) = 0 := by
-      rw [← avg_sum]
+      rw [← permAverage_sum]
       have hfun : (fun σ : Equiv.Perm (Fin N) => ∑ j, φ (σ k) ^ 3 * φ (σ j)) = fun _ => 0 := by
         funext σ
         rw [← Finset.mul_sum, Equiv.sum_comp σ φ, hφ, mul_zero]
-      rw [hfun, avg_const]
+      rw [hfun, permAverage_const]
     rw [← Finset.add_sum_erase _ _ (Finset.mem_univ k)] at hsum
     have hdiag : permAverage (fun σ => φ (σ k) ^ 3 * φ (σ k)) = (∑ a, φ a ^ 4) / N := by
       have hfun (σ : Equiv.Perm (Fin N)) : φ (σ k) ^ 3 * φ (σ k) = φ (σ k) ^ 4 := by ring
       simp only [hfun]
-      exact avg_apply (fun a => φ a ^ 4) k
+      exact permAverage_apply (fun a => φ a ^ 4) k
     have hrest : (∑ j ∈ Finset.univ.erase k,
         permAverage (fun σ => φ (σ k) ^ 3 * φ (σ j))) = ((N : ℝ) - 1) * c := by
       rw [Finset.sum_congr rfl (g := fun _ => c)]
@@ -168,7 +102,7 @@ private theorem permAverage_zeroSum_pair_fourth (φ : Fin N → ℝ) (hφ : ∑ 
           Fintype.card_fin, nsmul_eq_mul, Nat.cast_sub (by omega)]
         simp
       · intro j hj
-        exact avg_pair hkl (Finset.ne_of_mem_erase hj).symm (fun a => φ a ^ 3) φ
+        exact permAverage_pair hkl (Finset.ne_of_mem_erase hj).symm (fun a b => φ a ^ 3 * φ b)
     rw [hdiag, hrest] at hsum
     field_simp [hN0] at hsum
     apply (eq_div_iff (mul_ne_zero hN0 hN1)).2
@@ -176,19 +110,19 @@ private theorem permAverage_zeroSum_pair_fourth (φ : Fin N → ℝ) (hφ : ∑ 
   · set c := permAverage (fun σ => φ (σ k) ^ 2 * φ (σ l) ^ 2) with hc
     have hsum : (∑ j : Fin N, permAverage (fun σ => φ (σ k) ^ 2 * φ (σ j) ^ 2)) =
         (∑ a, φ a ^ 2) ^ 2 / N := by
-      rw [← avg_sum]
+      rw [← permAverage_sum]
       have hfun : (fun σ : Equiv.Perm (Fin N) => ∑ j, φ (σ k) ^ 2 * φ (σ j) ^ 2) =
           fun σ => (∑ a, φ a ^ 2) * φ (σ k) ^ 2 := by
         funext σ
         rw [← Finset.mul_sum, Equiv.sum_comp σ (fun a => φ a ^ 2)]
         ring
-      rw [hfun, avg_const_mul, avg_apply (fun a => φ a ^ 2) k]
+      rw [hfun, permAverage_const_mul, permAverage_apply (fun a => φ a ^ 2) k]
       ring
     rw [← Finset.add_sum_erase _ _ (Finset.mem_univ k)] at hsum
     have hdiag : permAverage (fun σ => φ (σ k) ^ 2 * φ (σ k) ^ 2) = (∑ a, φ a ^ 4) / N := by
       have hfun (σ : Equiv.Perm (Fin N)) : φ (σ k) ^ 2 * φ (σ k) ^ 2 = φ (σ k) ^ 4 := by ring
       simp only [hfun]
-      exact avg_apply (fun a => φ a ^ 4) k
+      exact permAverage_apply (fun a => φ a ^ 4) k
     have hrest : (∑ j ∈ Finset.univ.erase k,
         permAverage (fun σ => φ (σ k) ^ 2 * φ (σ j) ^ 2)) = ((N : ℝ) - 1) * c := by
       rw [Finset.sum_congr rfl (g := fun _ => c)]
@@ -196,44 +130,11 @@ private theorem permAverage_zeroSum_pair_fourth (φ : Fin N → ℝ) (hφ : ∑ 
           Fintype.card_fin, nsmul_eq_mul, Nat.cast_sub (by omega)]
         simp
       · intro j hj
-        exact avg_pair hkl (Finset.ne_of_mem_erase hj).symm (fun a => φ a ^ 2) (fun a => φ a ^ 2)
+        exact permAverage_pair hkl (Finset.ne_of_mem_erase hj).symm (fun a b => φ a ^ 2 * φ b ^ 2)
     rw [hdiag, hrest] at hsum
     field_simp [hN0] at hsum
     apply (eq_div_iff (mul_ne_zero hN0 hN1)).2
     linear_combination hsum
-
-private lemma exists_perm_triple {a b c a' b' c' : Fin N}
-    (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
-    (hab' : a' ≠ b') (hac' : a' ≠ c') (hbc' : b' ≠ c') :
-    ∃ π : Equiv.Perm (Fin N), π a = a' ∧ π b = b' ∧ π c = c' := by
-  classical
-  obtain ⟨π, ha, hb⟩ := exists_perm_pair hab hab'
-  have hca : π c ≠ a' := by
-    intro e
-    apply hac
-    apply π.injective
-    exact ha.trans e.symm
-  have hcb : π c ≠ b' := by
-    intro e
-    apply hbc
-    apply π.injective
-    exact hb.trans e.symm
-  refine ⟨Equiv.swap (π c) c' * π, ?_, ?_, ?_⟩
-  · simp only [Equiv.Perm.coe_mul, Function.comp_apply, ha]
-    exact Equiv.swap_apply_of_ne_of_ne hca.symm hac'
-  · simp only [Equiv.Perm.coe_mul, Function.comp_apply, hb]
-    exact Equiv.swap_apply_of_ne_of_ne hcb.symm hbc'
-  · simp
-
-private lemma avg_triple {a b c a' b' c' : Fin N}
-    (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
-    (hab' : a' ≠ b') (hac' : a' ≠ c') (hbc' : b' ≠ c')
-    (φ ψ χ : Fin N → ℝ) :
-    permAverage (fun σ => φ (σ a') * ψ (σ b') * χ (σ c')) =
-      permAverage (fun σ => φ (σ a) * ψ (σ b) * χ (σ c)) := by
-  obtain ⟨π, ha, hb, hc⟩ := exists_perm_triple hab hac hbc hab' hac' hbc'
-  have := avg_mul_right (fun σ => φ (σ a) * ψ (σ b) * χ (σ c)) π
-  simpa [ha, hb, hc] using this
 
 private theorem permAverage_zeroSum_triple_fourth (φ : Fin N → ℝ) (hφ : ∑ a, φ a = 0)
     (hN : 3 ≤ N) {k l m : Fin N} (hkl : k ≠ l) (hkm : k ≠ m) (hlm : l ≠ m) :
@@ -249,12 +150,12 @@ private theorem permAverage_zeroSum_triple_fourth (φ : Fin N → ℝ) (hφ : �
   set c := permAverage (fun σ => φ (σ k) ^ 2 * φ (σ l) * φ (σ m)) with hc
   have hsum : (∑ j : Fin N,
       permAverage (fun σ => φ (σ k) ^ 2 * φ (σ l) * φ (σ j))) = 0 := by
-    rw [← avg_sum]
+    rw [← permAverage_sum]
     have hfun : (fun σ : Equiv.Perm (Fin N) => ∑ j, φ (σ k) ^ 2 * φ (σ l) * φ (σ j)) =
         fun _ => 0 := by
       funext σ
       rw [← Finset.mul_sum, Equiv.sum_comp σ φ, hφ, mul_zero]
-    rw [hfun, avg_const]
+    rw [hfun, permAverage_const]
   have hlmem : l ∈ Finset.univ.erase k := by simp [hkl.symm]
   rw [← Finset.add_sum_erase _ _ (Finset.mem_univ k), ← Finset.add_sum_erase _ _ hlmem] at hsum
   have hdiagk : permAverage (fun σ => φ (σ k) ^ 2 * φ (σ l) * φ (σ k)) =
@@ -277,7 +178,11 @@ private theorem permAverage_zeroSum_triple_fourth (φ : Fin N → ℝ) (hφ : �
     intro j hj
     have hjk : k ≠ j := (Finset.ne_of_mem_erase (Finset.mem_of_mem_erase hj)).symm
     have hjl : l ≠ j := (Finset.ne_of_mem_erase hj).symm
-    exact avg_triple hkl hkm hlm hkl hjk hjl (fun a => φ a ^ 2) φ φ
+    have hswapk : Equiv.swap m j k = k := Equiv.swap_apply_of_ne_of_ne hkm hjk
+    have hswapl : Equiv.swap m j l = l := Equiv.swap_apply_of_ne_of_ne hlm hjl
+    have h := permAverage_mul_right
+      (fun σ => φ (σ k) ^ 2 * φ (σ l) * φ (σ m)) (Equiv.swap m j)
+    simpa only [Equiv.Perm.mul_apply, Equiv.swap_apply_left, hswapk, hswapl] using h
   rw [hdiagk, hdiagl, hrest] at hsum
   field_simp [hN0, hN1] at hsum
   apply (eq_div_iff (mul_ne_zero (mul_ne_zero hN0 hN1) hN2)).2
@@ -299,12 +204,12 @@ private theorem permAverage_zeroSum_quad_fourth (φ : Fin N → ℝ) (hφ : ∑ 
   set c := permAverage (fun σ => φ (σ k) * φ (σ l) * φ (σ m) * φ (σ t)) with hc
   have hsum : (∑ j : Fin N,
       permAverage (fun σ => φ (σ k) * φ (σ l) * φ (σ m) * φ (σ j))) = 0 := by
-    rw [← avg_sum]
+    rw [← permAverage_sum]
     have hfun : (fun σ : Equiv.Perm (Fin N) => ∑ j, φ (σ k) * φ (σ l) * φ (σ m) * φ (σ j)) =
         fun _ => 0 := by
       funext σ
       rw [← Finset.mul_sum, Equiv.sum_comp σ φ, hφ, mul_zero]
-    rw [hfun, avg_const]
+    rw [hfun, permAverage_const]
   have hlmem : l ∈ Finset.univ.erase k := by simp [hkl.symm]
   have hmmem : m ∈ (Finset.univ.erase k).erase l := by simp [hkm.symm, hlm.symm]
   rw [← Finset.add_sum_erase _ _ (Finset.mem_univ k),
@@ -344,7 +249,8 @@ private theorem permAverage_zeroSum_quad_fourth (φ : Fin N → ℝ) (hφ : ∑ 
     have hswapk : Equiv.swap t j k = k := Equiv.swap_apply_of_ne_of_ne hkt hjk
     have hswapl : Equiv.swap t j l = l := Equiv.swap_apply_of_ne_of_ne hlt hjl
     have hswapm : Equiv.swap t j m = m := Equiv.swap_apply_of_ne_of_ne hmt hjm
-    have h := avg_mul_right (fun σ => φ (σ k) * φ (σ l) * φ (σ m) * φ (σ t)) (Equiv.swap t j)
+    have h := permAverage_mul_right
+      (fun σ => φ (σ k) * φ (σ l) * φ (σ m) * φ (σ t)) (Equiv.swap t j)
     simpa [hswapk, hswapl, hswapm] using h
   rw [hdiagk, hdiagl, hdiagm, hrest] at hsum
   field_simp [hN0, hN1, hN2] at hsum
@@ -424,11 +330,17 @@ private theorem sum_centered_rank_fourth (n : ℕ) :
   rw [hval]
   ring
 
-/-- **The five fourth moments of centered ranks.** For a uniform rank permutation on `N ≥ 4`
-positions, the fourth moments depend only on the equality pattern of their indices. The five
-cases are one repeated index, multiplicities `3+1`, multiplicities `2+2`, multiplicities `2+1+1`,
-and four distinct indices. Here `P2` and `P4` are the population sums of the squared and fourth
-powers of the centered ranks, respectively. -/
+/-- **The five fourth moments of centered ranks.** Let `N ≥ 4` and let
+`Y_i = σ i + 1 - (N + 1)/2` for a uniform permutation `σ` of the `N` positions. Write
+`P2 = N * (N^2 - 1) / 12` and `P4 = N * (N^2 - 1) * (3 * N^2 - 7) / 240` for the
+population sums of squares and fourth powers. The indices denoted by different letters are
+pairwise distinct.
+
+* `E[Y_i^4] = P4 / N`.
+* `E[Y_i^3 * Y_j] = -P4 / (N * (N - 1))`.
+* `E[Y_i^2 * Y_j^2] = (P2^2 - P4) / (N * (N - 1))`.
+* `E[Y_i^2 * Y_j * Y_k] = (2 * P4 - P2^2) / (N * (N - 1) * (N - 2))`.
+* `E[Y_i * Y_j * Y_k * Y_l] = (3 * P2^2 - 6 * P4) / (N * (N - 1) * (N - 2) * (N - 3))`. -/
 public theorem centered_rank_fourth_moments (hN : 4 ≤ N) :
     let y : Fin N → ℝ := fun a => ((a : ℕ) : ℝ) + 1 - ((N : ℝ) + 1) / 2
     let P2 := (N : ℝ) * (N ^ 2 - 1) / 12
@@ -462,7 +374,7 @@ public theorem centered_rank_fourth_moments (hN : 4 ≤ N) :
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · intro k
     change permAverage (fun σ => y (σ k) ^ 4) = _
-    rw [avg_apply (fun a => y a ^ 4) k, hP4]
+    rw [permAverage_apply (fun a => y a ^ 4) k, hP4]
   · intro k l hkl
     change permAverage (fun σ => y (σ k) ^ 3 * y (σ l)) = _
     rw [(permAverage_zeroSum_pair_fourth y hy (by omega) hkl).1, hP4]
@@ -477,9 +389,18 @@ public theorem centered_rank_fourth_moments (hN : 4 ≤ N) :
     rw [permAverage_zeroSum_quad_fourth y hy hN hkl hkm hkt hlm hlt hmt, hP2, hP4]
 
 
-/-- **Polynomial forms of the fourth moments of centered ranks.** Cancellation gives formulas
-without denominators `N-2` or `N-3`. The three- and four-distinct-position clauses are vacuous
-when the population is too small, so only `N ≥ 2` is required for the entire bundle. -/
+/-- **Polynomial forms of the fourth moments of centered ranks.** Let `N ≥ 2` and let
+`Y_i = σ i + 1 - (N + 1)/2` for a uniform permutation `σ` of the `N` positions.
+The indices denoted by different letters are pairwise distinct.
+
+* `E[Y_i^4] = (N^2 - 1) * (3 * N^2 - 7) / 240`.
+* `E[Y_i^3 * Y_j] = -(N + 1) * (3 * N^2 - 7) / 240`.
+* `E[Y_i^2 * Y_j^2] = (N + 1) * (5 * N^3 - 9 * N^2 - 5 * N + 21) / 720`.
+* `E[Y_i^2 * Y_j * Y_k] = -(N + 1) * (N - 3) * (5 * N + 7) / 720`.
+* `E[Y_i * Y_j * Y_k * Y_l] = (N + 1) * (5 * N + 7) / 240`.
+
+The clauses with three or four distinct indices apply whenever the population has that many
+positions. -/
 public theorem centered_rank_fourth_moments_polynomial (hN : 2 ≤ N) :
     let y : Fin N → ℝ := fun a => ((a : ℕ) : ℝ) + 1 - ((N : ℝ) + 1) / 2
     (∀ k : Fin N, permAverage (fun σ => y (σ k) ^ 4) =
@@ -516,7 +437,7 @@ public theorem centered_rank_fourth_moments_polynomial (hN : 2 ≤ N) :
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · intro k
     change permAverage (fun σ => y (σ k) ^ 4) = _
-    rw [avg_apply (fun a => y a ^ 4) k, hP4]
+    rw [permAverage_apply (fun a => y a ^ 4) k, hP4]
     field_simp
   · intro k l hkl
     change permAverage (fun σ => y (σ k) ^ 3 * y (σ l)) = _

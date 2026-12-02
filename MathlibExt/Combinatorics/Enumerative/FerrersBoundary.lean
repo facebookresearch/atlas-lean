@@ -103,9 +103,13 @@ private theorem interval_telescope (f : ℤ → ℤ) (p a n : ℕ) (ha : a ≤ n
   rw [sum_Ico_eq_sub _ ha, up_telescope, up_telescope]
   ring
 
-/-- For weakly increasing column heights `c i ≤ n`, sum an integer-valued function on the
-horizontal ranks `i - c i` or the vertical ranks `a l - l - 1` to get the same value.
-Here `a l` counts columns of height at most `l`, and both indices range over `0 ≤ i, l < n`. -/
+/-- Let $c_i$ be weakly increasing for $0 \le i < n$ with $c_i \le n$, and let
+$a_l = \#\{i < n : c_i \le l\}$. The horizontal rank at column $i$ is $i - c_i$ and the vertical
+rank at level $l$ is $a_l - l - 1$, both computed in $\mathbb{Z}$.
+For every $f : \mathbb{Z} \to \mathbb{Z}$,
+$$
+\sum_{i<n} f(i - c_i) = \sum_{l<n} f(a_l - l - 1).
+$$ -/
 theorem ferrersBoundary_sum (n : ℕ) (c : ℕ → ℕ)
     (hc : ∀ i j, i ≤ j → j < n → c i ≤ c j)
     (hbound : ∀ i < n, c i ≤ n) (f : ℤ → ℤ) :
@@ -164,38 +168,31 @@ theorem ferrersBoundary_fiber_card (n : ℕ) (c : ℕ → ℕ)
   simp only [sum_boole] at he
   exact_mod_cast he
 
-/-- For weakly increasing column heights `c i ≤ n`, an arbitrary function into a commutative
-monoid gives the same product over the horizontal ranks `i - c i` and the vertical ranks
-`a l - l - 1`. Here `a l` counts columns of height at most `l`, and both indices range over
-`0 ≤ i, l < n`. -/
+private theorem prod_of_fiber_card {M : Type*} [CommMonoid M] (s t : Finset ℕ)
+    (H V : ℕ → ℤ)
+    (hcard : ∀ z, (s.filter fun i => H i = z).card = (t.filter fun i => V i = z).card)
+    (f : ℤ → M) : (∏ i ∈ s, f (H i)) = ∏ j ∈ t, f (V j) := by
+  classical
+  have himage : s.image H = t.image V := by
+    ext z
+    simpa only [card_pos, nonempty_def, mem_filter, mem_image] using
+      (show 0 < (s.filter fun i => H i = z).card ↔ 0 < (t.filter fun i => V i = z).card by
+        rw [hcard z])
+  rw [prod_comp (s := s) f H, prod_comp (s := t) f V, himage]
+  exact prod_congr rfl fun z _ => by rw [hcard z]
+
+/-- Let $c_i$ be weakly increasing for $0 \le i < n$ with $c_i \le n$, and let
+$a_l = \#\{i < n : c_i \le l\}$. The horizontal ranks $i - c_i$ and vertical ranks $a_l - l - 1$
+are integers. For any function $f$ from the integers to a commutative monoid,
+$$
+\prod_{i<n} f(i - c_i) = \prod_{l<n} f(a_l - l - 1).
+$$ -/
 theorem ferrersBoundary_prod {M : Type*} [CommMonoid M] (n : ℕ) (c : ℕ → ℕ)
     (hc : ∀ i j, i ≤ j → j < n → c i ≤ c j)
     (hbound : ∀ i < n, c i ≤ n) (f : ℤ → M) :
     ∏ i ∈ range n, f ((i : ℤ) - c i) =
       ∏ l ∈ range n, f ((ferrersPrefixCount n c l : ℤ) - l - 1) := by
-  classical
-  let H (i : ℕ) : ℤ := (i : ℤ) - c i
-  let V (l : ℕ) : ℤ := (ferrersPrefixCount n c l : ℤ) - l - 1
-  let T := (range n).image H ∪ (range n).image V
-  have hH : (∏ i ∈ range n, f (H i)) =
-      ∏ z ∈ T, f z ^ ((range n).filter fun i => H i = z).card := by
-    rw [← prod_fiberwise_of_maps_to' (g := H) (t := T)
-      (fun i hi => mem_union_left _ (mem_image_of_mem _ hi)) f]
-    apply prod_congr rfl
-    intro z hz
-    simp
-  have hV : (∏ l ∈ range n, f (V l)) =
-      ∏ z ∈ T, f z ^ ((range n).filter fun l => V l = z).card := by
-    rw [← prod_fiberwise_of_maps_to' (g := V) (t := T)
-      (fun l hl => mem_union_right _ (mem_image_of_mem _ hl)) f]
-    apply prod_congr rfl
-    intro z hz
-    simp
-  rw [show (∏ i ∈ range n, f ((i : ℤ) - c i)) = _ from hH,
-    show (∏ l ∈ range n, f ((ferrersPrefixCount n c l : ℤ) - l - 1)) = _ from hV]
-  apply prod_congr rfl
-  intro z hz
-  rw [ferrersBoundary_fiber_card n c hc hbound z]
+  exact prod_of_fiber_card (range n) (range n) _ _ (ferrersBoundary_fiber_card n c hc hbound) f
 
 /-- Horizontal corners are the indices `i < n` of height `c i < n` that end a run of equal
 heights. Such a column ends the board or precedes a column of a different height. -/
@@ -292,23 +289,6 @@ private theorem split_fiber_card (I S : Finset ℕ) (hsub : S ⊆ I) (r : ℕ �
     tauto
   have he := card_filter_add_card_filter_not (s := I.filter fun i => r i = z) (fun i => i ∈ S)
   rwa [h₁, h₂] at he
-
-private theorem prod_of_fiber_card {M : Type*} [CommMonoid M] (s t : Finset ℕ)
-    (H V : ℕ → ℤ)
-    (hcard : ∀ z, (s.filter fun i => H i = z).card = (t.filter fun i => V i = z).card)
-    (f : ℤ → M) : (∏ i ∈ s, f (H i)) = ∏ j ∈ t, f (V j) := by
-  classical
-  let T := s.image H ∪ t.image V
-  have hH : (∏ i ∈ s, f (H i)) = ∏ z ∈ T, f z ^ (s.filter fun i => H i = z).card := by
-    rw [← prod_fiberwise_of_maps_to' (g := H) (t := T)
-      (fun i hi => mem_union_left _ (mem_image_of_mem _ hi)) f]
-    exact prod_congr rfl fun z hz => by simp
-  have hV : (∏ j ∈ t, f (V j)) = ∏ z ∈ T, f z ^ (t.filter fun j => V j = z).card := by
-    rw [← prod_fiberwise_of_maps_to' (g := V) (t := T)
-      (fun j hj => mem_union_right _ (mem_image_of_mem _ hj)) f]
-    exact prod_congr rfl fun z hz => by simp
-  rw [hH, hV]
-  exact prod_congr rfl fun z hz => by rw [hcard z]
 
 /-- For weakly increasing column heights `c i ≤ n`, the products of `f (i - c i)` over
 columns and `f (a l - l - 1)` over levels agree, where `a l` counts columns of height at most

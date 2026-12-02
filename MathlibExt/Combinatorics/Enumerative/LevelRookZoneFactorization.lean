@@ -34,12 +34,8 @@ open Finset
 private theorem height_le_last {b : List ℕ} (hb : b.Pairwise (· ≤ ·))
     {a : ℕ} (ha : a ∈ b) : a ≤ b.getD (b.length - 1) 0 := by
   obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem ha
-  have hn : b.length - 1 < b.length := by omega
-  rw [b.getD_eq_getElem _ hn]
-  rcases (show i ≤ b.length - 1 by omega).eq_or_lt with he | hlt
-  · subst i
-    rfl
-  · exact List.pairwise_iff_getElem.mp hb _ _ _ _ hlt
+  rw [← b.getD_eq_getElem 0 hi]
+  exact ferrersColumnHeight_mono hb (by omega) (by omega)
 
 private theorem polynomial_nil (m : ℕ) (x : ℤ) : levelRookPolynomial m [] x = 1 := by
   simp [levelRookPolynomial, levelRookPlacements, filePlacements, ferrersBoardCells,
@@ -83,9 +79,10 @@ private theorem remainder_zero_above_last (m : ℕ) (b : List ℕ) (l : ℕ)
   simp only [ite_eq_right he]
 
 /-- For `m > 0` and a nonempty board with weakly increasing column heights, the m-level rook
-polynomial equals the zone product. If the last column has height `h`, the contribution from
-placements occupying level `h / m` is that zone's remainder multiplied by the zone product with
-the last column's factor omitted. -/
+polynomial equals the zone product at every integer `x`. If the last column has height `h`,
+let `R` be the sum of `b_i % m` over columns with `b_i / m = h / m`. The contribution from
+placements occupying level `h / m` equals `R` times the zone product with the last column's
+factor omitted. -/
 theorem levelRook_zone_invariant (m : ℕ) (hm : 0 < m) (x : ℤ) (b : List ℕ)
     (hb : b.Pairwise (· ≤ ·)) (hne : b ≠ []) :
     levelRookPolynomial m b x = levelRookZoneProduct m b x ∧
