@@ -582,15 +582,17 @@ private lemma coefficientDouble_on_identity :
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro x
-  change (coefficient r ≫ coefficient 2).hom x = (coefficient (2 * r)).hom x
+  let rInt : ℤ := r
+  let xInt : ℤ := x
+  change (coefficient rInt ≫ coefficient 2).hom xInt = (coefficient (2 * rInt)).hom xInt
   calc
-    (coefficient r ≫ coefficient 2).hom x =
-        (coefficient 2).hom ((coefficient r).hom x) := rfl
-    _ = (2 : ℤ) * ((r : ℤ) * (x : ℤ)) :=
-      (coefficient_apply 2 ((coefficient r).hom x)).trans
-        (congrArg (fun z : ℤ => 2 * z) (coefficient_apply (r : ℤ) (x : ℤ)))
-    _ = (2 * (r : ℤ)) * (x : ℤ) := (mul_assoc (2 : ℤ) (r : ℤ) (x : ℤ)).symm
-    _ = (coefficient (2 * r)).hom x := (coefficient_apply (2 * (r : ℤ)) (x : ℤ)).symm
+    (coefficient rInt ≫ coefficient 2).hom xInt =
+        (coefficient 2).hom ((coefficient rInt).hom xInt) := rfl
+    _ = 2 * (rInt * xInt) :=
+      (coefficient_apply 2 ((coefficient rInt).hom xInt)).trans
+        (congrArg (fun z : ℤ => 2 * z) (coefficient_apply rInt xInt))
+    _ = (2 * rInt) * xInt := (mul_assoc 2 rInt xInt).symm
+    _ = (coefficient (2 * rInt)).hom xInt := (coefficient_apply (2 * rInt) xInt).symm
 
 private lemma coefficientDouble_on_cycles :
     unitCycle ≫ cyclesMap coefficientDouble 0 = coefficient 2 ≫ unitCycle := by
@@ -687,12 +689,13 @@ example :
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro x
-  change ((-𝟙 A) ≫ coefficient 3).hom x = (coefficient (-3)).hom x
+  let xInt : ℤ := x
+  change ((-𝟙 A) ≫ coefficient 3).hom xInt = (coefficient (-3)).hom xInt
   calc
-    ((-𝟙 A) ≫ coefficient 3).hom x = (coefficient 3).hom (-x) := rfl
-    _ = (3 : ℤ) * (-(x : ℤ)) := coefficient_apply 3 (-(x : ℤ))
-    _ = (-3 : ℤ) * (x : ℤ) := by ring
-    _ = (coefficient (-3)).hom x := (coefficient_apply (-3) (x : ℤ)).symm
+    ((-𝟙 A) ≫ coefficient 3).hom xInt = (coefficient 3).hom (-xInt) := rfl
+    _ = 3 * (-xInt) := coefficient_apply 3 (-xInt)
+    _ = (-3) * xInt := by ring
+    _ = (coefficient (-3)).hom xInt := (coefficient_apply (-3) xInt).symm
 
 example :
     homologyMap ((linearHomCochainComplexFunctor ℤ C A).map
