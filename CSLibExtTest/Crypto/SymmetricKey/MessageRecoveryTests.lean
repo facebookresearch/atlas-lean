@@ -44,7 +44,7 @@ example {M K C : Type*} [Fintype M] [Nonempty M] [DecidableEq M] (S : SymmEncSch
   have h : mrExp S ⟨PMF.pure (), fun _ _ => m₀⟩ =
       (uniformOfFintype M).bind fun m => (PMF.pure m₀).map fun x => decide (x = m) := by
     refine congrArg _ (funext fun m => ?_)
-    show (S.gen.bind fun k => (S.enc k m).bind fun _ =>
+    change (S.gen.bind fun k => (S.enc k m).bind fun _ =>
       (PMF.pure ()).map fun _ => decide (m₀ = m)) = _
     simp only [PMF.pure_map, PMF.bind_const]
   rw [h, winProb_uniform_bind_map]
