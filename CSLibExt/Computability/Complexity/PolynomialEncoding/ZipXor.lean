@@ -31,9 +31,10 @@ The work is done by a component machine with four stacks, run by the reduction h
 the payload `c` of the self-delimited block to a scratch stack, pushes `n` zeros onto the rest
 `d`, moves `c` back into its order onto a third stack, pops the third stack and the input stack
 together while both are nonempty, pushing the exclusive or of the two bits, and moves the result to
-the output stack. On an input `x` it stops within `4 |x| + 5` steps. Finite-state scans of
-`CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan` turn the canonical encoding of
-a pair `(c, d)` into `delimit c ++ d` and write the canonical encoding of the result.
+the output stack. On an input `x` it reaches its exit label within `4 |x| + 5` steps.
+Finite-state scans of `CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan` turn the
+canonical encoding of a pair `(c, d)` into `delimit c ++ d` and write the canonical encoding of the
+result.
 -/
 
 public section
@@ -231,7 +232,7 @@ private theorem isPolyTime_zipXorRaw (n : ℕ) : IsPolyTime (zipXorRaw n) := by
   rw [hi]
   exact h.mono (by simp)
 
--- Reading back the canonical encoding of a bit list.
+-- Reading back the canonical encoding of a bit list (as the private `unframeBits` of `StreamScan`).
 private def unframe : List Bool → List Bool := blocks [] (fun b => [b]) (fun _ => [])
 
 private theorem unframe_bitEncode (x : List Bool) : unframe (bitEncode x) = x := by
@@ -271,7 +272,8 @@ private theorem frame_eq (x : List Bool) : frame x = bitEncode x := by
     rw [ih]
     rfl
 
--- A raw polynomial-time computation on canonical encodings computes `g` in polynomial time.
+-- A raw polynomial-time computation on canonical encodings computes `g` in polynomial time (as the
+-- private `polyEncoded` of `StreamScan`).
 private theorem isPolyTime_of_raw {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
     {f : List Bool → List Bool} (hf : IsPolyTime f) {g : α → β}
     (he : ∀ a, f (bitEncode a) = bitEncode (g a)) : IsPolyTime g := by

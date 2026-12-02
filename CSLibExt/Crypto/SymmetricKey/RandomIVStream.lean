@@ -19,15 +19,16 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.ZipXor
 Random-IV stream encryption with IV length `n`, key distribution `gen` and keystream function
 `ks`, where `ks k iv ℓ` is an `ℓ`-bit keystream for the key `k` and the `n`-bit IV `iv`, encrypts a
 bit string `m` under the key `k` as `iv ‖ (ks k iv |m| ⊕ m)` for a uniform `n`-bit IV `iv`.
-Randomized counter mode, OFB mode and the one-block PRF cipher encrypt this way, each with its own
-keystream function. Bit strings are lists of booleans of any length, and `a ⊕ b` is their bitwise
-exclusive or `List.zipWith xor a b`, which is as long as the shorter of `a` and `b`.
+Randomized counter mode, OFB mode and the one-block PRF cipher encrypt their messages this way,
+each with its own keystream function. Bit strings are lists of booleans of any length, and `a ⊕ b`
+is their bitwise exclusive or `List.zipWith xor a b`, which is as long as the shorter of `a`
+and `b`.
 
 * `ivStreamEnc ks k iv m` is the ciphertext `iv ‖ (ks k iv |m| ⊕ m)`, and `randomIVStream n gen ks`
   the scheme, a `SymmEncScheme` of `CSLibExt.Crypto.Framework.Games`. Its decryption reads the IV
-  from the first `n` bits of a ciphertext and XORs the rest with the keystream that this IV gives;
-  it fails on ciphertexts shorter than `n` bits. Every IV can occur (`ivStreamEnc_mem_support`),
-  and the scheme is correct (`correct_randomIVStream`).
+  from the first `n` bits of a ciphertext and XORs the rest with the keystream of the same length
+  that this IV gives; it fails on ciphertexts shorter than `n` bits. Every IV can occur
+  (`ivStreamEnc_mem_support`), and the scheme is correct (`correct_randomIVStream`).
 * `maskBody n (c, Δ)` keeps the first `n` bits of `c` and XORs the mask `Δ` into the rest. It takes
   the ciphertext and the mask alone, and it is computable in polynomial time
   (`isPolyTime_maskBody`, from `CSLibExt.Computability.Complexity.PolynomialEncoding.ZipXor`).
@@ -129,7 +130,7 @@ def flipFirst (ℓ : ℕ) : List Bool := true :: List.replicate (ℓ - 1) false
 -- The CCA adversary with coins `coins`, which it ignores: it challenges with `(m₀, m₁)`, asks for
 -- the decryption of the challenge ciphertext with the first bit of its body flipped, flips that
 -- bit back in the answer and guesses `true` exactly when it obtains `m₁`.
-noncomputable def bitFlipAdversary (n : ℕ) (m₀ m₁ : List Bool) {R : Type} (coins : PMF R) :
+def bitFlipAdversary (n : ℕ) (m₀ m₁ : List Bool) {R : Type} (coins : PMF R) :
     CCAAdversary (List Bool) (List Bool) R where
   coins := coins
   run _ := .pure ((m₀, m₁), fun c =>
@@ -283,7 +284,7 @@ theorem not_polyQueryCCASecure_randomIVStream {K : ℕ → Type} (ℓ : ℕ → 
   exact (ccaAdvantage_bitFlipAdversary (m₀ := [false]) (m₁ := [true]) (ks s) (gen s) rfl
     (by decide) _).ge
 
-/-! ### The page -/
+/-! ### The main theorem -/
 
 /-- **Malleability of random-IV stream encryption.** Let `n` be an IV length, `gen` a key
 distribution on a type `K`, and `ks` a keystream function, giving an `ℓ`-bit keystream `ks k iv ℓ`
@@ -292,7 +293,8 @@ for each key `k`, `n`-bit IV `iv` and length `ℓ`. The private-key encryption s
 under the key `k` as `ivStreamEnc ks k iv m = iv ‖ (ks k iv |m| ⊕ m)` for a uniform `n`-bit IV
 `iv`, where `a ⊕ b` is the bitwise exclusive or `List.zipWith xor a b`, as long as the shorter of
 `a` and `b`. It decrypts a ciphertext of at least `n` bits by XORing the rest of it with the
-keystream that its first `n` bits give, and fails on shorter ciphertexts. The transformation
+keystream of the same length that its first `n` bits give, and fails on shorter ciphertexts. The
+transformation
 `maskBody n` keeps the first `n` bits of a ciphertext, the IV, and XORs a mask `Δ` into the rest.
 Then:
 * for every key `k`, IV `iv`, message `m` and mask `Δ` with `|Δ| ≥ |m|`, `maskBody n` sends the
