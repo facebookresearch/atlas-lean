@@ -37,9 +37,9 @@ holds `y = ȳ` until `x` reaches `x̄` and costs `(1 / (γ ȳ)) ∫_{x̄}^{h(x(0
 
 ## Main results
 
-* `IsControlledSolution.safe`: from `D⁻_ȳ`, a closed-loop solution applies no control and stays
+* `IsControlledSolution.of_mem_safeRegion`: from `D⁻_ȳ`, a closed-loop solution applies no control and stays
   in `D⁻_ȳ`.
-* `IsControlledSolution.unsafe`: from `D⁺_ȳ`, a closed-loop solution stays below the capacity,
+* `IsControlledSolution.of_mem_unsafeRegion`: from `D⁺_ȳ`, a closed-loop solution stays below the capacity,
   holds `y = ȳ` until `x` reaches `x̄`, and costs `(1 / (γ ȳ)) ∫_{x̄}^{h} ρ(x, ȳ) dx`.
 * `exists_isControlledSolution`: from every state of `D_ȳ` there is a closed-loop solution.
 -/
@@ -673,7 +673,7 @@ theorem not_mem_safeRegion {x : ℝ} (hx : susceptibleAtThreshold b a γ ybar < 
     simp only at this
     linarith
 
-theorem safe (h : IsControlledSolution b a γ
+theorem of_mem_safeRegion (h : IsControlledSolution b a γ
       (fun t => capacityFeedback b a γ ybar (x t) (y t)) x y)
     (h0 : (x 0, y 0) ∈ safeRegion b a γ ybar) {t : ℝ} (ht : 0 ≤ t) :
     capacityFeedback b a γ ybar (x t) (y t) = 0 ∧ (x t, y t) ∈ safeRegion b a γ ybar ∧
@@ -738,6 +738,221 @@ theorem safe (h : IsControlledSolution b a γ
   simp only [zero_add] at hsol
   have := hsol.mem_safeRegion ha hγ hb_pos hb_diff hb_mono hybar hR (by ring) h0 ht
   exact ⟨hu t ht, this⟩
+
+
+theorem of_mem_unsafeRegion (h : IsControlledSolution b a γ
+      (fun t => capacityFeedback b a γ ybar (x t) (y t)) x y)
+    (h0 : (x 0, y 0) ∈ unsafeRegion b a γ ybar) :
+    ∃ s₁, 0 ≤ s₁ ∧
+      (∀ t ∈ Ico 0 s₁, y t < ybar ∧ capacityFeedback b a γ ybar (x t) (y t) = 0) ∧
+      (∀ t ∈ Icc s₁ (s₁ + (susceptibleAtCapacity b a γ ybar (x 0) (y 0) -
+          susceptibleAtThreshold b a γ ybar) / (γ * ybar)),
+        y t = ybar ∧ x t = susceptibleAtCapacity b a γ ybar (x 0) (y 0) - γ * ybar * (t - s₁)) ∧
+      (∀ t ∈ Ico s₁ (s₁ + (susceptibleAtCapacity b a γ ybar (x 0) (y 0) -
+          susceptibleAtThreshold b a γ ybar) / (γ * ybar)),
+        capacityFeedback b a γ ybar (x t) (y t) = rho b a γ (x t) ybar) ∧
+      (∀ t, s₁ + (susceptibleAtCapacity b a γ ybar (x 0) (y 0) -
+          susceptibleAtThreshold b a γ ybar) / (γ * ybar) ≤ t →
+        capacityFeedback b a γ ybar (x t) (y t) = 0 ∧ y t ≤ ybar) := by
+  have hb := continuousOn_rate hb_diff
+  obtain ⟨hx0, hy0p, hsum, hyb0, hr0, hψ0⟩ := unsafeRegion_spec h0
+  simp only at hx0 hy0p hsum hyb0 hr0 hψ0
+  obtain ⟨-, -, ⟨hxbarpos, hxbarlt⟩, hxbar, hRbar⟩ :=
+    threshold_spec ha hγ hb_pos hb_diff hb_mono hybar hR
+  set xbar := susceptibleAtThreshold b a γ ybar with hxbardef
+  set hcap := susceptibleAtCapacity b a γ ybar (x 0) (y 0) with hcapdef
+  have hanti := h.antitoneOn_x ha hγ hb_pos hb_diff hb_mono hybar hR hy0p.le
+  have hmem : ∀ t, 0 ≤ t → 0 ≤ x t ∧ 0 ≤ y t ∧ x t + y t ≤ 1 := fun t ht =>
+    h.mem_simplex hγ hb_diff hybar hy0p.le hsum ht
+  -- The capacity is reached.
+  set S' : Set ℝ := Ici 0 ∩ y ⁻¹' Ici ybar with hS'
+  have hS'ne : S'.Nonempty := by
+    by_contra hne
+    rw [not_nonempty_iff_eq_empty] at hne
+    have hlt : ∀ t, 0 ≤ t → y t < ybar := fun t ht => by
+      by_contra hc
+      push Not at hc
+      have : t ∈ S' := ⟨ht, hc⟩
+      rw [hne] at this
+      exact this
+    have hsol := h.isSolution_shift ha hb le_rfl
+      (fun t ht => capacityFeedback_of_ne (hlt t ht).ne) fun t ht => (hmem t ht).2.1
+    simp only [zero_add] at hsol
+    obtain ⟨t, ht, hyt⟩ :=
+      hsol.exists_capacity_lt ha hγ hb_pos hb_diff hb_mono hybar hR (by ring) h0
+    exact lt_irrefl _ ((hlt t ht).trans hyt)
+  have hS'c : IsClosed S' :=
+    h.continuousOn_y.preimage_isClosed_of_isClosed isClosed_Ici isClosed_Ici
+  have hS'bdd : BddBelow S' := ⟨0, fun t ht => ht.1⟩
+  set s₁ := sInf S' with hs₁def
+  have hs₁ : s₁ ∈ S' := hS'c.csInf_mem hS'ne hS'bdd
+  have hlt₁ : ∀ t ∈ Ico 0 s₁, y t < ybar := fun t ht => by
+    by_contra hc
+    push Not at hc
+    exact not_le.2 ht.2 (csInf_le hS'bdd ⟨ht.1, hc⟩)
+  have hys₁ : y s₁ = ybar := by
+    refine le_antisymm ?_ hs₁.2
+    rcases eq_or_lt_of_le hs₁.1 with he | hpos
+    · rw [← he]; exact hyb0
+    · have htend : Tendsto y (𝓝[<] s₁) (𝓝 (y s₁)) :=
+        ((h.continuousOn_y s₁ hs₁.1).continuousAt (Ici_mem_nhds hpos)).tendsto.mono_left
+          nhdsWithin_le_nhds
+      exact le_of_tendsto htend (Filter.mem_of_superset (Ico_mem_nhdsLT hpos)
+        fun t ht => (hlt₁ t ht).le)
+  have hu₁ : ∀ t ∈ Ico 0 s₁, capacityFeedback b a γ ybar (x t) (y t) = 0 := fun t ht =>
+    capacityFeedback_of_ne (hlt₁ t ht).ne
+  -- Before `s₁` the solution is uncontrolled, so it reaches `ȳ` at `x = h(x(0), y(0))`.
+  obtain ⟨X, Y, Z, hsol, hXY, hZ⟩ :=
+    h.exists_isSolution_eqOn ha hγ hb_pos hb_diff hb_mono hybar hy0p.le hsum hs₁.1 hu₁
+  have hX0 := hXY 0 ⟨le_rfl, hs₁.1⟩
+  have h0' : (X 0, Y 0) ∈ unsafeRegion b a γ ybar := by rw [hX0.1, hX0.2]; exact h0
+  obtain ⟨ts, hts0, hYts, hYlt, hXts, hcapmem⟩ :=
+    hsol.firstHit ha hγ hb_pos hb_diff hb_mono hybar hR (by rw [hZ 0]; ring) h0'
+  rw [hX0.1, hX0.2] at hXts hcapmem
+  have htss₁ : ts = s₁ := by
+    rcases lt_trichotomy ts s₁ with hlt | heq | hgt
+    · have := hlt₁ ts ⟨hts0, hlt⟩
+      rw [← (hXY ts ⟨hts0, hlt.le⟩).2, hYts] at this
+      exact absurd this (lt_irrefl _)
+    · exact heq
+    · have := hYlt s₁ ⟨hs₁.1, hgt⟩
+      rw [(hXY s₁ ⟨hs₁.1, le_rfl⟩).2, hys₁] at this
+      exact absurd this (lt_irrefl _)
+  have hxs₁ : x s₁ = hcap := by
+    rw [← (hXY s₁ ⟨hs₁.1, le_rfl⟩).1, ← htss₁]
+    exact hXts
+  -- The sliding phase.
+  set L := (hcap - xbar) / (γ * ybar) with hLdef
+  have hγyb : 0 < γ * ybar := mul_pos hγ hybar.1
+  have hL : 0 < L := div_pos (sub_pos.2 hcapmem.1) hγyb
+  have hγL : γ * ybar * L = hcap - xbar := by rw [hLdef]; exact mul_div_cancel₀ _ hγyb.ne'
+  set s₂ := s₁ + L with hs₂def
+  have hG1 : 0 < 1 + a * ybar := by have := hybar.1; positivity
+  -- The right derivative of `x + γ ȳ t` on `y = ȳ`.
+  set G : ℝ → ℝ := fun t => -((1 - capacityFeedback b a γ ybar (x t) (y t)) *
+    (b (x t) / (1 + a * y t)) * x t * y t) + γ * ybar * 1 with hGdef
+  have hGd : ∀ t, 0 ≤ t → HasDerivWithinAt (fun t => x t + γ * ybar * t) (G t) (Ici t) t :=
+    fun t ht => (h.hasDerivWithinAt_x ht).add
+      ((hasDerivAt_id' t).const_mul (γ * ybar)).hasDerivWithinAt
+  have hG0 : ∀ t, 0 ≤ t → y t = ybar → xbar < x t → G t = 0 := fun t ht hyt hxt => by
+    have hxb : 0 < x t * b (x t) := mul_pos (hxbarpos.trans hxt) (hb_pos _ (h.mem_Icc ht))
+    have hμ : capacityFeedback b a γ ybar (x t) (y t) = rho b a γ (x t) ybar := by
+      simp only [capacityFeedback, hyt, true_and]
+      exact ite_eq_left_iff.2 fun hc => absurd hxt hc
+    simp only [hGdef]
+    rw [hμ, hyt, one_sub_rho_mul hxb hG1]
+    ring
+  have hGnn : ∀ t, 0 ≤ t → y t = ybar → 0 ≤ G t := fun t ht hyt => by
+    by_cases hxt : xbar < x t
+    · exact (hG0 t ht hyt hxt).ge
+    · push Not at hxt
+      have hxI := h.mem_Icc ht
+      have hf : x t * b (x t) ≤ γ * (1 + a * ybar) := by
+        rw [← hxbar]
+        exact (strictMonoOn_mul_rate hb_pos hb_mono).monotoneOn hxI
+          ⟨hxbarpos.le, by linarith [hybar.1]⟩ hxt
+      simp only [hGdef]
+      rw [capacityFeedback_of_le hxt, hyt, sub_zero, one_mul]
+      have : b (x t) / (1 + a * ybar) * x t * ybar ≤ γ * ybar := by
+        have h1 : b (x t) / (1 + a * ybar) * x t = x t * b (x t) / (1 + a * ybar) := by ring
+        rw [h1]
+        refine mul_le_mul_of_nonneg_right ?_ hybar.1.le
+        rw [div_le_iff₀ hG1]
+        linarith
+      linarith
+  set A : Set ℝ := {t | t ∈ Icc s₁ s₂ ∧ ∀ r ∈ Icc s₁ t, y r = ybar} with hA
+  have hs₁A : s₁ ∈ A := ⟨⟨le_rfl, by linarith⟩, fun r hr => by
+    rw [le_antisymm hr.2 hr.1]; exact hys₁⟩
+  have hAbdd : BddAbove A := ⟨s₂, fun t ht => ht.1.2⟩
+  set τ := sSup A with hτdef
+  have hτs₁ : s₁ ≤ τ := le_csSup hAbdd hs₁A
+  have hτs₂ : τ ≤ s₂ := csSup_le ⟨s₁, hs₁A⟩ fun t ht => ht.1.2
+  have hyτ : ∀ r ∈ Icc s₁ τ, y r = ybar := by
+    have hbefore : ∀ r ∈ Ico s₁ τ, y r = ybar := fun r hr => by
+      obtain ⟨a', ha', hra'⟩ := exists_lt_of_lt_csSup ⟨s₁, hs₁A⟩ hr.2
+      exact ha'.2 r ⟨hr.1, hra'.le⟩
+    intro r hr
+    rcases eq_or_lt_of_le hr.2 with he | hlt
+    · rw [he]
+      rcases eq_or_lt_of_le hτs₁ with he' | hlt'
+      · rw [← he']; exact hys₁
+      · have hτ0 : 0 < τ := hs₁.1.trans_lt hlt'
+        have htend : Tendsto y (𝓝[<] τ) (𝓝 (y τ)) :=
+          ((h.continuousOn_y τ hτ0.le).continuousAt (Ici_mem_nhds hτ0)).tendsto.mono_left
+            nhdsWithin_le_nhds
+        refine tendsto_nhds_unique htend (tendsto_const_nhds.congr' ?_)
+        exact Filter.mem_of_superset (Ico_mem_nhdsLT hlt') fun q hq => (hbefore q hq).symm
+    · exact hbefore r ⟨hr.1, hlt⟩
+  have hlow : ∀ t ∈ Icc s₁ τ, hcap - γ * ybar * (t - s₁) ≤ x t := fun t ht => by
+    have hmono := monotoneOn_of_hasDerivWithinAt_Ici (f := fun t => x t + γ * ybar * t)
+      ((h.continuousOn_x.add (by fun_prop)).mono fun q hq => hs₁.1.trans hq.1)
+      (fun q hq => hGd q (hs₁.1.trans hq.1))
+      (fun q hq => hGnn q (hs₁.1.trans hq.1) (hyτ q (Ico_subset_Icc_self hq)))
+      (left_mem_Icc.2 hτs₁) ht ht.1
+    simp only at hmono
+    rw [hxs₁] at hmono
+    linarith
+  have hτeq : τ = s₂ := by
+    by_contra hne
+    have hτlt : τ < s₂ := lt_of_le_of_ne hτs₂ hne
+    have hxτ : xbar < x τ := by
+      have h1 := hlow τ ⟨hτs₁, le_rfl⟩
+      have h2 : γ * ybar * (τ - s₁) < γ * ybar * L := by
+        apply mul_lt_mul_of_pos_left _ hγyb
+        linarith
+      linarith
+    obtain ⟨δ, hδ, hδy⟩ := h.exists_eqOn_ybar ha hγ hb_pos hb_diff hb_mono hybar hR
+      (hs₁.1.trans hτs₁) (hyτ τ ⟨hτs₁, le_rfl⟩) hxτ
+    set t' := min (τ + δ) s₂ with ht'def
+    have ht'A : t' ∈ A := by
+      refine ⟨⟨hτs₁.trans (le_min (by linarith) hτs₂), min_le_right _ _⟩, fun r hr => ?_⟩
+      rcases le_total r τ with hrτ | hrτ
+      · exact hyτ r ⟨hr.1, hrτ⟩
+      · exact hδy r ⟨hrτ, hr.2.trans (min_le_left _ _)⟩
+    have := le_csSup hAbdd ht'A
+    have : τ < t' := lt_min (by linarith) hτlt
+    linarith
+  rw [hτeq] at hyτ hlow
+  have hxgt : ∀ t ∈ Ico s₁ s₂, xbar < x t := fun t ht => by
+    have h1 := hlow t (Ico_subset_Icc_self ht)
+    have h2 : γ * ybar * (t - s₁) < γ * ybar * L := by
+      apply mul_lt_mul_of_pos_left _ hγyb
+      linarith [ht.2]
+    linarith
+  have hslide : ∀ t ∈ Icc s₁ s₂, x t = hcap - γ * ybar * (t - s₁) := fun t ht => by
+    have hconst := constant_of_has_deriv_right_zero (f := fun t => x t + γ * ybar * t)
+      ((h.continuousOn_x.add (by fun_prop)).mono fun q hq => hs₁.1.trans hq.1)
+      (fun q hq => by
+        have := hGd q (hs₁.1.trans hq.1)
+        rwa [hG0 q (hs₁.1.trans hq.1) (hyτ q (Ico_subset_Icc_self hq)) (hxgt q hq)] at this)
+      t ht
+    rw [hxs₁] at hconst
+    linarith
+  have hxs₂ : x s₂ = xbar := by
+    rw [hslide s₂ ⟨by linarith, le_rfl⟩, hs₂def, add_sub_cancel_left, hγL]
+    ring
+  have hys₂ : y s₂ = ybar := hyτ s₂ ⟨by linarith, le_rfl⟩
+  -- After the sliding phase, `x ≤ x̄`, so the policy applies no control.
+  have hu₂ : ∀ t, s₂ ≤ t → capacityFeedback b a γ ybar (x t) (y t) = 0 := fun t ht => by
+    have := hanti (mem_Ici.2 (by linarith [hs₁.1])) (mem_Ici.2 (by linarith [hs₁.1])) ht
+    rw [hxs₂] at this
+    exact capacityFeedback_of_le this
+  have hs₂0 : 0 ≤ s₂ := by linarith [hs₁.1]
+  have hsol₂ := h.isSolution_shift ha hb hs₂0 hu₂ fun t ht => (hmem t (hs₂0.trans ht)).2.1
+  have hy₂ : ∀ t, s₂ ≤ t → y t ≤ ybar := fun t ht => by
+    have hanti₂ := hsol₂.strictAntiOn_infected ha hγ hb_pos hb_diff hb_mono
+      (by simp only [add_zero]; rw [hys₂]; exact hybar.1)
+      (by simp only [add_zero]; exact (hmem s₂ hs₂0).2.2) le_rfl
+      (by simp only [add_zero]; rw [hxs₂, hys₂, hRbar])
+    have := hanti₂.antitoneOn (mem_Ici.2 le_rfl) (mem_Ici.2 (sub_nonneg.2 ht))
+      (sub_nonneg.2 ht)
+    simp only [add_zero, add_sub_cancel] at this
+    rw [hys₂] at this
+    exact this
+  refine ⟨s₁, hs₁.1, fun t ht => ⟨hlt₁ t ht, hu₁ t ht⟩, fun t ht => ⟨hyτ t ht, hslide t ht⟩,
+    fun t ht => ?_, fun t ht => ⟨hu₂ t ht, hy₂ t ht⟩⟩
+  simp only [capacityFeedback, hyτ t (Ico_subset_Icc_self ht), true_and]
+  exact ite_eq_left_iff.2 fun hc => absurd (hxgt t ht) hc
 
 end ClosedLoop
 
