@@ -29,7 +29,7 @@ $q = 0$ and $q = 1$.
 
 public section
 
-namespace WantedExt.Biology.StatisticalGenetics.OddsRatioCollapsibilityWanted
+namespace Domains.Biology.StatisticalGenetics.OddsRatioCollapsibility
 
 @[expose] section
 
@@ -39,12 +39,6 @@ noncomputable def odds (t : ℝ) : ℝ :=
   t / (1 - t)
 
 end
-
-end WantedExt.Biology.StatisticalGenetics.OddsRatioCollapsibilityWanted
-
-namespace Domains.Biology.StatisticalGenetics.OddsRatioCollapsibility
-
-open WantedExt.Biology.StatisticalGenetics.OddsRatioCollapsibilityWanted (odds)
 
 /-- **No association, no change** (Greenland, Robins and Pearl 1999, p. 39). Let `q ∈ [0, 1]` be
 `P(Z = 1)`, let every stratum risk `r x z` lie in `(0, 1)`, and let
@@ -77,12 +71,15 @@ end Domains.Biology.StatisticalGenetics.OddsRatioCollapsibility
 
 /-! ## Deprecated names
 
-`marginalOddsRatio_eq_of_no_assoc` moved to this module's namespace,
+`marginalOddsRatio_eq_of_no_assoc` and `odds` moved to this module's namespace,
 `Domains.Biology.StatisticalGenetics.OddsRatioCollapsibility`. -/
 
 namespace WantedExt.Biology.StatisticalGenetics.OddsRatioCollapsibilityWanted
 
 @[deprecated (since := "2026-12-01")] alias marginalOddsRatio_eq_of_no_assoc :=
   Domains.Biology.StatisticalGenetics.OddsRatioCollapsibility.marginalOddsRatio_eq_of_no_assoc
+
+@[deprecated (since := "2026-12-01")] alias odds :=
+  Domains.Biology.StatisticalGenetics.OddsRatioCollapsibility.odds
 
 end WantedExt.Biology.StatisticalGenetics.OddsRatioCollapsibilityWanted
