@@ -192,7 +192,9 @@ private theorem sum_interpolant_le {f : ℝ → ℝ} {M r : ℝ} {q : ℕ}
 on $[0, M]$ with $f(0) = 0$, let $x_i \in [0, M]$ for every $i$ in a finite set $s$, and suppose
 that $\sum_{i \in s} x_i = q \cdot M + r$ for a natural number $q$ and a real
 $r \in [0, M]$. Then
+
 $$\sum_{i \in s} f(x_i) \le q \cdot f(M) + f(r).$$
+
 The right side is the sum of the values of $f$ at the entries of the greedy vector
 $(M, \dots, M, r)$, with $q$ entries $M$.
 
@@ -239,7 +241,9 @@ theorem ConvexOn.sum_le_mul_add_of_sum_eq {f : ℝ → ℝ} {M r : ℝ} {q : ℕ
 $f : \mathbb{R} \to \mathbb{R}$ be strictly convex on $[0, M]$ with $f(0) = 0$, let
 $x_i \in [0, M]$ for every $i$ in a finite set $s$, and suppose that
 $\sum_{i \in s} x_i = q \cdot M + r$ for a natural number $q$ and a real $r \in [0, M)$. Then
+
 $$\sum_{i \in s} f(x_i) = q \cdot f(M) + f(r)$$
+
 if and only if every $x_i$ is $0$, $r$ or $M$ and exactly $q$ of the $x_i$ equal $M$. Given the
 sum, these conditions say that the nonzero $x_i$ are the nonzero entries of the greedy vector
 $(M, \dots, M, r)$, with $q$ entries $M$, in some order.
