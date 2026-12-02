@@ -2123,6 +2123,346 @@
       }
     },
     {
+      "path": "OpenConjectures/NumberTheory/OeisA005258/Statement.lean",
+      "imported_sha256": "5b120840c8262a6d20517d52f1de3d994f56611956c9ee8ba4d24fead6e07ed7",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA005258.aperyPolynomialsIrreducible"
+      ],
+      "upstream_code": [
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "62f56e8e4dab933a720f649721875c478b0ecf1c",
+          "path": "FormalConjectures/OEIS/5258.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/OEIS/5258.lean",
+          "sha256": "1291df57803a891913289be8a1dcb63a4e97887fb82a909708bc05c9125357d4",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA005258.aperyPolynomialsIrreducible"
+        ],
+        "sources": [
+          {
+            "citation": "OEIS A005258: complete sequence definition and mathematical comments, with the source index conventions.",
+            "url": "https://oeis.org/A005258"
+          },
+          {
+            "citation": "OEIS A005258, %C line 11.",
+            "url": "https://oeis.org/A005258"
+          },
+          {
+            "citation": "OEIS A005258, %C line 12.",
+            "url": "https://oeis.org/A005258"
+          },
+          {
+            "citation": "OEIS A005258, %C line 13.",
+            "url": "https://oeis.org/A005258"
+          },
+          {
+            "citation": "OEIS A005258, %C line 14.",
+            "url": "https://oeis.org/A005258"
+          },
+          {
+            "citation": "OEIS A005258, %C line 15.",
+            "url": "https://oeis.org/A005258"
+          },
+          {
+            "citation": "OEIS A005258, %O line 118.",
+            "url": "https://oeis.org/A005258"
+          },
+          {
+            "citation": "Preserved mathematical-source citation: oeis.org/A005258."
+          },
+          {
+            "citation": "OEIS source contributor credit: Matthijs Coster.",
+            "url": "https://oeis.org/A005258"
+          },
+          {
+            "citation": "OEIS source contributor credit: Paul D. Hanna.",
+            "url": "https://oeis.org/A005258"
+          },
+          {
+            "citation": "OEIS source contributor credit: Zhi-Wei Sun.",
+            "url": "https://oeis.org/A005258"
+          },
+          {
+            "citation": "OEIS source contributor credit: Gheorghe Coserea.",
+            "url": "https://oeis.org/A005258"
+          },
+          {
+            "citation": "OEIS source contributor credit: Vladeta Jovovic.",
+            "url": "https://oeis.org/A005258"
+          },
+          {
+            "citation": "OEIS source contributor credit: Mark van Hoeij.",
+            "url": "https://oeis.org/A005258"
+          },
+          {
+            "citation": "OEIS source contributor credit: Vaclav Kotesovec.",
+            "url": "https://oeis.org/A005258"
+          },
+          {
+            "citation": "OEIS source contributor credit: Michael Somos.",
+            "url": "https://oeis.org/A005258"
+          },
+          {
+            "citation": "OEIS source contributor credit: Peter Luschny.",
+            "url": "https://oeis.org/A005258"
+          },
+          {
+            "citation": "OEIS source contributor credit: Peter Bala.",
+            "url": "https://oeis.org/A005258"
+          },
+          {
+            "citation": "OEIS source contributor credit: Bradley Klee.",
+            "url": "https://oeis.org/A005258"
+          },
+          {
+            "citation": "OEIS source contributor credit: Zerinvary Lajos.",
+            "url": "https://oeis.org/A005258"
+          },
+          {
+            "citation": "OEIS source contributor credit: Harvey P. Dale.",
+            "url": "https://oeis.org/A005258"
+          },
+          {
+            "citation": "OEIS source contributor credit: Reinhard Zumkeller.",
+            "url": "https://oeis.org/A005258"
+          },
+          {
+            "citation": "OEIS source contributor credit: Muniru A Asiru.",
+            "url": "https://oeis.org/A005258"
+          },
+          {
+            "citation": "OEIS source contributor credit: Vincenzo Librandi.",
+            "url": "https://oeis.org/A005258"
+          },
+          {
+            "citation": "OEIS source contributor credit: Chai Wah Wu.",
+            "url": "https://oeis.org/A005258"
+          },
+          {
+            "citation": "OEIS source contributor credit: N. J. A. Sloane.",
+            "url": "https://oeis.org/A005258"
+          },
+          {
+            "citation": "OEIS source contributor credit: Jason Kimberley.",
+            "url": "https://oeis.org/A005258"
+          },
+          {
+            "citation": "OEIS source contributor credit: Alper Ferudun.",
+            "url": "https://oeis.org/A005258"
+          },
+          {
+            "citation": "OEIS source contributor credit: Roberto Blanco Gómez.",
+            "url": "https://oeis.org/A005258"
+          },
+          {
+            "citation": "OEIS source contributor credit: Jean-François Alcover.",
+            "url": "https://oeis.org/A005258"
+          },
+          {
+            "citation": "Preserved current source-file mathematical attribution: Zhi-Wei Sun (2013); sequence: N. J. A. Sloane."
+          },
+          {
+            "citation": "Matthijs Coster, Over 6 families van krommen [On 6 families of curves], Master's Thesis (unpublished), Aug 26 1983. (OEIS A005258 bibliography line 16.)"
+          },
+          {
+            "citation": "S. Melczer, An Invitation to Analytic Combinatorics, 2021; p. 129. (OEIS A005258 bibliography line 17.)"
+          },
+          {
+            "citation": "N. J. A. Sloane and Simon Plouffe, The Encyclopedia of Integer Sequences, Academic Press, 1995 (includes this sequence). (OEIS A005258 bibliography line 18.)"
+          },
+          {
+            "citation": "Simon Plouffe, Table of n, a(n) for n = 0..954 (OEIS A005258 bibliography line 19.) Original OEIS href: /A005258/b005258.txt.",
+            "url": "https://oeis.org/A005258/b005258.txt"
+          },
+          {
+            "citation": "B. Adamczewski, J. P. Bell, and E. Delaygue, Algebraic independence of G-functions and congruences \"a la Lucas\", arXiv preprint arXiv:1603.04187 [math.NT], 2016. (OEIS A005258 bibliography line 20.)",
+            "url": "https://arxiv.org/abs/1603.04187"
+          },
+          {
+            "citation": "Roger Apéry, Irrationalité de zeta(2) et zeta(3), in Journées Arith. de Luminy. Colloque International du Centre National de la Recherche Scientifique (CNRS) held at the Centre Universitaire de Luminy, Luminy, Jun 20-24, 1978. Astérisque, 61 (1979), 11-13. (OEIS A005258 bibliography line 21.)",
+            "url": "https://www.numdam.org/book-part/AST_1979__61__11_0/"
+          },
+          {
+            "citation": "Roger Apéry, Sur certaines séries entières arithmétiques, Groupe de travail d'analyse ultramétrique, 9 no. 1 (1981-1982), Exp. No. 16, 2 p. (OEIS A005258 bibliography line 22.)",
+            "url": "https://www.numdam.org/item?id=GAU_1981-1982__9_1_A9_0"
+          },
+          {
+            "citation": "Thomas Baruchel and C. Elsner, On error sums formed by rational approximations with split denominators, arXiv preprint arXiv:1602.06445 [math.NT], 2016. (OEIS A005258 bibliography line 23.)",
+            "url": "https://arxiv.org/abs/1602.06445"
+          },
+          {
+            "citation": "Arnaud Beauville, Les familles stables de courbes sur P_1 admettant quatre fibres singulières, Comptes Rendus, Académie Sciences Paris, no. 294, May 24 1982, page 657. (OEIS A005258 bibliography line 24.)",
+            "url": "https://gallica.bnf.fr/ark:/12148/bpt6k5543443c/f31.item"
+          },
+          {
+            "citation": "F. Beukers, Another congruence for the Apéry numbers, J. Number Theory 25 (1987), no. 2, 201-210. (OEIS A005258 bibliography line 25.)",
+            "url": "https://doi.org/10.1016/0022-314X(87)90025-4"
+          },
+          {
+            "citation": "Roberto Blanco Gómez, A proof of a conjecture of P. Bala on the squares of the Apéry numbers for zeta(2), Zenodo, 2026. Explicit telescoping certificates and independent verification code. (OEIS A005258 bibliography line 26.)",
+            "url": "https://doi.org/10.5281/zenodo.23113395"
+          },
+          {
+            "citation": "Roberto Blanco Gómez, Apéry numbers at mp^r: a proof of two conjectures of Z.-H. Sun, Zenodo, 2026. (OEIS A005258 bibliography line 27.)",
+            "url": "https://doi.org/10.5281/zenodo.23463827"
+          },
+          {
+            "citation": "Roberto Blanco Gómez, Beukers' congruence modulo p^3: a proof of a conjecture of Z.-H. Sun, Zenodo, 2026. (OEIS A005258 bibliography line 28.)",
+            "url": "https://doi.org/10.5281/zenodo.23465756"
+          },
+          {
+            "citation": "Roberto Blanco Gómez, Beukers' congruence modulo p^4, Zenodo, 2026. (OEIS A005258 bibliography line 29.)",
+            "url": "https://doi.org/10.5281/zenodo.23484169"
+          },
+          {
+            "citation": "Roberto Blanco Gómez, Beukers' congruence modulo p^5, Zenodo, 2026. (OEIS A005258 bibliography line 30.)",
+            "url": "https://doi.org/10.5281/zenodo.23488502"
+          },
+          {
+            "citation": "Roberto Blanco Gómez, Z.-H. Sun's conjectures on Apéry numbers at mp^r: the shifted cases and the prime 5, Zenodo, 2026. (OEIS A005258 bibliography line 31.)",
+            "url": "https://doi.org/10.5281/zenodo.23469306"
+          },
+          {
+            "citation": "A. Bostan, S. Boukraa, J.-M. Maillard, and J.-A. Weil, Diagonals of rational functions and selected differential Galois groups, arXiv preprint arXiv:1507.03227 [math-ph], 2015. (OEIS A005258 bibliography line 32.)",
+            "url": "https://arxiv.org/abs/1507.03227"
+          },
+          {
+            "citation": "Francis Brown, Irrationality proofs for zeta values, moduli spaces and dinner parties, arXiv:1412.6508 [math.NT], 2014. (OEIS A005258 bibliography line 33.)",
+            "url": "https://arxiv.org/abs/1412.6508"
+          },
+          {
+            "citation": "Shaun Cooper, Sporadic sequences, modular forms and new series for 1/pi, Ramanujan J. (2012). (OEIS A005258 bibliography line 34.)",
+            "url": "https://doi.org/10.1007/s11139-011-9357-3"
+          },
+          {
+            "citation": "Shaun Cooper, Apéry-like sequences defined by four-term recurrence relations, arXiv:2302.00757 [math.NT], 2023. (OEIS A005258 bibliography line 35.)",
+            "url": "https://arxiv.org/abs/2302.00757"
+          },
+          {
+            "citation": "M. Coster, Email, Nov 1990 (OEIS A005258 bibliography line 36.) Original OEIS href: /A001850/a001850_1.pdf.",
+            "url": "https://oeis.org/A001850/a001850_1.pdf"
+          },
+          {
+            "citation": "E. Delaygue, Arithmetic properties of Apéry-like numbers, arXiv preprint arXiv:1310.4131 [math.NT], 2013-2015. (OEIS A005258 bibliography line 37.)",
+            "url": "https://arxiv.org/abs/1310.4131"
+          },
+          {
+            "citation": "E. Deutsch and B. E. Sagan, Congruences for Catalan and Motzkin numbers and related sequences, J. Number Theory 117 (2006), 191-215. (OEIS A005258 bibliography line 38.)",
+            "url": "https://arxiv.org/abs/math.CO/0407326"
+          },
+          {
+            "citation": "C. Elsner, On recurrence formulas for sums involving binomial coefficients, Fib. Q., 43,1 (2005), 31-45. (OEIS A005258 bibliography line 39.)",
+            "url": "https://www.fq.math.ca/Papers1/43-1/paper43-1-5.pdf"
+          },
+          {
+            "citation": "C. Elsner, On prime-detecting sequences from Apéry's recurrence formulas for zeta(3) and zeta(2), JIS 11 (2008) 08.5.1. (OEIS A005258 bibliography line 40.)",
+            "url": "https://cs.uwaterloo.ca/journals/JIS/VOL11/Elsner/elsner7.html"
+          },
+          {
+            "citation": "Ofir Gorodetsky, New representations for all sporadic Apéry-like sequences, with applications to congruences, arXiv:2102.11839 [math.NT], 2021. See D p. 2. (OEIS A005258 bibliography line 41.)",
+            "url": "https://arxiv.org/abs/2102.11839"
+          },
+          {
+            "citation": "R. K. Guy, Letter to N. J. A. Sloane, Oct 1985 (OEIS A005258 bibliography line 42.) Original OEIS href: /A005258/a005258.pdf.",
+            "url": "https://oeis.org/A005258/a005258.pdf"
+          },
+          {
+            "citation": "S. Herfurtner, Elliptic surfaces with four singular fibres, Mathematische Annalen, 1991. Preprint. (OEIS A005258 bibliography line 43.)",
+            "url": "https://doi.org/10.1007/BF01445211"
+          },
+          {
+            "citation": "S. Herfurtner, Elliptic surfaces with four singular fibres, Mathematische Annalen, 1991. Preprint. (OEIS A005258 bibliography line 43.)",
+            "url": "https://archive.mpim-bonn.mpg.de/id/eprint/860/"
+          },
+          {
+            "citation": "Michael D. Hirschhorn, A Connection Between Pi and Phi, Fibonacci Quart. 53 (2015), no. 1, 42-47. (OEIS A005258 bibliography line 44.)",
+            "url": "https://www.fq.math.ca/Papers1/53-1/HirschhornConnection5272014.pdf"
+          },
+          {
+            "citation": "Lalit Jain and Pavlos Tzermias, Beukers' integrals and Apéry's recurrences, Journal of Integer Sequences, Vol. 8 (2005), Article 05.1.1. (OEIS A005258 bibliography line 45.)",
+            "url": "https://cs.uwaterloo.ca/journals/JIS/VOL8/Tzermias/tzermias5.html"
+          },
+          {
+            "citation": "Bradley Klee, Checking Weierstrass data, 2023. (OEIS A005258 bibliography line 46.) Original OEIS href: /A006077/a006077.pdf.",
+            "url": "https://oeis.org/A006077/a006077.pdf"
+          },
+          {
+            "citation": "Vaclav Kotesovec, Asymptotic of generalized Apéry sequences with powers of binomial coefficients, Nov 04 2012. (OEIS A005258 bibliography line 47.) Original OEIS href: /wiki/User:Vaclav_Kotesovec.",
+            "url": "https://oeis.org/wiki/User:Vaclav_Kotesovec"
+          },
+          {
+            "citation": "Ji-Cai Liu, Supercongruences for the (p-1)th Apéry number, arXiv:1803.11442 [math.NT], 2018. (OEIS A005258 bibliography line 48.)",
+            "url": "https://arxiv.org/abs/1803.11442"
+          },
+          {
+            "citation": "Amita Malik and Armin Straub, Divisibility properties of sporadic Apéry-like numbers, Research in Number Theory, 2016, 2:5. (OEIS A005258 bibliography line 49.)",
+            "url": "https://doi.org/10.1007/s40993-016-0036-8"
+          },
+          {
+            "citation": "R. Mestrovic, Lucas' theorem: its generalizations, extensions and applications (1878--2014), arXiv preprint arXiv:1409.3820 [math.NT], 2014. (OEIS A005258 bibliography line 50.)",
+            "url": "https://arxiv.org/abs/1409.3820"
+          },
+          {
+            "citation": "Peter Paule and Carsten Schneider, Computer proofs of a new family of harmonic number identities, Advances in Applied Mathematics (31), 359-378, (2003). (OEIS A005258 bibliography line 51.)",
+            "url": "https://doi.org/10.1016/S0196-8858(03)00016-2"
+          },
+          {
+            "citation": "Simon Plouffe, The first 2553 Apéry numbers (OEIS A005258 bibliography line 52.)",
+            "url": "https://plouffe.fr/OEIS/b005258.txt"
+          },
+          {
+            "citation": "E. Rowland and R. Yassawi, Automatic congruences for diagonals of rational functions, arXiv preprint arXiv:1310.8635 [math.NT], 2013. (OEIS A005258 bibliography line 53.)",
+            "url": "https://arxiv.org/abs/1310.8635"
+          },
+          {
+            "citation": "V. Strehl, Recurrences and Legendre transform, Séminaire Lotharingien de Combinatoire, B29b (1992), 22 pp. (OEIS A005258 bibliography line 54.)",
+            "url": "https://www.mat.univie.ac.at/~slc/opapers/s29strehl.html"
+          },
+          {
+            "citation": "Zhi-Hong Sun, Congruences for Apéry-like numbers, arXiv:1803.10051 [math.NT], 2018. (OEIS A005258 bibliography line 55.)",
+            "url": "https://arxiv.org/abs/1803.10051"
+          },
+          {
+            "citation": "Zhi-Hong Sun, New congruences involving Apéry-like numbers, arXiv:2004.07172 [math.NT], 2020. (OEIS A005258 bibliography line 56.)",
+            "url": "https://arxiv.org/abs/2004.07172"
+          },
+          {
+            "citation": "Zhi-Hong Sun, Congruences for the Apéry numbers modulo p^3, Notes Number Theory Discrete Math. 31 (2025), 646-657; arXiv:2409.06544 [math.NT]. (OEIS A005258 bibliography line 57.)",
+            "url": "https://doi.org/10.7546/nntdm.2025.31.3.646-657"
+          },
+          {
+            "citation": "Zhi-Hong Sun, Identities and congruences involving orthogonal polynomials and Apéry-like numbers, arXiv:2609.29910 [math.NT], 2026. See p. 3. (OEIS A005258 bibliography line 58.)",
+            "url": "https://arxiv.org/abs/2609.29910"
+          },
+          {
+            "citation": "A. van der Poorten,  A proof that Euler missed ... Apéry's proof of the irrationality of zeta(3). An informal report. Math. Intelligencer 1 (1978/79), no 4, 195-203. (OEIS A005258 bibliography line 59.)",
+            "url": "https://web.archive.org/web/20111001125958/http://www.ift.uni.wroc.pl/~mwolf/Poorten_MI_195_0.pdf"
+          },
+          {
+            "citation": "Eric Weisstein's World of Mathematics, Apéry Number. (OEIS A005258 bibliography line 60.)",
+            "url": "https://mathworld.wolfram.com/AperyNumber.html"
+          },
+          {
+            "citation": "D. Zagier, Integral solutions of Apéry-like recurrence equations. See line D in sporadic solutions table of page 5. (OEIS A005258 bibliography line 61.)",
+            "url": "https://people.mpim-bonn.mpg.de/zagier/files/tex/AperylikeRecEqs/fulltext.pdf"
+          },
+          {
+            "citation": "W. Zudilin, Approximations to -, di- and tri-logarithms, arXiv:math/0409023 [math.CA], 2004-2005. (OEIS A005258 bibliography line 62.)",
+            "url": "https://arxiv.org/abs/math/0409023"
+          }
+        ],
+        "comparison": "The rational polynomial sums degrees0 through n with coefficients binomial(n,k)^2*binomial(n+k,k). The target quantifies over n>=1 and uses ordinary irreducibility in Q[X]. The coefficient-sum sequence is supporting data, not a second target. The unit polynomial at n=0 is outside the source domain."
+      }
+    },
+    {
       "path": "OpenConjectures/NumberTheory/OeisA083753/Statement.lean",
       "imported_sha256": "6c6495668991b2d96f1366505164ace5cb1d975656d258b00951db792274b510",
       "statements": [
