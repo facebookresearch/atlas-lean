@@ -4,14 +4,13 @@ Rossi-Hansberg and Wright build a stochastic growth model in which production ha
 
 ## Idea
 
-Cities trade a local external effect in production against commuting costs that rise with city size, and the number of cities in each industry is a choice. The source shows that, with the optimal number of cities, industry output has constant returns in industry aggregates ([Proposition 2](aggregate-constant-returns-to-scale.md)); its results on the efficiency of equilibrium (Proposition 1) and on the size distribution of cities (Propositions 3–5) are stated on pages that still have to be broken down into ready statements.
+Cities trade a local external effect in production against commuting costs that rise with city size, and the number of cities in each industry is a choice. The source shows that, with the optimal number of cities, industry output has constant returns in industry aggregates ([Proposition 2](aggregate-constant-returns-to-scale.md)); the existence and uniqueness of the efficient allocation is stated on a page that still has to be broken down into ready statements.
 
 ## Statements
 
 - [Rossi-Hansberg–Wright urban growth model](urban-growth-model.md)
 - [Aggregate constant returns to scale](aggregate-constant-returns-to-scale.md)
-- [Existence, uniqueness and efficiency of equilibrium](existence-and-efficiency-of-equilibrium.md)
-- [The distribution of city sizes](distribution-of-city-sizes.md)
+- [Existence and uniqueness of the efficient allocation](existence-and-efficiency-of-equilibrium.md)
 
 ## Sources
 
