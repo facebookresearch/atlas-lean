@@ -26,6 +26,8 @@ with the single defining relation `b * a ^ m * b⁻¹ = a ^ n`.
 
 @[expose] public section
 
+namespace MetaMathlibExt
+
 local notation "a₀" => FreeGroup.of (0 : Fin 2)
 local notation "b₀" => FreeGroup.of (1 : Fin 2)
 local notation "rels(" m "," n ")" =>
@@ -77,3 +79,5 @@ theorem existsUnique_hom {m n : ℕ+} {G : Type*} [Group G] {x y : G}
   exact Fin.forall_fin_two.mpr ⟨hx.trans hx0.symm, hy.trans hy1.symm⟩
 
 end BaumslagSolitar
+
+end MetaMathlibExt
