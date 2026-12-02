@@ -16,14 +16,6 @@ $$
 
 Antisymmetry and the Jacobi identity are not assumed. If $A$ is commutative both sides vanish and the lemma says nothing. Historically the identity is attributed to Dirac's derivation of the quantum Poisson bracket, after which the bracket is taken proportional to the commutator, $uv - vu = i\hbar\, B(u, v)$; that step needs a hypothesis on $A$, and for full matrix algebras it is [the classification of biderivations](biderivations-of-a-full-matrix-algebra.md).
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Expand $B(u_1 u_2, v_1 v_2)$ in two ways. Applying the first rule and then the second gives

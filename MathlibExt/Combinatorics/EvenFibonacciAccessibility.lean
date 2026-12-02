@@ -22,6 +22,15 @@ Fibonacci step, the fractional part of $x/(2\varphi)$ increases by at least $1/3
 monochromatic sequence has at most three terms. For the positive Fibonacci set, record the parity
 of $x$ and the two-color value at $2\lceil x/2\rceil$; rounding up by the same amount on a parity
 class preserves its gaps.
+
+## References
+
+* Oscar Quester, *On Some Properties of Accessible Sets*, INTEGERS 25 (2025), Article A64,
+  Proposition 2, pp. 10–11, and Theorems 11–12. The two-color proof here uses a different scale.
+  https://math.colgate.edu/~integers/z64/z64.pdf
+* William J. Wesley, *Improved Ramsey-Type Theorems for Fibonacci Numbers and Other Sequences*,
+  INTEGERS 25 (2025), Article A29, Theorem 1 and Corollary 2.
+  https://math.colgate.edu/~integers/z29/z29.pdf
 -/
 
 namespace MetaMathlibExt
@@ -100,13 +109,28 @@ private lemma fract_step {a b : ℕ+} {d : ℕ} (hd : d ∈ evenFibonacciSet)
   simp only [Int.fract, hfloor, Int.cast_add, Int.cast_mul, Int.cast_ofNat]
   linarith
 
-private theorem color_avoids_four : ¬ ∃ x : Fin 4 → ℕ+,
-    IsMonochromatic color x ∧ IsDDiffSequence evenFibonacciSet (fun i => ((x i : ℕ) : ℤ)) := by
+end evenFibonacciSet_degreeOfAccessibility_eq_one
+
+open evenFibonacciSet_degreeOfAccessibility_eq_one in
+/-- **A 2-coloring with no monochromatic 4-term even-Fibonacci diffsequence.** Let $F_m$ denote
+the $m$-th Fibonacci number, with $F_0 = 0$ and $F_1 = 1$, and let
+$E = \{F_{3n+3} : n \ge 0\} = \{2, 8, 34, \dots\}$ be the even Fibonacci set. There is a coloring
+of the positive integers with $2$ colors under which no four positive integers
+$x_0, x_1, x_2, x_3$ of the same color satisfy $x_{i+1} - x_i \in E$ for $i = 0, 1, 2$.
+
+Source: Oscar Quester, *On Some Properties of Accessible Sets*, INTEGERS 25 (2025), Article A64,
+        Proposition 2 (coloring claim). -/
+public theorem even_fibonacci_two_coloring_avoids_four_term_diffsequence :
+    ∃ c : ℕ+ → Fin 2,
+      ¬ ∃ x : Fin 4 → ℕ+,
+        IsMonochromatic c x ∧
+          IsDDiffSequence evenFibonacciSet (fun i => ((x i : ℕ) : ℤ)) := by
+  refine ⟨color, ?_⟩
   rintro ⟨x, hmono, hdiff⟩
   have step (i : ℕ) (hi : i + 1 < 4) :
       Int.fract (phase (x ⟨i, by omega⟩)) + 1 / 3 ≤ Int.fract (phase (x ⟨i + 1, hi⟩)) := by
-    obtain ⟨d, hd, hgap⟩ := hdiff i hi
-    exact fract_step hd hgap (hmono ..)
+    obtain ⟨d, hd, hgap⟩ := (isDDiffSequence_iff _ _).mp hdiff i hi
+    exact fract_step hd hgap (hmono.color_eq ..)
   have bound (i : ℕ) (hi : i < 4) : (i : ℝ) / 3 ≤ Int.fract (phase (x ⟨i, hi⟩)) := by
     induction i with
     | zero => simp
@@ -115,9 +139,6 @@ private theorem color_avoids_four : ¬ ∃ x : Fin 4 → ℕ+,
       linarith [ih (by omega), step i hi]
   exact (not_le_of_gt (Int.fract_lt_one (phase (x 3)))) (by simpa using bound 3 (by decide))
 
-end evenFibonacciSet_degreeOfAccessibility_eq_one
-
-open evenFibonacciSet_degreeOfAccessibility_eq_one in
 /-- **The even Fibonacci set is not 2-accessible.** Let $F_m$ denote the $m$-th Fibonacci number,
 with $F_0 = 0$ and $F_1 = 1$. The even Fibonacci set
 $\{F_{3n+3} : n \ge 0\} = \{2, 8, 34, \dots\}$ is not $2$-accessible.
@@ -127,7 +148,8 @@ Source: Oscar Quester, *On Some Properties of Accessible Sets*, INTEGERS 25 (202
 public theorem even_fibonacci_not_two_accessible :
     ¬ IsRAccessible 2 evenFibonacciSet := by
   intro h
-  exact color_avoids_four (h.2.2 color 4 (by decide))
+  obtain ⟨c, hc⟩ := even_fibonacci_two_coloring_avoids_four_term_diffsequence
+  exact hc (((isRAccessible_iff _ _).mp h).2.2 c 4 (by decide))
 
 /-- **The even Fibonacci numbers have degree of accessibility $1$.** The even Fibonacci set
 $\{2, 8, 34, \dots\}$ is $1$-accessible, and it is not $r$-accessible for any natural number
@@ -141,7 +163,8 @@ public theorem evenFibonacciSet_degreeOfAccessibility_eq_one :
   · refine ⟨?_, le_rfl, fun c k _ => ?_⟩
     · rintro _ ⟨n, rfl⟩
       exact Nat.fib_pos.mpr (by omega)
-    · refine ⟨fun i => ⟨2 * (i : ℕ) + 1, by omega⟩, fun _ _ => Subsingleton.elim .., ?_⟩
+    · refine ⟨fun i => ⟨2 * (i : ℕ) + 1, by omega⟩,
+        IsMonochromatic.of_color_eq (a := 0) (fun _ => Subsingleton.elim ..), ?_⟩
       intro i hi
       exact ⟨2, ⟨0, by decide⟩, by simp; ring⟩
   · exact fun r hr h => even_fibonacci_not_two_accessible (IsRAccessible.mono _ h (by decide) hr)
@@ -159,7 +182,6 @@ private lemma mem_evenFibonacciSet_of_two_dvd {d : ℕ}
   obtain ⟨m, hm⟩ := hdiv
   exact ⟨m - 1, congrArg Nat.fib (by omega)⟩
 
-open evenFibonacciSet_degreeOfAccessibility_eq_one in
 /-- **The Fibonacci numbers have degree of accessibility at most $3$.** The positive Fibonacci set
 $\{1, 2, 3, 5, 8, \dots\}$ is not $r$-accessible for any natural number $r \ge 4$. Moreover, some
 coloring of the positive integers with four colors admits no monochromatic $4$-term
@@ -173,6 +195,7 @@ public theorem fibonacciSet_degreeOfAccessibility_le_three :
     (∀ r, 4 ≤ r → ¬ IsRAccessible r positiveFibonacciSet) ∧
     ∃ c : ℕ+ → Fin 4, ¬ ∃ x : Fin 4 → ℕ+,
       IsMonochromatic c x ∧ IsDDiffSequence positiveFibonacciSet (fun i => ((x i : ℕ) : ℤ)) := by
+  obtain ⟨color, color_avoids_four⟩ := even_fibonacci_two_coloring_avoids_four_term_diffsequence
   let parity (n : ℕ+) : Fin 2 := ⟨(n : ℕ) % 2, Nat.mod_lt _ two_pos⟩
   -- Pulling back by doubling and then by ceiling-halving amounts to rounding up to even.
   let evenCeil (n : ℕ+) : ℕ+ := ⟨(n : ℕ) + (n : ℕ) % 2, Nat.add_pos_left n.pos _⟩
@@ -180,10 +203,13 @@ public theorem fibonacciSet_degreeOfAccessibility_le_three :
   have hbad : ¬ ∃ x : Fin 4 → ℕ+,
       IsMonochromatic c x ∧ IsDDiffSequence positiveFibonacciSet (fun i => ((x i : ℕ) : ℤ)) := by
     rintro ⟨x, hmono, hdiff⟩
-    have hparts (i j : Fin 4) := Prod.mk.inj (finProdFinEquiv.injective (hmono i j))
-    refine color_avoids_four ⟨evenCeil ∘ x, fun i j => (hparts i j).2, ?_⟩
+    have hparts (i j : Fin 4) := Prod.mk.inj (finProdFinEquiv.injective (hmono.color_eq i j))
+    have hmonoEven : IsMonochromatic color (evenCeil ∘ x) :=
+      IsMonochromatic.of_color_eq (fun i => (hparts i 0).2)
+    refine color_avoids_four ⟨evenCeil ∘ x, hmonoEven, ?_⟩
+    apply (isDDiffSequence_iff _ _).mpr
     intro i hi
-    obtain ⟨d, hd, hgap⟩ := hdiff i hi
+    obtain ⟨d, hd, hgap⟩ := (isDDiffSequence_iff _ _).mp hdiff i hi
     let a : Fin 4 := ⟨i, by omega⟩
     let b : Fin 4 := ⟨i + 1, hi⟩
     change ((x b : ℕ) : ℤ) - (x a : ℕ) = (d : ℤ) at hgap

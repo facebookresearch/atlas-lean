@@ -24,14 +24,6 @@ The pH here is the pH of the solution, set by everything in it; the equation rel
 
 Undergraduate chemistry and biochemistry. For an amino acid each macroscopic dissociation step is one such pair: for alanine at pH 9.00 the second step, $pK_a=9.69$, gives $[\mathrm A^-]/[\mathrm{HA}]=10^{-0.69}\approx0.20$, so about 17% of the alanine molecules are deprotonated and 83% are zwitterions. Treating the two steps of a diprotic acid separately is an approximation that is accurate when their $pK_a$ values are far apart; the exact multi-step model is the [proton binding polynomial](proton-binding-polynomial-and-mean-charge.md).
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Item 1: divide the equilibrium relation by $h[\mathrm{HA}]$ and take $\log_{10}$. Item 2: $[\mathrm A^-]=(K_a/h)[\mathrm{HA}]$, so $\alpha=(K_a/h)/(1+K_a/h)=1/(1+h/K_a)$ and $h/K_a=10^{pK_a-\mathrm{pH}}$. Item 3: $10^{pK_a-\mathrm{pH}}$ is a strictly decreasing bijection of $\mathbb R$ onto $(0,\infty)$, and $\alpha=1/2$ exactly when it equals $1$. The same formula is the [single-class binding isotherm](../ligand-binding-equilibria/single-class-binding-isotherm.md) for the proton as ligand, read for the unbound form.

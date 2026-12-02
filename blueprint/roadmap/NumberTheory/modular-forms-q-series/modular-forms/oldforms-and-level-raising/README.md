@@ -19,3 +19,7 @@
 - [Inclusion of congruence subgroups Γ₀](gamma0-le-gamma0-of-dvd.md)
 - [Cusp forms viewed at a higher level](level-inclusion-lin.md)
 - [Rescaling by one is the level inclusion](rescale-lin-eq-level-inclusion-lin.md)
+
+## The Atkin-Lehner main lemma
+
+- [Atkin-Lehner main lemma](mem-i-sup-range-rescale-lin-of-q-coeff-e.md)
