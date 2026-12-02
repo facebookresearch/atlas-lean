@@ -80,7 +80,9 @@ universe u
 
 variable {α : Type u}
 
--- The independent product of `ℓ` distributions: coordinate `i` is drawn from `p i`.
+-- The independent product of `ℓ` distributions: coordinate `i` is drawn from `p i`. This and the
+-- other helpers below have no docstring, and so no page of their own.
+@[nolint docBlame]
 noncomputable def piPMF : {ℓ : ℕ} → (Fin ℓ → PMF α) → PMF (Fin ℓ → α)
   | 0, _ => PMF.pure Fin.elim0
   | n + 1, p => (p 0).bind fun a =>
@@ -168,6 +170,7 @@ theorem mem_support_piPMF : ∀ {ℓ : ℕ} (p : Fin ℓ → PMF α) (xs : Fin �
         Fin.cons_self_tail xs⟩
 
 -- The `j`-th hybrid of a word: its first `j` bits are replaced by zeros (`false`).
+@[nolint docBlame]
 def hybridWord {ℓ : ℕ} (x : Fin ℓ → Bool) (j : ℕ) : Fin ℓ → Bool :=
   fun i => if (i : ℕ) < j then false else x i
 
@@ -180,6 +183,7 @@ theorem hybridWord_length {ℓ : ℕ} (x : Fin ℓ → Bool) : hybridWord x ℓ 
   simp [hybridWord, i.isLt]
 
 -- Bit `j` of a word, and `false` past its end.
+@[nolint docBlame]
 def bitAt {ℓ : ℕ} (x : Fin ℓ → Bool) (j : ℕ) : Bool :=
   if h : j < ℓ then x ⟨j, h⟩ else false
 
@@ -207,6 +211,7 @@ theorem update_hybridWord_false {ℓ : ℕ} (x : Fin ℓ → Bool) (j : Fin ℓ)
 
 -- The coordinate at which the reduction puts its challenge: uniform on `{0, …, ℓ - 1}`, and `0`
 -- when the words are empty.
+@[nolint docBlame]
 noncomputable def coordinate (ℓ : ℕ) : PMF ℕ :=
   if h : ℓ = 0 then PMF.pure 0 else
     haveI : NeZero ℓ := ⟨h⟩
@@ -250,7 +255,9 @@ theorem bitwiseScheme_correct {S : PKEScheme Bool PK SK C} (hS : S.Correct) (ℓ
 -- (`coordinate ℓ`) and a coin of `ρ` for each coordinate, challenges with bit `j` of the word
 -- and `false`, encrypts with `encR` the bits of the `j`-th hybrid of the word at every
 -- coordinate other than `j`, puts its challenge ciphertext at coordinate `j`, and outputs
--- `A`'s guess.
+-- `A`'s guess. It has no docstring, and so no page of its own: the docstring of
+-- `pubCPASecure_bitwiseScheme` states it.
+@[nolint docBlame]
 noncomputable def bitwiseReduction {ℓ : ℕ} {R Rnd : Type*} (encR : PK → Bool → Rnd → C)
     (ρ : PMF Rnd) (A : PubCPAAdversary (Fin ℓ → Bool) PK (Fin ℓ → C) R) (b : Bool) :
     PubCPAAdversary Bool PK C (R × ℕ × (Fin ℓ → Rnd)) where
@@ -265,6 +272,7 @@ namespace Bitwise
 variable {ℓ : ℕ} {R Rnd : Type*}
 
 -- The experiment in which `A` receives an encryption of the `k`-th hybrid of its word `b`.
+@[nolint docBlame]
 noncomputable def hybridExp (S : PKEScheme Bool PK SK C)
     (A : PubCPAAdversary (Fin ℓ → Bool) PK (Fin ℓ → C) R) (b : Bool) (k : ℕ) : PMF Bool :=
   S.gen.bind fun kp => A.coins.bind fun r =>
