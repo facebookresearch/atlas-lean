@@ -12,8 +12,9 @@ public import MathlibExt.Combinatorics.Enumerative.RectangularTorusHalfTurnEvenE
 public import MathlibExt.Combinatorics.Enumerative.SquareGridQuarterTurnOdd
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Dynamics.PeriodicPts.Lemmas
+import Mathlib.GroupTheory.GroupAction.Period
 import Mathlib.GroupTheory.Perm.Cycle.Basic
-import Mathlib.Tactic.FinCases
+import Mathlib.Logic.Equiv.Fin.Rotate
 import Mathlib.Tactic.Ring
 
 /-!
@@ -79,63 +80,65 @@ private noncomputable def boardEquiv {A : Type*} [Finite A] (f : Equiv.Perm A) :
     (Σ q : Orbit f, Fin (period f q)) ≃ A :=
   (Equiv.sigmaCongrRight (orbitCells f)).trans (Equiv.sigmaFiberEquiv (orbitOf f))
 
-private def next {d : ℕ} (hd : 0 < d) (i : Fin d) : Fin d :=
-  ⟨(i.val + 1) % d, Nat.mod_lt _ hd⟩
+private theorem finRotate_val {d : ℕ} (i : Fin d) :
+    (finRotate d i).val = (i.val + 1) % d := by
+  rw [finRotate_apply, Fin.val_add]
+  change (i.val + 1 % d) % d = _
+  rw [Nat.add_mod_mod]
 
 private theorem boardEquiv_step {A : Type*} [Finite A] (f : Equiv.Perm A)
     (c : Σ q : Orbit f, Fin (period f q)) :
-    boardEquiv f ⟨c.1, next (period_pos f c.1) c.2⟩ = f (boardEquiv f c) := by
-  change (f ^ ((c.2.val + 1) % period f c.1)) c.1.out = f ((f ^ c.2.val) c.1.out)
-  rw [period_pow, pow_succ', Equiv.Perm.mul_apply]
+    boardEquiv f ⟨c.1, finRotate _ c.2⟩ = f (boardEquiv f c) := by
+  change (f ^ (finRotate _ c.2).val) c.1.out = f ((f ^ c.2.val) c.1.out)
+  rw [finRotate_val, period_pow, pow_succ', Equiv.Perm.mul_apply]
 
 -- Restrict a coloring to index zero; extend by applying successive powers of σ.
 private def cycleColors {T : Type*} (σ : Equiv.Perm T) {d : ℕ} (hd : 0 < d) :
-    {F : Fin d → T // ∀ i, F (next hd i) = σ (F i)} ≃ {t : T // (σ ^ d) t = t} := by
-  let z : Fin d := ⟨0, hd⟩
-  have propagate (F : Fin d → T) (hF : ∀ i, F (next hd i) = σ (F i))
-      (m : ℕ) (hm : m < d) : F ⟨m, hm⟩ = (σ ^ m) (F z) := by
-    induction m with
-    | zero => simp [z]
-    | succ m ih =>
-      have hm' : m < d := by omega
-      have he : next hd ⟨m, hm'⟩ = ⟨m + 1, hm⟩ := Fin.ext (Nat.mod_eq_of_lt hm)
-      rw [pow_succ', Equiv.Perm.mul_apply, ← ih hm', ← hF ⟨m, hm'⟩, he]
+    {F : Fin d → T // ∀ i, F (finRotate d i) = σ (F i)} ≃ {t : T // (σ ^ d) t = t} := by
+  letI : NeZero d := ⟨hd.ne'⟩
+  let z : Fin d := 0
+  have propagate (F : Fin d → T) (hF : Semiconj F (finRotate d) σ) (i : Fin d) :
+      F i = (σ ^ i.val) (F z) := by
+    have h := hF.iterate_right i.val z
+    rw [← finCycle_eq_finRotate_iterate (k := i), ← Equiv.Perm.coe_pow] at h
+    simpa [z, finCycle_apply] using h
   refine
     { toFun := fun F => ⟨F.val z, ?_⟩
       invFun := fun t => ⟨fun i => (σ ^ i.val) t.val, ?_⟩
-      left_inv := fun F => Subtype.ext (funext fun i => (propagate F.val F.prop _ i.isLt).symm)
+      left_inv := fun F => Subtype.ext (funext fun i => (propagate F.val F.prop i).symm)
       right_inv := fun t => Subtype.ext (by simp [z]) }
-  · have hm : d - 1 < d := by omega
-    have he : next hd ⟨d - 1, hm⟩ = z := Fin.ext (by
+  · let i : Fin d := ⟨d - 1, by omega⟩
+    have hs : d - 1 + 1 = d := Nat.sub_add_cancel hd
+    have hi : finRotate d i = z := Fin.ext (by
+      rw [finRotate_val]
       change (d - 1 + 1) % d = 0
-      rw [show d - 1 + 1 = d by omega, Nat.mod_self])
-    calc
-      (σ ^ d) (F.val z) = σ ((σ ^ (d - 1)) (F.val z)) := by
-        have he : σ ^ d = σ * σ ^ (d - 1) := by
-          rw [← pow_succ', Nat.sub_add_cancel (by omega : 1 ≤ d)]
-        rw [he, Equiv.Perm.mul_apply]
-      _ = F.val z := by rw [← propagate F.val F.prop _ hm, ← F.prop ⟨d - 1, hm⟩, he]
+      rw [hs, Nat.mod_self])
+    have hpow : σ ^ d = σ * σ ^ i.val := by
+      rw [← pow_succ', show i.val + 1 = d from hs]
+    rw [hpow, Equiv.Perm.mul_apply, ← propagate F.val F.prop i, ← F.prop i, hi]
   · intro i
-    change (σ ^ ((i.val + 1) % d)) t.val = σ ((σ ^ i.val) t.val)
-    rw [← Equiv.Perm.mul_apply, ← pow_succ']
+    change (σ ^ (finRotate d i).val) t.val = σ ((σ ^ i.val) t.val)
+    rw [finRotate_val, ← Equiv.Perm.mul_apply, ← pow_succ']
     by_cases hi : i.val + 1 = d
     · simp [hi, t.prop]
     · rw [Nat.mod_eq_of_lt (by have := i.isLt; omega)]
 
-private def splitColors {Q T : Type*} {d : Q → ℕ} (hd : ∀ q, 0 < d q) (σ : Equiv.Perm T) :
-    {F : (Σ q, Fin (d q)) → T // ∀ c, F ⟨c.1, next (hd c.1) c.2⟩ = σ (F c)} ≃
-      (∀ q, {F : Fin (d q) → T // ∀ i, F (next (hd q) i) = σ (F i)}) where
-  toFun F q := ⟨fun i => F.val ⟨q, i⟩, fun i => F.prop ⟨q, i⟩⟩
-  invFun F := ⟨fun c => (F c.1).val c.2, fun c => (F c.1).prop c.2⟩
-  left_inv _ := Subtype.ext (funext fun ⟨_, _⟩ => rfl)
-  right_inv _ := funext fun _ => Subtype.ext rfl
+private def splitColors {Q T : Type*} {d : Q → ℕ} (σ : Equiv.Perm T) :
+    {F : (Σ q, Fin (d q)) → T // ∀ c, F ⟨c.1, finRotate _ c.2⟩ = σ (F c)} ≃
+      (∀ q, {F : Fin (d q) → T // ∀ i, F (finRotate _ i) = σ (F i)}) :=
+  calc
+    _ ≃ {F : (q : Q) → Fin (d q) → T // ∀ q i, F q (finRotate _ i) = σ (F q i)} :=
+      Equiv.subtypeEquiv (Equiv.piCurry (fun _ _ => T)) fun _ =>
+        ⟨fun h q i => h ⟨q, i⟩, fun h (c : Σ q, Fin (d q)) => h c.1 c.2⟩
+    _ ≃ _ := Equiv.subtypePiEquivPi (p := fun q (F : Fin (d q) → T) =>
+      ∀ i, F (finRotate _ i) = σ (F i))
 
 private noncomputable def tilingSeeds {A T : Type*} [Finite A]
     (f : Equiv.Perm A) (σ : Equiv.Perm T) :
     {F : A → T // ∀ c, F (f c) = σ (F c)} ≃
       (∀ q : Orbit f, {t : T // (σ ^ period f q) t = t}) :=
   (OddQuarterTurn.tilingsCongr (boardEquiv f) _ _ (boardEquiv_step f) σ).symm.trans
-    ((splitColors (period_pos f) σ).trans
+    ((splitColors σ).trans
       (Equiv.piCongrRight fun q => cycleColors σ (period_pos f q)))
 
 private theorem period_eq_of_sameCycle {A : Type*} [Finite A] (f : Equiv.Perm A)
@@ -154,9 +157,8 @@ private theorem period_boardEquiv {A : Type*} [Finite A] (f : Equiv.Perm A)
 
 private theorem period_dvd_four {A : Type*} (f : Equiv.Perm A) (hf : f ^ 4 = 1) (a : A) :
     minimalPeriod f a ∣ 4 := by
-  apply IsPeriodicPt.minimalPeriod_dvd
-  change f^[4] a = a
-  rw [← Equiv.Perm.coe_pow, hf, Equiv.Perm.one_apply]
+  change MulAction.period f a ∣ 4
+  exact (MulAction.period_dvd_orderOf f a).trans (orderOf_dvd_of_pow_eq_one hf)
 
 private theorem period_cases {A : Type*} (f : Equiv.Perm A) (hf : f ^ 4 = 1) (a : A) :
     minimalPeriod f a = 1 ∨ minimalPeriod f a = 2 ∨ minimalPeriod f a = 4 := by
@@ -331,9 +333,7 @@ private theorem card_fix_shiftedTurn (n : ℕ) [NeZero n] (hn : Even n) (a b : Z
 private theorem odd_residue_iff (n : ℕ) [NeZero n] (h : 2 ∣ n) (x : ZMod n) :
     Odd x.val ↔ ZMod.castHom h (ZMod 2) x = 1 := by
   calc
-    Odd x.val ↔ ((x.val : ℕ) : ZMod 2) = 1 := by
-      simpa only [Nat.cast_one, Nat.reduceMod, Nat.odd_iff] using
-        (ZMod.natCast_eq_natCast_iff' x.val 1 2).symm
+    Odd x.val ↔ ((x.val : ℕ) : ZMod 2) = 1 := ZMod.natCast_eq_one_iff_odd.symm
     _ ↔ ZMod.castHom h (ZMod 2) x = 1 := by
       rw [← map_natCast (ZMod.castHom h (ZMod 2)), ZMod.natCast_zmod_val]
 
