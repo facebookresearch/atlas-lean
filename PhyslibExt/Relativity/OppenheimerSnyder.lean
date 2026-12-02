@@ -51,11 +51,18 @@ namespace OppenheimerSnyder
 
 /-! ## A. The comoving surface trajectory -/
 
-/-- The positive cube root of `3(C - τ)/(4M)` on the contracting branch `M > 0`, `τ < C`. -/
+/-- With `q = 3(C - τ)/(4M)`, the surface parameter is the real power `x = q^(1/3)`.
+For `M > 0` and `τ < C` this is the positive cube root; it is zero at `τ = C` or `M = 0`
+(the quotient defining `q` is then zero).
+For `q < 0`, Mathlib's real power gives `|q|^(1/3) cos(π/3) = |q|^(1/3)/2`,
+not a signed cube root or a continuation of the contracting surface. -/
 @[expose] public noncomputable def surfaceParameter (M C τ : ℝ) : ℝ :=
   (3 * (C - τ) / (4 * M)) ^ (3 : ℝ)⁻¹
 
-/-- Areal radius of the stellar surface at comoving proper time `τ ≤ C` (endpoint by limit). -/
+/-- The surface radius is `r = 2M x²`, with `x = surfaceParameter M C τ`. For `M > 0` it is
+the areal radius before collapse (`τ < C`); its defined value at `τ = C` is exactly zero.
+For `τ > C` the same expression uses the negative-base real-power convention for `x`;
+its value is not a post-collapse trajectory. -/
 @[expose] public noncomputable def surfaceRadius (M C τ : ℝ) : ℝ :=
   2 * M * surfaceParameter M C τ ^ 2
 
@@ -77,9 +84,9 @@ private lemma parameter_strictAnti {M : ℝ} (hM : 0 < M) (C : ℝ) :
     exact div_nonneg (mul_nonneg (by norm_num) (sub_nonneg.mpr hb)) (by positivity)
   · exact div_lt_div_of_pos_right (by linarith) (by positivity)
 
-/-- Choosing the zero of proper time at areal radius `R` fixes `C` to the finite
-collapse duration `(4M/3) (√(R/(2M)))³` of the marginally bound solution. -/
-public theorem surfaceRadius_initial {M R : ℝ} (hM : 0 < M) (hR : 0 ≤ R) :
+/-- For `M > 0` and `R ≥ 0`, setting `C = (4M/3) (√(R/(2M)))³` gives surface radius `R`
+at proper time zero. -/
+public lemma surfaceRadius_initial {M R : ℝ} (hM : 0 < M) (hR : 0 ≤ R) :
     surfaceRadius M (4 * M / 3 * Real.sqrt (R / (2 * M)) ^ 3) 0 = R := by
   have hs := Real.sq_sqrt (div_nonneg hR (by positivity : 0 ≤ 2 * M))
   unfold surfaceRadius surfaceParameter
@@ -89,8 +96,8 @@ public theorem surfaceRadius_initial {M R : ℝ} (hM : 0 < M) (hR : 0 ≤ R) :
       Real.sqrt (R / (2 * M)) ^ 3 by field_simp; ring, hc, hs]
   field_simp
 
-/-- The surface contracts strictly, including throughout the interior part of its trajectory.
-The endpoint value at `C` is understood by continuous extension. -/
+/-- For positive mass `M` and any collapse time `C`, the surface radius is strictly decreasing
+on all proper times `τ ≤ C`, including the endpoint `τ = C`. -/
 public lemma strictAntiOn_surfaceRadius {M : ℝ} (hM : 0 < M) (C : ℝ) :
     StrictAntiOn (surfaceRadius M C) (Iic C) := by
   intro a ha b hb hab
@@ -99,8 +106,8 @@ public lemma strictAntiOn_surfaceRadius {M : ℝ} (hM : 0 < M) (C : ℝ) :
   exact mul_lt_mul_of_pos_left (pow_lt_pow_left₀ (parameter_strictAnti hM C ha hb hab) hb'
     (by decide : (2 : ℕ) ≠ 0)) (by positivity)
 
-/-- The contracting surface lies outside the gravitational radius precisely before the
-finite proper time `C - 4M/3`, and attains that radius there. -/
+/-- For `M > 0` the radius equals `2M` at proper time `C - 4M/3`. For every `τ ≤ C`,
+the radius exceeds `2M` if and only if `τ < C - 4M/3`. -/
 public theorem surface_crossing {M : ℝ} (hM : 0 < M) (C : ℝ) :
     surfaceRadius M C (C - 4 * M / 3) = 2 * M ∧
       ∀ τ ≤ C, (2 * M < surfaceRadius M C τ ↔ τ < C - 4 * M / 3) := by
@@ -146,8 +153,8 @@ private lemma hasDerivAt_parameter {M C τ : ℝ} (hM : 0 < M) (hτ : τ < C) :
   field_simp [ne_of_gt hM, ne_of_gt hx] at he ⊢
   linarith
 
-/-- Marginally bound surface free fall: before the end of collapse the areal velocity
-is `-1/x`, where `x = √(r/(2M))`. -/
+/-- For mass `M > 0` and proper time `τ < C`, the surface's areal velocity is `-1/x`,
+where `x = surfaceParameter M C τ = √(r/(2M))` on this branch. -/
 public theorem hasDerivAt_surfaceRadius {M C τ : ℝ} (hM : 0 < M) (hτ : τ < C) :
     HasDerivAt (surfaceRadius M C) (-1 / surfaceParameter M C τ) τ := by
   have hx : 0 < surfaceParameter M C τ := Real.rpow_pos_of_pos
@@ -160,14 +167,22 @@ public theorem hasDerivAt_surfaceRadius {M C τ : ℝ} (hM : 0 < M) (hτ : τ < 
 
 /-! ## B. Exterior Schwarzschild time and outgoing signals -/
 
-/-- Exterior Schwarzschild time on the surface, up to an additive constant. The physical
-formula is used only before the crossing (`x > 1`), never at or after it. -/
+/-- For `M > 0` and `τ < C - 4M/3`, set `x = surfaceParameter M C τ`; then `x > 1`.
+The exterior Schwarzschild time is `τ - 4M x + 2M log((x+1)/(x-1))`, up to an additive
+constant. The expression is
+total: for `0 ≤ x < 1` the logarithm is `log((x+1)/(1-x))`; at `x = 1` division by zero and
+`Real.log 0` both give zero, so the defined value is `τ - 4M`. Neither is an exterior clock
+reading. The one-sided physical limit at the crossing is infinite. -/
 @[expose] public noncomputable def schwarzschildTime (M C τ : ℝ) : ℝ :=
   let x := surfaceParameter M C τ
   τ - 4 * M * x + 2 * M * Real.log ((x + 1) / (x - 1))
 
-/-- Retarded time of a radially outgoing surface signal, `u = t - r*`, up to the same
-additive constant. The tortoise coordinate is `r* = r + 2M log(r/(2M) - 1)` for `r > 2M`. -/
+/-- If `M > 0` and `τ < C - 4M/3`, the surface radius `r` exceeds `2M`. The arrival time
+of an outgoing radial signal in retarded coordinates is
+`u = schwarzschildTime M C τ - r - 2M log(r/(2M) - 1)`, up to the same time origin.
+For `0 ≤ r < 2M` the total expression instead uses `log(1 - r/(2M))`; at `r = 2M`
+it subtracts just `2M` from `schwarzschildTime M C τ` since `Real.log 0 = 0`.
+These values at and below `2M` do not describe outgoing signals received at infinity. -/
 @[expose] public noncomputable def retardedTime (M C τ : ℝ) : ℝ :=
   let r := surfaceRadius M C τ
   schwarzschildTime M C τ - (r + 2 * M * Real.log (r / (2 * M) - 1))
@@ -181,8 +196,8 @@ private lemma tendsto_div_gap {α : Type*} {l : Filter α} {x : α → ℝ}
     filter_upwards [hpos] with t ht using sub_pos.mpr ht
   simpa only [div_eq_mul_inv, Pi.inv_apply] using hy.pos_mul_atTop ha hz.inv_tendsto_nhdsGT_zero
 
-/-- The exterior Schwarzschild clock diverges to positive infinity as the surface
-approaches its finite proper time of horizon crossing from below. -/
+/-- For `M > 0` the exterior Schwarzschild clock tends to positive infinity as emission
+proper time `τ` approaches `C - 4M/3` from below. -/
 public theorem tendsto_schwarzschildTime_crossing {M : ℝ} (hM : 0 < M) (C : ℝ) :
     Tendsto (schwarzschildTime M C) (𝓝[<] (C - 4 * M / 3)) atTop := by
   have hx := parameter_exterior (C := C) hM
@@ -213,8 +228,9 @@ private lemma retarded_eq {M C τ : ℝ} (hM : 0 < M) (hτ : τ < C - 4 * M / 3)
   change _ = τ - 4*M*x - 2*M*x^2 - 4*M*Real.log (x-1)
   ring
 
-/-- The derivative of arrival retarded time with respect to emission proper time is
-`x/(x-1)` for an outgoing radial signal from the surface in the exterior. -/
+/-- For `M > 0` and `τ < C - 4M/3`, the derivative of arrival retarded time with respect to
+emission proper time is `x/(x-1)`, where `x = surfaceParameter M C τ > 1`. This is the
+emitted-to-received frequency ratio at infinity for a radially outgoing surface signal. -/
 public theorem hasDerivAt_retardedTime {M C τ : ℝ} (hM : 0 < M) (hτ : τ < C - 4 * M / 3) :
     HasDerivAt (retardedTime M C) (surfaceParameter M C τ / (surfaceParameter M C τ - 1)) τ := by
   have ht : τ < C := by linarith
@@ -231,8 +247,8 @@ public theorem hasDerivAt_retardedTime {M C τ : ℝ} (hM : 0 < M) (hτ : τ < C
     show surfaceParameter M C τ ≠ 0 by linarith]
   ring
 
-/-- Radially outgoing light from the infalling surface is redshifted without bound at
-infinity: its emitted-to-received frequency ratio diverges on approach to the crossing. -/
+/-- For `M > 0`, the emitted-to-received frequency ratio at infinity of radially outgoing
+surface light tends to positive infinity as `τ` approaches `C - 4M/3` from below. -/
 public theorem tendsto_surfaceRedshift_crossing {M : ℝ} (hM : 0 < M) (C : ℝ) :
     Tendsto (deriv (retardedTime M C)) (𝓝[<] (C - 4 * M / 3)) atTop := by
   have hx := parameter_exterior (C := C) hM
@@ -260,8 +276,9 @@ private lemma log_redshift_rate {M C τ : ℝ} (hM : 0 < M) (ht : τ < C - 4 * M
   field_simp
   ring
 
-/-- The late logarithmic growth rate of the frequency ratio per unit arrival retarded time
-is `1/(4M)`. Both derivatives in the quotient are with respect to emission proper time. -/
+/-- For `M > 0`, as `τ` approaches `C - 4M/3` from below, the logarithmic growth rate of
+the frequency ratio at infinity per unit arrival retarded time tends to `1/(4M)`. Both
+derivatives in the quotient are taken with respect to emission proper time `τ`. -/
 public theorem tendsto_log_redshift_rate {M : ℝ} (hM : 0 < M) (C : ℝ) :
     Tendsto (fun τ => deriv (fun t => Real.log (deriv (retardedTime M C) t)) τ /
       deriv (retardedTime M C) τ) (𝓝[<] (C - 4 * M / 3)) (𝓝 (1 / (4 * M))) := by
