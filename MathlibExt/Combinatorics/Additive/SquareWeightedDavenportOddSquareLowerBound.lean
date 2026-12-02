@@ -100,6 +100,141 @@ private theorem pow_dvd_roots_of_two_scaled_square_pairs {p u v d : ℕ} (hp : p
       Nat.mul_dvd_mul_iff_left (pow_pos hp.pos _)] at h
     simpa only [pow_succ', Nat.mul_dvd_mul_iff_left hp.pos] using ih a' b' c' e' h
 
+/-- **Three-term sequences without square-weighted zero-sum subsequences.** Let $p$ be a prime and
+$r$ a nonzero even natural number, and write $S(m)$ for the set of nonzero squares in
+$\mathbb{Z}/m\mathbb{Z}$. Let $z_1, z_2$ be units of $\mathbb{Z}/p^2\mathbb{Z}$ whose reduction
+$(z_1 \bmod p, z_2 \bmod p)$ is not an $S(p)$-weighted zero-sum sequence. Let $T = (x_1, x_2, y_1)$
+be a sequence in $\mathbb{Z}/p^r\mathbb{Z}$ whose reduction modulo $p^2$ is $(z_1, z_2, p)$. Then
+$T$ has no $S(p^r)$-weighted zero-sum subsequence.
+
+The paper states the lemma for sequences of units modulo $p^r$, which no $y_1$ reducing to the
+nonunit $p$ can be; following the paper's proof and its application in Theorem 12, the sequence is
+taken in $\mathbb{Z}/p^r\mathbb{Z}$. Then $x_1, x_2$ are automatically units, since $z_1, z_2$ are.
+
+Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
+Sequences 27 (2024), Article 24.6.6, Lemma 11. -/
+public theorem no_squareWeightedSubseq_pair_and_prime_of_reduction (p r : ℕ)
+    (hp : p.Prime) (hr0 : r ≠ 0) (hrEven : Even r) (z : Fin 2 → ZMod (p ^ 2))
+    (hz : ∀ i, IsUnit (z i))
+    (hzred : ¬HasWeightedZeroSum (squareSet p) (fun i => (ZMod.cast (z i) : ZMod p)))
+    (S : Fin 3 → ZMod (p ^ r))
+    (hS : ∀ i, (ZMod.cast (S i) : ZMod (p ^ 2)) = ![z 0, z 1, (p : ZMod (p ^ 2))] i) :
+    ¬HasWeightedZeroSumSubseq (squareSet (p ^ r)) S := by
+  classical
+  let : Fact p.Prime := ⟨hp⟩
+  let : NeZero (p ^ r) := ⟨pow_ne_zero _ hp.ne_zero⟩
+  let : NeZero (p ^ 2) := ⟨pow_ne_zero _ hp.ne_zero⟩
+  obtain ⟨k, hk⟩ := hrEven
+  have hrk : r = k * 2 := by omega
+  have hpp : p ∣ p ^ 2 := dvd_pow_self p two_ne_zero
+  let red := ZMod.castHom hpp (ZMod p)
+  have hred₂ (i : Fin 2) : ((S i.castSucc).val : ZMod (p ^ 2)) = z i := by
+    fin_cases i
+    · exact (ZMod.cast_eq_val (S 0)).symm.trans (hS 0)
+    · exact (ZMod.cast_eq_val (S 1)).symm.trans (hS 1)
+  have hred (i : Fin 2) : ((S i.castSucc).val : ZMod p) = red (z i) := by
+    simpa only [map_natCast] using congrArg red (hred₂ i)
+  let t : Fin 2 → ZMod p := ![((S 0).val : ZMod p), ((S 1).val : ZMod p)]
+  have ht (i : Fin 2) : t i = red (z i) := by
+    fin_cases i
+    · exact hred 0
+    · exact hred 1
+  -- A singleton cannot cancel a unit, so a nonempty zero-sum support must be the full pair.
+  have hpair : ¬HasWeightedZeroSumSubseq (squareSet p) t := by
+    rintro ⟨J, ⟨j, hj⟩, a, ha, hsum⟩
+    have hmem (i : Fin 2) : i ∈ J := by
+      by_contra hi
+      have hJ : J = {j} := by
+        ext l
+        simp only [Finset.mem_singleton]
+        refine ⟨fun hl => ?_, fun hl => hl ▸ hj⟩
+        have hji : j ≠ i := fun h => hi (h ▸ hj)
+        have hli : l ≠ i := fun h => hi (h ▸ hl)
+        omega
+      rw [hJ, Finset.sum_singleton] at hsum
+      have htj : IsUnit (t j) := by rw [ht]; exact (hz j).map red
+      exact (mem_squareSet_iff.mp (ha j hj)).1 ((mul_eq_zero.mp hsum).resolve_right htj.ne_zero)
+    exact hzred ⟨a, fun i => ha i (hmem i), by
+      simpa only [Finset.eq_univ_of_forall hmem, ht, red, ZMod.castHom_apply] using hsum⟩
+  -- Express the third coefficient as `p * d` times the first unit, with `p ∤ d`.
+  have hS0 : IsUnit (S 0) := by
+    have hcop : (S 0).val.Coprime (p ^ 2) := (ZMod.isUnit_iff_coprime _ _).mp (by
+      change IsUnit (((S (0 : Fin 2).castSucc).val : ℕ) : ZMod (p ^ 2))
+      rw [hred₂ 0]
+      exact hz 0)
+    have hcop' := (Nat.coprime_pow_right_iff (by omega : 0 < r) _ _).mpr
+      ((Nat.coprime_pow_right_iff (by decide : 0 < 2) _ _).mp hcop)
+    simpa only [ZMod.natCast_zmod_val] using (ZMod.isUnit_iff_coprime _ _).mpr hcop'
+  obtain ⟨u, hu⟩ := hS0
+  have hS2 : ((S 2).val : ZMod (p ^ 2)) = (p : ZMod (p ^ 2)) :=
+    (ZMod.cast_eq_val (S 2)).symm.trans (hS 2)
+  have hpS2 : p ∣ (S 2).val := by
+    apply (ZMod.natCast_eq_zero_iff _ _).mp
+    simpa only [map_natCast, ZMod.natCast_self] using congrArg red hS2
+  obtain ⟨q, hq⟩ := hpS2
+  let d := ((q : ZMod (p ^ r)) * ↑u⁻¹).val
+  have hscale : S 2 = (p : ZMod (p ^ r)) * d * S 0 := by
+    calc
+      S 2 = (p : ZMod (p ^ r)) * q := by rw [← Nat.cast_mul, ← hq, ZMod.natCast_zmod_val]
+      _ = _ := by
+        dsimp only [d]
+        rw [ZMod.natCast_zmod_val, ← hu]
+        simp [mul_assoc]
+  have hd : ¬ p ∣ d := by
+    rintro ⟨e, he⟩
+    have hzero : (p : ZMod (p ^ 2)) * d = 0 := by
+      rw [← Nat.cast_mul, ZMod.natCast_eq_zero_iff, he, pow_two, ← mul_assoc]
+      exact dvd_mul_right _ _
+    let f := ZMod.castHom (pow_dvd_pow p (show 2 ≤ r by omega)) (ZMod (p ^ 2))
+    have hf : f (S 2) = (p : ZMod (p ^ 2)) := by
+      simpa only [f, ZMod.castHom_apply, ZMod.cast_eq_val] using hS2
+    have hpzero : (p : ZMod (p ^ 2)) = 0 := by
+      rw [← hf, hscale, map_mul, map_mul, map_natCast, map_natCast, hzero, zero_mul]
+    have hlt : p < p ^ 2 := by
+      have hle := Nat.mul_le_mul_left p hp.two_le
+      rw [Nat.mul_two, ← pow_two] at hle
+      have := hp.pos
+      omega
+    exact Nat.not_dvd_of_pos_of_lt hp.pos hlt ((ZMod.natCast_eq_zero_iff _ _).mp hpzero)
+  rintro ⟨J, hJ, a, ha, hsum⟩
+  -- Pad omitted positions with zero roots before applying the two-pair descent with fourth root 0.
+  have hroot (i : Fin 3) : ∃ w : ℕ,
+      (w : ZMod (p ^ r)) ^ 2 = if i ∈ J then a i else 0 := by
+    by_cases hi : i ∈ J
+    · obtain ⟨-, y, hy⟩ := mem_squareSet_iff.mp (ha i hi)
+      exact ⟨y.val, by simp [hi, hy]⟩
+    · exact ⟨0, by simp [hi]⟩
+  choose w hw using hroot
+  let c : Fin 3 → ℕ := ![(S 0).val, (S 1).val, (p * d) * (S 0).val]
+  have hc (i : Fin 3) : (c i : ZMod (p ^ r)) = S i := by
+    fin_cases i
+    · exact ZMod.natCast_zmod_val _
+    · exact ZMod.natCast_zmod_val _
+    · change (((p * d) * (S 0).val : ℕ) : ZMod (p ^ r)) = S 2
+      rw [Nat.cast_mul, Nat.cast_mul, ZMod.natCast_zmod_val (S 0)]
+      exact hscale.symm
+  have hnat : p ^ r ∣ ∑ i, w i ^ 2 * c i := by
+    apply (ZMod.natCast_eq_zero_iff _ _).mp
+    calc
+      ((∑ i, w i ^ 2 * c i : ℕ) : ZMod (p ^ r)) = ∑ i, if i ∈ J then a i * S i else 0 := by
+        simp only [Nat.cast_sum, Nat.cast_mul, Nat.cast_pow, hw, hc]
+        exact Finset.sum_congr rfl fun i _ => by split_ifs <;> simp
+      _ = 0 := by rwa [Finset.sum_ite_mem, Finset.univ_inter]
+  have hsplit : (∑ i, w i ^ 2 * c i) =
+      w 0 ^ 2 * (S 0).val + w 1 ^ 2 * (S 1).val +
+        (p * d) * (w 2 ^ 2 * (S 0).val + (0 : ℕ) ^ 2 * (S 1).val) := by
+    simp [c, Fin.sum_univ_succ]
+    ring
+  rw [hrk, hsplit] at hnat
+  obtain ⟨h₀, h₁, h₂, -⟩ := pow_dvd_roots_of_two_scaled_square_pairs hp hd
+    (fun _ _ h => dvd_roots_of_square_pair_sum hpair h) k _ _ _ 0 hnat
+  obtain ⟨i, hi⟩ := hJ
+  have hwi : p ^ k ∣ w i := by fin_cases i; exacts [h₀, h₁, h₂]
+  have hzero : ((w i : ZMod (p ^ r)) ^ 2) = 0 := by
+    rw [← Nat.cast_pow, ZMod.natCast_eq_zero_iff, hrk, pow_mul]
+    exact pow_dvd_pow_of_dvd hwi 2
+  exact (mem_squareSet_iff.mp (ha i hi)).1 ((ite_eq_left hi ▸ hw i).symm.trans hzero)
+
 /-- **The square-weighted Davenport constant of an odd square is at least five.** Let $n \ge 2$
 be an odd perfect square, let $S(n)$ be the set of nonzero squares in $\mathbb{Z}_n$, and let $A$
 be the set of integers $a$ with $0 \le a < n$ whose residue modulo $n$ lies in $S(n)$. Then the
