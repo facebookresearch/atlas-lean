@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import CSLibExt.Crypto.Framework.Averaging
 public import CSLibExt.Crypto.Framework.Negligible
 public import CSLibExt.Crypto.PublicKey.Assumptions
 
@@ -280,8 +279,8 @@ In particular this holds in a prime-order group family, where $g_{n,d}$ generate
 $q_{n,d}$ is its prime order.
 
 Source: D. Cash, E. Kiltz and V. Shoup, *The Twin Diffie–Hellman Problem and Applications*,
-J. Cryptology 22(4), 2009, pp. 470–504, Section 8 of the full version (list adversaries), and
-D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6, 2023,
+J. Cryptology 22(4), 2009, pp. 470–504; full version of June 2008, Section 8 (list adversaries).
+D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6, January 2023,
 Exercise 20.19 (guessing one entry of a list of candidates). -/
 theorem listCdh_hard_of_cdh :
     (∀ n (d : D n) (k : ℕ) (L : G n d → G n d → S n → List (G n d)),
