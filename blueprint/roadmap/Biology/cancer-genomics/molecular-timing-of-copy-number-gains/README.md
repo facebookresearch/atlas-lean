@@ -25,3 +25,5 @@
 - [Timing of a whole-genome doubling](wgd-timing.md)
 - [Chronological time from molecular time under a mutation-rate acceleration](chronological-time-from-molecular-time-under-rate-acceleration.md)
 - [Zero-agnostic copy number transformations](zero-agnostic-copy-number-transformations/README.md)
+## Subtopics
+- [Linear-programming bounds on copy-number gain timing](linear-programming-bounds-on-copy-number-gain-timing/README.md)
