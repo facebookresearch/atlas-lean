@@ -11,6 +11,13 @@ public import Batteries.Util.ProofWanted
 public import MathlibExt.Analysis.Ramanujan.ReciprocalPiSeries
 public import Mathlib.Analysis.Real.Pi.Bounds
 
+/-!
+# Ramanujan's 1103 series for the reciprocal of π
+
+Equation (44) identifies the scaled sum with $1/\pi$. The term estimates prove convergence;
+the evaluation itself is stated here as a wanted theorem.
+-/
+
 namespace MathlibExt.Analysis.Ramanujan
 
 /-- **Ramanujan's 1103 formula for the reciprocal of π.** The series with terms

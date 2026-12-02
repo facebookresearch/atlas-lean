@@ -10,11 +10,18 @@ module
 public import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Tactic.Linarith
 
+/-!
+# The first-term approximation from Ramanujan's 1103 series
+
+The reciprocal of the scaled first term is $9801/(2206\sqrt{2})$.
+Independent bounds on $\pi$ give a rigorous error estimate without evaluating the series.
+-/
+
 namespace MathlibExt.Analysis.Ramanujan
 
-/-- The approximation obtained by keeping only `n = 0` in Ramanujan's formula (44)
-for `1/π` and taking its reciprocal overshoots `π` by less than `8 · 10⁻⁸`.
-This bound uses independent bounds on `π`, not the infinite series identity. -/
+/-- The approximation $9801/(2206\sqrt{2})$, obtained by taking the reciprocal of the scaled
+first term in Ramanujan's formula (44), satisfies $0 < 9801/(2206\sqrt{2})-\pi < 8\cdot10^{-8}$.
+This estimate does not assume the infinite series identity. -/
 public theorem ramanujan1103_one_term_error :
     0 < 9801 / (2 * Real.sqrt 2 * 1103) - Real.pi ∧
       9801 / (2 * Real.sqrt 2 * 1103) - Real.pi < 8 / 10 ^ 8 := by
