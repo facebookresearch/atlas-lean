@@ -626,8 +626,11 @@ theorem full_family_eq_orbit (e : Crossing) (a b : ℤ) :
     · exact Or.inl ((mem _).mpr ⟨g, rfl⟩)
     · exact Or.inr ⟨_, (mem _).mpr ⟨g, rfl⟩, rfl⟩
 
-/-- A known table label propagates to the entire integer family and its mirror, even when
-some of the individual twist parameters lie outside the census. -/
+/-- For any integer family `family e a b`, if `x ∈ family e a b` has tabulated lookup
+`x.knot = some k`, then every `y ∈ family e a b` satisfies `y.knot = some k` and
+`y.mirror.knot = some k.mirror`. Here `Configuration.knot` looks up Table 1 by orbit key, so these
+labels come from Table 1 by construction and are extrapolated outside the census rather than proved
+by ambient isotopy. -/
 theorem family_knot {e : Crossing} {a b : ℤ} {x y : Configuration} {k : KnotLabel}
     (hx : x ∈ family e a b) (hy : y ∈ family e a b) (hk : x.knot = some k) :
     y.knot = some k ∧ y.mirror.knot = some k.mirror := by
