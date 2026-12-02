@@ -157,7 +157,7 @@ example : contractionFactor uniformWeight alternatingKernel = 1 ∧
     rw [absoluteGap_eq_one_sub, alternating_abs, sub_self]
   exact ⟨alternating_abs, hnorm, hgap, relaxationTime_eq_top_of_gap_eq_zero hgap⟩
 
-/-- The general non-lazy reversible chain has nonnegative absolute spectral gap. -/
+/-- The alternating chain, which is not lazy, has nonnegative absolute spectral gap. -/
 example : 0 ≤ absoluteGap uniformWeight alternatingKernel := by
   apply absoluteGap_nonneg
   · norm_num [uniformWeight]
