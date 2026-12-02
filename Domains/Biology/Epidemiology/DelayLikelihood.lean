@@ -194,9 +194,10 @@ range `vL < V ≤ vU` (`intervalCensored vL vU`), and observation `j` is include
 `V > vstar j` (left truncation at `vstar j`, with `vstar j = 0` when no bound applies). Its factor
 is
 
-* `f θ v / (1 - F θ (vstar j))` for an exact value `v`;
+* `f θ v / (1 - F θ (vstar j))` for an exact value `v > vstar j`;
 * `(1 - F θ (max vL (vstar j))) / (1 - F θ (vstar j))` for a lower bound `vL`;
-* `(F θ vU - F θ (max vL (vstar j))) / (1 - F θ (vstar j))` for a range `(vL, vU]`;
+* `(F θ vU - F θ (max vL (vstar j))) / (1 - F θ (vstar j))` for a range `(vL, vU]` with
+  `vU > vstar j`;
 
 and the likelihood of `θ` is the product of the factors,
 `delayLikelihood f F obs vstar θ = ∏ j, (obs j).factor (f θ) (F θ) (vstar j)`. The formulas are
@@ -493,15 +494,16 @@ event:
 5. for truncation points `vstar : A ⊕ B → ℝ`, lower bounds or ranges `c b` of the delays `b : B`,
    each range `intervalCensored vL vU` with `vL ≤ vU` and `vstar (inr b) < vU`, and every
    measurable set `E` of values `v : A → ℝ` of the other delays, the probability that
-   `(V (inl a))_a ∈ E` and that every `V (inr b)` lies in the event of `c b`, conditional on
-   `V j > vstar j` for every `j`, is the integral over `E ∩ {v | ∀ a, vstar (inl a) < v a}`,
-   against Lebesgue measure, of the likelihood `delayLikelihood f F obs vstar θ` of the exact
-   values `obs (inl a) = exact (v a)` and the censored observations `obs (inr b) = c b`.
+   `(V (inl a))_a ∈ E` and that every `V (inr b)` lies in the event that `c b` records
+   (`V (inr b) > vL` or `vL < V (inr b) ≤ vU`), conditional on `V j > vstar j` for every `j`, is
+   the integral over `E ∩ {v | ∀ a, vstar (inl a) < v a}`, against Lebesgue measure, of the
+   likelihood `delayLikelihood f F obs vstar θ` of the exact values `obs (inl a) = exact (v a)` and
+   the censored observations `obs (inr b) = c b`.
 
 So the likelihood, as a function of the exactly observed values, is the density of the data
 conditional on every observation being selected, the exact likelihood of independent censored and
-truncated observations. With `x / 0 = 0`, each statement also holds when a selection event
-`V j > v*` has probability `0`, both sides being `0`.
+truncated observations. With `x / 0 = 0`, items 1, 2, 3 and 5 hold also when a selection event
+has probability `0`, both sides being `0`.
 
 Source: J. T. Wu, K. Leung, M. Bushman, et al., *Estimating clinical severity of COVID-19 from the
 transmission dynamics in Wuhan, China*, Nature Medicine 26 (2020), 506–510, Methods, likelihoods

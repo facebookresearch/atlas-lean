@@ -17,7 +17,8 @@ import Mathlib.Tactic.NormNum
 delays: the factors and their memorylessness, the onset-to-death and serial-interval likelihoods,
 `cond_eq_delayLikelihood` and `untruncated_div_eq_cond_iff` on an actual model of independent
 delays, the joint conditional probability of two censored observations, and why the maximum and the
-condition `vU > v*` are needed. -/
+condition `vU > v*` are needed; and `cond_eq_delayLikelihood` for gamma delays, the source's
+family. -/
 
 open MeasureTheory ProbabilityTheory Set Real
 open Domains.Biology.Epidemiology.DelayLikelihood
@@ -243,6 +244,26 @@ example (hr : 0 < r) :
   rw [show 1 - exp (-(r * 4)) - (1 - exp (-(r * 2))) = exp (-(r * 2)) - exp (-(r * 4)) by ring,
     sub_div, div_self (exp_pos _).ne', ← exp_sub, ← exp_sub]
   ring_nf
+
+/-! ### Gamma delays, the source's family -/
+
+-- The source's delays are gamma with unknown parameters; here `θ = (a, r)`, shape and rate. The
+-- hypotheses of `cond_eq_delayLikelihood` hold, and the delays lie in `[0, ∞)`.
+example {a r : ℝ} (ha : 0 < a) (hr : 0 < r) (j : A ⊕ B) (vstar vL : ℝ) :
+    ((Measure.pi fun _ : A ⊕ B ↦ gammaMeasure a r)[|(fun ω ↦ ω j) ⁻¹' Ioi vstar]).real
+        ((fun ω ↦ ω j) ⁻¹' Ioi vL) =
+      (1 - cdf (gammaMeasure a r) (max vL vstar)) / (1 - cdf (gammaMeasure a r) vstar) ∧
+    (Measure.pi fun _ : A ⊕ B ↦ gammaMeasure a r)[|(fun ω ↦ ω j) ⁻¹' Ioi 0] =
+      Measure.pi fun _ ↦ gammaMeasure a r := by
+  have := isProbabilityMeasure_gammaMeasure ha hr
+  have h := cond_eq_delayLikelihood (f := fun θ : ℝ × ℝ ↦ gammaPDFReal θ.1 θ.2)
+    (F := fun θ x ↦ cdf (gammaMeasure θ.1 θ.2) x) (θ := (a, r)) (μ := gammaMeasure a r)
+    (V := fun j (ω : A ⊕ B → ℝ) ↦ ω j) (measurable_gammaPDFReal a r)
+    (gammaPDFReal_nonneg ha hr) rfl (fun _ ↦ rfl)
+    (fun j ↦ (measurePreserving_eval (fun _ : A ⊕ B ↦ gammaMeasure a r) j).hasLaw)
+    (iIndepFun_pi fun _ ↦ aemeasurable_id)
+  refine ⟨h.1 j vstar vL, (h.2.2.2.1 fun x hx ↦ ?_).2 j⟩
+  simp [gammaPDFReal, not_le.2 hx]
 
 /-! ### Dividing the untruncated factor by the selection probability -/
 
