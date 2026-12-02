@@ -245,11 +245,10 @@ theorem testBit_rotHalves {k x i : ℕ} (hx : x < 4 ^ k) (hi : i < 2 * k) :
     rw [h3]
     simp [show i - k < k by omega]
 
-/-- **Affine bijective hash of k-mer codes.** For natural numbers $k$, $a$ and $b$, the map
+/-- **Affine hash of k-mer codes.** For natural numbers $k$, $a$ and $b$, the map
 $g_{a,b}(x) = (a \cdot (\mathrm{rot}_k(x) \oplus b)) \bmod 4^k$ on natural numbers, where
-$\mathrm{rot}_k(x) = (x \bmod 2^k) \cdot 2^k + \lfloor x / 2^k \rfloor$, which on a $2k$-bit
-word exchanges its low and high $k$ bits (a cyclic rotation by $k$ bits), and $\oplus$ is
-bitwise exclusive or.
+$\mathrm{rot}_k(x) = (x \bmod 2^k) \cdot 2^k + \lfloor x / 2^k \rfloor$ and $\oplus$ is bitwise
+exclusive or.
 
 Source: J. Zentgraf and S. Rahmann, "Fast lightweight accurate xenograft sorting", Algorithms for
 Molecular Biology 16 (2021), 2, Methods, "Bijective hash functions and quotienting". -/
@@ -526,22 +525,19 @@ section Runs
 
 variable {γ β : Type*}
 
-theorem key_eq_of_isChain [BEq β] [LawfulBEq β] {key : γ → β} :
-    ∀ {g : List γ}, g.IsChain (fun x y => (key x == key y) = true) →
-      ∀ x ∈ g, ∀ y ∈ g, key x = key y
-  | [], _ => by simp
-  | [_], _ => by simp
-  | a :: b :: g, h => by
-      rw [List.isChain_cons_cons] at h
-      have hab : key a = key b := by simpa using h.1
-      have ih := key_eq_of_isChain h.2
-      have hb : ∀ x ∈ a :: b :: g, key x = key b := by
-        intro x hx
-        rcases List.mem_cons.1 hx with rfl | hx
-        · exact hab
-        · exact ih x hx b List.mem_cons_self
-      intro x hx y hy
-      rw [hb x hx, hb y hy]
+theorem key_eq_of_isChain [BEq β] [LawfulBEq β] {key : γ → β} {g : List γ}
+    (h : g.IsChain (fun x y => (key x == key y) = true)) : ∀ x ∈ g, ∀ y ∈ g, key x = key y := by
+  have hc : (g.map key).IsChain (· = ·) :=
+    (List.isChain_map key).2 (h.imp fun _ _ hxy => by simpa using hxy)
+  intro x hx y hy
+  cases g with
+  | nil => simp at hx
+  | cons a g =>
+    have hr := List.isChain_eq_iff_eq_replicate.1 hc (key a) (by simp)
+    have hx' : key x ∈ (a :: g).map key := List.mem_map_of_mem hx
+    have hy' : key y ∈ (a :: g).map key := List.mem_map_of_mem hy
+    rw [hr] at hx' hy'
+    rw [List.eq_of_mem_replicate hx', List.eq_of_mem_replicate hy']
 
 theorem pairwise_key_ne {key : γ → β} {le : γ → γ → Prop} :
     ∀ G : List (List γ), (∀ g ∈ G, g ≠ []) → (∀ g ∈ G, ∀ x ∈ g, ∀ y ∈ g, key x = key y) →
@@ -691,17 +687,17 @@ def weakMarks (ℓ : ℕ) (T : List (List (Fin 4) × Origin)) : List (List (Fin 
   (prefixBlocks (ℓ + 1) (sortByCode (bothStrands T))).flatMap (suffixScan ℓ) ++
     (prefixBlocks ℓ (sortByCode (bothStrands T))).flatMap (middleScan ℓ)
 
-/-- **Weak k-mer marking by sorting.** For $\ell \ge 0$ and a list $T$ of entries $(w, o)$, each a
-word $w$ over `Fin 4` with a value $o$ that is host, graft or both: list every entry together with
-the reverse complement of its word carrying the same value, and sort this list by the base-4 codes
-of the words (`kmerCode`). In each maximal run of consecutive entries of the sorted list whose words
-share their $(\ell+1)$-prefix, mark every entry with value host or graft whose word without its
-first $\ell + 1$ letters is at Hamming distance 1 from the word, without its first $\ell + 1$
-letters, of an entry of the run whose value is the other species or both. In each maximal run of
-consecutive entries of the sorted list whose words share their $\ell$-prefix, rewrite each word by
-moving its letter at position $\ell$ (counting from $0$) behind the rest of the word, sort the run
-by the codes of the rewritten words, and in each maximal run of rewritten words sharing their
-$2\ell$-prefix mark every entry with value host or graft whose rewritten word, after its first
+/-- **Sort-and-scan marking of a xenograft k-mer table.** For $\ell \ge 0$ and a list $T$ of entries
+$(w, o)$, each a word $w$ over `Fin 4` with a value $o$ that is host, graft or both: list every
+entry together with the reverse complement of its word carrying the same value, and sort this list
+by the base-4 codes of the words (`kmerCode`). In each maximal run of consecutive entries of the
+sorted list whose words share their $(\ell+1)$-prefix, mark every entry with value host or graft
+whose word without its first $\ell + 1$ letters is at Hamming distance 1 from the word, without its
+first $\ell + 1$ letters, of an entry of the run whose value is the other species or both. In each
+maximal run of consecutive entries of the sorted list whose words share their $\ell$-prefix, rewrite
+each word by moving its letter at position $\ell$ (counting from $0$) behind the rest of the word,
+sort the run by the codes of the rewritten words, and in each maximal run of rewritten words sharing
+their $2\ell$-prefix mark every entry with value host or graft whose rewritten word, after its first
 $2\ell$ letters, differs from that of an entry of the run whose value is the other species or both.
 The result lists, in their order in $T$, the entries of $T$ that are marked or whose reverse
 complement carrying the same value is marked.
@@ -940,13 +936,14 @@ larger of the codes of the k-mer and of its reverse complement. Then:
 
 * for odd $k$, no word of length $k$ equals its reverse complement, the canonical codes of the
   words of length $k$ are exactly $4^k / 2$ numbers, and each is less than $4^k$;
+* $\mathrm{rot}_k(x) = (x \bmod 2^k) \cdot 2^k + \lfloor x / 2^k \rfloor$ rotates a $2k$-bit word
+  cyclically by $k$ bits: for $x < 4^k$ and $i < 2k$, bit $i$ of $\mathrm{rot}_k(x)$ is bit
+  $(i + k) \bmod 2k$ of $x$;
 * for natural numbers $k$, $b < 4^k$ and odd $a < 4^k$, the map
   $g_{a,b}(x) = (a \cdot (\mathrm{rot}_k(x) \oplus b)) \bmod 4^k$ (`affineHash`), where
-  $\mathrm{rot}_k(x) = (x \bmod 2^k) \cdot 2^k + \lfloor x / 2^k \rfloor$ rotates a $2k$-bit word
-  by $k$ bits and $\oplus$ is bitwise exclusive or, maps $K = \{0, \dots, 4^k - 1\}$
-  bijectively onto itself; some $a'$ satisfies $a a' \equiv 1 \pmod{4^k}$, and for every such
-  $a'$ the map $y \mapsto \mathrm{rot}_k((a' y \bmod 4^k) \oplus b)$ is the inverse of
-  $g_{a,b}$ on $K$;
+  $\oplus$ is bitwise exclusive or, maps $K = \{0, \dots, 4^k - 1\}$ bijectively onto
+  itself; some $a'$ satisfies $a a' \equiv 1 \pmod{4^k}$, and for every such $a'$ the map
+  $y \mapsto \mathrm{rot}_k((a' y \bmod 4^k) \oplus b)$ is the inverse of $g_{a,b}$ on $K$;
 * for such $a$, $b$ and $a'$ and $p \ge 1$ buckets, every $x \in K$, with bucket
   $f(x) = g_{a,b}(x) \bmod p$ and quotient $q(x) = \lfloor g_{a,b}(x) / p \rfloor$, satisfies
   $g_{a,b}(x) = p \, q(x) + f(x)$, is recovered from $f(x)$ and $q(x)$ as
@@ -970,6 +967,8 @@ theorem quotiented_bijective_hashing :
       (∀ w : List (Fin 4), w.length = k → rc dnaComplement w ≠ w) ∧
       {x : ℕ | ∃ w : List (Fin 4), w.length = k ∧ canonicalCode w = x}.ncard = 4 ^ k / 2 ∧
       ∀ w : List (Fin 4), w.length = k → canonicalCode w < 4 ^ k) ∧
+    (∀ k x i : ℕ, x < 4 ^ k → i < 2 * k →
+      (rotHalves k x).testBit i = x.testBit ((i + k) % (2 * k))) ∧
     (∀ k a b : ℕ, Odd a → a < 4 ^ k → b < 4 ^ k →
       Set.BijOn (affineHash k a b) (Set.Iio (4 ^ k)) (Set.Iio (4 ^ k)) ∧
       (∃ a' : ℕ, a * a' ≡ 1 [MOD 4 ^ k]) ∧
@@ -992,6 +991,7 @@ theorem quotiented_bijective_hashing :
       ∀ e, e ∈ weakEntries ℓ T ↔ IsWeak T e) :=
   ⟨fun _ hk => ⟨fun w hw => rc_dna_ne_of_odd (hw ▸ hk), ncard_canonicalCodes hk,
       fun w hw => hw ▸ canonicalCode_lt w⟩,
+    fun _ _ _ hx hi => testBit_rotHalves hx hi,
     fun _ _ _ ha _ hb => ⟨bijOn_affineHash ha hb, exists_mul_modEq_one ha,
       fun _ ha' => ⟨fun _ hx => affineHashInv_affineHash ha' hb hx,
         fun _ hy => affineHash_affineHashInv ha' hb hy⟩⟩,
