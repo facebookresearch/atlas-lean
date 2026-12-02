@@ -186,7 +186,8 @@ standardized index of association is
 
 The index is meant for `n ≥ 2`, `l ≥ 2` and `V_e > 0`. With Lean's convention `t / 0 = 0` the
 formula gives `-1 / (l - 1)` when `V_e = 0`, as for every sample with `n ≤ 1`, and `0` when
-`l = 1`. LIAN 3.7 divides by `M - 1` instead of `M` in `V_D` and leaves `V_e` unchanged. -/
+`l = 1`. The formulas for `h_j` and `I_A^S` are those of the LIAN 3.7 documentation (§4.2.1),
+whose code divides by `M - 1` instead of `M` in `V_D` and leaves `V_e` unchanged. -/
 noncomputable def standardizedIndexOfAssociation (x : Fin n → Fin l → α) : ℝ :=
   (mismatchVariance x / expectedMismatchVariance x - 1) / (l - 1)
 
@@ -343,7 +344,10 @@ otherwise, and let `D` be the number of loci at which the pair differs. Over the
 * `0 ≤ h_j ≤ 1`.
 
 For `n ≥ 2` the mean of `D_j` is the probability that a pair drawn uniformly at random differs
-at `j`. For `n ≤ 1` there is no pair, and the means, the variance and `h_j` are `0`. -/
+at `j`. For `n ≤ 1` there is no pair, and the means, the variance and `h_j` are `0`. LIAN compares
+the variance of `D` with `V_e = ∑_j h_j * (1 - h_j)`, the variance expected for linkage
+equilibrium (Haubold and Hudson 2000; LIAN 3.7 documentation, §1), which is the sum over the loci
+of the variances of the `D_j`. -/
 theorem locusMismatch_mean_variance (x : Fin n → Fin l → α) (j : Fin l) :
     (∀ z, (mismatchCount x z : ℝ) = ∑ k, locusMismatch x k z) ∧
       sampleMean (locusMismatch x j) = geneDiversity x j ∧
@@ -399,7 +403,8 @@ and `Cov(D_j, D_k)` the covariance of `D_j` and `D_k`. Then
 and each `Cov(D_j, D_k)` is the fraction of the pairs that differ at both `j` and `k` minus
 `h_j * h_k`. So `V_D = V_e` when `Cov(D_j, D_k) = 0` for all `j ≠ k`; for `j ≠ k` and `n ≥ 2`,
 `Cov(D_j, D_k) = 0` says that, for a pair drawn uniformly at random, the events of differing at
-`j` and at `k` are independent. -/
+`j` and at `k` are independent. LIAN compares `V_D` with `V_e`, the variance expected for linkage
+equilibrium (Haubold and Hudson 2000; LIAN 3.7 documentation, §1). -/
 theorem mismatchVariance_eq_add_sum_mismatchCovariance (x : Fin n → Fin l → α) :
     mismatchVariance x =
         expectedMismatchVariance x + ∑ j, ∑ k with k ≠ j, mismatchCovariance x j k ∧
@@ -419,7 +424,8 @@ theorem expectedMismatchVariance_nonneg (x : Fin n → Fin l → α) :
 `x : Fin n → Fin l → α` of `n` haploid isolates typed at `l` loci, with
 `h_j = n / (n - 1) * (1 - ∑_i p_ij ^ 2)` the unbiased gene diversity at locus `j`, the variance
 `V_e = ∑_j h_j * (1 - h_j)` expected under linkage equilibrium is positive exactly when some
-locus `j` has `0 < h_j < 1`. -/
+locus `j` has `0 < h_j < 1`. These are the `h_j` and `V_e` of LIAN (Haubold and Hudson 2000; LIAN
+3.7 documentation, §4.2.1 and the listing of `summaryStatistics.c`). -/
 theorem expectedMismatchVariance_pos_iff (x : Fin n → Fin l → α) :
     0 < expectedMismatchVariance x ↔ ∃ j, 0 < geneDiversity x j ∧ geneDiversity x j < 1 := by
   rw [expectedMismatchVariance, sum_pos_iff_of_nonneg fun j _ ↦ mul_nonneg
@@ -506,7 +512,9 @@ differs. Then:
 * if `Cov(D_j, D_k) = 0` whenever `j ≠ k`, then `I_A^S = 0`;
 * if `l ≥ 2`, then `I_A^S > 0` exactly when `∑_j ∑_{k ≠ j} Cov(D_j, D_k) > 0`.
 
-For `l = 1` both sides of the second identity are `0`, by the convention `t / 0 = 0`. -/
+For `l = 1` both sides of the second identity are `0`, by the convention `t / 0 = 0`. The LIAN
+3.7 documentation (§4.2.1) defines `I_A = V_D / V_e - 1`, which is zero for linkage equilibrium,
+and standardizes it by `l - 1` because it scales with `l - 1`. -/
 theorem standardizedIndexOfAssociation_eq_covariance_ratio (x : Fin n → Fin l → α)
     (h : expectedMismatchVariance x ≠ 0) :
     mismatchVariance x / expectedMismatchVariance x - 1 =
@@ -704,7 +712,10 @@ locus. Then:
   the isolates of a pair of `x^σ` differ, over the `M = n.choose 2` unordered pairs of distinct
   isolates with divisor `M`, is exactly `V_e`;
 * if `V_e ≠ 0`, the average over the `(n!) ^ l` choices of `σ` of the standardized index of
-  association `I_A^S = (V_D / V_e - 1) / (l - 1)` of `x^σ` is `0`. -/
+  association `I_A^S = (V_D / V_e - 1) / (l - 1)` of `x^σ` is `0`.
+
+LIAN's Monte Carlo test of linkage equilibrium compares `V_D` with its values on such permuted
+samples (Haubold and Hudson 2000; LIAN 3.7 documentation, §3.1). -/
 theorem mismatchVariance_permutation_mean (x : Fin n → Fin l → α) :
     (∀ σ j, geneDiversity (permuteAlleles x σ) j = geneDiversity x j) ∧
       (∀ σ, expectedMismatchVariance (permuteAlleles x σ) = expectedMismatchVariance x) ∧
