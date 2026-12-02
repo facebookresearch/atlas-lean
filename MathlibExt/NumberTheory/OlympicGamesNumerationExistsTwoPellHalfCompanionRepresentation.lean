@@ -107,7 +107,10 @@ private lemma mixed_strictMono (R : ℕ → ℕ)
       _ < R (2 * (n / 2) + 2) := h.2.2.1
       _ = R (n + 1) := congrArg R (by omega)
 
-private lemma greedy_digits (R : ℕ → ℕ) (h₀ : R 0 = 1) (hmono : StrictMono R)
+/-- **Greedy digits for a strictly increasing sequence of natural place values.** If the first
+weight is one and $t<R_n$, then $t$ has digits whose partial sum below any index $m$
+is less than $R_m$ and equals $t$ whenever $n\le m$. -/
+public lemma exists_nat_greedy_digits (R : ℕ → ℕ) (h₀ : R 0 = 1) (hmono : StrictMono R)
     (n t : ℕ) (ht : t < R n) :
     ∃ a : ℕ → ℕ, ∀ m, (∑ k ∈ range m, a k * R k) < R m ∧
       (n ≤ m → (∑ k ∈ range m, a k * R k) = t) := by
@@ -222,7 +225,9 @@ private lemma digit_conditions (R : ℕ → ℕ)
     have := h he
     omega
 
-private lemma exists_place (R : ℕ → ℕ) (h₀ : R 0 = 1) (hmono : StrictMono R)
+/-- **Bounding place for a positive natural number.** If natural weights increase strictly
+and start at one, any positive $t$ lies in an interval $R_n\le t<R_{n+1}$. -/
+public lemma exists_nat_greedy_place (R : ℕ → ℕ) (h₀ : R 0 = 1) (hmono : StrictMono R)
     (t : ℕ) (ht : 0 < t) : ∃ n, R n ≤ t ∧ t < R (n + 1) := by
   have hex : ∃ m, t < R m := by
     refine ⟨t + 1, ?_⟩
@@ -266,8 +271,8 @@ public theorem exists_two_pell_halfCompanion_representation (R : ℕ → ℕ)
       (∀ k, a (2 * k) = 3 → a (2 * k + 2) < 3) := by
   have h₀ : R 0 = 1 := by simp [hR]
   have hmono := mixed_strictMono R hR
-  obtain ⟨n, hlo, hhi⟩ := exists_place R h₀ hmono t ht
-  obtain ⟨a, ha⟩ := greedy_digits R h₀ hmono (n + 1) t hhi
+  obtain ⟨n, hlo, hhi⟩ := exists_nat_greedy_place R h₀ hmono t ht
+  obtain ⟨a, ha⟩ := exists_nat_greedy_digits R h₀ hmono (n + 1) t hhi
   exact ⟨n, a, hlo, hhi, ((ha (n + 1)).2 le_rfl).symm,
     digit_conditions R hR a (fun m ↦ (ha m).1)⟩
 
