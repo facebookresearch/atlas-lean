@@ -92,17 +92,6 @@ private lemma focal_derivative {f₁ f₂ p : V} (hp₁ : p ≠ f₁) (hp₂ : p
   rw [neg_add, map_add]
   exact he
 
-private lemma reflected_unit {u v : V} (hu : ‖u‖ = 1) (hv : ‖v‖ = 1) (hn : u + v ≠ 0) :
-    -u - (2 * ⟪-u, u + v⟫ / ‖u + v‖ ^ 2) • (u + v) = v := by
-  have hsq := norm_add_sq_real u v
-  rw [hu, hv] at hsq
-  have ht : (2 * ⟪-u, u + v⟫ / ‖u + v‖ ^ 2) = -1 := by
-    rw [div_eq_iff (pow_ne_zero 2 (norm_ne_zero_iff.mpr hn)), inner_neg_left, inner_add_right,
-      real_inner_self_eq_norm_sq, hu]
-    linarith
-  rw [ht, neg_one_smul, sub_neg_eq_add]
-  abel
-
 private lemma exists_focal_chart [CompleteSpace V] {p : V} {f : V → ℝ} {n : V}
     (hn : n ≠ 0) (hd : HasStrictFDerivAt f (innerSL ℝ (-n)) p) :
     let L := innerSL ℝ (-n)
@@ -169,7 +158,7 @@ lemma ellipse_reflection_property [CompleteSpace V] {f₁ f₂ p : V} {a : ℝ}
   have hd : HasStrictFDerivAt f L p := focal_derivative hp₁ hp₂
   have hu : ‖u‖ = 1 := norm_normalize (sub_ne_zero.mpr hp₁.symm)
   have hv : ‖v‖ = 1 := norm_normalize (sub_ne_zero.mpr hp₂.symm)
-  refine ⟨hp₁, hp₂, hn, ?_, ?_, ?_, reflected_unit hu hv hn⟩
+  refine ⟨hp₁, hp₂, hn, ?_, ?_, ?_, ?_⟩
   · intro ε hε
     have h := (Asymptotics.isLittleO_iff.mp hd.hasFDerivAt.isLittleO hε).filter_mono
       (nhdsWithin_le_nhds : 𝓝[{x | f x = 2 * a}] p ≤ 𝓝 p)
@@ -187,5 +176,11 @@ lemma ellipse_reflection_property [CompleteSpace V] {f₁ f₂ p : V} {a : ℝ}
       linarith
     unfold InnerProductGeometry.angle
     rw [hu, hv, norm_neg, inner_neg_left, he]
+  · convert Submodule.reflection_sub (show ‖-u‖ = ‖v‖ by rw [norm_neg, hu, hv]) using 1
+    rw [Submodule.reflection_orthogonal_apply, Submodule.reflection_singleton_apply,
+      show -u - v = -(u + v) by abel]
+    simp only [inner_neg_left, inner_neg_right, neg_neg, norm_neg, RCLike.ofReal_real_eq_id, id_eq]
+    rw [real_inner_comm (u + v) u]
+    module
 
 end EuclideanGeometry
