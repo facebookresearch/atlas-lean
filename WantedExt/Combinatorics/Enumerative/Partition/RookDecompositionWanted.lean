@@ -103,17 +103,6 @@ public theorem_wanted maxRookPartitionCount_five_genFun :
         6 * X ^ 14 + 7 * X ^ 15 + 2 * X ^ 17 - 4 * X ^ 18 - X ^ 19 - X ^ 20 - X ^ 21 +
         X ^ 22 - X ^ 23 + X ^ 24)
 
-
-/-- **Asymptotic growth of $R_3(n)$.** Let $R_3(n)$ be the number of partitions of $n$ with
-max-rook number $3$. Then $R_3(n) \sim \frac{2}{3} n^2$ as $n \to \infty$.
-
-Source: N. Guru Sharan, *Rook Decomposition of the Partition Function*,
-Journal of Integer Sequences 29 (2026), Article 26.2.6, Corollary 7
-(`jis-2026-26.2.6-cor-7`). -/
-public theorem_wanted maxRookPartitionCount_three_isEquivalent :
-    Asymptotics.IsEquivalent Filter.atTop (fun n : ℕ => (maxRookPartitionCount 3 n : ℝ))
-      (fun n => 2 / 3 * (n : ℝ) ^ 2)
-
 /-- **Quasi-polynomial formula for partitions with max-rook number 4.** Let $R_4(n)$ be the number
 of partitions of $n$ with max-rook number $4$. For all natural numbers $m$ and $a$ with
 $0 \le a \le 11$ and $12m + a > 16$,
