@@ -11,7 +11,7 @@ These are teaching links. Only the prerequisites in each definition's dependency
 - [Total available root-zone water](total-available-root-zone-water.md)
 - [Readily available root-zone water](readily-available-root-zone-water.md)
 - [Root-zone water-stress coefficient](root-zone-water-stress-coefficient.md)
-- [Reference evapotranspiration](reference-evapotranspiration.md)
+- [Reference evapotranspiration](reference-evapotranspiration.md), an exposition of the reference surface and supplied ET input.
 - [Standard-crop evapotranspiration](standard-crop-evapotranspiration.md)
 - [Water-stress-adjusted evapotranspiration: dual-coefficient model](reference-and-actual-evapotranspiration.md)
 - [Nutrient budget with harvest export](nutrient-budget-with-harvest-export.md)

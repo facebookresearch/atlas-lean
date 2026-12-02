@@ -2,7 +2,7 @@
 
 The dual-coefficient model estimates actual crop evapotranspiration by applying soil-water stress to the transpiration component, separately from soil evaporation.
 
-For one field and one common time step, let the [reference evapotranspiration](reference-evapotranspiration.md) input be $ET_o\ge0$ in mm/day. Let $K_{cb}\ge0$ be the dimensionless basal crop coefficient, $K_e\ge0$ the dimensionless soil-evaporation coefficient, and $K_s\in[0,1]$ the [root-zone water-stress coefficient](root-zone-water-stress-coefficient.md) on its stated domain. Define the **dual-coefficient adjusted crop evapotranspiration rate** by
+For one field and one common time step, let the supplied real [reference evapotranspiration](reference-evapotranspiration.md) input be $ET_o\ge0$ in mm/day. Let $K_{cb}\ge0$ be the dimensionless basal crop coefficient, $K_e\ge0$ the dimensionless soil-evaporation coefficient, and $K_s\in[0,1]$ the [root-zone water-stress coefficient](root-zone-water-stress-coefficient.md) on its stated domain. Define the **dual-coefficient adjusted crop evapotranspiration rate** by
 
 $$
 ET_{c,\mathrm{adj}}^{\mathrm{dual}}(ET_o,K_s,K_{cb},K_e)
@@ -37,7 +37,6 @@ Every actual/standard ET comparison used for a yield calculation must cover the 
 
 ## Depends on
 
-- [Reference evapotranspiration](reference-evapotranspiration.md)
 - [Root-zone water-stress coefficient](root-zone-water-stress-coefficient.md)
 
 ## Proof depends on

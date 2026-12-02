@@ -2,7 +2,7 @@
 
 A reference evapotranspiration rate measures atmospheric demand on one standardized grass surface. A particular crop uses water differently. FAO-56 handles this by scaling the reference rate with a dimensionless crop coefficient that bundles the crop's differences from the reference surface.
 
-Fix one field and one time step, with constant representative $K_c$ and reference ET rate on that step. Let $\mathrm{ET}_o$ be the [reference evapotranspiration](reference-evapotranspiration.md) rate for that field and period, in mm/day, with $\mathrm{ET}_o \ge 0$. Let $K_c$ be a crop coefficient for the same crop, field and period, dimensionless, with $K_c \ge 0$. The **standard crop evapotranspiration** is the function $\mathrm{ET}_c : [0,\infty) \times [0,\infty) \to [0,\infty)$ given by
+Fix one field and one time step, with constant representative $K_c$ and reference ET rate on that step. Let $\mathrm{ET}_o$ be a supplied real [reference evapotranspiration](reference-evapotranspiration.md) rate for that field and period, in mm/day, with $\mathrm{ET}_o \ge 0$. Let $K_c$ be a crop coefficient for the same crop, field and period, dimensionless, with $K_c \ge 0$. The **standard crop evapotranspiration** is the function $\mathrm{ET}_c : [0,\infty) \times [0,\infty) \to [0,\infty)$ given by
 
 $$
 \mathrm{ET}_c(\mathrm{ET}_o, K_c) = K_c \, \mathrm{ET}_o ,
@@ -27,7 +27,7 @@ The factor $K_c$ collects the ways a crop differs from the reference grass: crop
 
 ## Depends on
 
-- [Reference evapotranspiration](reference-evapotranspiration.md)
+None.
 
 ## Proof depends on
 
