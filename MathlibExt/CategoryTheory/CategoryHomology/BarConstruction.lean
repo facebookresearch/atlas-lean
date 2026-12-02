@@ -158,17 +158,49 @@ def coefficientBarSimplicial : SimplicialObject A where
   map_id Δ := by
     apply coefficientBar_hom_ext M
     intro F
-    rw [coefficientBarι_simplexMap (Δ := Δ) (Δ' := Δ) M (𝟙 Δ) F,
-      nerve.mapLeftHom_id, M.map_id]
-    simp only [Category.id_comp, Category.comp_id]
+    calc
+      coefficientBarι M F ≫ coefficientBarSimplexMap M (𝟙 Δ) =
+          M.map (nerve.mapLeftHom (𝟙 Δ) F) ≫
+            coefficientBarι M ((nerve C).map (𝟙 Δ) F) :=
+        coefficientBarι_simplexMap (Δ := Δ) (Δ' := Δ) M (𝟙 Δ) F
+      _ = M.map (𝟙 F.left) ≫ coefficientBarι M F :=
+        congrArg (fun t : F.left ⟶ F.left => M.map t ≫ coefficientBarι M F)
+          (nerve.mapLeftHom_id (C := C) Δ F)
+      _ = coefficientBarι M F ≫ 𝟙 _ := by
+        simp only [M.map_id, Category.id_comp, Category.comp_id]
   map_comp {Δ₁ Δ₂ Δ₃} f g := by
     apply coefficientBar_hom_ext M
     intro F
-    rw [coefficientBarι_simplexMap (Δ := Δ₁) (Δ' := Δ₃) M (f ≫ g) F,
-      coefficientBarι_simplexMap_assoc (Δ := Δ₁) (Δ' := Δ₂) M f F
-        (coefficientBarSimplexMap M g),
-      coefficientBarι_simplexMap (Δ := Δ₂) (Δ' := Δ₃) M g ((nerve C).map f F)]
-    rw [← Category.assoc, ← M.map_comp, nerve.mapLeftHom_comp]
+    symm
+    calc
+      coefficientBarι M F ≫ coefficientBarSimplexMap M f ≫ coefficientBarSimplexMap M g =
+          M.map (nerve.mapLeftHom f F) ≫ coefficientBarι M ((nerve C).map f F) ≫
+            coefficientBarSimplexMap M g :=
+        coefficientBarι_simplexMap_assoc (Δ := Δ₁) (Δ' := Δ₂) M f F
+          (coefficientBarSimplexMap M g)
+      _ = M.map (nerve.mapLeftHom f F) ≫
+          (M.map (nerve.mapLeftHom g ((nerve C).map f F)) ≫
+            coefficientBarι M ((nerve C).map g ((nerve C).map f F))) :=
+        congrArg (fun t : M.obj ((nerve C).map f F).left ⟶
+            coefficientBarObj M Δ₃.unop.len => M.map (nerve.mapLeftHom f F) ≫ t)
+          (coefficientBarι_simplexMap (Δ := Δ₂) (Δ' := Δ₃) M g ((nerve C).map f F))
+      _ = (M.map (nerve.mapLeftHom f F) ≫
+          M.map (nerve.mapLeftHom g ((nerve C).map f F))) ≫
+            coefficientBarι M ((nerve C).map g ((nerve C).map f F)) :=
+        (Category.assoc _ _ _).symm
+      _ = M.map (nerve.mapLeftHom f F ≫ nerve.mapLeftHom g ((nerve C).map f F)) ≫
+          coefficientBarι M ((nerve C).map g ((nerve C).map f F)) :=
+        congrArg (fun t : M.obj F.left ⟶ M.obj ((nerve C).map g ((nerve C).map f F)).left =>
+            t ≫ coefficientBarι M ((nerve C).map g ((nerve C).map f F)))
+          (M.map_comp (nerve.mapLeftHom f F)
+            (nerve.mapLeftHom g ((nerve C).map f F))).symm
+      _ = M.map (nerve.mapLeftHom (f ≫ g) F) ≫
+          coefficientBarι M ((nerve C).map g ((nerve C).map f F)) :=
+        congrArg (fun t : F.left ⟶ ((nerve C).map g ((nerve C).map f F)).left =>
+            M.map t ≫ coefficientBarι M ((nerve C).map g ((nerve C).map f F)))
+          (nerve.mapLeftHom_comp (C := C) f g F)
+      _ = coefficientBarι M F ≫ coefficientBarSimplexMap M (f ≫ g) :=
+        (coefficientBarι_simplexMap (Δ := Δ₁) (Δ' := Δ₃) M (f ≫ g) F).symm
 
 /-- The degree-n object of the coefficient bar is its original chain-indexed coproduct. -/
 @[simp]
@@ -204,6 +236,7 @@ theorem coefficientBarComplex_d (n : ℕ) :
       ∑ i : Fin (n + 2), (-1 : ℤ) ^ (i : ℕ) • coefficientBarFace M i := by
   simp only [coefficientBarComplex, AlgebraicTopology.alternatingFaceMapComplex_obj_d,
     AlgebraicTopology.AlternatingFaceMapComplex.objD, coefficientBarSimplicial_δ]
+  rfl
 
 end Complex
 
