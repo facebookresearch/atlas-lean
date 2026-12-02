@@ -29,13 +29,18 @@ semigroup with the stated growth bound.
 ## Proof depends on
 
 - [Integral identities for semigroup generators](../../integral-identities-for-semigroup-generators.md)
+- [Hille–Yosida generation theorem](../../../../Probability/markov-chains/markov-processes-from-transition-semigroups/hille-yosida-generation-theorem.md)
+- [Necessity half of Hille-Yosida: generators of contraction semigroups are dissipative](../../../../Probability/markov-chains/markov-processes-from-transition-semigroups/necessity-half-of-hille-yosida-generators-of-con.md)
 
 ## Expansion
 
-Separate the general semigroup and generator definitions, density and closedness,
-resolvents and their Laplace formula, Yosida approximants, and both directions of generation.
-Show how exponential shifts and equivalent norms recover the contraction setting, and
-transfer the estimates back to the original norm.
+Use the existing contraction generation and necessity results after separating the
+exponential shift and the equivalent-norm construction from the resolvent-power estimates.
+Transfer the resulting growth estimates back to the original norm with the stated M and ω.
+For a complex space, restrict scalars to the reals for the contraction theorem, then recover
+complex linearity from the resolvents and their approximants. Reuse the existing Laplace
+formula and Yosida construction in those prerequisite pages; expand only the additional
+shift, norm-transfer and scalar-restriction arguments.
 
 ## Sources
 
