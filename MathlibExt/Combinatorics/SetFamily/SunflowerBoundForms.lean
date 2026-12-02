@@ -31,14 +31,16 @@ with an absolute constant and the natural logarithm:
   Chueluecha and Warnke).
 
 The proofs are those of the explicit bounds: a counting argument over colourings, not Rao's
-coding argument and not a bound for a random set. Here the ground type is arbitrary: a finite
-family lives on the finite union of its members.
+coding argument and not a bound for a random set. In the two sunflower bounds the ground type is
+arbitrary, as a finite family lives on the finite union of its members; in the spread bound it is
+finite.
 
 ## References
 
-* A. Rao, *Coding for sunflowers*, Discrete Analysis 2020:2, arXiv:1909.04774v2, Theorem 1.
+* A. Rao, *Coding for sunflowers*, Discrete Analysis 2020:2, arXiv:1909.04774v2, Theorem 1
+  and Lemma 2 (disjoint members of a spread sequence of `k`-element sets).
 * T. Bell, S. Chueluecha and L. Warnke, *Note on sunflowers*, Discrete Math. 344 (2021) 112367,
-  arXiv:2009.09327v2, Theorem 1 and Lemma 2.
+  arXiv:2009.09327v2, Theorem 1.
 -/
 
 open Finset
@@ -69,9 +71,9 @@ every real `κ > 1` with `κ ≥ C r log (ℓ r)`, every nonzero multiset `F` of
 of `α`, each with at most `ℓ` elements, that is relatively `κ`-spread has `r` pairwise disjoint
 members. Here `log` is the natural logarithm, and `C = 128 / log 2` works.
 
-The form is that of Bell, Chueluecha and Warnke, *Note on sunflowers*, Discrete Math. 344
-(2021), Lemma 2, for relative spreadness and sets of size at most `ℓ`; the proof is that of
-`exists_pairwiseDisjoint_of_isRelSpread`. -/
+The scale `r log (ℓ r)` is that of A. Rao, *Coding for sunflowers*, Discrete Analysis 2020:2,
+Lemma 2, which concerns sequences of sets of one size `ℓ` with an absolute spread condition; here
+the spread condition is relative and the sets have size at most `ℓ`. -/
 public theorem exists_const_pairwiseDisjoint_of_isRelSpread :
     ∃ C : ℝ, ∀ {α : Type u} [Finite α] (F : Multiset (Finset α)) (κ : Set.Ioi (1 : ℝ))
       (r ℓ : ℕ), F ≠ 0 → (∀ A ∈ F, A.Nonempty) → (∀ A ∈ F, #A ≤ ℓ) → IsRelSpread F κ →
@@ -145,9 +147,7 @@ natural numbers `r` and `ℓ`, every finite family of more than `(C r log (ℓ r
 of `α`, each with exactly `ℓ` elements, contains a sunflower with `r` petals. Here `log` is the
 natural logarithm, and `C = 256 / log 2` works.
 
-This is the statement of A. Rao, *Coding for sunflowers*, Discrete Analysis 2020:2, Theorem 1;
-the proof here is `exists_isDeltaSystem_of_log_pow_lt_card`, by counting colourings, not Rao's
-coding argument. -/
+Source: A. Rao, *Coding for sunflowers*, Discrete Analysis 2020:2, Theorem 1. -/
 public theorem exists_const_isDeltaSystem_of_log_mul_pow_lt_card :
     ∃ C : ℝ, ∀ {α : Type u} [DecidableEq α] (r ℓ : ℕ) (F : Finset (Finset α)),
       (∀ A ∈ F, #A = ℓ) → (C * r * Real.log (ℓ * r)) ^ ℓ < #F →
@@ -187,8 +187,8 @@ for all natural numbers `r, ℓ ≥ 2` and every type `α`, every finite family 
 `(C r log ℓ) ^ ℓ` finite subsets of `α`, each with exactly `ℓ` elements, contains a sunflower with
 `r` petals. Here `log` is the natural logarithm, and `C = 512 / log 2` works.
 
-This is the statement of T. Bell, S. Chueluecha and L. Warnke, *Note on sunflowers*, Discrete
-Math. 344 (2021), Theorem 1; the proof here is `exists_isDeltaSystem_of_log_pow_lt_card`. -/
+Source: T. Bell, S. Chueluecha and L. Warnke, *Note on sunflowers*, Discrete Math. 344 (2021),
+Theorem 1. -/
 public theorem exists_const_isDeltaSystem_of_log_pow_le_card :
     ∃ C : ℝ, ∀ {α : Type u} [DecidableEq α] (r ℓ : ℕ), 2 ≤ r → 2 ≤ ℓ →
       ∀ F : Finset (Finset α), (∀ A ∈ F, #A = ℓ) → (C * r * Real.log ℓ) ^ ℓ ≤ #F →
