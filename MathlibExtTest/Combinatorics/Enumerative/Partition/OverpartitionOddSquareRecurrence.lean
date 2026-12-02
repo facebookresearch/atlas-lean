@@ -195,11 +195,13 @@ private def distinctEvenSquareSum (n : ℕ) : ℤ :=
 private def squareTestWeight (n d : ℕ) : ℤ :=
   ∑ j ∈ squareTestIndices n, if (2 * j ^ 2).toNat = d then (-1 : ℤ) ^ j.natAbs else 0
 
--- At zero, independently evaluate the only term, coming from the empty partition.
+-- Compute the empty-partition term independently of the recurrence.
+private theorem distinctEvenPartsCount_zero_fixture : distinctEvenPartsCount 0 = 1 := by decide
+
 example : distinctEvenSquareSum 0 = 1 := by
   unfold distinctEvenSquareSum
   rw [show squareTestIndices 0 = {0} by decide]
-  simp [distinctEvenPartsCount_zero]
+  simp [distinctEvenPartsCount_zero_fixture]
 
 -- Both roots of each nonzero square contribute. The signs at ±1 and ±2 differ.
 example : squareTestWeight 8 0 = 1 ∧ squareTestWeight 8 2 = -2 ∧
