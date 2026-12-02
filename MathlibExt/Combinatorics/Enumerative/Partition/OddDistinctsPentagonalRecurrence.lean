@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Combinatorics.Enumerative.Partition.Basic
 public import Mathlib.Data.Int.Interval
+public import Mathlib.RingTheory.PowerSeries.PiTopology
 import Mathlib.Analysis.Normed.Ring.InfiniteSum
 import Mathlib.Analysis.SpecialFunctions.Log.Summable
 import Mathlib.Combinatorics.Enumerative.Partition.GenFun
@@ -43,6 +44,12 @@ q^{m(3m+1)/2}$, the quintuple product identity at $z = i$. The proof works as fo
 * The resulting identity between functions on the unit disk is transferred to integer power
   series, combined with the product formula for the generating function of distinct odd parts,
   and read off coefficientwise.
+
+## References
+
+* Deepthi G. and S. Chandankumar, *Linear Relations for Overpartitions into Odd Parts*,
+  INTEGERS 26 (2026), Article A60, pp. 1–13: p. 11, the generating function of $p_{do}(n)$
+  preceding Theorem 13, and Corollary 4. https://math.colgate.edu/~integers/aa60/aa60.pdf
 -/
 
 open PowerSeries
@@ -706,6 +713,15 @@ private lemma coeff_qEulerProduct_two_eq_zero {n i : ℕ} (hi : i ≤ n)
   · rfl
 
 end oddDistincts_pentagonal_recurrence
+
+/-- **Product for partitions into distinct odd parts.** The product of $1+X^{2k+1}$ over
+natural numbers $k$ converges coefficientwise to the series counting partitions into distinct
+odd parts. -/
+public theorem _root_.Nat.Partition.exists_hasProd_oddDistincts :
+    ∃ D : ℤ⟦X⟧, HasProd (fun k : ℕ => (1 : ℤ⟦X⟧) + X ^ (2 * k + 1)) D ∧
+      ∀ n, coeff n D = ((Nat.Partition.oddDistincts n).card : ℤ) :=
+  ⟨oddDistincts_pentagonal_recurrence.Dser, oddDistincts_pentagonal_recurrence.hasProd_Dser,
+    fun n => coeff_mk n _⟩
 
 open oddDistincts_pentagonal_recurrence in
 /-- **Pentagonal recurrence for partitions into distinct odd parts.** Let $\operatorname{pdo}(m)$

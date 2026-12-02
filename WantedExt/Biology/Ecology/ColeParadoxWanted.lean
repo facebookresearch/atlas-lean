@@ -27,19 +27,11 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Topology.Algebra.InfiniteSum.Defs
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Domains.Biology.Ecology.ColePerennialGrowth
+public import Domains.Biology.Ecology.ColeParadox
 
 @[expose] public section
 
 namespace WantedExt.Biology.Ecology.ColeParadoxWanted
 
-/-- **Cole's paradox** (Cole 1954, pp. 117–118). Let the annual have growth factor `B > 0` and
-the immortal perennial with `b > 0` offspring per year have growth factor `λ > 0` solving
-`∑_{x ≥ 1} b λ^{-x} = 1`. Then the two intrinsic rates agree, `ln B = ln λ`, if and only if
-`B = b + 1`.
-
-Source: Cole (1954), pp. 117–118, eqs. (21), (23). -/
-public theorem_wanted log_annual_eq_log_perennial_iff {B b lam : ℝ} (hB : 0 < B) (hb : 0 < b)
-    (hlam : 0 < lam) (hper : HasSum (fun x : ℕ => b * lam⁻¹ ^ (x + 1)) 1) :
-    Real.log B = Real.log lam ↔ B = b + 1
 
 end WantedExt.Biology.Ecology.ColeParadoxWanted

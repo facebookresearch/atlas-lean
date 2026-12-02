@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-The roots-of-unity partial fraction identity and the first identity of Lemma 9 are proved in
+The roots-of-unity partial fraction identity and both identities of Lemma 9 are proved in
 `MathlibExt.Combinatorics.Enumerative.CompositionsOddParts`, which this module re-exports.
 -/
 
@@ -241,21 +241,6 @@ public theorem_wanted cyclicCompositionCountMod_two_eq_sum (A : Set ℕ)
         = (1 / 2 : ℚ) * ∑ k ∈ n.divisors.filter Odd, ((Nat.totient k : ℚ) / k)
             * (2 * PowerSeries.coeff (n / k)
                 ((logSeriesMod 2 1).subst (partSeries (setMultiplicity A))))
-
-/-- Lemma 9 (second identity): for `m > 1`, `0 ≤ q < m` and `n ≥ 1`, `b(ℕ, m, q; n)` equals
-`c(ℕ, m, m - 1; n - 1)` if `q = 0`, `c(ℕ, m, 0; n - 1) + 1` if `q = 1`, and
-`c(ℕ, m, q - 1; n - 1)` otherwise.
-
-Source: Bowman, *Compositions with an Odd Number of Parts, and Other
-Congruences*, Journal of Integer Sequences 27 (2024), Article 24.3.6,
-Lemma 9 (`jis-2024-24.3.6-lem-9`). -/
-public theorem_wanted compositionCountMod_univ_eq_circular_pred {m q n : ℕ} (hm : 1 < m)
-    (hq : q < m) (hn : 0 < n) :
-    compositionCountMod (setMultiplicity Set.univ) m q n
-      = if q = 0 then circularCompositionCountMod (setMultiplicity Set.univ) m (m - 1) (n - 1)
-        else if q = 1 then
-          circularCompositionCountMod (setMultiplicity Set.univ) m 0 (n - 1) + 1
-        else circularCompositionCountMod (setMultiplicity Set.univ) m (q - 1) (n - 1)
 
 /-- Theorem 10 (linear compositions):
 `b(ℕ, m, q; n) = 2^{n-1}/m + (2/m)∑_{k=1}^{⌊(m-1)/2⌋} (2 cos(πk/m))^{n-1} cos(πk(n+1-2q)/m)`
