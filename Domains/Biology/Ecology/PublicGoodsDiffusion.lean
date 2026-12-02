@@ -39,7 +39,7 @@ keyword). The concentrations `ψ` then follow `ψ̇_i = s_i - ψ_i - λ ψ_i + �
 ## Main definitions
 
 * `stationaryState`: the stationary state of the concentrations, the zero of the rate of change
-  `stationaryState.rate`.
+  `stationaryState.rate` when it has exactly one.
 * `retentionSelf` and `retentionNeighbour`: the retention fractions `φ₀ = ψ_i` and
   `φ₁ = ∑_j e_ij ψ_j` of the state in which `i` is the only cooperator.
 
@@ -95,16 +95,17 @@ the source's setting, the equations have exactly one solution for every state
 (`existsUnique_rate_eq_zero`), as their matrix `(1 + λ) I - λ eᵀ` is strictly diagonally dominant
 by columns.
 
-In the state `Pi.single i 1`, in which `i` is the only cooperator, the retention fractions are
-`φ₀ = ψ_i` (`retentionSelf`), the share of the good kept by its producer, and `φ₁ = ∑_j e_ij ψ_j`
-(`retentionNeighbour`), the edge-weighted average share reaching a neighbour of the producer.
+With `ψ = stationaryState e lam (Pi.single i 1)` the stationary state when `i` is the only
+cooperator, the retention fractions of `i` are `φ₀ = ψ_i` (`retentionSelf`), the share of the
+good kept by its producer, and `φ₁ = ∑_j e_ij ψ_j` (`retentionNeighbour`), the edge-weighted
+average share reaching a neighbour of the producer.
 
-The results about these definitions state their hypotheses. The source's graphs are finite,
-connected and bi-transitive, with `e_ij = e_ji ≥ 0`, `e_ii = 0` and `∑_j e_ij = 1`, and `λ > 0`.
-Of bi-transitivity the results use only the symmetry of the weights and, for the independence of
-`φ₀` and `φ₁` from the producer (`retention_eq_of_transitive`), the vertex-transitivity it
-implies: for any two vertices, a permutation of the vertices that preserves the weights takes the
-first to the second.
+The results about these definitions state their hypotheses. The source takes nonnegative weights
+with `e_ii = 0` and `∑_j e_ij = 1` on a graph with bi-transitive symmetry, which makes the weights
+symmetric, `e_ij = e_ji`. The results assume the symmetry of the weights where they use it, and,
+for the independence of `φ₀` and `φ₁` from the producer (`retention_eq_of_transitive`), use in
+place of bi-transitivity the vertex-transitivity it implies: for any two vertices, a permutation of
+the vertices that preserves the weights takes the first to the second.
 
 Source: B. Allen, J. Gore and M. A. Nowak, "Spatial dilemmas of diffusible public goods", eLife 2
 (2013), e01169, Eqs. (1) and (3) and the definitions of `φ₀` and `φ₁`. -/
