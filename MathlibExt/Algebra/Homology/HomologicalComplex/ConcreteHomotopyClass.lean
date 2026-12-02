@@ -37,8 +37,9 @@ variable {k : Type u} [Ring k] {ι : Type w} {c : ComplexShape ι}
 
 /--
 Let k be a ring and K,L module complexes of shape c. Let H be a homotopy from the zero
-morphism K→L to itself. Fix i,j with c.Rel j i, and assume K has homology at i and L at j. For
-a cycle x∈Kᵢ, H.hom i j(x)∈Lⱼ is also a cycle: d_L at j annihilates it.
+morphism K→L to itself. For every i,j, assume K has homology at i and L at j. For a cycle
+x∈Kᵢ, H.hom i j(x)∈Lⱼ is also a cycle: d_L at j annihilates it. The homotopy component
+is zero when c.Rel j i does not hold.
 -/
 theorem moduleCat_component_cycle (x : K.X i) (hx : (K.sc i).g x = 0) :
     (L.sc j).g (H.hom i j x) = 0 := by

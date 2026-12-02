@@ -1,6 +1,6 @@
 # The ℓ-adic first cohomology of an abelian variety is the dual of its Tate module
 
-Let $A$ be an [abelian variety](../../not-yet-classified/abelian-schemes/abelian-scheme.md) over a separably closed field $k$ and $\ell$ a
+Let $A$ be an [abelian variety](../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) over a separably closed field $k$ and $\ell$ a
 prime different from the characteristic of $k$. Write
 $H^1(A_{\mathrm{et}}, \mathbb{Z}_\ell) = \varprojlim_m H^1(A_{\mathrm{et}}, \mathbb{Z}/\ell^m\mathbb{Z})$,
 with the maps induced by the reductions $\mathbb{Z}/\ell^{m+1}\mathbb{Z} \to \mathbb{Z}/\ell^m\mathbb{Z}$,
@@ -45,7 +45,7 @@ count through the Picard group follows his Lemma III.9.2.
 
 ## Depends on
 
-- [Abelian scheme](../../not-yet-classified/abelian-schemes/abelian-scheme.md), for abelian varieties over a field
+- [Abelian scheme](../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian varieties over a field
 - [The étale fundamental group and first étale cohomology with finite coefficients](../etale-fundamental-group-and-first-cohomology.md),
   for the étale cohomology groups $H^1(A_{\mathrm{et}}, \mathbb{Z}/\ell^m\mathbb{Z})$ and their
   identification with $\operatorname{Hom}_{\mathrm{cont}}(\pi_1(A, 0), \mathbb{Z}/\ell^m\mathbb{Z})$
