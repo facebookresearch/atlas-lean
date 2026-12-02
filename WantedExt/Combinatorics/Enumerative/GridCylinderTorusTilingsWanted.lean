@@ -17,6 +17,7 @@ public import Mathlib.Data.Fintype.Pi
 public import Mathlib.GroupTheory.SpecificGroups.Dihedral
 public import Mathlib.SetTheory.Cardinal.Finite
 public import MathlibExt.Combinatorics.Enumerative.CylinderHalfTurnEven
+public import MathlibExt.Combinatorics.Enumerative.CylinderHalfTurnEvenWidth
 public import MathlibExt.Combinatorics.Enumerative.CylinderReflectionTilings
 public import MathlibExt.Combinatorics.Enumerative.CylinderSecondReflectionEven
 public import MathlibExt.Combinatorics.Enumerative.GridReflectionTilings
@@ -25,10 +26,12 @@ public import MathlibExt.Combinatorics.Enumerative.SquareGridFEven
 public import MathlibExt.Combinatorics.Enumerative.SquareGridR2Odd
 public import MathlibExt.Combinatorics.Enumerative.GridSecondReflectionTilings
 public import MathlibExt.Combinatorics.Enumerative.SquareGridSecondReflectionEven
+public import MathlibExt.Combinatorics.Enumerative.SquareGridSecondReflectionOdd
 public import MathlibExt.Combinatorics.Enumerative.RectangularTorusHalfTurnEvenEven
 public import MathlibExt.Combinatorics.Enumerative.RectangularTorusHalfTurnEvenOdd
 public import MathlibExt.Combinatorics.Enumerative.RectangularTorusHalfTurnOddEven
 public import MathlibExt.Combinatorics.Enumerative.SquareGridDiagonalReflections
+public import MathlibExt.Combinatorics.Enumerative.CylinderHalfTurnOdd
 
 namespace MetaMathlibExt
 
@@ -184,20 +187,6 @@ public theorem_wanted rectangularGrid_r2_even {T : Type*} [Fintype T] [Decidable
 -- The even reflection case, `squareGrid_f_even`, is proved in
 -- `MathlibExt.Combinatorics.Enumerative.SquareGridFEven`, which this module imports.
 
-/-- **Square-grid tilings fixed by the reflection $r^2f$, odd $n$.** Let $n$ be an odd positive
-integer, let $T$ be a finite set of tile designs, and let $\sigma$ be a permutation of $T$ with
-$\sigma^2 = 1$. Let $r^2f$ be the cell map $(x, y) \mapsto (x, -1-y)$ of the $n \times n$ grid
-$(\mathbb{Z}/n\mathbb{Z})^2$. Then the number of tilings $F : (\mathbb{Z}/n\mathbb{Z})^2 \to T$
-with $F(r^2f(c)) = \sigma(F(c))$ for every cell $c$ equals $|T|^{(n^2-n)/2} \, t^n$, where $t$ is
-the number of designs in $T$ fixed by $\sigma$.
-
-Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylinder, and Torus*,
-        Journal of Integer Sequences 27 (2024), Article 24.6.1, Theorem 24. -/
-public theorem_wanted squareGrid_r2f_odd {T : Type*} [Fintype T] [DecidableEq T]
-    (n : ℕ) [NeZero n] (σ : Equiv.Perm T) (hσ : σ ^ 2 = 1) (hodd : Odd n) :
-    fixedTilingCount (cellR2F n n) σ =
-      Fintype.card T ^ ((n ^ 2 - n) / 2) * tileFixedCount σ 1 ^ n
-
 /-- **Square-grid tilings fixed by the quarter-turn for even $n$.** Let $n$ be an even positive
 integer, let $T$ be a finite set and let $\sigma$ be a permutation of $T$ with $\sigma^4 = 1$.
 Let $r$ be the quarter-turn of the grid $(\mathbb{Z}/n\mathbb{Z})^2$ given by
@@ -256,37 +245,6 @@ public theorem_wanted squareGrid_r3_odd {T : Type*} [Fintype T] [DecidableEq T]
 
 -- `cylinder_r2_m_even` is proved in `MathlibExt.Combinatorics.Enumerative.CylinderHalfTurnEven`.
 
-/-- **Cylinder fixed-tiling count for the half-turn when $m$ is odd and $n$ is even.** Let $T$ be
-a finite set of tile designs, let $n, m \ge 1$ with $m$ odd and $n$ even, and let $\sigma$ be a
-permutation of $T$ with $\sigma^2 = 1$. Let $r^2$ be the cell map
-$(x, y) \mapsto (-1 - x, -1 - y)$ of $\mathbb{Z}/n \times \mathbb{Z}/m$, and let $t$ be the
-number of designs fixed by $\sigma$. Then twice the cylinder shift sum of $r^2$ and $\sigma$
-equals $n \left(|T|^{nm/2} + |T|^{(nm - 2)/2}\, t^2\right)$.
-
-The identity is stated after multiplying by $2$, so that it involves no fractions.
-
-Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylinder, and Torus*,
-        Journal of Integer Sequences 27 (2024), Article 24.6.1, Theorem 29. -/
-public theorem_wanted cylinder_r2_m_odd_n_even {T : Type*} [Fintype T] [DecidableEq T]
-    (n m : ℕ) [NeZero n] [NeZero m] (σ : Equiv.Perm T) (hσ : σ ^ 2 = 1)
-    (hm : Odd m) (hn : Even n) :
-    2 * cylinderShiftSum n m (cellR2 n m) σ =
-      n * (Fintype.card T ^ (n * m / 2) +
-        Fintype.card T ^ ((n * m - 2) / 2) * tileFixedCount σ 1 ^ 2)
-
-/-- **Cylinder fixed-tiling count for the half-turn when $m$ and $n$ are odd.** Let $T$ be a
-finite set of tile designs, let $n, m \ge 1$ both be odd, and let $\sigma$ be a permutation of
-$T$ with $\sigma^2 = 1$. Let $r^2$ be the cell map $(x, y) \mapsto (-1 - x, -1 - y)$ of
-$\mathbb{Z}/n \times \mathbb{Z}/m$, and let $t$ be the number of designs fixed by $\sigma$. Then
-the cylinder shift sum of $r^2$ and $\sigma$ equals $n \cdot |T|^{(nm - 1)/2} \cdot t$.
-
-Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylinder, and Torus*,
-        Journal of Integer Sequences 27 (2024), Article 24.6.1, Theorem 29. -/
-public theorem_wanted cylinder_r2_odd_odd {T : Type*} [Fintype T] [DecidableEq T]
-    (n m : ℕ) [NeZero n] [NeZero m] (σ : Equiv.Perm T) (hσ : σ ^ 2 = 1)
-    (hm : Odd m) (hn : Odd n) :
-    cylinderShiftSum n m (cellR2 n m) σ =
-      n * Fintype.card T ^ ((n * m - 1) / 2) * tileFixedCount σ 1
 
 -- The even-height second reflection is proved in `CylinderSecondReflectionEven`.
 
