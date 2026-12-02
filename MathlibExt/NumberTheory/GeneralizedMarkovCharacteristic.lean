@@ -11,7 +11,7 @@ module
 public import Mathlib.Algebra.Group.Nat.Defs
 public import Mathlib.Algebra.Order.Ring.Int
 public import Mathlib.Data.Int.Basic
-public import Mathlib.RingTheory.Coprime.Basic
+import Mathlib.RingTheory.Coprime.Basic
 import Mathlib.Data.Nat.GCD.Basic
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
@@ -174,6 +174,16 @@ public def fareyTreeStep (T : (ℕ × ℕ) × (ℕ × ℕ) × (ℕ × ℕ)) (d :
   | false, (x, y, _) => (x, (x.1 + y.1, x.2 + y.2), y)
   | true, (_, y, z) => (y, (y.1 + z.1, y.2 + z.2), z)
 
+/-- **Left Farey step.** A false direction keeps the left and middle pairs as endpoints
+and puts their componentwise sum in the middle. -/
+public theorem fareyTreeStep_false (x y z : ℕ × ℕ) :
+    fareyTreeStep (x, y, z) false = (x, (x.1 + y.1, x.2 + y.2), y) := rfl
+
+/-- **Right Farey step.** A true direction keeps the middle and right pairs as endpoints
+and puts their componentwise sum in the middle. -/
+public theorem fareyTreeStep_true (x y z : ℕ × ℕ) :
+    fareyTreeStep (x, y, z) true = (y, (y.1 + z.1, y.2 + z.2), z) := rfl
+
 /-- **The Farey tree.** Write a fraction $n/d$, with $n$ and $d$ natural numbers, for the pair
 $(n, d)$, so that $1/0$ stands for $\infty$. The Farey tree $\mathrm{FT}$ is the infinite binary
 tree of triples of fractions with root $(0/1, 1/1, 1/0)$ in which a vertex $(a/b, c/d, e/f)$
@@ -201,11 +211,8 @@ public theorem fareyTree_nil : fareyTree [] = ((0, 1), (1, 1), (1, 0)) := rfl
 mediant of its left and middle entries, and appending a right step takes the mediant of its
 middle and right entries. The two entries used to form the mediant become the endpoints. -/
 public theorem fareyTree_append_singleton (w : List Bool) (d : Bool) :
-    fareyTree (w ++ [d]) =
-      let (x, y, z) := fareyTree w
-      if d then (y, (y.1 + z.1, y.2 + z.2), z) else (x, (x.1 + y.1, x.2 + y.2), y) := by
+    fareyTree (w ++ [d]) = fareyTreeStep (fareyTree w) d := by
   simp only [fareyTree, List.foldl_append, List.foldl_cons, List.foldl_nil]
-  cases d <;> rfl
 
 /-- **Farey triples.** Write a pair $(a, b)$ of natural numbers as the fraction $a/b$, so that
 $1/0$ is allowed. Three such fractions $(a/b, c/d, e/f)$ form a Farey triple if
@@ -296,8 +303,10 @@ private theorem fareyTree_mediant_det (w : List Bool) :
     subst y
     obtain ⟨hl, hr⟩ := fareyDet_mediant x z
     cases d
-    · exact ⟨rfl, hl.trans hd⟩
-    · exact ⟨rfl, hr.trans hd⟩
+    · rw [fareyTreeStep_false]
+      exact ⟨rfl, hl.trans hd⟩
+    · rw [fareyTreeStep_true]
+      exact ⟨rfl, hr.trans hd⟩
 
 -- A path specifies the coefficients of the right and left endpoints, respectively.
 private def fareyPathPair : List Bool → ℕ × ℕ
@@ -423,35 +432,6 @@ Are Prime Powers*, INTEGERS 26 (2026), Article A91, Definition 4.3. -/
 public def IsGenMarkovCharNumber (mr mt ms x : ℕ) : Prop :=
   0 < x ∧ 2 * x < mt ∧ ((mt : ℤ) ∣ mr * x - ms ∨ (mt : ℤ) ∣ mr * x + ms)
 
-/-- **Characteristic number from a centered representative.** Let $a,b,c,u$ be natural
-numbers with $a$ and $b$ coprime. If integers $p,q$ satisfy $aq-bp=c$ and $2|q|\le b$,
-then $u$ is a characteristic number of $(a,b,c)$ exactly when $0<u$, $2u<b$ and $u=|q|$.
-In particular, the boundary values $|q|=0$ and $2|q|=b$ yield no characteristic number. -/
-public theorem isGenMarkovCharNumber_iff_eq_abs {a b c u : ℕ} {p q : ℤ}
-    (hcop : IsCoprime (a : ℤ) b) (he : (a : ℤ) * q - b * p = c) (hq : 2 * |q| ≤ b) :
-    IsGenMarkovCharNumber a b c u ↔ 0 < u ∧ 2 * u < b ∧ (u : ℤ) = |q| := by
-  constructor
-  · rintro ⟨hu, hb, hs⟩
-    have cancel (r : ℤ) (hr : |r| = |q|) (hd : (b : ℤ) ∣ (a : ℤ) * ((u : ℤ) - r)) :
-        (u : ℤ) = |q| := by
-      have hb' : 2 * (u : ℤ) < b := by exact_mod_cast hb
-      have hsmall : |(u : ℤ) - r| < b := (abs_sub _ _).trans_lt (by
-        rw [abs_of_nonneg (Int.natCast_nonneg u), hr]
-        omega)
-      have hzero := Int.eq_zero_of_abs_lt_dvd (hcop.symm.dvd_of_dvd_mul_left hd) hsmall
-      rw [← hr, ← sub_eq_zero.mp hzero, abs_of_nonneg (Int.natCast_nonneg u)]
-    refine ⟨hu, hb, ?_⟩
-    rcases hs with ⟨z, hz⟩ | ⟨z, hz⟩
-    · exact cancel q rfl ⟨z - p, by linear_combination hz - he⟩
-    · exact cancel (-q) (abs_neg _) ⟨z + p, by linear_combination hz + he⟩
-  · rintro ⟨hu, hb, huq⟩
-    refine ⟨hu, hb, ?_⟩
-    by_cases hq0 : 0 ≤ q
-    · rw [abs_of_nonneg hq0] at huq
-      exact Or.inl ⟨p, by rw [huq]; linear_combination he⟩
-    · rw [abs_of_neg (lt_of_not_ge hq0)] at huq
-      exact Or.inr ⟨-p, by rw [huq]; linear_combination -he⟩
-
 /-- **Characteristic number of $(1, 5, 2)$.** The number $2$ is a characteristic number of
 $(m_r, m_t, m_s) = (1, 5, 2)$: indeed $0 < 2 < 5/2$ and $1 \cdot 2 \equiv 2 \pmod 5$.
 
@@ -559,14 +539,23 @@ private theorem fareyTree_right_den_le_num (w : List Bool) :
 private theorem Vertex.dvd_sub {k a b c u : ℕ} (h : Vertex k (a, b, c))
     (hu : IsGenMarkovCharNumber a b c u) : (b : ℤ) ∣ a * u - c := by
   obtain ⟨ht, ⟨cop, p, q, hp, hq, he⟩, _⟩ := h
-  have ha : (0 : ℤ) < a := by exact_mod_cast ht.1
-  have hc : (0 : ℤ) < c := by exact_mod_cast ht.2.2.1
-  have hqpos : 0 < q := by
-    apply pos_of_mul_pos_right (a := (a : ℤ)) _ ha.le
-    linarith only [he, hc, mul_nonneg (Int.natCast_nonneg b) hp]
-  have hqabs : |q| = q := abs_of_pos hqpos
-  have huq := ((isGenMarkovCharNumber_iff_eq_abs cop he (by rwa [hqabs])).mp hu).2.2
-  exact ⟨p, by rw [huq, hqabs]; linear_combination he⟩
+  obtain ⟨hu, hbound, hpos | hneg⟩ := hu
+  · exact hpos
+  · exfalso
+    have hd : (b : ℤ) ∣ a * (u + q) := by
+      obtain ⟨z, hz⟩ := hneg
+      refine ⟨z + p, ?_⟩
+      linear_combination hz + he
+    have hsum := cop.symm.dvd_of_dvd_mul_left hd
+    have ha : (0 : ℤ) < a := by exact_mod_cast ht.1
+    have hc : (0 : ℤ) < c := by exact_mod_cast ht.2.2.1
+    have hqpos : 0 < q := by
+      apply pos_of_mul_pos_right (a := (a : ℤ)) _ ha.le
+      linarith only [he, hc, mul_nonneg (Int.natCast_nonneg b) hp]
+    have hu' : (0 : ℤ) < u := by exact_mod_cast hu
+    have hb' : 2 * (u : ℤ) < b := by exact_mod_cast hbound
+    have := Int.le_of_dvd (add_pos hu' hqpos) hsum
+    linarith only [this, hq, hb']
 
 end genMarkovCharNumber_dvd_sub
 
