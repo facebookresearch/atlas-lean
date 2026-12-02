@@ -1636,8 +1636,9 @@ omit [NeZero n] in
 lemma dihedral_mulEquiv : Nonempty (DihedralGroup n ≃* dihedral n) :=
   ⟨MonoidHom.ofInjective dihedralHom_injective⟩
 
-/-- **Number of k-cut rearrangements of a circular genome.** For `n ≥ 1` regions, with `Hₙ`
-the signed permutations, `𝒟ₙ` the rotations and flips and `c` the successor of signed positions:
+/-- **Classification and number of k-cut rearrangements of a circular genome.** For `n ≥ 1`
+regions, with `Hₙ` the signed permutations, `𝒟ₙ` the rotations and flips and `c` the successor of
+signed positions:
 
 * `𝒟ₙ` has order `2n` and is isomorphic to Mathlib's `DihedralGroup n`;
 * the cut set of `α` is the set of `i` with `(α⁻¹ c⁻¹ α c) (i, false) ≠ (i, false)`, that is,
