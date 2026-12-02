@@ -520,18 +520,19 @@ derivatives of $s$ by words. Then:
   whose language contains the empty word; it accepts exactly the language $L(r)$ of $r$;
 * for every letter $a$, the derivatives $\partial_{a^n}(a^*)$ for $n \in \mathbb{N}$ are pairwise
   distinct regular expressions;
-* for every regular expression $s$, $L(r) = L(s)$ if and only if
+* for every regular expression $s$, $L(r) = L(s)$ exactly when the automata of $r$ and of $s$
+  above agree on acceptance along every word shorter than the product $|D(r)| \cdot |D(s)|$ of
+  their numbers of states, that is, when
   $\mathrm{matchEpsilon}(\partial_w r) = \mathrm{matchEpsilon}(\partial_w s)$ for every word $w$
-  of length less than $|D(r)| \cdot |D(s)|$, the product of the numbers of states of the
-  automata of $r$ and of $s$ above. Over a finite alphabet these words are finitely many, so
-  deciding whether $L(r) = L(s)$ reduces to comparing the two automata on finitely many words.
+  of length less than $|D(r)| \cdot |D(s)|$. Over a finite alphabet these words are finitely
+  many; over an infinite one they need not be.
 
 Source: T. Nipkow and D. Traytel, "Unified decision procedures for regular expression
 equivalence", Interactive Theorem Proving (ITP 2014), Lecture Notes in Computer Science 8558,
 Springer, 2014, Section 4.1 (ACI equivalence, the finiteness theorem, the preservation
-properties, the interpretation $D_\sim$ and the example of $a^*$) and Section 3 (deciding
-equivalence by comparing automata), crediting J. A. Brzozowski, "Derivatives of regular
-expressions", Journal of the ACM 11 (1964). -/
+properties, the interpretation $D_\sim$ and the example of $a^*$) and Section 3 (language
+equivalence as agreement on acceptance at the states of the product automaton), crediting
+J. A. Brzozowski, "Derivatives of regular expressions", Journal of the ACM 11 (1964). -/
 theorem finite_derivatives_modulo_aci (r : RegularExpression α) :
     let D : RegularExpression α → Set (Quot (@ACIEquiv α)) :=
       fun s ↦ Set.range fun w : List α ↦ Quot.mk ACIEquiv (w.foldl deriv s)
