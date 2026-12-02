@@ -35,7 +35,9 @@ open scoped BigOperators
 
 namespace MetaMathlibExt
 
-private theorem card_reflection_fixed (n : ℕ) [NeZero n] (hn : Even n) (a : ZMod n) :
+/-- **Fixed residues of an even shifted reflection.** For positive even `n`, the reflection
+`x ↦ -1 - x - a` of `ZMod n` fixes two residues if `a.val` is odd, and none otherwise. -/
+public theorem card_reflection_fixed (n : ℕ) [NeZero n] (hn : Even n) (a : ZMod n) :
     Fintype.card {x : ZMod n // x = -1 - x - a} = if Odd a.val then 2 else 0 := by
   rw [Fintype.card_subtype]
   by_cases ha : Odd a.val
@@ -70,7 +72,9 @@ private theorem card_reflection_fixed (n : ℕ) [NeZero n] (hn : Even n) (a : ZM
         (Nat.not_odd_iff_even.mp ha)) x
     rw [ite_eq_right ha, hs, Finset.card_empty]
 
-private theorem card_odd_shifts (n : ℕ) [NeZero n] (hn : Even n) :
+/-- **Odd shifts modulo an even modulus.** For positive even `n`, exactly `n / 2`
+residues in `ZMod n` have odd canonical representatives. -/
+public theorem card_odd_shifts (n : ℕ) [NeZero n] (hn : Even n) :
     (Finset.univ.filter fun a : ZMod n => Odd a.val).card = n / 2 := by
   have hmod := Nat.even_iff.mp hn
   have hval (i : Fin (n / 2)) : ((2 * i.val + 1 : ℕ) : ZMod n).val = 2 * i.val + 1 :=

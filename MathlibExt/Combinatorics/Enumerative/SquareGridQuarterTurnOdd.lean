@@ -19,7 +19,11 @@ all other rotation orbits exactly once. A fixed tiling is determined by a tile f
 `σ` at the center and an arbitrary tile at each of these representatives. Swapping the
 coordinates conjugates the two rotations without changing the action on tiles.
 
-See Kagey and Keehn, Theorem 24, Equation (11), pp. 15–16.
+## References
+
+* Peter Kagey and William Keehn, *Counting Tilings of the n × m Grid, Cylinder, and Torus*,
+  Journal of Integer Sequences 27 (2024), Article 24.6.1, Theorem 24, Equation (11), pp. 15–16.
+  <https://cs.uwaterloo.ca/journals/JIS/VOL27/Kagey/kagey6.pdf>
 -/
 
 namespace MetaMathlibExt
@@ -136,7 +140,9 @@ private theorem boardCell_step (k : ℕ) (c : Unit ⊕ (Fin 4 × Sector k)) :
       exact (turn_four k (seed a)).symm
     · rw [hi, Nat.mod_eq_of_lt (by omega), Function.iterate_succ_apply']
 
-private def tilingsCongr {A B T : Type*} (e : A ≃ B) (f : A → A) (g : B → B)
+/-- **Transport of fixed tilings.** A bijection intertwining two cell maps induces a bijection
+of the tilings fixed by those cell maps with the same tile permutation. -/
+public def tilingsCongr {A B T : Type*} (e : A ≃ B) (f : A → A) (g : B → B)
     (h : ∀ a, e (f a) = g (e a)) (σ : Equiv.Perm T) :
     {F : A → T // ∀ a, F (f a) = σ (F a)} ≃ {F : B → T // ∀ b, F (g b) = σ (F b)} := by
   refine Equiv.subtypeEquiv (Equiv.arrowCongr e (Equiv.refl T)) ?_
