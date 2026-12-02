@@ -4195,6 +4195,84 @@
       }
     },
     {
+      "path": "OpenConjectures/NumberTheory/OeisA117545/Statement.lean",
+      "imported_sha256": "c4854ddd95baae74b22bc064856062b3a998ee4c931a1b12f817a35d147a9b06",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA117545.cyclotomicPrimeValueExists"
+      ],
+      "upstream_code": [
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Isolated/a_n_is_defined_for_all_n.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/a_n_is_defined_for_all_n.lean",
+          "sha256": "fa190f4607f8dbdf28d77f3203d3573017bae804666af0982b04bb31dc578d9f",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Sources/117545_8f66a03d.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/117545_8f66a03d.lean",
+          "sha256": "2a6d551f5bb2dbda5cf3a41bb7237fcfbaefcebfcba3e03a1ea70ca6da44018d",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "67338a157bbb8d87e9a349d662f82a868bda6327",
+          "path": "FormalConjectures/OEIS/Auto/117545_8f66a03d.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/117545_8f66a03d.lean",
+          "sha256": "2a6d551f5bb2dbda5cf3a41bb7237fcfbaefcebfcba3e03a1ea70ca6da44018d",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA117545.cyclotomicPrimeValueExists"
+        ],
+        "sources": [
+          {
+            "citation": "OEIS A117545: complete sequence definition and mathematical comments, with the source index conventions.",
+            "url": "https://oeis.org/A117545"
+          },
+          {
+            "citation": "OEIS A117545, %C line 11.",
+            "url": "https://oeis.org/A117545"
+          },
+          {
+            "citation": "OEIS A117545, %O line 16.",
+            "url": "https://oeis.org/A117545"
+          },
+          {
+            "citation": "Preserved mathematical-source citation: https://oeis.org/A117545.",
+            "url": "https://oeis.org/A117545"
+          },
+          {
+            "citation": "OEIS source contributor credit: T. D. Noe.",
+            "url": "https://oeis.org/A117545"
+          },
+          {
+            "citation": "Preserved current source-file mathematical attribution: T. D. Noe (2006)."
+          },
+          {
+            "citation": "T. D. Noe, Table of n, a(n) for n = 1..2047 (OEIS A117545 bibliography line 12.) Original OEIS href: /A117545/b117545.txt.",
+            "url": "https://oeis.org/A117545/b117545.txt"
+          }
+        ],
+        "comparison": "At every positive natural argument n, some positive cyclotomic index k gives a prime absolute value of Phi_k(n) evaluated in the integers. The source begins at n=1; argument zero is excluded. The least-index helper is supporting data, while the closed target is actual witness existence."
+      }
+    },
+    {
       "path": "OpenConjectures/NumberTheory/OeisA119563/Statement.lean",
       "imported_sha256": "efc4a51038efe70409f016d060f9f241474d5296c4d4e9677112df2ddfefaee3",
       "statements": [
