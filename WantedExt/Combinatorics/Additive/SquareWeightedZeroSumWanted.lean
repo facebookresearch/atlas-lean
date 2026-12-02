@@ -25,6 +25,7 @@ public import MathlibExt.Combinatorics.Additive.UnitSquareConsecutiveTwentyFive
 public import MathlibExt.Combinatorics.Additive.SquareWeightedDavenportOddPrimePower
 public import MathlibExt.Combinatorics.Additive.SquareWeightedDavenportOddSquareLowerBound
 public import MathlibExt.NumberTheory.UnitSquareThreeSumset
+public import MathlibExt.Combinatorics.Additive.SquareWeightedOddTwoValuation
 public import MathlibExt.Combinatorics.Additive.SquareWeightedConsecutiveOddTwoPower
 
 namespace MetaMathlibExt
@@ -168,22 +169,6 @@ public theorem_wanted squareSet_constants_nonsquare_even_twoValuation (n : ℕ)
     (weightedConsecutiveDefiningSet n (squareSet n)).Nonempty ∧
       weightedDavenport (zmodWeightReps (squareSet n)) (ZMod n) = 3 ∧
       weightedConsecutiveConstant n (squareSet n) = 3
-
-/-- **Square-weighted constants of numbers with odd $2$-adic valuation.** Let $n$ be a positive
-even natural number whose $2$-adic valuation $v_2(n)$ is odd, and let $S(n)$ be the set of
-nonzero squares in $\mathbb{Z}_n$. Then the $S(n)$-weighted Davenport constant of
-$\mathbb{Z}_n$, with weights the representatives in $\{0, \dots, n - 1\}$ of the elements of
-$S(n)$, equals $2$. Moreover, some positive length $k$ forces every sequence of length $k$ in
-$\mathbb{Z}_n$ to have a non-empty consecutive $S(n)$-weighted zero-sum subsequence, and the
-least such length, the consecutive constant $C_{S(n)}$, equals $2$.
-
-Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-Sequences 27 (2024), Article 24.6.6, Corollary 24. -/
-public theorem_wanted squareSet_constants_odd_twoValuation (n : ℕ) (hn : 0 < n)
-    (hnEven : Even n) (hvalOdd : Odd (n.factorization 2)) :
-    (weightedConsecutiveDefiningSet n (squareSet n)).Nonempty ∧
-      weightedDavenport (zmodWeightReps (squareSet n)) (ZMod n) = 2 ∧
-      weightedConsecutiveConstant n (squareSet n) = 2
 
 /-- **Four-term sequences without square-weighted zero-sum subsequences.** Let $p$ be a prime and
 $r$ a nonzero even natural number, and write $S(m)$ for the set of nonzero squares in
