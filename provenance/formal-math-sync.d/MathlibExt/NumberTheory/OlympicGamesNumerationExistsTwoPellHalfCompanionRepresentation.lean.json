@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/OlympicGamesNumerationExistsTwoPellHalfCompanionRepresentation.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8fbba1c90fdfbfced05787707597188d30f4ae194386f3503c15f4091119d340", "rationale": "This module received the Formal-Math-derived exists_two_pell_halfCompanion_representation statement and docstring from WantedExt/NumberTheory/OlympicGamesNumerationWanted.lean. Expose the existing Pell successor identities and doubled-Pell place recurrences for the greedy floor proof. Also: Expose the existing bounding-place and greedy-digit lemmas for reuse in bronze companion numeration."}
+  ]
+}
