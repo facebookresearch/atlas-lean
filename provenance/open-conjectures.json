@@ -3621,6 +3621,77 @@
       }
     },
     {
+      "path": "OpenConjectures/NumberTheory/OeisA113213/Statement.lean",
+      "imported_sha256": "28d1ad65008cdde88d2ef4d08f062d5629346e4ae88f60d9e8b6b27f064f447e",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA113213.cubicPrimeGapBound"
+      ],
+      "upstream_code": [
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "62f56e8e4dab933a720f649721875c478b0ecf1c",
+          "path": "FormalConjectures/OEIS/113213.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/OEIS/113213.lean",
+          "sha256": "19c59be272690b2a427c7c08a5478feb867259a1798d62243e0472095f0029f7",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA113213.cubicPrimeGapBound"
+        ],
+        "sources": [
+          {
+            "citation": "OEIS A113213: complete sequence definition and mathematical comments, with the source index conventions.",
+            "url": "https://oeis.org/A113213"
+          },
+          {
+            "citation": "OEIS A113213, %C line 11.",
+            "url": "https://oeis.org/A113213"
+          },
+          {
+            "citation": "OEIS A113213, %C line 12.",
+            "url": "https://oeis.org/A113213"
+          },
+          {
+            "citation": "OEIS A113213, %O line 20.",
+            "url": "https://oeis.org/A113213"
+          },
+          {
+            "citation": "Preserved mathematical-source citation: oeis.org/A113213."
+          },
+          {
+            "citation": "OEIS source contributor credit: Thomas Ordowski.",
+            "url": "https://oeis.org/A113213"
+          },
+          {
+            "citation": "OEIS source contributor credit: Michel Marcus.",
+            "url": "https://oeis.org/A113213"
+          },
+          {
+            "citation": "OEIS source contributor credit: Zak Seidov.",
+            "url": "https://oeis.org/A113213"
+          },
+          {
+            "citation": "OEIS source contributor credit: Harvey P. Dale.",
+            "url": "https://oeis.org/A113213"
+          },
+          {
+            "citation": "Preserved current source-file mathematical attribution: Thomas Ordowski (2015); sequence: Zak Seidov."
+          },
+          {
+            "citation": "P. Poplin, Table of n, a(n) for n = 1..10000 (Terms after 8025 correspond to Fermat and Lucas PRP.) (OEIS A113213 bibliography line 13.) Original OEIS href: /A113213/b113213.txt.",
+            "url": "https://oeis.org/A113213/b113213.txt"
+          }
+        ],
+        "comparison": "The least prime-pair offset is searched from0 through2^n, requiring both2^n-m and2^n+m prime. The target conjoins eventual existence of such a pair with the real-valued O(n^3) bound. Eventual existence prevents the zero failure fallback from making the growth condition vacuous."
+      }
+    },
+    {
       "path": "OpenConjectures/NumberTheory/OeisA113609/Statement.lean",
       "imported_sha256": "91bd506e6e43f17dc9684eafc67c70e35ac0bb940a116c0fbc95f78e472704db",
       "statements": [
