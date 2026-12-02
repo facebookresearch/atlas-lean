@@ -13,6 +13,8 @@ public import MathlibExt.Probability.Distributions.ChiSquareMedian
 public import MathlibExt.Probability.Statistics.MetaAnalysis
 public import MathlibExt.Probability.Statistics.MidpointMedian
 
+import Mathlib.Probability.StrongLaw
+
 /-!
 # The genomic control inflation factor
 
@@ -32,15 +34,19 @@ middle values for an even number, and `0` for no markers.
 
 * `CommonInflationModel.gcInflationFactor G μ s ω`: the genomic control inflation factor `λ̂` of
   a scan whose z-scores are the null scores of `G` plus association signals `μ`, at the sample
-  point `ω`. Its value is `medianRatio s T`, the median ratio of the statistics `T`, an
-  undocumented helper that the results below state their facts with.
+  point `ω`. Its value is the median ratio `medianRatio s T` of the statistics
+  `T_k = (Z_k + μ_k)²`; the deterministic results below are stated for `medianRatio`, an
+  undocumented helper, so they hold for any statistics.
 
 ## Main results
 
-* `CommonInflationModel.hasLaw_sq_and_isMedian_iff`: a null statistic `Z_j²` has law `λ χ²₁`,
-  whose only median is `λ m₁`.
-* `CommonInflationModel.ae_gcInflationFactor_pos`: with at least one marker and no signal at any
-  marker, `λ̂ > 0` almost surely.
+* `CommonInflationModel.hasLaw_sq_and_isMedian_iff`: the statistic `Z_j²` of every marker has law
+  `λ χ²₁`, whose only median is `λ m₁`.
+* `CommonInflationModel.ae_gcInflationFactor_pos`: if `s` is nonempty and no marker of `s` carries
+  a signal, then `λ̂ > 0` almost surely.
+* `CommonInflationModel.ae_tendsto_gcInflationFactor`: if the markers are the natural numbers,
+  the null scores are pairwise independent and the signals vanish outside a set of markers of
+  density zero, then `λ̂` of the markers `0, …, n - 1` tends to `λ` almost surely.
 * `medianRatio_const_mul`: for `c ≥ 0`, `λ̂(c T) = c λ̂(T)`.
 * `midpointMedian_div_medianRatio`: if `λ̂ > 0`, the corrected statistics `T_k / λ̂` have median
   exactly `m₁`, hence median ratio `1`.
@@ -54,8 +60,8 @@ middle values for an even number, and `0` for no markers.
   median ratio, when it is positive, is inflating every study's variance by it; the combined
   estimates do not change, and the corrected statistics have median ratio `1`.
 
-Mägi and Morris divide the median by `0.456`, the null median rounded; `m₁` here is the exact
-median of `χ²₁`.
+Mägi and Morris divide the median by `0.456`, the value they give for the median of the
+statistics under the null hypothesis; `m₁` here is the exact median of `χ²₁`.
 
 ## References
 
@@ -67,8 +73,8 @@ median of `χ²₁`.
 
 @[expose] public section
 
-open MeasureTheory ProbabilityTheory MathlibExt.Probability.Statistics
-open scoped NNReal
+open MeasureTheory ProbabilityTheory MathlibExt.Probability.Statistics Filter
+open scoped NNReal Topology
 
 namespace MathlibExt.Biology.StatisticalGenetics.RareVariantInference.GenomicControl
 
@@ -159,8 +165,10 @@ of a finite set `s` the 1-df statistics `T_k = (Z_k + μ_k)²`, the squared z-sc
 is the association signal of marker `k`, a real function on `Ω`; at a null marker `μ_k = 0`, and
 its statistic `Z_k²` has law `λ χ²₁`. At a sample point `ω`, the genomic control inflation
 factor is the median ratio
+
 $$\hat\lambda(\omega) = \frac{\operatorname{median}(T_k(\omega) : k \in s)}{m_1},
 \qquad m_1 = \bigl(\Phi^{-1}(3/4)\bigr)^2,$$
+
 where `Φ⁻¹` is the standard normal quantile function (`cdfQuantile (gaussianReal 0 1)`), `m₁` is
 the median of `χ²₁` (`ProbabilityTheory.isMedian_chiSquareMeasure_one_iff`), and the median is
 the midpoint median (`Multiset.midpointMedian`): the middle statistic for an odd number of
@@ -169,13 +177,41 @@ and `0` when `s` is empty, so that then `λ̂ = 0`.
 
 Genomic control divides each statistic by `λ̂`, which is the same as inflating each
 effect-estimate variance by `λ̂` (`div_medianRatio_eq`). Mägi and Morris (2010), Implementation,
-"Correcting for population structure", define the factor as this median divided by `0.456`, the
-null median rounded, and apply it to each study, separately for directly genotyped and imputed
-markers (`midpointMedian_classwise`), and to the meta-analysis statistics
-(`ivwStat_mul_medianRatio`). -/
+"Correcting for population structure", divide the median of the statistics by `0.456`, the value
+they give for it under the null hypothesis, and apply the factor to each study, separately for
+directly genotyped and imputed markers (`midpointMedian_classwise`), and to the meta-analysis
+statistics (`ivwStat_mul_medianRatio`). -/
 noncomputable def CommonInflationModel.gcInflationFactor (G : CommonInflationModel P ι)
     (μ : ι → Ω → ℝ) (s : Finset ι) (ω : Ω) : ℝ :=
   medianRatio s fun k => (G.score k ω + μ k ω) ^ 2
+
+/-- Pushing a law on `ℝ` forward by `x ↦ c x`, `c > 0`, rescales the lower half-lines. -/
+private theorem measureReal_map_mul_Iic {c : ℝ} (hc : 0 < c) (ν : Measure ℝ) (a : ℝ) :
+    (ν.map (c * ·)).real (Set.Iic a) = ν.real (Set.Iic (a / c)) := by
+  rw [map_measureReal_apply (measurable_const_mul c) measurableSet_Iic]
+  congr 1
+  ext x
+  simp only [Set.mem_preimage, Set.mem_Iic]
+  rw [le_div_iff₀ hc, mul_comm]
+
+/-- Pushing a law on `ℝ` forward by `x ↦ c x`, `c > 0`, rescales the upper half-lines. -/
+private theorem measureReal_map_mul_Ici {c : ℝ} (hc : 0 < c) (ν : Measure ℝ) (a : ℝ) :
+    (ν.map (c * ·)).real (Set.Ici a) = ν.real (Set.Ici (a / c)) := by
+  rw [map_measureReal_apply (measurable_const_mul c) measurableSet_Ici]
+  congr 1
+  ext x
+  simp only [Set.mem_preimage, Set.mem_Ici]
+  rw [div_le_iff₀ hc, mul_comm]
+
+/-- The 1-df statistic `Z_j²` of a common-inflation model has law `λ χ²₁`. -/
+private theorem CommonInflationModel.hasLaw_score_sq (G : CommonInflationModel P ι) (j : ι) :
+    HasLaw (fun ω => G.score j ω ^ 2) ((chiSquareMeasure 1).map ((G.lam : ℝ) * ·)) P := by
+  have h := (hasLaw_map (P := chiSquareMeasure 1)
+    (measurable_const_mul (G.lam : ℝ)).aemeasurable).comp (G.hasLaw_sq_div j)
+  convert h using 1
+  funext ω
+  simp only [Function.comp_apply]
+  field_simp [G.lam_pos.ne']
 
 /-- **The null law `λ χ²₁` has median `λ m₁`.** In a common-inflation model with factor `λ`, the
 1-df statistic `Z_j²` of every marker `j` has law `λ χ²₁`, the image of `χ²₁` under `x ↦ λ x`, and
@@ -188,33 +224,11 @@ theorem CommonInflationModel.hasLaw_sq_and_isMedian_iff (G : CommonInflationMode
       (IsMedian (P.map fun ω => G.score j ω ^ 2) m ↔
         m = G.lam * cdfQuantile (gaussianReal 0 1) (3 / 4) ^ 2) := by
   have hlam := G.lam_pos
-  set f : ℝ → ℝ := fun x => (G.lam : ℝ) * x with hf
-  have hfm : Measurable f := measurable_const_mul _
-  have hlaw : HasLaw (fun ω => G.score j ω ^ 2) ((chiSquareMeasure 1).map f) P := by
-    have h := (hasLaw_map (P := chiSquareMeasure 1) hfm.aemeasurable).comp (G.hasLaw_sq_div j)
-    convert h using 1
-    funext ω
-    simp only [Function.comp_apply, hf]
-    field_simp
-  refine ⟨hlaw, ?_⟩
-  rw [hlaw.map_eq]
-  have hIic : ((chiSquareMeasure 1).map f).real (Set.Iic m) =
-      (chiSquareMeasure 1).real (Set.Iic (m / G.lam)) := by
-    rw [map_measureReal_apply hfm measurableSet_Iic]
-    congr 1
-    ext x
-    simp only [Set.mem_preimage, Set.mem_Iic, hf]
-    rw [le_div_iff₀ hlam, mul_comm]
-  have hIci : ((chiSquareMeasure 1).map f).real (Set.Ici m) =
-      (chiSquareMeasure 1).real (Set.Ici (m / G.lam)) := by
-    rw [map_measureReal_apply hfm measurableSet_Ici]
-    congr 1
-    ext x
-    simp only [Set.mem_preimage, Set.mem_Ici, hf]
-    rw [div_le_iff₀ hlam, mul_comm]
-  have hiff : IsMedian ((chiSquareMeasure 1).map f) m ↔
+  refine ⟨G.hasLaw_score_sq j, ?_⟩
+  have hiff : IsMedian (P.map fun ω => G.score j ω ^ 2) m ↔
       IsMedian (chiSquareMeasure 1) (m / G.lam) := by
-    simp only [IsMedian, hIic, hIci]
+    rw [(G.hasLaw_score_sq j).map_eq]
+    simp only [IsMedian, measureReal_map_mul_Iic hlam, measureReal_map_mul_Ici hlam]
   rw [hiff, isMedian_chiSquareMeasure_one_iff, div_eq_iff hlam.ne', mul_comm]
 
 /-- **The estimate is almost surely positive when no marker carries a signal.** In a
@@ -238,6 +252,175 @@ theorem CommonInflationModel.ae_gcInflationFactor_pos (G : CommonInflationModel 
     have hk' : k ∈ s := Finset.mem_def.2 hk
     rw [hμ k hk', Pi.zero_apply, add_zero]
     exact lt_of_le_of_ne (sq_nonneg _) (pow_ne_zero 2 (hω k hk')).symm
+
+/-! ### Consistency -/
+
+/-- The strong law of large numbers for the null statistics: the fraction of the markers
+`0, …, n - 1` whose null statistic is at most `a` tends to `P(λ χ²₁ ≤ a)` almost surely. -/
+private theorem CommonInflationModel.ae_tendsto_card_score_sq_le (G : CommonInflationModel P ℕ)
+    (hind : Pairwise fun i j => IndepFun (G.score i) (G.score j) P) (a : ℝ) :
+    ∀ᵐ ω ∂P, Tendsto
+      (fun n : ℕ => (((Finset.range n).filter fun k => G.score k ω ^ 2 ≤ a).card : ℝ) / n)
+      atTop (𝓝 (cdf (chiSquareMeasure 1) (a / G.lam))) := by
+  have := (G.hasLaw_score 0).isProbabilityMeasure
+  have := isProbabilityMeasure_chiSquareMeasure (p := 1) one_pos
+  set ψ : ℝ → ℝ := fun x => if x ^ 2 ≤ a then 1 else 0 with hψ
+  have hψm : Measurable ψ :=
+    Measurable.ite (measurableSet_le (by fun_prop) measurable_const) measurable_const
+      measurable_const
+  set X : ℕ → Ω → ℝ := fun k => ψ ∘ G.score k with hX
+  have hident (i : ℕ) : IdentDistrib (X i) (X 0) P P :=
+    IdentDistrib.comp ⟨(G.hasLaw_score i).aemeasurable, (G.hasLaw_score 0).aemeasurable,
+      (G.hasLaw_score i).map_eq.trans (G.hasLaw_score 0).map_eq.symm⟩ hψm
+  have hindX : Pairwise (Function.onFun (· ⟂ᵢ[P] ·) X) := fun i j hij =>
+    (hind hij).comp hψm hψm
+  have hint : Integrable (X 0) P := by
+    refine Integrable.of_mem_Icc 0 1 (hψm.comp_aemeasurable (G.hasLaw_score 0).aemeasurable)
+      (ae_of_all _ fun ω => ?_)
+    simp only [hX, hψ, Function.comp_apply]
+    split_ifs <;> norm_num
+  have hE : P[X 0] = cdf (chiSquareMeasure 1) (a / G.lam) := by
+    have hX0 : X 0 = (Set.Iic a).indicator (1 : ℝ → ℝ) ∘ fun ω => G.score 0 ω ^ 2 := by
+      funext ω
+      simp [hX, hψ, Set.indicator_apply]
+    rw [hX0, (G.hasLaw_score_sq 0).integral_comp
+      ((stronglyMeasurable_one.indicator measurableSet_Iic).aestronglyMeasurable),
+      integral_indicator_one measurableSet_Iic, measureReal_map_mul_Iic G.lam_pos, cdf_eq_real]
+  filter_upwards [strong_law_ae_real X hint hindX hident] with ω hω
+  rw [← hE]
+  refine hω.congr fun n => ?_
+  congr 1
+  simp [hX, hψ]
+
+/-- Changing the statistics of a set of markers of density zero does not change the limit of
+the fraction of statistics at most `a`. -/
+private theorem CommonInflationModel.tendsto_card_sq_le_of_sparse
+    (G : CommonInflationModel P ℕ) {μ : ℕ → Ω → ℝ} (A : Set ℕ) [DecidablePred (· ∈ A)]
+    (hμ : ∀ k ∉ A, μ k = 0)
+    (hA : Tendsto (fun n : ℕ => (((Finset.range n).filter (· ∈ A)).card : ℝ) / n) atTop (𝓝 0))
+    (ω : Ω) (a L : ℝ)
+    (h : Tendsto
+      (fun n : ℕ => (((Finset.range n).filter fun k => G.score k ω ^ 2 ≤ a).card : ℝ) / n)
+      atTop (𝓝 L)) :
+    Tendsto
+      (fun n : ℕ =>
+        (((Finset.range n).filter fun k => (G.score k ω + μ k ω) ^ 2 ≤ a).card : ℝ) / n)
+      atTop (𝓝 L) := by
+  set S := fun n : ℕ => (Finset.range n).filter fun k => (G.score k ω + μ k ω) ^ 2 ≤ a
+  set N := fun n : ℕ => (Finset.range n).filter fun k => G.score k ω ^ 2 ≤ a
+  set B := fun n : ℕ => (Finset.range n).filter (· ∈ A)
+  have hsame (k : ℕ) (hk : k ∉ A) : (G.score k ω + μ k ω) ^ 2 = G.score k ω ^ 2 := by
+    rw [hμ k hk, Pi.zero_apply, add_zero]
+  have h1 (n : ℕ) : (S n).card ≤ (N n).card + (B n).card := by
+    refine (Finset.card_le_card fun k hk => ?_).trans (Finset.card_union_le _ _)
+    simp only [S, N, B, Finset.mem_union, Finset.mem_filter] at hk ⊢
+    by_cases hkA : k ∈ A
+    · exact Or.inr ⟨hk.1, hkA⟩
+    · exact Or.inl ⟨hk.1, hsame k hkA ▸ hk.2⟩
+  have h2 (n : ℕ) : (N n).card ≤ (S n).card + (B n).card := by
+    refine (Finset.card_le_card fun k hk => ?_).trans (Finset.card_union_le _ _)
+    simp only [S, N, B, Finset.mem_union, Finset.mem_filter] at hk ⊢
+    by_cases hkA : k ∈ A
+    · exact Or.inr ⟨hk.1, hkA⟩
+    · exact Or.inl ⟨hk.1, (hsame k hkA).symm ▸ hk.2⟩
+  have hdiff : Tendsto (fun n : ℕ => ((S n).card : ℝ) / n - ((N n).card : ℝ) / n) atTop
+      (𝓝 0) := by
+    refine squeeze_zero_norm (fun n => ?_) hA
+    rw [← sub_div, norm_div, Real.norm_natCast, Real.norm_eq_abs]
+    refine div_le_div_of_nonneg_right (abs_sub_le_iff.2 ⟨?_, ?_⟩) (Nat.cast_nonneg n)
+    · have := h1 n
+      have : ((S n).card : ℝ) ≤ (N n).card + (B n).card := by exact_mod_cast this
+      linarith
+    · have := h2 n
+      have : ((N n).card : ℝ) ≤ (S n).card + (B n).card := by exact_mod_cast this
+      linarith
+  have := h.add hdiff
+  rw [add_zero] at this
+  exact this.congr fun n => by ring
+
+/-- **Consistency of the genomic control inflation factor.** Let `G` be a common-inflation model
+whose markers are the natural numbers and whose null scores `Z_k ∼ 𝒩(0, λ)` are pairwise
+independent, let the statistics be `T_k = (Z_k + μ_k)²`, and let the association signals `μ_k`
+vanish outside a set `A` of markers of density zero: `μ_k = 0` for every `k ∉ A`, and the
+fraction of the markers `0, …, n - 1` that lie in `A` tends to `0`. Then for `P`-almost every
+sample point, the genomic control inflation factor `λ̂_n` of the markers `0, …, n - 1` tends to
+`λ` as `n → ∞`; equivalently, the median of `T_0, …, T_{n-1}` tends to `λ m₁`, the median of the
+null law `λ χ²₁`. -/
+theorem CommonInflationModel.ae_tendsto_gcInflationFactor (G : CommonInflationModel P ℕ)
+    (hind : Pairwise fun i j => IndepFun (G.score i) (G.score j) P) {μ : ℕ → Ω → ℝ}
+    (A : Set ℕ) [DecidablePred (· ∈ A)] (hμ : ∀ k ∉ A, μ k = 0)
+    (hA : Tendsto (fun n : ℕ => (((Finset.range n).filter (· ∈ A)).card : ℝ) / n) atTop (𝓝 0)) :
+    ∀ᵐ ω ∂P, Tendsto (fun n => G.gcInflationFactor μ (Finset.range n) ω) atTop (𝓝 G.lam) := by
+  set m₁ := cdfQuantile (gaussianReal 0 1) (3 / 4) ^ 2 with hm₁_def
+  have hm₁ : 0 < m₁ := chiSqOneMedian_pos
+  have hlam := G.lam_pos
+  have hF : cdf (chiSquareMeasure 1) m₁ = 1 / 2 := cdf_chiSquareMeasure_one_sq_cdfQuantile
+  have key (j : ℕ) : ∀ᵐ ω ∂P, ∀ᶠ n in atTop,
+      |G.gcInflationFactor μ (Finset.range n) ω - G.lam| ≤ 1 / (j + 1) := by
+    set δ : ℝ := m₁ / (j + 1) with hδ_def
+    have hδ : 0 < δ := by positivity
+    set a := G.lam * m₁ - δ with ha_def
+    set b := G.lam * m₁ + δ with hb_def
+    have hFa : cdf (chiSquareMeasure 1) (a / G.lam) < 1 / 2 := by
+      have hlt : a / G.lam < m₁ := by
+        rw [div_lt_iff₀ hlam]
+        linarith
+      rcases lt_or_ge (a / G.lam) 0 with hneg | hnn
+      · rw [cdf_chiSquareMeasure_one_of_neg hneg]
+        norm_num
+      · rw [← hF]
+        exact strictMonoOn_cdf_chiSquareMeasure_one hnn (sq_nonneg _) hlt
+    have hFb : 1 / 2 < cdf (chiSquareMeasure 1) (b / G.lam) := by
+      have hlt : m₁ < b / G.lam := by
+        rw [lt_div_iff₀ hlam]
+        linarith
+      rw [← hF]
+      exact strictMonoOn_cdf_chiSquareMeasure_one (sq_nonneg _) (hm₁.le.trans hlt.le) hlt
+    filter_upwards [G.ae_tendsto_card_score_sq_le hind a, G.ae_tendsto_card_score_sq_le hind b]
+      with ω ha hb
+    have ha' := G.tendsto_card_sq_le_of_sparse A hμ hA ω a _ ha
+    have hb' := G.tendsto_card_sq_le_of_sparse A hμ hA ω b _ hb
+    filter_upwards [ha'.eventually (gt_mem_nhds hFa), hb'.eventually (lt_mem_nhds hFb),
+      eventually_ge_atTop 1] with n hna hnb hn1
+    set T : ℕ → ℝ := fun k => (G.score k ω + μ k ω) ^ 2 with hT
+    have hn : (0 : ℝ) < n := by exact_mod_cast hn1
+    have hfilter (c : ℝ) : (((Finset.range n).val.map T).filter (· ≤ c)).card =
+        ((Finset.range n).filter fun k => T k ≤ c).card := by
+      rw [Multiset.filter_map, Multiset.card_map]
+      rfl
+    have hcard : Multiset.card ((Finset.range n).val.map T) = n := by simp
+    have h2a : 2 * ((Finset.range n).filter fun k => T k ≤ a).card < n := by
+      have := (div_lt_iff₀ hn).1 hna
+      have : (2 * ((Finset.range n).filter fun k => T k ≤ a).card : ℝ) < n := by
+        linarith
+      exact_mod_cast this
+    have h2b : n < 2 * ((Finset.range n).filter fun k => T k ≤ b).card := by
+      have := (lt_div_iff₀ hn).1 hnb
+      have : (n : ℝ) < 2 * ((Finset.range n).filter fun k => T k ≤ b).card := by
+        linarith
+      exact_mod_cast this
+    have hmem := Multiset.midpointMedian_mem_Ioc (s := (Finset.range n).val.map T) (a := a)
+      (b := b) (by rw [hfilter, hcard]; exact h2a) (by rw [hfilter, hcard]; exact h2b)
+    have hval : G.gcInflationFactor μ (Finset.range n) ω =
+        ((Finset.range n).val.map T).midpointMedian / m₁ := rfl
+    have hlow : a / m₁ = G.lam - 1 / (j + 1) := by
+      rw [ha_def, hδ_def]
+      field_simp
+    have hhigh : b / m₁ = G.lam + 1 / (j + 1) := by
+      rw [hb_def, hδ_def]
+      field_simp
+    have h1 : a / m₁ < ((Finset.range n).val.map T).midpointMedian / m₁ :=
+      div_lt_div_of_pos_right hmem.1 hm₁
+    have h2 : ((Finset.range n).val.map T).midpointMedian / m₁ ≤ b / m₁ :=
+      div_le_div_of_nonneg_right hmem.2 hm₁.le
+    rw [hval, abs_sub_le_iff]
+    constructor <;> linarith
+  filter_upwards [ae_all_iff.2 key] with ω hω
+  rw [Metric.tendsto_atTop]
+  intro ε hε
+  obtain ⟨j, hj⟩ := exists_nat_one_div_lt hε
+  obtain ⟨N, hN⟩ := Filter.eventually_atTop.1 (hω j)
+  exact ⟨N, fun n hn => by rw [Real.dist_eq]; exact (hN n hn).trans_lt hj⟩
 
 end Model
 
@@ -286,15 +469,13 @@ estimate `B_j = ∑ᵢ w_ij β̂_ij`, with the weights `w_ij = v_ij⁻¹ / ∑�
 same as inflating every study's variance by `λ̂`: the meta-analysis of the variances `λ̂ v_ij` has
 the same weights, hence the same combined estimate `B_j`, the combined variance `λ̂ V_j`, and the
 statistic `X_j² / λ̂`. Moreover the corrected statistics `X_j² / λ̂` have median ratio `1`. -/
-theorem ivwStat_mul_medianRatio {n : ℕ} (s : Finset ι) (v β : Fin n → ι → ℝ)
-    (h : 0 < medianRatio s fun j => ivwStat (v · j) (β · j)) (j : ι) :
-    let L := medianRatio s fun j => ivwStat (v · j) (β · j)
+theorem ivwStat_mul_medianRatio {n : ℕ} (s : Finset ι) (v β : Fin n → ι → ℝ) {L : ℝ}
+    (hLdef : L = medianRatio s fun j => ivwStat (v · j) (β · j)) (h : 0 < L) (j : ι) :
     (∀ i, MetaAnalysis.inverseVarianceWeights (fun i => L * v i j) i =
         MetaAnalysis.inverseVarianceWeights (v · j) i) ∧
       (∑ i, (L * v i j)⁻¹)⁻¹ = L * (∑ i, (v i j)⁻¹)⁻¹ ∧
       ivwStat (fun i => L * v i j) (β · j) = ivwStat (v · j) (β · j) / L ∧
       medianRatio s (fun j => ivwStat (v · j) (β · j) / L) = 1 := by
-  intro L
   have hL : L ≠ 0 := h.ne'
   have hw : ∀ i, MetaAnalysis.inverseVarianceWeights (fun i => L * v i j) i =
       MetaAnalysis.inverseVarianceWeights (v · j) i := by
@@ -303,8 +484,10 @@ theorem ivwStat_mul_medianRatio {n : ℕ} (s : Finset ι) (v β : Fin n → ι �
     rw [mul_div_mul_left _ _ (inv_ne_zero hL)]
   have hV : (∑ i, (L * v i j)⁻¹)⁻¹ = L * (∑ i, (v i j)⁻¹)⁻¹ := by
     simp only [mul_inv, ← Finset.mul_sum, inv_inv]
-  refine ⟨hw, hV, ?_, (midpointMedian_div_medianRatio s h).2⟩
-  simp only [ivwStat, hw, hV]
-  rw [div_div, mul_comm]
+  refine ⟨hw, hV, ?_, ?_⟩
+  · simp only [ivwStat, hw, hV]
+    rw [div_div, mul_comm]
+  · subst hLdef
+    exact (midpointMedian_div_medianRatio s h).2
 
 end MathlibExt.Biology.StatisticalGenetics.RareVariantInference.GenomicControl

@@ -59,4 +59,12 @@ example (s : Finset ℕ) (T : ℕ → ℝ) : medianRatio s (fun k => 3 * T k) = 
 example (b v : ℝ) (hv : v ≠ 0) : ivwStat ![v] ![b] = b ^ 2 / v := by
   simp [ivwStat, MetaAnalysis.inverseVarianceWeights, hv]
 
+/-- With no associated markers (`A = ∅`) the density hypothesis holds, and the estimate of the
+first `n` markers tends to `λ` almost surely. -/
+example {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} (G : CommonInflationModel P ℕ)
+    (hind : Pairwise fun i j => IndepFun (G.score i) (G.score j) P) :
+    ∀ᵐ ω ∂P, Filter.Tendsto (fun n => G.gcInflationFactor 0 (Finset.range n) ω) Filter.atTop
+      (nhds G.lam) :=
+  G.ae_tendsto_gcInflationFactor hind ∅ (fun _ _ => rfl) (by simp)
+
 end DomainsTest.Biology.StatisticalGenetics.RareVariantInference.GenomicControlInflationFactor

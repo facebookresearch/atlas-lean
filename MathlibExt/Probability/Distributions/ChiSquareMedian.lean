@@ -21,6 +21,7 @@ is at most `c ≥ 0` exactly when `|Z| ≤ √c`. With `Φ` the standard normal 
 
 * `cdf_chiSquareMeasure_one`: `P(χ²₁ ≤ c) = 2 Φ(√c) - 1` for `c ≥ 0`;
   `cdf_chiSquareMeasure_one_of_neg`: `P(χ²₁ ≤ c) = 0` for `c < 0`.
+* `strictMonoOn_cdf_chiSquareMeasure_one`: `P(χ²₁ ≤ c)` is strictly increasing in `c ≥ 0`.
 * `cdf_chiSquareMeasure_one_sq_cdfQuantile`: `P(χ²₁ ≤ (Φ⁻¹(3/4))²) = 1/2`.
 * `isMedian_chiSquareMeasure_one_iff`: `(Φ⁻¹(3/4))²` is the unique median of `χ²₁`.
 -/
@@ -83,10 +84,12 @@ theorem cdf_chiSquareMeasure_one_sq_cdfQuantile :
     cdf_cdfQuantile_three_quarters]
   norm_num
 
-/-- The `χ²₁` cdf is strictly increasing on `[0, ∞)`. -/
-private lemma cdf_chiSquareMeasure_one_lt_of_lt {a b : ℝ} (ha : 0 ≤ a) (hab : a < b) :
-    cdf (chiSquareMeasure 1) a < cdf (chiSquareMeasure 1) b := by
-  rw [cdf_chiSquareMeasure_one ha, cdf_chiSquareMeasure_one (ha.trans hab.le)]
+/-- **The distribution function of `χ²₁` is strictly increasing on `[0, ∞)`.** For reals
+`0 ≤ a < b`, `P(χ²₁ ≤ a) < P(χ²₁ ≤ b)`, since `Φ` is strictly increasing and `√a < √b`. -/
+theorem strictMonoOn_cdf_chiSquareMeasure_one :
+    StrictMonoOn (cdf (chiSquareMeasure 1)) (Ici 0) := by
+  intro a ha b hb hab
+  rw [cdf_chiSquareMeasure_one ha, cdf_chiSquareMeasure_one hb]
   have := strictMono_cdf_gaussianReal 0 (one_ne_zero : (1 : NNReal) ≠ 0)
     (Real.sqrt_lt_sqrt ha hab)
   linarith
@@ -113,9 +116,9 @@ theorem isMedian_chiSquareMeasure_one_iff {m : ℝ} :
     · rcases lt_or_ge m 0 with hneg | hnn
       · rw [cdf_chiSquareMeasure_one_of_neg hneg] at h1
         norm_num at h1
-      · have := cdf_chiSquareMeasure_one_lt_of_lt hnn hlt
+      · have := strictMonoOn_cdf_chiSquareMeasure_one hnn hm₁0 hlt
         linarith
-    · have := cdf_chiSquareMeasure_one_lt_of_lt hm₁0 hgt
+    · have := strictMonoOn_cdf_chiSquareMeasure_one hm₁0 (hm₁0.trans hgt.le) hgt
       linarith
   · rintro rfl
     refine ⟨?_, ?_⟩
