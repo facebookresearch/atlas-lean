@@ -147,7 +147,6 @@ private noncomputable def torLES_torDelta (P : ProjectiveResolution Y)
     (torLES_torIso (P := P) S.X₁ n).inv
 
 include P in
-
 include P in
 private theorem torLES_torMap_comp_eq_zero (S : ShortComplex (ModuleCat.{u} R)) (n : ℕ) :
     ((Tor (ModuleCat.{u} R) n).map S.f).app Y ≫
@@ -239,7 +238,6 @@ private theorem torLES_tor_exact₁ (S : ShortComplex (ModuleCat.{u} R)) (hS : S
     simp
 
 include P in
-
 include P in
 private theorem torLES_tor_isZero_X₂ (S : ShortComplex (ModuleCat.{u} R)) (hS : S.ShortExact)
     (n : ℕ) (h₁ : IsZero (((Tor (ModuleCat.{u} R) (n + 1)).obj S.X₁).obj Y))
@@ -981,12 +979,10 @@ private theorem kwFF12_residueQuotSES_shortExact {S : Type u} [CommRing S] [IsLo
         simp only [LinearMap.comp_apply, Submodule.coe_subtype, ← hxa]
         exact (Submodule.Quotient.mk_eq_zero _).mpr hx))).ShortExact := by
   refine ModuleCat.shortComplex_shortExact _ ?_ ?_ ?_
-  ·
-    exact LinearMap.exact_iff.mpr ((Submodule.ker_liftQ _ _ _).trans
+  · exact LinearMap.exact_iff.mpr ((Submodule.ker_liftQ _ _ _).trans
       (by simp only [Submodule.ker_mkQ]; exact (Submodule.range_subtype _).symm))
   · exact Submodule.injective_subtype _
-  ·
-    exact LinearMap.range_eq_top.mp
+  · exact LinearMap.range_eq_top.mp
       ((Submodule.range_liftQ _ _ _).trans (Submodule.range_mkQ _))
 
 private abbrev KwFF13Stacks10_99_8Pinned : Prop :=
