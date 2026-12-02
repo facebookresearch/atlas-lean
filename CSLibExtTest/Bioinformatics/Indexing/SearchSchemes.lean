@@ -22,15 +22,16 @@ show that `k` parts are not enough for `k` errors, for Hamming and for edit dist
 edit-distance half of the pigeonhole principle applied to the same text with two parts; an order
 without the connectivity property; which searches of the example accept which distributions;
 that the example loses its losslessness without its third search, and is no search scheme for
-three errors; the orders and bounds of the searches of the pigeonhole strategy. Executed: that
-backward search reports exactly the occurrences on `banana`, at every position for several
-patterns.
+three errors; the orders and bounds of the searches of the pigeonhole strategy. Executed: the
+pigeonhole filter on short DNA texts, where the windows that the FM-index hits of the parts
+propose contain every occurrence with at most `k` mismatches, and miss one when the pattern is
+split into only `k` parts.
 -/
 
 namespace Cslib.Bioinformatics.Indexing.SearchSchemes
 
 open Cslib.Algorithms.Lean Cslib.Algorithms.Lean.StringMatching
-open Cslib.Bioinformatics.Indexing.BWT Cslib.Bioinformatics.Filtering.CircularFragmentFilter
+open Cslib.Bioinformatics.Filtering.CircularFragmentFilter
 
 /-! ## Parts of a pattern -/
 
@@ -82,9 +83,8 @@ example : ∃ i, ∃ pieces : Fin 2 → List Char, pattern pieces = ['a'].extrac
     pieces i = (![['a'], ['b']] : Fin 2 → List Char) i ∧
     ∑ l, (editDistance ((![['a'], ['b']] : Fin 2 → List Char) l) (pieces l)).ret.distance ≤ 1 ∧
     MatchAt ((![['a'], ['b']] : Fin 2 → List Char) i) ['a'] (0 + partStart pieces i) ∧
-    ∃ r, (backwardSearch (bwt ['a']) ((![['a'], ['b']] : Fin 2 → List Char) i)).1 ≤ r ∧
-      r < (backwardSearch (bwt ['a']) ((![['a'], ['b']] : Fin 2 → List Char) i)).2 ∧
-      (sortedRotations ['a']).getD r 0 = 0 + partStart pieces i :=
+    0 + partStart pieces i ∈
+      SuffixArrayBWT.occurrences ['a'] ((![['a'], ['b']] : Fin 2 → List Char) i) :=
   ((pigeonhole_principle 1 ![['a'], ['b']] ['a']).2 0 1 (by decide) (by decide)).1
     ((editDistance_minimal _ _ [.keep 'a', .delete 'b']
       (by unfold EditScript.Transforms; decide)).trans (by decide))
@@ -127,21 +127,39 @@ example : (List.finRange 3).map (pigeonholeSearch 2 1).upper = [0, 2, 2] ∧
   decide
 example : (List.finRange 4).map (pigeonholeSearch 3 2).order = [2, 1, 0, 3] := by decide
 
-/-! ## Backward search reports exactly the occurrences -/
+/-! ## The pigeonhole filter on a text -/
 
-/-- Whether backward search for `P` on the transform of `t` returns a row whose rotation starts at
-position `q` of `t` (the rows of the interval are below `|t| + 1`). -/
-def reports (t P : List Char) (q : ℕ) : Bool :=
-  (List.range (t.length + 1)).any fun r =>
-    decide ((backwardSearch (bwt t) P).1 ≤ r) && decide (r < (backwardSearch (bwt t) P).2) &&
-      (sortedRotations t).getD r 0 == q
+/-- The windows of `T` that the exact hits of the parts propose: a position `q` that the FM index
+of `T` reports for part `i` proposes the window that starts `partStart parts i` letters earlier,
+if it starts in `T`. -/
+def candidates {p : ℕ} (parts : Fin p → List Char) (T : List Char) : List ℕ :=
+  (List.finRange p).flatMap fun i => (SuffixArrayBWT.occurrences T (parts i)).filterMap fun q =>
+    if partStart parts i ≤ q then some (q - partStart parts i) else none
 
-#guard ["ana", "a", "na", "ban", "", "x", "banana", "nab"].all fun P =>
-  (List.range 9).all fun q =>
-    reports "banana".toList P.toList q == decide (MatchAt P.toList "banana".toList q)
+/-- The positions `j` with `j + |P| ≤ |T|` at which `P` has at most `k` mismatches with `T`. -/
+def hammingOccurrences (k : ℕ) (P T : List Char) : List ℕ :=
+  (List.range (T.length + 1)).filter fun j =>
+    decide (j + P.length ≤ T.length) && decide (hammingErrors P T j ≤ k)
 
--- `ana` occurs in `banana` at `1` and `3`, and the empty word at every position up to `6`.
-#guard (List.range 9).filter (reports "banana".toList "ana".toList) = [1, 3]
-#guard (List.range 9).filter (reports "banana".toList []) = [0, 1, 2, 3, 4, 5, 6]
+/-- `ACGTTGCA`, split into three parts for two mismatches. -/
+def dnaParts : Fin 3 → List Char := ![['A', 'C'], ['G', 'T', 'T'], ['G', 'C', 'A']]
+
+/-- A text that holds `ACGTTGCA` with two mismatches at `2` and with one mismatch at `12`; the
+part `AC` also occurs at `22`, in a window with four mismatches. -/
+def dnaText : List Char := "TTAGGTTGGATTACGTAGCATTACTTTTTT".toList
+
+#guard pattern dnaParts = "ACGTTGCA".toList
+#guard hammingOccurrences 2 (pattern dnaParts) dnaText = [2, 12]
+#guard (hammingOccurrences 2 (pattern dnaParts) dnaText).all (· ∈ candidates dnaParts dnaText)
+-- The filter also proposes the window at `22`, with four mismatches, for the verification to
+-- reject.
+#guard 22 ∈ candidates dnaParts dnaText ∧ hammingErrors (pattern dnaParts) dnaText 22 = 4
+
+/-- The same pattern split into only two parts. -/
+def dnaTwoParts : Fin 2 → List Char := ![['A', 'C', 'G', 'T'], ['T', 'G', 'C', 'A']]
+
+#guard pattern dnaTwoParts = "ACGTTGCA".toList
+-- With two parts the window at `2`, with one mismatch in each part, is not proposed.
+#guard 2 ∉ candidates dnaTwoParts dnaText
 
 end Cslib.Bioinformatics.Indexing.SearchSchemes
