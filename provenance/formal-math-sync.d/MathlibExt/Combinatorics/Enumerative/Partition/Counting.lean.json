@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/Partition/Counting.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7b48004015b9b93ac03df5e92ae14cd56a210e31a6d387bdfc84339327fd56d0", "rationale": "Move the statement and docstring of Greene and Sellers, Theorem 1, from WantedExt/NumberTheory/GreeneSellersInitialRepetitionsWanted.lean and prove it using conjugation on the quotient multiplicities and Glaisher's theorem."}
+  ]
+}
