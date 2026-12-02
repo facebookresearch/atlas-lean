@@ -114,6 +114,18 @@ noncomputable def routeScore {σ ι : Type*} (steps : Finset σ) (data : σ → 
 
 variable {ι σ : Type*}
 
+/-- Apply `routeScore` to steps whose molar masses come from reference samples. Each sample
+amount must be nonzero, but the consumed amount may be zero. No other restrictions are imposed
+algebraically; the physical interpretation requires the sign and accounting conditions of
+`routeScore` and a positive target. -/
+noncomputable def routeScoreOfReferenceSamples (steps : Finset σ) (inputs : σ → Finset ι)
+    (humanTime machineTime humanRate machineRate : σ → ℝ)
+    (amount price sampleMass sampleAmount : σ → ι → ℝ) (hne : ∀ j i, sampleAmount j i ≠ 0)
+    (target : ℝ) : ℝ :=
+  routeScore steps (fun j ↦ Step.ofReferenceSamples (inputs j) (humanTime j) (machineTime j)
+    (humanRate j) (machineRate j) (amount j) (price j) (sampleMass j) (sampleAmount j) (hne j))
+    target
+
 /-- With positive hourly rates, nonnegative human time and zero machine time, the general
 formula gives the human time multiplied by the human-to-machine rate ratio. -/
 theorem timeCost_machineTime_zero (s : Step ι) (hh : 0 < s.humanRate) (hm : 0 < s.machineRate)
