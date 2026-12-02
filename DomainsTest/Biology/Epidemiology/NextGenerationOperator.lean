@@ -38,12 +38,12 @@ private theorem onePoint_nontrivial : Nontrivial E := by
   simp [ae_dirac_eq, Filter.EventuallyEq, Filter.eventually_pure] at he
 
 -- Independent computation of the integral for `a = 3`, `b = 1/2`, `S = 2`.
-example : (∫ _ : Point, (1 / 2 : ℝ) * 2 * 3 ∂μ₁) = 3 := by
+private theorem onePoint_integral : (∫ _ : Point, (1 / 2 : ℝ) * 2 * 3 ∂μ₁) = 3 := by
   rw [integral_dirac]
   norm_num
 
 -- Compute the radius of `3 • 1` without the separable-kernel theorem.
-private theorem onePoint_radius : gelfandRadius (K₁) = 3 := by
+example : gelfandRadius (K₁) = 3 := by
   let : Nontrivial E := onePoint_nontrivial
   rw [gelfandRadius_smul, gelfandRadius_one]
   norm_num
@@ -56,7 +56,8 @@ example : gelfandRadius (0 : E₀ →L[ℝ] E₀) =
   simp
 
 -- Client example: verify the separable action for every input, then apply the public theorem.
-example : generationGrowth (K₁) = ∫ _ : Point, (1 / 2 : ℝ) * 2 * 3 ∂μ₁ := by
+private theorem onePoint_growth_eq_integral :
+    generationGrowth (K₁) = ∫ _ : Point, (1 / 2 : ℝ) * 2 * 3 ∂μ₁ := by
   refine generationGrowth_eq_integral_of_separable (μ := μ₁)
     (fun _ => 3) (fun _ => 1 / 2) (fun _ => 2)
     measurable_const measurable_const measurable_const (fun _ => by norm_num)
@@ -69,7 +70,8 @@ example : generationGrowth (K₁) = ∫ _ : Point, (1 / 2 : ℝ) * 2 * 3 ∂μ�
   rw [h, ← mul_assoc]
   norm_num
 
-private theorem onePoint_growth : generationGrowth (K₁) = 3 := onePoint_radius
+private theorem onePoint_growth : generationGrowth (K₁) = 3 :=
+  onePoint_growth_eq_integral.trans onePoint_integral
 
 private noncomputable def unitInfection : E :=
   (memLp_const (μ := μ₁) (p := 1) (1 : ℝ)).toLp (fun _ : Point => 1)
@@ -100,7 +102,7 @@ example : ∃ φ : E, 0 ≤ φ ∧ ¬ BddAbove (Set.range fun m : ℕ => ‖(K�
   rw [onePoint_orbit_norm] at hbound
   exact (not_le_of_gt (lt_add_one C)) ((hm m le_rfl).trans hbound)
 
--- Client: the radius computation supplies the strict threshold in the public theorem.
+-- Client: the computed integral supplies the strict growth threshold in the public theorem.
 example : ∃ φ : E, 0 ≤ φ ∧ ¬ BddAbove (Set.range fun m : ℕ => ‖(K₁ ^ m) φ‖) := by
   refine exists_nonneg_unbounded_of_one_lt (K₁) ((isPositive_iff_monotone _).mpr ?_) ?_
   · intro x y hxy
