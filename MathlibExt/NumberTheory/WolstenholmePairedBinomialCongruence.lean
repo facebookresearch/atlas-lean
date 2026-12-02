@@ -186,11 +186,18 @@ private lemma coe_invSquare {p : ℕ} [Fact p.Prime] (j : HarmonicIndex p) :
   rw [invSquare, PadicInt.coe_pow, coe_inv_natCast (by omega : 0 < j.val) (by omega : j.val < p),
     inv_pow]
 
+private lemma higherHarmonic_cast_eq_sum_inv_pow (p n r : ℕ) [Fact p.Prime] :
+    (higherHarmonic n r : ℚ_[p]) = ∑ j ∈ Icc 1 n, (j : ℚ_[p])⁻¹ ^ r := by
+  induction n with
+  | zero => simp [higherHarmonic_zero]
+  | succ n ih =>
+    rw [higherHarmonic_succ, Rat.cast_add, ih, sum_Icc_succ_top (Nat.succ_le_succ (Nat.zero_le n))]
+    simp only [one_div, Rat.cast_inv, Rat.cast_pow, Rat.cast_natCast, inv_pow]
+
 private lemma coe_invSquareSum (p : ℕ) [Fact p.Prime] (r : ℕ) :
     (invSquareSum p r : ℚ_[p]) = (higherHarmonic (p - 1) (2 * r) : ℚ_[p]) := by
-  rw [invSquareSum, higherHarmonic.eq_1, PadicInt.coe_sum, Rat.cast_sum]
-  simp only [PadicInt.coe_pow, coe_invSquare, ← inv_pow, ← pow_mul, one_div,
-    Rat.cast_inv, Rat.cast_pow, Rat.cast_natCast]
+  rw [invSquareSum, PadicInt.coe_sum, higherHarmonic_cast_eq_sum_inv_pow]
+  simp only [PadicInt.coe_pow, coe_invSquare, ← inv_pow, ← pow_mul]
   exact sum_coe_sort _ (fun j : ℕ => (j : ℚ_[p])⁻¹ ^ (2 * r))
 
 private lemma toZMod_inv_natCast {p n : ℕ} [Fact p.Prime] (hn : 0 < n) (hlt : n < p) :
@@ -570,11 +577,10 @@ private noncomputable def harmonicDoubleLift (p : ℕ) [Fact p.Prime] : ℤ_[p] 
 
 private lemma coe_harmonicLift (p : ℕ) [Fact p.Prime] (r : ℕ) :
     (harmonicLift p r : ℚ_[p]) = (higherHarmonic (p - 1) r : ℚ_[p]) := by
-  rw [harmonicLift, higherHarmonic.eq_1, PadicInt.coe_sum, Rat.cast_sum]
+  rw [harmonicLift, PadicInt.coe_sum, higherHarmonic_cast_eq_sum_inv_pow]
   refine sum_congr rfl fun j hj => ?_
   have hjb := mem_Icc.mp hj
   rw [PadicInt.coe_pow, coe_inv_natCast (show 0 < j by omega) (show j < p by omega)]
-  simp only [one_div, inv_pow, Rat.cast_inv, Rat.cast_pow, Rat.cast_natCast]
 
 private lemma coe_harmonicDoubleLift (p : ℕ) [Fact p.Prime] :
     (harmonicDoubleLift p : ℚ_[p]) =
