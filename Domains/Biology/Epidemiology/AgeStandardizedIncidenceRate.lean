@@ -109,6 +109,22 @@ private lemma directlyStandardizedRate_eq_sum {w : ι → ℝ} (hw1 : ∑ i, w i
   rw [directlyStandardizedRate_eq_crudeRate, crudeRate_eq_sum_mul_div, hw1, div_one]
   exact Finset.sum_congr rfl fun i _ => mul_comm _ _
 
+/-- The directly standardized rate of counts over person-years, as a sum of scaled counts. -/
+private lemma directlyStandardizedRate_div_eq_sum {w : ι → ℝ} (hw1 : ∑ i, w i = 1)
+    (Y : ι → ℝ≥0) (d : ι → Ω → ℕ) :
+    (fun ω => directlyStandardizedRate w (fun i => (d i ω : ℝ) / Y i)) =
+      ∑ i, fun ω => w i / Y i * (d i ω : ℝ) := by
+  funext ω
+  rw [directlyStandardizedRate_eq_sum hw1, Finset.sum_apply]
+  exact Finset.sum_congr rfl fun i _ => by ring
+
+/-- The directly standardized rate of Poisson counts over person-years is square-integrable. -/
+private lemma memLp_directlyStandardizedRate {w : ι → ℝ} (hw1 : ∑ i, w i = 1)
+    {Y r : ι → ℝ≥0} {d : ι → Ω → ℕ} (hd : ∀ i, HasLaw (d i) (poissonMeasure (r i * Y i)) P) :
+    MemLp (fun ω => directlyStandardizedRate w (fun i => (d i ω : ℝ) / Y i)) 2 P := by
+  rw [directlyStandardizedRate_div_eq_sum hw1]
+  exact memLp_finsetSum' _ fun i _ => (memLp_natCast_of_hasLaw (hd i)).const_mul _
+
 /-- The expected directly standardized rate of Poisson counts over person-years; independence is
 not needed. -/
 private lemma integral_directlyStandardizedRate {w : ι → ℝ} (hw1 : ∑ i, w i = 1)
@@ -129,18 +145,20 @@ private lemma variance_directlyStandardizedRate {w : ι → ℝ} (hw1 : ∑ i, w
     (hd : ∀ i, HasLaw (d i) (poissonMeasure (r i * Y i)) P) :
     Var[fun ω => directlyStandardizedRate w (fun i => (d i ω : ℝ) / Y i); P] =
       ∑ i, w i ^ 2 * r i / Y i := by
-  have hfun : (fun ω => directlyStandardizedRate w (fun i => (d i ω : ℝ) / Y i)) =
-      ∑ i, fun ω => w i / Y i * (d i ω : ℝ) := by
-    funext ω
-    rw [directlyStandardizedRate_eq_sum hw1, Finset.sum_apply]
-    exact Finset.sum_congr rfl fun i _ => by ring
-  rw [hfun, IndepFun.variance_sum (fun i _ => (memLp_natCast_of_hasLaw (hd i)).const_mul _)
+  rw [directlyStandardizedRate_div_eq_sum hw1,
+    IndepFun.variance_sum (fun i _ => (memLp_natCast_of_hasLaw (hd i)).const_mul _)
     fun i _ j _ hij => (hind.indepFun hij).comp (φ := fun n : ℕ => w i / Y i * (n : ℝ))
       (ψ := fun n : ℕ => w j / Y j * (n : ℝ)) Measurable.of_discrete Measurable.of_discrete]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [variance_const_mul, variance_natCast_of_hasLaw (hd i), NNReal.coe_mul]
   have hYi : (Y i : ℝ) ≠ 0 := NNReal.coe_ne_zero.2 (hY i).ne'
   field_simp
+
+/-- The plug-in variance estimator of Poisson counts over person-years is integrable. -/
+private lemma integrable_varianceEstimate {w : ι → ℝ} {Y r : ι → ℝ≥0} {d : ι → Ω → ℕ}
+    (hd : ∀ i, HasLaw (d i) (poissonMeasure (r i * Y i)) P) :
+    Integrable (fun ω => ∑ i, w i ^ 2 * (d i ω : ℝ) / (Y i : ℝ) ^ 2) P :=
+  integrable_finsetSum _ fun i _ => ((integrable_natCast_of_hasLaw (hd i)).const_mul _).div_const _
 
 /-- The expected plug-in variance estimator of Poisson counts over person-years. -/
 private lemma integral_varianceEstimate {w : ι → ℝ} {Y r : ι → ℝ≥0} (hY : ∀ i, 0 < Y i)
@@ -164,11 +182,12 @@ age-specific rates `d i / Y i` under the standard sizes `w i`, the random variab
 the expectation and the variance under `P`. Then:
 
 * for every outcome, `ASR = ∑ i, w i * (d i / Y i)`;
+* the ASR is square-integrable;
 * `E[ASR] = ∑ i, w i * r i`: the ASR is an unbiased estimator of `∑ i, w i * r i`, which is
   `crudeRate w r`, the crude rate that the standard population would have under the rates `r`;
 * `Var(ASR) = ∑ i, w i ^ 2 * r i / Y i`;
-* the plug-in variance estimator `∑ i, w i ^ 2 * d i / Y i ^ 2` has expectation `Var(ASR)`: it is
-  an unbiased estimator of the variance;
+* the plug-in variance estimator `∑ i, w i ^ 2 * d i / Y i ^ 2` is integrable and has expectation
+  `Var(ASR)`: it is an unbiased estimator of the variance;
 * let a second population have person-years `Y' i > 0` and true incidence rates `r' i ≥ 0`, and,
   on a probability space `(Ω', P')` with `Ω'` in the universe of `Ω`, numbers of cases `d' i`
   with values in `ℕ`, `d' i` having the Poisson law of mean `r' i * Y' i` (they need not be
@@ -186,10 +205,12 @@ theorem directlyStandardizedRate_poisson [IsProbabilityMeasure P] {w : ι → �
     (hd : ∀ i, HasLaw (d i) (poissonMeasure (r i * Y i)) P) :
     (∀ ω, directlyStandardizedRate w (fun i => (d i ω : ℝ) / Y i) =
       ∑ i, w i * ((d i ω : ℝ) / Y i)) ∧
+    MemLp (fun ω => directlyStandardizedRate w (fun i => (d i ω : ℝ) / Y i)) 2 P ∧
     ∫ ω, directlyStandardizedRate w (fun i => (d i ω : ℝ) / Y i) ∂P = ∑ i, w i * r i ∧
     crudeRate w (fun i => (r i : ℝ)) = ∑ i, w i * r i ∧
     Var[fun ω => directlyStandardizedRate w (fun i => (d i ω : ℝ) / Y i); P] =
       ∑ i, w i ^ 2 * r i / Y i ∧
+    Integrable (fun ω => ∑ i, w i ^ 2 * (d i ω : ℝ) / (Y i : ℝ) ^ 2) P ∧
     ∫ ω, ∑ i, w i ^ 2 * (d i ω : ℝ) / (Y i : ℝ) ^ 2 ∂P =
       Var[fun ω => directlyStandardizedRate w (fun i => (d i ω : ℝ) / Y i); P] ∧
     ∀ {Ω' : Type v} [MeasurableSpace Ω'] (P' : Measure Ω') [IsProbabilityMeasure P']
@@ -201,7 +222,8 @@ theorem directlyStandardizedRate_poisson [IsProbabilityMeasure P] {w : ι → �
         ∫ ω, directlyStandardizedRate w (fun i => (d' i ω : ℝ) / Y' i) ∂P') := by
   have hmean := integral_directlyStandardizedRate hw1 hY hd
   have hvar := variance_directlyStandardizedRate hw1 hY hind hd
-  refine ⟨fun ω => directlyStandardizedRate_eq_sum hw1 _, hmean, ?_, hvar,
+  refine ⟨fun ω => directlyStandardizedRate_eq_sum hw1 _, memLp_directlyStandardizedRate hw1 hd,
+    hmean, ?_, hvar, integrable_varianceEstimate hd,
     (integral_varianceEstimate hY hd).trans hvar.symm, ?_⟩
   · rw [crudeRate_eq_sum_mul_div, hw1, div_one]
     exact Finset.sum_congr rfl fun i _ => mul_comm _ _
