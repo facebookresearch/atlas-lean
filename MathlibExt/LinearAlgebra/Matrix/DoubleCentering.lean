@@ -7,83 +7,75 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import MathlibExt.Probability.Statistics.PCA
+public import MathlibExt.LinearAlgebra.Matrix.Centering
 
 /-!
 # Double centering of squared Euclidean distances
 
-Multiplication by the centering matrix subtracts the column means. Double centering a squared
-Euclidean distance matrix therefore gives the Gram matrix of the centered observations.
+Left multiplication by the centering matrix `Matrix.centering ι` subtracts the column means.
+Double centering a squared Euclidean distance matrix therefore gives the Gram matrix of the
+centered observations.
 -/
 
 public section
 
-namespace Matrix.GeneralizedMatrixDecomposition
+namespace Matrix
 
-variable {n p : ℕ} {X : Matrix (Fin n) (Fin p) ℝ}
+variable {ι κ : Type*} [Fintype ι] [DecidableEq ι]
 
-/-- The sample-centering matrix is `J = Iₙ − n⁻¹ 𝟙𝟙ᵀ`, where `𝟙` is the all-ones column.
-At `n = 0` it is the identity matrix on the zero-dimensional space. -/
+/-- For a real data matrix `X : Matrix ι κ ℝ` with finite column index `κ`, the squared Euclidean
+distance between rows `i` and `j` is `Δᵢⱼ = ∑ₖ (Xᵢₖ − Xⱼₖ)²`. -/
 @[expose]
-noncomputable def centeringMatrix (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
-  1 - (n : ℝ)⁻¹ • of (fun _ _ ↦ 1)
-
-/-- For a real data matrix `X`, the squared distance between rows `i,j` is
-`Δᵢⱼ = ∑ₖ (Xᵢₖ − Xⱼₖ)²`. -/
-@[expose]
-noncomputable def sqEuclideanDistMatrix (X : Matrix (Fin n) (Fin p) ℝ) : Matrix (Fin n) (Fin n) ℝ :=
+noncomputable def sqEuclideanDistMatrix [Fintype κ] (X : Matrix ι κ ℝ) : Matrix ι ι ℝ :=
   of fun i j ↦ ∑ k, (X i k - X j k) ^ 2
 
-private theorem centering_mul (X : Matrix (Fin n) (Fin p) ℝ) (i j) :
-    (centeringMatrix n * X) i j = X i j - (n : ℝ)⁻¹ * ∑ k, X k j := by
-  rw [centeringMatrix, Matrix.sub_mul, Matrix.one_mul, Matrix.smul_mul]
-  simp [Matrix.mul_apply]
+private theorem centering_mul_apply (X : Matrix ι κ ℝ) (i : ι) (j : κ) :
+    (centering ι * X) i j = X i j - (∑ k, X k j) / Fintype.card ι := by
+  have h := mul_centering_apply Xᵀ j i
+  have hl : (Xᵀ * centering ι) j i = (centering ι * X) i j := by
+    simpa only [transpose_mul, transpose_centering, transpose_transpose] using
+      (transpose_apply (Xᵀ * centering ι) i j).symm
+  simpa only [hl, transpose_apply] using h
 
-/-- For every real `n × p` matrix `X`, PCA column centering is `center X = J X`, where
-`J = Iₙ − n⁻¹ 𝟙𝟙ᵀ`: entry `(i,j)` is `Xᵢⱼ − n⁻¹ ∑ₖ Xₖⱼ`. This includes `n = 0`. -/
-theorem center_eq_centeringMatrix_mul (X : Matrix (Fin n) (Fin p) ℝ) :
-    MathlibExt.Probability.Statistics.PCA.center X = centeringMatrix n * X := by
+private theorem centering_mul_rowConst (x : ι → ℝ) :
+    centering ι * of (fun _ j ↦ x j) = 0 := by
   ext i j
-  simp only [MathlibExt.Probability.Statistics.PCA.center, of_apply,
-    MathlibExt.Probability.Statistics.PCA.colMean, centering_mul, div_eq_inv_mul]
+  have hcard : (Fintype.card ι : ℝ) ≠ 0 := by
+    have : Nonempty ι := ⟨i⟩
+    exact Nat.cast_ne_zero.mpr Fintype.card_ne_zero
+  simp [centering_mul_apply, Finset.sum_const, nsmul_eq_mul, mul_div_cancel_left₀ _ hcard]
 
-private theorem centering_transpose (n : ℕ) : (centeringMatrix n)ᵀ = centeringMatrix n := by
-  rw [centeringMatrix, transpose_sub, transpose_one, transpose_smul]
-  rfl
-
-private theorem center_const (x : Fin n → ℝ) :
-    centeringMatrix n * of (fun _ j ↦ x j) = 0 := by
-  ext i j
-  simp [centering_mul, nsmul_eq_mul, Nat.ne_of_gt (Fin.pos i)]
-
-/-- For any real `n × p` matrix `X`, let `Δᵢⱼ = ∑ₖ (Xᵢₖ − Xⱼₖ)²` and
-`J = Iₙ − n⁻¹ 𝟙𝟙ᵀ`. Then `−½ J Δ J = (J X)(J X)ᵀ`, also for `n = 0`. -/
-theorem double_center_sqEuclideanDist (X : Matrix (Fin n) (Fin p) ℝ) :
-    (-(1 / 2 : ℝ)) • (centeringMatrix n * sqEuclideanDistMatrix X * centeringMatrix n) =
-      (centeringMatrix n * X) * (centeringMatrix n * X)ᵀ := by
-  let J := centeringMatrix n
-  let B : Matrix (Fin n) (Fin n) ℝ := of fun _ j ↦ ∑ k, X j k ^ 2
-  have hB : J * B = 0 := center_const _
-  have ht : Bᵀ * J = 0 := by
-    simpa only [transpose_mul, centering_transpose, transpose_zero, J] using congrArg transpose hB
+/-- For any real matrix `X : Matrix ι κ ℝ` on finite index types `ι` (with decidable equality)
+and `κ`, let `Δᵢⱼ = ∑ₖ (Xᵢₖ − Xⱼₖ)²` and `H = Matrix.centering ι = I − |ι|⁻¹ 𝟙𝟙ᵀ`.
+Then `−½ H Δ H = (H X)(H X)ᵀ`, including when `ι` is empty. -/
+theorem double_center_sqEuclideanDist [Fintype κ] (X : Matrix ι κ ℝ) :
+    (-(1 / 2 : ℝ)) • (centering ι * sqEuclideanDistMatrix X * centering ι) =
+      (centering ι * X) * (centering ι * X)ᵀ := by
+  let H := centering ι
+  let B : Matrix ι ι ℝ := of fun _ j ↦ ∑ k, X j k ^ 2
+  have hB : H * B = 0 := centering_mul_rowConst _
+  have ht : Bᵀ * H = 0 := by
+    simpa only [transpose_mul, transpose_centering, transpose_zero, H] using congrArg transpose hB
   have hd : sqEuclideanDistMatrix X = B + Bᵀ - (2 : ℝ) • (X * Xᵀ) := by
     ext i j
     change (∑ k, (X i k - X j k) ^ 2) = (∑ k, X j k ^ 2) + (∑ k, X i k ^ 2) -
       2 * (∑ k, X i k * X j k)
     rw [Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
-    exact Finset.sum_congr rfl fun k _ ↦ by ring
-  change _ • (J * _ * J) = (J * X) * (J * X)ᵀ
-  rw [hd, Matrix.mul_sub, Matrix.mul_add, hB, zero_add, Matrix.sub_mul, Matrix.mul_assoc J Bᵀ,
-    ht, Matrix.mul_zero, zero_sub, Matrix.mul_smul, Matrix.smul_mul, smul_neg, smul_smul,
-    transpose_mul, centering_transpose]
-  norm_num [Matrix.mul_assoc, J]
+    exact Finset.sum_congr rfl fun k _ ↦ by
+      rw [sub_sq, add_comm (X j k ^ 2), add_sub_right_comm, mul_assoc]
+  change _ • (H * _ * H) = (H * X) * (H * X)ᵀ
+  rw [hd, Matrix.mul_sub, Matrix.mul_add, hB, zero_add, Matrix.sub_mul, Matrix.mul_assoc H Bᵀ,
+    ht, Matrix.mul_zero, zero_sub, Matrix.mul_smul, Matrix.smul_mul, smul_neg, neg_smul, neg_neg,
+    smul_smul, div_mul_cancel₀ (1 : ℝ) two_ne_zero, one_smul, transpose_mul, transpose_centering]
+  simp only [Matrix.mul_assoc, H]
 
-/-- If every column of a real `n × p` matrix `X` sums to zero, let `Δᵢⱼ = ∑ₖ (Xᵢₖ − Xⱼₖ)²`
-and `J = Iₙ − n⁻¹ 𝟙𝟙ᵀ`. Then `−½ J Δ J = X Xᵀ`, including for `n = 0`. -/
-theorem double_center_sqEuclideanDist_of_centered (hc : ∀ k, ∑ i, X i k = 0) :
-    (-(1 / 2 : ℝ)) • (centeringMatrix n * sqEuclideanDistMatrix X * centeringMatrix n) =
-      X * Xᵀ := by
-  have h : centeringMatrix n * X = X := by ext i j; simp [centering_mul, hc]
+/-- If every column of a real matrix `X : Matrix ι κ ℝ` on finite index types `ι` (with decidable
+equality) and `κ` sums to zero (`∀ k, ∑ i, X i k = 0`), then for `Δᵢⱼ = ∑ₖ (Xᵢₖ − Xⱼₖ)²` and
+`H = Matrix.centering ι`, `−½ H Δ H = X Xᵀ`, including when `ι` is empty. -/
+theorem double_center_sqEuclideanDist_of_centered [Fintype κ] {X : Matrix ι κ ℝ}
+    (hc : ∀ k, ∑ i, X i k = 0) :
+    (-(1 / 2 : ℝ)) • (centering ι * sqEuclideanDistMatrix X * centering ι) = X * Xᵀ := by
+  have h : centering ι * X = X := by ext i j; simp [centering_mul_apply, hc]
   rw [double_center_sqEuclideanDist, h]
 
-end Matrix.GeneralizedMatrixDecomposition
+end Matrix
