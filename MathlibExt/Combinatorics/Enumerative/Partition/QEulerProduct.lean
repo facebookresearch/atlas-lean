@@ -94,6 +94,13 @@ theorem qEulerProduct_eq_expand (k : ℕ) (hk : k ≠ 0) :
   have prod := (WithPiTopology.hasProd_one_sub_X_pow ℤ).map (expand k hk) cont
   simpa [qEulerProduct, Function.comp_def, pow_mul] using prod.tprod_eq
 
+/-- **Substitution in an Euler product.** For positive indices $a$ and $b$, replacing $q$
+by $q^a$ in $f_b$ gives $f_{ab}$. -/
+theorem expand_qEulerProduct (a b : ℕ) (ha : a ≠ 0) (hb : b ≠ 0) :
+    expand a ha (qEulerProduct b) = qEulerProduct (a * b) := by
+  rw [qEulerProduct_eq_expand b hb, qEulerProduct_eq_expand (a * b) (Nat.mul_ne_zero ha hb),
+    expand_mul]
+
 /-- **Constant term of the Euler products.** For every natural number $k \ge 1$, the integer power
 series $f_k = \prod_{m \ge 1} (1 - q^{km})$ has constant coefficient $1$.
 
