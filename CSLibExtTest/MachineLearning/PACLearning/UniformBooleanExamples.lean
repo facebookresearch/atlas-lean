@@ -17,6 +17,13 @@ open scoped ENNReal NNReal
 
 local notation "cubeLaw" => Measure.uniformOfFinset Finset.univ
 
+-- The definition unfolds from an importing module to its measure form.
+example (A : Learner (Fin 1 → Bool) Bool 2) (C : ConceptClass (Fin 1 → Bool) Bool) (ε δ : ℝ≥0) :
+    LearnsUniformExamples A C ε δ ↔ ∀ f ∈ C, Measure.pi (fun _ : Fin 2 => cubeLaw)
+      {s : Fin 2 → Fin 1 → Bool | (ε : ℝ≥0∞) < trueError cubeLaw f (A fun j => (s j, f (s j)))} ≤
+        (δ : ℝ≥0∞) :=
+  Iff.rfl
+
 private def no : (Fin 1 → Bool) → Bool := fun _ => false
 private def yes : (Fin 1 → Bool) → Bool := fun _ => true
 
