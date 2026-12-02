@@ -39,6 +39,10 @@ example : outer.eval predModel rho = true := by decide
 example : unequalOuter.eval predModel rho = true := by decide
 example : (Formula.ge 1 topF 2 (.pred 0 2)).eval predModel rho = false := by decide
 
+-- Under one binder, indices 1 and 2 refer to different outer variables: `rho 0 = 1`
+-- and `rho 1 = 2`. No tuple satisfies their equality; collapsing them counts all three.
+example : (Formula.ge 1 (.equal 1 2) 1 topF).eval predModel rho = false := by decide
+
 -- In the existential body index 1 denotes the first tuple coordinate, not the old free
 -- assignment or the existential witness. Exactly two tuple entries satisfy predicate 0.
 private def nested : Formula := .ex (.conj (.equal 0 1) (.pred 0 1))

@@ -13,27 +13,23 @@ public import CSLibExt.Logics.FirstOrder.PolyadicCounting
 public import CSLibExt.Computability.Decidability.Basic
 
 /-!
-# Finite satisfiability for monadic logic with polyadic counting
+# Finite satisfiability and validity for monadic logic with polyadic counting
 
-The syntax has equality and unary predicate symbols, but its cardinality comparisons can count
-ordered tuples of arbitrary finite arity. This is the finite-model problem, not satisfiability
-in unrestricted structures or the comparison of two unary set sizes alone.
+Equality and unary predicate symbols suffice: the counting comparisons range over ordered tuples
+of arbitrary finite arity. Satisfiability permits free variables; validity is a language of
+closed sentences. Both problems use the same syntax codes and nonempty finite carriers.
 -/
 
 public section
 
 namespace Cslib.Logic.PolyadicCounting
 
-/-- No multi-stack machine decides the fixed set of formula codes that have a finite nonempty
-model and a satisfying assignment. J. van Benthem and T. Icard, *Interleaving logic and counting*,
-§5.1, Proposition 4, arXiv:2507.05219v1, p. 27. -/
-public theorem_wanted not_tm2Decidable_finiteSatCodes :
-  ¬ Cslib.Decidability.TM2Decidable (· ∈ finiteSatCodes)
-
-/-- The fixed codes of closed sentences true in every nonempty finite model are not computably
-enumerable. Van Benthem and Icard, §5.1, p. 27, the observation immediately before Proposition 5.
-This is non-recognizability, not just the absence of a total decision procedure. -/
-public theorem_wanted not_tm2Recognizable_finiteValidCodes :
-  ¬ Cslib.Decidability.TM2Recognizable (· ∈ finiteValidCodes)
+/-- No multi-stack machine decides the formula codes with a satisfying assignment in some
+nonempty finite model, and no multi-stack machine recognizes the codes of closed sentences
+true in every nonempty finite model. Van Benthem and Icard, *Interleaving logic and counting*,
+§5.1, arXiv:2507.05219v1, p. 27: Proposition 4 and the observation preceding Proposition 5. -/
+public theorem_wanted finiteSat_undecidable_and_finiteValid_unrecognizable :
+  (¬ Cslib.Decidability.TM2Decidable (· ∈ finiteSatCodes)) ∧
+    (¬ Cslib.Decidability.TM2Recognizable (· ∈ finiteValidCodes))
 
 end Cslib.Logic.PolyadicCounting
