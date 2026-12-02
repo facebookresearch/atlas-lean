@@ -27,6 +27,18 @@ namespace MetaMathlibExt
 open Ordinal Filter Topology
 open scoped Pointwise
 
+/-- **Compactness of the iterated derived sets.** Every finite iterate of the derived set of a
+self-similar compact set of module `μ` and ratio `ρ` is compact, including the zeroth iterate. -/
+public theorem IsSelfSimilarCompactSet.isCompact_iterate_derivedSet {K : Set ℝ} {μ : ℕ} {ρ : ℝ}
+    (hK : IsSelfSimilarCompactSet K μ ρ) (m : ℕ) :
+    IsCompact (derivedSet^[m] K) := by
+  induction m with
+  | zero => exact (isSelfSimilarCompactSet_iff.mp hK).2.2.1
+  | succ m ih =>
+    rw [Function.iterate_succ_apply']
+    exact ih.of_isClosed_subset (isClosed_derivedSet _)
+      ((isClosed_iff_derivedSet_subset _).mp ih.isClosed)
+
 namespace isArithmeticalCompactSet_derivedSet_iterate
 
 private theorem image_derivedSet {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
@@ -70,23 +82,13 @@ private theorem smul_mem {c : ℝ} (hc : c ≠ 0) {A : Set ℝ} {x : ℝ} :
 
 private theorem isClosed_of_isSelfSimilar {K : Set ℝ} {μ : ℕ} {ρ : ℝ}
     (hK : IsSelfSimilarCompactSet K μ ρ) : IsClosed K :=
-  hK.2.2.1.isClosed
+  (isSelfSimilarCompactSet_iff.mp hK).2.2.1.isClosed
 
 private theorem antitone_iterate {K : Set ℝ} {μ : ℕ} {ρ : ℝ}
     (hK : IsSelfSimilarCompactSet K μ ρ) :
     Antitone fun m => derivedSet^[m] K := by
   apply Monotone.antitone_iterate_of_map_le (fun _ _ h => derivedSet_mono _ _ h)
   exact (isClosed_iff_derivedSet_subset K).mp (isClosed_of_isSelfSimilar hK)
-
-private theorem isCompact_iterate {K : Set ℝ} {μ : ℕ} {ρ : ℝ}
-    (hK : IsSelfSimilarCompactSet K μ ρ) (m : ℕ) :
-    IsCompact (derivedSet^[m] K) := by
-  induction m with
-  | zero => exact hK.2.2.1
-  | succ m ih =>
-    rw [Function.iterate_succ_apply']
-    exact ih.of_isClosed_subset (isClosed_derivedSet _)
-      ((isClosed_iff_derivedSet_subset _).mp ih.isClosed)
 
 private theorem subset_iterate {K : Set ℝ} {μ : ℕ} {ρ : ℝ}
     (hK : IsSelfSimilarCompactSet K μ ρ) (m : ℕ) :
@@ -138,7 +140,7 @@ private theorem module_pos {K : Set ℝ} {μ ρ : ℕ}
           = (ρ : ℝ) * ((1 / (ρ : ℝ) ^ κ 1) * (ρ : ℝ) ^ j) := by ring
       rw [hmul, ← heq, smul_mem hρ0]
       simpa [mul_div_cancel_left₀ _ hρ0] using ih
-  obtain ⟨M, hM⟩ := bddAbove_def.mp hS.2.2.1.bddAbove
+  obtain ⟨M, hM⟩ := bddAbove_def.mp (isSelfSimilarCompactSet_iff.mp hS).2.2.1.bddAbove
   have hlim : Filter.Tendsto (fun j => (1 / (ρ : ℝ) ^ κ 1) * (ρ : ℝ) ^ j)
       Filter.atTop Filter.atTop :=
     Filter.Tendsto.const_mul_atTop hx0pos
@@ -150,7 +152,7 @@ private theorem module_pos {K : Set ℝ} {μ ρ : ℕ}
 private theorem layer_mem_smul_iff {K : Set ℝ} {μ : ℕ} {ρ : ℝ}
     (hK : IsSelfSimilarCompactSet K μ ρ) (v : ℕ) (y : ℝ) :
     ρ * y ∈ selfSimilarLayer K v ↔ y ∈ selfSimilarLayer K (v + μ) := by
-  have hρ : ρ ≠ 0 := (zero_lt_one.trans hK.1).ne'
+  have hρ : ρ ≠ 0 := (zero_lt_one.trans (isSelfSimilarCompactSet_iff.mp hK).1).ne'
   let e := Homeomorph.mulLeft₀ ρ hρ
   have comm : Function.Commute (Set.preimage e) derivedSet := by
     intro A
@@ -176,7 +178,7 @@ private theorem mem_layer_div_pow {K : Set ℝ} {μ : ℕ} {ρ x : ℝ}
   induction j with
   | zero => simpa using hx
   | succ j ih =>
-    have hρ : ρ ≠ 0 := (zero_lt_one.trans hK.1).ne'
+    have hρ : ρ ≠ 0 := (zero_lt_one.trans (isSelfSimilarCompactSet_iff.mp hK).1).ne'
     have h1 : x / ρ ^ (j + 1) ∈ selfSimilarLayer K (v + j * μ + μ) := by
       refine (layer_mem_smul_iff hK (v + j * μ) (x / ρ ^ (j + 1))).mp ?_
       have e : ρ * (x / ρ ^ (j + 1)) = x / ρ ^ j := by
@@ -233,10 +235,10 @@ private theorem iInter_subset_singleton {K : Set ℝ} {μ ρ : ℕ}
       rw [smul_iterate hρ0 _ m, hS.smul_derivedSet_iterate] at h2
       exact h2
   have hxK : x ∈ K := hx 0
-  have hxnn : 0 ≤ x := hS.2.2.2.1 hxK
+  have hxnn : 0 ≤ x := (isSelfSimilarCompactSet_iff.mp hS).2.2.2.1 hxK
   by_contra hne
   have hxpos : 0 < x := lt_of_le_of_ne hxnn (Ne.symm hne)
-  obtain ⟨M, hM⟩ := bddAbove_def.mp hS.2.2.1.bddAbove
+  obtain ⟨M, hM⟩ := bddAbove_def.mp (isSelfSimilarCompactSet_iff.mp hS).2.2.1.bddAbove
   have hlim : Filter.Tendsto (fun j => (ρ : ℝ) ^ j * x) Filter.atTop Filter.atTop := by
     have h := Filter.Tendsto.const_mul_atTop hxpos
       (tendsto_pow_atTop_atTop_of_one_lt (scalar_pos hK))
@@ -310,7 +312,7 @@ private theorem zero_mem_iterate {K : Set ℝ} {μ ρ : ℕ}
   cases m with
   | zero =>
     have h0 : (0 : ℝ) ∈ K :=
-      hS.2.2.1.isClosed.mem_of_tendsto (hlim (κ 1))
+      (isSelfSimilarCompactSet_iff.mp hS).2.2.1.isClosed.mem_of_tendsto (hlim (κ 1))
         (Filter.Eventually.of_forall fun k => hmemK _ (by omega : κ 1 ≤ κ 1 + k))
     simpa using h0
   | succ m =>
@@ -485,9 +487,10 @@ private theorem selfSimilar_transfer {K : Set ℝ} {μ ρ : ℕ}
     IsSelfSimilarCompactSet (derivedSet^[j] K) μ (ρ : ℝ) := by
   have hS := hK.isSelfSimilarCompactSet
   have hρ0 : (ρ : ℝ) ≠ 0 := scalar_ne_zero hK
-  refine ⟨scalar_pos hK, ⟨0, zero_mem_iterate hK j⟩, isCompact_iterate hS j, ?_, ?_, ?_⟩
-  · exact (subset_iterate hS j).trans hS.2.2.2.1
-  · exact hS.2.2.2.2.1.mono le_rfl (subset_iterate hS j)
+  refine isSelfSimilarCompactSet_iff.mpr
+    ⟨scalar_pos hK, ⟨0, zero_mem_iterate hK j⟩, hS.isCompact_iterate_derivedSet j, ?_, ?_, ?_⟩
+  · exact (subset_iterate hS j).trans (isSelfSimilarCompactSet_iff.mp hS).2.2.2.1
+  · exact (isSelfSimilarCompactSet_iff.mp hS).2.2.2.2.1.mono le_rfl (subset_iterate hS j)
   · have e1 : derivedSet^[μ + j] K = derivedSet^[μ] (derivedSet^[j] K) :=
       Function.iterate_add_apply _ _ _ _
     have e2 : derivedSet^[μ + j] K = derivedSet^[j] (derivedSet^[μ] K) := by
@@ -591,7 +594,7 @@ private theorem layer_image_mul_pow {K : Set ℝ} {μ : ℕ} {ρ : ℝ}
   · rintro ⟨y, hy, rfl⟩
     exact mem_layer_mul_pow hK hy
   · intro hx
-    have hρ : ρ ≠ 0 := (zero_lt_one.trans hK.1).ne'
+    have hρ : ρ ≠ 0 := (zero_lt_one.trans (isSelfSimilarCompactSet_iff.mp hK).1).ne'
     refine ⟨x / ρ ^ j, mem_layer_div_pow hK hx j, ?_⟩
     change ρ ^ j * (x / ρ ^ j) = x
     rw [mul_comm]
