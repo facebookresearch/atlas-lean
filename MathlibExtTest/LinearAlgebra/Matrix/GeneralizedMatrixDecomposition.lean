@@ -96,21 +96,20 @@ example : sqEuclideanDistMatrix centered = !![0, 2, 5; 2, 0, 5; 5, 5, 0] := by
   ext i j; fin_cases i <;> fin_cases j <;>
     norm_num [sqEuclideanDistMatrix, centered, Fin.sum_univ_two]
 
-example : (-(1 / 2 : ℝ)) • (centeringMatrix 3 * sqEuclideanDistMatrix centered *
-    centeringMatrix 3) = centered * centeredᵀ := by
+example : (-(1 / 2 : ℝ)) • (Matrix.centering (Fin 3) * sqEuclideanDistMatrix centered *
+    Matrix.centering (Fin 3)) = centered * centeredᵀ := by
   apply double_center_sqEuclideanDist_of_centered
   intro k; fin_cases k <;> norm_num [centered, Fin.sum_univ_succ]
 
-example : (-(1 / 2 : ℝ)) • (centeringMatrix 2 * sqEuclideanDistMatrix data * centeringMatrix 2) =
-    (centeringMatrix 2 * data) * (centeringMatrix 2 * data)ᵀ :=
+example : (-(1 / 2 : ℝ)) • (Matrix.centering (Fin 2) * sqEuclideanDistMatrix data *
+    Matrix.centering (Fin 2)) =
+    (Matrix.centering (Fin 2) * data) * (Matrix.centering (Fin 2) * data)ᵀ :=
   double_center_sqEuclideanDist data
 
 example : let X : Matrix (Fin 0) (Fin 2) ℝ := 0
-    (-(1 / 2 : ℝ)) • (centeringMatrix 0 * sqEuclideanDistMatrix X * centeringMatrix 0) = X * Xᵀ :=
+    (-(1 / 2 : ℝ)) • (Matrix.centering (Fin 0) * sqEuclideanDistMatrix X *
+      Matrix.centering (Fin 0)) = X * Xᵀ :=
   double_center_sqEuclideanDist_of_centered (fun _ ↦ by simp)
-
-example : MathlibExt.Probability.Statistics.PCA.center data = centeringMatrix 2 * data :=
-  center_eq_centeringMatrix_mul data
 
 private abbrev covData : Mat := !![0, 2; 1, 0]
 private abbrev loadings : Mat := !![0, 1; 1, 0]
