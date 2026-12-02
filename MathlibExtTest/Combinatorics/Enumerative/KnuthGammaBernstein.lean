@@ -22,7 +22,8 @@ open Complex (Gamma I)
 
 private lemma gammaBinom_at_zero (u : ℂ) (hu : -1 < u.re) : gammaBinom u 0 = 1 := by
   have h : Gamma (u + 1) ≠ 0 := Complex.Gamma_ne_zero_of_re_pos (by simp; linarith)
-  simp [gammaBinom, Complex.Gamma_one, h]
+  rw [← inv_inv (gammaBinom u 0), inv_gammaBinom, inv_div]
+  simp [Complex.Gamma_one, h]
 
 -- Direct small-argument Gamma calculation, independent of the proof's moment recurrences.
 private lemma leftWeights_at_one :
@@ -36,7 +37,8 @@ private lemma leftWeights_at_one :
   have h₄ : Gamma 4 = 6 := by norm_num [Nat.factorial]
   have h₆ : Gamma 6 = 120 := by norm_num [Nat.factorial]
   have h₂ : Gamma 3 = 2 := by simp
-  unfold gammaBinom
+  rw [← inv_inv (gammaBinom 3 (3 / 2)), ← inv_inv (gammaBinom 5 (5 / 2))]
+  simp only [inv_gammaBinom, inv_div]
   constructor
   all_goals
     norm_num [h₄, h₆, h₂, h₇, h₅, inv_div]
@@ -45,7 +47,8 @@ private lemma leftWeights_at_one :
 
 private lemma gammaBinom_at_one (u : ℂ) (hu : 0 < u.re) : gammaBinom u 1 = u := by
   have h := Complex.Gamma_ne_zero_of_re_pos hu
-  rw [gammaBinom, sub_add_cancel, show (1 : ℂ) + 1 = (1 : ℕ) + 1 by norm_num,
+  rw [← inv_inv (gammaBinom u 1), inv_gammaBinom, inv_div, sub_add_cancel,
+    show (1 : ℂ) + 1 = (1 : ℕ) + 1 by norm_num,
     Complex.Gamma_nat_eq_factorial, Complex.Gamma_add_one u (fun hz ↦ by simp [hz] at hu)]
   simp [h]
 
@@ -84,3 +87,23 @@ example (x : ℂ) :
   norm_num [Finset.sum_range_succ, gammaBinom_at_zero (-(1 / 4)) (by norm_num [Complex.div_ofNat_re])]
     at h
   exact h
+
+private noncomputable def evenSumLhs (n : ℕ) (v : ℝ) : ℂ :=
+  ∑ k ∈ range (n / 2 + 1),
+    (n.choose (2 * k) : ℂ) / 2 ^ (2 * k) * ((2 * k).choose k : ℂ) *
+      (gammaBinom ((2 * k + v) / 2) k)⁻¹
+
+private noncomputable def evenSumRhs (n : ℕ) (v : ℝ) : ℂ :=
+  1 / 2 ^ n * gammaBinom (2 * n + v) ((2 * n + v) / 2) * (gammaBinom (n + v) (v / 2))⁻¹
+
+-- At degree two and v = 0 the two even summands are 1 and 1/2; the right side is 6/4.
+example : evenSumLhs 2 0 = 3 / 2 ∧ evenSumRhs 2 0 = 3 / 2 := by
+  have h : gammaBinom 4 2 = 6 := by
+    rw [← inv_inv (gammaBinom 4 2), inv_gammaBinom, inv_div]
+    norm_num [Nat.factorial]
+  constructor
+  · norm_num [evenSumLhs, Finset.sum_range_succ, inv_gammaBinom, Nat.factorial]
+  · norm_num [evenSumRhs, inv_gammaBinom, Nat.factorial, h]
+
+example : evenSumLhs 2 0 = evenSumRhs 2 0 :=
+  sum_choose_two_mul_inv_gammaBinom 2 0 (by norm_num)
