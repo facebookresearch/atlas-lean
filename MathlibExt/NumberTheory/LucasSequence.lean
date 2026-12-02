@@ -83,6 +83,16 @@ def lucasNumber : ℕ → ℕ
   | 1 => 1
   | n + 2 => lucasNumber (n + 1) + lucasNumber n
 
+/- The defining value of the Lucas numbers at zero. -/
+theorem lucasNumber_zero : lucasNumber 0 = 2 := rfl
+
+/- The defining value of the Lucas numbers at one. -/
+theorem lucasNumber_one : lucasNumber 1 = 1 := rfl
+
+/- The defining recurrence of the Lucas numbers. -/
+theorem lucasNumber_add_two (n : ℕ) :
+    lucasNumber (n + 2) = lucasNumber (n + 1) + lucasNumber n := rfl
+
 /-- **Lucas numbers from neighboring Fibonacci numbers.** For every natural number $m$,
 $L_{m+1} = F_m + F_{m+2}$, with $L_0 = 2$, $L_1 = 1$, $F_0 = 0$, and $F_1 = 1$. -/
 theorem lucasNumber_add_one_eq_fib_add_fib (m : ℕ) :
