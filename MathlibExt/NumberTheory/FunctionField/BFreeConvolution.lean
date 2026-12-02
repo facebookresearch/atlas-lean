@@ -45,6 +45,19 @@ Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, Section 1, d
 @[expose] public def IsBFree {F : Type*} [Field F] (κ : F[X] → ℕ) (f : F[X]) : Prop :=
   ∀ P : F[X], P.Monic → Irreducible P → ¬ P ^ κ P ∣ f
 
+/-- **A monic polynomial divides its κ-power.** Over a field, if every monic
+irreducible has a nonzero κ-exponent, then every monic polynomial divides its
+κ-power. -/
+public theorem dvd_kappaPow {F : Type*} [Field F] (κ : F[X] → ℕ)
+    (hκ : ∀ p : F[X], p.Monic → Irreducible p → κ p ≠ 0) {r : F[X]} (hr : r.Monic) :
+    r ∣ kappaPow κ r := by
+  classical
+  have h := Multiset.prod_dvd_prod_of_dvd (S := normalizedFactors r) id (fun p => p ^ κ p)
+    (fun p hp => by
+      obtain ⟨hirr, hm, _⟩ := (Polynomial.mem_normalizedFactors_iff hr.ne_zero).mp hp
+      exact dvd_pow_self _ (hκ p hm hirr))
+  simpa [kappaPow, prod_normalizedFactors_eq hr.ne_zero, hr.normalize_eq_self] using h
+
 namespace monicDirichletConv_bFreeIndicator_moebius
 
 variable {F : Type*} [Field F]
@@ -91,16 +104,6 @@ private theorem kappaPow_mul (κ : F[X] → ℕ) {r s : F[X]} (hr : r ≠ 0) (hs
     kappaPow κ (r * s) = kappaPow κ r * kappaPow κ s := by
   classical
   simp [kappaPow, normalizedFactors_mul hr hs]
-
-private theorem dvd_kappaPow (κ : F[X] → ℕ)
-    (hκ : ∀ p : F[X], p.Monic → Irreducible p → κ p ≠ 0) {r : F[X]} (hr : r.Monic) :
-    r ∣ kappaPow κ r := by
-  classical
-  have h := Multiset.prod_dvd_prod_of_dvd (S := normalizedFactors r) id (fun p => p ^ κ p)
-    (fun p hp => by
-      obtain ⟨hirr, hm, _⟩ := (Polynomial.mem_normalizedFactors_iff hr.ne_zero).mp hp
-      exact dvd_pow_self _ (hκ p hm hirr))
-  simpa [kappaPow, prod_normalizedFactors_eq hr.ne_zero, hr.normalize_eq_self] using h
 
 private theorem dvd_of_dvd_kappaPow (κ : F[X] → ℕ) {p r : F[X]} (hp : Irreducible p)
     (h : p ∣ kappaPow κ r) : p ∣ r := by
@@ -319,6 +322,7 @@ public theorem monicDirichletConv_bFreeIndicator_moebius {F : Type*} [Field F]
       simp only [Finset.mem_filter, mem_kappaDivisors hκ, Set.Finite.mem_toFinset,
         Set.mem_ofPred_eq]
       exact ⟨fun ⟨⟨hm, _⟩, he⟩ => ⟨hm, he⟩, fun ⟨hm, he⟩ => ⟨⟨hm, he ▸ dvd_rfl⟩, he⟩⟩
+
 open Classical in
 -- Distinct monic irreducibles are already the normalized factors of their product.
 private theorem normalizedFactors_finset_prod {F : Type*} [Field F] (s : Finset F[X])
@@ -472,6 +476,5 @@ public theorem monic_sum_moebius_mul_natDegree_div_norm {F : Type*} [Field F] [F
       dsimp only [w]
       field_simp [show q ^ p.natDegree ≠ 0 by linarith, show 1 - q ^ p.natDegree ≠ 0 by linarith]
       ring
-
 
 end MetaMathlibExt
