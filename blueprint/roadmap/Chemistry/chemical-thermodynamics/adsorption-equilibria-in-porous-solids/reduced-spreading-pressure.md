@@ -19,14 +19,6 @@ interval. Pressure replaces fugacity for an ideal-gas bulk.
 
 Graduate level. Spreading pressure is the quantity equalized across components in ideal adsorbed solution theory; as practical advice, pure-component fits used for IAST should obey Henry's law at low loading.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 The surface area $A$ is not measured directly, so the reduced form $\Pi$, with units of loading, is used. Monotonicity
