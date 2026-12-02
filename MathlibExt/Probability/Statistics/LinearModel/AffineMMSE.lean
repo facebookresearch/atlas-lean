@@ -9,9 +9,13 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.Data.Matrix.Mul
+public import Mathlib.LinearAlgebra.Matrix.DotProduct
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.LinearAlgebra.Matrix.Trace
-public import MathlibExt.Probability.Statistics.CovarianceMatrix
+public import Mathlib.Probability.Moments.Covariance
+public import Mathlib.Probability.Moments.Variance
 
 /-!
 # Affine minimum mean-square-error estimation
