@@ -37,6 +37,7 @@ public import MathlibExt.NumberTheory.TribonacciEveryThirdTerm
 public import MathlibExt.NumberTheory.TribonacciSequenceWithInitialValues001
 public import MathlibExt.NumberTheory.TrinomialCoefficient
 public import MathlibExt.Combinatorics.Enumerative.TrinomialCoefficientRationalSeries
+public import MathlibExt.Combinatorics.Enumerative.TrinomialAlternatingProgression
 
 /-!
 # The 2-Pascal triangle (Otmani)
@@ -77,26 +78,6 @@ public theorem_wanted sum_trinomialCoefficient_arith_prog (n x b : ℕ) (hxb : x
         z ^ (x + b * k) =
       z ^ n * (1 / b) * ∑ j ∈ Finset.Icc 1 b,
         w ^ ((j : ℤ) * ((n : ℤ) - x)) * (1 + z * w ^ j + (z * w ^ j)⁻¹) ^ n
-
-/-- **Alternating sums of trinomial coefficients in an arithmetic progression.** Write
-$\binom{n}{k}_2$ for the trinomial coefficient, the coefficient of $t^k$ in $(1 + t + t^2)^n$.
-For natural numbers $n$, $x$, $b$ with $b$ even and $x < b$,
-
-$$\sum_{k=0}^{2n} (-1)^k \binom{n}{x + bk}_2 = \frac{1}{b} \sum_{j=1}^{b}
-\cos\frac{\pi(n - x)(1 + 2j)}{b} \left(1 + 2\cos\frac{\pi(2j + 1)}{b}\right)^n.$$
-
-The paper sums over all $k \ge 0$ (the terms with $k > 2n$ vanish) and does not state
-$x < b$; without it the identity fails: for $n = 3$ and $b = x = 2$ the left side is $1$ and
-the right side is $0$.
-
-Source: Yassine Otmani, *The 2-Pascal Triangle and a Related Riordan Array*, Journal of
-Integer Sequences 28 (2025), Article 25.3.5, Corollary 11 (`jis-2025-25.3.5-cor-11`). -/
-public theorem_wanted sum_trinomialCoefficient_arith_prog_alternating (n x b : ℕ)
-    (hb : Even b) (hxb : x < b) :
-    ∑ k ∈ Finset.range (2 * n + 1), (trinomialCoefficient n (x + b * k) : ℝ) * (-1) ^ k =
-      1 / b * ∑ j ∈ Finset.Icc 1 b,
-        Real.cos (Real.pi * ((n : ℝ) - x) * (1 + 2 * j) / b) *
-          (1 + 2 * Real.cos (Real.pi * (2 * j + 1) / b)) ^ n
 
 /-- **Weighted diagonal sums of trinomial coefficients by coefficient extraction.** Write
 $\binom{n}{k}_2$ for the trinomial coefficient, the coefficient of $t^k$ in $(1+t+t^2)^n$,
