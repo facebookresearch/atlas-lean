@@ -24,7 +24,7 @@ $$
 \tilde U\mid\lambda,P_U,P_V,U+V\ \sim\ \mathrm{Bin}\Big(\lambda,\frac{P_U}{P_U+P_V}\Big).
 $$
 
-**Proposition (validity).** Under the null hypothesis for taxon $j$, the rarefied test has level $\alpha$.
+**Proposition (validity).** Under $H_0^{(j)}$ together with the joint independence $\mathbf P(\mathbf b_j)/\mathbf b_j'\mathbf P \perp\!\!\!\perp (\mathbf Y, N, \mathbf b_j'\mathbf P)$ across independent samples (so the within-set composition is independent of the trait, sequencing depth, and reference-plus-$j$ total abundance jointly), the rarefied test has level $\alpha$. (Brill, Amir and Heller state Proposition 1 under $H_0^{(j)}$ alone, but its proof conditions on the sample totals and requires this extra joint-independence hypothesis; otherwise dependence between $\mathbf P(\mathbf b_j)/\mathbf b_j'\mathbf P$ and $(\mathbf Y, N, \mathbf b_j'\mathbf P)$ can break exchangeability of the rarefied counts at the common depth $\lambda$.)
 
 **Proposition (normalized counts are biased).** Without rarefaction,
 
@@ -36,7 +36,7 @@ so naive ratio normalization mixes the target ratio with a depth-dependent detec
 
 ## Expansion
 
-Conditioning on the reference-plus-$j$ total turns multinomial counts into a binomial with success probability equal to the within-reference proportion; rarefying to a common $\lambda$ removes the dependence on the sample-specific total, which may differ systematically between groups. Under $H_0^{(j)}$ the composition of the augmented set, and hence that proportion, is independent of $\mathbf Y$, so the rarefied counts are exchangeable across groups and any permutation or rank test is exact. The bias identity shows why dividing by reference totals is not enough: the factor $\mathbb P(\mathbf b_j'\mathbf X>0\mid\mathbf P)$ varies with depth and composition, inflating type I error when depths differ by group. The method requires choosing a reference set of taxa believed not to change, which the source selects by a data-driven variance criterion.
+Conditioning on the reference-plus-$j$ total turns multinomial counts into a binomial with success probability equal to the within-reference proportion; rarefying to a common $\lambda$ removes the dependence on the sample-specific total, which may differ systematically between groups. Under $H_0^{(j)}$ together with the joint independence of $\mathbf P(\mathbf b_j)/\mathbf b_j'\mathbf P$ from $(\mathbf Y, N, \mathbf b_j'\mathbf P)$, the within-set proportion remains independent of $\mathbf Y$ after conditioning on the reference-plus-$j$ totals and the common depth $\lambda$, so the rarefied counts are exchangeable across groups and any permutation or rank test is exact. The bias identity shows why dividing by reference totals is not enough: the factor $\mathbb P(\mathbf b_j'\mathbf X>0\mid\mathbf P)$ varies with depth and composition, inflating type I error when depths differ by group. The method requires choosing a reference set of taxa believed not to change, which the source selects by a data-driven variance criterion.
 
 ## Sources
 
