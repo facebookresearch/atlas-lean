@@ -25,7 +25,7 @@ indexed modulo $n/\delta$, with multiplier $d$.
 ## References
 
 * Olivier Bordellès and László Tóth, *Mean Values of the Product of an Integer and Its Modular
-  Inverse*, INTEGERS 24 (2024), Article A33, Lemma 7 (p. 8), using Lemma 6 (pp. 6–7).
+  Inverse*, INTEGERS 24 (2024), Article A33, Lemma 7 (p. 8), using Lemma 6 (p. 7).
   https://math.colgate.edu/~integers/y33/y33.pdf
 -/
 
