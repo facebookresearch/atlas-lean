@@ -23,11 +23,12 @@ parent problem).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Logic.Relation
-public import WantedExt.Complexity.NPComplete.JobShopSchedulingWanted
+public import CSLibExt.Complexity.NPComplete.JobShopSchedulingDefs
 
 @[expose] public section
 
@@ -47,7 +48,7 @@ the overall deadline (makespan `C_max ≤ D`), in which every task of a job star
 the previous task of that job finishes (no wait), and in which, whenever `j` precedes `j'`,
 the first task of `j'` starts no earlier than the last task of `j` finishes?
 
-This is `J2|chains; pᵢⱼ = 1; no-wait|C_max`: JOB-SHOP SCHEDULING ([SS18], `JobShopSchedulingWanted`)
+This is `J2|chains; pᵢⱼ = 1; no-wait|C_max`: JOB-SHOP SCHEDULING ([SS18], `JobShopSchedulingDefs`)
 with `m = 2`, unit task lengths, the no-wait condition and chain precedence constraints between
 jobs. Timkovsky (1998) proves it NP-hard in the strong sense with his job-shopping theorem, a
 reduction of nonpreemptive identical parallel machines to no-wait unit-time job shops. The instance
@@ -68,14 +69,12 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: the [SS18] instance of `JobShopSchedulingWanted` (the number of processors,
+/-- An instance: the [SS18] instance of `JobShopSchedulingDefs` (the number of processors,
 the jobs as lists of `(l(t), p(t))` pairs, and the deadline `D`), and the arcs `(j, j')` of the
 chains, `j` the immediate predecessor of `j'`. -/
 abbrev TwoProcessorUnitNoWaitJobShopChainsInstance := JobShopSchedulingInstance × List (ℕ × ℕ)
@@ -128,12 +127,18 @@ noncomputable def twoProcessorUnitNoWaitJobShopChainsDec :
   | some i => decide (WellFormed i ∧ TwoProcessorUnitNoWaitJobShopChainsFeasible i)
   | none => false
 
-/-- **TWO-PROCESSOR UNIT-TIME NO-WAIT JOB-SHOP SCHEDULING WITH CHAINS is NP-complete.** Source:
-Timkovsky (1998); Brucker and Knust's classification (`J2|chains; pᵢⱼ = 1; no-wait|C_max`). -/
-public theorem_wanted twoProcessorUnitNoWaitJobShopChains_npComplete :
-    twoProcessorUnitNoWaitJobShopChainsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L twoProcessorUnitNoWaitJobShopChainsDec
+/-- **TWO-PROCESSOR UNIT-TIME NO-WAIT JOB-SHOP SCHEDULING WITH CHAINS belongs to NP.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted twoProcessorUnitNoWaitJobShopChains_mem_NP :
+    twoProcessorUnitNoWaitJobShopChainsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to TWO-PROCESSOR UNIT-TIME NO-WAIT JOB-SHOP SCHEDULING WITH CHAINS.** The
+reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Timkovsky (1998); Brucker and Knust's classification
+(`J2|chains; pᵢⱼ = 1; no-wait|C_max`). -/
+public theorem_wanted satDec_polyManyOneRed_twoProcessorUnitNoWaitJobShopChains :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec twoProcessorUnitNoWaitJobShopChainsDec
 
 end MetaMathlibExt.Complexity.NPComplete.TwoProcessorUnitNoWaitJobShopChains

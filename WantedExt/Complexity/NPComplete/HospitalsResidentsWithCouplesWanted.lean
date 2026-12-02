@@ -23,6 +23,7 @@ arXiv:1308.4534, Section 1.1.1 and Definition 1 (MM-stability), Section 1.2, The
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -61,16 +62,25 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+NP-completeness is split into the two statements that `WantedExt/README.md` ("Splitting an
+NP-completeness proof") describes: membership of `hospitalsResidentsWithCouplesDec` in
+`Cslib.Complexity.NP`, and a polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`)
+to `hospitalsResidentsWithCouplesDec` from SAT (`Cslib.CookLevin.satDec`), which is already proved
+NP-complete. `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT turns the
+reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into
+NP-completeness.
 -/
 
 /-- An instance: the hospitals `(cⱼ, preference list over residents)`, the single residents
 `(rᵢ, preference list over hospitals)`, and the couples `((rᵢ, rⱼ), joint preference list over
-hospital pairs)`. -/
+hospital pairs)`. The raw type is any such triple of lists of naturals: a capacity may be `0`,
+any preference list may repeat an entry, a resident's or couple's list may name a hospital
+index `≥ |H|`, a hospital's list may name any natural (also one that is no listed resident or
+does not find the hospital acceptable), the two members of a couple may be equal, and a
+resident may be listed more than once; `WellFormed` asks for positive capacities,
+repetition-free preference lists, hospital indices below `|H|`, distinct couple members, every
+resident listed once, and hospital lists that rank exactly the residents who find the hospital
+acceptable. -/
 abbrev HospitalsResidentsWithCouplesInstance :=
   List (ℕ × List ℕ) × List (ℕ × List ℕ) × List ((ℕ × ℕ) × List (ℕ × ℕ))
 
@@ -111,7 +121,12 @@ def assigned (i : HospitalsResidentsWithCouplesInstance) (M : ℕ → Option ℕ
   (residents i).filter fun r => M r = some h
 
 /-- `M` is a matching: single residents are unassigned or at an acceptable hospital, couples are
-jointly unassigned or jointly at an acceptable pair, and no hospital exceeds its capacity. -/
+jointly unassigned or jointly at an acceptable pair, and no hospital exceeds its capacity. The
+number of residents at `h` is the length of the list `assigned i M h`, the entries of
+`residents i` that `M` sends to `h`, so it counts list occurrences: a resident listed twice
+counts twice (`WellFormed` lists each resident once), and a natural that is not a listed
+resident never counts, whatever `M` gives it. The capacity bound is checked at the listed
+hospitals (`h < |H|`). -/
 def IsMatching (i : HospitalsResidentsWithCouplesInstance) (M : ℕ → Option ℕ) : Prop :=
   (∀ s ∈ i.2.1, match M s.1 with
     | none => True
@@ -120,7 +135,10 @@ def IsMatching (i : HospitalsResidentsWithCouplesInstance) (M : ℕ → Option �
       ∃ p ∈ c.2, M c.1.1 = some p.1 ∧ M c.1.2 = some p.2) ∧
     ∀ h < i.1.length, (assigned i M h).length ≤ capacity i h
 
-/-- Hospital `h` is under-subscribed in `M`. -/
+/-- Hospital `h` is under-subscribed in `M`. That is, `assigned i M h` has fewer entries than
+`capacity i h`, counting list occurrences as in `IsMatching`. A hospital index `≥ |H|` has
+capacity `0` (`capacity` reads a missing hospital as `(0, [])`), so it is never
+under-subscribed. -/
 def Undersubscribed (i : HospitalsResidentsWithCouplesInstance) (M : ℕ → Option ℕ) (h : ℕ) :
     Prop :=
   (assigned i M h).length < capacity i h
@@ -130,7 +148,10 @@ def PrefersToSome (i : HospitalsResidentsWithCouplesInstance) (h r : ℕ) (X : L
   ∃ r' ∈ X, Prefers (hospitalPrefs i h) r r'
 
 /-- The couple `c` prefers the pair `p` to its assignment `(M(rᵢ), M(rⱼ))` (every acceptable pair
-is preferred to being jointly unassigned). -/
+is preferred to being jointly unassigned). The same reading applies when only one member is
+unassigned, which no matching allows: whenever either member is unassigned,
+`CouplePrefers M c p` is `p ∈ c.2`. `BlockedByCoupleAndHospital` treats a missing assignment the
+other way: a couple with an unassigned member never blocks in its case. -/
 def CouplePrefers (M : ℕ → Option ℕ) (c : (ℕ × ℕ) × List (ℕ × ℕ)) (p : ℕ × ℕ) : Prop :=
   match M c.1.1, M c.1.2 with
   | some a, some b => Prefers c.2 p (a, b)
@@ -150,7 +171,9 @@ def BlockedBySingle (i : HospitalsResidentsWithCouplesInstance) (M : ℕ → Opt
 couple prefers `(hₖ, M(rⱼ))` to `(M(rᵢ), M(rⱼ))` and `hₖ` is under-subscribed or prefers `rᵢ` to
 some member of `M(hₖ) \ {rⱼ}`, or (b) the couple prefers `(M(rᵢ), hₖ)` to `(M(rᵢ), M(rⱼ))` and
 `hₖ` is under-subscribed or prefers `rⱼ` to some member of `M(hₖ) \ {rᵢ}`. The pairs
-`(hₖ, M(rⱼ))` and `(M(rᵢ), hₖ)` range over the couple's list. -/
+`(hₖ, M(rⱼ))` and `(M(rᵢ), hₖ)` range over the couple's list. The case needs both members
+assigned: a couple with an unassigned member does not block this way (the `False` branch),
+whereas `CouplePrefers` counts every acceptable pair as preferred to a missing assignment. -/
 def BlockedByCoupleAndHospital (i : HospitalsResidentsWithCouplesInstance)
     (M : ℕ → Option ℕ) : Prop :=
   ∃ c ∈ i.2.2, match M c.1.1, M c.1.2 with
@@ -201,12 +224,18 @@ noncomputable def hospitalsResidentsWithCouplesDec :
   | some i => decide (WellFormed i ∧ HospitalsResidentsWithCouplesFeasible i)
   | none => false
 
-/-- **HOSPITALS/RESIDENTS WITH COUPLES is NP-complete.** Source: Ronn (1990); McDermid and
-Manlove (2010); Biró, Manlove and McBride (2014), Definition 1 and Theorem 1. -/
-public theorem_wanted hospitalsResidentsWithCouples_npComplete :
-    hospitalsResidentsWithCouplesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L hospitalsResidentsWithCouplesDec
+/-- **HOSPITALS/RESIDENTS WITH COUPLES belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted hospitalsResidentsWithCouples_mem_NP :
+    hospitalsResidentsWithCouplesDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to HOSPITALS/RESIDENTS WITH COUPLES.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Ronn (1990); McDermid and Manlove (2010); Biró, Manlove and
+McBride (2014), Definition 1 and Theorem 1. -/
+public theorem_wanted satDec_polyManyOneRed_hospitalsResidentsWithCouples :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec hospitalsResidentsWithCouplesDec
 
 end MetaMathlibExt.Complexity.NPComplete.HospitalsResidentsWithCouples
