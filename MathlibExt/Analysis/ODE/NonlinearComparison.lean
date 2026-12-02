@@ -38,6 +38,7 @@ estimate. No inner product is needed, and only one-sided derivatives are used.
 ## References
 
 * J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Springer, 2013, Theorem D.2.
+* Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
 @[expose] public section

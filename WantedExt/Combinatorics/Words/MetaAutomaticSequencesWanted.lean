@@ -25,6 +25,9 @@ public import MathlibExt.Combinatorics.Words.RegularSequence
 public import MathlibExt.Combinatorics.Words.RightSpecialFactors
 public import MathlibExt.Combinatorics.Words.ThueMorseQuarto
 public import MathlibExt.Combinatorics.Words.MetaAutomaticTwoDigitFormula
+public import MathlibExt.Combinatorics.Words.MetaAutomaticTwoDFAO
+public import MathlibExt.Combinatorics.Words.ThueMorseQuartoFactors
+public import MathlibExt.Combinatorics.Words.MetaAutomaticOneDFAO
 
 namespace MetaMathlibExt
 
@@ -67,22 +70,6 @@ public theorem_wanted isKAutomaticSequence_of_digit_recurrence {A : Type} [Finty
         f j (Sum.elim (fun i => U (n + i - a)) (fun p => U (q ^ p.1.1 * n + p.1.2)))) :
     IsKAutomaticSequence q U
 
-/-- **An automaton for the meta-automatic sequence $\mathcal{M}_1$.** The meta-automatic sequence
-$\mathcal{M}_1$ is $4$-automatic. Moreover, let $\delta$ be the transition map on the states
-$\{0, 1, 2, 3\}$ and the digits $\{0, 1, 2, 3\}$ given by $\delta(0, \cdot) = 0112$,
-$\delta(1, \cdot) = 1230$, $\delta(2, \cdot) = 2301$ and $\delta(3, \cdot) = 3023$, where the
-symbol at position $d$ (counted from $0$) of the word listed for $q$ is $\delta(q, d)$. For every
-$n \in \mathbb{N}$, let $q_n$ be the state reached by starting in state $0$ and reading the
-base-$4$ digits of $n$ with $\delta$, most significant digit first (no digits when $n = 0$).
-Then, reading the values of $\mathcal{M}_1$ as $0$ and $1$, $\mathcal{M}_1(n) = q_n \bmod 2$.
-
-Source: John M. Campbell and Benoît Cloitre, *Meta-Automatic Sequences*, Journal of
-Integer Sequences 29 (2026), Article 26.4.1, Theorem 13 (`jis-2026-26.4.1-thm-13`). -/
-public theorem_wanted metaAutomaticOne_dfao :
-    IsKAutomaticSequence 4 metaAutomaticOne ∧
-      ∀ n, metaAutomaticOne n = decide (((Nat.digits 4 n).reverse.foldl
-        (fun q d => ([[0, 1, 1, 2], [1, 2, 3, 0], [2, 3, 0, 1], [3, 0, 2, 3]].getD q []).getD d 0)
-        0) % 2 = 1)
 
 /-- **$\mathcal{M}_1$ as a coding of a uniform morphism fixed point.** Let $\sigma$ be the
 $4$-uniform morphism on $\{0, 1, 2, 3\}$ with $\sigma(0) = 0112$, $\sigma(1) = 1230$,
@@ -126,21 +113,6 @@ public theorem_wanted metaAutomaticTwo_affine (s : ℕ → Bool × Bool)
     ∃ δ : Fin 4 → Fin 4 → Fin 4, ∃ τ : Fin 4 → Bool, ∀ n,
       metaAutomaticTwo n = τ ((Nat.digits 4 n).reverse.foldl (fun q d => δ q (Fin.ofNat 4 d)) 0)
 
-/-- **A four-state automaton computing $\mathcal{M}_2$.** Let
-$\delta : \{0, 1, 2, 3\} \times \{0, 1, 2, 3\} \to \{0, 1, 2, 3\}$ be the map for which the word
-$\delta(q, 0)\,\delta(q, 1)\,\delta(q, 2)\,\delta(q, 3)$ is $0132$ for $q = 0$, $2310$ for $q = 1$,
-$3201$ for $q = 2$ and $1023$ for $q = 3$. For every natural number $n$, the meta-automatic
-sequence $\mathcal{M}_2$, read as taking values in $\{0, 1\}$, satisfies
-$\mathcal{M}_2(n) = q \bmod 2$, where $q$ is the state reached from the state $0$ by reading the
-base-$4$ digits of $n$ with $\delta$, most significant digit first (for $n = 0$ no digit is read,
-so $q = 0$).
-
-Source: John M. Campbell and Benoît Cloitre, *Meta-Automatic Sequences*, Journal of
-Integer Sequences 29 (2026), Article 26.4.1, Theorem 22 (`jis-2026-26.4.1-thm-22`). -/
-public theorem_wanted metaAutomaticTwo_dfao (n : ℕ) :
-    metaAutomaticTwo n = decide (((Nat.digits 4 n).reverse.foldl
-      (fun q d => ([[0, 1, 3, 2], [2, 3, 1, 0], [3, 2, 0, 1], [1, 0, 2, 3]].getD q []).getD d 0)
-      0) % 2 = 1)
 
 
 /-- **Right-special factor counts of automatic sequences are regular.** Let $k$ be a natural
@@ -161,16 +133,6 @@ public theorem_wanted rightSpecial_count_regular (k : ℕ) (a : ℕ → Bool)
       ∀ C : ℕ, (∀ n, (rightSpecialFactors a n).ncard ≤ C) →
         IsKAutomaticSequence k (fun n => Fin.ofNat (C + 1) (rightSpecialFactors a n).ncard)
 
-/-- **Factor complexity of the Thue–Morse Quarto word versus Thue–Morse.** Let $\mathcal{Q}$ be
-the Thue–Morse Quarto sequence and $t$ the Thue–Morse sequence, with factor complexities
-$p_{\mathcal{Q}}$ and $p_t$. For every natural number $n$, let $J_n$ be the set of length-$n$
-factors of $\mathcal{Q}$ that are not factors of $t$. Then $p_{\mathcal{Q}}(n) = p_t(n) + |J_n|$.
-
-Source: John M. Campbell and Benoît Cloitre, *Meta-Automatic Sequences*, Journal of
-Integer Sequences 29 (2026), Article 26.4.1, Proposition 30 (`jis-2026-26.4.1-prop-30`). -/
-public theorem_wanted thueMorseQuarto_complexity_eq (n : ℕ) :
-    wordFactorComplexity thueMorseQuarto n = wordFactorComplexity thueMorse n +
-      (InfiniteWord.factorSet thueMorseQuarto n \ InfiniteWord.factorSet thueMorse n).ncard
 
 /-- **Factor complexity of the Thue–Morse Quarto word at powers of two.** Let $\mathcal{Q}$ be
 the Thue–Morse Quarto sequence and $t$ the Thue–Morse sequence, with factor complexities

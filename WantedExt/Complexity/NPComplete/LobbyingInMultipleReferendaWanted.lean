@@ -20,6 +20,7 @@ OPTIMAL LOBBYING; Section 4.2: the W[2]-hardness "implies NP-hardness of OL").
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -49,11 +50,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: the rows of the matrix `E` (row `r` lists voter `r`'s votes on the issues),
@@ -101,12 +100,18 @@ noncomputable def lobbyingInMultipleReferendaDec :
   | some i => decide (WellFormed i ∧ LobbyingInMultipleReferendaFeasible i)
   | none => false
 
-/-- **LOBBYING IN MULTIPLE REFERENDA is NP-complete.** Source: Christian, Fellows, Rosamond,
-and Slinko (2007); Erdélyi, Fernau, Goldsmith, Mattei, Raible, and Rothe (arXiv:0906.4431). -/
-public theorem_wanted lobbyingInMultipleReferenda_npComplete :
-    lobbyingInMultipleReferendaDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L lobbyingInMultipleReferendaDec
+/-- **LOBBYING IN MULTIPLE REFERENDA belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted lobbyingInMultipleReferenda_mem_NP :
+    lobbyingInMultipleReferendaDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to LOBBYING IN MULTIPLE REFERENDA.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Christian, Fellows, Rosamond, and Slinko (2007); Erdélyi,
+Fernau, Goldsmith, Mattei, Raible, and Rothe (arXiv:0906.4431). -/
+public theorem_wanted satDec_polyManyOneRed_lobbyingInMultipleReferenda :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec lobbyingInMultipleReferendaDec
 
 end MetaMathlibExt.Complexity.NPComplete.LobbyingInMultipleReferenda

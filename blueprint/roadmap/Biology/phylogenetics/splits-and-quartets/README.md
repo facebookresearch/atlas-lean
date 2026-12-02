@@ -14,3 +14,7 @@ Trees described by their splits, clusters, triplets and quartets: compatibility 
 - [RF-optimal gene tree refinement and completion](rf-optimal-gene-tree-refinement-and-completion/README.md)
 - [Split-incompatibility scores for majority-rule supertrees](split-incompatibility-scores-for-majority-rule-supertrees/README.md)
 - [Guide tree merger for disjoint tree merging](guide-tree-merger-for-disjoint-tree-merging/README.md)
+- [Error exponents of quartet summary methods](error-exponents-of-quartet-summary-methods/README.md)
+- [Nested perfect phylogeny mixtures](nested-perfect-phylogeny-mixtures/README.md)
+- [Tree shapes compatible with a perfect phylogeny](tree-shapes-compatible-with-a-perfect-phylogeny/README.md)
+- [Tree spaces and split systems](tree-spaces-and-split-systems/README.md)

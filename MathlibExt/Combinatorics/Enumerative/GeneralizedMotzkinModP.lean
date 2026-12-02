@@ -24,6 +24,13 @@ public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinCentralTrin
 For a prime `p` and a Laurent polynomial supported in the interval from `-1` to `1`, appending
 a base-`p` digit to the exponent multiplies the constant term modulo `p` by its digit factor.
 Iterating gives the product over all digits, including for the central trinomial coefficients.
+
+## Main statements
+
+* `centralTrinomial_prime_minus_one_sq`: the square of the central trinomial coefficient at
+  index `p - 1` is `1` modulo `p` when the discriminant is nonzero modulo `p`.
+* `prime_dvd_motzkin_prime_minus_two_iff`: a prime `p` divides the Motzkin number at index
+  `p - 2` exactly when `p ≡ 1 [MOD 3]`.
 -/
 
 namespace MetaMathlibExt
@@ -380,6 +387,106 @@ public theorem centralTrinomial_prime_minus_one_sq
     simp only [ite_eq_right (hroot _), Finset.sum_const_zero, neg_zero] at hEval
     have h : (Q ^ (p - 1)).coeff (p - 1) = -1 := by linear_combination hEval
     rw [h, neg_sq, one_pow]
+
+/-- Characteristic `p` gives a repeating `1, -1, 0` coefficient pattern below degree `p`.
+At degree `p`, the `p`th power itself has coefficient one. -/
+private theorem centralTrinomial_one_one_prime_coeffs (p : ℕ) [Fact p.Prime] :
+    (centralTrinomial 1 1 p : ZMod p) = 1 ∧
+      (centralTrinomial 1 1 (p - 1) : ZMod p) =
+        if (p - 1) % 3 = 0 then 1 else if (p - 1) % 3 = 1 then -1 else 0 := by
+  have hp : p.Prime := Fact.out
+  let Q : (ZMod p)[X] := X ^ 2 + X + 1
+  have hchar : Q ^ p = X ^ (2 * p) + X ^ p + 1 := by
+    simp only [Q, add_pow_char, ← pow_mul, one_pow]
+  have hfactor : ((1 : (ZMod p)[X]) - X) * Q = 1 - X ^ 3 := by
+    dsimp only [Q]
+    ring
+  have hprod : ((1 : (ZMod p)[X]) - X ^ 3) * Q ^ (p - 1) =
+      (1 - X) + X ^ p * (1 - X) + X ^ (2 * p) * (1 - X) := by
+    have hpow := pow_succ' Q (p - 1)
+    rw [Nat.sub_add_cancel hp.one_le] at hpow
+    calc
+      _ = (1 - X) * Q ^ p := by rw [← hfactor, hpow]; ring
+      _ = _ := by rw [hchar]; ring
+  let F := Q ^ (p - 1)
+  have hcoeff (k : ℕ) (hk : k < p) : F.coeff k -
+      (if 3 ≤ k then F.coeff (k - 3) else 0) =
+        (if k = 0 then 1 else 0) - (if 1 = k then 1 else 0) := by
+    have h := congrArg (fun f : (ZMod p)[X] => f.coeff k) hprod
+    change ((1 - X ^ 3) * F).coeff k = _ at h
+    rw [sub_mul, one_mul] at h
+    have hk₂ : ¬ 2 * p ≤ k := by omega
+    simpa only [Polynomial.coeff_sub, Polynomial.coeff_X_pow_mul', Polynomial.coeff_add,
+      Polynomial.coeff_one, Polynomial.coeff_X, ite_eq_right (not_le.mpr hk), ite_eq_right hk₂,
+      add_zero] using h
+  have hpattern (k : ℕ) (hk : k < p) : F.coeff k =
+      if k % 3 = 0 then 1 else if k % 3 = 1 then -1 else 0 := by
+    induction k using Nat.strong_induction_on with
+    | ind k ih =>
+      have h := hcoeff k hk
+      by_cases h₃ : 3 ≤ k
+      · rw [ite_eq_left h₃, ite_eq_right (by omega : k ≠ 0), ite_eq_right (by omega : 1 ≠ k),
+          sub_self, sub_eq_zero] at h
+        rw [h, ih (k - 3) (by omega) (by omega)]
+        have hm : (k - 3) % 3 = k % 3 := by omega
+        rw [hm]
+      · interval_cases k <;> norm_num at h ⊢ <;> exact h
+  constructor
+  · rw [centralTrinomial_cast_eq_coeff]
+    simpa only [Int.cast_one, map_one, one_mul] using (show (Q ^ p).coeff p = 1 by
+      have hp₀ := hp.pos
+      rw [hchar]
+      simp [Polynomial.coeff_X_pow, Polynomial.coeff_one, show p ≠ 2 * p by omega, hp.ne_zero])
+  · rw [centralTrinomial_cast_eq_coeff]
+    simpa only [Int.cast_one, map_one, one_mul] using
+      hpattern (p - 1) (Nat.sub_lt hp.pos (by decide))
+
+/-- **Primes dividing the Motzkin number $M_{p-2}$.** A prime $p$ divides the Motzkin number
+$M_{p-2} = M^{(1,1)}_{p-2}$ if and only if $p \equiv 1 \pmod 3$.
+
+For $p = 2$ both sides are false, since $M_0 = 1$.
+
+Source: Nadav Kohen, *Density and Symmetry in the Generalized Motzkin Numbers Modulo p*, INTEGERS 26
+(2026), Article A22, Proposition 3. -/
+public theorem prime_dvd_motzkin_prime_minus_two_iff
+    (p : ℕ) (hp : p.Prime) :
+    generalizedMotzkin 1 1 (p - 2) ≡ 0 [ZMOD p] ↔ p ≡ 1 [MOD 3] := by
+  rcases hp.two_le.eq_or_lt with rfl | hp₂
+  · have h := congrArg (fun L : List ℤ => L[0]?) generalizedMotzkin_one_one_values
+    have h0 : generalizedMotzkin 1 1 0 = 1 := by simpa using h
+    rw [show 2 - 2 = 0 by decide, h0]
+    decide
+  let : Fact p.Prime := ⟨hp⟩
+  obtain ⟨hpcoeff, hprev⟩ := centralTrinomial_one_one_prime_coeffs p
+  have h₂ : (2 : ZMod p) ≠ 0 := fun h =>
+    (not_le_of_gt hp₂) (Nat.le_of_dvd (by decide) ((ZMod.natCast_eq_zero_iff 2 p).mp h))
+  have idx₂ : p - 2 + 2 = p := Nat.sub_add_cancel hp.two_le
+  have idx₁ : p - 2 + 1 = p - 1 := by omega
+  have idx₀ : ((p - 2 : ℕ) : ZMod p) = -2 := by
+    rw [Nat.cast_sub hp.two_le, ZMod.natCast_self, zero_sub]
+    norm_num
+  have hrec := congrArg (Int.castRingHom (ZMod p)) (centralTrinomial_recurrence 1 1 (p - 2))
+  have hmot := congrArg (Int.castRingHom (ZMod p))
+    (generalizedMotzkin_centralTrinomial_relation 1 1 (p - 2))
+  push_cast at hrec hmot
+  norm_num [idx₂, idx₁, idx₀] at hrec hmot
+  have he : (2 : ZMod p) * (generalizedMotzkin 1 1 (p - 2) : ZMod p) =
+      (centralTrinomial 1 1 (p - 1) : ZMod p) - 1 := by
+    rw [← hpcoeff]
+    linear_combination hmot + hrec
+  rw [← ZMod.intCast_eq_intCast_iff, Int.cast_zero]
+  have hzero : (generalizedMotzkin 1 1 (p - 2) : ZMod p) = 0 ↔
+      (centralTrinomial 1 1 (p - 1) : ZMod p) = 1 := by
+    rw [← mul_eq_zero_iff_left h₂, he, sub_eq_zero]
+  rw [hzero, hprev]
+  have hneg : (-1 : ZMod p) ≠ 1 := fun h => h₂ (by linear_combination -h)
+  have hmod : p ≡ 1 [MOD 3] ↔ (p - 1) % 3 = 0 := by
+    change p % 3 = 1 ↔ (p - 1) % 3 = 0
+    omega
+  rw [hmod]
+  by_cases hk : (p - 1) % 3 = 0
+  · simp [hk]
+  · by_cases hl : (p - 1) % 3 = 1 <;> simp [hk, hl, hneg, zero_ne_one]
 
 end
 

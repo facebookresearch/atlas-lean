@@ -7,3 +7,5 @@ Quillen model categories and categories with fibrations, cofibrations and weak e
 - [Waldhausen categories and cofibration sequences](waldhausen-categories-and-cofibration-sequences/README.md)
 - [Brown preservation](source-functor-weak-of-trivial-cofibrati.md)
 - [Finite stages of the Waldhausen S-construction](finite-stages-of-the-waldhausen-s-construction/README.md)
+- [Elementary expansions of cellular models of a Grothendieck coherator](grothendieck-elementary-expansion.md)
+- [Thomason model structures for positive strict finite dimensions and dimension omega](strict-higher-thomason-model-structures.md)

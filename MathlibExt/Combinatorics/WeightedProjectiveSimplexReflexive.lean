@@ -830,8 +830,9 @@ public theorem mem_expandSupport {d : ℕ} {r x : Fin d → ℕ} {i : Fin d} (hi
     r i ∈ expandSupport r x :=
   List.mem_flatten.2 ⟨_, List.mem_ofFn.2 ⟨i, rfl⟩, List.mem_replicate.2 ⟨hi, rfl⟩⟩
 
-/-- The entries of the expansion $(r_1^{x_1}, \dots, r_d^{x_d})$ sum to $\sum_i x_i r_i$. -/
-private theorem sum_expandSupport {d : ℕ} (r x : Fin d → ℕ) :
+/-- **Sum of an expanded weight list.** For natural-number weights `r` and multiplicities `x`,
+the sum of the list obtained by repeating each `r i` exactly `x i` times is $\sum_i x_i r_i$. -/
+public theorem sum_expandSupport {d : ℕ} (r x : Fin d → ℕ) :
     (expandSupport r x).sum = ∑ i, x i * r i := by
   simp [expandSupport, List.sum_flatten, List.sum_ofFn]
 

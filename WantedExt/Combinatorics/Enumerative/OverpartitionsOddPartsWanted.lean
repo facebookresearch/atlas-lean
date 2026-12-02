@@ -241,22 +241,6 @@ public theorem_wanted distinctPartsBipartition_eq_sum_partition_triangular (n : 
       ∑ k ∈ (Finset.range (n + 1)).filter (fun k => k * (k + 1) / 2 ≤ n),
         Fintype.card (Nat.Partition (n - k * (k + 1) / 2))
 
-/-- **Overpartitions into odd parts and partitions into distinct odd parts.** Let
-$\mathrm{po}(m)$ be the number of overpartitions of $m$ into odd parts and $\mathrm{pdo}(m)$
-the number of partitions of $m$ into distinct odd parts. For every natural number $n$, the
-sum $\sum_k (-1)^k \, \mathrm{po}(n - k(3k+1)/2)$ over the integers $k$ with
-$k(3k+1)/2 \le n$ equals the sum $\sum_k (-1)^k \, \mathrm{pdo}(n - k(3k+1))$ over the
-integers $k$ with $k(3k+1) \le n$.
-
-Source: Deepthi G. and S. Chandankumar, *Linear Relations for Overpartitions into Odd
-Parts*, INTEGERS 26 (2026), Article A60, Theorem 13 (`integers-2026-A60-thm-13`). -/
-public theorem_wanted overpartitionOdd_pentagonal_sum_eq_oddDistincts (n : ℕ) :
-    ∑ k ∈ (Finset.Icc (-(n : ℤ)) n).filter (fun k : ℤ => k * (3 * k + 1) / 2 ≤ (n : ℤ)),
-        (-1 : ℤ) ^ k.natAbs
-          * (overpartitionOddPartsCount (n - (k * (3 * k + 1) / 2).toNat) : ℤ)
-      = ∑ k ∈ (Finset.Icc (-(n : ℤ)) n).filter (fun k : ℤ => k * (3 * k + 1) ≤ (n : ℤ)),
-          (-1 : ℤ) ^ k.natAbs
-            * ((Nat.Partition.oddDistincts (n - (k * (3 * k + 1)).toNat)).card : ℤ)
 
 /-- **Overpartitions into odd parts and partitions into distinct parts.** Write $\mathrm{po}(m)$
 for the number of overpartitions of $m$ into odd parts and $\mathrm{pd}(m)$ for the number of
