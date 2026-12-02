@@ -29,7 +29,7 @@ and `q = 5`:
 
 **A family.** With the classes of families whose collision finders draw uniform coins and whose
 discrete-logarithm algorithms have negligible advantage, the asymptotic clause of
-`collision_resistant_of_dlog` applies to the constant family `n ↦ ZMod 5`, and its hypotheses can
+`collisionResistant_of_dlog` applies to the constant family `n ↦ ZMod 5`, and its hypotheses can
 all hold: `wrongFinder`, from which the algorithm computes the discrete logarithm plus `1`, gives an
 admissible family.
 -/
@@ -153,7 +153,7 @@ theorem negligibleAdv_collAdvantage (A : ℕ → CollisionFinder G5 (ZMod 5 × Z
     (hcoins : ∀ n, (A n).coins = uniformOfFintype Unit)
     (hA : NegligibleAdv fun n => winProb (dlogGame 5 g (solver (A n)))) :
     NegligibleAdv fun n => collAdvantage (hashFamily 5 g) (A n) :=
-  (collision_resistant_of_dlog (G := fun _ => G5) (q := fun _ => 5) (g := fun _ => g)
+  (collisionResistant_of_dlog (G := fun _ => G5) (q := fun _ => 5) (g := fun _ => g)
     (fun _ => hg) (fun _ => hg1) (fun _ => Unit)).2.2
     (fun A => (∀ n, (A n).coins = uniformOfFintype Unit) ∧
       NegligibleAdv fun n => winProb (dlogGame 5 g (solver (A n))))
