@@ -11,6 +11,7 @@ module
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Tactic.NormNum
 import MathlibExt.NumberTheory.LucasTriangularSquareDifference
+import MathlibExt.NumberTheory.PellNumberRecurrence
 
 /-! # Tests for weighted identities of squared Lucas triangular numbers -/
 
@@ -74,3 +75,49 @@ example (P : LucasParameters) :
       ((lucasBracket P (k + 1) + P.t * lucasBracket P (k - 1)) / P.s) * lucasBracket P k ^ 3) =
       lucasnomial P 3 2 ^ 2 :=
   sum_cubes_eq_lucasTriangular_sq P 2
+
+-- At n = 2 the Fibonacci summands are 1 and 3, and the product of squares is 4.
+example : (∑ k ∈ Finset.Icc 1 2, (Nat.fib (k + 1) + Nat.fib (k - 1)) * Nat.fib k ^ 3) = 4 ∧
+    Nat.fib 2 ^ 2 * Nat.fib 3 ^ 2 = 4 := by
+  norm_num [Finset.sum_Icc_succ_top, Nat.fib_add_two]
+
+-- Pell terms 0, 1, 2, 5 give 2 + 48 = 50; the factor of 1/2 is essential.
+example : (∑ k ∈ Finset.Icc 1 2,
+        ((pellNumber (k + 1) + pellNumber (k - 1)) * pellNumber k ^ 3 : ℚ)) = 50 ∧
+    (1 / 2 * pellNumber 2 ^ 2 * pellNumber 3 ^ 2 : ℚ) = 50 := by
+  have h₂ := pellNumber_succ_succ 0
+  have h₃ := pellNumber_succ_succ 1
+  norm_num [pellNumber_initial.1, pellNumber_initial.2] at h₂
+  norm_num [pellNumber_initial.1, pellNumber_initial.2, h₂] at h₃
+  norm_num [Finset.sum_Icc_succ_top, pellNumber_initial.1, pellNumber_initial.2, h₂, h₃]
+
+-- Jacobsthal terms 0, 1, 1, 3 give the weighted sum 4 + 5 = 9.
+example (J : LucasSequenceParams) (hp : J.p = 1) (hq : J.q = -2) :
+    (∑ k ∈ Finset.Icc 1 2, 4 ^ (2 - k) * (lucasU J (k + 1) + 2 * lucasU J (k - 1)) *
+      lucasU J k ^ 3) = 9 ∧ lucasU J 2 ^ 2 * lucasU J 3 ^ 2 = 9 := by
+  have h₂ := lucasU_add_two J 0
+  have h₃ := lucasU_add_two J 1
+  norm_num [hp, hq, lucasU_zero, lucasU_one] at h₂
+  norm_num [hp, hq, lucasU_one, h₂] at h₃
+  norm_num [Finset.sum_Icc_succ_top, lucasU_zero, lucasU_one, h₂, h₃]
+
+-- The first Mersenne summand is weighted by 4, giving 12 + 135 = 147.
+example : (∑ k ∈ Finset.Icc 1 2, (4 ^ (2 - k) * (2 ^ k + 1) * (2 ^ k - 1) ^ 3 : ℚ)) = 147 ∧
+    (1 / 3 * (2 ^ 2 - 1) ^ 2 * (2 ^ 3 - 1) ^ 2 : ℚ) = 147 := by
+  norm_num [Finset.sum_Icc_succ_top]
+
+-- Negative q is allowed: for q = -2 the summands are 4 and 5.
+example : (∑ k ∈ Finset.Icc 1 2, (-2 : ℝ) ^ (2 * (2 - k)) *
+        ((1 - (-2) ^ (2 * k)) / (1 - (-2) ^ 2)) * ((1 - (-2) ^ k) / (1 - (-2))) ^ 2) = 9 ∧
+    (((1 - (-2) ^ 3) * (1 - (-2) ^ 2) / ((1 - (-2)) * (1 - (-2) ^ 2))) : ℝ) ^ 2 = 9 := by
+  norm_num [Finset.sum_Icc_succ_top]
+
+-- At q = 0 all but the last summand vanish; the last has weight 0^0 = 1.
+example : (∑ k ∈ Finset.Icc 1 2, (0 : ℝ) ^ (2 * (2 - k)) *
+        ((1 - 0 ^ (2 * k)) / (1 - 0 ^ 2)) * ((1 - 0 ^ k) / (1 - 0)) ^ 2) = 1 ∧
+    (((1 - 0 ^ 3) * (1 - 0 ^ 2) / ((1 - 0) * (1 - 0 ^ 2))) : ℝ) ^ 2 = 1 := by
+  norm_num [Finset.sum_Icc_succ_top]
+
+example : (∑ k ∈ Finset.Icc 1 4, (Nat.fib (k + 1) + Nat.fib (k - 1)) * Nat.fib k ^ 3) =
+    Nat.fib 4 ^ 2 * Nat.fib 5 ^ 2 :=
+  (sum_cubes_specializations 4).1

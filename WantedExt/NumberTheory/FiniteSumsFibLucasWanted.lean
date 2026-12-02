@@ -77,41 +77,6 @@ namespace MathlibExt.NumberTheory.FiniteSumsFibLucasWanted
 
 open MetaMathlibExt
 
-/-- **Bernoulli–Fibonacci double sum with weights $(-2)^n$.** Let $B_k$ be the Bernoulli
-numbers, with $B_1 = -1/2$, and let $F_k$ be the Fibonacci numbers ($F_0 = 0$, $F_1 = 1$). For every
-natural number $m$,
-$$\sum_{n=0}^{m} \sum_{k=0}^{n} (-2)^n (\sqrt{5})^k \binom{n}{k} \binom{m}{n} B_k
-\frac{F_{n-k+1}}{n-k+1} = (\sqrt{5})^m.$$
-
-Source: Fatima Zohra Bensaci, Rachid Boumahdi, and Laala
-Khaldi, "Finite Sums Involving Fibonacci and Lucas Numbers",
-Corollary 3. -/
-theorem_wanted sum_neg_two_pow_bernoulli_fib (m : ℕ) :
-    ∑ n ∈ Finset.range (m + 1), ∑ k ∈ Finset.range (n + 1),
-        (-2 : ℝ) ^ n * (Real.sqrt 5) ^ k * (Nat.choose n k : ℝ) *
-          (Nat.choose m n : ℝ) * (bernoulli k : ℝ) *
-          ((Nat.fib (n - k + 1) : ℝ) / (n - k + 1 : ℕ)) =
-      (Real.sqrt 5) ^ m
-
-/-- **A vanishing sum of the corrected Genocchi–Lucas coefficients.** Let
-$\beta = (1 - \sqrt{5})/2$, let $G_k$ be the Genocchi numbers and $L_n$ the Lucas numbers, and for
-each natural number $n$ let
-$$c_n = \sum_{k=0}^{n} \sqrt{5}^{\,k} \binom{n}{k} G_k \frac{L_{n-k+1}}{n-k+1} +
-2\sqrt{5}^{\,n+1} \frac{G_{n+1}}{n+1}.$$
-For every natural number $m \ge 1$, $\sum_{n=0}^{m} \binom{m}{n} c_n (-\beta)^{m-n} = 0$.
-
-This is the case $x = -\beta$ of the corrected Theorem 11. As printed, with $\beta^{m-n}$ in place
-of $(-\beta)^{m-n}$ and without the last term of $c_n$, the sum at $m = 2$ is $-10 + 4\sqrt{5}$.
-
-Source: Fatima Zohra Bensaci, Rachid Boumahdi, and Laala
-Khaldi, "Finite Sums Involving Fibonacci and Lucas Numbers",
-Corollary 12. -/
-theorem_wanted sum_genLucasCoeff_neg_fibBeta (m : ℕ)
-    (hm : 1 ≤ m) :
-    ∑ n ∈ Finset.range (m + 1),
-        (Nat.choose m n : ℝ) * genLucasCoeff n *
-          (-fibBeta) ^ (m - n) = 0
-
 /-- **A weighted sum of the corrected Genocchi–Lucas coefficients.** Let $G_k$ be the Genocchi
 numbers and $L_n$ the Lucas numbers, and for each natural number $n$ let
 $$c_n = \sum_{k=0}^{n} \sqrt{5}^{\,k} \binom{n}{k} G_k \frac{L_{n-k+1}}{n-k+1} +
