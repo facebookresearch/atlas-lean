@@ -38,4 +38,5 @@ The [Poisson likelihood of an observed count](../../../Biology/statistical-genet
 ## Incidental parameters and latent structure
 
 - [Neyman–Scott inconsistency for groups of any size](neyman-scott-incidental-parameter-inconsistency.md)
+- [The Neyman–Scott problem](neyman-scott/README.md)
 - [Hidden Markov and latent structure models](hidden-markov-and-latent-structure-models/README.md)

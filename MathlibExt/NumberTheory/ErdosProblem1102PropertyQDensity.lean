@@ -48,8 +48,7 @@ namespace MathlibExt.NumberTheory.ErdosProblem1102Wanted
 def HasPropertyQ (A : Set ℕ) : Prop :=
   {n : ℕ | ∀ a ∈ A, a < n → Squarefree (n + a)}.Infinite
 
-/-- Property-Q sequences have upper density at most `6 / π ^ 2`
-(established). -/
+/-- Property-Q sequences have upper density at most `6 / π ^ 2`. -/
 def upperDensityQ : Prop :=
   ∀ (A : ℕ → ℕ) (_ : StrictMono A) (_ : HasPropertyQ (Set.range A)),
     limsup (fun j : ℕ ↦ (j / A j : ℝ)) atTop ≤ 6 / Real.pi ^ 2

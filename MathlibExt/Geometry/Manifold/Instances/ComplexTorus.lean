@@ -9,16 +9,17 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass
-public import MathlibExt.Geometry.Manifold.Instances.QuotientManifold
+public import MathlibExt.Geometry.Manifold.Instances.LatticeQuotient
 
 /-!
 # Complex tori as compact complex manifolds
 
 Let `L : PeriodPair` be a pair of `ℝ`-linearly independent complex numbers and `L.lattice` the
 lattice they span. This file makes the complex torus `ℂ ⧸ L.lattice` a compact, connected,
-one-dimensional complex manifold, with the quotient map an analytic local diffeomorphism. All
-instances are stated for the quotient `ℂ ⧸ L.lattice` by the `ℤ`-submodule `L.lattice`, not for
-the quotient `ℂ ⧸ L.lattice.toAddSubgroup` by the underlying additive subgroup.
+one-dimensional complex manifold, with the quotient map an analytic local diffeomorphism. The
+instances are those of `MathlibExt.Geometry.Manifold.Instances.LatticeQuotient` for the quotient of
+a normed space by a discrete `ℤ`-submodule, applied to the `ℤ`-submodule `L.lattice` (not to the
+underlying additive subgroup); this file adds the results specific to period lattices.
 
 * `IsDiscrete.eventually_eq_of_continuousOn_mem`: a continuous function on an open set with values
   in a discrete set is locally constant; in particular
@@ -28,15 +29,11 @@ the quotient `ℂ ⧸ L.lattice.toAddSubgroup` by the underlying additive subgro
   (`PeriodPair.eventually_eq_add_of_mk_eq`, `PeriodPair.contDiffOn_of_mk_eq`).
 * `PeriodPair.isAddQuotientCoveringMap_mk`: the quotient map `ℂ → ℂ ⧸ L.lattice` is a quotient
   covering map for the action of `L.lattice` by translations.
-* `CompactSpace (ℂ ⧸ L.lattice)`, `ConnectedSpace (ℂ ⧸ L.lattice)` and `T3Space (ℂ ⧸ L.lattice)`.
-* `ChartedSpace ℂ (ℂ ⧸ L.lattice)`: Mathlib's charted space structure on the quotient of a charted
-  space by a free, properly discontinuous action (`AddAction.instChartedSpaceQuotient`), whose
-  charts are local inverses of the quotient map (`PeriodPair.symm_apply_of_mem_atlas`,
-  `PeriodPair.mk_apply_of_mem_atlas`).
-* `IsManifold 𝓘(ℂ) ω (ℂ ⧸ L.lattice)` and `PeriodPair.isLocalDiffeomorph_mk`: the torus is an
-  analytic manifold and the quotient map an analytic local diffeomorphism, by
-  `AddSubgroup.isManifold_quotient_op` and `AddSubgroup.isLocalDiffeomorph_quotientMk_op`
-  (`MathlibExt.Geometry.Manifold.Instances.QuotientManifold`).
+* `CompactSpace (ℂ ⧸ L.lattice)`, `ConnectedSpace (ℂ ⧸ L.lattice)`, `T3Space (ℂ ⧸ L.lattice)`,
+  `ChartedSpace ℂ (ℂ ⧸ L.lattice)` and `IsManifold 𝓘(ℂ) ω (ℂ ⧸ L.lattice)`: instances from
+  `MathlibExt.Geometry.Manifold.Instances.LatticeQuotient`; the charts are local inverses of the
+  quotient map (`PeriodPair.symm_apply_of_mem_atlas`, `PeriodPair.mk_apply_of_mem_atlas`).
+* `PeriodPair.isLocalDiffeomorph_mk`: the quotient map is an analytic local diffeomorphism.
 * `PeriodPair.contMDiffOn_localInverseAt`: the local inverses of the quotient map are analytic.
 
 The type `ℂ ⧸ L.lattice` is the quotient by the `ℤ`-submodule `L.lattice`, as used with the
@@ -110,84 +107,39 @@ theorem contDiffOn_of_mk_eq {ρ : ℂ → ℂ} {U : Set ℂ} (hU : IsOpen U) (h�
   ((contDiff_id.add contDiff_const).contDiffAt.congr_of_eventuallyEq
     (L.eventually_eq_add_of_mk_eq hU hρ h hz₀)).contDiffWithinAt
 
-/-! ### The quotient map is a covering map -/
+/-! ### The quotient map and the complex manifold structure -/
 
 /-- The quotient map `ℂ → ℂ ⧸ L.lattice` is a quotient covering map for the action of `L.lattice`
 by translations. -/
 theorem isAddQuotientCoveringMap_mk :
     IsAddQuotientCoveringMap (Submodule.Quotient.mk : ℂ → ℂ ⧸ L.lattice)
       L.lattice.toAddSubgroup.op :=
-  AddSubgroup.isAddQuotientCoveringMap _ L.isDiscrete_lattice
+  Submodule.Quotient.isAddQuotientCoveringMap_mk L.lattice
 
 /-- The quotient map `ℂ → ℂ ⧸ L.lattice` is a local homeomorphism. -/
 theorem isLocalHomeomorph_mk : IsLocalHomeomorph (Submodule.Quotient.mk : ℂ → ℂ ⧸ L.lattice) :=
-  L.isAddQuotientCoveringMap_mk.isLocalHomeomorph
-
-/-- The lattice, as an additive subgroup of `ℂ`, is discrete. With
-`AddSubgroup.properlyDiscontinuousVAdd_opposite_of_discreteTopology`, the lattice acts properly
-discontinuously on `ℂ` by translations. -/
-instance : DiscreteTopology L.lattice.toAddSubgroup :=
-  inferInstanceAs (DiscreteTopology L.lattice)
-
-/-! ### Topology of the torus -/
-
-/-- The complex torus `ℂ ⧸ L.lattice` is a regular Hausdorff space. -/
-instance : T3Space (ℂ ⧸ L.lattice) :=
-  have : IsClosed (L.lattice : Set ℂ) := L.isClosed_lattice
-  inferInstance
-
-/-- The complex torus `ℂ ⧸ L.lattice` is compact. -/
-instance : CompactSpace (ℂ ⧸ L.lattice) := by
-  refine isCompact_univ_iff.1 ?_
-  rw [← (Submodule.Quotient.mk_surjective L.lattice).range_eq]
-  refine IsZLattice.isCompact_range_of_periodic L.lattice _ continuous_quotient_mk' fun z w hw ↦ ?_
-  exact (Submodule.Quotient.eq _).2 (by simpa using hw)
-
-/-- The complex torus `ℂ ⧸ L.lattice` is connected, as the image of `ℂ` under the quotient map. -/
-instance : ConnectedSpace (ℂ ⧸ L.lattice) :=
-  (Submodule.Quotient.mk_surjective L.lattice).connectedSpace continuous_quotient_mk'
-
-/-! ### The complex manifold structure -/
-
-/-- The charted space structure on the complex torus `ℂ ⧸ L.lattice`, given by Mathlib's charted
-space structure on the quotient of `ℂ` by the free, properly discontinuous action of `L.lattice`.
-Its charts are local inverses of the quotient map. -/
-instance : ChartedSpace ℂ (ℂ ⧸ L.lattice) :=
-  inferInstanceAs (ChartedSpace ℂ (AddAction.orbitRel.Quotient L.lattice.toAddSubgroup.op ℂ))
+  Submodule.Quotient.isLocalHomeomorph_mk L.lattice
 
 /-- The inverse of a chart of the complex torus is the quotient map. -/
 theorem symm_apply_of_mem_atlas {e : OpenPartialHomeomorph (ℂ ⧸ L.lattice) ℂ}
-    (he : e ∈ atlas ℂ (ℂ ⧸ L.lattice)) (z : ℂ) : e.symm z = Submodule.Quotient.mk z := by
-  have key (a : ℂ)
-      (hf : IsLocalHomeomorph (Quotient.mk (AddAction.orbitRel L.lattice.toAddSubgroup.op ℂ))) :
-      ((hf.localInverseAt a).trans (chartAt ℂ a)).symm z =
-        Quotient.mk (AddAction.orbitRel L.lattice.toAddSubgroup.op ℂ) z := by
-    rw [OpenPartialHomeomorph.trans_symm_eq_symm_trans_symm, OpenPartialHomeomorph.coe_trans,
-      comp_apply, IsLocalHomeomorph.localInverseAt_symm, chartAt_self_eq]
-    rfl
-  obtain ⟨q, rfl⟩ := he
-  exact key _ _
+    (he : e ∈ atlas ℂ (ℂ ⧸ L.lattice)) (z : ℂ) : e.symm z = Submodule.Quotient.mk z :=
+  Submodule.Quotient.symm_apply_of_mem_atlas L.lattice he z
 
 /-- A chart of the complex torus sends each point of its source to a representative of that
 point. -/
 theorem mk_apply_of_mem_atlas {e : OpenPartialHomeomorph (ℂ ⧸ L.lattice) ℂ}
     (he : e ∈ atlas ℂ (ℂ ⧸ L.lattice)) {q : ℂ ⧸ L.lattice} (hq : q ∈ e.source) :
-    (Submodule.Quotient.mk (e q) : ℂ ⧸ L.lattice) = q := by
-  rw [← L.symm_apply_of_mem_atlas he]
-  exact e.left_inv hq
-
-/-- The complex torus `ℂ ⧸ L.lattice` is an analytic manifold. -/
-instance : IsManifold 𝓘(ℂ) ω (ℂ ⧸ L.lattice) :=
-  AddSubgroup.isManifold_quotient_op L.lattice.toAddSubgroup
+    (Submodule.Quotient.mk (e q) : ℂ ⧸ L.lattice) = q :=
+  Submodule.Quotient.mk_apply_of_mem_atlas L.lattice he hq
 
 /-- The quotient map `ℂ → ℂ ⧸ L.lattice` is an analytic local diffeomorphism. -/
 theorem isLocalDiffeomorph_mk :
     IsLocalDiffeomorph 𝓘(ℂ) 𝓘(ℂ) ω (Submodule.Quotient.mk : ℂ → ℂ ⧸ L.lattice) :=
-  AddSubgroup.isLocalDiffeomorph_quotientMk_op L.lattice.toAddSubgroup
+  Submodule.Quotient.isLocalDiffeomorph_mk L.lattice
 
 /-- The quotient map `ℂ → ℂ ⧸ L.lattice` is analytic. -/
 theorem contMDiff_mk : ContMDiff 𝓘(ℂ) 𝓘(ℂ) ω (Submodule.Quotient.mk : ℂ → ℂ ⧸ L.lattice) :=
-  L.isLocalDiffeomorph_mk.contMDiff
+  Submodule.Quotient.contMDiff_mk L.lattice
 
 /-- The local inverse `localInverseAt x` of the quotient map at `x` is analytic on its source. -/
 theorem contMDiffOn_localInverseAt (x : ℂ) :

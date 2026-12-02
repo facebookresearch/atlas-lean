@@ -11,12 +11,27 @@ module
 public import MathlibExt.Combinatorics.Enumerative.CarlitzTypeQPolynomials
 import Mathlib.Algebra.Module.Equiv.Basic
 import Mathlib.Data.Nat.Choose.Sum
+import MathlibExt.Combinatorics.Enumerative.BinomialInversion
 
 /-!
 # Closed forms for extended Carlitz q-Bernoulli polynomials
 
 The extended Carlitz polynomials admit an alternating coefficient formula and a binomial expansion
 in their values at zero. These values satisfy a recurrence from degree two onwards.
+For real $q > 0$ with $q \ne 1$, the binomial expansion in the values at zero also characterizes
+Carlitz-type sequences of real-valued functions on $\mathbb{R}$: binomial inversion recovers the
+associated coefficients from those values.
+
+## References
+
+* Bakir Farhi, *q-Analogues of Sums of Consecutive Powers of Natural Numbers and Extended
+  Carlitz q-Bernoulli Numbers and Polynomials*, INTEGERS 26 (2026), Article A85, pp. 1–29,
+  Theorem 2.1 (pp. 5–8), Lemma 2.2 (p. 6), and Proposition 2.9.
+  https://math.colgate.edu/~integers/aa85/aa85.pdf
+* For the converse of Theorem 2.1 we use `MetaMathlibExt.binomial_inversion_iff` from
+  `MathlibExt.Combinatorics.Enumerative.BinomialInversion`. Farhi cites L. Comtet,
+  *Advanced Combinatorics. The Art of Finite and Infinite Expansions*, revised and enlarged ed.,
+  D. Reidel, 1974, and J. Riordan, *Combinatorial Identities*, Wiley, 1968, for binomial inversion.
 -/
 
 namespace MetaMathlibExt
@@ -39,8 +54,16 @@ private theorem smul_add_smul_one_pow_apply
     Pi.smul_apply, smul_eq_mul]
   ring
 
-private theorem sum_choose_eval_zero {q : ℝ} (hq0 : 0 < q) {T : ℕ → ℝ → ℝ} {a : ℕ → ℝ}
-    (hT : IsCarlitzTypeWith q T a) (n : ℕ) (x : ℝ) :
+/-- **Binomial expansion of a Carlitz-type sequence.** For $q>0$, a Carlitz-type sequence with
+associated coefficients $(a_k)$ satisfies
+$T_n(x) = \sum_{k=0}^{n} \binom{n}{k} T_k(0) q^{kx} [x]_q^{n-k}$ for all natural $n$ and real $x$.
+Here $[x]_q$ is taken to be zero when $q=1$.
+
+Source: Bakir Farhi, *q-Analogues of Sums of Consecutive Powers of Natural Numbers and Extended
+Carlitz q-Bernoulli Numbers and Polynomials*, INTEGERS 26 (2026), Article A85, Theorem 2.1,
+pp. 5–8 (forward implication for $q \ne 1$). -/
+public theorem _root_.MetaMathlibExt.IsCarlitzTypeWith.sum_choose_eval_zero {q : ℝ} (hq0 : 0 < q)
+    {T : ℕ → ℝ → ℝ} {a : ℕ → ℝ} (hT : IsCarlitzTypeWith q T a) (n : ℕ) (x : ℝ) :
     T n x = ∑ k ∈ range (n + 1),
       (n.choose k : ℝ) * T k 0 * q ^ ((k : ℝ) * x) * qBracket q x ^ (n - k) := by
   let S : Module.End ℝ (ℕ → ℝ) := LinearMap.funLeft ℝ ℝ Nat.succ
@@ -79,6 +102,44 @@ private theorem sum_choose_eval_zero {q : ℝ} (hq0 : 0 < q) {T : ℕ → ℝ �
 
 end extendedCarlitzBetaPoly_closed_forms
 
+/-- **Characterization of Carlitz-type sequences.** Let $q > 0$ with $q \ne 1$ be real and write
+$[x] = (q^x - 1)/(q - 1)$. A sequence of functions $T_n : \mathbb{R} \to \mathbb{R}$ is
+Carlitz-type with some associated real sequence $(a_k)$ if and only if for every natural $n$ and
+every real $x$, $T_n(x) = \sum_{k=0}^{n} \binom{n}{k} T_k(0) q^{kx} [x]^{n-k}$.
+
+This is a $q$-analogue of the characterization of Appell sequences.
+
+Source: Bakir Farhi, *q-Analogues of Sums of Consecutive Powers of Natural Numbers and Extended
+Carlitz q-Bernoulli Numbers and Polynomials*, INTEGERS 26 (2026), Article A85, Theorem 2.1
+(`integers-2026-A85-thm-2-1`). -/
+public theorem isCarlitzType_iff_sum_choose (q : ℝ) (hq0 : 0 < q) (hq1 : q ≠ 1)
+    (T : ℕ → ℝ → ℝ) :
+    (∃ a, IsCarlitzTypeWith q T a) ↔
+      ∀ n x, T n x = ∑ k ∈ range (n + 1),
+        (n.choose k : ℝ) * T k 0 * q ^ ((k : ℝ) * x) * qBracket q x ^ (n - k) := by
+  constructor
+  · rintro ⟨a, ha⟩
+    exact ha.sum_choose_eval_zero hq0
+  · intro hT
+    let v (k : ℕ) : ℝ := (q - 1) ^ k * T k 0
+    let a (n : ℕ) : ℝ := ∑ k ∈ range (n + 1), (n.choose k : ℝ) * v k
+    have hv := (binomial_inversion_iff a v).mp (fun _ => rfl)
+    let U (n : ℕ) (x : ℝ) : ℝ := ((q - 1) ^ n)⁻¹ *
+      ∑ k ∈ range (n + 1), (-1 : ℝ) ^ (n - k) * (n.choose k : ℝ) * a k * q ^ ((k : ℝ) * x)
+    have hU : IsCarlitzTypeWith q U a := fun _ _ => rfl
+    have hzero (n : ℕ) : U n 0 = T n 0 := by
+      calc
+        U n 0 = ((q - 1) ^ n)⁻¹ * v n := by
+          simp only [U, mul_zero, Real.rpow_zero, mul_one, ← hv n]
+        _ = T n 0 := by
+          rw [show v n = (q - 1) ^ n * T n 0 from rfl, ← mul_assoc,
+            inv_mul_cancel₀ (pow_ne_zero n (sub_ne_zero.mpr hq1)), one_mul]
+    have hEq : U = T := by
+      funext n x
+      rw [hU.sum_choose_eval_zero hq0 n x, hT n x]
+      exact sum_congr rfl fun k _ => by rw [hzero k]
+    exact ⟨a, hEq ▸ hU⟩
+
 /-- **Closed forms for the extended Carlitz $q$-Bernoulli polynomials.** Let $q > 0$ with
 $q \ne 1$ be real, write $[x] = (q^x - 1)/(q - 1)$, let $r$ be a natural number, and let
 $\beta_n^{(r)}(x)$ be the extended Carlitz $q$-Bernoulli polynomials. Put $a_k = (k + r)/[k + r]$
@@ -116,7 +177,7 @@ public theorem extendedCarlitzBetaPoly_closed_forms (q : ℝ) (hq0 : 0 < q) (hq1
       intro n x
       rw [extendedCarlitzBetaPoly_succ]
       simpa only [Nat.add_assoc, Nat.add_comm 1 r] using hshift n x
-  have hexpand := extendedCarlitzBetaPoly_closed_forms.sum_choose_eval_zero hq0 (hcoeff r)
+  have hexpand := (hcoeff r).sum_choose_eval_zero hq0
   refine ⟨hcoeff r, hexpand, fun n hn => ?_⟩
   -- With a single summand at zero, the weighted power sum vanishes in degrees at least two.
   have hdiff := sum_qpow_mul_qBracket_pow_eq_extendedCarlitzBeta q hq0 hq1 r n 1
