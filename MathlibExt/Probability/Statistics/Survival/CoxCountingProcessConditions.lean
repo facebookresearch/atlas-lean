@@ -202,7 +202,9 @@ theorem wSum_eq_zero_of_wSum_zero_eq_zero (hY : ∀ l, 0 ≤ Y l) {b : ℝ} (h :
   unfold wSum
   exact sum_eq_zero fun l _ => by rw [eq_zero_of_wSum_zero_eq_zero hY h l]; ring
 
-/-- `|S⁽ʲ⁾(b) / S⁽⁰⁾(b)| ≤ Bʲ`. -/
+/-- `|S⁽ʲ⁾(b) / S⁽⁰⁾(b)| ≤ Bʲ` for nonnegative weights `Y` and covariates with `|z l| ≤ B`, where
+`B ≥ 0` and `S⁽ʲ⁾(b) = ∑ₗ Yₗ zₗʲ exp (b zₗ)`. Division by zero gives `0` (`x / 0 = 0`), so the
+quotient is `0` when every weight is zero. -/
 theorem abs_wSum_div_le (hY : ∀ l, 0 ≤ Y l) (hz : ∀ l, |z l| ≤ B) (hB : 0 ≤ B) (j : ℕ)
     (b : ℝ) : |wSum Y z j b / wSum Y z 0 b| ≤ B ^ j := by
   rcases (wSum_zero_nonneg hY b (z := z)).eq_or_lt with h | h
@@ -469,8 +471,10 @@ theorem hasDerivAt_wSum (Y z : Fin n → ℝ) (j : ℕ) (b : ℝ) :
   convert this using 1
   ring
 
-/-- `b ↦ V(b)` is `6 B³`-Lipschitz for nonnegative weights and `|z| ≤ B`: its derivative is the
-weighted third central moment. -/
+/-- `b ↦ V(b)` is `6 B³`-Lipschitz for nonnegative weights and `|z| ≤ B` with `B ≥ 0`: its
+derivative is the weighted third central moment. Here `V(b) = S⁽²⁾(b) / S⁽⁰⁾(b) - z̄(b)²` with
+`z̄(b) = S⁽¹⁾(b) / S⁽⁰⁾(b)`; division by zero gives `0` (`x / 0 = 0`), so `z̄` and `V` are `0`
+when every weight is zero. -/
 theorem abs_wVar_sub_le {Y z : Fin n → ℝ} {B : ℝ} (hY : ∀ l, 0 ≤ Y l) (hz : ∀ l, |z l| ≤ B)
     (hB : 0 ≤ B) (b b' : ℝ) : |wVar Y z b - wVar Y z b'| ≤ 6 * B ^ 3 * |b - b'| := by
   by_cases h0 : ∀ l, Y l = 0
@@ -1205,7 +1209,8 @@ theorem ae_compIncr_le_one (h : IsCoxCountingProcess P F t d z dα β₀ B) (n k
   exact h1
 
 /-- **Predictable variation of the information martingale.** Under no ties,
-`E[(ΔM_b)² | F_k] ≤ (2 B⁴ / n²) Δα S⁽⁰⁾(β₀)`. -/
+`E[(ΔM_b)² | F_k] ≤ (2 B⁴ / n²) Δα S⁽⁰⁾(β₀)`, with `x / 0 = 0` (so at `n = 0` the bound is
+`0`). -/
 theorem condExp_infoMartIncr_sq_le (h : IsCoxCountingProcess P F t d z dα β₀ B) (n k : ℕ)
     (b : ℝ) : P[fun ω => infoMartIncr (t n ω) (d n ω) (z n ω) (dα n) β₀ b k ^ 2 | F n k] ≤ᵐ[P]
       fun ω => 2 * B ^ 4 / (n : ℝ) ^ 2 * (dα n k * wSum (atRiskInd (t n ω) k) (z n ω) 0 β₀) := by
@@ -1415,8 +1420,8 @@ theorem abs_sum_infoMartIncr_sub_le (h : IsCoxCountingProcess P F t d z dα β�
     _ = L * (1 + totalCompensator (t n ω) (z n ω) (dα n) β₀ K / n) := by
         field_simp
 
-/-- **Uniform convergence of the information martingale on a neighborhood.** For a Cox counting
-process (`IsCoxCountingProcess P F t d z dα β₀ B`) and every `η > 0`,
+/-- **Uniform convergence of the information martingale on a neighborhood.** On a probability
+space, for a Cox counting process (`IsCoxCountingProcess P F t d z dα β₀ B`) and every `η > 0`,
 `P(∃ b ∈ [β₀ - r, β₀ + r], |Mₙ(b)| ≥ η) → 0`, where `Mₙ(b)` is the information increments summed
 over `k < K n` minus the compensator at `K n`, divided by `n`. Lenglart's inequality gives the
 convergence at each point of a finite net of mesh `h`; the Lipschitz bound

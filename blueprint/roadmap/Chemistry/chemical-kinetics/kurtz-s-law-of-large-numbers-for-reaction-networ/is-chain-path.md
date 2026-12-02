@@ -2,7 +2,7 @@
 
 Let $C$ be a
 [stochastic reaction network](../non-explosion-of-stochastic-reaction-networks/stochastic-crn.md) on
-a [chemical reaction network](../../../Dynamics/smooth-dynamics/reaction-network.md) with species
+a [chemical reaction network](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md) with species
 set $S$ and finite reaction set $\rho$, with propensities
 $\lambda_r \colon \mathbb{N}^S \to [0, \infty)$, and for each reaction $r$ let
 $y_r \colon [0, \infty) \to \mathbb{N}$ be a function (in the intended use, the path of a unit-rate
