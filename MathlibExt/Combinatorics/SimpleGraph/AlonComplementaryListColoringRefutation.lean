@@ -36,10 +36,12 @@ def lowerBoundClaim : Prop :=
 /-- Its disproof (companion). -/
 def disprovedLowerBound : Prop := ¬ lowerBoundClaim
 
-/-- **Alon's refutation of Erdős Problem 753.** For every real `c > 0`, a sufficiently large
-positive integer `n` admits a simple graph `G` on `Fin n` whose list chromatic number plus that
-of its complement is at most `n ^ (1/2 + c)`. Alon's bound is of order `√(n log n)`, which grows
-more slowly than `n ^ (1/2 + c)` for every such `c`.
+/-- **Alon's refutation of Erdős Problem 753.** For each real `c > 0`, there exist a positive
+integer `n` and a simple graph `G` on `Fin n` whose list chromatic number plus that of its
+complement is at most `n ^ (1/2 + c)`, refuting the proposed strict lower bound.
+
+The proof uses Alon's upper bound of order `√(n log n)`, which is below `n ^ (1/2 + c)`
+for all sufficiently large `n` when `c > 0`.
 
 Source: N. Alon, *Choice numbers of graphs: a probabilistic approach*, Combinatorics,
 Probability and Computing 1 (1992), 107–114, Corollary 1.2; see also
