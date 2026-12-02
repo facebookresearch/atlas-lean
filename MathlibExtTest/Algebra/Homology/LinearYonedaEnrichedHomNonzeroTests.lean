@@ -267,7 +267,7 @@ private lemma coefficient_apply (r x : ℤ) : (coefficient r).hom x = r * x := b
   change r • x = r * x
   exact smul_eq_mul r x
 
-private def natComplex : ChainComplex C ℕ where
+private abbrev natComplex : ChainComplex C ℕ where
   X _ := A
   d i j := if i = 1 ∧ j = 0 then coefficient 2 else 0
   shape i j hij := by
@@ -512,7 +512,8 @@ private def identityCochain : A ⟶ coefficientCochains.X 0 := ModuleCat.ofHom
       apply ModuleCat.hom_ext
       apply LinearMap.ext
       intro x
-      simp only [coefficient_apply, ModuleCat.hom_add, LinearMap.add_apply, add_mul]
+      change (r + t) * x = r * x + t * x
+      exact add_mul r t x
     map_smul' := by
       intro r t
       apply ModuleCat.hom_ext
@@ -529,17 +530,19 @@ private lemma identityCochain_closed : identityCochain ≫ coefficientCochains.d
   exact Limits.zero_comp
 
 private def unitCycle : A ⟶ coefficientCochains.cycles 0 :=
-  coefficientCochains.liftCycles identityCochain 1 rfl identityCochain_closed
+  coefficientCochains.liftCycles identityCochain 1
+    ((ComplexShape.up ℕ).next_eq' (by rfl)) identityCochain_closed
 
 private lemma unitCycle_inclusion :
     unitCycle ≫ coefficientCochains.iCycles 0 = identityCochain :=
-  coefficientCochains.liftCycles_i identityCochain 1 rfl identityCochain_closed
+  coefficientCochains.liftCycles_i identityCochain 1
+    ((ComplexShape.up ℕ).next_eq' (by rfl)) identityCochain_closed
 
 private def coefficientClass (r : ℤ) : coefficientCochains.homology 0 :=
   (coefficientCochains.homologyπ 0).hom (unitCycle.hom r)
 
 private def evaluateAtOne : coefficientCochains.X 0 ⟶ A := ModuleCat.ofHom
-  { toFun := fun z => z.hom 1
+  { toFun := fun z => (show A ⟶ A from z).hom (1 : ℤ)
     map_add' := by intro z w; rfl
     map_smul' := by intro r z; rfl }
 
@@ -559,9 +562,13 @@ private lemma unitCycle_detector :
 
 private lemma coefficientClass_coordinate (r : ℤ) :
     coefficientDetector.hom (coefficientClass r) = r := by
-  have h := congrArg (fun f : A ⟶ A => f.hom r) unitCycle_detector
-  change coefficientDetector.hom (coefficientClass r) = (coefficient r).hom 1 at h
-  simpa only [coefficient_apply, mul_one] using h
+  calc
+    coefficientDetector.hom (coefficientClass r) =
+        (((unitCycle ≫ coefficientCochains.homologyπ 0) ≫ coefficientDetector).hom r) := rfl
+    _ = (identityCochain ≫ evaluateAtOne).hom r :=
+      congrArg (fun f : A ⟶ A => f.hom r) unitCycle_detector
+    _ = (coefficient r).hom (1 : ℤ) := rfl
+    _ = r := (coefficient_apply r 1).trans (mul_one r)
 
 private def coefficientDouble : coefficientCochains ⟶ coefficientCochains :=
   ((linearHomCochainComplexBifunctor ℤ C).map (coefficient 2)).app
@@ -576,8 +583,14 @@ private lemma coefficientDouble_on_identity :
   apply LinearMap.ext
   intro x
   change (coefficient r ≫ coefficient 2).hom x = (coefficient (2 * r)).hom x
-  simp only [ModuleCat.hom_comp, LinearMap.comp_apply, coefficient_apply]
-  ring
+  calc
+    (coefficient r ≫ coefficient 2).hom x =
+        (coefficient 2).hom ((coefficient r).hom x) := rfl
+    _ = 2 * (r * x) :=
+      (coefficient_apply 2 ((coefficient r).hom x)).trans
+        (congrArg (fun z : ℤ => 2 * z) (coefficient_apply r x))
+    _ = (2 * r) * x := (mul_assoc 2 r x).symm
+    _ = (coefficient (2 * r)).hom x := (coefficient_apply (2 * r) x).symm
 
 private lemma coefficientDouble_on_cycles :
     unitCycle ≫ cyclesMap coefficientDouble 0 = coefficient 2 ≫ unitCycle := by
@@ -604,7 +617,7 @@ private lemma coefficientHomology_double (r : ℤ) :
     (fun f : A ⟶ coefficientCochains.homology 0 => f.hom r) coefficientHomology_on_cycle
   change (homologyMap coefficientDouble 0).hom (coefficientClass r) =
     coefficientClass ((coefficient 2).hom r) at h
-  simpa only [coefficient_apply] using h
+  exact h.trans (congrArg coefficientClass (coefficient_apply 2 r))
 
 example : coefficientDetector.hom (coefficientClass 1) = 1 ∧ coefficientClass 1 ≠ 0 := by
   refine ⟨coefficientClass_coordinate 1, ?_⟩
@@ -621,18 +634,26 @@ example :
         (coefficient 2)).hom (coefficientClass 1) ≠ 0 ∧
       ((linearHomCochainComplexHomologyFunctor ℤ C zeroNatComplex 0).map
         (coefficient 2)).hom (coefficientClass 1) ≠ coefficientClass 1 := by
+  change coefficientDetector.hom
+      ((homologyMap coefficientDouble 0).hom (coefficientClass 1)) = 2 ∧
+    (homologyMap coefficientDouble 0).hom (coefficientClass 1) ≠ 0 ∧
+    (homologyMap coefficientDouble 0).hom (coefficientClass 1) ≠ coefficientClass 1
+  have hd : (homologyMap coefficientDouble 0).hom (coefficientClass 1) =
+      coefficientClass (2 * 1) := coefficientHomology_double 1
   have hv : coefficientDetector.hom
-      (((linearHomCochainComplexHomologyFunctor ℤ C zeroNatComplex 0).map
-        (coefficient 2)).hom (coefficientClass 1)) = 2 := by
-    rw [coefficientHomology_double, coefficientClass_coordinate]
+      ((homologyMap coefficientDouble 0).hom (coefficientClass 1)) = 2 :=
+    (congrArg (fun z : coefficientCochains.homology 0 => coefficientDetector.hom z) hd).trans
+      ((coefficientClass_coordinate (2 * 1)).trans (mul_one 2))
   refine ⟨hv, ?_, ?_⟩
   · intro hz
-    have hc := hv
-    rw [hz, map_zero] at hc
+    have hz' := congrArg
+      (fun z : coefficientCochains.homology 0 => coefficientDetector.hom z) hz
+    have hc : (2 : ℤ) = 0 := hv.symm.trans (hz'.trans coefficientDetector.hom.map_zero)
     norm_num at hc
   · intro heq
-    have hc := hv
-    rw [heq, coefficientClass_coordinate] at hc
+    have heq' := congrArg
+      (fun z : coefficientCochains.homology 0 => coefficientDetector.hom z) heq
+    have hc : (2 : ℤ) = 1 := hv.symm.trans (heq'.trans (coefficientClass_coordinate 1))
     norm_num at hc
 
 /- A nonzero chain null-homotopy is sent through the contravariant Hom construction
@@ -642,11 +663,11 @@ private def chainHomotopyData (i j : ℕ) : natComplex.X i ⟶ natComplex.X j :=
 
 private lemma chainHomotopyData_zero (i j : ℕ) (h : ¬ (ComplexShape.down ℕ).Rel j i) :
     chainHomotopyData i j = 0 := by
-  dsimp only [chainHomotopyData]
-  split_ifs with h'
+  change (if i = 0 ∧ j = 1 then (𝟙 A : A ⟶ A) else 0) = 0
+  by_cases h' : i = 0 ∧ j = 1
   · rcases h' with ⟨rfl, rfl⟩
     exact (h rfl).elim
-  · rfl
+  · exact if_neg h'
 
 private def chainNullMap : natComplex ⟶ natComplex :=
   Homotopy.nullHomotopicMap chainHomotopyData
@@ -667,9 +688,11 @@ example :
   apply LinearMap.ext
   intro x
   change ((-𝟙 A) ≫ coefficient 3).hom x = (coefficient (-3)).hom x
-  simp only [ModuleCat.hom_comp, ModuleCat.hom_neg, ModuleCat.hom_id,
-    LinearMap.comp_apply, LinearMap.neg_apply, LinearMap.id_apply, coefficient_apply]
-  ring
+  calc
+    ((-𝟙 A) ≫ coefficient 3).hom x = (coefficient 3).hom (-x) := rfl
+    _ = 3 * (-x) := coefficient_apply 3 (-x)
+    _ = (-3) * x := by ring
+    _ = (coefficient (-3)).hom x := (coefficient_apply (-3) x).symm
 
 example :
     homologyMap ((linearHomCochainComplexFunctor ℤ C A).map
