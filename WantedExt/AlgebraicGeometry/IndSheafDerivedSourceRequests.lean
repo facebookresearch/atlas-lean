@@ -54,11 +54,6 @@ theorem_wanted actual_ordinary_ind_source (k : Type) [Field k] (X : TopCat.{0})
 theorem_wanted actual_compact_tensor_source (k : Type) [Field k] (X : TopCat.{0})
     [HasSheafify (Opens.grothendieckTopology X) (ModuleCat.{0} k)] : CompactTensorSource k X
 
-/-- The native compact-Yoneda tensor extension exists in the original Ind category. -/
-theorem_wanted actual_ind_tensor_source (k : Type) [Field k] (X : TopCat.{0})
-    [CompactSheafSource k X]
-    [HasSheafify (Opens.grothendieckTopology X) (ModuleCat.{0} k)]
-    (S : CompactTensorSource k X) : IndTensorSource k X S
 
 /-- The prescribed Ind tensor is additive and has its native signed cochain totals. -/
 theorem_wanted actual_tensor_cochain_source (k : Type) [Field k] (X : TopCat.{0})
