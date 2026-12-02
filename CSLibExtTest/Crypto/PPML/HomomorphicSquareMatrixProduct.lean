@@ -76,4 +76,21 @@ private theorem packed_three : (plain 3).product (rowMajor a₃) (rowMajor b₃)
 private theorem depth_one : (depthGates 1).product (0, 0) (0, 0) = (1, 1) := by decide +kernel
 private theorem depth_three : (depthGates 3).product (0, 0) (0, 0) = (2, 1) := by decide +kernel
 
+private theorem cost_two : (productSchedule (d := 2)).gateCount = 22 := by decide +kernel
+private theorem cost_three : (productSchedule (d := 3)).gateCount = 39 := by decide +kernel
+
+-- A redundant rotation of the whole output has a cost even though it rotates by zero.
+private theorem extra_rotate : (Schedule.rotate 0 (productSchedule (d := 3))).gateCount = 40 := by
+  decide +kernel
+
+-- One additional multiplication of the computed product by the second input also costs one.
+private theorem extra_mul :
+    (Schedule.mul (productSchedule (d := 3)) .right).gateCount = 40 := by decide +kernel
+
+-- The left wire is read twice, but the rotation producing it is paid for only once.
+private theorem share_cost :
+    (Schedule.share (.rotate 0 .left) .right (.mul .left .left) : Schedule 3).gateCount = 2 ∧
+    (Schedule.mul (.rotate 0 .left) (.rotate 0 .left) : Schedule 3).gateCount = 3 := by
+  decide +kernel
+
 end Cslib.Crypto.PPML.HomomorphicSquareMatrixProduct
