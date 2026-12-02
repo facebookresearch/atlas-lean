@@ -4630,6 +4630,90 @@
       }
     },
     {
+      "path": "OpenConjectures/NumberTheory/OeisA159829/Statement.lean",
+      "imported_sha256": "6a323180056a8c93f94c2e6b96eb23bce25ec73babd401c22354db1a7c89bcd1",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA159829.threePowerPrimesInfinite"
+      ],
+      "upstream_code": [
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "62f56e8e4dab933a720f649721875c478b0ecf1c",
+          "path": "FormalConjectures/OEIS/159829.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/OEIS/159829.lean",
+          "sha256": "a7e4511e5eb4ec8d36c3262fcc64db289aa1a09899a432a734bfd6b72bf04c87",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA159829.threePowerPrimesInfinite"
+        ],
+        "sources": [
+          {
+            "citation": "OEIS A159829: complete sequence definition and mathematical comments, with the source index conventions.",
+            "url": "https://oeis.org/A159829"
+          },
+          {
+            "citation": "OEIS A159829, %C line 11.",
+            "url": "https://oeis.org/A159829"
+          },
+          {
+            "citation": "OEIS A159829, %C line 12.",
+            "url": "https://oeis.org/A159829"
+          },
+          {
+            "citation": "OEIS A159829, %C line 13.",
+            "url": "https://oeis.org/A159829"
+          },
+          {
+            "citation": "OEIS A159829, %O line 27.",
+            "url": "https://oeis.org/A159829"
+          },
+          {
+            "citation": "Preserved mathematical-source citation: oeis.org/A159829."
+          },
+          {
+            "citation": "OEIS source contributor credit: R. J. Mathar.",
+            "url": "https://oeis.org/A159829"
+          },
+          {
+            "citation": "OEIS source contributor credit: Michel Marcus.",
+            "url": "https://oeis.org/A159829"
+          },
+          {
+            "citation": "OEIS source contributor credit: Harvey P. Dale.",
+            "url": "https://oeis.org/A159829"
+          },
+          {
+            "citation": "OEIS source contributor credit: Ulrich Krug.",
+            "url": "https://oeis.org/A159829"
+          },
+          {
+            "citation": "Preserved current source-file mathematical attribution: Ulrich Krug (2009); refutation of the separate two-summand question: Kenta Kitamura (2026). L. E. Dickson, History of the Theory of Numbers, Vol. I (1999); A. Weil, Number theory: an approach through history (1984); David Wells, Prime Numbers: The Most Mysterious Figures in Math (2005)."
+          },
+          {
+            "citation": "L. E. Dickson, History of the Theory of Numbers, Vol, I: Divisibility and Primality, AMS Chelsea Publ., 1999. (OEIS A159829 bibliography line 14.)"
+          },
+          {
+            "citation": "A. Weil, Number theory: an approach through history, Birkhäuser 1984. (OEIS A159829 bibliography line 15.)"
+          },
+          {
+            "citation": "David Wells, Prime Numbers: The Most Mysterious Figures in Math. John Wiley and Sons. 2005. (OEIS A159829 bibliography line 16.)"
+          },
+          {
+            "citation": "Michel Marcus, Table of n, a(n) for n = 1..10000 (OEIS A159829 bibliography line 17.) Original OEIS href: /A159829/b159829.txt.",
+            "url": "https://oeis.org/A159829/b159829.txt"
+          }
+        ],
+        "comparison": "For every exponent k>=3, infinitely many primes have the form n^k+m^k+1 with n,m>=1. The third summand is the fixed value1^k, not an arbitrary additional power. The source two-summand question is distinct and is not exported; cited refutation information is retained as source attribution, not a new proof claim."
+      }
+    },
+    {
       "path": "OpenConjectures/NumberTheory/OeisA179524/Statement.lean",
       "imported_sha256": "8e0c3f1edf34c217296c250753497872c61bf05f864dcc8787b17f9304403bc6",
       "statements": [
