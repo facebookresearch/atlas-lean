@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/Bernoulli/StirlingHarmonic.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8ea254bffd888a7a8d3d591b734d0d2fb8b93fec01a216b42e7d1d19fb4ceb99", "rationale": "Moved from WantedExt/NumberTheory/BernoulliStirlingHarmonicWanted.lean when the Stirling–harmonic Bernoulli convolution was proved, preserving its name, statement and docstring. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/BernoulliStirlingHarmonicWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Promote the existing coefficient formula for rational falling factorials for reuse by the unshifted Stirling convolution."}
-  ]
-}

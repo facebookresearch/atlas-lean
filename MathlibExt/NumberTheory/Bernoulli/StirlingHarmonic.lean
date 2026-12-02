@@ -83,14 +83,20 @@ private lemma sum_eval_descPochhammer (k m : ℕ) :
     apply (eq_div_iff (by positivity)).mpr
     ring
 
-private lemma powerSumPoly_eq (n : ℕ) :
-    powerSumPoly n =
+/-- **Power sums in the falling-factorial basis.** For every natural number `n`, the
+polynomial obtained by summing the falling factorials of order `k + 1` with weights
+$S(n,k)/(k+1)$ for $0 \le k \le n$ is $\bigl(B_{n+1}(X)-B_{n+1}\bigr)/(n+1)$ over $\mathbb Q$.
+Here $S(n,k)$ is a Stirling number of the second kind and $B_{n+1}(X)$ is the Bernoulli
+polynomial with constant term $B_{n+1}$. -/
+public lemma _root_.MetaMathlibExt.sum_stirlingSecond_descPochhammer_div (n : ℕ) :
+    (∑ k ∈ range (n + 1), C ((Nat.stirlingSecond n k : ℚ) / ((k : ℚ) + 1)) *
+      descPochhammer ℚ (k + 1)) =
       C (((n : ℚ) + 1)⁻¹) * (Polynomial.bernoulli (n + 1) - C (_root_.bernoulli (n + 1))) := by
   apply Polynomial.eq_of_infinite_eval_eq
   have hinf := Set.infinite_range_of_injective (Nat.cast_injective (R := ℚ))
   refine hinf.mono ?_
   rintro _ ⟨m, rfl⟩
-  simp only [Set.mem_ofPred_eq, powerSumPoly, eval_finsetSum, eval_mul, eval_C, eval_sub]
+  simp only [Set.mem_ofPred_eq, eval_finsetSum, eval_mul, eval_C, eval_sub]
   rw [← Polynomial.sum_range_pow_eq_bernoulli_sub, ← mul_assoc,
     inv_mul_cancel₀ (by positivity), one_mul]
   calc
@@ -139,8 +145,8 @@ private lemma powerSumPoly_coeff (n j : ℕ) (hj : 0 < j) (hjn : j ≤ n) :
   have hden : (n : ℚ) + 1 - j ≠ 0 := by
     rw [← Nat.cast_succ, ← Nat.cast_sub hjn']
     exact_mod_cast (show n + 1 - j ≠ 0 by omega)
-  rw [powerSumPoly_eq, coeff_C_mul, coeff_sub, coeff_C, ite_eq_right hj', sub_zero,
-    Polynomial.coeff_bernoulli, ite_eq_left hjn']
+  rw [powerSumPoly, sum_stirlingSecond_descPochhammer_div, coeff_C_mul, coeff_sub, coeff_C,
+    ite_eq_right hj', sub_zero, Polynomial.coeff_bernoulli, ite_eq_left hjn']
   field_simp
   linear_combination -_root_.bernoulli (n + 1 - j) * hchoose
 
