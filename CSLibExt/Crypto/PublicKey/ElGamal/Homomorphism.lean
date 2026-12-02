@@ -39,8 +39,8 @@ message `m ∈ G` under a public key `u` with randomness `β : ZMod q` as
   fresh ciphertexts, the evaluated ciphertext decrypts to the value of the circuit on the
   messages, as decryption with a fixed key commutes with the gates (`decryptHom`).
   `correct_family`: so every family of such schemes, indexed by the security parameter, is
-  correct for all circuits with error `0`, and it compactly evaluates them exactly when its
-  decryption is compact (`compactlyEvaluates_family_iff`).
+  uniformly correct for all circuits, and it compactly evaluates them exactly when its decryption
+  is compact (`compactlyEvaluates_family_iff`).
 * `Scheme.exists_implements`, `compact_const`: a homomorphic scheme whose secret keys and
   ciphertexts form finite types has a Boolean circuit that computes its decryption on all encoded
   inputs, as the De Morgan basis is complete; so a family of such schemes that does not depend on
@@ -238,8 +238,8 @@ theorem evaluationErrorAtMost_zero {t : ℕ} (c : Circuit mulSignature t 1) :
 
 end Homomorphic
 
--- The same holds along any family of ElGamal instances indexed by the security parameter, with
--- error `0` at every parameter.
+-- Hence every family of ElGamal instances indexed by the security parameter is uniformly correct
+-- for every circuit of multiplications, with the error bound `0`.
 theorem correct_family {G : ℕ → Type} [∀ n, CommGroup (G n)] {q : ℕ → ℕ} [∀ n, NeZero (q n)]
     (g : ∀ n, G n) (groupCode : ∀ n, Encoding (G n) Bool)
     (keyCode : ∀ n, Encoding (ZMod (q n)) Bool) (cipherCode : ∀ n, Encoding (G n × G n) Bool) :
