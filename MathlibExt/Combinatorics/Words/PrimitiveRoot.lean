@@ -174,7 +174,6 @@ theorem exists_isPrimitiveWord_and_unique :
   -- Otherwise `i, j ≥ 2`, and the word `w = R^i = S^j` has the periods `|R|` and `|S|`.
   set w := (replicate i R).flatten
   have hRpos : 0 < R.length := length_pos_iff.mpr hR.1
-  have hSpos : 0 < S.length := length_pos_iff.mpr hS.1
   have hlenR : w.length = i * R.length := length_flatten_replicate i R
   have hlenS : w.length = j * S.length := by rw [h]; exact length_flatten_replicate j S
   have hperR : w.HasPeriod R.length := hasPeriod_flatten_replicate i R
