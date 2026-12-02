@@ -33,6 +33,8 @@ The even-index sum of Corollary 2 follows by evaluating the Bernstein form at ze
   INTEGERS 26 (2026), Article A19, pp. 1–24: Corollary 2, equation (16) (p. 7);
   Theorem 15, equation (50) (p. 17); and Proposition 7, equation (62) (p. 23).
   https://math.colgate.edu/~integers/aa19/aa19.pdf.
+  Corollary 3 (p. 15) gives the alternating companion to equation (41); the transform here
+  uses $v > -1$, so the Gamma arguments in the weights have positive real part.
 -/
 
 namespace MetaMathlibExt
@@ -333,6 +335,79 @@ public theorem sum_choose_two_mul_inv_gammaBinom (n : ℕ) (v : ℝ) (hv : -1 < 
   · intro k hk hkn
     have hlt : k < n := lt_of_le_of_ne (Nat.le_of_lt_succ (mem_range.mp hk)) hkn
     rw [zero_pow (Nat.sub_ne_zero_of_lt hlt), mul_zero]
+
+private lemma sum_even_moments_Icc (t : ℂ) (f : ℕ → ℂ) (s n : ℕ) :
+    ∑ k ∈ Icc s n, f k * monomialMoment t k =
+      ∑ k ∈ Icc ((s + 1) / 2) (n / 2), f (2 * k) * evenMoment t k := by
+  have h₁ : (range (n + 1)).filter (s ≤ ·) = Icc s n := by
+    ext k
+    simp only [mem_filter, mem_range, mem_Icc]
+    omega
+  have h₂ : (range (n / 2 + 1)).filter (fun k ↦ s ≤ 2 * k) = Icc ((s + 1) / 2) (n / 2) := by
+    ext k
+    simp only [mem_filter, mem_range, mem_Icc]
+    omega
+  simpa only [ite_mul, zero_mul, ← sum_filter, h₁, h₂] using
+    sum_even_moments t (fun k ↦ if s ≤ k then f k else 0) n
+
+/-- **Alternating companion of a generalized-binomial sum from a polynomial identity in $1+t$.**
+Write $\binom{u}{w} = \Gamma(u+1)/(\Gamma(w+1)\,\Gamma(u-w+1))$ for the generalized binomial
+coefficient of complex numbers $u$ and $w$. Let $s, n, m, r$ be natural numbers and let
+$f, g \colon \mathbb{N} \to \mathbb{C}$ satisfy
+$$\sum_{k=s}^{n} f(k)\,(1+t)^k = \sum_{k=m}^{r} g(k)\, t^k \quad \text{for all } t \in \mathbb{C}.$$
+Then for every real number $v > -1$,
+$$\sum_{k=m}^{r} g(k)\, \frac{(-1)^k}{2^k} \binom{2k+v}{(2k+v)/2} \binom{k+v}{v/2}^{-1}
+= \sum_{k=\lfloor (s+1)/2 \rfloor}^{\lfloor n/2 \rfloor} \frac{f(2k)}{2^{2k}} \binom{2k}{k}
+\binom{(2k+v)/2}{v/2}^{-1}.$$
+
+Source: Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related
+Sums*, INTEGERS 26 (2026), Article A19, Corollary 3 (`integers-2026-A19-cor-3`). -/
+public theorem sum_neg_one_pow_gammaBinom_of_poly_identity (s n m r : ℕ)
+    (f g : ℕ → ℂ)
+    (hP : ∀ t : ℂ, ∑ k ∈ Icc s n, f k * (1 + t) ^ k = ∑ k ∈ Icc m r, g k * t ^ k)
+    (v : ℝ) (hv : -1 < v) :
+    ∑ k ∈ Icc m r,
+        g k * (-1) ^ k / 2 ^ k * gammaBinom (2 * k + v) ((2 * k + v) / 2) *
+          (gammaBinom (k + v) (v / 2))⁻¹ =
+      ∑ k ∈ Icc ((s + 1) / 2) (n / 2),
+        f (2 * k) / 2 ^ (2 * k) * ((2 * k).choose k : ℂ) *
+          (gammaBinom ((2 * k + v) / 2) (v / 2))⁻¹ := by
+  let t : ℂ := (v : ℂ) / 2
+  have ht : -(1 / 2 : ℝ) < t.re := by
+    dsimp [t]
+    rw [Complex.div_ofNat_re, Complex.ofReal_re]
+    linarith
+  have hv' : (v : ℂ) = 2 * t := by dsimp [t]; ring
+  -- Reflect the polynomial identity before applying the symmetric moments.
+  have hpoly : ∑ k ∈ Icc m r, C (g k * (-1) ^ k) * (1 + X : ℂ[X]) ^ k =
+      ∑ k ∈ Icc s n, C (f k * (-1) ^ k) * (X : ℂ[X]) ^ k := by
+    refine Polynomial.funext fun z ↦ ?_
+    simp only [eval_finsetSum, eval_mul, eval_C, eval_pow, eval_add, eval_one, eval_X, mul_assoc]
+    have hz := (hP (-(1 + z))).symm
+    have hneg (a : ℂ) (k : ℕ) : (-a) ^ k = (-1) ^ k * a ^ k := by
+      rw [← mul_pow, neg_one_mul]
+    simpa only [show 1 + -(1 + z) = -z by ring, hneg (1 + z), hneg z, mul_assoc] using hz
+  rw [hv']
+  calc
+    _ = ∑ k ∈ Icc m r, (g k * (-1) ^ k) * shiftedMoment t k := by
+      refine sum_congr rfl fun k _ ↦ ?_
+      rw [show 2 * t / 2 = t by ring, ← shiftedMoment_eq t ht k]
+      simp only [div_eq_mul_inv, one_mul]
+      ac_rfl
+    _ = ∑ k ∈ Icc s n, (f k * (-1) ^ k) * monomialMoment t k := by
+      simpa only [map_sum, moment_C_mul, moment_one_add_X_pow t ht, moment_X_pow] using
+        congrArg (moment t) hpoly
+    _ = ∑ k ∈ Icc ((s + 1) / 2) (n / 2), (f (2 * k) * (-1) ^ (2 * k)) * evenMoment t k :=
+      sum_even_moments_Icc t (fun k ↦ f k * (-1) ^ k) s n
+    _ = _ := by
+      refine sum_congr rfl fun k _ ↦ ?_
+      have hsign : (-1 : ℂ) ^ (2 * k) = 1 := by rw [pow_mul]; norm_num
+      have hs : (gammaBinom ((2 * (k : ℂ) + 2 * t) / 2) (k : ℂ))⁻¹ =
+          (gammaBinom ((2 * (k : ℂ) + 2 * t) / 2) t)⁻¹ := by
+        rw [inv_gammaBinom, inv_gammaBinom, show (2 * (k : ℂ) + 2 * t) / 2 = k + t by ring,
+          show (k : ℂ) + t - k = t by ring, show (k : ℂ) + t - t = k by ring, mul_comm]
+      rw [hsign, mul_one, ← evenMoment_eq t ht k, hs, show 2 * t / 2 = t by ring]
+      ring
 
 private noncomputable def simonsCoeff (n k : ℕ) : ℂ := (n.choose k : ℂ) * ((n + k).choose k : ℂ)
 
