@@ -162,7 +162,6 @@ private theorem stepProps_update_self {T : H →L[𝕜] H} {pad : Bool}
     apply h4 x hx1
     intro j hj
     simpa only [Function.update_of_ne (ne_of_lt hj)] using hxorth j hj
-
   · intro h0 x hxorth
     rw [Function.update_self] at h0
     apply h5 h0 x
@@ -242,7 +241,7 @@ private theorem exists_next_pair {T : H →L[𝕜] H} {pad : Bool}
             rw [Submodule.orthogonal_orthogonal_eq_closure] at h2
             rw [h2]
             simp
-          rw [← (Submodule.closed_of_finiteDimensional K).submodule_topologicalClosure_eq]
+          rw [← (Submodule.isClosed_of_finiteDimensional K).submodule_topologicalClosure_eq]
           exact h1
         have hfinH : FiniteDimensional 𝕜 H := by
           have h2 : FiniteDimensional 𝕜 ↥(⊤ : Submodule 𝕜 H) := by

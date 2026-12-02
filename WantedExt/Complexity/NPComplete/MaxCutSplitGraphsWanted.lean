@@ -17,11 +17,12 @@ doi:10.1007/3-540-57785-8_189).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.Complexity
 public import WantedExt.Complexity.NPComplete.DominatingSetSplitGraphsWanted
-public import WantedExt.Complexity.NPComplete.MaxCutWanted
+public import CSLibExt.Complexity.NPComplete.MaxCutDefs
 
 @[expose] public section
 
@@ -40,7 +41,7 @@ and one endpoint in `V₂`? This is SIMPLE MAX CUT restricted to split graphs; B
 Jansen show it NP-complete for split graphs (hence for chordal graphs).
 
 The instance, the simple-edge-list conditions, and the question are those of MAXIMUM CUT
-(`WantedExt.Complexity.NPComplete.MaxCutWanted`, whose question counts edges), reused here as
+(`CSLibExt.Complexity.NPComplete.MaxCutDefs`, whose question counts edges), reused here as
 in `SimpleMaxCutDegreeThreeWanted`. The restriction is the repository's split-graph predicate
 `DominatingSetSplitGraphs.IsSplitGraph` (from `DominatingSetSplitGraphsWanted`: some finite set of
 vertices is a clique and its complement an independent set, with Mathlib's
@@ -51,11 +52,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: the vertex count `n`, the edge list, and the bound `K`; this is the MAXIMUM
@@ -81,11 +80,17 @@ noncomputable def maxCutSplitGraphsDec :
   | some i => decide (WellFormed i ∧ MaxCutSplitGraphsFeasible i)
   | none => false
 
-/-- **MAX CUT on split graphs is NP-complete.** Source: Bodlaender and Jansen (2000). -/
-public theorem_wanted maxCutSplitGraphs_npComplete :
-    maxCutSplitGraphsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L maxCutSplitGraphsDec
+/-- **MAX CUT on split graphs belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted maxCutSplitGraphs_mem_NP :
+    maxCutSplitGraphsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MAX CUT on split graphs.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Bodlaender and Jansen (2000). -/
+public theorem_wanted satDec_polyManyOneRed_maxCutSplitGraphs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec maxCutSplitGraphsDec
 
 end MetaMathlibExt.Complexity.NPComplete.MaxCutSplitGraphs
