@@ -21,10 +21,18 @@ private theorem digitCount_two_zero : digitCount 2 0 2 = 1 := by
     (b := 2) (m := 2) (L := [0, 1]) (by decide)
   simpa [digitCount_zero] using h
 
-example : HasSum (leadingReciprocalTerm 2 0 0 2) 0 := by
-  refine hasSum_zero.congr_fun (fun m => ?_)
+private theorem term_two_zero (m : ℕ) : leadingReciprocalTerm 2 0 0 2 m = 0 := by
   apply leadingReciprocalTerm_eq_zero_of_lt_digitCount (by decide) (by decide)
   simp [digitCount_two_zero]
+
+example : HasSum (leadingReciprocalTerm 2 0 0 2) 0 :=
+  hasSum_zero.congr_fun term_two_zero
+
+-- Reindexing really removes the ineligible denominators: the restricted index type is empty.
+example : leadingIrwinSum 2 0 0 2 = 0 := by
+  let : IsEmpty (Function.support (leadingReciprocalTerm 2 0 0 2)) :=
+    ⟨fun m => (Function.mem_support.mp m.property) (term_two_zero m)⟩
+  rw [leadingIrwinSum_eq_tsum_support, tsum_empty]
 
 -- At the first admissible index the sum is the integral against the index-0 measure.
 example : HasSum (leadingReciprocalTerm 2 0 1 2)
