@@ -15,7 +15,6 @@ public import Mathlib.GroupTheory.Index
 public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 import Mathlib.GroupTheory.FiniteAbelian.Duality
 import Mathlib.RepresentationTheory.Homological.GroupCohomology.Hilbert90
-import Mathlib.FieldTheory.SeparableClosure
 
 /-!
 # The finite Kummer correspondence
@@ -304,19 +303,6 @@ private theorem radicalField_props (hn : 0 < n) (hζ : IsPrimitiveRoot ζ n) (B 
     change p (σ ^ n) = p 1
     rw [map_pow, map_one, roots_exponent]
 
-private def classIncl {B C : Subgroup Fˣ} (h : B ≤ C) (n : ℕ) : classes B n →* classes C n :=
-  QuotientGroup.map _ _ (Subgroup.inclusion h) (fun _ hx => hx)
-
-private theorem classIncl_injective {B C : Subgroup Fˣ} (h : B ≤ C) (n : ℕ) :
-    Function.Injective (classIncl h n) := by
-  apply (MonoidHom.ker_eq_bot_iff _).mp
-  apply le_antisymm _ bot_le
-  intro q hq
-  induction q using QuotientGroup.induction_on with
-  | H b =>
-    exact Subgroup.mem_bot.mpr <| (QuotientGroup.eq_one_iff b).2 <|
-      (QuotientGroup.eq_one_iff (Subgroup.inclusion h b)).1 (MonoidHom.mem_ker.mp hq)
-
 private theorem recoverSubgroup (hn : 0 < n) (hζ : IsPrimitiveRoot ζ n) (B : Subgroup Fˣ)
     (hP : powers F n ≤ B) [Finite (classes B n)] : radicals F (radicalField B n) n = B := by
   let K := radicalField B n
@@ -338,7 +324,8 @@ private theorem recoverSubgroup (hn : 0 < n) (hζ : IsPrimitiveRoot ζ n) (B : S
     _ ≤ Nat.card (classes B n →* rootsOfUnity n F) :=
       Nat.card_le_card_of_injective _ (pairing_faithful hn hζ B)
     _ = _ := dual_card hn hζ (classes_exponent B)
-  have hi := classIncl_injective i n
+  have hi : Function.Injective (QuotientGroup.quotientMapSubgroupOfOfLe (le_refl (powers F n)) i) :=
+    (QuotientGroup.map_injective_iff _ _ _ _).2 (Subgroup.comap_inclusion_subgroupOf i _).le
   have hs := ((Nat.bijective_iff_injective_and_card _).2
     ⟨hi, le_antisymm (Nat.card_le_card_of_injective _ hi) hcard⟩).surjective
   apply le_antisymm _ i
