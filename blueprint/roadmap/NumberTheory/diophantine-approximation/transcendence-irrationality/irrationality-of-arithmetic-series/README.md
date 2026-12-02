@@ -10,3 +10,4 @@
 - [All shifted reciprocal sums of a sequence can be rational](exists-shift-with-irrational-reciprocal-2.md)
 - [Erdős Problem 259 (irrationality of the squarefree binary series)](squarefree-binary-series-irrational.md)
 - [The squarefree binary series is irrational](squarefree-binary-series-irrational-hold.md)
+- [Erdős Problem 68 (irrationality of the sum of 1/(n!-1))](factorial-minus-one-reciprocal-series-irrational.md)

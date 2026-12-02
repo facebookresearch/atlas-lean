@@ -8,3 +8,4 @@ Lebesgue measure on the real line and Euclidean space: the characterisations of 
 - [Volumes of polytopes](volumes-of-polytopes/README.md)
 - [Sets of finite Lebesgue measure contain no half-line](sets-of-finite-lebesgue-measure/README.md)
 - [Three-term progressions in sets of positive measure](arithmetic-progressions-in-sets-of-positive-measure/README.md)
+- [Erdős Problem 120 (positive-measure sets avoiding affine copies of an infinite set)](positive-measure-sets-avoiding-affine-copies.md)

@@ -10,3 +10,5 @@
 - [Associativity of the sum convolution](sum-conv-assoc.md)
 - [Ordered representation count](ordered-representation-count.md)
 - [Positivity of the ordered representation count](ordered-representation-count-pos-iff.md)
+- [Erdős Problem 40 (functions g for which growth forces unbounded representation counts)](growth-forces-unbounded-representation-counts.md)
+- [Erdős Problem 66 (representation counts asymptotic to a multiple of log n)](representation-counts-asymptotic-to-logarithm.md)

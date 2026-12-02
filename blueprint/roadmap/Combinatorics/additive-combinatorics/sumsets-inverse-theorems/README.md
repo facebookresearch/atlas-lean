@@ -21,3 +21,4 @@ Size and structure of A+B, hA and restricted or signed sumsets: Cauchy–Davenpo
 - [Sumsets with at least r distinct terms](sumsets-with-at-least-r-distinct-terms/README.md)
 - [Vosper's theorem](vosper-s-theorem/README.md)
 - [Cauchy–Davenport–Chowla theorem](cauchy-davenport-chowla.md)
+- [Erdős Problem 52 (sum-product exponent two for integers)](integer-sum-product-exponent-two.md)

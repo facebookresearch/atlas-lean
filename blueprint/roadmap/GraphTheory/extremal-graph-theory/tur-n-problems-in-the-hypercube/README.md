@@ -17,3 +17,4 @@
 - [Lower bound for four-cycle-free subgraphs of the eight-dimensional hypercube](le-hypercube-turan-number-eight-cycle-gr.md)
 - [Erdős Problem 666 (hexagons in dense subgraphs of the hypercube)](dense-hypercube-subgraph-contains-hexago.md)
 - [Resolution of Erdős Problem 666](dense-hypercube-subgraph-contains-hexago-2.md)
+- [Erdős Problem 86 (four-cycles in dense subgraphs of the hypercube)](four-cycles-above-half-the-hypercube-edges.md)

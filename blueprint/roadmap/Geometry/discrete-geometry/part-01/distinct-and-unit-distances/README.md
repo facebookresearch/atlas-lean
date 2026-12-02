@@ -33,3 +33,9 @@
 - [Uniform rarity of large pinned distance fibers](rare-rich-pinned-distance-pairs.md)
 
 - [Power saving over the four-thirds planar unit-distance bound](power-saving-unit-distance-bound.md)
+- [Erdős Problem 89 (distinct distances of order n over the square root of log n)](distinct-distances-over-square-root-logarithm.md)
+- [Erdős Problem 91 (non-similar minimisers of distinct distances)](non-similar-distinct-distance-minimizers.md)
+- [Erdős Problem 98 (distinct distances in general position)](superlinear-distinct-distances-in-general-position.md)
+- [Erdős Problem 100 (diameter of sets with well-separated distances)](linear-diameter-for-well-separated-distances.md)
+- [Erdős Problem 103 (many incongruent diameter minimisers)](many-incongruent-diameter-minimizers.md)
+- [Erdős Problem 104 (unit circles through three points)](subquadratically-many-unit-circles-through-triples.md)

@@ -4,6 +4,7 @@
 
 - [Euler's totient function](euler-totient.md)
 - [Lower bound $\varphi(n) \ge \sqrt{n/2}$ for Euler's totient](totient-ge-sqrt-half.md)
+- [Erdős Problem 50 (no positive derivative of the totient-ratio distribution function)](totient-ratio-distribution-no-positive-derivative.md)
 
 ## [Part 1 of 2](part-01/README.md)
 

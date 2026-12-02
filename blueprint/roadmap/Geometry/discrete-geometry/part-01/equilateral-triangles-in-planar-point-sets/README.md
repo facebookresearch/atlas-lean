@@ -9,3 +9,4 @@
 - [Maximum number of equilateral triangles](tany-size.md)
 - [Statement of Erdős Problem 755](conjecture.md)
 - [Erdős Problem 755 holds (Clemen–Dumitrescu–Liu)](conjecture-holds.md)
+- [Erdős Problem 99 (unit equilateral triangles in diameter minimisers)](unit-equilateral-triangles-in-diameter-minimizers.md)

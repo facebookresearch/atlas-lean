@@ -15,3 +15,4 @@
 - [Trivial upper bound for the largest progression-free subset](max-card-le.md)
 - [A largest progression-free subset is attained](max-card-spec.md)
 - [Progression-free subsets are bounded by the extremal size](card-le-max-card.md)
+- [Erdős Problem 142 (asymptotic formula for the largest progression-free sets)](asymptotic-formula-for-progression-free-set-sizes.md)
