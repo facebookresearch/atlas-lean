@@ -317,7 +317,10 @@ theorem freeForgetAdjunction_unit_app (X : C) :
       (λ_ X).inv ≫ (η[A] ▷ X) ≫ eqToHom (free_obj A X).symm := by
   have hCast : eqToHom (free_obj A X).symm = 𝟙 (A ⊗ X) := by rfl
   rw [hCast, Category.comp_id]
-  exact MathlibExt.SpectraSource.freeModAdjunction_unit_app A X
+  change (MathlibExt.SpectraSource.freeModAdjunction A).unit.app X =
+    (λ_ X).inv ≫ (η[A] ▷ X)
+  exact (MathlibExt.SpectraSource.freeModAdjunction_unit_app A X).trans
+    (MathlibExt.SpectraSource.freeModι_def A X)
 
 /-- The underlying map of the free-forgetful counit is the module action. -/
 theorem freeForgetAdjunction_counit_app_hom (M : Mod C A) :
