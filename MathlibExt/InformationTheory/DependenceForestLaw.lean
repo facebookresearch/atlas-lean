@@ -18,7 +18,8 @@ A dependence forest `τ` on finitely many variables `X_i`, `i ∈ ι`, with valu
 `μ i` of each variable and, for each edge from a parent `j` to its child `i`, a table `q j i` of
 the pair `(X_j, X_i)`, the product
 `P(x) = ∏_i P(x_i | x_{j(i)})`, with `P(x_i | x_j) = q j i x_j x_i / μ j x_j` and `μ i x_i` for a
-parentless `i`, is `DependenceForest.tableLaw`. A quotient by `0` is `0`.
+parentless `i`, is `DependenceForest.tableLaw`. A quotient by `0` is `0`; where `μ j x_j = 0`, the
+row `x_j` of a nonnegative table with marginal `μ j` vanishes, and so does the product.
 
 ## Main results
 
@@ -51,13 +52,14 @@ open Finset
 
 variable {ι : Type*} {α : ι → Type*}
 
-/-- **Law of a dependence forest with prescribed pair tables.** Let `τ` be a dependence forest on
-finitely many variables `X_i`, `i ∈ ι`, with values in types `α i`, let `μ i : α i → ℝ` be given
-for each variable and `q j i : α j → α i → ℝ` for each pair of variables. The law is
-`P(x) = ∏_i f_i(x)` for `x : ∀ i, α i`, where `f_i(x) = μ i (x i)` when `i` has no parent and
-`f_i(x) = q j i (x j) (x i) / μ j (x j)` when `j` is the parent of `i`, a quotient by `0` being
-`0`: the product of the conditional laws `P(x_i | x_j) = P(x_j, x_i) / P(x_j)` along the edges,
-read from the tables `q j i` of the pairs `(X_j, X_i)` and the laws `μ i` of the variables.
+/-- **Product of pair tables along a dependence forest.** Let `τ` be a dependence forest on
+finitely many variables `X_i`, `i ∈ ι`, with values in types `α i`, and let `μ i : α i → ℝ` be
+given for each variable and `q j i : α j → α i → ℝ` for each pair of variables. Then
+`tableLaw τ μ q` is the function `P(x) = ∏_i f_i(x)` of `x : ∀ i, α i`, where
+`f_i(x) = μ i (x i)` when `i` has no parent and `f_i(x) = q j i (x j) (x i) / μ j (x j)` when `j`
+is the parent of `i`, a quotient by `0` being `0`. It is the Bayesian-network product
+`∏_i P(x_i | x_{j(i)})` along `τ`, with the conditional `P(x_i | x_j) = P(x_j, x_i) / P(x_j)` read
+from `q j i` as the table of the pair `(X_j, X_i)` and from `μ j` as the law of `X_j`.
 
 Source: C. K. Chow and C. N. Liu, "Approximating discrete probability distributions with
 dependence trees", IEEE Trans. Inform. Theory 14 (1968), 462–467, the product of second-order
@@ -101,8 +103,8 @@ section Consistent
 variable {τ : DependenceForest ι} {μ : ∀ i, α i → ℝ} {q : ∀ j i, α j → α i → ℝ}
 
 -- The factor of `k` depends on `x` only through `x k` and the coordinate of the parent of `k`.
-private theorem factor_update [DecidableEq ι] {i k : ι} (hki : k ≠ i) (hpk : τ.parent k ≠ some i)
-    (x : ∀ i, α i) (a : α i) :
+private theorem factor_update_of_ne [DecidableEq ι] {i k : ι} (hki : k ≠ i)
+    (hpk : τ.parent k ≠ some i) (x : ∀ i, α i) (a : α i) :
     factor τ μ q k (Function.update x i a) = factor τ μ q k x := by
   rcases h : τ.parent k with _ | j
   · rw [factor_of_none h, factor_of_none h, Function.update_of_ne hki]
@@ -120,7 +122,7 @@ private theorem table_eq_zero_of_left [∀ i, Fintype (α i)]
     ((hql i j h a).trans ha).le) (hq0 i j h a b)
 
 -- The factor of `i` vanishes where the law of `X_i` does.
-private theorem factor_eq_zero [∀ i, Fintype (α i)]
+private theorem factor_eq_zero_of_law [∀ i, Fintype (α i)]
     (hq0 : ∀ i j, τ.parent i = some j → ∀ a b, 0 ≤ q j i a b)
     (hqr : ∀ i j, τ.parent i = some j → ∀ b, ∑ a, q j i a b = μ i b)
     {i : ι} {x : ∀ i, α i} (hx : μ i (x i) = 0) : factor τ μ q i x = 0 := by
@@ -202,7 +204,7 @@ private theorem sum_padded_insert [DecidableEq ι] [Fintype ι] [∀ i, Fintype 
     simp only [R]
     congr 1
     · refine prod_congr rfl fun i hi ↦
-        factor_update (fun h : i = w ↦ hwS (h ▸ hi)) (fun h ↦ hwS (hS i hi w h)) x a
+        factor_update_of_ne (fun h : i = w ↦ hwS (h ▸ hi)) (fun h ↦ hwS (hS i hi w h)) x a
     · refine prod_congr rfl fun i hi ↦ ?_
       have hiw : i ≠ w := fun h ↦ by simp [h] at hi
       rw [Function.update_of_ne hiw]
@@ -270,7 +272,7 @@ private theorem padded_spec [DecidableEq ι] [Fintype ι] [∀ i, Fintype (α i)
           Function.update_of_ne (parent_ne_self h), ← sum_div, hql w j h]
         by_cases h0 : μ j (x j) = 0
         · have hzero : padded τ μ q (S.erase w) x = 0 := by
-            rw [padded, prod_eq_zero (hpw j h) (factor_eq_zero hq0 hqr h0), zero_mul]
+            rw [padded, prod_eq_zero (hpw j h) (factor_eq_zero_of_law hq0 hqr h0), zero_mul]
           rw [hzero, mul_zero]
         · rw [div_self h0, one_mul]
     -- Variables other than `w` keep their laws.
