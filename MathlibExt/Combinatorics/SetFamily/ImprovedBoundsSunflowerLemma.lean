@@ -229,6 +229,8 @@ end MathlibExt.Combinatorics.SetFamily.SunflowerLemma
 
 namespace MathlibExt.Combinatorics.ImprovedBoundsSunflowerLemmaWanted
 
+@[expose] public section
+
 namespace Set
 
 variable {X : Type*}
@@ -240,7 +242,7 @@ the intersection of all members of $S$.
 
 Source: R. Alweiss, S. Lovett, K. Wu, and J. Zhang, *Improved bounds for the sunflower lemma*,
 Annals of Math 194 (3), 2021, Definition 1.1. -/
-public def IsSunflower (r : ℕ) (S : Set (Set X)) : Prop :=
+def IsSunflower (r : ℕ) (S : Set (Set X)) : Prop :=
   S.ncard = r ∧ S.Pairwise (fun A B ↦ A ∩ B = ⋂₀ S)
 
 /-- **Bounded-size set systems.** Let $w \in \mathbb{N}$ and let $\mathcal{F}$ be a family of
@@ -249,9 +251,11 @@ has at most $w$ elements, where the size of an infinite set is taken to be $0$.
 
 Source: R. Alweiss, S. Lovett, K. Wu, and J. Zhang, *Improved bounds for the sunflower lemma*,
 Annals of Math 194 (3), 2021, second sentence of the introduction. -/
-public def IsSystem (w : ℕ) (ℱ : Set (Set X)) : Prop := ∀ A ∈ ℱ, A.ncard ≤ w
+def IsSystem (w : ℕ) (ℱ : Set (Set X)) : Prop := ∀ A ∈ ℱ, A.ncard ≤ w
 
 end Set
+
+end
 
 namespace ImprovedBoundsSunflowerLemma
 
@@ -259,8 +263,8 @@ open MathlibExt.Combinatorics.ImprovedBoundsSunflowerLemma (lowerBound)
 
 universe u
 
-/-- The explicit base `128 r (⌊log₂ w⌋ + 1)` is at most the base `2 ^ 10 r log₂ (w r)` of the
-uniform threshold in `ImprovedSunflowerBound`. -/
+/-- For `r ≥ 2` and `w ≥ 1`, the explicit base `128 r (⌊log₂ w⌋ + 1)` is at most the base
+`2 ^ 10 r log₂ (w r)` of the uniform threshold in `ImprovedSunflowerBound`. -/
 private lemma base_le {r w : ℕ} (hr : 2 ≤ r) (hw : 1 ≤ w) :
     ((128 * r * (Nat.log 2 w + 1) : ℕ) : ℝ) ≤ 2 ^ 10 * r * Real.logb 2 ((w : ℝ) * r) := by
   have hr' : (2 : ℝ) ≤ r := by exact_mod_cast hr
