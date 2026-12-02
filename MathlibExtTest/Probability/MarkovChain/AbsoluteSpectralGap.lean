@@ -13,6 +13,7 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import MathlibExt.Probability.MarkovChain.AbsoluteSpectralGap
+import MathlibExt.Probability.Process.ContinuousTimeMarkovChain.Stationary
 
 /-! Weighted Rayleigh quotients on two-state chains. -/
 
@@ -126,3 +127,15 @@ example : contractionFactor uniformWeight alternatingKernel = 1 ∧
   have hgap : absoluteGap uniformWeight alternatingKernel = 0 := by
     rw [absoluteGap_eq_one_sub, alternating_abs, sub_self]
   exact ⟨alternating_abs, hnorm, hgap, relaxationTime_eq_top_of_gap_eq_zero hgap⟩
+/-- A lazy reversible Markov chain has nonnegative absolute spectral gap. -/
+example
+    {S : Type*}
+    [Fintype S]
+    [DecidableEq S]
+    {π : S → ℝ}
+    {P : Matrix S S ℝ}
+    (hπ : ∀ x, 0 ≤ π x)
+    (hP : P ∈ rowStochastic ℝ S)
+    (hrev : ProbabilityTheory.IsDetailedBalance π P) :
+    0 ≤ absoluteGap π (lazyTransition P) :=
+  lazy_absoluteGap_nonneg hπ hP hrev
