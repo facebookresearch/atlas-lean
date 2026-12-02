@@ -77,6 +77,7 @@ public import MathlibExt.Combinatorics.Enumerative.NColorCompositionAllowedTerna
 public import MathlibExt.Combinatorics.Enumerative.NColorCompositionAllowedTwoType
 public import MathlibExt.Combinatorics.Enumerative.NColorCompositionAllowedModThree
 public import MathlibExt.Combinatorics.Enumerative.NColorCompositionProhibitedModFour
+public import MathlibExt.Combinatorics.Enumerative.NColorCompositionProhibitedPalindrome
 public import MathlibExt.Combinatorics.Enumerative.NColorCompositionProhibitedRecurrence
 
 set_option autoImplicit false
@@ -132,21 +133,6 @@ Two Consecutive Colors in `n`-Color Compositions",
 Proposition 10. -/
 theorem_wanted ccoAllowed_three_add (n : ℕ) (hn : 3 ≤ n) :
     ccoAllowed 3 n + ccoAllowed 3 (n - 2) = Nat.fib (n - 1)
-
-/-- **n-color compositions without colors 1, 2 and palindromic compositions.** For every natural
-number $n \ge 1$, there is a bijection between $\mathrm{CCo}_{\widehat{1,2}}(n)$, the $n$-color
-compositions of $n$ in which no part has color $1$ or $2$, and the palindromic compositions of
-$\max(2n-5, 0)$ that have no part equal to $2$ and an odd number of parts.
-
-Source: Brian Hopkins and Hua Wang, "Allowing or Prohibiting
-Two Consecutive Colors in `n`-Color Compositions",
-Theorem 13. -/
-theorem_wanted nonempty_equiv_colorCompProhibited_one_palindromic
-    (n : ℕ) (hn : 1 ≤ n) :
-    Nonempty (ColorCompProhibited 1 n ≃
-      { c : Composition (2 * n - 5) //
-        (∀ k ∈ c.blocks, k ≠ 2) ∧ c.blocks = c.blocks.reverse ∧
-          Odd c.blocks.length })
 
 /-- **n-color compositions avoiding colors 1 and 2 versus avoiding color 2.** For a natural number
 $m$, let $\operatorname{cco}_{\widehat{1,2}}(m)$ be the number of $n$-color compositions of $m$ in
