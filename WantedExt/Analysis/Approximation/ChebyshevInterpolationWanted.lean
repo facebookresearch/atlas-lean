@@ -12,6 +12,7 @@ public import Batteries.Util.ProofWanted
 public import MathlibExt.Analysis.Approximation.ChebyshevAnalytic
 public import MathlibExt.Analysis.Approximation.ChebyshevLebesgue
 public import MathlibExt.Analysis.Approximation.ChebyshevSeries
+public import MathlibExt.Analysis.Approximation.Equioscillation
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Extremal
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.Calculus.FDeriv.Defs
@@ -59,8 +60,9 @@ Wanted statements:
 The interpolation statements are recorded for `n ≥ 1`, where the Chebyshev points are distinct.
 
 For the minimax property `2^{1-n} T_n` that underlies these bounds see
-`MathlibExt.Analysis.Approximation.ChebyshevMinimax` (proved), and for best approximation
-`MathlibExt.Analysis.Approximation.Equioscillation`.
+`MathlibExt.Analysis.Approximation.ChebyshevMinimax` (proved). The existence theorem
+`exists_equioscillates_of_continuousOn` is proved in
+`MathlibExt.Analysis.Approximation.Equioscillation` and re-exported here under its original name.
 
 ## References
 

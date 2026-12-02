@@ -36,6 +36,7 @@ namespace MathlibExtTest.Analysis.Approximation.EquioscillationTests
 
 open Polynomial
 open MathlibExt.Analysis.Approximation.Equioscillation
+open MathlibExt.Analysis.Approximation.ChebyshevInterpolationWanted
 
 /-- The equioscillation points `-1, 0, 1` for `x ↦ x ^ 2` on `[-1, 1]`. -/
 def ptsSq : ℕ → ℝ := fun k => if k = 0 then -1 else if k = 1 then 0 else 1
