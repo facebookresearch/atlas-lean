@@ -105,4 +105,15 @@ example : ∃ f : 𝓢(ℝ³, ℝ), ∀ r ≠ 0,
   simpa using spherical_schwartz_of_isHomogeneous (MvPolynomial.X (0 : Fin 3))
     (MvPolynomial.isHomogeneous_X ℝ 0) 1 1 (ζ := 1) zero_lt_one
 
+-- The angular factor X₀ + i X₁ takes the value i on the second coordinate unit vector.
+-- The orbital there is therefore the imaginary unit scaled by the radial Gaussian.
+open scoped SchwartzMap in
+example {ζ : ℝ} (hζ : 0 < ζ) : ∃ f : 𝓢(ℝ³, ℂ),
+    f (EuclideanSpace.single (1 : Fin 3) 1) = Real.exp (-ζ) • Complex.I := by
+  let P : MvPolynomial (Fin 3) ℂ := MvPolynomial.X 0 + MvPolynomial.C Complex.I * MvPolynomial.X 1
+  have hP : P.IsHomogeneous 1 :=
+    (MvPolynomial.isHomogeneous_X ℂ 0).add ((MvPolynomial.isHomogeneous_X ℂ 1).C_mul Complex.I)
+  obtain ⟨f, hf⟩ := spherical_schwartz_of_isHomogeneous P hP 1 1 hζ
+  exact ⟨f, by simpa [P] using hf (EuclideanSpace.single (1 : Fin 3) 1) (by simp)⟩
+
 end Domains.Chemistry.QuantumChemistry.ContractedGaussianBasis

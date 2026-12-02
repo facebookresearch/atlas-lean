@@ -32,10 +32,10 @@ Neither normalization of the contraction nor linear independence is automatic.
 For positive exponents the contraction is Schwartz and belongs to `H¹`. A Gaussian envelope
 controls its tails. The nuclear-attraction and electron-repulsion integrals converge absolutely
 for contractions at arbitrary centres.
-For spherical orbitals the angular factor may be the restriction of any real homogeneous polynomial
-of degree `ℓ`, not only a solid harmonic. If `n - 1 = ℓ + 2*q` for some `q : ℕ` and `ζ > 0`,
-the orbital extends to a Schwartz function. In contrast, the `2s` factor `c * ρ * exp (-ζ*ρ²)`
-with `c ≠ 0` is not differentiable at zero.
+For spherical orbitals the angular factor may be the restriction of any real or complex
+homogeneous polynomial of degree `ℓ`, not only a solid harmonic. If `n - 1 = ℓ + 2*q` for some
+`q : ℕ` and `ζ > 0`, the orbital extends to a Schwartz function. In contrast, the `2s` factor
+`c * ρ * exp (-ζ*ρ²)` with `c ≠ 0` is not differentiable at zero.
 
 Sources: S. F. Boys, *Electronic wave functions. I. A general method of calculation for the
 stationary states of any molecular system*, [Proc. R. Soc. Lond. A **200** (1950),
@@ -292,8 +292,8 @@ theorem electronRepulsion_integrable {K₁ K₂ K₃ K₄ : ℕ} (l₁ m₁ n₁
   rw [← hf, ← hg, ← hh, ← hj]
   exact MathlibExt.Analysis.Distribution.schwartz_coulombKernel_integrable f g h j
 
-private theorem polynomial_temperate (P : MvPolynomial (Fin 3) ℝ) :
-    (fun r : ℝ³ ↦ MvPolynomial.eval (fun i ↦ r i) P).HasTemperateGrowth := by
+private theorem polynomial_temperate {𝕜 : Type*} [RCLike 𝕜] (P : MvPolynomial (Fin 3) 𝕜) :
+    (fun r : ℝ³ ↦ MvPolynomial.eval (fun i ↦ (r i : 𝕜)) P).HasTemperateGrowth := by
   induction P using MvPolynomial.induction_on with
   | C c => simpa only [MvPolynomial.eval_C] using
       (show (fun _ : ℝ³ ↦ c).HasTemperateGrowth by fun_prop)
@@ -302,26 +302,32 @@ private theorem polynomial_temperate (P : MvPolynomial (Fin 3) ℝ) :
     exact hp.add hq
   | mul_X p i hp =>
     simp only [map_mul, MvPolynomial.eval_X]
-    exact hp.mul (EuclideanSpace.proj i : ℝ³ →L[ℝ] ℝ).hasTemperateGrowth
+    exact hp.mul ((RCLike.ofRealCLM (K := 𝕜)).hasTemperateGrowth.comp
+      (EuclideanSpace.proj i : ℝ³ →L[ℝ] ℝ).hasTemperateGrowth)
 
-/-- Let the angular factor be the restriction to the unit sphere of a real homogeneous
+/-- Let the angular factor be the restriction to the unit sphere of a real or complex homogeneous
 polynomial `P` of degree `ℓ`. For each `q : ℕ` and `ζ > 0`, multiplying this factor by
 `N * ρ^(ℓ + 2*q) * exp (-ζ*ρ²)` gives a Schwartz extension across zero. Harmonicity of `P`
 is not required. -/
-theorem spherical_schwartz_of_isHomogeneous (P : MvPolynomial (Fin 3) ℝ) {ℓ : ℕ}
-    (hP : P.IsHomogeneous ℓ) (q : ℕ) (N : ℝ) {ζ : ℝ} (hζ : 0 < ζ) :
-    ∃ f : 𝓢(ℝ³, ℝ), ∀ r ≠ 0, f r = (N * ‖r‖ ^ (ℓ + 2 * q) * Real.exp (-ζ * ‖r‖ ^ 2)) *
-      MvPolynomial.eval (fun i ↦ ‖r‖⁻¹ * r i) P := by
+theorem spherical_schwartz_of_isHomogeneous {𝕜 : Type*} [RCLike 𝕜] (P : MvPolynomial (Fin 3) 𝕜)
+    {ℓ : ℕ} (hP : P.IsHomogeneous ℓ) (q : ℕ) (N : ℝ) {ζ : ℝ} (hζ : 0 < ζ) :
+    ∃ f : 𝓢(ℝ³, 𝕜), ∀ r ≠ 0, f r = (N * ‖r‖ ^ (ℓ + 2 * q) * Real.exp (-ζ * ‖r‖ ^ 2)) •
+      MvPolynomial.eval (fun i ↦ ((‖r‖⁻¹ * r i : ℝ) : 𝕜)) P := by
   obtain ⟨g, hg⟩ := gaussian_schwartz hζ 0
-  let p (r : ℝ³) := N * (‖r‖ ^ 2) ^ q * MvPolynomial.eval (fun i ↦ r i) P
+  let p (r : ℝ³) := ((N * (‖r‖ ^ 2) ^ q : ℝ) : 𝕜) * MvPolynomial.eval (fun i ↦ (r i : 𝕜)) P
+  have hp₀ : (fun r : ℝ³ ↦ N * (‖r‖ ^ 2) ^ q).HasTemperateGrowth :=
+    (show (fun _ : ℝ³ ↦ N).HasTemperateGrowth by fun_prop).mul
+      ((Function.hasTemperateGrowth_norm_sq ℝ³).pow q)
   have hp : p.HasTemperateGrowth :=
-    ((show (fun _ : ℝ³ ↦ N).HasTemperateGrowth by fun_prop).mul
-      ((Function.hasTemperateGrowth_norm_sq ℝ³).pow q)).mul (polynomial_temperate P)
-  refine ⟨SchwartzMap.smulLeftCLM ℝ p g, fun r hr ↦ ?_⟩
-  rw [SchwartzMap.smulLeftCLM_apply_apply hp, hg, sub_zero, smul_eq_mul,
-    show MvPolynomial.eval (fun i ↦ ‖r‖⁻¹ * r i) P = _ from hP.eval_smul ‖r‖⁻¹ (fun i ↦ r i)]
-  simp only [p, pow_add, pow_mul, inv_pow]
-  field_simp [norm_ne_zero_iff.mpr hr]
+    ((RCLike.ofRealCLM (K := 𝕜)).hasTemperateGrowth.comp hp₀).mul (polynomial_temperate P)
+  refine ⟨SchwartzMap.smulLeftCLM 𝕜 p (g.postcompCLM RCLike.ofRealCLM), fun r hr ↦ ?_⟩
+  rw [SchwartzMap.smulLeftCLM_apply_apply hp, SchwartzMap.postcompCLM_apply,
+    RCLike.ofRealCLM_apply, hg, sub_zero, RCLike.real_smul_eq_coe_mul]
+  have he := hP.eval_smul ((‖r‖⁻¹ : ℝ) : 𝕜) (fun i ↦ (r i : 𝕜))
+  simp only [Pi.smul_def, smul_eq_mul, RCLike.ofReal_inv] at he
+  simp only [RCLike.ofReal_mul, he, smul_eq_mul, p, pow_add, pow_mul, RCLike.ofReal_pow,
+    RCLike.ofReal_inv, inv_pow]
+  field_simp [RCLike.ofReal_eq_zero.not.mpr (norm_ne_zero_iff.mpr hr)]
 
 /-- The `n = 2, ℓ = 0` spherical radial factor times any nonzero constant angular value
 is not differentiable at the origin, for every real exponent (including positive ones). -/
