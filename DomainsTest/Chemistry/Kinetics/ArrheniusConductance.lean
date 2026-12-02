@@ -74,4 +74,26 @@ private theorem two_channels (C E : ℝ) : ¬ Set.EqOn
     (arrheniusConductance C E 2) (Set.Icc 2 4) := by
   apply sum_ne_single_on_window <;> norm_num
 
+-- A fit equal to zero outside [2, 4] still has the fitted slope at the reciprocal endpoint 1/4.
+private theorem slope_at_window_endpoint :
+    let G (T : ℝ) := if T ∈ Set.Icc 2 4 then arrheniusConductance 5 6 2 T else 0
+    G 5 = 0 ∧ HasDerivWithinAt (fun u ↦ Real.log (G (1 / u))) (-3)
+      (Set.Icc (1 / 4) (1 / 2)) (1 / 4) := by
+  intro G
+  constructor
+  · norm_num [G, Set.mem_Icc]
+  · have hfit : Set.EqOn G (arrheniusConductance 5 6 2) (Set.Icc 2 4) := by
+      intro T hT
+      simp only [G, ite_eq_left hT]
+    have h := hasDerivWithinAt_log_inv_of_eqOn (by norm_num : (0 : ℝ) < 5) (by norm_num)
+      (by norm_num) hfit (x := 1 / 4) (by norm_num [Set.mem_Icc])
+    norm_num at h ⊢
+    exact h
+
+-- An energy of 6 at scale 2 gives activation temperature 3 in the reactor rate formula.
+private theorem rate_coordinates (T : ℝ) : arrheniusConductance 5 6 2 T =
+    Chemistry.ReactingTransportPorts.arrheniusRateConstant 5 3 T := by
+  simpa only [show (6 / 2 : ℝ) = 3 by norm_num] using
+    arrheniusConductance_eq_arrheniusRateConstant 5 6 2 T
+
 end Domains.Chemistry.Kinetics.ArrheniusConductance

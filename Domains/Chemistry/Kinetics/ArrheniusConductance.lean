@@ -7,11 +7,8 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
-
-import Mathlib.Analysis.Calculus.Deriv.Add
-import Mathlib.Analysis.Calculus.Deriv.Mul
+public import PhyslibExt.Chemistry.ReactingTransportPorts
 
 /-!
 # Arrhenius conductance on a temperature window
@@ -56,6 +53,14 @@ private theorem exponent_eq (Eₐ k_B T : ℝ) :
     -Eₐ / (k_B * T) = -(Eₐ / k_B) * (1 / T) := by
   rw [mul_one_div, div_mul_eq_div_div, neg_div k_B Eₐ]
 
+/-- For all real inputs, the conductance formula is the Arrhenius rate formula in activation-
+temperature coordinates `B = Eₐ / k_B`. This equates numerical formulas, not physical units. -/
+theorem arrheniusConductance_eq_arrheniusRateConstant (G₀ Eₐ k_B T : ℝ) :
+    arrheniusConductance G₀ Eₐ k_B T =
+      Chemistry.ReactingTransportPorts.arrheniusRateConstant G₀ (Eₐ / k_B) T := by
+  rw [arrheniusConductance, Chemistry.ReactingTransportPorts.arrheniusRateConstant,
+    exponent_eq, mul_one_div]
+
 /-- For a positive prefactor, the logarithm of the extended conductance is affine in `1 / T`,
 with intercept `log G₀` and slope `-(Eₐ / k_B)`, even under total division at zero. -/
 theorem log_arrheniusConductance {G₀ : ℝ} (hG₀ : 0 < G₀) (Eₐ k_B T : ℝ) :
@@ -81,7 +86,8 @@ theorem eq_arrheniusConductance_iff_log_ratio {G G₀ : ℝ} (hG₀ : 0 < G₀) 
     sub_eq_iff_eq_add, neg_mul, add_comm, sub_eq_add_neg]
 
 /-- On a closed window, a sample follows the law with positive prefactor exactly when its
-readings there are positive and all normalized log readings lie on the stated line in `1 / T`.
+readings there are positive and satisfy `Real.log (G T / G₀) = -(Eₐ / k_B) * (1 / T)`, the
+reciprocal-temperature line with zero intercept.
 This needs no information outside the window. Algebraically it holds for all real endpoints and
 scales; physically one takes `0 < T₁ ≤ T₂` and `k_B > 0`. -/
 theorem eqOn_iff_pos_and_log_ratio {G : ℝ → ℝ} {G₀ : ℝ} (hG₀ : 0 < G₀) (Eₐ k_B T₁ T₂ : ℝ) :
@@ -101,6 +107,27 @@ theorem hasDerivAt_log_arrheniusConductance_inv {G₀ : ℝ} (hG₀ : 0 < G₀) 
     HasDerivAt (fun u ↦ Real.log (arrheniusConductance G₀ Eₐ k_B (1 / u))) (-(Eₐ / k_B)) x := by
   simpa only [log_arrheniusConductance hG₀, one_div_one_div] using
     ((hasDerivAt_const_mul (x := x) (Eₐ / k_B)).const_sub (Real.log G₀))
+
+private theorem one_div_mem_window {T₁ T₂ u : ℝ} (h₂ : 0 < T₂)
+    (hu : u ∈ Set.Icc (1 / T₂) (1 / T₁)) : 1 / u ∈ Set.Icc T₁ T₂ := by
+  have h : 0 < 1 / T₂ := one_div_pos.mpr h₂
+  constructor
+  · simpa only [one_div_one_div] using one_div_le_one_div_of_le (h.trans_le hu.1) hu.2
+  · simpa only [one_div_one_div] using one_div_le_one_div_of_le h hu.1
+
+/-- If `G` agrees with the model with positive prefactor on `[T₁, T₂]`, `0 < T₁ ≤ T₂`, then
+`u ↦ log (G (1 / u))` has derivative `-(Eₐ / k_B)` within `[1 / T₂, 1 / T₁]` at each point
+of that interval, including the endpoints. No values outside the fit window are prescribed.
+This holds for every real energy and scale; the physical scale is positive. -/
+theorem hasDerivWithinAt_log_inv_of_eqOn {G : ℝ → ℝ} {G₀ Eₐ k_B T₁ T₂ x : ℝ}
+    (hG₀ : 0 < G₀) (h₁ : 0 < T₁) (h₁₂ : T₁ ≤ T₂)
+    (hG : Set.EqOn G (arrheniusConductance G₀ Eₐ k_B) (Set.Icc T₁ T₂))
+    (hx : x ∈ Set.Icc (1 / T₂) (1 / T₁)) :
+    HasDerivWithinAt (fun u ↦ Real.log (G (1 / u))) (-(Eₐ / k_B))
+      (Set.Icc (1 / T₂) (1 / T₁)) x := by
+  apply (hasDerivAt_log_arrheniusConductance_inv hG₀ Eₐ k_B x).hasDerivWithinAt.congr_of_mem _ hx
+  intro u hu
+  exact congrArg Real.log (hG (one_div_mem_window (h₁.trans_le h₁₂) hu))
 
 /-- For positive prefactor and scale, the secant slope of log conductance in inverse temperature,
 multiplied by `-k_B`, recovers `Eₐ` from any two distinct positive temperatures, in either order. -/
@@ -195,13 +222,10 @@ theorem sum_ne_single_on_window {A B E₁ E₂ k_B T₁ T₂ : ℝ} (hA : 0 < A)
   intro heq
   let x := 1 / T₂
   let d := (1 / T₁ - x) / 2
-  have hx : 0 < x := one_div_pos.mpr (h₁.trans hT)
   have hd : 0 < d := half_pos (sub_pos.mpr (one_div_lt_one_div_of_lt h₁ hT))
   have hend : x + d + d = 1 / T₁ := by dsimp [d]; ring
-  have hmem {u : ℝ} (hl : x ≤ u) (hu : u ≤ 1 / T₁) : 1 / u ∈ Set.Icc T₁ T₂ := by
-    constructor
-    · simpa only [one_div_one_div] using one_div_le_one_div_of_le (hx.trans_le hl) hu
-    · simpa only [x, one_div_one_div] using one_div_le_one_div_of_le hx hl
+  have hmem {u : ℝ} (hl : x ≤ u) (hu : u ≤ 1 / T₁) : 1 / u ∈ Set.Icc T₁ T₂ :=
+    one_div_mem_window (h₁.trans hT) ⟨hl, hu⟩
   have h₀ := heq (hmem (le_refl x) (by linarith))
   have hₘ := heq (hmem (le_add_of_nonneg_right hd.le) (by linarith : x + d ≤ 1 / T₁))
   have h₂ := heq (hmem (by linarith : x ≤ x + d + d) hend.le)
