@@ -12,6 +12,31 @@ public import PhyslibExt.Astrophysics.ChandrasekharMass.SurfaceMass
 
 /-!
 # Zero surface pressure and continuous boundary values
+
+A free surface is specified by the limit of the pressure from inside the star.
+
+## i. Overview
+
+The equations do not constrain the values assigned to density and pressure at or outside
+`R`. A positive polytropic coefficient and the equation of state give `ρ(r) → 0` as `r → R⁻`.
+Setting `ρ(R)` and `P(R)` to zero thus gives the boundary conditions for the closed-interval
+model, without changing the density integral.
+
+## ii. Key results
+
+- `FreeSurfaceModel` specifies the physical interior and the one-sided surface condition.
+- `FreeSurfaceModel.close` supplies the two surface values in `IsHydrostaticStar`.
+
+## iii. Table of contents
+
+- A. Density limit and invariance of enclosed mass
+- B. From a free surface to a closed-interval star
+
+## iv. References
+
+- O. R. Pols, *Stellar Structure and Evolution* (2011), §4.1: surface and mass of a polytrope.
+
+## A. Density limit and invariance of enclosed mass
 -/
 
 @[expose] public section
@@ -24,7 +49,7 @@ namespace PhyslibExt.Astrophysics.WhiteDwarf
 
 /-- With the ultra-relativistic equation of state, pressure tending to zero forces
 the density to tend to zero from inside. No differentiability at the surface is assumed. -/
-theorem density_tendsto_zero_of_pressure {ρ P : ℝ → ℝ} {R K : ℝ} (hR : 0 < R) (hK : 0 < K)
+lemma density_tendsto_zero_of_pressure {ρ P : ℝ → ℝ} {R K : ℝ} (hR : 0 < R) (hK : 0 < K)
     (hpos : ∀ r ∈ Ico 0 R, 0 < ρ r)
     (heos : ∀ r ∈ Ico 0 R, P r = K * ρ r ^ (4 / 3 : ℝ))
     (hlim : Tendsto P (𝓝[<] R) (𝓝 0)) : Tendsto ρ (𝓝[<] R) (𝓝 0) := by
@@ -37,7 +62,7 @@ theorem density_tendsto_zero_of_pressure {ρ P : ℝ → ℝ} {R K : ℝ} (hR : 
 
 /-- Changing a density only at its surface cannot change any enclosed mass.
 A singleton has measure zero, including at the upper endpoint. -/
-theorem mass_update_surface (ρ : ℝ → ℝ) (R r : ℝ) :
+lemma mass_update_surface (ρ : ℝ → ℝ) (R r : ℝ) :
     mass (Function.update ρ R 0) r = mass ρ r := by
   unfold mass
   apply intervalIntegral.integral_congr_ae_restrict
@@ -45,12 +70,12 @@ theorem mass_update_surface (ρ : ℝ → ℝ) (R r : ℝ) :
   filter_upwards [hz] with x hx
   simp only [Function.update_of_ne hx]
 
-end PhyslibExt.Astrophysics.WhiteDwarf
+/-! ## B. From a free surface to a closed-interval star -/
 
-namespace PhyslibExt.Astrophysics.WhiteDwarf
-
-/-- Data at the stellar surface are limits, not values of arbitrary extensions past `R`.
-The Newtonian mass formula therefore applies without prescribing values at `R`. -/
+/-- A spherical Newtonian star with `K, G, R > 0`. Density is continuous and positive on
+`[0,R)`; pressure is C¹ there, obeys `P = Kρ^(4/3)` and tends to zero as `r → R⁻`.
+On `0 < r < R` hydrostatic balance is `P′(r) = -G m(r) ρ(r) / r²`, with enclosed mass
+`m(r) = ∫₀ʳ 4πs²ρ(s) ds`. Neither function is constrained at or beyond `R`. -/
 structure FreeSurfaceModel (K G R : ℝ) (ρ P : ℝ → ℝ) : Prop where
   K_pos : 0 < K
   G_pos : 0 < G
@@ -62,9 +87,9 @@ structure FreeSurfaceModel (K G R : ℝ) (ρ P : ℝ → ℝ) : Prop where
   eos : ∀ r ∈ Ico 0 R, P r = K * ρ r ^ (4 / 3 : ℝ)
   hydro : ∀ r ∈ Ioo 0 R, deriv P r = -G * mass ρ r * ρ r / r ^ 2
 
-/-- Fill in both endpoint values by zero. The pressure limit, not an assumed density
-limit, gives the continuous density extension. -/
-theorem FreeSurfaceModel.close {K G R : ℝ} {ρ P : ℝ → ℝ} (h : FreeSurfaceModel K G R ρ P) :
+/-- Set `ρ(R) = P(R) = 0`, leaving the central and interior values unchanged. The pressure
+limit and equation of state imply the density limit needed for a continuous extension. -/
+lemma FreeSurfaceModel.close {K G R : ℝ} {ρ P : ℝ → ℝ} (h : FreeSurfaceModel K G R ρ P) :
     IsHydrostaticStar K G R (Function.update ρ R 0) (Function.update P R 0) := by
   let ρ₁ := Function.update ρ R 0
   let P₁ := Function.update P R 0
@@ -73,8 +98,11 @@ theorem FreeSurfaceModel.close {K G R : ℝ} {ρ P : ℝ → ℝ} (h : FreeSurfa
   have hd : DifferentiableOn ℝ P (Ioo 0 R) :=
     (h.pressure_smooth.differentiableOn one_ne_zero).mono (fun _ hx => ⟨hx.1.le, hx.2⟩)
   have hρlim := density_tendsto_zero_of_pressure h.R_pos h.K_pos h.density_pos h.eos h.pressure_zero
-  refine ⟨h.K_pos, h.G_pos, h.R_pos, continuousOn_update_surface h.R_pos.le h.density_continuous
-    hρlim, fun r hr => ?_, Function.update_self .., ?_, ?_, ?_⟩
+  have hρcont : ContinuousOn ρ₁ (Icc 0 R) := by
+    rw [show ρ₁ = Function.update ρ R 0 from rfl, continuousOn_update_iff, Icc_sdiff_right]
+    exact ⟨h.density_continuous, fun _ => hρlim.mono_left (nhdsWithin_mono _ Ico_subset_Iio_self)⟩
+  refine ⟨h.K_pos, h.G_pos, h.R_pos, hρcont, fun r hr => ?_,
+    Function.update_self .., ?_, ?_, ?_⟩
   · rw [show Function.update ρ R 0 r = ρ r from eρ hr]
     exact h.density_pos r hr
   · intro r hr

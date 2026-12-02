@@ -9,39 +9,62 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import PhyslibExt.Astrophysics.ChandrasekharMass.Profile
-import PhyslibExt.Astrophysics.LaneEmden.Index3.Continuation
 
 /-!
-# The Chandrasekhar mass of the ideal index-three white dwarf
+# The Chandrasekhar mass
 
-The regular, normalized index-three Lane–Emden profile exists, has a finite first zero
-and is unique through it. Its surface flux is a positive coefficient `ω`, so every star
-of this model has the same mass
-`√(3π)/2 · ω · (ℏc/G)^(3/2) / m²`, independent of the central density.
+Every star of the cold, ultra-relativistic index-three model has the same mass,
+independent of its central density.
 
-## Main results
+## i. Overview
 
-* `LaneEmden3.universalMass_of_continuation`: the statement under the continuation
-  property `LaneEmden3.ForwardContinuation`.
-* `PhyslibExt.Astrophysics.WhiteDwarf.exists_smooth_indexThree_profile`,
-  `PhyslibExt.Astrophysics.WhiteDwarf.exists_unique_indexThree_profile`: existence and
-  uniqueness of the profile.
-* `PhyslibExt.Astrophysics.WhiteDwarf.chandrasekharMass`: the mass formula with no
-  solution, existence, uniqueness or numerical value as a hypothesis.
+The regular index-three Lane–Emden profile has a unique first zero `z` and a surface flux
+`ω = -z² θ'(z) > 0`. Every stellar profile in this model is the same function of the
+dimensionless radius, so its mass is the dimensional prefactor of
+`PhyslibExt.Astrophysics.WhiteDwarf.chandrasekharMass_of_regularProfile` times `ω`:
 
-The model is the cold, ultra-relativistic electron gas; see
-O. R. Pols, *Stellar Structure and Evolution* (2011), equations (3.37) and (4.21).
+  `M = (√(3π) / 2) · ω · (ℏc / G)^(3/2) / m²`,
+
+where `m = μₑ mᵤ` is the mass per electron. The central density does not appear.
+
+## ii. Key results
+
+- `PhyslibExt.Astrophysics.WhiteDwarf.chandrasekharMass` : the mass formula, with no
+  solution, existence, uniqueness or numerical value of `z` or `ω` as a hypothesis.
+
+## iii. Table of contents
+
+- A. The mass of every index-three star
+
+## iv. References
+
+- S. Chandrasekhar, *An Introduction to the Study of Stellar Structure*, University of
+  Chicago Press (1939), Chapter IV: the mass of a polytrope from the Lane–Emden function.
+- O. R. Pols, *Stellar Structure and Evolution*, lecture notes, Utrecht University
+  (2011), §4.1: the index-three polytrope and the Chandrasekhar mass.
+
+The mass formula is taken from these sources; the Lean proof is written for this library.
 -/
 
 @[expose] public section
 
-open PhyslibExt.Astrophysics.WhiteDwarf LaneEmden3 Set Real
-namespace LaneEmden3
+open Set Real LaneEmden3 PhyslibExt.Astrophysics.WhiteDwarf
 
-/-- There is a single positive surface coefficient independent of the constants and
-composition of the gas. The quantification covers every regular positive first-zero
-Volterra solution, not just the witness constructed from the center. -/
-theorem universalMass_of_continuation (forward : ForwardContinuation) :
+namespace PhyslibExt.Astrophysics.WhiteDwarf
+
+/-!
+
+## A. The mass of every index-three star
+
+-/
+
+/-- **Chandrasekhar mass of the ideal index-three white dwarf.** There are a surface
+radius `z > 0` and a flux `ω > 0` of the regular profile, `ω = -z² θ'(z)`, such that every
+solution `η` on `[0, b]` that is positive on `[0, b)` and vanishes at `b > 0` has `b = z`,
+and for all `hc, G, m, ρc > 0` (`hc` stands for `ℏc`) its mass up to the surface is
+`√(3π)/2 · ω · (hc/G)^(3/2) / m²`. Here `m = μₑ mᵤ` is the mass per electron, and the
+length scale is `lengthScale (electronPressureCoeff ℏc m) G ρc`. -/
+theorem chandrasekharMass :
     ∃ z ω : ℝ, 0 < z ∧ 0 < ω ∧
       (∃ θ : ℝ → ℝ, IsRegularProfile θ z ∧ IsSol z θ ∧
         ω = -(z ^ 2 * derivWithin θ (Icc 0 z) z)) ∧
@@ -50,7 +73,7 @@ theorem universalMass_of_continuation (forward : ForwardContinuation) :
         ∀ {hc G m ρc : ℝ}, 0 < hc → 0 < G → 0 < m → 0 < ρc →
           enclosedMass η (lengthScale (electronPressureCoeff hc m) G ρc) ρc b =
             √(3 * π) / 2 * ω * (hc / G) ^ (3 / 2 : ℝ) / m ^ 2 := by
-  obtain ⟨θ, z, hθ, hs⟩ := profile_exists_of_continuation forward
+  obtain ⟨θ, z, hθ, hs, huniq⟩ := exists_unique_indexThree_profile
   let ω := -(z ^ 2 * derivWithin θ (Icc 0 z) z)
   have hpos : 0 < ω := by
     rw [show ω = _ from (hθ.massIntegral ⟨hθ.radius_pos.le, le_rfl⟩).symm]
@@ -61,13 +84,13 @@ theorem universalMass_of_continuation (forward : ForwardContinuation) :
       exact mul_pos (sq_pos_of_pos hx.1) (pow_pos (hθ.positive _ ⟨hx.1.le, hx.2⟩) 3)
   refine ⟨z, ω, hθ.radius_pos, hpos, ⟨θ, hθ, hs, rfl⟩, ?_⟩
   intro η b hη hb hz hp
-  obtain ⟨hbz, he⟩ := first_zero_unique hb hθ.radius_pos hη hs hp hθ.positive hz hθ.surface
+  obtain ⟨hbz, he⟩ := huniq hη hb hz hp
   subst b
   refine ⟨rfl, ?_⟩
   intro hc G m ρc hhc hG hm hρ
   let a := lengthScale (electronPressureCoeff hc m) G ρc
-  have hK : 0 < electronPressureCoeff hc m := by unfold electronPressureCoeff; positivity
-  have ha : 0 < a := by unfold a lengthScale; positivity
+  have hK : 0 < electronPressureCoeff hc m := electronPressureCoeff_pos hhc hm
+  have ha : 0 < a := lengthScale_pos hK hG hρ
   have hei : (∫ x in (0 : ℝ)..z, x ^ 2 * η x ^ 3) = ∫ x in (0 : ℝ)..z, x ^ 2 * θ x ^ 3 := by
     apply intervalIntegral.integral_congr
     intro x hx
@@ -76,53 +99,6 @@ theorem universalMass_of_continuation (forward : ForwardContinuation) :
   calc enclosedMass η a ρc z = enclosedMass θ a ρc z := by
          rw [enclosedMass_eq_dimensionless η ha, enclosedMass_eq_dimensionless θ ha, hei]
        _ = _ := chandrasekharMass_of_regularProfile hθ hhc hG hm hρ
-
-end LaneEmden3
-
-open Set Real LaneEmden3 PhyslibExt.Astrophysics.WhiteDwarf
-
-namespace PhyslibExt.Astrophysics.WhiteDwarf
-
-private theorem continuation : ForwardContinuation := by
-  intro t ht u v
-  obtain ⟨f, g, hf, hg, hright, hinterior, _⟩ := LaneEmden3Cont.global_continuation t u v ht
-  refine ⟨f, g, hf, hg, ?_⟩
-  intro x hx
-  rcases eq_or_lt_of_le (mem_Ici.mp hx) with rfl | hp
-  · exact hright t le_rfl
-  · exact ⟨(hinterior x hp).1.hasDerivWithinAt, (hinterior x hp).2.hasDerivWithinAt⟩
-
-/-- The regular, first-zero index-three solution is continuously differentiable
-on the closed interval, with one-sided derivatives at both ends. -/
-theorem exists_smooth_indexThree_profile :
-    ∃ (θ : ℝ → ℝ) (z : ℝ), IsRegularProfile θ z ∧ IsSol z θ ∧ ContDiffOn ℝ 1 θ (Icc 0 z) :=
-  smoothProfile_exists_of_continuation continuation
-
-/-- The regular normalized index-three star exists up to a positive finite surface,
-and it is unique on its physical interval. -/
-theorem exists_unique_indexThree_profile :
-    ∃ (θ : ℝ → ℝ) (z : ℝ), IsRegularProfile θ z ∧ IsSol z θ ∧
-      ∀ {η : ℝ → ℝ} {b : ℝ}, IsSol b η → 0 < b → η b = 0 →
-        (∀ x ∈ Ico 0 b, 0 < η x) → b = z ∧ EqOn η θ (Icc 0 b) := by
-  obtain ⟨θ, z, h, hs⟩ := profile_exists_of_continuation continuation
-  exact ⟨θ, z, h, hs, fun hη hb hz hp => first_zero_unique hb h.radius_pos hη hs hp h.positive
-    hz h.surface⟩
-
-/-- **Chandrasekhar mass of the ideal index-three white dwarf.** There is a normalized
-surface radius and a strictly positive Lane–Emden mass coefficient. For every positive
-central density and composition, every normalized, positive, first-zero profile has the
-same surface mass given by the dimensional formula. No solution, existence, uniqueness
-or numerical table is supplied as a hypothesis. This is the ultra-relativistic model. -/
-theorem chandrasekharMass :
-    ∃ z ω : ℝ, 0 < z ∧ 0 < ω ∧
-      (∃ θ : ℝ → ℝ, IsRegularProfile θ z ∧ IsSol z θ ∧
-        ω = -(z ^ 2 * derivWithin θ (Icc 0 z) z)) ∧
-      ∀ {η : ℝ → ℝ} {b : ℝ}, IsSol b η → 0 < b → η b = 0 →
-        (∀ x ∈ Ico 0 b, 0 < η x) → b = z ∧
-        ∀ {hc G m ρc : ℝ}, 0 < hc → 0 < G → 0 < m → 0 < ρc →
-          enclosedMass η (lengthScale (electronPressureCoeff hc m) G ρc) ρc b =
-            √(3 * π) / 2 * ω * (hc / G) ^ (3 / 2 : ℝ) / m ^ 2 :=
-  universalMass_of_continuation continuation
 
 end PhyslibExt.Astrophysics.WhiteDwarf
 

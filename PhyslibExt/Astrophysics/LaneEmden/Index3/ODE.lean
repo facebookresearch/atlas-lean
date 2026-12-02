@@ -15,31 +15,47 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 /-!
 # Volterra and classical forms of the index-three Lane–Emden equation
 
-With `B(x) = ∫₀ˣ s² θ(s)³ ds`, the candidate derivatives are
-`D1 θ x = -B(x)/x²` and `D2 θ x = -θ(x)³ + 2B(x)/x³`.
+A continuous solution of the Volterra equation is a classical solution of
+`θ'' + (2/x) θ' + θ³ = 0` with `θ(0) = 1` and `θ'(0⁺) = 0`, and conversely.
 
-## Main results
+## i. Overview
 
-Volterra to classical, for `IsSol b θ`:
-* `LaneEmden3.sol_center`: `θ 0 = 1`.
-* `LaneEmden3.sol_hasDerivAt`, `LaneEmden3.sol_D1_hasDerivAt`, `LaneEmden3.sol_ode`: on
-  `(0,b)`, `θ' = D1 θ`, `θ'' = D2 θ`, and `θ'' + (2/x) θ' + θ³ = 0`;
-  `LaneEmden3.sol_div_form`: `(x² θ')' = -x² θ³`.
-* `LaneEmden3.sol_D1_bound`: `|θ'(x)| ≤ M³ x / 3` on `(0,b]` when `|θ| ≤ M` on `[0,b]`.
-* `LaneEmden3.sol_D1_tendsto`: `θ'(x) → 0` as `x → 0⁺`.
-* `LaneEmden3.sol_rightDeriv_zero`: the right derivative of `θ` at `0` is `0`.
+For `θ` continuous on `[0, b]` put `B(x) = ∫₀ˣ s² θ(s)³ ds`,
 
-Classical to Volterra:
-* `LaneEmden3.div_form_to_sol`: `θ` continuous on `[0,b]`, `θ 0 = 1`, `θ' = θ'` on
-  `(0,b)`, `(x² θ')' = -x² θ³` on `(0,b)`, `θ' → 0` at `0⁺` imply `IsSol b θ`.
-* `LaneEmden3.std_to_sol`: the same with the standard form `θ'' + (2/x) θ' + θ³ = 0`.
-* `LaneEmden3.classical_unique`: two such normalized classical solutions agree on `[0,b]`
-  (any `b`).
-* `LaneEmden3.local_classical_exists_unique`: on `[0,1/2]` a normalized classical solution
-  exists and is unique among normalized classical solutions.
+  `D1 θ x = -B(x) / x²`,   `D2 θ x = -θ(x)³ + 2 B(x) / x³`.
 
-ODE statements are on the open interval `(0,b)` (two-sided derivatives); `[0,b]` carries
-continuity and the integral equation.
+For a Volterra solution (`LaneEmden3.IsSol b θ`), `D1 θ` and `D2 θ` are the first and
+second derivatives of `θ` on the open interval `(0, b)`, and the pair satisfies the
+Lane–Emden equation there. Conversely, a classical solution normalized at the centre
+solves the Volterra equation. Derivatives are two-sided on `(0, b)`; at the centre only
+the right derivative is used.
+
+## ii. Key results
+
+- `LaneEmden3.sol_to_normClassical` : a Volterra solution on `[0, b]`, `b > 0`, is a
+  normalized classical solution with derivatives `D1 θ`, `D2 θ`.
+- `LaneEmden3.std_to_sol`, `LaneEmden3.normClassical_to_sol` : a normalized classical
+  solution solves the Volterra equation.
+- `LaneEmden3.classical_unique` : normalized classical solutions on `[0, b]` agree there.
+- `LaneEmden3.local_classical_exists_unique` : a normalized classical solution exists on
+  `[0, 1/2]` and is unique there.
+
+## iii. Table of contents
+
+- A. The candidate derivatives
+- B. From the Volterra equation to the differential equation
+- C. From the differential equation to the Volterra equation
+- D. Normalized classical solutions
+
+## iv. References
+
+- S. Chandrasekhar, *An Introduction to the Study of Stellar Structure*, University of
+  Chicago Press (1939), Chapter IV: the Lane–Emden equation and its regular solution.
+- O. R. Pols, *Stellar Structure and Evolution*, lecture notes, Utrecht University
+  (2011), §4.1: polytropic models and the Lane–Emden equation.
+
+The equation and its central conditions are taken from these sources; the arguments
+below are written for this library.
 -/
 
 @[expose] public section
@@ -48,16 +64,22 @@ open MeasureTheory intervalIntegral Set Filter Topology
 
 namespace LaneEmden3
 
-/-- `∫₀ˣ s θ(s)³ ds`. -/
+/-!
+
+## A. The candidate derivatives
+
+-/
+
+/-- `Aint θ x = ∫₀ˣ s θ(s)³ ds`. -/
 noncomputable def Aint (θ : ℝ → ℝ) (x : ℝ) : ℝ := ∫ s in (0 : ℝ)..x, s * θ s ^ 3
 
-/-- `∫₀ˣ s² θ(s)³ ds`. -/
+/-- `Bint θ x = ∫₀ˣ s² θ(s)³ ds`, the mass integral in Lane–Emden variables. -/
 noncomputable def Bint (θ : ℝ → ℝ) (x : ℝ) : ℝ := ∫ s in (0 : ℝ)..x, s ^ 2 * θ s ^ 3
 
-/-- Candidate first derivative `-B(x)/x²`. -/
+/-- Candidate first derivative `D1 θ x = -Bint θ x / x²`. -/
 noncomputable def D1 (θ : ℝ → ℝ) (x : ℝ) : ℝ := -(Bint θ x / x ^ 2)
 
-/-- Candidate second derivative `-θ(x)³ + 2B(x)/x³`. -/
+/-- Candidate second derivative `D2 θ x = -θ(x)³ + 2 Bint θ x / x³`. -/
 noncomputable def D2 (θ : ℝ → ℝ) (x : ℝ) : ℝ := -(θ x ^ 3) + 2 * Bint θ x / x ^ 3
 
 private lemma T_repr {b : ℝ} {θ : ℝ → ℝ} (hθ : ContinuousOn θ (Icc 0 b)) :
@@ -68,7 +90,8 @@ private lemma T_repr {b : ℝ} {θ : ℝ → ℝ} (hθ : ContinuousOn θ (Icc 0 
   intro y hy
   unfold T Aint Bint
   rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_sub
-    (intInt_of_contOn hg1 hy) ((intInt_of_contOn hg2 hy).const_mul _)]
+    ((hg1.mono (Icc_subset_Icc_right hy.2)).intervalIntegrable_of_Icc hy.1)
+    (((hg2.mono (Icc_subset_Icc_right hy.2)).intervalIntegrable_of_Icc hy.1).const_mul _)]
   congr 1
   apply intervalIntegral.integral_congr
   intro s _
@@ -77,7 +100,8 @@ private lemma T_repr {b : ℝ} {θ : ℝ → ℝ} (hθ : ContinuousOn θ (Icc 0 
 
 private lemma prim_hasDerivAt {b : ℝ} {g : ℝ → ℝ} (hg : ContinuousOn g (Icc 0 b)) {x : ℝ}
     (hx : x ∈ Ioo (0 : ℝ) b) : HasDerivAt (fun y => ∫ s in (0 : ℝ)..y, g s) (g x) x :=
-  intervalIntegral.integral_hasDerivAt_right (intInt_of_contOn hg ⟨hx.1.le, hx.2.le⟩)
+  intervalIntegral.integral_hasDerivAt_right
+    ((hg.mono (Icc_subset_Icc_right hx.2.le)).intervalIntegrable_of_Icc hx.1.le)
     ((hg.mono Ioo_subset_Icc_self).stronglyMeasurableAtFilter isOpen_Ioo x hx)
     (hg.continuousAt (Icc_mem_nhds hx.1 hx.2))
 
@@ -86,17 +110,18 @@ private lemma Aint_hasDerivAt {b : ℝ} {θ : ℝ → ℝ} (hθ : ContinuousOn �
   unfold Aint
   exact prim_hasDerivAt (g := fun s => s * θ s ^ 3) (continuousOn_id.mul (hθ.pow 3)) hx
 
-lemma Bint_hasDerivAt {b : ℝ} {θ : ℝ → ℝ} (hθ : ContinuousOn θ (Icc 0 b)) {x : ℝ}
+private lemma Bint_hasDerivAt {b : ℝ} {θ : ℝ → ℝ} (hθ : ContinuousOn θ (Icc 0 b)) {x : ℝ}
     (hx : x ∈ Ioo (0 : ℝ) b) : HasDerivAt (Bint θ) (x ^ 2 * θ x ^ 3) x := by
   unfold Bint
   exact prim_hasDerivAt (g := fun s => s ^ 2 * θ s ^ 3)
     ((continuousOn_id.pow 2).mul (hθ.pow 3)) hx
 
-lemma Bint_abs_le {b M : ℝ} {θ : ℝ → ℝ} (hθ : ContinuousOn θ (Icc 0 b))
+private lemma Bint_abs_le {b M : ℝ} {θ : ℝ → ℝ} (hθ : ContinuousOn θ (Icc 0 b))
     (hM : ∀ x ∈ Icc (0 : ℝ) b, |θ x| ≤ M) {x : ℝ} (hx : x ∈ Icc (0 : ℝ) b) :
     |Bint θ x| ≤ M ^ 3 * x ^ 3 / 3 := by
   have hint : IntervalIntegrable (fun s => s ^ 2 * θ s ^ 3) volume 0 x :=
-    intInt_of_contOn ((continuousOn_id.pow 2).mul (hθ.pow 3)) hx
+    (((continuousOn_id.pow 2).mul (hθ.pow 3)).mono
+      (Icc_subset_Icc_right hx.2)).intervalIntegrable_of_Icc hx.1
   unfold Bint
   calc |∫ s in (0 : ℝ)..x, s ^ 2 * θ s ^ 3|
       ≤ ∫ s in (0 : ℝ)..x, |s ^ 2 * θ s ^ 3| := abs_integral_le_integral_abs hx.1
@@ -104,16 +129,16 @@ lemma Bint_abs_le {b M : ℝ} {θ : ℝ → ℝ} (hθ : ContinuousOn θ (Icc 0 b
         apply integral_mono_on hx.1 hint.abs
         · apply Continuous.intervalIntegrable; fun_prop
         intro s hs
-        rw [abs_mul, abs_of_nonneg (sq_nonneg s), mul_comm]
-        exact mul_le_mul_of_nonneg_right (cube_le (hM s ⟨hs.1, hs.2.trans hx.2⟩))
-          (sq_nonneg s)
+        rw [abs_mul, abs_of_nonneg (sq_nonneg s), mul_comm, abs_pow]
+        exact mul_le_mul_of_nonneg_right
+          (pow_le_pow_left₀ (abs_nonneg _) (hM s ⟨hs.1, hs.2.trans hx.2⟩) 3) (sq_nonneg s)
     _ = M ^ 3 * x ^ 3 / 3 := by
         rw [intervalIntegral.integral_const_mul, integral_pow]
         norm_num
         ring
 
-/-- Derivative of the Volterra operator at interior points. -/
-theorem T_hasDerivAt {b : ℝ} {θ : ℝ → ℝ} (hθ : ContinuousOn θ (Icc 0 b)) {x : ℝ}
+/-- For `θ` continuous on `[0, b]`, `T θ` has derivative `D1 θ x` at every `x ∈ (0, b)`. -/
+lemma T_hasDerivAt {b : ℝ} {θ : ℝ → ℝ} (hθ : ContinuousOn θ (Icc 0 b)) {x : ℝ}
     (hx : x ∈ Ioo (0 : ℝ) b) : HasDerivAt (T θ) (D1 θ x) x := by
   have hx0 : x ≠ 0 := hx.1.ne'
   have hF := (hasDerivAt_const x (1 : ℝ)).sub
@@ -125,17 +150,25 @@ theorem T_hasDerivAt {b : ℝ} {θ : ℝ → ℝ} (hθ : ContinuousOn θ (Icc 0 
   field_simp
   ring
 
-/-! ## Forward direction -/
+/-!
 
-theorem sol_center {b : ℝ} {θ : ℝ → ℝ} (hs : IsSol b θ) (hb : 0 ≤ b) : θ 0 = 1 := by
+## B. From the Volterra equation to the differential equation
+
+-/
+
+/-- A solution on `[0, b]` with `b ≥ 0` takes the central value `θ 0 = 1`. -/
+lemma sol_center {b : ℝ} {θ : ℝ → ℝ} (hs : IsSol b θ) (hb : 0 ≤ b) : θ 0 = 1 := by
   rw [hs.2 0 ⟨le_rfl, hb⟩]; simp [T]
 
-theorem sol_hasDerivAt {b : ℝ} {θ : ℝ → ℝ} (hs : IsSol b θ) {x : ℝ} (hx : x ∈ Ioo (0 : ℝ) b) :
+/-- A solution on `[0, b]` has derivative `D1 θ x` at every `x ∈ (0, b)`. -/
+lemma sol_hasDerivAt {b : ℝ} {θ : ℝ → ℝ} (hs : IsSol b θ) {x : ℝ} (hx : x ∈ Ioo (0 : ℝ) b) :
     HasDerivAt θ (D1 θ x) x :=
   (T_hasDerivAt hs.1 hx).congr_of_eventuallyEq
     (by filter_upwards [Icc_mem_nhds hx.1 hx.2] with y hy using hs.2 y hy)
 
-theorem sol_div_form {b : ℝ} {θ : ℝ → ℝ} (hs : IsSol b θ) {x : ℝ} (hx : x ∈ Ioo (0 : ℝ) b) :
+/-- Divergence form `(x² θ')' = -x² θ³`: for a solution on `[0, b]`, `x ↦ x² D1 θ x` has
+derivative `-(x² θ(x)³)` at every `x ∈ (0, b)`. -/
+lemma sol_div_form {b : ℝ} {θ : ℝ → ℝ} (hs : IsSol b θ) {x : ℝ} (hx : x ∈ Ioo (0 : ℝ) b) :
     HasDerivAt (fun y => y ^ 2 * D1 θ y) (-(x ^ 2 * θ x ^ 3)) x := by
   refine (Bint_hasDerivAt hs.1 hx).neg.congr_of_eventuallyEq ?_
   filter_upwards [eventually_ne_nhds hx.1.ne'] with y hy
@@ -143,7 +176,8 @@ theorem sol_div_form {b : ℝ} {θ : ℝ → ℝ} (hs : IsSol b θ) {x : ℝ} (h
   unfold D1
   field_simp
 
-theorem sol_D1_hasDerivAt {b : ℝ} {θ : ℝ → ℝ} (hs : IsSol b θ) {x : ℝ}
+/-- For a solution on `[0, b]`, `D1 θ` has derivative `D2 θ x` at every `x ∈ (0, b)`. -/
+lemma sol_D1_hasDerivAt {b : ℝ} {θ : ℝ → ℝ} (hs : IsSol b θ) {x : ℝ}
     (hx : x ∈ Ioo (0 : ℝ) b) : HasDerivAt (D1 θ) (D2 θ x) x := by
   have hx0 : x ≠ 0 := hx.1.ne'
   have h := ((Bint_hasDerivAt hs.1 hx).div (hasDerivAt_pow 2 x) (pow_ne_zero 2 hx0)).neg
@@ -153,14 +187,17 @@ theorem sol_D1_hasDerivAt {b : ℝ} {θ : ℝ → ℝ} (hs : IsSol b θ) {x : �
   field_simp
   ring
 
-theorem sol_ode {b : ℝ} {θ : ℝ → ℝ} {x : ℝ} (hx : x ∈ Ioo (0 : ℝ) b) :
+/-- The candidate derivatives satisfy `D2 θ x + (2/x) D1 θ x + θ(x)³ = 0` at every
+`x ≠ 0`, for any `θ`. This is an algebraic identity in `Bint θ x`. -/
+lemma D2_add_two_div_mul_D1_add_pow_three_eq_zero (θ : ℝ → ℝ) {x : ℝ} (hx0 : x ≠ 0) :
     D2 θ x + 2 / x * D1 θ x + θ x ^ 3 = 0 := by
-  have hx0 : x ≠ 0 := hx.1.ne'
   unfold D1 D2
   field_simp
   ring
 
-theorem sol_D1_bound {b M : ℝ} {θ : ℝ → ℝ} (hs : IsSol b θ)
+/-- If `|θ| ≤ M` on `[0, b]` for a solution `θ`, then `|D1 θ x| ≤ M³ x / 3` for
+`0 < x ≤ b`. -/
+lemma sol_D1_bound {b M : ℝ} {θ : ℝ → ℝ} (hs : IsSol b θ)
     (hM : ∀ x ∈ Icc (0 : ℝ) b, |θ x| ≤ M) {x : ℝ} (hx : x ∈ Ioc (0 : ℝ) b) :
     |D1 θ x| ≤ M ^ 3 * x / 3 := by
   have hB := Bint_abs_le hs.1 hM ⟨hx.1.le, hx.2⟩
@@ -170,7 +207,8 @@ theorem sol_D1_bound {b M : ℝ} {θ : ℝ → ℝ} (hs : IsSol b θ)
   calc |Bint θ x| ≤ M ^ 3 * x ^ 3 / 3 := hB
     _ = M ^ 3 * x / 3 * x ^ 2 := by ring
 
-theorem sol_D1_tendsto {b : ℝ} {θ : ℝ → ℝ} (hs : IsSol b θ) (hb : 0 < b) :
+/-- For a solution on `[0, b]` with `b > 0`, `D1 θ x → 0` as `x → 0⁺`. -/
+lemma sol_D1_tendsto {b : ℝ} {θ : ℝ → ℝ} (hs : IsSol b θ) (hb : 0 < b) :
     Tendsto (D1 θ) (𝓝[>] 0) (𝓝 0) := by
   obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn hs.1
   have hM : ∀ x ∈ Icc (0 : ℝ) b, |θ x| ≤ C := fun x hx => Real.norm_eq_abs _ ▸ hC x hx
@@ -183,7 +221,9 @@ theorem sol_D1_tendsto {b : ℝ} {θ : ℝ → ℝ} (hs : IsSol b θ) (hb : 0 < 
   rw [Real.norm_eq_abs]
   exact sol_D1_bound hs hM ⟨hy.1, hy.2.le⟩
 
-theorem sol_rightDeriv_zero {b : ℝ} {θ : ℝ → ℝ} (hs : IsSol b θ) (hb : 0 < b) :
+/-- For a solution on `[0, b]` with `b > 0`, the right derivative of `θ` at the centre is
+`0`. -/
+lemma sol_rightDeriv_zero {b : ℝ} {θ : ℝ → ℝ} (hs : IsSol b θ) (hb : 0 < b) :
     HasDerivWithinAt θ 0 (Ici 0) 0 := by
   obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn hs.1
   have hM : ∀ x ∈ Icc (0 : ℝ) b, |θ x| ≤ C := fun x hx => Real.norm_eq_abs _ ▸ hC x hx
@@ -207,9 +247,16 @@ theorem sol_rightDeriv_zero {b : ℝ} {θ : ℝ → ℝ} (hs : IsSol b θ) (hb :
   calc |θ y - 1| ≤ C ^ 3 * y ^ 2 / 6 := hT
     _ = C ^ 3 * y / 6 * y := by ring
 
-/-! ## Inverse direction -/
+/-!
 
-theorem div_form_to_sol {b : ℝ} {θ θ' : ℝ → ℝ} (hc : ContinuousOn θ (Icc 0 b)) (h0 : θ 0 = 1)
+## C. From the differential equation to the Volterra equation
+
+-/
+
+/-- Let `θ` be continuous on `[0, b]` with `θ 0 = 1`, derivative `θ'` on `(0, b)`,
+`(x² θ')' = -x² θ³` on `(0, b)` and `θ' x → 0` as `x → 0⁺`. Then `θ` solves the Volterra
+equation on `[0, b]`. -/
+lemma div_form_to_sol {b : ℝ} {θ θ' : ℝ → ℝ} (hc : ContinuousOn θ (Icc 0 b)) (h0 : θ 0 = 1)
     (hd : ∀ x ∈ Ioo (0 : ℝ) b, HasDerivAt θ (θ' x) x)
     (hu : ∀ x ∈ Ioo (0 : ℝ) b, HasDerivAt (fun y => y ^ 2 * θ' y) (-(x ^ 2 * θ x ^ 3)) x)
     (hlim : Tendsto θ' (𝓝[>] 0) (𝓝 0)) : IsSol b θ := by
@@ -280,8 +327,9 @@ theorem div_form_to_sol {b : ℝ} {θ θ' : ℝ → ℝ} (hc : ContinuousOn θ (
       linarith
     · linarith
 
-/-- Standard form ⇒ divergence form at an interior point. -/
-theorem std_to_div {θ θ' θ'' : ℝ → ℝ} {x : ℝ} (hx : x ≠ 0) (h1 : HasDerivAt θ' (θ'' x) x)
+/-- At `x ≠ 0`, `θ'' + (2/x) θ' + θ³ = 0` gives the divergence form
+`(x² θ')' = -x² θ³`. -/
+lemma std_to_div {θ θ' θ'' : ℝ → ℝ} {x : ℝ} (hx : x ≠ 0) (h1 : HasDerivAt θ' (θ'' x) x)
     (hode : θ'' x + 2 / x * θ' x + θ x ^ 3 = 0) :
     HasDerivAt (fun y => y ^ 2 * θ' y) (-(x ^ 2 * θ x ^ 3)) x := by
   refine ((hasDerivAt_pow 2 x).mul h1).congr_deriv ?_
@@ -291,15 +339,25 @@ theorem std_to_div {θ θ' θ'' : ℝ → ℝ} {x : ℝ} (hx : x ≠ 0) (h1 : Ha
   field_simp
   ring
 
-theorem std_to_sol {b : ℝ} {θ θ' θ'' : ℝ → ℝ} (hc : ContinuousOn θ (Icc 0 b)) (h0 : θ 0 = 1)
+/-- Let `θ` be continuous on `[0, b]` with `θ 0 = 1`, twice differentiable on `(0, b)`
+with `θ'' + (2/x) θ' + θ³ = 0` there and `θ' x → 0` as `x → 0⁺`. Then `θ` solves the
+Volterra equation on `[0, b]`. -/
+lemma std_to_sol {b : ℝ} {θ θ' θ'' : ℝ → ℝ} (hc : ContinuousOn θ (Icc 0 b)) (h0 : θ 0 = 1)
     (hd : ∀ x ∈ Ioo (0 : ℝ) b, HasDerivAt θ (θ' x) x)
     (hd2 : ∀ x ∈ Ioo (0 : ℝ) b, HasDerivAt θ' (θ'' x) x)
     (hode : ∀ x ∈ Ioo (0 : ℝ) b, θ'' x + 2 / x * θ' x + θ x ^ 3 = 0)
     (hlim : Tendsto θ' (𝓝[>] 0) (𝓝 0)) : IsSol b θ :=
   div_form_to_sol hc h0 hd (fun x hx => std_to_div hx.1.ne' (hd2 x hx) (hode x hx)) hlim
 
-/-- A normalized classical solution on `[0,b]`: continuous on `[0,b]`, `θ(0) = 1`,
-twice differentiable on `(0,b)` with `θ'' + (2/x)θ' + θ³ = 0`, and `θ'(x) → 0` as `x → 0⁺`. -/
+/-!
+
+## D. Normalized classical solutions
+
+-/
+
+/-- A normalized classical solution on `[0, b]` with derivatives `θ'` and `θ''`: `θ` is
+continuous on `[0, b]` with `θ 0 = 1`, `θ' = dθ/dx` and `θ'' = dθ'/dx` on `(0, b)`, the
+equation `θ'' + (2/x) θ' + θ³ = 0` holds on `(0, b)`, and `θ' x → 0` as `x → 0⁺`. -/
 def IsNormClassical (b : ℝ) (θ θ' θ'' : ℝ → ℝ) : Prop :=
   ContinuousOn θ (Icc 0 b) ∧ θ 0 = 1 ∧
     (∀ x ∈ Ioo (0 : ℝ) b, HasDerivAt θ (θ' x) x) ∧
@@ -307,23 +365,30 @@ def IsNormClassical (b : ℝ) (θ θ' θ'' : ℝ → ℝ) : Prop :=
     (∀ x ∈ Ioo (0 : ℝ) b, θ'' x + 2 / x * θ' x + θ x ^ 3 = 0) ∧
     Tendsto θ' (𝓝[>] 0) (𝓝 0)
 
-theorem normClassical_to_sol {b : ℝ} {θ θ' θ'' : ℝ → ℝ} (h : IsNormClassical b θ θ' θ'') :
+/-- A normalized classical solution on `[0, b]` solves the Volterra equation there. -/
+lemma normClassical_to_sol {b : ℝ} {θ θ' θ'' : ℝ → ℝ} (h : IsNormClassical b θ θ' θ'') :
     IsSol b θ :=
   std_to_sol h.1 h.2.1 h.2.2.1 h.2.2.2.1 h.2.2.2.2.1 h.2.2.2.2.2
 
-theorem sol_to_normClassical {b : ℝ} {θ : ℝ → ℝ} (hs : IsSol b θ) (hb : 0 < b) :
+/-- A Volterra solution on `[0, b]` with `b > 0` is a normalized classical solution with
+derivatives `D1 θ` and `D2 θ`. -/
+lemma sol_to_normClassical {b : ℝ} {θ : ℝ → ℝ} (hs : IsSol b θ) (hb : 0 < b) :
     IsNormClassical b θ (D1 θ) (D2 θ) :=
   ⟨hs.1, sol_center hs hb.le, fun _ hx => sol_hasDerivAt hs hx,
-    fun _ hx => sol_D1_hasDerivAt hs hx, fun _ hx => sol_ode hx, sol_D1_tendsto hs hb⟩
+    fun _ hx => sol_D1_hasDerivAt hs hx,
+    fun _ hx => D2_add_two_div_mul_D1_add_pow_three_eq_zero θ hx.1.ne', sol_D1_tendsto hs hb⟩
 
-/-- **Uniqueness of normalized classical solutions** on `[0,b]`, any `b`. -/
+/-- **Uniqueness of the regular solution.** Two normalized classical solutions on `[0, b]`
+agree on `[0, b]`, for every `b`. -/
 theorem classical_unique {b : ℝ} {θ₁ θ₁' θ₁'' θ₂ θ₂' θ₂'' : ℝ → ℝ}
     (h₁ : IsNormClassical b θ₁ θ₁' θ₁'') (h₂ : IsNormClassical b θ₂ θ₂' θ₂'') :
     ∀ x ∈ Icc (0 : ℝ) b, θ₁ x = θ₂ x :=
   sol_unique (normClassical_to_sol h₁) (normClassical_to_sol h₂)
 
-/-- **Local existence and uniqueness of the normalized classical solution** on `[0,1/2]`,
-with zero right derivative at the centre and the bound `|θ'(x)| ≤ 8x/3`. -/
+/-- **Local existence and uniqueness of the regular solution.** There is a normalized
+classical solution `θ` on `[0, 1/2]` with derivatives `D1 θ`, `D2 θ`, right derivative `0`
+at the centre and `|D1 θ x| ≤ 8x/3` for `0 < x ≤ 1/2`; every normalized classical solution
+on `[0, 1/2]` equals it there. -/
 theorem local_classical_exists_unique :
     ∃ θ : ℝ → ℝ, IsNormClassical (1 / 2) θ (D1 θ) (D2 θ) ∧
       HasDerivWithinAt θ 0 (Ici 0) 0 ∧
