@@ -41,12 +41,21 @@ example : ¬ ∃ step : RAMStepAccesses, step.words = [0, 1, 2] := by
   rw [hs] at h
   contradiction
 
--- Indirection reads word 1, whose input value is 7, then writes word 7.
-example : (oblivious [.store (.ind 1)]).trace narrow [90, 7] 1 =
-    some [⟨[1, 7], by decide⟩] :=
-  trace_oblivious_indirect_store narrow [90, 7] 1
+-- Indirection reads word 2, whose payload value is 7, then writes word 7.
+example : (oblivious [.store (.ind 2)]).trace narrow [90, 7] 1 =
+    some [⟨[2, 7], by decide⟩] :=
+  trace_oblivious_indirect_store narrow [90, 7] 2
 
--- The same two addresses fit into one wide line but are in two different narrow lines.
+-- The payloads agree after zero padding, but word 0 contains 1 versus 2. One indirect store
+-- therefore reads the same length word and writes different targets, in a single counted step.
+example : (oblivious [.store (.ind 0)]).trace narrow [1] 1 ≠
+    (oblivious [.store (.ind 0)]).trace narrow [1, 0] 1 := by
+  rw [trace_oblivious_indirect_store, trace_oblivious_indirect_store]
+  intro h
+  have hw := congrArg (Option.map (List.map RAMStepAccesses.words)) h
+  exact (by decide : (some [[0, 1]] : Option (List (List ℕ))) ≠ some [[0, 2]]) hw
+
+-- The length and first payload word fit into one wide line but occupy two narrow lines.
 example : (oblivious (scan 0 1)).trace narrow [10, 20] 3 = some (scanSteps 0 1) ∧
     narrow.executionCosts (scanSteps 0 1) = (3, 2) := by
   exact ⟨scan_trace .., narrow.executionCosts_two _ 0 1 rfl⟩
