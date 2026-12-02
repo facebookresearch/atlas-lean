@@ -1,8 +1,17 @@
 # Maximal unramified subextension
 
+- [Composita of finite unramified extensions](sup.md)
+- [Towers of finite unramified extensions](restrict-scalars.md)
 - [Finite unramified intermediate fields](is-finite-unramified.md)
 - [Maximal unramified subextension](maximal-unramified-subextension.md)
 - [Finite unramified subfields lie in the maximal unramified subextension](le-maximal-unramified-subextension.md)
 - [Universal property of the maximal unramified subextension](maximal-unramified-subextension-le-iff.md)
 - [Automorphisms preserve finite unramified subfields](map.md)
 - [The maximal unramified subextension is stable under automorphisms](map-maximal-unramified-subextension.md)
+- [The maximal unramified subextension of a normal extension is normal](normal-maximal-unramified-subextension.md)
+- [The maximal unramified subextension of a Galois extension is Galois](is-galois-maximal-unramified-subextensio.md)
+- [The integral closure in the maximal unramified subextension](maximal-unramified-subextension-integral.md)
+- [A totally ramified extension meets the maximal unramified extension in the base](inf-maximal-unramified-subextension-eq-b.md)
+- [A totally ramified and an unramified extension meet in the base](inf-eq-bot-of-ramification-idx-eq-finran.md)
+- [Finite unramified extensions are monogenic with invertible derivative](exists-adjoin-eq-top-is-unit-aeval-deriv.md)
+- [Finite unramified extensions with a prescribed residue field](exists-is-finite-unramified-residue-fiel.md)

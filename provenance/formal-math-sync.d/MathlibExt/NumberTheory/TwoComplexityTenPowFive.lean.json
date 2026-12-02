@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/TwoComplexityTenPowFive.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4cde6837e3452199fbc8cb47f21f3a518232bec4f43d8bb316918fdb1e4b825d", "rationale": "Prove and move complexityL_two_pow_mul_ten_pow_five_bounds from WantedExt/NumberTheory/TwoComplexityWanted.lean, preserving its name, statement and docstring. Also: Prove and move complexityL_two_pow_mul_ten_pow_eq from WantedExt/NumberTheory/TwoComplexityWanted.lean, preserving its name, statement and docstring. Also: Use the renamed three-power introduction lemma in the proof for the square of ten."}
+  ]
+}

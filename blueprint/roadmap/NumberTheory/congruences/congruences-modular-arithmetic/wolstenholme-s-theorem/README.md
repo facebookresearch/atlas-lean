@@ -23,3 +23,4 @@
 - [The congruence for $\binom{np}{kp}$ modulo $p^6$](ring-choose-mul-prime-sub-congr-pow-six.md)
 - [The congruence for $\binom{np}{kp}$ modulo $p^7$](ring-choose-mul-prime-sub-congr-pow-seve.md)
 - [$\binom{np}{mp}$ as a quotient of products](choose-mul-prime-eq-prod-div-prod.md)
+- [Block form of Kehila's quotient formula](choose-mul-prod-asc-factorial.md)
