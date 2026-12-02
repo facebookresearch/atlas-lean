@@ -148,9 +148,9 @@ end Basic
 
 /-- **Non-crossing chords in the circular breakpoint graph.** The adjacencies of the genome `M`
 (an involution of the vertices), drawn as chords of the cycles of the breakpoint graph of `A`
-and `B`, do not cross: for any two different adjacencies `{x, M x}` and `{y, M y}` whose
-extremities lie on one cycle, `y` and `M y` stay connected once `x` and `M x` are deleted from
-the breakpoint graph, that is, they lie on the same side of the chord `{x, M x}`. -/
+and `B`, do not cross: for any two different adjacencies `{x, M x}` and `{y, M y}` with `x` and
+`y` on one cycle, `y` and `M y` stay connected once `x` and `M x` are deleted from the breakpoint
+graph, that is, they lie on the same side of the chord `{x, M x}`. -/
 def NoncrossingChords (A B M : V → V) : Prop :=
   ∀ x y, M x ≠ x → M y ≠ y → y ≠ x → y ≠ M x → (breakpointGraph A B).Reachable x y →
     (delGraph A B fun u => u = x ∨ u = M x).Reachable y (M y)
@@ -165,7 +165,6 @@ def IsChordDiagramOn (A B : V → V) (K : (breakpointGraph A B).ConnectedCompone
     (∀ u, (breakpointGraph A B).connectedComponentMk u = K →
       N u ≠ u ∧ (breakpointGraph A B).connectedComponentMk (N u) = K) ∧
     (∀ u, (breakpointGraph A B).connectedComponentMk u ≠ K → N u = u) ∧ NoncrossingChords A B N
-
 
 section DCJDefs
 
@@ -1993,7 +1992,8 @@ theorem card_isICSIntermediate [Fintype V] (hA : Function.Involutive A) (hAf : �
 /-- **Intermediate genomes are non-crossing chord diagrams in the breakpoint graph.**
 (Feijão 2015, Theorem 1 and Eq. (2).) Let `A` and `B` be genomes on the vertex set `V` of their
 circular breakpoint graph `BP(A, B)` (`breakpointGraph`), each pairing every vertex with another
-one, so that `|V| = 2n` and the `c` connected components of `BP(A, B)` are its `AB`-cycles. Then:
+one. Write `|V| = 2n`, and `c` for the number of connected components of `BP(A, B)`, its
+`AB`-cycles. Then:
 * the DCJ distance (`dcjDist`) is `d(A, B) = n - c`;
 * a genome `M` pairing every vertex with another one occurs in a sorting scenario of
   `d(A, B)` DCJs (`IsDCJ`) from `A` to `B` exactly when `d(A, M) + d(M, B) = d(A, B)`;
