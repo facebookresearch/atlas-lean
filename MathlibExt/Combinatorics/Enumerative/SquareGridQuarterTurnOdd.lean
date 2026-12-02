@@ -19,7 +19,11 @@ all other rotation orbits exactly once. A fixed tiling is determined by a tile f
 `σ` at the center and an arbitrary tile at each of these representatives. Swapping the
 coordinates conjugates the two rotations without changing the action on tiles.
 
-See Kagey and Keehn, Theorem 24, Equation (11), pp. 15–16.
+## References
+
+* Peter Kagey and William Keehn, *Counting Tilings of the n × m Grid, Cylinder, and Torus*,
+  Journal of Integer Sequences 27 (2024), Article 24.6.1, Theorem 24, Equation (11), pp. 15–16.
+  <https://cs.uwaterloo.ca/journals/JIS/VOL27/Kagey/kagey6.pdf>
 -/
 
 namespace MetaMathlibExt
@@ -43,6 +47,24 @@ Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylind
         Journal of Integer Sequences 27 (2024), Article 24.6.1, Setting. -/
 @[expose] public def cellR3 (n : ℕ) (c : ZMod n × ZMod n) : ZMod n × ZMod n :=
   (c.2, -1 - c.1)
+
+/-- **Transport of fixed tilings.** A bijection intertwining two cell maps induces a bijection
+of the tilings fixed by those cell maps with the same tile permutation. -/
+public def fixedTilingsCongr {A B T : Type*} (e : A ≃ B) (f : A → A) (g : B → B)
+    (h : ∀ a, e (f a) = g (e a)) (σ : Equiv.Perm T) :
+    {F : A → T // ∀ a, F (f a) = σ (F a)} ≃ {F : B → T // ∀ b, F (g b) = σ (F b)} := by
+  refine Equiv.subtypeEquiv (Equiv.arrowCongr e (Equiv.refl T)) ?_
+  intro F
+  change (∀ a, F (f a) = σ (F a)) ↔ ∀ b, F (e.symm (g b)) = σ (F (e.symm b))
+  constructor
+  · intro hF b
+    have hb : e.symm (g b) = f (e.symm b) := by
+      apply e.injective
+      rw [e.apply_symm_apply, h, e.apply_symm_apply]
+    rw [hb]
+    exact hF _
+  · intro hF a
+    simpa only [← h, e.symm_apply_apply] using hF (e a)
 
 namespace OddQuarterTurn
 
@@ -136,22 +158,6 @@ private theorem boardCell_step (k : ℕ) (c : Unit ⊕ (Fin 4 × Sector k)) :
       exact (turn_four k (seed a)).symm
     · rw [hi, Nat.mod_eq_of_lt (by omega), Function.iterate_succ_apply']
 
-private def tilingsCongr {A B T : Type*} (e : A ≃ B) (f : A → A) (g : B → B)
-    (h : ∀ a, e (f a) = g (e a)) (σ : Equiv.Perm T) :
-    {F : A → T // ∀ a, F (f a) = σ (F a)} ≃ {F : B → T // ∀ b, F (g b) = σ (F b)} := by
-  refine Equiv.subtypeEquiv (Equiv.arrowCongr e (Equiv.refl T)) ?_
-  intro F
-  change (∀ a, F (f a) = σ (F a)) ↔ ∀ b, F (e.symm (g b)) = σ (F (e.symm b))
-  constructor
-  · intro hF b
-    have hb : e.symm (g b) = f (e.symm b) := by
-      apply e.injective
-      rw [e.apply_symm_apply, h, e.apply_symm_apply]
-    rw [hb]
-    exact hF _
-  · intro hF a
-    simpa only [← h, e.symm_apply_apply] using hF (e a)
-
 -- A free choice at phase zero propagates along each four-cycle.
 private def cycleTilingsEquiv {A T : Type*} (σ : Equiv.Perm T) (hσ : σ ^ 4 = 1) :
     {F : Unit ⊕ (Fin 4 × A) → T // ∀ c, F (step c) = σ (F c)} ≃
@@ -201,8 +207,9 @@ private theorem count_turn {T : Type*} [Fintype T] [DecidableEq T] (k : ℕ)
   change Fintype.card {F : Board k → T // ∀ c, F (-1 - c.2, c.1) = σ (F c)} = _
   simp_rw [hrev]
   change Fintype.card {F : Board k → T // ∀ c, F (turn c) = σ (F c)} = _
-  rw [Fintype.card_congr ((tilingsCongr (boardEquiv k) step turn (boardCell_step k) σ).symm.trans
-    (cycleTilingsEquiv σ hσ)), Fintype.card_prod, Fintype.card_fun, Fintype.card_prod,
+  rw [Fintype.card_congr ((fixedTilingsCongr (boardEquiv k) step turn
+      (boardCell_step k) σ).symm.trans (cycleTilingsEquiv σ hσ)),
+    Fintype.card_prod, Fintype.card_fun, Fintype.card_prod,
     Fintype.card_fin, Fintype.card_fin, board_size, Nat.add_sub_cancel,
     Nat.mul_div_cancel_left _ (by decide : 0 < 4)]
   simp [tileFixedCount]
@@ -238,7 +245,7 @@ public theorem squareGrid_r3_odd {T : Type*} [Fintype T] [DecidableEq T]
     (n : ℕ) [NeZero n] (σ : Equiv.Perm T) (hσ : σ ^ 4 = 1) (hodd : Odd n) :
     fixedTilingCount (cellR3 n) σ =
       Fintype.card T ^ ((n ^ 2 - 1) / 4) * tileFixedCount σ 1 := by
-  have e := OddQuarterTurn.tilingsCongr (Equiv.prodComm (ZMod n) (ZMod n))
+  have e := fixedTilingsCongr (Equiv.prodComm (ZMod n) (ZMod n))
     (cellR3 n) (cellR n) (fun _ => rfl) σ
   calc
     fixedTilingCount (cellR3 n) σ = fixedTilingCount (cellR n) σ := Fintype.card_congr e
