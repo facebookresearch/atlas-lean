@@ -13,6 +13,11 @@ branching factor $K$, let $f \colon \mathcal X \to \mathbb{R}$, and let $\delta 
 DOO returns the point $x(n)$. Ties are broken arbitrarily: a run is any sequence of trees and point that follow these
 rules, and the results on DOO hold for every run.
 
+In the formal statement, a run is given by the expanded nodes $e_0, \dots, e_{n-1}$ and the returned node $r$. The
+trees are those obtained from $\{(0, 0)\}$ by expanding $e_0, e_1, \dots$ in turn: $T_0 = \{(0, 0)\}$ and $T_{t+1}$ is
+$T_t$ with the $K$ children of $e_t$ added. For $t < n$, $e_t$ is a leaf of $T_t$ whose b-value is the largest among the
+leaves of $T_t$; the node $r \in T_n$ has the largest value among the nodes of $T_n$, and $x(n)$ is its center.
+
 The sources start from $T_1 = \{(0, 0)\}$ and return the best node of $T_n$ after rounds $t = 1, \dots, n$; here
 $T_t$ is the tree after $t$ expansions, and $n$ is the number of expansions, as in the analysis of the sources.
 
@@ -23,10 +28,3 @@ $T_t$ is the tree after $t$ expansions, and $n$ is the number of expansions, as 
 - R. Munos, *From Bandits to Monte-Carlo Tree Search: The Optimistic Principle Applied to Optimization and Planning*,
   Foundations and Trends in Machine Learning 7(1), 2014, 1–129 (HAL hal-00747575v5,
   <https://hal.science/hal-00747575v5>), Section 3.3 and Figure 3.6.
-
-## Depends on
-
-- [Hierarchical partition](../hierarchical-partition.md)
-- [Exploration trees](../exploration-trees.md)
-- [An exploration tree is finite](../exploration-trees-are-finite.md)
-- [B-value of a node for DOO](b-value-of-a-node-for-doo.md)
