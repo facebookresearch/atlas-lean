@@ -23,9 +23,10 @@ public import Mathlib.Data.Set.Finite.List
   `q = 0`, where `ZMod 0 = ℤ` and `g₃ ^ 0 = 1` holds trivially.
 * Decryption of a product needs none of them: in the first of these examples the product of two
   encryptions under `g₃ ^ x` still decrypts with `x` to the product of the messages.
-* Re-randomization needs `g ^ q = 1`: with `g₃` and `q = 2`, multiplying the encryption
-  `(g₃, g₃)` of `1` under the public key `g₃` by a fresh encryption of `1` never gives `(1, 1)`,
-  which a fresh encryption of `1` gives with randomness `0`.
+* Re-randomization needs `g ^ q = 1`: with `g₃` and `q = 2`, the product `(g₃, g₃)` of the
+  encryptions of `1` under the public key `g₃` with randomness `1` and `0`, multiplied by a fresh
+  encryption of `1`, never gives `(1, 1)`, which a fresh encryption of `1` gives with
+  randomness `0`.
 * The evaluator of `homomorphicScheme`, on the circuit with one gate, returns the componentwise
   product of the two ciphertexts, whatever the public key.
 * With concrete binary encodings of `C₅`, of `ZMod 5` and of pairs, the third part of
@@ -103,16 +104,17 @@ theorem mem_support_uniform {α : Type} [Fintype α] [Nonempty α] (a : α) :
     a ∈ (Cslib.Probability.PMF.uniformOfFintype α).support := by
   simp [PMF.mem_support_iff]
 
--- Re-randomization needs `g ^ q = 1`. The key pair `(g₃, 1)` is generated, and `(g₃, g₃)` is the
--- encryption of `1` under `g₃` with randomness `1`; multiplied by a fresh encryption of `1` it
--- never gives `(1, 1)`, a fresh encryption of `1` with randomness `0`.
+-- Re-randomization needs `g ^ q = 1`. The key pair `(g₃, 1)` is generated, and the encryptions of
+-- `1` under `g₃` with randomness `1` and `0` are `(g₃, g₃)` and `(1, 1)`. Their product, multiplied
+-- by a fresh encryption of `1`, is `(g₃, g₃)` or `(g₃ ^ 2, g₃ ^ 2)`, never `(1, 1)`, which a fresh
+-- encryption of `1` gives with randomness `0`.
 example : (g₃, (1 : ZMod 2)) ∈ (scheme 2 g₃).gen.support ∧
-    encrypt g₃ g₃ 1 (1 : ZMod 2) = (g₃, g₃) ∧
-    ((scheme 2 g₃).enc g₃ 1).map (encrypt g₃ g₃ 1 (1 : ZMod 2) * ·) ≠
-      (scheme 2 g₃).enc g₃ 1 := by
+    encrypt g₃ g₃ 1 (1 : ZMod 2) = (g₃, g₃) ∧ encrypt g₃ g₃ 1 (0 : ZMod 2) = (1, 1) ∧
+    ((scheme 2 g₃).enc g₃ 1).map (encrypt g₃ g₃ 1 (1 : ZMod 2) * encrypt g₃ g₃ 1 (0 : ZMod 2) * ·) ≠
+      (scheme 2 g₃).enc g₃ (1 * 1) := by
   refine ⟨(PMF.mem_support_map_iff ..).mpr ⟨1, mem_support_uniform _, by decide⟩, by decide,
-    fun h => ?_⟩
-  have hfresh : ((1 : C₃), (1 : C₃)) ∈ ((scheme 2 g₃).enc g₃ 1).support :=
+    by decide, fun h => ?_⟩
+  have hfresh : ((1 : C₃), (1 : C₃)) ∈ ((scheme 2 g₃).enc g₃ (1 * 1)).support :=
     (PMF.mem_support_map_iff ..).mpr ⟨0, mem_support_uniform _, by decide⟩
   rw [← h] at hfresh
   obtain ⟨c, hc, hc1⟩ := (PMF.mem_support_map_iff ..).mp hfresh
