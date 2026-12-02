@@ -135,26 +135,15 @@ theorem hasDerivAt_einsteinMeanEnergy (N : ℕ) {ℏ ω k T : ℝ} (ε₀ : ℝ)
   field_simp
   ring
 
-private theorem gap_pos {f : ℝ → ℝ} (hf : Continuous f) (h0 : f 0 = 0)
-    (hd : ∀ u > 0, 0 < deriv f u) {u : ℝ} (hu : 0 < u) : 0 < f u := by
-  have h := strictMonoOn_of_deriv_pos (convex_Ici (0 : ℝ)) hf.continuousOn
-    (by simpa only [interior_Ici, mem_Ioi] using hd)
-  simpa only [h0] using h (le_refl 0 : 0 ∈ Ici (0 : ℝ)) hu.le hu
-
-private theorem lt_sinh_pos {u : ℝ} (hu : 0 < u) : u < sinh u := by
-  apply sub_pos.mp (gap_pos (f := fun t => sinh t - t) (by fun_prop) (by simp) ?_ hu)
-  intro t ht
-  have h : HasDerivAt (fun t => sinh t - t) (cosh t - 1) t :=
-    (hasDerivAt_sinh t).fun_sub (hasDerivAt_id t)
-  rw [h.deriv]
-  exact sub_pos.mpr (one_lt_cosh.mpr ht.ne')
-
 private theorem sinh_lt_mul_cosh {u : ℝ} (hu : 0 < u) : sinh u < u * cosh u := by
-  apply sub_pos.mp (gap_pos (f := fun t => t * cosh t - sinh t) (by fun_prop) (by simp) ?_ hu)
-  intro t ht
-  have h : HasDerivAt (fun t => t * cosh t - sinh t) (1 * cosh t + t * sinh t - cosh t) t :=
-    ((hasDerivAt_id t).fun_mul (hasDerivAt_cosh t)).fun_sub (hasDerivAt_sinh t)
-  simpa [h.deriv] using mul_pos ht (sinh_pos_iff.mpr ht)
+  have hm : StrictMonoOn (fun t : ℝ => t * cosh t - sinh t) (Ici 0) := by
+    apply strictMonoOn_of_deriv_pos (convex_Ici _) (by fun_prop)
+    rw [interior_Ici]
+    intro t ht
+    have h : HasDerivAt (fun t => t * cosh t - sinh t) (1 * cosh t + t * sinh t - cosh t) t :=
+      ((hasDerivAt_id t).fun_mul (hasDerivAt_cosh t)).fun_sub (hasDerivAt_sinh t)
+    simpa [h.deriv] using mul_pos (mem_Ioi.mp ht) (sinh_pos_iff.mpr ht)
+  simpa using hm (a := (0 : ℝ)) (by simp) hu.le hu
 
 private theorem ratio_strictAntiOn : StrictAntiOn (fun u : ℝ => u / sinh u) (Ioi 0) := by
   have hd (u : ℝ) (hu : 0 < u) := (hasDerivAt_id u).fun_div (hasDerivAt_sinh u)
@@ -178,7 +167,7 @@ theorem einsteinFunction_lt_one {x : ℝ} (hx : 0 < x) : einsteinFunction x < 1 
   have hu := half_pos hx
   have hs := sinh_pos_iff.mpr hu
   rw [einsteinFunction_eq_sinh hx.ne', sq_lt_one_iff_abs_lt_one, abs_of_pos (div_pos hu hs)]
-  exact (div_lt_one hs).mpr (lt_sinh_pos hu)
+  exact (div_lt_one hs).mpr (Real.self_lt_sinh_iff.mpr hu)
 
 /-- As the positive dimensionless frequency increases, the Einstein function strictly decreases.
 No monotonicity on the entire real line is asserted. -/
