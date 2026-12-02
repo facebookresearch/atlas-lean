@@ -58,6 +58,15 @@ with coefficients M. Construct the comparison from shuffle and cotangent maps
 on a polynomial resolution. Prove its model independence and coefficient
 naturality, including the shift by one.
 
+The classical coefficient-aware comparison over a characteristic-zero field is the
+natural Harrison–cotriple comparison of Barr. The relative derived target over an arbitrary
+rational ground ring is retained: construct its map on polynomial or cofibrant models and
+on their universal differential modules before tensoring coefficients. Operadic bar/Koszul
+comparison supplies a model method, but a comparison of symmetric-group complexes must
+still be passed to the actual algebra models. Required projectivity belongs to those
+chosen free resolution terms; it is not an extra assumption that the algebra or coefficient
+module itself is projective.
+
 An ordinary Harrison complex computes this derived construction only under the
 conditions supplied by its computation theorem. Rationality belongs to the
 Harrison comparison and Eulerian splitting; it is not a premise for defining the
@@ -99,3 +108,5 @@ smoothness, flatness, and rational conditions of each form of the result.
 - Jean-Louis Loday, *Cyclic Homology*, second edition, Springer, 1998, [Smooth Algebras and Other Examples](https://doi.org/10.1007/978-3-662-11389-9_3), [Operations on Hochschild and Cyclic Homology](https://doi.org/10.1007/978-3-662-11389-9_4).
 - Daniel Quillen, [*On the (co-)homology of commutative rings*](https://doi.org/10.1090/pspum/017/0257068), Proceedings of Symposia in Pure Mathematics, 1970.
 - Charles A. Weibel, *An Introduction to Homological Algebra*, Cambridge University Press, 1994, [book](https://doi.org/10.1017/CBO9781139644136), “Hochschild and Cyclic Homology”.
+- Michael Barr, [*Harrison homology, Hochschild homology and triples*](https://doi.org/10.1016/0021-8693(68)90062-8), Journal of Algebra, 1968; [author copy](https://www.math.mcgill.ca/barr/papers/harr-hoch.pdf), for the natural characteristic-zero field comparison with symmetric module coefficients.
+- Benoit Fresse, [*Koszul duality of operads and homology of partition posets*](https://doi.org/10.1090/conm/346/06287), Contemporary Mathematics, 2004; [open preprint](https://arxiv.org/abs/math/0301365), for operadic model comparisons over a commutative ground ring.
