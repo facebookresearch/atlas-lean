@@ -20,7 +20,8 @@ public import Mathlib.Probability.Independence.InfinitePi
 * A concrete beacon with `D_N = 1/2` and `δ D_{N-1} = 1/4`: there `C = log (1/3) < 0`, three yes
   answers have log-likelihood ratio `3 log (2/3)`, the test `Λ₃ < t` is the count test with
   threshold `(t - 3 log 2) / log (1/3)`, two answers contain exactly one yes with probability
-  `1/2` under `H₀`, and the normal threshold at level `1/20` has level tending to `1/20`. -/
+  `1/2` under `H₀`, the normal threshold at level `1/20` has level tending to `1/20`, the exact
+  threshold is the least one of level `1/20`, and `1.64 < z_{0.95} < 1.65`. -/
 
 @[expose] public section
 
@@ -111,6 +112,16 @@ example :
   norm_num [Finset.sum_range_succ] at h
   exact h
 
+/-- On the concrete beacon, rejecting when `Λ₃ < t` is rejecting when the number of yes answers
+exceeds `(t - 3 log 2) / log (1/3)`. -/
+example (x : ℕ → ℝ) (hx : ∀ i < 3, x i = 0 ∨ x i = 1) (t : ℝ) :
+    Real.log ((answerLaw half).real {ω | ∀ i < 3, answer (ω i) = x i} /
+        (answerLaw threeQuarters).real {ω | ∀ i < 3, answer (ω i) = x i}) < t ↔
+      (t - 3 * Real.log 2) / Real.log (1 / 3) < ∑ i ∈ Finset.range 3, x i := by
+  have h := ((concrete_main.1 (by norm_num) (by norm_num)).2.2 (by norm_num)).2 3 x t hx
+  norm_num at h
+  exact h
+
 /-- Under `H₀`, two answers contain exactly one yes with probability `2 * 1/2 * 1/2 = 1/2`. -/
 example : (answerLaw half).real {ω | ∑ i ∈ Finset.range 2, answer (ω i) = 1} = 1 / 2 := by
   have h := concrete_main.2.1 2 1
@@ -122,6 +133,21 @@ to `1/20` on the concrete beacon. -/
 example : Tendsto (fun n : ℕ => (answerLaw half).real {ω | n * (1 - 1 / 2) +
       cdfQuantile (gaussianReal 0 1) (1 - 1 / 20) * Real.sqrt (n * (1 / 2) * (1 - 1 / 2)) <
         ∑ i ∈ Finset.range n, answer (ω i)}) atTop (𝓝 (1 / 20)) :=
-  ((concrete_main.2.2 (1 / 20) (by norm_num) (by norm_num)).2 (by norm_num)).2
+  ((concrete_main.2.2.1 (1 / 20) (by norm_num) (by norm_num)).2 (by norm_num)).2
+
+/-- The exact threshold at level `1/20`: the upper `1/20` quantile `t'` of the number of yes
+answers among the first `n` has level at most `1/20`, and every smaller threshold has level
+above `1/20`. -/
+example (n : ℕ) :
+    let t' := cdfQuantile ((answerLaw half).map fun ω => ∑ i ∈ Finset.range n, answer (ω i))
+      (1 - 1 / 20)
+    (answerLaw half).real {ω | t' < ∑ i ∈ Finset.range n, answer (ω i)} ≤ 1 / 20 ∧
+      ∀ t < t', 1 / 20 < (answerLaw half).real {ω | t < ∑ i ∈ Finset.range n, answer (ω i)} :=
+  (concrete_main.2.2.1 (1 / 20) (by norm_num) (by norm_num)).1 n
+
+/-- The value quoted for the one-sided `5%` critical value: `1.64 < z_{0.95} < 1.65`. -/
+example : (1.64 : ℝ) < cdfQuantile (gaussianReal 0 1) 0.95 ∧
+    cdfQuantile (gaussianReal 0 1) 0.95 < 1.65 :=
+  concrete_main.2.2.2
 
 end DomainsTest.Biology.StatisticalGenetics.BeaconMembership
