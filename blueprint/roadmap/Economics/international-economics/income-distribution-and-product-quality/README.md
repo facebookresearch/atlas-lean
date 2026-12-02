@@ -14,7 +14,6 @@ Utility multiplies the quantity $z$ of the homogeneous good by the quality $q$ o
 - [Optimal mark-up under nested-logit demand for quality](markup-pricing-under-nested-logit-demand.md)
 - [Unique autarky equilibrium with two quality levels](unique-autarky-equilibrium-with-two-qualities.md)
 - [Demand for an entrant into an empty quality segment is unbounded](empty-segment-entrant-demand.md)
-- [Market size and the numbers of varieties in autarky](market-size-and-autarky-varieties.md)
 - [Upward shift in incomes and the numbers of varieties in autarky](income-shift-and-autarky-varieties.md)
 - [Scale and composition decomposition of the welfare index](welfare-index-decomposition.md)
 - [A shift of variety toward high quality favors high incomes](variety-shift-favors-high-incomes.md)
@@ -25,7 +24,6 @@ Utility multiplies the quantity $z$ of the homogeneous good by the quality $q$ o
 - [Richer country exports high quality in the two-quality trade equilibrium](richer-country-exports-high-quality.md)
 - [A mean-preserving spread in a poor economy shifts variety toward high quality](mean-preserving-spread-in-a-poor-economy.md)
 - [Effects of lower trade costs in the two-quality trade equilibrium](effects-of-lower-trade-costs.md)
-- [Equiproportionate trade-cost reductions benefit all income groups](equiproportionate-trade-cost-reductions.md)
 - [Trade with incomplete specialization benefits some income group](trade-benefits-some-income-group.md)
 
 ## Sources
