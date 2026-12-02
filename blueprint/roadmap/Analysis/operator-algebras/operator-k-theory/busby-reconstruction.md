@@ -6,18 +6,14 @@ $q_B:M(B)\to Q(B)$ for its quotient map. For a nonunital star
 homomorphism $\tau:A\to Q(B)$, form the closed pullback
 
 $$
-
  E_\tau=\{(m,a)\in M(B)\times A:q_B(m)=\tau(a)\}.
-
 $$
 
 The norm and star operation are inherited from the product. The maps
 $b\mapsto(\iota_B(b),0)$ and $(m,a)\mapsto a$ give the exact sequence
 
 $$
-
  0\longrightarrow B\longrightarrow E_\tau\longrightarrow A\longrightarrow0.
-
 $$
 
 For any exact C-star extension $0\to B\xrightarrow j E\xrightarrow p A\to0$,
@@ -29,10 +25,8 @@ $q_B\lambda_E=\tau_Ep$.
 The canonical map
 
 $$
-
  E\longrightarrow E_{\tau_E},
  \qquad e\longmapsto(\lambda_E(e),p(e))
-
 $$
 
 is a star isomorphism commuting with the inclusion of $B$ and the

@@ -9,9 +9,7 @@ Two idempotents $e,f$ are algebraically equivalent when there are
 $x,y$ with
 
 $$
-
  xy=e,\quad yx=f.
-
 $$
 
 The quotient $V(A)$ of the algebraic direct limit has zero class $[0]$
@@ -28,10 +26,8 @@ forced complex unitization and let $\epsilon:A^+\to\mathbb C$ be its
 scalar quotient. Define
 
 $$
-
  K_0(A)=\ker\bigl(K_{00}(A^+)\xrightarrow{\epsilon_*}
                          K_{00}(\mathbb C)\bigr).
-
 $$
 
 A representative is a difference of stable idempotent classes whose

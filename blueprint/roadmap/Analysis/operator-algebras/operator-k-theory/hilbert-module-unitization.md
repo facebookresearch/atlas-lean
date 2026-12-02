@@ -10,17 +10,13 @@ $\iota_B(b)=(0,b)$. Regard the same carrier $E$ as a unital right
 $B^+$-module by
 
 $$
-
  x\cdot(\lambda,b)=\lambda x+xb.
-
 $$
 
 Give it the $B^+$-valued pairing
 
 $$
-
  \langle x,y\rangle_{B^+}=\iota_B(\langle x,y\rangle_B).
-
 $$
 
 These operations form a complete right Hilbert $B^+$-module with the same
