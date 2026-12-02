@@ -26,10 +26,15 @@ For a complex-valued multiplicative arithmetic function satisfying the same iden
 prime `p` with the square value at `p` and at every positive power of each smaller prime, the
 square value also holds at every power of `p` with exponent at least two.
 
+The value of `f 4` determines the values at powers of two. If `f 4 = 0`, then
+`f (2 ^ r) = 0` for every `r ≥ 2`. Otherwise, `f (2 ^ r) = 2 ^ (2 * r)` for every
+`r ≥ 1`.
+
 ## References
 
 * Poo-Sung Park, *On the Parallelogram Uniqueness of Square Numbers for Multiplicative Functions*,
-  INTEGERS 24 (2024), Article A108, pp. 1–8, Theorem 1, using Table 1 and Theorems 3–6.
+  INTEGERS 24 (2024), Article A108, Theorems 1, 3, and 4. The proof of Theorem 1
+  uses Table 1 and Theorems 3–6.
 * The prime induction reuses `parallelogram_multiplicative_sq_add_one` from
   `ParallelogramSquareUniqueness`, `parallelogram_multiplicative_prime_one_mod_four` from
   `ParallelogramSquareUniquenessParallelogramMultiplicativePrimeOneModFour`, and
@@ -666,5 +671,126 @@ public theorem multiplicative_parallelogram_squares_eq_sq (f : ArithmeticFunctio
     (fun q s hq _ hs => hprime q hq s hs)
   intro q _ hqd
   exact Nat.lt_succ_of_le (Nat.le_of_dvd (Nat.pos_of_ne_zero hn) hqd)
+
+private theorem eight_eq_zero_of_four_eq_zero {f : ArithmeticFunction ℂ}
+    (hf : f.IsMultiplicative)
+    (hpar : ∀ m n : ℕ, 0 < n → n < m →
+      f (m ^ 2 + n ^ 2) + f (m ^ 2 - n ^ 2) = 2 * f (m ^ 2) + 2 * f (n ^ 2))
+    (h4 : f 4 = 0) : f 8 = 0 := by
+  have h4odd {a : ℕ} (ha : Odd a) : f (4 * a) = 0 := by
+    change f (2 ^ 2 * a) = 0
+    rw [hf.map_mul_of_coprime ((Nat.coprime_two_left.mpr ha).pow_left 2), h4, zero_mul]
+  have h16 : f 16 = 0 := by
+    have e : f 20 + f 12 = 2 * f 16 + 2 * f 4 := hpar 4 2 (by decide) (by decide)
+    rw [show f 20 = 0 from h4odd (by decide : Odd 5),
+      show f 12 = 0 from h4odd (by decide : Odd 3), h4] at e
+    linear_combination -e / 2
+  have h64 : f 64 = 0 := by
+    have e : f 68 + f 60 = 2 * f 64 + 2 * f 4 := hpar 8 2 (by decide) (by decide)
+    rw [show f 68 = 0 from h4odd (by decide : Odd 17),
+      show f 60 = 0 from h4odd (by decide : Odd 15), h4] at e
+    linear_combination -e / 2
+  by_contra h8
+  -- The doubled pairs force f(17) and f(25) to vanish if f(8) is nonzero.
+  have h17 : f 17 = 0 := by
+    have e : f 136 + f 64 = 2 * f 100 + 2 * f 36 := hpar 10 6 (by decide) (by decide)
+    rw [show f 136 = f 8 * f 17 from hf.map_mul_of_coprime (by decide : Nat.Coprime 8 17),
+      h64, show f 100 = 0 from h4odd (by decide : Odd 25),
+      show f 36 = 0 from h4odd (by decide : Odd 9)] at e
+    have hz : f 8 * f 17 = 0 := by linear_combination e
+    exact (mul_eq_zero.mp hz).resolve_left h8
+  have h25 : f 25 = 0 := by
+    have e : f 200 + f 192 = 2 * f 196 + 2 * f 4 := hpar 14 2 (by decide) (by decide)
+    rw [show f 200 = f 8 * f 25 from hf.map_mul_of_coprime (by decide : Nat.Coprime 8 25),
+      show f 192 = f 64 * f 3 from hf.map_mul_of_coprime (by decide : Nat.Coprime 64 3),
+      h64, show f 196 = 0 from h4odd (by decide : Odd 49), h4] at e
+    have hz : f 8 * f 25 = 0 := by linear_combination e
+    exact (mul_eq_zero.mp hz).resolve_left h8
+  have h9 : f 9 = 0 := by
+    have e : f 34 + f 16 = 2 * f 25 + 2 * f 9 := hpar 5 3 (by decide) (by decide)
+    rw [show f 34 = f 2 * f 17 from hf.map_mul_of_coprime (by decide : Nat.Coprime 2 17),
+      h17, h16, h25] at e
+    linear_combination -e / 2
+  have e62 : f 40 + f 32 = 2 * f 36 + 2 * f 4 := hpar 6 2 (by decide) (by decide)
+  rw [show f 40 = f 8 * f 5 from hf.map_mul_of_coprime (by decide : Nat.Coprime 8 5),
+    show f 36 = 0 from h4odd (by decide : Odd 9), h4] at e62
+  have e102 : f 104 + f 96 = 2 * f 100 + 2 * f 4 := hpar 10 2 (by decide) (by decide)
+  rw [show f 104 = f 8 * f 13 from hf.map_mul_of_coprime (by decide : Nat.Coprime 8 13),
+    show f 96 = f 32 * f 3 from hf.map_mul_of_coprime (by decide : Nat.Coprime 32 3),
+    show f 100 = 0 from h4odd (by decide : Odd 25), h4] at e102
+  have h13 : f 13 = f 5 * f 3 := by
+    have hz : f 8 * (f 13 - f 5 * f 3) = 0 := by linear_combination e102 - f 3 * e62
+    exact sub_eq_zero.mp ((mul_eq_zero.mp hz).resolve_left h8)
+  have e31 : f 10 + f 8 = 2 * f 9 + 2 * f 1 := hpar 3 1 (by decide) (by decide)
+  rw [show f 10 = f 2 * f 5 from hf.map_mul_of_coprime (by decide : Nat.Coprime 2 5),
+    h9, hf.map_one] at e31
+  have e51 : f 26 + f 24 = 2 * f 25 + 2 * f 1 := hpar 5 1 (by decide) (by decide)
+  rw [show f 26 = f 2 * f 13 from hf.map_mul_of_coprime (by decide : Nat.Coprime 2 13),
+    show f 24 = f 8 * f 3 from hf.map_mul_of_coprime (by decide : Nat.Coprime 8 3),
+    h13, h25, hf.map_one] at e51
+  have h3 : f 3 = 1 := by linear_combination (e51 - f 3 * e31) / 2
+  have e21 : f 5 + f 3 = 2 * f 4 + 2 * f 1 := hpar 2 1 (by decide) (by decide)
+  rw [h4, hf.map_one] at e21
+  have h5 : f 5 = 1 := by linear_combination e21 - h3
+  have e32 : f 13 + f 5 = 2 * f 9 + 2 * f 4 := hpar 3 2 (by decide) (by decide)
+  rw [h13, h5, h3, h9, h4] at e32
+  norm_num at e32
+
+/-- **Values of a parallelogram-equation multiplicative function at powers of two.** Let $f$ be
+a complex-valued multiplicative arithmetic function such that
+$f(m^2 + n^2) + f(m^2 - n^2) = 2f(m^2) + 2f(n^2)$ for all integers $m > n \ge 1$. If $f(4) = 0$,
+then $f(2^r) = 0$ for every integer $r \ge 2$. If $f(4) \ne 0$, then $f(2^r) = 2^{2r}$ for every
+integer $r \ge 1$.
+
+Source: Poo-Sung Park, *On the Parallelogram Uniqueness of Square Numbers for Multiplicative
+Functions*, INTEGERS 24 (2024), Article A108, Theorem 3 (`integers-2024-A108-thm-3`). -/
+public theorem parallelogram_multiplicative_two_pow (f : ArithmeticFunction ℂ)
+    (hf : f.IsMultiplicative)
+    (hpar : ∀ m n : ℕ, 0 < n → n < m →
+      f (m ^ 2 + n ^ 2) + f (m ^ 2 - n ^ 2) = 2 * f (m ^ 2) + 2 * f (n ^ 2)) :
+    (f 4 = 0 → ∀ r : ℕ, 2 ≤ r → f (2 ^ r) = 0) ∧
+      (f 4 ≠ 0 → ∀ r : ℕ, 1 ≤ r → f (2 ^ r) = (2 : ℂ) ^ (2 * r)) := by
+  constructor
+  · intro h4
+    have h8 := eight_eq_zero_of_four_eq_zero hf hpar h4
+    have hpairs (k : ℕ) : f (2 ^ (2 * k + 2)) = 0 ∧ f (2 ^ (2 * k + 3)) = 0 := by
+      induction k with
+      | zero => exact ⟨h4, h8⟩
+      | succ k ih =>
+        let d : ℕ := 2 ^ (2 * k + 2)
+        have hd : (2 ^ (k + 1) : ℕ) ^ 2 = d := by
+          rw [← pow_mul, show (k + 1) * 2 = 2 * k + 2 by omega]
+        have hmul (i : ℕ) : d * 2 ^ i = 2 ^ (2 * k + 2 + i) := (pow_add _ _ _).symm
+        have hzero {a : ℕ} (ha : Odd a) : f (d * a) = 0 := by
+          rw [hf.map_mul_of_coprime ((Nat.coprime_two_left.mpr ha).pow_left _),
+            show f d = 0 from ih.1, zero_mul]
+        have h1 : d * 2 = 2 ^ (2 * k + 3) := hmul 1
+        have he := scaled_parallelogram hpar (2 ^ (k + 1)) 3 2 (by positivity)
+          (by decide) (by decide)
+        rw [hd] at he
+        change f (d * 13) + f (d * 5) = 2 * f (d * 9) + 2 * f (d * 2 ^ 2) at he
+        rw [hzero (by decide : Odd 13), hzero (by decide : Odd 5), hzero (by decide : Odd 9),
+          hmul] at he
+        have ho := scaled_parallelogram hpar (2 ^ (k + 1)) 3 1 (by positivity)
+          (by decide) (by decide)
+        rw [hd] at ho
+        change f (d * (2 * 5)) + f (d * 2 ^ 3) = 2 * f (d * 9) + 2 * f (d * 1) at ho
+        rw [← mul_assoc, h1, hmul, hf.map_mul_of_coprime
+          ((Nat.coprime_two_left.mpr (by decide : Odd 5)).pow_left _), ih.2,
+          hzero (by decide : Odd 9), mul_one, show f d = 0 from ih.1] at ho
+        constructor
+        · rw [show 2 * (k + 1) + 2 = 2 * k + 2 + 2 by omega]
+          linear_combination -he / 2
+        · rw [show 2 * (k + 1) + 3 = 2 * k + 2 + 3 by omega]
+          linear_combination ho
+    intro r hr
+    rcases Nat.even_or_odd r with ⟨k, hk⟩ | ⟨k, hk⟩
+    · rw [show r = 2 * (k - 1) + 2 by omega]
+      exact (hpairs (k - 1)).1
+    · rw [show r = 2 * (k - 1) + 3 by omega]
+      exact (hpairs (k - 1)).2
+  · intro h4 r _
+    rw [multiplicative_parallelogram_squares_eq_sq f hf hpar h4, Nat.cast_pow, Nat.cast_ofNat,
+      ← pow_mul, Nat.mul_comm r]
 
 end MetaMathlibExt
