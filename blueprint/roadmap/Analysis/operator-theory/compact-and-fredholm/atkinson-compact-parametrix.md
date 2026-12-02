@@ -9,13 +9,11 @@ and finite-dimensional cokernel $H_1/\operatorname{ran}T$.
 The compact-parametrix characterization is
 
 $$
-
  T\text{ is Fredholm}
  \quad\Longleftrightarrow\quad
  \exists S:H_1\to H_0\text{ bounded},\
  ST-I_{H_0}\in\mathcal K(H_0),\
  TS-I_{H_1}\in\mathcal K(H_1).
-
 $$
 
 Both compact errors are required. The spaces can be nonseparable or
@@ -30,10 +28,8 @@ the quotient is the zero algebra.
 The index convention is
 
 $$
-
  \operatorname{ind}T
  =\dim_{\mathbb C}\ker T-\dim_{\mathbb C}(H_1/\operatorname{ran}T).
-
 $$
 
 The characterization supplies the compact-error step needed to pass from

@@ -10,10 +10,8 @@ The identity component $\mathrm{GL}_\infty(C)_0$ uses this finite-stage
 path relation. Define
 
 $$
-
  K_1^{\mathrm{un}}(C)
    =\mathrm{GL}_\infty(C)/\mathrm{GL}_\infty(C)_0.
-
 $$
 
 The group operation is induced by multiplication. The block-sum operation
@@ -23,10 +21,8 @@ For a possibly nonunital $A$, use its forced unitization and scalar
 quotient to define
 
 $$
-
  K_1(A)=\ker\bigl(K_1^{\mathrm{un}}(A^+)
              \xrightarrow{\epsilon_*}K_1^{\mathrm{un}}(\mathbb C)\bigr).
-
 $$
 
 This defines the relative group and its map, including the case $A=0$.

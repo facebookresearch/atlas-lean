@@ -8,18 +8,14 @@ The standard module $H_B$ is the norm completion of finite-support
 $B$-valued sequences, with
 
 $$
-
  \langle(b_n),(c_n)\rangle=\sum_n b_n^*c_n,\qquad
  \|(b_n)\|=\left\|\sum_n b_n^*b_n\right\|^{1/2}.
-
 $$
 
 There is an adjointable unitary
 
 $$
-
  E\oplus H_B \ \cong\ H_B.
-
 $$
 
 A unitary here is a bijective $B$-linear map preserving the coefficient
@@ -65,10 +61,8 @@ Hilbert $B^+$-module with its original inner product and norm. From a
 repeated bounded generating sequence, construct the compact operator
 
 $$
-
  T:H_{B^+}\longrightarrow E\oplus H_{B^+},\qquad
  T(\xi_j)=2^{-j}\eta_j\oplus4^{-j}\xi_j,
-
 $$
 
 where $(\xi_j)$ is the standard basis of $H_{B^+}$. Prove that

@@ -4,20 +4,16 @@ Let $A,B$ be complex C-star algebras, possibly nonunital. On the
 algebraic complex tensor product $A\odot B$, multiplication and star are
 
 $$
-
  (a\otimes b)(a'\otimes b')=aa'\otimes bb',
  \qquad (a\otimes b)^*=a^*\otimes b^*.
-
 $$
 
 For faithful star representations $\pi:A\to B(H)$ and
 $\rho:B\to B(K)$, the spatial norm is
 
 $$
-
  \left\|\sum_i a_i\otimes b_i\right\|_{\min}
  =\left\|\sum_i\pi(a_i)\otimes\rho(b_i)\right\|_{B(H\otimes K)}.
-
 $$
 
 Here the Hilbert tensor product uses its completed inner-product norm.
@@ -34,13 +30,11 @@ $A\otimes_{\max}B\to A\otimes_{\min}B$.
 For explicitly graded algebras, homogeneous tensors instead satisfy
 
 $$
-
  (a\widehat\otimes b)(a'\widehat\otimes b')
  =(-1)^{|b||a'|}aa'\widehat\otimes bb',
  \qquad
  (a\widehat\otimes b)^*
  =(-1)^{|a||b|}a^*\widehat\otimes b^*.
-
 $$
 
 For graded faithful representations on graded Hilbert spaces, the spatial

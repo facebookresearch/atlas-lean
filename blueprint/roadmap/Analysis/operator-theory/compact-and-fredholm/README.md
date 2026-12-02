@@ -5,6 +5,7 @@ Compact and finite-rank operators, Schauder's theorem, complete continuity, Hilb
 - [Atkinson's compact-parametrix characterization](atkinson-compact-parametrix.md)
 
 - [Closed range theorem](closed-range-theorem/README.md)
+- [Compact operators](compact-operators/README.md)
 - [Complete continuity of compact operators](complete-continuity-of-compact-operators/README.md)
 - [Finite-rank approximation of compact operators](finite-rank-approximation-of-compact-operators/README.md)
 - [Fredholm alternative](fredholm-alternative/README.md)

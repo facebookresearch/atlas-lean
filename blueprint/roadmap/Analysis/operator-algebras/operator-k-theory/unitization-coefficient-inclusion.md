@@ -6,17 +6,13 @@ The unitization is the additive product $R\oplus A$, denoted
 $A^+=\operatorname{Unitization}(R,A)$, with
 
 $$
-
  (r,a)(s,b)=(rs,r\mathbin\bullet b+s\mathbin\bullet a+ab),\qquad (r,a)^*=(r^*,a^*).
-
 $$
 
 The coefficient inclusion, as a nonunital star-algebra homomorphism, is
 
 $$
-
  \iota_A:A\longrightarrow A^+,\qquad a\longmapsto(0,a).
-
 $$
 
 This is the homomorphism $\operatorname{Unitization.inrNonUnitalStarAlgHom}(R,A)$.

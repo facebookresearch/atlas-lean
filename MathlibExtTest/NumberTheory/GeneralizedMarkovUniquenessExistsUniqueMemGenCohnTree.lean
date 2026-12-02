@@ -115,4 +115,42 @@ example : ∃ P Q R w, IsGenCohnTriple 0 P Q R 1 1 1 ∧
   · rw [hEntries true, right_step_calculation.2]
     decide
 
+private theorem cohn_at_path {k : ℕ} (ℓ : ℤ) {w : List Bool} {a b c : ℕ}
+    (hw : wideGenMarkovTree k w = (a, b, c)) :
+    IsGenCohnTriple k (wideGenCohnTree k ℓ w).1 (wideGenCohnTree k ℓ w).2.1
+      (wideGenCohnTree k ℓ w).2.2 a b c := by
+  simpa only [hw] using (wideGenCohnTree_isGenCohnTriple k ℓ).1 w
+
+private theorem cohn_entries_at_path {k : ℕ} (ℓ : ℤ) {w : List Bool} {a b c : ℕ}
+    (hw : wideGenMarkovTree k w = (a, b, c)) :
+    upperRightEntries (wideGenCohnTree k ℓ w) = (↑a, ↑b, ↑c) := by
+  obtain ⟨hp, hq, hr⟩ := (cohn_at_path ℓ hw).upper_right_entries
+  exact Prod.ext hp (Prod.ext hq hr)
+
+private theorem markov_first_left (k : ℕ) : wideGenMarkovTree k [false] = (1, k + 2, 1) := by
+  rw [← List.nil_append [false], wideGenMarkovTree_append_singleton, wideGenMarkovTree_nil,
+    genMarkovVieta_false]
+  simp only [one_pow, mul_one, Nat.div_one, Prod.mk.injEq, true_and, and_true]
+  omega
+
+-- At k = 1 the tied root has entries (1,1,1) and its left child has entries (1,3,1).
+example : upperRightEntries (wideGenCohnTree 1 0 []) = (1, 1, 1) :=
+  cohn_entries_at_path 0 (wideGenMarkovTree_nil 1)
+
+example : upperRightEntries (wideGenCohnTree 1 0 [false]) = (1, 3, 1) :=
+  cohn_entries_at_path 0 (markov_first_left 1)
+
+-- Independently check the left-child matrix formula at this root.
+example : wideGenCohnTree 1 0 [false] =
+    (genCohnP1 1 0, genCohnP1 1 0 * genCohnQ1 1 0 - genCohnS 1, genCohnQ1 1 0) := by
+  rw [← List.nil_append [false], wideGenCohnTree_append_singleton, wideGenCohnTree_nil,
+    genCohnStep_false]
+
+-- Clients use both the tied and the strict branches with the certified vertices.
+example : ∃ ℓ w, wideGenCohnTree 1 ℓ w = wideGenCohnTree 1 0 [] :=
+  (cohn_at_path 0 (wideGenMarkovTree_nil 1)).mem_wideGenCohnTree le_rfl le_rfl
+
+example : ∃ ℓ w, wideGenCohnTree 1 ℓ w = wideGenCohnTree 1 0 [false] :=
+  (cohn_at_path 0 (markov_first_left 1)).mem_wideGenCohnTree (by decide) (by decide)
+
 end MathlibExtTest.NumberTheory.GeneralizedMarkovUniquenessExistsUniqueMemGenCohnTree

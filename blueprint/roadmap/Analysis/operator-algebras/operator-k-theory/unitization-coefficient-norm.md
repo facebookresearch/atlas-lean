@@ -10,9 +10,7 @@ Equip $\operatorname{Unitization}(\mathbb k,A)$ with the canonical minimal
 unitization norm. For every $a\in A$,
 
 $$
-
  \|\iota_A(a)\|=\|a\|,\qquad \iota_A(a)=(0,a).
-
 $$
 
 The norm on $A$ is the specified original norm. This statement does not
