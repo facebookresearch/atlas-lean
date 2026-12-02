@@ -90,7 +90,8 @@ noncomputable def mseMatrix {n q : Type*} [Fintype n] [Fintype q]
     (C : Matrix q n ℝ) : Matrix q q ℝ :=
   C * V * Cᵀ - C * Z * G - G * Zᵀ * Cᵀ + G
 
-/-- In the linear model `y = X β + e`, the GLS estimate is `β + B e`. -/
+/-- In the linear model `y = X β + e` with `Xᵀ V⁻¹ X` invertible, the GLS estimate is
+`β + B e`, where `B = glsMatrix X V`. -/
 theorem glsEstimator_add {n p : Type*} [Fintype n] [DecidableEq n]
     [Fintype p] [DecidableEq p] {X : Matrix n p ℝ} {V : Matrix n n ℝ}
     (hX : IsUnit (Xᵀ * V⁻¹ * X)) (β : p → ℝ) (e : n → ℝ) :
@@ -117,8 +118,9 @@ private theorem memLp_glsMulVec_apply {n p : Type*} [Fintype n]
   simp only [mulVec, dotProduct]
   exact memLp_finsetSum _ fun i _ => (hε i).const_mul _
 
-/-- **Unbiasedness of GLS**, componentwise: with mean-zero errors, the GLS
-estimator of `β` in `y = X β + ε` has expectation `β`. -/
+/-- **Unbiasedness of GLS**, componentwise: on a probability space, with `Xᵀ V⁻¹ X` invertible
+and integrable mean-zero errors, the GLS estimator of `β` in `y = X β + ε` has expectation
+`β`. -/
 theorem integral_glsEstimator_apply {n p : Type*} [Fintype n] [DecidableEq n]
     [Fintype p] [DecidableEq p] {X : Matrix n p ℝ} {V : Matrix n n ℝ}
     (hX : IsUnit (Xᵀ * V⁻¹ * X)) {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
@@ -132,7 +134,8 @@ theorem integral_glsEstimator_apply {n p : Type*} [Fintype n] [DecidableEq n]
     integral_finsetSum _ fun i _ => (hint i).const_mul _]
   simp [integral_const_mul, hmean]
 
-/-- **Unbiasedness of GLS**, vector form: `∫ β̂ dμ = β`. -/
+/-- **Unbiasedness of GLS**, vector form: on a probability space, with `Xᵀ V⁻¹ X` invertible and
+integrable mean-zero errors, the GLS estimator of `β` in `y = X β + ε` has `∫ β̂ dμ = β`. -/
 theorem integral_glsEstimator {n p : Type*} [Fintype n] [DecidableEq n]
     [Fintype p] [DecidableEq p] {X : Matrix n p ℝ} {V : Matrix n n ℝ}
     (hX : IsUnit (Xᵀ * V⁻¹ * X)) {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
@@ -148,7 +151,8 @@ theorem integral_glsEstimator {n p : Type*} [Fintype n] [DecidableEq n]
   funext j
   rw [eval_integral hβ, integral_glsEstimator_apply hX β hint hmean]
 
-/-- **Covariance of GLS**: with error covariance `V`, the GLS estimator has
+/-- **Covariance of GLS**: on a probability space, with `V` positive definite, `Xᵀ V⁻¹ X`
+invertible and square-integrable errors of covariance `V` in `y = X β + ε`, the GLS estimator has
 `cov[β̂ a, β̂ b] = (Xᵀ V⁻¹ X)⁻¹ a b`. No mean-zero hypothesis is needed. -/
 theorem covariance_glsEstimator {n p : Type*} [Fintype n] [DecidableEq n]
     [Fintype p] [DecidableEq p] {X : Matrix n p ℝ} {V : Matrix n n ℝ}
@@ -186,7 +190,8 @@ theorem covariance_glsEstimator {n p : Type*} [Fintype n] [DecidableEq n]
 
 /-- Mixed-model GLS unbiasedness: with `G : Matrix (Fin q) (Fin q)`,
 `R V : Matrix (Fin n) (Fin n)` and `V = phenCov Z G R` the marginal
-covariance, the GLS estimator at `V` is unbiased for `β`. -/
+covariance, if `Xᵀ V⁻¹ X` is invertible, then on a probability space with integrable mean-zero
+errors the GLS estimator at `V` is unbiased for `β`. -/
 theorem mixed_glsEstimator_unbiased {n p q : ℕ} (X : Matrix (Fin n) (Fin p) ℝ)
     (Z : Matrix (Fin n) (Fin q) ℝ) (G : Matrix (Fin q) (Fin q) ℝ)
     (R : Matrix (Fin n) (Fin n) ℝ)
@@ -207,9 +212,10 @@ private theorem posDef_phenCov_of_posSemidef {n q : ℕ} (Z : Matrix (Fin n) (Fi
     simpa [Matrix.conjTranspose_eq_transpose_of_trivial] using hG.mul_mul_conjTranspose_same Z
   simpa [phenCov] using Matrix.PosDef.posSemidef_add hZG hR
 
-/-- Mixed-model GLS covariance: with the same `G`/`R`/`V` dimensions as above,
-`cov[β̂ a, β̂ b] = (Xᵀ V⁻¹ X)⁻¹ a b` at `V = phenCov Z G R`, for positive semidefinite `G`
-(singular random-effect covariances allowed) and positive definite `R`. -/
+/-- Mixed-model GLS covariance: let `G : Matrix (Fin q) (Fin q)` be positive semidefinite
+(singular random-effect covariances allowed), `R : Matrix (Fin n) (Fin n)` positive definite,
+`V = phenCov Z G R` and `Xᵀ V⁻¹ X` invertible. On a probability space, for square-integrable
+errors with covariance `cov[ε i, ε j] = V i j`, `cov[β̂ a, β̂ b] = (Xᵀ V⁻¹ X)⁻¹ a b`. -/
 theorem mixed_glsEstimator_covariance {n p q : ℕ} (X : Matrix (Fin n) (Fin p) ℝ)
     (Z : Matrix (Fin n) (Fin q) ℝ) (G : Matrix (Fin q) (Fin q) ℝ)
     (R : Matrix (Fin n) (Fin n) ℝ) (hG : G.PosSemidef) (hR : R.PosDef)
@@ -237,8 +243,8 @@ theorem isMMESolution_iff_glsEstimator {n p q : ℕ}
         u = (G * Zᵀ * (phenCov Z G R)⁻¹) *ᵥ (y - X *ᵥ b) :=
   isMMESolution_iff_gls hG hR hX y b u
 
-/-- Prediction weights annihilate the design: `L * X = 0`, in contrast with
-the estimation identity `B * X = 1`. -/
+/-- Prediction weights annihilate the design: if `Xᵀ V⁻¹ X` is invertible, `L * X = 0` for
+`L = blupMatrix X Z G V`. -/
 theorem blupMatrix_mul_X {n p q : Type*} [Fintype n] [DecidableEq n]
     [Fintype p] [DecidableEq p] [Fintype q] [DecidableEq q]
     {X : Matrix n p ℝ} {Z : Matrix n q ℝ} {G : Matrix q q ℝ}
@@ -250,8 +256,8 @@ theorem blupMatrix_mul_X {n p q : Type*} [Fintype n] [DecidableEq n]
   change G * Zᵀ * V⁻¹ * (1 - X * glsMatrix X V) * X = 0
   rw [Matrix.mul_assoc, h, Matrix.mul_zero]
 
-/-- The BLUP prediction error is free of the fixed effects: with
-`L = blupMatrix`, `L (X β + Z u + e) - u = (L Z - 1) u + L e`. -/
+/-- The BLUP prediction error is free of the fixed effects: if `Xᵀ V⁻¹ X` is invertible, then
+with `L = blupMatrix X Z G V`, `L (X β + Z u + e) - u = (L Z - 1) u + L e`. -/
 theorem blupPredictionError_eq {n p q : Type*} [Fintype n] [DecidableEq n]
     [Fintype p] [DecidableEq p] [Fintype q] [DecidableEq q]
     {X : Matrix n p ℝ} {Z : Matrix n q ℝ} {G : Matrix q q ℝ}

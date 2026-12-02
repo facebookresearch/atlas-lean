@@ -10,7 +10,7 @@ conditioned law equals the multinomial mass function at every state of `ℕ^S`, 
 If every reaction of a network conserves the total count, for example conversions `A_i ⇌ A_j`
 between single species, these sets are [reaction-closed](is-reaction-closed-total-class.md). For
 such a network and a positive `c`
-[complex balanced](../../../Biology/systems-biology/complex-balancing-and-the-deficiency-zero-theore/is-complex-balanced.md)
+[complex balanced](../../../Biology/systems-biology/reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/is-complex-balanced.md)
 for its rate constants, the law conditioned on each of these sets, which is this multinomial law,
 therefore [solves](is-stationary-master-solution-conditione.md) the
 [stationary master equation](../ergodic-theorem-for-complex-balanced-reaction-ne/is-stationary-master-solution.md)

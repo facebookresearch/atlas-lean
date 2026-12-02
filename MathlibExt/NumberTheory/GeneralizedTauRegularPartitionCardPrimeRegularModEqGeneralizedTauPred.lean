@@ -36,17 +36,19 @@ import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
 For a prime $p$ and a natural number $n$, the number $R_p(n)$ of partitions of $n$ with no part
 divisible by $p$ is congruent modulo $p$ to $\tau_{p-1}(n+1)$. For a positive integer $s$ and a
 natural number $n$, the number $R_{2^s}(n)$ of partitions of $n$ with no part divisible by $2^s$
-is congruent modulo $2$ to $\tau_{2^s-1}(n+1)$.
+is congruent modulo $2$ to $\tau_{2^s-1}(n+1)$. For each positive natural number $n$,
+Ramanujan's $\tau(n+1)$ is congruent modulo $5$ to $R_{25}(n)$.
 
-The second congruence includes $n=0$, consistent with the constant term in the paper's
-proof: the empty partition counts once and $\tau_{2^s-1}(1)=1$. Both proofs use Frobenius
+The power-of-two congruence includes $n=0$, consistent with the constant term in the paper's
+proof: the empty partition counts once and $\tau_{2^s-1}(1)=1$. The proofs use Frobenius
 in place of the paper's binomial coefficient calculations.
 
 ## References
 
 * S. Sriram and A. David Christopher, *Congruences Relating Regular Partition Functions, a
   Generalized Tau Function, and Partition Function Weighted Composition Sums*, INTEGERS 24 (2024),
-  Article A39, pp. 1–30, Theorems 5 (pp. 10–11, equation (13)) and 20 (p. 24, equation (35)).
+  Article A39, pp. 1–30, Theorems 5 (pp. 10–11, equation (13)), 7 (p. 13, equation (17)),
+  and 20 (p. 24, equation (35)).
 * James Glaisher, *On the residue of a binomial-theorem coefficient with respect to a prime
   modulus*, Quarterly Journal of Pure and Applied Mathematics 30 (1899), pp. 150–156.
   The source paper uses the parity recurrence from this work in equation (14).
@@ -152,6 +154,24 @@ public theorem card_two_pow_regular_modEq_generalizedTau (s : ℕ) (hs : 0 < s) 
     apply (ZMod.intCast_eq_intCast_iff _ _ 2).mp
     push_cast
     exact count_eq_coeff 2 Nat.prime_two s (n + 1)
+
+open card_prime_regular_modEq_generalizedTau_pred in
+/-- **Ramanujan's $\tau$ modulo $5$ via $25$-regular partitions.** Let $\tau = \tau_{24}$ be
+Ramanujan's tau function, where $\tau_k$ is the generalized tau function, and let $R_{25}(n)$ be
+the number of partitions of $n$ with no part divisible by $25$. For every integer $n \ge 1$,
+$\tau(n + 1) \equiv R_{25}(n) \pmod 5$.
+
+Source: S. Sriram and A. David Christopher, *Congruences Relating Regular Partition Functions, a
+Generalized Tau Function, and Partition Function Weighted Composition Sums*, INTEGERS 24 (2024),
+Article A39, Theorem 7 (`integers-2024-A39-thm-7`). -/
+public theorem ramanujanTau_succ_modEq_twentyfive_regular (n : ℕ) (hn : 0 < n) :
+    generalizedTau 24 (n + 1) ≡ ((Nat.Partition.restricted (n) (¬ 25 ∣ ·)).card : ℤ) [ZMOD 5] := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
+  change generalizedTau ((24 : ℕ) : ℤ) (k.succ + 1) ≡ _ [ZMOD 5]
+  rw [generalizedTau_natCast, coeff_succ_X_mul]
+  apply (ZMod.intCast_eq_intCast_iff _ _ 5).mp
+  push_cast
+  exact (count_eq_coeff 5 (by decide) 2 k.succ).symm
 
 end
 
