@@ -8,19 +8,19 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import Mathlib.Analysis.Complex.Trigonometric
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Tactic.Ring
 
 /-!
 # Butler–Volmer electrode kinetics
 
-At fixed surface composition, let `η = E - E_eq` be the overpotential, `j₀` the exchange current
-density, `αₐ` and `α_c` the anodic and cathodic transfer coefficients, `n` the electron number,
-and `f = F / (R T)`. We use real parameters; the physical electron number is a positive integer.
-Oxidation counts positively. The phenomenological law does not assume `αₐ + α_c = 1`.
+At fixed surface composition, `η = E - E_eq` is the overpotential and oxidation counts positively.
+The physical law has exchange current density `j₀ > 0`, transfer coefficients `αₐ > 0` and
+`α_c > 0`, and an integer electron number `n ≥ 1`. At absolute temperature `T > 0`, the factor
+`f = F / (R T)` is positive (`f > 0`). The phenomenological law does not assume `αₐ + α_c = 1`.
+The definitions extend the current formulas algebraically to all real parameters; each theorem
+states the hypotheses needed for its conclusion.
 
 ## References
 
@@ -37,18 +37,18 @@ namespace Domains.Chemistry.Kinetics.ButlerVolmer
 
 open Filter Topology
 
-/-- For arbitrary real parameters, the anodic partial current density is
-`j₀ * exp (αₐ * n * f * η)`. -/
+/-- Algebraic extension of the anodic partial current density: for arbitrary real parameters,
+its value is `j₀ * exp (αₐ * n * f * η)`. -/
 noncomputable def anodicCurrentDensity (j₀ αₐ n f η : ℝ) : ℝ :=
   j₀ * Real.exp (αₐ * n * f * η)
 
-/-- For arbitrary real parameters, the signed cathodic partial current density is
-`-(j₀ * exp (-(α_c * n * f * η)))`. -/
+/-- Algebraic extension of the signed cathodic partial current density: for arbitrary real
+parameters, its value is `-(j₀ * exp (-(α_c * n * f * η)))`. -/
 noncomputable def cathodicCurrentDensity (j₀ α_c n f η : ℝ) : ℝ :=
   -(j₀ * Real.exp (-(α_c * n * f * η)))
 
-/-- For arbitrary real parameters, the oxidation-positive Butler–Volmer net current density is
-`j₀ * (exp (αₐ * n * f * η) - exp (-(α_c * n * f * η)))`. -/
+/-- Algebraic extension of the oxidation-positive Butler–Volmer net current density: for arbitrary
+real parameters, its value is `j₀ * (exp (αₐ * n * f * η) - exp (-(α_c * n * f * η)))`. -/
 noncomputable def netCurrentDensity (j₀ αₐ α_c n f η : ℝ) : ℝ :=
   j₀ * (Real.exp (αₐ * n * f * η) - Real.exp (-(α_c * n * f * η)))
 
@@ -188,8 +188,9 @@ theorem netCurrentDensity_symmetric_neg (j₀ α n f η : ℝ) :
     netCurrentDensity j₀ α α n f (-η) = -netCurrentDensity j₀ α α n f η := by
   simp only [netCurrentDensity_symmetric, mul_neg, Real.sinh_neg]
 
-/-- For all real parameters, Bazant's reduction-positive current per active site is
-`I₀ * (exp (-(α_c * n * f * η)) - exp (αₐ * n * f * η))` (arXiv:1208.1587v5, Eq. (27)). -/
+/-- Algebraic extension of Bazant's reduction-positive current per active site
+(arXiv:1208.1587v5, Eq. (27)): for arbitrary real parameters, its value is
+`I₀ * (exp (-(α_c * n * f * η)) - exp (αₐ * n * f * η))`. -/
 noncomputable def reductionCurrent (I₀ αₐ α_c n f η : ℝ) : ℝ :=
   I₀ * (Real.exp (-(α_c * n * f * η)) - Real.exp (αₐ * n * f * η))
 
@@ -207,7 +208,7 @@ theorem bazant_sign_conversion {σ : ℝ} (hσ : 0 < σ) (I₀ αₐ α_c n f η
   simpa only [mul_zero] using
     (mul_lt_mul_iff_right₀ hσ (b := reductionCurrent I₀ αₐ α_c n f η) (c := 0))
 
--- Factoring out the anodic branch leaves a single decaying exponential at positive overpotential.
+-- For `j₀ > 0`, dividing by the anodic current gives `1 - exp (-((αₐ + α_c) * n * f * η))`.
 private theorem net_div_anodic {j₀ : ℝ} (hj : 0 < j₀) (αₐ α_c n f η : ℝ) :
     netCurrentDensity j₀ αₐ α_c n f η / anodicCurrentDensity j₀ αₐ n f η =
       1 - Real.exp (-((αₐ + α_c) * n * f * η)) := by
