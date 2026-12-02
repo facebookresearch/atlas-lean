@@ -21,8 +21,8 @@ import MathlibExt.Analysis.Convex.GreedyMajorization
 /-!
 # Majorization bounds on homozygosity given the most frequent allele
 
-The allele frequencies at a locus are a sequence `p : ℕ → ℝ`, `p i` being the frequency of the
-allele the page numbers `i + 1`: nonnegative, antitone, with finitely many nonzero terms and
+A frequency vector is a sequence `p : ℕ → ℝ`, `p i` being the frequency of the `(i + 1)`-th most
+frequent allele at a locus: nonnegative, antitone, with finitely many nonzero terms and
 `∑ᶠ i, p i = 1`. A frequency vector with at most `I` alleles is one with `p i = 0` for `i ≥ I`.
 The largest frequency is `M = p 0`, which lies in `(0, 1]`. Write `⌊x⌋`, `⌈x⌉` and
 `{x} = x - ⌊x⌋` for the floor, the ceiling and the fractional part.
