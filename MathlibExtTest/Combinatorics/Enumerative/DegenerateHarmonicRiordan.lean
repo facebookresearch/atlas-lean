@@ -18,9 +18,6 @@ private theorem harmonic_one {lam α : ℝ} (hlam : lam ≠ 0) (hα : α ≠ 0) 
   simp [generalizedDegenerateHarmonic_zero]
   field_simp
 
-private theorem choose_two_of_nat (n : ℕ) : Ring.choose (n : ℝ) 2 = (n.choose 2 : ℝ) :=
-  Ring.choose_natCast n 2
-
 example (lam : ℝ) (hlam : 0 < lam) :
     ∑ k ∈ Finset.range 2,
       (-1 : ℝ) ^ (k + 1) * ((1 : ℕ).choose k : ℝ) * generalizedDegenerateHarmonic lam 1 k = 1 := by
@@ -69,7 +66,7 @@ private theorem alternating_diagonal_two :
   have h := (degenerateHyperharmonic_alternating_and_binomial_sums
     (show (0 : ℝ) < 2 by norm_num) (show (0 : ℝ) < 3 by norm_num) 0).2 0
   have hchoose : Ring.choose (2 : ℝ) 2 = 1 := by
-    simpa using choose_two_of_nat 2
+    simpa using Ring.choose_natCast (R := ℝ) 2 2
   have h₂ : generalizedDegenerateHarmonic 2 3 2 = 5 / 18 := by
     rw [generalizedDegenerateHarmonic_succ 2 3 1, hchoose, harmonic_one (by norm_num) (by norm_num)]
     norm_num
@@ -98,7 +95,8 @@ private theorem harmonic_one_two : generalizedDegenerateHarmonic 1 2 1 = 1 / 2 :
   harmonic_one (by norm_num) (by norm_num)
 
 private theorem harmonic_two_two : generalizedDegenerateHarmonic 1 2 2 = 1 / 2 := by
-  have hchoose : Ring.choose (1 : ℝ) 2 = 0 := by simpa using choose_two_of_nat 1
+  have hchoose : Ring.choose (1 : ℝ) 2 = 0 := by
+    simpa using Ring.choose_natCast (R := ℝ) 1 2
   rw [generalizedDegenerateHarmonic_succ 1 2 1, hchoose, harmonic_one_two]
   norm_num
 
