@@ -566,12 +566,14 @@ public theorem rankedKruskalPath_eq_none_iff {n : Nat} (g : Graph n) (u v : Fin 
     ← DirectedAdjacency.reachable_toSimpleGraph_iff (edgeAdjacency_symmetric _),
     toSimpleGraph_edgeAdjacency, rankedKruskal_eq_kruskal, ← connected_iff_reachable_edgeListGraph,
     ← connected_iff_reachable_edgeListGraph]
-  have hh := kruskal_connected_filter_iff g (fun _ => true) (fun _ _ _ _ _ hb => hb) u v
+  have hh := kruskal_connected_filter_nonloops_iff g (fun _ => true)
+    (fun _ _ _ _ _ _ _ hb => hb) u v
   simpa only [List.filter_true] using not_congr hh
 
 open BreadthFirstSearch Cslib.Algorithms.Lean.MinimumSpanningTree in
-/-- The traversal of the ranked forest returns a simple path minimizing the largest original
-weight, when the input integer ranks preserve strict weight comparisons between nonloop edges. -/
+/-- If the traversal of the ranked forest returns a path, it represents a simple walk
+minimizing the largest original weight among input walks between the endpoints, provided that
+strict weight comparisons between nonloop edges are preserved by the input integer ranks. -/
 public theorem rankedKruskalPath_spec {n : Nat} (g : Graph n)
     (w : (edgeListGraph (validEdges g)).edgeSet → ℝ)
     (refines : ∀ a ∈ validEdges g, a.source ≠ a.target →

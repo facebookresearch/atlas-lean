@@ -946,47 +946,6 @@ private theorem scan_filter_downward {n : Nat} (P : WeightedEdge n → Bool)
         · exact hp (he _ hf hPf)
       rw [scan_filter_outside P state _ ho, List.filter_eq_nil_iff.mpr ho, scan]
 
-/-- **Kruskal preserves connectivity of every initial segment of the edge order.**
-Let $P$ be a test on validated edges such that if $P$ holds on an edge, it holds on
-any edge with a lexicographically smaller or equal key. Two vertices are connected
-by $P$-edges of Kruskal's output if and only if the valid $P$-edges connect them. -/
-public theorem kruskal_connected_filter_iff {n : Nat} (graph : Graph n)
-    (P : WeightedEdge n → Bool)
-    (down : ∀ a ∈ validEdges graph, ∀ b ∈ validEdges graph, KeyLE a.key b.key → P b → P a)
-    (u v : Fin n) :
-    Connected ((kruskal graph).filter P) u v ↔ Connected ((validEdges graph).filter P) u v := by
-  let state : State n := ⟨initialForest n, []⟩
-  let ordered := (orderedEdges graph).filter P
-  have hdown : (orderedEdges graph).Pairwise (fun a b => P b → P a) := by
-    apply List.Pairwise.imp_of_mem _ (pairwise_sortEdges (validEdges graph))
-    intro a b ha hb hab hPb
-    exact down a ((mem_sortEdges_iff _ _).mp ha) b ((mem_sortEdges_iff _ _).mp hb) hab hPb
-  have hw : (scan state (orderedEdges graph)).chosenRev.filter P =
-      (scan state ordered).chosenRev := by
-    rw [scan_filter_downward P state _ hdown]
-    apply List.filter_eq_self.mpr
-    obtain ⟨picked, hsub, hchosen⟩ := scan_decompose state ordered
-    intro e he
-    have he' : e ∈ picked := by
-      rw [hchosen] at he
-      simpa [state] using he
-    exact (List.mem_filter.mp (hsub.mem he')).2
-  constructor
-  · apply connectedRev_mono
-    intro e he
-    obtain ⟨hs, hp⟩ := List.mem_filter.mp (List.mem_reverse.mp he)
-    exact List.mem_reverse.mpr (List.mem_filter.mpr ⟨kruskal_edge_mem_valid graph hs, hp⟩)
-  · intro hc
-    change ConnectedRev (((scan state (orderedEdges graph)).chosenRev.reverse.filter P).reverse)
-      u v
-    rw [List.filter_reverse, List.reverse_reverse, hw]
-    apply connectedRev_le ((validEdges graph).filter P).reverse _ (connectedRev_equivalence _)
-      _ hc
-    intro e he
-    obtain ⟨he, hp⟩ := List.mem_filter.mp (List.mem_reverse.mp he)
-    have he' : e ∈ orderedEdges graph := (mem_sortEdges_iff _ _).mpr he
-    exact scan_connects_processed (initial_invariant n) ordered e (List.mem_filter.mpr ⟨he', hp⟩)
-
 /-- The simple graph obtained by forgetting edge labels and excluding loops. -/
 public def edgeListGraph {n : Nat} (edges : List (WeightedEdge n)) : SimpleGraph (Fin n) where
   Adj u v := u ≠ v ∧ ∃ e ∈ edges,

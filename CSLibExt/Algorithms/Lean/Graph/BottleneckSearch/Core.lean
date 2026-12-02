@@ -1559,9 +1559,10 @@ end Cslib.Algorithms.Lean.BottleneckSearch
 
 /-! ### The selected cutoff is least
 
-`search` never needs distinct keys or its shrink guard to be correct when it answers: each
-round keeps every threshold, so the single remaining edge it finally reports carries the least
-key bound that joins the original source and target.
+When the source, target and edge endpoints are in range and the source and target differ,
+any key returned by `search` is the least joining threshold. The result for a returned key
+does not require distinct keys or a guarantee that the shrink guard succeeds: the reductions
+preserve threshold reachability whenever search continues.
 -/
 
 namespace Cslib.Algorithms.Lean.BottleneckSearch

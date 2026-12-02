@@ -307,8 +307,11 @@ private theorem bottleneckPathRefined_walkBottleneck_of_adj {α : Type*} [Linear
     SimpleGraph.ext (funext fun u ↦ funext fun v ↦ propext (hG u v))
   exact bottleneckPathRefined_walkBottleneck g hin hs ht w hφ hle hreal
 
-/-- The returned path has the same real bottleneck as the path between the endpoints in any
-minimum spanning tree of the represented graph. -/
+/-- Suppose the endpoints and listed edges are in range. Let `φ` be a monotone map from
+keys to real weights, with each graph edge weighted by the least `φ`-image of its listed
+occurrences. If the search returns a vertex list, that list represents a simple path whose
+real bottleneck equals that of the path between the same endpoints in any minimum spanning
+tree of the represented graph. -/
 theorem bottleneckPathLinear_eq_minimum_spanning_tree {α : Type*} [LinearOrder α]
     (g : SearchState α) (hin : ∀ e ∈ g.edges, e.left < g.vertexCount ∧ e.right < g.vertexCount)
     (hs : g.source < g.vertexCount) (ht : g.target < g.vertexCount)
