@@ -24,6 +24,10 @@ of the numerator and denominator gives the stated shapes after cancellation.
 - [Oesterlé's bound for $J(U^*)$](../bound-for-j-u-star.md), for (C1)
 - [Oesterlé's fundamental identity](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/oesterle-fundamental-identity.md), for (C2) and $G_p$
 
+## Proof depends on
+
+- [Oesterlé's Euler factors with vanishing high coefficients](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/euler-factor-eq-of-euler-factor-coeff-eq.md), for the shape of $G_p$ once its coefficients vanish from degree $1$, respectively $3$, on
+
 ## Sources
 
 - Joseph Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki, vol. 1983/84,

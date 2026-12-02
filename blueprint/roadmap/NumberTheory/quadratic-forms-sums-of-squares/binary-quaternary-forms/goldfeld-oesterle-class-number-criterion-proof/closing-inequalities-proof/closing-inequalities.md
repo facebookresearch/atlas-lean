@@ -57,7 +57,7 @@ which contains $s = 1$, the path $\Delta$ and the line $\operatorname{Re} s = \s
 prime $p < U$, the parameters $(\alpha_p, \beta_p, \alpha'_p, \beta'_p)$ are replaced by $(0, 0, 0, 0)$, respectively by $(a, b, 0, 0)$
 with the $a$, $b$ of the local factors: the new parameters still satisfy (C2), and the partial products $G(U, s)$ agree on
 that half-plane. With these parameters the local factors below $U$ have exactly the shape assumed in (3.5.2)–(3.5.4). This gives (3.5.1)
-([the sum of the inverse first coefficients](sum-of-inverse-first-coefficients.md)), (3.5.2) ([the partial Euler product at $1$](partial-euler-product-at-one.md)), (3.5.3)
+([the sum of the inverse first coefficients](sum-of-inverse-first-coefficients.md)), (3.5.2) ([Oesterlé's (3.5.2)](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/norm-partial-euler-one-ge.md), applied with $P = P_U(d)$, the primes of $P(d)$ below $U$), (3.5.3)
 ([its logarithmic derivative at $1$](logarithmic-derivative-at-one.md)) and (3.5.4) ([the partial Euler product on the path $\Delta$](partial-euler-product-on-the-path.md)). Then (3.5.5)
 follows from [Oesterlé's bound for $J(U^*)$](../bound-for-j-u-star.md) and (3.5.1) ([the upper bound for $J(U^*)$](upper-bound-for-j-u-star.md)), and
 (3.5.6) from [(3.2.1)–(3.2.2)](../residue-evaluation-of-j-proof/residue-evaluation-of-j.md) and (3.5.2)–(3.5.4)
@@ -80,7 +80,7 @@ $h$ once $d \ge e^{\lambda h}$ with $\lambda$ large ([uniform estimates](uniform
 - [The local Euler factors at inert and ramified primes](local-euler-factors-at-inert-and-ramified-primes.md)
 - [The split primes below Oesterlé's parameter $U$](../split-primes-below-parameter.md), for the primes below $U$
 - [The sum of the inverse first coefficients](sum-of-inverse-first-coefficients.md), for (3.5.1)
-- [The partial Euler product at $1$](partial-euler-product-at-one.md), for (3.5.2)
+- [Oesterlé's (3.5.2)](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/norm-partial-euler-one-ge.md), for (3.5.2), applied with $P = P_U(d)$
 - [The logarithmic derivative at $1$ of the partial Euler product](logarithmic-derivative-at-one.md), for (3.5.3)
 - [The partial Euler product on the path $\Delta$](partial-euler-product-on-the-path.md), for (3.5.4)
 - [The upper bound for $J(U^*)$](upper-bound-for-j-u-star.md), for (3.5.5)

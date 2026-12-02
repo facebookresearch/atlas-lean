@@ -1,8 +1,10 @@
 # The lower bound for $J(U)$
 
 Let the data, $\Delta$, $c_1$, $c_2$, $c_3$ and $J(U)$ be as in
-[the evaluation of $J(U)$ by the residue theorem](../residue-evaluation-of-j-proof/residue-evaluation-of-j.md), let $-d$, $h$, $U$, $V$ and $P_U(d)$ be as in
-[the partial Euler product at $1$](partial-euler-product-at-one.md), and suppose the hypotheses there and in
+[the evaluation of $J(U)$ by the residue theorem](../residue-evaluation-of-j-proof/residue-evaluation-of-j.md), let $-d$ be a fundamental discriminant with
+$d > 4$, $h = h(-d)$, $U$ [Oesterlé's parameter](../split-primes-below-parameter.md), $V = (d/4)^{1/h}$, $P(d)$ the set of primes dividing $d$ other than the
+largest one and $P_U(d) = \{p \in P(d) : p < U\}$, and suppose the hypotheses of [Oesterlé's (3.5.2)](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/norm-partial-euler-one-ge.md),
+with $P = P_U(d)$, the primes of $P(d)$ below $U$, and those of
 [its logarithmic derivative at $1$](logarithmic-derivative-at-one.md) and [the partial Euler product on $\Delta$](partial-euler-product-on-the-path.md).
 
 **Lemma.** $|J(U)| \ge |c_1| \alpha_6 \log d \prod_{p \in P_U(d)} |G_p(1)|$, with
@@ -17,12 +19,13 @@ $|z| \ge \operatorname{Re} z$; bound $|J_1(U)|$ by (3.2.2) and then use (3.5.2)�
 ## Depends on
 
 - [Evaluation of $J(U)$ by the residue theorem](../residue-evaluation-of-j-proof/residue-evaluation-of-j.md), for $c_1$, $c_2$, $c_3$ and $J(U)$
-- [The partial Euler product at $1$](partial-euler-product-at-one.md), for $\alpha_2$ and $P_U(d)$
+- [Split primes below Oesterlé's parameter $U$](../split-primes-below-parameter.md), for $U$
+- [Oesterlé's (3.5.2)](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/norm-partial-euler-one-ge.md), for $\alpha_2$, with $P = P_U(d)$
 
 ## Proof depends on
 
 - [Evaluation of $J(U)$ by the residue theorem](../residue-evaluation-of-j-proof/residue-evaluation-of-j.md), for (3.2.1)–(3.2.2)
-- [The partial Euler product at $1$](partial-euler-product-at-one.md)
+- [Oesterlé's (3.5.2)](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/norm-partial-euler-one-ge.md), applied with $P = P_U(d)$
 - [The logarithmic derivative at $1$ of the partial Euler product](logarithmic-derivative-at-one.md)
 - [The partial Euler product on the path $\Delta$](partial-euler-product-on-the-path.md)
 
