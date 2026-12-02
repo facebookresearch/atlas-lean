@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.Group.Conj
+public import Mathlib.Algebra.Group.Even
 public import Mathlib.Algebra.Order.Monoid.Unbundled.Defs
 public import Mathlib.SetTheory.Cardinal.Finite
 import Mathlib.Algebra.BigOperators.Finsupp.Basic
@@ -41,6 +42,19 @@ and `MulRightMono` (`a ≤ b` implies `c * a ≤ c * b` and `a * c ≤ b * c`). 
 order" is an order-preserving (strictly monotone, hence injective) homomorphism. "Only 3 classes" is
 exactly 3: a nontrivial ordered group has at least the three classes `{1}`, the positive class and
 the negative class.
+
+For Problem 5.4, the same witness supplies two positive elements, a dilation and its square, that
+cannot be made conjugate by any strictly monotone homomorphism into a linearly ordered group
+with a two-sided invariant order. Such a conjugacy would give the dilation a square root.
+
+## References
+
+* E. I. Khukhro and V. D. Mazurov (eds.), *Unsolved Problems in Group Theory: The Kourovka
+  Notebook*, 21st issue (2026), Archive of Solved Problems, Problems 5.4 (V. V. Bludov) and
+  11.68 (B. Neumann). https://arxiv.org/html/1401.0300v49#p1589
+* V. V. Bludov, *Completion of Linearly Ordered Groups*, Algebra and Logic 44 (2005), no. 6,
+  370–380. The square-root obstruction is the method of Lemma 3.1; Corollary 3.7 (p. 379) obtains
+  nonconjugacy from the obstruction. https://doi.org/10.1007/s10469-005-0036-6
 -/
 
 namespace MathlibExt.GroupTheory.OrderedGroupThreeClassesEmbeddingKourovka11Problem68Wanted
@@ -423,27 +437,9 @@ private lemma half_action (s x : H) {n : ℕ} (hn : n ≠ 0)
     rw [show MulAut.conj s (e x) = x ^ (n * n) from h, map_pow, pow_mul] at h₁
     exact (h₁.asymm h₂).elim
 
-end Overgroup
-
-/--
-**Not every fully ordered group embeds in one with three conjugacy classes.** There is a fully
-ordered group $G$ such that for every fully ordered group $H$ with exactly three conjugacy
-classes, no homomorphism $G \to H$ is strictly increasing. Here a fully ordered group is a group
-with a linear order $\le$ such that $a \le b$ implies $ca \le cb$ and $ac \le bc$ for all $a$, $b$,
-$c$. That is, the answer to Kourovka Problem 11.68 is negative.
-
-The Kourovka Archive records the answer "No, not every", given by Bludov.
-
-Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The
-Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 11.68
-(B. Neumann); resolution: V. V. Bludov, Algebra and Logic 44, no. 6 (2005), 370-380, Kourovka
-Archive, Problem 11.68: "No, not every", https://arxiv.org/abs/1401.0300v49.
--/
-public theorem orderedEmbedsInThreeClasses_refuted : ¬ orderedEmbedsInThreeClasses := by
-  intro embeds
-  obtain ⟨H, _, _, _, _, hc, f, hf⟩ := embeds Witness
-  have hd : (1 : Witness) < dil := witness_lt.mpr (.inl (aff_lt.mpr (.inl (by decide))))
-  obtain ⟨s, hs⟩ := root_of_positive (f dil) (by simpa using hf hd) hc
+private lemma no_square_eq_dil (f : Witness →* H) (hf : Function.Injective f) (s : H) :
+    s ^ 2 ≠ f dil := by
+  intro hs
   let e := MulAut.conj s
   have half (x : Witness) {n : ℕ} (hn : n ≠ 0) (hx : MulAut.conj dil x = x ^ (n * n)) :
       e (f x) = (f x) ^ n := by
@@ -465,10 +461,81 @@ public theorem orderedEmbedsInThreeClasses_refuted : ¬ orderedEmbedsInThreeClas
         simp [MulAut.conj_apply]
   -- Conjugation takes the noncommuting pair at 0 and 1 to the commuting pair at 0 and 2.
   apply gen_noncommute
-  apply hf.injective
+  apply hf
   apply e.injective
   simpa only [map_mul, h₀, h₁] using congrArg f gen_commute.eq
+
+end Overgroup
+
+/-- **A positive element with no square root in any bi-ordered overgroup.** There is a group `G`
+with a two-sided invariant linear order and an element `d > 1` whose image under any injective
+homomorphism into another group with a two-sided invariant linear order is not a square. -/
+public theorem _root_.MathlibExt.GroupTheory.exists_positive_not_isSquare_in_ordered_extension :
+    ∃ (G : Type) (_ : Group G) (_ : LinearOrder G) (_ : MulLeftMono G) (_ : MulRightMono G)
+      (d : G), 1 < d ∧ ∀ (H : Type) [Group H] [LinearOrder H] [MulLeftMono H] [MulRightMono H]
+        (f : G →* H), Function.Injective f → ¬ IsSquare (f d) := by
+  refine ⟨Witness, inferInstance, inferInstance, inferInstance, inferInstance, dil, ?_, ?_⟩
+  · exact witness_lt.mpr (.inl (aff_lt.mpr (.inl (by decide))))
+  · intro H _ _ _ _ f hf hsq
+    obtain ⟨s, hs⟩ := hsq.exists_sq
+    exact no_square_eq_dil f hf s hs.symm
+
+/--
+**Not every fully ordered group embeds in one with three conjugacy classes.** There is a fully
+ordered group $G$ such that for every fully ordered group $H$ with exactly three conjugacy
+classes, no homomorphism $G \to H$ is strictly increasing. Here a fully ordered group is a group
+with a linear order $\le$ such that $a \le b$ implies $ca \le cb$ and $ac \le bc$ for all $a$, $b$,
+$c$. That is, the answer to Kourovka Problem 11.68 is negative.
+
+The Kourovka Archive records the answer "No, not every", given by Bludov.
+
+Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The
+Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 11.68
+(B. Neumann); resolution: V. V. Bludov, Algebra and Logic 44, no. 6 (2005), 370-380, Kourovka
+Archive, Problem 11.68: "No, not every", https://arxiv.org/abs/1401.0300v49.
+-/
+public theorem orderedEmbedsInThreeClasses_refuted : ¬ orderedEmbedsInThreeClasses := by
+  intro embeds
+  obtain ⟨G, _, _, _, _, d, hd, hroot⟩ :=
+    MathlibExt.GroupTheory.exists_positive_not_isSquare_in_ordered_extension
+  obtain ⟨H, _, _, _, _, hc, f, hf⟩ := embeds G
+  obtain ⟨s, hs⟩ := root_of_positive (f d) (by simpa using hf hd) hc
+  exact hroot H f hf.injective (hs ▸ IsSquare.sq s)
 
 end
 
 end MathlibExt.GroupTheory.OrderedGroupThreeClassesEmbeddingKourovka11Problem68Wanted
+
+namespace MathlibExt.GroupTheory.OrderedGroupConjugatingEmbeddingKourovka5Problem4Wanted
+
+/-- Kourovka 5.4 (V. V. Bludov): for positive elements `g`, `h` of a linearly ordered group `G`
+(a group with a total order invariant under left and right multiplication), `G` embeds in a
+linearly ordered group in which the images of `g` and `h` are conjugate (an injective, strictly
+monotone homomorphism). -/
+@[expose] public def positiveElementsConjugateInExtension : Prop :=
+  ∀ (G : Type) [Group G] [LinearOrder G] [MulLeftMono G] [MulRightMono G] (g h : G),
+    1 < g → 1 < h → ∃ (H : Type) (_ : Group H) (_ : LinearOrder H) (_ : MulLeftMono H)
+      (_ : MulRightMono H) (f : G →* H), StrictMono f ∧ IsConj (f g) (f h)
+
+/-- **Positive elements that are conjugate in no ordered extension.** Some linearly ordered group
+has positive elements `g`, `h` whose images under any strictly monotone homomorphism into a
+linearly ordered group are not conjugate. Both orders are invariant under multiplication on both
+sides. Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The
+Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 5.4
+(V. V. Bludov); resolution: V. V. Bludov, Completion of Linearly Ordered Groups, Algebra and Logic
+44 (2005), 370-380, https://doi.org/10.1007/s10469-005-0036-6.
+-/
+public theorem positiveElementsConjugateInExtension_refuted :
+    ¬ positiveElementsConjugateInExtension := by
+  intro embeds
+  obtain ⟨G, _, _, _, _, d, hd, hroot⟩ :=
+    MathlibExt.GroupTheory.exists_positive_not_isSquare_in_ordered_extension
+  obtain ⟨H, _, _, _, _, f, hf, hconj⟩ :=
+    embeds G (d ^ 2) d (one_lt_pow' hd (by decide)) hd
+  obtain ⟨s, hs⟩ := isConj_iff.mp hconj
+  have hsq : (MulAut.conj s (f d)) ^ 2 = f d := calc
+    _ = MulAut.conj s (f (d ^ 2)) := by rw [map_pow, map_pow]
+    _ = f d := hs
+  exact hroot H f hf.injective (hsq ▸ IsSquare.sq _)
+
+end MathlibExt.GroupTheory.OrderedGroupConjugatingEmbeddingKourovka5Problem4Wanted
