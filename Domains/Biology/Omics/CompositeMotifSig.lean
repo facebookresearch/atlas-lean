@@ -74,8 +74,9 @@ variable {Ω ι : Type*} {mΩ : MeasurableSpace Ω}
 occurrence count of the word `i`, and let `k i` be the observed count of `i`. A composite motif
 is a finite set `M` of words, its instantiations, with count `X_M = ∑_{i ∈ M} X i`. With
 `k = ∑_{i ∈ M} k i`, the Sig score of `M` is `Sig(M) = -log P(X_M ≥ k)`, where `P(·)` is the
-real value of the measure (`Measure.real`). A single word `m` is scored as the one-word motif
-`{m}`.
+real value of the measure (`Measure.real`) and `log` is the real logarithm, with Lean's convention
+`log 0 = 0`, so the score is `0` when `P(X_M ≥ k) = 0` (where mathematically `-log 0 = +∞`). A
+single word `m` is scored as the one-word motif `{m}`.
 
 Source: J. M. Carlson, A. Chakravarty, R. S. Khetani and R. H. Gross, "Bounded search for de
 novo identification of degenerate cis-regulatory elements", BMC Bioinformatics 7 (2006), 254,
