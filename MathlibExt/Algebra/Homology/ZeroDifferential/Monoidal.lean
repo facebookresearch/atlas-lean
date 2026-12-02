@@ -140,8 +140,12 @@ theorem ofGradedFunctor_mu_f (X Y : GradedObject I V) (i : I) :
   letI instFromGradedMono : E.inverse.Monoidal := E.inverseMonoidal
   letI instEquivalenceMono : E.IsMonoidal := by infer_instance
   have hc (Z : GradedObject I V) : E.counitIso.hom.app Z = 𝟙 Z := by rfl
+  have hId : (𝟙 X ⊗ₘ 𝟙 Y : X ⊗ Y ⟶ X ⊗ Y) = 𝟙 (X ⊗ Y) := by
+    exact GradedObject.Monoidal.id_tensorHom_id X Y
   have hμ := E.functor_map_μ_inverse_comp_counitIso_hom_app_tensor X Y
-  simp only [hc, MonoidalCategory.id_tensorHom_id, Category.comp_id] at hμ
+  simp only [hc] at hμ
+  rw [hId] at hμ
+  simp only [Category.comp_id] at hμ
   have hμi := congrArg
     (fun f : E.functor.obj (E.inverse.obj X ⊗ E.inverse.obj Y) ⟶ X ⊗ Y => f i) hμ
   dsimp only [E] at hμi
@@ -162,8 +166,10 @@ theorem ofGradedFunctor_delta_f (X Y : GradedObject I V) (i : I) :
     (fun f : F.obj X ⊗ F.obj Y ⟶ F.obj X ⊗ F.obj Y => f.f i)
     (Functor.Monoidal.μ_δ F X Y)
   dsimp only [F] at h
-  simpa only [HomologicalComplex.comp_f, HomologicalComplex.id_f,
-    ofGradedFunctor_mu_f, Category.id_comp] using h
+  change (Functor.LaxMonoidal.μ (ofGradedFunctor V c) X Y).f i ≫
+    (Functor.OplaxMonoidal.δ (ofGradedFunctor V c) X Y).f i = 𝟙 ((X ⊗ Y) i) at h
+  rw [ofGradedFunctor_mu_f] at h
+  exact (Category.id_comp _).symm.trans h
 
 /-- Transport a monoid in I-graded objects to a monoid in zero-differential complexes
 of shape c. This is the native mapMon of the raw strong monoidal reconstruction; it

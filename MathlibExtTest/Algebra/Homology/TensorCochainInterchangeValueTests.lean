@@ -29,11 +29,11 @@ open scoped TensorProduct
 
 namespace TensorCochainInterchangeValueTests
 
-private abbrev qRing : Ring ℚ := (inferInstanceAs (CommRing ℚ)).toRing
+private abbrev qRing : Ring ℚ := (inferInstance : CommRing ℚ).toRing
 private abbrev qCommSemiring : CommSemiring ℚ :=
-  (inferInstanceAs (CommRing ℚ)).toCommSemiring
+  (inferInstance : CommRing ℚ).toCommSemiring
 private abbrev qSemiring : Semiring ℚ :=
-  (inferInstanceAs (CommRing ℚ)).toCommSemiring.toSemiring
+  (inferInstance : CommRing ℚ).toCommSemiring.toSemiring
 attribute [local instance] qRing qCommSemiring qSemiring
 
 private abbrev V := ModuleCat.of ℚ ℚ
