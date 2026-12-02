@@ -18,9 +18,9 @@ import Mathlib.Tactic.LinearCombination
 # The r-Fibonacci polynomials and their partial sums
 
 This file defines the r-Fibonacci polynomials by their initial values and recurrence, identifies
-the case `r = 1`, `x = y = 1` with the Fibonacci numbers, and gives closed forms for the first
-`n` terms and their alternating sum over a field for `r ≥ 1`, provided the respective denominators
-`1 - x - y` and `1 + x + (-1)^r * y` are nonzero.
+the case `r = 1`, `x = y = 1` with the Fibonacci numbers, and gives closed forms for the sum of
+the first `n` terms and for their alternating sum over a field for `r ≥ 1`, provided the respective
+denominators `1 - x - y` and `1 + x + (-1)^r * y` are nonzero.
 
 ## References
 
