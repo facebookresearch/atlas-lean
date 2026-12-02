@@ -27,6 +27,7 @@ public import MathlibExt.Combinatorics.BridgeTorchStar
 public import MathlibExt.Combinatorics.BridgeTorchThreeInitialValues
 public import MathlibExt.Combinatorics.BridgeTorchThreeUpperBound
 public import MathlibExt.Combinatorics.BridgeTorchTwo
+public import MathlibExt.Combinatorics.RefinedBridgeScheduleLowerBound
 public import MathlibExt.Combinatorics.BridgeTorchWeights
 public import MathlibExt.Combinatorics.BridgeTorchGeneralizationsIsAdmissibleBagForwardCrossingsOfSingleReturns
 public import MathlibExt.Combinatorics.BridgeTorchAdmissibleBagLowerBound
@@ -110,24 +111,6 @@ Proposition 6 (`jis-2026-26.5.6-prop-6`). -/
 public theorem_wanted bridgeTime_two_least_trips_of_fastest (n : ℕ) (hn : 1 ≤ n) :
     IsLeast {a | ∃ σ, IsBridgeSchedule 2 n σ ∧ scheduleCost σ = bridgeTime 2 n ∧
         σ.countP (fun A => decide (1 ∈ A)) = a} (2 * ((n + 1) / 2) - 1)
-
-/-- **Lower bound for capacity-two schedules.** Let $n \ge 3$ and let $T(n)$ be the optimal
-crossing time of the $n$ people $1, \dots, n$ (person $i$ crossing in time $i$) on a bridge of
-capacity $2$. Let $\sigma$ be a bridge schedule of capacity $2$ for these people in which person
-$1$ takes part in exactly $a$ forward moves, exactly $m$ returns carry two people and exactly $s$
-forward moves carry one person. Then the total cost of $\sigma$ is at least
-$T(n) + \lceil n/2 \rceil - a + 4m + 3s$.
-
-Source: Thang Pang Ern and Gerard Sayson, *Some Generalizations of the Bridge
-and Torch Problem*, Journal of Integer Sequences 29 (2026), Article 26.5.6,
-Lemma 7 (`jis-2026-26.5.6-lem-7`). -/
-public theorem_wanted scheduleCost_two_lower_bound (n : ℕ) (hn : 3 ≤ n) (σ : List (Finset ℕ))
-    (hσ : IsBridgeSchedule 2 n σ) :
-    (bridgeTime 2 n : ℤ) + ((n + 1) / 2 : ℕ) -
-        ((forwardCrossings σ).countP fun A => decide (1 ∈ A) : ℕ) +
-        4 * ((returnCrossings σ).countP fun A => decide (A.card = 2) : ℕ) +
-        3 * ((forwardCrossings σ).countP fun A => decide (A.card = 1) : ℕ) ≤
-      scheduleCost σ
 
 /-- **Optimal capacity-3 schedules with fastest single returns.** Let $n \ge 1$ and consider the
 people $1, \dots, n$, person $i$ having crossing time $i$, on a bridge of capacity $3$ with one
