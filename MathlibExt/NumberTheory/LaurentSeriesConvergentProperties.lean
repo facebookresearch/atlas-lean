@@ -182,8 +182,8 @@ public theorem denominator_step (hα : LaurentIsIrrational α) (n : ℕ) :
         ← order_eq_orderTop_of_ne_zero hprev, WithTop.coe_lt_coe, hmul]
       omega
     have hadd := orderTop_add_eq_left hlt'
-    have hnz : Q (n + 3) ≠ 0 := orderTop_ne_top.mp (hadd.trans_ne hlt'.ne_top)
     rw [← (laurentConv_succ_succ α (n + 1)).2] at hadd
+    have hnz : Q (n + 3) ≠ 0 := orderTop_ne_top.mp (hadd.trans_ne hlt'.ne_top)
     rw [← order_eq_orderTop_of_ne_zero hnz,
       ← order_eq_orderTop_of_ne_zero (mul_ne_zero hb' hq), WithTop.coe_eq_coe] at hadd
     rw [hmul] at hadd
