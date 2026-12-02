@@ -361,8 +361,12 @@ private theorem fixedTilingCount_add {G T : Type*} [AddCommGroup G] [Fintype G] 
       Fintype.card_congr e
     _ = _ := by rw [Fintype.card_fun, hcard]
 
-/-- Group shifts in a cyclic coordinate by their additive orders. -/
-private theorem sum_by_order (n : ℕ) [NeZero n] (f : ℕ → ℕ) :
+end rectangularTorus_identity
+
+/-- **Summing over a cyclic coordinate by additive order.** For `n > 0` and a natural-valued
+function of the order, the sum over `ZMod n` is the divisor sum with multiplicity `d.totient`
+for each positive divisor `d` of `n`. -/
+public theorem sum_zmod_addOrderOf (n : ℕ) [NeZero n] (f : ℕ → ℕ) :
     ∑ a : ZMod n, f (addOrderOf a) = ∑ d ∈ n.divisors, Nat.totient d * f d := by
   classical
   have hmem (a : ZMod n) : addOrderOf a ∈ n.divisors :=
@@ -372,8 +376,6 @@ private theorem sum_by_order (n : ℕ) [NeZero n] (f : ℕ → ℕ) :
   intro d hd
   rw [Finset.sum_const, smul_eq_mul, IsAddCyclic.card_addOrderOf_eq_totient]
   simpa using (Nat.mem_divisors.mp hd).1
-
-end rectangularTorus_identity
 
 /-- **Cylinder fixed-tiling count for the identity.** Let $T$ be a finite set of tile designs,
 let $n, m \ge 1$, and let $\sigma$ be a permutation of $T$ with $\sigma^1 = 1$, that is, the
@@ -401,7 +403,7 @@ public theorem cylinder_identity {T : Type*} [Fintype T] [DecidableEq T]
         simp only [id_eq, Prod.mk_add_mk, add_zero]
       rw [hshift, rectangularTorus_identity.fixedTilingCount_add, Fintype.card_prod, ZMod.card,
         ZMod.card, Prod.addOrderOf_mk, addOrderOf_zero, Nat.lcm_one_right]
-    _ = _ := rectangularTorus_identity.sum_by_order n (fun d => Fintype.card T ^ (n * m / d))
+    _ = _ := sum_zmod_addOrderOf n (fun d => Fintype.card T ^ (n * m / d))
 
 /-- **Torus fixed-tiling sum for the identity.** Let $n$ and $m$ be positive integers, let $T$ be
 a finite set of tiles and let $\sigma$ be a permutation of $T$ with $\sigma^1 = 1$, that is, the
@@ -431,8 +433,8 @@ public theorem rectangularTorus_identity {T : Type*} [Fintype T] [DecidableEq T]
       rw [rectangularTorus_identity.fixedTilingCount_add, Fintype.card_prod, ZMod.card, ZMod.card,
         Prod.addOrderOf_mk, Nat.mul_comm n m, Nat.lcm_comm]
     _ = ∑ c ∈ m.divisors, c.totient * (∑ d ∈ n.divisors, d.totient * count c d) := by
-      simp_rw [rectangularTorus_identity.sum_by_order n (count _)]
-      exact rectangularTorus_identity.sum_by_order m
+      simp_rw [sum_zmod_addOrderOf n (count _)]
+      exact sum_zmod_addOrderOf m
         (fun c => ∑ d ∈ n.divisors, d.totient * count c d)
     _ = _ := by simp only [Finset.mul_sum, mul_assoc, count]
 

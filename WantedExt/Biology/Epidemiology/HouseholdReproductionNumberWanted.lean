@@ -52,12 +52,9 @@ public import Mathlib.Data.Matrix.Mul
 namespace WantedExt.Biology.Epidemiology.HouseholdReproductionNumberWanted
 
 open Filter Topology MeasureTheory ProbabilityTheory MathlibExt.Probability
+open Domains.Biology.Epidemiology.HouseholdReproductionNumber
 
 variable {nH : ℕ}
-
-/-- The spectral radius of `A_{n_H}`, as a real number. -/
-noncomputable def spectralRadiusReal (A : Matrix (Fin nH) (Fin nH) ℝ) : ℝ :=
-  (spectralRadius ℂ (A.map (algebraMap ℝ ℂ))).toReal
 
 /-- The household reproduction number `R* = μ_G ∑_i μ_i`: the mean number of households
 infected by the cases of one household. -/
@@ -74,18 +71,6 @@ theorem_wanted tendsto_expectedCases_rpow (hnH : 0 < nH) (μG : ℝ) (μ : Fin n
     (hμG : 0 < μG) (hμ0 : μ ⟨0, hnH⟩ = 1) (hμ : ∀ i, 0 ≤ μ i) :
     Tendsto (fun n : ℕ => expectedCases μG μ n ^ ((1 : ℝ) / n)) atTop
       (𝓝 (spectralRadiusReal (householdMatrix μG μ)))
-
-/-- **`R₀` as the root of the characteristic equation** (Pellis, Ball and Trapman 2012,
-Corollary 1). Let `n_H ≥ 1`, `μ_G > 0`, `μ_0 = 1` and `μ_i ≥ 0` for all `i`. Then
-`∑_{i < n_H} μ_G μ_i / λ^(i+1) = 1` has exactly one positive solution `λ`, and every positive
-solution equals the spectral radius `ρ(A_{n_H})`.
-
-Source: Pellis, Ball and Trapman (2012), Corollary 1, Eq. (3.3). -/
-theorem_wanted existsUnique_root_eq_spectralRadius (hnH : 0 < nH) (μG : ℝ) (μ : Fin nH → ℝ)
-    (hμG : 0 < μG) (hμ0 : μ ⟨0, hnH⟩ = 1) (hμ : ∀ i, 0 ≤ μ i) :
-    (∃! lam : ℝ, 0 < lam ∧ ∑ i, μG * μ i / lam ^ ((i : ℕ) + 1) = 1) ∧
-      ∀ lam : ℝ, 0 < lam → ∑ i, μG * μ i / lam ^ ((i : ℕ) + 1) = 1 →
-        lam = spectralRadiusReal (householdMatrix μG μ)
 
 /-- **`R₀` and `R*` have the same threshold** (Pellis, Ball and Trapman 2012, Section 2.3).
 Let `n_H ≥ 1`, `μ_G > 0`, `μ_0 = 1` and `μ_i ≥ 0` for all `i`. Then
