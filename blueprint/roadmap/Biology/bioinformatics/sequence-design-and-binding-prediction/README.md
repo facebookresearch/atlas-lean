@@ -9,5 +9,6 @@ Models that score, predict or select biological sequences for experiments and va
 - [Batch optimization for array dna synthesis](batch-optimization-for-array-dna-synthesis/README.md)
 - [$\ell$-gram profile vectors for DNA storage](gram-profile-vectors-for-dna-storage/README.md)
 - [Sequence and structure models](sequence-and-structure-models/README.md)
+- [Dead-end elimination for protein design](dead-end-elimination-for-protein-design/README.md)
 - [Generic string kernel for peptides](generic-string-kernel-for-peptides/README.md)
 - [Multi-target RNA sequence design](multi-target-rna-sequence-design/README.md)

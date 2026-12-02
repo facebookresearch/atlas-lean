@@ -9,4 +9,8 @@ Population models of cells in tissue and disease: bone-cell dynamics, CAR T-cell
 - [CAR T-cell dynamics in a lymphoma lymph node](car-t-cell-dynamics-in-a-lymphoma-lymph-node/README.md)
 - [Periodic scalar models of tumour immunotherapy](periodic-scalar-models-of-tumour-immunotherapy/README.md)
 - [Stochastic multistage cell lineage models](stochastic-multistage-cell-lineage-models/README.md)
+- [Oncolytic virotherapy with innate immunity](oncolytic-virotherapy-with-innate-immunity/README.md)
+- [Oncolytic virus tumour specificity](oncolytic-virus-tumour-specificity/README.md)
+- [Ratio-dependent oncolytic virotherapy model](ratio-dependent-oncolytic-virotherapy-model/README.md)
+- [Phenotypic equilibrium in multitype cell populations](phenotypic-equilibrium-in-multitype-cell-populations/README.md)
 - [Multidrug resistance with immune response](multidrug-resistance-with-immune-response/README.md)
