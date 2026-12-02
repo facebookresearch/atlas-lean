@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GameTheory/SnortRookGraph.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "40846134adabb7038ef4955c55e05e3d382f37614d64b8ca308ccc8598101cdc", "rationale": "Move the Formal-Math-derived rook-graph Snort statement and docstring from WantedExt/GraphTheory/SnortOppositionsWanted.lean unchanged and prove Theorem 11 using coordinate reversal."}
-  ]
-}
