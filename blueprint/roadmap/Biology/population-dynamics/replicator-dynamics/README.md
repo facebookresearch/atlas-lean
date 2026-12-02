@@ -1,4 +1,7 @@
 # Replicator dynamics
+- [Collective-level heredity in nested populations](collective-level-heredity-in-nested-populations/README.md)
+- [PDE models of multilevel selection](pde-models-of-multilevel-selection/README.md)
+- [Robustness of weak-selection rankings](robustness-of-weak-selection-rankings/README.md)
 
 ## The replicator equation
 
