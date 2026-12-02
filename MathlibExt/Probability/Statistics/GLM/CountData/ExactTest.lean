@@ -310,10 +310,10 @@ theorem measureReal_add_eq_inter_eq (hs : 0 < s₁ + s₂) (hX : HasLaw X Po(s�
       Nat.choose_eq_zero_of_lt hk]
     simp
 
-/-- **Binomial conditioning.** Under the hypotheses of `measureReal_add_eq_inter_eq`, given a
-total `X + Y = n` of positive probability, the condition-1 count is binomial:
-`P(X = k | X + Y = n) = Bin(n, s₁ / (s₁ + s₂)){k}`. The law does not depend on the nuisance rate
-`r`.
+/-- **Binomial conditioning.** Under the hypotheses of `measureReal_add_eq_inter_eq`, with `X`
+and `Y` measurable, given a total `X + Y = n` of positive probability, the condition-1 count is
+binomial: `P(X = k | X + Y = n) = Bin(n, s₁ / (s₁ + s₂)){k}`. The law does not depend on the
+nuisance rate `r`.
 
 For `r > 0` this is `ProbabilityTheory.cond_measureReal_eq_binomial`
 (`MathlibExt.Probability.Distributions.Multinomial`) at rates `s₁ r, s₂ r`, after
@@ -349,8 +349,9 @@ theorem measure_add_eq_ne_zero (hs : 0 < s₁ + s₂) (hr : 0 < r) (hX : HasLaw 
   rw [← h2] at hpos
   exact fun h0 => hpos.ne' (by simp [measureReal_def, h0])
 
-/-- **Binomial conditioning, as a law.** Given a total `X + Y = n` of positive probability, the
-condition-1 count has law `Bin(n, s₁ / (s₁ + s₂))` under the conditional measure. The
+/-- **Binomial conditioning, as a law.** Under the hypotheses of
+`cond_measureReal_eq_binomial_libraryFraction`, given a total `X + Y = n` of positive probability,
+the condition-1 count has law `Bin(n, s₁ / (s₁ + s₂))` under the conditional measure. The
 `libraryFraction` and zero-rate form of `ProbabilityTheory.hasLaw_cond_binomial`; see
 `cond_measureReal_eq_binomial_libraryFraction`. -/
 theorem hasLaw_cond_binomial_libraryFraction (hs : 0 < s₁ + s₂) (hXm : Measurable X)
@@ -388,10 +389,11 @@ theorem measurable_countExactPValue (hXm : Measurable X) (hYm : Measurable Y) :
     Measurable (countExactPValue s₁ s₂ X Y) :=
   (measurable_of_countable (countExactTail s₁ s₂)).comp (hXm.prodMk hYm)
 
-/-- **Conditional validity of the exact test.** Under equal rates `r ≥ 0` in the two conditions,
-the fixed-total upper-tail p-value is valid conditionally on every total `X + Y = n` of positive
-probability, whatever the nuisance rate `r`. For `r > 0` every total qualifies
-(`measure_add_eq_ne_zero`). -/
+/-- **Conditional validity of the exact test.** Let `X ~ Po(s₁ r)` and `Y ~ Po(s₂ r)` be
+measurable, independent counts, with `s₁ + s₂ > 0` and equal rates `r ≥ 0` in the two
+conditions. Then the fixed-total upper-tail p-value is valid conditionally on every total
+`X + Y = n` of positive probability, whatever the nuisance rate `r`. For `r > 0` every total
+qualifies (`measure_add_eq_ne_zero`). -/
 theorem isValidPValue_countExact_cond (hs : 0 < s₁ + s₂) (hXm : Measurable X)
     (hYm : Measurable Y) (hX : HasLaw X Po(s₁ * r) μ) (hY : HasLaw Y Po(s₂ * r) μ)
     (hXY : IndepFun X Y μ) {n : ℕ} (hn : μ {ω | X ω + Y ω = n} ≠ 0) :
@@ -401,14 +403,13 @@ theorem isValidPValue_countExact_cond (hs : 0 < s₁ + s₂) (hXm : Measurable X
     (hasLaw_cond_binomial_libraryFraction hs hXm hYm hX hY hXY hn)
 
 /-- **Validity of the exact conditional Poisson test.** Let `X ~ Po(s₁ r)` and `Y ~ Po(s₂ r)` be
-independent counts of one gene in two conditions with library sizes `s₁, s₂` (`s₁ + s₂ > 0`) and
-a common rate `r ≥ 0` (the null hypothesis of equal expression). Then the exact p-value
-`countExactPValue s₁ s₂ X Y` is valid: `P(p ≤ t) ≤ t` for every `t ∈ [0, 1]`, whatever `r`
-(including `r = 0`, a gene that is never expressed).
+measurable, independent counts of one gene in two conditions with library sizes `s₁, s₂`
+(`s₁ + s₂ > 0`) and a common rate `r ≥ 0` (the null hypothesis of equal expression). Then the
+exact p-value `countExactPValue s₁ s₂ X Y` is valid: `P(p ≤ t) ≤ t` for every `t ∈ [0, 1]`,
+whatever `r` (including `r = 0`, a gene that is never expressed).
 
-The proof averages the conditional guarantee over the total `X + Y`. This is a statement about
-the Poisson null only: under negative-binomial overdispersion the conditional law of `X` given
-`X + Y` is no longer binomial and no calibration is asserted.
+This is a statement about the Poisson null only; no calibration is asserted under
+negative-binomial overdispersion.
 
 Source: Przyborowski–Wileński (1940); Lehmann–Romano (2005), §4.5 and Lemma 3.3.1. -/
 theorem isValidPValue_countExactPValue [IsProbabilityMeasure μ] (hs : 0 < s₁ + s₂)
@@ -453,11 +454,11 @@ open MultipleTesting
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {m : ℕ} {s₁ s₂ : ℝ≥0}
 
 /-- **Exact tests of many genes under arbitrary dependence (Benjamini–Yekutieli).** Test `m`
-genes with counts `X g` (condition 1, library size `s₁`) and `Y g` (condition 2, library size
-`s₂`) by their exact conditional p-values. If each truly null gene `g ∈ H0` has independent
-Poisson counts with a common rate `r g` in both conditions, then BH at level `q / H_m` has false
-discovery rate at most `q |H0| / m`, however the genes depend on each other. Nothing is assumed
-about the non-null genes beyond measurability. -/
+genes with measurable counts `X g` (condition 1, library size `s₁`) and `Y g` (condition 2,
+library size `s₂`, with `s₁ + s₂ > 0`) by their exact conditional p-values. If each truly null
+gene `g ∈ H0` has independent Poisson counts with a common rate `r g` in both conditions, then BH
+at level `q / H_m`, for `0 ≤ q ≤ 1`, has false discovery rate at most `q |H0| / m`, however the
+genes depend on each other. Nothing is assumed about the non-null genes beyond measurability. -/
 theorem integral_fdp_bhRejections_countExact_le_of_arbitrary_dependence [IsProbabilityMeasure μ]
     (hs : 0 < s₁ + s₂) (X Y : Fin m → Ω → ℕ) (hXm : ∀ g, Measurable (X g))
     (hYm : ∀ g, Measurable (Y g)) (H0 : Finset (Fin m)) (r : Fin m → ℝ≥0)
