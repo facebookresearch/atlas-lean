@@ -1197,12 +1197,6 @@ theorem rMatrix_mul_companionQ_pow (p : ℕ) (hp : 2 ≤ p)
   | succ n ih =>
     rw [pow_succ, ← Matrix.mul_assoc, ih, rMatrix_mul_companionQ p hp H hH, Nat.add_assoc]
 
-end MathlibExt.NumberTheory.LeonardoPWanted
-
-namespace MathlibExt.NumberTheory.LeonardoPCompanionQPowApply
-
-open MathlibExt.NumberTheory.LeonardoPWanted
-
 /-- **Recurrence for the sequence $B_p$.** For natural numbers $p \ge 2$ and $n \ge 1$, the
 auxiliary sequence $B_p$ satisfies $B_p(n) = B_p(n-1) + B_p(n-p-1) + \varepsilon$, where
 $\varepsilon = 1$ if $n \equiv 1 \pmod p$, $\varepsilon = -1$ if $n \equiv 2 \pmod p$, and
@@ -1262,4 +1256,4 @@ public theorem seqBZ_recurrence (p n : ℕ) (hp : 2 ≤ p)
   dsimp only [residual] at h
   omega
 
-end MathlibExt.NumberTheory.LeonardoPCompanionQPowApply
+end MathlibExt.NumberTheory.LeonardoPWanted
