@@ -1941,21 +1941,8 @@ public theorem exists_eq_succ_of_ne_diagonalMaxPartition {n : ℕ} (p : Nat.Part
       ∃ i, i < p.parts.card ∧
         (p.parts.sort (· ≥ ·)).getD (i + 1) 0 + 1 < (p.parts.sort (· ≥ ·)).getD i 0) := by
   let rows := diagonalMaxPartition q s
-  have hpos : ∀ x ∈ rows, 0 < x := by
-    intro x hx
-    obtain ⟨j, hj, rfl⟩ := List.mem_map.mp hx
-    have := List.mem_range.mp hj
-    omega
-  have hsorted : rows.SortedGT := by
-    dsimp only [rows]
-    rw [List.sortedGT_iff_pairwise, diagonalMaxPartition, List.pairwise_map]
-    apply List.Pairwise.imp_of_mem _ List.pairwise_lt_range
-    intro j i hj hi hji
-    have hiq := List.mem_range.mp hi
-    have hjq := List.mem_range.mp hj
-    have hsum : (∑ k ∈ Icc (i + 1) q, s k) ≤ ∑ k ∈ Icc (j + 1) q, s k :=
-      sum_le_sum_of_subset (Icc_subset_Icc (by omega) le_rfl)
-    omega
+  have hpos : ∀ x ∈ rows, 0 < x := diagonalMaxPartition_pos q s
+  have hsorted : rows.SortedGT := diagonalMaxPartition_sortedGT q s
   let β := Nat.Partition.ofMultiset (rows : Multiset ℕ)
   have hβ : β.parts = (rows : Multiset ℕ) := by
     rw [Nat.Partition.ofMultiset_parts]
