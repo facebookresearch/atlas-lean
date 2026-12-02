@@ -71,32 +71,6 @@ universe u
 
 variable {α : Type u}
 
-/-- **Deciding a match at an offset.** Over a type with decidable equality, whether a pattern $p$
-matches a text $t$ at a zero-based offset $k$ is decidable: it holds when $k \le |t|$ and $p$ is
-a prefix of the list obtained from $t$ by dropping its first $k$ entries, and both conditions
-are decidable. -/
-instance decidableMatchAt [DecidableEq α] (pattern text : List α) (offset : Nat) :
-    Decidable (MatchAt pattern text offset) :=
-  inferInstanceAs (Decidable (offset ≤ text.length ∧ pattern <+: text.drop offset))
-
-/-- **Occurrences of a pattern in a text.** For lists $p$ (the pattern) and $t$ (the text) over a
-type with decidable equality, the occurrences of $p$ in $t$ are the offsets $k = 0, 1, \dots, |t|$
-at which $p$ matches $t$, that is, at which $p$ is a prefix of the list obtained from $t$ by
-dropping its first $k$ entries, listed in increasing order. Overlapping occurrences are all
-listed, and the empty pattern occurs at every offset $0, 1, \dots, |t|$. -/
-def occurrences [DecidableEq α] (pattern text : List α) : List Nat :=
-  (List.range (text.length + 1)).filter fun offset => decide (MatchAt pattern text offset)
-
-/-- **Membership in the occurrences.** For lists $p$ and $t$ over a type with decidable equality
-and every natural number $k$, the offset $k$ is an occurrence of $p$ in $t$ if and only if $p$
-matches $t$ at $k$, that is, $k \le |t|$ and $p$ is a prefix of the list obtained from $t$ by
-dropping its first $k$ entries. -/
-theorem mem_occurrences_iff [DecidableEq α] (pattern text : List α) (offset : Nat) :
-    offset ∈ occurrences pattern text ↔ MatchAt pattern text offset := by
-  simp only [occurrences, List.mem_filter, List.mem_range, Nat.lt_succ_iff,
-    decide_eq_true_eq, matchAt_iff]
-  tauto
-
 /-- **Occurrences are equal windows.** For lists $p$ and $t$ over a type with decidable equality
 and every natural number $s$, the offset $s$ is an occurrence of $p$ in $t$ if and only if
 $s + |p| \le |t|$ and the window $t[s, s + |p|)$, made of the $|p|$ entries of $t$ that follow

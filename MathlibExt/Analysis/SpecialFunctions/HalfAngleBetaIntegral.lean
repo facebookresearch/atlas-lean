@@ -182,6 +182,32 @@ public theorem integral_cos_half_cpow_mul_sin_half_cpow (u v : ℂ) (hu : -1 < u
   rw [inv_gammaBinom, show (u + v) / 2 - u / 2 = v / 2 by ring, ← hπ]
   ring
 
+/-- **Integral of $\sin(x/2)$ to a complex power over $[0, \pi]$.** For every complex number $u$
+with $\operatorname{Re} u > -1$,
+$$
+\int_0^\pi \sin(x/2)^u \, dx = 2^{-u} \pi \binom{u}{u/2},
+$$
+where $\sin(x/2)^u$ is the principal complex power of the nonnegative real $\sin(x/2)$ and
+$\binom{a}{b} = \Gamma(a+1)/(\Gamma(b+1)\,\Gamma(a-b+1))$ is the generalized binomial coefficient
+of complex arguments.
+
+This is the second equality of equation (8) of the source.
+
+Source: Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related
+Sums*, INTEGERS 26 (2026), Article A19, Lemma 1 (`integers-2026-A19-lem-1`). -/
+public theorem integral_sin_half_cpow (u : ℂ) (hu : -1 < u.re) :
+    ∫ x in (0 : ℝ)..Real.pi, ((Real.sin (x / 2) : ℂ)) ^ u =
+      (2 : ℂ) ^ (-u) * Real.pi * gammaBinom u (u / 2) := by
+  have hΓ : Complex.Gamma (u / 2 + 1) ≠ 0 :=
+    Complex.Gamma_ne_zero_of_re_pos (by
+      rw [Complex.add_re, Complex.div_ofNat_re, Complex.one_re]
+      linarith)
+  have hright : gammaBinom (u / 2) 0 = 1 := by
+    simp [gammaBinom, Complex.Gamma_one, hΓ]
+  have hzero : gammaBinom 0 0 = 1 := by simp [gammaBinom, Complex.Gamma_one]
+  simpa only [Complex.cpow_zero, one_mul, neg_zero, zero_sub, zero_div, hzero, zero_add, hright,
+    inv_one, mul_one] using integral_cos_half_cpow_mul_sin_half_cpow 0 u (by norm_num) hu
+
 /-- **Integral of $\cos^m x \, \sin^v x$ over $[0, \pi]$.** For every natural number $m$ and every
 complex number $v$ with $\operatorname{Re} v > -1$, the integral
 $\int_0^\pi \cos^m x \, \sin(x)^v \, dx$ equals

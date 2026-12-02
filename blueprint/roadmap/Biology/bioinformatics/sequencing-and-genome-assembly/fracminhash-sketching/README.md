@@ -8,3 +8,6 @@ A FracMinHash sketch keeps every element of a $k$-mer set whose hash falls below
 - [Metagenomic presence testing](metagenomic-presence-testing/README.md)
 - [Minimizer schemes](minimizer-schemes/README.md)
 - [Bit-sliced Bloom filter sequence indexing](bit-sliced-bloom-filter-sequence-indexing/README.md)
+- [Decycling-set-based minimizer orders](decycling-set-based-minimizer-orders/README.md)
+- [Monge–Elkan read-set distance](monge-elkan-read-set-distance/README.md)
+- [Matrix-product encoding of sequencing reads](matrix-product-encoding-of-sequencing-reads/README.md)
