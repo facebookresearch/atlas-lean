@@ -91,6 +91,22 @@ example : jacobiChar 0 (1 : ℕ) = 1 ∧ jacobiChar 0 (3 : ℕ) = 0 := by
   rw [jacobiChar_natCast 0 (show Odd 1 by decide), jacobiChar_natCast 0 (show Odd 3 by decide)]
   constructor <;> norm_num
 
+-- The units of `ZMod 0 = ℤ` are `1` and `-1`, and `jacobiChar 0` sends both to `1`, although `-1`
+-- is the class of no natural number; every other integer, such as `2`, goes to `0`. At `-1` the
+-- value is `jacobiSym 0 (-1 : ZMod 0).val`, and `ZMod.val` is `Int.natAbs` at modulus `0`.
+example : jacobiChar 0 (-1) = 1 := by
+  rw [← Units.coe_neg_one, jacobiChar, MulChar.ofUnitHom_coe]
+  exact jacobiSym.one_right 0
+
+example : jacobiChar 0 1 = 1 :=
+  MulChar.map_one _
+
+example : jacobiChar 0 2 = 0 := by
+  refine MulChar.map_nonunit _ ?_
+  change ¬IsUnit (2 : ℤ)
+  rw [Int.isUnit_iff]
+  decide
+
 -- `a = -1`, `2` and `-2`: characters modulo `4`, `8` and `8` that agree with `ZMod.χ₄`, `ZMod.χ₈`
 -- and `ZMod.χ₈'` at odd numbers.
 example {n : ℕ} (hn : Odd n) : jacobiChar (-1) n = ZMod.χ₄ n := by
