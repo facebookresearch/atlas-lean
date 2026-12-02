@@ -27,4 +27,22 @@ example : statEnc 3 (![0, 0, 2] : Fin 3 → Fin 3) =
     statEnc 3 (![0, 0, 1] : Fin 3 → Fin 3) := by decide
 example : (![0, 0, 2] : Fin 3 → Fin 3) ≠ ![0, 0, 1] := by decide
 
+example : IsParkingFunction 3 (![0, 0, 1] : Fin 3 → Fin 3) := by
+  unfold IsParkingFunction IsPartialParkingFunction
+  decide
+
+-- Two strict descents on three spots determine all three preferences.
+private abbrev descending : Fin 3 → Fin 3 := ![2, 1, 0]
+
+example : (descending 0 : ℕ) ≤ descending 1 + 1 ∧ ∃ j, descending j = 1 := by
+  have hp : IsParkingFunction 3 descending := by
+    unfold IsParkingFunction IsPartialParkingFunction
+    decide
+  have hu : ∀ g : Fin 3 → Fin 3, IsParkingFunction 3 g →
+      statEnc 3 g = statEnc 3 descending → g = descending := by
+    unfold IsParkingFunction IsPartialParkingFunction
+    decide
+  have h := unique_statEnc_adjacent_and_downward_closed 3 descending hp hu
+  exact ⟨(h.1 0 1 (by decide)).2, h.2 2 1 (by decide) ⟨0, rfl⟩⟩
+
 end MetaMathlibExt
