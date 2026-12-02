@@ -17,7 +17,8 @@ as $-I$, acts on $C(S)$ as a scalar and is not a logical error.
 
 ## Depends on
 
-- [Pauli group, Clifford group and stabilizer states](../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/pauli-group-clifford-group-and-stabilizer-states.md)
+- [The Pauli group on $n$ qubits](stabilizer-formalism/pauli-group-on-n-qubits.md)
+- [Stabilizer groups and stabilizer states](../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/stabilizer-groups-and-stabilizer-states.md)
 - [Correctable errors on a quantum code](knill-laflamme-conditions/is-correctable.md)
 - [Distance of a quantum code (lower bound)](distance-of-a-quantum-code/has-distance-at-least.md)
 - [Weight of a Pauli operator](distance-of-a-quantum-code/pauli-weight.md)
@@ -26,7 +27,7 @@ as $-I$, acts on $C(S)$ as a scalar and is not a logical error.
 
 - [The Knill–Laflamme conditions](knill-laflamme-conditions/is-correctable-iff-knill-laflamme.md)
 - [Product of two Pauli operators](distance-of-a-quantum-code/conj-transpose-pauli-mul-pauli.md)
-- [Dimension of a stabilizer code](finrank-stabilizer-code.md)
+- [Dimension of a stabilizer code](stabilizer-codes/finrank-stabilizer-code.md)
 
 ## Related topics
 

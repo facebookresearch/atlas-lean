@@ -12,12 +12,21 @@ public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Int.Interval
 public import MathlibExt.Combinatorics.Additive.RestrictedSignedSumset
+import Mathlib.Tactic.Ring
 
 /-!
 # Subset and subsequence sums with bounded numbers of terms
 
 For a finite set containing zero, a subset sum with a bounded number of terms can be written
 as a generalized sum with a fixed number of terms by padding with zeros.
+
+## References
+
+* Raj Kumar Mistri, *Subset and Subsequence Sums with Bounded Numbers of Terms*,
+  INTEGERS 24 (2024), Article A116, pp. 1–35, Sections 1 and 4, Lemmas 1–3 and Theorems 7–8.
+* The translation-invariance proof comes from
+  `MathlibExt.Combinatorics.Additive.BoundedSubsequenceSumsPositive`, where
+  `card_generalizedHFoldSumset_sub_const` was used to prove the sharp bound for positive sequences.
 -/
 
 namespace MetaMathlibExt
@@ -66,6 +75,23 @@ public theorem generalizedHFoldSumset_comp_perm {G : Type*} [AddCommMonoid G]
   · rintro ⟨s, ⟨hs, htotal⟩, hsum⟩
     exact ⟨s ∘ π, ⟨fun i => hs (π i), (Equiv.sum_comp π s).trans htotal⟩,
       (Equiv.sum_comp π (fun i => s i • a i)).trans hsum⟩
+
+/-- **Translation invariance of the generalized sumset cardinality.** In an additive commutative
+group, subtracting `c` from all terms translates every admissible `h`-term sum by `-(h • c)`,
+preserving the cardinality. -/
+theorem card_generalizedHFoldSumset_sub_const {G : Type*} [AddCommGroup G] [DecidableEq G]
+    {k : ℕ} (a : Fin k → G) (r : Fin k → ℕ) (h : ℕ) (c : G) :
+    (generalizedHFoldSumset (fun i => a i - c) r h).card =
+      (generalizedHFoldSumset a r h).card := by
+  have htranslate : generalizedHFoldSumset (fun i => a i - c) r h =
+      (generalizedHFoldSumset a r h).image (fun x => x - h • c) := by
+    simp only [generalizedHFoldSumset, Finset.image_image]
+    apply Finset.image_congr
+    intro s hs
+    -- Each admissible coefficient vector has the same total, so the shift is constant.
+    have hlen : ∑ i, s i = h := (Finset.mem_filter.mp (Finset.mem_coe.mp hs)).2
+    simp only [Function.comp_apply, nsmul_sub, Finset.sum_sub_distrib, Finset.sum_nsmul_assoc, hlen]
+  rw [htranslate, Finset.card_image_of_injective _ sub_left_injective]
 
 /-- **The Yang–Chen bound.** Let $k, h \in \mathbb{N}$ and $\bar r = (r_0, \dots, r_{k-1})$ with
 all $r_j \in \mathbb{N}$; all sums below run over indices $j \in \{0, \dots, k-1\}$. Let $\mu$ be
@@ -153,6 +179,14 @@ Source: Raj Kumar Mistri, *Subset and Subsequence Sums with Bounded Numbers of T
 (2024), Article A116, Section 4 (notation `(A, t̄)` for a finite sequence). -/
 def repetitionSequence {G : Type*} {k : ℕ} (a : Fin k → G) (t : Fin k → ℕ) : Multiset G :=
   ∑ i, Multiset.replicate (t i) (a i)
+
+/-- **Concatenating sequences with repetitions.** The multiset obtained by concatenating the
+value and multiplicity tuples is the sum of the multisets obtained from the two blocks. -/
+theorem repetitionSequence_append {G : Type*} {m n : ℕ} (a : Fin m → G) (b : Fin n → G)
+    (r : Fin m → ℕ) (s : Fin n → ℕ) :
+    repetitionSequence (Fin.append a b) (Fin.append r s) =
+      repetitionSequence a r + repetitionSequence b s := by
+  simp only [repetitionSequence, Fin.sum_univ_add, Fin.append_left, Fin.append_right]
 
 /-- **Length of a sequence with repetitions.** Let $G$ be a set, $a_0, \dots, a_{k-1} \in G$ (not
 necessarily distinct), $t_0, \dots, t_{k-1}$ natural numbers, $A = (a_0, \dots, a_{k-1})$ and
@@ -274,6 +308,51 @@ def mixedSignZeroSubsetSumBound (n p α β : ℕ) : ℤ :=
     base - T₀ (a - N)
   else if 1 ≤ N ∧ N ≤ P ∧ P < a ∧ a < kb then base - T₀ (a - N) - T₀ (a - P)
   else 0
+
+/-- **Truncated triangular form of the mixed-sign bound with zero.** For $1 \le n \le p$ and
+$1 \le \alpha < h = n + p + 1 - \beta$, subtract four triangular numbers from the base
+$T(p) + T(n) + 1$. Their arguments are the nonnegative parts of $n-h$, $p-h$,
+$\alpha-1-n$ and $\alpha-1-p$. -/
+theorem mixedSignZeroSubsetSumBound_eq_triangular (n p α β : ℕ) (hn : 1 ≤ n) (hnp : n ≤ p)
+    (hα : 1 ≤ α) (hαβ : α + β + 1 ≤ n + p + 1) :
+    let h := n + p + 1 - β
+    let a := α - 1
+    let T : ℤ → ℤ := fun x => x * (x + 1) / 2
+    mixedSignZeroSubsetSumBound n p α β = T p + T n + 1 - T (n - h : ℕ) - T (p - h : ℕ) -
+      T (a - n : ℕ) - T (a - p : ℕ) := by
+  let h := n + p + 1 - β
+  let a := α - 1
+  let T : ℤ → ℤ := fun x => x * (x + 1) / 2
+  change _ = T p + T n + 1 - T (n - h : ℕ) - T (p - h : ℕ) - T (a - n : ℕ) - T (a - p : ℕ)
+  have hh : (h : ℤ) = (n : ℤ) + p + 1 - β := by omega
+  have hT (x : ℤ) : x * (x - 1) / 2 = T (x - 1) := by
+    unfold T
+    congr 1
+    ring
+  have hn₀ : h ≤ n → (↑(n - h : ℕ) : ℤ) = (β : ℤ) - p - 1 := by omega
+  have hp₀ : h ≤ p → (↑(p - h : ℕ) : ℤ) = (β : ℤ) - n - 1 := by omega
+  have hn₁ : n ≤ a → (↑(a - n : ℕ) : ℤ) = (α : ℤ) - n - 1 := by omega
+  have hp₁ : p ≤ a → (↑(a - p : ℕ) : ℤ) = (α : ℤ) - p - 1 := by omega
+  have htriangle (x : ℤ) : x * (x + 1) / 2 = T x := rfl
+  have hzero : T 0 = 0 := by decide
+  simp only [mixedSignZeroSubsetSumBound, ← hh, hT, htriangle]
+  split_ifs
+  · rw [hn₀ (by omega), hp₀ (by omega), show a - n = 0 by omega, show a - p = 0 by omega]
+    simp only [Nat.cast_zero, hzero, sub_zero, sub_right_comm]
+  · rw [show n - h = 0 by omega, hp₀ (by omega), show a - n = 0 by omega,
+      show a - p = 0 by omega]
+    simp only [Nat.cast_zero, hzero, sub_zero]
+  · rw [show n - h = 0 by omega, show p - h = 0 by omega, show a - n = 0 by omega,
+      show a - p = 0 by omega]
+    simp only [Nat.cast_zero, hzero, sub_zero]
+  · rw [show n - h = 0 by omega, hp₀ (by omega), hn₁ (by omega), show a - p = 0 by omega]
+    simp only [Nat.cast_zero, hzero, sub_zero]
+  · rw [show n - h = 0 by omega, show p - h = 0 by omega, hn₁ (by omega),
+      show a - p = 0 by omega]
+    simp only [Nat.cast_zero, hzero, sub_zero]
+  · rw [show n - h = 0 by omega, show p - h = 0 by omega, hn₁ (by omega), hp₁ (by omega)]
+    simp only [Nat.cast_zero, hzero, sub_zero]
+  · omega
 
 /-- **A value of the mixed-sign subset-sum bound with zero.** For $n = p = 1$ and
 $\alpha = \beta = 1$, the mixed-sign subset-sum bound with zero is $L^0_{1,1}(1, 1) = 3$; this
