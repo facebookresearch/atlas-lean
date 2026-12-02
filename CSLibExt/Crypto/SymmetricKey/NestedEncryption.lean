@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.Crypto.Framework.CpaPureStages
 public import CSLibExt.Crypto.PublicKey.SemanticSecurity
+public import CSLibExt.Privacy.FingerprintingCode
 
 /-!
 # Nested encryption is secure when all but one key is revealed
@@ -57,11 +58,12 @@ no encryption query, and Boneh and Shoup's advantage `SSadv[B] = |Pr[W₀] - Pr[
   `S`, then every nested adversary submitting only `Adm` pairs has advantage at most `ε`, for
   every number of layers and every choice of the hidden index; for the equal-length rule of a
   length function on a nonempty message type, `revealedPKE S t d` is then semantically secure with
-  error `ε` for every `t` and `d`. A scheme whose ciphertext lengths are a function of the message
-  length preserves the equal-length rule. Without admissibility preservation the statement fails:
-  the cipher `swapPad` on `Bool × Bool` gives advantage `0` to every zero-query adversary that
-  submits pairs of equal length, yet an adversary against its two-layer nesting that is given the
-  inner key has advantage `1`.
+  error `ε`, for every `t` and `d` and every coin distribution, information type and target type.
+  A scheme whose ciphertext lengths are a function of the message length preserves the
+  equal-length rule. Without admissibility preservation the statement fails: the cipher `swapPad`
+  on `Bool × Bool` gives advantage `0` to every zero-query adversary that submits pairs of equal
+  length, yet an adversary against its two-layer nesting that submits a pair of equal length and
+  is given the inner key has advantage `1`.
 
 The framework has no cost model. The reduction `B` is an explicit construction: besides one run of
 `A`, it draws the keys and randomness of all layers and evaluates `encR` once per layer before `d`
@@ -81,65 +83,64 @@ on each of the two messages and once per layer after `d`.
 namespace Cslib.Crypto.SymmetricKey.NestedEncryption
 
 open Cslib.Crypto.Framework Cslib.Crypto.PublicKey.SemanticSecurity
+open CSLibExt.Privacy.Fingerprinting (pmfIID)
 
 universe u v w w'
 
-/-! ### Independent draws -/
+/-! ### Independent draws
+
+The keys of the nested cipher, and the randomness of its layers, are independent draws
+`pmfIID μ t`. -/
 
 section Vectors
 
 variable {α β : Type*}
 
--- `t` independent draws from `μ`, as a vector indexed by `Fin t`.
-noncomputable def iidVec (μ : PMF α) : (t : ℕ) → PMF (Fin t → α)
-  | 0 => PMF.pure Fin.elim0
-  | t + 1 => μ.bind fun a => (iidVec μ t).map (Fin.cons a)
-
--- Every entry of a vector drawn by `iidVec μ t` lies in the support of `μ`.
-theorem apply_mem_support_of_mem_support_iidVec (μ : PMF α) :
-    ∀ {t : ℕ} {v : Fin t → α}, v ∈ (iidVec μ t).support → ∀ j, v j ∈ μ.support
+-- Every entry of a vector drawn by `pmfIID μ t` lies in the support of `μ`.
+theorem apply_mem_support_of_mem_support_pmfIID (μ : PMF α) :
+    ∀ {t : ℕ} {v : Fin t → α}, v ∈ (pmfIID μ t).support → ∀ j, v j ∈ μ.support
   | 0, _, _, j => j.elim0
   | t + 1, v, hv, j => by
-    simp only [iidVec, PMF.mem_support_bind_iff, PMF.mem_support_map_iff] at hv
+    simp only [pmfIID, PMF.mem_support_bind_iff, PMF.mem_support_map_iff] at hv
     obtain ⟨a, ha, w, hw, rfl⟩ := hv
     induction j using Fin.cases with
     | zero => simpa using ha
-    | succ j => simpa using apply_mem_support_of_mem_support_iidVec μ hw j
+    | succ j => simpa using apply_mem_support_of_mem_support_pmfIID μ hw j
 
--- Drawing one entry of a vector drawn by `iidVec μ t` again from `μ` leaves its law unchanged.
-theorem iidVec_bind_map_update (μ : PMF α) :
+-- Drawing one entry of a vector drawn by `pmfIID μ t` again from `μ` leaves its law unchanged.
+theorem pmfIID_bind_map_update (μ : PMF α) :
     ∀ {t : ℕ} (j : Fin t),
-      ((iidVec μ t).bind fun v => μ.map fun a => Function.update v j a) = iidVec μ t
+      ((pmfIID μ t).bind fun v => μ.map fun a => Function.update v j a) = pmfIID μ t
   | 0, j => j.elim0
   | t + 1, j => by
     induction j using Fin.cases with
     | zero =>
-      simp only [iidVec, PMF.bind_bind, PMF.bind_map, Function.comp_def, Fin.update_cons_zero,
+      simp only [pmfIID, PMF.bind_bind, PMF.bind_map, Function.comp_def, Fin.update_cons_zero,
         PMF.bind_const]
       simp only [← PMF.bind_pure_comp, Function.comp_def]
       exact PMF.bind_comm _ _ _
     | succ j =>
-      simp only [iidVec, PMF.bind_bind, PMF.bind_map, Function.comp_def, ← Fin.cons_update]
+      simp only [pmfIID, PMF.bind_bind, PMF.bind_map, Function.comp_def, ← Fin.cons_update]
       congr 1
       funext a
-      conv_rhs => rw [← iidVec_bind_map_update μ j]
+      conv_rhs => rw [← pmfIID_bind_map_update μ j]
       simp only [PMF.map_bind, PMF.map_comp, Function.comp_def]
 
--- The entry `j` of a vector drawn by `iidVec μ t` is independent of the other entries.
-theorem iidVec_bind_eq_bind (μ : PMF α) {t : ℕ} (j : Fin t) (F : α → (Fin t → α) → PMF β)
+-- The entry `j` of a vector drawn by `pmfIID μ t` is independent of the other entries.
+theorem pmfIID_bind_eq_bind (μ : PMF α) {t : ℕ} (j : Fin t) (F : α → (Fin t → α) → PMF β)
     (hF : ∀ a v a', F a (Function.update v j a') = F a v) :
-    ((iidVec μ t).bind fun v => F (v j) v) = μ.bind fun a => (iidVec μ t).bind (F a) := by
-  conv_lhs => rw [← iidVec_bind_map_update μ j]
+    ((pmfIID μ t).bind fun v => F (v j) v) = μ.bind fun a => (pmfIID μ t).bind (F a) := by
+  conv_lhs => rw [← pmfIID_bind_map_update μ j]
   rw [PMF.bind_bind]
   simp only [PMF.bind_map, Function.comp_def, Function.update_self, hF]
   exact PMF.bind_comm _ _ _
 
--- The `map` form of `iidVec_bind_eq_bind`.
-theorem iidVec_map_eq_bind (μ : PMF α) {t : ℕ} (j : Fin t) (G : α → (Fin t → α) → β)
+-- The `map` form of `pmfIID_bind_eq_bind`.
+theorem pmfIID_map_eq_bind (μ : PMF α) {t : ℕ} (j : Fin t) (G : α → (Fin t → α) → β)
     (hG : ∀ a v a', G a (Function.update v j a') = G a v) :
-    ((iidVec μ t).map fun v => G (v j) v) = μ.bind fun a => (iidVec μ t).map (G a) := by
+    ((pmfIID μ t).map fun v => G (v j) v) = μ.bind fun a => (pmfIID μ t).map (G a) := by
   simp only [← PMF.bind_pure_comp, Function.comp_def]
-  exact iidVec_bind_eq_bind μ j (fun a v => PMF.pure (G a v)) fun a v a' => by rw [hG]
+  exact pmfIID_bind_eq_bind μ j (fun a v => PMF.pure (G a v)) fun a v a' => by rw [hG]
 
 end Vectors
 
@@ -152,13 +153,14 @@ variable {M K Rnd R : Type*}
 /-- **The `t`-fold nested cipher** (Boneh and Shoup, §2.4). For a private-key scheme `S` whose
 ciphertexts are messages, `nested S t` draws its keys `ks : Fin t → K` as `t` independent keys
 from `Gen`, encrypts a message by encrypting it with `ks 0`, the result with `ks 1`, and so on up
-to `ks (t - 1)`, so that `E_t((k₁, …, k_t), m) = E(k_t, ⋯ E(k₁, m))` with `kᵢ = ks (i - 1)`, and
-decrypts with the keys in the reverse order, failing (`⊥`) as soon as one decryption fails.
+to `ks (t - 1)`, so that `E_t((k₁, …, k_t), m) = E(k_t, ⋯ E(k₁, m))` with `kᵢ = ks (i - 1)` (for
+`t = 0` it returns the message), and decrypts with the keys in the reverse order, failing (`⊥`) as
+soon as one decryption fails.
 
 Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6 (2023),
 §2.4. -/
 noncomputable def nested (S : SymmEncScheme M K M) (t : ℕ) : SymmEncScheme M (Fin t → K) M where
-  gen := iidVec S.gen t
+  gen := pmfIID S.gen t
   enc ks m := (List.finRange t).foldlM (fun c j => S.enc (ks j) c) m
   dec ks c := (List.finRange t).reverse.foldlM (fun c j => S.dec (ks j) c) c
 
@@ -166,7 +168,7 @@ noncomputable def nested (S : SymmEncScheme M K M) (t : ℕ) : SymmEncScheme M (
 theorem correct_nested {S : SymmEncScheme M K M} (hS : S.Correct) (t : ℕ) :
     (nested S t).Correct := by
   intro ks hks m c hc
-  have hk := apply_mem_support_of_mem_support_iidVec S.gen hks
+  have hk := apply_mem_support_of_mem_support_pmfIID S.gen hks
   suffices h : ∀ (js : List (Fin t)) (m c : M),
       c ∈ (js.foldlM (fun c j => S.enc (ks j) c) m).support →
         js.reverse.foldlM (fun c j => S.dec (ks j) c) c = some m from h _ m c hc
@@ -277,23 +279,23 @@ theorem foldlM_enc_eq_map (S : SymmEncScheme M K M) (ρ : PMF Rnd) (encR : K →
     (hS : ∀ k m, S.enc k m = ρ.map (encR k m)) {t : ℕ} (ks : Fin t → K) :
     ∀ {js : List (Fin t)}, js.Nodup → ∀ m,
       js.foldlM (fun c j => S.enc (ks j) c) m =
-        (iidVec ρ t).map fun ωs => layers encR ks ωs js m
+        (pmfIID ρ t).map fun ωs => layers encR ks ωs js m
   | [], _, m => by
     change PMF.pure m = _
-    exact (PMF.map_const (p := iidVec ρ t) (b := m)).symm
+    exact (PMF.map_const (p := pmfIID ρ t) (b := m)).symm
   | j :: js, hjs, m => by
     rw [List.nodup_cons] at hjs
     change (S.enc (ks j) m).bind (fun c => js.foldlM (fun c j => S.enc (ks j) c) c) = _
     simp only [foldlM_enc_eq_map S ρ encR hS ks hjs.2]
     rw [hS, PMF.bind_map]
-    exact (iidVec_map_eq_bind ρ j (fun ω ωs => layers encR ks ωs js (encR (ks j) m ω))
+    exact (pmfIID_map_eq_bind ρ j (fun ω ωs => layers encR ks ωs js (encR (ks j) m ω))
       fun ω ωs ω' => layers_congr encR (fun i hi => ⟨rfl, Function.update_of_ne
         (fun (h : i = j) => hjs.1 (h ▸ hi)) _ _⟩) _).symm
 
 -- The nested cipher with explicit encryption randomness.
 theorem nested_enc_eq_map (S : SymmEncScheme M K M) (ρ : PMF Rnd) (encR : K → M → Rnd → M)
     (hS : ∀ k m, S.enc k m = ρ.map (encR k m)) {t : ℕ} (ks : Fin t → K) (m : M) :
-    (nested S t).enc ks m = (iidVec ρ t).map fun ωs => layers encR ks ωs (List.finRange t) m :=
+    (nested S t).enc ks m = (pmfIID ρ t).map fun ωs => layers encR ks ωs (List.finRange t) m :=
   foldlM_enc_eq_map S ρ encR hS ks (List.nodup_finRange t) m
 
 -- The layers before `d`, the layer `d` and the layers after `d`.
@@ -303,7 +305,7 @@ theorem finRange_split {t : ℕ} (d : Fin t) :
   conv_rhs => rw [← List.take_append_drop d (List.finRange t), List.drop_eq_getElem_cons hlen]
   simp
 
-theorem not_mem_take_drop {t : ℕ} (d : Fin t) :
+theorem notMem_take_drop {t : ℕ} (d : Fin t) :
     d ∉ (List.finRange t).take d ∧ d ∉ (List.finRange t).drop (d + 1) := by
   have h := List.nodup_finRange t
   rw [← finRange_split d, List.nodup_append, List.nodup_cons] at h
@@ -329,12 +331,12 @@ theorem layers_finRange_eq (encR : K → M → Rnd → M) {t : ℕ} (ks : Fin t 
 theorem innerLayers_congr (encR : K → M → Rnd → M) {t : ℕ} {ks ks' : Fin t → K}
     {ωs ωs' : Fin t → Rnd} {d : Fin t} (h : ∀ j, j ≠ d → ks j = ks' j ∧ ωs j = ωs' j)
     (m : M) : innerLayers encR ks ωs d m = innerLayers encR ks' ωs' d m :=
-  layers_congr encR (fun j hj => h j fun hjd => by subst hjd; exact (not_mem_take_drop j).1 hj) m
+  layers_congr encR (fun j hj => h j fun hjd => by subst hjd; exact (notMem_take_drop j).1 hj) m
 
 theorem outerLayers_congr (encR : K → M → Rnd → M) {t : ℕ} {ks ks' : Fin t → K}
     {ωs ωs' : Fin t → Rnd} {d : Fin t} (h : ∀ j, j ≠ d → ks j = ks' j ∧ ωs j = ωs' j)
     (c : M) : outerLayers encR ks ωs d c = outerLayers encR ks' ωs' d c :=
-  layers_congr encR (fun j hj => h j fun hjd => by subst hjd; exact (not_mem_take_drop j).2 hj) c
+  layers_congr encR (fun j hj => h j fun hjd => by subst hjd; exact (notMem_take_drop j).2 hj) c
 
 /-- **The one-time semantic-security adversary built from a nested-encryption adversary** (Boneh
 and Shoup, proof of Theorem 2.12; Exercise 2.15 for two layers), for a scheme with explicit
@@ -352,8 +354,8 @@ Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, vers
 noncomputable def NestedAdversary.toSSAdversary {t : ℕ} (A : NestedAdversary M K R t)
     (gen : PMF K) (ρ : PMF Rnd) (encR : K → M → Rnd → M) :
     CPAAdversary M M (R × (Fin t → K) × (Fin t → Rnd)) where
-  coins := A.coins.bind fun r => (iidVec gen t).bind fun ks =>
-    (iidVec ρ t).map fun ωs => (r, ks, ωs)
+  coins := A.coins.bind fun r => (pmfIID gen t).bind fun ks =>
+    (pmfIID ρ t).map fun ωs => (r, ks, ωs)
   run σ := OracleComp.done
     ((innerLayers encR σ.2.1 σ.2.2 (A.choose σ.1).2 (A.choose σ.1).1.1,
       innerLayers encR σ.2.1 σ.2.2 (A.choose σ.1).2 (A.choose σ.1).1.2),
@@ -374,13 +376,14 @@ theorem toSSAdversary_queryBounded {t : ℕ} (A : NestedAdversary M K R t) (gen 
     (ρ : PMF Rnd) (encR : K → M → Rnd → M) : (A.toSSAdversary gen ρ encR).QueryBounded 0 :=
   fun _ _ => trivial
 
--- For one choice of the messages, the hidden index and the bit: the nested experiment draws the
--- challenger's key and randomness as entries of the vectors of keys and randomness.
+-- For one message `x` and one hidden index `d`: drawing the keys and encrypting `x` with the
+-- nested cipher is drawing the keys and the randomness of the layers, applying the layers before
+-- `d`, encrypting the result under a fresh key, and applying the layers after `d`.
 theorem bind_enc_map_eq (S : SymmEncScheme M K M) (ρ : PMF Rnd) (encR : K → M → Rnd → M)
     (hS : ∀ k m, S.enc k m = ρ.map (encR k m)) {t : ℕ} (d : Fin t) (x : M)
     (g : (Fin t → Option K) → M → Bool) :
-    ((iidVec S.gen t).bind fun ks => ((nested S t).enc ks x).map (g (reveal ks d))) =
-      (iidVec S.gen t).bind fun ks => (iidVec ρ t).bind fun ωs =>
+    ((pmfIID S.gen t).bind fun ks => ((nested S t).enc ks x).map (g (reveal ks d))) =
+      (pmfIID S.gen t).bind fun ks => (pmfIID ρ t).bind fun ωs =>
         (S.gen.bind fun k => S.enc k (innerLayers encR ks ωs d x)).map
           fun c => g (reveal ks d) (outerLayers encR ks ωs d c) := by
   let Φ : K → Rnd → (Fin t → K) → (Fin t → Rnd) → Bool := fun k ω ks ωs =>
@@ -396,36 +399,36 @@ theorem bind_enc_map_eq (S : SymmEncScheme M K M) (ρ : PMF Rnd) (encR : K → M
       fun j hj => ⟨Function.update_of_ne hj _ _, rfl⟩
     simp only [Φ, innerLayers_congr encR h, outerLayers_congr encR h,
       reveal_congr fun j hj => (h j hj).1]
-  calc ((iidVec S.gen t).bind fun ks => ((nested S t).enc ks x).map (g (reveal ks d)))
-      = (iidVec S.gen t).bind fun ks => (iidVec ρ t).map fun ωs => Φ (ks d) (ωs d) ks ωs := by
+  calc ((pmfIID S.gen t).bind fun ks => ((nested S t).enc ks x).map (g (reveal ks d)))
+      = (pmfIID S.gen t).bind fun ks => (pmfIID ρ t).map fun ωs => Φ (ks d) (ωs d) ks ωs := by
         simp only [nested_enc_eq_map S ρ encR hS, PMF.map_comp, Function.comp_def,
           layers_finRange_eq encR _ _ d, Φ]
-    _ = (iidVec S.gen t).bind fun ks => ρ.bind fun ω =>
-          (iidVec ρ t).map fun ωs => Φ (ks d) ω ks ωs := by
+    _ = (pmfIID S.gen t).bind fun ks => ρ.bind fun ω =>
+          (pmfIID ρ t).map fun ωs => Φ (ks d) ω ks ωs := by
         congr 1
         funext ks
-        exact iidVec_map_eq_bind ρ d (fun ω ωs => Φ (ks d) ω ks ωs) fun ω ωs ω' => hG _ _ _ _ _
-    _ = S.gen.bind fun k => (iidVec S.gen t).bind fun ks => ρ.bind fun ω =>
-          (iidVec ρ t).map fun ωs => Φ k ω ks ωs :=
-        iidVec_bind_eq_bind S.gen d
-          (fun k ks => ρ.bind fun ω => (iidVec ρ t).map fun ωs => Φ k ω ks ωs)
+        exact pmfIID_map_eq_bind ρ d (fun ω ωs => Φ (ks d) ω ks ωs) fun ω ωs ω' => hG _ _ _ _ _
+    _ = S.gen.bind fun k => (pmfIID S.gen t).bind fun ks => ρ.bind fun ω =>
+          (pmfIID ρ t).map fun ωs => Φ k ω ks ωs :=
+        pmfIID_bind_eq_bind S.gen d
+          (fun k ks => ρ.bind fun ω => (pmfIID ρ t).map fun ωs => Φ k ω ks ωs)
           fun k ks k' => by simp only [hF]
-    _ = S.gen.bind fun k => (iidVec S.gen t).bind fun ks => (iidVec ρ t).bind fun ωs =>
+    _ = S.gen.bind fun k => (pmfIID S.gen t).bind fun ks => (pmfIID ρ t).bind fun ωs =>
           ρ.map fun ω => Φ k ω ks ωs := by
         congr 1; funext k; congr 1; funext ks
         simp only [← PMF.bind_pure_comp, Function.comp_def]
         exact PMF.bind_comm _ _ _
-    _ = (iidVec S.gen t).bind fun ks => S.gen.bind fun k => (iidVec ρ t).bind fun ωs =>
+    _ = (pmfIID S.gen t).bind fun ks => S.gen.bind fun k => (pmfIID ρ t).bind fun ωs =>
           ρ.map fun ω => Φ k ω ks ωs := PMF.bind_comm _ _ _
-    _ = (iidVec S.gen t).bind fun ks => (iidVec ρ t).bind fun ωs => S.gen.bind fun k =>
+    _ = (pmfIID S.gen t).bind fun ks => (pmfIID ρ t).bind fun ωs => S.gen.bind fun k =>
           ρ.map fun ω => Φ k ω ks ωs := by
         congr 1; funext ks; exact PMF.bind_comm _ _ _
     _ = _ := by
         simp only [hS, PMF.map_bind, PMF.map_comp, Function.comp_def]
         rfl
 
--- **Experiment `b` of the nested game is Experiment `b` of the one-time game against
--- `A.toSSAdversary`.**
+-- Experiment `b` of the nested game is Experiment `b` of the one-time game against
+-- `A.toSSAdversary`.
 theorem nestedExp_eq_cpaExp (S : SymmEncScheme M K M) (ρ : PMF Rnd) (encR : K → M → Rnd → M)
     (hS : ∀ k m, S.enc k m = ρ.map (encR k m)) {t : ℕ} (A : NestedAdversary M K R t)
     (b : Bool) : nestedExp S A b = cpaExp S (A.toSSAdversary S.gen ρ encR) b := by
@@ -477,8 +480,8 @@ theorem toSSAdversary_submitsAdmissible (S : SymmEncScheme M K M) (ρ : PMF Rnd)
   obtain ⟨r, hr, ks, hks, ωs, hωs, rfl⟩ := hσ
   rw [toSSAdversary_run] at hout
   cases hout
-  exact layers_admissible S ρ encR hS hP (apply_mem_support_of_mem_support_iidVec _ hks)
-    (apply_mem_support_of_mem_support_iidVec _ hωs) _ (hA r hr)
+  exact layers_admissible S ρ encR hS hP (apply_mem_support_of_mem_support_pmfIID _ hks)
+    (apply_mem_support_of_mem_support_pmfIID _ hωs) _ (hA r hr)
 
 /-! ### Semantic security with all keys but one revealed -/
 
@@ -493,10 +496,11 @@ but the `d`-th and one nested encryption under keys whose `d`-th entry it never 
 adversary that knows all keys but the `d`-th.
 
 Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6 (2023),
-§2.4. -/
+§2.4; O. Goldreich, *Foundations of Cryptography, Vol. II: Basic Applications*, Cambridge
+University Press, 2004, Section 5.2. -/
 noncomputable def revealedPKE (S : SymmEncScheme M K M) (t : ℕ) (d : Fin t) :
     PKEScheme M (Fin t → Option K) Unit M where
-  gen := (iidVec S.gen t).map fun ks => (reveal ks d, ())
+  gen := (pmfIID S.gen t).map fun ks => (reveal ks d, ())
   enc pk m := S.gen.bind fun k => (nested S t).enc (fun j => (pk j).getD k) m
   dec _ _ := none
 
@@ -529,18 +533,18 @@ theorem indExp_revealedPKE (S : SymmEncScheme M K M) {t : ℕ} (d : Fin t) (coin
   refine congrArg _ (funext fun r => ?_)
   let F : (Fin t → K) → PMF Bool := fun ks =>
     ((nested S t).enc ks (pick (m₀, m₁) b)).map fun c => D (reveal ks d) c r
-  calc ((iidVec S.gen t).bind fun a => S.gen.bind fun a₁ =>
+  calc ((pmfIID S.gen t).bind fun a => S.gen.bind fun a₁ =>
         ((nested S t).enc (Function.update a d a₁) (pick (m₀, m₁) b)).map
           fun c => D (reveal a d) c r)
-      = (iidVec S.gen t).bind fun a => S.gen.bind fun a₁ => F (Function.update a d a₁) := by
+      = (pmfIID S.gen t).bind fun a => S.gen.bind fun a₁ => F (Function.update a d a₁) := by
         refine congrArg _ (funext fun a => congrArg _ (funext fun a₁ => ?_))
         simp only [F, reveal_congr (ks := Function.update a d a₁) (ks' := a)
           fun j hj => Function.update_of_ne hj _ _]
-    _ = ((iidVec S.gen t).bind fun a => S.gen.map fun a₁ => Function.update a d a₁).bind F := by
+    _ = ((pmfIID S.gen t).bind fun a => S.gen.map fun a₁ => Function.update a d a₁).bind F := by
         rw [PMF.bind_bind]
         simp only [PMF.bind_map, Function.comp_def]
     _ = _ := by
-        rw [iidVec_bind_map_update]
+        rw [pmfIID_bind_map_update]
         rfl
 
 -- One-time semantic security of `S` with error `ε` for the equal-length rule gives semantic
@@ -681,9 +685,9 @@ coin value in the support (`SubmitsAdmissible`).
 
 1. For every nested adversary `A`, the adversary `A.toSSAdversary` makes no encryption query, so
    it plays the one-time semantic-security game (Attack Game 2.1), and `A`'s advantage
-   `|Pr[W₀] - Pr[W₁]|` in the nested game equals its advantage against `S`. If `S` preserves a
-   predicate `Adm` on challenge pairs (`PreservesAdmissible`) and `A` chooses only `Adm` pairs,
-   `A.toSSAdversary` submits only `Adm` pairs.
+   `|Pr[W₀] - Pr[W₁]|` in the nested game equals the advantage of `A.toSSAdversary` against `S`.
+   If `S` preserves a predicate `Adm` on challenge pairs (`PreservesAdmissible`) and `A` chooses
+   only `Adm` pairs, `A.toSSAdversary` submits only `Adm` pairs.
 2. Hence, if `S` preserves `Adm` and every zero-query adversary that submits only `Adm` pairs has
    advantage at most `ε` against `S` (one-time semantic security with error `ε`), every nested
    adversary that chooses only `Adm` pairs has advantage at most `ε`, for every number `t` of
