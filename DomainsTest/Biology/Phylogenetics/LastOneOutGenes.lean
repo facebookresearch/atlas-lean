@@ -15,11 +15,15 @@ public import Domains.Biology.Phylogenetics.LastOneOutGenes
 
 A cherry with a stem of length `1` above leaf edges of lengths `1` and `2`: its edges, leaves and
 labels, which loss times retain the gene where, the base case and the binary recursion at
-`μ = 1`, the dynamic program's output and cost on it, and the binomial law for two genes. The star
-tree with two leaf edges of length `1`: its last-one-out probability and its maximum `1/2` at
-`μ = log 2`, and the average `1/3` of its last-one-out probability under the uniform prior on the
-loss probability of a leaf edge. Each clause of `lastOneOut_gene_distribution` is applied at
-concrete values that satisfy its hypotheses.
+`μ = 1`, the dynamic program's output and cost on it, and the binomial law for two genes. A node
+with three leaf edges of length `1` below a stem of length `1`: the recursion for `φ` with three
+subtrees. The star tree with two leaf edges of length `1`: its last-one-out probability, its
+maximum `1/2` at `μ = log 2`, where a leaf edge keeps the gene with probability `1/2`, and at no
+other positive loss rate, and the average `1/3` of its last-one-out probability under the uniform
+prior on the loss probability of a leaf edge. The star trees with `N` leaf edges of length `1`:
+the limit `e^{-1}` of their maxima, and the limits `0` of their averages under that prior and
+under a loss rate uniform on `[0, 1]`. Every clause of `lastOneOut_gene_distribution`, each of its
+parts included, is applied at concrete values that satisfy its hypotheses.
 -/
 
 @[expose] public section
@@ -36,6 +40,9 @@ noncomputable abbrev cherry : PlantedTree ℝ := node 1 2 ![leaf 1, leaf 2]
 
 /-- The star tree with two leaf edges of length `1` below a stem of length `0`. -/
 noncomputable abbrev star2 : PlantedTree ℝ := node 0 2 fun _ => leaf 1
+
+/-- Three leaf edges of length `1` below a stem of length `1`. -/
+noncomputable abbrev claw : PlantedTree ℝ := node 1 3 fun _ => leaf 1
 
 -- The cherry has three edges and two leaves.
 example : Fintype.card cherry.Edge = 3 := by decide
@@ -79,10 +86,10 @@ example : IsProbabilityMeasure (lossTimes 1 cherry) := isProbabilityMeasure_loss
 
 -- The base case at `μ = 1`: a leaf edge of length `2` keeps the gene with probability `e^{-2}`.
 example : lastOneOutProb 1 (leaf 2) = exp (-2) := by
-  rw [lastOneOutProb_leaf one_pos zero_le_two, one_mul]
+  rw [(lastOneOut_gene_distribution.2.2.1 (μ := 1) (ℓ := 2) one_pos two_pos).1, one_mul]
 
 example : noLeafProb 1 (leaf 2) = 1 - exp (-2) := by
-  rw [noLeafProb_leaf one_pos zero_le_two, one_mul]
+  rw [(lastOneOut_gene_distribution.2.2.1 (μ := 1) (ℓ := 2) one_pos two_pos).2, one_mul]
 
 -- The recursion on the cherry at `μ = 1`, from the clauses of the stating theorem.
 example : lastOneOutProb 1 cherry =
@@ -100,6 +107,18 @@ example : noLeafProb 1 cherry = (1 - exp (-1)) + exp (-1) * ((1 - exp (-1)) * (1
   rw [noLeafProb_leaf one_pos zero_le_one, noLeafProb_leaf one_pos zero_le_two]
   norm_num
 
+-- The recursion for `φ` with three subtrees, at `μ = 1`: each leaf edge keeps the gene with
+-- probability `e^{-1}`, and loses it with probability `1 - e^{-1}`.
+example : lastOneOutProb 1 claw = exp (-1) * (3 * exp (-1) * (1 - exp (-1)) ^ 2) := by
+  rw [(lastOneOut_gene_distribution.1 (μ := 1) (ℓ := 1) (fun _ : Fin 3 => leaf 1) one_pos one_pos
+    (by norm_num) fun _ _ => one_pos).2.2]
+  simp only [(lastOneOut_gene_distribution.2.2.1 (μ := 1) (ℓ := 1) one_pos one_pos).1,
+    (lastOneOut_gene_distribution.2.2.1 (μ := 1) (ℓ := 1) one_pos one_pos).2, Finset.prod_const,
+    Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, Fintype.card_fin,
+    Finset.sum_const, nsmul_eq_mul]
+  norm_num
+  ring
+
 -- The gene survives the stem of the cherry with probability `e^{-1}` at `μ = 1`.
 example : (lossTimes 1 cherry).real {τ | 1 < τ (stemEdge (1 : ℝ) 2 ![leaf 1, leaf 2])} =
     exp (-1) := by
@@ -110,7 +129,8 @@ example : (lossTimes 1 cherry).real {τ | 1 < τ (stemEdge (1 : ℝ) 2 ![leaf 1,
 -- `4 + 4` at the leaves, `2 · 4` for merging them and `7` at the root.
 example :
     (lastOneOutDP 1 cherry).ret.stemLabel = (lastOneOutProb 1 cherry, noLeafProb 1 cherry) := by
-  rw [ret_lastOneOutDP one_pos cherry fun e => (cherry_label_pos e).le, stemLabel_subtreeMap]
+  rw [(lastOneOut_gene_distribution.2.2.2.1 cherry one_pos cherry_label_pos).1,
+    stemLabel_subtreeMap]
 
 example : (lastOneOutDP 1 cherry).time = 23 := by
   simp [lastOneOutDP, runAll, time_mergeChildren, Fin.sum_univ_two]
@@ -141,16 +161,40 @@ example (μ : ℝ) (hμ : 0 < μ) : lastOneOutProb μ star2 ≤ 1 / 2 := by
   norm_num at this
   exact this
 
+-- The maximizing loss rate `log 2` is positive, a leaf edge keeps the gene with probability `1/2`
+-- there, and no other positive loss rate gives `φ = 1/2`.
+example : 0 < Real.log 2 := by
+  have h := (lastOneOut_gene_distribution.2.2.2.2.2.2.1 (h := 1) (N := 2) one_pos le_rfl).1
+  simp only [Nat.cast_ofNat, div_one] at h
+  exact h
+
+example : exp (-Real.log 2) = 1 / 2 := by
+  have h := (lastOneOut_gene_distribution.2.2.2.2.2.2.1 (h := 1) (N := 2) one_pos le_rfl).2.1
+  simp only [Nat.cast_ofNat, div_one, mul_one] at h
+  exact h
+
+example (μ : ℝ) (hμ : 0 < μ) (hφ : lastOneOutProb μ star2 = 1 / 2) : μ = Real.log 2 := by
+  have h := (lastOneOut_gene_distribution.2.2.2.2.2.2.1 (h := 1) (N := 2) one_pos le_rfl).2.2.2.2
+    μ hμ
+  norm_num at h
+  exact h hφ
+
 -- Under the uniform prior on the loss probability of a leaf edge, the average of `φ` on the
 -- star tree with two leaf edges is `1/3`.
 example : ∫ y in (0 : ℝ)..1, lastOneOutProb (-Real.log (1 - y) / 1) star2 = 1 / 3 := by
   rw [(lastOneOut_gene_distribution.2.2.2.2.2.2.2.2.1 (h := 1) one_pos).1 2 one_le_two]
   norm_num
 
--- The limit of the maxima, and the average over a loss rate uniform on `[0, 1]`.
+-- The limit of the maxima, the limit of the averages under the uniform prior, and the average
+-- over a loss rate uniform on `[0, 1]`.
 example : Filter.Tendsto (fun N : ℕ => (1 - 1 / (N : ℝ)) ^ (N - 1)) Filter.atTop
     (nhds (exp (-1))) :=
   lastOneOut_gene_distribution.2.2.2.2.2.2.2.1
+
+example : Filter.Tendsto (fun N : ℕ =>
+    ∫ y in (0 : ℝ)..1, lastOneOutProb (-Real.log (1 - y) / 1) (node 0 N fun _ => leaf 1))
+    Filter.atTop (nhds 0) :=
+  (lastOneOut_gene_distribution.2.2.2.2.2.2.2.2.1 (h := 1) one_pos).2
 
 example : Filter.Tendsto (fun N : ℕ =>
     (1 - 0 : ℝ)⁻¹ * ∫ μ in (0 : ℝ)..1, lastOneOutProb μ (node 0 N fun _ => leaf 1)) Filter.atTop
