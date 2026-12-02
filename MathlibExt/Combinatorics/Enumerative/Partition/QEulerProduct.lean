@@ -10,6 +10,8 @@ module
 
 public import Mathlib.Combinatorics.Enumerative.Pentagonal.PowerSeries
 public import Mathlib.RingTheory.PowerSeries.Expand
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum.IsSquare
 
 /-!
 # The Euler products `f_k = (q^k; q^k)_∞`
@@ -21,6 +23,8 @@ congruence papers, as an infinite product in the coefficientwise topology.
 
 * James A. Sellers, *Elementary Proofs of Congruences for POND and PEND Partitions*,
   Journal of Integer Sequences 27 (2024), Article 24.4.7, Section 2 (Euler product notation).
+* The first three positive-degree coefficients of the pentagonal series were checked in
+  `MathlibExtTest.Combinatorics.Enumerative.Partition.ReciprocalEulerDissection`.
 * The proof of `qEulerProduct_eq_expand` is extracted from `represents_euler` in
   `MathlibExt.Combinatorics.Enumerative.Partition.ReciprocalEulerDissection`.
 -/
@@ -50,6 +54,30 @@ Journal of Integer Sequences 27 (2024), Article 24.4.7, Section 2. -/
 theorem qEulerProduct_one : qEulerProduct 1 = pentagonalSeries ℤ := by
   simp only [qEulerProduct, one_mul]
   exact WithPiTopology.tprod_one_sub_X_pow ℤ
+
+/-- **The linear coefficient of the integral pentagonal series.** The coefficient of $q$
+is $-1$, from the pentagonal index $1$. -/
+theorem coeff_pentagonalSeries_one : coeff 1 (pentagonalSeries ℤ) = -1 := by
+  rw [show 1 = pentagonal 1 by norm_num [pentagonal_def], coeff_pentagonalSeries_pentagonal,
+    Int.negOnePow_one]
+  rfl
+
+/-- **The quadratic coefficient of the integral pentagonal series.** The coefficient of $q^2$
+is $-1$, from the pentagonal index $-1$. -/
+theorem coeff_pentagonalSeries_two : coeff 2 (pentagonalSeries ℤ) = -1 := by
+  rw [show 2 = pentagonal (-1) by norm_num [pentagonal_def], coeff_pentagonalSeries_pentagonal,
+    Int.negOnePow_neg, Int.negOnePow_one]
+  rfl
+
+/-- **The cubic coefficient of the integral pentagonal series.** The coefficient of $q^3$
+is zero, since $3$ is not a generalized pentagonal number. -/
+theorem coeff_pentagonalSeries_three : coeff 3 (pentagonalSeries ℤ) = 0 := by
+  apply coeff_pentagonalSeries_eq_zero
+  rintro ⟨j, hj⟩
+  have h := two_mul_natCast_pentagonal j
+  rw [hj] at h
+  norm_num at h
+  exact (show ¬ IsSquare (73 : ℤ) by norm_num) ⟨6 * j - 1, by nlinarith only [h]⟩
 
 /-- **Pentagonal series expansion of an Euler product.** For `k ≠ 0`, the Euler product
 $f_k$ is obtained from Euler's pentagonal series by substituting $q^k$ for $q$. -/
