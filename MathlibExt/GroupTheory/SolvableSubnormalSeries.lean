@@ -25,7 +25,7 @@ such series and is itself such a series whenever truncated at a term that is tri
 
 public section
 
-namespace Group
+namespace MathlibExt.GroupTheory
 
 open scoped commutatorElement
 
@@ -83,7 +83,7 @@ is trivial, so truncating the derived series at its first trivial term gives a s
 Repeated terms and length zero are allowed. See Milne, *Group Theory*, Proposition 6.10,
 pp. 92–93. -/
 theorem isSolvable_iff_exists_abelianSubnormalSeries (G : Type*) [Group G] :
-    (IsSolvable G ↔ ∃ n, Nonempty (AbelianSubnormalSeries G n)) ∧
+    (Group.IsSolvable G ↔ ∃ n, Nonempty (AbelianSubnormalSeries G n)) ∧
       (∀ (n : ℕ) (S : AbelianSubnormalSeries G n) (i : Fin (n + 1)),
         Subgroup.derivedSeries G i ≤ S.term i) ∧
       (∀ n, Subgroup.derivedSeries G n = ⊥ → ∃ S : AbelianSubnormalSeries G n,
@@ -95,7 +95,7 @@ theorem isSolvable_iff_exists_abelianSubnormalSeries (G : Type*) [Group G] :
     have h := derivedSeries_le_term S (Fin.last n)
     rw [S.last_eq_bot] at h
     exact le_bot_iff.mp h
-  refine ⟨(isSolvable_def G).trans (exists_congr hlength), fun _ => derivedSeries_le_term, ?_⟩
+  refine ⟨(Group.isSolvable_def G).trans (exists_congr hlength), fun _ => derivedSeries_le_term, ?_⟩
   exact fun _ h => ⟨abelianSubnormalSeriesOfDerivedSeries h, fun _ => rfl⟩
 
-end Group
+end MathlibExt.GroupTheory

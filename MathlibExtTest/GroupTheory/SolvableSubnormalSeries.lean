@@ -14,7 +14,7 @@ import Mathlib.Algebra.Group.PUnit
 
 /-! # Tests for solvability by abelian-factor subnormal series -/
 
-open Group
+open MathlibExt.GroupTheory
 
 -- In a trivial group the top and bottom subgroups already agree at stage zero.
 example : Nonempty (AbelianSubnormalSeries PUnit 0) := by
@@ -60,10 +60,10 @@ private def intSeries : AbelianSubnormalSeries (Multiplicative ℤ) 1 where
 -- The public criterion uses the series to prove solvability and bounds its first term.
 example : Group.IsSolvable (Multiplicative ℤ) ∧
     Subgroup.derivedSeries (Multiplicative ℤ) 1 ≤ intSeries.term (Fin.last 1) := by
-  have h := Group.isSolvable_iff_exists_abelianSubnormalSeries (Multiplicative ℤ)
+  have h := isSolvable_iff_exists_abelianSubnormalSeries (Multiplicative ℤ)
   exact ⟨h.1.mpr ⟨1, ⟨intSeries⟩⟩, h.2.1 1 intSeries (Fin.last 1)⟩
 
 -- The shortest-length clause also gives the actual truncation of the derived series as a witness.
 example : ∃ S : AbelianSubnormalSeries (Multiplicative ℤ) 1,
     ∀ i, S.term i = Subgroup.derivedSeries (Multiplicative ℤ) i :=
-  (Group.isSolvable_iff_exists_abelianSubnormalSeries (Multiplicative ℤ)).2.2 1 int_derived_first
+  (isSolvable_iff_exists_abelianSubnormalSeries (Multiplicative ℤ)).2.2 1 int_derived_first
