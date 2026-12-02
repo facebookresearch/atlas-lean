@@ -15,7 +15,8 @@ import Mathlib.Tactic.NormNum
 # Tests for the Simson–Wallace theorem
 
 For a concrete right triangle, the feet from a vertex are collinear even though
-some coincide. The feet from the circumcenter are not collinear.
+some coincide. The feet from the circumcenter are not collinear. At the first vertex and its
+antipode the projections span the altitude and the opposite side, respectively.
 -/
 
 open scoped Affine EuclideanSpace
@@ -60,8 +61,7 @@ example : Collinear ℝ
       ((triangle.faceOpposite 1).orthogonalProjectionSpan (triangle.points 0) : Plane),
       ((triangle.faceOpposite 0).orthogonalProjectionSpan (triangle.points 0) : Plane)} :
       Set Plane) :=
-  (triangle.collinear_orthogonalProjectionSpan_faceOpposite_iff_mem_circumsphere
-    (triangle.points 0)).mpr (triangle.mem_circumsphere 0)
+  (triangle.simson_wallace.1 (triangle.points 0)).mpr (triangle.mem_circumsphere 0)
 
 example : ¬ Collinear ℝ
     ({((triangle.faceOpposite 2).orthogonalProjectionSpan triangle.circumcenter : Plane),
@@ -69,7 +69,23 @@ example : ¬ Collinear ℝ
       ((triangle.faceOpposite 0).orthogonalProjectionSpan triangle.circumcenter : Plane)} :
       Set Plane) := by
   intro h
-  have hs := (triangle.collinear_orthogonalProjectionSpan_faceOpposite_iff_mem_circumsphere
-    triangle.circumcenter).mp h
+  have hs := (triangle.simson_wallace.1 triangle.circumcenter).mp h
   rw [mem_sphere, circumsphere_center, circumsphere_radius, dist_self] at hs
   exact triangle.circumradius_pos.ne' hs.symm
+
+example : affineSpan ℝ
+    ({((triangle.faceOpposite 2).orthogonalProjectionSpan (triangle.points 0) : Plane),
+      ((triangle.faceOpposite 1).orthogonalProjectionSpan (triangle.points 0) : Plane),
+      ((triangle.faceOpposite 0).orthogonalProjectionSpan (triangle.points 0) : Plane)} :
+      Set Plane) = triangle.altitude 0 :=
+  triangle.simson_wallace.2.2.2.1
+
+example : let p := Equiv.pointReflection triangle.circumcenter (triangle.points 0)
+    affineSpan ℝ ({((triangle.faceOpposite 2).orthogonalProjectionSpan p : Plane),
+      ((triangle.faceOpposite 1).orthogonalProjectionSpan p : Plane),
+      ((triangle.faceOpposite 0).orthogonalProjectionSpan p : Plane)} : Set Plane) =
+      line[ℝ, triangle.points 1, triangle.points 2] := by
+  dsimp only
+  exact triangle.simson_wallace.2.2.2.2 _
+    (Sphere.isDiameter_iff_left_mem_and_pointReflection_center_left.mpr
+      ⟨triangle.mem_circumsphere 0, rfl⟩)
