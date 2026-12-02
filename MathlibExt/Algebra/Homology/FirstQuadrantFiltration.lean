@@ -59,6 +59,14 @@ private theorem partialTotal_degree_hom_ext (p n : ℕ) {Y : C}
     (h : ∀ (i : Fin (p + 1)) (j : ℕ) (hij : i.1 + j = n),
       K.partialTotalComponent p i j n hij ≫ f = K.partialTotalComponent p i j n hij ≫ g) :
     f = g := by
+  let hPT : (K.firstStupidTrunc p).total (ComplexShape.down ℕ) =
+      K.partialTotal p := rfl
+  let toPartial : ((K.firstStupidTrunc p).total (ComplexShape.down ℕ)).X n ⟶
+      (K.partialTotal p).X n :=
+    eqToHom (congrArg (fun L => L.X n) hPT)
+  letI toPartial_epi : Epi toPartial :=
+    inferInstanceAs (Epi (eqToHom (congrArg (fun L => L.X n) hPT)))
+  apply (cancel_epi toPartial).1
   apply HomologicalComplex₂.total.hom_ext
   intro i j hij
   by_cases hi : i < p + 1
@@ -66,20 +74,18 @@ private theorem partialTotal_degree_hom_ext (p n : ℕ) {Y : C}
     let e := ComplexShape.embeddingDownNatInitialSegment p
     have he : e.f i' = i := rfl
     let hST : K.stupidTrunc e = K.firstStupidTrunc p := rfl
-    let hPT : (K.firstStupidTrunc p).total (ComplexShape.down ℕ) =
-        K.partialTotal p := rfl
-    let inc : ((K.stupidTrunc e).X i).X j ⟶ (K.partialTotal p).X n :=
-      eqToHom (congrArg (fun L => (L.X i).X j) hST) ≫
-        (K.firstStupidTrunc p).ιTotal (ComplexShape.down ℕ) i j n hij ≫
-        eqToHom (congrArg (fun L => L.X n) hPT)
+    let toStage : ((K.stupidTrunc e).X i).X j ⟶ ((K.firstStupidTrunc p).X i).X j :=
+      eqToHom (congrArg (fun L => (L.X i).X j) hST)
+    letI toStage_epi : Epi toStage :=
+      inferInstanceAs (Epi (eqToHom (congrArg (fun L => (L.X i).X j) hST)))
     have hcoord : K.partialTotalComponent p i' j n hij =
-        (K.stupidTruncXIso e he).inv.f j ≫ inc := by
+        (K.stupidTruncXIso e he).inv.f j ≫ toStage ≫
+          (K.firstStupidTrunc p).ιTotal (ComplexShape.down ℕ) i j n hij ≫ toPartial := by
       rfl
-    apply (cancel_epi ((K.stupidTruncXIso e he).inv.f j)).1
+    apply (cancel_epi ((K.stupidTruncXIso e he).inv.f j ≫ toStage)).1
     have hc := h i' j hij
     rw [hcoord] at hc
-    dsimp only [inc, hST, hPT] at hc
-    simpa only [eqToHom_refl, Category.id_comp, Category.comp_id, Category.assoc] using hc
+    simpa only [Category.assoc] using hc
   · have hz : IsZero (((K.firstStupidTrunc p).X i).X j) := by
       apply (HomologicalComplex.eval C (ComplexShape.down ℕ) j).map_isZero
       apply K.isZero_stupidTrunc_X (ComplexShape.embeddingDownNatInitialSegment p)
