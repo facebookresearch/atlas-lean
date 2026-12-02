@@ -25,7 +25,7 @@ bar face maps.
 
 noncomputable section
 
-open CategoryTheory Limits
+open CategoryTheory Limits CategoryTheory.nerve
 
 universe v₁ v₂ u₁ u₂
 
@@ -51,7 +51,7 @@ theorem faceLeftHom_faceLeftHom {n : ℕ} (i j : Fin (n + 2))
       i.castSucc.succAbove (j.succAbove (0 : Fin (n + 1))) := by
     exact SimplexCategory.congr_toOrderHom_apply
       (SimplexCategory.δ_comp_δ hij) (0 : Fin (n + 1))
-  unfold faceLeftHom
+  unfold faceLeftHom mapLeftHom
   change (F.map _ ≫ F.map _) ≫ eqToHom _ = F.map _ ≫ F.map _
   rw [← F.map_comp]
   rw [← F.map_comp]

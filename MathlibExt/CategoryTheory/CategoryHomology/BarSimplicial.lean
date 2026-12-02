@@ -51,23 +51,15 @@ noncomputable def coefficientBarData : SimplicialObject.Data A where
   δ_comp_σ_of_gt h := coefficientBar_face_degeneracy_of_gt M _ _ h
   σ_comp_σ h := coefficientBarDegeneracy_comp_degeneracy M _ _ h
 
-/-- Simplicial category bar with covariant coefficients. -/
-noncomputable def coefficientBarSimplicial : SimplicialObject A :=
-  SimplicialObject.Data.toSimplicialObject (coefficientBarData M)
-
-/-- The degree-n value of the simplicial coefficient bar is its degree-n coproduct bar object. -/
-@[simp]
-theorem coefficientBarSimplicial_obj (n : ℕ) :
-    (coefficientBarSimplicial M).obj (Opposite.op (SimplexCategory.mk n)) =
-      coefficientBarObj M n := by
-  exact SimplicialObject.Data.toSimplicialObject_obj_mk (coefficientBarData M) n
+-- The simplicial bar and its degree-object formula are supplied by the canonical
+-- all-simplex construction in BarConstruction.
 
 /-- The simplicial coefficient bar sends a coface generator to the corresponding bar face map. -/
 @[simp]
 theorem coefficientBarSimplicial_map_δ {n : ℕ} (i : Fin (n + 2)) :
     (coefficientBarSimplicial M).map (SimplexCategory.δ i).op =
       coefficientBarFace M i := by
-  exact SimplicialObject.Data.toSimplicialObject_map_δ (coefficientBarData M) i
+  exact coefficientBarSimplicial_δ M i
 
 /-- The simplicial coefficient bar sends a codegeneracy generator to the corresponding bar
 degeneracy map. -/
@@ -75,18 +67,10 @@ degeneracy map. -/
 theorem coefficientBarSimplicial_map_σ {n : ℕ} (i : Fin (n + 1)) :
     (coefficientBarSimplicial M).map (SimplexCategory.σ i).op =
       coefficientBarDegeneracy M i := by
-  exact SimplicialObject.Data.toSimplicialObject_map_σ (coefficientBarData M) i
+  exact coefficientBarSimplicial_σ M i
 
-section
-
-variable [Preadditive A]
-
-/-- Unnormalized alternating-face coefficient bar complex. -/
-noncomputable def coefficientBarComplex : ChainComplex A ℕ :=
-  (AlgebraicTopology.alternatingFaceMapComplex A).obj
-    (coefficientBarSimplicial M)
-
-end
+-- The alternating-face bar complex is the canonical coefficientBarComplex from
+-- BarConstruction, under the same preadditive hypothesis.
 
 section
 
