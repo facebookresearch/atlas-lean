@@ -2,3 +2,7 @@
 
 - [The dual of L^1 for a σ-finite measure](dual-of-l1/README.md)
 - [The integral representation of the dual of $L^p$ for $1<p<\infty$](dual-lp-interior.md)
+
+## Sources
+
+- Roadmap for the interior-exponent theorem: Tau Ceti, [*Banach space theory*, B5, “Function spaces and weak compactness”](https://github.com/TauCetiProject/TauCetiRoadmap/blob/8cc2f79f60ebc394160c214a3d0abd16c3c0aff9/TauCetiRoadmap/BanachSpaceTheory/README.md#L1052-L1065).
