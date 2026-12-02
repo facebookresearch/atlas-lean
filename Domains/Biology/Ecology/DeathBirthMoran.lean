@@ -49,8 +49,8 @@ probability `ρ_dB` of a single mutant placed at a uniformly random vertex.
   `fixationProbFrom_univ`: the fixation probabilities are limits, solve the first-step equations,
   and take the values `0` and `1` at the absorbing states.
 * `fixationProbFrom_singleton_le`: the single mutant at `v` reaches fixation with probability at
-  most `Q / (1 + Q)`, where `Q` is the probability, per death event, that it reproduces into the
-  vacancy: it is lost if it dies first.
+  most `Q / (1 + Q)`, where `Q = ∑_x q(v, x)` and `q(v, x)` is the probability that `v` fills the
+  vacancy at `x` when `x` dies: the mutant is lost if `v` dies before it reproduces.
 * `fixationProb_le_averageOutDegree`: **Lemma 1 of Tkadlec, Pavlogiannis, Chatterjee and Nowak**.
   On a strongly connected structure with no self-loops, `ρ_dB ≤ d r / (d r + d + r - 1)` for every
   `r > 1`; the bound tends to `d / (d + 1)` as `r → ∞`, and `ρ_dB ≤ d / (d + 1) < 1`.
@@ -472,7 +472,8 @@ theorem fixationProb_le_of_forall_exists_pos (hW : ∀ u v, 0 ≤ W u v) (hloop 
   obtain ⟨N, hN_def⟩ : ∃ N : ℝ, N = Fintype.card V := ⟨_, rfl⟩
   have hN : 0 < N := hN_def ▸ Nat.cast_pos.2 Fintype.card_pos
   obtain ⟨d, hd_def⟩ : ∃ d, d = averageOutDegree W := ⟨_, rfl⟩
-  -- `Q v`: per death event, the total probability that the single mutant at `v` reproduces.
+  -- `Q v = ∑_x q(v, x)`, where `q(v, x)` is the probability that the single mutant at `v` fills
+  -- the vacancy at `x` when `x` dies.
   obtain ⟨Q, hQ_def⟩ : ∃ Q : V → ℝ,
       Q = fun v => ∑ x, W v x * r / ∑ u, W u x * fitness r {v} u := ⟨_, rfl⟩
   -- `k x`: the in-degree of `x`.
@@ -548,6 +549,15 @@ theorem exists_pos_of_isIrreducible {W : Matrix V V ℝ} (hW : W.IsIrreducible) 
   obtain ⟨p, hp⟩ := hW.connected x x
   obtain ⟨c, p', e, rfl⟩ := (Quiver.Path.length_ne_zero_iff_eq_cons (p := p)).1 hp.ne'
   exact ⟨c, e.down⟩
+
+omit [DecidableEq V] [Fintype V] in
+-- An irreducible weight matrix with no self-loops has no single vertex: an in-neighbour of a
+-- vertex is another vertex.
+theorem nontrivial_of_isIrreducible [Nonempty V] {W : Matrix V V ℝ} (hW : W.IsIrreducible)
+    (hloop : ∀ v, W v v = 0) : Nontrivial V := by
+  obtain ⟨x⟩ := ‹Nonempty V›
+  obtain ⟨u, hu⟩ := exists_pos_of_isIrreducible hW x
+  exact ⟨⟨u, x, fun h => by rw [h, hloop] at hu; exact lt_irrefl 0 hu⟩⟩
 
 omit [DecidableEq V] in
 -- If every vertex has an out-neighbour, the average out-degree is at least `1`.
