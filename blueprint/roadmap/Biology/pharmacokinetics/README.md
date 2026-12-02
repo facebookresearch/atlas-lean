@@ -27,7 +27,6 @@ models of concentration measurements. Enzyme kinetics as such is under Systems b
 - [MIRD internal dosimetry](mird-internal-dosimetry/README.md)
 - [Three-compartment pharmacokinetics](three-compartment-pharmacokinetics/README.md)
 - [Tracer kinetics and the central volume principle](tracer-kinetics-and-the-central-volume-principle/README.md)
-- [Transit times and mean ages of compartmental systems](transit-times-and-mean-ages-of-compartmental-systems/README.md)
 
 ## Further mathematical reading
 

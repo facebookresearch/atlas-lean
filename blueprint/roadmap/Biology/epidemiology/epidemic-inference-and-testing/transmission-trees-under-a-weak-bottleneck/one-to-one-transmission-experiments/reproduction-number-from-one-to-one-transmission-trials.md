@@ -18,7 +18,7 @@ with $\widehat{R}_0 = \infty$ when every pair transmits ($k = n$). Confidence li
 
 ## Depends on
 
-- [Solution of the Kermack–McKendrick SIR system](../../sir-seir-and-sis-models/kermack-mckendrick-sir-model/is-solution.md)
+- [Solution of the Kermack–McKendrick SIR system](../../../sir-seir-and-sis-models/kermack-mckendrick-sir-model/is-solution.md)
 
 ## Expansion
 

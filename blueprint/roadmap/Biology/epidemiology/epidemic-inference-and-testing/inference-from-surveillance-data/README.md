@@ -7,3 +7,4 @@ Estimating transmission and pathogen diversity from case and genomic surveillanc
 - [Lineage fitness from genomic surveillance](lineage-fitness-from-genomic-surveillance/README.md)
 - [Ensemble Kalman filtering of epidemic models](ensemble-kalman-filtering-of-epidemic-models/README.md)
 - [Interval prediction of epidemic trajectories](interval-prediction-of-epidemic-trajectories/README.md)
+- [End-of-epidemic declaration](end-of-epidemic-declaration/README.md)
