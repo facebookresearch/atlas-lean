@@ -242,11 +242,11 @@ theorem rerandomize_spec [Fintype G] [Fact q.Prime] (hgen : ∀ x : G, x ∈ Sub
       (rerandomize q g u v w).map (fun p => (u, p.1, p.2)) =
         (uniformOfFintype (ZMod q)).map fun r => (u, gpow g r, gpow u r)) ∧
     (∀ u v w : G, ¬ IsDHTriple q g u v w → rerandomize q g u v w = uniformOfFintype (G × G)) ∧
-    (∀ {S : Type*} [Fintype S] [Nonempty S] (D : G → G → G → S → Bool) (V W : G → G),
+    (∀ {S : Type} [Fintype S] [Nonempty S] (D : G → G → G → S → Bool) (V W : G → G),
       (∀ u, IsDHTriple q g u (V u) (W u)) →
         ((uniformOfFintype G).bind fun u => (rerandomize q g u (V u) (W u)).bind fun p =>
           (uniformOfFintype S).map fun s => D u p.1 p.2 s) = ElGamal.ddhReal q g D) ∧
-    (∀ {S : Type*} [Fintype S] [Nonempty S] (D : G → G → G → S → Bool) (V W : G → G),
+    (∀ {S : Type} [Fintype S] [Nonempty S] (D : G → G → G → S → Bool) (V W : G → G),
       (∀ u, ¬ IsDHTriple q g u (V u) (W u)) →
         ((uniformOfFintype G).bind fun u => (rerandomize q g u (V u) (W u)).bind fun p =>
           (uniformOfFintype S).map fun s => D u p.1 p.2 s) = ElGamal.ddhRand q g D) := by
