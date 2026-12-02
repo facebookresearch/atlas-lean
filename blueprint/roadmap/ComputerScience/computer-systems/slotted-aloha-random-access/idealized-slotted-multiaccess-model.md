@@ -17,7 +17,7 @@ The idealized slotted multiaccess model has many nodes sharing one channel in fi
 
 ## Depends on
 
-None.
+- [Poisson process](../../../Probability/point-processes/poisson-processes/is-poisson-process.md)
 
 ## Proof depends on
 
