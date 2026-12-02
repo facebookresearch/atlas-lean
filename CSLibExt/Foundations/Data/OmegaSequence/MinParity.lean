@@ -21,12 +21,12 @@ min-parity condition is `∃ n, Even n ∧ IsLeast (infOcc ps) n`.
 
 * `Cslib.ωSequence.exists_isLeast_infOcc`: if `ps k ≤ d` for every `k`, then some `n ≤ d` is the
   least value occurring infinitely often in `ps`.
-* `Cslib.ωSequence.infOcc_map_sub`: if `ps k ≤ D` for every `k`, then the values occurring
+* `Cslib.ωSequence.infOcc_map_const_sub`: if `ps k ≤ D` for every `k`, then the values occurring
   infinitely often in `k ↦ D - ps k` are the `D - n` for the values `n` occurring infinitely often
   in `ps`.
-* `Cslib.ωSequence.exists_even_isLeast_infOcc_iff_parityEven_map_sub`: if `ps k ≤ d` for every
-  `k` and `D ≥ d` is even, then `ps` satisfies the even min-parity condition iff `k ↦ D - ps k`
-  satisfies the even max-parity condition `ParityEven`.
+* `Cslib.ωSequence.exists_even_isLeast_infOcc_iff_parityEven_map_const_sub`: if `ps k ≤ d` for
+  every `k` and `D ≥ d` is even, then `ps` satisfies the even min-parity condition iff
+  `k ↦ D - ps k` satisfies the even max-parity condition `ParityEven`.
 
 The subtraction `D - ps k` is truncated subtraction of natural numbers; under these hypotheses
 `ps k ≤ D`, so it does not truncate.
@@ -49,7 +49,7 @@ theorem exists_isLeast_infOcc {d : ℕ} (hb : ∀ k, ps k ≤ d) : ∃ n ≤ d, 
   exact ⟨sInf (infOcc ps), (Nat.sInf_le hm.1).trans hmd, Nat.sInf_mem hne,
     fun n hn => Nat.sInf_le hn⟩
 
-theorem infOcc_map_sub {D : ℕ} (hb : ∀ k, ps k ≤ D) :
+theorem infOcc_map_const_sub {D : ℕ} (hb : ∀ k, ps k ≤ D) :
     infOcc (ps.map (D - ·)) = (D - ·) '' infOcc ps := by
   ext m
   simp only [infOcc, Set.mem_ofPred_eq, Set.mem_image, get_map]
@@ -73,7 +73,7 @@ Since $p_k \le d \le D$, the natural-number subtraction $D - p_k$ does not trunc
 
 Source: M. Jurdziński, "Small progress measures for solving parity games", STACS 2000, LNCS 1770,
 Springer, 2000, Section 1 (the min-parity convention). -/
-theorem exists_even_isLeast_infOcc_iff_parityEven_map_sub {d D : ℕ} (hb : ∀ k, ps k ≤ d)
+theorem exists_even_isLeast_infOcc_iff_parityEven_map_const_sub {d D : ℕ} (hb : ∀ k, ps k ≤ d)
     (hdD : d ≤ D) (hD : Even D) :
     (∃ n, Even n ∧ IsLeast (infOcc ps) n) ↔ ParityEven (ps.map (D - ·)) := by
   have hbD : ∀ k, ps k ≤ D := fun k => (hb k).trans hdD
@@ -84,10 +84,10 @@ theorem exists_even_isLeast_infOcc_iff_parityEven_map_sub {d D : ℕ} (hb : ∀ 
   constructor
   · rintro ⟨n, hn, hleast⟩
     refine ⟨D - n, (Nat.even_sub (hle n hleast.1)).mpr (iff_of_true hD hn), ?_⟩
-    rw [isMaxInfOcc_iff_isGreatest_infOcc, infOcc_map_sub hbD]
+    rw [isMaxInfOcc_iff_isGreatest_infOcc, infOcc_map_const_sub hbD]
     exact hanti.map_isLeast hleast
   · rintro ⟨m, hm, hmax⟩
-    rw [isMaxInfOcc_iff_isGreatest_infOcc, infOcc_map_sub hbD] at hmax
+    rw [isMaxInfOcc_iff_isGreatest_infOcc, infOcc_map_const_sub hbD] at hmax
     obtain ⟨n, hn, rfl⟩ := hmax.1
     have hnD := hle n hn
     refine ⟨n, ((Nat.even_sub hnD).mp hm).mp hD, hn, fun x hx => ?_⟩

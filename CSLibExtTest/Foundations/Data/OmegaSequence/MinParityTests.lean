@@ -71,7 +71,7 @@ example : ParityOdd oneThenThreeTwo :=
 /-- With `d = 3` and `D = 4`, the reversed sequence `3, 1, 2, 1, 2, 1, ...` satisfies the even
 max-parity condition. -/
 example : ParityEven (oneThenThreeTwo.map (4 - ·)) :=
-  (exists_even_isLeast_infOcc_iff_parityEven_map_sub oneThenThreeTwo_le (by omega)
+  (exists_even_isLeast_infOcc_iff_parityEven_map_const_sub oneThenThreeTwo_le (by omega)
     (by decide)).mp oneThenThreeTwo_minParity
 
 /-- `1, 2, 1, 2, ...`. -/
@@ -108,7 +108,7 @@ example : ParityEven oneTwo :=
 max-parity condition. -/
 example : ¬ ParityEven (oneTwo.map (2 - ·)) := fun h =>
   oneTwo_not_minParity
-    ((exists_even_isLeast_infOcc_iff_parityEven_map_sub oneTwo_le le_rfl even_two).mpr h)
+    ((exists_even_isLeast_infOcc_iff_parityEven_map_const_sub oneTwo_le le_rfl even_two).mpr h)
 
 /-- For bounded sequences, the even min-parity condition says that the least value occurring
 infinitely often is even. -/
