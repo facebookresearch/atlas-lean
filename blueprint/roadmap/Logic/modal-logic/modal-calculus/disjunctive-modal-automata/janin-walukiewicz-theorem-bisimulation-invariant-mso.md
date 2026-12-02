@@ -1,8 +1,8 @@
 # Janin–Walukiewicz theorem: the μ-calculus is the bisimulation-invariant fragment of MSO
 
-Van Benthem's theorem identifies basic modal logic with the bisimulation-invariant part of first-order logic; Janin and Walukiewicz proved the same for the modal μ-calculus and monadic second-order logic.
+[Van Benthem's theorem](../../bisimulation/van-benthem-characterisation.md) identifies basic modal logic with the bisimulation-invariant part of first-order logic; Janin and Walukiewicz proved the same for the modal μ-calculus and monadic second-order logic.
 
-Monadic second-order logic (MSO) over transition graphs extends first-order logic over the edge relations and the propositional predicates with quantification over sets of states. Every μ-calculus formula translates into an MSO formula with one free variable defining the same states, for example by translating $\nu Z.\varphi$ at $x$ as $\exists Z\,\big(\forall y\,(Z(y) \to \varphi[y]) \wedge Z(x)\big)$; the translation is invariant under [bisimulation](../../bisimulation/bisimulation.md). An MSO formula $\varphi(x)$ is *bisimulation invariant* if it holds at bisimilar states of any two transition systems alike.
+Monadic second-order logic (MSO) over transition graphs extends first-order logic over the edge relations and the propositional predicates with quantification over sets of states. Every closed μ-calculus formula translates into an MSO formula with one free first-order variable defining the same states, for example by translating $\nu Z.\varphi$ at $x$ as $\exists Z\,\big(\forall y\,(Z(y) \to \varphi[y]) \wedge Z(x)\big)$; the translation is invariant under [bisimulation](../../bisimulation/bisimulation.md). An MSO formula $\varphi(x)$ is *bisimulation invariant* if it holds at bisimilar states of any two transition systems alike.
 
 **Theorem (Janin and Walukiewicz).** Every bisimulation-invariant MSO formula with one free variable is equivalent to a formula of the modal μ-calculus. Hence the modal μ-calculus is exactly the bisimulation-invariant fragment of MSO over transition systems.
 
@@ -13,19 +13,17 @@ The theorem concerns all transition systems. Van Benthem's theorem also holds re
 ## Depends on
 
 - [Bisimulation](../../bisimulation/bisimulation.md)
-- [Van Benthem's characterization theorem](../../bisimulation/van-benthem-characterisation.md)
 - [Formulas of the modal μ-calculus](../mu-formula.md)
 
 ## Proof depends on
 
 - [μ-automata have the expressive power of the modal μ-calculus](mu-automata-are-equivalent-to-the-mu-calculus.md)
 - [Bisimulation](../../bisimulation/bisimulation.md)
-- [Van Benthem's characterization theorem](../../bisimulation/van-benthem-characterisation.md)
 - [Formulas of the modal μ-calculus](../mu-formula.md)
 
 ## Expansion
 
-Needs a page for MSO over transition systems (multi-relation structures), the ω-expansion construction and its bisimilarity with the original model, and Walukiewicz's automata characterization of MSO on trees of arbitrary branching. The primary CONCUR 1996 paper could not be opened; the handbook chapter settles the statement.
+Needs a page for MSO over transition systems (multi-relation structures), the ω-expansion construction and its bisimilarity with the original model, and Walukiewicz's automata characterization of MSO on trees of arbitrary branching.
 
 ## Sources
 

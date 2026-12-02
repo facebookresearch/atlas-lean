@@ -30,7 +30,7 @@ None.
 
 ## Expansion
 
-The three example liftings each deserve a short page checking naturality; the notions of rank-one axioms and one-step soundness and completeness (Definition 1.8 of the first source) belong to separate pages on axiomatizations.
+The three example liftings each deserve a short page checking naturality; rank-one axioms (Definition 1.2 of the first source), one-step soundness (Definition 1.8) and strong one-step completeness over finite sets (Definition 2.4) belong to separate pages on axiomatizations.
 
 ## Sources
 

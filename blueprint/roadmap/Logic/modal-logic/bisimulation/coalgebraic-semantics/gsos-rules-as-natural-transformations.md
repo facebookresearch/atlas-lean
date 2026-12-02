@@ -6,7 +6,7 @@ Let $\Sigma$ be a signature of operators with arities, $TX$ the set of $\Sigma$-
 
 $$\frac{\{x_i \xrightarrow{a} y^a_{ij}\}_{1 \le i \le n,\ a \in A_i,\ 1 \le j \le m^a_i} \qquad \{x_i \stackrel{b}{\nrightarrow}\}_{1 \le i \le n,\ b \in B_i}}{\sigma(x_1, \dots, x_n) \xrightarrow{c} t}$$
 
-where $\sigma$ has arity $n$, $A_i, B_i \subseteq A$, the variables $x_i$ and $y^a_{ij}$ are all distinct, and they are the only variables occurring in the term $t$. Positive premises say an argument can move, negative premises say it cannot. A set of rules is *image finite* if there are finitely many rules for each operator and each action. Each set $R$ of rules defines, for every set $X$, a map
+where $\sigma$ has arity $n$, $A_i, B_i \subseteq A$, the variables $x_i$ and $y^a_{ij}$ are all distinct, and they are the only variables occurring in the term $t$. Positive premises say an argument can move, negative premises say it cannot. A set of rules is *image finite* if there are finitely many rules for each operator and each action. Each image-finite set $R$ of rules defines, for every set $X$, a map
 
 $$[\![R]\!]_X \colon \coprod_{\sigma \in \Sigma} \big(X \times (\mathcal{P}_{\mathrm{fin}}X)^A\big)^{\mathrm{ar}(\sigma)} \to (\mathcal{P}_{\mathrm{fin}}TX)^A,$$
 
@@ -30,4 +30,4 @@ Needs a page for the free monad on a signature functor (terms over variables) an
 
 ## Sources
 
-- D. Turi and G. Plotkin, "Towards a mathematical operational semantics", LICS 1997, 280–291, [doi:10.1109/LICS.1997.614955](https://doi.org/10.1109/LICS.1997.614955), open copy [Edinburgh Research Archive](https://era.ed.ac.uk/handle/1842/215): Section 1, rule format (3), Condition 1.1, Definition 1.1 (GSOS rule), Theorem 1.1 (GSOS is natural) with its proof and the remark on infinite $A$; Section 2 (the behaviour functor and the free monad $T$); Section 3, abstract GSOS rules (8) and Proposition 3.1.
+- D. Turi and G. Plotkin, "Towards a mathematical operational semantics", LICS 1997, 280–291, [doi:10.1109/LICS.1997.614955](https://doi.org/10.1109/LICS.1997.614955), open copy [Edinburgh Research Archive](https://era.ed.ac.uk/handle/1842/215), [PDF](https://era.ed.ac.uk/bitstreams/43947d9f-ee38-46c0-b2e8-aec1c8229168/download): Section 1, rule format (3), Condition 1.1, Definition 1.1 (GSOS rule), Theorem 1.1 (GSOS is natural) with its proof and the remark on infinite $A$; Section 2 (the behaviour functor and the free monad $T$); Section 3, abstract GSOS rules (8) and Proposition 3.1.
