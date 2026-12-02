@@ -58,7 +58,6 @@ open MeasureTheory Filter Topology
 
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
 
-
 /-- `K` is ideal-irreducible: for no measurable set `E` with `μ E > 0` and `μ Eᶜ > 0` does `K`
 map the functions vanishing off `E` to functions vanishing off `E`. -/
 def IsIdealIrreducible (K : Lp ℝ 1 μ →L[ℝ] Lp ℝ 1 μ) : Prop :=
@@ -71,6 +70,5 @@ infective distribution dies out over generations, `‖K^m φ‖ → 0`. -/
 theorem_wanted tendsto_norm_pow_apply_zero (K : Lp ℝ 1 μ →L[ℝ] Lp ℝ 1 μ)
     (hK : generationGrowth K < 1) (φ : Lp ℝ 1 μ) :
     Tendsto (fun m : ℕ => ‖(K ^ m) φ‖) atTop (𝓝 0)
-
 
 end WantedExt.Biology.Epidemiology.NextGenerationOperatorWanted
