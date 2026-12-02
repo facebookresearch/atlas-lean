@@ -92,31 +92,6 @@ public theorem_wanted lucas_fib_weighted_binomial_sum_even_step
         n * L k ^ (n - 1) * L (r + n * k) * (Int.fib k : ℝ) +
           n * L k ^ n * (Int.fib (r + n * k) : ℝ)
 
-/-- **Telescoping sums of Lucas numbers over Fibonacci squares plus one.** Let $F_m$ denote the
-Fibonacci numbers and $L_m$ the Lucas numbers ($L_0 = 2$, $L_1 = 1$, $L_{m+2} = L_{m+1} + L_m$).
-For every natural number $n$,
-$$\sum_{k=1}^{n} \frac{L_{2k+1}}{F_{2k+1}^2 + 1} = \frac{3}{2} - \frac{L_{2n+2}}{F_{2n+2}^2 + 1}$$
-and
-$$\sum_{k=1}^{n} \frac{L_{2k+1}}{L_{2k} L_{2k+2}} \cdot
-\frac{(F_{2k}^2 + 1)(F_{2k+2}^2 + 1)}{F_{2k+1}^2 + 1} =
-\frac{F_{2n+2}^2 + 1}{L_{2n+2}} - \frac{2}{3},$$
-and the real series $\sum_{k \ge 1} L_{2k+1} / (F_{2k+1}^2 + 1)$ has sum $3/2$.
-
-Source: Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of
-Integer Sequences 27 (2024), Article 24.6.2, Proposition 4
-(`jis-2024-24.6.2-prop-4`). -/
-public theorem_wanted sum_lucas_div_fib_sq_add_one (n : ℕ) :
-    ∑ k ∈ Finset.Icc 1 n,
-          (lucasNumber (2 * k + 1) : ℝ) / ((Nat.fib (2 * k + 1) : ℝ) ^ 2 + 1) =
-        3 / 2 - (lucasNumber (2 * (n + 1)) : ℝ) / ((Nat.fib (2 * (n + 1)) : ℝ) ^ 2 + 1) ∧
-      ∑ k ∈ Finset.Icc 1 n,
-          (lucasNumber (2 * k + 1) : ℝ) /
-              ((lucasNumber (2 * k) : ℝ) * (lucasNumber (2 * k + 2) : ℝ)) *
-            (((Nat.fib (2 * k) : ℝ) ^ 2 + 1) * ((Nat.fib (2 * k + 2) : ℝ) ^ 2 + 1) /
-              ((Nat.fib (2 * k + 1) : ℝ) ^ 2 + 1)) =
-        ((Nat.fib (2 * (n + 1)) : ℝ) ^ 2 + 1) / (lucasNumber (2 * n + 2) : ℝ) - 2 / 3 ∧
-      HasSum (fun k : ℕ => (lucasNumber (2 * (k + 1) + 1) : ℝ) /
-        ((Nat.fib (2 * (k + 1) + 1) : ℝ) ^ 2 + 1)) (3 / 2)
 
 /-- **Binomial sum with even powers of a Lucas number.** Let $F_m$ and $L_m$ denote the Fibonacci
 and Lucas numbers. For all natural numbers $k$ and $n$,
@@ -134,31 +109,6 @@ public theorem_wanted fib_cube_mul_sum_choose_lucas_pow (k n : ℕ) :
           (lucasNumber k : ℝ) ^ (2 * j) =
       1 / 10 * ((2 * n + 1) * (Nat.fib (2 * k) : ℝ) * (lucasNumber ((2 * n + 1) * k) : ℝ) -
         (Nat.fib ((2 * n + 1) * k) : ℝ) * (lucasNumber k : ℝ) ^ 2)
-
-/-- **Cubic gibonacci identity from Candido's identity.** Let $G : \mathbb{Z} \to \mathbb{R}$ be
-a gibonacci sequence, that is, $G_{j+2} = G_{j+1} + G_j$ for every integer $j$. Then for every
-integer $k$,
-
-$$
-G_k^2 \bigl(G_{k+1} (G_{k+2} + G_k) + G_{k+2} (G_{k+3} + G_{k+1}) -
-G_k (G_{k+1} + G_{k-1})\bigr) +
-G_{k+1}^2 \bigl(G_k (G_{k+1} + G_{k-1}) + G_{k+2} (G_{k+3} + G_{k+1}) -
-G_{k+1} (G_{k+2} + G_k)\bigr) +
-G_{k+2}^2 \bigl(G_k (G_{k+1} + G_{k-1}) + G_{k+1} (G_{k+2} + G_k) -
-G_{k+2} (G_{k+3} + G_{k+1})\bigr) = 0.
-$$
-
-Source: Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of
-Integer Sequences 27 (2024), Article 24.6.2, Proposition 7
-(`jis-2024-24.6.2-prop-7`). -/
-public theorem_wanted gibonacci_candido_derivative_identity
-    (G : ℤ → ℝ) (hG : ∀ j : ℤ, G (j + 2) = G (j + 1) + G j) (k : ℤ) :
-    G k ^ 2 * (G (k + 1) * (G (k + 2) + G k) + G (k + 2) * (G (k + 3) + G (k + 1)) -
-          G k * (G (k + 1) + G (k - 1))) +
-        G (k + 1) ^ 2 * (G k * (G (k + 1) + G (k - 1)) +
-          G (k + 2) * (G (k + 3) + G (k + 1)) - G (k + 1) * (G (k + 2) + G k)) +
-        G (k + 2) ^ 2 * (G k * (G (k + 1) + G (k - 1)) +
-          G (k + 1) * (G (k + 2) + G k) - G (k + 2) * (G (k + 3) + G (k + 1))) = 0
 
 
 /-- **Alternating Fibonacci and Lucas sums from the Gelin–Cesàro identity.** Let $F_m$ and $L_m$
@@ -317,27 +267,6 @@ public theorem_wanted six_mul_sum_gibonacci_sq_mul_sum_mixed
           4 * H (r + n) * G (k + n) ^ 3 + H (r + n + 1) * G (k + n + 1) ^ 3)
 
 
-/-- **Four-index product identity for two gibonacci sequences.** Let
-$G, H : \mathbb{Z} \to \mathbb{R}$, written $j \mapsto G_j$ and $j \mapsto H_j$, satisfy
-$G_{j+2} = G_{j+1} + G_j$ and $H_{j+2} = H_{j+1} + H_j$ for every integer $j$, and let $F_m$ be
-the Fibonacci numbers, extended to negative indices by $F_{-m} = (-1)^{m+1} F_m$. Then for all
-integers $k$, $r$, $s$ and $t$,
-$$
-F_s (G_0 H_{k+r+t-1} + G_1 H_{k+r+t}) - (-1)^r F_{s-r} G_k (H_{t+1} + H_{t-1}) +
-(-1)^r G_k H_{s-r+t} = G_{k+s} H_{r+t}.
-$$
-
-Source: Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of
-Integer Sequences 27 (2024), Article 24.6.2, Proposition 36
-(`jis-2024-24.6.2-prop-36`). -/
-public theorem_wanted gibonacci_product_four_index_identity
-    (G H : ℤ → ℝ) (hG : ∀ j : ℤ, G (j + 2) = G (j + 1) + G j)
-    (hH : ∀ j : ℤ, H (j + 2) = H (j + 1) + H j) (k r s t : ℤ) :
-    (Int.fib s : ℝ) * (G 0 * H (k + r + t - 1) + G 1 * H (k + r + t)) -
-        (-1 : ℝ) ^ r * (Int.fib (s - r) : ℝ) * G k * (H (t + 1) + H (t - 1)) +
-        (-1 : ℝ) ^ r * G k * H (s - r + t) =
-      G (k + s) * H (r + t)
-
 /-- **Two-sequence Gelin–Cesàro derivative identity for gibonacci sequences.** Let
 $G, H : \mathbb{Z} \to \mathbb{R}$, written $j \mapsto G_j$ and $j \mapsto H_j$, satisfy
 $G_{j+2} = G_{j+1} + G_j$ and $H_{j+2} = H_{j+1} + H_j$ for every integer $j$, and put
@@ -362,31 +291,6 @@ public theorem_wanted gibonacci_gelin_cesaro_two_sequence
         2 * (G 0 ^ 2 - G 1 ^ 2 + G 0 * G 1) * G 0 * (H (r + 2) + H r) +
         2 * (G 0 ^ 2 - G 1 ^ 2 + G 0 * G 1) * G 1 * (H (r + 1) + H (r - 1))
 
-
-/-- **Two-sequence Catalan-type identity for gibonacci sequences.** Let $F_m$ be the Fibonacci
-numbers, extended to all integers $m$ by $F_{m+2} = F_{m+1} + F_m$, and let $G$ and $H$ be
-gibonacci sequences, that is, functions $X : \mathbb{Z} \to \mathbb{R}$ with
-$X_{j+2} = X_{j+1} + X_j$ for every integer $j$. Then for all integers $k$, $r$, $s$, $t$,
-
-$$
-G_{k+s-r} H_{k+r+t} + G_{k+s+r} H_{k-r+t} =
-2 G_{k+s} H_{k+t} +
-(-1)^{k+r} F_r^2 \bigl(G_0 (H_{s+t} + H_{s+t-2}) + G_1 (H_{s+t+1} + H_{s+t-1})\bigr) -
-(-1)^{k+r} F_r^2 (G_{s+1} + G_{s-1}) (H_{t+1} + H_{t-1}).
-$$
-
-Source: Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of
-Integer Sequences 27 (2024), Article 24.6.2, Proposition 45
-(`jis-2024-24.6.2-prop-45`). -/
-public theorem_wanted gibonacci_catalan_type_two_sequence
-    (G H : ℤ → ℝ) (hG : ∀ j : ℤ, G (j + 2) = G (j + 1) + G j)
-    (hH : ∀ j : ℤ, H (j + 2) = H (j + 1) + H j) (k r s t : ℤ) :
-    G (k + s - r) * H (k + r + t) + G (k + s + r) * H (k - r + t) =
-      2 * G (k + s) * H (k + t) +
-        (-1 : ℝ) ^ (k + r) * (Int.fib r : ℝ) ^ 2 *
-          (G 0 * (H (s + t) + H (s + t - 2)) + G 1 * (H (s + t + 1) + H (s + t - 1))) -
-        (-1 : ℝ) ^ (k + r) * (Int.fib r : ℝ) ^ 2 *
-          (G (s + 1) + G (s - 1)) * (H (t + 1) + H (t - 1))
 
 /-- **Gibonacci identity with Fibonacci-square denominators.** Let $G : \mathbb{Z} \to \mathbb{R}$,
 written $j \mapsto G_j$, satisfy $G_{j+2} = G_{j+1} + G_j$ for every integer $j$, and let $F_m$ be
