@@ -1704,6 +1704,31 @@ class Batches(unittest.TestCase):
         result = self.tool("verify")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
+    def test_a_named_folder_keeps_the_module_folders_laid_out_in_it(self) -> None:
+        # A directory placed as a topic whose placements name an existing folder: each module's pages go in a folder
+        # of its own within it, as the full generation lays them out, not all right in it.
+        taxonomy = json.loads((self.root / "scripts/taxonomy.json").read_text())
+        taxonomy["placements"]["MathlibExt/Algebra/Rings"] = {"to": "Algebra/groups", "title": "Ring facts",
+                                                              "folder": "editor-home"}
+        groups = self.root / "blueprint/roadmap/Algebra/groups/README.md"
+
+        def name_the_folder() -> None:
+            self.write("blueprint/roadmap/Algebra/groups/editor-home/README.md", "# Ring facts\n")
+            groups.write_text(groups.read_text() + "- [Ring facts](editor-home/README.md)\n")
+            self.write("scripts/taxonomy.json", self.taxonomy_text(taxonomy))
+        self.merge(1, name_the_folder, "Graph: none\n")
+        self.merge(2, lambda: (self.module("MathlibExt/Algebra/Rings/Units.lean", ["unit_one", "unit_mul"]),
+                               self.module("MathlibExt/Algebra/Rings/Ideals.lean", ["ideal_zero", "ideal_add"])),
+                   "Graph: new\n")
+        result = self.tool("make", "--base", self.base)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        home = self.root / "blueprint/roadmap/Algebra/groups/editor-home"
+        written = sorted(path.relative_to(home).as_posix() for path in home.rglob("*.md") if path.name != "README.md")
+        self.assertEqual(len(written), 4, written)
+        self.assertTrue(all("/" in path for path in written), written)
+        result = self.tool("verify")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
     def test_a_placement_keeps_a_modules_pages_together(self) -> None:
         self.lean_only_merges()
         self.assertEqual(self.tool("make", "--base", self.base).returncode, 0)
