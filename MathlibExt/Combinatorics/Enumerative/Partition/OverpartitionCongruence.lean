@@ -18,6 +18,7 @@ public import Mathlib.SetTheory.Cardinal.Finite
 public import MathlibExt.Combinatorics.Enumerative.Partition.Overpartition
 public import MathlibExt.NumberTheory.QuadraticForms.ThreeSquares
 public import MathlibExt.NumberTheory.SquareRepresentationCongruences
+public import MathlibExt.NumberTheory.TriangularRepresentationWindow
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Combinatorics.Enumerative.Partition.Basic
 import Mathlib.Data.Finset.Powerset
@@ -2552,28 +2553,23 @@ private theorem triangular_le (k : ℕ) : k ≤ triangular k := by
   | zero => exact Nat.zero_le _
   | succ k ih => exact Nat.succ_le_of_lt (ih.trans_lt (triangular_strictMono k.lt_succ_self))
 
-/-- **Triangular number series.** The coefficient at `X^n` is `1` for a triangular
-number `n` (including zero) and `0` otherwise. -/
-public noncomputable def _root_.MetaMathlibExt.triangularNumberSeries : ℤ⟦X⟧ :=
-  PowerSeries.mk fun n =>
-    if n ∈ (Finset.range (n + 1)).image (fun k => k * (k + 1) / 2) then 1 else 0
+private noncomputable def triangularSeries : ℤ⟦X⟧ :=
+  PowerSeries.mk fun n => if n ∈ (Finset.range (n + 1)).image triangular then 1 else 0
 
--- The coefficient formula uses the explicit triangular number at each index.
-public theorem _root_.MetaMathlibExt.coeff_triangularNumberSeries (n : ℕ) :
-    triangularNumberSeries.coeff n =
-      if n ∈ (Finset.range (n + 1)).image (fun k => k * (k + 1) / 2) then 1 else 0 :=
+private theorem coeff_triangularSeries (n : ℕ) :
+    triangularSeries.coeff n = if n ∈ (Finset.range (n + 1)).image triangular then 1 else 0 :=
   PowerSeries.coeff_mk _ _
 
 private theorem coeff_triangularSeries_at (k : ℕ) :
-    triangularNumberSeries.coeff (triangular k) = 1 := by
-  apply (coeff_triangularNumberSeries _).trans
+    triangularSeries.coeff (triangular k) = 1 := by
+  apply (coeff_triangularSeries _).trans
   exact ite_eq_left (Finset.mem_image.mpr ⟨k,
     Finset.mem_range.mpr (Nat.lt_succ_of_le (triangular_le k)), rfl⟩)
 
 private theorem eval_triangularSeries (q : ℂ) :
-    (∑' n : ℕ, (triangularNumberSeries.coeff n : ℂ) * q ^ n) = ∑' k : ℕ, q ^ triangular k := by
-  rw [← triangular_strictMono.injective.tsum_eq
-    (f := fun n => (triangularNumberSeries.coeff n : ℂ) * q ^ n)]
+    (∑' n : ℕ, (triangularSeries.coeff n : ℂ) * q ^ n) = ∑' k : ℕ, q ^ triangular k := by
+  rw [← triangular_strictMono.injective.tsum_eq (f := fun n => (triangularSeries.coeff n : ℂ) *
+    q ^ n)]
   · apply tsum_congr
     simp [coeff_triangularSeries_at]
   · intro n hn
@@ -2582,8 +2578,7 @@ private theorem eval_triangularSeries (q : ℂ) :
       intro hm
       obtain ⟨k, _, hk⟩ := Finset.mem_image.mp hm
       exact h ⟨k, hk⟩
-    change n ∉ (Finset.range (n + 1)).image (fun k => k * (k + 1) / 2) at hnot
-    exact hn (by simp [coeff_triangularNumberSeries, hnot])
+    exact hn (by simp [coeff_triangularSeries, hnot])
 
 private noncomputable abbrev euler : ℤ⟦X⟧ := pentagonalSeries ℤ
 
@@ -2596,11 +2591,11 @@ private theorem eval_euler {q : ℂ} (hq : ‖q‖ < 1) :
 
 private theorem hasSum_triangle_products {q : ℂ} (hq : ‖q‖ < 1) :
     HasSum (fun n : ℕ =>
-      (((triangularNumberSeries * euler).coeff n : ℂ) - ((eulerTwo * eulerTwo).coeff n : ℂ)) *
+      (((triangularSeries * euler).coeff n : ℂ) - ((eulerTwo * eulerTwo).coeff n : ℂ)) *
         q ^ n) 0 := by
-  have hTriangle := opc_summable_norm_series triangularNumberSeries 1 q hq (by
+  have hTriangle := opc_summable_norm_series triangularSeries 1 q hq (by
     intro n
-    rw [coeff_triangularNumberSeries]
+    rw [coeff_triangularSeries]
     split_ifs <;> simp)
   have hEuler := opc_summable_norm_series euler 1 q hq opc_norm_pentCoeff_le_one
   have hTwo := opc_summable_norm_series eulerTwo 1 q hq opc_norm_expand_coeff_le_one
@@ -2611,14 +2606,11 @@ private theorem hasSum_triangle_products {q : ℂ} (hq : ‖q‖ < 1) :
   rw [triangular_tsum_mul_euler hq, pow_two] at hl
   simpa only [sub_self, sub_mul] using hl.sub hr
 
-/-- **Gauss's triangular series identity.** The triangular number series times
-Euler's pentagonal series equals the square of Euler's pentagonal series at `X²`. -/
-public theorem _root_.MetaMathlibExt.triangularNumberSeries_mul_pentagonal :
-    triangularNumberSeries * pentagonalSeries ℤ =
-      (expand 2 two_ne_zero (pentagonalSeries ℤ)) ^ 2 := by
+/-- Gauss's triangular series identity, with the Euler denominator cleared. -/
+private theorem triangular_mul_euler : triangularSeries * euler = eulerTwo ^ 2 := by
   rw [pow_two]
   let c (n : ℕ) : ℂ :=
-    ((triangularNumberSeries * euler).coeff n : ℂ) - ((eulerTwo * eulerTwo).coeff n : ℂ)
+    ((triangularSeries * euler).coeff n : ℂ) - ((eulerTwo * eulerTwo).coeff n : ℂ)
   have hq : ‖((1 / 2 : ℝ) : ℂ)‖ = 1 / 2 := by norm_num [Complex.norm_real]
   have hs : Summable fun n : ℕ => ‖c n‖ * (1 / 2 : ℝ) ^ n := by
     have hs := (hasSum_triangle_products (q := ((1 / 2 : ℝ) : ℂ))
@@ -2630,10 +2622,24 @@ public theorem _root_.MetaMathlibExt.triangularNumberSeries_mul_pentagonal :
   apply Int.cast_injective (α := ℂ)
   exact sub_eq_zero.mp (hz n)
 
+private theorem triangularSeries_eq_triangularThetaSeries :
+    triangularSeries = triangularThetaSeries := by
+  ext n
+  rw [coeff_triangularSeries, coeff_triangularThetaSeries]
+  rfl
+
+/-- **Gauss's triangular series identity.** The triangular theta series times Euler's
+pentagonal series equals the square of Euler's pentagonal series at `X²`. -/
+public theorem _root_.MetaMathlibExt.triangularThetaSeries_mul_pentagonal :
+    triangularThetaSeries * pentagonalSeries ℤ =
+      (expand 2 two_ne_zero (pentagonalSeries ℤ)) ^ 2 := by
+  rw [← triangularSeries_eq_triangularThetaSeries]
+  exact triangular_mul_euler
+
 private noncomputable abbrev shiftedTheta : ℤ⟦X⟧ :=
   expand 2 two_ne_zero (rescale (-1 : ℤ) opcTheta)
 
-private theorem shifted_mul_ped : shiftedTheta * pedSeries = triangularNumberSeries := by
+private theorem shifted_mul_ped : shiftedTheta * pedSeries = triangularSeries := by
   have h := phiFiveCoreAnalog_five_pow_mul.theta_euler_product opcTheta opc_theta_coeff_eq_card
   have h' := congrArg (expand 2 two_ne_zero (R := ℤ)) h
   have hShift : shiftedTheta * expand 4 (by decide) euler = eulerTwo ^ 2 := by
@@ -2644,7 +2650,7 @@ private theorem shifted_mul_ped : shiftedTheta * pedSeries = triangularNumberSer
     rw [coeff_pentagonalSeries_pentagonal, Int.negOnePow_zero, Units.val_one, map_zero] at hzero
     exact one_ne_zero hzero
   apply mul_right_cancel₀ hEuler
-  rw [mul_assoc, ped_mul_euler, hShift, triangularNumberSeries_mul_pentagonal]
+  rw [mul_assoc, ped_mul_euler, hShift, triangular_mul_euler]
 
 private def degree (j : ℤ) : ℕ := 2 * j.natAbs ^ 2
 
@@ -2733,7 +2739,7 @@ public theorem distinctEvenParts_square_recurrence (n : ℕ) :
         (-1 : ℤ) ^ j.natAbs * (distinctEvenPartsCount (n - (2 * j ^ 2).toNat) : ℤ)
       = if n ∈ (Finset.range (n + 1)).image (fun k => k * (k + 1) / 2) then 1 else 0 := by
   have h := congrArg (coeff n) shifted_mul_ped
-  rw [coeff_shifted_mul, coeff_triangularNumberSeries] at h
+  rw [coeff_shifted_mul, coeff_triangularSeries] at h
   simp_rw [coeff_pedSeries] at h
   have hbound (j : ℤ) : degree j ≤ n ↔ 2 * j ^ 2 ≤ (n : ℤ) := by
     rw [← degree_cast]

@@ -75,7 +75,8 @@ open PowerSeries
 open scoped PowerSeries.WithPiTopology
 
 /-- **Generating function of overpartitions into odd parts.** Each positive
-multiplicity of an odd part size is weighted by two, for its two overlining choices. -/
+multiplicity of an odd part size is weighted by two, for its two overlining choices,
+and partitions with an even part contribute nothing. -/
 public noncomputable abbrev _root_.MetaMathlibExt.overpartitionOddPartsSeries :=
   Nat.Partition.genFun (fun i _ => if Odd i then (2 : ℤ) else 0)
 
