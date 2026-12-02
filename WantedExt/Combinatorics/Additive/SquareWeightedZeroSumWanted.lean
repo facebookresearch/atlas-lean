@@ -77,27 +77,6 @@ public theorem zeroSingleton_hasWeightedZeroSum (n : ℕ) (hn : 2 ≤ n) :
   · simp
 
 
-/-- **Three-term sequences without square-weighted zero-sum subsequences.** Let $p$ be a prime and
-$r$ a nonzero even natural number, and write $S(m)$ for the set of nonzero squares in
-$\mathbb{Z}/m\mathbb{Z}$. Let $z_1, z_2$ be units of $\mathbb{Z}/p^2\mathbb{Z}$ whose reduction
-$(z_1 \bmod p, z_2 \bmod p)$ is not an $S(p)$-weighted zero-sum sequence. Let $T = (x_1, x_2, y_1)$
-be a sequence in $\mathbb{Z}/p^r\mathbb{Z}$ whose reduction modulo $p^2$ is $(z_1, z_2, p)$. Then
-$T$ has no $S(p^r)$-weighted zero-sum subsequence.
-
-The paper states the lemma for sequences of units modulo $p^r$, which no $y_1$ reducing to the
-nonunit $p$ can be; following the paper's proof and its application in Theorem 12, the sequence is
-taken in $\mathbb{Z}/p^r\mathbb{Z}$. Then $x_1, x_2$ are automatically units, since $z_1, z_2$ are.
-
-Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-Sequences 27 (2024), Article 24.6.6, Lemma 11. -/
-public theorem_wanted no_squareWeightedSubseq_pair_and_prime_of_reduction (p r : ℕ)
-    (hp : p.Prime) (hr0 : r ≠ 0) (hrEven : Even r) (z : Fin 2 → ZMod (p ^ 2))
-    (hz : ∀ i, IsUnit (z i))
-    (hzred : ¬HasWeightedZeroSum (squareSet p) (fun i => (ZMod.cast (z i) : ZMod p)))
-    (S : Fin 3 → ZMod (p ^ r))
-    (hS : ∀ i, (ZMod.cast (S i) : ZMod (p ^ 2)) = ![z 0, z 1, (p : ZMod (p ^ 2))] i) :
-    ¬HasWeightedZeroSumSubseq (squareSet (p ^ r)) S
-
 /-- **Square-weighted Davenport constant of even squares is at least four.** Let $n \ge 2$ be an
 even perfect square. Write $S(n)$ for the set of nonzero squares in
 $\mathbb{Z}_n = \mathbb{Z}/n\mathbb{Z}$ and $D_{S(n)} \in \mathbb{N} \cup \{\infty\}$ for the

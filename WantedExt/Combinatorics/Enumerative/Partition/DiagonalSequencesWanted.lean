@@ -91,25 +91,6 @@ public theorem_wanted sup_parts_mem_diagonalFirstPartSet {n : ℕ} (p : Nat.Part
     (s : ℕ → ℕ) (hd : diagonalSequence p.parts = diagonalOfList (diagonalNormalForm q s)) :
     p.parts.sup ∈ (Finset.Icc 1 (q + 1)).image fun j => q + ∑ i ∈ Finset.Icc j q, s i
 
-/-- **Sums of squared parts and the diagonal sequence.** Let $\alpha$ be a partition of $n$ with
-diagonal sequence $(d_k)_{k \ge 1}$ and conjugate partition $\alpha^*$, and write $s(\gamma)$ for
-the sum of the squares of the parts of a partition $\gamma$. Then
-$s(\alpha) + s(\alpha^*) = 2 \sum_{k=1}^{2n} k \, d_k$. Consequently every partition $\beta$ of
-$n$ with the same diagonal sequence as $\alpha$ satisfies
-$s(\beta) + s(\beta^*) = s(\alpha) + s(\alpha^*)$.
-
-The paper sums only up to the last diagonal $t + \alpha_1 - 1$, where $t$ is the number of parts
-and $\alpha_1$ the largest part; summing to $2n$ adds only zero terms.
-
-Source: Michael Neubauer and Harmony Vargas, *Diagonal Sequences of Integer Partitions*,
-INTEGERS 25 (2025), Article A60, Proposition 4. -/
-public theorem_wanted sum_sq_add_sum_sq_conjugate_eq {n : ℕ} (p : Nat.Partition n) :
-    (p.parts.map (· ^ 2)).sum + ((conjugateParts p.parts).map (· ^ 2)).sum =
-        2 * ∑ k ∈ Finset.Icc 1 (2 * n), k * diagonalSequence p.parts k ∧
-      ∀ β : Nat.Partition n, diagonalSequence β.parts = diagonalSequence p.parts →
-        (β.parts.map (· ^ 2)).sum + ((conjugateParts β.parts).map (· ^ 2)).sum =
-          (p.parts.map (· ^ 2)).sum + ((conjugateParts p.parts).map (· ^ 2)).sum
-
 
 /-- **The diagonal class lies between the maximal and minimal partitions in majorization.** Let
 $p$ be a partition of $n$, let $q$ be a natural number and $s = (s_k)$ a sequence of natural

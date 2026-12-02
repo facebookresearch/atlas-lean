@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/CompletelyAdditiveHeightExistsHeightFunctionWithProfile.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "dd2c71436621b802d88ab8ef1db54048fd255157c137758fd4e949111a2198f3", "rationale": "Move and prove the polynomial-profile inversion and the corresponding canonical prime-height formula, preserving the statement and docstring."}
+  ]
+}
