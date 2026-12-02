@@ -108,4 +108,25 @@ private theorem ac_mirror :
     norm_num [forwardAt, backwardAt, forwardCoord, backwardCoord, dnaVertex, bitReal,
       Fin.last, Fin.castLE, Fin.natAdd]
 
+-- In CT, C contributes one unit and T contributes two: the bin index is (2, 1).
+private theorem ct_cellIndex : cellIndex dnaVertex ![1, 3] 0 = 2 ∧
+    cellIndex dnaVertex ![1, 3] 1 = 1 := by decide +kernel
+
+-- Starting at (1, 1) puts CT at the upper corner of its closed cell.
+private theorem ct_closed_upper :
+    forwardCoord dnaVertex ![1, 1] ![1, 3] = ![3 / 4, 1 / 2] ∧
+      (![3 / 4, 1 / 2] : Fin 2 → ℝ) ∈ cellClosed dnaVertex ![1, 3] := by
+  constructor
+  · funext j
+    fin_cases j <;> norm_num [forwardCoord, Fin.init, Fin.last, dnaVertex, bitReal]
+  · intro j
+    fin_cases j <;> norm_num [cellLower, Fin.sum_univ_two, Fin.rev, dnaVertex, bitReal, Set.mem_Icc]
+
+private theorem gg_mirror :
+    backwardAt dnaVertex ![1, 1] ![2, 2] 1 (by decide) = ![1, 1] ∧
+      forwardAt dnaVertex ![1, 1] ![2, 2] 1 (by decide) = ![1, 1] := by
+  constructor <;> funext j <;> fin_cases j <;>
+    norm_num [forwardAt, backwardAt, forwardCoord, backwardCoord, dnaVertex, bitReal,
+      Fin.last, Fin.castLE, Fin.natAdd]
+
 end Cslib.Bioinformatics.Motifs.ChaosGameRepresentation
