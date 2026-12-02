@@ -11,7 +11,13 @@ A distribution $\mu$ is *$w$-incentive compatible* ($w$-IC) if $\mu$ maximizes $
 Two further conditions on the cost recur:
 
 - *monotonicity*: $C(\mu) \ge C(\mu')$ whenever $\mu$ first-order stochastically dominates $\mu'$;
-- *smoothness*: $C$ is Gateaux differentiable, that is, every $\mu$ admits a continuous $c_\mu : X \to \mathbb{R}$ with $\lim_{\epsilon \searrow 0} \frac{1}{\epsilon}\bigl(C(\mu + \epsilon(\mu' - \mu)) - C(\mu)\bigr) = \int_X c_\mu\, d(\mu' - \mu)$ for every $\mu' \in \mathcal{M}$. The derivative $c_\mu$ is determined up to an additive constant: if $c$ and $c'$ both qualify, then $\int_X (c - c')\, d(\mu' - \mu) = 0$ for all $\mu'$, and taking $\mu' = \delta_x$ shows that $c - c'$ is constant.
+- *smoothness*: $C$ is Gateaux differentiable, that is, every $\mu$ admits a continuous $c_\mu : X \to \mathbb{R}$ with
+
+$$
+\lim_{\epsilon \searrow 0} \frac{1}{\epsilon}\bigl(C(\mu + \epsilon(\mu' - \mu)) - C(\mu)\bigr) = \int_X c_\mu\, d(\mu' - \mu)
+$$
+
+for every $\mu' \in \mathcal{M}$. The derivative $c_\mu$ is determined up to an additive constant: if $c$ and $c'$ both qualify, then $\int_X (c - c')\, d(\mu' - \mu) = 0$ for all $\mu'$, and taking $\mu' = \delta_x$ shows that $c - c'$ is constant.
 
 Unlike the classical model, where effort moves output within a fixed parametric family, here the agent chooses the whole distribution, and the cost function encodes how hard each distribution is to produce.
 

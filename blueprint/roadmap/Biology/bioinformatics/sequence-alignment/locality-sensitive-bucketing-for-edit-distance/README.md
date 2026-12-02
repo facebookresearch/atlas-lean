@@ -4,3 +4,4 @@ A locality-sensitive bucketing (LSB) function sends each length-$n$ sequence to 
 
 - [Optimal (1, 2)-sensitive bucketing function](optimal-1-2-sensitive-bucketing-function.md)
 - [Guaranteed subsets and gapped bucketing functions](guaranteed-subsets-and-gapped-bucketing-functions.md)
+- [Order min hash for edit distance](order-min-hash-for-edit-distance/README.md)
