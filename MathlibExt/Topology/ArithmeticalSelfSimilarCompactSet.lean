@@ -44,6 +44,14 @@ public def IsSelfSimilarCompactSet (K : Set ℝ) (μ : ℕ) (ρ : ℝ) : Prop :=
   1 < ρ ∧ K.Nonempty ∧ IsCompact K ∧ K ⊆ Set.Ici 0 ∧ K.WellFoundedOn (· > ·) ∧
     ρ • derivedSet^[μ] K = K
 
+/-- **Characterization of self-similar compact sets.** A real set `K` is self-similar
+compact with module `μ` and ratio `ρ` if and only if `1 < ρ`, `K` is nonempty, compact,
+nonnegative and well ordered in reverse, and scaling its `μ`-th derived set by `ρ` gives `K`. -/
+public theorem isSelfSimilarCompactSet_iff {K : Set ℝ} {μ : ℕ} {ρ : ℝ} :
+    IsSelfSimilarCompactSet K μ ρ ↔
+      1 < ρ ∧ K.Nonempty ∧ IsCompact K ∧ K ⊆ Set.Ici 0 ∧ K.WellFoundedOn (· > ·) ∧
+        ρ • derivedSet^[μ] K = K := Iff.rfl
+
 /-- **Self-similarity equation.** If $K \subseteq \mathbb{R}$ is a self-similar compact set of
 module $\mu$ and ratio $\rho$, then $\rho K^{(\mu)} = K$, where $K^{(\mu)}$ is the $\mu$-th derived
 set of $K$ (the set of accumulation points, iterated $\mu$ times) and $\rho K^{(\mu)}$ is its
