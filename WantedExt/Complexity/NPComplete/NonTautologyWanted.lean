@@ -65,8 +65,11 @@ the expression. -/
 abbrev NonTautologyInstance := ℕ × List (ℕ × ℕ)
 
 /-- One step of the postfix reader: push a variable, or replace the top one or two
-subexpressions by their negation, conjunction, disjunction, or implication. `none` records a
-stack underflow or an unknown token code. -/
+subexpressions by their negation, conjunction, disjunction, or implication. The token `(0, x)`
+pushes the variable `uₓ`; `(1, _)` replaces the top subexpression `a` by its negation
+`Proposition.neg a`; `(2, _)`, `(3, _)` and `(4, _)` replace the top two, `b` above `a`, by
+`a ∧ b`, `a ∨ b` and `a → b`, the operands in their written order. `none` records a stack
+underflow or an unknown token code, and stays `none`. -/
 def pushToken :
     Option (List (Proposition (WithBot ℕ))) → ℕ × ℕ → Option (List (Proposition (WithBot ℕ)))
   | some s, (0, x) => some (Proposition.atom (x : WithBot ℕ) :: s)
