@@ -31,7 +31,8 @@ such sums for the Tribonacci terms at indices $3818 + 163843680t$ for all $t \ge
 
 * Daniel Baczkowski and Bruce Keener, *Third-Order Recurrence Sequences with Infinitely Many
   Terms not Equal to the Sum of Two Prime Powers*,
-  [Journal of Integer Sequences 29 (2026), Article 26.2.3](https://cs.uwaterloo.ca/journals/JIS/VOL29/Baczkowski/bacz2.pdf),
+  Journal of Integer Sequences 29 (2026), Article 26.2.3
+  ([PDF](https://cs.uwaterloo.ca/journals/JIS/VOL29/Baczkowski/bacz2.pdf)),
   Corollary 1 and Theorem 2 (Table 1, p. 4, and the conclusion on p. 5). The Tribonacci proof
   uses two additional exclusion moduli, 41 and 85, instead of an S-unit argument.
 * The bounded triple of consecutive terms and the two-modulus cover follow the proof pattern
