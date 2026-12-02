@@ -18,7 +18,6 @@ noncomputable section
 open CategoryTheory CategoryTheory.Limits
 open MathlibExt.AlgebraicGeometry.IndSheafCoefficientModels
 open MathlibExt.AlgebraicGeometry.IndSheafInverseImageModels
-open WantedExt.AlgebraicGeometry.IndSheafDerivedSourceRequests
 
 -- At a representable, the identity arrow is terminal in the indexing category. Its cocone
 -- has the prescribed generator value as its vertex, independently of the source theorem.
