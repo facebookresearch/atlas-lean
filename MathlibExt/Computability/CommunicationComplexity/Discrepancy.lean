@@ -118,8 +118,11 @@ theorem one_sub_two_mul_le_pow_depth [Nonempty X] [Nonempty Y] (p : Protocol X Y
   change N - 2 * _ ≤ (p.leaves.card : ℝ) * (γ * N) at hsign
   nlinarith [hsign, he, hl]
 
-/-- The logarithmic deterministic discrepancy lower bound of Rao and Yehudayoff,
-Theorem 5.2. -/
+/-- Let `X` and `Y` be nonempty finite input types. If every rectangle has uniform
+discrepancy at most $\gamma > 0$ with respect to `g`, then a deterministic protocol
+with uniform error at most $\varepsilon < 1/2$ has depth at least
+$\log_2((1 - 2\varepsilon)/\gamma)$. This is the uniform two-party rectangle case of
+Rao and Yehudayoff, Theorem 5.2. -/
 theorem logb_discrepancy_le_depth [Nonempty X] [Nonempty Y] (p : Protocol X Y)
     (g : X → Y → Bool) {ε γ : ℝ} (hγ : 0 < γ) (hε : ε < 1 / 2)
     (herr : uniformError p g ≤ ε) (hb : ∀ A B, uniformDiscrepancy g (A ×ˢ B) ≤ γ) :
@@ -165,8 +168,10 @@ private theorem exists_good_seed [Nonempty X] [Nonempty Y] [Fintype R] [Nonempty
   change K * (ε * N) < _ at hl
   linarith only [hl, hsum, show K * (ε * N) = N * (ε * K) by ring]
 
-/-- The discrepancy lower bound holds for public coins with pointwise error at most `ε`:
-fixing the random string can achieve uniform error at most `ε`. -/
+/-- Let `X` and `Y` be nonempty finite input types and let the set of public coin strings
+be finite and nonempty. If every rectangle has uniform discrepancy at most $\gamma > 0$
+with respect to `g` and the protocol errs with probability at most $\varepsilon < 1/2$
+on each input, then its cost is at least $\log_2((1 - 2\varepsilon)/\gamma)$. -/
 theorem logb_discrepancy_le_cost [Nonempty X] [Nonempty Y] [Fintype R] [Nonempty R]
     (P : PublicCoinProtocol X Y R) (g : X → Y → Bool) {ε γ : ℝ}
     (hγ : 0 < γ) (hε : ε < 1 / 2) (herr : ∀ x y, (P.errorProb g x y : ℝ) ≤ ε)
