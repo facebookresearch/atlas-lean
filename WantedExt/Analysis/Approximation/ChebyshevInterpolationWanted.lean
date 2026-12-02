@@ -84,14 +84,6 @@ open Polynomial Real
 namespace MathlibExt.Analysis.Approximation.ChebyshevInterpolationWanted
 
 
-/-- **Convergence of Chebyshev interpolants for analytic functions** (ATAP Theorem 8.2, second
-bound): under the hypotheses of Theorem 8.1, `|f(x) - p_n(x)| ≤ 4 M ρ^{-n} / (ρ - 1)` on
-`[-1, 1]`, for `n ≥ 1`. -/
-theorem_wanted norm_sub_chebInterp_le_of_analytic {ρ M : ℝ} (hρ : 1 < ρ) {f : ℂ → ℂ}
-    (hf : DifferentiableOn ℂ f (bernsteinEllipse ρ))
-    (hM : ∀ z ∈ bernsteinEllipse ρ, ‖f z‖ ≤ M) {n : ℕ} (hn : 1 ≤ n) {x : ℝ}
-    (hx : x ∈ Set.Icc (-1) 1) :
-    ‖f x - (chebInterp (fun y => f y) n).eval (x : ℂ)‖ ≤ 4 * M * (ρ ^ n)⁻¹ / (ρ - 1)
 
 /-- **Existence and equioscillation of the best approximation** (ATAP Theorem 10.1, the
 existence and necessity half of Chebyshev's equioscillation theorem): if `f` is continuous on
