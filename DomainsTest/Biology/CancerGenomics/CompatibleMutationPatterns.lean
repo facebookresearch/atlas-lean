@@ -46,8 +46,7 @@ private theorem probability_empty : patternLikelihood presence ∅ = 1 / 24 := b
 private theorem probability_total : (∑ v : Pattern, patternLikelihood presence v) = 1 := by
   decide +kernel
 
--- No variant supports a pattern with certainty in the finite-log model. The underlying
--- probability still handles deterministic presence calls, for which the logarithm is singular.
+-- Deterministic presence calls put the product at the singular endpoint of the logarithm.
 private theorem certain_pattern :
     noVariantProbability (fun (_ : Unit) (_ : Fin 3) => (1 : ℚ)) univ = 0 := by decide +kernel
 
@@ -57,19 +56,49 @@ private noncomputable def calls (μ : Bool) (_ : Fin 1) : ℝ := if μ then 1 / 
 private theorem calls_likelihood (μ : Bool) : patternLikelihood (calls μ) univ = calls μ 0 := by
   rw [patternLikelihood, Finset.compl_univ, Finset.prod_empty, mul_one, Fin.prod_univ_one]
 
-private theorem calls_lt (μ : Bool) : patternLikelihood (calls μ) univ < 1 := by
-  cases μ <;> rw [calls_likelihood] <;> norm_num [calls]
-
-private theorem two_variant_raw : rawReliability calls univ calls_lt = -Real.log (3 / 8) := by
-  change -Real.log (noVariantProbability calls univ) = _
-  simp only [noVariantProbability, Fintype.prod_bool, calls_likelihood]
+private theorem two_variant_raw : rawReliability calls univ = -Real.log (3 / 8) := by
+  simp only [rawReliability, noVariantProbability, Fintype.prod_bool, calls_likelihood]
   norm_num [calls]
 
-private theorem two_variant_weight :
-    reliabilityWeight calls univ calls_lt = -Real.log (3 / 8) / 2 := by
+private theorem two_variant_weight : reliabilityWeight calls univ = -Real.log (3 / 8) / 2 := by
   rw [reliabilityWeight, two_variant_raw]
-  change -Real.log (3 / 8) / (Fintype.card Bool : ℝ) = _
   norm_num
+
+-- Empty variant sets and certain calls get zero under the total real conventions.
+private theorem empty_variants (p : Fin 0 → Fin 1 → ℝ) (v : Finset (Fin 1)) :
+    reliabilityWeight p v = 0 := by
+  simp [reliabilityWeight]
+
+private theorem certain_weight :
+    reliabilityWeight (fun (_ : Unit) (_ : Fin 1) => (1 : ℝ)) univ = 0 := by
+  rw [reliabilityWeight, rawReliability, noVariantProbability, Fintype.prod_unique,
+    patternLikelihood, Finset.compl_univ, Finset.prod_empty, Finset.prod_const_one]
+  simp
+
+-- The extra normal leaf eliminates the apparent split compatibility of `ab` and `bc` above.
+private theorem overlapping_patterns_have_no_tree :
+    ¬ ∃ T, Cslib.Bioinformatics.Phylogenetics.Splits.IsPerfectPhylogeny T
+      (patternMatrix {ab, bc}) := by
+  rw [exists_perfectPhylogeny_iff_compatible]
+  decide +kernel
+
+-- With one tumour sample every pattern is compatible, including the empty and full patterns.
+-- The optimal cover is empty, so its complement both admits a tree and retains all the weight.
+private theorem optimal_family_has_tree :
+    (∃ T, Cslib.Bioinformatics.Phylogenetics.Splits.IsPerfectPhylogeny T
+      (patternMatrix (univ : Finset (Finset (Fin 1))))) ∧
+    (∑ v : Finset (Fin 1), reliabilityWeight calls v) =
+      maxCompatibleWeight (reliabilityWeight calls) := by
+  have hp (μ : Bool) (s : Fin 1) : calls μ s ∈ Set.Icc 0 1 := by
+    cases μ <;> norm_num [calls, Set.mem_Icc]
+  apply (perfectPhylogeny_vertexCover_duality calls hp univ).2.2.2.2.mpr
+  rw [compl_univ, sum_empty]
+  refine ⟨by decide, le_antisymm ?_ ?_⟩
+  · apply Finset.le_inf'
+    intro C _
+    exact Finset.sum_nonneg fun v _ => reliabilityWeight_nonneg hp v
+  · exact (Finset.inf'_le (fun C => ∑ v ∈ C, reliabilityWeight calls v)
+      (show ∅ ∈ vertexCovers (Fin 1) by decide)).trans_eq (Finset.sum_empty)
 
 private def weight (v : Pattern) : ℤ :=
   if v = ab then 5 else if v = ac then 3 else if v = bc then 2 else 1
@@ -94,7 +123,7 @@ private theorem minimum_cost : minCoverWeight weight = 5 := by
     exact h.trans_eq (by decide)
   · apply Finset.le_inf'
     intro C hC
-    have cover := mem_vertexCovers.mp hC
+    have cover := ((incompatGraph (Fin 3)).mem_vertexCoverFinsets).mp hC
     by_cases ha : ab ∈ C
     · exact (show (5 : ℤ) = weight ab by decide) ▸ single_le_sum (fun v _ => weight_nonneg v) ha
     · have hc : ac ∈ C := (cover (show (incompatGraph (Fin 3)).Adj ab ac by decide)).resolve_left ha
