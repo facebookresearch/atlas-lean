@@ -86,23 +86,6 @@ public theorem nimPassIndicator_zero {s : ℕ} {m : Fin s → ℕ} (hm : ∀ i, 
   rintro ⟨j, hj⟩
   exact absurd hj (Nat.not_le.mpr (hm j))
 
-/-- **NS property of sections and the three-dimensional chocolate bar.** Let
-$F : \mathbb{N} \times \mathbb{N} \to \mathbb{N}$ be monotone for the componentwise order. Then
-the sections $x \mapsto F(n, x)$ and $w \mapsto F(w, n)$ have the NS property for every
-$n \in \mathbb{N}$ if and only if, for all natural numbers $w$, $x$, $y$ with $y \le F(w, x)$,
-the Grundy number of the chocolate bar $\mathrm{CB}(F, w, x, y)$, whose column at $(u, v)$
-(with $u \le w$, $v \le x$) has height $\min(F(u, v), y) + 1$, equals the nim-sum
-$w \oplus x \oplus y$ (bitwise exclusive or).
-
-Source: Ryohei Miyadera, Hikaru Manabe and Aditi Singh, *Generalizations of
-Two-Dimensional and Three-Dimensional Chocolate Bar Games*, INTEGERS 25 (2025),
-Article G3, Theorem 3 (`integers-2025-G3-thm-3`). -/
-public theorem_wanted sections_hasNSProperty_iff_heightChocolateBarGrundy_eq_xor
-    {F : ℕ → ℕ → ℕ} (hF : Monotone fun p : ℕ × ℕ ↦ F p.1 p.2) :
-    ((∀ n, HasNSProperty (F n)) ∧ ∀ n, HasNSProperty fun w ↦ F w n) ↔
-      ∀ w x y, y ≤ F w x →
-        heightChocolateBarGrundy (fun v ↦ F (v 0) (v 1)) ![w, x] y = w ^^^ x ^^^ y
-
 end
 
 end MetaMathlibExt
