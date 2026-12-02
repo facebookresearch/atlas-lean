@@ -53,10 +53,46 @@ private theorem batch_rate_at_one : HasDerivAt (psoUptake 4 (1 / 2)) (8 / 9) 1 :
   convert hasDerivAt_psoUptake (q_e := 4) (k₂ := 1 / 2) (t := 1) (by norm_num) using 1
   norm_num [psoUptake]
 
-private theorem batch_unique_at_one {q : ℝ → ℝ} (h₀ : q 0 = 0) (hsub : ∀ t ≥ 0, q t < 4)
-    (hode : ∀ t ≥ 0, HasDerivAt q (1 / 2 * (4 - q t) ^ 2) t) : q 1 = 8 / 3 := by
-  rw [psoUptake_unique (by norm_num) (by norm_num) h₀ hsub hode 1 (by norm_num)]
-  norm_num [psoUptake]
+-- Clamp the trajectory to zero before the experiment starts; this introduces a corner at zero.
+private noncomputable def batchFromRest (t : ℝ) : ℝ :=
+  if 0 ≤ t then psoUptake 4 (1 / 2) t else 0
+
+private theorem batchFromRest_eqOn : Set.EqOn batchFromRest (psoUptake 4 (1 / 2)) (Set.Ici 0) :=
+  fun _ ht ↦ ite_eq_left ht
+
+private theorem batchFromRest_ode (t : ℝ) (ht : 0 ≤ t) :
+    HasDerivWithinAt batchFromRest (1 / 2 * (4 - batchFromRest t) ^ 2) (Set.Ici 0) t := by
+  rw [batchFromRest_eqOn ht]
+  have hd := hasDerivAt_psoUptake (q_e := 4) (k₂ := 1 / 2) (t := t) (by positivity)
+  exact hd.hasDerivWithinAt.congr_of_mem batchFromRest_eqOn ht
+
+-- The one-sided theorem identifies this trajectory at every physical time, not just at zero.
+private theorem batchFromRest_unique (t : ℝ) (ht : 0 ≤ t) :
+    batchFromRest t = psoUptake 4 (1 / 2) t := by
+  refine psoUptake_unique (by norm_num) (by norm_num) (by simp [batchFromRest]) ?_
+    batchFromRest_ode t ht
+  intro x hx
+  rw [batchFromRest_eqOn hx]
+  exact (psoUptake_bounds (by norm_num) (by norm_num) hx).2
+
+private theorem batchFromRest_right : HasDerivWithinAt batchFromRest 8 (Set.Ici 0) 0 :=
+  batch_initial_rate.hasDerivWithinAt.congr_of_mem batchFromRest_eqOn le_rfl
+
+private theorem batchFromRest_left : HasDerivWithinAt batchFromRest 0 (Set.Iic 0) 0 := by
+  apply (hasDerivAt_const (0 : ℝ) (0 : ℝ)).hasDerivWithinAt.congr_of_mem _ le_rfl
+  intro x hx
+  rcases eq_or_lt_of_le hx with rfl | hx
+  · simp [batchFromRest]
+  · exact ite_eq_right hx.not_ge
+
+-- A two-sided ODE hypothesis would exclude this solution: it would force `8 = 0`.
+private theorem batchFromRest_not_differentiableAt : ¬ DifferentiableAt ℝ batchFromRest 0 := by
+  intro h
+  have hr := (h.hasDerivAt.hasDerivWithinAt.derivWithin (uniqueDiffWithinAt_Ici 0)).symm.trans
+    (batchFromRest_right.derivWithin (uniqueDiffWithinAt_Ici 0))
+  have hl := (h.hasDerivAt.hasDerivWithinAt.derivWithin (uniqueDiffWithinAt_Iic 0)).symm.trans
+    (batchFromRest_left.derivWithin (uniqueDiffWithinAt_Iic 0))
+  exact (by norm_num : (8 : ℝ) ≠ 0) (hr.symm.trans hl)
 
 private theorem total_formula_at_pole : psoUptake 4 (1 / 2) (-(1 / 2)) = 0 := by
   norm_num [psoUptake]

@@ -18,6 +18,7 @@ In a batch experiment, `q_e > 0` is the equilibrium uptake, `k₂ > 0` is the ra
 and time starts at `t = 0`. The uptake starts at zero and obeys `q' = k₂ (q_e - q)²`.
 The remaining capacity `q_e - q` follows the `2A → P` decay law with rate constant `k₂ / 2`;
 its positive-solution uniqueness theorem identifies every sub-equilibrium solution on `[0, ∞)`.
+Only the right derivative of the trajectory is needed at time zero.
 
 The closed form is a total real function, set to zero by real division at a zero denominator.
 It solves the ODE away from that pole. In the physical regime it increases strictly from zero
@@ -67,18 +68,42 @@ theorem hasDerivAt_psoUptake_zero (q_e k₂ : ℝ) :
     HasDerivAt (psoUptake q_e k₂) (k₂ * q_e ^ 2) 0 := by
   simpa using hasDerivAt_psoUptake (q_e := q_e) (k₂ := k₂) (t := 0) (by simp)
 
-/-- For positive `q_e` and `k₂`, any trajectory starting at zero, staying below `q_e`, and
-satisfying the pseudo-second-order ODE at every nonnegative time equals the uptake law there. -/
+/-- Extend a trajectory to negative time by its tangent line at zero. The extension lets
+half-line data enter an ODE uniqueness theorem stated using two-sided derivatives. -/
+private theorem exists_extension_Ici {f v : ℝ → ℝ}
+    (hf : ∀ t ≥ 0, HasDerivWithinAt f (v t) (Ici 0) t) :
+    ∃ g : ℝ → ℝ, EqOn g f (Ici 0) ∧ ∀ t ≥ 0, HasDerivAt g (v t) t := by
+  let g (t : ℝ) := if 0 ≤ t then f t else f 0 + v 0 * t
+  have hr : EqOn g f (Ici 0) := fun _ ht ↦ ite_eq_left ht
+  refine ⟨g, hr, fun t ht ↦ ?_⟩
+  have hd := (hf t ht).congr_of_mem hr ht
+  rcases ht.eq_or_lt with rfl | ht'
+  · have hl : EqOn g (fun x ↦ f 0 + v 0 * x) (Iic 0) := by
+      intro x hx
+      rcases eq_or_lt_of_le hx with rfl | hx
+      · simp [g]
+      · exact ite_eq_right hx.not_ge
+    have ha := ((hasDerivAt_id' (0 : ℝ)).const_mul (v 0)).const_add (f 0)
+    have hl' : HasDerivWithinAt g (v 0) (Iic 0) 0 := by
+      simpa only [mul_one] using ha.hasDerivWithinAt.congr_of_mem hl (show (0 : ℝ) ≤ 0 from le_rfl)
+    simpa only [Ici_union_Iic, hasDerivWithinAt_univ] using hd.union hl'
+  · exact hd.hasDerivAt (Ici_mem_nhds ht')
+
+/-- For positive `q_e` and `k₂`, a trajectory starting at zero, staying below `q_e`, and solving
+the ODE within `[0, ∞)` equals the uptake law there. At zero only the right derivative is required;
+no hypothesis concerns the trajectory at negative times. -/
 theorem psoUptake_unique {q_e k₂ : ℝ} (he : 0 < q_e) (hk : 0 < k₂) {q : ℝ → ℝ}
     (h₀ : q 0 = 0) (hsub : ∀ t ≥ 0, q t < q_e)
-    (hode : ∀ t ≥ 0, HasDerivAt q (k₂ * (q_e - q t) ^ 2) t) (t : ℝ) (ht : 0 ≤ t) :
-    q t = psoUptake q_e k₂ t := by
+    (hode : ∀ t ≥ 0, HasDerivWithinAt q (k₂ * (q_e - q t) ^ 2) (Ici 0) t)
+    (t : ℝ) (ht : 0 ≤ t) : q t = psoUptake q_e k₂ t := by
   have htwo : 2 * (k₂ / 2) = k₂ := by ring
-  have hgap := secondOrderAASol_unique q_e (k₂ / 2) (fun x ↦ q_e - q x) (by positivity) he
-    (fun x hx ↦ by simpa only [htwo, neg_mul] using (hode x hx).const_sub q_e)
-    (fun x hx ↦ sub_pos.mpr (hsub x hx)) (by simp [h₀]) t ht
-  change q_e - q t = q_e / (1 + 2 * (k₂ / 2) * q_e * t) at hgap
-  rw [htwo, eq_div_iff (by positivity)] at hgap
+  obtain ⟨g, hg, hd⟩ := exists_extension_Ici hode
+  have hgap := secondOrderAASol_unique q_e (k₂ / 2) (fun x ↦ q_e - g x) (by positivity) he
+    (fun x hx ↦ by simpa only [hg hx, htwo, neg_mul] using (hd x hx).const_sub q_e)
+    (fun x hx ↦ by simpa only [hg hx] using sub_pos.mpr (hsub x hx))
+    (by simp [hg (show (0 : ℝ) ∈ Ici 0 from le_rfl), h₀]) t ht
+  change q_e - g t = q_e / (1 + 2 * (k₂ / 2) * q_e * t) at hgap
+  rw [hg ht, htwo, eq_div_iff (by positivity)] at hgap
   rw [psoUptake, eq_div_iff (by positivity)]
   linear_combination -hgap
 
