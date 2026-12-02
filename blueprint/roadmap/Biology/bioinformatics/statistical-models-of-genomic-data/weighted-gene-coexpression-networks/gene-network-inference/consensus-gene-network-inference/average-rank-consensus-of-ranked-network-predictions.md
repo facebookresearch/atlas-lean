@@ -6,6 +6,8 @@ $$\bar r_i = \frac{1}{M}\sum_{j=1}^{M} P_{i,j},$$
 
 and the **community network** lists edges in increasing order of $\bar r_i$ (a Borda count). The rule uses only ranks, so it is invariant under any strictly increasing transformation of each method's internal confidence scores and needs no calibration across methods.
 
+## Evaluation
+
 **Evaluation.** Against a gold standard of known interactions, each ranked list gives an area under the ROC curve (AUROC) and under the precision–recall curve (AUPR). Each area is converted to a p-value $p$ using a null distribution of areas from random edge lists (25,000 random networks, extrapolated in the tail by a fitted stretched exponential). Over the networks $i = 1, 2, 3$ with gold standards,
 
 $$\mathrm{score}_{\mathrm{ROC}} = \frac13\sum_{i=1}^{3} -\log_{10} p_{\mathrm{ROC},i}, \qquad

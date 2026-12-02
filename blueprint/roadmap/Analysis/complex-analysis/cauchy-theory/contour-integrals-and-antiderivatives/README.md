@@ -8,3 +8,6 @@
 - [Taylor's theorem with Cauchy integral remainder](exists-taylor-remainder-circle-integral.md)
 - [Shifting a vertical line to an indented path](shifting-a-vertical-line-to-an-indented-path.md)
 - [The rectangle integral at a double pole](rectangle-integral-at-a-double-pole.md)
+- [The rectangle integral of `ψ(s) / (s - c)²`](boundary-integral-of-bounds-mul-inv-sub.md)
+- [Indented Path Integral](indented-path-integral.md)
+- [Shifting a vertical line to an indented path](integral-vertical-eq-indented-path-integ.md)
