@@ -28,15 +28,15 @@ namespace MathlibExt.Geometry.Euclidean.StraightedgeAndCompass
 variable {L : Set (EuclideanSpace ℝ (Fin 2))} {p : EuclideanSpace ℝ (Fin 2)}
 
 /-- **Legal intersection marks.** A point `p` may be marked using the available curves `curves`
-in the real Euclidean plane if it belongs to the finite intersection of two of those curves.
-A singleton intersection, such as a tangency, is allowed. -/
+in the real Euclidean plane if it belongs to the finite intersection of two (not necessarily
+distinct) of those curves. A singleton intersection, such as a tangency, is allowed. -/
 def Markable (curves : Set (Set (EuclideanSpace ℝ (Fin 2))))
     (p : EuclideanSpace ℝ (Fin 2)) : Prop :=
   ∃ L ∈ curves, ∃ K ∈ curves, (L ∩ K).Finite ∧ p ∈ L ∩ K
 
-/-- **Marking with a single carrier.** When the only available carrier is `L`, a mark would be
-legal exactly if `L` itself were finite and contained the proposed point. In particular drawing
-one complete line, regardless of repetition, does not allow any mark. -/
+/-- **Marking with a single carrier.** When the only available carrier is `L`, a mark is legal
+exactly if `L` itself is finite and contains the proposed point, so a mark from a single drawn
+curve requires that curve to be finite. -/
 theorem markable_singleton_iff : Markable {L} p ↔ L.Finite ∧ p ∈ L := by
   simp [Markable]
 
