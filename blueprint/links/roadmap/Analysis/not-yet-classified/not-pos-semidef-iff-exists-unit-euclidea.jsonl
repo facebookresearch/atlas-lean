@@ -1,1 +1,0 @@
-{"subject": [{"type": "generic", "uri": "../../../../roadmap/Analysis/not-yet-classified/not-pos-semidef-iff-exists-unit-euclidea.md"}], "object": [{"location": {"declaration": "Matrix.not_posSemidef_iff_exists_unitEuclideanSphere_neg"}, "role": "states"}], "status": "formalized", "kind": "theorem", "id": "af_2dbf00ca666be7496c08c8ee"}
