@@ -136,9 +136,8 @@ private theorem integrable_comp_of_finite {α : Type*} [MeasurableSpace α] [Fin
     (hZ : Measurable Z) (F : α → ℝ) : Integrable (fun ω => F (Z ω)) ν :=
   (Integrable.of_finite (μ := ν.map Z)).comp_measurable hZ
 
--- If the alleles `T^m_j` and `T^f_j` transmitted at each locus have the laws `transmit (x j)` and
--- `transmit (y j)` under a measure `Q` (so that `Q` is a probability measure), the child's score
--- has mean the mid-parent score under `Q`.
+-- If, under a measure `Q`, the alleles `T^m_j` and `T^f_j` transmitted at each locus have the laws
+-- `transmit (x j)` and `transmit (y j)`, the child's score has mean the mid-parent score under `Q`.
 theorem integral_offspringScore {Q : Measure Ω} {M : ℕ}
     (β : Fin M → ℝ) (x y : Fin M → Bool × Bool) {Tm Tf : Ω → Fin M → Bool}
     (hTm : ∀ j, HasLaw (fun ω => Tm ω j) (transmit (x j)).toMeasure Q)
@@ -165,8 +164,8 @@ theorem integral_offspringScore {Q : Measure Ω} {M : ℕ}
     ring
   · exact ((im j).add (imf j)).const_mul (β j)
 
--- If moreover the `2M` transmitted alleles are independent under `Q`, the child's score has
--- variance `(1/4) * ∑_j β_j ^ 2 * (H^m_j + H^f_j)`.
+-- If moreover the `2M` transmitted alleles are mutually independent under `Q`, the child's score
+-- has variance `(1/4) * ∑_j β_j ^ 2 * (H^m_j + H^f_j)`.
 theorem variance_offspringScore {Q : Measure Ω} {M : ℕ}
     (β : Fin M → ℝ) (x y : Fin M → Bool × Bool) {Tm Tf : Ω → Fin M → Bool}
     (hTm : ∀ j, HasLaw (fun ω => Tm ω j) (transmit (x j)).toMeasure Q)
