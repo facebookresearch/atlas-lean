@@ -15,3 +15,8 @@
 - [The WS$k$S-definable tree languages are the recognizable ones](wsks-definable-tree-languages-are-the-recognizable-ones.md)
 - [Decidability of WS$k$S](decidability-of-wsks.md)
 - [Separability of regular tree languages by deterministic tree-walking automata is undecidable](separability-of-regular-tree-languages-by-determ.md)
+- [Word Model](word-model.md)
+- [Realize Empty](realize-empty.md)
+- [Holds Empty](holds-empty.md)
+- [Word Holds](word-holds.md)
+- [MSOOver Words Data](msoover-words-data.md)
