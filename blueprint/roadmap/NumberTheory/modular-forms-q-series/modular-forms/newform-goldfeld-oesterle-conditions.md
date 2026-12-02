@@ -64,7 +64,7 @@ $\zeta(2s - 1)^2$ at $139$ is $0$.
 - [Euler factors of $L(f \otimes \chi, s) / L(f \otimes \lambda, s)$](newform-goldfeld-oesterle-conditions-proof/g-euler-factors.md), for (C2) and the factor $G_p$ at $p \mid d$
 - [Completed product for Goldfeld's condition (C3) from a weight-two newform](newform-goldfeld-oesterle-conditions-proof/completed-product-condition-c3.md), for (C3)
 - [Goldfeld's condition (C4) for $L(f, s) L(f \otimes \lambda, s)$](newform-goldfeld-oesterle-conditions-proof/condition-c4-for-newform.md), for (C4)
-- [Bound for the Euler factor $G_p(1)$ in Oesterlé's construction](../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/oesterle-euler-factor-norm-div-ge.md), with $a = a_p(f)$, for the bounds on $|G_p(1)|/(1 + p^{-1})$
+- [Bound for the Euler factor `G_p(1)` in Oesterlé's construction](../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/oesterle-euler-factor-norm-div-ge.md), with $a = a_p(f)$, for the bounds on $|G_p(1)|/(1 + p^{-1})$
 
 ## Sources
 
