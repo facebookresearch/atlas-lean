@@ -155,22 +155,6 @@ public theorem_wanted jacobi_kernel_index_two (n : ℕ) (hn : Odd n) :
     (IsSquare n → ∀ u : (ZMod n)ˣ, jacobiSym (((u : ZMod n).val : ℕ) : ℤ) n = 1)
 
 
-
-open Classical in
-/-- **Three unit terms force a square-weighted zero sum modulo $p^r$.** Let $p \ge 7$ be a prime,
-$r$ a natural number and $n = p^r$, and let $U(n)^2$ be the set of squares of units of
-$\mathbb{Z}_n = \mathbb{Z}/n\mathbb{Z}$. If a sequence $(x_1, \dots, x_k)$ in $\mathbb{Z}_n$ has
-at least three indices $i$ with $x_i$ a unit, then there are $a_1, \dots, a_k \in U(n)^2$ with
-$a_1 x_1 + \dots + a_k x_k = 0$, that is, the sequence is a $U(n)^2$-weighted zero-sum sequence.
-
-Source: Santanu Mondal, Krishnendu Paul and Shameek Paul, *Zero-Sum Constants Related to
-the Jacobi Symbol*, Journal of Integer Sequences 27 (2024), Article 24.1.7,
-Corollary 19 (`jis-2024-24.1.7-cor-19`). -/
-public theorem_wanted unit_square_weighted_zero_sum_prime_power (p r k : ℕ) (hp : p.Prime)
-    (h7 : 7 ≤ p) (x : Fin k → ZMod (p ^ r))
-    (h : 3 ≤ (Finset.univ.filter fun i => IsUnit (x i)).card) :
-    IsWeightedZeroSum (p ^ r) k (unitSqSet (p ^ r)) x
-
 open Classical in
 /-- **Few unit terms force a Jacobi-weighted zero sum.** Let $n$ be an odd squarefree natural
 number, $\mathbb{Z}_n = \mathbb{Z}/n\mathbb{Z}$, and $S(n)$ the set of units $u$ of $\mathbb{Z}_n$
