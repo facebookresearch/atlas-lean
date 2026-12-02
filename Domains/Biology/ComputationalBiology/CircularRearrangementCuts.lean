@@ -879,7 +879,7 @@ lemma bTarget_lt {x p y : ℕ} {fx fy : Bool} (h : x + p + y ≤ n) {v : ℕ} (h
   unfold bTarget; split_ifs <;> omega
 
 omit [NeZero n] in
-lemma bTarget_bTarget {x p y : ℕ} {fx fy : Bool} (h : x + p + y ≤ n) {v : ℕ} (hv : v < n) :
+lemma bTarget_bTarget {x p y : ℕ} {fx fy : Bool} (v : ℕ) :
     bTarget y p x fy fx (bTarget x p y fx fy v) = v ∧
       bSign y p x fy fx (bTarget x p y fx fy v) = bSign x p y fx fy v := by
   cases fx <;> cases fy <;> simp only [bTarget, bSign] <;> split_ifs <;> simp_all <;> omega
@@ -893,7 +893,7 @@ lemma swapFun_swapFun {x p y : ℕ} {fx fy : Bool} (h : x + p + y ≤ n) (z : Si
   rcases z with ⟨i, b⟩
   have hv := i.val_lt
   have hlt := bTarget_lt (fx := fx) (fy := fy) h hv
-  obtain ⟨h1, h2⟩ := bTarget_bTarget (fx := fx) (fy := fy) h hv
+  obtain ⟨h1, h2⟩ := bTarget_bTarget (x := x) (p := p) (y := y) (fx := fx) (fy := fy) i.val
   simp only [swapFun, ZMod.val_cast_of_lt hlt, h1, h2, ZMod.natCast_zmod_val, Bool.xor_assoc,
     Bool.xor_self, Bool.xor_false]
 
@@ -939,5 +939,112 @@ lemma mem_cuts_swapPerm {x p y : ℕ} {fx fy : Bool} (h : x + p + y ≤ n) (i : 
     constructor
     · rintro ⟨h1, h2⟩; exact ⟨h2, h1.symm⟩
     · rintro ⟨h1, h2⟩; exact ⟨h2.symm, h1⟩
+
+
+lemma cuts_rot_mul (s : ZMod n) (γ : Perm (SignedPos n)) : cuts (rot s * γ) = cuts γ := by
+  ext i
+  simp only [mem_cuts, Perm.mul_apply]
+  rw [← dihedralPerm_r, ← dihedralPerm_comm_nextPos]
+  exact (dihedralPerm n (.r s)).injective.ne_iff
+
+/-- The segment rearrangement read from position `s`. -/
+def segPerm (s : ZMod n) (x p y : ℕ) (fx fy : Bool) (h : x + p + y ≤ n) : hyperoctahedral n :=
+  ⟨rot s * swapPerm x p y fx fy h * rot (-s),
+    mul_mem (mul_mem (dihedralPerm_mem (.r s)) (swapPerm_mem h)) (dihedralPerm_mem (.r (-s)))⟩
+
+lemma mem_cuts_segPerm (s : ZMod n) {x p y : ℕ} {fx fy : Bool} (h : x + p + y ≤ n) (i : ZMod n) :
+    i ∈ cuts (segPerm s x p y fx fy h).1 ↔ i - s ∈ cuts (swapPerm x p y fx fy h) := by
+  change i ∈ cuts (rot s * swapPerm x p y fx fy h * rot (-s)) ↔ _
+  rw [mul_assoc, cuts_rot_mul, mem_cuts_mul_rot, sub_eq_add_neg]
+
+omit [NeZero n] in
+lemma bT_X {x p y v : ℕ} {fx fy : Bool} (hv : v < x) :
+    bTarget x p y fx fy v = y + p + (if fx then x - 1 - v else v) ∧ bSign x p y fx fy v = fx := by
+  simp [bTarget, bSign, hv]
+
+omit [NeZero n] in
+lemma bT_P {x p y v : ℕ} {fx fy : Bool} (h1 : x ≤ v) (h2 : v < x + p) :
+    bTarget x p y fx fy v = y + (v - x) ∧ bSign x p y fx fy v = false := by
+  simp [bTarget, bSign, h2, show ¬ v < x by omega]
+
+omit [NeZero n] in
+lemma bT_Y {x p y v : ℕ} {fx fy : Bool} (h1 : x + p ≤ v) (h2 : v < x + p + y) :
+    bTarget x p y fx fy v = (if fy then y - 1 - (v - x - p) else v - x - p) ∧
+      bSign x p y fx fy v = fy := by
+  simp [bTarget, bSign, h2, show ¬ v < x by omega, show ¬ v < x + p by omega]
+
+omit [NeZero n] in
+lemma bT_Q {x p y v : ℕ} {fx fy : Bool} (h1 : x + p + y ≤ v) :
+    bTarget x p y fx fy v = v ∧ bSign x p y fx fy v = false := by
+  simp [bTarget, bSign, show ¬ v < x by omega, show ¬ v < x + p by omega,
+    show ¬ v < x + p + y by omega]
+
+/-- Cuts of a block interchange `X P Y Q ↦ Y' P X' Q`, by offset from its start. -/
+lemma mem_cuts_swapPerm_interchange {x p y : ℕ} {fx fy : Bool} (h : x + p + y ≤ n)
+    (hx : 0 < x) (hy : 0 < y) (hxy : x + y < n) (i : ZMod n) :
+    i ∈ cuts (swapPerm x p y fx fy h) ↔
+      (i.val = n - 1 ∧ ¬(x + p + y = n ∧ fx = true ∧ fy = true)) ∨
+        (i.val = x - 1 ∧ ¬(p = 0 ∧ fx = true ∧ fy = true)) ∨ (i.val = x + p - 1 ∧ 0 < p) ∨
+          (i.val = x + p + y - 1 ∧ x + p + y < n) := by
+  have hv := i.val_lt
+  rw [mem_cuts_swapPerm]
+  generalize i.val = v at hv ⊢
+  rcases Nat.lt_or_ge (v + 1) n with hw | hw
+  · rw [if_neg (by omega)]
+    rcases Nat.lt_or_ge (v + 1) x with h1 | h1
+    · obtain ⟨e1, e2⟩ := bT_X (p := p) (y := y) (fx := fx) (fy := fy) h1
+      obtain ⟨e3, e4⟩ := bT_X (p := p) (y := y) (fx := fx) (fy := fy) (show v < x by omega)
+      rw [e1, e2, e3, e4]; cases fx <;> simp <;> (try split_ifs) <;> omega
+    rcases Nat.lt_or_ge v x with h2 | h2
+    · obtain ⟨e3, e4⟩ := bT_X (p := p) (y := y) (fx := fx) (fy := fy) h2
+      rcases Nat.eq_zero_or_pos p with hp | hp
+      · subst hp
+        obtain ⟨e1, e2⟩ := bT_Y (x := x) (p := 0) (y := y) (fx := fx) (fy := fy)
+          (v := v + 1) (by omega) (by omega)
+        rw [e1, e2, e3, e4]; cases fx <;> cases fy <;> simp <;> (try split_ifs) <;> omega
+      · obtain ⟨e1, e2⟩ := bT_P (x := x) (p := p) (y := y) (fx := fx) (fy := fy)
+          (v := v + 1) (by omega) (by omega)
+        rw [e1, e2, e3, e4]; cases fx <;> cases fy <;> simp <;> (try split_ifs) <;> omega
+    rcases Nat.lt_or_ge (v + 1) (x + p) with h3 | h3
+    · obtain ⟨e1, e2⟩ := bT_P (x := x) (p := p) (y := y) (fx := fx) (fy := fy) h1 h3
+      obtain ⟨e3, e4⟩ := bT_P (x := x) (p := p) (y := y) (fx := fx) (fy := fy)
+        (v := v) h2 (by omega)
+      rw [e1, e2, e3, e4]; simp <;> (try split_ifs) <;> omega
+    rcases Nat.lt_or_ge v (x + p) with h4 | h4
+    · obtain ⟨e1, e2⟩ := bT_Y (x := x) (p := p) (y := y) (fx := fx) (fy := fy)
+        (v := v + 1) (by omega) (by omega)
+      obtain ⟨e3, e4⟩ := bT_P (x := x) (p := p) (y := y) (fx := fx) (fy := fy)
+        (v := v) h2 h4
+      rw [e1, e2, e3, e4]; cases fy <;> simp <;> (try split_ifs) <;> omega
+    rcases Nat.lt_or_ge (v + 1) (x + p + y) with h5 | h5
+    · obtain ⟨e1, e2⟩ := bT_Y (x := x) (p := p) (y := y) (fx := fx) (fy := fy) h3 h5
+      obtain ⟨e3, e4⟩ := bT_Y (x := x) (p := p) (y := y) (fx := fx) (fy := fy)
+        (v := v) h4 (by omega)
+      rw [e1, e2, e3, e4]; cases fy <;> simp <;> (try split_ifs) <;> omega
+    rcases Nat.lt_or_ge v (x + p + y) with h6 | h6
+    · obtain ⟨e1, e2⟩ := bT_Q (x := x) (p := p) (y := y) (fx := fx) (fy := fy) (v := v + 1) h5
+      obtain ⟨e3, e4⟩ := bT_Y (x := x) (p := p) (y := y) (fx := fx) (fy := fy)
+        (v := v) h4 h6
+      rw [e1, e2, e3, e4]; cases fy <;> simp <;> (try split_ifs) <;> omega
+    · obtain ⟨e1, e2⟩ := bT_Q (x := x) (p := p) (y := y) (fx := fx) (fy := fy) (v := v + 1) h5
+      obtain ⟨e3, e4⟩ := bT_Q (x := x) (p := p) (y := y) (fx := fx) (fy := fy) (v := v) h6
+      rw [e1, e2, e3, e4]; simp <;> (try split_ifs) <;> omega
+  · rw [if_pos (by omega)]
+    obtain ⟨e1, e2⟩ := bT_X (p := p) (y := y) (fx := fx) (fy := fy) (v := 0) hx
+    rcases Nat.lt_or_ge v (x + p + y) with h6 | h6
+    · obtain ⟨e3, e4⟩ := bT_Y (x := x) (p := p) (y := y) (fx := fx) (fy := fy)
+        (v := v) (by omega) h6
+      rw [e1, e2, e3, e4]; cases fx <;> cases fy <;> simp <;> (try split_ifs) <;> omega
+    · obtain ⟨e3, e4⟩ := bT_Q (x := x) (p := p) (y := y) (fx := fx) (fy := fy) (v := v) h6
+      rw [e1, e2, e3, e4]; cases fx <;> simp <;> (try split_ifs) <;> omega
+
+/-- Cuts of the inversion of the first `ℓ` positions. -/
+lemma mem_cuts_swapPerm_inversion {ℓ : ℕ} (h : ℓ + 0 + 0 ≤ n) (hℓ : 0 < ℓ) (hℓn : ℓ < n)
+    (i : ZMod n) :
+    i ∈ cuts (swapPerm ℓ 0 0 true false h) ↔ i.val = n - 1 ∨ i.val = ℓ - 1 := by
+  have hv := i.val_lt
+  rw [mem_cuts_swapPerm]
+  simp only [bTarget, bSign]
+  split_ifs <;> simp_all <;> omega
 
 end Domains.Biology.ComputationalBiology.CircularRearrangementCuts
