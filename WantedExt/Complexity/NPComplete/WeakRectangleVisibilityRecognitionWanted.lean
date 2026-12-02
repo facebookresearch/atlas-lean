@@ -104,7 +104,8 @@ abbrev Rect := ℝ × ℝ × ℝ × ℝ
 def Rect.region (r : Rect) : Set (ℝ × ℝ) :=
   Set.Icc r.1 r.2.1 ×ˢ Set.Icc r.2.2.1 r.2.2.2
 
-/-- The interior `(x₁, x₂) × (y₁, y₂)` of a rectangle. -/
+/-- The interior of a rectangle `(x₁, x₂, y₁, y₂)` with real coordinates: the open region
+`(x₁, x₂) × (y₁, y₂)` of `ℝ × ℝ`. -/
 def Rect.interiorRegion (r : Rect) : Set (ℝ × ℝ) :=
   Set.Ioo r.1 r.2.1 ×ˢ Set.Ioo r.2.2.1 r.2.2.2
 
