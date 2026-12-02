@@ -15,3 +15,7 @@ Network, gene-set and multivariate analyses of high-throughput biological data: 
 - [Omics, imaging and network data analysis](omics-imaging-and-network-data-analysis/README.md)
 - [Bidimensionally linked matrix factorization](bidimensionally-linked-matrix-factorization/README.md)
 - [Statistical and combinatorial analysis of genomic data](statistical-and-combinatorial-genomic-data-analysis/README.md)
+- [Direct interaction graphs from pull-down connectivity](direct-interaction-graphs-from-pull-down-connectivity/README.md)
+- [Global network alignment](global-network-alignment/README.md)
+- [Maximal biclique enumeration](maximal-biclique-enumeration/README.md)
+- [Motif counts under node sampling](motif-counts-under-node-sampling/README.md)
