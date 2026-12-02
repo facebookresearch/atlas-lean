@@ -162,6 +162,34 @@ def IsSequential : {Γ : List Ty} → {A : Ty} → Tm Γ A → Prop
   | _, _, .pcond _ => False
   | _, _, _ => True
 
+/-! ### Some terms -/
+
+/-- **The identity** `λx. x` at a type `A`. -/
+def idTm {Γ : List Ty} (A : Ty) : Tm Γ (A ⇒ A) := .lam (.var .zero)
+
+/-- **A divergent term** `Ω_A = Y_A (λx. x)`. -/
+def omega {Γ : List Ty} (A : Ty) : Tm Γ A := .app (.fix A) (idTm A)
+
+/-- **Parallel or**, `V = λp q. :⊃ p tt q`. (Plotkin, *LCF considered as a programming language*,
+Section 4.) -/
+def parallelOr {Γ : List Ty} : Tm Γ (Ty.o ⇒ Ty.o ⇒ Ty.o) :=
+  .lam (.lam (.app (.app (.app (.pcond .o) (.var (.succ .zero))) .tt) (.var .zero)))
+
+/-- **Sequential or**, `λp q. ⊃ p tt q`, which evaluates its first argument first. -/
+def sequentialOr {Γ : List Ty} : Tm Γ (Ty.o ⇒ Ty.o ⇒ Ty.o) :=
+  .lam (.lam (.app (.app (.app (.cond .o) (.var (.succ .zero))) .tt) (.var .zero)))
+
+/-- **The sequential conditional from the parallel one**:
+`λp a b. :⊃ p (:⊃ p a Ω) (:⊃ p Ω b)`. (Plotkin, *LCF considered as a programming language*,
+Section 4.) -/
+def condOfPcond {Γ : List Ty} (σ : Ground) :
+    Tm Γ (Ty.o ⇒ .base σ ⇒ .base σ ⇒ .base σ) :=
+  .lam (.lam (.lam
+    (.app (.app (.app (.pcond σ) (.var (.succ (.succ .zero))))
+      (.app (.app (.app (.pcond σ) (.var (.succ (.succ .zero)))) (.var (.succ .zero)))
+        (omega _)))
+      (.app (.app (.app (.pcond σ) (.var (.succ (.succ .zero)))) (omega _)) (.var .zero)))))
+
 end Tm
 
 end Cslib.Languages.LambdaCalculus.PlotkinPCF

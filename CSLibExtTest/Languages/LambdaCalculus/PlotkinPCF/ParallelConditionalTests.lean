@@ -14,10 +14,11 @@ import CSLibExt.Languages.LambdaCalculus.PlotkinPCF.Model
 /-!
 # Tests for PCF with the parallel conditional
 
-Evaluation of small programs, the predecessor of `k_0` without a value, a program with two
-different reducts that evaluate to the same constant, parallel or evaluated operationally and in
-the standard model, the sequential conditional recovered from the parallel one, and an instance
-where the operational preorder fails.
+Evaluation of small programs; the predecessor of `k_0`, which is stuck, and `Ω`, which diverges,
+both without a value; a program with two different reducts that evaluate to the same constant;
+parallel and sequential or, operationally and in the standard model; the sequential conditional
+recovered from the parallel one; and contexts with holes under binders, including two holes
+under different binders and contexts that separate terms in the operational preorder.
 -/
 
 namespace Cslib.Languages.LambdaCalculus.PlotkinPCF.Tests
@@ -122,12 +123,92 @@ example (η : Env []) :
 /-- The sequential conditional, recovered from the parallel one, has its denotation. -/
 example (η : Env []) : denote (condOfPcond .o) η = denote (cond .o) η := denote_condOfPcond η _
 
-/-- `tt ⋢_PA ff`: the empty context separates them. -/
+/-! ### Divergence -/
+
+/-- `Ω` has no value at either ground type. -/
+example (c : Program .ι) : ¬ EvalPA (omega Ty.ι) c := not_evalPA_omega c
+
+example (c : Program .o) : ¬ EvalPA (omega Ty.o) c := not_evalPA_omega c
+
+/-- Parallel or with `ff` and `Ω` has no value; with `tt` or `Ω` first and `tt` it returns `tt`. -/
+example (c : Program .o) : ¬ EvalPA (app (app parallelOr ff) (omega Ty.o)) c :=
+  not_evalPA_parallelOr_ff_omega c
+
+/-- Sequential or with `Ω` and `tt` has no value, while parallel or returns `tt`. -/
+example (c : Program .o) : ¬ EvalPA (app (app sequentialOr (omega Ty.o)) tt) c :=
+  not_evalPA_sequentialOr_omega_tt c
+
+example : EvalPA (app (app parallelOr (omega Ty.o)) tt) tt := evalPA_parallelOr_omega_tt
+
+/-- Sequential or with `tt` first returns `tt` without evaluating its second argument. -/
+example : EvalPA (app (app sequentialOr tt) (omega Ty.o)) tt :=
+  ⟨.head (.appL .beta) (.head .beta (.single .condTT)), .tt⟩
+
+/-- In the model, sequential or is `⊥` at `(⊥, tt)` and parallel or is `tt`. -/
+example (η : Env []) :
+    denote sequentialOr η Part.none (Part.some true) = Part.none ∧
+      denote parallelOr η Part.none (Part.some true) = Part.some true :=
+  denote_sequentialOr_bot_tt η
+
+/-! ### Contexts and the operational preorder -/
+
+/-- The identity renaming, for a hole directly under the binders of its term's context. -/
+def idRen {Γ : List Ty} : Ren Γ Γ := fun x => x
+
+theorem idRen_injective {Γ : List Ty} : RenInjective (idRen : Ren Γ Γ) := fun _ _ h => h
+
+/-- `tt ⋢_PA ff`: the context made of one hole separates them. -/
 example : ¬ ApproxPA (tt : Tm [] Ty.o) ff := by
   intro h
-  obtain ⟨hs, -⟩ := h .o .hole tt ⟨.refl, .tt⟩
+  obtain ⟨hs, -⟩ := h .o (.hole idRen idRen_injective) tt ⟨.refl, .tt⟩
   have := hs.eq_of_normal fun _ => not_step_ff
   cases this
+
+/-- The context `(λx. [ ]) ff`, whose binder captures the free variable of the term in the hole,
+separates the variable `x` from `tt`. -/
+def applyToFF : Ctx [Ty.o] Ty.o [] Ty.o := .app (.lam (.hole idRen idRen_injective)) (.term ff)
+
+example : ¬ ApproxPA (var .zero : Tm [Ty.o] Ty.o) tt := by
+  intro h
+  obtain ⟨hs, -⟩ := h .o applyToFF ff ⟨.single .beta, .ff⟩
+  obtain ⟨d, hd, hd'⟩ := Steps.churchRosser hs (.single .beta)
+  have h₁ := hd.eq_of_normal fun _ => not_step_ff
+  have h₂ := hd'.eq_of_normal fun _ => not_step_tt
+  cases h₁.trans h₂.symm
+
+/-- The variable `x` of a term in the context `[o]`, captured by the outer binder. -/
+def outer : Ren [Ty.o] [Ty.o, Ty.o] := fun x => .succ x
+
+/-- The variable `x` of a term in the context `[o]`, captured by the inner binder. -/
+def inner : Ren [Ty.o] [Ty.o, Ty.o] := Stlc.Var.lift fun {_} x => by cases x
+
+theorem outer_injective : RenInjective outer := fun _ _ h => by cases h; rfl
+
+theorem inner_injective : RenInjective inner := by
+  intro B x y _
+  cases x with
+  | zero => cases y with
+    | zero => rfl
+    | succ y => cases y
+  | succ x => cases x
+
+/-- A context with two holes under different binders, `(λx y. ⊃ [ ]ₓ [ ]ᵧ ff) ff tt`: in the first
+hole the variable of the term is captured by `x`, in the second by `y`. -/
+def twoHoles : Ctx [Ty.o] Ty.o [] Ty.o :=
+  .app (.app (.lam (.lam (.app (.app (.app (.term (cond .o)) (.hole outer outer_injective))
+    (.hole inner inner_injective)) (.term ff)))) (.term ff)) (.term tt)
+
+/-- With the variable in the holes, it is `(λx y. ⊃ x y ff) ff tt`, which evaluates to `ff`. -/
+example : twoHoles.plug (var .zero) =
+    app (app (lam (lam (app (app (app (cond .o) (var (.succ .zero))) (var .zero)) ff))) ff) tt :=
+  rfl
+
+example : EvalPA (twoHoles.plug (var .zero)) ff :=
+  ⟨.head (.appL .beta) (.head .beta (.single .condFF)), .ff⟩
+
+/-- With `tt` in the holes, it is `(λx y. ⊃ tt tt ff) ff tt`, which evaluates to `tt`. -/
+example : EvalPA (twoHoles.plug tt) tt :=
+  ⟨.head (.appL .beta) (.head .beta (.single .condTT)), .tt⟩
 
 example : ApproxPA (tt : Tm [] Ty.o) tt := ApproxPA.refl _
 

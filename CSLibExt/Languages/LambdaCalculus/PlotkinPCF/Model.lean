@@ -17,8 +17,8 @@ public import Mathlib.Order.Category.OmegaCompletePartialOrder
 
 The standard model of `L_PA` (Plotkin, *LCF considered as a programming language*, Sections 2
 and 4): the ground types denote the flat domains `D_o = {⊥, tt, ff}` and `D_ι = {⊥, 0, 1, …}`,
-here `Part Bool` and `Part ℕ`, and `D_{σ → τ}` is the domain of continuous maps from `D_σ` to
-`D_τ`, ordered pointwise. The constants denote:
+here `Part Bool` and `Part ℕ`, and `D_{σ → τ}` is the domain of ω-continuous maps from `D_σ` to
+`D_τ`, ordered pointwise (see below for this notion of continuity). The constants denote:
 
 - `tt`, `ff` and `k_n` their values;
 - `(+1)` the successor, `(-1)` the predecessor, undefined at `0`, and `Z` the zero test, all
@@ -28,10 +28,14 @@ here `Part Bool` and `Part ℕ`, and `D_{σ → τ}` is the domain of continuous
   `p = ⊥` and `x ≠ y`;
 - `Y_σ` the least-fixed-point operator `ContinuousHom.lfp`.
 
-A map from a flat domain is continuous as soon as it is monotone, since every ω-chain of a flat
-domain is eventually constant (`flat_ωScottContinuous`); the conditionals are continuous curried
-maps of three arguments by this criterion applied to each argument. `Tm.denote` is the denotation
-`𝒜_PA[[M]]` of a term, a continuous map from environments to the domain of its type.
+Domains are ω-complete partial orders and continuity is Mathlib's ω-Scott continuity: a map is
+continuous when it is monotone and preserves the suprema of ω-chains, and `D_{σ → τ}` consists of
+such maps. Plotkin defines complete partial orders and continuous functions with directed sets
+instead; this file does not show that the two notions give the same function spaces. A map from
+a flat domain is ω-continuous as soon as it is monotone, since every ω-chain of a flat domain is
+eventually constant (`flat_ωScottContinuous`); the conditionals are ω-continuous curried maps of
+three arguments by this criterion applied to each argument. `Tm.denote` is the denotation
+`𝒜_PA[[M]]` of a term, an ω-continuous map from environments to the domain of its type.
 -/
 
 @[expose] public section
@@ -78,7 +82,7 @@ theorem Part.exists_forall_eq_ωSup (c : Chain (Part α)) : ∃ N, ∀ n ≥ N, 
     · exact hn
     · exact absurd ⟨a, n, hn.symm⟩ h
 
-/-- **Monotone maps out of a flat domain are continuous.** -/
+/-- **Monotone maps out of a flat domain are ω-continuous**: they preserve suprema of ω-chains. -/
 theorem flat_ωScottContinuous [OmegaCompletePartialOrder β] {f : Part α → β} (hf : Monotone f) :
     ωScottContinuous f := by
   refine ωScottContinuous.of_monotone_map_ωSup ⟨hf, fun c => ?_⟩
@@ -91,15 +95,14 @@ theorem flat_ωScottContinuous [OmegaCompletePartialOrder β] {f : Part α → �
     rw [← hN (max n N) (le_max_right _ _)]
     exact hf (c.monotone (le_max_left _ _))
 
-/-- **Strict unary maps of flat domains**, as continuous maps: a map `Part α → Part β` that is
-monotone. -/
+/-- **Monotone unary maps of flat domains**, as ω-continuous maps. -/
 noncomputable def flat₁ (f : Part α → Part β) (hf : Monotone f) : Part α →𝒄 Part β :=
   ContinuousHom.ofFun f (flat_ωScottContinuous hf)
 
 variable {γ δ : Type*}
 
-/-- **Curried maps of three flat arguments**, as continuous maps: a map that is monotone in each
-argument. -/
+/-- **Curried maps of three flat arguments**, as ω-continuous maps: a map that is monotone in
+each argument. -/
 noncomputable def flat₃ (f : Part α → Part β → Part γ → Part δ)
     (h₁ : ∀ y z, Monotone (f · y z)) (h₂ : ∀ x z, Monotone (f x · z))
     (h₃ : ∀ x y, Monotone (f x y ·)) : Part α →𝒄 (Part β →𝒄 (Part γ →𝒄 Part δ)) :=
@@ -220,9 +223,10 @@ abbrev Ground.carrier : Ground → Type
   | .ι => ℕ
 
 /-- **Domains of the standard model.** A ground type `σ` denotes the flat domain `Part σ.carrier`
-(`{⊥, tt, ff}` for `o` and `{⊥, 0, 1, …}` for `ι`), and `A → B` denotes the domain of continuous
-maps from the domain of `A` to the domain of `B`, ordered pointwise. (Plotkin, *LCF considered as
-a programming language*, Section 2.) -/
+(`{⊥, tt, ff}` for `o` and `{⊥, 0, 1, …}` for `ι`), and `A → B` denotes the ω-complete partial
+order of ω-continuous maps from the domain of `A` to the domain of `B`, ordered pointwise.
+(Plotkin, *LCF considered as a programming language*, Section 2, with ω-chains in place of
+directed sets.) -/
 @[reducible] noncomputable def Ty.dom : Ty → ωCPO.{0}
   | .base σ => ωCPO.of (Part σ.carrier)
   | .arr A B => ωCPO.of (Ty.dom A →𝒄 Ty.dom B)
@@ -240,7 +244,7 @@ empty context, and pairs of an environment and a value of the newest variable ot
   | [] => ωCPO.of PUnit
   | A :: Γ => ωCPO.of (Env Γ × Ty.dom A)
 
-/-- **Variable lookup** in an environment, a continuous map. -/
+/-- **Variable lookup** in an environment, an ω-continuous map. -/
 noncomputable def Env.lookup : {Γ : List Ty} → {A : Ty} → Var Γ A → (Env Γ →𝒄 Ty.dom A)
   | _ :: _, _, .zero => ContinuousHom.ofFun Prod.snd
   | _ :: _, _, .succ x => (Env.lookup x).comp (ContinuousHom.ofFun Prod.fst)
@@ -263,7 +267,7 @@ theorem succFun_monotone : Monotone (Part.map Nat.succ) :=
 namespace Tm
 
 /-- **The standard interpretation of PCF with the parallel conditional.** The denotation `𝒜_PA[[M]]`
-of a term `M` of type `A` in a context `Γ` is a continuous map from environments to the domain of
+of a term `M` of type `A` in a context `Γ` is an ω-continuous map from environments to the domain of
 `A`: variables are looked up, abstraction is currying and application is application; `tt`, `ff`
 and `k_n` denote their values, `(+1)`, `(-1)` and `Z` the strict successor, predecessor (undefined
 at `0`) and zero test, `⊃_σ` the sequential conditional `condFun`, `:⊃_σ` the parallel
@@ -306,21 +310,24 @@ theorem denote_fix (f : Ty.dom (A ⇒ A)) : denote (.fix A) η f = ContinuousHom
 
 /-! ### Definable functions -/
 
-/-- **A divergent term** `Ω_A = Y_A (λx. x)`. -/
-def omega {Γ : List Ty} (A : Ty) : Tm Γ A := .app (.fix A) (.lam (.var .zero))
-
 /-- `Ω` denotes `⊥`. -/
 theorem denote_omega (A : Ty) : denote (omega A) η = ⊥ := by
   refine le_antisymm ?_ bot_le
   exact ContinuousHom.lfp_le _ le_rfl
 
-/-- **Parallel or**, `V = λp q. :⊃ p tt q`. (Plotkin, *LCF considered as a programming language*,
-Section 4.) -/
-def parallelOr {Γ : List Ty} : Tm Γ (Ty.o ⇒ Ty.o ⇒ Ty.o) :=
-  .lam (.lam (.app (.app (.app (.pcond .o) (.var (.succ .zero))) .tt) (.var .zero)))
-
 theorem denote_parallelOr (p q : Part Bool) :
     denote parallelOr η p q = pcondFun p (Part.some true) q := rfl
+
+theorem denote_sequentialOr (p q : Part Bool) :
+    denote sequentialOr η p q = condFun p (Part.some true) q := rfl
+
+/-- **Sequential and parallel or differ in the model**: at `(⊥, tt)` sequential or is `⊥`, while
+parallel or is `tt`. -/
+theorem denote_sequentialOr_bot_tt :
+    denote sequentialOr η Part.none (Part.some true) = Part.none ∧
+      denote parallelOr η Part.none (Part.some true) = Part.some true := by
+  rw [denote_sequentialOr, denote_parallelOr, condFun_none]
+  exact ⟨rfl, pcondFun_none_of_eq _⟩
 
 open Classical in
 /-- **Parallel or is the parallel disjunction of the standard model**: `V p q = tt` when `p = tt`
@@ -333,17 +340,6 @@ theorem denote_parallelOr_eq (p q : Part Bool) :
   rw [denote_parallelOr]
   rcases Part.bool_cases p with rfl | rfl | rfl <;>
     rcases Part.bool_cases q with rfl | rfl | rfl <;> simp [pcondFun]
-
-/-- **The sequential conditional from the parallel one**:
-`λp a b. :⊃ p (:⊃ p a Ω) (:⊃ p Ω b)`. (Plotkin, *LCF considered as a programming language*,
-Section 4.) -/
-def condOfPcond {Γ : List Ty} (σ : Ground) :
-    Tm Γ (Ty.o ⇒ .base σ ⇒ .base σ ⇒ .base σ) :=
-  .lam (.lam (.lam
-    (.app (.app (.app (.pcond σ) (.var (.succ (.succ .zero))))
-      (.app (.app (.app (.pcond σ) (.var (.succ (.succ .zero)))) (.var (.succ .zero)))
-        (omega _)))
-      (.app (.app (.app (.pcond σ) (.var (.succ (.succ .zero)))) (omega _)) (.var .zero)))))
 
 /-- **The sequential conditional is definable**: `λp a b. :⊃ p (:⊃ p a Ω) (:⊃ p Ω b)` has the
 denotation of `⊃_σ`. (Plotkin, *LCF considered as a programming language*, Section 4.) -/

@@ -33,8 +33,11 @@ defined on closed terms: programs are closed, and no rule reduces under an abstr
 of PCF, without `:⊃`, reduction is deterministic (`Step.deterministic`). With `:⊃` it is not,
 but it has the one-step diamond property that Plotkin states (`Step.diamond`), so it is
 Church–Rosser (`Steps.churchRosser`) and a program has at most one result (`EvalPA.unique`).
-The operational preorder `M ⊑_PA N` (`ApproxPA`) holds when every context making programs of `M`
-and `N` sends a result of `M` to the same result for `N`.
+The divergent program `Ω = Y (λx. x)` has no value, and neither has parallel or applied to `ff`
+and `Ω`, nor sequential or applied to `Ω` and `tt`, while parallel or applied to `Ω` and `tt`
+evaluates to `tt`. The operational preorder `M ⊑_PA N` (`ApproxPA`) holds when every context
+making programs of `M` and `N` sends a result of `M` to the same result for `N`; contexts may
+contain the hole any number of times, under any binders.
 -/
 
 @[expose] public section
@@ -486,33 +489,154 @@ theorem EvalPA.unique {σ : Ground} {M c c' : Program σ} (h : EvalPA M c) (h' :
   obtain ⟨d, hd, hd'⟩ := Steps.churchRosser h.1 h'.1
   exact (hd.eq_of_normal fun _ => h.2.not_step).trans (hd'.eq_of_normal fun _ => h'.2.not_step).symm
 
+/-! ### Programs without a value -/
+
+/-- **A criterion for having no value.** If a predicate holds of a program, is preserved by
+reduction, and holds of no constant, then the program has no value. -/
+theorem not_evalPA_of_invariant {σ : Ground} (P : Program σ → Prop) {M : Program σ} (hM : P M)
+    (hstep : ∀ t u, P t → Step t u → P u) (hconst : ∀ t, P t → ¬ IsGroundConst t)
+    (c : Program σ) : ¬ EvalPA M c := by
+  rintro ⟨hs, hc⟩
+  have : P c := by
+    clear hc
+    induction hs with
+    | refl => exact hM
+    | tail _ h ih => exact hstep _ _ ih h
+  exact hconst c this hc
+
+/-- The terms that `Ω_A` reduces to: `Ω_A` itself and `(λx. x) Ω_A`. -/
+def OmegaReduct {A : Ty} (t : Tm [] A) : Prop := t = omega A ∨ t = app (idTm A) (omega A)
+
+theorem OmegaReduct.step {A : Ty} {t u : Tm [] A} (ht : OmegaReduct t) (h : Step t u) :
+    OmegaReduct u := by
+  rcases ht with rfl | rfl
+  · cases h with
+    | fix => exact Or.inr rfl
+    | appL h => exact absurd h not_step_fix
+  · cases h with
+    | beta => exact Or.inl rfl
+    | appL h => exact absurd h not_step_lam
+
+theorem OmegaReduct.not_isGroundConst {σ : Ground} {t : Tm [] (.base σ)} (ht : OmegaReduct t) :
+    ¬ IsGroundConst t := by
+  rcases ht with rfl | rfl <;> nofun
+
+/-- **`Ω` diverges.** The program `Ω_σ = Y_σ (λx. x)` of ground type has no value: it reduces only
+to `(λx. x) Ω_σ` and back. (A stuck program such as `(-1) k_0` also has no value, but it does not
+reduce at all.) -/
+theorem not_evalPA_omega {σ : Ground} (c : Program σ) : ¬ EvalPA (omega (.base σ)) c :=
+  not_evalPA_of_invariant OmegaReduct (Or.inl rfl) (fun _ _ ht h => ht.step h)
+    (fun _ ht => ht.not_isGroundConst) c
+
+/-- The terms that `V ff Ω` reduces to, where `V` is parallel or. -/
+def ParallelOrFFOmegaReduct (t : Tm [] Ty.o) : Prop :=
+  t = app (app parallelOr ff) (omega Ty.o) ∨
+    t = app (lam (app (app (app (pcond .o) ff) tt) (var .zero))) (omega Ty.o) ∨
+    (∃ w, OmegaReduct w ∧ t = app (app (app (pcond .o) ff) tt) w) ∨ OmegaReduct t
+
+/-- **Parallel or with `ff` and a divergent argument diverges.** `V ff Ω` has no value: it reduces
+to `:⊃ ff tt Ω`, whose only reducts come from reducing `Ω` or from the rule `:⊃ ff M N → N`,
+which returns `Ω`. -/
+theorem not_evalPA_parallelOr_ff_omega (c : Program .o) :
+    ¬ EvalPA (app (app parallelOr ff) (omega Ty.o)) c := by
+  refine not_evalPA_of_invariant ParallelOrFFOmegaReduct (Or.inl rfl) ?_ ?_ c
+  · rintro t u (rfl | rfl | ⟨w, hw, rfl⟩ | ht) h
+    · cases h with
+      | appL h =>
+        cases h with
+        | beta => exact Or.inr (Or.inl rfl)
+        | appL h => exact absurd h not_step_lam
+    · cases h with
+      | beta => exact Or.inr (Or.inr (Or.inl ⟨_, Or.inl rfl, rfl⟩))
+      | appL h => exact absurd h not_step_lam
+    · cases h with
+      | pcondConst hc => exact absurd hc hw.not_isGroundConst
+      | pcondFF => exact Or.inr (Or.inr (Or.inr hw))
+      | pcondRight h => exact Or.inr (Or.inr (Or.inl ⟨_, hw.step h, rfl⟩))
+      | appL h =>
+        rcases step_pcond₂_inv h with ⟨L', hL, -⟩ | ⟨M', hM, -⟩
+        · exact absurd hL not_step_ff
+        · exact absurd hM not_step_tt
+    · exact Or.inr (Or.inr (Or.inr (ht.step h)))
+  · rintro t (rfl | rfl | ⟨w, -, rfl⟩ | ht)
+    · nofun
+    · nofun
+    · nofun
+    · exact ht.not_isGroundConst
+
+/-- The terms that `(λp q. ⊃ p tt q) Ω tt` reduces to. -/
+def SequentialOrOmegaTTReduct (t : Tm [] Ty.o) : Prop :=
+  t = app (app sequentialOr (omega Ty.o)) tt ∨
+    t = app (lam (app (app (app (cond .o) (omega Ty.o)) tt) (var .zero))) tt ∨
+    ∃ w, OmegaReduct w ∧ t = app (app (app (cond .o) w) tt) tt
+
+/-- **Sequential or does not return `tt` on a divergent first argument.** `(λp q. ⊃ p tt q) Ω tt`
+has no value, as the conditional first evaluates `Ω`; parallel or returns `tt` on the same
+arguments (`evalPA_parallelOr_omega_tt`). -/
+theorem not_evalPA_sequentialOr_omega_tt (c : Program .o) :
+    ¬ EvalPA (app (app sequentialOr (omega Ty.o)) tt) c := by
+  refine not_evalPA_of_invariant SequentialOrOmegaTTReduct (Or.inl rfl) ?_ ?_ c
+  · rintro t u (rfl | rfl | ⟨w, hw, rfl⟩) h
+    · cases h with
+      | appL h =>
+        cases h with
+        | beta => exact Or.inr (Or.inl rfl)
+        | appL h => exact absurd h not_step_lam
+    · cases h with
+      | beta => exact Or.inr (Or.inr ⟨_, Or.inl rfl, rfl⟩)
+      | appL h => exact absurd h not_step_lam
+    · cases h with
+      | condTT => exact absurd hw (by rintro (h | h) <;> cases h)
+      | condFF => exact absurd hw (by rintro (h | h) <;> cases h)
+      | appL h =>
+        obtain ⟨L', hL, rfl⟩ := step_cond₂_inv h
+        exact Or.inr (Or.inr ⟨L', hw.step hL, rfl⟩)
+  · rintro t (rfl | rfl | ⟨w, -, rfl⟩) <;> nofun
+
+/-- **Parallel or returns `tt` on a divergent first argument and `tt`.** `V Ω tt` evaluates to
+`tt`, by the rule `:⊃ L c c → c`. -/
+theorem evalPA_parallelOr_omega_tt : EvalPA (app (app parallelOr (omega Ty.o)) tt) tt :=
+  ⟨.head (.appL .beta) (.head .beta (.single (.pcondConst .tt))), .tt⟩
+
 /-! ### The operational preorder -/
 
-/-- **One-hole contexts.** A context `C : Ctx Γ A Δ B` is a term of type `B` in `Δ` with a hole of
-type `A` in context `Γ`; the hole may sit under abstractions, which extend `Γ`. Constants have no
-subterms, so the hole sits in the body of an abstraction or in either part of an application. -/
-inductive Ctx (Γ : List Ty) (A : Ty) : List Ty → Ty → Type where
-  /-- The hole. -/
-  | hole : Ctx Γ A Γ A
-  /-- The hole in the body of an abstraction. -/
-  | lam {Δ : List Ty} {B C : Ty} : Ctx Γ A (B :: Δ) C → Ctx Γ A Δ (B ⇒ C)
-  /-- The hole in the function of an application. -/
-  | appL {Δ : List Ty} {B C : Ty} : Ctx Γ A Δ (B ⇒ C) → Tm Δ B → Ctx Γ A Δ C
-  /-- The hole in the argument of an application. -/
-  | appR {Δ : List Ty} {B C : Ty} : Tm Δ (B ⇒ C) → Ctx Γ A Δ B → Ctx Γ A Δ C
+/-- **Injective renamings.** A renaming sends distinct variables to distinct variables. -/
+def RenInjective {Γ Δ : List Ty} (ρ : Ren Γ Δ) : Prop :=
+  ∀ {B : Ty} (x y : Var Γ B), ρ x = ρ y → x = y
 
-/-- **Filling the hole of a context** with a term, written `C[M]`; variables of the term may be
-captured by the abstractions around the hole. -/
+/-- **Contexts.** A context `C : Ctx Γ A Δ B` is a term of type `B` in the context `Δ` with any
+number of occurrences of a hole for a term of type `A` in the context `Γ`, at any depth and under
+any binders. Each occurrence of the hole carries a renaming `ρ` from `Γ` to the context of the
+occurrence, which says which variable around the occurrence each variable of the term put into
+the hole denotes; the renaming is injective, since Plotkin's variables are names and distinct
+free variables of the term are captured by distinct binders. As terms are typed in their context,
+every variable of `Γ` is sent to some variable around each occurrence. The other constructors
+build terms around the holes: a term without holes, an abstraction, and an application.
+(Plotkin, *LCF considered as a programming language*, Section 2, contexts `C[·, …, ·]`.) -/
+inductive Ctx (Γ : List Ty) (A : Ty) : List Ty → Ty → Type where
+  /-- An occurrence of the hole, in the context `Δ`, with the variables of `Γ` captured by `ρ`. -/
+  | hole {Δ : List Ty} (ρ : Ren Γ Δ) (hρ : RenInjective ρ) : Ctx Γ A Δ A
+  /-- A term without holes. -/
+  | term {Δ : List Ty} {B : Ty} : Tm Δ B → Ctx Γ A Δ B
+  /-- An abstraction. -/
+  | lam {Δ : List Ty} {B C : Ty} : Ctx Γ A (B :: Δ) C → Ctx Γ A Δ (B ⇒ C)
+  /-- An application. -/
+  | app {Δ : List Ty} {B C : Ty} : Ctx Γ A Δ (B ⇒ C) → Ctx Γ A Δ B → Ctx Γ A Δ C
+
+/-- **Filling the holes of a context** with a term `M`, written `C[M]`: each occurrence of the hole
+becomes `M` with its variables renamed as the occurrence says, so that they are captured by the
+binders around it. -/
 def Ctx.plug {Γ : List Ty} {A : Ty} : {Δ : List Ty} → {B : Ty} → Ctx Γ A Δ B → Tm Γ A → Tm Δ B
-  | _, _, .hole, t => t
+  | _, _, .hole ρ _, t => t.rename ρ
+  | _, _, .term s, _ => s
   | _, _, .lam c, t => .lam (c.plug t)
-  | _, _, .appL c a, t => .app (c.plug t) a
-  | _, _, .appR f c, t => .app f (c.plug t)
+  | _, _, .app c d, t => .app (c.plug t) (d.plug t)
 
 /-- **The operational preorder of PCF with the parallel conditional.** For terms `M` and `N` of the
 same type in the same context, `M ⊑_PA N` when for every context `C` such that `C[M]` and `C[N]`
-are programs, `Eval_PA (C[M]) = c` implies `Eval_PA (C[N]) = c`. (Plotkin, *LCF considered as a
-programming language*, Section 4, for the language `L_PA`.) -/
+are programs, `Eval_PA (C[M]) = c` implies `Eval_PA (C[N]) = c`. The contexts are those of `Ctx`:
+any number of holes, under any binders. (Plotkin, *LCF considered as a programming language*,
+Section 4, for the language `L_PA`.) -/
 def ApproxPA {Γ : List Ty} {A : Ty} (M N : Tm Γ A) : Prop :=
   ∀ (σ : Ground) (C : Ctx Γ A [] (.base σ)) (c : Program σ),
     EvalPA (C.plug M) c → EvalPA (C.plug N) c
