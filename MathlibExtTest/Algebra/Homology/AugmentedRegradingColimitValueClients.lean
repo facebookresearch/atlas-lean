@@ -72,15 +72,14 @@ private def hComponent (a b : ℤ) : MF.X a ⟶ T.X b := by
 private def h : Homotopy (mapComplex.map φ ≫ β) 0 where
   hom := hComponent
   zero a b hab := by
-    dsimp only [hComponent]
-    split_ifs with ha hb
+    by_cases ha : a = 1
     · subst a
-      subst b
-      exact (hab (by rfl)).elim
-    · rfl
-    · rfl
+      by_cases hb : b = 0
+      · subst b
+        exact (hab (by rfl)).elim
+      · simp [hComponent, hb]
+    · simp [hComponent, ha]
   comm a := by
-    dsimp only [dNext, prevD]
     have hf : (mapComplex.map φ ≫ β).f a = 0 := by
       rw [HomologicalComplex.comp_f]
       exact comp_zero
@@ -88,11 +87,13 @@ private def h : Homotopy (mapComplex.map φ ≫ β) 0 where
     have hMF : MF.d a (up.next a) = 0 := by
       change i.map (F.d a (up.next a)) = 0
       rw [source_d_zero, Functor.map_zero]
+    change (mapComplex.map φ ≫ β).f a =
+      MF.d a (up.next a) ≫ hComponent (up.next a) a +
+        hComponent a (up.prev a) ≫ T.d (up.prev a) a + (0 : MF ⟶ T).f a
     simp only [hf, hz, hMF, target_d_zero, zero_comp, comp_zero, zero_add, add_zero]
 
 private lemma h10 : h.hom 1 0 = eF.hom ≫ eT.inv := by
-  dsimp only [h, hComponent]
-  simp only [dif_pos rfl]
+  simp [h, hComponent]
 
 private abbrev cone := CochainComplex.mappingCone φ
 private abbrev mappedCone := mapComplex.obj cone
@@ -103,14 +104,34 @@ private def rawInput : Q ⟶ mappedCone.X 0 :=
 
 private lemma actual_augmentation_component :
     rawInput ≫ augmentation.f 0 ≫ eT.hom = 𝟙 Q := by
-  have ha := CochainComplex.mappingCone.mappedAugmentation_f φ i β h 0
-  have hb : β.f 0 = 0 := rfl
-  rw [hb, comp_zero, add_zero, h10] at ha
-  rw [rawInput, ha]
-  change eF.inv ≫ (CochainComplex.mappingCone.inl φ).v 1 0 (by norm_num) ≫
-    (CochainComplex.mappingCone.fst φ).1.v 0 1 rfl ≫ eF.hom ≫ eT.inv ≫ eT.hom = 𝟙 Q
-  rw [Category.assoc, CochainComplex.mappingCone.inl_v_fst_v φ 1 0 rfl]
-  simp only [Category.assoc, Category.id_comp, Iso.inv_hom_id_assoc, Iso.inv_hom_id]
+  let p : mappedCone.X 0 ⟶ MF.X 1 :=
+    i.map ((CochainComplex.mappingCone.fst φ).1.v 0 1 rfl)
+  let q : mappedCone.X 0 ⟶ MG.X 0 :=
+    i.map ((CochainComplex.mappingCone.snd φ).v 0 0 (add_zero 0))
+  have ha : augmentation.f 0 = p ≫ h.hom 1 0 + q ≫ β.f 0 :=
+    CochainComplex.mappingCone.mappedAugmentation_f φ i β h 0
+  have hz : q ≫ β.f 0 = 0 := comp_zero
+  have hc : augmentation.f 0 = p ≫ (eF.hom ≫ eT.inv) :=
+    ha.trans ((congrArg (fun f => p ≫ h.hom 1 0 + f) hz).trans
+      ((add_zero (p ≫ h.hom 1 0)).trans
+        (congrArg (fun f => p ≫ f) h10)))
+  have hp : rawInput ≫ p = eF.inv := by
+    let l : F.X 1 ⟶ mappedCone.X 0 :=
+      i.map ((CochainComplex.mappingCone.inl φ).v 1 0 (by norm_num))
+    have hlp : l ≫ p = 𝟙 (F.X 1) :=
+      CochainComplex.mappingCone.inl_v_fst_v φ 1 0 rfl
+    change (eF.inv ≫ l) ≫ p = eF.inv
+    exact (Category.assoc _ _ _).trans
+      ((congrArg (fun f => eF.inv ≫ f) hlp).trans (Category.comp_id _))
+  calc
+    _ = rawInput ≫ (p ≫ (eF.hom ≫ eT.inv)) ≫ eT.hom :=
+      congrArg (fun f => rawInput ≫ f ≫ eT.hom) hc
+    _ = (rawInput ≫ p) ≫ eF.hom ≫ eT.inv ≫ eT.hom := by
+      simp only [Category.assoc]
+    _ = eF.inv ≫ eF.hom ≫ eT.inv ≫ eT.hom :=
+      congrArg (fun f => f ≫ eF.hom ≫ eT.inv ≫ eT.hom) hp
+    _ = 𝟙 Q := by
+      simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id]
 
 /-- The homotopy component itself has coefficient one and is nonzero. -/
 example : (eF.inv ≫ h.hom 1 0 ≫ eT.hom).hom (1 : ℚ) = 1 ∧ h.hom 1 0 ≠ 0 := by
@@ -149,13 +170,13 @@ private abbrev C := ModuleCat.{0} ℤ
 private abbrev Z : C := ModuleCat.of ℤ ℤ
 private abbrev N6 : C := ModuleCat.of ℤ (ZMod 6)
 
-private def I : ChainComplex C ℤ where
+private abbrev I : ChainComplex C ℤ where
   X i := if i = 0 then Z else 0
   d _ _ := 0
   shape _ _ _ := rfl
   d_comp_d' _ _ _ _ _ := by simp
 
-private def sixComplex : ChainComplex C ℤ where
+private abbrev sixComplex : ChainComplex C ℤ where
   X i := if i = 0 then N6 else 0
   d _ _ := 0
   shape _ _ _ := rfl
@@ -172,7 +193,7 @@ private lemma scale_comp_scale (n m : ℤ) : scale n ≫ scale m = scale (n * m)
 
 private lemma scale_f_zero (n : ℤ) : (scale n).f 0 = n • 𝟙 Z := by
   change (HomologicalComplex.eval C (.down ℤ) 0).map (n • 𝟙 I) = n • 𝟙 Z
-  rw [Functor.map_zsmul, Functor.map_id]
+  rw [CategoryTheory.Functor.map_zsmul, CategoryTheory.Functor.map_id]
 
 private lemma scale_zero_apply (n x : ℤ) : ((scale n).f 0).hom x = n * x := by
   have h := congrArg (fun f : Z ⟶ Z => f.hom x) (scale_f_zero n)
@@ -184,7 +205,7 @@ private lemma I_isZero_X (i : ℤ) (hi : i ≠ 0) : IsZero (I.X i) := by
   rw [if_neg hi]
   exact isZero_zero C
 
-private def supported (n : ℤ) : (underCokernelNonnegativeProperty I).FullSubcategory :=
+private abbrev supported (n : ℤ) : (underCokernelNonnegativeProperty I).FullSubcategory :=
   ⟨Under.mk (scale n), by
     intro i hi
     change IsZero ((cokernel (scale n)).X i)
@@ -192,11 +213,11 @@ private def supported (n : ℤ) : (underCokernelNonnegativeProperty I).FullSubca
 
 private def leg2 : supported 2 ⟶ supported 6 :=
   ObjectProperty.homMk (Under.homMk (scale 3) (by
-    simpa only using scale_comp_scale 2 3))
+    simpa only [show (2 : ℤ) * 3 = 6 from by decide] using scale_comp_scale 2 3))
 
 private def leg3 : supported 3 ⟶ supported 6 :=
   ObjectProperty.homMk (Under.homMk (scale 2) (by
-    simpa only using scale_comp_scale 3 2))
+    simpa only [show (3 : ℤ) * 2 = 6 from by decide] using scale_comp_scale 3 2))
 
 private def underDesc {T : Under I} (f : (supported 2).obj ⟶ T)
     (g : (supported 3).obj ⟶ T) : (supported 6).obj ⟶ T :=
@@ -206,9 +227,11 @@ private def underDesc {T : Under I} (f : (supported 2).obj ⟶ T)
     have hg : (3 : ℤ) • g.right = T.hom :=
       (scale_comp 3 g.right).symm.trans (Under.w g)
     have h6f : (6 : ℤ) • f.right = (3 : ℤ) • T.hom := by
-      simpa only [smul_smul] using congrArg (fun z => (3 : ℤ) • z) hf
+      simpa only [smul_smul, show (3 : ℤ) * 2 = 6 from by decide] using
+        congrArg (fun z => (3 : ℤ) • z) hf
     have h6g : (6 : ℤ) • g.right = (2 : ℤ) • T.hom := by
-      simpa only [smul_smul] using congrArg (fun z => (2 : ℤ) • z) hg
+      simpa only [smul_smul, show (2 : ℤ) * 3 = 6 from by decide] using
+        congrArg (fun z => (2 : ℤ) • z) hg
     change scale 6 ≫ (f.right - g.right) = T.hom
     simp only [Preadditive.comp_sub, scale_comp]
     rw [h6f, h6g]
@@ -253,7 +276,7 @@ private lemma underDesc_unique {T : Under I} (f : (supported 2).obj ⟶ T)
 private abbrev D := pair (supported 2) (supported 3)
 private abbrev inclusion := (underCokernelNonnegativeProperty I).ι
 private abbrev cofan := BinaryCofan.mk leg2 leg3
-private def underCocone : Cocone (D ⋙ inclusion) := inclusion.mapCocone cofan
+private abbrev underCocone : Cocone (D ⋙ inclusion) := inclusion.mapCocone cofan
 
 private def fullDesc {T : (underCokernelNonnegativeProperty I).FullSubcategory}
     (f : supported 2 ⟶ T) (g : supported 3 ⟶ T) : supported 6 ⟶ T :=
@@ -290,7 +313,7 @@ private def underColimit : IsColimit underCocone := by
     preservesColimit_of_createsColimit_and_hasColimit D inclusion
   exact isColimitOfPreserves inclusion fullColimit
 
-private def rootCocone : Cocone (rootAdjoinedUnderCokernelDiagram I D) :=
+private abbrev rootCocone : Cocone (rootAdjoinedUnderCokernelDiagram I D) :=
   WithInitial.coconeEquiv.functor.obj underCocone
 
 private def rootColimit : IsColimit rootCocone :=
@@ -306,20 +329,23 @@ private def reducedColimit : IsColimit reducedCocone :=
 private abbrev alpha : I ⟶ I := rootCocone.ι.app WithInitial.star
 
 private lemma alpha_eq_scale : alpha = scale 6 := by
-  simpa only [alpha, rootCocone, WithInitial.coconeEquiv_functor_obj_ι_app_star]
+  simp only [alpha, rootCocone, WithInitial.coconeEquiv_functor_obj_ι_app_star]
+  rfl
 
 private lemma root_leg2 : rootCocone.ι.app (WithInitial.of ⟨WalkingPair.left⟩) = scale 3 := by
-  simpa only [rootCocone, WithInitial.coconeEquiv_functor_obj_ι_app_of]
+  simp only [rootCocone, WithInitial.coconeEquiv_functor_obj_ι_app_of]
+  rfl
 
 private lemma root_leg3 : rootCocone.ι.app (WithInitial.of ⟨WalkingPair.right⟩) = scale 2 := by
-  simpa only [rootCocone, WithInitial.coconeEquiv_functor_obj_ι_app_of]
+  simp only [rootCocone, WithInitial.coconeEquiv_functor_obj_ι_app_of]
+  rfl
 
 private def intToSix : Z ⟶ N6 := ModuleCat.ofHom
   (Int.castAddHom (ZMod 6)).toIntLinearMap
 
 private def modSix : I ⟶ sixComplex where
   f i := if h : i = 0 then by subst i; exact intToSix else 0
-  comm' i j _ := by simp only [I, sixComplex, Category.comp_zero, Category.zero_comp]
+  comm' i j _ := by simp only [I, sixComplex, CategoryTheory.comp_zero, CategoryTheory.zero_comp]
 
 private lemma scale_six_mod : scale 6 ≫ modSix = 0 := by
   apply HomologicalComplex.hom_ext
@@ -347,24 +373,20 @@ private abbrev quotientLeg3 := (reducedCocone.ι.app ⟨WalkingPair.right⟩).f 
 private lemma leg2_projection :
     cokernel.π (scale 2) ≫ reducedCocone.ι.app ⟨WalkingPair.left⟩ ≫ detectorArrow =
       scale 3 ≫ modSix := by
-  calc
-    _ = (rootCocone.ι.app (WithInitial.of ⟨WalkingPair.left⟩) ≫ cokernel.π alpha) ≫
-        detectorArrow := by
-      rw [← Category.assoc, rootAdjoinedUnderCokernelCocone_π]
-    _ = rootCocone.ι.app (WithInitial.of ⟨WalkingPair.left⟩) ≫ modSix := by
-      rw [Category.assoc, cokernel.π_desc]
-    _ = scale 3 ≫ modSix := by rw [root_leg2]
+  have hπ :
+      cokernel.π (scale 2) ≫ reducedCocone.ι.app ⟨WalkingPair.left⟩ =
+        rootCocone.ι.app (WithInitial.of ⟨WalkingPair.left⟩) ≫ cokernel.π alpha :=
+    rootAdjoinedUnderCokernelCocone_π I rootColimit ⟨WalkingPair.left⟩
+  rw [← Category.assoc, hπ, Category.assoc, cokernel.π_desc, root_leg2]
 
 private lemma leg3_projection :
     cokernel.π (scale 3) ≫ reducedCocone.ι.app ⟨WalkingPair.right⟩ ≫ detectorArrow =
       scale 2 ≫ modSix := by
-  calc
-    _ = (rootCocone.ι.app (WithInitial.of ⟨WalkingPair.right⟩) ≫ cokernel.π alpha) ≫
-        detectorArrow := by
-      rw [← Category.assoc, rootAdjoinedUnderCokernelCocone_π]
-    _ = rootCocone.ι.app (WithInitial.of ⟨WalkingPair.right⟩) ≫ modSix := by
-      rw [Category.assoc, cokernel.π_desc]
-    _ = scale 2 ≫ modSix := by rw [root_leg3]
+  have hπ :
+      cokernel.π (scale 3) ≫ reducedCocone.ι.app ⟨WalkingPair.right⟩ =
+        rootCocone.ι.app (WithInitial.of ⟨WalkingPair.right⟩) ≫ cokernel.π alpha :=
+    rootAdjoinedUnderCokernelCocone_π I rootColimit ⟨WalkingPair.right⟩
+  rw [← Category.assoc, hπ, Category.assoc, cokernel.π_desc, root_leg3]
 
 private lemma quotient2_value : detector.hom (quotientLeg2.hom quotient2) = (3 : ZMod 6) := by
   have h := congrArg (fun f : I ⟶ sixComplex => (f.f 0).hom (1 : ℤ)) leg2_projection
@@ -382,26 +404,34 @@ private lemma quotient3_value : detector.hom (quotientLeg3.hom quotient3) = (2 :
   change detector.hom (quotientLeg3.hom quotient3) = (2 : ZMod 6) at h
   exact h
 
-example : IsColimit reducedCocone ∧
+example : Nonempty (IsColimit reducedCocone) ∧
     detector.hom (quotientLeg2.hom quotient2) = (3 : ZMod 6) ∧
       quotient2 ≠ 0 ∧ quotientLeg2.hom quotient2 ≠ 0 := by
-  refine ⟨reducedColimit, quotient2_value, ?_, ?_⟩
+  refine ⟨⟨reducedColimit⟩, quotient2_value, ?_, ?_⟩
   · intro hz
-    have h : (0 : ZMod 6) = 3 := by simpa only [hz, map_zero] using quotient2_value
-    exact (by decide : (3 : ZMod 6) ≠ 0) h.symm
+    have hzero : detector.hom (quotientLeg2.hom quotient2) = 0 := by
+      rw [hz]
+      exact (congrArg detector.hom (map_zero quotientLeg2.hom)).trans
+        (map_zero detector.hom)
+    exact (by decide : (3 : ZMod 6) ≠ 0) (quotient2_value.symm.trans hzero)
   · intro hz
-    have h : (0 : ZMod 6) = 3 := by simpa only [hz, map_zero] using quotient2_value
-    exact (by decide : (3 : ZMod 6) ≠ 0) h.symm
+    have hzero : detector.hom (quotientLeg2.hom quotient2) = 0 :=
+      (congrArg detector.hom hz).trans (map_zero detector.hom)
+    exact (by decide : (3 : ZMod 6) ≠ 0) (quotient2_value.symm.trans hzero)
 
 example : detector.hom (quotientLeg3.hom quotient3) = (2 : ZMod 6) ∧
     quotient3 ≠ 0 ∧ quotientLeg3.hom quotient3 ≠ 0 := by
   refine ⟨quotient3_value, ?_, ?_⟩
   · intro hz
-    have h : (0 : ZMod 6) = 2 := by simpa only [hz, map_zero] using quotient3_value
-    exact (by decide : (2 : ZMod 6) ≠ 0) h.symm
+    have hzero : detector.hom (quotientLeg3.hom quotient3) = 0 := by
+      rw [hz]
+      exact (congrArg detector.hom (map_zero quotientLeg3.hom)).trans
+        (map_zero detector.hom)
+    exact (by decide : (2 : ZMod 6) ≠ 0) (quotient3_value.symm.trans hzero)
   · intro hz
-    have h : (0 : ZMod 6) = 2 := by simpa only [hz, map_zero] using quotient3_value
-    exact (by decide : (2 : ZMod 6) ≠ 0) h.symm
+    have hzero : detector.hom (quotientLeg3.hom quotient3) = 0 :=
+      (congrArg detector.hom hz).trans (map_zero detector.hom)
+    exact (by decide : (2 : ZMod 6) ≠ 0) (quotient3_value.symm.trans hzero)
 
 end AugmentedRegradingColimitValueClients.FixedSourceTwoThree
 
