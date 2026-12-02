@@ -9084,3 +9084,4 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/Analysis/numerical-analysis/eigenvalue-error-bounds/convergence-of-inverse-iteration.md"}], "id": "af_1d76e080578557a7ce2ecb0b", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Analysis/numerical-analysis/eigenvalue-error-bounds/davis-kahan-sin-theta-theorem.md"}], "id": "af_6fb24b11409aa010c8a5a11d", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Analysis/numerical-analysis/scientific-computing-curriculum.md"}], "id": "af_19f84c02b7b04d1aa91674e8"}
+{"subject": [{"type": "generic", "uri": "../roadmap/Analysis/convex-analysis-and-variations/mirror-descent/bregman-gradient-method-relative-smoothness-rate.md"}], "id": "af_6de8bc08f173cb07eaa44f7a", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}

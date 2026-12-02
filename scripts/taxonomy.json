@@ -491,7 +491,8 @@
     {"slug": "matching-markets", "title": "Matching markets", "description": "Two-sided matching markets: stable matchings of marriage and college-admissions markets, the lattice of stable matchings and the opposition of the two sides' interests, properties shared by all stable matchings such as the rural hospitals theorem, and the incentives of stable matching mechanisms, from Roth's impossibility theorem to the strategy-proofness of deferred acceptance for the proposing side. The stable marriage problem and the Gale–Shapley existence theorem are under GraphTheory/matchings-and-flows, and the deferred-acceptance algorithm under ComputerScience/graph-algorithms.", "msc": ["91B68"], "subfields": []},
     {"slug": "social-choice", "title": "Social choice theory", "description": "Social choice theory studies rules that aggregate individual preferences into a collective ranking or choice, and the impossibility theorems that limit them.", "msc": ["91B14", "91B12"], "subfields": [
      {"slug": "voting-rules-and-majority-relations", "title": "Voting rules and majority relations", "description": "Scoring rules and the Borda, Kemeny and Dodgson scores, Condorcet winners and Condorcet-consistent rules, the Condorcet paradox and McGarvey's realization of majority tournaments, Black's median voter theorem on single-peaked domains, and electoral control by adding or deleting candidates."}
-    ]}
+    ]},
+    {"slug": "aggregative-games", "title": "Aggregative games", "description": "Aggregative games are games in which each player's payoff depends on the other players' strategies only through an aggregate of all strategies, such as their sum: equilibrium aggregates and backward reply correspondences.", "msc": ["91A10"], "subfields": []}
    ]
   },
   "Geometry": {
