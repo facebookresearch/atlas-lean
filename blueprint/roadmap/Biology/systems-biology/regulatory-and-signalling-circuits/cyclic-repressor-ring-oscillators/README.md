@@ -4,3 +4,5 @@ Rings of genes in which each protein represses the next. The parity of the ring 
 
 - [Parity dichotomy of cyclic repressor rings](parity-dichotomy-of-cyclic-repressor-rings.md)
 - [Oscillation criterion for cyclic repressor rings](oscillation-criterion-for-cyclic-repressor-rings.md)
+- [Degrade-and-fire oscillators with common activator](degrade-and-fire-oscillators-with-common-activator/README.md)
+- [Frequency–amplitude coordination of biological oscillators](frequency-amplitude-coordination-of-biological-oscillators/README.md)

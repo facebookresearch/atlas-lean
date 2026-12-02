@@ -5,3 +5,4 @@ Annotation-free quantification of alternative splicing from RNA-seq split reads:
 - [Intron clusters from shared splice junctions](intron-clusters-from-shared-splice-junctions.md)
 - [Dirichlet-multinomial GLM for differential intron excision](dirichlet-multinomial-glm-for-differential-intron-excision.md)
 - [Mem clusters iff has neighbor](mem-clusters-iff-has-neighbor.md)
+- [Ranges of optimal transcript abundance under nonidentifiability](ranges-of-optimal-transcript-abundance-under-nonidentifiability/README.md)

@@ -9,4 +9,6 @@
 - [Loops satisfying the ALL OR NOTHING rules](solves.md)
 - [Feasible ALL OR NOTHING instances](all-or-nothing-feasible.md)
 - [ALL OR NOTHING as a decision problem](all-or-nothing-dec.md)
+- [ALL OR NOTHING belongs to NP](all-or-nothing-mem-np.md)
+- [SAT reduces to ALL OR NOTHING](sat-dec-poly-many-one-red-all-or-nothing.md)
 - [ALL OR NOTHING is NP-complete](all-or-nothing-np-complete.md)
