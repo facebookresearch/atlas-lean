@@ -27,26 +27,27 @@ kernel `e^{-rT} (rT)^X` times the constant `1 / X!`.
 
 * `exp_neg_mul_pow_le`: for a count `n` and a mean `t ≥ 0`, `e^{-t} t^n ≤ e^{-n} n^n`; the
   inequality is strict for `t ≠ n` (`exp_neg_mul_pow_lt`).
-* `sep_isMaxOn_exp_neg_mul_pow`: over rates `r ≥ 0`, the only maximizer of the kernel
-  `e^{-rT} (rT)^X` is `r = X / T`, the boundary rate `0` when `X = 0`.
-* `sep_isMaxOn_poissonLik_mul`: the same for the likelihood `poissonLik (r * T) X`.
+* `sep_isMaxOn_poissonLik_mul`: over rates `r ≥ 0`, the only maximizer of the likelihood
+  `poissonLik (r * T) X` is `r = X / T`, the boundary rate `0` when `X = 0`; the same holds for the
+  kernel `e^{-rT} (rT)^X` (`sep_isMaxOn_exp_neg_mul_pow`).
 * `exists_isMaxOn_poissonLik_mul_Ioi_iff`: over positive rates `r > 0` only, the likelihood has a
   maximizer if and only if `X > 0`.
-* `pi_poissonMeasure_real_singleton_pair`: the joint law of two independent Poisson counts with
-  means `μ₁` and `μ₂` gives the pair `(X₁, X₂)` the probability
-  `poissonLik μ₁ X₁ * poissonLik μ₂ X₂`.
+
+For independent counts, `pi_poissonMeasure_real_singleton` gives the joint law of the counts the
+product of their likelihoods; for two counts, with `Fin.prod_univ_two`, it is
+`poissonLik μ₁ X₁ * poissonLik μ₂ X₂`.
 -/
 
 @[expose] public section
 
 open Real Set
-open scoped Nat NNReal
+open scoped Nat
 
-namespace MathlibExt.Probability.Statistics.PoissonLikelihood
+namespace MathlibExt
 
-/-- A strict inequality against `f a` at every other point of `s` makes `a` the only maximizer
-of `f` on `s`. -/
-private theorem isMaxOn_iff_eq_of_forall_lt {α : Type*} {f : α → ℝ} {s : Set α} {a x : α}
+-- A strict inequality against `f a` at every other point of `s` makes `a` the only maximizer of
+-- `f` on `s`.
+theorem isMaxOn_iff_eq_of_forall_lt {α : Type*} {f : α → ℝ} {s : Set α} {a x : α}
     (ha : a ∈ s) (hlt : ∀ y ∈ s, y ≠ a → f y < f a) (hx : x ∈ s) :
     IsMaxOn f s x ↔ x = a := by
   rw [isMaxOn_iff]
@@ -59,9 +60,9 @@ private theorem isMaxOn_iff_eq_of_forall_lt {α : Type*} {f : α → ℝ} {s : S
     · exact le_rfl
     · exact (hlt y hy hne).le
 
-/-- A strict inequality against `f a` at every other point of `s ∋ a` makes `{a}` the set of
-maximizers of `f` on `s`. -/
-private theorem sep_isMaxOn_eq_singleton {α : Type*} {f : α → ℝ} {s : Set α} {a : α}
+-- A strict inequality against `f a` at every other point of `s ∋ a` makes `{a}` the set of
+-- maximizers of `f` on `s`.
+theorem sep_isMaxOn_eq_singleton {α : Type*} {f : α → ℝ} {s : Set α} {a : α}
     (ha : a ∈ s) (hlt : ∀ y ∈ s, y ≠ a → f y < f a) : {x ∈ s | IsMaxOn f s x} = {a} := by
   ext x
   simp only [mem_sep_iff, mem_singleton_iff]
@@ -70,6 +71,10 @@ private theorem sep_isMaxOn_eq_singleton {α : Type*} {f : α → ℝ} {s : Set 
     exact (isMaxOn_iff_eq_of_forall_lt ha hlt hx).mp h
   · rintro rfl
     exact ⟨ha, (isMaxOn_iff_eq_of_forall_lt ha hlt ha).mpr rfl⟩
+
+end MathlibExt
+
+namespace MathlibExt.Probability.Statistics.PoissonLikelihood
 
 theorem poissonLik_nonneg {μ : ℝ} (hμ : 0 ≤ μ) (o : ℕ) : 0 ≤ poissonLik μ o := by
   unfold poissonLik
@@ -83,15 +88,6 @@ theorem poissonLik_natCast_self_pos (X : ℕ) : 0 < poissonLik X X := by
 theorem continuous_poissonLik (o : ℕ) : Continuous fun μ : ℝ => poissonLik μ o := by
   unfold poissonLik
   fun_prop
-
-/-- **Likelihood of two independent Poisson counts.** For nonnegative means `μ₁` and `μ₂`, the
-joint law of independent Poisson counts with means `μ₁` and `μ₂` gives the pair of counts
-`(X₁, X₂)` the probability `poissonLik μ₁ X₁ * poissonLik μ₂ X₂`. -/
-theorem pi_poissonMeasure_real_singleton_pair (μ₁ μ₂ : ℝ≥0) (X₁ X₂ : ℕ) :
-    (MeasureTheory.Measure.pi fun i => ProbabilityTheory.poissonMeasure (![μ₁, μ₂] i)).real
-        {![X₁, X₂]} = poissonLik μ₁ X₁ * poissonLik μ₂ X₂ := by
-  rw [pi_poissonMeasure_real_singleton, Fin.prod_univ_two]
-  rfl
 
 theorem exp_neg_mul_pow_lt (n : ℕ) {t : ℝ} (ht : 0 ≤ t) (htn : t ≠ n) :
     exp (-t) * t ^ n < exp (-(n : ℝ)) * (n : ℝ) ^ n := by
@@ -141,10 +137,9 @@ theorem isMaxOn_exp_neg_mul_pow_iff {T : ℝ} (hT : 0 < T) (X : ℕ) {r : ℝ} (
   isMaxOn_iff_eq_of_forall_lt (div_nonneg X.cast_nonneg hT.le)
     (fun _ hs hne => exp_neg_mul_pow_mul_lt hT X hs hne) hr
 
-/-- **Maximum likelihood estimate of a Poisson rate.** Let `T > 0` be an exposure and `X` a count.
-Over rates `r ≥ 0`, the set of maximizers of the Poisson likelihood kernel `r ↦ e^{-rT} (rT)^X` is
-`{X / T}`: the kernel has a maximum at `X / T` and at no other rate. For `X = 0` this is the
-boundary rate `0`. -/
+-- Over rates `r ≥ 0`, the set of maximizers of the Poisson likelihood kernel
+-- `r ↦ e^{-rT} (rT)^X` is `{X / T}`, the boundary rate `0` when `X = 0`. The documented
+-- `sep_isMaxOn_poissonLik_mul` states the same for the likelihood and refers to this form.
 theorem sep_isMaxOn_exp_neg_mul_pow {T : ℝ} (hT : 0 < T) (X : ℕ) :
     {r ∈ Ici (0 : ℝ) | IsMaxOn (fun x : ℝ => exp (-(x * T)) * (x * T) ^ X) (Ici 0) r} =
       {(X : ℝ) / T} :=
@@ -170,7 +165,9 @@ theorem isMaxOn_poissonLik_mul_iff {T : ℝ} (hT : 0 < T) (X : ℕ) {r : ℝ} (h
 /-- **Maximum likelihood estimate of a Poisson rate.** Let `T > 0` be an exposure and `X` a count,
 Poisson with mean `r * T`. Over rates `r ≥ 0`, the set of maximizers of the likelihood
 `r ↦ poissonLik (r * T) X`, which is `e^{-rT} (rT)^X / X!`, is `{X / T}`: the likelihood has a
-maximum at `X / T` and at no other rate. For `X = 0` this is the boundary rate `0`. -/
+maximum at `X / T` and at no other rate. For `X = 0` this is the boundary rate `0`. The kernel
+`r ↦ e^{-rT} (rT)^X`, which is `X!` times the likelihood, has the same set of maximizers
+(`sep_isMaxOn_exp_neg_mul_pow`). -/
 theorem sep_isMaxOn_poissonLik_mul {T : ℝ} (hT : 0 < T) (X : ℕ) :
     {r ∈ Ici (0 : ℝ) | IsMaxOn (fun x : ℝ => poissonLik (x * T) X) (Ici 0) r} = {(X : ℝ) / T} :=
   sep_isMaxOn_eq_singleton (div_nonneg X.cast_nonneg hT.le)

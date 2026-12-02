@@ -27,14 +27,15 @@ BNT162b2 mRNA Covid-19 Vaccine*, N. Engl. J. Med. 383 (2020), 2603–2615
 the rates in cases per 1000 person-years.
 
 The likelihood of the rates `(rv, rp)` at the observed counts is
-`poissonLik (rv * Tv) Xv * poissonLik (rp * Tp) Xp`, the probability of the observed counts
-(`pi_poissonMeasure_real_singleton_pair`). It is the product of the Poisson kernels
+`poissonLik (rv * Tv) Xv * poissonLik (rp * Tp) Xp`, the probability of the observed counts under
+the joint law of the two independent counts (`pi_poissonMeasure_real_singleton` with
+`Fin.prod_univ_two`). It is the product of the Poisson kernels
 `e^{-rv Tv} (rv Tv)^Xv` and `e^{-rp Tp} (rp Tp)^Xp` times the constant `1 / (Xv! Xp!)`, so it has
 the maximizers of that product.
 
 ## Main results
 
-* `image_vaccineEfficacy`: on the parameter space `rv ≥ 0`, `rp > 0`, the vaccine efficacy takes
+* `image2_vaccineEfficacy`: on the parameter space `rv ≥ 0`, `rp > 0`, the vaccine efficacy takes
   exactly the values in `(-∞, 1]`. It is `0` exactly when `rv = rp`
   (`vaccineEfficacy_eq_zero_iff`) and `1` exactly when `rv = 0` (`vaccineEfficacy_eq_one_iff`).
 * `sep_isMaxOn_likelihood`: for `Xp > 0`, the only maximizer of the likelihood on the parameter
@@ -47,7 +48,7 @@ the maximizers of that product.
 * `vaccineEfficacy_estimate_eq_one_iff`: for `Xp > 0`, the estimate `1 - (Xv / Tv) / (Xp / Tp)` is
   `1` exactly when `Xv = 0`; it is at most `1` (`vaccineEfficacy_estimate_le_one`).
 * `exists_isMaxOn_likelihood_Ioi_iff`: on the restricted parameter space `rv > 0`, `rp > 0`, where
-  the vaccine efficacy takes exactly the values in `(-∞, 1)` (`image_vaccineEfficacy_Ioi`), the
+  the vaccine efficacy takes exactly the values in `(-∞, 1)` (`image2_vaccineEfficacy_Ioi`), the
   likelihood has a maximizer if and only if `Xv > 0` and `Xp > 0`.
 * `isLUB_likelihood_Ioi_of_eq_zero`: for `Xv = 0`, the supremum of the likelihood over the
   restricted parameter space is its value at `(0, Xp / Tp)`. It is the limit as
@@ -73,33 +74,6 @@ incidence attributable to vaccination. It is `0` when `rv = rp` (no effect) and 
 N. Engl. J. Med. 383 (2020), "Statistical Analysis", estimate it by `100 × (1 - IRR)`. -/
 noncomputable def vaccineEfficacy (rv rp : ℝ) : ℝ :=
   1 - rv / rp
-
-/-- A strict inequality against `f a` at every other point of `s` makes `a` the only maximizer
-of `f` on `s`. -/
-private theorem isMaxOn_iff_eq_of_forall_lt {α : Type*} {f : α → ℝ} {s : Set α} {a x : α}
-    (ha : a ∈ s) (hlt : ∀ y ∈ s, y ≠ a → f y < f a) (hx : x ∈ s) :
-    IsMaxOn f s x ↔ x = a := by
-  rw [isMaxOn_iff]
-  constructor
-  · intro h
-    by_contra hne
-    exact (hlt x hx hne).not_ge (h a ha)
-  · rintro rfl y hy
-    rcases eq_or_ne y x with rfl | hne
-    · exact le_rfl
-    · exact (hlt y hy hne).le
-
-/-- A strict inequality against `f a` at every other point of `s ∋ a` makes `{a}` the set of
-maximizers of `f` on `s`. -/
-private theorem sep_isMaxOn_eq_singleton {α : Type*} {f : α → ℝ} {s : Set α} {a : α}
-    (ha : a ∈ s) (hlt : ∀ y ∈ s, y ≠ a → f y < f a) : {x ∈ s | IsMaxOn f s x} = {a} := by
-  ext x
-  simp only [mem_sep_iff, mem_singleton_iff]
-  constructor
-  · rintro ⟨hx, h⟩
-    exact (isMaxOn_iff_eq_of_forall_lt ha hlt hx).mp h
-  · rintro rfl
-    exact ⟨ha, (isMaxOn_iff_eq_of_forall_lt ha hlt ha).mpr rfl⟩
 
 @[simp]
 theorem vaccineEfficacy_zero_left (rp : ℝ) : vaccineEfficacy 0 rp = 1 := by
@@ -139,23 +113,21 @@ theorem vaccineEfficacy_one_sub_mul {e rp : ℝ} (hrp : rp ≠ 0) :
 /-- **Range of the vaccine efficacy.** On the parameter space of a vaccine-arm rate `rv ≥ 0` and a
 control-arm rate `rp > 0`, the vaccine efficacy `1 - rv / rp` takes exactly the values in
 `(-∞, 1]`. -/
-theorem image_vaccineEfficacy :
-    (fun θ : ℝ × ℝ => vaccineEfficacy θ.1 θ.2) '' (Ici 0 ×ˢ Ioi 0) = Iic 1 := by
+theorem image2_vaccineEfficacy : image2 vaccineEfficacy (Ici 0) (Ioi 0) = Iic 1 := by
   ext e
   constructor
-  · rintro ⟨⟨rv, rp⟩, ⟨hrv, hrp⟩, rfl⟩
+  · rintro ⟨rv, hrv, rp, hrp, rfl⟩
     exact vaccineEfficacy_le_one hrv (le_of_lt hrp)
   · intro he
-    exact ⟨(1 - e, 1), ⟨sub_nonneg.mpr he, one_pos⟩, by simp [vaccineEfficacy]⟩
+    exact ⟨1 - e, sub_nonneg.mpr he, 1, one_pos, by simp [vaccineEfficacy]⟩
 
-theorem image_vaccineEfficacy_Ioi :
-    (fun θ : ℝ × ℝ => vaccineEfficacy θ.1 θ.2) '' (Ioi 0 ×ˢ Ioi 0) = Iio 1 := by
+theorem image2_vaccineEfficacy_Ioi : image2 vaccineEfficacy (Ioi 0) (Ioi 0) = Iio 1 := by
   ext e
   constructor
-  · rintro ⟨⟨rv, rp⟩, ⟨hrv, hrp⟩, rfl⟩
+  · rintro ⟨rv, hrv, rp, hrp, rfl⟩
     exact (vaccineEfficacy_lt_one_iff hrp).mpr hrv
   · intro he
-    exact ⟨(1 - e, 1), ⟨sub_pos.mpr he, one_pos⟩, by simp [vaccineEfficacy]⟩
+    exact ⟨1 - e, sub_pos.mpr he, 1, one_pos, by simp [vaccineEfficacy]⟩
 
 /-- **The vaccine efficacy and the control-arm rate parametrize the model.** The map
 `(e, rp) ↦ ((1 - e) * rp, rp)` is a bijection from the pairs with `e ≤ 1` and `rp > 0` onto the
@@ -227,7 +199,7 @@ theorem sep_isMaxOn_likelihood {Tv Tp : ℝ} (hTv : 0 < Tv) (hTp : 0 < Tp) (Xv :
     {θ ∈ Ici (0 : ℝ) ×ˢ Ioi (0 : ℝ) |
         IsMaxOn (fun q : ℝ × ℝ => poissonLik (q.1 * Tv) Xv * poissonLik (q.2 * Tp) Xp)
           (Ici 0 ×ˢ Ioi 0) θ} = {((Xv : ℝ) / Tv, (Xp : ℝ) / Tp)} := by
-  refine sep_isMaxOn_eq_singleton
+  refine MathlibExt.sep_isMaxOn_eq_singleton
     ⟨div_nonneg Xv.cast_nonneg hTv.le, div_pos (Nat.cast_pos.mpr hXp) hTp⟩ ?_
   rintro ⟨a, b⟩ ⟨ha, hb⟩ hne
   exact likelihood_lt hTv hTp Xv Xp ha (le_of_lt hb) hne
@@ -255,7 +227,7 @@ theorem sep_isMaxOn_likelihood_vaccineEfficacy {Tv Tp : ℝ} (hTv : 0 < Tv) (hTp
         IsMaxOn (fun q : ℝ × ℝ => poissonLik ((1 - q.1) * q.2 * Tv) Xv * poissonLik (q.2 * Tp) Xp)
           (Iic 1 ×ˢ Ioi 0) ψ} = {(vaccineEfficacy (Xv / Tv) (Xp / Tp), (Xp : ℝ) / Tp)} := by
   have hp : 0 < (Xp : ℝ) / Tp := div_pos (Nat.cast_pos.mpr hXp) hTp
-  refine sep_isMaxOn_eq_singleton
+  refine MathlibExt.sep_isMaxOn_eq_singleton
     ⟨vaccineEfficacy_le_one (div_nonneg Xv.cast_nonneg hTv.le) hp.le, hp⟩ ?_
   rintro ⟨a, b⟩ ⟨ha, hb⟩ hne
   dsimp only
@@ -290,11 +262,11 @@ theorem vaccineEfficacy_estimate_eq_one_iff {Tv Tp : ℝ} (hTv : 0 < Tv) (hTp : 
   rw [vaccineEfficacy_eq_one_iff (div_pos (Nat.cast_pos.mpr hXp) hTp).ne', div_eq_zero_iff]
   simp [hTv.ne']
 
-/-- **No maximum likelihood estimate on the restricted parameter space without cases in both
-arms.** Let `Tv, Tp > 0` be the person-time at risk in the vaccine and control arms and `Xv`, `Xp`
-the numbers of cases, independent Poisson counts with means `rv * Tv` and `rp * Tp`. On the
+/-- **A maximum likelihood estimate on the restricted parameter space exists exactly when both arms
+have cases.** Let `Tv, Tp > 0` be the person-time at risk in the vaccine and control arms and `Xv`
+and `Xp` the numbers of cases, independent Poisson counts with means `rv * Tv` and `rp * Tp`. On the
 restricted parameter space `rv > 0`, `rp > 0`, where the vaccine efficacy takes exactly the values
-in `(-∞, 1)` (`image_vaccineEfficacy_Ioi`), the likelihood
+in `(-∞, 1)` (`image2_vaccineEfficacy_Ioi`), the likelihood
 `poissonLik (rv * Tv) Xv * poissonLik (rp * Tp) Xp` has a maximizer if and only if `Xv > 0` and
 `Xp > 0`. -/
 theorem exists_isMaxOn_likelihood_Ioi_iff {Tv Tp : ℝ} (hTv : 0 < Tv) (hTp : 0 < Tp) (Xv Xp : ℕ) :
@@ -326,8 +298,9 @@ case in the vaccine arm and `Xp` cases in the control arm, independent Poisson c
 `rv * Tv` and `rp * Tp`. On the restricted parameter space `rv > 0`, `rp > 0`, the likelihood
 `poissonLik (rv * Tv) 0 * poissonLik (rp * Tp) Xp` has as least upper bound its value `M` at the
 boundary point `(0, Xp / Tp)`. The likelihood tends to `M` as `(rv, rp) → (0, Xp / Tp)` within the
-restricted space, and its value at `(rv, Xp / Tp)` tends to `M` as `rv` decreases to `0`. At every
-point of the restricted space the likelihood is below `M`. -/
+restricted space, and its value at `(rv, Xp / Tp)` (points of the restricted space when `Xp > 0`)
+tends to `M` as `rv` decreases to `0`. At every point of the restricted space the likelihood is
+below `M`. -/
 theorem isLUB_likelihood_Ioi_of_eq_zero {Tv Tp : ℝ} (hTv : 0 < Tv) (hTp : 0 < Tp) (Xp : ℕ) :
     IsLUB ((fun θ : ℝ × ℝ => poissonLik (θ.1 * Tv) 0 * poissonLik (θ.2 * Tp) Xp) ''
         (Ioi 0 ×ˢ Ioi 0)) (poissonLik (0 * Tv) 0 * poissonLik (Xp / Tp * Tp) Xp) ∧

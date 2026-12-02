@@ -16,9 +16,18 @@ import Mathlib.Tactic.NormNum
 set_option autoImplicit false
 
 open Real Set
+open scoped NNReal
 open MathlibExt.Probability.Statistics.PoissonLikelihood
 
 namespace MathlibExtTest.Probability.Statistics.PoissonRateMLE
+
+/-- The joint law of two independent Poisson counts gives a pair of counts the product of their
+likelihoods (`pi_poissonMeasure_real_singleton` with `Fin.prod_univ_two`). -/
+example (μ₁ μ₂ : ℝ≥0) (X₁ X₂ : ℕ) :
+    (MeasureTheory.Measure.pi fun i => ProbabilityTheory.poissonMeasure (![μ₁, μ₂] i)).real
+        {![X₁, X₂]} = poissonLik μ₁ X₁ * poissonLik μ₂ X₂ := by
+  rw [pi_poissonMeasure_real_singleton, Fin.prod_univ_two]
+  rfl
 
 /-- For `n = 1` the kernel bound is Mathlib's `t e^{-t} ≤ e^{-1}`. -/
 example {t : ℝ} (ht : 0 ≤ t) : t * exp (-t) ≤ exp (-1) := by
