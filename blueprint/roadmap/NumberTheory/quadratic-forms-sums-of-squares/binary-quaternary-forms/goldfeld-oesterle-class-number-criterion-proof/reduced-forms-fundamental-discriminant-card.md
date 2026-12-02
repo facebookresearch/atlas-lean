@@ -17,6 +17,7 @@ primitive reduced ones, and the Gauss class number counts exactly those.
 ## Proof depends on
 
 - [Fundamental discriminant](../../../congruences/power-residues-reciprocity/kronecker-symbol-and-quadratic-characters/is-fundamental-discriminant.md), for the primitivity
+- [Card primitive Reduced Forms](../card-primitive-reduced-forms.md), for the number of primitive reduced forms
 
 ## Sources
 

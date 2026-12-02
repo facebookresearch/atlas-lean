@@ -15,8 +15,8 @@ $$J_3 = \frac{\pi^2}{4} \frac{h^2}{\sqrt d} \int 2^{2s} \gamma(s + \tfrac12) \Bi
 all integrals being on $\operatorname{Re} s = \sigma$.
 
 The argument (recomputed). Each term of the expansion, multiplied by the kernel, is the kernel integral of a product of transforms of positive measures:
-$\delta_{a a'}$ for $(a a')^{-s}$, the squares for $\zeta(2s)$ ([the second example](squares-measure-comparison.md)) and the values of $q$ for $L_q(s)$
-([the transforms of the first example](reduced-form-measures-transforms.md)). By [comparing the integrals of J(U*)](j-u-star-kernel-integral-comparison.md),
+$\delta_{a a'}$ for $(a a')^{-s}$, the squares for $\zeta(2s)$ ([the second example](../../../../Analysis/harmonic-analysis/integral-transforms/mellin-transform-and-inversion/squares-measure-comparison.md)) and the values of $q$ for $L_q(s)$
+([the transforms of the first example](../binary-quadratic-forms/reduced-form-measures-transforms.md)). By [comparing the integrals of J(U*)](j-u-star-kernel-integral-comparison.md),
 replacing $\delta_{a a'}$ by $\delta_U$ (for $a a' \ge U$), the squares by their continuous measure and the values of $q$ by the measure of
 [the first example](reduced-form-values-measure-comparison.md) increases each term, and the replaced terms are nonnegative. The replaced terms no longer depend
 on $q'$ (nor on $q$, except through $a(q)^{-s}$ in the cross terms), so the sum over the pairs gives $h^2$ times the first, $2h \sum_q$ of the second and $h^2$
@@ -26,8 +26,8 @@ times the third, which are $J_1$, $J_2$ and $J_3$ since $d^{s - 1/2} (\sqrt d/2)
 
 - [Expanding the dominating series of J(U*)](dominating-series-expansion.md)
 - [Comparing the integrals of J(U*) for comparable measures](j-u-star-kernel-integral-comparison.md)
-- [Comparing the squares with a continuous measure](squares-measure-comparison.md)
-- [Transforms of the measures of the first example](reduced-form-measures-transforms.md)
+- [Comparing the squares with a continuous measure](../../../../Analysis/harmonic-analysis/integral-transforms/mellin-transform-and-inversion/squares-measure-comparison.md)
+- [Transforms of the measures of the first example](../binary-quadratic-forms/reduced-form-measures-transforms.md)
 - [Comparing the values of a reduced form with a continuous measure](reduced-form-values-measure-comparison.md)
 
 ## Sources

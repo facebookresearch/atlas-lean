@@ -16,11 +16,17 @@ By the positivity of the Petersson pairing, only $0$ is both old and new. The He
 $\ell \nmid N$, commute with $g \mapsto g \mid_k \operatorname{diag}(d, 1)$, so they preserve the old
 subspace; being self-adjoint, they also preserve the new one.
 
+Our old and new subspaces for $\Gamma_0(N)$ are the trivial-character case of the $\Gamma_1(N)$, character-$\varepsilon$ definitions
+[the old forms of $S_k(N, \varepsilon)$](../../../../../algebraic-number-theory/galois-representations/deligne-serre-theorem-on-weight-one-forms/analytic-input-steps/proof-of-rankin-bound/old-submodule.md) and
+[the new subspace of type $(k, \varepsilon)$](../../../../../algebraic-number-theory/galois-representations/deligne-serre-theorem-on-weight-one-forms/analytic-input-steps/proof-of-rankin-bound/mem-new-subspace.md); the newform definition and Hecke stability above are ours.
+
 ## Depends on
 
 - [Hecke operator](../../../hecke-operators/hecke-operator.md), for $T_\ell$
 - [Petersson inner product of cusp forms](../../../petersson-inner-product/petersson.md), for the orthogonal complement
 - [Level-raising map g ↦ g(dτ)](../../../oldforms-and-level-raising/rescale-lin.md), for the spanning set of the old subspace
+- [The old forms of $S_k(N, \varepsilon)$](../../../../../algebraic-number-theory/galois-representations/deligne-serre-theorem-on-weight-one-forms/analytic-input-steps/proof-of-rankin-bound/old-submodule.md), whose trivial-character case is the old subspace
+- [The new subspace of type $(k, \varepsilon)$](../../../../../algebraic-number-theory/galois-representations/deligne-serre-theorem-on-weight-one-forms/analytic-input-steps/proof-of-rankin-bound/mem-new-subspace.md), whose trivial-character case is the new subspace
 
 ## Sources
 
