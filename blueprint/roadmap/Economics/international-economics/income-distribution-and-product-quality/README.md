@@ -19,7 +19,6 @@ Utility multiplies the quantity $z$ of the homogeneous good by the quality $q$ o
 - [A shift of variety toward high quality favors high incomes](variety-shift-favors-high-incomes.md)
 - [Trade equilibrium with incomplete specialization and two quality levels](trade-equilibrium-with-incomplete-specialization.md)
 - [Incomplete specialization when trade costs are high](incomplete-specialization-for-high-trade-costs.md)
-- [No diversified trade equilibrium near zero trade costs when the zero-cost solutions differ](no-diversified-equilibrium-near-zero-trade-costs.md)
 - [Larger country exports high quality in the two-quality trade equilibrium](larger-country-exports-high-quality.md)
 - [Richer country exports high quality in the two-quality trade equilibrium](richer-country-exports-high-quality.md)
 - [A mean-preserving spread in a poor economy shifts variety toward high quality](mean-preserving-spread-in-a-poor-economy.md)
