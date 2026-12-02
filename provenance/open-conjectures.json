@@ -3303,6 +3303,121 @@
       }
     },
     {
+      "path": "OpenConjectures/NumberTheory/OeisA105751/Statement.lean",
+      "imported_sha256": "2650651bb34d05a12757c64ded89a32b1ebbd319996d7d60318db81d37c8a1bc",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA105751.splitPrimeValuationLimit"
+      ],
+      "upstream_code": [
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "62f56e8e4dab933a720f649721875c478b0ecf1c",
+          "path": "FormalConjectures/OEIS/105751.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/OEIS/105751.lean",
+          "sha256": "fd8ded10761e7071c48d0dc4018dc31940b677c9873f863b11787671b6bd3b3f",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA105751.splitPrimeValuationLimit"
+        ],
+        "sources": [
+          {
+            "citation": "OEIS A105751: complete sequence definition and mathematical comments, with the source index conventions.",
+            "url": "https://oeis.org/A105751"
+          },
+          {
+            "citation": "OEIS A105751, %C line 11.",
+            "url": "https://oeis.org/A105751"
+          },
+          {
+            "citation": "OEIS A105751, %C line 12.",
+            "url": "https://oeis.org/A105751"
+          },
+          {
+            "citation": "OEIS A105751, %C line 13.",
+            "url": "https://oeis.org/A105751"
+          },
+          {
+            "citation": "OEIS A105751, %C line 14.",
+            "url": "https://oeis.org/A105751"
+          },
+          {
+            "citation": "OEIS A105751, %C line 15.",
+            "url": "https://oeis.org/A105751"
+          },
+          {
+            "citation": "OEIS A105751, %C line 16.",
+            "url": "https://oeis.org/A105751"
+          },
+          {
+            "citation": "OEIS A105751, %C line 17.",
+            "url": "https://oeis.org/A105751"
+          },
+          {
+            "citation": "OEIS A105751, %C line 18.",
+            "url": "https://oeis.org/A105751"
+          },
+          {
+            "citation": "OEIS A105751, %C line 19.",
+            "url": "https://oeis.org/A105751"
+          },
+          {
+            "citation": "OEIS A105751, %C line 20.",
+            "url": "https://oeis.org/A105751"
+          },
+          {
+            "citation": "OEIS A105751, %C line 21.",
+            "url": "https://oeis.org/A105751"
+          },
+          {
+            "citation": "OEIS A105751, %O line 44.",
+            "url": "https://oeis.org/A105751"
+          },
+          {
+            "citation": "Preserved mathematical-source citation: oeis.org/A105751."
+          },
+          {
+            "citation": "OEIS source contributor credit: Peter Bala.",
+            "url": "https://oeis.org/A105751"
+          },
+          {
+            "citation": "OEIS source contributor credit: Alois P. Heinz.",
+            "url": "https://oeis.org/A105751"
+          },
+          {
+            "citation": "OEIS source contributor credit: James C. McMahon.",
+            "url": "https://oeis.org/A105751"
+          },
+          {
+            "citation": "OEIS source contributor credit: Michel Marcus.",
+            "url": "https://oeis.org/A105751"
+          },
+          {
+            "citation": "OEIS source contributor credit: Chai Wah Wu.",
+            "url": "https://oeis.org/A105751"
+          },
+          {
+            "citation": "OEIS source contributor credit: Paul Barry.",
+            "url": "https://oeis.org/A105751"
+          },
+          {
+            "citation": "Preserved current source-file mathematical attribution: Peter Bala (2023), extending Moll (2012), Conjecture 5.5; sequence: Paul Barry."
+          },
+          {
+            "citation": "Seiichi Manyama, Table of n, a(n) for n = 0..450 (OEIS A105751 bibliography line 22.) Original OEIS href: /A105751/b105751.txt.",
+            "url": "https://oeis.org/A105751/b105751.txt"
+          }
+        ],
+        "comparison": "The integer sequence is the imaginary component of the product of1+k*i for k=0..n, read through integer floor. For each prime p congruent to1 modulo4, the normalized rational sequence (p-1)*v_p(a(n))/n tends to1. The congruence condition records the source split-prime case. Canonical valuation totalization at zero is retained and no extra nonzero hypothesis is introduced."
+      }
+    },
+    {
       "path": "OpenConjectures/NumberTheory/OeisA108866/Statement.lean",
       "imported_sha256": "091f8f51faff67fb6477981bfbe153bd9cb28bb8deea39d5d29228c700a63e2a",
       "statements": [
