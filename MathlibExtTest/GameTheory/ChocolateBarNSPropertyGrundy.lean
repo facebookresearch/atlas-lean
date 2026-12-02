@@ -94,4 +94,20 @@ example : flatGrundy (fun _ ↦ 1) 1 0 = 1 :=
   (hasNSProperty_iff_chocolateBarGrundy_depth_zero monotone_const).mp
     (hasNSProperty_const 1) 1 0 le_rfl
 
+-- All four coordinates are nonzero and the four halving profiles clamp at different widths.
+example : chocolateBarGrundy (fun i n ↦ n / 2 ^ (i.val + 1)) ![15, 7, 3, 1] 31 = 21 :=
+  (forall_hasNSProperty_iff_chocolateBarGrundy_eq_xor_four
+    (f := fun i n ↦ n / 2 ^ (i.val + 1)) (fun _ _ _ hab ↦ Nat.div_le_div_right hab)).mp
+      (fun i ↦ hasNSProperty_div_two_pow (Nat.succ_pos i.val)) ![15, 7, 3, 1] 31 (by decide)
+
+-- One non-NS profile, away from the first coordinate, rules out the universal formula.
+example : ¬ ∀ (x : Fin 4 → ℕ) z, (∀ t, x t ≤ ![fun _ ↦ 2, fun _ ↦ 2, id, fun _ ↦ 2] t z) →
+    chocolateBarGrundy ![fun _ ↦ 2, fun _ ↦ 2, id, fun _ ↦ 2] x z =
+      x 0 ^^^ x 1 ^^^ x 2 ^^^ x 3 ^^^ z := by
+  intro h
+  have hmono : ∀ t, Monotone (![fun _ : ℕ ↦ 2, fun _ ↦ 2, id, fun _ ↦ 2] t) := by
+    simp [Fin.forall_fin_succ, monotone_const, monotone_id]
+  exact not_hasNSProperty_id
+    ((forall_hasNSProperty_iff_chocolateBarGrundy_eq_xor_four hmono).mpr h 2)
+
 end MathlibExtTest.GameTheory.ChocolateBarNSPropertyGrundy
