@@ -306,8 +306,8 @@ noncomputable def expectedLength : ℝ :=
 
 /-- **Transition probabilities of a profile HMM.** The transition weights of `h` are those of a
 profile HMM with insert states at nodes `1, …, L - 1`: no transition enters an insert state at
-node `0` or `L`; the weights out of the begin state (node `0`, type `M`) and out of the states at
-nodes `1, …, L - 1` are nonnegative and sum to `1` over the next match, delete and insert state;
+node `0` or `L`; at each node `k < L`, the weights out of its states (at node `0` only the begin
+state, of type `M`) are nonnegative and sum to `1` over the next match, delete and insert state;
 the match and delete states at node `L` (the begin state if `L = 0`) go to the end state with
 weight `stop = 1`; and the self-loop of each insert state has weight less than `1`. Plan 7
 (`IsPlan7`) forbids `D → I` and `I → D` transitions besides; the SAM-type architecture allows them.
@@ -321,14 +321,15 @@ structure IsStochastic : Prop where
   no_I₀ : ∀ s, h.trans 0 s .I = 0
   /-- No transition enters an insert state at node `L`. -/
   no_I_last : ∀ s, h.trans L s .I = 0
-  /-- The transition weights out of the begin state and the states at nodes `1, …, L - 1` are
-  nonnegative. -/
+  /-- At each node `k < L`, the transition weights out of its states (at node `0` only the
+  begin state) are nonnegative. -/
   nonneg : ∀ k < L, ∀ s t, (k = 0 → s = .M) → 0 ≤ h.trans k s t
-  /-- The transition weights out of the begin state and the states at nodes `1, …, L - 1` sum
-  to `1`. -/
+  /-- At each node `k < L`, the transition weights out of its states (at node `0` only the
+  begin state) sum to `1`. -/
   sum_eq_one : ∀ k < L, ∀ s, (k = 0 → s = .M) →
     h.trans k s .M + h.trans k s .D + h.trans k s .I = 1
-  /-- The match and delete states at node `L` (the begin state if `L = 0`) go to the end state. -/
+  /-- The match and delete states at node `L` (the begin state if `L = 0`) go to the end state
+  with weight `1`. -/
   stop_eq_one : ∀ s, s ≠ .I → (L = 0 → s = .M) → h.stop s = 1
   /-- Every insert state's self-loop has weight less than `1`. -/
   self_lt_one : ∀ k, 0 < k → k < L → h.trans k .I .I < 1
@@ -1596,8 +1597,7 @@ self-loops of probability less than `1`. Write `h(s i)` for `hit s i`, `c(s i)` 
 * `h(M 1) = A(B, M 1)` when `L ≥ 1`;
 * for `1 ≤ i < L`, `h(I i) = h(M i) A(M i, I i) + h(D i) A(D i, I i)` and
   `h(M (i + 1)) = h(M i) A(M i, M (i + 1)) + h(D i) A(D i, M (i + 1)) + h(I i) μ`, where
-  `μ = A(I i, M (i + 1)) / (1 - A(I i, I i))` is the probability that a walk leaving `I i` goes on
-  to `M (i + 1)` rather than to `D (i + 1)`;
+  `μ = A(I i, M (i + 1)) / (1 - A(I i, I i))` is the source's `μ (i + 1)`;
 * for Plan 7 (`IsPlan7`), `h(I i) = h(M i) A(M i, I i)` and
   `h(M (i + 1)) = h(M i) A(M i, M (i + 1)) + h(D i) A(D i, M (i + 1)) + h(I i)` for `1 ≤ i < L`;
 * the forward pass `hitPass` returns the triples `(h(M i), h(D i), h(I i))` for `i = 1, …, L` and
