@@ -68,23 +68,17 @@ private def targetScalarTower :
   change (r • b.down) * n.down = r • (b.down * n.down)
   simp only [Algebra.smul_def, mul_assoc]
 
+private def targetGroundSmulCommClass :
+    letI : Module k N := groundModule
+    letI : Module B N := targetModule
+    SMulCommClass B k N := by
+  letI : Module k N := groundModule
+  letI : Module B N := targetModule
+  letI : SMulCommClass k B N := targetSmulCommClass
+  exact SMulCommClass.symm k B N
+
 attribute [local instance] groundModule targetModule
-
-local instance targetSmulCommClassInstance :
-    SMulCommClass (ZMod 6) (ULift.{1} (Polynomial (ZMod 6)))
-      (ULift.{2} (Polynomial (ZMod 6))) :=
-  targetSmulCommClass
-
-local instance targetScalarTowerInstance :
-    IsScalarTower (ZMod 6) (ULift.{1} (Polynomial (ZMod 6)))
-      (ULift.{2} (Polynomial (ZMod 6))) :=
-  targetScalarTower
-
-local instance targetGroundSmulCommClassInstance :
-    SMulCommClass (ULift.{1} (Polynomial (ZMod 6))) (ZMod 6)
-      (ULift.{2} (Polynomial (ZMod 6))) :=
-  SMulCommClass.symm (ZMod 6) (ULift.{1} (Polynomial (ZMod 6)))
-    (ULift.{2} (Polynomial (ZMod 6)))
+  targetSmulCommClass targetScalarTower targetGroundSmulCommClass
 
 private def g : A →ₐ[k] B := (ULift.algEquiv : B ≃ₐ[k] A).symm.toAlgHom
 private def h : B →ₐ[k] A := (ULift.algEquiv : B ≃ₐ[k] A).toAlgHom
