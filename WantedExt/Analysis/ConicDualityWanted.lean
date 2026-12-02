@@ -18,18 +18,20 @@ namespace WantedExt.Analysis.ConicDualityWanted
 open Set
 open scoped InnerProductSpace
 
-/-- For the standard-form cone program minimizing `⟪c, x⟫` subject to `x ∈ K` and `A x = b`,
-every primal feasible point has objective at least `⟪b, y⟫` for every dual feasible `y`.
-Dual feasibility means that `c - A.adjoint y` belongs to the dual cone, whose members have
-nonnegative inner product with all points of `K`. If an equality-feasible point lies in the
-interior of `K` and the primal infimum is the real number `v`, then `v` is the greatest
-attained dual objective. No primal minimizer or rank condition on `A` is assumed.
+/-- For the standard-form cone program in finite-dimensional real inner-product spaces,
+minimizing `⟪c, x⟫` subject to `x ∈ K` and `A x = b`, every primal feasible point has
+objective at least `⟪b, y⟫` for every dual feasible `y`. Dual feasibility means that
+`c - A.adjoint y` belongs to the dual cone, whose members have nonnegative inner product
+with all points of `K`. If an equality-feasible point lies in the interior of `K` and the
+primal infimum is the real number `v`, then `v` is the greatest attained dual objective.
+No primal minimizer or rank condition on `A` is assumed.
 
-Here Mathlib's `ProperCone` means a closed convex cone containing zero; it does not impose
-pointedness or nonempty interior. Boyd and Vandenberghe, [*Convex Optimization*](https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf),
-§5.9.1 and Example 5.12, pp. 264–266, give the standard-form dual and the Slater condition
-in their proper-cone setting. This declaration states the result in the closed-convex-cone
-setting, without a proof. -/
+Here Mathlib's `ProperCone` is a closed convex cone containing zero. It need not be salient
+(it may contain a line) or have nonempty interior. Boyd and Vandenberghe,
+[*Convex Optimization*](https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf), §2.4.1,
+p. 43, call a cone pointed when it contains no line. Their §5.9.1 and Example 5.12,
+pp. 264–266, give the standard-form dual and the Slater condition in their proper-cone
+setting. This declaration states the result for closed convex cones containing zero. -/
 public theorem_wanted conic_weak_and_strong_duality {E F : Type*}
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
     [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
