@@ -54,8 +54,9 @@ potential. In particular its totalized endpoint values do not describe the crowd
 noncomputable def regularSolutionChemPot (Ω k_B T x : ℝ) : ℝ :=
   Ω * (1 - 2 * x) + k_B * T * Real.log (x / (1 - x))
 
-/-- For all real arguments, `g` is the interaction energy minus `T` times the binary
-mixing entropy per site `k_B * Real.binEntropy x`; the entropy interpretation is on `[0,1]`. -/
+/-- For all real arguments, `g` equals `Ω x(1-x) - k_B T binEntropy(x)`. In the physical
+regime `k_B > 0`, `T > 0` and `0 ≤ x ≤ 1`, `k_B * Real.binEntropy x` is the binary mixing
+entropy per site, so `g` is the interaction energy minus temperature times that entropy. -/
 theorem freeEnergy_eq_sub_binEntropy (Ω k_B T x : ℝ) :
     regularSolutionFreeEnergy Ω k_B T x = Ω * x * (1 - x) - k_B * T * Real.binEntropy x := by
   rw [regularSolutionFreeEnergy, Real.binEntropy_eq_negMulLog_add_negMulLog_one_sub,
@@ -177,9 +178,6 @@ theorem deriv_chemPot_half (Ω k_B T : ℝ) :
   rw [(hasDerivAt_chemPot Ω k_B T (x := 1 / 2) (by constructor <;> norm_num)).deriv]
   ring
 
-private lemma filling_product_le (x : ℝ) : x * (1 - x) ≤ 1 / 4 := by
-  nlinarith [sq_nonneg (x - 1 / 2)]
-
 private lemma filling_product_lt {x : ℝ} (hx : x ≠ 1 / 2) : x * (1 - x) < 1 / 4 := by
   nlinarith [sq_pos_of_ne_zero (sub_ne_zero.mpr hx)]
 
@@ -188,7 +186,8 @@ interior filling, attained at half filling. No sign restriction on `Ω` is neede
 theorem deriv_chemPot_half_le (Ω : ℝ) {k_B T x : ℝ} (hT : 0 < k_B * T) (hx : x ∈ Ioo 0 1) :
     4 * k_B * T - 2 * Ω ≤ deriv (regularSolutionChemPot Ω k_B T) x := by
   rw [(hasDerivAt_chemPot Ω k_B T hx).deriv]
-  have h := div_le_div_of_nonneg_left hT.le (mul_pos hx.1 (sub_pos.mpr hx.2)) (filling_product_le x)
+  have h := div_le_div_of_nonneg_left (b := 1 / 4) hT.le (mul_pos hx.1 (sub_pos.mpr hx.2))
+    (by linarith only [four_mul_le_sq_add x (1 - x)])
   linarith
 
 /-- At positive thermal energy and any interior filling other than `1/2`, the slope is strictly
@@ -273,9 +272,9 @@ theorem deriv_chemPot_half_neg {Ω k_B T : ℝ} (hΩ : 2 * k_B * T < Ω) :
   rw [deriv_chemPot_half]
   linarith
 
-/-- If `Ω > 2 k_B T`, then `g''` is negative throughout some neighborhood of half filling.
-The sign follows for arbitrary real parameters satisfying this inequality; it describes a
-local spinodal instability at positive thermal energy. -/
+/-- For real parameters with `Ω > 2 k_B T`, `g''` is negative throughout some neighborhood of
+half filling. For `k_B > 0`, `T > 0` and interior fillings `0 < x < 1` in that neighborhood,
+this negative curvature describes a local spinodal instability of the homogeneous host. -/
 theorem curvature_neg_near_half {Ω k_B T : ℝ} (hΩ : 2 * k_B * T < Ω) :
     ∀ᶠ x : ℝ in 𝓝 (1 / 2), deriv (deriv (regularSolutionFreeEnergy Ω k_B T)) x < 0 := by
   have hc : ContinuousAt (fun x : ℝ ↦ -2 * Ω + k_B * T / (x * (1 - x))) (1 / 2) := by
