@@ -26,11 +26,8 @@ import Mathlib.Tactic.Ring
   simultaneous Prisoner's Dilemma;
 * **type payoffs**: with the same visibility `p` for every pair of types, `typePayoff` is the
   equal-visibility expected payoff;
-* **the relations of Definition 2 and evolutionary stability are not vacuous**: in a
-  coordination game the two strategies are bistable and the better one is evolutionarily
-  stable; in a Hawk–Dove game the two strategies coexist; in a Prisoner's Dilemma defection
-  dominates cooperation and is evolutionarily stable, and cooperation is not; bistability and
-  coexistence exclude each other. -/
+* **one entry at a time**: changing the response to a seen cooperation changes the payoff only
+  when the partner may cooperate unseen. -/
 
 namespace DomainsTest.Biology.Dynamics.TransparentGame
 
@@ -96,67 +93,14 @@ example (R S T P p : ℝ) (σ : Fin 2 → Strategy) (i j : Fin 2) :
     typePayoff R S T P σ (fun _ _ => p) i j = expectedPayoff R S T P p p (σ i) (σ j) :=
   rfl
 
-/-! ### Relations between two strategies -/
+/-! ### One entry at a time -/
 
-/-- A coordination game: matching on `true` pays `2`, matching on `false` pays `1`, and a
-mismatch pays `0`. -/
-def coordination (a b : Bool) : ℝ :=
-  if a = b then (if a then 2 else 1) else 0
-
-example : Bistable coordination true false := by
-  norm_num [Bistable, coordination]
-
-example : ¬ Coexist coordination true false := by
-  norm_num [Coexist, coordination]
-
-example : IsEvolutionarilyStable coordination true := by
-  intro t ht
-  cases t
-  · left
-    norm_num [coordination]
-  · exact absurd rfl ht
-
-/-- A Hawk–Dove game: two hawks (`true`) earn `-1`, a hawk earns `2` against a dove, a dove
-earns `0` against a hawk, and two doves earn `1`. -/
-def hawkDove : Bool → Bool → ℝ
-  | true, true => -1
-  | true, false => 2
-  | false, true => 0
-  | false, false => 1
-
-example : Coexist hawkDove true false := by
-  norm_num [Coexist, hawkDove]
-
-example : ¬ Bistable hawkDove true false := by
-  norm_num [Bistable, hawkDove]
-
-/-- A Prisoner's Dilemma with cooperation `true` and defection `false`, and payoffs
-`(T, R, P, S) = (5, 3, 1, 0)`. -/
-def prisonersDilemma : Bool → Bool → ℝ
-  | true, true => 3
-  | true, false => 0
-  | false, true => 5
-  | false, false => 1
-
-example : Dominates prisonersDilemma false true := by
-  norm_num [Dominates, prisonersDilemma]
-
-example : ¬ Dominates prisonersDilemma true false := by
-  norm_num [Dominates, prisonersDilemma]
-
-example : IsEvolutionarilyStable prisonersDilemma false := by
-  intro t ht
-  cases t
-  · exact absurd rfl ht
-  · left
-    norm_num [prisonersDilemma]
-
-example : ¬ IsEvolutionarilyStable prisonersDilemma true := by
-  intro h
-  rcases h false (by decide) with h | ⟨h, -⟩ <;> norm_num [prisonersDilemma] at h
-
-/-- Bistability and coexistence exclude each other. -/
-example {X : Type*} (E : X → X → ℝ) (a b : X) (h : Bistable E a b) : ¬ Coexist E a b :=
-  fun h' => lt_asymm h.1 h'.1
+/-- Against a partner that never cooperates unseen, the response to a seen cooperation does not
+change the payoff. -/
+example (R S T P p₁ p₂ : ℝ) (s : Strategy) (b b' y z : unitInterval) :
+    expectedPayoff R S T P p₁ p₂ ⟨s.s₁, b, s.s₃⟩ ⟨0, y, z⟩ =
+      expectedPayoff R S T P p₁ p₂ ⟨s.s₁, b', s.s₃⟩ ⟨0, y, z⟩ := by
+  rw [expectedPayoff_update_s₂ ⟨s.s₁, b', s.s₃⟩ ⟨0, y, z⟩ b]
+  simp
 
 end DomainsTest.Biology.Dynamics.TransparentGame
