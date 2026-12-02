@@ -45,16 +45,6 @@ noncomputable def forrelation (f g : Finset (Fin n) → Bool) : ℝ :=
   (∑ y ∈ (univ : Finset (Fin n)).powerset,
     fourierCoeff univ (fun x ↦ cubeVal (f x)) y * cubeVal (g y)) / Real.sqrt (2 ^ n)
 
-/-- **Fourier pairing for forrelation.** For two Boolean functions on $n$ bits, multiplying
-forrelation by $\sqrt{2^n}$ recovers the sum of the products of the uniform Walsh coefficients of
-the first sign-valued function with the values of the second. -/
-theorem forrelation_mul_sqrt (f g : Finset (Fin n) → Bool) :
-    forrelation f g * Real.sqrt (2 ^ n) =
-      ∑ y ∈ (univ : Finset (Fin n)).powerset,
-        fourierCoeff univ (fun x ↦ cubeVal (f x)) y * cubeVal (g y) := by
-  have h : 0 < Real.sqrt (2 ^ n : ℝ) := by positivity
-  exact div_mul_cancel₀ _ h.ne'
-
 /-- **Normalized Walsh sum for forrelation.** For two Boolean functions on $n$ bits, with
 inputs written as subsets and output signs $\sigma$, forrelation is the double sum of
 $\sigma(f(x))(-1)^{|x\cap y|}\sigma(g(y))$ divided by $2^n\sqrt{2^n}$.
