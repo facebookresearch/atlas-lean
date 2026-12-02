@@ -8,3 +8,12 @@
 
 - [Google matrix](google-matrix.md)
 - [PageRank existence, uniqueness and power-iteration rate](pagerank-existence-uniqueness-and-power-iteration-rate.md)
+
+## Subtopics
+
+The topics below treat term scoring by BM25, the precision, recall and discounted cumulative gain of a ranking at a cutoff, and the probability ranking principle for expected precision.
+
+- [BM25 term scoring](bm25-term-scoring/README.md)
+- [Discounted cumulative gain at a cutoff](discounted-cumulative-gain-at-a-cutoff/README.md)
+- [Precision at a cutoff](precision-at-a-cutoff/README.md)
+- [Recall at a cutoff](recall-at-a-cutoff/README.md)
