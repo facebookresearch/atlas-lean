@@ -390,8 +390,8 @@ set_option maxRecDepth 2048 in
 /--
 Cambie computed `δ₁(3, 6) = 7/20`, `δ₁(3, 7) = 1/3` and `δ₁(3, 8) = 38/105`, so
 `δ₁(3, 7) < min(δ₁(3, 6), δ₁(3, 8))` and the sequence `(δ₁(3, m))_{m ≥ 5}` is not unimodal.
-erdosproblems.com/692 lists the problem as disproved. Source: T. F. Bloom,
-Erdős Problems, Problem #692, https://www.erdosproblems.com/692 (status DISPROVED (LEAN));
+
+Source: T. F. Bloom, Erdős Problems, Problem #692, https://www.erdosproblems.com/692;
 resolution: S. Cambie, Resolution of Erdős' problems about unimodularity, arXiv:2501.10333 (2025),
 Section 1: δ₁(3, 6) = 7/20, δ₁(3, 7) = 1/3, δ₁(3, 8) = 38/105, so (δ₁(3, m))_{m ≥ 5} is not
 unimodal, https://arxiv.org/abs/2501.10333.
