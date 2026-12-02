@@ -31,4 +31,3 @@ Reconstruction of evolutionary trees from sequence data: substitution models, li
 - [Tropical logistic regression on tree space](tropical-logistic-regression-on-tree-space/README.md)
 - [Combinatorial phylogenetics](combinatorial-phylogenetics/README.md)
 - [Tree shape and random phylogenies](tree-shape-and-random-phylogenies/README.md)
-- [Gene tree reconciliation and gene duplication](gene-tree-reconciliation-and-gene-duplication/README.md)
