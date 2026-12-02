@@ -22,6 +22,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Tactic
 public import MathlibExt.Combinatorics.MaximumNimFloorDecomposition
 public import MathlibExt.Combinatorics.MaximumNimLogBounds
+public import MathlibExt.Combinatorics.MaximumNimJosephusLogBounds
 
 
 namespace MetaMathlibExt
@@ -313,25 +314,8 @@ public theorem_wanted josephus_eq_mul_sub_iterate_maximumNimH_pred (k n : ℕ)
       josephus k n = n * k - Nat.iterate (maximumNimH k) p (k - 1)
 
 
-/-- **Logarithmic bounds for the Josephus iteration count.** Let $k \ge 2$ and $n \ge 2$ be
-natural numbers, let $h_k(x) = x + \lfloor x/(k-1) \rfloor + 1$ for natural numbers $x$, write
-$h_k^p$ for the $p$-th iterate of $h_k$, and define the real numbers
-$v = \log n / (\log k - \log(k-1))$ and $w = (\log(n+1) - \log 2) / (\log k - \log(k-1))$,
-where $\log$ is the natural logarithm. Then there is a natural number $p \ge 1$ with
-$\lfloor w \rfloor \le p \le \lceil v \rceil$ and $J_k(n) = nk - h_k^p(k-1)$, where $J_k$ is the
-Josephus function for elimination step $k$.
-
-The hypothesis $n \ge 2$ is needed: for $n = 1$ we have $v = 0$, so $\lceil v \rceil = 0$ and no
-$p \ge 1$ satisfies $p \le \lceil v \rceil$.
-
-Source: Shoei Takahashi, Hikaru Manabe, Ryohei Miyadera, *Maximum Nim and the Josephus Problem*,
-        INTEGERS 24 (2024), Article G5, Theorem 4 (`integers-2024-G5-thm-4`). -/
-public theorem_wanted josephus_eq_mul_sub_iterate_maximumNimH_between_log_bounds
-    (k n : ℕ) (hk : 2 ≤ k) (hn : 2 ≤ n) :
-    let v : ℝ := Real.log n / (Real.log k - Real.log (k - 1))
-    let w : ℝ := (Real.log (n + 1) - Real.log 2) / (Real.log k - Real.log (k - 1))
-    ∃ p, 1 ≤ p ∧ Nat.floor w ≤ p ∧ p ≤ Nat.ceil v ∧
-      josephus k n = n * k - Nat.iterate (maximumNimH k) p (k - 1)
+-- The logarithmic bounds on the Josephus iteration count are proved in
+-- `MathlibExt.Combinatorics.MaximumNimJosephusLogBounds`, which this module publicly imports.
 
 end
 
