@@ -1,8 +1,8 @@
 # Compact and Fredholm operators
 
-- [Atkinson's compact-parametrix characterization](../../operator-algebras/gns-construction/hilbert-cstar-modules-and-weights/noncommutative-index-foundations/atkinson-compact-parametrix.md)
-
 Compact and finite-rank operators, Schauder's theorem, complete continuity, Hilbert–Schmidt operators, Riesz–Schauder theory, Fredholm alternative and index, closed-range theorems.
+
+- [Atkinson's compact-parametrix characterization](atkinson-compact-parametrix.md)
 
 - [Closed range theorem](closed-range-theorem/README.md)
 - [Complete continuity of compact operators](complete-continuity-of-compact-operators/README.md)
