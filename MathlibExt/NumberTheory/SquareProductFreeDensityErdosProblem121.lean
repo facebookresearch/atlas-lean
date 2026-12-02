@@ -2007,7 +2007,8 @@ https://arxiv.org/abs/2405.11610.
 public theorem fiveProductFreeAlmostFull_refuted : ¬ fiveProductFreeAlmostFull :=
   not_fiveProductFreeAlmostFull_of_densityDeficit frequently_fiveProductFree_densityDeficit
 
-/- Specialize the universal assertion to `k = 2`, where `2 * k + 1 = 5`. -/
+/-- **The size-five specialization.** If asymptotic fullness holds for every odd size
+`2k + 1` with `k ≥ 2`, then it holds for size `5`, the case `k = 2`. -/
 public theorem oddProductFreeAlmostFull.five (h : oddProductFreeAlmostFull) :
     fiveProductFreeAlmostFull :=
   h 2 le_rfl
