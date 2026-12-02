@@ -1,7 +1,8 @@
-# Conjugation and normalizers
+# Conjugation, centralizers and normalizers
 
-Normalizers and the conjugates of a subgroup. The conjugacy class of an element of a finite group and the identity $|x^G| \cdot |C_G(x)| = |G|$ are the pages [Conjugacy class](../../characters-of-finite-groups/burnside-s-p-a-q-b-theorem/conj-class.md) and [Class size times centralizer order](../../characters-of-finite-groups/burnside-s-p-a-q-b-theorem/conj-class-card-mul-centralizer-card.md), in the folder for Burnside's $p^a q^b$ theorem; conjugacy of elements and the class equation are Mathlib declarations, linked below.
+Centralizers and normalizers, and the conjugates of a subgroup. The conjugacy class of an element of a finite group and the identity $|x^G| \cdot |C_G(x)| = |G|$ are the pages [Conjugacy class](../../characters-of-finite-groups/burnside-s-p-a-q-b-theorem/conj-class.md) and [Class size times centralizer order](../../characters-of-finite-groups/burnside-s-p-a-q-b-theorem/conj-class-card-mul-centralizer-card.md), in the folder for Burnside's $p^a q^b$ theorem; conjugacy of elements and the class equation are Mathlib declarations, linked below.
 
+- [Centralizer of a subset of a group](centralizer.md)
 - [Normalizer of a subset of a group](normalizer.md)
 - [The conjugates of a subgroup correspond to the cosets of its normalizer](number-of-conjugates-of-a-subgroup.md)
 

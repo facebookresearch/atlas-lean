@@ -34,6 +34,15 @@ public noncomputable def generalizedFallingFactorial (z alpha : K) : Nat → K
   | 0 => 1
   | n + 1 => generalizedFallingFactorial z alpha n * (z - (n : K) * alpha)
 
+/-- **Product formula for generalized falling factorials.** For any `RCLike` field, any `z`
+and increment `alpha` in the field, and any natural `n`, the generalized falling factorial
+is the finite product of the factors `z - i * alpha` for `0 ≤ i < n`. -/
+public theorem generalizedFallingFactorial_eq_prod (z alpha : K) (n : ℕ) :
+    generalizedFallingFactorial z alpha n = ∏ i ∈ Finset.range n, (z - (i : K) * alpha) := by
+  induction n with
+  | zero => simp [generalizedFallingFactorial]
+  | succ n ih => rw [generalizedFallingFactorial, ih, Finset.prod_range_succ]
+
 /-- **Characterization of the Hsu–Shiue generalized Stirling numbers.** Let $K$ be $\mathbb{R}$ or
 $\mathbb{C}$ and let $\alpha, \beta, r \in K$. For $z \in K$ write $(z \mid \alpha)_0 = 1$ and
 $(z \mid \alpha)_n = z (z - \alpha) \cdots (z - (n-1)\alpha)$ for $n \ge 1$ (the generalized
