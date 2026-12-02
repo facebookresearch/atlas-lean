@@ -676,8 +676,10 @@ copies of `true`. Then:
    `∑_{g,h} J(g, h) · g · h - (∑_{g,h} J(g, h) · g) · (∑_{g,h} J(g, h) · h)` of the pair's
    genotypes is `p_i · (1 - p_i)`; and `ln λ_i(b) = p_i · (1 - p_i) · b² + O(b³)` as `b → 0`;
 4. summed over the loci, `ln ∏_i λ_i(b_i) - Var(∑_i b_i · G_i) / 2 = O(‖b‖³)` as `b → 0`, with
-   `‖b‖` the largest `|b_i|`, so `ln ∏_i λ_i(β_i)` is half the variance of the log-risk score
-   only to second order;
+   `‖b‖` the largest `|b_i|`; here `∏_i λ_i(b_i)` is the familial relative risk of the loci
+   together under the hypotheses of `familialRelativeRisk_explained_logAdditive` (Risch's product
+   formula), so the log of the part of the familial relative risk that the loci carry is half the
+   variance of the log-risk score only to second order;
 5. the relation is not exact: at one locus with `p = 1/2` and disease probabilities `1/2`, `2/3`,
    `4/5` at `0`, `1`, `2` counted alleles, whose odds `1`, `2`, `4` double per allele, a parent and
    child with conditionally independent outcomes have recurrence-risk ratio `6322/6241`, which is
