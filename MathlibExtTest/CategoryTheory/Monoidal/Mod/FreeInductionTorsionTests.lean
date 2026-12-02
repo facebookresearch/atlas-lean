@@ -11,6 +11,7 @@ module
 import MathlibExt.CategoryTheory.Monoidal.Mod.ExtensionOfScalarsCoherence
 import MathlibExt.CategoryTheory.Monoidal.Mod.InternalHom
 import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
+import Mathlib.Algebra.Category.ModuleCat.Colimits
 import Mathlib.Algebra.Category.ModuleCat.Limits
 import Mathlib.Data.ZMod.Basic
 meta import Mathlib.Tactic.NormNum
