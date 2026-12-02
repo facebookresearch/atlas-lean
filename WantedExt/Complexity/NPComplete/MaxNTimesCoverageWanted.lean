@@ -16,6 +16,7 @@ G. Liu, A. Dimitrakakis, B. Carter and D. Gifford, "Maximum n-times coverage for
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -34,8 +35,10 @@ version of the problem of Liu et al.; the objective is `nCoverage` in
 `CSLibExt/Algorithms/Lean/Approximation/MaxNTimesCoverage.lean`). For `n = 1` and unit
 multiplicities this contains maximum coverage, hence SET COVER.
 
-Encoding and the NP-completeness format follow
-`WantedExt/Complexity/NPComplete/SetCoverWanted.lean`.
+Encoding follows `WantedExt/Complexity/NPComplete/SetCoverWanted.lean`. The module states the two
+halves of NP-completeness described in `WantedExt/README.md`: membership in `Cslib.Complexity.NP`,
+and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed` from SAT
+(`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: `n`, the coverage rows of the overlays, element weights, `k`, `τ`. -/
@@ -63,11 +66,17 @@ noncomputable def maxNTimesCoverageDec :
   | some i => decide (WellFormed i ∧ Feasible i)
   | none => false
 
-/-- **MAXIMUM n-TIMES COVERAGE is NP-complete** (Liu, Dimitrakakis, Carter and Gifford 2022). -/
-public theorem_wanted maxNTimesCoverage_npComplete :
-    maxNTimesCoverageDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L maxNTimesCoverageDec
+/-- **MAXIMUM n-TIMES COVERAGE belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted maxNTimesCoverage_mem_NP :
+    maxNTimesCoverageDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MAXIMUM n-TIMES COVERAGE.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Liu, Dimitrakakis, Carter and Gifford (2022). -/
+public theorem_wanted satDec_polyManyOneRed_maxNTimesCoverage :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec maxNTimesCoverageDec
 
 end MetaMathlibExt.Complexity.NPComplete.MaxNTimesCoverage

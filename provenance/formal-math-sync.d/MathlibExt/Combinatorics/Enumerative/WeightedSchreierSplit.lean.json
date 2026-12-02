@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/WeightedSchreierSplit.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8366b32c58d0cc49d991401ae0b281b21f2f3ae1b79052b07dcf0cfe6afc5ef9", "rationale": "Prove Theorem 1.1 on the weighted Schreier diagonal, moving the unchanged declaration and docstring from WeightedSchreierWanted.lean. Also: Prove `weightedSchreierCount_add` (Chu–Vasseur, Theorem 1.2) by the same Pascal recursion for the two binomial sums and the weighted counts."}
+  ]
+}

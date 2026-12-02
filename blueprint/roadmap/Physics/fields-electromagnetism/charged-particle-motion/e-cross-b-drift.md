@@ -20,7 +20,7 @@ None.
 
 ## Proof depends on
 
-None.
+- [Helical motion of a charge in a uniform magnetic field](helical-motion-in-a-uniform-magnetic-field.md)
 
 ## Expansion
 
