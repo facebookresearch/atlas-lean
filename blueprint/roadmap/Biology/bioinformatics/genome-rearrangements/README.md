@@ -21,3 +21,8 @@ Distances between genomes under rearrangement operations (signed and unsigned re
 - [Permutation classes from genome rearrangement operations](permutation-classes-from-genome-rearrangement-operations/README.md)
 - [Sorting by prefix transpositions](sorting-by-prefix-transpositions/README.md)
 - [Topology of signed reversal distance](topology-of-signed-reversal-distance/README.md)
+- [Cost-constrained double-cut-and-join scenarios](cost-constrained-double-cut-and-join-scenarios/README.md)
+- [Counting complexity of single-cut genome rearrangement scenarios and medians](counting-complexity-of-single-cut-genome-rearrangement-scenarios-and-medians.md)
+- [Counting single cut-and-join sorting scenarios](counting-single-cut-and-join-sorting-scenarios/README.md)
+- [Maximum likelihood inversion distance from random walks on a rearrangement group](maximum-likelihood-inversion-distance-from-random-walks-on-a-rearrangement-group.md)
+- [Rearrangement actions on circular genomes](rearrangement-actions-on-circular-genomes/README.md)
