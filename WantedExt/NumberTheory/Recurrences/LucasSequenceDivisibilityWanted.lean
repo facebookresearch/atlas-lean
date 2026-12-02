@@ -28,6 +28,7 @@ public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityGcdLucasUTwoMulDivPEqOne
 public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityIsLucasFrobeniusPseudoprimeOfIsEulerLucasPseudoprime
 public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityStrongOddRank
+public import MathlibExt.NumberTheory.Recurrences.LucasOddMultipleDivisibility
 
 /-! # Divisibility and parity lemmas for Lucas sequences
 
@@ -48,18 +49,6 @@ notions
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Divisibility of Lucas sequences at divisible indices.** Let $U = U(P, Q)$ and
-$V = V(P, Q)$ be the Lucas sequences with integer parameters $P$ and $Q \ne 0$, and let $m$ and
-$n$ be natural numbers with $m \mid n$. Then $U_m \mid U_n$, and if moreover $n/m$ is odd, then
-$V_m \mid V_n$.
-
-Source: Lawrence Somer and Michal Křížek, *On Lucas and Frobenius Pseudoprimes*,
-INTEGERS 25 (2025), Article A107, Proposition 2.3 (iii), (iv)
-(`integers-2025-A107-prop-2-3`). -/
-public theorem_wanted lucasU_dvd_and_lucasV_dvd_of_dvd
-    (L : LucasSequenceParams) (m n : ℕ) (h : m ∣ n) :
-    lucasU L m ∣ lucasU L n ∧ (Odd (n / m) → lucasV L m ∣ lucasV L n)
 
 /-- **When $p^{i+1}$ divides $U_{2n}$, for a prime power $p^i$ exactly dividing $P$.** Let $P$ and
 $Q$ be coprime integers with $Q \ne 0$, and let $U_n$ be the Lucas sequence $U(P, Q)$. Let $p$ be
