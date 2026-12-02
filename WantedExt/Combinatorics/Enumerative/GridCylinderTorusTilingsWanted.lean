@@ -33,8 +33,8 @@ public import MathlibExt.Combinatorics.Enumerative.RectangularTorusHalfTurnOddEv
 public import MathlibExt.Combinatorics.Enumerative.RectangularTorusHalfTurnOddOdd
 public import MathlibExt.Combinatorics.Enumerative.SquareTorusHalfTurnEven
 public import MathlibExt.Combinatorics.Enumerative.SquareGridDiagonalReflections
-public import MathlibExt.Combinatorics.Enumerative.CylinderHalfTurnOdd
 public import MathlibExt.Combinatorics.Enumerative.SquareGridInverseQuarterTurn
+public import MathlibExt.Combinatorics.Enumerative.CylinderHalfTurnOdd
 
 namespace MetaMathlibExt
 
@@ -57,6 +57,16 @@ Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylind
         Journal of Integer Sequences 27 (2024), Article 24.6.1, Setting. -/
 public def cellR (n : ℕ) (c : ZMod n × ZMod n) : ZMod n × ZMod n :=
   (-1 - c.2, c.1)
+
+/-- **Cell map of the three-quarter turn r³.** For a natural number $n$, the three-quarter turn
+$r^3$ acts on the pairs $(x, y) \in \mathbb{Z}/n\mathbb{Z} \times \mathbb{Z}/n\mathbb{Z}$ (for
+$n \ge 1$, the cells of the $n \times n$ grid) by $(x, y) \mapsto (y, -1 - x)$, that is,
+$(x, y) \mapsto (y, n - 1 - x)$ modulo $n$.
+
+Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylinder, and Torus*,
+        Journal of Integer Sequences 27 (2024), Article 24.6.1, Setting. -/
+public abbrev cellR3 (n : ℕ) (c : ZMod n × ZMod n) : ZMod n × ZMod n :=
+  MathlibExt.Combinatorics.Enumerative.SquareGridInverseQuarterTurn.cellR3 n c
 
 -- The number of fixed tilings, `fixedTilingCount`, is defined in
 -- `MathlibExt.Combinatorics.Enumerative.GridCylinderTorusTilings`, which this module imports.
