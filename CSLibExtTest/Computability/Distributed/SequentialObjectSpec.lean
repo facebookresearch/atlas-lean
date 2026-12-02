@@ -31,10 +31,11 @@ private abbrev deq (n : ℕ) : QueueOp × ℕ × ℕ := (.dequeue, 0, n)
 
 -- Enqueuing 4 then 7 leaves [4,7]; the two dequeues must return 4 then 7.
 private theorem legal_fifo : (ofMachine queue []).legal [enq 4, enq 7, deq 4, deq 7] := by
-  refine (ofMachine_legal_cons_iff ..).2 ⟨[4], ⟨rfl, rfl⟩, ?_⟩
-  refine (ofMachine_legal_cons_iff ..).2 ⟨[4, 7], ⟨rfl, rfl⟩, ?_⟩
-  refine (ofMachine_legal_cons_iff ..).2 ⟨[7], rfl, ?_⟩
-  exact (ofMachine_legal_cons_iff ..).2 ⟨[], rfl, ofMachine_legal_nil ..⟩
+  apply (ofMachine_legal_iff_mem_traces ..).2
+  refine (LTS.mem_traces_cons_iff ..).2 ⟨[4], ⟨rfl, rfl⟩, ?_⟩
+  refine (LTS.mem_traces_cons_iff ..).2 ⟨[4, 7], ⟨rfl, rfl⟩, ?_⟩
+  refine (LTS.mem_traces_cons_iff ..).2 ⟨[7], rfl, ?_⟩
+  exact (LTS.mem_traces_singleton_iff ..).2 ⟨[], rfl⟩
 
 example (pre : List (QueueOp × ℕ × ℕ)) (h : pre <+: [enq 4, enq 7, deq 4, deq 7]) :
     (ofMachine queue []).legal pre :=
@@ -43,7 +44,8 @@ example (pre : List (QueueOp × ℕ × ℕ)) (h : pre <+: [enq 4, enq 7, deq 4, 
 -- A dequeue cannot be the first completed operation, even if it reports a result of zero.
 example : ¬ (ofMachine queue []).legal [deq 0] := by
   intro h
-  obtain ⟨t, ht, _⟩ := (ofMachine_legal_cons_iff ..).1 h
+  have ht' := (ofMachine_legal_iff_mem_traces ..).1 h
+  obtain ⟨t, ht⟩ := (LTS.mem_traces_singleton_iff ..).1 ht'
   exact nomatch (show ([] : List ℕ) = 0 :: t from ht)
 
 private theorem enqueue_total : IsTotalOperation queue .enqueue := by
@@ -72,8 +74,9 @@ private abbrev specs : ℕ → SequentialObjectSpec ℕ ℕ ℕ := fun _ =>
 -- The expected payloads come from the literal events, not from running the exporter.
 example : ∃ a b : CompletedOp events,
     let records := [a.toOpRec List.sum resultCode, b.toOpRec List.sum resultCode]
+    let spec : SeqSpec := fun o => (specs o).legal
     WellFormed records ∧ RespectsRT records ∧
-      toSeqSpec specs 7 ((proj records 7).map fun r => (r.op, r.arg, r.ret)) := by
+      spec 7 ((proj records 7).map fun r => (r.op, r.arg, r.ret)) := by
   obtain ⟨a, ha⟩ := exists_completedOp_of_adjacent (H := events) (i := 0) (by decide)
     rfl rfl List.sum resultCode
   obtain ⟨b, hb⟩ := exists_completedOp_of_adjacent (H := events) (i := 2) (by decide)
