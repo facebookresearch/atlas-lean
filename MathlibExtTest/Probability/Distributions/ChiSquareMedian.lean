@@ -31,3 +31,7 @@ example : IsMedian (chiSquareMeasure 1) (cdfQuantile (gaussianReal 0 1) (3 / 4) 
 example : ¬ IsMedian (chiSquareMeasure 1) 0 := by
   rw [isMedian_chiSquareMeasure_one_iff]
   exact (pow_pos (cdfQuantile_gaussianReal_pos ⟨by norm_num, by norm_num⟩) 2).ne
+
+/-- The median of `χ²₁` is below `0.456`, the value Mägi and Morris (2010) divide by. -/
+example : cdfQuantile (gaussianReal 0 1) (3 / 4) ^ 2 < 0.456 :=
+  cdfQuantile_three_quarters_sq_mem_Ioo.2.trans (by norm_num)
