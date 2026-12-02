@@ -15,13 +15,13 @@ public import CSLibExt.Crypto.Identification.Schnorr
 /-!
 # A guessing impersonator against Schnorr identification
 
-Let `G` be a commutative group, `q ≥ 1` and `g ∈ G` (for instance a generator of a cyclic group of
-prime order `q`, the setting of Schnorr identification), with exponents in `ZMod q`
-(`gpow g a = g ^ a.val`), and let `C ⊆ ZMod q` be a nonempty set of challenges. The secret key is
-`x ∈ ZMod q`, the public key is `y = g ^ x`, and the verifier accepts a conversation `(t, c, z)`
-for the public key `y` when `g ^ z * (y ^ c)⁻¹ = t` (`Schnorr.Accepts`); its challenge `c` is
-uniform in `C`. Adversaries are deterministic functions of uniform coins in a finite nonempty
-type `S`, as in the rest of the framework.
+Let `G` be a commutative group with decidable equality, `q ≥ 1` and `g ∈ G` (for instance a
+generator of a cyclic group of prime order `q`, the setting of Schnorr identification), with
+exponents in `ZMod q` (`gpow g a = g ^ a.val`), and let `C ⊆ ZMod q` be a nonempty set of
+challenges. The secret key is `x ∈ ZMod q`, the public key is `y = g ^ x`, and the verifier accepts
+a conversation `(t, c, z)` for the public key `y` when `g ^ z * (y ^ c)⁻¹ = t` (`Schnorr.Accepts`);
+its challenge `c` is uniform in `C`. Adversaries are deterministic functions of uniform coins in a
+finite nonempty type `S`.
 
 * `ImpersonationAdversary G q S`: from the public key `y` and its coins `s` it commits to
   `commit y s`, and it answers a challenge `c` with `respond y s c`; it never sees the secret key.
@@ -52,11 +52,14 @@ type `S`, as in the rest of the framework.
 ## References
 
 * C. P. Schnorr, *Efficient Signature Generation by Smart Cards*, Journal of Cryptology 4 (1991),
-  161–174, Section 2 (the authentication protocol, and the attack that guesses the exam `e`).
-* D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6, 2023,
-  Section 2.3.1 (Definitions 2.5 and 2.6: negligible and super-poly), Section 18.3 (Attack
-  Game 18.1 and Definition 18.2: security against direct attacks) and Section 19.1 (Schnorr's
-  identification protocol, Theorem 19.4 and the discussion after Theorem 19.5).
+  161–174, Section 2, p. 164 (the authentication protocol, and the fraudulent prover that guesses
+  the exam `e` and succeeds with probability `2 ^ (-t)`).
+* D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6, 2023:
+  Section 2.3.1 (Definitions 2.5 and 2.6, negligible and super-poly functions), Section 18.3
+  (Attack Game 18.1 and Definition 18.2, security against direct attacks), Section 19.1 (Schnorr's
+  identification protocol, Figure 19.1) and Section 19.1.1 (the simulator of Theorem 19.4, and the
+  discussion after Theorem 19.5: an adversary that bets on the challenge wins with advantage
+  `1 / |C|`, so `|C|` must be super-poly).
 -/
 
 @[expose] public section
@@ -198,7 +201,7 @@ polynomial running time of the guessing impersonator.
 
 Source: C. P. Schnorr, *Efficient Signature Generation by Smart Cards*, Journal of Cryptology 4
 (1991), 161–174, Section 2; D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*,
-version 0.6, 2023, Section 19.1. -/
+version 0.6, 2023, Sections 19.1 and 19.1.1. -/
 theorem guessing_impersonator_succeeds (hC : ∀ n, (C n).card = 2 ^ (k n * n)) :
     (∀ n (u : G n), 1 / (2 : ℝ) ^ (k n * n) ≤
       winProb (impersonationAttempt (g n) (C n) (guessingImpersonator (g n) (C n)) u)) ∧
