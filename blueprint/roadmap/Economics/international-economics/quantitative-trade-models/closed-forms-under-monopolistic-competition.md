@@ -20,14 +20,6 @@ $$\Pi_j = \sum_i\frac{N_j\iint_{ji}c_{ji}^{1-\sigma}g_{ji}}{\sigma\sum_{i'}N_{i'
 
 - [Quantitative trade model (Arkolakis–Costinot–Rodríguez-Clare)](quantitative-trade-model.md)
 
-## Expansion
-
-This page becomes ready once:
-
-- a page is available for the integral with respect to an image measure with a density (the integral over firms of a function of $(\alpha_{ij}, \phi_{ij})$ equals $N_i$ times its integral against $g_{ij}$), together with Tonelli's theorem on $(0, \infty)^2$ for the iterated form (proof prerequisites). Neither is located in the scopes checked (census v3 main references and Public's packet 1435092595278743).
-
-Given them, the proof is the source's: (A25)–(A26), the prices (A28)–(A30) and the selection set (A31), then the definition of $\Pi_j$.
-
 ## Sources
 
 - C. Arkolakis, A. Costinot and A. Rodríguez-Clare, "New trade models, same old gains?", *American Economic Review* 102(1):94–130, 2012, <https://doi.org/10.1257/aer.102.1.94>: Appendix B, (A15)–(A21) and Lemma 2 with its proof, pp. 123–125. The source obtains the selection rule from the envelope theorem and the null zero-profit set from R3 (Section II.B). This page states both as the labeled hypothesis (Sel). Read in the published version.
