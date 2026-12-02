@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Batteries.Util.ProofWanted
+public import MathlibExt.Combinatorics.Enumerative.KBoxLongAscentMoments
 public import MathlibExt.Combinatorics.Enumerative.KBoxReturnGF
 public import MathlibExt.Combinatorics.Enumerative.KBoxPathsReturnsMeanVariance
 
@@ -69,26 +70,6 @@ public theorem_wanted second_polygonal_eq_card_kBoxPaths_two_longAscents {K n : 
     (hK : 4 ≤ K) (hn : 1 ≤ n) :
     n * ((K - 2) * n + (K - 4)) =
       2 * ((kBoxPaths (K - 3) (n + 1)).filter fun w => skewLongAscents w = 2).card
-
-/-- **Long ascents of box paths: sum and sum of squares.** Let $k \ge 1$ and $n \ge 1$, let
-$B_n^{(k)}$ be the set of $k$-box paths of size $n$, and for a path $w$ let $\mathrm{la}(w)$ be
-its number of long ascents. Then
-$$\sum_{w \in B_n^{(k)}} \mathrm{la}(w) = \binom{(k+2)n-3}{n-1}$$
-and
-$$\bigl((k+2)n-3\bigr) \sum_{w \in B_n^{(k)}} \mathrm{la}(w)^2 =
-\bigl((k+1)n^2-n-1\bigr) \binom{(k+2)n-3}{n-1}.$$
-
-The source states the second identity divided by $(k+2)n-3$, that is, with the sum of
-$\mathrm{la}(w)^2$ equal to $\frac{(k+1)n^2-n-1}{(k+2)n-3}\binom{(k+2)n-3}{n-1}$; at $k = n = 1$
-the cleared form reads $0 = 0$.
-
-Source: Zhang and Zhuang, *A Subfamily of Skew Dyck Paths Related to `k`-ary
-Trees*, Journal of Integer Sequences 27 (2024), Article 24.2.4, Lemma 17
-(`jis-2024-24.2.4-lem-17`). -/
-public theorem_wanted sum_kBoxPaths_longAscents {k n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n) :
-    ∑ w ∈ kBoxPaths k n, skewLongAscents w = ((k + 2) * n - 3).choose (n - 1) ∧
-      ((k + 2) * n - 3) * ∑ w ∈ kBoxPaths k n, skewLongAscents w ^ 2 =
-        ((k + 1) * n ^ 2 - n - 1) * ((k + 2) * n - 3).choose (n - 1)
 
 /-- **Mean and variance of long ascents in $k$-box paths.** Let $k \ge 1$ and $n \ge 1$. Over the
 $k$-box paths of size $n$, taken with equal weight, the mean number of long ascents is
