@@ -52,7 +52,10 @@ The spectrum results take a finite alphabet (`Fintype α`).
   `pos (spectrum k q - spectrum k s) > k d` for some `k ≥ 1`, then every substring of `s` is at
   edit distance more than `d` from `q`: no semi-global alignment of `q` into `s` has edit
   distance at most `d`.
-* `semiGlobal_spectrum_bound`: all of these together.
+* `not_exists_isInfix_editDistance_le_of_sum`: the filter on a group: if
+  `pos (spectrum k q - ∑ i ∈ T, spectrum k (S i)) > k d` for some `k ≥ 1`, then no string `S i`
+  with `i ∈ T` holds a substring at edit distance at most `d` from `q`.
+* `semiGlobal_spectrum_bound`: the first five together.
 
 ## Implementation notes
 
@@ -119,6 +122,10 @@ def neg {ι : Type*} [Fintype ι] (v : ι → ℤ) : ℤ :=
 
 -- The `k`-mers of `s`, as a multiset.
 local notation "𝒦" k:max s:max => Multiset.ofList (kmers k s)
+
+theorem spectrum_nonneg [DecidableEq α] (k : ℕ) (s : List α) (w : Fin k → α) :
+    0 ≤ spectrum k s w :=
+  Int.natCast_nonneg _
 
 /-! ### The windows of a concatenation -/
 
@@ -447,6 +454,24 @@ theorem not_exists_isInfix_editDistance_le [Fintype α] [DecidableEq α] {q s : 
   have h₂ : (k * (editDistance q sstar).ret.distance : ℤ) ≤ k * d := by
     exact_mod_cast Nat.mul_le_mul_left k hd
   linarith
+
+-- `pos (u - w)` can only shrink as `w` grows.
+private lemma pos_sub_le_pos_sub {ι : Type*} [Fintype ι] (u : ι → ℤ) {v w : ι → ℤ}
+    (h : ∀ i, v i ≤ w i) : pos (u - w) ≤ pos (u - v) :=
+  sum_le_sum fun i _ => max_le_max (by simp only [Pi.sub_apply]; linarith [h i]) le_rfl
+
+-- The filter on a group of strings: as every spectrum is at most the sum of the spectra of the
+-- group, one comparison with that sum discards the whole group.
+theorem not_exists_isInfix_editDistance_le_of_sum [Fintype α] [DecidableEq α] {ι : Type*}
+    (T : Finset ι) (S : ι → List α) {q : List α} {d : ℕ}
+    (h : ∃ k : ℕ, 0 < k ∧ (k * d : ℤ) < pos (spectrum k q - ∑ i ∈ T, spectrum k (S i))) :
+    ∀ i ∈ T, ¬∃ sstar, sstar <:+: S i ∧ (editDistance q sstar).ret.distance ≤ d := by
+  intro i hi
+  obtain ⟨k, hk, hlt⟩ := h
+  refine not_exists_isInfix_editDistance_le
+    ⟨k, hk, hlt.trans_le (pos_sub_le_pos_sub _ fun w => ?_)⟩
+  simp only [Finset.sum_apply]
+  exact single_le_sum (f := fun j => spectrum k (S j) w) (fun j _ => spectrum_nonneg k (S j) w) hi
 
 /-- **k-mer spectrum bound for semi-global edit distance.** Let $\alpha$ be a finite alphabet with
 decidable equality, and let strings be lists over $\alpha$. For a natural number $k$ and a string

@@ -24,8 +24,9 @@ Observation 1 attained by a substitution (`AAAAA`, `AACAA`, for `k = 2` and `k =
 deletion (`AACAA`, `AAAA`); Observation 2 for the substring `CGT` of `ACGTAC`, whose other
 difference is positive; Lemma 1 attained by `ACGT` against `TTACCTTT`, which holds `ACCT` at edit
 distance `1` while `ACGT` and `TTACCTTT` are at edit distance `5`; the filter discarding
-`ACGTACGT` against `TTTTTTTT` at `d = 1`, and not discarding `AC` against `CA` at `d = 0` with
-`k = 1` although they are at edit distance `2`. For `k = 0` the bounds fail: `A` and the empty
+`ACGTACGT` against `TTTTTTTT` at `d = 1`, and against `TTTTTTTT` and `GGGGGGGG` at once through
+the sum of their spectra, and not discarding `AC` against `CA` at `d = 0` with `k = 1` although
+they are at edit distance `2`. For `k = 0` the bounds fail: `A` and the empty
 string are at edit distance `1` while their `0`-mer spectra differ by `1`, and `A` is a substring
 of `A`, at edit distance `1` from `AA`, while `pos` of the difference of the `0`-mer spectra of
 `AA` and `A` is `1 > 0 · 1`. Closed checks: the theorems instantiated on these strings.
@@ -122,6 +123,16 @@ def t₈ : List (Fin 4) := [3, 3, 3, 3, 3, 3, 3, 3]
 
 example : ¬∃ sstar, sstar <:+: t₈ ∧ (editDistance acgtacgt sstar).ret.distance ≤ 1 :=
   not_exists_isInfix_editDistance_le ⟨2, by decide, by decide⟩
+
+/-- `GGGGGGGG`. -/
+def g₈ : List (Fin 4) := [2, 2, 2, 2, 2, 2, 2, 2]
+
+-- One comparison with the sum of the spectra of `TTTTTTTT` and `GGGGGGGG` discards both.
+#guard pos (spectrum 2 acgtacgt - (spectrum 2 t₈ + spectrum 2 g₈)) = 7
+
+example : ∀ i ∈ (Finset.univ : Finset (Fin 2)),
+    ¬∃ sstar, sstar <:+: ![t₈, g₈] i ∧ (editDistance acgtacgt sstar).ret.distance ≤ 1 :=
+  not_exists_isInfix_editDistance_le_of_sum _ _ ⟨2, by decide, by decide⟩
 
 -- The filter only discards: `AC` and `CA` have the same `1`-mer spectrum, so it keeps them for
 -- `k = 1` and `d = 0`, though no substring of `CA` is `AC`; `k = 2` discards them.
