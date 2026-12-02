@@ -55,9 +55,12 @@ private theorem partitions_one : nColorPartitions 1 = {{(1, 1)}} := by
   simp [mem_nColorPartitions]
 
 private theorem partitions_three : nColorPartitions 3 =
-    {{(3, 1)}, {(3, 2)}, {(3, 3)}, {(2, 1), (1, 1)}, {(2, 2), (1, 1)}, {(1, 1), (1, 1), (1, 1)}} := by
+    {{(3, 1)}, {(3, 2)}, {(3, 3)}, {(2, 1), (1, 1)}, {(2, 2), (1, 1)},
+      {(1, 1), (1, 1), (1, 1)}} := by
   symm
-  apply Finset.eq_of_subset_of_card_le _ (by rw [nColorPartitions_card_small.2.2.2.1]; decide +kernel)
+  apply Finset.eq_of_subset_of_card_le _ (by
+    rw [nColorPartitions_card_small.2.2.2.1]
+    decide +kernel)
   intro s hs
   simp only [Finset.mem_insert, Finset.mem_singleton] at hs
   rcases hs with rfl | rfl | rfl | rfl | rfl | rfl <;> rw [mem_nColorPartitions] <;> decide +kernel
