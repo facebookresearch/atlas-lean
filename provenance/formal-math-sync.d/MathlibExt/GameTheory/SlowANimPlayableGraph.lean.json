@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GameTheory/SlowANimPlayableGraph.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7e94e3f9174e27dfa52cb91d320bd10a9b79f3bdb2d90373ff2ec7ed527cfa88", "rationale": "Move the playable game graph correspondence from WantedExt/Combinatorics/SlowANimWanted.lean with its proof, preserving the declaration name, statement and docstring."}
+  ]
+}
