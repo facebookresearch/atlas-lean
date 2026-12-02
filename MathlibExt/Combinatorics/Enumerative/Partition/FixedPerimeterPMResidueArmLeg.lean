@@ -20,6 +20,14 @@ with prescribed largest part and length, and give the two binomial counts.
 -/
 
 namespace MetaMathlibExt
+
+/-- **Largest element of a nonempty multiset.** If a finite multiset of natural numbers has
+positive cardinality, its supremum is an element of the multiset. -/
+public theorem sup_mem_of_card_pos {s : Multiset ℕ} (hs : 0 < s.card) : s.sup ∈ s := by
+  have h := s.toFinset.sup_mem_of_nonempty (f := id)
+    (Multiset.toFinset_nonempty.mpr (Multiset.card_pos.mp hs))
+  simpa [Finset.sup_def] using h
+
 namespace perimeterPMResidueArmLegCount_ne_zero_iff_and_eq_choose
 
 private theorem modEq_neg_iff {a n x : ℕ} (han : a ≤ n) :
@@ -86,11 +94,6 @@ private theorem card_sym (s : Finset ℕ) (j : ℕ) :
   conv_lhs =>
     rw [← hs, Finset.sym_map, Finset.card_map, Finset.sym_univ, Finset.card_univ]
   rw [Sym.card_sym_eq_choose, Fintype.card_coe]
-
-private theorem sup_mem_of_card_pos {s : Multiset ℕ} (hs : 0 < s.card) : s.sup ∈ s := by
-  have h := s.toFinset.sup_mem_of_nonempty (f := id)
-    (Multiset.toFinset_nonempty.mpr (Multiset.card_pos.mp hs))
-  simpa [Finset.sup_def] using h
 
 -- Erasing one copy of the largest part identifies the remaining multiset with a symmetric power.
 private theorem count_eq_choose {d a m k : ℕ} (ha : 0 < a) (ham : 2 * a < d + 3)

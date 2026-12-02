@@ -1,5 +1,6 @@
 # Matrix multiplication algorithms
 
+- [Leverage scores](leverage-scores/README.md)
 - [Rectangular matrix accumulation](rectangular-matrix-accumulate.md)
 - [Square matrix accumulation](matrix-accumulate.md)
 - [Entries of rectangular matrix accumulation](rectangular-matrix-accumulate-apply.md)
