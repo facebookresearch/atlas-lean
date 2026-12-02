@@ -166,7 +166,7 @@ example : coefficientBarι M F ≫ (coefficientBarComplex M).d 2 1 ≫
 private abbrev terminalFunctor : C ⥤ C := (Functor.const C).obj (3 : C)
 private def toTerminal : 𝟭 C ⟶ terminalFunctor where
   app x := homOfLE (Fin.le_last x)
-  naturality {x y} u := Subsingleton.elim _ _
+  naturality _ _ _ := Subsingleton.elim _ _
 
 example : (categoryHomologyFunctor A Z 0).map (𝟭 C).toCatHom =
     (categoryHomologyFunctor A Z 0).map terminalFunctor.toCatHom :=
