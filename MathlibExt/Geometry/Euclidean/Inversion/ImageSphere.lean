@@ -38,9 +38,10 @@ inversion fixes `c`.
 
 public section
 
+open EuclideanGeometry
 open scoped RealInnerProductSpace
 
-namespace EuclideanGeometry
+namespace MathlibExt.Geometry.Euclidean
 
 variable {V P : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [MetricSpace P]
   [NormedAddTorsor V P]
@@ -151,4 +152,4 @@ theorem bijOn_inversion_sphere_of_dist_ne {c y : P} {R ρ : ℝ} (hR : 0 < R) (h
     dsimp [s] at hsd
     nlinarith [sq_pos_of_pos hρ]
 
-end EuclideanGeometry
+end MathlibExt.Geometry.Euclidean

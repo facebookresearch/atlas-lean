@@ -15,9 +15,9 @@ import Mathlib.Tactic.NormNum
 
 /-! # Tests for the sphere image under inversion -/
 
-namespace EuclideanGeometry
+namespace MathlibExt.Geometry.Euclidean
 
-open Set Metric
+open EuclideanGeometry Set Metric
 
 private theorem inversion_zero_real (R x : ℝ) (hx : x ≠ 0) : inversion (0 : ℝ) R x = R ^ 2 / x := by
   simp only [inversion, vsub_eq_sub, vadd_eq_add, sub_zero, add_zero, Real.dist_eq, smul_eq_mul,
@@ -79,4 +79,4 @@ example : BijOn (inversion (0 : ℝ) 1) (sphere 2 1) (sphere (2 / 3) (1 / 3)) :=
   norm_num [Real.dist_eq, vsub_eq_sub, vadd_eq_add, smul_eq_mul] at h ⊢
   exact h.1
 
-end EuclideanGeometry
+end MathlibExt.Geometry.Euclidean
