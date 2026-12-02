@@ -171,22 +171,60 @@ private theorem closed_matches [TopologicalSpace T] [DiscreteTopology T]
   isClosed_eq (continuous_of_discreteTopology.comp (continuous_apply p))
     (continuous_of_discreteTopology.comp (continuous_apply q))
 
-/-- **Wang subshift.** With the tile alphabet given any discrete topology, the set
-of valid plane tilings is closed and invariant under every lattice translation. -/
-def subshift (T : Finset (WangTile C)) [TopologicalSpace T] [DiscreteTopology T] :
-    FullShift.Subshift T (ℤ × ℤ) where
-  carrier := {t | IsValid t}
-  isClosed := by
-    let : TopologicalSpace C := ⊥
-    let : DiscreteTopology C := ⟨rfl⟩
-    simp only [isValid_iff, Set.ofPred_and, Set.ofPred_forall]
-    exact (isClosed_iInter fun p => closed_matches p (p + (0, 1)) (·.1.north) (·.1.south)).inter
-      (isClosed_iInter fun p => closed_matches p (p + (1, 0)) (·.1.east) (·.1.west))
-  mapsTo g t ht := by
-    have ht' := (isValid_iff t).mp ht
-    refine (isValid_iff _).mpr ⟨fun p => ?_, fun p => ?_⟩
-    · simpa only [FullShift.shift_apply, add_assoc] using ht'.1 (g + p)
-    · simpa only [FullShift.shift_apply, add_assoc] using ht'.2 (g + p)
+private def mismatchedPairs [Inhabited T] (d : ℤ × ℤ) (c₁ c₂ : T → C) :
+    Set (FullShift.Pattern T (ℤ × ℤ)) :=
+  {P | P.support = {0, d} ∧ c₁ (P.config 0) ≠ c₂ (P.config d)}
+
+private theorem mem_forbidden_mismatchedPairs_iff [Inhabited T] (d : ℤ × ℤ) (c₁ c₂ : T → C)
+    (t : ℤ × ℤ → T) : t ∈ FullShift.forbidden (mismatchedPairs d c₁ c₂) ↔
+    ∀ p, c₁ (t p) = c₂ (t (p + d)) := by
+  constructor
+  · intro h p
+    by_contra hne
+    let P := FullShift.Pattern.fromConfig (FullShift.shift p t) {0, d}
+    have hs : P.support = {0, d} := rfl
+    have hconfig (q : ℤ × ℤ) (hq : q ∈ ({0, d} : Finset (ℤ × ℤ))) :
+        P.config q = t (p + q) := by
+      simp only [P, FullShift.Pattern.fromConfig, ite_eq_left hq, FullShift.shift_apply]
+    have hP : P ∈ mismatchedPairs d c₁ c₂ := by
+      refine ⟨hs, ?_⟩
+      simpa only [hconfig 0 (by simp), hconfig d (by simp), add_zero] using hne
+    exact h P hP p fun q hq => (hconfig q (hs ▸ hq)).symm
+  · intro h P hP p hocc
+    obtain ⟨hs, hne⟩ := hP
+    have hzero := hocc 0 (by simp [hs])
+    have hd := hocc d (by simp [hs])
+    exact hne (by rw [← hzero, ← hd, add_zero]; exact h p)
+
+/-- **Wang subshift.** With the tile alphabet given any discrete topology, the valid
+tilings form a subshift obtained by forbidding mismatched north and east pairs. If the
+tile set is empty, the subshift is empty. -/
+@[no_expose]
+noncomputable def subshift (T : Finset (WangTile C)) [TopologicalSpace T] [DiscreteTopology T] :
+    FullShift.Subshift T (ℤ × ℤ) := by
+  classical
+  by_cases hT : Nonempty T
+  · letI : Inhabited T := ⟨Classical.choice hT⟩
+    exact FullShift.Subshift.ofForbidden
+      (mismatchedPairs (0, 1) (·.1.north) (·.1.south) ∪
+        mismatchedPairs (1, 0) (·.1.east) (·.1.west))
+  · exact { carrier := ∅, isClosed := isClosed_empty, mapsTo := fun _ _ ht => ht.elim }
+
+/-- **Membership in the Wang subshift.** Avoiding the forbidden north and east pairs is
+ equivalent to validity at every lattice point. -/
+theorem mem_subshift_iff [TopologicalSpace T] [DiscreteTopology T] (t : ℤ × ℤ → T) :
+    t ∈ (subshift T).carrier ↔ IsValid t := by
+  classical
+  have hT : Nonempty T := ⟨t 0⟩
+  rw [subshift, dite_eq_left hT, isValid_iff]
+  let : Inhabited T := ⟨Classical.choice hT⟩
+  let N := mismatchedPairs (0, 1) (fun s : T => s.1.north) (·.1.south)
+  let E := mismatchedPairs (1, 0) (fun s : T => s.1.east) (·.1.west)
+  change t ∈ FullShift.forbidden (N ∪ E) ↔ _
+  rw [← mem_forbidden_mismatchedPairs_iff (0, 1) (·.1.north) (·.1.south) t,
+    ← mem_forbidden_mismatchedPairs_iff (1, 0) (·.1.east) (·.1.west) t]
+  exact ⟨fun h => ⟨fun P hP => h P (Or.inl hP), fun P hP => h P (Or.inr hP)⟩,
+    fun ⟨hn, he⟩ P hP => hP.elim (hn P) (he P)⟩
 
 /-- **Compactness criterion for Wang tilings.** A finite tile set admits a valid
 plane tiling exactly when it admits valid tilings of arbitrarily large squares.
