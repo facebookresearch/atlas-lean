@@ -2,9 +2,9 @@
 
 Instead of postulating that obligations never conflict, one can derive "ought" statements from a background set of imperatives that may well conflict.
 
-Van Fraassen's proposal declares $B$ obligatory when making $B$ true is necessary for satisfying some maximal set of imperatives. Horty showed that this is the same as requiring $B$ to follow from some maximal consistent subset of the imperatives' contents, and that it agrees with standard deontic logic whenever the imperatives can all be satisfied together.
+Van Fraassen's proposal, in Horty's reformulation, declares $B$ obligatory when making $B$ true is necessary for satisfying some maximal set of imperatives. Horty showed that this is the same as requiring $B$ to follow from some maximal consistent subset of the imperatives' contents, and that it agrees with standard deontic logic whenever the imperatives can all be satisfied together. None of these accounts is a normal modal logic: they define consequence from a set of imperatives, not a modal axiom system.
 
-**Setting.** Fix a classical propositional language with valuations $v$ and entailment $\vdash$. Let $I$ be a set of unconditional imperatives $!(B)$, and write $\mathrm{Cons}(I)=\{B : !(B)\in I\}$. The *score* of a valuation is $\mathrm{score}_I(v)=\{!(B)\in I : v\models B\}$.
+**Setting.** Fix a classical propositional language. A *valuation* $v$ assigns truth values to the atoms and is extended to all formulas by the truth tables, with $\bot$ false; a set of formulas is *consistent* if some valuation makes all its members true, and $F\vdash B$ means that every valuation making all members of $F$ true makes $B$ true. Let $I$ be a set of unconditional imperatives $!(B)$, and write $\mathrm{Cons}(I)=\{B : !(B)\in I\}$. The *score* of a valuation is $\mathrm{score}_I(v)=\{!(B)\in I : v\models B\}$.
 
 - *Van Fraassen consequence:* $I\Vdash_F\mathsf{O}(B)$ iff there is a valuation $v_1\models B$ such that no valuation $v_2\models\neg B$ has $\mathrm{score}_I(v_1)\subseteq\mathrm{score}_I(v_2)$.
 - *Conflict account:* $I\Vdash_C\mathsf{O}(B)$ iff $F\vdash B$ for *some* maximal consistent subset $F$ of $\mathrm{Cons}(I)$.
@@ -27,17 +27,17 @@ Here $F$ is a maximal consistent subset of $H$ when $F\subseteq H$, $F$ is consi
 ## Depends on
 
 - [Standard deontic logic](standard-deontic-logic.md)
+- [Truth-table evaluation](../../../propositional-logic/propositional-natural-deduction/eval-bool.md)
+- [Satisfiable sets of propositions](../../../propositional-logic/propositional-natural-deduction/bool-satisfiable.md)
 
 ## Proof depends on
 
 - [Zorn's lemma](../../../../Order/ordered-sets/zorns-lemma.md)
-- [Standard deontic logic](standard-deontic-logic.md)
-
-## Expansion
-
-Part 1 (Horty's Fact 2) extends a consistent subset of Cons(I) to a maximal consistent one; the existing Zorn's lemma page supplies this for arbitrary I (consistency is of finite character by compactness of classical propositional logic, which has no page of its own and should be added). Part 3 (Fact 4) uses the completeness theorem for classical propositional logic and the deduction theorem; a good expansion adds pages for classical propositional compactness and completeness with respect to valuations and lists them here.
+- [Compactness](../../../propositional-logic/propositional-natural-deduction/bool-satisfiable-iff-forall-finset.md)
+- [Completeness for truth tables](../../../propositional-logic/propositional-natural-deduction/derivable-in-cpl-iff.md)
+- [Soundness of modal Hilbert systems for Kripke models](../valid.md)
+- [Axiom D is valid on serial Kripke models](../../kripke-semantics/valid-axiom-d.md)
 
 ## Sources
 
-- J. F. Horty, "Reasoning with moral conflicts", *Noûs* 37(4) (2003), 557–605, doi:[10.1046/j.1468-0068.2003.00452.x](https://doi.org/10.1046/j.1468-0068.2003.00452.x), §2.2 (maximal consistent subsets; the conflict and disjunctive accounts; the twin example; attribution of the conflict account to van Fraassen), §2.3 (noncontradiction, closure under consequence, ought implies can, agglomeration and the extreme example $\{!(A),!(\neg A)\}$), Appendix A.1 (score, van Fraassen consequence, Facts 1 and 2), Appendix A.2 (standard deontic models, $I^{*}$, Facts 3 and 4).
-- B. C. van Fraassen, "Values and the heart's command", *The Journal of Philosophy* 70(1) (1973), 5–19, doi:[10.2307/2024762](https://doi.org/10.2307/2024762), as reformulated in Horty's Appendix A.1.
+- J. F. Horty, "Reasoning with moral conflicts", *Noûs* 37(4) (2003), 557–605, doi:[10.1046/j.1468-0068.2003.00452.x](https://doi.org/10.1046/j.1468-0068.2003.00452.x); published version posted on the author's publications page: [source text](http://www.horty.umiacs.io/articles/2001-rmc-pub.pdf), §2.2 (maximal consistent subsets; the conflict and disjunctive accounts; the twin example; attribution of the conflict account to van Fraassen 1973), §2.3 (noncontradiction, closure under consequence, ought implies can, agglomeration and the extreme example $\{!(A),!(\neg A)\}$), Appendix A.1 (score, van Fraassen consequence, Facts 1 and 2 with proofs), Appendix A.2 (standard deontic models, $I^{*}$, Facts 3 and 4 with proofs).

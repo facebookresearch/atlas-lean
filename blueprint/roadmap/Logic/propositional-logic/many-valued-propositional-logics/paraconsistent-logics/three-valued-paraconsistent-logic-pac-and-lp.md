@@ -12,7 +12,7 @@ The logic Pac gives the positive connectives their classical behaviour and lets 
 
 $\Gamma\models_{\mathrm{Pac}}A$ iff every valuation giving every member of $\Gamma$ a designated value gives $A$ a designated value. **LP** is the fragment of Pac in $\neg,\wedge,\vee$.
 
-**Properties of Pac.**
+**Properties of Pac.** Recall that a logic is *finitely trivializable* if some finite theory entails every formula, and that a *bottom particle* is a formula from which every formula follows.
 
 - Pac is not explosive, hence paraconsistent: for no $A$ does $A,\neg A\models_{\mathrm{Pac}}B$ hold for all $B$ (take the value $\tfrac12$ throughout).
 - Its matrices validate all of positive classical logic.
@@ -32,4 +32,4 @@ None.
 
 ## Sources
 
-- W. A. Carnielli and J. Marcos, "A taxonomy of C-systems", in W. A. Carnielli, M. E. Coniglio and I. M. L. D'Ottaviano (eds.), *Paraconsistency: The Logical Way to the Inconsistent* (Proceedings of the World Congress held in São Paulo), Marcel Dekker, 2002, doi:[10.1201/9780203910139-3](https://doi.org/10.1201/9780203910139-3); authors' copy [source text](https://www.math.tecnico.ulisboa.pt/~jmarcos/Thesis/10.pdf), §2.4 (matrices of Pac with designated values 1 and ½; Pac is non-explosive, validates positive classical logic, defines no classical negation, has no bottom particle and is not finitely trivializable; footnote 9: Priest's LP is the implicationless fragment of Pac; J3 with strong negation, ∇ and the consistency connective ◦, renamed LFI1; J3 and LFI1 are LFIs), §3.3 (Theorem 3.19: disjunctive syllogism fails in any paraconsistent extension of positive classical or intuitionistic logic).
+- W. A. Carnielli and J. Marcos, "A taxonomy of C-systems", in W. A. Carnielli, M. E. Coniglio and I. M. L. D'Ottaviano (eds.), *Paraconsistency: The Logical Way to the Inconsistent* (Proceedings of the World Congress held in São Paulo), Marcel Dekker, 2002, doi:[10.1201/9780203910139-3](https://doi.org/10.1201/9780203910139-3); authors' copy [source text](https://www.math.tecnico.ulisboa.pt/~jmarcos/Thesis/10.pdf), §2.3 (finitely trivializable logics D7; bottom particles D8), §2.4 (matrices of Pac with designated values 1 and ½; Pac is non-explosive, validates positive classical logic, defines no classical negation, has no bottom particle and is not finitely trivializable; footnote 9: Priest's LP is the implicationless fragment of Pac; J3 with strong negation, ∇ and the consistency connective ◦, renamed LFI1; J3 and LFI1 are LFIs and conservatively extend Pac), §3.3 (Theorem 3.19: disjunctive syllogism fails in any paraconsistent extension of positive classical or intuitionistic logic).
