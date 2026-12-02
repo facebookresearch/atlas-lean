@@ -631,9 +631,10 @@ theorem kaplanMeierProcess_div_sub_one (N Y : ℕ → Ω → ℝ) {α : ℕ → 
     field_simp
     ring
 
-/-- **Gill's Kaplan–Meier martingale.** In Aalen's model with deterministic cumulative hazard `α`
-(no increment equal to `1`), a predictable at-risk process with values in `{0} ∪ [1, ∞)`, and
-deaths `0 ≤ ΔN ≤ Y`, the process `Ŝ/S - 1 - ∫ Ŝ₋ / S · 1{Y = 0} dα` is a martingale. -/
+/-- **Gill's Kaplan–Meier martingale.** For a finite measure `μ`, in Aalen's model with
+deterministic cumulative hazard `α` (no increment equal to `1`), with `N` strongly adapted to `ℱ`,
+a predictable at-risk process with values in `{0} ∪ [1, ∞)`, and deaths `0 ≤ ΔN ≤ Y`, the process
+`Ŝ/S - 1 - ∫ Ŝ₋ / S · 1{Y = 0} dα` is a martingale. -/
 theorem martingale_kaplanMeierProcess [IsFiniteMeasure μ] {N Y : ℕ → Ω → ℝ} {α : ℕ → ℝ}
     (hM : Martingale (fun n ω => N n ω - aalenCompensator Y α n ω) ℱ μ)
     (hN : StronglyAdapted ℱ N) (hY : IsStronglyPredictable ℱ Y)

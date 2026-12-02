@@ -4,6 +4,7 @@ Continuation and zeros of ζ, zero-free regions, moments and subconvexity, RH cr
 
 - [De Bruijn–Newman constant](de-bruijn-newman-constant/README.md)
 - [Euler's evaluations of odd zeta and Dirichlet beta series](euler-s-evaluations-of-odd-zeta-and-dirichlet-be/README.md)
+- [Irrationality and transcendence of zeta values](irrationality-of-zeta-values/README.md)
 - [Moments and subconvexity of the zeta function](moments-and-subconvexity-of-the-zeta-function/README.md)
 - [Paperfolding series for odd zeta values](paperfolding-series-for-odd-zeta-values/README.md)
 - [Riemann xi function](riemann-xi-function/README.md)
