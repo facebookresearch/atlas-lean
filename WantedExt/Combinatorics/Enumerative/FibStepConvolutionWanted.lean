@@ -56,6 +56,7 @@ public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumSumFibSt
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumFibStepMulAdd
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumJacobsthalMulTrib
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumNegOnePowSubEven
+public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionFibStepGFMixedTriple
 
 set_option autoImplicit false
 
@@ -261,24 +262,6 @@ theorem_wanted two_mul_compProdSum_pell_fib_trib (n : ℕ) :
       (MetaMathlibExt.pellNumber (n + 1) : ℤ) - fibStep 3 (n + 3) -
         fibStep 3 (n + 2) + 2 * fibStep 2 (n + 2)
 
-/-- **Generating-function form of the triple convolution with two consecutive step sequences.**
-For a natural number $s$ let $F^{(s)}(X) = \sum_{n \ge 0} F^{(s)}_n X^n$ be the ordinary
-generating function, with rational coefficients, of the Fibonacci $s$-step numbers
-$F^{(s)}_n$. For all natural numbers $m \ge 1$ and $p \ge 1$, the formal power series over
-$\mathbb{Q}$ satisfy
-$$
-X^m F^{(m)}(X) F^{(m+1)}(X) F^{(p)}(X) = F^{(p)}(X) F^{(m+1)}(X) - F^{(p)}(X) F^{(m)}(X).
-$$
-
-Source: Robert Frontczak and Karol Gryszka, "General
-Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Theorem 25. -/
-theorem_wanted fibStepGF_mixed_triple (m p : ℕ) (hm : 1 ≤ m)
-    (hp : 1 ≤ p) :
-    PowerSeries.X ^ m * fibStepGF m * fibStepGF (m + 1) *
-        fibStepGF p =
-      fibStepGF p * fibStepGF (m + 1) - fibStepGF p * fibStepGF m
-
 /-- **Triple convolution of two consecutive Fibonacci step sequences with a third.** Write
 $F^{(s)}_k$ for the Fibonacci $s$-step numbers, and write $\sum_{K(3,N)}$ for a sum over all
 $(k_1, k_2, k_3) \in \mathbb{N}^3$ with $k_1 + k_2 + k_3 = N$. For all natural numbers $m \ge 1$,
@@ -380,24 +363,6 @@ theorem_wanted two_mul_compProdSum_fib_trib_penta (n : ℕ)
       fibStep 5 n - fibStep 5 (n - 1) + fibStep 5 (n - 2) -
         fibStep 3 n - fibStep 3 (n - 2) + fibStep 2 (n - 1)
 
-/-- **Four-fold convolution of the Fibonacci, tribonacci, tetranacci and pentanacci numbers.**
-Write $F_n$, $T_n$, $Q_n$ and $P_n$ for the Fibonacci $m$-step numbers $F^{(m)}_n$ with
-$m = 2, 3, 4, 5$ respectively. For every integer $n \ge 5$,
-$2 \sum F_{k_1} T_{k_2} Q_{k_3} P_{k_4} = P_{n+4} - P_{n+3} + P_{n+2} + T_{n+3} + T_{n+1} -
-F_n - 2Q_{n+3} - 2Q_{n+1}$, where the sum runs over all $4$-tuples $(k_1, k_2, k_3, k_4)$ of
-nonnegative integers with $k_1 + k_2 + k_3 + k_4 = n - 5$.
-
-The source prints this identity with a factor $1/2$; it is stated here multiplied by $2$.
-
-Source: Robert Frontczak and Karol Gryszka, "General
-Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Theorem 32. -/
-theorem_wanted two_mul_compProdSum_four (n : ℕ) (hn : 5 ≤ n) :
-    2 * compProdSum (fun i k => ![fibStep 2, fibStep 3,
-        fibStep 4, fibStep 5] i k) (n - 5) =
-      fibStep 5 (n + 4) - fibStep 5 (n + 3) + fibStep 5 (n + 2) +
-        fibStep 3 (n + 3) + fibStep 3 (n + 1) - fibStep 2 n -
-        2 * fibStep 4 (n + 3) - 2 * fibStep 4 (n + 1)
 
 /-- **Convolution of four consecutive Fibonacci step sequences.** Write $F^{(s)}_k$ for the
 Fibonacci $s$-step numbers, and write $\sum_{K(4,N)}$ for a sum over all
