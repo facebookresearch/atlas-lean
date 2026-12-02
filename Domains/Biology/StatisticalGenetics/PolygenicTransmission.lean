@@ -175,7 +175,7 @@ theorem variance_offspringScore {Q : Measure Ω} {M : ℕ}
     Var[fun ω => polygenicScore β (fun j => (Tm ω j, Tf ω j)); Q] =
       1 / 4 * ∑ j, β j ^ 2 * ((if alleleCount (x j) = 1 then 1 else 0) +
         (if alleleCount (y j) = 1 then 1 else 0)) := by
-  set w : Fin M ⊕ Fin M → ℝ := Sum.elim β β with hw
+  set w : Fin M ⊕ Fin M → ℝ := Sum.elim β β
   set X : Fin M ⊕ Fin M → Ω → ℝ :=
     fun k ω => w k * ((Sum.elim (Tm ω) (Tf ω) k).toNat : ℝ) with hX_def
   have hsum : (fun ω => polygenicScore β (fun j => (Tm ω j, Tf ω j))) = ∑ k, X k := by
