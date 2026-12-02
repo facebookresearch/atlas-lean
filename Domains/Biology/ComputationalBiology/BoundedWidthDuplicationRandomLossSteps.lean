@@ -375,6 +375,187 @@ theorem exists_widthObtainable_le {K n : ℕ} (hK : 2 ≤ K) (σ : Equiv.Perm (F
   exists_reach_blocks (by omega) (by omega) n (List.finRange n) (List.ofFn σ) (by simp)
     (List.nodup_finRange n) (ofFn_perm_finRange σ)
 
+/-! ### The least number of steps -/
+
+-- The least number of steps of width at most `K` that give `σ` from the identity.
+noncomputable def widthDistance (K : ℕ∞) {n : ℕ} (σ : Equiv.Perm (Fin n)) : ℕ :=
+  sInf {k | WidthObtainable K n k (List.ofFn σ)}
+
+theorem isLeast_widthDistance {K n : ℕ} (hK : 2 ≤ K) (σ : Equiv.Perm (Fin n)) :
+    IsLeast {k | WidthObtainable K n k (List.ofFn σ)} (widthDistance K σ) := by
+  obtain ⟨k, -, hk⟩ := exists_widthObtainable_le hK σ
+  exact ⟨Nat.sInf_mem ⟨k, hk⟩, fun j hj => Nat.sInf_le hj⟩
+
+theorem widthObtainable_widthDistance {K n : ℕ} (hK : 2 ≤ K) (σ : Equiv.Perm (Fin n)) :
+    WidthObtainable K n (widthDistance K σ) (List.ofFn σ) :=
+  (isLeast_widthDistance hK σ).1
+
+-- On average over the permutations of `Fin n`, at least `n (n - 1) / K ^ 2` steps are needed.
+theorem factorial_mul_le_sum_widthDistance_mul {K n : ℕ} (hK : 2 ≤ K) :
+    n.factorial * (n * (n - 1)) ≤ (∑ σ : Equiv.Perm (Fin n), widthDistance K σ) * K ^ 2 := by
+  rw [← four_mul_sum_permInversionCount, Finset.mul_sum, Finset.sum_mul]
+  exact Finset.sum_le_sum fun σ _ =>
+    four_mul_permInversionCount_le (widthObtainable_widthDistance hK σ)
+
+-- On average over the permutations of `Fin n`, at least `⌈log₂ (n / 2 + 1)⌉ / 2` steps are needed.
+theorem factorial_mul_clog_le_two_mul_sum_widthDistance {K n : ℕ} (hK : 2 ≤ K) :
+    n.factorial * Nat.clog 2 (n / 2 + 1) ≤
+      2 * ∑ σ : Equiv.Perm (Fin n), widthDistance K σ := by
+  set ρ : Equiv.Perm (Fin n) := Fin.revPerm
+  have hsum : ∑ σ : Equiv.Perm (Fin n), widthDistance K (ρ * σ) =
+      ∑ σ : Equiv.Perm (Fin n), widthDistance K σ :=
+    Equiv.sum_comp (Equiv.mulLeft ρ) (fun σ => widthDistance K σ)
+  have hpair : ∀ σ : Equiv.Perm (Fin n),
+      Nat.clog 2 (n / 2 + 1) ≤ widthDistance K σ + widthDistance K (ρ * σ) := by
+    intro σ
+    have hd : permDescents σ + permDescents (ρ * σ) = n - 1 :=
+      permDescents_add_permDescents_revPerm_mul σ
+    have h1 := clog_le_of_widthObtainable (widthObtainable_widthDistance hK σ)
+    have h2 := clog_le_of_widthObtainable (widthObtainable_widthDistance hK (ρ * σ))
+    rcases le_total (permDescents (ρ * σ)) (permDescents σ) with h | h
+    · have := Nat.clog_mono_right 2 (show n / 2 + 1 ≤ permDescents σ + 1 by omega)
+      omega
+    · have := Nat.clog_mono_right 2 (show n / 2 + 1 ≤ permDescents (ρ * σ) + 1 by omega)
+      omega
+  calc n.factorial * Nat.clog 2 (n / 2 + 1)
+      = ∑ _σ : Equiv.Perm (Fin n), Nat.clog 2 (n / 2 + 1) := by
+        rw [Finset.sum_const, Finset.card_univ, Fintype.card_perm, Fintype.card_fin, smul_eq_mul]
+    _ ≤ ∑ σ : Equiv.Perm (Fin n), (widthDistance K σ + widthDistance K (ρ * σ)) :=
+        Finset.sum_le_sum fun σ _ => hpair σ
+    _ = 2 * ∑ σ : Equiv.Perm (Fin n), widthDistance K σ := by
+        rw [Finset.sum_add_distrib, hsum]
+        ring
+
+/-! ### Real bounds -/
+
+theorem half_le_log_two : (1 : ℝ) / 2 ≤ Real.log 2 := by
+  have := Real.one_sub_inv_le_log_of_pos (x := 2) (by norm_num)
+  norm_num at this ⊢
+  linarith
+
+theorem log_two_le_one : Real.log 2 ≤ 1 := by
+  have := Real.log_le_sub_one_of_pos (x := 2) (by norm_num)
+  norm_num at this ⊢
+  linarith
+
+theorem log_le_clog_mul_log_two {m : ℕ} (hm : 1 ≤ m) :
+    Real.log m ≤ Nat.clog 2 m * Real.log 2 := by
+  rw [← Real.log_pow]
+  exact Real.log_le_log (by exact_mod_cast hm) (by exact_mod_cast Nat.le_pow_clog (by decide) m)
+
+theorem clog_mul_log_two_le {m : ℕ} (hm : 1 ≤ m) :
+    (Nat.clog 2 m : ℝ) * Real.log 2 ≤ Real.log m + Real.log 2 := by
+  have hl2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  rcases Nat.eq_or_lt_of_le hm with rfl | hm2
+  · simp [hl2.le]
+  · have hc : 1 ≤ Nat.clog 2 m := Nat.clog_pos (by decide) hm2
+    have h := Nat.pow_pred_clog_lt_self 2 hm2
+    have h' : Real.log ((2 : ℝ) ^ (Nat.clog 2 m).pred) < Real.log m :=
+      Real.log_lt_log (by positivity) (by exact_mod_cast h)
+    rw [Real.log_pow, Nat.pred_eq_sub_one, Nat.cast_sub hc, Nat.cast_one] at h'
+    nlinarith
+
+-- The average lower bound, with explicit constants: for `n ≥ 2` and `K ≥ 2`, the permutations of
+-- `Fin n` need on average at least `(log n + n ^ 2 / K ^ 2) / 8` steps of width at most `K`.
+theorem le_average_widthDistance {K n : ℕ} (hK : 2 ≤ K) (hn : 2 ≤ n) :
+    (Real.log n + (n : ℝ) ^ 2 / (K : ℝ) ^ 2) / 8 ≤
+      (∑ σ : Equiv.Perm (Fin n), (widthDistance K σ : ℝ)) / n.factorial := by
+  have hf : (0 : ℝ) < n.factorial := by exact_mod_cast Nat.factorial_pos n
+  have hK' : (0 : ℝ) < K := by exact_mod_cast (show 0 < K by omega)
+  set A := (∑ σ : Equiv.Perm (Fin n), (widthDistance K σ : ℝ)) / n.factorial with hA
+  have hsum : ∑ σ : Equiv.Perm (Fin n), (widthDistance K σ : ℝ) = A * n.factorial := by
+    rw [hA, div_mul_cancel₀ _ hf.ne']
+  -- the inversion bound
+  have h1 : (n : ℝ) ^ 2 / (2 * (K : ℝ) ^ 2) ≤ A := by
+    have := factorial_mul_le_sum_widthDistance_mul (n := n) hK
+    have e : ((n * (n - 1) : ℕ) : ℝ) = (n : ℝ) * ((n : ℝ) - 1) := by
+      rw [Nat.cast_mul, Nat.cast_sub (by omega), Nat.cast_one]
+    have hc : ((n.factorial * (n * (n - 1)) : ℕ) : ℝ) ≤
+        (((∑ σ : Equiv.Perm (Fin n), widthDistance K σ) * K ^ 2 : ℕ) : ℝ) := by
+      exact_mod_cast this
+    rw [Nat.cast_mul, e, Nat.cast_mul, Nat.cast_sum, Nat.cast_pow, hsum] at hc
+    have h' : (n.factorial : ℝ) * ((n : ℝ) * ((n : ℝ) - 1)) ≤ A * n.factorial * (K : ℝ) ^ 2 := hc
+    have hn2 : (n : ℝ) ^ 2 / 2 ≤ (n : ℝ) * ((n : ℝ) - 1) := by
+      have : (2 : ℝ) ≤ n := by exact_mod_cast hn
+      nlinarith
+    rw [div_le_iff₀ (by positivity)]
+    have h'' : (n : ℝ) * ((n : ℝ) - 1) ≤ A * (K : ℝ) ^ 2 := by
+      have := h'
+      rw [mul_assoc, mul_comm A, mul_assoc] at this
+      exact le_of_mul_le_mul_left (by linarith) hf
+    nlinarith
+  -- the descent bound
+  have h2 : Real.log n / 4 ≤ A := by
+    have := factorial_mul_clog_le_two_mul_sum_widthDistance (n := n) hK
+    have h' : (n.factorial : ℝ) * Nat.clog 2 (n / 2 + 1) ≤ 2 * (A * n.factorial) := by
+      rw [← hsum]
+      exact_mod_cast this
+    have hc : (Nat.clog 2 (n / 2 + 1) : ℝ) ≤ 2 * A := by
+      have : (n.factorial : ℝ) * Nat.clog 2 (n / 2 + 1) ≤ (n.factorial : ℝ) * (2 * A) := by
+        linarith
+      exact le_of_mul_le_mul_left this hf
+    have hlog : Real.log n ≤ 2 * Real.log ((n / 2 + 1 : ℕ) : ℝ) := by
+      have : n ≤ (n / 2 + 1) ^ 2 := by nlinarith [Nat.div_add_mod n 2, Nat.mod_lt n two_pos]
+      calc Real.log n ≤ Real.log (((n / 2 + 1 : ℕ) : ℝ) ^ 2) :=
+            Real.log_le_log (by exact_mod_cast (show 0 < n by omega)) (by exact_mod_cast this)
+        _ = 2 * Real.log ((n / 2 + 1 : ℕ) : ℝ) := by rw [Real.log_pow]; norm_num
+    have hl := log_le_clog_mul_log_two (m := n / 2 + 1) (by omega)
+    have hl2 := log_two_le_one
+    have hpos : 0 ≤ Real.log ((n / 2 + 1 : ℕ) : ℝ) := Real.log_nonneg (by exact_mod_cast (by omega))
+    have hc0 : (0 : ℝ) ≤ Nat.clog 2 (n / 2 + 1) := Nat.cast_nonneg _
+    nlinarith
+  have hA0 : 0 ≤ (n : ℝ) ^ 2 / (K : ℝ) ^ 2 := by positivity
+  have e : (n : ℝ) ^ 2 / (2 * (K : ℝ) ^ 2) = (n : ℝ) ^ 2 / (K : ℝ) ^ 2 / 2 := by
+    field_simp
+  rw [e] at h1
+  linarith
+
+-- The upper bound, with explicit constants: for `2 ≤ K ≤ n`, every permutation of `Fin n` is
+-- obtainable in at most `16 ((n / K) log K + n ^ 2 / K ^ 2)` steps of width at most `K`.
+theorem exists_widthObtainable_le_real {K n : ℕ} (hK : 2 ≤ K) (hKn : K ≤ n)
+    (σ : Equiv.Perm (Fin n)) :
+    ∃ k : ℕ, (k : ℝ) ≤ 16 * ((n : ℝ) / K * Real.log K + (n : ℝ) ^ 2 / (K : ℝ) ^ 2) ∧
+      WidthObtainable K n k (List.ofFn σ) := by
+  obtain ⟨k, hk, ho⟩ := exists_widthObtainable_le hK σ
+  refine ⟨k, ?_, ho⟩
+  set m := K / 2 with hm
+  have hm1 : 1 ≤ m := by omega
+  have h3m : K ≤ 3 * m := by omega
+  have hKr : (2 : ℝ) ≤ K := by exact_mod_cast hK
+  have hKpos : (0 : ℝ) < K := by linarith
+  have hnK : (K : ℝ) ≤ n := by exact_mod_cast hKn
+  set x := (n : ℝ) / K with hx
+  have hx1 : 1 ≤ x := by rw [hx, le_div_iff₀ hKpos]; linarith
+  -- the number of blocks
+  have hq : ((n / m + 1 : ℕ) : ℝ) ≤ 4 * x := by
+    have h1 : ((n / m : ℕ) : ℝ) ≤ (n : ℝ) / m := Nat.cast_div_le
+    have h2 : (n : ℝ) / m ≤ 3 * x := by
+      rw [hx, div_le_iff₀ (by exact_mod_cast (show 0 < m by omega)), mul_comm 3, mul_assoc,
+        div_mul_eq_mul_div, le_div_iff₀ hKpos]
+      have : (K : ℝ) ≤ 3 * m := by exact_mod_cast h3m
+      nlinarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)]
+    push_cast
+    linarith
+  -- the steps inside a block
+  have hc : (Nat.clog 2 m : ℝ) ≤ 4 * Real.log K := by
+    have h1 := clog_mul_log_two_le hm1
+    have h2 : Real.log m ≤ Real.log K :=
+      Real.log_le_log (by exact_mod_cast hm1) (by exact_mod_cast (show m ≤ K by omega))
+    have h3 := half_le_log_two
+    have h4 : Real.log 2 ≤ Real.log K := Real.log_le_log (by norm_num) hKr
+    have hc0 : (0 : ℝ) ≤ Nat.clog 2 m := Nat.cast_nonneg _
+    nlinarith
+  have hlogK : 0 ≤ Real.log K := Real.log_nonneg (by linarith)
+  have hkR : (k : ℝ) ≤ ((n / m + 1 : ℕ) : ℝ) * ((n / m + 1 : ℕ) + Nat.clog 2 m : ℝ) := by
+    exact_mod_cast hk
+  have hsq : (n : ℝ) ^ 2 / (K : ℝ) ^ 2 = x ^ 2 := by rw [hx, div_pow]
+  rw [hsq]
+  have hq0 : (0 : ℝ) ≤ ((n / m + 1 : ℕ) : ℝ) := Nat.cast_nonneg _
+  calc (k : ℝ) ≤ ((n / m + 1 : ℕ) : ℝ) * ((n / m + 1 : ℕ) + Nat.clog 2 m : ℝ) := hkR
+    _ ≤ (4 * x) * (4 * x + 4 * Real.log K) := by
+        apply mul_le_mul hq (by linarith) (by positivity) (by linarith)
+    _ = 16 * (x * Real.log K + x ^ 2) := by ring
+
 end Steps
 
 end Domains.Biology.ComputationalBiology.BoundedWidthDuplicationRandomLoss
