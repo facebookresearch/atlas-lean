@@ -26,7 +26,4 @@ example : ∑ n ∈ Finset.range 1,
     (2 / Real.sqrt 5) ^ n * (Nat.choose 0 n : ℝ) * genLucasCoeff n = 2 * Real.sqrt 5 := by
   simpa using sum_genLucasCoeff_weighted 0
 
-#print axioms sum_genLucasCoeff_weighted
-#print axioms sum_genocchi_lucas_add
-
 end MathlibExt.NumberTheory.FiniteSumsFibLucasWanted

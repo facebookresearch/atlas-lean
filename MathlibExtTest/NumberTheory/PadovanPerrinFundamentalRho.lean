@@ -29,7 +29,3 @@ example : padovanPerrinFundamental (1 : ℤ) 1 1 2 3 11 = 5 := by
 -- The general statement includes zero coefficients and arbitrary commutative rings.
 example : padovanPerrinFundamental (1 : ℤ) 0 1 2 2 0 = padovanPerrinRho 1 0 1 2 2 := by
   simpa using (kPadovanPerrinFundamental_eq_rho (0 : ℤ) 0).2
-
-#print axioms padovanPerrinFundamental_last_eq_rho
-#print axioms padovanPerrinFundamental_eq_rho
-#print axioms kPadovanPerrinFundamental_eq_rho

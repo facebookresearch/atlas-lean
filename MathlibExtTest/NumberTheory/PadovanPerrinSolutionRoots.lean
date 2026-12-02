@@ -20,5 +20,3 @@ example (v : ℕ → ℂ) (hv : (padovanPerrinRecurrence 1 2 2 3).IsSolution v) 
           x ^ (4 - m) / (derivative (X ^ 5 - X ^ 2 - C (2 : ℂ))).eval x).sum := by
   simpa using padovanPerrin_eq_sum_roots 1 2 2 3 (by decide) (by decide) (by decide)
     (by decide) v (by simpa using hv) 5 (by decide)
-
-#print axioms padovanPerrin_eq_sum_roots

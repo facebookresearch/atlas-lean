@@ -21,12 +21,11 @@ MathlibExt's `lucasNumber`, `Bₙ` is Mathlib's `bernoulli`,
 `Gₙ` is MathlibExt's `genocchiNumber`, and the Euler
 (secant) numbers `Eₙ` (exponential generating function
 `2/(eᵗ + e⁻ᵗ)`) are `eulerSecNumber`, wrapping MathlibExt's
-`chapter5EulerEven`. Several printed statements are false
-as printed; each is stated below in a corrected form verified
-by exact symbolic evaluation in `ℚ(√5)`, with the correction
-documented at the declaration, except Theorem 11, whose
-corrected form is proved in
-`MathlibExt.NumberTheory.FiniteSumsFibLucasAddFibBetaPowEqSumGenLucasCoeff`:
+`chapter5EulerEven`. The imports below re-export the proved results.
+The source audit checked corrections by exact symbolic evaluation in `ℚ(√5)`.
+The corresponding library declarations describe the corrections, including
+the proof of Theorem 11 in
+`MathlibExt.NumberTheory.FiniteSumsFibLucasAddFibBetaPowEqSumGenLucasCoeff`.
 
 * Corollary 2's factor `β⁻ⁿ` gives the sum `2ᵐ`, not `0`;
   the `x = -β` specialization of Theorem 1 has `(-β)^{m-n}`.
@@ -45,8 +44,7 @@ corrected form is proved in
 * Theorem 20's factors `L_{n-jᵢ+1}/(n-jᵢ+1)` are also wrong;
   the corrected form convolves `genLucasCoeff`.
 * Theorem 23 is ill-formed as printed (the summation index
-  `n` collides with the free `n` of the left side) and is
-  not stated; see the source-audit ledger.
+  `n` collides with the free `n` of the left side). See the source-audit ledger.
 -/
 module
 

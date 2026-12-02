@@ -18,7 +18,7 @@ import Mathlib.Tactic.Ring
 
 Evaluate the established Hankel/companion-matrix shift at its first entry and separate its
 three row ranges. Source: Kuhapatanakul and Ruankong, *On Generalized Leonardo p-Numbers*,
-Journal of Integer Sequences27 (2024), Article24.4.6, Corollary11.
+Journal of Integer Sequences 27 (2024), Article 24.4.6, Corollary 11.
 -/
 
 @[expose] public section

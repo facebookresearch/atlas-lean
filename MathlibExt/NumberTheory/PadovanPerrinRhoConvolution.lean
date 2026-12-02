@@ -17,7 +17,7 @@ import Mathlib.Tactic.Ring
 
 Multiplying generating series by 1-k₁Xˢ-k₂Xˢ⁺ᵖ isolates the initial data. The rho series
 is Xˢ⁺ᵖ divided by this unit, yielding the original finite convolution over any commutative ring.
-Source: Spreafico, Rachidi and Catarino, INTEGERS24 (2024), ArticleA49, Theorem3.
+Source: Spreafico, Rachidi and Catarino, INTEGERS 24 (2024), Article A49, Theorem 3.
 -/
 
 @[expose] public section
