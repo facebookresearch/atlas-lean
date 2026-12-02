@@ -17,6 +17,7 @@ Definition 1, Theorem 6 and Corollary 1 (reduction from PARTITION).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.Partition
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -50,11 +51,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from PARTITION (`MetaMathlibExt.Complexity.NPComplete.Partition.partitionDec`).
 -/
 
 /-- An instance: the nonmanipulators' votes `S` (each a ranking of the candidates `0, 1, 2`,
@@ -104,12 +103,17 @@ noncomputable def coalitionalManipulationBordaDec :
   | some i => decide (WellFormed i ∧ CoalitionalManipulationBordaFeasible i)
   | none => false
 
-/-- **CONSTRUCTIVE COALITIONAL WEIGHTED MANIPULATION for Borda with three candidates is
-NP-complete.** Source: Conitzer, Sandholm and Lang (2007), Corollary 1. -/
-public theorem_wanted coalitionalManipulationBorda_npComplete :
-    coalitionalManipulationBordaDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L coalitionalManipulationBordaDec
+/-- **CONSTRUCTIVE COALITIONAL WEIGHTED MANIPULATION for Borda with three candidates belongs to
+NP.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted coalitionalManipulationBorda_mem_NP :
+    coalitionalManipulationBordaDec ∈ Cslib.Complexity.NP
+
+/-- **PARTITION reduces to CONSTRUCTIVE COALITIONAL WEIGHTED MANIPULATION for Borda with three
+candidates.** The reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Conitzer, Sandholm and Lang (2007), Corollary 1. -/
+public theorem_wanted partitionDec_polyManyOneRed_coalitionalManipulationBorda :
+    Cslib.Complexity.PolyManyOneRed
+      MetaMathlibExt.Complexity.NPComplete.Partition.partitionDec coalitionalManipulationBordaDec
 
 end MetaMathlibExt.Complexity.NPComplete.CoalitionalManipulationBorda

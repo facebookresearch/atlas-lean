@@ -8,4 +8,4 @@ for all $x \in X$.
 
 ## Sources
 
-- Alexander Borisov, *Locally Integer Polynomial Functions*, INTEGERS 25 (2025), Article A41, Definitions 1 and 2.
+- Alexander Borisov, *Locally Integer Polynomial Functions*, INTEGERS 25 (2025), Article A41, Definition 1 and Lemma 1 (both stated there for infinite $U$).

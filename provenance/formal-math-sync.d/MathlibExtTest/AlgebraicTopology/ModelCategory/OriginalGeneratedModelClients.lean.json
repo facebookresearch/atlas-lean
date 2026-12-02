@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExtTest/AlgebraicTopology/ModelCategory/OriginalGeneratedModelClients.lean",
+      "disposition": "diverged",
+      "published_sha256": "931834ac292cebd40b5c440e6147a4c77834cdabab046684c45db3e47dbd9032",
+      "upstream_sha256": "931834ac292cebd40b5c440e6147a4c77834cdabab046684c45db3e47dbd9032",
+      "upstream_commit": "290ce6981c6a215c5892666d549a63ed130bd178",
+      "rationale": "Retain the reviewed SDK36 model-generation client from the verified origin snapshot while adopting the current Main provenance pin. Preserve its source bytes, copyright notice and recorded origin hash.",
+      "backport": "pending"
+    }
+  ]
+}
