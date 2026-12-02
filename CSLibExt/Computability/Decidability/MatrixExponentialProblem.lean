@@ -55,12 +55,19 @@ def RealAlgebraicCode.Denotes (c : RealAlgebraicCode) (x : ℝ) : Prop :=
   IsIntegral ℚ x ∧ c.polynomial = minpoly ℚ x ∧ x ∈ Ioo (c.lower : ℝ) c.upper ∧
     ∀ y ∈ Ioo (c.lower : ℝ) c.upper, aeval y c.polynomial = 0 → y = x
 
-/-- **A root in an isolating interval is the denoted number.** Any real root in a code's
-open interval equals the real number denoted by that code. -/
-theorem RealAlgebraicCode.Denotes.eq_of_root {c : RealAlgebraicCode} {x y : ℝ}
+private theorem RealAlgebraicCode.Denotes.eq_of_root {c : RealAlgebraicCode} {x y : ℝ}
     (hx : c.Denotes x) (hy : y ∈ Ioo (c.lower : ℝ) c.upper) (hroot : aeval y c.polynomial = 0) :
     y = x :=
   hx.2.2.2 y hy hroot
+
+/-- **Two distinct roots invalidate a code.** If the open interval contains two distinct real
+roots of the candidate polynomial, the code cannot denote any real number. -/
+theorem RealAlgebraicCode.not_denotes_of_two_roots {c : RealAlgebraicCode} {x y z : ℝ}
+    (hy : y ∈ Ioo (c.lower : ℝ) c.upper) (hz : z ∈ Ioo (c.lower : ℝ) c.upper)
+    (hroot_y : aeval y c.polynomial = 0) (hroot_z : aeval z c.polynomial = 0) (hne : y ≠ z) :
+    ¬c.Denotes x := by
+  intro hx
+  exact hne ((hx.eq_of_root hy hroot_y).trans (hx.eq_of_root hz hroot_z).symm)
 
 /-- **Denotations are unique.** Two reals denoted by the same input code are equal. -/
 theorem RealAlgebraicCode.Denotes.unique {c : RealAlgebraicCode} {x y : ℝ}
