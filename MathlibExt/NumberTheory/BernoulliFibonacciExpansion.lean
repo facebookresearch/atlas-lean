@@ -15,14 +15,16 @@ import Mathlib.Data.Nat.Choose.Cast
 import Mathlib.Tactic.LinearCombination
 
 /-!
-# Derivatives of the Bernoulli–Fibonacci expansion of `(x + β)^m`
+# Bernoulli–Fibonacci expansions
 
 This file defines the constants `sqrt5`, `fibAlpha` and `fibBeta` (`√5`, the golden ratio
 `α = (1 + √5)/2` and its conjugate `β = (1 - √5)/2`) used by the statements from Bensaci,
 Boumahdi and Khaldi, "Finite Sums Involving Fibonacci and Lucas Numbers", *Journal of Integer
-Sequences* 27 (2024), Article 24.7.2, and proves the derivative form of the Bernoulli–Fibonacci
-expansion of `(x + β)^m` from that paper. The docstring of `descFactorial_mul_add_fibBeta_pow`
-records the correction to the printed statement.
+Sequences* 27 (2024), Article 24.7.2. It proves the expansion of `(x + β)^m` for natural `m` and
+real `x` (Theorem 1, `add_fibBeta_pow_eq_sum`), its derivative form for natural `s ≤ m`
+(Corollary 4, `descFactorial_mul_add_fibBeta_pow`), and the `(-2)^n`-weighted double sum equal to
+`(√5)^m` for natural `m` (Corollary 3, `sum_neg_two_pow_bernoulli_fib`). The docstring of
+`descFactorial_mul_add_fibBeta_pow` records the correction to the printed statement.
 
 The three constants are the first declarations of the file, in the order of
 `WantedExt.NumberTheory.FiniteSumsFibLucasWanted` where they were introduced, so that their
