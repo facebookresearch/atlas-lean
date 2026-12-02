@@ -1,0 +1,488 @@
+{
+  "Main": "27a813f2fece3cbeeacc65abe53bb05755d9b7f8",
+  "current_graph_global_consistency": "Root-owned; no new index or global uniqueness claim",
+  "existing_ID_count": 71,
+  "graph_install_payload": false,
+  "named_page_and_navigation_Git_blobs": [
+    {
+      "mode": "100644",
+      "oid": "787cda65217e70296175dac88dcc06edce736294",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/README.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "ba392e8a365def46b7d5c0df4b93071a0a5579d7",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/blowup/README.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "3fc33160b443bd317e1ad04ea2475b3c6ffa2822",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/blowup/column-amplification-eq-i-sup.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "915b6e786597d87265c4608d8a1b2d1fabeb51f7",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/blowup/column-amplification-equiv.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "599cb198c90634871bc680b15d026aa654c682f4",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/blowup/column-amplification.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "b18173f0c798e3ed1366b3a4ceaca7939025c7c7",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/blowup/column-insert.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "0c3132826be65ea783aa535f18ffe6599b2da866",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/blowup/eq-sum-kronecker-single-blocks.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "dcfdfd02127b3647e9a9ab401d1071539a424125",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/blowup/finrank-column-amplification.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "727278eada37db73ac831a45a7830a022708e5da",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/blowup/kronecker-blowup-eq-i-sup.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "2dd30a7ab4ce0416980bfca906a104fe50ac04a5",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/blowup/kronecker-blowup-image-column-amplificat.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "3c1586d08d529ebcee23f835eae0d00be7393d5d",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/blowup/kronecker-blowup-image-kronecker-saturat.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "8ab8df5711758a292cd7b9024eaa4b0611229f27",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/blowup/kronecker-blowup-image.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "68271d75523d78ad35125621d47c922c0aff9d14",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/blowup/kronecker-blowup-shrunk-space-descent.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "e852472d3145188578b6e014235bcbb738cb3b5c",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/blowup/kronecker-blowup.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "a78794946800b0c555e25e5fe8ab00ebf02e1d29",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/blowup/kronecker-saturation-column-amplificatio.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "aba3d789d6123c020965dc29a2f8004d56dda478",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/blowup/kronecker-saturation-eq-column-amplifica.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "ba3839da53a9518ba4ef15589312c930b2ed76d5",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/blowup/kronecker-saturation-eq-self-iff.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "ce384be1abe1a579680f9a80b0559524b0a72cb1",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/blowup/kronecker-saturation.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "9f904b4a66e29da8af9391bd3721798341148aed",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/blowup/kronecker-single-mul-vec.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "2898d297d7d7357333492d7aced7cead5e314fa5",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/blowup/mem-kronecker-blowup-iff.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "f06acea4da1f101278983636a6794483545dc10f",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/blowup/mul-vec-block-column.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "32850b60f2005748fc16e0e23f3e33b3e3e84dee",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/blowup/projected-column-space-column-amplificat.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "99fa90518b4738e1151f97b1c9dcc0761ee8a78e",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/blowup/projected-column-space.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "1f66c7c3f54c66029aa9279c6a3edfc163adf2da",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/blowup/sum-column-insert.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "1f3089b2aa1ddc919e855a88c3d1e6ad4c46f303",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/data-reduction/README.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "d2543c3c571ed30e9273d4299eca7c3c1c660b27",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/data-reduction/coordinate-minor-polynomial.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "c6d644cb98471f2ba4a197981e83be615b8d0e3f",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/data-reduction/minor-grid-reduce-on-success.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "ff68da042ceb46985f3d96e2e524edfbed2848ad",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/data-reduction/minor-grid-reduce-on-trace-length-le.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "dd15ec187b186bc16a4e88a8b1896bf15e7fb799",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/data-reduction/minor-grid-reduce-on.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "ed816fb8ffeb5453268cb80a991ee50a2a5925d9",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/data-reduction/minor-grid-search-success.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "43d4ad7d90626e2557c0544d6bc16ce992f88b81",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/data-reduction/minor-grid-search-trace-length-le.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "a4ad72eed7758ea01d06248c2b0bd5761d2bddfb",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/data-reduction/minor-grid-search.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "2fcf6be6223ff89b87cce149193ef0bdea1662a2",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/data-reduction/reduce-minor-grid-success.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "7606ad9f5df1742ee6f6bd9a6cc197d2c88e3775",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/data-reduction/reduce-minor-grid-with-trace-length-le.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "324a0197002b06739426aa13dd20538b1d85fd4a",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/data-reduction/reduce-minor-grid-with-trace.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "e417203abb442d306a2289d1446e19009d720f67",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/data-reduction/reduce-minor-grid.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "d807b5d9433403d73d73048a7c4db521e74d4501",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/data-reduction/selected-minor.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "dd32d3c7a4601618d67e619f01318d8c6c5bd199",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/exists-wong-shift-rank-increment.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "59839b467b5db7fab1e43e947f499a58a43d778f",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/first-exit/README.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "2eefef8ce8559d62e92e6a6170f1340b1e8d2ed6",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/first-exit/exists-second-wong-blowup-escape-chain.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "56f807c415d6feae752141b032861a55f1925002",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/first-exit/exists-second-wong-limit-escape-chain.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "dbe50f6e828dc7bd1bea0719c51118ecc774ca80",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/first-exit/exists-second-wong-seq-blowup-first-exit.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "fd1b9c336c89d7b7f056c3767f6beafd654c83e4",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/first-exit/exists-second-wong-seq-escape-chain.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "51aab8d20ebb1b4f1f967a90d73fca9784a9d53f",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/first-exit/exists-wong-shift-blowup-escape.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "8d92c7c619391ed5e1444889daf52f91ddcb4763",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/first-exit/second-wong-seq-blowup-finrank-dvd.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "5a1e7c3f336d90dc49bbb484b3578a2fb84fa191",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/first-exit/second-wong-seq-blowup-stable-of-contain.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "3fa8b6ea096ecaed749de7dce081bc904aa3661f",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/first-exit/wong-shift-sum-column-insert.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "954d32fabd0a92b4551a761b5dad0e354964bd9a",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/first-exit/wong-shift-sum.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "bad55ac21823bb934f6c9b82ab9096cb3bbf9cf6",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/first-exit/wong-shift-wrap-iff.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "0da1c3bc0c9467d1abe46cc47eb80c25545e0f11",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/first-exit/wong-shift.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "d90b823a62bfebe63c013f6aab1163147d10030d",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/kronecker-rank/README.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "5e0dd84d165c5ec0a305d2377c1bd6790923ea12",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/kronecker-rank/range-kronecker-one.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "64f8e7309ea6523a7ef44edbc10dfa896bfb6b99",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/kronecker-rank/rank-kronecker-one.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "99fe323548de467aa1824f8e44468487d0c35ecd",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/pencil-rank/README.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "b1d3f9cb9fd844699b5b40ca532ba29a0562309b",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/pencil-rank/exists-rank-lt-add-smul-of-uniform-chain.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "cb4ece77c9abf503962203086f70062406020ce9",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/pencil-rank/nat-degree-det-x-add-c-le-of-last-column.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "7780131c9d271bc5c6109935455bb0f73bd85ea5",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/pencil-rank/pencil-chain-polynomial-eval-spec.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "8398479716d93abe49498775b764b60cb644713b",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/pencil-rank/pencil-chain-polynomial-spec.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "f4e6322b98f92e33f65f580164ae3b1bd76c0d28",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/pencil-rank/pencil-chain-polynomial.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "84518cc9fc6e7654d8286593146a0a7406c766df",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/rank-bounds/README.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "d2e0acfe6045de77caf16af4a3a50d7ead37f2bf",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/rank-bounds/kronecker-blowup-shrunk-space.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "76441473f9bd244a1e1232c50792c6ff193117cb",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/rank-bounds/rank-add-mul-card-le-of-mem-kronecker-bl.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "635239b63f94fa1baa16dab05ea5779f560e9c46",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/rank-bounds/rank-div-card-le-of-mem-kronecker-blowup.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "96ab4884d8e18fdd29a26e664003956e2473c57c",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/rank-bounds/rank-div-card-le-of-second-wong-limit-le.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "0d9f4f10cea689647ea3de751619a77056ce00ba",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/rank-bounds/rank-le-mul-card-of-second-wong-limit-le.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "01e221c0decf95fbd7f6f78b12723fa1897fa7c3",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/wong/README.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "8daeaf2d5f61cfe35f309d1c617739f7dd25ecd0",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/wong/exists-second-wong-seq-eq-succ.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "e3538007b1ace3e5a260b4a77b59424b8da7be67",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/wong/exists-shrunk-space-iff-second-wong-limi.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "373fc740390f5e5bc69b5e807d250dedd965b23d",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/wong/finrank-range-add-le-of-shrunk-space.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "064d0a61390e8a07403e4f4fa32fac4e139e5858",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/wong/finrank-range-le-of-second-wong-limit-le.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "2ea85542b983648c221103c7ef4bf71367103ff3",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/wong/second-wong-limit-deficiency.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "af6914c458d637ea30309adf366e4fe32bc64649",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/wong/second-wong-limit-fixed.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "bd6f9db8e243f8c080cacfec9ac6f305349b902a",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/wong/second-wong-limit.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "636d403a2a0f1eb3b397e9b3357c93a0c637b266",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/wong/second-wong-seq-add-eq-of-eq-succ.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "e61fac34306ab00b6843f4f76fd6c13ab9a1f94c",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/wong/second-wong-seq-eq-bot-of-ker-eq-bot.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "db2977a142783fe7204bee4ff5fb69e524eb7d41",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/wong/second-wong-seq-le-of-le.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "2f2f764352bad4efd7f9ff2af9fdc58371379258",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/wong/second-wong-seq-le-of-prefixed.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "7358734ba4824f57fa3b08b505451f549d928885",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/wong/second-wong-seq-le-succ.md",
+      "type": "blob"
+    },
+    {
+      "mode": "100644",
+      "oid": "2bde1b15ef57ecda3704f96dc0854ca7a4b19296",
+      "path": "blueprint/roadmap/LinearAlgebra/not-yet-classified/wong/second-wong-seq.md",
+      "type": "blob"
+    }
+  ],
+  "nearest_navigation_count": 8,
+  "raw_ID_page_navigation_changes": false,
+  "raw_annotation_rows_file": "EXISTING-71-RAW-ANNOTATION-ROWS.json",
+  "scope": "private custody only; no new blueprint/annotation/wiki payload, no source status flags, no old-scope removal",
+  "selected_page_count": 71,
+  "source_head": "09dfe8aa506c08e5645b0f9ff9e5b432953c97ef"
+}
