@@ -57,16 +57,15 @@ example :
           degenerateHarmonicRank (1 / 2) 2 2 k = 1 / 2 :=
   degenerateHarmonicRank_shifted_exp_weighted_sum (by norm_num) (by norm_num) 1
 
-private theorem choose_two (n : ℕ) : Ring.choose (2 : ℝ) n = ((2 : ℕ).choose n : ℝ) := by
-  simpa using Ring.choose_natCast (R := ℝ) 2 n
-
 private theorem harmonic_one : generalizedDegenerateHarmonic 2 3 1 = 1 / 3 := by
   rw [generalizedDegenerateHarmonic_succ, generalizedDegenerateHarmonic_zero]
   norm_num
 
 private theorem harmonic_two : generalizedDegenerateHarmonic 2 3 2 = 5 / 18 := by
   rw [generalizedDegenerateHarmonic_succ, harmonic_one]
-  norm_num [choose_two, Nat.choose]
+  rw [← Nat.cast_ofNat (R := ℝ) (n := 2)]
+  simp only [Ring.choose_natCast]
+  norm_num [Nat.choose]
 
 -- The first two terms of the alternating diagonal give a negative value at this scale.
 example :
@@ -104,10 +103,14 @@ example :
       generalizedDegenerateHyperharmonic_succ_zero]
     simp only [generalizedDegenerateHyperharmonic_one, zero_add, harmonic_one]
     rw [generalizedDegenerateHarmonic_succ 2 3 2, harmonic_two]
-    norm_num [choose_two, Nat.choose]
+    rw [← Nat.cast_ofNat (R := ℝ) (n := 2)]
+    simp only [Ring.choose_natCast]
+    norm_num [Nat.choose]
   · rw [Finset.sum_Icc_succ_top (show 1 ≤ 3 by decide),
       Finset.sum_Icc_succ_top (show 1 ≤ 2 by decide), Finset.Icc_self]
-    norm_num [choose_two, Nat.choose]
+    rw [← Nat.cast_ofNat (R := ℝ) (n := 2)]
+    simp only [Ring.choose_natCast]
+    norm_num [Nat.choose]
 
 example :
     ∑ k ∈ Finset.Icc 1 3,

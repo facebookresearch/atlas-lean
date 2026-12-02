@@ -32,7 +32,7 @@ Taking a finite difference of the binomial convolution gives the formula of Theo
 
 * Ömer Duran, Neşe Ömür and Sibel Koparal, *Generalized Degenerate Harmonic Numbers and Their
   Applications with Riordan Arrays*, INTEGERS 24 (2024), Article A41, §1 and Theorems 1–6;
-  the binomial formula is Theorem 6 (p. 8), following equation (17).
+  the binomial formula is Theorem 6 (p. 8), whose proof uses equation (17).
   https://math.colgate.edu/~integers/y41/y41.pdf
 -/
 
