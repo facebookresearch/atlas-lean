@@ -17,4 +17,5 @@
 - [Is Pullback Via](is-pullback-via.md)
 - [Is Pullback](is-pullback.md)
 - [Hecke Neighbour](hecke-neighbour.md)
+- [Canonical Polarization Data](canonical-polarization-data/README.md)
 - [QMFormal Module](qmformal-module/README.md)

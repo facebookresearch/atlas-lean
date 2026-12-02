@@ -17,6 +17,7 @@ NP-complete", 10th International Conference on Fun with Algorithms (FUN 2021), L
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -51,11 +52,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: the number of rows `m`, the number of columns `n`, and the list of clues; a
@@ -110,12 +109,17 @@ noncomputable def tatamibariDec :
   | some i => decide (WellFormed i ∧ TatamibariFeasible i)
   | none => false
 
-/-- **TATAMIBARI is NP-complete.** Source: Adler, Bosboom, Demaine, Demaine, Liu and Lynch
-(2020). -/
-public theorem_wanted tatamibari_npComplete :
-    tatamibariDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L tatamibariDec
+/-- **TATAMIBARI belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
+in polynomial time. -/
+public theorem_wanted tatamibari_mem_NP :
+    tatamibariDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to TATAMIBARI.** The reduction is polynomial-time and preserves the decision on
+every bit string.
+
+For the underlying NP-hardness result: Adler, Bosboom, Demaine, Demaine, Liu and Lynch (2020). -/
+public theorem_wanted satDec_polyManyOneRed_tatamibari :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec tatamibariDec
 
 end MetaMathlibExt.Complexity.NPComplete.Tatamibari
