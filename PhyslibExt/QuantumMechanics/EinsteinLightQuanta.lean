@@ -72,23 +72,36 @@ open Real
 
 /-! ## A. Wien inversion and zero-normalized entropy -/
 
-/-- Analytic integral model inspired by inversion of Wien's limiting law, defined for real density.
-Its radiation interpretation presumes positive temperature and the applicable low-density
-Wien approximation. Positive temperature requires `ρ < α * ν ^ 3`, not just `ρ > 0`.
-The zero-density endpoint fixes the model normalization and uses an integrable representative;
-it is not a positive-temperature state. Other extended values have no asserted physical meaning. -/
+/-- For positive scalar values `kB`, `h`, `α`, `ν` and any real density `ρ`, put
+`A = α * ν ^ 3` and `φ(r) = wienEntropyDensity kB h α ν r`. The analytic definition is
+`φ(ρ) = ∫ x in 0..ρ, -(kB / (h * ν)) * Real.log (x / A)` with Lebesgue measure.
+The integral is oriented: `φ(0) = 0`, and for `ρ < 0`, `φ(ρ) = -φ(|ρ|)`.
+At `x = 0` the integrand is `0`, since `Real.log 0 = 0`; `Real.log` is even on real inputs.
+These zero/negative-density values describe the analytic extension, with no physical claim.
+Radiation interpretation presumes positive temperature and the applicable low-density Wien
+approximation. Under the postulated Wien equality, positive temperature requires `0 < ρ < A`;
+that inequality alone does not certify approximation accuracy. The zero-density normalization
+is not a positive-temperature state of the postulated Wien model. -/
 noncomputable def wienEntropyDensity (kB : BoltzmannConstant)
     (h α ν : {x : ℝ // 0 < x}) (ρ : ℝ) : ℝ :=
   ∫ x in 0..ρ, -((kB : ℝ) / ((h : ℝ) * ν)) * log (x / ((α : ℝ) * (ν : ℝ) ^ 3))
 
-/-- Zero-density normalization of the analytic model, motivated by Einstein's §3.
-This endpoint identity does not assert a positive-temperature radiation state. -/
+/-- For positive scalar values `kB`, `h`, `α`, `ν`, let `A = α * ν ^ 3` and define
+`φ(r) = ∫ x in 0..r, -(kB / (h * ν)) * Real.log (x / A)` with Lebesgue measure,
+the analytic function `wienEntropyDensity kB h α ν r`. Then `φ(0) = 0`.
+This is the zero-density normalization motivated by Einstein's §3, not an assertion of a
+positive-temperature radiation state. It neither requires nor certifies physical Wien accuracy. -/
 @[simp] lemma wienEntropyDensity_zero (kB : BoltzmannConstant)
     (h α ν : {x : ℝ // 0 < x}) : wienEntropyDensity kB h α ν 0 = 0 := by
   simp [wienEntropyDensity]
 
-/-- Integrability of the analytic model despite its singular zero-density endpoint.
-This mathematical fact is independent of the physical accuracy of Wien's approximation. -/
+/-- For positive scalar values `kB`, `h`, `α`, `ν`, `ρ`, set `A = α * ν ^ 3`.
+The function `f(x) = -(kB / (h * ν)) * Real.log (x / A)` is interval-integrable with
+respect to Lebesgue measure between `0` and `ρ`, despite its logarithmic singularity near zero.
+Its assigned value at zero is `f(0) = 0` because `Real.log 0 = 0`.
+This integrability is a mathematical model property, independent of physical Wien accuracy.
+Interpreting the inverted formula as physical inverse temperature additionally presumes a
+positive-temperature state in the applicable low-density Wien approximation regime. -/
 lemma intervalIntegrable_wienInverseTemperature (kB : BoltzmannConstant)
     (h α ν ρ : {x : ℝ // 0 < x}) :
     IntervalIntegrable
@@ -103,9 +116,13 @@ lemma intervalIntegrable_wienInverseTemperature (kB : BoltzmannConstant)
       div_eq_mul_inv, mul_assoc, inv_mul_cancel₀ ha, mul_one] using hl
   exact hlog.const_mul _
 
-/-- Closed form of the analytic entropy-density model, from integrating the inverted formula.
-Its interpretation as radiation entropy in §4 additionally presumes the low-density Wien regime;
-positivity of the parameters alone does not provide that physical premise. -/
+/-- For positive scalar values `kB`, `h`, `α`, `ν`, `ρ`, put `A = α * ν ^ 3` and
+`φ(r) = ∫ x in 0..r, -(kB / (h * ν)) * Real.log (x / A)` with Lebesgue measure,
+the analytic function `wienEntropyDensity kB h α ν r`. Integration gives
+`φ(ρ) = -(kB * ρ / (h * ν)) * (Real.log (ρ / A) - 1)`.
+This identity holds on the stated positive-density analytic domain. Calling it radiation
+entropy in §4 additionally assumes positive temperature and the applicable low-density Wien
+approximation. The necessary model condition `ρ < A` alone does not certify physical accuracy. -/
 lemma wienEntropyDensity_eq (kB : BoltzmannConstant)
     (h α ν ρ : {x : ℝ // 0 < x}) :
     wienEntropyDensity kB h α ν ρ =
@@ -119,8 +136,12 @@ lemma wienEntropyDensity_eq (kB : BoltzmannConstant)
   simp only [zero_div, smul_eq_mul, integral_log_from_zero]
   field_simp [ne_of_gt h.property, ne_of_gt α.property, ne_of_gt ν.property]
 
-/-- Conditional inversion of the postulated Wien equality at positive density and temperature.
-The equality is model input; this lemma does not establish physical approximation accuracy. -/
+/-- For positive scalar values `kB`, `h`, `α`, `ν`, `T`, `ρ`, put `A = α * ν ^ 3`.
+Assume the explicit Wien model equality `ρ = A * Real.exp (-(h * ν) / (kB * T))`.
+Then `1 / T = -(kB / (h * ν)) * Real.log (ρ / A)` (§4).
+The exponential equality is a hypothesis, not an empirical conclusion. Its algebraic inversion
+neither establishes the low-density regime nor certifies physical approximation accuracy;
+physical radiation interpretation additionally assumes that the Wien approximation applies. -/
 lemma wien_inverse_temperature (kB : BoltzmannConstant)
     (h α ν T ρ : {x : ℝ // 0 < x})
     (hWien : (ρ : ℝ) = (α : ℝ) * (ν : ℝ) ^ 3 *
@@ -133,8 +154,11 @@ lemma wien_inverse_temperature (kB : BoltzmannConstant)
   field_simp [ne_of_gt h.property, ne_of_gt ν.property,
     ne_of_gt T.property, kB.val_ne_zero]
 
-/-- Positive temperature and the postulated Wien equality force density below the prefactor.
-This is a necessary model condition, not a sufficient criterion for physical Wien accuracy. -/
+/-- For positive scalar values `kB`, `h`, `α`, `ν`, `T`, `ρ`, let `A = α * ν ^ 3`.
+If `ρ = A * Real.exp (-(h * ν) / (kB * T))`, then `ρ < A`.
+Both positive temperature and the explicit model equality are premises. This is a necessary
+condition within the Wien model, not a sufficient criterion for physical approximation accuracy.
+Interpreting the model as radiation still assumes the applicable low-density Wien regime. -/
 lemma wien_density_lt_prefactor (kB : BoltzmannConstant)
     (h α ν T ρ : {x : ℝ // 0 < x})
     (hWien : (ρ : ℝ) = (α : ℝ) * (ν : ℝ) ^ 3 *
@@ -147,9 +171,13 @@ lemma wien_density_lt_prefactor (kB : BoltzmannConstant)
   rw [hWien]
   simpa only [mul_one] using mul_lt_mul_of_pos_left (exp_lt_one_iff.mpr he) ha
 
-/-- Derivative of the analytic integral model at every positive density, excluding zero.
-It represents physical inverse temperature only for positive-temperature states satisfying the
-postulated Wien equality in the applicable low-density approximation regime. -/
+/-- For positive scalar values `kB`, `h`, `α`, `ν`, `ρ`, set `A = α * ν ^ 3` and
+`φ(r) = ∫ x in 0..r, -(kB / (h * ν)) * Real.log (x / A)` with Lebesgue measure,
+the analytic function `wienEntropyDensity kB h α ν r`. It is differentiable at `ρ` with
+`φ'(ρ) = -(kB / (h * ν)) * Real.log (ρ / A)`. The point `ρ = 0` is excluded.
+This derivative represents physical `1 / T` only when `T > 0` satisfies the postulated equality
+`ρ = A * Real.exp (-(h * ν) / (kB * T))` and the low-density Wien approximation applies.
+The necessary condition `ρ < A` alone does not certify approximation accuracy. -/
 lemma hasDerivAt_wienEntropyDensity (kB : BoltzmannConstant)
     (h α ν ρ : {x : ℝ // 0 < x}) :
     HasDerivAt (wienEntropyDensity kB h α ν)
@@ -174,16 +202,25 @@ lemma hasDerivAt_wienEntropyDensity (kB : BoltzmannConstant)
 
 /-! ## B. Band energy and volume dependence -/
 
-/-- Analytic band-entropy model with `E = V * ρ * δ`, extended to all positive parameters.
-The fixed positive bandwidth `δ` represents Einstein's `dν`. Radiation interpretation additionally
-presumes a narrow band and the applicable low-density Wien regime; for positive temperature
-`E / (V * δ) < α * ν ^ 3` is necessary, but not sufficient for approximation accuracy. -/
+/-- For positive scalar values `kB`, `h`, `α`, `ν`, `δ`, `E`, `V`, define
+`A = α * ν ^ 3`, `ρ = E / (V * δ)` and
+`φ(r) = ∫ x in 0..r, -(kB / (h * ν)) * Real.log (x / A)` with Lebesgue measure.
+The analytic band-entropy definition is `wienEntropy kB h α ν δ E V = V * δ * φ(ρ)`;
+it uses the band-energy relation `E = V * ρ * δ`. The fixed bandwidth `δ` represents `dν`.
+The definition covers all these positive parameters. Physical radiation interpretation instead
+assumes a narrow band and a positive-temperature state in the applicable low-density Wien regime.
+The necessary condition `ρ < A` is not sufficient to certify approximation accuracy. -/
 noncomputable def wienEntropy (kB : BoltzmannConstant)
     (h α ν δ E V : {x : ℝ // 0 < x}) : ℝ :=
   (V : ℝ) * δ * wienEntropyDensity kB h α ν ((E : ℝ) / ((V : ℝ) * δ))
 
-/-- Closed form of the analytic band-entropy model, obtained from the density integral.
-The physical §4 interpretation remains restricted to radiation in the low-density Wien regime. -/
+/-- For positive scalar values `kB`, `h`, `α`, `ν`, `δ`, `E`, `V`, set `A = α * ν ^ 3`.
+The analytic band entropy satisfies
+`wienEntropy kB h α ν δ E V = -(kB * E / (h * ν)) * (Real.log (E / (V * δ * A)) - 1)`.
+Here the density is `ρ = E / (V * δ)` and `δ` is the fixed positive bandwidth.
+The formula follows from the normalized entropy-density integral. Its §4 radiation interpretation
+requires a narrow band and positive temperature in the applicable low-density Wien regime.
+The necessary inequality `ρ < A` alone does not certify physical approximation accuracy. -/
 lemma wienEntropy_eq (kB : BoltzmannConstant)
     (h α ν δ E V : {x : ℝ // 0 < x}) :
     wienEntropy kB h α ν δ E V =
@@ -196,10 +233,14 @@ lemma wienEntropy_eq (kB : BoltzmannConstant)
   field_simp [ne_of_gt h.property, ne_of_gt ν.property,
     ne_of_gt V.property, ne_of_gt δ.property]
 
-/-- Global volume identity of the analytic model at fixed energy, frequency and bandwidth.
-It is derived from the integral. Interpreting both sides as physical radiation entropies in §4
-additionally presumes positive-temperature states in the applicable low-density Wien regime
-at both volumes; positive inputs alone do not establish this premise. -/
+/-- For positive scalar values `kB`, `h`, `α`, `ν`, `δ`, `E`, `V`, `V₀`, keep `E`, `ν`, `δ`
+fixed. Put `A = α * ν ^ 3` and define the analytic band entropy for positive `v` by
+`S(v) = -(kB * E / (h * ν)) * (Real.log (E / (v * δ * A)) - 1)`;
+this is `wienEntropy kB h α ν δ E v`. Then
+`S(V) - S(V₀) = (kB * E / (h * ν)) * Real.log (V / V₀)` (§4).
+This is a global analytic-model identity. Physical radiation comparison requires a narrow band
+and positive-temperature states in the applicable low-density Wien regime at BOTH endpoints.
+The necessary bounds `E / (V * δ) < A` and `E / (V₀ * δ) < A` alone do not certify accuracy. -/
 theorem wien_entropy_volume_change (kB : BoltzmannConstant)
     (h α ν δ E V V₀ : {x : ℝ // 0 < x}) :
     wienEntropy kB h α ν δ E V - wienEntropy kB h α ν δ E V₀ =
@@ -215,10 +256,16 @@ theorem wien_entropy_volume_change (kB : BoltzmannConstant)
 
 /-! ## C. Boltzmann relative weight -/
 
-/-- Analytic-model entropy and an explicit Boltzmann relation give the volume power law.
-The radiation analogy with independent quanta in §6 additionally presumes the applicable
-low-density Wien regime at both states. The lemma proves no physical approximation accuracy
-and constructs no probability space. -/
+/-- For positive scalar values `kB`, `h`, `α`, `ν`, `δ`, `E`, `V`, `V₀`, `W`, put
+`A = α * ν ^ 3` and `S(v) = -(kB * E / (h * ν)) * (Real.log (E / (v * δ * A)) - 1)`
+for positive `v`; this is the analytic function `wienEntropy kB h α ν δ E v`.
+Assume the explicit Boltzmann relation `S(V) - S(V₀) = kB * Real.log W`. Then
+`W = (V / V₀) ^ (E / (h * ν))`, where the power is `Real.rpow` (§§5-6).
+No subvolume assumption is made, so `W` is a relative weight, not a constructed event probability.
+The radiation analogy additionally assumes a narrow band and positive-temperature states in the
+applicable low-density Wien regime at BOTH endpoints. The necessary bounds
+`E / (V * δ) < A` and `E / (V₀ * δ) < A` alone do not certify approximation accuracy.
+No microscopic independent-particle probability space is constructed. -/
 theorem boltzmann_weight (kB : BoltzmannConstant)
     (h α ν δ E V V₀ W : {x : ℝ // 0 < x})
     (hBoltzmann : wienEntropy kB h α ν δ E V - wienEntropy kB h α ν δ E V₀ =
@@ -231,9 +278,15 @@ theorem boltzmann_weight (kB : BoltzmannConstant)
   rw [← hBoltzmann, wien_entropy_volume_change]
   ring
 
-/-- Unique positive relative weight for Boltzmann's relation in the global analytic model.
-This non-vacuous model witness does not establish the physical Wien regime needed for
-its interpretation as a radiation weight. -/
+/-- For positive scalar values `kB`, `h`, `α`, `ν`, `δ`, `E`, `V`, `V₀`, define
+`A = α * ν ^ 3` and `S(v) = -(kB * E / (h * ν)) * (Real.log (E / (v * δ * A)) - 1)`
+for positive `v`; this is `wienEntropy kB h α ν δ E v`.
+There is exactly one real `W > 0` with `S(V) - S(V₀) = kB * Real.log W`, namely
+`W = (V / V₀) ^ (E / (h * ν))` using `Real.rpow`.
+This constructs a relative weight in the analytic model, not a physical probability space.
+Physical interpretation of Boltzmann's relation and the radiation weight additionally assumes a
+narrow band and positive-temperature states in the applicable low-density Wien regime at BOTH
+endpoints. The necessary bounds `E / (V * δ) < A` and `E / (V₀ * δ) < A` do not certify accuracy. -/
 lemma existsUnique_boltzmann_weight (kB : BoltzmannConstant)
     (h α ν δ E V V₀ : {x : ℝ // 0 < x}) :
     ∃! W : {x : ℝ // 0 < x},
@@ -249,9 +302,15 @@ lemma existsUnique_boltzmann_weight (kB : BoltzmannConstant)
     apply Subtype.ext
     exact boltzmann_weight kB h α ν δ E V V₀ W hW
 
-/-- For a subvolume, the analytic-model relative weight lies in `(0, 1]`.
-The bound alone is not physical Wien validity or a probability-space construction. The §6
-radiation confinement interpretation additionally assumes the low-density Wien regime. -/
+/-- For positive scalar values `kB`, `h`, `α`, `ν`, `δ`, `E`, `V`, `V₀`, `W`, define
+`A = α * ν ^ 3` and `S(v) = -(kB * E / (h * ν)) * (Real.log (E / (v * δ * A)) - 1)`
+for positive `v`; this is `wienEntropy kB h α ν δ E v`.
+Assume `S(V) - S(V₀) = kB * Real.log W` and the subvolume inequality `V ≤ V₀`.
+Then `0 < W` and `W ≤ 1` in the analytic model.
+The bound does not construct a probability space or establish physical Wien validity. Radiation
+interpretation requires a narrow band and positive-temperature states in the applicable
+low-density Wien regime at BOTH endpoints; the necessary density bounds
+`E / (V * δ) < A` and `E / (V₀ * δ) < A` alone do not certify approximation accuracy. -/
 lemma boltzmann_weight_bounds (kB : BoltzmannConstant)
     (h α ν δ E V V₀ W : {x : ℝ // 0 < x})
     (hBoltzmann : wienEntropy kB h α ν δ E V - wienEntropy kB h α ν δ E V₀ =
@@ -262,9 +321,15 @@ lemma boltzmann_weight_bounds (kB : BoltzmannConstant)
   exact rpow_le_one (div_pos V.property V₀.property).le
     ((div_le_one V₀.property).mpr hV) (div_pos E.property (mul_pos h.property ν.property)).le
 
-/-- With the assumed integer-energy relation, the analytic weight matches the §5 power law.
-The §6 radiation analogy remains conditional on the physical low-density Wien regime.
-This algebraic comparison neither derives quantization nor constructs independent particles. -/
+/-- For positive scalar values `kB`, `h`, `α`, `ν`, `δ`, `E`, `V`, `V₀`, `W` and `n : ℕ`, put
+`A = α * ν ^ 3` and `S(v) = -(kB * E / (h * ν)) * (Real.log (E / (v * δ * A)) - 1)`
+for positive `v`; this is `wienEntropy kB h α ν δ E v`.
+Assume BOTH `E = (n : ℝ) * (h * ν)` and `S(V) - S(V₀) = kB * Real.log W`.
+Then `W = (V / V₀) ^ n`, where this is the natural-number power, matching the §5 volume law.
+The integer-energy equation is a hypothesis: the result does not derive quantization or
+independent particles. The §6 radiation analogy additionally requires a narrow band and
+positive-temperature states in the applicable low-density Wien regime at BOTH endpoints.
+The necessary bounds `E / (V * δ) < A` and `E / (V₀ * δ) < A` alone do not certify accuracy. -/
 lemma boltzmann_weight_of_integer_quanta (kB : BoltzmannConstant)
     (h α ν δ E V V₀ W : {x : ℝ // 0 < x}) (n : ℕ)
     (hEnergy : (E : ℝ) = (n : ℝ) * ((h : ℝ) * ν))
@@ -281,9 +346,13 @@ These are algebraic consequences of a separate full-transfer postulate. The glob
 entropy identities do not justify that postulate for arbitrary physical radiation.
 -/
 
-/-- In the full-transfer surface-electron model (§8), the energy balance admits
-nonnegative kinetic energy exactly at or above the threshold frequency.
-This is energetic feasibility, not a claim about an electron emission rate. -/
+/-- For `h > 0`, `ν > 0` and a work function `work ≥ 0`, the full-transfer energy model has
+`(∃ K : ℝ, 0 ≤ K ∧ h * ν = K + work) ↔ work / h ≤ ν` (§8).
+The model postulates that one quantum of energy `h * ν` transfers its entire energy to one
+surface electron, whose maximal outgoing kinetic energy obeys that balance with the fixed work.
+At or above threshold a feasible energy is `K = h * ν - work`.
+This is energetic feasibility in the separate full-transfer model, not an emission-rate claim;
+the analytic Wien entropy identities do not establish the physical transfer postulate. -/
 theorem photoelectric_threshold (h ν : {x : ℝ // 0 < x}) (work : NNReal) :
     (∃ K : ℝ, 0 ≤ K ∧ (h : ℝ) * ν = K + work) ↔
       (work : ℝ) / (h : ℝ) ≤ ν := by
@@ -295,16 +364,25 @@ theorem photoelectric_threshold (h ν : {x : ℝ // 0 < x}) (work : NNReal) :
     refine ⟨(h : ℝ) * ν - work, ?_, by ring⟩
     exact sub_nonneg.mpr (by simpa [mul_comm] using hThreshold)
 
-/-- The postulated full-transfer balance has no nonnegative kinetic energy below threshold.
-This is a statement about the algebraic model, not an unconditional radiation-emission law. -/
+/-- For `h > 0`, `ν > 0`, `work ≥ 0` and the strict inequality `ν < work / h`, there is
+no real `K` satisfying BOTH `0 ≤ K` and the energy balance `h * ν = K + work`.
+Here `work` is the fixed work function in the separate full-transfer surface-electron model:
+one quantum is postulated to transfer all of its energy `h * ν` to one electron (§8).
+This algebraic nonexistence is not an unconditional radiation-emission law, and no transfer
+postulate is derived from the analytic Wien entropy model. -/
 lemma photoelectric_subthreshold (h ν : {x : ℝ // 0 < x}) (work : NNReal)
     (hSubthreshold : (ν : ℝ) < (work : ℝ) / (h : ℝ)) :
     ¬ ∃ K : ℝ, 0 ≤ K ∧ (h : ℝ) * ν = K + work := by
   rw [photoelectric_threshold]
   exact not_le_of_gt hSubthreshold
 
-/-- In the full-transfer model, at or above threshold there is a unique nonnegative stopping
-potential, with positive charge magnitude `e` and `e * U = h * ν - work` (§8). -/
+/-- For `h > 0`, `ν > 0`, charge magnitude `e > 0`, work function `work ≥ 0` and
+`work / h ≤ ν`, there is exactly one real `U` with `0 ≤ U` and
+`e * U = h * ν - work`: it is `U = (h * ν - work) / e` (§8).
+This is the separate full-transfer model, which postulates that a quantum of energy `h * ν`
+transfers its entire energy to one surface electron with the stated characteristic work.
+The positive `e` is a charge magnitude. The result is not an emission-rate assertion, and the
+analytic Wien entropy identities do not establish this physical transfer postulate. -/
 theorem existsUnique_stoppingPotential (h ν e : {x : ℝ // 0 < x}) (work : NNReal)
     (hThreshold : (work : ℝ) / (h : ℝ) ≤ ν) :
     ∃! U : ℝ, 0 ≤ U ∧ (e : ℝ) * U = (h : ℝ) * ν - work := by
@@ -316,8 +394,12 @@ theorem existsUnique_stoppingPotential (h ν e : {x : ℝ // 0 < x}) (work : NNR
     apply (eq_div_iff (ne_of_gt e.property)).mpr
     simpa [mul_comm] using hU.2
 
-/-- Two voltages satisfying the postulated full-transfer balances obey the §8 affine
-frequency law, with slope `h / e`; the material work cancels. -/
+/-- For `h > 0`, `ν₁ > 0`, `ν₂ > 0`, `e > 0` and nonnegative `work`, `U₁`, `U₂`, assume
+BOTH full-transfer balances `e * U₁ = h * ν₁ - work` and `e * U₂ = h * ν₂ - work`.
+Then `U₂ - U₁ = (h / e) * (ν₂ - ν₁)` (§8), with the same fixed work function at both frequencies.
+The equality is valid even when the frequencies coincide; it divides only by positive `e`.
+The affine slope `h / e` is a consequence of the separate postulated full-transfer energy model,
+not an unconditional radiation law or a derivation of that postulate from Wien entropy. -/
 lemma stoppingPotential_slope (h ν₁ ν₂ e : {x : ℝ // 0 < x})
     (work U₁ U₂ : NNReal)
     (hU₁ : (e : ℝ) * U₁ = (h : ℝ) * ν₁ - work)
