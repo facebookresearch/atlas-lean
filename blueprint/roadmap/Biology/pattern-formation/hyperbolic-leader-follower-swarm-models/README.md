@@ -4,3 +4,4 @@ One-dimensional hyperbolic (correlated random walk) models of swarms in which in
 
 - [Hyperbolic leader–follower swarm model with nonlocal turning](hyperbolic-leader-follower-swarm-model.md)
 - [Self-propelled particles among tethered obstacles](self-propelled-particles-among-tethered-obstacles/README.md)
+- [Nematic alignment of self-propelled particles](nematic-alignment-of-self-propelled-particles/README.md)
