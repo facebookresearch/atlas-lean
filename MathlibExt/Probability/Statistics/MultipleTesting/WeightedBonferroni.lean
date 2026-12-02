@@ -90,7 +90,8 @@ theorem weightedBonferroniRejections_one (α : ℝ) :
   funext x
   simp [weightedBonferroniRejections, bonferroniRejections]
 
--- The sum of the true-null weights scaled by `α / m` is at most `α`.
+-- For weights `w j ≥ 0` with `∑ j, w j ≤ m` and for `0 ≤ α`, every `H0` has
+-- `(α / m) * ∑ j ∈ H0, w j ≤ α`.
 private theorem div_mul_sum_le {w : Fin m → ℝ} (hw : ∀ j, 0 ≤ w j) (hsum : ∑ j, w j ≤ m)
     (H0 : Finset (Fin m)) {α : ℝ} (hα₀ : 0 ≤ α) : α / m * ∑ j ∈ H0, w j ≤ α := by
   rcases Nat.eq_zero_or_pos m with rfl | hm
@@ -102,7 +103,9 @@ private theorem div_mul_sum_le {w : Fin m → ℝ} (hw : ∀ j, 0 ≤ w j) (hsum
           fun j _ _ => hw j).trans hsum
     _ = α := div_mul_cancel₀ α hm'.ne'
 
--- The union bound for the weighted Bonferroni thresholds.
+-- The union bound for the weighted Bonferroni thresholds: if each `p j` with `j ∈ H0` is a valid
+-- p-value under `μ`, `w j ≥ 0` for every `j`, `∑ j, w j ≤ m` and `0 ≤ α ≤ 1`, then
+-- `μ (⋃ j ∈ H0, {ω | p j ω ≤ α * w j / m}) ≤ ENNReal.ofReal ((α / m) * ∑ j ∈ H0, w j)`.
 theorem measure_biUnion_le_mul_div_le (μ : Measure Ω) (p : Fin m → Ω → ℝ) (H0 : Finset (Fin m))
     (hnull : ∀ j ∈ H0, IsValidPValue μ (p j)) {w : Fin m → ℝ} (hw : ∀ j, 0 ≤ w j)
     (hsum : ∑ j, w j ≤ m) {α : ℝ} (hα₀ : 0 ≤ α) (hα₁ : α ≤ 1) :
@@ -137,7 +140,9 @@ theorem setOf_weightedBonferroniRejections_inter_nonempty (α : ℝ) (w : Fin m 
   ext ω
   simp [Finset.Nonempty, and_comm]
 
--- The weighted Bonferroni procedure rejects some true null with measure at most `α`.
+-- If each `p j` with `j ∈ H0` is a valid p-value under `μ`, `w j ≥ 0` for every `j`,
+-- `∑ j, w j ≤ m` and `0 ≤ α ≤ 1`, then the weighted Bonferroni procedure rejects some hypothesis
+-- of `H0` with measure at most `α`: the event has measure at most `ENNReal.ofReal α`.
 theorem measure_weightedBonferroni_familywiseError_le (μ : Measure Ω) (p : Fin m → Ω → ℝ)
     (H0 : Finset (Fin m)) (hnull : ∀ j ∈ H0, IsValidPValue μ (p j)) {w : Fin m → ℝ}
     (hw : ∀ j, 0 ≤ w j) (hsum : ∑ j, w j ≤ m) {α : ℝ} (hα₀ : 0 ≤ α) (hα₁ : α ≤ 1) :
