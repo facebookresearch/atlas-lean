@@ -2159,6 +2159,7 @@
   "WantedExt/TheoryOfComputation/BlumUnion": {"to": "TheoryOfComputation/hierarchy-theorems-and-barriers", "title": "The McCreight–Meyer union theorem"},
   "WantedExt/TheoryOfComputation/BuchiArithmeticDecidabilityWanted": {"to": "TheoryOfComputation/decision-procedures", "title": "Decidability of Büchi arithmetic"},
   "WantedExt/TheoryOfComputation/BuchiComplementationWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Boolean closure of Büchi automata"},
+  "WantedExt/TheoryOfComputation/BusyBeaverDominanceWanted": {"to": "TheoryOfComputation/computability", "title": "Busy beaver"},
   "WantedExt/TheoryOfComputation/CSGToLBA": {"to": "TheoryOfComputation/context-sensitive-languages", "title": "From context-sensitive grammars to linear bounded automata"},
   "WantedExt/TheoryOfComputation/ChomskySchutzenbergerWanted": {"to": "TheoryOfComputation/context-free-languages", "title": "Chomsky–Schützenberger theorem"},
   "WantedExt/TheoryOfComputation/ChurchUndecidabilityWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Church's theorem"},

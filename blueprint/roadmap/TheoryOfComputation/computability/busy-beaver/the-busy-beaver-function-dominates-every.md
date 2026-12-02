@@ -14,7 +14,9 @@ tape, simulates $M_f$ to compute $f(n)$, and then loops for $f(n)^2$ steps befor
 final loop by a phase that writes $f(n) + 1$ further $1$s on fresh squares gives the same conclusion for $\Sigma$: for every computable $f$,
 $\Sigma(n) > f(n)$ for all sufficiently large $n$, so $\Sigma$ is not computable either.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Busy Beaver shift function](busy-beaver-steps.md)
 - [Busy Beaver score function](busy-beaver-ones.md)
