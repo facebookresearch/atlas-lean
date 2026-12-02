@@ -25,7 +25,7 @@ The behavioral-feedback SIR model of M. Alutto, L. Cianfanelli, G. Como and F. F
 *Behavioral-feedback SIR epidemic model: analysis and control*, 2025 IEEE 64th Conference on
 Decision and Control (CDC), 3615–3621, Section 2, evolves the susceptible, infected and
 recovered fractions `(x, y, z)` by
-`x' = -(b x / (1 + a y)) x y`, `y' = (b x / (1 + a y)) x y - γ y`, `z' = γ y`,
+`x' = -(b(x) / (1 + a y)) x y`, `y' = (b(x) / (1 + a y)) x y - γ y`, `z' = γ y`,
 with recovery rate `γ > 0`, prevalence sensitivity `a ≥ 0` and a transmission rate
 `b : [0, 1] → (0, ∞)` that is differentiable and non-decreasing.
 
@@ -73,15 +73,16 @@ equation equals `(R(x, y) - 1) γ y`. -/
 noncomputable def reproductionNumber (b : ℝ → ℝ) (a γ x y : ℝ) : ℝ :=
   x * b x / (γ * (1 + a * y))
 
-/-- **Companion of the reproduction number.** `ρ(x, y) = 1 - 1 / R(x, y)`, where
-`R = reproductionNumber b a γ` and `1 / 0 = 0`. When `R(x, y) > 0`, `ρ(x, y) ≥ 0` if and only if
-`R(x, y) ≥ 1`. -/
+/-- **Companion of the reproduction number of the behavioral-feedback SIR model.**
+`ρ(x, y) = 1 - 1 / R(x, y)`, where `R = reproductionNumber b a γ` and `1 / 0 = 0`. When
+`R(x, y) > 0`, `ρ(x, y) ≥ 0` if and only if `R(x, y) ≥ 1`. -/
 noncomputable def rho (b : ℝ → ℝ) (a γ x y : ℝ) : ℝ :=
   1 - 1 / reproductionNumber b a γ x y
 
-/-- **Integrating exponent of the invariant of motion.** `g(x) = ∫₁ˣ γ a / (s b(s)) ds`, an
-interval integral (so `g(x) = -∫ₓ¹ γ a / (s b(s)) ds` for `x ≤ 1`), with `x / 0 = 0` in the
-integrand and Lean's value `0` for a non-integrable integrand. -/
+/-- **Integrating exponent of the invariant of motion of the behavioral-feedback SIR model.**
+`g(x) = ∫₁ˣ γ a / (s b(s)) ds`, an interval integral (so `g(x) = -∫ₓ¹ γ a / (s b(s)) ds` for
+`x ≤ 1`), with `x / 0 = 0` in the integrand and Lean's value `0` for a non-integrable
+integrand. -/
 noncomputable def integratingExponent (b : ℝ → ℝ) (a γ x : ℝ) : ℝ :=
   ∫ s in (1 : ℝ)..x, γ * a / (s * b s)
 
@@ -93,9 +94,9 @@ noncomputable def invariant (b : ℝ → ℝ) (a γ x y : ℝ) : ℝ :=
   y * exp (-integratingExponent b a γ x) -
     ∫ s in (1 : ℝ)..x, exp (-integratingExponent b a γ s) * (-1 + γ / (s * b s))
 
-/-- **Solution of the behavioral-feedback SIR model on `[0, ∞)`.** The curves `x`, `y`, `z`
+/-- **Solution of the behavioral-feedback SIR model for `t ≥ 0`.** The curves `x`, `y`, `z`
 (susceptible, infected and recovered fractions) solve
-`x' = -(b x / (1 + a y)) x y`, `y' = (b x / (1 + a y)) x y - γ y`, `z' = γ y` at every
+`x' = -(b(x) / (1 + a y)) x y`, `y' = (b(x) / (1 + a y)) x y - γ y`, `z' = γ y` at every
 `t ≥ 0`, with derivatives within `[0, ∞)` (a right derivative at `t = 0`), and `x t` lies in
 `[0, 1]`, the domain of the transmission rate `b`, for every `t ≥ 0`. -/
 def IsSolution (b : ℝ → ℝ) (a γ : ℝ) (x y z : ℝ → ℝ) : Prop :=
@@ -109,7 +110,7 @@ variable {b : ℝ → ℝ} {a γ : ℝ}
 /-! ### Linear equations along a curve -/
 
 -- A curve with `u' = k u` on `[t₀, T]`, `k` continuous there, is `u(t₀) e^{∫ k}`.
-theorem eq_mul_exp_integral_of_hasDerivWithinAt {u k : ℝ → ℝ} {t₀ T : ℝ}
+private theorem eq_mul_exp_integral_of_hasDerivWithinAt {u k : ℝ → ℝ} {t₀ T : ℝ}
     (hk : ContinuousOn k (Icc t₀ T))
     (hu : ∀ t ∈ Icc t₀ T, HasDerivWithinAt u (k t * u t) (Ici t₀) t) :
     ∀ t ∈ Icc t₀ T, u t = u t₀ * exp (∫ s in t₀..t, k s) := by
@@ -469,7 +470,7 @@ theorem recovered_le_one (h : IsSolution b a γ x y z) (hb : ContinuousOn b (Icc
   have h3 := h.infected_nonneg hb hy0 ht
   linarith
 
-theorem tendsto_infectionFree (h : IsSolution b a γ x y z) (hγ : 0 < γ) (ha : 0 ≤ a)
+theorem tendsto_infectionFree (h : IsSolution b a γ x y z) (ha : 0 ≤ a) (hγ : 0 < γ)
     (hb_pos : ∀ x ∈ Icc (0 : ℝ) 1, 0 < b x) (hb : ContinuousOn b (Icc 0 1)) (hy0 : 0 ≤ y 0)
     (hz0 : 0 ≤ z 0) (hsum : x 0 + y 0 + z 0 = 1) :
     ∃ xinf, Tendsto x atTop (𝓝 xinf) ∧ Tendsto y atTop (𝓝 0) ∧

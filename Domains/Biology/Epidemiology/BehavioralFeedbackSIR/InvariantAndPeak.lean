@@ -17,9 +17,9 @@ import Mathlib.Tactic.Linarith
 This file collects, in one statement (`invariant_of_motion_and_peak`), the results of
 M. Alutto, L. Cianfanelli, G. Como and F. Fagnani, *Behavioral-feedback SIR epidemic model:
 analysis and control*, 2025 IEEE 64th Conference on Decision and Control (CDC), 3615–3621,
-Section 2 (Lemma 1, Propositions 1–3, Lemma 2), Section 3 (Lemmas 3–6) and Section 4 (the
-policy (33)–(34) and Proposition 4), for the model
-`x' = -(b x / (1 + a y)) x y`, `y' = (b x / (1 + a y)) x y - γ y`, `z' = γ y`
+Section 2 (Lemma 1, Propositions 1–3, Lemma 2), Section 3 (Lemmas 4 and 5, and (20) of
+Lemma 6) and Section 4 (the policy (33)–(34) and Proposition 4), for the model
+`x' = -(b(x) / (1 + a y)) x y`, `y' = (b(x) / (1 + a y)) x y - γ y`, `z' = γ y`
 with `γ > 0`, `a ≥ 0` and `b : [0, 1] → (0, ∞)` differentiable and non-decreasing.
 
 The proofs are in `Basic.lean` (the invariant of motion and the basic dynamics of a solution),
@@ -49,8 +49,8 @@ variable {b : ℝ → ℝ} {a γ : ℝ}
 `g = integratingExponent b a γ`, `ψ = invariant b a γ`, `y_a = peakBound b a γ`,
 `f⁻¹(γ (1 + a y)) = susceptibleAtThreshold b a γ y` and `φ = peakMap b a γ`. Then:
 
-* `f` is strictly increasing on `[0, 1]`, and `(b x / (1 + a y)) x y - γ y = (R(x, y) - 1) γ y`
-  for `y ≥ 0`.
+* `f` is strictly increasing on `[0, 1]`, and
+  `(b(x) / (1 + a y)) x y - γ y = (R(x, y) - 1) γ y` for `y ≥ 0`.
 * **Basic dynamics.** Every state `(x₀, y₀, z₀)` of the simplex has a solution
   (`IsSolution b a γ`) on `[0, ∞)`, and for every solution starting in the simplex: every
   solution with the same initial state agrees with it on `[0, ∞)`; it stays in the simplex;
@@ -67,9 +67,9 @@ variable {b : ℝ → ℝ} {a γ : ℝ}
   then `y(t) ≤ y(0)` for all `t ≥ 0`. If `R(x(0), y(0)) > 1`, then for every `y ∈ (0, y_a]`
   there is exactly one `x ∈ [0, 1]` with `x b(x) = γ (1 + a y)`; `φ` is strictly increasing on
   `(0, y_a]`, with derivative `φ'(y) = e^{-g(f⁻¹(γ (1 + a y)))}` at every `y ∈ (0, y_a)`; and
-  there is a time `t̂ > 0` with `y(t) ≤ y(t̂)` for all `t ≥ 0`,
-  `y(t̂) = φ⁻¹(ψ(x(0), y(0)))` (`Function.invFunOn φ (Ioc 0 y_a)`) and
-  `x(t̂) b(x(t̂)) = γ (1 + a y(t̂))`.
+  there is a time `t̂ > 0` with `y(t) ≤ y(t̂)` for all `t ≥ 0`, `y(t̂) ∈ (0, y_a]`,
+  `φ(y(t̂)) = ψ(x(0), y(0))`, so `y(t̂) = φ⁻¹(ψ(x(0), y(0)))`
+  (`Function.invFunOn φ (Ioc 0 y_a)`), and `x(t̂) b(x(t̂)) = γ (1 + a y(t̂))`.
 * **Control.** Let `ȳ ∈ (0, 1)` with `R(1 - ȳ, ȳ) > 1` and `x̄ = f⁻¹(γ (1 + a ȳ))`. Then
   `x̄ ∈ (0, 1 - ȳ)`, `R(x̄, ȳ) = 1` and `φ(ȳ) = ψ(x̄, ȳ)`; for `x ≥ 0`, `y > 0`, `x + y ≤ 1`
   and `R(x, y) > 1`, `ψ(x, y) ≤ ψ(x̄, ȳ)` if and only if `φ⁻¹(ψ(x, y)) ≤ ȳ`. Every solution
@@ -90,7 +90,7 @@ variable {b : ℝ → ℝ} {a γ : ℝ}
 Source: M. Alutto, L. Cianfanelli, G. Como, F. Fagnani, *Behavioral-feedback SIR epidemic model:
 analysis and control*, 2025 IEEE 64th Conference on Decision and Control (CDC), 3615–3621,
 Sections 2–4. -/
-theorem invariant_of_motion_and_peak (hγ : 0 < γ) (ha : 0 ≤ a)
+theorem invariant_of_motion_and_peak (ha : 0 ≤ a) (hγ : 0 < γ)
     (hb_pos : ∀ x ∈ Icc (0 : ℝ) 1, 0 < b x) (hb_diff : DifferentiableOn ℝ b (Icc 0 1))
     (hb_mono : MonotoneOn b (Icc 0 1)) :
     StrictMonoOn (fun x => x * b x) (Icc 0 1) ∧
@@ -120,7 +120,8 @@ theorem invariant_of_motion_and_peak (hγ : 0 < γ) (ha : 0 ≤ a)
         StrictMonoOn (peakMap b a γ) (Ioc 0 (peakBound b a γ)) ∧
         (∀ y' ∈ Ioo 0 (peakBound b a γ), HasDerivAt (peakMap b a γ)
           (exp (-integratingExponent b a γ (susceptibleAtThreshold b a γ y'))) y') ∧
-        ∃ th, 0 < th ∧ (∀ t, 0 ≤ t → y t ≤ y th) ∧
+        ∃ th, 0 < th ∧ (∀ t, 0 ≤ t → y t ≤ y th) ∧ y th ∈ Ioc 0 (peakBound b a γ) ∧
+          peakMap b a γ (y th) = invariant b a γ (x 0) (y 0) ∧
           y th = Function.invFunOn (peakMap b a γ) (Ioc 0 (peakBound b a γ))
             (invariant b a γ (x 0) (y 0)) ∧
           x th * b (x th) = γ * (1 + a * y th))) ∧
@@ -172,7 +173,7 @@ theorem invariant_of_motion_and_peak (hγ : 0 < γ) (ha : 0 ≤ a)
               b a γ ybar (x 0) (y 0), rho b a γ s ybar) := by
   have hb := continuousOn_rate hb_diff
   refine ⟨strictMonoOn_mul_rate hb_pos hb_mono, fun x y hy => ?_, fun x₀ y₀ z₀ hx hy hz hs =>
-    exists_isSolution hγ ha hb_pos hb_diff hb_mono hx hy hz hs, ?_,
+    exists_isSolution ha hγ hb_pos hb_diff hb_mono hx hy hz hs, ?_,
     fun x y hx => hasFDerivAt_invariant hb_pos hb_diff hx y, ?_⟩
   · have : 0 < 1 + a * y := by positivity
     simp only [reproductionNumber]
@@ -180,11 +181,11 @@ theorem invariant_of_motion_and_peak (hγ : 0 < γ) (ha : 0 ≤ a)
   · intro x y z h hy0 hz0 hsum
     have hsum' : x 0 + y 0 ≤ 1 := by linarith
     refine ⟨fun x' y' z' h' hx hy hz t ht =>
-        h.eqOn h' ha hγ hb_pos hb_diff hb_mono hy0 hsum' hx hy hz ht,
+        h.unique h' ha hγ hb_pos hb_diff hb_mono hy0 hsum' hx hy hz ht,
       fun t ht => h.mem_simplex hγ hb hy0 hz0 hsum ht,
       h.antitoneOn_susceptible ha hb_pos hb hy0,
       ⟨fun hpos => hpos 0 le_rfl, fun hpos t ht => h.infected_pos ha hb hpos ht⟩,
-      h.tendsto_infectionFree hγ ha hb_pos hb hy0 hz0 hsum,
+      h.tendsto_infectionFree ha hγ hb_pos hb hy0 hz0 hsum,
       fun hy0p hr => h.strictAntiOn_infected ha hγ hb_pos hb_diff hb_mono hy0p hsum' le_rfl hr,
       fun hy0p hr => ?_, fun hy0z t ht => h.infected_eq_zero ha hb hy0z ht,
       fun hx0 t ht => h.invariant_eq ha hb_pos hb_diff hy0 hx0 hsum' ht,
@@ -193,11 +194,11 @@ theorem invariant_of_motion_and_peak (hγ : 0 < γ) (ha : 0 ≤ a)
     · obtain ⟨th, hth, -, -, hinc, hdec⟩ :=
         h.exists_peak_time ha hγ hb_pos hb_diff hb_mono hy0p hz0 hsum hr
       exact ⟨th, hth, hinc, hdec⟩
-    · obtain ⟨hb1, th, hth, hmax, -, -, hinv, hxth⟩ :=
+    · obtain ⟨hb1, th, hth, hmax, hthB, hφ, hinv, hxth⟩ :=
         h.peak ha hγ hb_pos hb_diff hb_mono hy0p hz0 hsum hr
       refine ⟨fun y' hy' => ?_, strictMonoOn_peakMap ha hγ hb_pos hb_diff hb_mono hb1,
         fun y' hy' => hasDerivAt_peakMap ha hγ hb_pos hb_diff hb_mono hb1 hy',
-        th, hth, hmax, hinv.symm, hxth⟩
+        th, hth, hmax, hthB, hφ, hinv.symm, hxth⟩
       obtain ⟨hv, hv1⟩ := mul_rate_threshold_le ha hγ hb1 hy'
       obtain ⟨hm, he⟩ := susceptibleAtThreshold_spec (a := a) (γ := γ) hb_diff hv.le hv1
       exact ⟨_, ⟨hm, he⟩, fun x' hx' =>
@@ -207,10 +208,10 @@ theorem invariant_of_motion_and_peak (hγ : 0 < γ) (ha : 0 ≤ a)
     refine ⟨hxbar, hRbar, rfl, fun x y hx hy hxy hr => ?_, fun x y z h hsum h0 t ht =>
       h.mem_safeRegion ha hγ hb_pos hb_diff hb_mono hybar hR hsum h0 ht,
       fun x y z h hsum h0 => ⟨h.exists_capacity_lt ha hγ hb_pos hb_diff hb_mono hybar hR hsum h0,
-        h.firstHit ha hγ hb_pos hb_diff hb_mono hybar hR hsum h0⟩,
+        h.exists_first_hit ha hγ hb_pos hb_diff hb_mono hybar hR hsum h0⟩,
       fun x₀ y₀ h0 => exists_isControlledSolution ha hγ hb_pos hb_diff hb_mono hybar hR h0,
       fun x y h h0 => ?_⟩
-    · obtain ⟨X, Y, Z, hsol, hX0, hY0, hZ0⟩ := exists_isSolution hγ ha hb_pos hb_diff hb_mono
+    · obtain ⟨X, Y, Z, hsol, hX0, hY0, hZ0⟩ := exists_isSolution ha hγ hb_pos hb_diff hb_mono
         hx hy.le (by linarith : 0 ≤ 1 - x - y) (by ring)
       have := hsol.peak_le_iff ha hγ hb_pos hb_diff hb_mono hybar hR (hY0 ▸ hy)
         (by rw [hZ0]; linarith) (by rw [hX0, hY0, hZ0]; ring) (by rw [hX0, hY0]; exact hr)
@@ -221,11 +222,12 @@ theorem invariant_of_motion_and_peak (hγ : 0 < γ) (ha : 0 ≤ a)
     have hcapmem : (x 0, y 0) ∈ unsafeRegion b a γ ybar →
         susceptibleAtCapacity b a γ ybar (x 0) (y 0) ∈
           Ioc (susceptibleAtThreshold b a γ ybar) (1 - ybar) := fun hu => by
-      obtain ⟨X, Y, Z, hsol, hX0, hY0, hZ0⟩ := exists_isSolution hγ ha hb_pos hb_diff hb_mono
+      obtain ⟨X, Y, Z, hsol, hX0, hY0, hZ0⟩ := exists_isSolution ha hγ hb_pos hb_diff hb_mono
         h0.1 hy0 (by linarith : 0 ≤ 1 - x 0 - y 0) (by ring)
       have hu' : (X 0, Y 0) ∈ unsafeRegion b a γ ybar := by rw [hX0, hY0]; exact hu
       obtain ⟨-, -, -, -, -, hmem⟩ :=
-        hsol.firstHit ha hγ hb_pos hb_diff hb_mono hybar hR (by rw [hX0, hY0, hZ0]; ring) hu'
+        hsol.exists_first_hit ha hγ hb_pos hb_diff hb_mono hybar hR
+          (by rw [hX0, hY0, hZ0]; ring) hu'
       rwa [hX0, hY0] at hmem
     have hγyb : 0 < γ * ybar := mul_pos hγ hybar.1
     refine ⟨fun t ht => ⟨?_, ?_⟩, fun hs => ⟨fun t ht =>

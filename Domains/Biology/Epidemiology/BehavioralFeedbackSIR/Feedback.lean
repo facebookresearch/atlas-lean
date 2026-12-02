@@ -21,7 +21,7 @@ import Mathlib.Tactic.Positivity
 # The behavioral-feedback SIR model: a feedback policy under a capacity constraint
 
 For the behavioral-feedback SIR model with control
-`x' = -(1 - u) (b x / (1 + a y)) x y`, `y' = (1 - u) (b x / (1 + a y)) x y - γ y`
+`x' = -(1 - u) (b(x) / (1 + a y)) x y`, `y' = (1 - u) (b(x) / (1 + a y)) x y - γ y`
 (M. Alutto, L. Cianfanelli, G. Como and F. Fagnani, *Behavioral-feedback SIR epidemic model:
 analysis and control*, CDC 2025, Section 4: the policy (33)–(34) and Proposition 4), this file
 studies the feedback policy that applies no control below a capacity `ȳ` and the control
@@ -56,15 +56,15 @@ namespace Domains.Biology.Epidemiology.BehavioralFeedbackSIR
 /-- **Solution of the controlled behavioral-feedback SIR model.** For a control `u : ℝ → ℝ`,
 the curves `x` and `y` are continuous on `[0, ∞)`, `x t` lies in `[0, 1]` (the domain of `b`)
 for every `t ≥ 0`, and at every `t ≥ 0` they have the right derivatives
-`x' = -(1 - u) (b x / (1 + a y)) x y` and `y' = (1 - u) (b x / (1 + a y)) x y - γ y`. -/
+`x' = -(1 - u) (b(x) / (1 + a y)) x y` and `y' = (1 - u) (b(x) / (1 + a y)) x y - γ y`. -/
 def IsControlledSolution (b : ℝ → ℝ) (a γ : ℝ) (u x y : ℝ → ℝ) : Prop :=
   ContinuousOn x (Ici 0) ∧ ContinuousOn y (Ici 0) ∧ ∀ t, 0 ≤ t → x t ∈ Icc (0 : ℝ) 1 ∧
     HasDerivWithinAt x (-((1 - u t) * (b (x t) / (1 + a * y t)) * x t * y t)) (Ici t) t ∧
     HasDerivWithinAt y ((1 - u t) * (b (x t) / (1 + a * y t)) * x t * y t - γ * y t) (Ici t) t
 
-/-- **Feedback policy under a capacity.** For a capacity `ȳ` (the argument `ybar`),
-`μ(x, y) = ρ(x, ȳ)` if `y = ȳ` and `x̄ < x`, and `μ(x, y) = 0` otherwise, where `ρ = rho b a γ`
-and `x̄ = susceptibleAtThreshold b a γ ybar`. -/
+/-- **Capacity feedback policy of the behavioral-feedback SIR model.** For a capacity `ȳ` (the
+argument `ybar`), `μ(x, y) = ρ(x, ȳ)` if `y = ȳ` and `x̄ < x`, and `μ(x, y) = 0` otherwise,
+where `ρ = rho b a γ` and `x̄ = susceptibleAtThreshold b a γ ybar`. -/
 noncomputable def capacityFeedback (b : ℝ → ℝ) (a γ ybar x y : ℝ) : ℝ :=
   if y = ybar ∧ susceptibleAtThreshold b a γ ybar < x then rho b a γ x ybar else 0
 
@@ -72,7 +72,7 @@ variable {b : ℝ → ℝ} {a γ ybar : ℝ}
 
 /-! ### Right derivatives -/
 
-theorem monotoneOn_of_hasDerivWithinAt_Ici {f f' : ℝ → ℝ} {s t : ℝ}
+private theorem monotoneOn_of_hasDerivWithinAt_Ici {f f' : ℝ → ℝ} {s t : ℝ}
     (hf : ContinuousOn f (Icc s t)) (hf' : ∀ r ∈ Ico s t, HasDerivWithinAt f (f' r) (Ici r) r)
     (hnn : ∀ r ∈ Ico s t, 0 ≤ f' r) : MonotoneOn f (Icc s t) := by
   intro r₁ hr₁ r₂ hr₂ hle
@@ -85,7 +85,7 @@ theorem monotoneOn_of_hasDerivWithinAt_Ici {f f' : ℝ → ℝ} {s t : ℝ}
     ⟨hle, le_rfl⟩
   simpa using this
 
-theorem antitoneOn_of_hasDerivWithinAt_Ici {f f' : ℝ → ℝ} {s t : ℝ}
+private theorem antitoneOn_of_hasDerivWithinAt_Ici {f f' : ℝ → ℝ} {s t : ℝ}
     (hf : ContinuousOn f (Icc s t)) (hf' : ∀ r ∈ Ico s t, HasDerivWithinAt f (f' r) (Ici r) r)
     (hnp : ∀ r ∈ Ico s t, f' r ≤ 0) : AntitoneOn f (Icc s t) := by
   have := monotoneOn_of_hasDerivWithinAt_Ici (f := fun r => -f r) (f' := fun r => -f' r)
@@ -94,7 +94,7 @@ theorem antitoneOn_of_hasDerivWithinAt_Ici {f f' : ℝ → ℝ} {s t : ℝ}
   simpa using this hr₁ hr₂ hle
 
 -- A continuous right derivative is a derivative.
-theorem hasDerivWithinAt_Icc_of_Ici {f f' : ℝ → ℝ} {s t : ℝ} (hst : s ≤ t)
+private theorem hasDerivWithinAt_Icc_of_Ici {f f' : ℝ → ℝ} {s t : ℝ} (hst : s ≤ t)
     (hf : ContinuousOn f (Icc s t)) (hf' : ∀ r ∈ Ico s t, HasDerivWithinAt f (f' r) (Ici r) r)
     (hc : ContinuousOn f' (Icc s t)) : ∀ r ∈ Icc s t, HasDerivWithinAt f (f' r) (Icc s t) r := by
   set g : ℝ → ℝ := fun r => f' (max s (min t r)) with hg
@@ -114,7 +114,7 @@ theorem hasDerivWithinAt_Icc_of_Ici {f f' : ℝ → ℝ} {s t : ℝ} (hst : s �
   rw [← hgeq r hr]
   exact hd.hasDerivWithinAt.congr (fun q hq => hfeq q hq) (hfeq r hr)
 
-theorem hasDerivWithinAt_Ici_of_Ici {f f' : ℝ → ℝ} {s : ℝ} (hf : ContinuousOn f (Ici s))
+private theorem hasDerivWithinAt_Ici_of_Ici {f f' : ℝ → ℝ} {s : ℝ} (hf : ContinuousOn f (Ici s))
     (hf' : ∀ r ∈ Ici s, HasDerivWithinAt f (f' r) (Ici r) r) (hc : ContinuousOn f' (Ici s)) :
     ∀ r ∈ Ici s, HasDerivWithinAt f (f' r) (Ici s) r := by
   intro r hr
@@ -126,7 +126,7 @@ theorem hasDerivWithinAt_Ici_of_Ici {f f' : ℝ → ℝ} {s : ℝ} (hf : Continu
 
 
 -- A curve with right derivative `u' = k u` on `[t₀, T)`, `k` continuous, is `u(t₀) e^{∫ k}`.
-theorem eq_mul_exp_integral_of_right {u k : ℝ → ℝ} {t₀ T : ℝ}
+private theorem eq_mul_exp_integral_of_right {u k : ℝ → ℝ} {t₀ T : ℝ}
     (hk : ContinuousOn k (Icc t₀ T)) (huc : ContinuousOn u (Icc t₀ T))
     (hu : ∀ t ∈ Ico t₀ T, HasDerivWithinAt u (k t * u t) (Ici t) t) :
     ∀ t ∈ Icc t₀ T, u t = u t₀ * exp (∫ s in t₀..t, k s) := by
@@ -156,7 +156,7 @@ theorem eq_mul_exp_integral_of_right {u k : ℝ → ℝ} {t₀ T : ℝ}
   simp only [hG0, neg_zero, exp_zero, mul_one] at hconst
   rw [← hGt, ← hconst, mul_assoc, ← exp_add, neg_add_cancel, exp_zero, mul_one]
 
-theorem hasDerivWithinAt_shift {f : ℝ → ℝ} {f' t₀ s : ℝ}
+private theorem hasDerivWithinAt_shift {f : ℝ → ℝ} {f' t₀ s : ℝ}
     (hf : HasDerivWithinAt f f' (Ici t₀) (t₀ + s)) :
     HasDerivWithinAt (fun s => f (t₀ + s)) f' (Ici 0) s := by
   have hh : HasDerivWithinAt (fun s => t₀ + s) 1 (Ici 0) s :=
@@ -166,7 +166,7 @@ theorem hasDerivWithinAt_shift {f : ℝ → ℝ} {f' t₀ s : ℝ}
   exact this
 
 -- Gluing a curve on `[0, s₁]` to a curve started at `s₁`.
-theorem hasDerivWithinAt_glue {f g F G : ℝ → ℝ} {s₁ : ℝ} (hs₁ : 0 ≤ s₁)
+private theorem hasDerivWithinAt_glue {f g F G : ℝ → ℝ} {s₁ : ℝ} (hs₁ : 0 ≤ s₁)
     (hf : ∀ t ∈ Icc 0 s₁, HasDerivWithinAt f (F t) (Icc 0 s₁) t)
     (hg : ∀ t, 0 ≤ t → HasDerivWithinAt g (G t) (Ici 0) t)
     (h0 : f s₁ = g 0) (hF : F s₁ = G 0) {t : ℝ} (ht : 0 ≤ t) :
@@ -218,7 +218,7 @@ theorem hasDerivWithinAt_glue {f g F G : ℝ → ℝ} {s₁ : ℝ} (hs₁ : 0 �
 
 
 -- Gluing right derivatives at `s₁`.
-theorem hasDerivWithinAt_Ici_glue {f g F G : ℝ → ℝ} {s₁ t : ℝ}
+private theorem hasDerivWithinAt_Ici_glue {f g F G : ℝ → ℝ} {s₁ t : ℝ}
     (hf : ∀ t ∈ Ico 0 s₁, HasDerivWithinAt f (F t) (Ici t) t)
     (hg : ∀ t, 0 ≤ t → HasDerivWithinAt g (G t) (Ici t) t) (ht : 0 ≤ t) :
     HasDerivWithinAt (fun t => if t < s₁ then f t else g (t - s₁))
@@ -238,7 +238,7 @@ theorem hasDerivWithinAt_Ici_glue {f g F G : ℝ → ℝ} {s₁ t : ℝ}
     refine hc.congr_of_mem (fun r hr => ?_) (mem_Ici.2 le_rfl)
     simp [not_lt.2 (hts.trans (mem_Ici.1 hr))]
 
-theorem continuousOn_Ici_glue {f g : ℝ → ℝ} {s₁ : ℝ} (hs₁ : 0 ≤ s₁)
+private theorem continuousOn_Ici_glue {f g : ℝ → ℝ} {s₁ : ℝ} (hs₁ : 0 ≤ s₁)
     (hf : ContinuousOn f (Icc 0 s₁)) (hg : ContinuousOn g (Ici 0)) (h0 : f s₁ = g 0) :
     ContinuousOn (fun t => if t < s₁ then f t else g (t - s₁)) (Ici 0) := by
   have h1 : ContinuousOn (fun t => if t < s₁ then f t else g (t - s₁)) (Icc 0 s₁) :=
@@ -256,7 +256,8 @@ theorem continuousOn_Ici_glue {f g : ℝ → ℝ} {s₁ : ℝ} (hs₁ : 0 ≤ s�
 
 /-! ### Uncontrolled stretches -/
 
-theorem continuousOn_field {x y : ℝ → ℝ} {S : Set ℝ} (ha : 0 ≤ a) (hb : ContinuousOn b (Icc 0 1))
+private theorem continuousOn_field {x y : ℝ → ℝ} {S : Set ℝ} (ha : 0 ≤ a)
+    (hb : ContinuousOn b (Icc 0 1))
     (hxc : ContinuousOn x S) (hyc : ContinuousOn y S) (hxI : ∀ t ∈ S, x t ∈ Icc (0 : ℝ) 1)
     (hy : ∀ t ∈ S, 0 ≤ y t) :
     ContinuousOn (fun t => -(b (x t) / (1 + a * y t) * x t * y t)) S ∧
@@ -268,7 +269,7 @@ theorem continuousOn_field {x y : ℝ → ℝ} {S : Set ℝ} (ha : 0 ≤ a) (hb 
   exact ⟨((hβ.mul hxc).mul hyc).neg, ((hβ.mul hxc).mul hyc).sub (continuousOn_const.mul hyc)⟩
 
 -- An uncontrolled stretch on `[0, s₁]` extends to a solution on `[0, ∞)`.
-theorem exists_isSolution_extend (hγ : 0 < γ) (ha : 0 ≤ a)
+theorem exists_isSolution_extend (ha : 0 ≤ a) (hγ : 0 < γ)
     (hb_pos : ∀ x ∈ Icc (0 : ℝ) 1, 0 < b x) (hb_diff : DifferentiableOn ℝ b (Icc 0 1))
     (hb_mono : MonotoneOn b (Icc 0 1)) {x y : ℝ → ℝ} {s₁ : ℝ} (hs₁ : 0 ≤ s₁)
     (hxc : ContinuousOn x (Icc 0 s₁)) (hyc : ContinuousOn y (Icc 0 s₁))
@@ -281,7 +282,7 @@ theorem exists_isSolution_extend (hγ : 0 < γ) (ha : 0 ≤ a)
       ∀ t, Z t = 1 - X t - Y t := by
   have hb := continuousOn_rate hb_diff
   have hs₁mem := hmem s₁ ⟨hs₁, le_rfl⟩
-  obtain ⟨X', Y', Z', hsol, hX0, hY0, -⟩ := exists_isSolution hγ ha hb_pos hb_diff hb_mono
+  obtain ⟨X', Y', Z', hsol, hX0, hY0, -⟩ := exists_isSolution ha hγ hb_pos hb_diff hb_mono
     hs₁mem.1.1 hs₁mem.2 (by linarith : 0 ≤ 1 - x s₁ - y s₁) (by ring)
   obtain ⟨hFx, hFy⟩ := continuousOn_field (γ := γ) ha hb hxc hyc (fun t ht => (hmem t ht).1)
     fun t ht => (hmem t ht).2
@@ -685,7 +686,7 @@ theorem exists_isSolution_eqOn (h : IsControlledSolution b a γ
       ∀ t, Z t = 1 - X t - Y t := by
   have hmem : ∀ t, 0 ≤ t → 0 ≤ x t ∧ 0 ≤ y t ∧ x t + y t ≤ 1 := fun t ht =>
     h.mem_simplex hγ hb_diff hybar hy0 hsum ht
-  exact exists_isSolution_extend hγ ha hb_pos hb_diff hb_mono hs₁
+  exact exists_isSolution_extend ha hγ hb_pos hb_diff hb_mono hs₁
     (h.continuousOn_x.mono Icc_subset_Ici_self) (h.continuousOn_y.mono Icc_subset_Ici_self)
     (fun t ht => (h.hasDerivWithinAt_of_eq_zero ht.1 (hu t ht)).1)
     (fun t ht => (h.hasDerivWithinAt_of_eq_zero ht.1 (hu t ht)).2)
@@ -847,7 +848,7 @@ theorem of_mem_unsafeRegion (h : IsControlledSolution b a γ
   have hX0 := hXY 0 ⟨le_rfl, hs₁.1⟩
   have h0' : (X 0, Y 0) ∈ unsafeRegion b a γ ybar := by rw [hX0.1, hX0.2]; exact h0
   obtain ⟨ts, hts0, hYts, hYlt, hXts, hcapmem⟩ :=
-    hsol.firstHit ha hγ hb_pos hb_diff hb_mono hybar hR (by rw [hZ 0]; ring) h0'
+    hsol.exists_first_hit ha hγ hb_pos hb_diff hb_mono hybar hR (by rw [hZ 0]; ring) h0'
   rw [hX0.1, hX0.2] at hXts hcapmem
   have htss₁ : ts = s₁ := by
     rcases lt_trichotomy ts s₁ with hlt | heq | hgt
@@ -1013,11 +1014,11 @@ theorem integral_of_mem_unsafeRegion (h : IsControlledSolution b a γ
   set xbar := susceptibleAtThreshold b a γ ybar with hxbardef
   set hcap := susceptibleAtCapacity b a γ ybar (x 0) (y 0) with hcapdef
   have hcapmem : hcap ∈ Ioc xbar (1 - ybar) := by
-    obtain ⟨X, Y, Z, hsol, hX0, hY0, hZ0⟩ := exists_isSolution hγ ha hb_pos hb_diff hb_mono
+    obtain ⟨X, Y, Z, hsol, hX0, hY0, hZ0⟩ := exists_isSolution ha hγ hb_pos hb_diff hb_mono
       hx0 hy0p.le (by linarith : 0 ≤ 1 - x 0 - y 0) (by ring)
     have h0' : (X 0, Y 0) ∈ unsafeRegion b a γ ybar := by rw [hX0, hY0]; exact h0
     obtain ⟨-, -, -, -, -, hmem⟩ :=
-      hsol.firstHit ha hγ hb_pos hb_diff hb_mono hybar hR (by rw [hX0, hY0, hZ0]; ring) h0'
+      hsol.exists_first_hit ha hγ hb_pos hb_diff hb_mono hybar hR (by rw [hX0, hY0, hZ0]; ring) h0'
     rwa [hX0, hY0] at hmem
   have hγyb : 0 < γ * ybar := mul_pos hγ hybar.1
   set L := (hcap - xbar) / (γ * ybar) with hLdef
@@ -1086,7 +1087,7 @@ theorem exists_isControlledSolution (ha : 0 ≤ a) (hγ : 0 < γ)
       (fun t => capacityFeedback b a γ ybar (x t) (y t)) x y ∧ x 0 = x₀ ∧ y 0 = y₀ := by
   obtain ⟨hx₀, hy₀, hsum, hyb₀⟩ := h0
   simp only at hx₀ hy₀ hsum hyb₀
-  obtain ⟨X, Y, Z, hsol, hX0, hY0, hZ0⟩ := exists_isSolution hγ ha hb_pos hb_diff hb_mono
+  obtain ⟨X, Y, Z, hsol, hX0, hY0, hZ0⟩ := exists_isSolution ha hγ hb_pos hb_diff hb_mono
     hx₀ hy₀ (by linarith : 0 ≤ 1 - x₀ - y₀) (by ring)
   have hsum' : X 0 + Y 0 + Z 0 = 1 := by rw [hX0, hY0, hZ0]; ring
   obtain ⟨-, -, ⟨hxbarpos, hxbarlt⟩, -, hRbar⟩ :=
@@ -1115,9 +1116,9 @@ theorem exists_isControlledSolution (ha : 0 ≤ a) (hγ : 0 < γ)
     rw [hX0, hY0]
     exact ⟨⟨hx₀, hy₀, hsum, hyb₀⟩, hsafe⟩
   obtain ⟨ts, hts0, hYts, hYlt, hXts, hcapmem⟩ :=
-    hsol.firstHit ha hγ hb_pos hb_diff hb_mono hybar hR hsum' hunsafe
+    hsol.exists_first_hit ha hγ hb_pos hb_diff hb_mono hybar hR hsum' hunsafe
   set hcap := susceptibleAtCapacity b a γ ybar (X 0) (Y 0) with hcapdef
-  obtain ⟨X₂, Y₂, Z₂, hsol₂, hX₂0, hY₂0, -⟩ := exists_isSolution hγ ha hb_pos hb_diff hb_mono
+  obtain ⟨X₂, Y₂, Z₂, hsol₂, hX₂0, hY₂0, -⟩ := exists_isSolution ha hγ hb_pos hb_diff hb_mono
     hxbarpos.le hybar.1.le (by linarith : 0 ≤ 1 - xbar - ybar) (by ring)
   have hb := continuousOn_rate hb_diff
   have hX₂le : ∀ t, 0 ≤ t → X₂ t ≤ xbar := fun t ht => hX₂0 ▸

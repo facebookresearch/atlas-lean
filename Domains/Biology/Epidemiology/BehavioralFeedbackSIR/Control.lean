@@ -19,11 +19,11 @@ import Mathlib.Tactic.Positivity
 
 For the behavioral-feedback SIR model of `Basic.lean` (M. Alutto, L. Cianfanelli, G. Como and
 F. Fagnani, *Behavioral-feedback SIR epidemic model: analysis and control*, CDC 2025,
-Section 3, Lemmas 3–6), fix a capacity `ȳ ∈ (0, 1)` (the argument `ybar`) with
-`R(1 - ȳ, ȳ) > 1` and let `x̄ = f⁻¹(γ (1 + a ȳ))` (`susceptibleAtThreshold b a γ ybar`), so that
-`R(x̄, ȳ) = 1`. This file
-splits the states below the capacity into those whose uncontrolled solution stays below it and
-those whose uncontrolled solution exceeds it.
+Section 3: Lemmas 4 and 5, and (20) of Lemma 6), fix a capacity `ȳ ∈ (0, 1)` (the argument
+`ybar`) with `R(1 - ȳ, ȳ) > 1` and let `x̄ = f⁻¹(γ (1 + a ȳ))`
+(`susceptibleAtThreshold b a γ ybar`), so that `R(x̄, ȳ) = 1`. This file splits the states
+below the capacity into those whose uncontrolled solution stays below it and those whose
+uncontrolled solution exceeds it.
 
 ## Main definitions
 
@@ -38,8 +38,8 @@ those whose uncontrolled solution exceeds it.
 * `IsSolution.mem_safeRegion`: `D⁻_ȳ` is positively invariant, and a solution starting there
   stays below the capacity.
 * `IsSolution.exists_capacity_lt`: a solution starting in `D⁺_ȳ` exceeds the capacity.
-* `IsSolution.firstHit`: a solution starting in `D⁺_ȳ` first reaches `y = ȳ` at the susceptible
-  fraction `h(x(0), y(0)) ∈ (x̄, 1 - ȳ]`.
+* `IsSolution.exists_first_hit`: a solution starting in `D⁺_ȳ` first reaches `y = ȳ` at the
+  susceptible fraction `h(x(0), y(0)) ∈ (x̄, 1 - ȳ]`.
 -/
 
 @[expose] public section
@@ -49,30 +49,40 @@ open scoped Topology
 
 namespace Domains.Biology.Epidemiology.BehavioralFeedbackSIR
 
-/-- **States below the capacity.** For a capacity `ȳ` (the argument `ybar`), `D_ȳ` is the set of
-pairs `(x, y)` of susceptible and infected fractions with `0 ≤ x`, `0 ≤ y`, `x + y ≤ 1` and
-`y ≤ ȳ`. -/
+/-- **Capacity region of the behavioral-feedback SIR model.** For a capacity `ȳ` (the argument
+`ybar`), `D_ȳ` is the set of pairs `(x, y)` of susceptible and infected fractions with `0 ≤ x`,
+`0 ≤ y`, `x + y ≤ 1` and `y ≤ ȳ`. -/
 def capacityRegion (ybar : ℝ) : Set (ℝ × ℝ) :=
   {p | 0 ≤ p.1 ∧ 0 ≤ p.2 ∧ p.1 + p.2 ≤ 1 ∧ p.2 ≤ ybar}
 
-/-- **States whose uncontrolled solution stays below the capacity.** For a capacity `ȳ` (the
-argument `ybar`), `D⁻_ȳ` is the set of states `(x, y)` of `capacityRegion ybar` with
-`R(x, y) ≤ 1`, `y = 0`, or `ψ(x, y) ≤ ψ(x̄, ȳ)`, where `R = reproductionNumber b a γ`,
-`ψ = invariant b a γ` and `x̄ = susceptibleAtThreshold b a γ ybar`. -/
+/-- **Region `D⁻_ȳ` of the behavioral-feedback SIR model.** For a capacity `ȳ` (the argument
+`ybar`), `D⁻_ȳ` is the set of states `(x, y)` of `capacityRegion ybar` with `R(x, y) ≤ 1`,
+`y = 0`, or `ψ(x, y) ≤ ψ(x̄, ȳ)`, where `R = reproductionNumber b a γ`, `ψ = invariant b a γ`
+and `x̄ = susceptibleAtThreshold b a γ ybar`. When `γ > 0`, `a ≥ 0`, `b` is positive,
+differentiable and non-decreasing on `[0, 1]`, `ȳ ∈ (0, 1)` and `R(1 - ȳ, ȳ) > 1`, every
+solution of the model starting in the simplex at a state of `D⁻_ȳ` stays in `D⁻_ȳ`, with
+`y ≤ ȳ` (`invariant_of_motion_and_peak`). -/
 def safeRegion (b : ℝ → ℝ) (a γ ybar : ℝ) : Set (ℝ × ℝ) :=
   {p | p ∈ capacityRegion ybar ∧ (reproductionNumber b a γ p.1 p.2 ≤ 1 ∨ p.2 = 0 ∨
     invariant b a γ p.1 p.2 ≤ invariant b a γ (susceptibleAtThreshold b a γ ybar) ybar)}
 
-/-- **States whose uncontrolled solution exceeds the capacity.** For a capacity `ȳ` (the argument
-`ybar`), `D⁺_ȳ = capacityRegion ybar \ safeRegion b a γ ybar`. -/
+/-- **Region `D⁺_ȳ` of the behavioral-feedback SIR model.** For a capacity `ȳ` (the argument
+`ybar`), `D⁺_ȳ = capacityRegion ybar \ safeRegion b a γ ybar`. When `γ > 0`, `a ≥ 0`, `b` is
+positive, differentiable and non-decreasing on `[0, 1]`, `ȳ ∈ (0, 1)` and `R(1 - ȳ, ȳ) > 1`,
+every solution of the model starting in the simplex at a state of `D⁺_ȳ` has `y(t) > ȳ` at
+some time `t ≥ 0` (`invariant_of_motion_and_peak`). -/
 def unsafeRegion (b : ℝ → ℝ) (a γ ybar : ℝ) : Set (ℝ × ℝ) :=
   capacityRegion ybar \ safeRegion b a γ ybar
 
-/-- **Susceptible fraction at which the capacity is reached.** For a capacity `ȳ` (the argument
-`ybar`) and a state `(x, y)`, `h(x, y)` is the value at `ψ(x, y)` of `Function.invFunOn` of
-`ψ(·, ȳ)` on `(x̄, 1 - ȳ]`, where `ψ = invariant b a γ` and
-`x̄ = susceptibleAtThreshold b a γ ybar`: a point `h` of `(x̄, 1 - ȳ]` with `ψ(h, ȳ) = ψ(x, y)`
-whenever one exists (an unspecified real number otherwise). -/
+/-- **Susceptible fraction on the capacity line at the same level of the invariant, in the
+behavioral-feedback SIR model.** For a capacity `ȳ` (the argument `ybar`) and a state `(x, y)`,
+`h(x, y)` is the value at `ψ(x, y)` of `Function.invFunOn` of `ψ(·, ȳ)` on `(x̄, 1 - ȳ]`, where
+`ψ = invariant b a γ` and `x̄ = susceptibleAtThreshold b a γ ybar`: a point `h` of `(x̄, 1 - ȳ]`
+with `ψ(h, ȳ) = ψ(x, y)` whenever one exists (an unspecified real number otherwise). When
+`γ > 0`, `a ≥ 0`, `b` is positive, differentiable and non-decreasing on `[0, 1]`, `ȳ ∈ (0, 1)`
+and `R(1 - ȳ, ȳ) > 1`, every solution of the model starting in the simplex at a state
+`(x(0), y(0))` of `D⁺_ȳ` first reaches `y = ȳ` with `x = h(x(0), y(0))`, and
+`h(x(0), y(0)) ∈ (x̄, 1 - ȳ]` (`invariant_of_motion_and_peak`). -/
 noncomputable def susceptibleAtCapacity (b : ℝ → ℝ) (a γ ybar x y : ℝ) : ℝ :=
   Function.invFunOn (fun s => invariant b a γ s ybar)
     (Ioc (susceptibleAtThreshold b a γ ybar) (1 - ybar)) (invariant b a γ x y)
@@ -258,7 +268,7 @@ theorem exists_capacity_lt (h : IsSolution b a γ x y z) (ha : 0 ≤ a) (hγ : 0
   exact ⟨th, hth.le, not_le.1 hpk⟩
 
 
-theorem firstHit (h : IsSolution b a γ x y z) (ha : 0 ≤ a) (hγ : 0 < γ)
+theorem exists_first_hit (h : IsSolution b a γ x y z) (ha : 0 ≤ a) (hγ : 0 < γ)
     (hb_pos : ∀ x ∈ Icc (0 : ℝ) 1, 0 < b x) (hb_diff : DifferentiableOn ℝ b (Icc 0 1))
     (hb_mono : MonotoneOn b (Icc 0 1)) (hybar : ybar ∈ Ioo (0 : ℝ) 1)
     (hR : 1 < reproductionNumber b a γ (1 - ybar) ybar) (hsum : x 0 + y 0 + z 0 = 1)

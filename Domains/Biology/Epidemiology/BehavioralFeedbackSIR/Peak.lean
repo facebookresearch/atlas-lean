@@ -54,21 +54,22 @@ open scoped Topology
 
 namespace Domains.Biology.Epidemiology.BehavioralFeedbackSIR
 
-/-- **Bound on the peak prevalence.** `y_a = 1` when `a = 0`, and
-`y_a = min 1 ((f(1) - γ) / (a γ))` when `a ≠ 0`, where `f(x) = x b(x)`, so that `f(1) = b(1)`;
-`x / 0 = 0`. -/
+/-- **Upper end of the domain of the peak map of the behavioral-feedback SIR model.**
+`y_a = 1` when `a = 0`, and `y_a = min 1 ((f(1) - γ) / (a γ))` when `a ≠ 0`, where
+`f(x) = x b(x)`, so that `f(1) = b(1)`; `x / 0 = 0`. When `γ > 0`, `a ≥ 0` and `γ < f(1)`,
+every `y ∈ (0, y_a]` has `0 < γ (1 + a y) ≤ f(1)`. -/
 noncomputable def peakBound (b : ℝ → ℝ) (a γ : ℝ) : ℝ :=
   if a = 0 then 1 else min 1 ((b 1 - γ) / (a * γ))
 
-/-- **Susceptible fraction on the curve `R = 1`.** `f⁻¹(γ (1 + a y))`, where `f(x) = x b(x)`
-on `[0, 1]`: the value of `Function.invFunOn f (Icc 0 1)` at `γ (1 + a y)`, a point `x` of
-`[0, 1]` with `x b(x) = γ (1 + a y)` whenever one exists (an unspecified real number otherwise).
--/
+/-- **Susceptible fraction on the curve `R = 1` of the behavioral-feedback SIR model.**
+`f⁻¹(γ (1 + a y))`, where `f(x) = x b(x)` on `[0, 1]`: the value of
+`Function.invFunOn f (Icc 0 1)` at `γ (1 + a y)`, a point `x` of `[0, 1]` with
+`x b(x) = γ (1 + a y)` whenever one exists (an unspecified real number otherwise). -/
 noncomputable def susceptibleAtThreshold (b : ℝ → ℝ) (a γ y : ℝ) : ℝ :=
   Function.invFunOn (fun x => x * b x) (Icc 0 1) (γ * (1 + a * y))
 
-/-- **Peak map.** `φ(y) = ψ(f⁻¹(γ (1 + a y)), y)`, where `ψ = invariant b a γ` and
-`f⁻¹(γ (1 + a y)) = susceptibleAtThreshold b a γ y`. -/
+/-- **Peak map of the behavioral-feedback SIR model.** `φ(y) = ψ(f⁻¹(γ (1 + a y)), y)`, where
+`ψ = invariant b a γ` and `f⁻¹(γ (1 + a y)) = susceptibleAtThreshold b a γ y`. -/
 noncomputable def peakMap (b : ℝ → ℝ) (a γ y : ℝ) : ℝ :=
   invariant b a γ (susceptibleAtThreshold b a γ y) y
 
@@ -115,7 +116,7 @@ theorem susceptibleAtThreshold_eq (hb_pos : ∀ x ∈ Icc (0 : ℝ) 1, 0 < b x)
 
 /-! ### Slopes -/
 
-theorem eventually_lt_of_hasDerivWithinAt_neg {f : ℝ → ℝ} {f' t : ℝ}
+private theorem eventually_lt_of_hasDerivWithinAt_neg {f : ℝ → ℝ} {f' t : ℝ}
     (hf : HasDerivWithinAt f f' (Ici t) t) (hf' : f' < 0) : ∀ᶠ s in 𝓝[>] t, f s < f t := by
   have h := hasDerivWithinAt_iff_tendsto_slope.1 (hf.mono Ioi_subset_Ici_self)
   rw [sdiff_singleton_eq_self (fun h => lt_irrefl t h)] at h
@@ -127,7 +128,8 @@ theorem eventually_lt_of_hasDerivWithinAt_neg {f : ℝ → ℝ} {f' t : ℝ}
   · linarith
   · linarith
 
-theorem nonneg_of_hasDerivAt_of_eventually_lt {f : ℝ → ℝ} {f' t : ℝ} (hf : HasDerivAt f f' t)
+private theorem nonneg_of_hasDerivAt_of_eventually_lt {f : ℝ → ℝ} {f' t : ℝ}
+    (hf : HasDerivAt f f' t)
     (hl : ∀ᶠ s in 𝓝[<] t, f s < f t) : 0 ≤ f' := by
   have h := (hasDerivAt_iff_tendsto_slope.1 hf).mono_left
     (nhdsWithin_mono t fun s hs => (mem_Iio.1 hs).ne)
@@ -482,7 +484,7 @@ theorem exists_peak_time (h : IsSolution b a γ x y z) (ha : 0 ≤ a) (hγ : 0 <
   have hex : ∃ s, 0 ≤ s ∧ r s ≤ 1 := by
     by_contra hne
     push Not at hne
-    obtain ⟨xinf, -, hy, -⟩ := h.tendsto_infectionFree hγ ha hb_pos hb hy0.le hz0 hsum
+    obtain ⟨xinf, -, hy, -⟩ := h.tendsto_infectionFree ha hγ hb_pos hb hy0.le hz0 hsum
     have hmono : StrictMonoOn y (Ici 0) := by
       refine strictMonoOn_of_deriv_pos (convex_Ici 0) h.continuousOn_infected ?_
       rw [interior_Ici]
