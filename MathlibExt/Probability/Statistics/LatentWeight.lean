@@ -103,6 +103,17 @@ theorem exists_eq_finsetInf (hs : s.Nonempty) : ∃ y ∈ s, f y = ⨅ z : s, f 
   obtain ⟨⟨y, hy⟩, h⟩ := exists_eq_ciInf_of_finite (f := fun z : s => f z)
   exact ⟨y, hy, h⟩
 
+theorem finsetInf_singleton (a : α) : ⨅ z : ({a} : Finset α), f z = f a :=
+  le_antisymm (finsetInf_le (mem_singleton_self a))
+    (le_finsetInf (singleton_nonempty a) fun y hy => by rw [mem_singleton.1 hy])
+
+theorem finsetInf_eq_inf' (hs : s.Nonempty) : ⨅ z : s, f z = s.inf' hs f := by
+  apply le_antisymm
+  · obtain ⟨y, hy, h⟩ := Finset.exists_mem_eq_inf' hs f
+    rw [h]
+    exact finsetInf_le hy
+  · exact le_finsetInf hs fun y hy => Finset.inf'_le f hy
+
 end FinsetInf
 
 /-! ### Distributions on a finite set -/
@@ -433,16 +444,28 @@ theorem weights_eq_of_mem_coordOrbit {Q : StdSimplex ℝ (ι → 𝒳)}
   obtain ⟨σ, rfl⟩ := mem_coordOrbit.1 h
   exact hQ σ x
 
+-- The words whose orbit is the orbit of `x` are the words of that orbit.
+theorem filter_coordOrbit_eq [Fintype 𝒳] (x : ι → 𝒳) :
+    univ.filter (fun a => coordOrbit a = coordOrbit x) = coordOrbit x := by
+  ext a
+  simp [mem_coordOrbit_iff_coordOrbit_eq]
+
+-- Splitting a sum over words into sums over the orbits.
+theorem sum_eq_sum_coordOrbit [Fintype 𝒳] (g : (ι → 𝒳) → ℝ) :
+    ∑ x, g x = ∑ z ∈ (univ : Finset (ι → 𝒳)).image coordOrbit, ∑ x ∈ z, g x := by
+  rw [← Finset.sum_fiberwise_of_maps_to (g := coordOrbit) (t := univ.image coordOrbit)
+    fun x _ => mem_image_of_mem _ (mem_univ x)]
+  refine Finset.sum_congr rfl fun z hz => ?_
+  obtain ⟨x, -, rfl⟩ := mem_image.1 hz
+  rw [filter_coordOrbit_eq]
+
 -- Grouping a sum over words by orbits.
 theorem sum_comp_coordOrbit [Fintype 𝒳] (φ : Finset (ι → 𝒳) → ℝ) :
     ∑ x, φ (coordOrbit x) = ∑ z ∈ univ.image coordOrbit, (#z : ℝ) * φ z := by
   rw [Finset.sum_comp]
   refine Finset.sum_congr rfl fun z hz => ?_
   obtain ⟨x, -, rfl⟩ := mem_image.1 hz
-  have : univ.filter (fun a => coordOrbit a = coordOrbit x) = coordOrbit x := by
-    ext a
-    simp [mem_coordOrbit_iff_coordOrbit_eq]
-  rw [this, nsmul_eq_mul]
+  rw [filter_coordOrbit_eq, nsmul_eq_mul]
 
 end Orbit
 
