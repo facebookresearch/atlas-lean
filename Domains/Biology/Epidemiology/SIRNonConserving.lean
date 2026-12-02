@@ -18,13 +18,48 @@ import Mathlib.Analysis.Calculus.LocalExtr.Basic
 /-!
 # Closed-form solution of the non-population-conserving SIR model
 
-WIP
+In the non-population-conserving SIR model (SIR-NC) of Borkar and Manjunath, removed individuals
+leave the mixing population, so new infections are normalised by the current number `S + I` of
+susceptible and infectious individuals rather than by a conserved total:
+
+  `S' = -λ I S / (S + I)`,   `I' = λ I S / (S + I) - γ I`.
+
+While `S, I > 0`, the ratio `x = S / I` solves the linear equation `x' = -(λ - γ) x`, so
+`x(t) = C e^{-∫₀ᵗ (λ - γ)}` with `C = S(0) / I(0)`, and `I' = (λ x / (1 + x) - γ) I` is an explicit
+linear equation for `I`. A removed sub-compartment `R' = β I` is recovered from `I` by quadrature.
+With infections imported at a constant rate `ν` from outside the community, the ratio `r = I / S`
+solves `r' = (λ - γ + ν) r + ν`, and `I` is explicit up to one convolution integral against `S`.
+
+## Main definitions
+
+* `IsSolution`: the SIR-NC model, with rates that may depend on time, for `t ≥ 0`.
+* `IsImportSolution`: the SIR-NC model with constant rates and imported infections.
+
+## Main results
+
+* `closed_form_solution`: for positive initial values, solutions exist and are given by the
+  explicit formulas. For constant rates with `γ > 0`, they stay positive, the removed
+  sub-compartment is a quadrature of `I`, an outbreak occurs iff `λ / γ > 1 + I(0) / S(0)`, `S`
+  and `I` have closed forms when `λ ≠ γ`, the infectives peak at
+  `T_max = (log (C (λ - γ) / γ))⁺ / (λ - γ)` when `λ > γ` and decrease from the start when
+  `λ < γ`. For continuous time-dependent rates, `I` is an explicit quadrature, and every time at
+  which `I` is largest solves the peak equation. With imported infections, `S` has a closed form
+  and `I` is explicit up to one convolution integral.
+
+Uniqueness is proved without a Lipschitz estimate: along any solution the linear equations above
+keep `S` and `I` equal to the explicit, positive solution on every interval `[0, T]` on which they
+are positive, and a continuation argument shows that they stay positive.
+
+## References
+
+* V. S. Borkar and D. Manjunath, *Revisiting SIR in the age of COVID-19: explicit solutions and
+  control problems*, SIAM J. Control Optim. 60 (2022) S370–S395; preprint arXiv:2010.06445,
+  §2 (the model, the outbreak condition and Theorem 1) and §3.1 (Theorem 2).
 -/
 
 @[expose] public section
 
-open Real Set Filter
-open scoped Topology
+open Real Set
 
 namespace Domains.Biology.Epidemiology.SIRNonConserving
 
@@ -69,7 +104,7 @@ private lemma hasDerivAt_ratioF (hlam : Continuous lam) (hγ : Continuous γ) (C
   have h : HasDerivAt (fun u => C * exp (-∫ s in (0 : ℝ)..u, (lam s - γ s)))
       (C * (exp (-∫ s in (0 : ℝ)..t, (lam s - γ s)) * -(lam t - γ t))) t :=
     hF.neg.exp.const_mul C
-  show HasDerivAt (fun u => C * exp (-∫ s in (0 : ℝ)..u, (lam s - γ s))) _ t
+  change HasDerivAt (fun u => C * exp (-∫ s in (0 : ℝ)..u, (lam s - γ s))) _ t
   convert h using 1
   simp only [ratioF]
   ring
@@ -98,7 +133,7 @@ private lemma hasDerivAt_infectedF (hlam : Continuous lam) (hγ : Continuous γ)
       (I₀ * (exp (∫ s in (0 : ℝ)..t, growthF lam γ (S₀ / I₀) s) * growthF lam γ (S₀ / I₀) t))
       t :=
     hF.exp.const_mul I₀
-  show HasDerivAt (fun u => I₀ * exp (∫ s in (0 : ℝ)..u, growthF lam γ (S₀ / I₀) s)) _ t
+  change HasDerivAt (fun u => I₀ * exp (∫ s in (0 : ℝ)..u, growthF lam γ (S₀ / I₀) s)) _ t
   convert h using 1
   simp only [infectedF]
   ring
@@ -107,7 +142,7 @@ private lemma infectedF_pos {S₀ I₀ : ℝ} (hI₀ : 0 < I₀) (t : ℝ) :
     0 < infectedF lam γ S₀ I₀ t :=
   mul_pos hI₀ (exp_pos _)
 
-/-- The explicit pair solves the model with the given initial values. -/
+-- The explicit pair solves the model.
 private lemma isSolution_explicit (hlam : Continuous lam) (hγ : Continuous γ) {S₀ I₀ : ℝ}
     (hS₀ : 0 < S₀) (hI₀ : 0 < I₀) :
     IsSolution lam γ (susceptibleF lam γ S₀ I₀) (infectedF lam γ S₀ I₀) := by
@@ -116,7 +151,7 @@ private lemma isSolution_explicit (hlam : Continuous lam) (hγ : Continuous γ) 
   · have h := (hasDerivAt_ratioF hlam hγ (S₀ / I₀) t).mul (hasDerivAt_infectedF hlam hγ hC t)
     have hr := ratioF_pos (lam := lam) (γ := γ) hC t
     have hi := infectedF_pos (lam := lam) (γ := γ) (S₀ := S₀) hI₀ t
-    show HasDerivAt (fun u => ratioF lam γ (S₀ / I₀) u * infectedF lam γ S₀ I₀ u) _ t
+    change HasDerivAt (fun u => ratioF lam γ (S₀ / I₀) u * infectedF lam γ S₀ I₀ u) _ t
     convert h using 1
     simp only [susceptibleF, growthF]
     field_simp
@@ -292,7 +327,7 @@ private lemma hasDerivAt_infectedClosed {lam γ S₀ I₀ : ℝ} (hne : lam ≠ 
   have hdE : HasDerivAt (fun u => exp (-γ * u)) (exp (-γ * t) * (-γ * 1)) t :=
     ((hasDerivAt_id t).const_mul (-γ)).exp
   have h := (hdP.const_mul I₀).mul hdE
-  show HasDerivAt (fun u => I₀ * ((1 + C * exp (-(lam - γ) * u)) / (1 + C)) ^
+  change HasDerivAt (fun u => I₀ * ((1 + C * exp (-(lam - γ) * u)) / (1 + C)) ^
     (-(lam / (lam - γ))) * exp (-γ * u)) _ t
   convert h using 1
   rw [growthF_const, rpow_sub_one hB.ne', infectedClosed, ← hC_def]
@@ -362,10 +397,11 @@ private lemma IsSolution.facts (hlam : Continuous lam) (hγ : Continuous γ)
 -- nonpositive derivative there.
 private lemma hasDerivAt_nonpos_of_forall_le {f : ℝ → ℝ} {d a : ℝ} (hf : HasDerivAt f d a)
     (hle : ∀ t, a ≤ t → f t ≤ f a) : d ≤ 0 :=
-  le_of_tendsto hf.tendsto_slope_zero_right (eventually_nhdsWithin_of_forall fun t (ht : 0 < t) => by
-    rw [smul_eq_mul]
-    exact mul_nonpos_of_nonneg_of_nonpos (inv_nonneg.2 ht.le)
-      (sub_nonpos.2 (hle _ (le_add_of_nonneg_right ht.le))))
+  le_of_tendsto hf.tendsto_slope_zero_right
+    (eventually_nhdsWithin_of_forall fun t (ht : 0 < t) => by
+      rw [smul_eq_mul]
+      exact mul_nonpos_of_nonneg_of_nonpos (inv_nonneg.2 ht.le)
+        (sub_nonpos.2 (hle _ (le_add_of_nonneg_right ht.le))))
 
 -- The outbreak condition: initially `I' > 0` iff `λ / γ > 1 + I(0) / S(0)`.
 private lemma IsSolution.deriv_infected_pos_iff {lam γ : ℝ}
@@ -638,7 +674,7 @@ private lemma hasDerivAt_importRatio (ha : lam - γ + ν ≠ 0) (r₀ t : ℝ) :
       ν / (lam - γ + ν))
       ((r₀ + ν / (lam - γ + ν)) * (exp ((lam - γ + ν) * t) * ((lam - γ + ν) * 1))) t :=
     ((((hasDerivAt_id t).const_mul (lam - γ + ν)).exp).const_mul _).sub_const _
-  show HasDerivAt (fun u => (r₀ + ν / (lam - γ + ν)) * exp ((lam - γ + ν) * u) -
+  change HasDerivAt (fun u => (r₀ + ν / (lam - γ + ν)) * exp ((lam - γ + ν) * u) -
       ν / (lam - γ + ν)) _ t
   convert h using 1
   simp only [importRatio]
@@ -741,7 +777,7 @@ private lemma hasDerivAt_importSusceptible (ha : lam - γ + ν ≠ 0) (hb : lam 
   have hdE : HasDerivAt (fun u => exp (-(lam + ν) * u)) (exp (-(lam + ν) * t) * (-(lam + ν) * 1))
       t := ((hasDerivAt_id t).const_mul _).exp
   have h := (hdP.const_mul S₀).mul hdE
-  show HasDerivAt (fun u => S₀ * importBase lam γ ν S₀ I₀ u ^ (-(lam / (lam - γ))) *
+  change HasDerivAt (fun u => S₀ * importBase lam γ ν S₀ I₀ u ^ (-(lam / (lam - γ))) *
     exp (-(lam + ν) * u)) _ t
   convert h using 1
   rw [rpow_sub_one hB.ne', importSusceptible]
@@ -793,7 +829,7 @@ private lemma isImportSolution_explicit (ha : lam - γ + ν ≠ 0) (hb : lam - �
       (hasDerivAt_importSusceptible ha hb hD hν hS₀ hI₀ ht)
     have hr := importRatio_pos ha hν (div_pos hI₀ hS₀) ht (lam := lam) (γ := γ)
     have hS := importSusceptible_pos ha hD hν hS₀ hI₀ ht
-    show HasDerivAt (fun u => importRatio lam γ ν (I₀ / S₀) u * importSusceptible lam γ ν S₀ I₀ u)
+    change HasDerivAt (fun u => importRatio lam γ ν (I₀ / S₀) u * importSusceptible lam γ ν S₀ I₀ u)
       _ t
     convert h using 1
     simp only [importInfected]
@@ -920,7 +956,7 @@ private lemma IsImportSolution.infected_eq_conv (h : IsImportSolution lam γ ν 
       simp only [hB_def, importBase]
       rw [div_div_div_cancel_right₀ h1C]
     rw [hratio, div_rpow hBt.le hBs.le, (hexpl s hs.1).1]
-    show B t ^ p / B s ^ p * exp (-γ * (t - s)) * (S 0 * B s ^ p * exp (-(lam + ν) * s)) = _
+    change B t ^ p / B s ^ p * exp (-γ * (t - s)) * (S 0 * B s ^ p * exp (-(lam + ν) * s)) = _
     have hexp : exp (-γ * (t - s)) * exp (-(lam + ν) * s) =
         exp (-γ * t) * exp (-(lam - γ + ν) * s) := by
       rw [← exp_add, ← exp_add]
