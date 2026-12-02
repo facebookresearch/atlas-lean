@@ -21,10 +21,10 @@ import Mathlib.Probability.ProbabilityMassFunction.Integrals
 
 At each of `M` biallelic loci the alleles are `true`, the counted allele, and `false`. An
 individual's genotype at locus `j` is an ordered pair `x j : Bool × Bool` of a maternal and a
-paternal allele, as in `MathlibExt.Biology.PopulationGenetics.HardyWeinberg`, and its allele count
-`alleleCount (x j)` is the number of copies of `true`: `0`, `1` or `2`. For real weights `β j`, the
-polygenic score of `x` is `polygenicScore β x = ∑_j β_j * alleleCount (x j)`, and the mid-parent
-score of a mother with genotype `x` and a father with genotype `y` is
+paternal allele, as in the module `Domains.Biology.PopulationGenetics.HardyWeinberg`, and its
+allele count `alleleCount (x j)` is the number of copies of `true`: `0`, `1` or `2`. For real
+weights `β j`, the polygenic score of `x` is `polygenicScore β x = ∑_j β_j * alleleCount (x j)`,
+and the mid-parent score of a mother with genotype `x` and a father with genotype `y` is
 `midParentScore β x y = (polygenicScore β x + polygenicScore β y) / 2`.
 
 A child receives at each locus `j` an allele `T^m_j` transmitted by its mother and an allele
@@ -68,9 +68,10 @@ genotypes with `P(g^m = x, g^f = y) ≠ 0`: the conditional measure is
 hypotheses and conclusions are stated pair by pair. The `2M` transmitted alleles are indexed by
 `Fin M ⊕ Fin M`, the maternal ones on the left. At one locus, the variance
 `p₁ * (1 - p₁) + p₂ * (1 - p₂)` (`pᵢ = gᵢ / 2`) of the allele count of the child of parents with
-allele counts `g₁, g₂ ≤ 2` that transmit independently is also `variance_mendelLaw` in
-`MathlibExt.Biology.PopulationGenetics.Classical.InfinitesimalLimit`, a model of the child's counts
-rather than of the transmitted alleles.
+allele counts `g₁, g₂ ≤ 2` that transmit independently is also
+`MathlibExt.Biology.PopulationGenetics.Classical.InfinitesimalLimit.variance_mendelLaw`, in the
+module `Domains.Biology.PopulationGenetics.Classical.InfinitesimalLimit`, a model of the child's
+counts rather than of the transmitted alleles.
 
 ## References
 
@@ -78,7 +79,9 @@ rather than of the transmitted alleles.
   that common and rare variation act additively to create risk for autism spectrum disorders*,
   Nat. Genet. 49 (2017), 978–985, https://doi.org/10.1038/ng.3863 (author manuscript
   PMC5552240): the expected value of a child's score is the mean of its parents' scores
-  (introduction); Online Methods, "Polygenic Risk Scoring" (the score) and "pTDT" (the mid-parent
+  (introduction and Supplementary Figure 1), and in a randomly selected cohort of trios the
+  children's average score is expected to equal the average mid-parent score (Supplementary
+  Figure 1(a)); Online Methods, "Polygenic Risk Scoring" (the score) and "pTDT" (the mid-parent
   score).
 -/
 
@@ -235,9 +238,11 @@ two parents' transmissions. Then:
 `P` is the law of the families studied: selecting the children on a trait correlated with their
 transmitted alleles, such as affected children of unaffected parents, can change the conditional
 laws of the transmissions, and the conclusions need not hold for the selected families. Weiner et
-al. (2017, introduction) state the first item, as a consequence of a heterozygous parent's
-transmitting each of its alleles with probability `1/2`, and that ascertaining children for a
-phenotypic deviation from their parents breaks it; the second and third items are derived here. -/
+al. (2017) state the first item (introduction, as a consequence of a heterozygous parent's
+transmitting each of its alleles with probability `1/2`, and Supplementary Figure 1), the second
+for a randomly selected cohort of trios (Supplementary Figure 1(a)), and that selecting children
+for a phenotypic deviation from their parents breaks these expectations (introduction and
+Supplementary Figure 1(b)); the third item is derived here. -/
 theorem offspring_polygenicScore_mendelian_expectation {P : Measure Ω} [IsProbabilityMeasure P]
     {M : ℕ} (β : Fin M → ℝ) {gm gf : Ω → Fin M → Bool × Bool} {Tm Tf : Ω → Fin M → Bool}
     (hgm : Measurable gm) (hgf : Measurable gf) (hTm : Measurable Tm) (hTf : Measurable Tf)
