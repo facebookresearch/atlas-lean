@@ -1,8 +1,14 @@
 # Which words does the endpoint add to a real-base shift?
 
-Binary greediness gives $0$ and $1$ as digits on $[0,1)$. Approaching $1$ from the left gives the limiting name $111\ldots$, which is not the greedy name of any point of that interval. Starting the same floor recursion **at** $1$ instead gives $2000\ldots$. A lexicographic bound using this second word admits $102000\ldots$ as well. These are two different ways to acquire a name not realised on the interval. Only the second can add *finite* words beyond those seen on the interval.
+Fix a real base $\beta>1$. For $0\le x<1$, let $D(x)$ be the infinite word of floor digits obtained by iterating $T(x)=\beta x-\lfloor\beta x\rfloor$: the digit at each step is $\lfloor\beta x\rfloor$ at the current point. There are two words associated with $1$. Let $q$ be the floor expansion started separately at $1$, retaining trailing zeroes, and let $a=\lim_{x\uparrow1}D(x)$ in the topology of finite prefixes. Write $\sigma$ for the one-sided left shift and compare words lexicographically.
+
+On the alphabet $A=\{0,\ldots,\lceil\beta\rceil-1\}$, a word $w$ belongs to the set $G=D([0,1))$ of realised names exactly when $\sigma^k w<a$ for every $k\ge0$ (Parry’s criterion). Its closure $Y=\overline G$ consists of the words satisfying $\sigma^k w\le a$ for every $k\ge0$. On the course alphabet $\Lambda=\{0,\ldots,\lfloor\beta\rfloor\}$, Benoist and Paulin’s space $X$ instead consists of the words satisfying $\sigma^k w\le q$ for every $k\ge0$.
+
+Thus $Y\setminus G$ consists exactly of the words in $Y$ with a suffix equal to $a$, including $a$ itself. If $q$ does not terminate, then $a=q$ and $X=Y$. If $q$ terminates, then $X\setminus Y$ consists exactly of the words in $X$ with a suffix equal to $q$, including $q$ itself. In both cases the two compact shift spaces have the same topological entropy: $h_{\rm top}(\sigma|_Y)=h_{\rm top}(\sigma|_X)=\log\beta$.
 
 ## Two endpoint words, three sets of names
+
+Binary greediness gives $0$ and $1$ as digits on $[0,1)$. Approaching $1$ from the left gives the limiting name $111\ldots$, which is not the greedy name of any point of that interval. Starting the same floor recursion **at** $1$ instead gives $2000\ldots$. A lexicographic bound using this second word admits $102000\ldots$ as well. These are two different ways to acquire a name not realised on the interval. Only the second can add *finite* words beyond those seen on the interval.
 
 Fix $\beta>1$ and $T(x)=\{\beta x\}$ on $[0,1)$. Write $D(x)_j=\lfloor\beta T^{j-1}x\rfloor$ for $j\ge1$. The alphabet actually used is $A=\{0,\ldots,\lceil\beta\rceil-1\}$. To form the book's endpoint word $q=d_\beta(1)$, **separately** start at $y_0=1$ and take $q_j=\lfloor\beta y_{j-1}\rfloor$, $y_j=\beta y_{j-1}-q_j$. Keep trailing zeroes. This calculation is not an itinerary starting in the original half-open system. Comparing two initial values, equal digits multiply their remainder difference by $\beta$ at each step, and the first unequal digits are in the same order as the values. Distinct initial values cannot agree forever because the remainders are bounded. In particular every $D(x)<q$, and $\sigma^k q=D(y_k)<q$ for $k\ge1$, where $\sigma$ deletes the first digit. All comparisons of words below are lexicographic.
 
@@ -68,7 +74,7 @@ Every point of $X\setminus Y$ is isolated by the prefix ending at the forced $b$
 
 **Golden base $\beta=(1+\sqrt5)/2$.** Now $q=110^\infty$ and $a=(10)^\infty$. The space $Y$ is the no-$11$ shift: every such sequence satisfies the weak-$q$ tests, and avoids $b=11$. The actual names $G$ further omit exactly the admissible names with a suffix equal to $(10)^\infty$. In $X\setminus Y$, $0q$ is allowed but $1q$ is not. The earlier result on the golden Parry law concerns $Y$; it is not a pointwise admissibility test for all real bases.
 
-## Expansion
+## Expansion of the endpoint comparison
 
 - Distinguish the two expansions of the endpoint and the three all-suffix tests for actual names, their closure, and the book's compact shift.
 - Count the book's prefixes by the first smaller digit and compare with the realised interval count, including the finite-endpoint surplus and common entropy rate.
@@ -83,7 +89,7 @@ Every point of $X\setminus Y$ is isolated by the prefix ending at the forced $b$
 
 - [The endpoint orbit and realised greedy branches](../../low-dimensional-dynamics/interval-maps-and-digit-laws/endpoint-orbit-and-real-base-dilation.md)
 
-## Sources
+## Sources for the endpoint comparison
 
 - Y. Benoist and F. Paulin, [*Systèmes dynamiques élémentaires*, E.11.63 II–IV](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_sysdyn.pdf#page=115), pp. 115–116 and indications pp. 120–123. Part II uses the weak bound by the floor expansion of $1$, including its trailing zeroes; the golden example on p. 123 distinguishes its space from the support of the interval law.
 - W. Parry, *On the β-expansions of real numbers*, Acta Arith. **6** (1960), 401–416. For the external admissibility criterion used above see Y.-Q. Li and B. Li, [*Distributions of full and non-full words in beta-expansions*, arXiv:1705.07277v2](https://arxiv.org/pdf/1705.07277v2#page=2), §2, pp. 2–3, Definition 2.1 and Lemmas 2.2–2.3. The strict test uses the modified infinite expansion $a$; it does not count the prefixes of the book's weak-$q$ enlargement.
