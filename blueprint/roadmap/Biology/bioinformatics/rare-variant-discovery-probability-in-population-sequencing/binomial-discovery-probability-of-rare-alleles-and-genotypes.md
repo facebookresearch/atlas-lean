@@ -18,7 +18,7 @@ $$P_v=\Pr[K\ge N]=\sum_{k=N}^{\sigma}\binom{\sigma}{k}\Pr[D_A]^k\bigl(1-\Pr[D_A]
 
 ## Expansion
 
-$\Pr[A_j\cap C_j]=\phi c$ by independence of the allele and the coverage process, and $\Pr[A_1\cap C_1\cap A_2\cap C_2]=\phi^2c^2$; inclusion–exclusion gives $\Pr[D_A]$. Each sample is an independent Bernoulli trial with the same success probability because samples are random and sequenced to the same depth, so $K$ is binomial. The trade-off behind Theorem 3 is that more samples raise the chance that the rare variant is present at all, while lower per-sample depth lowers $c(R/\sigma,\tau)$.
+$\Pr[A_j\cap C_j]=\phi c$ by independence of the allele and the coverage process, and $\Pr[A_1\cap C_1\cap A_2\cap C_2]=\phi^2c^2$; inclusion–exclusion gives $\Pr[D_A]$. Each sample is an independent Bernoulli trial with the same success probability because samples are random and sequenced to the same depth, so $K$ is binomial. The trade-off behind the source's Theorem 3 (see the Remarks) is that more samples raise the chance that the rare variant is present at all, while lower per-sample depth lowers $c(R/\sigma,\tau)$.
 
 ## Sources
 
