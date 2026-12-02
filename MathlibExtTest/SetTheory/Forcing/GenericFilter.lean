@@ -32,4 +32,28 @@ example {α : Type*} [Preorder α] [OrderTop α] {P M : ZFSet} (e : α ≃ P) {p
   obtain ⟨q, hq, hqp⟩ := hdense p
   exact ⟨q, Order.PFilter.mem_principal.mpr (hp hqp), hq⟩
 
+-- Recover the relation component of the Kuratowski triple by its coordinates. Membership
+-- of an ordered pair must encode the given preorder in its original direction.
+example {α : Type*} [Preorder α] [OrderTop α] {P : ZFSet} (e : α ≃ P) {R t : ZFSet}
+    (h : P.forcingTriple e = pair P (pair R t)) (a b : α) :
+    pair (e a).val (e b).val ∈ R ↔ a ≤ b := by
+  obtain ⟨_, hpair⟩ := pair_inj.mp h
+  obtain ⟨rfl, _⟩ := pair_inj.mp hpair
+  rw [mem_pairSep]
+  constructor
+  · rintro ⟨x, hx, y, hy, heq, hx', hy', hle⟩
+    obtain ⟨rfl, rfl⟩ := pair_inj.mp heq
+    simpa using hle
+  · intro hab
+    exact ⟨_, (e a).property, _, (e b).property, rfl, (e a).property, (e b).property,
+      by simpa using hab⟩
+
+-- Failing to meet a dense set obstructs genericity only when it belongs to the ground set.
+example {α : Type*} [Preorder α] [OrderTop α] {P M D : ZFSet} (e : α ≃ P)
+    (G : Order.PFilter α) (hDP : D ⊆ P) (hden : IsCoinitial {p : α | (e p).val ∈ D})
+    (hmiss : ∀ p ∈ G, (e p).val ∉ D) (hG : IsGenericForcingFilter P M e G) : D ∉ M := by
+  intro hDM
+  obtain ⟨p, hp, hD⟩ := hG.2.2 D hDM hDP hden
+  exact hmiss p hp hD
+
 end ZFSet
