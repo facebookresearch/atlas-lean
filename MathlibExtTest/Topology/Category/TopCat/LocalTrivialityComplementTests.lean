@@ -19,6 +19,8 @@ import MathlibExt.Topology.Category.TopCat.ProdPushoutSymm
 import Mathlib.Topology.Convenient.GeneratedBy
 import Mathlib.CategoryTheory.Types.Basic
 
+public import Mathlib.Topology.Order
+
 /-!
 # A two-point collapse and a product bundle over its nonempty complement
 
@@ -33,11 +35,6 @@ noncomputable section
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory Topology
 
 namespace MathlibExtTest.TopCatTwoPointProductBundle
-
-local instance : TopologicalSpace Bool := ⊥
-local instance : DiscreteTopology Bool := ⟨rfl⟩
-local instance : TopologicalSpace PUnit := ⊥
-local instance : DiscreteTopology PUnit := ⟨rfl⟩
 
 abbrev Two : TopCat.{0} := TopCat.of Bool
 abbrev Point : TopCat.{0} := TopCat.of PUnit
@@ -92,7 +89,7 @@ lemma collapseToPoint_closed_range : IsClosed (Set.range collapseToPoint.hom) :=
   exact isClosed_univ
 
 /-- A genuine pushout with a noninjective right leg and a nonempty open complement. -/
-def collapseSquare : IsPushout (𝟙 Two) collapse collapse (𝟙 Two) :=
+theorem collapseSquare : IsPushout (𝟙 Two) collapse collapse (𝟙 Two) :=
   IsPushout.of_id_fst
 
 abbrev Complement : Set Two := (Set.range collapse.hom)ᶜ
@@ -159,7 +156,7 @@ def productOverSubset (S : Set Two) :
 def complementBundle := productOverSubset Complement
 
 /-- The ambient comparison is the actual identity pullback of the product projection. -/
-def productIdentitySquare : IsPullback (𝟙 (Two ⊗ Two)) productProjection
+theorem productIdentitySquare : IsPullback (𝟙 (Two ⊗ Two)) productProjection
     productProjection (𝟙 Two) := IsPullback.of_id_fst
 
 lemma complementBundle_fiber :
@@ -329,7 +326,7 @@ example : (Sum.elim collapse (𝟙 Two) : Two ⊕ Two → Two) (Sum.inl true) = 
     (Sum.elim collapse (𝟙 Two) : Two ⊕ Two → Two) (Sum.inr true) = true := ⟨rfl, rfl⟩
 
 /-- The fixed-left product square is still an actual identity-top pushout. -/
-private def fixedLeftSquare : IsPushout
+private theorem fixedLeftSquare : IsPushout
     (prod.map (𝟙 Two) (𝟙 Two)) (prod.map (𝟙 Two) collapse)
     (prod.map (𝟙 Two) collapse) (prod.map (𝟙 Two) (𝟙 Two)) := by
   have h_id : prod.map (𝟙 Two) (𝟙 Two) = 𝟙 (Two ⨯ Two) := by
@@ -436,7 +433,7 @@ private def flippedRestriction : TopCat.of (baseFlip.hom ⁻¹' Complement) ⟶ 
   TopCat.subspaceMap baseFlip.hom (fun _ hx => hx)
 
 private instance flippedRestrictionIso : IsIso flippedRestriction := by
-  letI : IsIso (TopCat.toDeltaGenerated.map baseFlip.hom) := inferInstance
+  let : IsIso (TopCat.toDeltaGenerated.map baseFlip.hom) := inferInstance
   exact TopCat.isIso_subspaceMap_of_toDeltaGenerated_map_isIso baseFlip.hom Complement
 
 example : IsIso flippedRestriction := flippedRestrictionIso
