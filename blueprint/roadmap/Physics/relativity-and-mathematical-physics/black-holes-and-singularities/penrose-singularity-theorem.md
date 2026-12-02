@@ -12,7 +12,11 @@ Then some future-directed null geodesic of $M$ is incomplete: it cannot be exten
 
 ## Depends on
 
-None.
+- [Spacetime](../lorentzian-geometry-and-causal-structure/spacetime.md)
+- [Geodesics and future null geodesic completeness](../lorentzian-geometry-and-causal-structure/geodesics-and-future-null-geodesic-completeness.md)
+- [Cauchy hypersurfaces](../lorentzian-geometry-and-causal-structure/cauchy-hypersurfaces.md)
+- [Null convergence condition](../lorentzian-geometry-and-causal-structure/null-convergence-condition.md)
+- [Closed trapped surface](closed-trapped-surface.md)
 
 ## Proof depends on
 
@@ -25,7 +29,7 @@ None.
 
 This node is to be broken down. The proof runs as follows. Suppose every future-directed null geodesic orthogonal to $S$ extends to affine parameter $a = (n-2)/w$. By [focusing](null-congruence-focusing.md), each has a focal point of $S$ by then, so the boundary $\partial J^{+}(S)$ is compact by [compactness of the boundary of the future under focusing](compactness-of-the-boundary-of-the-future-under-focusing.md). By [the boundary of the causal future of a compact set](boundary-of-the-causal-future-of-a-compact-set.md), $\partial J^{+}(S) = J^{+}(S) \setminus I^{+}(S)$, and it is a closed achronal topological hypersurface once it is nonempty. It is nonempty: otherwise $S \subseteq I^{+}(S)$, so by compactness $S$ lies in $I^{+}(q_1) \cup \dots \cup I^{+}(q_m)$ for some $q_i \in S$, each $q_i$ lies in some $I^{+}(q_j)$, and following these relations around a cycle gives a closed timelike curve, which a globally hyperbolic spacetime does not have. A nonempty compact achronal topological hypersurface contradicts [the absence of compact achronal hypersurfaces](no-compact-achronal-hypersurface-with-a-non-compact-cauchy-hypersurface.md).
 
-A good expansion still adds pages for the notions these statements use: time-oriented Lorentzian manifolds and their causal and timelike curves, the sets $I^{\pm}$ and $J^{\pm}$, achronal sets, global hyperbolicity and Cauchy hypersurfaces, closed trapped surfaces with their null normals and null expansions, and focal points of spacelike submanifolds of codimension two; the pages for the steps above list what their own proofs need. Incompleteness does not say that curvature blows up; Hawking and Penrose later replaced the Cauchy-hypersurface assumption by causality and energy conditions, and the trapped surface is the input that gravitational collapse supplies.
+The pages for the steps above list what their own proofs still need. Incompleteness does not say that curvature blows up; Hawking and Penrose later replaced the Cauchy-hypersurface assumption by causality and energy conditions, and the trapped surface is the input that gravitational collapse supplies.
 
 ## Sources
 
