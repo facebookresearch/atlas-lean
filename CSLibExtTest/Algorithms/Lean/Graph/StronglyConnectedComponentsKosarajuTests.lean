@@ -16,12 +16,12 @@ import Mathlib.Tactic.FinCases
 /-!
 # Tests for the correctness of Kosaraju's algorithm
 
-* `kosarajuSCCs` lists the components of a graph in a topological order of its condensation even
-  when the vertex order lists them the other way round, on a graph with a self-loop, and on the
-  empty graph.
+* `#guard` checks of `kosarajuSCCs`: on a graph whose condensation runs against the vertex order,
+  and on a path whose vertices are listed backwards, the components come in a topological order
+  of the condensation; a vertex with a self-loop forms one component; the empty graph has none.
 * On `chainGraph` (`0 ⇄ 1`, `2 → 1`, `3 → 2`) the output `[[3], [2], [0, 1]]` is computed in the
   kernel; `kosarajuSCCs_correct` then shows that `0` and `1` are strongly connected, that `0` does
-  not reach `3`, and that `G` has no edge from `0` to `3`.
+  not reach `3`, and that `chainGraph` has no edge from `0` to `3`.
 * In every graph, no edge enters the first block of the output from outside it.
 -/
 
