@@ -20,12 +20,16 @@ and the second lucky cars extends the block of occupied spots by one. If $w_1 = 
 block immediately before car $x$ arrives is $1, \dots, x-1$. Car $x$ must find its preferred spot
 unoccupied, which gives $x \le w_x$; the Stirling alphabet gives $w_x \le n$.
 
+If the second lucky car occurs at $x > n$, the earlier cars already occupy every spot from
+$w_1$ through $n$. Its preference $w_x$ is below $w_1$ and below every earlier preference.
+Such a new minimum in a Stirling permutation has an odd one-based position, so $x$ is odd.
+
 ## References
 
 - Laura Colmenarejo, Aleyah Dawkins, Jennifer Elder, Pamela E. Harris, Kimberly J. Harry,
   Selvi Kara, Dorian Smith, and Bridget Eileen Tenner, *On the Lucky and Displacement Statistics
   of Stirling Permutations*, Journal of Integer Sequences 27 (2024), Article 24.6.7, pp. 1–24,
-  Lemma 25 (p. 12) and Lemma 29 (p. 13).
+  Lemma 25, Remark 26, Lemma 27, and Proposition 28 (p. 12); Lemma 29 (p. 13).
   https://cs.uwaterloo.ca/journals/JIS/VOL27/Tenner/tenner12.pdf
 -/
 

@@ -588,8 +588,10 @@ private theorem spot_le_iff_lucky {n : ℕ} {w : Fin (2 * n) → ℕ}
   rw [spot_injective hw hji] at hj
   exact (Finset.mem_filter.mp hj).2
 
-/-- If an earlier car prefers a spot at or below the spot taken by a later car, it parks at
-or below that spot: the later car's spot was still free when the earlier car arrived. -/
+/-- **An upper bound for an earlier car's parking spot.** Let $w$ be a Stirling permutation of
+order $n$, read as a parking function of length $2n$. Number cars and spots from $1$, and let
+$p(i)$ be the spot where car $i$ parks. For cars $i < j$, if $w_i \le p(j)$, then
+$p(i) \le p(j)$: spot $p(j)$ is still free when car $i$ arrives. -/
 public theorem spot_le_of_later {n : ℕ} {w : Fin (2 * n) → ℕ} (hw : IsStirlingPermutation n w)
     {i j : Fin (2 * n)} (hij : i < j) (h : w i ≤ stirlingParkSpot w j) :
     stirlingParkSpot w i ≤ stirlingParkSpot w j :=
