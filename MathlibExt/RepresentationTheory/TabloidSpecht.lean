@@ -21,6 +21,7 @@ public import Mathlib.Combinatorics.Young.YoungDiagram
 public import Mathlib.GroupTheory.Perm.Sign
 public import Mathlib.RepresentationTheory.Intertwining
 public import Mathlib.RepresentationTheory.Subrepresentation
+public import MathlibExt.GroupTheory.Perm.FiberSubgroup
 
 /-!
 # Tabloid Specht modules on occupied boards
@@ -33,13 +34,16 @@ span inherits the tabloid inner product.
 
 A bijection transports the cell action to a finite set of occupied squares of a board. Its row
 and column groups preserve the corresponding fibers of the *occupied* squares. An all-copy
-family consists of isometric equivariant embeddings with mutually orthogonal images that
-contain the image of every intertwiner from the specified representation. Orthogonality is
+family consists of isometric equivariant embeddings with mutually orthogonal images whose sum
+contains the image of every intertwiner from the specified representation. Orthogonality is
 required separately in each family, not across row and column copies. The overlap of a pair
 is measured using the operator norm of the second embedding followed by the first adjoint.
 
 ## References
 
+* James, *The Representation Theory of the Symmetric Groups*, Lecture Notes in Mathematics 682,
+  "Diagrams, tableaux and tabloids" and "Specht modules", pp. 8–17.
+* Sagan, *The Symmetric Group*, GTM 203, Ch. 2.
 * OpenAI, `OccupiedOverlap.lean`, lines 9–231 at `3344da59991ed94f9ba711217b29c1d760badfa6`.
   The tabloid action is realized directly in `EuclideanSpace`, and completeness uses Mathlib's
   bundled intertwiners. No overlap bound or multiplicity decomposition theorem is asserted.
@@ -51,7 +55,7 @@ noncomputable section
 
 open scoped BigOperators InnerProductSpace
 
-namespace ProbabilityTheory.TabloidSpecht
+namespace TabloidSpecht
 
 /-- The cells of the Young diagram, used as the labels of its base tableau. -/
 abbrev Cell (μ : YoungDiagram) := {x : ℕ × ℕ // x ∈ μ.cells}
@@ -148,15 +152,9 @@ abbrev TabloidSpace (μ : YoungDiagram) := EuclideanSpace ℂ (Tabloid μ)
     (v : TabloidSpace μ) (t : Tabloid μ) :
     tabloidRepresentation μ p v t = v (tabloidPerm p⁻¹ t) := tabloidIsometry_apply p v t
 
-private def fiberPermutations {A B : Type*} (f : A → B) : Subgroup (Equiv.Perm A) where
-  carrier := {p | ∀ x, f (p x) = f x}
-  one_mem' := fun _ ↦ rfl
-  mul_mem' {p q} hp hq x := (hp (q x)).trans (hq x)
-  inv_mem' {p} hp x := by simpa using (hp (p⁻¹ x)).symm
-
 /-- The permutations of diagram cells that preserve each column. -/
 def diagramColumnGroup (μ : YoungDiagram) : Subgroup (Equiv.Perm (Cell μ)) :=
-  fiberPermutations (fun x : Cell μ ↦ x.val.2)
+  Equiv.Perm.fiberSubgroup (fun x : Cell μ ↦ x.val.2)
 
 /-- Membership in the diagram column group means that every cell keeps its column. -/
 @[simp] theorem mem_diagramColumnGroup {μ : YoungDiagram} (p : Equiv.Perm (Cell μ)) :
@@ -212,11 +210,11 @@ abbrev Board (m n : ℕ) := Fin m × Fin n
 
 /-- The permutations of the occupied squares that preserve each occupied row. -/
 def rowGroup {m n : ℕ} (Ω : Finset (Board m n)) : Subgroup (Equiv.Perm Ω) :=
-  fiberPermutations (fun x : Ω ↦ x.val.1)
+  Equiv.Perm.fiberSubgroup (fun x : Ω ↦ x.val.1)
 
 /-- The permutations of the occupied squares that preserve each occupied column. -/
 def columnGroup {m n : ℕ} (Ω : Finset (Board m n)) : Subgroup (Equiv.Perm Ω) :=
-  fiberPermutations (fun x : Ω ↦ x.val.2)
+  Equiv.Perm.fiberSubgroup (fun x : Ω ↦ x.val.2)
 
 /-- Membership in the occupied row group is pointwise row preservation. -/
 @[simp] theorem mem_rowGroup {m n : ℕ} (Ω : Finset (Board m n)) (p : Equiv.Perm Ω) :
@@ -255,7 +253,7 @@ structure CompleteCopies (ρ : Representation ℂ G V) (τ : Representation ℂ 
   letI : CompleteSpace X := FiniteDimensional.completeSpace ℂ X
   I.toContinuousLinearMap.adjoint.comp J.toContinuousLinearMap
 
-/-- Sum the squared operator norms over all pairs of row and column copies. -/
+/-- Sum the squared operator norms of the overlap operators over all pairs from the two families. -/
 @[expose] def allCopyOverlap {u v : ℕ} (I : Fin u → V →ₗᵢ[ℂ] X)
     (J : Fin v → W →ₗᵢ[ℂ] X) : ℝ :=
   ∑ i, ∑ j, ‖overlapOperator (I i) (J j)‖ ^ 2
@@ -267,4 +265,4 @@ theorem allCopyOverlap_nonneg {u v : ℕ} (I : Fin u → V →ₗᵢ[ℂ] X)
 
 end Copies
 
-end ProbabilityTheory.TabloidSpecht
+end TabloidSpecht
