@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/SquareGridQuarterTurnEven.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9b41e635a01b54f4e9f225f5d4b18e7e9f77ed6455e7ed66e88d689464a19cb7", "rationale": "Move the quarter-turn cell map and even square-grid fixed-tiling statement from WantedExt and prove Theorem 24, Equation (11), using four rotated quadrants. Also: Use the common quadrant equivalence and fixed-tiling characterization instead of a second orbit-extension proof."}
+    {"path": "MathlibExt/Combinatorics/Enumerative/SquareGridQuarterTurnEven.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f2c3500fa4669f64fcc3e0bc4e748066c426db69b42c569adae8f7b98853b4d8", "rationale": "Move the quarter-turn cell map and even square-grid fixed-tiling statement from WantedExt and prove Theorem 24, Equation (11), using four rotated quadrants. Also: Use the common quadrant equivalence and fixed-tiling characterization instead of a second orbit-extension proof. Also: Reuse the quarter-turn cell map from SquareGridQuarterTurnOdd after it moved there on main."}
   ]
 }
