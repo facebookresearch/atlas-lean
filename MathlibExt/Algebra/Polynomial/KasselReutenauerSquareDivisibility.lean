@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Algebra.Polynomial.KasselReutenauerLaurentCoefficients
 import Mathlib.Algebra.Polynomial.Div
+import Mathlib.Data.Finset.NatDivisors
 
 /-!
 # Multiplicativity of squares of Kassel–Reutenauer polynomials
@@ -164,39 +165,25 @@ private theorem Point.local_product (x : Point) (a b c d : ℕ) (h : x.allowed (
     specialize t ((x.allowed_mod hx _ _).mpr h)
     simpa only [red, x.symWeight_mod hx, x.sgn_mod] using t
 
--- A coprime product has independent divisor pairs. The inverse splits each component by gcd.
-private theorem sum_pairs_mul {m n : ℕ} (hm : m ≠ 0) (hn : n ≠ 0) (hc : m.Coprime n)
-    (f : ℕ → ℕ → ℤ) :
+-- Use the coprime product formula for divisors, with the complementary divisor as second index.
+private theorem sum_pairs_mul {m n : ℕ} (hc : m.Coprime n) (f : ℕ → ℕ → ℤ) :
     (∑ p ∈ (m * n).divisorsAntidiagonal, f p.1 p.2) =
       ∑ p ∈ m.divisorsAntidiagonal, ∑ q ∈ n.divisorsAntidiagonal, f (p.1 * q.1) (p.2 * q.2) := by
-  symm
-  rw [← Finset.sum_product']
-  refine Finset.sum_bij' (fun z _ => (z.1.1 * z.2.1, z.1.2 * z.2.2))
-    (fun z _ => ((z.1.gcd m, z.2.gcd m), (z.1.gcd n, z.2.gcd n))) ?_ ?_ ?_ ?_ ?_
-  · rintro ⟨⟨a, b⟩, c, d⟩ hz
-    obtain ⟨hab, hcd⟩ := Finset.mem_product.mp hz
-    simp only [Nat.mem_divisorsAntidiagonal] at hab hcd ⊢
-    exact ⟨by rw [← hab.1, ← hcd.1]; exact mul_mul_mul_comm a c b d, mul_ne_zero hm hn⟩
-  · rintro ⟨a, b⟩ hz
-    have h := (Nat.mem_divisorsAntidiagonal.mp hz).1
-    exact Finset.mem_product.mpr ⟨Nat.mem_divisorsAntidiagonal.mpr
-      ⟨Nat.gcd_mul_gcd_of_coprime_of_mul_eq_mul hc h, hm⟩, Nat.mem_divisorsAntidiagonal.mpr
-      ⟨Nat.gcd_mul_gcd_of_coprime_of_mul_eq_mul hc.symm (h.trans (mul_comm m n)), hn⟩⟩
-  · rintro ⟨⟨a, b⟩, c, d⟩ hz
-    obtain ⟨hab, hcd⟩ := Finset.mem_product.mp hz
-    obtain ⟨rfl, _⟩ := Nat.mem_divisorsAntidiagonal.mp hab
-    obtain ⟨rfl, _⟩ := Nat.mem_divisorsAntidiagonal.mp hcd
-    have had := hc.coprime_mul_right.coprime_mul_left_right
-    have hbc := hc.coprime_mul_left.coprime_mul_right_right
-    apply Prod.ext <;> apply Prod.ext
-    · simp [Nat.gcd_mul_left, hbc.symm.gcd_eq_one]
-    · simp [mul_comm a b, Nat.gcd_mul_left, had.symm.gcd_eq_one]
-    · simp [mul_comm c d, Nat.gcd_mul_right, had.gcd_eq_one]
-    · simp [Nat.gcd_mul_right, hbc.gcd_eq_one]
-  · rintro ⟨a, b⟩ hz
-    have h := (Nat.mem_divisorsAntidiagonal.mp hz).1
-    apply Prod.ext <;> simp [← hc.gcd_mul, ← h]
-  · intros; rfl
+  rw [Nat.sum_divisorsAntidiagonal f, Nat.sum_divisorsAntidiagonal (n := m)
+    (fun a b => ∑ q ∈ n.divisorsAntidiagonal, f (a * q.1) (b * q.2))]
+  conv_rhs =>
+    arg 2
+    ext a
+    rw [Nat.sum_divisorsAntidiagonal (fun c d => f (a * c) (m / a * d))]
+  rw [hc.divisors_mul, Finset.sum_map, ← Finset.sum_product']
+  change (∑ p ∈ (m.divisors ×ˢ n.divisors).attach,
+    f (p.val.1 * p.val.2) (m * n / (p.val.1 * p.val.2))) = _
+  rw [Finset.sum_attach (s := m.divisors ×ˢ n.divisors)
+    (f := fun p => f (p.1 * p.2) (m * n / (p.1 * p.2)))]
+  apply Finset.sum_congr rfl
+  intro p hp
+  obtain ⟨ha, hb⟩ := Finset.mem_product.mp hp
+  rw [Nat.mul_div_mul_comm (Nat.mem_divisors.mp ha).1 (Nat.mem_divisors.mp hb).1]
 
 private theorem sum_pairs_swap (n : ℕ) (f : ℕ → ℕ → ℤ) :
     (∑ p ∈ n.divisorsAntidiagonal, f p.2 p.1) = ∑ p ∈ n.divisorsAntidiagonal, f p.1 p.2 := by
@@ -233,8 +220,7 @@ private theorem Point.eval_product (x : Point) (m n : ℕ) (hm : 1 ≤ m) (hn : 
       ∑ q ∈ n.divisorsAntidiagonal, S x.symWeight p q :=
     sum_pairs_swap n (fun a b => x.symWeight (p.1 * a) (p.2 * b))
   simp only [Finset.sum_add_distrib, swap] at hsum
-  simp only [S, ← sum_pairs_mul (by omega : m ≠ 0) (by omega : n ≠ 0) hc,
-    ← Finset.mul_sum, ← Finset.sum_mul] at hsum
+  simp only [S, ← sum_pairs_mul hc, ← Finset.mul_sum, ← Finset.sum_mul] at hsum
   rw [x.sum_sym _ (Nat.mul_pos hm hn), x.sum_sym _ hm, x.sum_sym _ hn] at hsum
   linarith only [hsum]
 
