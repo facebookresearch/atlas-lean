@@ -12,15 +12,12 @@ public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Probability.ConditionalProbability
-public import Mathlib.Probability.Distributions.Exponential
 public import Mathlib.Probability.Independence.Basic
-import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.LebesgueDifferentiationThm
+import MathlibExt.Probability.Reliability.HazardRate
 
 /-!
 # Cumulative hazard model of infection prevalence by age
@@ -47,8 +44,8 @@ groups in practice.
 hypotheses they use. The probabilistic reading of `P(a, T)` is a theorem here: if the time of a
 person's first infection has hazard `λ` from birth and is independent of the time at which they
 die or emigrate, `P(a, T)` is the probability that a person alive at `T` has been infected
-(`prob_infected`), and such an infection time exists for every hazard `λ ≥ 0`
-(`exists_infectionTime`).
+(`prob_infected`); such an infection time exists for every nonnegative, locally integrable
+hazard (`ProbabilityTheory.exists_measurable_hazard`).
 
 ## Main definitions
 
@@ -378,49 +375,6 @@ theorem population_prevalence (hnonneg : ∀ u, 0 ≤ hazard u) (hloc : LocallyI
     · exact mul_le_of_le_one_left (hs a ha).2 (probEverInfected_lt_one a T).le
     · exact mul_lt_of_lt_one_left hpos₀ (probEverInfected_lt_one a₀ T)
 
--- A function `S` with `S t = 1 - ∫ u in b..t, λ u * S u` on `[b, T]`, as the uninfected
--- fraction of a cohort born at `b` is, is `exp (-∫ u in b..t, λ u)` there.
-private theorem eq_exp_of_volterra {S : ℝ → ℝ} {b T : ℝ} (hbT : b ≤ T)
-    (hHi : IntervalIntegrable hazard volume b T)
-    (hg : IntervalIntegrable (fun u => hazard u * S u) volume b T)
-    (hS : ∀ t ∈ Icc b T, S t = 1 - ∫ u in b..t, hazard u * S u) :
-    ∀ t ∈ Icc b T, S t = Real.exp (-∫ u in b..t, hazard u) := by
-  have hb : b ∈ uIcc b T := left_mem_uIcc
-  have hGac := hg.absolutelyContinuousOnInterval_intervalIntegral hb
-  have hHac := hHi.absolutelyContinuousOnInterval_intervalIntegral hb
-  -- `exp ∘ H` is absolutely continuous, as `exp` is Lipschitz on the bounded range of `H`.
-  obtain ⟨C, hC⟩ := hHac.exists_bound
-  obtain ⟨K, hK⟩ := (Real.contDiff_exp (n := 1)).contDiffOn.exists_lipschitzOnWith one_ne_zero
-    (convex_Icc (-C) C) isCompact_Icc
-  have hEac : AbsolutelyContinuousOnInterval
-      (Real.exp ∘ fun t => ∫ u in b..t, hazard u) b T :=
-    hK.comp_absolutelyContinuousOnInterval (fun x hx => abs_le.1 (hC x hx)) hHac
-  have h1ac : AbsolutelyContinuousOnInterval (fun _ : ℝ => (1 : ℝ)) b T :=
-    (contDiffOn_const (c := (1 : ℝ))).absolutelyContinuousOnInterval
-  have hΦac := (h1ac.sub hGac).mul hEac
-  -- Its derivative `-λ S e^H + S e^H λ` vanishes almost everywhere.
-  have hderiv : ∀ᵐ x, x ∈ uIcc b T → HasDerivAt
-      (((fun _ : ℝ => (1 : ℝ)) - fun t => ∫ u in b..t, hazard u * S u) *
-        (Real.exp ∘ fun t => ∫ u in b..t, hazard u)) 0 x := by
-    filter_upwards [hg.ae_hasDerivAt_integral, hHi.ae_hasDerivAt_integral] with x hx1 hx2 hx
-    have h := ((hasDerivAt_const x (1 : ℝ)).sub (hx1 hx b hb)).mul (hx2 hx b hb).exp
-    have hSx : S x = 1 - ∫ u in b..x, hazard u * S u := hS x (by rwa [uIcc_of_le hbT] at hx)
-    refine h.congr_deriv ?_
-    simp only [Pi.sub_apply]
-    rw [hSx]
-    ring
-  obtain ⟨c, hc⟩ := hΦac.const_of_ae_hasDerivAt_zero hderiv
-  have hcb : c = 1 := by
-    have := hc b hb
-    simp only [Pi.mul_apply, Pi.sub_apply, Function.comp_apply, intervalIntegral.integral_same,
-      sub_zero, Real.exp_zero, mul_one] at this
-    exact this.symm
-  intro t ht
-  have h := hc t (by rwa [uIcc_of_le hbT])
-  simp only [Pi.mul_apply, Pi.sub_apply, Function.comp_apply, hcb] at h
-  rw [hS t ht, Real.exp_neg]
-  exact eq_inv_of_mul_eq_one_left h
-
 /-- **Probability of infection under the hazard model.** Let `μ` be a probability measure, and
 let `τ` be the time of a person's first infection and `D` the time at which they die or emigrate,
 measurable and independent. Let the hazard `λ = hazard` be locally integrable, and let the
@@ -428,8 +382,9 @@ person be of age `a ≥ 0` at time `T`, born at `T - a`. Suppose that they are u
 and are infected at rate `λ` while uninfected: for every `t ∈ [T - a, T]`,
 `μ(τ ≤ t) = ∫ u in T - a..t, λ u * μ(τ > u)`, that is, `τ` puts no mass at or before `T - a`
 and has the density `λ u * μ(τ > u)` on `(T - a, T]`, the density of a time with hazard `λ`
-(`exists_infectionTime` builds such a time for every hazard `λ ≥ 0`). Suppose also that they are
-alive at `T` with positive probability, `μ(D > T) ≠ 0`. Then, with `H(s, t) = ∫ v in s..t, λ v`:
+(`ProbabilityTheory.exists_measurable_hazard` builds such a time for every nonnegative, locally
+integrable hazard). Suppose also that they are alive at `T` with positive probability,
+`μ(D > T) ≠ 0`. Then, with `H(s, t) = ∫ v in s..t, λ v`:
 
 * the uninfected state survives as a pure death process with rate `λ`:
   `μ(τ > t) = exp (-H(T - a, t))` for every `t ∈ [T - a, T]`;
@@ -454,8 +409,6 @@ theorem prob_infected {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsPro
         (μ[|{ω | u < τ ω}]).real {ω | τ ω ≤ u + 1} =
           1 - Real.exp (-∫ v in u..u + 1, hazard v) := by
   set S : ℝ → ℝ := fun u => μ.real {ω | u < τ ω} with hSdef
-  have hanti : Antitone S := fun u u' huu' =>
-    measureReal_mono fun ω (hω : u' < τ ω) => (show u < τ ω from huu'.trans_lt hω)
   have hcompl : ∀ t, S t = 1 - μ.real {ω | τ ω ≤ t} := by
     intro t
     have hset : {ω | t < τ ω} = {ω | τ ω ≤ t}ᶜ := by
@@ -463,14 +416,9 @@ theorem prob_infected {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsPro
       simp
     simp only [hSdef, hset]
     exact probReal_compl_eq_one_sub (hτ measurableSet_Iic)
-  have hHi := intervalIntegrable_of_locallyIntegrable hloc (T - a) T
-  have hg : IntervalIntegrable (fun u => hazard u * S u) volume (T - a) T := by
-    refine intervalIntegrable_iff.2 (Integrable.mul_bdd (intervalIntegrable_iff.1 hHi)
-      hanti.measurable.aestronglyMeasurable (c := 1) (ae_of_all _ fun u => ?_))
-    rw [Real.norm_of_nonneg measureReal_nonneg]
-    exact measureReal_le_one
-  have hsurv := eq_exp_of_volterra (S := S) (by linarith) hHi hg fun t ht => by
-    rw [hcompl t, hhaz t ht]
+  have hsurv : ∀ t ∈ Icc (T - a) T, S t = Real.exp (-∫ u in T - a..t, hazard u) :=
+    measureReal_lt_eq_exp_of_hazard hτ (by linarith)
+      (intervalIntegrable_of_locallyIntegrable hloc _ _) hhaz
   -- the probability of having been infected by `T`
   have hinf : μ.real {ω | τ ω ≤ T} = probEverInfected hazard a T := by
     have := hsurv T ⟨by linarith, le_rfl⟩
@@ -498,11 +446,6 @@ theorem prob_infected {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsPro
       (intervalIntegral.integral_add_adjacent_intervals
         (intervalIntegrable_of_locallyIntegrable hloc _ _)
         (intervalIntegrable_of_locallyIntegrable hloc _ _)).symm
-    have hpos : μ {ω | u < τ ω} ≠ 0 := by
-      intro h0
-      have : S u = 0 := by simp [hSdef, measureReal_def, h0]
-      rw [hSu] at this
-      exact (Real.exp_pos _).ne' this
     rw [measureReal_def, cond_apply hmeas, ENNReal.toReal_mul, ENNReal.toReal_inv, hset,
       ← measureReal_def, ← measureReal_def,
       measureReal_sdiff (s₁ := {ω | u < τ ω}) (s₂ := {ω | u + 1 < τ ω})
@@ -511,110 +454,5 @@ theorem prob_infected {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsPro
     change (S u)⁻¹ * (S u - S (u + 1)) = _
     rw [hSu, hSu1, hsplit, neg_add, Real.exp_add]
     field_simp
-
--- `∫ u in b..t, λ u * exp (-H(b, u)) = 1 - exp (-H(b, t))`: the density of the first infection
--- time integrates to the infected fraction.
-private theorem integral_hazard_mul_exp (hloc : LocallyIntegrable hazard) (b t : ℝ) :
-    ∫ u in b..t, hazard u * Real.exp (-∫ v in b..u, hazard v) =
-      1 - Real.exp (-∫ v in b..t, hazard v) := by
-  have hHi := intervalIntegrable_of_locallyIntegrable hloc b t
-  have hb : b ∈ uIcc b t := left_mem_uIcc
-  have hHac := (hHi.absolutelyContinuousOnInterval_intervalIntegral hb).neg
-  obtain ⟨C, hC⟩ := hHac.exists_bound
-  obtain ⟨K, hK⟩ := (Real.contDiff_exp (n := 1)).contDiffOn.exists_lipschitzOnWith one_ne_zero
-    (convex_Icc (-C) C) isCompact_Icc
-  have hFac : AbsolutelyContinuousOnInterval
-      (fun u => -Real.exp (-∫ v in b..u, hazard v)) b t :=
-    (hK.comp_absolutelyContinuousOnInterval (fun x hx => abs_le.1 (hC x hx)) hHac).neg
-  have h := hFac.integral_deriv_eq_sub
-  have hderiv : ∀ᵐ x, x ∈ uIoc b t → hazard x * Real.exp (-∫ v in b..x, hazard v) =
-      deriv (fun u => -Real.exp (-∫ v in b..u, hazard v)) x := by
-    filter_upwards [hHi.ae_hasDerivAt_integral] with x hx hxI
-    have h' : HasDerivAt (fun u => -Real.exp (-∫ v in b..u, hazard v))
-        (-(Real.exp (-∫ v in b..x, hazard v) * -hazard x)) x :=
-      (((hx (uIoc_subset_uIcc hxI) b hb).neg).exp).neg
-    rw [h'.deriv]
-    ring
-  rw [intervalIntegral.integral_congr_ae hderiv, h, intervalIntegral.integral_same, neg_zero,
-    Real.exp_zero]
-  ring
-
--- For every hazard `λ ≥ 0` and `b ≤ T` there is an infection time with hazard `λ` on `[b, T]`,
--- no mass at or before `b`, as in `prob_infected`: the first time at which `H(b, ·)` reaches an
--- exponential variable `E` of mean `1`, or `T + 1` if `E > H(b, T)`.
-theorem exists_infectionTime (hnonneg : ∀ u, 0 ≤ hazard u) (hloc : LocallyIntegrable hazard)
-    {b T : ℝ} (hbT : b ≤ T) :
-    ∃ τ : ℝ → ℝ, Measurable τ ∧ ∀ t ∈ Icc b T,
-      (expMeasure 1).real {E | τ E ≤ t} =
-        ∫ u in b..t, hazard u * (expMeasure 1).real {E | u < τ E} := by
-  have := isProbabilityMeasure_expMeasure (r := 1) one_pos
-  set H : ℝ → ℝ := fun t => ∫ v in b..t, hazard v with hHdef
-  have hHc : Continuous H :=
-    intervalIntegral.continuous_primitive (intervalIntegrable_of_locallyIntegrable hloc) b
-  have hHmono : Monotone H := by
-    intro t t' htt'
-    have h := intervalIntegral.integral_interval_sub_left
-      (intervalIntegrable_of_locallyIntegrable hloc b t')
-      (intervalIntegrable_of_locallyIntegrable hloc b t)
-    have h0 : 0 ≤ ∫ v in t..t', hazard v :=
-      intervalIntegral.integral_nonneg htt' fun v _ => hnonneg v
-    simp only [hHdef]
-    linarith
-  have hH0 : ∀ t, b ≤ t → 0 ≤ H t := fun t ht => by
-    simpa [hHdef] using hHmono ht
-  -- the first time at which the cumulative hazard reaches the exponential clock `E`
-  let A : ℝ → Set ℝ := fun E => Icc b T ∩ {s | E ≤ H s}
-  let τ : ℝ → ℝ := fun E => if E ≤ H T then sInf (A E) else T + 1
-  have hAne : ∀ E, E ≤ H T → (A E).Nonempty := fun E hE => ⟨T, ⟨hbT, le_rfl⟩, hE⟩
-  have hAbdd : ∀ E, BddBelow (A E) := fun E => ⟨b, fun s hs => hs.1.1⟩
-  have hAclosed : ∀ E, IsClosed (A E) := fun E =>
-    isClosed_Icc.inter (isClosed_le continuous_const hHc)
-  have hτle : ∀ E, ∀ t ∈ Icc b T, τ E ≤ t ↔ E ≤ H t := by
-    intro E t ht
-    by_cases hE : E ≤ H T
-    · have hmem := (hAclosed E).csInf_mem (hAne E hE) (hAbdd E)
-      simp only [τ, hE, ↓reduceIte]
-      constructor
-      · intro hle
-        exact hmem.2.trans (hHmono hle)
-      · intro hEt
-        exact csInf_le (hAbdd E) ⟨ht, hEt⟩
-    · simp only [τ, hE, ↓reduceIte]
-      replace hE := not_le.1 hE
-      constructor
-      · intro hle
-        linarith [ht.2]
-      · intro hEt
-        linarith [hHmono ht.2]
-  have hτmono : Monotone τ := by
-    intro E E' hEE'
-    by_cases hE' : E' ≤ H T
-    · have hE : E ≤ H T := hEE'.trans hE'
-      simp only [τ, hE, hE', ↓reduceIte]
-      exact csInf_le_csInf (hAbdd E) (hAne E' hE') fun s hs => ⟨hs.1, hEE'.trans hs.2⟩
-    · simp only [τ, hE', ↓reduceIte]
-      split_ifs with hE
-      · exact (csInf_le (hAbdd E) ⟨⟨hbT, le_rfl⟩, hE⟩).trans (by linarith)
-      · exact le_rfl
-  have hcdf : ∀ t ∈ Icc b T, (expMeasure 1).real {E | τ E ≤ t} = 1 - Real.exp (-H t) := by
-    intro t ht
-    have hset : {E | τ E ≤ t} = Iic (H t) := by
-      ext E
-      exact hτle E t ht
-    rw [hset, ← cdf_eq_real, cdf_expMeasure_eq one_pos]
-    simp [hH0 t ht.1]
-  have hsurv : ∀ u ∈ Icc b T, (expMeasure 1).real {E | u < τ E} = Real.exp (-H u) := by
-    intro u hu
-    have hset : {E | u < τ E} = {E | τ E ≤ u}ᶜ := by
-      ext E
-      simp
-    rw [hset, probReal_compl_eq_one_sub (measurableSet_le hτmono.measurable measurable_const),
-      hcdf u hu]
-    ring
-  refine ⟨τ, hτmono.measurable, fun t ht => ?_⟩
-  rw [hcdf t ht, ← integral_hazard_mul_exp hloc b t]
-  refine intervalIntegral.integral_congr fun u hu => ?_
-  rw [uIcc_of_le ht.1] at hu
-  simp only [hsurv u ⟨hu.1, hu.2.trans ht.2⟩, hHdef]
 
 end Domains.Biology.Epidemiology.CumulativeHazardPrevalence
