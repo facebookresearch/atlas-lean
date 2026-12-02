@@ -11,7 +11,7 @@ module
 
 public import Mathlib.RingTheory.Kaehler.Polynomial
 public import Mathlib.LinearAlgebra.ExteriorPower.Basis
-public import MathlibExt.LinearAlgebra.Finsupp.ScalarExtensionCoordinates
+public import Mathlib.LinearAlgebra.TensorProduct.Basis
 public import MathlibExt.LinearAlgebra.ExteriorPower.BaseChange
 
 /-!
@@ -47,11 +47,12 @@ local notation "A" => MvPolynomial σ k
 local notation "V" => (σ →₀ k)
 local notation "Ω" => KaehlerDifferential k A
 
+open scoped Classical in
 /-- Let `k` be a commutative ring and `σ` a type. Set `A = MvPolynomial σ k`, `V = σ →₀ k`, and `Ω
 = KaehlerDifferential k A`. This is the `A`-linear equivalence `A ⊗[k] V ≃ₗ[A] Ω` sending `a ⊗
 single i 1` to `a • D k A (X_i)` for `a : A` and `i : σ`. -/
 def mvPolynomialBaseChangeEquiv : A ⊗[k] V ≃ₗ[A] Ω :=
-  (Finsupp.scalarExtensionCoordinates k A σ).trans (mvPolynomialEquiv k σ).symm
+  (TensorProduct.finsuppScalarRight k A A σ).trans (mvPolynomialEquiv k σ).symm
 
 /-- Let `k` be a commutative ring and `σ` a type. Set `A = MvPolynomial σ k`, `V = σ →₀ k`, and `Ω
 = KaehlerDifferential k A`. For `a : A` and `i : σ`, `mvPolynomialBaseChangeEquiv k σ (a ⊗
@@ -59,8 +60,16 @@ single i 1) = a • D k A (X_i)`. -/
 theorem mvPolynomialBaseChangeEquiv_tmul_single (i : σ) (a : A) :
     mvPolynomialBaseChangeEquiv k σ (a ⊗ₜ[k] Finsupp.single i (1 : k)) =
       a • D k A (MvPolynomial.X i) := by
-  rw [mvPolynomialBaseChangeEquiv, LinearEquiv.trans_apply,
-    Finsupp.scalarExtensionCoordinates_tmul_single, map_one, one_mul]
+  classical
+  let E : A ⊗[k] V ≃ₗ[A] (σ →₀ A) := TensorProduct.finsuppScalarRight k A A σ
+  have hinv : E.symm (Finsupp.single i a) =
+      a ⊗ₜ[k] Finsupp.single i (1 : k) :=
+    TensorProduct.finsuppScalarRight_symm_apply_single (R := k) (S := A) (M := A) i a
+  have hE : E (a ⊗ₜ[k] Finsupp.single i (1 : k)) = Finsupp.single i a := by
+    rw [← hinv, LinearEquiv.apply_symm_apply]
+  change (mvPolynomialEquiv k σ).symm
+    (E (a ⊗ₜ[k] Finsupp.single i (1 : k))) = a • D k A (MvPolynomial.X i)
+  rw [hE]
   exact mvPolynomialBasis_repr_symm_single k σ i a
 
 /-- Let `k` be a commutative ring and `σ` a type. Set `A = MvPolynomial σ k`, `V = σ →₀ k`, and `Ω
