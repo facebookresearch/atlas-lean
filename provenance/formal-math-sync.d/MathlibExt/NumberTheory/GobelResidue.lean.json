@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/GobelResidue.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "478301d9d586f36f1edfc0846f419bfa9af21f2c68a9dd025979a12498bb9e5d", "rationale": "Move and prove the equivalence in Gima, Matsusaka, Miyazaki, and Yara, Lemma 6, preserving its statement and docstring."}
+  ]
+}
