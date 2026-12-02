@@ -44,11 +44,6 @@ public def IsSelfSimilarCompactSet (K : Set ℝ) (μ : ℕ) (ρ : ℝ) : Prop :=
   1 < ρ ∧ K.Nonempty ∧ IsCompact K ∧ K ⊆ Set.Ici 0 ∧ K.WellFoundedOn (· > ·) ∧
     ρ • derivedSet^[μ] K = K
 
-/- Compactness is one of the defining conditions of a self-similar compact set. -/
-public theorem IsSelfSimilarCompactSet.isCompact {K : Set ℝ} {μ : ℕ} {ρ : ℝ}
-    (hK : IsSelfSimilarCompactSet K μ ρ) : IsCompact K :=
-  hK.2.2.1
-
 /-- **Self-similarity equation.** If $K \subseteq \mathbb{R}$ is a self-similar compact set of
 module $\mu$ and ratio $\rho$, then $\rho K^{(\mu)} = K$, where $K^{(\mu)}$ is the $\mu$-th derived
 set of $K$ (the set of accumulation points, iterated $\mu$ times) and $\rho K^{(\mu)}$ is its

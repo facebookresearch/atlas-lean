@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Topology.ArithmeticalSelfSimilarCompactSet
 import Mathlib.SetTheory.Ordinal.Topology
+import MathlibExt.Topology.ArithmeticalSelfSimilarCompactSetIsArithmeticalCompactSetDerivedSetIterate
 
 /-!
 # Enumerating the derived sets of a self-similar compact set
@@ -199,22 +200,15 @@ public theorem isSelfSimilarCompactSet_derivedSet_enum {K : Set ℝ} {μ : ℕ} 
     {α : Ordinal.{0}} (hα : α ≤ ω ^ ω) :
     g α = f (ω ^ (n : Ordinal) * (1 + α)) := by
   let s := Iic (ω ^ ω : Ordinal.{0})
-  have hcompact (m : ℕ) : IsCompact (derivedSet^[m] K) := by
-    induction m with
-    | zero => exact hK.2.2.1
-    | succ m ih =>
-      rw [Function.iterate_succ_apply']
-      exact ih.of_isClosed_subset (isClosed_derivedSet _)
-        ((isClosed_iff_derivedSet_subset _).mp ih.isClosed)
   have himage (m : ℕ) (hm : 1 ≤ m) :
       (fun β => f (ω ^ (m : Ordinal) * (1 + β))) '' s = derivedSet^[m] K := by
     induction m, hm using Nat.le_induction with
     | base =>
       simpa only [Nat.cast_one, opow_one, Function.iterate_one] using
-        (derivedSet_image_index_one hK.2.2.1 hf hfK).symm
+        (derivedSet_image_index_one (K := K) (hK.isCompact_iterate_derivedSet 0) hf hfK).symm
     | succ m _ ih =>
       rw [Function.iterate_succ_apply']
-      rw [derivedSet_image_index_one (hcompact m)
+      rw [derivedSet_image_index_one (hK.isCompact_iterate_derivedSet m)
         (hf.comp_strictMonoOn ((index_strictMono m).strictMonoOn s) (index_mapsTo m)) ih]
       congr 1
       funext β
@@ -261,7 +255,8 @@ public theorem isSelfSimilarCompactSet_layer_zero_enum {K : Set ℝ} {μ : ℕ} 
   have hrange : range t' = range f' := by
     change range (s.domRestrict t) = range (s.domRestrict (f ∘ layerZeroIndex))
     rw [Set.range_domRestrict, Set.range_domRestrict, htK, selfSimilarLayer_zero,
-      derivedSet_image_index_one hK.isCompact hf hfK, ← image_image f, ← ordinal_derivedSet,
+      derivedSet_image_index_one (K := K) (hK.isCompact_iterate_derivedSet 0) hf hfK,
+      ← image_image f, ← ordinal_derivedSet,
       ← hfK, ← hf.injOn.image_sdiff_subset ((isClosed_iff_derivedSet_subset _).mp isClosed_Iic),
       ← image_layerZeroIndex, image_image]
     rfl

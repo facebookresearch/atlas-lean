@@ -27,6 +27,18 @@ namespace MetaMathlibExt
 open Ordinal Filter Topology
 open scoped Pointwise
 
+/-- **Compactness of the iterated derived sets.** Every finite iterate of the derived set of a
+self-similar compact set of module `μ` and ratio `ρ` is compact, including the zeroth iterate. -/
+public theorem IsSelfSimilarCompactSet.isCompact_iterate_derivedSet {K : Set ℝ} {μ : ℕ} {ρ : ℝ}
+    (hK : IsSelfSimilarCompactSet K μ ρ) (m : ℕ) :
+    IsCompact (derivedSet^[m] K) := by
+  induction m with
+  | zero => exact hK.2.2.1
+  | succ m ih =>
+    rw [Function.iterate_succ_apply']
+    exact ih.of_isClosed_subset (isClosed_derivedSet _)
+      ((isClosed_iff_derivedSet_subset _).mp ih.isClosed)
+
 namespace isArithmeticalCompactSet_derivedSet_iterate
 
 private theorem image_derivedSet {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
@@ -77,16 +89,6 @@ private theorem antitone_iterate {K : Set ℝ} {μ : ℕ} {ρ : ℝ}
     Antitone fun m => derivedSet^[m] K := by
   apply Monotone.antitone_iterate_of_map_le (fun _ _ h => derivedSet_mono _ _ h)
   exact (isClosed_iff_derivedSet_subset K).mp (isClosed_of_isSelfSimilar hK)
-
-private theorem isCompact_iterate {K : Set ℝ} {μ : ℕ} {ρ : ℝ}
-    (hK : IsSelfSimilarCompactSet K μ ρ) (m : ℕ) :
-    IsCompact (derivedSet^[m] K) := by
-  induction m with
-  | zero => exact hK.2.2.1
-  | succ m ih =>
-    rw [Function.iterate_succ_apply']
-    exact ih.of_isClosed_subset (isClosed_derivedSet _)
-      ((isClosed_iff_derivedSet_subset _).mp ih.isClosed)
 
 private theorem subset_iterate {K : Set ℝ} {μ : ℕ} {ρ : ℝ}
     (hK : IsSelfSimilarCompactSet K μ ρ) (m : ℕ) :
@@ -485,7 +487,7 @@ private theorem selfSimilar_transfer {K : Set ℝ} {μ ρ : ℕ}
     IsSelfSimilarCompactSet (derivedSet^[j] K) μ (ρ : ℝ) := by
   have hS := hK.isSelfSimilarCompactSet
   have hρ0 : (ρ : ℝ) ≠ 0 := scalar_ne_zero hK
-  refine ⟨scalar_pos hK, ⟨0, zero_mem_iterate hK j⟩, isCompact_iterate hS j, ?_, ?_, ?_⟩
+  refine ⟨scalar_pos hK, ⟨0, zero_mem_iterate hK j⟩, hS.isCompact_iterate_derivedSet j, ?_, ?_, ?_⟩
   · exact (subset_iterate hS j).trans hS.2.2.2.1
   · exact hS.2.2.2.2.1.mono le_rfl (subset_iterate hS j)
   · have e1 : derivedSet^[μ + j] K = derivedSet^[μ] (derivedSet^[j] K) :=
