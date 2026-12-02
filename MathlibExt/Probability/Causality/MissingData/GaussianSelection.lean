@@ -418,8 +418,7 @@ private theorem setIntegral_selectionError_eq {Ω : Type*} [MeasurableSpace Ω]
 `u : Ω → ℝ` with the standard normal law under a probability measure `μ` and any `c : ℝ`, the mean
 of `u` under the conditional measure of the event `{ω | u ω < -c}` is
 `-(φ(c) / (1 - Φ(c)))`, where `φ = gaussianPDFReal 0 1` is the standard normal density and
-`Φ = cdf (gaussianReal 0 1)` its distribution function. The event has probability
-`1 - Φ(c)`, which lies in `(0, 1)`. -/
+`Φ = cdf (gaussianReal 0 1)` its distribution function. -/
 theorem integral_cond_selectionError_lt_eq {Ω : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} [IsProbabilityMeasure μ] {u : Ω → ℝ} {c : ℝ}
     (hu : HasLaw u (gaussianReal 0 1) μ) (hu_meas : Measurable u) :
@@ -461,8 +460,8 @@ private theorem hasDerivAt_gaussianPDFReal_std (x : ℝ) :
   beta_reduce
   ring
 
--- `x Φ(x) + φ(x) > 0`: it is `∫_{-x ≤ y} (x + y) dN(y)` for the standard normal law `N`,
--- which is at least `N[1 - x, ∞) = Φ(x - 1) > 0`.
+-- `x * Φ(x) + φ(x) > 0`: it is `∫_{-x ≤ y} (x + y) dN(y)` for the standard normal law `N`,
+-- which is at least `N{y | 1 - x ≤ y} = Φ(x - 1) > 0`.
 private theorem mul_cdf_add_pdf_pos (x : ℝ) :
     0 < x * cdf (gaussianReal 0 1) x + gaussianPDFReal 0 1 x := by
   have hN : HasLaw (id : ℝ → ℝ) (gaussianReal 0 1) (gaussianReal 0 1) := HasLaw.id
@@ -501,9 +500,10 @@ private theorem mul_cdf_add_pdf_pos (x : ℝ) :
   exact cdf_gaussian_pos (x - 1)
 
 /-- **The inverse Mills ratio is strictly decreasing**: `c ↦ φ(c) / Φ(c)` is strictly
-antitone on `ℝ`, where `φ` and `Φ` are the standard normal density and distribution function.
-Its derivative is `-φ(c) (c Φ(c) + φ(c)) / Φ(c)²`, and `c Φ(c) + φ(c) > 0`. -/
+antitone on `ℝ`, where `φ = gaussianPDFReal 0 1` is the standard normal density and
+`Φ = cdf (gaussianReal 0 1)` its distribution function. -/
 theorem strictAnti_inverseMillsRatio : StrictAnti inverseMillsRatio := by
+  -- the derivative `-(φ(x) * (x * Φ(x) + φ(x))) / Φ(x) ^ 2` is negative
   refine strictAnti_of_deriv_neg fun x => ?_
   have hΦ := cdf_gaussian_pos x
   have hd : HasDerivAt inverseMillsRatio
