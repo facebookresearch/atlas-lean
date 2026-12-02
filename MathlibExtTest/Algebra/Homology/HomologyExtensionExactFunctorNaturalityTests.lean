@@ -11,6 +11,7 @@ module
 
 public import MathlibExt.Algebra.Homology.HomologyExtensionExactFunctorNaturality
 public import Mathlib.Algebra.Homology.HomotopyCategory.Pretriangulated
+public import Mathlib.Algebra.Homology.Additive
 public import Mathlib.Algebra.Category.ModuleCat.Ulift
 public import Mathlib.Algebra.Module.ULift
 public import Mathlib.CategoryTheory.Preadditive.FunctorCategory
@@ -48,8 +49,8 @@ private abbrev K : CochainComplex C ℤ :=
 private theorem K_d (i j : ℤ) : K.d i j = 0 := by
   by_cases h : i + 1 = j
   · subst j
-    exact CochainComplex.of_d _ _ i
-  · exact CochainComplex.of_d_ne _ _ h
+    exact CochainComplex.of_d (fun _ : ℤ => N) (fun _ : ℤ => (0 : N ⟶ N)) i
+  · exact CochainComplex.of_d_ne (fun _ : ℤ => N) (fun _ : ℤ => (0 : N ⟶ N)) h
 
 private def q : N ⟶ N := (3 : ℤ) • 𝟙 N
 
@@ -64,11 +65,11 @@ private abbrev M := mappingCone f
 private abbrev P := K⟦(1 : ℤ)⟧
 private abbrev shiftX (n : ℤ) := K.shiftFunctorObjXIso 1 n (n + 1) (by omega)
 
-private def S : ShortComplex (CochainComplex C ℤ) :=
+private abbrev S : ShortComplex (CochainComplex C ℤ) :=
   ShortComplex.mk (mappingCone.inr f) (-(mappingCone.triangle f).mor₃) (by
     apply HomologicalComplex.hom_ext
     intro n
-    simp only [HomologicalComplex.comp_f, HomologicalComplex.neg_f, comp_neg,
+    rw [HomologicalComplex.comp_f, HomologicalComplex.neg_f_apply, comp_neg,
       mappingCone.inr_f_triangle_mor₃_f, neg_zero])
 
 private def splitDegree (n : ℤ) : (S.map (HomologicalComplex.eval C c n)).Splitting where
@@ -83,9 +84,10 @@ private def splitDegree (n : ℤ) : (S.map (HomologicalComplex.eval C c n)).Spli
     simp only [Category.assoc, comp_neg, mappingCone.inl_v_triangle_mor₃_f, neg_neg]
     exact (shiftX n).hom_inv_id
   id := by
-    change (mappingCone.snd f).v n n (add_zero n) ≫ (mappingCone.inr f).f n +
-      (-(mappingCone.triangle f).mor₃.f n) ≫
-        ((shiftX n).hom ≫ (mappingCone.inl f).v (n + 1) n (by omega)) = 𝟙 _
+    change ((mappingCone.snd f).v n n (add_zero n) ≫ (mappingCone.inr f).f n :
+        M.X n ⟶ M.X n) +
+      ((-(mappingCone.triangle f).mor₃.f n : M.X n ⟶ P.X n) ≫
+        ((shiftX n).hom ≫ (mappingCone.inl f).v (n + 1) n (by omega))) = 𝟙 (M.X n)
     apply (mappingCone.ext_from_iff f (n + 1) n rfl _ _).2
     constructor
     · dsimp only [shiftX]
@@ -104,11 +106,15 @@ private abbrev U₂ := ModuleCat.uliftFunctor.{2, 1} ℤ
 private abbrev F : C ⥤ D := U₁ ⋙ U₂
 private abbrev G : C ⥤ D := ModuleCat.uliftFunctor.{2, 0} ℤ
 
-private def flatten (X : C) : F.obj X ⟶ G.obj X :=
-  ModuleCat.ofHom
-    (((ULift.moduleEquiv : ULift.{2} (ULift.{1} X) ≃ₗ[ℤ] ULift.{1} X).trans
-      (ULift.moduleEquiv : ULift.{1} X ≃ₗ[ℤ] X)).trans
-        (ULift.moduleEquiv : ULift.{2} X ≃ₗ[ℤ] X).symm).toLinearMap
+private def flatten (X : C) : F.obj X ⟶ G.obj X := by
+  letI : AddCommGroup (F.obj X) := (F.obj X).isAddCommGroup
+  letI : Module ℤ (F.obj X) := (F.obj X).isModule
+  letI : AddCommGroup (G.obj X) := (G.obj X).isAddCommGroup
+  letI : Module ℤ (G.obj X) := (G.obj X).isModule
+  exact ModuleCat.ofHom (R := ℤ) (X := F.obj X) (Y := G.obj X)
+    { toFun := fun x => ULift.up x.down.down
+      map_add' := by intro x y; rfl
+      map_smul' := by intro n x; rfl }
 
 private def θ : F ⟶ G where
   app := flatten
@@ -123,7 +129,9 @@ private def τ : F ⟶ G := θ + θ
 private def σ : G ⟶ G := 𝟙 G + 𝟙 G
 
 private theorem τ_apply (X : C) (x : X) :
-    (τ.app X).hom (ULift.up (ULift.up x)) = ULift.up (x + x) := rfl
+    (τ.app X).hom (ULift.up (ULift.up x)) = ULift.up (x + x) := by
+  change (ULift.up (x + x) : G.obj X) = ULift.up (x + x)
+  rfl
 
 private theorem σ_apply (X : C) (x : X) :
     (σ.app X).hom (ULift.up x) = ULift.up (x + x) := rfl
@@ -216,36 +224,45 @@ example : targetClass ≠ 0 := by
 
 example : sourceClass ≠ 0 := by
   intro h
-  have hv := congrArg
-    (fun z => (zeroIncomingDecode K 0 (K_d (c.prev 0) 0)).hom
-      ((hS.δ (-1) 0 (show c.Rel (-1) 0 from rfl)).hom z)) h
-  rw [delta_source, target_value, map_zero, map_zero] at hv
+  let δ : P.homology (-1) ⟶ K.homology 0 :=
+    hS.δ (-1) 0 (show c.Rel (-1) 0 from rfl)
+  have hδ : δ.hom sourceClass = 0 :=
+    (congrArg δ.hom h).trans δ.hom.map_zero
+  have ht : targetClass = 0 := delta_source.symm.trans hδ
+  let d := zeroIncomingDecode K 0 (K_d (c.prev 0) 0)
+  have hv : (3 : ZMod 9) = 0 :=
+    target_value.symm.trans ((congrArg d.hom ht).trans d.hom.map_zero)
   exact (by decide : (3 : ZMod 9) ≠ 0) hv
 
 example : (τ.app N).hom (ULift.up (ULift.up (1 : ZMod 9))) = ULift.up (2 : ZMod 9) := by
-  rw [τ_apply]
-  norm_num
+  exact (τ_apply N (1 : ZMod 9)).trans
+    (congrArg (ULift.up : ZMod 9 → ULift.{2} (ZMod 9))
+      (by decide : (1 : ZMod 9) + 1 = 2))
 
 example : (σ.app N).hom ((τ.app N).hom (ULift.up (ULift.up (1 : ZMod 9)))) =
     ULift.up (4 : ZMod 9) := by
-  rw [τ_apply, σ_apply]
-  norm_num
+  exact (congrArg (σ.app N).hom (τ_apply N (1 : ZMod 9))).trans
+    ((σ_apply N ((1 : ZMod 9) + 1)).trans
+      (congrArg (ULift.up : ZMod 9 → ULift.{2} (ZMod 9))
+        (by decide : ((1 : ZMod 9) + 1) + ((1 : ZMod 9) + 1) = 4)))
 
 private theorem P_d (i j : ℤ) : P.d i j = 0 := by
-  simp only [P, CochainComplex.shiftFunctor_obj_d', K_d, smul_zero]
+  change Int.negOnePow (1 : ℤ) • K.d (i + 1) (j + 1) = 0
+  rw [K_d, smul_zero]
 
 private theorem x₃_projection : x₃ = (shiftX (-1)).inv := by
   change (mappingCone.inl f).v 0 (-1) rfl ≫
     (-(mappingCone.triangle f).mor₃.f (-1)) = (shiftX (-1)).inv
   rw [comp_neg, mappingCone.inl_v_triangle_mor₃_f, neg_neg]
+  all_goals rfl
 
 private theorem q_square : q ≫ q = 0 := by
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro x
   change q.hom (q.hom x) = 0
-  rw [q_apply, q_apply, ← mul_assoc]
-  norm_num
+  have hzero : (3 : ZMod 9) * 3 = 0 := by decide
+  rw [q_apply, q_apply, ← mul_assoc, hzero, zero_mul]
 
 private def middleMap : K.X 0 ⟶ M.X (-1) := q ≫ x₂
 
@@ -401,10 +418,11 @@ private theorem target_transformation :
 private theorem six_value :
     (coefficientDecode G).hom
       (coefficientTarget G ((τ.app (K.X 0)).hom unitF)) = ULift.up (6 : ZMod 9) := by
-  rw [coefficient_target_value, τ_apply]
-  change ULift.up (q.hom ((1 : ZMod 9) + 1)) = _
-  rw [q_apply]
-  norm_num
+  apply (coefficient_target_value G ((τ.app (K.X 0)).hom unitF)).trans
+  change (ULift.up (q.hom ((1 : ZMod 9) + 1)) : ULift.{2} (ZMod 9)) = ULift.up 6
+  exact congrArg (ULift.up : ZMod 9 → ULift.{2} (ZMod 9))
+    ((q_apply ((1 : ZMod 9) + 1)).trans
+      (by decide : (3 : ZMod 9) * ((1 : ZMod 9) + 1) = 6))
 
 -- Both naturality routes contain the real connecting map and the nonzero coefficient 6.
 example :
@@ -413,8 +431,12 @@ example :
         (show c.Rel (-1) 0 from rfl)).hom
           ((HomologicalComplex.homologyMap ((τ.mapHomologicalComplex c).app P) (-1)).hom
             (coefficientSource F unitF))) = ULift.up (6 : ZMod 9) := by
-  rw [source_transformation, coefficient_delta]
-  exact six_value
+  exact (congrArg
+    (fun z => (coefficientDecode G).hom
+      (((hS.map_of_exact (G.mapHomologicalComplex c)).δ (-1) 0
+        (show c.Rel (-1) 0 from rfl)).hom z)) source_transformation).trans
+    ((congrArg (coefficientDecode G).hom
+      (coefficient_delta G ((τ.app (K.X 0)).hom unitF))).trans six_value)
 
 example :
     (coefficientDecode G).hom
@@ -422,8 +444,11 @@ example :
         (((hS.map_of_exact (F.mapHomologicalComplex c)).δ (-1) 0
           (show c.Rel (-1) 0 from rfl)).hom (coefficientSource F unitF))) =
             ULift.up (6 : ZMod 9) := by
-  rw [coefficient_delta, target_transformation]
-  exact six_value
+  exact (congrArg
+    (fun z => (coefficientDecode G).hom
+      ((HomologicalComplex.homologyMap ((τ.mapHomologicalComplex c).app K) 0).hom z))
+      (coefficient_delta F unitF)).trans
+    ((congrArg (coefficientDecode G).hom target_transformation).trans six_value)
 
 example : coefficientTarget G ((τ.app (K.X 0)).hom unitF) ≠ 0 := by
   intro h
