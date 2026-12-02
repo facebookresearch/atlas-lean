@@ -5,6 +5,7 @@ Consider a synthetic population with $N_a$ individuals in age class $a$, partiti
 Let $r_k \ge 0$, $\sum_k r_k = 1$, be the fraction of effective (transmission-relevant) contacts that occur in setting $k$. Following the source, choose weights $\omega_k$ by normalizing the entry sums of the setting matrices, with no weighting by the class sizes $N_a$:
 
 $$\omega_k \sum_{a,b} M^k_{ab} = r_k \quad\text{for every } k, \qquad\text{i.e.}\qquad \omega_k = \frac{r_k}{\sum_{a,b} M^k_{ab}},$$
+
 the adequate contact matrix is the linear combination
 
 $$M = \sum_k \omega_k M^k .$$
