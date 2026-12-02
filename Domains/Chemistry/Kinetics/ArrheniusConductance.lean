@@ -202,8 +202,8 @@ private theorem conductance_shift (A E k x d : ℝ) :
       arrheniusConductance A E k (1 / x) * Real.exp (-(E / k) * d) := by
   simp only [arrheniusConductance, exponent_eq, one_div_one_div, mul_add, Real.exp_add, mul_assoc]
 
--- Three successive readings of a single channel form a geometric progression in inverse
--- temperature. For a positive sum, its middle term squared falls short by `a*b*(p-q)^2`.
+-- At three equally spaced reciprocal temperatures, the conductances of a single channel form a
+-- geometric progression. For a positive sum, its middle term squared falls short by `a*b*(p-q)^2`.
 private theorem incompatible_progressions {a b c p q r : ℝ} (ha : 0 < a) (hb : 0 < b)
     (hpq : p ≠ q) (h₀ : a + b = c) (h₁ : a * p + b * q = c * r)
     (h₂ : a * p * p + b * q * q = c * r * r) : False := by
