@@ -131,7 +131,7 @@ private theorem gateOf_size_le (isLeft : CNFClause → Bool) (common leftOnly : 
 
 /-- The circuit stores at most one gate slot per proof step plus the total length of all leaf
 clause lists. Stored resolvent lengths do not affect this bound. -/
-theorem storageSize_extractWith (isLeft : CNFClause → Bool) (common leftOnly : Nat → Bool)
+theorem storageSize_extractWith_le (isLeft : CNFClause → Bool) (common leftOnly : Nat → Bool)
     (p : ResolutionProof) :
     (extractWith isLeft common leftOnly p).storageSize ≤
       p.size + (p.toList.map leafLiteralCount).sum := by
@@ -147,9 +147,9 @@ theorem storageSize_extractWith (isLeft : CNFClause → Bool) (common leftOnly :
 
 /-- The circuit for `A` and `B` stores at most one gate slot per proof step plus the total
 length of the leaf clause lists, independently of duplicate occurrences in resolvents. -/
-theorem storageSize_extract (A B : CNF) (p : ResolutionProof) :
+theorem storageSize_extract_le (A B : CNF) (p : ResolutionProof) :
     (extract A B p).storageSize ≤ p.size + (p.toList.map leafLiteralCount).sum :=
-  storageSize_extractWith _ _ _ _
+  storageSize_extractWith_le _ _ _ _
 
 private def LeftOnly (A B : CNF) (x : Nat) : Prop := x ∈ A.vars ∧ x ∉ B.vars
 
@@ -335,15 +335,15 @@ theorem extract_correct {A B : CNF} {p : ResolutionProof} (h : p.check (A ++ B) 
   simpa only [Circuit.eval, size_extract] using
     And.intro (fun a => (inv a).1) (fun a => (inv a).2)
 
-/-- A checked refutation extracts an interpolant: every model of `A` sets it to true, every
-model of `B` sets it to false, and all its variables are common to `A` and `B`. Its storage is
-bounded by the number of proof steps plus the literal occurrences of the leaf clauses. -/
+/-- A checked refutation of `A ++ B` extracts an interpolant: every model of `A` sets it to
+true, every model of `B` sets it to false, and all its variables are common to `A` and `B`.
+Its storage is bounded by the number of proof steps plus the literal occurrences of the leaves. -/
 theorem extract_spec {A B : CNF} {p : ResolutionProof} (h : p.check (A ++ B) [] = true) :
     (∀ a, A.Satisfies a → (extract A B p).eval a = true) ∧
     (∀ a, B.Satisfies a → (extract A B p).eval a = false) ∧
     (extract A B p).inputVars ⊆ A.vars ∩ B.vars ∧
     (extract A B p).storageSize ≤ p.size + (p.toList.map leafLiteralCount).sum :=
   ⟨(extract_correct h).1, (extract_correct h).2, inputVars_extract_subset A B p,
-    storageSize_extract A B p⟩
+    storageSize_extract_le A B p⟩
 
 end Cslib.Logic.LegacyPL.CNF.ResolutionInterpolation
