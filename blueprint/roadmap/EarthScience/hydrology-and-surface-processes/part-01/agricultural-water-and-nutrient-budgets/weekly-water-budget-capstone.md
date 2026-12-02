@@ -41,11 +41,11 @@ $$
 D_{r,i}=D_{r,i-1}-(P-RO)_i-I_i-CR_i+ET_{c,i}+DP_i.
 $$
 
-Its irrigation is net infiltrated depth; $CR$ is capillary rise and $DP$ is deep percolation. The ET term is the crop water loss, using the stress adjustment where appropriate; it must not be replaced unconditionally by reference ETo or unstressed ETc. The [ET model page](reference-and-actual-evapotranspiration.md) distinguishes these roles.
+Its irrigation is net infiltrated depth; $CR$ is capillary rise and $DP$ is deep percolation. The ET term is the crop water loss, using the stress adjustment where appropriate; it must not be replaced unconditionally by reference ETo or unstressed ETc. The [dual-coefficient ET model](reference-and-actual-evapotranspiration.md), [standard-crop ET](standard-crop-evapotranspiration.md) and [reference ET](reference-evapotranspiration.md) pages distinguish these roles.
 
-For fixed field-capacity reference storage $S_{fc}$ and fixed root-zone depth, set $D_{r,i}=S_{fc}-S_i$. Cancelling $S_{fc}$ changes the signs: rainfall and irrigation increase storage but decrease depletion. With $CR=0$, $DP=DR$ and the actual ET loss denoted $ET_a$, summing those daily balances gives the weekly ledger above. Weekly depletion falls by 6 mm; its absolute value is unknown until $S_{fc}$ is specified. If the root-zone boundary or reference changes, this cancellation alone is not the balance for the new volume.
+For fixed field-capacity reference storage $S_{fc}$ and fixed root-zone depth, use [root-zone depletion](root-zone-water-depletion.md), $D_{r,i}=S_{fc}-S_i$. Cancelling $S_{fc}$ changes the signs: rainfall and irrigation increase storage but decrease depletion. With $CR=0$, $DP=DR$ and the actual ET loss denoted $ET_a$, summing those daily balances gives the weekly ledger above. Weekly depletion falls by 6 mm; its absolute value is unknown until $S_{fc}$ is specified. If the root-zone boundary or reference changes, this cancellation alone is not the balance for the new volume.
 
-The supplied drainage of 4 mm is **not calculated from FAO equation (88)**. That equation is a daily drainage closure following wetting, under FAO's field-capacity convention. A weekly budget without daily wetting/storage information cannot validate that closure. Likewise, the [canonical capped-loss ODE](field-water-budget-with-capped-losses.md) is a different mathematical closure, not FAO's coefficient model.
+The supplied drainage of 4 mm is **not calculated from FAO equation (88)**. That equation is a daily drainage closure following wetting, under FAO's field-capacity convention. A weekly budget without daily wetting/storage information cannot validate that closure. Likewise, the [capped-loss ODE](field-water-budget-with-capped-losses.md) is a different mathematical closure, not FAO's coefficient model.
 
 ## Many periods: cancel the intermediate stocks
 
