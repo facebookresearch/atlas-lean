@@ -4557,6 +4557,79 @@
       }
     },
     {
+      "path": "OpenConjectures/NumberTheory/OeisA153330/Statement.lean",
+      "imported_sha256": "4e3643351e85a7bcf4b2ad7da085f1b5aa564a772af1168d4276a2409aec8eba",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA153330.zerosMajority",
+        "OpenConjectures.NumberTheory.OeisA153330.exceptionalOccurrences"
+      ],
+      "upstream_code": [
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "62f56e8e4dab933a720f649721875c478b0ecf1c",
+          "path": "FormalConjectures/OEIS/153330.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/OEIS/153330.lean",
+          "sha256": "b1599c62fd37e2a3b2f5e31ee92f8217361c72e0c36472a714443af17ed97ced",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA153330.zerosMajority",
+          "OpenConjectures.NumberTheory.OeisA153330.exceptionalOccurrences"
+        ],
+        "sources": [
+          {
+            "citation": "OEIS A153330: complete sequence definition and mathematical comments, with the source index conventions.",
+            "url": "https://oeis.org/A153330"
+          },
+          {
+            "citation": "OEIS A153330, %C line 11.",
+            "url": "https://oeis.org/A153330"
+          },
+          {
+            "citation": "OEIS A153330, %C line 12.",
+            "url": "https://oeis.org/A153330"
+          },
+          {
+            "citation": "OEIS A153330, %C line 13.",
+            "url": "https://oeis.org/A153330"
+          },
+          {
+            "citation": "OEIS A153330, %O line 25.",
+            "url": "https://oeis.org/A153330"
+          },
+          {
+            "citation": "Preserved mathematical-source citation: oeis.org/A153330."
+          },
+          {
+            "citation": "OEIS source contributor credit: Ya-Ping Lu.",
+            "url": "https://oeis.org/A153330"
+          },
+          {
+            "citation": "OEIS source contributor credit: Harvey P. Dale.",
+            "url": "https://oeis.org/A153330"
+          },
+          {
+            "citation": "OEIS source contributor credit: Ian Kent.",
+            "url": "https://oeis.org/A153330"
+          },
+          {
+            "citation": "Preserved current source-file mathematical attribution: Ya-Ping Lu (2024); sequence: Ian Kent (2008)."
+          },
+          {
+            "citation": "Ian Kent, Table of n, a(n) for n = 1..10000 (OEIS A153330 bibliography line 14.) Original OEIS href: /A153330/b153330.txt.",
+            "url": "https://oeis.org/A153330/b153330.txt"
+          }
+        ],
+        "comparison": "The signed adjacent difference uses canonical total Collatz stopping times and is undefined if either orbit fails to terminate or at index0. The exceptional-index target lists exactly1 at{1},6 at{2},16 at{8}, and3 at{4,5}. The majority target uses lower natural density strictly greater than1/2, counting only defined zero differences at positive indices. Representation and signed-frequency questions with unresolved source conventions have no exported target."
+      }
+    },
+    {
       "path": "OpenConjectures/NumberTheory/OeisA179524/Statement.lean",
       "imported_sha256": "8e0c3f1edf34c217296c250753497872c61bf05f864dcc8787b17f9304403bc6",
       "statements": [
