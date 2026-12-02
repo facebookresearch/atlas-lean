@@ -71,6 +71,25 @@ $F_{-n} = (-1)^{n+1} F_n$ for $n > 0$. -/
 abbrev fibQ (n : ℤ) : ℚ :=
   (Int.fib n : ℚ)
 
+/- Rational Fibonacci values are the integer Fibonacci values cast to `ℚ`. -/
+theorem fibQ_apply (n : ℤ) : fibQ n = (Int.fib n : ℚ) := rfl
+
+/-- **Standardness of the ordinary Fibonacci sequence.** The rational-valued Fibonacci
+sequence on integer indices satisfies the order-two recurrence with `F₀ = 0` and `F₁ = 1`. -/
+theorem isStandardHigherFib_two_fibQ : IsStandardHigherFib 2 fibQ := by
+  refine ⟨(isHigherFibRecurrence_two_iff fibQ).2 ?_, ?_, ?_⟩
+  · intro n
+    have h := Int.fib_add_two (n - 2)
+    rw [show n - 2 + 2 = n by omega, show n - 2 + 1 = n - 1 by omega] at h
+    simp only [fibQ_apply, ← Int.cast_add]
+    exact congrArg (fun a : ℤ => (a : ℚ)) (h.trans (add_comm _ _))
+  · intro i hi
+    have : i = 0 := by omega
+    subst i
+    simp [fibQ_apply]
+  · change fibQ 1 = 1
+    simp [fibQ_apply]
+
 /-- **Fibonacci self-convolution.** For $n \ge 0$, $v_n$ is the rational number
 $v_n = \sum_{j=0}^{n} F_{j+1} F_{n-j+1}$, where $F_i$ is the $i$-th Fibonacci number
 ($F_0 = 0$, $F_1 = 1$).
