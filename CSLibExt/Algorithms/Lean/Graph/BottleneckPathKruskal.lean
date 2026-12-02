@@ -694,4 +694,44 @@ public theorem rankedKruskalPathWork_le {n : Nat} (g : Graph n) (u v : Fin n) :
   exact Nat.add_le_add (Nat.add_le_add (orderedEdgesCounted_time_le g)
     (length_eq ▸ rankedKruskalUnionFindWork_le g)) (rankedKruskalPath_traversal_time_le g u v)
 
+private theorem length_le_of_nodup_pairs {n : Nat} (g : Graph n)
+    (h : ((validEdges g).map (fun e ↦ (e.source, e.target))).Nodup) :
+    (validEdges g).length ≤ n * n := by
+  let xs := (validEdges g).map (fun e ↦ (e.source, e.target))
+  have hxs : xs.toFinset.card = (validEdges g).length := by
+    rw [List.toFinset_card_of_nodup h, List.length_map]
+  have hc := Finset.card_le_univ xs.toFinset
+  simpa [hxs, Fintype.card_prod] using hc
+
+private theorem sort_bound_on_pairs {n m : Nat} (hm : m ≤ n * n) :
+    m * Nat.clog 2 m ≤ 2 * (m * Nat.clog 2 n) := by
+  have hb : 1 < (2 : Nat) := by decide
+  have hn := Nat.le_pow_clog hb n
+  have hp : m ≤ 2 ^ (Nat.clog 2 n + Nat.clog 2 n) := by
+    rw [Nat.pow_add]
+    exact hm.trans (Nat.mul_le_mul hn hn)
+  have hs := Nat.mul_le_mul_left m ((Nat.clog_le_iff_le_pow hb).2 hp)
+  rw [Nat.mul_add] at hs
+  omega
+
+/-- With no repeated ordered endpoint pair among the valid occurrences (in particular for a
+simple graph listed once per edge), the measured phases cost at most
+$7n + 6m\lceil\log_2 n\rceil + 10m + 2$. Here $m$ counts valid edges, not invalid inputs. -/
+public theorem rankedKruskalPathWork_le_of_nodup_pairs {n : Nat} (g : Graph n) (u v : Fin n)
+    (h : ((validEdges g).map (fun e ↦ (e.source, e.target))).Nodup) :
+    rankedKruskalPathWork g u v ≤
+      7 * n + 6 * ((validEdges g).length * Nat.clog 2 n) + 10 * (validEdges g).length + 2 := by
+  let m := (validEdges g).length
+  have hs : m * Nat.clog 2 m ≤ 2 * (m * Nat.clog 2 n) :=
+    sort_bound_on_pairs (length_le_of_nodup_pairs g h)
+  have hl := Nat.mul_le_mul_left m (Nat.log_le_clog 2 n)
+  have hf : (rankedKruskal g).length ≤ m := by
+    rw [rankedKruskal_eq_kruskal]
+    exact kruskal_length_le_validEdges g
+  refine (rankedKruskalPathWork_le g u v).trans ?_
+  change m * Nat.clog 2 m + (n + 4 * m * (Nat.log 2 n + 2)) +
+    (6 * n + 2 * (rankedKruskal g).length + 2) ≤ 7 * n + 6 * (m * Nat.clog 2 n) + 10 * m + 2
+  rw [Nat.mul_assoc, Nat.mul_add]
+  omega
+
 end Cslib.Algorithms.Lean.Kruskal
