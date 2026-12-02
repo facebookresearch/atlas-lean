@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/MultipleZeta/OkounkovSpan.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ada60f9e61342a4f19d1d09a532d0ef78f885b3b45b56b965326db1a970e611b", "rationale": "Move the Formal-Math-derived qMZV span definitions, Okounkov definitions, supporting lemmas and statement of the spanning theorem from WantedExt/NumberTheory/QMultipleZetaValuesWanted.lean. Prove the spanning statement with the same name and statement; the original module re-exports the moved declarations."}
+  ]
+}
