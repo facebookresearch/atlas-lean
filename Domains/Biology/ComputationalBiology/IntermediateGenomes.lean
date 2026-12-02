@@ -17,14 +17,16 @@ import MathlibExt.Combinatorics.SimpleGraph.Lattice.CycleRank
 /-!
 # Intermediate genomes are non-crossing chord diagrams in the breakpoint graph
 
-The model is the circular breakpoint graph of Feijão, after Braga and Stoye: telomere vertices
-are added to the breakpoint graph of two genomes `A` and `B` so that every connected component
-is an alternating cycle of adjacencies of `A` and of `B`, an `AB`-cycle. Its vertices form a
-finite type `V`, the gene extremities and the added telomeres, with `|V| = 2n`. A genome on `V`
-is an involution `X : V → V`: `v` and `X v` form an adjacency when `X v ≠ v`, and the adjacencies
-cover all vertices when `X` has no fixed point, as those of `A` and `B` do. A double cut and join
-(`IsDCJ`) removes two adjacencies and joins their four extremities the other way (`dcj`), and the
-DCJ distance (`dcjDist`) is the least number of DCJs from one genome to another.
+The model is the circular breakpoint graph of Feijão. Following Braga and Stoye, who close each
+path of the adjacency graph into a cycle by adding telomere vertices, telomere vertices are added
+to the breakpoint graph of two genomes `A` and `B` so that every connected component is an
+alternating cycle of adjacencies of `A` and of `B`, an `AB`-cycle. Its vertices form a finite type
+`V`, the gene extremities and the added telomeres, with `|V| = 2n`. A genome on `V` is an
+involution `X : V → V`: `v` and `X v` form an adjacency when `X v ≠ v`, and the adjacencies cover
+all vertices when `X` has no fixed point, as those of `A` and `B` do. A double cut and join
+(`IsDCJ`, the operation of Yancopoulos, Attie and Friedberg) removes two adjacencies and joins
+their four extremities the other way (`dcj`), and the DCJ distance (`dcjDist`) is the least
+number of DCJs from one genome to another.
 `breakpointGraph X Y` is the union graph of two genomes, whose connected components `numCycles`
 counts.
 
@@ -49,24 +51,28 @@ diagram with this property is a noncrossing perfect matching of the positions
 
 ## Proof
 
-`dcjDist_eq` proves the distance formula: one DCJ changes the number of cycles by at most one
-(`numCycles_dcj_le`), and a DCJ that creates an adjacency of the target genome splits a cycle in
-two (`numCycles_dcj_split`). `cycle_inequality` proves `c(A, M) + c(M, B) ≤ n + c(A, B)` for a
-genome `M` covering all vertices whose adjacencies lie within `AB`-cycles, with equality exactly
-when its chords do not cross (Feijão's Lemmas 2 and 3). A chord of `M` that is an adjacency of
-`A` but not of `B` is contracted by a DCJ on `B`, which keeps both sides of the inequality
-balanced and keeps the chords non-crossing or crossing (`noncrossingChords_dcj_iff`), and the
-same holds with `A` and `B` exchanged. When no chord of `M` joins two consecutive vertices of an
-`AB`-cycle with four or more vertices, the chords cross (`exists_short_chord`) and the inequality
-is strict (`numCycles_bounds`). The intermediate genomes are then the genomes with equality, and
-scenarios through them are built one cycle at a time (`exists_chain`). The count reads each chord
-diagram along its cycle (`card_chordDiagramOn`) and uses the count of noncrossing perfect
-matchings, `NoncrossingPartition.card_ncMatching`.
+`dcjDist_eq` proves the distance formula `d = n - c`, the case without paths of the formula
+`d = N - (C + I/2)` of Bergeron, Mixtacki and Stoye: one DCJ changes the number of cycles by at
+most one (`numCycles_dcj_le`), and a DCJ that creates an adjacency of the target genome splits a
+cycle in two (`numCycles_dcj_split`). `cycle_inequality` proves
+`c(A, M) + c(M, B) ≤ n + c(A, B)` for a genome `M` covering all vertices whose adjacencies lie
+within `AB`-cycles, with equality exactly when its chords do not cross (Feijão's Lemmas 2 and 3).
+A chord of `M` that is an adjacency of `A` but not of `B` is contracted by a DCJ on `B`, which
+keeps both sides of the inequality balanced and keeps the chords non-crossing or crossing
+(`noncrossingChords_dcj_iff`), and the same holds with `A` and `B` exchanged. When no chord of
+`M` joins two consecutive vertices of an `AB`-cycle with four or more vertices, the chords cross
+(`exists_short_chord`) and the inequality is strict (`numCycles_bounds`). The intermediate
+genomes are then the genomes with equality, and scenarios through them are built one cycle at a
+time (`exists_chain`). The count reads each chord diagram along its cycle (`card_chordDiagramOn`)
+and uses the count of noncrossing perfect matchings, `NoncrossingPartition.card_ncMatching`.
 
-In this model a DCJ that cuts two adjacencies on different cycles of `X ∪ B` merges those cycles,
-so every DCJ of an optimal scenario from `A` to `B` acts within one cycle of the current genome
-and `B`, and hence within one `AB`-cycle: the qualifier "independent component" matters only for
-genomes with linear chromosomes, where an optimal DCJ may recombine two paths.
+In this model a DCJ that cuts two adjacencies on different cycles of `X ∪ B` merges those cycles
+(`numCycles_dcj_le_of_not_reachable`), so every DCJ of an optimal scenario from `A` to `B` acts
+within one cycle of the current genome and `B`, hence within one `AB`-cycle, and every optimal
+scenario is an independent component scenario (`isICSIntermediate_iff_mem_optimal`). The
+restriction matters for genomes with linear chromosomes, where a DCJ acting on an `AA`-path and a
+`BB`-path of the adjacency graph can be optimal (Braga and Stoye); Feijão leaves such scenarios
+out.
 
 The circular breakpoint graph is taken as given here; adding its telomere vertices to genomes
 with linear chromosomes, and the DCJ distance formula of Bergeron, Mixtacki and Stoye for such
@@ -79,6 +85,16 @@ this file.
   BMC Bioinformatics 16 (Suppl. 14) (2015) S3: Preliminaries (circular breakpoint graph, DCJ,
   Eq. (1) on the circular breakpoint graph) and Intermediate genomes (Properties of intermediate
   genomes: Theorem 1, Lemmas 1–4; Counting intermediate genomes: Eq. (2)).
+* S. Yancopoulos, O. Attie and R. Friedberg, "Efficient sorting of genomic permutations by
+  translocation, inversion and block interchange", Bioinformatics 21(16) (2005) 3340–3346: the
+  double cut and join operation.
+* A. Bergeron, J. Mixtacki and J. Stoye, "A unifying view of genome rearrangements", WABI 2006,
+  LNBI 4175, Springer (2006) 163–173: the DCJ distance formula `d = N - (C + I/2)`, where `C` and
+  `I` are the numbers of cycles and odd paths of the adjacency graph.
+* M. D. V. Braga and J. Stoye, "The solution space of sorting by DCJ", J. Comput. Biol. 17(9)
+  (2010) 1145–1165: each path of the adjacency graph closes into a cycle with the same DCJ distance
+  by added telomere vertices; a DCJ acting on two different components of the adjacency graph is
+  optimal exactly when they are an `AA`-path and a `BB`-path.
 -/
 
 @[expose] public section
@@ -98,7 +114,8 @@ and `B` on the vertices of their circular breakpoint graph `BP(A, B)` it is `BP(
 adjacency common to `A` and `B` giving one edge.
 
 Source: P. Feijão, BMC Bioinformatics 16 (Suppl. 14) (2015) S3, Preliminaries
-(the circular breakpoint graph). -/
+(the circular breakpoint graph, built on the idea of M. D. V. Braga and J. Stoye,
+J. Comput. Biol. 17(9) (2010) 1145–1165, of closing paths into cycles by telomere vertices). -/
 def breakpointGraph (X Y : V → V) : SimpleGraph V :=
   SimpleGraph.fromRel fun u v => X u = v ∨ Y u = v
 
@@ -185,11 +202,11 @@ section DCJDefs
 
 variable [DecidableEq V]
 
-instance (X Y : V → V) : DecidableRel (breakpointGraph X Y).Adj := fun u v => by
-  unfold breakpointGraph; simp only [fromRel_adj]; infer_instance
+instance (X Y : V → V) : DecidableRel (breakpointGraph X Y).Adj :=
+  inferInstanceAs (DecidableRel (SimpleGraph.fromRel _).Adj)
 
 instance (X Y : V → V) (W : V → Prop) [DecidablePred W] : DecidableRel (delGraph X Y W).Adj :=
-  fun u v => by unfold delGraph; simp only [fromRel_adj]; infer_instance
+  inferInstanceAs (DecidableRel (SimpleGraph.fromRel _).Adj)
 
 -- Replace the adjacencies `{p, X p}` and `{r, X r}` by `{p, r}` and `{X p, X r}`.
 def dcj (X : V → V) (p r : V) : V → V := fun v =>
@@ -201,8 +218,9 @@ def dcj (X : V → V) (p r : V) : V → V := fun v =>
 distinct adjacencies `{p, X p}` and `{r, X r}` are removed and their four extremities are joined
 the other way, as `{p, r}` and `{X p, X r}`.
 
-Source: P. Feijão, BMC Bioinformatics 16 (Suppl. 14) (2015) S3, Preliminaries
-(DCJ on the circular breakpoint graph). -/
+Source: S. Yancopoulos, O. Attie and R. Friedberg, Bioinformatics 21(16) (2005) 3340–3346 (the
+double cut and join operation); P. Feijão, BMC Bioinformatics 16 (Suppl. 14) (2015) S3,
+Preliminaries (DCJ on the circular breakpoint graph). -/
 def IsDCJ (X Y : V → V) : Prop :=
   ∃ p r, X p ≠ p ∧ X r ≠ r ∧ p ≠ r ∧ X p ≠ r ∧ Y = dcj X p r
 
@@ -283,6 +301,23 @@ theorem dcj_ne_self (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ v) (hpr :
   · subst hvs; rw [dcj_apply_right_partner hX (hXf r) hpr hXpr]; exact h2.symm
   rw [dcj_apply_of_ne hvp hvr hvq hvs]; exact hXf v
 
+-- After a DCJ joining `p` to `r` in one component of `H`, the adjacencies stay within components
+-- of `H`.
+theorem reachable_dcj (H : SimpleGraph V) (hX : Function.Involutive X) (hp : X p ≠ p)
+    (hr : X r ≠ r) (hpr : p ≠ r) (hXpr : X p ≠ r) (hXH : ∀ v, H.Reachable v (X v))
+    (hHpr : H.Reachable p r) (v : V) : H.Reachable v (dcj X p r v) := by
+  by_cases hv1 : v = p
+  · subst hv1; rw [dcj_apply_left]; exact hHpr
+  by_cases hv2 : v = r
+  · subst hv2; rw [dcj_apply_right hpr]; exact hHpr.symm
+  by_cases hv3 : v = X p
+  · subst hv3; rw [dcj_apply_left_partner hp hXpr]
+    exact (hXH p).symm.trans (hHpr.trans (hXH r))
+  by_cases hv4 : v = X r
+  · subst hv4; rw [dcj_apply_right_partner hX hr hpr hXpr]
+    exact (hXH r).symm.trans (hHpr.symm.trans (hXH p))
+  rw [dcj_apply_of_ne hv1 hv2 hv3 hv4]; exact hXH v
+
 end DCJProps
 
 /-! ### How one DCJ changes the number of cycles -/
@@ -307,10 +342,12 @@ variable [DecidableEq V]
 
 variable [Finite V] {X Y : V → V} {p r : V}
 
--- One DCJ on `X` raises the number of cycles of `X ∪ Y` by at most one.
-theorem numCycles_dcj_le (hX : Function.Involutive X) (hY : Function.Involutive Y)
+-- After one DCJ on `X`, adding back the edge `{p, X p}` to `dcj X p r ∪ Y` leaves at most as
+-- many components as `X ∪ Y` has.
+theorem card_dcj_sup_edge_le (hX : Function.Involutive X) (hY : Function.Involutive Y)
     (hp : X p ≠ p) (hr : X r ≠ r) (hpr : p ≠ r) (hXpr : X p ≠ r) :
-    numCycles (dcj X p r) Y ≤ numCycles X Y + 1 := by
+    Nat.card (breakpointGraph (dcj X p r) Y ⊔ edge p (X p)).ConnectedComponent ≤
+      numCycles X Y := by
   have hX' := dcj_involutive hX hp hr hpr hXpr
   set G := breakpointGraph X Y
   set G' := breakpointGraph (dcj X p r) Y
@@ -346,8 +383,15 @@ theorem numCycles_dcj_le (hX : Function.Involutive X) (hY : Function.Involutive 
     exact (h1.mono hm).symm.trans (he.trans (h2.mono hm))
   have c1 := ConnectedComponent.card_le_card_of_le hle
   rw [StatMech.Lattice.card_components_sup_edge_of_reachable _ _ _ h3] at c1
-  have c2 := card_le_card_sup_edge_add_one G' p (X p)
-  change Nat.card G'.ConnectedComponent ≤ Nat.card G.ConnectedComponent + 1
+  exact c1
+
+-- One DCJ on `X` raises the number of cycles of `X ∪ Y` by at most one.
+theorem numCycles_dcj_le (hX : Function.Involutive X) (hY : Function.Involutive Y)
+    (hp : X p ≠ p) (hr : X r ≠ r) (hpr : p ≠ r) (hXpr : X p ≠ r) :
+    numCycles (dcj X p r) Y ≤ numCycles X Y + 1 := by
+  have c1 := card_dcj_sup_edge_le hX hY hp hr hpr hXpr
+  have c2 := card_le_card_sup_edge_add_one (breakpointGraph (dcj X p r) Y) p (X p)
+  rw [numCycles]
   omega
 
 -- If `{p, X p}` is an adjacency of `X` but not of `Y`, the DCJ on `Y` that creates it (cutting
@@ -522,19 +566,7 @@ theorem exists_chain (H : SimpleGraph V) (hY : Function.Involutive Y) (hYf : ∀
     have h3 : p ≠ Y p := (hYf p).symm
     have hX' := dcj_involutive hX h1 h2 h3 hp
     have hX'f := dcj_ne_self hX hXf h3 hp
-    have hX'H : ∀ v, H.Reachable v (dcj X p (Y p) v) := by
-      intro v
-      by_cases hv1 : v = p
-      · subst hv1; rw [dcj_apply_left]; exact hYH v
-      by_cases hv2 : v = Y p
-      · subst hv2; rw [dcj_apply_right h3]; exact (hYH p).symm
-      by_cases hv3 : v = X p
-      · subst hv3; rw [dcj_apply_left_partner h1 hp]
-        exact (hXH p).symm.trans ((hYH p).trans (hXH _))
-      by_cases hv4 : v = X (Y p)
-      · subst hv4; rw [dcj_apply_right_partner hX h2 h3 hp]
-        exact (hXH _).symm.trans ((hYH p).symm.trans (hXH p))
-      rw [dcj_apply_of_ne hv1 hv2 hv3 hv4]; exact hXH v
+    have hX'H := reachable_dcj H hX h1 h2 h3 hp hXH (hYH p)
     have hc := step X hX hXf p hp
     obtain ⟨l, hl1, hl2, hl3, hl4⟩ := ih _ hX' hX'f hX'H (by omega)
     refine ⟨dcj X p (Y p) :: l, ?_, by simpa using hl2, by simp [hl3], ?_⟩
@@ -582,8 +614,9 @@ theorem two_mul_numCycles_self (hY : Function.Involutive Y) (hYf : ∀ v, Y v �
 transforming the genome `X` into the genome `Y`: the least length of a list `l` with
 `X :: l` a chain of DCJs ending at `Y`; it is `0` when no such chain exists.
 
-Source: P. Feijão, BMC Bioinformatics 16 (Suppl. 14) (2015) S3, Preliminaries
-(DCJ distance). -/
+Source: A. Bergeron, J. Mixtacki and J. Stoye, WABI 2006, LNBI 4175 (2006) 163–173 (the DCJ
+distance); P. Feijão, BMC Bioinformatics 16 (Suppl. 14) (2015) S3, Preliminaries (DCJ distance).
+-/
 noncomputable def dcjDist (X Y : V → V) : ℕ :=
   sInf {k | ∃ l : List (V → V), (X :: l).IsChain IsDCJ ∧ (X :: l).getLast? = some Y ∧
     l.length = k}
@@ -600,7 +633,9 @@ def IsICSIntermediate (A B M : V → V) : Prop :=
   ∃ l : List (V → V), (A :: l).IsChain (IsDCJIn (breakpointGraph A B)) ∧
     (A :: l).getLast? = some B ∧ l.length = dcjDist A B ∧ M ∈ A :: l
 
--- The DCJ distance formula on the circular breakpoint graph: `d(X, Y) = n - c(X, Y)`.
+-- The DCJ distance formula on the circular breakpoint graph, `d(X, Y) = n - c(X, Y)`: the case
+-- without paths of the formula `d = N - (C + I/2)` of Bergeron, Mixtacki and Stoye (2006), as
+-- Feijão (2015, Eq. (1)) uses it on the circular breakpoint graph.
 theorem dcjDist_eq (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ v)
     (hY : Function.Involutive Y) (hYf : ∀ v, Y v ≠ v) :
     dcjDist X Y = Nat.card V / 2 - numCycles X Y := by
@@ -1560,17 +1595,98 @@ theorem chain_props (H : SimpleGraph V) : ∀ (l : List (V → V)) (X : V → V)
     obtain ⟨⟨p, r, h1, h2, h3, h4, rfl, hr1, hr2, hr3⟩, hc⟩ := hc
     rcases List.mem_cons.1 hZ with rfl | hZ
     · exact ⟨hX, hXf, hXH⟩
-    refine ih _ (dcj_involutive hX h1 h2 h3 h4) (dcj_ne_self hX hXf h3 h4) ?_ hc Z hZ
-    intro v
-    by_cases hv1 : v = p
-    · subst hv1; rw [dcj_apply_left]; exact hr2
-    by_cases hv2 : v = r
-    · subst hv2; rw [dcj_apply_right h3]; exact hr2.symm
-    by_cases hv3 : v = X p
-    · subst hv3; rw [dcj_apply_left_partner h1 h4]; exact hr1.symm.trans hr3
-    by_cases hv4 : v = X r
-    · subst hv4; rw [dcj_apply_right_partner hX h2 h3 h4]; exact hr3.symm.trans hr1
-    rw [dcj_apply_of_ne hv1 hv2 hv3 hv4]; exact hXH v
+    exact ih _ (dcj_involutive hX h1 h2 h3 h4) (dcj_ne_self hX hXf h3 h4)
+      (reachable_dcj H hX h1 h2 h3 h4 hXH hr2) hc Z hZ
+
+-- A DCJ cutting adjacencies on two different cycles of `X ∪ Y` merges them, so it does not raise
+-- the number of cycles.
+theorem numCycles_dcj_le_of_not_reachable [Finite V] {X Y : V → V} {p r : V}
+    (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ v) (hY : Function.Involutive Y)
+    (hYf : ∀ v, Y v ≠ v) (hpr : p ≠ r) (hXpr : X p ≠ r)
+    (hnr : ¬ (breakpointGraph X Y).Reachable p r) :
+    numCycles (dcj X p r) Y ≤ numCycles X Y := by
+  have hX' := dcj_involutive hX (hXf p) (hXf r) hpr hXpr
+  set G := breakpointGraph X Y
+  set G' := breakpointGraph (dcj X p r) Y
+  -- `p` and `X p` stay connected after the DCJ, along the rest of their cycle
+  have hpq : G'.Reachable p (X p) := by
+    by_cases hpy : X p = Y p
+    · rw [hpy]; exact reachable_right p
+    have key : ∀ w, (delGraph X Y fun x => x = p ∨ x = X p).Reachable (Y p) w →
+        G'.Reachable (Y p) w ∧ G.Reachable p w := by
+      intro w hw
+      refine mem_of_reachable_of_closed (S := fun w => G'.Reachable (Y p) w ∧ G.Reachable p w)
+        ?_ hw ⟨Reachable.rfl, reachable_right p⟩
+      rintro a b hab ⟨ha1, ha2⟩
+      obtain ⟨hne, hWa, -, h⟩ := (delGraph_adj hX hY).1 hab
+      have hGab : G.Adj a b := (breakpointGraph_adj hX hY).2 ⟨hne, h⟩
+      refine ⟨ha1.trans (Adj.reachable ((breakpointGraph_adj hX' hY).2 ⟨hne, ?_⟩)),
+        ha2.trans hGab.reachable⟩
+      rcases h with h | h
+      · left
+        have h1 : a ≠ r := fun h' => hnr (h' ▸ ha2)
+        have h2 : a ≠ X r := fun h' =>
+          hnr (ha2.trans (h' ▸ (reachable_left (X := X) (Y := Y) r).symm))
+        push Not at hWa
+        rw [dcj_apply_of_ne hWa.1 h1 hWa.2 h2, h]
+      · exact Or.inr h
+    have h1 := (key _ (reachable_delGraph_pair hX hXf hY hYf hpy)).1
+    exact (reachable_right (X := dcj X p r) (Y := Y) p).trans
+      (h1.trans (reachable_right (X := dcj X p r) (Y := Y) (X p)).symm)
+  have c1 := card_dcj_sup_edge_le hX hY (hXf p) (hXf r) hpr hXpr
+  rw [StatMech.Lattice.card_components_sup_edge_of_reachable _ _ _ hpq] at c1
+  exact c1
+
+-- Along a chain of DCJs from `X` to `Y` that raises the number of cycles with `Y` by one at
+-- every DCJ, every DCJ acts within one cycle of the current genome and `Y`, hence within one
+-- component of `H` when the components of `H` contain the adjacencies of `X` and of `Y`.
+theorem isChain_isDCJIn_of_tight [Finite V] (H : SimpleGraph V) {Y : V → V}
+    (hY : Function.Involutive Y) (hYf : ∀ v, Y v ≠ v) (hYH : ∀ v, H.Reachable v (Y v)) :
+    ∀ (l : List (V → V)) (X : V → V), Function.Involutive X → (∀ v, X v ≠ v) →
+      (∀ v, H.Reachable v (X v)) → (X :: l).IsChain IsDCJ → (X :: l).getLast? = some Y →
+      numCycles Y Y = numCycles X Y + l.length → (X :: l).IsChain (IsDCJIn H) := by
+  intro l
+  induction l with
+  | nil => intro X _ _ _ _ _ _; exact List.isChain_singleton _
+  | cons X' l ih =>
+    intro X hX hXf hXH hc hl ht
+    rw [List.isChain_cons_cons] at hc
+    obtain ⟨⟨p, r, h1, h2, h3, h4, rfl⟩, hc⟩ := hc
+    have hX' := dcj_involutive hX h1 h2 h3 h4
+    have hl' : (dcj X p r :: l).getLast? = some Y := by simpa using hl
+    have e1 := numCycles_self_le_of_chain hY l _ hX' hc hl'
+    have e2 := numCycles_dcj_le (Y := Y) hX hY h1 h2 h3 h4
+    simp only [List.length_cons] at ht
+    have hreach : (breakpointGraph X Y).Reachable p r := by
+      by_contra hnr
+      have := numCycles_dcj_le_of_not_reachable hX hXf hY hYf h3 h4 hnr
+      omega
+    have hHpr : H.Reachable p r := by
+      refine reachable_map_of id (fun a b hab => ?_) hreach
+      obtain ⟨-, h | h⟩ := (breakpointGraph_adj hX hY).1 hab
+      · rw [← h]; exact hXH a
+      · rw [← h]; exact hYH a
+    refine List.IsChain.cons_cons ⟨p, r, h1, h2, h3, h4, rfl, hXH p, hHpr, hHpr.trans (hXH r)⟩
+      (ih _ hX' (dcj_ne_self hX hXf h3 h4) (reachable_dcj H hX h1 h2 h3 h4 hXH hHpr) hc hl'
+        (by omega))
+
+-- In this model every optimal scenario is an independent component scenario: `M` is an
+-- intermediate genome in an independent component scenario exactly when it occurs in some
+-- sorting scenario of `d(A, B)` DCJs from `A` to `B`.
+theorem isICSIntermediate_iff_mem_optimal [Finite V] {A B M : V → V}
+    (hA : Function.Involutive A) (hAf : ∀ v, A v ≠ v) (hB : Function.Involutive B)
+    (hBf : ∀ v, B v ≠ v) :
+    IsICSIntermediate A B M ↔ ∃ l : List (V → V), (A :: l).IsChain IsDCJ ∧
+      (A :: l).getLast? = some B ∧ l.length = dcjDist A B ∧ M ∈ A :: l := by
+  constructor
+  · rintro ⟨l, hc, hl, hlen, hM⟩
+    exact ⟨l, hc.imp fun _ _ h => h.isDCJ, hl, hlen, hM⟩
+  · rintro ⟨l, hc, hl, hlen, hM⟩
+    have hdist := dcjDist_eq hA hAf hB hBf
+    have hBB := two_mul_numCycles_self hB hBf
+    have hAB := numCycles_le_numCycles_self A B
+    exact ⟨l, isChain_isDCJIn_of_tight _ hB hBf (fun v => reachable_right v) l A hA hAf
+      (fun v => reachable_left v) hc hl (by omega), hl, hlen, hM⟩
 
 -- Feijão's Theorem 1: the intermediate genomes in independent component scenarios are the
 -- genomes covering all vertices whose adjacencies are non-crossing chords of the cycles.
@@ -2029,7 +2145,8 @@ theorem card_isICSIntermediate [Fintype V] (hA : Function.Involutive A) (hAf : �
 circular breakpoint graph `BP(A, B)` (`breakpointGraph`), each pairing every vertex with another
 one. Write `|V| = 2n`, and `c` for the number of connected components of `BP(A, B)`, its
 `AB`-cycles. Then:
-* the DCJ distance (`dcjDist`) is `d(A, B) = n - c`;
+* the DCJ distance (`dcjDist`) is `d(A, B) = n - c`, the case without paths of the formula
+  `d = N - (C + I/2)` of Bergeron, Mixtacki and Stoye;
 * a genome `M` pairing every vertex with another one occurs in a sorting scenario of
   `d(A, B)` DCJs (`IsDCJ`) from `A` to `B` exactly when `d(A, M) + d(M, B) = d(A, B)`;
 * a genome `M` is an intermediate genome of `A` and `B` in an independent component scenario
@@ -2042,7 +2159,12 @@ one. Write `|V| = 2n`, and `c` for the number of connected components of `BP(A, 
 
 Source: P. Feijão, "Reconstruction of ancestral gene orders using intermediate genomes",
 BMC Bioinformatics 16 (Suppl. 14) (2015) S3, Preliminaries (Eq. (1) on the circular breakpoint
-graph); Intermediate genomes (Theorem 1, Lemmas 1–4, Eq. (2)). -/
+graph); Intermediate genomes (Theorem 1, Lemmas 1–4, Eq. (2)). The DCJ operation is that of
+S. Yancopoulos, O. Attie and R. Friedberg, Bioinformatics 21(16) (2005) 3340–3346; the distance
+formula `d = N - (C + I/2)` is that of A. Bergeron, J. Mixtacki and J. Stoye, "A unifying view of
+genome rearrangements", WABI 2006, LNBI 4175 (2006) 163–173; Feijão's circular breakpoint graph
+builds on the idea of M. D. V. Braga and J. Stoye, J. Comput. Biol. 17(9) (2010) 1145–1165, who
+close each path of the adjacency graph into a cycle by added telomere vertices. -/
 theorem intermediate_genomes_noncrossing [Fintype V] {A B : V → V} (hA : Function.Involutive A)
     (hAf : ∀ v, A v ≠ v) (hB : Function.Involutive B) (hBf : ∀ v, B v ≠ v) :
     dcjDist A B = Fintype.card V / 2 - Nat.card (breakpointGraph A B).ConnectedComponent ∧
