@@ -12,11 +12,19 @@ public import Mathlib.Data.Nat.Totient
 import Mathlib.Algebra.BigOperators.Intervals
 
 /-!
-Verified Edgar-Spivey JIS source:
-https://cs.uwaterloo.ca/journals/JIS/VOL19/Edgar/edgar3.tex
+# Generalized factorials and binomial coefficients
 
-Generalized f-factorial and f-binomial coefficient, plus the
-totienomial specialization to Euler's phi function.
+This module defines generalized factorials and binomial coefficients of natural-valued sequences,
+including the totienomial specialization to Euler's phi function. For the sequence of powers of a
+nonzero natural base, the coefficient is a power whose exponent is a difference of prefix sums.
+
+## References
+
+* Tom Edgar and Michael Z. Spivey, *Multiplicative Functions, Generalized Binomial Coefficients,
+  and Generalized Catalan Numbers*, Journal of Integer Sequences 19 (2016).
+  https://cs.uwaterloo.ca/journals/JIS/VOL19/Edgar/edgar3.tex
+* Jonathan Caalim and Yu-ichi Tanaka, *Lexicographically Minimal Extension of a Finite
+  Binomid Index*, INTEGERS 24 (2024), Article A53, p. 10, before Corollary 2.
 -/
 
 namespace MetaMathlibExt
@@ -84,15 +92,22 @@ theorem generalizedBinomialCoefficient_mul_denominator {f : ℕ → ℕ}
     (Nat.cast_ne_zero.mpr (Nat.ne_of_gt (generalizedFactorial_pos hf n)))
     (Nat.cast_ne_zero.mpr (Nat.ne_of_gt (generalizedFactorial_pos hf m)))
 
-/-- **Clear the factorial denominator.** For any sequence `f`, if its generalized factorials at
-`n` and `m` are nonzero, then its generalized binomial coefficient at `(n, m)` equals `q` exactly
-when the factorial at `n + m` equals `q` times the product of those two factorials. -/
-theorem generalizedBinomialCoefficient_eq_iff_of_ne_zero {f : ℕ → ℕ} (n m : ℕ) {q : ℚ}
-    (hn : generalizedFactorial f n ≠ 0) (hm : generalizedFactorial f m ≠ 0) :
-    generalizedBinomialCoefficient f n m = q ↔
-      (generalizedFactorial f (n + m) : ℚ) =
-        q * ((generalizedFactorial f n : ℚ) * (generalizedFactorial f m : ℚ)) :=
-  div_eq_iff (mul_ne_zero (Nat.cast_ne_zero.mpr hn) (Nat.cast_ne_zero.mpr hm))
+private theorem factorial_pow (η : ℕ → ℕ) (p n : ℕ) :
+    generalizedFactorial (fun i => p ^ η (i - 1)) n = p ^ (∑ i ∈ Finset.range n, η i) := by
+  rw [generalizedFactorial_eq_prod_range]
+  simp only [Nat.add_sub_cancel, Finset.prod_pow_eq_pow_sum]
+
+/-- **Binomial coefficients for sequences of powers.** Let `p` be a nonzero natural number
+and let `η` be any natural-valued sequence with prefix sums `s`. If `f i = p ^ η (i - 1)`,
+then the generalized binomial coefficient at `(n, m)` is `p` to the integer exponent
+`s (n + m) - s n - s m`. The exponent may be negative; `p` need not be prime. -/
+theorem generalizedBinomialCoefficient_prime_pow {p : ℕ} (hp : p ≠ 0) (η : ℕ → ℕ) (n m : ℕ) :
+    generalizedBinomialCoefficient (fun i => p ^ η (i - 1)) n m =
+      (p : ℚ) ^ (((∑ i ∈ Finset.range (n + m), η i : ℕ) : ℤ) -
+        (∑ i ∈ Finset.range n, η i : ℕ) - (∑ i ∈ Finset.range m, η i : ℕ)) := by
+  have hpq : (p : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hp
+  rw [generalizedBinomialCoefficient]
+  simp only [factorial_pow, Nat.cast_pow, zpow_sub₀ hpq, zpow_natCast, div_mul_eq_div_div]
 
 /-- **Totienomial coefficient.** Let $\varphi$ be Euler's totient function and write
 $k!_\varphi = \varphi(1) \varphi(2) \cdots \varphi(k)$. For natural numbers $n$ and $m$, the

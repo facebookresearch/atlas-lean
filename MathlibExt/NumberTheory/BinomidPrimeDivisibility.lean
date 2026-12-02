@@ -59,11 +59,6 @@ private theorem exists_strict_split_row {μ : ℕ → ℕ} (hμ : IsBinomidIndex
   rw [hsplit] at hbound
   exact ⟨r - k, k, by omega, hk, hsplit, le_antisymm hbound hle⟩
 
-private theorem factorial_pow (μ : ℕ → ℕ) (p n : ℕ) :
-    generalizedFactorial (fun i => p ^ μ (i - 1)) n = p ^ (∑ i ∈ Finset.range n, μ i) := by
-  rw [generalizedFactorial_eq_prod_range]
-  simp only [Nat.add_sub_cancel, Finset.prod_pow_eq_pow_sum]
-
 end infinite_setOf_prime_dvd_nomid_of_not_isLexMinimalExtension
 
 open infinite_setOf_prime_dvd_nomid_of_not_isLexMinimalExtension
@@ -93,15 +88,12 @@ public theorem infinite_setOf_prime_dvd_nomid_of_not_isLexMinimalExtension
   let a := (∑ i ∈ Finset.range k, μ i) + (∑ i ∈ Finset.range (n - k), μ i)
   let b := ∑ i ∈ Finset.range n, μ i
   have hab : a < b := by simpa only [a, b, add_comm] using hstrict k hk hkn
-  have hfact (l : ℕ) : generalizedFactorial (fun i => p ^ μ (i - 1)) l ≠ 0 := by
-    rw [factorial_pow]
-    exact pow_ne_zero _ hp.ne_zero
   refine ⟨(p : ℤ) ^ (b - a - 1), ?_⟩
-  apply (generalizedBinomialCoefficient_eq_iff_of_ne_zero k (n - k) (hfact _) (hfact _)).mpr
-  rw [Nat.add_sub_of_le hkn.le]
-  simp only [factorial_pow, Nat.cast_pow, Int.cast_pow, Int.cast_natCast, ← pow_add]
-  change (p : ℚ) ^ b = (p : ℚ) * (p : ℚ) ^ (b - a - 1) * (p : ℚ) ^ a
-  rw [← pow_succ', ← pow_add, show b - a - 1 + 1 + a = b by omega]
+  rw [generalizedBinomialCoefficient_prime_pow hp.ne_zero, Nat.add_sub_of_le hkn.le,
+    sub_sub, ← Nat.cast_add]
+  change (p : ℚ) ^ ((b : ℤ) - (a : ℤ)) = (p : ℚ) * ((p : ℤ) ^ (b - a - 1) : ℤ)
+  have hexp : (b : ℤ) - (a : ℤ) = ((b - a - 1 + 1 : ℕ) : ℤ) := by omega
+  rw [hexp, zpow_natCast, pow_succ', Int.cast_pow, Int.cast_natCast]
 
 /-- **Lex-minimal extensions have a nomid coefficient equal to one.** Let $m \ge 1$, let
 $\eta = (e_1, e_2, \dots)$ be the lex-minimal extension of its first $m$ entries, and let $p$ be a
@@ -125,14 +117,10 @@ public theorem IsLexMinimalExtensionOf.exists_nomid_eq_one {η : ℕ → ℕ} {m
   obtain ⟨k, hk, hkeq⟩ := Finset.exists_mem_eq_sup _ hne (fun k => s (n - k) + s k)
   obtain ⟨hklo, hkhi⟩ := Finset.mem_Ico.mp hk
   have hsplit : s n = s k + s (n - k) := (hsup.trans hkeq).trans (Nat.add_comm ..)
-  have hfact (l : ℕ) : generalizedFactorial (fun i => p ^ η (i - 1)) l ≠ 0 := by
-    rw [factorial_pow]
-    exact pow_ne_zero _ hp.ne_zero
   refine ⟨k, hklo, hkhi, ?_⟩
-  apply (generalizedBinomialCoefficient_eq_iff_of_ne_zero k (n - k) (hfact _) (hfact _)).mpr
-  rw [Nat.add_sub_of_le hkhi.le]
-  simp only [factorial_pow, Nat.cast_pow, one_mul, ← pow_add]
-  change (p : ℚ) ^ s n = (p : ℚ) ^ (s k + s (n - k))
-  rw [hsplit]
+  rw [generalizedBinomialCoefficient_prime_pow hp.ne_zero, Nat.add_sub_of_le hkhi.le,
+    sub_sub, ← Nat.cast_add]
+  change (p : ℚ) ^ ((s n : ℤ) - ((s k + s (n - k) : ℕ) : ℤ)) = 1
+  rw [hsplit, sub_self, zpow_zero]
 
 end MetaMathlibExt

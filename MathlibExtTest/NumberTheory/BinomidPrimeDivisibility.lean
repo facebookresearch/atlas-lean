@@ -37,22 +37,24 @@ example : {n : ℕ | ∀ k, 1 ≤ k → k < n → ∃ z : ℤ,
 local notation "η" => fun i : ℕ => i % 2 + 1
 local notation "f" => fun i : ℕ => 2 ^ (η (i - 1))
 
+example : (generalizedFactorial f 1, generalizedFactorial f 2,
+    generalizedFactorial f 3, generalizedFactorial f 4) = (2, 8, 16, 64) := by
+  norm_num [generalizedFactorial_eq_prod_range, Finset.prod_range_succ]
+
 -- At row 4 the middle coefficient is 1, while the first inner coefficient is 2.
 example : generalizedBinomialCoefficient f 2 2 = 1 ∧
     generalizedBinomialCoefficient f 1 3 = 2 := by
-  have h₁ : generalizedFactorial f 1 = 2 := by
-    norm_num [generalizedFactorial_eq_prod_range, Finset.prod_range_succ]
-  have h₂ : generalizedFactorial f 2 = 8 := by
-    norm_num [generalizedFactorial_eq_prod_range, Finset.prod_range_succ]
-  have h₃ : generalizedFactorial f 3 = 16 := by
-    norm_num [generalizedFactorial_eq_prod_range, Finset.prod_range_succ]
-  have h₄ : generalizedFactorial f 4 = 64 := by
-    norm_num [generalizedFactorial_eq_prod_range, Finset.prod_range_succ]
-  constructor
-  · apply (generalizedBinomialCoefficient_eq_iff_of_ne_zero 2 2 (by simp [h₂]) (by simp [h₂])).mpr
-    norm_num [show 2 + 2 = 4 by decide, h₄, h₂]
-  · apply (generalizedBinomialCoefficient_eq_iff_of_ne_zero 1 3 (by simp [h₁]) (by simp [h₃])).mpr
-    norm_num [show 1 + 3 = 4 by decide, h₄, h₁, h₃]
+  have hp : (2 : ℕ) ≠ 0 := by decide
+  rw [generalizedBinomialCoefficient_prime_pow hp η 2 2,
+    generalizedBinomialCoefficient_prime_pow hp η 1 3]
+  norm_num [Finset.sum_range_succ]
+
+-- A single nonzero exponent gives the signed difference 1 - 1 - 1 = -1.
+example : generalizedBinomialCoefficient (fun i => 2 ^ (if i - 1 = 0 then 1 else 0)) 1 1 =
+    (1 / 2 : ℚ) := by
+  rw [generalizedBinomialCoefficient_prime_pow (by decide : (2 : ℕ) ≠ 0)
+    (fun j => if j = 0 then 1 else 0) 1 1]
+  norm_num [Finset.sum_range_succ]
 
 example : ∃ k, 1 ≤ k ∧ k < 4 ∧ generalizedBinomialCoefficient f k (4 - k) = 1 := by
   have hmono : MonotoneOn (fun i : ℕ => i + 1) (Set.Iio 2) :=
