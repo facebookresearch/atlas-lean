@@ -8,27 +8,86 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.NumberTheory.GeneralizedMarkovCharacteristic
+import MathlibExt.NumberTheory.GeneralizedMarkovTreeComputation
 
 open MetaMathlibExt
 
--- At the Farey fraction 2/3 the Markov triple for k = 1 is (13, 217, 3).
-example : (fareyTree [false, true]).2.1 = (2, 3) ∧
-    genMarkovTree 1 [false, true] = (13, 217, 3) := by decide
+private theorem farey_right : fareyTree [true] = ((1, 1), (2, 1), (1, 0)) := by
+  simpa only [List.nil_append, fareyTree_nil, Bool.true_eq, ite_true] using
+    fareyTree_append_singleton [] true
 
-example : IsGenMarkovCharNumber 13 217 3 67 := by
-  unfold IsGenMarkovCharNumber
+private theorem farey_left_right : fareyTree [false, true] = ((1, 2), (2, 3), (1, 1)) := by
+  change fareyTree ([false] ++ [true]) = _
+  rw [fareyTree_append_singleton, fareyTree_false]
   decide
 
-example (u : ℕ) (hu : IsGenMarkovCharNumber 13 217 3 u) : (217 : ℤ) ∣ 13 * u - 3 :=
-  genMarkovCharNumber_dvd_sub 1 [false, true] (by decide) (by decide) u hu
+private theorem farey_right_left : fareyTree [true, false] = ((1, 1), (3, 2), (2, 1)) := by
+  change fareyTree ([true] ++ [false]) = _
+  rw [fareyTree_append_singleton, farey_right]
+  decide
+
+-- Both first steps preserve the three coprimality and absolute-determinant conditions.
+example : IsFareyTriple (0, 1) (1, 2) (1, 1) ∧ IsFareyTriple (1, 1) (2, 1) (1, 0) := by
+  simp only [isFareyTriple_iff]
+  decide
+
+-- The mixed-path vertex is a Farey triple and strictly ordered by cross multiplication.
+example : let t := fareyTree [false, true]
+    IsFareyTriple t.1 t.2.1 t.2.2 ∧
+      t.1.1 * t.2.1.2 < t.2.1.1 * t.1.2 ∧ t.2.1.1 * t.2.2.2 < t.2.2.1 * t.2.1.2 := by
+  rw [farey_left_right]
+  simp only [isFareyTriple_iff]
+  decide
+
+-- Among the root, the first children and the two mixed paths, only left-right gives 2/3.
+example : (([[], [false], [true], [false, true], [true, false]] : List (List Bool)).filter
+    (fun w => (fareyTree w).2.1 == (2, 3))) = [[false, true]] := by
+  simp only [List.filter_cons, List.filter_nil, fareyTree_nil, fareyTree_false, farey_right,
+    farey_left_right, farey_right_left]
+  decide
+
+example : ∃! w, (fareyTree w).2.1 = (2, 3) :=
+  fareyTree_properties.2.2.1 2 3 (by decide) (by decide) (by decide)
+
+private theorem markov_left_right : genMarkovTree 1 [false, true] = (13, 217, 3) := by
+  change genMarkovTree 1 (([] ++ [false]) ++ [true]) = _
+  rw [genMarkovTree_append_singleton, genMarkovTree_append_singleton, genMarkovTree_nil,
+    genMarkovVieta_false, genMarkovVieta_true]
+  decide
+
+private theorem markov_right_left : genMarkovTree 1 [true, false] = (3, 217, 13) := by
+  change genMarkovTree 1 (([] ++ [true]) ++ [false]) = _
+  rw [genMarkovTree_append_singleton, genMarkovTree_append_singleton, genMarkovTree_nil,
+    genMarkovVieta_true, genMarkovVieta_false]
+  decide
+
+-- At the Farey fraction 2/3 the Markov triple for k = 1 is (13, 217, 3).
+example : (fareyTree [false, true]).2.1 = (2, 3) ∧
+    genMarkovTree 1 [false, true] = (13, 217, 3) := ⟨congrArg (fun t => t.2.1) farey_left_right,
+      markov_left_right⟩
+
+example : IsGenMarkovCharNumber 13 217 3 67 := isGenMarkovCharNumber_iff.mpr (by decide)
+
+example (u : ℕ) (hu : IsGenMarkovCharNumber 13 217 3 u) : (217 : ℤ) ∣ 13 * u - 3 := by
+  have hp : 0 < (fareyTree [false, true]).2.1.1 := by rw [farey_left_right]; decide
+  have hl : (fareyTree [false, true]).2.1.1 < (fareyTree [false, true]).2.1.2 := by
+    rw [farey_left_right]
+    decide
+  have h := genMarkovCharNumber_dvd_sub 1 [false, true] hp hl u
+  rw [markov_left_right] at h
+  exact h hu
 
 -- At the Farey fraction 1/2 with k = 0, the characteristic number 2 gives 2² + 1 = 5.
-example : 5 ∣ (2 : ℕ) ^ 2 + 0 * 2 + 1 :=
-  genMarkovCharNumber_sq_add 0 [false] (by decide) (by decide) 2 isGenMarkovCharNumber_one_five_two
+example : 5 ∣ (2 : ℕ) ^ 2 + 0 * 2 + 1 := by
+  have hp : 0 < (fareyTree [false]).2.1.1 := by rw [fareyTree_false]; decide
+  have hl : (fareyTree [false]).2.1.1 < (fareyTree [false]).2.1.2 := by
+    rw [fareyTree_false]
+    decide
+  have h := genMarkovCharNumber_sq_add 0 [false] hp hl 2
+  rw [genMarkovTree_zero_false] at h
+  exact h isGenMarkovCharNumber_one_five_two
 
 -- Across 1/1 the reflected triple admits a characteristic number with only the opposite sign.
 example : genMarkovTree 1 [true, false] = (3, 217, 13) ∧
-    IsGenMarkovCharNumber 3 217 13 68 ∧ ¬ (217 : ℤ) ∣ 3 * 68 - 13 := by
-  unfold IsGenMarkovCharNumber
-  decide
+    IsGenMarkovCharNumber 3 217 13 68 ∧ ¬ (217 : ℤ) ∣ 3 * 68 - 13 :=
+  ⟨markov_right_left, isGenMarkovCharNumber_iff.mpr (by decide), by decide⟩
