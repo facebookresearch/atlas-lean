@@ -12,6 +12,7 @@ public import Mathlib.Algebra.Polynomial.Laurent
 public import Mathlib.Data.Int.ModEq
 public import Mathlib.Data.Nat.Digits.Defs
 import Mathlib.Algebra.BigOperators.ModEq
+import Mathlib.Algebra.BigOperators.Ring.List
 import Mathlib.Algebra.Polynomial.Eval.Degree
 import Mathlib.Algebra.QuadraticDiscriminant
 import Mathlib.FieldTheory.Finite.Basic
@@ -24,6 +25,26 @@ public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinCentralTrin
 For a prime `p` and a Laurent polynomial supported in the interval from `-1` to `1`, appending
 a base-`p` digit to the exponent multiplies the constant term modulo `p` by its digit factor.
 Iterating gives the product over all digits, including for the central trinomial coefficients.
+
+## Main statements
+
+* `generalizedMotzkin_zero_digit_below_prime_minus_two`: for prime `p > 2` with nonzero
+  discriminant and nonvanishing trinomial digits modulo `p`, a last digit below `p - 2`
+  determines whether the Motzkin number vanishes modulo `p`.
+* `centralTrinomial_prime_minus_one_sq`: the square of the central trinomial coefficient at
+  index `p - 1` is `1` modulo `p` when the discriminant is nonzero modulo `p`.
+* `prime_dvd_motzkin_prime_minus_two_iff`: a prime `p` divides the Motzkin number at index
+  `p - 2` exactly when `p ≡ 1 [MOD 3]`.
+
+## References
+
+* Nadav Kohen, *Density and Symmetry in the Generalized Motzkin Numbers Modulo p*,
+  [INTEGERS 26 (2026), Article A22](https://math.colgate.edu/~integers/aa22/aa22.pdf),
+  pp. 1–18, Proposition 4 (pp. 8–9), Lemma 1 (pp. 9–10), Corollary 3 (p. 11), and the
+  nonvanishing observation following Corollary 3 (p. 12).
+* Joel A. Henningsen and Armin Straub, *Generalized Lucas congruences and linear p-schemes*,
+  Advances in Applied Mathematics 141 (2022), Article 102409, 20 pp., Corollary 3.1,
+  cited by Kohen for the digit-product congruence. https://doi.org/10.1016/j.aam.2022.102409
 -/
 
 namespace MetaMathlibExt
@@ -186,6 +207,27 @@ public theorem constantTerm_linearLaurent_pow_digits (α β γ a b : ℤ) (p n :
         simpa only [Nat.div_add_mod'] using
           step.trans ((ih (m / p) (Nat.div_lt_self (Nat.pos_of_ne_zero hm) hp.one_lt)).mul_right _)
   exact ⟨digits α β γ n, digits a b a n⟩
+
+/-- **Nonvanishing of central trinomial coefficients from their base-$p$ digits.** Let $a,b$
+be integers and let $p$ be prime. If $T^{(a,b)}_r$ is nonzero modulo $p$ for every $r < p$,
+then $T^{(a,b)}_n$ is nonzero modulo $p$ for every natural number $n$.
+
+Source: Nadav Kohen, *Density and Symmetry in the Generalized Motzkin Numbers Modulo p*,
+INTEGERS 26 (2026), Article A22, p. 12 (observation following Corollary 3). -/
+public theorem centralTrinomial_mod_prime_ne_zero
+    (a b : ℤ) (p n : ℕ) (hp : p.Prime)
+    (hT : ∀ r < p, ¬(centralTrinomial a b r ≡ 0 [ZMOD p])) :
+    ¬(centralTrinomial a b n ≡ 0 [ZMOD p]) := by
+  let : Fact p.Prime := ⟨hp⟩
+  have h := (constantTerm_linearLaurent_pow_digits a b a a b p n hp).2
+  rw [← ZMod.intCast_eq_intCast_iff] at h ⊢
+  change _ = Int.castRingHom (ZMod p) (((p.digits n).map (centralTrinomial a b)).prod) at h
+  rw [map_list_prod, List.map_map] at h
+  rw [Int.cast_zero, h]
+  refine List.prod_ne_zero fun hz => ?_
+  obtain ⟨d, hd, htd⟩ := List.mem_map.mp hz
+  apply hT d (Nat.digits_lt_base hp.one_lt hd)
+  exact (ZMod.intCast_eq_intCast_iff _ _ _).mp (htd.trans Int.cast_zero.symm)
 
 section
 
@@ -381,6 +423,160 @@ public theorem centralTrinomial_prime_minus_one_sq
     have h : (Q ^ (p - 1)).coeff (p - 1) = -1 := by linear_combination hEval
     rw [h, neg_sq, one_pow]
 
+/-- Characteristic `p` gives a repeating `1, -1, 0` coefficient pattern below degree `p`.
+At degree `p`, the `p`th power itself has coefficient one. -/
+private theorem centralTrinomial_one_one_prime_coeffs (p : ℕ) [Fact p.Prime] :
+    (centralTrinomial 1 1 p : ZMod p) = 1 ∧
+      (centralTrinomial 1 1 (p - 1) : ZMod p) =
+        if (p - 1) % 3 = 0 then 1 else if (p - 1) % 3 = 1 then -1 else 0 := by
+  have hp : p.Prime := Fact.out
+  let Q : (ZMod p)[X] := X ^ 2 + X + 1
+  have hchar : Q ^ p = X ^ (2 * p) + X ^ p + 1 := by
+    simp only [Q, add_pow_char, ← pow_mul, one_pow]
+  have hfactor : ((1 : (ZMod p)[X]) - X) * Q = 1 - X ^ 3 := by
+    dsimp only [Q]
+    ring
+  have hprod : ((1 : (ZMod p)[X]) - X ^ 3) * Q ^ (p - 1) =
+      (1 - X) + X ^ p * (1 - X) + X ^ (2 * p) * (1 - X) := by
+    have hpow := pow_succ' Q (p - 1)
+    rw [Nat.sub_add_cancel hp.one_le] at hpow
+    calc
+      _ = (1 - X) * Q ^ p := by rw [← hfactor, hpow]; ring
+      _ = _ := by rw [hchar]; ring
+  let F := Q ^ (p - 1)
+  have hcoeff (k : ℕ) (hk : k < p) : F.coeff k -
+      (if 3 ≤ k then F.coeff (k - 3) else 0) =
+        (if k = 0 then 1 else 0) - (if 1 = k then 1 else 0) := by
+    have h := congrArg (fun f : (ZMod p)[X] => f.coeff k) hprod
+    change ((1 - X ^ 3) * F).coeff k = _ at h
+    rw [sub_mul, one_mul] at h
+    have hk₂ : ¬ 2 * p ≤ k := by omega
+    simpa only [Polynomial.coeff_sub, Polynomial.coeff_X_pow_mul', Polynomial.coeff_add,
+      Polynomial.coeff_one, Polynomial.coeff_X, ite_eq_right (not_le.mpr hk), ite_eq_right hk₂,
+      add_zero] using h
+  have hpattern (k : ℕ) (hk : k < p) : F.coeff k =
+      if k % 3 = 0 then 1 else if k % 3 = 1 then -1 else 0 := by
+    induction k using Nat.strong_induction_on with
+    | ind k ih =>
+      have h := hcoeff k hk
+      by_cases h₃ : 3 ≤ k
+      · rw [ite_eq_left h₃, ite_eq_right (by omega : k ≠ 0), ite_eq_right (by omega : 1 ≠ k),
+          sub_self, sub_eq_zero] at h
+        rw [h, ih (k - 3) (by omega) (by omega)]
+        have hm : (k - 3) % 3 = k % 3 := by omega
+        rw [hm]
+      · interval_cases k <;> norm_num at h ⊢ <;> exact h
+  constructor
+  · rw [centralTrinomial_cast_eq_coeff]
+    simpa only [Int.cast_one, map_one, one_mul] using (show (Q ^ p).coeff p = 1 by
+      have hp₀ := hp.pos
+      rw [hchar]
+      simp [Polynomial.coeff_X_pow, Polynomial.coeff_one, show p ≠ 2 * p by omega, hp.ne_zero])
+  · rw [centralTrinomial_cast_eq_coeff]
+    simpa only [Int.cast_one, map_one, one_mul] using
+      hpattern (p - 1) (Nat.sub_lt hp.pos (by decide))
+
+/-- **Primes dividing the Motzkin number $M_{p-2}$.** A prime $p$ divides the Motzkin number
+$M_{p-2} = M^{(1,1)}_{p-2}$ if and only if $p \equiv 1 \pmod 3$.
+
+For $p = 2$ both sides are false, since $M_0 = 1$.
+
+Source: Nadav Kohen, *Density and Symmetry in the Generalized Motzkin Numbers Modulo p*, INTEGERS 26
+(2026), Article A22, Proposition 3. -/
+public theorem prime_dvd_motzkin_prime_minus_two_iff
+    (p : ℕ) (hp : p.Prime) :
+    generalizedMotzkin 1 1 (p - 2) ≡ 0 [ZMOD p] ↔ p ≡ 1 [MOD 3] := by
+  rcases hp.two_le.eq_or_lt with rfl | hp₂
+  · have h := congrArg (fun L : List ℤ => L[0]?) generalizedMotzkin_one_one_values
+    have h0 : generalizedMotzkin 1 1 0 = 1 := by simpa using h
+    rw [show 2 - 2 = 0 by decide, h0]
+    decide
+  let : Fact p.Prime := ⟨hp⟩
+  obtain ⟨hpcoeff, hprev⟩ := centralTrinomial_one_one_prime_coeffs p
+  have h₂ : (2 : ZMod p) ≠ 0 := fun h =>
+    (not_le_of_gt hp₂) (Nat.le_of_dvd (by decide) ((ZMod.natCast_eq_zero_iff 2 p).mp h))
+  have idx₂ : p - 2 + 2 = p := Nat.sub_add_cancel hp.two_le
+  have idx₁ : p - 2 + 1 = p - 1 := by omega
+  have idx₀ : ((p - 2 : ℕ) : ZMod p) = -2 := by
+    rw [Nat.cast_sub hp.two_le, ZMod.natCast_self, zero_sub]
+    norm_num
+  have hrec := congrArg (Int.castRingHom (ZMod p)) (centralTrinomial_recurrence 1 1 (p - 2))
+  have hmot := congrArg (Int.castRingHom (ZMod p))
+    (generalizedMotzkin_centralTrinomial_relation 1 1 (p - 2))
+  push_cast at hrec hmot
+  norm_num [idx₂, idx₁, idx₀] at hrec hmot
+  have he : (2 : ZMod p) * (generalizedMotzkin 1 1 (p - 2) : ZMod p) =
+      (centralTrinomial 1 1 (p - 1) : ZMod p) - 1 := by
+    rw [← hpcoeff]
+    linear_combination hmot + hrec
+  rw [← ZMod.intCast_eq_intCast_iff, Int.cast_zero]
+  have hzero : (generalizedMotzkin 1 1 (p - 2) : ZMod p) = 0 ↔
+      (centralTrinomial 1 1 (p - 1) : ZMod p) = 1 := by
+    rw [← mul_eq_zero_iff_left h₂, he, sub_eq_zero]
+  rw [hzero, hprev]
+  have hneg : (-1 : ZMod p) ≠ 1 := fun h => h₂ (by linear_combination -h)
+  have hmod : p ≡ 1 [MOD 3] ↔ (p - 1) % 3 = 0 := by
+    change p % 3 = 1 ↔ (p - 1) % 3 = 0
+    omega
+  rw [hmod]
+  by_cases hk : (p - 1) % 3 = 0
+  · simp [hk]
+  · by_cases hl : (p - 1) % 3 = 1 <;> simp [hk, hl, hneg, zero_ne_one]
+
 end
+
+/-- **Zeros of generalized Motzkin numbers with a small last digit.** Let $a, b$ be integers and
+let $p > 2$ be a prime with $b^2 - 4a^2 \not\equiv 0 \pmod p$, and suppose that the generalized
+central trinomial coefficients satisfy $T^{(a,b)}_r \not\equiv 0 \pmod p$ for every $r < p$. Let
+$q, n_0$ be natural numbers with $n_0 < p - 2$ and let $n = qp + n_0$. Then $p$ divides the
+generalized Motzkin number $M^{(a,b)}_n$ if and only if $p$ divides $M^{(a,b)}_{n_0}$.
+
+Source: Nadav Kohen, *Density and Symmetry in the Generalized Motzkin Numbers Modulo p*,
+INTEGERS 26 (2026), Article A22, Corollary 3. -/
+public theorem generalizedMotzkin_zero_digit_below_prime_minus_two
+    (a b : ℤ) (p q n₀ n : ℕ) (hp : p.Prime) (hp2 : 2 < p)
+    (hdisc : ¬(b ^ 2 - 4 * a ^ 2 ≡ 0 [ZMOD p]))
+    (hT : ∀ r < p, ¬(centralTrinomial a b r ≡ 0 [ZMOD p]))
+    (hn₀ : n₀ < p - 2) (hn : n = q * p + n₀) :
+    generalizedMotzkin a b n ≡ 0 [ZMOD p] ↔
+      generalizedMotzkin a b n₀ ≡ 0 [ZMOD p] := by
+  subst n
+  let : Fact p.Prime := ⟨hp⟩
+  let A : ZMod p := a
+  let B : ZMod p := b
+  simp only [← ZMod.intCast_eq_intCast_iff, Int.cast_zero]
+  by_cases ha : A = 0
+  · have hdisc' : B ^ 2 - 4 * A ^ 2 ≠ 0 := by
+      simpa only [A, B, ← ZMod.intCast_eq_intCast_iff, Int.cast_zero, Int.cast_sub,
+        Int.cast_mul, Int.cast_pow, Int.cast_ofNat] using hdisc
+    have hb : B ≠ 0 := fun h => hdisc' (by simp [ha, h])
+    rw [cast_motzkin_of_cast_a_eq_zero a b p _ ha, cast_motzkin_of_cast_a_eq_zero a b p _ ha]
+    exact iff_of_false (pow_ne_zero _ hb) (pow_ne_zero _ hb)
+  · let t (r : ℕ) : ZMod p := centralTrinomial a b r
+    have hq : t q ≠ 0 := by
+      simpa only [t, ← ZMod.intCast_eq_intCast_iff, Int.cast_zero] using
+        centralTrinomial_mod_prime_ne_zero a b p q hp hT
+    -- The zero, one, and two shifts all stay within the last digit.
+    have hsplit (d : ℕ) (hd : d < p) : t (q * p + d) = t q * t d := by
+      have h := constantTermLinearCombination_small_last_digit.append_digit a b a hp q d hd
+      rw [← ZMod.intCast_eq_intCast_iff, Int.cast_mul] at h
+      exact h
+    have hshift (i : ℕ) (hi : i ≤ 2) : t (q * p + n₀ + i) = t q * t (n₀ + i) := by
+      rw [Nat.add_assoc]
+      exact hsplit _ (by omega)
+    have hrel (r : ℕ) : 2 * A ^ 2 * (generalizedMotzkin a b r : ZMod p) =
+        (4 * A ^ 2 - B ^ 2) * t r + 2 * B * t (r + 1) - t (r + 2) := by
+      have h := congrArg (Int.castRingHom (ZMod p))
+        (generalizedMotzkin_centralTrinomial_relation a b r)
+      simp only [map_mul, map_sub, map_add, map_pow, map_ofNat] at h
+      simpa only [A, B, t, Int.coe_castRingHom] using h
+    have hfac : 2 * A ^ 2 * (generalizedMotzkin a b (q * p + n₀) : ZMod p) =
+        t q * (2 * A ^ 2 * (generalizedMotzkin a b n₀ : ZMod p)) := by
+      rw [hrel, hrel n₀, hsplit n₀ (by omega), hshift 1 (by decide), hshift 2 (by decide)]
+      ring
+    have htwo : (2 : ZMod p) ≠ 0 := fun h =>
+      (not_le_of_gt hp2) (Nat.le_of_dvd (by decide) ((ZMod.natCast_eq_zero_iff 2 p).mp h))
+    have hscale : 2 * A ^ 2 ≠ 0 := mul_ne_zero htwo (pow_ne_zero _ ha)
+    rw [← mul_eq_zero_iff_left hscale, hfac, mul_eq_zero_iff_left hq, mul_eq_zero_iff_left hscale]
 
 end MetaMathlibExt

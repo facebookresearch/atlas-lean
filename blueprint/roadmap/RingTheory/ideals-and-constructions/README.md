@@ -2,6 +2,7 @@
 
 Ideals and submodules under localization, Hilbert's Nullstellensatz, Gröbner bases, toric ideals and Markov bases, zero divisors, products of rings and fields, and ring constructions such as Witt vectors.
 
+- [Reading route: core graduate commutative algebra](core-commutative-algebra-reading-route.md)
 - [Chinese remainder theorem for polynomial quotients](chinese-remainder-theorem-for-polynomial-quotien/README.md)
 - [Gröbner bases](gr-bner-bases/README.md)
 - [Hilbert's Nullstellensatz](hilbert-s-nullstellensatz/README.md)
