@@ -12,6 +12,7 @@ import MathlibExt.CategoryTheory.CategoryHomology.BarConstruction
 import MathlibExt.CategoryTheory.CategoryHomology.Basic
 import MathlibExt.CategoryTheory.ComposableArrows.PrecompFaces
 import Mathlib.Algebra.Category.ModuleCat.Abelian
+import Mathlib.Algebra.Category.ModuleCat.Colimits
 import Mathlib.CategoryTheory.Category.Preorder
 import Mathlib.Tactic.NormNum
 
@@ -37,12 +38,14 @@ private abbrev C := Fin 4
 private abbrev A := ModuleCat.{0} ℤ
 private abbrev Z : A := ModuleCat.of ℤ ℤ
 
-private def M : C ⥤ A where
+private abbrev M : C ⥤ A where
   obj _ := Z
   map {x y} _ := (2 : ℤ) ^ (y.val - x.val) • 𝟙 Z
   map_id _ := by simp
   map_comp {x y z} f g := by
-    ext a
+    apply ModuleCat.hom_ext
+    apply LinearMap.ext
+    intro a
     change 2 ^ (z.val - x.val) * a =
       2 ^ (z.val - y.val) * (2 ^ (y.val - x.val) * a)
     have hf : x.val ≤ y.val := leOfHom f
@@ -92,24 +95,24 @@ example : (coefficientBarι M F ≫ coefficientBarDegeneracy M (0 : Fin 3) ≫ d
   rfl
 
 private lemma first_prepend :
-    ((nerve C).δ (1 : Fin 4) (F.precomp f)).map' 0 1 = f ≫ g := by
+    ((nerve C).δ (1 : Fin 4) (F.precomp f)).map' (n := 2) 0 1 = f ≫ g := by
   rw [show (1 : Fin 4) = (0 : Fin 3).succ from rfl,
     ComposableArrows.nerve_δ_succ_precomp, nerve.faceLeftHom_zero]
   rfl
 
 private lemma later_prepend :
-    ((nerve C).δ (2 : Fin 4) (F.precomp f)).map' 0 1 = f := by
+    ((nerve C).δ (2 : Fin 4) (F.precomp f)).map' (n := 2) 0 1 = f := by
   rw [show (2 : Fin 4) = (1 : Fin 3).succ from rfl,
     ComposableArrows.nerve_δ_succ_precomp]
   change f ≫ F.map (𝟙 (0 : Fin 3)) = f
   rw [F.map_id, Category.comp_id]
 
-example : (M.map (((nerve C).δ (1 : Fin 4) (F.precomp f)).map' 0 1)).hom (1 : ℤ) = 4 := by
+example : (M.map (((nerve C).δ (1 : Fin 4) (F.precomp f)).map' (n := 2) 0 1)).hom (1 : ℤ) = 4 := by
   rw [first_prepend]
   change 2 ^ (2 - 0) * (1 : ℤ) = 4
   norm_num
 
-example : (M.map (((nerve C).δ (2 : Fin 4) (F.precomp f)).map' 0 1)).hom (1 : ℤ) = 2 := by
+example : (M.map (((nerve C).δ (2 : Fin 4) (F.precomp f)).map' (n := 2) 0 1)).hom (1 : ℤ) = 2 := by
   rw [later_prepend]
   change 2 ^ (1 - 0) * (1 : ℤ) = 2
   norm_num
@@ -121,7 +124,7 @@ example : coefficientBarι M F ≫ (coefficientBarComplex M).d 2 1 ≫
 private abbrev terminalFunctor : C ⥤ C := (Functor.const C).obj (3 : C)
 private def toTerminal : 𝟭 C ⟶ terminalFunctor where
   app x := homOfLE (Fin.le_last x)
-  naturality _ := Subsingleton.elim _ _
+  naturality {x y} u := Subsingleton.elim _ _
 
 example : (categoryHomologyFunctor A Z 0).map (𝟭 C).toCatHom =
     (categoryHomologyFunctor A Z 0).map terminalFunctor.toCatHom :=
