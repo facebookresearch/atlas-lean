@@ -162,14 +162,12 @@ def powerSumMaxBoundedBelow : Prop :=
   ∃ c : ℝ, 0 < c ∧ ∀ (n : ℕ) (z : Fin (n + 1) → ℂ), z 0 = 1 →
     ∃ k : ℕ, 1 ≤ k ∧ k ≤ n + 1 ∧ c < ‖∑ i, z i ^ k‖
 
-/--
-Resolved true: Atkinson proved that `c = 1/6` works; Biró improved this to `1/2` and then to an
-absolute constant above `1/2`. Source: T. F. Bloom, Erdős Problems, Problem #519,
-https://www.erdosproblems.com/519 (status PROVED (LEAN)); resolution: F. V. Atkinson, On sums of
-powers of complex numbers, Acta Math. Acad. Sci. Hungar. (1961), 185-188, erdosproblems.com/519:
-solved by Atkinson with c = 1/6; Biró later c = 1/2 and some c > 1/2,
-https://www.erdosproblems.com/519.
--/
+/-- **Atkinson's lower bound for Turán's power sums** (Erdős Problem 519).
+There is an absolute `c > 0` such that for every complex tuple `z₀, …, zₙ` with `z₀ = 1`, some
+`1 ≤ k ≤ n + 1` satisfies `|∑ᵢ zᵢ ^ k| > c`. The proof takes `c = 1/6` as the witness.
+
+Source: F. V. Atkinson, *On sums of powers of complex numbers*, Acta Math. Acad. Sci. Hungar.
+12 (1961), 185–188; see also https://www.erdosproblems.com/519. -/
 public theorem powerSumMaxBoundedBelow_holds : powerSumMaxBoundedBelow := by
   refine ⟨1 / 6, by norm_num, ?_⟩
   intro n z hz
