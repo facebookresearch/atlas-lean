@@ -72,9 +72,9 @@ theorem hasCondDistrib_snd_compProd :
   rw [HasCondDistrib, hasLaw_fst_compProd.map_eq]
   exact HasLaw.id
 
-/-- The main statement applies to this model: the spanning length has density
-`100 * 50 ^ 2 * l / (50 + 50 * l) ^ 3 = 2 * l / (1 + l) ^ 3` on `l ≥ 0`, and the probability that a
-site is spanned by a shared segment of length in `[0, 1]` is `1 / 4`. -/
+/-- The main statement applies to this model: the second coordinate has the spanning length law,
+of density `100 * 50 ^ 2 * l / (50 + l * 50) ^ 3 = 2 * l / (1 + l) ^ 3` on `l ≥ 0`, under which a
+site is spanned by a shared segment of length in `[0, 1]` with probability `1 / 4`. -/
 example : HasLaw Prod.snd (spanningLengthLaw 50) (expMeasure (50 : ℝ)⁻¹ ⊗ₘ spanningLengthKernel) ∧
     (spanningLengthLaw 50).real (Icc 0 1) = 1 / 4 := by
   have h := ibdSegmentLength_constantSize.{0, 0} (show (0 : ℝ) < 50 by norm_num)
