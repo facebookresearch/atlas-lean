@@ -9,3 +9,7 @@ Best match graphs record, for every gene, its evolutionarily closest relatives i
 - [Later-divergence-time graphs](later-divergence-time-graphs/README.md)
 - [Reciprocal best matches and orthology](reciprocal-best-matches-and-orthology/README.md)
 - [Reconciliation with endosymbiotic gene transfer](reconciliation-with-endosymbiotic-gene-transfer/README.md)
+- [Equal- and prior-divergence-time graphs](equal-and-prior-divergence-time-graphs/README.md)
+- [Graph representations of gene family histories](graph-representations-of-gene-family-histories/README.md)
+- [Orientation of Fitch graphs](orientation-of-fitch-graphs/README.md)
+- [Quasi-best match graphs](quasi-best-match-graphs/README.md)

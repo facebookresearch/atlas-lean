@@ -202,5 +202,6 @@ solve the system; eliminate $t$ from $x = t^2, y = t^3$ to find the cusp $y^2 = 
 - The Stacks Project, version a04446e (28 July 2026), Chapter 10 (Commutative Algebra), <https://stacks.math.columbia.edu/tag/00AO>.
 - The Stacks Project, version a04446e (28 July 2026), Chapter 47 (Dualizing Complexes), <https://stacks.math.columbia.edu/tag/08XG>.
 - The Stacks Project, version a04446e (28 July 2026), Chapter 51 (Local Cohomology), <https://stacks.math.columbia.edu/tag/0DWN>.
-- B. Hassett, *Math 465 Lecture Notes*, Brown University, 2002, Lectures 2 to 5 (https://www.math.brown.edu/bhassett/teaching/465spring02/).
+- B. Hassett, *Math 465 Lecture Notes*, spring 2002, Lectures 2 to 5 (<https://www.math.brown.edu/bhassett/teaching/465spring02/465lec2.pdf>,
+  <https://www.math.brown.edu/bhassett/teaching/465spring02/465lec3.pdf>, <https://www.math.brown.edu/bhassett/teaching/465spring02/465lec4.pdf>, <https://www.math.brown.edu/bhassett/teaching/465spring02/465lec5.pdf>).
 - C. Huneke, *Commutative Algebra III*, lecture notes taken by A. Banerjee, A. De Stefani and B. Stone, University of Kansas, 2011, Chapter 1, <https://home.adelphi.edu/~bstone/commalg-notes/commalg-3/algebra-notes-iii.pdf>.
