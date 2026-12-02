@@ -13,23 +13,14 @@ import MathlibExt.NumberTheory.Recurrences.ThreeTermHofstadterSevenCycle
 
 open MetaMathlibExt
 
--- With the smallest parameters the middle block is empty. Read index 9 from the
--- seed, then compute the next two terms from the public recurrence.
+-- The smallest parameters give an empty arbitrary block and just one new term.
+-- The next term is 13, whereas extending the residue-1 formula would give 14.
 example :
     let init : List ℤ := [1, 2, 3, 4, 5, 6, 7, 6, 12, 12, 5]
     threeTermHofstadterTerm true init 9 = some 12 ∧
-      threeTermHofstadterNext true init.toArray = some 7 ∧
-      threeTermHofstadterNext true (init.toArray.push 7) = some 13 := by
-  dsimp only
-  refine ⟨?_, ?_, ?_⟩
-  · rw [threeTermHofstadterTerm_of_le_length _ _ (by decide),
-      threeTermHofstadterLookup_of_pos _ _ (by decide)]
-    decide
-  · rw [threeTermHofstadterNext_eq _ _ (b₁ := 5) (b₂ := 12) (b₃ := 12)] <;>
-      simp (disch := decide) only [threeTermHofstadterLookup_of_pos,
-        threeTermHofstadterLookup_true_of_nonpos] <;> decide
-  · rw [threeTermHofstadterNext_eq _ _ (b₁ := 7) (b₂ := 5) (b₃ := 12)] <;>
-      simp (disch := decide) only [threeTermHofstadterLookup_of_pos] <;> decide
+      threeTermHofstadterTerm true init 12 = some 7 ∧
+      threeTermHofstadterTerm true init 13 = some 13 := by
+  decide
 
 -- At the inclusive endpoint of the second full cycle, the middle seed is still arbitrary.
 example (x : ℤ) :
