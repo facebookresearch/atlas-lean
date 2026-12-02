@@ -18,6 +18,7 @@ to stopping times of this form loses nothing.
 - [Stage-wise improvement of stopping times built from decisions](stagewise-improvement-of-decision-stopping-times.md)
 - [Stopping times built from stopping decisions](decision-stopping-times.md)
 - [An optimal stopping time made of stopping decisions](optimal-stopping-time-from-decisions.md)
+- [Conditioning a function of the future on the present](conditioning-a-function-of-the-future-on-the-present.md)
 
 ## Background
 
