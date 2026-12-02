@@ -60,9 +60,10 @@ noncomputable abbrev δ01 : StdSimplex ℝ (Fin 2 → Bool) := StdSimplex.single
 
 /-- In the orbit `{01, 10}`, the point mass at `01` is minimal only at `10`. -/
 example : orbitMinimizers δ01 {w01, w10} = {w10} := by
+  have : Nonempty ({w01, w10} : Finset (Fin 2 → Bool)) := ⟨⟨w10, by decide⟩⟩
   have hmin : ⨅ y : ({w01, w10} : Finset (Fin 2 → Bool)), δ01.weights y = 0 :=
-    le_antisymm ((finsetInf_le (f := fun y => δ01.weights y) (by decide : w10 ∈ {w01, w10})).trans
-      (by simp)) (le_finsetInf (by decide) fun y _ => δ01.weights_nonneg y)
+    le_antisymm ((ciInf_le (Finite.bddBelow_range fun y : ({w01, w10} : Finset _) =>
+      δ01.weights y) ⟨w10, by decide⟩).trans (by simp)) (le_ciInf fun y => δ01.weights_nonneg y)
   ext y
   simp only [mem_orbitMinimizers, hmin, Finset.mem_insert, Finset.mem_singleton]
   constructor
