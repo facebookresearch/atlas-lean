@@ -32,6 +32,11 @@ private def withInvalid : Graph 3 := ⟨[⟨0, 7, 0⟩, ⟨0, 0, 0⟩, ⟨0, 1, 
 
 #guard (rankedKruskalPath withInvalid 0 2).ret == some [0, 1, 2]
 
+-- Two make-sets, two root visits before union, and two root visits plus a link in union.
+private def singleEdge : Graph 2 := ⟨[⟨0, 1, 1⟩]⟩
+
+#guard rankedKruskalUnionFindWork singleEdge == 7
+
 open Cslib.Algorithms.Lean.MinimumSpanningTree
 
 -- There is no real weight to assign to the loop in the simple graph.

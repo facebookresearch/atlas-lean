@@ -1275,12 +1275,14 @@ private theorem indexedEdges_valid {α : Type*} {g : SearchState α}
   rw [hl, hr]
   exact hin orig horig
 
-/-- Deterministic selection by lower-median deletion and contraction. Return an optimal
-source-to-target vertex path and its bottleneck; for a valid coincident pair the path is a
-singleton with bottleneck `⊥`. The cost counts the selector’s structural events (including
-lexicographic key comparisons), edge-list passes, graph slot initializations, adjacency
-operations, worklist steps and path recovery. It does not measure elapsed time or heap
-allocations. -/
+/-- Deterministic selection by lower-median deletion and contraction. On in-range inputs,
+return an optimal source-to-target path and its bottleneck, or no path if disconnected.
+For a coincident pair the path is a singleton with bottleneck `⊥`. The cost counts the
+selector's structural events (including lexicographic key comparisons), edge-list passes,
+adjacency and remapping slot initializations, adjacency operations, worklist steps and path
+recovery. It charges the label and parent slots for the final path traversal, but not their
+initialization in the component forests of the recursive rounds. It does not measure elapsed
+time or heap allocations. -/
 def bottleneckPathLinear {α : Type*} [LinearOrder α] (g : SearchState α) :
     TimeM Nat (Option (WithBot α × List Nat)) :=
   if g.source = g.target then
@@ -1304,8 +1306,9 @@ theorem bottleneckPathLinear_ret {α : Type*} [LinearOrder α] (g : SearchState 
       (indexedEdges_valid hin) hs ht h (indexedEdges_keys_nodup g.edges 0)]
     rfl
 
-/-- The number of charged events, including the initial indexing and the final path search, is
-bounded by a linear function of the original vertex and edge counts. -/
+/-- If the endpoints and all listed edges are in range, the search charges at most
+`17 * n + 13808 * m + 1` events for `n` vertices and `m` input edges, including the initial
+indexing and the final path traversal. The event model is that of `bottleneckPathLinear`. -/
 theorem bottleneckPathLinear_work_le {α : Type*} [LinearOrder α] (g : SearchState α)
     (hin : ∀ e ∈ g.edges, e.left < g.vertexCount ∧ e.right < g.vertexCount)
     (hs : g.source < g.vertexCount) (ht : g.target < g.vertexCount) :

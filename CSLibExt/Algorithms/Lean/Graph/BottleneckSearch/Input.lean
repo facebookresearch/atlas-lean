@@ -110,9 +110,9 @@ theorem edgeEntries_length_nodup {n : Nat} {G : SimpleGraph (Fin n)} [Fintype G.
     have h2 : Sym2.sup d.val = Sym2.sup d'.val := Fin.ext (congrArg Prod.snd h)
     rw [← mk_inf_sup d.val, ← mk_inf_sup d'.val, h1, h2]
 
-/- **Exact weights through keys.** If `φ` sends the key of every edge to its real weight, then
-every entry joining two vertices has the weight of the edge between them as its `φ`-image, and
-every edge has an entry joining its endpoints with its weight as `φ`-image. -/
+/- **Exact weights through keys.** Suppose `L` contains every edge and `φ` sends each edge's
+key to its real weight. Then every entry joining two vertices has the weight of the edge
+between them as its `φ`-image, and every edge has such an entry. -/
 theorem edgeEntries_weight {n : Nat} {G : SimpleGraph (Fin n)} {α : Type*}
     (κ : G.edgeSet → α) {L : List G.edgeSet} (hL : ∀ d, d ∈ L) (w : G.edgeSet → ℝ)
     {φ : α → ℝ} (hκ : ∀ d, φ (κ d) = w d) :
@@ -336,10 +336,12 @@ theorem isoInput_walkBottleneck {α : Type*} [LinearOrder α] {V : Type*} {n : N
   · rw [walkBottleneck_copy, walkBottleneck_map _ hbw, ← walkBottleneck_map _ hfw q]
     exact hopt (q.map f.toHom)
 
-/-- **The executable on a reindexed vertex type.** For an equivalence `e : V ≃ Fin n`, such as
-`Fintype.equivFin V`, searching the copy `G.comap e.symm` of `G` on `Fin n` from `e s` to `e t`
-answers reachability in `G`, and returned vertex lists, numbered by `e`, are optimal paths of
-`G`. -/
+/-- **The executable on a reindexed vertex type.** Let `e : V ≃ Fin n` number the vertices
+of `G`, let `L` list every edge, and let `φ` be a monotone map from ordered keys to real
+numbers with `φ (κ d) = w d` for every edge `d`. Searching the copy `G.comap e.symm` from
+`e s` to `e t` succeeds exactly when `t` is reachable from `s` in `G`. A returned vertex
+list, numbered by `e`, describes a simple path minimizing the largest `w`-weight among
+all walks from `s` to `t`, with real bottleneck `β.map φ` for the returned bound `β`. -/
 theorem equivInput_walkBottleneck {α : Type*} [LinearOrder α] {V : Type*} {n : Nat}
     {G : SimpleGraph V} (e : V ≃ Fin n) (κ : G.edgeSet → α) {L : List G.edgeSet}
     (hL : ∀ d, d ∈ L) (w : G.edgeSet → ℝ) {φ : α → ℝ} (hφ : Monotone φ)

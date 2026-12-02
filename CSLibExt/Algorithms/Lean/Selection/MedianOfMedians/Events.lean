@@ -6,10 +6,18 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+`Batteries/Data/List/Basic.lean` (Batteries, `List.toChunks`):
+Copyright (c) 2016 Microsoft Corporation. All rights reserved.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: Leonardo de Moura
+-/
+
 module
 
 public import CSLibExt.Algorithms.Lean.Selection.MedianOfMedians
-import all Batteries.Data.List.Basic
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -18,20 +26,25 @@ import Mathlib.Tactic.Linarith
 `medianOfMedians` charges one tick per order comparison; list construction, length
 computations, rank checks and recursion are free there. This module runs the same selector with
 a structural-event counter. Each metered component follows its counterpart step by step and
-returns the same value (`medianOfMediansEvents_ret` and the other `_ret` theorems). One tick is
-one event, charged at the step that performs it:
+returns the same value (`medianOfMediansEvents_ret` and the other `_ret` theorems). Each
+tick counts the specified unit events at its step:
 
-* each order comparison, as in `medianOfMedians`;
-* each list cell visited, and each final empty list reached, by a length computation, a
-  partition or insertion scan, a chunking scan or an index lookup;
-* each list cell, partition record or `some` value built, and each array allocation, array push
-  and array cell copied into a list;
-* each call of a recursive procedure, each test on a rank, a length or a lookup result, and each
-  addition, subtraction, halving or decrement of a natural number.
+* order comparisons, including every comparison charged by `medianOfMedians`;
+* structural steps of list traversal and construction, partition records, optional results,
+  and the chunking scan's array operations and copies;
+* rank, length and lookup checks, natural-number arithmetic used by selection, and entry into
+  each quickselect or median-of-medians loop step.
 
-Lengths are charged at every use, as written, even where a compiler could share them. Every
-event has unit cost: this is an event count, not a RAM, bit-complexity, allocation or
-machine-time bound, and the bookkeeping of the counter itself is not charged.
+Helper recursion is not a separately charged operation: for example, a nonempty partition
+cell incurs a visit, a comparison, a cons and a record, and then continues on the tail without
+a fifth charge. Combined steps have the charge stated at their tick; they need not be counted
+as separate machine operations. Lengths are charged at each use as written, even where a
+compiler could share them. The bookkeeping of the counter itself is not charged. This is an
+event count, not a RAM, bit-complexity, allocation or machine-time bound.
+
+The chunking scan adapts `List.toChunks` from Batteries, version pinned by the Lake manifest
+(see the source notice above). Its result is specified by the public facts on the canonical
+chunks.
 
 The selector makes at most $41c + 2n + 2530$ events on a list of length $n$, where $c$ is the
 comparison count of `medianOfMedians`, so at most $3282n + 2530$ events by the published bound
@@ -213,15 +226,78 @@ def toChunksGoEvents {β : Type u} (n : Nat) :
         TimeM.tick 1
         toChunksGoEvents n xs (acc₁.push x) acc₂
 
-open List in
+private theorem chunk_head_tail {β : Type u} {n : Nat} {c : List β} {L : List (List β)}
+    (hc : c.length ≤ n) (hfull : ∀ d ∈ (c :: L).dropLast, d.length = n) :
+    (c ++ L.flatten).take n = c ∧ (c ++ L.flatten).drop n = L.flatten ∧
+      ∀ d ∈ L.dropLast, d.length = n := by
+  cases L with
+  | nil => simp [List.take_of_length_le hc, List.drop_of_length_le hc]
+  | cons e L =>
+      have hcn : c.length = n := hfull c (by simp)
+      exact ⟨List.take_left' hcn, List.drop_left' hcn, fun d hd => hfull d (by simp [hd])⟩
+
+/- Nonempty chunks of length at most $n$, all of length $n$ except the last, are determined by
+their concatenation. -/
+private theorem chunks_eq_of_flatten_eq {β : Type u} {n : Nat} :
+    ∀ {L M : List (List β)}, L.flatten = M.flatten →
+      (∀ c ∈ L, c ≠ [] ∧ c.length ≤ n) → (∀ c ∈ L.dropLast, c.length = n) →
+      (∀ c ∈ M, c ≠ [] ∧ c.length ≤ n) → (∀ c ∈ M.dropLast, c.length = n) → L = M
+  | [], [], _, _, _, _, _ => rfl
+  | [], c :: _, h, _, _, hM, _ =>
+      absurd (List.flatten_eq_nil_iff.mp h.symm c (by simp)) (hM c (by simp)).1
+  | c :: _, [], h, hL, _, _, _ =>
+      absurd (List.flatten_eq_nil_iff.mp h c (by simp)) (hL c (by simp)).1
+  | c :: L, d :: M, h, hL, fL, hM, fM => by
+      obtain ⟨hc, hcL, fL'⟩ := chunk_head_tail (hL c (by simp)).2 fL
+      obtain ⟨hd, hdM, fM'⟩ := chunk_head_tail (hM d (by simp)).2 fM
+      rw [List.flatten_cons, List.flatten_cons] at h
+      rw [h] at hc hcL
+      exact List.cons_eq_cons.mpr ⟨hc.symm.trans hd, chunks_eq_of_flatten_eq (hcL.symm.trans hdM)
+        (fun e he => hL e (List.mem_cons_of_mem c he)) fL'
+        (fun e he => hM e (List.mem_cons_of_mem d he)) fM'⟩
+
+private theorem toChunks_nil {β : Type u} (n : Nat) : ([] : List β).toChunks n = [] :=
+  List.eq_nil_iff_forall_not_mem.mpr fun c hc => List.ne_nil_of_mem_toChunks n [] c hc
+    (List.flatten_eq_nil_iff.mp (List.flatten_toChunks n []) c hc)
+
+/- For $n > 0$, the chunks of size $n$ of a nonempty list are its first $n$ entries followed by
+the chunks of the remaining entries. -/
+private theorem toChunks_eq_take_cons {β : Type u} {n : Nat} (hn : 0 < n) {xs : List β}
+    (hxs : xs ≠ []) : xs.toChunks n = xs.take n :: (xs.drop n).toChunks n := by
+  refine chunks_eq_of_flatten_eq (by simp) (fun c hc => ⟨List.ne_nil_of_mem_toChunks n xs c hc,
+    List.length_le_of_mem_toChunks n xs hn c hc⟩) (List.length_eq_of_mem_dropLast_toChunks n xs)
+    (fun c hc => ?_) (fun c hc => ?_)
+  · rcases List.mem_cons.mp hc with rfl | hc
+    · exact ⟨by simp [hxs]; omega, List.length_take_le _ _⟩
+    · exact ⟨List.ne_nil_of_mem_toChunks n _ c hc, List.length_le_of_mem_toChunks n _ hn c hc⟩
+  · by_cases hd : xs.drop n = []
+    · simp [hd, toChunks_nil] at hc
+    · have hne : (xs.drop n).toChunks n ≠ [] := fun h =>
+        hd (by simpa [h] using (List.flatten_toChunks n (xs.drop n)).symm)
+      rw [List.dropLast_cons_of_ne_nil hne] at hc
+      rcases List.mem_cons.mp hc with rfl | hc
+      · simp only [List.drop_eq_nil_iff, Nat.not_le] at hd
+        simp only [List.length_take]
+        omega
+      · exact List.length_eq_of_mem_dropLast_toChunks n _ c hc
+
 private theorem toChunksGoEvents_ret {β : Type u} (n : Nat) (xs : List β) (acc₁ : Array β)
-    (acc₂ : Array (List β)) :
-    (toChunksGoEvents n xs acc₁ acc₂).ret = toChunks.go n xs acc₁ acc₂ := by
+    (acc₂ : Array (List β)) (hpos : 0 < acc₁.size) (hle : acc₁.size ≤ n) :
+    (toChunksGoEvents n xs acc₁ acc₂).ret = acc₂.toList ++ (acc₁.toList ++ xs).toChunks n := by
+  have hn : 0 < n := Nat.lt_of_lt_of_le hpos hle
   induction xs generalizing acc₁ acc₂ with
-  | nil => simp [toChunksGoEvents, toChunks.go]
+  | nil =>
+      have hne : acc₁.toList ≠ [] := List.ne_nil_of_length_pos (by simpa using hpos)
+      have hlen : acc₁.toList.length ≤ n := by simpa using hle
+      rw [List.append_nil, toChunks_eq_take_cons hn hne, List.take_of_length_le hlen,
+        List.drop_of_length_le hlen, toChunks_nil]
+      simp [toChunksGoEvents]
   | cons x xs ih =>
-      rw [toChunks.go]
-      by_cases h : acc₁.size = n <;> simp [toChunksGoEvents, h, ih]
+      by_cases h : acc₁.size = n
+      · have hlen : acc₁.toList.length = n := by simpa using h
+        rw [toChunks_eq_take_cons hn (by simp), List.take_left' hlen, List.drop_left' hlen]
+        simp [toChunksGoEvents, h, ih #[x] (acc₂.push acc₁.toList) (by simp) (by simp; omega)]
+      · simp [toChunksGoEvents, h, ih (acc₁.push x) acc₂ (by simp) (by simp; omega)]
 
 /- **Structural events of the chunking loop.** Let $n \ge 4$. For every list $L$, current chunk
 $A$ and finished chunks $G$, the chunking loop with chunk size $n$ and structural events charges
@@ -269,11 +345,21 @@ Batteries chunks of $L$ of size $n$. -/
 theorem toChunksEvents_ret {β : Type u} (n : Nat) (xs : List β) :
     (toChunksEvents n xs).ret = xs.toChunks n := by
   cases xs with
-  | nil => simp [toChunksEvents, List.toChunks]
+  | nil => simp [toChunksEvents, toChunks_nil]
   | cons x xs =>
       cases n with
-      | zero => simp [toChunksEvents, List.toChunks]
-      | succ n => simp [toChunksEvents, List.toChunks, toChunksGoEvents_ret]
+      | zero =>
+          have hflat := List.flatten_toChunks 0 (x :: xs)
+          have hne := List.ne_nil_of_mem_toChunks 0 (x :: xs)
+          have hfull := List.length_eq_of_mem_dropLast_toChunks 0 (x :: xs)
+          generalize (x :: xs).toChunks 0 = L at hflat hne hfull ⊢
+          match L, hflat, hne, hfull with
+          | [], hflat, _, _ => simp at hflat
+          | [c], hflat, _, _ => simpa [toChunksEvents] using hflat.symm
+          | c :: _ :: _, _, hne, hfull =>
+              exact absurd (List.eq_nil_of_length_eq_zero (hfull c (by simp))) (hne c (by simp))
+      | succ n =>
+          simp [toChunksEvents, toChunksGoEvents_ret (n + 1) xs #[x] #[] (by simp) (by simp)]
 
 /- **Structural events of chunking.** Let $n \ge 4$. For every list $L$, chunking $L$ into
 chunks of size $n$ with structural events charges at most $6|L| + 5$ events. -/

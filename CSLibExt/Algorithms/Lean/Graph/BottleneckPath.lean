@@ -36,7 +36,8 @@ variable {V : Type*} {G T : SimpleGraph V}
 noncomputable def edgeWeight (w : G.edgeSet → ℝ) : Sym2 V → ℝ :=
   Function.extend Subtype.val w (fun _ ↦ 0)
 
-/-- The bottleneck of a walk is the maximum of its edge weights. The empty walk has bottleneck
+/-- The bottleneck of a walk in `H` is the maximum weight of its edges, using the weights of
+`G` and assigning weight `0` to edges of `H` that are not in `G`. The empty walk has bottleneck
 `⊥`, so it is no heavier than any nonempty walk, even for negative edge weights. -/
 noncomputable def walkBottleneck {H : SimpleGraph V} (w : G.edgeSet → ℝ) {u v : V}
     (p : H.Walk u v) : WithBot ℝ := by
@@ -147,7 +148,8 @@ theorem walkBottleneck_le_iff {H : SimpleGraph V} (w : G.edgeSet → ℝ) {s t :
   classical
   simp [walkBottleneck, Finset.sup_le_iff]
 
-/-- Keep precisely the edges of `H` whose weights are at most `r`. -/
+/-- Keep precisely the edges of `H` with weight at most `r`, using the weights of `G`
+and assigning weight `0` to edges outside `G`. -/
 def weightAtMost (H : SimpleGraph V) (w : G.edgeSet → ℝ) (r : ℝ) : SimpleGraph V :=
   fromEdgeSet {e | e ∈ H.edgeSet ∧ edgeWeight w e ≤ r}
 
