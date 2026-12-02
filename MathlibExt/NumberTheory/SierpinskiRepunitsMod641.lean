@@ -23,12 +23,24 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum.Prime
 
 /-!
-# Infinitely many Sierpiński repunits modulo 641
+# Infinitely many Sierpiński repunits from primitive prime divisors
 
-For a natural base `b > 2` congruent to `1`, `147`, `265` or `378` modulo `641`, and not
-congruent to `1` modulo `5`, there are infinitely many Sierpiński numbers among its positive-length
-repunits. We choose a progression of lengths whose repunits are `1` modulo the six covering primes
-paired with the nonzero classes and `-1` modulo `641`, paired with the zero class modulo `64`.
+Fix `τ`, primitive prime divisors `p j` of `2 ^ (2 ^ j) - 1` for `1 ≤ j ≤ τ`, and a primitive
+prime divisor `q ≠ p τ` of `2 ^ (2 ^ τ) - 1`. If a base `b > 2` with `q ∤ b` satisfies the
+theorem's congruence conditions modulo the `p j` and `q`, then infinitely many positive-length
+`b`-repunits are Sierpiński numbers. We choose a progression of lengths whose repunits are `1`
+modulo each `p j` and `-1` modulo `q`. An exponent that is an odd multiple of `2 ^ (j - 1)` then
+gives the divisor `p j`, and a multiple of `2 ^ τ` gives the divisor `q`.
+
+In particular, for a natural base `b > 2` congruent to `1`, `147`, `265` or `378` modulo `641`,
+and not congruent to `1` modulo `5`, there are infinitely many Sierpiński numbers among its
+positive-length repunits. This is the case `τ = 6` and `q = 641`, with the covering primes `3`,
+`5`, `17`, `257`, `65537` and `6700417`.
+
+## Main results
+
+* `MetaMathlibExt.infinite_sierpinski_repunits_of_primitive_divisors`
+* `MetaMathlibExt.infinite_sierpinski_repunits_mod_641`
 
 ## References
 

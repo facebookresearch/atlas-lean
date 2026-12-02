@@ -34,7 +34,7 @@ the classes `r_j mod m_j` cover `ℤ`, the `p_j` are distinct primes with `p_j �
 
 * Chris Bispels, Matthew Cohen, Joshua Harrington, Joshua Lowrance, Kaelyn Pontes, Leif Schaumann
   and Tony W. H. Wong, *On Sierpiński and Riesel Repdigits and Repintegers*, INTEGERS 26 (2026),
-  Article A12, Section 2, pp. 2–3 (covering systems, Equations (2) and (3)).
+  Article A12, Section 2, pp. 3–4 (covering systems, Equations (2) and (3)).
   https://math.colgate.edu/~integers/aa12/aa12.pdf
 -/
 
