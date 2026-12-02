@@ -45,7 +45,9 @@ keyword). The concentrations `ψ` then follow `ψ̇_i = s_i - ψ_i - λ ψ_i + �
 
 ## Main results
 
-For nonnegative weights with `∑_j e_ij = 1` at every vertex and `λ ≥ 0`:
+`stationaryState_spec` states the results below together, for `λ > 0`, in the source's setting
+with the vertex-transitivity that bi-transitivity implies in its place. Separately, for nonnegative
+weights with `∑_j e_ij = 1` at every vertex and `λ ≥ 0`:
 
 * `existsUnique_rate_eq_zero` and `rate_eq_zero_iff_eq_stationaryState`: the stationary equations
   `(1 + λ) ψ_i = s_i + λ ∑_j e_ji ψ_j` have exactly one solution for every state `s`.
