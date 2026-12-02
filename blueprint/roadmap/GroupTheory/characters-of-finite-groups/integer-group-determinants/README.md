@@ -31,6 +31,7 @@
 - [A prime factor $8l - 3$ of $D_4(b) D_4(c)$](c4-sq-circulant-det-four-product-prime-f.md)
 - [The difference of the norms of β and γ modulo 16 (C₄²)](c4-sq-norm-beta-sub-norm-gamma-mod-sixte.md)
 - [Two prime factors ≡ −3 mod 8 of ββ̄γγ̄ (C₄²)](c4-sq-norm-beta-gamma-prime-factors.md)
+- [Signed congruence for a four-by-four circulant determinant](circulant-det-four-mod-sixteen-signed.md)
 - [Even integer group determinants of $C_4 \times C_4$](even-mem-integer-group-determinants-c4-s.md)
 - [The power of $2$ in $D_4(b) D_4(c)$](c4-sq-circulant-det-four-product-two-pow.md)
 - [The power of $2$ in $\beta\bar\beta\gamma\bar\gamma$](c4-sq-norm-beta-gamma-two-power.md)

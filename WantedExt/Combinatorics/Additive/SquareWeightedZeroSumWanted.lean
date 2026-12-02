@@ -25,6 +25,8 @@ public import MathlibExt.Combinatorics.Additive.UnitSquareConsecutiveTwentyFive
 public import MathlibExt.Combinatorics.Additive.SquareWeightedDavenportOddPrimePower
 public import MathlibExt.Combinatorics.Additive.SquareWeightedDavenportOddSquareLowerBound
 public import MathlibExt.NumberTheory.UnitSquareThreeSumset
+public import MathlibExt.Combinatorics.Additive.SquareWeightedOddTwoValuation
+public import MathlibExt.Combinatorics.Additive.SquareWeightedFourTermPattern
 
 namespace MetaMathlibExt
 
@@ -177,40 +179,6 @@ Sequences 27 (2024), Article 24.6.6, Theorem 23. -/
 public theorem_wanted weightedConsecutiveConstant_squareSet_odd_twoPower_le_two (r : ℕ)
     (hrOdd : Odd r) :
     weightedConsecutiveConstant (2 ^ r) (squareSet (2 ^ r)) ≤ 2
-
-/-- **Square-weighted constants of numbers with odd $2$-adic valuation.** Let $n$ be a positive
-even natural number whose $2$-adic valuation $v_2(n)$ is odd, and let $S(n)$ be the set of
-nonzero squares in $\mathbb{Z}_n$. Then the $S(n)$-weighted Davenport constant of
-$\mathbb{Z}_n$, with weights the representatives in $\{0, \dots, n - 1\}$ of the elements of
-$S(n)$, equals $2$. Moreover, some positive length $k$ forces every sequence of length $k$ in
-$\mathbb{Z}_n$ to have a non-empty consecutive $S(n)$-weighted zero-sum subsequence, and the
-least such length, the consecutive constant $C_{S(n)}$, equals $2$.
-
-Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-Sequences 27 (2024), Article 24.6.6, Corollary 24. -/
-public theorem_wanted squareSet_constants_odd_twoValuation (n : ℕ) (hn : 0 < n)
-    (hnEven : Even n) (hvalOdd : Odd (n.factorization 2)) :
-    (weightedConsecutiveDefiningSet n (squareSet n)).Nonempty ∧
-      weightedDavenport (zmodWeightReps (squareSet n)) (ZMod n) = 2 ∧
-      weightedConsecutiveConstant n (squareSet n) = 2
-
-/-- **Four-term sequences without square-weighted zero-sum subsequences.** Let $p$ be a prime and
-$r$ a nonzero even natural number, and write $S(m)$ for the set of nonzero squares in
-$\mathbb{Z}/m\mathbb{Z}$. Let $w_1, w_2, u$ be units of $\mathbb{Z}/p^r\mathbb{Z}$ such that the
-reduction $(w_1 \bmod p, w_2 \bmod p)$ has no $S(p)$-weighted zero-sum subsequence. Then the
-sequence $(u w_1, u w_2, p w_1, p w_2)$ in $\mathbb{Z}/p^r\mathbb{Z}$ has no $S(p^r)$-weighted
-zero-sum subsequence.
-
-Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-Sequences 27 (2024), Article 24.6.6, Lemma 25. -/
-public theorem_wanted no_squareWeightedSubseq_fourTerm_pattern (p r : ℕ)
-    (hp : p.Prime) (hr0 : r ≠ 0) (hrEven : Even r)
-    (w₁ w₂ u : ZMod (p ^ r)) (hw₁ : IsUnit w₁) (hw₂ : IsUnit w₂)
-    (hu : IsUnit u)
-    (hred : ¬HasWeightedZeroSumSubseq (squareSet p)
-      (fun i : Fin 2 => (ZMod.cast (![w₁, w₂] i) : ZMod p))) :
-    ¬HasWeightedZeroSumSubseq (squareSet (p ^ r))
-      ![u * w₁, u * w₂, (p : ZMod (p ^ r)) * w₁, (p : ZMod (p ^ r)) * w₂]
 
 /-- **Consecutive square-weighted constant of an odd square is at most nine.** For every odd
 natural number $n \ge 2$ that is a perfect square, the consecutive $S(n)$-weighted zero-sum
