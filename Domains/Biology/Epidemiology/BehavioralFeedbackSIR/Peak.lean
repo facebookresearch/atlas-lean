@@ -10,6 +10,9 @@ module
 
 public import Domains.Biology.Epidemiology.BehavioralFeedbackSIR.Basic
 import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.Deriv.Inverse
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Topology.Order.MonotoneContinuity
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Topology.Order.IntermediateValue
@@ -211,6 +214,90 @@ theorem strictMonoOn_peakMap (ha : 0 ≤ a) (hγ : 0 < γ) (hb_pos : ∀ x ∈ I
     mul_pos (sub_pos.2 hlt) (exp_pos _)
   change invariant b a γ x₁ y₁ < invariant b a γ x₂ y₂
   linarith
+
+-- `φ' = e^{-g(f⁻¹(γ (1 + a y)))}` on `(0, y_a)`.
+theorem hasDerivAt_peakMap (ha : 0 ≤ a) (hγ : 0 < γ) (hb_pos : ∀ x ∈ Icc (0 : ℝ) 1, 0 < b x)
+    (hb_diff : DifferentiableOn ℝ b (Icc 0 1)) (hb_mono : MonotoneOn b (Icc 0 1))
+    (hb1 : γ < b 1) {y : ℝ} (hy : y ∈ Ioo 0 (peakBound b a γ)) :
+    HasDerivAt (peakMap b a γ)
+      (exp (-integratingExponent b a γ (susceptibleAtThreshold b a γ y))) y := by
+  have hf := strictMonoOn_mul_rate hb_pos hb_mono
+  have hv : 0 < γ * (1 + a * y) := by have := hy.1; positivity
+  have hv1 : γ * (1 + a * y) < b 1 := by
+    rcases eq_or_lt_of_le ha with ha0 | ha0
+    · subst ha0
+      simpa using hb1
+    · have hy2 : y < (b 1 - γ) / (a * γ) := by
+        have := hy.2
+        simp only [peakBound, ha0.ne', ite_false] at this
+        exact this.trans_le (min_le_right _ _)
+      rw [lt_div_iff₀ (mul_pos ha0 hγ)] at hy2
+      nlinarith
+  -- The inverse `g'` of `f(x) = x b(x)` on `[0, f(1)]`.
+  set g' : ℝ → ℝ := Function.invFunOn (fun x => x * b x) (Icc 0 1) with hg'def
+  have hspec : ∀ w ∈ Icc 0 (b 1), g' w ∈ Icc (0 : ℝ) 1 ∧ g' w * b (g' w) = w := fun w hw => by
+    have hex := exists_mul_rate_eq hb_diff hw.1 hw.2
+    exact ⟨Function.invFunOn_mem hex, Function.invFunOn_eq (f := fun x => x * b x) hex⟩
+  have hleft : ∀ x ∈ Icc (0 : ℝ) 1, g' (x * b x) = x := fun x hx =>
+    hf.injOn.leftInvOn_invFunOn hx
+  have hg'mono : StrictMonoOn g' (Icc 0 (b 1)) := fun w₁ hw₁ w₂ hw₂ hlt => by
+    by_contra hc
+    push Not at hc
+    have := hf.monotoneOn (hspec w₂ hw₂).1 (hspec w₁ hw₁).1 hc
+    rw [(hspec w₁ hw₁).2, (hspec w₂ hw₂).2] at this
+    linarith
+  have hvI : γ * (1 + a * y) ∈ Icc 0 (b 1) := ⟨hv.le, hv1.le⟩
+  have hx₀eq : susceptibleAtThreshold b a γ y = g' (γ * (1 + a * y)) := rfl
+  obtain ⟨hm, he⟩ := hspec _ hvI
+  have hx₀ : g' (γ * (1 + a * y)) ∈ Ioo (0 : ℝ) 1 := by
+    refine ⟨lt_of_le_of_ne hm.1 fun h0 => ?_, lt_of_le_of_ne hm.2 fun h1 => ?_⟩
+    · rw [← h0, zero_mul] at he
+      linarith
+    · rw [h1, one_mul] at he
+      linarith
+  have hnhds : Icc 0 (b 1) ∈ 𝓝 (γ * (1 + a * y)) := Icc_mem_nhds hv hv1
+  have himage : g' '' Icc 0 (b 1) ∈ 𝓝 (g' (γ * (1 + a * y))) := by
+    refine Filter.mem_of_superset (Icc_mem_nhds hx₀.1 hx₀.2) fun x hx => ?_
+    refine ⟨x * b x, ⟨mul_nonneg hx.1 (hb_pos x hx).le, ?_⟩, hleft x hx⟩
+    simpa using hf.monotoneOn hx ⟨zero_le_one, le_rfl⟩ hx.2
+  have hcont : ContinuousAt g' (γ * (1 + a * y)) :=
+    hg'mono.continuousAt_of_image_mem_nhds hnhds himage
+  set x₀ := g' (γ * (1 + a * y)) with hx₀def
+  have hbd : HasDerivAt b (deriv b x₀) x₀ := (differentiableAt_rate hb_diff hx₀).hasDerivAt
+  have hFd : HasDerivAt (fun x => x * b x) (1 * b x₀ + x₀ * deriv b x₀) x₀ :=
+    (hasDerivAt_id' x₀).mul hbd
+  have hb' : 0 ≤ deriv b x₀ := by
+    rw [← derivWithin_of_mem_nhds (Icc_mem_nhds hx₀.1 hx₀.2)]
+    exact hb_mono.derivWithin_nonneg
+  have hF'pos : 0 < 1 * b x₀ + x₀ * deriv b x₀ := by
+    have := hb_pos x₀ (Ioo_subset_Icc_self hx₀)
+    have := hx₀.1
+    positivity
+  have hfg : ∀ᶠ w in 𝓝 (γ * (1 + a * y)), g' w * b (g' w) = w :=
+    Filter.mem_of_superset hnhds fun w hw => (hspec w hw).2
+  have hg'd := HasDerivAt.of_local_left_inverse (f := fun x => x * b x) hcont hFd
+    hF'pos.ne' hfg
+  -- The curve `y ↦ (f⁻¹(γ (1 + a y)), y)`.
+  have hlin : HasDerivAt (fun y => γ * (1 + a * y)) (γ * (a * 1)) y :=
+    (((hasDerivAt_id' y).const_mul a).const_add 1).const_mul γ
+  have hxd : HasDerivAt (susceptibleAtThreshold b a γ)
+      ((1 * b x₀ + x₀ * deriv b x₀)⁻¹ * (γ * (a * 1))) y := hg'd.comp y hlin
+  have hcurve : HasDerivAt (fun y => (susceptibleAtThreshold b a γ y, y))
+      ((1 * b x₀ + x₀ * deriv b x₀)⁻¹ * (γ * (a * 1)), 1) y := hxd.prodMk (hasDerivAt_id' y)
+  have hψ : HasFDerivAt (fun p : ℝ × ℝ => invariant b a γ p.1 p.2)
+      ((exp (-integratingExponent b a γ x₀) * rho b a γ x₀ y) • ContinuousLinearMap.fst ℝ ℝ ℝ +
+        exp (-integratingExponent b a γ x₀) • ContinuousLinearMap.snd ℝ ℝ ℝ)
+      (susceptibleAtThreshold b a γ y, y) :=
+    hasFDerivAt_invariant (a := a) (γ := γ) hb_pos hb_diff hx₀ y
+  have hcomp := HasFDerivAt.comp_hasDerivAt (f := fun y => (susceptibleAtThreshold b a γ y, y))
+    y hψ hcurve
+  refine hcomp.congr_deriv ?_
+  have hρ : rho b a γ x₀ y = 0 := by
+    rw [rho_eq, sub_eq_zero, eq_comm, div_eq_one_iff_eq
+      (mul_pos hx₀.1 (hb_pos x₀ (Ioo_subset_Icc_self hx₀))).ne']
+    exact he.symm
+  rw [hx₀def] at hρ
+  simp [hρ, hx₀def, hx₀eq]
 
 /-! ### Unimodality of the infected fraction -/
 
