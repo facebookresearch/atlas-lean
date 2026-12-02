@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/TorusReflectionEven.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "926925fb999292d00378fbebe0b8355efac5bc4d3a37ec963dc5698cc7a48cef", "rationale": "Move the statements and docstrings of rectangularTorus_f_even and squareTorus_f_even from WantedExt/Combinatorics/Enumerative/GridCylinderTorusTilingsWanted.lean. Prove Kagey and Keehn, Theorem 36, Equation (36a), using torusReflection_shift_card from MathlibExt/Combinatorics/Enumerative/RectangularTorusReflectionOdd.lean, and specialize to Theorem 38, Equation (40)."}
+  ]
+}
