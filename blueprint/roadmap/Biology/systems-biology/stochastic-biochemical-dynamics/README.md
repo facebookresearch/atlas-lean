@@ -11,6 +11,7 @@ Biochemical systems as Markov processes and their approximations: linear noise a
 - [Reaction networks in interacting compartments](reaction-networks-in-interacting-compartments/README.md)
 - [Second order sensitivities of stochastic reaction networks](second-order-sensitivities-of-stochastic-reaction-networks/README.md)
 - [Slowest first passage times](slowest-first-passage-times/README.md)
+- [Stochastic cell biology, transport and inference](stochastic-cell-biology-transport-and-inference/README.md)
 - [Stochastic copolymerization](stochastic-copolymerization/README.md)
 - [Total-variation error of a finite-precision SSA step](total-variation-error-of-a-finite-precision-ssa-step.md)
 - [Mean-field exclusion with Langmuir kinetics](mean-field-exclusion-with-langmuir-kinetics/README.md)
