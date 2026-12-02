@@ -34,7 +34,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-
 /-- **Sanford's Lucas-sequence dilogarithm series for $Q < 0$.** Write
 $L(x) = \sum_{m \ge 1} x^m/m^2 + \frac{1}{2} \log x \log(1 - x)$ for the Rogers dilogarithm on
 $[0, 1]$ (with $\log 0 = 0$). Let $(P, Q)$ be Lucas sequence parameters with $P > 0$ and $Q < 0$,

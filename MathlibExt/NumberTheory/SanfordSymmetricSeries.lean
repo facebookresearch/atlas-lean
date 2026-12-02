@@ -16,9 +16,9 @@ import MathlibExt.NumberTheory.SanfordCoupledRecurrence
 # Sanford's dilogarithm series
 
 For distinct real numbers $a,b \in (0,1)$, Sanford's principal series follows by summing
-Abel's five-term relation along the coupled recurrence. If $b<a$, dividing the coordinates
-by $(1-b)^n$ makes the first tend to $(a-b)/(1-b)$ and the second to zero. The other order
-is obtained by exchanging $a,b$.
+Abel's five-term relation along the coupled recurrence. If $b<a$, dividing the numerator and
+denominator of each coordinate by $(1-b)^n$ shows that the first tends to $(a-b)/(1-b)$ and the
+second to zero. The other order is obtained by exchanging $a,b$.
 
 For `0 < a < 1`, Sanford's symmetric series uses the same telescoping argument with
 complementary starting values, followed by the reflection identity at the endpoints.
