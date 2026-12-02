@@ -38,8 +38,8 @@ namespace SymbolicDynamics.GroupSubshift
 
 variable {G S A B : Type*} [Group G]
 
-/-- Left shift of a configuration by a group element: the colour at `h` becomes the colour at
-`g⁻¹ * h`. The inverse makes these shifts a left action, unlike the raw coordinate translations. -/
+/-- In the left shift by `g`, the colour at `h` is the original colour at `g⁻¹ * h`.
+The inverse makes these shifts a left action, unlike the raw coordinate translations. -/
 def leftShift (g : G) (x : G → A) : G → A := mulShift g⁻¹ x
 
 /-- The colour at a coordinate after shifting is read at the inverse-translated coordinate. -/
@@ -153,7 +153,7 @@ theorem isOpen_appearsAt [TopologicalSpace A] [DiscreteTopology A] (p : WordPatt
   exact h.isOpen_preimage ({p.colour w} : Set A) (by simp)
 
 /-- A word pattern with empty support places no constraints and appears at every position.
-Forbidding it therefore presents the empty subshift. -/
+For the effect of forbidding it, see `SFTPresentation.forbidden_emptyPattern_carrier`. -/
 def empty : WordPattern S A where
   support := ∅
   colour w := False.elim (by simpa using w.property)

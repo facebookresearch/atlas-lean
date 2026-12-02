@@ -64,6 +64,36 @@ private def forbidOff : WordPattern C3 Colour where
   support := {[]}
   colour _ := off
 
+-- Use the other colour as the default so that a wrong default at the constrained site fails.
+private instance : Inhabited Colour := ⟨on⟩
+
+/-- The projection drops incompatible assignments at the same group element. -/
+example : contradicts.toGroupPattern (allLetters C3) = none := by
+  classical
+  have h : ¬ ∃ x, contradicts.AppearsAt (allLetters C3) x 1 := by
+    rintro ⟨x, hx⟩
+    exact contradicts_never_occurs x 1 hx
+  simp only [WordPattern.toGroupPattern, dite_eq_right h]
+
+/-- The projection of the empty-word constraint keeps exactly the identity and its colour. -/
+example : ∃ q, forbidOff.toGroupPattern (allLetters C3) = some q ∧
+    q.support = {1} ∧ q.config 1 = off := by
+  classical
+  have h : ∃ x, forbidOff.AppearsAt (allLetters C3) x 1 :=
+    ⟨fun _ => off, fun _ => rfl⟩
+  let y := Classical.choose h
+  have hy : forbidOff.AppearsAt (allLetters C3) y 1 := Classical.choose_spec h
+  have hcolour : y 1 = off := by
+    simpa [GeneratingAlphabet.evalWord, forbidOff] using
+      hy ⟨[], by simp [forbidOff]⟩
+  have hs : @Finset.image (List C3) C3 (Classical.decEq C3)
+      (allLetters C3).evalWord forbidOff.support = {1} := by
+    simp [forbidOff, GeneratingAlphabet.evalWord]
+  refine ⟨SymbolicDynamics.FullShift.Pattern.fromConfig y {1}, ?_, rfl, ?_⟩
+  · simp only [WordPattern.toGroupPattern, dite_eq_left h, hs, y]
+  · simp only [SymbolicDynamics.FullShift.Pattern.fromConfig, Finset.mem_singleton_self,
+      ite_true, hcolour]
+
 /-- Unlike an impossible pattern, an ordinary one-letter constraint excludes an actual point. -/
 example : (fun _ : C3 => off) ∉
     ((SFTPresentation.mk alphabet [forbidOff]).toSubshift (allLetters C3)).carrier := by
