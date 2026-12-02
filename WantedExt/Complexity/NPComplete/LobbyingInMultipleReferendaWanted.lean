@@ -20,6 +20,7 @@ OPTIMAL LOBBYING; Section 4.2: the W[2]-hardness "implies NP-hardness of OL").
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -38,8 +39,10 @@ lobby's desired outcome), and a positive integer `b`. QUESTION: is there a choic
 `E` (`b` voters) that can be changed so that in each column of the resulting matrix a strict
 majority vote yields the outcome targeted by the lobby?
 
-A strict majority vote on an issue yields "yes" when more than half of the `m` voters vote
-"yes" (`m < 2 · #yes`), and "no" otherwise. The matrix is given by its rows, each a list of `n`
+Following the source, the lobby needs a strict majority for its target on every issue: more
+than half of the `m` voters vote the targeted outcome (`m < 2 · #target`); a tie is a strict
+majority for neither outcome. (`majorityOutcome` is the yes-majority outcome, which reads a tie
+as "no"; feasibility does not use it.) The matrix is given by its rows, each a list of `n`
 Booleans, so the instance lists all `m · n` entries; "a choice of `b` rows" presupposes
 `b ≤ m`, which `WellFormed` records.
 
@@ -47,11 +50,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: the rows of the matrix `E` (row `r` lists voter `r`'s votes on the issues),
@@ -81,12 +82,14 @@ def majorityOutcome {m n : ℕ} (F : Fin m → Fin n → Bool) (j : Fin n) : Boo
 def WellFormed (i : LobbyingInMultipleReferendaInstance) : Prop :=
   (∀ row ∈ i.1, row.length = i.2.1.length) ∧ 0 < i.2.2 ∧ i.2.2 ≤ i.1.length
 
-/-- Some choice of `b` rows can be changed so that every issue's strict majority outcome is the
-target: a set `S` of `b` voters and new votes `F` agreeing with `E` outside `S`. -/
+/-- Some choice of `b` rows can be changed so that every issue has a strict majority for the
+target: a set `S` of `b` voters and new votes `F` agreeing with `E` outside `S` such that, on
+every issue `j`, more than half of the voters vote `Z[j]`. A tie is not a strict majority for
+either outcome. -/
 def LobbyingInMultipleReferendaFeasible (i : LobbyingInMultipleReferendaInstance) : Prop :=
   ∃ S : Finset (Voter i), S.card = i.2.2 ∧
     ∃ F : Voter i → Issue i → Bool, (∀ r, r ∉ S → ∀ j, F r j = vote i r j) ∧
-      ∀ j, majorityOutcome F j = target i j
+      ∀ j, i.1.length < 2 * (Finset.univ.filter fun r => F r j = target i j).card
 
 open Classical in
 /-- LOBBYING IN MULTIPLE REFERENDA as a decision problem over bitstrings. -/
@@ -97,12 +100,18 @@ noncomputable def lobbyingInMultipleReferendaDec :
   | some i => decide (WellFormed i ∧ LobbyingInMultipleReferendaFeasible i)
   | none => false
 
-/-- **LOBBYING IN MULTIPLE REFERENDA is NP-complete.** Source: Christian, Fellows, Rosamond,
-and Slinko (2007); Erdélyi, Fernau, Goldsmith, Mattei, Raible, and Rothe (arXiv:0906.4431). -/
-public theorem_wanted lobbyingInMultipleReferenda_npComplete :
-    lobbyingInMultipleReferendaDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L lobbyingInMultipleReferendaDec
+/-- **LOBBYING IN MULTIPLE REFERENDA belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted lobbyingInMultipleReferenda_mem_NP :
+    lobbyingInMultipleReferendaDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to LOBBYING IN MULTIPLE REFERENDA.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Christian, Fellows, Rosamond, and Slinko (2007); Erdélyi,
+Fernau, Goldsmith, Mattei, Raible, and Rothe (arXiv:0906.4431). -/
+public theorem_wanted satDec_polyManyOneRed_lobbyingInMultipleReferenda :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec lobbyingInMultipleReferendaDec
 
 end MetaMathlibExt.Complexity.NPComplete.LobbyingInMultipleReferenda

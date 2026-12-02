@@ -11,18 +11,32 @@ module
 public import Mathlib.Combinatorics.Enumerative.Partition.Basic
 public import Mathlib.Data.Finset.Sort
 public import Mathlib.Order.Interval.Finset.Nat
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Algebra.Order.BigOperators.Group.Multiset
 
 /-!
 # Counting Schreier sparse sets
 
 The number of Schreier sparse sets with maximum `n ≥ 1` is the partition number of `n - 1`.
 The bijection of Beanland and Chu increments each consecutive gap and adds one part of size
-one for each unit by which the minimum exceeds the cardinality.
+one for each unit by which the minimum exceeds the cardinality. Fixing the minimum at `m + 1`
+with `m + 1 ≤ n` restricts this bijection to partitions with exactly `m` parts. This includes
+`m = 0`, for which only a partition of zero can have zero parts.
 
 For `k ≥ 2`, the sparse `ℓ`-strong Schreier sets with maximum `n + 1` and `k + 1` elements whose
 two largest gaps are equal are as many as the partitions of `n` into exactly `k` parts, all at
 least `ℓ + 1`. The bijection of Beanland and Chu adds `ℓ` to every gap, then adds the excess of
 the minimum over `ℓ k + 1` to one of the two largest parts.
+When `n ≥ ℓ + 1`, summing over `k ≥ 2` and adding the one-part partition gives the total count.
+
+## References
+
+* Kevin Beanland and Hùng Việt Chu, *On Schreier-Type Sets, Partitions, and Compositions*,
+  Journal of Integer Sequences 27 (2024), Article 24.4.4, pp. 1–13, Proposition 2, p. 2,
+  and Corollaries 3, 12 and 13. <https://cs.uwaterloo.ca/journals/JIS/VOL27/Beanland/bean4.pdf>
+
+The proof with prescribed minimum restricts this module's bijections
+`GapData.toSet_bijective` and `GapData.toPartition_bijective`.
 -/
 
 set_option autoImplicit false
@@ -319,6 +333,102 @@ private theorem GapData.toPartition_bijective (u : ℕ) :
     have hsum := congrArg Multiset.sum he
     simp only [Multiset.sum_coe, partList_sum, p.parts_sum] at hsum
     exact ⟨⟨k, ds, hd, hs, hsum⟩, Nat.Partition.ext he⟩
+
+/-- **Partitions into exactly $k$ parts.** For natural numbers $u$ and $k$, $p(u, k)$ is the
+number of partitions of $u$ into exactly $k$ parts. -/
+def partitionExactCount (u k : ℕ) : ℕ :=
+  (Finset.univ.filter (fun P : Nat.Partition u =>
+    P.parts.card = k)).card
+
+/-- **Number of Schreier sparse sets with given minimum and maximum.** For natural numbers $n$
+and $m$, $|F_{n,m}|$ is the number of sets $F \subseteq \{1, \dots, n\}$ that are Schreier and
+sparse, contain $n$, and have minimum $m$. -/
+def schreierSparseMinCount (n m : ℕ) : ℕ :=
+  ((Finset.Icc 1 n).powerset.filter (fun F => IsSchreier F ∧
+    IsSparse F ∧ n ∈ F ∧ m ∈ F ∧ ∀ a ∈ F, m ≤ a)).card
+
+/-- **Schreier sparse sets with given minimum as sparse subsets of an interval.** For natural
+numbers $n$ and $m$, the number $|F_{n,m}|$ of Schreier sparse sets $F \subseteq \{1, \dots, n\}$
+with $n \in F$ and $\min F = m$ equals the number of sparse sets $F \subseteq \{m, \dots, n\}$
+with $m, n \in F$ and $|F| \le m$. -/
+theorem schreierSparseMinCount_eq_card_filter (n m : ℕ) :
+    schreierSparseMinCount n m = ((Finset.Icc m n).powerset.filter
+      fun F => IsSparse F ∧ n ∈ F ∧ m ∈ F ∧ F.card ≤ m).card := by
+  unfold schreierSparseMinCount
+  congr 1
+  ext F
+  simp only [Finset.mem_filter, Finset.mem_powerset]
+  constructor
+  · rintro ⟨hs, hSch, hSparse, hn, hmF, hmin⟩
+    exact ⟨fun a ha => Finset.mem_Icc.mpr ⟨hmin a ha, (Finset.mem_Icc.mp (hs ha)).2⟩,
+      hSparse, hn, hmF, hSch m hmF⟩
+  · rintro ⟨hs, hSparse, hn, hmF, hcard⟩
+    have hmin (a : ℕ) (ha : a ∈ F) := (Finset.mem_Icc.mp (hs ha)).1
+    refine ⟨?_, fun a ha => hcard.trans (hmin a ha), hSparse, hn, hmF, hmin⟩
+    intro a ha
+    exact Finset.mem_Icc.mpr
+      ⟨((Finset.card_pos.mpr ⟨m, hmF⟩).trans_le hcard).trans_le (hmin a ha),
+        (Finset.mem_Icc.mp (hs ha)).2⟩
+
+/-- **Schreier sparse sets with given minimum and maximum.** For natural numbers $m$ and $n$
+with $m + 1 \le n$, the number of Schreier sparse sets $F \subseteq \{1, \dots, n\}$ with
+$n \in F$ and $\min F = m + 1$ equals $p(n - 1, m)$, the number of partitions of $n - 1$ into
+exactly $m$ parts.
+
+Source: Kevin Beanland and Hùng Việt Chu, "On Schreier-Type
+Sets, Partitions, and Compositions", Proposition 2. -/
+theorem schreierSparseMinCount_eq (m n : ℕ) (hmn : m + 1 ≤ n) :
+    schreierSparseMinCount n (m + 1) = partitionExactCount (n - 1) m := by
+  obtain ⟨u, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
+  rw [schreierSparseMinCount_eq_card_filter]
+  unfold partitionExactCount
+  let A := (Finset.Icc (m + 1) (u + 1)).powerset.filter
+    fun F => IsSparse F ∧ u + 1 ∈ F ∧ m + 1 ∈ F ∧ F.card ≤ m + 1
+  let B := Finset.univ.filter (fun P : Nat.Partition u => P.parts.card = m)
+  change A.card = B.card
+  let eset := Equiv.ofBijective _ (GapData.toSet_bijective u)
+  let epart := Equiv.ofBijective _ (GapData.toPartition_bijective u)
+  let e := eset.symm.trans epart
+  have hpart (c : GapData u) : c.toPartition ∈ B ↔ c.start = m + 1 := by
+    simp only [B, Finset.mem_filter, Finset.mem_univ, true_and]
+    change (partList c.ones c.gaps : Multiset ℕ).card = m ↔ c.start = m + 1
+    simp [partList, GapData.start]
+  have hset (c : GapData u) : c.toSet.val ∈ A ↔ c.start = m + 1 := by
+    have hbase := Finset.mem_filter.mp c.toSet.property
+    have hSub := Finset.mem_powerset.mp hbase.1
+    have hStart : c.start ∈ c.toSet.val := List.mem_toFinset.mpr (endpoints_mem _ _).1
+    have hLow (x : ℕ) (hx : x ∈ c.toSet.val) : c.start ≤ x :=
+      (mem_bounds (List.mem_toFinset.mp hx)).1
+    constructor
+    · intro hc
+      have hc' := Finset.mem_filter.mp hc
+      exact le_antisymm (hLow _ hc'.2.2.2.1)
+        (Finset.mem_Icc.mp ((Finset.mem_powerset.mp hc'.1) hStart)).1
+    · intro hc
+      refine Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr ?_, hbase.2.2.1, hbase.2.2.2,
+        hc ▸ hStart, hc ▸ hbase.2.1 c.start hStart⟩
+      intro x hx
+      exact Finset.mem_Icc.mpr ⟨hc ▸ hLow x hx, (Finset.mem_Icc.mp (hSub hx)).2⟩
+  have sub (F : Finset ℕ) (hF : F ∈ A) : F ∈ family (u + 1) := by
+    obtain ⟨hs, hSparse, hn, hmF, hcard⟩ := Finset.mem_filter.mp hF
+    have hbounds (x : ℕ) (hx : x ∈ F) := Finset.mem_Icc.mp ((Finset.mem_powerset.mp hs) hx)
+    exact Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr fun x hx =>
+      Finset.mem_Icc.mpr ⟨by have := (hbounds x hx).1; omega, (hbounds x hx).2⟩,
+      fun x hx => hcard.trans (hbounds x hx).1, hSparse, hn⟩
+  have hmem (F : family (u + 1)) : e F ∈ B ↔ F.val ∈ A := by
+    obtain ⟨c, rfl⟩ := (GapData.toSet_bijective u).2 F
+    change epart (eset.symm (eset c)) ∈ B ↔ c.toSet.val ∈ A
+    rw [Equiv.symm_apply_apply]
+    exact (hpart c).trans (hset c).symm
+  rw [← Fintype.card_coe A, ← Fintype.card_coe B]
+  apply Fintype.card_congr
+  exact {
+    toFun := fun F => ⟨e ⟨F.val, sub _ F.property⟩, (hmem _).2 F.property⟩
+    invFun := fun P => ⟨(e.symm P.val).val, (hmem _).1 (by simp)⟩
+    left_inv := fun F => Subtype.ext (by simp)
+    right_inv := fun P => Subtype.ext (by
+      change e (e.symm P.val) = P.val
+      exact e.apply_symm_apply _) }
 
 /-- **Counting Schreier sparse sets by partition numbers.** For every integer $n \ge 1$, the
 number of Schreier sparse sets $F \subseteq \{1, \dots, n\}$ with $n \in F$ equals $p(n - 1)$,
@@ -723,5 +833,92 @@ theorem partitionMinPartExactCount_eq_refined (n l k : ℕ)
   exact Fintype.card_congr
     ((Equiv.ofBijective _ (RefinedData.toPartition_bijective n l k hk)).symm.trans
       (Equiv.ofBijective _ (RefinedData.toSet_bijective n l k hk)))
+
+/-! ### Total counts -/
+
+/-- **Partitions with all parts at least a given size.** For natural numbers $n$ and $\ell$,
+$|E_{n,\ell}|$ is the number of partitions of $n$ all of whose parts are at least $\ell$. -/
+def partitionMinPartCount (n l : ℕ) : ℕ :=
+  (Nat.Partition.restricted n (fun x => l ≤ x)).card
+
+/-- **Refined Schreier count.** For natural numbers $n$ and $\ell$, $|F_{n,\ell}|$ is the number of
+finite sets $A$ of natural numbers such that $n + 1 \in A$, every element of $A$ is at most
+$n + 1$, $A$ has at least three elements, $A$ is sparse and $\ell$-strong Schreier, and the two
+largest elements $a < b$ of $A$ below $n + 1$ satisfy $n + 1 + a = 2b$. Every such set is
+contained in $\{0, \dots, n + 1\}$. -/
+def refinedSchreierCount (n l : ℕ) : ℕ :=
+  ((Finset.Icc 0 (n + 1)).powerset.filter
+    (IsRefinedSchreier n l)).card
+
+private theorem partitionMinPartExactCount_one (n l : ℕ) (hn : l + 1 ≤ n) :
+    partitionMinPartExactCount n (l + 1) 1 = 1 := by
+  have hp := Nat.Partition.indiscrete_parts (n := n) (by omega)
+  have hf : partFamily n l 1 = {Nat.Partition.indiscrete n} := by
+    ext P
+    simp only [partFamily, Nat.Partition.restricted, Finset.mem_filter, Finset.mem_univ,
+      true_and, Finset.mem_singleton]
+    constructor
+    · rintro ⟨-, hcard⟩
+      obtain ⟨a, ha⟩ := Multiset.card_eq_one.mp hcard
+      have hsum := P.parts_sum
+      rw [ha, Multiset.sum_singleton] at hsum
+      exact Nat.Partition.ext (by rw [hp, ha, hsum])
+    · rintro rfl
+      simp [hp, hn]
+  change (partFamily n l 1).card = 1
+  rw [hf, Finset.card_singleton]
+
+/-- **Partitions into large parts and the refined Schreier family.** Let $n$ and $\ell$ be
+natural numbers with $n \ge \ell + 1$. Let $F_{n,\ell}$ be the family of finite sets $A$ of
+natural numbers such that $A$ has largest element $n + 1$ and at least three elements, $A$ is
+sparse (the differences of consecutive elements, in increasing order, are non-decreasing) and
+$\ell$-strong Schreier ($\ell|A| + 1 \le a + \ell$ for every $a \in A$), and the second and
+third largest elements $b > a$ of $A$ satisfy $n + 1 + a = 2b$. Then the number
+$|E_{n,\ell+1}|$ of partitions of $n$ into parts that are all at least $\ell + 1$ equals
+$|F_{n,\ell}| + 1$.
+
+Source: Kevin Beanland and Hùng Việt Chu, "On Schreier-Type
+Sets, Partitions, and Compositions", Corollary 13. -/
+theorem partitionMinPartCount_eq_refined_add_one (n l : ℕ)
+    (hn : l + 1 ≤ n) :
+    partitionMinPartCount n (l + 1) = refinedSchreierCount n l + 1 := by
+  have hp : partitionMinPartCount n (l + 1) =
+      ∑ k ∈ insert 1 (Finset.Icc 2 (n + 1)), partitionMinPartExactCount n (l + 1) k := by
+    unfold partitionMinPartCount
+    refine Finset.card_eq_sum_card_fiberwise (f := fun P : Nat.Partition n => P.parts.card) ?_
+    intro P _
+    have hpos : 0 < P.parts.card := by
+      apply Nat.pos_of_ne_zero
+      intro hzero
+      have hz := Multiset.card_eq_zero.mp hzero
+      have hn0 : n ≠ 0 := by omega
+      exact hn0 (by simpa [hz] using P.parts_sum.symm)
+    have hle : P.parts.card ≤ n := by
+      simpa [P.parts_sum] using Multiset.card_nsmul_le_sum (a := 1) (fun _ hx => P.parts_pos hx)
+    simp only [Finset.mem_coe, Finset.mem_insert, Finset.mem_Icc]
+    omega
+  have hf : refinedSchreierCount n l =
+      ∑ j ∈ Finset.Icc 3 (n + 2), refinedSchreierCardCount n l j := by
+    unfold refinedSchreierCount
+    rw [Finset.card_eq_sum_card_fiberwise (f := Finset.card) (t := Finset.Icc 3 (n + 2))]
+    · simp only [refinedSchreierCardCount, Finset.filter_filter, and_comm]
+    · intro A hA
+      obtain ⟨hsub, href⟩ := Finset.mem_filter.mp hA
+      refine Finset.mem_Icc.mpr ⟨href.2.2.1, ?_⟩
+      simpa using Finset.card_le_card (Finset.mem_powerset.mp hsub)
+  have hsum : (∑ k ∈ Finset.Icc 2 (n + 1), partitionMinPartExactCount n (l + 1) k) =
+      ∑ j ∈ Finset.Icc 3 (n + 2), refinedSchreierCardCount n l j := by
+    refine Finset.sum_bij (fun k _ => k + 1) ?_ ?_ ?_ ?_
+    · intro k hk
+      simp only [Finset.mem_Icc] at hk ⊢
+      omega
+    · intro a _ b _ h
+      exact Nat.add_right_cancel h
+    · intro j hj
+      rw [Finset.mem_Icc] at hj
+      exact ⟨j - 1, Finset.mem_Icc.mpr (by omega), by omega⟩
+    · intro k hk
+      exact partitionMinPartExactCount_eq_refined n l k hn (Finset.mem_Icc.mp hk).1
+  rw [hp, Finset.sum_insert (by simp), partitionMinPartExactCount_one n l hn, hsum, hf, add_comm]
 
 end MathlibExt.Combinatorics.Enumerative.SchreierTypeSetsWanted
