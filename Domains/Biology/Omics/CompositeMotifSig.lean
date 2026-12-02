@@ -70,12 +70,12 @@ open scoped NNReal
 
 variable {Ω ι : Type*} {mΩ : MeasurableSpace Ω}
 
-/-- **Sig score of a composite motif.** Let `X i : Ω → ℕ` be the occurrence count of the word
-`i`, a random variable for the measure `P` on `Ω`, and let `k i` be the observed count of `i`.
-A composite motif is a finite set `M` of words, its instantiations, with count
-`X_M = ∑_{i ∈ M} X i`. With `k = ∑_{i ∈ M} k i`, the Sig score of `M` is
-`Sig(M) = -log P(X_M ≥ k)`, where `P(·)` is the real value of the measure (`Measure.real`). A
-single word `m` is scored as the one-word motif `{m}`.
+/-- **Sig score of a composite motif.** Let `P` be a measure on `Ω`, let `X i : Ω → ℕ` be the
+occurrence count of the word `i`, and let `k i` be the observed count of `i`. A composite motif
+is a finite set `M` of words, its instantiations, with count `X_M = ∑_{i ∈ M} X i`. With
+`k = ∑_{i ∈ M} k i`, the Sig score of `M` is `Sig(M) = -log P(X_M ≥ k)`, where `P(·)` is the
+real value of the measure (`Measure.real`). A single word `m` is scored as the one-word motif
+`{m}`.
 
 Source: J. M. Carlson, A. Chakravarty, R. S. Khetani and R. H. Gross, "Bounded search for de
 novo identification of degenerate cis-regulatory elements", BMC Bioinformatics 7 (2006), 254,
@@ -123,7 +123,8 @@ independent Poisson random variables with means `r i`, with observed counts `k i
 
 Source: J. M. Carlson, A. Chakravarty, R. S. Khetani and R. H. Gross, "Bounded search for de
 novo identification of degenerate cis-regulatory elements", BMC Bioinformatics 7 (2006), 254,
-Observation 1 and Eqs. (2)–(4), with the Poisson tail of Eq. (2) summed to infinity. -/
+Observation 1 and Eqs. (2)–(4), with the Poisson tail of Eq. (2) summed to infinity, as the
+source does; the form `1 - F_{k-1}` rewrites that tail. -/
 theorem sigScore_eq_neg_log_one_sub_poissonCDF {P : Measure Ω} [IsProbabilityMeasure P]
     {X : ι → Ω → ℕ} {r : ι → ℝ≥0} {k : ι → ℕ} {M : Finset ι}
     (hind : iIndepFun (fun i : M ↦ X i) P)

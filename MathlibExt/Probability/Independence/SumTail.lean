@@ -47,12 +47,12 @@ variable {Ω ι β : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
   [AddCommMonoid β] [PartialOrder β] [IsOrderedAddMonoid β]
   [MeasurableSpace β] [TopologicalSpace β] [OpensMeasurableSpace β] [ClosedIciTopology β]
 
-/-- **Upper tail of a sum of two independent random variables.** If `X` and `Y` are independent
-random variables with values in an ordered additive monoid `β` (with the measurable structure
-of a topology in which the sets `{x | k ≤ x}` are closed, such as `ℕ` or `ℝ`), then for all
-thresholds `k₁` and `k₂`,
-`μ {X ≥ k₁} * μ {Y ≥ k₂} ≤ μ {X + Y ≥ k₁ + k₂}`, that is,
-`P(X + Y ≥ k₁ + k₂) ≥ P(X ≥ k₁) P(Y ≥ k₂)` for a probability measure `P`.
+/-- **Upper tail of a sum of two independent random variables.** Let `β` be an ordered
+commutative additive monoid, such as `ℕ` or `ℝ`, whose σ-algebra contains the open sets of a
+topology in which every set `{x | k ≤ x}` is closed. If `X` and `Y` are independent random
+variables with values in `β` under the measure `μ`, then for all thresholds `k₁` and `k₂`,
+`μ {X ≥ k₁} * μ {Y ≥ k₂} ≤ μ {X + Y ≥ k₁ + k₂}`; for a probability measure `P` this reads
+`P(X + Y ≥ k₁ + k₂) ≥ P(X ≥ k₁) P(Y ≥ k₂)`.
 
 Source: J. M. Carlson, A. Chakravarty, R. S. Khetani and R. H. Gross, "Bounded search for de
 novo identification of degenerate cis-regulatory elements", BMC Bioinformatics 7 (2006), 254,
@@ -65,12 +65,13 @@ theorem IndepFun.measure_ge_mul_measure_ge_le_measure_add_ge {X Y : Ω → β}
         (hXY.measure_inter_preimage_eq_mul _ _ measurableSet_Ici measurableSet_Ici).symm
     _ ≤ μ {ω | k₁ + k₂ ≤ X ω + Y ω} := measure_mono fun _ hω => add_le_add hω.1 hω.2
 
-/-- **Upper tail of a sum of finitely many independent random variables.** If the random
-variables `X i`, with values in an ordered additive monoid `β` (with the measurable structure
-of a topology in which the sets `{x | k ≤ x}` are closed, such as `ℕ` or `ℝ`), are mutually
-independent, then for every finite set `s` of indices and all thresholds `k i`,
-`∏_{i ∈ s} μ {X i ≥ k i} ≤ μ {∑_{i ∈ s} X i ≥ ∑_{i ∈ s} k i}`, that is,
-`P(∑ᵢ Xᵢ ≥ ∑ᵢ kᵢ) ≥ ∏ᵢ P(Xᵢ ≥ kᵢ)` for a probability measure `P`.
+/-- **Upper tail of a sum of finitely many independent random variables.** Let `β` be an
+ordered commutative additive monoid, such as `ℕ` or `ℝ`, whose σ-algebra contains the open sets
+of a topology in which every set `{x | k ≤ x}` is closed. If the random variables `X i` with
+values in `β` are mutually independent under the measure `μ`, then for every finite set `s` of
+indices and all thresholds `k i`,
+`∏_{i ∈ s} μ {X i ≥ k i} ≤ μ {∑_{i ∈ s} X i ≥ ∑_{i ∈ s} k i}`; for a probability measure `P`
+this reads `P(∑ᵢ Xᵢ ≥ ∑ᵢ kᵢ) ≥ ∏ᵢ P(Xᵢ ≥ kᵢ)`.
 
 Source: J. M. Carlson, A. Chakravarty, R. S. Khetani and R. H. Gross, "Bounded search for de
 novo identification of degenerate cis-regulatory elements", BMC Bioinformatics 7 (2006), 254,
