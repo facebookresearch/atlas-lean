@@ -8,3 +8,4 @@ Mass-conserved reaction–diffusion models of cell polarity built on a slowly di
 
 - [Bulk-surface Turing model of Cdc42 polarisation](bulk-surface-turing-model-of-cdc42-polarisation/README.md)
 - [Stochastic Meinhardt cell-polarity model](stochastic-meinhardt-cell-polarity-model/README.md)
+- [Bulk-surface membrane-protein clustering](bulk-surface-membrane-protein-clustering/README.md)

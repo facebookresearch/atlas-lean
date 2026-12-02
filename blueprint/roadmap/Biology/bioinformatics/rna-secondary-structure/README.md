@@ -17,6 +17,7 @@ Dynamic programming over RNA secondary structures: Nussinov base-pair maximizati
 - [Penner–Waterman poset of $k$-noncrossing RNA structures](penner-waterman-poset-of-k-noncrossing-rna-structures/README.md)
 - [Symmetric arc diagrams of RNA structures](symmetric-arc-diagrams-of-rna-structures/README.md)
 - [RNA and protein structure combinatorics](rna-and-protein-structure-combinatorics/README.md)
+- [Combinatorics of RNA structures, permutations and words](combinatorics-of-rna-structures-permutations-and-words/README.md)
 - [Asymptotic enumeration of k-noncrossing RNA structures](asymptotic-enumeration-of-k-noncrossing-rna-structures/README.md)
 - [Chord-diagram models of RNA pseudoknots](chord-diagram-models-of-rna-pseudoknots/README.md)
 - [Conformational ratio reconstruction from probing data](conformational-ratio-reconstruction-from-probing-data/README.md)
