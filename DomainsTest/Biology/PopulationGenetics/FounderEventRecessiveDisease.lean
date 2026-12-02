@@ -137,7 +137,7 @@ example : P[|(K₀ : Set (Fin 20))].real ((∅ : Set (Fin 20))ᶜ ∩ B₀) = 1 
 /- No founder event, `D = 0` (`B = ∅`), with consanguinity `C = {0, 1}` (`F = 1/10`) and the cases
 `K = {0}` (`q = 1/2`): no case is due to the founder event. -/
 
-example : P[|((({0} : Finset (Fin 20))) : Set (Fin 20))].real ((C₁ : Set (Fin 20))ᶜ ∩ ∅) = 0 := by
+example : P[|(({0} : Finset (Fin 20)) : Set (Fin 20))].real ((C₁ : Set (Fin 20))ᶜ ∩ ∅) = 0 := by
   rw [recessive_fraction_founder_events (D := 0) (q := 1 / 2) (Finset.measurableSet _)
     (Finset.measurableSet _) C₁_real (by simp)
     (by rw [Set.inter_empty, Set.union_empty, Finset.coe_subset]; decide) (by norm_num)
@@ -148,9 +148,9 @@ example : P[|((({0} : Finset (Fin 20))) : Set (Fin 20))].real ((C₁ : Set (Fin 
     (by simp)]
   norm_num
 
-/- Complete consanguinity, `F = 1` (`C` everything): every case is due to consanguinity, whatever
-the value, here `D = 1/2`, given to the conditional probability of `B` given the null event
-`Cᶜ`. -/
+/- Complete consanguinity, `F = 1` (`C` is every outcome): every case is due to consanguinity,
+whatever the value, here `D = 1/2`, given to the conditional probability of `B` given the null
+event `Cᶜ`. -/
 
 example : P[|(Set.univ : Set (Fin 20))].real ((Set.univ : Set (Fin 20))ᶜ ∩ Set.univ) = 0 := by
   rw [recessive_fraction_founder_events (F := 1) (D := 1 / 2) (q := 1) .univ .univ probReal_univ
@@ -178,7 +178,7 @@ cases `K = {0, 1, 2}` take every outcome of `C` but only `1/6` of those of `Cᶜ
 event then accounts for `1/3` of the cases, not `D * (1 - F) / (F + D * (1 - F)) = 3/4`: the
 hypothesis that both routes produce a case with the same probability `q` cannot be dropped. -/
 
-example : P[|((({0, 1, 2} : Finset (Fin 20))) : Set (Fin 20))].real
+example : P[|(({0, 1, 2} : Finset (Fin 20)) : Set (Fin 20))].real
     ((C₁ : Set (Fin 20))ᶜ ∩ B₁) = 1 / 3 := by
   rw [← Finset.coe_compl, ← Finset.coe_inter, P_cond_real,
     show ({0, 1, 2} : Finset (Fin 20)).card = 3 from rfl,
