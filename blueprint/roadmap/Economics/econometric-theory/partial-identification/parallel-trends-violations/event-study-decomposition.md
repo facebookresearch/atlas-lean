@@ -21,7 +21,18 @@ $$
 Parallel trends is the restriction $\Delta = \{\delta : \delta_{\mathrm{post}} = 0\}$, under which $\mathcal{S}(\beta, \Delta) = \{l^{\top}\beta_{\mathrm{post}}\}$; the two-period case is [identification of the average effect on the treated by difference-in-differences](../../../../Probability/nonparametric-survival/potential-outcomes-and-causal-identification/difference-in-differences/did-estimand-observed-eq-att-post.md).
 
 In the canonical two-group difference-in-differences design, with integrable potential outcomes $Y_{it}(1), Y_{it}(0)$, observed outcomes $Y_{it} = D_i Y_{it}(1) + (1 - D_i) Y_{it}(0)$, a treated indicator $D_i$ with $0 < P(D_i = 1) < 1$, and no anticipation ($Y_{it}(1) = Y_{it}(0)$ for $t < 1$), the population difference-in-differences contrast $\beta_s = E[Y_{is} - Y_{i0} \mid D_i = 1] - E[Y_{is} - Y_{i0} \mid D_i = 0]$ satisfies $\beta_s = \tau_{\mathrm{ATT},s} + \delta_s$, where $\tau_{\mathrm{ATT},s} = E[Y_{is}(1) - Y_{is}(0) \mid D_i = 1]$ and
-$\delta_s = E[Y_{is}(0) - Y_{i0}(0) \mid D_i = 1] - E[Y_{is}(0) - Y_{i0}(0) \mid D_i = 0]$, which is an instance of the decomposition, with $\tau_{\mathrm{ATT},s} = 0$ for $s < 0$. Indeed, for treated units $Y_{is} = Y_{is}(1)$ and, by no anticipation at $t = 0$, $Y_{i0} = Y_{i0}(1) = Y_{i0}(0)$, while for untreated units $Y_{it} = Y_{it}(0)$; so $\beta_s = E[Y_{is}(1) - Y_{i0}(0) \mid D_i = 1] - E[Y_{is}(0) - Y_{i0}(0) \mid D_i = 0]$, and adding and subtracting $E[Y_{is}(0) \mid D_i = 1]$ gives $\tau_{\mathrm{ATT},s} + \delta_s$. For $s < 0$, no anticipation gives $Y_{is}(1) = Y_{is}(0)$, so $\tau_{\mathrm{ATT},s} = 0$. (The source states the decomposition for the probability limit of the estimated coefficient, under mild regularity conditions; the page states it for the population contrast, where it is an identity.)
+
+$$
+\delta_s = E[Y_{is}(0) - Y_{i0}(0) \mid D_i = 1] - E[Y_{is}(0) - Y_{i0}(0) \mid D_i = 0],
+$$
+
+which is an instance of the decomposition, with $\tau_{\mathrm{ATT},s} = 0$ for $s < 0$. Indeed, for treated units $Y_{is} = Y_{is}(1)$ and, by no anticipation at $t = 0$, $Y_{i0} = Y_{i0}(1) = Y_{i0}(0)$, while for untreated units $Y_{it} = Y_{it}(0)$; so
+
+$$
+\beta_s = E[Y_{is}(1) - Y_{i0}(0) \mid D_i = 1] - E[Y_{is}(0) - Y_{i0}(0) \mid D_i = 0],
+$$
+
+and adding and subtracting $E[Y_{is}(0) \mid D_i = 1]$ gives $\tau_{\mathrm{ATT},s} + \delta_s$. For $s < 0$, no anticipation gives $Y_{is}(1) = Y_{is}(0)$, so $\tau_{\mathrm{ATT},s} = 0$. (The source states the decomposition for the probability limit of the estimated coefficient, under mild regularity conditions; the page states it for the population contrast, where it is an identity.)
 
 ## Depends on
 

@@ -15,8 +15,21 @@ $$
 So for $t > T_0$ the error of the synthetic control estimator $\hat\alpha_{1t} - \alpha_{1t} = Y^N_{1t} - \sum_j w_j^* Y_{jt}$ is a fixed linear combination of transitory shocks: the exact fit to a pre-intervention trajectory removes the unobserved loadings $\mu_i$ and the covariate terms. Exact fit is possible only if the treated unit's pre-intervention outcomes and covariates lie in the convex hull of the controls'.
 
 **Proof.** Since $\sum_j w_j^* = 1$, the factor model gives, for every $t$,
-$Y^N_{1t} - \sum_j w_j^* Y^N_{jt} = \theta_t\bigl(Z_1 - \sum_j w_j^* Z_j\bigr) + \lambda_t\bigl(\mu_1 - \sum_j w_j^* \mu_j\bigr) + \sum_j w_j^*(\varepsilon_{1t} - \varepsilon_{jt})$.
-Before the intervention the observed outcomes are untreated, so exact fit and $\sum_j w_j^* Z_j = Z_1$ give $0 = \lambda_s\bigl(\mu_1 - \sum_j w_j^* \mu_j\bigr) + \sum_j w_j^*(\varepsilon_{1s} - \varepsilon_{js})$ for $s = 1, \dots, T_0$. Multiplying by $\lambda_s'$, summing over $s$ and inverting $\sum_s \lambda_s'\lambda_s$ gives $\mu_1 - \sum_j w_j^*\mu_j = \bigl(\sum_n \lambda_n'\lambda_n\bigr)^{-1}\sum_s \lambda_s' \sum_j w_j^*(\varepsilon_{js} - \varepsilon_{1s})$; substituting into the first identity yields the claim.
+
+$$
+\begin{aligned}
+Y^N_{1t} - \sum_j w_j^* Y^N_{jt} &= \theta_t\bigl(Z_1 - \sum_j w_j^* Z_j\bigr) + \lambda_t\bigl(\mu_1 - \sum_j w_j^* \mu_j\bigr) \\
+&\quad + \sum_j w_j^*(\varepsilon_{1t} - \varepsilon_{jt}).
+\end{aligned}
+$$
+
+Before the intervention the observed outcomes are untreated, so exact fit and $\sum_j w_j^* Z_j = Z_1$ give $0 = \lambda_s\bigl(\mu_1 - \sum_j w_j^* \mu_j\bigr) + \sum_j w_j^*(\varepsilon_{1s} - \varepsilon_{js})$ for $s = 1, \dots, T_0$. Multiplying by $\lambda_s'$, summing over $s$ and inverting $\sum_s \lambda_s'\lambda_s$ gives
+
+$$
+\mu_1 - \sum_j w_j^*\mu_j = \bigl(\sum_n \lambda_n'\lambda_n\bigr)^{-1}\sum_s \lambda_s' \sum_j w_j^*(\varepsilon_{js} - \varepsilon_{1s});
+$$
+
+substituting into the first identity yields the claim.
 
 ## Depends on
 

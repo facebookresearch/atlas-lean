@@ -17,7 +17,13 @@ which is identified.
     U_z(z, x_1, x_2, \varepsilon) = m(q(z, x_1), x_2, \varepsilon)
     $$
 
-for an unknown continuously differentiable $m : \mathbb{R} \times \tilde X_2 \times \tilde E \to \mathbb{R}$, strictly decreasing in its last argument, and a known continuously differentiable $q : \tilde Z \times \tilde X_1 \to \mathbb{R}$, and that the distribution $F_\varepsilon$ is known. For $(x_2, \varepsilon) \in \tilde X_2 \times \tilde E$ let $\tilde Q(x_2, \varepsilon) = \{t \in \mathbb{R} : q(s(x_1, x_2, \varepsilon), x_1) = t \text{ for some } x_1 \in \tilde X_1\}$. Then $U_z(z, x_1, x_2, \varepsilon)$ is identified at every $(z, x_1, x_2, \varepsilon)$ with $(x_2, \varepsilon) \in \tilde X_2 \times \tilde E$ and $q(z, x_1) \in \tilde Q(x_2, \varepsilon)$.
+for an unknown continuously differentiable $m : \mathbb{R} \times \tilde X_2 \times \tilde E \to \mathbb{R}$, strictly decreasing in its last argument, and a known continuously differentiable $q : \tilde Z \times \tilde X_1 \to \mathbb{R}$, and that the distribution $F_\varepsilon$ is known. For $(x_2, \varepsilon) \in \tilde X_2 \times \tilde E$ let
+
+$$
+\tilde Q(x_2, \varepsilon) = \{t \in \mathbb{R} : q(s(x_1, x_2, \varepsilon), x_1) = t \text{ for some } x_1 \in \tilde X_1\}.
+$$
+
+Then $U_z(z, x_1, x_2, \varepsilon)$ is identified at every $(z, x_1, x_2, \varepsilon)$ with $(x_2, \varepsilon) \in \tilde X_2 \times \tilde E$ and $q(z, x_1) \in \tilde Q(x_2, \varepsilon)$.
 
 The separability restriction in part 2 lets variation in $x_1$ move the index $q(z, x_1)$ while $(x_2, \varepsilon)$ stays fixed.
 

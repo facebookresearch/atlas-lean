@@ -10,7 +10,13 @@ $$
 
 because $z = s(x, \varepsilon)$ is an interior maximizer of the differentiable function $\phi(t) = P(t) - U(t, x, \varepsilon)$: for small $h > 0$, $(\phi(z + h) - \phi(z))/h \le 0$ and $(\phi(z - h) - \phi(z))/(-h) \ge 0$, and letting $h \to 0$ gives $\phi'(z) \le 0 \le \phi'(z)$.
 
-The supply function is strictly increasing in $\varepsilon$. Let $\varepsilon < \varepsilon'$ in $\tilde E$, $z = s(x, \varepsilon)$ and $z' = s(x, \varepsilon')$, and let $h(t) = U(t, x, \varepsilon') - U(t, x, \varepsilon)$ on $\tilde Z$. For each $t$, the mean value theorem applied to $\eta \mapsto U_z(t, x, \eta)$ on $[\varepsilon, \varepsilon']$ gives $h'(t) = U_z(t, x, \varepsilon') - U_z(t, x, \varepsilon) = U_{z\varepsilon}(t, x, \eta_t)(\varepsilon' - \varepsilon) < 0$ for some $\eta_t$, since $U_{z\varepsilon} < 0$. Optimality of $z$ at $\varepsilon$ and of $z'$ at $\varepsilon'$ gives $P(z') - P(z) \le U(z', x, \varepsilon) - U(z, x, \varepsilon)$ and $P(z') - P(z) \ge U(z', x, \varepsilon') - U(z, x, \varepsilon')$, hence $h(z') \le h(z)$. If $z' < z$, the mean value theorem applied to $h$ on $[z', z]$ would give $h(z) - h(z') = h'(c)(z - z') < 0$, a contradiction; so $z' \ge z$. If $z' = z$, the first-order conditions at $\varepsilon$ and $\varepsilon'$ would give $h'(z) = U_z(z, x, \varepsilon') - U_z(z, x, \varepsilon) = P_z(z) - P_z(z) = 0$, contradicting $h'(z) < 0$. Hence $z' > z$.
+The supply function is strictly increasing in $\varepsilon$. Let $\varepsilon < \varepsilon'$ in $\tilde E$, $z = s(x, \varepsilon)$ and $z' = s(x, \varepsilon')$, and let $h(t) = U(t, x, \varepsilon') - U(t, x, \varepsilon)$ on $\tilde Z$. For each $t$, the mean value theorem applied to $\eta \mapsto U_z(t, x, \eta)$ on $[\varepsilon, \varepsilon']$ gives
+
+$$
+h'(t) = U_z(t, x, \varepsilon') - U_z(t, x, \varepsilon) = U_{z\varepsilon}(t, x, \eta_t)(\varepsilon' - \varepsilon) < 0
+$$
+
+for some $\eta_t$, since $U_{z\varepsilon} < 0$. Optimality of $z$ at $\varepsilon$ and of $z'$ at $\varepsilon'$ gives $P(z') - P(z) \le U(z', x, \varepsilon) - U(z, x, \varepsilon)$ and $P(z') - P(z) \ge U(z', x, \varepsilon') - U(z, x, \varepsilon')$, hence $h(z') \le h(z)$. If $z' < z$, the mean value theorem applied to $h$ on $[z', z]$ would give $h(z) - h(z') = h'(c)(z - z') < 0$, a contradiction; so $z' \ge z$. If $z' = z$, the first-order conditions at $\varepsilon$ and $\varepsilon'$ would give $h'(z) = U_z(z, x, \varepsilon') - U_z(z, x, \varepsilon) = P_z(z) - P_z(z) = 0$, contradicting $h'(z) < 0$. Hence $z' > z$.
 
 The data of a single market are the price function $P$ and the joint distribution of $(z, x)$ among workers.
 
