@@ -19,11 +19,11 @@ vertical decomposition (Planning Algorithms, Sec. 6.2.2), built from
 the vertex walls. This module proves the slice foundations, packages
 slab and strip regions between two edges as trapezoidal cells,
 enumerates the maximal face strips in a duplicate-free list with
-distinct face cells disjoint, and proves coverage in general
-position: every free-space point lies in a listed face cell or on a
-vertex wall.
-Assembling the decomposition structure and the uniform cell count
-come later.
+distinct face cells disjoint, proves coverage in general position:
+every free-space point lies in a listed face cell or on a vertex
+wall, and assembles the listed face cells and the vertex walls into
+a trapezoidal decomposition of free space in general position.
+The uniform cell count comes later.
 -/
 
 @[expose] public section

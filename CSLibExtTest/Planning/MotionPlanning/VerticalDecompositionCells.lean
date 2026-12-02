@@ -19,8 +19,9 @@ Tests for `CSLibExt.Planning.MotionPlanning.VerticalDecompositionCells`:
 edges, slab and strip cells and their merging across critical lines,
 maximal face strips and the enumerated face list (membership,
 uniqueness, disjointness, no duplicates), extremal frontier heights and
-nearby samples, and coverage on and off critical lines (on critical
-lines in general position), on the slant-triangle and holed fixtures
+nearby samples, coverage on and off critical lines (on critical lines
+in general position), and the assembled decomposition (cell counts,
+trap and wall cells, unique cell), on the slant-triangle and holed fixtures
 from
 `CSLibExtTest.Planning.MotionPlanning.PolygonalWorkspace`.
 -/
