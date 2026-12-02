@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Probability.Distributions.SetBernoulli
+public import Mathlib.Probability.Kernel.Basic
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
 import Mathlib.Order.Interval.Set.Nat
 
@@ -24,6 +25,11 @@ for every `j ≥ 2`, and for `0 < p < 1` and `j ≥ 3` strictly less. When the n
 itself random, with a law `ν` on `ℕ`, the weighted sum `Σ_{j ≥ 2} ν({j}) h_j(p)` is at least
 `2p(1 - p) ν({j | j ≥ 2})`, with equality for `0 < p < 1` exactly when `ν` gives no mass to
 three or more trials.
+
+## Main definitions
+
+* `setBernoulliIioKernel p`: the Markov kernel `j ↦ setBer(Iio j, p)`, the law of the set of
+  successful trials among `j` independent Bernoulli(`p`) trials, as a function of `j`.
 
 ## Main results
 
@@ -52,6 +58,25 @@ namespace ProbabilityTheory
 
 open MeasureTheory Set
 open scoped ENNReal unitInterval
+
+/-- **The kernel of independent Bernoulli trials.** For `p ∈ [0, 1]`, the kernel from `ℕ` to the
+subsets of `ℕ` that sends `j` to `setBer(Iio j, p)`, the law of the set of successful trials when
+each of the trials `0, …, j - 1` succeeds independently with probability `p`. -/
+noncomputable def setBernoulliIioKernel (p : I) : Kernel ℕ (Set ℕ) :=
+  Kernel.ofFunOfCountable fun j => setBer(Iio j, p)
+
+/-- `setBernoulliIioKernel p` sends `j` to `setBer(Iio j, p)`. -/
+@[simp]
+theorem setBernoulliIioKernel_apply (p : I) (j : ℕ) :
+    setBernoulliIioKernel p j = setBer(Iio j, p) :=
+  rfl
+
+/-- `setBernoulliIioKernel p` is a Markov kernel: each `setBer(Iio j, p)` is a probability
+measure. -/
+instance (p : I) : IsMarkovKernel (setBernoulliIioKernel p) :=
+  ⟨fun j => by
+    rw [setBernoulliIioKernel_apply]
+    infer_instance⟩
 
 /-- **The event that Bernoulli trials show both outcomes is measurable.** For every `j`, the set
 of subsets of `ℕ` that contain some but not all of `0, …, j - 1` is measurable. -/
@@ -116,7 +141,8 @@ theorem setBernoulli_real_exists_mem_and_exists_not_mem (p : I) {j : ℕ} (hj : 
 /-- **Two Bernoulli trials are the least likely to show both outcomes.** For `0 ≤ p ≤ 1`, the
 probability `h_2(p) = 1 - p ^ 2 - (1 - p) ^ 2` that two independent Bernoulli(`p`) trials show both
 outcomes equals `2p(1 - p)`, and for every `j ≥ 2` it is at most the probability
-`h_j(p) = 1 - p ^ j - (1 - p) ^ j` that `j` trials show both outcomes. -/
+`h_j(p) = 1 - p ^ j - (1 - p) ^ j` that `j` independent Bernoulli(`p`) trials show both
+outcomes. -/
 theorem two_mul_mul_one_sub_le_one_sub_pow_sub_pow {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) {j : ℕ}
     (hj : 2 ≤ j) :
     1 - p ^ 2 - (1 - p) ^ 2 = 2 * p * (1 - p) ∧ 2 * p * (1 - p) ≤ 1 - p ^ j - (1 - p) ^ j := by
@@ -127,7 +153,8 @@ theorem two_mul_mul_one_sub_le_one_sub_pow_sub_pow {p : ℝ} (hp0 : 0 ≤ p) (hp
 
 /-- **Three or more Bernoulli trials show both outcomes more often than two.** For `0 < p < 1`
 and `j ≥ 3`, the probability `2p(1 - p)` that two independent Bernoulli(`p`) trials show both
-outcomes is strictly less than the probability `1 - p ^ j - (1 - p) ^ j` that `j` trials do. -/
+outcomes is strictly less than the probability `1 - p ^ j - (1 - p) ^ j` that `j` independent
+Bernoulli(`p`) trials do. -/
 theorem two_mul_mul_one_sub_lt_one_sub_pow_sub_pow {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) {j : ℕ}
     (hj : 3 ≤ j) : 2 * p * (1 - p) < 1 - p ^ j - (1 - p) ^ j := by
   have h1 : p ^ j < p ^ 2 := pow_lt_pow_right_of_lt_one₀ hp0 hp1 (by omega)

@@ -14,12 +14,24 @@ import Mathlib.Tactic.NormNum
 /-!
 # Tests for independent Bernoulli trials with both outcomes
 
-One, two and three trials, the two-trial bound at `p = 0` and `p = 1`, and the equality case of
-the weighted bound for numbers of trials concentrated on two and on three.
+The kernel `j ↦ setBer(Iio j, p)` at `0` and `2` trials, one, two and three trials, the two-trial
+bound at `p = 0` and `p = 1`, and the equality case of the weighted bound for numbers of trials
+concentrated on two and on three.
 -/
 
 open MeasureTheory ProbabilityTheory Set
 open scoped unitInterval
+
+-- With no trials the set of successes is empty, and with two it has the law `setBer(Iio 2, p)`.
+example (p : I) : setBernoulliIioKernel p 0 = Measure.dirac ∅ := by
+  rw [setBernoulliIioKernel_apply, show Iio (0 : ℕ) = ∅ from Iio_eq_empty_iff.2 isMin_bot,
+    setBernoulli_empty]
+
+example (p : I) : setBernoulliIioKernel p 2 = setBer(Iio 2, p) := by
+  simp
+
+example (p : I) : ProbabilityTheory.IsMarkovKernel (setBernoulliIioKernel p) :=
+  inferInstance
 
 -- A single trial never shows both outcomes.
 example (p : I) :
