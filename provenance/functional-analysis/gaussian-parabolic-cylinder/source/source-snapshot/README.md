@@ -9,13 +9,13 @@ The original source bytes in this archive remain unchanged.
 Verify the original rows and their manifest bindings:
 
 ```sh
-python3 ../../residual-analysis/active-source-snapshot-v2/verify_snapshot.py ../source/source-snapshot/manifest.txt
+python3 verify_snapshot.py manifest.txt
 ```
 
 Restore the verified original files into a fresh directory:
 
 ```sh
-python3 ../../residual-analysis/active-source-snapshot-v2/verify_snapshot.py ../source/source-snapshot/manifest.txt --output restored-source
+python3 verify_snapshot.py manifest.txt --output restored-source
 ```
 
 The verifier uses the Python standard library. It rejects unsafe paths, duplicate

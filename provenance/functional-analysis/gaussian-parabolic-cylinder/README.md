@@ -7,8 +7,8 @@ The four export ledgers record the original and current hashes and the adaptatio
 
 The committed `source/source-snapshot` archive contains the original versions
 of those eight files. Its manifest gives each file's hash, byte and line counts
-and its location in the committed JSONL chunk. The archive README describes how
-to verify the bytes and restore the original files with the included verifier.
+and its location in the committed JSONL chunk. The archive [README](source/source-snapshot/README.md) describes how to verify
+the bytes and restore the original files with the verifier beside the manifest.
 
 Integral and convergence statements retain Re(s)>0. Continuation at s=-1 uses
 the meromorphic normal form, distinct from the pointwise totalized Gamma product.
