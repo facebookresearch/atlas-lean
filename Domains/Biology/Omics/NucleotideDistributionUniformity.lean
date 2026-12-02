@@ -118,8 +118,9 @@ open MathlibExt.Probability.FiniteProbability (sampleMean sampleVar sampleMean_e
 /-! ### Counting lemmas for families of natural numbers -/
 
 -- For natural numbers, `∑ xᵢ² = (∑ xᵢ)²` exactly when at most one `xᵢ` is nonzero.
-private lemma sum_sq_eq_sq_sum_iff {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
-    (x : ι → ℕ) : ∑ i, x i ^ 2 = (∑ i, x i) ^ 2 ↔ ∃ i, ∀ i', i' ≠ i → x i' = 0 := by
+private lemma sum_sq_eq_sq_sum_iff {ι : Type*} [Fintype ι] [Nonempty ι] (x : ι → ℕ) :
+    ∑ i, x i ^ 2 = (∑ i, x i) ^ 2 ↔ ∃ i, ∀ i', i' ≠ i → x i' = 0 := by
+  classical
   have key : (∑ i, x i) ^ 2 = ∑ i, x i ^ 2 + ∑ i, ∑ i' ∈ univ.erase i, x i * x i' := by
     rw [sq, sum_mul_sum, ← sum_add_distrib]
     refine sum_congr rfl fun i _ => ?_
@@ -139,8 +140,9 @@ private lemma sum_sq_eq_sq_sum_iff {ι : Type*} [Fintype ι] [DecidableEq ι] [N
     · exact Or.inl (h i hi)
 
 -- For natural numbers, `max xᵢ = ∑ xᵢ` exactly when at most one `xᵢ` is nonzero.
-private lemma sup_eq_sum_iff {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
-    (x : ι → ℕ) : univ.sup x = ∑ i, x i ↔ ∃ i, ∀ i', i' ≠ i → x i' = 0 := by
+private lemma sup_eq_sum_iff {ι : Type*} [Fintype ι] [Nonempty ι] (x : ι → ℕ) :
+    univ.sup x = ∑ i, x i ↔ ∃ i, ∀ i', i' ≠ i → x i' = 0 := by
+  classical
   constructor
   · intro h
     obtain ⟨i, -, hi⟩ := exists_mem_eq_sup univ univ_nonempty x
