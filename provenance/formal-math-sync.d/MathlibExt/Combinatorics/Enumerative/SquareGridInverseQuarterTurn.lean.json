@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/SquareGridInverseQuarterTurn.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d7ea5c671e87612da7243111d3ffadb835ceb1cd54a520c1324e98b017a98157", "rationale": "Move the inverse quarter-turn and prove its even square-grid fixed-tiling formula, preserving both names and statements. Also: Use the shared forward orbit equivalence with inverse tile action. Also: Reuse the quarter-turn cell map from SquareGridQuarterTurnOdd after it moved there on main. Also: Use quarterTurnCellEquiv to count the cells as four times the size of a quadrant."}
+    {"path": "MathlibExt/Combinatorics/Enumerative/SquareGridInverseQuarterTurn.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0b4e0500b5abb360a5207ba54acb3cf119fadae7fc0030da4251b086a45a3752", "rationale": "Move only squareGrid_r3_even from the wanted module, preserving its statement and docstring, and prove the even square-grid fixed-tiling formula from Kagey and Keehn, Theorem 24, Equation (11). Main already moved cellR3 to SquareGridQuarterTurnOdd and re-exports it through the existing public import. No legacy abbreviation remains in the wanted module. Use the shared forward quadrant equivalences with inverse tile action. Use the owner's coordinate API."}
   ]
 }
