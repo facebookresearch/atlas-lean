@@ -5,4 +5,5 @@ Ordinary differential equation models of a virus spreading among target cells in
 - [Basic viral dynamics model and its within-host basic reproductive number](basic-viral-dynamics-model-and-its-reproductive-number.md)
 - [Viral load decay under fully suppressive therapy](viral-load-decay-under-fully-suppressive-therapy.md)
 - [Net decay rate of the latent reservoir under suppressive therapy](net-decay-rate-of-the-latent-reservoir.md)
+- [Within-host and pathogen-specific models](within-host-and-pathogen-specific-models/README.md)
 - [Global stability of HIV dynamics with latently infected cells](global-stability-of-hiv-dynamics-with-latently-infected-cells.md)
