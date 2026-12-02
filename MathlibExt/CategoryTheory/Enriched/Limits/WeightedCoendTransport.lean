@@ -60,7 +60,14 @@ variable
 include hW hQ
 
 omit hQ in
-/-- The complete weight face commutes with the actual enriched index map. -/
+/-- For an enriched index functor `T : EnrichedFunctor V A B` over a braided
+closed base, let `w a : W.obj (op a) ⟶ W'.obj (op (T.obj a))` and
+`q a : Q.obj a ⟶ Q'.obj (T.obj a)` be component maps. Assume the weight-action
+compatibility `hW`: for every `a`, `b`,
+`MonoidalClosed.uncurry (W.map (op b) (op a)) ≫ w a =
+ (w b ⊗ₘ T.map a b) ≫
+ MonoidalClosed.uncurry (W'.map (op (T.obj b)) (op (T.obj a)))`.
+Then `objectMap` and `relationMap` intertwine the weight faces along `T`. -/
 @[reassoc]
 theorem face0 (a b : A) :
     Enriched.weightedCoend.face0 W Q a b ≫ objectMap T W W' Q Q' w q a =
@@ -72,7 +79,13 @@ theorem face0 (a b : A) :
   rw [hW a b]
 
 omit hW in
-/-- The complete coefficient-action face commutes on the full original Hom object. -/
+/-- For an enriched index functor `T : EnrichedFunctor V A B` over a braided
+closed base, let `w a : W.obj (op a) ⟶ W'.obj (op (T.obj a))` and
+`q a : Q.obj a ⟶ Q'.obj (T.obj a)` be component maps. Assume the diagram-action
+compatibility `hQ`: for every `a`, `b`,
+`MonoidalClosed.uncurry (Q.map a b) ≫ q b =
+ (q a ⊗ₘ T.map a b) ≫ MonoidalClosed.uncurry (Q'.map (T.obj a) (T.obj b))`.
+Then `objectMap` and `relationMap` intertwine the diagram faces along `T`. -/
 @[reassoc]
 theorem face1 (a b : A) :
     Enriched.weightedCoend.face1 W Q a b ≫ objectMap T W W' Q Q' w q b =
@@ -112,7 +125,17 @@ private theorem condition (a b : A) :
     at h0 h1 hc ⊢
   exact h0.trans (hc.trans h1.symm)
 
-/-- Descend the actual weight, coefficient and full index maps through the original coends. -/
+/-- For an enriched index functor `T : EnrichedFunctor V A B` over a braided
+closed base, let `w a : W.obj (op a) ⟶ W'.obj (op (T.obj a))` and
+`q a : Q.obj a ⟶ Q'.obj (T.obj a)` be component maps. Assume both action
+compatibilities: for every `a`, `b`, `hW` is the equation
+`MonoidalClosed.uncurry (W.map (op b) (op a)) ≫ w a =
+ (w b ⊗ₘ T.map a b) ≫
+ MonoidalClosed.uncurry (W'.map (op (T.obj b)) (op (T.obj a)))`, and `hQ` is
+`MonoidalClosed.uncurry (Q.map a b) ≫ q b =
+ (q a ⊗ₘ T.map a b) ≫ MonoidalClosed.uncurry (Q'.map (T.obj a) (T.obj b))`.
+If the named object/relation coproducts and coequalizers exist for both pairs,
+`w a ⊗ₘ q a` descends to a map `weightedCoend W Q ⟶ weightedCoend W' Q'`. -/
 @[no_expose]
 def map : Enriched.weightedCoend W Q ⟶ Enriched.weightedCoend W' Q' :=
   Enriched.weightedCoend.desc W Q

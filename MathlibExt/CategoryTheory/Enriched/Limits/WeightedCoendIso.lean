@@ -185,7 +185,13 @@ variable
 include hW hQ
 
 omit hQ in
-/-- The complete original weight face commutes with both actual component isomorphisms. -/
+/-- On a `V`-enriched index `A` over a braided closed base, let `eW`, `eQ` be
+component isomorphisms of the weights `W`, `W'` and diagrams `Q`, `Q'`. Assume
+weight-action compatibility `hW`: for every `a`, `b`,
+`MonoidalClosed.uncurry (W.map (op b) (op a)) ≫ (eW a).hom =
+ ((eW b).hom ⊗ₘ 𝟙 (a ⟶[V] b)) ≫
+ MonoidalClosed.uncurry (W'.map (op b) (op a))`.
+Then `objectIso.hom` and `relationIso.hom` intertwine the two weight faces. -/
 @[reassoc]
 theorem face0 (a b : A) :
     Enriched.weightedCoend.face0 W Q a b ≫ (objectIso W W' Q Q' eW eQ a).hom =
@@ -198,7 +204,12 @@ theorem face0 (a b : A) :
   rw [hW a b]
 
 omit hW in
-/-- The complete original diagram-action face commutes on the whole enriched Hom object. -/
+/-- On a `V`-enriched index `A` over a braided closed base, let `eW`, `eQ` be
+component isomorphisms of the weights `W`, `W'` and diagrams `Q`, `Q'`. Assume
+diagram-action compatibility `hQ`: for every `a`, `b`,
+`MonoidalClosed.uncurry (Q.map a b) ≫ (eQ b).hom =
+ ((eQ a).hom ⊗ₘ 𝟙 (a ⟶[V] b)) ≫ MonoidalClosed.uncurry (Q'.map a b)`.
+Then `objectIso.hom` and `relationIso.hom` intertwine the two diagram faces. -/
 @[reassoc]
 theorem face1 (a b : A) :
     Enriched.weightedCoend.face1 W Q a b ≫ (objectIso W W' Q Q' eW eQ b).hom =
@@ -218,7 +229,13 @@ theorem face1 (a b : A) :
     congrArg (fun f => (eW b).hom ⊗ₘ f) ha
 
 omit hQ in
-/-- The inverse comparison preserves the same complete weight face. -/
+/-- On a `V`-enriched index `A` over a braided closed base, let `eW`, `eQ` be
+component isomorphisms of the weights `W`, `W'` and diagrams `Q`, `Q'`. Assume
+weight-action compatibility `hW`: for every `a`, `b`,
+`MonoidalClosed.uncurry (W.map (op b) (op a)) ≫ (eW a).hom =
+ ((eW b).hom ⊗ₘ 𝟙 (a ⟶[V] b)) ≫
+ MonoidalClosed.uncurry (W'.map (op b) (op a))`.
+Then `objectIso.inv` and `relationIso.inv` intertwine the two weight faces. -/
 @[reassoc]
 theorem face0_inv (a b : A) :
     Enriched.weightedCoend.face0 W' Q' a b ≫ (objectIso W W' Q Q' eW eQ a).inv =
@@ -235,7 +252,12 @@ theorem face0_inv (a b : A) :
           Enriched.weightedCoend.face0 W Q a b) := by simp
 
 omit hW in
-/-- The inverse comparison preserves the same complete diagram-action face. -/
+/-- On a `V`-enriched index `A` over a braided closed base, let `eW`, `eQ` be
+component isomorphisms of the weights `W`, `W'` and diagrams `Q`, `Q'`. Assume
+diagram-action compatibility `hQ`: for every `a`, `b`,
+`MonoidalClosed.uncurry (Q.map a b) ≫ (eQ b).hom =
+ ((eQ a).hom ⊗ₘ 𝟙 (a ⟶[V] b)) ≫ MonoidalClosed.uncurry (Q'.map a b)`.
+Then `objectIso.inv` and `relationIso.inv` intertwine the two diagram faces. -/
 @[reassoc]
 theorem face1_inv (a b : A) :
     Enriched.weightedCoend.face1 W' Q' a b ≫ (objectIso W W' Q Q' eW eQ b).inv =
@@ -292,7 +314,16 @@ private theorem inverseCondition (a b : A) :
     at h0 h1 hc ⊢
   exact h0.trans (hc.trans h1.symm)
 
-/-- The original chosen coends are isomorphic through the actual weight and coefficient maps. -/
+/-- On a `V`-enriched index `A` over a braided closed base, suppose the weight
+and diagram component isomorphisms `eW`, `eQ` satisfy both action compatibilities.
+For every `a`, `b`, `hW` is the equation
+`MonoidalClosed.uncurry (W.map (op b) (op a)) ≫ (eW a).hom =
+ ((eW b).hom ⊗ₘ 𝟙 (a ⟶[V] b)) ≫
+ MonoidalClosed.uncurry (W'.map (op b) (op a))`, and `hQ` is the equation
+`MonoidalClosed.uncurry (Q.map a b) ≫ (eQ b).hom =
+ ((eQ a).hom ⊗ₘ 𝟙 (a ⟶[V] b)) ≫ MonoidalClosed.uncurry (Q'.map a b)`.
+If the named object/relation coproducts and coequalizers exist for both pairs,
+the tensor component maps descend to `weightedCoend W Q ≅ weightedCoend W' Q'`. -/
 @[no_expose]
 def iso : Enriched.weightedCoend W Q ≅ Enriched.weightedCoend W' Q' where
   hom := Enriched.weightedCoend.desc W Q
