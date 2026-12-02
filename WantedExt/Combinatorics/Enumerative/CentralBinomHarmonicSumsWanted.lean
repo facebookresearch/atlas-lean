@@ -72,53 +72,6 @@ public theorem_wanted centralBinomPowSum_oddHarmonic_recursion (n : ℕ) :
                 centralBinomPowSum oddHarmonic (r - j) n
 
 
-/-- **Power sums of $\binom{t}{k}(H_t - H_{t-k})$ in r-Stirling form.** Let $t$ be a complex
-number that is not an integer. For complex $x$ write $\binom{x}{k} = x(x-1)\cdots(x-k+1)/k!$,
-and write $H_x = \psi(x+1) + \gamma$, where $\psi$ is the digamma function and $\gamma$ is the
-Euler–Mascheroni constant (only differences $H_x - H_y = \psi(x+1) - \psi(y+1)$ occur below).
-Let ${a \brace b}_c$ denote the r-Stirling numbers of the second kind. For all natural numbers
-$n$ and $r$ (with $0^0 = 1$),
-$$\sum_{k=0}^{n} (-1)^k k^r \binom{t}{k} (H_t - H_{t-k}) =
-\sum_{k=0}^{\min(r,n)} (-1)^k k! {r+n-k \brace n}_{n-k} \binom{n-t}{n-k} (H_{k-t} - H_{n-t}).$$
-
-Source: Kunle Adegoke and Robert Frontczak, *Three Classes of Combinatorial Sums Involving
-Central Binomial Coefficients and Harmonic Numbers*, INTEGERS 26 (2026), Article A109,
-Theorem 4 (`integers-2026-A109-thm-4`). -/
-public theorem_wanted sum_choose_harmonic_diff_rStirling (n r : ℕ) (t : ℂ)
-    (ht : ∀ m : ℤ, t ≠ m) :
-    ∑ k ∈ range (n + 1),
-        (-1 : ℂ) ^ k * (k : ℂ) ^ r * Ring.choose t k *
-          (Complex.digamma (t + 1) - Complex.digamma (t - k + 1)) =
-      ∑ k ∈ range (min r n + 1),
-        (-1 : ℂ) ^ k * k.factorial * (rStirlingSecond (r + (n - k)) n (n - k) : ℂ) *
-          Ring.choose ((n : ℂ) - t) (n - k) *
-            (Complex.digamma (k - t + 1) - Complex.digamma (n - t + 1))
-
-/-- **Power sums of $\binom{t}{k}(H_t - H_{t-k})$ for exponents up to three.** Let $n$ be a
-natural number and $t$ a complex number that is not an integer. For complex $x$ write
-$\binom{x}{k} = x(x-1)\cdots(x-k+1)/k!$, and write $H_x = \psi(x+1) + \gamma$, where $\psi$ is
-the digamma function and $\gamma$ is the Euler–Mascheroni constant (only differences
-$H_x - H_y = \psi(x+1) - \psi(y+1)$ occur below). For natural $r$ let
-$L_r = \sum_{k=0}^{n} (-1)^k k^r \binom{t}{k} (H_t - H_{t-k})$ (with $0^0 = 1$), and for natural
-$j$ let $A_j = \binom{n-t}{n-j} (H_{j-t} - H_{n-t})$ if $j \le n$ and $A_j = 0$ if $j > n$. Then
-$L_0 = A_0$, $L_1 = -A_1 + n A_0$, $L_2 = 2 A_2 - (2n-1) A_1 + n^2 A_0$ and
-$L_3 = -6 A_3 + 6(n-1) A_2 - (3n^2 - 3n + 1) A_1 + n^3 A_0$.
-
-These are the cases $r = 0, 1, 2, 3$ of the paper's Theorem 4.
-
-Source: Kunle Adegoke and Robert Frontczak, *Three Classes of Combinatorial Sums Involving
-Central Binomial Coefficients and Harmonic Numbers*, INTEGERS 26 (2026), Article A109,
-Proposition 1 (`integers-2026-A109-prop-1`). -/
-public theorem_wanted sum_choose_harmonic_diff_pow_le_three (n : ℕ) (t : ℂ)
-    (ht : ∀ m : ℤ, t ≠ m) :
-    let L : ℕ → ℂ := fun r => ∑ k ∈ range (n + 1),
-      (-1 : ℂ) ^ k * (k : ℂ) ^ r * Ring.choose t k *
-        (Complex.digamma (t + 1) - Complex.digamma (t - k + 1))
-    let A : ℕ → ℂ := fun j => if n < j then 0 else Ring.choose ((n : ℂ) - t) (n - j) *
-      (Complex.digamma (j - t + 1) - Complex.digamma (n - t + 1))
-    L 0 = A 0 ∧ L 1 = -A 1 + n * A 0 ∧ L 2 = 2 * A 2 - (2 * n - 1) * A 1 + n ^ 2 * A 0 ∧
-      L 3 = -6 * A 3 + 6 * (n - 1) * A 2 - (3 * n ^ 2 - 3 * n + 1) * A 1 + n ^ 3 * A 0
-
 /-- **Odd harmonic central binomial sums via r-Stirling numbers.** For natural numbers $n$ and
 $r$, let $O_m = \sum_{i=1}^{m} 1/(2i-1)$ be the odd harmonic numbers, ${a \brace b}_s$ the
 r-Stirling numbers of the second kind, and $S_r^O(n) = \sum_{k=0}^{n} \binom{2k}{k} 4^{-k} k^r O_k$,
