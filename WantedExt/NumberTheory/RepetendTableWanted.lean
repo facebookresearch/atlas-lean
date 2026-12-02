@@ -31,6 +31,7 @@ public import MathlibExt.NumberTheory.RepetendTable.PrimePowerValuation
 public import MathlibExt.Analysis.Series.InversePowerTail
 public import MathlibExt.NumberTheory.RepetendTableRepetendColumnsNeOfThreePowOfSix
 public import MathlibExt.NumberTheory.RepetendTableSmallBaseConstraint
+public import MathlibExt.NumberTheory.RepetendTable.ShiftedSignBalance
 
 /-!
 # Repetend tables
@@ -94,30 +95,6 @@ public theorem_wanted card_orderOf_eq_totient_classification (L n : ℕ) [NeZero
     (hE : (Finset.univ.filter fun u : (ZMod n)ˣ => orderOf u = L).card = L.totient) (hL : 2 ∣ L) :
     (n = 4 ∧ L = 2) ∨
       ∃ t q : ℕ, (t = 1 ∨ t = 2) ∧ n = t * q ∧ Odd q ∧ IsPrimePow q ∧ L ∣ q.totient
-
-/-- **Sign balance for differences of shifted linear residues.** Let $p$ be prime, $j \ge 1$ and
-$Q = p^j$. Let $g_1, g_2, f_1, f_2$ be natural numbers with $g_1, g_2 < Q$ and $f_1 \le f_2 < Q$
-such that $p$ divides none of $g_1$, $g_2$, $g_2 - g_1$, and let $e_1, e_2$ be reals with
-$0 < e_1 < e_2 < 1$. For natural $z$ put $c_i(z) = ((g_i z + f_i) \bmod Q) + e_i$ and
-$d(z) = c_2(z) - c_1(z)$. Then (a) among $1 \le z \le Q - 1$, the number of $z$ with $d(z) > 0$
-equals the number with $d(z) < 0$; and (b) if $f_1 \equiv 0 \pmod p$ or
-$f_1 \equiv f_2 \pmod p$, the same holds among the $z$ with $1 \le z \le Q - 1$ and $p \nmid z$.
-
-Source: R. J. Booth and D. J. Horton, *Matched Column Sets in Repetend Tables*, INTEGERS 25 (2025),
-Article A26, Theorem 7 (`integers-2025-A26-thm-7`). -/
-public theorem_wanted sign_balance_shifted_linear_residues (p j : ℕ) (hp : p.Prime) (hj : 0 < j)
-    (g₁ g₂ f₁ f₂ : ℕ) (hg₁ : g₁ < p ^ j)
-    (hg₂ : g₂ < p ^ j) (hf : f₁ ≤ f₂) (hf₂ : f₂ < p ^ j) (hcop₁ : ¬ p ∣ g₁)
-    (hcop₂ : ¬ p ∣ g₂) (hcop : ¬ (p : ℤ) ∣ (g₂ : ℤ) - g₁) (e₁ e₂ : ℝ) (he₁ : 0 < e₁)
-    (he : e₁ < e₂) (he₂ : e₂ < 1) :
-    let d : ℕ → ℝ := fun z =>
-      ((((g₂ * z + f₂) % p ^ j : ℕ) : ℝ) + e₂) - ((((g₁ * z + f₁) % p ^ j : ℕ) : ℝ) + e₁)
-    ((Finset.Icc 1 (p ^ j - 1)).filter (fun z => 0 < d z)).card =
-        ((Finset.Icc 1 (p ^ j - 1)).filter (fun z => d z < 0)).card ∧
-      (f₁ % p = 0 ∨ f₁ % p = f₂ % p →
-        ((Finset.Icc 1 (p ^ j - 1)).filter (fun z => ¬ p ∣ z ∧ 0 < d z)).card =
-          ((Finset.Icc 1 (p ^ j - 1)).filter (fun z => ¬ p ∣ z ∧ d z < 0)).card)
-
 
 /-- **Long-division remainders and small bases of prime order.** Let $n$ and $L$ be primes and
 let $b$ be a natural number of multiplicative order $L$ modulo $n$. Suppose $m = 1$, or
