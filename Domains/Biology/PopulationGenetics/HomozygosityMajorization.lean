@@ -457,11 +457,11 @@ private theorem upper_bound_sq_eq {M : ℝ} (hM : 0 < M) (hM1 : M ≤ 1) :
     rw [hceil]; push_cast
     ring
 
-/-- **Majorization bounds on homozygosity given the most frequent allele.** Allele frequencies
-are a sequence $p : \mathbb{N} \to \mathbb{R}$ ($p_i$ is the frequency of the page's allele
-$i + 1$) with $p_i \ge 0$, $p_{i+1} \le p_i$, finitely many nonzero terms and
-$\sum_i p_i = 1$; their largest term is $M = p_0$. A vector with at most $I$ alleles has
-$p_i = 0$ for $i \ge I$. Write $\lfloor x \rfloor$, $\lceil x \rceil$ and
+/-- **Majorization bounds on homozygosity given the most frequent allele.** A frequency vector
+is a sequence $p : \mathbb{N} \to \mathbb{R}$ with $p_i \ge 0$, $p_{i+1} \le p_i$, finitely
+many nonzero terms and $\sum_i p_i = 1$: the allele frequencies at a locus in decreasing order,
+indexed from $0$. Its largest term is $M = p_0$, and it has at most $I$ alleles when $p_i = 0$
+for $i \ge I$. Write $\lfloor x \rfloor$, $\lceil x \rceil$ and
 $\{x\} = x - \lfloor x \rfloor$ for the floor, the ceiling and the fractional part, and
 $F(p) = \sum_i f(p_i)$.
 
@@ -491,15 +491,15 @@ $F(p) = \sum_i f(p_i)$.
    $J(p) = \sum_i p_i^2 \ge (I \cdot M^2 - 2 \cdot M + 1)/(I - 1)$, with equality exactly when
    $p_i = (1 - M)/(I - 1)$ for $1 \le i < I$.
 
-The statement needs neither the continuity of $f$ nor the boundedness of $F$ (the sums are
-finite), and item 1 holds for $M = 1$ as well.
+No continuity of $f$ and no boundedness of $F$ is assumed (the sums are finite), and items 1
+and 2 include $M = 1$.
 
 A. J. Aw and N. A. Rosenberg, *Bounding measures of genetic similarity and diversity using
 majorization*, J. Math. Biol. 77 (2018), 711–737: Theorem 3.2 (items 1 and 2, under the
 further assumptions that $f$ is continuous and nonnegative on $[0, \infty)$, that $F$ is
 bounded and that $M < 1$), Theorem 3.9 (items 3 and 4, for continuous $f$), Corollary 3.5
-(item 5), the identity after Theorem 3.2 giving Theorem 3.1 (item 6), and Theorem 3.8
-(item 7). -/
+(item 5), the identity after Theorem 3.2 that gives Theorem 3.1 (item 6), and Theorem 3.8
+(item 7, for $M < 1$). -/
 theorem majorization_bounds_of_most_frequent_allele :
     (∀ f : ℝ → ℝ, ConvexOn ℝ (Set.Ici 0) f → f 0 = 0 → (∀ x ∈ Set.Icc (0 : ℝ) 1, 0 ≤ f x) →
       ∀ p : ℕ → ℝ, (∀ i, 0 ≤ p i) → Antitone p → (Function.support p).Finite →

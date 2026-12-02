@@ -194,12 +194,12 @@ that $\sum_{i \in s} x_i = q \cdot M + r$ for a natural number $q$ and a real
 $r \in [0, M]$. Then
 $$\sum_{i \in s} f(x_i) \le q \cdot f(M) + f(r).$$
 The right side is the sum of the values of $f$ at the entries of the greedy vector
-$(M, \dots, M, r)$, with $q$ entries $M$, which majorizes $x$ when both are padded with zeros
-to a common length.
+$(M, \dots, M, r)$, with $q$ entries $M$.
 
 A. J. Aw and N. A. Rosenberg, *Bounding measures of genetic similarity and diversity using
-majorization*, J. Math. Biol. 77 (2018), 711–737, Theorems 3.2(ii) and 3.9, prove the case
-$\sum_{i \in s} x_i = 1$ with $M$ the largest $x_i$ (where $q = \lfloor 1/M \rfloor$). -/
+majorization*, J. Math. Biol. 77 (2018), 711–737, Theorems 3.2(ii) and 3.9, prove the case of
+a continuous $f$ that is nonnegative on $[0, 1]$, $\sum_{i \in s} x_i = 1$ and $M$ the largest
+$x_i$, where $q = \lfloor 1/M \rfloor$ and $r = 1 - q \cdot M$. -/
 theorem ConvexOn.sum_le_mul_add_of_sum_eq {f : ℝ → ℝ} {M r : ℝ} {q : ℕ}
     (hf : ConvexOn ℝ (Set.Icc 0 M) f) (hf0 : f 0 = 0) {s : Finset ι} {x : ι → ℝ}
     (hx : ∀ i ∈ s, x i ∈ Set.Icc 0 M) (hr : r ∈ Set.Icc 0 M)
@@ -245,8 +245,9 @@ sum, these conditions say that the nonzero $x_i$ are the nonzero entries of the 
 $(M, \dots, M, r)$, with $q$ entries $M$, in some order.
 
 A. J. Aw and N. A. Rosenberg, *Bounding measures of genetic similarity and diversity using
-majorization*, J. Math. Biol. 77 (2018), 711–737, Theorem 3.2, state the uniqueness of the
-equality case for vectors that sum to $1$ and are ordered decreasingly with first entry $M$. -/
+majorization*, J. Math. Biol. 77 (2018), 711–737, Theorem 3.2, show for a continuous $f$ that
+is nonnegative on $[0, \infty)$ that among the decreasingly ordered vectors that sum to $1$,
+with first entry $M \in (0, 1)$, only the greedy vector attains the bound. -/
 theorem StrictConvexOn.sum_eq_mul_add_iff_of_sum_eq {f : ℝ → ℝ} {M r : ℝ} {q : ℕ}
     (hf : StrictConvexOn ℝ (Set.Icc 0 M) f) (hf0 : f 0 = 0) {s : Finset ι} {x : ι → ℝ}
     (hx : ∀ i ∈ s, x i ∈ Set.Icc 0 M) (hr : r ∈ Set.Ico 0 M)
