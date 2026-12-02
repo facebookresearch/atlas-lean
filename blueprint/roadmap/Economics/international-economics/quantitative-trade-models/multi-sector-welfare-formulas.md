@@ -1,6 +1,7 @@
 # Welfare formulas with multiple sectors
 
 Extend a [quantitative trade model](quantitative-trade-model.md) to sectors $s = 1, \dots, S$.
+
 - **Preferences.** The representative agent of country $j$ has Cobb–Douglas upper-tier shares $\eta_s \ge 0$ with $\sum_s\eta_s = 1$ (the source's sectoral shares $\eta^s_j$ of country $j$; this page takes them common across countries, a labelled narrowing), and Dixit–Stiglitz lower tiers with elasticities $\sigma_s > 1$, so $P_j = \prod_s(P^s_j)^{\eta_s}$.
 - **Sectors.** Technology and market structure are as in the model, sector by sector, with sectoral trade costs $\tau^s_{ij}$ and labor $L^s_j$ employed in sector $s$ ($\sum_sL^s_j = L_j$).
 - **Shares and restrictions.** $\lambda^s_{ij}$ is the share of $j$'s spending on sector $s$ that goes to $i$. The import demand system of each sector satisfies R3 with trade elasticity $\varepsilon_s < 0$ ("sectoral R3").
@@ -24,7 +25,11 @@ Extend a [quantitative trade model](quantitative-trade-model.md) to sectors $s =
 
 (2) Sectoral R1 and free entry give $w_jL^s_j = R^s_j$. Then R2 gives $N^s_j = \zeta_sL^s_j/f^s_j$, so $d\ln N^s_j = d\ln L^s_j$. Sectoral expenditure $\eta_sY_j$ is constant, so the proofs of parts 2–3 of the local identity apply to sector $s$ and give $d\ln P^s_j = \varepsilon_s^{-1}(-d\ln\lambda^s_{jj} + d\ln L^s_j)$.
 
-In case (1) let $u = \ln W_j - \sum_s(\eta_s/\varepsilon_s)\ln\lambda^s_{jj}$, and in case (2) let $u = \ln W_j - \sum_s(\eta_s/\varepsilon_s)(\ln\lambda^s_{jj} - \ln L^s_j)$. Then $u$ is continuous on $[0, 1]$ with zero derivative on $(0, 1)$. By the mean value theorem, $u(1) = u(0)$; exponentiate.
+In case (1) let $u = \ln W_j - \sum_s(\eta_s/\varepsilon_s)\ln\lambda^s_{jj}$, and in case (2) let
+
+$$u = \ln W_j - \sum_s(\eta_s/\varepsilon_s)(\ln\lambda^s_{jj} - \ln L^s_j).$$
+
+Then $u$ is continuous on $[0, 1]$ with zero derivative on $(0, 1)$. By the mean value theorem, $u(1) = u(0)$; exponentiate.
 
 ## Depends on
 

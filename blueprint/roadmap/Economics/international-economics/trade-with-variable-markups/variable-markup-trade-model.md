@@ -7,6 +7,7 @@ There are countries $i = 1, \dots, n$ with populations $L_i$ and wages $w_i$, on
     $$\int_\Omega \bigl[H(p_\omega/P)\bigr]^{\beta} \bigl[p_\omega Q D(p_\omega/P)\bigr]^{1-\beta} d\omega = y^{1-\beta}, \qquad Q^{1-\beta} \Bigl[\int_\Omega p_\omega Q D(p_\omega/P) \, d\omega\Bigr]^{\beta} = y^{\beta},$$
 
     with $\beta \in \{0, 1\}$ and $H$ strictly increasing and strictly concave. ($\beta = 0$ covers additively separable utility, $\beta = 1$ QMOR expenditure functions and Kimball preferences.)
+
 - **A1 (choke price).** $D(x) = 0$ for all $x \ge 1$ (the choke price normalized to $1$, so that $P$ is the choke price).
 - **Firms.** Monopolistic competition with either restricted entry (an exogenous measure $\bar N_i$ of firms in country $i$) or free entry (firms hire $F_i > 0$ units of labor to enter, and aggregate profits net of entry costs $w_i F_i$ are zero). A firm of country $i$ with productivity $z$ delivers a unit to country $j$ at constant cost $w_i \tau_{ij}/z$, with iceberg costs $\tau_{ij} \ge 1$ and $\tau_{ii} = 1$; there are no fixed costs of market access, markets are segmented and parallel trade is prohibited, so each firm charges its monopoly price in each market.
 - **A2 (Pareto).** Productivities are drawn independently across firms from $G_i(z) = 1 - (b_i/z)^{\theta}$ for $z \ge b_i$, with a common $\theta > 0$.

@@ -1,6 +1,7 @@
 # Welfare formula with tradable intermediate goods under perfect competition
 
 Modify a [quantitative trade model](quantitative-trade-model.md) under perfect competition so that all goods are aggregated, by the same Dixit–Stiglitz aggregator as final consumption, into an intermediate good whose price in country $i$ is $P_i$.
+
 - **Costs.** Marginal costs are $c_{ij}(\omega) = \tau_{ij}w_i^{\beta}P_i^{1-\beta}\alpha_{ij}(\omega)\bar t^{1/(1-\sigma)}$, with $\beta \in (0, 1]$.
 - **Shares and restrictions.** $\lambda_{ij}$ is the share of $j$'s total spending on goods (final and intermediate) that goes to $i$, and $W_j = w_jL_j/P_j$ is real income. The import demand system, now a map from $(w, P, N, \tau)$, satisfies R3 with trade elasticity $\varepsilon < 0$.
 - *Labeled hypotheses.*
@@ -10,11 +11,16 @@ Modify a [quantitative trade model](quantitative-trade-model.md) under perfect c
 **Theorem.** $\hat W_j = \hat\lambda_{jj}^{1/(\varepsilon\beta)}$.
 
 **Proof.** Write $p = \ln P_j$, $\ell_i = \ln\lambda_{ij}$ and $x_i = \ln c_{ij}$.
+
 - By Shephard's lemma and the chain rule, $dp = \sum_i\lambda_{ij}\,dx_i$.
 - The ratio $\lambda_{ij}/\lambda_{jj}$ depends on $(w, P, \tau)$ only through $c_{\cdot j}$, and $\partial x_k/\partial\ln\tau_{i'j} = \delta_{ki'}$. So R3 gives $d\ell_i - d\ell_j = \varepsilon(dx_i - dx_j)$ for every $i$.
 - Since $w_j = 1$ and $\tau_{jj}$ is constant, $dx_j = (1 - \beta)\,dp$.
 
-Hence $dp = \sum_i\lambda_{ij}\bigl[\varepsilon^{-1}(d\ell_i - d\ell_j) + dx_j\bigr] = -\varepsilon^{-1}d\ell_j + (1 - \beta)\,dp$, using $\sum_i\lambda_{ij}\,d\ell_i = 0$. So $dp = -d\ell_j/(\varepsilon\beta)$. Since $w_jL_j = L_j$ is constant, $d\ln W_j = -dp = d\ln\lambda_{jj}/(\varepsilon\beta)$. Apply [integrating the local welfare formula](integrating-the-local-welfare-formula.md) with $\varepsilon\beta$ in place of $\varepsilon$.
+Hence
+
+$$dp = \sum_i\lambda_{ij}\bigl[\varepsilon^{-1}(d\ell_i - d\ell_j) + dx_j\bigr] = -\varepsilon^{-1}d\ell_j + (1 - \beta)\,dp,$$
+
+using $\sum_i\lambda_{ij}\,d\ell_i = 0$. So $dp = -d\ell_j/(\varepsilon\beta)$. Since $w_jL_j = L_j$ is constant, $d\ln W_j = -dp = d\ln\lambda_{jj}/(\varepsilon\beta)$. Apply [integrating the local welfare formula](integrating-the-local-welfare-formula.md) with $\varepsilon\beta$ in place of $\varepsilon$.
 
 ## Depends on
 

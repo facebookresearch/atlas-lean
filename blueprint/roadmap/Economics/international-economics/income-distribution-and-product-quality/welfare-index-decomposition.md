@@ -18,7 +18,11 @@ the index with which, in the source, the average welfare of consumers with incom
 
 **Proof.** (1) $\ln v = \ln\sum_q e^{\theta_q\ln m_q}\phi_q$, so $d\ln v/ds = \sum_q\theta_q\dot m_q\,m_q^{\theta_q}\phi_q/v$.
 
-(2) Since $r_H + r_L = 1$, $\dot m_H = S + r_L(\dot m_H - \dot m_L)$ and $\dot m_L = S - r_H(\dot m_H - \dot m_L)$. Substituting in (1) gives the coefficient $\theta_H\rho_H + \theta_L\rho_L$ for $S$ and $\theta_H\rho_Hr_L - \theta_L\rho_Lr_H = r_Hr_L(\theta_H\rho_H/r_H - \theta_L\rho_L/r_L)$ for $\dot m_H - \dot m_L$.
+(2) Since $r_H + r_L = 1$, $\dot m_H = S + r_L(\dot m_H - \dot m_L)$ and $\dot m_L = S - r_H(\dot m_H - \dot m_L)$. Substituting in (1) gives the coefficient $\theta_H\rho_H + \theta_L\rho_L$ for $S$ and
+
+$$\theta_H\rho_Hr_L - \theta_L\rho_Lr_H = r_Hr_L(\theta_H\rho_H/r_H - \theta_L\rho_L/r_L)$$
+
+for $\dot m_H - \dot m_L$.
 
 (3) Differentiating $n_Lx_L + n_Hx_H = N$ and dividing by $N$ gives $r_L\dot n_L + r_H\dot n_H = \dot N$; the $r_q$ are positive and sum to $1$.
 

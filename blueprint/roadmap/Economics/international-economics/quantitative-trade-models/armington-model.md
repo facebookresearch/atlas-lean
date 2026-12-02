@@ -9,6 +9,7 @@ The *Armington model* is a world economy with countries $i = 1, \dots, n$. Each 
     $$P_j = \Bigl[\sum_{i=1}^n (w_i\tau_{ij})^{1-\sigma}\Bigr]^{1/(1-\sigma)}, \qquad X_{ij} = \Bigl(\frac{w_i\tau_{ij}}{P_j}\Bigr)^{1-\sigma}Y_j, \tag{2, 3}$$
 
     where $Y_j = \sum_iX_{ij}$ is $j$'s total expenditure.
+
 - **Trade balance.** Trade is balanced, $Y_j = w_jL_j$.
 - **Shares and real income.** $\lambda_{ij} = X_{ij}/Y_j$ is the share of $j$'s expenditure on goods from $i$, and $W_j = Y_j/P_j$ is $j$'s real income.
 - **States.** A *state* of the model is a family $(w_i, L_i, \tau_{ij}, Y_j, P_j, X_{ij})$ with these properties.

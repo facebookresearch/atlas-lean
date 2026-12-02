@@ -9,6 +9,7 @@ $$0.0072 < 1 - 0.93^{1/10} < 0.0073, \qquad 0.0144 < 1 - 0.93^{1/5} < 0.0145,$$
 so the gains lie between about $0.72$ and $1.44$ percent.
 
 **Verification.** With $u = -1/\varepsilon \in [1/10, 1/5]$, $0.93^u$ is decreasing in $u$ since $0.93 < 1$, and $u$ is increasing in $\varepsilon$; so $1 - 0.93^u$ is increasing in $u$, hence in $\varepsilon$. The bounds are equivalent to the following inequalities between rational numbers, checked by exact arithmetic:
+
 - $0.9927^{10} < 0.93 < 0.9928^{10}$;
 - $0.9855^{5} < 0.93 < 0.9856^{5}$.
 

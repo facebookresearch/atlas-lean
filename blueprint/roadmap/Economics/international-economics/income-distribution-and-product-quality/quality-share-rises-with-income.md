@@ -13,13 +13,26 @@ be the average quality bought by consumers with income $y$.
     $$\frac{1}{\rho_j(y)}\frac{d\rho_j(y)}{dy} = \frac{1}{\rho_q(y)}\frac{d\rho_q(y)}{dy} = q - q_a(y).$$
 
     So $\rho_j$ is increasing at $y$ (positive derivative) if and only if $q > q_a(y)$.
+
 2. If $Q = \{L, H\}$ with $L < H$, then $\rho_H$ is strictly increasing and $\rho_L$ is strictly decreasing on $\mathbb R$.
 
-**Proof.** (1) For each $\omega \in Q$, $\bigl[\sum_{j \in J_\omega}e^{(y - p_j)\omega/\theta_\omega}\bigr]^{\theta_\omega} = e^{\omega y}A_\omega$ with $A_\omega = \bigl[\sum_{j \in J_\omega}e^{-p_j\omega/\theta_\omega}\bigr]^{\theta_\omega} > 0$, which does not depend on $y$. Hence
+**Proof.** (1) For each $\omega \in Q$,
+
+$$\bigl[\sum_{j \in J_\omega}e^{(y - p_j)\omega/\theta_\omega}\bigr]^{\theta_\omega} = e^{\omega y}A_\omega$$
+
+with
+
+$$A_\omega = \bigl[\sum_{j \in J_\omega}e^{-p_j\omega/\theta_\omega}\bigr]^{\theta_\omega} > 0,$$
+
+which does not depend on $y$. Hence
 
 $$\rho_q(y) = \frac{A_qe^{qy}}{\sum_{\omega \in Q}A_\omega e^{\omega y}}, \qquad \ln\rho_q(y) = \ln A_q + qy - \ln\sum_{\omega \in Q}A_\omega e^{\omega y},$$
 
-which is differentiable with derivative $q - \sum_\omega\omega A_\omega e^{\omega y}/\sum_{\omega'}A_{\omega'}e^{\omega'y} = q - q_a(y)$. Since $\rho_{j|q}$ does not depend on $y$, $\rho_j$ has the same logarithmic derivative. As $\rho_j(y) > 0$, the sign of $\rho_j'(y)$ is the sign of $q - q_a(y)$.
+which is differentiable with derivative
+
+$$q - \sum_\omega\omega A_\omega e^{\omega y}/\sum_{\omega'}A_{\omega'}e^{\omega'y} = q - q_a(y).$$
+
+Since $\rho_{j|q}$ does not depend on $y$, $\rho_j$ has the same logarithmic derivative. As $\rho_j(y) > 0$, the sign of $\rho_j'(y)$ is the sign of $q - q_a(y)$.
 
 (2) With two qualities, $\rho_L(y), \rho_H(y) > 0$ and $\rho_L + \rho_H = 1$, so $q_a(y) = L\rho_L(y) + H\rho_H(y)$ lies strictly between $L$ and $H$. By (1), $\rho_H'(y) = \rho_H(y)(H - q_a(y)) > 0$ for every $y$, so $\rho_H$ is strictly increasing (a function with positive derivative on an interval is strictly increasing), and $\rho_L = 1 - \rho_H$ is strictly decreasing.
 

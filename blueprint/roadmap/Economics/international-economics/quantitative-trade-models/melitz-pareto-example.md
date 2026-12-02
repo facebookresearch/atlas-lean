@@ -8,6 +8,7 @@ The *Melitz–Pareto example* is a world economy with countries $i = 1, \dots, n
     $$\alpha^*_{ij} = \frac{(\sigma - 1)P_j}{\sigma c_{ij}}\Bigl(\frac{Y_j}{\sigma\xi_{ij}h_{ij}}\Bigr)^{1/(\sigma-1)} \tag{19}$$
 
     solves $r_{ij}(\alpha^*_{ij})/\sigma = \xi_{ij}h_{ij}$.
+
 - **Entry.** $N_i > 0$ firms enter in $i$, each hiring $f_i > 0$ units of labor.
 - **Aggregates.** With $a_{ij} = \min(\alpha^*_{ij}, \bar\alpha_i)$, imports, the price index, fixed-cost payments and profits are
 
@@ -16,6 +17,7 @@ The *Melitz–Pareto example* is a world economy with countries $i = 1, \dots, n
     $$\Phi_{ij} = N_i\,\xi_{ij}h_{ij}\int_0^{a_{ij}}g_i, \qquad \Pi_i = \sum_j\Bigl(\frac{X_{ij}}{\sigma} - \Phi_{ij}\Bigr),$$
 
     and $Y_j = \sum_iX_{ij}$, $R_i = \sum_jX_{ij}$.
+
 - **Equilibrium conditions.** Free entry $\Pi_i = w_iN_if_i$. Labor-market clearing
 
     $$w_iL_i = w_iN_if_i + \frac{\sigma - 1}{\sigma}R_i + \mu\sum_j\Phi_{ij} + (1 - \mu)\sum_k\Phi_{ki}.$$

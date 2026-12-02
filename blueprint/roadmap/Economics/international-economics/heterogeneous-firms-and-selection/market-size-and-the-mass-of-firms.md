@@ -10,6 +10,7 @@ In the [industry equilibrium with heterogeneous firms](melitz-industry-model.md)
     $$M = \frac{R}{\bar r} = \frac{L}{\sigma\bigl[f_E/(1 - G(\varphi^*)) + f\bigr]},$$
 
     and $M_E = M/(1 - G(\varphi^*))$: a larger market (larger $L = X/w$) raises the masses of active firms and of entrants in proportion and leaves the cutoff and the distributions of firm prices, sizes and profits unchanged.
+
 3. With average productivity $\tilde\varphi$ defined by $\tilde\varphi^{\sigma-1} = \int_{\varphi^*}^\infty \varphi^{\sigma - 1} dG(\varphi)/(1 - G(\varphi^*))$, the CES quantity and price indices equal $M^{\sigma/(\sigma-1)} q(\tilde\varphi)$ and $M^{1/(1-\sigma)} p(\tilde\varphi)$: those of $M$ identical firms of productivity $\tilde\varphi$.
 
 **Proof (following the chapter).** Free entry and $\pi(\varphi) = 0$ for $\varphi < \varphi^*$ give $\int_{\varphi^*}^\infty \pi \, dG = w f_E$, so active firms earn on average $\bar\pi = w f_E/(1 - G(\varphi^*))$; each active firm has $\pi(\varphi) = r(\varphi)/\sigma - wf$, so $\bar r = \sigma(\bar\pi + wf)$. Aggregate profit is $\Pi = M\bar\pi = [1 - G(\varphi^*)]M_E\bar\pi = wM_E f_E$, and factor-market clearing $L = (R - \Pi)/w + M_E f_E$ gives $R = wL$; then $M = R/\bar r$. For part 3, $p(\varphi)^{1-\sigma}$ is proportional to $\varphi^{\sigma-1}$, so
