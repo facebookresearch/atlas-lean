@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/SquareGridInverseQuarterTurn.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b32475232950473d02f085ca427ad9fd58049fd8ca868ac99b317f811e27fb05", "rationale": "Move the inverse quarter-turn and prove its even square-grid fixed-tiling formula, preserving both names and statements."}
+  ]
+}
