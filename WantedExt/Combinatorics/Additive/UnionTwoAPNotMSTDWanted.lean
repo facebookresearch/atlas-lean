@@ -23,6 +23,7 @@ public import MathlibExt.Combinatorics.Additive.UnionTwoAPNotMSTDNotIsMSTDSetInt
 public import MathlibExt.Combinatorics.Additive.UnionTwoAPNotMSTDIrrationalAvoidingNaturals
 public import MathlibExt.Combinatorics.Additive.UnionTwoAPNotMSTDOverlapDenNeTwo
 public import MathlibExt.Combinatorics.Additive.UnionTwoAPNotMSTDOverlapHalfOddDen
+public import MathlibExt.Combinatorics.Additive.UnionTwoAPNotMSTDOverlapCoprimeDen
 
 /-!
 # The union of two arithmetic progressions is not an MSTD set
@@ -47,21 +48,6 @@ namespace MetaMathlibExt
 open Pointwise
 
 @[expose] public section
-
-/-- **The union of two separated arithmetic progressions is not an MSTD set.** For real numbers
-$x, d$ and a natural number $m$, write $J(x, m, d) = \{x + i d : i = 0, 1, \ldots, m\}$. Let
-$a, b, d_1, d_2$ be real numbers with $d_1 > 0$ and $d_2 > 0$, and let $m_1, m_2$ be natural
-numbers with $a + m_1 d_1 < b$, so that the largest element of $J(a, m_1, d_1)$ is less than the
-smallest element of $J(b, m_2, d_2)$. Then $J(a, m_1, d_1) \cup J(b, m_2, d_2)$ is not an MSTD
-set.
-
-Source: Manish Kumar, Mohan, and Ram Krishna Pandey, *The Union of Two Arithmetic Progressions
-with Different Common Differences Is Not an MSTD Set*, INTEGERS 26 (2026), Article A58, Theorem 1
-(`integers-2026-A58-thm-1`). -/
-public theorem_wanted not_isMSTDSet_union_two_ap (a b d₁ d₂ : ℝ) (m₁ m₂ : ℕ) (hd₁ : 0 < d₁)
-    (hd₂ : 0 < d₂)
-    (hlt : a + m₁ * d₁ < b) :
-    ¬ IsMSTDSet (realAPSet a m₁ d₁ ∪ realAPSet b m₂ d₂)
 
 /-- **An interval and a later rational-step progression with no integer term are not MSTD.** Let
 $n \ge 3$ and $m$ be natural numbers, let $x > n - 1$ be a real number that is not a natural
@@ -131,30 +117,6 @@ public theorem_wanted not_isMSTDSet_intervalAP_nat_of_le_sub_one (n m d x : ℕ)
     (hx : x ≤ n - 1) :
     ¬ IsMSTDSet (realIntervalSet n ∪ realAPSet (x : ℝ) m (d : ℝ))
 
-
-/-- **An interval and an overlapping progression with incompatible start and step are not MSTD.**
-Let $n \ge 3$ and $m \ge 2$ be natural numbers, and let $x$ and $d$ be real numbers with
-$0 < x < n - 1$. Write $I_n = \{0, 1, \dots, n - 1\}$ and
-$J(x, m, d) = \{x + id : i = 0, 1, \dots, m\}$. Suppose that one of the following holds:
-(i) $x$ is irrational, and $d$ is rational but not a positive integer; (ii) $x$ is rational but
-not a natural number, and $d$ is irrational; (iii) there are natural numbers
-$s_1, s_2, p_1, p_2, q_1, q_2$ with $p_1 > 0$, $p_2 > 0$,
-$\gcd(p_1, q_1) = \gcd(p_2, q_2) = \gcd(q_1, q_2) = 1$ and $q_1 \ge 3$ such that
-$x = s_1 + p_1/q_1$ and $d = s_2 + p_2/q_2$, and $d$ is not a natural number. Then
-$I_n \cup J(x, m, d)$ is not an MSTD set. Here the natural numbers include $0$.
-
-Source: Manish Kumar, Mohan, and Ram Krishna Pandey, *The Union of Two Arithmetic Progressions
-with Different Common Differences Is Not an MSTD Set*, INTEGERS 26 (2026), Article A58, Lemma 19
-(`integers-2026-A58-lem-19`). -/
-public theorem_wanted not_isMSTDSet_intervalAP_overlap_of_coprime_den (n m : ℕ) (x d : ℝ)
-    (hn : 3 ≤ n) (hm : 2 ≤ m) (hx₀ : 0 < x)
-    (hx₁ : x < (n : ℝ) - 1)
-    (hcase : (Irrational x ∧ d ∈ Set.range ((↑) : ℚ → ℝ) ∧ ∀ k : ℕ, 0 < k → d ≠ k) ∨
-      (x ∈ Set.range ((↑) : ℚ → ℝ) ∧ x ∉ Set.range ((↑) : ℕ → ℝ) ∧ Irrational d) ∨
-      (∃ s₁ s₂ p₁ p₂ q₁ q₂ : ℕ, 0 < p₁ ∧ 0 < p₂ ∧ Nat.Coprime p₁ q₁ ∧ Nat.Coprime p₂ q₂ ∧
-        Nat.Coprime q₁ q₂ ∧ 3 ≤ q₁ ∧ x = s₁ + (p₁ : ℝ) / q₁ ∧ d = s₂ + (p₂ : ℝ) / q₂ ∧
-        d ∉ Set.range ((↑) : ℕ → ℝ))) :
-    ¬ IsMSTDSet (realIntervalSet n ∪ realAPSet x m d)
 
 /-- **An interval and an overlapping progression whose denominators share a factor are not MSTD.**
 Let $n \ge 3$ and $m \ge 2$ be natural numbers, and let $s_1, s_2, p_1, p_2, q_1, q_2$ be natural

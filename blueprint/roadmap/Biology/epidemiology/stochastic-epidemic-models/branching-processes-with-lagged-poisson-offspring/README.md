@@ -4,3 +4,4 @@ When each case generates new cases with a delay of $l = 1,\dots,d$ time steps, w
 
 - [Growth rate and extinction probability of a lagged Poisson branching epidemic](growth-rate-and-extinction-of-a-lagged-poisson-branching-epidemic.md)
 - [Borel–Tanner outbreak size and extinction-time recursion of a lagged Poisson branching epidemic](outbreak-size-and-extinction-time-of-a-lagged-poisson-branching-epidemic.md)
+- [Virus epidemics with host dormancy](virus-epidemics-with-host-dormancy/README.md)

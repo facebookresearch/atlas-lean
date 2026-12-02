@@ -1,3 +1,5 @@
 # Interior points of a bend path
 
-The points of the path on the grid refined by a factor of $2$, other than its doubled endpoints.
+For a triple `P = (a, c, b)` of points of `ℕ × ℕ`, with `double` doubling both coordinates:
+the points of `ℕ × ℕ` lying between `double a` and `double c` in both coordinates, or between
+`double c` and `double b` in both coordinates, other than `double a` and `double b`.

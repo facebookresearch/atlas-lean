@@ -128,14 +128,16 @@ theorem measurePreserving_bootstrap_coord (x : ℕ → α) (n k : ℕ) :
     (measurePreserving_eval_infinitePi
       (fun n : ℕ => Measure.infinitePi fun _ : ℕ => empiricalLaw x (max n 1)) n)
 
-/-- Integrating against the empirical law averages the observed values. -/
+/-- If singletons are measurable, integrating against the empirical law averages the observed
+values. -/
 lemma integral_empiricalLaw [MeasurableSingletonClass α] (x : ℕ → α) (n : ℕ) (g : α → ℝ) :
     ∫ y, g y ∂(empiricalLaw x n) = (n : ℝ)⁻¹ * ∑ i ∈ Finset.range n, g (x i) := by
   rw [empiricalLaw_eq, integral_smul_measure,
     integral_finsetSum_measure (fun i _ => integrable_dirac enorm_lt_top)]
   simp [integral_dirac, ENNReal.toReal_inv]
 
-/-- Every real function is integrable for the finitely supported empirical law. -/
+/-- If singletons are measurable, every real function is integrable for the finitely supported
+empirical law. -/
 lemma integrable_empiricalLaw [MeasurableSingletonClass α] (x : ℕ → α) (n : ℕ) (g : α → ℝ) :
     Integrable g (empiricalLaw x n) := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
@@ -417,7 +419,11 @@ theorem tendstoInMeasure_sum_bootstrapRow_zero (x : ℕ → ℝ)
   rw [hmean n, hvariance n] at h
   simpa [Real.dist_eq] using h
 
-/-- The canonical bootstrap row CLT with explicit variance and Lindeberg hypotheses. -/
+/-- The canonical bootstrap row CLT with explicit variance and Lindeberg hypotheses: for `s > 0`,
+if `∑ k ∈ range n, ∫ (bootstrapRow x n k ω)² ∂bootstrapMeasure x` tends to `s ^ 2` and the
+array `bootstrapRow x` satisfies the triangular Lindeberg condition under `bootstrapMeasure x`,
+then for every bounded continuous `f`, the integral of `f` against the law of the row sum
+`∑ k ∈ range n, bootstrapRow x n k` tends to its integral against `N(0, s ^ 2)`. -/
 theorem tendsto_integral_map_sum_bootstrapRow_of_lindeberg (x : ℕ → ℝ) {s : ℝ} (hs : 0 < s)
     (hvar : Tendsto (fun n => ∑ k ∈ Finset.range n,
       ∫ ω, (bootstrapRow x n k ω) ^ 2 ∂bootstrapMeasure x) atTop (𝓝 (s ^ 2)))
@@ -430,7 +436,11 @@ theorem tendsto_integral_map_sum_bootstrapRow_of_lindeberg (x : ℕ → ℝ) {s 
     (fun n k _ => measurable_bootstrapRow x n k) (fun _ _ hk => integral_bootstrapRow x hk)
     (fun n k _ => integrable_bootstrapRow_sq x n k) s hs hvar hLind
 
-/-- The canonical bootstrap row CLT, including a zero limiting variance. -/
+/-- The canonical bootstrap row CLT, including a zero limiting variance: if
+`∑ k ∈ range n, ∫ (bootstrapRow x n k ω)² ∂bootstrapMeasure x` tends to `v` and the array
+`bootstrapRow x` satisfies the triangular Lindeberg condition under `bootstrapMeasure x`, then
+the row sum `∑ k ∈ range n, bootstrapRow x n k` converges in distribution to `N(0, v)` (the
+point mass at `0` when `v = 0`). -/
 theorem tendstoInDistribution_sum_bootstrapRow (x : ℕ → ℝ) {v : ℝ≥0}
     (hvar : Tendsto (fun n => ∑ k ∈ range n,
       ∫ ω, (bootstrapRow x n k ω) ^ 2 ∂bootstrapMeasure x) atTop (𝓝 (v : ℝ)))
