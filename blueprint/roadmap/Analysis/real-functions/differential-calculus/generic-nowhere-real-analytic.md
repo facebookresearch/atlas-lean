@@ -35,10 +35,12 @@ By Baire's theorem the intersection $G$ of the complements of these countably ma
 
 ## Proof depends on
 
+- [Uniform limits of continuous functions are continuous](../../../Topology/uniform-spaces/uniform-limit-theorem.md)
 - [Integral of a derivative on an ordered interval](../integration/integral-of-a-derivative-on-an-ordered-interval.md)
 - [Derivative of an interval integral at the upper endpoint](../integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md)
 - [Baire category theorem](../../../Topology/general-topology/baire-category-theorem.md)
 
 ## Sources
 
+- D. Morgenstern, [“Unendlich oft differenzierbare nicht-analytische Funktionen”](https://doi.org/10.1002/mana.19540120106), *Mathematische Nachrichten* 12 (1954), p. 74. The category result concerns smooth functions on a finite closed interval.
 - Frédéric Paulin, *Topologie, analyse et calcul différentiel*, preliminary ENS course notes, 2008–2009, [§5.7, Théorème 5.50 and its proof, pp. 176–177](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_analyseI.pdf#page=176). The numbered statement is existence on the real line; the proof gives the stronger interval category result, which Paulin calls Morgenstern's theorem.

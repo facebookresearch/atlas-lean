@@ -2,7 +2,7 @@
 
 Derivatives of real functions of one real variable: mean-value and second-derivative tests, Taylor polynomials and remainders, Borel's lemma, interchange of limits and derivatives, monotone and C^n gluing results; not nowhere-differentiable constructions (see continuity subfield).
 
-Borel's lemma prescribes the derivatives at a single point. The next result uses Baire category to show that a typical smooth function agrees with its Taylor series on no neighbourhood.
+Borel's lemma prescribes the derivatives at a single point. In contrast, [the generic nowhere real analyticity theorem](generic-nowhere-real-analytic.md) uses Baire category to describe a residual set of smooth functions on the closed interval.
 
 - [Functions with zero fourth derivative on an interval](functions-with-zero-fourth-derivative-on-an-inte/README.md)
 - [Interchange of limits and derivatives](interchange-of-limits-and-derivatives/README.md)
