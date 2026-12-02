@@ -55,6 +55,7 @@ public import MathlibExt.Combinatorics.Enumerative.RepeatingDecimalRatio
 public import MathlibExt.Combinatorics.Enumerative.TriangularNearSquareBeattySqrtTwo
 public import MathlibExt.Combinatorics.Enumerative.TenOeisConjecturesBalaBinomialSumOddImpModFour
 public import MathlibExt.NumberTheory.Digits.DecimalDigitInsertion
+public import MathlibExt.Combinatorics.Enumerative.TwoFanIntersections
 
 namespace MetaMathlibExt
 
@@ -155,30 +156,6 @@ public theorem_wanted cevian_max_regions_intersection_count (A B C : ℝ × ℝ)
     ∀ c : Fin n → Set (ℝ × ℝ), (∀ i, IsCevian (c i)) →
       Nat.card (ConnectedComponents ↥(interior T \ ⋃ i, c i)) = ⌈((n + 1) * (n + 2) : ℚ) / 3⌉₊ →
         {X | X ∈ interior T ∧ ∃ i j, i ≠ j ∧ X ∈ c i ∧ X ∈ c j}.ncard = n ^ 2 / 3
-
-/-- **Intersection points of two fans of rays.** Let $m, n \ge 1$, $P = (-1, 0)$ and
-$Q = (1, 0)$. From $P$ draw the $m$ closed rays at angles $\pi - 2\pi s/m$ for $0 \le s < m$, and
-from $Q$ the $n$ closed rays at angles $2\pi t/n$ for $0 \le t < n$. Let
-$h = \lfloor (m - 1)/2 \rfloor$. Then the number of points that are $P$, $Q$, or a point off the
-$x$-axis lying on a ray from $P$ and on a ray from $Q$ is
-$2 \sum_{s=1}^{h} \lceil ns/m - 1/2 \rceil + 2$ for odd $n$ and
-$2 \sum_{s=1}^{h} \lceil ns/m \rceil - 2h + 2$ for even $n$.
-
-Off the $x$-axis these are exactly the points where two rays meet; on the axis, rays meet only at
-$P$, $Q$ or along overlapping segments, which the paper does not count.
-
-Source: Sela Fried, *Proofs of Ten Conjectures From the OEIS*, Journal of Integer Sequences 29
-(2026), Article 26.1.8, Theorem 16 (`jis-2026-26.1.8-thm-16`). -/
-public theorem_wanted two_fan_ray_intersection_count (m n : ℕ) (hm : 1 ≤ m) (hn : 1 ≤ n) :
-    let rayP : ℕ → Set (ℝ × ℝ) := fun s => {X | ∃ r : ℝ, 0 ≤ r ∧
-      X = (-1 + r * Real.cos (Real.pi - 2 * Real.pi * s / m), r * Real.sin (Real.pi - 2 * Real.pi * s / m))}
-    let rayQ : ℕ → Set (ℝ × ℝ) := fun t => {X | ∃ r : ℝ, 0 ≤ r ∧
-      X = (1 + r * Real.cos (2 * Real.pi * t / n), r * Real.sin (2 * Real.pi * t / n))}
-    let pts : Set (ℝ × ℝ) := {(-1, 0), (1, 0)} ∪
-      {X | X.2 ≠ 0 ∧ ∃ s < m, ∃ t < n, X ∈ rayP s ∧ X ∈ rayQ t}
-    (pts.ncard : ℤ) =
-      if Odd n then 2 * ∑ s ∈ Finset.Icc 1 ((m - 1) / 2), ⌈(n * s : ℚ) / m - 1 / 2⌉ + 2
-      else 2 * ∑ s ∈ Finset.Icc 1 ((m - 1) / 2), ⌈(n * s : ℚ) / m⌉ - 2 * ((m - 1) / 2 : ℕ) + 2
 
 /-- **Blomberg's conjecture on intersection points of two equal fans.** Let $n \ge 1$,
 $P = (-1, 0)$ and $Q = (1, 0)$. From $P$ draw the $n$ closed rays at angles $\pi - 2\pi s/n$ for

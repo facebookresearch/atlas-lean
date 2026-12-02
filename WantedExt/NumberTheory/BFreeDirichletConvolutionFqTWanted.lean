@@ -104,30 +104,6 @@ public theorem_wanted monic_sum_moebius_div_norm {F : Type*} [Field F] [Fintype 
       ∏ᶠ P ∈ {P : F[X] | P.Monic ∧ Irreducible P ∧ P ∣ f},
         (1 - 1 / (Fintype.card F : ℝ) ^ P.natDegree)
 
-/-- **Degree-weighted Möbius sum over the monic divisors of a polynomial over a finite field.** Let
-$F$ be a finite field with $q$ elements and let $\mu$ be the Möbius function of $F[T]$. For every
-monic $f \in F[T]$,
-
-$$\sum_{g \text{ monic},\ g \mid f} \frac{\mu(g) \deg g}{q^{\deg g}} =
-\prod_{P \mid f} \left(1 - \frac{1}{q^{\deg P}}\right)
-\sum_{P \mid f} \frac{\deg P}{1 - q^{\deg P}},$$
-
-where in the product and in the sum $P$ runs over the monic irreducible divisors of $f$.
-
-The product is $\Phi(f) / q^{\deg f}$, where $\Phi$ is Euler's totient function on $F[T]$.
-
-Source: Habib Jaber and Matilde Lalín, *Dirichlet Convolutions and Divisor Problems over B-Free
-Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, Lemma 7
-(`integers-2026-A80-lem-7`); `Φ` as defined after Theorem 3. -/
-public theorem_wanted monic_sum_moebius_mul_natDegree_div_norm {F : Type*} [Field F] [Fintype F]
-    {f : F[X]} (hf : f.Monic) :
-    ∑ᶠ g ∈ {g : F[X] | g.Monic ∧ g ∣ f},
-        (moebius g : ℝ) * g.natDegree / (Fintype.card F : ℝ) ^ g.natDegree =
-      (∏ᶠ P ∈ {P : F[X] | P.Monic ∧ Irreducible P ∧ P ∣ f},
-          (1 - 1 / (Fintype.card F : ℝ) ^ P.natDegree)) *
-        ∑ᶠ P ∈ {P : F[X] | P.Monic ∧ Irreducible P ∧ P ∣ f},
-          (P.natDegree : ℝ) / (1 - (Fintype.card F : ℝ) ^ P.natDegree)
-
 /-- **Summatory divisor function for monic polynomials over a finite field.** Let $F$ be a finite
 field with $q$ elements. For monic $f \in F[T]$, the Dirichlet convolution $(1 * 1)(f)$ of the
 constant function $1$ with itself is the number of monic divisors of $f$. Then for every natural
