@@ -21,6 +21,7 @@ public import Mathlib.NumberTheory.Bernoulli
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import MathlibExt.NumberTheory.GeneralizedHarmonicGamma
 public import MathlibExt.NumberTheory.Harmonic.HyperharmonicAsymptotic
+public import MathlibExt.NumberTheory.PowerLogSumAsymptotics
 
 /-!
 # Sums over primes II (statements)
@@ -78,26 +79,6 @@ public theorem_wanted nth_kPrimeFactors_isEquivalent (k : ℕ) (hk : 1 ≤ k) :
         fun n : ℕ => (k - 1).factorial * n * Real.log n) ∧
       ((fun n : ℕ => (Nat.nth Nat.Prime (n - 1) : ℝ)) ~[atTop]
         fun n : ℕ => n * Real.log n)
-
-/-- **Asymptotics of power-logarithm sums.** For all $m, n, k \in \mathbb{N}$, as the natural
-number $x$ tends to infinity,
-$$\sum_{\ell=1}^{x} \ell^m (\log \ell)^n \sim \frac{x^{m+1} (\log x)^n}{m+1}$$
-and
-$$\sum_{\ell=1}^{x} \frac{\ell^m (\log \ell)^n}{(\log \log \ell)^k} \sim
-\frac{x^{m+1} (\log x)^n}{(m+1)(\log \log x)^k}.$$
-
-In the second sum the term $\ell = 1$, where $\log \log 1 = \log 0$ is undefined, is evaluated with
-the conventions $\log 0 = 0$ and $t/0 = 0$; a single term does not affect the asymptotic.
-
-Source: Rusen Li, *Sums over Primes II*, Journal of Integer Sequences 27 (2024),
-Article 24.4.1, Lemma 9 (`jis-2024-24.4.1-lem-9`). -/
-public theorem_wanted sum_pow_mul_log_pow_isEquivalent (m n k : ℕ) :
-    ((fun x : ℕ => ∑ l ∈ Icc 1 x, (l : ℝ) ^ m * Real.log l ^ n) ~[atTop]
-      fun x : ℕ => (x : ℝ) ^ (m + 1) * Real.log x ^ n / (m + 1)) ∧
-    ((fun x : ℕ => ∑ l ∈ Icc 1 x,
-        (l : ℝ) ^ m * Real.log l ^ n / Real.log (Real.log l) ^ k) ~[atTop]
-      fun x : ℕ => (x : ℝ) ^ (m + 1) * Real.log x ^ n /
-        ((m + 1) * Real.log (Real.log x) ^ k))
 
 /-- **Li's coefficient $c(0, 0)$.** Li's coefficient $c(0, 0)$ equals $\frac{1}{2}$ (this is the
 Bernoulli number $B_1$ in the convention $B_1 = +\frac{1}{2}$).

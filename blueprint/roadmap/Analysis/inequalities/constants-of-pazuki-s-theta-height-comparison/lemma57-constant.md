@@ -1,8 +1,7 @@
 # Lemma57 Constant
 
-The constant $\tilde c = c \log(6 + 2c \log(2c) - 2c) / \log 3$ of Pazuki's Lemma 5.7: for real
-numbers $a, b \ge 1$ and $c \ge 2$ with $|a - b| \le c \log(2 + a)$, one has
-$|a - b| \le \tilde c \log(2 + \min\{a, b\})$.
+The constant $\tilde c = c \log(6 + 2c \log(2c) - 2c) / \log 3$ that Pazuki chooses in
+Lemma 5.7, as a function of the constant $c$ of that lemma.
 
 ## Sources
 

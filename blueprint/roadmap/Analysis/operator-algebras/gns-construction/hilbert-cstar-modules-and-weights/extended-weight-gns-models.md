@@ -38,7 +38,14 @@ the functional/weight comparison through its inner-product formula and dense
 isometry extension. Reuse the canonical constructor pages as they become
 available; an injective GNS map requires an additional faithfulness theorem.
 
+The general C-star-weight reference must be verified for the full stated scope;
+no lower semicontinuity, density or faithfulness assumption is substituted.
+
 ## Sources
 
-- G. J. Murphy, *C*-Algebras and Operator Theory*.
-- A. Connes, *Noncommutative Geometry*.
+- [Source scope and checked module/modular references](../../../../../sources/hilbert-cstar-module-reference-evidence.md)
+
+## Background reading
+
+- G. J. Murphy, *C*-Algebras and Operator Theory*, Academic Press, 1990: positive functionals.
+- A. Connes, *Noncommutative Geometry*, Academic Press, 1994: weights on von Neumann algebras.

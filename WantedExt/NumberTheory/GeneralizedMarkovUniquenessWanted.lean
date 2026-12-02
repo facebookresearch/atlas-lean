@@ -184,23 +184,6 @@ public theorem isInducedGenSecondMarkovSolution_root (k : ℕ) :
   refine ⟨by positivity, by positivity, by positivity, by ring, ⟨1, by ring⟩, ⟨1, by ring⟩,
     ⟨1, by ring⟩⟩
 
-/-- **Vertices of the second generalized Markov tree.** For a natural number $k$, let $SMT(k)$
-be the tree obtained from the $k$-generalized Markov tree $MT(k)$ by replacing each vertex
-$(a, b, c)$ with the integer triple $((3 + 3k)a - k, (3 + 3k)b - k, (3 + 3k)c - k)$. Every vertex
-of $SMT(k)$ is an induced solution of the $k$-generalized second Markov equation, and for every
-induced solution $(a, b, c)$ with $a < b$ and $c < b$ there is exactly one path $w$ such that the
-vertex of $SMT(k)$ at $w$ is $(a, b, c)$.
-
-Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
-Are Prime Powers*, INTEGERS 26 (2026), Article A91, Corollary 2.8. -/
-public theorem_wanted genSecondMarkovTree_induced_and_once (k : ℕ) :
-    (∀ w, IsInducedGenSecondMarkovSolution k ((3 + 3 * k) * ((genMarkovTree k w).1 : ℤ) - k)
-      ((3 + 3 * k) * ((genMarkovTree k w).2.1 : ℤ) - k)
-      ((3 + 3 * k) * ((genMarkovTree k w).2.2 : ℤ) - k)) ∧
-    ∀ a b c, IsInducedGenSecondMarkovSolution k a b c → a < b → c < b →
-      ∃! w, ((3 + 3 * k) * ((genMarkovTree k w).1 : ℤ) - k,
-        (3 + 3 * k) * ((genMarkovTree k w).2.1 : ℤ) - k,
-        (3 + 3 * k) * ((genMarkovTree k w).2.2 : ℤ) - k) = (a, b, c)
 
 /-- **The matrix $S$ vanishes for $k = 0$.** For $k = 0$, the matrix $S$ of the generalized
 Cohn triple relation is the zero $2 \times 2$ matrix, so the relation $Q = PR - S$ reduces to
@@ -257,21 +240,6 @@ public theorem_wanted genCohnTriple_reachable (k : ℕ) :
         (genCohnStep k d (P, Q, R)).2.1 0 1 = (genMarkovVieta k d (a, b, c)).2.1 ∧
         (genCohnStep k d (P, Q, R)).2.2 0 1 = (genMarkovVieta k d (a, b, c)).2.2
 
-
-/-- **Vertices of the wide generalized Cohn tree are generalized Cohn triples.** Let $k$ be a
-natural number. For every integer $\ell$ and every path $w$, the vertex of the wide
-$k$-generalized Cohn tree $\mathrm{WGCT}(k, \ell)$ at $w$ is a $k$-generalized Cohn triple
-associated with the vertex of the wide $k$-generalized Markov tree $\mathrm{WMT}(k)$ at $w$.
-Moreover, every $k$-generalized Markov triple $(a, b, c)$ with $a \le b$ and $c \le b$ has an
-associated $k$-generalized Cohn triple.
-
-Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
-Are Prime Powers*, INTEGERS 26 (2026), Article A91, Corollary 3.9. -/
-public theorem_wanted wideGenCohnTree_isGenCohnTriple (k : ℕ) (ℓ : ℤ) :
-    (∀ w, IsGenCohnTriple k (wideGenCohnTree k ℓ w).1 (wideGenCohnTree k ℓ w).2.1
-      (wideGenCohnTree k ℓ w).2.2 (wideGenMarkovTree k w).1 (wideGenMarkovTree k w).2.1
-      (wideGenMarkovTree k w).2.2) ∧
-    ∀ a b c, IsGenMarkovTriple k a b c → a ≤ b → c ≤ b → ∃ P Q R, IsGenCohnTriple k P Q R a b c
 
 /-- **Generalized Cohn triples with largest middle entry lie in wide generalized Cohn trees.**
 Let $k$ be a natural number and let $(P, Q, R)$ be a $k$-generalized Cohn triple associated with

@@ -34,5 +34,5 @@ to the inputs of the reusable quotient and completion constructions.
 
 ## Sources
 
-- E. C. Lance, *Hilbert C*-Modules: A Toolkit for Operator Algebraists*.
-- G. J. Murphy, *C*-Algebras and Operator Theory*.
+- E. C. Lance, *Hilbert C*-Modules: A Toolkit for Operator Algebraists*, Cambridge University Press, 1995.
+- [Source scope and checked module/modular references](../../../../sources/hilbert-cstar-module-reference-evidence.md)

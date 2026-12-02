@@ -24,11 +24,10 @@ semicontinuity and faithfulness of a C-star weight.
 
 - [Extended-weight GNS models](extended-weight-gns-models.md)
 - [Extended positive weights](../../../not-yet-classified/weight/weight.md)
-- [Represented von Neumann algebras](../../../not-yet-classified/generated/generated-by.md)
+- [Unbounded adjoints, polar decomposition and spectral calculus](../../../operator-theory/spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md)
 
 ## Proof depends on
 
-- [Unbounded adjoints, polar decomposition and spectral calculus](../../../operator-theory/spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md)
 - [Positive adjoint squares](../../../not-yet-classified/weight/left-square.md)
 
 ## Expansion
@@ -41,4 +40,5 @@ does not establish closability or the modular theorem.
 
 ## Sources
 
-- A. Connes, *Noncommutative Geometry*.
+- A. Connes, *Noncommutative Geometry*, Academic Press, 1994.
+- [Source scope and checked module/modular references](../../../../../sources/hilbert-cstar-module-reference-evidence.md)

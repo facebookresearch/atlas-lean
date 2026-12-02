@@ -1,0 +1,19 @@
+# Optimal noise correlations lie on the boundary of the correlation spectrahedron
+
+Fix tuning-curve derivatives $\mu' \in \mathbb{R}^n$ and noise variances $\sigma_1^2, \dots, \sigma_n^2 > 0$. The set of admissible noise covariance matrices with these variances,
+
+$$\mathcal{S} = \{\Sigma \in \mathbb{R}^{n\times n} : \Sigma = \Sigma^{\top} \succeq 0,\ \Sigma_{ii} = \sigma_i^2\},$$
+
+is a compact convex set (a **spectrahedron**, the slice of the positive semidefinite cone by the diagonal constraints), parametrized by the $n(n-1)/2$ noise correlations. Let $\mathcal{R} \subseteq \mathcal{S}$ be any compact convex region of allowed correlations (for example $\mathcal{S}_\epsilon = \{\Sigma \in \mathcal{S} : \Sigma \succeq \epsilon I\}$ with $0 < \epsilon \le \min_i \sigma_i^2$, possibly intersected with a norm ball on the correlations) contained in the positive definite cone, so that the information measure is finite on it.
+
+**Theorem.** The linear Fisher information $I_F(\Sigma) = \mu'^{\top}\Sigma^{-1}\mu'$ is a convex function of $\Sigma$ on the positive definite cone. Consequently every maximiser of $I_F$ over $\mathcal{R}$ lies on the boundary of $\mathcal{R}$ unless $I_F$ is constant on $\mathcal{R}$, and the maximum is attained, indeed at an extreme point of $\mathcal{R}$. The same holds for two measures of a random stimulus $s$ with responses $r$, where $\Sigma$ is the stimulus-averaged noise covariance and the signal covariance $C_m = \operatorname{Cov}(\mathbb E[r \mid s]) \succ 0$ and $L = \operatorname{Cov}(r, s)$ are held fixed: the optimal-linear-estimator information $I_{\mathrm{OLE}}(\Sigma) = L^{\top}(C_m + \Sigma)^{-1}L$, and, for jointly Gaussian $(r, s)$ with $\operatorname{Cov}(s,s) - L^{\top}(C_m + \Sigma)^{-1}L \succ 0$ on $\mathcal R$, the mutual information $I_{\mathrm{mut},G}(\Sigma) = \tfrac12\log\det\operatorname{Cov}(s,s) - \tfrac12\log\det\bigl(\operatorname{Cov}(s,s) - L^{\top}(C_m + \Sigma)^{-1}L\bigr)$.
+
+On $\mathcal{S}_\epsilon$ the maximum is attained at an extreme point, where $\lambda_{\min}(\Sigma) = \epsilon$; letting $\epsilon \to 0$, the supremum over the positive definite part of $\mathcal{S}$ is approached at singular covariance matrices (the boundary of $\mathcal{S}$), so information-optimal correlation structures are degenerate: some linear combination of the responses has vanishing noise variance.
+
+## Expansion
+
+Convexity of the matrix-fractional function: for $\Sigma \succ 0$, $x^{\top}\Sigma^{-1}x = \sup_{y}\,(2y^{\top}x - y^{\top}\Sigma y)$ is a supremum of functions affine in $\Sigma$, hence convex. A convex upper semicontinuous function $f$ on a compact convex set in $\mathbb R^d$, such as the continuous $I_F$ on $\mathcal R$, attains its maximum at an extreme point (Bauer's maximum principle: upper semicontinuity gives a maximiser, which is a convex combination of extreme points, and $f$ of a convex combination is at most the corresponding combination of values); without upper semicontinuity a maximum need not exist. If a maximiser $x$ is an interior point of $\mathcal R$ (in the correlation coordinates), every $y \in \mathcal R$ satisfies $x = ty + (1-t)z$ for some $z \in \mathcal R$ and $t \in (0, 1)$, so convexity forces $f(y) = f(x)$ and $f$ is constant on $\mathcal R$. The theorem holds for any additional convex constraint, which matters biologically because circuit mechanisms such as shared input may bound individual correlations. For larger populations the optimum is typically far from the sign-rule direction and can be attained by many disjoint correlation structures.
+
+## Sources
+
+- Y. Hu, J. Zylberberg, E. Shea-Brown, "The sign rule and beyond: boundary effects, flexibility, and noise correlations in neural population codes", PLoS Computational Biology 10(2) (2014) e1003469, Theorem 2 and Methods "Proof of Theorem 2: optima lie on boundaries", <https://doi.org/10.1371/journal.pcbi.1003469>, PMCID PMC3937411.
