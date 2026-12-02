@@ -18,8 +18,10 @@ import Mathlib.Order.Filter.AtTopBot.Basic
 
 For a substitution and a two-sided periodic point with growing left and right seeds and least
 period `p`, every integer has a Dumont–Thomas complement representation. For every such
-representation the seed automaton returns the letter at that integer. The proof reads each
-admissible path directly in its finite seed image, without recursing on the represented integer.
+representation the seed automaton returns the letter at that integer. This extends the paper's
+finite-alphabet evaluation identity to arbitrary alphabets; it does not assert finite-state
+automaticity for infinite alphabets. The proof reads each admissible path directly in its finite
+seed image, without recursing on the represented integer.
 
 ## References
 
@@ -72,13 +74,7 @@ private theorem exists_rep_neg {A : Type*} {η : A → List A} {u : ℤ → A} {
     let top := dtWord η (fun i => s (q + i)) p
     have htop_eq : top =
         ((List.range p).map fun i => morphIterate η (p - 1 - i) (s (k - 1 - i)).1).flatten := by
-      unfold top dtWord
-      congr 1
-      apply List.ext_getElem (by simp)
-      intro i hi _
-      simp only [List.getElem_map, List.getElem_reverse, List.length_range, List.getElem_range]
-      have hi' : i < p := by simpa using hi
-      rw [show q + (p - 1 - i) = k - 1 - i by omega]
+      simpa only [top, ← hcut] using dtWord_shift_eq_map η s q p
     have hwhole : top ++ [(s q).2] = morphIterate η p [u (-1)] := by
       simpa only [htop_eq, show k - p = q by omega] using he
     have hlast : (morphIterate η p [u (-1)]).getLast? = some (u (-1)) := by

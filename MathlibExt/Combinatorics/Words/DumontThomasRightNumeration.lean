@@ -194,9 +194,34 @@ path's prefix words in descending order of depth. -/
 @[expose] public def dtWord {A : Type*} (η : A → List A) (s : ℕ → List A × A) (k : ℕ) : List A :=
   ((List.range k).reverse.map fun j => morphIterate η j (s j).1).flatten
 
-private theorem dtWord_succ {A : Type*} (η : A → List A) (s : ℕ → List A × A) (k : ℕ) :
+/-- **Admissible expansion with one additional step.** Prepend the iterated image of the
+new highest-depth prefix word to the expansion of the preceding steps. -/
+public theorem dtWord_succ {A : Type*} (η : A → List A) (s : ℕ → List A × A) (k : ℕ) :
     dtWord η s (k + 1) = morphIterate η k (s k).1 ++ dtWord η s k := by
   simp [dtWord, List.range_succ, List.reverse_append]
+
+/-- **Reindexing a reversed range.** Mapping `f` over the reverse of `List.range k` is
+mapping `i ↦ f (k - 1 - i)` over `List.range k`. -/
+public theorem map_reverse_range {B : Type*} (k : ℕ) (f : ℕ → B) :
+    (List.range k).reverse.map f = (List.range k).map (fun i => f (k - 1 - i)) := by
+  apply List.ext_getElem
+  · simp
+  · intro i _ _
+    simp only [List.getElem_map, List.getElem_reverse, List.length_range, List.getElem_range]
+
+/-- **The top block of an admissible expansion.** For a path of depth `q + p`, reindex
+its first `p` steps by their position from the top, counting from zero. The prefix words
+at depths `q + p - 1 - i` receive `p - 1 - i` substitution steps within this block. -/
+public theorem dtWord_shift_eq_map {A : Type*} (η : A → List A) (s : ℕ → List A × A)
+    (q p : ℕ) :
+    dtWord η (fun j => s (q + j)) p =
+      ((List.range p).map fun i => morphIterate η (p - 1 - i) (s (q + p - 1 - i)).1).flatten := by
+  rw [dtWord, map_reverse_range]
+  congr 1
+  apply List.map_congr_left
+  intro i hi
+  have hi' := List.mem_range.mp hi
+  rw [show q + (p - 1 - i) = q + p - 1 - i by omega]
 
 private theorem dtIterate_nil {A : Type*} (η : A → List A) (k : ℕ) :
     morphIterate η k [] = [] := by
@@ -215,8 +240,10 @@ public theorem dtWord_split {A : Type*} (η : A → List A) (s : ℕ → List A 
     rw [Nat.add_succ, dtWord_succ, dtWord_succ, ih, morphIterate_append, ← morphIterate_add]
     rw [Nat.add_comm p q, List.append_assoc]
 
--- The emitted prefix is followed by the last selected letter in the full iterate.
-private theorem dtWord_last_prefix {A : Type*} (η : A → List A)
+/-- **An admissible expansion followed by the selected letter.** For a positive depth `k`
+and a letter-admissible path from `a`, the expansion followed by its selected letter is a
+prefix of the `k`-step image of `a`. -/
+public theorem dtWord_last_prefix {A : Type*} (η : A → List A)
     {a : A} {s : ℕ → List A × A} {k : ℕ} (hk : 0 < k)
     (hs : IsLetterAdmissibleSequence η a s (k - 1)) :
     dtWord η s k ++ [(s 0).2] <+: morphIterate η k [a] := by
