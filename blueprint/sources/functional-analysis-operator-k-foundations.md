@@ -86,13 +86,12 @@ for a coefficient star representation; nondegeneracy is not required.
 Paragraph 14.4.2 gives the sum grading. The creation-operator and adjoint
 formulas appear at the beginning of §18.3.
 
-Countable generation is a deduction from this construction: choose
-countable generators in both factors, approximate the first input by
-their coefficient span, move those coefficients through the balancing
-relation, and approximate the resulting second inputs by their
-generators. The countably many pure generator tensors have dense
-coefficient span. This deduction does not claim a separately printed
-countability theorem.
+The full countability law remains a construction lemma in the
+Expansion: if both input modules are countably generated, their
+completed interior tensor product is countably generated. No
+nondegeneracy or sigma-unitality hypothesis is added. A settling
+source for this separate law is still needed; it is not a clause of
+the planned tensor statement.
 
 ## Stabilization scope
 

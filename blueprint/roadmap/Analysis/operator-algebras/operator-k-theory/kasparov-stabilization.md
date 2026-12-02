@@ -34,7 +34,7 @@ algebra are included.
 For explicitly graded $B$ and $E$, use
 $\widehat H_B=H_B\oplus H_B^{\mathrm{op}}$, with even and odd copies.
 The graded form gives a degree-zero adjointable unitary
-$E\oplus\widehat H_B\cong\widehat H_B$. Equivalently, it realizes $E$
+$E\oplus\widehat H_B\cong\widehat H_B$. In particular, it realizes $E$
 as the range of a degree-zero adjointable projection in the graded standard
 module.
 

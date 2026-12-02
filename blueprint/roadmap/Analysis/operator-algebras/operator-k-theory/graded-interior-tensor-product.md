@@ -57,8 +57,7 @@ $$
 These are operators on the constructed completed tensor product.
 
 Zero modules, nonunital coefficients and degenerate coefficient
-representations are included. If both modules are countably generated,
-then their completed interior tensor product is countably generated.
+representations are included.
 
 ## Depends on
 
@@ -75,6 +74,11 @@ then their completed interior tensor product is countably generated.
 - [Completed standard module](../../not-yet-classified/standard/standard.md).
 
 ## Expansion
+
+Source and establish the full countability lemma: if both input modules
+are countably generated, then their completed interior tensor product is
+countably generated. The representation may be degenerate and the
+coefficient algebras need not be unital or sigma-unital.
 
 Keep the coefficient algebras and module carriers independent, including
 zero modules and degenerate coefficient representations.
