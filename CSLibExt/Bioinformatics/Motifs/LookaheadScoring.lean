@@ -51,10 +51,12 @@ claimed for the other algorithms.
 ## Implementation notes
 
 The suffix array here has no sentinel: it sorts the `n` nonempty suffixes of `S`, so rank `i`
-ranges over `[0, n - 1]` and a suffix starting after `n - m` has no window. `esaSearch` scores
-each visited window from depth `0` rather than reusing the prefix scores that it shares with
-the previous suffix, and reports a matching window without skipping the suffixes that share it;
-it skips the suffixes that share a failed prefix exactly as the source's ESAsearch does.
+ranges over `[0, n - 1]` and a suffix starting after `n - m` has no window. After a window
+misses its intermediate threshold at depth `k`, `esaSearch` skips the following ranks with
+`lcp ≥ k + 1` by the source's chain of skip-table entries. Unlike the source's ESAsearch, it
+scores each visited window from depth `0` rather than reusing the prefix scores that it shares
+with the previous suffix, passes over a suffix with fewer than `m` letters without scoring it,
+and reports a matching window without skipping the suffixes that share it.
 `pValueThreshold` recomputes the restricted distribution for each threshold instead of keeping
 the buffers of the source's LazyDistrib.
 
@@ -324,11 +326,12 @@ noncomputable def laSearchOn (M : Fin m → α → ℝ) (th : ℝ) (S : List α)
 
 /-- **LAsearch for a PSSM.** For a PSSM `M` of length `m`, a threshold `th` and a text `S`,
 LAsearch runs the lookahead scan on the window `S[j..j+m-1]` at each position
-`j = 0, 1, …, |S| - m` in turn and reports `j` when the scan evaluates all `m` positions
-without a miss. The lookahead scan of a window evaluates its positions `d = 0, 1, …` in order,
-each at one unit of cost (a matrix lookup, an addition and a comparison), and stops after the
-first position `d` with `pfxsc_d < th_d`. LAsearch returns the reported positions in increasing
-order, with cost the total number of positions evaluated. -/
+`j ∈ [0, |S| - m]` in increasing order (there is none when `|S| < m`) and reports `j` when
+the scan evaluates all `m` positions without a miss. The lookahead scan of a window evaluates
+its positions `d = 0, 1, …` in order, each at one unit of cost (a matrix lookup, an addition and
+a comparison), and stops after the first position `d` with `pfxsc_d < th_d`. LAsearch returns
+the reported positions in increasing order, with cost the total number of positions evaluated.
+-/
 noncomputable def laSearch (M : Fin m → α → ℝ) (th : ℝ) (S : List α) : TimeM ℕ (List ℕ) :=
   laSearchOn M th S (List.finRange (S.length + 1 - m))
 
@@ -593,17 +596,16 @@ decreasing_by
     | (have := (skipChain_spec S (passDepth M th (textWindow S ⟨_, hp⟩) + 1) (i + 1)).1; omega)
 
 /-- **ESAsearch for a PSSM.** For a PSSM `M` of length `m`, a threshold `th` and a text `S` of
-length `n` over a linearly ordered alphabet, ESAsearch visits the ranks of the suffix array of
-`S` (the starting positions of the nonempty suffixes, in lexicographic order of the suffixes),
-starting at rank `0`. At a rank `i` whose suffix starts at a position `p ≤ n - m`, it computes
-the first depth `k` whose prefix score of the window `S[p..p+m-1]` misses its intermediate
-threshold, or `k = m` if none does: if `k = m` it reports `p` and goes on at rank `i + 1`;
-otherwise it goes on at the rank reached from `i + 1` by replacing the current rank `j` with
-`skp[j]` while `j < n` and `lcp[j] ≥ k + 1`, which skips the following suffixes that share
-their first `k + 1` letters with this one. At a rank whose suffix starts after `n - m` it goes
-on at rank `i + 1`. Here `skp` is the skip table and `lcp[0] = 0` and `lcp[j]`, for `0 < j < n`,
-is the length of the longest common prefix of the suffixes at ranks `j - 1` and `j`. ESAsearch
-returns the reported positions in the order found. -/
+length `n` over a linearly ordered alphabet, ESAsearch visits ranks of the suffix array of `S`
+(the starting positions of the nonempty suffixes, in lexicographic order of the suffixes),
+from rank `0` until the rank reaches `n`. At a rank `i` whose suffix starts at a position
+`p ≤ n - m`, it computes the first depth `k` whose prefix score of the window `S[p..p+m-1]`
+misses its intermediate threshold, or `k = m` if none does: if `k = m` it reports `p` and goes
+on at rank `i + 1`; otherwise it goes on at the rank reached from `i + 1` by replacing the
+current rank `j` with `skp[j]` while `j < n` and `lcp[j] ≥ k + 1`. At a rank whose suffix
+starts after `n - m` it goes on at rank `i + 1`. Here `skp` is the skip table, `lcp[0] = 0`,
+and `lcp[j]`, for `0 < j < n`, is the length of the longest common prefix of the suffixes at
+ranks `j - 1` and `j`. ESAsearch returns the reported positions in the order found. -/
 noncomputable def esaSearch (M : Fin m → α → ℝ) (th : ℝ) (S : List α) : List ℕ :=
   esaSearchFrom M th S 0
 
@@ -1042,11 +1044,11 @@ threshold, with intermediate thresholds `th_d` and prefix scores `pfxsc_d`.
    `lcp[j]` the longest-common-prefix length of the suffixes at ranks `j - 1` and `j`); and
    ESAsearch returns the suffix array of `S` filtered to the positions `p ∈ [0, n - m]` with
    `sc(S[p..p+m-1], M) ≥ th`.
-4. (Lemma 2) For every surjective map `Φ : α → β`, every word `w` has
-   `sc(w, M) ≤ sc(Φ(w), M̲)` for the alphabet-reduced PSSM `M̲`; every match position of `M` in
-   a text `S` is a match position of `M̲` in `Φ(S)` (the text with `Φ` applied letterwise), and
-   the match positions of `M̲` in `Φ(S)` at which `M` scores at least `th` are, in increasing
-   order, the match positions of `M` in `S`.
+4. (Lemma 2) For every surjective map `Φ : α → β` to a type with decidable equality, every
+   word `w` has `sc(w, M) ≤ sc(Φ(w), M̲)` for the alphabet-reduced PSSM `M̲`; every match
+   position of `M` in a text `S` is a match position of `M̲` in `Φ(S)` (the text with `Φ` applied
+   letterwise), and the match positions of `M̲` in `Φ(S)` at which `M` scores at least `th` are,
+   in increasing order, the match positions of `M` in `S`.
 5. (LazyDistrib) For every integer PSSM `Z` of length `m`, letter weights `q` and integers `t`,
    `u`, the restricted score distribution of `Z` for `t` gives `u` the weight
    `∑_{w : sc(w, Z) = u} ∏_i q(w_i)` if `u ≥ t` and `0` otherwise. If `q` is a probability

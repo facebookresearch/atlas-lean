@@ -207,3 +207,11 @@ example : ¬((∀ d : Fin 0, intermediateThreshold (fun (_ : Fin 0) (_ : Bool) =
   simp [score]
 
 end Cslib.Bioinformatics.Motifs.PWM.LookaheadTest
+
+/--
+info: 'Cslib.Bioinformatics.Motifs.PWM.Lookahead.intermediate_thresholds_pssm_search' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Cslib.Bioinformatics.Motifs.PWM.Lookahead.intermediate_thresholds_pssm_search
