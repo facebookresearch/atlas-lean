@@ -16,7 +16,6 @@ public import MathlibExt.Combinatorics.Enumerative.LahNumber
 import MathlibExt.Combinatorics.Enumerative.LahNumberRecurrence
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -1144,8 +1143,8 @@ theorem leafCost_lt_iff {P b Br : ℝ} (hP₀ : 0 < P) (hP₁ : P < 1) (hb : 1 <
 
 /-- **Counting scaffoldings and the prior adjacency probability.** Consider `n` linear contigs,
 contig `i : Fin n` having the two distinct extremities `(i, false)` and `(i, true)`. A
-scaffolding of the contigs into `p` linear chromosomes (`IsScaffolding n p S`) is a set `S` of
-`n - p` adjacencies `s(x, y)`, each between extremities of two different contigs and no two
+scaffolding of the contigs into `p` linear chromosomes (`IsScaffolding n p S`) is a finite set `S`
+of `n - p` adjacencies `s(x, y)`, each between extremities of two different contigs and no two
 sharing an extremity, whose genome graph on the extremities, with the contigs and the
 adjacencies as edges, is acyclic with exactly `p` connected components, the chromosomes. Let
 `f(n, p)` be the number of scaffoldings (`scaffoldingCount n p`). Then:
