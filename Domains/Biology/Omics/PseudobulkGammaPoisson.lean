@@ -108,8 +108,8 @@ open scoped NNReal ENNReal Nat BoundedContinuousFunction
 namespace Domains.Biology.Omics.PseudobulkGammaPoisson
 
 /-- **Subject-level law of the three-stage gamma–Poisson model.** For subject-level dispersion
-`α` and mean expression `q`, the gamma law with shape `α⁻¹` and scale `q α`: Mathlib's
-`gammaMeasure` with shape `α⁻¹` and rate `(q α)⁻¹`. -/
+`α` and expression level `q`, the gamma law with shape `α⁻¹` and scale `q * α`: Mathlib's
+`gammaMeasure` with shape `α⁻¹` and rate `(q * α)⁻¹`. -/
 def subjectLaw (α q : ℝ) : Measure ℝ :=
   gammaMeasure α⁻¹ (q * α)⁻¹
 
@@ -127,15 +127,15 @@ def cellKernel (σ : ℝ) (C : ℕ) : Kernel ℝ (Fin C → ℝ) :=
 
 /-- **Count kernel of the three-stage gamma–Poisson model.** For cell size factors `s`, the
 kernel that sends cell-level expressions `λ` to the law of independent Poisson counts `K_c` with
-means `s_c λ_c`, a negative mean being read as `0`. -/
+means `s_c * λ_c`, a negative mean being read as `0`. -/
 def countKernel {C : ℕ} (s : Fin C → ℝ) : Kernel (Fin C → ℝ) (Fin C → ℕ) :=
   (piPoissonKernel (Fin C)).comap (fun l c => (s c * l c).toNNReal) (by fun_prop)
 
-/-- **Joint law of the three-stage gamma–Poisson model.** For subject-level dispersion `α`, mean
-expression `q`, cell-level dispersion `σ` and size factors `s` of `C` cells, the law on triples
-`((θ, λ), K)` under which `θ` has law `subjectLaw α q`, the conditional law of the cell-level
-expressions `λ` given `θ` is `cellKernel σ C θ`, and the conditional law of the counts `K` given
-`(θ, λ)` is `countKernel s λ`. -/
+/-- **Joint law of the three-stage gamma–Poisson model.** For subject-level dispersion `α`,
+expression level `q`, cell-level dispersion `σ` and size factors `s` of `C` cells, the measure
+`(subjectLaw α q ⊗ₘ cellKernel σ C) ⊗ₘ countKernel s` on triples `((θ, λ), K)`, the last kernel
+reading only `λ`: `θ` is drawn from `subjectLaw α q`, then the cell-level expressions `λ` from
+`cellKernel σ C θ`, then the counts `K` from `countKernel s λ`. -/
 def threeStageLaw (α q σ : ℝ) {C : ℕ} (s : Fin C → ℝ) :
     Measure ((ℝ × (Fin C → ℝ)) × (Fin C → ℕ)) :=
   (subjectLaw α q ⊗ₘ cellKernel σ C) ⊗ₘ Kernel.prodMkLeft ℝ (countKernel s)
@@ -173,7 +173,7 @@ lemma cellKernel_apply {σ : ℝ} (hσ : σ ≠ 0) (θ : ℝ) :
   rfl
 
 -- For `θ > 0`, the cell-level kernel at `θ` is the product of the gamma laws with shape `σ⁻²`
--- and scale `θ σ²` (rate `(θ σ²)⁻¹`), the cell-level law of the source.
+-- and scale `θ * σ²` (rate `(θ * σ²)⁻¹`), the cell-level law of the source.
 lemma cellKernel_apply_of_pos {σ θ : ℝ} (hσ : σ ≠ 0) (hθ : 0 < θ) :
     cellKernel σ C θ = Measure.pi fun _ : Fin C => gammaMeasure (σ ^ 2)⁻¹ (θ * σ ^ 2)⁻¹ := by
   have h : 0 < (σ ^ 2)⁻¹ := inv_pos.2 (by positivity)
@@ -191,7 +191,7 @@ lemma cellKernel_apply_of_pos {σ θ : ℝ} (hσ : σ ≠ 0) (hθ : 0 < θ) :
   funext _
   rw [gammaMeasure_map_const_mul h h hθ, mul_inv, div_eq_mul_inv, mul_comm]
 
--- Summing the counts: given `λ`, the pseudobulk count is Poisson with mean `∑ c, s_c λ_c`
+-- Summing the counts: given `λ`, the pseudobulk count is Poisson with mean `∑ c, s_c * λ_c`
 -- (each mean read as `0` when negative).
 lemma countKernel_map_sum (s : Fin C → ℝ) (l : Fin C → ℝ) :
     (countKernel s l).map (fun k => ∑ c, k c) = poissonMeasure (∑ c, (s c * l c).toNNReal) := by
@@ -215,7 +215,7 @@ private lemma lintegral_ofReal_sq_poissonMeasure (r : ℝ≥0) :
   rw [← ofReal_integral_eq_lintegral_ofReal (integrable_natCast_sq_poissonMeasure r)
     (ae_of_all _ fun n => by positivity), integral_natCast_sq_poissonMeasure]
 
--- Poisson expectations of a function bounded by `B` are `2 B`-Lipschitz in the mean: write
+-- Poisson expectations of a function bounded by `B` are `2 * B`-Lipschitz in the mean: write
 -- `Po(x + z)` as `Po(x) ∗ Po(z)`; the extra count is nonzero with probability `1 - e^{-z} ≤ z`.
 private lemma abs_integral_poissonMeasure_sub_le {f : ℕ → ℝ} {B : ℝ} (hf : ∀ n, |f n| ≤ B)
     {x y : ℝ≥0} (hxy : x ≤ y) :
@@ -329,7 +329,7 @@ lemma variance_eval_cellFactorLaw (hσ : σ ≠ 0) (c : Fin C) :
   field_simp
 
 -- The weighted sum `∑ c, s_c G_c` has mean `∑ c, s_c` and second moment
--- `(∑ c, s_c)² + σ² ∑ c, s_c²`.
+-- `(∑ c, s_c)² + σ² * ∑ c, s_c²`.
 lemma integral_sum_cellFactorLaw (hσ : σ ≠ 0) (s : Fin C → ℝ) :
     ∫ g, ∑ c, s c * g c ∂cellFactorLaw σ C = ∑ c, s c := by
   have := isProbabilityMeasure_cellFactorLaw (C := C) hσ
@@ -476,7 +476,7 @@ lemma isProbabilityMeasure_threeStageLaw (hα : 0 < α) (hq : 0 < q) (hσ : σ �
 private lemma ae_nonneg_subjectLaw (α q : ℝ) : ∀ᵐ θ ∂subjectLaw α q, 0 ≤ θ :=
   ae_nonneg_gammaMeasure _ _
 
--- `E[∑ c, K_c] = (∑ c, s_c) q` under the joint law, as a lower integral.
+-- `E[∑ c, K_c] = (∑ c, s_c) * q` under the joint law, as a lower integral.
 lemma lintegral_count_threeStageLaw (hα : 0 < α) (hq : 0 < q) (hσ : σ ≠ 0) {s : Fin C → ℝ}
     (hs : ∀ c, 0 ≤ s c) :
     ∫⁻ x, ENNReal.ofReal ((∑ c, x.2 c : ℕ) : ℝ) ∂threeStageLaw α q σ s =
@@ -586,13 +586,13 @@ section Parametrization
 
 variable {α q σ : ℝ}
 
--- `E θ = q` and `Var θ = α q²` for `θ` with law `subjectLaw α q`.
+-- `Var θ = α * q²` for `θ` with law `subjectLaw α q`.
 lemma variance_id_subjectLaw (hα : 0 < α) (hq : 0 < q) :
     Var[id; subjectLaw α q] = α * q ^ 2 := by
   rw [subjectLaw, variance_id_gammaMeasure (inv_pos.2 hα) (inv_pos.2 (mul_pos hq hα))]
   field_simp
 
--- Given `θ = t > 0`, each `λ_c` has conditional mean `t` and conditional variance `σ² t²`.
+-- Given `θ = t > 0`, each `λ_c` has conditional mean `t` and conditional variance `σ² * t²`.
 lemma integral_cellKernel (hσ : σ ≠ 0) {t : ℝ} (ht : 0 < t) (c : Fin C) :
     ∫ v, v c ∂cellKernel σ C t = t := by
   have h : 0 < (σ ^ 2)⁻¹ := inv_pos.2 (by positivity)
@@ -678,7 +678,7 @@ lemma mean_variance_of_hasLaw (hα : 0 < α) (hq : 0 < q) (hσ : σ ≠ 0) {s : 
 
 /-! ### Many cells -/
 
--- Under the growth conditions, `C ∑ s_c² / s² → k₂ / k₁²`.
+-- Under the growth conditions, `C * (∑ c, s_c²) / (∑ c, s_c)² → k₂ / k₁²`.
 private lemma tendsto_mul_ratio {s : ∀ C : ℕ, Fin C → ℝ} {k₁ k₂ : ℝ} (hk₁ : 0 < k₁)
     (h₁ : Tendsto (fun C : ℕ => (∑ c, s C c) / C) atTop (𝓝 k₁))
     (h₂ : Tendsto (fun C : ℕ => (∑ c, s C c ^ 2) / C) atTop (𝓝 k₂)) :
@@ -743,7 +743,7 @@ private lemma abs_integral_poissonMeasure_sub_le' {f : ℕ → ℝ} {B : ℝ} (h
   · rw [abs_sub_comm, abs_sub_comm (y : ℝ), abs_of_nonneg (sub_nonneg.2 (NNReal.coe_le_coe.2 hxy))]
     exact abs_integral_poissonMeasure_sub_le hf hxy
 
--- The kernel `θ ↦ Po(S θ)`.
+-- The kernel `θ ↦ Po(S * θ)`.
 def subjectPoissonKernel (S : ℝ) : Kernel ℝ ℕ :=
   poissonMeasureKernel.comap (fun θ : ℝ => (S * θ).toNNReal) (by fun_prop)
 
@@ -751,7 +751,7 @@ instance (S : ℝ) : IsMarkovKernel (subjectPoissonKernel S) := by
   unfold subjectPoissonKernel
   infer_instance
 
--- The negative binomial law with size `α⁻¹` and mean `S q` is the Poisson mixture over `S θ`,
+-- The negative binomial law with size `α⁻¹` and mean `S * q` is the Poisson mixture over `S * θ`,
 -- `θ ~ subjectLaw α q` (the two-stage model of DESeq2).
 lemma negBinomialMeasure_eq_comp (hα : 0 < α) (hq : 0 < q) {S : ℝ} (hS : 0 ≤ S) :
     negBinomialMeasure α⁻¹ (S * q) = subjectPoissonKernel S ∘ₘ subjectLaw α q := by
@@ -841,7 +841,7 @@ lemma integral_negBinomialMeasure_eq (hα : 0 < α) (hq : 0 < q) {S : ℝ} (hS :
   rfl
 
 -- The quantitative bound behind the negative binomial limit: for `|f| ≤ B`,
--- `|E f(∑ c, K_c) - E_NB f| ≤ 2 B (∑ c, s_c) q |σ|`.
+-- `|E f(∑ c, K_c) - E_NB f| ≤ 2 * B * (∑ c, s_c) * q * |σ|`.
 lemma abs_integral_threeStageLaw_sub_le (hα : 0 < α) (hq : 0 < q) (hσ : σ ≠ 0)
     {s : Fin C → ℝ} (hs : ∀ c, 0 ≤ s c) {f : ℕ → ℝ} {B : ℝ} (hf : ∀ n, |f n| ≤ B) :
     |∫ x, f (∑ c, x.2 c) ∂threeStageLaw α q σ s -
@@ -957,16 +957,16 @@ distributed by `cellKernel σ C θ`, independent gamma with shape `σ⁻²` and 
    mean `t` and variance `σ² * t²`; `E (∑ c, K_c) = μ`; and
    `Var (∑ c, K_c) = μ + (α + σ² * (1 + α) * (∑ c, s_c²) / (∑ c, s_c)²) * μ²`.
 2. Many cells: let `s C : Fin C → ℝ` be positive size factors for each `C`, with
-   `C⁻¹ * ∑ c, s C c → k₁ > 0` and `C⁻¹ * ∑ c, (s C c)² → k₂`. Then
-   `(∑ c, s_c²) / (∑ c, s_c)² = O(1 / C)` and `C * (∑ c, s_c²) / (∑ c, s_c)² → k₂ / k₁²`. For
-   `σ > 0` and random variables following the model with `C` cells and size factors `s C`, for
-   each `C`, with `μ_C = (∑ c, s C c) * q`: `(Var (∑ c, K_c) - μ_C) / μ_C² - α → 0`, that is,
+   `C⁻¹ * ∑ c, s C c → k₁ > 0` and `C⁻¹ * ∑ c, (s C c)² → k₂` as `C → ∞`. Then the ratio
+   `ρ_C = (∑ c, (s C c)²) / (∑ c, s C c)²` is `O(1 / C)`, and `C * ρ_C → k₂ / k₁²`. For `σ > 0`
+   and random variables following the model with `C` cells and size factors `s C`, for each `C`,
+   with `μ_C = (∑ c, s C c) * q`: `(Var (∑ c, K_c) - μ_C) / μ_C² - α → 0`, that is,
    `Var (∑ c, K_c) = μ_C + (α + o(1)) * μ_C²`.
-3. Vanishing cell-level variance: for size factors `s_c > 0` of `C` cells and random variables
-   following the model at each `σ > 0`, the pseudobulk count `∑ c, K_c` converges in
-   distribution, as `σ → 0⁺`, to the negative binomial law with size `α⁻¹` and mean
-   `(∑ c, s_c) * q` (variance `μ + α * μ²`): `E f(∑ c, K_c) → ∫ f dNB` for every bounded
-   continuous `f : ℕ → ℝ`.
+3. Vanishing cell-level variance: for size factors `s_c > 0` of `C` cells, `μ = (∑ c, s_c) * q`,
+   and random variables following the model at each `σ > 0`, the pseudobulk count `∑ c, K_c`
+   converges in distribution, as `σ → 0⁺`, to the negative binomial law with size `α⁻¹` and
+   mean `μ` (variance `μ + α * μ²`): `E f(∑ c, K_c) → ∫ f dNB` for every bounded continuous
+   `f : ℕ → ℝ`.
 
 Thurman, Ratcliff, Chimenti and Pezzulo, Bioinformatics 37 (2021), 3243–3251, Section 2.1 (the
 model) and Section 2.2 (Theorem 1 and its proof). -/
