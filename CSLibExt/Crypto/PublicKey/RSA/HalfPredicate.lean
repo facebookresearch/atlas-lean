@@ -49,14 +49,16 @@ For natural numbers `N`, `x` and `r`, the half predicate `P_x(r) = [x r mod N > 
 `halfBit_oracle_inverts_rsa` collects these statements.
 
 The oddness of the modulus is a hypothesis of every RSA statement here. A `Key` may have the prime
-`2`, and then its modulus is even; for even moduli the half bits do not determine the preimage, as
-the tests show for the key with primes `2` and `3`.
+`2`, and then its modulus `n` is even: the preimages `0` and `n / 2` then have the same half bits
+(`halfBit_half_eq_zero`), so the oracle answers the inverter's queries alike for both, as the tests
+show for the key with primes `2` and `3`.
 
-**Scope.** The source also says that `x` is computable from its half bits in polynomial time;
-`halfDecode` is the explicit formula, and running time is not treated here. The oracles are
-perfect: they answer correctly on every input. Alexi, Chor, Goldreich and Schnorr prove the
-stronger statement for oracles that guess the least significant bit, or the half predicate, only
-with probability `1/2 + 1/poly(log n)`, which is not treated here.
+**Scope.** Running time is not treated here: `halfDecode`, `halfInvert`, `halfAdversary` and
+`lsbAdversary` are explicit, and `halfInvert` queries its oracle `m` times. The oracles are perfect:
+they answer correctly on every input. Alexi, Chor, Goldreich and Schnorr prove the stronger
+statement in which the oracle is correct only with probability `1/2 + 1/poly` in the length of the
+modulus, for the least significant bit (their Theorem 1) and for the characteristic function of an
+interval of length `N / 2` (the Corollary to Theorem 1); that is not treated here.
 
 ## References
 
@@ -332,10 +334,10 @@ $\lceil cN/2^m \rceil$.
    $O$ assign to every public key $(n, e)$ a map from $\mathbb{Z}/n\mathbb{Z}$ to bits. Consider the
    adversary that, on the public key $(n, e)$ and the challenge $y$, whatever its coins, outputs
    $I(y)$ as in 3, formed from the map that $O$ assigns to $(n, e)$ and with $m$ the bit length of
-   $n$. If $O(w^e) = [\,w > n/2\,]$ for every key of positive probability and every $w$, this
-   adversary wins the RSA-inversion experiment with probability $1$. If $O(w^e)$ is the least
-   significant bit of $w$ for every key of positive probability and every $w$, the same adversary
-   run with $c \mapsto O(2^e c)$ in place of $O$ wins it with probability $1$.
+   $n$, so that $n < 2^m$. If $O(w^e) = [\,w > n/2\,]$ for every key of positive probability and
+   every $w$, this adversary wins the RSA-inversion experiment with probability $1$. If $O(w^e)$ is
+   the least significant bit of $w$ for every key of positive probability and every $w$, the same
+   adversary run with $c \mapsto O(2^e c)$ in place of $O$ wins it with probability $1$.
 
 Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6, 2023,
 Exercise 12.21; W. Alexi, B. Chor, O. Goldreich and C. P. Schnorr, *RSA and Rabin Functions:
