@@ -1266,6 +1266,42 @@ private lemma mean_lt_one {q : ℕ → ℝ} (hq01 : ∀ t, 0 ≤ q t ∧ q t ≤
   rw [Finset.sum_sub_distrib] at h1
   simpa using h1
 
+private lemma payoff_eq_pathSum {o : Matrix (Fin 2) (Fin 2) ℝ} {X : ℕ → Ω → Fin 2}
+    (hX : ∀ t, Measurable (X t)) (hind : iIndepFun X P) {q : ℕ → ℝ}
+    (hq : ∀ t, P.real {ω | X t ω = 0} = q t) {W₀ V₀ : Ω → ℝ} (hWm : Measurable W₀)
+    (hVm : Measurable V₀) (hWVX : IndepFun (fun ω => (W₀ ω, V₀ ω)) (fun ω t => X t ω) P)
+    (n : ℕ) (f g : ℝ) :
+    competitivePayoff P o X W₀ V₀ n ![f, 1 - f] ![g, 1 - g] =
+      ∑ x : Fin n → Fin 2, pathWeight q x *
+        P.real {ω | V₀ ω * pathSize o g x < W₀ ω * pathSize o f x} := by
+  rw [payoff_eq_sum hX hWm hVm hWVX]
+  refine Finset.sum_congr rfl fun x _ => ?_
+  rw [prob_path hind, Finset.prod_congr rfl (fun (t : Fin n) _ => prob_env hX hq (t : ℕ) (x t))]
+  rfl
+
+/-- The payoffs of two strategies against each other sum to at most `1`. -/
+private lemma payoff_add_le {o : Matrix (Fin 2) (Fin 2) ℝ} {X : ℕ → Ω → Fin 2}
+    (hX : ∀ t, Measurable (X t)) (hind : iIndepFun X P) {q : ℕ → ℝ}
+    (hq : ∀ t, P.real {ω | X t ω = 0} = q t) {W₀ V₀ : Ω → ℝ} {L : ℝ}
+    (hW : pdf.IsUniform W₀ (Set.Icc 0 L) P) (hV : pdf.IsUniform V₀ (Set.Icc 0 L) P)
+    (hWm : Measurable W₀) (hVm : Measurable V₀) (hWV : IndepFun W₀ V₀ P)
+    (hWVX : IndepFun (fun ω => (W₀ ω, V₀ ω)) (fun ω t => X t ω) P) (n : ℕ) (f g : ℝ) :
+    competitivePayoff P o X W₀ V₀ n ![f, 1 - f] ![g, 1 - g] +
+      competitivePayoff P o X W₀ V₀ n ![g, 1 - g] ![f, 1 - f] ≤ 1 := by
+  have hq01 : ∀ t, 0 ≤ q t ∧ q t ≤ 1 := fun t =>
+    ⟨hq t ▸ measureReal_nonneg, hq t ▸ measureReal_le_one⟩
+  have hπ0 := pathWeight_nonneg hq01 (n := n)
+  rw [payoff_eq_pathSum hX hind hq hWm hVm hWVX, payoff_eq_pathSum hX hind hq hWm hVm hWVX,
+    ← Finset.sum_add_distrib]
+  calc ∑ x : Fin n → Fin 2, (pathWeight q x *
+        P.real {ω | V₀ ω * pathSize o g x < W₀ ω * pathSize o f x} +
+        pathWeight q x * P.real {ω | V₀ ω * pathSize o f x < W₀ ω * pathSize o g x})
+      ≤ ∑ x : Fin n → Fin 2, pathWeight q x := by
+        refine Finset.sum_le_sum fun x _ => ?_
+        rw [← mul_add]
+        exact mul_le_of_le_one_right (hπ0 x) (psi_add_le' hW hV hWV hWm hVm _ _)
+    _ = 1 := sum_pathWeight q n
+
 /-- The competitive game for independent environments, with `P(X_t = 0) = q t`: against the
 Kelly fraction `f*` of the mean `q̄` over the horizon, every other strategy has payoff below
 `1 / 2`, and the payoffs of two strategies sum to at most `1`. -/
@@ -1290,14 +1326,7 @@ private lemma competition_core {o : Matrix (Fin 2) (Fin 2) ℝ} (ho : ∀ i j, 0
   have hqb1 : qb ≤ 1 := mean_le_one hq01 hn
   have hfK01 : 0 ≤ fK ∧ fK ≤ 1 := hfK ▸ kellyFraction_mem_Icc o qb
   -- the payoff as an average over environment paths
-  have hM : ∀ f g : ℝ, competitivePayoff P o X W₀ V₀ n ![f, 1 - f] ![g, 1 - g] =
-      ∑ x : Fin n → Fin 2, pathWeight q x *
-        P.real {ω | V₀ ω * pathSize o g x < W₀ ω * pathSize o f x} := by
-    intro f g
-    rw [payoff_eq_sum hX hWm hVm hWVX]
-    refine Finset.sum_congr rfl fun x _ => ?_
-    rw [prob_path hind, Finset.prod_congr rfl (fun (t : Fin n) _ => prob_env hX hq (t : ℕ) (x t))]
-    rfl
+  have hM := payoff_eq_pathSum (o := o) hX hind hq hWm hVm hWVX n
   -- the Kelly lineage has positive size on every path of positive probability
   have hc0 : (∃ t : Fin n, 0 < q t) → 0 < (o *ᵥ ![fK, 1 - fK]) 0 := by
     rintro ⟨t, ht⟩
@@ -1331,18 +1360,7 @@ private lemma competition_core {o : Matrix (Fin 2) (Fin 2) ℝ} (ho : ∀ i j, 0
           · rw [← hx, zero_mul, zero_mul]
       _ = 1 / 2 := by rw [← Finset.sum_mul, sum_pathWeight, one_mul]
   -- the sum of the two payoffs
-  have hsum : ∀ f g : ℝ, competitivePayoff P o X W₀ V₀ n ![f, 1 - f] ![g, 1 - g] +
-      competitivePayoff P o X W₀ V₀ n ![g, 1 - g] ![f, 1 - f] ≤ 1 := by
-    intro f g
-    rw [hM, hM, ← Finset.sum_add_distrib]
-    calc ∑ x : Fin n → Fin 2, (pathWeight q x *
-          P.real {ω | V₀ ω * pathSize o g x < W₀ ω * pathSize o f x} +
-          pathWeight q x * P.real {ω | V₀ ω * pathSize o f x < W₀ ω * pathSize o g x})
-        ≤ ∑ x : Fin n → Fin 2, pathWeight q x := by
-          refine Finset.sum_le_sum fun x _ => ?_
-          rw [← mul_add]
-          exact mul_le_of_le_one_right (hπ0 x) (psi_add_le' hW hV hWV hWm hVm _ _)
-      _ = 1 := sum_pathWeight q n
+  have hsum := payoff_add_le (o := o) hX hind hq hW hV hWm hVm hWV hWVX n
   have hsumK : ∀ g : ℝ, competitivePayoff P o X W₀ V₀ n ![fK, 1 - fK] ![g, 1 - g] +
       competitivePayoff P o X W₀ V₀ n ![g, 1 - g] ![fK, 1 - fK] = 1 := by
     intro g
