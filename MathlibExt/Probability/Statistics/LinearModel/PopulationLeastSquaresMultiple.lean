@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Order.Filter.Extr
-public import Mathlib.Probability.Moments.Variance
+public import MathlibExt.Probability.Statistics.CovarianceMatrix
 
 /-!
 # Population least squares with several predictors and an intercept
@@ -23,18 +23,20 @@ residual of an intercept `a` and slopes `b` as
 `  = Var[Y - ∑ i, β i * X i] + Var[∑ i, (b i - β i) * X i] + (E[Y] - ∑ i, b i * E[X i] - a)²`,
 
 so `(a, b)` minimizes it exactly when `∑ i, (b i - β i) * X i` has variance zero and
-`a = E[Y] - ∑ i, b i * E[X i]`. When every combination `∑ i, d i * X i` with `d ≠ 0` has positive
-variance (the covariance matrix of the predictors is positive definite), the minimizer is
-unique, with slopes `β`. In a linear model `Y = c + ∑ i, β i * X i + ε` whose error `ε` is
-square-integrable and uncorrelated with every predictor, the residual `Y - ∑ i, β i * X i` is
-`c + ε`, so the model's slopes `β` satisfy the hypothesis.
+`a = E[Y] - ∑ i, b i * E[X i]`. When the covariance matrix of the predictors is positive definite,
+which holds exactly when every combination `∑ i, d i * X i` with `d ≠ 0` has positive variance,
+the minimizer is unique, with slopes `β`. In a linear model `Y = c + ∑ i, β i * X i + ε` whose
+error `ε` is square-integrable and uncorrelated with every predictor, the residual
+`Y - ∑ i, β i * X i` is `c + ε`, so the model's slopes `β` satisfy the hypothesis.
 
 ## Main results
 
 * `isMinOn_population_least_squares_multiple_iff`: the minimizers of the expected squared
   residual.
-* `isMinOn_population_least_squares_multiple_iff_of_variance_pos`: with a positive definite
-  covariance matrix of the predictors, the unique minimizer is `(E[Y] - ∑ i, β i * E[X i], β)`.
+* `isMinOn_population_least_squares_multiple_iff_of_posDef`: with a positive definite covariance
+  matrix of the predictors, the unique minimizer is `(E[Y] - ∑ i, β i * E[X i], β)`.
+* `posDef_covariance_matrix_iff`: the covariance matrix of square-integrable random variables is
+  positive definite if and only if every nonzero combination of them has positive variance.
 
 The case of one predictor is `isMinOn_population_least_squares_iff` in
 `MathlibExt.Probability.Statistics.LinearModel.PopulationLeastSquares`.
@@ -42,7 +44,7 @@ The case of one predictor is `isMinOn_population_least_squares_iff` in
 
 public section
 
-open MeasureTheory ProbabilityTheory
+open Matrix MeasureTheory ProbabilityTheory
 
 namespace MathlibExt.Probability.Statistics.LinearModel
 
@@ -124,21 +126,37 @@ theorem isMinOn_population_least_squares_multiple_iff {Y : Ω → ℝ} {X : ι �
     simp only [sub_self, add_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow]
     linarith only [hv', hs]
 
+/-- **Positive definite covariance matrix.** Let `X i`, for `i` in a finite type `ι`, be
+square-integrable real random variables under the probability measure `μ`. The covariance matrix
+with entries `cov[X i, X j; μ]` is positive definite if and only if every combination
+`∑ i, d i * X i` with `d ≠ 0` has positive variance. -/
+theorem posDef_covariance_matrix_iff {X : ι → Ω → ℝ} (hX : ∀ i, MemLp (X i) 2 μ) :
+    (Matrix.of fun i j ↦ cov[X i, X j; μ]).PosDef ↔
+      ∀ d : ι → ℝ, d ≠ 0 → 0 < Var[fun ω ↦ ∑ i, d i * X i ω; μ] := by
+  have hv (d : ι → ℝ) : Var[fun ω ↦ ∑ i, d i * X i ω; μ] =
+      star d ⬝ᵥ ((Matrix.of fun i j ↦ cov[X i, X j; μ]) *ᵥ d) := by
+    rw [star_trivial]
+    exact
+      MathlibExt.Probability.Finance.PortfolioVariance.portfolio_variance_eq_dotProduct_mulVec hX
+  simp only [Matrix.posDef_iff_dotProduct_mulVec, (posSemidef_covariance_matrix hX).isHermitian,
+    true_and, hv]
+
 /-- **Population least squares with several predictors, unique minimizer.** Let `Y` and `X i`,
 for `i` in a finite type `ι`, be square-integrable real random variables under the probability
 measure `μ`, and let `β : ι → ℝ` make the residual `Y - ∑ i, β i * X i` uncorrelated with every
-`X i`. Suppose every combination `∑ i, d i * X i` with `d ≠ 0` has positive variance, that is,
-the covariance matrix of the predictors is positive definite. Then among all pairs `(a, b)` of an
-intercept and slopes, the expected squared residual `∫ ω, (Y ω - a - ∑ i, b i * X i ω) ^ 2 ∂μ`
-is minimized exactly at `b = β` and `a = μ[Y] - ∑ i, β i * μ[X i]`. -/
-theorem isMinOn_population_least_squares_multiple_iff_of_variance_pos {Y : Ω → ℝ}
-    {X : ι → Ω → ℝ} (hY : MemLp Y 2 μ) (hX : ∀ i, MemLp (X i) 2 μ) {β : ι → ℝ}
+`X i`. Suppose the covariance matrix of the predictors, with entries `cov[X i, X j; μ]`, is
+positive definite. Then among all pairs `(a, b)` of an intercept and slopes, the expected squared
+residual `∫ ω, (Y ω - a - ∑ i, b i * X i ω) ^ 2 ∂μ` is minimized exactly at `b = β` and
+`a = μ[Y] - ∑ i, β i * μ[X i]`. -/
+theorem isMinOn_population_least_squares_multiple_iff_of_posDef {Y : Ω → ℝ} {X : ι → Ω → ℝ}
+    (hY : MemLp Y 2 μ) (hX : ∀ i, MemLp (X i) 2 μ) {β : ι → ℝ}
     (hβ : ∀ i, cov[fun ω ↦ Y ω - ∑ j, β j * X j ω, X i; μ] = 0)
-    (hpos : ∀ d : ι → ℝ, d ≠ 0 → 0 < Var[fun ω ↦ ∑ i, d i * X i ω; μ]) (a : ℝ) (b : ι → ℝ) :
+    (hpos : (Matrix.of fun i j ↦ cov[X i, X j; μ]).PosDef) (a : ℝ) (b : ι → ℝ) :
     IsMinOn (fun p : ℝ × (ι → ℝ) ↦ ∫ ω, (Y ω - p.1 - ∑ i, p.2 i * X i ω) ^ 2 ∂μ) Set.univ
         (a, b) ↔
       b = β ∧ a = μ[Y] - ∑ i, β i * μ[X i] := by
   rw [isMinOn_population_least_squares_multiple_iff hY hX hβ]
+  rw [posDef_covariance_matrix_iff hX] at hpos
   constructor
   · rintro ⟨hv, ha⟩
     have hb : b = β := by
