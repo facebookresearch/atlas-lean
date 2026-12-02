@@ -38,7 +38,8 @@ the number of its visits (each emits one letter), and `contrib s i` is its expec
   `h(I i) = h(M i) A(M i, I i) + h(D i) A(D i, I i)` and
   `h(M (i + 1)) = h(M i) A(M i, M (i + 1)) + h(D i) A(D i, M (i + 1)) + h(I i) μ` with
   `μ = A(I i, M (i + 1)) / (1 - A(I i, I i))`, which is `1` for Plan 7; the forward pass `hitPass`
-  computes all of them with `11` arithmetic operations per node; `c(M i) = h(M i)`,
+  computes all of them with `11` arithmetic operations per node; `c(M i) = h(M i)`; the number
+  of letters an insert state emits is geometric given a visit, and
   `c(I i) = h(I i) / (1 - A(I i, I i)) ≥ h(I i)`; the expected length of the emitted sequence is
   `∑ h(M i) + ∑ h(I i) / (1 - A(I i, I i))`, which is the total width of the HMM logo `logo`.
 
@@ -417,6 +418,13 @@ theorem prefixFrom_replicate_I [Semiring R] (h : ProfileHMM L α R) (k n : ℕ) 
     rw [List.replicate_succ, prefixFrom, show next (.I, k) .I = (.I, k) by simp [next], ih,
       pow_succ']
 
+theorem tsum_walkFrom_I_exit (g : ProfileHMM L α ℝ≥0∞) {k : ℕ} (hk : k ≠ L) :
+    ∑' v, (if v.head? = some .I then 0 else g.walkFrom (.I, k) v) =
+      g.trans k .I .M * ∑' w, g.walkFrom (.M, k + 1) w +
+        g.trans k .I .D * ∑' w, g.walkFrom (.D, k + 1) w := by
+  rw [tsum_list_profileState]
+  simp [walkFrom, hk, next, ENNReal.tsum_mul_left]
+
 theorem tsum_walkFrom_I (g : ProfileHMM L α ℝ≥0∞) {k : ℕ} (hk : k ≠ L) :
     ∑' w, g.walkFrom (.I, k) w = (1 - g.trans k .I .I)⁻¹ *
       (g.trans k .I .M * ∑' w, g.walkFrom (.M, k + 1) w +
@@ -433,9 +441,7 @@ theorem tsum_walkFrom_I (g : ProfileHMM L α ℝ≥0∞) {k : ℕ} (hk : k ≠ L
     refine tsum_congr fun v => ?_
     split_ifs <;> simp [hrep]
   simp only [hn, ENNReal.tsum_mul_right, ENNReal.tsum_geometric]
-  congr 1
-  rw [tsum_list_profileState]
-  simp [walkFrom, hk, next, ENNReal.tsum_mul_left]
+  rw [tsum_walkFrom_I_exit g hk]
 
 section Stochastic
 
@@ -633,33 +639,36 @@ theorem foldl_next_ne_of_I (k : ℕ) (u : List ProfileState) :
     constructor <;> intro he <;> rw [he] at hm <;>
       exact lt_irrefl k (lt_of_mem_visitsFrom hm (by simp))
 
--- The walk enters `I k` from `M k` or `D k` right after the prefix `u`, followed by `v`.
-noncomputable def entryI (k : ℕ) (q : ProfileState × ℕ) (u v : List ProfileState) : ℝ≥0∞ :=
-  (if u.foldl next q = (.M, k) ∨ u.foldl next q = (.D, k) then 1 else 0) *
-    (if v.head? = some .I then 1 else 0)
+-- The walk enters node `k` at `M k` or `D k` right after the prefix `u`, and `φ` weighs the
+-- rest `v` of the walk.
+noncomputable def entryWith (k : ℕ) (q : ProfileState × ℕ) (φ : List ProfileState → ℝ≥0∞)
+    (u v : List ProfileState) : ℝ≥0∞ :=
+  (if u.foldl next q = (.M, k) ∨ u.foldl next q = (.D, k) then 1 else 0) * φ v
 
-theorem sum_entryI_cons (k : ℕ) (q : ProfileState × ℕ) (t : ProfileState)
-    (w : List ProfileState) :
-    ∑ j ∈ Finset.range ((t :: w).length + 1), entryI k q ((t :: w).take j) ((t :: w).drop j) =
-      entryI k q [] (t :: w) +
-        ∑ j ∈ Finset.range (w.length + 1), entryI k (next q t) (w.take j) (w.drop j) := by
+theorem sum_entryWith_cons (k : ℕ) (q : ProfileState × ℕ) (φ : List ProfileState → ℝ≥0∞)
+    (t : ProfileState) (w : List ProfileState) :
+    ∑ j ∈ Finset.range ((t :: w).length + 1),
+        entryWith k q φ ((t :: w).take j) ((t :: w).drop j) =
+      entryWith k q φ [] (t :: w) +
+        ∑ j ∈ Finset.range (w.length + 1), entryWith k (next q t) φ (w.take j) (w.drop j) := by
   rw [List.length_cons, Finset.sum_range_succ', add_comm]
   rfl
 
 theorem ite_mem_visits_I {k : ℕ} {q : ProfileState × ℕ} (hq : q ≠ (.I, k))
     (w : List ProfileState) :
     (if (.I, k) ∈ visitsFrom q w then 1 else 0 : ℝ≥0∞) =
-      ∑ j ∈ Finset.range (w.length + 1), entryI k q (w.take j) (w.drop j) := by
+      ∑ j ∈ Finset.range (w.length + 1),
+        entryWith k q (fun v => if v.head? = some .I then 1 else 0) (w.take j) (w.drop j) := by
   induction w generalizing q with
-  | nil => simp [visitsFrom, entryI]
+  | nil => simp [visitsFrom, entryWith]
   | cons t w ih =>
-    rw [sum_entryI_cons]
+    rw [sum_entryWith_cons]
     by_cases hn : next q t = (.I, k)
-    · have hz : ∑ j ∈ Finset.range (w.length + 1), entryI k (next q t) (w.take j) (w.drop j) =
-          0 := by
+    · have hz : ∑ j ∈ Finset.range (w.length + 1), entryWith k (next q t)
+          (fun v => if v.head? = some .I then 1 else 0) (w.take j) (w.drop j) = 0 := by
         rw [hn]
         refine Finset.sum_eq_zero fun j _ => ?_
-        simp [entryI, (foldl_next_ne_of_I k (List.take j w)).1,
+        simp [entryWith, (foldl_next_ne_of_I k (List.take j w)).1,
           (foldl_next_ne_of_I k (List.take j w)).2]
       rw [hz, add_zero]
       obtain ⟨s', k'⟩ := q
@@ -670,9 +679,9 @@ theorem ite_mem_visits_I {k : ℕ} {q : ProfileState × ℕ} (hq : q ≠ (.I, k)
       subst hk'
       have hs' : s' ≠ .I := fun h => hq (by rw [h])
       have hqs : s' = .M ∨ s' = .D := by cases s' <;> simp_all
-      rcases hqs with h | h <;> subst h <;> simp [visitsFrom, next, entryI]
-    · have h0 : entryI k q [] (t :: w) = 0 := by
-        simp only [entryI, List.foldl_nil, List.head?_cons]
+      rcases hqs with h | h <;> subst h <;> simp [visitsFrom, next, entryWith]
+    · have h0 : entryWith k q (fun v => if v.head? = some .I then 1 else 0) [] (t :: w) = 0 := by
+        simp only [entryWith, List.foldl_nil, List.head?_cons]
         by_cases hqk : q = (.M, k) ∨ q = (.D, k)
         · have : t ≠ .I := by
             rintro rfl
@@ -700,7 +709,7 @@ theorem tsum_ite_mem_mul_I (g : ProfileHMM L α ℝ≥0∞) (k : ℕ) :
           g.walkFrom (.M, 0) w := by
         refine tsum_congr fun w => ?_
         have := ite_mem_visits_I (k := k) (q := (.M, 0)) (by simp) w
-        simp only [entryI] at this
+        simp only [entryWith] at this
         rw [← this]
         split_ifs <;> simp
     _ = ∑' u, ∑' v, ((if u.foldl next (.M, 0) = (.M, k) ∨ u.foldl next (.M, 0) = (.D, k)
@@ -1183,6 +1192,182 @@ theorem expectedLength_eq_sum :
 
 end Stochastic
 
+/-! ### The number of letters an insert state emits -/
+
+-- The number of insert moves at the start of `w`.
+def runLen : List ProfileState → ℕ
+  | [] => 0
+  | t :: w => if t = .I then runLen w + 1 else 0
+
+theorem runLen_replicate_append {v : List ProfileState} (hv : v.head? ≠ some .I) (m : ℕ) :
+    runLen (List.replicate m .I ++ v) = m := by
+  induction m with
+  | zero =>
+    cases v with
+    | nil => rfl
+    | cons t v => simp only [List.head?_cons, ne_eq, Option.some.injEq] at hv; simp [runLen, hv]
+  | succ m ih => simp [List.replicate_succ, runLen, ih]
+
+theorem count_visitsFrom_I (k : ℕ) (w : List ProfileState) :
+    (visitsFrom (.I, k) w).count (.I, k) = runLen w := by
+  induction w with
+  | nil => rfl
+  | cons t w ih =>
+    rw [visitsFrom, List.count_cons]
+    by_cases ht : t = .I
+    · subst ht
+      rw [show next (.I, k) .I = (.I, k) by simp [next], ih]
+      simp [runLen]
+    · have h0 : (visitsFrom (next (.I, k) t) w).count (.I, k) = 0 := by
+        rw [List.count_eq_zero]
+        intro hm
+        have := le_of_mem_visitsFrom hm
+        simp [next, ht] at this
+      rw [h0]
+      simp [runLen, ht, next]
+
+theorem ite_count_visits_I {k n : ℕ} {q : ProfileState × ℕ} (hq : q ≠ (.I, k))
+    (w : List ProfileState) :
+    (if (visitsFrom q w).count (.I, k) = n + 1 then 1 else 0 : ℝ≥0∞) =
+      ∑ j ∈ Finset.range (w.length + 1),
+        entryWith k q (fun v => if runLen v = n + 1 then 1 else 0) (w.take j) (w.drop j) := by
+  induction w generalizing q with
+  | nil => simp [visitsFrom, entryWith, runLen]
+  | cons t w ih =>
+    rw [sum_entryWith_cons]
+    by_cases hn : next q t = (.I, k)
+    · have hz : ∑ j ∈ Finset.range (w.length + 1),
+          entryWith k (next q t) (fun v => if runLen v = n + 1 then 1 else 0)
+            (w.take j) (w.drop j) = 0 := by
+        rw [hn]
+        refine Finset.sum_eq_zero fun j _ => ?_
+        simp [entryWith, (foldl_next_ne_of_I k (List.take j w)).1,
+          (foldl_next_ne_of_I k (List.take j w)).2]
+      rw [hz, add_zero]
+      obtain ⟨s', k'⟩ := q
+      have hn' := hn
+      simp only [next, Prod.mk.injEq] at hn'
+      obtain ⟨rfl, hk'⟩ := hn'
+      simp only [↓reduceIte] at hk'
+      subst hk'
+      have hs' : s' ≠ .I := fun h => hq (by rw [h])
+      have hqs : s' = .M ∨ s' = .D := by cases s' <;> simp_all
+      rw [visitsFrom, hn, List.count_cons, count_visitsFrom_I]
+      rcases hqs with h | h <;> subst h <;> simp [entryWith, runLen]
+    · have h0 : entryWith k q (fun v => if runLen v = n + 1 then 1 else 0) [] (t :: w) = 0 := by
+        simp only [entryWith, List.foldl_nil]
+        by_cases hqk : q = (.M, k) ∨ q = (.D, k)
+        · have : t ≠ .I := by
+            rintro rfl
+            apply hn
+            rcases hqk with rfl | rfl <;> simp [next]
+          simp [runLen, this]
+        · simp [hqk]
+      rw [← ih hn, h0, zero_add, visitsFrom, List.count_cons]
+      simp [hn]
+
+theorem tsum_runLen (g : ProfileHMM L α ℝ≥0∞) (s : ProfileState) {k : ℕ} (hk : k ≠ L)
+    (n : ℕ) :
+    ∑' v, (if runLen v = n + 1 then (1 : ℝ≥0∞) else 0) * g.walkFrom (s, k) v =
+      g.trans k s .I * g.trans k .I .I ^ n *
+        (g.trans k .I .M * ∑' w, g.walkFrom (.M, k + 1) w +
+          g.trans k .I .D * ∑' w, g.walkFrom (.D, k + 1) w) := by
+  rw [tsum_replicate_append .I, ← tsum_walkFrom_I_exit g hk]
+  have hm : ∀ m, ∑' v : List ProfileState, (if v.head? = some .I then 0 else
+      (if runLen (List.replicate m .I ++ v) = n + 1 then (1 : ℝ≥0∞) else 0) *
+        g.walkFrom (s, k) (List.replicate m .I ++ v)) =
+      if m = n + 1 then g.trans k s .I * g.trans k .I .I ^ n *
+        ∑' v, (if v.head? = some .I then 0 else g.walkFrom (.I, k) v) else 0 := by
+    intro m
+    split_ifs with hmn
+    · subst hmn
+      rw [← ENNReal.tsum_mul_left]
+      refine tsum_congr fun v => ?_
+      by_cases hv : v.head? = some .I
+      · simp [hv]
+      · rw [runLen_replicate_append hv, walkFrom_append, prefixFrom_replicate_succ,
+          foldl_next_replicate_succ]
+        simp [hv]
+    · refine (tsum_congr fun v => ?_).trans tsum_zero
+      by_cases hv : v.head? = some .I
+      · simp [hv]
+      · simp [hv, runLen_replicate_append hv, hmn]
+  rw [tsum_congr hm, tsum_ite_eq]
+
+section Stochastic
+
+variable {h : ProfileHMM L α ℝ} (hs : h.IsStochastic)
+include hs
+
+theorem tsum_count_I_eq_succ {k : ℕ} (hk0 : 0 < k) (hkL : k < L) (n : ℕ) :
+    ∑' w, (if (visitsFrom (.M, 0) w).count (.I, k) = n + 1 then
+        h.toENNReal.walkFrom (.M, 0) w else 0) =
+      (h.toENNReal.fwd (.M, k) * h.toENNReal.trans k .M .I +
+        h.toENNReal.fwd (.D, k) * h.toENNReal.trans k .D .I) *
+          (h.toENNReal.trans k .I .I ^ n * (1 - h.toENNReal.trans k .I .I)) := by
+  have hexit : h.toENNReal.trans k .I .M * ∑' w, h.toENNReal.walkFrom (.M, k + 1) w +
+      h.toENNReal.trans k .I .D * ∑' w, h.toENNReal.walkFrom (.D, k + 1) w =
+        1 - h.toENNReal.trans k .I .I := by
+    rw [tsum_walkFrom_eq_one hs ⟨by omega, by omega, by simp⟩,
+      tsum_walkFrom_eq_one hs ⟨by omega, by omega, by simp⟩, mul_one, mul_one,
+      toENNReal_exit_I hs hk0 hkL]
+  let φ : List ProfileState → ℝ≥0∞ := fun v => if runLen v = n + 1 then 1 else 0
+  calc ∑' w, (if (visitsFrom (.M, 0) w).count (.I, k) = n + 1 then
+        h.toENNReal.walkFrom (.M, 0) w else 0)
+      = ∑' w, (∑ j ∈ Finset.range (w.length + 1), entryWith k (.M, 0) φ (w.take j) (w.drop j)) *
+          h.toENNReal.walkFrom (.M, 0) w := by
+        refine tsum_congr fun w => ?_
+        rw [← ite_count_visits_I (by simp) w]
+        split_ifs <;> simp
+    _ = ∑' u, ∑' v, entryWith k (.M, 0) φ u v *
+          (h.toENNReal.prefixFrom (.M, 0) u *
+            h.toENNReal.walkFrom (u.foldl next (.M, 0)) v) := tsum_sum_prefix _ _ _
+    _ = ∑' u, ((if u.foldl next (.M, 0) = (.M, k) then h.toENNReal.prefixFrom (.M, 0) u
+            else 0) * h.toENNReal.trans k .M .I +
+          (if u.foldl next (.M, 0) = (.D, k) then h.toENNReal.prefixFrom (.M, 0) u else 0) *
+            h.toENNReal.trans k .D .I) *
+          (h.toENNReal.trans k .I .I ^ n * (1 - h.toENNReal.trans k .I .I)) := by
+        refine tsum_congr fun u => ?_
+        have hrw : ∀ v, entryWith k (.M, 0) φ u v * (h.toENNReal.prefixFrom (.M, 0) u *
+            h.toENNReal.walkFrom (u.foldl next (.M, 0)) v) =
+            (if u.foldl next (.M, 0) = (.M, k) ∨ u.foldl next (.M, 0) = (.D, k) then
+              h.toENNReal.prefixFrom (.M, 0) u else 0) *
+                (φ v * h.toENNReal.walkFrom (u.foldl next (.M, 0)) v) := by
+          intro v; simp only [entryWith]; split_ifs <;> ring
+        rw [tsum_congr hrw, ENNReal.tsum_mul_left]
+        by_cases hM : u.foldl next (.M, 0) = (.M, k)
+        · rw [hM, tsum_runLen _ _ (by omega) n, hexit]
+          simp; ring
+        · by_cases hD : u.foldl next (.M, 0) = (.D, k)
+          · rw [hD, tsum_runLen _ _ (by omega) n, hexit]
+            simp; ring
+          · simp [hM, hD]
+    _ = _ := by
+        rw [ENNReal.tsum_mul_right, tsum_add, ENNReal.tsum_mul_right, ENNReal.tsum_mul_right]
+        rfl
+
+theorem tsum_letters_I_eq_succ {k : ℕ} (hk0 : 0 < k) (hkL : k < L) (n : ℕ) :
+    ∑' w, (if letters .I k w = n + 1 then h.walkProb w else 0) =
+      h.hit .I k * (1 - h.trans k .I .I) * h.trans k .I .I ^ n := by
+  calc ∑' w, (if letters .I k w = n + 1 then h.walkProb w else 0)
+      = ∑' w, ((if (visitsFrom (.M, 0) w).count (.I, k) = n + 1 then (1 : ℝ≥0∞) else 0)).toReal *
+          h.walkProb w := tsum_congr fun w => by
+        simp only [letters, reduceCtorEq, ↓reduceIte]; split_ifs <;> simp
+    _ = (∑' w, (if (visitsFrom (.M, 0) w).count (.I, k) = n + 1 then (1 : ℝ≥0∞) else 0) *
+          h.toENNReal.walkFrom (.M, 0) w).toReal :=
+        tsum_mul_walkProb hs _ (fun w => by split_ifs <;> simp)
+    _ = (∑' w, (if (visitsFrom (.M, 0) w).count (.I, k) = n + 1 then
+          h.toENNReal.walkFrom (.M, 0) w else 0)).toReal := by
+        congr 1; exact tsum_congr fun w => by split_ifs <;> simp
+    _ = _ := by
+        rw [tsum_count_I_eq_succ hs hk0 hkL n, ENNReal.toReal_mul, ENNReal.toReal_mul,
+          ← hit_I_eq hs hk0 hkL, ENNReal.toReal_pow,
+          ENNReal.toReal_sub_of_le (toENNReal_self_lt_one hs hk0 hkL).le ENNReal.one_ne_top,
+          ENNReal.toReal_one, toReal_trans hs _ hkL (by omega)]
+        ring
+
+end Stochastic
+
 /-! ### The forward pass -/
 
 -- `passFrom h n i m`: the triples `(h(M j), h(D j), h(I j))` for `j = i, …, i + n - 1`,
@@ -1417,8 +1602,10 @@ self-loops of probability less than `1`. Write `h(s i)` for `hit s i`, `c(s i)` 
   `h(M (i + 1)) = h(M i) A(M i, M (i + 1)) + h(D i) A(D i, M (i + 1)) + h(I i)` for `1 ≤ i < L`;
 * the forward pass `hitPass` returns the triples `(h(M i), h(D i), h(I i))` for `i = 1, …, L` and
   takes time `11 L`;
-* `c(M i) = h(M i)` for `1 ≤ i ≤ L`, and `c(I i) = h(I i) / (1 - A(I i, I i)) ≥ h(I i)` for
-  `1 ≤ i < L`;
+* `c(M i) = h(M i)` for `1 ≤ i ≤ L`; for `1 ≤ i < L`, a walk visiting `I i` emits there a
+  geometric number of letters with exit probability `1 - A(I i, I i)`: the probability that the
+  contribution `letters I i` of `I i` is `n + 1` is `h(I i) (1 - A(I i, I i)) A(I i, I i) ^ n`; and
+  `c(I i) = h(I i) / (1 - A(I i, I i)) ≥ h(I i)`;
 * the expected length `expectedLength` of the emitted sequence is
   `∑_{i = 1}^{L} h(M i) + ∑_{i = 1}^{L - 1} h(I i) / (1 - A(I i, I i))`;
 * the widths of the stacks of the HMM logo `logo π` sum to the expected length, and the part of
@@ -1444,6 +1631,8 @@ theorem hit_contrib [Fintype α] (h : ProfileHMM L α ℝ) (hs : h.IsStochastic)
       h.hitPass.time = 11 * L) ∧
     (∀ i, 1 ≤ i → i ≤ L → h.contrib .M i = h.hit .M i) ∧
     (∀ i, 1 ≤ i → i < L →
+      (∀ n, ∑' w, (if letters .I i w = n + 1 then h.walkProb w else 0) =
+        h.hit .I i * (1 - h.trans i .I .I) * h.trans i .I .I ^ n) ∧
       h.contrib .I i = h.hit .I i / (1 - h.trans i .I .I) ∧ h.hit .I i ≤ h.contrib .I i) ∧
     h.expectedLength = ∑ i ∈ Finset.Icc 1 L, h.hit .M i +
       ∑ i ∈ Finset.Icc 1 (L - 1), h.hit .I i / (1 - h.trans i .I .I) ∧
@@ -1459,7 +1648,8 @@ theorem hit_contrib [Fintype α] (h : ProfileHMM L α ℝ) (hs : h.IsStochastic)
     fun i hi hiL => by linarith [hit_M_add_hit_D hs hi hiL], hit_M_one hs, hI,
     fun hp i hi hiL => ?_, ⟨hitPass_ret hs, passFrom_time h L 1 _⟩,
     fun i hi hiL => contrib_M_eq hs hi hiL,
-    fun i hi hiL => ⟨contrib_I_eq hs hi hiL, hit_le_contrib_I hs hi hiL⟩, ?_,
+    fun i hi hiL => ⟨tsum_letters_I_eq_succ hs hi hiL, contrib_I_eq hs hi hiL,
+      hit_le_contrib_I hs hi hiL⟩, ?_,
     sum_width_logo hs π, ?_⟩
   · obtain ⟨h1, h2⟩ := hI i hi hiL
     refine ⟨by rw [h1, hp.no_DI, mul_zero, add_zero], ?_⟩
