@@ -41,41 +41,41 @@ example : recombinationDistanceKernel 0 = Measure.dirac 0 :=
   recombinationDistanceKernel_apply_of_nonpos le_rfl
 
 /-- At `t = 100` generations the spanning segment length is Erlang-2 of rate `2` per cM. -/
-example : segmentLengthKernel 100 = gammaMeasure 2 2 := by
-  rw [segmentLengthKernel_apply_of_pos (by norm_num)]
+example : spanningLengthKernel 100 = gammaMeasure 2 2 := by
+  rw [spanningLengthKernel_apply_of_pos (by norm_num)]
   norm_num
 
 /-- At `t = -1` the Erlang-2 kernel is the Dirac mass at `0` (a convention). -/
-example : segmentLengthKernel (-1) = Measure.dirac 0 :=
-  segmentLengthKernel_apply_of_nonpos (by norm_num)
+example : spanningLengthKernel (-1) = Measure.dirac 0 :=
+  spanningLengthKernel_apply_of_nonpos (by norm_num)
 
 /-- At `t = 50`, two independent exponential distances of rate `1` add up to an Erlang-2 length
 of rate `1`. -/
 example : ((recombinationDistanceKernel ×ₖ recombinationDistanceKernel).map
     (fun p : ℝ × ℝ => p.1 + p.2)) 50 = gammaMeasure 2 1 := by
-  rw [map_add_prod_recombinationDistanceKernel, segmentLengthKernel_apply_of_pos (by norm_num)]
+  rw [map_add_prod_recombinationDistanceKernel, spanningLengthKernel_apply_of_pos (by norm_num)]
   norm_num
 
 /-! ### Non-vacuity: a model satisfying the hypotheses -/
 
-/-- The model as a joint law: on `ℝ × ℝ` with the law `Exp(1/50) ⊗ₘ segmentLengthKernel`, the first
+/-- The model as a joint law: on `ℝ × ℝ` with the law `Exp(1/50) ⊗ₘ spanningLengthKernel`, the first
 coordinate is the time `t` and the second the spanning length `L`. -/
 theorem hasLaw_fst_compProd :
     HasLaw Prod.fst (expMeasure (50 : ℝ)⁻¹)
-      (expMeasure (50 : ℝ)⁻¹ ⊗ₘ segmentLengthKernel) := by
+      (expMeasure (50 : ℝ)⁻¹ ⊗ₘ spanningLengthKernel) := by
   have := isProbabilityMeasure_expMeasure (show (0 : ℝ) < 50⁻¹ by norm_num)
   exact ⟨measurable_fst.aemeasurable, by rw [← Measure.fst, Measure.fst_compProd]⟩
 
 theorem hasCondDistrib_snd_compProd :
-    HasCondDistrib Prod.snd Prod.fst segmentLengthKernel
-      (expMeasure (50 : ℝ)⁻¹ ⊗ₘ segmentLengthKernel) := by
+    HasCondDistrib Prod.snd Prod.fst spanningLengthKernel
+      (expMeasure (50 : ℝ)⁻¹ ⊗ₘ spanningLengthKernel) := by
   rw [HasCondDistrib, hasLaw_fst_compProd.map_eq]
   exact HasLaw.id
 
 /-- The main statement applies to this model: the spanning length has density
 `100 * 50 ^ 2 * l / (50 + 50 * l) ^ 3 = 2 * l / (1 + l) ^ 3` on `l ≥ 0`, and the probability that a
 site is spanned by a shared segment of length in `[0, 1]` is `1 / 4`. -/
-example : HasLaw Prod.snd (spanningLengthLaw 50) (expMeasure (50 : ℝ)⁻¹ ⊗ₘ segmentLengthKernel) ∧
+example : HasLaw Prod.snd (spanningLengthLaw 50) (expMeasure (50 : ℝ)⁻¹ ⊗ₘ spanningLengthKernel) ∧
     (spanningLengthLaw 50).real (Icc 0 1) = 1 / 4 := by
   have h := ibdSegmentLength_constantSize.{0, 0} (show (0 : ℝ) < 50 by norm_num)
   refine ⟨h.2.1.1 _ Prod.fst Prod.snd hasLaw_fst_compProd hasCondDistrib_snd_compProd, ?_⟩
@@ -85,7 +85,7 @@ example : HasLaw Prod.snd (spanningLengthLaw 50) (expMeasure (50 : ℝ)⁻¹ ⊗
 /-- The two-sided form of the model: on `ℝ × (ℝ × ℝ)` with the law
 `Exp(1/50) ⊗ₘ (recombinationDistanceKernel ×ₖ recombinationDistanceKernel)`, the distances to the
 first recombination on either side add up to a spanning length with the Erlang-2 kernel. -/
-example : HasCondDistrib (fun ω : ℝ × (ℝ × ℝ) => ω.2.1 + ω.2.2) Prod.fst segmentLengthKernel
+example : HasCondDistrib (fun ω : ℝ × (ℝ × ℝ) => ω.2.1 + ω.2.2) Prod.fst spanningLengthKernel
     (expMeasure (50 : ℝ)⁻¹ ⊗ₘ (recombinationDistanceKernel ×ₖ recombinationDistanceKernel)) := by
   have := isProbabilityMeasure_expMeasure (show (0 : ℝ) < 50⁻¹ by norm_num)
   have ht : HasLaw Prod.fst (expMeasure (50 : ℝ)⁻¹)
@@ -102,7 +102,7 @@ example : HasCondDistrib (fun ω : ℝ × (ℝ × ℝ) => ω.2.1 + ω.2.2) Prod.
 sites spanned by a shared segment longer than `1` cM is `3 / 4` at `N_e = 50`. -/
 example : ∫ ω, ((Finset.univ : Finset (Fin 1)).card : ℝ)⁻¹ *
       ∑ γ ∈ (Finset.univ : Finset (Fin 1)), (Ici 1).indicator 1 ((fun _ => Prod.snd) γ ω)
-        ∂(expMeasure (50 : ℝ)⁻¹ ⊗ₘ segmentLengthKernel) = 3 / 4 := by
+        ∂(expMeasure (50 : ℝ)⁻¹ ⊗ₘ spanningLengthKernel) = 3 / 4 := by
   rw [((ibdSegmentLength_constantSize.{0, 0} (show (0 : ℝ) < 50 by norm_num)).2.2.1 _ _
     (fun _ => Prod.fst) (fun _ => Prod.snd) Finset.univ_nonempty
     (fun _ _ => ⟨hasLaw_fst_compProd, hasCondDistrib_snd_compProd⟩)).2 1 zero_le_one]
