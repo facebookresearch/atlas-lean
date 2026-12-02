@@ -100,8 +100,9 @@ theorem empiricalRademacher_empty {n : ℕ} :
   unfold empiricalRademacher
   simp
 
-/-- Bridge to the unnormalized Massart form: the left side of `massart_finite_class`
-divided by `n`. Holds for every `n`, including `n = 0` (both sides `0`). -/
+/-- Bridge to the unnormalized Massart form: for a nonempty class `A` (`hA`), the left side
+of `massart_finite_class` divided by `n`. Holds for every `n`, including `n = 0` (both sides
+`0`). -/
 theorem empiricalRademacher_eq_sum_sup'_div {n : ℕ} {A : Finset (Fin n → ℝ)}
     (hA : A.Nonempty) :
     empiricalRademacher A =
@@ -296,8 +297,9 @@ theorem empiricalRademacher_image_add_const {n : ℕ} (A : Finset (Fin n → ℝ
     rw [hAe]
     simp [Finset.image_empty, empiricalRademacher_empty]
 
-/-- Bridge to the Boolean form: the left side of `rademacher_finite_class` is the empirical
-Rademacher complexity of the `±1` image of the class. -/
+/-- Bridge to the Boolean form: for a nonempty class `H` of Boolean labelings (`hH`), the left
+side of `rademacher_finite_class` is the empirical Rademacher complexity of the `±1` image of
+the class. -/
 theorem empiricalRademacher_image_sign {m : ℕ} {H : Finset (Fin m → Bool)}
     (hH : H.Nonempty) :
     empiricalRademacher (H.image fun h i => if h i then (1 : ℝ) else -1) =
@@ -318,8 +320,8 @@ theorem empiricalRademacher_le_massart {n : ℕ} {A : Finset (Fin n → ℝ)} (h
   rw [empiricalRademacher_eq_sum_sup'_div hA, mul_comm (A.sup' hA _)]
   exact div_le_div_of_nonneg_right (massart_finite_class hA) (Nat.cast_nonneg n)
 
-/-- Centered Massart bound: by translation invariance, the Massart bound applies with the
-largest Euclidean norm measured from any center `c`. -/
+/-- Centered Massart bound: for a nonempty class `A` (`hA`), by translation invariance, the
+Massart bound applies with the largest Euclidean norm measured from any center `c`. -/
 theorem empiricalRademacher_le_massart_centered {n : ℕ} {A : Finset (Fin n → ℝ)}
     (hA : A.Nonempty) (c : Fin n → ℝ) :
     empiricalRademacher A ≤

@@ -21,11 +21,12 @@ problem, there called CLIQUE COVER).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Combinatorics.SimpleGraph.Clique
-public import WantedExt.Complexity.NPComplete.PartitionIntoCliquesWanted
+public import CSLibExt.Complexity.NPComplete.PartitionIntoCliquesDefs
 
 @[expose] public section
 
@@ -42,7 +43,7 @@ integer `K ≤ |V|`. QUESTION: can the vertices of `G` be partitioned into `k �
 `V₁, V₂, …, V_k` such that, for `1 ≤ i ≤ k`, the subgraph induced by `Vᵢ` is a complete graph?
 
 This is the restriction of PARTITION INTO CLIQUES
-(`WantedExt.Complexity.NPComplete.PartitionIntoCliquesWanted`, [GT15]) to graphs with no `K₄`. The
+(`CSLibExt.Complexity.NPComplete.PartitionIntoCliquesDefs`, [GT15]) to graphs with no `K₄`. The
 instance, the graph, the parent well-formedness condition (simple edge list, `0 < K ≤ |V|`) and the
 question are that module's; the restriction is added to `WellFormed` as Mathlib's
 `SimpleGraph.CliqueFree 4` (no 4 pairwise adjacent vertices). Garey and Johnson point to their
@@ -54,11 +55,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- Well-formedness of an instance: a well-formed PARTITION INTO CLIQUES instance (simple edge
@@ -75,12 +74,18 @@ noncomputable def partitionIntoCliquesK4FreeDec :
   | some i => decide (WellFormed i ∧ PartitionIntoCliquesFeasible i)
   | none => false
 
-/-- **PARTITION INTO CLIQUES is NP-complete for K₄-free graphs.** Source: Garey and Johnson
-(1979), [GT15], comment, and Theorem 3.7. -/
-public theorem_wanted partitionIntoCliquesK4Free_npComplete :
-    partitionIntoCliquesK4FreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L partitionIntoCliquesK4FreeDec
+/-- **PARTITION INTO CLIQUES belongs to NP for K₄-free graphs.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted partitionIntoCliquesK4Free_mem_NP :
+    partitionIntoCliquesK4FreeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PARTITION INTO CLIQUES for K₄-free graphs.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT15], comment, and Theorem 3.7.
+-/
+public theorem_wanted satDec_polyManyOneRed_partitionIntoCliquesK4Free :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec partitionIntoCliquesK4FreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.PartitionIntoCliquesK4Free

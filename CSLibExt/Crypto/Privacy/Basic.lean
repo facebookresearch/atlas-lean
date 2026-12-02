@@ -69,6 +69,57 @@ def DifferentiallyPrivate (Adj : X → X → Prop) (M : X → Measure Ω) (ε : 
 def histogramAdj {U : Type*} [Fintype U] (x y : U → ℕ) : Prop :=
   ∑ u, |(x u : ℤ) - y u| ≤ 1
 
+/-- **Single-record characterization of histogram adjacency.** Two natural-number histograms
+`x` and `y` over a finite type with decidable equality are neighbours exactly when they coincide
+or one is obtained from the other by adding `1` at one coordinate and leaving all other counts
+unchanged. If the type is empty, only the equality case is possible. -/
+theorem histogramAdj_iff_eq_or_add_single {U : Type*} [Fintype U] [DecidableEq U]
+    {x y : U → ℕ} :
+    histogramAdj x y ↔ x = y ∨ ∃ u, x = y + Pi.single u 1 ∨ y = x + Pi.single u 1 := by
+  constructor
+  · intro h
+    by_cases hxy : x = y
+    · exact Or.inl hxy
+    obtain ⟨u, hu⟩ : ∃ u, x u ≠ y u := not_forall.mp fun heq ↦ hxy (funext heq)
+    change ∑ v, |(x v : ℤ) - y v| ≤ 1 at h
+    rw [← Finset.sum_erase_add _ _ (Finset.mem_univ u)] at h
+    have hu' : (x u : ℤ) ≠ y u := by exact_mod_cast hu
+    have hpos := abs_pos.mpr (sub_ne_zero.mpr hu')
+    have hrest : 0 ≤ ∑ v ∈ Finset.univ.erase u, |(x v : ℤ) - y v| :=
+      Finset.sum_nonneg fun _ _ ↦ abs_nonneg _
+    have hzero : ∑ v ∈ Finset.univ.erase u, |(x v : ℤ) - y v| = 0 := by omega
+    have heq (v : U) (hv : v ≠ u) : x v = y v := by
+      have hz := (Finset.sum_eq_zero_iff_of_nonneg (fun _ _ ↦ abs_nonneg _)).mp hzero v
+        (Finset.mem_erase.mpr ⟨hv, Finset.mem_univ _⟩)
+      have := abs_eq_zero.mp hz
+      omega
+    have hone : |(x u : ℤ) - y u| = 1 := by omega
+    have hcount : x u = y u + 1 ∨ y u = x u + 1 := by
+      rcases abs_cases ((x u : ℤ) - y u) with hsign | hsign <;> omega
+    refine Or.inr ⟨u, hcount.imp (fun hx ↦ ?_) (fun hy ↦ ?_)⟩
+    · funext v
+      by_cases hv : v = u
+      · subst v
+        simpa using hx
+      · simpa [Pi.single_eq_of_ne hv] using heq v hv
+    · funext v
+      by_cases hv : v = u
+      · subst v
+        simpa using hy
+      · simpa [Pi.single_eq_of_ne hv] using (heq v hv).symm
+  · have hinc (z : U → ℕ) (u : U) : histogramAdj (z + Pi.single u 1) z := by
+      rw [histogramAdj, Finset.sum_eq_single u]
+      · simp
+      · intro v _ hv
+        simp [Pi.single_eq_of_ne hv]
+      · simp
+    rintro (rfl | ⟨u, hx | hy⟩)
+    · simp [histogramAdj]
+    · rw [hx]
+      exact hinc y u
+    · rw [hy]
+      simpa only [histogramAdj, abs_sub_comm] using hinc x u
+
 /-- **Neighbouring row databases.** Two databases of `n` rows, `S S' : Fin n → U`, are neighbours
 when they differ in at most one row, i.e. their Hamming distance is at most `1` (Dwork and Roth,
 2014, Section 2.3, the representation of databases as ordered lists of rows). Equal databases are
@@ -93,7 +144,7 @@ and Roth, 2014, Definition 2.4 with `δ = 0`). -/
 theorem differentiallyPrivate_zero_iff_le_smul :
     DifferentiallyPrivate Adj M ε 0 ↔
       ∀ ⦃x y : X⦄, Adj x y → M x ≤ ENNReal.ofReal (Real.exp ε) • M y := by
-  simp only [DifferentiallyPrivate, add_zero, Measure.le_iff, Measure.smul_apply, smul_eq_mul]
+  simp only [DifferentiallyPrivate, add_zero, Measure.le_iff, smul_apply, smul_eq_mul]
 
 /-- **Post-processing by a measurable map.** If `M` is `(ε, δ)`-differentially private and
 `f : Ω → Ω'` is measurable, then `x ↦ f_* (M x)` is `(ε, δ)`-differentially private (Dwork and
