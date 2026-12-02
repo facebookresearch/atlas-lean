@@ -1,0 +1,16 @@
+# Eilenberg varieties, pseudovarieties, and Schützenberger's theorem
+
+- [Aperiodicity of a finite monoid is uniform](exists-uniform.md)
+- [Quotients of aperiodic monoids are aperiodic](of-surjective.md)
+- [Submonoids of aperiodic monoids are aperiodic](submonoid.md)
+- [Products of aperiodic monoids are aperiodic](prod.md)
+- [Aperiodicity is preserved by isomorphism](of-mul-equiv.md)
+- [The trivial monoid is aperiodic](of-punit.md)
+- [The aperiodic finite monoids form a pseudovariety](aperiodic-is-pseudovariety.md)
+- [Star-free languages are regular](is-regular.md)
+- [The letters of a power of a word](to-list-pow.md)
+- [The length of a power of a word](length-to-list-pow.md)
+- [A one-letter language has an aperiodic syntactic monoid](of-syntactic-monoid-singleton.md)
+- [Concatenation preserves aperiodic syntactic monoids](of-syntactic-monoid-concat.md)
+- [Star-free languages have aperiodic syntactic monoids](aperiodic-syntactic-monoid.md)
+- [Is Star Free](is-star-free.md)

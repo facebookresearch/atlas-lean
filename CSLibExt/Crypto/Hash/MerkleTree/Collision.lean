@@ -67,7 +67,11 @@ def findCollision [DecidableEq A] (l : List A) (i : ℕ) (x : A) (p : List A) :
   | some y =>
       findCollisionAux h (Nat.clog 2 l.length) l.length i x p y (authPath h l i)
 
-private theorem findCollisionAux_complete [DecidableEq A] :
+/-- **Two-path collision extraction.** If two distinct starting values `x ≠ y` recompute along
+paths `p` and `q` to the same value `r` (with `k` levels remaining from a tree of `n` leaves at
+position `i`), then the lockstep walk `findCollisionAux` returns a collision: two distinct
+inputs of `h` with equal outputs. -/
+theorem findCollisionAux_complete [DecidableEq A] :
     ∀ (k n i : ℕ) (x : A) (p : List A) (y : A) (q : List A) (r : A),
       x ≠ y → recompute h k n i x p = some r → recompute h k n i y q = some r →
         ∃ c, findCollisionAux h k n i x p y q = some c ∧ IsCollision h c
