@@ -1,6 +1,6 @@
 # Two-quality trade with each quality made in one country
 
-In the setting of the [trade equilibrium with incomplete specialization and two quality levels](trade-equilibrium-with-incomplete-specialization.md), with populations $N^R, N^P > 0$, income distributions $G^R, G^P$, $0 < L < H$, and $\lambda_q = e^{-t_qq/\theta_q} \in (0, 1]$, suppose that all varieties of quality $H$ are produced in $R$ ($n^P_H = 0$, $n^R_H = n_H$) and all varieties of quality $L$ in $P$ ($n^R_L = 0$, $n^P_L = n_L$). The effective numbers are then $\tilde n^R_H = n_H$, $\tilde n^R_L = \lambda_Ln_L$, $\tilde n^P_H = \lambda_Hn_H$ and $\tilde n^P_L = n_L$. Let
+In the setting of the [trade equilibrium with incomplete specialization and two quality levels](../income-distribution-and-product-quality/trade-equilibrium-with-incomplete-specialization.md), with populations $N^R, N^P > 0$, income distributions $G^R, G^P$, $0 < L < H$, and $\lambda_q = e^{-t_qq/\theta_q} \in (0, 1]$, suppose that all varieties of quality $H$ are produced in $R$ ($n^P_H = 0$, $n^R_H = n_H$) and all varieties of quality $L$ in $P$ ($n^R_L = 0$, $n^P_L = n_L$). The effective numbers are then $\tilde n^R_H = n_H$, $\tilde n^R_L = \lambda_Ln_L$, $\tilde n^P_H = \lambda_Hn_H$ and $\tilde n^P_L = n_L$. Let
 
 $$\rho^k_L(y) = \frac{(\tilde n^k_L)^{\theta_L}\phi_L(y)}{(\tilde n^k_L)^{\theta_L}\phi_L(y) + (\tilde n^k_H)^{\theta_H}\phi_H(y)}, \qquad \rho^k_H = 1 - \rho^k_L,$$
 
@@ -16,7 +16,7 @@ $$N^P\mathbb E^P[\rho^P_L] + N^R\mathbb E^R[\rho^R_L] = n_Lx_L, \qquad N^R\mathb
 
 **Proof.** (1) Add the two conditions and use $\rho^k_L + \rho^k_H = 1$.
 
-(2) Put $N = N^R + N^P$, $w_k = N^k/N$, $n_L = sN/x_L$ and $n_H = (1 - s)N/x_H$ with $s \in (0, 1)$. By (1) the configurations are exactly the zeros in $(0, 1)$ of $h(s) = w_P\mathbb E^P[\rho^P_L] + w_R\mathbb E^R[\rho^R_L] - s$, since on the line of (1) the second condition follows from the first. Here $\rho^k_L = 1/(1 + \beta_k(s)\psi(y))$ with $\psi = \phi_H/\phi_L > 0$, $\beta_P(s) = (\lambda_H(1 - s)N/x_H)^{\theta_H}/(sN/x_L)^{\theta_L}$ and $\beta_R(s) = ((1 - s)N/x_H)^{\theta_H}/(\lambda_LsN/x_L)^{\theta_L}$. As in the proof of the [unique autarky equilibrium](unique-autarky-equilibrium-with-two-qualities.md), $\partial\rho^k_L/\partial s = \rho^k_L\rho^k_H(\theta_L/s + \theta_H/(1 - s))$, bounded uniformly in $y$ on compact subintervals, so by the mean value theorem and dominated convergence $h$ is continuously differentiable with $h'(s) = (\theta_L/s + \theta_H/(1 - s))\sum_kw_k\mathbb E^k[\rho^k_L\rho^k_H] - 1$.
+(2) Put $N = N^R + N^P$, $w_k = N^k/N$, $n_L = sN/x_L$ and $n_H = (1 - s)N/x_H$ with $s \in (0, 1)$. By (1) the configurations are exactly the zeros in $(0, 1)$ of $h(s) = w_P\mathbb E^P[\rho^P_L] + w_R\mathbb E^R[\rho^R_L] - s$, since on the line of (1) the second condition follows from the first. Here $\rho^k_L = 1/(1 + \beta_k(s)\psi(y))$ with $\psi = \phi_H/\phi_L > 0$, $\beta_P(s) = (\lambda_H(1 - s)N/x_H)^{\theta_H}/(sN/x_L)^{\theta_L}$ and $\beta_R(s) = ((1 - s)N/x_H)^{\theta_H}/(\lambda_LsN/x_L)^{\theta_L}$. As in the proof of the [unique autarky equilibrium](../income-distribution-and-product-quality/unique-autarky-equilibrium-with-two-qualities.md), $\partial\rho^k_L/\partial s = \rho^k_L\rho^k_H(\theta_L/s + \theta_H/(1 - s))$, bounded uniformly in $y$ on compact subintervals, so by the mean value theorem and dominated convergence $h$ is continuously differentiable with $h'(s) = (\theta_L/s + \theta_H/(1 - s))\sum_kw_k\mathbb E^k[\rho^k_L\rho^k_H] - 1$.
 
 *Existence.* For $s \le 1/2$, each $\rho^k_L(y)/s^{\theta_L}$ is bounded below by a positive function of $y$ that does not depend on $s$: the numerator is at least $s^{\theta_L}(\lambda_LN/x_L)^{\theta_L}\phi_L$ and the denominator at most $(N/(2x_L))^{\theta_L}\phi_L + (N/x_H)^{\theta_H}\phi_H$, using $\lambda_q \le 1$. So $\sum_kw_k\mathbb E^k[\rho^k_L]/s \ge s^{\theta_L - 1}\gamma$ with $\gamma > 0$, which tends to $\infty$ as $s \to 0^+$ because $\theta_L < 1$; hence $h > 0$ near $0$. Symmetrically, $h(s) = (1 - s) - \sum_kw_k\mathbb E^k[\rho^k_H] < 0$ near $1$. By the intermediate value theorem $h$ has a zero.
 
@@ -26,11 +26,11 @@ $$N^P\mathbb E^P[\rho^P_L] + N^R\mathbb E^R[\rho^R_L] = n_Lx_L, \qquad N^R\mathb
 
 ## Depends on
 
-- [Trade equilibrium with incomplete specialization and two quality levels](trade-equilibrium-with-incomplete-specialization.md)
+- [Trade equilibrium with incomplete specialization and two quality levels](../income-distribution-and-product-quality/trade-equilibrium-with-incomplete-specialization.md)
 
 ## Proof depends on
 
-- [Unique autarky equilibrium with two quality levels](unique-autarky-equilibrium-with-two-qualities.md)
+- [Unique autarky equilibrium with two quality levels](../income-distribution-and-product-quality/unique-autarky-equilibrium-with-two-qualities.md)
 - [Intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md)
 - [Mean value theorem](../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
 - [Dominated convergence theorem](../../../MeasureTheory/integration/dominated-convergence-theorem/tendsto-lintegral-of-dominated-convergence.md)

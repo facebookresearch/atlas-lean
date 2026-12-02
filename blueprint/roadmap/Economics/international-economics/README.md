@@ -12,6 +12,7 @@ Trade between countries and the prices that link them: comparative advantage and
 - [Market size and variable markups (Melitz–Ottaviano model)](market-size-and-variable-markups/README.md)
 - [Multi-industry gravity with industry-level scale economies](multi-industry-gravity-with-scale-economies/README.md)
 - [Production relocation and tariff wars](production-relocation-and-tariff-wars/README.md)
+- [Quality specialization and trade policy](quality-specialization-and-trade-policy/README.md)
 - [Quantitative trade models (Arkolakis–Costinot–Rodríguez-Clare)](quantitative-trade-models/README.md)
 - [Real exchange rate](real-exchange-rate/README.md)
 - [Ricardian gains from trade](ricardian-gains-from-trade/README.md)

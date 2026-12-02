@@ -1,6 +1,6 @@
 # Opening to costless trade: the welfare index changes monotonically in income
 
-In the setting of the [integrated equilibrium of the two-country quality model](integrated-equilibrium.md), fix a country $k$. Let $(n^A_L, n^A_H)$ be its [autarky equilibrium with both segments active](unique-autarky-equilibrium-with-two-qualities.md) (population $N^k$, distribution $G^k$) and $(\bar n_L, \bar n_H)$ the integrated equilibrium. With costless trade every country's effective numbers are $\bar n_q$. Let
+In the setting of the [integrated equilibrium of the two-country quality model](integrated-equilibrium.md), fix a country $k$. Let $(n^A_L, n^A_H)$ be its [autarky equilibrium with both segments active](../income-distribution-and-product-quality/unique-autarky-equilibrium-with-two-qualities.md) (population $N^k$, distribution $G^k$) and $(\bar n_L, \bar n_H)$ the integrated equilibrium. With costless trade every country's effective numbers are $\bar n_q$. Let
 
 $$v^A(y) = (n^A_H)^{\theta_H}\phi_H(y) + (n^A_L)^{\theta_L}\phi_L(y), \qquad v^{\mathrm{int}}(y) = \bar n_H^{\theta_H}\phi_H(y) + \bar n_L^{\theta_L}\phi_L(y),$$
 
@@ -12,16 +12,16 @@ the autarky and integrated values of the index with which, in the source, the av
 2. This ratio is strictly increasing in $y$ if $a > b$, strictly decreasing if $a < b$, and constant if $a = b$. So when $a > b$ the incomes whose index falls (if any) form an interval unbounded below, and when $a < b$ an interval unbounded above.
 3. If $a, b \ge 1$, not both equal to $1$, then $v^{\mathrm{int}}(y) > v^A(y)$ for every $y$; if $a, b \le 1$, not both equal to $1$, then $v^{\mathrm{int}}(y) < v^A(y)$ for every $y$.
 
-**Proof.** (1) Divide $v^{\mathrm{int}}$ by $v^A$ term by term. (2) The ratio is $b + (a - b)\rho^A_H(y)$, and $\rho^A_H$ is strictly increasing in $y$ by part 2 of [share of a quality rises with income above the average quality](quality-share-rises-with-income.md). (3) The ratio is a convex combination of $a$ and $b$ with weights in $(0, 1)$.
+**Proof.** (1) Divide $v^{\mathrm{int}}$ by $v^A$ term by term. (2) The ratio is $b + (a - b)\rho^A_H(y)$, and $\rho^A_H$ is strictly increasing in $y$ by part 2 of [share of a quality rises with income above the average quality](../income-distribution-and-product-quality/quality-share-rises-with-income.md). (3) The ratio is a convex combination of $a$ and $b$ with weights in $(0, 1)$.
 
 ## Depends on
 
 - [Integrated equilibrium of the two-country quality model](integrated-equilibrium.md)
-- [Unique autarky equilibrium with two quality levels](unique-autarky-equilibrium-with-two-qualities.md)
+- [Unique autarky equilibrium with two quality levels](../income-distribution-and-product-quality/unique-autarky-equilibrium-with-two-qualities.md)
 
 ## Proof depends on
 
-- [Share of a quality rises with income above the average quality](quality-share-rises-with-income.md)
+- [Share of a quality rises with income above the average quality](../income-distribution-and-product-quality/quality-share-rises-with-income.md)
 
 ## Sources
 
