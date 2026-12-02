@@ -8,3 +8,5 @@ Compartmental models with asymptomatic, hospitalized or protected classes, such 
 - [SAIR model with asymptomatic transmission](sair-model-with-asymptomatic-transmission/README.md)
 - [SAIRP model with a protected class](sairp-model-with-protected-class/README.md)
 - [SEIR model with asymptomatic and hospitalized classes](seir-model-with-asymptomatic-and-hospitalized-classes/README.md)
+- [Epidemic waves from piecewise-constant parameters](epidemic-waves-from-piecewise-constant-parameters/README.md)
+- [SEIAR models with vaccination](seiar-models-with-vaccination/README.md)
