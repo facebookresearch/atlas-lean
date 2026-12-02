@@ -30,11 +30,13 @@ Covariates are fixed, giving a mean `m = X₁β₁` and a selection index
 so `Z = -c` and `λ = φ(c) / Φ(c)` with `φ` the standard normal density
 and `Φ` its distribution function.
 
-The truncated means of the selection error are `φ(c) / Φ(c)` on the
-selected event `{-c ≤ u}` (`integral_cond_selectionError_eq`) and
+For a measurable standard normal `u` under a probability measure, the
+truncated means of the selection error are `φ(c) / Φ(c)` on the selected
+event `{-c ≤ u}` (`integral_cond_selectionError_eq`) and
 `-(φ(c) / (1 - Φ(c)))` on the unselected event `{u < -c}`
-(`integral_cond_selectionError_lt_eq`). The inverse Mills ratio
-`c ↦ φ(c) / Φ(c)` is strictly decreasing (`strictAnti_inverseMillsRatio`).
+(`integral_cond_selectionError_lt_eq`), for every real `c`. The inverse
+Mills ratio `c ↦ φ(c) / Φ(c)` is strictly decreasing
+(`strictAnti_inverseMillsRatio`).
 
 The outcome error is `σ₁₂ * u + √(σ₁₁ - σ₁₂ ^ 2) * η` for independent
 standard normals `u` and `η`; the selection error is `u` itself with
