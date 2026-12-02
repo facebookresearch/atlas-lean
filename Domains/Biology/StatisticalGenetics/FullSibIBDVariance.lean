@@ -204,13 +204,6 @@ private noncomputable def piV (v : InheritanceVector 4) : ℝ := (patV v + matV 
 
 private noncomputable def k2V (v : InheritanceVector 4) : ℝ := patV v * matV v
 
-private lemma ibdPat_eq (k : ι) (x : ℝ) (ω : Ω) : M.ibdPat k x ω = patV (M.vec k x ω) := rfl
-
-private lemma ibdMat_eq (k : ι) (x : ℝ) (ω : Ω) : M.ibdMat k x ω = matV (M.vec k x ω) := rfl
-
-private lemma ibdProportion_eq (k : ι) (x : ℝ) (ω : Ω) :
-    M.ibdProportion k x ω = piV (M.vec k x ω) := rfl
-
 private lemma ibd2_eq (k : ι) (x : ℝ) (ω : Ω) : M.ibd2 k x ω = k2V (M.vec k x ω) := rfl
 
 private lemma abs_le_sum_abs (f : InheritanceVector 4 → ℝ) (v : InheritanceVector 4) :
@@ -272,11 +265,6 @@ private lemma pairExp_piV : pairExp θ (fun v _ => piV v) = 1 / 2 := by
   simp [piV, patV, matV]
   ring
 
-private lemma pairExp_piV_sq : pairExp θ (fun v _ => piV v * piV v) = 3 / 8 := by
-  rw [pairExp_eq h0 h1]
-  simp [piV, patV, matV]
-  ring
-
 private lemma pairExp_patV : pairExp θ (fun v _ => patV v) = 1 / 2 := by
   rw [pairExp_eq h0 h1]
   simp [patV]
@@ -288,11 +276,6 @@ private lemma pairExp_matV : pairExp θ (fun v _ => matV v) = 1 / 2 := by
   ring
 
 private lemma pairExp_k2V : pairExp θ (fun v _ => k2V v) = 1 / 4 := by
-  rw [pairExp_eq h0 h1]
-  simp [k2V, patV, matV]
-  ring
-
-private lemma pairExp_k2V_sq : pairExp θ (fun v _ => k2V v * k2V v) = 1 / 4 := by
   rw [pairExp_eq h0 h1]
   simp [k2V, patV, matV]
   ring
@@ -329,7 +312,7 @@ private lemma pairExp_piV_k2V :
 
 end BruteForce
 
-/-! ### Expectations and covariances at one or two loci -/
+/-! ### Expectations under the two-locus laws -/
 
 private lemma measurable_vec_apply (k : ι) (x : ℝ) : Measurable (M.vec k x) :=
   (M.measurable_vec k).comp (measurable_const.prodMk measurable_id)
@@ -410,6 +393,115 @@ private lemma cov_vec_vec_ne [IsProbabilityMeasure μ] {k k' : ι} (hkk : k ≠ 
         pairExp 0 (fun v _ => f v) * pairExp 0 (fun v _ => g v) := by
   rw [M.cov_vec_vec, M.integral_vec_vec_ne hkk hx hy (fun v w => f v * g w), M.integral_vec k hx,
     M.integral_vec k' hy]
+
+/-! ### Means, variances and covariances of the IBD indicators -/
+
+private lemma k2V_eq_zero_or_one (v : InheritanceVector 4) : k2V v = 0 ∨ k2V v = 1 := by
+  unfold k2V patV matV
+  split_ifs <;> simp
+
+private lemma indicator_ibd2 (k : ι) (x : ℝ) :
+    {ω | M.ibd2 k x ω = 1}.indicator (1 : Ω → ℝ) = M.ibd2 k x := by
+  funext ω
+  rcases k2V_eq_zero_or_one (M.vec k x ω) with h | h <;>
+    simp [Set.indicator, M.ibd2_eq, h]
+
+private lemma measurableSet_ibd2 (k : ι) (x : ℝ) : MeasurableSet {ω | M.ibd2 k x ω = 1} :=
+  ((Measurable.of_discrete (f := k2V)).comp (M.measurable_vec_apply k x))
+    (measurableSet_singleton 1)
+
+section Loci
+
+variable [IsProbabilityMeasure μ]
+
+private lemma haldane_zero : haldane 0 = 0 := by
+  simp [MathlibExt.Biology.PopulationGenetics.Linkage.haldane]
+
+private lemma integral_ibdProportion (k : ι) {x : ℝ} (hx : x ∈ Icc 0 (l k)) :
+    μ[M.ibdProportion k x] = 1 / 2 := by
+  change ∫ ω, piV (M.vec k x ω) ∂μ = 1 / 2
+  rw [M.integral_vec k hx, pairExp_piV le_rfl (by norm_num)]
+
+private lemma integral_ibd2 (k : ι) {x : ℝ} (hx : x ∈ Icc 0 (l k)) :
+    μ[M.ibd2 k x] = 1 / 4 := by
+  change ∫ ω, k2V (M.vec k x ω) ∂μ = 1 / 4
+  rw [M.integral_vec k hx, pairExp_k2V le_rfl (by norm_num)]
+
+private lemma cov_piV_same (k : ι) {x y : ℝ} (hx : x ∈ Icc 0 (l k)) (hy : y ∈ Icc 0 (l k)) :
+    cov[fun ω => piV (M.vec k x ω), fun ω => piV (M.vec k y ω); μ] =
+      (1 - 2 * haldane |x - y|) ^ 2 / 8 := by
+  rw [M.cov_vec_vec_same k hx hy, pairExp_piV_piV (haldane_abs_nonneg x y) (haldane_abs_le x y),
+    pairExp_piV le_rfl (by norm_num)]
+  ring
+
+private lemma cov_k2V_same (k : ι) {x y : ℝ} (hx : x ∈ Icc 0 (l k)) (hy : y ∈ Icc 0 (l k)) :
+    cov[fun ω => k2V (M.vec k x ω), fun ω => k2V (M.vec k y ω); μ] =
+      (1 / 4 * (1 + (1 - 2 * haldane |x - y|) ^ 2)) ^ 2 - 1 / 16 := by
+  rw [M.cov_vec_vec_same k hx hy, pairExp_k2V_k2V (haldane_abs_nonneg x y) (haldane_abs_le x y),
+    pairExp_k2V le_rfl (by norm_num)]
+  ring
+
+private lemma cov_piV_k2V_same (k : ι) {x y : ℝ} (hx : x ∈ Icc 0 (l k))
+    (hy : y ∈ Icc 0 (l k)) :
+    cov[fun ω => piV (M.vec k x ω), fun ω => k2V (M.vec k y ω); μ] =
+      (1 - 2 * haldane |x - y|) ^ 2 / 8 := by
+  rw [M.cov_vec_vec_same k hx hy, pairExp_piV_k2V (haldane_abs_nonneg x y) (haldane_abs_le x y),
+    pairExp_piV le_rfl (by norm_num), pairExp_k2V le_rfl (by norm_num)]
+  ring
+
+private lemma variance_ibdProportion (k : ι) {x : ℝ} (hx : x ∈ Icc 0 (l k)) :
+    Var[M.ibdProportion k x; μ] = 1 / 8 := by
+  rw [← covariance_self (X := M.ibdProportion k x) (M.memLp_comp_vec k x piV).aemeasurable]
+  change cov[fun ω => piV (M.vec k x ω), fun ω => piV (M.vec k x ω); μ] = 1 / 8
+  rw [M.cov_piV_same k hx hx, sub_self, abs_zero, haldane_zero]
+  norm_num
+
+private lemma variance_ibd2 (k : ι) {x : ℝ} (hx : x ∈ Icc 0 (l k)) :
+    Var[M.ibd2 k x; μ] = 3 / 16 := by
+  rw [← covariance_self (X := M.ibd2 k x) (M.memLp_comp_vec k x k2V).aemeasurable]
+  change cov[fun ω => k2V (M.vec k x ω), fun ω => k2V (M.vec k x ω); μ] = 3 / 16
+  rw [M.cov_k2V_same k hx hx, sub_self, abs_zero, haldane_zero]
+  norm_num
+
+private lemma cov_ibdPat (k : ι) {x y : ℝ} (hx : x ∈ Icc 0 (l k)) (hy : y ∈ Icc 0 (l k)) :
+    cov[M.ibdPat k x, M.ibdPat k y; μ] = 1 / 4 * (1 - 2 * haldane |x - y|) ^ 2 := by
+  change cov[fun ω => patV (M.vec k x ω), fun ω => patV (M.vec k y ω); μ] = _
+  rw [M.cov_vec_vec_same k hx hy, pairExp_patV_patV (haldane_abs_nonneg x y)
+    (haldane_abs_le x y), pairExp_patV le_rfl (by norm_num)]
+  ring
+
+private lemma cov_ibdMat (k : ι) {x y : ℝ} (hx : x ∈ Icc 0 (l k)) (hy : y ∈ Icc 0 (l k)) :
+    cov[M.ibdMat k x, M.ibdMat k y; μ] = 1 / 4 * (1 - 2 * haldane |x - y|) ^ 2 := by
+  change cov[fun ω => matV (M.vec k x ω), fun ω => matV (M.vec k y ω); μ] = _
+  rw [M.cov_vec_vec_same k hx hy, pairExp_matV_matV (haldane_abs_nonneg x y)
+    (haldane_abs_le x y), pairExp_matV le_rfl (by norm_num)]
+  ring
+
+private lemma cov_ibd2 (k : ι) {x y : ℝ} (hx : x ∈ Icc 0 (l k)) (hy : y ∈ Icc 0 (l k)) :
+    cov[M.ibd2 k x, M.ibd2 k y; μ] =
+      1 / 4 * ((1 - haldane |x - y|) ^ 2 + haldane |x - y| ^ 2) ^ 2 - 1 / 16 := by
+  change cov[fun ω => k2V (M.vec k x ω), fun ω => k2V (M.vec k y ω); μ] = _
+  rw [M.cov_k2V_same k hx hy]
+  ring
+
+private lemma cond_ibd2 (k : ι) {x y : ℝ} (hx : x ∈ Icc 0 (l k)) (hy : y ∈ Icc 0 (l k)) :
+    (μ[|{ω | M.ibd2 k x ω = 1}]).real {ω | M.ibd2 k y ω = 1} =
+      ((1 - haldane |x - y|) ^ 2 + haldane |x - y| ^ 2) ^ 2 := by
+  have hA : μ.real {ω | M.ibd2 k x ω = 1} = 1 / 4 := by
+    rw [← integral_indicator_one (M.measurableSet_ibd2 k x), M.indicator_ibd2,
+      M.integral_ibd2 k hx]
+  have hAB : μ.real ({ω | M.ibd2 k x ω = 1} ∩ {ω | M.ibd2 k y ω = 1}) =
+      (1 / 4 * (1 + (1 - 2 * haldane |x - y|) ^ 2)) ^ 2 := by
+    rw [← integral_indicator_one ((M.measurableSet_ibd2 k x).inter (M.measurableSet_ibd2 k y)),
+      Set.inter_indicator_one, M.indicator_ibd2, M.indicator_ibd2]
+    change ∫ ω, k2V (M.vec k x ω) * k2V (M.vec k y ω) ∂μ = _
+    rw [M.integral_vec_vec_same k hx hy (fun v w => k2V v * k2V w),
+      pairExp_k2V_k2V (haldane_abs_nonneg x y) (haldane_abs_le x y)]
+  rw [measureReal_def, cond_apply (M.measurableSet_ibd2 k x), ENNReal.toReal_mul,
+    ENNReal.toReal_inv, ← measureReal_def, ← measureReal_def, hA, hAB]
+  ring
+
+end Loci
 
 /-! ### Chromosome-wide averages -/
 
@@ -534,7 +626,7 @@ private lemma cov_chromAvg_ne [IsProbabilityMeasure μ] {k k' : ι} (hk : 0 ≤ 
 
 -- The covariance of two length-weighted genome-wide averages, when chromosome-wide averages of
 -- different autosomes are uncorrelated.
-private lemma cov_genomeAvg [IsProbabilityMeasure μ] [Fintype ι] (hl : ∀ k, 0 ≤ l k)
+private lemma cov_genomeAvg [IsProbabilityMeasure μ] [Fintype ι]
     (f g : InheritanceVector 4 → ℝ) (c : ι → ℝ)
     (hsame : ∀ k, cov[fun ω => (∫ x in (0 : ℝ)..l k, f (M.vec k x ω)) / l k,
       fun ω => (∫ y in (0 : ℝ)..l k, g (M.vec k y ω)) / l k; μ] = c k)
@@ -543,7 +635,6 @@ private lemma cov_genomeAvg [IsProbabilityMeasure μ] [Fintype ι] (hl : ∀ k, 
     cov[fun ω => (∑ k, l k * ((∫ x in (0 : ℝ)..l k, f (M.vec k x ω)) / l k)) / ∑ k, l k,
       fun ω => (∑ k, l k * ((∫ y in (0 : ℝ)..l k, g (M.vec k y ω)) / l k)) / ∑ k, l k; μ] =
       (∑ k, l k ^ 2 * c k) / (∑ k, l k) ^ 2 := by
-  have _ := hl
   rw [covariance_fun_div_left, covariance_fun_div_right,
     covariance_fun_sum_fun_sum (fun k => (M.memLp_chromAvg k f).const_mul (l k))
       (fun k => (M.memLp_chromAvg k g).const_mul (l k))]
@@ -554,116 +645,6 @@ private lemma cov_genomeAvg [IsProbabilityMeasure μ] [Fintype ι] (hl : ∀ k, 
   rw [Finset.sum_eq_single k (fun k' _ hk' => by rw [hne k k' (Ne.symm hk'), mul_zero,
     mul_zero]) (fun h => absurd (Finset.mem_univ k) h), hsame k]
   ring
-
-/-! ### One and two loci -/
-
-private lemma k2V_eq_zero_or_one (v : InheritanceVector 4) : k2V v = 0 ∨ k2V v = 1 := by
-  unfold k2V patV matV
-  split_ifs <;> simp
-
-private lemma indicator_ibd2 (k : ι) (x : ℝ) :
-    {ω | M.ibd2 k x ω = 1}.indicator (1 : Ω → ℝ) = M.ibd2 k x := by
-  funext ω
-  rcases k2V_eq_zero_or_one (M.vec k x ω) with h | h <;>
-    simp [Set.indicator, M.ibd2_eq, h]
-
-private lemma measurableSet_ibd2 (k : ι) (x : ℝ) : MeasurableSet {ω | M.ibd2 k x ω = 1} :=
-  ((Measurable.of_discrete (f := k2V)).comp (M.measurable_vec_apply k x))
-    (measurableSet_singleton 1)
-
-
-section Loci
-
-variable [IsProbabilityMeasure μ]
-
-private lemma haldane_zero : haldane 0 = 0 := by
-  simp [MathlibExt.Biology.PopulationGenetics.Linkage.haldane]
-
-private lemma integral_ibdProportion (k : ι) {x : ℝ} (hx : x ∈ Icc 0 (l k)) :
-    μ[M.ibdProportion k x] = 1 / 2 := by
-  change ∫ ω, piV (M.vec k x ω) ∂μ = 1 / 2
-  rw [M.integral_vec k hx, pairExp_piV le_rfl (by norm_num)]
-
-private lemma integral_ibd2 (k : ι) {x : ℝ} (hx : x ∈ Icc 0 (l k)) :
-    μ[M.ibd2 k x] = 1 / 4 := by
-  change ∫ ω, k2V (M.vec k x ω) ∂μ = 1 / 4
-  rw [M.integral_vec k hx, pairExp_k2V le_rfl (by norm_num)]
-
-private lemma cov_piV_same (k : ι) {x y : ℝ} (hx : x ∈ Icc 0 (l k)) (hy : y ∈ Icc 0 (l k)) :
-    cov[fun ω => piV (M.vec k x ω), fun ω => piV (M.vec k y ω); μ] =
-      (1 - 2 * haldane |x - y|) ^ 2 / 8 := by
-  rw [M.cov_vec_vec_same k hx hy, pairExp_piV_piV (haldane_abs_nonneg x y) (haldane_abs_le x y),
-    pairExp_piV le_rfl (by norm_num)]
-  ring
-
-private lemma cov_k2V_same (k : ι) {x y : ℝ} (hx : x ∈ Icc 0 (l k)) (hy : y ∈ Icc 0 (l k)) :
-    cov[fun ω => k2V (M.vec k x ω), fun ω => k2V (M.vec k y ω); μ] =
-      (1 / 4 * (1 + (1 - 2 * haldane |x - y|) ^ 2)) ^ 2 - 1 / 16 := by
-  rw [M.cov_vec_vec_same k hx hy, pairExp_k2V_k2V (haldane_abs_nonneg x y) (haldane_abs_le x y),
-    pairExp_k2V le_rfl (by norm_num)]
-  ring
-
-private lemma cov_piV_k2V_same (k : ι) {x y : ℝ} (hx : x ∈ Icc 0 (l k))
-    (hy : y ∈ Icc 0 (l k)) :
-    cov[fun ω => piV (M.vec k x ω), fun ω => k2V (M.vec k y ω); μ] =
-      (1 - 2 * haldane |x - y|) ^ 2 / 8 := by
-  rw [M.cov_vec_vec_same k hx hy, pairExp_piV_k2V (haldane_abs_nonneg x y) (haldane_abs_le x y),
-    pairExp_piV le_rfl (by norm_num), pairExp_k2V le_rfl (by norm_num)]
-  ring
-
-private lemma variance_ibdProportion (k : ι) {x : ℝ} (hx : x ∈ Icc 0 (l k)) :
-    Var[M.ibdProportion k x; μ] = 1 / 8 := by
-  rw [← covariance_self (X := M.ibdProportion k x) (M.memLp_comp_vec k x piV).aemeasurable]
-  change cov[fun ω => piV (M.vec k x ω), fun ω => piV (M.vec k x ω); μ] = 1 / 8
-  rw [M.cov_piV_same k hx hx, sub_self, abs_zero, haldane_zero]
-  norm_num
-
-private lemma variance_ibd2 (k : ι) {x : ℝ} (hx : x ∈ Icc 0 (l k)) :
-    Var[M.ibd2 k x; μ] = 3 / 16 := by
-  rw [← covariance_self (X := M.ibd2 k x) (M.memLp_comp_vec k x k2V).aemeasurable]
-  change cov[fun ω => k2V (M.vec k x ω), fun ω => k2V (M.vec k x ω); μ] = 3 / 16
-  rw [M.cov_k2V_same k hx hx, sub_self, abs_zero, haldane_zero]
-  norm_num
-
-private lemma cov_ibdPat (k : ι) {x y : ℝ} (hx : x ∈ Icc 0 (l k)) (hy : y ∈ Icc 0 (l k)) :
-    cov[M.ibdPat k x, M.ibdPat k y; μ] = 1 / 4 * (1 - 2 * haldane |x - y|) ^ 2 := by
-  change cov[fun ω => patV (M.vec k x ω), fun ω => patV (M.vec k y ω); μ] = _
-  rw [M.cov_vec_vec_same k hx hy, pairExp_patV_patV (haldane_abs_nonneg x y)
-    (haldane_abs_le x y), pairExp_patV le_rfl (by norm_num)]
-  ring
-
-private lemma cov_ibdMat (k : ι) {x y : ℝ} (hx : x ∈ Icc 0 (l k)) (hy : y ∈ Icc 0 (l k)) :
-    cov[M.ibdMat k x, M.ibdMat k y; μ] = 1 / 4 * (1 - 2 * haldane |x - y|) ^ 2 := by
-  change cov[fun ω => matV (M.vec k x ω), fun ω => matV (M.vec k y ω); μ] = _
-  rw [M.cov_vec_vec_same k hx hy, pairExp_matV_matV (haldane_abs_nonneg x y)
-    (haldane_abs_le x y), pairExp_matV le_rfl (by norm_num)]
-  ring
-
-private lemma cov_ibd2 (k : ι) {x y : ℝ} (hx : x ∈ Icc 0 (l k)) (hy : y ∈ Icc 0 (l k)) :
-    cov[M.ibd2 k x, M.ibd2 k y; μ] =
-      1 / 4 * ((1 - haldane |x - y|) ^ 2 + haldane |x - y| ^ 2) ^ 2 - 1 / 16 := by
-  change cov[fun ω => k2V (M.vec k x ω), fun ω => k2V (M.vec k y ω); μ] = _
-  rw [M.cov_k2V_same k hx hy]
-  ring
-
-private lemma cond_ibd2 (k : ι) {x y : ℝ} (hx : x ∈ Icc 0 (l k)) (hy : y ∈ Icc 0 (l k)) :
-    (μ[|{ω | M.ibd2 k x ω = 1}]).real {ω | M.ibd2 k y ω = 1} =
-      ((1 - haldane |x - y|) ^ 2 + haldane |x - y| ^ 2) ^ 2 := by
-  have hA : μ.real {ω | M.ibd2 k x ω = 1} = 1 / 4 := by
-    rw [← integral_indicator_one (M.measurableSet_ibd2 k x), M.indicator_ibd2,
-      M.integral_ibd2 k hx]
-  have hAB : μ.real ({ω | M.ibd2 k x ω = 1} ∩ {ω | M.ibd2 k y ω = 1}) =
-      (1 / 4 * (1 + (1 - 2 * haldane |x - y|) ^ 2)) ^ 2 := by
-    rw [← integral_indicator_one ((M.measurableSet_ibd2 k x).inter (M.measurableSet_ibd2 k y)),
-      Set.inter_indicator_one, M.indicator_ibd2, M.indicator_ibd2]
-    change ∫ ω, k2V (M.vec k x ω) * k2V (M.vec k y ω) ∂μ = _
-    rw [M.integral_vec_vec_same k hx hy (fun v w => k2V v * k2V w),
-      pairExp_k2V_k2V (haldane_abs_nonneg x y) (haldane_abs_le x y)]
-  rw [measureReal_def, cond_apply (M.measurableSet_ibd2 k x), ENNReal.toReal_mul,
-    ENNReal.toReal_inv, ← measureReal_def, ← measureReal_def, hA, hAB]
-  ring
-
-end Loci
 
 /-! ### Chromosome-wide and genome-wide variances -/
 
@@ -747,7 +728,7 @@ private lemma variance_genomeIBD (hl : ∀ k, 0 < l k) :
   rw [← covariance_self hm]
   change cov[fun ω => (∑ k, l k * ((∫ x in (0 : ℝ)..l k, piV (M.vec k x ω)) / l k)) / ∑ k, l k,
     fun ω => (∑ k, l k * ((∫ y in (0 : ℝ)..l k, piV (M.vec k y ω)) / l k)) / ∑ k, l k; μ] = _
-  refine M.cov_genomeAvg (fun k => (hl k).le) piV piV _ (fun k => ?_) (fun k k' hkk => ?_)
+  refine M.cov_genomeAvg piV piV _ (fun k => ?_) (fun k k' hkk => ?_)
   · rw [← covariance_self (X := M.chromosomeIBD k) (M.memLp_chromAvg k piV).aemeasurable]
     rfl
   · exact M.cov_chromAvg_ne (hl k).le (hl k').le piV piV fun x hx y hy =>
@@ -763,7 +744,7 @@ private lemma variance_genomeIBD2 (hl : ∀ k, 0 < l k) :
   rw [← covariance_self hm]
   change cov[fun ω => (∑ k, l k * ((∫ x in (0 : ℝ)..l k, k2V (M.vec k x ω)) / l k)) / ∑ k, l k,
     fun ω => (∑ k, l k * ((∫ y in (0 : ℝ)..l k, k2V (M.vec k y ω)) / l k)) / ∑ k, l k; μ] = _
-  refine M.cov_genomeAvg (fun k => (hl k).le) k2V k2V _ (fun k => ?_) (fun k k' hkk => ?_)
+  refine M.cov_genomeAvg k2V k2V _ (fun k => ?_) (fun k k' hkk => ?_)
   · rw [← covariance_self (X := M.chromosomeIBD2 k) (M.memLp_chromAvg k k2V).aemeasurable]
     rfl
   · exact M.cov_chromAvg_ne (hl k).le (hl k').le k2V k2V fun x hx y hy =>
@@ -776,7 +757,7 @@ private lemma cov_genomeIBD_genomeIBD2 (hl : ∀ k, 0 < l k) :
   rw [M.variance_genomeIBD hl]
   change cov[fun ω => (∑ k, l k * ((∫ x in (0 : ℝ)..l k, piV (M.vec k x ω)) / l k)) / ∑ k, l k,
     fun ω => (∑ k, l k * ((∫ y in (0 : ℝ)..l k, k2V (M.vec k y ω)) / l k)) / ∑ k, l k; μ] = _
-  refine M.cov_genomeAvg (fun k => (hl k).le) piV k2V _ (fun k => ?_) (fun k k' hkk => ?_)
+  refine M.cov_genomeAvg piV k2V _ (fun k => ?_) (fun k k' hkk => ?_)
   · exact M.cov_chromosomeIBD_chromosomeIBD2 k (hl k)
   · exact M.cov_chromAvg_ne (hl k).le (hl k').le piV k2V fun x hx y hy =>
       M.cov_ne_eq_zero hkk hx hy piV k2V (by
@@ -815,10 +796,10 @@ Then:
   `1 / (16 * l k) - (1 - exp (-(4 * l k))) / (64 * l k ^ 2)`, which is also
   `1 / (16 * l k) - haldane (2 * l k) / (32 * l k ^ 2)`;
 * the genome-wide IBD proportion `π_g` has variance `(∑ k, l k ^ 2 * Var[π_k]) / L ^ 2`, equal
-  to `1 / (16 * L) - n / (64 * L ^ 2) + (∑ k, exp (-(4 * l k))) / (64 * L ^ 2)`, and
-  `1 / (16 * L) - n / (64 * L ^ 2) < Var[π_g] ≤ 1 / (16 * L)`: the last term is what replacing
-  each `haldane (2 * l k)` by `1 / 2` drops, and to first order in `1 / L` the variance depends
-  only on `L`;
+  to `1 / (16 * L) - n / (64 * L ^ 2) + (∑ k, exp (-(4 * l k))) / (64 * L ^ 2)`, where
+  `(∑ k, exp (-(4 * l k))) / (64 * L ^ 2)` is what replacing each `haldane (2 * l k)` by `1 / 2`
+  drops; and `1 / (16 * L) - n / (64 * L ^ 2) < Var[π_g] ≤ 1 / (16 * L)`, so `Var[π_g]` differs
+  from `1 / (16 * L)`, which depends only on `L`, by at most `n / (64 * L ^ 2)`;
 * the square root of `1 / (16 * 35) - 22 / (64 * 35 ^ 2)`, the value of
   `1 / (16 * L) - n / (64 * L ^ 2)` for `n = 22` and `L = 35`, is within `0.0005` of `0.039`;
 * at one locus, the IBD2 indicator has mean `1 / 4` and variance `3 / 16`; the conditional
@@ -832,10 +813,11 @@ Then:
   1 / 16 * ∑ k, haldane (4 * l k))`, equal to `5 / (64 * L) - 9 * n / (512 * L ^ 2) +
   (∑ k, (8 * exp (-(4 * l k)) + exp (-(8 * l k)))) / (512 * L ^ 2)`, and this variance is
   greater than `5 / (64 * L) - 9 * n / (512 * L ^ 2)` and at most `5 / (64 * L)`;
-* the values of these approximations for `n = 22` and `L = 35`,
-  `5 / (64 * 35) - 99 / (256 * 35 ^ 2)` for the IBD2 proportion and
-  `1 / (16 * 35) - 22 / (64 * 35 ^ 2)` for the IBD proportion, have ratio between `1.27` and
-  `1.28` (Visscher et al. report the IBD2 variance as larger by about 30 %);
+* the values of the lower bounds `5 / (64 * L) - 9 * n / (512 * L ^ 2)` and
+  `1 / (16 * L) - n / (64 * L ^ 2)` for `n = 22` and `L = 35`, which are Visscher et al.'s
+  approximations of the two genome-wide variances, `5 / (64 * 35) - 99 / (256 * 35 ^ 2)` for the
+  IBD2 proportion and `1 / (16 * 35) - 22 / (64 * 35 ^ 2)` for the IBD proportion, have ratio
+  between `1.27` and `1.28` (Visscher et al. report the IBD2 variance as larger by about 30 %);
 * the genome-wide IBD and IBD2 proportions have covariance `Var[π_g]`, so their correlation,
   the covariance divided by the product of the standard deviations, equals the ratio of the
   standard deviation of `π_g` to that of the genome-wide IBD2 proportion; the square root of the

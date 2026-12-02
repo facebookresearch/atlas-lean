@@ -20,10 +20,9 @@ For a real `c ≠ 0` and `0 ≤ l`,
 
 `∫_0^l ∫_0^l exp (-(c * |x - y|)) dy dx = 2 * l / c - 2 * (1 - exp (-(c * l))) / c ^ 2`.
 
-The inner integral splits at `y = x`, where `|x - y|` changes sign. For `c > 0` the kernel
-`exp (-(c * |x - y|))` is the correlation function of a stationary process with exponentially
-decaying correlations, and the double integral divided by `l ^ 2` is the variance factor of its
-average over `[0, l]`.
+The inner integral splits at `y = x`, where `|x - y|` changes sign. When
+`exp (-(c * |x - y|))` is the covariance function of a process indexed by `[0, l]`, the double
+integral divided by `l ^ 2` is the variance of the average of the process over `[0, l]`.
 
 ## Main results
 
