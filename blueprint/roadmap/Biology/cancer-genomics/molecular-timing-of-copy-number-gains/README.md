@@ -1,4 +1,6 @@
 # Molecular timing of copy-number gains
+## Subtopics
+- [Somatic copy-number and clonal timing models](somatic-copy-number-and-clonal-timing/README.md)
 
 ## Copy-number events
 
