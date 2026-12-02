@@ -21943,6 +21943,7 @@
   "WantedExt/TheoryOfComputation/CoCStrongNormalizationWanted": {"to": "ComputerScience/type-systems-and-lambda-calculi", "title": "Calculus of constructions"},
   "WantedExt/TheoryOfComputation/IntegerMultiplicationWanted": {"to": "TheoryOfComputation/algebraic-complexity", "title": "Integer multiplication in time O(n log n)"},
   "WantedExt/TheoryOfComputation/RealClosedFieldQEWanted": {"to": "Logic/model-theory", "title": "Quantifier elimination for real closed fields"},
+  "WantedExt/TheoryOfComputation/UniqueGamesConjectureWanted": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "Pcp constructions"},
   "WantedExt/TheoryOfComputation/VanBenthemCharacterisationWanted": {"to": "Logic/modal-logic", "title": "Bisimulation"},
   "WantedExt/TheoryOfComputation/WS1SDecidabilityWanted": {"to": "TheoryOfComputation/decision-procedures", "title": "Decidability of WS1S"},
   "WantedExt/TheoryOfComputation/ZielonkaSolverWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Parity game algorithms"},
