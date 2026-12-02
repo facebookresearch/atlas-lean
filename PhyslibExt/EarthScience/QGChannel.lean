@@ -1,0 +1,145 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+module
+
+public import Mathlib.Analysis.Calculus.ContDiff.Deriv
+public import Mathlib.Analysis.Calculus.ContDiff.Operations
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+
+/-!
+# The classical quasigeostrophic channel
+
+Streamfunctions, potential vorticity, area integrals and wall identities on a beta-plane channel.
+
+## i. Overview
+
+The coordinates are time, zonal position and meridional position, in that order. A field is a
+representative on the ambient space; smoothness is required only on an open neighborhood of the
+spacetime channel. Periodicity on the closed fundamental rectangle is expressed by matching the
+jets through order three at the two zonal ends. Values outside that neighborhood are immaterial.
+
+## ii. Key results
+
+`wall_derivatives` gives the two tangential derivatives of a zero wall trace, including at the
+corners. `zonal_transport_eq_zero` integrates the actual zonal velocity across the channel.
+`energy` and `enstrophy` are integrals over the rectangle, not pointwise flux divergences.
+
+## iii. Table of contents
+
+* A. Fields and the channel equation
+* B. Area integrals and wall traces
+
+## iv. References
+
+* MIT OpenCourseWare 12.820, *Turbulence in the Ocean and Atmosphere*, spring 2007, chapter 7,
+  “Conserved properties” (energy and potential enstrophy).
+* G. K. Vallis, *Atmospheric and Oceanic Fluid Dynamics*, 2nd ed., §§5.3 and 5.6.
+-/
+
+@[expose] public noncomputable section
+
+namespace EarthScience.QGChannel
+
+open Set
+
+/-! ## A. Fields and the channel equation -/
+
+/-- A real field `f t x y` of time and two spatial coordinates. -/
+abbrev Field := ℝ → ℝ → ℝ → ℝ
+
+/-- The joint spacetime representative used to express regularity and identify the periodic ends. -/
+def joint (f : Field) (p : ℝ × ℝ × ℝ) : ℝ := f p.1 p.2.1 p.2.2
+
+/-- The time derivative with position held fixed. -/
+def dt (f : Field) : Field := fun t x y ↦ deriv (fun s ↦ f s x y) t
+
+/-- The zonal derivative with time and meridional position held fixed. -/
+def dx (f : Field) : Field := fun t x y ↦ deriv (fun z ↦ f t z y) x
+
+/-- The meridional derivative with time and zonal position held fixed. -/
+def dy (f : Field) : Field := fun t x y ↦ deriv (f t x) y
+
+/-- Joint `C³` regularity on an open neighborhood of the spacetime channel. -/
+def SmoothNear (I : Set ℝ) (Lx Ly : ℝ) (ψ : Field) : Prop :=
+  ∃ U : Set (ℝ × ℝ × ℝ), IsOpen U ∧ I ×ˢ (Icc 0 Lx ×ˢ Icc 0 Ly) ⊆ U ∧
+    ContDiffOn ℝ 3 (joint ψ) U
+
+/-- Periodic identification of `x = 0` with `x = Lx`: the value (order zero) and every
+joint derivative through order three agree there at each time and meridional position. -/
+def PeriodicSeam (I : Set ℝ) (Lx Ly : ℝ) (ψ : Field) : Prop :=
+  ∀ t ∈ I, ∀ y ∈ Icc 0 Ly, ∀ j : ℕ, j ≤ 3 →
+    iteratedFDeriv ℝ j (joint ψ) (t, 0, y) = iteratedFDeriv ℝ j (joint ψ) (t, Lx, y)
+
+/-- The streamfunction is zero along both meridional walls at every time in `I`. -/
+def ZeroWalls (I : Set ℝ) (Lx Ly : ℝ) (ψ : Field) : Prop :=
+  ∀ t ∈ I, ∀ x ∈ Icc 0 Lx, ψ t x 0 = 0 ∧ ψ t x Ly = 0
+
+/-- Single-layer potential vorticity: the spatial Laplacian minus the deformation term,
+plus planetary vorticity `β y`. -/
+def potentialVorticity (Ld β : ℝ) (ψ : Field) : Field := fun t x y ↦
+  dx (dx ψ) t x y + dy (dy ψ) t x y - ψ t x y / Ld ^ 2 + β * y
+
+/-- Potential-vorticity transport residual `q_t + ψ_x q_y − ψ_y q_x` for a given pair of fields;
+the velocity is `(-ψ_y, ψ_x)`. -/
+def transportResidual (ψ q : Field) : Field := fun t x y ↦
+  dt q t x y + dx ψ t x y * dy q t x y - dy ψ t x y * dx q t x y
+
+/-! ## B. Area integrals and wall traces -/
+
+/-- Total channel energy: one half the area integral of the squared spatial gradient plus
+`ψ²/Ld²`. The integrals have the unnormalized Lebesgue area measure. -/
+def energy (Lx Ly Ld : ℝ) (ψ : Field) (t : ℝ) : ℝ :=
+  (∫ x in 0..Lx, ∫ y in 0..Ly,
+    (dx ψ t x y) ^ 2 + (dy ψ t x y) ^ 2 + (ψ t x y) ^ 2 / Ld ^ 2) / 2
+
+/-- Total channel potential enstrophy: one half the area integral of the square of the full
+potential vorticity, including its planetary contribution. -/
+def enstrophy (Lx Ly Ld β : ℝ) (ψ : Field) (t : ℝ) : ℝ :=
+  (∫ x in 0..Lx, ∫ y in 0..Ly, (potentialVorticity Ld β ψ t x y) ^ 2) / 2
+
+/-- At either zero wall the time and zonal derivatives vanish, including at the zonal endpoints. -/
+lemma wall_derivatives {I : Set ℝ} {Lx Ly : ℝ} {ψ : Field} (hI : IsOpen I) (hLx : 0 < Lx)
+    (hw : ZeroWalls I Lx Ly ψ) {t x y : ℝ} (ht : t ∈ I) (hx : x ∈ Icc 0 Lx)
+    (hy : y = 0 ∨ y = Ly) : dt ψ t x y = 0 ∧ dx ψ t x y = 0 := by
+  have wall (s : ℝ) (hs : s ∈ I) (z : ℝ) (hz : z ∈ Icc 0 Lx) : ψ s z y = 0 := by
+    rcases hy with rfl | rfl
+    · exact (hw s hs z hz).1
+    · exact (hw s hs z hz).2
+  constructor
+  · exact ((hasDerivWithinAt_const t I (0 : ℝ)).congr_of_mem
+      (fun s hs ↦ wall s hs x hx) ht).deriv_eq_zero (hI.uniqueDiffOn t ht)
+  · exact ((hasDerivWithinAt_const x (Icc 0 Lx) (0 : ℝ)).congr_of_mem
+      (fun z hz ↦ wall t ht z hz) hx).deriv_eq_zero (uniqueDiffOn_Icc hLx x hx)
+
+/-- Net zonal transport across a fixed cross-section is zero: integrating `−ψ_y` gives the
+streamfunction on the lower wall minus its value on the upper wall. -/
+lemma zonal_transport_eq_zero {I : Set ℝ} {Lx Ly : ℝ} {ψ : Field} (hLy : 0 < Ly)
+    (hs : SmoothNear I Lx Ly ψ) (hw : ZeroWalls I Lx Ly ψ) {t x : ℝ} (ht : t ∈ I)
+    (hx : x ∈ Icc 0 Lx) : (∫ y in 0..Ly, -dy ψ t x y) = 0 := by
+  obtain ⟨U, hU, hsub, hreg⟩ := hs
+  let line (y : ℝ) : ℝ × ℝ × ℝ := (t, x, y)
+  let S := line ⁻¹' U
+  have hopen : IsOpen S := hU.preimage (show Continuous line by dsimp [line]; fun_prop)
+  have hline : ContDiff ℝ 3 line := by
+    change ContDiff ℝ 3 (fun y : ℝ ↦ (t, x, y))
+    fun_prop
+  have hslice : ContDiffOn ℝ 3 (ψ t x) S :=
+    hreg.comp hline.contDiffOn (fun _ h ↦ h)
+  have hinc : uIcc 0 Ly ⊆ S := by
+    rw [uIcc_of_le hLy.le]
+    exact fun y hy ↦ hsub (show (t, x, y) ∈ I ×ˢ (Icc 0 Lx ×ˢ Icc 0 Ly) from ⟨ht, hx, hy⟩)
+  have hdiff := fun y (hy : y ∈ uIcc 0 Ly) ↦
+    (hslice.contDiffAt (hopen.mem_nhds (hinc hy))).differentiableAt (by decide)
+  have hcont := (hslice.continuousOn_deriv_of_isOpen hopen (by decide)).mono hinc
+  rw [intervalIntegral.integral_neg]
+  change -(∫ y in 0..Ly, deriv (ψ t x) y) = 0
+  rw [intervalIntegral.integral_deriv_eq_sub hdiff hcont.intervalIntegrable,
+    (hw t ht x hx).1, (hw t ht x hx).2]
+  simp
+
+end EarthScience.QGChannel
