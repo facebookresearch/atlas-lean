@@ -106,7 +106,7 @@ namespace effectiveDegree
 
 variable {W : Matrix V V ℝ}
 
-/-- A solution of the coalescence-time equations is symmetric. -/
+-- A solution of the coalescence-time equations is symmetric.
 theorem IsCoalescenceTime.symm {τ : V → V → ℝ} (hτ : IsCoalescenceTime W τ) (i j : V) :
     τ i j = τ j i := by
   by_cases hij : i = j
@@ -116,8 +116,8 @@ theorem IsCoalescenceTime.symm {τ : V → V → ℝ} (hτ : IsCoalescenceTime W
       Finset.sum_congr rfl fun k _ => add_comm _ _
     rw [this]
 
-/-- A solution of the coalescence-time equations of a nonnegative matrix with row sums `1` is
-nonnegative: at a negative minimum off the diagonal, the equation would give a larger value. -/
+-- A solution of the coalescence-time equations of a nonnegative matrix with row sums `1` is
+-- nonnegative: at a negative minimum off the diagonal, the equation would give a larger value.
 theorem IsCoalescenceTime.nonneg (hnonneg : ∀ i j, 0 ≤ W i j) (hrow : ∀ i, ∑ j, W i j = 1)
     {τ : V → V → ℝ} (hτ : IsCoalescenceTime W τ) (i j : V) : 0 ≤ τ i j := by
   by_contra! hneg
@@ -137,8 +137,8 @@ theorem IsCoalescenceTime.nonneg (hnonneg : ∀ i j, 0 ≤ W i j) (hrow : ∀ i,
   rw [Finset.sum_add_distrib] at h
   linarith [hlow p.1 p.2, hlow p.2 p.1]
 
-/-- Off the diagonal, a solution of the coalescence-time equations of a nonnegative matrix with
-row sums `1` is at least `1`. -/
+-- Off the diagonal, a solution of the coalescence-time equations of a nonnegative matrix with
+-- row sums `1` is at least `1`.
 theorem IsCoalescenceTime.one_le (hnonneg : ∀ i j, 0 ≤ W i j) (hrow : ∀ i, ∑ j, W i j = 1)
     {τ : V → V → ℝ} (hτ : IsCoalescenceTime W τ) {i j : V} (hij : i ≠ j) : 1 ≤ τ i j := by
   rw [hτ.2 i j hij]
@@ -239,10 +239,10 @@ private noncomputable def coalescenceMap [DecidableEq V] (W : Matrix V V ℝ) :
       rw [this]
       ring
 
-/-- On a connected isothermal graph the coalescence-time equations have exactly one solution.
-Uniqueness is the maximum principle `le_zero_of_harmonic`, applied to the difference of two
-solutions and to its negative; existence follows, as an injective linear endomorphism of the
-finite-dimensional space `V → V → ℝ` is surjective. -/
+-- On a connected isothermal graph the coalescence-time equations have exactly one solution.
+-- Uniqueness is the maximum principle `le_zero_of_harmonic`, applied to the difference of two
+-- solutions and to its negative; existence follows, as an injective linear endomorphism of the
+-- finite-dimensional space `V → V → ℝ` is surjective.
 theorem existsUnique_isCoalescenceTime (hnonneg : ∀ i j, 0 ≤ W i j) (hsymm : W.IsSymm)
     (hrow : ∀ i, ∑ j, W i j = 1) (hconn : (SimpleGraph.fromRel fun i j => 0 < W i j).Connected) :
     ∃! τ, IsCoalescenceTime W τ := by
@@ -286,7 +286,7 @@ theorem existsUnique_isCoalescenceTime (hnonneg : ∀ i j, 0 ≤ W i j) (hsymm :
   simp only [Pi.zero_apply] at this
   linarith
 
-/-- On a connected isothermal graph, `coalescenceTime W` solves the coalescence-time equations. -/
+-- On a connected isothermal graph, `coalescenceTime W` solves the coalescence-time equations.
 theorem isCoalescenceTime_coalescenceTime (hnonneg : ∀ i j, 0 ≤ W i j) (hsymm : W.IsSymm)
     (hrow : ∀ i, ∑ j, W i j = 1) (hconn : (SimpleGraph.fromRel fun i j => 0 < W i j).Connected) :
     IsCoalescenceTime W (coalescenceTime W) := by
@@ -296,11 +296,11 @@ theorem isCoalescenceTime_coalescenceTime (hnonneg : ∀ i j, 0 ≤ W i j) (hsym
   · next h' => exact h'.exists.choose_spec
   · next h' => exact absurd h h'
 
-/-- **Sum of the remeeting times of any solution** (Allen, Lippner and Nowak 2019, Eq. (19)).
-For a symmetric matrix with row sums `1`, any solution `τ` of the coalescence-time equations has
-`∑_i (1 + ∑_j w_ij τ_ij) = N²`. Summing the equations over all pairs, with their defect
-`-(1 + ∑_k w_ik τ_ik)` on the diagonal, the coalescence-time terms cancel, as the column sums of
-the matrix are `1` too. -/
+-- **Sum of the remeeting times of any solution** (Allen, Lippner and Nowak 2019, Eq. (19)).
+-- For a symmetric matrix with row sums `1`, any solution `τ` of the coalescence-time equations has
+-- `∑_i (1 + ∑_j w_ij τ_ij) = N²`. Summing the equations over all pairs, with their defect
+-- `-(1 + ∑_k w_ik τ_ik)` on the diagonal, the coalescence-time terms cancel, as the column sums of
+-- the matrix are `1` too.
 theorem IsCoalescenceTime.sum_remeeting (hsymm : W.IsSymm) (hrow : ∀ i, ∑ j, W i j = 1)
     {τ : V → V → ℝ} (hτ : IsCoalescenceTime W τ) :
     ∑ i, (1 + ∑ j, W i j * τ i j) = (Fintype.card V : ℝ) ^ 2 := by
@@ -348,7 +348,7 @@ theorem IsCoalescenceTime.sum_remeeting (hsymm : W.IsSymm) (hrow : ∀ i, ∑ j,
   rw [hlhs, hA, hB, Finset.sum_neg_distrib] at htot
   linarith
 
-/-- On a connected isothermal graph the remeeting times are at least `1`. -/
+-- On a connected isothermal graph the remeeting times are at least `1`.
 theorem one_le_remeetingTime (hnonneg : ∀ i j, 0 ≤ W i j) (hsymm : W.IsSymm)
     (hrow : ∀ i, ∑ j, W i j = 1) (hconn : (SimpleGraph.fromRel fun i j => 0 < W i j).Connected)
     (i : V) : 1 ≤ remeetingTime W i := by
