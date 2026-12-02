@@ -22,9 +22,9 @@ Project the cover onto the cyclic factor and evaluate its subset-sum generating 
 nontrivial character. Constant multiplicity makes this evaluation zero, so a factor corresponding
 to one index must vanish. In the cyclic group, selecting one index of each nontrivial order from
 a perfect $m$-cover gives a perfect $1$-cover: no selected term belongs to the subgroup that
-contains the terms of smaller order. Conversely, if a finite indexed family in the cyclic group
-has an entry of each order $2, 2^2, \dots, 2^n$, choosing one of each gives a perfect $1$-cover,
-and adjoining the other entries doubles the multiplicity at each step.
+contains the terms of smaller order. Conversely, if a finite indexed family in a cyclic group of
+order $2^n$ has an entry of each order $2, 2^2, \dots, 2^n$, choosing one of each gives a perfect
+$1$-cover, and adjoining the other entries doubles the multiplicity at each step.
 
 ## References
 
