@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.PopulationGenetics.Classical.IntrogressedAncestryDecay
-import Mathlib.Probability.Distributions.Exponential
+import MathlibExt.Probability.Distributions.ExponentialMemoryless
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
 open scoped ENNReal
@@ -24,8 +24,7 @@ private theorem survival_expMeasure {ρ : ℝ} (hρ : 0 < ρ) (t : ℝ) (ht : 0 
     ext x
     simp only [mem_ofPred_eq, mem_Ioi, ENNReal.ofReal_lt_ofReal_iff']
     exact ⟨fun h => h.1, fun h => ⟨h, ht.trans_lt h⟩⟩
-  rw [hset, ← compl_Iic, measureReal_compl measurableSet_Iic, probReal_univ, ← cdf_eq_real,
-    cdf_expMeasure_eq hρ, ite_eq_left ht]
+  rw [hset, survival_eq_one_sub_cdf, cdf_expMeasure_eq hρ, ite_eq_left ht]
   ring
 
 -- Non-vacuity for `rL > 0`: the theorem applies to an exponential breaking time. With
