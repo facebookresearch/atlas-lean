@@ -57,7 +57,11 @@ theorem linearHomotopyInput_respects (P : CochainComplex C ℤ)
         HomotopyCategory.quotient (ModuleCat.{vC} R) (.up ℤ)).map g₀ =
       (((linearHomComplexFunctor R (C := C)).obj (Opposite.op P)) ⋙
         HomotopyCategory.quotient (ModuleCat.{vC} R) (.up ℤ)).map g₁ := by
-  simpa only [Functor.comp_map, linearHomComplexMap_id_left] using
+  change (HomotopyCategory.quotient (ModuleCat.{vC} R) (.up ℤ)).map
+      (linearHomComplexPostcomp R P g₀) =
+    (HomotopyCategory.quotient (ModuleCat.{vC} R) (.up ℤ)).map
+      (linearHomComplexPostcomp R P g₁)
+  simpa only [linearHomComplexMap_id_left] using
     (HomotopyCategory.eq_of_homotopy _ _ (linearHomComplexPostHomotopy R P h.some))
 
 /-- Linear Hom with fixed source descends to the target homotopy category.
