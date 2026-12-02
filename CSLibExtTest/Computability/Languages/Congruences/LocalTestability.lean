@@ -29,19 +29,25 @@ private theorem trueFalseFalse_starts : [true, false, false] ∈ startsTrue :=
 private theorem trueFalseFalse_ends : [true, false, false] ∈ endsFalse :=
   _root_.Language.mem_mul.mpr ⟨[true, false], trivial, [false], rfl, rfl⟩
 
-example : [false, true, false, true] ∈ containsTrueFalse := by
-  refine _root_.Language.mem_mul.mpr ⟨[false, true, false], ?_, [true], trivial, rfl⟩
-  exact _root_.Language.mem_mul.mpr ⟨[false], trivial, [true, false], rfl, rfl⟩
+private theorem mem_containsTrueFalse_iff {w : List Bool} :
+    w ∈ containsTrueFalse ↔ [true, false] <:+: w := by
+  constructor
+  · intro hw
+    obtain ⟨p, hp, b, _, he⟩ := _root_.Language.mem_mul.mp hw
+    obtain ⟨a, _, x, hx, hx'⟩ := _root_.Language.mem_mul.mp hp
+    obtain rfl := (_root_.Language.mem_singleton _ _).mp hx
+    subst p
+    exact ⟨a, b, he⟩
+  · rintro ⟨a, b, hab⟩
+    refine _root_.Language.mem_mul.mpr ⟨a ++ [true, false], ?_, b, trivial, hab⟩
+    exact _root_.Language.mem_mul.mpr ⟨a, trivial, [true, false], rfl, rfl⟩
+
+example : [false, true, false, true] ∈ containsTrueFalse :=
+  mem_containsTrueFalse_iff.mpr (List.infix_append [false] [true, false] [true])
 
 example : [false, true] ∉ containsTrueFalse := by
   intro h
-  rcases _root_.Language.mem_mul.mp h with ⟨p, hp, b, _, he⟩
-  rcases _root_.Language.mem_mul.mp hp with ⟨a, _, x, hx, hx'⟩
-  obtain rfl := (_root_.Language.mem_singleton _ _).mp hx
-  subst p
-  have hs := List.infix_append a [true, false] b
-  rw [he] at hs
-  have hEq := hs.eq_of_length rfl
+  have hEq := (mem_containsTrueFalse_iff.mp h).eq_of_length rfl
   contradiction
 
 private def positiveExample : Language Bool := startsTrue ⊓ endsFalse ⊔ exactlyFalse
@@ -91,6 +97,12 @@ example : ∃ n : ℕ, 0 < n ∧ ∀ u v : List Bool,
     (u ∈ positiveExample ↔ v ∈ positiveExample) :=
   positiveExample_testable.of_positive.exists_window
 
+-- This width-two check uses only the factor observation, not `exists_window`.
+private theorem containsTrueFalse_width_two (u v : List Bool) (hfactor : ∀ x : List Bool,
+    x.length = 2 → (x <:+: u ↔ x <:+: v)) :
+    u ∈ containsTrueFalse ↔ v ∈ containsTrueFalse :=
+  mem_containsTrueFalse_iff.trans ((hfactor [true, false] rfl).trans mem_containsTrueFalse_iff.symm)
+
 -- Repeating a third or fourth `true` adds no new width-two factor or shorter boundary.
 example (x : List Bool) (hx : x.length < 2) :
     (x <+: List.replicate 3 true ↔ x <+: List.replicate 4 true) ∧
@@ -98,8 +110,9 @@ example (x : List Bool) (hx : x.length < 2) :
   simp only [List.prefix_replicate_iff, List.suffix_replicate_iff,
     show x.length ≤ 3 by omega, show x.length ≤ 4 by omega, true_and, iff_self, and_self]
 
-example (x : List Bool) (hx : x.length = 2) :
-    x <:+: List.replicate 3 true ↔ x <:+: List.replicate 4 true := by
+example : List.replicate 3 true ∈ containsTrueFalse ↔ List.replicate 4 true ∈ containsTrueFalse := by
+  apply containsTrueFalse_width_two
+  intro x hx
   simp only [List.infix_replicate_iff, hx, show 2 ≤ 3 by decide, show 2 ≤ 4 by decide, true_and]
 
 end Cslib.Language
