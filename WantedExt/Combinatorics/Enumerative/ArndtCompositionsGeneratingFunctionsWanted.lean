@@ -27,6 +27,7 @@ public import Mathlib.NumberTheory.Real.GoldenRatio
 public import Mathlib.RingTheory.Binomial
 public import MathlibExt.Combinatorics.Enumerative.ArndtCompositions
 public import MathlibExt.Combinatorics.Enumerative.ArndtLastPartBounds
+public import MathlibExt.Combinatorics.Enumerative.ArndtLastPartGeneratingFunction
 public import MathlibExt.Combinatorics.Enumerative.ArndtPositiveSum
 public import MathlibExt.Combinatorics.Enumerative.ArndtReducedAntiPalindromic
 public import MathlibExt.Combinatorics.Enumerative.BlockArndtGeneratingFunction
@@ -160,26 +161,6 @@ public theorem_wanted bivariateCountGF_antiPalindromic :
       1 - PowerSeries.X - PowerSeries.X ^ 2 + PowerSeries.X ^ 3 +
         PowerSeries.C Polynomial.X * PowerSeries.X -
           PowerSeries.C Polynomial.X * PowerSeries.X ^ 3
-
-/-- **Generating function of Arndt compositions by last part.** Let $b(n, m)$ be the number of
-Arndt compositions of $n$ with last part $m$, where the empty composition of $0$ counts as
-having last part $0$ (so $b(0, 0) = 1$), and let
-$B(x, y) = \sum_{n \ge 0} \sum_{m=0}^{n} b(n, m)\, x^n y^m \in \mathbb{Z}[y][[x]]$. Then
-$B(x, y)\,(1 - x - x^2)(1 - xy)(1 - x^2y) =
-1 - x - x^2 - x^2y + 2x^3y + 2x^4y - x^5y - x^4y^2$.
-
-Source: Daniel F. Checa and José L. Ramírez, *Arndt Compositions: A Generating Functions
-Approach*, INTEGERS 24 (2024), Article A35, Theorem 8 (`integers-2024-A35-thm-8`). -/
-public theorem_wanted bivariateCountGF_arndtLastPart :
-    bivariateCountGF arndtLastPartCount *
-        ((1 - PowerSeries.X - PowerSeries.X ^ 2) *
-          (1 - PowerSeries.C Polynomial.X * PowerSeries.X) *
-            (1 - PowerSeries.C Polynomial.X * PowerSeries.X ^ 2)) =
-      1 - PowerSeries.X - PowerSeries.X ^ 2 - PowerSeries.C Polynomial.X * PowerSeries.X ^ 2 +
-        PowerSeries.C (2 * Polynomial.X) * PowerSeries.X ^ 3 +
-          PowerSeries.C (2 * Polynomial.X) * PowerSeries.X ^ 4 -
-            PowerSeries.C Polynomial.X * PowerSeries.X ^ 5 -
-              PowerSeries.C (Polynomial.X ^ 2) * PowerSeries.X ^ 4
 
 /-- **Generating function of $k$-Arndt compositions for $k \ge 0$.** Let $k \ge 0$ be an
 integer, let $a_k(n, m)$ be the number of $k$-Arndt compositions of $n$ with $m$ parts, and let
