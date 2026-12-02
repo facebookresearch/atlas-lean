@@ -12,14 +12,16 @@ import CSLibExt.MachineLearning.PACLearning.UniformBooleanExamples
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
-open Cslib.MachineLearning.PACLearning
+open Cslib.MachineLearning.PACLearning MeasureTheory
 open scoped ENNReal NNReal
+
+local notation "cubeLaw" => Measure.uniformOfFinset Finset.univ
 
 private def no : (Fin 1 → Bool) → Bool := fun _ => false
 private def yes : (Fin 1 → Bool) → Bool := fun _ => true
 
 -- Of the two one-bit inputs, a constant hypothesis disagrees with the projection on exactly one.
-example : uniformError (fun x : Fin 1 → Bool => x 0) no = 1 / 2 := by
+example : trueError cubeLaw (fun x : Fin 1 → Bool => x 0) no = 1 / 2 := by
   have h : {x : Fin 1 → Bool | no x ≠ x 0} = {fun _ => true} := by
     ext x
     simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
@@ -34,42 +36,43 @@ example : uniformError (fun x : Fin 1 → Bool => x 0) no = 1 / 2 := by
   simp
 
 private theorem uniformError_const (b : Bool) :
-    uniformError no (fun _ => b) = if b then 1 else 0 := by
+    trueError cubeLaw no (fun _ => b) = if b then 1 else 0 := by
   cases b
   · simp [uniformError_eq_count, no]
   · simp [uniformError_eq_count, no, ENNReal.div_self]
 
 -- A zero-dimensional cube has one input, not zero; opposite hypotheses have error one.
-example : uniformError (n := 0) (fun _ => false) (fun _ => true) = 1 := by
-  simp [uniformError_eq_count]
+example : trueError cubeLaw (fun _ : Fin 0 → Bool => false) (fun _ => true) = 1 := by
+  rw [uniformError_eq_count]
+  simp
 
 -- With the unique empty sample, a constant correct answer already learns the singleton class.
 example : LearnsUniformExamples (m := 0) (fun _ => no) {no} 0 0 := by
   rw [learnsUniformExamples_iff_count]
   simp only [Set.mem_singleton_iff, forall_eq]
-  have h : uniformError no no = 0 := uniformError_const false
+  have h : trueError cubeLaw no no = 0 := uniformError_const false
   simp [h]
 
 -- With the unique empty sample, an always wrong hypothesis fails with probability one.
 example : ¬ LearnsUniformExamples (m := 0) (fun _ => yes) {no} 0 0 := by
   rw [learnsUniformExamples_iff_count]
   simp only [Set.mem_singleton_iff, forall_eq]
-  have h : uniformError no yes = 1 := uniformError_const true
+  have h : trueError cubeLaw no yes = 1 := uniformError_const true
   simp [h]
 
 -- Error equal to the tolerance is not a failure.
 example : LearnsUniformExamples (m := 0) (fun _ => yes) {no} 1 0 := by
   rw [learnsUniformExamples_iff_count]
   simp only [Set.mem_singleton_iff, forall_eq]
-  have h : uniformError no yes = 1 := uniformError_const true
+  have h : trueError cubeLaw no yes = 1 := uniformError_const true
   simp [h]
 
 -- The learner can recover the constant-true target from its received label alone.
 example : LearnsUniformExamples (m := 1) (fun S _ => (S 0).2) {yes} 0 0 := by
   rw [learnsUniformExamples_iff_count]
   simp only [Set.mem_singleton_iff, forall_eq]
-  have h : uniformError yes yes = 0 := by simp [uniformError_eq_count]
-  change (({s : Fin 1 → Fin 1 → Bool | (0 : ℝ≥0∞) < uniformError yes yes}.ncard : ℝ≥0∞) /
+  have h : trueError cubeLaw yes yes = 0 := by simp [uniformError_eq_count]
+  change (({s : Fin 1 → Fin 1 → Bool | (0 : ℝ≥0∞) < trueError cubeLaw yes yes}.ncard : ℝ≥0∞) /
     ((2 : ℝ≥0∞) ^ 1) ^ 1) ≤ 0
   simp [h]
 
@@ -78,10 +81,10 @@ private def bothExamples : Learner (Fin 1 → Bool) Bool 2 :=
 
 private theorem bad_samples :
     {s : Fin 2 → Fin 1 → Bool | (0 : ℝ≥0∞) <
-      uniformError no (bothExamples fun j => (s j, no (s j)))} = {fun _ _ => true} := by
+      trueError cubeLaw no (bothExamples fun j => (s j, no (s j)))} = {fun _ _ => true} := by
   ext s
   simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
-  change (0 : ℝ≥0∞) < uniformError no (fun _ => s 0 0 && s 1 0) ↔ s = fun _ _ => true
+  change (0 : ℝ≥0∞) < trueError cubeLaw no (fun _ => s 0 0 && s 1 0) ↔ s = fun _ _ => true
   rw [uniformError_const]
   constructor
   · intro hs

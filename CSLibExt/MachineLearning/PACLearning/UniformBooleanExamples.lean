@@ -8,19 +8,18 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Cslib.MachineLearning.PACLearning.Defs
+public import CSLibExt.MachineLearning.PACLearning.Occam
 public import Mathlib.Data.Set.Card
 public import Mathlib.Probability.Distributions.Uniform
-import CSLibExt.MachineLearning.PACLearning.Occam
 
 /-!
 # Learning from uniform random examples
 
 For a supplied deterministic CSLib learner, test the probability of error strictly above the
-threshold on an independent uniform sample labeled by the target. The hypothesis is not
-required to belong to the concept class. At a fixed dimension and sample size this is exactly
-the realizable uniform specialization of CSLib's PAC model, whose learner is existentially
-quantified.
+threshold on an independent uniform sample labeled by the target. Prediction error is
+`trueError` under the uniform cube measure. The hypothesis need not belong to the concept
+class. For accuracy and confidence parameters in `(0,1)`, existence of a passing learner is
+equivalent to CSLib's PAC predicate for the realizable uniform family.
 
 ## References
 
@@ -38,22 +37,19 @@ open scoped ENNReal NNReal
 
 variable {n m : ℕ}
 
-/-- **Uniform prediction error.** The probability that the Boolean hypothesis `h` disagrees
-with `f` on an independent uniform input from the `n`-dimensional Boolean cube. When `n = 0`
-there is one input (the empty vector). See Linial, Mansour, and Nisan (1993), §4. -/
-noncomputable def uniformError (f h : (Fin n → Bool) → Bool) : ℝ≥0∞ :=
-  trueError (Measure.uniformOfFinset Finset.univ) f h
+local notation "cubeLaw" => Measure.uniformOfFinset Finset.univ
 
 /-- **Learning from uniform random examples.** For each target `f` in `C`, draw `m`
 independent uniform Boolean `n`-vectors (with replacement), label each by `f`, and apply
-the fixed learner `A`. Its hypothesis has uniform error strictly greater than `ε` with
-probability at most `δ`. At `m = 0` the sample is the unique empty sequence. The formula
-includes the endpoint values of the nonnegative parameters; `1 - δ` is the confidence
-when `δ ≤ 1`. See Linial, Mansour, and Nisan (1993), §4, pp. 615–616. -/
+the fixed learner `A`. Its hypothesis has `trueError` under the uniform cube measure strictly
+greater than `ε` with probability at most `δ`. The cube at `n = 0` contains one input, the empty
+vector; at `m = 0` the sample is the unique empty sequence. The formula includes the endpoint
+values of the nonnegative parameters; `1 - δ` is the confidence when `δ ≤ 1`. See Linial,
+Mansour, and Nisan (1993), §4, pp. 615–616. -/
 def LearnsUniformExamples (A : Learner (Fin n → Bool) Bool m)
     (C : ConceptClass (Fin n → Bool) Bool) (ε δ : ℝ≥0) : Prop :=
-  ∀ f ∈ C, Measure.pi (fun _ : Fin m => Measure.uniformOfFinset Finset.univ)
-    {s : Fin m → Fin n → Bool | (ε : ℝ≥0∞) < uniformError f (A fun j => (s j, f (s j)))} ≤
+  ∀ f ∈ C, Measure.pi (fun _ : Fin m => cubeLaw)
+    {s : Fin m → Fin n → Bool | (ε : ℝ≥0∞) < trueError cubeLaw f (A fun j => (s j, f (s j)))} ≤
       (δ : ℝ≥0∞)
 
 private theorem uniform_finset_univ_apply {X : Type*} [Fintype X] [MeasurableSpace X]
@@ -76,8 +72,8 @@ private theorem isProbabilityMeasure_uniform_univ {X : Type*} [Fintype X] [Nonem
 
 /-- **Counting uniform prediction errors.** Divide the number of disagreements by `2 ^ n`. -/
 theorem uniformError_eq_count (f h : (Fin n → Bool) → Bool) :
-    uniformError f h = ({x | h x ≠ f x}.ncard : ℝ≥0∞) / (2 : ℝ≥0∞) ^ n := by
-  simp [uniformError, trueError, uniform_finset_univ_apply]
+    trueError cubeLaw f h = ({x | h x ≠ f x}.ncard : ℝ≥0∞) / (2 : ℝ≥0∞) ^ n := by
+  simp [trueError, uniform_finset_univ_apply]
 
 private theorem pi_uniform_univ (m n : ℕ) :
     Measure.pi (fun _ : Fin m => Measure.uniformOfFinset (Finset.univ : Finset (Fin n → Bool))) =
@@ -93,22 +89,22 @@ theorem learnsUniformExamples_iff_count (A : Learner (Fin n → Bool) Bool m)
     (C : ConceptClass (Fin n → Bool) Bool) (ε δ : ℝ≥0) :
     LearnsUniformExamples A C ε δ ↔
       ∀ f ∈ C, ({s : Fin m → Fin n → Bool |
-        (ε : ℝ≥0∞) < uniformError f (A fun j => (s j, f (s j)))}.ncard : ℝ≥0∞) /
+        (ε : ℝ≥0∞) < trueError cubeLaw f (A fun j => (s j, f (s j)))}.ncard : ℝ≥0∞) /
           ((2 : ℝ≥0∞) ^ n) ^ m ≤ (δ : ℝ≥0∞) := by
   simp [LearnsUniformExamples, pi_uniform_univ, uniform_finset_univ_apply]
 
-private theorem uniformError_eq_error (f h : (Fin n → Bool) → Bool) :
-    uniformError f h =
+private theorem trueError_cube_eq_error (f h : (Fin n → Bool) → Bool) :
+    trueError cubeLaw f h =
       error ((Measure.uniformOfFinset Finset.univ).map (fun x => (x, f x))) h :=
   trueError_eq_error_map _ Measurable.of_discrete h MeasurableSet.of_discrete
 
 private theorem uniform_failure_eq (A : Learner (Fin n → Bool) Bool m)
     (f : (Fin n → Bool) → Bool) (ε : ℝ≥0) :
-    Measure.pi (fun _ : Fin m => Measure.uniformOfFinset Finset.univ)
-        {s : Fin m → Fin n → Bool | (ε : ℝ≥0∞) < uniformError f (A fun j => (s j, f (s j)))} =
-      Measure.pi (fun _ : Fin m => (Measure.uniformOfFinset Finset.univ).map (fun x => (x, f x)))
-        {S | (ε : ℝ≥0∞) < error ((Measure.uniformOfFinset Finset.univ).map
-          (fun x => (x, f x))) (A S)} := by
+    Measure.pi (fun _ : Fin m => cubeLaw)
+        {s : Fin m → Fin n → Bool |
+          (ε : ℝ≥0∞) < trueError cubeLaw f (A fun j => (s j, f (s j)))} =
+      Measure.pi (fun _ : Fin m => Measure.map (fun x => (x, f x)) cubeLaw)
+        {S | (ε : ℝ≥0∞) < error (Measure.map (fun x => (x, f x)) cubeLaw) (A S)} := by
   let μ := Measure.uniformOfFinset (Finset.univ : Finset (Fin n → Bool))
   let g : (Fin n → Bool) → (Fin n → Bool) × Bool := fun x => (x, f x)
   let : IsProbabilityMeasure μ := isProbabilityMeasure_uniform_univ
@@ -117,7 +113,7 @@ private theorem uniform_failure_eq (A : Learner (Fin n → Bool) Bool m)
     (fun _ => hg.aemeasurable)
   change _ = Measure.pi (fun _ : Fin m => μ.map g) _
   rw [← hprod, Measure.map_apply Measurable.of_discrete MeasurableSet.of_discrete]
-  simp only [uniformError_eq_error]
+  simp only [trueError_cube_eq_error]
   rfl
 
 /-- **Equivalence to CSLib's realizable uniform PAC predicate.** For accuracy and confidence
