@@ -88,19 +88,6 @@ public theorem_wanted bala_somos_partition_parity (m n : ℕ) (hm : 1 ≤ m) (hn
       (Odd (a n) ↔ Odd n ∧ Odd (p n)) ∧
       (2 * Int.fract ((b 1 n : ℚ) / n) = 1 ↔ Even n ∧ Odd (n / 2) ∧ Odd (p (n / 2)))
 
-/-- **A diagonal coefficient equal to a signed Franel number.** For every $n \ge 0$, the
-coefficient of $x^n y^n z^n$ in the integer polynomial
-$(1 + x + y - z)^n (1 + x - y + z)^n (1 - x + y + z)^n$ equals
-$(-1)^n \sum_{k=0}^{n} \binom{n}{k}^3$ (A000172).
-
-Source: Sela Fried, *Proofs of Ten Conjectures From the OEIS*, Journal of Integer Sequences 29
-(2026), Article 26.1.8, Theorem 2 (`jis-2026-26.1.8-thm-2`). -/
-public theorem_wanted coeff_diag_trinomial_product_eq_franel (n : ℕ) :
-    (((1 + X 0 + X 1 - X 2 : MvPolynomial (Fin 3) ℤ) ^ n * (1 + X 0 - X 1 + X 2) ^ n *
-        (1 - X 0 + X 1 + X 2) ^ n).coeff (Finsupp.equivFunOnFinite.symm fun _ => n)) =
-      (-1) ^ n * ∑ k ∈ Finset.range (n + 1), ((n.choose k : ℤ)) ^ 3
-
-
 /-- **Jeffery's conjecture on singletons of $\lfloor \cot(\pi/(2m)) \rfloor$.** Let
 $f(m) = \lfloor \cot(\pi / (2m)) \rfloor$ for nonzero integers $m$. Let $a_1 < a_2 < \cdots$ list
 the integers $k \ge 1$ for which exactly one integer $m \ge 2$ satisfies $f(-m) = -k$, and let
