@@ -17,3 +17,4 @@ Steady-state flux analysis of metabolic networks: flux cones with their elementa
 - [Conic flux balance analysis](conic-flux-balance-analysis/README.md)
 - [Flux topes](flux-topes/README.md)
 - [Mass-balanced randomization of metabolic networks](mass-balanced-randomization-of-metabolic-networks/README.md)
+- [Metabolic networks, molecular biophysics and model selection](metabolism-biophysics-and-model-selection/README.md)

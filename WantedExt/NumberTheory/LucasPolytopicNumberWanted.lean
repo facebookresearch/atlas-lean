@@ -21,6 +21,7 @@ public import MathlibExt.NumberTheory.PellNumberSequence
 public import MathlibExt.NumberTheory.LucasPolytopicNumberHasSumInvLucasBracketMulSucc
 public import MathlibExt.NumberTheory.LucasPolytopicNumberEvenLambertSeries
 public import MathlibExt.NumberTheory.LucasPolytopicNumberDerivative
+public import MathlibExt.NumberTheory.LucasTriangularSquareDifference
 
 /-!
 # Simplicial `d`-polytopic numbers on Lucas sequences
@@ -44,33 +45,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-
-/-- **Weighted difference of consecutive squared Lucas triangular numbers.** Let $(s, t)$ be
-nondegenerate Lucas parameters, with Lucas brackets $\{n\}_{s,t}$ and Lucasnomial coefficients
-$\binom{n}{k}_{s,t}$. For every natural number $n$,
-$$\binom{n+2}{2}_{s,t}^{2} - t^2 \binom{n+1}{2}_{s,t}^{2} =
-\frac{\{n+2\}_{s,t} + t \{n\}_{s,t}}{s} \{n+1\}_{s,t}^{3}.$$
-
-Source: Ronald Orozco López, *Simplicial d-Polytopic Numbers Defined on Lucas Sequences*,
-Journal of Integer Sequences 28 (2025), Article 25.5.6, Theorem 4
-(`jis-2025-25.5.6-thm-4`). -/
-public theorem_wanted lucasTriangular_sq_sub_sq (P : LucasParameters) (n : ℕ) :
-    lucasnomial P (n + 2) 2 ^ 2 - P.t ^ 2 * lucasnomial P (n + 1) 2 ^ 2 =
-      (lucasBracket P (n + 2) + P.t * lucasBracket P n) / P.s * lucasBracket P (n + 1) ^ 3
-
-/-- **Weighted sum of cubes of Lucas brackets.** Let $(s, t)$ be nondegenerate Lucas parameters,
-with Lucas brackets $\{n\}_{s,t}$ and Lucasnomial coefficients $\binom{n}{k}_{s,t}$. For every
-natural number $n$,
-$$\sum_{k=1}^{n} t^{2(n-k)} \frac{\{k+1\}_{s,t} + t \{k-1\}_{s,t}}{s} \{k\}_{s,t}^{3} =
-\binom{n+1}{2}_{s,t}^{2}.$$
-
-Source: Ronald Orozco López, *Simplicial d-Polytopic Numbers Defined on Lucas Sequences*,
-Journal of Integer Sequences 28 (2025), Article 25.5.6, Theorem 5
-(`jis-2025-25.5.6-thm-5`). -/
-public theorem_wanted sum_cubes_eq_lucasTriangular_sq (P : LucasParameters) (n : ℕ) :
-    ∑ k ∈ Finset.Icc 1 n, P.t ^ (2 * (n - k)) *
-        ((lucasBracket P (k + 1) + P.t * lucasBracket P (k - 1)) / P.s) * lucasBracket P k ^ 3 =
-      lucasnomial P (n + 1) 2 ^ 2
 
 /-- **Sum-of-cubes identities for Fibonacci, Pell, Jacobsthal and Mersenne numbers.** Let $F_n$
 be the Fibonacci numbers, $P_n$ the Pell numbers, and $J_n$ the Jacobsthal numbers, that is, the
