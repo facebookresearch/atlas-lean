@@ -1,0 +1,157 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import Mathlib.Algebra.Divisibility.Basic
+import Mathlib.Data.Nat.Factorization.Basic
+import Mathlib.Data.Nat.Prime.Basic
+import Mathlib.Data.Nat.PrimeFin
+import Mathlib.Tactic.NormNum
+import MathlibExt.NumberTheory.ArithmeticFunction.BiunitaryTriperfect
+
+/-! # Tests for `MathlibExt.NumberTheory.ArithmeticFunction.BiunitaryTriperfect` -/
+
+namespace MathlibExtTest.NumberTheory.ArithmeticFunction.BiunitaryTriperfect
+
+open MetaMathlibExt
+
+-- At `p = 2`, `m = 1`, `e = 3`, the first bound reads `5 / 4 ≤ σ**(8) / 8`.
+example : (5 / 4 : ℚ) ≤ (sigmaBiunitary (2 ^ 3) : ℚ) / ((2 : ℕ) : ℚ) ^ 3 := by
+  have hLHS : (sigmaBiunitary (2 ^ (2 * 1)) : ℚ) / ((2 : ℕ) : ℚ) ^ (2 * 1) = 5 / 4 := by
+    have hexp : (2 : ℕ) ^ (2 * 1) = 4 := by decide
+    have hexp2 : 2 * 1 = 2 := by decide
+    rw [hexp, hexp2, sigmaBiunitary_four]
+    norm_num
+  rw [← hLHS]
+  exact (sigmaBiunitary_prime_pow_div_ge_of_two_mul_sub_one_le 2 1 3
+    (by decide) (by decide) (by decide)).1
+
+-- At `p = 2`, `m = 1`, `e = 3`, the second bound reads `3 / 2 ≤ σ**(8) / 8`.
+example : (3 / 2 : ℚ) ≤ (sigmaBiunitary (2 ^ 3) : ℚ) / ((2 : ℕ) : ℚ) ^ 3 := by
+  have hsum : ∑ i ∈ Finset.range (1 + 1), 1 / ((2 : ℕ) : ℚ) ^ i = 3 / 2 := by
+    norm_num [Finset.sum_range_succ]
+  rw [← hsum]
+  exact (sigmaBiunitary_prime_pow_div_ge_of_two_mul_sub_one_le 2 1 3
+    (by decide) (by decide) (by decide)).2 (by decide)
+
+-- At `p = 3`, `m = 2`, `e = 3`, the second bound is nearly tight: `13 / 9 ≤ 40 / 27`.
+example : (13 / 9 : ℚ) ≤ (sigmaBiunitary (3 ^ 3) : ℚ) / ((3 : ℕ) : ℚ) ^ 3 := by
+  have hsum : ∑ i ∈ Finset.range (2 + 1), 1 / ((3 : ℕ) : ℚ) ^ i = 13 / 9 := by
+    norm_num [Finset.sum_range_succ]
+  rw [← hsum]
+  exact (sigmaBiunitary_prime_pow_div_ge_of_two_mul_sub_one_le 3 2 3
+    (by decide) (by decide) (by decide)).2 (by decide)
+
+-- Successive exponents give a monotone chain at `p = 2`.
+example (m : ℕ) (hm : 0 < m) :
+    (sigmaBiunitary (2 ^ (2 * m)) : ℚ) / ((2 : ℕ) : ℚ) ^ (2 * m) ≤
+      (sigmaBiunitary (2 ^ (2 * m + 1)) : ℚ) / ((2 : ℕ) : ℚ) ^ (2 * m + 1) :=
+  (sigmaBiunitary_prime_pow_div_ge_of_two_mul_sub_one_le 2 m (2 * m + 1)
+    (by decide) hm (by omega)).1
+
+-- The odd number `15 = 3 * 5` has two distinct prime factors, so `4 ∣ σ**(15)`.
+example : 4 ∣ sigmaBiunitary 15 := by
+  have hcard : (15 : ℕ).primeFactors.card = 2 := by
+    rw [show (15 : ℕ) = 3 * 5 by rfl, Nat.primeFactors_mul (by decide) (by decide),
+      Nat.Prime.primeFactors (by decide : Nat.Prime 3),
+      Nat.Prime.primeFactors (by decide : Nat.Prime 5)]
+    decide
+  have h := two_pow_card_primeFactors_dvd_sigmaBiunitary_of_odd 15 ⟨7, rfl⟩
+  rw [hcard] at h
+  simpa using h
+
+-- An odd number with at least two distinct prime factors has `4 ∣ σ**(n)`.
+example (n : ℕ) (hn : Odd n) (hω : 2 ≤ n.primeFactors.card) : 4 ∣ sigmaBiunitary n := by
+  have h := two_pow_card_primeFactors_dvd_sigmaBiunitary_of_odd n hn
+  have h4 : (4 : ℕ) = 2 ^ 2 := rfl
+  rw [h4]
+  exact (pow_dvd_pow 2 hω).trans h
+
+-- The biunitary divisor sum of an odd prime power is even.
+example (p e : ℕ) (hp : p.Prime) (hodd : Odd p) (he : 1 ≤ e) :
+    Even (sigmaBiunitary (p ^ e)) := by
+  have hn : Odd (p ^ e) := hodd.pow
+  have h := two_pow_card_primeFactors_dvd_sigmaBiunitary_of_odd (p ^ e) hn
+  have hcard : (p ^ e).primeFactors.card = 1 := by
+    rw [Nat.primeFactors_prime_pow (by omega) hp]
+    simp
+  rw [hcard, pow_one] at h
+  exact even_iff_two_dvd.mpr h
+
+-- A biunitary triperfect number with `3`-exponent at least `3` is divisible by `16`.
+example (N : ℕ) (hN : 0 < N) (hσ : sigmaBiunitary N = 3 * N)
+    (hf : 3 ≤ N.factorization 3) : 16 ∣ N := by
+  have h4 := four_le_factorization_two_of_biunitaryTriperfect N hN hσ hf
+  have h24 : (2 : ℕ) ^ 4 ∣ N :=
+    (Nat.prime_two.pow_dvd_iff_le_factorization hN.ne').mpr h4
+  have h216 : (2 : ℕ) ^ 4 = 16 := rfl
+  rw [h216] at h24
+  exact h24
+
+-- The same conclusion from the divisibility hypothesis `27 ∣ N`.
+example (N : ℕ) (hN : 0 < N) (hσ : sigmaBiunitary N = 3 * N) (h27 : 27 ∣ N) :
+    16 ∣ N := by
+  have hf : 3 ≤ N.factorization 3 := by
+    have h33 : (3 : ℕ) ^ 3 ∣ N := by
+      have h273 : (27 : ℕ) = 3 ^ 3 := rfl
+      rw [h273] at h27
+      exact h27
+    exact (Nat.prime_three.pow_dvd_iff_le_factorization hN.ne').mp h33
+  have h4 := four_le_factorization_two_of_biunitaryTriperfect N hN hσ hf
+  have h24 : (2 : ℕ) ^ 4 ∣ N :=
+    (Nat.prime_two.pow_dvd_iff_le_factorization hN.ne').mpr h4
+  have h216 : (2 : ℕ) ^ 4 = 16 := rfl
+  rw [h216] at h24
+  exact h24
+
+-- Case (A): σ**(3^5) = 28 · 13, and 13 meets the upper bound exactly.
+example : 13 ∣ sigmaBiunitary (3 ^ 5) ∧ Nat.Prime 13 ∧ 5 < 13 ∧ 13 ≤ (3 ^ 3 - 1) / 2 := by
+  rw [sigmaBiunitary_three_pow_eq_mul 5 3 0 (by decide) (by decide) (by decide)]
+  decide
+
+-- Case (B): 3280 and 9760 are the sums at `f = 7, 8`; at `f = 10` the sum is 88330.
+example : sigmaBiunitary (3 ^ 7) = 3280 ∧ 5 ∣ sigmaBiunitary (3 ^ 7) ∧
+    sigmaBiunitary (3 ^ 8) = 9760 ∧ 5 ∣ sigmaBiunitary (3 ^ 8) ∧
+    5 ∣ sigmaBiunitary (3 ^ 10) ∧ 10 % 4 = 2 := by
+  rw [sigmaBiunitary_three_pow_eq_mul 7 4 0 (by decide) (by decide) (by decide),
+    sigmaBiunitary_three_pow_eq_mul 8 5 1 (by decide) (by decide) (by decide),
+    sigmaBiunitary_three_pow_eq_mul 10 6 1 (by decide) (by decide) (by decide)]
+  decide
+
+-- Case (C): at `f = 12`, the factor 364 contains 13; at `f = 16`, 7 divides 19684.
+example : 13 ∣ sigmaBiunitary (3 ^ 12) ∧ Nat.Prime 13 ∧ 5 < 13 ∧ 13 ^ 2 ≤ (3 ^ 6 - 1) / 2 := by
+  rw [sigmaBiunitary_three_pow_eq_mul 12 7 1 (by decide) (by decide) (by decide)]
+  decide
+
+example : 7 ∣ sigmaBiunitary (3 ^ 16) ∧ Nat.Prime 7 ∧ 5 < 7 ∧ 7 ^ 2 ≤ (3 ^ 8 - 1) / 2 := by
+  rw [sigmaBiunitary_three_pow_eq_mul 16 9 1 (by decide) (by decide) (by decide)]
+  norm_num
+  decide
+
+-- The composite geometric factor 88573 = 23 · 3851 also gives case (C) at `t = 12`.
+example : 23 ∣ sigmaBiunitary (3 ^ 22) ∧ Nat.Prime 23 ∧ 5 < 23 ∧ 23 ^ 2 ≤ (3 ^ 11 - 1) / 2 := by
+  rw [sigmaBiunitary_three_pow_eq_mul 22 12 1 (by decide) (by decide) (by decide)]
+  norm_num
+  decide
+
+-- Case (D): at `f = 6`, the geometric factor is the prime 13 and `t = 4`.
+example : 4 ∣ 4 ∧ ((3 ^ (4 - 1) - 1) / 2 : ℕ).Prime ∧ 13 ∣ sigmaBiunitary (3 ^ 6) := by
+  rw [sigmaBiunitary_three_pow_eq_mul 6 4 1 (by decide) (by decide) (by decide)]
+  decide
+
+-- A client can discard cases (A) and (B) for this even exponent and odd `t`.
+example : ∃ p, p.Prime ∧ p ∣ sigmaBiunitary (3 ^ 12) ∧ 5 < p ∧ p ^ 2 ≤ (3 ^ 6 - 1) / 2 := by
+  rcases sigmaBiunitary_three_pow_cases 12 7 1 (by decide) (by decide) (by decide) with
+    h | h | h | h
+  · exact (by decide : ¬ (1 : ℕ) = 0).elim h.1
+  · exact (by decide : ¬ (12 % 4 = 2 ∨ (12 : ℕ) = 7 ∨ 12 = 8)).elim h.2
+  · exact h
+  · exact (by decide : ¬ (4 : ℕ) ∣ 7).elim h.1
+
+end MathlibExtTest.NumberTheory.ArithmeticFunction.BiunitaryTriperfect

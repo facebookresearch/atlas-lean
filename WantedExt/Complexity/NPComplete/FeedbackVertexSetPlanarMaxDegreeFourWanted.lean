@@ -24,6 +24,7 @@ graphs of maximum degree 4: NP-complete, with the attribution to Speckenmeyer (1
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -59,11 +60,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 open Classical in
@@ -81,12 +80,18 @@ noncomputable def feedbackVertexSetPlanarMaxDegreeFourDec :
   | some i => decide (WellFormed i ∧ FeedbackVertexSetFeasible i)
   | none => false
 
-/-- **FEEDBACK VERTEX SET on planar graphs of maximum degree 4 is NP-complete.** Source:
-Speckenmeyer (1988); Bai, Cao and Xiao (2026), Section 1; ISGCI, class `gc_909`. -/
-public theorem_wanted feedbackVertexSetPlanarMaxDegreeFour_npComplete :
-    feedbackVertexSetPlanarMaxDegreeFourDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L feedbackVertexSetPlanarMaxDegreeFourDec
+/-- **FEEDBACK VERTEX SET on planar graphs of maximum degree 4 belongs to NP.** A yes-instance has
+a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted feedbackVertexSetPlanarMaxDegreeFour_mem_NP :
+    feedbackVertexSetPlanarMaxDegreeFourDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to FEEDBACK VERTEX SET on planar graphs of maximum degree 4.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Speckenmeyer (1988); Bai, Cao and Xiao (2026), Section 1;
+ISGCI, class `gc_909`. -/
+public theorem_wanted satDec_polyManyOneRed_feedbackVertexSetPlanarMaxDegreeFour :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec feedbackVertexSetPlanarMaxDegreeFourDec
 
 end MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSetPlanarMaxDegreeFour
