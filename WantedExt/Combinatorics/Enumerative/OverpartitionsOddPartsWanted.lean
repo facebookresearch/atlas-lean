@@ -38,6 +38,8 @@ Corollary 4 is proved in
 `MathlibExt.Combinatorics.Enumerative.Partition.OddDistinctsPentagonalRecurrence`. Corollary 3
 is proved in
 `MathlibExt.Combinatorics.Enumerative.Partition.PartsNotTwoModFourTriangularSumEven`.
+Corollary 5 is proved in
+`MathlibExt.Combinatorics.Enumerative.Partition.DistinctPartsPentagonalRecurrence`.
 -/
 
 namespace MetaMathlibExt
