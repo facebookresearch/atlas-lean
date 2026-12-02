@@ -10,6 +10,7 @@ Work-span models, Brent's theorem and greedy scheduling, parallel prefix sums (B
 - [Luby's maximal independent set algorithm](luby-s-maximal-independent-set-algorithm/README.md)
 - [Parallel performance models](parallel-performance-models/README.md)
 - [Parallel prefix sums](parallel-prefix-sums/README.md)
+- [Parallel query communication](parallel-query-communication/README.md): bounding the bits received by a worker in each round.
 - [PRAM steps: memory-access legality and pointer jumping](pram-steps-memory-access-legality-and-pointer-ju/README.md)
 - [Work–span model and Brent's theorem](work-span-model-and-brent-s-theorem/README.md)
 - [Window indistinguishability for one-round ring coloring](window-colors-differ.md)

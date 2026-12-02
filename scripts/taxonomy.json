@@ -3001,6 +3001,7 @@
   "CSLibExt/Databases/InclusionDependencyProjection": {"to": "ComputerScience/databases", "title": "Dependencies and the chase"},
   "CSLibExt/Databases/Matching": {"to": "ComputerScience/databases", "title": "Join processing"},
   "CSLibExt/Databases/NormalForms": {"to": "ComputerScience/databases", "title": "Lossless decomposition and normal forms"},
+  "CSLibExt/Databases/QueryMPC": {"to": "ComputerScience/parallel-algorithms", "title": "Parallel query communication"},
   "CSLibExt/Databases/RelationalAlgebra": {"to": "ComputerScience/databases", "title": "Relational algebra"},
   "CSLibExt/Databases/Serializability": {"to": "ComputerScience/databases", "title": "Conflict serializability"},
   "CSLibExt/Databases/ThresholdAlgorithm": {"to": "ComputerScience/databases", "title": "Top-k query processing"},
