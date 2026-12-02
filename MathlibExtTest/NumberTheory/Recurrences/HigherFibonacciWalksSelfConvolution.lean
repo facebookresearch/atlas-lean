@@ -40,7 +40,8 @@ example :
     higherFibWalk fibQ 2 3 = 10 ∧
       (4 / 3 : ℚ) ^ (3 : ℕ) + (16 / 27) *
         (4 * weightedHigherFibSum fibQ 2 N 2 q + weightedHigherFibMomentSum fibQ 2 N 2 q -
-          2 * weightedHigherFibSum fibQ 2 N 1 q - weightedHigherFibMomentSum fibQ 2 N 1 q) = 10 := by
+          2 * weightedHigherFibSum fibQ 2 N 1 q -
+            weightedHigherFibMomentSum fibQ 2 N 1 q) = 10 := by
   dsimp only
   constructor
   · -- At unshifted index five, the six products are 0, 3, 2, 2, 3, 0.
