@@ -25,11 +25,12 @@ import Mathlib.Logic.Equiv.Fin.Basic
 import Mathlib.Tactic.Ring
 
 /-!
-# An independent code in the 174th strong power of the eleven-cycle
+# An independent code in the 174th strong power of the eleven-cycle and its rate
 
 The dimension-three starting tuple has profile `(148, 3, 148, 142)`. Iterating the
 valid-tuple product along the eleven-cycle schedule yields a code with exactly the code
-coordinate of the resulting fifty-eight-block profile.
+coordinate of the resulting fifty-eight-block profile. The 174th root of this size is a lower
+bound on the Shannon capacity of the eleven-cycle.
 
 The product uses tuples whose distinct ports have separated endpoints, even across labels.
 Auxiliary vertices are marked neutral or assigned one label; any confusable port endpoint
@@ -644,5 +645,15 @@ Source: BPZ, arXiv:2607.29681, eleven-cycle construction in dimension 174. -/
 theorem bpz2026CycleElevenConstruction :
   ∃ A : Finset (Fin 174 → ZMod 11), IsCycleCode 11 A ∧ A.card = bpzC11Pi58.code.toNat :=
   c11Profile58.exists_code
+
+/-- **Buys–Polak–Zuiddam lower bound for the capacity of the eleven-cycle.** Let $c$ be the code
+coordinate of the fifty-eight-block eleven-cycle profile $\pi_{58}$ of Buys–Polak–Zuiddam. Then
+$\max(c, 0)^{1/174}$ is at most the Shannon capacity of the $11$-cycle, as an inequality in
+$[0, \infty]$.
+
+Source: BPZ, arXiv:2607.29681, exact eleven-cycle root rate. -/
+theorem bpz2026CycleElevenLowerBound :
+  ENNReal.rpow (bpzC11Pi58.code.toNat : ENNReal) ((174 : ℝ)⁻¹) ≤ shannonCapacityCycle 11 :=
+  cycleConstruction_implies_lowerBound 11 174 _ (by decide) bpz2026CycleElevenConstruction
 
 end MathlibExt.Combinatorics.Coding.CycleShannonBoundsWanted
