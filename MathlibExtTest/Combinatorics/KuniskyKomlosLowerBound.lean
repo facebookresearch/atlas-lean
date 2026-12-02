@@ -65,6 +65,7 @@ example :
       ((2 : ℝ) ^ (-(1 : ℝ) / 2) + ∑ a ∈ Finset.Icc (1 : ℕ) 1, (2 : ℝ) ^ (-(a : ℝ) / 2)) ≤
       dimensionConstant (2 ^ 1) := by
   simpa only [Nat.cast_one] using
-    kuniskyInfinitelyManyDimensionsLowerBound_iff.mp kuniskyInfinitelyManyDimensionsLowerBound_holds 1
+    kuniskyInfinitelyManyDimensionsLowerBound_iff.mp
+      kuniskyInfinitelyManyDimensionsLowerBound_holds 1
 
 end MathlibExtTest.KuniskyKomlosLowerBound
