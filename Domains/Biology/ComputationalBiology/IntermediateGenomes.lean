@@ -263,7 +263,7 @@ end DCJProps
 /-! ### How one DCJ changes the number of cycles -/
 
 omit [DecidableEq V] in
-theorem card_le_card_sup_edge_add_one [Finite V] (G : SimpleGraph V) (a b : V) :
+private theorem card_le_card_sup_edge_add_one [Finite V] (G : SimpleGraph V) (a b : V) :
     Nat.card G.ConnectedComponent ≤ Nat.card (G ⊔ edge a b).ConnectedComponent + 1 := by
   by_cases h : G.Reachable a b
   · rw [StatMech.Lattice.card_components_sup_edge_of_reachable G a b h]; omega
@@ -271,7 +271,7 @@ theorem card_le_card_sup_edge_add_one [Finite V] (G : SimpleGraph V) (a b : V) :
 
 omit [DecidableEq V] in
 -- A set of vertices closed under adjacency contains everything reachable from it.
-theorem mem_of_reachable_of_closed {G : SimpleGraph V} {S : V → Prop}
+private theorem mem_of_reachable_of_closed {G : SimpleGraph V} {S : V → Prop}
     (hS : ∀ a b, G.Adj a b → S a → S b) {u w : V} (h : G.Reachable u w) (hu : S u) : S w := by
   obtain ⟨wk⟩ := h
   induction wk with
@@ -560,11 +560,11 @@ noncomputable def dcjDist (X Y : V → V) : ℕ :=
   sInf {k | ∃ l : List (V → V), (X :: l).IsChain IsDCJ ∧ (X :: l).getLast? = some Y ∧
     l.length = k}
 
-/-- **Intermediate genome in an independent component scenario.** For genomes `A` and `B` on
-the vertices of their circular breakpoint graph, `M` occurs in a sorting scenario
-`A = M₀, M₁, …, M_k = B` of `k = d(A, B)` DCJs (an optimal one, `dcjDist`) in which every DCJ acts
-within one cycle of the breakpoint graph: the four extremities of the two adjacencies it cuts lie
-on one cycle (`IsDCJIn`). -/
+/-- **Intermediate genome in an independent component scenario on the circular breakpoint graph.**
+For genomes `A` and `B` on the vertices of their circular breakpoint graph, `M` occurs in a
+sorting scenario `A = M₀, M₁, …, M_k = B` of `k = d(A, B)` DCJs (an optimal one, `dcjDist`) in
+which every DCJ acts within one cycle of the breakpoint graph: the four extremities of the two
+adjacencies it cuts lie on one cycle (`IsDCJIn`). -/
 def IsICSIntermediate (A B M : V → V) : Prop :=
   ∃ l : List (V → V), (A :: l).IsChain (IsDCJIn (breakpointGraph A B)) ∧
     (A :: l).getLast? = some B ∧ l.length = dcjDist A B ∧ M ∈ A :: l
@@ -859,7 +859,7 @@ end Walk
 
 omit [DecidableEq V] in
 -- Reachability is carried along a map sending adjacent vertices to connected ones.
-theorem reachable_map_of {G H : SimpleGraph V} (φ : V → V)
+private theorem reachable_map_of {G H : SimpleGraph V} (φ : V → V)
     (hφ : ∀ a b, G.Adj a b → H.Reachable (φ a) (φ b)) {u w : V} (h : G.Reachable u w) :
     H.Reachable (φ u) (φ w) := by
   obtain ⟨wk⟩ := h
@@ -1478,7 +1478,7 @@ section Intermediate
 
 omit [DecidableEq V] in
 -- A chain from `X` through `M` to `Y` splits at `M`.
-theorem chain_split {α : Type*} {R : α → α → Prop} {M Y : α} :
+private theorem chain_split {α : Type*} {R : α → α → Prop} {M Y : α} :
     ∀ (l : List α) (X : α), (X :: l).IsChain R → (X :: l).getLast? = some Y → M ∈ X :: l →
       ∃ l₁ l₂ : List α, (X :: l₁).IsChain R ∧ (X :: l₁).getLast? = some M ∧
         (M :: l₂).IsChain R ∧ (M :: l₂).getLast? = some Y ∧ l₁.length + l₂.length = l.length := by
@@ -1502,7 +1502,7 @@ theorem chain_split {α : Type*} {R : α → α → Prop} {M Y : α} :
 
 omit [DecidableEq V] in
 -- Two chains, from `X` to `M` and from `M` to `Y`, join into one.
-theorem chain_join {α : Type*} {R : α → α → Prop} {M : α} (l₂ : List α)
+private theorem chain_join {α : Type*} {R : α → α → Prop} {M : α} (l₂ : List α)
     (hc₂ : (M :: l₂).IsChain R) :
     ∀ (l₁ : List α) (X : α), (X :: l₁).IsChain R → (X :: l₁).getLast? = some M →
       (X :: (l₁ ++ l₂)).IsChain R ∧ (X :: (l₁ ++ l₂)).getLast? = (M :: l₂).getLast? := by
@@ -2006,8 +2006,8 @@ theorem card_isICSIntermediate [Fintype V] (hA : Function.Involutive A) (hAf : �
     rw [card_chordDiagramOn hA hAf hB hBf v, card_supp hA hAf hB hBf]
     simp
 
-/-- **Intermediate genomes are non-crossing chord diagrams in the breakpoint graph**
-(Feijão 2015, Theorem 1 and Eq. (2)). Let `A` and `B` be genomes on the vertex set `V` of their
+/-- **Intermediate genomes are non-crossing chord diagrams in the breakpoint graph.**
+(Feijão 2015, Theorem 1 and Eq. (2).) Let `A` and `B` be genomes on the vertex set `V` of their
 circular breakpoint graph `BP(A, B)` (`breakpointGraph`), each pairing every vertex with another
 one, so that `|V| = 2n` and the `c` connected components of `BP(A, B)` are its `AB`-cycles. Then:
 * the DCJ distance (`dcjDist`) is `d(A, B) = n - c`;
