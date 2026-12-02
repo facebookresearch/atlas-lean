@@ -56,9 +56,9 @@ open scoped unitInterval
 
 /-- **Distributional transform.** For a measure $m$ on $\mathbb{R}$, the modified distribution
 function is $F_m(x, \theta) = m((-\infty, x)) + \theta \cdot m(\lbrace x \rbrace)$, the masses
-read as real numbers (`Measure.real`). The distributional transform of a real random variable $X$ with law
-$m$ is $F_m(X, \Theta)$ for a random variable $\Theta$ uniform on $[0, 1]$ and independent of
-$X$ (Rüschendorf 2009, Eq. (2)–(3)). -/
+read as real numbers (`Measure.real`). The distributional transform of a real random variable
+$X$ with law $m$ is $F_m(X, \Theta)$ for a random variable $\Theta$ uniform on $[0, 1]$ and
+independent of $X$ (Rüschendorf 2009, Eq. (2)–(3)). -/
 noncomputable def distribTransform (m : Measure ℝ) (x θ : ℝ) : ℝ :=
   m.real (Iio x) + θ * m.real {x}
 
@@ -232,7 +232,8 @@ measurable, with law $m = X_* \mu$ (`μ.map X`). On $\Omega \times [0, 1]$ with 
 $\mu$ and Lebesgue measure on $[0, 1]$, the random variable
 $(\omega, \theta) \mapsto F_m(X(\omega), \theta)$, that is
 $\mu(X < X(\omega)) + \theta \cdot \mu(X = X(\omega))$, is uniformly distributed on
-$[0, 1]$: its law is Lebesgue measure restricted to $[0, 1]$. No continuity of the distribution function of $X$ is assumed. -/
+$[0, 1]$: its law is Lebesgue measure restricted to $[0, 1]$. No continuity of the
+distribution function of $X$ is assumed. -/
 theorem hasLaw_distribTransform {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     [IsProbabilityMeasure μ] {X : Ω → ℝ} (hX : AEMeasurable X μ) :
     HasLaw (fun q : Ω × I => distribTransform (μ.map X) (X q.1) q.2)
