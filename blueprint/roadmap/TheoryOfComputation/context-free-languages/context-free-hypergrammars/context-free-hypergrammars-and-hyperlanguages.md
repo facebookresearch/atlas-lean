@@ -14,13 +14,11 @@ When $\alpha$ quantifies all of $X$, $G$ *derives* $\mathcal{L}$ if $\mathcal{L}
 
 Unlike the hyperautomata from which they are generalized, in which $\#$ appears only at the end of a word, hypergrammars allow padding anywhere, which makes them asynchronous; *synchronous* hypergrammars, in which padding occurs only at the ends, form a better-behaved fragment. For $\exists^*$-CFHG nonemptiness is in polynomial time.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Context-free languages](../grammars-and-pushdown-automata/context-free-languages.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
