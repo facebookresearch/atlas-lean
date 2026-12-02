@@ -16,12 +16,16 @@ public import Mathlib.SetTheory.ZFC.VonNeumann
 /-!
 # The cumulative hierarchy at an inaccessible cardinal
 
-At a strongly inaccessible cardinal `κ`, the membership structure on `V_ κ.ord`
-satisfies the ZFC axioms in a semantic formulation. Every member of the hierarchy has
-cardinality less than `κ`, so regularity bounds the ranks of the values of a function
-from one member into the hierarchy. Its range belongs to the hierarchy, giving
-replacement. The same argument collects the ordered pairs of a choice function.
-The other axioms follow from transitivity and rank bounds for the basic set operations.
+At a strongly inaccessible cardinal `κ`, the set `V_ κ.ord` has full second-order ZFC
+closure: separation and replacement range over arbitrary predicates and functions, and the
+power set is the ambient one. This file gives those closure conditions directly. It does not
+formalize the first-order satisfaction relation or derive its relativized axioms.
+
+Every member of the hierarchy has cardinality less than `κ`. Regularity therefore bounds the
+ranks of the values of a function from any member into the hierarchy. Its range belongs to the
+hierarchy, giving replacement. The same argument collects the ordered pairs of a choice
+function. The other clauses follow from transitivity and rank bounds for the basic set
+operations.
 
 Source: J. D. Monk, *Notes on Set Theory*, Theorems 14.14–14.16 (July 22, 2024),
 <https://euclid.colorado.edu/~monkd/full.pdf>.
@@ -59,13 +63,18 @@ theorem range_mem_vonNeumann_ord_of_isInaccessible (hκ : κ.IsInaccessible)
   simpa only [Order.succ_eq_add_one] using
     (Ordinal.lift_iSup_add_one_lt_of_lt_cof hsmall fun i => mem_vonNeumann.mp (hf i))
 
-/-- A semantic form of the ZFC axioms for the membership structure of a transitive set.
-Separation and replacement are stated for arbitrary predicates and functions, respectively,
-so in particular they cover the instances given by first-order formulas. These closure
-conditions are stronger than the first-order model property. The choice witness
-is a set of Kuratowski ordered pairs, with exactly one selected member of each input set.
-This formulation does not require an encoding of first-order syntax. -/
-structure IsTransitiveZFCModel (M : ZFSet.{u}) : Prop where
+/-- Full second-order ZFC closure for a transitive set `M`. The power-set clause uses the
+ambient `powerset`, not a power set computed inside `M`. Separation ranges over all
+predicates on sets, and replacement over all functions from a member of `M` into `M`.
+
+The clauses require transitivity and extensionality for membership restricted to `M`;
+closure under the empty set, unordered pairing, union and the ambient power set; an
+infinity witness in `M` containing `∅` and closed under `y ↦ y ∪ {y}`; and a
+membership-minimal element of each nonempty member of `M`. They also require the subsets
+and ranges from separation and replacement to belong to `M`. Finally, for each member
+of `M` consisting of nonempty sets, a choice graph in `M` contains exactly one Kuratowski
+pair for each input set, pairing it with a selected element and containing no other pairs. -/
+structure IsSecondOrderZFCModel (M : ZFSet.{u}) : Prop where
   transitive : M.IsTransitive
   extensionality : ∀ x ∈ M, ∀ y ∈ M, (∀ z ∈ M, z ∈ x ↔ z ∈ y) → x = y
   empty : ∅ ∈ M
@@ -80,11 +89,11 @@ structure IsTransitiveZFCModel (M : ZFSet.{u}) : Prop where
     (∀ y ∈ x, ∃! z, z ∈ y ∧ pair y z ∈ g) ∧
     ∀ p ∈ g, ∃ y ∈ x, ∃ z ∈ y, p = pair y z
 
-/-- For every strongly inaccessible cardinal `κ`, `V_ κ.ord` is a transitive model of the
-ZFC axioms in the sense of `IsTransitiveZFCModel`. Regularity bounds the ranks both in
-replacement and in the set of ordered pairs coding a choice function. -/
-theorem isTransitiveZFCModel_vonNeumann_ord (hκ : κ.IsInaccessible) :
-    IsTransitiveZFCModel (vonNeumann κ.ord) := by
+/-- For every strongly inaccessible cardinal `κ`, `V_ κ.ord` has full second-order ZFC
+closure. Regularity bounds the ranks of the values collected by replacement and of the
+ordered pairs coding the choice function. -/
+theorem isSecondOrderZFCModel_vonNeumann_ord (hκ : κ.IsInaccessible) :
+    IsSecondOrderZFCModel (vonNeumann κ.ord) := by
   classical
   let M := vonNeumann κ.ord
   have ht : M.IsTransitive := isTransitive_vonNeumann _
@@ -101,7 +110,7 @@ theorem isTransitiveZFCModel_vonNeumann_ord (hκ : κ.IsInaccessible) :
     change ({x, y} : ZFSet.{u}) ∈ vonNeumann κ.ord
     rw [mem_vonNeumann, rank_pair, max_lt_iff]
     exact ⟨hlim.succ_lt (mem_vonNeumann.mp hx), hlim.succ_lt (mem_vonNeumann.mp hy)⟩
-  change IsTransitiveZFCModel M
+  change IsSecondOrderZFCModel M
   refine ⟨ht, ?_, he, hp, ?_, ?_, ?_, ?_, ?_,
     fun x hx f hf => range_mem_vonNeumann_ord_of_isInaccessible hκ hx f hf, ?_⟩
   · intro x hx y hy h

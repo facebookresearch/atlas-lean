@@ -23,7 +23,7 @@ in the hierarchy. This uses an indexed family rather than just a constant range.
 example {κ : Cardinal.{u}} (hκ : κ.IsInaccessible) {a : ZFSet.{u}}
     (ha : a ∈ vonNeumann κ.ord) :
     ∃ b ∈ vonNeumann κ.ord, ∀ y : ZFSet.{u}, y ∈ b ↔ ∃ x ∈ a, powerset x = y := by
-  have hM := isTransitiveZFCModel_vonNeumann_ord hκ
+  have hM := isSecondOrderZFCModel_vonNeumann_ord hκ
   let f : a → ZFSet.{u} := fun x => powerset x.val
   have hf (x : a) : f x ∈ vonNeumann κ.ord :=
     hM.power x.val (hM.transitive.mem_trans x.property ha)
