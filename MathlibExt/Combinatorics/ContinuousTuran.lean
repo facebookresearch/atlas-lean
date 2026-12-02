@@ -53,6 +53,33 @@ public def PointSetContainsPattern (S P : Set (ℝ × ℝ)) : Prop :=
     (∀ p ∈ P, ∀ q ∈ P, q.2 < p.2 → p.2 - q.2 ≤ fY p.2 - fY q.2) ∧
     ∀ p ∈ P, (fX p.1, fY p.2) ∈ S
 
+/-- **Containment via monotone coordinate displacements.** A planar set `S` contains `P` exactly
+when two coordinate maps send `P` into `S` and their displacements `fX x - x` and `fY y - y`
+are nondecreasing on the corresponding coordinate projections of `P`. -/
+public theorem pointSetContainsPattern_iff_monotoneOn {S P : Set (ℝ × ℝ)} :
+    PointSetContainsPattern S P ↔
+      ∃ fX fY : ℝ → ℝ,
+        MonotoneOn (fun x => fX x - x) (Prod.fst '' P) ∧
+        MonotoneOn (fun y => fY y - y) (Prod.snd '' P) ∧
+        Set.MapsTo (Prod.map fX fY) P S := by
+  constructor
+  · rintro ⟨fX, fY, hX, hY, hS⟩
+    refine ⟨fX, fY, ?_, ?_, fun _ hp => hS _ hp⟩
+    · rintro _ ⟨p, hp, rfl⟩ _ ⟨q, hq, rfl⟩ hpq
+      rcases hpq.lt_or_eq with hlt | heq
+      · linarith [hX q hq p hp hlt]
+      · rw [heq]
+    · rintro _ ⟨p, hp, rfl⟩ _ ⟨q, hq, rfl⟩ hpq
+      rcases hpq.lt_or_eq with hlt | heq
+      · linarith [hY q hq p hp hlt]
+      · rw [heq]
+  · rintro ⟨fX, fY, hX, hY, hS⟩
+    refine ⟨fX, fY, ?_, ?_, fun _ hp => hS hp⟩
+    · intro p hp q hq hqp
+      linarith [hX (Set.mem_image_of_mem Prod.fst hq) (Set.mem_image_of_mem Prod.fst hp) hqp.le]
+    · intro p hp q hq hqp
+      linarith [hY (Set.mem_image_of_mem Prod.snd hq) (Set.mem_image_of_mem Prod.snd hp) hqp.le]
+
 /-- **Every planar set contains the empty pattern.** Every set $S \subseteq \mathbb{R}^2$ contains
 the empty set $\emptyset$ in the sense of containment of planar point sets.
 
@@ -81,6 +108,26 @@ public theorem opx_nonneg (n : ℝ) (P : Set (ℝ × ℝ)) : 0 ≤ opx n P := by
   apply Real.sSup_nonneg
   rintro _ ⟨S, -, rfl⟩
   exact ENNReal.toReal_nonneg
+
+open Set MeasureTheory in
+/-- **Upper bounds for the planar continuous Turán number.** For any real side length `n`, planar
+pattern `P`, and nonnegative real `a`, `opx n P ≤ a` exactly when every open subset of `[0,n]²`
+that avoids `P` has area at most `a`. -/
+public theorem opx_le_iff {n a : ℝ} {P : Set (ℝ × ℝ)} (ha : 0 ≤ a) :
+    opx n P ≤ a ↔
+      ∀ ⦃S : Set (ℝ × ℝ)⦄, IsOpen S → S ⊆ Icc 0 n ×ˢ Icc 0 n →
+        (¬ PointSetContainsPattern S P) → volume.real S ≤ a := by
+  constructor
+  · intro h S hS hSq hfree
+    refine le_trans ?_ h
+    refine le_csSup ?_ ⟨S, ⟨hS, hSq, hfree⟩, rfl⟩
+    refine ⟨volume.real (Icc 0 n ×ˢ Icc 0 n), ?_⟩
+    rintro _ ⟨T, ⟨_, hT, _⟩, rfl⟩
+    exact measureReal_mono hT (isCompact_Icc.prod isCompact_Icc).measure_ne_top
+  · intro h
+    apply Real.sSup_le _ ha
+    rintro _ ⟨S, ⟨hS, hSq, hfree⟩, rfl⟩
+    exact h hS hSq hfree
 
 /-- **Continuous Turán number of the empty pattern.** For every real number $n$,
 $\mathrm{opx}(n, \emptyset) = 0$: every set contains the empty pattern, so no set avoids it.
@@ -293,7 +340,9 @@ public theorem opxD_empty (d : ℕ) (n : ℝ) : opxD d n ∅ = 0 := by
 
 open Set MeasureTheory
 
-private theorem opxD_add_lt.volume_le_opxD {d : ℕ} {n : ℝ} {S P : Set (Fin d → ℝ)}
+/-- **Volume of an open avoiding set.** If an open set $S$ is contained in $[0,n]^d$ and does not
+contain the pattern $P$, then its volume is at most $\mathrm{opx}(n,P,d)$. -/
+public theorem volumeReal_le_opxD {d : ℕ} {n : ℝ} {S P : Set (Fin d → ℝ)}
     (hS : IsOpen S) (hSn : S ⊆ Icc 0 (fun _ => n)) (hP : ¬ ContainsPatternD S P) :
     volume.real S ≤ opxD d n P := by
   unfold opxD
@@ -312,7 +361,7 @@ public theorem opxD_mono_of_containsPatternD {d : ℕ} (n : ℝ) {P Q : Set (Fin
     (h : ContainsPatternD Q P) : opxD d n P ≤ opxD d n Q := by
   apply Real.sSup_le _ (opxD_nonneg ..)
   rintro _ ⟨S, ⟨hS, hSn, hfree⟩, rfl⟩
-  apply opxD_add_lt.volume_le_opxD hS hSn
+  apply volumeReal_le_opxD hS hSn
   rintro ⟨g, hg, hgS⟩
   obtain ⟨f, hf, hfQ⟩ := h
   apply hfree
@@ -344,7 +393,7 @@ public theorem opxD_add_lt {d : ℕ} (hd : 2 ≤ d) (P : Set (Fin d → ℝ)) {n
   constructor
   · apply Real.sSup_le _ (opxD_nonneg ..)
     rintro _ ⟨S, ⟨hS, hSn, hP⟩, rfl⟩
-    exact opxD_add_lt.volume_le_opxD hS (hSn.trans hboxes) hP
+    exact volumeReal_le_opxD hS (hSn.trans hboxes) hP
   -- Cutting an open competitor down to the open inner cube preserves pattern avoidance.
   -- The discarded part lies in the shell between the two cubes.
   let U := univ.pi fun _ : Fin d => Ioo 0 n
@@ -366,7 +415,7 @@ public theorem opxD_add_lt {d : ℕ} (hd : 2 ≤ d) (P : Set (Fin d → ℝ)) {n
     apply Real.sSup_le _ (add_nonneg (opxD_nonneg ..) measureReal_nonneg)
     rintro _ ⟨S, ⟨hS, hSB, hP⟩, rfl⟩
     have hinner : volume.real (S ∩ U) ≤ opxD d n P := by
-      apply opxD_add_lt.volume_le_opxD (hS.inter hU) (inter_subset_right.trans hUn)
+      apply volumeReal_le_opxD (hS.inter hU) (inter_subset_right.trans hUn)
       rintro ⟨f, hf, himg⟩
       exact hP ⟨f, hf, fun p hp => (himg p hp).1⟩
     have houter : volume.real (S \ U) ≤ volume.real (B \ U) :=
@@ -1220,7 +1269,7 @@ private theorem le_opxD_of_cells {t : ℕ} (ht : t ≤ 3) {r c u : ℝ} (hr : 0 
           ENNReal.toReal_ofReal hu.le, ENNReal.toReal_ofReal (by positivity)]
         simp only [ENNReal.toReal_natCast]
         ring
-    _ ≤ _ := opxD_add_lt.volume_le_opxD hSopen hSn hfreeS
+    _ ≤ _ := volumeReal_le_opxD hSopen hSn hfreeS
 
 /-- A relation on a finite type without `t × t` grids gives a set of cells of the same size,
 inside `{0, …, |V| - 1}²`, without `t × t` grids. -/

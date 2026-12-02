@@ -1,6 +1,6 @@
 # Stochastic mass-action network with nonnegative rate constants
 
-Let $N$ be a [chemical reaction network](../../../Dynamics/smooth-dynamics/reaction-network.md) with a finite set $S$ of species and
+Let $N$ be a [chemical reaction network](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md) with a finite set $S$ of species and
 reactions indexed by a set $\rho$, and let $\kappa \in \mathbb{R}^\rho$ be rate constants with
 $\kappa_r \ge 0$ for every $r$.
 The stochastic mass-action network of $N$ and $\kappa$ is the
