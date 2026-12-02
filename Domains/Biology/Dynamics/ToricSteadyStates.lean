@@ -209,6 +209,14 @@ def SolvesBinomials (y : C → S → ℕ) {M : Submodule ℝ (C → ℝ)} {ι : 
   ∀ i c c', part c = i → part c' = i →
     (b i : C → ℝ) c * ∏ s, x s ^ y c' s = (b i : C → ℝ) c' * ∏ s, x s ^ y c s
 
+end WantedExt.Biology.Biophysics.ToricSteadyStatesWanted
+
+namespace Domains.Biology.Dynamics.ToricSteadyStates
+
+open WantedExt.Biology.Biophysics.ToricSteadyStatesWanted
+
+variable {C S : Type*} [Fintype C] [Fintype S]
+
 omit [Fintype C] in
 /-- **Monomial ratios in a binomial block.** For positive concentrations of finitely many
 species and a nonzero basis coefficient at each complex in its block, the binomial equations
@@ -240,14 +248,6 @@ private theorem solvesBinomials_iff_mem_ker (y : C → S → ℕ) {κ : C → C 
     simpa only [mul_comm] using (h i c c' hc hc').symm
   · have h' := (div_eq_div_iff ((h31 i c).mpr hc) ((h31 i c').mpr hc')).mp (h i c c' hc hc')
     simpa only [mul_comm] using h'.symm
-
-end WantedExt.Biology.Biophysics.ToricSteadyStatesWanted
-
-namespace Domains.Biology.Dynamics.ToricSteadyStates
-
-open WantedExt.Biology.Biophysics.ToricSteadyStatesWanted
-
-variable {C S : Type*} [Fintype C] [Fintype S]
 
 /-- **Monomial parametrization of the positive steady states** (Pérez Millán–Dickenstein–Shiu–
 Conradi 2012, Theorem 3.11). For finitely many complexes (`[Fintype C]`) and species
