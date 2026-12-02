@@ -29,7 +29,7 @@ def conjecture : Prop :=
     IsOriented G → ∃ v : V, outDegree G v ≤ secondOutDegree G v
 
 /--
-Resolved true: The registered target is externally resolved. Repo: every finite nonempty
+Claimed to hold (unrefereed): The registered target is reported, unrefereed. Repo: every finite nonempty
 oriented Digraph has v with |N+(v)| <= |N++(v)|, N++ = vertices at directed distance exactly
 two. Standard statement; matches. This records external mathematics; no external Lean proof was
 replayed or imported by this migration. Source: R. Bourneuf, P. Charbit, S. Coulomb, S.

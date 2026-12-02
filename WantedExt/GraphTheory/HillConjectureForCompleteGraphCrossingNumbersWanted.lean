@@ -44,73 +44,15 @@ def CompleteEdge.upper {n : ℕ} (e : CompleteEdge n) : Fin n := e.1.2
 def CompleteEdge.endpointSet {n : ℕ} (e : CompleteEdge n) : Finset (Fin n) :=
   {e.lower, e.upper}
 
-/-- The two endpoints in a canonical edge are distinct. -/
-theorem CompleteEdge.lower_ne_upper {n : ℕ} (e : CompleteEdge n) :
-    e.lower ≠ e.upper :=
-  ne_of_lt e.property
-
-/-- The endpoint set of a complete-graph edge has exactly two vertices. -/
-@[simp] theorem CompleteEdge.card_endpointSet {n : ℕ} (e : CompleteEdge n) :
-    e.endpointSet.card = 2 :=
-  Finset.card_pair e.lower_ne_upper
-
-/-- A pair of distinct vertices determines its canonically ordered edge. -/
 def CompleteEdge.ofDistinct {n : ℕ} (u v : Fin n) (huv : u ≠ v) : CompleteEdge n :=
   if h : u < v then
     ⟨(u, v), h⟩
   else
     ⟨(v, u), lt_of_le_of_ne (le_of_not_gt h) huv.symm⟩
 
-/-- Canonical ordering loses neither endpoint of a pair of distinct vertices. -/
-@[simp] theorem CompleteEdge.endpointSet_ofDistinct {n : ℕ} (u v : Fin n)
-    (huv : u ≠ v) :
-    (CompleteEdge.ofDistinct u v huv).endpointSet = {u, v} := by
-  unfold CompleteEdge.ofDistinct CompleteEdge.endpointSet
-  split
-  · rfl
-  · exact Finset.pair_comm v u
-
-/-- Reading the endpoints of a canonical edge and rebuilding it recovers the edge. -/
-@[simp] theorem CompleteEdge.ofDistinct_lower_upper {n : ℕ} (e : CompleteEdge n) :
-    CompleteEdge.ofDistinct e.lower e.upper e.lower_ne_upper = e := by
-  unfold CompleteEdge.ofDistinct
-  simp [e.property, CompleteEdge.lower, CompleteEdge.upper]
-
-/-- The unordered endpoint set uniquely determines the canonical edge. -/
-theorem CompleteEdge.eq_of_endpointSet_eq {n : ℕ} {e f : CompleteEdge n}
-    (h : e.endpointSet = f.endpointSet) : e = f := by
-  have hl : e.lower = f.lower ∨ e.lower = f.upper := by
-    have hm : e.lower ∈ f.endpointSet := by
-      rw [← h]
-      simp [CompleteEdge.endpointSet]
-    simpa [CompleteEdge.endpointSet] using hm
-  have hu : e.upper = f.lower ∨ e.upper = f.upper := by
-    have hm : e.upper ∈ f.endpointSet := by
-      rw [← h]
-      simp [CompleteEdge.endpointSet]
-    simpa [CompleteEdge.endpointSet] using hm
-  rcases hl with hl | hl
-  · rcases hu with hu | hu
-    · exact False.elim (e.lower_ne_upper (hl.trans hu.symm))
-    · apply Subtype.ext
-      exact Prod.ext hl hu
-  · rcases hu with hu | hu
-    · have he : e.lower < e.upper := e.property
-      rw [hl, hu] at he
-      exact False.elim ((lt_asymm f.property) he)
-    · exact False.elim (e.lower_ne_upper (hl.trans hu.symm))
-
-/-- Incidence between a vertex and an edge of the complete graph. -/
 def CompleteEdge.Incident {n : ℕ} (v : Fin n) (e : CompleteEdge n) : Prop :=
   v = e.lower ∨ v = e.upper
 
-/-- Incidence is exactly membership in the represented unordered endpoint set. -/
-@[simp] theorem CompleteEdge.incident_iff_mem_endpointSet {n : ℕ}
-    (v : Fin n) (e : CompleteEdge n) :
-    e.Incident v ↔ v ∈ e.endpointSet := by
-  simp [CompleteEdge.Incident, CompleteEdge.endpointSet]
-
-/-- Two edges are adjacent when they have a common endpoint. -/
 def CompleteEdge.Adjacent {n : ℕ} (e f : CompleteEdge n) : Prop :=
   ∃ v : Fin n, e.Incident v ∧ f.Incident v
 
@@ -219,9 +161,9 @@ def statement : Prop :=
       hillExpression n ≤ (crossingCount D : ℚ)
 
 /--
-Resolved true: Proved: the Harary-Hill lower bound holds for every good drawing of K_n (OpenAI
+Claimed to hold (unrefereed): Proved: the Harary-Hill lower bound is claimed to hold for every good drawing of K_n (OpenAI
 proof, 2026), confirmed by independent expositions of Balko (arXiv:2610.34444) and Salazar
-(arXiv:2611.03515). This records only the registered targets as externally resolved. Retained
+(arXiv:2611.03515). This records only the registered targets as reported, unrefereed. Retained
 companion definitions are not promoted to proved or wanted assertions; no external proof was
 replayed or imported by this migration. Source: M. Balko, Proof of the Harary-Hill conjecture:
 an exposition, arXiv:2610.34444 (v2), https://arxiv.org/abs/2610.34444; G. Salazar, The proof of

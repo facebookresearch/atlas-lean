@@ -42,7 +42,7 @@ def conjecture : Prop :=
   ∀ n : ℕ, crossingNumber (completeGraph (Fin n)) = hararyHillNumber n
 
 /--
-Resolved true: The registered target is externally resolved. Repo: for all n,
+Claimed to hold (unrefereed): The registered target is reported, unrefereed. Repo: for all n,
 crossingNumber(K_n) over good polygonal drawings =
 floor(n/2)floor((n-1)/2)floor((n-2)/2)floor((n-3)/2)/4 (Nat arithmetic gives 0 for n<=3). Lower
 bound from the proof; matching upper bound from the classical cylindrical construction; good

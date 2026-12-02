@@ -19,8 +19,8 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- The two prime counts in the closed intervals adjacent to `n²` are each
-asymptotic to `n / (2 log n)`.
+/-- Cohen's conjecture (open, unrefereed): the two prime counts in the
+closed intervals adjacent to `n²` are each asymptotic to `n / (2 log n)`.
 
 Source: Joel E. Cohen, *Conjectures about Primes and Cyclic Numbers*,
 <https://cs.uwaterloo.ca/journals/JIS/VOL28/Cohen/cohen41.tex>.

@@ -44,7 +44,7 @@ construction itself is not formalized here.
 automatic program verification", *Proceedings of LICS 1986*, 332-344 (product
 of the system with the automaton for the negated formula, then emptiness). -/
 public theorem_wanted ltl_model_checking_wanted :
-    ∀ {State Label Atom : Type} [Finite State] (lts : Cslib.Semantics.LTS State Label)
+    ∀ {State Label Atom : Type} [Finite State] (lts : Cslib.LTS State Label)
       (valuation : State → Atom → Prop) (s : State) (φ : Cslib.LTL.Formula Atom),
       ∃ (P : Type) (_ : Finite P) (a : Buchi P (Set Atom)),
         language a =

@@ -30,7 +30,7 @@ namespace MathlibExt.GraphTheory.ErdosProblem1037Wanted
 /-! Source record `FC-ErdosProblem1037`, ported from FormalConjectures
 `ErdosProblems/1037.lean` (`def IsTrivialSet`, `theorem erdos_1037`,
 `cambie_chan_hunter`) and checked against erdosproblems.com/1037. A
-question of Chen and Erdős. Status: resolved false
+question of Chen and Erdős. Status: claimed not to hold (unrefereed)
 (Cambie–Chan–Hunter; formalized in Lean). The historical positive claim
 is preserved as `conjecture` (disproved); its negation is the
 unregistered companion `disprovedForm`, and the Cambie–Chan–Hunter
@@ -68,7 +68,7 @@ def cambieChanHunter : Prop :=
       ((s.ncard : ℝ) ≤ C * Real.log (n : ℝ))
 
 /--
-Resolved false: The site answers 'no': the Cambie-Chan-Hunter construction has at least 3n/4
+Claimed not to hold (unrefereed): The site answers 'no': the Cambie-Chan-Hunter construction has at least 3n/4
 distinct degrees, each degree at most twice, and largest trivial subgraph O(log n). With eps =
 1/8 and C equal to the O-constant, this refutes the Lean 'for every C, eventually a trivial set
 of size > C log n'. The database status is 'disproved (Lean)', and the forum says the

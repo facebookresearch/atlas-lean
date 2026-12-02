@@ -62,14 +62,14 @@ def statement : Prop :=
             ENNReal.rpow (volume K) (1 - t) * ENNReal.rpow (volume C) t
 
 /--
-Resolved true: Target: all n, 0<=p<1, origin-symmetric convex bodies, 0<=t<=1: |Wulff body of
+Claimed to hold (unrefereed): Target: all n, 0<=p<1, origin-symmetric convex bodies, 0<=t<=1: |Wulff body of
 L_p data| >= |K|^(1-t)|C|^t (p=0 is the log combination). Lean proves the p=0 case for n>=1 with
 the identical Wulff/log-combination definition; for 0<p<1 the power mean of support values
 dominates the geometric mean, so the L_p body contains the log body (monotone implication
 recorded by Boroczky-Lutwak-Yang-Zhang); n=0 is trivial. Target is source-faithful; Lean proves
 the p=0 case with identical definitions, and for 0<p<1 the weighted power mean of positive
 support values dominates the geometric mean, so the L_p Wulff body contains the log body (n=0
-trivial). The existing target holds. This records only the registered targets as externally
+trivial). The existing target is claimed to hold. This records only the registered targets as externally
 resolved. Retained companion definitions are not promoted to proved or wanted assertions; no
 external proof was replayed or imported by this migration. Source: OpenAI, The logarithmic
 Brunn-Minkowski conjecture (preprint, Sep 23 2026; family 091),

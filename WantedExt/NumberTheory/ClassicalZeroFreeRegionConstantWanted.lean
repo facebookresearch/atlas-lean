@@ -134,31 +134,6 @@ constant `19.62` and positive height `t ≥ 3`. -/
 def ImprovedLittlewoodZeroFree : Prop :=
   ∀ s : ℂ, InImprovedLittlewoodRegion s → riemannZeta s ≠ 0
 
-/-- Conjugation extends the source's positive-height improved Littlewood input
-to the corresponding region expressed using `|t|`. -/
-theorem improvedLittlewoodZeroFree_abs (h : ImprovedLittlewoodZeroFree)
-    (s : ℂ) (ht : 3 ≤ |s.im|)
-    (hs : improvedLittlewoodThreshold |s.im| < s.re) :
-    riemannZeta s ≠ 0 := by
-  by_cases hi : 0 ≤ s.im
-  · apply h s
-    simpa [InImprovedLittlewoodRegion, abs_of_nonneg hi] using And.intro ht hs
-  · have hneg : s.im < 0 := lt_of_not_ge hi
-    have habs : |s.im| = -s.im := abs_of_neg hneg
-    have hc : InImprovedLittlewoodRegion ((starRingEnd ℂ) s) := by
-      constructor
-      · simpa [Complex.conj_im, habs] using ht
-      · simpa [Complex.conj_re, Complex.conj_im, habs] using hs
-    have hz := h ((starRingEnd ℂ) s) hc
-    intro hs0
-    apply hz
-    rw [riemannZeta_conj, hs0]
-    exact map_zero (starRingEnd ℂ)
-
-/-- The finite range whose verification is required for the conditional
-`4.8594` theorem in arXiv:2603.21490v1, Lemma `classical_main_lem2`.
-The paper explicitly says this lemma remains to be established; this definition
-records the premise and does not prove it. -/
 def InBTYFinite48594Region (s : ℂ) : Prop :=
   3 ≤ s.im ∧
     s.im ≤ Real.exp 56.693 ∧
@@ -168,57 +143,10 @@ def InBTYFinite48594Region (s : ℂ) : Prop :=
 def BTYFinite48594ZeroFree : Prop :=
   ∀ s : ℂ, InBTYFinite48594Region s → riemannZeta s ≠ 0
 
-/-- Conjugation extends the finite positive-height `4.8594` input to negative
-ordinates with the same absolute height. -/
-theorem btyFinite48594ZeroFree_abs (h : BTYFinite48594ZeroFree)
-    (s : ℂ) (hlower : 3 ≤ |s.im|) (hupper : |s.im| ≤ Real.exp 56.693)
-    (hs : classicalZeroFreeThreshold 4.8594 |s.im| < s.re) :
-    riemannZeta s ≠ 0 := by
-  by_cases hi : 0 ≤ s.im
-  · apply h s
-    simpa [InBTYFinite48594Region, abs_of_nonneg hi] using
-      And.intro hlower (And.intro hupper hs)
-  · have hneg : s.im < 0 := lt_of_not_ge hi
-    have habs : |s.im| = -s.im := abs_of_neg hneg
-    have hc : InBTYFinite48594Region ((starRingEnd ℂ) s) := by
-      constructor
-      · simpa [Complex.conj_im, habs] using hlower
-      · constructor
-        · simpa [Complex.conj_im, habs] using hupper
-        · simpa [Complex.conj_re, Complex.conj_im, habs] using hs
-    have hz := h ((starRingEnd ℂ) s) hc
-    intro hs0
-    apply hz
-    rw [riemannZeta_conj, hs0]
-    exact map_zero (starRingEnd ℂ)
-
-/-- Verified critical-line coverage through height `H`, stated first for the
-positive ordinates used by the cited computation. -/
 def VerifiedCriticalLineThrough (H : ℝ) : Prop :=
   ∀ s : ℂ,
     riemannZeta s = 0 → 0 < s.im → s.im ≤ H → s.re = 1 / 2
 
-/-- Conjugation extends verified positive-height critical-line coverage to
-zeros of either sign with `0 < |t| ≤ H`. -/
-theorem verifiedCriticalLineThrough_abs (H : ℝ)
-    (h : VerifiedCriticalLineThrough H) (s : ℂ)
-    (hz : riemannZeta s = 0) (hpos : 0 < |s.im|) (hle : |s.im| ≤ H) :
-    s.re = 1 / 2 := by
-  by_cases hi : 0 ≤ s.im
-  · apply h s hz
-    · simpa [abs_of_nonneg hi] using hpos
-    · simpa [abs_of_nonneg hi] using hle
-  · have hneg : s.im < 0 := lt_of_not_ge hi
-    have habs : |s.im| = -s.im := abs_of_neg hneg
-    have hcz : riemannZeta ((starRingEnd ℂ) s) = 0 := by
-      rw [riemannZeta_conj, hz]
-      exact map_zero (starRingEnd ℂ)
-    have hc := h ((starRingEnd ℂ) s) hcz
-      (by simpa [Complex.conj_im, habs] using hpos)
-      (by simpa [Complex.conj_im, habs] using hle)
-    simpa [Complex.conj_re] using hc
-
-/-- The source-reported verified critical-line height `3 * 10^12`. -/
 def verifiedCriticalLineThroughThreeTrillion : Prop :=
   VerifiedCriticalLineThrough (3 * 10 ^ 12)
 
@@ -289,11 +217,11 @@ def primeNumberTheoremErrorTerm : Prop :=
       x * Real.exp (-Real.sqrt (Real.log x / classicalZeroFreeRegionConstant)))
 
 /--
-Resolved true: The registered proposition targets follow from the externally verified RH and
+Claimed to hold (unrefereed): The registered proposition targets follow from the reported, unrefereed RH and
 Dirichlet GRH together with the published implications cited in the resolution evidence. All 17
 proposition targets, including the 9 historical upper-bound rows and the 3 conditional-input
 targets. This records external mathematics; no external Lean proof was replayed or imported by
-this migration. This target holds: Under RH every zero with Im ≠ 0 has Re = 1/2 (such s is
+this migration. This target is claimed to hold (unrefereed): Under RH every zero with Im ≠ 0 has Re = 1/2 (such s is
 neither −2(n+1) nor 1). Let γ₁ = 14.1347… be the lowest positive ordinate (on the line;
 rigorously located by the verification up to height 3·10^12). Zeros are conjugate-symmetric, so
 every zero with |Im| ≥ 2 has |Im| ≥ γ₁. For R > 0, R is admissible iff R·log|γ| ≥ 2 at every
@@ -312,11 +240,11 @@ https://en.wikipedia.org/wiki/Riemann_hypothesis. Moved from
 theorem_wanted classicalZeroFreeRegionConstant_isLeast_holds : classicalZeroFreeRegionConstant_isLeast
 
 /--
-Resolved true: The registered proposition targets follow from the externally verified RH and
+Claimed to hold (unrefereed): The registered proposition targets follow from the reported, unrefereed RH and
 Dirichlet GRH together with the published implications cited in the resolution evidence. All 17
 proposition targets, including the 9 historical upper-bound rows and the 3 conditional-input
 targets. This records external mathematics; no external Lean proof was replayed or imported by
-this migration. This target holds: Under RH every zero with Im ≠ 0 has Re = 1/2 (such s is
+this migration. This target is claimed to hold (unrefereed): Under RH every zero with Im ≠ 0 has Re = 1/2 (such s is
 neither −2(n+1) nor 1). Let γ₁ = 14.1347… be the lowest positive ordinate (on the line;
 rigorously located by the verification up to height 3·10^12). Zeros are conjugate-symmetric, so
 every zero with |Im| ≥ 2 has |Im| ≥ γ₁. For R > 0, R is admissible iff R·log|γ| ≥ 2 at every
@@ -334,11 +262,11 @@ https://en.wikipedia.org/wiki/Riemann_hypothesis. Moved from
 theorem_wanted upperBound_dlVP1899_holds : upperBound_dlVP1899
 
 /--
-Resolved true: The registered proposition targets follow from the externally verified RH and
+Claimed to hold (unrefereed): The registered proposition targets follow from the reported, unrefereed RH and
 Dirichlet GRH together with the published implications cited in the resolution evidence. All 17
 proposition targets, including the 9 historical upper-bound rows and the 3 conditional-input
 targets. This records external mathematics; no external Lean proof was replayed or imported by
-this migration. This target holds: Under RH every zero with Im ≠ 0 has Re = 1/2 (such s is
+this migration. This target is claimed to hold (unrefereed): Under RH every zero with Im ≠ 0 has Re = 1/2 (such s is
 neither −2(n+1) nor 1). Let γ₁ = 14.1347… be the lowest positive ordinate (on the line;
 rigorously located by the verification up to height 3·10^12). Zeros are conjugate-symmetric, so
 every zero with |Im| ≥ 2 has |Im| ≥ γ₁. For R > 0, R is admissible iff R·log|γ| ≥ 2 at every
@@ -356,11 +284,11 @@ https://en.wikipedia.org/wiki/Riemann_hypothesis. Moved from
 theorem_wanted upperBound_RS1962_holds : upperBound_RS1962
 
 /--
-Resolved true: The registered proposition targets follow from the externally verified RH and
+Claimed to hold (unrefereed): The registered proposition targets follow from the reported, unrefereed RH and
 Dirichlet GRH together with the published implications cited in the resolution evidence. All 17
 proposition targets, including the 9 historical upper-bound rows and the 3 conditional-input
 targets. This records external mathematics; no external Lean proof was replayed or imported by
-this migration. This target holds: Under RH every zero with Im ≠ 0 has Re = 1/2 (such s is
+this migration. This target is claimed to hold (unrefereed): Under RH every zero with Im ≠ 0 has Re = 1/2 (such s is
 neither −2(n+1) nor 1). Let γ₁ = 14.1347… be the lowest positive ordinate (on the line;
 rigorously located by the verification up to height 3·10^12). Zeros are conjugate-symmetric, so
 every zero with |Im| ≥ 2 has |Im| ≥ γ₁. For R > 0, R is admissible iff R·log|γ| ≥ 2 at every
@@ -378,11 +306,11 @@ https://en.wikipedia.org/wiki/Riemann_hypothesis. Moved from
 theorem_wanted upperBound_S1970_holds : upperBound_S1970
 
 /--
-Resolved true: The registered proposition targets follow from the externally verified RH and
+Claimed to hold (unrefereed): The registered proposition targets follow from the reported, unrefereed RH and
 Dirichlet GRH together with the published implications cited in the resolution evidence. All 17
 proposition targets, including the 9 historical upper-bound rows and the 3 conditional-input
 targets. This records external mathematics; no external Lean proof was replayed or imported by
-this migration. This target holds: Under RH every zero with Im ≠ 0 has Re = 1/2 (such s is
+this migration. This target is claimed to hold (unrefereed): Under RH every zero with Im ≠ 0 has Re = 1/2 (such s is
 neither −2(n+1) nor 1). Let γ₁ = 14.1347… be the lowest positive ordinate (on the line;
 rigorously located by the verification up to height 3·10^12). Zeros are conjugate-symmetric, so
 every zero with |Im| ≥ 2 has |Im| ≥ γ₁. For R > 0, R is admissible iff R·log|γ| ≥ 2 at every
@@ -400,11 +328,11 @@ https://en.wikipedia.org/wiki/Riemann_hypothesis. Moved from
 theorem_wanted upperBound_F2002_holds : upperBound_F2002
 
 /--
-Resolved true: The registered proposition targets follow from the externally verified RH and
+Claimed to hold (unrefereed): The registered proposition targets follow from the reported, unrefereed RH and
 Dirichlet GRH together with the published implications cited in the resolution evidence. All 17
 proposition targets, including the 9 historical upper-bound rows and the 3 conditional-input
 targets. This records external mathematics; no external Lean proof was replayed or imported by
-this migration. This target holds: Under RH every zero with Im ≠ 0 has Re = 1/2 (such s is
+this migration. This target is claimed to hold (unrefereed): Under RH every zero with Im ≠ 0 has Re = 1/2 (such s is
 neither −2(n+1) nor 1). Let γ₁ = 14.1347… be the lowest positive ordinate (on the line;
 rigorously located by the verification up to height 3·10^12). Zeros are conjugate-symmetric, so
 every zero with |Im| ≥ 2 has |Im| ≥ γ₁. For R > 0, R is admissible iff R·log|γ| ≥ 2 at every
@@ -422,11 +350,11 @@ https://en.wikipedia.org/wiki/Riemann_hypothesis. Moved from
 theorem_wanted upperBound_K2005_holds : upperBound_K2005
 
 /--
-Resolved true: The registered proposition targets follow from the externally verified RH and
+Claimed to hold (unrefereed): The registered proposition targets follow from the reported, unrefereed RH and
 Dirichlet GRH together with the published implications cited in the resolution evidence. All 17
 proposition targets, including the 9 historical upper-bound rows and the 3 conditional-input
 targets. This records external mathematics; no external Lean proof was replayed or imported by
-this migration. This target holds: Under RH every zero with Im ≠ 0 has Re = 1/2 (such s is
+this migration. This target is claimed to hold (unrefereed): Under RH every zero with Im ≠ 0 has Re = 1/2 (such s is
 neither −2(n+1) nor 1). Let γ₁ = 14.1347… be the lowest positive ordinate (on the line;
 rigorously located by the verification up to height 3·10^12). Zeros are conjugate-symmetric, so
 every zero with |Im| ≥ 2 has |Im| ≥ γ₁. For R > 0, R is admissible iff R·log|γ| ≥ 2 at every
@@ -444,11 +372,11 @@ https://en.wikipedia.org/wiki/Riemann_hypothesis. Moved from
 theorem_wanted upperBound_JK2014_holds : upperBound_JK2014
 
 /--
-Resolved true: The registered proposition targets follow from the externally verified RH and
+Claimed to hold (unrefereed): The registered proposition targets follow from the reported, unrefereed RH and
 Dirichlet GRH together with the published implications cited in the resolution evidence. All 17
 proposition targets, including the 9 historical upper-bound rows and the 3 conditional-input
 targets. This records external mathematics; no external Lean proof was replayed or imported by
-this migration. This target holds: Under RH every zero with Im ≠ 0 has Re = 1/2 (such s is
+this migration. This target is claimed to hold (unrefereed): Under RH every zero with Im ≠ 0 has Re = 1/2 (such s is
 neither −2(n+1) nor 1). Let γ₁ = 14.1347… be the lowest positive ordinate (on the line;
 rigorously located by the verification up to height 3·10^12). Zeros are conjugate-symmetric, so
 every zero with |Im| ≥ 2 has |Im| ≥ γ₁. For R > 0, R is admissible iff R·log|γ| ≥ 2 at every
@@ -466,11 +394,11 @@ https://en.wikipedia.org/wiki/Riemann_hypothesis. Moved from
 theorem_wanted upperBound_MT2014_holds : upperBound_MT2014
 
 /--
-Resolved true: The registered proposition targets follow from the externally verified RH and
+Claimed to hold (unrefereed): The registered proposition targets follow from the reported, unrefereed RH and
 Dirichlet GRH together with the published implications cited in the resolution evidence. All 17
 proposition targets, including the 9 historical upper-bound rows and the 3 conditional-input
 targets. This records external mathematics; no external Lean proof was replayed or imported by
-this migration. This target holds: Under RH every zero with Im ≠ 0 has Re = 1/2 (such s is
+this migration. This target is claimed to hold (unrefereed): Under RH every zero with Im ≠ 0 has Re = 1/2 (such s is
 neither −2(n+1) nor 1). Let γ₁ = 14.1347… be the lowest positive ordinate (on the line;
 rigorously located by the verification up to height 3·10^12). Zeros are conjugate-symmetric, so
 every zero with |Im| ≥ 2 has |Im| ≥ γ₁. For R > 0, R is admissible iff R·log|γ| ≥ 2 at every
@@ -488,11 +416,11 @@ https://en.wikipedia.org/wiki/Riemann_hypothesis. Moved from
 theorem_wanted upperBound_MTY2022_holds : upperBound_MTY2022
 
 /--
-Resolved true: The registered proposition targets follow from the externally verified RH and
+Claimed to hold (unrefereed): The registered proposition targets follow from the reported, unrefereed RH and
 Dirichlet GRH together with the published implications cited in the resolution evidence. All 17
 proposition targets, including the 9 historical upper-bound rows and the 3 conditional-input
 targets. This records external mathematics; no external Lean proof was replayed or imported by
-this migration. This target holds: Under RH every zero with Im ≠ 0 has Re = 1/2 (such s is
+this migration. This target is claimed to hold (unrefereed): Under RH every zero with Im ≠ 0 has Re = 1/2 (such s is
 neither −2(n+1) nor 1). Let γ₁ = 14.1347… be the lowest positive ordinate (on the line;
 rigorously located by the verification up to height 3·10^12). Zeros are conjugate-symmetric, so
 every zero with |Im| ≥ 2 has |Im| ≥ γ₁. For R > 0, R is admissible iff R·log|γ| ≥ 2 at every
@@ -510,11 +438,11 @@ https://en.wikipedia.org/wiki/Riemann_hypothesis. Moved from
 theorem_wanted upperBound_BTY2026_holds : upperBound_BTY2026
 
 /--
-Resolved true: The registered proposition targets follow from the externally verified RH and
+Claimed to hold (unrefereed): The registered proposition targets follow from the reported, unrefereed RH and
 Dirichlet GRH together with the published implications cited in the resolution evidence. All 17
 proposition targets, including the 9 historical upper-bound rows and the 3 conditional-input
 targets. This records external mathematics; no external Lean proof was replayed or imported by
-this migration. This target holds: Under RH every zero with Im ≠ 0 has Re = 1/2 (such s is
+this migration. This target is claimed to hold (unrefereed): Under RH every zero with Im ≠ 0 has Re = 1/2 (such s is
 neither −2(n+1) nor 1). Let γ₁ = 14.1347… be the lowest positive ordinate (on the line;
 rigorously located by the verification up to height 3·10^12). Zeros are conjugate-symmetric, so
 every zero with |Im| ≥ 2 has |Im| ≥ γ₁. For R > 0, R is admissible iff R·log|γ| ≥ 2 at every
@@ -533,11 +461,11 @@ bound, https://en.wikipedia.org/wiki/Riemann_hypothesis. Moved from
 theorem_wanted ImprovedLittlewoodZeroFree_holds : ImprovedLittlewoodZeroFree
 
 /--
-Resolved true: The registered proposition targets follow from the externally verified RH and
+Claimed to hold (unrefereed): The registered proposition targets follow from the reported, unrefereed RH and
 Dirichlet GRH together with the published implications cited in the resolution evidence. All 17
 proposition targets, including the 9 historical upper-bound rows and the 3 conditional-input
 targets. This records external mathematics; no external Lean proof was replayed or imported by
-this migration. This target holds: Under RH every zero with Im ≠ 0 has Re = 1/2 (such s is
+this migration. This target is claimed to hold (unrefereed): Under RH every zero with Im ≠ 0 has Re = 1/2 (such s is
 neither −2(n+1) nor 1). Let γ₁ = 14.1347… be the lowest positive ordinate (on the line;
 rigorously located by the verification up to height 3·10^12). Zeros are conjugate-symmetric, so
 every zero with |Im| ≥ 2 has |Im| ≥ γ₁. For R > 0, R is admissible iff R·log|γ| ≥ 2 at every
@@ -555,11 +483,11 @@ bound, https://en.wikipedia.org/wiki/Riemann_hypothesis. Moved from
 theorem_wanted BTYFinite48594ZeroFree_holds : BTYFinite48594ZeroFree
 
 /--
-Resolved true: The registered proposition targets follow from the externally verified RH and
+Claimed to hold (unrefereed): The registered proposition targets follow from the reported, unrefereed RH and
 Dirichlet GRH together with the published implications cited in the resolution evidence. All 17
 proposition targets, including the 9 historical upper-bound rows and the 3 conditional-input
 targets. This records external mathematics; no external Lean proof was replayed or imported by
-this migration. This target holds: Under RH every zero with Im ≠ 0 has Re = 1/2 (such s is
+this migration. This target is claimed to hold (unrefereed): Under RH every zero with Im ≠ 0 has Re = 1/2 (such s is
 neither −2(n+1) nor 1). Let γ₁ = 14.1347… be the lowest positive ordinate (on the line;
 rigorously located by the verification up to height 3·10^12). Zeros are conjugate-symmetric, so
 every zero with |Im| ≥ 2 has |Im| ≥ γ₁. For R > 0, R is admissible iff R·log|γ| ≥ 2 at every
@@ -578,11 +506,11 @@ https://en.wikipedia.org/wiki/Riemann_hypothesis. Moved from
 theorem_wanted verifiedCriticalLineThroughThreeTrillion_holds : verifiedCriticalLineThroughThreeTrillion
 
 /--
-Resolved true: The registered proposition targets follow from the externally verified RH and
+Claimed to hold (unrefereed): The registered proposition targets follow from the reported, unrefereed RH and
 Dirichlet GRH together with the published implications cited in the resolution evidence. All 17
 proposition targets, including the 9 historical upper-bound rows and the 3 conditional-input
 targets. This records external mathematics; no external Lean proof was replayed or imported by
-this migration. This target holds: Under RH every zero with Im ≠ 0 has Re = 1/2 (such s is
+this migration. This target is claimed to hold (unrefereed): Under RH every zero with Im ≠ 0 has Re = 1/2 (such s is
 neither −2(n+1) nor 1). Let γ₁ = 14.1347… be the lowest positive ordinate (on the line;
 rigorously located by the verification up to height 3·10^12). Zeros are conjugate-symmetric, so
 every zero with |Im| ≥ 2 has |Im| ≥ γ₁. For R > 0, R is admissible iff R·log|γ| ≥ 2 at every
@@ -600,11 +528,11 @@ https://en.wikipedia.org/wiki/Riemann_hypothesis. Moved from
 theorem_wanted upperBound_BTY2026_unpublishedConditional_holds : upperBound_BTY2026_unpublishedConditional
 
 /--
-Resolved true: The registered proposition targets follow from the externally verified RH and
+Claimed to hold (unrefereed): The registered proposition targets follow from the reported, unrefereed RH and
 Dirichlet GRH together with the published implications cited in the resolution evidence. All 17
 proposition targets, including the 9 historical upper-bound rows and the 3 conditional-input
 targets. This records external mathematics; no external Lean proof was replayed or imported by
-this migration. This target holds: Under RH every zero with Im ≠ 0 has Re = 1/2 (such s is
+this migration. This target is claimed to hold (unrefereed): Under RH every zero with Im ≠ 0 has Re = 1/2 (such s is
 neither −2(n+1) nor 1). Let γ₁ = 14.1347… be the lowest positive ordinate (on the line;
 rigorously located by the verification up to height 3·10^12). Zeros are conjugate-symmetric, so
 every zero with |Im| ≥ 2 has |Im| ≥ γ₁. For R > 0, R is admissible iff R·log|γ| ≥ 2 at every
@@ -622,11 +550,11 @@ https://en.wikipedia.org/wiki/Riemann_hypothesis. Moved from
 theorem_wanted lowerBound_lowestZero_unconditional_holds : lowerBound_lowestZero_unconditional
 
 /--
-Resolved true: The registered proposition targets follow from the externally verified RH and
+Claimed to hold (unrefereed): The registered proposition targets follow from the reported, unrefereed RH and
 Dirichlet GRH together with the published implications cited in the resolution evidence. All 17
 proposition targets, including the 9 historical upper-bound rows and the 3 conditional-input
 targets. This records external mathematics; no external Lean proof was replayed or imported by
-this migration. This target holds: Under RH every zero with Im ≠ 0 has Re = 1/2 (such s is
+this migration. This target is claimed to hold (unrefereed): Under RH every zero with Im ≠ 0 has Re = 1/2 (such s is
 neither −2(n+1) nor 1). Let γ₁ = 14.1347… be the lowest positive ordinate (on the line;
 rigorously located by the verification up to height 3·10^12). Zeros are conjugate-symmetric, so
 every zero with |Im| ≥ 2 has |Im| ≥ γ₁. For R > 0, R is admissible iff R·log|γ| ≥ 2 at every
@@ -644,11 +572,11 @@ https://en.wikipedia.org/wiki/Riemann_hypothesis. Moved from
 theorem_wanted lowerBound_optimal_assumingRH_holds : lowerBound_optimal_assumingRH
 
 /--
-Resolved true: The registered proposition targets follow from the externally verified RH and
+Claimed to hold (unrefereed): The registered proposition targets follow from the reported, unrefereed RH and
 Dirichlet GRH together with the published implications cited in the resolution evidence. All 17
 proposition targets, including the 9 historical upper-bound rows and the 3 conditional-input
 targets. This records external mathematics; no external Lean proof was replayed or imported by
-this migration. This target holds: Under RH every zero with Im ≠ 0 has Re = 1/2 (such s is
+this migration. This target is claimed to hold (unrefereed): Under RH every zero with Im ≠ 0 has Re = 1/2 (such s is
 neither −2(n+1) nor 1). Let γ₁ = 14.1347… be the lowest positive ordinate (on the line;
 rigorously located by the verification up to height 3·10^12). Zeros are conjugate-symmetric, so
 every zero with |Im| ≥ 2 has |Im| ≥ γ₁. For R > 0, R is admissible iff R·log|γ| ≥ 2 at every

@@ -26,7 +26,7 @@ def conjecture : Prop :=
     NoZeroDivisors (MonoidAlgebra K G)
 
 /--
-Resolved false: Torsion-free finitely presented G with zero divisors in F_2[G]; also
+Claimed not to hold (unrefereed): Torsion-free finitely presented G with zero divisors in F_2[G]; also
 torsion-free hyperbolic G with zero divisors in F_p[G] for every prime p. Target quantifies over
 all fields, so one field suffices. Mghirbi-Douglas (Lean for every p) and Jaikin-Zapirain
 expositions independent of OpenAI; public Lean audit found the zero-divisor group conditions

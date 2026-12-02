@@ -31,7 +31,7 @@ namespace MathlibExt.NumberTheory.ErdosProblem38Wanted
 erdosproblems.com/38. `IsWeakAddBasis` is MathlibExt's (ported from FC's
 `FormalConjecturesForMathlib`, additive version written directly);
 `schnirelmannDensity` is Mathlib's. The `answer(True)` wrapper is elaborated
-to a direct proposition. Status: resolved true (sparse random set; see the
+to a direct proposition. Status: claimed to hold (unrefereed) (sparse random set; see the
 forum proof linked in the FC file). -/
 
 open Classical in
@@ -43,7 +43,7 @@ def conjecture : Prop :=
       ∃ b ∈ B, (Ioc 0 N ∩ (A ∪ (A + {b}))).ncard ≥ (α + f α) * N
 
 /--
-Resolved true: The holds polarity is supported. The constructed B has O((log x)^6) counting, so
+Claimed to hold (unrefereed): The is claimed to hold polarity is supported. The constructed B has O((log x)^6) counting, so
 it is not a weak basis of any order (Lean ¬IsWeakAddBasis); the quantifier order (f before A, N;
 every N) matches; alpha ∈ {0,1} is satisfied by choosing f = 0 there. Scope limitation: Lean
 uses ¬IsWeakAddBasis (fails as soon as some natural is not a sum of at most n elements), which

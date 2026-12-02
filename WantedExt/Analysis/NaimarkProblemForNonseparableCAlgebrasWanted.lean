@@ -107,7 +107,7 @@ def statement : Prop :=
     IsAlgebraOfCompactOperators A
 
 /--
-Resolved false: Target: every nonseparable (nonunital allowed) C*-algebra in universe u whose
+Claimed not to hold (unrefereed): Target: every nonseparable (nonunital allowed) C*-algebra in universe u whose
 irreducible representations on Hilbert spaces of universe u are all equivalent is isomorphic to
 compact operators. Lean main gives, at any universes u,v,w, a unital simple infinite-dimensional
 C*-algebra with a faithful tracial state, unique irreducible representation up to unitary
@@ -118,7 +118,7 @@ density-continuum example. Adequacy closes as source_faithful. An independent tw
 receipt exists. Specializing universes u=v=w, the Lean theorem refutes the existing target: the
 algebra is unital and infinite-dimensional, so it is not K(H), and it is nonseparable by
 Rosenberg's theorem or by Tanaka's density 2^aleph0. Tanaka's independent ZFC construction
-corroborates. This records only the registered targets as externally resolved. Retained
+corroborates. This records only the registered targets as reported, unrefereed. Retained
 companion definitions are not promoted to proved or wanted assertions; no external proof was
 replayed or imported by this migration. Source: OpenAI, 'A counterexample to Naimark's problem
 in ZFC' (Sept 24, 2026), family 297,

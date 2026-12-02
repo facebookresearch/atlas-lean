@@ -38,7 +38,7 @@ def conjecture : Prop :=
           ∑ k ∈ Finset.Icc 1 n, (autocorrelation a n k : ℝ) ^ 2
 
 /--
-Resolved false: Target: exists A>0 with sum_{k=1..n} c_k^2 > A n^2 for every +-1 sequence of
+Claimed not to hold (unrefereed): Target: exists A>0 with sum_{k=1..n} c_k^2 > A n^2 for every +-1 sequence of
 degree n. Parseval gives 2 sum c_k^2 = ||P||_4^4 - N^2 <= (||P||_inf^2 - N) N <= ((1+eta)^2-1)
 N^2 for the Lean polynomials, which is below A n^2 once eta is small and n large. Parseval with
 the replayed sup bound gives autocorrelation energy <= ((1+eta)^2-1) N^2/2, below A n^2 for

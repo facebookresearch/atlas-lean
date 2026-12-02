@@ -41,7 +41,7 @@ def Statement : Prop :=
       ∃ (miss : Fin k), ∀ (S : Finset ℕ), S.Nonempty → c (∑ i ∈ S, a i) ≠ miss
 
 /--
-Resolved false: Negative answer, machine-checked. The pinned Lean file proves theorem `finite`:
+Claimed not to hold (unrefereed): Negative answer, machine-checked. The pinned Lean file proves theorem `finite`:
 for every f : N -> N and k>0 there is a colouring c : Z -> Fin k such that every strictly
 increasing a : N -> Z with a n < f n infinitely often hits every colour as a sum over a NONEMPTY
 finite index set. Our Statement allows f : N -> Z. Given f, put f' = toNat o f; then a n < f n

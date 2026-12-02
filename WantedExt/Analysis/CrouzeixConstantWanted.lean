@@ -34,18 +34,6 @@ def matrixNumericalRange {n : ℕ} (A : ComplexSquareMatrix n) : Set ℂ :=
   MathlibExt.Analysis.InnerProductSpace.ToeplitzHausdorffWanted.numericalRange
     (ContinuousLinearMap.adjoint (Matrix.toEuclideanCLM (𝕜 := ℂ) A))
 
-/-- Membership in the matrix numerical range, in the source's `v† A v`
-orientation. -/
-theorem mem_matrixNumericalRange_iff {n : ℕ} (A : ComplexSquareMatrix n) (z : ℂ) :
-    z ∈ matrixNumericalRange A ↔
-      ∃ v : EuclideanSpace ℂ (Fin n),
-        ‖v‖ = 1 ∧
-          inner (𝕜 := ℂ) v (Matrix.toEuclideanCLM (𝕜 := ℂ) A v) = z := by
-  simp only [matrixNumericalRange,
-    MathlibExt.Analysis.InnerProductSpace.ToeplitzHausdorffWanted.mem_numericalRange_iff,
-    ContinuousLinearMap.adjoint_inner_left]
-
-/-- `M` is the attained maximum of `|p|` on the numerical range of `A`. -/
 def IsNumericalRangePolynomialMaximum {n : ℕ}
     (A : ComplexSquareMatrix n) (p : Polynomial ℂ) (M : ℝ≥0) : Prop :=
   (∀ z ∈ matrixNumericalRange A, ‖p.eval z‖ ≤ (M : ℝ)) ∧
@@ -90,37 +78,13 @@ def LoristSchwenninger2026PreprintUpperBoundClaim : Prop :=
 def CrouzeixConjecture : Prop :=
   crouzeixConstant = (2 : ℝ≥0∞)
 
-/-- Jin's source-reported preprint upper bound gives the conjectured equality
-when combined with the peer-reviewed lower bound. This theorem does not assert
-either literature input. -/
-theorem crouzeixConjecture_of_jin2026PreprintUpperBoundClaim
-    (hlower : Crouzeix2007LowerBound)
-    (hupper : Jin2026PreprintUpperBoundClaim) :
-    CrouzeixConjecture := by
-  change (2 : ℝ≥0∞) ≤ crouzeixConstant at hlower
-  change crouzeixConstant ≤ (2 : ℝ≥0∞) at hupper
-  change crouzeixConstant = (2 : ℝ≥0∞)
-  exact le_antisymm hupper hlower
-
-/-- Lorist and Schwenninger's source-reported preprint upper bound gives the
-conjectured equality when combined with the peer-reviewed lower bound. This
-theorem does not assert either literature input. -/
-theorem crouzeixConjecture_of_loristSchwenninger2026PreprintUpperBoundClaim
-    (hlower : Crouzeix2007LowerBound)
-    (hupper : LoristSchwenninger2026PreprintUpperBoundClaim) :
-    CrouzeixConjecture := by
-  change (2 : ℝ≥0∞) ≤ crouzeixConstant at hlower
-  change crouzeixConstant ≤ (2 : ℝ≥0∞) at hupper
-  change crouzeixConstant = (2 : ℝ≥0∞)
-  exact le_antisymm hupper hlower
-
 end
 
 /--
-Resolved true: Two independent proofs, expert verification including Crouzeix, and a
+Claimed to hold (unrefereed): Two independent proofs, expert verification including Crouzeix, and a
 machine-checked proof of a stronger (matrix-valued) statement; every registered target is a true
 inequality or equality under these results. This records external mathematics; no external Lean
-proof was replayed or imported by this migration. This target holds: Registered target
+proof was replayed or imported by this migration. This target is claimed to hold (unrefereed): Registered target
 CrouzeixConstantIsLeast: Target: scalar polynomials, n x n complex matrices, all n > 0,
 Euclidean operator norm, attained max over W(A), ENNReal inf of admissible constants. Sources
 prove ||p(A)|| <= 2 max_{W(A)} |p| for every bounded Hilbert-space operator (hence all
@@ -142,10 +106,10 @@ from `OpenConjectures/Analysis/CrouzeixConstant`.
 public theorem_wanted CrouzeixConstantIsLeast_holds : CrouzeixConstantIsLeast
 
 /--
-Resolved true: Two independent proofs, expert verification including Crouzeix, and a
+Claimed to hold (unrefereed): Two independent proofs, expert verification including Crouzeix, and a
 machine-checked proof of a stronger (matrix-valued) statement; every registered target is a true
 inequality or equality under these results. This records external mathematics; no external Lean
-proof was replayed or imported by this migration. This target holds: Registered target
+proof was replayed or imported by this migration. This target is claimed to hold (unrefereed): Registered target
 Crouzeix2007LowerBound: Target: scalar polynomials, n x n complex matrices, all n > 0, Euclidean
 operator norm, attained max over W(A), ENNReal inf of admissible constants. Sources prove
 ||p(A)|| <= 2 max_{W(A)} |p| for every bounded Hilbert-space operator (hence all matrices); the
@@ -167,10 +131,10 @@ from `OpenConjectures/Analysis/CrouzeixConstant`.
 public theorem_wanted Crouzeix2007LowerBound_holds : Crouzeix2007LowerBound
 
 /--
-Resolved true: Two independent proofs, expert verification including Crouzeix, and a
+Claimed to hold (unrefereed): Two independent proofs, expert verification including Crouzeix, and a
 machine-checked proof of a stronger (matrix-valued) statement; every registered target is a true
 inequality or equality under these results. This records external mathematics; no external Lean
-proof was replayed or imported by this migration. This target holds: Registered target
+proof was replayed or imported by this migration. This target is claimed to hold (unrefereed): Registered target
 CrouzeixPalencia2017UpperBound: Target: scalar polynomials, n x n complex matrices, all n > 0,
 Euclidean operator norm, attained max over W(A), ENNReal inf of admissible constants. Sources
 prove ||p(A)|| <= 2 max_{W(A)} |p| for every bounded Hilbert-space operator (hence all
@@ -192,10 +156,10 @@ from `OpenConjectures/Analysis/CrouzeixConstant`.
 public theorem_wanted CrouzeixPalencia2017UpperBound_holds : CrouzeixPalencia2017UpperBound
 
 /--
-Resolved true: Two independent proofs, expert verification including Crouzeix, and a
+Claimed to hold (unrefereed): Two independent proofs, expert verification including Crouzeix, and a
 machine-checked proof of a stronger (matrix-valued) statement; every registered target is a true
 inequality or equality under these results. This records external mathematics; no external Lean
-proof was replayed or imported by this migration. This target holds: Registered target
+proof was replayed or imported by this migration. This target is claimed to hold (unrefereed): Registered target
 Jin2026PreprintUpperBoundClaim: Target: scalar polynomials, n x n complex matrices, all n > 0,
 Euclidean operator norm, attained max over W(A), ENNReal inf of admissible constants. Sources
 prove ||p(A)|| <= 2 max_{W(A)} |p| for every bounded Hilbert-space operator (hence all
@@ -217,10 +181,10 @@ from `OpenConjectures/Analysis/CrouzeixConstant`.
 public theorem_wanted Jin2026PreprintUpperBoundClaim_holds : Jin2026PreprintUpperBoundClaim
 
 /--
-Resolved true: Two independent proofs, expert verification including Crouzeix, and a
+Claimed to hold (unrefereed): Two independent proofs, expert verification including Crouzeix, and a
 machine-checked proof of a stronger (matrix-valued) statement; every registered target is a true
 inequality or equality under these results. This records external mathematics; no external Lean
-proof was replayed or imported by this migration. This target holds: Registered target
+proof was replayed or imported by this migration. This target is claimed to hold (unrefereed): Registered target
 LoristSchwenninger2026PreprintUpperBoundClaim: Target: scalar polynomials, n x n complex
 matrices, all n > 0, Euclidean operator norm, attained max over W(A), ENNReal inf of admissible
 constants. Sources prove ||p(A)|| <= 2 max_{W(A)} |p| for every bounded Hilbert-space operator
@@ -242,10 +206,10 @@ from `OpenConjectures/Analysis/CrouzeixConstant`.
 theorem_wanted LoristSchwenninger2026PreprintUpperBoundClaim_holds : LoristSchwenninger2026PreprintUpperBoundClaim
 
 /--
-Resolved true: Two independent proofs, expert verification including Crouzeix, and a
+Claimed to hold (unrefereed): Two independent proofs, expert verification including Crouzeix, and a
 machine-checked proof of a stronger (matrix-valued) statement; every registered target is a true
 inequality or equality under these results. This records external mathematics; no external Lean
-proof was replayed or imported by this migration. This target holds: Registered target
+proof was replayed or imported by this migration. This target is claimed to hold (unrefereed): Registered target
 CrouzeixConjecture: Target: scalar polynomials, n x n complex matrices, all n > 0, Euclidean
 operator norm, attained max over W(A), ENNReal inf of admissible constants. Sources prove
 ||p(A)|| <= 2 max_{W(A)} |p| for every bounded Hilbert-space operator (hence all matrices); the

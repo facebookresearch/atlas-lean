@@ -52,11 +52,11 @@ only; the source leaves the question open. -/
 def NonsoficGroupExistence.{u} : Prop :=
   ∃ (G : Type u) (_ : Group G), ¬ IsSofic G
 /--
-Resolved true: Fournier-Facio, Kun-Thom, and Sandhu-Thom establish nonsofic groups independently
+Claimed to hold (unrefereed): Fournier-Facio, Kun-Thom, and Sandhu-Thom establish nonsofic groups independently
 of the original proof claim; Sandhu-Thom give a finitely generated hyperbolic example. This
 proves the registered existential in every universe by lifting the countable example. The finite
 permutation approximation and normalized Hamming distance definitions are retained unchanged.
-This records only the registered targets as externally resolved. Retained companion definitions
+This records only the registered targets as reported, unrefereed. Retained companion definitions
 are not promoted to proved or wanted assertions; no external proof was replayed or imported by
 this migration. Source: Francesco Fournier-Facio, A torsion-free non-sofic group (2026),
 https://arxiv.org/abs/2608.02025; Gabor Kun and Andreas Thom, Nonsofic wreath products of

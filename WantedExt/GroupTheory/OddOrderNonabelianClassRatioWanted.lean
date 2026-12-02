@@ -36,7 +36,7 @@ def conjecture : Prop :=
 -- Carried source audit `KOU-21.88` (see the Moved/ record).
 
 /--
-Resolved false: Beyer de Ryke's Theorem 1.2 says no finite group of odd order has commuting
+Claimed not to hold (unrefereed): Beyer de Ryke's Theorem 1.2 says no finite group of odd order has commuting
 probability k(G)/|G| = 1/17. The Lean target (a non-abelian group of odd order with 17 k(G) =
 |G|) is exactly the negated statement; non-abelian is redundant, since abelian groups have ratio
 1. The current Kourovka Notebook issue marks 21.88 solved with answer 'No', citing this

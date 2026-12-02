@@ -59,11 +59,11 @@ def hannerEqualityConjecture : Prop :=
           MetaMathlibExt.IsHannerPolytope K)
 
 /--
-Resolved true: A comparator-accepted Lean proof (standard axioms, independently replayed) of a
+Claimed to hold (unrefereed): A comparator-accepted Lean proof (standard axioms, independently replayed) of a
 statement that implies both registered targets after routine Fin n -> R / EuclideanSpace and
-Hanner-class bridging. This records only the registered targets as externally resolved. Retained
+Hanner-class bridging. This records only the registered targets as reported, unrefereed. Retained
 companion definitions are not promoted to proved or wanted assertions; no external proof was
-replayed or imported by this migration. This target holds: Registered target conjecture:
+replayed or imported by this migration. This target is claimed to hold (unrefereed): Registered target conjecture:
 Targets: every n>0, compact convex origin-symmetric K with 0 in interior: 4^n <= n!|K||K°|, and
 equality iff IsHannerPolytope K (Hanner class closed under invertible linear maps). Lean: same
 hypotheses (nonempty interior + symmetry), coordinate polar on Fin n -> R (same as Euclidean
@@ -85,11 +85,11 @@ https://rotemassouline.github.io/symmetric-mahler/. Moved from
 public theorem_wanted conjecture_holds : conjecture
 
 /--
-Resolved true: A comparator-accepted Lean proof (standard axioms, independently replayed) of a
+Claimed to hold (unrefereed): A comparator-accepted Lean proof (standard axioms, independently replayed) of a
 statement that implies both registered targets after routine Fin n -> R / EuclideanSpace and
-Hanner-class bridging. This records only the registered targets as externally resolved. Retained
+Hanner-class bridging. This records only the registered targets as reported, unrefereed. Retained
 companion definitions are not promoted to proved or wanted assertions; no external proof was
-replayed or imported by this migration. This target holds: Registered target
+replayed or imported by this migration. This target is claimed to hold (unrefereed): Registered target
 hannerEqualityConjecture: Targets: every n>0, compact convex origin-symmetric K with 0 in
 interior: 4^n <= n!|K||K°|, and equality iff IsHannerPolytope K (Hanner class closed under
 invertible linear maps). Lean: same hypotheses (nonempty interior + symmetry), coordinate polar

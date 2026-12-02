@@ -34,7 +34,7 @@ namespace MathlibExt.Geometry.ErdosProblem92Wanted
 proof, and the two disproved weak/strong variants) and checked against
 erdosproblems.com/92. `ℝ²` is written `EuclideanSpace ℝ (Fin 2)` (the
 notation is absent from this Mathlib pin); `dist`, `=o`, and `Real.log`
-are Mathlib's. Status: resolved false (both variants; via the disproof
+are Mathlib's. Status: claimed not to hold (unrefereed) (both variants; via the disproof
 of Problem 90). The historical positive propositions are preserved as
 `conjectureWeak`/`conjectureStrong`; their disproofs are the
 unregistered companion `disprovedForm`. -/
@@ -57,22 +57,6 @@ noncomputable def possible_f_values (n : ℕ) : Set ℕ :=
   {k | ∃ (points : Finset (EuclideanSpace ℝ (Fin 2))) (_ : points.card = n),
     hasMinEquidistantProperty k points}
 
-/-- Attainable values are bounded by `n`. -/
-theorem possible_f_values_BddAbove (n : ℕ) : BddAbove (possible_f_values n) := by
-  classical
-  refine ⟨n, fun k hk => ?_⟩
-  obtain ⟨points, hcard, ⟨x, hx⟩, hall⟩ := hk
-  refine (hall x hx).trans ?_
-  unfold maxEquidistantPointsAt
-  refine csSup_le' fun m hm => ?_
-  rw [Finset.mem_coe, Finset.mem_image] at hm
-  obtain ⟨d, hd, rfl⟩ := hm
-  calc ((points.erase x).filter fun p => dist x p = d).card
-      ≤ (points.erase x).card := Finset.card_filter_le _ _
-    _ ≤ points.card := Finset.card_erase_le
-    _ = n := hcard
-
-/-- Maximal equidistance number for `n` planar points. -/
 noncomputable def f (n : ℕ) : ℕ := sSup <| possible_f_values n
 
 /-- `f` is `n^{o(1)}` (weak variant, disproved). -/
@@ -88,14 +72,14 @@ def conjectureStrong : Prop :=
 def disprovedForm : Prop := ¬ conjectureWeak ∧ ¬ conjectureStrong
 
 /--
-Resolved false: Both targets refuted. Sawin (arXiv:2605.20579) gives n-point sets, n arbitrarily
+Claimed not to hold (unrefereed): Both targets refuted. Sawin (arXiv:2605.20579) gives n-point sets, n arbitrarily
 large, with > n^1.014 unit-distance pairs. Pruning vertices of degree < average/2 leaves n' <= n
 points (n' -> infinity) with minimum unit-distance degree >= n^0.014/... >= n'^c, so f(n') >=
 n'^c for infinitely many n'. That contradicts f(n) <= n^{o(1)} (weak) and, a fortiori, eventual
 f(n) <= n^{c/log log n} (strong). erdosproblems.com/92 states the disproof of #90 disproves #92.
 Lean f counts, per point, the most others at one distance, so unit-distance degree is a lower
 bound. No Lean proof of #92 itself. This records external mathematics; no external Lean proof
-was replayed or imported by this migration. This target is refuted: Target conjectureWeak
+was replayed or imported by this migration. This target is claimed refuted (unrefereed): Target conjectureWeak
 refuted. Both targets refuted. Sawin (arXiv:2605.20579) gives n-point sets, n arbitrarily large,
 with > n^1.014 unit-distance pairs. Pruning vertices of degree < average/2 leaves n' <= n points
 (n' -> infinity) with minimum unit-distance degree >= n^0.014/... >= n'^c, so f(n') >= n'^c for
@@ -111,14 +95,14 @@ https://arxiv.org/abs/2605.20695. Moved from `OpenConjectures/Geometry/ErdosProb
 public theorem_wanted conjectureWeak_refuted : ¬ conjectureWeak
 
 /--
-Resolved false: Both targets refuted. Sawin (arXiv:2605.20579) gives n-point sets, n arbitrarily
+Claimed not to hold (unrefereed): Both targets refuted. Sawin (arXiv:2605.20579) gives n-point sets, n arbitrarily
 large, with > n^1.014 unit-distance pairs. Pruning vertices of degree < average/2 leaves n' <= n
 points (n' -> infinity) with minimum unit-distance degree >= n^0.014/... >= n'^c, so f(n') >=
 n'^c for infinitely many n'. That contradicts f(n) <= n^{o(1)} (weak) and, a fortiori, eventual
 f(n) <= n^{c/log log n} (strong). erdosproblems.com/92 states the disproof of #90 disproves #92.
 Lean f counts, per point, the most others at one distance, so unit-distance degree is a lower
 bound. No Lean proof of #92 itself. This records external mathematics; no external Lean proof
-was replayed or imported by this migration. This target is refuted: Target conjectureStrong
+was replayed or imported by this migration. This target is claimed refuted (unrefereed): Target conjectureStrong
 refuted. Both targets refuted. Sawin (arXiv:2605.20579) gives n-point sets, n arbitrarily large,
 with > n^1.014 unit-distance pairs. Pruning vertices of degree < average/2 leaves n' <= n points
 (n' -> infinity) with minimum unit-distance degree >= n^0.014/... >= n'^c, so f(n') >= n'^c for

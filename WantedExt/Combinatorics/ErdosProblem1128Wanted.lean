@@ -32,7 +32,7 @@ erdos_1128.prikryMills`, `erdos_1128`,
 erdosproblems.com/1128. The historical positive proposition is preserved
 as `monochromaticBoxClaim` (disproved); the abstract and explicit
 Prikry–Mills counterexamples and the two-dimensional form are
-unregistered companions. Status: resolved false (Prikry–Mills). -/
+unregistered companions. Status: claimed not to hold (unrefereed) (Prikry–Mills). -/
 
 /-- Countable ordinal type, inlined from the private FC abbreviation
 (pinned to `Ordinal.{0}`, i.e. living in `Type 1`, as upstream notes). -/
@@ -77,7 +77,7 @@ def twoDimensionalNegation : Prop :=
       ∃ c : Fin 2, ∀ a ∈ A₁, ∀ b ∈ B₁, f a b = c
 
 /--
-Resolved false: The maintained page records the disproof (Prikry-Mills 1978, reported by
+Claimed not to hold (unrefereed): The maintained page records the disproof (Prikry-Mills 1978, reported by
 Todorcevic and Komjath) and its database status is 'disproved (Lean)'. A public, sorry-free Lean
 file proves exactly this negation with an identical IsMonochromaticBox definition, using a ZFC
 coherent-rank colouring of omega_1^3 (axioms reported: propext, Classical.choice, Quot.sound).

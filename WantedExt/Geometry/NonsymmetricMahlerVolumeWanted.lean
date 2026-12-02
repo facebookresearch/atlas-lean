@@ -47,7 +47,7 @@ def conjecture : Prop :=
 -- Carried source audit `OWR-16637-003` (see the Moved/ record).
 
 /--
-Resolved true: Lean statement implies both conjuncts of the target (lower bound and simplex
+Claimed to hold (unrefereed): Lean statement implies both conjuncts of the target (lower bound and simplex
 equality) directly; standard axioms; replayed. This records external mathematics; no external
 Lean proof was replayed or imported by this migration. Source: OpenAI, The Mahler Conjecture for
 General Convex Bodies (preprint, Sep 22 2026; family 087),

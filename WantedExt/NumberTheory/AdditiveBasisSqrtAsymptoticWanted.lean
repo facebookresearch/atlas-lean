@@ -52,19 +52,6 @@ noncomputable def optimalSize (n : ℕ) : ℕ :=
   @Nat.find (fun k => ∃ A : Finset ℕ, A.card = k ∧ IsAdditiveBasis A n)
     (fun _ => Classical.propDecidable _) (basisNonempty n)
 
-/-- The minimum is attained: some basis has cardinality `optimalSize n`. -/
-theorem exists_basis_card_optimalSize (n : ℕ) :
-    ∃ A : Finset ℕ, A.card = optimalSize n ∧ IsAdditiveBasis A n :=
-  @Nat.find_spec (fun k => ∃ A : Finset ℕ, A.card = k ∧ IsAdditiveBasis A n)
-    (fun _ => Classical.propDecidable _) (basisNonempty n)
-
-/-- The minimum is a lower bound for every basis cardinality. -/
-theorem optimalSize_le_card (n : ℕ) (A : Finset ℕ)
-    (h : IsAdditiveBasis A n) : optimalSize n ≤ A.card :=
-  @Nat.find_min' (fun k => ∃ A : Finset ℕ, A.card = k ∧ IsAdditiveBasis A n)
-    (fun _ => Classical.propDecidable _) (basisNonempty n) (A.card) ⟨A, rfl, h⟩
-
-/-- [EP-791] Optimal sizes are asymptotic to 2√n. -/
 def conjecture : Prop :=
   Filter.Tendsto (fun n => (optimalSize n : ℝ) / (2 * Real.sqrt n))
     Filter.atTop (nhds 1)

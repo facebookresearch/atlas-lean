@@ -33,7 +33,7 @@ namespace MathlibExt.NumberTheory.ErdosProblem43Wanted
 `ErdosProblems/43.lean` (`theorem erdos_43.parts.i/ii`) and checked
 against erdosproblems.com/43. `Set.IsSidon` is MathlibExt's. Difference
 sets are pointwise on the integer coercions (`diffSet`), not Finset
-set-difference. Status: resolved false (both parts; via Problem 42 and
+set-difference. Status: claimed not to hold (unrefereed) (both parts; via Problem 42 and
 Barreto). The historical positive propositions are preserved as
 `conjectureI`/`conjectureII`; their disproofs are the unregistered
 companion `disprovedForm`. -/
@@ -78,7 +78,7 @@ def conjectureII : Prop :=
 def disprovedForm : Prop := ¬ conjectureI ∧ ¬ conjectureII
 
 /--
-Resolved false: Both parts are refuted, and the database status is 'disproved (Lean)'. Part I:
+Claimed not to hold (unrefereed): Both parts are refuted, and the database status is 'disproved (Lean)'. Part I:
 the solution of Problem 42 (database: solved (Lean)) gives, for each M and large N, a B of size
 M with disjoint differences next to any Sidon A, in particular a maximum one (|A| = f(N)). So
 binom(|B|,2) is unbounded and no constant C works. Part II: Barreto's Bose-Chowla parity
@@ -101,7 +101,7 @@ F. Bloom, Erdos Problem #42, https://www.erdosproblems.com/42. Moved from
 public theorem_wanted conjectureI_refuted : ¬ conjectureI
 
 /--
-Resolved false: Both parts are refuted, and the database status is 'disproved (Lean)'. Part I:
+Claimed not to hold (unrefereed): Both parts are refuted, and the database status is 'disproved (Lean)'. Part I:
 the solution of Problem 42 (database: solved (Lean)) gives, for each M and large N, a B of size
 M with disjoint differences next to any Sidon A, in particular a maximum one (|A| = f(N)). So
 binom(|B|,2) is unbounded and no constant C works. Part II: Barreto's Bose-Chowla parity

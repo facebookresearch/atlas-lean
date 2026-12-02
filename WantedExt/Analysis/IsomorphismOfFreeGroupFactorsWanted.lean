@@ -104,28 +104,6 @@ def freeGroupVonNeumannAlgebra (n : ℕ) :
 /-- The type of elements of the free-group von Neumann factor `λ(Fₙ)'`. -/
 abbrev FreeGroupFactor (n : ℕ) := (freeGroupVonNeumannAlgebra n).toStarSubalgebra
 
-theorem mem_freeGroupVonNeumannAlgebra_iff (n : ℕ)
-    (T : GroupL2 (RankFreeGroup n) →L[ℂ] GroupL2 (RankFreeGroup n)) :
-    T ∈ freeGroupVonNeumannAlgebra n ↔
-      ∀ g : RankFreeGroup n,
-        leftRegularOperator (RankFreeGroup n) g * T =
-          T * leftRegularOperator (RankFreeGroup n) g := by
-  rw [show (T ∈ freeGroupVonNeumannAlgebra n) ↔
-      T ∈ StarSubalgebra.centralizer ℂ
-        (Set.range (leftRegularRepresentation (RankFreeGroup n))) from Iff.rfl]
-  rw [StarSubalgebra.mem_centralizer_iff]
-  constructor
-  · intro h g
-    exact (h _ ⟨g, rfl⟩).1
-  · intro h A hA
-    obtain ⟨g, rfl⟩ := hA
-    refine ⟨h g, ?_⟩
-    change star (leftRegularOperator (RankFreeGroup n) g) * T =
-      T * star (leftRegularOperator (RankFreeGroup n) g)
-    rw [star_leftRegularOperator]
-    exact h g⁻¹
-
-/-- The compression `P A P` of a star algebra by a projection `P`, with `P` as its unit. -/
 abbrev Compression {A : Type*} [Semiring A] [Star A] {P : A} (hP : IsStarProjection P) : Type _ :=
   hP.isIdempotentElem.Corner
 
@@ -181,34 +159,6 @@ instance compressionStarModule {R A : Type*} [CommSemiring R] [StarRing R]
     exact star_smul c x.1
 
 @[simp]
-theorem compression_coe_smul {R A : Type*} [CommSemiring R] [Semiring A] [Algebra R A]
-    [Star A] {P : A} (hP : IsStarProjection P) (c : R) (x : Compression hP) :
-    (c • x : Compression hP).1 = c • x.1 := rfl
-
-@[simp]
-theorem compression_coe_star {A : Type*} [Semiring A] [StarRing A] {P : A}
-    (hP : IsStarProjection P) (x : Compression hP) :
-    (star x : Compression hP).1 = star x.1 := rfl
-
-@[simp]
-theorem compression_coe_one {A : Type*} [Semiring A] [Star A] {P : A}
-    (hP : IsStarProjection P) : (1 : Compression hP).1 = P := rfl
-
-@[simp]
-theorem compression_coe_mul {A : Type*} [Semiring A] [Star A] {P : A}
-    (hP : IsStarProjection P) (x y : Compression hP) :
-    (x * y).1 = x.1 * y.1 := rfl
-
-theorem compression_has_element_iff {A : Type*} [Semiring A] [Star A] {P x : A}
-    (hP : IsStarProjection P) :
-    (∃ y : Compression hP, y.1 = x) ↔ ∃ a : A, P * a * P = x := by
-  constructor
-  · rintro ⟨y, rfl⟩
-    exact y.property
-  · rintro ⟨a, ha⟩
-    exact ⟨⟨x, ⟨a, ha⟩⟩, rfl⟩
-
-/-- The positive answer to the distinct finite-rank free-group-factor isomorphism question. -/
 def PairwiseFiniteRankIsomorphic : Prop :=
   ∀ n m : ℕ, 1 < n → 1 < m → n ≠ m →
     Nonempty (FreeGroupFactor n ≃⋆ₐ[ℂ] FreeGroupFactor m)
@@ -227,7 +177,7 @@ def statement : Prop :=
 
 end
 /--
-Resolved true: Target is the conjunction PairwiseFiniteRankIsomorphic (commutants λ(F_n)' ≅
+Claimed to hold (unrefereed): Target is the conjunction PairwiseFiniteRankIsomorphic (commutants λ(F_n)' ≅
 λ(F_m)' for n,m>1) ∧ EveryProperCompressionIsomorphic ∧ their iff. The Lean theorem gives normal
 trace-preserving isomorphisms of all interpolated factors L(F_r), r∈(1,∞]; integer r uses the
 bicommutant λ(F_n)'' and non-integer r uses corners of L(F_2)⊗B(ℓ²) of trace (r-1)^{-1/2}. The
@@ -238,7 +188,7 @@ compressing twice); the iff is then trivial. Adequacy closes as source_faithful.
 two-kernel replay receipt exists for the exact Comparator theorem, and that theorem implies all
 three conjuncts of the existing target via the standard identification λ(G)'≅λ(G)'' and trace
 classification of projections in II_1/II_∞ factors. A leading expert's paper builds on the
-result. This records only the registered targets as externally resolved. Retained companion
+result. This records only the registered targets as reported, unrefereed. Retained companion
 definitions are not promoted to proved or wanted assertions; no external proof was replayed or
 imported by this migration. Source: OpenAI, 'An isomorphism of the free group factors' (Sept 23,
 2026), family 287,

@@ -36,7 +36,7 @@ def conjecture : Prop :=
   ∀ (G : Type*) [Group G], IsWordHyperbolic G → Group.ResiduallyFinite G
 
 /--
-Resolved false: The registered target is externally resolved. The construction is AI-generated
+Claimed not to hold (unrefereed): The registered target is reported, unrefereed. The construction is AI-generated
 and was worked through by A. Thom; an independent AI-assisted proof (Douglas-Mghirbi) exists.
 Unrefereed. This records external mathematics; no external Lean proof was replayed or imported
 by this migration. Source: H. Sandhu, A. Thom, An example of a non-sofic hyperbolic group,

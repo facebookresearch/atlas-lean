@@ -54,7 +54,7 @@ def conjecture : Prop :=
 -- Carried source audit `KOU-7.27` (see the Moved/ record).
 
 /--
-Resolved true: Yes, via Fulman-Guralnick density theorems (confirmed by R. Guralnick). Entry
+Claimed to hold (unrefereed): Yes, via Fulman-Guralnick density theorems (confirmed by R. Guralnick). Entry
 partial_scope only drops the open-ended closing sentence. Kourovka Notebook v50 (2 Nov 2026),
 Problem 7.27 marked solved: see note; entry status dated 2026-10-20 cites the v48 (6 Oct)
 revision. This records external mathematics; no external Lean proof was replayed or imported by

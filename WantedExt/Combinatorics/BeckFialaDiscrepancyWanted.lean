@@ -45,7 +45,7 @@ def conjecture : Prop :=
           ∀ i, |∑ j ∈ S i, chi j| ≤ C * Real.sqrt t
 
 /--
-Resolved true: The registered target is externally resolved. Exact implication: apply Komlos to
+Claimed to hold (unrefereed): The registered target is reported, unrefereed. Exact implication: apply Komlos to
 the incidence columns v_j/sqrt(t) (element j lies in <= t sets, so ||v_j||_2 <= sqrt t); signs
 give every set sum |sum_{j in S_i} chi_j| <= K sqrt t. Repo target (exists C>0, all set systems
 S : Fin m -> Finset (Fin n) of max element degree t, +-1 colouring with all set discrepancies <=

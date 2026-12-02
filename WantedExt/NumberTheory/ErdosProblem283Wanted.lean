@@ -35,7 +35,7 @@ def conjecture : Prop :=
 -- Carried source audit `UM-00002030-Q001` (see the Moved/ record).
 
 /--
-Resolved true: The site records that GPT-5.5 Pro (prompted by Price) proved the answer is yes,
+Claimed to hold (unrefereed): The site records that GPT-5.5 Pro (prompted by Price) proved the answer is yes,
 even with 1 replaced by any positive rational, and the database status is 'proved (Lean)'
 (2026-05-10). The metadata cites an audited public Lean proof. The Lean statement matches the
 source; it restricts to integer-coefficient polynomials, which is at most narrower than the

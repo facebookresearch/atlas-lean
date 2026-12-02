@@ -37,7 +37,7 @@ def conjecture : Prop :=
 -- Carried source audit `OWR-13750336-006` (see the Moved/ record).
 
 /--
-Resolved true: Resolved by the all-dimensional Kakeya theorem and Keleti–Máthé Theorem 1.4,
+Claimed to hold (unrefereed): Reported by the all-dimensional Kakeya theorem and Keleti–Máthé Theorem 1.4,
 including arbitrary nonempty direction sets. The zero- and one-dimensional cases are elementary.
 The exact registered inequality is externally established; its proof remains wanted in this
 repository. This records external mathematics; no external Lean proof was replayed or imported

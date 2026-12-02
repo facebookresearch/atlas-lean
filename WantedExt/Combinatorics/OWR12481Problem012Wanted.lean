@@ -53,7 +53,7 @@ def conjecture : Prop :=
 -- Carried source audit `OWR-12481-012` (see the Moved/ record).
 
 /--
-Resolved false: Refuted at n = 4, t = 2 (inside 1 <= t <= n), shown by exhaustive enumeration.
+Claimed not to hold (unrefereed): Claimed refuted (unrefereed) at n = 4, t = 2 (inside 1 <= t <= n), shown by exhaustive enumeration.
 Lean IsTCoset includes left and right stabilizer cosets, and t = 1 is trivially true (0-coset =
 S_n), so the failure is at t = 2. This agrees with Friedgut 2016 (Tardos counterexample to the
 weaker form). Single target, refuted. Gap: the OWR 2016 PDF did not open this pass (EMS landing

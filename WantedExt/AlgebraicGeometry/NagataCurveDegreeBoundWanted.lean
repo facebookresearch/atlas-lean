@@ -106,7 +106,7 @@ def conjecture : Prop :=
             (∑ i, (multiplicity i : ℝ)) / Real.sqrt (r : ℝ) < (d : ℝ)))
 
 /--
-Resolved true: The registered degree bounds follow from Tevelev's equal-multiplicity theorem by
+Claimed to hold (unrefereed): The registered degree bounds follow from Tevelev's equal-multiplicity theorem by
 the classical rank-locus and cyclic-product reduction. Strictness is retained only in the
 registered positive-multiplicity scope. This records only the registered targets as externally
 resolved. Retained companion definitions are not promoted to proved or wanted assertions; no

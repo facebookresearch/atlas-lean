@@ -84,13 +84,13 @@ def statement : Prop :=
   UniversalExponents (fun _ ↦ True) = Ioo (4 / 3 : ℝ) 4
 
 /--
-Resolved true: Statement: the set of universally integrable exponents equals Ioo(4/3,4) exactly.
+Claimed to hold (unrefereed): Statement: the set of universally integrable exponents equals Ioo(4/3,4) exactly.
 Brennan (OpenAI Lean) gives (4/3,4) included; the Koebe domain gives divergence for every p<=4/3
 and p>=4 (Lean endpoints plus the classical local computation at z=1 and z=-1), so equality
-holds. Replayed Brennan theorem gives (4/3,4) included in the universal exponents; the Koebe
+is claimed to hold. Replayed Brennan theorem gives (4/3,4) included in the universal exponents; the Koebe
 domain (BrennanSharp endpoints, replayed, plus the classical local computation for p<4/3 and
 p>4) gives failure outside, so the set is exactly Ioo (4/3) 4. Experts confirm Brennan. This
-records only the registered targets as externally resolved. Retained companion definitions are
+records only the registered targets as reported, unrefereed. Retained companion definitions are
 not promoted to proved or wanted assertions; no external proof was replayed or imported by this
 migration. Source: OpenAI, "Brennan's conjecture and sharp inverse-square integral means" (Sep
 24 2026),

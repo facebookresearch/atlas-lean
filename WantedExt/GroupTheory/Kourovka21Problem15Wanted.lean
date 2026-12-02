@@ -49,7 +49,7 @@ def conjecture : Prop :=
 -- Carried source audit `UM-00002524-Q001` (see the Moved/ record).
 
 /--
-Resolved false: The Lean conjecture asserts an embedding for every infinite Ω and every subgroup
+Claimed not to hold (unrefereed): The Lean conjecture asserts an embedding for every infinite Ω and every subgroup
 B; Corson's argument refutes it with Ω countable (e.g. ℕ : Type) and a non-Borel B. The Notebook
 marks 21.15 with ∗ (solved), not ♯ (unconfirmed AI-proposed). The Lean amalgamRel presents the
 amalgamated free product correctly: both copies' multiplication tables plus identification of

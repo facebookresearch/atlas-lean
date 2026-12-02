@@ -24,7 +24,7 @@ namespace MathlibExt.NumberTheory.OeisA113252Wanted
 `OEIS/113252.lean` and checked against oeis.org/A113252. Fourth-order
 recurrence (`m = 6` family member); odd-indexed terms are perfect
 squares. Test evaluations omitted (proofs live upstream). Status:
-resolved true (formal proof referenced upstream). -/
+claimed to hold (unrefereed) (formal proof referenced upstream). -/
 
 /-- The recurrence with initial values `-1, 4, 92, 784`. -/
 def a : ℕ → ℤ
@@ -39,7 +39,7 @@ def conjecture : Prop :=
   ∀ n : ℕ, IsSquare (a (2 * n + 1))
 
 /--
-Resolved true: The exact odd-index square identity is proved by matching recurrences,
+Claimed to hold (unrefereed): The exact odd-index square identity is proved by matching recurrences,
 independently kernel-checked in Lean 4.36 with the standard axioms over verbatim target
 definitions. The migrated statement is checked separately with repository Lean 4.35; no proof is
 imported. This records external mathematics; no external Lean proof was replayed or imported by

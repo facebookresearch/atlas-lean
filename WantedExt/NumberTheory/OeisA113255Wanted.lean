@@ -24,7 +24,7 @@ namespace MathlibExt.NumberTheory.OeisA113255Wanted
 `OEIS/113255.lean` and checked against oeis.org/A113255. Fourth-order
 recurrence (`m = 9` family member); odd-indexed terms are perfect
 squares. Test evaluations omitted (proofs live upstream). Status:
-resolved true (formal proof referenced upstream). -/
+claimed to hold (unrefereed) (formal proof referenced upstream). -/
 
 /-- The recurrence with initial values `-1, 4, 227, 5329`. -/
 def a : ℕ → ℤ
@@ -39,7 +39,7 @@ def conjecture : Prop :=
   ∀ n : ℕ, IsSquare (a (2 * n + 1))
 
 /--
-Resolved true: The OEIS definition (offset 0; -1, 4, 227, 5329; a(n) = -4a(n-1) + 324a(n-3) +
+Claimed to hold (unrefereed): The OEIS definition (offset 0; -1, 4, 227, 5329; a(n) = -4a(n-1) + 324a(n-3) +
 6561a(n-4)) matches the Lean a. formal-conjectures tags the conjecture research solved, with a
 public sorry-free formal proof of exactly 'forall n, IsSquare (a (2n+1))'. Independent check:
 a(2m+1) = b_m^2 with b_0 = 2, b_1 = 73, b_{m+2} = -4 b_{m+1} - 81 b_m. Both sides satisfy the

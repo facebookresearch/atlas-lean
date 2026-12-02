@@ -84,11 +84,11 @@ def zeroLowerBound : Prop :=
 end
 
 /--
-Resolved true: The registered proposition targets follow from the externally verified RH and
+Claimed to hold (unrefereed): The registered proposition targets follow from the reported, unrefereed RH and
 Dirichlet GRH together with the published implications cited in the resolution evidence. All 6
 proposition targets and 2 data targets, including the historical Optimization Problems bound
 rows. This records external mathematics; no external Lean proof was replayed or imported by this
-migration. This target holds: RH (verified) + Littlewood 1924 / Chandee-Soundararajan Thm 1.1:
+migration. This target is claimed to hold (unrefereed): RH (verified) + Littlewood 1924 / Chandee-Soundararajan Thm 1.1:
 |ζ(1/2+it)| ≪ exp(((log 2)/2 + o(1)) log t / log log t) = t^{o(1)}, so it is o(t^ε) for every ε
 > 0. Source: V. Chandee, K. Soundararajan, 'Bounding |ζ(1/2+it)| on the Riemann hypothesis',
 Bull. LMS 43 (2011); arXiv:0908.2008, Theorem 1.1 (assume RH); intro: 'In 1924 Littlewood proved
@@ -103,11 +103,11 @@ https://leanprover-community.github.io/blog/posts/riemann-hypothesis/. Moved fro
 public theorem_wanted conjecture_holds : conjecture
 
 /--
-Resolved true: The registered proposition targets follow from the externally verified RH and
+Claimed to hold (unrefereed): The registered proposition targets follow from the reported, unrefereed RH and
 Dirichlet GRH together with the published implications cited in the resolution evidence. All 6
 proposition targets and 2 data targets, including the historical Optimization Problems bound
 rows. This records external mathematics; no external Lean proof was replayed or imported by this
-migration. This target holds: The verified RH and the cited Littlewood bound give the registered
+migration. This target is claimed to hold (unrefereed): The verified RH and the cited Littlewood bound give the registered
 growth exponent C62a = 0, including the compact remainder and negative ordinates. For the exact
 target conjecture_iff_C62a_eq_zero: Both sides hold. Source: V. Chandee, K. Soundararajan,
 'Bounding |ζ(1/2+it)| on the Riemann hypothesis', Bull. LMS 43 (2011); arXiv:0908.2008, Theorem
@@ -122,11 +122,11 @@ https://leanprover-community.github.io/blog/posts/riemann-hypothesis/. Moved fro
 public theorem_wanted conjecture_iff_C62a_eq_zero_holds : conjecture_iff_C62a_eq_zero
 
 /--
-Resolved true: The registered proposition targets follow from the externally verified RH and
+Claimed to hold (unrefereed): The registered proposition targets follow from the reported, unrefereed RH and
 Dirichlet GRH together with the published implications cited in the resolution evidence. All 6
 proposition targets and 2 data targets, including the historical Optimization Problems bound
 rows. This records external mathematics; no external Lean proof was replayed or imported by this
-migration. This target holds: The verified RH and the cited Littlewood bound give the registered
+migration. This target is claimed to hold (unrefereed): The verified RH and the cited Littlewood bound give the registered
 growth exponent C62a = 0, including the compact remainder and negative ordinates. For the exact
 target convexityUpperBound: C62a = 0 ≤ 1/4 (also unconditional). Source: V. Chandee, K.
 Soundararajan, 'Bounding |ζ(1/2+it)| on the Riemann hypothesis', Bull. LMS 43 (2011);
@@ -142,11 +142,11 @@ https://leanprover-community.github.io/blog/posts/riemann-hypothesis/. Moved fro
 public theorem_wanted convexityUpperBound_holds : convexityUpperBound
 
 /--
-Resolved true: The registered proposition targets follow from the externally verified RH and
+Claimed to hold (unrefereed): The registered proposition targets follow from the reported, unrefereed RH and
 Dirichlet GRH together with the published implications cited in the resolution evidence. All 6
 proposition targets and 2 data targets, including the historical Optimization Problems bound
 rows. This records external mathematics; no external Lean proof was replayed or imported by this
-migration. This target holds: The verified RH and the cited Littlewood bound give the registered
+migration. This target is claimed to hold (unrefereed): The verified RH and the cited Littlewood bound give the registered
 growth exponent C62a = 0, including the compact remainder and negative ordinates. For the exact
 target hardyLittlewoodUpperBound: 0 ≤ 1/6. Source: V. Chandee, K. Soundararajan, 'Bounding
 |ζ(1/2+it)| on the Riemann hypothesis', Bull. LMS 43 (2011); arXiv:0908.2008, Theorem 1.1
@@ -161,11 +161,11 @@ https://leanprover-community.github.io/blog/posts/riemann-hypothesis/. Moved fro
 public theorem_wanted hardyLittlewoodUpperBound_holds : hardyLittlewoodUpperBound
 
 /--
-Resolved true: The registered proposition targets follow from the externally verified RH and
+Claimed to hold (unrefereed): The registered proposition targets follow from the reported, unrefereed RH and
 Dirichlet GRH together with the published implications cited in the resolution evidence. All 6
 proposition targets and 2 data targets, including the historical Optimization Problems bound
 rows. This records external mathematics; no external Lean proof was replayed or imported by this
-migration. This target holds: The verified RH and the cited Littlewood bound give the registered
+migration. This target is claimed to hold (unrefereed): The verified RH and the cited Littlewood bound give the registered
 growth exponent C62a = 0, including the compact remainder and negative ordinates. For the exact
 target bourgainUpperBound: 0 ≤ 13/84. Source: V. Chandee, K. Soundararajan, 'Bounding
 |ζ(1/2+it)| on the Riemann hypothesis', Bull. LMS 43 (2011); arXiv:0908.2008, Theorem 1.1
@@ -180,11 +180,11 @@ https://leanprover-community.github.io/blog/posts/riemann-hypothesis/. Moved fro
 public theorem_wanted bourgainUpperBound_holds : bourgainUpperBound
 
 /--
-Resolved true: The registered proposition targets follow from the externally verified RH and
+Claimed to hold (unrefereed): The registered proposition targets follow from the reported, unrefereed RH and
 Dirichlet GRH together with the published implications cited in the resolution evidence. All 6
 proposition targets and 2 data targets, including the historical Optimization Problems bound
 rows. This records external mathematics; no external Lean proof was replayed or imported by this
-migration. This target holds: The verified RH and the cited Littlewood bound give the registered
+migration. This target is claimed to hold (unrefereed): The verified RH and the cited Littlewood bound give the registered
 growth exponent C62a = 0, including the compact remainder and negative ordinates. For the exact
 target zeroLowerBound: ENNReal is nonnegative. Source: V. Chandee, K. Soundararajan, 'Bounding
 |ζ(1/2+it)| on the Riemann hypothesis', Bull. LMS 43 (2011); arXiv:0908.2008, Theorem 1.1

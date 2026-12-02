@@ -37,11 +37,11 @@ def halfspaceConjecture : Prop :=
       inverseCheegerConstant μ ≤ ENNReal.ofReal C * inverseHalfspaceCheegerConstant μ
 
 /--
-Resolved true: Both registered isotropic targets hold by the Bizeul-Klartag-Lehec Poincare
+Claimed to hold (unrefereed): Both registered isotropic targets hold by the Bizeul-Klartag-Lehec Poincare
 bound, reverse Cheeger comparison, and the one-dimensional marginal estimate in Klartag-Lehec,
-arXiv:2406.01324. This records only the registered targets as externally resolved. Retained
+arXiv:2406.01324. This records only the registered targets as reported, unrefereed. Retained
 companion definitions are not promoted to proved or wanted assertions; no external proof was
-replayed or imported by this migration. This target holds: BKL Theorem 1.1: C_P(mu) <= C for all
+replayed or imported by this migration. This target is claimed to hold (unrefereed): BKL Theorem 1.1: C_P(mu) <= C for all
 isotropic log-concave mu. Klartag-Lehec lecture notes (arXiv:2406.01324, opened), Definition 8:
 psi_mu is the least C with min(mu A, 1 - mu A) <= C mu+(A) for every measurable A, where mu+(A)
 = liminf (mu(A_eps \ A))/eps and A_eps is the set of points at distance <= eps from A. That is
@@ -57,11 +57,11 @@ https://arxiv.org/abs/2406.01324. Moved from `OpenConjectures/Probability/KLSCon
 public theorem_wanted conjecture_holds : conjecture
 
 /--
-Resolved true: Both registered isotropic targets hold by the Bizeul-Klartag-Lehec Poincare
+Claimed to hold (unrefereed): Both registered isotropic targets hold by the Bizeul-Klartag-Lehec Poincare
 bound, reverse Cheeger comparison, and the one-dimensional marginal estimate in Klartag-Lehec,
-arXiv:2406.01324. This records only the registered targets as externally resolved. Retained
+arXiv:2406.01324. This records only the registered targets as reported, unrefereed. Retained
 companion definitions are not promoted to proved or wanted assertions; no external proof was
-replayed or imported by this migration. This target holds: Klartag-Lehec notes, Proposition 4
+replayed or imported by this migration. This target is claimed to hold (unrefereed): Klartag-Lehec notes, Proposition 4
 (opened): an isotropic log-concave density rho on R satisfies rho(x) <= C e^(-c|x|) <= C with
 universal C. For isotropic log-concave mu on R^n and a unit vector theta, the law of <theta, x>
 is log-concave (Prekopa-Leindler; the notes do the uniform convex-body case via Brunn-Minkowski

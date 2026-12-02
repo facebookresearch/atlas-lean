@@ -49,7 +49,7 @@ def conjecture : Prop :=
 -- Carried source audit `OWR-12182-002` (see the Moved/ record).
 
 /--
-Resolved true: Variance (thin-shell) conjecture follows from KLS via the Poincare inequality
+Claimed to hold (unrefereed): Variance (thin-shell) conjecture follows from KLS via the Poincare inequality
 applied to |x|^2. Derived consequence; standard implication. This records external mathematics;
 no external Lean proof was replayed or imported by this migration. Source: Pierre Bizeul, Boaz
 Klartag and Joseph Lehec, Presenting a proof of the Kannan-Lovasz-Simonovits conjecture (2026),

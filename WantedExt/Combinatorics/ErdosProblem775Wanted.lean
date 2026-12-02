@@ -31,7 +31,7 @@ namespace MathlibExt.Combinatorics.ErdosProblem775Wanted
 `FormalConjecturesForMathlib`; graph clique sizes reuse
 `SimpleGraph.maximalCliqueSizes`. The upstream negative answer is elaborated
 to a negation. Gao refuted the historical question; the registered conjunction
-of that refutation and the three established bounds holds. -/
+of that refutation and the three established bounds is claimed to hold. -/
 
 /-- A 3-uniform hypergraph: a set of 3-element finsets of vertices. -/
 structure ThreeUniformHypergraph (V : Type) where
@@ -65,7 +65,7 @@ def conjecture : Prop :=
     ((G.maximalCliqueSizes).ncard : ℝ) ≤ (n : ℝ) - Real.logb 2 (n : ℝ) + C)
 
 /--
-Resolved true: The registered proposition already includes the resolution of the historical
+Claimed to hold (unrefereed): The registered proposition already includes the resolution of the historical
 question; the status below describes this exact registered proposition, not the refuted
 historical claim. The registered conjunction states the negative answer to the historical
 question together with three established bounds; all four conjuncts hold. This records external

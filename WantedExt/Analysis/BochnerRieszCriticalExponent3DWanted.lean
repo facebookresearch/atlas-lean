@@ -127,10 +127,10 @@ def bestEstablishedRange : Prop :=
   (3 : ENNReal) ≤ C77 ∧ C77 ≤ 13 / 4
 
 /--
-Resolved true: Machine-checked strict-range Bochner-Riesz in every dimension implies the 3D
+Claimed to hold (unrefereed): Machine-checked strict-range Bochner-Riesz in every dimension implies the 3D
 conjecture and C77 = 3; the other rows are weaker bounds or the definitional lower bound. This
 records external mathematics; no external Lean proof was replayed or imported by this migration.
-This target holds: Registered target bochnerRieszConjecture: Target: R^3, all 1 <= p <=
+This target is claimed to hold (unrefereed): Registered target bochnerRieszConjecture: Target: R^3, all 1 <= p <=
 infinity, order > max(0, 3|1/p-1/2|-1/2): the multiplier (1-|xi|^2)_+^order has a bounded CLM
 extension on L^p(R^3) agreeing on Schwartz functions; C77 = inf of thresholds = 3. Lean
 bochner_riesz (n = 3) gives uniform L^p bounds on Schwartz f for every R > 0 and every p in [1,
@@ -156,10 +156,10 @@ Moved from `OpenConjectures/Analysis/BochnerRieszCriticalExponent3D`.
 public theorem_wanted bochnerRieszConjecture_holds : bochnerRieszConjecture
 
 /--
-Resolved true: Machine-checked strict-range Bochner-Riesz in every dimension implies the 3D
+Claimed to hold (unrefereed): Machine-checked strict-range Bochner-Riesz in every dimension implies the 3D
 conjecture and C77 = 3; the other rows are weaker bounds or the definitional lower bound. This
 records external mathematics; no external Lean proof was replayed or imported by this migration.
-This target holds: Registered target conjecturalValue: Target: R^3, all 1 <= p <= infinity,
+This target is claimed to hold (unrefereed): Registered target conjecturalValue: Target: R^3, all 1 <= p <= infinity,
 order > max(0, 3|1/p-1/2|-1/2): the multiplier (1-|xi|^2)_+^order has a bounded CLM extension on
 L^p(R^3) agreeing on Schwartz functions; C77 = inf of thresholds = 3. Lean bochner_riesz (n = 3)
 gives uniform L^p bounds on Schwartz f for every R > 0 and every p in [1, infinity] in exactly
@@ -185,10 +185,10 @@ Moved from `OpenConjectures/Analysis/BochnerRieszCriticalExponent3D`.
 public theorem_wanted conjecturalValue_holds : conjecturalValue
 
 /--
-Resolved true: Machine-checked strict-range Bochner-Riesz in every dimension implies the 3D
+Claimed to hold (unrefereed): Machine-checked strict-range Bochner-Riesz in every dimension implies the 3D
 conjecture and C77 = 3; the other rows are weaker bounds or the definitional lower bound. This
 records external mathematics; no external Lean proof was replayed or imported by this migration.
-This target holds: Registered target establishedLowerBound: Target: R^3, all 1 <= p <= infinity,
+This target is claimed to hold (unrefereed): Registered target establishedLowerBound: Target: R^3, all 1 <= p <= infinity,
 order > max(0, 3|1/p-1/2|-1/2): the multiplier (1-|xi|^2)_+^order has a bounded CLM extension on
 L^p(R^3) agreeing on Schwartz functions; C77 = inf of thresholds = 3. Lean bochner_riesz (n = 3)
 gives uniform L^p bounds on Schwartz f for every R > 0 and every p in [1, infinity] in exactly
@@ -214,10 +214,10 @@ Moved from `OpenConjectures/Analysis/BochnerRieszCriticalExponent3D`.
 public theorem_wanted establishedLowerBound_holds : establishedLowerBound
 
 /--
-Resolved true: Machine-checked strict-range Bochner-Riesz in every dimension implies the 3D
+Claimed to hold (unrefereed): Machine-checked strict-range Bochner-Riesz in every dimension implies the 3D
 conjecture and C77 = 3; the other rows are weaker bounds or the definitional lower bound. This
 records external mathematics; no external Lean proof was replayed or imported by this migration.
-This target holds: Registered target historicalUpperBoundFive: Target: R^3, all 1 <= p <=
+This target is claimed to hold (unrefereed): Registered target historicalUpperBoundFive: Target: R^3, all 1 <= p <=
 infinity, order > max(0, 3|1/p-1/2|-1/2): the multiplier (1-|xi|^2)_+^order has a bounded CLM
 extension on L^p(R^3) agreeing on Schwartz functions; C77 = inf of thresholds = 3. Lean
 bochner_riesz (n = 3) gives uniform L^p bounds on Schwartz f for every R > 0 and every p in [1,
@@ -243,10 +243,10 @@ Moved from `OpenConjectures/Analysis/BochnerRieszCriticalExponent3D`.
 public theorem_wanted historicalUpperBoundFive_holds : historicalUpperBoundFive
 
 /--
-Resolved true: Machine-checked strict-range Bochner-Riesz in every dimension implies the 3D
+Claimed to hold (unrefereed): Machine-checked strict-range Bochner-Riesz in every dimension implies the 3D
 conjecture and C77 = 3; the other rows are weaker bounds or the definitional lower bound. This
 records external mathematics; no external Lean proof was replayed or imported by this migration.
-This target holds: Registered target historicalUpperBoundTenThirds: Target: R^3, all 1 <= p <=
+This target is claimed to hold (unrefereed): Registered target historicalUpperBoundTenThirds: Target: R^3, all 1 <= p <=
 infinity, order > max(0, 3|1/p-1/2|-1/2): the multiplier (1-|xi|^2)_+^order has a bounded CLM
 extension on L^p(R^3) agreeing on Schwartz functions; C77 = inf of thresholds = 3. Lean
 bochner_riesz (n = 3) gives uniform L^p bounds on Schwartz f for every R > 0 and every p in [1,
@@ -272,10 +272,10 @@ Moved from `OpenConjectures/Analysis/BochnerRieszCriticalExponent3D`.
 public theorem_wanted historicalUpperBoundTenThirds_holds : historicalUpperBoundTenThirds
 
 /--
-Resolved true: Machine-checked strict-range Bochner-Riesz in every dimension implies the 3D
+Claimed to hold (unrefereed): Machine-checked strict-range Bochner-Riesz in every dimension implies the 3D
 conjecture and C77 = 3; the other rows are weaker bounds or the definitional lower bound. This
 records external mathematics; no external Lean proof was replayed or imported by this migration.
-This target holds: Registered target currentUpperBoundThirteenFourths: Target: R^3, all 1 <= p
+This target is claimed to hold (unrefereed): Registered target currentUpperBoundThirteenFourths: Target: R^3, all 1 <= p
 <= infinity, order > max(0, 3|1/p-1/2|-1/2): the multiplier (1-|xi|^2)_+^order has a bounded CLM
 extension on L^p(R^3) agreeing on Schwartz functions; C77 = inf of thresholds = 3. Lean
 bochner_riesz (n = 3) gives uniform L^p bounds on Schwartz f for every R > 0 and every p in [1,
@@ -301,10 +301,10 @@ Moved from `OpenConjectures/Analysis/BochnerRieszCriticalExponent3D`.
 public theorem_wanted currentUpperBoundThirteenFourths_holds : currentUpperBoundThirteenFourths
 
 /--
-Resolved true: Machine-checked strict-range Bochner-Riesz in every dimension implies the 3D
+Claimed to hold (unrefereed): Machine-checked strict-range Bochner-Riesz in every dimension implies the 3D
 conjecture and C77 = 3; the other rows are weaker bounds or the definitional lower bound. This
 records external mathematics; no external Lean proof was replayed or imported by this migration.
-This target holds: Registered target bestEstablishedRange: Target: R^3, all 1 <= p <= infinity,
+This target is claimed to hold (unrefereed): Registered target bestEstablishedRange: Target: R^3, all 1 <= p <= infinity,
 order > max(0, 3|1/p-1/2|-1/2): the multiplier (1-|xi|^2)_+^order has a bounded CLM extension on
 L^p(R^3) agreeing on Schwartz functions; C77 = inf of thresholds = 3. Lean bochner_riesz (n = 3)
 gives uniform L^p bounds on Schwartz f for every R > 0 and every p in [1, infinity] in exactly

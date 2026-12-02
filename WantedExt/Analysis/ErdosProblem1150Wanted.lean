@@ -51,12 +51,12 @@ def conjecture : Prop :=
       ⨆ z : Metric.sphere (0 : ℂ) 1, ‖P.eval (z : ℂ)‖ > (1 + c) * Real.sqrt n
 
 /--
-Resolved false: Target: exists c>0, eventually every degree-n +-1 polynomial has sup > (1+c)
+Claimed not to hold (unrefereed): Target: exists c>0, eventually every degree-n +-1 polynomial has sup > (1+c)
 sqrt n on the circle. Lean gives, for N=n+1 coefficients, a polynomial with natDegree n and sup
 <= (1+eta) sqrt(n+1) < (1+c) sqrt n for small eta and large n. Replayed
 AsymptoticallyMinimalLittlewood gives, for every c>0 and large n, a degree-n +-1 polynomial with
 sup <= (1+eta) sqrt(n+1) < (1+c) sqrt n, negating the target. This records only the registered
-targets as externally resolved. Retained companion definitions are not promoted to proved or
+targets as reported, unrefereed. Retained companion definitions are not promoted to proved or
 wanted assertions; no external proof was replayed or imported by this migration. Source: OpenAI,
 "Asymptotically minimal maxima of real Littlewood polynomials" (Sep 23 2026); see also
 "Ultraflat real Littlewood polynomials" (Oct 5 2026),
