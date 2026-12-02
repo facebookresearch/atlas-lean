@@ -18,6 +18,7 @@ import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Data.Fin.Tuple.Basic
 import Mathlib.Data.List.GetD
 import Mathlib.RingTheory.PowerSeries.Basic
+import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
 import Mathlib.Tactic.LinearCombination
 
 set_option autoImplicit false
@@ -29,13 +30,19 @@ The denominator identity for the Fibonacci step generating functions writes each
 consecutive difference as a monomial times the product of the pair. Multiplying these
 identities over the pairs expresses the product of the differences as a monomial times
 the product of all `2 * l` consecutive generating functions. Comparing coefficients,
-identified with the composition sums `compProdSum`, gives the even convolution identity.
+identified with the composition sums `compProdSum`, gives the even convolution identity for
+`l, m ≥ 1` and `n ≥ l * (m + l - 1)`. The four-fold specialization of orders 2, 3, 4 and 5
+has an explicit linear expression in the four sequences for `n ≥ 5`.
 
-Statements from Robert Frontczak and Karol Gryszka,
-"General Convolution Sums Involving Fibonacci `m`-Step
-Numbers", *Journal of Integer Sequences* 27 (2024),
-Article 24.8.8
-(<https://cs.uwaterloo.ca/journals/JIS/VOL27/Gryszka/gryszka12.tex>).
+## References
+
+Robert Frontczak and Karol Gryszka, "General Convolution Sums Involving Fibonacci $m$-Step
+Numbers", *Journal of Integer Sequences* 27 (2024), Article 24.8.8, pp. 1–29. The even
+convolution is Theorem 35, equation (38) (p. 21); the four-fold convolution is Theorem 32
+(p. 20). The four-fold identity is proved here by clearing the four generating-function
+denominators (§1, p. 2) and comparing coefficients; the source derives it from Theorem 31,
+equation (36), with $m = 2$.
+<https://cs.uwaterloo.ca/journals/JIS/VOL27/Gryszka/gryszka12.pdf#page=20>.
 -/
 
 @[expose] public section
@@ -258,7 +265,10 @@ private lemma prod_diff_eq (l m : ℕ) :
     rw [hLHS, hRHS, ih, diff_single, shift_succ, pow_add]
     ring
 
-private lemma coeff_compProdSum_fibStep (r : ℕ) (s : Fin r → ℕ) (t : ℕ) :
+/-- **Composition-product sums as generating-function coefficients.** The sum over compositions
+of `t` of the product of Fibonacci step numbers of orders `s` is the degree-`t` coefficient of
+the product of their generating functions. -/
+lemma cast_compProdSum_fibStep {r : ℕ} (s : Fin r → ℕ) (t : ℕ) :
     ((compProdSum (fun j k => fibStep (s j) k) t : ℤ) : ℚ) =
       coeff t (∏ j : Fin r, fibStepGF (s j)) := by
   have h := coeff_prod_mk_aux r (fun j k => ((fibStep (s j) k : ℤ) : ℚ)) t t le_rfl
@@ -308,8 +318,75 @@ theorem compProdSum_even (l m n : ℕ) (hl : 1 ≤ l)
         fibStep (m + 2 * j.val + 1) k - fibStep (m + 2 * j.val) k) n
     := by
   apply Int.cast_injective (α := ℚ)
-  rw [coeff_compProdSum_fibStep, coeff_compProdSum_diff, prod_diff_eq]
+  rw [cast_compProdSum_fibStep, coeff_compProdSum_diff, prod_diff_eq]
   obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_le' hn
   rw [Nat.add_sub_cancel, PowerSeries.coeff_X_pow_mul]
+
+-- Clear the four denominators, then compare the resulting polynomials in `X`.
+private lemma fibStepGF_four :
+    2 * (X ^ 9 * (fibStepGF 2 * fibStepGF 3 * fibStepGF 4 * fibStepGF 5)) =
+      fibStepGF 5 - X * fibStepGF 5 + X ^ 2 * fibStepGF 5 +
+        X * fibStepGF 3 + X ^ 3 * fibStepGF 3 - X ^ 4 * fibStepGF 2 -
+        2 * (X * fibStepGF 4) - 2 * (X ^ 3 * fibStepGF 4) - X + X ^ 2 - X ^ 3 := by
+  let D (m : ℕ) : PowerSeries ℚ := 1 - ∑ j ∈ Finset.Icc 1 m, X ^ j
+  have hD (m : ℕ) : D m * fibStepGF m = X := one_sub_sum_X_pow_mul_fibStepGF m
+  have hD₀ (m : ℕ) : D m ≠ 0 := by
+    intro hm
+    exact (X_ne_zero (R := ℚ)) (by simpa [hm] using (hD m).symm)
+  apply mul_left_cancel₀ (mul_ne_zero (mul_ne_zero (mul_ne_zero (hD₀ 2) (hD₀ 3)) (hD₀ 4)) (hD₀ 5))
+  calc
+    _ = 2 * X ^ 9 * ((D 2 * fibStepGF 2) * (D 3 * fibStepGF 3) *
+        (D 4 * fibStepGF 4) * (D 5 * fibStepGF 5)) := by ring
+    _ = (1 - X + X ^ 2) * D 2 * D 3 * D 4 * (D 5 * fibStepGF 5) +
+        (X + X ^ 3) * D 2 * D 4 * D 5 * (D 3 * fibStepGF 3) -
+        X ^ 4 * D 3 * D 4 * D 5 * (D 2 * fibStepGF 2) -
+        2 * (X + X ^ 3) * D 2 * D 3 * D 5 * (D 4 * fibStepGF 4) +
+        (-X + X ^ 2 - X ^ 3) * D 2 * D 3 * D 4 * D 5 := by
+      simp only [hD]
+      norm_num [D, Finset.sum_Icc_succ_top]
+      ring
+    _ = _ := by ring
+
+/-- **Four-fold convolution of the Fibonacci, tribonacci, tetranacci and pentanacci numbers.**
+Write $F_n$, $T_n$, $Q_n$ and $P_n$ for the Fibonacci $m$-step numbers $F^{(m)}_n$ with
+$m = 2, 3, 4, 5$ respectively. For every integer $n \ge 5$,
+$2 \sum F_{k_1} T_{k_2} Q_{k_3} P_{k_4} = P_{n+4} - P_{n+3} + P_{n+2} + T_{n+3} + T_{n+1} -
+F_n - 2Q_{n+3} - 2Q_{n+1}$, where the sum runs over all $4$-tuples $(k_1, k_2, k_3, k_4)$ of
+nonnegative integers with $k_1 + k_2 + k_3 + k_4 = n - 5$.
+
+The source prints this identity with a factor $1/2$; it is stated here multiplied by $2$.
+
+Source: Robert Frontczak and Karol Gryszka, "General
+Convolution Sums Involving Fibonacci `m`-Step Numbers",
+Theorem 32. -/
+theorem two_mul_compProdSum_four (n : ℕ) (hn : 5 ≤ n) :
+    2 * compProdSum (fun i k => ![fibStep 2, fibStep 3,
+        fibStep 4, fibStep 5] i k) (n - 5) =
+      fibStep 5 (n + 4) - fibStep 5 (n + 3) + fibStep 5 (n + 2) +
+        fibStep 3 (n + 3) + fibStep 3 (n + 1) - fibStep 2 n -
+        2 * fibStep 4 (n + 3) - 2 * fibStep 4 (n + 1) := by
+  have hn₉ : 9 ≤ n + 4 := by omega
+  have h := congrArg (coeff (n + 4) (R := ℚ)) fibStepGF_four
+  simp only [map_add, map_sub, coeff_ofNat_mul] at h
+  rw [coeff_X_pow_mul', ite_eq_left hn₉] at h
+  have hc₀ (m : ℕ) := coeff_X_pow_mul_fibStepGF m 0 (n + 4)
+  have hc₁ (m : ℕ) := coeff_X_pow_mul_fibStepGF m 1 (n + 4)
+  simp only [pow_zero, one_mul, Nat.sub_zero] at hc₀
+  simp only [pow_one] at hc₁
+  simp only [hc₀, hc₁, coeff_X_pow_mul_fibStepGF, coeff_X, coeff_X_pow,
+    ite_eq_right (show n + 4 ≠ 1 by omega), ite_eq_right (show n + 4 ≠ 2 by omega),
+    ite_eq_right (show n + 4 ≠ 3 by omega), sub_zero, add_zero] at h
+  rw [show n + 4 - 9 = n - 5 by omega, show n + 4 - 1 = n + 3 by omega,
+    show n + 4 - 2 = n + 2 by omega, show n + 4 - 3 = n + 1 by omega,
+    Nat.add_sub_cancel] at h
+  have hs : (fun i k => ![fibStep 2, fibStep 3, fibStep 4, fibStep 5] i k) =
+      (fun (i : Fin 4) k => fibStep (![2, 3, 4, 5] i) k) := by
+    funext i k
+    fin_cases i <;> rfl
+  rw [hs]
+  apply Int.cast_injective (α := ℚ)
+  push_cast
+  rw [cast_compProdSum_fibStep, Fin.prod_univ_four]
+  exact h
 
 end MathlibExt.Combinatorics.Enumerative.FibStepConvolutionWanted
