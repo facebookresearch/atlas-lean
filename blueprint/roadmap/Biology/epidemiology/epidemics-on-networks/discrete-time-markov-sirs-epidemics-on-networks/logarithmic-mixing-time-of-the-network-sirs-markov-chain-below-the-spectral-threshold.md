@@ -1,12 +1,12 @@
 # Logarithmic mixing time of the network SIRS Markov chain below the spectral threshold
 
-**Exact chain.** Let $G$ be a connected graph on $n$ nodes with adjacency matrix $A$, largest eigenvalue $\lambda_{\max}(A)$ and neighbourhoods $N_i$. Each node is in state $\xi_i(t) \in \{0, 1, 2\}$ (susceptible, infected, recovered). Given the current configuration $X$, nodes update independently, and with $m_i = |\{j \in N_i : X_j = 1\}|$ the number of infected neighbours:
+**Exact chain.** Let $G$ be a connected graph on $n$ nodes with adjacency matrix $A$, largest eigenvalue $\lambda_{\max}(A)$ and neighbourhoods $N_i$. Each node is in state $\xi_i(t) \in \{0, 1, 2\}$ (susceptible, infected, recovered). Fix probabilities $\beta \in [0,1]$, $\delta \in (0,1]$, $\gamma \in (0,1]$. Given the current configuration $X$, nodes update independently, and with $m_i = |\{j \in N_i : X_j = 1\}|$ the number of infected neighbours:
 
 - a susceptible node becomes infected with probability $1 - (1-\beta)^{m_i}$ and otherwise stays susceptible;
 - an infected node recovers with probability $\delta$ and otherwise stays infected;
 - a recovered node returns to susceptible with probability $\gamma$ and otherwise stays recovered.
 
-This defines a Markov chain on $\{0,1,2\}^n$ whose unique absorbing state is the all-susceptible configuration.
+This defines a Markov chain on $\{0,1,2\}^n$ whose unique absorbing state (since $\delta, \gamma > 0$) is the all-susceptible configuration. With $\gamma = 0$, every configuration with no infected node would be absorbing.
 
 **Approximations.** The mean-field map on $(P_{R,i}, P_{I,i})_{i=1}^n$ is
 
@@ -25,7 +25,7 @@ $$
 2. If $\beta\lambda_{\max}(A)/\delta < 1$, the mixing time of the exact Markov chain is $O(\log n)$: the epidemic dies out quickly.
 3. If $\beta\lambda_{\max}(A)/\delta > 1$, the nonlinear map has a unique nontrivial fixed point (the endemic state).
 
-**Direct immunization.** Allow a susceptible node to become recovered (vaccinated) with probability $\theta$ per step.
+**Direct immunization.** Allow a susceptible node to become recovered (vaccinated) with probability $\theta \in [0,1]$ per step, where $\gamma\theta \ne 1$ (if $\gamma = \theta = 1$, disease-free nodes alternate between susceptible and recovered and the chain does not converge, as the source notes).
 - *Infection-dominant model* (a node that is both infected and vaccinated becomes infected): the disease-free fixed point of the mean-field map is locally stable if $\frac{\gamma}{\gamma+\theta}\frac{\beta}{\delta}\lambda_{\max}(A) < 1$ and globally stable if $\frac{\beta}{\delta}\lambda_{\max}(A) < 1$, and the chain mixes in $O(\log n)$ steps under the latter condition.
 - *Vaccination-dominant model* (vaccination wins): local stability holds if $(1-\theta)\frac{\gamma}{\gamma+\theta}\frac{\beta}{\delta}\lambda_{\max}(A) < 1$, global stability if $(1-\theta)\frac{\beta}{\delta}\lambda_{\max}(A) < 1$, and the chain mixes in $O(\log n)$ steps under $(1-\theta)\frac{\beta\lambda_{\max}(A)}{\delta} < 1$.
 
