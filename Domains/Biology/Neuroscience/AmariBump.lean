@@ -66,6 +66,13 @@ structure IsKernel (w : ℝ → ℝ) : Prop where
 
 end
 
+end WantedExt.Biology.Neuroscience.AmariBumpWanted
+
+namespace Domains.Biology.Neuroscience.AmariBump
+
+open MeasureTheory Set
+open WantedExt.Biology.Neuroscience.AmariBumpWanted
+
 /-- **Primitive of the zero kernel.** There is no integrated coupling at any width. -/
 @[simp] public theorem kernelPrimitive_zero_kernel (a : ℝ) :
     kernelPrimitive (fun _ ↦ 0) a = 0 := by
@@ -174,4 +181,4 @@ public theorem hasDerivAt_width {w : ℝ → ℝ} (hw : IsKernel w) (h s : ℝ)
   simp only [div_neg]
   ring
 
-end WantedExt.Biology.Neuroscience.AmariBumpWanted
+end Domains.Biology.Neuroscience.AmariBump
