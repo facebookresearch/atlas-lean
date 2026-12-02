@@ -106,22 +106,6 @@ def boundedPresheafCocone (D : ScalarExtension p k B pi n) :
         intro L
         rfl }
 
-/-- The bounded inclusions exhibit the full lattice presheaf as their colimit. On each perfect
-algebra every lattice has a bound, and its representatives at any two bounds agree at their
-maximum. This is the presheaf exhaustion, without any representability assumption. -/
-def boundedLatticeUnion (D : ScalarExtension p k B pi n) : IsColimit (boundedPresheafCocone D) := by
-  apply evaluationJointlyReflectsColimits
-  intro R
-  apply Types.FilteredColimit.isColimitOf
-  · intro L
-    obtain ⟨N, hN⟩ := L.down.bounded
-    exact ⟨N, ULift.up ⟨L.down, hN⟩, rfl⟩
-  · intro N M x y h
-    refine ⟨max N M, homOfLE (Nat.le_max_left N M), homOfLE (Nat.le_max_right N M), ?_⟩
-    apply ULift.ext
-    apply Subtype.ext
-    exact congrArg ULift.down h
-
 /-- Its actual fpqc sheaf cocone, using the same sheafification functor. -/
 def boundedSheafCocone (D : ScalarExtension p k B pi n) :=
   (sheafification p k).mapCocone (boundedPresheafCocone D)
@@ -168,3 +152,27 @@ structure IndRealization (S : IndLatticeStages p k B pi n D) where
         (boundedSheafCocone D).ι.app N
 
 end MathlibExt.AlgebraicGeometry.RelativeWittIndRealizations
+
+namespace WantedExt.AlgebraicGeometry.RelativeWittNativeGeometry
+
+open CategoryTheory CategoryTheory.Limits
+open MathlibExt.AlgebraicGeometry.RelativeWittLatticeModels
+open MathlibExt.AlgebraicGeometry.RelativeWittIndRealizations
+
+/-- The original bounded inclusions exhaust the actual full lattice presheaf. -/
+def boundedLatticeUnion (p : ℕ) [Fact p.Prime] (k : Type) [Field k]
+    (B : Type) [CommRing B] [Algebra (WittVector p k) B] (pi : B) (n : ℕ)
+    (D : ScalarExtension p k B pi n) : IsColimit (boundedPresheafCocone D) := by
+  apply evaluationJointlyReflectsColimits
+  intro R
+  apply Types.FilteredColimit.isColimitOf
+  · intro L
+    obtain ⟨N, hN⟩ := L.down.bounded
+    exact ⟨N, ULift.up ⟨L.down, hN⟩, rfl⟩
+  · intro N M x y h
+    refine ⟨max N M, homOfLE (Nat.le_max_left N M), homOfLE (Nat.le_max_right N M), ?_⟩
+    apply ULift.ext
+    apply Subtype.ext
+    exact congrArg ULift.down h
+
+end WantedExt.AlgebraicGeometry.RelativeWittNativeGeometry

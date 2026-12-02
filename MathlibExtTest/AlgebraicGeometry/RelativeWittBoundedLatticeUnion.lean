@@ -21,17 +21,18 @@ open MathlibExt.AlgebraicGeometry.RelativeWittLoopTests
 open MathlibExt.AlgebraicGeometry.RelativeWittLatticeModels
 open MathlibExt.AlgebraicGeometry.RelativeWittIndRealizations
 open MathlibExt.LinearAlgebra.LocalizedLattices (IsBoundedBy)
+open WantedExt.AlgebraicGeometry.RelativeWittNativeGeometry (boundedLatticeUnion)
 
-variable {p : ℕ} [Fact p.Prime] {k : Type} [CommRing k] {B : Type} [CommRing B]
+variable {p : ℕ} [Fact p.Prime] {k : Type} [Field k] {B : Type} [CommRing B]
   [Algebra (WittVector p k) B] {pi : B} {n : ℕ} (D : ScalarExtension p k B pi n)
   (s : Cocone (boundedDiagram D))
 
 private theorem desc_at_bound (R : PerfectAlgebra p k) (L : Lattice p k B pi R n)
     {N : ℕ} (hN : IsBoundedBy _ _ _ L N) :
-    ((boundedLatticeUnion D).desc s).app R (ULift.up L) =
+    ((boundedLatticeUnion p k B pi n D).desc s).app R (ULift.up L) =
       (s.ι.app N).app R (ULift.up ⟨L, hN⟩) :=
   congrArg (fun u : (D.boundedFunctor N).obj R ⟶ s.pt.obj R ↦ u (ULift.up ⟨L, hN⟩))
-    (NatTrans.congr_app ((boundedLatticeUnion D).fac s N) R)
+    (NatTrans.congr_app ((boundedLatticeUnion p k B pi n D).fac s N) R)
 
 example {R S : PerfectAlgebra p k} (f : R ⟶ S) (L : Lattice p k B pi R n)
     {N M : ℕ} (hN : IsBoundedBy _ _ _ L N) (hM : IsBoundedBy _ _ _ (D.map f L) M) :
@@ -39,13 +40,13 @@ example {R S : PerfectAlgebra p k} (f : R ⟶ S) (L : Lattice p k B pi R n)
       (s.ι.app M).app S (ULift.up ⟨D.map f L, hM⟩) := by
   rw [← desc_at_bound D s R L hN, ← desc_at_bound D s S (D.map f L) hM]
   exact congrArg (fun u : D.functor.obj R ⟶ s.pt.obj S ↦ u (ULift.up L))
-    (((boundedLatticeUnion D).desc s).naturality f).symm
+    (((boundedLatticeUnion p k B pi n D).desc s).naturality f).symm
 
 example (g : D.functor ⟶ s.pt)
     (hg : ∀ (N : ℕ) (R : PerfectAlgebra p k) (L : BoundedLattice p k B pi R n N),
       g.app R (ULift.up L.val) = (s.ι.app N).app R (ULift.up L)) :
-    g = (boundedLatticeUnion D).desc s := by
-  apply (boundedLatticeUnion D).uniq
+    g = (boundedLatticeUnion p k B pi n D).desc s := by
+  apply (boundedLatticeUnion p k B pi n D).uniq
   intro N
   apply NatTrans.ext
   funext R
