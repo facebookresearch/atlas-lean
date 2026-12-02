@@ -3,6 +3,7 @@
 `main` since the last batch (docs/BLUEPRINT.md, Graph-sync batches).
 
     python3 scripts/graph_batch.py make [--base REV] [--bodies FILE] [--body FILE]
+        [--release AF@PR:STATING=DECL[,DECL...]]...
     python3 scripts/graph_batch.py verify REV [--bodies FILE] [--body FILE]
     python3 scripts/graph_batch.py base [REV]
 
@@ -21,17 +22,35 @@ site's check would find it, which the page did not have on main, and warns of a 
 a space, which the site shows as typed (see math_issues); it then checks the commit it made as verify does. --body
 writes a description for the pull request.
 
-verify checks that a commit is such a batch, made on main's first-parent history, starting no later than where the
-last batch before it ended, and exactly what make writes: its taxonomy is main's with the placement plan applied, byte
-for byte, and the scoped check (`sync_wiki.py declarations --check`) finds its wiki in step, with changes that are
-exactly what the sync writes once the planned pages of the link plan are linked, fresh article ids aside. Run it from
-an up-to-date checkout of `main`: it runs the sync of the commit the batch was made on, which must be one of main's own
-states; from a newer main, it also checks that the batch still merges into it cleanly and that the scoped check finds
-nothing the merge breaks. Like make, it refuses a batch with a page that holds a math delimiter that does not pair,
-which the page did not have on the commit the batch was made on, and warns of a math span there that opens or closes on
-a space (math_issues). It then prints the description it recomputes, every list in full, which the batch's reviewer
-reads instead of the pull request's (--body writes it as make does, its longest lists in short form when it would pass
-BODY_LIMIT).
+--release, which make takes more than once, gives pages to some of the declarations the batch withholds for a planned
+page it leaves for an editor, which the editor's split of the page needs first: AF is the page's article id, PR the
+number of the open pull request that narrows the page and links it to the declaration that states it, STATING that
+declaration, which stays withheld, and each DECL a declaration the batch then gives a page all the same, while the page
+stays planned (see release_plan). make refuses a declaration that the batch does not withhold for the page; a STATING
+that the release would give a page, that the batch does not withhold for the page, or that another release names too
+or gives a page, as a declaration has one page; a page that the batch does not leave for an editor or whose row at the
+base is no planned page's; a page released twice; a declaration that another page left for an editor withholds without
+releasing it; and a pull request that has merged already. A page created after the base, which has no row there, is
+released when the batch leaves it for an editor, unless a file under blueprint/links holds its article id at the base,
+which make refuses. The batch commit
+records each release in a `Graph-sync-release:` trailer, which verify reads. Every split pull request is refreshed after
+the batch merges, with main merged in, and re-approved at its new head; make and verify say whose refresh conflicts in
+the links file, as the batch changes a line beside the page's row (see split_conflicts).
+
+verify checks that a commit is such a batch, made on main's first-parent history, starting no later than where the last
+batch before it ended, and exactly what make writes: its taxonomy is main's with the placement plan applied, byte for
+byte, and the scoped check (`sync_wiki.py declarations --check`) finds its wiki in step, with changes that are exactly
+what the sync writes once the planned pages of the link plan are linked, giving pages to what its `Graph-sync-release:`
+trailers release, fresh article ids aside. Run it from an up-to-date checkout of `main`: it runs the sync of the commit
+the batch was made on, which must be one of main's own states; from a newer main, it also checks that the batch still
+merges into it cleanly and that the scoped check finds nothing the merge breaks. Like make, it refuses a batch with a
+page that holds a math delimiter that does not pair, which the page did not have on the commit the batch was made on,
+and warns of a math span there that opens or closes on a space (math_issues). It then prints the description it
+recomputes, every list in full, which the batch's reviewer reads instead of the pull request's (--body writes it as make
+does, its longest lists in short form when it would pass BODY_LIMIT, and, past it still, with the planned pages that an
+earlier merged batch left for an editor the same way counted under that batch, see earlier_left, and, past it even so,
+with every planned page left for an editor given by its article id and the pull requests that name it, on a line for
+each kind of reason).
 
 base prints the last batch on REV (`HEAD` by default) and the commit the next batch starts from.
 
@@ -76,6 +95,11 @@ TAXONOMY_PATH = "scripts/taxonomy.json"
 BASE_TRAILER = "Graph-sync-base"
 THROUGH_TRAILER = "Graph-sync-through"
 TRAILER = re.compile(rf"({BASE_TRAILER}|{THROUGH_TRAILER}): ([0-9a-f]{{40}})")
+RELEASE_TRAILER = "Graph-sync-release"
+# A release, as --release and the `Graph-sync-release:` trailer write it: a planned page's article id, the number of the
+# pull request that narrows the page and links it, the declaration it links the page to (STATING), and the declarations
+# the batch withholds for it that it gives pages all the same, Lean names with no comma or space (Release).
+RELEASE = re.compile(r"(af_[0-9a-f]{24})@([1-9][0-9]{0,8}):([^\s,=:]+)=([^\s,]+(?:,[^\s,]+)*)")
 # The first line of a batch commit's message, followed by the first 12 digits of the commit it was made on.
 SUBJECT = "Sync the graph with the Lean merged up to "
 REPOSITORY = "facebookresearch/atlas-lean"
@@ -108,9 +132,10 @@ PLACEMENT_START = re.compile(r'  "(?:[^"\\]|\\.)*": ')
 # A module of the five libraries, as scripts/taxonomy.json keys it: a path of Lean identifiers, without `.lean`.
 MODULE = re.compile(r"[A-Za-z0-9_]+(?:/[A-Za-z0-9_]+)+")
 TITLE_LIMIT = 160
-# The most characters a batch's description holds, its longest lists in short form beyond it (describe): GitHub
-# takes at most 65,536 in a pull request's, and whoever opens the pull request may add a paragraph.
-BODY_LIMIT = 60000
+# The most UTF-8 bytes a batch's description holds, its longest lists in short form beyond it (describe): GitHub takes
+# at most 65,536 characters in a pull request's body, and the tools that open the batch's pull request may count bytes
+# and take fewer; 58,000 bytes keeps a margin for both and for the merges between make and the pull request.
+BODY_LIMIT = 58000
 # A math span that opens or closes on a space, such as `$G = $`, which Arithmatex does not take as math (no space just
 # inside either `$`, its rule), so the site shows both signs, and which the site's check may let pass, as it looks for
 # TeX beside a `$`. A `$` right before a digit is a price's, as in "$5, or $6".
@@ -279,6 +304,32 @@ def merged_pull_requests(base: str, head: str) -> list[tuple[int, str]]:
         if match := MERGE.match(subject):
             found.append((int(match.group(1)), commit))
     return found
+
+
+@functools.cache
+def merged_numbers(head: str) -> frozenset[int]:
+    """The numbers of the pull requests the merge queue merged into *head*'s first-parent history."""
+    subjects = git("log", "--first-parent", "--merges", "--format=%s", head).decode("utf-8", "replace").splitlines()
+    return frozenset(int(match.group(1)) for subject in subjects if (match := MERGE.match(subject)))
+
+
+@functools.cache
+def merged_batches(head: str) -> tuple[tuple[int, str, str, str], ...]:
+    """The batches merged into *head*'s first-parent history, oldest first, each as the number of the pull request that
+    merged it, its commit, its base and the commit it brought the graph up to: the heads of merged pull requests that
+    are batches (batch_of), as last_batch finds the newest."""
+    merges = {}
+    lines = git("log", "--first-parent", "--merges", "--format=%P%x09%s", head).decode("utf-8", "replace").splitlines()
+    for line in lines:
+        parents, _, subject = line.partition("\t")
+        if len(parts := parents.split()) > 1 and (match := MERGE.match(subject)):
+            merges[parts[1]] = int(match.group(1))
+    found = []
+    listing = git("log", "--topo-order", "--format=%H", "--fixed-strings", f"--grep={THROUGH_TRAILER}: ", head)
+    for commit in listing.decode().split():
+        if commit in merges and (trail := batch_of(commit, head)):
+            found.append((merges[commit], commit, *trail))
+    return tuple(reversed(found))
 
 
 class Body(str):
@@ -502,8 +553,11 @@ def subject_of(module: str, taxonomy: dict) -> str | None:
     return subject if subject in taxonomy["subjects"] else None
 
 
+@functools.lru_cache(maxsize=2)
 def lean_index(commit: str):
-    """Autoform's index of the Lean sources of *commit*, read from git, as the scoped sync reads a base."""
+    """Autoform's index of the Lean sources of *commit*, read from git, as the scoped sync reads a base. The last two
+    are kept, by commit, so that an earlier batch recomputed from the same base (earlier_left) reads it once; callers
+    only read an index."""
     from autoform_cli.lean import index_project
 
     with tempfile.TemporaryDirectory(prefix="atlas-batch-") as folder:
@@ -791,6 +845,76 @@ def edit_placements(text: str, added: dict[str, dict[str, str]], dropped: list[s
     return edited
 
 
+@dataclass(frozen=True)
+class Release:
+    """A planned page that a batch leaves for an editor and that waits for the pages of some of the declarations the
+    batch withholds for it (--release): its article id, the open pull request that narrows the page and links it to the
+    declaration that states it, that declaration, which stays withheld, and those declarations, which the batch gives
+    pages all the same (release_plan)."""
+    article: str
+    number: int
+    stating: str
+    names: tuple[str, ...]
+
+
+def parse_release(value: str) -> Release:
+    """The release that *value* writes, as --release and the `Graph-sync-release:` trailer write it; ValueError when it
+    writes none, names a declaration twice, or releases the declaration it names as the one that states the page."""
+    match = RELEASE.fullmatch(value.strip())
+    if match is None:
+        raise ValueError(f"`{value.strip()}` is not a release: write `af_<24 hexadecimal digits>@<pull request>:"
+                         "<the declaration that states the page>=<declaration>[,<declaration>...]`")
+    stating, names = match.group(3), tuple(match.group(4).split(","))
+    if len(set(names)) != len(names):
+        raise ValueError(f"`{value.strip()}` names a declaration twice")
+    if stating in names:
+        raise ValueError(f"`{value.strip()}` releases `{stating}`, the declaration it names as the one that states the "
+                         "page: that one stays withheld, for the split pull request to link the page to")
+    return Release(match.group(1), int(match.group(2)), stating, names)
+
+
+def release_argument(value: str) -> Release:
+    """parse_release, for --release: argparse shows the message of what it raises."""
+    try:
+        return parse_release(value)
+    except ValueError as error:
+        raise argparse.ArgumentTypeError(str(error)) from None
+
+
+def release_trailers(message: str) -> list[Release]:
+    """The releases that the `Graph-sync-release:` trailers of a commit message write, in order; BatchError for one
+    that writes none."""
+    found = []
+    for line in message.splitlines():
+        key, colon, value = line.strip().partition(":")
+        if colon and key == RELEASE_TRAILER:
+            try:
+                found.append(parse_release(value))
+            except ValueError as error:
+                raise BatchError(f"the batch's {RELEASE_TRAILER} trailer cannot be read: {error}") from None
+    return found
+
+
+@dataclass(frozen=True)
+class Released:
+    """A release a batch applies (release_plan): the planned page's article id and path from the roadmap, the pull
+    request that narrows the page and links it, the declaration it links the page to, the declarations the batch gives
+    pages all the same, those still withheld for the page, that one among them, and whether the page was created after
+    the batch's base, which has no row for it."""
+    article: str
+    page: str
+    number: int
+    stating: str
+    names: tuple[str, ...]
+    kept: tuple[str, ...]
+    created: bool = False
+
+    @property
+    def value(self) -> str:
+        """The release as the `Graph-sync-release:` trailer writes it."""
+        return f"{self.article}@{self.number}:{self.stating}={','.join(self.names)}"
+
+
 @dataclass
 class Link:
     """A planned page a batch links: its article id and its path from the roadmap; the declaration it links, and the
@@ -820,6 +944,16 @@ class LinkPlan:
     linked: dict[str, list[int]] = field(default_factory=dict)
     # The descriptions whose `Graph:` lines it leaves out, and why.
     notes: list[str] = field(default_factory=list)
+    # The planned pages left for an editor that wait for the pages of some of the declarations withheld for them, by
+    # article id (release_plan); `left` gives each the declarations still withheld.
+    released: list[Released] = field(default_factory=list)
+    # The planned pages left for an editor that an earlier merged batch left the same way, by article id, each with the
+    # number of the pull request that merged that batch and its commit (earlier_left): set only for a description that
+    # passes BODY_LIMIT with every list at its shortest, which then counts them under that batch.
+    earlier: dict[str, tuple[int, str]] = field(default_factory=dict)
+    # Whether the description, past BODY_LIMIT even with those counted, gives every planned page left for an editor by
+    # its article id and the pull requests that name it, on a line for each kind of reason (describe).
+    compact: bool = False
 
     @property
     def withheld(self) -> list[str]:
@@ -1376,6 +1510,248 @@ def link_plan(base: str, head: str, bodies: dict[int, str], taxonomy: dict, inde
     return plan
 
 
+def release_plan(plan: LinkPlan, releases: list[Release], base: str, head: str, source: str = "--release") -> LinkPlan:
+    """*plan*, the link plan of a batch from *base* up to *head*, giving pages to what *releases* release: of each
+    planned page one names, which the batch leaves for an editor, the declarations the batch withholds for it that
+    the release names. The page stays planned and left for an editor, with the declarations still withheld for it,
+    the one that states it among them (LinkPlan.left); the release goes to LinkPlan.released. BatchError, before
+    anything is written, for a release of a page released twice or that the batch does not leave for an editor, of a
+    declaration that the batch does not withhold for the page, such as one renamed since the release was planned, that
+    names as the declaration that states the page one the batch does not withhold for it, or one that another release
+    names too or gives a page (parse_release refuses a release of that declaration itself, which stays withheld), of
+    one that another page left for an editor withholds without
+    releasing it (the scoped sync gives no page to what any page withholds), of a page that has a row at *base* which
+    is no planned page there (a planned page, as page_state reads it, whose row is the only one with its id), or for
+    a pull request that has merged into *head* already. A page with no row at *base*, created after it, is released
+    as any other the batch leaves for an editor, which makes it planned at *head*, unless a file under
+    blueprint/links holds its article id at *base*, which may be a row the batch cannot read; Released.created
+    records it. Each message starts with *source*, which names where the releases come from."""
+    if not releases:
+        return plan
+    left = {article: (page, names) for article, page, _, names in plan.left}
+    twice = sorted(article for article, count in Counter(release.article for release in releases).items() if count > 1)
+    if twice:
+        raise BatchError(f"{source} releases {', '.join(twice)} more than once: give each page one release")
+    by_article = {release.article: release for release in releases}
+    # The declaration a split links its page to is credited by that page: no other page may credit it, nor get it a page.
+    stated = Counter(release.stating for release in releases)
+    for release in releases:
+        if stated[release.stating] > 1:
+            others = sorted(other.article for other in releases if other.stating == release.stating)
+            raise BatchError(f"{source} names `{release.stating}` as the declaration that states each of "
+                             f"{', '.join(others)}: a declaration has one page, so two splits cannot both link to it")
+        if givers := sorted(other.article for other in releases if release.stating in other.names):
+            raise BatchError(f"{source} releases `{release.stating}` for {', '.join(givers)}, though it names it as "
+                             f"the declaration that states {release.article}, whose split links the page to it: that "
+                             "one stays withheld")
+
+    def named(names) -> str:
+        return ", ".join(f"`{name}`" for name in names) if names else "nothing for it"
+
+    for release in releases:
+        if release.article not in left:
+            raise BatchError(f"{source} releases {release.article}, which is no planned page this batch leaves for an "
+                             "editor: it withholds nothing for it")
+        page, names = left[release.article]
+        if stray := [name for name in release.names if name not in names]:
+            raise BatchError(f"{source} releases {named(stray)} for {release.article} (`{page}`), which the batch "
+                             f"does not withhold for it: it withholds {named(names)}")
+        if release.stating not in names:
+            raise BatchError(f"{source} names `{release.stating}` as the declaration that states {release.article} "
+                             f"(`{page}`), which the batch does not withhold for it: it withholds {named(names)}, and "
+                             f"#{release.number} links the page to one of them")
+        for other, (other_page, other_names) in left.items():
+            mine = by_article[other].names if other in by_article else ()
+            if other != release.article and (shared := [name for name in release.names
+                                                        if name in other_names and name not in mine]):
+                raise BatchError(f"{source} releases {named(shared)} for {release.article} (`{page}`), which the "
+                                 f"batch also withholds for {other} (`{other_page}`): release it for both pages or "
+                                 "for neither")
+    rows = article_rows(base)
+    for release in releases:
+        page = left[release.article][0]
+        found = rows.get(release.article, [])
+        if found and (len(found) != 1 or page_state(base, found[0][1])[1] not in ("link", "keep")):
+            raise BatchError(f"{source} releases {release.article} (`{page}`), which has a row at the batch's base "
+                             f"{base} but is no planned page there")
+        # A page with no row at the base was created after it, unless a file the batch cannot read holds the row.
+        if not found and (holding := files_holding(base, release.article, "blueprint/links")):
+            one = len(holding) == 1
+            raise BatchError(f"{source} releases {release.article} (`{page}`), which no row the batch can read has at "
+                             f"its base {base}, though {', '.join(sorted(holding))} {'holds' if one else 'hold'} its "
+                             f"article id there: fix {'that file' if one else 'those files'}, or release the page in a "
+                             "later batch")
+        if release.number in merged_numbers(head):
+            raise BatchError(f"{source} names #{release.number} for {release.article} (`{page}`), which has merged "
+                             "already: name the open pull request that narrows the page and links it")
+    kept_left = []
+    for article, page, why, names in plan.left:
+        if article in by_article:
+            release = by_article[article]
+            names = [name for name in names if name not in release.names]
+            plan.released.append(Released(article, page, release.number, release.stating,
+                                          tuple(sorted(release.names)), tuple(names), not rows.get(article)))
+        kept_left.append((article, page, why, names))
+    plan.left = kept_left
+    plan.released.sort(key=lambda item: item.article)
+    return plan
+
+
+def release_values(plan: LinkPlan) -> list[str]:
+    """The releases *plan* applies, as the `Graph-sync-release:` trailers write them, by article id."""
+    return [item.value for item in plan.released]
+
+
+def tree_with(commit: str, blobs: dict[str, str]) -> str:
+    """The tree of *commit* with the files *blobs* gives, by path and blob, each with the mode *commit* gives it."""
+    with tempfile.TemporaryDirectory(prefix="atlas-batch-index-") as folder:
+        environment = {**os.environ, "GIT_INDEX_FILE": str(Path(folder) / "index")}
+
+        def run(*args: str) -> bytes:
+            return subprocess.run(["git", "-C", str(wiki.ROOT), *args], env=environment, capture_output=True,
+                                  check=True).stdout
+
+        run("read-tree", commit)
+        for path, sha in sorted(blobs.items()):
+            mode = run("ls-files", "-s", "-z", "--", f":(literal){path}").split(b" ", 1)[0].decode() or "100644"
+            run("update-index", "--cacheinfo", f"{mode},{sha},{path}")
+        return run("write-tree").decode().strip()
+
+
+def released_count(links: "LinkPlan") -> int:
+    """How many declarations *links* releases: one released for two planned pages gets one page, so counts once."""
+    return len({name for item in links.released for name in item.names})
+
+
+def split_conflicts(head: str, commit: str, released: list[Released]) -> list[str]:
+    """The article ids of the pages of *released* whose row a split pull request made on *head* cannot change without
+    a merge conflict with the batch *commit*, made on *head* too: git takes changes to neighbouring lines as one
+    conflict, and the sync may write a new page's row right beside the page's own (sync_wiki.inserted). Each is tried
+    as `git merge-tree` merges a local commit that changes only the page's row on *head*, as linking the page does,
+    with *commit*; the pull request's refresh after the batch merges then conflicts."""
+    found = []
+    rows = article_rows(head)
+    for item in released:
+        located = rows.get(item.article, [])
+        if len(located) != 1:
+            continue
+        path = located[0][0]
+        # Lines as the sync reads them, at CR LF, LF or a bare CR, each separator kept so the file is unchanged but for
+        # the page's row.
+        lines = re.split(rb"(\r\n|\n|\r)", blob(head, path) or b"")
+        at = [number for number in range(0, len(lines), 2)
+              if lines[number].strip() and identified(lines[number]) == item.article]
+        if len(at) != 1:
+            continue
+        lines[at[0]] = lines[at[0]] + b" "
+        edited = git("hash-object", "-w", "--stdin", data=b"".join(lines)).decode().strip()
+        trial = local_commit(tree_with(head, {path: edited}), [head], f"A change to the row of {item.article}")
+        result = subprocess.run(["git", "-C", str(wiki.ROOT), "merge-tree", "--write-tree", "--no-messages", trial,
+                                 commit], capture_output=True, text=True)
+        if result.returncode == 1:
+            found.append(item.article)
+        elif result.returncode:
+            raise BatchError(f"git merge-tree could not try the split of {item.article}: {result.stderr.strip()}")
+    return found
+
+
+def identified(line: bytes) -> str | None:
+    """The article id of the row a links file's *line* holds, or None."""
+    try:
+        row = json.loads(line)
+    except ValueError:
+        return None
+    return row.get("id") if isinstance(row, dict) and isinstance(row.get("id"), str) else None
+
+
+def bodies_with(base: str, head: str, bodies: dict[int, str], path: Path | None) -> dict[int, str]:
+    """*bodies* with the descriptions of the pull requests merged after *base*, up to *head*, that it lacks: none when
+    the file *path* gave them, as read_bodies reads it whole, and else fetched with gh (fetch_bodies)."""
+    if path:
+        return bodies
+    missing = [(number, commit) for number, commit in merged_pull_requests(base, head) if number not in bodies]
+    return {**fetch_bodies(missing), **bodies} if missing else bodies
+
+
+def earlier_gaps(base: str, head: str, bodies: dict[int, str]) -> list[tuple[int, list[int]]]:
+    """The pull requests merged in the range of each batch merged into *head* whose range reaches past *base* that
+    *bodies* has no description for, by the number of the pull request that merged that batch: what earlier_left would
+    need from a `--bodies` file, to warn before the sync."""
+    gaps = []
+    for number, _, earlier_base, through in merged_batches(head):
+        if through != base and is_ancestor(base, through):
+            if missing := [pull for pull, _ in merged_pull_requests(earlier_base, through) if pull not in bodies]:
+                gaps.append((number, missing))
+    return gaps
+
+
+def earlier_left(base: str, head: str, links: LinkPlan, bodies: dict[int, str],
+                 path: Path | None = None) -> tuple[dict[str, tuple[int, str]], list[str]]:
+    """The planned pages that a batch from *base* up to *head* leaves for an editor (*links*, LinkPlan.left) and that a
+    batch merged into *head* before it left the same way, each with the number of the pull request that merged the
+    earliest such batch and that batch's commit. A page counts only when that batch left it for the same reason,
+    withholding the same declarations, and every pull request whose `Graph:` line names it from *base* to *head*
+    named it in that batch's range too, so that the batch's description listed it with that reason; never a page this
+    batch releases declarations for (LinkPlan.released), whose line stays. Each earlier batch whose range reaches
+    past *base* is recomputed as verify recomputes it: its link plan from its own base up to the commit it brought
+    the graph up to, with the taxonomy it wrote and its own `Graph-sync-release:` trailers, from the descriptions of
+    the pull requests its range merged (bodies_with), every one of which must be known: BatchError when the file
+    *path* gave the descriptions and lacks one, since verify, fetching them, would count what this cannot; fetched, a
+    batch one of whose descriptions is still not known counts no page. Nor does a batch count a page whose article id
+    a description of its range that graph_claims leaves out now, edited after its merge or with no rendering, gives
+    on a `Graph:` line in any case, as the batch may have read that description when it was made; a note names such
+    pages. A batch that cannot be recomputed counts no page either. The notes say which batches counted no page, and
+    why."""
+    released = {item.article for item in links.released}
+    pending = {article: (page, why, tuple(names)) for article, page, why, names in links.left
+               if article not in released}
+    if not pending:
+        return {}, []
+    claims, _ = graph_claims(base, head, bodies)
+    found: dict[str, tuple[int, str]] = {}
+    notes: list[str] = []
+    for number, commit, earlier_base, through in merged_batches(head):
+        # A batch that ended at or before *base* covered none of the pull requests from it.
+        if not pending or through == base or not is_ancestor(base, through):
+            continue
+        covered = bodies_with(earlier_base, through, bodies, path)
+        merged = [pull for pull, _ in merged_pull_requests(earlier_base, through)]
+        if missing := [pull for pull in merged if pull not in covered]:
+            if path:
+                raise BatchError(f"{path} has no description for {numbered(missing)}, merged in the range of the batch "
+                                 f"merged in #{number}, which the description recomputes to count the planned pages "
+                                 "that batch left: add them to the file as gh gives them, with their rendering, or "
+                                 "leave out --bodies")
+            notes.append(f"the batch merged in #{number} counts no page: the descriptions of {numbered(missing)} "
+                         "are not known")
+            continue
+        try:
+            taxonomy = json.loads((blob(commit, TAXONOMY_PATH) or b"").decode("utf-8"))
+            plan = link_plan(earlier_base, through, covered, taxonomy, (lean_index(earlier_base), lean_index(through)))
+            message = git("log", "-1", "--format=%B", commit).decode("utf-8", "replace")
+            plan = release_plan(plan, release_trailers(message), earlier_base, through,
+                                f"the {RELEASE_TRAILER} trailer of the batch merged in #{number}")
+        except (BatchError, ValueError) as error:
+            notes.append(f"the batch merged in #{number} counts no page: it cannot be recomputed: {error}")
+            continue
+        # A description left out now may have counted when that batch was made: no page its `Graph:` lines name counts.
+        doubtful = {article for pull in merged
+                    if getattr(covered[pull], "edited", False) or getattr(covered[pull], "html", None) is None
+                    for value in place_lines(covered[pull], ANY_CASE_GRAPH) for article in ARTICLE.findall(value)}
+        earlier_claims, _ = graph_claims(earlier_base, through, covered)
+        left = {article: (page, why, tuple(names)) for article, page, why, names in plan.left}
+        same = [article for article in pending if left.get(article) == pending[article]
+                and set(claims.get(article, [])) <= set(earlier_claims.get(article, []))]
+        if kept := sorted(article for article in same if article in doubtful):
+            notes.append(f"the batch merged in #{number} counts none of {', '.join(kept)}, which it left the same "
+                         "way: a description of its range that is left out now names them on a `Graph:` line")
+        for article in same:
+            if article not in doubtful:
+                found[article] = (number, commit)
+                del pending[article]
+    return found, notes
+
+
 def link_edits(head: str, links: list[Link]) -> dict[str, bytes]:
     """What the files a batch's *links* change hold then, by their path from the repository's root: each page's row,
     in its links file, as linked_row wrote it, every other byte of the file kept; and each page without its own
@@ -1608,12 +1984,15 @@ def math_warning(found: list[str]) -> str:
 def message_for(base: str, head: str, plan: PlacementPlan, report: dict, links: LinkPlan | None = None) -> str:
     """The batch commit's message, with the trailers that name its base and the commit it brings the graph up to."""
     linked = f"; {len(links.links)} planned pages linked" if links and links.links else ""
+    released = (f"; {released_count(links)} withheld declarations released for "
+                f"{len(links.released)} planned pages an editor splits" if links and links.released else "")
     summary = (f"Pages for the {len(report.get('missing', []))} documented declarations that the Lean merged into main "
                f"after {base[:12]}, up to {head[:12]}, left without one; {len(plan.added)} modules placed and "
-               f"{len(plan.dropped)} placements of modules that no longer exist dropped{linked}. Made by "
+               f"{len(plan.dropped)} placements of modules that no longer exist dropped{linked}{released}. Made by "
                "scripts/graph_batch.py make.")
     return "\n".join([f"{SUBJECT}{head[:12]}", "", textwrap.fill(summary, 72), "", f"{BASE_TRAILER}: {base}",
-                      f"{THROUGH_TRAILER}: {head}", ""])
+                      f"{THROUGH_TRAILER}: {head}",
+                      *(f"{RELEASE_TRAILER}: {value}" for value in (release_values(links) if links else [])), ""])
 
 
 def make(options) -> int:
@@ -1635,14 +2014,28 @@ def make(options) -> int:
         raise BatchError(f"{base} is not an older commit of this branch's first-parent history")
     print(f"Batch from {base} up to {head}.", flush=True)
     bodies = bodies_for(base, head, options.bodies)
+    if options.bodies:
+        # What earlier_left needs from the file only once the description proves too long, which is after the sync.
+        for number, missing in earlier_gaps(base, head, bodies):
+            print(f"warning: {options.bodies} has no description for {numbered(missing)}, merged in the range of the "
+                  f"batch merged in #{number}: should the description be too long to list every planned page left for "
+                  "an editor, make stops after its commit; add them to the file as gh gives them, with their "
+                  "rendering, or leave out --bodies", file=sys.stderr, flush=True)
     indexes = (lean_index(base), lean_index(head))
     plan = placement_plan(base, head, bodies, indexes)
     taxonomy = wiki.ROOT / TAXONOMY_PATH
     text = edit_placements(taxonomy.read_text(encoding="utf-8"), plan.entries(), plan.dropped)
-    taxonomy.write_text(text, encoding="utf-8")
     # The planned pages the merged pull requests' `Graph:` lines name, linked before the sync, which then gives their
-    # declarations no second page.
-    links = link_plan(base, head, bodies, json.loads(text), indexes)
+    # declarations no second page; and the releases, checked before anything is written.
+    links = release_plan(link_plan(base, head, bodies, json.loads(text), indexes), options.release, base, head)
+    taxonomy.write_text(text, encoding="utf-8")
+    if links.released:
+        print("Released for the planned pages an editor splits, so given pages: "
+              + "; ".join(f"{item.article} (#{item.number}, linked to {item.stating}): {', '.join(item.names)}"
+                          for item in links.released)
+              + ". Before the batch is queued, confirm that each of "
+              + ", ".join(f"#{item.number}" for item in links.released)
+              + " is open and approved, as make cannot tell.", flush=True)
     if links.withheld:
         print(f"Withheld, so with no page, as they may state a planned page left for an editor: "
               f"{', '.join(links.withheld)}", flush=True)
@@ -1683,7 +2076,29 @@ def make(options) -> int:
     commit = commit_of("HEAD")
     print(f"Committed the batch as {commit}.", flush=True)
     folders = overfull_folders(head, commit)
-    text = describe(commit, base, head, plan, report, report_sections(output), links, folders=folders)
+    try:
+        rebase = split_conflicts(head, commit, links.released)
+    except (BatchError, sync.GitError, subprocess.CalledProcessError) as error:
+        raise BatchError(f"trying each split pull request's merge with the batch failed: {error}; `git reset --hard "
+                         "HEAD^` takes the commit away") from None
+    text = describe(commit, base, head, plan, report, report_sections(output), links, folders=folders, rebase=rebase)
+    if too_long(text) and links.left:
+        # Past the bound with every list at its shortest: the pages an earlier batch left the same way are counted.
+        try:
+            links.earlier, notes = earlier_left(base, head, links, bodies, options.bodies)
+        except (BatchError, sync.GitError, subprocess.CalledProcessError) as error:
+            raise BatchError(f"finding the planned pages earlier batches left failed: {error}; "
+                             "`git reset --hard HEAD^` takes the commit away") from None
+        sys.stdout.flush()
+        for note in notes:
+            print(f"note: {note}", file=sys.stderr, flush=True)
+        text = describe(commit, base, head, plan, report, report_sections(output), links, folders=folders,
+                        rebase=rebase)
+        if too_long(text):
+            # Past the bound even so: every page left for an editor by its id, on a line for each kind of reason.
+            links.compact = True
+            text = describe(commit, base, head, plan, report, report_sections(output), links, folders=folders,
+                            rebase=rebase)
     if problem := body_problem(text):
         raise BatchError(f"{problem}; `git reset --hard HEAD^` takes the commit away")
     try:
@@ -1695,9 +2110,22 @@ def make(options) -> int:
     if folders:
         print(f"The batch takes {len(folders)} folders past autoform audit's size limit, or adds to them while they "
               "are past it already: the description gives them for an editor.")
-    if text != describe(commit, base, head, plan, report, report_sections(output), links, full=True, folders=folders):
-        print(f"The description gives its longest lists in short form, to stay within GitHub's limit ({len(text)} "
-              "characters): `verify` prints them in full.")
+    for item in links.released:
+        if item.article in rebase:
+            sys.stdout.flush()
+            print(f"warning: #{item.number}'s refresh after this batch merges will conflict in the links file: the "
+                  f"batch changes a line beside the row of {item.article}, which #{item.number} changes to link the "
+                  "page", file=sys.stderr, flush=True)
+    if text.left_form == "compact":
+        print(f"The description gives the {len(links.left)} planned pages left for an editor by their article ids, on "
+              "a line for each kind of reason, to stay within GitHub's limit: `verify` prints them in full.")
+    elif text.left_form == "counted":
+        print(f"The description counts {len(links.earlier)} planned pages that earlier batches left for an editor the "
+              "same way under those batches, to stay within GitHub's limit: `verify` prints them.")
+    if text != describe(commit, base, head, plan, report, report_sections(output), links, full=True, folders=folders,
+                        rebase=rebase):
+        print(f"The description gives its longest lists in short form, to stay within GitHub's limit ({size(text)} "
+              "bytes): `verify` prints them in full.")
     return 0
 
 
@@ -1715,13 +2143,14 @@ class Verdict:
 def verify_commit(commit: str, bodies: dict[int, str], plan: PlacementPlan | None = None,
                   links: LinkPlan | None = None, onto: str | None = None, recompute: bool = False) -> Verdict:
     """Check that *commit* is a batch on the first-parent history of the checkout's HEAD (batch_of), that it starts no
-    later than where the last batch before it ended, and that it is exactly what make writes (see the module
-    docstring): its taxonomy is main's with the placement plan applied, and its wiki is what the scoped sync writes
-    once the planned pages of the link plan are linked (link_plan, link_edits), withholding the declarations it
-    withholds; and, given a newer main *onto*, that it still merges cleanly into it, with one entry a module in the
-    taxonomy, and that the scoped check finds nothing the merge breaks there, such as a second page for a declaration
-    or a link to one main no longer has; BatchError otherwise. With *recompute*, also run the sync as make does, on the
-    commit the batch was made on, for what the batch does (Verdict.made)."""
+    later than where the last batch before it ended, and that it is exactly what make writes (see the module docstring):
+    its taxonomy is main's with the placement plan applied, and its wiki is what the scoped sync writes once the planned
+    pages of the link plan are linked (link_plan, link_edits), withholding the declarations it withholds but those its
+    `Graph-sync-release:` trailers release (release_plan), which make's *links* must give exactly when make passes them;
+    and, given a newer main *onto*, that it still merges cleanly into it, with one entry a module in the taxonomy, and
+    that the scoped check finds nothing the merge breaks there, such as a second page for a declaration or a link to one
+    main no longer has; BatchError otherwise. With *recompute*, also run the sync as make does, on the commit the batch
+    was made on, for what the batch does (Verdict.made)."""
     head = commit_of("HEAD")
     found = batch_of(commit, head)
     if found is None:
@@ -1746,7 +2175,14 @@ def verify_commit(commit: str, bodies: dict[int, str], plan: PlacementPlan | Non
         raise BatchError("the batch's scripts/taxonomy.json is not main's with the placement plan applied: "
                          + (f"the entries of {', '.join(differ[:10])} differ" if differ else "its bytes differ")
                          + ". If a merged pull request's description changed since make read it, make a new batch")
-    links = links or link_plan(base, through, bodies, json.loads(actual), indexes)
+    releases = release_trailers(git("log", "-1", "--format=%B", commit).decode("utf-8", "replace"))
+    if links is None:
+        links = release_plan(link_plan(base, through, bodies, json.loads(actual), indexes), releases, base, through,
+                             f"its {RELEASE_TRAILER} trailer")
+    elif sorted((release.article, release.number, release.stating, tuple(sorted(release.names)))
+                for release in releases) != [(item.article, item.number, item.stating, item.names)
+                                             for item in links.released]:
+        raise BatchError(f"the batch's {RELEASE_TRAILER} trailers are not the releases make applied")
     edits = link_edits(through, links.links)
     blobs = {TAXONOMY_PATH: git("rev-parse", f"{commit}:{TAXONOMY_PATH}").decode().strip()}
     blobs.update({path: git("hash-object", "-w", "--stdin", data=data).decode().strip() for path, data in edits.items()})
@@ -1799,7 +2235,9 @@ def verify_commit(commit: str, bodies: dict[int, str], plan: PlacementPlan | Non
     print(f"{commit} is the batch from {base} up to {through}: its taxonomy is main's with the placement plan "
           "applied, and its wiki is in step, exactly what the sync writes"
           + (f" once the {len(links.links)} planned pages of the link plan are linked" if links.links else "")
-          + (f", withholding {len(links.withheld)} declarations" if links.withheld else "") + "."
+          + (f", withholding {len(links.withheld)} declarations" if links.withheld else "")
+          + (f" and releasing {released_count(links)} for {len(links.released)} planned "
+             f"pages an editor splits, as its {RELEASE_TRAILER} trailers say" if links.released else "") + "."
           + (f" It merges cleanly into {onto}, and the scoped check finds nothing the merge breaks." if onto else ""))
     return Verdict(base, through, plan, made, links)
 
@@ -1838,36 +2276,68 @@ LEFT_KINDS = (("does not choose between them", "several pull requests name it"),
               ("no row the batch can write credits", "no row the batch can write credits its candidate"))
 
 
-def left_line(page: str, why: str, names: list[str]) -> str:
-    """The line of the short form of the planned pages left for an editor (describe) for *page*, left for *why*, with
-    *names* given no page: the page, the pull requests that name it (outside code, *why* names them all, as link_plan
-    gives every reason), the short names of its reason (LEFT_KINDS) and how many declarations the batch withholds for
-    it."""
-    numbers = dict.fromkeys(int(number) for number in re.findall(r"#(\d+)\b", re.sub(r"`[^`]*`", "", why)))
+def left_reason(why: str) -> tuple[list[int], str]:
+    """The pull requests that name a planned page left for an editor for *why* (outside code, *why* names them all, as
+    link_plan gives every reason), and the short names of its reason (LEFT_KINDS), for describe's short forms."""
+    numbers = list(dict.fromkeys(int(number) for number in re.findall(r"#(\d+)\b", re.sub(r"`[^`]*`", "", why))))
     # Its clauses, cut at each "; " outside code, each by its short names, or its kind if it holds no phrase; the clause
     # that names the page's pull requests aside.
     cuts = [match.start() for match in re.finditer("; ", re.sub(r"`[^`]*`", lambda code: "`" * len(code[0]), why))]
     clauses = [why[start:end] for start, end in zip([0] + [cut + 2 for cut in cuts], cuts + [len(why)])]
     kinds = [kind for clause in clauses if not re.fullmatch(r"#\d+(?:, #\d+)* names? it", clause)
              for kind in [label for phrase, label in LEFT_KINDS if phrase in clause] or [reason_kind(clause)]]
-    kind = "; ".join(dict.fromkeys(kinds))
-    return f"- `{page}`, {numbered(list(numbers))}: {kind}" + (f"; {len(names)} given no page" if names else "")
+    return numbers, "; ".join(dict.fromkeys(kinds))
+
+
+def left_line(page: str, why: str, names: list[str]) -> str:
+    """The line of the short form of the planned pages left for an editor (describe) for *page*, left for *why*, with
+    *names* given no page: the page, the pull requests that name it and the short names of its reason (left_reason),
+    and how many declarations the batch withholds for it."""
+    numbers, kind = left_reason(why)
+    return f"- `{page}`, {numbered(numbers)}: {kind}" + (f"; {len(names)} given no page" if names else "")
+
+
+class Description(str):
+    """A batch's description (describe), with the form its list of the planned pages left for an editor took:
+    "counted", the pages an earlier batch left the same way counted under it; "compact", every page by its article id,
+    a line for each kind of reason; "" for any other, or no such list. make and verify name the form by it."""
+    left_form: str = ""
+
+
+# The sentences that open the two last forms of the planned pages left for an editor (describe): the pages an earlier
+# batch left the same way counted under it, and every page by its article id, a line for each kind of reason.
+COUNTED_FORM = ("Past the bound still, the pages that an earlier merged batch left the same way, each for the "
+                "same reason, withholding the same declarations and named only by pull requests that batch covered, "
+                "are counted under that batch instead of each having a line; pages newly left, pages this batch "
+                "releases declarations for and pages whose reason changed keep theirs, and `verify` prints the full "
+                "lists ([Graph-sync batches](docs/BLUEPRINT.md#graph-sync-batches)).")
+COMPACT_FORM = ("Past the bound even so, each page is given by its article id and the pull requests that name it, "
+                "on a line for each kind of reason, which counts its pages; `verify` prints the full lists, with the "
+                "declarations withheld for each page ([Graph-sync batches](docs/BLUEPRINT.md#graph-sync-batches)).")
 
 
 def describe(commit: str, base: str, head: str, plan: PlacementPlan, report: dict,
              sections: dict[str, list[str]], links: LinkPlan | None = None, full: bool = False,
-             folders: list[Folder] = ()) -> str:
+             folders: list[Folder] = (), rebase: list[str] = ()) -> Description:
     """A description for the batch's pull request, in Markdown. Every value in it is the repository's, a description's
-    line that parse_place checked, or an article id of a `Graph:` line, which ARTICLE matched.
-
-    While the description would pass BODY_LIMIT characters, which fits GitHub's limit with room to spare, the list
-    whose next shorter form saves the most gives way to it, one step at a time: how many entries the list holds, and a
-    pointer to `verify`, which prints the description with every list in full (*full*). A form that keeps every
-    entry goes before any that does not: the folders past Autoform's size limit give way to a short line a folder
-    first. The planned pages left for an editor, the only record of the declarations a batch withholds, give way last,
-    once no other list can, and only to a line a page (left_line). Once it fits, the lists that gave way take back
-    their longer forms, the last to give way first, as far as the bound allows."""
+    line that parse_place checked, an article id of a `Graph:` line, which ARTICLE matched, or a release that
+    release_plan applied: a planned page's article id, a pull request's number and declarations the batch withheld.
+    *rebase* holds the article ids of the released pages whose split pull request's refresh after the batch merges
+    conflicts in the links file (split_conflicts). While the description would hold BODY_LIMIT UTF-8 bytes or more,
+    58,000 bytes, below GitHub's 65,536 characters, the list whose next shorter form saves the most gives way to it,
+    one step at a time: how many entries the list holds, and a pointer to `verify`, which prints the description with
+    every list in full (*full*). A form that keeps every entry goes before any that does not: the folders past
+    Autoform's size limit give way to a short line a folder first. The planned pages released for a split and those
+    left for an editor, the only record of the declarations a batch releases and withholds, give way last, once no
+    other list can, and only to a line a page (left_line), and the pages left for an editor then, if LinkPlan.earlier
+    holds any, to a line for each earlier batch that left some the same way, which counts them; their own lines stay
+    for the others (see earlier_left); and, if LinkPlan.compact, to every page by its article id and the pull
+    requests that name it, on a line for each kind of reason, which it gives way to only once no other list can give
+    way at all. Once it fits, the lists that gave way take back their longer forms, the last to give way first, as
+    far as the bound allows. The text is a Description, whose left_form names the form the list of the planned pages
+    left for an editor took."""
     links = links or LinkPlan()
+    left_part = None
     missing = report.get("missing", [])
     modules: dict[str, int] = {}
     for key in missing:
@@ -1889,26 +2359,30 @@ def describe(commit: str, base: str, head: str, plan: PlacementPlan, report: dic
     if links.links or links.left:
         lines.append(f"- {len(links.links)} planned pages that merged pull requests' `Graph:` lines name linked to a "
                      f"declaration; {len(links.left)} left for an editor, and {len(links.withheld)} declarations that "
-                     "may state them given no page.")
+                     "may state them given no page"
+                     + (f"; {released_count(links)} more, which may state "
+                        f"{len(links.released)} of them, released for the pull requests that split those pages, and "
+                        "given pages" if links.released else "") + ".")
     if folders:
         lines.append(f"- {len(folders)} folders left past `autoform audit`'s size limit, for an editor to regroup.")
     lines.append("")
     # Each list: its forms, its lines in full and then those that stand for it in a description too long for GitHub,
     # each shorter than the one before, with whether it keeps every entry; and whether it gives way only once no other
     # list can.
-    parts: list[tuple[list[tuple[list[str], bool]], bool]] = []
+    parts: list[tuple[list[tuple[list[str], bool, bool, str]], bool]] = []
 
     def part(title: str, intro: list[str], body: list[str], *short: str | list[str], keep: int = 0,
-             last: bool = False) -> None:
+             last: bool = False, final: bool = False, names: tuple[str, ...] = ()) -> None:
         """A list, which gives way to each of *short* in turn, those shorter than the form before them: a line, which
         the pointer to `verify` follows, or lines of their own, the first *keep* of which keep every entry; once no
-        other list can, if *last*."""
+        other list can, if *last*; and to the last of *short*, if *final*, only once no other list can give way at
+        all. *names* names the forms of *short*, for Description.left_form."""
         heading = [f"### {title}", ""]
-        forms = [(heading + intro + body + [""], True)]
+        forms = [(heading + intro + body + [""], True, False, "")]
         for at, lines_of in enumerate(short):
             form = heading + (lines_of if isinstance(lines_of, list) else [f"{lines_of} {pointer}"]) + [""]
-            if len("\n".join(form)) < len("\n".join(forms[-1][0])):
-                forms.append((form, at < keep))
+            if size("\n".join(form)) < size("\n".join(forms[-1][0])):
+                forms.append((form, at < keep, final and at == len(short) - 1, names[at] if at < len(names) else ""))
         parts.append((forms, last))
 
     if plan.added:
@@ -1928,6 +2402,35 @@ def describe(commit: str, base: str, head: str, plan: PlacementPlan, report: dic
             [f"- linked `{link.article}` (kind `{link.kind}`) to `{link.declaration}` (a Lean `{link.keyword}`), from "
              f"#{link.number}'s `Graph:` line: `{link.page}`" for link in links.links],
             f"{len(links.links)} planned pages linked, too many to list here; compare each with its declaration:")
+    if links.released:
+        released = ("The batch maker released these declarations (`--release`): the batch would withhold them, as they "
+                    "may state a planned page left for an editor, and gives them pages all the same. The page stays "
+                    "planned and still states them until the pull request named narrows it and links it to a "
+                    "declaration still withheld. That pull request targets `main` and is open and approved before this "
+                    "batch merges. After this batch merges, every split pull request is refreshed, with `main` merged "
+                    "in, and re-approved at its new head before it is queued; the refresh of each one flagged here "
+                    "conflicts in the links file, which is resolved by hand. The page and the new pages state the same "
+                    "results only between this batch's merge and the split's. The batch commit's "
+                    f"`{RELEASE_TRAILER}:` trailers record the releases, which `verify` reproduces")
+
+        def created(item: Released) -> str:
+            return "created after the batch base; left for an editor at head; " if item.created else ""
+
+        def rebased(item: Released, short: bool = False) -> str:
+            if item.article not in rebase:
+                return ""
+            return ("; its refresh conflicts" if short else f"; #{item.number}'s refresh after this batch merges "
+                    f"conflicts in the links file, as the batch changes a line beside the page's row, which "
+                    f"#{item.number} changes")
+
+        part("Planned pages released for a split", [released + ":", ""],
+             [f"- `{item.article}` (`{item.page}`), " + created(item) + f"narrowed and linked to `{item.stating}` by "
+              f"#{item.number}: released " + ", ".join(f"`{name}`" for name in item.names) + "; still withheld: "
+              + ", ".join(f"`{name}`" for name in item.kept) + rebased(item) for item in links.released],
+             [released + f". A line a page gives how many it releases and keeps, too many to name here: {pointer}", ""]
+             + [f"- `{item.article}` (`{item.page}`, #{item.number}, linked to `{item.stating}`): {created(item)}"
+                f"{len(item.names)} released, "
+                f"{len(item.kept)} still withheld{rebased(item, True)}" for item in links.released], last=True)
     if links.left:
         def intro(shown: str, end: str) -> list[str]:
             return [f"A merged pull request's `Graph:` line names each of these planned pages, and the batch cannot "
@@ -1938,13 +2441,35 @@ def describe(commit: str, base: str, head: str, plan: PlacementPlan, report: dic
                     f"{shown} here then get their pages only from such a batch "
                     f"([Graph-sync batches](docs/BLUEPRINT.md#graph-sync-batches)){end}", ""]
 
-        # Given way last, and then to a line a page: the list is the only record of what the batch withholds.
+        counted = ("A line a page gives the pull requests that name it, the short names of its reason and how many "
+                   f"declarations the batch withholds for it, too many to name here: {pointer}")
+        forms = [intro("counted", f". {counted}") + [left_line(page, why, names) for _, page, why, names in links.left]]
+        named = [""]
+        if links.earlier:
+            by_batch = Counter(number for number, _ in links.earlier.values())
+            named.append("counted")
+            forms.append(intro("counted", f". {counted} {COUNTED_FORM}")
+                         + [left_line(page, why, names) for article, page, why, names in links.left
+                            if article not in links.earlier]
+                         + [f"- {count} page{'s' * (count != 1)} that batch #{number} also left; "
+                            f"`python3 scripts/graph_batch.py verify {commit}` prints them"
+                            for number, count in sorted(by_batch.items())])
+        if links.compact:
+            # Past the bound even so: every page by its article id and the pull requests that name it, a line a kind.
+            kinds: dict[str, list[str]] = {}
+            for article, _, why, _ in links.left:
+                numbers, kind = left_reason(why)
+                kinds.setdefault(kind, []).append(f"`{article}` ({numbered(numbers)})")
+            named.append("compact")
+            forms.append(intro("withheld for it", f". {COMPACT_FORM}")
+                         + [f"- {kind} ({len(pages)}): {', '.join(pages)}" for kind, pages in kinds.items()])
+        # Given way last, to a line a page, and then, past the bound still, to a line an earlier batch for the pages it
+        # left the same way (earlier_left): the list is the record of what the batch withholds, and verify prints it.
+        left_part = len(parts)
         part("Planned pages left for an editor", intro("listed", ":"),
              [f"- `{article}` (`{page}`): {why}" + ("; given no page: " + ", ".join(f"`{name}`" for name in names)
                                                    if names else "") for article, page, why, names in links.left],
-             intro("counted", ". A line a page gives the pull requests that name it, the short names of its reason and "
-                              f"how many declarations the batch withholds for it, too many to name here: {pointer}")
-             + [left_line(page, why, names) for _, page, why, names in links.left], last=True)
+             *forms, last=True, final=links.compact, names=tuple(named))
     if plan.unplaced:
         part("New modules left unplaced", [
             "Nothing placed them: they had no `Place:` line and took no placed module's declarations, or the notes "
@@ -2015,7 +2540,9 @@ def describe(commit: str, base: str, head: str, plan: PlacementPlan, report: dic
             "taxonomy is main's with the placement plan applied, and the scoped check finds the wiki in step, "
             "exactly what the sync writes"
             + (f" once the {len(links.links)} planned pages of the link plan are linked" if links.links else "")
-            + (f", withholding {len(links.withheld)} declarations" if links.withheld else "") + "."]
+            + (f", withholding {len(links.withheld)} declarations" if links.withheld else "")
+            + (f" and releasing {released_count(links)} for {len(links.released)} planned "
+               f"pages an editor splits, as its `{RELEASE_TRAILER}:` trailers say" if links.released else "") + "."]
     # The form each list takes.
     chosen = [0] * len(parts)
 
@@ -2024,37 +2551,54 @@ def describe(commit: str, base: str, head: str, plan: PlacementPlan, report: dic
 
     # The lists that gave way, a list once a step, in the order they did.
     taken: list[int] = []
-    while not full and len(joined()) >= BODY_LIMIT:
+    while not full and size(joined()) >= BODY_LIMIT:
         # The list whose next form saves the most, the earlier one on a tie: a form that keeps every entry before any
-        # that does not, and a last list's only once no other list can give way.
-        steps = [(forms[chosen[index] + 1][1], not last,
-                  len("\n".join(forms[chosen[index]][0])) - len("\n".join(forms[chosen[index] + 1][0])), -index)
+        # that does not, a last list's only once no other list can give way, and a final form only once nothing else
+        # can.
+        steps = [(not forms[chosen[index] + 1][2], forms[chosen[index] + 1][1], not last,
+                  size("\n".join(forms[chosen[index]][0])) - size("\n".join(forms[chosen[index] + 1][0])), -index)
                  for index, (forms, last) in enumerate(parts) if chosen[index] + 1 < len(forms)]
         if not steps:
             break
-        chosen[-max(steps)[3]] += 1
-        taken.append(-max(steps)[3])
+        chosen[-max(steps)[4]] += 1
+        taken.append(-max(steps)[4])
     # Once it fits, each step is undone in turn, the last first, where the description still fits: a list need not stay
     # short when a later one made room for it, and the last list keeps its short form only if its full one cannot fit
     # with every other list at its shortest.
-    if len(joined()) < BODY_LIMIT:
+    if size(joined()) < BODY_LIMIT:
         for index in reversed(taken):
             chosen[index] -= 1
-            if len(joined()) >= BODY_LIMIT:
+            if size(joined()) >= BODY_LIMIT:
                 chosen[index] += 1
-    return joined() + "\n"
+    text = Description(joined() + "\n")
+    if left_part is not None:
+        text.left_form = parts[left_part][0][chosen[left_part]][3]
+    return text
+
+
+def too_long(text: str) -> bool:
+    """Whether a description passes BODY_LIMIT, as describe measures it: in UTF-8 bytes, without the final line
+    feed."""
+    return size(text.removesuffix("\n")) >= BODY_LIMIT
+
+
+def size(text: str) -> int:
+    """How many bytes *text* takes in UTF-8, as BODY_LIMIT counts them."""
+    return len(text.encode("utf-8"))
 
 
 def body_problem(text: str) -> str | None:
-    """What is wrong with a description that describe leaves past BODY_LIMIT, as it measures it (without the final line
-    feed), once every list has given way as far as it can, the planned pages left for an editor a line each: GitHub
-    would not take it with room to spare. None for any other."""
-    if len(text.removesuffix("\n")) < BODY_LIMIT:
+    """What is wrong with a description that describe leaves past BODY_LIMIT, as it measures it (in UTF-8 bytes, without
+    the final line feed), once every list has given way as far as it can, the planned pages released for a split and
+    those left for an editor a line each, and those an earlier batch left the same way counted under it, and then
+    given by their ids, a line a kind of reason: GitHub would not take it with room to spare. None for any other."""
+    if not too_long(text):
         return None
-    return (f"the batch's description would still have {len(text)} characters, more than a batch's description may "
-            f"hold ({BODY_LIMIT}), once every list has given way as far as it can, the planned pages left for an "
-            "editor to a line each: split the range, choosing an earlier end commit: make the batch on a checkout of "
-            "an earlier commit of main, and the rest in a batch after it")
+    return (f"the batch's description would still have {size(text)} bytes, more than a batch's description may "
+            f"hold ({BODY_LIMIT}), once every list has given way as far as it can, the planned pages released for a "
+            "split and those left for an editor to a line each, and those an earlier batch left the same way counted "
+            "under it, and then given by their ids, a line a kind of reason: split the range, choosing an earlier end "
+            "commit: make the batch on a checkout of an earlier commit of main, and the rest in a batch after it")
 
 
 def run_verify(options) -> int:
@@ -2071,7 +2615,8 @@ def run_verify(options) -> int:
                          "up-to-date checkout of main")
     # From a newer main, the batch must still merge into it as it is.
     onto = head if head not in (commit, found[1]) and not is_ancestor(head, commit) else None
-    verdict = verify_commit(commit, bodies_for(*found, options.bodies), onto=onto, recompute=True)
+    bodies = bodies_for(*found, options.bodies)
+    verdict = verify_commit(commit, bodies, onto=onto, recompute=True)
     refused, doubtful = math_issues(verdict.through, commit)
     if refused:
         raise BatchError(math_problem(refused))
@@ -2081,18 +2626,61 @@ def run_verify(options) -> int:
     # What the reviewer reads: recomputed here, not taken from the pull request's description, which can be edited.
     report, sections = verdict.made
     folders = overfull_folders(verdict.through, commit)
+    rebase = split_conflicts(verdict.through, commit, verdict.links.released)
     whole = describe(commit, verdict.base, verdict.through, verdict.plan, report, sections, verdict.links, full=True,
-                     folders=folders)
+                     folders=folders, rebase=rebase)
     text = describe(commit, verdict.base, verdict.through, verdict.plan, report, sections, verdict.links,
-                    folders=folders)
+                    folders=folders, rebase=rebase)
+    if too_long(text) and verdict.links.left:
+        # As make does it: past the bound still, the pages an earlier batch left the same way are counted under it.
+        try:
+            verdict.links.earlier, notes = earlier_left(verdict.base, verdict.through, verdict.links, bodies,
+                                                        options.bodies)
+        except BatchError as error:
+            # The commit checks all the same: only the description's counted form needs those descriptions, which
+            # --body asks for.
+            if options.body:
+                raise
+            verdict.links.earlier, notes = {}, [f"no page is counted under an earlier batch: {error}"]
+        sys.stdout.flush()
+        for note in notes:
+            print(f"note: {note}", file=sys.stderr, flush=True)
+        text = describe(commit, verdict.base, verdict.through, verdict.plan, report, sections, verdict.links,
+                        folders=folders, rebase=rebase)
+        if too_long(text):
+            # As make does it: past the bound even so, every page left for an editor by its id, a line a kind.
+            verdict.links.compact = True
+            text = describe(commit, verdict.base, verdict.through, verdict.plan, report, sections, verdict.links,
+                            folders=folders, rebase=rebase)
     print("\nWhat the batch does, as verify recomputes it from main, every list in full (read this, not the pull "
           "request's description):\n")
     print(whole)
     if verdict.links.withheld:
         print(f"The declarations it withholds, so with no page: {', '.join(verdict.links.withheld)}")
+    if verdict.links.released:
+        print("The declarations it releases for the planned pages an editor splits, so with pages: "
+              + "; ".join(f"{item.article} (#{item.number}, linked to {item.stating}): {', '.join(item.names)}"
+                          + (", a split whose refresh after the batch merges conflicts" * (item.article in rebase))
+                          for item in verdict.links.released))
+    counted: dict[int, list[str]] = {}
+    for article, (number, _) in verdict.links.earlier.items() if text.left_form == "counted" else ():
+        counted.setdefault(number, []).append(article)
+    for number, articles in sorted(counted.items()):
+        print(f"The description counts these planned pages under the batch merged in #{number}, which left them the "
+              f"same way: {', '.join(sorted(articles))}")
     if text != whole:
         print(f"\nThe description gives some of these lists in short form, to stay within GitHub's limit: "
-              f"{len(text)} characters, against {len(whole)} in full.")
+              f"{size(text)} bytes, against {size(whole)} in full"
+              + (f"; it gives the {len(verdict.links.left)} planned pages left for an editor by their article ids, "
+                 "on a line for each kind of reason" if text.left_form == "compact" else
+                 f"; it counts {len(verdict.links.earlier)} planned pages that earlier batches left for an editor the "
+                 "same way under those batches" if text.left_form == "counted" else "") + ".")
+    # As make: a description no form fits is written nowhere, the report above printed all the same. The commit checks
+    # all the same: without --body, which asks for that description, verify says so and succeeds.
+    if problem := body_problem(text):
+        if options.body:
+            raise BatchError(f"{problem}; --body writes nothing")
+        print(f"note: {problem}; the commit checks all the same, as above")
     if options.body:
         options.body.write_text(text, encoding="utf-8")
     return 0
@@ -2115,12 +2703,20 @@ def main(argv: list[str]) -> int:
     making = commands.add_parser("make", help="commit the next batch on a clean checkout of main")
     making.add_argument("--base", metavar="REV", help="where the batch starts: the first batch's base, or an earlier "
                                                       "commit than where the last batch ended")
-    making.add_argument("--bodies", type=Path, metavar="FILE", help="the pull requests' descriptions, as JSON")
+    making.add_argument("--bodies", type=Path, metavar="FILE",
+                        help="the pull requests' descriptions, as JSON: those the batch's range merged and, for a "
+                             "description too long to list every planned page it leaves for an editor, those of each "
+                             "merged batch whose range reaches past its base")
     making.add_argument("--body", type=Path, metavar="FILE",
                         help="write a description for the pull request, outside the checkout")
+    making.add_argument("--release", action="append", default=[], type=release_argument,
+                        metavar="AF@PR:STATING=DECL[,DECL...]",
+                        help="give pages to declarations the batch withholds for the planned page AF, which the open "
+                             "pull request PR narrows and links to STATING, which stays withheld; one per page")
     verifying = commands.add_parser("verify", help="check that a commit is exactly the batch make writes")
     verifying.add_argument("commit", metavar="REV", help="the batch's head commit")
-    verifying.add_argument("--bodies", type=Path, metavar="FILE", help="the pull requests' descriptions, as JSON")
+    verifying.add_argument("--bodies", type=Path, metavar="FILE",
+                           help="the pull requests' descriptions, as JSON, as make takes them")
     verifying.add_argument("--body", type=Path, metavar="FILE",
                            help="also write the description verify recomputes, outside the checkout")
     basing = commands.add_parser("base", help="print the last batch and where the next one starts")
