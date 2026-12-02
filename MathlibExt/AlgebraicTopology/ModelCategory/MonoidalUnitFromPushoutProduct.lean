@@ -65,20 +65,6 @@ theorem rightUnitReplacementMap_app {Q : C} (q : Q ⟶ 𝟙_ C) (X : C) :
     (rightUnitReplacementMap q).app X = (X ◁ q) ≫ (ρ_ X).hom :=
   rfl
 
-/-- Left unit comparison is natural in every original input morphism. -/
-theorem leftUnitReplacementMap_naturality
-    {Q X Y : C} (q : Q ⟶ 𝟙_ C) (f : X ⟶ Y) :
-    (Q ◁ f) ≫ (q ▷ Y) ≫ (λ_ Y).hom =
-      ((q ▷ X) ≫ (λ_ X).hom) ≫ f :=
-  (leftUnitReplacementMap q).naturality f
-
-/-- Right unit comparison is natural in every original input morphism. -/
-theorem rightUnitReplacementMap_naturality
-    {Q X Y : C} (q : Q ⟶ 𝟙_ C) (f : X ⟶ Y) :
-    (f ▷ Q) ≫ (Y ◁ q) ≫ (ρ_ Y).hom =
-      ((X ◁ q) ≫ (ρ_ X).hom) ≫ f :=
-  (rightUnitReplacementMap q).naturality f
-
 /-- A specified comparison over the same unit preserves the entire left
 unit natural transformation, including every tensor and unitor map. -/
 theorem leftUnitReplacementMap_comparison
@@ -221,20 +207,6 @@ theorem unitAxiomWitnessOfUnitFactor_fac
       (initial.to (𝟙_ C))) :
     d.i ≫ (hPP.unitAxiomWitnessOfUnitFactor d).q = initial.to (𝟙_ C) :=
   d.fac
-
-omit [BraidedCategory C] in
-/-- For the selected closed symmetric monoidal structures, the given three pushout-product laws,
-cofibrant ordinary unit and supplied initial-unit factorization give the model axiom record.
-The unit-axiom nonemptiness is witnessed by that factor's middle object and right leg. -/
-theorem monoidalModelOfUnitFactor
-    [SymmetricCategory C] [IsCofibrant (𝟙_ C)]
-    (d : MapFactorizationData (cofibrations C) (trivialFibrations C)
-      (initial.to (𝟙_ C))) :
-    IsClosedSymmetricMonoidalModelCategory C where
-  cofibration_pushoutProduct := hPP.cofibration_pushoutProduct
-  trivial_pushoutProduct_left := hPP.trivial_pushoutProduct_left
-  trivial_pushoutProduct_right := hPP.trivial_pushoutProduct_right
-  unit_axiom := ⟨hPP.unitAxiomWitnessOfUnitFactor d⟩
 
 /-- In the braided closed pushout-product setting with separately assumed cofibrant ordinary
 unit, a supplied cofibration/trivial-fibration functorial factorization gives the unit

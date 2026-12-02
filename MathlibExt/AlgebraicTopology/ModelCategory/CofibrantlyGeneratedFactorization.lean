@@ -81,46 +81,6 @@ theorem fibrantFactorizationData_p :
     letI : d.J.IsCardinalForSmallObjectArgument κ := d.J_smallObject
     d.fibrantFactorizationData.p = (SmallObject.functorialFactorizationData d.J κ).p := rfl
 
-/-- Every I middle object is the actual original small-object endpoint. -/
-theorem cofibrantFactorizationData_obj (f : Arrow C) :
-    letI : d.I.IsCardinalForSmallObjectArgument κ := d.I_smallObject
-    d.cofibrantFactorizationData.Z.obj f = SmallObject.obj d.I κ f.hom := rfl
-
-/-- Every J middle object is the actual original small-object endpoint. -/
-theorem fibrantFactorizationData_obj (f : Arrow C) :
-    letI : d.J.IsCardinalForSmallObjectArgument κ := d.J_smallObject
-    d.fibrantFactorizationData.Z.obj f = SmallObject.obj d.J κ f.hom := rfl
-
-/-- Every complete I middle map retains the original square and small-object algorithm. -/
-theorem cofibrantFactorizationData_map {f g : Arrow C} (φ : f ⟶ g) :
-    letI : d.I.IsCardinalForSmallObjectArgument κ := d.I_smallObject
-    d.cofibrantFactorizationData.Z.map φ = SmallObject.objMap d.I κ φ := rfl
-
-/-- Every complete J middle map retains the same original square and algorithm. -/
-theorem fibrantFactorizationData_map {f g : Arrow C} (φ : f ⟶ g) :
-    letI : d.J.IsCardinalForSmallObjectArgument κ := d.J_smallObject
-    d.fibrantFactorizationData.Z.map φ = SmallObject.objMap d.J κ φ := rfl
-
-/-- The I left factor is the actual original cellular inclusion. -/
-theorem cofibrantFactorizationData_i_app (f : Arrow C) :
-    letI : d.I.IsCardinalForSmallObjectArgument κ := d.I_smallObject
-    d.cofibrantFactorizationData.i.app f = SmallObject.ιObj d.I κ f.hom := rfl
-
-/-- The I right factor is the actual original small-object projection. -/
-theorem cofibrantFactorizationData_p_app (f : Arrow C) :
-    letI : d.I.IsCardinalForSmallObjectArgument κ := d.I_smallObject
-    d.cofibrantFactorizationData.p.app f = SmallObject.πObj d.I κ f.hom := rfl
-
-/-- The J left factor is the actual original cellular inclusion. -/
-theorem fibrantFactorizationData_i_app (f : Arrow C) :
-    letI : d.J.IsCardinalForSmallObjectArgument κ := d.J_smallObject
-    d.fibrantFactorizationData.i.app f = SmallObject.ιObj d.J κ f.hom := rfl
-
-/-- The J right factor is the actual original small-object projection. -/
-theorem fibrantFactorizationData_p_app (f : Arrow C) :
-    letI : d.J.IsCardinalForSmallObjectArgument κ := d.J_smallObject
-    d.fibrantFactorizationData.p.app f = SmallObject.πObj d.J κ f.hom := rfl
-
 end RawFields
 
 end HomotopicalAlgebra.CofibrantGenerationData

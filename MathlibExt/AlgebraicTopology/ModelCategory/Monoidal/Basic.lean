@@ -15,11 +15,16 @@ public import Mathlib.AlgebraicTopology.ModelCategory.IsCofibrant
 /-!
 # Closed symmetric monoidal model source axioms
 
-The selected model and monoidal structures determine three pushout-product laws. The unit axiom
+The pushout-product axioms impose three map-class conditions on the tensor. The unit axiom
 asserts nonemptiness of a cofibrant replacement witness whose stored tensor condition is
 `weakEquivalences C (q ▷ X)` for cofibrant `X`. In a braided setting,
 `MonoidalUnitAxiomWitness.tensorLeft_weak` supplies the other direction. This file does not
-select a witness from that nonemptiness.
+select a witness from that nonemptiness. The class is the symmetric case of Hovey’s
+monoidal model-category axioms.
+
+## References
+
+* M. Hovey, *Model Categories*, Definition 4.2.6.
 -/
 
 @[expose] public section
@@ -36,6 +41,24 @@ namespace HomotopicalAlgebra
 
 variable (C : Type u) [Category.{v} C] [ModelCategory C]
   [MonoidalCategory C]
+
+/-- The pushout-product laws for a selected model structure, with no unit
+axiom or tensor-unit cofibrancy included. -/
+structure MonoidalPushoutProductAxiom : Prop where
+  /-- The pushout-product of two cofibrations is a cofibration. -/
+  cofibration_pushoutProduct :
+    PushoutProductLe (cofibrations C) (cofibrations C) (cofibrations C)
+  /-- The pushout-product of a trivial cofibration on the left and a cofibration on the right is a
+trivial cofibration. -/
+  trivial_pushoutProduct_left :
+    PushoutProductLe (trivialCofibrations C) (cofibrations C)
+      (trivialCofibrations C)
+  /-- The pushout-product of a cofibration on the left and a trivial cofibration on the right is a
+trivial cofibration. -/
+  trivial_pushoutProduct_right :
+    PushoutProductLe (cofibrations C) (trivialCofibrations C)
+      (trivialCofibrations C)
+
 
 /-- For selected model and monoidal structures, a cofibrant source `Q` and trivial fibration `q
 : Q ⟶ 𝟙_ C` with the one-sided condition `weakEquivalences C (q ▷ X)` for every cofibrant
@@ -58,21 +81,7 @@ structure MonoidalUnitAxiomWitness where
 /-- The pushout-product and unit axioms for the already selected model and
 closed symmetric monoidal structures. -/
 class IsClosedSymmetricMonoidalModelCategory
-    [SymmetricCategory C] [MonoidalClosed C] : Prop where
-  /-- The pushout-product of cofibrations is a cofibration. -/
-  cofibration_pushoutProduct :
-    PushoutProductLe (cofibrations C) (cofibrations C)
-      (cofibrations C)
-  /-- The pushout-product of a trivial cofibration on the left and a cofibration on the right is a
-trivial cofibration. -/
-  trivial_pushoutProduct_left :
-    PushoutProductLe (trivialCofibrations C) (cofibrations C)
-      (trivialCofibrations C)
-  /-- The pushout-product of a cofibration on the left and a trivial cofibration on the right is a
-trivial cofibration. -/
-  trivial_pushoutProduct_right :
-    PushoutProductLe (cofibrations C) (trivialCofibrations C)
-      (trivialCofibrations C)
+    [SymmetricCategory C] [MonoidalClosed C] : Prop extends MonoidalPushoutProductAxiom C where
   /-- Nonemptiness of the one-sided unit-replacement witness; this does not select a witness or
 assert cofibrancy of the ordinary tensor unit. -/
   unit_axiom : Nonempty (MonoidalUnitAxiomWitness C)
