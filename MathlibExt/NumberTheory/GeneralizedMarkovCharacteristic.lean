@@ -11,6 +11,7 @@ module
 public import Mathlib.Algebra.Group.Nat.Defs
 public import Mathlib.Algebra.Order.Ring.Int
 public import Mathlib.Data.Int.Basic
+public import Mathlib.Data.Int.ModEq
 import Mathlib.Data.Nat.GCD.Basic
 import Mathlib.RingTheory.Coprime.Basic
 import Mathlib.Tactic.LinearCombination
@@ -27,8 +28,7 @@ the positive-sign congruence modulo the middle generalized Markov number.
 Farey triples are preserved by both mediant steps, and the vertices of the Farey tree are
 strictly ordered by cross multiplication. Each positive coprime numerator and denominator
 occurs in the middle at a unique path, recovered by subtracting the smaller coordinate from
-the larger. The triple condition uses absolute determinants, as required for the displayed
-root and the cyclic order in Definition 3.21.
+the larger. The triple condition uses absolute determinants, as in Definition 3.21.
 
 ## References
 
@@ -195,8 +195,10 @@ Are Prime Powers*, INTEGERS 26 (2026), Article A91, Section 4. -/
 public theorem fareyTree_false : fareyTree [false] = ((0, 1), (1, 2), (1, 1)) := by
   decide
 
--- The empty path is the root; use this equation when computing a vertex from its path.
-public theorem fareyTree_nil : fareyTree [] = ((0, 1), (1, 1), (1, 0)) := rfl
+/-- **Root of the Farey tree.** The empty path gives the vertex $(0/1, 1/1, 1/0)$,
+with $1/0$ representing infinity. -/
+public theorem fareyTree_nil : fareyTree [] = ((0, 1), (1, 1), (1, 0)) := by
+  simp [fareyTree]
 
 /-- **Last-step recursion for the Farey tree.** Appending a left step to a path takes the
 mediant of its left and middle entries, and appending a right step takes the mediant of its
@@ -214,21 +216,12 @@ $\gcd(a, b) = \gcd(c, d) = \gcd(e, f) = 1$ and
 $$|ad - bc| = |cf - de| = |eb - fa| = 1,$$
 where the differences are taken in $\mathbb{Z}$.
 
-The paper's printed condition writes $d/e$ for $e/f$.
-
 Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
 Are Prime Powers*, INTEGERS 26 (2026), Article A91, Section 3.2. -/
 public def IsFareyTriple (x y z : ℕ × ℕ) : Prop :=
   Nat.Coprime x.1 x.2 ∧ Nat.Coprime y.1 y.2 ∧ Nat.Coprime z.1 z.2 ∧
     |(x.1 : ℤ) * y.2 - x.2 * y.1| = 1 ∧ |(y.1 : ℤ) * z.2 - y.2 * z.1| = 1 ∧
     |(z.1 : ℤ) * x.2 - z.2 * x.1| = 1
-
--- The public test and client interface gives the six conditions without unfolding the predicate.
-public theorem isFareyTriple_iff (x y z : ℕ × ℕ) :
-    IsFareyTriple x y z ↔
-      Nat.Coprime x.1 x.2 ∧ Nat.Coprime y.1 y.2 ∧ Nat.Coprime z.1 z.2 ∧
-        |(x.1 : ℤ) * y.2 - x.2 * y.1| = 1 ∧ |(y.1 : ℤ) * z.2 - y.2 * z.1| = 1 ∧
-        |(z.1 : ℤ) * x.2 - z.2 * x.1| = 1 := Iff.rfl
 
 /-- **The triple $(0/1, 1/1, 1/0)$ is a Farey triple.** The fractions $0/1$, $1/1$ and $1/0$,
 given as the pairs of natural numbers $(0, 1)$, $(1, 1)$ and $(1, 0)$, form a Farey triple.
@@ -268,15 +261,28 @@ private theorem coprime_of_abs_fareyDet_eq_one {x y : ℕ × ℕ} (h : |fareyDet
   rw [Int.natAbs_natCast, h1] at ha
   exact Nat.dvd_one.mp ha
 
+/-- **Characterization by the three determinants.** Three pairs of natural numbers form a
+Farey triple exactly when all three cyclic determinants have absolute value one. No separate
+coprimality tests are needed. -/
+public theorem isFareyTriple_iff (x y z : ℕ × ℕ) :
+    IsFareyTriple x y z ↔
+      |(x.1 : ℤ) * y.2 - x.2 * y.1| = 1 ∧ |(y.1 : ℤ) * z.2 - y.2 * z.1| = 1 ∧
+      |(z.1 : ℤ) * x.2 - z.2 * x.1| = 1 := by
+  change IsFareyTriple x y z ↔ |fareyDet x y| = 1 ∧ |fareyDet y z| = 1 ∧ |fareyDet z x| = 1
+  constructor
+  · exact fun h => h.2.2.2
+  · rintro ⟨hxy, hyz, hzx⟩
+    exact ⟨coprime_of_abs_fareyDet_eq_one hxy, coprime_of_abs_fareyDet_eq_one hyz,
+      coprime_of_abs_fareyDet_eq_one hzx, hxy, hyz, hzx⟩
+
 private theorem isFareyTriple_mediant {x y : ℕ × ℕ} (h : |fareyDet x y| = 1) :
     IsFareyTriple x (x + y) y := by
   obtain ⟨hl, hr⟩ := fareyDet_mediant x y
   have hswap : |fareyDet y x| = 1 := by rw [fareyDet_swap, abs_neg, h]
-  exact (isFareyTriple_iff ..).mpr
-    ⟨coprime_of_abs_fareyDet_eq_one h, coprime_of_abs_fareyDet_eq_one (hr ▸ h),
-      coprime_of_abs_fareyDet_eq_one hswap,
-      by change |fareyDet x (x + y)| = 1; rw [hl, h],
-      by change |fareyDet (x + y) y| = 1; rw [hr, h], hswap⟩
+  apply (isFareyTriple_iff ..).mpr
+  change |fareyDet x (x + y)| = 1 ∧ |fareyDet (x + y) y| = 1 ∧ |fareyDet y x| = 1
+  rw [hl, hr]
+  exact ⟨h, h, hswap⟩
 
 -- The middle entry is the mediant, and the endpoint determinant is oriented.
 private theorem fareyTree_mediant_det (w : List Bool) :
@@ -394,7 +400,7 @@ public theorem fareyTree_properties :
       (fareyTree w).2.1.1 * (fareyTree w).2.2.2 < (fareyTree w).2.2.1 * (fareyTree w).2.1.2 := by
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro x y z h
-    obtain ⟨_, _, _, hxy, hyz, _⟩ := (isFareyTriple_iff ..).mp h
+    obtain ⟨hxy, hyz, _⟩ := (isFareyTriple_iff ..).mp h
     exact ⟨isFareyTriple_mediant hxy, isFareyTriple_mediant hyz⟩
   · intro w
     obtain ⟨hm, hd⟩ := fareyTree_mediant_det w
@@ -420,10 +426,14 @@ Are Prime Powers*, INTEGERS 26 (2026), Article A91, Definition 4.3. -/
 public def IsGenMarkovCharNumber (mr mt ms x : ℕ) : Prop :=
   0 < x ∧ 2 * x < mt ∧ ((mt : ℤ) ∣ mr * x - ms ∨ (mt : ℤ) ∣ mr * x + ms)
 
--- The characteristic-number predicate in terms of its size and divisibility conditions.
+/-- **Congruence criterion for a characteristic number.** For natural numbers $m_r$, $m_t$,
+$m_s$ and $x$, a characteristic number $x$ is exactly a number with $0 < x$ and $2x < m_t$
+for which one of $m_s$ and $-m_s$ is congruent to $m_rx$ modulo $m_t$ in the integers. -/
 public theorem isGenMarkovCharNumber_iff {mr mt ms x : ℕ} :
-    IsGenMarkovCharNumber mr mt ms x ↔
-      0 < x ∧ 2 * x < mt ∧ ((mt : ℤ) ∣ mr * x - ms ∨ (mt : ℤ) ∣ mr * x + ms) := Iff.rfl
+    IsGenMarkovCharNumber mr mt ms x ↔ 0 < x ∧ 2 * x < mt ∧
+      ((ms : ℤ) ≡ (mr : ℤ) * x [ZMOD (mt : ℤ)] ∨
+        -(ms : ℤ) ≡ (mr : ℤ) * x [ZMOD (mt : ℤ)]) := by
+  simp only [IsGenMarkovCharNumber, Int.modEq_iff_dvd, sub_neg_eq_add]
 
 /-- **Characteristic number of $(1, 5, 2)$.** The number $2$ is a characteristic number of
 $(m_r, m_t, m_s) = (1, 5, 2)$: indeed $0 < 2 < 5/2$ and $1 \cdot 2 \equiv 2 \pmod 5$.
@@ -532,7 +542,9 @@ private theorem fareyTree_right_den_le_num (w : List Bool) :
 private theorem Vertex.dvd_sub {k a b c u : ℕ} (h : Vertex k (a, b, c))
     (hu : IsGenMarkovCharNumber a b c u) : (b : ℤ) ∣ a * u - c := by
   obtain ⟨ht, ⟨cop, p, q, hp, hq, he⟩, _⟩ := h
-  obtain ⟨hu, hbound, hpos | hneg⟩ := isGenMarkovCharNumber_iff.mp hu
+  obtain ⟨hu, hbound, hmod⟩ := isGenMarkovCharNumber_iff.mp hu
+  simp only [Int.modEq_iff_dvd, sub_neg_eq_add] at hmod
+  rcases hmod with hpos | hneg
   · exact hpos
   · exfalso
     have hd : (b : ℤ) ∣ a * (u + q) := by
