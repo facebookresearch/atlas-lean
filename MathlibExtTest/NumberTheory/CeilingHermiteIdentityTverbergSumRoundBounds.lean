@@ -60,4 +60,22 @@ example : |tverbergSum (fun y : ℝ => ⌈y - 1 / 2⌉) (fun _ : Fin 2 => 1) 0 (
 example : |tverbergSum (fun y : ℝ => ⌈y - 1 / 2⌉) ![1, -2] 3 (-1)| ≤ 1 := by
   simpa using abs_le.mpr ((tverbergSum_roundDown_bounds (ℓ := 2) (by decide)).1 ![1, -2] 3 (-1))
 
+open Finset in
+-- A full odd period cancels, and the next term attains the upper bound.
+example : ∑ k ∈ range 4, tverbergSum round ![-2, 1] 3 k = 1 := by
+  norm_num [sum_range_succ, tverbergSum_two, round_eq]
+
+open Finset in
+-- At half-integer ties the upward rounding gives two consecutive terms of `-1`.
+example : ∑ k ∈ range 2, tverbergSum round ![2, 2] 4 k = -2 := by
+  norm_num [sum_range_succ, tverbergSum_two, round_eq]
+
+open Finset in
+example : ∑ k ∈ range 4, tverbergSum round ![-2, 1] 0 k = 0 := by
+  simp [tverbergSum_two]
+
+open Finset in
+example : |∑ k ∈ range (3 + 1), tverbergSum round ![-2, 1] 3 k| ≤ 1 := by
+  exact abs_le.mpr (tverbergPartialSum_round_two_bounds.1 (-2) 1 3 3)
+
 end MathlibExtTest.NumberTheory.CeilingHermiteIdentityTverbergSumRoundBounds
