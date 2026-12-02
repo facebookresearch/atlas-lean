@@ -35,24 +35,6 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.MorphismProperty Simpli
 
 namespace SimplexCategory
 
-/-- The complete original epi--image--mono factorization of a simplex map. -/
-def reedyFactor {i j : SimplexCategory} (f : i ⟶ j) :
-    ReedyFactorization (monomorphisms SimplexCategory) (epimorphisms SimplexCategory) f :=
-  MorphismProperty.MapFactorizationData.mk (image f) (factorThruImage f) (image.ι f)
-    (image.fac f) inferInstance inferInstance
-
-/-- Every original complete epi--mono factor is the canonical native record. -/
-theorem reedyFactor_unique {i j : SimplexCategory} (f : i ⟶ j)
-    (a : ReedyFactorization (monomorphisms SimplexCategory) (epimorphisms SimplexCategory) f) :
-    a = reedyFactor f := by
-  let := reedyStructure.subsingleton_mapFactorizationData f
-  exact Subsingleton.elim _ _
-
-/-- The original image factor is exactly Mathlib's selected native factor, including both maps. -/
-theorem reedyFactor_eq_canonical {i j : SimplexCategory} (f : i ⟶ j) :
-    reedyFactor f = reedyStructure.mapFactorizationData f :=
-  (reedyFactor_unique f _).symm
-
 /-- The ordinary simplex Reedy interface uses the established canonical Reedy structure. -/
 def reedy : CategoryTheory.ReedyStructure SimplexCategory ℕ :=
   { CategoryTheory.ReedyStructure.ofCanonical reedyStructure with factor := reedyFactor }
