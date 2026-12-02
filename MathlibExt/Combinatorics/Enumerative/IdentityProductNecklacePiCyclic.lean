@@ -60,8 +60,6 @@ public theorem card_pow_eq_one_zmod (a b : ℕ) [NeZero a] :
   rw [← h]
   exact Nat.card_congr (Equiv.subtypeEquivRight fun x => by simp [MonoidHom.mem_ker])
 
-namespace identityProductNecklace_count_pi_cyclic
-
 /-- Rotating the indices `m` times by `finRotate n` adds `m` to them, modulo `n`. -/
 private theorem finRotate_pow_apply_val {n : ℕ} (m : ℕ) (i : Fin n) :
     (((finRotate n) ^ m) i : ℕ) = (i.val + m) % n := by
@@ -72,12 +70,13 @@ private theorem finRotate_pow_apply_val {n : ℕ} (m : ℕ) (i : Fin n) :
     rw [pow_succ', Equiv.Perm.mul_apply, finRotate_apply, Fin.val_add, ih, Fin.val_one',
       Nat.mod_add_mod, Nat.add_mod_mod, Nat.add_assoc]
 
-/-- The rotation orbit of a tuple is the set of its shifts by `m < n` positions, written as in
-`MetaMathlibExt.identity_product_necklace_count`. -/
-private theorem tupleRotationOrbit_eq_shifts {α : Type*} {n : ℕ} (hn : 0 < n) (x : Fin n → α) :
+/-- **Rotation orbits as bounded modular shifts.** For positive length `n`, all rotations of
+an `n`-tuple are obtained by adding a shift `m < n` to the indices modulo `n`. -/
+public theorem tupleRotationOrbit_eq_shifts {α : Type*} {n : ℕ} (hn : 0 < n) (x : Fin n → α) :
     tupleRotationOrbit x =
       {y | ∃ m : ℕ, m < n ∧ ∀ i : Fin n, y i = x ⟨(i.val + m) % n, Nat.mod_lt _ hn⟩} := by
   ext y
+  rw [mem_tupleRotationOrbit_iff]
   constructor
   · rintro ⟨m, rfl⟩
     refine ⟨m % n, Nat.mod_lt _ hn, fun i => congrArg x (Fin.ext ?_)⟩
@@ -86,6 +85,8 @@ private theorem tupleRotationOrbit_eq_shifts {α : Type*} {n : ℕ} (hn : 0 < n)
   · rintro ⟨m, -, hm⟩
     exact ⟨m, funext fun i =>
       (hm i).trans (congrArg x (Fin.ext (finRotate_pow_apply_val m i).symm))⟩
+
+namespace identityProductNecklace_count_pi_cyclic
 
 /-- In `C_{k_1} × ⋯ × C_{k_m}`, the equation `g ^ e = 1` has `∏ i, gcd(k_i, e)` solutions. -/
 private theorem card_pow_eq_one_pi {m : ℕ} (k : Fin m → ℕ) [∀ i, NeZero (k i)] (e : ℕ) :
