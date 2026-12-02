@@ -23,6 +23,6 @@ Use the commuting self-adjoint real and imaginary parts and their joint spectral
 
 ## Sources
 
-- Michael Reed and Barry Simon, *Methods of Modern Mathematical Physics I: Functional Analysis*, revised and enlarged edition, Academic Press, 1980.
-- John B. Conway, *A Course in Functional Analysis*, second edition, Springer, 1990.
-- C. Remling, *Functional Analysis* lecture notes, Chapter 10, Theorem 10.7 (the bounded-normal multiplication representation).
+- John B. Conway, *A Course in Functional Analysis*, second edition, Graduate Texts in Mathematics 96, Springer, 1990, Chapter IX, §4, Theorem 4.6 and Proposition 4.7: a bounded normal operator is represented by an essentially bounded multiplier, with a σ-finite representing measure when the Hilbert space is separable.
+
+**Finite-measure reweighting.** This is a consequence of the σ-finite representation. Partition $M$ into measurable sets $E_n$ of finite measure and put $w=\sum_{n\ge1}2^{-n}(1+\mu(E_n))^{-1}1_{E_n}$. Then $w>0$ and $\nu=w\mu$ is finite. The unitary $V:L^2(\mu)\to L^2(\nu)$ given by $Vh=w^{-1/2}h$ preserves the multiplication symbol and its essential boundedness. This supplies the finite measure in the statement; it is not an additional hypothesis on the operator.
