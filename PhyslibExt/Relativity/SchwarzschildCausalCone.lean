@@ -75,10 +75,12 @@ private lemma cone_bound {M r w v : ℝ} (hM : 0 < M) (hr : 0 < r)
 
 /-! ## B. Propagation along a segment -/
 
-/-- No outward crossing of `r = 2M` in ingoing Painlevé–Gullstrand vacuum coordinates.
-Suppose `r` is continuous on `[a,b]` and has derivative `w` on `(a,b)`. If its positive-radius
-trajectory satisfies the causal tangent inequality (including transverse speed `v`), a start
-at or inside the gravitational radius forces the endpoint to remain at or inside it. -/
+/-- In Schwarzschild vacuum of mass `M > 0`, use ingoing Painlevé–Gullstrand time `t` and
+normalize the tangent by `dt = 1`. Let `a ≤ b` and let the areal radius `r` be continuous on
+`[a, b]`, positive on `(a, b)`, and have derivative `w(t)` at each `t` in `(a, b)`. Suppose
+`(w(t) + √(2M/r(t)))² + v(t)² ≤ 1` there, where `v` is the transverse speed including the
+areal-radius factor. Then `r(a) ≤ 2M` implies `r(b) ≤ 2M`: no future causal segment satisfying
+these conditions crosses the gravitational radius outward. -/
 public theorem no_outward_crossing {M a b : ℝ} (hM : 0 < M) (hab : a ≤ b)
     {r w v : ℝ → ℝ} (hcont : ContinuousOn r (Icc a b))
     (hd : ∀ t ∈ Ioo a b, HasDerivAt r (w t) t)
