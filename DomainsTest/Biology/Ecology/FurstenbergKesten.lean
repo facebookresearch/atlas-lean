@@ -346,4 +346,71 @@ example : ∃ γ : Fin 2 → EReal, (∀ᵐ ω ∂muTwo, γ ω = fTwo ω) ∧
   have hnc := gamma_XTwo_not_const γ hval
   exact ⟨γ, hval, hnc, mt herg hnc⟩
 
+/-- The cyclic permutation of two atoms of equal mass. -/
+private def flipState : Fin 2 → Fin 2 := ![1, 0]
+
+private theorem ergodic_flipState : Ergodic flipState muTwo := by
+  have hm : Measurable flipState := measurable_of_countable _
+  apply Ergodic.of_preimage_eq (⟨hm, ?_⟩ : MeasurePreserving flipState muTwo muTwo)
+  · intro s _ hs
+    have h10 : (1 : Fin 2) ∈ s ↔ (0 : Fin 2) ∈ s := Set.ext_iff.mp hs 0
+    rw [eventuallyEmptyOrUniv_iff]
+    by_cases h0 : (0 : Fin 2) ∈ s
+    · left
+      apply Filter.Eventually.of_forall
+      intro i
+      fin_cases i
+      · exact h0
+      · exact h10.mpr h0
+    · right
+      apply Filter.Eventually.of_forall
+      intro i
+      fin_cases i
+      · exact h0
+      · exact fun h1 => h0 (h10.mp h1)
+  · unfold muTwo
+    rw [Measure.map_smul _ hm.aemeasurable, Measure.map_add _ _ hm,
+      Measure.map_dirac' hm, Measure.map_dirac' hm]
+    exact congrArg ((1 / 2 : ENNReal) • ·) (add_comm (Measure.dirac (1 : Fin 2)) (Measure.dirac 0))
+
+/-- The product of the two nonzero factors depends on their order: `B A = 0`, but `A B = B`. -/
+private def factors : Fin 2 → Matrix (Fin 2) (Fin 2) ℝ :=
+  ![!![1, 0; 0, 0], !![0, 1; 0, 0]]
+
+private theorem two_steps : orbitProduct flipState factors 2 0 = 0 ∧
+    orbitProduct flipState factors 2 1 = !![(0 : ℝ), 1; 0, 0] := by
+  constructor <;> ext i j <;> fin_cases i <;> fin_cases j <;>
+    norm_num [orbitProduct, flipState, factors, Matrix.mul_apply, Fin.sum_univ_two]
+
+private theorem zero_tail (k : ℕ) : orbitProduct flipState factors (k + 2) 0 = 0 := by
+  induction k with
+  | zero => exact two_steps.1
+  | succ k ih =>
+    change factors (flipState^[k + 2] 0) * orbitProduct flipState factors (k + 2) 0 = 0
+    rw [ih, mul_zero]
+
+/-- On the two-cycle, the noncommuting factors give different two-step products. The zero product
+at the first atom forces growth rate `-∞` there; ergodicity gives the same rate at the other atom. -/
+example : ∃ γ : Fin 2 → EReal,
+    (∀ᵐ ω ∂muTwo, Tendsto (fun n : ℕ => (((n : ℝ)⁻¹ : ℝ) : EReal) *
+      logNormProduct flipState factors n ω) atTop (𝓝 (γ ω))) ∧ γ 0 = ⊥ ∧ γ 1 = ⊥ := by
+  obtain ⟨γ, hconv, herg⟩ := furstenberg_kesten muTwo flipState
+    ergodic_flipState.toMeasurePreserving factors (fun _ _ => measurable_of_countable _)
+    Integrable.of_finite
+  have hlimit : Tendsto (fun n : ℕ => (((n : ℝ)⁻¹ : ℝ) : EReal) *
+      logNormProduct flipState factors n 0) atTop (𝓝 ⊥) := by
+    apply tendsto_const_nhds.congr'
+    filter_upwards [eventually_ge_atTop 2] with n hn
+    obtain ⟨k, rfl⟩ : ∃ k, n = k + 2 := ⟨n - 2, by omega⟩
+    have hpos : (0 : EReal) < ((((k + 2 : ℕ) : ℝ)⁻¹ : ℝ) : EReal) := by
+      rw [← EReal.coe_zero]
+      exact_mod_cast (by positivity : (0 : ℝ) < ((k + 2 : ℕ) : ℝ)⁻¹)
+    simp only [logNormProduct, zero_tail, nnNorm_zero, ENNReal.coe_zero, ENNReal.log_zero]
+    exact (EReal.mul_bot_of_pos hpos).symm
+  have h0 := ((ae_muTwo_iff MeasurableSet.of_discrete).mp hconv).1.2
+  have hv : γ 0 = ⊥ := tendsto_nhds_unique h0 hlimit
+  obtain ⟨c, hc⟩ := herg ergodic_flipState
+  obtain ⟨hc0, hc1⟩ := (ae_muTwo_iff MeasurableSet.of_discrete).mp hc
+  exact ⟨γ, hconv.mono (fun _ h => h.2), hv, hc1.trans (hc0.symm.trans hv)⟩
+
 end DomainsTest.Biology.Ecology.FurstenbergKesten
