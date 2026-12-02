@@ -1797,6 +1797,58 @@ theorem card_chordDiagramOn [Finite V] (hA : Function.Involutive A) (hAf : ∀ v
 
 end Position
 
+section Optimal
+
+variable {X Y : V → V}
+
+theorem dcjDist_le_of_chain {l : List (V → V)} (hc : (X :: l).IsChain IsDCJ)
+    (hl : (X :: l).getLast? = some Y) : dcjDist X Y ≤ l.length :=
+  Nat.sInf_le ⟨l, hc, hl, rfl⟩
+
+theorem exists_chain_dcjDist [Finite V] (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ v)
+    (hY : Function.Involutive Y) (hYf : ∀ v, Y v ≠ v) :
+    ∃ l : List (V → V), (X :: l).IsChain IsDCJ ∧ (X :: l).getLast? = some Y ∧
+      l.length = dcjDist X Y := by
+  have htop : ∀ u v : V, (⊤ : SimpleGraph V).Reachable u v := fun u v => by
+    by_cases h : u = v
+    · subst h; rfl
+    · exact ((top_adj u v).2 h).reachable
+  have h2 := two_mul_numCycles_self hY hYf
+  have hle := numCycles_le_numCycles_self X Y
+  obtain ⟨l, hc, hl, hlen, -⟩ := exists_chain ⊤ hY hYf (fun v => htop _ _)
+    (numCycles Y Y - numCycles X Y) X hX hXf (fun v => htop _ _) (by omega)
+  refine ⟨l, hc.imp fun _ _ h => h.isDCJ, hl, ?_⟩
+  rw [hlen, dcjDist_eq hX hXf hY hYf]
+  omega
+
+-- A genome covering all vertices lies on an optimal sorting scenario exactly when
+-- `d(A, M) + d(M, B) = d(A, B)`.
+theorem mem_optimal_iff {A B M : V → V} [Finite V] (hA : Function.Involutive A)
+    (hAf : ∀ v, A v ≠ v) (hB : Function.Involutive B) (hBf : ∀ v, B v ≠ v)
+    (hM : Function.Involutive M) (hMf : ∀ v, M v ≠ v) :
+    (∃ l : List (V → V), (A :: l).IsChain IsDCJ ∧ (A :: l).getLast? = some B ∧
+      l.length = dcjDist A B ∧ M ∈ A :: l) ↔ dcjDist A M + dcjDist M B = dcjDist A B := by
+  obtain ⟨l₁, hc₁, hl₁, hlen₁⟩ := exists_chain_dcjDist hA hAf hM hMf
+  obtain ⟨l₂, hc₂, hl₂, hlen₂⟩ := exists_chain_dcjDist hM hMf hB hBf
+  obtain ⟨hc, hl⟩ := chain_join l₂ hc₂ l₁ A hc₁ hl₁
+  have htri : dcjDist A B ≤ dcjDist A M + dcjDist M B := by
+    have := dcjDist_le_of_chain hc (hl.trans hl₂)
+    rwa [List.length_append, hlen₁, hlen₂] at this
+  constructor
+  · rintro ⟨l, hc', hl', hlen, hMl⟩
+    obtain ⟨m₁, m₂, h1, h2, h3, h4, h5⟩ := chain_split l A hc' hl' hMl
+    have := dcjDist_le_of_chain h1 h2
+    have := dcjDist_le_of_chain h3 h4
+    omega
+  · intro h
+    refine ⟨l₁ ++ l₂, hc, hl.trans hl₂, by rw [List.length_append, hlen₁, hlen₂, h], ?_⟩
+    have hMl := List.mem_of_getLast? hl₁
+    rcases List.mem_cons.1 hMl with h' | h'
+    · exact List.mem_cons.2 (Or.inl h')
+    · exact List.mem_cons.2 (Or.inr (List.mem_append.2 (Or.inl h')))
+
+end Optimal
+
 /-! ### Counting intermediate genomes -/
 
 section Counting
@@ -1874,6 +1926,46 @@ theorem card_isICSIntermediate [Fintype V] (hA : Function.Involutive A) (hAf : �
   | h v =>
     rw [card_chordDiagramOn hA hAf hB hBf v, card_supp hA hAf hB hBf]
     simp
+
+/-- **Intermediate genomes are non-crossing chord diagrams in the breakpoint graph**
+(Feijão 2015, Theorem 1 and Eq. (2)). Let `A` and `B` be genomes on the vertex set `V` of their
+circular breakpoint graph `BP(A, B)` (`breakpointGraph`), each pairing every vertex with another
+one, so that `|V| = 2n` and the `c` connected components of `BP(A, B)` are its `AB`-cycles. Then:
+* the DCJ distance (`dcjDist`) is `d(A, B) = n - c`;
+* a genome `M` pairing every vertex with another one occurs in a sorting scenario of
+  `d(A, B)` DCJs (`IsDCJ`) from `A` to `B` exactly when `d(A, M) + d(M, B) = d(A, B)`;
+* a genome `M` is an intermediate genome of `A` and `B` in an independent component scenario
+  (`IsICSIntermediate`) exactly when every adjacency `{v, M v}` of `M` is a chord of an
+  `AB`-cycle, no two of these chords cross (`NoncrossingChords`), and they cover all vertices;
+* every `AB`-cycle `K` has an even number `|K|` of vertices and carries exactly the Catalan
+  number `C_{|K|/2}` of perfect non-crossing chord diagrams (`IsChordDiagramOn`);
+* the number of such intermediate genomes is `IG(A, B) = ∏_K C_{|K|/2}`, the product over the
+  `AB`-cycles `K`.
+
+Source: P. Feijão, "Reconstruction of ancestral gene orders using intermediate genomes",
+BMC Bioinformatics 16 (Suppl. 14) (2015) S3, Methods (Theorem 1, Lemmas 1–4, Eq. (2)). -/
+theorem intermediate_genomes_noncrossing [Fintype V] {A B : V → V} (hA : Function.Involutive A)
+    (hAf : ∀ v, A v ≠ v) (hB : Function.Involutive B) (hBf : ∀ v, B v ≠ v) :
+    dcjDist A B = Fintype.card V / 2 - Nat.card (breakpointGraph A B).ConnectedComponent ∧
+    (∀ M : V → V, Function.Involutive M → (∀ v, M v ≠ v) →
+      ((∃ l : List (V → V), (A :: l).IsChain IsDCJ ∧ (A :: l).getLast? = some B ∧
+        l.length = dcjDist A B ∧ M ∈ A :: l) ↔ dcjDist A M + dcjDist M B = dcjDist A B)) ∧
+    (∀ M : V → V, Function.Involutive M →
+      (IsICSIntermediate A B M ↔ (∀ v, (breakpointGraph A B).Reachable v (M v)) ∧
+        NoncrossingChords A B M ∧ ∀ v, M v ≠ v)) ∧
+    (∀ K : (breakpointGraph A B).ConnectedComponent, Even (Nat.card K.supp) ∧
+      Nat.card {N // IsChordDiagramOn A B K N} = catalan (Nat.card K.supp / 2)) ∧
+    Nat.card {M // IsICSIntermediate A B M} =
+      ∏ K : (breakpointGraph A B).ConnectedComponent, catalan (Nat.card K.supp / 2) := by
+  refine ⟨?_, fun M hM hMf => mem_optimal_iff hA hAf hB hBf hM hMf, fun M hM => ?_, fun K => ?_,
+    card_isICSIntermediate hA hAf hB hBf⟩
+  · rw [dcjDist_eq hA hAf hB hBf, Nat.card_eq_fintype_card]; rfl
+  · rw [isICSIntermediate_iff hA hAf hB hBf hM]
+    tauto
+  · induction K using ConnectedComponent.ind with
+    | h v =>
+      rw [card_supp hA hAf hB hBf, card_chordDiagramOn hA hAf hB hBf v]
+      exact ⟨even_two_mul _, by simp⟩
 
 end Counting
 
