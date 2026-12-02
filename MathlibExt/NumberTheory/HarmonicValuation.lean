@@ -17,7 +17,7 @@ import Mathlib.Algebra.Order.Group.MinMax
 import Mathlib.Data.Nat.Bitwise
 import Mathlib.Tactic.Positivity
 import MathlibExt.Combinatorics.Enumerative.StirlingAscPochhammer
-import MathlibExt.NumberTheory.Recurrences.FibonacciPrimitivePart
+import MathlibExt.NumberTheory.Padics.PadicValRat
 
 /-!
 # The `2`-adic valuation of differences of harmonic numbers
@@ -556,14 +556,30 @@ theorem padicValRat_two_harmonic_sub_piecewise (m n : ℕ)
 
 /-! ### Elementary symmetric sums of reciprocals -/
 
-/-- `E_k(n, N)`: the `k`-th elementary symmetric function of
-`1/(n - N + 1), 1/(n - N + 2), …, 1/n` (the paper's `E_k(n, am)` with
-`N = am`).
+/-- `E_k(n, N)`: the `k`-th elementary symmetric function of the reciprocals
+`1/i` with `n - N < i ≤ n` (the paper's `E_k(n, am)` with `N = am`).
+Subtraction is on natural numbers, so `N > n` uses all denominators from `1` to `n`,
+whereas `N = 0` gives an empty interval.
 
 Source: Lengyel, *On the 2-Adic Valuation of Differences of Harmonic
 Numbers*, INTEGERS 24 (2024), Article A27, Section 4, equation (4.1). -/
 public def harmonicElemSymm (n N k : ℕ) : ℚ :=
   ∑ s ∈ (Finset.Ioc (n - N) n).powersetCard k, ∏ i ∈ s, (1 / i : ℚ)
+
+/-- **First elementary symmetric sum as a harmonic difference.** For natural numbers `n` and `N`,
+`E₁(n, N) = H_n - H_{n-N}`, with subtraction truncated at zero in the lower index.
+
+Source: Tamás Lengyel, *On the 2-Adic Valuation of Differences of Harmonic Numbers*, INTEGERS
+24 (2024), Article A27, Section 4, p. 7, immediately after equation (4.1). -/
+theorem harmonicElemSymm_one_eq_harmonic_sub (n N : ℕ) :
+    harmonicElemSymm n N 1 = harmonic n - harmonic (n - N) := by
+  have hsum (m n : ℕ) (hmn : m ≤ n) :
+      ∑ i ∈ Finset.Ioc m n, (1 / i : ℚ) = harmonic n - harmonic m := by
+    induction n, hmn using Nat.le_induction with
+    | base => simp
+    | succ n hmn ih =>
+      rw [Finset.sum_Ioc_succ_top hmn, ih, harmonic_succ, add_sub_right_comm, one_div]
+  simpa [harmonicElemSymm, Finset.powersetCard_one] using hsum (n - N) n (Nat.sub_le _ _)
 
 /-- `E_1(2, 2) = H_2 = 3/2` and `E_2(2, 2) = 1/2`.
 

@@ -49,6 +49,18 @@ Article 24.5.8, Section 1 (definition of a `(k+1:k)`-pebbling move). -/
 public def pebblingStep {n : ℕ} (k : ℕ) (a : Fin n → ℕ) (i j : Fin n) : Fin n → ℕ :=
   Function.update (Function.update a i (a i - (k + 1))) j (a j + k)
 
+/-- **Pile sizes after a pebbling step.** The receiving pile gains $k$ pebbles, a distinct
+sending pile loses $k+1$ (truncated at zero), and all other piles are unchanged. -/
+public theorem pebblingStep_apply {n : ℕ} (k : ℕ) (a : Fin n → ℕ) (i j v : Fin n) :
+    pebblingStep k a i j v = if v = j then a v + k else if v = i then a v - (k + 1) else a v := by
+  by_cases hj : v = j
+  · subst v
+    simp [pebblingStep]
+  by_cases hi : v = i
+  · subst v
+    simp [pebblingStep, hj]
+  simp [pebblingStep, hi, hj]
+
 /-- **A pebbling move removes exactly one pebble.** Let $n, k \in \mathbb{N}$, let $a$ assign
 $a(x) \in \mathbb{N}$ pebbles to each vertex $x \in \{0, \dots, n-1\}$, and let $i \ne j$ be
 vertices with $a(i) \ge k + 1$. Then the pebbling step from $i$ to $j$, which removes $k + 1$
