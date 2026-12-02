@@ -26,6 +26,15 @@ import Mathlib.RingTheory.PowerSeries.Substitution
 A cut set is represented by a linear composition and an offset within the unique
 part that contains the marked vertex. Its size weights the coefficient of the
 formal derivative, while the remaining part count is selected by a residue class.
+For linear compositions with allowed part sizes in `A` and `q < m`, the same residue-class
+series enumerates positive tuples directly, including the empty tuple when `q = 0`.
+
+## References
+
+* Joshua P. Bowman, *Compositions with an Odd Number of Parts, and Other Congruences*,
+  Journal of Integer Sequences 27 (2024), Article 24.3.6, pp. 1–38,
+  Theorem 3 (p. 9), with the linear formula and its proof on p. 9 and the circular
+  proof on pp. 9–10. https://cs.uwaterloo.ca/journals/JIS/VOL27/Bowman/bowman4.pdf
 -/
 
 namespace MetaMathlibExt
@@ -134,6 +143,7 @@ private theorem circularPartSize_of_least {n s g : ℕ} {S : Finset ℕ}
     intro d hd
     obtain ⟨⟨h₁, h₂⟩, hs⟩ := (Finset.mem_filter.mp hd).imp Finset.mem_Icc.mp id
     exact hmin d h₁ h₂ hs
+  rw [circularPartSize_eq_min]
   change T.min.untopD 0 = g
   rw [← Finset.coe_min' ⟨g, hg⟩, hm]
   rfl
@@ -298,7 +308,7 @@ private theorem circularCount_conv (μ : ℕ → ℕ) {m q : ℕ} (hq : q < m) (
   let cs (a : ℕ) := (Finset.univ : Finset (Composition (n - a))).filter
     (fun c => c.length % m = r)
   have hrq : q % m = q := Nat.mod_eq_of_lt hq
-  unfold circularCompositionCountMod
+  rw [circularCompositionCountMod_eq_sum]
   symm
   change (∑ a ∈ Finset.Icc 1 n, (a * μ a) * linearWeight μ m r (n - a)) = _
   have hassoc (a : ℕ) : (a * μ a) * linearWeight μ m r (n - a) =
@@ -338,7 +348,9 @@ private theorem circularCount_conv (μ : ℕ → ℕ) {m q : ℕ} (hq : q < m) (
 
 -- Linear coefficient bridge: finitely supported exponents, positive tuples, and compositions.
 
-private theorem coeff_partSeries (μ : ℕ → ℕ) (d : ℕ) :
+/-- **Coefficients of the part series.** The constant coefficient is zero; at every positive
+degree `d`, the coefficient is the multiplicity of the part `d`. -/
+public theorem coeff_partSeries (μ : ℕ → ℕ) (d : ℕ) :
     PowerSeries.coeff d (partSeries μ) = if d = 0 then 0 else (μ d : ℚ) := by
   simp [partSeries]
 
@@ -534,6 +546,23 @@ private theorem circularSeries_linear (μ : ℕ → ℕ) {m q : ℕ} (hq : q < m
       rw [Finset.mem_Icc] at hn
       omega
     simp [hz]
+
+/-- Theorem 3 (linear compositions): for `A ⊆ ℕ`, `m ≥ 1` and `0 ≤ q < m`,
+`∑ b(A, m, q; n) xⁿ = (j^A(x))^q / (1 - (j^A(x))^m)`.
+
+Source: Bowman, *Compositions with an Odd Number of Parts, and Other
+Congruences*, Journal of Integer Sequences 27 (2024), Article 24.3.6,
+Theorem 3 (`jis-2024-24.3.6-thm-3`). -/
+public theorem compositionCountMod_generatingFunction (A : Set ℕ) [DecidablePred (· ∈ A)]
+    {m q : ℕ} (hq : q < m) :
+    PowerSeries.mk (fun n => (compositionCountMod (setMultiplicity A) m q n : ℚ))
+      = partSeries (setMultiplicity A) ^ q * (1 - partSeries (setMultiplicity A) ^ m)⁻¹ := by
+  rw [← linearSeries_eq (setMultiplicity A) hq]
+  apply PowerSeries.ext
+  intro n
+  simp only [linearSeries, PowerSeries.coeff_mk, linearWeight_eq_sum_powers,
+    coeff_power_partSeries, compositionCountMod_eq_sum, Nat.mod_eq_of_lt hq,
+    Nat.cast_sum, Nat.cast_prod]
 
 /-- Theorem 3 (circular compositions): for `A ⊆ ℕ`, `m ≥ 1` and `0 ≤ q < m`,
 `∑ c(A, m, q; n) xⁿ = x (j^A(x))^e (d/dx j^A(x)) / (1 - (j^A(x))^m)` with `e = m - 1` if `q = 0`
