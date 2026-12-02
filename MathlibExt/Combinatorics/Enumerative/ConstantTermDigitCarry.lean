@@ -30,7 +30,10 @@ namespace MetaMathlibExt
 
 open LaurentPolynomial
 
-private theorem coeff_pow_zero (α β γ : ℤ) : (linearLaurent α β γ ^ 0).coeff 0 = 1 := by
+/-- **Constant coefficient of the zeroth power.** For any integer coefficients the zeroth
+power of the linear Laurent polynomial has constant coefficient `1`. -/
+public theorem linearLaurent_pow_zero_coeff_zero (α β γ : ℤ) :
+    (linearLaurent α β γ ^ 0).coeff 0 = 1 := by
   simp [AddMonoidAlgebra.one_def, -single_eq_C_mul_T]
 
 /-- The digit product for a nonzero exponent begins with its least significant digit. -/
@@ -44,7 +47,7 @@ private theorem constantTerm_append_digit (α β γ : ℤ) {p : ℕ} (hp : p.Pri
   by_cases hz : u * p + d = 0
   · have hu : u = 0 := (Nat.mul_eq_zero.mp (by omega : u * p = 0)).resolve_right hp.ne_zero
     have hd' : d = 0 := by omega
-    simp [hu, hd', a, coeff_pow_zero]
+    simp [hu, hd', a, linearLaurent_pow_zero_coeff_zero]
   have hdiv : (u * p + d) / p = u := by
     rw [Nat.mul_comm u p, Nat.mul_add_div hp.pos, Nat.div_eq_of_lt hd, Nat.add_zero]
   have hmod : (u * p + d) % p = d := by
@@ -105,7 +108,7 @@ public theorem constantTermLinearCombination_digit_decomposition
     | succ j ih =>
       rw [pow_succ, ← Nat.mul_assoc]
       exact (by
-        simpa only [Nat.add_zero, a, coeff_pow_zero, mul_one] using
+        simpa only [Nat.add_zero, a, linearLaurent_pow_zero_coeff_zero, mul_one] using
           constantTerm_append_digit α β γ hp (v * p ^ j) 0 hp.pos :
           a (v * p ^ j * p) ≡ a (v * p ^ j) [ZMOD p]).trans ih
   let u := (q * p + m + 1) * p ^ k

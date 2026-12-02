@@ -42,6 +42,10 @@ INTEGERS 26 (2026), Article A22, Definitions. -/
 @[expose] public noncomputable def centralTrinomial (a b : ℤ) (n : ℕ) : ℤ :=
   (trinomialLaurent a b ^ n).coeff 0
 
+/- The defining constant-term formula, with the symmetric Laurent polynomial written out. -/
+public theorem centralTrinomial_eq_const (a b : ℤ) (n : ℕ) :
+    centralTrinomial a b n = ((C a * T (-1) + C b + C a * T 1) ^ n).coeff 0 := rfl
+
 /-- **Generalized Motzkin numbers.** For integers $a, b$ and a natural number $n$, the generalized
 Motzkin number $M^{(a,b)}_n$ is the constant term of the Laurent polynomial
 $(a x^{-1} + b + a x)^n (1 - x^2)$ with integer coefficients.
