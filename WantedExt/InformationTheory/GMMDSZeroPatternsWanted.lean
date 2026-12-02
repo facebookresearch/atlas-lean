@@ -30,11 +30,14 @@ public section
 
 namespace Cslib.CodingTheory.GMMDS
 
-/-- For each positive dimension at most the length, prescribed zero sets satisfy two
-complementary facts. Every MDS generator realizing them forces the intersection inequalities.
-Conversely, when those inequalities hold, every maximal minor of the matrix with independent
-variables in the unprescribed entries is a nonzero polynomial. Thus the generic matrix over
-the rational function field is an MDS generator. -/
+/-- **GM-MDS zero-pattern criterion for maximal minors.** Let `0 < k ≤ n` and prescribe a set
+of zero columns in each of the `k` rows. If a generator matrix realizes these zeros and its
+row code has dimension `k` and minimum distance `n - k + 1`, the pattern is admissible.
+Conversely, if the pattern is admissible, every `k`-column minor of the generic matrix is a
+nonzero polynomial: its prescribed entries are zero and its other entries are distinct variables.
+
+Source: S. Lovett, *MDS matrices over small fields: a proof of the GM-MDS conjecture*, §1,
+<https://arxiv.org/abs/1803.02523>. -/
 theorem_wanted zeroPatternCriterion {F : Type*} [Field F] [DecidableEq F]
     {k n : ℕ} (hk : 0 < k) (hkn : k ≤ n) (Z : Fin k → Finset (Fin n)) :
     (∀ G : Matrix (Fin k) (Fin n) F, (∀ i, ∀ j ∈ Z i, G i j = 0) →
