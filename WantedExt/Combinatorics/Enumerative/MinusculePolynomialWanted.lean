@@ -18,6 +18,7 @@ public import MathlibExt.Combinatorics.Enumerative.MinusculePolynomial
 public import MathlibExt.Combinatorics.Enumerative.MinusculePolynomialClosedForm
 public import MathlibExt.Combinatorics.Enumerative.MinusculePolynomialLogConcavity
 public import MathlibExt.LinearAlgebra.Matrix.NonnegativeMinors
+public import MathlibExt.Combinatorics.Enumerative.MinusculePolynomialGamma
 
 /-!
 # Minuscule polynomials of type A
@@ -64,18 +65,6 @@ public theorem_wanted minusculePolynomialA_interlaces_succ (n : ℕ) (hn : 2 ≤
       ∀ (j : ℕ) (hj : j + 1 < n),
         r ⟨j, by omega⟩ ≤ s ⟨j, by omega⟩ ∧ s ⟨j, by omega⟩ ≤ r ⟨j + 1, hj⟩
 
-/-- **Gamma-positivity of the minuscule polynomials.** For every natural number $n$ there are
-non-negative integers $\gamma_{n,0}, \dots, \gamma_{n,\lfloor n/2 \rfloor}$ such that the type-A
-minuscule polynomial $N_n$ satisfies
-$N_n(x) = \sum_{k=0}^{\lfloor n/2 \rfloor} \gamma_{n,k}\, x^k (1 + x)^{n-2k}$.
-
-For $n = 0$ this holds with every $\gamma_{0,k} = 0$, since $N_0 = 0$.
-
-Source: Ding and Zeng, *Some New Results on the Minuscule Polynomials of Type A*, Journal of
-Integer Sequences 28 (2025), Article 25.1.2, Corollary 8. -/
-public theorem_wanted minusculePolynomialA_gamma_positive (n : ℕ) :
-    ∃ γ : ℕ → ℕ, minusculePolynomialA n =
-      ∑ k ∈ Finset.range (n / 2 + 1), C (γ k : ℚ) * X ^ k * (1 + X) ^ (n - 2 * k)
 
 /-- **Bourn–Erickson formula for the minuscule polynomials at one.** For every integer $n \ge 1$,
 the type-A minuscule polynomial $N_n$ satisfies $N_n(1) = (n - 1)\, 2^{2n-3}$.

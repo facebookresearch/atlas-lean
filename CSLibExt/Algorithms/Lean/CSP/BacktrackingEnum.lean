@@ -25,7 +25,7 @@ Main results, for every search order:
 
 * `toFinset_enumerateFC`: the listed assignments are exactly the solutions within the domains
   (`solutionFinset`).
-* `nodup_enumerateFC`: each solution is listed once when the value order has no repeats, as for
+* `nodup_enumerateFC`: no solution is listed twice when the value order has no repeats, as for
   `SearchOrder.ofLinearOrder` and `SearchOrder.mrv`; then `length_enumerateFC` counts solutions.
 * `backtrackFC_eq_head?_enumerateFC`: `backtrackFC` returns the first listed solution.
 
@@ -320,7 +320,8 @@ theorem eq_of_mem_searchEnum [Fintype X] (O : SearchOrder X D) :
         rw [hasg] at h2
         simpa using h2.symm
 
-/-- `searchEnum` lists no assignment twice when the value order has no repeats. -/
+/-- `searchEnum` lists no assignment twice when the value order has no repeats and every
+variable of `U` is unassigned in `asg`. -/
 theorem nodup_searchEnum [Fintype X] (O : SearchOrder X D)
     (hO : ∀ dom x, (O.vals dom x).Nodup) :
     ∀ (n : ℕ) (dom : X → Finset D) (asg : X → Option D) (U : Finset X),
@@ -381,7 +382,7 @@ theorem nodup_searchEnum [Fintype X] (O : SearchOrder X D)
         | none => exact List.nodup_nil
         | some σ => exact List.nodup_singleton σ
 
-/-- **Each solution is listed once** when the search order lists the values of each domain without
+/-- **No solution is listed twice** when the search order lists the values of each domain without
 repeats. -/
 theorem nodup_enumerateFC [Fintype X] (O : SearchOrder X D)
     (hO : ∀ dom x, (O.vals dom x).Nodup) (dom : X → Finset D) :

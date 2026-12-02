@@ -2,6 +2,7 @@
 
 Low-dimensional dynamics covers maps of the interval and circle, continued-fraction-type maps, flows in the plane and homeomorphisms of surfaces.
 
+- [Circle homeomorphisms](circle-homeomorphisms/README.md)
 - [Linearization of circle diffeomorphisms](linearization-of-circle-diffeomorphisms/README.md)
 - [Interval maps and digit laws](interval-maps-and-digit-laws/README.md)
 - [N-continued fraction expansions](n-continued-fraction-expansions/README.md)

@@ -5,7 +5,7 @@ I.10.6, and its ℓ-adic form, Milne's Theorem I.10.15, after §I.10 of his note
 *Abelian varieties*, with the steps of their proofs: the vanishing of homomorphisms from simple
 abelian varieties with infinite kernel, the divisibility of homomorphisms on Tate modules, and the
 finite generation of homomorphism groups. The proofs use [Poincaré's complete reducibility
-theorem](../../../abelian-varieties/gaudron-r-mond-isogeny-estimate/poincare-reducibility.md).
+theorem](../../../abelian-varieties/gaudron-r-mond-isogeny-estimate/complete-reducibility/poincare-reducibility.md).
 
 - [Homomorphisms of abelian varieties are determined by their action on Tate modules](homomorphisms-of-abelian-varieties-and-tate-modules.md)
 - [A homomorphism from a simple abelian variety with infinite kernel is zero](homomorphisms-from-simple-abelian-varieties.md)
