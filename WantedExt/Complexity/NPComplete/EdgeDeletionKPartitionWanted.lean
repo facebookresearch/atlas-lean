@@ -21,6 +21,7 @@ complementing the bound).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -50,7 +51,7 @@ versions.
 
 The graph has vertices `0, …, n - 1` and is given by its list of weighted edges `(u, v, w)`:
 distinct undirected edges without loops or repeated pairs, as in
-`WantedExt.Complexity.NPComplete.DominatingSetWanted`. A color assignment is a list giving each
+`CSLibExt.Complexity.NPComplete.DominatingSetDefs`. A color assignment is a list giving each
 vertex a color below `k`, as in `WantedExt.Complexity.NPComplete.MaxKCutWanted`.
 
 Encoding: the instance is decoded from a bitstring with the repository's
@@ -58,11 +59,9 @@ canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances. Weights and the bound use the
 canonical binary encoding.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: vertex count `n`, weighted edge list `(u, v, w)` and bound `K`. -/
@@ -96,13 +95,18 @@ noncomputable def edgeDeletionKPartitionDec (k : ℕ) :
   | some i => decide (WellFormed i ∧ EdgeDeletionKPartitionFeasible k i)
   | none => false
 
-/-- **EDGE DELETION k-PARTITION is NP-complete for every fixed `k ≥ 2`.** Source: Crescenzi and
-Kann, MINIMUM EDGE DELETION K-PARTITION; Kann, Khanna, Lagergren and Panconesi (1997); Garey and
-Johnson (1979), [ND16]. -/
-public theorem_wanted edgeDeletionKPartition_npComplete (k : ℕ) (_hk : 2 ≤ k) :
-    edgeDeletionKPartitionDec k ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (edgeDeletionKPartitionDec k)
+/-- **EDGE DELETION k-PARTITION belongs to NP for every fixed `k ≥ 2`.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted edgeDeletionKPartition_mem_NP (k : ℕ) (_hk : 2 ≤ k) :
+    edgeDeletionKPartitionDec k ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to EDGE DELETION k-PARTITION for every fixed `k ≥ 2`.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Crescenzi and Kann, MINIMUM EDGE DELETION K-PARTITION;
+Kann, Khanna, Lagergren and Panconesi (1997); Garey and Johnson (1979), [ND16]. -/
+public theorem_wanted satDec_polyManyOneRed_edgeDeletionKPartition (k : ℕ) (_hk : 2 ≤ k) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (edgeDeletionKPartitionDec k)
 
 end MetaMathlibExt.Complexity.NPComplete.EdgeDeletionKPartition
