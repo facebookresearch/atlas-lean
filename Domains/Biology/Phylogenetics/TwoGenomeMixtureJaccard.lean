@@ -537,9 +537,10 @@ theorem closer_upper_bound {k : ℕ} (hk : 0 < k) {d₁ d₂ d₃ u : ℝ} (h₁
     (show jukesCantorP d₁ ∈ Set.Icc 0 (2/3) from ⟨h₀, by linarith⟩) hn
   linarith [model_le_curve hk h₁ h₃ h₁₂ ht₂ ht₃ hper]
 
-/-- Under the hypotheses of `closer_upper_bound`, the upper-bound equation has a root at least
-`h(d₁)`, where `d₁ ≤ d₂`. For `k ≥ 2` it can be chosen at most `2/3`; for `k = 1` at most `2`.
-In particular a root below `1/2` is not assumed. -/
+/-- For `k > 0`, `d₁, d₃ ≥ 0`, `d₁ ≤ d₂`, `d₂ ≤ d₁ + d₃`, `d₃ ≤ d₁ + d₂`, and `d₁ + d₂ + d₃ ≤ 2`,
+the upper-bound equation `upperCurve k u = (1 - mixtureDist k d₁ d₂ d₃) ^ k` has a root `u` at
+least `h(d₁)`. For `k ≥ 2` it lies in `[h(d₁), 2/3]`; for `k = 1` it lies in `[h(d₁), 2]`. In
+particular a root below `1/2` is not assumed. -/
 theorem exists_upper_bound {k : ℕ} (hk : 0 < k) {d₁ d₂ d₃ : ℝ} (h₁ : 0 ≤ d₁) (h₃ : 0 ≤ d₃)
     (h₁₂ : d₁ ≤ d₂) (ht₂ : d₂ ≤ d₁ + d₃) (ht₃ : d₃ ≤ d₁ + d₂) (hper : d₁ + d₂ + d₃ ≤ 2) :
     ∃ u ∈ Set.Icc (jukesCantorP d₁) (if k = 1 then 2 else 2/3),
