@@ -37,7 +37,7 @@ probability, identifies the absolute effect.
 
 ## Depends on
 
-- [Finite-population average treatment effect](../../../../Probability/nonparametric-survival/potential-outcomes-and-causal-identification/ate.md)
+- [Finite-population average treatment effect](../../../../../Probability/nonparametric-survival/potential-outcomes-and-causal-identification/ate.md)
 
 ## Expansion
 

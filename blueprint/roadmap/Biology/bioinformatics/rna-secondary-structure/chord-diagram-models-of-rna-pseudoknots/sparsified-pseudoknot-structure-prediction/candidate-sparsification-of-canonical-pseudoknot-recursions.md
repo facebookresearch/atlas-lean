@@ -20,7 +20,7 @@ The sparsified algorithm runs in $O(n^3 L)$ time instead of $O(n^4)$, where $L =
 
 ## Depends on
 
-- [Zuker minimum free energy](../zuker-s-minimum-free-energy-algorithm/zuker-mfe.md)
+- [Zuker minimum free energy](../../zuker-s-minimum-free-energy-algorithm/zuker-mfe.md)
 
 ## Expansion
 

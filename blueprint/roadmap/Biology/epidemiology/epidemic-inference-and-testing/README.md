@@ -26,4 +26,3 @@ Estimation from epidemiological and diagnostic data: contact matrices stratified
 - [Epidemic growth under parameter uncertainty](epidemic-growth-under-parameter-uncertainty/README.md)
 - [Structural identifiability of within-host viral models](structural-identifiability-of-within-host-viral-models/README.md)
 - [Epidemic inference on dynamic networks](epidemic-inference-on-dynamic-networks/README.md)
-- [Vaccine effects conditional on exposure](vaccine-effects-conditional-on-exposure/README.md)

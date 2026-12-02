@@ -12,8 +12,8 @@ and $x$ is *positive* if $I(x) > 0$. Within each pure cycle the positive rotatio
 
 ## Depends on
 
-- [Rotation orbit of a tuple](../../../../../../Combinatorics/elementary-enumeration/necklaces-over-a-group-with-identity-product/tuple-rotation-orbit.md)
-- [Fixed-length necklaces](../../../../../../Combinatorics/elementary-enumeration/special-counting-sequences/necklace.md)
+- [Rotation orbit of a tuple](../../../../../Combinatorics/elementary-enumeration/necklaces-over-a-group-with-identity-product/tuple-rotation-orbit.md)
+- [Fixed-length necklaces](../../../../../Combinatorics/elementary-enumeration/special-counting-sequences/necklace.md)
 
 ## Expansion
 
