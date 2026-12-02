@@ -6,7 +6,7 @@ $f \colon \mathcal X \to \mathbb{R}$ be [locally smooth around a maximizer](../l
 $x^*$ with respect to $\ell$, with maximum $f^* = f(x^*)$. Let $\delta$
 [bound the diameters of the cells](../bounded-diameters.md), let the cells be [well shaped](../well-shaped-cells.md)
 for $\ell$ and $\delta$ with constant $\nu > 0$, and let $d \ge 0$ and $C > 0$ satisfy the
-[$\nu$-near-optimality condition up to $\delta(0)$](../near-optimality-dimension.md) for $f$. For $n \in \mathbb{N}$,
+[$\nu$-near-optimality condition up to $\delta(0)$](../near-optimality-condition.md) for $f$. For $n \in \mathbb{N}$,
 let $h(n)$ be the smallest integer $h \ge 0$ such that
 
 $$
@@ -21,8 +21,7 @@ $$
 r_n = f^* - f(x(n)) \le \delta(h(n)).
 $$
 
-The bound is in terms of the number $n$ of expansions; DOO evaluates $f$ at $Kn + 1$ points (the sources count $Kn$,
-leaving out the root).
+The bound is in terms of the number $n$ of expansions.
 
 ## Proof
 
@@ -71,10 +70,11 @@ $$
 - [Local smoothness around a maximizer](../local-smoothness-around-a-maximizer.md)
 - [Bounded diameters of the cells](../bounded-diameters.md)
 - [Well-shaped cells](../well-shaped-cells.md)
-- [Near-optimality dimension](../near-optimality-dimension.md)
+- [Near-optimality condition](../near-optimality-condition.md)
 - [Loss of a returned point](../loss.md)
 - [Loss when the maximum is attained](../loss-when-the-maximum-is-attained.md)
 - [Deterministic optimistic optimization (DOO)](doo.md)
+- [B-value of a node for DOO](b-value-of-a-node-for-doo.md)
 - [Real power of a real number](../../../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
 - [Real powers with a nonpositive exponent reverse the order](../../../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow-le-rpow-of-nonpos.md)
 - [Real powers of a positive number are positive](../../../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow-pos-of-pos.md)
