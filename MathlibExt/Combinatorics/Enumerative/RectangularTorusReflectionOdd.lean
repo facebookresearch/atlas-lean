@@ -30,7 +30,7 @@ so their representatives accept every design. Summing over shift orders gives th
   <https://cs.uwaterloo.ca/journals/JIS/VOL27/Kagey/kagey6.html>
 * `MathlibExt.Combinatorics.Enumerative.CylinderReflectionTilings`, `cylinder_f_odd`,
   for the fixed-column argument; `MathlibExt.Combinatorics.Enumerative.GridCylinderTorusTilings`,
-  `rectangularTorus_identity`, for grouping shifts by cyclic order.
+  `sum_zmod_addOrderOf`, for grouping shifts by cyclic order.
 -/
 
 namespace MetaMathlibExt
@@ -309,15 +309,6 @@ public theorem rectangularTorus_f_odd {T : Type*} [Fintype T] [DecidableEq T]
   rw [Finset.sum_const, Finset.card_univ, ZMod.card, smul_eq_mul]
   congr 1
   -- Group the vertical shifts by their order; a divisor c of m has φ(c) shifts.
-  have hmem (b : ZMod m) : addOrderOf b ∈ m.divisors := by
-    exact Nat.mem_divisors.mpr ⟨by simpa only [ZMod.card] using (addOrderOf_dvd_card (x := b)),
-      NeZero.ne m⟩
-  rw [← Finset.sum_fiberwise_of_maps_to' (fun b _ => hmem b) count]
-  apply Finset.sum_congr rfl
-  intro c hc
-  rw [Finset.sum_const, smul_eq_mul, IsAddCyclic.card_addOrderOf_eq_totient]
-  · dsimp only [count]
-    ring
-  · simpa only [Nat.card_eq_fintype_card, ZMod.card] using (Nat.mem_divisors.mp hc).1
+  simpa only [count, mul_assoc] using sum_zmod_addOrderOf m count
 
 end MetaMathlibExt
