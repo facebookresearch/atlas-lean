@@ -91,7 +91,8 @@ private theorem binary_right_mass (k : ℕ) (hk : 1 ≤ k) :
 example : Filter.Tendsto
     (fun k : ℕ => (irwinMeasure 2 1 k (by decide) (Set.Ico (1 / 2 : ℝ) 1)).toReal)
     Filter.atTop (nhds 1) :=
-  tendsto_const_nhds.congr' (Filter.eventually_atTop.2 ⟨1, fun k hk => (binary_right_mass k hk).symm⟩)
+  tendsto_const_nhds.congr'
+    (Filter.eventually_atTop.2 ⟨1, fun k hk => (binary_right_mass k hk).symm⟩)
 
 -- A client can use the exact grid statement on a union of three quarter cells.
 example (k : ℕ) (hk : 2 ≤ k) :
