@@ -41,11 +41,4 @@ open Finset Filter Topology Real
 open Domains.Biology.Ecology.HamiltonFecunditySensitivity
 open Domains.Biology.Ecology.HamiltonForceOfSelection
 
-
-
-
-
-
-
-
 end WantedExt.Biology.Ecology.HamiltonForceOfSelectionWanted

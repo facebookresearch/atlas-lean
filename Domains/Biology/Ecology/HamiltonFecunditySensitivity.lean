@@ -45,6 +45,8 @@ time. If no fecundity occurs after age `a`, the original root is unchanged.
 * Annette Baudisch, *Hamilton's indicators of the force of selection*, Proceedings of the
   National Academy of Sciences 102 (2005), 8263–8268, Eqs. (4a) and (9).
   https://doi.org/10.1073/pnas.0502155102
+* `hasDerivAt_root_fecundity` in this module: the log-survival proof adapts its argument of
+  solving for the perturbation and locally inverting that function at the unperturbed root.
 -/
 
 @[expose] public section
@@ -64,22 +66,6 @@ noncomputable def lotkaSum (N : ℕ) (p m : ℕ → ℝ) (r : ℝ) : ℝ :=
 /-- The **generation time** `T = ∑_{x=1}^N x e^{-rx} l_x m_x`. -/
 noncomputable def generationTime (N : ℕ) (p m : ℕ → ℝ) (r : ℝ) : ℝ :=
   ∑ x ∈ Icc 1 N, (x : ℝ) * exp (-(r * x)) * survivorship p x * m x
-
-end Domains.Biology.Ecology.HamiltonFecunditySensitivity
-
-namespace Domains.Biology.Ecology.HamiltonForceOfSelection
-
-open Finset Real Domains.Biology.Ecology.HamiltonFecunditySensitivity
-
-/-- **Hamilton's survival indicator** at age `a`: `(∑_{x=a+1}^N e^{-rx} l_x m_x) / T`. -/
-noncomputable def survivalIndicator (N : ℕ) (p m : ℕ → ℝ) (r : ℝ) (a : ℕ) : ℝ :=
-  (∑ x ∈ Icc (a + 1) N, exp (-(r * x)) * survivorship p x * m x) / generationTime N p m r
-
-end Domains.Biology.Ecology.HamiltonForceOfSelection
-
-namespace Domains.Biology.Ecology.HamiltonFecunditySensitivity
-
-open Finset Filter Topology Real Domains.Biology.Ecology.HamiltonForceOfSelection
 
 /-- **Constant survival factor.** If the survival factor is the same real number `p` at every
 age, survivorship to natural age `x` is `p ^ x`. -/
@@ -176,6 +162,86 @@ theorem hasDerivAt_root_fecundity (N : ℕ) (p m : ℕ → ℝ)
     rw [add_comm, ← he, sub_add_cancel]
   · simpa only [R, hq0, inv_div, w] using (hq.to_localInverse hq').hasDerivAt
 
+end Domains.Biology.Ecology.HamiltonFecunditySensitivity
+
+namespace Domains.Biology.Ecology.HamiltonForceOfSelection
+
+open Finset Real Domains.Biology.Ecology.HamiltonFecunditySensitivity
+
+/-- **Hamilton's survival indicator** at age `a`: `(∑_{x=a+1}^N e^{-rx} l_x m_x) / T`. -/
+noncomputable def survivalIndicator (N : ℕ) (p m : ℕ → ℝ) (r : ℝ) (a : ℕ) : ℝ :=
+  (∑ x ∈ Icc (a + 1) N, exp (-(r * x)) * survivorship p x * m x) / generationTime N p m r
+
+/-- **One-step decomposition of the survival indicator.** At age `a`, if `a + 1 ≤ N`,
+add the normalized discounted fecundity at age `a + 1` to the indicator at that age.
+If `a + 1 > N`, the tail is empty and the indicator is zero. -/
+theorem survivalIndicator_eq_ite (N : ℕ) (p m : ℕ → ℝ) (r : ℝ) (a : ℕ) :
+    survivalIndicator N p m r a = if a + 1 ≤ N then
+      survivalIndicator N p m r (a + 1) +
+        exp (-(r * (a + 1 : ℕ))) * survivorship p (a + 1) * m (a + 1) /
+          generationTime N p m r else 0 := by
+  split
+  · rename_i ha
+    have hI : Icc (a + 1) N = insert (a + 1) (Icc (a + 1 + 1) N) := by
+      ext x
+      simp only [mem_Icc, mem_insert]
+      omega
+    have hnot : a + 1 ∉ Icc (a + 1 + 1) N := by simp
+    simp only [survivalIndicator, hI, sum_insert hnot, add_div]
+    rw [add_comm]
+  · rename_i ha
+    have hI : Icc (a + 1) N = ∅ := Icc_eq_empty ha
+    simp [survivalIndicator, hI]
+
+/-- **The force of selection on survival declines with age** (Hamilton 1966). With `p_a > 0` for
+all `a`, `m_x ≥ 0` for all `x`, some `m_x > 0` with `1 ≤ x ≤ N`, and `r` solving the discrete
+Euler–Lotka equation `lotkaSum N p m r = 1`: the survival indicator equals `1/T` at every age
+`a` with no reproduction at ages `1, …, a`; it never increases from `a` to `a + 1`; and it
+strictly decreases from `a` to `a + 1` whenever `a + 1 ≤ N` and `m_{a+1} > 0`.
+
+Sources: Hamilton (1966); Jones, "Notes on Hamilton (1966)". -/
+theorem survivalIndicator_antitone (N : ℕ) (p m : ℕ → ℝ)
+    (hp : ∀ a, 0 < p a) (hm : ∀ x, 0 ≤ m x) (hrep : ∃ x ∈ Icc 1 N, 0 < m x) (r : ℝ)
+    (hr : lotkaSum N p m r = 1) :
+    (∀ a, (∀ x ∈ Icc 1 a, m x = 0) →
+        survivalIndicator N p m r a = (generationTime N p m r)⁻¹) ∧
+      (∀ a, survivalIndicator N p m r (a + 1) ≤ survivalIndicator N p m r a) ∧
+      ∀ a, a + 1 ≤ N → 0 < m (a + 1) →
+        survivalIndicator N p m r (a + 1) < survivalIndicator N p m r a := by
+  have hT := generationTime_pos N p m hp hm hrep r
+  have hweight (x : ℕ) : 0 < exp (-(r * x)) * survivorship p x :=
+    mul_pos (exp_pos _) (prod_pos fun i _ ↦ hp i)
+  refine ⟨?_, ?_, ?_⟩
+  · intro a ha
+    have htail : (∑ x ∈ Icc (a + 1) N, exp (-(r * x)) * survivorship p x * m x) =
+        lotkaSum N p m r := by
+      unfold lotkaSum
+      refine sum_subset (fun x hx ↦ ?_) (fun x hx hnot ↦ ?_)
+      · obtain ⟨hl, hu⟩ := mem_Icc.mp hx
+        exact mem_Icc.mpr ⟨by omega, hu⟩
+      · obtain ⟨hl, hu⟩ := mem_Icc.mp hx
+        have hxa : x ≤ a := by
+          simp only [mem_Icc, hu, and_true] at hnot
+          omega
+        rw [ha x (mem_Icc.mpr ⟨hl, hxa⟩), mul_zero]
+    rw [survivalIndicator, htail, hr, one_div]
+  · intro a
+    by_cases ha : a + 1 ≤ N
+    · rw [survivalIndicator_eq_ite N p m r a, ite_eq_left ha]
+      exact le_add_of_nonneg_right (div_nonneg (mul_nonneg (hweight _).le (hm _)) hT.le)
+    · rw [survivalIndicator_eq_ite N p m r a, ite_eq_right ha,
+        survivalIndicator_eq_ite N p m r (a + 1),
+        ite_eq_right (show ¬ a + 1 + 1 ≤ N by omega)]
+  · intro a ha hma
+    rw [survivalIndicator_eq_ite N p m r a, ite_eq_left ha]
+    exact lt_add_of_pos_right _ (div_pos (mul_pos (hweight _) hma) hT)
+
+end Domains.Biology.Ecology.HamiltonForceOfSelection
+
+namespace Domains.Biology.Ecology.HamiltonFecunditySensitivity
+
+open Finset Filter Topology Real Domains.Biology.Ecology.HamiltonForceOfSelection
+
 /-- Survival probabilities with `p_a` multiplied by `e^u` (a shift of `ln p_a` by `u`). -/
 noncomputable def scaleSurvival (p : ℕ → ℝ) (a : ℕ) (u : ℝ) : ℕ → ℝ :=
   Function.update p a (exp u * p a)
@@ -214,7 +280,7 @@ root `R(u)` of the equation after shifting `ln p_a` by `u` exists near `u = 0`, 
 `0`, and has derivative `(∑_{x=a+1}^N e^{-rx} l_x m_x) / T` there.
 
 Sources: Hamilton (1966), eq. (8); Baudisch (2005), eq. (4a). -/
-theorem hasDerivAt_root_log_survival (N : ℕ) (p m : ℕ → ℝ)
+public theorem hasDerivAt_root_log_survival (N : ℕ) (p m : ℕ → ℝ)
     (hp : ∀ a, 0 < p a) (hm : ∀ x, 0 ≤ m x) (hrep : ∃ x ∈ Icc 1 N, 0 < m x) (r : ℝ)
     (hr : lotkaSum N p m r = 1) (a : ℕ) :
     ∃ R : ℝ → ℝ, R 0 = r ∧ (∀ᶠ u in 𝓝 0, lotkaSum N (scaleSurvival p a u) m (R u) = 1) ∧
