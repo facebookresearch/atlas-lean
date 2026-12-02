@@ -30,6 +30,7 @@ public import MathlibExt.Combinatorics.Enumerative.SquareGridSecondReflectionOdd
 public import MathlibExt.Combinatorics.Enumerative.RectangularTorusHalfTurnEvenEven
 public import MathlibExt.Combinatorics.Enumerative.RectangularTorusHalfTurnEvenOdd
 public import MathlibExt.Combinatorics.Enumerative.RectangularTorusHalfTurnOddEven
+public import MathlibExt.Combinatorics.Enumerative.RectangularTorusHalfTurnOddOdd
 public import MathlibExt.Combinatorics.Enumerative.SquareTorusHalfTurnEven
 public import MathlibExt.Combinatorics.Enumerative.SquareGridDiagonalReflections
 public import MathlibExt.Combinatorics.Enumerative.CylinderHalfTurnOdd
@@ -271,22 +272,8 @@ public theorem_wanted cylinder_r2f_odd {T : Type*} [Fintype T] [DecidableEq T]
 -- `MathlibExt.Combinatorics.Enumerative.GridCylinderTorusTilings`.
 
 
-/-- **Half-turn fixed points on the rectangular torus, both sides odd.** Let $T$ be a finite
-set of tile designs, $\sigma$ a permutation of $T$ with $\sigma^2 = 1$, and $n, m$ positive odd
-integers. For a shift $(a, b) \in \mathbb{Z}/n \times \mathbb{Z}/m$, count the maps
-$F : \mathbb{Z}/n \times \mathbb{Z}/m \to T$ with $F(-1-x-a, -1-y-b) = \sigma(F(x, y))$ for all
-cells $(x, y)$, and let $\mathrm{fxpt}$ be the sum of these counts over all $nm$ shifts (the
-torus fixed-point count of the half-turn $r^2$). Write $t_{\mathrm{id}} = |T|$ and let
-$t_{r^2}$ be the number of designs $d \in T$ with $\sigma(d) = d$. Then
-$$\mathrm{fxpt} = nm\,t_{\mathrm{id}}^{(nm-1)/2}\,t_{r^2}.$$
-
-Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylinder, and Torus*,
-        Journal of Integer Sequences 27 (2024), Article 24.6.1, Theorem 35. -/
-public theorem_wanted rectangularTorus_r2_odd_odd {T : Type*} [Fintype T] [DecidableEq T]
-    (n m : ℕ) [NeZero n] [NeZero m] (σ : Equiv.Perm T) (hσ : σ ^ 2 = 1)
-    (hn : Odd n) (hm : Odd m) :
-    torusShiftSum n m (cellR2 n m) σ =
-      n * m * Fintype.card T ^ ((n * m - 1) / 2) * tileFixedCount σ 1
+-- `rectangularTorus_r2_odd_odd` is proved in
+-- `MathlibExt.Combinatorics.Enumerative.RectangularTorusHalfTurnOddOdd`.
 
 
 
