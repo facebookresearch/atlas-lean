@@ -5,7 +5,7 @@ Gaussian Mellin transforms, the normalized parabolic-cylinder function U, and it
 Gamma products, integral representation, order analyticity and continuation.
 The four export ledgers record the original and current hashes and the adaptations.
 
-The committed `active-source-snapshot-v2` archive contains the original versions
+The committed `source/source-snapshot` archive contains the original versions
 of those eight files. Its manifest gives each file's hash, byte and line counts
 and its location in the committed JSONL chunk. The archive README describes how
 to verify the bytes and restore the original files with the included verifier.
