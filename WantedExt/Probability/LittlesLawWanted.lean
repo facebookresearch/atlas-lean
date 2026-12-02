@@ -20,8 +20,8 @@ namespace WantedExt.Probability
 
 /-- For nonnegative, nondecreasing arrival times `a` tending to infinity, and nonnegative
 sojourn times `w`, suppose the arrival count by time `t` divided by `t` tends to `rate` and
-that the average of the first `n` sojourn times tends to `avg`. Then the integral of the
-number in the system over `[0,t]`, divided by `t`, tends to `rate * avg`.
+that the average of the first `n` sojourn times (indices `0` through `n - 1`) tends to `avg`.
+Then the integral of the number in the system over `[0,t]`, divided by `t`, tends to `rate * avg`.
 
 An arrival at time zero counts, and tied arrivals count separately. Customer `i` is present
 on `[a i, a i + w i)`, so a zero sojourn contributes nothing to the occupancy. The statement
