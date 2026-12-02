@@ -11,21 +11,19 @@ module
 public import MathlibExt.LinearAlgebra.Matrix.HermitianTraceExp
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
+import MathlibExt.LinearAlgebra.OrthogonalFixedVector
 
 /-!
 # The largest eigenvalue of a real symmetric `2 × 2` matrix
 
-The largest eigenvalue `λmax(A)` of a Hermitian matrix `A` (`Matrix.IsHermitian.lambdaMax`) is
-the greatest element of its real spectrum, and a real eigenvalue of a real matrix has a unit
-eigenvector. The real spectrum of a real symmetric matrix `!![a, b; b, d]` consists of the two
-roots `m ± r` of its characteristic polynomial `X² - (a + d) X + (a d - b²)`, where
-`m = (a + d) / 2` and `r = √(((a - d) / 2) ^ 2 + b ^ 2)`; so its largest eigenvalue is `m + r`.
+A real eigenvalue of a real matrix has a unit eigenvector. The real spectrum of a real symmetric
+matrix `!![a, b; b, d]` consists of the two roots `m ± r` of its characteristic polynomial
+`X² - (a + d) X + (a d - b²)`, where `m = (a + d) / 2` and `r = √(((a - d) / 2) ^ 2 + b ^ 2)`;
+so its largest eigenvalue `λmax` (`Matrix.IsHermitian.lambdaMax`), the greatest element of the
+real spectrum (`Matrix.IsHermitian.isGreatest_spectrum_lambdaMax`), is `m + r`.
 
 ## Main results
 
-* `Matrix.IsHermitian.isGreatest_spectrum_lambdaMax`: `λmax(A)` is the greatest element of the
-  real spectrum of `A`.
-* `Matrix.IsHermitian.lambdaMax_congr`: `λmax(A)` depends only on `A`.
 * `Matrix.exists_dotProduct_self_eq_one_of_mem_spectrum`: a real eigenvalue of a real matrix has
   a unit eigenvector.
 * `Matrix.spectrum_real_fin_two_of_symm`: the real spectrum of `!![a, b; b, d]`.
@@ -40,19 +38,6 @@ namespace Matrix
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
--- The largest eigenvalue of a Hermitian matrix is the greatest element of its real spectrum.
-theorem IsHermitian.isGreatest_spectrum_lambdaMax {𝕜 : Type*} [RCLike 𝕜] [Nonempty n]
-    {A : Matrix n n 𝕜} (hA : A.IsHermitian) : IsGreatest (spectrum ℝ A) hA.lambdaMax := by
-  rw [hA.spectrum_real_eq_range_eigenvalues]
-  obtain ⟨i, hi⟩ := hA.exists_eigenvalues_eq_lambdaMax
-  exact ⟨⟨i, hi⟩, by rintro _ ⟨j, rfl⟩; exact hA.eigenvalues_le_lambdaMax j⟩
-
--- `λmax(A)` depends only on the matrix `A`, not on the proof that `A` is Hermitian.
-theorem IsHermitian.lambdaMax_congr {𝕜 : Type*} [RCLike 𝕜] [Nonempty n] {A B : Matrix n n 𝕜}
-    (hA : A.IsHermitian) (hB : B.IsHermitian) (h : A = B) : hA.lambdaMax = hB.lambdaMax := by
-  subst h
-  rfl
-
 -- A real eigenvalue `μ` of a real matrix `A` has a unit eigenvector: `v ⬝ᵥ v = 1` and
 -- `A v = μ v`.
 theorem exists_dotProduct_self_eq_one_of_mem_spectrum {A : Matrix n n ℝ} {μ : ℝ}
@@ -66,13 +51,7 @@ theorem exists_dotProduct_self_eq_one_of_mem_spectrum {A : Matrix n n ℝ} {μ :
     rw [← hAv]
     ext i
     simp [mulVec_diagonal]
-  have hpos : 0 < v ⬝ᵥ v :=
-    lt_of_le_of_ne (Finset.sum_nonneg fun i _ ↦ mul_self_nonneg (v i))
-      (Ne.symm (mt dotProduct_self_eq_zero.1 hv))
-  refine ⟨(√(v ⬝ᵥ v))⁻¹ • v, ?_, ?_⟩
-  · rw [smul_dotProduct, dotProduct_smul, smul_eq_mul, smul_eq_mul, ← mul_assoc, ← sq, inv_pow,
-      Real.sq_sqrt hpos.le, inv_mul_cancel₀ hpos.ne']
-  · rw [mulVec_smul, hAv', smul_comm]
+  exact ⟨_, inv_sqrt_smul_dotProduct_self_eq_one hv, by rw [mulVec_smul, hAv', smul_comm]⟩
 
 -- The real spectrum of a real symmetric `2 × 2` matrix `!![a, b; b, d]` is `{m + r, m - r}`,
 -- with `m = (a + d) / 2` and `r = √(((a - d) / 2) ^ 2 + b ^ 2)`.
