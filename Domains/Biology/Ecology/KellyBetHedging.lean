@@ -45,7 +45,7 @@ horizon.
 
 ## Main statement
 
-* `kelly_betHedging_unique_competitive_equilibrium`.
+* `kelly_bet_hedging_unique_competitive_equilibrium`.
 
 ## Implementation notes
 
@@ -149,7 +149,8 @@ private lemma tendsto_freq_ae {X : ℕ → Ω → Fin k} (hX : ∀ t, Measurable
   have hlim := strong_law_ae_real (fun t => g ∘ X t)
     (Integrable.of_bound ((hg.comp (hX 0)).aestronglyMeasurable) 1
       (Eventually.of_forall fun ω => by
-        simp only [Function.comp_apply, hg_def]; split_ifs <;> simp))
+        simp only [Function.comp_apply, hg_def]
+        split_ifs <;> simp))
     (fun s t hst => (hind.indepFun hst).comp hg hg)
     (fun t => (hident t).comp hg)
   have hmean : ∫ ω, (g ∘ X 0) ω ∂P = p i := by
@@ -348,8 +349,7 @@ horizon", Bulletin of Mathematical Biology 82 (2020), Article 50, Appendix A. -/
 noncomputable def kellyFraction (o : Matrix (Fin 2) (Fin 2) ℝ) (p : ℝ) : ℝ :=
   max 0 (min 1 (kellyLinear o p))
 
-
--- `ℓ(p)` in the coordinates `u = o₁₂`, `v = o₂₁`, `a = o₁₁ - o₁₂`, `b = o₂₂ - o₂₁`.
+-- `ℓ(p)` in the coordinates `u = o₀₁`, `v = o₁₀`, `a = o₀₀ - o₀₁`, `b = o₁₁ - o₁₀`.
 private noncomputable def lin (u v a b p : ℝ) : ℝ := p * (v + b) / b - (1 - p) * u / a
 
 private noncomputable def clampK (u v a b p : ℝ) : ℝ := max 0 (min 1 (lin u v a b p))
@@ -363,28 +363,39 @@ private lemma clampK_of_nonpos (h : lin u v a b p ≤ 0) : clampK u v a b p = 0 
   max_eq_left ((min_le_right _ _).trans h)
 
 private lemma clampK_of_one_le (h : 1 ≤ lin u v a b p) : clampK u v a b p = 1 := by
-  unfold clampK; rw [min_eq_left h]; exact max_eq_right zero_le_one
+  unfold clampK
+  rw [min_eq_left h]
+  exact max_eq_right zero_le_one
 
 private lemma clampK_of_mem (h0 : 0 ≤ lin u v a b p) (h1 : lin u v a b p ≤ 1) :
     clampK u v a b p = lin u v a b p := by
-  unfold clampK; rw [min_eq_right h1]; exact max_eq_right h0
+  unfold clampK
+  rw [min_eq_right h1]
+  exact max_eq_right h0
 
 private lemma lin_zero (ha : 0 < a) (hu : 0 ≤ u) : lin u v a b 0 ≤ 0 := by
-  unfold lin; simp only [zero_mul, zero_div, sub_zero, one_mul, zero_sub, neg_nonpos]
+  unfold lin
+  simp only [zero_mul, zero_div, sub_zero, one_mul, zero_sub, neg_nonpos]
   exact div_nonneg hu ha.le
 
 private lemma lin_one (hb : 0 < b) (hv : 0 ≤ v) : 1 ≤ lin u v a b 1 := by
-  unfold lin; simp only [one_mul, sub_self, zero_mul, zero_div, sub_zero]
-  rw [le_div_iff₀ hb]; linarith
+  unfold lin
+  simp only [one_mul, sub_self, zero_mul, zero_div, sub_zero]
+  rw [le_div_iff₀ hb]
+  linarith
 
 -- The value of the first mean fitness at an interior Kelly fraction.
 private lemma fit0_lin (ha : 0 < a) (hb : 0 < b) :
     u + a * lin u v a b p = p * (a * (v + b) + b * u) / b := by
-  unfold lin; field_simp; ring
+  unfold lin
+  field_simp
+  ring
 
 private lemma fit1_lin (ha : 0 < a) (hb : 0 < b) :
     v + b - b * lin u v a b p = (1 - p) * (a * (v + b) + b * u) / a := by
-  unfold lin; field_simp; ring
+  unfold lin
+  field_simp
+  ring
 
 -- Kuhn–Tucker inequality for the clamped Kelly fraction.
 private lemma ratio_le (hu : 0 ≤ u) (hv : 0 ≤ v) (ha : 0 < a) (hb : 0 < b) (hp0 : 0 ≤ p)
@@ -447,17 +458,18 @@ private lemma ratio_le (hu : 0 ≤ u) (hv : 0 ≤ v) (ha : 0 < a) (hb : 0 < b) (
     have hp0' : 0 < p := by
       rcases hp0.lt_or_eq with h | h
       · exact h
-      · subst h; exact absurd (lin_zero ha hu) (not_le.mpr hl)
+      · subst h
+        exact absurd (lin_zero ha hu) (not_le.mpr hl)
     have hp1' : p < 1 := by
       rcases hp1.lt_or_eq with h | h
       · exact h
-      · subst h; exact absurd (lin_one (u := u) (a := a) hb hv) (not_le.mpr hl1)
+      · subst h
+        exact absurd (lin_one (u := u) (a := a) hb hv) (not_le.mpr hl1)
     rw [clampK_of_mem hl.le hl1.le, fit0_lin ha hb, fit1_lin ha hb]
     have hΔ : 0 < a * (v + b) + b * u := by positivity
     apply le_of_eq
     field_simp
     ring
-
 
 private lemma fit0_pos (hu : 0 ≤ u) (hv : 0 ≤ v) (ha : 0 < a) (hb : 0 < b) (hp : 0 < p) :
     0 < u + a * clampK u v a b p := by
@@ -629,7 +641,9 @@ private lemma rpow_le_clampK (hu : 0 ≤ u) (hv : 0 ≤ v) (ha : 0 < a) (hb : 0 
         have : u + a * f = c0 := by
           have := (div_eq_one_iff_eq hc0.ne').mp hone
           exact this
-        have : a * f = a * F := by simp only [c0] at this; linarith
+        have : a * f = a * F := by
+          simp only [c0] at this
+          linarith
         exact mul_left_cancel₀ ha.ne' this
     · -- `p = 1`
       subst hp1'
@@ -643,7 +657,6 @@ private lemma rpow_le_clampK (hu : 0 ≤ u) (hv : 0 ≤ v) (ha : 0 < a) (hb : 0 
     rw [hF0]
     simp only [Real.rpow_zero, one_mul, sub_zero, Real.rpow_one, mul_zero]
     refine ⟨by nlinarith, fun h => by nlinarith⟩
-
 
 private lemma kellyLinear_eq_lin (o : Matrix (Fin 2) (Fin 2) ℝ) (p : ℝ) :
     kellyLinear o p = lin (o 0 1) (o 1 0) (o 0 0 - o 0 1) (o 1 1 - o 1 0) p := by
@@ -833,8 +846,6 @@ section FairRandomization
 
 open Set
 
-
-
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
   {W₀ V₀ : Ω → ℝ} {L : ℝ}
 
@@ -873,7 +884,6 @@ private lemma measure_pair (hW : pdf.IsUniform W₀ (Icc 0 L) P) (hV : pdf.IsUni
   rw [← map_pair hW hV hWV, Measure.map_apply (hWm.prodMk hVm) hS]
   rfl
 
-
 private lemma unif_Iio_le (hL : 0 < L) (c : ℝ) : (U L) (Iio c) ≤ ENNReal.ofReal (c / L) := by
   rw [unif_apply measurableSet_Iio]
   rcases le_or_gt c 0 with hc | hc
@@ -896,7 +906,8 @@ private lemma unif_Iio_le (hL : 0 < L) (c : ℝ) : (U L) (Iio c) ≤ ENNReal.ofR
 private lemma integrable_id_unif (hL : 0 < L) : Integrable (fun x : ℝ => x) (U L) := by
   have h : IntegrableOn (fun x : ℝ => x) (Icc 0 L) := continuous_id.integrableOn_Icc
   have hne : volume (Icc (0 : ℝ) L) ≠ 0 := by
-    rw [volume_Icc_zero]; simpa using hL
+    rw [volume_Icc_zero]
+    simpa using hL
   exact (h.smul_measure (ENNReal.inv_ne_top.mpr hne))
 
 private lemma integral_id_unif (hL : 0 < L) : ∫ x, x ∂(U L) = L / 2 := by
@@ -971,7 +982,6 @@ private lemma prob_lt_le (hW : pdf.IsUniform W₀ (Icc 0 L) P) (hV : pdf.IsUnifo
       calc f w ≤ 1 := prob_le_one
         _ < g w := by simpa [hg] using h1
 
-
 private lemma prob_tie (hW : pdf.IsUniform W₀ (Icc 0 L) P) (hV : pdf.IsUniform V₀ (Icc 0 L) P)
     (hWV : IndepFun W₀ V₀ P) (hWm : Measurable W₀) (hVm : Measurable V₀)
     {a : ℝ} (ha : 0 < a) (b : ℝ) : P {ω | a * W₀ ω = b * V₀ ω} = 0 := by
@@ -1002,7 +1012,8 @@ private lemma prob_swap (hW : pdf.IsUniform W₀ (Icc 0 L) P) (hV : pdf.IsUnifor
   simp only [mem_ofPred_eq] at h1 h2
   rw [h1, h2]
   have : {q : ℝ × ℝ | a * q.2 < b * q.1} = Prod.swap ⁻¹' {q : ℝ × ℝ | a * q.1 < b * q.2} := by
-    ext q; simp
+    ext q
+    simp
   rw [this, ← Measure.map_apply measurable_swap hS2, Measure.prod_swap]
 
 private lemma psi_add_le (hW : pdf.IsUniform W₀ (Icc 0 L) P) (hV : pdf.IsUniform V₀ (Icc 0 L) P)
@@ -1049,7 +1060,6 @@ private lemma psi_self (hW : pdf.IsUniform W₀ (Icc 0 L) P) (hV : pdf.IsUniform
     {a : ℝ} (ha : 0 < a) : P.real {ω | a * V₀ ω < a * W₀ ω} = 1 / 2 := by
   have := psi_add_eq hW hV hWV hWm hVm ha a
   linarith
-
 
 private lemma psi_le (hW : pdf.IsUniform W₀ (Icc 0 L) P) (hV : pdf.IsUniform V₀ (Icc 0 L) P)
     (hWV : IndepFun W₀ V₀ P) (hWm : Measurable W₀) (hVm : Measurable V₀) (hL : 0 < L)
@@ -1840,7 +1850,7 @@ horizon", Bulletin of Mathematical Biology 82 (2020), Article 50, Eqs. (2)–(5)
 Appendices G–I (Propositions 1–4) and Appendix M; the argument is the competitive optimality
 argument of R. M. Bell and T. M. Cover, "Competitive optimality of logarithmic investment",
 Mathematics of Operations Research 5 (1980), 161–166. -/
-theorem kelly_betHedging_unique_competitive_equilibrium {Ω : Type*} [MeasurableSpace Ω]
+theorem kelly_bet_hedging_unique_competitive_equilibrium {Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) [IsProbabilityMeasure P] :
     (∀ (k : ℕ) (o : Matrix (Fin k) (Fin k) ℝ) (p : StdSimplex ℝ (Fin k)) (X : ℕ → Ω → Fin k),
       (∀ i j, 0 ≤ o i j) → (∀ i j, j ≠ i → o i j < o i i) → (∀ i, 1 < o i i) →
