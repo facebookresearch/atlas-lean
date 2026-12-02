@@ -114,29 +114,6 @@ set_option quotPrecheck false in
 local notation "IsTstarDstar" w:max =>
   ∃ k : ℕ, ∀ i, (i.val < k → w i = Ordering.eq) ∧ (k ≤ i.val → w i = Ordering.gt)
 
-
-/-- **Recursion for parking functions with a given descent set.** The descent set of a word
-$w = (w_1, \dots, w_\ell)$ is $\{i : 1 \le i \le \ell - 1,\ w_i > w_{i+1}\}$, and $d(J; n)$ denotes
-the number of parking functions of length $n$ with descent set $J$. Let $n \in \mathbb{N}$, let
-$I \subseteq \{1, \dots, n - 1\}$ be nonempty with largest element $m$, and let
-$I^- = I \setminus \{m\}$. Then
-$$d(I; n) = \sum_{\beta} \sum_{X} d_X(I^-) - d(I^-; n),$$
-where $\beta$ runs over the nondecreasing parking functions of length $n$, $X$ runs over the
-distinct sub-multisets of size $m$ of the multiset of entries of $\beta$, and $d_X(I^-)$ is the
-number of words of length $m$ whose multiset of letters is $X$ and whose descent set is $I^-$.
-
-Source: Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
-Alex Moon, John O. Museus and Eric Redmon, *On Some Discrete Statistics of Parking
-Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6, Theorem 18
-(`jis-2024-24.8.6-thm-18`). -/
-public theorem_wanted parkingFunction_descentSet_recursion (n : ℕ) (I : Finset ℕ)
-    (hI : I ⊆ Finset.Ico 1 n) (hne : I.Nonempty) :
-    (((pfSet n).filter (fun f => desSet f = I)).card : ℤ) =
-      ∑ β ∈ ndpfSet n, ∑ X ∈ ((Finset.univ.val.map β).powersetCard (I.max' hne)).toFinset,
-        ((Finset.univ.filter (fun w : Fin (I.max' hne) → Fin n =>
-          Finset.univ.val.map w = X ∧ desSet w = I.erase (I.max' hne))).card : ℤ) -
-      ((pfSet n).filter (fun f => desSet f = I.erase (I.max' hne))).card
-
 /-- **Parking functions with descent set $\{1, \dots, k\}$.** Let $n \ge 1$ and
 $0 \le k \le n - 1$. The number of parking functions $(a_1, \dots, a_n)$ of length $n$ whose descent
 set $\{i : 1 \le i \le n - 1,\ a_i > a_{i+1}\}$ is exactly $\{1, \dots, k\}$ (empty when $k = 0$)
