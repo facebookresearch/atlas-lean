@@ -48,25 +48,29 @@ is the frequency of `c` among gene copies.
 ## Main result
 
 `invasion_condition`: let `W ≠ D` be the wild-type and drive alleles, let the viabilities be
-positive and each `p g` a probability vector on `α`, let every genotype other than the drive
-heterozygote `WD` segregate in Mendelian fashion, and let `1 / 2 ≤ p_{WD,D}`. Write `x*` for the
-drive-free state, in which every individual is `WW`, and
+positive and each `p g` a probability vector on `α`, let every genotype that does not carry `D`,
+and the drive homozygote `DD`, segregate in Mendelian fashion, and let `1 / 2 ≤ p_{WD,D}`; the
+other drive heterozygotes `DA` may transmit their alleles with any probabilities. Write `x*` for
+the drive-free state, in which every individual is `WW`, and
 `λ = (2 * p_{WD,D} * f_{WD} - f_{WW}) * f_{WW}`. Then:
 
 * `x*` is an equilibrium;
 * `λ` is an eigenvalue of the derivative `L` of the vector field at `x*`, and the drive gamete
   rate `F_D` satisfies `F_D (L y) = λ * F_D y` for every `y`;
 * along solutions that start in the nonnegative orthant and stay close to `x*`, the drive allele
-  frequency changes at the exponential rate `λ`, up to any `ε > 0` and a constant factor;
+  frequency grows at least at the exponential rate `λ - ε` from the initial drive gamete rate,
+  and at most at the rate `λ + ε` from its initial value, for every `ε > 0` and up to a constant
+  factor;
 * if `2 * p_{WD,D} * f_{WD} > f_{WW}`, the drive-free state is unstable: there is `r > 0` such
-  that from every population state within distance `r` of `x*` that carries the drive starts a
-  solution that leaves the closed ball of radius `r` about `x*`;
+  that from every population state within distance `r` of `x*` with a positive drive gamete rate
+  starts a solution that leaves the closed ball of radius `r` about `x*`;
 * if `2 * p_{WD,D} * f_{WD} < f_{WW}`, the drive allele frequency decays exponentially along
   solutions that start in the nonnegative orthant, as long as they stay close to `x*`.
 
-The rate `λ` involves only `p_{WD,D}`, `f_{WD}` and `f_{WW}`: nothing is assumed about the other
-(resistant) alleles, their viabilities, or how the drive heterozygote splits its other gametes
-among `W` and them.
+The rate `λ` involves only `p_{WD,D}`, `f_{WD}` and `f_{WW}`. The hypotheses ask nothing of the
+viabilities of genotypes carrying the other (resistant) alleles beyond positivity, nothing of the
+drive heterozygotes other than `WD` beyond probability vectors, and nothing of how `WD` splits its
+other gametes among `W` and the other alleles.
 
 ## Method
 
@@ -74,13 +78,16 @@ Under the hypotheses of `invasion_condition`, only drive carriers transmit the d
 drive gamete rate then satisfies the exact identity `F_D' = G(x) * F_D` along solutions
 (`gameteRate_field`), where
 `G(x) = 2 * ∑ b, p_{Db,D} * f_{Db} * F_b - p_{DD,D} * f_{DD} * F_D - ψ ^ 2` (`driveGrowth`) is
-continuous, with `G(x*) = λ` (`driveGrowth_driveFree`). Solutions starting in the nonnegative
-orthant stay there (`nonneg_of_solution`), and there the drive gamete rate lies between `m * q`
-and `2 * M * q`, where `q` is the drive allele frequency and `m`, `M` are the least and the
-greatest viability. Exponential bounds on `F_D` while the solution stays where `G` is close to
-`λ` give the rates; the escape uses the maximal solutions of
-`MathlibExt.Analysis.ODE.MaximalSolutionWanted` and the boundedness of `F_D` near `x*`.
-Differentiating the identity at `x*`, where `F_D` vanishes, gives the derivative statement.
+continuous, with `G(x*) = λ` (`driveGrowth_driveFree`). For every `p` the drive allele frequency
+`q` satisfies `q' = ψ * F_D - ψ ^ 2 * q` (`alleleFreq_field`). Solutions starting in the
+nonnegative orthant stay there (`nonneg_of_solution`), and there `F_D ≤ 2 * M * q`, where `M` is
+the greatest viability. Exponential bounds on `F_D` while the solution stays where `G` is close to
+`λ` give the lower rate; for the upper rate, the positive part of `q - K * F_D` decays for a
+suitable `K`, as `G + ψ ^ 2` is close to `λ + f_{WW} ^ 2 = 2 * p_{WD,D} * f_{WD} * f_{WW} > 0`.
+The escape uses the maximal solutions of `ode_maximal_solution_exit_compact`
+(`MathlibExt.Analysis.ODE.MaximalSolution`) and the boundedness of `F_D` near `x*`.
+Differentiating the identity for `F_D` at `x*`, where `F_D` vanishes, gives the derivative
+statement.
 
 ## Scope
 
@@ -258,6 +265,32 @@ theorem gameteRate_field (f : Sym2 α → ℝ) (p : Sym2 α → α → ℝ) {D :
   simp only [w, F]
   ring
 
+-- For every `p`, the drive allele frequency changes at the rate `ψ * F_D - ψ ^ 2 * q`.
+theorem alleleFreq_field (f : Sym2 α → ℝ) (p : Sym2 α → α → ℝ) (x : Sym2 α → ℝ) (D : α) :
+    alleleFreq (field f p x) D
+      = totalRate f p x * gameteRate f p x D - totalRate f p x ^ 2 * alleleFreq x D := by
+  have h1 : ∀ F : α → ℝ, ∑ g, mendelian g D * zygoteRate F g = F D * ∑ b, F b := by
+    intro F
+    rw [sum_mul_zygoteRate]
+    have key : ∀ a b : α, mendelian s(a, b) D * (F a * F b)
+        = (if a = D then F a * F b / 2 else 0) + (if b = D then F a * F b / 2 else 0) := by
+      intro a b
+      simp only [mendelian_mk]
+      split_ifs <;> ring
+    simp only [key, Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+    have hA : (∑ a, ∑ b, if a = D then F a * F b / 2 else 0) = ∑ b, F D * F b / 2 := by
+      rw [Fintype.sum_eq_single D (fun a ha => by simp [ha])]
+      simp
+    rw [hA, Finset.mul_sum, ← Finset.sum_add_distrib]
+    exact Finset.sum_congr rfl fun b _ => by ring
+  have h2 : ∑ g, mendelian g D * (totalRate f p x ^ 2 * x g)
+      = totalRate f p x ^ 2 * ∑ g, mendelian g D * x g := by
+    rw [Finset.mul_sum]
+    exact Finset.sum_congr rfl fun g _ => by ring
+  simp only [alleleFreq, field, mul_sub, Finset.sum_sub_distrib]
+  rw [h1, h2, totalRate]
+  ring
+
 /-! ### The drive-free state -/
 
 theorem gameteRate_driveFree (f : Sym2 α → ℝ) (p : Sym2 α → α → ℝ) (W c : α) :
@@ -363,20 +396,22 @@ theorem hasDerivAt_gameteRate (f : Sym2 α → ℝ) (p : Sym2 α → α → ℝ)
   unfold gameteRate
   exact HasDerivAt.fun_sum fun g _ => (hasDerivAt_pi.1 hx g).const_mul _
 
-/-! ### Drive gamete production and the drive allele frequency -/
+omit [DecidableEq α] in
+theorem continuous_totalRate (f : Sym2 α → ℝ) (p : Sym2 α → α → ℝ) :
+    Continuous (totalRate f p) := by
+  unfold totalRate gameteRate
+  fun_prop
 
--- With viabilities at least `m ≥ 0` and `mendelian g D ≤ p g D`, the drive gamete rate is at least
--- `m` times the drive allele frequency on the nonnegative orthant.
-theorem alleleFreq_le_gameteRate {f : Sym2 α → ℝ} {p : Sym2 α → α → ℝ} {D : α}
-    {m : ℝ} (hm : ∀ g, m ≤ f g) (hm0 : 0 ≤ m) (hp : ∀ g, mendelian g D ≤ p g D)
-    {y : Sym2 α → ℝ} (hy : ∀ g, 0 ≤ y g) : m * alleleFreq y D ≤ gameteRate f p y D := by
-  unfold alleleFreq gameteRate
-  rw [Finset.mul_sum]
-  refine Finset.sum_le_sum fun g _ => ?_
-  calc m * (mendelian g D * y g) = mendelian g D * m * y g := by ring
-    _ ≤ p g D * f g * y g :=
-      mul_le_mul_of_nonneg_right
-        (mul_le_mul (hp g) (hm g) hm0 ((mendelian_nonneg g D).trans (hp g))) (hy g)
+theorem hasDerivAt_alleleFreq {x : ℝ → Sym2 α → ℝ} {x' : Sym2 α → ℝ} {t : ℝ}
+    (hx : HasDerivAt x x' t) (c : α) :
+    HasDerivAt (fun s => alleleFreq (x s) c) (alleleFreq x' c) t := by
+  unfold alleleFreq
+  exact HasDerivAt.fun_sum fun g _ => (hasDerivAt_pi.1 hx g).const_mul _
+
+theorem alleleFreq_nonneg {x : Sym2 α → ℝ} (hx : ∀ g, 0 ≤ x g) (c : α) : 0 ≤ alleleFreq x c :=
+  Finset.sum_nonneg fun g _ => mul_nonneg (mendelian_nonneg g c) (hx g)
+
+/-! ### Drive gamete production and the drive allele frequency -/
 
 -- With viabilities in `[0, M]` and `p g D ≤ 2 * mendelian g D`, the drive gamete rate is at most
 -- `2 * M` times the drive allele frequency on the nonnegative orthant.
@@ -505,6 +540,132 @@ theorem le_gameteRate_of_solution {f : Sym2 α → ℝ} {p : Sym2 α → α → 
       ≤ gameteRate f p (x t) D * Real.exp (-(a * t)) * Real.exp (a * t) :=
         mul_le_mul_of_nonneg_right this (Real.exp_pos _).le
     _ = gameteRate f p (x t) D := by rw [mul_assoc, ← Real.exp_add]; simp
+
+-- `v ↦ max v 0 ^ 2` has derivative `2 * max v 0` at every `v`.
+private theorem hasDerivAt_max_zero_sq (v : ℝ) :
+    HasDerivAt (fun y : ℝ => max y 0 ^ 2) (2 * max v 0) v := by
+  rcases lt_trichotomy v 0 with hv | rfl | hv
+  · have heq : (fun y : ℝ => max y 0 ^ 2) =ᶠ[nhds v] fun _ => 0 := by
+      filter_upwards [Iio_mem_nhds hv] with y hy
+      simp [max_eq_right (le_of_lt hy)]
+    rw [max_eq_right hv.le, mul_zero]
+    exact (hasDerivAt_const v (0 : ℝ)).congr_of_eventuallyEq heq
+  · rw [hasDerivAt_iff_isLittleO_nhds_zero]
+    refine (Asymptotics.IsBigO.of_bound 1 (Filter.Eventually.of_forall fun h => ?_))
+      |>.trans_isLittleO (Asymptotics.isLittleO_pow_id (n := 2) (by norm_num))
+    rcases le_total h 0 with hh | hh
+    · simp [max_eq_right hh, sq_nonneg]
+    · simp [max_eq_left hh]
+  · have heq : (fun y : ℝ => max y 0 ^ 2) =ᶠ[nhds v] fun y => y ^ 2 := by
+      filter_upwards [Ioi_mem_nhds hv] with y hy
+      rw [max_eq_left (le_of_lt hy)]
+    rw [max_eq_left hv.le]
+    exact ((hasDerivAt_pow 2 v).congr_of_eventuallyEq heq).congr_deriv (by norm_num)
+
+-- Upper exponential bound for the drive allele frequency along a nonnegative solution. With
+-- `q' = ψ * F_D - ψ ^ 2 * q` and `F_D' = G * F_D`, the positive part of `w = q - K * F_D`
+-- decays at the rate `a` when `ψ ≤ K * (G + ψ ^ 2)` and `-a ≤ ψ ^ 2`, while `F_D` grows at most
+-- at the rate `b ≥ a`.
+theorem alleleFreq_le_of_solution {f : Sym2 α → ℝ} {p : Sym2 α → α → ℝ} {D : α}
+    (hf : ∀ g, 0 ≤ f g) (hp0 : ∀ g c, 0 ≤ p g c) (hD : ∀ g, D ∉ g → p g D = 0)
+    (hup : ∀ g, p g D ≤ 2 * mendelian g D) {M : ℝ} (hM : ∀ g, f g ≤ M)
+    {x : ℝ → Sym2 α → ℝ} {T : ℝ} (hx : ∀ t ∈ Set.Icc 0 T, HasDerivAt x (field f p (x t)) t)
+    (h0 : ∀ g, 0 ≤ x 0 g) {a b K : ℝ} (hK : 0 ≤ K) (hab : a ≤ b)
+    (hψ : ∀ t ∈ Set.Icc 0 T, -a ≤ totalRate f p (x t) ^ 2)
+    (hcoef : ∀ t ∈ Set.Icc 0 T,
+      totalRate f p (x t) ≤ K * (driveGrowth f p D (x t) + totalRate f p (x t) ^ 2))
+    (hb : ∀ t ∈ Set.Icc 0 T, driveGrowth f p D (x t) ≤ b) :
+    ∀ t ∈ Set.Icc 0 T,
+      alleleFreq (x t) D ≤ (1 + 2 * M * K) * alleleFreq (x 0) D * Real.exp (b * t) := by
+  have hnn := nonneg_of_solution hf hp0 hx h0
+  set u : ℝ → ℝ := fun s => gameteRate f p (x s) D with hu
+  set q : ℝ → ℝ := fun s => alleleFreq (x s) D with hq
+  set w : ℝ → ℝ := fun s => q s - K * u s with hw
+  have hu' : ∀ s ∈ Set.Icc 0 T, HasDerivAt u (driveGrowth f p D (x s) * u s) s :=
+    fun s hs => hasDerivAt_gameteRate_drive hD (hx s hs)
+  have hq' : ∀ s ∈ Set.Icc 0 T, HasDerivAt q
+      (totalRate f p (x s) * u s - totalRate f p (x s) ^ 2 * q s) s := by
+    intro s hs
+    have := hasDerivAt_alleleFreq (hx s hs) D
+    rwa [alleleFreq_field] at this
+  have hw' : ∀ s ∈ Set.Icc 0 T, HasDerivAt w
+      (totalRate f p (x s) * u s - totalRate f p (x s) ^ 2 * q s
+        - K * (driveGrowth f p D (x s) * u s)) s :=
+    fun s hs => (hq' s hs).sub ((hu' s hs).const_mul K)
+  set Φ : ℝ → ℝ := fun s => max (w s) 0 ^ 2 * Real.exp (-(2 * a * s)) with hΦ
+  have hΦ' : ∀ s ∈ Set.Icc 0 T, HasDerivAt Φ
+      (2 * max (w s) 0 * (totalRate f p (x s) * u s - totalRate f p (x s) ^ 2 * q s
+          - K * (driveGrowth f p D (x s) * u s)) * Real.exp (-(2 * a * s))
+        + max (w s) 0 ^ 2 * (Real.exp (-(2 * a * s)) * (-(2 * a * 1)))) s := by
+    intro s hs
+    have h1 := (hasDerivAt_max_zero_sq (w s)).comp s (hw' s hs)
+    have h2 : HasDerivAt (fun s => Real.exp (-(2 * a * s)))
+        (Real.exp (-(2 * a * s)) * (-(2 * a * 1))) s :=
+      (((hasDerivAt_id s).const_mul (2 * a)).neg).exp
+    exact h1.mul h2
+  have hanti : AntitoneOn Φ (Set.Icc 0 T) := by
+    refine antitoneOn_of_hasDerivWithinAt_nonpos (convex_Icc 0 T)
+      (fun s hs => (hΦ' s hs).continuousAt.continuousWithinAt)
+      (fun s hs => (hΦ' s (interior_subset hs)).hasDerivWithinAt) fun s hs => ?_
+    have hs' := interior_subset hs
+    set P := max (w s) 0
+    set ψ := totalRate f p (x s)
+    set G := driveGrowth f p D (x s)
+    have hP : 0 ≤ P := le_max_right _ _
+    have hPw : P * w s = P ^ 2 := by
+      rcases le_total (w s) 0 with h | h
+      · simp [P, max_eq_right h]
+      · simp [P, max_eq_left h, sq]
+    have huS : 0 ≤ u s := gameteRate_nonneg hf hp0 (hnn s hs') D
+    have hcoef' : ψ - K * (G + ψ ^ 2) ≤ 0 := by linarith [hcoef s hs']
+    have hqw : q s = w s + K * u s := by simp only [w]; ring
+    have key : P * (ψ * u s - ψ ^ 2 * q s - K * (G * u s))
+        = -(ψ ^ 2) * P ^ 2 + P * ((ψ - K * (G + ψ ^ 2)) * u s) := by
+      rw [hqw, ← hPw]; ring
+    have hneg : P * ((ψ - K * (G + ψ ^ 2)) * u s) ≤ 0 :=
+      mul_nonpos_of_nonneg_of_nonpos hP (mul_nonpos_of_nonpos_of_nonneg hcoef' huS)
+    have hsq : -(ψ ^ 2) * P ^ 2 ≤ a * P ^ 2 :=
+      mul_le_mul_of_nonneg_right (by linarith [hψ s hs']) (sq_nonneg P)
+    have hE := Real.exp_pos (-(2 * a * s))
+    have : 2 * P * (ψ * u s - ψ ^ 2 * q s - K * (G * u s)) - 2 * a * P ^ 2 ≤ 0 := by
+      nlinarith [key, hneg, hsq]
+    nlinarith [this, hE]
+  intro t ht
+  have h0T : (0 : ℝ) ∈ Set.Icc 0 T := ⟨le_rfl, ht.1.trans ht.2⟩
+  have hΦt := hanti h0T ht ht.1
+  simp only [hΦ, mul_zero, neg_zero, Real.exp_zero, mul_one] at hΦt
+  -- the positive part of `w` decays at the rate `a`
+  have hw0 : max (w 0) 0 ≤ q 0 := by
+    refine max_le ?_ (alleleFreq_nonneg h0 D)
+    have : 0 ≤ K * u 0 := mul_nonneg hK (gameteRate_nonneg hf hp0 h0 D)
+    simp only [w]; linarith
+  have hwt : max (w t) 0 ≤ q 0 * Real.exp (a * t) := by
+    have hE : Real.exp (-(2 * a * t)) * Real.exp (2 * a * t) = 1 := by
+      rw [← Real.exp_add]; simp
+    have h1 : max (w t) 0 ^ 2 ≤ max (w 0) 0 ^ 2 * Real.exp (2 * a * t) := by
+      calc max (w t) 0 ^ 2 = max (w t) 0 ^ 2 * Real.exp (-(2 * a * t)) * Real.exp (2 * a * t) := by
+            rw [mul_assoc, hE, mul_one]
+        _ ≤ max (w 0) 0 ^ 2 * Real.exp (2 * a * t) :=
+            mul_le_mul_of_nonneg_right hΦt (Real.exp_pos _).le
+    have h2 : max (w 0) 0 ^ 2 * Real.exp (2 * a * t) = (max (w 0) 0 * Real.exp (a * t)) ^ 2 := by
+      rw [mul_pow, ← Real.exp_nat_mul]; ring_nf
+    rw [h2] at h1
+    have h3 := (pow_le_pow_iff_left₀ (le_max_right _ _)
+      (mul_nonneg (le_max_right _ _) (Real.exp_pos _).le) (by norm_num : (2 : ℕ) ≠ 0)).1 h1
+    exact h3.trans (mul_le_mul_of_nonneg_right hw0 (Real.exp_pos _).le)
+  have hut : u t ≤ u 0 * Real.exp (b * t) := gameteRate_le_of_solution hf hp0 hD hx h0 hb t ht
+  have hu0 : u 0 ≤ 2 * M * q 0 := gameteRate_le_alleleFreq hM hf hup h0
+  have hab' : Real.exp (a * t) ≤ Real.exp (b * t) :=
+    Real.exp_le_exp.2 (mul_le_mul_of_nonneg_right hab ht.1)
+  have hq0 : 0 ≤ q 0 := alleleFreq_nonneg h0 D
+  have hEb := (Real.exp_pos (b * t)).le
+  calc alleleFreq (x t) D = w t + K * u t := by simp only [w, q]; ring
+    _ ≤ max (w t) 0 + K * (u 0 * Real.exp (b * t)) :=
+        add_le_add (le_max_left _ _) (mul_le_mul_of_nonneg_left hut hK)
+    _ ≤ q 0 * Real.exp (b * t) + K * (2 * M * q 0 * Real.exp (b * t)) :=
+        add_le_add (hwt.trans (mul_le_mul_of_nonneg_left hab' hq0))
+          (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hu0 hEb) hK)
+    _ = (1 + 2 * M * K) * alleleFreq (x 0) D * Real.exp (b * t) := by simp only [q]; ring
 
 /-! ### Escape from a neighbourhood of the drive-free state -/
 
@@ -649,72 +810,112 @@ theorem exists_ball_driveGrowth (f : Sym2 α → ℝ) (p : Sym2 α → α → �
   rw [Real.dist_eq] at this
   exact this.le
 
+-- A continuous real function above `c` at `x₀` stays above `c` on a closed ball about `x₀`.
+omit [Fintype α] [DecidableEq α] in
+private theorem exists_ball_lt {E : Type*} [SeminormedAddCommGroup E] {h : E → ℝ}
+    (hh : Continuous h) (x₀ : E) {c : ℝ} (hc : c < h x₀) :
+    ∃ r > 0, ∀ y, ‖y - x₀‖ ≤ r → c < h y := by
+  obtain ⟨δ, hδ, hδh⟩ := Metric.continuousAt_iff.1 hh.continuousAt (h x₀ - c) (by linarith)
+  refine ⟨δ / 2, by positivity, fun y hy => ?_⟩
+  have := hδh (x := y) (by rw [dist_eq_norm]; linarith)
+  rw [Real.dist_eq, abs_lt] at this
+  linarith [this.1]
+
 -- Near the drive-free state the drive allele frequency changes at the exponential rate
--- `G(x*) ± ε`, up to a constant factor.
-theorem exists_rate_bounds {f : Sym2 α → ℝ} {p : Sym2 α → α → ℝ} {W D : α}
-    (hf : ∀ g, 0 < f g) (hp0 : ∀ g c, 0 ≤ p g c) (hD : ∀ g, D ∉ g → p g D = 0)
-    (hlow : ∀ g, mendelian g D ≤ p g D) (hup : ∀ g, p g D ≤ 2 * mendelian g D) :
+-- `G(x*) ± ε`, up to a constant factor, starting from the drive gamete rate for the lower bound.
+theorem exists_rate_bounds {f : Sym2 α → ℝ} {p : Sym2 α → α → ℝ} {W D : α} (hWD : W ≠ D)
+    (hf : ∀ g, 0 < f g) (hp0 : ∀ g c, 0 ≤ p g c) (hp1 : ∀ g, ∑ c, p g c = 1)
+    (hD : ∀ g, D ∉ g → p g D = 0) (hWW : ∀ c, p s(W, W) c = mendelian s(W, W) c)
+    (hup : ∀ g, p g D ≤ 2 * mendelian g D) (hpWD : 0 < p s(W, D) D) :
     ∃ C > 0, ∀ ε > 0, ∃ r > 0, ∀ (T : ℝ) (x : ℝ → Sym2 α → ℝ),
       (∀ t ∈ Set.Icc 0 T, HasDerivAt x (field f p (x t)) t) → (∀ g, 0 ≤ x 0 g) →
       (∀ t ∈ Set.Icc 0 T, ‖x t - driveFree W‖ ≤ r) → ∀ t ∈ Set.Icc 0 T,
-        alleleFreq (x 0) D * Real.exp ((driveGrowth f p D (driveFree W) - ε) * t)
+        gameteRate f p (x 0) D * Real.exp ((driveGrowth f p D (driveFree W) - ε) * t)
             ≤ C * alleleFreq (x t) D ∧
           alleleFreq (x t) D
             ≤ C * alleleFreq (x 0) D * Real.exp ((driveGrowth f p D (driveFree W) + ε) * t) := by
   have : Nonempty (Sym2 α) := ⟨s(W, W)⟩
-  obtain ⟨g₁, hg₁⟩ := Finite.exists_min f
   obtain ⟨g₂, hg₂⟩ := Finite.exists_max f
-  set m := f g₁
   set M := f g₂
-  have hm : 0 < m := hf g₁
   have hM : 0 < M := hf g₂
   have hf0 : ∀ g, 0 ≤ f g := fun g => (hf g).le
-  refine ⟨2 * M / m, by positivity, fun ε hε => ?_⟩
-  obtain ⟨r, hr, hball⟩ := exists_ball_driveGrowth f p D (driveFree W) hε
-  refine ⟨r, hr, fun T x hx h0 hxr t ht => ?_⟩
+  set Gs := driveGrowth f p D (driveFree W) with hGs
+  set ψs := totalRate f p (driveFree W) with hψs
+  have hψs' : ψs = f s(W, W) := totalRate_driveFree f p W hp1
+  have hGs' : Gs = (2 * p s(W, D) D * f s(W, D) - f s(W, W)) * f s(W, W) :=
+    driveGrowth_driveFree f p hWD hp1 hWW
+  have hψpos : 0 < ψs := hψs' ▸ hf _
+  -- `G(x*) + ψ(x*) ^ 2 = 2 * p_{WD,D} * f_{WD} * f_{WW} > 0`
+  have hκ : 0 < Gs + ψs ^ 2 := by
+    rw [hGs', hψs']
+    have := mul_pos (mul_pos hpWD (hf s(W, D))) (hf s(W, W))
+    nlinarith
+  set κ := Gs + ψs ^ 2
+  set K := 2 * (ψs + 1) / κ
+  have hK : 0 ≤ K := by positivity
+  have hcψ : Continuous (totalRate f p) := continuous_totalRate f p
+  have hcG : Continuous (driveGrowth f p D) := continuous_driveGrowth f p D
+  obtain ⟨r₁, hr₁, h₁⟩ := exists_ball_lt (h := fun y => totalRate f p y ^ 2 + Gs) (by fun_prop)
+    (driveFree W) (c := 0) (by linarith)
+  obtain ⟨r₂, hr₂, h₂⟩ := exists_ball_lt
+    (h := fun y => driveGrowth f p D y + totalRate f p y ^ 2) (by fun_prop) (driveFree W)
+    (c := κ / 2) (by linarith)
+  obtain ⟨r₃, hr₃, h₃⟩ := exists_ball_lt (h := fun y => -totalRate f p y) (by fun_prop)
+    (driveFree W) (c := -(ψs + 1)) (by linarith)
+  refine ⟨1 + 2 * M * (1 + K), by positivity, fun ε hε => ?_⟩
+  obtain ⟨r₄, hr₄, h₄⟩ := exists_ball_driveGrowth f p D (driveFree W) hε
+  refine ⟨min (min r₁ r₂) (min r₃ r₄), by positivity, fun T x hx h0 hxr t ht => ?_⟩
+  have hb₁ : ∀ s ∈ Set.Icc 0 T, ‖x s - driveFree W‖ ≤ r₁ := fun s hs =>
+    (hxr s hs).trans ((min_le_left _ _).trans (min_le_left _ _))
+  have hb₂ : ∀ s ∈ Set.Icc 0 T, ‖x s - driveFree W‖ ≤ r₂ := fun s hs =>
+    (hxr s hs).trans ((min_le_left _ _).trans (min_le_right _ _))
+  have hb₃ : ∀ s ∈ Set.Icc 0 T, ‖x s - driveFree W‖ ≤ r₃ := fun s hs =>
+    (hxr s hs).trans ((min_le_right _ _).trans (min_le_left _ _))
+  have hb₄ : ∀ s ∈ Set.Icc 0 T, ‖x s - driveFree W‖ ≤ r₄ := fun s hs =>
+    (hxr s hs).trans ((min_le_right _ _).trans (min_le_right _ _))
   have hnn := nonneg_of_solution hf0 hp0 hx h0
-  have hG : ∀ s ∈ Set.Icc 0 T, driveGrowth f p D (driveFree W) - ε ≤ driveGrowth f p D (x s) ∧
-      driveGrowth f p D (x s) ≤ driveGrowth f p D (driveFree W) + ε := by
+  have hG : ∀ s ∈ Set.Icc 0 T, Gs - ε ≤ driveGrowth f p D (x s) ∧
+      driveGrowth f p D (x s) ≤ Gs + ε := by
     intro s hs
-    have := abs_le.1 (hball _ (hxr s hs))
+    have := abs_le.1 (h₄ _ (hb₄ s hs))
     constructor <;> linarith [this.1, this.2]
-  have hU := gameteRate_le_of_solution hf0 hp0 hD hx h0 (fun s hs => (hG s hs).2) t ht
   have hL := le_gameteRate_of_solution hf0 hp0 hD hx h0 (fun s hs => (hG s hs).1) t ht
-  have c1 := alleleFreq_le_gameteRate hg₁ hm.le hlow (hnn t ht)
-  have c2 := alleleFreq_le_gameteRate hg₁ hm.le hlow h0
+  have hU := alleleFreq_le_of_solution hf0 hp0 hD hup hg₂ hx h0 hK (a := Gs) (b := Gs + ε)
+    (by linarith) (fun s hs => by have := h₁ _ (hb₁ s hs); linarith)
+    (fun s hs => by
+      have h2 := h₂ _ (hb₂ s hs)
+      have h3 := h₃ _ (hb₃ s hs)
+      have : K * (κ / 2) = ψs + 1 := by simp only [K]; field_simp
+      nlinarith [mul_le_mul_of_nonneg_left h2.le hK])
+    (fun s hs => (hG s hs).2) t ht
   have c3 := gameteRate_le_alleleFreq hg₂ hf0 hup (hnn t ht)
-  have c4 := gameteRate_le_alleleFreq hg₂ hf0 hup h0
-  have hE₁ := (Real.exp_pos ((driveGrowth f p D (driveFree W) - ε) * t)).le
-  have hE₂ := (Real.exp_pos ((driveGrowth f p D (driveFree W) + ε) * t)).le
+  have hqt := alleleFreq_nonneg (hnn t ht) D
+  have hq0 := alleleFreq_nonneg h0 D
+  have hC₁ : 2 * M ≤ 1 + 2 * M * (1 + K) := by nlinarith
+  have hC₂ : 1 + 2 * M * K ≤ 1 + 2 * M * (1 + K) := by nlinarith
   constructor
-  · rw [div_mul_eq_mul_div, le_div_iff₀ hm]
-    calc alleleFreq (x 0) D * Real.exp ((driveGrowth f p D (driveFree W) - ε) * t) * m
-        = m * alleleFreq (x 0) D * Real.exp ((driveGrowth f p D (driveFree W) - ε) * t) := by ring
-      _ ≤ gameteRate f p (x 0) D * Real.exp ((driveGrowth f p D (driveFree W) - ε) * t) :=
-          mul_le_mul_of_nonneg_right c2 hE₁
-      _ ≤ gameteRate f p (x t) D := hL
+  · calc gameteRate f p (x 0) D * Real.exp ((Gs - ε) * t) ≤ gameteRate f p (x t) D := hL
       _ ≤ 2 * M * alleleFreq (x t) D := c3
-  · rw [div_mul_eq_mul_div, div_mul_eq_mul_div, le_div_iff₀ hm]
-    calc alleleFreq (x t) D * m = m * alleleFreq (x t) D := by ring
-      _ ≤ gameteRate f p (x t) D := c1
-      _ ≤ gameteRate f p (x 0) D * Real.exp ((driveGrowth f p D (driveFree W) + ε) * t) := hU
-      _ ≤ 2 * M * alleleFreq (x 0) D * Real.exp ((driveGrowth f p D (driveFree W) + ε) * t) :=
-          mul_le_mul_of_nonneg_right c4 hE₂
+      _ ≤ (1 + 2 * M * (1 + K)) * alleleFreq (x t) D := mul_le_mul_of_nonneg_right hC₁ hqt
+  · calc alleleFreq (x t) D ≤ (1 + 2 * M * K) * alleleFreq (x 0) D * Real.exp ((Gs + ε) * t) := hU
+      _ ≤ (1 + 2 * M * (1 + K)) * alleleFreq (x 0) D * Real.exp ((Gs + ε) * t) :=
+          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hC₂ hq0) (Real.exp_pos _).le
 
 /-! ### The invasion condition -/
 
-/-- **Invasion condition for a homing gene drive.** In the homing-drive model
-(Noble et al. 2017, Eq. (1)), let `α` be a finite set of alleles containing the wild type `W` and
-the drive `D ≠ W`. Let the viabilities be positive, let each `p g` be a probability vector
-(`p g c ≥ 0` and `∑ c, p g c = 1`), let every genotype other than the drive heterozygote `WD`
-segregate in Mendelian fashion (`p g = mendelian g`), and let homing bias the heterozygote's
-transmission: `1 / 2 ≤ p_{WD,D}`. Nothing else is assumed: the heterozygote's other gametes may
-carry `W` or the other alleles in any proportions. Write `p_{WD,D} = p s(W, D) D`,
-`f_{WD} = f s(W, D)`, `f_{WW} = f s(W, W)`, `λ = (2 * p_{WD,D} * f_{WD} - f_{WW}) * f_{WW}`,
-`x* = driveFree W` for the drive-free state, in which every individual is `WW`,
-`F_D x = gameteRate f p x D` for the drive gamete rate and `q x = alleleFreq x D` for the drive
-allele frequency. A solution on `[0, T]` is a curve `x` with derivative `field f p (x t)` at every
-`t ∈ [0, T]`, and distances are sup-norm distances between genotype-frequency vectors. Then:
+/-- **Invasion condition for a homing gene drive.** In the homing-drive model of Noble et al.
+(2017, Materials and Methods), let `α` be a finite set of alleles containing the wild type `W` and
+the drive `D ≠ W`. Let the viabilities be positive and each `p g` a probability vector
+(`p g c ≥ 0` and `∑ c, p g c = 1`). Let every genotype that does not carry `D`, and the drive
+homozygote `DD`, segregate in Mendelian fashion (`p g = mendelian g`), and let homing bias the
+transmission of the wild-type heterozygote: `1 / 2 ≤ p_{WD,D}`. The other drive heterozygotes `DA`
+may transmit their alleles with any probabilities, and the other gametes of `WD` may carry `W` or
+the other alleles in any proportions. Write `p_{WD,D} = p s(W, D) D`, `f_{WD} = f s(W, D)`,
+`f_{WW} = f s(W, W)`, `λ = (2 * p_{WD,D} * f_{WD} - f_{WW}) * f_{WW}`, `x* = driveFree W` for the
+drive-free state, in which every individual is `WW`, `F_D x = gameteRate f p x D` for the drive
+gamete rate and `q x = alleleFreq x D` for the drive allele frequency. A solution on `[0, T]` is a
+curve `x` with derivative `field f p (x t)` at every `t ∈ [0, T]`, and distances are sup-norm
+distances between genotype-frequency vectors. Then:
 
 * `x*` is an equilibrium: `field f p x* = 0`.
 * `λ` is an eigenvalue of the derivative `L = fderiv ℝ (field f p) x*` of the vector field at
@@ -722,22 +923,23 @@ allele frequency. A solution on `[0, T]` is a curve `x` with derivative `field f
   rate `λ`.
 * There is `C > 0` such that for every `ε > 0` there is `r > 0` such that every solution on
   `[0, T]` that starts in the nonnegative orthant and stays within distance `r` of `x*` satisfies
-  `q (x 0) * exp ((λ - ε) * t) ≤ C * q (x t)` and `q (x t) ≤ C * q (x 0) * exp ((λ + ε) * t)`
+  `F_D (x 0) * exp ((λ - ε) * t) ≤ C * q (x t)` and `q (x t) ≤ C * q (x 0) * exp ((λ + ε) * t)`
   for every `t ∈ [0, T]`.
-* If `2 * p_{WD,D} * f_{WD} > f_{WW}`, there is `r > 0` such that from every
-  genotype-frequency vector `x₀` (nonnegative, summing to `1`) within distance `r` of `x*` with
-  `q x₀ > 0` starts a solution on some `[0, T]`, `T > 0`, that stays nonnegative with total `1`
-  and ends at distance more than `r` from `x*`.
+* If `2 * p_{WD,D} * f_{WD} > f_{WW}` (Noble et al., Eq. (1)), there is `r > 0` such that from
+  every genotype-frequency vector `x₀` (nonnegative, summing to `1`) within distance `r` of `x*`
+  with `F_D x₀ > 0` starts a solution on some `[0, T]`, `T > 0`, that stays nonnegative with
+  total `1` and ends at distance more than `r` from `x*`.
 * If `2 * p_{WD,D} * f_{WD} < f_{WW}`, there are `r, C, c > 0` such that every solution on
   `[0, T]` that starts in the nonnegative orthant and stays within distance `r` of `x*` satisfies
   `q (x t) ≤ C * q (x 0) * exp (-(c * t))` for every `t ∈ [0, T]`.
 
-The hypotheses constrain neither the viabilities of genotypes carrying alleles other than `W`
-and `D`, nor how the drive heterozygote's other gametes are split, nor the mechanism behind
-`p_{WD,D}`; `λ` involves only `p_{WD,D}`, `f_{WD}` and `f_{WW}`. -/
+The hypotheses ask nothing of the viabilities of genotypes carrying alleles other than `W` and `D`
+beyond positivity, nothing of the drive heterozygotes other than `WD` beyond probability vectors,
+and nothing of how `WD` splits its other gametes or of the mechanism behind `p_{WD,D}`; `λ`
+involves only `p_{WD,D}`, `f_{WD}` and `f_{WW}`. -/
 theorem invasion_condition {W D : α} (hWD : W ≠ D) {f : Sym2 α → ℝ} {p : Sym2 α → α → ℝ}
     (hf : ∀ g, 0 < f g) (hp0 : ∀ g c, 0 ≤ p g c) (hp1 : ∀ g, ∑ c, p g c = 1)
-    (hmendel : ∀ g, g ≠ s(W, D) → ∀ c, p g c = mendelian g c)
+    (hmendel : ∀ g, D ∉ g ∨ g = s(D, D) → ∀ c, p g c = mendelian g c)
     (hhom : 1 / 2 ≤ p s(W, D) D) :
     field f p (driveFree W) = 0 ∧
     (Module.End.HasEigenvalue
@@ -748,14 +950,14 @@ theorem invasion_condition {W D : α} (hWD : W ≠ D) {f : Sym2 α → ℝ} {p :
     (∃ C > 0, ∀ ε > 0, ∃ r > 0, ∀ (T : ℝ) (x : ℝ → Sym2 α → ℝ),
       (∀ t ∈ Set.Icc 0 T, HasDerivAt x (field f p (x t)) t) → (∀ g, 0 ≤ x 0 g) →
       (∀ t ∈ Set.Icc 0 T, ‖x t - driveFree W‖ ≤ r) → ∀ t ∈ Set.Icc 0 T,
-        alleleFreq (x 0) D *
+        gameteRate f p (x 0) D *
             Real.exp (((2 * p s(W, D) D * f s(W, D) - f s(W, W)) * f s(W, W) - ε) * t)
             ≤ C * alleleFreq (x t) D ∧
           alleleFreq (x t) D ≤ C * alleleFreq (x 0) D *
             Real.exp (((2 * p s(W, D) D * f s(W, D) - f s(W, W)) * f s(W, W) + ε) * t)) ∧
     (f s(W, W) < 2 * p s(W, D) D * f s(W, D) →
       ∃ r > 0, ∀ x₀ : Sym2 α → ℝ, (∀ g, 0 ≤ x₀ g) → ∑ g, x₀ g = 1 →
-        ‖x₀ - driveFree W‖ ≤ r → 0 < alleleFreq x₀ D →
+        ‖x₀ - driveFree W‖ ≤ r → 0 < gameteRate f p x₀ D →
         ∃ T > 0, ∃ x : ℝ → Sym2 α → ℝ, x 0 = x₀ ∧
           (∀ t ∈ Set.Icc 0 T, HasDerivAt x (field f p (x t)) t ∧ (∀ g, 0 ≤ x t g) ∧
             ∑ g, x t g = 1) ∧ r < ‖x T - driveFree W‖) ∧
@@ -765,32 +967,32 @@ theorem invasion_condition {W D : α} (hWD : W ≠ D) {f : Sym2 α → ℝ} {p :
         (∀ t ∈ Set.Icc 0 T, ‖x t - driveFree W‖ ≤ r) → ∀ t ∈ Set.Icc 0 T,
           alleleFreq (x t) D ≤ C * alleleFreq (x 0) D * Real.exp (-(c * t))) := by
   -- the hypotheses the proofs use
-  have hWW_ne : s(W, W) ≠ s(W, D) := fun h => hWD (by simpa using (Sym2.congr_right.1 h))
-  have hWW : ∀ c, p s(W, W) c = mendelian s(W, W) c := hmendel _ hWW_ne
-  have hD : ∀ g, D ∉ g → p g D = 0 := by
-    intro g hg
-    have hne : g ≠ s(W, D) := by rintro rfl; exact hg (Sym2.mem_mk_right W D)
-    rw [hmendel g hne D, mendelian_eq_zero hg]
-  have hp_le_one : p s(W, D) D ≤ 1 := by
-    rw [← hp1 s(W, D)]
-    exact Finset.single_le_sum (f := fun c => p s(W, D) c) (fun c _ => hp0 _ c) (Finset.mem_univ D)
-  have hlow : ∀ g, mendelian g D ≤ p g D := by
-    intro g
-    by_cases hg : g = s(W, D)
-    · subst hg; rw [mendelian_het hWD]; exact hhom
-    · exact (hmendel g hg D).ge
+  have hWW : ∀ c, p s(W, W) c = mendelian s(W, W) c :=
+    hmendel _ (Or.inl (by simp [Sym2.mem_iff, Ne.symm hWD]))
+  have hD : ∀ g, D ∉ g → p g D = 0 := fun g hg => by
+    rw [hmendel g (Or.inl hg) D, mendelian_eq_zero hg]
   have hup : ∀ g, p g D ≤ 2 * mendelian g D := by
     intro g
-    by_cases hg : g = s(W, D)
-    · subst hg; rw [mendelian_het hWD]; linarith
-    · rw [hmendel g hg D]; linarith [mendelian_nonneg g D]
+    by_cases hg : D ∈ g
+    · by_cases hDD : g = s(D, D)
+      · rw [hmendel g (Or.inr hDD) D]; linarith [mendelian_nonneg g D]
+      · obtain ⟨A, rfl⟩ := Sym2.mem_iff_exists.1 hg
+        have hA : A ≠ D := fun h => hDD (by rw [h])
+        have hle : p s(D, A) D ≤ 1 := by
+          rw [← hp1 s(D, A)]
+          exact Finset.single_le_sum (f := fun c => p s(D, A) c) (fun c _ => hp0 _ c)
+            (Finset.mem_univ D)
+        have hm : mendelian s(D, A) D = 1 / 2 := by simp [mendelian_mk, hA]
+        rw [hm]; linarith
+    · rw [hD g hg, mendelian_eq_zero hg]; simp
+  have hpWD : 0 < p s(W, D) D := by linarith
   have hf0 : ∀ g, 0 ≤ f g := fun g => (hf g).le
   have hG := driveGrowth_driveFree f p hWD hp1 hWW
   set lam := (2 * p s(W, D) D * f s(W, D) - f s(W, W)) * f s(W, W) with hlam
   have hF0 : gameteRate f p (driveFree W) D = 0 := by
     rw [gameteRate_driveFree, hWW, mendelian_diag]
     simp [hWD]
-  obtain ⟨C, hC, hrate⟩ := exists_rate_bounds (W := W) hf hp0 hD hlow hup
+  obtain ⟨C, hC, hrate⟩ := exists_rate_bounds hWD hf hp0 hp1 hD hWW hup hpWD
   refine ⟨field_driveFree f p W hp1 hWW, ⟨?_, ?_⟩, ?_, ?_, ?_⟩
   · -- the drive gamete rate is a nonzero left eigenvector of the linearization
     obtain ⟨φ, hφ⟩ := exists_clm_gameteRate f p D
@@ -801,7 +1003,6 @@ theorem invasion_condition {W D : α} (hWD : W ≠ D) {f : Sym2 α → ℝ} {p :
     · simp only [ContinuousLinearMap.coe_coe, hφ, gameteRate, Pi.single_apply]
       simp only [mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
       have := hf s(W, D)
-      have : (0 : ℝ) < p s(W, D) D := by linarith
       positivity
   · intro y
     rw [gameteRate_fderiv_field hD hF0, hG]
@@ -810,16 +1011,12 @@ theorem invasion_condition {W D : α} (hWD : W ≠ D) {f : Sym2 α → ℝ} {p :
   · intro hinv
     have hlam_pos : 0 < lam := mul_pos (by linarith) (hf _)
     obtain ⟨r, hr, hball⟩ := exists_ball_driveGrowth f p D (driveFree W) (half_pos hlam_pos)
-    refine ⟨r, hr, fun x₀ hx₀ hsum₀ hr₀ hq₀ => ?_⟩
+    refine ⟨r, hr, fun x₀ hx₀ hsum₀ hr₀ hF₀ => ?_⟩
     have hGball : ∀ y, ‖y - driveFree W‖ ≤ r → lam / 2 ≤ driveGrowth f p D y := by
       intro y hy
       have := abs_le.1 (hball y hy)
       rw [hG] at this
       linarith [this.1]
-    have : Nonempty (Sym2 α) := ⟨s(W, W)⟩
-    obtain ⟨g₁, hg₁⟩ := Finite.exists_min f
-    have hF₀ : 0 < gameteRate f p x₀ D :=
-      lt_of_lt_of_le (mul_pos (hf g₁) hq₀) (alleleFreq_le_gameteRate hg₁ (hf g₁).le hlow hx₀)
     obtain ⟨T, hT0, x, hx0, hsol, hesc⟩ :=
       exists_escape hf0 hp0 hD (half_pos hlam_pos) hGball hx₀ hF₀
     have hTpos : 0 < T := by
