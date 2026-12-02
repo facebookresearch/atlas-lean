@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/Algebra/TensorFactorSwapInvariant.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "45b26733365eaea244d13d42cde28dca32bc0b3c21b80483a80c6b6fda6ce3a3", "rationale": "Promotes the coordinate action and existence statement from the corresponding wanted module, with an explicit factor-swap determinant proof."}
+    {"path": "MathlibExt/Algebra/TensorFactorSwapInvariant.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b206c167c432daca74679817088fa00db6ab85c1ff4d6aca265486d44d7aa4f5", "rationale": "Promotes the coordinate action and existence statement from the corresponding wanted module, with an explicit factor-swap determinant proof. Also: distinguishes the earlier existence theorem from the explicit determinant construction."}
   ]
 }
