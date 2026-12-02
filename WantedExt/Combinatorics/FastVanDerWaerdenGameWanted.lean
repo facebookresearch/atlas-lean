@@ -42,6 +42,7 @@ public import MathlibExt.GameTheory.FastVanDerWaerdenGame
 public import MathlibExt.Combinatorics.FastVanDerWaerdenGameIsSymmetricOfMakerWinsWithinCard
 public import MathlibExt.Combinatorics.FastVanDerWaerdenGameMakerWinsWithinOfTree
 public import MathlibExt.GameTheory.FastVanDerWaerdenGameFourMoves
+public import MathlibExt.GameTheory.FastVanDerWaerdenGameFiveMoves
 public import MathlibExt.Combinatorics.FastVanDerWaerdenGameSmallSets
 
 set_option autoImplicit false
@@ -158,16 +159,7 @@ public theorem_wanted not_makerWinsWithin_card_of_five_le (S : Finset ℕ)
     (hS : 5 ≤ S.card) :
     ¬ MakerWinsWithin S S.card ∅ ∅
 
-/-- **Maker wins the $S$-game in five moves when $|S| = 4$.** If $S$ is a set of four natural
-numbers, then, starting from the position where no number has been claimed, Maker wins the
-$S$-game within $5$ moves.
 
-Source: Alpert, Barham, Freidin, Tan, and Weiner, *Fast Winning Strategies in a
-Generalized van der Waerden Game*, INTEGERS 26 (2026), Article A40, Theorem 7
-(`integers-2026-A40-thm-7`). -/
-public theorem_wanted makerWinsWithin_five_of_card_eq_four (S : Finset ℕ)
-    (hS : S.card = 4) :
-    MakerWinsWithin S 5 ∅ ∅
 
 end
 
