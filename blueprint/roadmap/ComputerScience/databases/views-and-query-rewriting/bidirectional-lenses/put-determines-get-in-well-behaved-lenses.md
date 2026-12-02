@@ -35,3 +35,4 @@ The weaker properties do not suffice alone: $\mathit{put}\,(x, y)\,v = (v, x)$ i
 ## Sources
 
 - [S. Fischer, Z. Hu and H. Pacheco, "A clear picture of lens laws (functional pearl)", in *Mathematics of Program Construction (MPC 2015)*, Lecture Notes in Computer Science 9129, Springer, 2015, pp. 215–223](https://doi.org/10.1007/978-3-319-19797-5_10): Section 1, Example 1 (two puts for one get); Section 3 (SourceStability, PutSurjectivity, ViewDetermination, PutInjectivity, PutTwice, the putShift, putSum and putChanges examples) and Proposition 1; Section 4, Theorem 1 with proof; Section 5, Theorem 2 with proof and the remark adding PutPut
+- [S. Fischer, Z. Hu and H. Pacheco, "A clear picture of lens laws (functional pearl)", in *Mathematics of Program Construction (MPC 2015)*, Lecture Notes in Computer Science 9129, Springer, 2015, pp. 215–223, authors' copy — readable copy](https://zhenjiang888.github.io/pub/mpc15.pdf)

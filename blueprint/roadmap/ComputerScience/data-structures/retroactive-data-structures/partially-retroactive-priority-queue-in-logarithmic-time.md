@@ -30,3 +30,4 @@ The structure keeps the update history in a linked list and $Q_{\mathrm{now}}$ i
 ## Sources
 
 - [E. D. Demaine, J. Iacono and S. Langerman, "Retroactive data structures", *ACM Transactions on Algorithms* 3(2), Article 13, 2007](https://doi.org/10.1145/1240233.1240236): Section 5.4: the definitions of $Q_t$, $I_{\ge t}$, $D_{\ge t}$ and bridges, Lemma 6, Corollary 1, Lemma 7, Lemma 8, Corollary 2 and Theorem 9 with its proof (weights $0, +1, -1$, bridges as zero prefix sums)
+- [E. D. Demaine, J. Iacono and S. Langerman, "Retroactive data structures", *ACM Transactions on Algorithms* 3(2), Article 13, 2007, authors' copy — readable copy](https://erikdemaine.org/papers/Retroactive_TALG/paper.pdf)

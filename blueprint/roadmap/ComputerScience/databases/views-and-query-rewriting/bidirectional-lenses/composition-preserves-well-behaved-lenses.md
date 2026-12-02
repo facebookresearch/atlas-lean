@@ -17,7 +17,7 @@ The source states this with a placeholder $\Omega$ ("missing") for absent concre
 
 Since every lens in $C \overset{\Omega}{\rightleftharpoons} A$ is also in $C \rightleftharpoons A$, and every lens in $C \overset{\Omega}{\Leftrightarrow} A$ is in $C \Leftrightarrow A$, the composite is well behaved (respectively total) in the ordinary sense. Well-behavedness of the composite needs only well-behavedness of the parts; totality needs totality of both.
 
-The classes of well-behaved and very well-behaved lenses, as laws on total functions, are closed under composition. Not every useful lens is very well behaved: combinators such as mapping over the children of a tree, flattening and merging satisfy GetPut and PutGet but violate PutPut.
+Not every useful lens is very well behaved: the source notes that its map, flatten, merge and conditional lenses need not satisfy PutPut, and it gives explicit counterexamples for map and flatten.
 
 ## Depends on
 
@@ -36,5 +36,5 @@ The classes of well-behaved and very well-behaved lenses, as laws on total funct
 
 ## Sources
 
-- [J. N. Foster, M. B. Greenwald, J. T. Moore, B. C. Pierce and A. Schmitt, "Combinators for bidirectional tree transformations: a linguistic approach to the view-update problem", *ACM Transactions on Programming Languages and Systems* 29(3), Article 17, 2007](https://doi.org/10.1145/1232420.1232424): Section 3, "Dealing with creation" (the placeholder $\Omega$, conventions (1)–(4), the classes $C \overset{\Omega}{\rightleftharpoons} A$ and $C \overset{\Omega}{\Leftrightarrow} A$) and Lemma 3.20; Section 4, the composition combinator with Lemma 4.3 (well-behavedness) and Lemma 4.4 (totality); and the remark after the PutPut law in Section 3 that map, flatten, merge and conditionals fail PutPut (see its Sections 5 and 9)
-- [S. Fischer, Z. Hu and H. Pacheco, "A clear picture of lens laws (functional pearl)", in *Mathematics of Program Construction (MPC 2015)*, Lecture Notes in Computer Science 9129, Springer, 2015, pp. 215–223](https://doi.org/10.1007/978-3-319-19797-5_10): Section 1: the classes of well-behaved and very well-behaved lenses are closed under lens composition
+- [J. N. Foster, M. B. Greenwald, J. T. Moore, B. C. Pierce and A. Schmitt, "Combinators for bidirectional tree transformations: a linguistic approach to the view-update problem", *ACM Transactions on Programming Languages and Systems* 29(3), Article 17, 2007](https://doi.org/10.1145/1232420.1232424): Section 3, "Dealing with creation" (the placeholder $\Omega$, conventions (1)–(4), the classes $C \overset{\Omega}{\rightleftharpoons} A$ and $C \overset{\Omega}{\Leftrightarrow} A$) and Lemma 3.20; Section 4, the composition combinator with Lemma 4.3 (well-behavedness) and Lemma 4.4 (totality); and the remark after the PutPut law in Section 3 that map, flatten, merge and conditionals do not satisfy PutPut; Section 5 (map) and Section 9 (flatten) give counterexamples
+- [J. N. Foster, M. B. Greenwald, J. T. Moore, B. C. Pierce and A. Schmitt, "Combinators for bidirectional tree transformations: a linguistic approach to the view-update problem", *ACM Transactions on Programming Languages and Systems* 29(3), Article 17, 2007, authors' final version — readable copy](https://www.cis.upenn.edu/~bcpierce/papers/lenses-toplas-final.pdf)

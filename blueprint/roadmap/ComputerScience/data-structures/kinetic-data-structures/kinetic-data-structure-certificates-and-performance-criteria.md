@@ -4,7 +4,7 @@ A kinetic data structure (KDS) keeps a combinatorial attribute of continuously m
 
 Each object follows a posted *flight plan*, a trajectory of fixed description complexity; between flight-plan updates the motion is known. The *configuration function* is the combinatorial description of the attribute of interest, for example which point is topmost, or which pair of points is closest. A KDS for it consists of:
 
-- a set of *certificates*: elementary conditions on the moving data, each involving a constant number of objects, which together imply the current value of the configuration function;
+- a set of *certificates*: elementary conditions on the moving data which together imply the current value of the configuration function (the structures in this framework use certificates that each involve a constant number of objects);
 - an *event queue*, a priority queue holding each certificate keyed by its earliest failure time under the current flight plans;
 - repair rules applied when the certificate at the front of the queue fails.
 
@@ -33,3 +33,4 @@ None.
 
 - [L. J. Guibas, "Kinetic data structures: a state of the art report", in P. K. Agarwal, L. E. Kavraki and M. T. Mason (eds.), *Robotics: The Algorithmic Perspective* (WAFR 1998), A K Peters, 1998, pp. 201–220](https://doi.org/10.1201/9781439863886-22): Section 2 (configuration function, certificates as a proof, external and internal events, event queue), Section 3 (flight plans and their updates) and Section 4 (pseudo-algebraic motions; small quantities; responsiveness, weak and strong efficiency, locality, compactness; locality implies compactness)
 - [L. J. Guibas, "Kinetic data structures: a state of the art report", in P. K. Agarwal, L. E. Kavraki and M. T. Mason (eds.), *Robotics: The Algorithmic Perspective* (WAFR 1998), A K Peters, 1998, pp. 201–220](https://doi.org/10.1201/9781439863886-22): Section 5, the sorted list as a responsive, local and compact but inefficient structure for the kinetic maximum
+- [L. J. Guibas, "Kinetic data structures: a state of the art report", in P. K. Agarwal, L. E. Kavraki and M. T. Mason (eds.), *Robotics: The Algorithmic Perspective* (WAFR 1998), A K Peters, 1998 — readable copy](http://graphics.stanford.edu/courses/cs268-16-fall/Notes/g-kds.pdf)
