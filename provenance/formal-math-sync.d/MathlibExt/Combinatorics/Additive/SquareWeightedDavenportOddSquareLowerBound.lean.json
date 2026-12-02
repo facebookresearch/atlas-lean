@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Additive/SquareWeightedDavenportOddSquareLowerBound.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "df619654c215b884ab959876769b87121088f811a8706e400c14e87903c6cc91", "rationale": "Move and prove the odd-square square-weighted Davenport lower bound from SquareWeightedZeroSumWanted (Paul and Paul, Theorem 26), using the public zmodWeightReps and mem_zmodWeightReps API. Also: Prove Paul and Paul, Lemma 11, using the existing private two-pair descent with a zero fourth root."}
+  ]
+}

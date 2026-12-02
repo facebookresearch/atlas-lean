@@ -4,6 +4,7 @@
 - [Conservation of the SIS population](total-eq.md)
 - [Threshold theorem for the SIS model](deriv-infected-pos-iff.md)
 - [Reduction of the SIS model to the logistic equation](has-deriv-at-infected-logistic.md)
+- [Global phase portrait of the SIS model on the Poincaré disc](global-phase-portrait-of-the-sis-model-on-the-poincare-disc.md)
 
 ## The explicit solution
 

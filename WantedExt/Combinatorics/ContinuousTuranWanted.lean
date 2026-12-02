@@ -31,6 +31,7 @@ public import MathlibExt.Combinatorics.ContinuousTuranPlanarIncrement
 public import MathlibExt.Combinatorics.ContinuousTuranProjection
 public import MathlibExt.Combinatorics.ContinuousTuranStaircase
 public import MathlibExt.Combinatorics.ContinuousTuranSuperadditivity
+public import MathlibExt.Combinatorics.ContinuousTuran
 namespace MetaMathlibExt
 
 @[expose] public section
@@ -98,19 +99,6 @@ public theorem_wanted opx_dilate_le {P : Set (ℝ × ℝ)} (hP : P.Finite) {c d 
     opx n ((fun p : ℝ × ℝ => q • p) '' P) ≤
       ((⌈q * d / c⌉ : ℝ) + 1) ^ 2 *
         opx ((⌈(⌈n / c⌉ : ℝ) / ((⌈q * d / c⌉ : ℝ) + 1)⌉ : ℝ) * c) P
-
-/-- **Continuous Turán number of a horizontal segment.** Let $a, b, c, n$ be real numbers with
-$0 \le c \le n$, and let $P = [a, a + c] \times \{b\}$ be the closed horizontal segment of length
-$c$ at height $b$. Then $\operatorname{opx}(n, P) = cn$.
-
-The hypothesis $n \ge c$ is missing from the paper, whose lower-bound construction
-$(0, c) \times (0, n) \subseteq [0, n]^2$ uses it: for $0 < n < c$ no subset of $[0, n]^2$ contains
-$P$, so $\operatorname{opx}(n, P) = n^2 \ne cn$ (for example $c = 2$ and $n = 1$).
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Theorem 4.1
-(`integers-2024-A1-thm-4-1`). -/
-public theorem_wanted opx_horizontal_segment {a b c n : ℝ} (hc : 0 ≤ c) (hcn : c ≤ n) :
-    opx n (Set.Icc a (a + c) ×ˢ {b}) = c * n
 
 /-- **Continuous Turán number of a diagonal segment.** Let $a, b, n$ be real numbers with
 $0 < a \le n$ and $0 < b \le n$, and let $P$ be the closed segment from $(0, 0)$ to $(a, b)$.
