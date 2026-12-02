@@ -487,6 +487,15 @@ noncomputable def dcjDist (X Y : V → V) : ℕ :=
   sInf {k | ∃ l : List (V → V), (X :: l).IsChain IsDCJ ∧ (X :: l).getLast? = some Y ∧
     l.length = k}
 
+/-- **Intermediate genome in an independent component scenario.** For genomes `A` and `B` on
+the vertices of their circular breakpoint graph, `M` occurs in a sorting scenario
+`A = M₀, M₁, …, M_k = B` of `k = d(A, B)` DCJs (an optimal one, `dcjDist`) in which every DCJ acts
+within one cycle of the breakpoint graph: the four extremities of the two adjacencies it cuts lie
+on one cycle (`IsDCJIn`). -/
+def IsICSIntermediate (A B M : V → V) : Prop :=
+  ∃ l : List (V → V), (A :: l).IsChain (IsDCJIn (breakpointGraph A B)) ∧
+    (A :: l).getLast? = some B ∧ l.length = dcjDist A B ∧ M ∈ A :: l
+
 -- The DCJ distance formula on the circular breakpoint graph: `d(X, Y) = n - c(X, Y)`.
 theorem dcjDist_eq (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ v)
     (hY : Function.Involutive Y) (hYf : ∀ v, Y v ≠ v) :
@@ -1386,5 +1395,125 @@ theorem cycle_inequality [Finite V] : ∀ (m : ℕ) (A B M : V → V), Function.
   rcases hp1 with h | h
   · exact hp2 (hb p h)
   · exact hp2 (hc p h)
+
+/-! ### Intermediate genomes -/
+
+section Intermediate
+
+omit [DecidableEq V] in
+-- A chain from `X` through `M` to `Y` splits at `M`.
+theorem chain_split {α : Type*} {R : α → α → Prop} {M Y : α} :
+    ∀ (l : List α) (X : α), (X :: l).IsChain R → (X :: l).getLast? = some Y → M ∈ X :: l →
+      ∃ l₁ l₂ : List α, (X :: l₁).IsChain R ∧ (X :: l₁).getLast? = some M ∧
+        (M :: l₂).IsChain R ∧ (M :: l₂).getLast? = some Y ∧ l₁.length + l₂.length = l.length := by
+  intro l
+  induction l with
+  | nil =>
+    intro X hc hl hM
+    rw [List.mem_singleton] at hM
+    subst hM
+    exact ⟨[], [], hc, rfl, hc, hl, rfl⟩
+  | cons X' l ih =>
+    intro X hc hl hM
+    by_cases hMX : M = X
+    · subst hMX
+      exact ⟨[], X' :: l, List.isChain_singleton _, rfl, hc, hl, by simp⟩
+    · have hM' : M ∈ X' :: l := (List.mem_cons.1 hM).resolve_left hMX
+      rw [List.isChain_cons_cons] at hc
+      obtain ⟨l₁, l₂, h1, h2, h3, h4, h5⟩ := ih X' hc.2 (by simpa using hl) hM'
+      refine ⟨X' :: l₁, l₂, List.IsChain.cons_cons hc.1 h1, by simpa using h2, h3, h4, ?_⟩
+      simp only [List.length_cons]; omega
+
+omit [DecidableEq V] in
+-- Two chains, from `X` to `M` and from `M` to `Y`, join into one.
+theorem chain_join {α : Type*} {R : α → α → Prop} {M : α} (l₂ : List α) (hc₂ : (M :: l₂).IsChain R) :
+    ∀ (l₁ : List α) (X : α), (X :: l₁).IsChain R → (X :: l₁).getLast? = some M →
+      (X :: (l₁ ++ l₂)).IsChain R ∧ (X :: (l₁ ++ l₂)).getLast? = (M :: l₂).getLast? := by
+  intro l₁
+  induction l₁ with
+  | nil =>
+    intro X _ hl
+    simp only [List.getLast?_singleton, Option.some.injEq] at hl
+    subst hl
+    exact ⟨hc₂, rfl⟩
+  | cons X' l₁ ih =>
+    intro X hc hl
+    rw [List.isChain_cons_cons] at hc
+    obtain ⟨h1, h2⟩ := ih X' hc.2 (by simpa using hl)
+    refine ⟨List.IsChain.cons_cons hc.1 h1, ?_⟩
+    rw [← h2]
+    simp
+
+-- The genomes along a chain of DCJs within the components of `H` cover all vertices and have
+-- their adjacencies within the components of `H`.
+theorem chain_props (H : SimpleGraph V) : ∀ (l : List (V → V)) (X : V → V),
+    Function.Involutive X → (∀ v, X v ≠ v) → (∀ v, H.Reachable v (X v)) →
+    (X :: l).IsChain (IsDCJIn H) →
+    ∀ Z ∈ X :: l, Function.Involutive Z ∧ (∀ v, Z v ≠ v) ∧ ∀ v, H.Reachable v (Z v) := by
+  intro l
+  induction l with
+  | nil =>
+    intro X hX hXf hXH _ Z hZ
+    rw [List.mem_singleton] at hZ
+    subst hZ
+    exact ⟨hX, hXf, hXH⟩
+  | cons X' l ih =>
+    intro X hX hXf hXH hc Z hZ
+    rw [List.isChain_cons_cons] at hc
+    obtain ⟨⟨p, r, h1, h2, h3, h4, rfl, hr1, hr2, hr3⟩, hc⟩ := hc
+    rcases List.mem_cons.1 hZ with rfl | hZ
+    · exact ⟨hX, hXf, hXH⟩
+    refine ih _ (dcj_involutive hX h1 h2 h3 h4) (dcj_ne_self hX hXf h3 h4) ?_ hc Z hZ
+    intro v
+    by_cases hv1 : v = p
+    · subst hv1; rw [dcj_apply_left]; exact hr2
+    by_cases hv2 : v = r
+    · subst hv2; rw [dcj_apply_right h3]; exact hr2.symm
+    by_cases hv3 : v = X p
+    · subst hv3; rw [dcj_apply_left_partner h1 h4]; exact hr1.symm.trans hr3
+    by_cases hv4 : v = X r
+    · subst hv4; rw [dcj_apply_right_partner hX h2 h3 h4]; exact hr3.symm.trans hr1
+    rw [dcj_apply_of_ne hv1 hv2 hv3 hv4]; exact hXH v
+
+-- Feijão's Theorem 1: the intermediate genomes in independent component scenarios are the
+-- genomes covering all vertices whose adjacencies are non-crossing chords of the cycles.
+theorem isICSIntermediate_iff [Finite V] {A B M : V → V} (hA : Function.Involutive A)
+    (hAf : ∀ v, A v ≠ v) (hB : Function.Involutive B) (hBf : ∀ v, B v ≠ v)
+    (hM : Function.Involutive M) :
+    IsICSIntermediate A B M ↔ (∀ v, M v ≠ v) ∧ (∀ v, (breakpointGraph A B).Reachable v (M v)) ∧
+      NoncrossingChords A B M := by
+  have hAH : ∀ v, (breakpointGraph A B).Reachable v (A v) := fun v => reachable_left v
+  have hBH : ∀ v, (breakpointGraph A B).Reachable v (B v) := fun v => reachable_right v
+  have hdist := dcjDist_eq hA hAf hB hBf
+  have hBB := two_mul_numCycles_self hB hBf
+  have hAB := numCycles_le_numCycles_self A B
+  constructor
+  · rintro ⟨l, hc, hl, hlen, hMl⟩
+    obtain ⟨-, hMf, hin⟩ := chain_props _ l A hA hAf hAH hc M hMl
+    have hineq := cycle_inequality _ A B M hA hAf hB hBf hM hMf hin rfl
+    obtain ⟨l₁, l₂, h1, h2, h3, h4, h5⟩ := chain_split l A hc hl hMl
+    have e1 := numCycles_self_le_of_chain hM l₁ A hA (h1.imp fun _ _ h => h.isDCJ) h2
+    have e2 := numCycles_self_le_of_chain hB l₂ M hM (h3.imp fun _ _ h => h.isDCJ) h4
+    have hMM := two_mul_numCycles_self hM hMf
+    refine ⟨hMf, hin, hineq.2.1 ?_⟩
+    omega
+  · rintro ⟨hMf, hin, hNC⟩
+    have hineq := (cycle_inequality _ A B M hA hAf hB hBf hM hMf hin rfl).2.2 hNC
+    have hMM := two_mul_numCycles_self hM hMf
+    have hAM := numCycles_le_numCycles_self A M
+    have hMB := numCycles_le_numCycles_self M B
+    obtain ⟨l₁, hc₁, hl₁, hlen₁, -⟩ := exists_chain (breakpointGraph A B) hM hMf hin
+      (numCycles M M - numCycles A M) A hA hAf hAH (by omega)
+    obtain ⟨l₂, hc₂, hl₂, hlen₂, -⟩ := exists_chain (breakpointGraph A B) hB hBf hBH
+      (numCycles B B - numCycles M B) M hM hMf hin (by omega)
+    obtain ⟨hc, hl⟩ := chain_join l₂ hc₂ l₁ A hc₁ hl₁
+    refine ⟨l₁ ++ l₂, hc, hl.trans hl₂, ?_, ?_⟩
+    · rw [List.length_append, hlen₁, hlen₂, hdist]; omega
+    · have hMl := List.mem_of_getLast? hl₁
+      rcases List.mem_cons.1 hMl with h | h
+      · exact List.mem_cons.2 (Or.inl h)
+      · exact List.mem_cons.2 (Or.inr (List.mem_append.2 (Or.inl h)))
+
+end Intermediate
 
 end Domains.Biology.ComputationalBiology.IntermediateGenomes
