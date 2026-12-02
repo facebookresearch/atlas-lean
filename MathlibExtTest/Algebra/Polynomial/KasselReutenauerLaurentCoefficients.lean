@@ -10,6 +10,8 @@ module
 
 import Mathlib.Algebra.BigOperators.Finsupp.Basic
 import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
 import MathlibExt.Algebra.Polynomial.KasselReutenauerLaurentCoefficients
 
 /-! # Tests for Kassel–Reutenauer Laurent coefficients and Chebyshev partial sums -/
@@ -19,13 +21,18 @@ open LaurentPolynomial Polynomial
 namespace MetaMathlibExt
 
 -- The boundary case is equality of the two constant polynomials, independently of the iff.
-example : kasselReutenauerPoly 1 = chebyshevCPartialSum 0 := rfl
+private theorem poly_one_eq_partialSum_zero :
+    kasselReutenauerPoly 1 = chebyshevCPartialSum 0 := by
+  ext k
+  have h0 := kasselReutenauerCoeff_eq_one 1 0 (by decide) (by decide) (by decide)
+  have hI : Finset.Icc 1 0 = ∅ := by decide
+  simp only [coeff_kasselReutenauerPoly, coeff_chebyshevCPartialSum, Nat.reduceSub, h0, hI,
+    Finset.sum_empty, add_zero, Nat.cast_one]
 
 -- At the smallest positive index, the two negative monomials have exponent zero.
 example : ((T 1 - 2 + T (-1)) * aeval (T 1 + T (-1) : LaurentPolynomial ℤ)
     (kasselReutenauerPoly 1)).coeff.sum (fun _ c => |c|) = 4 := by
-  rw [show kasselReutenauerPoly 1 = chebyshevCPartialSum 0 from rfl,
-    chebyshevCPartialSum_zero, map_one, mul_one]
+  rw [poly_one_eq_partialSum_zero, chebyshevCPartialSum_zero, map_one, mul_one]
   have hs : ((T 1 - 2 + T (-1)) : LaurentPolynomial ℤ).coeff.support ⊆ ({1, 0, -1} : Finset ℤ) := by
     intro i hi
     by_contra h
@@ -76,5 +83,51 @@ example : ((T 1 - 2 + T (-1)) * aeval (T 1 + T (-1) : LaurentPolynomial ℤ)
     (kasselReutenauerPoly 15)).coeff.sum (fun _ c => |c|) = 16 := by
   rw [kasselReutenauer_C_abs_coeff_sum 15 (by decide)]
   decide
+
+-- At n = 1 the nonnegative endpoint is exactly zero and the negative filter is empty.
+example :
+    let r (d : ℕ) : ℤ := ((1 / d : ℕ) : ℤ) - ((d + 1) / 2 : ℕ)
+    kasselReutenauerPoly 1 =
+      (∑ d ∈ (Nat.divisors 1).filter (fun d => Odd d ∧ 0 ≤ r d),
+        chebyshevCPartialSum (r d).toNat) -
+      ∑ d ∈ (Nat.divisors 1).filter (fun d => Odd d ∧ r d < 0),
+        chebyshevCPartialSum (-r d - 1).toNat := by
+  dsimp only
+  have hp : (Nat.divisors 1).filter (fun d => Odd d ∧
+      0 ≤ ((1 / d : ℕ) : ℤ) - ((d + 1) / 2 : ℕ)) = {1} := by decide
+  have hm : (Nat.divisors 1).filter (fun d => Odd d ∧
+      ((1 / d : ℕ) : ℤ) - ((d + 1) / 2 : ℕ) < 0) = ∅ := by decide
+  rw [hp, hm, Finset.sum_singleton, Finset.sum_empty, sub_zero, poly_one_eq_partialSum_zero]
+  congr 1
+
+-- For n = 3 the divisors 1 and 3 have endpoints 2 and -1. Compute both filtered sums.
+private theorem oddDivisorSum_three :
+    let r (d : ℕ) : ℤ := ((3 / d : ℕ) : ℤ) - ((d + 1) / 2 : ℕ)
+    (∑ d ∈ (Nat.divisors 3).filter (fun d => Odd d ∧ 0 ≤ r d),
+      chebyshevCPartialSum (r d).toNat) -
+    (∑ d ∈ (Nat.divisors 3).filter (fun d => Odd d ∧ r d < 0),
+      chebyshevCPartialSum (-r d - 1).toNat) = (X ^ 2 + X - 2 : ℤ[X]) := by
+  dsimp only
+  have hp : (Nat.divisors 3).filter (fun d => Odd d ∧
+      0 ≤ ((3 / d : ℕ) : ℤ) - ((d + 1) / 2 : ℕ)) = {1} := by decide
+  have hm : (Nat.divisors 3).filter (fun d => Odd d ∧
+      ((3 / d : ℕ) : ℤ) - ((d + 1) / 2 : ℕ) < 0) = {3} := by decide
+  rw [hp, hm, Finset.sum_singleton, Finset.sum_singleton]
+  change chebyshevCPartialSum 2 - chebyshevCPartialSum 0 = _
+  rw [chebyshevCPartialSum_one_two.2, chebyshevCPartialSum_zero]
+  ring
+
+-- Independently recover the coefficient of X from the original Chebyshev weights.
+example : (kasselReutenauerPoly 3).coeff 1 = (X ^ 2 + X - 2 : ℤ[X]).coeff 1 := by
+  have h1 := kasselReutenauerCoeff_eq_one 3 1 (by decide) (by decide) (by decide)
+  have h2 := kasselReutenauerCoeff_eq_one 3 2 (by decide) (by decide) (by decide)
+  have hI : Finset.Icc 1 (3 - 1 : ℕ) = {1, 2} := by decide
+  rw [coeff_kasselReutenauerPoly, hI, Finset.sum_pair (by decide), h1, h2]
+  norm_num [Chebyshev.C_one, Chebyshev.C_two, coeff_add, coeff_sub, coeff_X_pow, coeff_X,
+    coeff_natCast_ite]
+
+-- Client: the negative summand is F₀, not F₁, and it is subtracted.
+example : kasselReutenauerPoly 3 = X ^ 2 + X - 2 :=
+  (kasselReutenauerPoly_eq_oddDivisor_sum 3 (by decide)).trans oddDivisorSum_three
 
 end MetaMathlibExt

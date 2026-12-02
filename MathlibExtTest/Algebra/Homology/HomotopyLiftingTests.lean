@@ -48,9 +48,9 @@ private abbrev J : A := Injective.under N
 private abbrev splitComplex (M : A) : ChainComplex A ℤ where
   X _ := M ⊞ M
   d i j := if (ComplexShape.down ℤ).Rel i j then biprod.snd ≫ biprod.inl else 0
-  shape i j hij := by simp only [if_neg hij]
+  shape i j hij := by simp only [ite_eq_right hij]
   d_comp_d' i j k hij hjk := by
-    simp only [if_pos hij, if_pos hjk, Category.assoc, biprod.inl_snd_assoc,
+    simp only [ite_eq_left hij, ite_eq_left hjk, Category.assoc, biprod.inl_snd_assoc,
       comp_zero, zero_comp]
 
 private def splitHom {M M' : A} (f : M ⟶ M') : splitComplex M ⟶ splitComplex M' where
@@ -82,7 +82,7 @@ private lemma splitBoundary_eq (M : A) :
       (biprod.fst ≫ biprod.inr) ≫
         (if (ComplexShape.down ℤ).Rel (n + 1) n then biprod.snd ≫ biprod.inl else 0) =
       𝟙 (M ⊞ M)
-  simp only [if_pos r₁₀, if_pos r₂₁, Category.assoc, biprod.inl_fst_assoc,
+  simp only [ite_eq_left r₁₀, ite_eq_left r₂₁, Category.assoc, biprod.inl_fst_assoc,
     biprod.inr_snd_assoc, Category.id_comp]
   rw [add_comm]
   exact biprod.total

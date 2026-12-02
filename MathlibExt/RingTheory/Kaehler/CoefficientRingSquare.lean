@@ -140,8 +140,7 @@ def coefficientMapOfRingSquare (s : CoefficientRingSquare k K P Q A B) :
       map_add' := T.map_add
       map_smul' := by
         intro a x
-        induction x using TensorProduct.induction_on with
-        | zero => simp only [smul_zero, map_zero]
+        induction x using TensorProduct.inductionOn with
         | tmul b ω =>
           change T ((a * b) ⊗ₜ[P] ω) = s.coefficient a • T (b ⊗ₜ[P] ω)
           rw [TensorProduct.map_tmul, TensorProduct.map_tmul]

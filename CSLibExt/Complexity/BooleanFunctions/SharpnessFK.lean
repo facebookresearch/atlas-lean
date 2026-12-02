@@ -148,8 +148,9 @@ theorem differential_inequality (n : ℕ) (c₀ cR D θ θ' S : ℝ)
     _ ≤ cR * S := hmul
     _ ≤ θ' := hRusso
 
-/-- Subcritical exponential decay from a differential inequality: `rate * θ ≤ θ'`
-on `[a, b]` forces `θ a ≤ exp(-rate (b - a))`. -/
+/-- Subcritical exponential decay from a differential inequality: for `a < b` and `rate > 0`, if
+`θ` has derivative `θ'` on `[a, b]`, `rate * θ ≤ θ'` there, `0 ≤ θ a` and `θ b ≤ 1`, then
+`0 ≤ θ a ≤ exp(-rate (b - a)) < 1`. -/
 theorem subcritical_decay (a b rate : ℝ) (hab : a < b) (hrate : 0 < rate)
     (θn θn' : ℝ → ℝ)
     (hd : ∀ x ∈ Icc a b, HasDerivAt θn (θn' x) x)

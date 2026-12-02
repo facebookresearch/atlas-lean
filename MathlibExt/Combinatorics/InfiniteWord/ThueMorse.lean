@@ -10,6 +10,21 @@ module
 
 public import Mathlib.Data.List.Basic
 public import Mathlib.Data.Nat.Digits.Defs
+import Mathlib.Data.Nat.Digits.Lemmas
+
+/-!
+# The Thue–Morse sequence
+
+The Thue–Morse word comes from the substitution $0 \mapsto 01$, $1 \mapsto 10$.
+Doubling an index preserves its bit; doubling and adding one complements it.
+
+## References
+
+* László Tóth, *Evaluating ζ(s) at Odd Positive Integers Using Automatic Dirichlet Series*,
+  Journal of Integer Sequences 28 (2025), Article 25.4.4, pp. 1–10, §1.1, p. 2.
+* The proofs of `thueMorse_double` and `thueMorse_double_add_one` are moved from the private
+  lemmas of the same names in `MathlibExt.Combinatorics.ThueMorseReducedComplexity`.
+-/
 
 @[expose] public section
 
@@ -46,5 +61,17 @@ digits of the index, in time and space logarithmic in it, rather than an exponen
 block. -/
 def thueMorse (n : Nat) : Bool :=
   decide ((Nat.digits 2 n).count 1 % 2 = 1)
+
+/-- **Thue–Morse at even indices.** Doubling a natural index preserves its Thue–Morse bit. -/
+theorem thueMorse_double (i : ℕ) : thueMorse (2 * i) = thueMorse i := by
+  rcases i with _ | i
+  · rfl
+  · simp [thueMorse]
+
+/-- **Thue–Morse at odd indices.** The bit at $2i+1$ complements the bit at $i$. -/
+theorem thueMorse_double_add_one (i : ℕ) : thueMorse (2 * i + 1) = !thueMorse i := by
+  rw [Nat.add_comm, thueMorse, Nat.digits_add 2 (by decide) 1 i (by decide) (Or.inl (by decide))]
+  simp [thueMorse, ← decide_not]
+  omega
 
 end MetaMathlibExt
