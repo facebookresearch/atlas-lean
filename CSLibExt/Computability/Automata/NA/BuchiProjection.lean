@@ -18,13 +18,13 @@ Let `π : A × {0,1}^(n+1) → A × {0,1}^n` delete the last component of a lett
 of `{0,1}^(n+1)` written as a Boolean tuple `Fin (n + 1) → Bool` and `π c = (c.1, Fin.init c.2)`,
 and let it act on infinite words letter by letter (upstream CSLib's `Cslib.ωLanguage.map`).
 
-* `Cslib.Automata.NA.Buchi.exists_buchi_projection`: for every nondeterministic Büchi automaton
-  `na` over `A × (Fin (n + 1) → Bool)` (upstream CSLib's `Cslib.Automata.NA.Buchi`, with any type
-  of states and any set of start states), some nondeterministic Büchi automaton over
-  `A × (Fin n → Bool)` with the same states, start states and accepting states as `na`, whose
-  transitions from `s` to `t` reading `b` are exactly the transitions of `na` from `s` to `t`
-  reading some letter `c` with `π c = b`, accepts exactly the image under `π` of the language
-  of `na`.
+* `Cslib.Automata.NA.Buchi.exists_buchi_projection`: for every type `A`, every `n` and every
+  nondeterministic Büchi automaton `na` over `A × (Fin (n + 1) → Bool)` (upstream CSLib's
+  `Cslib.Automata.NA.Buchi`, with any type of states and any set of start states), some
+  nondeterministic Büchi automaton over `A × (Fin n → Bool)` with the same states, start states
+  and accepting states as `na`, whose transitions from `s` to `t` reading `b` are exactly the
+  transitions of `na` from `s` to `t` reading some letter `c` with `π c = b`, accepts exactly the
+  image under `π` of the language of `na`.
 
 In the translation of monadic second-order formulas over infinite words into Büchi automata,
 where the extra components of the letters code sets of positions, this construction handles
