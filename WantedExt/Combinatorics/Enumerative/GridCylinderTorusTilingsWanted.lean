@@ -38,6 +38,7 @@ public import MathlibExt.Combinatorics.Enumerative.SquareTorusHalfTurnEven
 public import MathlibExt.Combinatorics.Enumerative.SquareGridDiagonalReflections
 public import MathlibExt.Combinatorics.Enumerative.CylinderHalfTurnOdd
 public import MathlibExt.Combinatorics.Enumerative.SquareTorusHalfTurnOdd
+public import MathlibExt.Combinatorics.Enumerative.SquareTorusReflectionOdd
 public import MathlibExt.Combinatorics.Enumerative.CylinderBurnside
 
 namespace MetaMathlibExt
@@ -309,25 +310,6 @@ public theorem_wanted squareTorus_f_even {T : Type*} [Fintype T] [DecidableEq T]
         (Fintype.card T ^ (n ^ 2 / Nat.lcm 2 d) +
           Fintype.card T ^ ((n ^ 2 - 2 * n) / Nat.lcm 2 d) *
             tileFixedCount σ d ^ (2 * n / d))
-
-/-- **Square-torus fixed points of the reflection $f$, odd $n$.** Let $n$ be an odd positive
-integer, let $T$ be a finite set of tile designs, and let $\sigma$ be a permutation of $T$ with
-$\sigma^2 = 1$. For $k \ge 1$ let $t_k$ be the number of designs in $T$ fixed by $\sigma^k$. Let
-$f$ be the cell map $(x, y) \mapsto (-1-x, y)$ of $(\mathbb{Z}/n\mathbb{Z})^2$, and let $S$ be the
-sum, over all shifts $v \in (\mathbb{Z}/n\mathbb{Z})^2$, of the number of tilings
-$F : (\mathbb{Z}/n\mathbb{Z})^2 \to T$ with $F(f(c + v)) = \sigma(F(c))$ for every cell $c$.
-Writing $\varphi$ for Euler's totient function,
-$$S = n \sum_{d \mid n} \varphi(d) \, |T|^{(n^2-n)/\operatorname{lcm}(2, d)} \, t_d^{n/d},$$
-where $d$ runs over the positive divisors of $n$.
-
-Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylinder, and Torus*,
-        Journal of Integer Sequences 27 (2024), Article 24.6.1, Theorem 38. -/
-public theorem_wanted squareTorus_f_odd {T : Type*} [Fintype T] [DecidableEq T]
-    (n : ℕ) [NeZero n] (σ : Equiv.Perm T) (hσ : σ ^ 2 = 1) (hn : Odd n) :
-    torusShiftSum n n (cellF n n) σ =
-      n * ∑ d ∈ n.divisors, Nat.totient d *
-        Fintype.card T ^ ((n ^ 2 - n) / Nat.lcm 2 d) *
-          tileFixedCount σ d ^ (n / d)
 
 /-- **Fixed tilings of the even square torus under the reflection $r^2 f$.** Let $n$ be an even
 positive integer, $T$ a finite set of tile designs and $\sigma$ a permutation of $T$ with
