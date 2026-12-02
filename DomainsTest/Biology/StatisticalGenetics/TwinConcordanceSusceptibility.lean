@@ -20,10 +20,12 @@ import Mathlib.Tactic.NormNum
 For the penetrances `(0, 1/2, 1/4)` of three genotypes, the susceptible genotypes are the last
 two, with mean penetrance `3/8`, penetrance variance `1/64` and susceptible fraction `2/3`; in
 every monozygotic twin model with these penetrances the co-twin recurrence risk is
-`3/8 + (1/64) / (3/8) = 5/12` and the twin's risk is `1/4`. With no susceptible genotype the mean and the variance take the
-value `0`, and equal penetrances have variance `0`. The boundary example of the main theorem at
-`t = 1/10` gives a model whose mean penetrance is half its co-twin recurrence risk, in which the
-susceptible fraction is `1`.
+`3/8 + (1/64) / (3/8) = 5/12` and the twin's risk is `1/4`. With no susceptible genotype the mean
+and the variance take the value `0`, with no genotype the susceptible fraction takes the value
+`0`, and when `μ(B)` is `0` or `∞` the co-twin recurrence risk takes the value `0`; equal
+penetrances have variance `0`. The boundary example of the main theorem at `t = 1/10` gives a
+model whose mean penetrance is half its co-twin recurrence risk, in which the susceptible fraction
+is `1`.
 -/
 
 open Finset MeasureTheory Domains.Biology.StatisticalGenetics.TwinConcordanceSusceptibility
@@ -54,6 +56,16 @@ example : meanPenetrance (fun _ : Fin 2 => (0 : ℝ)) = 0 := by
 
 example : penetranceVariance (fun _ : Fin 2 => (0 : ℝ)) = 0 := by
   simp [penetranceVariance, susceptibleGenotypes]
+
+-- With no genotype, the susceptible fraction takes the value `0`.
+example : susceptibleFraction (fun _ : Fin 0 => (0 : ℝ)) = 0 := by
+  simp [susceptibleFraction]
+
+-- When `μ(B)` is `0` or `∞`, the co-twin recurrence risk takes the value `0`.
+example {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) (A B : Set Ω)
+    (hB : μ B = 0 ∨ μ B = ⊤) : coTwinRecurrenceRisk μ A B = 0 := by
+  rw [coTwinRecurrenceRisk, ProbabilityTheory.cond_eq_zero.mpr hB.symm, measureReal_def]
+  simp
 
 -- Equal penetrances have variance `0`.
 example : penetranceVariance (fun _ : Fin 4 => (1 / 3 : ℝ)) = 0 := by

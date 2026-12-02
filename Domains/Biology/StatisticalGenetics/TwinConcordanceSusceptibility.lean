@@ -77,7 +77,8 @@ noncomputable def penetranceVariance (x : ι → ℝ) : ℝ :=
   (∑ i ∈ susceptibleGenotypes x, (x i - meanPenetrance x) ^ 2) / (susceptibleGenotypes x).card
 
 /-- **Susceptible fraction** `P(G) = m / n`: the number `m` of susceptible genotypes
-`G = susceptibleGenotypes x` over the number `n` of genotypes. -/
+`G = susceptibleGenotypes x` over the number `n` of genotypes. Its value is `0` when there are no
+genotypes. -/
 noncomputable def susceptibleFraction (x : ι → ℝ) : ℝ :=
   (susceptibleGenotypes x).card / Fintype.card ι
 
@@ -114,7 +115,7 @@ structure IsMonozygoticTwinModel {Ω : Type*} [MeasurableSpace Ω] (μ : Measure
   indepSet_cond (i : ι) : IndepSet A B μ[|g ⁻¹' {i}]
 
 /-- **Co-twin recurrence risk** `x' = μ(A | B)`, the conditional probability of `A` given `B`
-under `μ`; its value is `0` when `μ(B) = 0`. In a monozygotic twin model
+under `μ`; its value is `0` when `μ(B)` is `0` or `∞`. In a monozygotic twin model
 (`IsMonozygoticTwinModel`), it is the probability that the twin develops the disease (`A`) given
 that its co-twin does (`B`). -/
 noncomputable def coTwinRecurrenceRisk {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
