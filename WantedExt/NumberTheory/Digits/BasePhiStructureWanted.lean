@@ -12,6 +12,7 @@ import Batteries.Util.ProofWanted
 public import Mathlib.Data.List.Destutter
 public import Mathlib.Data.Nat.Fib.Zeckendorf
 public import MathlibExt.Combinatorics.InfiniteWord.FibonacciWord
+public import MathlibExt.NumberTheory.Digits.BasePhiLucasFib
 public import WantedExt.NumberTheory.Digits.BasePhiRepresentationsWanted
 public import MathlibExt.NumberTheory.Digits.BasePhiRepresentations
 
@@ -200,15 +201,6 @@ public theorem_wanted basePhi_no_end_block_one_zeros_one (m : ℕ) (hm : 2 ≤ m
     (S : Finset ℤ) (hS : IsBasePhiExpansion N S) :
     ¬ HasDigitBlock S (2 * m + 1) (1 :: List.replicate (2 * m) 0 ++ [1])
 
-
-/-- **Lucas numbers from Fibonacci numbers.** For every natural number $n$,
-$F_n + 3F_{n+1} = L_{n+2}$, where $F_j$ is the $j$-th Fibonacci number ($F_0 = 0$, $F_1 = 1$) and
-$L_j$ is the $j$-th Lucas number ($L_0 = 2$, $L_1 = 1$).
-
-Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
-(2024), Article A24, Lemma 9 (`integers-2024-A24-lem-9`). -/
-public theorem_wanted fib_add_three_mul_fib_succ_eq_lucasNumber (n : ℕ) :
-    Nat.fib n + 3 * Nat.fib (n + 1) = lucasNumber (n + 2)
 
 /-- **Border words and codes of Lucas numbers.** Let $n \ge 1$, and write $F_k$ for the Fibonacci
 numbers and $L_k$ for the Lucas numbers. Let $S_1, S_2, S_3, S_4$ be base phi expansions (sets
@@ -819,23 +811,6 @@ public theorem_wanted xi_canonical_splitting_coding :
         ((List.flatMap (fun c : Char => if c = 'a' then ['a', 'a', 'b'] else ['a', 'b']))^[n]
           ['b']).flatMap (fun c : Char => if c = 'a' then [5, 4] else [3, 4])
 
-/-- **Trident splitting at an even Lucas number.** Let $n \ge 1$ and let $L_{2n}$ be the $2n$-th
-Lucas number. If $S_1$, $S_2$ and $S_3$ are base phi expansions of $L_{2n} - 1$, $L_{2n}$ and
-$L_{2n} + 1$ respectively, each given as the set of positions of its digits $1$, then the
-negative positions $i < 0$ of $S_1$, of $S_2$ and of $S_3$ are the same.
-
-In the paper's terms, the last number $L_{2n} - 1$ of the Lucas interval $\Lambda_{2n-1}$ and the
-first two numbers $L_{2n}$, $L_{2n} + 1$ of $\Lambda_{2n}$ form a trident: three consecutive
-numbers $N$, $N + 1$, $N + 2$ with $\beta^-(N) = \beta^-(N+1) = \beta^-(N+2)$, where $\beta^-$ is
-the negative part of the base phi expansion.
-
-Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
-(2024), Article A24, Lemma 8 (`integers-2024-A24-lem-8`). -/
-public theorem_wanted basePhi_trident_splitting (n : ℕ) (hn : 1 ≤ n) (S₁ S₂ S₃ : Finset ℤ)
-    (h₁ : IsBasePhiExpansion (lucasNumber (2 * n) - 1) S₁)
-    (h₂ : IsBasePhiExpansion (lucasNumber (2 * n)) S₂)
-    (h₃ : IsBasePhiExpansion (lucasNumber (2 * n) + 1) S₃) :
-    S₁.filter (· < 0) = S₂.filter (· < 0) ∧ S₂.filter (· < 0) = S₃.filter (· < 0)
 
 /-- **The codes of the negative parts follow the golden rotation.** Let $n \ge 1$, write $\varphi$
 for the golden ratio, $F_k$ for the Fibonacci numbers and $L_k$ for the Lucas numbers, and let

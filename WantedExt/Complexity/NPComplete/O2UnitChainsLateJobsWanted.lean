@@ -21,6 +21,7 @@ Timkovsky (2003).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -68,11 +69,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- Some two-machine unit-time open-shop schedule `σ` obeying the chain arcs
@@ -92,12 +91,18 @@ noncomputable def o2UnitChainsLateJobsDec :
   | some i => decide (WellFormed i ∧ O2UnitChainsLateJobsFeasible i)
   | none => false
 
-/-- **OPEN SHOP `O2|p_ij=1;chains|ΣU_i` is NP-complete.** Source: Timkovsky (2003), as recorded in
-the Brucker-Knust classification of scheduling problems. -/
-public theorem_wanted o2UnitChainsLateJobs_npComplete :
-    o2UnitChainsLateJobsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L o2UnitChainsLateJobsDec
+/-- **OPEN SHOP `O2|p_ij=1;chains|ΣU_i` belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted o2UnitChainsLateJobs_mem_NP :
+    o2UnitChainsLateJobsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to OPEN SHOP `O2|p_ij=1;chains|ΣU_i`.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Timkovsky (2003), as recorded in the Brucker-Knust
+classification of scheduling problems. -/
+public theorem_wanted satDec_polyManyOneRed_o2UnitChainsLateJobs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec o2UnitChainsLateJobsDec
 
 end MetaMathlibExt.Complexity.NPComplete.O2UnitChainsLateJobs
