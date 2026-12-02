@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.LinearAlgebra.Lagrange
+import MathlibExt.Algebra.Polynomial.FactorialEvalBound
 import Mathlib.Algebra.Order.Ring.Abs
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
@@ -24,14 +25,18 @@ import Mathlib.Tactic.Positivity
 A function on a set of integers is locally integer polynomial if it agrees with an integer
 polynomial on every finite subset. Such a function vanishes everywhere if it has infinitely
 many zeros. If its absolute value is bounded by $C|x|^d$ at infinitely many inputs, for a real
-constant $C$ and a natural number $d$, it agrees everywhere with an integer polynomial.
+constant $C$ and a natural number $d$, it agrees everywhere with an integer polynomial. So does a
+function in $\mathrm{LIP}(\mathbb{Z})$ with $|f(x)| < (2|x| - 1)!/2^{2|x| - 1}$ for all but
+finitely many $x \in \mathbb{Z}$.
 
 ## References
 
 * Alexander Borisov, *Locally Integer Polynomial Functions*, INTEGERS 25 (2025), Article A41,
-  Definition 1, Lemmas 1, 3 and 4, Example 2, and Theorems 2, 3 (pp. 5–6) and 5.
+  Definition 1, Lemmas 1, 3 and 4, Example 2, and Theorems 2, 3 (pp. 5–6), 5 and 7 (p. 8).
+  https://math.colgate.edu/~integers/z41/z41.pdf
 * `MathlibExt.Algebra.Polynomial.LowDegreeInterpolant`, `mem_lifts_of_degree_lt_of_eval_eq`:
   the same monic-remainder argument preserves evaluation at the interpolation nodes.
+* `MathlibExt.Algebra.Polynomial.FactorialEvalBound`: Borisov's Lemma 5, used for Theorem 7.
 -/
 
 open Polynomial
@@ -359,5 +364,145 @@ public theorem lip_univ_sub_shift {f : ↥(Set.univ : Set ℤ) → ℤ}
   exact congrArg (f x - ·) (hp (shift x) hshift)
 
 end
+
+open Filter
+
+private theorem factorialRatio_step (d : ℕ) :
+    ((d + 1).factorial : ℚ) / 2 ^ (d + 1) = (d + 1 : ℚ) / 2 * (d.factorial : ℚ) / 2 ^ d := by
+  rw [Nat.factorial_succ, Nat.cast_mul, Nat.cast_succ, pow_succ]
+  ring
+
+private theorem factorialRatio_mono :
+    MonotoneOn (fun d : ℕ ↦ (d.factorial : ℚ) / 2 ^ d) (Set.Ici 1) := by
+  apply monotoneOn_of_le_add_one Set.ordConnected_Ici
+  intro d _ hd _
+  have hd' : (1 : ℚ) ≤ d := by exact_mod_cast (show 1 ≤ d from hd)
+  rw [factorialRatio_step, mul_div_assoc]
+  exact le_mul_of_one_le_left (div_nonneg (Nat.cast_nonneg _) (by positivity))
+    (by linarith)
+
+private theorem le_factorialRatio {d : ℕ} (hd : 2 ≤ d) :
+    (d : ℚ) / 4 ≤ (d.factorial : ℚ) / 2 ^ d := by
+  induction d, hd using Nat.le_induction with
+  | base => norm_num [Nat.factorial]
+  | succ d hd ih =>
+    have hd' : (2 : ℚ) ≤ d := by exact_mod_cast hd
+    rw [factorialRatio_step, mul_div_assoc, Nat.cast_succ]
+    calc
+      _ ≤ (d + 1 : ℚ) / 2 * (d / 4) := by nlinarith
+      _ ≤ _ := mul_le_mul_of_nonneg_left ih (by positivity)
+
+/-- **LIP functions on $\mathbb{Z}$ below the factorial bound are polynomials.** Let $f$ lie in
+$\mathrm{LIP}(\mathbb{Z})$, the ring of locally integer polynomial functions
+$\mathbb{Z} \to \mathbb{Z}$. If $|f(x)| < (2|x| - 1)!/2^{2|x| - 1}$ for all but finitely many
+$x \in \mathbb{Z}$, then there is a polynomial $p \in \mathbb{Z}[x]$ with $f(x) = p(x)$ for all
+$x \in \mathbb{Z}$.
+
+Source: Alexander Borisov, *Locally Integer Polynomial Functions*, INTEGERS 25 (2025),
+Article A41, Theorem 7 (`integers-2025-A41-thm-7`). -/
+public theorem mem_range_polynomialToLIP_of_factorial_bound
+    (f : lipSubring (Set.univ : Set ℤ))
+    (h : ∀ᶠ x : ℤ in cofinite,
+      |((((f : ↥(Set.univ : Set ℤ) → ℤ) ⟨x, Set.mem_univ x⟩ : ℤ)) : ℚ)| <
+        ((2 * x.natAbs - 1).factorial : ℚ) / 2 ^ (2 * x.natAbs - 1)) :
+    f ∈ (polynomialToLIP Set.univ).range := by
+  classical
+  let e : ℤ ↪ ↥(Set.univ : Set ℤ) :=
+    ⟨fun x ↦ ⟨x, Set.mem_univ x⟩, fun _ _ h ↦ congrArg Subtype.val h⟩
+  let S (n : ℕ) := (Finset.Icc (-(n : ℤ)) (n : ℤ)).map e
+  have hmem (n : ℕ) (x : ↥(Set.univ : Set ℤ)) : x ∈ S n ↔ -(n : ℤ) ≤ (x : ℤ) ∧ (x : ℤ) ≤ n := by
+    obtain ⟨x, hx⟩ := x
+    change e x ∈ S n ↔ _
+    simp only [S, Finset.mem_map, e.injective.eq_iff, exists_eq_right, Finset.mem_Icc]
+  have hcard (n : ℕ) : (S n).card = 2 * n + 1 := by
+    change ((Finset.Icc (-(n : ℤ)) (n : ℤ)).map e).card = _
+    rw [Finset.card_map, Int.card_Icc]
+    omega
+  have hinterp (n : ℕ) : ∃ p : ℤ[X], p.degree < (S n).card ∧
+      ∀ x ∈ S n, p.eval (x : ℤ) = (f : ↥(Set.univ : Set ℤ) → ℤ) x := by
+    obtain ⟨q, hq⟩ := mem_lipSubring_iff.mp f.property (S n)
+    let N := Lagrange.nodal (S n) (fun x : ↥(Set.univ : Set ℤ) ↦ (x : ℤ))
+    refine ⟨q %ₘ N, (degree_modByMonic_lt q Lagrange.nodal_monic).trans_eq
+      Lagrange.degree_nodal, fun x hx ↦ ?_⟩
+    have hz : N.eval₂ (RingHom.id ℤ) (x : ℤ) = 0 := by
+      simpa only [eval₂_id] using Lagrange.eval_nodal_at_node hx
+    rw [← hq x hx]
+    simpa only [eval₂_id] using eval₂_modByMonic_eq_self_of_root (p := q) hz
+  choose p hpdeg hpeval using hinterp
+  let value (x : ℤ) : ℚ := |(((f : ↥(Set.univ : Set ℤ) → ℤ) (e x) : ℤ) : ℚ)|
+  let bad : Set ℤ := {x | ¬ (value x < ((2 * x.natAbs - 1).factorial : ℚ) / 2 ^ (2 * x.natAbs - 1))}
+  have hbad : (insert 0 bad).Finite := (eventually_cofinite.mp h).insert 0
+  obtain ⟨K, hK⟩ := (hbad.image value).bddAbove
+  obtain ⟨M, hM⟩ := exists_nat_gt (max 2 (4 * K))
+  have hM2 : 2 ≤ M := by
+    have h₂ := (le_max_left 2 (4 * K)).trans_lt hM
+    exact_mod_cast h₂.le
+  have hMK : K < (M : ℚ) / 4 := by linarith [(le_max_right 2 (4 * K)).trans_lt hM]
+  -- A degree d interpolant has a sample of size at least d!/2^d on d+1 centred nodes.
+  have hbound (n : ℕ) : (p n).degree < M := by
+    by_contra! hlarge
+    have hp0 : p n ≠ 0 := by
+      intro hz
+      simp [hz] at hlarge
+    let d := (p n).natDegree
+    have hd : (p n).degree = d := degree_eq_natDegree hp0
+    have hMd : M ≤ d := by exact_mod_cast hd ▸ hlarge
+    have hd2n : d ≤ 2 * n := by
+      have hh := hpdeg n
+      rw [hcard, hd] at hh
+      exact Nat.le_of_lt_succ (by exact_mod_cast hh)
+    let t : ℤ := -(↑(d / 2) : ℤ)
+    let q : ℤ[X] := (p n).comp (X + C t)
+    have hqd : q.degree = d := by
+      rw [degree_eq_natDegree ((comp_X_add_C_ne_zero_iff).mpr hp0),
+        natDegree_comp, natDegree_X_add_C, mul_one]
+    obtain ⟨j, hj, hval⟩ := exists_factorial_div_two_pow_le_abs_eval q d hqd
+    have hj' : j ≤ d := Nat.le_of_lt_succ (Finset.mem_range.mp hj)
+    let x : ℤ := (j : ℤ) + t
+    have hxd : 2 * x.natAbs - 1 ≤ d := by
+      dsimp [x, t]
+      omega
+    have hx : e x ∈ S n := by
+      rw [hmem]
+      change -(n : ℤ) ≤ x ∧ x ≤ n
+      dsimp [x, t]
+      omega
+    have heq : q.eval (j : ℤ) = (f : ↥(Set.univ : Set ℤ) → ℤ) (e x) := by
+      change ((p n).comp (X + C t)).eval (j : ℤ) = _
+      rw [eval_comp, eval_add, eval_X, eval_C]
+      exact hpeval n (e x) hx
+    rw [heq] at hval
+    have hv : value x < (d.factorial : ℚ) / 2 ^ d := by
+      by_cases hxb : x ∈ insert 0 bad
+      · exact ((hK (Set.mem_image_of_mem value hxb)).trans_lt hMK).trans_le
+          ((div_le_div_of_nonneg_right (by exact_mod_cast hMd : (M : ℚ) ≤ d) (by norm_num)).trans
+            (le_factorialRatio (hM2.trans hMd)))
+      · have hg : value x < ((2 * x.natAbs - 1).factorial : ℚ) / 2 ^ (2 * x.natAbs - 1) :=
+          not_not.mp (fun hb ↦ hxb (Set.mem_insert_of_mem _ hb))
+        have hx0 : x ≠ 0 := fun hx0 ↦ hxb (hx0 ▸ Set.mem_insert 0 bad)
+        have hn0 : 0 < x.natAbs := Int.natAbs_pos.mpr hx0
+        exact hg.trans_le (factorialRatio_mono (a := 2 * x.natAbs - 1) (b := d)
+          (by change 1 ≤ 2 * x.natAbs - 1; omega) (show 1 ≤ d from by omega) hxd)
+    exact (not_lt_of_ge hval) hv
+  -- The degree bound makes every larger interpolant agree with the one on [-M,M].
+  refine ⟨p M, Subtype.ext (funext fun x ↦ ?_)⟩
+  let n := max M (x : ℤ).natAbs
+  have hMn : M ≤ n := le_max_left _ _
+  have hsub : S M ⊆ S n := by
+    intro y hy
+    rw [hmem] at hy ⊢
+    omega
+  have hMd : (M : WithBot ℕ) ≤ ↑(S M).card := by
+    rw [hcard]
+    exact_mod_cast (show M ≤ 2 * M + 1 by omega)
+  have heq : p M = p n :=
+    eq_of_degrees_lt_of_eval_index_eq (S M) Subtype.val_injective.injOn
+      ((hbound M).trans_le hMd) ((hbound n).trans_le hMd)
+      fun y hy ↦ (hpeval M y hy).trans (hpeval n y (hsub hy)).symm
+  rw [polynomialToLIP_apply, heq]
+  apply hpeval n
+  rw [hmem]
+  have hx : (x : ℤ).natAbs ≤ n := le_max_right _ _
+  omega
 
 end MetaMathlibExt
