@@ -20,12 +20,13 @@ import Domains.Biology.Omics.PooledVariantComposition
 * With `P` the identity and one read of each allele at each site, the likelihood vanishes at the
   vertices of the simplex, which lie outside the effective domain, and the unique
   maximum-likelihood composition is `(1/2, 1/2)`, by symmetry.
-* With entries `0` and `1` in `P`, the Lean values of `ℓ` (`log 0 = 0`) are not concave on the
-  simplex: concavity holds on the effective domain only.
+* For one signature matrix with entries `0` and `1` and one choice of counts, the Lean values of
+  `ℓ` (`log 0 = 0`) are not concave on the simplex, though `ℓ` is concave on the effective
+  domain.
 * For one signature matrix with entries in `[0, 1]` and full column rank, and positive counts, no
   composition gives the counts a positive likelihood (the effective domain is empty): every
-  composition is then a maximum-likelihood composition, so uniqueness needs a nonempty effective
-  domain. -/
+  composition is then a maximum-likelihood composition, so with these two variants the maximizer
+  is not unique. -/
 
 open Matrix Real Set
 open MathlibExt.Analysis.Convex.ConstrainedOptimization
