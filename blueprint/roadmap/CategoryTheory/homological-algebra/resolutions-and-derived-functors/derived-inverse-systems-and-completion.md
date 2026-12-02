@@ -29,8 +29,9 @@ The wider scope retains arbitrary small indexing categories, Roos models, coeffi
 indexing comparisons, homotopy inverse limits, and adic completion. The countable landmarks
 are reference points for those constructions, not new copies of their statement pages.
 
-For a finitely generated ideal, the general derived-completion construction can use the
-Koszul systems and the localization-orthogonality criterion in the derived category.
+In the commutative-ring branch, a finitely generated ideal admits the derived-completion
+construction through Koszul systems and the localization-orthogonality criterion in the
+derived category.
 Comparison with the inverse limit of the derived quotients requires its own hypotheses:
 for a Noetherian ring it agrees with that construction, while this identification can fail
 for a general ring. General-ring and ideal-dependent completion methods, coefficient
