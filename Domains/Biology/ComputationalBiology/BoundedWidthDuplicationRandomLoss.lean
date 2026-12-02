@@ -69,6 +69,48 @@ theorem card_oneStepBasis {K : ℕ} (hK : 1 ≤ K) :
 
 /-! ### The page's statement -/
 
+/-- **Tandem duplication–random loss with bounded width.**
+A genome of `n` genes is a permutation `σ` of `Fin n`, read in one-line notation
+`σ 0 σ 1 ⋯ σ (n - 1)` (`List.ofFn σ`), genes and positions being numbered from `0`. For
+`K : ℕ∞` (`⊤` for `K = ∞`), a duplication–loss step of width at most `K` (`IsWindowStep K g h`)
+writes `g` as `A ++ W ++ B` with a window `W` of at most `K` consecutive genes, copies `W`
+immediately after itself and keeps one copy of each of its genes: for a choice `keep` of the
+surviving copy (`keep x` for the first one), `h = A ++ W₁ ++ W₂ ++ B`, where `W₁` lists the genes
+`x` of `W` with `keep x` and `W₂` the other genes of `W`, both in their order in `W`.
+`WidthObtainable K n k h` means that `k` such steps lead from the identity `0 1 ⋯ (n - 1)`
+(`List.finRange n`) to `h`, and `σ ∈ 𝒞(K, p)` means `∃ k ≤ p, WidthObtainable K n k (List.ofFn σ)`.
+Write `des σ` for the number of descents of `σ` (`permDescents`), say that `σ` contains `π` when
+`HasPattern σ π`, and call `β` an excluded pattern of `𝒞(K, p)` when `β ∉ 𝒞(K, p)` and every
+pattern of `β` with fewer entries is in `𝒞(K, p)`. Then:
+
+1. (Whole-genome case.) For `K = ∞`, the least number of steps that give `σ` is
+   `Nat.clog 2 (des σ + 1) = ⌈log₂ (des σ + 1)⌉`. For every `p`, `𝒞(∞, p)` is closed under
+   patterns; `σ ∈ 𝒞(∞, p)` if and only if `σ` contains no permutation that is minimal with `2 ^ p`
+   descents (`IsMinimalWithDescents (2 ^ p)`: it has `2 ^ p` descents and no pattern of it with
+   fewer entries has `2 ^ p` descents); these are exactly the excluded patterns of `𝒞(∞, p)`; and
+   there are finitely many of them.
+2. (One step.) For finite `K ≥ 2`, `σ ∈ 𝒞(K, 1)` if and only if `σ` contains neither `321`, `3142`
+   nor `2143` (`perm321`, `perm3142` and `perm2143`, with one-line notations `2 1 0`, `2 0 3 1` and
+   `1 0 3 2`) nor any permutation `δ` of `Fin (K + 1)` with `des δ = 1`, `δ 0 ≠ 0` and `δ K ≠ K`
+   (one descent, not starting with its smallest entry, not ending with its largest). These
+   patterns, as a set of permutations of all sizes, number `3 + 2 ^ (K - 1)`.
+3. (`p` steps.) For every `K : ℕ∞` and every `p`, `𝒞(K, p)` is closed under patterns; a permutation
+   is in it if and only if it contains none of its excluded patterns; there are finitely many
+   excluded patterns; and each has at most `(K p + 2) ^ 2 - 2` entries, computed in `ℕ∞`, where
+   `⊤ * 0 = 0` (the bound is `2` for `p = 0`, and `⊤` for `K = ∞` and `p ≥ 1`).
+4. (Number of steps.) For finite `K ≥ 2`, `widthDistance K σ`, the infimum of the `k` with
+   `WidthObtainable K n k (List.ofFn σ)`, is the least such `k`. There are `c > 0` and `N` such that
+   for all `n ≥ N` and all `K ≥ 2`, the average of `widthDistance K σ` over the `n!` permutations
+   `σ` of `Fin n` is at least `c (log n + n ^ 2 / K ^ 2)`, and so is `widthDistance K σ` for some
+   `σ`. There is `C` such that for all `n` and `K` with `2 ≤ K ≤ n`, every permutation of `Fin n`
+   is obtained from the identity by some `k ≤ C ((n / K) log K + n ^ 2 / K ^ 2)` steps of width at
+   most `K`, and the average of `widthDistance K σ` over the permutations of `Fin n` is at most
+   `C ((n / K) log K + n ^ 2 / K ^ 2)`. Here `log` is the natural logarithm; since `c`, `N` and `C`
+   do not depend on `K`, the bounds hold when `K` depends on `n`.
+
+Source: M. Bouvel and D. Rossin, *A variant of the tandem duplication - random loss model of
+genome rearrangement*, Theoretical Computer Science 410 (2009), arXiv:0801.2524: Theorems 6, 7, 9
+and 19, Proposition 8 and Propositions 20 to 23, numbered as in arXiv:0801.2524v1. -/
 theorem tandem_duplication_random_loss_with_bounded_width :
     (∀ (n : ℕ) (σ : Equiv.Perm (Fin n)),
       IsLeast {k | WidthObtainable ⊤ n k (List.ofFn σ)} (Nat.clog 2 (permDescents σ + 1))) ∧
@@ -123,7 +165,8 @@ theorem tandem_duplication_random_loss_with_bounded_width :
       (∑ σ : Equiv.Perm (Fin n), (widthDistance K σ : ℝ)) / n.factorial ≤
         C * ((n : ℝ) / K * Real.log K + (n : ℝ) ^ 2 / (K : ℝ) ^ 2)) := by
   refine ⟨fun n σ => isLeast_widthObtainable_top σ, fun p => ⟨fun n m σ π hσ hπ =>
-      exists_widthObtainable_of_hasPattern hσ hπ, fun n σ => exists_widthObtainable_top_iff_avoids p σ,
+      exists_widthObtainable_of_hasPattern hσ hπ,
+      fun n σ => exists_widthObtainable_top_iff_avoids p σ,
       fun m β => isMinimalWithDescents_iff_widthObtainable_top p β,
       finite_isMinimalWithDescents Nat.one_le_two_pow⟩,
     fun K hK => ⟨fun n σ => exists_widthObtainable_one_iff (by omega) σ,
@@ -152,8 +195,8 @@ theorem tandem_duplication_random_loss_with_bounded_width :
           exact_mod_cast (show m ≤ (0 + 2) ^ 2 - 2 by omega)
         · have hp' : ((p : ℕ) : ℕ∞) ≠ 0 := by exact_mod_cast hp.ne'
           rw [ENat.top_mul hp', top_add, ENat.top_pow (by norm_num)]
-          show (m : ℕ∞) ≤ ⊤ - ((2 : ℕ) : ℕ∞)
-          rw [ENat.top_sub_natCast]
+          have h2 : (2 : ℕ∞) = ((2 : ℕ) : ℕ∞) := rfl
+          rw [h2, ENat.top_sub_natCast]
           exact le_top
     | coe K =>
       have hle : ∀ (m : ℕ) (β : Equiv.Perm (Fin m)), (¬ C m β ∧ ∀ (j : ℕ)
