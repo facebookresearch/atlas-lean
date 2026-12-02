@@ -41,8 +41,10 @@ if [[ ! -d "$AUTOFORM" ]]; then
   python3 -c 'import os, sys; os.rename(sys.argv[1], sys.argv[2])' "$staging" "$AUTOFORM" 2>/dev/null \
     || rm -rf "$staging"
 fi
+# uv may rewrite uv.lock's download addresses for a configured package index (same packages, same hashes): that
+# file aside, the checkout must be AutoformBot's at the pin.
 if [[ "$(git -C "$AUTOFORM" rev-parse HEAD 2>/dev/null || true)" != "$REF" ]] \
-  || ! git -C "$AUTOFORM" diff --quiet HEAD --; then
+  || ! git -C "$AUTOFORM" diff --quiet HEAD -- . ':(exclude)uv.lock'; then
   echo "scripts/worker: $AUTOFORM is not AutoformBot at $REF unchanged; remove it and run again" >&2
   exit 2
 fi
