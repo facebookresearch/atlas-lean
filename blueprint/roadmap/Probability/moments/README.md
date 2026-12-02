@@ -16,3 +16,6 @@ Means, variances and covariances, among them the variance of a sum and Chebyshev
 - [A ratio of means equal to one under an affine map](div-means-affine-eq-one.md)
 - [Ratios of differences of means under an affine map](div-sub-means-affine.md)
 - [Means and variances under affine change of scale](affine-transformations-of-means-and-variances.md)
+- [Sensitivity and uncertainty propagation: covariance of a linear map](sensitivity-and-uncertainty-propagation-covarian/README.md)
+- [Finite conditioning cells: tower property and total variance](finite-conditioning-cells-tower-property-and-tot/README.md)
+- [EXP3 loss estimator](exp3-loss-estimator/README.md)
