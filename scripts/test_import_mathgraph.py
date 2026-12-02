@@ -16,6 +16,7 @@ import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import jsonschema
@@ -320,6 +321,19 @@ class Pages(Fixture):
 
 
 class Placement(Fixture):
+    def test_a_page_takes_no_address_a_placement_names_for_its_topic(self) -> None:
+        directory = wiki.ROADMAP / "Algebra/groups"
+        problems: list[str] = []
+        row = SimpleNamespace(data={"stem": "alpha-entry"}, where=lambda: "row 1")
+        page = SimpleNamespace(row=row, slug="", path=None)
+        importer.name_page(page, directory, {}, set(), problems, {"Algebra/groups/alpha-entry": "Alpha"})
+        self.assertEqual(len(problems), 1)
+        self.assertIn("which a placement names for topic 'Alpha'", problems[0])
+        importer.name_page(page, directory / "part-02", {}, set(), problems, {"Algebra/groups/alpha-entry": "Alpha"})
+        self.assertEqual(len(problems), 2)
+        importer.name_page(page, directory, {}, set(), problems, {})
+        self.assertEqual((len(problems), page.slug), (2, "alpha-entry"))
+
     def test_a_topic_s_named_folder_is_the_folder_it_defines(self) -> None:
         title = "Inaccessible entropy and universal one-way hashing"
         whole = "inaccessible-entropy-and-universal-one-way-hashing"

@@ -420,6 +420,15 @@ This section studies the distances determined by finite point configurations.
         self.assertEqual(topic.slug, "alpha-entry")
         self.assertEqual(page.slug, "alpha-entry-2")
 
+    def test_a_field_reserves_a_named_folder_s_name_before_the_folder_exists(self):
+        # A topic of one page has no folder yet; its field keeps the name for it, in its parts too.
+        page, other = _target(2), _target(3)
+        page.slug = other.slug = "alpha-entry"
+        part = wiki.Container("F, part 2", "part-02", [other])
+        field = wiki.Container("F", "f", [page, part], reserved=frozenset({"alpha-entry"}))
+        wiki.assign_paths(field, Path("/r/F/f"))
+        self.assertEqual((page.slug, other.slug), ("alpha-entry-2", "alpha-entry-2"))
+
     def test_a_named_folder_takes_no_address_a_page_or_the_ledger_holds(self):
         folders = {("Field/f", "Topic"): "home"}
         files = {"Field/f/README.md", "Field/f/part-02/README.md"}
