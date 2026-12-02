@@ -16,6 +16,7 @@ public import Mathlib.Data.Fintype.Perm
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Algebra.BigOperators.Intervals
 public import Mathlib.Tactic.LinearCombination
+import MathlibExt.Combinatorics.Enumerative.BinomialInversion
 
 /-!
 # Cuts of rearrangements of a circular genome
@@ -41,10 +42,11 @@ The count follows the source's proof sketch. Each coset has one element fixing `
 number of cosets with a given cut set depends only on its size: rotating the cut set changes
 nothing, and a junction that is not cut can be contracted, which leaves a rearrangement of one
 region fewer with the same cuts. Summing over cut sets gives
-`∑ j, n.choose j * a(j) = (n - 1)! 2^(n - 1)`, the number of cosets, and binomial inversion gives
-`a(k)`. With one coset per cut set of size `2` and four per cut set of size `3`, the signed
-inversions and the signed transpositions are all the cosets with `2` and `3` cuts; for `4` cuts,
-the block interchanges give at most `16` of the `25` cosets of each cut set.
+`∑ j, n.choose j * a(j) = (n - 1)! 2^(n - 1)`, the number of cosets, and binomial inversion
+(`MetaMathlibExt.binomial_inversion_iff`) gives `a(k)`. With one coset per cut set of size `2`
+and four per cut set of size `3`, the signed inversions and the signed transpositions are all the
+cosets with `2` and `3` cuts; for `4` cuts, the block interchanges give at most `16` of the `25`
+cosets of each cut set.
 
 ## References
 
@@ -801,32 +803,6 @@ theorem sum_choose_mul_allCut :
 
 /-! ### Binomial inversion and the closed formula -/
 
-omit [NeZero n] in
-theorem binomial_inversion (A F : ℕ → ℤ)
-    (h : ∀ k, ∑ j ∈ range (k + 1), (k.choose j : ℤ) * A j = F k) (k : ℕ) :
-    A k = ∑ j ∈ range (k + 1), (-1) ^ (k - j) * (k.choose j : ℤ) * F j := by
-  simp_rw [← h, Finset.mul_sum, Finset.range_eq_Ico]
-  rw [← Finset.sum_Ico_Ico_comm, Finset.sum_eq_single_of_mem k (by simp)]
-  · simp
-  · intro i hi hik
-    have hik' : i < k := by simp at hi; omega
-    rw [Finset.sum_Ico_eq_sum_range]
-    have e : ∀ t ∈ range (k + 1 - i),
-        (-1 : ℤ) ^ (k - (i + t)) * (k.choose (i + t) : ℤ) * ((i + t).choose i * A i) =
-          ((k.choose i : ℤ) * A i) *
-            ((1 : ℤ) ^ t * (-1) ^ (k - i - t) * ((k - i).choose t : ℤ)) := by
-      intro t _
-      have h1 : k.choose (i + t) * (i + t).choose i = k.choose i * (k - i).choose t := by
-        rw [Nat.choose_mul (by omega), Nat.add_sub_cancel_left]
-      have h1' : (k.choose (i + t) : ℤ) * ((i + t).choose i : ℤ) =
-          (k.choose i : ℤ) * ((k - i).choose t : ℤ) := by exact_mod_cast h1
-      have h2 : k - (i + t) = k - i - t := by omega
-      rw [h2, one_pow]
-      linear_combination ((-1) ^ (k - i - t) * A i) * h1'
-    rw [Finset.sum_congr rfl e, ← Finset.mul_sum, show k + 1 - i = (k - i) + 1 by omega,
-      ← add_pow]
-    simp [zero_pow (by omega : k - i ≠ 0)]
-
 -- The alternating sum `a(k)` of the source's Proposition 4.7 (OEIS A061714).
 def pureOptCount (k : ℕ) : ℤ :=
   (-1) ^ k + ∑ i ∈ range k, (-1) ^ (k - 1 + i) * (k.choose (i + 1) : ℤ) * (i.factorial : ℤ) * 2 ^ i
@@ -852,20 +828,24 @@ lemma pureOptCount_eq_sum (k : ℕ) :
 
 omit [NeZero n] in
 theorem allCut_eq_pureOptCount (k : ℕ) : (allCut k : ℤ) = pureOptCount k := by
+  have key : ∀ m, ∑ j ∈ range (m + 1), (m.choose j : ℤ) * (allCut j : ℤ) = cosetTotal m := by
+    intro m
+    cases m with
+    | zero => simp [allCut, cosetTotal]
+    | succ m =>
+      have hsum := sum_choose_mul_allCut (n := m + 1)
+      have hg := card_genome (n := m + 1)
+      have hF : Nat.card (Genome (m + 1)) = m.factorial * 2 ^ m := by
+        have e : 2 ^ (m + 1) * (m + 1).factorial = (m.factorial * 2 ^ m) * (2 * (m + 1)) := by
+          rw [Nat.factorial_succ, pow_succ]; ring
+        rw [e] at hg
+        exact Nat.eq_of_mul_eq_mul_right (by omega) hg
+      simp only [cosetTotal]
+      exact_mod_cast hsum.trans hF
   rw [pureOptCount_eq_sum]
-  refine binomial_inversion (fun j => (allCut j : ℤ)) cosetTotal (fun k => ?_) k
-  cases k with
-  | zero => simp [allCut, cosetTotal]
-  | succ k =>
-    have hsum := sum_choose_mul_allCut (n := k + 1)
-    have hg := card_genome (n := k + 1)
-    have hF : Nat.card (Genome (k + 1)) = k.factorial * 2 ^ k := by
-      have e : 2 ^ (k + 1) * (k + 1).factorial = (k.factorial * 2 ^ k) * (2 * (k + 1)) := by
-        rw [Nat.factorial_succ, pow_succ]; ring
-      rw [e] at hg
-      exact Nat.eq_of_mul_eq_mul_right (by omega) hg
-    simp only [cosetTotal]
-    exact_mod_cast hsum.trans hF
+  have := (MetaMathlibExt.binomial_inversion_iff (fun j => (cosetTotal j : ℝ))
+    (fun j => (allCut j : ℝ))).mp (fun m => by rw [← key m]; push_cast; rfl) k
+  exact_mod_cast this
 
 -- The number of cosets whose cut set has `k` elements.
 theorem card_genome_cuts_card (k : ℕ) :
@@ -1021,9 +1001,7 @@ lemma bT_Q {x p y v : ℕ} {fx fy : Bool} (h1 : x + p + y ≤ v) :
   simp [bTarget, bSign, show ¬ v < x by omega, show ¬ v < x + p by omega,
     show ¬ v < x + p + y by omega]
 
--- Cuts of a block interchange `X P Y Q ↦ Y' P X' Q`, by offset from its start. Each case ends
--- with `simp` and arithmetic on what it leaves, which differs between the cases.
-set_option linter.flexible false in
+-- Cuts of a block interchange `X P Y Q ↦ Y' P X' Q`, by offset from its start.
 lemma mem_cuts_swapPerm_interchange {x p y : ℕ} {fx fy : Bool} (h : x + p + y ≤ n)
     (hx : 0 < x) (hy : 0 < y) (hxy : x + y < n) (i : ZMod n) :
     i ∈ cuts (swapPerm x p y fx fy h) ↔
@@ -1038,49 +1016,73 @@ lemma mem_cuts_swapPerm_interchange {x p y : ℕ} {fx fy : Bool} (h : x + p + y 
     rcases Nat.lt_or_ge (v + 1) x with h1 | h1
     · obtain ⟨e1, e2⟩ := bT_X (p := p) (y := y) (fx := fx) (fy := fy) h1
       obtain ⟨e3, e4⟩ := bT_X (p := p) (y := y) (fx := fx) (fy := fy) (show v < x by omega)
-      rw [e1, e2, e3, e4]; cases fx <;> simp <;> split_ifs <;> omega
+      rw [e1, e2, e3, e4]; cases fx <;>
+        simp only [Bool.false_eq_true, Bool.not_eq_true, ↓reduceIte, true_and, false_and, and_true,
+          and_false, not_and, not_false_eq_true] <;> split_ifs <;> omega
     rcases Nat.lt_or_ge v x with h2 | h2
     · obtain ⟨e3, e4⟩ := bT_X (p := p) (y := y) (fx := fx) (fy := fy) h2
       rcases Nat.eq_zero_or_pos p with hp | hp
       · subst hp
         obtain ⟨e1, e2⟩ := bT_Y (x := x) (p := 0) (y := y) (fx := fx) (fy := fy)
           (v := v + 1) (by omega) (by omega)
-        rw [e1, e2, e3, e4]; cases fx <;> cases fy <;> simp <;> (try split_ifs) <;> omega
+        rw [e1, e2, e3, e4]; cases fx <;> cases fy <;>
+          simp only [Bool.true_eq_false, Bool.false_eq_true, ↓reduceIte, add_zero, tsub_zero,
+            lt_self_iff_false, true_and, false_and, and_true, and_false, and_self,
+            not_true_eq_false, not_false_eq_true, false_or, true_iff] <;> (try split_ifs) <;> omega
       · obtain ⟨e1, e2⟩ := bT_P (x := x) (p := p) (y := y) (fx := fx) (fy := fy)
           (v := v + 1) (by omega) (by omega)
-        rw [e1, e2, e3, e4]; cases fx <;> cases fy <;> simp <;> (try split_ifs) <;> omega
+        rw [e1, e2, e3, e4]; cases fx <;> cases fy <;>
+          simp only [Bool.false_eq_true, ↓reduceIte, true_and, false_and, and_true, and_false,
+            and_self, not_false_eq_true, true_iff] <;> (try split_ifs) <;> omega
     rcases Nat.lt_or_ge (v + 1) (x + p) with h3 | h3
     · obtain ⟨e1, e2⟩ := bT_P (x := x) (p := p) (y := y) (fx := fx) (fy := fy) h1 h3
       obtain ⟨e3, e4⟩ := bT_P (x := x) (p := p) (y := y) (fx := fx) (fy := fy)
         (v := v) h2 (by omega)
-      rw [e1, e2, e3, e4]; simp; split_ifs <;> omega
+      rw [e1, e2, e3, e4];
+        simp only [Bool.false_eq_true, Bool.not_eq_true, ↓reduceIte, true_and, not_and]
+          ; split_ifs <;> omega
     rcases Nat.lt_or_ge v (x + p) with h4 | h4
     · obtain ⟨e1, e2⟩ := bT_Y (x := x) (p := p) (y := y) (fx := fx) (fy := fy)
         (v := v + 1) (by omega) (by omega)
       obtain ⟨e3, e4⟩ := bT_P (x := x) (p := p) (y := y) (fx := fx) (fy := fy)
         (v := v) h2 h4
-      rw [e1, e2, e3, e4]; cases fy <;> simp <;> (try split_ifs) <;> omega
+      rw [e1, e2, e3, e4]; cases fy <;>
+        simp only [Bool.true_eq_false, Bool.false_eq_true, Bool.not_eq_true, ↓reduceIte, true_and,
+          false_and, and_true, and_false, not_and, not_false_eq_true, true_iff]
+          <;> (try split_ifs) <;> omega
     rcases Nat.lt_or_ge (v + 1) (x + p + y) with h5 | h5
     · obtain ⟨e1, e2⟩ := bT_Y (x := x) (p := p) (y := y) (fx := fx) (fy := fy) h3 h5
       obtain ⟨e3, e4⟩ := bT_Y (x := x) (p := p) (y := y) (fx := fx) (fy := fy)
         (v := v) h4 (by omega)
-      rw [e1, e2, e3, e4]; cases fy <;> simp <;> split_ifs <;> omega
+      rw [e1, e2, e3, e4]; cases fy <;>
+        simp only [Bool.false_eq_true, Bool.not_eq_true, ↓reduceIte, true_and, and_true, and_false,
+          not_and, not_false_eq_true] <;> split_ifs <;> omega
     rcases Nat.lt_or_ge v (x + p + y) with h6 | h6
     · obtain ⟨e1, e2⟩ := bT_Q (x := x) (p := p) (y := y) (fx := fx) (fy := fy) (v := v + 1) h5
       obtain ⟨e3, e4⟩ := bT_Y (x := x) (p := p) (y := y) (fx := fx) (fy := fy)
         (v := v) h4 h6
-      rw [e1, e2, e3, e4]; cases fy <;> simp <;> (try split_ifs) <;> omega
+      rw [e1, e2, e3, e4]; cases fy <;>
+        simp only [Bool.false_eq_true, Bool.not_eq_true, ↓reduceIte, true_and, false_and, and_true,
+          and_false, not_and, not_false_eq_true, true_iff] <;> (try split_ifs) <;> omega
     · obtain ⟨e1, e2⟩ := bT_Q (x := x) (p := p) (y := y) (fx := fx) (fy := fy) (v := v + 1) h5
       obtain ⟨e3, e4⟩ := bT_Q (x := x) (p := p) (y := y) (fx := fx) (fy := fy) (v := v) h6
-      rw [e1, e2, e3, e4]; simp; omega
+      rw [e1, e2, e3, e4];
+        simp only [Bool.false_eq_true, Bool.not_eq_true, ↓reduceIte, true_and, and_false, not_and,
+          Decidable.not_not, Nat.add_eq_zero_iff, imp_false, one_ne_zero, right_eq_ite_iff]; omega
   · rw [ite_eq_left (by omega)]
     obtain ⟨e1, e2⟩ := bT_X (p := p) (y := y) (fx := fx) (fy := fy) (v := 0) hx
     rcases Nat.lt_or_ge v (x + p + y) with h6 | h6
     · obtain ⟨e3, e4⟩ := bT_Y (x := x) (p := p) (y := y) (fx := fx) (fy := fy)
         (v := v) (by omega) h6
-      rw [e1, e2, e3, e4]; cases fx <;> cases fy <;> simp <;> (try split_ifs) <;> omega
+      rw [e1, e2, e3, e4]; cases fx <;> cases fy <;>
+        simp only [Bool.true_eq_false, Bool.false_eq_true, ↓reduceIte, add_zero, tsub_zero,
+          true_and, false_and, and_true, and_false, and_self, not_false_eq_true, true_iff]
+          <;> (try split_ifs) <;> omega
     · obtain ⟨e3, e4⟩ := bT_Q (x := x) (p := p) (y := y) (fx := fx) (fy := fy) (v := v) h6
-      rw [e1, e2, e3, e4]; cases fx <;> simp <;> (try split_ifs) <;> omega
+      rw [e1, e2, e3, e4]; cases fx <;>
+        simp only [Bool.true_eq_false, Bool.false_eq_true, Bool.not_eq_true, ↓reduceIte, add_zero,
+          tsub_zero, true_and, false_and, and_true, and_false, not_and, not_false_eq_true, true_iff]
+          <;> (try split_ifs) <;> omega
 
 -- Cuts of the inversion of the first `ℓ` positions.
 lemma mem_cuts_swapPerm_inversion {ℓ : ℕ} (h : ℓ + 0 + 0 ≤ n) (hℓ : 0 < ℓ) (hℓn : ℓ < n)
@@ -1382,8 +1384,8 @@ theorem card_cuts_eq_three_iff (α : hyperoctahedral n) :
 
 /-- **Block interchanges of a circular genome.** `α` is a block interchange when its coset
 `𝒟ₙ α` is that of `segPerm s x p y fx fy` for some `s`, `x, y > 0`, `p` with `x + p + y ≤ n`
-and flags, with `x + y < n`: two disjoint segments are swapped, with or without inverting either,
-and they leave at least one region out. -/
+and flags, with `x + y < n`: two disjoint segments are swapped, with or without inverting either
+or both, and they leave at least one region out. -/
 def IsBlockInterchange (α : hyperoctahedral n) : Prop :=
   ∃ (s : ZMod n) (x p y : ℕ) (fx fy : Bool) (h : x + p + y ≤ n), 0 < x ∧ 0 < y ∧ x + y < n ∧
     (Quotient.mk _ α : Genome n) = Quotient.mk _ (segPerm s x p y fx fy h)
