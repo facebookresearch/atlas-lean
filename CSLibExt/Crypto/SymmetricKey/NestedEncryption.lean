@@ -58,7 +58,8 @@ no encryption query, and Boneh and Shoup's advantage `SSadv[B] = |Pr[W₀] - Pr[
   `S`, then every nested adversary submitting only `Adm` pairs has advantage at most `ε`, for
   every number of layers and every choice of the hidden index; for the equal-length rule of a
   length function on a nonempty message type, `revealedPKE S t d` is then semantically secure with
-  error `ε`, for every `t` and `d` and every coin distribution, information type and target type.
+  error `ε`, for every `t` and `d` and every coin distribution, information type and target type
+  with decidable equality.
   A scheme whose ciphertext lengths are a function of the message length preserves the
   equal-length rule. Without admissibility preservation the statement fails: the cipher `swapPad`
   on `Bool × Bool` gives advantage `0` to every zero-query adversary that submits pairs of equal
@@ -223,8 +224,7 @@ messages `(m₀, m₁)` and the index `d` of the hidden key, then `t` independen
 `Gen` and a ciphertext `c` of `m_b` under the nested cipher `nested S t`; output the adversary's
 bit on all keys but the `d`-th (`reveal ks d`) and on `c`. Boneh and Shoup's advantage
 `NE(t)adv[A, E] = |Pr[W₀] - Pr[W₁]|` is `advantage (nestedExp S A false) (nestedExp S A true)`.
-The experiment does not check the challenge pair; the security bounds are stated for adversaries
-whose pairs are admissible.
+The experiment does not check that the challenge pair is admissible.
 
 Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6 (2023),
 §2.4. -/
@@ -247,9 +247,7 @@ def SubmitsAdmissible {C : Type*} (Adm : M → M → Prop) (B : CPAAdversary M C
 /-- **Admissibility preservation** for a private-key scheme `S` whose ciphertexts are messages and
 a predicate `Adm` on challenge pairs: for every key `k` in the support of `Gen` and every pair
 `(m₀, m₁)` with `Adm m₀ m₁`, every ciphertext of `m₀` under `k` and every ciphertext of `m₁` under
-`k` (in the supports of `Enc_k(m₀)` and `Enc_k(m₁)`) form an `Adm` pair. For the equal-length
-rule this holds when the length of every ciphertext of a message is a function of the length of
-the message. -/
+`k` (in the supports of `Enc_k(m₀)` and `Enc_k(m₁)`) form an `Adm` pair. -/
 def PreservesAdmissible (S : SymmEncScheme M K M) (Adm : M → M → Prop) : Prop :=
   ∀ k ∈ S.gen.support, ∀ m₀ m₁, Adm m₀ m₁ →
     ∀ c₀ ∈ (S.enc k m₀).support, ∀ c₁ ∈ (S.enc k m₁).support, Adm c₀ c₁
@@ -346,8 +344,7 @@ coins `r` of `A`, `t` independent keys `ks` drawn from `gen` and `t` independent
 encryption oracle, the pair obtained by applying the layers `0, …, d - 1` to `m₀` and to `m₁`
 with the keys `ks` and the randomness `ωs`; on the challenge ciphertext `c` it applies the layers
 `d + 1, …, t - 1` and outputs `A`'s bit on the result and on all keys but the `d`-th
-(`reveal ks d`). It never uses `ks d` or `ωs d`: the challenger's key and randomness take their
-place.
+(`reveal ks d`).
 
 Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6 (2023),
 §2.4 (Theorem 2.12) and Exercise 2.15. -/
@@ -486,14 +483,11 @@ theorem toSSAdversary_submitsAdmissible (S : SymmEncScheme M K M) (ρ : PMF Rnd)
 /-! ### Semantic security with all keys but one revealed -/
 
 /-- **The nested cipher with all keys but one revealed, as a public-key scheme.** For a private-key
-scheme `S` whose ciphertexts are messages and an index `d`, key generation draws `t` independent
-keys `ks` from `Gen` and publishes all of them but the `d`-th (`reveal ks d`, with `none` at
-`d`); encryption of `m` under a public key `pk` draws a fresh key `k ← Gen` and encrypts `m` with
-the nested cipher `nested S t` under the keys of `pk`, with `k` wherever `pk` has `none`;
-decryption always fails. In its semantic-security experiments the adversary receives all keys
-but the `d`-th and one nested encryption under keys whose `d`-th entry it never sees, so
-`SemanticallySecure (revealedPKE S t d)` is semantic security of the nested cipher against an
-adversary that knows all keys but the `d`-th.
+scheme `S` whose ciphertexts are messages and an index `d`, the public key is the vector of all
+keys but the `d`-th, and there is no secret key: key generation draws `t` independent keys `ks`
+from `Gen` and publishes `reveal ks d`, which has `none` at `d`. Encryption of `m` under a public
+key `pk` draws a fresh key `k ← Gen` and encrypts `m` with the nested cipher `nested S t` under
+the keys of `pk`, with `k` wherever `pk` has `none`; decryption always fails.
 
 Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6 (2023),
 §2.4; O. Goldreich, *Foundations of Cryptography, Vol. II: Basic Applications*, Cambridge
@@ -695,7 +689,8 @@ coin value in the support (`SubmitsAdmissible`).
 3. For the equal-length rule `len m₀ = len m₁` of a length function `len` on a nonempty message
    type, under the hypotheses of 2 the nested cipher with all keys but the `d`-th revealed
    (`revealedPKE S t d`) is semantically secure with error `ε` (`SemanticallySecure`, for every
-   coin distribution, information type and target type), for every `t` and `d`.
+   coin distribution, information type and target type with decidable equality), for every `t`
+   and `d`.
 4. A scheme all of whose ciphertexts of a message `m` under a key in the support of `Gen` have
    length `ℓ (len m)` preserves the equal-length rule.
 5. Admissibility preservation cannot be dropped. The cipher `swapPad` on `Bool × Bool`, which maps
