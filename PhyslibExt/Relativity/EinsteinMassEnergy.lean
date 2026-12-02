@@ -21,7 +21,8 @@ The two-frame energy argument and its rigorous small-speed mass-loss inference.
 Einstein's September 1905 note considers equal, opposite light pulses emitted by a body
 that remains at rest. Their transformed energies sum to `L * LorentzGroup.γ (v / c)`.
 Energy conservation in both frames and a common additive energy offset imply the kinetic
-energy loss. Rationalization proves its quadratic coefficient at zero speed.
+energy loss. Rationalization proves its quadratic coefficient at zero speed. Physical use
+requires `c > 0` and `|v| < c`.
 
 The Newtonian limits `Kᵢ(v) / v² → mᵢ / 2` are explicit physical hypotheses, as are
 energy conservation and the identification of frame-energy differences with kinetic energy
@@ -48,7 +49,8 @@ It does not cover the modern three-dimensional energy-momentum formulas or highe
 * A. Einstein, *Ist die Trägheit eines Körpers von seinem Energieinhalt abhängig?*,
   Annalen der Physik 18 (1905), 639–641, DOI: 10.1002/andp.19053231314.
   English translation: [Does the Inertia of a Body Depend upon its Energy-Content?]
-  (https://www.fourmilab.ch/etexts/einstein/E_mc2/www/), equations 1–6 and the italic conclusion.
+  (https://www.fourmilab.ch/etexts/einstein/E_mc2/www/), the energy balances, kinetic-energy
+  loss, small-speed approximation and italicized mass-loss conclusion.
 -/
 
 public section
@@ -59,25 +61,41 @@ namespace EinsteinMassEnergy
 
 /-! ## A. Equal opposite pulses and conservation -/
 
-/-- The opposite cosine terms in two transformed equal pulses cancel (equation 2).
-This algebraic identity also holds for the totalized expression outside the physical domain;
-its radiation interpretation uses `c > 0` and `|v| < c`. -/
+/-- For two opposite pulses, each with rest-frame energy `L / 2`, let `φ` be the emission
+angle of one pulse to the relative-motion axis, with signed observer speed `v` along that axis.
+Their transformed energies are
+`Pminus = (L / 2) * LorentzGroup.γ (v / c) * (1 - v * Real.cos φ / c)` and
+`Pplus = (L / 2) * LorentzGroup.γ (v / c) * (1 + v * Real.cos φ / c)`.
+Then `Pminus + Pplus = L * LorentzGroup.γ (v / c)` because the opposite cosine terms cancel,
+as in the source's balance of the two transformed pulse energies.
+
+The real identity holds for all inputs. For `c > 0` and `|v| ≥ c`, the totalized factor
+`LorentzGroup.γ (v / c)` is `0`; at `c = 0`, Lean's `v / c = 0` gives factor `1`.
+These are arithmetic values outside the physical domain. Radiation interpretation requires
+`c > 0` and `|v| < c`. -/
 lemma opposite_pulses_sum (L v c φ : ℝ) :
     L / 2 * LorentzGroup.γ (v / c) * (1 - v * Real.cos φ / c) +
       L / 2 * LorentzGroup.γ (v / c) * (1 + v * Real.cos φ / c) =
         L * LorentzGroup.γ (v / c) := by
   ring
 
-/-- Subtracting the rest-frame and moving-frame conservation laws gives equation 3. -/
+/-- Given the rest-frame balance `E₀ = E₁ + L` and moving-frame balance `H₀ = H₁ + L * g`,
+subtracting them gives `(H₀ - E₀) - (H₁ - E₁) = L * (g - 1)`, as in the source's
+subtracted energy balances. This algebraic identity allows any real multiplier `g`. -/
 lemma frame_energy_difference (E₀ E₁ H₀ H₁ L g : ℝ)
     (hE : E₀ = E₁ + L) (hH : H₀ = H₁ + L * g) :
     (H₀ - E₀) - (H₁ - E₁) = L * (g - 1) := by
   rw [hE, hH]
   ring
 
-/-- The common additive offset before and after emission cancels, giving equation 5.
-Conservation and the interpretation of `H - E` are physical hypotheses. The real-valued
-identity is algebraic; its physical interpretation requires `c > 0` and `|v| < c`. -/
+/-- The source's kinetic-energy loss: `K₀ - K₁ = L * (LorentzGroup.γ (v / c) - 1)` follows
+from `E₀ = E₁ + L`, `H₀ = H₁ + L * LorentzGroup.γ (v / c)`, and the identifications
+`H₀ - E₀ = K₀ + C` and `H₁ - E₁ = K₁ + C` with the same additive offset `C`.
+Conservation and these identifications are physical hypotheses; their subtraction is algebraic.
+
+For `c > 0` and `|v| ≥ c`, the totalized factor `LorentzGroup.γ (v / c)` is `0`;
+at `c = 0`, Lean's `v / c = 0` gives factor `1`. These arithmetic cases have no radiation
+interpretation. Physical use requires `c > 0` and `|v| < c`. -/
 theorem kinetic_energy_loss (E₀ E₁ H₀ H₁ K₀ K₁ C L v c : ℝ)
     (hE : E₀ = E₁ + L) (hH : H₀ = H₁ + L * LorentzGroup.γ (v / c))
     (hK₀ : H₀ - E₀ = K₀ + C) (hK₁ : H₁ - E₁ = K₁ + C) :
@@ -86,8 +104,18 @@ theorem kinetic_energy_loss (E₀ E₁ H₀ H₁ K₀ K₁ C L v c : ℝ)
   rw [hK₀, hK₁] at h
   linarith
 
-/-- Equation 5 starting from the two individual transformed pulse energies in equation 2.
-This real-valued identity is algebraic; its physical interpretation requires
+/-- Let `φ` be the emission angle of one of two opposite pulses to the relative-motion
+axis, with signed observer speed `v` along that axis and rest-frame energy `L / 2` per pulse.
+The source's transformed energies are
+`Pminus = (L / 2) * LorentzGroup.γ (v / c) * (1 - v * Real.cos φ / c)` and
+`Pplus = (L / 2) * LorentzGroup.γ (v / c) * (1 + v * Real.cos φ / c)`.
+Rest-frame conservation `E₀ = E₁ + L`, moving-frame conservation
+`H₀ = H₁ + (Pminus + Pplus)`, and the shared identifications `H₀ - E₀ = K₀ + C` and
+`H₁ - E₁ = K₁ + C` imply `K₀ - K₁ = L * (LorentzGroup.γ (v / c) - 1)`.
+
+This real identity is algebraic. For `c > 0` and `|v| ≥ c`, the totalized factor
+`LorentzGroup.γ (v / c)` is `0`; at `c = 0`, Lean's `v / c = 0` gives factor `1`.
+These arithmetic cases have no radiation interpretation. Physical use requires
 `c > 0` and `|v| < c`. -/
 lemma kinetic_energy_loss_of_pulses (E₀ E₁ H₀ H₁ K₀ K₁ C L v c φ : ℝ)
     (hE : E₀ = E₁ + L)
@@ -100,8 +128,11 @@ lemma kinetic_energy_loss_of_pulses (E₀ E₁ H₀ H₁ K₀ K₁ C L v c φ : 
 
 /-! ## B. The quadratic coefficient -/
 
-/-- Rationalizing the quadratic quotient removes its apparent singularity at zero.
-Only nonzero subluminal speeds are used in this identity. -/
+/-- For `c > 0`, `v ≠ 0` and `|v| < c`, rationalization gives
+`(LorentzGroup.γ (v / c) - 1) / v ^ 2` equal to
+`1 / (c ^ 2 * Real.sqrt (1 - (v / c) ^ 2) * (1 + Real.sqrt (1 - (v / c) ^ 2)))`.
+The right-hand expression extends continuously to zero speed. The identity itself excludes
+`v = 0`, where the totalized left-hand quotient is `0` instead of `1 / (2 * c ^ 2)`. -/
 lemma lorentz_quotient_eq (c v : ℝ) (hc : 0 < c) (hv : v ≠ 0) (hvc : |v| < c) :
     (LorentzGroup.γ (v / c) - 1) / v ^ 2 =
       1 / (c ^ 2 * Real.sqrt (1 - (v / c) ^ 2) *
@@ -122,8 +153,10 @@ lemma lorentz_quotient_eq (c v : ℝ) (hc : 0 < c) (hv : v ≠ 0) (hvc : |v| < c
   field_simp at hsq
   nlinarith
 
-/-- The rigorous quadratic coefficient used in equation 6. The limit is two-sided and
-punctured at zero; it agrees with the source's subluminal expression in a neighborhood of zero. -/
+/-- For `c > 0`, `(LorentzGroup.γ (v / c) - 1) / v ^ 2 → 1 / (2 * c ^ 2)` as `v → 0`
+with `v ≠ 0`. This two-sided, punctured limit agrees with the source's subluminal expression
+near zero. It is the quadratic coefficient behind the small-speed approximation immediately
+before the source's italicized mass-loss conclusion. -/
 lemma lorentz_quadratic_limit (c : ℝ) (hc : 0 < c) :
     Tendsto (fun v : ℝ => (LorentzGroup.γ (v / c) - 1) / v ^ 2)
       (𝓝[≠] 0) (𝓝 (1 / (2 * c ^ 2))) := by
@@ -151,9 +184,13 @@ lemma lorentz_quadratic_limit (c : ℝ) (hc : 0 < c) :
 
 /-! ## C. Mass loss from Newtonian kinetic-energy limits -/
 
-/-- Einstein's mass-loss inference from equation 5 and the two Newtonian quadratic limits.
-The limits identifying each state's inertial mass are physical hypotheses, not definitions.
-The kinetic-energy identity need only hold at sufficiently small nonzero speeds. -/
+/-- For `c > 0`, the kinetic-energy identity
+`K₀(v) - K₁(v) = L * (LorentzGroup.γ (v / c) - 1)` at sufficiently small nonzero speeds
+and the Newtonian limits `Kᵢ(v) / v² → mᵢ / 2` for both `i = 0, 1` imply
+`m₀ - m₁ = L / c ^ 2`. Both limits are two-sided and punctured as `v → 0` with `v ≠ 0`.
+The Newtonian identifications of inertial mass are physical hypotheses, not definitions.
+This formalizes the source's italicized radiation mass-loss conclusion from its
+kinetic-energy loss and final small-speed approximation. -/
 theorem mass_loss (c L m₀ m₁ : ℝ) (K₀ K₁ : ℝ → ℝ) (hc : 0 < c)
     (hK : ∀ᶠ v : ℝ in 𝓝[≠] 0,
       K₀ v - K₁ v = L * (LorentzGroup.γ (v / c) - 1))
@@ -175,10 +212,21 @@ theorem mass_loss (c L m₀ m₁ : ℝ) (K₀ K₁ : ℝ → ℝ) (hc : 0 < c)
     _ = 2 * (L * (1 / (2 * c ^ 2))) := by rw [h]
     _ = L / c ^ 2 := by ring
 
-/-- The central September 1905 argument: equal opposite light pulses, conservation in
-both frames, the same offset before/after, and Newtonian kinetic-energy limits imply
-`m₀ - m₁ = L / c²`. The plane-wave transformation is supplied by `hH`.
-All moving-frame hypotheses are restricted to subluminal speeds, of either sign. -/
+/-- With `c : SpeedOfLight` (so `c > 0`), let `φ` be the emission angle of one of two
+opposite pulses to the relative-motion axis, and let `v` be signed observer speed along it.
+Each pulse has rest-frame energy `L / 2`. Their transformed energies are
+`Pminus(v) = (L / 2) * LorentzGroup.γ (v / c) * (1 - v * Real.cos φ / c)` and
+`Pplus(v) = (L / 2) * LorentzGroup.γ (v / c) * (1 + v * Real.cos φ / c)`.
+Assume rest-frame conservation `E₀ = E₁ + L` and, for every subluminal `|v| < c`,
+moving-frame conservation `H₀(v) = H₁(v) + (Pminus(v) + Pplus(v))` and the identifications
+`Hᵢ(v) - Eᵢ = Kᵢ(v) + C(v)` with the same offset before and after emission.
+These moving-frame hypotheses apply to observer speeds of either sign.
+
+Together with the Newtonian limits `Kᵢ(v) / v² → mᵢ / 2` for `i = 0, 1`, these hypotheses
+imply `m₀ - m₁ = L / c²`. Both limits are two-sided and punctured at zero; they are physical
+hypotheses, not definitions of energy or mass. The pulse-energy formulas are physical input
+from the plane-wave transformation. This is the source's radiation argument ending in
+its italicized mass-loss conclusion. -/
 theorem mass_loss_of_conservation (c : SpeedOfLight) (L φ E₀ E₁ m₀ m₁ : ℝ)
     (H₀ H₁ K₀ K₁ C : ℝ → ℝ) (hE : E₀ = E₁ + L)
     (hH : ∀ v : ℝ, |v| < c →
