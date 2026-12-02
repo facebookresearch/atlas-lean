@@ -79,35 +79,18 @@ The run may be empty. Runs can be truncated, so the language is prefix-closed ev
 partial or nondeterministic transition relations. -/
 def SequentialObjectSpec.ofMachine (machine : LTS State (Op × Arg × Ret)) (initial : State) :
     SequentialObjectSpec Op Arg Ret where
-  legal xs := ∃ t, machine.MTr initial xs t
+  legal xs := xs ∈ machine.traces initial
   prefix_closed := by
-    rintro xs _ ⟨suffix, rfl⟩ ⟨t, hrun⟩
-    obtain ⟨s, hpre, _⟩ := hrun.split
-    exact ⟨s, hpre⟩
+    rintro xs _ ⟨suffix, rfl⟩ h
+    obtain ⟨_, hrun⟩ := (LTS.mem_traces_iff (xs ++ suffix)).1 h
+    obtain ⟨_, hpre, _⟩ := hrun.split
+    exact LTS.traces_in hpre
 
-/-- **Empty machine history.** The empty list is legal from any initial state of a labelled
-machine, with no transition required. -/
-theorem SequentialObjectSpec.ofMachine_legal_nil (machine : LTS State (Op × Arg × Ret))
-    (initial : State) : (ofMachine machine initial).legal [] :=
-  ⟨initial, .refl⟩
-
-/-- **Nonempty machine history.** A list beginning with `label` is legal from `s` exactly when
-some `label` transition from `s` reaches a state from which the remaining list is legal. -/
-theorem SequentialObjectSpec.ofMachine_legal_cons_iff (machine : LTS State (Op × Arg × Ret))
-    (s : State) (label : Op × Arg × Ret) (xs : List (Op × Arg × Ret)) :
-    (ofMachine machine s).legal (label :: xs) ↔
-      ∃ t, machine.Tr s label t ∧ (ofMachine machine t).legal xs := by
-  constructor
-  · rintro ⟨u, h⟩
-    obtain ⟨t, ht, hu⟩ := LTS.MTr.cons_iff.mp h
-    exact ⟨t, ht, u, hu⟩
-  · rintro ⟨t, ht, u, hu⟩
-    exact ⟨u, .stepL ht hu⟩
-
-/-- **Object-wise numeric specification.** A family of natural-number-coded single-object
-specifications gives a `SeqSpec` by using the indicated object's legal language. -/
-def SequentialObjectSpec.toSeqSpec (specs : ℕ → SequentialObjectSpec ℕ ℕ ℕ) : SeqSpec :=
-  fun o => (specs o).legal
+/-- **Legality in the trace language.** The legal sequences of a machine specification are
+exactly the finite traces of the underlying labelled transition system from its initial state. -/
+theorem SequentialObjectSpec.ofMachine_legal_iff_mem_traces
+    (machine : LTS State (Op × Arg × Ret)) (initial : State) (xs : List (Op × Arg × Ret)) :
+    (ofMachine machine initial).legal xs ↔ xs ∈ machine.traces initial := Iff.rfl
 
 /-- **Export an adjacent invocation and response.** At adjacent positions `i` and `i+1` of a
 finite event history, an invocation and a response with the same process and object give a
@@ -157,8 +140,9 @@ theorem SequentialObjectSpec.completeHistory_legal_iff
       (fun r => [r.lo, r.hi]) = List.range H.length)
     (hobj : ∀ r ∈ ops.map (fun a => a.toOpRec encodeArgs encodeResult), r.obj = o) :
     let records := ops.map fun a => a.toOpRec encodeArgs encodeResult
+    let spec : SeqSpec := fun j => (specs j).legal
     WellFormed records ∧ RespectsRT records ∧
-      (toSeqSpec specs o ((proj records o).map fun r => (r.op, r.arg, r.ret)) ↔
+      (spec o ((proj records o).map fun r => (r.op, r.arg, r.ret)) ↔
         (specs o).legal (records.map fun r => (r.op, r.arg, r.ret))) := by
   dsimp only
   refine ⟨by rw [WellFormed, eventPositions, hcover]; exact List.nodup_range, ?_, ?_⟩
@@ -176,6 +160,5 @@ theorem SequentialObjectSpec.completeHistory_legal_iff
       intro r hr
       simp [hobj r hr]
     rw [hf]
-    rfl
 
 end Cslib.Distributed.Linearizability
