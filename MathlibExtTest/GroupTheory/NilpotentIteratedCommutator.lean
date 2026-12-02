@@ -13,7 +13,7 @@ import Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 /-! Boundary cases and the order of nesting of iterated commutators. -/
 
-open Subgroup DihedralGroup
+open MathlibExt.GroupTheory Subgroup DihedralGroup
 open scoped commutatorElement
 
 -- The empty list returns the initial element, which need not be the identity.

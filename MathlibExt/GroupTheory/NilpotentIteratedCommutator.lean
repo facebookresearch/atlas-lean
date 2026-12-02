@@ -25,8 +25,9 @@ argument and folds the commutator over the remaining `m` arguments.
 
 public section
 
-namespace Subgroup
+namespace MathlibExt.GroupTheory
 
+open Subgroup
 open scoped commutatorElement
 
 /-- **Nilpotency class at most `m` through iterated commutators.** For any group `G` and
@@ -65,4 +66,4 @@ theorem upperCentralSeries_eq_top_iff_left_normed_commutator_eq_one {G : Type*} 
     · intro h y
       exact (ih ⁅x, y⁆).mpr fun l hl ↦ h (y :: l) (congrArg Nat.succ hl)
 
-end Subgroup
+end MathlibExt.GroupTheory
