@@ -8,6 +8,7 @@ Conformal and univalent maps: Riemann mapping, Koebe and Bloch theorems, Schwarz
 - [Holomorphic maps from the disc into a strip](holomorphic-maps-from-the-disc-into-a-strip/README.md)
 - [Holomorphic motions](holomorphic-motions/README.md)
 - [Holomorphic self-maps of the upper half-plane](holomorphic-self-maps-of-the-upper-half-plane/README.md)
+- [Injective holomorphic maps](injective-holomorphic-maps/README.md)
 - [Koebe quarter theorem](koebe-quarter-theorem/README.md)
 - [Loewner equation](loewner-equation/README.md)
 - [Preimages of regular curves under conformal maps](preimages-of-regular-curves-under-conformal-maps/README.md)
@@ -26,4 +27,4 @@ Conformal and univalent maps: Riemann mapping, Koebe and Bloch theorems, Schwarz
 
 - [Circle-domain uniformization](circle-domain-uniformization.md)
 - [Circle-domain rigidity from a removable source boundary](removable-circle-domain-rigidity.md)
-- [Integral means and integrability of univalent functions](integral-means-and-integrability/README.md)
+- [Integral means and integrability](integral-means-and-integrability/README.md)

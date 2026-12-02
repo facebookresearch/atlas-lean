@@ -107,15 +107,16 @@ public theorem quickSort_expectedTime_le_harmonic (xs : List α) (hxs : xs.Nodup
       simp only [nsmul_eq_mul]
       ring
 
-/-- An explicit logarithmic bound for the expected comparison count. At `n = 0` the
-bound is zero; the logarithm's totalized value is multiplied by zero. -/
+/-- An explicit logarithmic bound for the expected comparison count, for duplicate-free inputs.
+At `n = 0` the bound is zero; the logarithm's totalized value is multiplied by zero. -/
 public theorem quickSort_expectedTime_le_log (xs : List α) (hxs : xs.Nodup) :
     (expectedTime quickSort (uniformPermutation xs)).toReal ≤
       2 * xs.length * (1 + Real.log xs.length) := by
   exact (quickSort_expectedTime_le_harmonic xs hxs).trans
     (mul_le_mul_of_nonneg_left (harmonic_le_one_add_log _) (by positivity))
 
-/-- A pure `n log n` comparison bound for inputs of length at least two. -/
+/-- A pure `n log n` bound on the expected comparison count, for duplicate-free inputs of length at
+least two. -/
 public theorem quickSort_expectedTime_le_mul_log (xs : List α) (hxs : xs.Nodup)
     (hn : 2 ≤ xs.length) :
     (expectedTime quickSort (uniformPermutation xs)).toReal ≤
@@ -168,7 +169,8 @@ public theorem quickSort_expectedTime_randomlyPermute_le_harmonic {n : ℕ}
   rw [randomlyPermuteDistribution_map_toList]
   simpa only [Vector.length_toList] using quickSort_expectedTime_le_harmonic xs.toList hxs
 
-/-- The logarithmic comparison bound after ideal Fisher–Yates, including empty input. -/
+/-- The logarithmic comparison bound after ideal Fisher–Yates of a duplicate-free vector,
+including empty input. -/
 public theorem quickSort_expectedTime_randomlyPermute_le_log {n : ℕ}
     (xs : Vector α n) (hxs : xs.toList.Nodup) :
     (expectedTime quickSort
