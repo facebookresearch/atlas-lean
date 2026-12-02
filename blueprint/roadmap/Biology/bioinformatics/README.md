@@ -15,6 +15,7 @@ Algorithms and statistical models on biological sequences and data: sequence ali
 - [IBD sharing HMM with linkage disequilibrium](ibd-sharing-hmm-with-linkage-disequilibrium/README.md)
 - [LD-based haplotype blocks](ld-based-haplotype-blocks/README.md)
 - [Read-based single-individual haplotyping](read-based-single-individual-haplotyping/README.md)
+- [Taxonomic classifier evaluation](taxonomic-classifier-evaluation/README.md)
 - [Statistical models of genomic data](statistical-models-of-genomic-data/README.md)
 - [Sequence design and binding prediction](sequence-design-and-binding-prediction/README.md)
 - [Sequencing and genome assembly](sequencing-and-genome-assembly/README.md)
@@ -23,6 +24,7 @@ Algorithms and statistical models on biological sequences and data: sequence ali
 - [Variant edges in bidirected pangenome graphs](variant-edges-in-bidirected-pangenome-graphs/README.md)
 - [Topological models of protein knot folding](topological-models-of-protein-knot-folding/README.md)
 - [Atom-level branching metabolic pathways](atom-level-branching-metabolic-pathways/README.md)
+- [Compatible DMC histories](compatible-dmc-histories/README.md)
 - [Shortest-path counting in probabilistic networks](shortest-path-counting-in-probabilistic-networks/README.md)
 
 - [Abelian complexity of DNA sequences](abelian-complexity-of-dna-sequences/README.md)
