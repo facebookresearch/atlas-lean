@@ -55,6 +55,13 @@ instance locallyOfFinitePresentation_fiberToSpecResidueField {X Y : Scheme.{u}} 
     LocallyOfFinitePresentation (f.fiberToSpecResidueField y) :=
   inferInstanceAs (LocallyOfFinitePresentation (pullback.snd _ _))
 
+-- The morphism of affine schemes of a ring map of finite presentation is locally of finite
+-- presentation.
+instance locallyOfFinitePresentation_specMap (A B : Type u) [CommRing A] [CommRing B]
+    [Algebra A B] [Algebra.FinitePresentation A B] :
+    LocallyOfFinitePresentation (Spec.map (CommRingCat.ofHom (algebraMap A B))) :=
+  HasRingHomProperty.Spec_iff.mpr (RingHom.finitePresentation_algebraMap.mpr inferInstance)
+
 section Pullback
 
 variable {P X Y Z : Scheme.{u}} {fst : P ⟶ X} {snd : P ⟶ Y} {f : X ⟶ Z} {g : Y ⟶ Z}
