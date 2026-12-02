@@ -209,12 +209,14 @@ theorem activationFreeEnergy_inverted {k d_D d_A D₁ D₂ : ℝ} (hk : 0 < k) (
   exact (sq_lt_sq₀ (sub_nonneg.mpr hi) (sub_nonneg.mpr (hi.trans h₁₂.le))).2
     (sub_lt_sub_right h₁₂ _)
 
-/-- As a function of driving force `D = -ΔG`, the barrier strictly decreases on `D ≤ λ`. -/
+/-- If `0 < k` and `d_D ≠ d_A`, the barrier strictly decreases with driving force `D = -ΔG`
+on `D ≤ λ`. -/
 theorem activationFreeEnergy_strictAntiOn {k d_D d_A : ℝ} (hk : 0 < k) (hd : d_D ≠ d_A) :
     StrictAntiOn (fun D ↦ activationFreeEnergy k d_D d_A (-D)) (Set.Iic (reorgEnergy k d_D d_A)) :=
   fun _ _ _ h₂ h₁₂ ↦ activationFreeEnergy_normal hk hd h₁₂ h₂
 
-/-- As a function of driving force `D = -ΔG`, the barrier strictly increases on `λ ≤ D`. -/
+/-- If `0 < k` and `d_D ≠ d_A`, the barrier strictly increases with driving force `D = -ΔG`
+on `λ ≤ D`. -/
 theorem activationFreeEnergy_strictMonoOn {k d_D d_A : ℝ} (hk : 0 < k) (hd : d_D ≠ d_A) :
     StrictMonoOn (fun D ↦ activationFreeEnergy k d_D d_A (-D)) (Set.Ici (reorgEnergy k d_D d_A)) :=
   fun _ h₁ _ _ h₁₂ ↦ activationFreeEnergy_inverted hk hd h₁ h₁₂
