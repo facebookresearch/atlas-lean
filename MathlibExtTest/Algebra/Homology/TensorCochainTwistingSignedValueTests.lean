@@ -10,6 +10,7 @@ module
 import MathlibExt.RingTheory.DifferentialGraded.TwistingCochain
 import Mathlib.Algebra.Category.ModuleCat.Colimits
 import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
+import Mathlib.CategoryTheory.Monoidal.Closed.Braided
 import Mathlib.Tactic.NormNum
 meta import Lean.Elab.Tactic.Omega
 
@@ -131,14 +132,20 @@ private lemma first_ι :
   rw [HomComplex.Cochain.tensorRightId_v, HomComplex.Cochain.tensor_v,
     HomologicalComplex.ι_mapBifunctorDesc]
   simp only [step, HomComplex.Cochain.mk_v, HomComplex.Cochain.mk,
-    HomComplex.Cochain.v, HomComplex.Cochain.ofHom_v,
-    HomologicalComplex.id_f, zero_mul, mul_zero, Int.negOnePow_zero, one_smul, zero_add]
+    HomComplex.Cochain.v, zero_mul, mul_zero, Int.negOnePow_zero, one_smul]
+  change (scale 2 ⊗ₘ (HomComplex.Cochain.ofHom (𝟙 K)).v 0 0 rfl) ≫ i₁₀ =
+    (scale 2 ⊗ₘ 𝟙 V) ≫ i₁₀
+  have hId : (HomComplex.Cochain.ofHom (𝟙 K)).v 0 0 rfl = 𝟙 V :=
+    HomComplex.Cochain.ofHom_v (𝟙 K) 0
+  rw [hId]
 
 private lemma second_ι :
     i₁₀ ≫ second.v 1 2 rfl = -((𝟙 V ⊗ₘ scale 3) ≫ i₁₁) := by
+  have h := tensor_step_ι 1 3 0 1 1 0 1 2 rfl rfl
+  change i₁₀ ≫ second.v 1 2 rfl =
+    (1 : ℤ).negOnePow • ((scale 1 ⊗ₘ scale 3) ≫ i₁₁) at h
   simpa only [one_mul, Int.negOnePow_one, Units.smul_def, Units.val_neg,
-    Units.val_one, neg_one_smul, add_zero, zero_add, scale, one_smul] using
-    tensor_step_ι 1 3 0 1 1 0 1 2 rfl rfl
+    Units.val_one, neg_one_smul, scale, one_smul] using h
 
 private lemma successive_ι :
     i₀₀ ≫ successive.v 0 2 rfl = -((scale 2 ⊗ₘ scale 3) ≫ i₁₁) := by
@@ -156,11 +163,19 @@ private lemma direct_ι :
     i₀₀ ≫ direct.v 0 2 rfl = (scale 2 ⊗ₘ scale 3) ≫ i₁₁ := by
   dsimp only [direct]
   rw [step_comp_one, homId_comp_step]
-  simpa only [zero_mul, mul_zero, Int.negOnePow_zero, one_smul, zero_add] using
-    tensor_step_ι 2 3 1 1 0 0 0 2 rfl rfl
+  change i₀₀ ≫ (HomComplex.Cochain.tensor (step 2 1) (step 3 1)).v 0 2 rfl =
+    (scale 2 ⊗ₘ scale 3) ≫ i₁₁
+  have h := tensor_step_ι 2 3 1 1 0 0 0 2 rfl rfl
+  change i₀₀ ≫ (HomComplex.Cochain.tensor (step 2 1) (step 3 1)).v 0 2 rfl =
+    (0 : ℤ).negOnePow • ((scale 2 ⊗ₘ scale 3) ≫ i₁₁) at h
+  simpa only [Int.negOnePow_zero, one_smul] using h
 
 private def multiply : V ⊗ V ⟶ V :=
   ModuleCat.ofHom (TensorProduct.lid ℤ ℤ).toLinearMap
+
+private lemma multiply_tmul (a b : ℤ) : multiply.hom (a ⊗ₜ[ℤ] b) = a * b := by
+  change (TensorProduct.lid ℤ ℤ) (a ⊗ₜ[ℤ] b) = a * b
+  exact TensorProduct.lid_tmul b a
 
 private def detector : T.X 2 ⟶ V :=
   HomologicalComplex.mapBifunctorDesc (K₁ := K) (K₂ := K)
@@ -168,13 +183,13 @@ private def detector : T.X 2 ⟶ V :=
     (fun i j _ => if i = 1 ∧ j = 1 then multiply else 0)
 
 private lemma detector_ι : i₁₁ ≫ detector = multiply := by
-  simp only [detector, HomologicalComplex.ι_mapBifunctorDesc, if_pos ⟨rfl, rfl⟩]
+  simp [detector, HomologicalComplex.ι_mapBifunctorDesc]
 
 private lemma tensor_value (a b : ℤ) :
     ((scale a ⊗ₘ scale b) ≫ multiply).hom ((1 : ℤ) ⊗ₜ[ℤ] (1 : ℤ)) = a * b := by
   change multiply.hom ((scale a ⊗ₘ scale b) ((1 : ℤ) ⊗ₜ[ℤ] (1 : ℤ))) = a * b
   rw [ModuleCat.MonoidalCategory.tensorHom_tmul]
-  simp [scale, multiply, TensorProduct.lid_tmul]
+  simp [scale, multiply_tmul]
 
 private def input : T.X 0 := i₀₀.hom ((1 : ℤ) ⊗ₜ[ℤ] (1 : ℤ))
 private def oddInput : T.X 1 := i₁₀.hom ((2 : ℤ) ⊗ₜ[ℤ] (1 : ℤ))
@@ -211,14 +226,15 @@ private lemma odd_value : oddProbe = -6 := by
   change oddProbe = -multiply.hom ((𝟙 V ⊗ₘ scale 3) ((2 : ℤ) ⊗ₜ[ℤ] (1 : ℤ))) at hv
   exact hv.trans (by
     rw [ModuleCat.MonoidalCategory.tensorHom_tmul]
-    norm_num [scale, multiply, TensorProduct.lid_tmul])
+    norm_num [scale, multiply_tmul])
 
 example : probe successive = -6 ∧ probe direct = 6 := ⟨successive_value, direct_value⟩
 
 example : successive = (-1 : ℤˣ) • direct := by
   have h := HomComplex.Cochain.tensor_comp_tensor (step 2 1) (step 1 0)
     (HomComplex.Cochain.ofHom (𝟙 K)) (step 3 1)
-  simpa only [HomComplex.Cochain.tensorRightId_one, one_mul, Int.negOnePow_one] using h
+  change successive = (1 : ℤ).negOnePow • direct at h
+  simpa only [Int.negOnePow_one] using h
 
 example : successive ≠ direct := by
   intro h

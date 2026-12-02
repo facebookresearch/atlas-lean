@@ -92,13 +92,15 @@ private lemma tensor_step_ι (m n i j r s : ℤ) (hij : i + j = r)
     Linear.units_smul_comp, Category.id_comp]
 
 private lemma first_ι : i₀₀ ≫ first.v 0 1 rfl = i₁₀ := by
-  simpa only [zero_mul, mul_zero, Int.negOnePow_zero, one_smul, zero_add] using
-    tensor_step_ι 1 0 0 0 0 1 rfl rfl
+  have h := tensor_step_ι 1 0 0 0 0 1 rfl rfl
+  change i₀₀ ≫ first.v 0 1 rfl = (0 : ℤ).negOnePow • i₁₀ at h
+  simpa only [Int.negOnePow_zero, one_smul] using h
 
 private lemma second_ι : i₁₀ ≫ second.v 1 2 rfl = -i₁₁ := by
-  simpa only [one_mul, Int.negOnePow_one, Units.smul_def, Units.val_neg,
-    Units.val_one, neg_one_smul, add_zero, zero_add] using
-    tensor_step_ι 0 1 1 0 1 2 rfl rfl
+  have h := tensor_step_ι 0 1 1 0 1 2 rfl rfl
+  change i₁₀ ≫ second.v 1 2 rfl = (1 : ℤ).negOnePow • i₁₁ at h
+  simpa only [Int.negOnePow_one, Units.smul_def, Units.val_neg,
+    Units.val_one, neg_one_smul] using h
 
 private lemma successive_ι : i₀₀ ≫ successive.v 0 2 rfl = -i₁₁ := by
   rw [HomComplex.Cochain.comp_v first second rfl 0 1 2 rfl rfl,
@@ -107,11 +109,18 @@ private lemma successive_ι : i₀₀ ≫ successive.v 0 2 rfl = -i₁₁ := by
 private lemma direct_ι : i₀₀ ≫ direct.v 0 2 rfl = i₁₁ := by
   dsimp only [direct]
   rw [step_comp, step_comp]
-  simpa only [zero_mul, mul_zero, Int.negOnePow_zero, one_smul, zero_add] using
-    tensor_step_ι 1 1 0 0 0 2 rfl rfl
+  change i₀₀ ≫ (HomComplex.Cochain.tensor (step 1) (step 1)).v 0 2 rfl = i₁₁
+  have h := tensor_step_ι 1 1 0 0 0 2 rfl rfl
+  change i₀₀ ≫ (HomComplex.Cochain.tensor (step 1) (step 1)).v 0 2 rfl =
+    (0 : ℤ).negOnePow • i₁₁ at h
+  simpa only [Int.negOnePow_zero, one_smul] using h
 
 private def multiply : V ⊗ V ⟶ V :=
   ModuleCat.ofHom (TensorProduct.lid ℚ ℚ).toLinearMap
+
+private lemma multiply_tmul (a b : ℚ) : multiply.hom (a ⊗ₜ[ℚ] b) = a * b := by
+  change (TensorProduct.lid ℚ ℚ) (a ⊗ₜ[ℚ] b) = a * b
+  exact TensorProduct.lid_tmul b a
 
 private def detector : T.X 2 ⟶ V :=
   HomologicalComplex.mapBifunctorDesc (K₁ := K) (K₂ := K)
@@ -119,7 +128,7 @@ private def detector : T.X 2 ⟶ V :=
     (fun i j _ => if i = 1 ∧ j = 1 then multiply else 0)
 
 private lemma detector_ι : i₁₁ ≫ detector = multiply := by
-  simp only [detector, HomologicalComplex.ι_mapBifunctorDesc, if_pos ⟨rfl, rfl⟩]
+  simp [detector, HomologicalComplex.ι_mapBifunctorDesc]
 
 private def input : T.X 0 := i₀₀.hom ((1 : ℚ) ⊗ₜ[ℚ] (1 : ℚ))
 private def probe (f : HomComplex.Cochain T T 2) : ℚ :=
@@ -131,7 +140,7 @@ private lemma successive_value : probe successive = -1 := by
   have hv := ConcreteCategory.congr_hom h ((1 : ℚ) ⊗ₜ[ℚ] (1 : ℚ))
   simp only [ConcreteCategory.comp_apply, ModuleCat.hom_neg, LinearMap.neg_apply] at hv
   change probe successive = -multiply.hom ((1 : ℚ) ⊗ₜ[ℚ] (1 : ℚ)) at hv
-  exact hv.trans (by simp [multiply, TensorProduct.lid_tmul])
+  exact hv.trans (by rw [multiply_tmul]; norm_num)
 
 private lemma direct_value : probe direct = 1 := by
   have h : (i₀₀ ≫ direct.v 0 2 rfl) ≫ detector = multiply := by
@@ -139,7 +148,7 @@ private lemma direct_value : probe direct = 1 := by
   have hv := ConcreteCategory.congr_hom h ((1 : ℚ) ⊗ₜ[ℚ] (1 : ℚ))
   simp only [ConcreteCategory.comp_apply] at hv
   change probe direct = multiply.hom ((1 : ℚ) ⊗ₜ[ℚ] (1 : ℚ)) at hv
-  exact hv.trans (by simp [multiply, TensorProduct.lid_tmul])
+  exact hv.trans (by rw [multiply_tmul]; norm_num)
 
 example : probe successive = -1 ∧ probe direct = 1 := ⟨successive_value, direct_value⟩
 
