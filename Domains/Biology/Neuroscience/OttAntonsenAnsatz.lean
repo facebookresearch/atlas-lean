@@ -46,6 +46,7 @@ Compact continuation then gives forward existence.
   See §III, Eq. (6) (p. 037113-2), Eq. (9) and the complex-frequency correction in the
   same section (p. 037113-3), Eq. (8) for the density (p. 037113-3), and §IV.B,
   Eq. (13) for the driven rotating frame (p. 037113-4).
+* Mathlib’s `poissonKernel_eq_re_herglotzRieszKernel` gives the real-part formula.
 * `MathlibExt.Analysis.ODE.MaximalSolution` supplies `ode_maximal_solution_exit_compact`:
   Gerald Teschl, *Ordinary Differential Equations and Dynamical Systems*, Graduate Studies in
   Mathematics 140, American Mathematical Society, 2012, §2.4, Theorem 2.13, Lemma 2.14 and
@@ -77,6 +78,7 @@ end WantedExt.Biology.Neuroscience.OttAntonsenWanted
 namespace Domains.Biology.Neuroscience.OttAntonsenAnsatz
 
 open WantedExt.Biology.Neuroscience.OttAntonsenWanted
+open Domains.Biology.Neuroscience.OttAntonsenDensity (poissonDensity_eq_div_norm_sq)
 
 @[expose] public section
 
@@ -273,17 +275,6 @@ theorem exists_unique_ansatz_solution (K Λ Ω : ℝ) (r : ℝ → ℂ) (hr : Co
 theorem velocity_eq (ω Ω : ℝ) (F : ℂ) (θ : ℝ) :
     velocity ω Ω F θ = (ω - Ω) + (F * exp (-(θ * I))).im := rfl
 
-end
-
-end Domains.Biology.Neuroscience.OttAntonsenAnsatz
-
-namespace WantedExt.Biology.Neuroscience.OttAntonsenWanted
-
-open Domains.Biology.Neuroscience.OttAntonsenDensity (poissonDensity_eq_div_norm_sq)
-open Domains.Biology.Neuroscience.OttAntonsenAnsatz (ansatzField_eq_damping_add velocity_eq)
-
-@[expose] public section
-
 private theorem poissonDensity_eq_re_fraction (α : ℂ) (θ : ℝ) :
     poissonDensity α θ = ((1 + α * exp (θ * I)) / (1 - α * exp (θ * I))).re /
       (2 * Real.pi) := by
@@ -292,10 +283,10 @@ private theorem poissonDensity_eq_re_fraction (α : ℂ) (θ : ℝ) :
   let z := α * exp (θ * I)
   have hz : ‖z‖ = ‖α‖ := by simp [z, norm_exp_ofReal_mul_I]
   change (1 - ‖α‖ ^ 2) / ‖1 - z‖ ^ 2 = ((1 + z) / (1 - z)).re
-  rw [← hz, ← normSq_eq_norm_sq, ← normSq_eq_norm_sq, div_re]
-  simp only [add_re, add_im, sub_re, sub_im, one_re, one_im, zero_add,
-    normSq_apply, zero_sub]
-  ring
+  rw [← hz]
+  simpa only [poissonKernel_def, Function.comp_apply, herglotzRieszKernel_def, sub_zero,
+    norm_one, one_pow] using
+    congrFun (poissonKernel_eq_re_herglotzRieszKernel (c := 0) (w := z)) 1
 
 private theorem hasDerivAt_re_fraction {q : ℝ → ℂ} {q' : ℂ} {t : ℝ}
     (hq : HasDerivAt q q' t) (hne : 1 - q t ≠ 0) :
@@ -407,4 +398,4 @@ theorem continuity_poissonDensity (ω Ω : ℝ) (F α : ℝ → ℂ) (t θ : ℝ
 
 end
 
-end WantedExt.Biology.Neuroscience.OttAntonsenWanted
+end Domains.Biology.Neuroscience.OttAntonsenAnsatz
