@@ -48,7 +48,8 @@ noncomputable def jaccardDistEstimator (k : ℕ) (J : ℝ) : ℝ :=
   1 - (2 * J / (1 + J)) ^ (1 / (k : ℝ))
 
 /-- For a branch of length `d ≥ 0` in substitutions per site, the Jukes–Cantor mismatch
-probability is `3/4 · (1 - exp(-4d/3))` (§2.1.1). This scalar formula extends to all real `d`. -/
+probability is `3/4 · (1 - exp(-4d/3))` (§2.1.1). The formula extends to all real `d` and equals
+`JukesCantor.pDiff 1 d i` for every initial base `i` (`jukesCantorP_eq_pDiff`). -/
 noncomputable def jukesCantorP (d : ℝ) : ℝ := 3 / 4 * (1 - Real.exp (-(4 / 3) * d))
 
 open MathlibExt.Biology.Phylogenetics
@@ -57,6 +58,13 @@ open MathlibExt.Biology.Phylogenetics
 initial base `i`, even for the algebraic extension to negative branch lengths. -/
 theorem jukesCantorP_eq_pDiff (d : ℝ) (i : Fin 4) : jukesCantorP d = JukesCantor.pDiff 1 d i := by
   rw [JukesCantor.pDiff_eq, jukesCantorP, show -(4 / 3) * d = -4 * 1 * d / 3 by ring]
+
+/-- The unit-rate mismatch formula is strictly increasing in the branch length, even on its
+algebraic extension to all real lengths. -/
+theorem jukesCantorP_strictMono : StrictMono jukesCantorP := by
+  intro d₁ d₂ h
+  unfold jukesCantorP
+  exact mul_lt_mul_of_pos_left (sub_lt_sub_left (Real.exp_lt_exp.mpr (by linarith)) 1) (by norm_num)
 
 /-- The modeled fraction of length-`k` words shared across a branch of length `d ≥ 0`
 is the `k`th power of the per-site matching probability; it is `1` for `k = 0`. -/
@@ -166,8 +174,7 @@ private theorem match_pos (d : ℝ) : 0 < 1 - jukesCantorP d :=
 private theorem shared_anti (k : ℕ) : Antitone (sharedFraction k) := by
   intro d e h
   apply pow_le_pow_left₀ (match_pos _).le
-  rw [match_eq, match_eq]
-  linarith [Real.exp_le_exp.mpr (show -(4/3) * e ≤ -(4/3) * d by linarith)]
+  exact sub_le_sub_left (jukesCantorP_strictMono.monotone h) 1
 
 private theorem shared_zero (k : ℕ) : sharedFraction k 0 = 1 := by
   simp [sharedFraction, jukesCantorP]
@@ -251,10 +258,10 @@ theorem mixtureDist_known (k : ℕ) (d : ℝ) :
     mixtureDist k 0 d d = 1 - (2 / (3 - (1 - jukesCantorP d) ^ k)) ^ (1 / (k : ℝ)) := by
   simp [mixtureDist, show (d + d) / 2 = d by ring, sharedFraction, jukesCantorP]
 
-/-- Proposition 2: for `0 < k`, reference `A` has strictly smaller model distance than every
-competitor `R` at positive tree distances `d₁,d₂` from both constituents. The proof uses only
-`0 ≤ d₃ ≤ d₁+d₂` and `d₂ ≤ d₁+d₃` for the separation `d₃`. If every reference other than `A`
-is at positive distance from both constituents, `A` is the unique minimizer among all references. -/
+/-- Strict form of Proposition 2, for references at positive distance from both constituents.
+For `0 < k`, reference `A` has strictly smaller model distance than any such reference `R`.
+The proof uses only `0 ≤ d₃ ≤ d₁+d₂` and `d₂ ≤ d₁+d₃` for the separation `d₃`. If every other
+reference is at positive distance from both constituents, `A` is the unique minimizer. -/
 theorem known_strict_min {k : ℕ} (hk : 0 < k) {d₁ d₂ d₃ : ℝ} (h₁ : 0 < d₁) (h₂ : 0 < d₂)
     (h₃ : 0 ≤ d₃) (hs : d₃ ≤ d₁ + d₂) (ht : d₂ ≤ d₁ + d₃) :
     mixtureDist k 0 d₃ d₃ < mixtureDist k d₁ d₂ d₃ := by
@@ -515,41 +522,35 @@ private theorem curve_endpoint {k : ℕ} (hk : 2 ≤ k) :
     apply (div_le_iff₀ (by linarith)).mpr
     nlinarith [sq_nonneg s]
 
-private theorem mismatch_order {d e : ℝ} (h : jukesCantorP d ≤ jukesCantorP e) : d ≤ e := by
-  have he : Real.exp (-(4/3) * e) ≤ Real.exp (-(4/3) * d) := by unfold jukesCantorP at h; linarith
-  linarith [Real.exp_le_exp.mp he]
-
-/-- Proposition 1 (upper bound). Suppose `k > 0`, `d₁,d₃ ≥ 0`, `h(d₁) ≤ h(d₂)`,
+/-- Proposition 1 (upper bound). Suppose `k > 0`, `d₁,d₃ ≥ 0`, `d₁ ≤ d₂`,
 `d₂ ≤ d₁+d₃`, `d₃ ≤ d₁+d₂`, and `d₁+d₂+d₃ ≤ 2`. With `z` from equation (4), every nonnegative
 root `u` of `upperCurve k u = (1-z)^k` bounds the closer mismatch probability `h(d₁)` above.
 The remaining tree triangle and nonnegativity of `d₂` follow from the stated order. -/
-theorem closer_upper_bound {k : ℕ} (hk : 0 < k) {d e v u : ℝ} (hd : 0 ≤ d) (hv : 0 ≤ v)
-    (hde : jukesCantorP d ≤ jukesCantorP e) (he : e ≤ d + v) (hve : v ≤ d + e)
-    (hper : d + e + v ≤ 2) (hu : 0 ≤ u)
-    (hr : upperCurve k u = (1 - mixtureDist k d e v) ^ k) : jukesCantorP d ≤ u := by
-  have h := mismatch_order hde
-  have hp := mismatch_small (show d ≤ 1 by linarith)
-  have h₀ := mismatch_nonneg hd
+theorem closer_upper_bound {k : ℕ} (hk : 0 < k) {d₁ d₂ d₃ u : ℝ} (h₁ : 0 ≤ d₁) (h₃ : 0 ≤ d₃)
+    (h₁₂ : d₁ ≤ d₂) (ht₂ : d₂ ≤ d₁ + d₃) (ht₃ : d₃ ≤ d₁ + d₂)
+    (hper : d₁ + d₂ + d₃ ≤ 2) (hu : 0 ≤ u)
+    (hr : upperCurve k u = (1 - mixtureDist k d₁ d₂ d₃) ^ k) : jukesCantorP d₁ ≤ u := by
+  have hp := mismatch_small (show d₁ ≤ 1 by linarith)
+  have h₀ := mismatch_nonneg h₁
   by_contra! hn
   have h' := curve_strict hk (show u ∈ Set.Icc 0 (2/3) from ⟨hu, by linarith⟩)
-    (show jukesCantorP d ∈ Set.Icc 0 (2/3) from ⟨h₀, by linarith⟩) hn
-  linarith [model_le_curve hk hd hv h he hve hper]
+    (show jukesCantorP d₁ ∈ Set.Icc 0 (2/3) from ⟨h₀, by linarith⟩) hn
+  linarith [model_le_curve hk h₁ h₃ h₁₂ ht₂ ht₃ hper]
 
-/-- Under the hypotheses of the upper bound (positive `k`, nonnegative ordered tree distances
-`d ≤ e`, `v ≥ 0`, the two remaining triangle inequalities, perimeter at most two), its equation
-has a root at least `h(d)`. For `k ≥ 2` it can be chosen at most `2/3`; for `k = 1` at most `2`.
+/-- Under the hypotheses of `closer_upper_bound`, the upper-bound equation has a root at least
+`h(d₁)`, where `d₁ ≤ d₂`. For `k ≥ 2` it can be chosen at most `2/3`; for `k = 1` at most `2`.
 In particular a root below `1/2` is not assumed. -/
-theorem exists_upper_bound {k : ℕ} (hk : 0 < k) {d e v : ℝ} (hd : 0 ≤ d) (hv : 0 ≤ v)
-    (hde : d ≤ e) (he : e ≤ d + v) (hve : v ≤ d + e) (hper : d + e + v ≤ 2) :
-    ∃ u ∈ Set.Icc (jukesCantorP d) (if k = 1 then 2 else 2/3),
-      upperCurve k u = (1 - mixtureDist k d e v) ^ k := by
-  let p := jukesCantorP d
+theorem exists_upper_bound {k : ℕ} (hk : 0 < k) {d₁ d₂ d₃ : ℝ} (h₁ : 0 ≤ d₁) (h₃ : 0 ≤ d₃)
+    (h₁₂ : d₁ ≤ d₂) (ht₂ : d₂ ≤ d₁ + d₃) (ht₃ : d₃ ≤ d₁ + d₂) (hper : d₁ + d₂ + d₃ ≤ 2) :
+    ∃ u ∈ Set.Icc (jukesCantorP d₁) (if k = 1 then 2 else 2/3),
+      upperCurve k u = (1 - mixtureDist k d₁ d₂ d₃) ^ k := by
+  let p := jukesCantorP d₁
   let b : ℝ := if k = 1 then 2 else 2/3
-  have hp := mismatch_small (show d ≤ 1 by linarith)
-  have hn : 0 ≤ p := mismatch_nonneg hd
+  have hp := mismatch_small (show d₁ ≤ 1 by linarith)
+  have hn : 0 ≤ p := mismatch_nonneg h₁
   have hpb : p ≤ b := by dsimp [p,b]; split <;> linarith
-  have hfloor := model_floor hk hv hde he hper
-  have hbot : upperCurve k b ≤ (1 - mixtureDist k d e v)^k := by
+  have hfloor := model_floor hk h₃ h₁₂ ht₂ hper
+  have hbot : upperCurve k b ≤ (1 - mixtureDist k d₁ d₂ d₃)^k := by
     by_cases h : k = 1
     · subst k; simp [b, upperCurve] at *; linarith
     · simpa [b,h] using (curve_endpoint (by omega : 2 ≤ k)).trans hfloor
@@ -562,7 +563,7 @@ theorem exists_upper_bound {k : ℕ} (hk : 0 < k) {d e v : ℝ} (hd : 0 ≤ d) (
     · subst k; simp; linarith
     · have hu' : u ≤ 2 / 3 := by simpa [b, h] using hu.2
       exact (curve_den k ⟨hu₀, by linarith⟩).ne'
-  exact intermediate_value_Icc' hpb hc ⟨hbot, model_le_curve hk hd hv hde he hve hper⟩
+  exact intermediate_value_Icc' hpb hc ⟨hbot, model_le_curve hk h₁ h₃ h₁₂ ht₂ ht₃ hper⟩
 
 /-- For any `k,d,e,v` the simplified mixture distance is unchanged by exchanging the
 constituents, that is, by interchanging `d` and `e`. -/
@@ -570,8 +571,8 @@ theorem mixtureDist_comm (k : ℕ) (d e v : ℝ) : mixtureDist k d e v = mixture
   unfold mixtureDist
   rw [add_comm d e, add_comm (sharedFraction k d) (sharedFraction k e)]
 
-/-- Corollary 3: for separation `v ≥ 0` both constituent references give the same score, and
-that score is at most `1 - (2/(3-(1/4)^k))^(1/k)`, independently of `v`. Together with
+/-- Corollary 3 and the uniform cap stated after it: for separation `v ≥ 0`, both constituent
+references give the same score, at most `1 - (2/(3-(1/4)^k))^(1/k)` independently of `v`. With
 `known_strict_min`, both come strictly before every positive-distance nonconstituent for `k > 0`.
 The equality and numerical bound themselves also hold for `k = 0`. -/
 theorem both_known_bound (k : ℕ) {v : ℝ} (hv : 0 ≤ v) :

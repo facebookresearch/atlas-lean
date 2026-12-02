@@ -66,7 +66,7 @@ private theorem endpoint_fixture : jaccardDistEstimator 3 0 = 1 ∧ jaccardDistE
   constructor <;> apply singleGenome_inversion (by decide) <;> norm_num
 
 -- Coincident constituents at distance (3/4) log 3: z = 1/2, but upperCurve 1 u = 1/2 at u = 1.
-private theorem upper_root_fixture (d : ℝ) (hd : d = 3/4 * Real.log 3) :
+private theorem upper_root_fixture (d : ℝ) (hd : d = 3 / 4 * Real.log 3) :
     upperCurve 1 1 = (1 - mixtureDist 1 d d 0) ^ 1 ∧ jukesCantorP d ≤ 1 := by
   have hp : jukesCantorP d = 1/2 := by
     rw [hd, jukesCantorP, show -(4/3) * (3/4 * Real.log 3) = -Real.log 3 by ring,
@@ -77,7 +77,7 @@ private theorem upper_root_fixture (d : ℝ) (hd : d = 3/4 * Real.log 3) :
     rw [mixture_matching_pow (by decide) (by norm_num) (by linarith)]
     simp only [upperCurve, sharedFraction, add_zero, show (d+d)/2 = d by ring, hp, hzero]
     norm_num
-  have hd₀ : 0 ≤ d := by rw [hd]; positivity
+  have hd₀ : 0 ≤ d := jukesCantorP_strictMono.le_iff_le.mp (by rw [hzero, hp]; norm_num)
   -- Since (1 + 1/3)^4 > 3, the tangent bound for exp gives log 3 ≤ 4/3.
   have h := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 1/3 + 1) (Real.add_one_le_exp (1/3)) 4
   rw [← Real.exp_nat_mul] at h
@@ -85,14 +85,14 @@ private theorem upper_root_fixture (d : ℝ) (hd : d = 3/4 * Real.log 3) :
     rw [Real.exp_log (by norm_num)]
     norm_num at h ⊢
     linarith
-  exact ⟨hroot, closer_upper_bound (by decide) hd₀ (by norm_num) le_rfl (by linarith)
-    (by linarith) (by linarith [Real.exp_le_exp.mp he]) (by norm_num) hroot⟩
+  exact ⟨hroot, closer_upper_bound (d₁ := d) (d₂ := d) (d₃ := 0) (by decide) hd₀ (by norm_num)
+    le_rfl (by linarith) (by linarith) (by linarith [Real.exp_le_exp.mp he]) (by norm_num) hroot⟩
 
 -- A nondegenerate tree with perimeter exactly two tests the k ≥ 2 endpoint.
 private theorem upper_exists_fixture :
     ∃ u ∈ Set.Icc (jukesCantorP (1/2)) (2/3),
       upperCurve 2 u = (1 - mixtureDist 2 (1/2) (2/3) (5/6)) ^ 2 := by
-  simpa using exists_upper_bound (k := 2) (d := 1/2) (e := 2/3) (v := 5/6)
+  simpa using exists_upper_bound (k := 2) (d₁ := 1/2) (d₂ := 2/3) (d₃ := 5/6)
     (by decide) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
 
 end Domains.Biology.Phylogenetics.TwoGenomeMixtureJaccard
