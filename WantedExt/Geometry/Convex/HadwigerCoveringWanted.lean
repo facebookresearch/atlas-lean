@@ -14,6 +14,7 @@ public import MathlibExt.Geometry.Convex.IlluminationInteriorEquivalence
 public import MathlibExt.Geometry.Convex.IlluminationUniformInteriorCovering
 public import MathlibExt.Geometry.Convex.UniformSymmetricExternalIllumination
 public import MathlibExt.Geometry.Convex.IlluminationHomothetEquivalence
+public import MathlibExt.Geometry.Convex.CoveringHomothetInteriorEquivalence
 import Batteries.Util.ProofWanted
 
 /-!
@@ -26,20 +27,6 @@ They import only canonical geometry, not an open conjecture or its Results.
 @[expose] public section
 
 namespace ConvexCovering
-
-/-- **Two equivalent formulations of Hadwiger's covering conjecture.** The following statements
-are equivalent: for every $n \ge 1$, every convex body $K \subseteq \mathbb{R}^n$ is covered by at
-most $2^n$ homothets $v_i + r_i K$ with $v_i \in \mathbb{R}^n$ and $0 < r_i < 1$; and for every
-$n \ge 1$, every convex body $K \subseteq \mathbb{R}^n$ is covered by $2^n$ translates of its
-interior $\operatorname{int} K$, repetitions allowed.
-
-Source: Bezdek and Khan, arXiv:1602.06040v2, introduction; Arman, Kaire and Prymak,
-arXiv:2510.25968v3, introduction. The left side is the explicit closed formulation,
-not an assumed OpenConjectures declaration. -/
-theorem_wanted homothetInteriorTranslateFormulationsEquivalent :
-    (∀ n : ℕ, 0 < n → ∀ K : Set (EuclideanSpace ℝ (Fin n)), IsConvexBody K →
-      ∃ q : ℕ, q ≤ 2 ^ n ∧ CoveredBySmallerPositiveHomothets K q) ↔
-      ∀ n : ℕ, 0 < n → UniformInteriorTranslateBound n (2 ^ n)
 
 /-- **Papadoperakis's bound for Hadwiger's covering problem in dimension 3.** Every convex body
 $K \subseteq \mathbb{R}^3$ is covered by $16$ translates of its interior $\operatorname{int} K$,
