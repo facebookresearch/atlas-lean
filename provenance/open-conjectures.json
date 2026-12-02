@@ -5967,6 +5967,104 @@
       }
     },
     {
+      "path": "OpenConjectures/NumberTheory/OeisA271099/Statement.lean",
+      "imported_sha256": "28234ac91f7009666133290f0e2e62b0e2fe4e1f98c62ff67fed69c4db4542fc",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA271099.weightedCubicUniversality",
+        "OpenConjectures.NumberTheory.OeisA271099.weightedCubicSingletonClassification",
+        "OpenConjectures.NumberTheory.OeisA271099.weightedQuarticUniversality",
+        "OpenConjectures.NumberTheory.OeisA271099.weightedQuinticUniversality",
+        "OpenConjectures.NumberTheory.OeisA271099.weightedPowerCoefficientBudgetUniversality"
+      ],
+      "upstream_code": [
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Isolated/oeis_271099_conjecture.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_271099_conjecture.lean",
+          "sha256": "0293b267e75e82ebc984a66df054fd72b6956eb26c2c51233504b785c9d40a6f",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Isolated/oeis_a271099_conjecture_i.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_a271099_conjecture_i.lean",
+          "sha256": "7528390963913144fba2f3349f6c9efccb0e5efd8ad1827e45e30a6d7f04ff9f",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Sources/271099_dfd28216.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/271099_dfd28216.lean",
+          "sha256": "61831632ba2cefbe8d57603fac76d217d8bc58eae28b40015494a857907e00fd",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "67338a157bbb8d87e9a349d662f82a868bda6327",
+          "path": "FormalConjectures/OEIS/Auto/271099_a5151d27.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/271099_a5151d27.lean",
+          "sha256": "687dc504c80b62cb7f8118ddbf2aea2ea03cb2e4f1654aef4eeaf414389a94e0",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "67338a157bbb8d87e9a349d662f82a868bda6327",
+          "path": "FormalConjectures/OEIS/Auto/271099_dfd28216.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/271099_dfd28216.lean",
+          "sha256": "61831632ba2cefbe8d57603fac76d217d8bc58eae28b40015494a857907e00fd",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA271099.weightedCubicUniversality",
+          "OpenConjectures.NumberTheory.OeisA271099.weightedCubicSingletonClassification",
+          "OpenConjectures.NumberTheory.OeisA271099.weightedQuarticUniversality",
+          "OpenConjectures.NumberTheory.OeisA271099.weightedQuinticUniversality",
+          "OpenConjectures.NumberTheory.OeisA271099.weightedPowerCoefficientBudgetUniversality"
+        ],
+        "sources": [
+          {
+            "citation": "Zhi-Wei Sun, OEIS A271099, archived revision 12, selected conjecture comments and sequence definition.",
+            "url": "https://oeis.org/A271099"
+          },
+          {
+            "citation": "Zhi-Wei Sun, Table of n, a(n) for n = 0..10000; original href: /A271099/b271099.txt",
+            "url": "https://oeis.org/A271099/b271099.txt"
+          },
+          {
+            "citation": "M. B. Nathanson, Additive Number Theory: The Classical Bases, Grad. Texts in Math., Vol 164, Springer, 1996, Chapters 2 and 3."
+          },
+          {
+            "citation": "Sequence authorship recorded by OEIS: _Zhi-Wei Sun_, Mar 30 2016"
+          }
+        ],
+        "comparison": "Ordered u≤v and x≤y in cubic count. Separate cubic positivity and singleton classification, quartic 7-variable and quintic 9-variable universality, and general degree k>2 family. Coefficients c:Fin(2k−1)→Nat are positive and chosen before representation variables. Range equality expresses every n, and sum c equals 2^k+floor((3/2)^k)−2. powerQuotientFloor proves floor((3/2)^k)=3^k/2^k exactly. Source arity typo x(1)..x(k) is resolved using explicit 2k−1 terms/coefficients. Supporting C2 is cubic part(i), not independent. Final closed declarations: OpenConjectures.NumberTheory.OeisA271099.weightedCubicUniversality, OpenConjectures.NumberTheory.OeisA271099.weightedCubicSingletonClassification, OpenConjectures.NumberTheory.OeisA271099.weightedQuarticUniversality, OpenConjectures.NumberTheory.OeisA271099.weightedQuinticUniversality, OpenConjectures.NumberTheory.OeisA271099.weightedPowerCoefficientBudgetUniversality. Supporting definitions implement weightedCubicRepresentationCount, waringCoefficientBudget."
+      },
+      "historical_labels": {
+        "source_status": "Archived source-status qualification: no resolution recorded in the archived OEIS record (fetched 2026-12-01) or in arXiv:2608.11941; treat as open (qualified historical status)"
+      }
+    },
+    {
       "path": "OpenConjectures/NumberTheory/OeisA273917/Statement.lean",
       "imported_sha256": "37874ce8ac69134908101237a4214ab9c8232b48a1e9e3ea13ee47eb11862782",
       "statements": [
