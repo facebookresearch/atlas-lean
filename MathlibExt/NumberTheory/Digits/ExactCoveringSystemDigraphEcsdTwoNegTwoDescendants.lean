@@ -40,11 +40,11 @@ namespace MetaMathlibExt
 private theorem isKDescendant_first (R : ℤ → ℤ → Prop) (k : ℕ) (m n : ℤ) :
     IsKDescendant R (k + 1) m n ↔ ∃ x, R m x ∧ IsKDescendant R k x n := by
   induction k generalizing n with
-  | zero => simp [IsKDescendant]
+  | zero => simp [isKDescendant_one, isKDescendant_zero]
   | succ k ih =>
-    change (∃ y, IsKDescendant R (k + 1) m y ∧ R y n) ↔
-      ∃ x, R m x ∧ ∃ y, IsKDescendant R k x y ∧ R y n
+    rw [isKDescendant_succ R (k + 1) m n]
     simp only [ih]
+    simp only [isKDescendant_succ R k]
     constructor
     · rintro ⟨y, ⟨x, hmx, hxy⟩, hyn⟩
       exact ⟨x, hmx, y, hxy, hyn⟩
