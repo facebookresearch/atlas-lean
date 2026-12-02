@@ -57,9 +57,7 @@ profile are weighted sums of the outcomes, with the two-regression implied weigh
 Most parts need less. The treated weights sum to one as soon as `S` is nonempty, and the control
 weights as soon as `Sᶜ` is (`sum_mriWeight_of_mem`, `sum_mriWeight_of_compl`). For a group `T`
 that is nonempty and whose scaled covariance matrix `S_T` is invertible, the least squares fit on
-`T` exists and is unique, and its imputation at `x` is `∑_{i ∈ T} w i * Y i` with
-`w i = 1 / #T + (X i - X̄_T)ᵀ * S_T⁻¹ * (x - X̄_T)` (`existsUnique_forall_mriRSS_le`,
-`fit_eq_sum_mul_of_forall_mriRSS_le`). The profile
+`T` exists and is unique (`existsUnique_forall_mriRSS_le`). The profile
 `x* = S_c * (S_t + S_c)⁻¹ * X̄_t + S_t * (S_t + S_c)⁻¹ * X̄_c` of the single-regression weights is
 `X̄` when `n_t • S_t = n_c • S_c`, `S` is nonempty and `S_t + S_c` is invertible
 (`uriProfile_eq_pooledMean`).
@@ -132,7 +130,7 @@ theorem forall_mriRSS_le_of_normal (Y : ι → ℝ) {θ₀ : ℝ × (κ → ℝ)
 -- From a solution `θ` of the normal equations on `T`, with `T` nonempty and `S_T` invertible, the
 -- fitted value `θ.1 + θ.2 ⬝ x` at any `x` is `∑_{i ∈ T} w i * Y i`, for weights `w` with
 -- `w i = 1 / #T + (X i - X̄_T)ᵀ * S_T⁻¹ * (x - X̄_T)` on `T`.
-theorem fit_eq_sum_mul_of_normal [DecidableEq κ] (hT : T.Nonempty)
+private theorem fit_eq_sum_mul_of_normal [DecidableEq κ] (hT : T.Nonempty)
     (hA : IsUnit (covariateScatter T X)) (Y : ι → ℝ) {θ : ℝ × (κ → ℝ)}
     (h1 : ∑ i ∈ T, (Y i - (θ.1 + θ.2 ⬝ᵥ X i)) = 0)
     (h2 : ∑ i ∈ T, (Y i - (θ.1 + θ.2 ⬝ᵥ X i)) • X i = 0) (x : κ → ℝ) (w : ι → ℝ)
@@ -178,12 +176,12 @@ private noncomputable def groupSlope (T : Finset ι) (X : ι → κ → ℝ) (Y 
 
 -- The least squares fit on `T`: the slope, and the intercept `Ȳ_T - slopeᵀ * X̄_T`.
 private noncomputable def groupFit (T : Finset ι) (X : ι → κ → ℝ) (Y : ι → ℝ) : ℝ × (κ → ℝ) :=
-  (groupY T Y - groupSlope T X Y ⬝ᵥ covariateMean T X, groupSlope T X Y)
+  (outcomeMean T Y - groupSlope T X Y ⬝ᵥ covariateMean T X, groupSlope T X Y)
 
 -- Its residual at a unit.
 private theorem res_groupFit (Y : ι → ℝ) (i : ι) :
     Y i - ((groupFit T X Y).1 + (groupFit T X Y).2 ⬝ᵥ X i) =
-      Y i - groupY T Y - groupSlope T X Y ⬝ᵥ (X i - covariateMean T X) := by
+      Y i - outcomeMean T Y - groupSlope T X Y ⬝ᵥ (X i - covariateMean T X) := by
   simp only [groupFit, dotProduct_sub]
   ring
 
@@ -193,8 +191,8 @@ private theorem normal_groupFit (hT : T.Nonempty) (hA : IsUnit (covariateScatter
     (∑ i ∈ T, (Y i - ((groupFit T X Y).1 + (groupFit T X Y).2 ⬝ᵥ X i)) = 0) ∧
       ∑ i ∈ T, (Y i - ((groupFit T X Y).1 + (groupFit T X Y).2 ⬝ᵥ X i)) • X i = 0 := by
   simp only [res_groupFit]
-  refine ⟨sum_groupRes X hT Y _, ?_⟩
-  rw [sum_groupRes_smul X hT Y, groupSlope, mulVec_mulVec,
+  refine ⟨sum_sub_outcomeMean_sub_dotProduct_sub_covariateMean X hT Y _, ?_⟩
+  rw [sum_sub_outcomeMean_sub_dotProduct_sub_covariateMean_smul X hT Y, groupSlope, mulVec_mulVec,
     mul_nonsing_inv _ ((isUnit_iff_isUnit_det _).1 hA), one_mulVec, sub_self]
 
 -- A least squares fit on `T` solves the normal equations on `T`, when `T` is nonempty and `S_T` is
@@ -221,9 +219,10 @@ private theorem normal_of_forall_mriRSS_le (hT : T.Nonempty) (hA : IsUnit (covar
 -- For a least squares fit `θ` on `T`, with `T` nonempty and `S_T` invertible, the imputation
 -- `θ.1 + θ.2 ⬝ x` at any `x` is `∑_{i ∈ T} w i * Y i`, for weights `w` with
 -- `w i = 1 / #T + (X i - X̄_T)ᵀ * S_T⁻¹ * (x - X̄_T)` on `T`.
-theorem fit_eq_sum_mul_of_forall_mriRSS_le (hT : T.Nonempty) (hA : IsUnit (covariateScatter T X))
-    (Y : ι → ℝ) {θ : ℝ × (κ → ℝ)} (hθ : ∀ θ', mriRSS T X Y θ ≤ mriRSS T X Y θ') (x : κ → ℝ)
-    (w : ι → ℝ) (hw : ∀ i ∈ T, w i = 1 / (#T : ℝ) +
+private theorem fit_eq_sum_mul_of_forall_mriRSS_le (hT : T.Nonempty)
+    (hA : IsUnit (covariateScatter T X)) (Y : ι → ℝ) {θ : ℝ × (κ → ℝ)}
+    (hθ : ∀ θ', mriRSS T X Y θ ≤ mriRSS T X Y θ') (x : κ → ℝ) (w : ι → ℝ)
+    (hw : ∀ i ∈ T, w i = 1 / (#T : ℝ) +
       (X i - covariateMean T X) ⬝ᵥ (covariateScatter T X)⁻¹ *ᵥ (x - covariateMean T X)) :
     θ.1 + θ.2 ⬝ᵥ x = ∑ i ∈ T, w i * Y i :=
   fit_eq_sum_mul_of_normal X hT hA Y (normal_of_forall_mriRSS_le X hT hA Y hθ).1
@@ -252,7 +251,7 @@ section Averages
 variable [Fintype κ] (X : ι → κ → ℝ)
 
 -- Averaging an imputation over a nonempty group evaluates it at the group's mean covariate vector.
-theorem inv_card_mul_sum_fit {T : Finset ι} (hT : T.Nonempty) (θ : ℝ × (κ → ℝ)) :
+private theorem inv_card_mul_sum_fit {T : Finset ι} (hT : T.Nonempty) (θ : ℝ × (κ → ℝ)) :
     (#T : ℝ)⁻¹ * ∑ i ∈ T, (θ.1 + θ.2 ⬝ᵥ X i) = θ.1 + θ.2 ⬝ᵥ covariateMean T X := by
   have hT0 : (#T : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hT.card_pos.ne'
   rw [sum_add_distrib, sum_const, nsmul_eq_mul, ← dotProduct_sum, covariateMean, dotProduct_smul,
@@ -291,14 +290,16 @@ theorem sum_mriWeight_of_compl (hSc : Sᶜ.Nonempty) (x : κ → ℝ) :
   sum_eq_one_of_eq_add X hSc _ _ fun _ hi => mriWeight_of_mem_compl X x hi
 
 -- The treated imputation `m̂₁(x)` is `∑_{i ∈ S} w_i(x) * Y i`.
-theorem fit_eq_sum_mriWeight_of_mem (hS : S.Nonempty) (ht : IsUnit (covariateScatter S X))
-    (Y : ι → ℝ) {θ : ℝ × (κ → ℝ)} (hθ : ∀ θ', mriRSS S X Y θ ≤ mriRSS S X Y θ') (x : κ → ℝ) :
+private theorem fit_eq_sum_mriWeight_of_mem (hS : S.Nonempty)
+    (ht : IsUnit (covariateScatter S X)) (Y : ι → ℝ) {θ : ℝ × (κ → ℝ)}
+    (hθ : ∀ θ', mriRSS S X Y θ ≤ mriRSS S X Y θ') (x : κ → ℝ) :
     θ.1 + θ.2 ⬝ᵥ x = ∑ i ∈ S, mriWeight S X x i * Y i :=
   fit_eq_sum_mul_of_forall_mriRSS_le X hS ht Y hθ x _ fun _ hi => mriWeight_of_mem X x hi
 
 -- The control imputation `m̂₀(x)` is `∑_{i ∈ Sᶜ} w_i(x) * Y i`.
-theorem fit_eq_sum_mriWeight_of_compl (hSc : Sᶜ.Nonempty) (hc : IsUnit (covariateScatter Sᶜ X))
-    (Y : ι → ℝ) {θ : ℝ × (κ → ℝ)} (hθ : ∀ θ', mriRSS Sᶜ X Y θ ≤ mriRSS Sᶜ X Y θ') (x : κ → ℝ) :
+private theorem fit_eq_sum_mriWeight_of_compl (hSc : Sᶜ.Nonempty)
+    (hc : IsUnit (covariateScatter Sᶜ X)) (Y : ι → ℝ) {θ : ℝ × (κ → ℝ)}
+    (hθ : ∀ θ', mriRSS Sᶜ X Y θ ≤ mriRSS Sᶜ X Y θ') (x : κ → ℝ) :
     θ.1 + θ.2 ⬝ᵥ x = ∑ i ∈ Sᶜ, mriWeight S X x i * Y i :=
   fit_eq_sum_mul_of_forall_mriRSS_le X hSc hc Y hθ x _ fun _ hi => mriWeight_of_mem_compl X x hi
 
@@ -372,6 +373,7 @@ theorem uriWeight_eq_mriWeight_pooledMean (hS : S.Nonempty) (hSc : Sᶜ.Nonempty
     (h : (#S : ℝ) • covariateScatter S X = (#Sᶜ : ℝ) • covariateScatter Sᶜ X) (i : ι) :
     uriWeight S X i = mriWeight S X (pooledMean X) i := by
   rw [← uriProfile_eq_pooledMean X hS (isUnit_covariateScatter_add X Sᶜ ht) h]
+  -- Clause 5 of `uniregression_implied_weights` on purpose: the graph records the prerequisite.
   exact (uniregression_implied_weights S X hS hSc ht hc).2.2.2.2.2.1 i
 
 end Estimators
@@ -385,16 +387,16 @@ type `ι` with `n` elements, let `S` be the set of treated units (treatment indi
 `i ∈ S` and `Z_i = 0` for `i ∈ Sᶜ`), with `S` and `Sᶜ` nonempty, and let the covariate vectors
 `X i ∈ ℝ^κ` have invertible scaled within-group covariance matrices
 `S_t = ∑_{i ∈ S} (X i - X̄_t) * (X i - X̄_t)ᵀ` and `S_c = ∑_{i ∈ Sᶜ} (X i - X̄_c) * (X i - X̄_c)ᵀ`,
-where `X̄_t` and `X̄_c` are the group means of the covariates. Write `n_t = #S`, `n_c = #Sᶜ`,
-`X̄ = n⁻¹ * ∑ᵢ X i` and `Ȳ_t = n_t⁻¹ * ∑_{i ∈ S} Y i`. Multi-regression imputation (MRI) fits the
-model `Y i = β₀ + β₁ᵀ * X i` by ordinary least squares on the treated units and, separately, on
-the control units: the treated fit `(β̂_{0t}, β̂_{1t})` minimizes
-`∑_{i ∈ S} (Y i - (β₀ + β₁ᵀ * X i)) ^ 2` and the control fit `(β̂_{0c}, β̂_{1c})` minimizes
-`∑_{i ∈ Sᶜ} (Y i - (β₀ + β₁ᵀ * X i)) ^ 2` over `(β₀, β₁) ∈ ℝ × ℝ^κ` (`mriRSS`). MRI imputes
-`m̂₁(x) = β̂_{0t} + β̂_{1t}ᵀ * x` and `m̂₀(x) = β̂_{0c} + β̂_{1c}ᵀ * x`. Let `w_i(x)` be the
-two-regression implied weights (`mriWeight`) and `w_i^URI` the single-regression implied weights
-(`uriWeight`). Then:
-1. for every outcome vector `Y : ι → ℝ`, the treated fit and the control fit exist and are unique;
+where `X̄_t` and `X̄_c` are the group means of the covariates. Write `n_t = #S`, `n_c = #Sᶜ` and
+`X̄ = n⁻¹ * ∑ᵢ X i`. For an outcome vector `Y : ι → ℝ`, write `Ȳ_t = n_t⁻¹ * ∑_{i ∈ S} Y i`;
+multi-regression imputation (MRI) fits the model `Y i = β₀ + β₁ᵀ * X i` by ordinary least squares
+on the treated units and, separately, on the control units: the treated fit
+`(β̂_{0t}, β̂_{1t})` minimizes `∑_{i ∈ S} (Y i - (β₀ + β₁ᵀ * X i)) ^ 2` and the control fit
+`(β̂_{0c}, β̂_{1c})` minimizes `∑_{i ∈ Sᶜ} (Y i - (β₀ + β₁ᵀ * X i)) ^ 2` over
+`(β₀, β₁) ∈ ℝ × ℝ^κ` (`mriRSS`). MRI imputes `m̂₁(x) = β̂_{0t} + β̂_{1t}ᵀ * x` and
+`m̂₀(x) = β̂_{0c} + β̂_{1c}ᵀ * x`. Let `w_i(x)` be the two-regression implied weights (`mriWeight`)
+and `w_i^URI` the single-regression implied weights (`uriWeight`). Then:
+1. for every outcome vector `Y`, the treated fit and the control fit exist and are unique;
 2. for every `Y`, the MRI estimator of the average treatment effect is
    `n⁻¹ * ∑ᵢ (m̂₁(X i) - m̂₀(X i)) = ∑_{i ∈ S} w_i(X̄) * Y i - ∑_{i ∈ Sᶜ} w_i(X̄) * Y i`;
 3. for every `Y`, the MRI estimator of the average treatment effect on the treated, the average
