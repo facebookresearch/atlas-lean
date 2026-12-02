@@ -22,7 +22,7 @@ but a point on an upper face need not have the cell's leading digits. A cut coun
 already read, so the point of the empty word is its seed.
 
 References: J. S. Almeida and S. Vinga, *Computing distribution of scale independent motifs in
-biological sequences*, Results, equations 1–2, <https://doi.org/10.1186/1748-7188-1-18>;
+biological sequences* (2006), Results, Equation 1, <https://doi.org/10.1186/1748-7188-1-18>;
 H. J. Jeffrey, *Chaos game representation of gene structure*,
 <https://doi.org/10.1093/nar/18.8.2163>.
 -/
@@ -154,7 +154,7 @@ theorem forwardCoord_mem_Icc (U : α → Fin D → Bool) {x : Fin D → ℝ}
     rw [h, mul_one]
     linarith [(hx j).2]
 
-/-- A seed strictly below one in each coordinate stays strictly below one. -/
+/-- A seed in the half-open unit cube `[0, 1)^D` stays in `[0, 1)^D` under forward iteration. -/
 theorem forwardCoord_mem_Ico (U : α → Fin D → Bool) {x : Fin D → ℝ}
     (hx : ∀ j, x j ∈ Set.Ico 0 1) (s : Fin n → α) (j : Fin D) :
     forwardCoord U x s j ∈ Set.Ico 0 1 := by
@@ -297,9 +297,10 @@ private theorem affine_mirror {a b t : ℝ} (ht : 0 ≤ t) (hlt : t < 1)
       linarith only [hu]
     exact Prod.ext hux (by simpa only [hux] using hv)
 
-/-- For at least two letters there is exactly one pair of closed-cube seeds such that the left
-seed equals the backward point at cut one and the right seed equals the penultimate forward point.
-The cube is closed: a constant extreme vertex can itself be the mirror seed. -/
+/-- For a word of length at least two, there is exactly one pair of seeds in `[0, 1]^D` such
+that the left seed equals the backward point at cut one and the right seed equals the penultimate
+forward point. The cube is closed rather than half-open: for example, if every letter of the word
+maps to the all-ones vertex, the all-ones pair satisfies both mirror equations. -/
 theorem existsUnique_mirrorSeeds (U : α → Fin D → Bool) (s : Fin n → α) (hn : 2 ≤ n) :
     ∃! z : (Fin D → ℝ) × (Fin D → ℝ),
       (∀ j, z.1 j ∈ Set.Icc 0 1) ∧ (∀ j, z.2 j ∈ Set.Icc 0 1) ∧
@@ -358,21 +359,24 @@ private theorem word_halfOpen (U : α → Fin D → Bool) {x : Fin D → ℝ}
   exact ⟨le_add_of_nonneg_right (mul_nonneg (by positivity) (hx j).1),
     add_lt_add_right (mul_lt_of_lt_one_right (by positivity) (hx j).2) _⟩
 
-/-- At the end of a window the forward point lies in its closed cell, even for endpoint seeds. -/
+/-- For a seed in the closed unit cube `[0, 1]^D`, the forward point at the end of a length-`k`
+window lies in that window's closed dyadic cell. -/
 theorem forwardAt_mem_closed (U : α → Fin D → Bool) {x : Fin D → ℝ}
     (hx : ∀ j, x j ∈ Set.Icc 0 1) (s : Fin n → α) (a k : ℕ) (h : a + k ≤ n) :
     forwardAt U x s (a + k) h ∈ cellClosed U (s ∘ Fin.castLE h ∘ Fin.natAdd a) := by
   rw [forwardAt_window]
   exact word_closed U (forwardCoord_mem_Icc U hx _) _
 
-/-- A seed in the half-open cube puts the forward endpoint strictly below every upper face. -/
+/-- For a seed in the half-open unit cube `[0, 1)^D`, the forward point at the end of a
+length-`k` window lies in that window's half-open dyadic cell. -/
 theorem forwardAt_mem_halfOpen (U : α → Fin D → Bool) {x : Fin D → ℝ}
     (hx : ∀ j, x j ∈ Set.Ico 0 1) (s : Fin n → α) (a k : ℕ) (h : a + k ≤ n) :
     forwardAt U x s (a + k) h ∈ cellHalfOpen U (s ∘ Fin.castLE h ∘ Fin.natAdd a) := by
   rw [forwardAt_window]
   exact word_halfOpen U (forwardCoord_mem_Ico U hx _) _
 
-/-- The backward point at a window's start lies in the closed cell of its reversal. -/
+/-- For a seed in the closed unit cube `[0, 1]^D`, the backward point at a window's start lies
+in the closed dyadic cell of the reversed window. -/
 theorem backwardAt_mem_closed (U : α → Fin D → Bool) {y : Fin D → ℝ}
     (hy : ∀ j, y j ∈ Set.Icc 0 1) (s : Fin n → α) (a k : ℕ) (h : a + k ≤ n) :
     backwardAt U y s a (by omega) ∈
@@ -380,7 +384,8 @@ theorem backwardAt_mem_closed (U : α → Fin D → Bool) {y : Fin D → ℝ}
   rw [backwardAt_window U y s a k h, backwardCoord_eq_reverse]
   exact word_closed U (backwardCoord_mem_Icc U hy _) _
 
-/-- A half-open seed gives half-open confinement for the backward point at a window's start. -/
+/-- For a seed in the half-open unit cube `[0, 1)^D`, the backward point at a window's start
+lies in the half-open dyadic cell of the reversed window. -/
 theorem backwardAt_mem_halfOpen (U : α → Fin D → Bool) {y : Fin D → ℝ}
     (hy : ∀ j, y j ∈ Set.Ico 0 1) (s : Fin n → α) (a k : ℕ) (h : a + k ≤ n) :
     backwardAt U y s a (by omega) ∈
@@ -400,7 +405,9 @@ private theorem floor_of_mem (U : α → Fin D → Bool) {w : Fin k → α} {p :
   have hh := (scaled_mem_iff U w p j).1 (hp j)
   exact (Nat.floor_eq_iff ((Nat.cast_nonneg _).trans hh.1)).2 hh
 
-/-- The scaled floor at a complete window is the integer sum of the suffix bits, newest first. -/
+/-- For a seed in the half-open unit cube `[0, 1)^D`, the scaled floor `⌊2^k * u⌋` of a forward
+coordinate at the end of a length-`k` window equals the integer represented by that coordinate's
+vertex bits, newest first. -/
 theorem forwardAt_floor (U : α → Fin D → Bool) {x : Fin D → ℝ} (hx : ∀ j, x j ∈ Set.Ico 0 1)
     (s : Fin n → α) (a k : ℕ) (h : a + k ≤ n) (j : Fin D) :
     ⌊(2 : ℝ) ^ k * forwardAt U x s (a + k) h j⌋ =
@@ -412,7 +419,9 @@ theorem forwardAt_floor (U : α → Fin D → Bool) {x : Fin D → ℝ} (hx : �
   exact (Int.natCast_floor_eq_floor (mul_nonneg (by positivity)
     (forwardCoord_mem_Ico U hx _ j).1)).symm
 
-/-- In the scaled floor, the bit at place `k - 1 - r` is the vertex bit from `r` letters ago. -/
+/-- For a seed in the half-open unit cube `[0, 1)^D`, bit `k - 1 - r` of the scaled floor
+`⌊2^k * u⌋₊` of a forward coordinate at the end of a length-`k` window is the vertex bit from
+`r` letters ago. -/
 theorem forwardAt_testBit (U : α → Fin D → Bool) {x : Fin D → ℝ} (hx : ∀ j, x j ∈ Set.Ico 0 1)
     (s : Fin n → α) (a k : ℕ) (h : a + k ≤ n) (j : Fin D) (r : Fin k) :
     (⌊(2 : ℝ) ^ k * forwardAt U x s (a + k) h j⌋₊).testBit r.rev.val =
@@ -436,8 +445,8 @@ private theorem distances_of_cell (U : α → Fin D → Bool) {w : Fin k → α}
       simp only [Finset.sum_const, Finset.card_fin, nsmul_eq_mul]
       rw [mul_comm, Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (by positivity)]
 
-/-- Equal windows bound coordinate and Euclidean distances between their forward endpoints,
-independently of either word's earlier letters or closed-cube seed. -/
+/-- For seeds in the closed unit cube `[0, 1]^D`, equal preceding windows of length `k` put the
+forward endpoints within `2⁻ᵏ` in each coordinate and within `2⁻ᵏ √D` in Euclidean distance. -/
 theorem forwardAt_dist_of_window_eq {m : ℕ} (U : α → Fin D → Bool) {x y : Fin D → ℝ}
     (hx : ∀ j, x j ∈ Set.Icc 0 1) (hy : ∀ j, y j ∈ Set.Icc 0 1) (s : Fin n → α) (v : Fin m → α)
     (a b k : ℕ) (ha : a + k ≤ n) (hb : b + k ≤ m)
@@ -448,7 +457,8 @@ theorem forwardAt_dist_of_window_eq {m : ℕ} (U : α → Fin D → Bool) {x y :
   exact distances_of_cell U (hw ▸ forwardAt_mem_closed U hx s a k ha)
     (forwardAt_mem_closed U hy v b k hb)
 
-/-- Equal following windows give coordinate and Euclidean bounds at their backward starts. -/
+/-- For seeds in the closed unit cube `[0, 1]^D`, equal following windows of length `k` put the
+backward start points within `2⁻ᵏ` in each coordinate and within `2⁻ᵏ √D` in Euclidean distance. -/
 theorem backwardAt_dist_of_window_eq {m : ℕ} (U : α → Fin D → Bool) {x y : Fin D → ℝ}
     (hx : ∀ j, x j ∈ Set.Icc 0 1) (hy : ∀ j, y j ∈ Set.Icc 0 1) (s : Fin n → α) (v : Fin m → α)
     (a b k : ℕ) (ha : a + k ≤ n) (hb : b + k ≤ m)
@@ -502,7 +512,9 @@ theorem iUnion_cellHalfOpen {U : α → Fin D → Bool} (hU : Function.Surjectiv
     rw [he]
     exact ⟨Nat.floor_le (mul_nonneg hpos.le (hp j).1), Nat.lt_floor_add_one _⟩
 
-/-- At the end of a complete window, cell membership is equivalent to exact word equality. -/
+/-- For an injective vertex code `U` and a seed in the half-open unit cube `[0, 1)^D`, the
+forward point at the end of a length-`k` window lies in `cellHalfOpen U w` if and only if the
+window equals `w`. -/
 theorem forwardAt_mem_iff_window_eq {U : α → Fin D → Bool} (hU : Function.Injective U)
     {x : Fin D → ℝ} (hx : ∀ j, x j ∈ Set.Ico 0 1) (s : Fin n → α) (a k : ℕ) (h : a + k ≤ n)
     (w : Fin k → α) : forwardAt U x s (a + k) h ∈ cellHalfOpen U w ↔
@@ -511,8 +523,9 @@ theorem forwardAt_mem_iff_window_eq {U : α → Fin D → Bool} (hU : Function.I
   exact ⟨fun hw => eq_of_common_cell hU hm hw, fun he => he ▸ hm⟩
 
 open scoped Classical in
-/-- For each word, the number of visits to its bin equals its number of overlapping occurrences.
-Offset `a` ranges from zero to `n - k`, hence the counted cuts range from `k` through `n`. -/
+/-- For an injective vertex code `U`, a seed in the half-open unit cube `[0, 1)^D`, and a word
+`w` of length `k ≤ n`, the number of visits to `cellHalfOpen U w` at complete-window cuts `k`
+through `n` equals the number of overlapping occurrences of `w` in `s`. -/
 theorem cellVisits_eq_factorCount {U : α → Fin D → Bool} (hU : Function.Injective U)
     {x : Fin D → ℝ} (hx : ∀ j, x j ∈ Set.Ico 0 1) (s : Fin n → α) (w : Fin k → α) (hk : k ≤ n) :
     (Finset.univ.filter (fun a : Fin (n - k + 1) =>
