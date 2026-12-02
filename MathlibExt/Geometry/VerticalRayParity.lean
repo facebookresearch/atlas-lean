@@ -23,8 +23,9 @@ away from vertex abscissas: a ray then neither contains an edge nor hits a commo
 
 namespace EuclideanGeometry
 
-/-- Does the ray vertically above `q` meet an odd number of members of the indexed family `edges`?
-An index is counted once, not once per intersection point. -/
+/-- Returns `true` exactly when an odd number of members of `edges` meet the open upward ray
+`{p | p.1 = q.1 ∧ q.2 < p.2}`. The ray excludes `q`, and each index is counted once, even if
+its set meets the ray at more than one point. -/
 noncomputable def verticalRayParity {ι : Type*} [Fintype ι] (edges : ι → Set (ℝ × ℝ))
     (q : ℝ × ℝ) : Bool := by
   classical

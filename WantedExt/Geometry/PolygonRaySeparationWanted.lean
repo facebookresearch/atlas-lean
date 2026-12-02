@@ -24,12 +24,16 @@ namespace EuclideanGeometry
 
 open MathlibExt.Geometry.SegmentVisibilityShared
 
-/-- For a simple polygon, upward-ray parity is constant on eligible points of each component
-of the complement. At a relative-interior point of a nonvertical edge, away from the vertex
-verticals, all sufficiently small positive vertical displacements give eligible points on the
-two sides with opposite parity. In particular two eligible points with opposite parity belong
-to different components. Components are those of the whole complement, not of the smaller
-set where the ray test is defined.
+/-- A point is *eligible* if it is off the boundary of the simple polygon and its x-coordinate
+is different from that of every vertex. Its parity is the parity of the number of cyclic edges
+that meet the open upward vertical ray from the point (the ray excludes its starting point).
+
+1. Eligible points in the same connected component of the boundary's complement have equal parity.
+2. Let `z` lie in the relative interior of a nonvertical edge and on no vertical line through a
+   vertex. For every sufficiently small `h > 0`, the points directly above and below `z` at
+   vertical distance `h` are eligible and have opposite parity.
+3. There exist two eligible points of opposite parity in distinct connected components of the
+   boundary's complement. In particular, the complement has at least two connected components.
 
 Source: J. Erickson, *Computational Topology* (2023), chapter 1, §1.2, Lemma ≥2. -/
 public theorem_wanted simplePolygon_verticalRayParity_separation {n : ℕ}
