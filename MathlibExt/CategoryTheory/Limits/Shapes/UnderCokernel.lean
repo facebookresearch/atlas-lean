@@ -29,6 +29,9 @@ There is an adjunction K ⊣ Z. Its unit at α is the under morphism with right 
 sends m : Coker(α) → Y to q_α ≫ m and its inverse takes the cokernel descendant of an under
 morphism. Thus K preserves colimits of every indexing size. These constructions use zero
 morphisms and cokernels, with independent object, morphism and indexing universes.
+
+Limits.coker is the native cokernel functor on Arrow C. Here the source object is fixed in
+Under I, and the additional adjunction and colimit laws retain that source.
 -/
 
 @[expose] public section

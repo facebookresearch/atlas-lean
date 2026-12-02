@@ -64,8 +64,8 @@ theorem isZero_outside_of_finiteSupport (a b c e : ℤ)
 
 /-- Projectivity of the image cone terms.
 
-For additive i : P → A, if every i(F_j) and i(G_j) is projective, then every i(Cone(φ)_j) is
-projective through the cone biproduct charts. -/
+For an additive functor i : P → A into an abelian category A, if every i(F_j) and i(G_j)
+is projective, then every i(Cone(φ)_j) is projective through the cone biproduct charts. -/
 theorem projective_image_term (i : P ⥤ A) [i.Additive]
     (hF : ∀ j : ℤ, Projective (i.obj (F.X j)))
     (hG : ∀ j : ℤ, Projective (i.obj (G.X j))) (j : ℤ) :
@@ -81,8 +81,9 @@ theorem projective_image_term (i : P ⥤ A) [i.Additive]
 
 /-- The image-cone augmentation determined by a null homotopy.
 
-For β : i(G) → T and H : i(φ)β ≃ 0, the cone comparison and cofiber universal property give
-i(Cone φ) → T. -/
+Let P be preadditive with binary biproducts, A abelian, and i : P → A
+additive. For β : i(G) → T and H : i(φ)β ≃ 0, the cone comparison and cofiber universal property
+give i(Cone φ) → T. -/
 def mappedAugmentation (i : P ⥤ A) [i.Additive] {T : CochainComplex A ℤ}
     (β : (i.mapHomologicalComplex (.up ℤ)).obj G ⟶ T)
     (h : Homotopy ((i.mapHomologicalComplex (.up ℤ)).map φ ≫ β) 0) :
@@ -141,13 +142,12 @@ theorem mapped_inr_comp_mappedAugmentation (i : P ⥤ A) [i.Additive]
     _ = inr ψ ≫ D := congrArg (fun f => f ≫ D) (map_inr φ i)
     _ = β := HomologicalComplex.homotopyCofiber.inr_desc ψ β h
 
-/-- K-projectivity of a finitely supported image cone.
-
-Under the finite support windows and projectivity of all image terms of F and G, the mapped
-cone is K-projective. -/
-theorem mappedCone_isKProjective (i : P ⥤ A) [i.Additive] (a b c e : ℤ)
-    (hF : ∀ j : ℤ, j < a ∨ b < j → IsZero (F.X j))
-    (hG : ∀ j : ℤ, j < c ∨ e < j → IsZero (G.X j))
+/-- For an additive functor i : P → A into an abelian category A, suppose F.X j is zero
+for j > b, G.X j is zero for j > e, and every i(F.X j) and i(G.X j) is projective.
+Then the mapped cone i(Cone φ) is K-projective. No lower support bound is needed. -/
+theorem mappedCone_isKProjective_of_boundedAbove (i : P ⥤ A) [i.Additive] (b e : ℤ)
+    (hF : ∀ j : ℤ, b < j → IsZero (F.X j))
+    (hG : ∀ j : ℤ, e < j → IsZero (G.X j))
     (hPF : ∀ j : ℤ, Projective (i.obj (F.X j)))
     (hPG : ∀ j : ℤ, Projective (i.obj (G.X j))) :
     CochainComplex.IsKProjective
@@ -157,9 +157,26 @@ theorem mappedCone_isKProjective (i : P ⥤ A) [i.Additive] (a b c e : ℤ)
   let _ : CochainComplex.IsStrictlyLE K (max (b - 1) e) := by
     rw [CochainComplex.isStrictlyLE_iff]
     intro j hj
-    exact i.map_isZero (isZero_outside_of_finiteSupport φ a b c e hF hG j (Or.inr hj))
+    have hj' : b - 1 < j ∧ e < j := max_lt_iff.mp hj
+    exact i.map_isZero ((isZero_X_iff φ j).2
+      ⟨hF (j + 1) (by omega), hG j hj'.2⟩)
   let _ : ∀ j : ℤ, Projective (K.X j) := projective_image_term φ i hPF hPG
   exact CochainComplex.isKProjective_of_projective K (max (b - 1) e)
+
+/-- K-projectivity of a finitely supported image cone.
+
+For an additive functor i : P → A into an abelian category A, suppose F has support in
+[a,b], G has support in [c,e], and every i(F.X j) and i(G.X j) is projective. Then the
+mapped cone i(Cone φ) is K-projective. -/
+theorem mappedCone_isKProjective (i : P ⥤ A) [i.Additive] (a b c e : ℤ)
+    (hF : ∀ j : ℤ, j < a ∨ b < j → IsZero (F.X j))
+    (hG : ∀ j : ℤ, j < c ∨ e < j → IsZero (G.X j))
+    (hPF : ∀ j : ℤ, Projective (i.obj (F.X j)))
+    (hPG : ∀ j : ℤ, Projective (i.obj (G.X j))) :
+    CochainComplex.IsKProjective
+      ((i.mapHomologicalComplex (.up ℤ)).obj (CochainComplex.mappingCone φ)) :=
+  mappedCone_isKProjective_of_boundedAbove φ i b e
+    (fun j hj => hF j (Or.inr hj)) (fun j hj => hG j (Or.inr hj)) hPF hPG
 
 end CochainComplex.mappingCone
 

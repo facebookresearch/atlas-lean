@@ -47,39 +47,45 @@ local instance integerBalanced_additive (M : ModuleCat.{m} Rᵐᵒᵖ) :
 
 /-- Let `k,R` be rings in universes `u,v`, `φ : k → R` a ring
 homomorphism, and `M` a right `R`-module in universe `m`. Put
-`T=max(u,v,w)` for the left-module resolution carrier world. For `N : ModuleCat_T(R)`, tensoring the induction–restriction
+`T=max(u,v,w)` for the left-module resolution carrier world. For `N : ModuleCat_T(R)`, tensoring
+the induction–restriction
 bar chain complex with `M` gives a nonnegative chain complex
 `M ⊗[R] Bar_φ(N)` in `ModuleCat_max(T,m)(ℤ)`. -/
 abbrev balancedFreeBarChain (M : ModuleCat.{m} Rᵐᵒᵖ) (N : ModuleCat.{max u v w} R) :
     ChainComplex (ModuleCat.{max u v w m} ℤ) ℕ :=
-  CategoryTheory.Adjunction.mappedFreeBarResolution (ModuleCat.BalancedTensor.functor.{0, v, m, max u v w} ℤ R M)
+  CategoryTheory.Adjunction.mappedFreeBarResolution
+    (ModuleCat.BalancedTensor.functor.{0, v, m, max u v w} ℤ R M)
     (ModuleCat.induceRestrictScalarsAdj.{u, v, w} φ) N
 
-/-- Let `k,R` be rings in universes `u,v`, `φ : k → R` a ring
-homomorphism, and `M` a right `R`-module in universe `m`. Put
-`T=max(u,v,w)` for the left-module resolution carrier world. For an original `N : ModuleCat_w(R)`, first lifting `N`
-to `T` and then forming its balanced bar chain gives a complex in
-`ModuleCat_max(T,m)(ℤ)`. -/
+/-- Let `k,R` be rings in universes `u,v`, `φ : k → R` a ring homomorphism, and `M` a right
+`R`-module in universe `m`. Put `T=max(u,v,w)` for the left-module resolution carrier world. For
+an original `N : ModuleCat_w(R)`, first lifting `N` to `T` and then forming its balanced bar
+chain gives a complex in `ModuleCat_max(T,m)(ℤ)`. -/
 abbrev balancedOriginalFreeBarChain (M : ModuleCat.{m} Rᵐᵒᵖ) (N : ModuleCat.{w} R) :
     ChainComplex (ModuleCat.{max u v w m} ℤ) ℕ :=
   balancedFreeBarChain.{u, v, w, m} φ M ((ModuleCat.uliftFunctor.{max u v, w} R).obj N)
 
 /-- Let `k,R` be rings in universes `u,v`, `φ : k → R` a ring
 homomorphism, and `M` a right `R`-module in universe `m`. Put
-`T=max(u,v,w)` for the left-module resolution carrier world. For `N : ModuleCat_T(R)`, the degree-zero balanced bar
+`T=max(u,v,w)` for the left-module resolution carrier world. For `N : ModuleCat_T(R)`, the
+degree-zero balanced bar
 augmentation sends `[a ⊗ (r ⊗ n)]` to `[a ⊗ (r • n)]`, using
-the induction counit on the left factor. -/
+the induction counit on the left-module input `r ⊗ n` (the second outer factor). -/
 theorem balancedFreeBar_augmentation_zero (M : ModuleCat.{m} Rᵐᵒᵖ)
     (N : ModuleCat.{max u v w} R) (a : M) (r : R) (n : N) :
-    let : Module ℤ ((CategoryTheory.Adjunction.freeBarResolutionChain (ModuleCat.induceRestrictScalarsAdj.{u, v, w} φ)
+    let : Module ℤ ((CategoryTheory.Adjunction.freeBarResolutionChain
+      (ModuleCat.induceRestrictScalarsAdj.{u, v, w} φ)
       N).X 0) :=
       Module.compHom _ (algebraMap ℤ R)
     let : Module ℤ N := Module.compHom N (algebraMap ℤ R)
-    (((ModuleCat.BalancedTensor.functor.{0, v, m, max u v w} ℤ R M).mapHomologicalComplex (ComplexShape.down ℕ)).map
-        (CategoryTheory.Adjunction.freeBarResolutionAugmentation (ModuleCat.induceRestrictScalarsAdj.{u, v, w} φ)
+    (((ModuleCat.BalancedTensor.functor.{0, v, m, max u v w} ℤ R M).mapHomologicalComplex
+      (ComplexShape.down ℕ)).map
+        (CategoryTheory.Adjunction.freeBarResolutionAugmentation
+          (ModuleCat.induceRestrictScalarsAdj.{u, v, w} φ)
           N)).f 0
       (TensorProduct.Balanced.mk ℤ R M
-        ((CategoryTheory.Adjunction.freeBarResolutionChain (ModuleCat.induceRestrictScalarsAdj.{u, v, w} φ) N).X 0) a
+        ((CategoryTheory.Adjunction.freeBarResolutionChain
+          (ModuleCat.induceRestrictScalarsAdj.{u, v, w} φ) N).X 0) a
         (tensor φ ((ModuleCat.restrictScalars.{max u v w} φ).obj N) r n)) =
       TensorProduct.Balanced.mk ℤ R M N a (r • n) := by
   dsimp only
@@ -108,42 +114,51 @@ theorem balancedFreeBar_augmentation_zero (M : ModuleCat.{m} Rᵐᵒᵖ)
 
 /-- Let `k,R` be rings in universes `u,v`, `φ : k → R` a ring
 homomorphism, and `M` a right `R`-module in universe `m`. Put
-`T=max(u,v,w)` for the left-module resolution carrier world. Let `P → Y[0]` be an augmented complex split by a contracting
+`T=max(u,v,w)` for the left-module resolution carrier world. Let `P → Y[0]` be an augmented
+complex split by a contracting
 family after restriction along `φ`, and let `f : N → Y`.
 The relative comparison gives
 `H_n(M ⊗[R] Bar_φ(N)) → H_n(M ⊗[R] P)`. -/
 def balancedBarComparisonHomologyMap (M : ModuleCat.{m} Rᵐᵒᵖ)
     (N Y : ModuleCat.{max u v w} R) (P : ChainComplex (ModuleCat.{max u v w} R) ℕ)
     (β : P ⟶ (ChainComplex.single₀ (ModuleCat.{max u v w} R)).obj Y)
-    (σ : Functor.AugmentationSplit (ModuleCat.restrictScalars.{max u v w} φ) P Y β) (f : N ⟶ Y) (n : ℕ) :
+    (σ : Functor.AugmentationSplit (ModuleCat.restrictScalars.{max u v w} φ) P Y β) (f : N ⟶ Y)
+      (n : ℕ) :
     (balancedFreeBarChain.{u, v, w, m} φ M N).homology n ⟶
-      (Functor.mappedResolution (ModuleCat.BalancedTensor.functor.{0, v, m, max u v w} ℤ R M) P).homology n :=
-  CategoryTheory.Adjunction.freeBarResolutionComparisonHomologyMap (ModuleCat.BalancedTensor.functor.{0, v, m, max u v
-    w} ℤ R M) (ModuleCat.induceRestrictScalarsAdj.{u, v, w} φ) N Y P β σ f n
+      (Functor.mappedResolution (ModuleCat.BalancedTensor.functor.{0, v, m, max u v w} ℤ R M)
+        P).homology n :=
+  CategoryTheory.Adjunction.freeBarResolutionComparisonHomologyMap
+    (ModuleCat.BalancedTensor.functor.{0, v, m, max u v w} ℤ R M)
+      (ModuleCat.induceRestrictScalarsAdj.{u, v, w} φ) N Y P β σ f n
 
 /-- Let `k,R` be rings in universes `u,v`, `φ : k → R` a ring
 homomorphism, and `M` a right `R`-module in universe `m`. Put
-`T=max(u,v,w)` for the left-module resolution carrier world. For `P → Y[0]` split after restriction and `f : N → Y`,
+`T=max(u,v,w)` for the left-module resolution carrier world. For `P → Y[0]` split after
+restriction and `f : N → Y`,
 any bar-to-`P` chain map preserving the augmentation over `f` computes
 the canonical balanced comparison map on homology. -/
 theorem balancedBarComparisonHomologyMap_eq_of_augmentation (M : ModuleCat.{m} Rᵐᵒᵖ)
     (N Y : ModuleCat.{max u v w} R) (P : ChainComplex (ModuleCat.{max u v w} R) ℕ)
     (β : P ⟶ (ChainComplex.single₀ (ModuleCat.{max u v w} R)).obj Y)
     (σ : Functor.AugmentationSplit (ModuleCat.restrictScalars.{max u v w} φ) P Y β) (f : N ⟶ Y)
-    (g : CategoryTheory.Adjunction.freeBarResolutionChain (ModuleCat.induceRestrictScalarsAdj.{u, v, w} φ) N ⟶ P)
-    (hg : g ≫ β = CategoryTheory.Adjunction.freeBarResolutionAugmentation (ModuleCat.induceRestrictScalarsAdj.{u, v,
-      w} φ) N ≫
+    (g : CategoryTheory.Adjunction.freeBarResolutionChain
+      (ModuleCat.induceRestrictScalarsAdj.{u, v, w} φ) N ⟶ P)
+    (hg : g ≫ β = CategoryTheory.Adjunction.freeBarResolutionAugmentation
+      (ModuleCat.induceRestrictScalarsAdj.{u, v, w} φ) N ≫
       (ChainComplex.single₀ (ModuleCat.{max u v w} R)).map f) (n : ℕ) :
     balancedBarComparisonHomologyMap.{u, v, w, m} φ M N Y P β σ f n =
-      homologyMap (((ModuleCat.BalancedTensor.functor.{0, v, m, max u v w} ℤ R M).mapHomologicalComplex
+      homologyMap (((ModuleCat.BalancedTensor.functor.{0, v, m, max u v w} ℤ R
+        M).mapHomologicalComplex
         (ComplexShape.down ℕ)).map g) n :=
   CategoryTheory.Adjunction.freeBarResolutionComparisonHomologyMap_eq_of_augmentation
-    (ModuleCat.BalancedTensor.functor.{0, v, m, max u v w} ℤ R M) (ModuleCat.induceRestrictScalarsAdj.{u, v, w} φ) N Y
+    (ModuleCat.BalancedTensor.functor.{0, v, m, max u v w} ℤ R M)
+      (ModuleCat.induceRestrictScalarsAdj.{u, v, w} φ) N Y
       P β σ f g hg n
 
 /-- Let `k,R` be rings in universes `u,v`, `φ : k → R` a ring
 homomorphism, and `M` a right `R`-module in universe `m`. Put
-`T=max(u,v,w)` for the left-module resolution carrier world. For `P → N[0]` split after restriction along `φ`, with all
+`T=max(u,v,w)` for the left-module resolution carrier world. For `P → N[0]` split after
+restriction along `φ`, with all
 terms relative-projective for that restriction, inverse relative
 comparisons give `H_n(M ⊗[R] Bar_φ(N)) ≅ H_n(M ⊗[R] P)`. -/
 def balancedBarComparisonHomologyIso (M : ModuleCat.{m} Rᵐᵒᵖ)
@@ -153,13 +168,16 @@ def balancedBarComparisonHomologyIso (M : ModuleCat.{m} Rᵐᵒᵖ)
       (ModuleCat.restrictScalars.{max u v w} φ).IsRelativeProjective (P.X i))
     (n : ℕ) :
     (balancedFreeBarChain.{u, v, w, m} φ M N).homology n ≅
-      (Functor.mappedResolution (ModuleCat.BalancedTensor.functor.{0, v, m, max u v w} ℤ R M) P).homology n :=
-  CategoryTheory.Adjunction.freeBarResolutionComparisonHomologyIso (ModuleCat.BalancedTensor.functor.{0, v, m, max u v
-    w} ℤ R M) (ModuleCat.induceRestrictScalarsAdj.{u, v, w} φ) N P β σ hP n
+      (Functor.mappedResolution (ModuleCat.BalancedTensor.functor.{0, v, m, max u v w} ℤ R M)
+        P).homology n :=
+  CategoryTheory.Adjunction.freeBarResolutionComparisonHomologyIso
+    (ModuleCat.BalancedTensor.functor.{0, v, m, max u v w} ℤ R M)
+      (ModuleCat.induceRestrictScalarsAdj.{u, v, w} φ) N P β σ hP n
 
 /-- Let `k,R` be rings in universes `u,v`, `φ : k → R` a ring
 homomorphism, and `M` a right `R`-module in universe `m`. Put
-`T=max(u,v,w)` for the left-module resolution carrier world. For a split termwise restriction-relative-projective
+`T=max(u,v,w)` for the left-module resolution carrier world. For a split termwise
+restriction-relative-projective
 augmentation `P → N[0]`, the forward balanced bar homology isomorphism
 is the canonical comparison map over `𝟙 N`. -/
 theorem balancedBarComparisonHomologyIso_hom (M : ModuleCat.{m} Rᵐᵒᵖ)
@@ -170,12 +188,14 @@ theorem balancedBarComparisonHomologyIso_hom (M : ModuleCat.{m} Rᵐᵒᵖ)
     (n : ℕ) :
     (balancedBarComparisonHomologyIso.{u, v, w, m} φ M N P β σ hP n).hom =
       balancedBarComparisonHomologyMap.{u, v, w, m} φ M N N P β σ (𝟙 N) n :=
-  CategoryTheory.Adjunction.freeBarResolutionComparisonHomologyIso_hom (ModuleCat.BalancedTensor.functor.{0, v, m, max
-    u v w} ℤ R M) (ModuleCat.induceRestrictScalarsAdj.{u, v, w} φ) N P β σ hP n
+  CategoryTheory.Adjunction.freeBarResolutionComparisonHomologyIso_hom
+    (ModuleCat.BalancedTensor.functor.{0, v, m, max u v w} ℤ R M)
+      (ModuleCat.induceRestrictScalarsAdj.{u, v, w} φ) N P β σ hP n
 
 /-- Let `k,R` be rings in universes `u,v`, `φ : k → R` a ring
 homomorphism, and `M` a right `R`-module in universe `m`. Put
-`T=max(u,v,w)` for the left-module resolution carrier world. Let `N : ModuleCat_w(R)` and `P` augment to its lift in
+`T=max(u,v,w)` for the left-module resolution carrier world. Let `N : ModuleCat_w(R)` and `P`
+augment to its lift in
 world `T`, split after restriction along `φ` and with relative-projective
 terms. The lifted-original bar and `P` have canonically isomorphic
 homology after balanced tensoring with `M`. -/
@@ -183,11 +203,13 @@ def balancedOriginalBarComparisonHomologyIso (M : ModuleCat.{m} Rᵐᵒᵖ) (N :
     (P : ChainComplex (ModuleCat.{max u v w} R) ℕ)
     (β : P ⟶ (ChainComplex.single₀ (ModuleCat.{max u v w} R)).obj
       ((ModuleCat.uliftFunctor.{max u v, w} R).obj N))
-    (σ : Functor.AugmentationSplit (ModuleCat.restrictScalars.{max u v w} φ) P ((ModuleCat.uliftFunctor.{max u v, w}
+    (σ : Functor.AugmentationSplit (ModuleCat.restrictScalars.{max u v w} φ) P
+      ((ModuleCat.uliftFunctor.{max u v, w}
       R).obj N) β)
     (hP : ∀ i, (ModuleCat.restrictScalars.{max u v w} φ).IsRelativeProjective (P.X i)) (n : ℕ) :
     (balancedOriginalFreeBarChain.{u, v, w, m} φ M N).homology n ≅
-      (Functor.mappedResolution (ModuleCat.BalancedTensor.functor.{0, v, m, max u v w} ℤ R M) P).homology n :=
+      (Functor.mappedResolution (ModuleCat.BalancedTensor.functor.{0, v, m, max u v w} ℤ R M)
+        P).homology n :=
   balancedBarComparisonHomologyIso.{u, v, w, m} φ M
     ((ModuleCat.uliftFunctor.{max u v, w} R).obj N) P β σ hP n
 

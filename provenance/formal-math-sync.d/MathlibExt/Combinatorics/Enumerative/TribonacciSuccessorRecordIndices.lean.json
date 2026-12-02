@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"backport": "pending", "disposition": "diverged", "path": "MathlibExt/Combinatorics/Enumerative/TribonacciSuccessorRecordIndices.lean", "published_sha256": "21e92ff4d2e17e4818a71977ee23068346695a27c9c5d90d01a82d3b7e5f8ca2", "rationale": "Move and prove MetaMathlibExt.tribonacciSucc_record_indices from WantedExt/Combinatorics/Enumerative/TribonacciWythoffWanted.lean, preserving its statement and docstring (Chen et al., Proposition 4(1) and the negative analogue)."}
+  ]
+}

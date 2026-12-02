@@ -18,6 +18,8 @@ public import MathlibExt.NumberTheory.Digits.OrdinaryMomentRecurrence
 public import MathlibExt.NumberTheory.Digits.IrwinSeriesMeasuresIrwinSumZeroLowerBounds
 public import MathlibExt.NumberTheory.Digits.IrwinSeriesMeasuresComplementaryMomentRecurrenceProperties
 public import MathlibExt.NumberTheory.Digits.IrwinSeriesMeasuresIntegralIrwinMeasureSucc
+public import MathlibExt.NumberTheory.Digits.IrwinSeriesOrdinaryMoments
+public import MathlibExt.NumberTheory.Digits.IrwinSeriesComplementaryMoments
 
 namespace MetaMathlibExt
 
@@ -113,60 +115,6 @@ public theorem_wanted irwinSum_strictAnti_and_tendsto
     (d ≠ 0 → StrictAntiOn (irwinSum b d) (Set.Ici 1)) ∧
     (d = 0 → StrictAnti (irwinSum b d)) ∧
     Tendsto (irwinSum b d) atTop (nhds ((b : ℝ) * Real.log b))
-
-/-- **Prefix sums as alternating ordinary-moment series.** Let $b > 1$, let $d < b$ be a digit, let
-$n$ be a positive integer, let $k(n)$ be the number of occurrences of $d$ in the base-$b$
-expansion of $n$, and let $k \ge k(n)$. Write $u_{j;m} = \int_{[0,1)} x^m \, d\mu_j(x)$ for the
-ordinary moments of the Irwin measure $\mu_j$. Then there is a real number $S$ such that the
-reciprocals $1/N$ of the positive integers $N$ whose base-$b$ expansion begins with that of $n$
-and contains exactly $k$ occurrences of $d$ have sum $S$, and the partial sums
-$\sum_{m=0}^{M} (-1)^m u_{k - k(n);m} / n^{m+1}$ converge to $S$ as $M \to \infty$. The first
-sum is unconditional; for the alternating series only the convergence of the ordered partial
-sums is asserted, since for $n = 1$ it can converge only conditionally (for example for
-$b = 10$, $d = 0$ and $k = 0$).
-
-Source: Jean-François Burnol,
-*Measures for the Summation of Irwin Series*, INTEGERS 26 (2026), Article A11,
-Corollary 1. -/
-public theorem_wanted leadingReciprocal_hasSum_ordinaryMoments
-    (b d : ℕ) (hb : 1 < b) (hd : d < b) (k n : ℕ)
-    (hn : 0 < n) (hnk : digitCount b d n ≤ k) :
-    ∃ S : ℝ,
-      HasSum (leadingReciprocalTerm b d k n) S ∧
-      OrderedHasSum
-        (fun m : ℕ =>
-          (-1 : ℝ) ^ m * ordinaryMoment b d (k - digitCount b d n) m hd /
-            (n : ℝ) ^ (m + 1)) S
-
-/-- **Prefix sums as complementary-moment series.** Let $b > 1$, let $d < b$ be a digit, let $n$
-be a positive integer, let $k(n)$ be the number of occurrences of $d$ in the base-$b$ expansion
-of $n$, and let $k \ge k(n)$. Write $v_{j;m} = \int_{[0,1)} (1 - x)^m \, d\mu_j(x)$ for the
-complementary moments of the Irwin measure $\mu_j$. Then there is a real number $S$ such that
-the reciprocals $1/N$ of the positive integers $N$ whose base-$b$ expansion begins with that of
-$n$ and contains exactly $k$ occurrences of $d$ have sum $S$, and the series
-$\sum_{m \ge 0} v_{k - k(n);m} / (n+1)^{m+1}$ also has sum $S$. Moreover every term
-$v_{k - k(n);m} / (n+1)^{m+1}$ of this series is positive, and the series is summable.
-
-Positivity plus summability renders the paper's phrase "positive series with geometric
-convergence"; no explicit ratio is asserted.
-
-Source: Jean-François Burnol, *Measures for the Summation of
-Irwin Series*, INTEGERS 26 (2026), Article A11, Corollary 2. -/
-public theorem_wanted leadingReciprocal_hasSum_complementaryMoments
-    (b d : ℕ) (hb : 1 < b) (hd : d < b) (k n : ℕ)
-    (hn : 0 < n) (hnk : digitCount b d n ≤ k) :
-    ∃ S : ℝ,
-      HasSum (leadingReciprocalTerm b d k n) S ∧
-      HasSum
-        (fun m : ℕ =>
-          complementaryMoment b d (k - digitCount b d n) m hd /
-            ((n : ℝ) + 1) ^ (m + 1)) S ∧
-      (∀ m : ℕ, 0 <
-        complementaryMoment b d (k - digitCount b d n) m hd /
-          ((n : ℝ) + 1) ^ (m + 1)) ∧
-      Summable (fun m : ℕ =>
-        complementaryMoment b d (k - digitCount b d n) m hd /
-          ((n : ℝ) + 1) ^ (m + 1))
 
 /-- **Local structure of the Irwin measures on half-open intervals.** Let $b > 1$ and $d < b$ be
 natural numbers, and for each natural number $k$ let $\mu_k$ be the Irwin measure of base $b$ and

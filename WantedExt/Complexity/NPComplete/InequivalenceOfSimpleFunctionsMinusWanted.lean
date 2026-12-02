@@ -50,7 +50,7 @@ trees `MinusExpr`, evaluated by `MinusExpr.eval`; `minus` is truncated subtracti
 no functions). The instance gives each expression as its prefix (Polish) token list
 `MinusExpr.tokens`, as in the parent: `(0, k)` is the variable `xₖ`, `(1, c)` is the constant
 `c`, and `(2, 0)` is `minus`, followed by the tokens of its two operands in order. Every token
-fixes its operator's arity, so a token list determines its tree.
+fixes its operator's arity, so a token list determines its tree (not proved here).
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
@@ -85,7 +85,13 @@ def MinusExpr.tokens : MinusExpr → List (ℕ × ℕ)
   | .const c => [(1, c)]
   | .minus e e' => (2, 0) :: (e.tokens ++ e'.tokens)
 
-/-- An instance: the number `|X|` of variables, and the prefix token lists of `f` and `g`. -/
+/-- An instance: the number `|X|` of variables, and the prefix token lists of `f` and `g`.
+The raw type is any natural number with any two lists of natural pairs, so a token list need
+not parse: it may be empty, have too few or too many operand tokens, or hold a token that
+`MinusExpr.tokens` never produces (an operator code `≥ 3`, or `(2, c)` with `c ≠ 0`), and its
+variable indices and constants are unconstrained (a constant `0` is representable).
+`WellFormed` (through `IsExpr`) requires each list to be the token list of an expression whose
+variables are among `x₀, …, x_{|X|-1}` and whose constants are positive. -/
 abbrev InequivalenceOfSimpleFunctionsMinusInstance :=
   ℕ × List (ℕ × ℕ) × List (ℕ × ℕ)
 

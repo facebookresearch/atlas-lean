@@ -1,12 +1,10 @@
 # Survival probability of a tumour lineage in a discrete-time branching process
 
-Model tumour growth as a discrete-time Galton–Watson process in which, at each time step, every cell independently either divides into two daughters with probability $(1+a)/2$ or dies with probability $(1-a)/2$, where $a \in (0,1)$ is the growth coefficient, the division probability minus the death probability per step. Started from a single cell, the lineage survives forever with probability
+Model tumour growth as a discrete-time Galton–Watson process in which, at each time step, every cell independently either divides into two daughters with probability $(1+a)/2$ or dies with probability $(1-a)/2$, where the growth coefficient $a$ is the division probability minus the death probability per step. For every $0 < a < 1$, the lineage of a single cell goes extinct with probability $(1-a)/(1+a)$ and survives forever with probability
 
-$$P_{\mathrm{surv}} = \frac{2a}{1+a} \;\approx\; 2a \quad (a \ll 1),$$
+$$P_{\mathrm{surv}}(a) = 1 - \frac{1-a}{1+a} = \frac{2a}{1+a}.$$
 
-and goes extinct with probability $(1-a)/(1+a)$.
-
-In a two-type version in which a resident cell of growth coefficient $a$ produces, upon division, one daughter carrying an additional driver mutation with probability $u$, and mutant cells have their own growth coefficient $b \ge a$, the extra driver does **not** change the survival probability of the tumour as a whole whenever $u$ is small (and, under a density limit, whenever the carrying capacity $K$ is large): the first mutant typically appears when the tumour already holds about $1/u$ cells — or about $K$ cells when $K < 1/u$ — by which time extinction is no longer possible.
+Moreover $P_{\mathrm{surv}}(a)/a \to 2$ as $a \to 0^+$, so that $P_{\mathrm{surv}}(a) \approx 2a$ for $a \ll 1$.
 
 ## Depends on
 
@@ -18,9 +16,21 @@ In a two-type version in which a resident cell of growth coefficient $a$ produce
 
 ## Proof sketch
 
-Let $q$ be the extinction probability of the lineage of a single cell. Conditioning on the first step, $q = \frac{1-a}{2} + \frac{1+a}{2} q^2$, whose roots are $q = 1$ and $q = (1-a)/(1+a)$; for $a > 0$ the process is supercritical, with mean offspring number $1 + a > 1$, so the extinction probability is the smaller root and $P_{\mathrm{surv}} = 1 - q = 2a/(1+a)$. Expanding for small $a$ gives the familiar $2a$, the discrete-time counterpart of Haldane's survival probability $2s$ for a slightly advantageous mutant. The claim about the additional driver is a statement about timescales rather than about the branching process itself: extinction of a supercritical lineage occurs within the first few generations with probability $q$, while the first surviving mutant lineage appears only after the resident population has grown to size of order $1/u$, so the two events are effectively decoupled and the tumour's fate is settled before the second driver matters. What the second driver does change is the *time* to a given detection size, which is where the density-limited (logistic) and exponential versions of the model differ.
+Let $q$ be the extinction probability of the lineage of a single cell. It is the least root in $[0,1]$ of $q = \frac{1-a}{2} + \frac{1+a}{2} q^2$, the fixed-point equation of the offspring generating function. The roots are $q = 1$ and $q = (1-a)/(1+a)$, and for $0 < a < 1$ the second lies in $(0,1)$, so $q = (1-a)/(1+a)$ and $P_{\mathrm{surv}}(a) = 1 - q = 2a/(1+a)$. Hence $P_{\mathrm{surv}}(a)/a = 2/(1+a) \to 2$ as $a \to 0^+$.
+
+## Remarks
+
+Reiter et al. study a two-type version of this process. When a resident cell, of growth coefficient $a$, divides, one of its two daughters receives an additional driver mutation with probability $u$; mutant cells divide with probability $(1+b)/2$ and die with probability $(1-b)/2$. In their exponential version $a$ and $b$ are constant, with $0 < a < b \le 1$; in their density-limited, or logistic, version the resident growth coefficient at tumour size $X$ is $a(1 - X/K)$, but not less than $-1$, while $b$ stays constant. They find (Results, first paragraph) that for small $u$, and large carrying capacity $K$ under the density limit, the additional driver has no effect on the survival probability of the tumour, because the mutation "generally occurs when the number of cells in the tumor is $\sim 1/u$ (or $K$, in the logistic model when $K < 1/u$) and there is no longer a chance for extinction".
+
+In the exponential version this holds in the limit $u \to 0$, not for fixed $u > 0$. A tumour started by one resident cell dies out with probability $q_u$, the least root in $[0,1]$ of
+
+$$q = \frac{1-a}{2} + \frac{1+a}{2}\Bigl((1-u)\,q^2 + u\,q\,\frac{1-b}{1+b}\Bigr),$$
+
+where $(1-b)/(1+b)$ is the extinction probability of a mutant's lineage. The right-hand side exceeds $q$ at $q = 0$ and, for $0 < u \le 1$, falls below it at $q = (1-a)/(1+a)$, since $(1-b)/(1+b) < (1-a)/(1+a)$. So for every $0 < u \le 1$ the tumour survives with probability $1 - q_u > 2a/(1+a)$. As $u \to 0$, $q_u \to (1-a)/(1+a)$, since at $u = 0$ the two roots $(1-a)/(1+a)$ and $1$ are distinct, so $1 - q_u \to 2a/(1+a)$.
+
+In the density-limited version without mutation ($u = 0$), all cells die in the step after the tumour reaches $K(1 + 1/a)$ cells, so it stays below $2K(1 + 1/a)$ cells; since each cell dies with probability at least $(1-a)/2$ in every step, the tumour dies out with probability 1. The statement above takes $a$ constant.
 
 ## Sources
 
-- J. G. Reiter, I. Bozic, B. Allen, K. Chatterjee, M. A. Nowak, "The effect of one additional driver mutation on tumor progression", *Evolutionary Applications* 6 (2013), 34–45, <https://doi.org/10.1111/eva.12020> (PMC3567469). Methods, "Model", and Results, first paragraphs on tumour survival probability.
+- J. G. Reiter, I. Bozic, B. Allen, K. Chatterjee, M. A. Nowak, "The effect of one additional driver mutation on tumor progression", *Evolutionary Applications* 6(1) (2013), 34–45, <https://doi.org/10.1111/eva.12020> (PMC3567469). Materials and methods, "The model"; Results, second paragraph (the survival probability) and first paragraph (the additional driver, see Remarks).
 - I. Bozic, T. Antal, H. Ohtsuki, et al., "Accumulation of driver and passenger mutations during tumor progression", *Proc. Natl. Acad. Sci. USA* 107 (2010), 18545–18550, <https://doi.org/10.1073/pnas.1010978107>.

@@ -14,6 +14,7 @@ public import Mathlib.NumberTheory.Real.GoldenRatio
 public import Mathlib.NumberTheory.Rayleigh
 public import MathlibExt.NumberTheory.BronzeMetallicIdentities
 public import MathlibExt.NumberTheory.GreedyOddFibonacciFloor
+public import MathlibExt.NumberTheory.OlympicGamesNumerationFloorGreedyPellHalfCompanion
 public import MathlibExt.NumberTheory.OddFibonacciGoldenRatio
 public import MathlibExt.NumberTheory.OddFibonacciRepresentation
 public import MathlibExt.NumberTheory.PellLucasSequence
@@ -23,6 +24,8 @@ public import MathlibExt.NumberTheory.OlympicGamesNumerationExistsPellHalfCompan
 public import MathlibExt.NumberTheory.OlympicGamesNumerationExistsTwoPellHalfCompanionRepresentation
 public import MathlibExt.NumberTheory.OlympicGamesNumerationFloorGreedyMixedBronze
 public import MathlibExt.NumberTheory.OlympicGamesNumerationFloorGreedyBronzeCompanionSumMul
+public import MathlibExt.NumberTheory.OlympicGamesNumerationFloorGreedyTwoPell
+public import MathlibExt.NumberTheory.OlympicGamesBronzePositions
 
 /-!
 # Fibonacci and Pell numeration identities from the Olympic games
@@ -54,37 +57,6 @@ namespace MetaMathlibExt
 
 open Finset
 
-/-- **Moves of the Beatty octal game.** Let $\alpha$ and $\beta$ be real numbers. In the Beatty
-octal game for $\alpha$ and $\beta$, a move takes a heap of $n$ tokens to a heap of $m$ tokens
-exactly when one of the following holds: $n \ge 1$, $n = \lfloor k\alpha \rfloor$ for some
-integer $k \ge 1$, and $m = 0$ (the whole heap is removed); or $m = n - i$ for some natural
-number $i$ with $1 \le i < n$ and $i = \lfloor k\beta \rfloor$ for some integer $k \ge 1$
-(removing $i$ tokens leaves a nonempty heap).
-
-When $\alpha$ and $\beta$ are complementary, so that every $i \ge 1$ lies in exactly one of the
-Beatty sequences $\{\lfloor k\alpha \rfloor : k \ge 1\}$ and
-$\{\lfloor k\beta \rfloor : k \ge 1\}$, this is the octal game with code
-$0{\cdot}d_1 d_2 d_3 \ldots$, where $d_i = 1$ if $i$ lies in the first sequence and $d_i = 2$ if
-$i$ lies in the second.
-
-Source: Michael Fisher, Keith Hazen, and Craig Tennenhouse, *Olympic Games: Three Impartial
-Games with Infinite Octal Codes*, INTEGERS 24 (2024), Article G3, Section 1.1 (octal codes) and
-the codes of the gold, silver and bronze games in Sections 2, 3, 4. -/
-def beattyOctalMove (α β : ℝ) (n m : ℕ) : Prop :=
-  (0 < n ∧ (∃ k : ℤ, 0 < k ∧ beattySeq α k = n) ∧ m = 0) ∨
-    ∃ i : ℕ, (∃ k : ℤ, 0 < k ∧ beattySeq β k = i) ∧ 0 < i ∧ i < n ∧ m = n - i
-
-/-- **Moves of a Beatty octal game decrease the heap.** For all real numbers $\alpha$, $\beta$
-and all natural numbers $n$, $m$: if a move of the Beatty octal game for $\alpha$ and $\beta$
-takes a heap of $n$ tokens to a heap of $m$ tokens, then $m < n$.
-
-Consequently every play of the game terminates.
-
-Source: Michael Fisher, Keith Hazen, and Craig Tennenhouse, *Olympic Games: Three Impartial
-Games with Infinite Octal Codes*, INTEGERS 24 (2024), Article G3, Section 1.1. -/
-theorem beattyOctalMove_lt {α β : ℝ} {n m : ℕ} (h : beattyOctalMove α β n m) : m < n := by
-  rcases h with ⟨hn, -, rfl⟩ | ⟨i, -, hi, hin, rfl⟩ <;> omega
-
 /-- **P-positions of the gold game.** Let $\varphi$ be the golden ratio and $F_n$ the Fibonacci
 numbers ($F_1 = F_2 = 1$). In the gold game a heap of $n$ tokens may be removed entirely when
 $n = \lfloor k\varphi \rfloor$ for some integer $k \ge 1$, and $i$ tokens may be removed from a
@@ -103,45 +75,6 @@ theorem_wanted goldGame_pPositions (P : Set ℕ)
     (hP : ∀ x, x ∈ P ↔ x = 0 ∨ ∃ k, 1 ≤ k ∧ x = Nat.fib (2 * k + 1)) :
     (∀ x y, x ∈ P → beattyOctalMove Real.goldenRatio (1 + Real.goldenRatio) x y → y ∉ P) ∧
       ∀ x, x ∉ P → ∃ y, beattyOctalMove Real.goldenRatio (1 + Real.goldenRatio) x y ∧ y ∈ P
-
-/-- **Floor of greedy Pell sums times $1 + \sqrt 2$.** Let $P_n$ be the Pell numbers ($P_0 = 0$,
-$P_1 = 1$, $P_{n+2} = 2P_{n+1} + P_n$) and $H_n$ the half-companion Pell numbers
-($H_0 = H_1 = 1$, $H_{n+2} = 2H_{n+1} + H_n$). Let $R_k = P_k$ and $R'_k = H_k$ for odd $k$, and
-$R_k = H_k$ and $R'_k = P_k$ for even $k$. Let $n$ be a natural number and $a_1, a_2, \dots$
-natural numbers such that $\sum_{k=1}^{m-1} a_k R_k < R_m$ for every $1 \le m \le n + 1$, and let
-$t = \sum_{k=1}^{n} a_k R_k$. Then $\lfloor t (1 + \sqrt 2) \rfloor = \sum_{k=1}^{n} a_k R'_{k+1}$.
-
-The hypothesis says that the $a_k$ are the digits of the greedy representation of Theorem 5;
-$n$ need not be minimal.
-
-Source: Michael Fisher, Keith Hazen, and Craig Tennenhouse, *Olympic Games: Three Impartial
-Games with Infinite Octal Codes*, INTEGERS 24 (2024), Article G3, Theorem 6 (1). -/
-theorem_wanted floor_greedy_pell_halfCompanion_sum_mul_one_add_sqrt_two (R R' : ℕ → ℕ)
-    (hR : ∀ k, R k = if k % 2 = 1 then pellNumber k else pellLucasSequence k)
-    (hR' : ∀ k, R' k = if k % 2 = 1 then pellLucasSequence k else pellNumber k)
-    (n : ℕ) (a : ℕ → ℕ)
-    (ha : ∀ m, 1 ≤ m → m ≤ n + 1 → ∑ k ∈ Ico 1 m, a k * R k < R m) :
-    ⌊((∑ k ∈ Icc 1 n, a k * R k : ℕ) : ℝ) * (1 + Real.sqrt 2)⌋₊ =
-      ∑ k ∈ Icc 1 n, a k * R' (k + 1)
-
-/-- **Floor of greedy sums of $2P_k$ and $H_k$ times $(2 + \sqrt 2)/2$.** Let $P_k$ be the Pell
-numbers and $H_k$ the Pell–Lucas numbers ($H_0 = H_1 = 1$, $H_{k+2} = 2H_{k+1} + H_k$). Put
-$R_k = 2P_k$ and $R'_k = P_k$ for odd $k$, and $R_k = R'_k = H_k$ for even $k$. Let $n$ be a
-natural number and $a_0, a_1, \dots$ natural numbers such that $\sum_{k<m} a_k R_k < R_m$ for
-every $m \le n + 1$, and let $t = \sum_{k=0}^{n} a_k R_k$. Then
-$\lfloor t(2 + \sqrt 2)/2 \rfloor = \sum_{k=0}^{n} a_k R'_{k+1}$.
-
-The hypothesis says that the $a_k$ are the digits of the greedy representation of $t$ by the
-$R_k$; $n$ need not be minimal.
-
-Source: Michael Fisher, Keith Hazen, and Craig Tennenhouse, *Olympic Games: Three Impartial
-Games with Infinite Octal Codes*, INTEGERS 24 (2024), Article G3, Theorem 6 (2). -/
-theorem_wanted floor_greedy_two_pell_halfCompanion_sum_mul (R R' : ℕ → ℕ)
-    (hR : ∀ k, R k = if k % 2 = 1 then 2 * pellNumber k else pellLucasSequence k)
-    (hR' : ∀ k, R' k = if k % 2 = 1 then pellNumber k else pellLucasSequence k)
-    (n : ℕ) (a : ℕ → ℕ) (ha : ∀ m ≤ n + 1, ∑ k ∈ range m, a k * R k < R m) :
-    ⌊((∑ k ∈ range (n + 1), a k * R k : ℕ) : ℝ) * ((2 + Real.sqrt 2) / 2)⌋₊ =
-      ∑ k ∈ range (n + 1), a k * R' (k + 1)
 
 /-- **P-positions of the silver game.** Let $P_n$ be the Pell numbers and $H_n$ the Pell–Lucas
 numbers ($H_0 = H_1 = 1$, $H_{n+2} = 2H_{n+1} + H_n$). In the silver game a heap of $n$ tokens
@@ -225,28 +158,6 @@ theorem_wanted exists_bronze_companion_representation (R : ℕ → ℤ)
       (∀ k, 1 < k → (k % 3 = 1 → a k ≤ 4) ∧ (k % 3 ≠ 1 → a k ≤ 1)) ∧
       ∀ k, a k = 4 → a (k - 1) = 0 ∧ a (k + 1) = 0 ∧ a (k - 3) < 4 ∧ a (k + 3) < 4
 
-
-/-- **P-positions of the bronze game.** Let $\alpha = (3 + \sqrt{13})/2$ and
-$\beta = (5 + \sqrt{13})/6$, let $B_n$ be the bronze numbers, and let $C_n$ and $D_n$ be the
-companion bronze numbers of the first and second type. Let $P$ be the set of natural numbers
-$x$ such that $x = 0$ or $x \in \{B_{2k+1}, C_{2k+2}, D_{2k+2}\}$ for some natural number $k$.
-Then, in the Beatty octal game for $\alpha$ and $\beta$, no move takes a heap whose size lies
-in $P$ to a heap whose size lies in $P$, and from every heap whose size is not in $P$ some move
-leads to a heap whose size lies in $P$.
-
-So $P$ is stable and absorbing for the moves of the game; since every move decreases the heap,
-this determines $P$ as the set of P-positions, the heap sizes from which the previous player
-wins: $0, B_1, C_2, D_2, B_3, C_4, D_4, \ldots$
-
-Source: Michael Fisher, Keith Hazen, and Craig Tennenhouse, *Olympic Games: Three Impartial
-Games with Infinite Octal Codes*, INTEGERS 24 (2024), Article G3, Theorem 11. -/
-theorem_wanted bronzeGame_pPositions (P : Set ℕ)
-    (hP : ∀ x, x ∈ P ↔ x = 0 ∨ ∃ k, (x : ℤ) = lucasU bronzeLucasParams (2 * k + 1) ∨
-      (x : ℤ) = bronzeCompanionFirst (2 * k + 2) ∨ (x : ℤ) = bronzeCompanionSecond (2 * k + 2)) :
-    (∀ x y, x ∈ P →
-        beattyOctalMove ((3 + Real.sqrt 13) / 2) ((5 + Real.sqrt 13) / 6) x y → y ∉ P) ∧
-      ∀ x, x ∉ P →
-        ∃ y, beattyOctalMove ((3 + Real.sqrt 13) / 2) ((5 + Real.sqrt 13) / 6) x y ∧ y ∈ P
 
 end
 

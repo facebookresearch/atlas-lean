@@ -12,7 +12,7 @@ A character is *convex* on $T$ if $\ell(T, \chi) = |\chi(X)| - 1$, i.e. each sta
 
 ## Depends on
 
-- [Fitch's algorithm](../../small-parsimony-problem/fitch.md)
+- [Fitch's algorithm](../../likelihood-and-parsimony/small-parsimony-problem/fitch.md)
 
 ## Expansion
 
