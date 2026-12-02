@@ -13,11 +13,11 @@ public import Mathlib.Geometry.Euclidean.Sphere.Power
 /-!
 # Brahmagupta's theorem for orthodiagonal cyclic quadrilaterals
 
-When two perpendicular chords meet strictly inside both, the perpendicular to a side through
-that intersection contains the midpoint of the opposite side. The proof uses intersecting
-chords: the two inner products along the diagonals, based at their intersection, are equal
-because each is minus the corresponding product of chord lengths. Orthogonality kills the
-mixed terms in the inner product with the side.
+When the perpendicular chords `AC` and `BD` of the same sphere meet at `M` strictly inside
+both, the perpendicular to `BC` through `M` contains the midpoint of `AD`. By intersecting
+chords, `|MA| · |MC| = |MB| · |MD|`. The two corresponding inner products based at `M` are
+therefore equal, since each is the negative of its product. Orthogonality makes the mixed
+terms in the inner product with `BC` vanish.
 
 ## References
 
