@@ -13,3 +13,4 @@ Best match graphs record, for every gene, its evolutionarily closest relatives i
 - [Graph representations of gene family histories](graph-representations-of-gene-family-histories/README.md)
 - [Orientation of Fitch graphs](orientation-of-fitch-graphs/README.md)
 - [Quasi-best match graphs](quasi-best-match-graphs/README.md)
+- [Least resolved trees of best match graphs](least-resolved-trees-of-best-match-graphs/README.md)
