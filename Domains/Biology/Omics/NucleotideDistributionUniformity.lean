@@ -51,12 +51,12 @@ repeat units (`distributionUniformity.IsConsensus`).
 ## Implementation notes
 
 Positions and columns are numbered from `0`, the source's from `1`: position `k : Fin n` is the
-source's position `k + 1`, column `j : Fin p` is its column `j + 1`, and the source's congruence
-`k + 1 ≡ j + 1 (mod p)` reads `k % p = j`. The variance of the entries is ATLAS's divide-by-`4p`
-variance `MathlibExt.Probability.FiniteProbability.sampleVar`. The bound rests on
-`∑_α f_{α,j}² ≤ (∑_α f_{α,j})²` (`Finset.sum_sq_le_sq_sum_of_nonneg`), with equality exactly when
-the column has at most one nonzero entry. It needs `p ∣ n`: for the one-letter sequence `A` and
-`p = 2`, `NDU(2) = 7/8` exceeds `(3/4) CP(2) = 3/8`.
+source's position `k + 1`, column `j : Fin p` is its column `j + 1`, and position `k + 1` falls
+in column `j + 1` when `k + 1 ≡ j + 1 (mod p)`, that is, when `k % p = j`. The variance of the
+entries is ATLAS's divide-by-`4p` variance `MathlibExt.Probability.FiniteProbability.sampleVar`.
+The bound rests on `∑_α f_{α,j}² ≤ (∑_α f_{α,j})²` (`Finset.sum_sq_le_sq_sum_of_nonneg`), with
+equality exactly when the column has at most one nonzero entry. It needs `p ∣ n`: for the
+one-letter sequence `A` and `p = 2`, `NDU(2) = 7/8` exceeds `(3/4) CP(2) = 3/8`.
 
 ## References
 
@@ -76,10 +76,11 @@ variable {n : ℕ}
 Let `s : Fin n → Fin 4` be a DNA sequence of length `n`, with the nucleotides numbered `0 = A`,
 `1 = C`, `2 = G`, `3 = T`, and let `p` be a candidate period. Positions and columns are numbered
 from `0`: position `k : Fin n` is the source's position `k + 1` and column `j : Fin p` its column
-`j + 1`, so the source's congruence `k + 1 ≡ j + 1 (mod p)` reads `k % p = j`.
+`j + 1`. Position `k + 1` falls in column `j + 1` when `k + 1 ≡ j + 1 (mod p)`, that is, when
+`k % p = j`.
 
 * The **congruence-derivative (CD) matrix** `cdMatrix s p` is the `4 × p` matrix whose entry
-  `f_{α,j}` is the number of positions `k` with `s k = α` and `k % p = j`.
+  `f_{α,j} = cdMatrix s p α j` is the number of positions `k` with `s k = α` and `k % p = j`.
 * The **distribution uniformity** of `s` at period `p` is
   `DU(p) = ∑_α ∑_j (f_{α,j} - n / (4p))²`.
 * Its **normalized form** is `NDU(p) = DU(p) / n` (`normalized`), the **copy number** is
@@ -167,9 +168,9 @@ private lemma sum_sq_sub_quarter {x : Fin 4 → ℝ} {c : ℝ} (hx : ∑ α, x �
 
 namespace distributionUniformity
 
-variable (s : Fin n → Fin 4) (p : ℕ)
+variable (s : Fin n → Fin 4) {p : ℕ}
 
-@[simp] lemma cdMatrix_apply (α : Fin 4) (j : Fin p) :
+lemma cdMatrix_apply (α : Fin 4) (j : Fin p) :
     cdMatrix s p α j = #{k : Fin n | s k = α ∧ (k : ℕ) % p = j} :=
   rfl
 
@@ -184,7 +185,7 @@ lemma sum_cdMatrix_apply (j : Fin p) :
   exact congrArg card (filter_congr fun k _ => and_comm)
 
 -- The entries of the CD matrix sum to `n`.
-lemma sum_sum_cdMatrix {p : ℕ} (hp : 0 < p) : ∑ α, ∑ j, cdMatrix s p α j = n := by
+lemma sum_sum_cdMatrix (hp : 0 < p) : ∑ α, ∑ j, cdMatrix s p α j = n := by
   rw [sum_comm]
   simp_rw [sum_cdMatrix_apply]
   calc ∑ j : Fin p, #{k : Fin n | (k : ℕ) % p = j}
@@ -196,7 +197,7 @@ lemma sum_sum_cdMatrix {p : ℕ} (hp : 0 < p) : ∑ α, ∑ j, cdMatrix s p α j
     _ = n := by simp
 
 -- If `p ∣ n`, every residue class modulo `p` holds `n / p` positions.
-lemma card_filter_mod_eq {p : ℕ} (hp : 0 < p) (hpn : p ∣ n) (j : Fin p) :
+private lemma card_filter_mod_eq (hp : 0 < p) (hpn : p ∣ n) (j : Fin p) :
     #{k : Fin n | (k : ℕ) % p = j} = n / p := by
   have h : #{k : Fin n | (k : ℕ) % p = j} = #{x ∈ range n | x ≡ j [MOD p]} := by
     rw [← Nat.Iio_eq_range, ← Fin.map_valEmbedding_univ, filter_map, card_map]
@@ -206,14 +207,20 @@ lemma card_filter_mod_eq {p : ℕ} (hp : 0 < p) (hpn : p ∣ n) (j : Fin p) :
   simp
 
 -- If `p ∣ n`, every column of the CD matrix sums to `n / p`.
-lemma sum_cdMatrix_apply_of_dvd {p : ℕ} (hp : 0 < p) (hpn : p ∣ n) (j : Fin p) :
+lemma sum_cdMatrix_apply_of_dvd (hp : 0 < p) (hpn : p ∣ n) (j : Fin p) :
     ∑ α, cdMatrix s p α j = n / p := by
   rw [sum_cdMatrix_apply, card_filter_mod_eq hp hpn]
 
+end distributionUniformity
+
 /-! ### The distribution uniformity -/
 
+section
+
+variable (s : Fin n → Fin 4) {p : ℕ}
+
 -- `DU(p) = ∑_{α,j} f_{α,j}² - n² / (4p)` (the source's Eq. (3)).
-lemma distributionUniformity_eq_sum_sq_sub {p : ℕ} (hp : 0 < p) :
+lemma distributionUniformity_eq_sum_sq_sub (hp : 0 < p) :
     distributionUniformity s p = ∑ α, ∑ j, (cdMatrix s p α j : ℝ) ^ 2 - n ^ 2 / (4 * p) := by
   have hsum : ∑ α, ∑ j, (cdMatrix s p α j : ℝ) = n := by
     exact_mod_cast sum_sum_cdMatrix s hp
@@ -227,7 +234,7 @@ lemma distributionUniformity_eq_sum_sq_sub {p : ℕ} (hp : 0 < p) :
   ring
 
 -- With `c = n / p`, if `p ∣ n` then `DU(p) = ∑_j (∑_α f_{α,j}² - c² / 4)`.
-lemma distributionUniformity_eq_sum_col {p : ℕ} (hp : 0 < p) (hpn : p ∣ n) :
+lemma distributionUniformity_eq_sum_col (hp : 0 < p) (hpn : p ∣ n) :
     distributionUniformity s p =
       ∑ j, (∑ α, (cdMatrix s p α j : ℝ) ^ 2 - ((n / p : ℕ) : ℝ) ^ 2 / 4) := by
   have hc : (n : ℝ) / (4 * p) = ((n / p : ℕ) : ℝ) / 4 := by
@@ -238,9 +245,15 @@ lemma distributionUniformity_eq_sum_col {p : ℕ} (hp : 0 < p) (hpn : p ∣ n) :
   rw [hc]
   exact sum_sq_sub_quarter (by exact_mod_cast sum_cdMatrix_apply_of_dvd s hp hpn j)
 
+end
+
+namespace distributionUniformity
+
+variable (s : Fin n → Fin 4) {p : ℕ}
+
 -- If `p ∣ n` and `n ≥ 1`, then `NDU(p) ≤ (3/4) CP(p)`, with equality exactly when every column of
 -- the CD matrix has at most one nonzero entry.
-lemma normalized_le_and_eq_iff {p : ℕ} (hp : 0 < p) (hpn : p ∣ n) (hn : 0 < n) :
+lemma normalized_le_and_eq_iff (hp : 0 < p) (hpn : p ∣ n) (hn : 0 < n) :
     normalized s p ≤ 3 / 4 * copyNumber n p ∧
       (normalized s p = 3 / 4 * copyNumber n p ↔
         ∀ j, ∃ α, ∀ β, β ≠ α → cdMatrix s p β j = 0) := by
@@ -318,7 +331,7 @@ lemma sup_cdMatrix_eq_of_isConsensus {d : Fin p → Fin 4} (hd : IsConsensus s p
 
 -- For a consensus repeat unit `d`, `PR(p)` is the fraction of the positions `k` that carry the
 -- letter `d j` of their column `j = k % p`.
-lemma perfectLevel_eq_of_isConsensus {p : ℕ} (hp : 0 < p) {d : Fin p → Fin 4}
+lemma perfectLevel_eq_of_isConsensus (hp : 0 < p) {d : Fin p → Fin 4}
     (hd : IsConsensus s p d) :
     perfectLevel s p = #{k : Fin n | ∃ j : Fin p, (k : ℕ) % p = j ∧ s k = d j} / n := by
   have hcount : ∑ j, cdMatrix s p (d j) j =
@@ -336,11 +349,11 @@ lemma perfectLevel_eq_of_isConsensus {p : ℕ} (hp : 0 < p) {d : Fin p → Fin 4
       obtain rfl : j' = j := Fin.ext (h1.symm.trans h3')
       exact ⟨h2, h1⟩
   rw [perfectLevel]
-  simp only [sup_cdMatrix_eq_of_isConsensus s p hd, hcount]
+  simp only [sup_cdMatrix_eq_of_isConsensus s hd, hcount]
 
 -- For `n ≥ 1`, `PR(p) = 1` exactly when every column of the CD matrix has at most one nonzero
 -- entry.
-lemma perfectLevel_eq_one_iff {p : ℕ} (hp : 0 < p) (hn : 0 < n) :
+lemma perfectLevel_eq_one_iff (hp : 0 < p) (hn : 0 < n) :
     perfectLevel s p = 1 ↔ ∀ j, ∃ α, ∀ β, β ≠ α → cdMatrix s p β j = 0 := by
   have hn' : (n : ℝ) ≠ 0 := by positivity
   have hle : ∀ j ∈ (univ : Finset (Fin p)),
@@ -361,7 +374,7 @@ lemma perfectLevel_eq_one_iff {p : ℕ} (hp : 0 < p) (hn : 0 < n) :
 
 -- Every column of the CD matrix has at most one nonzero entry exactly when `s` is a perfect
 -- tandem repeat of a unit of length `p`.
-lemma forall_concentrated_iff :
+lemma forall_concentrated_iff_exists_unit :
     (∀ j, ∃ α, ∀ β, β ≠ α → cdMatrix s p β j = 0) ↔
       ∃ w : Fin p → Fin 4, ∀ (k : Fin n) (j : Fin p), (k : ℕ) % p = j → s k = w j := by
   constructor
@@ -384,9 +397,9 @@ end distributionUniformity
 `s : Fin n → Fin 4` be a DNA sequence and `p ≥ 1` a period, and let `f_{α,j}` be the entries of
 the CD matrix `cdMatrix s p` (see `distributionUniformity` for the definitions and the indexing).
 
-* The `4p` entries sum to `n`, their mean (`sampleMean`) is `n / (4p)`, and `DU(p)` is `4p` times
-  their variance (`sampleVar`, which divides by the number `4p` of entries). So `DU(p) ≥ 0`, with
-  `DU(p) = 0` exactly when every entry equals `n / (4p)`.
+* The `4p` entries sum to `n`, their mean `sampleMean` is `n / (4p)`, and `DU(p)` is `4p` times
+  their variance `sampleVar`, the mean of their squared deviations from their mean. So
+  `DU(p) ≥ 0`, with `DU(p) = 0` exactly when every entry equals `n / (4p)`.
 * A consensus repeat unit exists. For every word `d : Fin p → Fin 4` and column `j`, the entries
   `f_{α,j}` with `α ≠ d j` add up to the number of positions `k` with `k % p = j` and
   `s k ≠ d j`, the mismatches of column `j` against `d`. If `d` is a consensus repeat unit, `PR(p)`
@@ -431,7 +444,7 @@ theorem distributionUniformity_spec (s : Fin n → Fin 4) {p : ℕ} (hp : 0 < p)
       0 ≤ ∑ j, ((cdMatrix s p α j : ℝ) - n / (4 * p)) ^ 2 :=
     fun α _ => sum_nonneg fun j _ => sq_nonneg _
   refine ⟨⟨sum_sum_cdMatrix s hp, hmean, ?_, sum_nonneg hnonneg, ?_⟩,
-    ⟨exists_isConsensus s p, sum_erase_cdMatrix s p,
+    ⟨exists_isConsensus s, sum_erase_cdMatrix s,
       fun d hd => perfectLevel_eq_of_isConsensus s hp hd⟩,
     fun hpn => ⟨sum_cdMatrix_apply_of_dvd s hp hpn, fun hn => ?_⟩⟩
   · rw [sampleVar, hmean, hcard, Fintype.sum_prod_type, distributionUniformity,
@@ -444,7 +457,7 @@ theorem distributionUniformity_spec (s : Fin n → Fin 4) {p : ℕ} (hp : 0 < p)
   · obtain ⟨hle, heq⟩ := normalized_le_and_eq_iff s hp hpn hn
     refine ⟨hle, ?_⟩
     tfae_have 1 ↔ 2 := heq
-    tfae_have 2 ↔ 3 := forall_concentrated_iff s p
+    tfae_have 2 ↔ 3 := forall_concentrated_iff_exists_unit s
     tfae_have 4 ↔ 2 := perfectLevel_eq_one_iff s hp hn
     tfae_finish
 
