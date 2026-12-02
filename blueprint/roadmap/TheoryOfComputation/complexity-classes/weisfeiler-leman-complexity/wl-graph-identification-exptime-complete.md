@@ -4,7 +4,9 @@ For a simple uncolored graph $G$, say dimension $k>0$ identifies it if every fin
 
 In this identification model there is one two-sided tape, initially with the input at origin onward, blank elsewhere and the head at origin. False/true/blank are 1/2/0. A local transition reads the state and symbol, writes one symbol, moves left/stay/right, and enters the next state. State 0 is initial, 1 accepts and 2 rejects, with both halts absorbing. The exponential-time decider must halt on every word and be in state 1 exactly on members. The reduction must halt in state 1 with its binary result starting at origin and a blank immediately after it, with no constraints on cells farther away. The result word preserves membership in both directions. Both use natural $C,d$ per machine in the exact budgets stated above (polynomial $C(L+1)^d$ for reductions).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - One-dimensional neighbor refinement and higher-dimensional joint refinement, infimum of identifying dimensions, binary coding, and local tape deciders and reducers.
 
