@@ -18,7 +18,7 @@ import Mathlib.Data.Nat.Cast.Order.Ring
 # Minimum remaining gap cost for partial order alignment
 
 Van Dijk et al., [Fast and exact gap-affine partial order alignment with POASTA](https://doi.org/10.1093/bioinformatics/btae757),
-§§2.1–2.2, Definitions 1–2 and Lemma 1. We treat the linear-cost model. The query is indexed
+§§2.1–2.3, Definitions 1–2 and Lemma 1. We treat the linear-cost model. The query is indexed
 from zero: a cursor `i` has already consumed `i` letters. A graph edge entering the sink consumes
 no letter on either side. Subtracting one from a positive edge distance therefore counts character
 nodes, but subtracting one from the *zero* distance at the sink would give `-1` in signed
@@ -73,10 +73,14 @@ inductive Edit where
   | matchLetter | mismatch | insertion | deletion | finish
   deriving DecidableEq
 
-/-- For an acyclic labeled `G` with terminal sink and a length-`m` query `Q`, a legal labeled
-edge between cursor states. Reading `Q[i]` requires `i < m`; graph character steps require an
-edge to a non-sink. Insertions consume only query, deletions only graph, and finish consumes
-neither. Every endpoint has cursor at most `m`. -/
+/-- A legal move for a graph `G` and a length-`m` query `Q`:
+
+* `matchLetter` and `mismatch` move `(u, i) → (v, i + 1)` along an edge `u → v` with
+  `v ≠ G.sink` and `hi : i < m`. `matchLetter` requires `G.label v = Q ⟨i, hi⟩`;
+  `mismatch` requires `G.label v ≠ Q ⟨i, hi⟩`.
+* `insertion` moves `(u, i) → (u, i + 1)` at any vertex `u`, including the sink, when `i < m`.
+* `deletion` moves `(u, i) → (v, i)` along an edge `u → v` with `v ≠ G.sink` and `i ≤ m`.
+* `finish` moves `(u, i) → (G.sink, i)` along an edge `u → G.sink` when `i ≤ m`. -/
 inductive AlignStep (G : POAGraph V α) (Q : Fin m → α) : Edit → V × ℕ → V × ℕ → Prop where
   | matchLetter {u v i} (e : G.graph.Adj u v) (hv : v ≠ G.sink) (hi : i < m)
       (same : G.label v = Q ⟨i, hi⟩) : AlignStep G Q .matchLetter (u, i) (v, i + 1)
@@ -177,9 +181,10 @@ theorem AlignPath.at_sink {i : ℕ} (p : AlignPath G Q (G.sink, i) (G.sink, m)) 
   have hx : p.mismatchCount = 0 := zero_tally_of_sink p rfl _ rfl
   exact ⟨hg, hd, hx, by simpa [hg, hd] using p.conservation⟩
 
-/-- For any cursor `i`, length `m`, and natural character bounds `a,b`, return `m-i` at the sink
-and otherwise the excess above `b`, deficit below `a`, or zero inside `[a,b]` (§2.2, Def. 1).
-The latter is a lower bound when `[a,b]` contains every remaining graph character count. -/
+/-- Let `l = m - i` be the remaining query length in natural (truncated) subtraction, so `l = 0`
+when `i > m`. At the sink the estimate is `l`. Elsewhere it is `l - b` if `b < l`, otherwise
+`a - l` if `l < a`, and otherwise `0` (§2.2, Def. 1). If `a > b` and both tests hold, the
+excess `l - b` takes precedence. -/
 def minRemainingIndels (G : POAGraph V α) [DecidableEq V] (v : V) (i m a b : ℕ) : ℕ :=
   if v = G.sink then m - i else if b < m - i then m - i - b else if m - i < a then a - (m - i)
     else 0
@@ -380,6 +385,9 @@ theorem chain_minRemainingIndels [DecidableEq V] {n : ℕ} (pos : V ≃ Fin (n +
     split <;> (try split) <;> omega
 
 namespace GreedyExample
+
+-- The test module uses `graph`, `query`, `costs`, and `deleteC` to check the witness's edit
+-- counts and compare its cost with that of arbitrary completions.
 
 /-- The two-branch alphabet graph on `Fin 10`: positions `1,…,5` spell `AXXXX`, positions
 `6,…,8` spell `CAB`, `0` is the start and `9` is the shared character-free sink. -/
