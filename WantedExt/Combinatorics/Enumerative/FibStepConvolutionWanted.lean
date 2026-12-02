@@ -59,6 +59,8 @@ public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumNegOnePo
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionFibStepGFMixedTriple
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSubTwo
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionCompProdSumFibTetraPenta
+public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionCompProdSumTribTetraPenta
+public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionCompProdSumFibTribPenta
 
 set_option autoImplicit false
 
@@ -280,48 +282,6 @@ theorem_wanted compProdSum_fib_trib_tetra (n : ℕ) :
     compProdSum (fun i k => ![fibStep 2, fibStep 3, fibStep 4] i k) n =
       fibStep 4 (n + 4) + fibStep 4 (n + 2) - fibStep 3 (n + 5) +
         fibStep 2 (n + 3)
-
-/-- **Triple convolution of the tribonacci, tetranacci and pentanacci numbers.** Write $T_n$,
-$Q_n$ and $P_n$ for the Fibonacci $m$-step numbers $F^{(m)}_n$ with $m = 3, 4, 5$ respectively.
-For every integer $n \ge 7$,
-$2 \sum T_{k_1} Q_{k_2} P_{k_3} = P_n + P_{n-2} + P_{n-4} + T_n - T_{n-2} - 2Q_n$, where the sum
-runs over all triples $(k_1, k_2, k_3)$ of nonnegative integers with $k_1 + k_2 + k_3 = n - 7$.
-
-The source prints this identity with a factor $1/2$; it is stated here multiplied by $2$.
-
-Source: Robert Frontczak and Karol Gryszka, "General
-Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Theorem 27. -/
-theorem_wanted two_mul_compProdSum_trib_tetra_penta (n : ℕ)
-    (hn : 7 ≤ n) :
-    2 * compProdSum
-        (fun i k => ![fibStep 3, fibStep 4, fibStep 5] i k) (n - 7) =
-      fibStep 5 n + fibStep 5 (n - 2) + fibStep 5 (n - 4) +
-        fibStep 3 n - fibStep 3 (n - 2) - 2 * fibStep 4 n
-
-/-- **Triple convolution of the Fibonacci 2-, 3- and 5-step numbers.** Let $F_j$, $T_j$ and $P_j$
-be the Fibonacci $2$-, $3$- and $5$-step numbers, where the Fibonacci $k$-step numbers start
-$0, 1$ and each later term is the sum of the $k$ terms before it (terms of negative index being
-$0$). For every natural number $n \ge 5$,
-
-$$2 \sum_{k_1 + k_2 + k_3 = n - 5} F_{k_1} T_{k_2} P_{k_3} =
-P_n - P_{n-1} + P_{n-2} - T_n - T_{n-2} + F_{n-1},$$
-
-where the sum runs over all triples $(k_1, k_2, k_3)$ of natural numbers with
-$k_1 + k_2 + k_3 = n - 5$.
-
-The paper prints this identity with a factor $\tfrac{1}{2}$.
-
-Source: Robert Frontczak and Karol Gryszka, "General
-Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Theorem 29. -/
-theorem_wanted two_mul_compProdSum_fib_trib_penta (n : ℕ)
-    (hn : 5 ≤ n) :
-    2 * compProdSum
-        (fun i k => ![fibStep 2, fibStep 3, fibStep 5] i k) (n - 5) =
-      fibStep 5 n - fibStep 5 (n - 1) + fibStep 5 (n - 2) -
-        fibStep 3 n - fibStep 3 (n - 2) + fibStep 2 (n - 1)
-
 
 /-- **Convolution of four consecutive Fibonacci step sequences.** Write $F^{(s)}_k$ for the
 Fibonacci $s$-step numbers, and write $\sum_{K(4,N)}$ for a sum over all
