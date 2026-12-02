@@ -1626,6 +1626,22 @@ class Batches(unittest.TestCase):
         result = self.tool("verify")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
+    def test_make_stops_on_a_folder_that_does_not_exist(self) -> None:
+        taxonomy = json.loads((self.root / "scripts/taxonomy.json").read_text())
+        taxonomy["placements"]["MathlibExt/Algebra/Groups"]["folder"] = "group-basics-home"
+        self.merge(1, lambda: self.write("scripts/taxonomy.json", self.taxonomy_text(taxonomy)), "Graph: none\n")
+        result = self.tool("make", "--base", self.base)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("names the folder 'group-basics-home', which is no folder of Algebra/groups",
+                      result.stdout + result.stderr)
+        self.assertEqual(self.git("status", "--porcelain"), "")
+        # The folder the topic's pages are in already: make goes on, with nothing to sync.
+        taxonomy["placements"]["MathlibExt/Algebra/Groups"]["folder"] = "group-basics"
+        self.merge(2, lambda: self.write("scripts/taxonomy.json", self.taxonomy_text(taxonomy)), "Graph: none\n")
+        result = self.tool("make", "--base", self.base)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("Nothing to sync", result.stdout)
+
     def test_a_placement_keeps_a_modules_pages_together(self) -> None:
         self.lean_only_merges()
         self.assertEqual(self.tool("make", "--base", self.base).returncode, 0)

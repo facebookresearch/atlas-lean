@@ -420,27 +420,16 @@ This section studies the distances determined by finite point configurations.
         self.assertEqual(topic.slug, "alpha-entry")
         self.assertEqual(page.slug, "alpha-entry-2")
 
-    def test_a_field_reserves_a_named_folder_s_name_before_the_folder_exists(self):
-        # A topic of one page has no folder yet; its field keeps the name for it, in its parts too.
-        page, other = _target(2), _target(3)
-        page.slug = other.slug = "alpha-entry"
-        part = wiki.Container("F, part 2", "part-02", [other])
-        field = wiki.Container("F", "f", [page, part], reserved=frozenset({"alpha-entry"}))
-        wiki.assign_paths(field, Path("/r/F/f"))
-        self.assertEqual((page.slug, other.slug), ("alpha-entry-2", "alpha-entry-2"))
-
-    def test_a_named_folder_takes_no_address_a_page_or_the_ledger_holds(self):
+    def test_a_placement_names_only_a_folder_that_exists(self):
         folders = {("Field/f", "Topic"): "home"}
-        files = {"Field/f/README.md", "Field/f/part-02/README.md"}
+        pages = {"Field/f", "Field/f/part-02"}
 
         def parts(to):
             return ["Field/f/part-02"] if to == "Field/f" else []
-        self.assertEqual(wiki.occupied_folders(folders, files.__contains__, parts), [])
-        for occupied, retired in (({"Field/f/home.md"}, set()), ({"Field/f/part-02/home.md"}, set()),
-                                  (set(), {"Field/f/home"}), (set(), {"Field/f/part-02/home"})):
-            with self.subTest(occupied=occupied, retired=retired):
-                found = wiki.occupied_folders(folders, (files | occupied).__contains__, parts, retired)
-                self.assertEqual(len(found), 1)
+        self.assertEqual(len(wiki.missing_folders(folders, pages.__contains__, parts)), 1)
+        for where in ("Field/f/home", "Field/f/part-02/home"):
+            with self.subTest(where=where):
+                self.assertEqual(wiki.missing_folders(folders, (pages | {where}).__contains__, parts), [])
 
     def test_no_page_takes_the_name_of_its_folder_page(self):
         index, readme = _target(0), _target(1)
