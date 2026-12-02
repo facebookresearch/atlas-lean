@@ -10,8 +10,10 @@ module
 
 public import MathlibExt.Topology.Algebra.InfiniteSum.ProdPi
 public import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Algebra.BigOperators.Fin
 
-/-! Tests for `MetaMathlibExt.hasSum_prod_pi`. -/
+/-! Tests for `MetaMathlibExt.hasSum_prod_pi_of_summable_norm` and
+`MetaMathlibExt.hasSum_prod_pi`. -/
 
 @[expose] public section
 
@@ -45,5 +47,38 @@ example : HasSum (fun x : Bool → ℕ =>
 example (f : Empty → ℕ → ℝ) : HasSum (fun x : Empty → ℕ => ∏ i, f i (x i)) 1 := by
   have h := hasSum_prod_pi (f := f) (a := fun _ => 0) (fun i => i.elim) (fun i => i.elim)
   rwa [Fintype.prod_empty] at h
+
+private noncomputable def signedFactors (i : Fin 2) (n : ℕ) : ℝ :=
+  if n = i.val then (if i = 0 then -2 else 3) else 0
+
+-- Only the tuple (0, 1) contributes, and the two factors there are -2 and 3.
+example : HasSum (fun x : Fin 2 → ℕ => ∏ i, signedFactors i (x i)) (-6) ∧
+    HasSum (fun x : Fin 2 → ℕ => ‖∏ i, signedFactors i (x i)‖) 6 := by
+  have h (x : Fin 2 → ℕ) : (∏ i, signedFactors i (x i)) = if x = Fin.val then (-6 : ℝ) else 0 := by
+    have hx : x = Fin.val ↔ x 0 = 0 ∧ x 1 = 1 := by
+      constructor
+      · rintro rfl
+        simp
+      · rintro ⟨h₀, h₁⟩
+        funext i
+        fin_cases i <;> assumption
+    rw [Fin.prod_univ_two]
+    simp only [signedFactors, hx]
+    by_cases h₀ : x 0 = 0 <;> by_cases h₁ : x 1 = 1 <;> norm_num [h₀, h₁]
+  refine ⟨(hasSum_ite_eq Fin.val (-6 : ℝ)).congr_fun h, ?_⟩
+  refine (hasSum_ite_eq Fin.val (6 : ℝ)).congr_fun fun x => ?_
+  rw [h]
+  split_ifs <;> norm_num
+
+example : HasSum (fun x : Fin 2 → ℕ => ∏ i, signedFactors i (x i)) (-6) := by
+  have h (i : Fin 2) : HasSum (signedFactors i) (if i = 0 then -2 else 3) :=
+    hasSum_ite_eq _ _
+  have hn (i : Fin 2) : Summable (fun n => ‖signedFactors i n‖) := by
+    refine (hasSum_ite_eq i.val ‖(if i = 0 then -2 else 3 : ℝ)‖).summable.congr fun n => ?_
+    by_cases hni : n = i.val <;> simp [signedFactors, hni]
+  norm_num [Fin.prod_univ_two] at ⊢
+  have hc := hasSum_prod_pi_of_summable_norm hn h
+  norm_num [Fin.prod_univ_two] at hc
+  exact hc
 
 end MathlibExtTest.Topology.Algebra.InfiniteSum.ProdPi

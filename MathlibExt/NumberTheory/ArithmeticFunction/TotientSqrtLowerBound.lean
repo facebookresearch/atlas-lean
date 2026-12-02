@@ -12,10 +12,11 @@ public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Data.Nat.Totient
 
 /-!
-# A square-root lower bound for Euler's totient
+# Square-root lower bounds for Euler's totient
 
-For every positive integer `n`, Euler's totient function satisfies `√n / 2 ≤ φ n`
-(`MetaMathlibExt.sqrt_div_two_le_totient`). Ömer Avcı states this bound, citing W. Feit, as
+The sharp bound `√(n / 2) ≤ φ n` holds for every natural number `n`
+(`MetaMathlibExt.sqrt_half_le_totient`). For positive `n`, the weaker bound `√n / 2 ≤ φ n`
+appears as `MetaMathlibExt.sqrt_div_two_le_totient`. Ömer Avcı states the latter, citing W. Feit, as
 Lemma 2.1 of *Large Zsigmondy Primes* (arXiv:2011.06136v2), where it is used in the proof of the
 classification of large Zsigmondy primes.
 
@@ -75,6 +76,16 @@ private theorem le_two_mul_totient_sq (n : ℕ) : n ≤ 2 * n.totient ^ 2 :=
   (le_totient_sq_mul_gcd_two n).trans <| by
     rw [mul_comm 2]
     exact Nat.mul_le_mul_left _ (Nat.gcd_le_left n two_pos)
+
+/-- **Sharp square-root lower bound for Euler's totient.** For every natural number $n$,
+$\varphi(n) \ge \sqrt{n/2}$, with equality at $n = 2$.
+
+Source: Guy Fowler, *Some uniform effective results on André–Oort for sums of powers in*
+$\mathbb{C}^n$, proof of Proposition 2.7, [p. 616](https://doi.org/10.1017/S0305004125101825). -/
+public theorem sqrt_half_le_totient (n : ℕ) :
+    Real.sqrt ((n : ℝ) / 2) ≤ (n.totient : ℝ) := by
+  rw [Real.sqrt_le_left (by positivity), div_le_iff₀ two_pos, mul_comm (_ ^ 2) (2 : ℝ)]
+  exact_mod_cast le_two_mul_totient_sq n
 
 /-- **Square-root lower bound for Euler's totient.** For every positive integer $n$,
 $\varphi(n) \ge \sqrt{n}/2$, where $\varphi$ is Euler's totient function.

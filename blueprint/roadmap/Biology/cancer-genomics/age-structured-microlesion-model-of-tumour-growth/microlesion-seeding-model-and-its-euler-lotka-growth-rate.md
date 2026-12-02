@@ -28,7 +28,7 @@ If moreover $\phi_G$ is continuous almost everywhere and dominated by a nonincre
 
 ## Proof depends on
 
-- [Renewal equation for exponential growth](../../epidemiology/euler-lotka-equation-and-the-reproduction-number/renewal-exp-iff.md)
+- [Renewal equation for exponential growth](../../epidemiology/reproduction-numbers/euler-lotka-equation-and-the-reproduction-number/renewal-exp-iff.md)
 - [Laplace transform of a causal convolution](../../../Analysis/harmonic-analysis/integral-transforms/laplace-transform/laplace-transform-of-a-causal-convolution.md)
 - [Nonlattice constant identification](../../../Probability/point-processes/renewal-limits-nonlattice-constants-versus-latti/tendsto-scaled-of-key-renewal.md)
 

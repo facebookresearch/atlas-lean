@@ -21,6 +21,7 @@ problems", Journal of the ACM 26 (1979), 618-630, doi:10.1145/322154.322157.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -62,11 +63,15 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+NP-completeness is split into the two statements that `WantedExt/README.md` ("Splitting an
+NP-completeness proof") describes, for every hereditary `Φ` that holds for arbitrarily large
+connected graphs but not for all of them, with `propertyDec Φ ∈ P`: membership of
+`inducedConnectedSubgraphWithPropertyPiDec Φ` in `Cslib.Complexity.NP`, and a polynomial-time
+many-one reduction (`Cslib.Complexity.PolyManyOneRed`) to
+`inducedConnectedSubgraphWithPropertyPiDec Φ` from SAT (`Cslib.CookLevin.satDec`), which is already
+proved NP-complete. `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT
+turns the reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with
+membership into NP-completeness.
 -/
 
 /-- `Φ` holds for arbitrarily large connected graphs but not for all connected graphs. -/
@@ -91,16 +96,26 @@ noncomputable def inducedConnectedSubgraphWithPropertyPiDec (Φ : GraphProperty)
   | some i => decide (WellFormed i ∧ InducedConnectedSubgraphWithPropertyPiFeasible Φ i)
   | none => false
 
-/-- **INDUCED CONNECTED SUBGRAPH WITH PROPERTY Π is NP-complete** for every hereditary property
-`Π` that holds for arbitrarily large connected graphs but not for all connected graphs and can
-be tested in polynomial time. Source: Garey and Johnson (1979), [GT22]; Yannakakis (1978,
-1979). -/
-public theorem_wanted inducedConnectedSubgraphWithPropertyPi_npComplete (Φ : GraphProperty)
+/-- **INDUCED CONNECTED SUBGRAPH WITH PROPERTY Π belongs to NP for every hereditary property `Π`
+that holds for arbitrarily large connected graphs but not for all connected graphs and can be
+tested in polynomial time.** A yes-instance has a polynomially bounded certificate checkable in
+polynomial time. -/
+public theorem_wanted inducedConnectedSubgraphWithPropertyPi_mem_NP (Φ : GraphProperty)
     (hHer : IsHereditary Φ) (hNontriv : IsConnectedNontrivial Φ)
     (hPoly : propertyDec Φ ∈ MetaMathlibExt.ComplexityTheory.P) :
-    inducedConnectedSubgraphWithPropertyPiDec Φ ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (inducedConnectedSubgraphWithPropertyPiDec Φ)
+    inducedConnectedSubgraphWithPropertyPiDec Φ ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to INDUCED CONNECTED SUBGRAPH WITH PROPERTY Π for every hereditary property `Π`
+that holds for arbitrarily large connected graphs but not for all connected graphs and can be
+tested in polynomial time.** The reduction is polynomial-time and preserves the decision on every
+bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT22]; Yannakakis (1978, 1979).
+-/
+public theorem_wanted satDec_polyManyOneRed_inducedConnectedSubgraphWithPropertyPi
+    (Φ : GraphProperty) (hHer : IsHereditary Φ) (hNontriv : IsConnectedNontrivial Φ)
+    (hPoly : propertyDec Φ ∈ MetaMathlibExt.ComplexityTheory.P) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (inducedConnectedSubgraphWithPropertyPiDec Φ)
 
 end MetaMathlibExt.Complexity.NPComplete.InducedConnectedSubgraphWithPropertyPi

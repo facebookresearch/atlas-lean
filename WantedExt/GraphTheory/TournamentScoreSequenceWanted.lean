@@ -64,25 +64,6 @@ Triads", Journal of Integer Sequences 27 (2024), Article 24.8.7, Section 3. -/
 noncomputable def atomicGenerator (d : ℕ) : PowerSeries ℚ :=
   PowerSeries.mk fun n => (atomCount n d : ℚ) / n.factorial
 
-/-- **Proposition 3**: if `a_k` and `b_k` count the
-`α`- and `β`-structures on `k` labeled players and `c_n`
-counts the ways to split `{1, …, n}` into sets `S₁`, `S₂`
-and place an `α`-structure on `S₁` and a `β`-structure on
-`S₂` (so `c_n = ∑_{S₁ ⊆ [n]} a_{|S₁|} b_{n - |S₁|}`), then
-`C(x) = A(x) B(x)` for the exponential generating
-functions.
-
-Source: Ian R. Harris and Ryan P. A. McShane, "Counting
-Tournaments with a Specified Number of Circular
-Triads", Journal of Integer Sequences 27 (2024), Article 24.8.7, Proposition 3
-(`jis-2024-24.8.7-prop-3`). -/
-theorem_wanted egf_mul (a b c : ℕ → ℕ)
-    (hc : ∀ n, c n = ∑ S ∈ (Finset.range n).powerset,
-      a S.card * b (n - S.card)) :
-    PowerSeries.mk (fun n => (c n : ℚ) / n.factorial) =
-      PowerSeries.mk (fun n => (a n : ℚ) / n.factorial) *
-        PowerSeries.mk (fun n => (b n : ℚ) / n.factorial)
-
 /-- **Theorem 10**: the exponential generating function
 `G_d(x) = ∑_n g_d(n) xⁿ / n!` of tournaments with `d`
 circular triads is
