@@ -24,12 +24,14 @@ public import MathlibExt.Combinatorics.Enumerative.CentralBinomialBernstein
 public import MathlibExt.Combinatorics.Enumerative.CosinePowerIntegral
 public import MathlibExt.Combinatorics.Enumerative.KnuthAlternatingBinomialPowers
 public import MathlibExt.Combinatorics.Enumerative.KnuthGammaBernstein
+public import MathlibExt.Combinatorics.Enumerative.KnuthBinomialTransformEven
 public import MathlibExt.Combinatorics.Enumerative.KnuthGammaSimonsTwoParameter
 public import MathlibExt.Combinatorics.Enumerative.OddCatalanBinomialSum
 public import MathlibExt.Combinatorics.Enumerative.ParityWeightedBinomialSum
 public import MathlibExt.Combinatorics.Enumerative.TouchardCatalanIdentity
 public import MathlibExt.Combinatorics.KnuthEvenBinomialReciprocal
 public import MathlibExt.Analysis.SpecialFunctions.HalfAngleCosineIntegral
+public import MathlibExt.Combinatorics.KnuthOldSumBinomialQuotients
 
 /-!
 # Knuth's old sum, generalizations and related sums
@@ -262,35 +264,6 @@ public theorem_wanted sum_gammaBinom_shift_of_binomial_poly_identity' (s n m r :
             gammaBinom (2 * p k + v) ((2 * p k + v) / 2) *
             (gammaBinom (u + v) ((2 * p k + v) / 2))⁻¹
 
-/-- **Alternating reciprocal generalized-binomial sums from a polynomial identity.**
-Write $\binom{u}{w} = \Gamma(u+1)/(\Gamma(w+1)\,\Gamma(u-w+1))$ for the generalized binomial
-coefficient of complex numbers $u$ and $w$. Let $s, n, m, r$ be natural numbers, let
-$f, g \colon \mathbb{N} \to \mathbb{C}$ and $p, q \colon \mathbb{N} \to \mathbb{N}$ satisfy
-$$\sum_{k=s}^{n} f(k)\,(1+t)^{p(k)} = \sum_{k=m}^{r} g(k)\, t^{q(k)}
-\quad \text{for all } t \in \mathbb{C},$$
-and let $u, v$ be complex numbers with $\operatorname{Re} v > -1$,
-$\operatorname{Re} u - p(j) > -1$ for $s \le j \le n$ and $\operatorname{Re} u - q(j) > -1$ for
-$m \le j \le r$. Then
-$$\sum_{k=s}^{n} (-1)^{p(k)} f(k) \binom{u+v}{u-p(k)}^{-1}
-= \frac{u+v+1}{v+1} \sum_{k=m}^{r} (-1)^{q(k)} g(k) \binom{u-q(k)+v+1}{v+1}^{-1}.$$
-
-This is the paper's equation (34) corrected. The paper prints the last binomial as
-$\binom{u-q(k)+1}{v+1}$; that is false (for the identity $1 = 1$, that is $f = g = 1$ and
-$p = q = 0$, at $u = v = 1$ the left side is $1/2$ and the printed right side $3/2$), and the
-paper's own proof (integration against $(1-x)^v$ with the Beta integral) gives the reading
-stated here, which agrees with the printed one at $v = 0$.
-
-Source: Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related
-Sums*, INTEGERS 26 (2026), Article A19, Theorem 9 (`integers-2026-A19-thm-9`). -/
-public theorem_wanted sum_neg_one_pow_inv_gammaBinom_of_binomial_poly_identity (s n m r : ℕ)
-    (f g : ℕ → ℂ) (p q : ℕ → ℕ)
-    (hP : ∀ t : ℂ, ∑ k ∈ Icc s n, f k * (1 + t) ^ p k = ∑ k ∈ Icc m r, g k * t ^ q k)
-    (u v : ℂ) (hv : -1 < v.re) (hp : ∀ j ∈ Icc s n, -1 < u.re - p j)
-    (hq : ∀ j ∈ Icc m r, -1 < u.re - q j) :
-    ∑ k ∈ Icc s n, (-1) ^ p k * f k * (gammaBinom (u + v) (u - p k))⁻¹ =
-      (u + v + 1) / (v + 1) *
-        ∑ k ∈ Icc m r, (-1) ^ q k * g k * (gammaBinom (u - q k + v + 1) (v + 1))⁻¹
-
 /-- **Two-parameter generalized-binomial sums from a polynomial identity.**
 Write $\binom{u}{w} = \Gamma(u+1)/(\Gamma(w+1)\,\Gamma(u-w+1))$ for the generalized binomial
 coefficient of complex numbers $u$ and $w$. Let $s, n, m, r$ be natural numbers, let
@@ -318,37 +291,6 @@ public theorem_wanted sum_two_param_gammaBinom_of_binomial_poly_identity (s n m 
         (-1) ^ q k * g k / 2 ^ (2 * q k) * gammaBinom u (u / 2) *
           gammaBinom (2 * q k + v) ((2 * q k + v) / 2) *
           (gammaBinom ((2 * q k + u + v) / 2) (u / 2))⁻¹
-
-/-- **Central binomial transform of a polynomial identity, even exponents at even indices.**
-Let $s, n, m, r$ be natural numbers, $f, g : \mathbb{N} \to \mathbb{C}$ and
-$p, q : \mathbb{N} \to \mathbb{N}$ such that
-$\sum_{k=s}^{n} f(k) (1+t)^{p(k)} = \sum_{k=m}^{r} g(k) t^{q(k)}$ for every complex $t$.
-Suppose that $q(2j)$ is even whenever $m \le 2j \le r$ and $q(2j+1)$ is odd whenever
-$m \le 2j+1 \le r$. Then for every complex $v$ with $\operatorname{Re} v > -1$,
-
-$$
-\sum_{k=s}^{n} \frac{f(k)}{2^{p(k)}} \binom{2p(k)+v}{(2p(k)+v)/2} \binom{p(k)+v}{v/2}^{-1}
-= \sum_{k=\lfloor (m+1)/2 \rfloor}^{\lfloor r/2 \rfloor} \frac{g(2k)}{2^{q(2k)}}
-\binom{q(2k)}{q(2k)/2} \binom{(q(2k)+v)/2}{v/2}^{-1},
-$$
-
-where $\binom{a}{b} = \Gamma(a+1)/(\Gamma(b+1)\Gamma(a-b+1))$ is the generalized binomial
-coefficient of complex numbers $a, b$.
-
-Source: Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related
-Sums*, INTEGERS 26 (2026), Article A19, Theorem 11, part 1 (`integers-2026-A19-thm-11`). -/
-public theorem_wanted sum_gammaBinom_of_binomial_poly_identity_q_even (s n m r : ℕ)
-    (f g : ℕ → ℂ) (p q : ℕ → ℕ)
-    (hP : ∀ t : ℂ, ∑ k ∈ Icc s n, f k * (1 + t) ^ p k = ∑ k ∈ Icc m r, g k * t ^ q k)
-    (hq_even : ∀ j, 2 * j ∈ Icc m r → Even (q (2 * j)))
-    (hq_odd : ∀ j, 2 * j + 1 ∈ Icc m r → Odd (q (2 * j + 1)))
-    (v : ℂ) (hv : -1 < v.re) :
-    ∑ k ∈ Icc s n,
-        f k / 2 ^ p k * gammaBinom (2 * p k + v) ((2 * p k + v) / 2) *
-          (gammaBinom (p k + v) (v / 2))⁻¹ =
-      ∑ k ∈ Icc ((m + 1) / 2) (r / 2),
-        g (2 * k) / 2 ^ q (2 * k) * gammaBinom (q (2 * k)) ((q (2 * k) : ℂ) / 2) *
-          (gammaBinom ((q (2 * k) + v) / 2) (v / 2))⁻¹
 
 /-- **Central binomial sums from a polynomial identity: right exponents odd at even indices.**
 Write $\binom{u}{w} = \Gamma(u+1)/(\Gamma(w+1)\Gamma(u-w+1))$ for the generalized binomial

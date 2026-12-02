@@ -460,4 +460,21 @@ public theorem overpartitionOdd_eq_sum_partition_pentagonal (n : ℕ) :
         refine Finset.sum_eq_zero fun i hi => ite_eq_right fun h => hk ?_
         exact h ▸ Nat.le_of_lt_succ (Finset.mem_range.mp hi)
 
+/-- **Pentagonal recurrence for overpartitions into odd parts.** Let $\mathrm{po}(j)$ be the
+number of overpartitions of $j$ into odd parts. For every natural number $n$, the sum
+$\sum_k (-1)^k \, \mathrm{po}(n - k(3k+1)/2)$ over the integers $k$ with $k(3k+1)/2 \le n$
+equals $(-1)^{\lceil m/2 \rceil}$ if $n = m(3m+1)/2$ for some integer $m$, and $0$ otherwise.
+
+Such an $m$ is unique, since the numbers $m(3m+1)/2$ with $m$ an integer are distinct.
+
+Source: Deepthi G. and S. Chandankumar, *Linear Relations for Overpartitions into Odd
+Parts*, INTEGERS 26 (2026), Article A60, Theorem 3 (`integers-2026-A60-thm-3`). -/
+public theorem overpartitionOdd_pentagonal_recurrence (n : ℕ) :
+    ∑ k ∈ (Finset.Icc (-(n : ℤ)) n).filter (fun k : ℤ => k * (3 * k + 1) / 2 ≤ (n : ℤ)),
+        (-1 : ℤ) ^ k.natAbs
+          * (overpartitionOddPartsCount (n - (k * (3 * k + 1) / 2).toNat) : ℤ)
+      = ∑ m ∈ Finset.Icc (-(n : ℤ)) n,
+          if m * (3 * m + 1) / 2 = n then (-1 : ℤ) ^ ((m + 1) / 2).natAbs else 0 :=
+  (overpartitionOdd_pentagonal_sum_eq_oddDistincts n).trans (oddDistincts_pentagonal_recurrence n)
+
 end MetaMathlibExt
