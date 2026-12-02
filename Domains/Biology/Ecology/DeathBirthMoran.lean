@@ -43,14 +43,17 @@ probability `ρ_dB` of a single mutant placed at a uniformly random vertex.
 
 ## Main results
 
-* `transitionMatrix_mem_rowStochastic`: for nonnegative weights, `r > 0`, a nonempty vertex set
-  and an in-neighbour of positive weight at every vertex, the transition matrix is stochastic.
+Throughout, the weights are nonnegative, `r > 0`, the vertex set is nonempty and every vertex has
+an in-neighbour of positive weight; further hypotheses are stated where they are needed.
+
+* `transitionMatrix_mem_rowStochastic`: the transition matrix is stochastic.
 * `tendsto_fixationProbFrom`, `fixationProbFrom_eq_sum`, `fixationProbFrom_empty`,
   `fixationProbFrom_univ`: the fixation probabilities are limits, solve the first-step equations,
   and take the values `0` and `1` at the absorbing states.
-* `fixationProbFrom_singleton_le`: the single mutant at `v` reaches fixation with probability at
-  most `Q / (1 + Q)`, where `Q = ∑_x q(v, x)` and `q(v, x)` is the probability that `v` fills the
-  vacancy at `x` when `x` dies: the mutant is lost if `v` dies before it reproduces.
+* `fixationProbFrom_singleton_le`: if moreover there are no self-loops, the single mutant at `v`
+  reaches fixation with probability at most `Q / (1 + Q)`, where `Q = ∑_x q(v, x)` and `q(v, x)`
+  is the probability that `v` fills the vacancy at `x` when `x` dies: with no self-loop, the
+  mutant is lost if `v` dies before it reproduces.
 * `fixationProb_le_averageOutDegree`: **Lemma 1 of Tkadlec, Pavlogiannis, Chatterjee and Nowak**.
   For an irreducible weight matrix (strongly connected through paths of positive length) with no
   self-loops, `ρ_dB ≤ d r / (d r + d + r - 1)` for every `r > 1`; the bound tends to `d / (d + 1)`
