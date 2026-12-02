@@ -392,6 +392,14 @@ private theorem markov_max_tie {k a c : ℕ} (h : IsGenMarkovTriple k a c c) (ha
   have hc1 : (c : ℤ) = 1 := by rw [ha1] at he; nlinarith
   exact ⟨by exact_mod_cast ha1, by exact_mod_cast hc1⟩
 
+private theorem markov_eq_one_of_tied_max {k a b c : ℕ} (h : IsGenMarkovTriple k a b c)
+    (hab : a ≤ b) (hcb : c ≤ b) (htie : a = b ∨ c = b) : a = 1 ∧ b = 1 ∧ c = 1 := by
+  rcases htie with rfl | rfl
+  · obtain ⟨hc, hb⟩ := markov_max_tie (markov_swap h) hcb
+    exact ⟨hb, hb, hc⟩
+  · obtain ⟨ha, hb⟩ := markov_max_tie h hab
+    exact ⟨ha, hb, hb⟩
+
 private theorem markov_descent_lt {k a b c : ℕ} (h : IsGenMarkovTriple k a b c)
     (hac : a < c) (hcb : c < b) : (a ^ 2 + k * a * c + c ^ 2) / b < c := by
   have hd := markov_descent h hac.le hcb
@@ -958,6 +966,10 @@ public theorem isGenCohnTriple_one_iff (k : ℕ) :
 For natural $k$ and integer $\ell$, the Cohn and Markov vertices at the same path are associated.
 Every $k$-generalized Markov triple $(a,b,c)$ with $a \le b$ and $c \le b$ has an associated
 Cohn triple. The proof uses the root and child computations and narrow Markov tree reachability.
+Conversely, every $k$-generalized Cohn triple associated with $(a,b,c)$ with $a \le b$ and
+$c \le b$ occurs in some wide tree. With a strict middle maximum, use the classification in
+`IsGenCohnTriple.existsUnique_mem_genCohnTree`; at a tied maximum, the Markov triple is
+$(1,1,1)$ and `isGenCohnTriple_one_iff` identifies the Cohn triple.
 
 ## References
 
@@ -966,6 +978,10 @@ Cohn triple. The proof uses the root and child computations and narrow Markov tr
   The root and child results are Proposition 3.4 (p. 10) and Theorem 3.5 (statement on p. 10,
   proof on pp. 11–12); numerical reachability is Corollary 2.2 (p. 7).
   https://math.colgate.edu/~integers/aa91/aa91.pdf#page=13
+* Yasuaki Gyoda and Shuhei Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
+  Are Prime Powers*, INTEGERS 26 (2026), Article A91, Proposition 3.10 (statement on p. 13,
+  proof on pp. 14–15). The Lean proof uses Propositions 3.4 and 3.17, rather than repeating the
+  descent argument of Lemma 3.11 and the proof of Proposition 3.10.
 -/
 
 /-- **Vertices of the wide generalized Cohn tree are generalized Cohn triples.** Let $k$ be a
@@ -1005,16 +1021,12 @@ public theorem wideGenCohnTree_isGenCohnTriple (k : ℕ) (ℓ : ℤ) :
         simpa only [genCohnStep_true, genMarkovVieta_true] using ih.step.2
   refine ⟨htree, ?_⟩
   intro a b c h hab hcb
-  by_cases ha : a = b
-  · subst a
-    obtain ⟨rfl, rfl⟩ := markov_max_tie (markov_swap h) hcb
-    exact ⟨_, _, _, hroot⟩
-  by_cases hc : c = b
-  · subst c
-    obtain ⟨rfl, rfl⟩ := markov_max_tie h hab
+  by_cases htie : a = b ∨ c = b
+  · obtain ⟨rfl, rfl, rfl⟩ := markov_eq_one_of_tied_max h hab hcb htie
     exact ⟨_, _, _, hroot⟩
   obtain ⟨w, hw, _⟩ := (genMarkovTree_isGenMarkovTriple_and_once k).2 a b c h
-    (lt_of_le_of_ne hab ha) (lt_of_le_of_ne hcb hc)
+    (lt_of_le_of_ne hab (fun ha ↦ htie (Or.inl ha)))
+    (lt_of_le_of_ne hcb (fun hc ↦ htie (Or.inr hc)))
   have hw' : wideGenMarkovTree k (false :: w) = (a, b, c) := hw
   have ht := htree (false :: w)
   rw [hw'] at ht
@@ -1307,22 +1319,41 @@ public theorem IsGenCohnTriple.existsUnique_mem_genCohnTree {k a b c : ℕ}
   rintro ⟨ℓ, w⟩ hw
   exact cohn_tree_injective (hw.trans hp.symm)
 
+/- The narrow tree is the left subtree of the wide tree. -/
+public theorem genCohnTree_eq_wideGenCohnTree (k : ℕ) (ℓ : ℤ) (w : List Bool) :
+    genCohnTree k ℓ w = wideGenCohnTree k ℓ (false :: w) := rfl
+
+/-- **Generalized Cohn triples with largest middle entry lie in wide generalized Cohn trees.**
+Let $k$ be a natural number and let $(P, Q, R)$ be a $k$-generalized Cohn triple associated with
+$(a, b, c)$, where $a \le b$ and $c \le b$. Then there are an integer $\ell$ and a path $w$ such
+that $(P, Q, R)$ is the vertex of the wide $k$-generalized Cohn tree $\mathrm{WGCT}(k, \ell)$
+reached along $w$.
+
+Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
+Are Prime Powers*, INTEGERS 26 (2026), Article A91, Proposition 3.10. -/
+public theorem IsGenCohnTriple.mem_wideGenCohnTree {k a b c : ℕ}
+    {P Q R : Matrix (Fin 2) (Fin 2) ℤ} (h : IsGenCohnTriple k P Q R a b c) (hab : a ≤ b)
+    (hcb : c ≤ b) : ∃ ℓ w, wideGenCohnTree k ℓ w = (P, Q, R) := by
+  by_cases htie : a = b ∨ c = b
+  · obtain ⟨rfl, rfl, rfl⟩ := markov_eq_one_of_tied_max h.2.2.2.2.2.2.2 hab hcb htie
+    obtain ⟨ℓ, rfl, rfl, rfl⟩ := (isGenCohnTriple_one_iff k).2 P Q R h
+    exact ⟨ℓ, [], wideGenCohnTree_nil k ℓ⟩
+  obtain ⟨⟨ℓ, w⟩, hw, _⟩ := h.existsUnique_mem_genCohnTree
+    (lt_of_le_of_ne hab (fun ha ↦ htie (Or.inl ha)))
+    (lt_of_le_of_ne hcb (fun hc ↦ htie (Or.inr hc)))
+  exact ⟨ℓ, false :: w, (genCohnTree_eq_wideGenCohnTree k ℓ w).symm.trans hw⟩
+
 private theorem cohn_lift_classical {a b c : ℕ} (h : IsGenMarkovTriple 0 a b c)
     (hab : a ≤ b) (hcb : c ≤ b) :
     ∃ w, IsGenCohnTriple 0 (wideGenCohnTree 0 0 w).1 (wideGenCohnTree 0 0 w).2.1
       (wideGenCohnTree 0 0 w).2.2 a b c := by
   induction b using Nat.strong_induction_on generalizing a c with
   | ind b ih =>
-    by_cases ha : a = b
-    · subst a
-      obtain ⟨rfl, rfl⟩ := markov_max_tie (markov_swap h) hcb
+    by_cases htie : a = b ∨ c = b
+    · obtain ⟨rfl, rfl, rfl⟩ := markov_eq_one_of_tied_max h hab hcb htie
       exact ⟨[], cohn_wide_root 0 0⟩
-    by_cases hc : c = b
-    · subst c
-      obtain ⟨rfl, rfl⟩ := markov_max_tie h hab
-      exact ⟨[], cohn_wide_root 0 0⟩
-    have hab' : a < b := lt_of_le_of_ne hab ha
-    have hcb' : c < b := lt_of_le_of_ne hcb hc
+    have hab' : a < b := lt_of_le_of_ne hab (fun ha ↦ htie (Or.inl ha))
+    have hcb' : c < b := lt_of_le_of_ne hcb (fun hc ↦ htie (Or.inr hc))
     by_cases he : a = c
     · subst c
       obtain ⟨rfl, rfl⟩ := markov_equal_endpoints h hab'
@@ -1355,6 +1386,13 @@ private theorem cohn_lift_classical {a b c : ℕ} (h : IsGenMarkovTriple 0 a b c
       rw [wideGenCohnTree_append_singleton]
       simpa only [genCohnStep, hback] using hw.step.2
 
+/- Access the upper-right entries without unfolding `IsGenCohnTriple`. -/
+public theorem IsGenCohnTriple.upper_right_entries {k a b c : ℕ}
+    {P Q R : Matrix (Fin 2) (Fin 2) ℤ} (h : IsGenCohnTriple k P Q R a b c) :
+    P 0 1 = a ∧ Q 0 1 = b ∧ R 0 1 = c := by
+  obtain ⟨_, _, _, _, hp, hq, hr, _⟩ := h
+  exact ⟨hp, hq, hr⟩
+
 /-- **Cohn steps reach every classical Markov triple whose middle entry is largest.** A Cohn
 triple is a $0$-generalized Cohn triple, so the matrix $S$ is zero and $Q=PR$. The left step is
 $(P,Q,R) \mapsto (P,PQ,Q)$ and the right step is $(P,Q,R) \mapsto (Q,QR,R)$. For every Markov
@@ -1384,11 +1422,9 @@ public theorem cohnTriple_reachable :
   · intro P Q R a b c d h
     cases d
     · rw [genMarkovVieta_false]
-      obtain ⟨_, _, _, _, h₁, h₂, h₃, _⟩ := h.step.1
-      exact ⟨h₁, h₂, h₃⟩
+      exact h.step.1.upper_right_entries
     · rw [genMarkovVieta_true]
-      obtain ⟨_, _, _, _, h₁, h₂, h₃, _⟩ := h.step.2
-      exact ⟨h₁, h₂, h₃⟩
+      exact h.step.2.upper_right_entries
 
 end
 

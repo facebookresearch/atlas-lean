@@ -1,14 +1,14 @@
-# Regular operators on right C-star modules
+# Regular
 
-## Right C-star modules
+## CStar Module
 
-- [Complex-linear partial operator](partial-operator.md)
-- [Maximal adjoint of a dense partial operator](is-maximal-adjoint.md)
-- [Regular operator on a right module](regular-operator.md)
+- [Complex-linear partial endomorphism](partial-operator.md)
+- [Is Maximal Adjoint](is-maximal-adjoint.md)
+- [Regular Operator](regular-operator.md)
 
-## Regular operators
+## Regular Operator
 
-- [Right invariance of a regular domain](mem-domain-right-smul.md)
-- [Right linearity of a regular operator](map-right-smul.md)
-- [Spectral positivity of an adjointable endomorphism](is-spectrally-nonnegative.md)
-- [Bounded-transform data for a regular operator](bounded-transform-data.md)
+- [Right-action stability of a regular operator's domain](mem-domain-right-smul.md)
+- [Right-linearity of a regular operator](map-right-smul.md)
+- [Is Spectrally Nonnegative](is-spectrally-nonnegative.md)
+- [Bounded-transform data and their domains](bounded-transform-data.md)
