@@ -41,7 +41,8 @@ starting from the leaf sum and the centre label.
 
 * Alexander Diaz-Lopez, Brian Ha, Pamela E. Harris, Jonathan Rogers, Theo Koss, and Dorian Smith,
   *Arithmetical Structures on Coconut Trees*, INTEGERS **25** (2025), Article A82, pp. 1–23,
-  Definitions 1–3, Lemmas 1–3, Propositions 7 (pp. 19–20) and 8, and Corollary 6 (p. 20).
+  Definitions 1–3, Lemmas 1–3, Propositions 7 (pp. 19–20) and 8, and
+  Corollaries 6 (p. 20) and 7 (p. 21).
   The smoothness characterization is Lemma 2; the chain construction and path length formula
   are Proposition 7 and Corollary 6, respectively.
 * K. Archer, A. C. Bishop, A. Diaz-Lopez, L. D. García Puente, D. Glass, and J. Louwsma,
