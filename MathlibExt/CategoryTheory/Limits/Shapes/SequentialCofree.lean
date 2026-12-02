@@ -172,10 +172,17 @@ theorem sequentialCofreePrefixIso_hom_π (F : ℕᵒᵖ ⥤ C) (n : ℕ)
           (homOfLE (Nat.le_of_lt_succ i.isLt)).op ≫
         (sequentialDiscreteInclusion.ranCounit.app
           (sequentialDiscreteInclusion ⋙ F)).app (Discrete.mk (op i.val)) := by
-  dsimp only [sequentialCofreePrefixIso, sequentialPrefixArrowEquiv]
-  rw [Iso.trans_hom, Iso.symm_hom, Category.assoc,
-    Pi.reindex_inv_π, discreteCofreeObjIso_hom_π]
-  rfl
+  change
+    ((discreteCofreeObjIso C (discreteCofreeInclusion ℕᵒᵖ ⋙ F) (op n)).hom ≫
+      (Pi.reindex (sequentialPrefixArrowEquiv n)
+        (fun p : discreteCofreeIndex (op n) =>
+          (discreteCofreeInclusion ℕᵒᵖ ⋙ F).obj (Discrete.mk p.1))).inv) ≫
+      Pi.π ((fun p : discreteCofreeIndex (op n) =>
+        (discreteCofreeInclusion ℕᵒᵖ ⋙ F).obj (Discrete.mk p.1)) ∘
+          sequentialPrefixArrowEquiv n) i =
+      discreteCofreeπ C (discreteCofreeInclusion ℕᵒᵖ ⋙ F) (op n)
+        (sequentialPrefixArrowEquiv n i)
+  rw [Category.assoc, Pi.reindex_inv_π, discreteCofreeObjIso_hom_π]
 
 /-- The component of the unit at n, followed by the projection at m ≤ n, is the given
 inverse-sequence map from n to m. -/
@@ -222,16 +229,10 @@ theorem sequentialCofreeTransition_π (F : ℕᵒᵖ ⥤ C) (n : ℕ) (i : Fin (
         (sequentialCofreePrefixIso C F n).hom ≫ Pi.π _ i =
       (sequentialCofreePrefixIso C F (n + 1)).hom ≫ Pi.π _ i.castSucc := by
   rw [sequentialCofreePrefixIso_hom_π, sequentialCofreePrefixIso_hom_π]
-  have h := discreteCofree_transition_π C (discreteCofreeInclusion ℕᵒᵖ ⋙ F)
-    (homOfLE (Nat.le_succ n)).op (sequentialPrefixArrowEquiv n i)
-  have hp : (⟨(sequentialPrefixArrowEquiv n i).1,
-      (homOfLE (Nat.le_succ n)).op ≫ (sequentialPrefixArrowEquiv n i).2⟩ :
-      discreteCofreeIndex (op (n + 1))) =
-        sequentialPrefixArrowEquiv (n + 1) i.castSucc := by
-    apply Sigma.ext (by rfl)
-    exact heq_of_eq (Subsingleton.elim _ _)
-  rw [hp] at h
-  exact h
+  have hf : (homOfLE (Nat.le_succ n)).op ≫
+      (homOfLE (Nat.le_of_lt_succ i.isLt)).op =
+      (homOfLE (Nat.le_of_lt_succ i.castSucc.isLt)).op := Subsingleton.elim _ _
+  rw [← Category.assoc, ← Functor.map_comp, hf]
 
 /-- Under the finite-prefix product comparisons, the cofree successor transition is the projection
 dropping the last coordinate. -/
