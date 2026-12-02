@@ -53,20 +53,4 @@ set_option autoImplicit false
 
 namespace MathlibExt.NumberTheory.WilsonFaulhaberWanted
 
-/-- **Lemma 3**: for an odd prime `p`, with `S₁ = ∑_{i=1}^{p-1} i^(p-1)` and
-`S₂ = ∑_{i=1}^{p-1} (i^(p-1))^2`,
-`(p - 1)! ≡ -1 - (S₁^2 + S₂)/2 + (2p + 1) S₁ - (p - 1)(3p/2 + 1) (mod p^3)`,
-read in `ℚ` through the `p`-adic norm. `p ≠ 2` is added (the formula divides by
-`2`; at `p = 2` the difference is `2`).
-
-Source: Claire Levaillant, *Wilson's Theorem Modulo p^2 Derived from Faulhaber
-Polynomials*, INTEGERS 24 (2024), Article A87, Lemma 3. -/
-theorem_wanted wilson_mod_prime_cube_power_sums (p : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) :
-    padicNorm p ((Nat.factorial (p - 1) : ℚ) -
-      (-1 - ((∑ i ∈ Finset.Icc 1 (p - 1), (i : ℚ) ^ (p - 1)) ^ 2 +
-          ∑ i ∈ Finset.Icc 1 (p - 1), ((i : ℚ) ^ (p - 1)) ^ 2) / 2 +
-        (2 * p + 1) * ∑ i ∈ Finset.Icc 1 (p - 1), (i : ℚ) ^ (p - 1) -
-        (p - 1) * (3 / 2 * p + 1))) ≤
-      (p : ℚ) ^ (-3 : ℤ)
-
 end MathlibExt.NumberTheory.WilsonFaulhaberWanted
