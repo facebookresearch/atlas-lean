@@ -215,8 +215,9 @@ private theorem exists_lastZero (hb_mono : MonotoneOn b (Icc 0 1)) (ha : 0 ≤ a
   have hcont : ContinuousOn (profile b a γ c) (Icc x' 1) :=
     continuousOn_profile hb_pos hb_diff c ⟨hx'.1, (hx'.2.trans hx₀.2).le⟩
   set S : Set ℝ := Icc x' x₀ ∩ profile b a γ c ⁻¹' Iic 0 with hS
-  have hSc : IsClosed S := (hcont.mono (Icc_subset_Icc le_rfl hx₀.2.le)).preimage_isClosed_of_isClosed
-    isClosed_Icc isClosed_Iic
+  have hSc : IsClosed S :=
+    (hcont.mono (Icc_subset_Icc le_rfl hx₀.2.le)).preimage_isClosed_of_isClosed
+      isClosed_Icc isClosed_Iic
   have hx'S : x' ∈ S := ⟨⟨le_rfl, hx'.2.le⟩, hneg.le⟩
   have hSbdd : BddAbove S := ⟨x₀, fun s hs => hs.1.2⟩
   set xi := sSup S with hxidef
@@ -304,7 +305,8 @@ private theorem hasDerivAt_travelTime (ha : 0 ≤ a) {c xi x₀ x₁ : ℝ} (hxi
     (hc.stronglyMeasurableAtFilter isOpen_Ioo x hx) (hc.continuousAt (Ioo_mem_nhds hx.1 hx.2))
 
 -- The travel time from `x₀` to `x` is unbounded as `x` decreases to `xi`.
-private theorem exists_le_travelTime (hb_mono : MonotoneOn b (Icc 0 1)) (ha : 0 ≤ a) {c xi x₀ x₁ : ℝ} (hxi : xi ∈ Ioo 0 x₀)
+private theorem exists_le_travelTime (hb_mono : MonotoneOn b (Icc 0 1)) (ha : 0 ≤ a)
+    {c xi x₀ x₁ : ℝ} (hxi : xi ∈ Ioo 0 x₀)
     (hx₁ : x₁ ∈ Ioo x₀ 1) (hzero : profile b a γ c xi = 0)
     (hpos : ∀ x ∈ Ioc xi x₁, 0 < profile b a γ c x)
     (M : ℝ) :
@@ -557,8 +559,9 @@ theorem exists_isSolution (hγ : 0 < γ) (ha : 0 ≤ a) (hb_pos : ∀ x ∈ Icc 
     field_simp
     ring
   refine ⟨X, fun t => profile b a γ c (X t),
-    fun t => z₀ + x₀ + y₀ - X t - profile b a γ c (X t), fun t ht => ⟨Ioo_subset_Icc_self (hXI t ht),
-      ?_, (hYd t ht).hasDerivWithinAt, ?_⟩, hX0, by simp only [hX0, hc₀], ?_⟩
+    fun t => z₀ + x₀ + y₀ - X t - profile b a γ c (X t),
+    fun t ht => ⟨Ioo_subset_Icc_self (hXI t ht), ?_, (hYd t ht).hasDerivWithinAt, ?_⟩, hX0,
+    by simp only [hX0, hc₀], ?_⟩
   · refine (hX t ht).2.2.hasDerivWithinAt.congr_deriv ?_
     simp only [speed]
     ring
