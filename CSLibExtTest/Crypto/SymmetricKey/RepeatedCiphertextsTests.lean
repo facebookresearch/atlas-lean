@@ -22,9 +22,14 @@ import Cslib.Crypto.Protocols.PerfectSecrecy.OneTimePad
   outputs `0` with probability `1` in Experiment `0` and `1` with probability `1 - 2 ^ (-n)` in
   Experiment `1`, so `CPAadv[B] = 1 - 2 ^ (-n)` and the bound `CPAadv[B] + C(2, 2) / 2 ^ n` of
   `cpa_rarely_repeats` is exactly `1`.
+* **The guessing advantage cannot stand in for `CPAadv[B]`.** A guessing advantage is at most
+  `1/2`. With `cpaAdvantage`, the guessing advantage in the single-challenge experiment `cpaGame`,
+  or with the guessing advantage in the multi-challenge experiment `lrCpaExp`, in place of
+  `CPAadv[B]`, the bound fails for the one-time pad for every `n ≥ 2` and every adversary: the
+  adversary that queries one message twice repeats with probability `1 > 1/2 + C(2, 2) / 2 ^ n`.
 * **Correctness is needed.** A scheme that encrypts every message to `0ⁿ` is not correct, gives
-  every left-or-right CPA adversary advantage `0`, and the same adversary wins against it with
-  probability `1`, which exceeds `0 + C(2, 2) / 2 ^ n` for `n > 0`.
+  every multi-challenge left-or-right CPA adversary advantage `0`, and the same adversary wins
+  against it with probability `1`, which exceeds `0 + C(2, 2) / 2 ^ n` for `n > 0`.
 * **Query bounds.** The reductions make at most as many queries as the adversary.
 -/
 
@@ -74,7 +79,7 @@ private theorem winProb_repeatGame_pad (n : ℕ) (m : BitVec n) :
   rw [h, winProb_pure]
   rfl
 
--- So the left-or-right advantage of the reduction is at least `1 - 2 ^ (-n)`.
+-- So the multi-challenge advantage of the reduction is at least `1 - 2 ^ (-n)`.
 example (n : ℕ) (m : BitVec n) :
     1 - 1 / 2 ^ n ≤ advantage (lrCpaExp (pad n) ((twice m).toLRCPA 2) false)
       (lrCpaExp (pad n) ((twice m).toLRCPA 2) true) := by
@@ -98,7 +103,7 @@ private theorem lrCpaExp_pad_true (n : ℕ) (m : BitVec n) :
         (RepeatAdversary.pairRun (fun j => if h : j < 2 then f ⟨j, h⟩ else default) 0 []
           ((.liftBind m fun _ => .liftBind m fun _ => .pure ()) :
             OracleComp (BitVec n) (BitVec n) Unit)) = decide (f 0 ≠ f 1) := by
-    show decide [k ^^^ f 0, k ^^^ f 1].Nodup = decide (f 0 ≠ f 1)
+    change decide [k ^^^ f 0, k ^^^ f 1].Nodup = decide (f 0 ≠ f 1)
     simp
   simp only [Function.comp_def, hrun]
   rw [← PMF.bind_pure_comp, PMF.bind_const]
@@ -169,6 +174,33 @@ example (n : ℕ) (m : BitVec n) :
   · rw [sub_nonneg, div_le_one (by positivity)]
     exact one_le_pow₀ (by norm_num)
 
+/-! ## The guessing advantage cannot stand in for `CPAadv[B]` -/
+
+-- `2 ^ (-n) < 1/2` for `n ≥ 2`.
+private theorem inv_two_pow_lt_half {n : ℕ} (hn : 2 ≤ n) : (1 : ℝ) / 2 ^ n < 1 / 2 := by
+  have h : (4 : ℝ) ≤ 2 ^ n :=
+    calc (4 : ℝ) = 2 ^ 2 := by norm_num
+      _ ≤ 2 ^ n := pow_le_pow_right₀ (by norm_num) hn
+  rw [div_lt_div_iff₀ (by positivity) (by norm_num)]
+  linarith
+
+-- In the single-challenge experiment: for every CPA adversary `H`.
+example {n : ℕ} (hn : 2 ≤ n) (m : BitVec n) {R : Type*}
+    (H : CPAAdversary (BitVec n) (BitVec n) R) :
+    cpaAdvantage (pad n) H + (Nat.choose 2 2 : ℝ) / 2 ^ n <
+      winProb (repeatGame (pad n) (twice m)) := by
+  rw [winProb_repeatGame_pad, Nat.choose_self, Nat.cast_one]
+  have h : cpaAdvantage (pad n) H ≤ 1 / 2 := guessAdvantage_le_half _
+  linarith [inv_two_pow_lt_half hn]
+
+-- In the multi-challenge experiment: for every multi-challenge adversary `B`.
+example {n : ℕ} (hn : 2 ≤ n) (m : BitVec n) {R : Type*}
+    (B : LRCPAAdversary (BitVec n) (BitVec n) R) :
+    guessAdvantage (bitGame (lrCpaExp (pad n) B)) + (Nat.choose 2 2 : ℝ) / 2 ^ n <
+      winProb (repeatGame (pad n) (twice m)) := by
+  rw [winProb_repeatGame_pad, Nat.choose_self, Nat.cast_one]
+  linarith [guessAdvantage_le_half (bitGame (lrCpaExp (pad n) B)), inv_two_pow_lt_half hn]
+
 /-! ## Correctness is needed -/
 
 -- Every message is encrypted to `0ⁿ`, and decryption always fails.
@@ -180,7 +212,7 @@ private noncomputable def constScheme (n : ℕ) : SymmEncScheme (BitVec n) Unit 
 example (n : ℕ) : ¬ (constScheme n).Correct := fun h => by
   simpa [constScheme] using h () (by simp [constScheme]) 0 0 (by simp [constScheme])
 
--- Every left-or-right CPA adversary has advantage `0` against it.
+-- Every multi-challenge left-or-right CPA adversary has advantage `0` against it.
 private theorem advantage_constScheme {n : ℕ} {R : Type*} (B : LRCPAAdversary (BitVec n)
     (BitVec n) R) : advantage (lrCpaExp (constScheme n) B false) (lrCpaExp (constScheme n) B true) =
       0 := by
