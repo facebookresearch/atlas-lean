@@ -19,3 +19,8 @@ Models of transcription-factor binding and gene regulation: position weight matr
 - [CTCF-constrained network models of TADs](ctcf-constrained-network-models-of-tads/README.md)
 - [Periodicity-based repeat detection](periodicity-based-repeat-detection/README.md)
 - [Topological pressure of DNA sequences](topological-pressure-of-dna-sequences/README.md)
+- [Lookahead scoring for PSSM matching](lookahead-scoring-for-pssm-matching/README.md)
+- [Overrepresentation bounds for degenerate motifs](overrepresentation-bounds-for-degenerate-motifs/README.md)
+- [Pattern counts under Markov sources](pattern-counts-under-markov-sources/README.md)
+- [k-word statistics of protein sequences](k-word-statistics-of-protein-sequences/README.md)
+- [HMM logos](hmm-logos/README.md)
