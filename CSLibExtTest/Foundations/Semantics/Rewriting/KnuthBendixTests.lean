@@ -86,16 +86,24 @@ theorem not_confluent_R₀ : ¬ Confluent (Step R₀) := by
   have e₂ := (normal_of_not_mem (w := [0, 4, 2]) (by decide)).reflTransGen_eq hw₂
   exact absurd (e₁.trans e₂.symm) (by decide)
 
-/-- The critical pair of `b` inside `abc` is `(d, aec)`, which has no common reduct, as the
-critical-pair lemma requires. -/
-example : CriticalPair R₀ [3] [0, 4, 2] ∧ ¬ Join (ReflTransGen (Step R₀)) [3] [0, 4, 2] := by
+/-- The critical pair of `b` inside `abc` is `(d, aec)`. -/
+theorem criticalPair_d_aec : CriticalPair R₀ [3] [0, 4, 2] := by
   have hcp : CriticalPair R₀ [3] ([0] ++ [4] ++ [2]) :=
     .inclusion (x := [0]) (l := [1]) (y := [2]) (by simp [R₀]) (by simp [R₀])
-  refine ⟨by simpa using hcp, fun hj => ?_⟩
-  obtain ⟨w, hw₁, hw₂⟩ := hj
+  simpa using hcp
+
+/-- The words `d` and `aec` have no common reduct, as the critical-pair lemma requires. -/
+theorem not_join_d_aec : ¬ Join (ReflTransGen (Step R₀)) [3] [0, 4, 2] := by
+  rintro ⟨w, hw₁, hw₂⟩
   have e₁ := (normal_of_not_mem (w := [3]) (by decide)).reflTransGen_eq hw₁
   have e₂ := (normal_of_not_mem (w := [0, 4, 2]) (by decide)).reflTransGen_eq hw₂
   exact absurd (e₁.trans e₂.symm) (by decide)
+
+/-- A step of Knuth–Bendix completion resolves that pair by the rule `aec → d`, oriented by the
+weighted lexicographic order of the weights above. -/
+example : KnuthBendixStep (WeightedLexGT (fun a : Fin 5 => if a = 1 then (2 : ℝ) else 1) (· > ·))
+    R₀ (insert ([0, 4, 2], [3]) R₀) :=
+  .mk criticalPair_d_aec not_join_d_aec (Or.inr ⟨.refl, .refl⟩) (Or.inl (by norm_num))
 
 /-- For a finite list of rules, `Step` is the one-step relation of
 `Cslib.Decidability.Rewriting`. -/

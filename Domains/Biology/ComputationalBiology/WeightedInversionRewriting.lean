@@ -34,10 +34,15 @@ critical-pair lemma, and the outcome of a Knuth–Bendix completion run that sto
 rewriting theory behind it is in `CSLibExt.Foundations.Semantics.Rewriting.KnuthBendix`.
 
 Two points of the statement are sharper than the source's Section 5. The critical pairs include
-those where one left side occurs inside another, which the source's Definition 5.5 leaves out
-and without which its Theorem 5.6 fails. The relations to complete present `G` as a monoid on
-`S`: the relations of a group presentation are taken together with `s s⁻¹ = 1` for each letter
-`s`.
+those of a left side lying strictly inside another, with letters on both sides. The source's
+Definition 5.5 allows a left side that is a prefix or a suffix of another but leaves these out,
+and without them its Theorem 5.6 fails. The relations to complete present `G` as a monoid on
+`S`: the relators of a group presentation are completed together with `s s⁻¹ = 1` for each
+letter `s`.
+
+A run of Knuth–Bendix completion is a sequence of `KnuthBendixStep`s. Each step takes a critical
+pair whose two words have no common reduct and adds a rule between reducts of those words,
+oriented by the order; no rule is ever removed or simplified, as interreduction would.
 
 ## References
 
@@ -61,9 +66,9 @@ def ltrProduct (S : Finset (Equiv.Perm (Fin n))) (w : List S) : Equiv.Perm (Fin 
 
 /-- **Weighted length in a weighted inversion system.** For a finite set `S` of rearrangements
 of `n` positions and weights `ω : S → ℝ`, the weighted length of a rearrangement `g` is the
-infimum (`sInf` in `ℝ`) of the total weights `ω s₁ + ⋯ + ω sₜ` of the words `s₁ ⋯ sₜ` over `S`
-whose product, composed from left to right, is `g` (Bhatia et al., arXiv:2008.05560,
-Definition 2.1). -/
+infimum (`sInf` in `ℝ`, so `0` when no word over `S` has product `g`) of the total weights
+`ω s₁ + ⋯ + ω sₜ` of the words `s₁ ⋯ sₜ` over `S` whose product, composed from left to right,
+is `g` (Bhatia et al., arXiv:2008.05560, Definition 2.1). -/
 noncomputable def weightedLength (S : Finset (Equiv.Perm (Fin n))) (ω : S → ℝ)
     (g : Equiv.Perm (Fin n)) : ℝ :=
   sInf {x | ∃ w : List S, ltrProduct S w = g ∧ (w.map ω).sum = x}
@@ -112,8 +117,11 @@ by total weight, and words of equal weight by `prec` at the first position where
    side that is a prefix of another left side, and from a left side inside another.
 3. Let `E` be a finite set of relations that presents `G` as a monoid on `S`: two words are
    equivalent modulo `E` exactly when their products, composed from left to right, are equal.
-   A run of Knuth–Bendix completion that starts from the relations of `E` oriented by the order
-   and stops yields a finite, confluent, terminating rewriting system `R`. For each `g` in `G`,
+   A run of Knuth–Bendix completion is a sequence of steps, each of which takes a critical pair
+   whose two words have no common reduct and adds a rule between reducts of those words,
+   oriented by the order (`KnuthBendixStep`; no rule is removed or simplified). A run that
+   starts from the relations of `E` oriented by the order and stops, as no step applies,
+   yields a finite, confluent, terminating rewriting system `R`. For each `g` in `G`,
    every word with product `g` reduces by `R` to one irreducible word with product `g`, which is
    less than every other word with product `g`; its total weight is the weighted length of `g`,
    which is the least total weight of a word with product `g`. So for genomes `π₁` and `π₂`,
@@ -122,8 +130,10 @@ by total weight, and words of equal weight by `prec` at the first position where
    distance from `π₁` to `π₂`.
 
 Bhatia et al., arXiv:2008.05560, Definition 2.1 and Section 5 (Definitions 5.1–5.5,
-Proposition 5.4, Theorem 5.6); their Definition 5.5 omits the critical pairs of a left side
-inside another, without which their Theorem 5.6 fails. -/
+Proposition 5.4, Theorem 5.6), with two corrections. Their Definition 5.5 omits the critical
+pairs of a left side lying strictly inside another, with letters on both sides, without which
+their Theorem 5.6 fails. And the relators of a group presentation are completed together with
+`s s⁻¹ = 1` for each letter `s`, so that the relations present `G` as a monoid on `S`. -/
 theorem confluent_rewriting_computes_weighted_inversion_distance
     (S : Finset (Equiv.Perm (Fin n))) (hS : ∀ s ∈ S, s⁻¹ ∈ S) (ω : S → ℝ) (hω : ∀ s, 0 < ω s)
     (prec : S → S → Prop) [IsStrictTotalOrder S prec] :
