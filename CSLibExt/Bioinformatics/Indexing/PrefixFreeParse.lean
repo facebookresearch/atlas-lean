@@ -303,30 +303,26 @@ theorem IsCut.le (hw : 0 < w) (hE : ∀ e ∈ E, e.length = w) {i : ℕ} (h : Is
 
 /-! ### Slices of the padded text -/
 
-theorem take_slice (l : List (Sym α)) {p ℓ a : ℕ} (h : a ≤ ℓ) :
+private theorem take_slice (l : List (Sym α)) {p ℓ a : ℕ} (h : a ≤ ℓ) :
     ((l.drop p).take ℓ).take a = (l.drop p).take a := by
   rw [List.take_take, Nat.min_eq_left h]
 
-theorem drop_slice (l : List (Sym α)) (p ℓ b : ℕ) :
+private theorem drop_slice (l : List (Sym α)) (p ℓ b : ℕ) :
     ((l.drop p).take ℓ).drop b = (l.drop (p + b)).take (ℓ - b) := by
   rw [List.drop_take, List.drop_drop]
 
-theorem infix_slice (l : List (Sym α)) {p ℓ i j : ℕ} (hj : j ≤ ℓ) :
+private theorem infix_slice (l : List (Sym α)) {p ℓ i j : ℕ} (hj : j ≤ ℓ) :
     (((l.drop p).take ℓ).drop i).take (j - i) = (l.drop (p + i)).take (j - i) := by
   rw [drop_slice, List.take_take, Nat.min_eq_left (by omega)]
 
-theorem length_slice (l : List (Sym α)) {p ℓ : ℕ} (h : p + ℓ ≤ l.length) :
+private theorem length_slice (l : List (Sym α)) {p ℓ : ℕ} (h : p + ℓ ≤ l.length) :
     ((l.drop p).take ℓ).length = ℓ := by
   simp only [List.length_take, List.length_drop]; omega
 
-theorem length_take_drop_le (l : List (Sym α)) (p ℓ : ℕ) :
-    ((l.drop p).take ℓ).length ≤ ℓ := by
-  simp only [List.length_take]; omega
-
-theorem slice_infix (l : List (Sym α)) (p ℓ : ℕ) : (l.drop p).take ℓ <:+: l :=
+private theorem slice_infix (l : List (Sym α)) (p ℓ : ℕ) : (l.drop p).take ℓ <:+: l :=
   (List.take_prefix _ _).isInfix.trans (List.drop_suffix _ _).isInfix
 
-theorem exists_slice_of_infix {d l : List (Sym α)} (h : d <:+: l) :
+private theorem exists_slice_of_infix {d l : List (Sym α)} (h : d <:+: l) :
     ∃ p, p + d.length ≤ l.length ∧ d = (l.drop p).take d.length := by
   obtain ⟨s, t, rfl⟩ := h
   exact ⟨s.length, by simp, by simp [List.append_assoc]⟩
@@ -766,9 +762,10 @@ $E$. Then
 3. every suffix $x$ of $\# T \dashv^w$ with $|x| > w$ has exactly one prefix in $S$, namely
    $f(x)$;
 4. for such suffixes $x, x'$, if $f(x) < f(x')$ then $x < x'$;
-5. a list that is a permutation of $0, 1, \dots, n$ lists the strings
-   $T[0..n-1] \dashv^w, \dots, T[n-1] \dashv^w, \# T \dashv^w$ in increasing order if and only if
-   it is the suffix array of $T \dashv$.
+5. let $A_i = T[i..n-1] \dashv^w$ for $i < n$ and $A_n = \# T \dashv^w$; a list
+   $\sigma = (\sigma_0, \dots, \sigma_n)$ that is a permutation of $0, 1, \dots, n$ satisfies
+   $A_{\sigma_0} < A_{\sigma_1} < \dots < A_{\sigma_n}$ if and only if $\sigma$ is the suffix
+   array of $T \dashv$.
 
 Moreover, every element of $D$ lies in $S$, so it is longer than $w$; at most one element of $D$
 occurs at each position of $\# T \dashv^w$; and if elements $d$ and $d'$ of $D$ occur at
