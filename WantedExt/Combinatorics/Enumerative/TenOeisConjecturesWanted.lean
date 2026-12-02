@@ -13,7 +13,7 @@ Statements from Sela Fried, "Proofs of Ten Conjectures From the OEIS", *Journal 
 Sequences* 29 (2026), Article 26.1.8
 (<https://cs.uwaterloo.ca/journals/JIS/VOL29/Fried/fried21.html>).
 
-Stated: Theorem 2 (a diagonal coefficient), Theorem 5 (arithmetic progressions of `[n]`),
+Stated: Theorem 5 (arithmetic progressions of `[n]`),
 Theorem 6 (digit insertion and the digit sum), Theorem 8
 (the Bala-Somos parity conjectures from A067567 and A305123), Lemmas 9-11 and Theorem 12 (the
 ceiling of `cot (π / (2m))`), Theorem 14 and Corollary 15 (cevians), and Theorem 16 and
@@ -21,7 +21,8 @@ Corollaries 17 and 21 (intersections and regions in the two-fan construction). T
 and Corollary 19 stay blocked (see the source audit table).
 
 Proved in `MathlibExt.Combinatorics.Enumerative.FriedAlternatingBinomialIdentity`, which this
-module imports: Lemma 1 (`fried_alternating_binomial_identity`).
+module imports: Lemma 1 (`fried_alternating_binomial_identity`) and Theorem 2
+(`coeff_diag_trinomial_product_eq_franel`).
 Theorem 7 (a binomial sum modulo `4`, `bala_binomial_sum_odd_imp_mod_four`) is proved in
 `MathlibExt.Combinatorics.Enumerative.TenOeisConjecturesBalaBinomialSumOddImpModFour`, which this
 module imports.
@@ -34,7 +35,6 @@ module imports.
 module
 
 import Batteries.Util.ProofWanted
-public import Mathlib.Algebra.MvPolynomial.Basic
 public import Mathlib.Algebra.Order.Floor.Ring
 public import Mathlib.Analysis.Convex.Hull
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
@@ -58,8 +58,6 @@ public import MathlibExt.NumberTheory.Digits.DecimalDigitInsertion
 public import MathlibExt.Combinatorics.Enumerative.TwoFanIntersections
 
 namespace MetaMathlibExt
-
-open MvPolynomial
 
 @[expose] public section
 
@@ -88,18 +86,6 @@ public theorem_wanted bala_somos_partition_parity (m n : ℕ) (hm : 1 ≤ m) (hn
       (n ∣ b m (2 * n) ∧ (Odd (b m (2 * n) / n) ↔ Odd n ∧ Odd (p n))) ∧
       (Odd (a n) ↔ Odd n ∧ Odd (p n)) ∧
       (2 * Int.fract ((b 1 n : ℚ) / n) = 1 ↔ Even n ∧ Odd (n / 2) ∧ Odd (p (n / 2)))
-
-/-- **A diagonal coefficient equal to a signed Franel number.** For every $n \ge 0$, the
-coefficient of $x^n y^n z^n$ in the integer polynomial
-$(1 + x + y - z)^n (1 + x - y + z)^n (1 - x + y + z)^n$ equals
-$(-1)^n \sum_{k=0}^{n} \binom{n}{k}^3$ (A000172).
-
-Source: Sela Fried, *Proofs of Ten Conjectures From the OEIS*, Journal of Integer Sequences 29
-(2026), Article 26.1.8, Theorem 2 (`jis-2026-26.1.8-thm-2`). -/
-public theorem_wanted coeff_diag_trinomial_product_eq_franel (n : ℕ) :
-    (((1 + X 0 + X 1 - X 2 : MvPolynomial (Fin 3) ℤ) ^ n * (1 + X 0 - X 1 + X 2) ^ n *
-        (1 - X 0 + X 1 + X 2) ^ n).coeff (Finsupp.equivFunOnFinite.symm fun _ => n)) =
-      (-1) ^ n * ∑ k ∈ Finset.range (n + 1), ((n.choose k : ℤ)) ^ 3
 
 /-- **Zakharov's conjecture on regions cut by cevians.** Let $A$, $B$, $C$ be affinely independent
 points of $\mathbb{R}^2$ and $T$ the triangle they span; a cevian is a segment joining a vertex
