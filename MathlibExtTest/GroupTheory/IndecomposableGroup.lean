@@ -54,21 +54,24 @@ example : IsIndecomposableGroup S3 := perm_fin_three_indecomposable_with_proper_
 -- The two factors of C₂ × C₂ are both nontrivial; the identity equivalence is a decomposition.
 example : ¬ IsIndecomposableGroup (C2 × C2) := by
   intro h
-  exact ((isIndecomposableGroup_iff.mp h).2 C2 C2).false (MulEquiv.refl _)
+  exact (h.subsingleton_factor (MulEquiv.refl (C2 × C2))).elim
+    (not_subsingleton _) (not_subsingleton _)
 
 example : ¬ IsIndecomposableGroup PUnit := by
   intro h
-  have := (isIndecomposableGroup_iff.mp h).1
+  have := (isIndecomposableGroup_iff_normal_complements.mp h).1
   exact not_subsingleton PUnit inferInstance
 
 -- Client of the simple-group implication: the cyclic group of order two is simple.
-example : IsIndecomposableGroup C2 := by
+private theorem c2_indecomposable : IsIndecomposableGroup C2 := by
   let : IsSimpleGroup C2 := isSimpleGroup_of_prime_card (p := 2) (by
     rw [Nat.card_eq_fintype_card]
     decide)
   exact isIndecomposableGroup_of_isSimpleGroup C2
 
--- The factor criterion also applies when the first factor is lifted out of the universe of S₃.
-example (e : S3 ≃* ULift.{1} C2 × C2) : False :=
-  (perm_fin_three_indecomposable_with_proper_normal_subgroup.1.subsingleton_factor e).elim
-    (not_subsingleton _) (not_subsingleton _)
+-- A genuine decomposition with factors in different universes. The right factor is nontrivial,
+-- so the factor criterion must select the lifted trivial group.
+example : Subsingleton (ULift.{1} (PUnit : Type)) := by
+  let e : C2 ≃* ULift.{1} (PUnit : Type) × C2 :=
+    (MulEquiv.prodUnique : C2 × ULift.{1} (PUnit : Type) ≃* C2).symm.trans MulEquiv.prodComm
+  exact (c2_indecomposable.subsingleton_factor e).resolve_right (not_subsingleton C2)
