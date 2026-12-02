@@ -27,7 +27,7 @@ exponents are equal or are both at least `r` and congruent modulo `Nat.totient (
   https://cs.uwaterloo.ca/journals/JIS/VOL27/Matsusaka/matsusaka4.pdf
 * Yuh Kobayashi and Shin-ichiro Seki, *On the Length over Which k-Göbel Sequences Remain Integers*,
   INTEGERS 26 (2026), Article A23, Section 2, Lemma 3 and the seed-two residue recurrence.
-* Rinnosuke Matsuhira, Toshiki Matsusaka and Koudai Tsuchida, *How long can k-Göbel sequences
+* Rinnosuke Matsuhira, Toshiki Matsusaka and Koki Tsuchida, *How long can k-Göbel sequences
   remain integers?*, Amer. Math. Monthly 131 (2024), 784–793, Definition 9 and Proposition 12,
   the source of the residue recursion and exponent periodicity credited by both papers above.
 -/
