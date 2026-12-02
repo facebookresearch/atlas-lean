@@ -42,7 +42,7 @@ noncomputable section
 open CategoryTheory CategoryTheory.Limits HomologicalComplex
 open scoped ZeroObject
 
-namespace SplitComplexReviewClients.ContractibleRational
+namespace SplitExactTests.ContractibleRational
 
 private abbrev C := ModuleCat.{0} ℚ
 private abbrev Q : C := ModuleCat.of ℚ ℚ
@@ -78,7 +78,7 @@ private def contraction : Homotopy (𝟙 K) 0 where
     by_cases h : i = 0 ∧ j = 1
     · rcases h with ⟨rfl, rfl⟩
       exact (hij rfl).elim
-    · simp only [contractingData, dif_neg h]
+    · simp only [contractingData, dite_eq_right h]
   comm i := by
     rcases i with _ | (_ | n)
     · rw [dNext_eq_zero contractingData 0 (by simp [ComplexShape.down_Rel]),
@@ -237,7 +237,7 @@ example : (mappedNormalizedContraction.hom 0 1).hom (3 : ℚ) = (3 : ℚ) ∧
   refine ⟨?_, sourceSplitting.exact_map_at_of_additive acyclicK forgetQ 0⟩
   exact ConcreteCategory.congr_hom mapped_normalized_component (3 : ℚ)
 
-end SplitComplexReviewClients.ContractibleRational
+end SplitExactTests.ContractibleRational
 
 end
 
@@ -245,7 +245,7 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits HomologicalComplex
 
-namespace SplitComplexReviewClients.NonSplitAcyclicInteger
+namespace SplitExactTests.NonSplitAcyclicInteger
 
 open scoped ZeroObject
 
@@ -465,7 +465,7 @@ example : ¬ Nonempty (Homotopy (𝟙 K) 0) := by
   intro h
   exact not_split ((isSplitExact_iff_id_nullHomotopic K).mpr h).1
 
-end SplitComplexReviewClients.NonSplitAcyclicInteger
+end SplitExactTests.NonSplitAcyclicInteger
 
 end
 
@@ -473,7 +473,7 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits HomologicalComplex
 
-namespace SplitComplexReviewClients.NonzeroDegreeDecomposition
+namespace SplitExactTests.NonzeroDegreeDecomposition
 
 open scoped ZeroObject
 
@@ -572,12 +572,12 @@ private def splitting : Splitting K where
           rfl
         | succ j =>
           change (0 : K.X (j + 2 + 1) ⟶ K.X (j + 2)) ≫ _ ≫ 0 = 0
-          simp only [zero_comp, comp_zero]
+          simp only [comp_zero]
     · change ChainComplex.of.d X differential i j ≫ inverseFamily j i ≫
         ChainComplex.of.d X differential i j = ChainComplex.of.d X differential i j
       have hd' : ChainComplex.of.d X differential i j = 0 :=
         ChainComplex.of_d_ne X differential hij
-      simp only [hd', zero_comp, comp_zero]
+      simp only [hd', comp_zero]
 
 private theorem normalizedOutgoing : splitting.normalize.hom 0 1 = outgoingInverse := by
   rw [Splitting.normalize_hom, ChainComplex.next_nat_zero]
@@ -683,7 +683,7 @@ private def outgoingPoint (c : ℚ) : Outgoing :=
 private theorem outgoingPoint_section (c : ℚ) :
     (splitting.outgoingCokernelSection 1).hom (outgoingPoint c) = (0, (0, c)) := by
   have h := ConcreteCategory.congr_hom
-    (splitting.outgoingCokernelProjectionSection 1) ((0, (0, c)) : K.X 1)
+    (splitting.cokernel_π_outgoingCokernelSection_eq_dNext 1) ((0, (0, c)) : K.X 1)
   rw [Homotopy.dNext_succ_chainComplex, d10, normalizedOutgoing] at h
   exact h
 
@@ -1113,7 +1113,7 @@ private theorem retractInverse_value :
   rw [Splitting.ofHomotopyRetract_hom]
   change ((-middleProjection) + (𝟙 (K.X 1)) ≫ incomingInverse ≫ shear.f 2).hom
     ((3, (7, 11)) : K.X 1) = (-4 : ℚ)
-  simp only [shear_two, Category.id_comp, Category.comp_id]
+  simp only [shear_two, Category.id_comp]
   change -(7 : ℚ) + 3 = -4
   norm_num
 
@@ -1123,7 +1123,7 @@ private theorem equivalenceInverse_value :
   rw [Splitting.ofHomotopyEquiv_hom]
   change (-(-(-middleProjection)) + (𝟙 (K.X 1)) ≫ incomingInverse ≫ shear.f 2).hom
     ((3, (7, 11)) : K.X 1) = (-4 : ℚ)
-  simp only [shear_two, Category.id_comp, Category.comp_id, neg_neg]
+  simp only [shear_two, Category.id_comp, neg_neg]
   change -(7 : ℚ) + 3 = -4
   norm_num
 
@@ -1184,7 +1184,7 @@ example :
   rw [retractInverse_value]
   exact (by decide : (-4 : ℚ) ≠ 10)
 
-end SplitComplexReviewClients.NonzeroDegreeDecomposition
+end SplitExactTests.NonzeroDegreeDecomposition
 
 end
 
@@ -1193,7 +1193,7 @@ set_option autoImplicit false
 
 open CategoryTheory CategoryTheory.Limits HomologicalComplex
 
-namespace SplitComplexReviewClients.ConcreteHomotopyDegree
+namespace SplitExactTests.ConcreteHomotopyDegree
 
 open scoped ZeroObject
 
@@ -1234,7 +1234,7 @@ private def H : Homotopy (0 : K ⟶ L) (0 : K ⟶ L) where
   comm i := by
     dsimp only [_root_.dNext, _root_.prevD] <;>
       simp only [HomologicalComplex.zero_f, K_d_zero, L_d_zero, zero_comp, comp_zero,
-        zero_add, add_zero]
+        add_zero]
     change (0 : K.X i ⟶ L.X i) = 0 + 0
     exact (zero_add (0 : K.X i ⟶ L.X i)).symm
 
@@ -1356,6 +1356,6 @@ example : H.hom 0 0 sourcePoint = 0 ∧ (L.sc 0).g (H.hom 0 0 sourcePoint) = 0 :
     simp only [ModuleCat.hom_zero, LinearMap.zero_apply]
   exact hv.trans hzero
 
-end SplitComplexReviewClients.ConcreteHomotopyDegree
+end SplitExactTests.ConcreteHomotopyDegree
 
 end

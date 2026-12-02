@@ -44,10 +44,8 @@ is canonically isomorphic to ker πᵢ, identifying boundaries inside the cycles
 -/
 def incomingImageKernelIso :
     Abelian.image (K.d (c.prev i) i) ≅ kernel (K.homologyπ i) := by
-  let e :=
-    (boundariesCyclesHomologySequence_shortExact K (c.prev i) i rfl).fIsKernel.conePointUniqueUpToIso
-      (kernelIsKernel (K.homologyπ i))
-  exact e
+  let hker := (boundariesCyclesHomologySequence_shortExact K (c.prev i) i rfl).fIsKernel
+  exact hker.conePointUniqueUpToIso (kernelIsKernel (K.homologyπ i))
 
 /--
 Let K be a complex of shape c in an abelian category C and fix i. Write Zᵢ,Hᵢ for cycles and
@@ -229,7 +227,7 @@ theorem Splitting.imageDegreeDecompositionIso_boundary_inv (s : Splitting K) (i 
     biprod.inl ≫ biprod.inl ≫ (s.imageDegreeDecompositionIso i).inv =
       Abelian.image.ι (K.d (c.prev i) i) := by
   simp only [imageDegreeDecompositionIso, Iso.trans_inv, biprod.mapIso_inv,
-    Category.assoc, biprod.inl_map_assoc, Iso.symm_inv, degreeDecompositionIso_boundary_inv,
+    biprod.inl_map_assoc, Iso.symm_inv, degreeDecompositionIso_boundary_inv,
     incomingImageKernelIso_hom_ι_assoc, boundaryCyclesMap_i]
 
 /--
@@ -243,7 +241,7 @@ theorem Splitting.imageDegreeDecompositionIso_homology_inv (s : Splitting K) (i 
     biprod.inr ≫ biprod.inl ≫ (s.imageDegreeDecompositionIso i).inv =
       s.homologyInclusionComponent i := by
   simp only [imageDegreeDecompositionIso, Iso.trans_inv, biprod.mapIso_inv,
-    Category.assoc, biprod.inl_map_assoc, biprod.inr_map_assoc, Iso.refl_inv, Category.id_comp,
+    biprod.inl_map_assoc, biprod.inr_map_assoc, Iso.refl_inv, Category.id_comp,
     degreeDecompositionIso_homology_inv]
 
 /--
@@ -258,6 +256,6 @@ theorem Splitting.imageDegreeDecompositionIso_outgoing_inv (s : Splitting K) (i 
     biprod.inr ≫ (s.imageDegreeDecompositionIso i).inv =
       (outgoingImageCokernelIso K i).hom ≫ s.outgoingCokernelSection i := by
   simp only [imageDegreeDecompositionIso, Iso.trans_inv, biprod.mapIso_inv,
-    Category.assoc, biprod.inr_map_assoc, Iso.symm_inv, degreeDecompositionIso_outgoing_inv]
+    biprod.inr_map_assoc, Iso.symm_inv, degreeDecompositionIso_outgoing_inv]
 
 end HomologicalComplex
