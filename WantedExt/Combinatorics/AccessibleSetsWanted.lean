@@ -104,16 +104,6 @@ public theorem_wanted polynomial_range_large (p : Polynomial ℤ)
     (hlead : 0 < p.leadingCoeff) (hzero : p.eval 0 = 0) :
     IsLarge {d : ℕ | 0 < d ∧ ∃ n : ℕ+, p.eval (n : ℤ) = (d : ℤ)}
 
-
-/-- **The positive Fibonacci set is not 2-large.** Let $F_n$ denote the $n$-th Fibonacci number,
-with $F_0 = 0$ and $F_1 = 1$. The positive Fibonacci set
-$\{F_n : n \ge 2\} = \{1, 2, 3, 5, 8, \dots\}$ is not $2$-large.
-
-Source: Oscar Quester, *On Some Properties of Accessible Sets*, INTEGERS 25 (2025), Article A64,
-        Proposition 1 (consequence). -/
-public theorem_wanted fibonacci_not_two_large :
-    ¬ IsRLarge 2 positiveFibonacciSet
-
 /-- **A 2-coloring with no monochromatic 4-term even-Fibonacci diffsequence.** Let $F_m$ denote
 the $m$-th Fibonacci number, with $F_0 = 0$ and $F_1 = 1$, and let
 $E = \{F_{3n+3} : n \ge 0\} = \{2, 8, 34, \dots\}$ be the even Fibonacci set. There is a coloring
