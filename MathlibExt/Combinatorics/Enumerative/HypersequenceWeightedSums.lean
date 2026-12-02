@@ -10,11 +10,15 @@ module
 
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.Data.Nat.Choose.Basic
+public import Mathlib.Data.Nat.Fib.Basic
 public import MathlibExt.Combinatorics.Enumerative.AlternatingBinomialPowerSumStirling
 public import MathlibExt.Combinatorics.Enumerative.Hypersequence
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Data.Nat.Choose.Sum
+import Mathlib.Tactic.Abel
+import Mathlib.Tactic.Ring
 import MathlibExt.Combinatorics.Enumerative.AlternatingBinomialPowerSmallCases
+import MathlibExt.Combinatorics.Enumerative.AlternatingBinomialPowerSumRecurrences
 import MathlibExt.Combinatorics.Enumerative.HypersequenceAbelSummation
 
 /-!
@@ -23,7 +27,10 @@ import MathlibExt.Combinatorics.Enumerative.HypersequenceAbelSummation
 For a complex sequence, a natural generation $r$, a natural cutoff $n$, and a natural
 power $\ell$ (with $0^0 = 1$), the weighted sum satisfies a recurrence in the power.
 Its coefficients can be written either as alternating binomial power sums or using
-Stirling numbers of the second kind.
+Stirling numbers of the second kind. For the Fibonacci sequence, the power-weighted
+sum through any natural cutoff equals the difference of two shifted Fibonacci sums, one
+at the cutoff and one at zero. The proof telescopes in the binomial order using the shift
+identity and the Fibonacci recurrence.
 
 ## References
 
@@ -31,7 +38,8 @@ Stirling numbers of the second kind.
   INTEGERS 24 (2024), Article A70, pp. 1–31, Theorem 8, Equation (3.5), and Theorem 9
   (p. 13), Equations (3.7) and (3.8), with Corollary 3 (p. 13) the case $r = 0$. The proof of
   Theorem 9 uses Propositions 1, 3, and 4, in particular
-  Equations (3.10), (3.23), and (3.33).
+  Equations (3.10), (3.23), and (3.33). The Fibonacci identity is Theorem 10,
+  Equation (4.7), p. 25; the binomial-order step uses Equation (3.31).
 * Khristo N. Boyadzhiev, *Close Encounters with the Stirling Numbers of the Second Kind*,
   Mathematics Magazine 85 (2012), no. 4, pp. 252–266, p. 254 (the expansion in Proposition 1).
 -/
@@ -181,5 +189,54 @@ public theorem sum_pow_mul_eq (a : ℕ → ℂ) (ℓ n : ℕ) :
           (∑ m ∈ range (j + 1), (-1) ^ m * (m.factorial : ℂ) * (Nat.stirlingSecond j m : ℂ) *
             hypersequence a (m + 1) n) * ((n : ℂ) + 1) ^ (ℓ - j) := by
   simpa only [hypersequence_zero, Nat.zero_add] using sum_pow_mul_hypersequence_eq a ℓ n 0
+
+/-- **Power-weighted sums of Fibonacci numbers.** Let $F_k$ denote the Fibonacci numbers and let
+$p_{\ell,m}(x, y) = \sum_{i=0}^{m} (-1)^i \binom{m}{i} (ix + y)^\ell$ be the alternating binomial
+power sum. Then for all natural numbers $\ell$ and $n$, with the convention $0^0 = 1$,
+$$\sum_{k=0}^{n} k^\ell F_k = \sum_{m=0}^{\ell} p_{\ell,m}(1, n + 1)\, F_{n+2(m+1)} -
+\sum_{m=0}^{\ell} p_{\ell,m}(1, 1)\, F_{2(m+1)}.$$
+
+The paper's conjecture on the constant term, stated after this theorem, is not included.
+
+Source: Daniele Parisse, *On Hypersequences of an Arbitrary Sequence and Their Weighted Sums*,
+INTEGERS 24 (2024), Article A70, Theorem 10, Equation (4.7) (`integers-2024-A70-thm-10`). -/
+public theorem sum_pow_mul_fib_eq (ℓ n : ℕ) :
+    ∑ k ∈ range (n + 1), (k : ℂ) ^ ℓ * Nat.fib k =
+      ∑ m ∈ range (ℓ + 1), alternatingBinomialPowerSum ℓ m 1 (n + 1) * Nat.fib (n + 2 * (m + 1)) -
+        ∑ m ∈ range (ℓ + 1), alternatingBinomialPowerSum ℓ m 1 1 * Nat.fib (2 * (m + 1)) := by
+  let p (m : ℕ) (y : ℂ) := alternatingBinomialPowerSum ℓ m 1 y
+  let R (j : ℕ) := ∑ m ∈ range (ℓ + 1), p m (j + 1) * Nat.fib (j + 2 * (m + 1))
+  have hstep (j : ℕ) : R (j + 1) - R j = ((j + 1 : ℕ) : ℂ) ^ ℓ * Nat.fib (j + 1) := by
+    let f (m : ℕ) := p m (j + 1) * Nat.fib (j + 2 * m + 1)
+    have hterm (m : ℕ) :
+        p m (((j + 1 : ℕ) : ℂ) + 1) * Nat.fib (j + 1 + 2 * (m + 1)) -
+          p m (j + 1) * Nat.fib (j + 2 * (m + 1)) = f m - f (m + 1) := by
+      have hp : p m (((j + 1 : ℕ) : ℂ) + 1) = p m (j + 1) - p (m + 1) (j + 1) := by
+        simp only [p, Nat.cast_add, Nat.cast_one, ← add_comm (1 : ℂ) ((j : ℂ) + 1)]
+        rw [(alternatingBinomialPowerSum_recurrences 1 (j + 1) ℓ m).1, sub_sub_cancel]
+      have hnext : j + 1 + 2 * (m + 1) = (j + 2 * m + 1) + 2 := by omega
+      have hshift : j + 2 * (m + 1) + 1 = (j + 2 * m + 1) + 2 := by omega
+      have hprev : j + 2 * (m + 1) = (j + 2 * m + 1) + 1 := by omega
+      dsimp only [f]
+      rw [hp, hnext, hshift, hprev, Nat.fib_add_two, Nat.cast_add]
+      ring
+    -- The order step leaves a telescoping difference; the top coefficient vanishes.
+    calc
+      R (j + 1) - R j = ∑ m ∈ range (ℓ + 1), (f m - f (m + 1)) := by
+        simp only [R, ← sum_sub_distrib]
+        exact sum_congr rfl fun m _ => hterm m
+      _ = f 0 - f (ℓ + 1) := sum_range_sub' f (ℓ + 1)
+      _ = _ := by
+        simp only [f, p, (alternatingBinomialPowerSum_small_cases 1 (j + 1) ℓ 0).1,
+          (alternatingBinomialPowerSum_eq_sum_stirlingSecond 1 (j + 1) ℓ (ℓ + 1)).2.1
+            (Nat.lt_succ_self ℓ), mul_zero, Nat.add_zero, zero_mul, sub_zero,
+          Nat.cast_add, Nat.cast_one]
+  suffices h : ∑ k ∈ range (n + 1), (k : ℂ) ^ ℓ * Nat.fib k = R n - R 0 by
+    simpa only [R, p, Nat.cast_zero, zero_add, Nat.zero_add] using h
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [sum_range_succ, ih, ← hstep n]
+    abel
 
 end MetaMathlibExt
