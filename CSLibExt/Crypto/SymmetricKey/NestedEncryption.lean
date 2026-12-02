@@ -19,14 +19,15 @@ For a cipher `E` whose ciphertexts are messages, the `t`-fold nested cipher encr
 independent keys in turn, `E_t((k₁, …, k_t), m) = E(k_t, ⋯ E(k₁, m))`, and decrypts with the keys
 in the reverse order (Boneh and Shoup, §2.4). In Boneh and Shoup's nested-encryption game the
 adversary chooses two challenge messages and the index `d` of the one key it is not given, and
-receives an encryption of one of the two messages together with all the other keys; their
-Theorem 2.12 says that nesting a semantically secure cipher stays secure in this game. Their proof
-turns a nested adversary `A` into a semantic-security adversary `B` that draws the keys other than
-the `d`-th itself, applies the layers before `d` to both messages, submits the two results as its
-challenge pair, and applies the layers after `d` to the challenge ciphertext. The semantic-security
-game only admits challenge pairs of equal length (Attack Game 2.1 and Remark 2.1), and `B`'s pair
-need not have equal lengths: the reduction needs `E` to *preserve admissibility*, and the statement
-fails without that hypothesis.
+receives an encryption of one of the two messages together with all the other keys. Their
+Theorem 2.12 says that nesting a semantically secure cipher stays secure in this game: every
+nested adversary `A` has the advantage of a semantic-security adversary `B` that is an elementary
+wrapper around `A`. They leave its proof to Exercise 2.15, which treats two layers. The wrapper
+`B` used here draws the keys other than the `d`-th itself, applies the layers before `d` to both
+messages, submits the two results as its challenge pair, and applies the layers after `d` to the
+challenge ciphertext. The semantic-security game only admits challenge pairs of equal length
+(Attack Game 2.1 and Remark 2.1), and `B`'s pair need not have equal lengths: the reduction needs
+`E` to *preserve admissibility*, and the statement fails without that hypothesis.
 
 This file works with private-key schemes `SymmEncScheme M K M` (ciphertexts in the message type,
 any key distribution, possibly randomized encryption, decryption used only by the nested cipher's
@@ -42,8 +43,8 @@ no encryption query, and Boneh and Shoup's advantage `SSadv[B] = |Pr[W₀] - Pr[
   `reveal ks d`, all keys but the `d`-th, with `none` in place of the `d`-th.
 * `PreservesAdmissible S Adm`: any two encryptions of an `Adm` pair under one key in the support of
   `Gen` form an `Adm` pair.
-* `NestedAdversary.toSSAdversary`: Boneh and Shoup's reduction `B`, a `CPAAdversary` that makes no
-  encryption query. Framework adversaries are deterministic functions of coins drawn up front, so
+* `NestedAdversary.toSSAdversary`: the wrapper `B`, a `CPAAdversary` that makes no encryption
+  query. Framework adversaries are deterministic functions of coins drawn up front, so
   a reduction can run the encryption algorithm only when its randomness is explicit, as in
   `CSLibExt.Crypto.SymmetricKey.EncryptThenMac`: the reduction and the security statements are
   for schemes with `Enc_k(m) = encR k m ω` for `ω ← ρ`. Every scheme whose encryption algorithm
@@ -337,15 +338,15 @@ theorem outerLayers_congr (encR : K → M → Rnd → M) {t : ℕ} {ks ks' : Fin
     (c : M) : outerLayers encR ks ωs d c = outerLayers encR ks' ωs' d c :=
   layers_congr encR (fun j hj => h j fun hjd => by subst hjd; exact (notMem_take_drop j).2 hj) c
 
-/-- **The one-time semantic-security adversary built from a nested-encryption adversary** (Boneh
-and Shoup, proof of Theorem 2.12; Exercise 2.15 for two layers), for a scheme with explicit
-encryption randomness `Enc_k(m) = encR k m ω`, `ω ← ρ`, and keys drawn from `gen`. Its coins are
-coins `r` of `A`, `t` independent keys `ks` drawn from `gen` and `t` independent randomness values
-`ωs` drawn from `ρ`. With `((m₀, m₁), d) = A.choose r`, it submits, without querying its
-encryption oracle, the pair obtained by applying the layers `0, …, d - 1` to `m₀` and to `m₁`
-with the keys `ks` and the randomness `ωs`; on the challenge ciphertext `c` it applies the layers
-`d + 1, …, t - 1` and outputs `A`'s bit on the result and on all keys but the `d`-th
-(`reveal ks d`).
+/-- **The one-time semantic-security adversary built from a nested-encryption adversary**, the
+elementary wrapper `B` of Boneh and Shoup's Theorem 2.12, whose proof they leave to Exercise 2.15
+(two layers), for a scheme with explicit encryption randomness `Enc_k(m) = encR k m ω`, `ω ← ρ`,
+and keys drawn from `gen`. Its coins are coins `r` of `A`, `t` independent keys `ks` drawn from
+`gen` and `t` independent randomness values `ωs` drawn from `ρ`. With `((m₀, m₁), d) = A.choose r`,
+it submits, without querying its encryption oracle, the pair obtained by applying the layers
+`0, …, d - 1` to `m₀` and to `m₁` with the keys `ks` and the randomness `ωs`; on the challenge
+ciphertext `c` it applies the layers `d + 1, …, t - 1` and outputs `A`'s bit on the result and on
+all keys but the `d`-th (`reveal ks d`).
 
 Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6 (2023),
 §2.4 (Theorem 2.12) and Exercise 2.15. -/
