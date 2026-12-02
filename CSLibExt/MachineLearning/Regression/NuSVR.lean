@@ -8,7 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Probability.Causality.CausalIdentification
+public import Mathlib.Analysis.Convex.Function
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Matrix.Mul
 import Mathlib.Topology.Sion
 
 /-!
@@ -552,45 +554,7 @@ theorem exists_dual_certificate {B : Matrix (Fin G) (Fin K) ℝ} {m : Fin G → 
   exact ⟨d, hd', heq.symm.trans (primalObjective_withSlacks B m C ν hx),
     slopes_eq_dualWeight_of_eq hz hd' heq⟩
 
-/-! ## Optional scaling and selection of relative slope weights
-
-These operations are separate from the ν-SVR objective: fitting does not implicitly center a
-predictor, scale it, or constrain the sign of a slope. -/
-
-/-- For `n` real observations, `Z_i = (x_i − μ)/s` with `μ = (∑ j, x_j)/n` and
-`s = √((∑ j, (x_j − μ)²)/(n−1))`. The divisor is the sample divisor, not `n`.
-If the sample deviation is zero (including a singleton), every score is zero in Lean. -/
-def sampleZScore {ι : Type*} [Fintype ι] (x : ι → ℝ) (i : ι) : ℝ :=
-  (x i - MathlibExt.Probability.Causality.popMean x) / √(MathlibExt.Probability.Causality.popVar x)
-
-/-- The entry `(g,k)` is `(B_gk − μ)/s`, using a single mean `μ` and sample deviation `s`
-over the product of row and column indices (divisor `G·K−1`). If `s = 0`, every entry is zero. -/
-def sampleZScoreMatrix (B : Matrix (Fin G) (Fin K) ℝ) : Matrix (Fin G) (Fin K) ℝ :=
-  Matrix.of fun g k ↦ sampleZScore (Function.uncurry B) (g, k)
-
-/-- For any finite family `x` and real `c`, adding `c` to every entry leaves every
-sample z-score unchanged, including at zero variance. -/
-theorem sampleZScore_add_const {ι : Type*} [Fintype ι] (x : ι → ℝ) (c : ℝ) :
-    sampleZScore (fun i ↦ x i + c) = sampleZScore x := by
-  funext i
-  let : Nonempty ι := ⟨i⟩
-  have hn : (Fintype.card ι : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
-  have hm : MathlibExt.Probability.Causality.popMean (fun j ↦ x j + c) =
-      MathlibExt.Probability.Causality.popMean x + c := by
-    simp only [MathlibExt.Probability.Causality.popMean, sum_add_distrib, sum_const, card_univ,
-      nsmul_eq_mul]
-    field_simp
-  simp only [sampleZScore, hm, MathlibExt.Probability.Causality.popVar_add_const,
-    add_sub_add_right_eq_sub]
-
-/-- For a finite family with every entry equal to `c`, every sample z-score is zero,
-including for a singleton (where the sample-variance denominator vanishes). -/
-theorem sampleZScore_const {ι : Type*} [Fintype ι] (c : ℝ) :
-    sampleZScore (fun _ : ι ↦ c) = 0 := by
-  funext i
-  have hv := (MathlibExt.Probability.Causality.popVar_eq_zero_iff (fun _ : ι ↦ c)).2
-    ⟨c, fun _ ↦ rfl⟩
-  simp [sampleZScore, hv]
+/-! ## Selecting relative slope weights -/
 
 /-- For a slope vector `w`, set `s = ∑ k, max(w_k, 0)`. Return the relative weights
 `some (k ↦ max(w_k, 0)/s)` if `s > 0`, and `none` otherwise; the intercept is not used. -/

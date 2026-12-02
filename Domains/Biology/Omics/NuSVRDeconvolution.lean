@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.MachineLearning.Regression.LeastSquares
 public import CSLibExt.MachineLearning.Regression.NuSVR
+public import MathlibExt.Probability.Statistics.SampleStandardize
 
 /-!
 # Relative cell-type deconvolution by linear ν-support vector regression
@@ -22,8 +23,8 @@ reported relative fractions or the reconstruction. Signature construction is not
 
 Newman et al., “Robust enumeration of cell subsets from tissue expression profiles”, Nature
 Methods 12 (2015), 453–457, Online Methods, “Support vector regression (SVR)”,
-doi:10.1038/nmeth.3337, specify zero mean and unit variance. The CIBERSORT R implementation uses
-`sd` (sample divisor `n−1`); the zero-deviation convention below totalizes that operation.
+doi:10.1038/nmeth.3337, specify zero mean and unit variance. Here the sample deviation uses
+the divisor `n−1`, as in R's `sd`; the zero-deviation convention below totalizes that operation.
 -/
 
 @[expose] public section
@@ -31,6 +32,8 @@ doi:10.1038/nmeth.3337, specify zero mean and unit variance. The CIBERSORT R imp
 namespace Domains.Biology.Omics.NuSVRDeconvolution
 
 open Cslib.MachineLearning NuSVR
+open MathlibExt.Probability.FiniteProbability (sampleZScore sampleZScoreMatrix
+  sampleZScore_add_const sampleZScore_const)
 
 noncomputable section
 

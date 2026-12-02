@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import CSLibExt.MachineLearning.Regression.LeastSquares
 import CSLibExt.MachineLearning.Regression.NuSVR
 
 /-! # Numerical and boundary tests for linear ν-SVR -/
@@ -119,6 +120,40 @@ example : ∃ x y : Fit 1, x.2.1 ≠ y.2.1 ∧ x.2.2 ≠ y.2.2 ∧ x.1 = y.1 ∧
     apply flat_min
     norm_num [reducedObjective, penalty, tubeLoss, NuSVR.residual, Matrix.mulVec, dotProduct,
       Fin.sum_univ_two, max_def]
+
+-- Relative weights clip negative slopes before normalization.
+example : fractions (![-2, 1, 3] : Fin 3 → ℝ) = some ![0, 1 / 4, 3 / 4] := by
+  norm_num [fractions, Fin.sum_univ_three, max_def]
+  funext k
+  fin_cases k <;> norm_num
+
+example : fractions (![-2, 0] : Fin 2 → ℝ) = none := by
+  rw [fractions_eq_none_iff, Fin.forall_fin_two]; norm_num
+
+example : fractions (fun k : Fin 0 ↦ Fin.elim0 k) = none := by simp [fractions]
+
+-- Negative rescaling is not an invariance.
+example : fractions (fun _ : Fin 1 ↦ (-1 : ℝ)) ≠ fractions (fun _ : Fin 1 ↦ (1 : ℝ)) := by
+  norm_num [fractions, Fin.sum_univ_one, max_def]
+
+-- The first fit fails; the third, not the second, reconstructs the mixture exactly.
+private def candidates (ν : ℝ) : Fin 2 → ℝ :=
+  if ν = 1 / 4 then ![-1, 0] else if ν = 1 / 2 then ![1, 0] else ![0, 1]
+
+example : selectFractions (LeastSquares.rss !![0, 1] ![1]) [1 / 4, 1 / 2, 3 / 4] candidates =
+    some ![0, 1] := by
+  norm_num [selectFractions, List.filterMap_cons, List.argmin_cons, candidates, fractions,
+    LeastSquares.rss_eq_sum, Matrix.mulVec, dotProduct, Fin.sum_univ_two, Fin.sum_univ_one]
+  funext k
+  fin_cases k <;> norm_num
+
+-- Distinct successful candidates with equal RSS: the earlier successful ν wins.
+example : selectFractions (LeastSquares.rss (0 : Matrix (Fin 1) (Fin 2) ℝ) ![1])
+    [1 / 4, 1 / 2, 3 / 4] candidates = some ![1, 0] := by
+  norm_num [selectFractions, List.filterMap_cons, List.argmin_cons, candidates, fractions,
+    LeastSquares.rss_eq_sum, Matrix.mulVec, dotProduct, Fin.sum_univ_two, Fin.sum_univ_one]
+  funext k
+  fin_cases k <;> norm_num
 
 end
 
