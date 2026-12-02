@@ -8,11 +8,10 @@ A bile acid's carboxyl group is half protonated (bile acid) and half deprotonate
 
 1. $s(\mathrm{pH})=\dfrac{1}{1+10^{\,pK_a-\mathrm{pH}}}$, and the ratio of bile salt to bile acid is $10^{\,\mathrm{pH}-pK_a}$.
 2. $s=1/2$, half bile acid and half bile salt, if and only if $\mathrm{pH}=pK_a$.
-3. If $|\mathrm{pH}-pK_a|\le1$, then $1/11\le s\le10/11$: within one pH unit of $pK_a$ neither form is less than about 9% of the total.
 
 ## Context
 
-The source gives $pK_a\approx6$ for the carboxyl group and $\mathrm{pH}\approx6$ in the duodenum, so by item 2 about half the molecules there are bile acids and half bile salts. Both numbers are approximate, so the exact half is a statement about the model at $\mathrm{pH}=pK_a$; item 3 shows the split stays between about 9% and 91% if either number is off by up to one unit. The page says nothing about micelles, solubility or conjugated bile salts.
+The source gives $pK_a\approx6$ for the carboxyl group and $\mathrm{pH}\approx6$ in the duodenum, so by item 2 about half the molecules there are bile acids and half bile salts. Both numbers are approximate, so the exact half is a statement about the model at $\mathrm{pH}=pK_a$. If either number is off by up to one pH unit, the split stays between $1/11$ and $10/11$ (about 9% and 91%), as computed in the expansion. The page says nothing about micelles, solubility or conjugated bile salts.
 
 ## Depends on
 
@@ -24,9 +23,9 @@ The source gives $pK_a\approx6$ for the carboxyl group and $\mathrm{pH}\approx6$
 
 ## Expansion
 
-Item 1 is item 2 of the Henderson–Hasselbalch page with $\mathrm{HA}=\mathrm{RCOOH}$ and $\mathrm A^-=\mathrm{RCOO^-}$, and the ratio is its item 1 solved for $[\mathrm A^-]/[\mathrm{HA}]$. Item 2 is its item 3. Item 3: $s$ is increasing in pH, and $s(pK_a-1)=1/(1+10)=1/11$, $s(pK_a+1)=10/(10+1)=10/11$.
+Item 1 is item 2 of the [Henderson–Hasselbalch equation](../amino-acid-acid-base-chemistry/henderson-hasselbalch-equation.md) with $\mathrm{HA}=\mathrm{RCOOH}$ and $\mathrm A^-=\mathrm{RCOO^-}$, and the ratio is its item 1 solved for $[\mathrm A^-]/[\mathrm{HA}]$. Item 2 is its item 3.
 
-The Henderson–Hasselbalch equation is proved in Lean as `Domains.Biology.Biochemistry.HendersonHasselbalch.henderson_hasselbalch`, in the file `Domains/Biology/Biochemistry/HendersonHasselbalch.lean`; items 1 and 2 are that theorem for the bile-acid pair.
+If $|\mathrm{pH}-pK_a|\le1$, then $1/11\le s\le10/11$: within one pH unit of $pK_a$ neither form is less than about 9% of the total. That follows because $s$ is increasing in pH, and $s(pK_a-1)=1/(1+10)=1/11$, $s(pK_a+1)=10/(10+1)=10/11$.
 
 ## Sources
 
