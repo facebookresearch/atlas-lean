@@ -19,8 +19,8 @@ scheme challenges with the pair `(m₀, m₁)`, asks its encryption oracle for a
 and guesses `1` (`true`) exactly when this answer differs from the challenge ciphertext: it
 outputs `0` iff the two ciphertexts are equal. In the left-or-right experiment of Boneh and Shoup
 (Attack Game 5.2), where every query is a pair of messages, these are the queries `(m₀, m₁)` and
-then `(m₀, m₀)` (Example 5.1). It uses no coins and makes one oracle query
-(`CPAAdversary.reEncrypt_queryBounded`).
+then `(m₀, m₀)`, those of their Example 5.1, whose adversary outputs the opposite bit. It uses no
+coins and makes one oracle query (`CPAAdversary.reEncrypt_queryBounded`).
 
 * `cpaExp_reEncrypt`: let the scheme be correct (`SymmEncScheme.Correct`), let `m₀ ≠ m₁`, and
   let the encryption of `m₀` be a point mass under every key in the support of key generation.
@@ -82,11 +82,15 @@ namespace CPAAdversary
 
 variable [DecidableEq C]
 
-/-- **The re-encryption adversary** against a private-key encryption scheme (Boneh and Shoup,
-Example 5.1). It challenges with the pair `(m₀, m₁)`, asks its encryption oracle for an
-encryption of `m₀`, and guesses `true` (the bit `1`) exactly when this answer differs from the
-challenge ciphertext, so it outputs `0` iff the two ciphertexts are equal. It uses no coins. In
-Boneh and Shoup's left-or-right experiment its two queries are `(m₀, m₁)` and `(m₀, m₀)`. -/
+/-- **The re-encryption adversary** against a private-key encryption scheme. It challenges with
+the pair `(m₀, m₁)`, asks its encryption oracle for an encryption of `m₀`, and guesses `true`
+(the bit `1`) exactly when this answer differs from the challenge ciphertext, so it outputs `0`
+iff the two ciphertexts are equal. It uses no coins. In Boneh and Shoup's left-or-right
+experiment its two queries are `(m₀, m₁)` and `(m₀, m₀)`, those of their Example 5.1, whose
+adversary outputs the opposite bit.
+
+Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6, 2023,
+Section 5.3, Example 5.1. -/
 noncomputable def reEncrypt (m₀ m₁ : M) : CPAAdversary M C Unit where
   coins := PMF.pure ()
   run _ := OracleComp.done ((m₀, m₁), fun c =>
