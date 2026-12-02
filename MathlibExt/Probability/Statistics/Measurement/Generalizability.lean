@@ -72,11 +72,12 @@ noncomputable def delta_p {Ω : Type*} {Person Item : Type*} [Fintype Item] [Non
     - (grandMean + P p ω
       + (1 / (Fintype.card Item : ℝ)) * ∑ i, I i ω)
 
-/-- Variances of the absolute and relative errors for a fixed person.
+/-- Variances of the absolute and relative errors for a fixed person, under a probability
+measure `μ`.
 
 This is the minimal core of `variance_absolute_relative_errors` for
-a fixed `p`: only the decomposition of `X p i`, the item and residual
-square-integrability facts, the item-item, residual-residual (at `p`),
+a fixed `p`: only the probability measure, the decomposition of `X p i`, the item and
+residual square-integrability facts, the item-item, residual-residual (at `p`),
 and item-residual (at `p`) covariance hypotheses, and the positive
 item count are needed.  In particular no person finiteness or
 nonemptiness, person variance component, moments, reverse

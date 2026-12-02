@@ -18,6 +18,7 @@ Networks 14 (1984), 507-513, doi:10.1002/net.3230140403.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Cslib.Foundations.Data.List.IsChainFromTo
 public import Mathlib.Algebra.Group.Nat.Even
@@ -56,15 +57,19 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+NP-completeness is split into the two statements that `WantedExt/README.md` ("Splitting an
+NP-completeness proof") describes: membership of `evenLengthPathDec` in `Cslib.Complexity.NP`, and a
+polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`) to `evenLengthPathDec` from
+SAT (`Cslib.CookLevin.satDec`), which is already proved NP-complete.
+`Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT turns the reduction into
+NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into NP-completeness.
 -/
 
 /-- An instance: vertex count `n` (vertices `Fin n`), the arc list (an entry `(u, v)` is the arc
-`u → v`), and the vertices `s` and `t`. -/
+`u → v`), and the vertices `s` and `t`. The raw type is any such tuple: the arc list may repeat
+an entry, list a loop `(u, u)` or an endpoint `≥ n`, and `s` and `t` are natural numbers that
+need not be below `n`; `WellFormed` asks for distinct entries, no loop, endpoints below `n`, and
+`s, t < n`. -/
 abbrev EvenLengthPathInstance := ℕ × List (ℕ × ℕ) × ℕ × ℕ
 
 /-- The directed graph of the instance on `Fin n`: `u → v` is an arc when `(u, v)` is listed. -/
@@ -93,12 +98,18 @@ noncomputable def evenLengthPathDec :
   | some i => decide (WellFormed i ∧ EvenLengthPathFeasible i)
   | none => false
 
-/-- **EVEN LENGTH PATH (directed) is NP-complete.** Source: LaPaugh and Papadimitriou (1984);
-Johnson (1982), problem [3]. -/
-public theorem_wanted evenLengthPath_npComplete :
-    evenLengthPathDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L evenLengthPathDec
+/-- **EVEN LENGTH PATH (directed) belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted evenLengthPath_mem_NP :
+    evenLengthPathDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to EVEN LENGTH PATH (directed).** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: LaPaugh and Papadimitriou (1984); Johnson (1982), problem
+[3]. -/
+public theorem_wanted satDec_polyManyOneRed_evenLengthPath :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec evenLengthPathDec
 
 end MetaMathlibExt.Complexity.NPComplete.EvenLengthPath

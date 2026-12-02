@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Combinatorics.Enumerative.Stirling
 public import Mathlib.Probability.Distributions.Gamma
+public import MathlibExt.NumberTheory.Harmonic.GeneralizedHarmonic
 import Mathlib.Algebra.Field.GeomSum
 import MathlibExt.Combinatorics.Enumerative.StirlingAscPochhammer
 import MathlibExt.Probability.Distributions.Gamma
@@ -31,6 +32,8 @@ because `X_s > 0` almost surely.
 ## Main statements
 
 * `MetaMathlibExt.generalizedHarmonic_eq_gamma_expectation`: the Gamma representation.
+* `MetaMathlibExt.sum_choose_mul_generalizedHarmonic`: the binomially weighted sum in terms of
+  generalized harmonic numbers of shifted orders.
 
 ## References
 
@@ -44,45 +47,7 @@ namespace MetaMathlibExt
 
 open MeasureTheory ProbabilityTheory
 
-/-- **Generalized harmonic numbers.** For a real number $s$ and a natural number $n$, the
-generalized harmonic number of order $s$ is $H_n^{(s)} = \sum_{k=1}^{n} 1/k^s$, where $k^s$ is the
-real power.
-
-Source: Toshio Nakata, *A Probabilistic Representation of Generalized Harmonic Numbers and an
-Identity for Their Sums*, INTEGERS 26 (2026), Article A124, Section 1 (definition of
-`H_n^{(s)}`). -/
-noncomputable def generalizedHarmonic (s : ℝ) (n : ℕ) : ℝ :=
-  ∑ k ∈ Finset.Icc 1 n, ((k : ℝ) ^ s)⁻¹
-
-/-- **The zeroth generalized harmonic number.** For every real $s$, the generalized harmonic
-number $H_n^{(s)} = \sum_{k=1}^{n} 1/k^s$ vanishes at $n = 0$: $H_0^{(s)} = 0$.
-
-Source: Toshio Nakata, *A Probabilistic Representation of Generalized Harmonic Numbers and an
-Identity for Their Sums*, INTEGERS 26 (2026), Article A124, Section 1 (definition of
-`H_n^{(s)}`). -/
-@[simp]
-theorem generalizedHarmonic_zero (s : ℝ) : generalizedHarmonic s 0 = 0 := by
-  simp [generalizedHarmonic]
-
-/-- **Recurrence for generalized harmonic numbers.** For every real $s$ and every natural number
-$n$, the generalized harmonic numbers $H_n^{(s)} = \sum_{k=1}^{n} 1/k^s$ satisfy
-$H_{n+1}^{(s)} = H_n^{(s)} + 1/(n+1)^s$.
-
-Source: Toshio Nakata, *A Probabilistic Representation of Generalized Harmonic Numbers and an
-Identity for Their Sums*, INTEGERS 26 (2026), Article A124, Section 1 (definition of
-`H_n^{(s)}`). -/
-theorem generalizedHarmonic_succ (s : ℝ) (n : ℕ) :
-    generalizedHarmonic s (n + 1) = generalizedHarmonic s n + (((n + 1 : ℕ) : ℝ) ^ s)⁻¹ := by
-  simp [generalizedHarmonic, Finset.sum_Icc_succ_top (Nat.le_add_left 1 n)]
-
 namespace generalizedHarmonic_eq_gamma_expectation
-
-/-- The generalized harmonic number $H_n^{(s)}$ as the sum of $1/(k+1)^s$ over $k < n$. -/
-private theorem generalizedHarmonic_eq_sum_range (s : ℝ) (n : ℕ) :
-    generalizedHarmonic s n = ∑ k ∈ Finset.range n, (((k + 1 : ℕ) : ℝ) ^ s)⁻¹ := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [generalizedHarmonic_succ, ih, Finset.sum_range_succ]
 
 /-- For $s > 0$ and a natural number $k$, the function $x \mapsto e^{-kx}$ is integrable for the
 Gamma distribution of shape $s$ and rate $1$. -/
@@ -141,7 +106,7 @@ theorem generalizedHarmonic_eq_gamma_expectation (s : ℝ) (hs : 0 < s) (n : ℕ
         ∫ x, (1 - Real.exp (-(n * x))) / (1 - Real.exp (-x)) ∂gammaMeasure s 1 := by
   have h₁ : generalizedHarmonic s n =
       ∑ k ∈ Finset.range n, ∫ x, Real.exp (-(k * x)) ∂gammaMeasure s 1 := by
-    rw [generalizedHarmonic_eq_gamma_expectation.generalizedHarmonic_eq_sum_range]
+    rw [generalizedHarmonic_eq_sum_range]
     exact Finset.sum_congr rfl fun k _ =>
       (generalizedHarmonic_eq_gamma_expectation.integral_exp_neg_mul hs k).symm
   refine ⟨h₁, ?_⟩
@@ -167,7 +132,7 @@ theorem generalizedHarmonic_sub_eq_gamma_expectation (s : ℝ) (hs : 0 < s) (u :
     (n : ℕ) :
     generalizedHarmonic (s - u) n =
       ∑ k ∈ Finset.range n, ((k + 1 : ℕ) : ℝ) ^ u * ∫ x, Real.exp (-(k * x)) ∂gammaMeasure s 1 := by
-  rw [generalizedHarmonic_eq_gamma_expectation.generalizedHarmonic_eq_sum_range]
+  rw [generalizedHarmonic_eq_sum_range]
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [generalizedHarmonic_eq_gamma_expectation.integral_exp_neg_mul hs,
     Real.rpow_sub (by positivity), inv_div, div_eq_mul_inv]
@@ -226,6 +191,48 @@ theorem stirlingFirst_generalizedHarmonic_eq_gamma_expectation (m : ℕ) (s : �
   rw [← Finset.sum_mul,
     stirlingFirst_generalizedHarmonic_eq_gamma_expectation.sum_signed_stirlingFirst,
     ← mul_assoc, ← mul_assoc, inv_mul_cancel₀ (by positivity), one_mul]
+
+namespace sum_choose_mul_generalizedHarmonic
+
+/-- The signed Stirling expansion of a binomial coefficient, weighted by a reciprocal power. -/
+private theorem stirling_increment (d k : ℕ) (hk : 0 < k) (α : ℝ) :
+    (d.factorial : ℝ)⁻¹ * ∑ r ∈ Finset.range (d + 1),
+        (Nat.stirlingFirst d r : ℝ) * (-1) ^ (d - r) * ((k : ℝ) ^ (α - r))⁻¹ =
+      (k.choose d : ℝ) * ((k : ℝ) ^ α)⁻¹ := by
+  simp_rw [Real.rpow_sub (Nat.cast_pos.mpr hk), Real.rpow_natCast, inv_div, div_eq_mul_inv,
+    ← mul_assoc]
+  rw [← Finset.sum_mul,
+    stirlingFirst_generalizedHarmonic_eq_gamma_expectation.sum_signed_stirlingFirst,
+    ← mul_assoc, ← mul_assoc, inv_mul_cancel₀ (by positivity), one_mul]
+
+end sum_choose_mul_generalizedHarmonic
+
+/-- **Binomially weighted sums of generalized harmonic numbers.** Write $[a, b]$ for the unsigned
+Stirling number of the first kind, the number of permutations of $a$ elements with exactly $b$
+cycles, and, for real $t$ and a natural number $n$, write $H_n^{(t)} = \sum_{k=1}^{n} 1/k^t$ for
+the generalized harmonic number. For all natural numbers $m$ and $n$ and every real $\alpha$,
+$$\sum_{j=1}^{n-1} \binom{j}{m} H_j^{(\alpha)} = \binom{n}{m+1} H_n^{(\alpha)} -
+\frac{1}{(m+1)!} \sum_{r=0}^{m+1} [m+1, r] (-1)^{m+1-r} H_n^{(\alpha-r)}.$$
+
+Source: Toshio Nakata, *A Probabilistic Representation of Generalized Harmonic Numbers and an
+Identity for Their Sums*, INTEGERS 26 (2026), Article A124, Proposition 1, Equation (3)
+(`integers-2026-A124-prop-1`). -/
+theorem sum_choose_mul_generalizedHarmonic (m n : ℕ) (α : ℝ) :
+    ∑ j ∈ Finset.Ico 1 n, (j.choose m : ℝ) * generalizedHarmonic α j =
+      (n.choose (m + 1) : ℝ) * generalizedHarmonic α n -
+        ((m + 1).factorial : ℝ)⁻¹ * ∑ r ∈ Finset.range (m + 2),
+          (Nat.stirlingFirst (m + 1) r : ℝ) * (-1) ^ (m + 1 - r) *
+            generalizedHarmonic (α - r) n := by
+  rw [Nat.Ico_succ_left_eq_erase_Ico (a := 0), ← Finset.range_eq_Ico,
+    Finset.sum_erase _ (by simp)]
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [Finset.sum_range_succ, ih]
+    simp only [generalizedHarmonic_succ, mul_add, Finset.sum_add_distrib]
+    rw [sum_choose_mul_generalizedHarmonic.stirling_increment (m + 1) (n + 1) (by omega) α,
+      Nat.choose_succ_succ, Nat.cast_add]
+    ring
 
 end
 
