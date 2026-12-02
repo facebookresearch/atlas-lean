@@ -16,6 +16,8 @@ import Mathlib.Data.Fintype.Perm
 # Tests for intermediate genomes in the circular breakpoint graph
 -/
 
+namespace DomainsTest.Biology.ComputationalBiology.IntermediateGenomes
+
 open Domains.Biology.ComputationalBiology.IntermediateGenomes
 
 /-! One `AB`-cycle `0 - 1 - 2 - 3 - 0`: `A = {01, 23}` and `B = {12, 03}`. The genome `C` has
@@ -47,6 +49,11 @@ theorem A4_invol : Function.Involutive A4 := by unfold Function.Involutive; deci
 theorem A4_ne : ∀ v, A4 v ≠ v := by decide
 theorem B4_invol : Function.Involutive B4 := by unfold Function.Involutive; decide
 theorem B4_ne : ∀ v, B4 v ≠ v := by decide
+
+example : IsICSIntermediate A4 B4 A4 := by
+  rw [(intermediate_genomes_noncrossing A4_invol A4_ne B4_invol B4_ne).2.2.1 A4 A4_invol]
+  unfold NoncrossingChords
+  decide
 
 example : IsICSIntermediate A4 B4 B4 := by
   rw [(intermediate_genomes_noncrossing A4_invol A4_ne B4_invol B4_ne).2.2.1 B4 B4_invol]
@@ -91,3 +98,5 @@ example : (Finset.univ.filter fun σ : Equiv.Perm (Fin 6) => (∀ v, σ (σ v) =
 example : (Finset.univ.filter fun σ : Equiv.Perm (Fin 6) => (∀ v, σ (σ v) = v) ∧
     (∀ v, σ v ≠ v) ∧ (∀ v, (breakpointGraph A6 B6').Reachable v (σ v)) ∧
       NoncrossingChords A6 B6' σ).card = 2 := by decide +kernel
+
+end DomainsTest.Biology.ComputationalBiology.IntermediateGenomes
