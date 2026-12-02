@@ -92,4 +92,4 @@ Since $\gamma^{3}>0$ and $\Delta G_v^{2}>0$, this value is positive. $\blacksqua
 
 ## Sources
 
-- [University of Cambridge DoITPoMS, Biological Materials teaching and learning package, "Nucleation and crystallization"](https://www.doitpoms.ac.uk/tlplib/biocrystal/nucleation.php): displayed formulas for $W$, the critical radius $r^{*}$ and the barrier $W^{*}$. The source writes $\sigma$ for $\gamma$ in its later formulas; this page uses $\gamma$ throughout.
+- [University of Cambridge DoITPoMS, Avoidance of Crystallization in Biological Systems teaching and learning package, "Nucleation and crystallization"](https://www.doitpoms.ac.uk/tlplib/biocrystal/nucleation.php): displayed formulas for $W$, the critical radius $r^{*}$ and the barrier $W^{*}$. The source writes $\sigma$ for $\gamma$ in its later formulas; this page uses $\gamma$ throughout.

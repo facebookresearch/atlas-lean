@@ -13,4 +13,4 @@ Surface cost scales with radius squared, whereas the favorable bulk term scales 
 
 ## Sources
 
-- [DoITPoMS, Biological Materials, Nucleation and crystallization](https://www.doitpoms.ac.uk/tlplib/biocrystal/nucleation.php), the displayed work, critical-radius and barrier formulas.
+- [DoITPoMS, Avoidance of Crystallization in Biological Systems, Nucleation and crystallization](https://www.doitpoms.ac.uk/tlplib/biocrystal/nucleation.php), the displayed work, critical-radius and barrier formulas.
