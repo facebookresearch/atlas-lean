@@ -23,10 +23,11 @@ import MathlibExt.Combinatorics.Enumerative.Partition.Counting
 
 We prove Stanley's identity for ordinary partitions. We also enumerate partitions in which
 each size has as many colors as its value and prove the generating function for the total
-number of even-sized parts, counted with multiplicity, and for the number of distinct colored
-parts occurring at least a given number of times. We also count the latter by deleting copies
-of a marked colored part. For partitions restricted to odd sizes, the same finite-palette
-identity, with every color marked, gives the generating function for their total number of parts.
+number of parts of specified sizes, counted with multiplicity (in particular, even-sized
+parts), and for the number of distinct colored parts occurring at least a given number of
+times. We also count the latter by deleting copies of a marked colored part. For partitions
+restricted to odd sizes, the same finite-palette identity, with every color marked, gives the
+generating function for their total number of parts.
 
 ## References
 
@@ -403,6 +404,9 @@ private lemma series_insert {S : Finset (ℕ × ℕ)} {c : ℕ × ℕ}
 
 private def evenCount (s : Multiset (ℕ × ℕ)) : ℚ := (s.filter fun c => Even c.1).card
 
+private def sizeCount (P : ℕ → Prop) [DecidablePred P] (s : Multiset (ℕ × ℕ)) : ℚ :=
+  (s.filter fun c => P c.1).card
+
 private noncomputable def term (k : ℕ) : ℚ⟦X⟧ := X ^ k * (1 - X ^ k)⁻¹
 
 private def paletteMarkCount (mark : ℕ × ℕ → Prop) [DecidablePred mark]
@@ -469,6 +473,19 @@ private lemma finite_identity (S : Finset (ℕ × ℕ)) (hS : ∀ c ∈ S, 0 < c
     rfl
   simpa only [hweight] using finite_marked_identity (fun c => Even c.1) S hS
 
+/-- The finite Euler product cancels the counting series. For the series weighted by
+the multiplicity of parts satisfying `P`, one geometric contribution survives for each
+marked color. -/
+private lemma finite_size_identity (S : Finset (ℕ × ℕ)) (hS : ∀ c ∈ S, 0 < c.1)
+    (P : ℕ → Prop) [DecidablePred P] :
+    (∏ c ∈ S, (1 - X ^ c.1 : ℚ⟦X⟧)) * series S (fun _ => 1) = 1 ∧
+      (∏ c ∈ S, (1 - X ^ c.1 : ℚ⟦X⟧)) * series S (sizeCount P) =
+        ∑ c ∈ S, if P c.1 then term c.1 else 0 := by
+  have hweight : paletteMarkCount (fun c => P c.1) = sizeCount P := by
+    funext s
+    rfl
+  simpa only [hweight] using finite_marked_identity (fun c => P c.1) S hS
+
 /-- The colors of size `i + 1`, indexed by their second component. -/
 private def color (i : ℕ) : ℕ ↪ ℕ × ℕ :=
   ⟨fun j => (i + 1, j + 1), fun _ _ h => by simpa using h⟩
@@ -493,6 +510,23 @@ private lemma disjoint_colors {i j : ℕ} (h : i ≠ j) : Disjoint (colors i) (c
   exact h (by simpa using congrArg Prod.fst he.symm)
 
 private noncomputable def factor (i : ℕ) : ℚ⟦X⟧ := (1 - X ^ (i + 1)) ^ (i + 1)
+
+private noncomputable def markedSummand (P : ℕ → Prop) [DecidablePred P] (i : ℕ) : ℚ⟦X⟧ :=
+  if P (i + 1) then ((i + 1 : ℕ) : ℚ⟦X⟧) * term (i + 1) else 0
+
+private lemma bounded_size_identity (P : ℕ → Prop) [DecidablePred P] (N : ℕ) :
+    (∏ i ∈ range N, factor i) * series (palette N) (sizeCount P) =
+      ∑ i ∈ range N, markedSummand P i := by
+  have h := (finite_size_identity (palette N) (fun p hp => by
+    have := mem_palette.mp hp
+    omega) P).2
+  have hd : (range N : Set ℕ).PairwiseDisjoint colors :=
+    fun _ _ _ _ hij => disjoint_colors hij
+  simp only [palette, prod_biUnion hd, sum_biUnion hd, colors, prod_map, sum_map,
+    color_apply, prod_const, card_range] at h
+  refine h.trans (sum_congr rfl fun i _ => ?_)
+  change (∑ _j ∈ range (i + 1), if P (i + 1) then term (i + 1) else 0) = _
+  by_cases hi : P (i + 1) <;> simp [hi, markedSummand, sum_const, nsmul_eq_mul]
 
 private noncomputable def summand (i : ℕ) : ℚ⟦X⟧ :=
   (2 * (i + 1) : ℕ) * term (2 * (i + 1))
@@ -551,6 +585,18 @@ private lemma summable_scaled_terms {f : ℕ → ℕ} (hf : Tendsto f atTop atTo
 private lemma summable_summand : Summable summand :=
   summable_scaled_terms (tendsto_atTop_mono (fun i => show i ≤ 2 * (i + 1) by omega) tendsto_id)
 
+private lemma summable_markedSummand (P : ℕ → Prop) [DecidablePred P] :
+    Summable (markedSummand P) := by
+  apply summable_of_tendsto_order_atTop_nhds_top
+  apply ENat.tendsto_nhds_top_iff_natCast_lt.mpr
+  intro n
+  filter_upwards [eventually_ge_atTop n] with i hi
+  by_cases h : P (i + 1)
+  · rw [markedSummand, ite_eq_left h, term, order_mul, order_mul, order_X_pow]
+    exact lt_of_lt_of_le (by exact_mod_cast Nat.lt_succ_of_le hi)
+      (le_self_add.trans le_add_self)
+  · simp [markedSummand, h]
+
 private lemma multipliable_factors {f : ℕ → ℕ} (hf : Tendsto f atTop atTop) :
     Multipliable (fun i => factor (f i)) := by
   have heq : (fun i => factor (f i)) = fun i => 1 + (factor (f i) - 1) := by ext1 i; ring
@@ -571,6 +617,35 @@ end nColor_evenParts_generatingFunction
 
 open nColor_evenParts_generatingFunction Filter PowerSeries.WithPiTopology
 open scoped Topology
+
+/-- **Generating function for marked sizes in $n$-color partitions.** Let $P$ be a decidable
+predicate on part sizes, and let $A_P(n)$ count, with multiplicity, all parts whose size
+satisfies $P$ over all $n$-color partitions of $n$. Then in $\mathbb{Q}[[q]]$, with infinite
+sums and products taken coefficientwise,
+$$
+\sum_{j \ge 1,\ P(j)} \frac{j q^j}{1-q^j} =
+\Big(\prod_{j \ge 1} (1-q^j)^j\Big) \sum_{n \ge 0} A_P(n)q^n.
+$$
+The sum over marked sizes is encoded by zero terms at unmarked sizes. This generalizes the
+size-marking argument of Sharma and Kaur, *Enumerating Parts of n-Color Partitions*,
+INTEGERS 25 (2025), Article A94, Theorems 4, 5 and 7. -/
+public theorem nColor_partsFilter_generatingFunction (P : ℕ → Prop) [DecidablePred P] :
+    ∑' m : ℕ, (if P (m + 1) then
+        ((m + 1 : ℕ) : ℚ⟦X⟧) * X ^ (m + 1) * (1 - X ^ (m + 1))⁻¹ else 0) =
+      (∏' m : ℕ, (1 - X ^ (m + 1)) ^ (m + 1) : ℚ⟦X⟧) *
+        PowerSeries.mk fun n =>
+          ((∑ s ∈ nColorPartitions n, (s.filter fun p => P p.1).card : ℕ) : ℚ) := by
+  have marked : Tendsto (fun N => series (palette N) (sizeCount P)) atTop
+      (𝓝 (PowerSeries.mk fun n => ∑ s ∈ nColorPartitions n, sizeCount P s)) := by
+    apply (tendsto_iff_coeff_tendsto ..).mpr
+    intro n
+    apply tendsto_atTop_of_eventually_const (i₀ := n)
+    intro N hN
+    simp [series, bounded_stable hN]
+  have limit := multipliable_factor.tendsto_prod_tprod_nat.mul marked
+  have sums := (summable_markedSummand P).hasSum.tendsto_sum_nat
+  have heq := tendsto_nhds_unique sums (limit.congr fun N => bounded_size_identity P N)
+  simpa [markedSummand, factor, term, mul_assoc, sizeCount] using heq
 
 /-- **Generating function for the even parts of $n$-color partitions.** Let $A_e(m)$ be the total
 number of parts of even size, counted with multiplicity, over the $n$-color partitions of $m$.
