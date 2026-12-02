@@ -32063,6 +32063,7 @@
 "Cslib.MachineLearning.UCB1.isUCB1Run_ucb1Arm": "6c91e06a1a32a89f",
 "Cslib.MachineLearning.UCB1.lintegral_count_le": "f21c88f9a356fa82",
 "Cslib.MachineLearning.UCB1.measurable_ucb1Arm": "f67b2cb23a17563a",
+"Cslib.MachineLearning.UCB1.regret_ucb1Policy_le": "468e37cb1a17bba5",
 "Cslib.MachineLearning.UCB1.ucb1Arm": "aebce1c1b16be6ac",
 "Cslib.MachineLearning.UCB1.ucb1Index": "99f6648c50b51c88",
 "Cslib.MachineLearning.Variational.abs_meanFieldMap_apply_lt_one": "38e26e2ec043482c",
