@@ -8,9 +8,7 @@ the passage table gives the precise source location.
 
 | Work | Edition | Chapter reading |
 |---|---|---|
-| Jöran Bergh and Jörgen Löfström, *Interpolation Spaces: An Introduction* | Springer-Verlag, 1976; first hardcover edition, identified in the publisher's front matter | [The Real Interpolation Method](https://link.springer.com/chapter/10.1007/978-3-642-66451-9_3); [The Complex Interpolation Method](https://link.springer.com/chapter/10.1007/978-3-642-66451-9_4); [Some Classical Theorems](https://link.springer.com/chapter/10.1007/978-3-642-66451-9_1) |
-| H. H. Schaefer and M. P. Wolff, *Topological Vector Spaces* | Springer, second edition, 1999; identified by the title page and contents | [Duality](https://link.springer.com/chapter/10.1007/978-1-4612-1468-7_5) |
-| Klaus-Jochen Engel and Rainer Nagel, *One-Parameter Semigroups for Linear Evolution Equations* | Springer-Verlag, 2000; identified by the publisher's front matter | [Semigroups, Generators, and Resolvents](https://link.springer.com/chapter/10.1007/0-387-22642-7_2); [Perturbation and Approximation of Semigroups](https://link.springer.com/chapter/10.1007/0-387-22642-7_3) |
+| Jöran Bergh and Jörgen Löfström, *Interpolation Spaces: An Introduction* | Springer-Verlag, 1976; first hardcover edition, identified in the publisher's front matter | [The Complex Interpolation Method](https://link.springer.com/chapter/10.1007/978-3-642-66451-9_4); [Some Classical Theorems](https://link.springer.com/chapter/10.1007/978-3-642-66451-9_1) |
 
 Edition and contents records identify a work and its reading chapters; they do not establish
 the hypotheses or conclusions of an individual theorem.
