@@ -62,11 +62,38 @@ private lemma shear_seam : PeriodicSeam univ 2 1 shear := by
   rw [h] at hj
   simpa [a] using hj
 
--- At a corner the normal derivative is nonzero; only the two tangential ones must vanish.
-example : dy shear 0 2 1 = -1 ∧ dt shear 0 2 1 = 0 ∧ dx shear 0 2 1 = 0 := by
+-- At the northeast corner the normal derivative is nonzero, but both ambient tangential
+-- derivatives exist and equal zero. Merely testing the value of `deriv` would miss existence.
+example : dy shear 0 2 1 = -1 ∧ HasDerivAt (fun s ↦ shear s 2 1) 0 0 ∧
+    HasDerivAt (fun z ↦ shear 0 z 1) 0 2 := by
   refine ⟨by norm_num [dy_shear], ?_⟩
-  exact wall_derivatives isOpen_univ (by norm_num) shear_walls (mem_univ _)
-    (by norm_num) (Or.inr rfl)
+  exact wall_derivatives isOpen_univ (by norm_num) (by norm_num) shear_smooth shear_walls
+    (mem_univ _) (by norm_num) (Or.inr rfl)
+
+-- This field vanishes throughout the channel, but its ambient zonal slice has a corner at x = 0.
+private def kink : Field := fun _ x _ ↦ min x 0
+
+private lemma kink_not_differentiable : ¬ DifferentiableAt ℝ (fun z ↦ kink 0 z 0) 0 := by
+  have left : HasDerivWithinAt (fun z ↦ kink 0 z 0) 1 (Iic 0) 0 :=
+    (hasDerivWithinAt_id _ _).congr_of_mem (fun _ hz ↦ min_eq_left hz) self_mem_Iic
+  have right : HasDerivWithinAt (fun z ↦ kink 0 z 0) 0 (Ici 0) 0 :=
+    (hasDerivWithinAt_const 0 (Ici 0) (0 : ℝ)).congr_of_mem
+      (fun _ hz ↦ min_eq_right hz) self_mem_Ici
+  intro h
+  have hl := (uniqueDiffOn_Iic _ _ self_mem_Iic).eq_deriv _ h.hasDerivAt.hasDerivWithinAt left
+  have hr := (uniqueDiffOn_Ici _ _ self_mem_Ici).eq_deriv _ h.hasDerivAt.hasDerivWithinAt right
+  exact one_ne_zero (hl.symm.trans hr)
+
+private lemma kink_walls : ZeroWalls univ 2 1 kink := by
+  intro t _ x hx
+  exact ⟨min_eq_right hx.1, min_eq_right hx.1⟩
+
+example : dx kink 0 0 0 = 0 ∧ ¬ SmoothNear univ 2 1 kink := by
+  refine ⟨deriv_zero_of_not_differentiableAt kink_not_differentiable, ?_⟩
+  intro smooth
+  have h := wall_derivatives isOpen_univ (by norm_num) (by norm_num) smooth kink_walls
+    (mem_univ (0 : ℝ)) (left_mem_Icc.mpr (by norm_num)) (Or.inl rfl)
+  exact kink_not_differentiable h.2.differentiableAt
 
 example : (∫ y in (0 : ℝ)..1, -dy shear 0 2 y) = 0 :=
   zonal_transport_eq_zero (by norm_num) shear_smooth shear_walls (mem_univ _) (by norm_num)
