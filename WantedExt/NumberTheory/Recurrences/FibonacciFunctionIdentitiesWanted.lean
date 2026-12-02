@@ -149,7 +149,6 @@ public theorem_wanted alternating_sum_fib_sq_fib_div_fib_pow_four_sub (n : ℕ) 
             (Nat.fib (2 * n + 7) : ℝ) /
               ((lucasNumber (n + 3) : ℝ) * (lucasNumber (n + 4) : ℝ)))
 
-
 /-- **Seed form of a Lucas-type product identity for two gibonacci sequences.** Let
 $G, H : \mathbb{Z} \to \mathbb{R}$, written $j \mapsto G_j$ and $j \mapsto H_j$, satisfy
 $G_{j+2} = G_{j+1} + G_j$ and $H_{j+2} = H_{j+1} + H_j$ for every integer $j$. Then for all
