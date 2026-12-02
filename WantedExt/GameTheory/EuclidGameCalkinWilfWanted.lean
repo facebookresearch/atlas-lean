@@ -32,7 +32,6 @@ public theorem_wanted count_max_remoteness_calkinWilfRow (k : ℕ) :
         SpragueGrundy.smithRemoteness euclidGame (show euclidGame.Pos from p) = k).length =
       if Even k then 2 ^ (k / 2) else 2 ^ ((k + 1) / 2)
 
-
 /-- **Golden-ratio bounds for N-positions of maximal remoteness below 1.** Let $\varphi$ be the
 golden ratio. If the pair $(m, n)$, read as the fraction $m/n$, lies in row $k$ of the Calkin–Wilf
 tree, $m < n$, the position $(m, n)$ of Euclid is not a P-position, and its Smith remoteness in
