@@ -91,8 +91,6 @@ example (x : ℂ) :
 
 section WeightedAlternating
 
-open KnuthGammaBernstein
-
 -- At n = 2 and v = 0 the signed terms are 4, -4 and 3/2.
 example :
     (∑ k ∈ range (2 + 1), (-1 : ℂ) ^ k * ((2 : ℕ).choose k : ℂ) * 2 ^ 2 / 2 ^ (2 * k) *
