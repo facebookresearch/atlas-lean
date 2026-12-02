@@ -98,13 +98,15 @@ noncomputable def linearArboricityTwoRecognitionDec :
   | some i => decide (WellFormed i ∧ LinearArboricityTwoRecognitionFeasible i)
   | none => false
 
-/-- **LINEAR ARBORICITY TWO RECOGNITION belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
+/-- **LINEAR ARBORICITY TWO RECOGNITION, the recognition of graphs of linear arboricity at most
+`2`, belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in
+polynomial time. -/
 public theorem_wanted linearArboricityTwoRecognition_mem_NP :
     linearArboricityTwoRecognitionDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to LINEAR ARBORICITY TWO RECOGNITION.** The reduction is polynomial-time and
-preserves the decision on every bit string.
+/-- **SAT reduces to LINEAR ARBORICITY TWO RECOGNITION, the recognition of graphs of linear
+arboricity at most `2`.** The reduction is polynomial-time and preserves the decision on every bit
+string.
 
 For the underlying NP-hardness result: Shermer (1996), Theorem 3.1; Péroche (1982), Théorème 4;
 ISGCI, class `gc_733`. -/
