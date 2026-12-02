@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/SierpinskiRepstring659.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "55af20a705adfc975af811a51fb4652abe972fe5bd74431acf2212e3eff59c8f", "rationale": "Move `isSierpinskiNumber_repstring_659` from WantedExt/NumberTheory/SierpinskiRieselRepdigitsWanted.lean when proved, preserving its name, statement, binders and docstring. The wanted docstring restatement still awaits backport. Also: Import the geometric-sum theorem from the module that owns `repstring`. Also: Move and prove the Riesel companion theorem for the two binary repstring classes of 659."}
+  ]
+}
