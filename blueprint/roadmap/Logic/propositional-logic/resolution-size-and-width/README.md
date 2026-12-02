@@ -20,6 +20,10 @@ Ben-Sasson and Wigderson showed that short refutations are narrow: a [tree-like 
 - [Ben-Sasson–Wigderson for tree-like resolution](tree-refutation-narrow.md)
 - [Ben-Sasson–Wigderson for general resolution](refutation-narrow.md)
 
+## Subtopics
+
+- [Resolution proof size and width](resolution-proof-size-and-width/README.md)
+
 ## Related topics
 
 - [Resolution](../resolution/README.md): the resolution rule, soundness and refutation completeness, without proof objects.
