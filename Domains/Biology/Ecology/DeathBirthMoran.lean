@@ -43,8 +43,8 @@ probability `ρ_dB` of a single mutant placed at a uniformly random vertex.
 
 ## Main results
 
-* `transitionMatrix_mem_rowStochastic`: for nonnegative weights, `r > 0` and an in-neighbour of
-  positive weight at every vertex, the transition matrix is stochastic.
+* `transitionMatrix_mem_rowStochastic`: for nonnegative weights, `r > 0`, a nonempty vertex set
+  and an in-neighbour of positive weight at every vertex, the transition matrix is stochastic.
 * `tendsto_fixationProbFrom`, `fixationProbFrom_eq_sum`, `fixationProbFrom_empty`,
   `fixationProbFrom_univ`: the fixation probabilities are limits, solve the first-step equations,
   and take the values `0` and `1` at the absorbing states.
@@ -142,8 +142,8 @@ every vertex, `P` is a transition matrix and the all-mutant state `V` is absorbi
 is the probability that the process started from the mutant set `S` reaches fixation within `n`
 steps. It increases with `n` (`monotone_pow_apply_univ`) and converges
 (`tendsto_fixationProbFrom`), its limit is the probability of fixation, and `ρ_dB` lies between
-`0` and `1` (`fixationProb_nonneg`, `fixationProb_le_one`). The definition is total: for other
-weights the limit may fail to exist, and `limUnder` then gives an unspecified value; for an empty
+`0` and `1` (`fixationProb_nonneg`, `fixationProb_le_one`). The definition is total: otherwise
+the limit may fail to exist, and `limUnder` then gives an unspecified value; for an empty
 vertex set the formula gives `0`.
 
 Source: J. Tkadlec, A. Pavlogiannis, K. Chatterjee and M. A. Nowak, "Limits on amplifiers of
