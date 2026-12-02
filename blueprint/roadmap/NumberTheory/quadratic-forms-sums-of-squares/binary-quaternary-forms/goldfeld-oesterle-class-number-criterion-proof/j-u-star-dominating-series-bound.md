@@ -5,18 +5,18 @@ Let $d$, $M$, $\gamma(s) = M^s \Gamma(s)^2$, $\Psi$, $G$ and, for $U \ge 1$, $G(
 
 1. for every $\sigma > 1$ (Oesterlé's (3.4.1)),
 
-   $$J(U^*) = \int_{\sigma - i\infty}^{\sigma + i\infty} d^{s - 1/2} \gamma(s + \tfrac12) \Psi(s + \tfrac12) G(U^*, s + \tfrac12) (s - \tfrac12)^{-3} \, \frac{ds}{2\pi i};$$
+    $$J(U^*) = \int_{\sigma - i\infty}^{\sigma + i\infty} d^{s - 1/2} \gamma(s + \tfrac12) \Psi(s + \tfrac12) G(U^*, s + \tfrac12) (s - \tfrac12)^{-3} \, \frac{ds}{2\pi i};$$
 
 2. for every $x > 0$ and $\sigma > 1/2$, the integral
 
-   $$K(x) = \int_{\sigma - i\infty}^{\sigma + i\infty} d^{s - 1/2} \gamma(s + \tfrac12) x^{-s} (s - \tfrac12)^{-3} \, \frac{ds}{2\pi i}$$
+    $$K(x) = \int_{\sigma - i\infty}^{\sigma + i\infty} d^{s - 1/2} \gamma(s + \tfrac12) x^{-s} (s - \tfrac12)^{-3} \, \frac{ds}{2\pi i}$$
 
-   is real and nonnegative;
+    is real and nonnegative;
 3. (3.4.2) for every Dirichlet series $\varphi(s) = \sum_n \varphi_n n^{-s}$ with nonnegative coefficients, absolutely convergent for
    $\operatorname{Re} s > 1$, such that $\Psi(s + \frac12) G(U^*, s + \frac12) \ll \varphi(s)$ (each coefficient of the left side is at most,
    in absolute value, the corresponding coefficient of $\varphi$), and every $\sigma > 1$,
 
-   $$|J(U^*)| \le \int_{\sigma - i\infty}^{\sigma + i\infty} d^{s - 1/2} \gamma(s + \tfrac12) \varphi(s) (s - \tfrac12)^{-3} \, \frac{ds}{2\pi i}.$$
+    $$|J(U^*)| \le \int_{\sigma - i\infty}^{\sigma + i\infty} d^{s - 1/2} \gamma(s + \tfrac12) \varphi(s) (s - \tfrac12)^{-3} \, \frac{ds}{2\pi i}.$$
 
 Oesterlé, §3.4 (p. 316): "nous partirons de l'expression suivante de $J(U^*)$ (déduite de la définition par le changement de
 variables $s \mapsto (s + \frac12)$)", and "D'après le lemme 2 de 3.3, [$K(x)$] est positif pour tout $x > 0$, de sorte que l'on
