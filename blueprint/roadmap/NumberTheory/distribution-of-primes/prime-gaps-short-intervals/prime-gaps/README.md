@@ -28,3 +28,7 @@
 - [Coefficient and truncation bounds for a simultaneous-root sieve](truncated-sieve-coefficient-estimates.md)
 - [Eventual coefficient estimates for the auxiliary prime product](eventual-coefficient-estimates-for-auxiliary-primes.md)
 - [Simultaneous residue hitting in a short interval](simultaneous-residue-hitting-in-a-short-interval.md)
+- [Erdős Problem 218 (comparisons of consecutive prime gaps)](density-and-equality-of-consecutive-prime-gaps.md)
+- [Erdős Problem 233 (sum of squares of prime gaps)](second-moment-upper-bound-for-prime-gaps.md)
+- [Erdős Problem 234 (distribution of normalized prime gaps)](continuous-distribution-of-normalized-prime-gaps.md)
+- [Erdős Problem 238 (long runs of consecutive primes with large gaps)](long-consecutive-prime-blocks-with-large-gaps.md)

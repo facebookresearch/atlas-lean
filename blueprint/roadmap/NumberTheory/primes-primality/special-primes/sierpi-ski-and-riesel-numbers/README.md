@@ -30,3 +30,4 @@
 - [Theorem 4.6 (Sierpiński and Riesel repstring coverings correspond)](sierpinski-covering-data-repstring-iff-r.md)
 - [Narayana numbers that are Riesel numbers](is-riesel-number-narayana-cows-sequence.md)
 - [Infinitely many Narayana numbers are Sierpiński numbers](infinite-set-of-is-sierpinski-number-nar.md)
+- [Erdős Problem 203 (numbers m with no prime of the form 2^k 3^l m + 1)](compositeness-for-all-mixed-powers-of-two-and-three.md)

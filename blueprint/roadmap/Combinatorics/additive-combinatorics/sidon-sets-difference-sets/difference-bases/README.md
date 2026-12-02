@@ -27,3 +27,4 @@
 - [Upper bound for sets with bounded difference multiplicities](bounded-diff-set-number-le-one-add-mul-s.md)
 - [Lower-bound construction for sets with bounded difference multiplicities](exists-bounded-diff-set-card-div-sqrt-te.md)
 - [Asymptotics of the largest sets with bounded difference counts](tendsto-bounded-diff-set-number-div-sqrt.md)
+- [Erdős Problem 170 (limit of the size of perfect rulers)](limit-for-minimum-perfect-ruler-size.md)

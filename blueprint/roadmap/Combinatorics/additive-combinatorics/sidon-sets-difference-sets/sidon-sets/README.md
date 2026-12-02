@@ -13,3 +13,5 @@
 - [Erdős problem 772: Sidon subsets with a power gain over the square root](sidon-subset-power-gain.md)
 - [Sets with bounded representation counts have Sidon subsets beyond the square root](sidon-subset-beyond-sqrt-holds.md)
 - [Sets with bounded representation counts have Sidon subsets of size n^(1/2 + c)](sidon-subset-power-gain-holds.md)
+- [Erdős Problem 153 (gaps in the sumset of a Sidon set)](mean-square-gaps-in-sidon-sumsets.md)
+- [Erdős Problem 158 (density of sets with at most two representations)](two-representation-sets-sparse-infinitely-often.md)

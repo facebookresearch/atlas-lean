@@ -13,3 +13,4 @@
 - [Derivatives of model trigonometry](derivatives-of-model-trigonometry/README.md)
 - [Euclidean affine spaces satisfy the curvature-0 four-point comparison](euclidean-affine-spaces-are-alexandrov-of-curvat/README.md)
 - [Four-point comparison for curvature bounded below](four-point-comparison-for-curvature-bounded-belo/README.md)
+- [Erdős Problem 188 (unit-distance-free red points and blue unit progressions)](unit-distance-free-red-points-and-blue-progressions.md)

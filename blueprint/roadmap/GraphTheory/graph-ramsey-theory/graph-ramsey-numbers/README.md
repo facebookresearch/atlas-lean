@@ -30,6 +30,7 @@
 - [Upper bound for R(3, t) (Ajtai–Komlós–Szemerédi, Shearer)](graph-ramsey-three-upper.md)
 - [Kim's triangle-free graphs with small independence number](exists-clique-free-three-indep-num-le.md)
 - [Chromatic number of Kim's triangle-free graphs](exists-clique-free-three-chromatic-numbe.md)
+- [Erdős Problem 159 (Ramsey numbers of the four-cycle against cliques)](power-saving-for-four-cycle-clique-ramsey-numbers.md)
 
 ## Related topics
 
