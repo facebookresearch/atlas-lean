@@ -8,7 +8,15 @@ $$\dot\lambda_t = \alpha_t \int_0^\infty x^{\beta\theta} \, dG_t(x).$$
 
 In particular, when insights are drawn from the domestic frontier itself, $G_t = F_t$, and $\beta \in [0, 1)$, this becomes $\dot\lambda_t = \alpha_t \Gamma(1 - \beta) \lambda_t^{\beta}$, with $\Gamma$ the gamma function.
 
-**Proof.** Integrate the first part of the [convergence theorem](frontier-converges-to-frechet.md) from $0$ to $t$: $\ln F_t(q) = -\lambda_0 q^{-\theta} - q^{-\theta} \int_0^t \alpha_\tau \int x^{\beta\theta} dG_\tau \, d\tau$. For $G_t = F_t = e^{-\lambda_t q^{-\theta}}$, $\int_0^\infty x^{\beta\theta} \, dF_t(x) = \lambda_t^{\beta} \Gamma(1 - \beta)$, finite for $\beta < 1$.
+**Proof.** Integrate the first part of the [convergence theorem](frontier-converges-to-frechet.md) from $0$ to $t$:
+
+$$\ln F_t(q) = -\lambda_0 q^{-\theta} - q^{-\theta} \int_0^t \alpha_\tau \int x^{\beta\theta} dG_\tau \, d\tau.$$
+
+For $G_t = F_t = e^{-\lambda_t q^{-\theta}}$,
+
+$$\int_0^\infty x^{\beta\theta} \, dF_t(x) = \lambda_t^{\beta} \Gamma(1 - \beta),$$
+
+finite for $\beta < 1$.
 
 ## Depends on
 

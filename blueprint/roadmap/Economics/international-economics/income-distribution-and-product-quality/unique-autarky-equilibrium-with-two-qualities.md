@@ -10,7 +10,11 @@ $$x_q = N\,\mathbb E\Bigl[\frac{n_q^{\theta_q - 1}\phi_q(y)}{n_L^{\theta_L}\phi_
 
 **Theorem.** There is exactly one autarky equilibrium with both segments active.
 
-**Proof.** For $n_L, n_H > 0$ let $r_L(y) = n_L^{\theta_L}\phi_L(y)/\bigl(n_L^{\theta_L}\phi_L(y) + n_H^{\theta_H}\phi_H(y)\bigr) \in (0, 1)$ and $r_H = 1 - r_L$. Multiplying the condition for $q$ by $n_q$, the system is equivalent to $n_Lx_L = N\mathbb E[r_L]$ and $n_Hx_H = N\mathbb E[r_H]$. Since $\mathbb E[r_L] + \mathbb E[r_H] = 1$, any solution has $n_Lx_L + n_Hx_H = N$, and on that line the second equation follows from the first. So the solutions are exactly the pairs $n_L = tN/x_L$, $n_H = (1 - t)N/x_H$ with $t \in (0, 1)$ and $h(t) = 0$, where $h(t) = \mathbb E[r_L(y; t)] - t$ and $r_L(y; t)$ is $r_L$ at these $n_L, n_H$.
+**Proof.** For $n_L, n_H > 0$ let
+
+$$r_L(y) = n_L^{\theta_L}\phi_L(y)/\bigl(n_L^{\theta_L}\phi_L(y) + n_H^{\theta_H}\phi_H(y)\bigr) \in (0, 1)$$
+
+and $r_H = 1 - r_L$. Multiplying the condition for $q$ by $n_q$, the system is equivalent to $n_Lx_L = N\mathbb E[r_L]$ and $n_Hx_H = N\mathbb E[r_H]$. Since $\mathbb E[r_L] + \mathbb E[r_H] = 1$, any solution has $n_Lx_L + n_Hx_H = N$, and on that line the second equation follows from the first. So the solutions are exactly the pairs $n_L = tN/x_L$, $n_H = (1 - t)N/x_H$ with $t \in (0, 1)$ and $h(t) = 0$, where $h(t) = \mathbb E[r_L(y; t)] - t$ and $r_L(y; t)$ is $r_L$ at these $n_L, n_H$.
 
 *Derivative.* Writing $a = n_L^{\theta_L}$ and $b = n_H^{\theta_H}$, we have $d\ln a/dt = \theta_L/t$ and $d\ln b/dt = -\theta_H/(1 - t)$, and $\ln r_L = \ln a + \ln\phi_L - \ln(a\phi_L + b\phi_H)$, so
 
@@ -18,9 +22,17 @@ $$\frac{\partial r_L}{\partial t} = r_L\Bigl[(1 - r_L)\frac{d\ln a}{dt} - r_H\fr
 
 On any $[\alpha, \beta] \subset (0, 1)$ this derivative is continuous in $t$ and bounded by $\frac14(\theta_L/\alpha + \theta_H/(1 - \beta))$, uniformly in $y$, so $h$ is continuously differentiable on $(0, 1)$ with $h'(t) = (\theta_L/t + \theta_H/(1 - t))\,\mathbb E[r_Lr_H] - 1$ (differentiation under the expectation, by the mean value theorem and dominated convergence).
 
-*Boundary behavior.* For $t \le 1/2$ we have $a \le (N/(2x_L))^{\theta_L}$ and $b \le (N/x_H)^{\theta_H}$, so $r_L(y; t)/t^{\theta_L} \ge g(y) := (N/x_L)^{\theta_L}\phi_L(y)/\bigl((N/(2x_L))^{\theta_L}\phi_L(y) + (N/x_H)^{\theta_H}\phi_H(y)\bigr) > 0$, and hence $\mathbb E[r_L]/t \ge t^{\theta_L - 1}\mathbb E[g]$ with $\mathbb E[g] > 0$. Since $\theta_L < 1$, the right side tends to $\infty$ as $t \to 0^+$, so $h(t) > 0$ for all small $t$. Symmetrically, for $t \ge 1/2$, $r_H(y; t)/(1 - t)^{\theta_H}$ is bounded below by a positive function of $y$, so $\mathbb E[r_H]/(1 - t) \to \infty$ as $t \to 1^-$ and $h(t) = (1 - t) - \mathbb E[r_H] < 0$ for all $t$ near $1$. By the intermediate value theorem $h$ has a zero in $(0, 1)$.
+*Boundary behavior.* For $t \le 1/2$ we have $a \le (N/(2x_L))^{\theta_L}$ and $b \le (N/x_H)^{\theta_H}$, so
 
-*Uniqueness.* At any zero $t$ of $h$, $\mathbb E[r_L] = t$ and, since $r_H = 1 - r_L$, $\mathbb E[r_Lr_H] = \mathbb E[r_L] - \mathbb E[r_L^2] \le \mathbb E[r_L] - \mathbb E[r_L]^2 = t(1 - t)$. Hence $h'(t) \le \theta_L(1 - t) + \theta_Ht - 1 < 0$, because $\theta_L, \theta_H < 1$. Suppose $h$ had two zeros $t_1 < t_2$. Zeros of $h$ are isolated (each has $h' < 0$), so $[t_1, t_2]$ contains finitely many, and there are consecutive zeros $s_1 < s_2$ with no zero between them. Since $h'(s_1) < 0$, $h < 0$ just to the right of $s_1$; since $h'(s_2) < 0$, $h > 0$ just to the left of $s_2$; so $h$ has a zero strictly between them by the intermediate value theorem, a contradiction. Thus $h$ has exactly one zero, and the system has exactly one solution with $n_L, n_H > 0$.
+$$r_L(y; t)/t^{\theta_L} \ge g(y) := (N/x_L)^{\theta_L}\phi_L(y)/\bigl((N/(2x_L))^{\theta_L}\phi_L(y) + (N/x_H)^{\theta_H}\phi_H(y)\bigr) > 0,$$
+
+and hence $\mathbb E[r_L]/t \ge t^{\theta_L - 1}\mathbb E[g]$ with $\mathbb E[g] > 0$. Since $\theta_L < 1$, the right side tends to $\infty$ as $t \to 0^+$, so $h(t) > 0$ for all small $t$. Symmetrically, for $t \ge 1/2$, $r_H(y; t)/(1 - t)^{\theta_H}$ is bounded below by a positive function of $y$, so $\mathbb E[r_H]/(1 - t) \to \infty$ as $t \to 1^-$ and $h(t) = (1 - t) - \mathbb E[r_H] < 0$ for all $t$ near $1$. By the intermediate value theorem $h$ has a zero in $(0, 1)$.
+
+*Uniqueness.* At any zero $t$ of $h$, $\mathbb E[r_L] = t$ and, since $r_H = 1 - r_L$,
+
+$$\mathbb E[r_Lr_H] = \mathbb E[r_L] - \mathbb E[r_L^2] \le \mathbb E[r_L] - \mathbb E[r_L]^2 = t(1 - t).$$
+
+Hence $h'(t) \le \theta_L(1 - t) + \theta_Ht - 1 < 0$, because $\theta_L, \theta_H < 1$. Suppose $h$ had two zeros $t_1 < t_2$. Zeros of $h$ are isolated (each has $h' < 0$), so $[t_1, t_2]$ contains finitely many, and there are consecutive zeros $s_1 < s_2$ with no zero between them. Since $h'(s_1) < 0$, $h < 0$ just to the right of $s_1$; since $h'(s_2) < 0$, $h > 0$ just to the left of $s_2$; so $h$ has a zero strictly between them by the intermediate value theorem, a contradiction. Thus $h$ has exactly one zero, and the system has exactly one solution with $n_L, n_H > 0$.
 
 ## Depends on
 

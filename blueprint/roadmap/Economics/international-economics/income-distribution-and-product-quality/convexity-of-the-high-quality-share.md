@@ -8,7 +8,11 @@ $$\rho_H''(y) = (H - L)^2\,\rho_H(y)\,\rho_L(y)\,\bigl(\rho_L(y) - \rho_H(y)\big
 
 So $\rho_H''(y) > 0$ if and only if $\rho_L(y) > \rho_H(y)$, and $\rho_H$ is strictly convex on any interval on which $\rho_L > \rho_H$.
 
-**Proof.** By part 1 of [share of a quality rises with income above the average quality](quality-share-rises-with-income.md), $\rho_H' = \rho_H(H - q_a)$ with $q_a = H\rho_H + L\rho_L$, so $H - q_a = (H - L)\rho_L$ and $\rho_H' = (H - L)\rho_H\rho_L = (H - L)(\rho_H - \rho_H^2)$. This is a polynomial in the differentiable function $\rho_H$, so $\rho_H'' = (H - L)(1 - 2\rho_H)\rho_H' = (H - L)^2\rho_H\rho_L(\rho_L - \rho_H)$, using $1 - 2\rho_H = \rho_L - \rho_H$. Since $\rho_H, \rho_L > 0$, the sign of $\rho_H''$ is that of $\rho_L - \rho_H$. A function whose second derivative is positive on an interval is strictly convex there, because its derivative is strictly increasing there.
+**Proof.** By part 1 of [share of a quality rises with income above the average quality](quality-share-rises-with-income.md), $\rho_H' = \rho_H(H - q_a)$ with $q_a = H\rho_H + L\rho_L$, so $H - q_a = (H - L)\rho_L$ and $\rho_H' = (H - L)\rho_H\rho_L = (H - L)(\rho_H - \rho_H^2)$. This is a polynomial in the differentiable function $\rho_H$, so
+
+$$\rho_H'' = (H - L)(1 - 2\rho_H)\rho_H' = (H - L)^2\rho_H\rho_L(\rho_L - \rho_H),$$
+
+using $1 - 2\rho_H = \rho_L - \rho_H$. Since $\rho_H, \rho_L > 0$, the sign of $\rho_H''$ is that of $\rho_L - \rho_H$. A function whose second derivative is positive on an interval is strictly convex there, because its derivative is strictly increasing there.
 
 ## Depends on
 

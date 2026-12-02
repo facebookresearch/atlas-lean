@@ -20,7 +20,11 @@ that proof also shows that $h^k$ is continuous, positive near $0$ and negative n
 
 $$\mathbb E^k[r(y; t)] = \int_0^{r(0; t)}G^k(\psi(s))\,ds.$$
 
-So $\mathbb E^R[r(y; t)] - \mathbb E^P[r(y; t)] = \int_0^{r(0; t)}\bigl(G^R(\psi(s)) - G^P(\psi(s))\bigr)\,ds \le 0$. Distribution functions are right-continuous, so $G^R < G^P$ on some interval $[y_0, y_0 + \delta)$, and $\psi(s)$ lies in it for all $s$ in the interval $\bigl(r(y_0 + \delta; t), r(y_0; t)\bigr]$ of positive length; hence the inequality is strict, and $h^R(t) < h^P(t)$ for every $t \in (0, 1)$.
+So
+
+$$\mathbb E^R[r(y; t)] - \mathbb E^P[r(y; t)] = \int_0^{r(0; t)}\bigl(G^R(\psi(s)) - G^P(\psi(s))\bigr)\,ds \le 0.$$
+
+Distribution functions are right-continuous, so $G^R < G^P$ on some interval $[y_0, y_0 + \delta)$, and $\psi(s)$ lies in it for all $s$ in the interval $\bigl(r(y_0 + \delta; t), r(y_0; t)\bigr]$ of positive length; hence the inequality is strict, and $h^R(t) < h^P(t)$ for every $t \in (0, 1)$.
 
 *Conclusion.* $h^P(t^R) > h^R(t^R) = 0$, so $t^R \in (0, t^P)$ by the sign pattern of $h^P$. Therefore $\tilde n^R_L = t^RN/x'_L < t^PN/x'_L = \tilde n^P_L$ and $\tilde n^R_H = (1 - t^R)N/x'_H > \tilde n^P_H$.
 

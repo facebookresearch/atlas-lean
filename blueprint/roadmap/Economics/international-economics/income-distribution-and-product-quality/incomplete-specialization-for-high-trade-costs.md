@@ -10,7 +10,11 @@ In the setting of the [trade equilibrium with incomplete specialization and two 
 
 $$g_L(y) = \frac{(N/x_L)^{\theta_L}\phi_L(y)}{(N/x_L)^{\theta_L}\phi_L(y) + (2N/x_H)^{\theta_H}\phi_H(y)}, \qquad g_H(y) = \frac{(N/x_H)^{\theta_H}\phi_H(y)}{(2N/x_L)^{\theta_L}\phi_L(y) + (N/x_H)^{\theta_H}\phi_H(y)},$$
 
-positive functions that do not depend on $\lambda$, and $\gamma_q = \mathbb E^k[g_q] > 0$. For $t \le 1/2$: $a \ge t^{\theta_L}(N/x_L)^{\theta_L}$, $a \le (N/(2z_L))^{\theta_L} \le (N/x_L)^{\theta_L}$ and $b \le (N/z_H)^{\theta_H} \le (2N/x_H)^{\theta_H}$, so $r_L \ge t^{\theta_L}g_L$ and $\mathbb E^k[r_L]/t \ge t^{\theta_L - 1}\gamma_L$. For $t \ge 1/2$: $b \ge (1 - t)^{\theta_H}(N/x_H)^{\theta_H}$, $b \le (N/x_H)^{\theta_H}$ and $a \le (N/z_L)^{\theta_L} \le (2N/x_L)^{\theta_L}$, so $\mathbb E^k[r_H]/(1 - t) \ge (1 - t)^{\theta_H - 1}\gamma_H$. Put $\sigma^k = \min\bigl(1/2, \gamma_L^{1/(1 - \theta_L)}, \gamma_H^{1/(1 - \theta_H)}\bigr) > 0$. Since $\theta_q < 1$, for $0 < t < \sigma^k$ we get $\mathbb E^k[r_L]/t > 1$, so $h(t) > 0$; and for $1 - \sigma^k < t < 1$ we get $\mathbb E^k[r_H]/(1 - t) > 1$, so $h(t) < 0$. Hence $\sigma^k \le t^k \le 1 - \sigma^k$, for every $\lambda_L, \lambda_H \in (0, 1)$.
+positive functions that do not depend on $\lambda$, and $\gamma_q = \mathbb E^k[g_q] > 0$. For $t \le 1/2$: $a \ge t^{\theta_L}(N/x_L)^{\theta_L}$, $a \le (N/(2z_L))^{\theta_L} \le (N/x_L)^{\theta_L}$ and $b \le (N/z_H)^{\theta_H} \le (2N/x_H)^{\theta_H}$, so $r_L \ge t^{\theta_L}g_L$ and $\mathbb E^k[r_L]/t \ge t^{\theta_L - 1}\gamma_L$. For $t \ge 1/2$: $b \ge (1 - t)^{\theta_H}(N/x_H)^{\theta_H}$, $b \le (N/x_H)^{\theta_H}$ and $a \le (N/z_L)^{\theta_L} \le (2N/x_L)^{\theta_L}$, so $\mathbb E^k[r_H]/(1 - t) \ge (1 - t)^{\theta_H - 1}\gamma_H$. Put
+
+$$\sigma^k = \min\bigl(1/2, \gamma_L^{1/(1 - \theta_L)}, \gamma_H^{1/(1 - \theta_H)}\bigr) > 0.$$
+
+Since $\theta_q < 1$, for $0 < t < \sigma^k$ we get $\mathbb E^k[r_L]/t > 1$, so $h(t) > 0$; and for $1 - \sigma^k < t < 1$ we get $\mathbb E^k[r_H]/(1 - t) > 1$, so $h(t) < 0$. Hence $\sigma^k \le t^k \le 1 - \sigma^k$, for every $\lambda_L, \lambda_H \in (0, 1)$.
 
 *Conclusion.* Let $\sigma = \min(\sigma^R, \sigma^P)$ and $c = \sigma\min(N^R/N^P, N^P/N^R) \in (0, 1)$. Since both countries use the same $z_q$,
 
