@@ -47,11 +47,12 @@ unchanged (`synthesisCost_map`), which gives the complement form.
 
 Source: K. Makarychev, M. Z. Rácz, C. Rashtchian and S. Yekhanin, "Batch Optimization for DNA
 Synthesis", IEEE Transactions on Information Theory 68 (2022), 7454–7470; numbering as in
-arXiv:2011.14532: Section 1.2 and Lemma 5.1. The display of Lemma 5.1 writes the reverse reference
-as `(TCGA)*`; the reverse of `ACGT`, as Section 1.2 has it, is `TGCA`. Its display (5.2) is
-stated for every strand, but its proof uses (5.1), which needs a strand without homopolymers: the
-strand `AA` costs `5` under `(ACGT)*` and its complement `TT` costs `8`, which add to `13`, not
-`4 * 2 + 1`.
+arXiv:2011.14532: Section 1.2 and Lemma 5.1. The statement of Lemma 5.1 and the opening of
+Section 5.1 name the reverse reference `(TCGA)*`; the reverse of `ACGT`, as Section 1.2 has it, is
+`TGCA`. The lemma's display (5.2) asks for a bijection that pairs the costs to `4n + 1` for every
+strand, but its proof uses (5.1), which needs a strand without homopolymers, and no bijection does
+so for every strand: for `n = 2`, `TT` costs `8` under `(ACGT)*`, so its image would cost `1`,
+while a strand costs at least its length (`length_le_synthesisCost`, `exists_sublist_take_acgt`).
 -/
 
 @[expose] public section
@@ -111,18 +112,18 @@ noncomputable def synthesisCost (R : Stream' α) (S : List α) : ℕ :=
 theorem synthesisCost_nil (R : Stream' α) : synthesisCost R [] = 0 :=
   Nat.sInf_eq_zero.2 (Or.inl (List.nil_sublist _))
 
-private theorem sublist_take_of_le {R : Stream' α} {S : List α} {m m' : ℕ} (h : S <+ R.take m)
-    (hm : m ≤ m') : S <+ R.take m' := by
-  refine h.trans ?_
-  rw [← Nat.min_eq_right hm, ← Stream'.take_take]
-  exact List.take_sublist _ _
-
 -- A cost is computed by checking one prefix and the prefix one base shorter.
 theorem synthesisCost_eq_of_sublist {R : Stream' α} {S : List α} {m : ℕ}
     (h : S <+ R.take (m + 1)) (h' : ¬S <+ R.take m) : synthesisCost R S = m + 1 := by
   refine le_antisymm (Nat.sInf_le h) (le_csInf ⟨_, h⟩ fun k hk => ?_)
   by_contra hlt
-  exact h' (sublist_take_of_le hk (by omega))
+  exact h' (hk.trans (Stream'.take_prefix_take_left _ _ _ (by omega)).sublist)
+
+-- A strand costs at least its length under a reference in a prefix of which it embeds.
+theorem length_le_synthesisCost {R : Stream' α} {S : List α} (h : ∃ m, S <+ R.take m) :
+    S.length ≤ synthesisCost R S := by
+  have hmem : S <+ R.take (synthesisCost R S) := Nat.sInf_mem (s := {m | S <+ R.take m}) h
+  simpa [Stream'.length_take] using hmem.length_le
 
 -- The greedy earliest embedding: if the first `a` of `R` is at index `t`, then `a :: S` is a
 -- subsequence of the first `m` bases of `R` exactly when `t < m` and `S` is a subsequence of the
@@ -172,12 +173,6 @@ theorem synthesisCost_cons {R : Stream' α} {a : α} {t : ℕ} (ht : R.get t = a
   simp only [key]
   omega
 
-private theorem take_map {β : Type*} (f : α → β) (R : Stream' α) (m : ℕ) :
-    (R.map f).take m = (R.take m).map f := by
-  induction m generalizing R with
-  | zero => rfl
-  | succ m ih => exact congrArg (List.cons (f R.head)) (ih R.tail)
-
 -- Renaming the bases of a strand and of its reference by the same involution leaves the cost
 -- unchanged.
 theorem synthesisCost_map {f : α → α} (hf : Function.Involutive f) (R : Stream' α)
@@ -185,7 +180,7 @@ theorem synthesisCost_map {f : α → α} (hf : Function.Involutive f) (R : Stre
   unfold synthesisCost
   congr 1
   ext m
-  simp only [Set.mem_ofPred_eq, take_map]
+  simp only [Set.mem_ofPred_eq, ← Stream'.map_take]
   constructor
   · intro h
     simpa [List.map_map, hf.comp_self] using h.map f

@@ -29,7 +29,9 @@ import Mathlib.Data.Fin.VecNotation
 
 * the greedy formula against the definition, on `GA` under `(ACGT)*`;
 * edge cases: the empty strand costs `0` under both references, so the sum identity needs
-  `n ≥ 1`, and the homopolymer `AA` shows that it needs strands without homopolymers;
+  `n ≥ 1`, and the homopolymer `AA` shows that it needs strands without homopolymers; a strand
+  costs at least its length, so `TT`, which costs `8` under `(ACGT)*`, has no strand of two bases
+  to pair with to `4 * 2 + 1`;
 * the theorem at `ACGT` and `GATC`, and its complement form at `ACGT`, whose complement is
   `TGCA`. -/
 
@@ -93,6 +95,13 @@ example : synthesisCost tgca [A, A] = 8 :=
   synthesisCost_eq_of_sublist (by decide) (by decide)
 example : synthesisCost acgt ([A, A].map complement) = 8 :=
   synthesisCost_eq_of_sublist (by decide) (by decide)
+
+-- A strand costs at least its length, so no strand of two bases costs `1`, the cost a partner of
+-- `TT` would need under `(ACGT)*`.
+example : synthesisCost acgt [T, T] = 8 :=
+  synthesisCost_eq_of_sublist (by decide) (by decide)
+example (S : List Base) (hS : S.length = 2) : 2 ≤ synthesisCost acgt S :=
+  hS ▸ length_le_synthesisCost (exists_sublist_take_acgt S)
 
 /-! ### The theorem -/
 
