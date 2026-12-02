@@ -34,13 +34,13 @@ adaptive distinguishers (`OracleComp`).
   its random world (`multiKeyHybrid_of_le`).
 * `multiKeyReduction F t D i`: the PRF distinguisher against `F` that plants its oracle at position
   `i` (`multiKeyPlant`). Its coins are `Q` keys `ks`, coins `s` of `D` and a tape of `t` elements of
-  `Y`. It runs `D s` and answers a query `(j, x)` with `j < i` from a table of the answers given so
-  far: the `n`-th such query (counting from `0`, repeated queries included) that the table does not
-  answer gets the tape entry `n`, which the table records, as `OracleComp.runLazy` answers, and if
-  the tape has no entry `n` the reduction stops with output `0`. It answers a query `(i, x)` by
-  querying its own oracle at `x`, and a query `(j, x)` with `j > i` by `F (ks j) x`. If every `D s`
-  makes at most `t` queries along every path, its real world is hybrid `i`
-  (`prfReal_multiKeyReduction`) and its random world is hybrid `i + 1`
+  `Y`. It runs `D s` and answers a query `(j, x)` with `j < i` from a table of its answers to the
+  queries at positions below `i`: the `n`-th such query (counting from `0`, repeated queries
+  included) that the table does not answer gets the tape entry `n`, which the table records, as
+  `OracleComp.runLazy` answers, and if the tape has no entry `n` the reduction stops with output
+  `0`. It answers a query `(i, x)` by querying its own oracle at `x`, and a query `(j, x)` with
+  `j > i` by `F (ks j) x`. If every `D s` makes at most `t` queries along every path, its real world
+  is hybrid `i` (`prfReal_multiKeyReduction`) and its random world is hybrid `i + 1`
   (`prfRand_multiKeyReduction`): the tape answers as a uniformly random function does
   (`OracleComp.map_runLazy_empty`), and the key or the function at the planted position is
   independent of the others (`uniformOfFintype_map_apply_eq_bind`).
@@ -51,7 +51,8 @@ adaptive distinguishers (`OracleComp`).
   position `i ≥ Q` plants the oracle nowhere. `prfAdvantage_multiKey_eq_mul` (the hybrid step,
   `advantage_hybrid_uniform`): under the same query bound and for `Q ≤ m`, the multi-key advantage
   is exactly `m` times its PRF advantage.
-* `isQueryBounded_multiKeyReduction`: a reduction makes at most as many queries as `D`.
+* `isQueryBounded_multiKeyReduction`: if every `D s` makes at most `q` queries along every path, so
+  does every reduction `multiKeyReduction F t D i`, whatever its coins.
 * `prfSecure_multiKey`: let the number of keys at `n` be `Q.eval n` for a polynomial `Q` with
   natural coefficients, let `t n` be a query budget, and let the classes of admissible
   distinguisher families be parameters, as in `CSLibExt.Crypto.Framework.Asymptotic`. If every
@@ -545,7 +546,8 @@ theorem prfAdvantage_multiKey_eq_mul (F : K → X → Y) {t : ℕ}
 
 end Advantage
 
--- The reduction with its oracle at position `i` makes at most as many queries as `D`.
+-- If every `D s` makes at most `q` queries along every path, so does the reduction at position
+-- `i`, whatever its coins.
 theorem isQueryBounded_multiKeyReduction [DecidableEq X] (F : K → X → Y) (t : ℕ) {q : ℕ}
     {D : S → OracleComp (Fin Q × X) Y Bool} (hD : ∀ s, FreeM.IsQueryBounded q (D s)) (i : ℕ)
     (τ : (Fin Q → K) × S × (Fin t → Y)) : FreeM.IsQueryBounded q (multiKeyReduction F t D i τ) :=
@@ -595,13 +597,13 @@ theorem prfSecure_multiKey {K X Y S : ℕ → Type*} [∀ n, Fintype (K n)] [∀
    uniformly random functions `X → Y` (a uniformly random function on `Fin Q × X`).
    For a natural number `i`, the reduction `multiKeyReduction F q D i` is a PRF distinguisher
    against `F` whose coins, drawn uniformly, are `Q` keys `ks`, coins `s` of `D` and a tape of `q`
-   elements of `Y`. It runs `D s` and answers a query `(j, x)` with `j < i` from a table of the
-   answers given so far: the `n`-th such query (counting from `0`, repeated queries included) that
-   the table does not answer gets the tape entry `n`, which the table records, and if the tape has
-   no entry `n` the reduction stops with output `0`. It answers a query `(i, x)` by querying its own
-   oracle at `x`, and a query `(j, x)` with `j > i` by `F (ks j) x`. For `m ≥ 1`, the reduction
-   `multiKeyReductionUniform F q D m` draws, with its coins, also a position `i < m` uniformly and
-   then runs `multiKeyReduction F q D i`. Then:
+   elements of `Y`. It runs `D s` and answers a query `(j, x)` with `j < i` from a table of its
+   answers to the queries at positions below `i`: the `n`-th such query (counting from `0`,
+   repeated queries included) that the table does not answer gets the tape entry `n`, which the
+   table records, and if the tape has no entry `n` the reduction stops with output `0`. It answers
+   a query `(i, x)` by querying its own oracle at `x`, and a query `(j, x)` with `j > i` by
+   `F (ks j) x`. For `m ≥ 1`, the reduction `multiKeyReductionUniform F q D m` draws, with its
+   coins, also a position `i < m` uniformly and then runs `multiKeyReduction F q D i`. Then:
    * the advantage of `D` is at most the sum over `i < Q` of the PRF advantages against `F` of the
      reductions `multiKeyReduction F q D i`;
    * for every `m ≥ 1` with `Q ≤ m`, the advantage of `D` is exactly `m` times the PRF advantage
