@@ -514,8 +514,9 @@ e1004190, Results ("Theoretical Results"): the definitions (Eqs. (1)–(6)), ite
 (Eqs. (8) and (7)), the invariance of `COOP` under sign changes and swapping (Theorem 1) and
 under a rotation of `Q` (Theorem 2), and `COOP = 1` for a family compared with itself
 (Theorem 3); it states that `OOP` ranges from `0`, for isotropic fibers, to `1`, for aligned
-ones, and that `COOP` was designed to range between `0` and `1`. Its Supplemental Text S1
-identifies `OOP` with `√(⟨sin 2φᵢ⟩² + ⟨cos 2φᵢ⟩²)` and shows its invariance under sign changes. -/
+ones, and that `COOP` was designed to range between `0` and `1`. Its Supplemental Text S1 writes
+`OOP = ⟨cos 2(φᵢ - ψ)⟩` for the angle `ψ` of a director, identifies `OOP` with
+`√(⟨sin 2φᵢ⟩² + ⟨cos 2φᵢ⟩²)` and shows its invariance under sign changes. -/
 theorem orientational_and_co_orientational_order_parameters (φ α β : Fin n → ℝ) :
     meanOrderTensor (fun i ↦ pseudoVector (φ i)) =
         !![𝔼 i, cos (2 * φ i), 𝔼 i, sin (2 * φ i); 𝔼 i, sin (2 * φ i), -𝔼 i, cos (2 * φ i)] ∧
