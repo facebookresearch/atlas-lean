@@ -433,8 +433,7 @@ private theorem exists_isIdempotentElem_of_isArtinianRing {C : Type*} [CommRing 
   have hmem : c ^ N ∈ Ideal.span {c ^ (2 * N)} := hst ▸ Ideal.mem_span_singleton_self _
   obtain ⟨d, hd⟩ := Ideal.mem_span_singleton'.mp hmem
   refine ⟨N, d, by omega, ?_, ?_⟩
-  ·
-    unfold IsIdempotentElem
+  · unfold IsIdempotentElem
     calc d * c ^ N * (d * c ^ N) = d * (d * c ^ (2 * N)) := by ring
       _ = d * c ^ N := by rw [hd]
   · calc c ^ N = d * c ^ (2 * N) := hd.symm
@@ -519,8 +518,7 @@ private theorem existsUnique_isIdempotentElem_mk_eq {S : Type*} [CommRing S] [Al
     rw [← ha, ← hb']
 
   rcases subsingleton_or_nontrivial κ with hκ | hκ
-  ·
-    haveI : Subsingleton (S ⧸ 𝔪S) := by
+  · haveI : Subsingleton (S ⧸ 𝔪S) := by
       have h1 : (1 : S ⧸ 𝔪S) = 0 := by
         rw [← map_one j, Subsingleton.elim (1 : κ) 0, map_zero]
       exact subsingleton_of_zero_eq_one h1.symm
@@ -543,8 +541,7 @@ private theorem existsUnique_isIdempotentElem_mk_eq {S : Type*} [CommRing S] [Al
   obtain ⟨e, -, hediv, hemap⟩ := exists_dvd_and_map_residue_eq hf e₀ hdeg hidem
 
   refine ⟨e.eval₂ (algebraMap R S) s, ⟨?_, ?_⟩, ?_⟩
-  ·
-    obtain ⟨t, ht⟩ := hediv
+  · obtain ⟨t, ht⟩ := hediv
     have := congrArg (fun p => p.eval₂ (algebraMap R S) s) ht
     simp only [Polynomial.eval₂_sub, Polynomial.eval₂_mul, hfs, zero_mul] at this
     exact sub_eq_zero.mp this
