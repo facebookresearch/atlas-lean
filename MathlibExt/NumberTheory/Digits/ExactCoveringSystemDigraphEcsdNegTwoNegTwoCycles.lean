@@ -184,18 +184,19 @@ private theorem orbit_inj (a : ℕ) (ha : 0 < a) (b : ℤ) :
 private theorem cycle_of_orbit (R : ℤ → ℤ → Prop) (f : ℕ → ℤ) (n : ℕ)
     (hn : 0 < n) (hp : f n = f 0) (hi : Set.InjOn f (Set.Iio n))
     (he : ∀ k, R (f k) (f (k + 1))) : IsDigraphCycle R ((List.range n).map f) := by
-  rw [isDigraphCycle_iff]
-  refine ⟨by simpa using ne_of_gt hn, List.nodup_range.map_on ?_, ?_⟩
-  · intro i hi' j hj' hij
+  have hinj : ∀ i ∈ List.range n, ∀ j ∈ List.range n, f i = f j → i = j := by
+    intro i hi' j hj' hij
     exact hi (List.mem_range.mp hi') (List.mem_range.mp hj') hij
-  · have hchain : ((List.range (n + 1)).map f).IsChain R := by
-      rw [List.isChain_map, List.isChain_range_succ]
-      intro k _
-      exact he k
-    have htake : ((List.range n).map f).take 1 = [f 0] := by
-      obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (ne_of_gt hn)
-      simp [List.range_succ_eq_map]
-    simpa only [List.range_succ, List.map_append, List.map_singleton, hp, htake] using hchain
+  refine (isDigraphCycle_map_iff R f _ hinj).mpr ⟨by simpa using ne_of_gt hn, List.nodup_range, ?_⟩
+  rw [← List.isChain_map, List.map_append, List.map_take]
+  have hchain : ((List.range (n + 1)).map f).IsChain R := by
+    rw [List.isChain_map, List.isChain_range_succ]
+    intro k _
+    exact he k
+  have htake : ((List.range n).map f).take 1 = [f 0] := by
+    obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (ne_of_gt hn)
+    simp [List.range_succ_eq_map]
+  simpa only [List.range_succ, List.map_append, List.map_singleton, hp, htake] using hchain
 
 private theorem orbit_cycle (a : ℕ) (ha : Odd a) (b : ℤ)
     (hl : -(a : ℤ) < 3 * b) (hu : 3 * b < 2 * a) :
@@ -285,8 +286,10 @@ public theorem ecsd_cycle_map_mul_iff (d₁ d₂ a t : ℤ) (ht : t ≠ 0) (c : 
     have h₀ : d₁ * (t * m) + 0 = t * (d₁ * m + 0) := by ring
     have h₁ : d₂ * (t * m) + t * a = t * (d₂ * m + a) := by ring
     rw [h₀, h₁, hinj.eq_iff, hinj.eq_iff]
-  simp only [isDigraphCycle_iff, ne_eq, List.map_eq_nil_iff, List.nodup_map_iff hinj,
-    ← List.map_take, ← List.map_append, List.isChain_map, hadj]
+  have hbase := isDigraphCycle_map_iff (ecsdAdj ![d₁, d₂] ![0, a]) id c (fun _ _ _ _ h => h)
+  simp only [List.map_id, id_eq] at hbase
+  rw [hbase, isDigraphCycle_map_iff _ _ _ (fun _ _ _ _ h => hinj h)]
+  simp only [hadj]
 
 @[expose] public section
 
