@@ -169,7 +169,7 @@ private lemma erlang_density_conv (n : ℕ) (r x : ℝ) (hr : 0 < r) :
   · rw [Icc_eq_empty_of_lt (lt_of_not_ge hx), Measure.restrict_empty, lintegral_zero_measure,
       gammaPDF_of_neg (lt_of_not_ge hx)]
 
-private lemma erlang_conv (n : ℕ) (r : ℝ) (hr : 0 < r) :
+lemma erlang_conv (n : ℕ) (r : ℝ) (hr : 0 < r) :
     gammaMeasure (n + 1) r ∗ expMeasure r = gammaMeasure (n + 2) r := by
   unfold expMeasure gammaMeasure
   rw [conv_withDensity_eq_lconvolution (by unfold gammaPDF; fun_prop)
