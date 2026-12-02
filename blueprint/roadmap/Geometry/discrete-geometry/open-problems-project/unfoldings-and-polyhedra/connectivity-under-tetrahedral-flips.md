@@ -1,6 +1,6 @@
 # Connectivity under tetrahedral flips
 
-**Question as posed (TOPP 28).** For a finite point set in $\mathbb{R}^3$ with no four points coplanar, form a graph with one node per tetrahedralization of the set. Join two nodes when they differ by a 2-to-3 or 3-to-2 flip. Is this graph always connected, and can it even have an isolated node?
+**Question as posed (TOPP 28).** For a finite point set in $\mathbb{R}^3$ with no four points coplanar, form a graph with one node per tetrahedralization of the set. Join two nodes when they differ by a 2-to-3 or 3-to-2 flip. Is this graph always connected? In a flip graph with more than one node, can a node be isolated?
 
 ## Depends on
 
