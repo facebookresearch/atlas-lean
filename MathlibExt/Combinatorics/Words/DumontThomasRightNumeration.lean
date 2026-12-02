@@ -204,10 +204,8 @@ public theorem dtWord_succ {A : Type*} (η : A → List A) (s : ℕ → List A �
 mapping `i ↦ f (k - 1 - i)` over `List.range k`. -/
 public theorem map_reverse_range {B : Type*} (k : ℕ) (f : ℕ → B) :
     (List.range k).reverse.map f = (List.range k).map (fun i => f (k - 1 - i)) := by
-  apply List.ext_getElem
-  · simp
-  · intro i _ _
-    simp only [List.getElem_map, List.getElem_reverse, List.length_range, List.getElem_range]
+  simp only [List.range_eq_range', List.reverse_range', List.map_map, Function.comp_def,
+    Nat.zero_add]
 
 /-- **The top block of an admissible expansion.** For a path of depth `q + p`, reindex
 its first `p` steps by their position from the top, counting from zero. The prefix words

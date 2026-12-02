@@ -38,9 +38,7 @@ seed image, without recursing on the represented integer.
 
 set_option autoImplicit false
 
-namespace MathlibExt.Combinatorics.Words.DumontThomasSeedAutomatic
-
-open MetaMathlibExt
+namespace MetaMathlibExt
 
 -- Stop as soon as a period multiple covers the left offset. A neutral top block would
 -- put the chosen position in the shorter image, contrary to that choice.
@@ -183,4 +181,4 @@ public theorem seedAutomaton_dumontThomasRep {A : Type*} (η : A → List A) (u 
       change -1 - ((L - 1 - (L - N) : ℕ) : ℤ) = -(N : ℤ)
       omega
 
-end MathlibExt.Combinatorics.Words.DumontThomasSeedAutomatic
+end MetaMathlibExt
