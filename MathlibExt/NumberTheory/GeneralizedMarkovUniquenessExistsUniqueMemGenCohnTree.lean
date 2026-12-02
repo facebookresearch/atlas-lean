@@ -13,9 +13,12 @@ public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.LinearAlgebra.Matrix.Trace
 public import MathlibExt.NumberTheory.GeneralizedMarkovCharacteristic
 public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessMulEMul
+public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessVieta
 import Mathlib.LinearAlgebra.Matrix.Adjugate
 import MathlibExt.LinearAlgebra.Matrix.SpecialLinearGroupTrace
 import Mathlib.Tactic.FinCases
+import MathlibExt.NumberTheory.GeneralizedMarkovEquation
+import Mathlib.Tactic.Positivity
 import MathlibExt.NumberTheory.GeneralizedMarkovTreeComputation
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
@@ -45,11 +48,16 @@ For every natural number $k$, the two first moves of the wide tree lead to the s
 Thus every wide vertex is a $k$-generalized Markov triple, and each such triple $(a,b,c)$ with
 $a < b$ and $c < b$ occurs on exactly one path in each first branch.
 
+For every natural number $k$, the affine image of the $k$-generalized Markov tree
+consists of induced positive solutions of the second equation. Every induced solution
+$(a,b,c)$ with $a < b$ and $c < b$ occurs along a unique path.
+
 ## References
 
 * Yasuaki Gyoda and Shuhei Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
   Are Prime Powers*, INTEGERS 26 (2026), Article A91, pp. 1–27, Theorems 1.9 and 3.5,
-  Proposition 2.1 and Corollary 2.2 (p. 7), Propositions 3.4 (p. 10) and 3.17, and Sections 2
+  Proposition 2.1 and Corollary 2.2 (p. 7), Proposition 2.4 (p. 8), Corollary 2.8 (p. 9),
+  Propositions 3.4 (p. 10) and 3.17, and Sections 2
   and 3.1 (numerical descent and lifting). https://math.colgate.edu/~integers/aa91/aa91.pdf#page=7
 * Martin Aigner, *Markov's Theorem and 100 Years of the Uniqueness Conjecture:
   A Mathematical Journey from Irrational Numbers to Perfect Matchings*, Springer, Cham, 2013,
@@ -64,6 +72,8 @@ $a < b$ and $c < b$ occurs on exactly one path in each first branch.
 * The numerical tree proof reuses `markov_child`, `markov_jump`, `markov_descent_lt` and
   `markov_equal_endpoints` in this module and uses the descent and last-step analysis of
   `cohn_exists` and `cohn_tree_injective` for numerical rather than matrix vertices.
+* The second tree uses `genMarkovTree_isGenMarkovTriple_and_once` from this module and
+  `genMarkov_iff_genSecondMarkov` from `MathlibExt.NumberTheory.GeneralizedMarkovEquation`.
 -/
 
 namespace MetaMathlibExt
@@ -500,6 +510,79 @@ public theorem genMarkovTree_isGenMarkovTriple_and_once (k : ℕ) :
       (genMarkovTree k w).2.2) ∧
     ∀ a b c, IsGenMarkovTriple k a b c → a < b → c < b → ∃! w, genMarkovTree k w = (a, b, c) :=
   ⟨fun w => (markov_tree_vertex k w).1, fun _ _ _ => markov_tree_once⟩
+
+/-- **Vertices of the second generalized Markov tree.** For a natural number $k$, let $SMT(k)$
+be the tree obtained from the $k$-generalized Markov tree $MT(k)$ by replacing each vertex
+$(a, b, c)$ with the integer triple $((3 + 3k)a - k, (3 + 3k)b - k, (3 + 3k)c - k)$. Every vertex
+of $SMT(k)$ is an induced solution of the $k$-generalized second Markov equation, and for every
+induced solution $(a, b, c)$ with $a < b$ and $c < b$ there is exactly one path $w$ such that the
+vertex of $SMT(k)$ at $w$ is $(a, b, c)$.
+
+Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
+Are Prime Powers*, INTEGERS 26 (2026), Article A91, Corollary 2.8. -/
+public theorem genSecondMarkovTree_induced_and_once (k : ℕ) :
+    (∀ w, IsInducedGenSecondMarkovSolution k ((3 + 3 * k) * ((genMarkovTree k w).1 : ℤ) - k)
+      ((3 + 3 * k) * ((genMarkovTree k w).2.1 : ℤ) - k)
+      ((3 + 3 * k) * ((genMarkovTree k w).2.2 : ℤ) - k)) ∧
+    ∀ a b c, IsInducedGenSecondMarkovSolution k a b c → a < b → c < b →
+      ∃! w, ((3 + 3 * k) * ((genMarkovTree k w).1 : ℤ) - k,
+        (3 + 3 * k) * ((genMarkovTree k w).2.1 : ℤ) - k,
+        (3 + 3 * k) * ((genMarkovTree k w).2.2 : ℤ) - k) = (a, b, c) := by
+  let s : ℤ := 3 + 3 * (k : ℤ)
+  let f (x : ℤ) : ℤ := s * x - k
+  have hs : 0 < s := by dsimp [s]; positivity
+  have hf : StrictMono f := fun _ _ h => sub_lt_sub_right (mul_lt_mul_of_pos_left h hs) _
+  have hpos (x : ℕ) (hx : 0 < x) : 0 < f x := by
+    have hx' : (1 : ℤ) ≤ (x : ℤ) := by exact_mod_cast Nat.succ_le_of_lt hx
+    exact lt_of_lt_of_le (by dsimp [f, s]; omega) (hf.monotone hx')
+  have hdvd (x : ℤ) : s ∣ f x + k := ⟨x, by simp [f]⟩
+  have hpreimage (a : ℤ) (ha : 0 < a) (hd : s ∣ a + k) :
+      ∃ x : ℕ, 0 < x ∧ f x = a := by
+    obtain ⟨z, hz⟩ := hd
+    have hmul : 0 < s * z := by rw [← hz]; positivity
+    have hz' : 0 < z := pos_of_mul_pos_right hmul hs.le
+    refine ⟨z.toNat, by omega, ?_⟩
+    rw [Int.toNat_of_nonneg hz'.le]
+    exact sub_eq_of_eq_add hz.symm
+  have heq (x y z : ℕ) :
+      x ^ 2 + y ^ 2 + z ^ 2 + k * (y * z + z * x + x * y) = (3 + 3 * k) * x * y * z ↔
+      f x ^ 2 + f y ^ 2 + f z ^ 2 + ((k : ℤ) ^ 2 + 2 * k) * (f x + f y + f z) +
+          2 * (k : ℤ) ^ 3 + 3 * (k : ℤ) ^ 2 = f x * f y * f z := by
+    have h := genMarkov_iff_genSecondMarkov k (x : ℚ) (y : ℚ) (z : ℚ)
+    dsimp only at h
+    dsimp only [f, s]
+    constructor
+    · intro h₁
+      have h₂ := h.mp (by exact_mod_cast h₁)
+      exact_mod_cast h₂
+    · intro h₂
+      have h₁ := h.mpr (by exact_mod_cast h₂)
+      exact_mod_cast h₁
+  obtain ⟨hvertices, honce⟩ := genMarkovTree_isGenMarkovTriple_and_once k
+  constructor
+  · intro w
+    obtain ⟨ha, hb, hc, h⟩ := isGenMarkovTriple_iff.mp (hvertices w)
+    exact isInducedGenSecondMarkovSolution_iff.mpr
+      ⟨hpos _ ha, hpos _ hb, hpos _ hc, (heq _ _ _).mp h, hdvd _, hdvd _, hdvd _⟩
+  · intro a b c habc hab hcb
+    obtain ⟨ha, hb, hc, h, hda, hdb, hdc⟩ := isInducedGenSecondMarkovSolution_iff.mp habc
+    obtain ⟨x, hx, rfl⟩ := hpreimage a ha hda
+    obtain ⟨y, hy, rfl⟩ := hpreimage b hb hdb
+    obtain ⟨z, hz, rfl⟩ := hpreimage c hc hdc
+    have hxyz := isGenMarkovTriple_iff.mpr ⟨hx, hy, hz, (heq x y z).mpr h⟩
+    have hxy : x < y := by exact_mod_cast hf.lt_iff_lt.mp hab
+    have hzy : z < y := by exact_mod_cast hf.lt_iff_lt.mp hcb
+    obtain ⟨w, hw, huniq⟩ := honce x y z hxyz hxy hzy
+    let g (u : ℕ) : ℤ := f u
+    let F := Prod.map g (Prod.map g g)
+    have hg : Function.Injective g := by
+      intro u v huv
+      exact_mod_cast hf.injective huv
+    have hF : Function.Injective F :=
+      Prod.map_injective.mpr ⟨hg, Prod.map_injective.mpr ⟨hg, hg⟩⟩
+    refine ⟨w, congrArg F hw, ?_⟩
+    intro v hv
+    exact huniq v (hF hv)
 
 /-- **Generalized Markov triples in the wide Markov tree.** Let $k$ be a natural number. Every
 vertex of the wide $k$-generalized Markov tree $\mathrm{WMT}(k)$ is a $k$-generalized Markov
