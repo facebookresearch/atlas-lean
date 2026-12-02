@@ -26,8 +26,7 @@ example : (∑ k ∈ range 3, (k : ℂ) ^ 1 * a k) = 8 ∧
       (∑ m ∈ range (j + 1), (-1) ^ m * (m.factorial : ℂ) * (Nat.stirlingSecond j m : ℂ) *
         hypersequence a (m + 1) 2) * (3 : ℂ) ^ (1 - j)) = 8 := by
   have hfirst (n : ℕ) : hypersequence a 1 n = ∑ k ∈ range (n + 1), a k := by
-    rw [show (1 : ℕ) = 0 + 1 by decide, hypersequence_succ]
-    simpa only [one_mul] using sum_mul_hypersequence_zero a (fun _ => 1) n
+    simpa only [hypersequence_zero] using hypersequence_succ a 0 n
   have h₁ : hypersequence a 1 2 = 6 := by
     rw [hfirst]
     norm_num [a, sum_range_succ]
