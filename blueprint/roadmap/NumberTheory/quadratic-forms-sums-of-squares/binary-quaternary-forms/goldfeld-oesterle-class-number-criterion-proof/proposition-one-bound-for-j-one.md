@@ -9,7 +9,7 @@ Oesterlé prints $c_4 = M/96$; see [Proposition 1](j-u-star-proposition-one.md).
 
 The argument (recomputed). Writing $\Gamma(s + \frac12)^2$ as the double integral $\iint e^{-u_1 - u_2} (u_1 u_2)^{s - 1/2} du_1 du_2$ and using Fubini,
 $J_1 = h^2 d^{-1/2} M^{1/2} \iint e^{-u_1 - u_2} (u_1 u_2)^{-1/2} \bigl[\int x^s s^2 (s - \frac12)^{-5} \frac{ds}{2\pi i}\bigr]_{x = dM u_1 u_2/U} du$,
-and [(3.4.7)](residue-bound-three-four-seven.md), integrated back, gives $J_1 \le \frac{h^2 M}{\sqrt U} V$, $V$ the value at $s = \frac12$ of
+and [(3.4.7)](../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/mellin-inv-sq-mul-inv-sub-half-pow-five.md), integrated back, gives $J_1 \le \frac{h^2 M}{\sqrt U} V$, $V$ the value at $s = \frac12$ of
 $\frac{1}{4!} \frac{d^4}{ds^4}(\Gamma(s + \frac12)^2 (\frac{dM}{U})^{s - 1/2} s^2) + \frac{1}{3!} \frac{d^2}{ds^2}(\Gamma(s + \frac12)^2 (\frac{dM}{U})^{s - 1/2})$. With $u = s - \frac12$,
 $y = \log \frac{dM}{U}$ and $\Gamma(1 + u)^2 = \sum_k f_k u^k$ ($f_0 = 1$, $f_1 = -2\gamma_E$, $f_2 = 2\gamma_E^2 + \zeta(2)$, from
 $\log \Gamma(1 + u) = -\gamma_E u + \sum_{k \ge 2} (-1)^k \zeta(k) u^k/k$), $V = [u^4]\bigl(\Gamma(1+u)^2 e^{yu} (u + \frac12)^2\bigr) + \frac13 [u^2]\bigl(\Gamma(1+u)^2 e^{yu}\bigr)
@@ -25,7 +25,7 @@ $J_1 \le \frac{M}{72} \frac{h^2}{\sqrt U} (|y| + 3)^4$.
 
 ## Proof depends on
 
-- [Oesterlé's residue bound (3.4.7)](residue-bound-three-four-seven.md)
+- [Oesterlé's residue bound (3.4.7)](../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/mellin-inv-sq-mul-inv-sub-half-pow-five.md)
 - [Inverse Mellin transforms of a kernel times transforms of positive measures](inverse-mellin-kernel-times-transforms.md)
 
 ## Sources

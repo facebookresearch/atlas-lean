@@ -13,7 +13,7 @@ $\Phi$ onto the right-hand set, since $\gamma = (\beta^2 - D)/4n$. Given $q \in 
 $(x, y)$ to a matrix $\begin{pmatrix} x & u \\ y & v \end{pmatrix} \in \mathrm{SL}_2(\mathbb{Z})$; it transforms $q$ into a form $(n, \beta', \gamma')$ of
 discriminant $D$, and changing $(u, v)$ to $(u + tx, v + ty)$ changes $\beta'$ by $2nt$, so exactly one completion gives an element of
 $\Phi$. Conversely each element of $\Phi$ is properly equivalent to exactly one reduced form $q$
-([each class contains exactly one reduced form](../unique-reduced-form-in-each-class.md)), and the first column of a matrix in $\mathrm{SL}_2(\mathbb{Z})$
+([each class contains exactly one reduced form](../../binary-quadratic-forms/exists-unique-gauss-reduced-properly-equ.md)), and the first column of a matrix in $\mathrm{SL}_2(\mathbb{Z})$
 taking $q$ to it is a primitive representation of $n$ by $q$; two such matrices differ by a proper automorph of $q$, and for $D < -4$ the
 proper automorphs of a positive definite form of discriminant $D$ are $\pm 1$ (the solutions of $t^2 - Du^2 = 4$ are $(\pm 2, 0)$). So each
 element of $\Phi$ arises from exactly two pairs $(q, (x, y))$, namely $(x, y)$ and $(-x, -y)$.
@@ -25,7 +25,7 @@ element of $\Phi$ arises from exactly two pairs $(q, (x, y))$, namely $(x, y)$ a
 
 ## Proof depends on
 
-- [Each class of positive definite binary forms contains exactly one reduced form](../unique-reduced-form-in-each-class.md), for the reduced form of each element of $\Phi$
+- [Each class of positive definite binary forms contains exactly one reduced form](../../binary-quadratic-forms/exists-unique-gauss-reduced-properly-equ.md), for the reduced form of each element of $\Phi$
 
 ## Sources
 

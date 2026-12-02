@@ -40,12 +40,13 @@ $(d/4)^{1/T} \ge (d/4)^{1/(2m)} = U$.
 
 ## Proof depends on
 
-- [Domination of the Euler factors at split primes by $|\mu| \star \chi_D$](split-prime-euler-factors-dominated.md), for the domination in 1
+- [Domination of the Euler factors at split primes by $|\mu| \star \chi_D$](../../../zeta-l-functions/dedekind-zeta-functions/split-prime-euler-factors-le-abs-moebius.md), for the domination in 1
 - [Euler product of $\zeta_K(s)/\zeta(2s)$ for a quadratic field](dedekind-zeta-over-zeta-double-euler-product.md), for $\sum \nu_D(n) n^{-s} = \zeta_K(s)/\zeta(2s)$ in 1
 - [Small coefficients of $\zeta_K(s)/\zeta(2s)$ and the class number](small-coefficient-sum-le-class-number.md), for $\sum_{n \le \sqrt d / 2} \nu_n \le h$ in 1
 - [A split prime to the power of the class number is at least $|D|/4$](../../../algebraic-number-theory/quadratic-fields/split-prime-power-class-number-bound.md), for $p^h \ge d/4$ in 2
 - [Genus theory bound on the prime divisors of a fundamental discriminant](../genus-two-power-dvd-class-number.md), for $2^{T - 1} \mid h$ in 3
 - [Fundamental discriminant](../../../congruences/power-residues-reciprocity/kronecker-symbol-and-quadratic-characters/is-fundamental-discriminant.md), for $d$ or $d/4$ squarefree in 3
+- [Oesterlé's parameter `U`](../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/oesterle-m-spec.md), for the arithmetic of $m$ and $U$ in 1 and 3
 
 ## Sources
 

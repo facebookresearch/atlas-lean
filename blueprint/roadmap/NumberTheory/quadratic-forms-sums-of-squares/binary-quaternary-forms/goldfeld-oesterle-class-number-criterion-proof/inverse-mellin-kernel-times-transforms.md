@@ -10,7 +10,7 @@ converges absolutely, $t \mapsto H(x t_1 \cdots t_r)$ is integrable for $\mu_1 \
 
 $$J(x) = \int H(x t_1 \cdots t_r) \, d\mu_1(t_1) \cdots d\mu_r(t_r).$$
 
-This is [Lemme 2](inverse-mellin-product-of-transforms.md)'s formula with $(s - a)^{-m}$ replaced by any $G$ integrable on the line.
+This is [Lemme 2](../../../../Analysis/harmonic-analysis/integral-transforms/mellin-transform-and-inversion/mellin-inv-prod-transform-inv-sub-pow.md)'s formula with $(s - a)^{-m}$ replaced by any $G$ integrable on the line.
 
 The argument (recomputed). Since $|x^{-s} t_1^{-s} \cdots t_r^{-s} G(s)| = x^{-\sigma} t_1^{-\sigma} \cdots t_r^{-\sigma} |G(s)|$ on the line, the function
 $(t, y) \mapsto x^{-s} \prod_j t_j^{-s} G(s)$, $s = \sigma + iy$, is integrable for the product of $\mu_1 \otimes \cdots \otimes \mu_r$ and Lebesgue measure, and Fubini's theorem
@@ -18,7 +18,7 @@ exchanges the two integrals: the inner integral in $y$ is $H(x t_1 \cdots t_r)$,
 
 ## Proof depends on
 
-- [Inverse Mellin transforms of products of transforms of positive measures](inverse-mellin-product-of-transforms.md), for the setting
+- [Inverse Mellin transforms of products of transforms of positive measures](../../../../Analysis/harmonic-analysis/integral-transforms/mellin-transform-and-inversion/mellin-inv-prod-transform-inv-sub-pow.md), for the setting
 
 ## Sources
 

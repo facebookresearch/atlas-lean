@@ -22,9 +22,9 @@ The argument (recomputed, by counting representations rather than through ideal 
 $b_n$ of the right side of (1.3.2) are $\nu_D(n)$, where $\nu_D = |\mu| \star \chi_D$
 ([the coefficients of the reduced-forms series](zeta-over-zeta-double-reduced-forms-proof/reduced-forms-series-coefficients.md)), and
 $\sum_n \nu_D(n) n^{-s} = \prod_p (1 + p^{-s})/(1 - \chi_D(p) p^{-s}) = \zeta_K(s)/\zeta(2s)$
-([values and Euler product of $|\mu| \star \chi_D$](dedekind-zeta-over-zeta-coefficients.md),
+([values and Euler product of $|\mu| \star \chi_D$](../../../zeta-l-functions/dedekind-zeta-functions/abs-moebius-mul-kronecker-sym-values-has.md),
 [the Euler product of $\zeta_K(s)/\zeta(2s)$](dedekind-zeta-over-zeta-double-euler-product.md)); this is (1.3.2). Multiplying by $\zeta(2s)$ and
-using items 2 and 3 of [the lattice sums by the second coordinate](positive-definite-form-lattice-sums.md) for each $q$, then item 1, gives (1.3.1).
+using items 2 and 3 of [the lattice sums by the second coordinate](../../../modular-forms-q-series/modular-forms/epstein-zeta-function-of-a-binary-form/positive-definite-form-lattice-sums.md) for each $q$, then item 1, gives (1.3.1).
 
 ## Depends on
 
@@ -34,9 +34,9 @@ using items 2 and 3 of [the lattice sums by the second coordinate](positive-defi
 ## Proof depends on
 
 - [The coefficients of the reduced-forms series](zeta-over-zeta-double-reduced-forms-proof/reduced-forms-series-coefficients.md), for $b_n = \nu_D(n)$
-- [Values and Euler product of $|\mu| \star \chi_D$](dedekind-zeta-over-zeta-coefficients.md), for the Euler product of $\sum \nu_D(n) n^{-s}$
+- [Values and Euler product of $|\mu| \star \chi_D$](../../../zeta-l-functions/dedekind-zeta-functions/abs-moebius-mul-kronecker-sym-values-has.md), for the Euler product of $\sum \nu_D(n) n^{-s}$
 - [Euler product of $\zeta_K(s)/\zeta(2s)$ for a quadratic field](dedekind-zeta-over-zeta-double-euler-product.md), for its value $\zeta_K(s)/\zeta(2s)$
-- [Lattice sums of a positive definite binary form, by the second coordinate](positive-definite-form-lattice-sums.md), for the regrouping into (1.3.1)
+- [Lattice sums of a positive definite binary form, by the second coordinate](../../../modular-forms-q-series/modular-forms/epstein-zeta-function-of-a-binary-form/positive-definite-form-lattice-sums.md), for the regrouping into (1.3.1)
 
 ## Sources
 
