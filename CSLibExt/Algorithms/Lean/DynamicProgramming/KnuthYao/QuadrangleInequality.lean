@@ -71,8 +71,8 @@ let $n$ be a natural number. A function $f$ on the intervals $0 \le i \le j \le 
 function $f : \mathbb{N} \to \mathbb{N} \to R$ of which only the values $f(i, j)$ with
 $i \le j \le n$ are used, satisfies the quadrangle inequality if
 $$f(i, j) + f(i', j') \le f(i, j') + f(i', j)$$
-whenever $i \le i' \le j \le j' \le n$. Source: F. F. Yao, "Efficient Dynamic Programming Using
-Quadrangle Inequalities", STOC 1980. -/
+whenever $i \le i' \le j \le j' \le n$.
+Source: F. F. Yao, "Efficient Dynamic Programming Using Quadrangle Inequalities", STOC 1980. -/
 @[expose] public def QuadrangleInequality [Add R] [LE R] (n : ℕ) (f : ℕ → ℕ → R) : Prop :=
   ∀ ⦃i i' j j' : ℕ⦄, i ≤ i' → i' ≤ j → j ≤ j' → j' ≤ n →
     f i j + f i' j' ≤ f i j' + f i' j
@@ -106,8 +106,8 @@ and let $w : \mathbb{N} \to \mathbb{N} \to R$. The interval recurrence with weig
 function $c : \mathbb{N} \to \mathbb{N} \to R$ given by $c(i, j) = 0$ for $j \le i$, in
 particular $c(i, i) = 0$, and
 $$c(i, j) = w(i, j) + \min_{i < k \le j} \big(c(i, k - 1) + c(k, j)\big) \qquad (i < j).$$
-Each value $c(i, j)$ depends only on the values $w(i', j')$ with $i \le i' \le j' \le j$. Source:
-F. F. Yao, "Efficient Dynamic Programming Using Quadrangle Inequalities", STOC 1980. -/
+Each value $c(i, j)$ depends only on the values $w(i', j')$ with $i \le i' \le j' \le j$.
+Source: F. F. Yao, "Efficient Dynamic Programming Using Quadrangle Inequalities", STOC 1980. -/
 public def intervalCost [Add R] [Zero R] [LinearOrder R] (w : ℕ → ℕ → R) (i j : ℕ) : R :=
   if h : i < j then
     w i j + (Finset.Ioc i j).attach.inf' (by simpa using h) fun k =>
@@ -166,8 +166,8 @@ $c(i, i) = 0$ and $c(i, j) = w(i, j) + \min_{i < k \le j} \big(c(i, k - 1) + c(k
 $i < j$. For $i < j$, the largest optimal root $K(i, j)$ is the largest minimizing root: the
 largest $k$ with $i < k \le j$ such that
 $$c(i, k - 1) + c(k, j) \le c(i, k' - 1) + c(k', j)$$
-for every $k'$ with $i < k' \le j$. It is defined only for $i < j$. Source: F. F. Yao, "Efficient
-Dynamic Programming Using Quadrangle Inequalities", STOC 1980. -/
+for every $k'$ with $i < k' \le j$. It is defined only for $i < j$.
+Source: F. F. Yao, "Efficient Dynamic Programming Using Quadrangle Inequalities", STOC 1980. -/
 public def largestOptimalRoot [Add R] [Zero R] [LinearOrder R] (w : ℕ → ℕ → R) (i j : ℕ)
     (h : i < j) : ℕ :=
   ((Finset.Ioc i j).filter fun k => ∀ k' ∈ Finset.Ioc i j,
@@ -223,9 +223,11 @@ end Root
 $p, q : \mathbb{N} \to R$, the key weights $p_k$ and the gap weights $q_g$. Knuth's weight is the
 function on pairs of natural numbers
 $$w(i, j) = \sum_{i < k \le j} p_k + \sum_{i \le g \le j} q_g,$$
-both sums being empty, so $w(i, j) = 0$, when $j < i$. Sources: D. E. Knuth, "Optimum Binary
-Search Trees", Acta Informatica 1 (1971); F. F. Yao, "Efficient Dynamic Programming Using
-Quadrangle Inequalities", STOC 1980. -/
+both sums being empty, so $w(i, j) = 0$, when $j < i$.
+
+Source: D. E. Knuth, "Optimum Binary Search Trees", Acta Informatica 1 (1971).
+
+Source: F. F. Yao, "Efficient Dynamic Programming Using Quadrangle Inequalities", STOC 1980. -/
 @[expose] public def knuthWeight [AddCommMonoid R] (p q : ℕ → R) (i j : ℕ) : R :=
   ∑ k ∈ Finset.Ioc i j, p k + ∑ g ∈ Finset.Icc i j, q g
 
@@ -258,8 +260,11 @@ the depth of the $g$-th empty subtree of $T$ from the left (counting from $0$), 
 the $m$-fold sum of $x$ in $R$. When the inorder traversal of $T$ is $0, 1, \dots, n - 1$, so that
 $T$ is a binary search tree on the keys $1, \dots, n$ with $n + 1$ empty subtrees, this is
 $\sum_{k=1}^{n} (d_k + 1)\, p_k + \sum_{g=0}^{n} \ell_g\, q_g$, where $d_k$ is the depth of the
-key $k$. Sources: D. E. Knuth, "Optimum Binary Search Trees", Acta Informatica 1 (1971);
-F. F. Yao, "Efficient Dynamic Programming Using Quadrangle Inequalities", STOC 1980. -/
+key $k$.
+
+Source: D. E. Knuth, "Optimum Binary Search Trees", Acta Informatica 1 (1971).
+
+Source: F. F. Yao, "Efficient Dynamic Programming Using Quadrangle Inequalities", STOC 1980. -/
 @[expose] public def weightedSearchCost [AddCommMonoid R] {n : ℕ} (p q : ℕ → R)
     (tree : BinaryTree (Fin n)) : R :=
   keySearchCost p 0 tree + gapSearchCost q 0 0 tree
@@ -437,9 +442,11 @@ $$\sum_{k=1}^{n} (d_k + 1)\, p_k + \sum_{g=0}^{n} \ell_g\, q_g,$$
 where $d_k$ is the depth of the node holding the key $k$, $\ell_g$ is the depth of the $g$-th
 empty subtree from the left (counting from $0$), and $m\, x$ is the $m$-fold sum of $x$ in $R$.
 Then $c(0, n)$ is the least weighted search cost of such a tree: some such tree has weighted
-search cost $c(0, n)$, and every such tree has weighted search cost at least $c(0, n)$. Sources:
-D. E. Knuth, "Optimum Binary Search Trees", Acta Informatica 1 (1971); F. F. Yao, "Efficient
-Dynamic Programming Using Quadrangle Inequalities", STOC 1980. -/
+search cost $c(0, n)$, and every such tree has weighted search cost at least $c(0, n)$.
+
+Source: D. E. Knuth, "Optimum Binary Search Trees", Acta Informatica 1 (1971).
+
+Source: F. F. Yao, "Efficient Dynamic Programming Using Quadrangle Inequalities", STOC 1980. -/
 public theorem intervalCost_knuthWeight_minimal [AddCommMonoid R] [LinearOrder R]
     [IsOrderedCancelAddMonoid R] (n : ℕ) (p q : ℕ → R) :
     IsLeast {z : R | ∃ (tree : BinaryTree (Fin n)) (_ : inorder tree = List.finRange n),
