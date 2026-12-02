@@ -1,15 +1,14 @@
 # Structure of the rings of periods
 
-This node is still to be broken down. It covers the constructions and structure theorems for Fontaine's rings
-of periods that the proofs of the pages on $p$-adic Hodge theory use, following Fontaine–Ouyang, Chapters 1 and
-4–9. Let $K$ be a $p$-adic field in the sense of Fontaine–Ouyang, a complete discretely valued field of characteristic $0$ whose residue field is perfect of characteristic $p$ (for instance a finite extension of $\mathbb{Q}_p$) and $C$ the completion of $\bar K$.
+The constructions and structure theorems for Fontaine's rings of periods that the proofs of the pages on
+$p$-adic Hodge theory use, following Fontaine–Ouyang, Chapters 1 and 4–9. Let $K$ be a $p$-adic field in the sense of Fontaine–Ouyang, a complete discretely valued field of characteristic $0$ whose residue field is perfect of characteristic $p$ (for instance a finite extension of $\mathbb{Q}_p$) and $C$ the completion of $\bar K$.
 
-A good expansion has pages for:
+The folder has pages for:
 
 1. Tate's normalized traces on the cyclotomic $\mathbb{Z}_p$-extension and Sen's theory of $C$-representations
    (Fontaine–Ouyang, §1.4, Definition 1.100, Propositions 1.102–1.104; Chapter 4, Theorems 4.33, 4.40 and
    Proposition 4.43), with the continuous cohomology of $C$-representations that the proofs of the
-   [Tate–Sen theorem](tate-sen-theorem.md) use, that theorem itself not being part of this node: the Tate–Sen
+   [Tate–Sen theorem](../tate-sen-theorem.md) use, that theorem itself not being part of this folder: the Tate–Sen
    formalism for the tower $K_\infty/K$ cut out by an infinitely ramified continuous character $\psi$ of $G_K$, that is,
    one with $\psi(I_K)$ infinite, whose image contains $\mathbb{Z}_p$ as an open subgroup, of which the cyclotomic tower
    is one example (Brinon–Conrad, §14.1, Sen's situation, and Lemma 14.1.3); after replacing $K$ by a finite layer of
@@ -55,26 +54,25 @@ A good expansion has pages for:
 6. the proofs of Fontaine's and Colmez–Fontaine's theorems (Chapter 9: §9.1, §9.2 with the reduction of Theorem B,
    §9.3, and §§9.4–9.5, the reduction to $t_H = 0$ and the end of the proof).
 
-## Depends on
+## Pages
 
-- [Cyclotomic character and Tate twists](../cyclotomic-character-and-tate-twists.md), for the twists $\mathbb{Q}_p(r)$ of item 3
-- [Weakly admissible filtered (φ, N)-modules](weakly-admissible-filtered-phi-n-modules.md), for $\varphi$-modules over $K_0$ and their Newton numbers in item 5
-- [Continuous cohomology](../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/continuous-cohomology.md), for continuous cochain cohomology of topological modules, whose forms for $C$-representations item 1 states
-
-## Proof depends on
-
-- [Ramification groups of a finite Galois extension of local fields](../../../../RingTheory/ramification/ramification-groups-in-the-lower-numbering/ramification-groups-of-a-finite-galois-extension.md), for the lower numbering, on which the ramification estimates behind item 1 are built (Fontaine–Ouyang, §§1.3–1.4)
-- [Change of group for continuous cochain cohomology](../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/discrete-coefficients/change-of-group/change-of-group-for-continuous-cochain-cohomology.md), for the inflation and restriction maps for $C$-representations in item 1
-- [Vanishing of cohomology on modules uniquely divisible by the primes dividing the order](../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/discrete-coefficients/vanishing-on-modules-uniquely-divisible-by-the-order.md), for the vanishing of finite-group cohomology on $\mathbb{Q}$-vector spaces in item 1
-
-## Expansion
-
-A good expansion also states and links:
-
-- the ring $W(R)$ of Witt vectors of the perfect ring $R$, with the Teichmüller expansion $\sum_{n \ge 0} p^n [x_n]$ of its elements (Fontaine–Ouyang, §1.2.2), for $\theta \colon W(R) \to \mathcal{O}_C$ and $A_{\mathrm{cris}}$ in item 2
-- the local different of an extension of local fields expressed through the upper numbering ((1.54)–(1.55)), the trace estimate of Corollary 1.79, and the ramification of totally ramified $\mathbb{Z}_p$-extensions ((1.68), Sen's filtration theorem), which give the almost étale condition and the estimates of Proposition 1.95 to Corollary 1.99 behind Tate's normalized traces (item 1; Fontaine–Ouyang, §§1.3.3–1.4.2)
-- Lubin–Tate formal groups (Fontaine–Ouyang, §7.3.2), for the Lubin–Tate elements of item 4
-- Fontaine's equivalence between the $p$-adic representations of the absolute Galois group of a field $E$ of characteristic $p$ and the étale $\varphi$-modules over the characteristic-zero field $\operatorname{Frac} C(E)$, for a Cohen ring $C(E)$ of $E$ (Fontaine–Ouyang, Proposition 3.32, Theorem 3.35), used in the proofs of item 6
+- [Sen's theory of C-representations](sen-theory/README.md)
+- [Fontaine's ring R, θ and B_dR^+](ring-r-and-b-dr/README.md)
+- [A_cris, B_cris and Fontaine's logarithm](a-cris-and-b-cris/README.md)
+- [Frobenius eigenspaces of B_cris^+ and the ring B_e](frobenius-eigenspaces-of-b-cris-plus.md)
+- [The Lubin–Tate formal group over Z_{p^h} and the eigenspaces P^+_{h,1}](lubin-tate-formal-groups.md)
+- [Lubin–Tate elements in B_cris^+](lubin-tate-elements.md)
+- [Steps of the proof of Colmez's Fundamental Lemma](colmez-fundamental-lemma-steps.md)
+- [Colmez's Fundamental Lemma](colmez-fundamental-lemma.md)
+- [B_e is an almost Euclidean, hence principal ideal, domain](b-e-is-a-principal-ideal-domain.md)
+- [Fontaine's equivalence for étale φ-modules](fontaine-etale-phi-module-equivalence.md)
+- [The subspaces D^μ of a φ-module over K_0](slope-filtration-of-phi-modules.md)
+- [Left continuity of the slope filtration](left-continuity-of-the-slope-filtration.md)
+- [Purity of the graded pieces of the slope filtration](purity-of-the-graded-pieces-of-the-slope-filtration.md)
+- [Harder–Narasimhan filtration of a φ-module over K_0](harder-narasimhan-filtration-of-a-phi-module.md)
+- [Exactness of the slope filtration](exactness-of-the-slope-filtration.md)
+- [Dieudonné–Manin classification of φ-modules over K_0](dieudonne-manin-classification.md)
+- [Fontaine–Ouyang's proof that weakly admissible implies admissible](proofs-of-fontaine-and-colmez-fontaine-theorems.md)
 
 ## Sources
 
