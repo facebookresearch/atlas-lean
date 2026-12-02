@@ -47,24 +47,29 @@ private theorem triangle_independent : AffineIndependent ℝ ![pt 0 0, pt 2 0, p
 private noncomputable def triangle : Triangle ℝ Plane :=
   ⟨![pt 0 0, pt 2 0, pt 0 2], triangle_independent⟩
 
-example : triangle.pedalProjection (triangle.points 0) 0 1 =
-    triangle.pedalProjection (triangle.points 0) 0 2 := by
-  unfold pedalProjection
+example : ((triangle.faceOpposite 2).orthogonalProjectionSpan (triangle.points 0) : Plane) =
+    (triangle.faceOpposite 1).orthogonalProjectionSpan (triangle.points 0) := by
+  unfold orthogonalProjectionSpan
   exact (orthogonalProjection_eq_self_iff.mpr
-    (left_mem_affineSpan_pair ℝ (triangle.points 0) (triangle.points 1))).trans
+    (triangle.points_mem_affineSpan_faceOpposite.mpr (by decide : (0 : Fin 3) ≠ 2))).trans
     (orthogonalProjection_eq_self_iff.mpr
-      (left_mem_affineSpan_pair ℝ (triangle.points 0) (triangle.points 2))).symm
+      (triangle.points_mem_affineSpan_faceOpposite.mpr (by decide : (0 : Fin 3) ≠ 1))).symm
 
-example : Collinear ℝ ({triangle.pedalProjection (triangle.points 0) 0 1,
-    triangle.pedalProjection (triangle.points 0) 0 2,
-    triangle.pedalProjection (triangle.points 0) 1 2} : Set Plane) :=
-  (triangle.collinear_pedalProjection_iff_mem_circumsphere (triangle.points 0)).mpr
-    (triangle.mem_circumsphere 0)
+example : Collinear ℝ
+    ({((triangle.faceOpposite 2).orthogonalProjectionSpan (triangle.points 0) : Plane),
+      ((triangle.faceOpposite 1).orthogonalProjectionSpan (triangle.points 0) : Plane),
+      ((triangle.faceOpposite 0).orthogonalProjectionSpan (triangle.points 0) : Plane)} :
+      Set Plane) :=
+  (triangle.collinear_orthogonalProjectionSpan_faceOpposite_iff_mem_circumsphere
+    (triangle.points 0)).mpr (triangle.mem_circumsphere 0)
 
-example : ¬ Collinear ℝ ({triangle.pedalProjection triangle.circumcenter 0 1,
-    triangle.pedalProjection triangle.circumcenter 0 2,
-    triangle.pedalProjection triangle.circumcenter 1 2} : Set Plane) := by
+example : ¬ Collinear ℝ
+    ({((triangle.faceOpposite 2).orthogonalProjectionSpan triangle.circumcenter : Plane),
+      ((triangle.faceOpposite 1).orthogonalProjectionSpan triangle.circumcenter : Plane),
+      ((triangle.faceOpposite 0).orthogonalProjectionSpan triangle.circumcenter : Plane)} :
+      Set Plane) := by
   intro h
-  have hs := (triangle.collinear_pedalProjection_iff_mem_circumsphere triangle.circumcenter).mp h
+  have hs := (triangle.collinear_orthogonalProjectionSpan_faceOpposite_iff_mem_circumsphere
+    triangle.circumcenter).mp h
   rw [mem_sphere, circumsphere_center, circumsphere_radius, dist_self] at hs
   exact triangle.circumradius_pos.ne' hs.symm
