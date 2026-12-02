@@ -116,7 +116,9 @@ private theorem pair_inv (p k : ℕ) (hp : p.Prime) (h5 : 5 ≤ p)
     rw [hLHS, hRHS]
   exact (isUnit_sub p k hp h5 hk).mul_left_cancel hEq
 
-private theorem sum_Ico_pair (p : ℕ) (hp : p.Prime) (h5 : 5 ≤ p) (M : Type*)
+/-- **Pairing the two halves of a sum.** For a prime `p ≥ 5`, a sum in an additive commutative
+monoid over `1 ≤ k < p` can be grouped into pairs `k, p - k` with `1 ≤ k ≤ (p - 1) / 2`. -/
+public theorem sum_Ico_pair (p : ℕ) (hp : p.Prime) (h5 : 5 ≤ p) (M : Type*)
     [AddCommMonoid M] (f : ℕ → M) :
     ∑ k ∈ Finset.Ico 1 p, f k
       = ∑ k ∈ Finset.Ico 1 ((p - 1) / 2 + 1), (f k + f (p - k)) := by
