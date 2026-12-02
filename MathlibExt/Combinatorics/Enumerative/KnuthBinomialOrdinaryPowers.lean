@@ -8,9 +8,15 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Combinatorics.Enumerative.KnuthGammaBernstein
+public import MathlibExt.Combinatorics.Enumerative.KnuthBinomialTransformEven
 
-/-! # Ordinary-power central binomial transforms -/
+/-!
+# The ordinary-power central binomial transform
+
+Corollary 3, equation (41) of Adegoke follows from the even-index transform by taking both
+exponent functions to be the identity. Its even-index gamma coefficient is the ordinary
+central binomial coefficient.
+-/
 
 namespace MetaMathlibExt
 
@@ -42,17 +48,12 @@ public theorem sum_gammaBinom_of_poly_identity (s n m r : ℕ) (f g : ℕ → �
       ∑ k ∈ Icc ((m + 1) / 2) (r / 2),
         g (2 * k) / 2 ^ (2 * k) * ((2 * k).choose k : ℂ) *
           (gammaBinom ((2 * k + v) / 2) (v / 2))⁻¹ := by
-  have hreflect (t : ℂ) :
-      ∑ k ∈ Icc m r, (g k * (-1) ^ k) * (1 + t) ^ k =
-        ∑ k ∈ Icc s n, (f k * (-1) ^ k) * t ^ k := by
-    have h := (hP (-(1 + t))).symm
-    simp only [show 1 + (-(1 + t)) = (-1 : ℂ) * t by ring] at h
-    simpa only [show -(1 + t) = (-1 : ℂ) * (1 + t) by ring, mul_pow, mul_assoc] using h
-  have cancels (a : ℂ) (k : ℕ) : a * (-1) ^ k * (-1) ^ k = a := by
-    rw [mul_assoc, ← mul_pow]
-    simp
-  have h := sum_neg_one_pow_gammaBinom_of_poly_identity m r s n
-    (fun k => g k * (-1) ^ k) (fun k => f k * (-1) ^ k) hreflect v hv
-  simpa only [cancels, (even_two_mul _).neg_one_pow, mul_one] using h
+  have h := sum_gammaBinom_of_binomial_poly_identity_q_even s n m r f g id id hP
+    (fun j _ ↦ even_two_mul j) (fun j _ ↦ odd_two_mul_add_one j) v (by simpa using hv)
+  refine h.trans (sum_congr rfl fun k _ ↦ ?_)
+  dsimp only [id]
+  rw [show ((2 * k : ℕ) : ℂ) / 2 = k by push_cast; ring, gammaBinom_natCast]
+  push_cast
+  ring
 
 end MetaMathlibExt
