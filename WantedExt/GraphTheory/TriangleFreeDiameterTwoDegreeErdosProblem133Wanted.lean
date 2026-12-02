@@ -65,6 +65,7 @@ restrictions on the degrees, J. Graph Theory 18 (1994), 11-24, erdosproblems.com
 o(1)) √n since a graph of maximum degree d and diameter 2 has at most d² + 1 vertices; f(n) ≤ (√2 +
 o(1)) √n (Hanson-Seyffarth) and f(n) ≤ (2/√3 + o(1)) √n (Füredi-Seress); formal proof of √n - 1 ≤
 f(n) ≤ 4 √n for n ≥ 64 in plby/lean-proofs src/latest/ErdosProblems/Erdos133.lean.
+The upper bound is quantified over every sufficiently large order `n`, not just square orders.
 -/
 public theorem_wanted triangleFreeDiameterTwoDegreeOrderSqrt_holds :
     triangleFreeDiameterTwoDegreeOrderSqrt
