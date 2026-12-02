@@ -68,6 +68,8 @@ namespace RegularExpression
 
 variable {α : Type*}
 
+-- Mathlib's `RegularExpression` has no `DecidableEq` instance; partial derivatives are finsets,
+-- which need one.
 deriving instance DecidableEq for RegularExpression
 
 theorem matchEpsilon_iff : ∀ r : RegularExpression α, r.matchEpsilon ↔ [] ∈ r.matches'
@@ -169,14 +171,7 @@ theorem iSup_matches'_pder (r : RegularExpression α) (a : α) :
     · simp [pder_char_of_ne h, deriv_char_of_ne h]
   | plus r s ihr ihs =>
     simp only [plus_def, pder_add, deriv_add, matches'_add, Language.mem_add, Finset.mem_union,
-      ← ihr, ← ihs]
-    constructor
-    · rintro ⟨t, ht | ht, hx⟩
-      · exact Or.inl ⟨t, ht, hx⟩
-      · exact Or.inr ⟨t, ht, hx⟩
-    · rintro (⟨t, ht, hx⟩ | ⟨t, ht, hx⟩)
-      · exact ⟨t, Or.inl ht, hx⟩
-      · exact ⟨t, Or.inr ht, hx⟩
+      or_and_right, exists_or, ihr, ihs]
   | comp r s ihr ihs =>
     have himage : (∃ t, t ∈ (r.pder a).image (· * s) ∧ x ∈ t.matches') ↔
         x ∈ (r.deriv a * s).matches' := by
@@ -188,15 +183,9 @@ theorem iSup_matches'_pder (r : RegularExpression α) (a : α) :
         exact ⟨t * s, ⟨t, ht, rfl⟩, u, hu, v, hv, rfl⟩
     rw [comp_def, pder_mul]
     simp only [deriv]
-    split_ifs with h
-    · simp only [Finset.mem_union, matches'_add, Language.mem_add, ← himage, ← ihs]
-      constructor
-      · rintro ⟨t, ht | ht, hx⟩
-        · exact Or.inl ⟨t, ht, hx⟩
-        · exact Or.inr ⟨t, ht, hx⟩
-      · rintro (⟨t, ht, hx⟩ | ⟨t, ht, hx⟩)
-        · exact ⟨t, Or.inl ht, hx⟩
-        · exact ⟨t, Or.inr ht, hx⟩
+    split_ifs
+    · simp only [Finset.mem_union, or_and_right, exists_or, himage, ihs, matches'_add,
+        Language.mem_add]
     · exact himage
   | star r ih =>
     simp only [pder_star, deriv_star, Finset.mem_image, matches'_mul, Language.mem_mul, ← ih]
