@@ -80,12 +80,8 @@ private lemma value_right_deriv {l μ b : ℝ → ℝ} {ω r : ℝ}
 
 private lemma value_cutoff {l μ b : ℝ → ℝ} {ω r x : ℝ}
     (h : IsLifeTable l μ b ω r) (hx : ω ≤ x) : reproductiveValue l b r x = 0 := by
-  rw [reproductiveValue]
-  have hz : (∫ y in Ioi x, exp (-(r * y)) * l y * b y) = 0 := by
-    apply setIntegral_eq_zero_of_forall_eq_zero
-    intro y hy
-    rw [h.b_eq_zero y (hx.trans_lt hy), mul_zero]
-  rw [hz, mul_zero]
+  rw [reproductiveValue_eq_intervalIntegral (R := x) le_rfl
+    (fun y hy => h.b_eq_zero y (hx.trans_lt hy)), intervalIntegral.integral_same, mul_zero]
 
 private lemma characteristic_right_deriv {μ : ℝ → ℝ} {n : ℝ → ℝ → ℝ}
     (hchar : ∀ x t, 0 ≤ x → 0 ≤ t →
