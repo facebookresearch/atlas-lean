@@ -185,8 +185,8 @@ $0$, yielding two empty rows, cost $z+1$ and no remaining columns; the stop cond
 steps start well formed and bounded, and start in none of stop, switch, or failure; they preserve
 well-formedness and each has at least one finite substituted cost coefficient. With $z=0$,
 reconstruction by the selected lower forms gives $(1,0,0)$, feasible in the initial rows and with
-initial cost equal to the final cost there. The triple $(0,-1,0)$ is also feasible and has strictly
-smaller initial cost than that final cost at $(1,0,0)$.
+initial cost equal to the final cost there, namely $1$. The triple $(0,-1,0)$ is also feasible and
+has initial cost $0$, one unit below that final cost.
 
 Source: https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/TruffetCounterexample.lean#L8-L129
 -/
