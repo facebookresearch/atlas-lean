@@ -29,6 +29,7 @@ public import MathlibExt.NumberTheory.MultipleZeta.BradleyZhaoQuasiShuffle
 public import MathlibExt.NumberTheory.MultipleZeta.CyclicSumFormula
 public import MathlibExt.NumberTheory.MultipleZeta.OOZDuality
 public import MathlibExt.NumberTheory.QMultipleZetaValuesCardConjClassesPermEqCardPartition
+public import MathlibExt.NumberTheory.MultipleZeta.StanleyPartitions
 
 /-!
 # q-analogues of multiple zeta values: Schlesinger–Zudilin and OOZ models
@@ -265,83 +266,6 @@ public theorem_wanted sum_bzQMZV_add_eq_sum_bzQMZV_dual_add (ab : List (ℕ × �
           (bzBlockIndex (ab.reverse.map Prod.swap)).length c,
         bzQMZV (List.zipWith (· + ·) (bzBlockIndex (ab.reverse.map Prod.swap)) (List.ofFn cs))
 
-/-- **Partitions in Stanley coordinates.** For natural numbers $r$ and $N$, $\mathcal{P}_r(N)$ is
-the finite set of partitions of $N$ of length $r$ in Stanley coordinates: the pairs of tuples
-$((m_1, \dots, m_r), (n_1, \dots, n_r))$ of positive integers with $m_1 > m_2 > \dots > m_r$ and
-$m_1 n_1 + \dots + m_r n_r = N$.
-
-All coordinates of such a pair are then at most $N$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024),
-Article A6, Definition of Stanley coordinates and of `𝒫_r(N)` (Section 4). -/
-public def stanleyPartitions (r N : ℕ) : Finset ((Fin r → ℕ) × (Fin r → ℕ)) :=
-  ((Fintype.piFinset fun _ : Fin r => Finset.Icc 1 N) ×ˢ
-      (Fintype.piFinset fun _ : Fin r => Finset.Icc 1 N)).filter
-    fun p => (∀ i j : Fin r, i < j → p.1 j < p.1 i) ∧ ∑ j, p.1 j * p.2 j = N
-
-/-- **Membership criterion for partitions in Stanley coordinates.** For natural numbers $r$ and
-$N$, a pair $((m_1, \dots, m_r), (n_1, \dots, n_r))$ of $r$-tuples of natural numbers lies in the
-set $\mathcal{P}_r(N)$ of partitions of $N$ of length $r$ in Stanley coordinates if and only if
-$m_1 > m_2 > \dots > m_r$, every $m_j$ and every $n_j$ is positive, and
-$m_1 n_1 + \dots + m_r n_r = N$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024),
-Article A6, Definition of `𝒫_r(N)` (Section 4). -/
-public theorem mem_stanleyPartitions {r N : ℕ} {p : (Fin r → ℕ) × (Fin r → ℕ)} :
-    p ∈ stanleyPartitions r N ↔
-      (∀ i j : Fin r, i < j → p.1 j < p.1 i) ∧ (∀ j, 0 < p.1 j) ∧ (∀ j, 0 < p.2 j) ∧
-        ∑ j, p.1 j * p.2 j = N := by
-  constructor
-  · intro h
-    simp only [stanleyPartitions, Finset.mem_filter, Finset.mem_product, Fintype.mem_piFinset,
-      Finset.mem_Icc] at h
-    exact ⟨h.2.1, fun j => (h.1.1 j).1, fun j => (h.1.2 j).1, h.2.2⟩
-  · rintro ⟨h1, h2, h3, h4⟩
-    have hle : ∀ j, p.1 j * p.2 j ≤ N := fun j =>
-      h4 ▸ Finset.single_le_sum (fun i _ => Nat.zero_le (p.1 i * p.2 i)) (Finset.mem_univ j)
-    simp only [stanleyPartitions, Finset.mem_filter, Finset.mem_product, Fintype.mem_piFinset,
-      Finset.mem_Icc]
-    exact ⟨⟨fun j => ⟨h2 j, (Nat.le_mul_of_pos_right _ (h3 j)).trans (hle j)⟩,
-      fun j => ⟨h3 j, (Nat.le_mul_of_pos_left _ (h2 j)).trans (hle j)⟩⟩, h1, h4⟩
-
-/-- **Transposed partition in Stanley coordinates.** For tuples $\mathbf{m} = (m_1, \dots, m_r)$
-and $\mathbf{n} = (n_1, \dots, n_r)$ of natural numbers, the transpose
-$\rho(\mathbf{m}, \mathbf{n})$ is the pair of tuples
-$((n_1 + \dots + n_r, \dots, n_1 + n_2, n_1), (m_r, m_{r-1} - m_r, \dots, m_1 - m_2))$: for
-$1 \le j \le r$, the $j$-th entry of the first tuple is $n_1 + \dots + n_{r+1-j}$ and the $j$-th
-entry of the second tuple is $m_{r+1-j} - m_{r+2-j}$, where $m_{r+1} := 0$ and subtraction of
-natural numbers is truncated at $0$.
-
-On a partition with $m_1 > \dots > m_r$ this reflects its Young diagram in the main diagonal.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024),
-Article A6, Section 4, transposed partition in Stanley coordinates. -/
-public def stanleyTranspose {r : ℕ} (p : (Fin r → ℕ) × (Fin r → ℕ)) :
-    (Fin r → ℕ) × (Fin r → ℕ) :=
-  (fun j => ∑ i : Fin r with i.val + j.val < r, p.2 i,
-    fun j => p.1 (Fin.rev j) -
-      (if h : (Fin.rev j).val + 1 < r then p.1 ⟨(Fin.rev j).val + 1, h⟩ else 0))
-
-/-- **Transpose of a one-part partition.** For all natural numbers $m$ and $n$, the transpose
-$\rho$ in Stanley coordinates sends the pair of one-entry tuples $((m), (n))$ to $((n), (m))$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024),
-Article A6, Section 4, transposed partition in Stanley coordinates. -/
-public theorem stanleyTranspose_fin_one (m n : Fin 1 → ℕ) :
-    stanleyTranspose (m, n) = (n, m) := by
-  ext j <;> fin_cases j <;> simp [stanleyTranspose]
-
-/-- **Sums over partitions are invariant under transposition.** For all natural numbers $r$ and
-$N$ and every function $a$ from pairs of $r$-tuples of natural numbers to $\mathbb{Q}$,
-$\sum_{p \in \mathcal{P}_r(N)} a(p) = \sum_{p \in \mathcal{P}_r(N)} a(\rho(p))$, where
-$\mathcal{P}_r(N)$ is the set of partitions of $N$ of length $r$ in Stanley coordinates and $\rho$
-is the transpose map.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024),
-Article A6, Lemma 1 (`integers-2024-A6-lem-1`). -/
-public theorem_wanted sum_stanleyPartitions_comp_stanleyTranspose (r N : ℕ)
-    (a : (Fin r → ℕ) × (Fin r → ℕ) → ℚ) :
-    ∑ p ∈ stanleyPartitions r N, a p = ∑ p ∈ stanleyPartitions r N, a (stanleyTranspose p)
 
 /-- **Coefficients of qMZVs as polynomial functions on partitions.** Let $r \ge 1$ and let
 $(k_1, Q_1), \dots, (k_r, Q_r)$ be pairs of a natural number $k_j$ and a polynomial
@@ -1197,51 +1121,9 @@ Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Art
 Theorem 7 (BZ duality). -/
 public theorem bzDualIndex_three : bzDualIndex [3] = [2, 1] := by decide
 
-/-- **The tail part of the map $U$.** A word is a finite sequence $z_{k_1} \cdots z_{k_s}$ of
-letters $z_k$, $k \in \mathbb{N}$. This map sends the empty word to itself and, for $s \ge 1$,
-sends $z_{k_1} \cdots z_{k_s}$ to the formal $\mathbb{Q}$-linear combination of words
-$$\sum \binom{k_1 - 1}{n_1 - 1} \cdots \binom{k_s - 1}{n_s - 1} \, z_{n_1} \cdots z_{n_s}$$
-over $1 \le n_j \le k_j$ for $1 \le j \le s$ (an empty sum is $0$). The map $U$ from OOZ to BZ
-words applies it to the letters after the first.
 
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Proposition 12 (i) (after Ebrahimi-Fard, Manchon and Singer, the map `U`). -/
-public noncomputable def oozToBZTail : List ℕ → (List ℕ →₀ ℚ)
-  | [] => Finsupp.single [] 1
-  | b :: k => ∑ n ∈ Finset.Icc 1 b,
-      (((b - 1).choose (n - 1) : ℕ) : ℚ) • (oozToBZTail k).mapDomain (List.cons n)
 
-/-- **The map $U$ from OOZ to BZ words.** A word is a finite sequence $z_{k_1} \cdots z_{k_r}$ of
-letters $z_k$, $k \in \mathbb{N}$. The map $U$ sends each word to a formal $\mathbb{Q}$-linear
-combination of words: $U(\mathbf{1}) = \mathbf{1}$ for the empty word $\mathbf{1}$, and for
-$r \ge 1$
-$$U(z_{k_1} \cdots z_{k_r}) = \sum \binom{k_1 - 2}{n_1 - 2} \binom{k_2 - 1}{n_2 - 1} \cdots
-\binom{k_r - 1}{n_r - 1} \, z_{n_1} \cdots z_{n_r}$$
-where the sum runs over $2 \le n_1 \le k_1$ and $1 \le n_j \le k_j$ for $2 \le j \le r$ (an empty
-sum is $0$).
 
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Proposition 12 (i) (after Ebrahimi-Fard, Manchon and Singer, the map `U`). -/
-public noncomputable def oozToBZ : List ℕ → (List ℕ →₀ ℚ)
-  | [] => Finsupp.single [] 1
-  | a :: k => ∑ n ∈ Finset.Icc 2 a,
-      (((a - 2).choose (n - 2) : ℕ) : ℚ) • (oozToBZTail k).mapDomain (List.cons n)
-
-/-- **$U$ fixes the empty index.** Write $\mathbf{1}$ for the empty index. The map $U$ from OOZ to
-BZ indices sends $\mathbf{1}$ to the $\mathbb{Q}$-linear combination of indices consisting of
-$\mathbf{1}$ with coefficient $1$; that is, $U(\mathbf{1}) = \mathbf{1}$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Proposition 12 (i). -/
-public theorem oozToBZ_nil : oozToBZ [] = Finsupp.single [] 1 := rfl
-
-/-- **The map $U$ fixes $z_2$.** The map $U$ from OOZ to BZ words sends the one-letter word $z_2$
-to itself with coefficient $1$: $U(z_2) = z_2$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Proposition 12 (i). -/
-public theorem oozToBZ_two : oozToBZ [2] = Finsupp.single [2] 1 := by
-  simp [oozToBZ, oozToBZTail]
 
 /-- **OOZ-qMZVs of admissible indices via BZ-qMZVs.** Write $\zeta_q^{\mathrm{OOZ}}$ and
 $\zeta_q^{\mathrm{BZ}}$ for the Ohno–Okuda–Zudilin and Bradley–Zhao qMZVs. Let
@@ -1259,43 +1141,7 @@ public theorem_wanted oozQMZV_eq_sum_bzQMZV_oozToBZ (k : List ℕ) (hk : ∀ a �
     (hk₁ : ∀ a ∈ k.head?, 2 ≤ a) :
     oozQMZV k = (oozToBZ k).sum fun w c => c • bzQMZV w
 
-/-- **The map $U$ is a bijection on combinations of admissible indices.** Call an index
-$(k_1, \dots, k_r)$ of natural numbers admissible if all $k_i \ge 1$ and, when $r \ge 1$,
-$k_1 \ge 2$; the empty index is admissible. Extend the map $U$ from OOZ to BZ indices
-$\mathbb{Q}$-linearly to finite $\mathbb{Q}$-linear combinations of indices. This extension maps
-the set of $\mathbb{Q}$-linear combinations of admissible indices bijectively onto itself.
 
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Proposition 12 (i) (`integers-2024-A6-prop-12`). -/
-public theorem_wanted bijOn_linearCombination_oozToBZ :
-    Set.BijOn (Finsupp.linearCombination ℚ oozToBZ)
-      (Finsupp.supported ℚ ℚ {w : List ℕ | (∀ a ∈ w, 1 ≤ a) ∧ ∀ a ∈ w.head?, 2 ≤ a})
-      (Finsupp.supported ℚ ℚ {w : List ℕ | (∀ a ∈ w, 1 ≤ a) ∧ ∀ a ∈ w.head?, 2 ≤ a})
-
-/-- **OOZ-qMZVs via SZ-qMZVs.** Write $\zeta_q^{\mathrm{OOZ}}$ and $\zeta_q^{\mathrm{SZ}}$ for the
-Ohno–Okuda–Zudilin and Schlesinger–Zudilin qMZVs. Let $k = (k_1, \dots, k_r)$ be an index of
-natural numbers that is empty or has $k_1 \ge 1$ (the entries $k_2, \dots, k_r$ may be $0$).
-Write the image of $k$ under the map $V$ from OOZ to SZ indices as a $\mathbb{Q}$-linear
-combination $V(k) = \sum_w c_w \, w$ of indices. Then
-$\zeta_q^{\mathrm{OOZ}}(k) = \sum_w c_w \, \zeta_q^{\mathrm{SZ}}(w)$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Proposition 12 (ii) (`integers-2024-A6-prop-12`). -/
-public theorem_wanted oozQMZV_eq_sum_szQMZV_oozToSZ (k : List ℕ) (hk₁ : ∀ a ∈ k.head?, 1 ≤ a) :
-    oozQMZV k = (oozToSZ k).sum fun w c => c • szQMZV w
-
-/-- **The map $V$ is a bijection on combinations of SZ-admissible indices.** Call an index
-$(k_1, \dots, k_r)$ of natural numbers SZ-admissible if it is empty or $k_1 \ge 1$ (the entries
-$k_2, \dots, k_r$ may be $0$). Extend the map $V$ from OOZ to SZ indices $\mathbb{Q}$-linearly to
-finite $\mathbb{Q}$-linear combinations of indices. This extension maps the set of
-$\mathbb{Q}$-linear combinations of SZ-admissible indices bijectively onto itself.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Proposition 12 (ii) (`integers-2024-A6-prop-12`). -/
-public theorem_wanted bijOn_linearCombination_oozToSZ :
-    Set.BijOn (Finsupp.linearCombination ℚ oozToSZ)
-      (Finsupp.supported ℚ ℚ {w : List ℕ | ∀ a ∈ w.head?, 1 ≤ a})
-      (Finsupp.supported ℚ ℚ {w : List ℕ | ∀ a ∈ w.head?, 1 ≤ a})
 
 /-- **Duality for restricted OOZ-qMZVs.** Call an index $(k_1, \dots, k_r)$ of natural numbers
 admissible if $k_j \ge 1$ for all $j$ and, when $r \ge 1$, $k_1 \ge 2$. Extend
