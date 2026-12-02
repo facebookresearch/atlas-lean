@@ -24,7 +24,7 @@ returns `none`. This is a reference semantics, not a claim about efficient imple
 
 @[expose] public section
 
-namespace RetroactiveHistory
+namespace Cslib.Algorithms.Lean.RetroactiveHistory
 
 universe u v w
 
@@ -33,19 +33,29 @@ past edits and present queries; only the full interface can query a specified pa
 The last index is the type of the response. -/
 inductive Request (Time : Type u) (Update : Type v) (State : Type w) : Bool → Type w →
     Type (max u v (w + 1)) where
+  /-- Insert an update at a vacant timestamp. The response to a successful edit is `PUnit`. -/
   | insert {full : Bool} (time : Time) (update : Update) : Request Time Update State full PUnit
+  /-- Delete the update at an occupied timestamp. A successful edit responds with `PUnit`. -/
   | erase {full : Bool} (time : Time) : Request Time Update State full PUnit
+  /-- Apply `read` to the present state, after replaying every update. -/
   | query {full : Bool} {α : Type w} (read : State → α) : Request Time Update State full α
+  /-- Apply `read` to the state after all updates at or before `time`. Only the full interface
+  admits this request. -/
   | queryAt {α : Type w} (time : Time) (read : State → α) : Request Time Update State true α
 
 variable {Time : Type u} {Update : Type v} {State : Type w} [Ord Time]
 
-/-- Execute one retroactive data-structure request on a legal history (initially the empty map).
-Timestamps use the map's comparison and are assumed totally ordered. Insertion needs a vacant
-timestamp; deletion needs an occupied one. An edit succeeds only when *all* updates in the
-edited history remain legal, including those later than the edit. A query returns its result
-and the unchanged history. A present query replays the entire history; a historical query
-replays exactly those updates at or before its cutoff. Failure is `none`, not an edited history.
+/-- Execute a request against any finite history of timestamped updates. To replay a history,
+start at `initial` and apply `step` in increasing timestamp order. A value `step s u = none`
+means that update `u` is illegal in state `s` and stops the replay.
+
+Insertion succeeds exactly when its timestamp is vacant and the edited history replays.
+Deletion succeeds exactly when its timestamp is occupied and the edited history replays.
+Success returns `(edited, PUnit.unit)`: later updates can make an edit fail, and removing
+an illegal update can repair an invalid history. A present query requires the whole history
+to replay. A historical query requires only the updates at or before its cutoff to replay;
+an illegal later update does not affect its answer. A successful query returns the original
+history paired with `read` applied to the replayed state. Failed requests return `none`.
 
 Source: Demaine, Iacono and Langerman, *Retroactive data structures*, §§2.1–2.4. -/
 def run [Std.TransOrd Time] [Std.LawfulEqOrd Time] {full : Bool} {α : Type w}
@@ -68,4 +78,4 @@ def run [Std.TransOrd Time] [Std.LawfulEqOrd Time] {full : Bool} {α : Type w}
   | .query read => (replay history none).map (fun state ↦ (history, read state))
   | .queryAt t read => (replay history (some t)).map (fun state ↦ (history, read state))
 
-end RetroactiveHistory
+end Cslib.Algorithms.Lean.RetroactiveHistory

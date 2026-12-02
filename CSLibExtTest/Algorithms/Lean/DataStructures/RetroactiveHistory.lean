@@ -9,7 +9,7 @@ module
 
 import CSLibExt.Algorithms.Lean.DataStructures.RetroactiveHistory
 
-namespace RetroactiveHistoryTest
+namespace Cslib.Algorithms.Lean.RetroactiveHistoryTest
 
 open RetroactiveHistory
 
@@ -68,4 +68,20 @@ example : ((insert ∅ 10 (.push 7)) >>= fun h ↦ insert h 10 (.push 9)).isNone
 example : (erase ∅ 10).isNone = true := by decide
 example : (insert ∅ 10 .pop).isNone = true := by decide
 
-end RetroactiveHistoryTest
+-- An invalid suffix does not poison an earlier prefix query. Deleting the offending event
+-- repairs the history; inserting an earlier push can repair it too.
+private def illegal : History := (∅ : History).insert 20 .pop
+
+example : present illegal = none := by decide
+example : atTime illegal 19 = some [] := by decide
+example : atTime illegal 20 = none := by decide
+example : (erase illegal 20 >>= present) = some [] := by decide
+example : (insert illegal 10 (.push 7) >>= present) = some [] := by decide
+
+-- A historical query belongs only to the full interface, even when its return type agrees.
+example : True := by
+  fail_if_success
+    have _ : Request Nat Update (List Nat) false (List Nat) := Request.queryAt 10 id
+  trivial
+
+end Cslib.Algorithms.Lean.RetroactiveHistoryTest
