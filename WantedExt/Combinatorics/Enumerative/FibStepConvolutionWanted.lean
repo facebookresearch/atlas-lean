@@ -56,6 +56,8 @@ public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumSumFibSt
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumFibStepMulAdd
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumJacobsthalMulTrib
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumNegOnePowSubEven
+public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionFibStepGFMixedTriple
+public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSubTwo
 
 set_option autoImplicit false
 
@@ -162,25 +164,6 @@ theorem_wanted sum_trib_mul_tetra_eq (n : ℕ) :
       ∑ j ∈ Finset.range (n + 1), 2 ^ j *
         (fibStep 3 (n + 1 - j) - fibStep 4 (n - j))
 
-/-- **Convolution of the $m$-step and $(m-2)$-step Fibonacci numbers via Jacobsthal numbers.**
-Write $F^{(m)}_n$ for the Fibonacci $m$-step numbers ($F^{(m)}_0 = 0$, $F^{(m)}_1 = 1$, and each
-later term is the sum of the $m$ terms before it, terms at negative indices being $0$), and $J_n$
-for the Jacobsthal numbers ($J_0 = 0$, $J_1 = 1$, $J_{n+2} = J_{n+1} + 2 J_n$). For all natural
-numbers $m \ge 3$ and $n \ge 2$,
-$$\sum_{j=0}^{n} F^{(m)}_j F^{(m-2)}_{n-j} =
-J_{n-1} + \sum_{j=0}^{n-2} J_j \bigl(F^{(m-2)}_{n-j} - F^{(m)}_{n-2-j}\bigr).$$
-
-Source: Robert Frontczak and Karol Gryszka, "General
-Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Theorem 19. -/
-theorem_wanted sum_fibStep_mul_sub_two (m n : ℕ) (hm : 3 ≤ m)
-    (hn : 2 ≤ n) :
-    ∑ j ∈ Finset.range (n + 1),
-        fibStep m j * fibStep (m - 2) (n - j) =
-      jacobsthalSeq (n - 1) +
-        ∑ j ∈ Finset.range (n - 1), jacobsthalSeq j *
-          (fibStep (m - 2) (n - j) - fibStep m (n - 2 - j))
-
 /-- **Triple convolution of Pell numbers with two consecutive Fibonacci step sequences.** Write
 $P_k$ for the Pell numbers ($P_0 = 0$, $P_1 = 1$, $P_{k+2} = 2P_{k+1} + P_k$), $F^{(s)}_k$ for
 the Fibonacci $s$-step numbers, and $\sum_{K(3,N)}$ for a sum over all
@@ -260,24 +243,6 @@ theorem_wanted two_mul_compProdSum_pell_fib_trib (n : ℕ) :
           fibStep 2, fibStep 3] i k) n =
       (MetaMathlibExt.pellNumber (n + 1) : ℤ) - fibStep 3 (n + 3) -
         fibStep 3 (n + 2) + 2 * fibStep 2 (n + 2)
-
-/-- **Generating-function form of the triple convolution with two consecutive step sequences.**
-For a natural number $s$ let $F^{(s)}(X) = \sum_{n \ge 0} F^{(s)}_n X^n$ be the ordinary
-generating function, with rational coefficients, of the Fibonacci $s$-step numbers
-$F^{(s)}_n$. For all natural numbers $m \ge 1$ and $p \ge 1$, the formal power series over
-$\mathbb{Q}$ satisfy
-$$
-X^m F^{(m)}(X) F^{(m+1)}(X) F^{(p)}(X) = F^{(p)}(X) F^{(m+1)}(X) - F^{(p)}(X) F^{(m)}(X).
-$$
-
-Source: Robert Frontczak and Karol Gryszka, "General
-Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Theorem 25. -/
-theorem_wanted fibStepGF_mixed_triple (m p : ℕ) (hm : 1 ≤ m)
-    (hp : 1 ≤ p) :
-    PowerSeries.X ^ m * fibStepGF m * fibStepGF (m + 1) *
-        fibStepGF p =
-      fibStepGF p * fibStepGF (m + 1) - fibStepGF p * fibStepGF m
 
 /-- **Triple convolution of two consecutive Fibonacci step sequences with a third.** Write
 $F^{(s)}_k$ for the Fibonacci $s$-step numbers, and write $\sum_{K(3,N)}$ for a sum over all
