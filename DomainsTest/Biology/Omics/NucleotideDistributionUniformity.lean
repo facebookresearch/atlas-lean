@@ -96,6 +96,24 @@ example : normalized acg 3 = 9 / 4 := by
 
 /-! ### Without `p ∣ n` the bound can fail -/
 
+-- The sequence `AAA` at period `2 ≤ 3`: `DU(2) = 31/8` exceeds `3n²/(4p) = 27/8`, the top of the
+-- source's range, and `NDU(2) = 31/24 > 9/8 = (3/4) CP(2)`.
+private lemma cdMatrix_aaa :
+    cdMatrix (fun _ : Fin 3 => (0 : Fin 4)) 2 = ![![2, 1], ![0, 0], ![0, 0], ![0, 0]] := by
+  decide
+
+example : distributionUniformity (fun _ : Fin 3 => (0 : Fin 4)) 2 = 31 / 8 := by
+  rw [distributionUniformity, cdMatrix_aaa]
+  norm_num [Fin.sum_univ_succ]
+
+example : normalized (fun _ : Fin 3 => (0 : Fin 4)) 2 = 31 / 24 := by
+  rw [normalized, distributionUniformity, cdMatrix_aaa]
+  norm_num [Fin.sum_univ_succ]
+
+example : 3 / 4 * copyNumber 3 2 < normalized (fun _ : Fin 3 => (0 : Fin 4)) 2 := by
+  rw [normalized, distributionUniformity, cdMatrix_aaa, copyNumber]
+  norm_num [Fin.sum_univ_succ]
+
 -- The one-letter sequence `A` at period `2`: `NDU(2) = 7/8 > 3/8 = (3/4) CP(2)`.
 example : 3 / 4 * copyNumber 1 2 < normalized (fun _ : Fin 1 => (0 : Fin 4)) 2 := by
   have h : cdMatrix (fun _ : Fin 1 => (0 : Fin 4)) 2 = ![![1, 0], ![0, 0], ![0, 0], ![0, 0]] := by

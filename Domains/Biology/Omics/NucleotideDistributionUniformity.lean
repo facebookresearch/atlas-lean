@@ -55,13 +55,16 @@ source's position `k + 1`, column `j : Fin p` is its column `j + 1`, and positio
 in column `j + 1` when `k + 1 ≡ j + 1 (mod p)`, that is, when `k % p = j`. The variance of the
 entries is ATLAS's divide-by-`4p` variance `MathlibExt.Probability.FiniteProbability.sampleVar`.
 The bound rests on `∑_α f_{α,j}² ≤ (∑_α f_{α,j})²` (`Finset.sum_sq_le_sq_sum_of_nonneg`), with
-equality exactly when the column has at most one nonzero entry. It needs `p ∣ n`: for the
-one-letter sequence `A` and `p = 2`, `NDU(2) = 7/8` exceeds `(3/4) CP(2) = 3/8`.
+equality exactly when the column has at most one nonzero entry. It needs `p ∣ n`, which the
+source's range `[0, 3n²/(4p)]` of `DU(p)` omits: for `AAA` and `p = 2`, `NDU(2) = 31/24` exceeds
+`(3/4) CP(2) = 9/8`.
 
 ## References
 
 * C. Yin, *Identification of repeats in DNA sequences using nucleotide distribution uniformity*,
-  arXiv:1608.00567 (2016), Section 2: Definitions 2.1–2.6, Eqs. (1)–(10) and Fig. 1.
+  arXiv:1608.00567 (2016), Section 2: Definitions 2.1–2.6, Eqs. (1)–(10) and Fig. 1. Published in
+  J. Theor. Biol. 412 (2017), 138–145, <https://doi.org/10.1016/j.jtbi.2016.10.013>; this file
+  cites the arXiv version's numbering.
 -/
 
 @[expose] public section
@@ -77,7 +80,8 @@ Let `s : Fin n → Fin 4` be a DNA sequence of length `n`, with the nucleotides 
 `1 = C`, `2 = G`, `3 = T`, and let `p` be a candidate period. Positions and columns are numbered
 from `0`: position `k : Fin n` is the source's position `k + 1` and column `j : Fin p` its column
 `j + 1`. Position `k + 1` falls in column `j + 1` when `k + 1 ≡ j + 1 (mod p)`, that is, when
-`k % p = j`.
+`k % p = j`, as in the source's text and Fig. 1; read literally, its Eq. (1), `mod(k, p) = j` for
+`j = 1, …, p`, would leave column `p` empty.
 
 * The **congruence-derivative (CD) matrix** `cdMatrix s p` is the `4 × p` matrix whose entry
   `f_{α,j} = cdMatrix s p α j` is the number of positions `k` with `s k = α` and `k % p = j`.
@@ -93,7 +97,9 @@ Divisions follow Lean's convention `x / 0 = 0`, which matters only when `n = 0` 
 source takes `n ≥ 1` and `p ≥ 1`.
 
 Source: C. Yin, "Identification of repeats in DNA sequences using nucleotide distribution
-uniformity", arXiv:1608.00567 (2016), Section 2, Definitions 2.1–2.6. -/
+uniformity", arXiv:1608.00567 (2016), Section 2, Definitions 2.1–2.6; published in
+J. Theor. Biol. 412 (2017) 138–145, doi:10.1016/j.jtbi.2016.10.013, cited here with the arXiv
+version's numbering. -/
 noncomputable def distributionUniformity (s : Fin n → Fin 4) (p : ℕ) : ℝ :=
   ∑ α, ∑ j, ((cdMatrix s p α j : ℝ) - n / (4 * p)) ^ 2
 where
@@ -411,8 +417,17 @@ the CD matrix `cdMatrix s p` (see `distributionUniformity` for the definitions a
   `w : Fin p → Fin 4`, that is, `s k = w j` whenever `k % p = j`; and `PR(p) = 1`.
 
 Source: C. Yin, "Identification of repeats in DNA sequences using nucleotide distribution
-uniformity", arXiv:1608.00567 (2016), Section 2: the text before Definition 2.2, Eqs. (2), (4)
-and (8), and Definitions 2.5 and 2.6. -/
+uniformity", arXiv:1608.00567 (2016), Section 2: the text before Definition 2.2, Eqs. (2) and (4)
+and the text after Eq. (4), Eq. (8), the discussion of Fig. 1, and Definitions 2.5 and 2.6;
+published in J. Theor. Biol. 412 (2017) 138–145, doi:10.1016/j.jtbi.2016.10.013, cited here with
+the arXiv version's numbering. The source gives the total and the mean of the entries, introduces
+`DU(p)` through their variance, reads the entries off the consensus as mismatches, and defines
+`PR(p)` as the fraction of positions that match the consensus. Of the other claims it gives only
+special cases: `DU(p) = 0` when every entry equals `n / (4p)`, and, for a perfect tandem repeat,
+columns that each hold `n / p` copies of one nucleotide and `NDU(p) = (3/4) CP(p)`. It also
+states the range `[0, 3n²/(4p)]` of `DU(p)` for every sequence, which needs `p ∣ n`: for `AAA`
+and `p = 2`, `DU(2) = 31/8 > 27/8`. The converses and the equivalence with `PR(p) = 1` are not in
+the source. -/
 theorem distributionUniformity_spec (s : Fin n → Fin 4) {p : ℕ} (hp : 0 < p) :
     (∑ α, ∑ j, cdMatrix s p α j = n ∧
       sampleMean (fun e : Fin 4 × Fin p => (cdMatrix s p e.1 e.2 : ℝ)) = n / (4 * p) ∧
