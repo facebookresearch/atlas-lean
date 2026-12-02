@@ -11,6 +11,7 @@ module
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Group.Fin.Basic
 import Mathlib.Data.Fin.Tuple.Sort
+import Mathlib.Data.Fin.Tuple.Take
 import Mathlib.Data.Finset.Powerset
 import Mathlib.Data.Finset.Sort
 import Mathlib.Data.Fintype.Fin
@@ -373,8 +374,6 @@ variable {n m : ℕ} {α : Type*}
 
 private abbrev content (f : Fin n → α) : Multiset α := Finset.univ.val.map f
 
-private abbrev takeWord (hm : m ≤ n) (f : Fin n → α) : Fin m → α := f ∘ Fin.castLE hm
-
 private abbrev suffix (hm : m ≤ n) (f : Fin n → α) : Fin (n - m) → α :=
   f ∘ Fin.cast (Nat.add_sub_of_le hm) ∘ Fin.natAdd m
 
@@ -382,7 +381,7 @@ private abbrev join (hm : m ≤ n) (p : Fin m → α) (q : Fin (n - m) → α) :
   Fin.append p q ∘ Fin.cast (Nat.add_sub_of_le hm).symm
 
 private lemma prefix_join (hm : m ≤ n) (p : Fin m → α) (q : Fin (n - m) → α) :
-    takeWord hm (join hm p q) = p := by
+    Fin.take m hm (join hm p q) = p := by
   funext i
   exact Fin.append_left p q i
 
@@ -392,7 +391,7 @@ private lemma suffix_join (hm : m ≤ n) (p : Fin m → α) (q : Fin (n - m) →
   exact Fin.append_right p q i
 
 private lemma join_split (hm : m ≤ n) (f : Fin n → α) :
-    join hm (takeWord hm f) (suffix hm f) = f := by
+    join hm (Fin.take m hm f) (suffix hm f) = f := by
   have h := Fin.append_castAdd_natAdd
     (m := m) (n := n - m) (f := f ∘ Fin.cast (Nat.add_sub_of_le hm))
   exact funext fun i => congrFun h (Fin.cast (Nat.add_sub_of_le hm).symm i)
@@ -414,7 +413,7 @@ private lemma mem_descent_set_iff [LinearOrder α] (f : Fin n → α) (t : ℕ) 
     exact ⟨i, ⟨j, hij, hd⟩, hij.symm.trans hj⟩
 
 private lemma descents_prefix [LinearOrder α] (hm : m ≤ n) (f : Fin n → α) :
-    desSet (takeWord hm f) = (desSet f).filter (· < m) := by
+    desSet (Fin.take m hm f) = (desSet f).filter (· < m) := by
   ext t
   simp only [Finset.mem_filter, mem_descent_set_iff]
   constructor
@@ -462,7 +461,7 @@ private lemma monotone_suffix_iff [LinearOrder α] (hm : m ≤ n) (f : Fin n →
 private lemma descents_split_iff [LinearOrder α] (hm : m ≤ n) (f : Fin n → α)
     (I : Finset ℕ) (hmem : m ∈ I) (hmax : ∀ t ∈ I, t ≤ m) :
     (desSet f = I ∨ desSet f = I.erase m) ↔
-      desSet (takeWord hm f) = I.erase m ∧ Monotone (suffix hm f) := by
+      desSet (Fin.take m hm f) = I.erase m ∧ Monotone (suffix hm f) := by
   rw [descents_prefix, monotone_suffix_iff]
   have hfilt (t : ℕ) : (t ∈ I ∧ t < m) ↔ t ∈ I.erase m := by
     rw [Finset.mem_erase]
@@ -510,7 +509,7 @@ private lemma sum_prefix_content_eq_card (β : Fin n → Fin n) (I : Finset ℕ)
     simp [T, Multiset.mem_powersetCard]
   change (∑ X ∈ T, _) = S.card
   calc
-    _ = ∑ X ∈ T, (S.filter fun f => content (takeWord hm f) = X).card := by
+    _ = ∑ X ∈ T, (S.filter fun f => content (Fin.take m hm f) = X).card := by
       apply Finset.sum_congr rfl
       intro X hX
       obtain ⟨hXle, hXcard⟩ := (memT X).mp hX
@@ -533,7 +532,7 @@ private lemma sum_prefix_content_eq_card (β : Fin n → Fin n) (I : Finset ℕ)
         (Multiset.pairwise_sort (content β - X) (· ≤ ·)).sortedLE.monotone_get.comp
           (fun _ _ h => h)
       symm
-      apply Finset.card_nbij' (takeWord hm) (fun p => join hm p q)
+      apply Finset.card_nbij' (Fin.take m hm) (fun p => join hm p q)
       · intro f hf
         simp only [Finset.mem_coe, S, Finset.mem_filter, Finset.mem_univ, true_and] at hf ⊢
         exact ⟨hf.2, ((descents_split_iff hm f I hmem hmax).mp hf.1.2).1⟩
@@ -546,7 +545,7 @@ private lemma sum_prefix_content_eq_card (β : Fin n → Fin n) (I : Finset ℕ)
       · intro f hf
         simp only [Finset.mem_coe, S, Finset.mem_filter, Finset.mem_univ, true_and] at hf
         have hsf : content (suffix hm f) = content β - X := by
-          have he : content (takeWord hm f) + content (suffix hm f) = content β := by
+          have he : content (Fin.take m hm f) + content (suffix hm f) = content β := by
             rw [← content_join hm, join_split hm, hf.1.1]
           rw [← he, hf.2, add_comm, Multiset.add_sub_cancel_right]
         have hmono := ((descents_split_iff hm f I hmem hmax).mp hf.1.2).2
