@@ -9,14 +9,19 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.MeasureTheory.Integral.Lebesgue.Countable
 import Mathlib.Tactic
 
 /-!
 # Scalar comparison bounds for linear decay and drift
 
 Comparison estimates on `[0, t]` for real functions with two-sided derivatives, shared by the
-uniform quasi-steady-state bounds for irreversible and reversible Michaelis–Menten kinetics.
+uniform quasi-steady-state bounds for irreversible and reversible Michaelis–Menten kinetics,
+and a scalar nonvanishing criterion from a divergent reciprocal integral.
 
 ## Main results
 
@@ -28,6 +33,16 @@ uniform quasi-steady-state bounds for irreversible and reversible Michaelis–Me
 * `le_of_drift`, `abs_le_of_drift`: if `d' ≤ h` wherever `d ≥ 0` (and `-d' ≤ h` wherever
   `d ≤ 0` for the two-sided form), with `H' = h`, `H(0) = 0` and `H ≥ 0`, then
   `d(t) ≤ |d(0)| + H(t)` (resp. `|d(t)| ≤ …`).
+* `ne_zero_of_lintegral_one_div_eq_top`: a positive scalar trajectory cannot reach zero
+  on a compact interval if its speed is bounded below by `-K * a(y)` and `1/a` has
+  divergent integral at zero.
+
+## References
+
+* Michael A. Cohen and Stephen Grossberg, *Absolute stability of global pattern formation and
+  parallel memory storage by competitive neural networks*, IEEE Transactions on Systems, Man,
+  and Cybernetics SMC-13(5) (1983), 815–826, Lemma 1, p. 819, Eqs. (35)–(38).
+  https://sites.bu.edu/steveg/files/2016/06/CohGro1983IEEE.pdf
 -/
 
 @[expose] public section
@@ -124,5 +139,106 @@ theorem abs_le_of_drift {d d' H h : ℝ → ℝ}
     simp only [abs_neg] at this
     linarith
   · exact le_of_drift hd hH hH0 hHnn hbd ht
+
+open MeasureTheory in
+/-- **Nonvanishing from a divergent reciprocal integral.** Suppose `a` is continuous and
+positive on `(0, ∞)` and the integral of `1 / a` over `(0, ε]` is infinite for some `ε > 0`.
+If `y` is continuous on `[s, T]`, positive on `[s, T)`, and on `(s, T)` its derivative is
+`a (y r)` times a factor bounded below by `-K` for `K ≥ 0`, then `y T` cannot be zero. -/
+theorem ne_zero_of_lintegral_one_div_eq_top {a y : ℝ → ℝ} {s T ε K : ℝ}
+    (ha : ContinuousOn a (Ioi 0)) (ha_pos : ∀ r > 0, 0 < a r)
+    (hsT : s < T) (hε : 0 < ε) (hK : 0 ≤ K)
+    (hy : ContinuousOn y (Icc s T))
+    (hy_pos : ∀ r ∈ Ico s T, 0 < y r)
+    (hderiv : ∀ r ∈ Ioo s T, ∃ g : ℝ, -K ≤ g ∧ HasDerivAt y (a (y r) * g) r)
+    (hinf : ∫⁻ z in Ioc 0 ε, ENNReal.ofReal (1 / a z) = ⊤) : y T ≠ 0 := by
+  intro hyT
+  -- Integrate only away from zero. The finite rate bound controls all positive cutoffs.
+  let f : ℝ → ℝ := fun z => 1 / a z
+  let H : ℝ → ℝ := fun u => ∫ z in u..ε, f z
+  have hf : ContinuousOn f (Ioi 0) := continuousOn_const.div ha fun z hz => (ha_pos z hz).ne'
+  have hsub (l : ℝ) (hl : 0 < l) : uIcc l ε ⊆ Ioi (0 : ℝ) := fun _ hz =>
+    (lt_min hl hε).trans_le hz.1
+  have hH (l : ℝ) (hl : 0 < l) : HasDerivAt H (-f l) l :=
+    intervalIntegral.integral_hasDerivAt_left (hf.mono (hsub l hl)).intervalIntegrable
+      (hf.stronglyMeasurableAtFilter isOpen_Ioi _ hl)
+      (hf.continuousAt (isOpen_Ioi.mem_nhds hl))
+  have hbound (r : ℝ) (hr : r ∈ Ico s T) : H (y r) ≤ H (y s) + K * (T - s) := by
+    have hcont : ContinuousOn (fun z => H (y z) - K * z) (Icc s r) := by
+      have hHy : ContinuousOn (fun z => H (y z)) (Icc s r) := by
+        intro z hz
+        have hzy := (hy z ⟨hz.1, hz.2.trans hr.2.le⟩).mono (Icc_subset_Icc_right hr.2.le)
+        exact (hH _ (hy_pos z ⟨hz.1, hz.2.trans_lt hr.2⟩)).continuousAt.comp_continuousWithinAt hzy
+      exact hHy.sub (continuous_const.mul continuous_id).continuousOn
+    have hcomp (z : ℝ) (hz : z ∈ Ioo s r) :
+        ∃ g ≥ -K, HasDerivAt (fun u => H (y u) - K * u) (-g - K) z := by
+      have hp := hy_pos z ⟨hz.1.le, hz.2.trans hr.2⟩
+      obtain ⟨g, hge, hg⟩ := hderiv z ⟨hz.1, hz.2.trans hr.2⟩
+      refine ⟨g, hge, ?_⟩
+      have hd : HasDerivAt (fun u => H (y u) - K * u)
+          (-f (y z) * (a (y z) * g) - K * 1) z :=
+        ((hH _ hp).comp z hg).fun_sub ((hasDerivAt_id' z).const_mul K)
+      dsimp only [f] at hd
+      rwa [mul_one, neg_mul, one_div, ← mul_assoc, inv_mul_cancel₀ (ha_pos _ hp).ne', one_mul] at hd
+    have hanti : AntitoneOn (fun z => H (y z) - K * z) (Icc s r) := by
+      refine antitoneOn_of_deriv_nonpos (convex_Icc s r) hcont ?_ ?_
+      · intro z hz
+        rw [interior_Icc] at hz
+        obtain ⟨_, _, hg⟩ := hcomp z hz
+        exact hg.differentiableAt.differentiableWithinAt
+      · intro z hz
+        rw [interior_Icc] at hz
+        obtain ⟨g, hge, hg⟩ := hcomp z hz
+        rw [hg.deriv]
+        linarith
+    have hs := hanti (left_mem_Icc.mpr hr.1) (right_mem_Icc.mpr hr.1) hr.1
+    dsimp at hs
+    linarith [mul_le_mul_of_nonneg_left (sub_le_sub_right hr.2.le s) hK]
+  have hcut (l : ℝ) (hl : 0 < l) (hle : l ≤ ε) :
+      (∫⁻ z in Ioc l ε, ENNReal.ofReal (f z)) ≤ ENNReal.ofReal (H (y s) + K * (T - s)) := by
+    have hspos := hy_pos s ⟨le_rfl, hsT⟩
+    let q := min l (y s / 2)
+    have hq : 0 < q := lt_min hl (by positivity)
+    have hq' : q < y s := (min_le_right _ _).trans_lt (by linarith)
+    obtain ⟨r, hr, hval⟩ := intermediate_value_Ioo' hsT.le hy
+      (show q ∈ Ioo (y T) (y s) from ⟨hyT.symm ▸ hq, hq'⟩)
+    have hqr : q ≤ ε := (min_le_left _ _).trans hle
+    have hmono : (∫⁻ z in Ioc l ε, ENNReal.ofReal (f z)) ≤
+        (∫⁻ z in Ioc q ε, ENNReal.ofReal (f z)) :=
+      lintegral_mono_set (Ioc_subset_Ioc_left (min_le_left l (y s / 2)))
+    refine hmono.trans ?_
+    rw [← ofReal_integral_eq_lintegral_ofReal, ← intervalIntegral.integral_of_le hqr]
+    · exact ENNReal.ofReal_le_ofReal (by simpa only [hval] using hbound r ⟨hr.1.le, hr.2⟩)
+    · exact ((hf.mono (hsub q hq)).intervalIntegrable (μ := volume)).1.integrable
+    · exact (ae_restrict_mem measurableSet_Ioc).mono fun z hz =>
+        div_nonneg zero_le_one (ha_pos z (hq.trans hz.1)).le
+  let cut (n : ℕ) : ℝ := ε / (n + 1)
+  have hc_pos (n : ℕ) : 0 < cut n := by dsimp [cut]; positivity
+  have hc_le (n : ℕ) : cut n ≤ ε := by
+    exact div_le_self hε.le (by simp)
+  have hanti : Antitone cut := by
+    intro m n hmn
+    exact div_le_div_of_nonneg_left hε.le (by positivity) (by gcongr)
+  have hU : (⋃ n, Ioc (cut n) ε) = Ioc 0 ε := by
+    ext z
+    simp only [mem_iUnion, mem_Ioc]
+    constructor
+    · rintro ⟨n, hn, hle⟩
+      exact ⟨(hc_pos n).trans hn, hle⟩
+    · rintro ⟨hz, hle⟩
+      obtain ⟨n, hn⟩ := exists_nat_one_div_lt (show 0 < z / ε by positivity)
+      refine ⟨n, ?_, hle⟩
+      calc
+        cut n = (1 / ((n : ℝ) + 1)) * ε := by simp [cut, div_eq_inv_mul, mul_comm]
+        _ < z / ε * ε := mul_lt_mul_of_pos_right hn hε
+        _ = z := div_mul_cancel₀ z hε.ne'
+  change (∫⁻ z in Ioc 0 ε, ENNReal.ofReal (f z)) = ⊤ at hinf
+  rw [← hU, setLIntegral_iUnion_of_directed (fun z => ENNReal.ofReal (f z))] at hinf
+  · have hfin : (⨆ n, ∫⁻ z in Ioc (cut n) ε, ENNReal.ofReal (f z)) ≤
+        ENNReal.ofReal (H (y s) + K * (T - s)) := iSup_le fun n => hcut _ (hc_pos n) (hc_le n)
+    rw [hinf, top_le_iff] at hfin
+    exact ENNReal.ofReal_ne_top hfin
+  · exact (show Monotone (fun n => Ioc (cut n) ε) from
+      fun _ _ h => Ioc_subset_Ioc_left (hanti h)).directed_le
 
 end MathlibExt.Analysis.ODE.ComparisonBounds
