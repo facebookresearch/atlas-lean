@@ -10,7 +10,6 @@ module
 
 public import MathlibExt.Combinatorics.Enumerative.ArndtRestrictedPairs
 
-import Mathlib.Order.Interval.Finset.Nat
 import Mathlib.Tactic.Ring
 
 /-!
@@ -18,8 +17,8 @@ import Mathlib.Tactic.Ring
 
 An Arndt composition has positive parts and a descent from each odd-indexed part to the
 next part, when it exists. We specialize the restricted pair decomposition to positive
-parts, count descending pairs by their smaller entry, and clear the two geometric
-denominators in the bivariate series by coefficient identities over `ℤ[y]`.
+parts, reuse the formula for the number of two-part compositions, and clear the two
+geometric denominators in the bivariate series by coefficient identities over `ℤ[y]`.
 
 ## References
 
@@ -35,23 +34,6 @@ denominators in the bivariate series by coefficient identities over `ℤ[y]`.
 namespace MetaMathlibExt
 
 open Finset PowerSeries
-
-private theorem card_descending_positive_pairs (n : ℕ) :
-    (((range n) ×ˢ (range n)).filter fun ij =>
-      ij.2 < ij.1 ∧ 0 < ij.1 ∧ 0 < ij.2 ∧ ij.1 + ij.2 = n).card = (n - 1) / 2 := by
-  rw [← show (Icc 1 ((n - 1) / 2)).card = (n - 1) / 2 by simp [Nat.card_Icc]]
-  apply card_nbij' Prod.snd (fun b => (n - b, b))
-  · rintro ⟨a, b⟩ h
-    simp only [mem_coe, mem_filter, mem_product, mem_range, mem_Icc] at h ⊢
-    omega
-  · intro b h
-    simp only [mem_coe, mem_Icc, mem_filter, mem_product, mem_range] at h ⊢
-    omega
-  · rintro ⟨a, b⟩ h
-    simp only [mem_coe, mem_filter, mem_product, mem_range] at h
-    exact Prod.ext (show n - b = a by omega) rfl
-  · intro b _
-    rfl
 
 /-- **Generating function of all Arndt compositions.** Let $A(x, y)$ be the formal power series
 in $x$ over $\mathbb{Z}[y]$ whose coefficient of $x^n y^k$ is the number of Arndt compositions of
@@ -73,9 +55,12 @@ public theorem arndtGF_univ_mul :
   let P := mk fun i => if 0 < i then (1 : Polynomial ℤ) else 0
   let Q := mk fun n => ((((range n) ×ˢ (range n)).filter fun ij =>
     ij.2 < ij.1 ∧ 0 < ij.1 ∧ 0 < ij.2 ∧ ij.1 + ij.2 = n).card : Polynomial ℤ)
+  have hcount (n k : ℕ) :
+      arndtCompositionCount (fun i => 0 < i) n k = arndtCompositionCount (fun _ => True) n k :=
+    arndtCompositionCount_congr (fun _ hi => iff_true_intro hi) n k
   have hGF : arndtGF (fun i => 0 < i) = arndtGF (fun _ => True) := by
     ext n : 1
-    simp [coeff_arndtGF, arndtCompositionCount]
+    simp only [coeff_arndtGF, hcount]
   have h := arndtGF_mul_one_sub_pairs (fun i => 0 < i) (by simp)
   change arndtGF (fun i => 0 < i) * (1 - C (Polynomial.X ^ 2) * Q) = 1 + C Polynomial.X * P at h
   rw [hGF] at h
@@ -88,7 +73,8 @@ public theorem arndtGF_univ_mul :
   have hq : Q * (1 - X ^ 2) = P * X ^ 2 := by
     ext n : 1
     simp only [mul_sub, mul_one, map_sub, coeff_mul_X_pow', P, Q, coeff_mk,
-      card_descending_positive_pairs]
+      ← RestrictedArndt.arndtCompositionCount_two_eq_card_pairs, hcount,
+      arndtCompositionCount_univ_two]
     rcases n with _ | _ | _ | n
     · norm_num
     · norm_num

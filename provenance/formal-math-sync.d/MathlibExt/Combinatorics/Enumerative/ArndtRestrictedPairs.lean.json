@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/ArndtRestrictedPairs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "cbdfe06b5c55f3d175e726ede9eabcbd895a0d0b0942979ceb8943bba21a8b02", "rationale": "Moved the generating function, its coefficient formula, and the pair decomposition from WantedExt/Combinatorics/Enumerative/ArndtCompositionsWanted.lean when the pair decomposition was proved. The definition, statements and previously revised docstrings are unchanged; their editorial backport (Atlas wiki audit, #976) is still pending. Also: Prove and move `arndtGF_ge_mul` here, preserving its statement and docstring. Expose the existing bivariate coefficient formula for use without unfolding definitions. Also: Expose the identification of weight fibers of descending pairs with length-two Arndt composition counts."}
+  ]
+}

@@ -22,7 +22,7 @@ private noncomputable abbrev D : PowerSeries (Polynomial ℤ) :=
 example : (coeff 6 A).coeff 2 = 2 ∧ (coeff 6 A).coeff 3 = 4 ∧ (coeff 6 A).coeff 4 = 1 := by
   rw [coeff_arndtGF]
   simp [Polynomial.coeff_natCast_mul, Polynomial.coeff_X_pow, mul_ite,
-    Finset.sum_ite_eq, arndtCompositionCount_six_two, arndtCompositionCount_six_three,
+    Finset.sum_ite_eq, arndtCompositionCount_univ_two, arndtCompositionCount_six_three,
     arndtCompositionCount_six_four]
 
 private theorem eval_coeff_A (n : ℕ) (hn : 1 ≤ n) : (coeff n A).eval 1 = (Nat.fib n : ℤ) := by

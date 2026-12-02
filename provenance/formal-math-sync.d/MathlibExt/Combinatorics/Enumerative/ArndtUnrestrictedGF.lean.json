@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/ArndtUnrestrictedGF.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fc0d4e55904cfe9472ab89727d5ec1a59279e412eb4f2d6543c71d35fb88c6ae", "rationale": "Move and prove arndtGF_univ_mul from WantedExt/Combinatorics/Enumerative/ArndtCompositionsWanted.lean, preserving its statement and cited docstring."}
+    {"path": "MathlibExt/Combinatorics/Enumerative/ArndtUnrestrictedGF.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3d0f3446f60c4265f36607bc788b47906e5048d6a2ae011b172e85295aba5906", "rationale": "Move and prove arndtGF_univ_mul from WantedExt/Combinatorics/Enumerative/ArndtCompositionsWanted.lean, preserving its statement and cited docstring. Also: Reuse the shared two-part count and the public positive-part and pair characterizations without unfolding imported definitions."}
   ]
 }
