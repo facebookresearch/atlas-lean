@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/SeparatesCyclicSubgroupsKourovka8Problem73.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "d133da09bbd54fff672f612f185a8bb896d8ca270e93cfb130f2b0a688640b8e", "rationale": "Moves the Formal-Math-derived statement and definitions from WantedExt/GroupTheory/SeparatesCyclicSubgroupsKourovka8Problem73Wanted.lean and proves the refutation in ATLAS."}
+  ]
+}
