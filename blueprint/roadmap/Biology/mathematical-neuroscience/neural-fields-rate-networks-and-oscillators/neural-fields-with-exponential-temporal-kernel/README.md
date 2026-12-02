@@ -4,3 +4,10 @@ Amari-type neural field with leakage, finite axonal transmission speed and an ex
 
 - [No static bifurcations and a stability bound for the exponential-kernel neural field](no-static-bifurcations-and-stability-bound-for-the-exponential-kernel-neural-field.md)
 - [Frequency bounds for oscillatory modes of the exponential-kernel neural field](frequency-bounds-for-oscillatory-modes-of-the-exponential-kernel-neural-field.md)
+- [Current](current.md)
+- [Past](past.md)
+- [Field](field.md)
+- [Variation](variation.md)
+- [Wave](wave.md)
+- [Symbol](symbol.md)
+- [Is Mode](is-mode.md)

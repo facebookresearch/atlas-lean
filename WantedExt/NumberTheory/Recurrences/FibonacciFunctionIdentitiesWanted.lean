@@ -236,26 +236,6 @@ public theorem_wanted gibonacci_gelin_cesaro_two_sequence
         2 * (G 0 ^ 2 - G 1 ^ 2 + G 0 * G 1) * G 1 * (H (r + 1) + H (r - 1))
 
 
-/-- **Ratio form of the Binet formula for Horadam sequences.** Let $P$, $Q$, $\sigma$, $\tau$ be
-real numbers with $Q \neq 0$, $\sigma + \tau = P$ and $\sigma \tau = Q$, and let
-$W \colon \mathbb{Z} \to \mathbb{R}$ satisfy $W_{j+2} = P W_{j+1} - Q W_j$ for every integer $j$.
-Then for every integer $k$: if $W_1 \neq \sigma W_0$, then
-$$\frac{W_{k+1} - \sigma W_k}{W_1 - \sigma W_0} = \tau^k,$$
-and if $W_1 \neq \tau W_0$, then
-$$\frac{W_{k+1} - \tau W_k}{W_1 - \tau W_0} = \sigma^k.$$
-
-This covers the paper's sequence $W_j(W_0, W_1; p)$, the case $P = p$, $Q = -1$.
-
-Source: Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of
-Integer Sequences 27 (2024), Article 24.6.2, Lemma 47
-(`jis-2024-24.6.2-lem-47`). -/
-public theorem_wanted horadam_sub_root_mul_div_eq_zpow
-    (W : ℤ → ℝ) (P Q σ τ : ℝ) (hQ : Q ≠ 0)
-    (hW : ∀ j : ℤ, W (j + 2) = P * W (j + 1) - Q * W j)
-    (hsum : σ + τ = P) (hprod : σ * τ = Q) (k : ℤ) :
-    (W 1 - σ * W 0 ≠ 0 → (W (k + 1) - σ * W k) / (W 1 - σ * W 0) = τ ^ k) ∧
-      (W 1 - τ * W 0 ≠ 0 → (W (k + 1) - τ * W k) / (W 1 - τ * W 0) = σ ^ k)
-
 /-- **Companion Lucas sequence identity for Horadam sequences.** Let $P$, $Q$ be real numbers
 with $Q \neq 0$. Let $W \colon \mathbb{Z} \to \mathbb{R}$ satisfy $W_{j+2} = P W_{j+1} - Q W_j$
 for every integer $j$, and let $V \colon \mathbb{Z} \to \mathbb{R}$ (the companion Lucas sequence)
