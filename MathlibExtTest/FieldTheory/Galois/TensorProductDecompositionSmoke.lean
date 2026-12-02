@@ -26,7 +26,7 @@ noncomputable section
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-open scoped TensorProduct
+open scoped TensorProduct ComplexConjugate
 
 namespace TensorProductDecompositionSmoke
 
@@ -45,13 +45,13 @@ example :
         ((Complex.I : ℂ) ⊗ₜ[ℝ] ((1 + Complex.I) : ℂ)) Complex.conjAe =
       1 + Complex.I := by
   rw [MilnorK.finiteGaloisTensorToFunctions_tmul]
-  change Complex.I * Complex.conj ((1 + Complex.I) : ℂ) = 1 + Complex.I
+  change Complex.I * conj ((1 + Complex.I) : ℂ) = 1 + Complex.I
   apply Complex.ext <;> norm_num [Complex.mul_re, Complex.mul_im]
 
 -- Check both coordinates on the algebra equivalence itself.
 example :
     MilnorK.finiteGaloisTensorProductEquiv ℝ ℂ
-        (((1 + Complex.I) : ℂ) ⊗ₜ[ℝ] Complex.I) (AlgEquiv.refl ℝ ℂ) =
+        (((1 + Complex.I) : ℂ) ⊗ₜ[ℝ] Complex.I) (AlgEquiv.refl : ℂ ≃ₐ[ℝ] ℂ) =
       -1 + Complex.I ∧
     MilnorK.finiteGaloisTensorProductEquiv ℝ ℂ
         (((1 + Complex.I) : ℂ) ⊗ₜ[ℝ] Complex.I) Complex.conjAe =
@@ -61,7 +61,7 @@ example :
     change ((1 + Complex.I) : ℂ) * Complex.I = -1 + Complex.I
     apply Complex.ext <;> norm_num [Complex.mul_re, Complex.mul_im]
   · rw [MilnorK.finiteGaloisTensorProductEquiv_tmul]
-    change ((1 + Complex.I) : ℂ) * Complex.conj Complex.I = 1 - Complex.I
+    change ((1 + Complex.I) : ℂ) * conj Complex.I = 1 - Complex.I
     rw [Complex.conj_I]
     apply Complex.ext <;> norm_num [Complex.mul_re, Complex.mul_im]
 
@@ -69,10 +69,10 @@ example :
 example :
     MilnorK.finiteGaloisTensorProductEquiv ℝ ℂ
         (((1 + Complex.I) : ℂ) ⊗ₜ[ℝ] Complex.I) Complex.conjAe ≠
-      Complex.conj ((1 + Complex.I) : ℂ) * Complex.I := by
+      conj ((1 + Complex.I) : ℂ) * Complex.I := by
   rw [MilnorK.finiteGaloisTensorProductEquiv_tmul]
-  change ((1 + Complex.I) : ℂ) * Complex.conj Complex.I ≠
-    Complex.conj ((1 + Complex.I) : ℂ) * Complex.I
+  change ((1 + Complex.I) : ℂ) * conj Complex.I ≠
+    conj ((1 + Complex.I) : ℂ) * Complex.I
   intro h
   have him := congrArg Complex.im h
   norm_num [Complex.mul_im] at him
@@ -80,7 +80,7 @@ example :
 -- The self-extension boundary uses the stock IsGalois.self instance.
 example :
     MilnorK.finiteGaloisTensorProductEquiv ℝ ℝ
-        ((3 : ℝ) ⊗ₜ[ℝ] (-2 : ℝ)) (AlgEquiv.refl ℝ ℝ) = -6 := by
+        ((3 : ℝ) ⊗ₜ[ℝ] (-2 : ℝ)) (AlgEquiv.refl : ℝ ≃ₐ[ℝ] ℝ) = -6 := by
   rw [MilnorK.finiteGaloisTensorProductEquiv_tmul]
   norm_num
 
