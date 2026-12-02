@@ -23,8 +23,8 @@ residue.
 
 `Key.crt_fault_attack` proves, for odd `p` and `q` and every integer `h`:
 
-* the recombined `σ` represents the RSA-CRT decryption `Key.crtDecrypt` of `h` with the exponents
-  `d % (p - 1)` and `d % (q - 1)`, and `σ = h ^ d % N`;
+* the recombined `σ` represents the RSA-CRT decryption `Key.crtDecrypt` of `h`, as a residue
+  modulo `N`, with the exponents `d % (p - 1)` and `d % (q - 1)`, and `σ = h ^ d % N`;
 * if a fault corrupts only the half modulo `p`, so that the halves are integers `x_p` and `x_q`
   with `x_q ≡ h ^ d [ZMOD q]` but not `x_p ≡ h ^ d [ZMOD p]`, then their recombination `σ`
   satisfies `Int.gcd (σ ^ e - h) N = q`.
@@ -73,8 +73,9 @@ theorem intCast_garner_q (u xp xq : ℤ) : ((key.garner u xp xq : ℤ) : ZMod ke
   push_cast
   rw [ZMod.natCast_self, zero_mul, add_zero]
 
--- The fault claim, for any primes: if `xq ≡ h ^ d` modulo `q` but `xp ≢ h ^ d` modulo `p`, then
--- the recombination `σ` of `xp` and `xq` satisfies `gcd (σ ^ e - h, N) = q`.
+-- The fault claim, for every key, with odd primes or not: if `xq ≡ h ^ d` modulo `q` but
+-- `xp ≢ h ^ d` modulo `p`, then the recombination `σ` of `xp` and `xq` satisfies
+-- `gcd (σ ^ e - h, N) = q`.
 theorem gcd_garner_pow_sub_eq_q {u : ℤ} (hu : key.q * u ≡ 1 [ZMOD key.p]) {h xp xq : ℤ}
     (hxq : xq ≡ h ^ key.d [ZMOD key.q]) (hxp : ¬xp ≡ h ^ key.d [ZMOD key.p]) :
     Int.gcd (key.garner u xp xq ^ key.e - h) key.n = key.q := by
@@ -99,13 +100,13 @@ theorem gcd_garner_pow_sub_eq_q {u : ℤ} (hu : key.q * u ≡ 1 [ZMOD key.p]) {h
     rw [← hdvd, ← pow_mul, pow_eq_self_of_modEq key.one_le_ed key.hed_p]
   rw [Int.gcd_eq_natAbs, Int.natAbs_natCast, n, Nat.Coprime.gcd_mul _ key.coprime,
     Nat.Coprime.gcd_eq_one ((Nat.Prime.coprime_iff_not_dvd key.hp).mpr
-      (fun h ↦ hp (Int.natCast_dvd.mpr h))).symm,
+      (fun hd ↦ hp (Int.natCast_dvd.mpr hd))).symm,
     Nat.gcd_eq_right (Int.natCast_dvd.mp hq), one_mul]
 
 /-- **Fault attack on RSA-CRT signing.** Let $(p, q, e, d)$ be an RSA key with modulus $N = pq$,
 so that $p$ and $q$ are distinct primes and $ed \equiv 1$ modulo $p - 1$ and modulo $q - 1$ (as
 when $ed \equiv 1 \pmod{\varphi(N)}$). Suppose that $p$ and $q$ are odd, and let $u$ be an integer
-with $qu \equiv 1 \pmod p$. For integers $x_p$ and $x_q$ let
+with $qu \equiv 1 \pmod p$, an inverse of $q$ modulo $p$. For integers $x_p$ and $x_q$ let
 $\sigma(x_p, x_q) = x_q + q\,\bigl(u (x_p - x_q) \bmod p\bigr)$, where $a \bmod m$ is the least
 nonnegative residue of $a$ modulo $m$. Let $h$ be an integer, and let
 $x_p = h^{d \bmod (p-1)} \bmod p$ and $x_q = h^{d \bmod (q-1)} \bmod q$. Then:
