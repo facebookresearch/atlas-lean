@@ -12,7 +12,7 @@ import MathlibExt.Combinatorics.Words.DumontThomasSeedAutomatic
 import MathlibExt.Combinatorics.Words.DumontThomasNegativeOffset
 import Mathlib.Order.Filter.AtTopBot.Basic
 
-open MetaMathlibExt MathlibExt.Combinatorics.Words.DumontThomasSeedAutomatic
+open MetaMathlibExt
 
 private def double (a : Bool) : List Bool := [a, a]
 
