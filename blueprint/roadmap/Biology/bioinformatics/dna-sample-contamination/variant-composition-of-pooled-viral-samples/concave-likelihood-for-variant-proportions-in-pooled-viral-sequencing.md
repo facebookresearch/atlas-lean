@@ -1,4 +1,4 @@
-# Concave likelihood for variant proportions in pooled viral sequencing
+# Likelihood of variant proportions in pooled viral sequencing
 
 **Model.** A pooled sample (for example wastewater) contains a mixture of $v$ viral variants with unknown proportions $w = (w_1, \dots, w_v)$ in the simplex
 
