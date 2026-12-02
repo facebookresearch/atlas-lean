@@ -16,7 +16,8 @@ public import Mathlib.Tactic.NormNum.Prime
 
 * The key with primes `5` and `7` (modulus `35`, `e = d = 5`): `11 = 5 + 7 - 1` residues are not
   coprime to `35` and `24 = φ(35)` are, so the uniform laws on `ZMod 35` and on its units are at
-  statistical distance `11 / 35`. Both primes have `3` bits, and `11 / 35 < 4 / 2 ^ 3 = 1 / 2`.
+  statistical distance `11 / 35`. Both primes have at least `3` bits, and
+  `11 / 35 < 4 / 2 ^ 3 = 1 / 2`.
 * The key with primes `3` and `11` (modulus `33`, `e = 3`, `d = 7`): `residueOfUnit` answers the
   non-unit challenges `0`, `3` and `11` with cube roots, and answers a unit challenge as the
   inverter it wraps.
@@ -82,7 +83,7 @@ theorem dist_key35 :
   rw [Key.dist_uniformOfFintype_map_val_eq]
   norm_num [key35]
 
-/-- Both primes of `key35` have `3` bits. -/
+/-- Both primes of `key35` have at least `3` bits. -/
 theorem three_le_size_key35 : 3 ≤ key35.p.size ∧ 3 ≤ key35.q.size :=
   ⟨Nat.lt_size.mpr (by norm_num [key35]), Nat.lt_size.mpr (by norm_num [key35])⟩
 
@@ -117,10 +118,16 @@ cube root. -/
 example : runOn key33 (residueOfUnit one) 11 () ^ 3 = 11 :=
   runOn_residueOfUnit_pow_e key33 one () (by decide)
 
-/-- The factorization found from the challenge `3` is `(3, 11)`. -/
+/-- The pair that `residueOfUnit` computes from the challenge `3` is a nontrivial factorization
+of `33`. -/
 example : IsFactorization key33.n ((3 : ZMod key33.n).val.gcd key33.n,
     key33.n / (3 : ZMod key33.n).val.gcd key33.n) :=
   key33.isFactorization_gcd (by decide) (by decide)
+
+/-- That pair is `(3, 11)`. -/
+example : ((3 : ZMod key33.n).val.gcd key33.n, key33.n / (3 : ZMod key33.n).val.gcd key33.n) =
+    (3, 11) := by
+  decide
 
 /-- Cube roots of `3` and `11` modulo `33` exist: `9 ^ 3 = 3` and `11 ^ 3 = 11`. -/
 example : (9 : ZMod 33) ^ 3 = 3 ∧ (11 : ZMod 33) ^ 3 = 11 := by decide
