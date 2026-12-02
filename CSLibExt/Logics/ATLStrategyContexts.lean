@@ -127,7 +127,7 @@ noncomputable def Context.revoke (F : G.Context) (A : Set Agent) : G.Context := 
   classical
   simp [revoke, ha]
 
-/-- Revoking the just-updated coalition leaves the same context as revoking it before updating. -/
+/-- Updating a coalition and then revoking it has the same effect as just revoking it. -/
 theorem Context.revoke_update (F : G.Context) {A : Set Agent} (f : G.CoalitionStrategy A) :
     (F.update f).revoke A = F.revoke A := by
   funext a
@@ -319,10 +319,11 @@ def PathFormula.mapAgents {Player : Type v} (f : Agent ↪ Player) :
 
 end
 
-/-- A state formula is satisfiable when its entire agent type embeds into the finite agent
-type of a concurrent game and the relabelled formula holds at a singleton history in the
-empty context. The game can have agents outside the image of the embedding. -/
-def StateFormula.Satisfiable (mode : StrategyMode) (φ : StateFormula AP Agent) : Prop :=
+/-- Satisfiability is defined for a finite vocabulary of agent names. The name type embeds
+into the agents of a concurrent game, and the relabelled formula holds at a singleton
+history in the empty context. The game may have agents outside the image of the embedding. -/
+def StateFormula.Satisfiable [Finite Agent] (mode : StrategyMode) (φ : StateFormula AP Agent) :
+    Prop :=
   ∃ (Player : Type v) (Move : Type w) (State : Type x) (f : Agent ↪ Player)
     (G : Game AP Player Move State) (s : State),
     (φ.mapAgents f).SatisfiesAt mode (⟨s, .start s⟩ : G.History) Game.Context.empty
