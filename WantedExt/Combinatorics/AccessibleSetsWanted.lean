@@ -114,20 +114,6 @@ Source: Oscar Quester, *On Some Properties of Accessible Sets*, INTEGERS 25 (202
 public theorem_wanted fibonacci_not_two_large :
     ¬ IsRLarge 2 positiveFibonacciSet
 
-/-- **A 2-coloring with no monochromatic 4-term even-Fibonacci diffsequence.** Let $F_m$ denote
-the $m$-th Fibonacci number, with $F_0 = 0$ and $F_1 = 1$, and let
-$E = \{F_{3n+3} : n \ge 0\} = \{2, 8, 34, \dots\}$ be the even Fibonacci set. There is a coloring
-of the positive integers with $2$ colors under which no four positive integers
-$x_0, x_1, x_2, x_3$ of the same color satisfy $x_{i+1} - x_i \in E$ for $i = 0, 1, 2$.
-
-Source: Oscar Quester, *On Some Properties of Accessible Sets*, INTEGERS 25 (2025), Article A64,
-        Proposition 2 (coloring claim). -/
-public theorem_wanted even_fibonacci_two_coloring_avoids_four_term_diffsequence :
-    ∃ c : ℕ+ → Fin 2,
-      ¬ ∃ x : Fin 4 → ℕ+,
-        IsMonochromatic c x ∧
-          IsDDiffSequence evenFibonacciSet (fun i => ((x i : ℕ) : ℤ))
-
 /-- **Furstenberg–Weiss correspondence for translation-invariant families.** Let $\mathcal{A}$ be
 a collection of finite sets of integers that is closed under translation, that is,
 $A + t \in \mathcal{A}$ for all $A \in \mathcal{A}$ and $t \in \mathbb{Z}$, and let $r \ge 1$.
