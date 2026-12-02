@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/ArithmeticFunction/TothPairwiseNonCoprimeTuplesCoprimalityDensityEqVertexCoverProduct.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "065dab0dd5c765e97d15088e4c605ef95fa9ddaba9660e6ad28b0ff93354483d", "rationale": "Move the absolute-convergence statement for the vertex-cover Euler factors from WantedExt and prove it by weighted inclusion–exclusion and p-series comparison."}
+  ]
+}
