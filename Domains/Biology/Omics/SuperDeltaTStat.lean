@@ -25,16 +25,16 @@ The formulas are total outside this domain: a zero standard error gives zero, an
 group can even give a nonzero value. Neither supplies a usable test or p-value.
 
 The shared-variance model yields a scale factor converging in probability to `1 / √2`.
-Supplementary file 1, equation (11), has leading denominator `√(s + v)` (target pooled
+Additional file 1, equation (11), has leading denominator `√(s + v)` (target pooled
 variance `s`, reference variance `v`); in oracle units the factor is `√(s / (s + v))`.
 For a target with unequal group means and an independent null reference,
 `nullReference_relative_centers` derives the almost-sure pair/oracle limit from the Gaussian
 samples, for almost every fixed target. The reference-law medians have the same limit; the
 reference-law means do under an integrable envelope. This is not the additive `O(1/N)` assertion
-of main-text equations (13)–(14) (Theorem 1; supplement Theorem 1.11, equation (23)). Replacing
-the random coefficient by its limit in a product with a growing oracle requires more than
-consistency. The abstract bound `ProbabilityTheory.PairedScores.mean_div_sqrt_gap` is not itself
-an asymptotic counterexample in the Gaussian model.
+of main-text equations (13)–(14) (Theorem 1; Additional file 1, Theorem 1.11, equation (23)).
+Replacing the random coefficient by its limit in a product with a growing oracle requires more
+than consistency. The finite-sample bound `mean_div_sqrt_gap` is not an asymptotic counterexample
+in the Gaussian model.
 -/
 
 @[expose] public section
@@ -142,7 +142,7 @@ theorem centered_contrast [Fintype G] (μA μB : G → ℝ) (i : G) :
 open MeasureTheory in
 /-- For independent noises `e ∼ N(0,u)` and `f ∼ N(0,v)` on the same measure space,
 `(μ+e+b)−(ν+f+b) ∼ N(μ−ν,u+v)` for any real `μ,ν`, nonnegative variances `u,v`, and any
-random shift `b`, not necessarily measurable (supplement, equation (4)). -/
+random shift `b`, not necessarily measurable (Additional file 1, equation (4)). -/
 theorem hasLaw_delta_model {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {e f : Ω → ℝ} {u v : NNReal} (he : HasLaw e (gaussianReal 0 u) P)
     (hf : HasLaw f (gaussianReal 0 v) P) (hef : IndepFun e f P) (μ ν : ℝ) (b : Ω → ℝ) :
@@ -205,6 +205,18 @@ theorem exists_pairing_gene [DecidableEq G] (A : G → Fin m → ℝ) (B : G →
   have hk' := List.mem_filter.mp hk
   exact ⟨k, by simpa using hk'.1, by simpa using hk'.2, he⟩
 
+/-- For any reference scores and natural trim count `d`, the super-delta statistic of
+main-text equation (10) is `√2` times the midpoint median after trimming by magnitude.
+It is `none` when no scores remain. -/
+noncomputable def foldTrimMedian (drop : ℕ) (scores : List ℝ) : Option ℝ :=
+  (trimmedMedian drop scores).map (Real.sqrt 2 * ·)
+
+/-- For any reference scores, this mean variant returns `√2` times the arithmetic mean after
+trimming `d` by magnitude, or `none` if none remain. With `d = 0` it gives the paper's
+untrimmed mean comparison; equation (10) itself uses the median. -/
+noncomputable def foldTrimMean (drop : ℕ) (scores : List ℝ) : Option ℝ :=
+  (trimmedMean drop scores).map (Real.sqrt 2 * ·)
+
 /-- For a gene type with decidable equality, any target `i`, panel, trim count `d`, arrays
 `A,B`, and sample shifts `a,b`, applying `foldTrimMedian d` to the scores for `A+a,B+b`
 gives the same option as applying it to the scores for `A,B`, including `none`. -/
@@ -217,6 +229,46 @@ section Limits
 
 open Filter MeasureTheory
 open scoped Topology
+
+private lemma inv_sqrt_gap {s r : ℝ} (hr : 0 < r) (hs : 1 / r ≤ s - 1) (hs₂ : s ≤ 2) :
+    1 / (16 * r) ≤ 1 / Real.sqrt (1 + s) - 1 / Real.sqrt (2 * s) := by
+  have hs₁ : 1 ≤ s := by linarith [one_div_pos.mpr hr]
+  let u := Real.sqrt (1 + s)
+  let w := Real.sqrt (2 * s)
+  have up : 0 < u := Real.sqrt_pos.mpr (by linarith)
+  have wp : 0 < w := Real.sqrt_pos.mpr (by linarith)
+  have u₂ : u ≤ 2 := Real.sqrt_le_iff.mpr ⟨by norm_num, by linarith⟩
+  have w₂ : w ≤ 2 := Real.sqrt_le_iff.mpr ⟨by norm_num, by linarith⟩
+  have huv : (w - u) * (w + u) = s - 1 := by
+    nlinarith only [Real.sq_sqrt (show 0 ≤ 1 + s by linarith),
+      Real.sq_sqrt (show 0 ≤ 2 * s by linarith)]
+  have hden : u * w * (w + u) ≤ 16 := by
+    calc u * w * (w + u) ≤ 2 * 2 * (2 + 2 : ℝ) := by gcongr
+      _ = 16 := by norm_num
+  have hid : 1 / u - 1 / w = (s - 1) / (u * w * (w + u)) := by
+    rw [← huv]
+    field_simp
+  change 1 / (16 * r) ≤ 1 / u - 1 / w
+  rw [hid, div_le_div_iff₀ (by positivity) (by positivity)]
+  linarith [(div_le_iff₀ hr).mp hs]
+
+/-- Let `Z,Q` be independent integrable real variables under a probability law, with `Q>0`
+almost surely and `1/√Q` integrable. If `r>0`, `1/r ≤ s−1`, `s ≤ 2`, `E[Q] = 1+s` and
+`r/4 ≤ E[Z]`, then `E[Z/√Q] − E[Z]/√(2s) ≥ 1/64`. This finite-sample bound does not assert
+an asymptotic rate in the Gaussian model. -/
+theorem mean_div_sqrt_gap {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] (Z Q : Ω → ℝ) (hZ : Integrable Z P) (hQ : Integrable Q P)
+    (hpositive : ∀ᵐ ω ∂P, 0 < Q ω) (hrec : Integrable (fun ω => 1 / Real.sqrt (Q ω)) P)
+    (hind : IndepFun Z Q P) {s r : ℝ} (hr : 0 < r) (hs : 1 / r ≤ s - 1) (hs₂ : s ≤ 2)
+    (hmean : ∫ ω, Q ω ∂P = 1 + s) (hlarge : r / 4 ≤ ∫ ω, Z ω ∂P) :
+    1 / 64 ≤ (∫ ω, Z ω / Real.sqrt (Q ω) ∂P) - (∫ ω, Z ω ∂P) / Real.sqrt (2 * s) := by
+  have hz : 0 ≤ ∫ ω, Z ω ∂P := by linarith
+  have hj := mean_div_sqrt_ge Z Q hZ hQ hpositive hrec hind hz
+  rw [hmean] at hj
+  calc
+    1 / 64 = (r / 4) * (1 / (16 * r)) := by field_simp; ring
+    _ ≤ _ := mul_le_mul hlarge (inv_sqrt_gap hr hs hs₂) (by positivity) hz
+    _ ≤ _ := by rw [mul_sub, mul_one_div, mul_one_div]; exact sub_le_sub_right hj _
 
 private lemma centered_moment_ae {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] (X : ℕ → Ω → ℝ) (h₂ : MemLp (X 0) 2 P)
@@ -306,7 +358,7 @@ private lemma mean_reference_sample {Ω : Type*} [MeasurableSpace Ω] {P : Measu
 
 /-- For fixed arrays `x, y` of positive lengths `m, n` and a probability law `P`, suppose
 all reference observations `Rⱼ, Sⱼ` are integrable with the same mean `μ`. Then
-`E[mean(x − R) − mean(y − S)] = mean(x) − mean(y)` (supplement, Proposition 1.3, null
+`E[mean(x − R) − mean(y − S)] = mean(x) − mean(y)` (Additional file 1, Proposition 1.3, null
 reference). Neither Gaussianity nor independence is required. -/
 theorem nullReference_mean_numerator {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] (hm : m ≠ 0) (hn : n ≠ 0) (x : Fin m → ℝ) (y : Fin n → ℝ)
@@ -344,7 +396,7 @@ private lemma gaussian_pooled_ae {Ω : Type*} [MeasurableSpace Ω] {P : Measure 
     ((hY 0).variance_eq.trans variance_id_gaussianReal) ha hb
 
 /-- For real `s>0` and arbitrary real `v,d,h`,
-`d/(√(s+v) h) = √(s/(s+v)) · d/(√s h)`. In the null-reference leading term of supplementary
+`d/(√(s+v) h) = √(s/(s+v)) · d/(√s h)`. In the null-reference leading term of Additional file 1,
 equation (11), `s` is the target pooled variance and `v` the reference variance. All square
 roots and divisions use their total real definitions. -/
 theorem nullReference_oracle_factor {s : ℝ} (hs : 0 < s) (v d h : ℝ) :

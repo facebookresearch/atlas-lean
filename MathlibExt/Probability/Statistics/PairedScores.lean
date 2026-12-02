@@ -16,8 +16,8 @@ import Mathlib.Probability.Independence.Integration
 
 The covariance term gives the exact standard error of a pooled test on differences. The signed
 scores of a panel can then be trimmed by magnitude before taking a mean or a midpoint median.
-The inverse-square-root bound concerns an independent numerator and positive squared denominator.
-See Liu, Zhang and Qiu (2017), <https://doi.org/10.1186/s12859-017-1992-2>.
+For independent real variables, Jensen's inequality bounds the expected ratio to a positive
+square root in terms of the two expectations.
 -/
 
 @[expose] public section
@@ -72,22 +72,20 @@ retained scores in increasing signed order. Ties at the cutoff favor the earlier
 noncomputable def retainedScores (drop : ℕ) (scores : List ℝ) : List ℝ :=
   ((scores.insertionSort (fun x y => |x| ≤ |y|)).take (scores.length - drop)).insertionSort (· ≤ ·)
 
-/-- For any list of real scores and natural trim count `d`, let `z` be the retained list
-in increasing signed order. If its length `k` is zero return `none`; otherwise return
-`some (√2 · (z[⌊(k−1)/2⌋] + z[⌊k/2⌋])/2)` using zero-based ranks. Even lengths use the
-midpoint of the two central scores (main text, equation (10)). -/
-noncomputable def foldTrimMedian (drop : ℕ) (scores : List ℝ) : Option ℝ := do
+/-- The midpoint median of `retainedScores drop scores`, or `none` if no scores remain.
+For an even number of retained scores it averages the two central signed values; for an
+odd number it returns the central value. -/
+noncomputable def trimmedMedian (drop : ℕ) (scores : List ℝ) : Option ℝ := do
   let xs := retainedScores drop scores
   let lo ← xs[(xs.length - 1) / 2]?
   let hi ← xs[xs.length / 2]?
-  return Real.sqrt 2 * ((lo + hi) / 2)
+  return (lo + hi) / 2
 
-/-- For any list of real scores and natural trim count `d`, let `z` be the retained list
-of length `k`. Return `none` if `k=0`, and `some (√2 · (Σ zⱼ)/k)` otherwise. With `d=0`
-this is the scaled mean of the original nonempty list. -/
-noncomputable def foldTrimMean (drop : ℕ) (scores : List ℝ) : Option ℝ :=
+/-- The arithmetic mean of `retainedScores drop scores`, or `none` if no scores remain.
+The summands are the signed scores, not their magnitudes. -/
+noncomputable def trimmedMean (drop : ℕ) (scores : List ℝ) : Option ℝ :=
   let xs := retainedScores drop scores
-  if xs.isEmpty then none else some (Real.sqrt 2 * (xs.sum / xs.length))
+  if xs.isEmpty then none else some (xs.sum / xs.length)
 
 private lemma inv_sqrt_tangent {a x : ℝ} (ha : 0 < a) (hx : 0 < x) :
     (3 * a - x) / (2 * a * Real.sqrt a) ≤ 1 / Real.sqrt x := by
@@ -98,24 +96,25 @@ private lemma inv_sqrt_tangent {a x : ℝ} (ha : 0 < a) (hx : 0 < x) :
     congrArg (· * Real.sqrt x) (Real.sq_sqrt ha.le),
     congrArg (· * Real.sqrt a) (Real.sq_sqrt ha.le)]
 
-/-- Let `P` be a probability law, `Z,Q` independent integrable real variables, `Q>0`
-almost surely, and `1/√Q` integrable. For real `s,r` with `r>0`, `1/r ≤ s−1`, `s ≤ 2`,
-`E[Q] = 1+s` and `r/4 ≤ E[Z]`, one has `E[Z/√Q] − E[Z]/√(2s) ≥ 1/64`. This finite-sample
-bound makes no Gaussian or asymptotic assertion. -/
-theorem mean_div_sqrt_gap {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+/-- Under a probability law, let `Z,Q` be independent integrable real variables with `Q>0`
+almost surely, `1/√Q` integrable, and `E[Z] ≥ 0`. Then `E[Z]/√(E[Q]) ≤ E[Z/√Q]`. -/
+theorem mean_div_sqrt_ge {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] (Z Q : Ω → ℝ) (hZ : Integrable Z P) (hQ : Integrable Q P)
     (hpositive : ∀ᵐ ω ∂P, 0 < Q ω) (hrec : Integrable (fun ω => 1 / Real.sqrt (Q ω)) P)
-    (hind : IndepFun Z Q P) {s r : ℝ} (hr : 0 < r) (hs : 1 / r ≤ s - 1) (hs₂ : s ≤ 2)
-    (hmean : ∫ ω, Q ω ∂P = 1 + s) (hlarge : r / 4 ≤ ∫ ω, Z ω ∂P) :
-    1 / 64 ≤ (∫ ω, Z ω / Real.sqrt (Q ω) ∂P) - (∫ ω, Z ω ∂P) / Real.sqrt (2 * s) := by
-  have hs₁ : 1 ≤ s := by linarith [one_div_pos.mpr hr]
-  let a := 1 + s
-  have ha : 0 < a := by dsimp [a]; linarith
+    (hind : IndepFun Z Q P) (hz : 0 ≤ ∫ ω, Z ω ∂P) :
+    (∫ ω, Z ω ∂P) / Real.sqrt (∫ ω, Q ω ∂P) ≤ ∫ ω, Z ω / Real.sqrt (Q ω) ∂P := by
+  let a := ∫ ω, Q ω ∂P
+  have hnonneg := hpositive.mono fun ω hω => hω.le
+  have ha : 0 < a := by
+    refine (integral_nonneg_of_ae hnonneg).lt_of_ne' fun he => ?_
+    have hzero := (integral_eq_zero_iff_of_nonneg_ae hnonneg hQ).mp he
+    obtain ⟨ω, hp, heq⟩ := (hpositive.and hzero).exists
+    exact hp.ne' heq
   have hj : 1 / Real.sqrt a ≤ ∫ ω, 1 / Real.sqrt (Q ω) ∂P := by
     have ht := integral_mono_ae (((integrable_const (3 * a)).sub hQ).div_const
       (2 * a * Real.sqrt a)) hrec (hpositive.mono fun ω hω => inv_sqrt_tangent ha hω)
     simp only [Pi.sub_apply] at ht
-    rw [integral_div, integral_sub (integrable_const (3 * a)) hQ, hmean] at ht
+    rw [integral_div, integral_sub (integrable_const (3 * a)) hQ] at ht
     simp only [integral_const, probReal_univ, one_smul] at ht
     change (3 * a - a) / (2 * a * Real.sqrt a) ≤ _ at ht
     have he : (3 * a - a) / (2 * a * Real.sqrt a) = 1 / Real.sqrt a := by
@@ -129,33 +128,6 @@ theorem mean_div_sqrt_gap {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
   change (∫ ω, Z ω * (1 / Real.sqrt (Q ω)) ∂P) = _ at hprod
   simp only [mul_one_div, Function.comp_apply, id_eq] at hprod
   rw [hprod]
-  let u := Real.sqrt a
-  let w := Real.sqrt (2 * s)
-  have up : 0 < u := Real.sqrt_pos.mpr ha
-  have wp : 0 < w := Real.sqrt_pos.mpr (by linarith)
-  have u₂ : u ≤ 2 := Real.sqrt_le_iff.mpr ⟨by norm_num, by dsimp [a]; linarith⟩
-  have w₂ : w ≤ 2 := Real.sqrt_le_iff.mpr ⟨by norm_num, by linarith⟩
-  have huv : (w - u) * (w + u) = s - 1 := by
-    nlinarith only [Real.sq_sqrt ha.le, Real.sq_sqrt (show 0 ≤ 2 * s by linarith)]
-  have hden : u * w * (w + u) ≤ 16 := by
-    calc u * w * (w + u) ≤ 2 * 2 * (2 + 2 : ℝ) := by gcongr
-      _ = 16 := by norm_num
-  have hid : 1 / u - 1 / w = (s - 1) / (u * w * (w + u)) := by
-    rw [← huv]
-    field_simp
-  have hgap : 1 / (16 * r) ≤ 1 / u - 1 / w := by
-    rw [hid, div_le_div_iff₀ (by positivity) (by positivity)]
-    have hh := (div_le_iff₀ hr).mp hs
-    nlinarith
-  have hz : 0 ≤ ∫ ω, Z ω ∂P := by linarith
-  calc
-    1 / 64 = (r / 4) * (1 / (16 * r)) := by field_simp; ring
-    _ ≤ (∫ ω, Z ω ∂P) * (1 / u - 1 / w) :=
-      mul_le_mul hlarge hgap (by positivity) hz
-    _ ≤ _ := by
-      change _ ≤ (∫ ω, Z ω ∂P) * _ - (∫ ω, Z ω ∂P) / w
-      rw [mul_sub, mul_one_div, mul_one_div]
-      exact sub_le_sub_right (by simpa only [u, mul_one_div] using
-        mul_le_mul_of_nonneg_left hj hz) _
+  simpa only [mul_one_div] using mul_le_mul_of_nonneg_left hj hz
 
 end ProbabilityTheory.PairedScores
