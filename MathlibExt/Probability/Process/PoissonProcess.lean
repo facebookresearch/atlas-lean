@@ -113,7 +113,7 @@ positive rate) `Set.ncard` returns `0`. -/
 noncomputable def count (T : ℕ → Ω → ℝ) (t : ℝ≥0) (ω : Ω) : ℕ :=
   {n : ℕ | arrivalTime T (n + 1) ω ≤ t}.ncard
 
-private lemma erlang_pdf (n : ℕ) (r x : ℝ) (hx : 0 ≤ x) :
+lemma erlang_pdf (n : ℕ) (r x : ℝ) (hx : 0 ≤ x) :
     gammaPDF (n + 1) r x =
       ENNReal.ofReal (r ^ (n + 1) / (n.factorial : ℝ) * x ^ n * Real.exp (-(r * x))) := by
   rw [gammaPDF_of_nonneg hx, Real.Gamma_nat_eq_factorial]
