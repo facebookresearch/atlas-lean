@@ -38,7 +38,8 @@ example : onesAmongTop ![true, false, true] 2 = 1 := by decide
 example : onesAmongTop ![true, false, true] 3 = 2 := by decide
 example : onesAmongTop ![true, false, true] 7 = 2 := by decide
 
-example : labelVectors 3 1 = {![true, false, false], ![false, true, false], ![false, false, true]} := by
+example :
+    labelVectors 3 1 = {![true, false, false], ![false, true, false], ![false, false, true]} := by
   decide
 
 example : #(labelVectors 4 2) = 6 := by decide
@@ -48,24 +49,28 @@ example : #(labelVectors 2 3) = 0 := by rw [card_labelVectors]; rfl
 /-! ### The tails and the scores for `N = 3`, `B = 1` -/
 
 theorem hgt_one_zero : hypergeometricUpperTail 3 1 1 0 = 1 := by
-  rw [hypergeometricUpperTail_eq]
+  rw [hypergeometricUpperTail_eq (by norm_num) (by norm_num)]
   norm_num [Finset.sum_Icc_succ_top, Nat.choose]
 
 theorem hgt_one_one : hypergeometricUpperTail 3 1 1 1 = 1 / 3 := by
-  rw [hypergeometricUpperTail_eq]
+  rw [hypergeometricUpperTail_eq (by norm_num) (by norm_num)]
   norm_num [Nat.choose]
 
 theorem hgt_two_zero : hypergeometricUpperTail 3 1 2 0 = 1 := by
-  rw [hypergeometricUpperTail_eq]
+  rw [hypergeometricUpperTail_eq (by norm_num) (by norm_num)]
   norm_num [Finset.sum_Icc_succ_top, Nat.choose]
 
 theorem hgt_two_one : hypergeometricUpperTail 3 1 2 1 = 2 / 3 := by
-  rw [hypergeometricUpperTail_eq]
+  rw [hypergeometricUpperTail_eq (by norm_num) (by norm_num)]
   norm_num [Nat.choose]
 
 theorem hgt_two_two : hypergeometricUpperTail 3 1 2 2 = 0 := by
-  rw [hypergeometricUpperTail_eq]
+  rw [hypergeometricUpperTail_eq (by norm_num) (by norm_num)]
   norm_num
+
+-- Outside `n ≤ N` and `B ≤ N` the tail is `0`.
+example : hypergeometricUpperTail 2 3 1 0 = 0 := by
+  simp [hypergeometricUpperTail]
 
 theorem Ico_one_three : Ico 1 3 = {1, 2} := by decide
 
@@ -187,22 +192,22 @@ example (B : ℕ) (hB : B ≤ 1) (p : ℝ) :
 
 /-! ### The edge case `B = 0` -/
 
+theorem hgt_zero {n : ℕ} (hn : n ≤ 3) : hypergeometricUpperTail 3 0 n 0 = 1 := by
+  rw [hypergeometricUpperTail_eq hn (by norm_num)]
+  simp
+
 example : mHGScore 3 0 ![false, false, false] = ((1 : ℝ) : WithTop ℝ) := by
-  have h : ∀ n, hypergeometricUpperTail 3 0 n 0 = 1 := fun n => by
-    rw [hypergeometricUpperTail_eq]
-    simp
   rw [mHGScore, Ico_one_three, Finset.inf_insert, Finset.inf_singleton,
     show onesAmongTop ![false, false, false] 1 = 0 by decide,
-    show onesAmongTop ![false, false, false] 2 = 0 by decide, h, h, inf_idem]
+    show onesAmongTop ![false, false, false] 2 = 0 by decide, hgt_zero (by norm_num),
+    hgt_zero (by norm_num), inf_idem]
 
 example :
     (Measure.uniformOfFinset (labelVectors 3 0)).real {v | mHGScore 3 0 v ≤ ((1 / 2 : ℝ))} =
       0 := by
-  have h : ∀ n, hypergeometricUpperTail 3 0 n 0 = 1 := fun n => by
-    rw [hypergeometricUpperTail_eq]
-    simp
-  have hR : ∀ n, (n + 1, 0) ∉ rejectingSet 3 0 (1 / 2) := fun n => by
-    norm_num [rejectingSet, h]
+  have hR : ∀ n, (n + 1, 0) ∉ rejectingSet 3 0 (1 / 2) := fun n ⟨_, hlt, hle⟩ => by
+    rw [hgt_zero (by omega)] at hle
+    norm_num at hle
   have hneg : ∀ n, avoidingPathCount 3 0 (1 / 2) n (-1) = 0 := fun n =>
     avoidingPathCount_of_neg_or_lt (Or.inl (by norm_num))
   have hstep : ∀ n, avoidingPathCount 3 0 (1 / 2) (n + 1) 0 =
