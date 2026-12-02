@@ -22,7 +22,8 @@ The equilibrium diffusion coefficient and the one-dimensional displacement law o
 ## i. Overview
 
 Local osmotic equilibrium and zero net particle flux determine the diffusion coefficient
-when the density gradient is nonzero. Stokes drag is an explicit constitutive assumption.
+when the drag coefficient and density gradient are nonzero. Stokes drag is an explicit
+constitutive assumption.
 The positive-time displacement density is connected to Mathlib's Gaussian probability measure;
 its second moment is an actual integral, rather than a definition of variance.
 The zero-time law is a Dirac measure, with no Lebesgue density.
@@ -71,9 +72,10 @@ namespace EinsteinBrownianMotion
 /-! ## A. Equilibrium and transport -/
 
 /-- Einstein's relation follows from osmotic equilibrium (equation 18) and vanishing total
-particle flux (equation 23). Here `ρ` is number density, `F` is force per particle, `g` is the
-local density gradient, and `ζ` is the linear drag coefficient. The nonzero gradient is needed
-for cancellation: uniform density does not identify the diffusion coefficient. -/
+particle flux (equation 23, with the Stokes drag `6πkP` replaced by general linear drag `ζ`).
+Assumes a nonzero drag coefficient `ζ` and a nonzero density gradient `g`. Here `ρ` is number
+density and `F` is force per particle. The nonzero gradient is needed for cancellation:
+uniform density does not identify the diffusion coefficient. -/
 theorem einsteinRelation (kB : BoltzmannConstant) (T ρ F g D ζ : ℝ)
     (hζ : ζ ≠ 0) (hg : g ≠ 0)
     (hosmotic : -F * ρ + (kB : ℝ) * T * g = 0)
@@ -84,17 +86,21 @@ theorem einsteinRelation (kB : BoltzmannConstant) (T ρ F g D ζ : ℝ)
   have hdrag : ρ * F = D * g * ζ := (div_eq_iff hζ).mp (sub_eq_zero.mp hflux)
   nlinarith [hforce, hdrag]
 
-/-- The equilibrium derivation with an actual spatial number-density function.
-The explicitly nonzero derivative both excludes uniform density and rules out Lean's
-zero default for a nonexistent derivative. All balance equations are evaluated at `x`. -/
+/-- The equilibrium derivation with an actual spatial number-density function. Assumes osmotic
+equilibrium and zero net particle flux, evaluated at `x`, with nonzero drag coefficient `ζ` and
+nonzero spatial derivative `deriv ρ x`. The flux balance generalizes equation 23 by replacing
+Stokes drag `6πkP` with `ζ`. The nonzero derivative excludes uniform density and rules out Lean's
+zero default for a nonexistent derivative. -/
 theorem einsteinRelation_of_density (kB : BoltzmannConstant) (T : ℝ) (ρ : ℝ → ℝ)
     (x F D ζ : ℝ) (hζ : ζ ≠ 0) (hgradient : deriv ρ x ≠ 0)
     (hosmotic : -F * ρ x + (kB : ℝ) * T * deriv ρ x = 0)
     (hflux : ρ x * F / ζ - D * deriv ρ x = 0) : D = (kB : ℝ) * T / ζ := by
   exact einsteinRelation kB T (ρ x) F (deriv ρ x) D ζ hζ hgradient hosmotic hflux
 
-/-- Substitution of the constitutive Stokes drag law gives the sphere formula (equation 24).
-This theorem assumes that law; it does not derive it from fluid mechanics. -/
+/-- Given osmotic equilibrium and zero net particle flux, with nonzero drag coefficient `ζ`
+and nonzero density gradient `g`, substitution of the constitutive Stokes drag law
+`ζ = 6πηa` gives the sphere formula (equation 24). This theorem assumes that drag law;
+it does not derive it from fluid mechanics. -/
 theorem stokesEinsteinRelation (kB : BoltzmannConstant) (T ρ F g D ζ η a : ℝ)
     (hζ : ζ ≠ 0) (hg : g ≠ 0)
     (hosmotic : -F * ρ + (kB : ℝ) * T * g = 0)
@@ -154,8 +160,9 @@ theorem integral_displacementDensity (D t : ℝ≥0) (hD : 0 < D) (ht : 0 < t) :
   exact integral_gaussianPDFReal_eq_one 0
     (mul_ne_zero (mul_ne_zero two_ne_zero hD.ne') ht.ne')
 
-/-- The positive-time Gaussian displacement law has the paper's explicit density with respect
-  to Lebesgue measure. At zero time the law instead has a point mass. -/
+/-- At strictly positive diffusivity and time, the Gaussian displacement law has the paper's
+explicit density with respect to Lebesgue measure. At zero time or zero diffusivity the law
+instead has a point mass at the origin. -/
 lemma displacementLaw_eq_withDensity (D t : ℝ≥0) (hD : 0 < D) (ht : 0 < t) :
     gaussianReal 0 (2 * D * t) =
       volume.withDensity (fun x => ENNReal.ofReal (displacementDensity D t x)) := by
@@ -194,8 +201,9 @@ lemma integrable_sq_mul_displacementDensity (D t : ℝ≥0) (hD : 0 < D) (ht : 0
     (ae_of_all volume (fun _ => ENNReal.ofReal_lt_top))).mp h
   simpa [ENNReal.toReal_ofReal, displacementDensity_nonneg, smul_eq_mul, mul_comm] using hw
 
-/-- Integration against the paper's explicit density gives the actual second moment `2Dt`.
-This is a Lebesgue integral of `x²` times the normalized density in equation 36. -/
+/-- For strictly positive diffusivity and time, integration against the paper's explicit
+density gives the actual second moment `2Dt`. This is a Lebesgue integral of `x²` times the
+normalized density in equation 36. -/
 theorem integral_sq_mul_displacementDensity (D t : ℝ≥0) (hD : 0 < D) (ht : 0 < t) :
     ∫ x : ℝ, x ^ 2 * displacementDensity D t x = 2 * (D : ℝ) * t := by
   have h := integral_gaussianReal_eq_integral_smul (μ := 0) (v := 2 * D * t)
@@ -219,7 +227,9 @@ theorem rms_displacement (D t : ℝ≥0) :
   rw [mean_sq_displacement]
 
 /-- Eliminating the equilibrium diffusion coefficient gives the sphere's RMS formula
-in equation 40, conditional on Stokes drag. The quantity under the square root is the actual
+in equation 40. Assumes osmotic equilibrium and zero net particle flux, with nonzero drag
+coefficient `ζ` and nonzero density gradient `g`, and the Stokes drag law `ζ = 6πηa`.
+Diffusivity and time are nonnegative. The quantity under the square root is the actual
 second-moment integral of the Gaussian displacement law. -/
 theorem rms_displacement_stokes (kB : BoltzmannConstant) (T ρ F g ζ η a : ℝ) (D t : ℝ≥0)
     (hζ : ζ ≠ 0) (hg : g ≠ 0)
@@ -320,9 +330,10 @@ private lemma hasDerivAt_density_time (D : ℝ≥0) (t x : ℝ) (hD : 0 < D) (ht
   rw [Real.sq_sqrt ht.le]
   ring
 
-/-- The explicit positive-time density solves the diffusion equation (equation 34).
-The proof establishes both time and twice-space derivatives before comparing them;
-it does not assert uniqueness or derive a continuum limit from discrete displacements. -/
+/-- At strictly positive diffusivity `D` and time `t`, the explicit density solves the
+diffusion equation (equation 34). The proof establishes both time and twice-space derivatives
+before comparing them; it does not assert uniqueness or derive a continuum limit from
+discrete displacements. -/
 theorem displacementDensity_heatEquation (D : ℝ≥0) (t x : ℝ)
     (hD : 0 < D) (ht : 0 < t) :
     deriv (fun s : ℝ => displacementDensity D s x) t =
