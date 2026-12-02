@@ -1,4 +1,6 @@
-# Mildly context sensitive grammars
+# Mildly context-sensitive grammars
+
+Tree-adjoining grammars and linear context-free rewriting systems express dependencies beyond context-free languages while retaining polynomial-time recognition for each fixed grammar.
 
 - [Tree-adjoining grammar](tree-adjoining-grammar.md)
 - [Earley-type recognition of tree-adjoining languages in O(n⁶) time](earley-type-recognition-of-tree-adjoining-languages.md)
