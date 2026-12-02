@@ -47,8 +47,6 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.Biophysics.HelfrichSphereStability
-public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Algebra.BigOperators.Fin
 
 @[expose] public section
 
