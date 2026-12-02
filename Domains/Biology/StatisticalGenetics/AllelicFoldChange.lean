@@ -51,10 +51,13 @@ the alternative allele to that of the reference allele is `k`.
 
 ## Conventions
 
-`allelicFoldChange` is a total function of real `eRef` and `eAlt`. The model has `eRef > 0` and
-`eAlt > 0`; elsewhere the value is that of Mathlib's `Real.logb 2` at `eAlt / eRef`, which is
-`Real.log |eAlt / eRef| / Real.log 2`, with `Real.log 0 = 0` and `eAlt / 0 = 0`. Each statement
-says which arguments it needs.
+`allelicFoldChange` is a total function of real `eRef` and `eAlt`, meant for `eRef > 0` and
+`eAlt > 0`, where `log₂ (eAlt / eRef)` is the logarithm of a positive ratio. Elsewhere its value is
+that of Mathlib's `Real.logb 2` at `eAlt / eRef`, which is `Real.log |eAlt / eRef| / Real.log 2`,
+with `Real.log 0 = 0` and `eAlt / 0 = 0`. Each statement says which arguments it needs.
+
+Mohammadi et al. call the logarithm `s₁,₀ = log₂ δ₁,₀` the log allelic fold change, abbreviated
+aFC, and also call the ratio `δ₁,₀` itself the aFC; here the allelic fold change is the logarithm.
 
 ## References
 
