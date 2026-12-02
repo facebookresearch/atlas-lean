@@ -98,18 +98,10 @@ private lemma block_pos {X : Set (Matrix (Fin n) (Fin n) ℝ)} {q : ℕ} {R : �
   rw [forwardProduct_eq_prod]
   exact hX.primitive _ (fun k => hA k.rev)
 
-private lemma positive_coordinate {u : Fin n → ℝ} (hu : 0 ≤ u) (hu0 : u ≠ 0) :
-    ∃ i, 0 < u i := by
-  classical
-  by_contra! h
-  apply hu0
-  ext i
-  exact le_antisymm (h i) (hu i)
-
 private lemma positive_mulVec {B : Matrix (Fin n) (Fin n) ℝ}
     (hB : ∀ i j, 0 < B i j) {u : Fin n → ℝ} (hu : 0 ≤ u) (hu0 : u ≠ 0) :
     ∀ i, 0 < (B *ᵥ u) i := by
-  obtain ⟨j, hj⟩ := positive_coordinate hu hu0
+  obtain ⟨j, hj⟩ := (Pi.lt_def.mp (lt_of_le_of_ne hu (Ne.symm hu0))).2
   intro i
   rw [Matrix.mulVec_apply_eq_sum]
   exact (mul_pos (hB i j) hj).trans_le
@@ -206,9 +198,8 @@ private lemma interval_mulVec {B : Matrix (Fin n) (Fin n) ℝ}
 
 private lemma sum_pos_of_nonneg {u : Fin n → ℝ} (hu : 0 ≤ u) (hu0 : u ≠ 0) :
     0 < ∑ i, u i := by
-  exact Finset.sum_pos' (fun i _ => hu i) (by
-    obtain ⟨i, hi⟩ := positive_coordinate hu hu0
-    exact ⟨i, Finset.mem_univ i, hi⟩)
+  obtain ⟨i, hi⟩ := (Pi.lt_def.mp (lt_of_le_of_ne hu (Ne.symm hu0))).2
+  exact Finset.sum_pos' (fun j _ => hu j) ⟨i, Finset.mem_univ i, hi⟩
 
 private lemma block_initial_interval {B : Matrix (Fin n) (Fin n) ℝ}
     {c : ℝ} (hc : 0 < c)
