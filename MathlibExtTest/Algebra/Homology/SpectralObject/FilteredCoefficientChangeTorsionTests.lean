@@ -244,23 +244,30 @@ private abbrev lowerDecode : (X.H 0).obj (mk₁ f₀₁) ⟶ A :=
 
 private theorem factory_coordinate :
     quotientClass ≫ X.δ f₀₁ f₁₂ (-1) 0 (by decide) ≫ lowerDecode = (2 : ℤ) • 𝟙 A := by
-  let e := asIso (HomologicalComplex.homologyMap p₀ 0)
+  let e : J.homology 0 ≅ T.X₁.homology 0 :=
+    asIso (HomologicalComplex.homologyMap p₀ 0)
+  let dX : Q.homology (-1) ⟶ T.X₁.homology 0 :=
+    X.δ f₀₁ f₁₂ (-1) 0 (by decide)
+  let dS : Q.homology (-1) ⟶ J.homology 0 := hS.δ (-1) 0 (by decide)
+  have hfactory : dS ≫ e.hom = dX := factory_boundary
   have h : X.δ f₀₁ f₁₂ (-1) 0 (by decide) ≫ e.inv = hS.δ (-1) 0 (by decide) := by
+    change dX ≫ e.inv = dS
     apply (cancel_mono e.hom).1
     calc
-      (X.δ f₀₁ f₁₂ (-1) 0 (by decide) ≫ e.inv) ≫ e.hom =
-          X.δ f₀₁ f₁₂ (-1) 0 (by decide) :=
+      (dX ≫ e.inv) ≫ e.hom = dX :=
         (Category.assoc _ _ _).trans
-          ((congrArg (fun f => X.δ f₀₁ f₁₂ (-1) 0 (by decide) ≫ f)
+          ((congrArg (fun f : T.X₁.homology 0 ⟶ T.X₁.homology 0 => dX ≫ f)
             e.inv_hom_id).trans (Category.comp_id _))
-      _ = hS.δ (-1) 0 (by decide) ≫ e.hom := factory_boundary.symm
-  change quotientClass ≫ X.δ f₀₁ f₁₂ (-1) 0 (by decide) ≫
-    (e.inv ≫ lowerHomologyIso.hom) = (2 : ℤ) • 𝟙 A
+      _ = dS ≫ e.hom := hfactory.symm
+  have hd : dX ≫ e.inv = dS := h
+  change quotientClass ≫ dX ≫ (e.inv ≫ lowerHomologyIso.hom) = (2 : ℤ) • 𝟙 A
   calc
-    _ = quotientClass ≫ (X.δ f₀₁ f₁₂ (-1) 0 (by decide) ≫ e.inv) ≫
-        lowerHomologyIso.hom := by simp only [Category.assoc]
-    _ = quotientClass ≫ hS.δ (-1) 0 (by decide) ≫ lowerHomologyIso.hom :=
-      congrArg (fun f => quotientClass ≫ f ≫ lowerHomologyIso.hom) h
+    _ = quotientClass ≫ (dX ≫ e.inv) ≫ lowerHomologyIso.hom :=
+      congrArg (fun f : Q.homology (-1) ⟶ A => quotientClass ≫ f)
+        (Category.assoc dX e.inv lowerHomologyIso.hom).symm
+    _ = quotientClass ≫ dS ≫ lowerHomologyIso.hom :=
+      congrArg (fun f : Q.homology (-1) ⟶ J.homology 0 =>
+        quotientClass ≫ f ≫ lowerHomologyIso.hom) hd
     _ = _ := boundary_coordinate
 
 example : (quotientClass ≫ X.δ f₀₁ f₁₂ (-1) 0 (by decide) ≫ lowerDecode)
