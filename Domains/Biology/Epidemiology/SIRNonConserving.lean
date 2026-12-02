@@ -28,8 +28,9 @@ susceptible and infectious individuals rather than by a conserved total:
 While `S, I > 0`, the ratio `x = S / I` solves the linear equation `x' = -(λ - γ) x`, so
 `x(t) = C e^{-∫₀ᵗ (λ - γ)}` with `C = S(0) / I(0)`, and `I' = (λ x / (1 + x) - γ) I` is an explicit
 linear equation for `I`. A removed sub-compartment `R' = β I` is recovered from `I` by quadrature.
-With infections imported at a constant rate `ν` from outside the community, the ratio `r = I / S`
-solves `r' = (λ - γ + ν) r + ν`, and `I` is explicit up to one convolution integral against `S`.
+With infections imported at a constant rate `ν`, the ratio `r = I / S` solves the linear equation
+`r' = (λ - γ + ν) r + ν` while `S, I > 0`, which gives `S` in closed form and `I` up to one
+convolution integral against `S`.
 
 ## Main definitions
 
@@ -38,18 +39,19 @@ solves `r' = (λ - γ + ν) r + ν`, and `I` is explicit up to one convolution i
 
 ## Main results
 
-* `closed_form_solution`: for positive initial values, solutions exist and are given by the
-  explicit formulas. For constant rates with `γ > 0`, they stay positive, the removed
-  sub-compartment is a quadrature of `I`, an outbreak occurs iff `λ / γ > 1 + I(0) / S(0)`, `S`
-  and `I` have closed forms when `λ ≠ γ`, the infectives peak at
-  `T_max = (log (C (λ - γ) / γ))⁺ / (λ - γ)` when `λ > γ` and decrease from the start when
-  `λ < γ`. For continuous time-dependent rates, `I` is an explicit quadrature, and every time at
-  which `I` is largest solves the peak equation. With imported infections, `S` has a closed form
-  and `I` is explicit up to one convolution integral.
+* `closed_form_solution`: let `γ > 0`, `S(0) > 0` and `I(0) > 0`. For constant rates a solution
+  exists, and every solution stays positive, recovers a removed sub-compartment by quadrature, has
+  `I'(0) > 0` iff `λ / γ > 1 + I(0) / S(0)`, has the closed forms of `S` and `I` when `λ ≠ γ`,
+  peaks at `T_max = (log (C (λ - γ) / γ))⁺ / (λ - γ)` when `λ > γ`, and decreases from the start
+  when `λ < γ`. For continuous time-dependent rates a solution exists, and every solution has `I`
+  as an explicit quadrature; when moreover `λ ≥ 0` and `γ > 0`, every time at which `I` is
+  largest solves the peak equation. With imported infections at a constant rate `ν ≥ 0`, when
+  `λ ≠ γ`, `λ - γ + ν ≠ 0` and `I(0) (λ - γ + ν) + S(0) ν ≠ 0`, a solution exists, and every
+  solution has `S` in closed form and `I` explicit up to one convolution integral against `S`.
 
-Uniqueness is proved without a Lipschitz estimate: along any solution the linear equations above
-keep `S` and `I` equal to the explicit, positive solution on every interval `[0, T]` on which they
-are positive, and a continuation argument shows that they stay positive.
+Uniqueness, for positive initial values, needs no Lipschitz estimate: on every interval `[0, T]`
+on which a solution is positive, the linear equations above make it equal to the explicit
+solution, which is positive, and a continuation argument shows that the solution stays positive.
 
 ## References
 
