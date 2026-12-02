@@ -7,7 +7,9 @@ one, and $P_U(d) = \{p \in P(d) : p < U\}$. Let $\Delta$ be the path of the eval
 satisfies $G_p = 1$, or is at least $V$, and that at most one prime $p < U$ outside $P_U(d)$ has $G_p \not\equiv 1$ (every such prime being at least $V$). Suppose $V > 1$.
 
 **Lemma.** For every $s$ with $\operatorname{Re} s \ge 3/4$,
+
 $$|G(U, s)| \le \alpha_4 \prod_{p \in P_U(d)} (1 - p^{-1/4})^{-2} \, |G(U, 1)|, \qquad \alpha_4 = (1 + V^{-1/2})^2/(1 - V^{-1/4})^4;$$
+
 in particular, as $\operatorname{Re} s \ge 1 - \eta \ge 3/4$ on $\Delta$,
 $\sup_{s \in \Delta} |G(U, s)|/|G(U, 1)| \le \alpha_4 \prod_{p \in P_U(d)} (1 - p^{-1/4})^{-2}$ (Oesterlé's (3.5.4)).
 
