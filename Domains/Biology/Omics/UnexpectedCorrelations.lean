@@ -32,27 +32,31 @@ between genes that depend on the root.
   strictly lower triangular (`B v u = 0` for `v ≤ u`), and the root has no parents (`B o u = 0`).
 * `W u v = ∑ p ∈ increasingPaths u v, pathWeight B p` is the total path coefficient from `u` to
   `v`: the sum, over the directed paths from `u` to `v`, of the products of their edge weights
-  (`Matrix.pathWeight`, `Matrix.increasingPaths`). The page's `a_v` is `W o v`. By path tracing
-  (`Matrix.inv_one_sub_apply_eq_sum_pathWeight`), `W u v = ((1 - B)⁻¹) v u`.
+  (`Matrix.pathWeight`, `Matrix.increasingPaths`), and the source's `a_v` is `W o v`. By path
+  tracing (`Matrix.inv_one_sub_apply_eq_sum_pathWeight`), `W u v = ((1 - B)⁻¹) v u`.
 * `IsEquilibriumState B o μ e M`: on the probability space `(Ω, μ)`, the expression levels `M`
   satisfy `M v = ∑ u, B v u * M u + e v` for every `v`, where the exogenous variables `e v` are
   mutually independent and square-integrable, `e o` is the root variable (`M o = e o`, as `o` has
   no parents) and `e v`, for `v ≠ o`, is the noise `ε_v`, of mean `0`.
 * Each of the two states lives on a probability space of its own: the claim involves a state only
-  through its means and covariances. Their noise need not have the same law.
+  through its means and covariances. Their noise need not have the same law, and no result needs
+  `o` to be the only vertex without parents.
 
-## Main results
+## Main definitions and results
 
+* `IsEquilibriumState`: an equilibrium state of the network.
 * `low_noise_no_unexpected_correlations`: the expansion `M_v = a_v M_o + η_v` with its moments,
   the claim (there is `σ₀ > 0` such that noise variances below `σ₀²` in both states make every
   pair `v, w` with `a_v * a_w ≠ 0` an expected link), and the factor two of the error estimate in
   its idealized form.
 
-Its parts are also stated for one state by `IsEquilibriumState.noise_eq`,
+Its parts are also stated on their own: for one state by `IsEquilibriumState.noise_eq`,
 `IsEquilibriumState.indepFun_noise`, `IsEquilibriumState.integral_expression`,
 `IsEquilibriumState.covariance_expression`, `IsEquilibriumState.covariance_noise` and
-`IsEquilibriumState.abs_covariance_noise_le`, and for the error estimate by
-`integral_twice_unexpected_proportion`.
+`IsEquilibriumState.abs_covariance_noise_le`; for two states by
+`IsEquilibriumState.sub_integral_expression` and `IsEquilibriumState.mul_covariance_eq`; the claim
+by `exists_noise_threshold`, whose proof takes `σ₀ ^ 2 = min sP sQ / (L + 1)` for a constant `L`
+of the network; and the error estimate by `integral_twice_unexpected_proportion`.
 
 ## References
 
@@ -70,12 +74,23 @@ namespace Domains.Biology.Omics.UnexpectedCorrelations
 
 variable {n : ℕ}
 
--- An equilibrium state of the linear regulatory network with weight matrix `B` (`B v u` is the
--- weight `c_uv` of the edge `u → v`, and `0` when there is no such edge) and root `o`, on a
--- probability space `(Ω, μ)`: expression levels `M` that satisfy the structural equations
--- `M v = ∑ u, B v u * M u + e v`, driven by mutually independent, square-integrable exogenous
--- variables `e`, where `e o` is the root variable and `e v`, for `v ≠ o`, is the noise, of
--- mean `0`.
+/-- **Equilibrium state of a linear regulatory network.** Let the genes be `Fin n`, let `B` be the
+weight matrix of the network (`B v u` is the weight `c_uv` of the edge `u → v`, and `0` when there
+is no such edge) and let `o` be its root. An equilibrium state on a probability space `(Ω, μ)` is
+given by exogenous variables `e : Fin n → Ω → ℝ` and expression levels `M : Fin n → Ω → ℝ` such
+that
+
+* `M v ω = ∑ u, B v u * M u ω + e v ω` for every gene `v` and every outcome `ω` (the linear
+  structural equations);
+* the variables `e v` are mutually independent (`iIndepFun e μ`);
+* each `e v` is square-integrable (`MemLp (e v) 2 μ`);
+* `μ[e v] = 0` for every `v ≠ o`.
+
+Here `e o` is the root variable, whose law the state fixes, and `e v` for `v ≠ o` is the noise of
+gene `v`.
+
+Source: A. Yambartsev et al., *Unexpected links reflect the noise in networks*, Biology Direct 11
+(2016), 52, Eq. (1) and the equilibrium states it defines. -/
 structure IsEquilibriumState {Ω : Type*} [MeasurableSpace Ω] (B : Matrix (Fin n) (Fin n) ℝ)
     (o : Fin n) (μ : Measure Ω) (e M : Fin n → Ω → ℝ) : Prop where
   -- the structural equations, at every vertex and every outcome
@@ -416,7 +431,7 @@ Let `B` be the weight matrix of a finite directed acyclic graph on the vertices 
 a topological order: `B v u` is the weight of the edge `u → v`, and `B v u = 0` for `v ≤ u`. Let
 `o` be a root (`B o u = 0` for every `u`), and let `W u v` be the total path coefficient from `u`
 to `v`, the sum over the directed paths from `u` to `v` of the products of their edge weights, so
-that the page's `a_v` is `W o v`. In an equilibrium state (`IsEquilibriumState B o μ e M`) the
+that `a_v = W o v`. In an equilibrium state (`IsEquilibriumState B o μ e M`) the
 expression levels satisfy `M v = ∑ u, B v u * M u + e v`, where the root variable `e o = M o` and
 the noise variables `e v`, `v ≠ o`, are mutually independent and square-integrable, and the noise
 has mean `0`. For two states `P` and `Q`, write `Δ_v = μP[MP v] - μQ[MQ v]`.
@@ -442,7 +457,8 @@ has mean `0`. For two states `P` and `Q`, write `Δ_v = μP[MP v] - μQ[MQ v]`.
    spaces, and `σ₀` is chosen before them.
 4. For a finite set `L` of links with false links `F ⊆ L`, and measurable events `U ℓ` (the link
    `ℓ` is unexpected) on a probability space, such that `μ.real (U ℓ) = 0` for every true link
-   `ℓ ∈ L` and `μ.real (U ℓ) = 1 / 2` for every false link: twice the expected proportion of
+   (`ℓ ∈ L`, `ℓ ∉ F`) and `μ.real (U ℓ) = 1 / 2` for every false link: twice the expected
+   proportion of
    unexpected links, `∫ ω, 2 * (∑ ℓ ∈ L, (U ℓ).indicator 1 ω) / #L ∂μ`, is the proportion
    `#F / #L` of false links, and the expected number of false links that are not unexpected,
    `∫ ω, ∑ ℓ ∈ F, (U ℓ)ᶜ.indicator 1 ω ∂μ`, is `#F / 2`.
