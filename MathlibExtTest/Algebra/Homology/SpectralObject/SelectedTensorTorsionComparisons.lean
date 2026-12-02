@@ -301,7 +301,7 @@ private theorem six_mono : Mono six := by
   have hsmul : (6 : ℕ) • (x : ℤ) = (6 : ℕ) • (y : ℤ) :=
     (six_apply x).symm.trans (h.trans (six_apply y))
   have hx : (6 : ℤ) * (x : ℤ) = 6 * (y : ℤ) := by
-    simpa only [nsmul_eq_mul] using hsmul
+    simpa only [nsmul_eq_mul, Nat.cast_ofNat] using hsmul
   exact mul_left_cancel₀ (by norm_num : (6 : ℤ) ≠ 0) hx
 
 private theorem mapped_six_zero : U.map six = 0 := by
@@ -313,7 +313,7 @@ private theorem mapped_six_zero : U.map six = 0 := by
   have hring : (6 : ZMod 6) * (x : ZMod 6) = 0 := by
     rw [show (6 : ZMod 6) = 0 by decide, zero_mul]
   have hsmul : (6 : ℕ) • (x : ZMod 6) = 0 := by
-    simpa only [nsmul_eq_mul] using hring
+    simpa only [nsmul_eq_mul, Nat.cast_ofNat] using hring
   have hx : (6 : ℕ) • x = 0 := hsmul
   rw [hx, TensorProduct.zero_tmul]
 

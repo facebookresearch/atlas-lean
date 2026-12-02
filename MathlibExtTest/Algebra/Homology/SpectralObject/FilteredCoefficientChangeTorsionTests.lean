@@ -55,9 +55,8 @@ private abbrev Q : CochainComplex C ℤ := cokernel inclusion
 private abbrev π : K ⟶ Q := cokernel.π inclusion
 
 private instance : Mono inclusion := by
-  apply (HomologicalComplex.mono_iff_mono_f inclusion).2
-  intro n
-  exact mono_of_mono_fac (CochainComplex.mappingCone.inr_f_snd_v φ n)
+  exact HomologicalComplex.mono_of_mono_f inclusion
+    (fun n => mono_of_mono_fac (CochainComplex.mappingCone.inr_f_snd_v φ n))
 
 private abbrev O : CochainComplex C ℤ := 0
 private abbrev diagram : Fin 3 ⥤ CochainComplex C ℤ := mk₂ (0 : O ⟶ J) inclusion
@@ -68,8 +67,9 @@ private theorem diagram_mono : ∀ {i j : Fin 3} (f : i ⟶ j), Mono (diagram.ma
   intro i j f
   fin_cases i <;> fin_cases j
   · have hf : f = 𝟙 (0 : Fin 3) := Subsingleton.elim _ _
-    rw [hf, diagram.map_id]
-    infer_instance
+    have hm : diagram.map f = 𝟙 (diagram.obj (0 : Fin 3)) :=
+      (congrArg diagram.map hf).trans (diagram.map_id (0 : Fin 3))
+    exact hm.symm ▸ (inferInstance : Mono (𝟙 (diagram.obj (0 : Fin 3))))
   · have hf : f = f₀₁ := Subsingleton.elim _ _
     rw [hf]
     change Mono (0 : O ⟶ J)
@@ -81,8 +81,9 @@ private theorem diagram_mono : ∀ {i j : Fin 3} (f : i ⟶ j), Mono (diagram.ma
   · have h := leOfHom f
     norm_num at h
   · have hf : f = 𝟙 (1 : Fin 3) := Subsingleton.elim _ _
-    rw [hf, diagram.map_id]
-    infer_instance
+    have hm : diagram.map f = 𝟙 (diagram.obj (1 : Fin 3)) :=
+      (congrArg diagram.map hf).trans (diagram.map_id (1 : Fin 3))
+    exact hm.symm ▸ (inferInstance : Mono (𝟙 (diagram.obj (1 : Fin 3))))
   · have hf : f = f₁₂ := Subsingleton.elim _ _
     rw [hf]
     change Mono inclusion
@@ -92,8 +93,9 @@ private theorem diagram_mono : ∀ {i j : Fin 3} (f : i ⟶ j), Mono (diagram.ma
   · have h := leOfHom f
     norm_num at h
   · have hf : f = 𝟙 (2 : Fin 3) := Subsingleton.elim _ _
-    rw [hf, diagram.map_id]
-    infer_instance
+    have hm : diagram.map f = 𝟙 (diagram.obj (2 : Fin 3)) :=
+      (congrArg diagram.map hf).trans (diagram.map_id (2 : Fin 3))
+    exact hm.symm ▸ (inferInstance : Mono (𝟙 (diagram.obj (2 : Fin 3))))
 
 private abbrev X := ofMonicComplexDiagram diagram diagram_mono
 
@@ -113,9 +115,13 @@ private theorem ε_boundary : ε ≫ K.d (-1) 0 = lowerRepresentative ≫ inclus
   have h := CochainComplex.mappingCone.inl_v_d φ 0 (-1) 1 (by decide) (by decide)
   rw [hd, zero_comp, sub_zero] at h
   have hφ : e₀.inv ≫ φ.f 0 = ((2 : ℤ) • 𝟙 A) ≫ e₀.inv := by
-    rw [HomologicalComplex.single_map_f_self (V := C) (c := ComplexShape.up ℤ) 0
-      ((2 : ℤ) • 𝟙 A)]
-    simp only [Category.assoc, e₀.inv_hom_id, Category.id_comp]
+    have hm := HomologicalComplex.single_map_f_self (V := C) (c := ComplexShape.up ℤ) 0
+      ((2 : ℤ) • 𝟙 A)
+    change φ.f 0 = e₀.hom ≫ ((2 : ℤ) • 𝟙 A) ≫ e₀.inv at hm
+    calc
+      _ = e₀.inv ≫ (e₀.hom ≫ ((2 : ℤ) • 𝟙 A) ≫ e₀.inv) :=
+        congrArg (fun f => e₀.inv ≫ f) hm
+      _ = _ := e₀.inv_hom_id_assoc _
   calc
     _ = e₀.inv ≫
         ((CochainComplex.mappingCone.inl φ).v 0 (-1) (by decide) ≫ K.d (-1) 0) :=
@@ -180,7 +186,9 @@ example : quotientClass ≠ 0 := by
   have hv := congrArg (fun f : A ⟶ A => f (1 : R)) boundary_coordinate
   rw [h, zero_comp] at hv
   change (0 : R) = (2 : ℤ) • (1 : R) at hv
-  norm_num at hv
+  have hvalue : (2 : ℤ) • (1 : ZMod 6) = (2 : ZMod 6) := by decide
+  have h02 : (0 : ZMod 6) = 2 := hv.trans hvalue
+  exact (by decide : (0 : ZMod 6) ≠ 2) h02
 
 private abbrev triple := mk₂ f₀₁ f₁₂
 private abbrev T := intervalQuotientSequence diagram triple
@@ -195,15 +203,26 @@ private abbrev quotientSequenceMap : S ⟶ T :=
     τ₂ := pK
     τ₃ := 𝟙 Q
     comm₁₂ := by
+      have hcomp : diagram.map (f₀₁ ≫ f₁₂) = diagram.map f₀₁ ≫ inclusion :=
+        diagram.map_comp f₀₁ f₁₂
+      have w : diagram.map f₀₁ ≫ inclusion = 𝟙 O ≫ diagram.map (f₀₁ ≫ f₁₂) :=
+        hcomp.symm.trans (Category.id_comp _).symm
       change cokernel.π (diagram.map f₀₁) ≫
           cokernel.map (diagram.map f₀₁) (diagram.map (f₀₁ ≫ f₁₂))
-            (𝟙 O) inclusion _ = inclusion ≫ cokernel.π (diagram.map (f₀₁ ≫ f₁₂))
+            (𝟙 O) inclusion w = inclusion ≫ cokernel.π (diagram.map (f₀₁ ≫ f₁₂))
       exact cokernel.π_desc _ _ _
     comm₂₃ := by
+      have hcomp : diagram.map (f₀₁ ≫ f₁₂) = diagram.map f₀₁ ≫ inclusion :=
+        diagram.map_comp f₀₁ f₁₂
+      have w : diagram.map (f₀₁ ≫ f₁₂) ≫ 𝟙 K = diagram.map f₀₁ ≫ inclusion :=
+        (Category.comp_id _).trans hcomp
       change cokernel.π (diagram.map (f₀₁ ≫ f₁₂)) ≫
           cokernel.map (diagram.map (f₀₁ ≫ f₁₂)) inclusion
-            (diagram.map f₀₁) (𝟙 K) _ = π ≫ 𝟙 Q
-      rw [cokernel.map, cokernel.π_desc, Category.id_comp, Category.comp_id] }
+            (diagram.map f₀₁) (𝟙 K) w = π ≫ 𝟙 Q
+      have h := cokernel.π_desc (diagram.map (f₀₁ ≫ f₁₂))
+        ((𝟙 K) ≫ cokernel.π inclusion) (by
+          rw [Category.id_comp, hcomp, Category.assoc, cokernel.condition, comp_zero])
+      exact h.trans ((Category.id_comp π).trans (Category.comp_id π).symm) }
 
 private theorem factory_boundary :
     hS.δ (-1) 0 (by decide) ≫ HomologicalComplex.homologyMap p₀ 0 =
@@ -212,16 +231,30 @@ private theorem factory_boundary :
     quotientSequenceMap hS hT (-1) 0 (by decide)
   change hS.δ (-1) 0 (by decide) ≫ HomologicalComplex.homologyMap p₀ 0 =
     HomologicalComplex.homologyMap (𝟙 Q) (-1) ≫ X.δ f₀₁ f₁₂ (-1) 0 (by decide) at h
-  simpa only [HomologicalComplex.homologyMap_id, Category.id_comp] using h
+  rw [HomologicalComplex.homologyMap_id] at h
+  exact h.trans (Category.id_comp (X.δ f₀₁ f₁₂ (-1) 0 (by decide)))
 
 private abbrev lowerDecode : (X.H 0).obj (mk₁ f₀₁) ⟶ A :=
   (asIso (HomologicalComplex.homologyMap p₀ 0)).inv ≫ lowerHomologyIso.hom
 
 private theorem factory_coordinate :
     quotientClass ≫ X.δ f₀₁ f₁₂ (-1) 0 (by decide) ≫ lowerDecode = (2 : ℤ) • 𝟙 A := by
-  rw [← factory_boundary]
-  simp only [lowerDecode, Category.assoc, IsIso.hom_inv_id_assoc]
-  exact boundary_coordinate
+  let e : J.homology 0 ≅ (X.H 0).obj (mk₁ f₀₁) :=
+    asIso (HomologicalComplex.homologyMap p₀ 0)
+  have h : X.δ f₀₁ f₁₂ (-1) 0 (by decide) ≫ e.inv = hS.δ (-1) 0 (by decide) := by
+    apply (cancel_mono e.hom).1
+    calc
+      _ = X.δ f₀₁ f₁₂ (-1) 0 (by decide) := by
+        rw [Category.assoc, e.inv_hom_id, Category.comp_id]
+      _ = _ := factory_boundary.symm
+  change quotientClass ≫ X.δ f₀₁ f₁₂ (-1) 0 (by decide) ≫
+    (e.inv ≫ lowerHomologyIso.hom) = (2 : ℤ) • 𝟙 A
+  calc
+    _ = quotientClass ≫ (X.δ f₀₁ f₁₂ (-1) 0 (by decide) ≫ e.inv) ≫
+        lowerHomologyIso.hom := by simp only [Category.assoc]
+    _ = quotientClass ≫ hS.δ (-1) 0 (by decide) ≫ lowerHomologyIso.hom :=
+      congrArg (fun f => quotientClass ≫ f ≫ lowerHomologyIso.hom) h
+    _ = _ := boundary_coordinate
 
 example : (quotientClass ≫ X.δ f₀₁ f₁₂ (-1) 0 (by decide) ≫ lowerDecode)
     (1 : R) = (2 : R) := by
@@ -236,9 +269,11 @@ private abbrev Y := ofMonicComplexDiagram (diagram ⋙ FU)
   (fun {i j} f => mapMonicComplexDiagram_mono U diagram diagram_mono f)
 private abbrev coefficientIso := ofMonicComplexDiagramMapFunctorIso U diagram diagram_mono
 
-private abbrev upperComparison :=
+private abbrev upperComparison :
+    U.obj (Q.homology (-1)) ≅ (Y.H (-1)).obj (mk₁ f₁₂) :=
   (intervalHomologyMapFunctorIso U diagram (-1)).app (mk₁ f₁₂)
-private abbrev lowerComparison :=
+private abbrev lowerComparison :
+    U.obj ((X.H 0).obj (mk₁ f₀₁)) ≅ (Y.H 0).obj (mk₁ f₀₁) :=
   (intervalHomologyMapFunctorIso U diagram 0).app (mk₁ f₀₁)
 private abbrev mappedCycle := U.map quotientClass ≫ upperComparison.hom
 private abbrev mappedDecode := lowerComparison.inv ≫ U.map lowerDecode
@@ -246,23 +281,35 @@ private abbrev mappedBoundary : U.obj A ⟶ U.obj A :=
   mappedCycle ≫ Y.δ f₀₁ f₁₂ (-1) 0 (by decide) ≫ mappedDecode
 
 private theorem mappedBoundary_formula : mappedBoundary = U.map ((2 : ℤ) • 𝟙 A) := by
-  have h : U.map (X.δ f₀₁ f₁₂ (-1) 0 (by decide)) ≫ lowerComparison.hom =
-      upperComparison.hom ≫ Y.δ f₀₁ f₁₂ (-1) 0 (by decide) :=
+  let dX : Q.homology (-1) ⟶ (X.H 0).obj (mk₁ f₀₁) :=
+    X.δ f₀₁ f₁₂ (-1) 0 (by decide)
+  let dY : (Y.H (-1)).obj (mk₁ f₁₂) ⟶ (Y.H 0).obj (mk₁ f₀₁) :=
+    Y.δ f₀₁ f₁₂ (-1) 0 (by decide)
+  have h : U.map dX ≫ lowerComparison.hom = upperComparison.hom ≫ dY :=
     coefficientIso.hom.comm (-1) 0 (by decide) f₀₁ f₁₂
-  dsimp only [mappedBoundary, mappedCycle, mappedDecode]
+  have hc : U.map dX = upperComparison.hom ≫ dY ≫ lowerComparison.inv := by
+    have ht := congrArg
+      (fun f : U.obj (Q.homology (-1)) ⟶ (Y.H 0).obj (mk₁ f₀₁) =>
+        f ≫ lowerComparison.inv) h
+    calc
+      U.map dX = (U.map dX ≫ lowerComparison.hom) ≫ lowerComparison.inv :=
+        ((Category.assoc _ _ _).trans
+          ((congrArg (fun f => U.map dX ≫ f) lowerComparison.hom_inv_id).trans
+            (Category.comp_id _))).symm
+      _ = (upperComparison.hom ≫ dY) ≫ lowerComparison.inv := ht
+      _ = _ := Category.assoc _ _ _
+  change U.map quotientClass ≫ upperComparison.hom ≫ dY ≫
+    (lowerComparison.inv ≫ U.map lowerDecode) = _
   calc
     _ = U.map quotientClass ≫
-        ((upperComparison.hom ≫ Y.δ f₀₁ f₁₂ (-1) 0 (by decide)) ≫ lowerComparison.inv) ≫
-          U.map lowerDecode := by simp only [Category.assoc]
-    _ = U.map quotientClass ≫
-        ((U.map (X.δ f₀₁ f₁₂ (-1) 0 (by decide)) ≫ lowerComparison.hom) ≫
-          lowerComparison.inv) ≫ U.map lowerDecode :=
-      congrArg (fun q => U.map quotientClass ≫ (q ≫ lowerComparison.inv) ≫
-        U.map lowerDecode) h.symm
-    _ = U.map quotientClass ≫ U.map (X.δ f₀₁ f₁₂ (-1) 0 (by decide)) ≫
-        U.map lowerDecode := by simp only [Category.assoc, Iso.hom_inv_id_assoc]
-    _ = U.map (quotientClass ≫ X.δ f₀₁ f₁₂ (-1) 0 (by decide) ≫ lowerDecode) := by
-      rw [U.map_comp, U.map_comp]
+        (upperComparison.hom ≫ dY ≫ lowerComparison.inv) ≫ U.map lowerDecode := by
+      simp only [Category.assoc]
+    _ = U.map quotientClass ≫ U.map dX ≫ U.map lowerDecode :=
+      congrArg (fun f => U.map quotientClass ≫ f ≫ U.map lowerDecode) hc.symm
+    _ = U.map (quotientClass ≫ (dX ≫ lowerDecode)) :=
+      (congrArg (fun f => U.map quotientClass ≫ f)
+        (U.map_comp dX lowerDecode).symm).trans
+          (U.map_comp quotientClass (dX ≫ lowerDecode)).symm
     _ = _ := U.congr_map factory_coordinate
 
 example : mappedBoundary (1 : R) = (2 : R) := by
@@ -275,7 +322,9 @@ example : mappedBoundary ≠ 0 := by
   have hv := congrArg (fun f : U.obj A ⟶ U.obj A => f (1 : R)) h
   rw [mappedBoundary_formula] at hv
   change (2 : ℤ) • (1 : R) = (0 : R) at hv
-  norm_num at hv
+  have hvalue : (2 : ℤ) • (1 : ZMod 6) = (2 : ZMod 6) := by decide
+  have h20 : (2 : ZMod 6) = 0 := hvalue.symm.trans hv
+  exact (by decide : (2 : ZMod 6) ≠ 0) h20
 
 example : mappedCycle ≠ 0 := by
   intro h
@@ -283,7 +332,9 @@ example : mappedCycle ≠ 0 := by
   have h1 := congrArg (fun f : U.obj A ⟶ U.obj A => f (1 : R)) hv
   rw [mappedBoundary_formula] at h1
   change (2 : ℤ) • (1 : R) = (0 : R) at h1
-  norm_num at h1
+  have hvalue : (2 : ℤ) • (1 : ZMod 6) = (2 : ZMod 6) := by decide
+  have h20 : (2 : ZMod 6) = 0 := hvalue.symm.trans h1
+  exact (by decide : (2 : ZMod 6) ≠ 0) h20
 
 private abbrev coefficientAction (a : ℤ) : U ⟶ U :=
   (ModuleCat.smulNatTrans ℤ a).asHom
@@ -306,7 +357,14 @@ private abbrev adjustedBoundary (a : ℤ) : U.obj A ⟶ U.obj A :=
 private theorem adjustedBoundary_formula (a : ℤ) :
     adjustedBoundary a = (coefficientAction a).app A ≫ U.map ((2 : ℤ) • 𝟙 A) := by
   let γ := coefficientAction a
-  let suffix := upperComparison.hom ≫ Y.δ f₀₁ f₁₂ (-1) 0 (by decide) ≫ mappedDecode
+  let suffix : U.obj (Q.homology (-1)) ⟶ U.obj A :=
+    upperComparison.hom ≫ Y.δ f₀₁ f₁₂ (-1) 0 (by decide) ≫ mappedDecode
+  have hsuffix : U.map quotientClass ≫ suffix = mappedBoundary := by
+    change U.map quotientClass ≫
+      (upperComparison.hom ≫ Y.δ f₀₁ f₁₂ (-1) 0 (by decide) ≫ mappedDecode) =
+      (U.map quotientClass ≫ upperComparison.hom) ≫
+        Y.δ f₀₁ f₁₂ (-1) 0 (by decide) ≫ mappedDecode
+    simp only [Category.assoc]
   have hγ : U.map quotientClass ≫ γ.app (Q.homology (-1)) =
       γ.app A ≫ U.map quotientClass := γ.naturality quotientClass
   change U.map quotientClass ≫ γ.app (Q.homology (-1)) ≫ suffix =
@@ -315,31 +373,35 @@ private theorem adjustedBoundary_formula (a : ℤ) :
     _ = (U.map quotientClass ≫ γ.app (Q.homology (-1))) ≫ suffix :=
       (Category.assoc _ _ _).symm
     _ = (γ.app A ≫ U.map quotientClass) ≫ suffix := congrArg (fun q => q ≫ suffix) hγ
-    _ = γ.app A ≫ mappedBoundary := by simp only [mappedBoundary, mappedCycle, suffix,
-      Category.assoc]
+    _ = γ.app A ≫ (U.map quotientClass ≫ suffix) := Category.assoc _ _ _
+    _ = γ.app A ≫ mappedBoundary := congrArg (fun f => γ.app A ≫ f) hsuffix
     _ = _ := congrArg (fun q => γ.app A ≫ q) mappedBoundary_formula
 
 example : adjustedBoundary (-1) (1 : R) = (4 : R) := by
   rw [adjustedBoundary_formula]
-  change (2 : ℤ) • ((-1 : ℤ) • (1 : R)) = (4 : R)
-  norm_num
+  change (2 : ℤ) • ((-1 : ℤ) • (1 : ZMod 6)) = (4 : ZMod 6)
+  decide
 
 example : adjustedBoundary (-1) ≠ 0 := by
   intro h
   have hv := congrArg (fun f : U.obj A ⟶ U.obj A => f (1 : R)) h
   rw [adjustedBoundary_formula] at hv
   change (2 : ℤ) • ((-1 : ℤ) • (1 : R)) = (0 : R) at hv
-  norm_num at hv
+  have hvalue : (2 : ℤ) • ((-1 : ℤ) • (1 : ZMod 6)) = (4 : ZMod 6) := by decide
+  have h40 : (4 : ZMod 6) = 0 := hvalue.symm.trans hv
+  exact (by decide : (4 : ZMod 6) ≠ 0) h40
 
 example : adjustedBoundary 3 = 0 := by
   rw [adjustedBoundary_formula]
   ext x
   change (2 : ℤ) • ((3 : ℤ) • (x : R)) = (0 : R)
   rw [smul_smul]
-  norm_num [zsmul_eq_mul]
+  have h6 : (6 : ZMod 6) = 0 := by decide
+  change (6 : ℤ) • (x : ZMod 6) = 0
+  simpa only [zsmul_eq_mul, Int.cast_ofNat, Nat.cast_ofNat, h6, zero_mul]
 
 example : (U.map ((2 : ℤ) • 𝟙 A)) (1 : R) ≠ (U.map ((-2 : ℤ) • 𝟙 A)) (1 : R) := by
-  change (2 : ℤ) • (1 : R) ≠ (-2 : ℤ) • (1 : R)
-  norm_num
+  change (2 : ℤ) • (1 : ZMod 6) ≠ (-2 : ℤ) • (1 : ZMod 6)
+  decide
 
 end FilteredCoefficientChangeTorsionTests
