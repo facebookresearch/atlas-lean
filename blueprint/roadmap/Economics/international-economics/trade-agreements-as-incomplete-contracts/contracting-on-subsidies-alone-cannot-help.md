@@ -1,22 +1,17 @@
 # An agreement on subsidies alone cannot improve on noncooperation
 
-In the [Horn–Maggi–Staiger model](horn-maggi-staiger-model.md):
+In the [Horn–Maggi–Staiger model](horn-maggi-staiger-model.md), consider an agreement that constrains only the subsidy, fixing $s = \bar s(\sigma, \gamma, \alpha)$ for some function $\bar s$ of the state (possibly constant), while leaving the tariff $\tau$ to Home's discretion: in each state, Home chooses $\tau$ to maximize $W(\tau, \bar s)$.
 
-**Theorem.** An agreement that constrains the subsidy $s$, even in a state-contingent way, while leaving the tariff $\tau$ to Home's discretion cannot improve expected global welfare over the noncooperative equilibrium, and therefore is not an optimal agreement.
-
-Starting from noncooperative policies, a constraint on $s$ makes Home adjust $\tau$ so as to keep the terms of trade $p^*$ unchanged; Foreign welfare depends on Home's policies only through $p^*$, so it is unchanged, while the constraint can only lower Home's welfare.
-
-**Proof sketch (the source's).** Write Home's objective as a function of its import volume $m$, with the subsidy $s$ as a parameter, through the inverse import demand $p(m; s)$ defined by $d(p) - X(p + s) = m$ and Foreign's inverse export supply $p^*(m)$. The cross-partial $W_{ms}$ vanishes at the noncooperative subsidy $s = \sigma - \gamma$, so Home's optimal import volume, and hence the terms of trade $p^*$, do not respond to a small change in $s$. Foreign welfare depends on Home's policies only through $p^*$, so it is unchanged, while a constraint on $s$ cannot raise Home's welfare.
+**Theorem.** Such an agreement does not raise expected global welfare $E W^g$ above its value at the noncooperative equilibrium; consequently, an agreement of this form, which has positive contracting costs, is not an optimal agreement.
 
 ## Depends on
 
 - [Horn–Maggi–Staiger model of trade agreements with contracting costs](horn-maggi-staiger-model.md)
 
-## Proof depends on
+## Expansion
 
-- [Efficient and noncooperative policies with externalities and terms of trade](efficient-and-noncooperative-trade-policies.md)
-- [Implicit function theorem](../../../Analysis/real-functions/multivariable-calculus/implicit-function-theorem.md)
+This page becomes ready once the global step is proved (proof obligation): for an arbitrary value of the subsidy, not only near the noncooperative subsidy $s^N = \sigma - \gamma$, global welfare with Home's best-response tariff is at most its noncooperative value in every state. What is established so far is on [subsidy constraints and the terms of trade](subsidy-constraints-and-the-terms-of-trade.md): the first-order result at $s^N$, and the global result when Home's demand and supply are linear. Neither covers general demand and supply.
 
 ## Sources
 
-- H. Horn, G. Maggi and R. W. Staiger, "Trade agreements as endogenously incomplete contracts", *American Economic Review* 100(1):394–419, 2010, <https://doi.org/10.1257/aer.100.1.394>: Section I.D, Proposition 1 and the explanation after it (proof in the Appendix). (Read in the published version.)
+- H. Horn, G. Maggi and R. W. Staiger, "Trade agreements as endogenously incomplete contracts", *American Economic Review* 100(1):394–419, 2010, <https://doi.org/10.1257/aer.100.1.394>: Section I.D, Proposition 1, and the Appendix, proof of Proposition 1. (Read in the published version.)
