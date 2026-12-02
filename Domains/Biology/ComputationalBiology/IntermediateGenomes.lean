@@ -146,6 +146,29 @@ theorem reachable_right (u : V) : (breakpointGraph X Y).Reachable u (Y u) := by
 
 end Basic
 
+/-- **Non-crossing chords in the circular breakpoint graph.** The adjacencies of the genome `M`
+(an involution of the vertices), drawn as chords of the cycles of the breakpoint graph of `A`
+and `B`, do not cross: for any two different adjacencies `{x, M x}` and `{y, M y}` whose
+extremities lie on one cycle, `y` and `M y` stay connected once `x` and `M x` are deleted from
+the breakpoint graph, that is, they lie on the same side of the chord `{x, M x}`. -/
+def NoncrossingChords (A B M : V → V) : Prop :=
+  ∀ x y, M x ≠ x → M y ≠ y → y ≠ x → y ≠ M x → (breakpointGraph A B).Reachable x y →
+    (delGraph A B fun u => u = x ∨ u = M x).Reachable y (M y)
+
+/-- **Non-crossing chord diagram on a cycle of the circular breakpoint graph.** For the cycle `K`
+of the breakpoint graph of `A` and `B`, the involution `N` of the vertices pairs up the vertices
+of `K` among themselves, fixes every other vertex, and its chords do not cross
+(`NoncrossingChords`): a perfect non-crossing chord diagram on `K`. -/
+def IsChordDiagramOn (A B : V → V) (K : (breakpointGraph A B).ConnectedComponent) (N : V → V) :
+    Prop :=
+  Function.Involutive N ∧
+    (∀ u, (breakpointGraph A B).connectedComponentMk u = K →
+      N u ≠ u ∧ (breakpointGraph A B).connectedComponentMk (N u) = K) ∧
+    (∀ u, (breakpointGraph A B).connectedComponentMk u ≠ K → N u = u) ∧ NoncrossingChords A B N
+
+
+section DCJDefs
+
 variable [DecidableEq V]
 
 instance (X Y : V → V) : DecidableRel (breakpointGraph X Y).Adj := fun u v => by
@@ -175,28 +198,11 @@ theorem IsDCJIn.isDCJ {H : SimpleGraph V} {X Y : V → V} (h : IsDCJIn H X Y) : 
   obtain ⟨p, r, h1, h2, h3, h4, h5, -⟩ := h
   exact ⟨p, r, h1, h2, h3, h4, h5⟩
 
-/-- **Non-crossing chords in the circular breakpoint graph.** The adjacencies of the genome `M`
-(an involution of the vertices), drawn as chords of the cycles of the breakpoint graph of `A`
-and `B`, do not cross: for any two different adjacencies `{x, M x}` and `{y, M y}` whose
-extremities lie on one cycle, `y` and `M y` stay connected once `x` and `M x` are deleted from
-the breakpoint graph, that is, they lie on the same side of the chord `{x, M x}`. -/
-def NoncrossingChords (A B M : V → V) : Prop :=
-  ∀ x y, M x ≠ x → M y ≠ y → y ≠ x → y ≠ M x → (breakpointGraph A B).Reachable x y →
-    (delGraph A B fun u => u = x ∨ u = M x).Reachable y (M y)
-
-/-- **Non-crossing chord diagram on a cycle of the circular breakpoint graph.** For the cycle `K`
-of the breakpoint graph of `A` and `B`, the involution `N` of the vertices pairs up the vertices
-of `K` among themselves, fixes every other vertex, and its chords do not cross
-(`NoncrossingChords`): a perfect non-crossing chord diagram on `K`. -/
-def IsChordDiagramOn (A B : V → V) (K : (breakpointGraph A B).ConnectedComponent) (N : V → V) :
-    Prop :=
-  Function.Involutive N ∧
-    (∀ u, (breakpointGraph A B).connectedComponentMk u = K →
-      N u ≠ u ∧ (breakpointGraph A B).connectedComponentMk (N u) = K) ∧
-    (∀ u, (breakpointGraph A B).connectedComponentMk u ≠ K → N u = u) ∧ NoncrossingChords A B N
-
+end DCJDefs
 
 section DCJ
+
+variable [DecidableEq V]
 
 variable {X : V → V} {p r : V}
 
@@ -222,6 +228,8 @@ theorem dcj_apply_of_ne {v : V} (h1 : v ≠ p) (h2 : v ≠ r) (h3 : v ≠ X p) (
 end DCJ
 
 section DCJProps
+
+variable [DecidableEq V]
 
 variable {X : V → V} {p r : V}
 
@@ -262,14 +270,12 @@ end DCJProps
 
 /-! ### How one DCJ changes the number of cycles -/
 
-omit [DecidableEq V] in
 private theorem card_le_card_sup_edge_add_one [Finite V] (G : SimpleGraph V) (a b : V) :
     Nat.card G.ConnectedComponent ≤ Nat.card (G ⊔ edge a b).ConnectedComponent + 1 := by
   by_cases h : G.Reachable a b
   · rw [StatMech.Lattice.card_components_sup_edge_of_reachable G a b h]; omega
   · rw [← StatMech.Lattice.card_components_sup_edge_of_not_reachable G a b h]
 
-omit [DecidableEq V] in
 -- A set of vertices closed under adjacency contains everything reachable from it.
 private theorem mem_of_reachable_of_closed {G : SimpleGraph V} {S : V → Prop}
     (hS : ∀ a b, G.Adj a b → S a → S b) {u w : V} (h : G.Reachable u w) (hu : S u) : S w := by
@@ -279,6 +285,8 @@ private theorem mem_of_reachable_of_closed {G : SimpleGraph V} {S : V → Prop}
   | cons hab _ ih => exact ih (hS _ _ hab hu)
 
 section Count
+
+variable [DecidableEq V]
 
 variable [Finite V] {X Y : V → V} {p r : V}
 
@@ -611,33 +619,27 @@ noncomputable def halfLen (A B : V → V) (v : V) : ℕ := Function.minimalPerio
 
 variable {A B : V → V} {v : V}
 
-omit [DecidableEq V] in
 theorem walk_zero : walk A B v 0 = v := by simp [walk]
 
-omit [DecidableEq V] in
 theorem walk_succ_of_even {k : ℕ} (hk : k % 2 = 0) : walk A B v (k + 1) = A (walk A B v k) := by
   have h1 : (k + 1) % 2 = 1 := by omega
   have h2 : (k + 1) / 2 = k / 2 := by omega
   simp [walk, hk, h1, h2]
 
-omit [DecidableEq V] in
 theorem walk_succ_of_odd {k : ℕ} (hk : k % 2 = 1) : walk A B v (k + 1) = B (walk A B v k) := by
   have h1 : (k + 1) % 2 = 0 := by omega
   have h2 : (k + 1) / 2 = k / 2 + 1 := by omega
   simp only [walk, hk, h1, h2, Function.iterate_succ_apply', ite_true, one_ne_zero, ite_false]
   rfl
 
-omit [DecidableEq V] in
 theorem rho_injective (hA : Function.Involutive A) (hB : Function.Involutive B) :
     Function.Injective (rho A B) :=
   fun _ _ h => hA.injective (hB.injective h)
 
-omit [DecidableEq V] in
 theorem rho_A_rho (hA : Function.Involutive A) (hB : Function.Involutive B) (w : V) :
     rho A B (A (rho A B w)) = A w := by
   simp only [rho, hA (B (A w)), hB (A w)]
 
-omit [DecidableEq V] in
 theorem iterate_rho_A_iterate_rho (hA : Function.Involutive A) (hB : Function.Involutive B)
     (j : ℕ) (w : V) : (rho A B)^[j] (A ((rho A B)^[j] w)) = A w := by
   induction j generalizing w with
@@ -645,7 +647,6 @@ theorem iterate_rho_A_iterate_rho (hA : Function.Involutive A) (hB : Function.In
   | succ j ih =>
     rw [Function.iterate_succ_apply, Function.iterate_succ_apply', rho_A_rho hA hB, ih]
 
-omit [DecidableEq V] in
 -- The two halves of the walk never meet: `A w` is not of the form `ρ^k w`.
 theorem iterate_rho_ne_A (hA : Function.Involutive A) (hAf : ∀ v, A v ≠ v)
     (hB : Function.Involutive B) (hBf : ∀ v, B v ≠ v) (k : ℕ) (w : V) :
@@ -667,12 +668,10 @@ theorem iterate_rho_ne_A (hA : Function.Involutive A) (hAf : ∀ v, A v ≠ v)
     rw [hA] at h2
     exact h2
 
-omit [DecidableEq V] in
 theorem halfLen_pos [Finite V] (hA : Function.Involutive A) (hB : Function.Involutive B) :
     0 < halfLen A B v :=
   Function.minimalPeriod_pos_of_mem_periodicPts ((rho_injective hA hB).mem_periodicPts v)
 
-omit [DecidableEq V] in
 theorem walk_add_period (k : ℕ) : walk A B v (k + 2 * halfLen A B v) = walk A B v k := by
   have h1 : (k + 2 * halfLen A B v) % 2 = k % 2 := by omega
   have h2 : (k + 2 * halfLen A B v) / 2 = k / 2 + halfLen A B v := by omega
@@ -680,7 +679,6 @@ theorem walk_add_period (k : ℕ) : walk A B v (k + 2 * halfLen A B v) = walk A 
     rw [Function.iterate_add_apply, halfLen, Function.iterate_minimalPeriod]
   simp only [walk, h1, h2, h3]
 
-omit [DecidableEq V] in
 theorem walk_injOn (hA : Function.Involutive A) (hAf : ∀ v, A v ≠ v)
     (hB : Function.Involutive B) (hBf : ∀ v, B v ≠ v) {i j : ℕ} (hi : i < 2 * halfLen A B v)
     (hj : j < 2 * halfLen A B v) (h : walk A B v i = walk A B v j) : i = j := by
@@ -698,7 +696,6 @@ theorem walk_injOn (hA : Function.Involutive A) (hAf : ∀ v, A v ≠ v)
     rw [← iterate_rho_A_iterate_rho hA hB (i / 2) v, h, ← Function.iterate_add_apply]
   · have := inj hi' hj' (hA.injective h); omega
 
-omit [DecidableEq V] in
 theorem walk_partners (hA : Function.Involutive A) (hB : Function.Involutive B) (k : ℕ) :
     (A (walk A B v (k + 1)) = walk A B v k ∧ B (walk A B v (k + 1)) = walk A B v (k + 2)) ∨
       (B (walk A B v (k + 1)) = walk A B v k ∧ A (walk A B v (k + 1)) = walk A B v (k + 2)) := by
@@ -710,7 +707,6 @@ theorem walk_partners (hA : Function.Involutive A) (hB : Function.Involutive B) 
     rw [walk_succ_of_odd hk, hB, walk_succ_of_even (k := k + 1) (by omega), walk_succ_of_odd hk]
     exact ⟨rfl, rfl⟩
 
-omit [DecidableEq V] in
 theorem B_walk_zero [Finite V] (hA : Function.Involutive A) (hB : Function.Involutive B) :
     B (walk A B v 0) = walk A B v (2 * halfLen A B v - 1) := by
   have hm := halfLen_pos (v := v) hA hB
@@ -718,21 +714,18 @@ theorem B_walk_zero [Finite V] (hA : Function.Involutive A) (hB : Function.Invol
   rw [show 2 * halfLen A B v - 1 + 1 = 0 + 2 * halfLen A B v by omega, walk_add_period] at h
   rw [h, hB]
 
-omit [DecidableEq V] in
 theorem adj_walk (hAf : ∀ v, A v ≠ v) (hBf : ∀ v, B v ≠ v) (k : ℕ) :
     (breakpointGraph A B).Adj (walk A B v k) (walk A B v (k + 1)) := by
   rcases Nat.mod_two_eq_zero_or_one k with hk | hk
   · rw [walk_succ_of_even hk]; exact adj_self_left (hAf _)
   · rw [walk_succ_of_odd hk]; exact adj_self_right (hBf _)
 
-omit [DecidableEq V] in
 theorem reachable_walk (hAf : ∀ v, A v ≠ v) (hBf : ∀ v, B v ≠ v) (k : ℕ) :
     (breakpointGraph A B).Reachable v (walk A B v k) := by
   induction k with
   | zero => rw [walk_zero]
   | succ k ih => exact ih.trans (adj_walk hAf hBf k).reachable
 
-omit [DecidableEq V] in
 -- Every vertex of the cycle through `v` is on the first `2 halfLen` steps of the walk.
 theorem exists_walk_of_reachable [Finite V] (hA : Function.Involutive A)
     (hB : Function.Involutive B) {u : V} (h : (breakpointGraph A B).Reachable v u) :
@@ -757,7 +750,6 @@ theorem exists_walk_of_reachable [Finite V] (hA : Function.Involutive A)
     · exact ⟨_, Nat.mod_lt _ (by omega), (h2.trans hnext).symm⟩
     · exact ⟨k, by omega, h1.symm⟩
 
-omit [DecidableEq V] in
 -- A path along the walk avoiding the deleted vertices.
 theorem delGraph_reachable_walk (hAf : ∀ v, A v ≠ v) (hBf : ∀ v, B v ≠ v) {W : V → Prop}
     {a b : ℕ} (hab : a ≤ b)
@@ -774,7 +766,6 @@ theorem delGraph_reachable_walk (hAf : ∀ v, A v ≠ v) (hBf : ∀ v, B v ≠ v
     · exact Or.inl ⟨hW b hab (by omega), hW (b + 1) (by omega) le_rfl, h⟩
     · exact Or.inr ⟨hW (b + 1) (by omega) le_rfl, hW b hab (by omega), h⟩
 
-omit [DecidableEq V] in
 -- The open arc of the walk between steps `a` and `c` is closed in the graph with the walk's
 -- vertices at `a` and `c` deleted.
 theorem mem_arc_of_reachable (hA : Function.Involutive A) (hB : Function.Involutive B)
@@ -817,7 +808,6 @@ theorem mem_arc_of_reachable (hA : Function.Involutive A) (hB : Function.Involut
       refine ⟨k', ?_, by omega, rfl⟩
       by_contra hk; exact h1 (Or.inl (by rw [show k' = a by omega]))
 
-omit [DecidableEq V] in
 -- Deleting the two ends of an adjacency `{p, A p}` that is not one of `B` leaves the rest of its
 -- cycle connected: `B p` and `B (A p)` stay connected.
 theorem reachable_delGraph_pair [Finite V] (hA : Function.Involutive A) (hAf : ∀ v, A v ≠ v)
@@ -857,7 +847,6 @@ theorem reachable_delGraph_pair [Finite V] (hA : Function.Involutive A) (hAf : �
 
 end Walk
 
-omit [DecidableEq V] in
 -- Reachability is carried along a map sending adjacent vertices to connected ones.
 private theorem reachable_map_of {G H : SimpleGraph V} (φ : V → V)
     (hφ : ∀ a b, G.Adj a b → H.Reachable (φ a) (φ b)) {u w : V} (h : G.Reachable u w) :
@@ -867,12 +856,10 @@ private theorem reachable_map_of {G H : SimpleGraph V} (φ : V → V)
   | nil => rfl
   | cons hab _ ih => exact (hφ _ _ hab).trans ih
 
-omit [DecidableEq V] in
 theorem delGraph_false (X Y : V → V) : delGraph X Y (fun _ => False) = breakpointGraph X Y := by
   ext u v
   simp [delGraph, breakpointGraph]
 
-omit [DecidableEq V] in
 theorem delGraph_adj {X Y : V → V} (hX : Function.Involutive X) (hY : Function.Involutive Y)
     {W : V → Prop} {u v : V} :
     (delGraph X Y W).Adj u v ↔ u ≠ v ∧ ¬ W u ∧ ¬ W v ∧ (X u = v ∨ Y u = v) := by
@@ -890,6 +877,8 @@ theorem delGraph_adj {X Y : V → V} (hX : Function.Involutive X) (hY : Function
 /-! ### Contracting an adjacency shared by `A` and `M` -/
 
 section Transfer
+
+variable [DecidableEq V]
 
 variable {A B : V → V} {p : V}
 
@@ -1030,6 +1019,8 @@ theorem delGraph_dcj_reachable_iff (hA : Function.Involutive A) (hAf : ∀ v, A 
 end Transfer
 
 section Contract
+
+variable [DecidableEq V]
 
 variable {A B M : V → V} {p : V}
 
@@ -1193,7 +1184,6 @@ section Small
 
 variable {X Y : V → V}
 
-omit [DecidableEq V] in
 -- A shared adjacency `{p, X p} = {p, Y p}` is a whole cycle of `X ∪ Y`.
 theorem eq_or_eq_of_reachable_of_eq (hX : Function.Involutive X) (hY : Function.Involutive Y)
     {p u : V} (hp : X p = Y p) (h : (breakpointGraph X Y).Reachable p u) : u = p ∨ u = X p := by
@@ -1207,7 +1197,6 @@ theorem eq_or_eq_of_reachable_of_eq (hX : Function.Involutive X) (hY : Function.
   · left; rw [← h, ha, hX]
   · left; rw [← h, ha, hp, hY]
 
-omit [DecidableEq V] in
 -- In a cycle of `X ∪ Y` that is not a shared adjacency no vertex has `X v = Y v`.
 theorem ne_of_reachable_of_ne (hX : Function.Involutive X) (hY : Function.Involutive Y)
     {v w : V} (hv : X v ≠ Y v) (h : (breakpointGraph X Y).Reachable v w) : X w ≠ Y w := by
@@ -1216,7 +1205,6 @@ theorem ne_of_reachable_of_ne (hX : Function.Involutive X) (hY : Function.Involu
   · subst h1; exact hv hw
   · apply hv; rw [h1, hX, hw, hY]
 
-omit [DecidableEq V] in
 -- Cycle counting: `4 c(X, Y) ≤ |V| + |{v | X v = Y v}|`, as a cycle is a shared adjacency or
 -- has at least four vertices; and `|{v | X v = Y v}| + 2 ≤ 2 c(X, Y)` when `X ≠ Y`.
 theorem numCycles_bounds [Finite V] (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ v)
@@ -1318,7 +1306,6 @@ theorem numCycles_bounds [Finite V] (hX : Function.Involutive X) (hXf : ∀ v, X
       Finset.sum_le_sum fun c _ => by rcases hc c with h | h <;> omega
     omega
 
-omit [DecidableEq V] in
 -- A non-crossing matching of a cycle that is not a shared adjacency has a chord joining two
 -- consecutive vertices of the cycle, which is an adjacency of `A` or of `B`.
 theorem exists_short_chord [Finite V] {A B M : V → V} (hA : Function.Involutive A)
@@ -1361,7 +1348,6 @@ end Small
 
 /-! ### The cycle inequality -/
 
-omit [DecidableEq V] in
 -- For a genome `M` covering all vertices whose adjacencies lie within cycles of `A ∪ B`,
 -- `c(A, M) + c(M, B) ≤ n + c(A, B)` (with `2n = |V|`), with equality exactly when the chords
 -- of `M` do not cross (Feijão 2015, Lemmas 2 and 3). The proof contracts a chord of `M` that is
@@ -1476,7 +1462,8 @@ theorem cycle_inequality [Finite V] : ∀ (m : ℕ) (A B M : V → V), Function.
 
 section Intermediate
 
-omit [DecidableEq V] in
+variable [DecidableEq V]
+
 -- A chain from `X` through `M` to `Y` splits at `M`.
 private theorem chain_split {α : Type*} {R : α → α → Prop} {M Y : α} :
     ∀ (l : List α) (X : α), (X :: l).IsChain R → (X :: l).getLast? = some Y → M ∈ X :: l →
@@ -1500,7 +1487,6 @@ private theorem chain_split {α : Type*} {R : α → α → Prop} {M Y : α} :
       refine ⟨X' :: l₁, l₂, List.IsChain.cons_cons hc.1 h1, by simpa using h2, h3, h4, ?_⟩
       simp only [List.length_cons]; omega
 
-omit [DecidableEq V] in
 -- Two chains, from `X` to `M` and from `M` to `Y`, join into one.
 private theorem chain_join {α : Type*} {R : α → α → Prop} {M : α} (l₂ : List α)
     (hc₂ : (M :: l₂).IsChain R) :
@@ -1599,18 +1585,15 @@ section Position
 
 variable {A B : V → V} {v : V}
 
-omit [DecidableEq V] in
 open Classical in
 -- The position of `u` on the walk from `v`.
 noncomputable def pos (A B : V → V) (v u : V) : ℕ :=
   if h : ∃ k < 2 * halfLen A B v, walk A B v k = u then Nat.find h else 0
 
-omit [DecidableEq V] in
 -- A chord diagram read in positions along the walk from `v`.
 noncomputable def toPositions (A B : V → V) (v : V) (N : V → V) : ℕ → ℕ := fun i =>
   if i < 2 * halfLen A B v then pos A B v (N (walk A B v i)) else i
 
-omit [DecidableEq V] in
 open Classical in
 -- A matching of positions drawn on the cycle through `v`.
 noncomputable def ofPositions (A B : V → V) (v : V) (f : ℕ → ℕ) : V → V := fun u =>
@@ -1630,7 +1613,6 @@ theorem pos_walk [Finite V] (hA : Function.Involutive A) (hAf : ∀ v, A v ≠ v
   obtain ⟨h1, h2⟩ := pos_spec (v := v) hA hB (reachable_walk hAf hBf k)
   exact walk_injOn hA hAf hB hBf h1 hk h2
 
-omit [DecidableEq V] in
 -- The cycle through `v` has `2 halfLen A B v` vertices.
 theorem card_supp [Finite V] (hA : Function.Involutive A) (hAf : ∀ v, A v ≠ v)
     (hB : Function.Involutive B) (hBf : ∀ v, B v ≠ v) :
@@ -1646,7 +1628,6 @@ theorem card_supp [Finite V] (hA : Function.Involutive A) (hAf : ∀ v, A v ≠ 
         u.2 |> ConnectedComponent.eq.1 |>.symm)).2
       right_inv := fun k => Fin.ext (pos_walk hA hAf hB hBf k.2) }
 
-omit [DecidableEq V] in
 theorem reachable_of_same_side [Finite V] (hA : Function.Involutive A) (hAf : ∀ v, A v ≠ v)
     (hB : Function.Involutive B) (hBf : ∀ v, B v ≠ v) {a b c d : ℕ} (hac : a < c)
     (hc : c < 2 * halfLen A B v) (hb : b < 2 * halfLen A B v) (hd : d < 2 * halfLen A B v)
@@ -1825,7 +1806,6 @@ theorem isChordDiagramOn_of_isNCMatching [Finite V] (hA : Function.Involutive A)
       rw [hf.invol b hyb] at this
       exact this
 
-omit [DecidableEq V] in
 -- The non-crossing chord diagrams on the cycle through `v` are counted by `C_{halfLen}`.
 theorem card_chordDiagramOn [Finite V] (hA : Function.Involutive A) (hAf : ∀ v, A v ≠ v)
     (hB : Function.Involutive B) (hBf : ∀ v, B v ≠ v) (v : V) :
@@ -1871,6 +1851,8 @@ theorem card_chordDiagramOn [Finite V] (hA : Function.Involutive A) (hAf : ∀ v
 end Position
 
 section Optimal
+
+variable [DecidableEq V]
 
 variable {X Y : V → V}
 
@@ -1925,6 +1907,8 @@ end Optimal
 /-! ### Counting intermediate genomes -/
 
 section Counting
+
+variable [DecidableEq V]
 
 variable {A B : V → V}
 
