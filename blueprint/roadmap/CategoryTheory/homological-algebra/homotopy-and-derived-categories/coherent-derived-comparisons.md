@@ -20,17 +20,15 @@ provide their own starting points. The unbounded extension also uses
 
 ## Depends on
 
-- [The derived category of an abelian category](derived-category.md)
-- [Unbounded resolution methods](unbounded-resolution-methods.md) for the unbounded comparisons
+- [The derived category](derived-category.md)
+- [Unbounded resolution methods](unbounded-resolution-methods.md)
 
 ## Proof depends on
 
-- [Bicomplex transport](../complexes-and-homology/transporting-bicomplex-models-through-totalizati/README.md)
-- [Functors preserving homology](../complexes-and-homology/functors-preserving-homology/README.md)
+- [Homology comparison of totalized model isomorphisms](../complexes-and-homology/transporting-bicomplex-models-through-totalizati/homology-nat-iso-of-nat-iso.md)
+- [The homology-preserving functor comparison](../complexes-and-homology/functors-preserving-homology/map-homological-complex-homology-iso.md)
 
 ## Sources
 
-- Henri Cartan and Samuel Eilenberg, *Homological Algebra*, Princeton University Press, 1956,
-  [book](https://doi.org/10.1515/9781400883844), Chapters IV–V.
-- Sergei I. Gelfand and Yuri I. Manin, *Methods of Homological Algebra*, Springer, 2003,
-  [book](https://doi.org/10.1007/978-3-662-12492-5).
+- Charles A. Weibel, *An Introduction to Homological Algebra*, Cambridge University Press, 1994, [book](https://doi.org/10.1017/CBO9781139644136), “The Derived Category”.
+- Sergei I. Gelfand and Yuri I. Manin, *Methods of Homological Algebra*, second edition, Springer, 2003, [Derived Categories and Derived Functors](https://doi.org/10.1007/978-3-662-12492-5_3), [Triangulated Categories](https://doi.org/10.1007/978-3-662-12492-5_4).

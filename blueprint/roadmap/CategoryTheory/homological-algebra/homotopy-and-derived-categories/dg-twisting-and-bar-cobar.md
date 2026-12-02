@@ -126,21 +126,20 @@ with stated tensor and connectivity hypotheses.
 
 ## Depends on
 
-- [Derived categories of abelian categories](derived-category.md) for the derived comparisons
-- [Tensor product of homological complexes](../complexes-and-homology/tensor-product-chain-complexes.md)
-- [Maps of Hom complexes](../complexes-and-homology/maps-of-hom-complexes/README.md)
+- [The derived category for derived comparisons](derived-category.md)
+- [Cochain complexes](../complexes-and-homology/cochain-complex.md)
+- [Tensor product of complexes](../complexes-and-homology/tensor-product-chain-complexes.md)
+- [Maps of Hom complexes](../complexes-and-homology/maps-of-hom-complexes/map.md)
 
 ## Proof depends on
 
-- [Homotopy and derived categories](README.md)
-- [Resolutions and derived functors](../resolutions-and-derived-functors/README.md)
-- [Spectral sequences](../spectral-sequences/README.md)
-- [Derived inverse systems](../resolutions-and-derived-functors/derived-inverse-systems-and-completion.md), for the completed branch
-- [Filtered convergence](../spectral-sequences/filtered-convergence-comparisons.md), for the completed branch
+- [Homotopy equivalence](chain-homotopy-equivalence.md)
+- [Exact couples for length filtrations](../spectral-sequences/exact-couples.md)
+- [Unbounded replacement methods](unbounded-resolution-methods.md)
+- [Derived inverse systems for the completed branch](../resolutions-and-derived-functors/derived-inverse-systems-and-completion.md)
+- [Convergence comparison for the completed branch](../spectral-sequences/filtered-convergence-comparisons.md)
 
 ## Sources
 
-- Jean-Louis Loday and Bruno Vallette, *Algebraic Operads*, Springer, 2012,
-  [book](https://doi.org/10.1007/978-3-642-30362-3), Chapter 2.
-- Charles A. Weibel, *An Introduction to Homological Algebra*, Cambridge University Press, 1994,
-  [book](https://doi.org/10.1017/CBO9781139644136), Chapters 8 and 10.
+- Jean-Louis Loday and Bruno Vallette, *Algebraic Operads*, Springer, 2012, [book](https://doi.org/10.1007/978-3-642-30362-3), “Twisting Morphisms.”
+- Charles A. Weibel, *An Introduction to Homological Algebra*, Cambridge University Press, 1994, [book](https://doi.org/10.1017/CBO9781139644136), “Simplicial Methods in Homological Algebra” and “The Derived Category”.

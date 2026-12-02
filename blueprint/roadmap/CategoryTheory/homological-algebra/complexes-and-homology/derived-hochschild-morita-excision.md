@@ -105,22 +105,22 @@ homology sequence, including maps of ideals and of ambient algebras.
 
 ## Depends on
 
-- [Derived categories of abelian categories](../homotopy-and-derived-categories/derived-category.md) for the derived comparisons
+- [The derived category](../homotopy-and-derived-categories/derived-category.md)
 - [Derived balanced tensor and tensor–Hom](derived-balanced-tensor-hom.md)
-- [The canonical coefficient Hochschild bar](the-canonical-coefficient-hochschild-bar/README.md)
-- [Coefficient and algebra maps](coefficient-and-algebra-maps-of-the-actual-hochs/README.md)
+- [The coefficient Hochschild chain complex](the-canonical-coefficient-hochschild-bar/chain-complex.md)
+- [Coefficient and algebra maps of the Hochschild complex](coefficient-and-algebra-maps-of-the-actual-hochs/map.md)
 - [Mixed complexes](mixed-complexes/mixed-complex.md)
-- [DG cyclic bar models](../../../Algebra/not-yet-classified/dgcyclic-bar-models/README.md)
+- [DG cyclic bar models](../../../Algebra/not-yet-classified/dgcyclic-bar-models/cyclic-bar-model.md)
 
 ## Proof depends on
 
-- [Homotopy and derived categories](../homotopy-and-derived-categories/README.md)
-- [Resolutions and derived functors](../resolutions-and-derived-functors/README.md)
+- [Homotopy equivalence](../homotopy-and-derived-categories/chain-homotopy-equivalence.md)
+- [Cochain complexes](cochain-complex.md)
 - [Exact homology sequences](long-exact-homology-sequence.md)
 
 ## Sources
 
-- Jean-Louis Loday, *Cyclic Homology*, second edition, Springer, 1998,
-  [book](https://doi.org/10.1007/978-3-662-11389-9).
-- Charles A. Weibel, *An Introduction to Homological Algebra*, Cambridge University Press, 1994,
-  [book](https://doi.org/10.1017/CBO9781139644136), Chapters 9–10.
+- Jean-Louis Loday, *Cyclic Homology*, second edition, Springer, 1998, [Hochschild Homology](https://doi.org/10.1007/978-3-662-11389-9_1), [Cyclic Homology of Algebras](https://doi.org/10.1007/978-3-662-11389-9_2).
+- Georg Tamme, [*Excision in algebraic K-theory revisited*](https://doi.org/10.1112/S0010437X18007236), Compositio Mathematica, 2018; [author preprint](https://arxiv.org/abs/1703.03331), on Tor-unitality and localizing invariants.
+- Mariusz Wodzicki, [*Excision in cyclic homology and in rational algebraic K-theory*](https://doi.org/10.2307/1971518), Annals of Mathematics, 1989, for the nonunital bar-acyclicity branch.
+- Charles A. Weibel, *An Introduction to Homological Algebra*, Cambridge University Press, 1994, [book](https://doi.org/10.1017/CBO9781139644136), “Hochschild and Cyclic Homology”.

@@ -30,20 +30,19 @@ limit existence does not establish exactness.
 
 ## Depends on
 
-- [The derived category of an abelian category](../homotopy-and-derived-categories/derived-category.md)
-- [Unbounded resolution methods](../homotopy-and-derived-categories/unbounded-resolution-methods.md) for unbounded inverse-limit comparisons
+- [The derived category](../homotopy-and-derived-categories/derived-category.md)
+- [Unbounded inverse-limit model methods](../homotopy-and-derived-categories/unbounded-resolution-methods.md)
 
 ## Proof depends on
 
-- [Derived limits of abelian groups](../../../AlgebraicGeometry/grothendieck-topologies/first-pro-etale-cohomology/derived-limits-of-abelian-groups.md) for the countable case
-- [Milnor sequences](../../../AlgebraicGeometry/grothendieck-topologies/first-pro-etale-cohomology/milnor-sequences-for-derived-limits.md) for cohomology of countable derived limits
+- [Derived limits of abelian groups](../../../AlgebraicGeometry/grothendieck-topologies/first-pro-etale-cohomology/derived-limits-of-abelian-groups.md)
+- [Milnor sequences](../../../AlgebraicGeometry/grothendieck-topologies/first-pro-etale-cohomology/milnor-sequences-for-derived-limits.md)
 - [The first derived limit of a tower](../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/first-derived-limit-of-a-tower.md)
 - [Mittag-Leffler vanishing](../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/mittag-leffler-towers-have-vanishing-lim-one.md)
-- [Limits of diagrams](../../limits-and-colimits/limits-of-diagrams/README.md) for ordinary limits
+- [The ordinary limit universal property](../../limits-and-colimits/limits-of-diagrams/limit-of-diagram.md)
 
 ## Sources
 
-- Charles A. Weibel, *An Introduction to Homological Algebra*, Cambridge University Press, 1994,
-  [book](https://doi.org/10.1017/CBO9781139644136), Chapters 3 and 10.
-- Sergei I. Gelfand and Yuri I. Manin, *Methods of Homological Algebra*, Springer, 2003,
-  [book](https://doi.org/10.1007/978-3-662-12492-5).
+- Charles A. Weibel, *An Introduction to Homological Algebra*, Cambridge University Press, 1994, [book](https://doi.org/10.1017/CBO9781139644136), “Spectral Sequences” and “The Derived Category”.
+- Sergei I. Gelfand and Yuri I. Manin, *Methods of Homological Algebra*, second edition, Springer, 2003, [Derived Categories and Derived Functors](https://doi.org/10.1007/978-3-662-12492-5_3), [Introduction to Homotopic Algebra](https://doi.org/10.1007/978-3-662-12492-5_5).
+- The Stacks Project, [*Derived Categories*](https://stacks.math.columbia.edu/download/derived.pdf), “Cartan–Eilenberg resolutions,” “Filtered derived category and injective resolutions,” and “Ext groups.”

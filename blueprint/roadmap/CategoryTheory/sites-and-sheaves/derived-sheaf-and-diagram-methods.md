@@ -18,18 +18,19 @@ with the model-preservation, coefficient and indexing hypotheses stated explicit
 
 ## Depends on
 
-- [The derived category of an abelian category](../homological-algebra/homotopy-and-derived-categories/derived-category.md)
-- [Sites and sheaves](README.md)
-- [Unbounded resolution methods](../homological-algebra/homotopy-and-derived-categories/unbounded-resolution-methods.md) for unbounded models
+- [The derived category](../homological-algebra/homotopy-and-derived-categories/derived-category.md)
+- [Grothendieck topologies](grothendieck-topology.md)
+- [Cochain complexes](../homological-algebra/complexes-and-homology/cochain-complex.md)
+- [Unbounded resolution methods](../homological-algebra/homotopy-and-derived-categories/unbounded-resolution-methods.md)
 - [Coherent derived comparisons](../homological-algebra/homotopy-and-derived-categories/coherent-derived-comparisons.md)
 
 ## Proof depends on
 
-- [The Čech complex of a presheaf](cech-complex-of-a-presheaf.md) for the Čech branch
+- [The Čech complex of a presheaf](cech-complex-of-a-presheaf.md)
 
 ## Sources
 
-- Charles A. Weibel, *An Introduction to Homological Algebra*, Cambridge University Press, 1994,
-  [book](https://doi.org/10.1017/CBO9781139644136), Chapters 2, 5 and 10.
-- Sergei I. Gelfand and Yuri I. Manin, *Methods of Homological Algebra*, Springer, 2003,
-  [book](https://doi.org/10.1007/978-3-662-12492-5).
+- Charles A. Weibel, *An Introduction to Homological Algebra*, Cambridge University Press, 1994, [book](https://doi.org/10.1017/CBO9781139644136), “Derived Functors,” “Spectral Sequences,” “Simplicial Methods in Homological Algebra,” and “The Derived Category”.
+- Sergei I. Gelfand and Yuri I. Manin, *Methods of Homological Algebra*, second edition, Springer, 2003, [Derived Categories and Derived Functors](https://doi.org/10.1007/978-3-662-12492-5_3).
+- Nicolas Spaltenstein, [*Resolutions of unbounded complexes*](https://www.numdam.org/item/CM_1988__65_2_121_0/), Compositio Mathematica, 1988.
+- The Stacks Project, [*Cohomology on Sites*](https://stacks.math.columbia.edu/download/sites-cohomology.pdf) and [*Hypercoverings*](https://stacks.math.columbia.edu/download/hypercovering.pdf), including Čech comparison and hypercover descent.

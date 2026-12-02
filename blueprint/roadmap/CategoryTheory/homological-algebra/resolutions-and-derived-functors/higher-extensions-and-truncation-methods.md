@@ -21,17 +21,18 @@ the obstruction class characterizes the existence of a lift.
 
 ## Depends on
 
-- [The derived category of an abelian category](../homotopy-and-derived-categories/derived-category.md)
-- [Short extensions and Ext](classification-of-short-exact-extensions-by-ext/README.md)
-- [Spectral objects and spectral sequences](../spectral-sequences/README.md) for the truncation-filtration strand
+- [The derived category](../homotopy-and-derived-categories/derived-category.md)
+- [Cochain complexes](../complexes-and-homology/cochain-complex.md)
+- [The endpoint-fixing Ext-one classification](classification-of-short-exact-extensions-by-ext/classifying-equiv.md)
+- [Exact couples for truncation filtrations](../spectral-sequences/exact-couples.md)
 
 ## Proof depends on
 
-- [Projective and derived-category Ext](projective-linear-ext-and-derived-category-ext/README.md)
+- [The Hom-cochain comparison with derived Ext](projective-linear-ext-and-derived-category-ext/linear-yoneda-homology-iso-ext.md)
+- [Spectral sequence pages and indexing](../spectral-sequences/pages-and-indexing.md)
 
 ## Sources
 
-- Henri Cartan and Samuel Eilenberg, *Homological Algebra*, Princeton University Press, 1956,
-  [book](https://doi.org/10.1515/9781400883844), Chapter XIV.
-- Sergei I. Gelfand and Yuri I. Manin, *Methods of Homological Algebra*, Springer, 2003,
-  [book](https://doi.org/10.1007/978-3-662-12492-5).
+- Henri Cartan and Samuel Eilenberg, *Homological Algebra*, Princeton University Press, 1956, [book](https://doi.org/10.1515/9781400883844), “Extensions,” “Spectral Sequences,” and “Hyperhomology”.
+- Sergei I. Gelfand and Yuri I. Manin, *Methods of Homological Algebra*, second edition, Springer, 2003, [Derived Categories and Derived Functors](https://doi.org/10.1007/978-3-662-12492-5_3), [Triangulated Categories](https://doi.org/10.1007/978-3-662-12492-5_4).
+- The Stacks Project, [*Derived Categories*](https://stacks.math.columbia.edu/download/derived.pdf), “Cartan–Eilenberg resolutions,” “Filtered derived category and injective resolutions,” and “Ext groups.”

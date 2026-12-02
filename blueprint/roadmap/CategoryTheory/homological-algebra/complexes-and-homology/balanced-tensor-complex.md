@@ -9,7 +9,7 @@ $$
 $$
 
 The component tensor is the abelian-group tensor modulo the relations
-`(m r) tensor n = m tensor (r n)`. On homogeneous elements of degree p in the first input,
+$(mr)\otimes n=m\otimes(rn)$. On homogeneous elements of degree p in the first input,
 the differential is
 
 $$
@@ -23,15 +23,11 @@ ordinary tensor complex computes a derived tensor product.
 
 ## Depends on
 
-- [Modules over rings](../../../Algebra/modules/README.md)
-- [Categories of modules](../../../Algebra/categories-of-algebraic-structures/modules/README.md)
-- [Complexes and homology](README.md)
-
-## Proof depends on
-
-- [Balanced tensor functors on modules](../../../Algebra/categories-of-algebraic-structures/modules/balanced-tensor-functors-on-left-modules/README.md)
+- [Modules over a semiring](../../../Algebra/modules/module.md)
+- [Cochain complexes](cochain-complex.md)
+- [The balanced tensor functor](../../../Algebra/categories-of-algebraic-structures/modules/balanced-tensor-functors-on-left-modules/functor.md)
 
 ## Sources
 
-- Henri Cartan and Samuel Eilenberg, *Homological Algebra*, Princeton University Press,
-  1956, [book](https://doi.org/10.1515/9781400883844), Chapters IV and VI.
+- Henri Cartan and Samuel Eilenberg, *Homological Algebra*, Princeton University Press, 1956, [book](https://doi.org/10.1515/9781400883844), “Homology,” particularly graded modules and double complexes, and “Derived Functors of Tensor Product and Hom”.
+- Charles A. Weibel, *An Introduction to Homological Algebra*, Cambridge University Press, 1994, [book](https://doi.org/10.1017/CBO9781139644136), “Derived Functors,” for tensor complexes and balancing.

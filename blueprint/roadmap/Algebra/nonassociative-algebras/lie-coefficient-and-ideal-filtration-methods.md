@@ -6,7 +6,7 @@ combine the coefficient action, the Lie bracket, exterior powers, and their
 alternating signs.
 
 For a left U_R(L)-module M, cohomology uses Hom_R(ΛⁿL, M). For a right module N,
-homology uses N ⊗[R] ΛⁿL. Left-module versions of homology must specify their
+homology uses $N\otimes_R\Lambda^nL$. Left-module versions of homology must specify their
 conversion of the action and signs. Projectivity and scalar change enter through
 these actual terms, rather than through a choice of basis.
 
@@ -15,7 +15,7 @@ these actual terms, rather than through a choice of basis.
 ### Mathematical dependency scaffold
 
 1. Retain the CE differential, its augmentation, and the induced coefficient
-   maps. Construct the enveloping resolution from U_R(L) ⊗[R] ΛⁿL with its
+   maps. Construct the enveloping resolution from $U_R(L)\otimes_R\Lambda^nL$ with its
    original action and bracket terms.
 2. Use projectivity of L over R to obtain projective exterior and induced terms
    and the augmentation comparison. This is the model for enveloping-algebra
@@ -107,19 +107,18 @@ route; completed or unbounded variants require their own convergence conditions.
 
 ## Depends on
 
-- [Derived categories of abelian categories](../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/derived-category.md) for the derived comparisons
+- [The derived category](../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/derived-category.md)
 - [Tensor product of complexes](../../CategoryTheory/homological-algebra/complexes-and-homology/tensor-product-chain-complexes.md)
-- [Projective linear Ext and derived Ext](../../CategoryTheory/homological-algebra/resolutions-and-derived-functors/projective-linear-ext-and-derived-category-ext/README.md)
+- [The comparison with derived Ext](../../CategoryTheory/homological-algebra/resolutions-and-derived-functors/projective-linear-ext-and-derived-category-ext/linear-yoneda-homology-iso-ext.md)
+- [Universal enveloping algebras](universal-enveloping-algebra.md)
 
 ## Proof depends on
 
-- [Resolutions and derived functors](../../CategoryTheory/homological-algebra/resolutions-and-derived-functors/README.md)
 - [Exact homology sequences](../../CategoryTheory/homological-algebra/complexes-and-homology/long-exact-homology-sequence.md)
-- [Increasing homological spectral-sequence core](../../CategoryTheory/homological-algebra/spectral-sequences/core-e-increasing-homological-nat.md)
+- [Increasing homological spectral sequence indexing](../../CategoryTheory/homological-algebra/spectral-sequences/core-e-increasing-homological-nat.md)
 
 ## Sources
 
-- Henri Cartan and Samuel Eilenberg, *Homological Algebra*, Princeton University Press, 1956,
-  [book](https://doi.org/10.1515/9781400883844), Chapters XIII–XIV.
-- Charles A. Weibel, *An Introduction to Homological Algebra*, Cambridge University Press, 1994,
-  [book](https://doi.org/10.1017/CBO9781139644136), Chapter 7.
+- G. S. Rinehart, [*Differential forms on general commutative algebras*](https://doi.org/10.1090/S0002-9947-1963-0154906-3), Transactions of the American Mathematical Society, 1963, for projective Lie–Rinehart resolutions and their homology; the zero-anchor case gives the projective-Lie comparison.
+- Henri Cartan and Samuel Eilenberg, *Homological Algebra*, Princeton University Press, 1956, [book](https://doi.org/10.1515/9781400883844), “Lie Algebras” and “Extensions”.
+- Charles A. Weibel, *An Introduction to Homological Algebra*, Cambridge University Press, 1994, [book](https://doi.org/10.1017/CBO9781139644136), “Lie Algebra Homology and Cohomology”.

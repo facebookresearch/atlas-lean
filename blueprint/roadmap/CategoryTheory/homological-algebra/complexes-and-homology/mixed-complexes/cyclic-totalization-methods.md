@@ -100,22 +100,20 @@ and the completed comparison should retain their respective hypotheses.
 
 ## Depends on
 
-- [Derived categories of abelian categories](../../homotopy-and-derived-categories/derived-category.md) for the derived comparisons
+- [The derived category](../../homotopy-and-derived-categories/derived-category.md)
 - [Mixed complexes](mixed-complex.md)
-- [Connes bicomplexes and SBI data](../connes-bicomplexes-and-sbi-data-for-mixed-comple/README.md)
-- [Canonical SBI morphisms](../canonical-sbi-morphisms-of-the-actual-connes-con/README.md)
+- [Connes bicomplex and SBI data](../connes-bicomplexes-and-sbi-data-for-mixed-comple/connes-double-data.md)
+- [The canonical SBI diagram functor](../canonical-sbi-morphisms-of-the-actual-connes-con/connes-sbidiagram-functor.md)
 
 ## Proof depends on
 
 - [Exact homology sequences](../long-exact-homology-sequence.md)
-- [Functorial cyclic comparison](../functorial-comparison-for-cyclic-homology-of-mix/README.md)
-- [Spectral sequences](../../spectral-sequences/README.md)
-- [Derived inverse systems](../../resolutions-and-derived-functors/derived-inverse-systems-and-completion.md), for the completed branch
-- [Filtered convergence](../../spectral-sequences/filtered-convergence-comparisons.md), for the completed branch
+- [Functorial cyclic comparison](../functorial-comparison-for-cyclic-homology-of-mix/is-iso-hc-map-of-is-iso-homology-map.md)
+- [Exact couples](../../spectral-sequences/exact-couples.md)
+- [Derived inverse systems for the completed branch](../../resolutions-and-derived-functors/derived-inverse-systems-and-completion.md)
+- [Convergence comparison for the completed branch](../../spectral-sequences/filtered-convergence-comparisons.md)
 
 ## Sources
 
-- Jean-Louis Loday, *Cyclic Homology*, second edition, Springer, 1998,
-  [book](https://doi.org/10.1007/978-3-662-11389-9).
-- Charles A. Weibel, *An Introduction to Homological Algebra*, Cambridge University Press, 1994,
-  [book](https://doi.org/10.1017/CBO9781139644136), Chapter 9.
+- Jean-Louis Loday, *Cyclic Homology*, second edition, Springer, 1998, [Cyclic Homology of Algebras](https://doi.org/10.1007/978-3-662-11389-9_2), [Variations on Cyclic Homology](https://doi.org/10.1007/978-3-662-11389-9_5).
+- Charles A. Weibel, *An Introduction to Homological Algebra*, Cambridge University Press, 1994, [book](https://doi.org/10.1017/CBO9781139644136), “Hochschild and Cyclic Homology”.

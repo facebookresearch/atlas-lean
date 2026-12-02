@@ -25,4 +25,4 @@ Spectral objects and spectral sequences, their pages and convergence, and the sp
 - [Uniform steps of the partial-total filtration](uniform-steps-of-the-partial-total-filtration/README.md)
 - [Spectral-sequence core for an increasing homological filtration](core-e-increasing-homological-nat.md)
 
-- [Filtered convergence comparisons](filtered-convergence-comparisons.md)
+- [Complete and unbounded convergence comparisons](filtered-convergence-comparisons.md)

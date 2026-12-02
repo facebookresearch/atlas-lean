@@ -83,20 +83,19 @@ smoothness, flatness, and rational conditions of each form of the result.
 
 ## Depends on
 
-- [Derived categories of abelian categories](../homotopy-and-derived-categories/derived-category.md) for the derived comparisons
-- [The coefficient Hochschild bar](the-canonical-coefficient-hochschild-bar/README.md)
-- [Mixed complexes and cyclic totalizations](mixed-complexes/cyclic-totalization-methods.md)
-- [Cotangent complexes and deformation obstructions](../../../RingTheory/algebras-and-differentials/cotangent-and-deformation-methods.md)
+- [The derived category](../homotopy-and-derived-categories/derived-category.md)
+- [The coefficient Hochschild chain complex](the-canonical-coefficient-hochschild-bar/chain-complex.md)
+- [Mixed and cyclic totalization methods](mixed-complexes/cyclic-totalization-methods.md)
+- [Cotangent and deformation methods](../../../RingTheory/algebras-and-differentials/differentials-and-infinitesimal-lifting/cotangent-and-deformation-methods.md)
 
 ## Proof depends on
 
 - [Tensor product of complexes](tensor-product-chain-complexes.md)
-- [Polynomial cyclic Hodge models](../../../Algebra/not-yet-classified/dgcyclic-hodge-models/README.md)
-- [Exterior presentations of the de Rham differential](../../../RingTheory/algebras-and-differentials/exterior-presentations-of-the-de-rham-differenti/README.md)
+- [Polynomial cyclic Hodge filtration](../../../Algebra/not-yet-classified/dgcyclic-hodge-models/hodge-filtration-model.md)
+- [The exterior presentation of differential forms](../../../RingTheory/algebras-and-differentials/exterior-presentations-of-the-de-rham-differenti/exterior-presentation.md)
 
 ## Sources
 
-- Jean-Louis Loday, *Cyclic Homology*, second edition, Springer, 1998,
-  [book](https://doi.org/10.1007/978-3-662-11389-9).
-- Charles A. Weibel, *An Introduction to Homological Algebra*, Cambridge University Press, 1994,
-  [book](https://doi.org/10.1017/CBO9781139644136), Chapter 9.
+- Jean-Louis Loday, *Cyclic Homology*, second edition, Springer, 1998, [Smooth Algebras and Other Examples](https://doi.org/10.1007/978-3-662-11389-9_3), [Operations on Hochschild and Cyclic Homology](https://doi.org/10.1007/978-3-662-11389-9_4).
+- Daniel Quillen, [*On the (co-)homology of commutative rings*](https://doi.org/10.1090/pspum/017/0257068), Proceedings of Symposia in Pure Mathematics, 1970.
+- Charles A. Weibel, *An Introduction to Homological Algebra*, Cambridge University Press, 1994, [book](https://doi.org/10.1017/CBO9781139644136), “Hochschild and Cyclic Homology”.

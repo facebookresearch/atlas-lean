@@ -78,3 +78,5 @@ Chain and cochain complexes indexed by complex shapes, short complexes, homology
 
 - [Derived Hochschild homology, Morita invariance, and excision](derived-hochschild-morita-excision.md)
 - [Shuffle operations, Hodge pieces, and Harrison comparison](shuffle-hodge-harrison-methods.md)
+
+- [Cochain complexes](cochain-complex.md)

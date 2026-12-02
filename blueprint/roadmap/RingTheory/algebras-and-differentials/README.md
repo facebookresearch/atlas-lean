@@ -26,5 +26,3 @@ Algebras over commutative rings: étale algebras and the trace form, norm and tr
 - [Kahler differentials and infinitesimal lifting](differentials-and-infinitesimal-lifting/README.md)
 - [Étale, unramified and quasi-finite algebras](etale-unramified-and-quasi-finite-algebras/README.md)
 - [Smooth and formally smooth algebras](smooth-and-formally-smooth-algebras/README.md)
-
-- [Cotangent complexes and deformation obstructions](cotangent-and-deformation-methods.md)
