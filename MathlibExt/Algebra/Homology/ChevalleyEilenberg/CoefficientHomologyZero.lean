@@ -186,7 +186,10 @@ section NativeHomology
 
 variable {R : Type u} [Ring R]
 
-private def coefficientHomologyZeroRangeEquiv (K : ChainComplex (ModuleCat.{z} R) ℕ) :
+/-- For a ring R and an ℕ-indexed chain complex K of R-modules, degree-zero homology is
+R-linearly equivalent to K₀ modulo the incoming differential's range. This is the native
+homology-to-opcycles isomorphism followed by the module opcycles quotient isomorphism. -/
+def coefficientHomologyZeroRangeEquiv (K : ChainComplex (ModuleCat.{z} R) ℕ) :
     K.homology 0 ≃ₗ[R] K.X 0 ⧸ (K.sc 0).f.hom.range :=
   let e : K.homology 0 ≅ (K.sc 0).opcycles := K.isoHomologyι₀
   (e ≪≫ (K.sc 0).moduleCatOpcyclesIso).toLinearEquiv
@@ -255,6 +258,8 @@ theorem coefficientHomologyZeroLinearEquiv_class (m : M) :
         (coefficientZeroEquiv R L M
           (exteriorPower.ιMulti R 0 (Fin.elim0 : Fin 0 → L) ⊗ₜ[R] m)) = _
     rw [coefficientZeroEquiv_ι_tmul]
+  change Q (coefficientHomologyZeroRangeEquiv K
+    (K.isoHomologyι₀.inv (K.pOpcycles 0 a))) = _
   exact h.trans hQ
 
 /-- Let R be a commutative ring, L an R-Lie algebra and M a left Lie module over L. Write K_M =
