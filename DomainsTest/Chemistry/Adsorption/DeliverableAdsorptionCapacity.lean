@@ -61,7 +61,8 @@ private theorem nine_to_one_langmuir_test {qₘ b : ℝ} (hm : 0 < qₘ) (hb : 0
   norm_num at h
   rw [hval] at h
   refine ⟨?_, h⟩
-  norm_num [langmuirDeliverableCapacity]
+  norm_num [langmuirDeliverableCapacity, LangmuirIsotherm.langmuirLoading,
+    LangmuirIsotherm.langmuirCoverage]
   ring
 
 end Domains.Chemistry.Adsorption.DeliverableAdsorptionCapacity
