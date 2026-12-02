@@ -22,14 +22,15 @@ logo built from them (Schuster-Böckler, Schultz and Rahmann 2004).
 
 A walk through a profile HMM (`ProfileHMM.lean`) from the begin state to the end state is given by
 the types of the states it visits: a match or delete state is at the next node, an insert state at
-the current one. Its probability `walkProb` is the product of its transition probabilities;
-emissions do not enter. `IsStochastic` says that the transition weights are the probabilities of
-a profile HMM with insert states at nodes `1, …, L - 1`, whether Plan 7 (`IsPlan7`) or the
-SAM-type architecture, which also allows `D i → I i` and `I i → D (i + 1)`, and that each insert
-state's self-loop has probability less than `1`. The walk probabilities then sum to `1`, so they
-are the law of a random walk. The hitting probability `hit s i` of the state of type `s` at node
-`i` is the probability that a random walk visits it; the contribution of a match or insert state is
-the number of its visits (each emits one letter), and `contrib s i` is its expectation.
+the current one. Its weight `walkProb` is the product of its transition weights; emissions do
+not enter. `IsStochastic` says that the transition weights are the probabilities of a profile HMM
+with insert states at nodes `1, …, L - 1`, whether Plan 7 (`IsPlan7`) or the SAM-type
+architecture, which also allows `D i → I i` and `I i → D (i + 1)`, and that each insert state's
+self-loop has probability less than `1`. The walk weights are then nonnegative and sum to `1`, so
+they are the law of a random walk. The hitting probability `hit s i` of the state of type `s` at
+node `i` is then the probability that a random walk visits it; the contribution of a match or
+insert state is the number of its visits (each emits one letter), and `contrib s i` is its
+expectation.
 
 ## Main results
 
@@ -45,11 +46,11 @@ the number of its visits (each emits one letter), and `contrib s i` is its expec
 
 ## Proof outline
 
-The proofs map the weights to `ℝ≥0∞` (`toENNReal`). Splitting a walk after each of its prefixes,
-the expected number of visits to a state is the total weight `fwd` of the prefixes that end there
-times the probability of going on from the state to the end state (`tsum_count_mul`), which is `1`
-(`tsum_walkFrom_eq_one`: backward induction over the nodes, with a geometric series at each insert
-state). The prefix weights satisfy forward recursions (`fwd_succ`, `fwd_I`).
+The proofs map the weights to `ℝ≥0∞`. Splitting a walk after each of its prefixes, the expected
+number of visits to a state is the total weight of the prefixes that end there times the
+probability of going on from the state to the end state, which is `1` by backward induction over
+the nodes, with a geometric series at each insert state. The prefix weights satisfy forward
+recursions.
 
 ## Cost model
 
@@ -94,24 +95,24 @@ def walkFrom : ProfileState × ℕ → List ProfileState → R
   | q, t :: w => h.trans q.2 q.1 t * walkFrom (next q t) w
 
 -- The weight of the moves `u` from `q`, without the exit.
-def prefixFrom : ProfileState × ℕ → List ProfileState → R
+private def prefixFrom : ProfileState × ℕ → List ProfileState → R
   | _, [] => 1
   | q, t :: w => h.trans q.2 q.1 t * prefixFrom (next q t) w
 
-theorem walkFrom_append (q : ProfileState × ℕ) (u v : List ProfileState) :
+private theorem walkFrom_append (q : ProfileState × ℕ) (u v : List ProfileState) :
     h.walkFrom q (u ++ v) = h.prefixFrom q u * h.walkFrom (u.foldl next q) v := by
   induction u generalizing q with
   | nil => simp [prefixFrom]
   | cons t u ih => simp [walkFrom, prefixFrom, ih, mul_assoc]
 
-theorem prefixFrom_append (q : ProfileState × ℕ) (u v : List ProfileState) :
+private theorem prefixFrom_append (q : ProfileState × ℕ) (u v : List ProfileState) :
     h.prefixFrom q (u ++ v) = h.prefixFrom q u * h.prefixFrom (u.foldl next q) v := by
   induction u generalizing q with
   | nil => simp [prefixFrom]
   | cons t u ih => simp [prefixFrom, ih, mul_assoc]
 
-theorem walkFrom_eq_zero_of_lt {q : ProfileState × ℕ} (hq : L < q.2) (w : List ProfileState) :
-    h.walkFrom q w = 0 := by
+private theorem walkFrom_eq_zero_of_lt {q : ProfileState × ℕ} (hq : L < q.2)
+    (w : List ProfileState) : h.walkFrom q w = 0 := by
   induction w generalizing q with
   | nil => simp [walkFrom, hq.ne']
   | cons t w ih =>
@@ -120,13 +121,13 @@ theorem walkFrom_eq_zero_of_lt {q : ProfileState × ℕ} (hq : L < q.2) (w : Lis
 
 end Semiring
 
-theorem visitsFrom_append (q : ProfileState × ℕ) (u v : List ProfileState) :
+private theorem visitsFrom_append (q : ProfileState × ℕ) (u v : List ProfileState) :
     visitsFrom q (u ++ v) = visitsFrom q u ++ visitsFrom (u.foldl next q) v := by
   induction u generalizing q with
   | nil => simp [visitsFrom]
   | cons t u ih => simp [visitsFrom, ih]
 
-theorem le_of_mem_visitsFrom {q r : ProfileState × ℕ} {w : List ProfileState}
+private theorem le_of_mem_visitsFrom {q r : ProfileState × ℕ} {w : List ProfileState}
     (hr : r ∈ visitsFrom q w) : q.2 ≤ r.2 := by
   induction w generalizing q with
   | nil => simp [visitsFrom] at hr
@@ -137,7 +138,7 @@ theorem le_of_mem_visitsFrom {q r : ProfileState × ℕ} {w : List ProfileState}
     · exact this
     · exact this.trans (ih hr)
 
-theorem lt_of_mem_visitsFrom {q r : ProfileState × ℕ} {w : List ProfileState}
+private theorem lt_of_mem_visitsFrom {q r : ProfileState × ℕ} {w : List ProfileState}
     (hr : r ∈ visitsFrom q w) (hI : r.1 ≠ .I) : q.2 < r.2 := by
   induction w generalizing q with
   | nil => simp [visitsFrom] at hr
@@ -155,7 +156,7 @@ section Tsum
 
 variable {β : Type*}
 
-theorem tsum_list_eq (f : List β → ℝ≥0∞) :
+private theorem tsum_list_eq (f : List β → ℝ≥0∞) :
     ∑' w, f w = f [] + ∑' p : β × List β, f (p.1 :: p.2) := by
   rw [tsum_eq_add_tsum_ite []]
   congr 1
@@ -168,7 +169,7 @@ theorem tsum_list_eq (f : List β → ℝ≥0∞) :
     | nil => simp at hw
     | cons a l => exact ⟨(a, l), rfl⟩
 
-theorem tsum_take_drop (f : List β → List β → ℝ≥0∞) :
+private theorem tsum_take_drop (f : List β → List β → ℝ≥0∞) :
     ∑' w : List β, ∑ j ∈ Finset.range (w.length + 1), f (w.take j) (w.drop j) =
       ∑' u, ∑' v, f u v := by
   rw [← tsum_prod]
@@ -199,7 +200,7 @@ theorem tsum_take_drop (f : List β → List β → ℝ≥0∞) :
     simp only [Finset.mem_range, not_lt] at hj
     simp [F, show ¬ j ≤ w.length by omega]
 
-theorem exists_replicate_append (c : β) (w : List β) :
+private theorem exists_replicate_append (c : β) (w : List β) :
     ∃ n v, v.head? ≠ some c ∧ w = List.replicate n c ++ v := by
   induction w with
   | nil => exact ⟨0, [], by simp, rfl⟩
@@ -209,7 +210,7 @@ theorem exists_replicate_append (c : β) (w : List β) :
       exact ⟨n + 1, v, hv, by simp [ha, List.replicate_succ]⟩
     · exact ⟨0, a :: w, by simpa using ha, rfl⟩
 
-theorem replicate_append_inj {c : β} {n n' : ℕ} {v v' : List β} (hv : v.head? ≠ some c)
+private theorem replicate_append_inj {c : β} {n n' : ℕ} {v v' : List β} (hv : v.head? ≠ some c)
     (hv' : v'.head? ≠ some c) (h : List.replicate n c ++ v = List.replicate n' c ++ v') :
     n = n' ∧ v = v' := by
   induction n generalizing n' with
@@ -225,7 +226,7 @@ theorem replicate_append_inj {c : β} {n n' : ℕ} {v v' : List β} (hv : v.head
       have := ih h
       exact ⟨by omega, this.2⟩
 
-theorem tsum_replicate_append [DecidableEq β] (c : β) (f : List β → ℝ≥0∞) :
+private theorem tsum_replicate_append [DecidableEq β] (c : β) (f : List β → ℝ≥0∞) :
     ∑' w, f w = ∑' n : ℕ, ∑' v : List β,
       (if v.head? = some c then 0 else f (List.replicate n c ++ v)) := by
   set s : Set (ℕ × List β) := {p | p.2.head? ≠ some c} with hs
@@ -249,11 +250,11 @@ theorem tsum_replicate_append [DecidableEq β] (c : β) (f : List β → ℝ≥0
 
 end Tsum
 
-theorem tsum_profileState (f : ProfileState → ℝ≥0∞) : ∑' t, f t = f .M + f .I + f .D := by
+private theorem tsum_profileState (f : ProfileState → ℝ≥0∞) : ∑' t, f t = f .M + f .I + f .D := by
   rw [tsum_eq_sum (s := {.M, .I, .D}) (fun t ht => by cases t <;> simp at ht)]
   simp [add_assoc]
 
-theorem tsum_list_profileState (f : List ProfileState → ℝ≥0∞) :
+private theorem tsum_list_profileState (f : List ProfileState → ℝ≥0∞) :
     ∑' w, f w = f [] + (∑' w, f (.M :: w) + ∑' w, f (.I :: w) + ∑' w, f (.D :: w)) := by
   rw [tsum_list_eq, tsum_prod (f := fun a b => f (a :: b)), tsum_profileState]
 
@@ -266,16 +267,18 @@ variable (h : ProfileHMM L α ℝ)
 /-- **Probability of a walk through a profile HMM.** A walk from the begin state to the end state
 is given by the list `w` of the types of the states it visits after the begin state: a state of
 type `M` or `D` is at the node after the current one, a state of type `I` at the current node. Its
-probability is the product of the transition weights `trans k s t` along the walk and of the
-weight `stop s` of the exit from its last state, of type `s`, to the end state when that state is
-at node `L`, and `0` otherwise. Emission weights do not enter.
+weight is the product of the transition weights `trans k s t` along the walk and of the weight
+`stop s` of the exit from its last state, of type `s`, to the end state when that state is at
+node `L`, and `0` otherwise. Emission weights do not enter.
 
 Source: Schuster-Böckler, Schultz and Rahmann (2004), Background: a path through the main
 model from the begin state to the end state follows the transition probabilities. -/
 def walkProb (w : List ProfileState) : ℝ := h.walkFrom (.M, 0) w
 
-/-- **Hitting probability of a profile HMM state.** The total probability `walkProb` of the walks
-that visit the state of type `s` at node `i` between the begin state and the end state.
+/-- **Hitting probability of a profile HMM state.** The sum `∑'` of the weights `walkProb` of the
+walks that visit the state of type `s` at node `i` after the begin state. The begin state is not
+counted as a visit, so the value for the begin state `(M, 0)` is `0`; and, as `∑'` is, the sum is
+`0` when the family of weights is not summable.
 
 Source: Schuster-Böckler, Schultz and Rahmann (2004), Definition 1. -/
 noncomputable def hit (s : ProfileState) (i : ℕ) : ℝ :=
@@ -288,16 +291,17 @@ def letters (s : ProfileState) (i : ℕ) (w : List ProfileState) : ℕ :=
 
 /-- **Expected contribution of a profile HMM state.** Each visit to a match or insert state emits
 one letter, and a delete state emits none. The contribution of the state of type `s` at node `i` to
-a walk is the number of letters it emits along the walk, and `contrib s i` is the sum over walks
-of the contribution times the probability `walkProb` of the walk.
+a walk is the number of letters it emits along the walk, and `contrib s i` is the sum `∑'` over
+walks of the contribution times the weight `walkProb` of the walk, which is `0` when that family
+is not summable.
 
 Source: Schuster-Böckler, Schultz and Rahmann (2004), Definition 2. -/
 noncomputable def contrib (s : ProfileState) (i : ℕ) : ℝ :=
   ∑' w, (letters s i w : ℝ) * h.walkProb w
 
-/-- **Expected length of the sequence a profile HMM emits.** The sum over walks of the number of
-match and insert states that the walk visits, each visit emitting one letter, times the
-probability `walkProb` of the walk.
+/-- **Expected length of the sequence a profile HMM emits.** The sum `∑'` over walks of the number
+of visits the walk makes to match and insert states (each visit emits one letter) times the
+weight `walkProb` of the walk, which is `0` when that family is not summable.
 
 Source: Schuster-Böckler, Schultz and Rahmann (2004), Proposition 3 (the expected number of
 emitted letters). -/
@@ -313,9 +317,9 @@ weight `stop = 1`; and the self-loop of each insert state has weight less than `
 (`IsPlan7`) forbids `D → I` and `I → D` transitions besides; the SAM-type architecture allows them.
 
 Source: Schuster-Böckler, Schultz and Rahmann (2004), Background: transition probabilities
-with `A s t ≥ 0` and `∑ t, A s t = 1`, insert states at positions `1, …, L - 1`, and the Plan 7
-and SAM topologies. The bound on self-loops is an assumption: the source's Proposition 2 divides
-by `1 - A(I i, I i)`. -/
+with `A s t ≥ 0` and `∑ t, A s t = 1`, and the Plan 7 and SAM topologies; Results, HMM Logo
+concepts: insert states at positions `1, …, L - 1`. The bound on self-loops is an assumption: the
+source's Proposition 2 divides by `1 - A(I i, I i)`. -/
 structure IsStochastic : Prop where
   /-- No transition enters an insert state at node `0`. -/
   no_I₀ : ∀ s, h.trans 0 s .I = 0
@@ -335,7 +339,7 @@ structure IsStochastic : Prop where
   self_lt_one : ∀ k, 0 < k → k < L → h.trans k .I .I < 1
 
 -- The transition weights in `ℝ≥0∞`.
-noncomputable def toENNReal : ProfileHMM L α ℝ≥0∞ where
+private noncomputable def toENNReal : ProfileHMM L α ℝ≥0∞ where
   trans k s t := ENNReal.ofReal (h.trans k s t)
   stop s := ENNReal.ofReal (h.stop s)
   emitM _ _ := 0
@@ -345,10 +349,10 @@ end Real
 
 -- The states of the model: the begin state `(M, 0)`, the match and delete states at nodes
 -- `1, …, L` and the insert states at nodes `1, …, L - 1`.
-def IsState (L : ℕ) (q : ProfileState × ℕ) : Prop :=
+private def IsState (L : ℕ) (q : ProfileState × ℕ) : Prop :=
   q.2 ≤ L ∧ (q.2 = 0 → q.1 = .M) ∧ (q.1 = .I → 0 < q.2 ∧ q.2 < L)
 
-theorem isState_next_or {h : ProfileHMM L α ℝ} (hs : h.IsStochastic) {q : ProfileState × ℕ}
+private theorem isState_next_or {h : ProfileHMM L α ℝ} (hs : h.IsStochastic) {q : ProfileState × ℕ}
     (hq : IsState L q) (t : ProfileState) :
     IsState L (next q t) ∨ h.trans q.2 q.1 t = 0 ∨ L < (next q t).2 := by
   by_cases hn : IsState L (next q t)
@@ -369,8 +373,8 @@ theorem isState_next_or {h : ProfileHMM L α ℝ} (hs : h.IsStochastic) {q : Pro
     by_contra hle
     exact hn ⟨by simp only at hle ⊢; omega, fun h0 => absurd h0 (by simp), fun h => absurd h ht⟩
 
-theorem walkFrom_toENNReal {h : ProfileHMM L α ℝ} (hs : h.IsStochastic) {q : ProfileState × ℕ}
-    (hq : IsState L q) (w : List ProfileState) :
+private theorem walkFrom_toENNReal {h : ProfileHMM L α ℝ} (hs : h.IsStochastic)
+    {q : ProfileState × ℕ} (hq : IsState L q) (w : List ProfileState) :
     0 ≤ h.walkFrom q w ∧ ENNReal.ofReal (h.walkFrom q w) = h.toENNReal.walkFrom q w := by
   induction w generalizing q with
   | nil =>
@@ -397,7 +401,7 @@ theorem walkFrom_toENNReal {h : ProfileHMM L α ℝ} (hs : h.IsStochastic) {q : 
 
 /-! ### Exit probabilities -/
 
-theorem tsum_walkFrom (g : ProfileHMM L α ℝ≥0∞) (q : ProfileState × ℕ) :
+private theorem tsum_walkFrom (g : ProfileHMM L α ℝ≥0∞) (q : ProfileState × ℕ) :
     ∑' w, g.walkFrom q w = g.walkFrom q [] +
       (g.trans q.2 q.1 .M * ∑' w, g.walkFrom (next q .M) w +
         g.trans q.2 q.1 .I * ∑' w, g.walkFrom (next q .I) w +
@@ -405,13 +409,13 @@ theorem tsum_walkFrom (g : ProfileHMM L α ℝ≥0∞) (q : ProfileState × ℕ)
   rw [tsum_list_profileState]
   simp only [walkFrom, ENNReal.tsum_mul_left]
 
-theorem foldl_next_replicate_I (k n : ℕ) :
+private theorem foldl_next_replicate_I (k n : ℕ) :
     (List.replicate n ProfileState.I).foldl next (.I, k) = (.I, k) := by
   induction n with
   | zero => rfl
   | succ n ih => simpa [List.replicate_succ, next] using ih
 
-theorem prefixFrom_replicate_I [Semiring R] (h : ProfileHMM L α R) (k n : ℕ) :
+private theorem prefixFrom_replicate_I [Semiring R] (h : ProfileHMM L α R) (k n : ℕ) :
     h.prefixFrom (.I, k) (List.replicate n .I) = h.trans k .I .I ^ n := by
   induction n with
   | zero => simp [prefixFrom]
@@ -419,14 +423,14 @@ theorem prefixFrom_replicate_I [Semiring R] (h : ProfileHMM L α R) (k n : ℕ) 
     rw [List.replicate_succ, prefixFrom, show next (.I, k) .I = (.I, k) by simp [next], ih,
       pow_succ']
 
-theorem tsum_walkFrom_I_exit (g : ProfileHMM L α ℝ≥0∞) {k : ℕ} (hk : k ≠ L) :
+private theorem tsum_walkFrom_I_exit (g : ProfileHMM L α ℝ≥0∞) {k : ℕ} (hk : k ≠ L) :
     ∑' v, (if v.head? = some .I then 0 else g.walkFrom (.I, k) v) =
       g.trans k .I .M * ∑' w, g.walkFrom (.M, k + 1) w +
         g.trans k .I .D * ∑' w, g.walkFrom (.D, k + 1) w := by
   rw [tsum_list_profileState]
   simp [walkFrom, hk, next, ENNReal.tsum_mul_left]
 
-theorem tsum_walkFrom_I (g : ProfileHMM L α ℝ≥0∞) {k : ℕ} (hk : k ≠ L) :
+private theorem tsum_walkFrom_I (g : ProfileHMM L α ℝ≥0∞) {k : ℕ} (hk : k ≠ L) :
     ∑' w, g.walkFrom (.I, k) w = (1 - g.trans k .I .I)⁻¹ *
       (g.trans k .I .M * ∑' w, g.walkFrom (.M, k + 1) w +
         g.trans k .I .D * ∑' w, g.walkFrom (.D, k + 1) w) := by
@@ -449,35 +453,35 @@ section Stochastic
 variable {h : ProfileHMM L α ℝ} (hs : h.IsStochastic)
 include hs
 
-theorem toENNReal_sum {k : ℕ} {s : ProfileState} (hk : k < L) (h0 : k = 0 → s = .M) :
+private theorem toENNReal_sum {k : ℕ} {s : ProfileState} (hk : k < L) (h0 : k = 0 → s = .M) :
     h.toENNReal.trans k s .M + h.toENNReal.trans k s .D + h.toENNReal.trans k s .I = 1 := by
   simp only [toENNReal]
   rw [← ENNReal.ofReal_add (hs.nonneg k hk s _ h0) (hs.nonneg k hk s _ h0),
     ← ENNReal.ofReal_add (add_nonneg (hs.nonneg k hk s _ h0) (hs.nonneg k hk s _ h0))
       (hs.nonneg k hk s _ h0), hs.sum_eq_one k hk s h0, ENNReal.ofReal_one]
 
-theorem toENNReal_self_lt_one {k : ℕ} (hk0 : 0 < k) (hk : k < L) :
+private theorem toENNReal_self_lt_one {k : ℕ} (hk0 : 0 < k) (hk : k < L) :
     h.toENNReal.trans k .I .I < 1 := by
   simp only [toENNReal]
   exact ENNReal.ofReal_lt_one.mpr (hs.self_lt_one k hk0 hk)
 
-theorem toENNReal_exit_I {k : ℕ} (hk0 : 0 < k) (hk : k < L) :
+private theorem toENNReal_exit_I {k : ℕ} (hk0 : 0 < k) (hk : k < L) :
     h.toENNReal.trans k .I .M + h.toENNReal.trans k .I .D = 1 - h.toENNReal.trans k .I .I :=
   ENNReal.eq_sub_of_add_eq (by simp [toENNReal]) (toENNReal_sum hs hk (by omega))
 
-theorem inv_one_sub_mul_one_sub {k : ℕ} (hk0 : 0 < k) (hk : k < L) :
+private theorem inv_one_sub_mul_one_sub {k : ℕ} (hk0 : 0 < k) (hk : k < L) :
     (1 - h.toENNReal.trans k .I .I)⁻¹ * (1 - h.toENNReal.trans k .I .I) = 1 :=
   ENNReal.inv_mul_cancel (tsub_pos_iff_lt.mpr (toENNReal_self_lt_one hs hk0 hk)).ne'
     (ENNReal.sub_ne_top ENNReal.one_ne_top)
 
-theorem tsum_walkFrom_I_eq_one {k : ℕ} (hk0 : 0 < k) (hk : k < L)
+private theorem tsum_walkFrom_I_eq_one {k : ℕ} (hk0 : 0 < k) (hk : k < L)
     (hM : ∑' w, h.toENNReal.walkFrom (.M, k + 1) w = 1)
     (hD : ∑' w, h.toENNReal.walkFrom (.D, k + 1) w = 1) :
     ∑' w, h.toENNReal.walkFrom (.I, k) w = 1 := by
   rw [tsum_walkFrom_I _ hk.ne, hM, hD, mul_one, mul_one, toENNReal_exit_I hs hk0 hk,
     inv_one_sub_mul_one_sub hs hk0 hk]
 
-theorem tsum_walkFrom_eq_one {q : ProfileState × ℕ} (hq : IsState L q) :
+private theorem tsum_walkFrom_eq_one {q : ProfileState × ℕ} (hq : IsState L q) :
     ∑' w, h.toENNReal.walkFrom q w = 1 := by
   suffices H : ∀ n, ∀ q : ProfileState × ℕ, IsState L q → L - q.2 ≤ n →
       ∑' w, h.toENNReal.walkFrom q w = 1 from H _ q hq le_rfl
@@ -530,16 +534,16 @@ end Stochastic
 
 -- The total weight of the prefixes from the begin state that end at `r`: the expected number of
 -- visits to `r` once every state is left for the end state with probability one.
-noncomputable def fwd (g : ProfileHMM L α ℝ≥0∞) (r : ProfileState × ℕ) : ℝ≥0∞ :=
+private noncomputable def fwd (g : ProfileHMM L α ℝ≥0∞) (r : ProfileState × ℕ) : ℝ≥0∞ :=
   ∑' u, if u.foldl next (.M, 0) = r then g.prefixFrom (.M, 0) u else 0
 
-theorem foldl_next_fst (q : ProfileState × ℕ) (u : List ProfileState) :
+private theorem foldl_next_fst (q : ProfileState × ℕ) (u : List ProfileState) :
     (u.foldl next q).1 = u.getLast?.getD q.1 := by
   induction u generalizing q with
   | nil => rfl
   | cons t u ih => rw [List.foldl_cons, ih, List.getLast?_cons]; simp [next]
 
-theorem foldl_next_mem (q : ProfileState × ℕ) {u : List ProfileState} (hu : u ≠ []) :
+private theorem foldl_next_mem (q : ProfileState × ℕ) {u : List ProfileState} (hu : u ≠ []) :
     u.foldl next q ∈ visitsFrom q u := by
   induction u generalizing q with
   | nil => exact absurd rfl hu
@@ -549,13 +553,13 @@ theorem foldl_next_mem (q : ProfileState × ℕ) {u : List ProfileState} (hu : u
     · subst hu'; simp
     · exact List.mem_cons_of_mem _ (ih _ hu')
 
-theorem foldl_next_ne_begin {u : List ProfileState} (hu : u ≠ []) :
+private theorem foldl_next_ne_begin {u : List ProfileState} (hu : u ≠ []) :
     u.foldl next (.M, 0) ≠ (.M, 0) := fun he => by
   have := lt_of_mem_visitsFrom (foldl_next_mem (.M, 0) hu) (by rw [he]; decide)
   rw [he] at this
   exact lt_irrefl _ this
 
-theorem foldl_next_ne_D_zero (u : List ProfileState) : u.foldl next (.M, 0) ≠ (.D, 0) := by
+private theorem foldl_next_ne_D_zero (u : List ProfileState) : u.foldl next (.M, 0) ≠ (.D, 0) := by
   intro he
   by_cases hu : u = []
   · subst hu; simp at he
@@ -563,7 +567,7 @@ theorem foldl_next_ne_D_zero (u : List ProfileState) : u.foldl next (.M, 0) ≠ 
     rw [he] at this
     exact lt_irrefl _ this
 
-theorem count_cons_visitsFrom (q r : ProfileState × ℕ) (w : List ProfileState) :
+private theorem count_cons_visitsFrom (q r : ProfileState × ℕ) (w : List ProfileState) :
     ((q :: visitsFrom q w).count r : ℝ≥0∞) =
       ∑ j ∈ Finset.range (w.length + 1), if (w.take j).foldl next q = r then 1 else 0 := by
   induction w generalizing q with
@@ -575,7 +579,7 @@ theorem count_cons_visitsFrom (q r : ProfileState × ℕ) (w : List ProfileState
     congr 1
     by_cases hq : q = r <;> simp [hq]
 
-theorem count_visitsFrom_le_one {s : ProfileState} (hs : s ≠ .I) (k : ℕ)
+private theorem count_visitsFrom_le_one {s : ProfileState} (hs : s ≠ .I) (k : ℕ)
     (q : ProfileState × ℕ) (w : List ProfileState) : (visitsFrom q w).count (s, k) ≤ 1 := by
   induction w generalizing q with
   | nil => simp [visitsFrom]
@@ -590,7 +594,7 @@ theorem count_visitsFrom_le_one {s : ProfileState} (hs : s ≠ .I) (k : ℕ)
       simp [h0]
     · simpa [he] using ih _
 
-theorem tsum_sum_prefix (g : ProfileHMM L α ℝ≥0∞) (q : ProfileState × ℕ)
+private theorem tsum_sum_prefix (g : ProfileHMM L α ℝ≥0∞) (q : ProfileState × ℕ)
     (φ : List ProfileState → List ProfileState → ℝ≥0∞) :
     ∑' w, (∑ j ∈ Finset.range (w.length + 1), φ (w.take j) (w.drop j)) * g.walkFrom q w =
       ∑' u, ∑' v, φ u v * (g.prefixFrom q u * g.walkFrom (u.foldl next q) v) := by
@@ -605,7 +609,7 @@ theorem tsum_sum_prefix (g : ProfileHMM L α ℝ≥0∞) (q : ProfileState × �
   rw [tsum_congr hw, tsum_take_drop (fun u v => φ u v * g.walkFrom q (u ++ v))]
   simp [walkFrom_append]
 
-theorem tsum_count_mul (g : ProfileHMM L α ℝ≥0∞) {r : ProfileState × ℕ} (hr : r ≠ (.M, 0)) :
+private theorem tsum_count_mul (g : ProfileHMM L α ℝ≥0∞) {r : ProfileState × ℕ} (hr : r ≠ (.M, 0)) :
     ∑' w, ((visitsFrom (.M, 0) w).count r : ℝ≥0∞) * g.walkFrom (.M, 0) w =
       g.fwd r * ∑' v, g.walkFrom r v := by
   have h1 : ∀ w, ((visitsFrom (.M, 0) w).count r : ℝ≥0∞) =
@@ -619,7 +623,7 @@ theorem tsum_count_mul (g : ProfileHMM L α ℝ≥0∞) {r : ProfileState × ℕ
   · simp [he, ENNReal.tsum_mul_left]
   · simp
 
-theorem tsum_ite_mem_mul (g : ProfileHMM L α ℝ≥0∞) {s : ProfileState} (hs : s ≠ .I) {k : ℕ}
+private theorem tsum_ite_mem_mul (g : ProfileHMM L α ℝ≥0∞) {s : ProfileState} (hs : s ≠ .I) {k : ℕ}
     (hk : (s, k) ≠ (.M, 0)) :
     ∑' w, (if (s, k) ∈ visitsFrom (.M, 0) w then g.walkFrom (.M, 0) w else 0) =
       g.fwd (s, k) * ∑' v, g.walkFrom (s, k) v := by
@@ -632,7 +636,7 @@ theorem tsum_ite_mem_mul (g : ProfileHMM L α ℝ≥0∞) {s : ProfileState} (hs
     simp [this]
   · simp [List.count_eq_zero.mpr hm]
 
-theorem foldl_next_ne_of_I (k : ℕ) (u : List ProfileState) :
+private theorem foldl_next_ne_of_I (k : ℕ) (u : List ProfileState) :
     u.foldl next (.I, k) ≠ (.M, k) ∧ u.foldl next (.I, k) ≠ (.D, k) := by
   by_cases hu : u = []
   · subst hu; simp
@@ -642,11 +646,11 @@ theorem foldl_next_ne_of_I (k : ℕ) (u : List ProfileState) :
 
 -- The walk enters node `k` at `M k` or `D k` right after the prefix `u`, and `φ` weighs the
 -- rest `v` of the walk.
-noncomputable def entryWith (k : ℕ) (q : ProfileState × ℕ) (φ : List ProfileState → ℝ≥0∞)
+private noncomputable def entryWith (k : ℕ) (q : ProfileState × ℕ) (φ : List ProfileState → ℝ≥0∞)
     (u v : List ProfileState) : ℝ≥0∞ :=
   (if u.foldl next q = (.M, k) ∨ u.foldl next q = (.D, k) then 1 else 0) * φ v
 
-theorem sum_entryWith_cons (k : ℕ) (q : ProfileState × ℕ) (φ : List ProfileState → ℝ≥0∞)
+private theorem sum_entryWith_cons (k : ℕ) (q : ProfileState × ℕ) (φ : List ProfileState → ℝ≥0∞)
     (t : ProfileState) (w : List ProfileState) :
     ∑ j ∈ Finset.range ((t :: w).length + 1),
         entryWith k q φ ((t :: w).take j) ((t :: w).drop j) =
@@ -655,7 +659,7 @@ theorem sum_entryWith_cons (k : ℕ) (q : ProfileState × ℕ) (φ : List Profil
   rw [List.length_cons, Finset.sum_range_succ', add_comm]
   rfl
 
-theorem ite_mem_visits_I {k : ℕ} {q : ProfileState × ℕ} (hq : q ≠ (.I, k))
+private theorem ite_mem_visits_I {k : ℕ} {q : ProfileState × ℕ} (hq : q ≠ (.I, k))
     (w : List ProfileState) :
     (if (.I, k) ∈ visitsFrom q w then 1 else 0 : ℝ≥0∞) =
       ∑ j ∈ Finset.range (w.length + 1),
@@ -693,7 +697,7 @@ theorem ite_mem_visits_I {k : ℕ} {q : ProfileState × ℕ} (hq : q ≠ (.I, k)
       rw [← ih hn, h0, zero_add]
       simp [visitsFrom, Ne.symm hn]
 
-theorem tsum_ite_mem_mul_I (g : ProfileHMM L α ℝ≥0∞) (k : ℕ) :
+private theorem tsum_ite_mem_mul_I (g : ProfileHMM L α ℝ≥0∞) (k : ℕ) :
     ∑' w, (if (.I, k) ∈ visitsFrom (.M, 0) w then g.walkFrom (.M, 0) w else 0) =
       (g.fwd (.M, k) * g.trans k .M .I + g.fwd (.D, k) * g.trans k .D .I) *
         ∑' v, g.walkFrom (.I, k) v := by
@@ -741,7 +745,7 @@ theorem tsum_ite_mem_mul_I (g : ProfileHMM L α ℝ≥0∞) (k : ℕ) :
         rw [ENNReal.tsum_mul_right, tsum_add, ENNReal.tsum_mul_right,
           ENNReal.tsum_mul_right, fwd, fwd]
 
-theorem tsum_list_snoc (f : List ProfileState → ℝ≥0∞) :
+private theorem tsum_list_snoc (f : List ProfileState → ℝ≥0∞) :
     ∑' u, f u = f [] + (∑' u, f (u ++ [.M]) + ∑' u, f (u ++ [.I]) + ∑' u, f (u ++ [.D])) := by
   let e : List ProfileState ≃ List ProfileState :=
     ⟨List.reverse, List.reverse, List.reverse_reverse, List.reverse_reverse⟩
@@ -753,15 +757,15 @@ theorem tsum_list_snoc (f : List ProfileState → ℝ≥0∞) :
     he (fun u : List ProfileState => f (u ++ [ProfileState.I])),
     he (fun u : List ProfileState => f (u ++ [ProfileState.D]))]
 
-theorem fwd_begin (g : ProfileHMM L α ℝ≥0∞) : g.fwd (.M, 0) = 1 := by
+private theorem fwd_begin (g : ProfileHMM L α ℝ≥0∞) : g.fwd (.M, 0) = 1 := by
   rw [fwd, tsum_eq_single []]
   · simp [prefixFrom]
   · intro u hu; simp [foldl_next_ne_begin hu]
 
-theorem fwd_D_zero (g : ProfileHMM L α ℝ≥0∞) : g.fwd (.D, 0) = 0 := by
+private theorem fwd_D_zero (g : ProfileHMM L α ℝ≥0∞) : g.fwd (.D, 0) = 0 := by
   simp [fwd, foldl_next_ne_D_zero]
 
-theorem fwd_succ (g : ProfileHMM L α ℝ≥0∞) {s : ProfileState} (hs : s ≠ .I) (k : ℕ) :
+private theorem fwd_succ (g : ProfileHMM L α ℝ≥0∞) {s : ProfileState} (hs : s ≠ .I) (k : ℕ) :
     g.fwd (s, k + 1) = g.fwd (.M, k) * g.trans k .M s + g.fwd (.I, k) * g.trans k .I s +
       g.fwd (.D, k) * g.trans k .D s := by
   have hsplit : ∀ t : ProfileState, ∑' u : List ProfileState,
@@ -805,7 +809,7 @@ theorem fwd_succ (g : ProfileHMM L α ℝ≥0∞) {s : ProfileState} (hs : s ≠
 
 /-! ### Insert states -/
 
-theorem tsum_append_replicate {β : Type*} [DecidableEq β] (c : β) (f : List β → ℝ≥0∞) :
+private theorem tsum_append_replicate {β : Type*} [DecidableEq β] (c : β) (f : List β → ℝ≥0∞) :
     ∑' u, f u = ∑' n : ℕ, ∑' u : List β,
       (if u.getLast? = some c then 0 else f (u ++ List.replicate n c)) := by
   let e : List β ≃ List β :=
@@ -818,23 +822,23 @@ theorem tsum_append_replicate {β : Type*} [DecidableEq β] (c : β) (f : List �
   refine tsum_congr fun u => ?_
   simp [List.reverse_append, List.reverse_replicate, List.getLast?_reverse]
 
-theorem foldl_next_replicate_succ (q : ProfileState × ℕ) (n : ℕ) :
+private theorem foldl_next_replicate_succ (q : ProfileState × ℕ) (n : ℕ) :
     (List.replicate (n + 1) ProfileState.I).foldl next q = (.I, q.2) := by
   rw [List.replicate_succ, List.foldl_cons, show next q .I = (.I, q.2) by simp [next],
     foldl_next_replicate_I]
 
-theorem prefixFrom_replicate_succ [Semiring R] (h : ProfileHMM L α R) (q : ProfileState × ℕ)
+private theorem prefixFrom_replicate_succ [Semiring R] (h : ProfileHMM L α R) (q : ProfileState × ℕ)
     (n : ℕ) :
     h.prefixFrom q (List.replicate (n + 1) .I) = h.trans q.2 q.1 .I * h.trans q.2 .I .I ^ n := by
   rw [List.replicate_succ, prefixFrom, show next q .I = (.I, q.2) by simp [next],
     prefixFrom_replicate_I]
 
-theorem getLast?_eq_some_I_iff (u : List ProfileState) :
+private theorem getLast?_eq_some_I_iff (u : List ProfileState) :
     u.getLast? = some .I ↔ (u.foldl next (.M, 0)).1 = .I := by
   rw [foldl_next_fst]
   cases u.getLast? <;> simp
 
-theorem fwd_I (g : ProfileHMM L α ℝ≥0∞) (k : ℕ) :
+private theorem fwd_I (g : ProfileHMM L α ℝ≥0∞) (k : ℕ) :
     g.fwd (.I, k) = (1 - g.trans k .I .I)⁻¹ *
       (g.fwd (.M, k) * g.trans k .M .I + g.fwd (.D, k) * g.trans k .D .I) := by
   let G : ℕ → ℝ≥0∞ := fun n => ∑' u : List ProfileState,
@@ -883,9 +887,10 @@ theorem fwd_I (g : ProfileHMM L α ℝ≥0∞) (k : ℕ) :
 
 /-! ### Visited states -/
 
-theorem isState_begin : IsState L (.M, 0) := ⟨Nat.zero_le _, fun _ => rfl, fun h => by cases h⟩
+private theorem isState_begin : IsState L (.M, 0) :=
+  ⟨Nat.zero_le _, fun _ => rfl, fun h => by cases h⟩
 
-theorem isState_of_mem_visitsFrom {h : ProfileHMM L α ℝ} (hs : h.IsStochastic)
+private theorem isState_of_mem_visitsFrom {h : ProfileHMM L α ℝ} (hs : h.IsStochastic)
     {q : ProfileState × ℕ} (hq : IsState L q) {w : List ProfileState}
     (hw : h.toENNReal.walkFrom q w ≠ 0) : ∀ r ∈ visitsFrom q w, IsState L r := by
   induction w generalizing q with
@@ -905,13 +910,13 @@ theorem isState_of_mem_visitsFrom {h : ProfileHMM L α ℝ} (hs : h.IsStochastic
     · exact hn
     · exact ih hn hw' r hr
 
-theorem map_fst_visitsFrom (q : ProfileState × ℕ) (w : List ProfileState) :
+private theorem map_fst_visitsFrom (q : ProfileState × ℕ) (w : List ProfileState) :
     (visitsFrom q w).map Prod.fst = w := by
   induction w generalizing q with
   | nil => rfl
   | cons t w ih => simp [visitsFrom, ih, next]
 
-theorem count_map_fst_eq_sum (l : List (ProfileState × ℕ)) (s : ProfileState) (S : Finset ℕ)
+private theorem count_map_fst_eq_sum (l : List (ProfileState × ℕ)) (s : ProfileState) (S : Finset ℕ)
     (hl : ∀ r ∈ l, r.1 = s → r.2 ∈ S) :
     (l.map Prod.fst).count s = ∑ k ∈ S, l.count (s, k) := by
   induction l with
@@ -932,7 +937,7 @@ section Stochastic
 variable {h : ProfileHMM L α ℝ} (hs : h.IsStochastic)
 include hs
 
-theorem tsum_length_mul :
+private theorem tsum_length_mul :
     ∑' w, ((w.count .M + w.count .I : ℕ) : ℝ≥0∞) * h.toENNReal.walkFrom (.M, 0) w =
       ∑ k ∈ Finset.Icc 1 L, h.toENNReal.fwd (.M, k) +
         ∑ k ∈ Finset.Icc 1 (L - 1), h.toENNReal.fwd (.I, k) := by
@@ -971,11 +976,11 @@ theorem tsum_length_mul :
     rw [tsum_count_mul _ (by simp),
       tsum_walkFrom_eq_one hs ⟨by omega, by omega, fun _ => ⟨by omega, by omega⟩⟩, mul_one]
 
-theorem fwd_I_zero : h.toENNReal.fwd (.I, 0) = 0 := by
+private theorem fwd_I_zero : h.toENNReal.fwd (.I, 0) = 0 := by
   rw [fwd_I, fwd_begin, fwd_D_zero]
   simp [toENNReal, hs.no_I₀]
 
-theorem fwd_M_add_fwd_D {k : ℕ} (hk1 : 1 ≤ k) (hkL : k ≤ L) :
+private theorem fwd_M_add_fwd_D {k : ℕ} (hk1 : 1 ≤ k) (hkL : k ≤ L) :
     h.toENNReal.fwd (.M, k) + h.toENNReal.fwd (.D, k) = 1 := by
   induction k with
   | zero => omega
@@ -1012,7 +1017,7 @@ end Stochastic
 
 /-! ### Real values -/
 
-theorem trans_toENNReal_ne_top (h : ProfileHMM L α ℝ) (k : ℕ) (s t : ProfileState) :
+private theorem trans_toENNReal_ne_top (h : ProfileHMM L α ℝ) (k : ℕ) (s t : ProfileState) :
     h.toENNReal.trans k s t ≠ ∞ :=
   ENNReal.ofReal_ne_top
 
@@ -1021,24 +1026,25 @@ section Stochastic
 variable {h : ProfileHMM L α ℝ} (hs : h.IsStochastic)
 include hs
 
-theorem walkProb_eq_toReal (w : List ProfileState) :
+private theorem walkProb_eq_toReal (w : List ProfileState) :
     h.walkProb w = (h.toENNReal.walkFrom (.M, 0) w).toReal := by
   obtain ⟨h0, h1⟩ := walkFrom_toENNReal hs isState_begin w
   rw [← h1, ENNReal.toReal_ofReal h0]
   rfl
 
-theorem walkFrom_begin_ne_top (w : List ProfileState) : h.toENNReal.walkFrom (.M, 0) w ≠ ∞ := by
+private theorem walkFrom_begin_ne_top (w : List ProfileState) :
+    h.toENNReal.walkFrom (.M, 0) w ≠ ∞ := by
   rw [← (walkFrom_toENNReal hs isState_begin w).2]
   exact ENNReal.ofReal_ne_top
 
-theorem tsum_mul_walkProb (c : List ProfileState → ℝ≥0∞) (hc : ∀ w, c w ≠ ∞) :
+private theorem tsum_mul_walkProb (c : List ProfileState → ℝ≥0∞) (hc : ∀ w, c w ≠ ∞) :
     ∑' w, (c w).toReal * h.walkProb w =
       (∑' w, c w * h.toENNReal.walkFrom (.M, 0) w).toReal := by
   rw [ENNReal.tsum_toReal_eq (fun w => ENNReal.mul_ne_top (hc w) (walkFrom_begin_ne_top hs w))]
   refine tsum_congr fun w => ?_
   rw [ENNReal.toReal_mul, walkProb_eq_toReal hs]
 
-theorem hasSum_walkProb : HasSum h.walkProb 1 := by
+private theorem hasSum_walkProb : HasSum h.walkProb 1 := by
   have h1 := tsum_walkFrom_eq_one hs (isState_begin (L := L))
   have hsum : Summable fun w => (h.toENNReal.walkFrom (.M, 0) w).toReal :=
     ENNReal.summable_toReal (by rw [h1]; exact ENNReal.one_ne_top)
@@ -1047,7 +1053,7 @@ theorem hasSum_walkProb : HasSum h.walkProb 1 := by
   refine hsum.hasSum_iff.mpr ?_
   rw [← ENNReal.tsum_toReal_eq (walkFrom_begin_ne_top hs), h1, ENNReal.toReal_one]
 
-theorem hit_eq_tsum (s : ProfileState) (i : ℕ) :
+private theorem hit_eq_tsum (s : ProfileState) (i : ℕ) :
     h.hit s i = (∑' w, if (s, i) ∈ visitsFrom (.M, 0) w then
       h.toENNReal.walkFrom (.M, 0) w else 0).toReal := by
   calc h.hit s i = ∑' w, ((if (s, i) ∈ visitsFrom (.M, 0) w then (1 : ℝ≥0∞) else 0)).toReal *
@@ -1057,69 +1063,69 @@ theorem hit_eq_tsum (s : ProfileState) (i : ℕ) :
         tsum_mul_walkProb hs _ (fun w => by split_ifs <;> simp)
     _ = _ := by congr 1; exact tsum_congr fun w => by split_ifs <;> simp
 
-theorem contrib_eq_tsum (s : ProfileState) (i : ℕ) :
+private theorem contrib_eq_tsum (s : ProfileState) (i : ℕ) :
     h.contrib s i =
       (∑' w, (letters s i w : ℝ≥0∞) * h.toENNReal.walkFrom (.M, 0) w).toReal :=
   (tsum_congr fun w => by simp).trans
     (tsum_mul_walkProb hs _ (fun w => ENNReal.natCast_ne_top _))
 
-theorem expectedLength_eq_tsum :
+private theorem expectedLength_eq_tsum :
     h.expectedLength = (∑' w, ((w.count .M + w.count .I : ℕ) : ℝ≥0∞) *
       h.toENNReal.walkFrom (.M, 0) w).toReal :=
   (tsum_congr fun w => by rw [ENNReal.toReal_natCast]).trans
     (tsum_mul_walkProb hs _ (fun w => ENNReal.natCast_ne_top _))
 
-theorem toReal_trans {k : ℕ} {s : ProfileState} (t : ProfileState) (hk : k < L)
+private theorem toReal_trans {k : ℕ} {s : ProfileState} (t : ProfileState) (hk : k < L)
     (h0 : k = 0 → s = .M) : (h.toENNReal.trans k s t).toReal = h.trans k s t :=
   ENNReal.toReal_ofReal (hs.nonneg k hk s t h0)
 
-theorem fwd_M_ne_top {k : ℕ} (hk1 : 1 ≤ k) (hkL : k ≤ L) : h.toENNReal.fwd (.M, k) ≠ ∞ :=
+private theorem fwd_M_ne_top {k : ℕ} (hk1 : 1 ≤ k) (hkL : k ≤ L) : h.toENNReal.fwd (.M, k) ≠ ∞ :=
   ne_top_of_le_ne_top ENNReal.one_ne_top (fwd_M_add_fwd_D hs hk1 hkL ▸ le_self_add)
 
-theorem fwd_D_ne_top {k : ℕ} (hk1 : 1 ≤ k) (hkL : k ≤ L) : h.toENNReal.fwd (.D, k) ≠ ∞ :=
+private theorem fwd_D_ne_top {k : ℕ} (hk1 : 1 ≤ k) (hkL : k ≤ L) : h.toENNReal.fwd (.D, k) ≠ ∞ :=
   ne_top_of_le_ne_top ENNReal.one_ne_top (fwd_M_add_fwd_D hs hk1 hkL ▸ le_add_self)
 
-theorem entry_I_ne_top {k : ℕ} (hk0 : 0 < k) (hkL : k < L) :
+private theorem entry_I_ne_top {k : ℕ} (hk0 : 0 < k) (hkL : k < L) :
     h.toENNReal.fwd (.M, k) * h.toENNReal.trans k .M .I +
       h.toENNReal.fwd (.D, k) * h.toENNReal.trans k .D .I ≠ ∞ :=
   ENNReal.add_ne_top.mpr ⟨ENNReal.mul_ne_top (fwd_M_ne_top hs hk0 hkL.le) ENNReal.ofReal_ne_top,
     ENNReal.mul_ne_top (fwd_D_ne_top hs hk0 hkL.le) ENNReal.ofReal_ne_top⟩
 
-theorem fwd_I_ne_top {k : ℕ} (hk0 : 0 < k) (hkL : k < L) : h.toENNReal.fwd (.I, k) ≠ ∞ := by
+private theorem fwd_I_ne_top {k : ℕ} (hk0 : 0 < k) (hkL : k < L) : h.toENNReal.fwd (.I, k) ≠ ∞ := by
   rw [fwd_I]
   exact ENNReal.mul_ne_top (ENNReal.inv_ne_top.mpr
     (tsub_pos_iff_lt.mpr (toENNReal_self_lt_one hs hk0 hkL)).ne') (entry_I_ne_top hs hk0 hkL)
 
-theorem hit_M_eq {k : ℕ} (hk1 : 1 ≤ k) (hkL : k ≤ L) :
+private theorem hit_M_eq {k : ℕ} (hk1 : 1 ≤ k) (hkL : k ≤ L) :
     h.hit .M k = (h.toENNReal.fwd (.M, k)).toReal := by
   rw [hit_eq_tsum hs, tsum_ite_mem_mul _ (by decide)
     (by simp only [ne_eq, Prod.mk.injEq, true_and]; omega),
     tsum_walkFrom_eq_one hs ⟨hkL, by omega, by simp⟩, mul_one]
 
-theorem hit_D_eq {k : ℕ} (hk1 : 1 ≤ k) (hkL : k ≤ L) :
+private theorem hit_D_eq {k : ℕ} (hk1 : 1 ≤ k) (hkL : k ≤ L) :
     h.hit .D k = (h.toENNReal.fwd (.D, k)).toReal := by
   rw [hit_eq_tsum hs, tsum_ite_mem_mul _ (by decide) (by simp),
     tsum_walkFrom_eq_one hs ⟨hkL, by omega, by simp⟩, mul_one]
 
-theorem hit_I_eq {k : ℕ} (hk0 : 0 < k) (hkL : k < L) :
+private theorem hit_I_eq {k : ℕ} (hk0 : 0 < k) (hkL : k < L) :
     h.hit .I k = (h.toENNReal.fwd (.M, k) * h.toENNReal.trans k .M .I +
       h.toENNReal.fwd (.D, k) * h.toENNReal.trans k .D .I).toReal := by
   rw [hit_eq_tsum hs, tsum_ite_mem_mul_I _ k,
     tsum_walkFrom_eq_one hs ⟨hkL.le, by omega, fun _ => ⟨hk0, hkL⟩⟩, mul_one]
 
-theorem contrib_eq_fwd {s : ProfileState} (hsD : s ≠ .D) {k : ℕ} (hk : (s, k) ≠ (.M, 0))
+private theorem contrib_eq_fwd {s : ProfileState} (hsD : s ≠ .D) {k : ℕ} (hk : (s, k) ≠ (.M, 0))
     (hp : IsState L (s, k)) : h.contrib s k = (h.toENNReal.fwd (s, k)).toReal := by
   rw [contrib_eq_tsum hs]
   simp only [letters, hsD, ↓reduceIte]
   rw [tsum_count_mul _ hk, tsum_walkFrom_eq_one hs hp, mul_one]
 
-theorem hit_M_add_hit_D {k : ℕ} (hk1 : 1 ≤ k) (hkL : k ≤ L) :
+private theorem hit_M_add_hit_D {k : ℕ} (hk1 : 1 ≤ k) (hkL : k ≤ L) :
     h.hit .M k + h.hit .D k = 1 := by
   rw [hit_M_eq hs hk1 hkL, hit_D_eq hs hk1 hkL,
     ← ENNReal.toReal_add (fwd_M_ne_top hs hk1 hkL) (fwd_D_ne_top hs hk1 hkL),
     fwd_M_add_fwd_D hs hk1 hkL, ENNReal.toReal_one]
 
-theorem hit_I_eq_add {k : ℕ} (hk0 : 0 < k) (hkL : k < L) :
+private theorem hit_I_eq_add {k : ℕ} (hk0 : 0 < k) (hkL : k < L) :
     h.hit .I k = h.hit .M k * h.trans k .M .I + h.hit .D k * h.trans k .D .I := by
   rw [hit_I_eq hs hk0 hkL, ENNReal.toReal_add
       (ENNReal.mul_ne_top (fwd_M_ne_top hs hk0 hkL.le) (trans_toENNReal_ne_top h k .M .I))
@@ -1127,33 +1133,33 @@ theorem hit_I_eq_add {k : ℕ} (hk0 : 0 < k) (hkL : k < L) :
     ENNReal.toReal_mul, ENNReal.toReal_mul, ← hit_M_eq hs hk0 hkL.le, ← hit_D_eq hs hk0 hkL.le,
     toReal_trans hs _ hkL (by omega), toReal_trans hs _ hkL (by omega)]
 
-theorem contrib_M_eq {k : ℕ} (hk1 : 1 ≤ k) (hkL : k ≤ L) : h.contrib .M k = h.hit .M k := by
+private theorem contrib_M_eq {k : ℕ} (hk1 : 1 ≤ k) (hkL : k ≤ L) : h.contrib .M k = h.hit .M k := by
   rw [contrib_eq_fwd hs (by decide) (by simp only [ne_eq, Prod.mk.injEq, true_and]; omega)
     ⟨hkL, by omega, by simp⟩, hit_M_eq hs hk1 hkL]
 
 omit hs in
-theorem contrib_D_eq (k : ℕ) : h.contrib .D k = 0 := by
+private theorem contrib_D_eq (k : ℕ) : h.contrib .D k = 0 := by
   simp [contrib, letters]
 
-theorem contrib_I_eq {k : ℕ} (hk0 : 0 < k) (hkL : k < L) :
+private theorem contrib_I_eq {k : ℕ} (hk0 : 0 < k) (hkL : k < L) :
     h.contrib .I k = h.hit .I k / (1 - h.trans k .I .I) := by
   rw [contrib_eq_fwd hs (by decide) (by simp) ⟨hkL.le, by omega, fun _ => ⟨hk0, hkL⟩⟩, fwd_I,
     ENNReal.toReal_mul, ← hit_I_eq hs hk0 hkL, ENNReal.toReal_inv,
     ENNReal.toReal_sub_of_le (toENNReal_self_lt_one hs hk0 hkL).le ENNReal.one_ne_top,
     ENNReal.toReal_one, toReal_trans hs _ hkL (by omega), div_eq_inv_mul]
 
-theorem hit_le_contrib_I {k : ℕ} (hk0 : 0 < k) (hkL : k < L) :
+private theorem hit_le_contrib_I {k : ℕ} (hk0 : 0 < k) (hkL : k < L) :
     h.hit .I k ≤ h.contrib .I k := by
   rw [contrib_I_eq hs hk0 hkL]
   refine le_div_self ?_ (sub_pos.mpr (hs.self_lt_one k hk0 hkL)) ?_
   · rw [hit_I_eq hs hk0 hkL]; exact ENNReal.toReal_nonneg
   · linarith [hs.nonneg k hkL .I .I (by omega)]
 
-theorem hit_M_one (hL : 0 < L) : h.hit .M 1 = h.trans 0 .M .M := by
+private theorem hit_M_one (hL : 0 < L) : h.hit .M 1 = h.trans 0 .M .M := by
   rw [hit_M_eq hs le_rfl hL, fwd_succ _ (by decide) 0, fwd_begin, fwd_I_zero hs, fwd_D_zero]
   simp [toENNReal, ENNReal.toReal_ofReal (hs.nonneg 0 hL .M .M (fun _ => rfl))]
 
-theorem hit_M_succ {k : ℕ} (hk0 : 0 < k) (hkL : k < L) :
+private theorem hit_M_succ {k : ℕ} (hk0 : 0 < k) (hkL : k < L) :
     h.hit .M (k + 1) = h.hit .M k * h.trans k .M .M + h.hit .D k * h.trans k .D .M +
       h.hit .I k * (h.trans k .I .M / (1 - h.trans k .I .I)) := by
   have hc : (h.toENNReal.fwd (.I, k)).toReal = h.hit .I k / (1 - h.trans k .I .I) := by
@@ -1172,7 +1178,7 @@ theorem hit_M_succ {k : ℕ} (hk0 : 0 < k) (hkL : k < L) :
         ⟨ENNReal.mul_ne_top (fwd_M_ne_top hs hk0 hkL.le) ENNReal.ofReal_ne_top,
           ENNReal.mul_ne_top (fwd_I_ne_top hs hk0 hkL) ENNReal.ofReal_ne_top⟩
 
-theorem expectedLength_eq_sum :
+private theorem expectedLength_eq_sum :
     h.expectedLength = ∑ k ∈ Finset.Icc 1 L, h.contrib .M k +
       ∑ k ∈ Finset.Icc 1 (L - 1), h.contrib .I k := by
   have hM : ∀ k ∈ Finset.Icc 1 L, h.toENNReal.fwd (.M, k) ≠ ∞ := fun k hk => by
@@ -1196,11 +1202,11 @@ end Stochastic
 /-! ### The number of letters an insert state emits -/
 
 -- The number of insert moves at the start of `w`.
-def runLen : List ProfileState → ℕ
+private def runLen : List ProfileState → ℕ
   | [] => 0
   | t :: w => if t = .I then runLen w + 1 else 0
 
-theorem runLen_replicate_append {v : List ProfileState} (hv : v.head? ≠ some .I) (m : ℕ) :
+private theorem runLen_replicate_append {v : List ProfileState} (hv : v.head? ≠ some .I) (m : ℕ) :
     runLen (List.replicate m .I ++ v) = m := by
   induction m with
   | zero =>
@@ -1209,7 +1215,7 @@ theorem runLen_replicate_append {v : List ProfileState} (hv : v.head? ≠ some .
     | cons t v => simp only [List.head?_cons, ne_eq, Option.some.injEq] at hv; simp [runLen, hv]
   | succ m ih => simp [List.replicate_succ, runLen, ih]
 
-theorem count_visitsFrom_I (k : ℕ) (w : List ProfileState) :
+private theorem count_visitsFrom_I (k : ℕ) (w : List ProfileState) :
     (visitsFrom (.I, k) w).count (.I, k) = runLen w := by
   induction w with
   | nil => rfl
@@ -1227,7 +1233,7 @@ theorem count_visitsFrom_I (k : ℕ) (w : List ProfileState) :
       rw [h0]
       simp [runLen, ht, next]
 
-theorem ite_count_visits_I {k n : ℕ} {q : ProfileState × ℕ} (hq : q ≠ (.I, k))
+private theorem ite_count_visits_I {k n : ℕ} {q : ProfileState × ℕ} (hq : q ≠ (.I, k))
     (w : List ProfileState) :
     (if (visitsFrom q w).count (.I, k) = n + 1 then 1 else 0 : ℝ≥0∞) =
       ∑ j ∈ Finset.range (w.length + 1),
@@ -1267,7 +1273,7 @@ theorem ite_count_visits_I {k n : ℕ} {q : ProfileState × ℕ} (hq : q ≠ (.I
       rw [← ih hn, h0, zero_add, visitsFrom, List.count_cons]
       simp [hn]
 
-theorem tsum_runLen (g : ProfileHMM L α ℝ≥0∞) (s : ProfileState) {k : ℕ} (hk : k ≠ L)
+private theorem tsum_runLen (g : ProfileHMM L α ℝ≥0∞) (s : ProfileState) {k : ℕ} (hk : k ≠ L)
     (n : ℕ) :
     ∑' v, (if runLen v = n + 1 then (1 : ℝ≥0∞) else 0) * g.walkFrom (s, k) v =
       g.trans k s .I * g.trans k .I .I ^ n *
@@ -1300,7 +1306,7 @@ section Stochastic
 variable {h : ProfileHMM L α ℝ} (hs : h.IsStochastic)
 include hs
 
-theorem tsum_count_I_eq_succ {k : ℕ} (hk0 : 0 < k) (hkL : k < L) (n : ℕ) :
+private theorem tsum_count_I_eq_succ {k : ℕ} (hk0 : 0 < k) (hkL : k < L) (n : ℕ) :
     ∑' w, (if (visitsFrom (.M, 0) w).count (.I, k) = n + 1 then
         h.toENNReal.walkFrom (.M, 0) w else 0) =
       (h.toENNReal.fwd (.M, k) * h.toENNReal.trans k .M .I +
@@ -1347,7 +1353,7 @@ theorem tsum_count_I_eq_succ {k : ℕ} (hk0 : 0 < k) (hkL : k < L) (n : ℕ) :
         rw [ENNReal.tsum_mul_right, tsum_add, ENNReal.tsum_mul_right, ENNReal.tsum_mul_right]
         rfl
 
-theorem tsum_letters_I_eq_succ {k : ℕ} (hk0 : 0 < k) (hkL : k < L) (n : ℕ) :
+private theorem tsum_letters_I_eq_succ {k : ℕ} (hk0 : 0 < k) (hkL : k < L) (n : ℕ) :
     ∑' w, (if letters .I k w = n + 1 then h.walkProb w else 0) =
       h.hit .I k * (1 - h.trans k .I .I) * h.trans k .I .I ^ n := by
   calc ∑' w, (if letters .I k w = n + 1 then h.walkProb w else 0)
@@ -1387,15 +1393,15 @@ noncomputable def passFrom (h : ProfileHMM L α ℝ) : ℕ → ℕ → ℝ → T
 `m = A(B, M 1) = trans 0 M M` at node `1`, it lists for each node `i = 1, …, L` the triple
 `(m, d, ι)` with `d = 1 - m` and `ι = m A(M i, I i) + d A(D i, I i)`, and passes
 `m A(M i, M (i + 1)) + d A(D i, M (i + 1)) + ι A(I i, M (i + 1)) / (1 - A(I i, I i))` on to node
-`i + 1`. It charges one unit of time for each of the eleven arithmetic operations it makes at a
-node.
+`i + 1`, where division follows the convention `x / 0 = 0`. It charges one unit of time for each
+of the eleven arithmetic operations it makes at a node.
 
 Source: Schuster-Böckler, Schultz and Rahmann (2004), Proposition 1: the forward-type dynamic
 programming that computes the hitting probabilities. The cost model is not in the source. -/
 noncomputable def hitPass (h : ProfileHMM L α ℝ) : TimeM ℕ (List (ℝ × ℝ × ℝ)) :=
   h.passFrom L 1 (h.trans 0 .M .M)
 
-theorem passFrom_time (h : ProfileHMM L α ℝ) (n i : ℕ) (m : ℝ) :
+private theorem passFrom_time (h : ProfileHMM L α ℝ) (n i : ℕ) (m : ℝ) :
     (h.passFrom n i m).time = 11 * n := by
   induction n generalizing i m with
   | zero => rfl
@@ -1406,7 +1412,7 @@ section Stochastic
 variable {h : ProfileHMM L α ℝ} (hs : h.IsStochastic)
 include hs
 
-theorem hit_eq_zero_of_not_isState {s : ProfileState} {i : ℕ} (hp : ¬ IsState L (s, i)) :
+private theorem hit_eq_zero_of_not_isState {s : ProfileState} {i : ℕ} (hp : ¬ IsState L (s, i)) :
     h.hit s i = 0 := by
   rw [hit_eq_tsum hs]
   have : ∀ w, (if (s, i) ∈ visitsFrom (.M, 0) w then h.toENNReal.walkFrom (.M, 0) w else 0) =
@@ -1418,7 +1424,7 @@ theorem hit_eq_zero_of_not_isState {s : ProfileState} {i : ℕ} (hp : ¬ IsState
     · rfl
   simp [this]
 
-theorem passFrom_ret (n : ℕ) : ∀ i, 1 ≤ i → i + n ≤ L + 1 →
+private theorem passFrom_ret (n : ℕ) : ∀ i, 1 ≤ i → i + n ≤ L + 1 →
     (h.passFrom n i (h.hit .M i)).ret =
       (List.range' i n).map fun j => (h.hit .M j, h.hit .D j, h.hit .I j) := by
   induction n with
@@ -1442,7 +1448,7 @@ theorem passFrom_ret (n : ℕ) : ∀ i, 1 ≤ i → i + n ≤ L + 1 →
     · rw [← hit_M_succ hs (by omega) (by omega)]
       exact ih (i + 1) (by omega) (by omega)
 
-theorem hitPass_ret :
+private theorem hitPass_ret :
     h.hitPass.ret = (List.range' 1 L).map fun i => (h.hit .M i, h.hit .D i, h.hit .I i) := by
   rcases Nat.eq_zero_or_pos L with hL | hL
   · simp [hitPass, passFrom, hL]
@@ -1482,7 +1488,7 @@ noncomputable def logo [Fintype α] (h : ProfileHMM L α ℝ) (π : α → ℝ) 
   (List.range' 1 L).flatMap fun i =>
     h.logoStack π .M i :: if i < L then [h.logoStack π .I i] else []
 
-theorem sum_map_range' (f : ℕ → ℝ) (a n : ℕ) :
+private theorem sum_map_range' (f : ℕ → ℝ) (a n : ℕ) :
     ((List.range' a n).map f).sum = ∑ i ∈ Finset.Ico a (a + n), f i := by
   induction n generalizing a with
   | zero => simp
@@ -1490,7 +1496,7 @@ theorem sum_map_range' (f : ℕ → ℝ) (a n : ℕ) :
     rw [List.range'_succ, List.map_cons, List.sum_cons, ih, show a + (n + 1) = a + 1 + n by omega,
       Finset.sum_eq_sum_Ico_succ_bot (show a < a + 1 + n by omega)]
 
-theorem sum_flatMap_range' (g : ℕ → List ℝ) (a n : ℕ) :
+private theorem sum_flatMap_range' (g : ℕ → List ℝ) (a n : ℕ) :
     ((List.range' a n).flatMap g).sum = ∑ i ∈ Finset.Ico a (a + n), (g i).sum := by
   induction n generalizing a with
   | zero => simp
@@ -1504,7 +1510,7 @@ section Stochastic
 variable {h : ProfileHMM L α ℝ} (hs : h.IsStochastic)
 include hs
 
-theorem sum_width_logo [Fintype α] (π : α → ℝ) :
+private theorem sum_width_logo [Fintype α] (π : α → ℝ) :
     ((h.logo π).map LogoStack.width).sum = h.expectedLength := by
   rw [expectedLength_eq_sum hs, logo, List.map_flatMap, sum_flatMap_range']
   have hterm : ∀ i, ((h.logoStack π .M i :: if i < L then [h.logoStack π .I i] else []).map
@@ -1522,7 +1528,7 @@ end Stochastic
 
 /-! ### Every walk passes through one of `M i`, `D i` -/
 
-theorem foldl_next_snd_of_walkFrom_ne_zero [Semiring R] (h : ProfileHMM L α R)
+private theorem foldl_next_snd_of_walkFrom_ne_zero [Semiring R] (h : ProfileHMM L α R)
     {q : ProfileState × ℕ} {w : List ProfileState} (hw : h.walkFrom q w ≠ 0) :
     (w.foldl next q).2 = L := by
   induction w generalizing q with
@@ -1532,7 +1538,7 @@ theorem foldl_next_snd_of_walkFrom_ne_zero [Semiring R] (h : ProfileHMM L α R)
     exact hw (by simp only [List.foldl_nil] at hq; simp [hq])
   | cons t w ih => exact ih (right_ne_zero_of_mul hw)
 
-theorem exists_mem_visitsFrom {q : ProfileState × ℕ} {w : List ProfileState} {i : ℕ}
+private theorem exists_mem_visitsFrom {q : ProfileState × ℕ} {w : List ProfileState} {i : ℕ}
     (hq : q.2 < i) (hi : i ≤ (w.foldl next q).2) : ∃ s, s ≠ .I ∧ (s, i) ∈ visitsFrom q w := by
   induction w generalizing q with
   | nil => simp at hi; omega
@@ -1547,7 +1553,7 @@ theorem exists_mem_visitsFrom {q : ProfileState × ℕ} {w : List ProfileState} 
       · obtain ⟨s, hs, hm⟩ := ih (show (next q t).2 < i by simp [next, ht]; omega) hi
         exact ⟨s, hs, Or.inr hm⟩
 
-theorem eq_of_mem_visitsFrom {q : ProfileState × ℕ} {w : List ProfileState} {i : ℕ}
+private theorem eq_of_mem_visitsFrom {q : ProfileState × ℕ} {w : List ProfileState} {i : ℕ}
     {s s' : ProfileState} (hs : s ≠ .I) (hs' : s' ≠ .I) (hm : (s, i) ∈ visitsFrom q w)
     (hm' : (s', i) ∈ visitsFrom q w) : s = s' := by
   induction w generalizing q with
@@ -1562,7 +1568,7 @@ theorem eq_of_mem_visitsFrom {q : ProfileState × ℕ} {w : List ProfileState} {
       exact absurd (lt_of_mem_visitsFrom hm hs) (lt_irrefl _)
     · exact ih hm hm'
 
-theorem mem_M_iff_not_mem_D [Semiring R] (h : ProfileHMM L α R) {w : List ProfileState}
+private theorem mem_M_iff_not_mem_D [Semiring R] (h : ProfileHMM L α R) {w : List ProfileState}
     (hw : h.walkFrom (.M, 0) w ≠ 0) {i : ℕ} (hi : 1 ≤ i) (hiL : i ≤ L) :
     (.M, i) ∈ visitsFrom (.M, 0) w ↔ (.D, i) ∉ visitsFrom (.M, 0) w := by
   constructor
@@ -1576,7 +1582,7 @@ theorem mem_M_iff_not_mem_D [Semiring R] (h : ProfileHMM L α R) {w : List Profi
     | I => exact absurd rfl hs
     | D => exact absurd hm hD
 
-theorem IsPlan7.trans_I_M_div {h : ProfileHMM L α ℝ} (hp : h.IsPlan7) (hs : h.IsStochastic)
+private theorem IsPlan7.trans_I_M_div {h : ProfileHMM L α ℝ} (hp : h.IsPlan7) (hs : h.IsStochastic)
     {k : ℕ} (hk0 : 0 < k) (hkL : k < L) : h.trans k .I .M / (1 - h.trans k .I .I) = 1 := by
   have hrow := hs.sum_eq_one k hkL .I (by omega)
   rw [hp.no_ID k] at hrow
@@ -1591,7 +1597,9 @@ Plan 7 or, with `D i → I i` and `I i → D (i + 1)` also allowed, of the SAM-t
 self-loops of probability less than `1`. Write `h(s i)` for `hit s i`, `c(s i)` for `contrib s i`,
 `A` for the transition probabilities and `B` for the begin state. Then:
 
-* the walk probabilities `walkProb` are nonnegative and sum to `1`;
+* the weights `walkProb` of the walks are nonnegative and sum to `1`, so they are the law of a
+  random walk, under which `hit s i` is the probability of visiting the state, `contrib s i` the
+  expected number of letters it emits and `expectedLength` the expected number of letters;
 * a walk of positive probability visits exactly one of `M i`, `D i` for each `1 ≤ i ≤ L`, and
   `h(D i) = 1 - h(M i)`;
 * `h(M 1) = A(B, M 1)` when `L ≥ 1`;
