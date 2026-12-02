@@ -65,7 +65,10 @@ set_option quotPrecheck false in
 local notation "unitSqSet" n:max => {x : ZMod n | ∃ y : ZMod n, IsUnit y ∧ y ^ 2 = x}
 
 open Polynomial in
-private lemma exists_scaled_squares_add_eq {p : ℕ} (hp : p.Prime) [Fact p.Prime] (hp2 : p ≠ 2)
+/-- **Sum of two scaled squares over an odd prime field.** For a prime `p ≠ 2`, nonzero
+`x y : ZMod p`, and any `z : ZMod p`, some `u v : ZMod p` satisfy `u² * x + v² * y = z`.
+The roots `u` and `v` need not be nonzero. -/
+public lemma exists_scaled_squares_add_eq {p : ℕ} (hp : p.Prime) [Fact p.Prime] (hp2 : p ≠ 2)
     {x y : ZMod p} (hx : x ≠ 0) (hy : y ≠ 0) (z : ZMod p) :
     ∃ u v : ZMod p, u ^ 2 * x + v ^ 2 * y = z := by
   have hf : (C x * X ^ 2).degree = 2 := degree_C_mul_X_pow 2 hx
