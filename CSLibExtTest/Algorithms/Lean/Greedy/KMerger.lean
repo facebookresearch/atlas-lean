@@ -46,5 +46,26 @@ private meta def checkCalls (h total : ℕ) : Bool :=
 #guard checkCalls 0 10
 #guard checkCalls 1 19
 #guard checkCalls 2 3
+#guard checkCalls 2 512
+
+/-- Drain a family of sorted streams, comparing *each* emitted batch with the next slice
+of the reference merge. The extra empty call checks that no records are replayed. -/
+private meta def checkUntilEmpty (h : ℕ) (input : Streams ℕ (arity h)) : Bool :=
+  let expected := (List.ofFn input).flatten.mergeSort
+  let rec go : ℕ → State ℕ h → Streams ℕ (arity h) → List ℕ → Bool
+    | 0, _, _, rest => rest.isEmpty
+    | fuel + 1, state, streams, rest =>
+      let (xs, next, tail) := invoke h state streams
+      xs == rest.take (batch h) && go fuel next tail (rest.drop (batch h))
+  go (expected.length / batch h + 2) (empty ℕ h) input expected
+
+-- Concatenated, not interleaved, blocks: the lowest stream can exhaust its group first.
+#guard checkUntilEmpty 1 (fun i => (List.range 18).map (i.val * 18 + ·))
+#guard checkUntilEmpty 2 (fun i => (List.range 18).map (i.val * 18 + ·))
+
+-- Empty streams, heavy duplicates, and a tail much longer than its neighbors.
+#guard checkUntilEmpty 1 (fun i => (List.range ([0, 140, 0, 29][i.val]!)).map (· / 3))
+#guard checkUntilEmpty 2 (fun i => (List.range (if i.val % 4 = 0 then 0 else i.val ^ 2)).map
+  (fun x => (x / 3) * 5 + i.val % 5))
 
 end Cslib.Algorithms.Lean.KMerger.Tests
