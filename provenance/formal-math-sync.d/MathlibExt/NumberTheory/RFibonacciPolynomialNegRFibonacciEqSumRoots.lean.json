@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/RFibonacciPolynomialNegRFibonacciEqSumRoots.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a5fd556c7e1ab147de34eb0789ef466b3d796f374664603cfa72e7baeb369993", "rationale": "Move the proved `negRLucas_eq_sum_roots` from `WantedExt/NumberTheory/RFibonacciPolynomialWanted.lean` into the negative-order Binet module, preserving the declaration name, statement and docstring."}
+  ]
+}
