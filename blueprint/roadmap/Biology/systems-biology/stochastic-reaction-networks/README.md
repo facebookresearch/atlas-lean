@@ -22,3 +22,5 @@
 - [Single-molecule tracking in reaction networks](single-molecule-tracking-in-reaction-networks/README.md)
 - [Stochastic pairing of particles and agents](stochastic-pairing-of-particles-and-agents/README.md)
 - [Well-posedness of stochastic jump kinetics](well-posedness-of-stochastic-jump-kinetics/README.md)
+- [Product-form stationary distributions](product-form-stationary-distributions/README.md)
+- [Occupation measures of transcriptional processes](occupation-measures-of-transcriptional-processes/README.md)

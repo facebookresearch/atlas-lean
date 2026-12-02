@@ -6,6 +6,7 @@ Estimation from epidemiological and diagnostic data: contact matrices stratified
 - [Multiclass diagnostic classification](multiclass-diagnostic-classification/README.md)
 - [Poisson reporting of epidemic incidence](poisson-reporting-of-epidemic-incidence/README.md)
 - [Semi-quantitative group testing](semi-quantitative-group-testing/README.md)
+- [Stochastic models, estimation and inference](stochastic-models-estimation-and-inference/README.md)
 - [Structural identifiability with forcing inputs](structural-identifiability-with-forcing-inputs/README.md)
 - [Time-dependent serological prevalence estimation](time-dependent-serological-prevalence-estimation/README.md)
 - [Comparative age-period-cohort analysis](comparative-age-period-cohort-analysis/README.md)
@@ -21,3 +22,4 @@ Estimation from epidemiological and diagnostic data: contact matrices stratified
 - [Correlated dorfman pooled testing](correlated-dorfman-pooled-testing/README.md)
 - [Dynamic group testing for epidemic control](dynamic-group-testing-for-epidemic-control/README.md)
 - [Nested-pool group testing](nested-pool-group-testing/README.md)
+- [Epidemic inference and surveillance](epidemic-inference-and-surveillance/README.md)
