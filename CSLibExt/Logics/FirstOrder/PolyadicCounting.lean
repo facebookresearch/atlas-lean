@@ -103,6 +103,24 @@ theorem code_mem_finiteSatCodes (φ : Formula) : φ.code ∈ finiteSatCodes ↔ 
   · intro h
     exact ⟨φ, h, rfl⟩
 
+/-- A finitely valid sentence is closed and true on every nonempty finite carrier, for every
+interpretation of the predicates and every assignment. An open tautology is not a sentence. -/
+def FiniteValidSentence (φ : Formula) : Prop :=
+  φ.Scoped 0 ∧ ∀ (n : ℕ) (P : ℕ → Fin (n + 1) → Bool) (ρ : ℕ → Fin (n + 1)), φ.eval P ρ = true
+
+/-- Numeric codes of the finitely valid closed sentences, with the same syntactic numbering
+as the finite satisfiability problem. Noncodes are not included. -/
+def finiteValidCodes : Set ℕ := Formula.code '' {φ : Formula | FiniteValidSentence φ}
+
+/-- For a code of a formula the finite validity language tests both closure and validity. -/
+theorem code_mem_finiteValidCodes (φ : Formula) :
+    φ.code ∈ finiteValidCodes ↔ FiniteValidSentence φ := by
+  constructor
+  · rintro ⟨ψ, hψ, he⟩
+    exact Formula.code_injective he ▸ hψ
+  · intro h
+    exact ⟨φ, h, rfl⟩
+
 /-- When all tuples qualify, their count is the cardinality of the Cartesian power. -/
 theorem tupleCount_true (n k : ℕ) : tupleCount n k (fun _ ↦ true) = n ^ k := by
   simp [tupleCount]
