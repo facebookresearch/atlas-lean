@@ -100,14 +100,33 @@ example : ∃ A n, Clears opposite own A n ∧ 0 < n ∧ n ≤ 2 := by
     norm_num [Fintype.card_bool] at h₂
     omega
 
-/-- The complete-run theorem accepts a listing of both goods under these nonadditive values. -/
+/-- The maximum marginal of the complementary pair valuation is attained by adding `true`
+to the singleton `{false}`. Neither good is worth anything on its own. -/
+private theorem pairValue_maximum (i : Bool) : maximumMarginal (pairValue i) = 3 := by
+  apply le_antisymm
+  · rw [maximumMarginal_le_iff]
+    refine ⟨by norm_num, fun g s => ?_⟩
+    have h₁ : pairValue i (insert g s) ≤ 3 := by
+      unfold pairValue
+      split_ifs <;> norm_num
+    have h₂ : 0 ≤ pairValue i s := by
+      unfold pairValue
+      split_ifs <;> norm_num
+    exact (sub_le_self _ h₂).trans h₁
+  · simpa [pairValue] using marginal_le_maximum (pairValue i) true {false}
+
+/-- The complete run on both goods is EF1, uses at most four rotations, and every envy gap
+is bounded by the computed maximum marginal of three. -/
 example : ∃ A n, Run pairValue [true, false] (fun _ => none) A n ∧
-    (∀ g, ∃ i, A g = some i) ∧ IsEF1 pairValue A ∧ n ≤ 4 := by
+    (∀ g, ∃ i, A g = some i) ∧ IsEF1 pairValue A ∧ n ≤ 4 ∧
+    ∀ i j, pairValue i (Indivisible.bundle A (some j)) -
+      pairValue i (Indivisible.bundle A (some i)) ≤ 3 := by
   have hn : ([true, false] : List Bool).Nodup := by decide
   have ha (g : Bool) : g ∈ [true, false] := by cases g <;> decide
-  obtain ⟨A, n, hr, hcomplete, hEF1, hbound, _⟩ :=
+  obtain ⟨A, n, hr, hcomplete, hEF1, hbound, hgap⟩ :=
     envyCycleElimination pairValue pairValue_mono [true, false] hn ha
-  refine ⟨A, n, hr, hcomplete, hEF1, ?_⟩
-  simpa only [Fintype.card_bool] using hbound
+  refine ⟨A, n, hr, hcomplete, hEF1, ?_, fun i j => ?_⟩
+  · simpa only [Fintype.card_bool] using hbound
+  · simpa only [pairValue_maximum] using hgap i j
 
 end MathlibExtTest.GameTheory.FairDivision.EnvyCycleElimination

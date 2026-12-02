@@ -337,7 +337,8 @@ theorem exists_run [Finite ι] [Nonempty ι] [DecidableEq γ] (v : ι → Finset
 
 /-- With monotone bundle valuations, a run from an EF1 allocation ends at an EF1 allocation.
 The unallocated goods are exactly those unallocated initially and not in the supplied order.
-There are at most `n * (n - 1)` rotations per good. -/
+The run uses at most `goods.length * (n * (n - 1))` rotations in total, where `n` is the number
+of agents. -/
 theorem Run.spec [Fintype ι] [DecidableEq γ] {v : ι → Finset γ → ℝ}
     {A B : γ → Option ι} {r : ℕ} {goods : List γ} (run : Run v goods A B r)
     (hm : ∀ i, Monotone (v i)) (hA : IsEF1 v A) :
@@ -363,7 +364,8 @@ private noncomputable def marginalValues [DecidableEq γ] (u : Finset γ → ℝ
   exact insert 0 ((Finset.univ ×ˢ (Finset.univ : Finset γ).powerset).image
     (fun (p : γ × Finset γ) => u (insert p.1 p.2) - u p.2))
 
-/-- The largest one-good marginal value, including zero when there are no goods. -/
+/-- The maximum of zero and the gains `u (insert g s) - u s` over all goods `g` and bundles
+`s`. In particular, the value is zero when there are no goods. -/
 noncomputable def maximumMarginal [DecidableEq γ] (u : Finset γ → ℝ) : ℝ := by
   classical
   have h : (marginalValues u).Nonempty := ⟨0, by simp [marginalValues]⟩
@@ -386,6 +388,22 @@ private theorem maximumMarginal_nonneg [DecidableEq γ] (u : Finset γ → ℝ) 
   unfold maximumMarginal
   exact Finset.le_max' _ _ (by simp [marginalValues])
 
+/-- The maximum marginal is at most `c` exactly when `c` bounds zero and every one-good gain. -/
+theorem maximumMarginal_le_iff [DecidableEq γ] (u : Finset γ → ℝ) {c : ℝ} :
+    maximumMarginal u ≤ c ↔ 0 ≤ c ∧ ∀ g s, u (insert g s) - u s ≤ c := by
+  constructor
+  · intro h
+    exact ⟨(maximumMarginal_nonneg u).trans h, fun g s => (marginal_le_maximum u g s).trans h⟩
+  · rintro ⟨h₀, h⟩
+    classical
+    unfold maximumMarginal
+    apply Finset.max'_le
+    intro y hy
+    rcases Finset.mem_insert.mp hy with rfl | hy
+    · exact h₀
+    obtain ⟨⟨g, s⟩, _, rfl⟩ := Finset.mem_image.mp hy
+    exact h g s
+
 /-- For monotone valuations, the envy gap in an EF1 allocation is at most the
 observer's maximum one-good marginal value. -/
 theorem envy_gap_le_maximum [DecidableEq γ] {v : ι → Finset γ → ℝ} {A : γ → Option ι}
@@ -404,9 +422,9 @@ theorem envy_gap_le_maximum [DecidableEq γ] {v : ι → Finset γ → ℝ} {A :
       hm i (hb.symm ▸ Finset.empty_subset _)
     exact (sub_nonpos.mpr hi).trans (maximumMarginal_nonneg (v i))
 
-/-- Given any listing of the goods, the envy-cycle elimination procedure has a complete
-EF1 run for arbitrary monotone bundle valuations. At most `m * n * (n - 1)` rotations
-are used, and every envy gap is bounded by the observer's maximum one-good marginal value. -/
+/-- For a finite, nonempty set of agents with monotone bundle valuations, any listing of the
+`m` goods admits a complete EF1 run. With `n` agents, the run uses at most `m * n * (n - 1)`
+rotations, and every envy gap is bounded by the observer's maximum one-good marginal value. -/
 theorem envyCycleElimination [Fintype ι] [Nonempty ι] [DecidableEq γ]
     (v : ι → Finset γ → ℝ) (hm : ∀ i, Monotone (v i))
     (goods : List γ) (hn : goods.Nodup) (ha : ∀ g, g ∈ goods) :
