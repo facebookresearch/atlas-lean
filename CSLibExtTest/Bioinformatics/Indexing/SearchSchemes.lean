@@ -18,12 +18,13 @@ public meta import Mathlib.Data.Char
 
 Checked by `decide`: the parts of a split pattern and their start positions; mismatch counts,
 past the end of the text included, and their agreement with `HammingLE`; the counterexamples that
-show that `k` parts are not enough for `k` errors, for Hamming and for edit distance; an order
+show that `k` parts are not enough for `k` errors, for Hamming and for edit distance, and the
+edit-distance half of the pigeonhole principle applied to the same text with two parts; an order
 without the connectivity property; which searches of the example accept which distributions;
 that the example loses its losslessness without its third search, and is no search scheme for
 three errors; the orders and bounds of the searches of the pigeonhole strategy. Executed: that
 backward search reports exactly the occurrences on `banana`, at every position for several
-patterns, and the pigeonhole principle applied to a concrete text.
+patterns.
 -/
 
 namespace Cslib.Bioinformatics.Indexing.SearchSchemes
