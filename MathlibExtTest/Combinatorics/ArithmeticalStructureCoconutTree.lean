@@ -20,20 +20,26 @@ import MathlibExt.Combinatorics.ArithmeticalStructureCoconutTree
 
 open MetaMathlibExt
 
+private theorem adj_leaf_path {p s : ℕ} (j : Fin s) (i : Fin p) :
+    (coconutTree p s).Adj (.inr j) (.inl i) ↔ i.val + 1 = p := by
+  rw [SimpleGraph.adj_comm, coconutTree_adj_inl_inr]
+
 -- The leaf labels 2, 3, 3 have collective gcd one even though two coincide.
 example {g : ℕ} (h₂ : g ∣ 2) (h₃ : g ∣ 3) : g = 1 := by
   let d : Fin 3 ⊕ Fin 3 → ℕ := Sum.elim (fun _ => 2) ![3, 2, 2]
   let r : Fin 3 ⊕ Fin 3 → ℕ := Sum.elim ![2, 4, 6] ![2, 3, 3]
-  have h : IsSmoothCoconut 3 3 d r := by
-    refine ⟨⟨by decide, by decide, ?_, ?_⟩, by decide, by decide⟩
+  have ha : IsArithmeticalStructure (coconutTree 3 3) d r := by
+    refine isArithmeticalStructure_iff_fintype.mpr ⟨by decide, by decide, ?_, ?_⟩
     · intro v
-      classical
-      rw [finsum_mem_def, finsum_eq_sum_of_fintype, Fintype.sum_sum_type]
+      rw [Fintype.sum_sum_type]
       rcases v with i | i <;> fin_cases i <;>
-        simp [Fin.sum_univ_three, Set.indicator_apply, coconutTree, SimpleGraph.fromRel_adj, d, r]
+        simp [Fin.sum_univ_three, d, r, coconutTree_adj_inl_inl, coconutTree_adj_inl_inr,
+          coconutTree_not_adj_inr_inr, adj_leaf_path]
     · intro k hk
       have hd : k ∣ Nat.gcd 2 3 := Nat.dvd_gcd (hk (.inl 0)) (hk (.inr 1))
       exact Nat.dvd_one.mp hd
+  have h : IsSmoothCoconut 3 3 d r := (ha.isSmoothCoconut_iff (by decide)).mpr
+    ⟨by decide, (ha.coconut_tfae.out 1 3).mp (by decide)⟩
   apply h.eq_one_of_dvd_leaves
   intro j
   fin_cases j <;> first | exact h₂ | exact h₃
@@ -49,16 +55,12 @@ example : ∃ d r : Fin 1 ⊕ Fin 2 → ℕ,
   let d : Fin 1 ⊕ Fin 2 → ℕ := Sum.elim (fun _ => 1) (fun _ => 2)
   let r : Fin 1 ⊕ Fin 2 → ℕ := Sum.elim (fun _ => 2) (fun _ => 1)
   have ha : IsArithmeticalStructure (coconutTree 1 2) d r := by
-    refine ⟨by decide, by decide, ?_, ?_⟩
-    · intro v
-      classical
-      rw [finsum_mem_def, finsum_eq_sum_of_fintype, Fintype.sum_sum_type, Fin.sum_univ_one,
-        Fin.sum_univ_two]
-      simp only [Set.indicator_apply]
-      rcases v with i | i <;> fin_cases i <;>
-        simp [coconutTree, SimpleGraph.fromRel_adj, d, r]
-    · intro g hg
-      exact Nat.dvd_one.mp (hg (.inr 0))
+    refine isArithmeticalStructure_iff_fintype.mpr
+      ⟨by decide, by decide, ?_, fun g hg => Nat.dvd_one.mp (hg (.inr 0))⟩
+    intro v
+    rw [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_two]
+    rcases v with i | i <;> fin_cases i <;>
+      simp [d, r, coconutTree_adj_inl_inr, coconutTree_not_adj_inr_inr, adj_leaf_path]
   have hm := (ha.coconut_tfae.out 1 3).mp (by decide)
   have h : IsSmoothCoconut 1 2 d r := (ha.isSmoothCoconut_iff (by decide)).mpr ⟨by decide, hm⟩
   have hcenter : d (.inl 0) ≤ 1 := h.center_le_one_of_two (by decide)
@@ -72,13 +74,11 @@ private theorem twoPathSmooth : IsSmoothCoconut 2 3 (fun _ => 2) twoPathLabels :
   have ha : IsArithmeticalStructure (coconutTree 2 3) (fun _ => 2) twoPathLabels := by
     refine isArithmeticalStructure_iff_fintype.mpr
       ⟨by decide, by decide, ?_, fun g hg => Nat.dvd_one.mp (hg (.inr 0))⟩
-    have hAdj (j : Fin 3) (i : Fin 2) : (coconutTree 2 3).Adj (.inr j) (.inl i) ↔ i.val + 1 = 2 := by
-      rw [SimpleGraph.adj_comm, coconutTree_adj_inl_inr]
     intro v
     rw [Fintype.sum_sum_type, Fin.sum_univ_two, Fin.sum_univ_three]
     rcases v with i | i <;> fin_cases i <;>
       simp [twoPathLabels, coconutTree_adj_inl_inl, coconutTree_adj_inl_inr,
-        coconutTree_not_adj_inr_inr, hAdj]
+        coconutTree_not_adj_inr_inr, adj_leaf_path]
   exact (ha.isSmoothCoconut_iff (by decide)).mpr
     ⟨by decide, (ha.coconut_tfae.out 1 3).mp (fun _ _ => le_rfl)⟩
 
@@ -108,12 +108,13 @@ example : ∃ d r : Fin 3 ⊕ Fin 3 → ℕ,
   let d : Fin 3 ⊕ Fin 3 → ℕ := Sum.elim ![2, 3, 1] (fun _ => 5)
   let r : Fin 3 ⊕ Fin 3 → ℕ := Sum.elim ![1, 2, 5] (fun _ => 1)
   have h : IsArithmeticalStructure (coconutTree 3 3) d r := by
-    refine ⟨by decide, by decide, ?_, fun g hg => Nat.dvd_one.mp (hg (.inr 0))⟩
+    refine isArithmeticalStructure_iff_fintype.mpr
+      ⟨by decide, by decide, ?_, fun g hg => Nat.dvd_one.mp (hg (.inr 0))⟩
     intro v
-    classical
-    rw [finsum_mem_def, finsum_eq_sum_of_fintype, Fintype.sum_sum_type]
+    rw [Fintype.sum_sum_type]
     rcases v with i | i <;> fin_cases i <;>
-      simp [Fin.sum_univ_three, Set.indicator_apply, coconutTree, SimpleGraph.fromRel_adj, d, r]
+      simp [Fin.sum_univ_three, d, r, coconutTree_adj_inl_inl, coconutTree_adj_inl_inr,
+        coconutTree_not_adj_inr_inr, adj_leaf_path]
   have hd : ∀ i : Fin 3, i.val + 1 < 3 → 2 ≤ d (.inl i) := by decide
   refine ⟨d, r, h, rfl, (h.coconut_tfae.out 1 3).mp hd, ?_⟩
   have hgaps := (h.coconut_tfae.out 1 2).mp hd
