@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import Mathlib.Tactic.NormNum
 import MathlibExt.Combinatorics.Enumerative.FriedAlternatingBinomialIdentity
 
 /-! # Tests for `MathlibExt.Combinatorics.Enumerative.FriedAlternatingBinomialIdentity` -/
@@ -67,5 +68,32 @@ example (n r s : ℕ) (hr : r ≤ n) (hs : s ≤ 2 * r) (h : n < s) : lhs n r s 
     simp only [C, show ¬((0 : ℤ) ≤ 2 * n - 2 * r ∧ (0 : ℤ) ≤ n - s) by omega, ↓reduceIte]
   rw [lhs_eq_rhs n r s hr hs, rhs, hC]
   simp
+
+open MvPolynomial
+
+local notation "P₃" => MvPolynomial (Fin 3) ℤ
+local notation "D[" n "]" => (Finsupp.equivFunOnFinite.symm fun _ : Fin 3 ↦ (n : ℕ))
+
+-- At degree zero the product is the constant polynomial 1.
+example : ((1 + X 0 + X 1 - X 2 : P₃) ^ 0 * (1 + X 0 - X 1 + X 2) ^ 0 *
+    (1 - X 0 + X 1 + X 2) ^ 0).coeff D[0] = 1 := by
+  simp [coeff_one, Finsupp.ext_iff]
+
+-- Expand the three linear factors directly. The six permutations of x, y, z
+-- contribute four minus signs and two plus signs.
+example : ((1 + X 0 + X 1 - X 2 : P₃) * (1 + X 0 - X 1 + X 2) *
+    (1 - X 0 + X 1 + X 2)).coeff D[1] = -2 := by
+  change lcoeff ℤ D[1] _ = _
+  simp only [add_mul, mul_add, sub_mul, mul_sub, one_mul, mul_one,
+    MvPolynomial.X, monomial_mul_monomial, map_add, map_sub]
+  simp only [lcoeff_apply, coeff_monomial, coeff_one, Finsupp.ext_iff, Fin.forall_fin_succ,
+    Finsupp.add_apply, Finsupp.zero_apply, Finsupp.single_apply, Finsupp.coe_equivFunOnFinite_symm]
+  decide
+
+-- A client can use the identity without expanding the quadratic factors.
+example : ((1 + X 0 + X 1 - X 2 : P₃) ^ 2 * (1 + X 0 - X 1 + X 2) ^ 2 *
+    (1 - X 0 + X 1 + X 2) ^ 2).coeff D[2] = 10 := by
+  rw [coeff_diag_trinomial_product_eq_franel]
+  decide
 
 end MathlibExtTest.FriedAlternatingBinomialIdentity
