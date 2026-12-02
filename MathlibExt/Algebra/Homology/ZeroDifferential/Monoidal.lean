@@ -139,19 +139,30 @@ theorem ofGradedFunctor_mu_f (X Y : GradedObject I V) (i : I) :
   letI instDegreesMono : E.functor.Monoidal := degrees_monoidal
   letI instFromGradedMono : E.inverse.Monoidal := E.inverseMonoidal
   letI instEquivalenceMono : E.IsMonoidal := by infer_instance
-  have hc (Z : GradedObject I V) : E.counitIso.hom.app Z = 𝟙 Z := by rfl
-  have hId : (𝟙 X ⊗ₘ 𝟙 Y : X ⊗ Y ⟶ X ⊗ Y) = 𝟙 (X ⊗ Y) := by
-    exact GradedObject.Monoidal.id_tensorHom_id X Y
-  have hμ := E.functor_map_μ_inverse_comp_counitIso_hom_app_tensor X Y
-  simp only [hc] at hμ
-  rw [hId] at hμ
-  simp only [Category.comp_id] at hμ
   have hμi := congrArg
-    (fun f : E.functor.obj (E.inverse.obj X ⊗ E.inverse.obj Y) ⟶ X ⊗ Y => f i) hμ
-  dsimp only [E] at hμi
+    (fun f : E.functor.obj (E.inverse.obj X ⊗ E.inverse.obj Y) ⟶ X ⊗ Y => f i)
+    (E.functor_map_μ_inverse_comp_counitIso_hom_app_tensor X Y)
+  change (Functor.LaxMonoidal.μ (fromGraded V c) X Y).hom.f i ≫ 𝟙 ((X ⊗ Y) i) =
+    (Functor.OplaxMonoidal.δ (degrees V c) (E.inverse.obj X) (E.inverse.obj Y)) i ≫
+      (GradedObject.Monoidal.tensorHom (𝟙 X) (𝟙 Y)) i at hμi
+  have hId : (GradedObject.Monoidal.tensorHom (𝟙 X) (𝟙 Y)) i = 𝟙 ((X ⊗ Y) i) :=
+    congrArg (fun f : X ⊗ Y ⟶ X ⊗ Y => f i)
+      (GradedObject.Monoidal.id_tensorHom_id X Y)
+  have hδ : (Functor.OplaxMonoidal.δ (degrees V c)
+      (E.inverse.obj X) (E.inverse.obj Y)) i = 𝟙 ((X ⊗ Y) i) :=
+    degrees_delta_apply (E.inverse.obj X) (E.inverse.obj Y) i
   have hi : (Functor.LaxMonoidal.μ (fromGraded V c) X Y).hom.f i =
       𝟙 ((X ⊗ Y) i) := by
-    exact hμi.trans (degrees_delta_apply (E.inverse.obj X) (E.inverse.obj Y) i)
+    calc
+      (Functor.LaxMonoidal.μ (fromGraded V c) X Y).hom.f i =
+          (Functor.LaxMonoidal.μ (fromGraded V c) X Y).hom.f i ≫ 𝟙 ((X ⊗ Y) i) :=
+        (Category.comp_id _).symm
+      _ = (Functor.OplaxMonoidal.δ (degrees V c)
+          (E.inverse.obj X) (E.inverse.obj Y)) i ≫
+            (GradedObject.Monoidal.tensorHom (𝟙 X) (𝟙 Y)) i := hμi
+      _ = 𝟙 ((X ⊗ Y) i) ≫ 𝟙 ((X ⊗ Y) i) :=
+        congrArg₂ (fun (f g : (X ⊗ Y) i ⟶ (X ⊗ Y) i) => f ≫ g) hδ hId
+      _ = 𝟙 ((X ⊗ Y) i) := Category.id_comp _
   change (𝟙 _ ≫ (Functor.LaxMonoidal.μ (fromGraded V c) X Y).hom.f i) = 𝟙 _
   rw [Category.id_comp]
   exact hi
