@@ -34,5 +34,7 @@ does not alone construct this form.
 
 ## Sources
 
-- E. C. Lance, *Hilbert C*-Modules: A Toolkit for Operator Algebraists*, Cambridge University Press, 1995.
+- E. C. Lance, *Hilbert C*-Modules: A Toolkit for Operator Algebraists*,
+  Cambridge University Press, 1995, Chapter 5, “The KSGNS construction”,
+  discussion preceding Theorem 5.6 and Theorem 5.6.
 - [Source scope and checked module/modular references](../../../../sources/hilbert-cstar-module-reference-evidence.md)
