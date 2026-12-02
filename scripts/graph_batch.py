@@ -767,7 +767,7 @@ def placement_plan(base: str, head: str, bodies: dict[int, str], indexes=None) -
             chosen[module] = Placement(module, to, title, sources)
         elif module not in asked and module in unsure:
             plan.notes.append(unsure[module])
-    named = wiki.topic_folders(placements)
+    named = wiki.topic_folders(placements, taxonomy.get("subjects"))
     for module, item in sorted(chosen.items()):
         item.folder = named.get((item.to, item.title))
         elsewhere = sorted(page for page in pages().get(module, ())
@@ -789,7 +789,27 @@ def placement_plan(base: str, head: str, bodies: dict[int, str], indexes=None) -
                               if placement_of(module, placements) is None and subject_of(module, taxonomy) is None)
     plan.dropped = sorted(key for key in placements if key.split("/", 1)[0] in wiki.LIBRARIES
                           and key not in modules and key not in folders)
+    for key, note in kept_for_folders(placements, plan.dropped, plan.entries()):
+        plan.dropped.remove(key)
+        plan.notes.append(note)
     return plan
+
+
+def kept_for_folders(placements: dict, dropped: list[str], added: dict) -> list[tuple[str, str]]:
+    """The placements of *dropped*, modules that no longer exist, that stay, each with a note: one for each topic
+    whose placements name a folder (generate_wiki.topic_folders) and that other placements keep, among *placements*
+    without *dropped* and with *added*, none of which names it. Dropping it would move that topic's pages to the folder
+    of its title."""
+    survivors = {key: spot for key, spot in placements.items() if key not in set(dropped)} | added
+    kept = []
+    for topic, folder in sorted(wiki.topic_folders(placements).items()):
+        spots = [spot for spot in survivors.values() if (spot["to"], spot["title"]) == topic]
+        if spots and not any(spot.get("folder") for spot in spots):
+            key = min(key for key in dropped if (placements[key]["to"], placements[key]["title"]) == topic
+                      and placements[key].get("folder"))
+            kept.append((key, f"The placement of `{key}`, a module that no longer exists, stays: it alone names the "
+                              f"folder `{folder}` of topic {topic[1]!r} in {topic[0]}, which other placements keep."))
+    return kept
 
 
 def placement_entries(lines: list[str]) -> list[tuple[str, list[str]]]:
@@ -825,7 +845,8 @@ def edit_placements(text: str, added: dict[str, dict[str, str]], dropped: list[s
     line, as the file writes it, right after the entry whose module comes last before its own in plain string order,
     or first if none does: its place depends on the entries, not on when it is added, as insert_rows places a links
     file's rows. A dropped entry loses all its lines, and every other line stays as it is, an entry over several lines
-    included. ValueError if the placements block cannot be read entry by entry (placement_entries)."""
+    included. ValueError if the placements block cannot be read entry by entry (placement_entries); SystemExit if the
+    folders the edited placements name are no folders their topics can take (generate_wiki.topic_folders)."""
     lines = text.split("\n")
     try:
         start = lines.index(' "placements": {')
@@ -850,6 +871,8 @@ def edit_placements(text: str, added: dict[str, dict[str, str]], dropped: list[s
     expected = {key: value for key, value in before["placements"].items() if key not in set(dropped)} | added
     if after["placements"] != expected or {**after, "placements": None} != {**before, "placements": None}:
         raise ValueError("editing the placements changed something else")
+    # The folders the placements name, as the wiki will read them, checked before anything is written.
+    wiki.topic_folders(after["placements"], after.get("subjects"))
     return edited
 
 
@@ -1364,7 +1387,7 @@ def link_plan(base: str, head: str, bodies: dict[int, str], taxonomy: dict, inde
     pageless = {key for key in wanted if key in now and not now[key][1] and (key not in then or then[key][1])
                 and key not in taken}
 
-    named = wiki.topic_folders(taxonomy["placements"])
+    named = wiki.topic_folders(taxonomy["placements"], taxonomy.get("subjects"))
 
     def in_its_topic(target, page: str) -> bool:
         spot = placement_of("/".join(target.module), taxonomy["placements"])

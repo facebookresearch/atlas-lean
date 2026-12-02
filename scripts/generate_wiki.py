@@ -439,8 +439,10 @@ def topic_folders(placements: dict, subjects: dict | None = None) -> dict[tuple[
     slugify's limit can so keep the folder an editor named for its whole title. The run stops on a name that is no
     slug, a part's or a folder page's, or longer than a folder name can be; on placements of one topic that name
     different folders; on a name that another topic of the field has or would be numbered to (its title's slug, or
-    that slug and a number), as two topics would then share or swap a folder; and, with the taxonomy's *subjects*, on
-    a name one of the field's subfields has, or a topic named as its field, whose pages go on the field's own page."""
+    that slug and a number), as two topics would then share or swap a folder; on a folder in a subject's
+    `not-yet-classified/` field, whose topics the wiki makes for modules no placement covers, by their titles; and,
+    with the taxonomy's *subjects*, on a name one of the field's subfields has, or a topic named as its field, whose
+    pages go on the field's own page."""
     where = TAXONOMY.relative_to(ROOT) if TAXONOMY.is_relative_to(ROOT) else TAXONOMY
     found: dict[tuple[str, str], str] = {}
     for key, spot in sorted(placements.items()):
@@ -455,6 +457,10 @@ def topic_folders(placements: dict, subjects: dict | None = None) -> dict[tuple[
         if found.setdefault(topic, folder) != folder:
             raise SystemExit(f"{where}: the placements of topic {topic[1]!r} in {topic[0]} name the folders "
                              f"{found[topic]!r} and {folder!r}")
+        if topic[0].split("/")[1:] == [UNPLACED["slug"]]:
+            raise SystemExit(f"{where}: the placement of {key} names the folder {folder!r} in {topic[0]}, where the "
+                             "wiki makes a topic for each module no placement covers: name a folder only in a field "
+                             "of the taxonomy")
     topics = {(spot["to"], spot["title"]) for spot in placements.values() if isinstance(spot, dict) and "to" in spot}
     fields: dict[str, tuple[str, set[str]]] = {}
     for subject, entry in ((subjects or {}).items()):
