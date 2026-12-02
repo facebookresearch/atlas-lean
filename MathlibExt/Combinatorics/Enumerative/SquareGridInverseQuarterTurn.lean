@@ -30,13 +30,6 @@ by applying `σ⁻¹` in the forward direction.
 
 namespace MetaMathlibExt
 
-@[expose] public section
-
-/-- **Coordinates of the inverse quarter-turn.** The first coordinate is the old second
-coordinate, and the second is the reflection of the old first coordinate modulo `n`. -/
-public theorem cellR3_apply (n : ℕ) (c : ZMod n × ZMod n) :
-    cellR3 n c = (c.2, -1 - c.1) := rfl
-
 /-- **Square-grid tilings fixed by the rotation $r^3$, even $n$.** Let $n$ be an even positive
 integer, let $T$ be a finite set of tile designs, and let $\sigma$ be a permutation of $T$ with
 $\sigma^4 = 1$. Let $r^3$ be the cell map $(x, y) \mapsto (y, -1-x)$ of the $n \times n$ grid
@@ -75,7 +68,5 @@ public theorem squareGrid_r3_even {T : Type*} [Fintype T] [DecidableEq T]
     simpa only [Fintype.card_prod, Fintype.card_fin, ZMod.card, sq] using
       Fintype.card_congr (quarterTurnCellEquiv k)
   omega
-
-end
 
 end MetaMathlibExt
