@@ -105,10 +105,10 @@ inductive IsScenario : Perm E → List (EventKind × Perm E) → Perm E → Prop
   | cons {α β γ : Perm E} {k : EventKind} {steps : List (EventKind × Perm E)} :
       IsEvent k α β → IsScenario β steps γ → IsScenario α ((k, β) :: steps) γ
 
-/-- **Fusion, fission and block-interchange distance.** For genomes `α` and `β` on the same genes,
-`distance α β` is the least length of a scenario transforming `α` into `β` (`IsScenario`): the
-minimum number of fusions, fissions and block-interchanges transforming `α` into `β` (the infimum
-of a set of natural numbers, `0` if it were empty).
+/-- **Fusion, fission and block-interchange distance of circular genomes.** For genomes `α` and
+`β` on the same genes, `distance α β` is the least length of a scenario transforming `α` into `β`
+(`IsScenario`): the minimum number of fusions, fissions and block-interchanges transforming `α`
+into `β` (the infimum of a set of natural numbers, `0` if it were empty).
 
 Source: C. L. Lu, Y. L. Huang, T. C. Wang and H.-T. Chiu, *Analysis of circular genome
 rearrangement by fusions, fissions and block-interchanges*, BMC Bioinformatics 7 (2006), 295,
