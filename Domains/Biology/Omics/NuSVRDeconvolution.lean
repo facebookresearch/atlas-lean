@@ -12,155 +12,120 @@ public import CSLibExt.MachineLearning.Regression.LeastSquares
 public import CSLibExt.MachineLearning.Regression.NuSVR
 
 /-!
-# Linear ν-support vector regression for cell-type deconvolution
+# Relative cell-type deconvolution by linear ν-support vector regression
 
-The inputs are a standardized bulk expression profile `m` and a standardized signature matrix
-`B`, indexed by gene first (the transpose of the cell-by-gene matrix in the mixture equation).
-The fit uses unrestricted slopes and an unpenalized intercept. Only the slopes enter the
-reported relative cell fractions. The final selection compares successful
-fits for the three candidate values using squared reconstruction error, which has the same
-ordering as RMSE for a fixed positive gene count. Signature construction and input
-standardization are not part of the optimization problem.
+Rows of the signature matrix are genes and columns are reference cell types, so a fraction vector
+`p` reconstructs the mixture as `B *ᵥ p`. Standardize the bulk expression profile across genes
+and the signature matrix across all entries at once. Both the ν-SVR fits and their reconstruction
+scores use these standardized data. The intercept belongs to the regression but not to the
+reported relative fractions or the reconstruction. Signature construction is not part of the fit.
 
-Newman, Liu, Green, Gentles, Feng, Xu, Hoang, Diehn and Alizadeh, “Robust enumeration of cell
-subsets from tissue expression profiles”, Nature Methods 12 (2015), 453–457, Online Methods,
-“Deconvolution model” and “Support vector regression (SVR)”, doi:10.1038/nmeth.3337.
-The optimization convention is that of Schölkopf, Smola, Williamson and Bartlett,
-“New support vector algorithms”, Neural Computation 12 (2000), 1207–1245.
+Newman et al., “Robust enumeration of cell subsets from tissue expression profiles”, Nature
+Methods 12 (2015), 453–457, Online Methods, “Support vector regression (SVR)”,
+doi:10.1038/nmeth.3337, specify zero mean and unit variance. The CIBERSORT R implementation uses
+`sd` (sample divisor `n−1`); the zero-deviation convention below totalizes that operation.
 -/
 
 @[expose] public section
 
 namespace Domains.Biology.Omics.NuSVRDeconvolution
 
-open Finset Set Cslib.MachineLearning.NuSVR
+open Cslib.MachineLearning NuSVR
 
 noncomputable section
 
 variable {G K : ℕ}
 
-/-- CIBERSORT's relative cell fractions: clip the slopes at zero and divide by their sum.
-There is no estimate if no positive coefficient survives clipping. -/
-def fractions (w : Fin K → ℝ) : Option (Fin K → ℝ) :=
-  let s := ∑ k, max (w k) 0
-  if 0 < s then some (fun k ↦ max (w k) 0 / s) else none
+/-- The relative-mode CIBERSORT estimator for a raw gene-by-type matrix `B`, raw bulk profile
+`m`, `G > 0` genes and cost `C > 0`. Let `Z_i = (x_i − μ)/√(∑ j, (x_j − μ)²/(n−1))`,
+where `μ = (∑ j, x_j)/n`. Set `y = Z(m)` across genes and `X = Z(B)` over all `G·K` entries
+with one common mean and deviation, not one per column. Zero deviation gives zero scores
+(including a singleton); a constant profile or signature gives no estimate.
 
-/-- A failed estimate is precisely an all-nonpositive fit. -/
-theorem fractions_eq_none_iff (w : Fin K → ℝ) : fractions w = none ↔ ∀ k, w k ≤ 0 := by
-  have hs := sum_pos_iff_of_nonneg (s := Finset.univ) (fun k _ ↦ le_max_right (w k) 0)
-  simp [fractions, hs]
-
-/-- Every returned estimate is a probability vector, including when some types are clipped. -/
-theorem fractions_nonneg_sum_one {w p : Fin K → ℝ} (hp : fractions w = some p) :
-    (∀ k, 0 ≤ p k) ∧ ∑ k, p k = 1 := by
-  simp only [fractions] at hp
-  split at hp
-  · rename_i hs
-    cases hp
-    refine ⟨fun k ↦ div_nonneg (le_max_right ..) hs.le, ?_⟩
-    simp only [div_eq_mul_inv, ← sum_mul, mul_inv_cancel₀ hs.ne']
-  · contradiction
-
-/-- Multiplying all slopes by the same positive factor preserves success, failure and fractions. -/
-theorem fractions_pos_smul (w : Fin K → ℝ) {c : ℝ} (hc : 0 < c) :
-    fractions (c • w) = fractions w := by
-  have h (k : Fin K) : max ((c • w) k) 0 = c * max (w k) 0 := by
-    simp [mul_max_of_nonneg _ _ hc.le, smul_eq_mul]
-  simp only [fractions, h, ← mul_sum, mul_pos_iff_of_pos_left hc, mul_div_mul_left _ _ hc.ne']
-
-/-- Reconstruction error for reported fractions: the squared discrepancies from the mixture
-`p × B`, without the SVR intercept. For `G > 0` its ordering is the ordering of RMSE. -/
-def reconstructionError (B : Fin G → Fin K → ℝ) (m : Fin G → ℝ) (p : Fin K → ℝ) : ℝ :=
-  Cslib.MachineLearning.LeastSquares.rss (Matrix.of B) m p
-
-/-- Choose the available candidate with lower score, preferring the left on ties. -/
-def better {α : Type*} (score : α → ℝ) : Option α → Option α → Option α :=
-  Option.merge fun a b ↦ if score a ≤ score b then a else b
-
-private theorem better_spec {α : Type*} (score : α → ℝ) (p q : Option α) :
-    (better score p q = none ↔ p = none ∧ q = none) ∧
-      ∀ r, better score p q = some r → (some r = p ∨ some r = q) ∧
-        ∀ s, (some s = p ∨ some s = q) → score r ≤ score s := by
-  cases p <;> cases q <;> simp [better, Option.merge]
-  split <;> simp [*]
-  linarith
-
-/-- Select the relative fractions with smallest reconstruction error among the fitted slopes
-at ν = 1/4, 1/2 and 3/4, in that order. Failed fits are ignored; earlier fits win ties. -/
-def selectFractions (B : Fin G → Fin K → ℝ) (m : Fin G → ℝ) (slopes : ℝ → Fin K → ℝ) :
+For `ν = 1/4, 1/2, 3/4`, minimize `½∑ k, w_k² + Cνε + (C/G)∑ g, max(|y_g − (Xw)_g − b| − ε, 0)`
+over `(w,b,ε)` with `ε ≥ 0`. Put `s = ∑ k, max(w_k, 0)`; discard fits with `s = 0` and let
+`p_k = max(w_k, 0)/s` otherwise. Return the first surviving `p` minimizing `∑ g, (y_g − (Xp)_g)²`
+(equivalently RMSE), or `none` if every fit is discarded. -/
+def deconvolve (B : Matrix (Fin G) (Fin K) ℝ) (m : Fin G → ℝ) (C : ℝ) (hG : 0 < G) (hC : 0 < C) :
     Option (Fin K → ℝ) :=
-  let best := better (reconstructionError B m)
-  best (fractions (slopes (1 / 4))) (best (fractions (slopes (1 / 2))) (fractions (slopes (3 / 4))))
+  let X := sampleZScoreMatrix B
+  let y := sampleZScore m
+  selectFractions (LeastSquares.rss X y) [1 / 4, 1 / 2, 3 / 4] fun ν ↦
+    if hν : 0 < ν then (exists_optimal_fit X y hG hC hν).choose.1 else 0
 
-/-- Selection fails exactly when all three fits have no positive slope. -/
-theorem selectFractions_eq_none_iff (B : Fin G → Fin K → ℝ) (m : Fin G → ℝ)
-    (w : ℝ → Fin K → ℝ) : selectFractions B m w = none ↔ (∀ k, w (1 / 4) k ≤ 0) ∧
-      (∀ k, w (1 / 2) k ≤ 0) ∧ (∀ k, w (3 / 4) k ≤ 0) := by
-  simp only [selectFractions, (better_spec _ _ _).1, fractions_eq_none_iff]
-
-/-- A selected estimate comes from one of the three fits and scores no worse than any
-successful candidate. -/
-theorem selectFractions_spec (B : Fin G → Fin K → ℝ) (m : Fin G → ℝ) (w : ℝ → Fin K → ℝ)
-    {p : Fin K → ℝ} (hp : selectFractions B m w = some p) :
-    (∃ ν ∈ ({1 / 4, 1 / 2, 3 / 4} : Finset ℝ), fractions (w ν) = some p) ∧
-      ∀ ν ∈ ({1 / 4, 1 / 2, 3 / 4} : Finset ℝ), ∀ q, fractions (w ν) = some q →
-        reconstructionError B m p ≤ reconstructionError B m q := by
-  classical
-  let f := reconstructionError B m
-  let u := fractions (w (1 / 4))
-  let v := fractions (w (1 / 2))
-  let t := fractions (w (3 / 4))
-  change better f u (better f v t) = some p at hp
-  have ⟨hsrc, hmin⟩ := (better_spec f u _).2 p hp
-  have hvt := better_spec f v t
-  constructor
-  · rcases hsrc with hu | h
-    · exact ⟨1 / 4, by simp, hu.symm⟩
-    · rcases (hvt.2 p h.symm).1 with hv | ht
-      · exact ⟨1 / 2, by simp, hv.symm⟩
-      · exact ⟨3 / 4, by simp, ht.symm⟩
-  · intro ν hν q hq
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hν
-    rcases hν with rfl | rfl | rfl
-    · exact hmin q (Or.inl hq.symm)
-    all_goals
-      cases h : better f v t with
-      | none => simp_all [u, v, t]
-      | some r =>
-        apply (hmin r (Or.inr h.symm)).trans
-        apply (hvt.2 r h).2
-        first | exact Or.inl hq.symm | exact Or.inr hq.symm
-
-/-- CIBERSORT relative-mode estimator for **already standardized** expression data. Before
-calling this estimator, standardize the response across genes, and use one common mean and
-one common standard deviation across *all* entries of the signature matrix, not per column.
-This function does not perform either transformation. It chooses an actual ν-SVR optimum for
-each of the three candidate values and selects the successful fractions of least reconstruction
-error (or returns `none` if every optimal slope vector is nonpositive). -/
-def deconvolve (B : Fin G → Fin K → ℝ) (m : Fin G → ℝ) (C : ℝ) (hG : 0 < G) (hC : 0 < C) :
-    Option (Fin K → ℝ) :=
-  selectFractions B m fun ν ↦
-    if hν : 0 < ν then (exists_optimal_fit B m hG hC hν).choose.1 else 0
-
-/-- Any choice of optimal fits at the three candidate values gives the same deconvolution,
-even if the chosen intercepts or half-widths differ. No conditions are imposed elsewhere. -/
-theorem deconvolve_eq_selectFractions (B : Fin G → Fin K → ℝ) (m : Fin G → ℝ) (C : ℝ)
+/-- Suppose `G > 0`, `C > 0`, and for each `ν ∈ {1/4, 1/2, 3/4}` the supplied fit `x ν` has
+nonnegative width and minimizes the reduced objective over nonnegative widths for the jointly
+standardized signature and separately standardized profile. Selecting from those slopes by the
+standardized residual sum of squares gives exactly `deconvolve`, regardless of the choices of
+intercepts and widths. There is no hypothesis on `x` outside the grid. -/
+theorem deconvolve_eq_selectFractions (B : Matrix (Fin G) (Fin K) ℝ) (m : Fin G → ℝ) (C : ℝ)
     (hG : 0 < G) (hC : 0 < C) (x : ℝ → Fit K)
-    (hx : ∀ ν ∈ ({1 / 4, 1 / 2, 3 / 4} : Finset ℝ), 0 ≤ (x ν).2.2 ∧
-      IsMinOn (reducedObjective B m C ν) {y | 0 ≤ y.2.2} (x ν)) :
-    deconvolve B m C hG hC = selectFractions B m (fun ν ↦ (x ν).1) := by
+    (hx : ∀ ν ∈ ([1 / 4, 1 / 2, 3 / 4] : List ℝ), 0 ≤ (x ν).2.2 ∧
+      IsMinOn (reducedObjective (sampleZScoreMatrix B) (sampleZScore m) C ν)
+        {z | 0 ≤ z.2.2} (x ν)) :
+    deconvolve B m C hG hC = selectFractions (LeastSquares.rss (sampleZScoreMatrix B)
+      (sampleZScore m)) [1 / 4, 1 / 2, 3 / 4] (fun ν ↦ (x ν).1) := by
+  let X := sampleZScoreMatrix B
+  let y := sampleZScore m
   let w (ν : ℝ) : Fin K → ℝ :=
-    if h : 0 < ν then (exists_optimal_fit B m hG hC h).choose.1 else 0
-  have hw (ν : ℝ) (h : 0 < ν) (hν : ν ∈ ({1 / 4, 1 / 2, 3 / 4} : Finset ℝ)) :
-      w ν = (x ν).1 := by
+    if h : 0 < ν then (exists_optimal_fit X y hG hC h).choose.1 else 0
+  have hw (ν : ℝ) (hν : ν ∈ ([1 / 4, 1 / 2, 3 / 4] : List ℝ)) : w ν = (x ν).1 := by
+    have h : 0 < ν := by
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hν
+      rcases hν with rfl | rfl | rfl <;> norm_num
     dsimp only [w]
     rw [dite_eq_left h]
-    obtain ⟨he, hm⟩ := (exists_optimal_fit B m hG hC h).choose_spec
+    obtain ⟨he, hm⟩ := (exists_optimal_fit X y hG hC h).choose_spec
     exact optimal_slopes_unique hC.le he (hx ν hν).1 hm (hx ν hν).2
-  change selectFractions B m w = _
+  change selectFractions _ _ w = _
   unfold selectFractions
-  rw [hw (1 / 4) (by norm_num) (by simp), hw (1 / 2) (by norm_num) (by simp),
-    hw (3 / 4) (by norm_num) (by simp)]
+  congr 1
+  exact List.filterMap_congr fun ν hν ↦ congrArg fractions (hw ν hν)
+
+/-- For `G > 0`, `C > 0` and any raw matrix, profile and real offset `c`, replacing every
+`m_g` by `m_g + c` leaves the entire estimate unchanged, including failure. -/
+theorem deconvolve_add_const_response (B : Matrix (Fin G) (Fin K) ℝ) (m : Fin G → ℝ) (c C : ℝ)
+    (hG : 0 < G) (hC : 0 < C) : deconvolve B (fun g ↦ m g + c) C hG hC =
+      deconvolve B m C hG hC := by
+  simp only [deconvolve, sampleZScore_add_const]
+
+/-- For any raw inputs with `G > 0` and `C > 0`, if either the response is constant across
+genes or all entries of the signature matrix are equal, the estimator returns `none`. -/
+theorem deconvolve_eq_none_of_constant (B : Matrix (Fin G) (Fin K) ℝ) (m : Fin G → ℝ) (C : ℝ)
+    (hG : 0 < G) (hC : 0 < C)
+    (h : (∃ c, ∀ g, m g = c) ∨ (∃ c, ∀ g k, B g k = c)) : deconvolve B m C hG hC = none := by
+  rcases h with ⟨c, hm⟩ | ⟨c, hB⟩
+  · have hy : sampleZScore m = 0 := (congrArg sampleZScore (funext hm)).trans (sampleZScore_const c)
+    rw [deconvolve_eq_selectFractions _ _ _ _ _ (fun _ ↦ 0)]
+    · rw [selectFractions_eq_none_iff]; simp
+    · intro ν hν
+      have hn : 0 ≤ ν := by
+        simp only [List.mem_cons, List.not_mem_nil, or_false] at hν
+        rcases hν with rfl | rfl | rfl <;> norm_num
+      rw [hy]
+      refine ⟨le_rfl, isMinOn_iff.mpr fun z hz ↦ ?_⟩
+      have he : 0 ≤ z.2.2 := hz
+      simp only [reducedObjective, Prod.fst_zero, Prod.snd_zero, NuSVR.residual, Matrix.mulVec_zero,
+        Pi.zero_apply, sub_zero, penalty, zero_pow (by decide : 2 ≠ 0), Finset.sum_const_zero,
+        zero_div, mul_zero, add_zero, tubeLoss, abs_zero, max_self]
+      positivity
+  · have hz : sampleZScoreMatrix B = 0 := by
+      have hc : Function.uncurry B = fun _ ↦ c := funext fun ⟨g,k⟩ ↦ hB g k
+      ext g k
+      simp only [sampleZScoreMatrix, Matrix.of_apply, hc, sampleZScore_const, Pi.zero_apply,
+        Matrix.zero_apply]
+    unfold deconvolve
+    rw [hz, selectFractions_eq_none_iff]
+    intro ν hν k
+    have hn : 0 < ν := by
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hν
+      rcases hν with rfl | rfl | rfl <;> norm_num
+    rw [dite_eq_left hn]
+    obtain ⟨he, hm⟩ := (exists_optimal_fit (0 : Matrix (Fin G) (Fin K) ℝ) (sampleZScore m)
+      hG hC hn).choose_spec
+    obtain ⟨d, _, _, hw⟩ := exists_dual_certificate hC.le he hm
+    rw [hw]
+    simp [dualWeight]
 
 end
 

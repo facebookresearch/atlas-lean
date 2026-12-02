@@ -14,12 +14,12 @@ import CSLibExt.MachineLearning.Regression.NuSVR
 
 namespace CSLibExtTest.MachineLearning.Regression.NuSVR
 
-open Cslib.MachineLearning.NuSVR
+open Matrix Cslib.MachineLearning NuSVR
 
 noncomputable section
 
 -- Two observations, one predictor, nonzero intercept; the signed dual weights are (-1/2, 1/2).
-private def B : Fin 2 → Fin 1 → ℝ := ![fun _ ↦ -1, fun _ ↦ 1]
+private def B : Matrix (Fin 2) (Fin 1) ℝ := !![-1; 1]
 private def m : Fin 2 → ℝ := ![1, 5]
 private def fit : Fit 1 := (fun _ ↦ 1, 3, 1)
 private def d : Multipliers 2 := (![0, 1 / 2], ![1 / 2, 0])
@@ -29,7 +29,8 @@ private theorem box_balance_budget : dualFeasible 2 (1 / 2) d := by
 
 private theorem matching_values : dualObjective B m d = 3 / 2 ∧
     reducedObjective B m 2 (1 / 2) fit = 3 / 2 := by
-  norm_num [dualObjective, dualWeight, reducedObjective, penalty, tubeLoss, residual, B, m, d, fit,
+  norm_num [dualObjective, dualWeight, Matrix.vecMul, Pi.sub_apply, dotProduct, reducedObjective,
+    penalty, tubeLoss, NuSVR.residual, Matrix.mulVec, B, m, d, fit,
     Fin.sum_univ_two, Fin.sum_univ_one, abs_of_nonpos, max_def]
 
 -- Equality against a nonzero feasible dual witness certifies the numerical global optimum.
@@ -39,23 +40,27 @@ example : IsMinOn (reducedObjective B m 2 (1 / 2)) {x | 0 ≤ x.2.2} fit := by
   rw [matching_values.2, ← matching_values.1, ← primalObjective_withSlacks B m 2 (1 / 2) hx]
   exact weak_duality (withSlacks_mem B m hx) box_balance_budget
 
+-- The matrix operations agree with the signed dual combination and the fitted residuals.
+example : residual B m fit 0 = -1 ∧ residual B m fit 1 = 1 := by
+  norm_num [NuSVR.residual, Matrix.mulVec, dotProduct, B, m, fit, Fin.sum_univ_one]
+
 example : dualWeight B d = fun _ ↦ 1 := by
   funext k
-  norm_num [dualWeight, B, d, Fin.sum_univ_two]
+  norm_num [dualWeight, Matrix.vecMul, Pi.sub_apply, dotProduct, B, d, Fin.sum_univ_two]
 
 -- A fit with violations on both sides pays C/G times the sum, not the sum or the mean alone.
 example : reducedObjective B m 3 (1 / 2) (fun _ ↦ 0, 4, 1 / 2) = 21 / 4 := by
-  norm_num [reducedObjective, penalty, tubeLoss, residual, B, m, Fin.sum_univ_two,
-    Fin.sum_univ_one, max_def]
+  norm_num [reducedObjective, penalty, tubeLoss, NuSVR.residual, Matrix.mulVec, dotProduct, B, m,
+    Fin.sum_univ_two, Fin.sum_univ_one, max_def]
 
 -- The two directional slacks cannot be interchanged.
 example : (((fun _ ↦ 0, 0, 1), fun _ ↦ 0, fun _ ↦ 2) : PrimalPoint 1 1) ∈
-    feasible (fun _ _ ↦ 0) (fun _ ↦ -3) := by
-  norm_num [feasible, residual]
+    feasible 0 (fun _ ↦ -3) := by
+  norm_num [feasible, NuSVR.residual, Matrix.mulVec, dotProduct]
 
 example : (((fun _ ↦ 0, 0, 1), fun _ ↦ 2, fun _ ↦ 0) : PrimalPoint 1 1) ∉
-    feasible (fun _ _ ↦ 0) (fun _ ↦ -3) := by
-  norm_num [feasible, residual]
+    feasible 0 (fun _ ↦ -3) := by
+  norm_num [feasible, NuSVR.residual, Matrix.mulVec, dotProduct]
 
 example : tubeLoss (-3) 1 = 2 ∧ tubeLoss (-1) 1 = 0 ∧ tubeLoss (1 / 2) 1 = 0 := by
   norm_num [tubeLoss, abs_of_nonpos, max_def]
@@ -63,6 +68,12 @@ example : tubeLoss (-3) 1 = 2 ∧ tubeLoss (-1) 1 = 0 ∧ tubeLoss (1 / 2) 1 = 0
 -- The slack reduction requires a nonnegative half-width.
 example : tubeLoss 0 (-1) ≠ max ((0 : ℝ) - (-1)) 0 + max (-0 - (-1)) 0 := by
   norm_num [tubeLoss, max_def]
+
+-- With negative cost even nonnegative extra slack can beat the reduced objective.
+example : let z : PrimalPoint 1 1 := ((0, 0, 0), 1, 1)
+    z ∈ feasible 0 0 ∧ primalObjective (-1) 0 z < reducedObjective (G := 1) 0 0 (-1) 0 z.1 := by
+  norm_num [primalObjective, reducedObjective, feasible, NuSVR.residual, tubeLoss, penalty,
+    Fin.sum_univ_one]
 
 -- Each invalid multiplier pair violates a different dual constraint.
 example : ¬ dualFeasible 2 (1 / 2) ((![0, 1], ![0, 0]) : Multipliers 2) := by
@@ -83,14 +94,15 @@ example : ¬ dualFeasible 2 1 ((![0, 0], ![-1 / 4, 1 / 4]) : Multipliers 2) := b
 
 -- At ν = 1 the slope can be unique while both intercept and width have ties.
 private theorem flat_min {b e : ℝ}
-    (h : reducedObjective (K := 1) (fun _ _ ↦ 0) (![-1, 1] : Fin 2 → ℝ) 1 1
+    (h : reducedObjective (K := 1) 0 (![-1, 1] : Fin 2 → ℝ) 1 1
       (fun _ ↦ 0, b, e) = 1) :
-    IsMinOn (reducedObjective (K := 1) (fun _ _ ↦ 0) (![-1, 1] : Fin 2 → ℝ) 1 1)
+    IsMinOn (reducedObjective (K := 1) 0 (![-1, 1] : Fin 2 → ℝ) 1 1)
       {x | 0 ≤ x.2.2} (fun _ ↦ 0, b, e) := by
   have hd : dualFeasible 1 1 d := by
     norm_num [dualFeasible, d, Fin.forall_fin_two, Fin.sum_univ_two, Set.mem_Icc]
-  have hv : dualObjective (K := 1) (fun _ _ ↦ 0) (![-1, 1] : Fin 2 → ℝ) d = 1 := by
-    norm_num [dualObjective, dualWeight, penalty, d, Fin.sum_univ_two, Fin.sum_univ_one]
+  have hv : dualObjective (K := 1) 0 (![-1, 1] : Fin 2 → ℝ) d = 1 := by
+    norm_num [dualObjective, dualWeight, Matrix.vecMul, Pi.sub_apply, dotProduct, penalty, d,
+      Fin.sum_univ_two, Fin.sum_univ_one]
   apply isMinOn_iff.mpr
   intro x hx
   rw [h, ← primalObjective_withSlacks _ _ 1 1 hx]
@@ -98,14 +110,15 @@ private theorem flat_min {b e : ℝ}
 
 example : ∃ x y : Fit 1, x.2.1 ≠ y.2.1 ∧ x.2.2 ≠ y.2.2 ∧ x.1 = y.1 ∧
     (∀ z ∈ ({x, y} : Set (Fit 1)), 0 ≤ z.2.2 ∧
-      IsMinOn (reducedObjective (fun _ _ ↦ 0) (![-1, 1] : Fin 2 → ℝ) 1 1) {t | 0 ≤ t.2.2} z) := by
+      IsMinOn (reducedObjective 0 (![-1, 1] : Fin 2 → ℝ) 1 1) {t | 0 ≤ t.2.2} z) := by
   refine ⟨(fun _ ↦ 0, 1, 0), (fun _ ↦ 0, 0, 1), by norm_num, by norm_num, rfl, ?_⟩
   intro z hz
   rcases hz with rfl | rfl <;> constructor
   all_goals norm_num
   all_goals
     apply flat_min
-    norm_num [reducedObjective, penalty, tubeLoss, residual, Fin.sum_univ_two, max_def]
+    norm_num [reducedObjective, penalty, tubeLoss, NuSVR.residual, Matrix.mulVec, dotProduct,
+      Fin.sum_univ_two, max_def]
 
 end
 
