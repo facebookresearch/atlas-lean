@@ -11,7 +11,6 @@ public import Domains.Biology.StatisticalGenetics.BerksonFiniteSelection
 import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
 import Mathlib.Algebra.GroupWithZero.Units.Basic
 import Mathlib.Tactic.Ring
-import Mathlib.Topology.Instances.Real.Lemmas
 
 /-!
 # Single-disease groups with equal selective rates are compared validly
@@ -30,7 +29,6 @@ two such groups with `t d = t r` give equal frequencies
 
 namespace WantedExt.Biology.StatisticalGenetics.BerksonBiasWanted
 
-open Filter Topology
 open Domains.Biology.StatisticalGenetics.BerksonFiniteSelection
   (diseaseSetProb hospitalMass hospitalFrequency hospitalFrequency_eq_sum_erase)
 
