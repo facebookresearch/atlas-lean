@@ -64,20 +64,6 @@ theorem_wanted ducciCoeff_vanish_mod (p k n1 c s : ℕ)
     (hs : ¬ ∃ b : ℕ, b < n1 ∧ s = b * p ^ k + 1) :
     ((ducciCoeff (p ^ k * n1) (c * p ^ k) s : ℤ) : ZMod p) = 0
 
-/-- **Ducci predecessor criterion for even length.** Let $m \ge 0$ be an integer, let $n \ge 2$ be
-even, and write $\mathbb{Z}_m = \mathbb{Z}/m\mathbb{Z}$ (so $\mathbb{Z}_0 = \mathbb{Z}$). A tuple
-$x = (x_1, \dots, x_n) \in \mathbb{Z}_m^n$ has a Ducci predecessor, that is, a tuple
-$y \in \mathbb{Z}_m^n$ with $y_i + y_{i+1} = x_i$ for all $i$ (indices taken cyclically, so
-$y_{n+1} = y_1$), if and only if $x_1 - x_2 + x_3 - \cdots + x_{n-1} - x_n = 0$ in $\mathbb{Z}_m$.
-
-Source: Mark L. Lewis and Shannon M. Tefft, "The Maximum
-Length for Ducci Sequences on `ℤ_m^n` when `n` is Even",
-Theorem 2. -/
-theorem_wanted ducci_pred_iff (m n : ℕ) [NeZero n]
-    (hn : Even n) (x : Fin n → ZMod m) :
-    (∃ y : Fin n → ZMod m, ∀ i : Fin n, y i + y (i + 1) = x i) ↔
-      ∑ i : Fin n, (-1 : ZMod m) ^ i.val * x i = 0
-
 /-- **Theorem 1 (1)**: for even `n` and `m ≥ 2` with
 `gcd(n, m) = 1`, `L_m(n) = 1`.
 
@@ -89,18 +75,6 @@ is `0`, already in its cycle, so `L_1(n) = 0`. -/
 theorem_wanted ducciMaxLength_eq_one_of_coprime (m n : ℕ) [NeZero m] [NeZero n] (hn : Even n)
     (hm : 2 ≤ m) (hnm : Nat.Coprime n m) :
     ducciMaxLength m n = 1
-
-/-- **Theorem 1 (2)**: for even `n = p^k n₁` and
-`m = p m₁` with `p` prime, `k ≥ 1`, `gcd(n₁, m₁) = 1` and
-`p ∤ n₁, m₁`, `L_m(n) = p^k`.
-
-Source: Mark L. Lewis and Shannon M. Tefft, "The Maximum
-Length for Ducci Sequences on `ℤ_m^n` when `n` is Even",
-INTEGERS 26 (2026), Article A17, Theorem 1, part 2 (`integers-2026-A17-thm-1`). -/
-theorem_wanted ducciMaxLength_eq_prime_pow (m n p k n₁ m₁ : ℕ) [NeZero m] [NeZero n] (hn : Even n)
-    (hp : p.Prime) (hk : 1 ≤ k) (hn₁ : n = p ^ k * n₁) (hm₁ : m = p * m₁)
-    (hcop : Nat.Coprime n₁ m₁) (hpn : ¬ p ∣ n₁) (hpm : ¬ p ∣ m₁) :
-    ducciMaxLength m n = p ^ k
 
 /-- **Theorem 1 (3)**: for even `n = p^k n₁` and
 `m = p^l m₁` with `p` prime, `k, l ≥ 1`,
