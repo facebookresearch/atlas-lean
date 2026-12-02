@@ -9,6 +9,7 @@ module
 
 import MathlibExt.RingTheory.DifferentialGraded.TwistingCochain
 import MathlibExt.Algebra.Homology.ZeroDifferential.Monoidal
+import MathlibExt.CategoryTheory.GradedObject.Preadditive
 import Mathlib.Algebra.Category.ModuleCat.Abelian
 import Mathlib.Algebra.Category.ModuleCat.Colimits
 import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
@@ -41,6 +42,8 @@ namespace MathlibExtTest.TwistingNormalizationMaurerCartan
 private abbrev M := ModuleCat.{0} ℚ
 private abbrev G := GradedObject ℤ M
 private abbrev H := CochainComplex M ℤ
+
+attribute [local instance] CategoryTheory.pi.hasLimit_of_hasLimit_comp_eval
 
 local instance : ∀ X Y : G, GradedObject.HasTensor X Y := by
   intro X Y
@@ -90,10 +93,10 @@ private lemma grade_mul (i j : ℤ) {x y : T}
       have hxy := SetLike.mul_mem_graded hx' hy'
       have hnat : (i + j).toNat = i.toNat + j.toNat := by omega
       simpa only [grade, if_pos hij, hnat] using hxy
-    · have hy' : y = 0 := Submodule.mem_bot.mp (by simpa only [grade, if_neg hj] using hy)
+    · have hy' : y = 0 := (Submodule.mem_bot ℚ).mp (by simpa only [grade, if_neg hj] using hy)
       rw [hy', mul_zero]
       exact (grade (i + j)).zero_mem
-  · have hx' : x = 0 := Submodule.mem_bot.mp (by simpa only [grade, if_neg hi] using hx)
+  · have hx' : x = 0 := (Submodule.mem_bot ℚ).mp (by simpa only [grade, if_neg hi] using hx)
     rw [hx', zero_mul]
     exact (grade (i + j)).zero_mem
 
@@ -151,7 +154,7 @@ private lemma augmentation_grade {i : ℤ} (hi : i ≠ 0) (x : grade i) :
     have hpos : i.toNat ≠ 0 := by omega
     exact augmentation_pow i.toNat x hx hpos
   · have hx : (x : T) = 0 :=
-      Submodule.mem_bot.mp (by simpa only [grade, if_neg hn] using x.property)
+      (Submodule.mem_bot ℚ).mp (by simpa only [grade, if_neg hn] using x.property)
     rw [hx, map_zero]
 
 private abbrev algebraGraded : G := fun i => ModuleCat.of ℚ (grade i)
@@ -175,12 +178,14 @@ private def mulLinear (i j k : ℤ) (h : i + j = k) :
         exact mul_smul_comm r (x : T) (y : T) }
   map_add' := by
     intro x y
-    ext z
+    apply LinearMap.ext
+    intro z
     apply Subtype.ext
     exact add_mul (x : T) (y : T) (z : T)
   map_smul' := by
     intro r x
-    ext y
+    apply LinearMap.ext
+    intro y
     apply Subtype.ext
     exact smul_mul_assoc r (x : T) (y : T)
 
@@ -222,7 +227,8 @@ private lemma one_mul_linear (i : ℤ) :
     (λ_ (algebraGraded i)).inv ≫ ModuleCat.ofHom oneLinear ▷ algebraGraded i ≫
       mulMap 0 i i (zero_add i) = 𝟙 (algebraGraded i) := by
   apply ModuleCat.hom_ext
-  ext x
+  apply LinearMap.ext
+  intro x
   apply Subtype.ext
   change ((TensorProduct.lift (mulLinear 0 i i (zero_add i)))
     (oneLinear 1 ⊗ₜ[ℚ] x) : T) = (x : T)
@@ -233,7 +239,8 @@ private lemma mul_one_linear (i : ℤ) :
     (ρ_ (algebraGraded i)).inv ≫ algebraGraded i ◁ ModuleCat.ofHom oneLinear ≫
       mulMap i 0 i (add_zero i) = 𝟙 (algebraGraded i) := by
   apply ModuleCat.hom_ext
-  ext x
+  apply LinearMap.ext
+  intro x
   apply Subtype.ext
   change ((TensorProduct.lift (mulLinear i 0 i (add_zero i)))
     (x ⊗ₜ[ℚ] oneLinear 1) : T) = (x : T)
@@ -252,8 +259,9 @@ private instance algebraGradedMonObj : MonObj algebraGraded where
         gradedMultiplication i = 𝟙 (algebraGraded i)
     rw [GradedObject.Monoidal.leftUnitor_inv_apply]
     simp only [Category.assoc, GradedObject.Monoidal.ι_tensorHom_assoc,
-      gradedMultiplication_summand, MonoidalCategory.tensorHom_id]
-    rw [← MonoidalCategory.comp_whiskerRight_assoc, gradedOne_zero, Iso.inv_hom_id_assoc]
+      gradedMultiplication_summand]
+    erw [MonoidalCategory.tensorHom_id,
+      ← MonoidalCategory.comp_whiskerRight_assoc, gradedOne_zero, Iso.inv_hom_id_assoc]
     exact one_mul_linear i
   mul_one := by
     apply (cancel_epi (ρ_ algebraGraded).inv).mp
@@ -264,8 +272,9 @@ private instance algebraGradedMonObj : MonObj algebraGraded where
         gradedMultiplication i = 𝟙 (algebraGraded i)
     rw [GradedObject.Monoidal.rightUnitor_inv_apply]
     simp only [Category.assoc, GradedObject.Monoidal.ι_tensorHom_assoc,
-      gradedMultiplication_summand, MonoidalCategory.id_tensorHom]
-    rw [← MonoidalCategory.whiskerLeft_comp_assoc, gradedOne_zero, Iso.inv_hom_id_assoc]
+      gradedMultiplication_summand]
+    erw [MonoidalCategory.id_tensorHom,
+      ← MonoidalCategory.whiskerLeft_comp_assoc, gradedOne_zero, Iso.inv_hom_id_assoc]
     exact mul_one_linear i
   mul_assoc := by
     funext n
@@ -282,14 +291,13 @@ private instance algebraGradedMonObj : MonObj algebraGraded where
     rw [GradedObject.Monoidal.ιTensorObj₃'_associator_hom_assoc]
     simp only [GradedObject.Monoidal.ιTensorObj₃', GradedObject.Monoidal.ιTensorObj₃,
       Category.assoc, GradedObject.Monoidal.ι_tensorHom_assoc,
-      gradedMultiplication_summand, MonoidalCategory.tensorHom_id,
-      MonoidalCategory.id_tensorHom]
-    rw [← MonoidalCategory.comp_whiskerRight_assoc,
+      gradedMultiplication_summand]
+    erw [MonoidalCategory.tensorHom_id, MonoidalCategory.id_tensorHom,
+      ← MonoidalCategory.comp_whiskerRight_assoc,
       ← MonoidalCategory.whiskerLeft_comp_assoc,
       gradedMultiplication_summand, gradedMultiplication_summand]
     apply ModuleCat.hom_ext
     ext x y z
-    apply Subtype.ext
     change ((x : T) * (y : T)) * (z : T) = (x : T) * ((y : T) * (z : T))
     exact mul_assoc (x : T) (y : T) (z : T)
 
@@ -304,7 +312,7 @@ private lemma reconstructed_mul_summand (i j k : ℤ) (h : i + j = k) :
   change ιTensorObj A A i j k h ≫
     ((Functor.LaxMonoidal.μ (ZeroDifferential.ofGradedFunctor M (ComplexShape.up ℤ))
       algebraGraded algebraGraded).f k ≫ gradedMultiplication k) = _
-  rw [ZeroDifferential.Monoidal.ofGradedFunctor_mu_f, Category.id_comp]
+  erw [ZeroDifferential.Monoidal.ofGradedFunctor_mu_f, Category.id_comp]
   exact gradedMultiplication_summand i j k h
 
 private def augmentationLinear : grade 0 →ₗ[ℚ] ℚ :=
@@ -353,7 +361,8 @@ private lemma one_augmentation_linear :
     ModuleCat.ofHom oneLinear ≫ ModuleCat.ofHom augmentationLinear =
       𝟙 (ModuleCat.of ℚ ℚ) := by
   apply ModuleCat.hom_ext
-  ext r
+  apply LinearMap.ext
+  intro r
   change augmentation (r • (1 : T)) = r
   simp only [map_smul, map_one, smul_eq_mul, mul_one]
 
@@ -374,7 +383,12 @@ private instance gradedAugmentationIsMonHom : IsMonHom gradedAugmentation where
     · subst n
       apply GradedObject.Monoidal.tensorObj_ext
       intro i j hij
-      rw [Category.assoc, gradedMultiplication_summand,
+      change GradedObject.Monoidal.ιTensorObj algebraGraded algebraGraded i j 0 hij ≫
+          (gradedMultiplication 0 ≫ gradedAugmentation 0) =
+        GradedObject.Monoidal.ιTensorObj algebraGraded algebraGraded i j 0 hij ≫
+          (GradedObject.Monoidal.tensorHom gradedAugmentation gradedAugmentation 0 ≫
+            (MonObj.mul (X := U)) 0)
+      erw [← Category.assoc, gradedMultiplication_summand, Category.assoc,
         GradedObject.Monoidal.ι_tensorHom_assoc]
       by_cases hi : i = 0
       · subst i
@@ -397,13 +411,13 @@ private instance gradedAugmentationIsMonHom : IsMonHom gradedAugmentation where
         by_cases hneg : i < 0
         · have hx : x = 0 := by
             apply Subtype.ext
-            exact Submodule.mem_bot.mp (by simpa [grade, not_le.mpr hneg] using x.property)
+            exact (Submodule.mem_bot ℚ).mp (by simpa [grade, not_le.mpr hneg] using x.property)
           subst x
           simp only [TensorProduct.zero_tmul, map_zero]
         · have hjneg : j < 0 := by omega
           have hy : y = 0 := by
             apply Subtype.ext
-            exact Submodule.mem_bot.mp (by simpa [grade, not_le.mpr hjneg] using y.property)
+            exact (Submodule.mem_bot ℚ).mp (by simpa [grade, not_le.mpr hjneg] using y.property)
           subst y
           simp only [TensorProduct.tmul_zero, map_zero]
     · exact unit_target_unique n hn _ _
@@ -417,17 +431,21 @@ private def aug : A ⟶ 𝟙_ H :=
 private instance augIsMonHom : IsMonHom aug := by
   letI : IsMonHom (reconstruction.map gradedAugmentation) := inferInstance
   letI : IsMonHom (Functor.LaxMonoidal.ε reconstruction) := inferInstance
-  letI : IsMonHom (Functor.OplaxMonoidal.η reconstruction) := by
-    have h : Functor.OplaxMonoidal.η reconstruction =
-        (Functor.Monoidal.εIso reconstruction).inv := rfl
-    rw [h]
+  letI : IsMonHom (Functor.Monoidal.εIso reconstruction).hom := by
+    change IsMonHom (Functor.LaxMonoidal.ε reconstruction)
     infer_instance
-  exact inferInstance
+  letI : IsMonHom (Functor.OplaxMonoidal.η reconstruction) := by
+    change IsMonHom (Functor.Monoidal.εIso reconstruction).inv
+    infer_instance
+  change IsMonHom (reconstruction.map gradedAugmentation ≫
+    Functor.OplaxMonoidal.η reconstruction)
+  infer_instance
 
 private lemma aug_one_component : aug.f 1 = 0 := by
   change gradedAugmentation 1 ≫ (Functor.OplaxMonoidal.η reconstruction).f 1 = 0
   have h1 : (1 : ℤ) ≠ 0 := by omega
-  simp only [gradedAugmentation, dif_neg h1, zero_comp]
+  simp only [gradedAugmentation, dif_neg h1]
+  exact CategoryTheory.Limits.zero_comp
 
 private instance unitGradedComonObj : ComonObj U := ComonObj.instTensorUnit G
 private abbrev coalgebraGraded : G := biprod U U
@@ -483,34 +501,75 @@ private lemma coassoc_after_injection (f : U ⟶ coalgebraGraded)
     (f ≫ gradedComultiplication) ≫ coalgebraGraded ◁ gradedComultiplication =
       (f ≫ gradedComultiplication) ≫ gradedComultiplication ▷ coalgebraGraded ≫
         (α_ coalgebraGraded coalgebraGraded coalgebraGraded).hom := by
+  let d : U ⟶ U ⊗ U := ComonObj.comul (X := U)
+  let m : coalgebraGraded ⟶ coalgebraGraded ⊗ coalgebraGraded :=
+    gradedComultiplication
+  change (f ≫ m) ≫ coalgebraGraded ◁ m =
+    (f ≫ m) ≫ m ▷ coalgebraGraded ≫
+      (α_ coalgebraGraded coalgebraGraded coalgebraGraded).hom
+  have hd' : f ≫ m = d ≫ (f ⊗ₘ f) := hd
+  have hright : (f ⊗ₘ f) ≫ coalgebraGraded ◁ m = f ⊗ₘ (f ≫ m) := by
+    rw [← MonoidalCategory.id_tensorHom,
+      MonoidalCategory.tensorHom_comp_tensorHom, Category.comp_id]
+  have hsplitRight : f ⊗ₘ (d ≫ (f ⊗ₘ f)) =
+      (U ◁ d) ≫ (f ⊗ₘ (f ⊗ₘ f)) := by
+    rw [← MonoidalCategory.id_tensorHom,
+      MonoidalCategory.tensorHom_comp_tensorHom, Category.id_comp]
+  have hassoc : d ≫ U ◁ d =
+      d ≫ d ▷ U ≫ (α_ U U U).hom := ComonObj.comul_assoc (X := U)
+  have hnatural : (α_ U U U).hom ≫ (f ⊗ₘ (f ⊗ₘ f)) =
+      ((f ⊗ₘ f) ⊗ₘ f) ≫
+        (α_ coalgebraGraded coalgebraGraded coalgebraGraded).hom :=
+    (MonoidalCategory.associator_naturality f f f).symm
+  have hsplitLeft : (d ▷ U) ≫ ((f ⊗ₘ f) ⊗ₘ f) =
+      (d ≫ (f ⊗ₘ f)) ⊗ₘ f := by
+    rw [← MonoidalCategory.tensorHom_id,
+      MonoidalCategory.tensorHom_comp_tensorHom, Category.id_comp]
+  have hleft : (f ⊗ₘ f) ≫ m ▷ coalgebraGraded = (f ≫ m) ⊗ₘ f := by
+    rw [← MonoidalCategory.tensorHom_id,
+      MonoidalCategory.tensorHom_comp_tensorHom, Category.comp_id]
   calc
-    (f ≫ gradedComultiplication) ≫ coalgebraGraded ◁ gradedComultiplication =
-        ComonObj.comul (X := U) ≫ (f ⊗ₘ (f ≫ gradedComultiplication)) := by
-      rw [hd, Category.assoc, ← MonoidalCategory.id_tensorHom,
-        MonoidalCategory.tensorHom_comp_tensorHom, Category.comp_id]
-    _ = ComonObj.comul (X := U) ≫
-        (f ⊗ₘ (ComonObj.comul (X := U) ≫ (f ⊗ₘ f))) := by rw [hd]
-    _ = ComonObj.comul (X := U) ≫ U ◁ ComonObj.comul (X := U) ≫
-        (f ⊗ₘ (f ⊗ₘ f)) := by
-      rw [← MonoidalCategory.id_tensorHom, Category.assoc,
-        MonoidalCategory.tensorHom_comp_tensorHom, Category.id_comp]
-    _ = ComonObj.comul (X := U) ≫ ComonObj.comul (X := U) ▷ U ≫
-        (α_ U U U).hom ≫ (f ⊗ₘ (f ⊗ₘ f)) := by
-      rw [← Category.assoc, ComonObj.comul_assoc, Category.assoc]
-    _ = ComonObj.comul (X := U) ≫ ComonObj.comul (X := U) ▷ U ≫
-        ((f ⊗ₘ f) ⊗ₘ f) ≫ (α_ coalgebraGraded coalgebraGraded coalgebraGraded).hom := by
-      rw [← MonoidalCategory.associator_naturality]
-    _ = ComonObj.comul (X := U) ≫
-        ((ComonObj.comul (X := U) ≫ (f ⊗ₘ f)) ⊗ₘ f) ≫
-          (α_ coalgebraGraded coalgebraGraded coalgebraGraded).hom := by
-      rw [← MonoidalCategory.tensorHom_id,
-        MonoidalCategory.tensorHom_comp_tensorHom_assoc, Category.id_comp]
-    _ = ComonObj.comul (X := U) ≫ ((f ≫ gradedComultiplication) ⊗ₘ f) ≫
-        (α_ coalgebraGraded coalgebraGraded coalgebraGraded).hom := by rw [← hd]
-    _ = (f ≫ gradedComultiplication) ≫ gradedComultiplication ▷ coalgebraGraded ≫
+    (f ≫ m) ≫ coalgebraGraded ◁ m =
+        d ≫ (f ⊗ₘ f) ≫ coalgebraGraded ◁ m := by
+      rw [hd', Category.assoc]
+    _ = d ≫ (f ⊗ₘ (f ≫ m)) := congrArg (fun q => d ≫ q) hright
+    _ = d ≫ (f ⊗ₘ (d ≫ (f ⊗ₘ f))) :=
+      congrArg (fun q => d ≫ (f ⊗ₘ q)) hd'
+    _ = d ≫ U ◁ d ≫ (f ⊗ₘ (f ⊗ₘ f)) := by
+      rw [hsplitRight]
+    _ = (d ≫ U ◁ d) ≫ (f ⊗ₘ (f ⊗ₘ f)) :=
+      (Category.assoc _ _ _).symm
+    _ = (d ≫ d ▷ U ≫ (α_ U U U).hom) ≫
+        (f ⊗ₘ (f ⊗ₘ f)) :=
+      congrArg (fun q => q ≫ (f ⊗ₘ (f ⊗ₘ f))) hassoc
+    _ = d ≫ d ▷ U ≫ (α_ U U U).hom ≫
+        (f ⊗ₘ (f ⊗ₘ f)) := by simp only [Category.assoc]
+    _ = d ≫ d ▷ U ≫ ((f ⊗ₘ f) ⊗ₘ f) ≫
         (α_ coalgebraGraded coalgebraGraded coalgebraGraded).hom := by
-      rw [hd, Category.assoc, ← MonoidalCategory.tensorHom_id,
-        MonoidalCategory.tensorHom_comp_tensorHom_assoc, Category.comp_id]
+      rw [hnatural]
+    _ = d ≫ ((d ≫ (f ⊗ₘ f)) ⊗ₘ f) ≫
+        (α_ coalgebraGraded coalgebraGraded coalgebraGraded).hom := by
+      exact congrArg (fun q => d ≫ q)
+        ((Category.assoc (d ▷ U) ((f ⊗ₘ f) ⊗ₘ f)
+          (α_ coalgebraGraded coalgebraGraded coalgebraGraded).hom).symm.trans
+          (congrArg (fun q => q ≫
+            (α_ coalgebraGraded coalgebraGraded coalgebraGraded).hom) hsplitLeft))
+    _ = d ≫ ((f ≫ m) ⊗ₘ f) ≫
+        (α_ coalgebraGraded coalgebraGraded coalgebraGraded).hom :=
+      congrArg (fun q => d ≫ (q ⊗ₘ f) ≫
+        (α_ coalgebraGraded coalgebraGraded coalgebraGraded).hom) hd'.symm
+    _ = (d ≫ (f ⊗ₘ f)) ≫ m ▷ coalgebraGraded ≫
+        (α_ coalgebraGraded coalgebraGraded coalgebraGraded).hom := by
+      have hc : d ≫ ((f ≫ m) ⊗ₘ f) =
+          d ≫ ((f ⊗ₘ f) ≫ m ▷ coalgebraGraded) :=
+        congrArg (fun q => d ≫ q) hleft.symm
+      exact (congrArg (fun q => q ≫
+          (α_ coalgebraGraded coalgebraGraded coalgebraGraded).hom) hc).trans
+        (by simp only [Category.assoc])
+    _ = (f ≫ m) ≫ m ▷ coalgebraGraded ≫
+        (α_ coalgebraGraded coalgebraGraded coalgebraGraded).hom :=
+      congrArg (fun q => q ≫ m ▷ coalgebraGraded ≫
+        (α_ coalgebraGraded coalgebraGraded coalgebraGraded).hom) hd'.symm
 
 private instance coalgebraGradedComonObj : ComonObj coalgebraGraded where
   counit := gradedCounit
@@ -541,17 +600,22 @@ private instance rightInjectionIsComonHom : IsComonHom rightInjection where
 
 private abbrev coalgebraObject : Comon H := reconstruction.mapComon.obj (Comon.mk coalgebraGraded)
 private abbrev C : H := coalgebraObject.X
-private instance : ComonObj C := coalgebraObject.comon
+private instance coalgebraObjectComonObj : ComonObj C := coalgebraObject.comon
 private abbrev reconstructedUnit : Comon H := reconstruction.mapComon.obj (Comon.trivial G)
-private instance : ComonObj (reconstruction.obj U) := reconstructedUnit.comon
-private instance : ComonObj (𝟙_ H) := ComonObj.instTensorUnit H
+private instance reconstructedUnitComonObj : ComonObj (reconstruction.obj U) :=
+  reconstructedUnit.comon
+private instance inputUnitComonObj : ComonObj (𝟙_ H) := ComonObj.instTensorUnit H
 
 private instance reconstructionUnitIsComonHom :
     IsComonHom (Functor.OplaxMonoidal.η reconstruction) where
   hom_counit := by
     change Functor.OplaxMonoidal.η reconstruction ≫ 𝟙 (𝟙_ H) =
       reconstruction.map (𝟙 U) ≫ Functor.OplaxMonoidal.η reconstruction
-    simp only [Functor.map_id, Category.comp_id, Category.id_comp]
+    have hid : reconstruction.map (𝟙 U) = 𝟙 (reconstruction.obj U) :=
+      reconstruction.map_id U
+    exact (Category.comp_id _).trans
+      ((Category.id_comp _).symm.trans
+        (congrArg (fun q => q ≫ Functor.OplaxMonoidal.η reconstruction) hid.symm))
   hom_comul := by
     change Functor.OplaxMonoidal.η reconstruction ≫ (λ_ (𝟙_ H)).inv =
       (reconstruction.map (λ_ U).inv ≫
@@ -576,11 +640,17 @@ private def coaug : 𝟙_ H ⟶ C :=
   Functor.LaxMonoidal.ε reconstruction ≫ reconstruction.map leftInjection
 
 private instance coaugIsComonHom : IsComonHom coaug := by
-  let e := (Functor.Monoidal.εIso reconstruction).symm
-  letI : IsComonHom e.hom := reconstructionUnitIsComonHom
-  letI : IsComonHom e.inv := inferInstance
-  letI : IsComonHom (reconstruction.map leftInjection) := inferInstance
-  exact inferInstance
+  let e : reconstruction.obj U ≅ 𝟙_ H :=
+    (Functor.Monoidal.εIso reconstruction).symm
+  letI instReconstructionUnitComonHom : IsComonHom e.hom := reconstructionUnitIsComonHom
+  letI instReconstructionUnitInverseComonHom : IsComonHom e.inv := inferInstance
+  letI instActualReconstructedCoalgebra : ComonObj (reconstruction.obj coalgebraGraded) :=
+    coalgebraObject.comon
+  letI instReconstructedLeftInjection : IsComonHom (reconstruction.map leftInjection) :=
+    Functor.map.instIsComon_Hom reconstruction leftInjection
+  change IsComonHom (Functor.LaxMonoidal.ε reconstruction ≫
+    reconstruction.map leftInjection)
+  infer_instance
 
 private instance reconstructionAdditive : reconstruction.Additive where
   map_add := by intros; rfl
@@ -602,17 +672,22 @@ private lemma coaug_rightProjection : coaug ≫ rightProjection = 0 := by
 private lemma rightProjection_h : (rightProjection.f 0).hom h = unitPoint := by
   have hc : reconstruction.map rightInjection ≫ rightProjection =
       𝟙 (reconstruction.obj U) := by
+    change reconstruction.map rightInjection ≫
+      reconstruction.map (biprod.snd : coalgebraGraded ⟶ U) = _
     rw [← Functor.map_comp, biprod.inr_snd, Functor.map_id]
   have hi := congrArg (fun f : reconstruction.obj U ⟶ reconstruction.obj U => f.f 0) hc
-  have hv := ConcreteCategory.congr_hom hi unitPoint
-  simpa only [HomologicalComplex.comp_f, HomologicalComplex.id_f,
-    ConcreteCategory.comp_apply, ConcreteCategory.id_apply] using hv
+  have hv := LinearMap.congr_fun (congrArg ModuleCat.Hom.hom hi) unitPoint
+  change (rightProjection.f 0).hom
+    (((reconstruction.map rightInjection).f 0).hom unitPoint) = unitPoint at hv
+  exact hv
 
 private lemma rightProjection_g : (rightProjection.f 0).hom g = 0 := by
   have hi := congrArg (fun f : 𝟙_ H ⟶ reconstruction.obj U => f.f 0) coaug_rightProjection
-  have hv := ConcreteCategory.congr_hom hi (inputUnitCoordinate.inv.hom (1 : ℚ))
-  simpa only [HomologicalComplex.comp_f, HomologicalComplex.zero_f,
-    ConcreteCategory.comp_apply, ModuleCat.hom_zero, LinearMap.zero_apply] using hv
+  have hv := LinearMap.congr_fun (congrArg ModuleCat.Hom.hom hi)
+    (inputUnitCoordinate.inv.hom (1 : ℚ))
+  change (rightProjection.f 0).hom
+    ((coaug.f 0).hom (inputUnitCoordinate.inv.hom 1)) = 0 at hv
+  exact hv
 
 private lemma unitPoint_ne_zero : unitPoint ≠ 0 := by
   intro hz
@@ -637,12 +712,15 @@ private lemma g_ne_zero : g ≠ 0 := by
   have hc : coaug ≫ ComonObj.counit (X := C) = 𝟙 (𝟙_ H) :=
     IsComonHom.hom_counit coaug
   have hi := congrArg (fun f : 𝟙_ H ⟶ 𝟙_ H => f.f 0) hc
-  have hv := ConcreteCategory.congr_hom hi (inputUnitCoordinate.inv.hom (1 : ℚ))
-  have hp : (inputUnitCoordinate.inv.hom (1 : ℚ)) = 0 := by
-    simpa only [HomologicalComplex.comp_f, HomologicalComplex.id_f,
-      ConcreteCategory.comp_apply, ConcreteCategory.id_apply, hz, map_zero] using hv.symm
+  have hv := LinearMap.congr_fun (congrArg ModuleCat.Hom.hom hi)
+    (inputUnitCoordinate.inv.hom (1 : ℚ))
+  change ((ComonObj.counit (X := C)).f 0).hom g =
+    inputUnitCoordinate.inv.hom 1 at hv
+  have hp : inputUnitCoordinate.inv.hom (1 : ℚ) = 0 := by
+    rw [hz, map_zero] at hv
+    exact hv.symm
   have hs := congrArg inputUnitCoordinate.hom.hom hp
-  simp only [inputUnitCoordinate.inv_hom_id_apply, map_zero] at hs
+  rw [ModuleCat.hom_inv_apply, map_zero] at hs
   norm_num at hs
 
 private lemma input_unit_comul_value :
@@ -661,27 +739,27 @@ private lemma comul_g :
     ((ComonObj.comul (X := C)).f 0).hom g =
       (ιTensorObj C C 0 0 0 rfl).hom (g ⊗ₜ[ℚ] g) := by
   have hc : coaug.f 0 ≫ (ComonObj.comul (X := C)).f 0 =
-      (ComonObj.comul (X := 𝟙_ H)).f 0 ≫ (tensorHom coaug coaug).f 0 := by
+      (ComonObj.comul (X := 𝟙_ H)).f 0 ≫ (HomologicalComplex.tensorHom coaug coaug).f 0 := by
     simpa only [HomologicalComplex.comp_f] using
       congrArg (fun f : 𝟙_ H ⟶ C ⊗ C => f.f 0) (IsComonHom.hom_comul coaug)
-  have hi : ιTensorObj (𝟙_ H) (𝟙_ H) 0 0 0 rfl ≫ (tensorHom coaug coaug).f 0 =
+  have hi : ιTensorObj (𝟙_ H) (𝟙_ H) 0 0 0 rfl ≫ (HomologicalComplex.tensorHom coaug coaug).f 0 =
       (coaug.f 0 ⊗ₘ coaug.f 0) ≫ ιTensorObj C C 0 0 0 rfl := by
     simpa only [← MonoidalCategory.tensorHom_def] using
       ι_mapBifunctorMap coaug coaug (curriedTensor M) (ComplexShape.up ℤ) 0 0 0 rfl
   calc
     ((ComonObj.comul (X := C)).f 0).hom g =
-        ((tensorHom coaug coaug).f 0).hom
+        ((HomologicalComplex.tensorHom coaug coaug).f 0).hom
           (((ComonObj.comul (X := 𝟙_ H)).f 0).hom (inputUnitCoordinate.inv.hom 1)) := by
       have hv := ConcreteCategory.congr_hom hc (inputUnitCoordinate.inv.hom (1 : ℚ))
       simpa only [ConcreteCategory.comp_apply] using hv
-    _ = ((tensorHom coaug coaug).f 0).hom
+    _ = ((HomologicalComplex.tensorHom coaug coaug).f 0).hom
         ((ιTensorObj (𝟙_ H) (𝟙_ H) 0 0 0 rfl).hom
           (inputUnitCoordinate.inv.hom 1 ⊗ₜ[ℚ] inputUnitCoordinate.inv.hom 1)) := by
       rw [input_unit_comul_value]
     _ = (ιTensorObj C C 0 0 0 rfl).hom (g ⊗ₜ[ℚ] g) := by
       have hv := ConcreteCategory.congr_hom hi
         (inputUnitCoordinate.inv.hom 1 ⊗ₜ[ℚ] inputUnitCoordinate.inv.hom 1)
-      change ((tensorHom coaug coaug).f 0).hom
+      change ((HomologicalComplex.tensorHom coaug coaug).f 0).hom
         ((ιTensorObj (𝟙_ H) (𝟙_ H) 0 0 0 rfl).hom
           (inputUnitCoordinate.inv.hom 1 ⊗ₜ[ℚ] inputUnitCoordinate.inv.hom 1)) =
             (ιTensorObj C C 0 0 0 rfl).hom
@@ -704,9 +782,18 @@ private lemma comul_h :
     ((ComonObj.comul (X := C)).f 0).hom h =
       (ιTensorObj C C 0 0 0 rfl).hom (h ⊗ₜ[ℚ] h) := by
   have hc : (ComonObj.comul (X := C)).f 0 = gradedComultiplication 0 := by
+    have hδ : (Functor.OplaxMonoidal.δ reconstruction
+        coalgebraGraded coalgebraGraded).f 0 =
+        𝟙 ((coalgebraGraded ⊗ coalgebraGraded) 0) :=
+      ZeroDifferential.Monoidal.ofGradedFunctor_delta_f
+        coalgebraGraded coalgebraGraded 0
     change gradedComultiplication 0 ≫
       (Functor.OplaxMonoidal.δ reconstruction coalgebraGraded coalgebraGraded).f 0 = _
-    rw [ZeroDifferential.Monoidal.ofGradedFunctor_delta_f, Category.comp_id]
+    have hc : gradedComultiplication 0 ≫
+        (Functor.OplaxMonoidal.δ reconstruction coalgebraGraded coalgebraGraded).f 0 =
+        gradedComultiplication 0 ≫ 𝟙 ((coalgebraGraded ⊗ coalgebraGraded) 0) :=
+      congrArg (fun q => gradedComultiplication 0 ≫ q) hδ
+    exact hc.trans (Category.comp_id _)
   rw [hc]
   have hi := congrArg (fun f : U ⟶ coalgebraGraded ⊗ coalgebraGraded => f 0)
     rightInjection_comul
@@ -714,8 +801,11 @@ private lemma comul_h :
     (gradedComultiplication 0).hom h =
         (GradedObject.Monoidal.tensorHom rightInjection rightInjection 0).hom
           (((ComonObj.comul (X := U)) 0).hom unitPoint) := by
-      have hv := ConcreteCategory.congr_hom hi unitPoint
-      simpa only [ConcreteCategory.comp_apply] using hv
+      have hv := LinearMap.congr_fun (congrArg ModuleCat.Hom.hom hi) unitPoint
+      change (gradedComultiplication 0).hom ((rightInjection 0).hom unitPoint) =
+        (GradedObject.Monoidal.tensorHom rightInjection rightInjection 0).hom
+          (((ComonObj.comul (X := U)) 0).hom unitPoint) at hv
+      exact hv
     _ = (GradedObject.Monoidal.tensorHom rightInjection rightInjection 0).hom
         ((GradedObject.Monoidal.ιTensorObj U U 0 0 0 rfl).hom
           (unitPoint ⊗ₜ[ℚ] unitPoint)) := by rw [gradedUnit_comul_value]
@@ -749,6 +839,7 @@ private lemma unitGeneratorCochain_zero : unitGeneratorCochain.v 0 1 rfl =
     unitCoordinate.hom ≫ ModuleCat.ofHom generatorLinear := by
   simp only [unitGeneratorCochain, HomComplex.Cochain.mk_v, dif_pos rfl,
     eqToHom_refl, Category.id_comp, Category.comp_id]
+  rfl
 
 private lemma unitGeneratorCochain_other (p q : ℤ) (hpq : p + 1 = q) (hp : p ≠ 0) :
     unitGeneratorCochain.v p q hpq = 0 := by
@@ -761,11 +852,16 @@ private lemma tau_zero_one : tau.v 0 1 rfl =
     rightProjection.f 0 ≫ unitCoordinate.hom ≫ ModuleCat.ofHom generatorLinear := by
   rw [tau, HomComplex.Cochain.zero_cochain_comp_v,
     HomComplex.Cochain.ofHom_v, unitGeneratorCochain_zero]
+  rfl
 
 private lemma tau_g : (tau.v 0 1 rfl).hom g = 0 := by
   rw [tau_zero_one]
   change generatorLinear (unitCoordinate.hom.hom ((rightProjection.f 0).hom g)) = 0
-  rw [rightProjection_g, map_zero, map_zero]
+  have h0 : (unitCoordinate.hom.hom :
+      (reconstruction.obj U).X 0 →ₗ[ℚ] ℚ) 0 = 0 :=
+    unitCoordinate.hom.hom.map_zero
+  rw [rightProjection_g, h0]
+  exact generatorLinear.map_zero
 
 private lemma tau_h : (tau.v 0 1 rfl).hom h = t := by
   rw [tau_zero_one]
@@ -782,14 +878,23 @@ private lemma coaug_vanish :
 
 private lemma unitGenerator_aug_vanish :
     unitGeneratorCochain.comp (HomComplex.Cochain.ofHom aug) (add_zero 1) = 0 := by
-  ext p q hpq
-  rw [HomComplex.Cochain.comp_zero_cochain_v, HomComplex.Cochain.ofHom_v]
+  apply HomComplex.Cochain.ext
+  intro p q hpq
+  rw [HomComplex.Cochain.comp_zero_cochain_v, HomComplex.Cochain.ofHom_v,
+    HomComplex.Cochain.zero_v]
   by_cases hp : p = 0
   · subst p
     have hq : q = 1 := by omega
     subst q
-    rw [aug_one_component, CategoryTheory.Limits.comp_zero]
-  · rw [unitGeneratorCochain_other p q hpq hp, CategoryTheory.Limits.zero_comp]
+    have hv : unitGeneratorCochain.v 0 1 (by omega) =
+        unitCoordinate.hom ≫ ModuleCat.ofHom generatorLinear :=
+      unitGeneratorCochain_zero
+    have ha : aug.f 1 = 0 := aug_one_component
+    change unitGeneratorCochain.v 0 1 (by omega) ≫ aug.f 1 = 0
+    rw [hv, ha]
+    exact CategoryTheory.Limits.comp_zero
+  · rw [unitGeneratorCochain_other p q hpq hp]
+    exact CategoryTheory.Limits.zero_comp
 
 private lemma aug_vanish : tau.comp (HomComplex.Cochain.ofHom aug) (add_zero 1) = 0 := by
   unfold tau
@@ -800,22 +905,28 @@ private lemma differential_A (i j : ℤ) : A.d i j = 0 := rfl
 private lemma differential_C (i j : ℤ) : C.d i j = 0 := rfl
 
 private lemma tau_differential : HomComplex.δ 1 (1 + 1) tau = 0 := by
-  ext p q hpq
+  apply HomComplex.Cochain.ext
+  intro p q hpq
   rw [HomComplex.δ_v 1 (1 + 1) rfl tau p q hpq (q - 1) (p + 1) rfl rfl,
-    differential_A, differential_C, CategoryTheory.Limits.comp_zero,
-    smul_zero, CategoryTheory.Limits.zero_comp, zero_add]
+    HomComplex.Cochain.zero_v]
+  have hA : A.d (q - 1) q = 0 := differential_A _ _
+  have hC : C.d p (p + 1) = 0 := differential_C _ _
+  rw [hA, hC, CategoryTheory.Limits.comp_zero, CategoryTheory.Limits.zero_comp,
+    smul_zero, zero_add]
 
 private lemma tensor_tau_zero_two :
     ιTensorObj C C 0 0 0 rfl ≫ (HomComplex.Cochain.tensor tau tau).v 0 2 rfl =
       (tau.v 0 1 rfl ⊗ₘ tau.v 0 1 rfl) ≫ ιTensorObj A A 1 1 2 rfl := by
   rw [HomComplex.Cochain.tensor_v, ι_mapBifunctorDesc]
   simp only [mul_zero, Int.negOnePow_zero, one_smul, zero_add]
+  rfl
 
 private lemma convolution_h : ((conv tau tau).v 0 2 rfl).hom h = tSquared := by
   have hs : ιTensorObj C C 0 0 0 rfl ≫ (HomComplex.Cochain.tensor tau tau).v 0 2 rfl ≫
       (MonObj.mul (X := A)).f 2 =
         (tau.v 0 1 rfl ⊗ₘ tau.v 0 1 rfl) ≫ mulMap 1 1 2 rfl := by
     rw [← Category.assoc, tensor_tau_zero_two, Category.assoc, reconstructed_mul_summand]
+    rfl
   calc
     ((conv tau tau).v 0 2 rfl).hom h =
         (ιTensorObj C C 0 0 0 rfl ≫ (HomComplex.Cochain.tensor tau tau).v 0 2 rfl ≫
@@ -829,8 +940,13 @@ private lemma convolution_h : ((conv tau tau).v 0 2 rfl).hom h = tSquared := by
       rfl
     _ = (mulMap 1 1 2 rfl).hom
         ((tau.v 0 1 rfl ⊗ₘ tau.v 0 1 rfl).hom (h ⊗ₜ[ℚ] h)) := by
-      have hv := ConcreteCategory.congr_hom hs (h ⊗ₜ[ℚ] h)
-      simpa only [ConcreteCategory.comp_apply] using hv
+      have hv := LinearMap.congr_fun (congrArg ModuleCat.Hom.hom hs) (h ⊗ₜ[ℚ] h)
+      change ((MonObj.mul (X := A)).f 2).hom
+        (((HomComplex.Cochain.tensor tau tau).v 0 2 rfl).hom
+          ((ιTensorObj C C 0 0 0 rfl).hom (h ⊗ₜ[ℚ] h))) =
+        (mulMap 1 1 2 rfl).hom
+          ((tau.v 0 1 rfl ⊗ₘ tau.v 0 1 rfl).hom (h ⊗ₜ[ℚ] h)) at hv
+      exact hv
     _ = (mulMap 1 1 2 rfl).hom (t ⊗ₜ[ℚ] t) := by
       change (mulMap 1 1 2 rfl).hom
         (TensorProduct.map (tau.v 0 1 rfl).hom (tau.v 0 1 rfl).hom (h ⊗ₜ[ℚ] h)) = _
@@ -841,11 +957,17 @@ private lemma convolution_h : ((conv tau tau).v 0 2 rfl).hom h = tSquared := by
 
 private lemma convolution_ne_zero : conv tau tau ≠ 0 := by
   intro hz
-  have hv := ConcreteCategory.congr_hom (HomComplex.Cochain.congr_v hz 0 2 rfl) h
-  have ht : tSquared = 0 := by
-    simpa only [convolution_h, HomComplex.Cochain.zero_v,
-      ModuleCat.hom_zero, LinearMap.zero_apply] using hv
-  exact tSquared_ne_zero ht
+  have hm : (conv tau tau).v 0 2 rfl = 0 :=
+    (HomComplex.Cochain.congr_v hz 0 2 rfl).trans (HomComplex.Cochain.zero_v 0 2 rfl)
+  have hv : ((conv tau tau).v 0 2 rfl).hom h = 0 := by
+    have hv := LinearMap.congr_fun (congrArg ModuleCat.Hom.hom hm) h
+    change ((conv tau tau).v 0 2 rfl).hom h = (0 : C.X 0 →ₗ[ℚ] A.X 2) h at hv
+    exact hv
+  have ht : (tSquared : A.X 2) = 0 := convolution_h.symm.trans hv
+  have ht' : (tSquared : grade 2) = 0 := by
+    change (tSquared : grade 2) = 0 at ht
+    exact ht
+  exact tSquared_ne_zero ht'
 
 private lemma maurer_cartan_fails : HomComplex.δ 1 (1 + 1) tau + conv tau tau ≠ 0 := by
   rw [tau_differential, zero_add]
@@ -861,7 +983,7 @@ example : augmentation (t : T) = 0 := by
 
 example (i : ℤ) (hi : i < 0) (x : algebraGraded i) : x = 0 := by
   apply Subtype.ext
-  exact Submodule.mem_bot.mp (by simpa [grade, not_le.mpr hi] using x.property)
+  exact (Submodule.mem_bot ℚ).mp (by simpa [grade, not_le.mpr hi] using x.property)
 
 example : g ≠ 0 ∧ h ≠ 0 ∧ g ≠ h := ⟨g_ne_zero, h_ne_zero, g_ne_h⟩
 
