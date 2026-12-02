@@ -13,12 +13,11 @@ public import CSLibExt.Bioinformatics.Assembly.DeBruijn
 public import Mathlib.Algebra.BigOperators.Pi
 public import Mathlib.Data.Fintype.Pi
 import CSLibExt.Algorithms.Lean.DynamicProgramming.EditDistance.Metric
-import CSLibExt.Bioinformatics.Filtering.QGramLemma
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Algebra.Order.Sub.Basic
-import Mathlib.Data.List.Infix
-import Mathlib.Data.List.OfFn
-import Mathlib.Data.Multiset.Filter
+import CSLibExt.Bioinformatics.Assembly.BidirectedDeBruijn
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 /-!
 # k-mer spectrum bound for semi-global edit distance
@@ -57,7 +56,7 @@ The spectrum results take a finite alphabet (`Fintype α`).
 * `not_exists_isInfix_editDistance_le_of_sum`: the filter on a group: if
   `pos (spectrum k q - ∑ i ∈ T, spectrum k (S i)) > k d` for some `k ≥ 1`, then no string `S i`
   with `i ∈ T` holds a substring at edit distance at most `d` from `q`.
-* `semiGlobal_spectrum_bound`: the first five together.
+* `semiGlobal_spectrum_bound`: `pos_spectrum` and the next four results together.
 
 ## Implementation notes
 
@@ -70,14 +69,13 @@ words of length `k`.
 `pos (spectrum k s₁ - spectrum k s₂)` is the number of windows of `s₁`, counted with
 multiplicity, that the windows of `s₂` do not account for: the size of the multiset difference
 of the two multisets of windows (`pos_spectrum_sub_eq_card`, and `neg_spectrum_sub_eq_neg_card`
-for `neg`). An optimal edit script from `s₁` to `s₂`
-(`editDistance_script_applies`) passes through intermediate strings, each obtained from the
-previous one by one unit-cost step. A substitution is a Hamming-distance-one change, and the
-`q`-gram lemma (`QGramLemma.sub_add_one_le_card_qGram_eq_add_mul`) shows that it spoils at most
-`k` aligned windows. For an insertion or a deletion between `u` and `v`, both strings contain
-the windows of `u` and those of `v` (`k ≥ 1`), and each has at most `k` windows besides. The
-size of a multiset difference satisfies the triangle inequality, which adds up the steps; the
-edit distance is symmetric (`editDistance_comm`), which gives the bound on `neg`.
+for `neg`). The proof of Observation 1 follows the source's: an optimal edit script from `s₁` to
+`s₂` (`editDistance_script_applies`) passes through intermediate strings, each obtained from the
+previous one by one unit-cost step, and one step loses at most `k` windows. For a substitution,
+an insertion or a deletion between `u` and `v`, both strings contain the windows of `u` and those
+of `v` (`k ≥ 1`), and each has at most `k` windows besides. The size of a multiset difference
+satisfies the triangle inequality, which adds up the steps; the edit distance is symmetric
+(`editDistance_comm`), which gives the bound on `neg`.
 
 A semi-global alignment of `q` into `s` aligns all of `q` with a substring of `s`, with free end
 gaps in `s`; its least unit cost is the least edit distance from `q` to a substring of `s`, so
@@ -86,8 +84,9 @@ the filter is stated with substrings and `editDistance` directly.
 ## References
 
 * M. Ghodsi, B. Liu and M. Pop, *DNACLUST: accurate and efficient clustering of phylogenetic
-  marker genes*, BMC Bioinformatics 12 (2011), 271, section "Word-based Filter":
-  Observations 1 and 2, Lemma 1 and the filter stated after it.
+  marker genes*, BMC Bioinformatics 12 (2011), 271, Results, section "Algorithm", subsection
+  "Word-based Filter": Observations 1 and 2, Lemma 1 and the filter stated after it; the proofs
+  of Observation 1 and Lemma 1 are in part 2 of its Additional file 1.
 -/
 
 @[expose] public section
@@ -98,8 +97,7 @@ open Finset
 open Cslib.Algorithms.Lean (editDistance EditScript EditStep editDistance_script_applies
   editDistance_script_cost editDistance_comm)
 open Cslib.Bioinformatics.Assembly.DeBruijn (kmers)
-open Cslib.Bioinformatics.Filtering.QGramLemma (qGram qGram_apply
-  sub_add_one_le_card_qGram_eq_add_mul)
+open Cslib.Bioinformatics.Assembly.BidirectedDeBruijn (mem_kmers_iff)
 
 variable {α : Type*}
 
@@ -110,8 +108,8 @@ $\{0, \dots, k - 1\} \to \alpha$) whose entry at $w$ is the number of occurrence
 the number of offsets $i$ with $i + k \le n$ at which the window $s_i s_{i+1} \cdots s_{i+k-1}$ of
 $s$ is $w$.
 
-Source: M. Ghodsi, B. Liu and M. Pop, BMC Bioinformatics 12 (2011), 271, section "Word-based
-Filter". -/
+Source: M. Ghodsi, B. Liu and M. Pop, BMC Bioinformatics 12 (2011), 271, Results, section
+"Algorithm", subsection "Word-based Filter". -/
 def spectrum [DecidableEq α] (k : ℕ) (s : List α) (w : Fin k → α) : ℤ :=
   Multiset.count (List.ofFn w) (kmers k s : Multiset (List α))
 
@@ -131,13 +129,6 @@ theorem spectrum_nonneg [DecidableEq α] (k : ℕ) (s : List α) (w : Fin k → 
   Int.natCast_nonneg _
 
 /-! ### The windows of a concatenation -/
-
-private lemma length_of_mem_kmers {k : ℕ} {s w : List α} (hw : w ∈ kmers k s) :
-    w.length = k := by
-  simp only [kmers, List.mem_map, List.mem_range] at hw
-  obtain ⟨i, hi, rfl⟩ := hw
-  simp only [List.length_take, List.length_drop]
-  omega
 
 private lemma card_kmers (k : ℕ) (s : List α) : Multiset.card (𝒦 k s) = s.length + 1 - k := by
   simp [kmers]
@@ -211,81 +202,19 @@ private lemma card_kmers_sub_delete [DecidableEq α] {k : ℕ} (hk : 0 < k) (u v
   simp only [Multiset.card_add, card_kmers, List.length_append, List.length_cons]
   omega
 
--- Inserting a letter loses at most the `k - 1` windows that span the insertion point.
+-- Inserting a letter loses at most `k` windows: those that span the insertion point.
 private lemma card_kmers_sub_insert [DecidableEq α] {k : ℕ} (hk : 0 < k) (u v : List α)
     (a : α) : Multiset.card (𝒦 k (u ++ v) - 𝒦 k (u ++ a :: v)) ≤ k := by
   refine (card_sub_le_of_le (kmers_add_le hk u v) (kmers_add_le_cons hk u v a)).trans ?_
   simp only [Multiset.card_add, card_kmers, List.length_append]
   omega
 
--- The windows of `List.ofFn x` are the `q`-grams of `x`.
-private lemma kmers_ofFn {n : ℕ} (x : Fin n → α) (k : ℕ) :
-    kmers k (List.ofFn x) = List.ofFn fun i : Fin (n + 1 - k) => List.ofFn (qGram x k i) := by
-  apply List.ext_getElem
-  · simp [kmers]
-  · intro i h₁ h₂
-    simp only [List.length_ofFn] at h₂
-    simp only [kmers, List.getElem_map, List.getElem_range, List.getElem_ofFn]
-    apply List.ext_getElem
-    · simp only [List.length_take, List.length_drop, List.length_ofFn]
-      omega
-    · intro j hj₁ hj₂
-      simp [qGram_apply]
-
-private lemma card_map_sub_map_le {ι β : Type*} [Fintype ι] [DecidableEq β] (F G : ι → β) :
-    Multiset.card ((univ : Finset ι).val.map F - (univ : Finset ι).val.map G) ≤
-      #{i | ¬F i = G i} := by
-  have hmap : ((univ : Finset ι).val.filter fun i => F i = G i).map F =
-      ((univ : Finset ι).val.filter fun i => F i = G i).map G :=
-    Multiset.map_congr rfl fun i hi => (Multiset.mem_filter.mp hi).2
-  calc Multiset.card ((univ : Finset ι).val.map F - (univ : Finset ι).val.map G)
-      = Multiset.card (((univ : Finset ι).val.filter fun i => ¬F i = G i).map F -
-          ((univ : Finset ι).val.filter fun i => ¬F i = G i).map G) := by
-        conv_lhs => rw [← Multiset.filter_add_not (fun i => F i = G i) (univ : Finset ι).val,
-          Multiset.map_add, Multiset.map_add, hmap, add_tsub_add_eq_tsub_left]
-    _ ≤ Multiset.card (((univ : Finset ι).val.filter fun i => ¬F i = G i).map F) :=
-        Multiset.card_le_card tsub_le_self
-    _ = #{i | ¬F i = G i} := by rw [Multiset.card_map]; rfl
-
--- The `q`-gram lemma: for words at Hamming distance at most `d`, at most `d k` windows of the
--- first are missing from the second.
-private lemma card_kmers_ofFn_sub_le [DecidableEq α] {n d : ℕ} (k : ℕ) {x y : Fin n → α}
-    (hxy : hammingDist x y ≤ d) :
-    Multiset.card (𝒦 k (List.ofFn x) - 𝒦 k (List.ofFn y)) ≤ d * k := by
-  rw [kmers_ofFn, kmers_ofFn, ← Fin.univ_val_map, ← Fin.univ_val_map]
-  refine (card_map_sub_map_le _ _).trans ?_
-  simp only [List.ofFn_inj]
-  have hsplit := card_filter_add_card_filter_not (s := (univ : Finset (Fin (n + 1 - k))))
-    fun i => qGram x k i = qGram y k i
-  rw [card_univ, Fintype.card_fin] at hsplit
-  by_cases hkn : k ≤ n
-  · have h := sub_add_one_le_card_qGram_eq_add_mul hkn hxy
-    omega
-  · omega
-
 -- Substituting a letter loses at most the `k` windows that contain it.
-private lemma card_kmers_sub_substitute [DecidableEq α] (k : ℕ) (u v : List α) (a b : α) :
-    Multiset.card (𝒦 k (u ++ a :: v) - 𝒦 k (u ++ b :: v)) ≤ k := by
-  have hlen : (u ++ b :: v).length = (u ++ a :: v).length := by simp
-  have hxy : hammingDist (fun i : Fin (u ++ a :: v).length => (u ++ a :: v)[i.val])
-      (fun i : Fin (u ++ a :: v).length => (u ++ b :: v)[i.val]'(i.2.trans_eq hlen.symm)) ≤ 1 := by
-    unfold hammingDist
-    refine (card_le_card fun i hi => ?_).trans
-      (card_singleton (⟨u.length, by simp⟩ : Fin (u ++ a :: v).length)).le
-    simp only [mem_filter, mem_univ, true_and] at hi
-    rw [mem_singleton]
-    by_contra hne
-    apply hi
-    have hne' : (i : ℕ) ≠ u.length := fun h => hne (Fin.ext h)
-    simp only [List.getElem_append]
-    split_ifs with h
-    · rfl
-    · simp only [List.getElem_cons, show (i : ℕ) - u.length ≠ 0 by omega, dite_false]
-  have hy : (List.ofFn fun i : Fin (u ++ a :: v).length =>
-      (u ++ b :: v)[i.val]'(i.2.trans_eq hlen.symm)) = u ++ b :: v :=
-    List.ext_getElem (by rw [List.length_ofFn, hlen]) fun i h₁ h₂ => by rw [List.getElem_ofFn]
-  have h := card_kmers_ofFn_sub_le k hxy
-  rwa [List.ofFn_getElem, hy, one_mul] at h
+private lemma card_kmers_sub_substitute [DecidableEq α] {k : ℕ} (hk : 0 < k) (u v : List α)
+    (a b : α) : Multiset.card (𝒦 k (u ++ a :: v) - 𝒦 k (u ++ b :: v)) ≤ k := by
+  refine (card_sub_le_of_le (kmers_add_le_cons hk u v a) (kmers_add_le_cons hk u v b)).trans ?_
+  simp only [Multiset.card_add, card_kmers, List.length_append, List.length_cons]
+  omega
 
 /-! ### Edit scripts -/
 
@@ -358,7 +287,7 @@ private lemma card_kmers_sub_le_of_apply [DecidableEq α] {k : ℕ} (hk : 0 < k)
                 Multiset.card (𝒦 k (p ++ b :: x) - 𝒦 k (p ++ b :: y')) :=
               card_sub_le_add _ _ _
           _ ≤ k + k * EditScript.cost script := by
-              refine add_le_add (card_kmers_sub_substitute k p x a b) ?_
+              refine add_le_add (card_kmers_sub_substitute hk p x a b) ?_
               simpa using ih x y' (p ++ [b]) hy'
           _ = k * EditScript.cost (.substitute a b :: script) := by
               simp only [EditScript.cost, EditStep.cost]
@@ -392,7 +321,7 @@ private lemma sum_count_ofFn [Fintype α] [DecidableEq α] {k : ℕ} (N : Multis
 theorem pos_spectrum_sub_eq_card [Fintype α] [DecidableEq α] (k : ℕ) (s t : List α) :
     pos (spectrum k s - spectrum k t) = Multiset.card (𝒦 k s - 𝒦 k t) := by
   have hN : ∀ l ∈ 𝒦 k s - 𝒦 k t, l.length = k := fun l hl =>
-    length_of_mem_kmers (Multiset.mem_coe.mp (Multiset.mem_of_le tsub_le_self hl))
+    (mem_kmers_iff.mp (Multiset.mem_coe.mp (Multiset.mem_of_le tsub_le_self hl))).1
   rw [pos, ← sum_count_ofFn _ hN, Nat.cast_sum]
   refine sum_congr rfl fun w _ => ?_
   simp only [spectrum, Pi.sub_apply, Multiset.count_sub]
@@ -403,7 +332,7 @@ theorem pos_spectrum_sub_eq_card [Fintype α] [DecidableEq α] (k : ℕ) (s t : 
 theorem neg_spectrum_sub_eq_neg_card [Fintype α] [DecidableEq α] (k : ℕ) (s t : List α) :
     neg (spectrum k s - spectrum k t) = -(Multiset.card (𝒦 k t - 𝒦 k s) : ℤ) := by
   have hN : ∀ l ∈ 𝒦 k t - 𝒦 k s, l.length = k := fun l hl =>
-    length_of_mem_kmers (Multiset.mem_coe.mp (Multiset.mem_of_le tsub_le_self hl))
+    (mem_kmers_iff.mp (Multiset.mem_coe.mp (Multiset.mem_of_le tsub_le_self hl))).1
   rw [neg, ← sum_count_ofFn _ hN, Nat.cast_sum, ← sum_neg_distrib]
   refine sum_congr rfl fun w _ => ?_
   simp only [spectrum, Pi.sub_apply, Multiset.count_sub]
@@ -412,7 +341,7 @@ theorem neg_spectrum_sub_eq_neg_card [Fintype α] [DecidableEq α] (k : ℕ) (s 
 private lemma pos_spectrum_eq_card [Fintype α] [DecidableEq α] (k : ℕ) (s : List α) :
     pos (spectrum k s) = (s.length + 1 - k : ℕ) := by
   rw [pos, ← card_kmers,
-    ← sum_count_ofFn _ fun l hl => length_of_mem_kmers (Multiset.mem_coe.mp hl), Nat.cast_sum]
+    ← sum_count_ofFn _ fun l hl => (mem_kmers_iff.mp (Multiset.mem_coe.mp hl)).1, Nat.cast_sum]
   refine sum_congr rfl fun w _ => ?_
   simp only [spectrum]
   omega
@@ -508,8 +437,9 @@ strings $u$ and $v$. Then:
    has edit distance at most $d$.
 
 Source: M. Ghodsi, B. Liu and M. Pop, *DNACLUST: accurate and efficient clustering of phylogenetic
-marker genes*, BMC Bioinformatics 12 (2011), 271, section "Word-based Filter", Observations 1
-and 2, Lemma 1 and the filter stated after it. -/
+marker genes*, BMC Bioinformatics 12 (2011), 271, Results, section "Algorithm", subsection
+"Word-based Filter": Observations 1 and 2, Lemma 1 and the filter stated after it, with the
+proofs of Observation 1 and Lemma 1 in part 2 of its Additional file 1. -/
 theorem semiGlobal_spectrum_bound [Fintype α] [DecidableEq α] :
     (∀ (k : ℕ) (s : List α), k ≤ s.length → pos (spectrum k s) = s.length - k + 1) ∧
     (∀ (s₁ s₂ : List α) (d : ℕ), (editDistance s₁ s₂).ret.distance = d → ∀ k, 0 < k →
