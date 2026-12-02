@@ -635,8 +635,7 @@ theorem adj_walk (hAf : ∀ v, A v ≠ v) (hBf : ∀ v, B v ≠ v) (k : ℕ) :
   · rw [walk_succ_of_odd hk]; exact adj_self_right (hBf _)
 
 omit [DecidableEq V] in
-theorem reachable_walk (hA : Function.Involutive A) (hAf : ∀ v, A v ≠ v)
-    (hB : Function.Involutive B) (hBf : ∀ v, B v ≠ v) (k : ℕ) :
+theorem reachable_walk (hAf : ∀ v, A v ≠ v) (hBf : ∀ v, B v ≠ v) (k : ℕ) :
     (breakpointGraph A B).Reachable v (walk A B v k) := by
   induction k with
   | zero => rw [walk_zero]
@@ -669,8 +668,7 @@ theorem exists_walk_of_reachable [Finite V] (hA : Function.Involutive A)
 
 omit [DecidableEq V] in
 -- A path along the walk avoiding the deleted vertices.
-theorem delGraph_reachable_walk (hA : Function.Involutive A) (hAf : ∀ v, A v ≠ v)
-    (hB : Function.Involutive B) (hBf : ∀ v, B v ≠ v) {W : V → Prop} {a b : ℕ} (hab : a ≤ b)
+theorem delGraph_reachable_walk (hAf : ∀ v, A v ≠ v) (hBf : ∀ v, B v ≠ v) {W : V → Prop} {a b : ℕ} (hab : a ≤ b)
     (hW : ∀ i, a ≤ i → i ≤ b → ¬ W (walk A B v i)) :
     (delGraph A B W).Reachable (walk A B v a) (walk A B v b) := by
   induction b, hab using Nat.le_induction with
@@ -684,6 +682,259 @@ theorem delGraph_reachable_walk (hA : Function.Involutive A) (hAf : ∀ v, A v �
     · exact Or.inl ⟨hW b hab (by omega), hW (b + 1) (by omega) le_rfl, h⟩
     · exact Or.inr ⟨hW (b + 1) (by omega) le_rfl, hW b hab (by omega), h⟩
 
+omit [DecidableEq V] in
+-- The open arc of the walk between steps `a` and `c` is closed in the graph with the walk's
+-- vertices at `a` and `c` deleted.
+theorem mem_arc_of_reachable (hA : Function.Involutive A) (hB : Function.Involutive B)
+    {a c : ℕ} {u w : V}
+    (h : (delGraph A B fun x => x = walk A B v a ∨ x = walk A B v c).Reachable u w)
+    (hu : ∃ k, a < k ∧ k < c ∧ walk A B v k = u) : ∃ k, a < k ∧ k < c ∧ walk A B v k = w := by
+  refine mem_of_reachable_of_closed (S := fun x => ∃ k, a < k ∧ k < c ∧ walk A B v k = x) ?_ h hu
+  rintro x y hxy ⟨k, hk1, hk2, rfl⟩
+  simp only [delGraph, fromRel_adj] at hxy
+  obtain ⟨-, ⟨h1, h2, h3⟩ | ⟨h1, h2, h3⟩⟩ := hxy
+  all_goals
+    obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
+    rcases walk_partners (v := v) hA hB k' with ⟨e1, e2⟩ | ⟨e1, e2⟩
+  · rcases h3 with h3 | h3
+    · rw [e1] at h3; subst h3
+      refine ⟨k', ?_, by omega, rfl⟩
+      by_contra hk; exact h2 (Or.inl (by rw [show k' = a by omega]))
+    · rw [e2] at h3; subst h3
+      refine ⟨k' + 2, by omega, ?_, rfl⟩
+      by_contra hk; exact h2 (Or.inr (by rw [show k' + 2 = c by omega]))
+  · rcases h3 with h3 | h3
+    · rw [e2] at h3; subst h3
+      refine ⟨k' + 2, by omega, ?_, rfl⟩
+      by_contra hk; exact h2 (Or.inr (by rw [show k' + 2 = c by omega]))
+    · rw [e1] at h3; subst h3
+      refine ⟨k', ?_, by omega, rfl⟩
+      by_contra hk; exact h2 (Or.inl (by rw [show k' = a by omega]))
+  · rcases h3 with h3 | h3
+    · rw [← h3, hA] at e1; subst e1
+      refine ⟨k', ?_, by omega, rfl⟩
+      by_contra hk; exact h1 (Or.inl (by rw [show k' = a by omega]))
+    · rw [← h3, hB] at e2; subst e2
+      refine ⟨k' + 2, by omega, ?_, rfl⟩
+      by_contra hk; exact h1 (Or.inr (by rw [show k' + 2 = c by omega]))
+  · rcases h3 with h3 | h3
+    · rw [← h3, hA] at e2; subst e2
+      refine ⟨k' + 2, by omega, ?_, rfl⟩
+      by_contra hk; exact h1 (Or.inr (by rw [show k' + 2 = c by omega]))
+    · rw [← h3, hB] at e1; subst e1
+      refine ⟨k', ?_, by omega, rfl⟩
+      by_contra hk; exact h1 (Or.inl (by rw [show k' = a by omega]))
+
+omit [DecidableEq V] in
+-- Deleting the two ends of an adjacency `{p, A p}` that is not one of `B` leaves the rest of its
+-- cycle connected: `B p` and `B (A p)` stay connected.
+theorem reachable_delGraph_pair [Finite V] (hA : Function.Involutive A) (hAf : ∀ v, A v ≠ v)
+    (hB : Function.Involutive B) (hBf : ∀ v, B v ≠ v) {p : V} (hp : A p ≠ B p) :
+    (delGraph A B fun x => x = p ∨ x = A p).Reachable (B p) (B (A p)) := by
+  set s := B (A p) with hs
+  have hm := halfLen_pos (v := s) hA hB
+  set L := 2 * halfLen A B s with hL
+  have e1 : walk A B s (L - 1) = A p := by
+    rw [hL, ← B_walk_zero hA hB, walk_zero, hs, hB]
+  have e2 : walk A B s (L - 2) = p := by
+    have h := walk_succ_of_even (A := A) (B := B) (v := s) (k := L - 2) (by omega)
+    rw [show L - 2 + 1 = L - 1 by omega, e1] at h
+    rw [← hA (walk A B s (L - 2)), ← h, hA]
+  have hm2 : 2 ≤ halfLen A B s := by
+    by_contra hcon
+    have h1 : halfLen A B s = 1 := by omega
+    have h := walk_succ_of_even (A := A) (B := B) (v := s) (k := 0) rfl
+    rw [show (0 + 1 : ℕ) = L - 1 by omega, e1, walk_zero] at h
+    have : s = p := hA.injective h.symm
+    apply hp
+    have h2 := congrArg B this
+    rw [hs, hB] at h2
+    exact h2
+  have e3 : walk A B s (L - 3) = B p := by
+    have h := walk_succ_of_odd (A := A) (B := B) (v := s) (k := L - 3) (by omega)
+    rw [show L - 3 + 1 = L - 2 by omega, e2] at h
+    rw [h, hB]
+  have hpath := delGraph_reachable_walk (v := s) (W := fun x => x = p ∨ x = A p) hAf hBf
+    (Nat.zero_le (L - 3)) ?_
+  · rw [walk_zero, e3] at hpath
+    exact hpath.symm
+  intro i _ hi
+  rintro (h | h)
+  · rw [← e2] at h; have := walk_injOn hA hAf hB hBf (by omega) (by omega) h; omega
+  · rw [← e1] at h; have := walk_injOn hA hAf hB hBf (by omega) (by omega) h; omega
+
 end Walk
+
+omit [DecidableEq V] in
+-- Reachability is carried along a map sending adjacent vertices to connected ones.
+theorem reachable_map_of {G H : SimpleGraph V} (φ : V → V)
+    (hφ : ∀ a b, G.Adj a b → H.Reachable (φ a) (φ b)) {u w : V} (h : G.Reachable u w) :
+    H.Reachable (φ u) (φ w) := by
+  obtain ⟨wk⟩ := h
+  induction wk with
+  | nil => rfl
+  | cons hab _ ih => exact (hφ _ _ hab).trans ih
+
+omit [DecidableEq V] in
+theorem delGraph_false (X Y : V → V) : delGraph X Y (fun _ => False) = breakpointGraph X Y := by
+  ext u v
+  simp [delGraph, breakpointGraph]
+
+omit [DecidableEq V] in
+theorem delGraph_adj {X Y : V → V} (hX : Function.Involutive X) (hY : Function.Involutive Y)
+    {W : V → Prop} {u v : V} :
+    (delGraph X Y W).Adj u v ↔ u ≠ v ∧ ¬ W u ∧ ¬ W v ∧ (X u = v ∨ Y u = v) := by
+  simp only [delGraph, fromRel_adj]
+  constructor
+  · rintro ⟨h, ⟨h1, h2, h3⟩ | ⟨h1, h2, h3⟩⟩
+    · exact ⟨h, h1, h2, h3⟩
+    · refine ⟨h, h2, h1, ?_⟩
+      rcases h3 with h3 | h3
+      · exact Or.inl (by rw [← h3, hX])
+      · exact Or.inr (by rw [← h3, hY])
+  · rintro ⟨h, h1, h2, h3⟩
+    exact ⟨h, Or.inl ⟨h1, h2, h3⟩⟩
+
+/-! ### Contracting an adjacency shared by `A` and `M` -/
+
+section Transfer
+
+variable {A B : V → V} {p : V}
+
+-- After the DCJ `B' = dcj B p (A p)` on `B`, which makes `{p, A p}` an adjacency of `B` and joins
+-- `B p` to `B (A p)`, the graphs with the vertices of `W` deleted connect the same vertices
+-- outside `{p, A p}`, as long as `p, A p ∉ W`.
+theorem delGraph_dcj_reachable_iff (hA : Function.Involutive A) (hAf : ∀ v, A v ≠ v)
+    (hB : Function.Involutive B) (hBf : ∀ v, B v ≠ v) (hp : A p ≠ B p) {W : V → Prop}
+    (hWp : ¬ W p) (hWq : ¬ W (A p)) {x y : V} (hx1 : x ≠ p) (hx2 : x ≠ A p) (hy1 : y ≠ p)
+    (hy2 : y ≠ A p) :
+    (delGraph A (dcj B p (A p)) W).Reachable x y ↔ (delGraph A B W).Reachable x y := by
+  set q := A p with hq
+  set B' := dcj B p q with hB'
+  have hpq : p ≠ q := (hAf p).symm
+  have hqp : A q = p := hA p
+  have hB'inv : Function.Involutive B' := dcj_involutive hB (hBf p) (hBf q) hpq hp.symm
+  have e1 : B' p = q := dcj_apply_left B p q
+  have e2 : B' q = p := dcj_apply_right hpq
+  have e3 : B' (B p) = B q := dcj_apply_left_partner (hBf p) hp.symm
+  have e4 : B' (B q) = B p := dcj_apply_right_partner hB (hBf q) hpq hp.symm
+  have e5 : ∀ u, u ≠ p → u ≠ q → u ≠ B p → u ≠ B q → B' u = B u :=
+    fun u h1 h2 h3 h4 => dcj_apply_of_ne h1 h2 h3 h4
+  have hBpp : B p ≠ p := hBf p
+  have hBpq : B p ≠ q := hp.symm
+  have hBqq : B q ≠ q := hBf q
+  have hBqp : B q ≠ p := fun h => hp (by rw [← h, hB])
+  have hBpBq : B p ≠ B q := fun h => hpq (hB.injective h)
+  have hG := fun {u v : V} => delGraph_adj (W := W) (u := u) (v := v) hA hB
+  have hH := fun {u v : V} => delGraph_adj (W := W) (u := u) (v := v) hA hB'inv
+  constructor
+  · intro h
+    have key := reachable_map_of (G := delGraph A B' W) (H := delGraph A B W)
+      (fun u => if u = p ∨ u = q then x else u) ?_ h
+    · simpa [hx1, hx2, hy1, hy2] using key
+    intro a b hab
+    obtain ⟨hne, hWa, hWb, h⟩ := hH.1 hab
+    by_cases ha : a = p ∨ a = q
+    · have hb : b = p ∨ b = q := by
+        rcases ha with rfl | rfl <;> rcases h with h | h
+        · exact Or.inr h.symm
+        · exact Or.inr (e1.symm.trans h).symm
+        · exact Or.inl (hqp.symm.trans h).symm
+        · exact Or.inl (e2.symm.trans h).symm
+      simp only [ha, hb, ite_true]; rfl
+    · have hb : ¬ (b = p ∨ b = q) := by
+        push Not at ha ⊢
+        constructor
+        · intro hb
+          rcases h with h | h
+          · exact ha.2 (by rw [hq, ← hb, ← h, hA])
+          · exact ha.2 (by rw [← e1, ← hb, ← h, hB'inv])
+        · intro hb
+          rcases h with h | h
+          · exact ha.1 (by rw [← hA a, h, hb, hqp])
+          · exact ha.1 (by rw [← hB'inv a, h, hb, e2])
+      simp only [ha, hb, ite_false]
+      push Not at ha hb
+      rcases h with h | h
+      · exact (hG.2 ⟨hne, hWa, hWb, Or.inl h⟩).reachable
+      by_cases har : a = B p
+      · subst har
+        rw [e3] at h; subst h
+        exact (hG.2 ⟨hBpp, hWa, hWp, Or.inr (hB p)⟩).reachable.trans
+          ((hG.2 ⟨hpq, hWp, hWq, Or.inl rfl⟩).reachable.trans
+            (hG.2 ⟨hBqq.symm, hWq, hWb, Or.inr rfl⟩).reachable)
+      by_cases has : a = B q
+      · subst has
+        rw [e4] at h; subst h
+        exact (hG.2 ⟨hBqq, hWa, hWq, Or.inr (hB q)⟩).reachable.trans
+          ((hG.2 ⟨hpq.symm, hWq, hWp, Or.inl hqp⟩).reachable.trans
+            (hG.2 ⟨hBpp.symm, hWp, hWb, Or.inr rfl⟩).reachable)
+      rw [e5 a ha.1 ha.2 har has] at h
+      exact (hG.2 ⟨hne, hWa, hWb, Or.inr h⟩).reachable
+  · intro h
+    classical
+    let φ : V → V := fun u =>
+      if u = p then (if W (B p) then (if W (B q) then p else B q) else B p)
+      else if u = q then (if W (B q) then (if W (B p) then p else B p) else B q) else u
+    have hφp : φ p = if W (B p) then (if W (B q) then p else B q) else B p := by simp [φ]
+    have hφq : φ q = if W (B q) then (if W (B p) then p else B p) else B q := by
+      simp [φ, hpq.symm]
+    have hφ : ∀ u, u ≠ p → u ≠ q → φ u = u := fun u h1 h2 => by simp [φ, h1, h2]
+    have hpq' : (delGraph A B' W).Reachable (φ p) (φ q) := by
+      rw [hφp, hφq]
+      by_cases h1 : W (B p) <;> by_cases h2 : W (B q) <;>
+        simp only [h1, h2, ite_true, ite_false] <;> try exact Reachable.rfl
+      exact (hH.2 ⟨hBpBq, h1, h2, Or.inr e3⟩).reachable
+    have key := reachable_map_of (G := delGraph A B W) (H := delGraph A B' W) φ ?_ h
+    · rwa [hφ x hx1 hx2, hφ y hy1 hy2] at key
+    -- adjacent vertices go to connected ones
+    have half : ∀ a b, a ≠ b → ¬ W a → ¬ W b → (A a = b ∨ B a = b) →
+        (delGraph A B' W).Reachable (φ a) (φ b) := by
+      intro a b hne hWa hWb h
+      by_cases ha1 : a = p
+      · subst ha1
+        rcases h with h | h
+        · subst h; exact hpq'
+        · subst h
+          rw [hφp, hφ (B a) hBpp hBpq]
+          simp only [hWb, ite_false]
+          rfl
+      by_cases ha2 : a = q
+      · subst ha2
+        rcases h with h | h
+        · rw [hqp] at h; subst h; exact hpq'.symm
+        · subst h
+          rw [hφq, hφ (B q) hBqp hBqq]
+          simp only [hWb, ite_false]
+          rfl
+      rw [hφ a ha1 ha2]
+      rcases h with h | h
+      · have hb1 : b ≠ p := fun hb => ha2 (by rw [hq, ← hb, ← h, hA])
+        have hb2 : b ≠ q := fun hb => ha1 (by rw [← hA a, h, hb, hqp])
+        rw [hφ b hb1 hb2]
+        exact (hH.2 ⟨hne, hWa, hWb, Or.inl h⟩).reachable
+      by_cases hb1 : b = p
+      · subst hb1
+        have : a = B b := by rw [← h, hB]
+        subst this
+        rw [hφp]
+        simp only [hWa, ite_false]
+        rfl
+      by_cases hb2 : b = q
+      · subst hb2
+        have : a = B q := by rw [← h, hB]
+        subst this
+        rw [hφq]
+        simp only [hWa, ite_false]
+        rfl
+      rw [hφ b hb1 hb2]
+      have har : a ≠ B p := fun h' => hb1 (by rw [← h, h', hB])
+      have has : a ≠ B q := fun h' => hb2 (by rw [← h, h', hB])
+      exact (hH.2 ⟨hne, hWa, hWb, Or.inr ((e5 a ha1 ha2 har has).trans h)⟩).reachable
+    intro a b hab
+    obtain ⟨hne, hWa, hWb, h⟩ := hG.1 hab
+    exact half a b hne hWa hWb h
+
+end Transfer
 
 end Domains.Biology.ComputationalBiology.IntermediateGenomes
