@@ -10,6 +10,7 @@ module
 import MathlibExt.RingTheory.DifferentialGraded.TwistingCochain
 import MathlibExt.Algebra.Homology.ZeroDifferential.Monoidal
 import MathlibExt.CategoryTheory.GradedObject.Preadditive
+import MathlibExt.CategoryTheory.DGSource.CochainTensorSummands
 import Mathlib.Algebra.Category.ModuleCat.Abelian
 import Mathlib.Algebra.Category.ModuleCat.Colimits
 import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
@@ -489,8 +490,8 @@ private instance gradedAugmentationIsMonHom : IsMonHom gradedAugmentation where
         have hj : j = 0 := by omega
         subst j
         apply (cancel_mono unitCoordinate.hom).mp
-        apply ModuleCat.hom_ext
-        ext x y
+        apply ModuleCat.MonoidalCategory.tensor_ext
+        intro x y
         rw [gradedAugmentation_zero]
         change unitCoordinate.hom.hom
           (unitCoordinate.inv.hom (augmentation ((x : T) * (y : T)))) =
@@ -500,8 +501,8 @@ private instance gradedAugmentationIsMonHom : IsMonHom gradedAugmentation where
                   (unitCoordinate.inv.hom (augmentation x) ⊗ₜ[ℚ]
                     unitCoordinate.inv.hom (augmentation y)))
         rw [unitCoordinate.inv_hom_id_apply, gradedUnit_mul_value, map_mul]
-      · apply ModuleCat.hom_ext
-        ext x y
+      · apply ModuleCat.MonoidalCategory.tensor_ext
+        intro x y
         by_cases hneg : i < 0
         · have hx : x = 0 := by
             apply Subtype.ext
@@ -867,10 +868,10 @@ private lemma comul_g :
     exact h
   have hi : ιTensorObj (𝟙_ H) (𝟙_ H) 0 0 0 rfl ≫ tmap =
       (f ⊗ₘ f) ≫ ιTensorObj C C 0 0 0 rfl := by
-    have h := ι_mapBifunctorMap coaug coaug (curriedTensor M)
-      (ComplexShape.up ℤ) 0 0 0 rfl
-    simpa only [curriedTensor_map_app, curriedTensor_obj_map,
-      ← MonoidalCategory.tensorHom_def_assoc] using h
+    change ιTensorObj (𝟙_ H) (𝟙_ H) 0 0 0 rfl ≫ (coaug ⊗ₘ coaug).f 0 =
+      (coaug.f 0 ⊗ₘ coaug.f 0) ≫ ιTensorObj C C 0 0 0 rfl
+    rw [HomologicalComplex.tensorHom_eq_mapBifunctorMap (c := ComplexShape.up ℤ)]
+    exact HomologicalComplex.ι_tensorHom coaug coaug 0 0 0 rfl
   change dC.hom g = _
   calc
     dC.hom g = tmap.hom (dI.hom (inputUnitCoordinate.inv.hom 1)) := by
@@ -1065,7 +1066,6 @@ private lemma convolution_h : ((conv tau tau).v 0 2 rfl).hom h = tSquared := by
         tensorThenMul := by
     dsimp only [tensorThenMul]
     rw [← Category.assoc, tensor_tau_zero_two, Category.assoc, reconstructed_mul_summand]
-    rfl
   have hconv : ((conv tau tau).v 0 2 rfl).hom h =
       (ιTensorObj C C 0 0 0 rfl ≫ (HomComplex.Cochain.tensor tau tau).v 0 2 rfl ≫
         (MonObj.mul (X := A)).f 2).hom (h ⊗ₜ[ℚ] h) := by
