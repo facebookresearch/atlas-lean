@@ -322,6 +322,12 @@ theorem compProdSum_even (l m n : ℕ) (hl : 1 ≤ l)
   obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_le' hn
   rw [Nat.add_sub_cancel, PowerSeries.coeff_X_pow_mul]
 
+/-- **Nonvanishing of the Fibonacci step denominator.** For every natural number `m`,
+`1 - ∑ j ∈ Finset.Icc 1 m, X ^ j` is nonzero as a rational power series. -/
+lemma one_sub_sum_X_pow_ne_zero (m : ℕ) :
+    (1 - ∑ j ∈ Finset.Icc 1 m, X ^ j : PowerSeries ℚ) ≠ 0 :=
+  left_ne_zero_of_mul ((one_sub_sum_X_pow_mul_fibStepGF m).trans_ne (X_ne_zero (R := ℚ)))
+
 -- Clear the four denominators, then compare the resulting polynomials in `X`.
 private lemma fibStepGF_four :
     2 * (X ^ 9 * (fibStepGF 2 * fibStepGF 3 * fibStepGF 4 * fibStepGF 5)) =
@@ -330,9 +336,7 @@ private lemma fibStepGF_four :
         2 * (X * fibStepGF 4) - 2 * (X ^ 3 * fibStepGF 4) - X + X ^ 2 - X ^ 3 := by
   let D (m : ℕ) : PowerSeries ℚ := 1 - ∑ j ∈ Finset.Icc 1 m, X ^ j
   have hD (m : ℕ) : D m * fibStepGF m = X := one_sub_sum_X_pow_mul_fibStepGF m
-  have hD₀ (m : ℕ) : D m ≠ 0 := by
-    intro hm
-    exact (X_ne_zero (R := ℚ)) (by simpa [hm] using (hD m).symm)
+  have hD₀ (m : ℕ) : D m ≠ 0 := one_sub_sum_X_pow_ne_zero m
   apply mul_left_cancel₀ (mul_ne_zero (mul_ne_zero (mul_ne_zero (hD₀ 2) (hD₀ 3)) (hD₀ 4)) (hD₀ 5))
   calc
     _ = 2 * X ^ 9 * ((D 2 * fibStepGF 2) * (D 3 * fibStepGF 3) *
