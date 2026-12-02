@@ -76,18 +76,6 @@ theorem_wanted ducciMaxLength_eq_one_of_coprime (m n : ℕ) [NeZero m] [NeZero n
     (hm : 2 ≤ m) (hnm : Nat.Coprime n m) :
     ducciMaxLength m n = 1
 
-/-- **Theorem 1 (2)**: for even `n = p^k n₁` and
-`m = p m₁` with `p` prime, `k ≥ 1`, `gcd(n₁, m₁) = 1` and
-`p ∤ n₁, m₁`, `L_m(n) = p^k`.
-
-Source: Mark L. Lewis and Shannon M. Tefft, "The Maximum
-Length for Ducci Sequences on `ℤ_m^n` when `n` is Even",
-INTEGERS 26 (2026), Article A17, Theorem 1, part 2 (`integers-2026-A17-thm-1`). -/
-theorem_wanted ducciMaxLength_eq_prime_pow (m n p k n₁ m₁ : ℕ) [NeZero m] [NeZero n] (hn : Even n)
-    (hp : p.Prime) (hk : 1 ≤ k) (hn₁ : n = p ^ k * n₁) (hm₁ : m = p * m₁)
-    (hcop : Nat.Coprime n₁ m₁) (hpn : ¬ p ∣ n₁) (hpm : ¬ p ∣ m₁) :
-    ducciMaxLength m n = p ^ k
-
 /-- **Theorem 1 (3)**: for even `n = p^k n₁` and
 `m = p^l m₁` with `p` prime, `k, l ≥ 1`,
 `gcd(n₁, m₁) = 1` and `p ∤ n₁, m₁`,

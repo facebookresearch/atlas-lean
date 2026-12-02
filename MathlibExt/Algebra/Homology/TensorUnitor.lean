@@ -10,7 +10,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.Homology.Monoidal
-public import MathlibExt.CategoryTheory.DGSource.CochainTensorSummands
 
 /-!
 # Summand formulas for unitors of complexes
