@@ -76,15 +76,22 @@ Not covered: the source's running-time analysis of ESAsearch and its expected-ti
 
 set_option autoImplicit false
 
+universe u
+
 namespace Cslib.Bioinformatics.Motifs.PWM.Lookahead
 
 open Finset Cslib.Algorithms.Lean GoodWord
 
-variable {α : Type*} {m : ℕ}
+variable {α : Type u} {m : ℕ}
 
 /-- **Prefix score of a word under a PSSM.** For a PSSM `M` of length `m`, a word
 `w = w₀ ⋯ w_{m-1}` and a depth `d ∈ [0, m - 1]`, the prefix score of depth `d` is
-`pfxsc_d(w, M) = ∑_{h = 0}^{d} M(h, w_h)`. -/
+`pfxsc_d(w, M) = ∑_{h = 0}^{d} M(h, w_h)`.
+
+Source: M. Beckstette, R. Homann, R. Giegerich and S. Kurtz, *Fast index based algorithms and
+software for matching position specific scoring matrices*, BMC Bioinformatics 7 (2006), 389, section
+"PSSMs and lookahead scoring: LAsearch", before Lemma 1, <https://doi.org/10.1186/1471-2105-7-389>.
+-/
 def prefixScore (M : Fin m → α → ℝ) (w : Fin m → α) (d : Fin m) : ℝ :=
   ∑ h with h ≤ d, M h (w h)
 
@@ -93,25 +100,28 @@ variable [Fintype α] [Nonempty α]
 /-- **Intermediate threshold of a PSSM search.** For a PSSM `M` of length `m` over a finite
 nonempty alphabet, a score threshold `th` and a depth `d ∈ [0, m - 1]`, the intermediate
 threshold is `th_d = th - σ_d`, where `σ_d = ∑_{h = d + 1}^{m - 1} max_a M(h, a)` is the sum of
-the column maxima of the positions after `d` (`best M (remaining d.succ)`). -/
+the column maxima of the positions after `d` (`best M (remaining d.succ)`).
+
+Source: M. Beckstette, R. Homann, R. Giegerich and S. Kurtz, *Fast index based algorithms and
+software for matching position specific scoring matrices*, BMC Bioinformatics 7 (2006), 389, section
+"PSSMs and lookahead scoring: LAsearch", before Lemma 1, <https://doi.org/10.1186/1471-2105-7-389>.
+-/
 noncomputable def intermediateThreshold (M : Fin m → α → ℝ) (th : ℝ) (d : Fin m) : ℝ :=
   th - best M (remaining d.succ)
 
 omit [Fintype α] [Nonempty α] in
-private lemma filter_not_le_eq_remaining (d : Fin m) :
-    (univ.filter fun h : Fin m => ¬h ≤ d) = remaining d.succ := by
-  ext h
-  simp only [mem_filter, mem_univ, true_and, remaining, Fin.val_succ, not_le, Fin.lt_def]
-  omega
-
-omit [Fintype α] [Nonempty α] in
-private lemma score_eq_prefixScore_add (M : Fin m → α → ℝ) (w : Fin m → α) (d : Fin m) :
-    score M w = prefixScore M w d + ∑ h ∈ remaining d.succ, M h (w h) := by
-  rw [score, prefixScore, ← filter_not_le_eq_remaining, sum_filter_add_sum_filter_not]
-
-private lemma sum_remaining_le_best (M : Fin m → α → ℝ) (w : Fin m → α) (d : Fin m) :
-    ∑ h ∈ remaining d.succ, M h (w h) ≤ best M (remaining d.succ) :=
-  sum_le_sum fun h _ => le_sup' (M h) (mem_univ (w h))
+private lemma prefixScore_eq_score_take (M : Fin m → α → ℝ) (w : Fin m → α) (d : Fin m) :
+    prefixScore M w d =
+      score (Fin.take d.succ d.succ.is_le M) (Fin.take d.succ d.succ.is_le w) := by
+  rw [prefixScore, score]
+  refine (Finset.sum_bij (fun i _ => Fin.castLE d.succ.is_le i) (fun i _ => ?_)
+    (fun i _ j _ h => Fin.castLE_injective _ h) (fun h hh => ?_) fun i _ => rfl).symm
+  · have := i.isLt
+    simp only [Fin.val_succ] at this
+    simp only [mem_filter, mem_univ, true_and, Fin.le_def, Fin.val_castLE]
+    omega
+  · simp only [mem_filter, mem_univ, true_and, Fin.le_def] at hh
+    exact ⟨⟨h.val, by simp only [Fin.val_succ]; omega⟩, mem_univ _, Fin.ext rfl⟩
 
 -- The last depth `m - 1`, after which no position is left.
 private def lastDepth (m : ℕ) [NeZero m] : Fin m := ⟨m - 1, by have := NeZero.pos m; omega⟩
@@ -142,10 +152,8 @@ private theorem forall_intermediateThreshold_le_iff [NeZero m] (M : Fin m → α
     rwa [intermediateThreshold, remaining_lastDepth, best, sum_empty, sub_zero,
       prefixScore_lastDepth] at hd
   · intro h d
-    have h1 := score_eq_prefixScore_add M w d
-    have h2 := sum_remaining_le_best M w d
-    rw [intermediateThreshold]
-    linarith
+    rw [intermediateThreshold, prefixScore_eq_score_take]
+    exact (score_take_mem_Icc M w d.succ ⟨h, le_rfl⟩).1
 
 /-! ## Lookahead scanning of a window -/
 
@@ -331,7 +339,10 @@ the scan evaluates all `m` positions without a miss. The lookahead scan of a win
 its positions `d = 0, 1, …` in order, each at one unit of cost (a matrix lookup, an addition and
 a comparison), and stops after the first position `d` with `pfxsc_d < th_d`. LAsearch returns
 the reported positions in increasing order, with cost the total number of positions evaluated.
--/
+
+Source: M. Beckstette, R. Homann, R. Giegerich and S. Kurtz, *Fast index based algorithms and
+software for matching position specific scoring matrices*, BMC Bioinformatics 7 (2006), 389, section
+"PSSMs and lookahead scoring: LAsearch", <https://doi.org/10.1186/1471-2105-7-389>. -/
 noncomputable def laSearch (M : Fin m → α → ℝ) (th : ℝ) (S : List α) : TimeM ℕ (List ℕ) :=
   laSearchOn M th S (List.finRange (S.length + 1 - m))
 
@@ -409,7 +420,12 @@ omit [Fintype α] [Nonempty α] in
 its suffix array, `skp[i]` is the first rank `j` with `i < j < n` and `lcp[j] < lcp[i]`, or `n`
 if there is none; here `lcp[0] = 0` and, for `0 < j < n`, `lcp[j]` is the length of the longest
 common prefix of the suffixes of `S` at ranks `j - 1` and `j` of the suffix array (an entry of
-`lcpArray S`). -/
+`lcpArray S`).
+
+Source: M. Beckstette, R. Homann, R. Giegerich and S. Kurtz, *Fast index based algorithms and
+software for matching position specific scoring matrices*, BMC Bioinformatics 7 (2006), 389, section
+"PSSM searching using enhanced suffix arrays: ESAsearch", table `skp`, adapted to a suffix array
+without a sentinel, <https://doi.org/10.1186/1471-2105-7-389>. -/
 def skipTable (S : List α) (i : ℕ) : ℕ := skipSearch S i (i + 1)
 
 omit [Fintype α] [Nonempty α] in
@@ -605,7 +621,13 @@ on at rank `i + 1`; otherwise it goes on at the rank reached from `i + 1` by rep
 current rank `j` with `skp[j]` while `j < n` and `lcp[j] ≥ k + 1`. At a rank whose suffix
 starts after `n - m` it goes on at rank `i + 1`. Here `skp` is the skip table, `lcp[0] = 0`,
 and `lcp[j]`, for `0 < j < n`, is the length of the longest common prefix of the suffixes at
-ranks `j - 1` and `j`. ESAsearch returns the reported positions in the order found. -/
+ranks `j - 1` and `j`. ESAsearch returns the reported positions in the order found.
+
+Source: M. Beckstette, R. Homann, R. Giegerich and S. Kurtz, *Fast index based algorithms and
+software for matching position specific scoring matrices*, BMC Bioinformatics 7 (2006), 389, section
+"PSSM searching using enhanced suffix arrays: ESAsearch" and Figures 3–4, adapted: it scores each
+visited window from depth `0` and does not skip after a match,
+<https://doi.org/10.1186/1471-2105-7-389>. -/
 noncomputable def esaSearch (M : Fin m → α → ℝ) (th : ℝ) (S : List α) : List ℕ :=
   esaSearchFrom M th S 0
 
@@ -730,7 +752,11 @@ variable {β : Type*} [DecidableEq β]
 omit [Nonempty α] in
 /-- **Alphabet-reduced PSSM.** For a PSSM `M` of length `m` over a finite alphabet `α` and a
 surjective alphabet map `Φ : α → β`, the transformed PSSM `M̲ : [0, m - 1] × β → ℝ` is
-`M̲(i, b) = max {M(i, a) | Φ(a) = b}`, the maximum over the character class `Φ⁻¹(b)`. -/
+`M̲(i, b) = max {M(i, a) | Φ(a) = b}`, the maximum over the character class `Φ⁻¹(b)`.
+
+Source: M. Beckstette, R. Homann, R. Giegerich and S. Kurtz, *Fast index based algorithms and
+software for matching position specific scoring matrices*, BMC Bioinformatics 7 (2006), 389,
+Definition 2, Eq. (3), <https://doi.org/10.1186/1471-2105-7-389>. -/
 noncomputable def reducedPSSM (M : Fin m → α → ℝ) (Φ : α → β) (hΦ : Function.Surjective Φ) :
     Fin m → β → ℝ :=
   fun i b => (univ.filter fun a => Φ a = b).sup' ⟨(hΦ b).choose, by simp [(hΦ b).choose_spec]⟩
@@ -778,15 +804,6 @@ open MathlibExt.Probability.FiniteDist
 -- The real PSSM with the entries of an integer matrix.
 abbrev castPSSM (Z : Fin m → α → ℤ) : Fin m → α → ℝ := fun h a => (Z h a : ℝ)
 
-omit [Nonempty α] in
-private lemma scoreStep_apply' (q : α → ℝ) (d : ℤ →₀ ℝ) (c : α → ℤ) (x : ℤ) :
-    scoreStep q d c x = ∑ b, q b * d (x - c b) := by
-  simp only [scoreStep, Finsupp.finsetSum_apply, Finsupp.smul_apply, smul_eq_mul]
-  refine sum_congr rfl fun b _ => ?_
-  congr 1
-  conv_lhs => rw [show x = (x - c b) + c b by ring]
-  exact Finsupp.mapDomain_apply_of_injective (add_left_injective (c b)) d (x - c b)
-
 omit [Fintype α] [Nonempty α] in
 private lemma prefixScore_cons_zero {m : ℕ} (M : Fin (m + 1) → α → ℝ) (b : α)
     (w : Fin m → α) : prefixScore M (Fin.cons b w : Fin (m + 1) → α) 0 = M 0 b := by
@@ -822,7 +839,7 @@ private lemma filteredFold_apply (q : α → ℝ) :
     rw [ih, ← (Fin.consEquiv fun _ : Fin (m + 1) => α).sum_comp, Fintype.sum_prod_type,
       sum_comm]
     refine sum_congr rfl fun w' _ => ?_
-    simp only [Finsupp.filter_apply, scoreStep_apply']
+    simp only [Finsupp.filter_apply, scoreStep_apply]
     set s' := score (fun i => Z i.succ) w' with hs'
     have hscore : ∀ b, score Z (Fin.cons b w' : Fin (m + 1) → α) = Z 0 b + s' := fun b => by
       simp [hs', score, Fin.sum_univ_succ]
@@ -866,7 +883,12 @@ private lemma filteredFold_apply (q : α → ℝ) :
 `m` over a finite nonempty alphabet, letter weights `q` and an integer threshold `t`, the restricted
 column recursion starts from the point mass at score `0` and, for each position `k = 0, …, m - 1`
 in turn, replaces the current distribution `Q` by `u ↦ ∑_b q(b) Q(u - Z(k, b))` restricted to the
-scores `u ≥ th_k`, the intermediate threshold of `t` at depth `k` for `Z` read as a real PSSM. -/
+scores `u ≥ th_k`, the intermediate threshold of `t` at depth `k` for `Z` read as a real PSSM.
+
+Source: M. Beckstette, R. Homann, R. Giegerich and S. Kurtz, *Fast index based algorithms and
+software for matching position specific scoring matrices*, BMC Bioinformatics 7 (2006), 389,
+sections "Evaluation with dynamic programming" and "Restricted probability computation",
+<https://doi.org/10.1186/1471-2105-7-389>. -/
 noncomputable def restrictedDist (q : α → ℝ) (Z : Fin m → α → ℤ) (t : ℤ) :
     ℤ →₀ ℝ :=
   (List.finRange m).foldl
@@ -942,7 +964,10 @@ private lemma tail_maxScore (q : α → ℝ) (Z : Fin m → α → ℤ) :
 
 private lemma tail_le_minScore {q : α → ℝ} (hq : IsDist q) (Z : Fin m → α → ℤ) {t : ℤ}
     (ht : t ≤ minScore Z) : ∑ w with t ≤ score Z w, bgLik q w = 1 := by
-  rw [filter_true_of_mem fun w _ => ht.trans (minScore_le_score Z w), sum_bgLik hq]
+  rw [← pValue_eq, ← tail_intCast]
+  refine tail_eq_one_of_le_worst hq ((Int.cast_le.2 ht).trans ?_)
+  rw [minScore, worst, Int.cast_sum]
+  exact sum_le_sum fun j _ => le_inf' _ _ fun b _ => Int.cast_le.2 (inf'_le _ (mem_univ b))
 
 -- From `t`, step down to `t - 1` while its restricted tail is at most `π`, at most `f` times.
 noncomputable def thresholdScan (q : α → ℝ) (Z : Fin m → α → ℤ) (π : ℝ) : ℕ → ℤ → ℤ
@@ -954,7 +979,13 @@ a finite nonempty alphabet, letter weights `q` and a p-value `π`, the threshold
 stepping down from `t = sc_max(Z) + 1`: while `t > sc_min(Z)` and the total mass of the
 restricted score distribution of `Z` for the threshold `t - 1` is at most `π`, it replaces `t` by
 `t - 1`. Here `sc_min(Z)` and `sc_max(Z)` are the sums of the column minima and of the column
-maxima of `Z`. -/
+maxima of `Z`.
+
+Source: M. Beckstette, R. Homann, R. Giegerich and S. Kurtz, *Fast index based algorithms and
+software for matching position specific scoring matrices*, BMC Bioinformatics 7 (2006), 389, the
+definition of `T_minP(π, M)` and section "Restricted probability computation", adapted: it
+recomputes the restricted distribution for each threshold instead of keeping the buffers of
+LazyDistrib, <https://doi.org/10.1186/1471-2105-7-389>. -/
 noncomputable def pValueThreshold (q : α → ℝ) (Z : Fin m → α → ℤ) (π : ℝ) : ℤ :=
   thresholdScan q Z π (maxScore Z + 1 - minScore Z).toNat (maxScore Z + 1)
 
@@ -1009,15 +1040,8 @@ omit [Nonempty α] in
 private lemma scoreDist_perm (q : α → ℝ) (Z : Fin m → α → ℤ) (σ : Equiv.Perm (Fin m)) :
     scoreDist q (fun h => Z (σ h)) = scoreDist q Z := by
   ext t
-  rw [scoreDist_apply, scoreDist_apply, sum_filter, sum_filter]
-  refine Fintype.sum_equiv (σ.arrowCongr (Equiv.refl α)) _ _ fun w => ?_
-  have hsc : score Z (σ.arrowCongr (Equiv.refl α) w) = score (fun h => Z (σ h)) w := by
-    rw [score, score, ← Equiv.sum_comp σ]
-    simp [Equiv.arrowCongr_apply]
-  have hlik : bgLik q (σ.arrowCongr (Equiv.refl α) w) = bgLik q w := by
-    rw [bgLik, bgLik, ← Equiv.prod_comp σ]
-    simp [Equiv.arrowCongr_apply]
-  rw [hsc, hlik]
+  rw [← scoreMass_intCast, ← scoreMass_intCast]
+  exact scoreMass_perm q (fun i b => (Z i b : ℝ)) σ t
 
 end Distribution
 
@@ -1049,19 +1073,23 @@ threshold, with intermediate thresholds `th_d` and prefix scores `pfxsc_d`.
    position of `M` in a text `S` is a match position of `M̲` in `Φ(S)` (the text with `Φ` applied
    letterwise), and the match positions of `M̲` in `Φ(S)` at which `M` scores at least `th` are,
    in increasing order, the match positions of `M` in `S`.
-5. (LazyDistrib) For every integer PSSM `Z` of length `m`, letter weights `q` and integers `t`,
-   `u`, the restricted score distribution of `Z` for `t` gives `u` the weight
-   `∑_{w : sc(w, Z) = u} ∏_i q(w_i)` if `u ≥ t` and `0` otherwise. If `q` is a probability
-   distribution and `0 ≤ π`, the p-value threshold of `Z` for `π` is the least integer
+5. (Restricted probability computation) For every integer PSSM `Z` of length `m`, letter
+   weights `q` and integers `t`, `u`, the restricted score distribution of `Z` for `t` gives `u`
+   the weight `∑_{w : sc(w, Z) = u} ∏_i q(w_i)` if `u ≥ t` and `0` otherwise. If `q` is a
+   probability distribution and `0 ≤ π`, the p-value threshold of `Z` for `π` is the least integer
    `t ≥ sc_min(Z)` whose tail probability `P(sc(X, Z) ≥ t) = ∑_{w : sc(w, Z) ≥ t} ∏_i q(w_i)`
    is at most `π`, and for `π < 1` it is the least integer with tail probability at most `π`.
    For every permutation `σ` of the positions, the matrix `(h, a) ↦ Z(σ(h), a)` has the same
    score distribution `t ↦ ∑_{w : sc(w, Z) = t} ∏_i q(w_i)` as `Z`.
 
 Here a match position of a PSSM in a text `S` is a position `p ∈ [0, |S| - m]` whose window
-`S[p..p+m-1]` scores at least `th`, and `sc_min(Z)` is the sum of the column minima of `Z`. -/
-theorem intermediate_thresholds_pssm_search [NeZero m] {β : Type*} [DecidableEq β]
-    (M : Fin m → α → ℝ) (th : ℝ) :
+`S[p..p+m-1]` scores at least `th`, and `sc_min(Z)` is the sum of the column minima of `Z`.
+
+Source: M. Beckstette, R. Homann, R. Giegerich and S. Kurtz, *Fast index based algorithms and
+software for matching position specific scoring matrices*, BMC Bioinformatics 7 (2006), 389, Lemma
+1, the sections on LAsearch and ESAsearch, Definition 2 and Lemma 2, and section "Restricted
+probability computation", <https://doi.org/10.1186/1471-2105-7-389>. -/
+theorem intermediate_thresholds_pssm_search [NeZero m] (M : Fin m → α → ℝ) (th : ℝ) :
     (∀ w : Fin m → α,
       (∀ d, intermediateThreshold M th d ≤ prefixScore M w d) ↔ th ≤ score M w) ∧
     (∀ S : List α, (laSearch M th S).ret = matchList M th S ∧
@@ -1077,7 +1105,7 @@ theorem intermediate_thresholds_pssm_search [NeZero m] {β : Type*} [DecidableEq
           (i ≤ r ∧ r < skipChain S L (i + 1))) ∧
     (∀ [LinearOrder α] (S : List α),
       esaSearch M th S = (suffixArray S).filter fun p => decide (IsMatch M th S p)) ∧
-    (∀ (Φ : α → β) (hΦ : Function.Surjective Φ),
+    (∀ {β : Type u} [DecidableEq β] (Φ : α → β) (hΦ : Function.Surjective Φ),
       (∀ w : Fin m → α, score M w ≤ score (reducedPSSM M Φ hΦ) (Φ ∘ w)) ∧
       ∀ S : List α, (∀ p, IsMatch M th S p → IsMatch (reducedPSSM M Φ hΦ) th (S.map Φ) p) ∧
         (matchList (reducedPSSM M Φ hΦ) th (S.map Φ)).filter
