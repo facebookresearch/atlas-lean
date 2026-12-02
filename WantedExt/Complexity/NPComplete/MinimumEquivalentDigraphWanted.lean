@@ -20,6 +20,7 @@ the minimum equivalent subgraph and the hardness connection); D. M. Moyles and G
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -41,11 +42,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- **Instances of MINIMUM EQUIVALENT DIGRAPH.** An instance of MINIMUM EQUIVALENT DIGRAPH is a
@@ -101,21 +100,22 @@ noncomputable def minimumEquivalentDigraphDec :
   | some i => decide (WellFormed i ∧ MinimumEquivalentDigraphFeasible i)
   | none => false
 
-/-- **MINIMUM EQUIVALENT DIGRAPH is NP-complete.** The decision problem MINIMUM EQUIVALENT
-DIGRAPH belongs to NP, and every decision problem in NP has a polynomial-time many-one reduction
-to it.
+/-- **MINIMUM EQUIVALENT DIGRAPH belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted minimumEquivalentDigraph_mem_NP :
+    minimumEquivalentDigraphDec ∈ Cslib.Complexity.NP
 
-Source: M. R. Garey and D. S. Johnson,
-*Computers and Intractability* (1979), MINIMUM EQUIVALENT DIGRAPH; A. V. Aho, M. R. Garey,
-and J. D. Ullman, "The transitive reduction of a directed graph", SIAM Journal on
-Computing 1 (1972), 131-137 (distinguishing transitive reduction from the minimum
-equivalent subgraph and the hardness connection); D. M. Moyles and G. L. Thompson, "An
-algorithm for finding a minimum equivalent graph of a digraph", Journal of the ACM 16
-(1969), 455-460. -/
-public theorem_wanted minimumEquivalentDigraph_npComplete :
-    minimumEquivalentDigraphDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L minimumEquivalentDigraphDec
+/-- **SAT reduces to MINIMUM EQUIVALENT DIGRAPH.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
+Intractability* (1979), MINIMUM EQUIVALENT DIGRAPH; A. V. Aho, M. R. Garey, and J. D. Ullman, "The
+transitive reduction of a directed graph", SIAM Journal on Computing 1 (1972), 131-137
+(distinguishing transitive reduction from the minimum equivalent subgraph and the hardness
+connection); D. M. Moyles and G. L. Thompson, "An algorithm for finding a minimum equivalent graph
+of a digraph", Journal of the ACM 16 (1969), 455-460. -/
+public theorem_wanted satDec_polyManyOneRed_minimumEquivalentDigraph :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec minimumEquivalentDigraphDec
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumEquivalentDigraph
