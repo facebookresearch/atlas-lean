@@ -19,10 +19,10 @@ matches of small strings found by a brute-force scan of all triples. With the st
 `k₂ = 3`, the seed length `K = 2` and `L = 7`, so that `k₁ k₂ = L - K + 1`, a MEM of length seven
 contains a seed hit whose extension is the MEM. With `L = 6`, so that `k₁ k₂ > L - K + 1`, and with
 the steps `2` and `2`, which are not coprime, a MEM of length at least `L` contains no seed hit.
-The number of sampled positions reaches `⌈n / k⌉`, and exceeds it for `K = 0`. On pseudo-random
-strings, every MEM of length at least `L` is the extension of a seed hit, for coprime steps with
-`k₁ k₂ ≤ L - K + 1` and for the single-genome steps `L - K + 1` and `1`, and every seed hit extends
-to a MEM. Each `#guard` throws on a disagreement.
+The number of sampled positions is `⌈(n - K + 1) / k⌉` on small cases; it reaches `⌈n / k⌉`, and
+exceeds it for `K = 0`. On pseudo-random strings, every MEM of length at least `L` is the extension
+of a seed hit, for coprime steps with `k₁ k₂ ≤ L - K + 1` and for the single-genome steps
+`L - K + 1` and `1`, and every seed hit extends to a MEM. Each `#guard` throws on a disagreement.
 -/
 
 namespace Cslib.Bioinformatics.Alignment.CopMEM
@@ -117,6 +117,11 @@ example : ⌈(5 : ℚ) / 2⌉₊ = 3 := by norm_num [Nat.ceil_eq_iff]
 -- With `K = 0` the empty seed at the end is sampled too: three positions against `⌈4 / 2⌉ = 2`.
 #guard sampledPositions 4 2 0 = {0, 2, 4}
 example : ⌈(4 : ℚ) / 2⌉₊ = 2 := by norm_num [Nat.ceil_eq_iff]
+-- For `n < 12`, `0 < k < 6` and `K < 6`, exactly `⌈(n - K + 1) / k⌉` positions are sampled, and for
+-- `K ≥ 1` at most `⌈n / k⌉`, with each ceiling `⌈m / k⌉` written as `(m + k - 1) / k`.
+#guard (List.range 12).all fun n => (List.range 6).all fun k => (List.range 6).all fun K =>
+  k == 0 || ((sampledPositions n k K).card == (n + 1 - K + k - 1) / k &&
+    (K == 0 || decide ((sampledPositions n k K).card ≤ (n + k - 1) / k)))
 
 /-! ### Pseudo-random strings -/
 
@@ -143,7 +148,7 @@ def params : List (ℕ × ℕ × ℕ × ℕ) :=
 -- both strings.
 #guard randPairs.all fun (R, Q) => params.all fun (k₁, k₂, K, L) =>
   (bruteMEMs R Q L).all fun (a, b, ℓ) => (seedHits R Q k₁ k₂ K).any fun (p, q) =>
-    a ≤ p && p - a == q - b && p - a + K ≤ ℓ && extendSeed R Q K p q == (a, b, ℓ)
+    a ≤ p && b ≤ q && p - a == q - b && p - a + K ≤ ℓ && extendSeed R Q K p q == (a, b, ℓ)
 
 -- The checks are not vacuous: each pair has a MEM of length at least twelve.
 #guard randPairs.all fun (R, Q) => !(bruteMEMs R Q 12).isEmpty
