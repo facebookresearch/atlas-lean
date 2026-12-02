@@ -9,12 +9,14 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Batteries.Util.ProofWanted
-public import MathlibExt.GameTheory.PrincessAndRosesSimplification
+public import MathlibExt.GameTheory.PrincessRosesTwoPiles
 public import MathlibExt.GameTheory.SpragueGrundyZero
 public import WantedExt.Combinatorics.SlowANimWanted
 public import Mathlib.Algebra.Ring.Parity
 public import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.FinCases
+public import MathlibExt.GameTheory.PrincessRosesThreePiles
+public import MathlibExt.GameTheory.PrincessRosesFivePiles
 
 /-!
 # Sprague–Grundy values for Friedman's 4-pile Princess and the Roses paper
@@ -100,63 +102,6 @@ public theorem zero_zero_mem_princessRoses_moves_one_one :
   funext l
   fin_cases l <;> rfl
 
-/-- **Lim's theorem on five-pile P&R.** Let $a \ge b \ge c \ge d \ge e$ be natural numbers. The
-Princess and the Roses position $(a, b, c, d, e)$ is a P-position if and only if the parities of
-$a, b, c, d, e$ are, in this order, (even, even, even, even, even), (odd, odd, odd, even, even),
-(even, odd, odd, odd, odd) or (odd, even, even, odd, odd).
-
-Positions with fewer piles are the cases with trailing zero piles.
-
-Source: Zev Friedman, *Sprague-Grundy Values for 4-Pile Princess and the Roses*,
-INTEGERS 26 (2026), Article G4, Theorem 7 (`integers-2026-G4-thm-7`). -/
-public theorem_wanted princessRoses_five_piles_isP_iff (a b c d e : ℕ) (hab : b ≤ a)
-    (hbc : c ≤ b) (hcd : d ≤ c) (hde : e ≤ d) :
-    IsP (princessRoses ![a, b, c, d, e]) (princessRoses ![a, b, c, d, e]).start ↔
-      (Even a ∧ Even b ∧ Even c ∧ Even d ∧ Even e) ∨
-        (Odd a ∧ Odd b ∧ Odd c ∧ Even d ∧ Even e) ∨
-        (Even a ∧ Odd b ∧ Odd c ∧ Odd d ∧ Odd e) ∨
-        (Odd a ∧ Even b ∧ Even c ∧ Odd d ∧ Odd e)
-
-/-- **Sprague–Grundy values of two-pile Princess and the Roses.** For natural numbers $a \ge b$,
-the Princess and the Roses position $(a, b)$ is equivalent to the Nim heap $*n$, that is, it has
-Sprague–Grundy value $n$, where $n = 0$ if $a$ and $b$ are both even, $n = 1$ if $a$ is odd and
-$b$ is even, $n = 2$ if $a$ and $b$ are both odd, and $n = 3$ if $a$ is even and $b$ is odd.
-
-Source: Zev Friedman, *Sprague-Grundy Values for 4-Pile Princess and the Roses*,
-INTEGERS 26 (2026), Article G4, Theorem 8 (`integers-2026-G4-thm-8`). -/
-public theorem_wanted princessRoses_two_piles_equiv_nimHeap (a b : ℕ) (hab : b ≤ a) :
-    Equiv (princessRoses ![a, b])
-      (nimHeap (if Even a then (if Even b then 0 else 3) else (if Even b then 1 else 2)))
-
-/-- **Sprague–Grundy values of three-pile Princess and the Roses.** For natural numbers
-$a \ge b \ge c$, the Princess and the Roses position $(a, b, c)$ is equivalent to the Nim heap
-$*n$, that is, it has Sprague–Grundy value $n$, where $n = 0$ if $a$ and $b$ both have the parity
-of $c$, $n = 1$ if $a$ differs from $c$ in parity and $b$ does not, $n = 2$ if $a$ and $b$ both
-differ from $c$ in parity, and $n = 3$ if $b$ differs from $c$ in parity and $a$ does not.
-
-Writing $E$ for even and $O$ for odd, the value is $0$ on $(E, E, E)$ and $(O, O, O)$, $1$ on
-$(O, E, E)$ and $(E, O, O)$, $2$ on $(O, O, E)$ and $(E, E, O)$, and $3$ on $(E, O, E)$ and
-$(O, E, O)$.
-
-Source: Zev Friedman, *Sprague-Grundy Values for 4-Pile Princess and the Roses*,
-INTEGERS 26 (2026), Article G4, Corollary 10 (`integers-2026-G4-cor-10`). -/
-public theorem_wanted princessRoses_three_piles_equiv_nimHeap (a b c : ℕ) (hab : b ≤ a)
-    (hbc : c ≤ b) :
-    Equiv (princessRoses ![a, b, c])
-      (nimHeap (if a % 2 = c % 2 then (if b % 2 = c % 2 then 0 else 3)
-        else (if b % 2 = c % 2 then 1 else 2)))
-
-/-- **Adding to the three largest piles of four-pile P&R.** For natural numbers
-$a \ge b \ge c \ge d$ and every natural number $n$, the Princess and the Roses positions
-$(a, b, c, d)$ and $(a + n, b + n, c + n, d)$ are equivalent; that is, they have the same
-Sprague–Grundy value.
-
-Source: Zev Friedman, *Sprague-Grundy Values for 4-Pile Princess and the Roses*,
-INTEGERS 26 (2026), Article G4, Lemma 9 (`integers-2026-G4-lem-9`). -/
-public theorem_wanted princessRoses_four_piles_equiv_add_three_largest (a b c d n : ℕ)
-    (hab : b ≤ a) (hbc : c ≤ b) (hcd : d ≤ c) :
-    Equiv (princessRoses ![a, b, c, d]) (princessRoses ![a + n, b + n, c + n, d])
-
 /-! ### Simplified P&R -/
 
 /-- **A terminal position of simplified P&R.** In simplified Princess and the Roses, the
@@ -229,7 +174,7 @@ public theorem princessRosesHelperMoves_rank_lt {p q : ℕ × ℕ × ℕ}
   have := mem_princessRosesHelperMoves.mp h
   simp only [princessRosesHelperMoveList, List.mem_cons, List.not_mem_nil, or_false,
     Prod.mk.injEq] at this
-  show x' + y' + z' < x + y + z
+  change x' + y' + z' < x + y + z
   omega
 
 /-- **Small P&R Helper positions.** In the P&R Helper game, the position $(0, 0, 0)$ has no

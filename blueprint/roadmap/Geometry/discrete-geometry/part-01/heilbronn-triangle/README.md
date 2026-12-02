@@ -1,4 +1,4 @@
-# Heilbronn triangle problem
+# Heilbronn triangle
 
 - [An explicit power lower bound for Heilbronn triangles along a sequence](explicit-power-lower-bound.md)
 
