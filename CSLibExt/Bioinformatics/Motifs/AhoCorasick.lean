@@ -12,7 +12,7 @@ public import CSLibExt.Algorithms.Lean.StringMatching.AhoCorasick
 public import Mathlib.Computability.DFA
 public import Mathlib.Data.Fintype.Basic
 public import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Data.Finset.Card
+import CSLibExt.Algorithms.Lean.StringMatching.Occurrences
 
 /-!
 # Aho–Corasick automata for motif counting
@@ -94,59 +94,6 @@ def automaton (W : List (List α)) : DFA α (State W) where
   start := ⟨[], Or.inl rfl⟩
   accept := {u | u.1 ∈ W}
 
-/-! ### The specified state is the longest suffix that is a state -/
-
--- `stateSpec W y` is the longest suffix of `y` that is empty or a prefix of some keyword.
-theorem stateSpec_eq_iff (W : List (List α)) (y t : List α) :
-    stateSpec W y = t ↔ (t = [] ∨ IsPatternPrefix W t) ∧ t <:+ y ∧
-      ∀ s, (s = [] ∨ IsPatternPrefix W s) → s <:+ y → s.length ≤ t.length := by
-  constructor
-  · rintro rfl
-    refine ⟨stateSpec_isPrefix W y, stateSpec_isSuffix W y, fun s hs hsy => ?_⟩
-    rcases hs with rfl | hs
-    · simp
-    · exact (stateSpec_maximal W y s hsy hs).length_le
-  · rintro ⟨ht, hty, hmax⟩
-    have hts : t <:+ stateSpec W y := by
-      rcases ht with rfl | ht
-      · exact List.nil_suffix
-      · exact stateSpec_maximal W y t hty ht
-    exact (hts.eq_of_length (le_antisymm hts.length_le
-      (hmax _ (stateSpec_isPrefix W y) (stateSpec_isSuffix W y)))).symm
-
-omit [DecidableEq α] in
--- A prefix of a state is a state.
-theorem eq_nil_or_isPatternPrefix_of_prefix {W : List (List α)} {s t : List α}
-    (ht : t = [] ∨ IsPatternPrefix W t) (hst : s <+: t) : s = [] ∨ IsPatternPrefix W s := by
-  rcases ht with rfl | ⟨p, hp, htp⟩
-  · exact Or.inl (List.prefix_nil.mp hst)
-  · exact Or.inr ⟨p, hp, hst.trans htp⟩
-
--- The longest-prefix-suffix rule: the longest state that is a suffix of `y a` is the longest
--- state that is a suffix of `s a`, where `s` is the longest state that is a suffix of `y`.
-theorem stateSpec_stateSpec_append_singleton (W : List (List α)) (y : List α) (a : α) :
-    stateSpec W (stateSpec W y ++ [a]) = stateSpec W (y ++ [a]) := by
-  have hsy : stateSpec W y <:+ y := stateSpec_isSuffix W y
-  have hsa : stateSpec W y ++ [a] <:+ y ++ [a] := by
-    obtain ⟨pre, hpre⟩ := hsy
-    exact ⟨pre, by rw [← List.append_assoc, hpre]⟩
-  obtain ⟨ht, hty, hmax⟩ := (stateSpec_eq_iff W (y ++ [a]) (stateSpec W (y ++ [a]))).mp rfl
-  rw [stateSpec_eq_iff]
-  refine ⟨ht, ?_, fun r hr hrs => hmax r hr (hrs.trans hsa)⟩
-  rcases List.eq_nil_or_concat' (stateSpec W (y ++ [a])) with h | ⟨t, b, h⟩
-  · rw [h]
-    exact List.nil_suffix
-  · rw [h] at hty ht ⊢
-    obtain ⟨pre, hpre⟩ := hty
-    rw [← List.append_assoc, List.append_singleton_inj] at hpre
-    obtain ⟨hpre, rfl⟩ := hpre
-    have hts : t <:+ stateSpec W y := by
-      rcases eq_nil_or_isPatternPrefix_of_prefix ht (List.prefix_append t [b]) with rfl | ht'
-      · exact List.nil_suffix
-      · exact stateSpec_maximal W y t ⟨pre, hpre⟩ ht'
-    obtain ⟨pre', hpre'⟩ := hts
-    exact ⟨pre', by rw [← List.append_assoc, hpre']⟩
-
 /-! ### Runs of the automaton -/
 
 -- The state reached after reading `x` is the specified state of `x`.
@@ -185,61 +132,6 @@ theorem suffix_take_iff_suffix_eval {W : List (List α)} {w : List α} (hw : w �
   · intro hsuf
     obtain ⟨pre, hpre⟩ := h.mp ⟨hj, hw, hne, hsuf⟩
     exact ⟨pre, hpre.symm⟩
-
-/-! ### Occurrences and end positions -/
-
-omit [DecidableEq α] in
--- `w` occurs in `x` at the offset `k` iff it fits and the first `k + |w|` letters of `x` end with
--- `w`.
-theorem matchAt_iff_suffix_take {w x : List α} {k : ℕ} :
-    MatchAt w x k ↔ k + w.length ≤ x.length ∧ w <:+ x.take (k + w.length) := by
-  rw [matchAt_iff]
-  constructor
-  · rintro ⟨hk, t, ht⟩
-    have hlen : k + w.length ≤ x.length := by
-      have := congrArg List.length ht
-      rw [List.length_append, List.length_drop] at this
-      omega
-    refine ⟨hlen, x.take k, ?_⟩
-    rw [List.take_add, ← ht, List.take_left]
-  · rintro ⟨hlen, pre, hpre⟩
-    have hpk : pre.length = k := by
-      have := congrArg List.length hpre
-      rw [List.length_append, List.length_take, Nat.min_eq_left hlen] at this
-      omega
-    refine ⟨by omega, x.drop (k + w.length), ?_⟩
-    have h := congrArg (List.drop pre.length) (List.take_append_drop (k + w.length) x)
-    rw [← hpre, List.append_assoc, List.drop_left, hpk] at h
-    exact h
-
--- The occurrences of a nonempty `w` in `x` correspond to their end positions `1 ≤ i ≤ |x|`.
-theorem length_occurrences_eq_card_suffix_take {w : List α} (hne : w ≠ []) (x : List α) :
-    (occurrences w x).length =
-      ((Finset.Icc 1 x.length).filter fun i => w <:+ x.take i).card := by
-  have hlen := List.length_pos_iff.mpr hne
-  have hnd : (occurrences w x).Nodup := List.nodup_range.filter _
-  rw [← List.toFinset_card_of_nodup hnd]
-  apply Finset.card_nbij' (· + w.length) (· - w.length)
-  · intro k hk
-    obtain ⟨hfit, hsuf⟩ :=
-      matchAt_iff_suffix_take.mp ((mem_occurrences_iff w x k).mp (List.mem_toFinset.mp hk))
-    simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_Icc]
-    exact ⟨⟨by omega, hfit⟩, hsuf⟩
-  · intro i hi
-    simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_Icc, List.mem_toFinset] at hi ⊢
-    obtain ⟨⟨-, hix⟩, hsuf⟩ := hi
-    have hwi : w.length ≤ i := by
-      simpa [List.length_take, Nat.min_eq_left hix] using hsuf.length_le
-    refine (mem_occurrences_iff w x _).mpr (matchAt_iff_suffix_take.mpr ⟨by omega, ?_⟩)
-    rwa [Nat.sub_add_cancel hwi]
-  · intro k _
-    simp
-  · intro i hi
-    simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_Icc] at hi
-    have hwi : w.length ≤ i := by
-      simpa [List.length_take, Nat.min_eq_left hi.1.2] using hi.2.length_le
-    simp only
-    omega
 
 /-! ### Counting keyword occurrences -/
 
