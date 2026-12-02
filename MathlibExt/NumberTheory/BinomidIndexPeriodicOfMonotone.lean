@@ -10,18 +10,55 @@ module
 
 public import MathlibExt.NumberTheory.BinomidPartialSum
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import MathlibExt.NumberTheory.BinomidIndexAdd
 
 /-!
 # Periodic extensions of monotone binomid indices
 
+A purely periodic infinite binomid index with a positive period is the lex-minimal extension
+of its first period. At the first disagreement, a split at the period bounds the competing
+partial sum from below. A nondecreasing finite prefix of positive length gives a binomid index
+when repeated, so the same comparison applies to its periodic extension.
+
 ## References
 
 * Jonathan Caalim and Yu-ichi Tanaka, *Lexicographically Minimal Extension of a Finite
-  Binomid Index*, INTEGERS 24 (2024), Article A53, p. 6, Proposition 3. We use the
-  partial-sum comparison from its proof and the equality obtained by removing a full period.
+  Binomid Index*, INTEGERS 24 (2024), Article A53, pp. 1–13, Lemma 1 (p. 5),
+  Proposition 3 (p. 6), and Proposition 5 (p. 11).
+  https://math.colgate.edu/~integers/y53/y53.pdf
+* The proof of Proposition 5 uses the partial-sum criterion
+  `isLexMinimalExtensionOf_of_sum_period` from `MathlibExt.NumberTheory.BinomidIndexAdd`,
+  rather than the paper's proof via the Average Condition.
 -/
 
 namespace MetaMathlibExt
+
+private theorem sum_range_add_period {f : ℕ → ℕ} {m : ℕ} (hper : ∀ i, f (i + m) = f i)
+    (j : ℕ) :
+    (∑ i ∈ Finset.range (m + j), f i) =
+      (∑ i ∈ Finset.range m, f i) + ∑ i ∈ Finset.range j, f i := by
+  rw [Finset.sum_range_add]
+  congr 1
+  exact Finset.sum_congr rfl fun i _ => by simpa only [Nat.add_comm m i] using hper i
+
+private theorem isLexMinimalExtensionOf_of_periodic {f : ℕ → ℕ} (hf : IsBinomidIndex f)
+    {m : ℕ} (hm : 0 < m) (hper : ∀ i, f (i + m) = f i) : IsLexMinimalExtensionOf f m := by
+  simpa only [Nat.zero_add] using
+    isLexMinimalExtensionOf_of_sum_period (N := 0) hf hm (fun n _ => by
+      simpa only [Nat.add_comm] using sum_range_add_period hper n)
+
+/-- **Periodic binomid indices are lex-minimal extensions.** If an infinite binomid index
+$e = (e_1, e_2, \dots)$ is periodic, that is, there is $p \ge 1$ with $e_{i+p} = e_i$ for all
+$i$, then $e$ is a lex-minimal extension: it is the lex-minimal extension of
+$(e_1, \dots, e_m)$ for some $m \ge 0$.
+
+Source: Caalim and Tanaka, *Lexicographically Minimal Extension of a Finite
+Binomid Index*, INTEGERS 24 (2024), Article A53, Proposition 5
+(`integers-2024-A53-prop-5`). -/
+public theorem isLexMinimalExtension_of_periodic {η : ℕ → ℕ}
+    (hη : IsBinomidIndex η) {p : ℕ} (hp : 0 < p) (hper : ∀ i, η (i + p) = η i) :
+    IsLexMinimalExtension η :=
+  ⟨p, isLexMinimalExtensionOf_of_periodic hη hp hper⟩
 
 /-- **Monotone finite binomid indices extend periodically.** Let $m \ge 1$ and let
 $e_1 \le e_2 \le \cdots \le e_m$ be nonnegative integers. Then the periodic sequence
@@ -39,12 +76,8 @@ public theorem isLexMinimalExtensionOf_periodic_of_monotoneOn {m : ℕ}
   let s (n : ℕ) := ∑ i ∈ Finset.range n, f i
   have hadd (i j : ℕ) : s (i + j) = s i + ∑ x ∈ Finset.range j, f (i + x) :=
     Finset.sum_range_add f i j
-  have hperiod (j : ℕ) : s (m + j) = s m + s j := by
-    rw [hadd]
-    congr 1
-    apply Finset.sum_congr rfl
-    intro x _
-    simp [f]
+  have hper (i : ℕ) : f (i + m) = f i := by simp [f]
+  have hperiod (j : ℕ) : s (m + j) = s m + s j := sum_range_add_period hper j
   have hmono (i j : ℕ) (hij : i ≤ j) (hj : j < m) : f i ≤ f j := by
     simpa only [f, Nat.mod_eq_of_lt (hij.trans_lt hj), Nat.mod_eq_of_lt hj] using
       he (show i ∈ Set.Iio m from hij.trans_lt hj) (show j ∈ Set.Iio m from hj) hij
@@ -91,35 +124,9 @@ public theorem isLexMinimalExtensionOf_periodic_of_monotoneOn {m : ℕ}
       rw [show m + (i - m) = i by omega] at hi'
       rw [show m + ((i - m) + j) = n by omega] at hn'
       omega
-  refine ⟨(isBinomidIndex_iff_partialSum f).1.mpr ?_, ?_⟩
-  · intro k n _ hkn
-    exact hsuper n (n - k) k (Nat.sub_add_cancel hkn.le)
-  · intro γ hγ hagree
-    classical
-    by_cases h : ∃ i, f i ≠ γ i
-    · let j := Nat.find h
-      have hne : f j ≠ γ j := Nat.find_spec h
-      have hj : m ≤ j := by
-        by_contra hlt
-        exact hne (hagree j (by omega)).symm
-      have heq (i : ℕ) (hi : i < j) : f i = γ i := not_not.mp (Nat.find_min h hi)
-      let t (n : ℕ) := ∑ i ∈ Finset.range n, γ i
-      have hprefix (n : ℕ) (hn : n ≤ j) : s n = t n :=
-        Finset.sum_congr rfl fun i hi => heq i ((Finset.mem_range.mp hi).trans_le hn)
-      have hsplit : t (j + 1 - m) + t m ≤ t (j + 1) :=
-        (isBinomidIndex_iff_partialSum γ).1.mp hγ m (j + 1) hm (by omega)
-      have hf := hperiod (j + 1 - m)
-      rw [show m + (j + 1 - m) = j + 1 by omega] at hf
-      have hsuc : s (j + 1) = s j + f j := Finset.sum_range_succ ..
-      have htsuc : t (j + 1) = t j + γ j := Finset.sum_range_succ ..
-      have hbound : s (j + 1) ≤ t (j + 1) := by
-        rw [hf, hprefix m hj, hprefix (j + 1 - m) (by omega)]
-        simpa only [add_comm (t m)] using hsplit
-      rw [hsuc, htsuc, ← hprefix j le_rfl] at hbound
-      have hjle : f j ≤ γ j := Nat.le_of_add_le_add_left hbound
-      exact Or.inr ⟨j, heq, lt_of_le_of_ne hjle hne⟩
-    · left
-      funext i
-      exact not_not.mp (fun hi => h ⟨i, hi⟩)
+  apply isLexMinimalExtensionOf_of_periodic _ hm hper
+  apply (isBinomidIndex_iff_partialSum f).1.mpr
+  intro k n _ hkn
+  exact hsuper n (n - k) k (Nat.sub_add_cancel hkn.le)
 
 end MetaMathlibExt

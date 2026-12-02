@@ -21,6 +21,7 @@ Ergodic theory studies measure-preserving transformations and their statistical 
 - [Mixing](mixing/README.md)
 - [Multiple ergodic averages and recurrence](multiple-ergodic-averages-and-recurrence/README.md)
 - [Kolmogorov–Sinai entropy](kolmogorov-sinai-entropy/README.md)
+- [Entropy of factors and stationary processes](entropy-of-factors-and-processes/README.md)
 - [Poincaré recurrence theorem](ae-frequently-mem-of-mem.md)
 - [Return maps and excursion sums](return-maps-and-excursions/README.md)
 

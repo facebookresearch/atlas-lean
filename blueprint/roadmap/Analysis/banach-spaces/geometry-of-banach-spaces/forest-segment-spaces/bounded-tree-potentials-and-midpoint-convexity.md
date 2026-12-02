@@ -7,6 +7,7 @@ For each of the two choices about the root and each of the three budgets, the re
 ## Depends on
 
 - The bounded-prefix test norm, the three different quadratic budgets, and the cofinite moduli above.
+- [Unit-direction asymptotic moduli of a norm](unit-direction-asymptotic-moduli.md)
 
 ## Proof depends on
 
