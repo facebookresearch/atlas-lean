@@ -45,27 +45,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-
-/-- **Generating function of the simplicial Lucas-polytopic numbers.** Let $(s, t)$ be
-nondegenerate Lucas parameters, let $\varphi, \varphi'$ be real numbers with
-$\varphi + \varphi' = s$ and $\varphi\varphi' = -t$, let $d$ be a natural number and write
-$\binom{n}{k}_{s,t}$ for the Lucasnomial coefficients, so that the $n$-th simplicial
-$d$-Lucas-polytopic number is $\binom{n+d-1}{d}_{s,t}$. Then, as formal power series in $x$ with
-real coefficients,
-$$\Big(\sum_{n\ge 1}\binom{n+d-1}{d}_{s,t}x^n\Big)\prod_{k=0}^{d}(1-\varphi^{d-k}\varphi'^k x)=x.$$
-
-This is the paper's identity $\sum_{n \ge 1} \binom{n+d-1}{d}_{s,t} x^n = x/(\varphi^d x; q)_{d+1}$
-with $q = \varphi'/\varphi$ and the denominator cleared.
-
-Source: Ronald Orozco López, *Simplicial d-Polytopic Numbers Defined on Lucas Sequences*,
-Journal of Integer Sequences 28 (2025), Article 25.5.6, Theorem 9
-(`jis-2025-25.5.6-thm-9`). -/
-public theorem_wanted lucasPolytopic_generatingFunction (P : LucasParameters) (φ φ' : ℝ)
-    (hsum : φ + φ' = P.s) (hprod : φ * φ' = -P.t) (d : ℕ) :
-    PowerSeries.mk (fun n => if n = 0 then 0 else lucasPolytopicNumber P n d) *
-        ∏ k ∈ Finset.range (d + 1), (1 - PowerSeries.C (φ ^ (d - k) * φ' ^ k) * PowerSeries.X) =
-      PowerSeries.X
-
 /-- **Generating function of the squared Lucas triangular numbers.** Let $(s, t)$ be nondegenerate
 Lucas parameters, with Lucas brackets $\{n\}_{s,t}$ and Lucasnomial coefficients
 $\binom{n}{k}_{s,t}$, and let $\varphi$ and $\varphi'$ be real numbers with
