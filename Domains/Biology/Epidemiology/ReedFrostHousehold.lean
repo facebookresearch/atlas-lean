@@ -206,17 +206,17 @@ theorem householdChain_support (q : I) {n : ℕ} (hn : 1 ≤ n) (c : List ℕ)
   refine ⟨⟨l, rfl⟩, ?_, ?_⟩ <;> simp only [List.length_cons, List.sum_cons] <;> omega
 
 /-- **Size-biased household sizes in the Reed–Frost household model.** For fractions `k n` of
-households of size `n`, `1 ≤ n ≤ nmax`, the size-biased law `k̃ n = n k n / ∑_{m=1}^{nmax} m k m`
-for `1 ≤ n ≤ nmax`, and `k̃ n = 0` for every other `n`. -/
+households of size `n`, `1 ≤ n ≤ nmax`, `k̃ n = n k n / ∑_{m=1}^{nmax} m k m` for `1 ≤ n ≤ nmax`,
+and `k̃ n = 0` for every other `n`. -/
 def sizeBiased (nmax : ℕ) (k : ℕ → ℝ) (n : ℕ) : ℝ :=
   if n ∈ Icc 1 nmax then n * k n / ∑ m ∈ Icc 1 nmax, m * k m else 0
 
 /-- **State law of a newly infected Reed–Frost household.** For fractions `k n` of households of
-size `n`, `1 ≤ n ≤ nmax`, and within-household parameters `ρ n ≥ 0`, the law
-`f (n, c) = k̃ n Pr(c | n)` of the state `X = (n, c)` of a household, its size `n` and its chain
-`c`, where `k̃ = sizeBiased nmax k` and `Pr(c | n)` is the probability of `c` under the
-Reed–Frost household chain law `householdChain` of a household of `n` members with escape
-probability `exp (-ρ n)`. -/
+size `n`, `1 ≤ n ≤ nmax`, and within-household parameters `ρ n ≥ 0`, `f (n, c) = k̃ n Pr(c | n)`
+for a state `X = (n, c)` of a household, its size `n` and its chain `c`, where
+`k̃ = sizeBiased nmax k` and `Pr(c | n)` is the probability of `c` under the Reed–Frost household
+chain law `householdChain` of a household of `n` members with escape probability
+`exp (-ρ n)`. -/
 def stateLaw (nmax : ℕ) (k : ℕ → ℝ) (ρ : ℕ → ℝ≥0) (X : ℕ × List ℕ) : ℝ :=
   sizeBiased nmax k X.1 * (householdChain (escapeProb (ρ X.1)) X.1 X.2).toReal
 
