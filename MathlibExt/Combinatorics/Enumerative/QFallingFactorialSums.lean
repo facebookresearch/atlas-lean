@@ -24,8 +24,9 @@ for natural numbers `r ≥ 1`, `k` and `N`.
 For the same bases `q`, `MetaMathlibExt.qpow_div_qFalling_partial_fractions` decomposes
 `q^(kx)/[x]_{k+1}` into fractions with denominators `[x-i]`, where `k` is a natural number
 and `x` is real and avoids the nodes `0, …, k`. Lagrange interpolation in `q^x` gives the
-coefficients as products of bracket differences at the nodes `q^i`. Reversing the positive
-factors and extracting the sign and power of `q` from the negative factors gives the formula.
+coefficient of `1/[x-i]` as `q^{ik}` divided by the product of the bracket differences
+`[i-j]` over `j ≠ i` in `0, …, k`. Reversing the positive factors and extracting the sign and
+power of `q` from the negative factors gives the formula.
 
 ## Proof
 
