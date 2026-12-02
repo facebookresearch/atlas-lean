@@ -9,7 +9,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Mathlib.Algebra.BigOperators.Intervals
+import Mathlib.Algebra.Polynomial.Degree.Lemmas
 import Mathlib.Data.Finset.Powerset
+import Mathlib.Tactic.Linarith
+public import Mathlib.Algebra.Polynomial.Degree.Defs
 public import Mathlib.Algebra.Polynomial.Eval.Defs
 public import Mathlib.Data.Nat.Choose.Sum
 public import Mathlib.Data.Nat.Fib.Basic
@@ -28,6 +31,9 @@ The two Fibonacci identities express even Fibonacci numbers and binomial sums of
 numbers as double sums of binomially weighted odd Fibonacci numbers. The second one gives
 `catalanCapacityDist_eval_zero`, the number of Catalan words of capacity zero with a given last
 letter $i \ge 2$.
+
+`catalanWords_capacity_natDegree` bounds the total water by counting the deficit from the
+maximum column depth. A word with two rising ramps and a constant valley attains the bound.
 -/
 
 namespace MetaMathlibExt
@@ -617,6 +623,512 @@ public theorem catalanCapacityDist_boundary (n : ℕ) (hn : 1 ≤ n) :
       exact (mem_Icc.mp (letter_mem_Icc (mem_filter.mp hw).1 i)).2
     rw [catalanMaxEndCapacityDist, wordsBoundedBy, filter_eq_self.mpr hbound]
     exact hdiag
+
+
+namespace catalanWords_zero_capacity_count
+
+open catalanCapacityDist_eval_zero
+
+-- Partition by last letter before evaluating the capacity polynomial.
+private theorem total_by_last (n : ℕ) :
+    capacityDist (catalanWords (n + 1)) =
+      ∑ i ∈ Finset.Icc 1 (n + 1), catalanCapacityDist (n + 1) i := by
+  simp_rw [catalanCapacityDist, wordsEndingIn_succ, capacityDist]
+  exact (Finset.sum_fiberwise_of_maps_to
+    (s := catalanWords (n + 1)) (t := Finset.Icc 1 (n + 1))
+    (g := fun w => w (Fin.last n)) (fun _ hw => letter_mem_Icc hw (Fin.last n))
+    (fun w => (Polynomial.X : ℤ[X]) ^ wordCapacity w)).symm
+
+-- The last letters at least two give the even Fibonacci number in the double-sum identity.
+private theorem eval_tail (n : ℕ) :
+    ∑ i ∈ Finset.Icc 2 (n + 2), (catalanCapacityDist (n + 2) i).eval 0 =
+      (Nat.fib (2 * (n + 1)) : ℤ) := by
+  rw [fib_two_mul_eq_sum_sum_choose_mul_fib_odd (n + 1) (by omega), Nat.cast_sum]
+  refine Finset.sum_nbij' (· - 1) (· + 1) ?_ ?_ ?_ ?_ ?_
+  · intro i hi
+    simp only [Finset.mem_Icc] at hi ⊢
+    omega
+  · intro j hj
+    simp only [Finset.mem_Icc] at hj ⊢
+    omega
+  · intro i hi
+    simp only [Finset.mem_Icc] at hi
+    omega
+  · intro j _
+    omega
+  · intro i hi
+    rw [Finset.mem_Icc] at hi
+    rw [catalanCapacityDist_eval_zero _ _ hi.1 hi.2, Nat.cast_sum]
+    rw [show n + 1 - (i - 1) + 1 = n + 2 - i + 1 by omega]
+    apply Finset.sum_congr rfl
+    intro m _
+    rw [show n + 1 - m - 1 = n + 2 - m - 2 by omega, show i - 1 - 1 = i - 2 by omega]
+
+private theorem eval_total (n : ℕ) :
+    (capacityDist (catalanWords (n + 1))).eval 0 = (Nat.fib (2 * n + 1) : ℤ) := by
+  induction n with
+  | zero =>
+    have h := (catalanCapacityDist_boundary 1 le_rfl).2.1
+    rw [total_by_last 0]
+    norm_num [h]
+  | succ n ih =>
+    have hsplit : (capacityDist (catalanWords (n + 2))).eval 0 =
+        ∑ i ∈ Finset.Icc 1 (n + 2), (catalanCapacityDist (n + 2) i).eval 0 := by
+      rw [total_by_last (n + 1), Polynomial.eval_finsetSum]
+    have hs : Finset.Icc 1 (n + 2) = insert 1 (Finset.Icc 2 (n + 2)) := by
+      ext i
+      simp only [Finset.mem_Icc, Finset.mem_insert]
+      omega
+    have hprev := (catalanCapacityDist_boundary (n + 2) (by omega)).1 (by omega)
+    rw [show n + 2 - 1 = n + 1 by omega] at hprev
+    rw [hsplit, hs, Finset.sum_insert (by simp), hprev, ih, eval_tail]
+    rw [show 2 * (n + 1) + 1 = (2 * n + 1) + 2 by omega, Nat.fib_add_two]
+    rw [show 2 * (n + 1) = 2 * n + 1 + 1 by omega, Nat.cast_add, add_comm]
+
+end catalanWords_zero_capacity_count
+
+open catalanWords_zero_capacity_count in
+/-- **Catalan words of capacity zero.** Let $F_k$ be the Fibonacci numbers, with $F_0 = 0$ and
+$F_1 = 1$. For $n \ge 1$, let $a(n, 1; q)$ be the capacity distribution on Catalan words of length
+$n$ ending in $1$, and let $a(n; q) = \sum_{w \in \mathcal{A}_n} q^{\operatorname{cap}(w)}$ be the
+capacity distribution on the set $\mathcal{A}_n$ of all Catalan words of length $n$. Then
+$a(n, 1; 0)$, the number of Catalan words of length $n$ ending in $1$ with capacity $0$, is $1$ if
+$n = 1$ and $F_{2n-3}$ if $n \ge 2$, and $a(n; 0)$, the number of Catalan words of length $n$ with
+capacity $0$, is $F_{2n-1}$.
+
+The value $1$ for $n = 1$ is $F_{2n-3}$ under the convention $F_{-1} = 1$.
+
+Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
+to Capacity*, INTEGERS 25 (2025), Article A5, Theorem 3 (`integers-2025-A5-thm-3`). -/
+public theorem catalanWords_zero_capacity_count (n : ℕ) (hn : 1 ≤ n) :
+    (catalanCapacityDist n 1).eval 0 = ((if n = 1 then 1 else Nat.fib (2 * n - 3) : ℕ) : ℤ) ∧
+      (capacityDist (catalanWords n)).eval 0 = (Nat.fib (2 * n - 1) : ℤ) := by
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
+  refine ⟨?_, ?_⟩
+  · cases m with
+    | zero =>
+      have h := (catalanCapacityDist_boundary 1 le_rfl).2.1
+      simp [h]
+    | succ m =>
+      have h := (catalanCapacityDist_boundary (m + 2) (by omega)).1 (by omega)
+      rw [show m + 2 - 1 = m + 1 by omega] at h
+      rw [h, eval_total m, ite_eq_right (by omega : m + 1 + 1 ≠ 1),
+        show 2 * (m + 1 + 1) - 3 = 2 * m + 1 by omega]
+  · simpa only [show 2 * (m + 1) - 1 = 2 * m + 1 by omega] using eval_total m
+
+private abbrev beforeCap {n : ℕ} (w : Fin n → ℕ) (i : Fin n) : ℕ :=
+  (Finset.univ.filter (· < i)).sup w
+
+private abbrev afterCap {n : ℕ} (w : Fin n → ℕ) (i : Fin n) : ℕ :=
+  (Finset.univ.filter (i < ·)).sup w
+
+private abbrev capDepth {n : ℕ} (w : Fin n → ℕ) (i : Fin n) : ℕ :=
+  min (beforeCap w i) (afterCap w i) - w i
+
+private theorem first_crossing {n : ℕ} (w : Fin n → ℕ)
+    (grow : ∀ i j : Fin n, j.val = i.val + 1 → w j ≤ w i + 1)
+    (start : Fin n) (k : ℕ) (hlo : w start < k)
+    (hhi : ∃ j : Fin n, start ≤ j ∧ k ≤ w j) :
+    ∃ i : Fin n, start < i ∧ w i = k ∧ ∀ j : Fin n, start ≤ j → j < i → w j < k := by
+  classical
+  let P (j : ℕ) := ∃ hj : j < n, start.val ≤ j ∧ k ≤ w ⟨j, hj⟩
+  have hex : ∃ j, P j := by
+    obtain ⟨j, hj, hw⟩ := hhi
+    exact ⟨j.val, j.isLt, hj, hw⟩
+  obtain ⟨hf, hstart, hval⟩ := Nat.find_spec hex
+  let i : Fin n := ⟨Nat.find hex, hf⟩
+  change k ≤ w i at hval
+  have hsi : start < i := by
+    apply lt_of_le_of_ne (show start ≤ i from hstart)
+    intro e
+    exact (not_le_of_gt hlo) (e ▸ hval)
+  have hlt (j : Fin n) (hsj : start ≤ j) (hji : j < i) : w j < k := by
+    by_contra! hn
+    exact (not_le_of_gt (show j.val < Nat.find hex from hji))
+      (Nat.find_min' hex ⟨j.isLt, hsj, hn⟩)
+  let j : Fin n := ⟨i.val - 1, by omega⟩
+  have hjv : start ≤ j := by
+    change start.val ≤ i.val - 1
+    exact Nat.le_sub_one_of_lt hsi
+  have hji : j < i := by
+    change i.val - 1 < i.val
+    omega
+  have hjstep := grow j i (by
+    change i.val = i.val - 1 + 1
+    omega)
+  exact ⟨i, hsi, by have := hlt j hjv hji; omega, hlt⟩
+
+private theorem first_record {n : ℕ} (w : Fin n → ℕ) (hw : w ∈ catalanWords n)
+    (p : Fin n) {k : ℕ} (hk : 1 ≤ k) (hkp : k ≤ w p) :
+    ∃ i : Fin n, i ≤ p ∧ w i = k ∧ ∀ j : Fin n, j < i → w j < k := by
+  obtain ⟨_, hzero, hstep⟩ := (mem_catalanWords_iff w).mp hw
+  let z : Fin n := ⟨0, Nat.zero_lt_of_lt p.isLt⟩
+  have hz : w z = 1 := hzero z rfl
+  have hzle (j : Fin n) : z ≤ j := show 0 ≤ j.val from Nat.zero_le _
+  by_cases e : k = 1
+  · exact ⟨z, hzle p, hz.trans e.symm, fun j hj => (Nat.not_lt_zero j.val hj).elim⟩
+  · obtain ⟨i, _, hi, hn⟩ := first_crossing w hstep z k (by omega) ⟨p, hzle p, hkp⟩
+    refine ⟨i, le_of_not_gt fun h => (not_le_of_gt (hn p (hzle p) h)) hkp,
+      hi, fun j hj => hn j (hzle j) hj⟩
+
+-- A record column has no water above it.
+private theorem record_depth_zero {n : ℕ} (w : Fin n → ℕ) (i : Fin n)
+    (h : ∀ j : Fin n, j < i → w j < w i) : capDepth w i = 0 := by
+  apply Nat.sub_eq_zero_of_le ((min_le_left _ _).trans _)
+  exact Finset.sup_le fun j hj => (h j (Finset.mem_filter.mp hj).2).le
+
+-- In the first ascent from a deepest column to its water level, the two sides cannot
+-- both lift the ceiling: either the right maximum decreases or no new left record is made.
+private theorem depth_le_on_crossing {n : ℕ} (w : Fin n → ℕ) {i j : Fin n} {k : ℕ}
+    (hij : i < j) (hj : w j = k) (hk : k ≤ min (beforeCap w i) (afterCap w i))
+    (hpre : ∀ l : Fin n, i ≤ l → l < j → w l < k) :
+    capDepth w j ≤ min (beforeCap w i) (afterCap w i) - k := by
+  let H := min (beforeCap w i) (afterCap w i)
+  suffices hc : min (beforeCap w j) (afterCap w j) ≤ H by
+    exact hj.symm ▸ Nat.sub_le_sub_right hc (w j)
+  by_cases hl : beforeCap w i ≤ H
+  · apply (min_le_left _ _).trans
+    refine Finset.sup_le fun p hp => ?_
+    by_cases hpi : p < i
+    · have hb : w p ≤ beforeCap w i :=
+        Finset.le_sup (Finset.mem_filter.mpr ⟨Finset.mem_univ p, hpi⟩)
+      exact hb.trans hl
+    · exact (hpre p (le_of_not_gt hpi) (Finset.mem_filter.mp hp).2).le.trans hk
+  · have hr : afterCap w i ≤ H :=
+      (min_le_iff.mp (le_rfl : min (beforeCap w i) (afterCap w i) ≤ H)).resolve_left hl
+    apply (min_le_right _ _).trans
+    exact (Finset.sup_mono (by
+      intro p hp
+      have hright : i < p := hij.trans (Finset.mem_filter.mp hp).2
+      exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, hright⟩)).trans hr
+
+private theorem twice_sum_succ_range (d : ℕ) :
+    2 * (∑ k ∈ Finset.range d, (k + 1)) = d * (d + 1) := by
+  have h := Finset.sum_range_id_mul_two (d + 1)
+  rw [Finset.sum_range_succ' (fun k : ℕ => k) d] at h
+  change ((∑ k ∈ Finset.range d, (k + 1)) + 0) * 2 = (d + 1) * (d + 1 - 1) at h
+  simpa only [add_zero, Nat.add_sub_cancel, mul_comm] using h
+
+-- Count the depth deficit at the first records to the left and on the first ascent
+-- to the water level on the right of a column of maximum depth.
+private theorem capacity_depth_budget {n : ℕ} (w : Fin n → ℕ) (hw : w ∈ catalanWords n) :
+    ∃ D : ℕ, 2 * wordCapacity w + 3 * D ^ 2 + 3 * D ≤ 2 * n * D := by
+  classical
+  let D := (Finset.univ : Finset (Fin n)).sup (capDepth w)
+  have hD (i : Fin n) : capDepth w i ≤ D := Finset.le_sup (Finset.mem_univ i)
+  refine ⟨D, ?_⟩
+  by_cases h0 : D = 0
+  · have hc : wordCapacity w = 0 := by
+      unfold wordCapacity
+      exact Finset.sum_eq_zero fun i _ => Nat.eq_zero_of_le_zero (by simpa only [h0] using hD i)
+    simp [h0, hc]
+  have hDpos : 0 < D := Nat.pos_of_ne_zero h0
+  have hnonempty {s : Finset (Fin n)} {f : Fin n → ℕ} (hs : 0 < s.sup f) : s.Nonempty := by
+    by_contra he
+    simp [Finset.not_nonempty_iff_eq_empty.mp he] at hs
+  obtain ⟨i, _, hi⟩ := Finset.exists_mem_eq_sup _ (hnonempty hDpos) (capDepth w)
+  let H := min (beforeCap w i) (afterCap w i)
+  have hi' : D = H - w i := hi
+  have hH : H = w i + D := by omega
+  obtain ⟨hpos, _, hstep⟩ := (mem_catalanWords_iff w).mp hw
+  have hHD : D + 1 ≤ H := by have := hpos i; omega
+  have hHl : H ≤ beforeCap w i := min_le_left _ _
+  have hHr : H ≤ afterCap w i := min_le_right _ _
+  obtain ⟨l, hli, hlw⟩ := Finset.exists_mem_eq_sup _
+    (hnonempty (lt_of_lt_of_le (by omega : 0 < H) hHl)) w
+  obtain ⟨r, hir, hrw⟩ := Finset.exists_mem_eq_sup _
+    (hnonempty (lt_of_lt_of_le (by omega : 0 < H) hHr)) w
+  have hli' : l < i := (Finset.mem_filter.mp hli).2
+  have hir' : i < r := (Finset.mem_filter.mp hir).2
+  have hlval : H ≤ w l := hlw ▸ hHl
+  have hrval : H ≤ w r := hrw ▸ hHr
+  have leftWitness (k : Fin H) :
+      ∃ j : Fin n, j ≤ l ∧ w j = k.val + 1 ∧ ∀ p : Fin n, p < j → w p < k.val + 1 :=
+    first_record w hw l (by omega) (by have := k.isLt; omega)
+  have rightWitness (k : Fin D) :
+      ∃ j : Fin n, i < j ∧ w j = w i + k.val + 1 ∧
+        ∀ p : Fin n, i ≤ p → p < j → w p < w i + k.val + 1 :=
+    first_crossing w hstep i _ (by omega) ⟨r, hir'.le, by have := k.isLt; omega⟩
+  choose left hLle hLw hLpre using leftWitness
+  choose right hRgt hRw hRpre using rightWitness
+  have hLinj : Function.Injective left := by
+    intro a b e
+    apply Fin.ext
+    have ha := hLw a
+    rw [e, hLw b] at ha
+    omega
+  have hRinj : Function.Injective right := by
+    intro a b e
+    apply Fin.ext
+    have ha := hRw a
+    rw [e, hRw b] at ha
+    omega
+  let L := (Finset.univ : Finset (Fin H)).image left
+  let R := (Finset.univ : Finset (Fin D)).image right
+  have hd : Disjoint L R := Finset.disjoint_left.mpr fun _ hjL hjR => by
+    obtain ⟨a, _, rfl⟩ := Finset.mem_image.mp hjL
+    obtain ⟨c, _, e⟩ := Finset.mem_image.mp hjR
+    have hp : left a < i := (hLle a).trans_lt hli'
+    rw [← e] at hp
+    exact (not_lt_of_ge (hRgt c).le) hp
+  let deficit (j : Fin n) := D - capDepth w j
+  have hLeft (k : Fin H) : deficit (left k) = D := by
+    have hz := record_depth_zero w (left k) (fun p hp => (hLpre k p hp).trans_eq (hLw k).symm)
+    simp only [deficit, hz, Nat.sub_zero]
+  have hRight (k : Fin D) : k.val + 1 ≤ deficit (right k) := by
+    have hk := k.isLt
+    have hcross := depth_le_on_crossing w (hRgt k) (hRw k)
+      (show w i + k.val + 1 ≤ H by omega) (hRpre k)
+    change capDepth w (right k) ≤ H - (w i + k.val + 1) at hcross
+    change k.val + 1 ≤ D - capDepth w (right k)
+    omega
+  have hLSum : ∑ j ∈ L, deficit j = H * D := by
+    dsimp only [L]
+    rw [Finset.sum_image hLinj.injOn]
+    calc
+      _ = ∑ _ : Fin H, D := Finset.sum_congr rfl fun k _ => hLeft k
+      _ = _ := by simp
+  have hRSum : (∑ k : Fin D, (k.val + 1)) ≤ ∑ j ∈ R, deficit j := by
+    dsimp only [R]
+    rw [Finset.sum_image hRinj.injOn]
+    exact Finset.sum_le_sum fun k _ => hRight k
+  have hSum : H * D + (∑ k : Fin D, (k.val + 1)) ≤ ∑ j : Fin n, deficit j := by
+    calc
+      _ ≤ (∑ j ∈ L, deficit j) + ∑ j ∈ R, deficit j := hLSum ▸ Nat.add_le_add_left hRSum _
+      _ = ∑ j ∈ L ∪ R, deficit j := (Finset.sum_union hd).symm
+      _ ≤ _ := Finset.sum_le_sum_of_subset (Finset.subset_univ _)
+  have hcap : wordCapacity w + ∑ j : Fin n, deficit j = n * D := by
+    unfold wordCapacity
+    rw [← Finset.sum_add_distrib]
+    calc
+      _ = ∑ _ : Fin n, D := Finset.sum_congr rfl fun j _ => by
+        change capDepth w j + (D - capDepth w j) = D
+        have := hD j
+        omega
+      _ = _ := by simp
+  have hdouble : 2 * (∑ k : Fin D, (k.val + 1)) = D * (D + 1) := by
+    rw [Fin.sum_univ_eq_sum_range (fun k => k + 1) D, twice_sum_succ_range]
+  have hmul := Nat.mul_le_mul_right D hHD
+  nlinarith only [hcap, hSum, hdouble, hmul]
+
+-- The maximizing integer depth is a nearest integer to (2n - 3) / 6.
+private theorem capacity_peak_budget {n e : ℕ} (w : Fin n → ℕ) (hw : w ∈ catalanWords n)
+    (hlo : (-3 : ℤ) ≤ 2 * (n : ℤ) - 3 - 6 * (e : ℤ))
+    (hhi : 2 * (n : ℤ) - 3 - 6 * (e : ℤ) ≤ 3) :
+    2 * wordCapacity w + 3 * e ^ 2 + 3 * e ≤ 2 * n * e := by
+  obtain ⟨d, hd⟩ := capacity_depth_budget w hw
+  let x : ℤ := (d : ℤ) - (e : ℤ)
+  let a : ℤ := 2 * (n : ℤ) - 3 - 6 * (e : ℤ)
+  have hx : 0 ≤ x * (3 * x - a) := by
+    rcases lt_trichotomy x 0 with h | h | h
+    · exact mul_nonneg_of_nonpos_of_nonpos h.le (by change -3 ≤ a at hlo; omega)
+    · simp [h]
+    · exact mul_nonneg h.le (by change a ≤ 3 at hhi; omega)
+  have hd' : 2 * (wordCapacity w : ℤ) + 3 * (d : ℤ) ^ 2 + 3 * (d : ℤ) ≤
+      2 * (n : ℤ) * (d : ℤ) := by exact_mod_cast hd
+  have hc : 2 * (wordCapacity w : ℤ) + 3 * (e : ℤ) ^ 2 + 3 * (e : ℤ) ≤
+      2 * (n : ℤ) * (e : ℤ) := by
+    dsimp [x, a] at hx
+    nlinarith only [hd', hx]
+  exact_mod_cast hc
+
+
+private def ridgeWord {n : ℕ} (d : ℕ) (i : Fin n) : ℕ :=
+  if i.val < d + 1 then i.val + 1 else 1 + (i.val - (n - d - 1))
+
+private theorem ridgeWord_le {n : ℕ} (d : ℕ) (i : Fin n) : ridgeWord d i ≤ d + 1 := by
+  unfold ridgeWord
+  split <;> have := i.isLt <;> omega
+
+private theorem ridgeWord_mem {n : ℕ} (d : ℕ) : ridgeWord (n := n) d ∈ catalanWords n := by
+  refine (mem_catalanWords_iff _).mpr ⟨?_, ?_, ?_⟩
+  · intro i
+    unfold ridgeWord
+    split <;> omega
+  · intro i hi
+    simp [ridgeWord, hi]
+  · intro i j e
+    unfold ridgeWord
+    split <;> split <;> omega
+
+private theorem ridgeWord_depth {n d : ℕ} (hn : 2 * (d + 1) ≤ n) (i : Fin n) :
+    min ((Finset.univ.filter (· < i)).sup (ridgeWord d))
+          ((Finset.univ.filter (i < ·)).sup (ridgeWord d)) - ridgeWord d i =
+      if i.val < d + 1 then 0 else d - (i.val - (n - d - 1)) := by
+  let w := ridgeWord (n := n) d
+  by_cases hi : i.val < d + 1
+  · rw [ite_eq_left hi]
+    apply Nat.sub_eq_zero_of_le ((min_le_left _ _).trans _)
+    refine Finset.sup_le fun j hj => ?_
+    have hji : j.val < i.val := (Finset.mem_filter.mp hj).2
+    simp only [ridgeWord, ite_eq_left hi, ite_eq_left (hji.trans hi)]
+    omega
+  · rw [ite_eq_right hi]
+    let peak : Fin n := ⟨d, by omega⟩
+    let last : Fin n := ⟨n - 1, by omega⟩
+    have hp : w peak = d + 1 := by
+      change (if d < d + 1 then d + 1 else 1 + (d - (n - d - 1))) = d + 1
+      rw [ite_eq_left (by omega)]
+    have hl : w last = d + 1 := by
+      change (if n - 1 < d + 1 then n - 1 + 1 else 1 + (n - 1 - (n - d - 1))) = d + 1
+      rw [ite_eq_right (by omega)]
+      omega
+    have hpi : peak < i := show d < i.val by omega
+    by_cases hil : i.val < n - 1
+    · have hi' : i < last := hil
+      have h₁ : (Finset.univ.filter (· < i)).sup w = d + 1 :=
+        le_antisymm (Finset.sup_le fun j _ => ridgeWord_le d j)
+          (hp ▸ Finset.le_sup (Finset.mem_filter.mpr ⟨Finset.mem_univ peak, hpi⟩))
+      have h₂ : (Finset.univ.filter (i < ·)).sup w = d + 1 :=
+        le_antisymm (Finset.sup_le fun j _ => ridgeWord_le d j)
+          (hl ▸ Finset.le_sup (Finset.mem_filter.mpr ⟨Finset.mem_univ last, hi'⟩))
+      change min ((Finset.univ.filter (· < i)).sup w) ((Finset.univ.filter (i < ·)).sup w) -
+        w i = _
+      rw [h₁, h₂, min_self]
+      dsimp only [w, ridgeWord]
+      rw [ite_eq_right hi]
+      omega
+    · have he : i.val = n - 1 := by have := i.isLt; omega
+      have hright : (Finset.univ.filter (i < ·)).sup w ≤ 0 := Finset.sup_le fun j hj => by
+        have hji : i.val < j.val := (Finset.mem_filter.mp hj).2
+        have := j.isLt
+        omega
+      have hrhs : d - (i.val - (n - d - 1)) = 0 := by omega
+      rw [hrhs]
+      exact Nat.sub_eq_zero_of_le ((min_le_right _ _).trans (hright.trans (Nat.zero_le _)))
+
+-- The last ramp fills the deficit triangle; the constant valley contributes d per column.
+private theorem ridgeWord_capacity {n d : ℕ} (hn : 2 * (d + 1) ≤ n) :
+    2 * wordCapacity (ridgeWord (n := n) d) + 3 * d ^ 2 + 3 * d = 2 * n * d := by
+  let k := n - (d + 1) - (d + 1)
+  have he : n = d + 1 + k + (d + 1) := by dsimp [k]; omega
+  let f (j : ℕ) := if j < d + 1 then 0 else d - (j - (n - d - 1))
+  have hcap : wordCapacity (ridgeWord (n := n) d) = ∑ j ∈ Finset.range n, f j := by
+    unfold wordCapacity
+    rw [← Fin.sum_univ_eq_sum_range f n]
+    exact Finset.sum_congr rfl fun i _ => ridgeWord_depth hn i
+  have hsplit := congrArg (fun N => ∑ j ∈ Finset.range N, f j) he
+  rw [hcap, hsplit, Finset.sum_range_add f (d + 1 + k) (d + 1),
+    Finset.sum_range_add f (d + 1) k]
+  have hfirst : (∑ j ∈ Finset.range (d + 1), f j) = 0 := by
+    exact Finset.sum_eq_zero fun j hj => ite_eq_left (Finset.mem_range.mp hj)
+  have hflat : (∑ j ∈ Finset.range k, f (d + 1 + j)) = k * d := by
+    calc
+      _ = ∑ _ ∈ Finset.range k, d := Finset.sum_congr rfl fun j hj => by
+        have hj' := Finset.mem_range.mp hj
+        dsimp only [f]
+        rw [ite_eq_right (by omega)]
+        omega
+      _ = _ := by simp
+  have hend : (∑ j ∈ Finset.range (d + 1), f (d + 1 + k + j)) =
+      ∑ j ∈ Finset.range (d + 1), j := by
+    calc
+      _ = ∑ j ∈ Finset.range (d + 1), (d - j) := Finset.sum_congr rfl fun j _ => by
+        dsimp only [f]
+        rw [ite_eq_right (by omega)]
+        omega
+      _ = _ := by
+        have h := Finset.sum_range_reflect (fun j : ℕ => j) (d + 1)
+        simpa only [Nat.add_sub_cancel] using h
+  rw [hfirst, hflat, hend, zero_add]
+  have htri := Finset.sum_range_id_mul_two (d + 1)
+  rw [Nat.add_sub_cancel] at htri
+  nlinarith only [he, htri]
+
+
+private theorem capacity_dist_degree_le {n v : ℕ}
+    (h : ∀ w ∈ catalanWords n, wordCapacity w ≤ v) :
+    (capacityDist (catalanWords n)).natDegree ≤ v := by
+  apply Polynomial.natDegree_le_iff_coeff_eq_zero.mpr
+  intro j hj
+  rw [capacityDist, Polynomial.finsetSum_coeff]
+  exact Finset.sum_eq_zero fun w hw => by
+    rw [Polynomial.coeff_X_pow, ite_eq_right (Nat.ne_of_gt ((h w hw).trans_lt hj))]
+
+private theorem capacity_dist_degree_at_peak {n d v : ℕ}
+    (hlen : 2 * (d + 1) ≤ n)
+    (hlo : (-3 : ℤ) ≤ 2 * (n : ℤ) - 3 - 6 * (d : ℤ))
+    (hhi : 2 * (n : ℤ) - 3 - 6 * (d : ℤ) ≤ 3)
+    (hv : 2 * v + 3 * d ^ 2 + 3 * d = 2 * n * d) :
+    (capacityDist (catalanWords n)).natDegree = v := by
+  apply Polynomial.natDegree_eq_of_le_of_coeff_ne_zero
+  · apply capacity_dist_degree_le
+    intro w hw
+    have h := capacity_peak_budget w hw hlo hhi
+    omega
+  · apply ne_of_gt
+    rw [capacityDist, Polynomial.finsetSum_coeff]
+    apply Finset.sum_pos'
+    · intro w _
+      rw [Polynomial.coeff_X_pow]
+      split <;> omega
+    · refine ⟨ridgeWord d, ridgeWord_mem d, ?_⟩
+      have he := ridgeWord_capacity hlen
+      have h : wordCapacity (ridgeWord (n := n) d) = v := by omega
+      rw [Polynomial.coeff_X_pow, h]
+      norm_num
+
+private theorem capacity_dist_degree_small (n : ℕ) (hn : n ≤ 2) :
+    (capacityDist (catalanWords n)).natDegree = 0 := by
+  apply Nat.eq_zero_of_le_zero
+  apply capacity_dist_degree_le
+  intro w hw
+  have h := capacity_peak_budget (e := 0) w hw (by omega) (by omega)
+  simpa using h
+
+/-- **Maximum capacity of Catalan words.** For every natural number $m$, the degree of the capacity
+distribution $\sum_{w \in \mathcal{A}_n} q^{\operatorname{cap}(w)}$ of the set $\mathcal{A}_n$ of
+Catalan words of length $n$, that is, the largest capacity of a Catalan word of length $n$, is
+$3\binom{m}{2}$ for $n = 3m$, $m(3m-1)/2$ for $n = 3m + 1$ and $m(3m+1)/2$ for $n = 3m + 2$. The
+case $m = 0$ is included.
+
+Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
+to Capacity*, INTEGERS 25 (2025), Article A5, Theorem 2 (`integers-2025-A5-thm-2`). -/
+public theorem catalanWords_capacity_natDegree (m : ℕ) :
+    (capacityDist (catalanWords (3 * m))).natDegree = 3 * m.choose 2 ∧
+      (capacityDist (catalanWords (3 * m + 1))).natDegree = m * (3 * m - 1) / 2 ∧
+        (capacityDist (catalanWords (3 * m + 2))).natDegree = m * (3 * m + 1) / 2 := by
+  by_cases hm : m = 0
+  · subst m
+    exact ⟨capacity_dist_degree_small 0 (by omega), capacity_dist_degree_small 1 (by omega),
+      capacity_dist_degree_small 2 (by omega)⟩
+  refine ⟨?_, ?_, ?_⟩
+  · let d := m - 1
+    have hd : m = d + 1 := by dsimp [d]; omega
+    have hcast : (m : ℤ) = (d : ℤ) + 1 := by exact_mod_cast hd
+    apply capacity_dist_degree_at_peak (d := d) (by omega) (by push_cast; omega)
+      (by push_cast; omega)
+    have h := Finset.sum_range_id_mul_two m
+    rw [Finset.sum_range_id, ← Nat.choose_two_right] at h
+    change m.choose 2 * 2 = m * d at h
+    have p : 3 * m * d = 3 * d ^ 2 + 3 * d := by rw [hd]; ring
+    nlinarith only [h, p]
+  · apply capacity_dist_degree_at_peak (d := m) (by omega) (by push_cast; omega)
+      (by push_cast; omega)
+    have e : 3 * m - 1 + 1 = 3 * m := by omega
+    have g := congrArg (fun x => m * x) e
+    change m * (3 * m - 1 + 1) = m * (3 * m) at g
+    rw [Nat.mul_add, Nat.mul_one] at g
+    have hp : (m * (3 * m - 1)) % 2 = 0 := by
+      rw [Nat.mul_mod]
+      rcases (show m % 2 = 0 ∨ m % 2 = 1 by omega) with h | h
+      · simp [h]
+      · have h' : (3 * m - 1) % 2 = 0 := by omega
+        simp [h']
+    have h := Nat.mod_add_div (m * (3 * m - 1)) 2
+    rw [hp, zero_add] at h
+    nlinarith only [h, g]
+  · apply capacity_dist_degree_at_peak (d := m) (by omega) (by push_cast; omega)
+      (by push_cast; omega)
+    have hp : (m * (3 * m + 1)) % 2 = 0 := by
+      rw [Nat.mul_mod]
+      rcases (show m % 2 = 0 ∨ m % 2 = 1 by omega) with h | h
+      · simp [h]
+      · have h' : (3 * m + 1) % 2 = 0 := by omega
+        simp [h']
+    have h := Nat.mod_add_div (m * (3 * m + 1)) 2
+    rw [hp, zero_add] at h
+    nlinarith only [h]
 
 end
 
