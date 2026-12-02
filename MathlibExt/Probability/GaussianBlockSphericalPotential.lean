@@ -111,6 +111,8 @@ abbrev Observation (d : ℕ) := Rows (d / 16) d × (Fin (d / 16) → ℝ)
 abbrev BlockRule (d N : ℕ) :=
   {κ : Kernel (Fin N × Observation d) (Fin N) // IsMarkovKernel κ}
 
+instance {d N : ℕ} (κ : BlockRule d N) : IsMarkovKernel κ.val := κ.property
+
 /-- An incoming signal–state pair together with an array of fresh rows. -/
 abbrev BlockSample (d N : ℕ) := (Ambient d × Fin N) × Rows (d / 16) d
 
@@ -138,7 +140,6 @@ theorem measurable_transitionWeight {d N : ℕ} (κ : BlockRule d N) (w : Fin N)
 finite destination type. -/
 theorem sum_transitionWeight {d N : ℕ} (κ : BlockRule d N) (x : BlockSample d N) :
     ∑ w : Fin N, transitionWeight κ w x = 1 := by
-  let : IsMarkovKernel κ.val := κ.property
   change (∑ w : Fin N, κ.val (ruleInput x) {w}) = 1
   rw [sum_measure_singleton, Finset.coe_univ, measure_univ]
 
@@ -190,7 +191,7 @@ def posterior {d N : ℕ} (μ : Measure (Ambient d × Fin N)) (w : Fin N) : Meas
   (stateComponent μ w Set.univ)⁻¹ • stateComponent μ w
 
 /-- A state of zero joint mass has the zero posterior. -/
-theorem posterior_eq_zero_of_component_univ_eq_zero {d N : ℕ}
+theorem posterior_eq_zero_of_stateComponent_univ_eq_zero {d N : ℕ}
     {μ : Measure (Ambient d × Fin N)} {w : Fin N}
     (h : stateComponent μ w Set.univ = 0) : posterior μ w = 0 := by
   have hzero : stateComponent μ w = 0 := Measure.measure_univ_eq_zero.mp h
