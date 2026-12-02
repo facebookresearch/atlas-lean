@@ -29,7 +29,7 @@ The statements already proved, such as the oddness of every positive `n` with
 `MathlibExt/NumberTheory/CollatzArithmeticDerivative.lean`, except
 `IsCompatibleSemiprimePair.mod_five`, which lives in
 `MathlibExt/NumberTheory/CollatzArithmeticDerivativeModFive.lean`,
-`IsCompatibleSemiprimePair.mod_ten`, which lives in
+`IsCompatibleSemiprimePair.mod_ten` and `IsCompatibleSemiprimePair.odd`, which live in
 `MathlibExt/NumberTheory/CollatzArithmeticDerivativeModTen.lean`,
 `IsCompatibleSemiprimePair.bounds`, which lives in
 `MathlibExt/NumberTheory/CollatzArithmeticDerivativeBounds.lean`,
