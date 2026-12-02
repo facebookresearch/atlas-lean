@@ -25,7 +25,7 @@ The theorem does not cover dynamic heaps or non-linear motion: with $n$ insertio
 
 ## Proof depends on
 
-None.
+- [Kinetic data structures: certificates, events and performance criteria](kinetic-data-structure-certificates-and-performance-criteria.md)
 
 ## Expansion
 

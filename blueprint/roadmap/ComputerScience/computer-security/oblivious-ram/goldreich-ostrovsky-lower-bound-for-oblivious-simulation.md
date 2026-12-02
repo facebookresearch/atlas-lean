@@ -18,7 +18,7 @@ The bound holds even offline, when the whole request sequence is given before th
 
 ## Proof depends on
 
-None.
+- [Oblivious RAM and oblivious simulation](oblivious-ram-and-oblivious-simulation.md)
 
 ## Expansion
 

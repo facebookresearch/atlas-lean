@@ -20,7 +20,7 @@ In the stronger cell-probe model with cells of at least $\log_2 n$ bits the boun
 
 ## Proof depends on
 
-None.
+- [Partially and fully retroactive data structures](partially-and-fully-retroactive-data-structures.md)
 
 ## Expansion
 

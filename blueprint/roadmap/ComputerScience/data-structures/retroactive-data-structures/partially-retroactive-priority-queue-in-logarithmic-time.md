@@ -18,7 +18,7 @@ The structure keeps the update history in a linked list and $Q_{\mathrm{now}}$ i
 
 ## Proof depends on
 
-None.
+- [Partially and fully retroactive data structures](partially-and-fully-retroactive-data-structures.md)
 
 ## Expansion
 
