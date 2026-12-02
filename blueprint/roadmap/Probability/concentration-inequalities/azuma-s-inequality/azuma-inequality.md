@@ -14,8 +14,8 @@ ranges $[-c_i, c_i]$.
 
 ## Background
 
-- [Hoeffding's inequality](hoeffding-s-inequality/README.md): the special case of independent increments.
-- [McDiarmid's inequality](mcdiarmid-s-inequality/README.md): the sharp bounded-differences inequality; Azuma applied to the Doob martingale gives it only with a constant 4 times worse in the exponent.
+- [Hoeffding's inequality](../hoeffding-s-inequality/README.md): the special case of independent increments.
+- [McDiarmid's inequality](../mcdiarmid-s-inequality/README.md): the sharp bounded-differences inequality; Azuma applied to the Doob martingale gives it only with a constant 4 times worse in the exponent.
 
 ## Sources
 
