@@ -8,8 +8,11 @@ chooses earnings $z_i(T)$ maximizing $u_i(z - T(z), z)$, and consumes $c_i = z_i
   function $g$, where $x_i^s$ are characteristics that affect only the weight and $x_i^b$ are characteristics
   that also affect utility. The weights are defined only up to a positive multiplicative constant.
 - For a direction $\Delta T$, the small reform $T + \varepsilon\,\Delta T$ is *budget neutral* if
-  $\lim_{\varepsilon \to 0} \frac{1}{\varepsilon}\Big\{\int \big[T(z_i(T + \varepsilon\Delta T)) + \varepsilon\,\Delta T(z_i(T + \varepsilon\Delta T))\big]\,di - \int T(z_i(T))\,di\Big\} = 0,$
-  where $\varepsilon$ tends to $0$ from both sides.
+
+    $$\lim_{\varepsilon \to 0} \frac{1}{\varepsilon}\Big\{\int \big[T(z_i(T + \varepsilon\Delta T)) + \varepsilon\,\Delta T(z_i(T + \varepsilon\Delta T))\big]\,di - \int T(z_i(T))\,di\Big\} = 0,$$
+
+    where $\varepsilon$ tends to $0$ from both sides.
+
 - A budget-neutral small reform in direction $\Delta T$ is *desirable* if $\int g_i\, \Delta T(z_i)\, di < 0$,
   with $z_i = z_i(T)$ and $g_i$ evaluated at $(z_i - T(z_i), z_i, x_i^s, x_i^b)$.
 - $T$ is a *local optimum* if no budget-neutral small reform around $T$ is desirable.

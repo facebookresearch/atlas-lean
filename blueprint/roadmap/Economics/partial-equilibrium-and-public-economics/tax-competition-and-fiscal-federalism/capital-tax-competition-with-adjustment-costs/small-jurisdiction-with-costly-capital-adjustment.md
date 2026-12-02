@@ -4,7 +4,10 @@ A small jurisdiction in continuous time has identical, infinitely lived, immobil
 supplies one unit of local labor inelastically, borrows and lends at the fixed world interest rate $r > 0$, owns a share
 $\theta \in [0, 1]$ of local firms and has other endowments of present value $\bar E$. With wage $w_t$, local profits $\pi_t$ and a
 present value $T$ of lump-sum taxes, the household's lifetime budget is
-$\int_0^\infty x_t e^{-rt}\,dt = \bar E - T + \int_0^\infty w_t e^{-rt}\,dt + \theta\int_0^\infty \pi_t e^{-rt}\,dt \equiv Y$, and
+
+$$\int_0^\infty x_t e^{-rt}\,dt = \bar E - T + \int_0^\infty w_t e^{-rt}\,dt + \theta\int_0^\infty \pi_t e^{-rt}\,dt \equiv Y,$$
+
+and
 welfare is increasing in $Y$.
 
 Competitive firms produce with the local capital stock $k_t$ and the fixed labor, output $f(k_t)$ with $f' > 0 > f''$, so

@@ -5,8 +5,12 @@ Assumptions 1–3, and write $x$ for the rents of a social plan and $K_t(h^{t-1}
 generates along the equilibrium path.
 
 1. In any sustainable mechanism, for every public history $h^{t-1}$ reached along the equilibrium path,
-   $\mathbb{E}\big[\sum_{s=0}^\infty \delta^s v(x_{t+s}(h^{t-1}))\big] \ge v\big(F(K_t(h^{t-1}), L_t(h^t))\big)$: the politician's continuation
+
+    $$\mathbb{E}\big[\sum_{s=0}^\infty \delta^s v(x_{t+s}(h^{t-1}))\big] \ge v\big(F(K_t(h^{t-1}), L_t(h^t))\big):$$
+
+    the politician's continuation
    value from the plan is at least the value of expropriating all current output once.
+
 2. The politician's sustainability constraint at date $t$ requires his continuation value from the plan to be at least
    $\max_{\tilde x' \le F(K_t, L_t)} v(\tilde x') + \delta v^c$, where $v^c$ is his continuation value after a deviation. When the citizens replace
    the politician after any departure from the plan, so that $v^c = 0$, this constraint is equivalent to the inequality in item 1.

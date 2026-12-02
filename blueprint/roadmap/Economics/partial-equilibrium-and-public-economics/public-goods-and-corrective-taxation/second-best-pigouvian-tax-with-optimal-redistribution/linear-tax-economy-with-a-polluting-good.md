@@ -10,7 +10,10 @@ $z_n = n l_n$. Environmental quality is $E = E_0 - \alpha N \int q_n\,dF(n)$ wit
 The government maximizes $N \int \Psi(u_n)\,dF(n)$ with $\Psi' > 0$, $\Psi'' \le 0$, subject to
 $N \int (t z_n + \tau q_n)\,dF(n) = N T + R$, treating $E$ as a control subject to the environmental technology, with multipliers
 $\eta$ (public funds) and $\mu$ (environmental quality) in the Lagrangian
-$\int \Psi(v_n)\,dF + \eta\big(\int (t z_n + \tau q_n)\,dF - T - R/N\big) - \mu\big((E - E_0)/N + \alpha\int q_n\,dF\big)$, where $v_n$ is indirect utility. At a
+
+$$\int \Psi(v_n)\,dF + \eta\big(\int (t z_n + \tau q_n)\,dF - T - R/N\big) - \mu\big((E - E_0)/N + \alpha\int q_n\,dF\big),$$
+
+where $v_n$ is indirect utility. At a
 policy $(T, t, \tau, E)$:
 
 - the *social marginal value of income* of $n$ is $\lambda^*_n = \Psi'\lambda_n + \eta t n\,\partial l_n/\partial T + (\eta\tau - \alpha\mu)\,\partial q_n/\partial T$,

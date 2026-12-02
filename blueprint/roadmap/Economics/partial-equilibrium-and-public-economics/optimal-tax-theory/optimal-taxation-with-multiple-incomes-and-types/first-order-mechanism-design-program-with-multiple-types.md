@@ -5,7 +5,10 @@ $\mathbf w \mapsto (C(\mathbf w), \mathbf X(\mathbf w))$ is *incentive compatibl
 $U(\mathbf w) = \mathcal U(C(\mathbf w), \mathbf X(\mathbf w); \mathbf w) \ge \mathcal U(C(\hat{\mathbf w}), \mathbf X(\hat{\mathbf w}); \mathbf w)$ for all
 $\mathbf w, \hat{\mathbf w} \in \mathcal W$. The *first-order incentive constraints* are $U_{w_i}(\mathbf w) = \mathcal U_{w_i}(C(\mathbf w), \mathbf X(\mathbf w); \mathbf w)$ for all
 $\mathbf w$ and $i = 1, \dots, p$, and the first-order mechanism design program maximizes the Lagrangian
-$\int_{\mathcal W} \big\{\sum_i X_i(\mathbf w) - C(\mathbf w) + \Phi(U(\mathbf w); \mathbf w)/\lambda\big\} f(\mathbf w)\,d\mathbf w - E$ over continuously differentiable
+
+$$\int_{\mathcal W} \big\{\sum_i X_i(\mathbf w) - C(\mathbf w) + \Phi(U(\mathbf w); \mathbf w)/\lambda\big\} f(\mathbf w)\,d\mathbf w - E$$
+
+over continuously differentiable
 allocations satisfying them.
 
 *Assumption 3*: the allocation $\mathbf w \mapsto (C(\mathbf w), \mathbf X(\mathbf w))$ is continuously differentiable and incentive compatible.
@@ -23,8 +26,12 @@ need not satisfy when $p \ge 2$.
 *Assumption 4*: the subprogram has a single solution $\mathbb X_1(u, \mathbf z; \mathbf w), \dots, \mathbb X_n(u, \mathbf z; \mathbf w)$ for each $(u, \mathbf z; \mathbf w)$, twice
 continuously differentiable in $(u, \mathbf z; \mathbf w)$.
 
-*Assumption 4′*: $n = p$, and the map $(u, \mathbf x; \mathbf w) \mapsto \big(\mathcal U_{w_1}(\mathcal C(u, \mathbf x; \mathbf w), \mathbf x; \mathbf w), \dots,
-\mathcal U_{w_p}(\mathcal C(u, \mathbf x; \mathbf w), \mathbf x; \mathbf w)\big)$ is twice continuously differentiable and, for fixed $(u, \mathbf w)$, a bijection in $\mathbf x$
+*Assumption 4′*: $n = p$, and the map
+
+$$(u, \mathbf x; \mathbf w) \mapsto \big(\mathcal U_{w_1}(\mathcal C(u, \mathbf x; \mathbf w), \mathbf x; \mathbf w), \dots,
+\mathcal U_{w_p}(\mathcal C(u, \mathbf x; \mathbf w), \mathbf x; \mathbf w)\big)$$
+
+is twice continuously differentiable and, for fixed $(u, \mathbf w)$, a bijection in $\mathbf x$
 with invertible Jacobian; it is a multidimensional single-crossing condition.
 
 ## Depends on
