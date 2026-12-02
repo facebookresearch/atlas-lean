@@ -23,7 +23,11 @@ $h$ is continuous, positive near $0$ and negative near $1$, so by the intermedia
 
 $$x''_q = N\,\mathbb E\Bigl[\frac{(\tilde n'_q)^{\theta_q - 1}\phi_q(y)}{v'(y)}\Bigr] \ge N\,\mathbb E\Bigl[\frac{\tilde n_q^{\theta_q - 1}\phi_q(y)}{v(y)}\Bigr] = x'_q \ge x''_q,$$
 
-so equality holds throughout: $t'_q = t_q$, and the nonnegative integrand difference has expectation $0$. That difference is positive at every $y$ if $\tilde n'_q < \tilde n_q$, so $\tilde n'_q = \tilde n_q$, and then $v' = v$ almost surely, in particular at some $y$. For the other quality $q'$, $v' - v = \bigl((\tilde n'_{q'})^{\theta_{q'}} - \tilde n_{q'}^{\theta_{q'}}\bigr)\phi_{q'}$ with $\phi_{q'} > 0$, so $\tilde n'_{q'} = \tilde n_{q'}$ too. Since $(t'_L, t'_H) \ne (t_L, t_H)$ and $t'_q = t_q$, we have $t'_{q'} < t_{q'}$, so $x''_{q'} < x'_{q'}$; but the equation for $q'$ has the same right-hand side before and after, because the effective numbers are unchanged. This contradiction proves (2).
+so equality holds throughout: $t'_q = t_q$, and the nonnegative integrand difference has expectation $0$. That difference is positive at every $y$ if $\tilde n'_q < \tilde n_q$, so $\tilde n'_q = \tilde n_q$, and then $v' = v$ almost surely, in particular at some $y$. For the other quality $q'$,
+
+$$v' - v = \bigl((\tilde n'_{q'})^{\theta_{q'}} - \tilde n_{q'}^{\theta_{q'}}\bigr)\phi_{q'}$$
+
+with $\phi_{q'} > 0$, so $\tilde n'_{q'} = \tilde n_{q'}$ too. Since $(t'_L, t'_H) \ne (t_L, t_H)$ and $t'_q = t_q$, we have $t'_{q'} < t_{q'}$, so $x''_{q'} < x'_{q'}$; but the equation for $q'$ has the same right-hand side before and after, because the effective numbers are unchanged. This contradiction proves (2).
 
 ## Depends on
 

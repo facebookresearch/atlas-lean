@@ -8,7 +8,11 @@ In the [Fajgelbaum–Grossman–Helpman model](nested-logit-quality-model.md) wi
 2. If $m'_H > m_H$, then $v'(y) > v(y)$ for all sufficiently high incomes $y$.
 3. Consequently: (a) in autarky, under an upward first-order shift of the income distribution, as in [upward shift in incomes and the numbers of varieties in autarky](income-shift-and-autarky-varieties.md), the incomes whose index falls (if any) are all those below a critical income, and all sufficiently high incomes gain; (b) in each country of the two-quality trade equilibrium, a fall in $t_H$ alone, as in part 1 of [effects of lower trade costs in the two-quality trade equilibrium](effects-of-lower-trade-costs.md), has the same pattern, and a fall in $t_L$ alone has the mirror pattern (the incomes that gain form an interval unbounded below, and all sufficiently low incomes gain).
 
-**Proof.** (1) With $a = (m'_H/m_H)^{\theta_H} \ge 1 \ge b = (m'_L/m_L)^{\theta_L}$ and $a > b$, and with $\rho_H(y) = m_H^{\theta_H}\phi_H(y)/v(y)$ and $\rho_L = 1 - \rho_H$, we have $v'(y)/v(y) = a\rho_H(y) + b\rho_L(y) = b + (a - b)\rho_H(y)$. Now $\rho_H(y) = 1/\bigl(1 + (m_L^{\theta_L}/m_H^{\theta_H})e^{-(H - L)y - \kappa}\bigr)$ with $\kappa = c_LL - c_HH + \theta_L - \theta_H$, which is strictly increasing in $y$ because $H > L$. So $v'/v$ is strictly increasing, and the two sets are an upper and a lower interval.
+**Proof.** (1) With $a = (m'_H/m_H)^{\theta_H} \ge 1 \ge b = (m'_L/m_L)^{\theta_L}$ and $a > b$, and with $\rho_H(y) = m_H^{\theta_H}\phi_H(y)/v(y)$ and $\rho_L = 1 - \rho_H$, we have $v'(y)/v(y) = a\rho_H(y) + b\rho_L(y) = b + (a - b)\rho_H(y)$. Now
+
+$$\rho_H(y) = 1/\bigl(1 + (m_L^{\theta_L}/m_H^{\theta_H})e^{-(H - L)y - \kappa}\bigr)$$
+
+with $\kappa = c_LL - c_HH + \theta_L - \theta_H$, which is strictly increasing in $y$ because $H > L$. So $v'/v$ is strictly increasing, and the two sets are an upper and a lower interval.
 
 (2) As $y \to \infty$, $\rho_H(y) \to 1$, so $v'(y)/v(y) \to a > 1$.
 
