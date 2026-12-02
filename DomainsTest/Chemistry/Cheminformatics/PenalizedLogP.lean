@@ -28,7 +28,7 @@ private theorem repeated_seven : ringPenalty {7, 7} = 2 := by decide
 private theorem single_eight : ringPenalty {8} = 1 := by decide
 private theorem mixed_ring_sizes : ringPenalty {5, 6, 7, 8} = 2 := by decide
 
--- At fixed descriptors the additional perceived ring reduces the score by exactly one.
+-- At fixed logP and accessibility, one additional ring larger than six reduces the score by one.
 private theorem scores_from_rings :
     penalizedLogPFromRings 5 2 {7, 7} = 1 ∧ penalizedLogPFromRings 5 2 {8} = 2 := by
   simp only [penalizedLogPFromRings, ringPenalty_two_sevens, ringPenalty_one_eight]

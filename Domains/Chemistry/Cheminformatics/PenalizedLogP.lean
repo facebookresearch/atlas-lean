@@ -21,8 +21,9 @@ The caller supplies one size per ring from a fixed ring-perception convention. E
 belong to distinct rings. Comparing molecules also requires using the same descriptor models.
 
 The formula below accepts arbitrary real descriptor values and arbitrary multisets of natural
-sizes; it does not perceive rings or assert that a molecule realizes the inputs. Its divergence as
-`logP` increases is a property of this extension, not a claim about any set of molecules.
+sizes; it does not perceive rings or assert that a molecule realizes the inputs. With accessibility
+fixed and the large-ring count zero, the score tends to `+∞` as real `logP` tends to `+∞`.
+This limit does not assert that any set of molecules attains arbitrarily high scores.
 
 ## Reference
 
