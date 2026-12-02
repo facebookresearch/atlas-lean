@@ -299,12 +299,10 @@ lemma mem_cuts_mul_rot (α : Perm (SignedPos n)) (s i : ZMod n) :
 def mulRight (g : hyperoctahedral n) : Genome n ≃ Genome n where
   toFun := Quotient.map' (· * g) fun a b h => by
     change QuotientGroup.rightRel _ a b at h
-    change QuotientGroup.rightRel _ (a * g) (b * g)
     rw [QuotientGroup.rightRel_apply] at h ⊢
     simpa [mul_assoc] using h
   invFun := Quotient.map' (· * g⁻¹) fun a b h => by
     change QuotientGroup.rightRel _ a b at h
-    change QuotientGroup.rightRel _ (a * g⁻¹) (b * g⁻¹)
     rw [QuotientGroup.rightRel_apply] at h ⊢
     simpa [mul_assoc] using h
   left_inv := by
@@ -556,7 +554,7 @@ lemma cuts_extend {β : Perm (SignedPos m)} (hβ : β ∈ hyperoctahedral m)
     rw [hex, mem_cuts]
     simp only [nextPos_false]
     have ep : extend β (up p, false) = (up (β (p, false)).1, (β (p, false)).2) := by
-      rw [extend_apply, extendFun, if_neg (up_ne_neg_one p), down_up]
+      rw [extend_apply, extendFun, ite_eq_right (up_ne_neg_one p), down_up]
     rw [ep]
     obtain ⟨⟨y1, y2⟩, hy⟩ : ∃ y, β (p, false) = y := ⟨_, rfl⟩
     rw [hy]
@@ -571,7 +569,7 @@ lemma cuts_extend {β : Perm (SignedPos m)} (hβ : β ∈ hyperoctahedral m)
     · have hp1 : up p + 1 = -1 := by
         rw [zmod_eq_iff, val_add_one_eq, val_up, val_neg_one_succ]; split_ifs <;> omega
       have hp1' : p + 1 = 0 := by
-        rw [zmod_eq_iff, val_add_one_eq, ZMod.val_zero]; split_ifs <;> omega
+        rw [zmod_eq_iff, val_add_one_eq, ZMod.val_zero]; split_ifs; omega
       rw [hp1, hp1', h0, extend_fix]
       cases y2
       · simp only [nextPos_false, ne_eq, Prod.mk.injEq, and_true]
@@ -584,7 +582,7 @@ lemma cuts_extend {β : Perm (SignedPos m)} (hβ : β ∈ hyperoctahedral m)
         split_ifs <;> omega
       have ep1 : extend β (up (p + 1), false) =
           (up (β (p + 1, false)).1, (β (p + 1, false)).2) := by
-        rw [extend_apply, extendFun, if_neg (up_ne_neg_one _), down_up]
+        rw [extend_apply, extendFun, ite_eq_right (up_ne_neg_one _), down_up]
       rw [hp1, ep1]
       obtain ⟨⟨z1, z2⟩, hz⟩ : ∃ z, β (p + 1, false) = z := ⟨_, rfl⟩
       rw [hz]
@@ -595,7 +593,7 @@ lemma cuts_extend {β : Perm (SignedPos m)} (hβ : β ∈ hyperoctahedral m)
           rw [hz, h0, h2]; exact Prod.ext (zmod_eq_iff.2 (by rw [h, ZMod.val_zero])) rfl
         have := congrArg Prod.fst (β.injective this)
         rw [zmod_eq_iff, val_add_one_eq, ZMod.val_zero] at this
-        split_ifs at this <;> omega
+        split_ifs at this
       cases y2 <;> cases z2
       · have := hz0 rfl
         simp only [nextPos_false, ne_eq, Prod.mk.injEq, and_true]
@@ -930,10 +928,10 @@ lemma mem_cuts_swapPerm {x p y : ℕ} {fx fy : Bool} (h : x + p + y ≤ n) (i : 
   rw [mem_cuts, not_iff_not]
   simp only [swapPerm, coe_fn_mk, swapFun, nextPos_false, e1, Bool.false_xor]
   cases hs : bSign x p y fx fy v
-  · simp only [nextPos_false, Prod.mk.injEq, if_false, Bool.false_eq_true]
+  · simp only [nextPos_false, Prod.mk.injEq, ite_false, Bool.false_eq_true]
     rw [zmod_eq_iff, val_add_one_eq, ZMod.val_cast_of_lt t1, ZMod.val_cast_of_lt t2]
     tauto
-  · simp only [nextPos_true, Prod.mk.injEq, if_true]
+  · simp only [nextPos_true, Prod.mk.injEq, ite_true]
     rw [eq_sub_iff_add_eq, zmod_eq_iff, val_add_one_eq, ZMod.val_cast_of_lt t1,
       ZMod.val_cast_of_lt t2]
     constructor
@@ -990,11 +988,11 @@ lemma mem_cuts_swapPerm_interchange {x p y : ℕ} {fx fy : Bool} (h : x + p + y 
   rw [mem_cuts_swapPerm]
   generalize i.val = v at hv ⊢
   rcases Nat.lt_or_ge (v + 1) n with hw | hw
-  · rw [if_neg (by omega)]
+  · rw [ite_eq_right (by omega)]
     rcases Nat.lt_or_ge (v + 1) x with h1 | h1
     · obtain ⟨e1, e2⟩ := bT_X (p := p) (y := y) (fx := fx) (fy := fy) h1
       obtain ⟨e3, e4⟩ := bT_X (p := p) (y := y) (fx := fx) (fy := fy) (show v < x by omega)
-      rw [e1, e2, e3, e4]; cases fx <;> simp <;> (try split_ifs) <;> omega
+      rw [e1, e2, e3, e4]; cases fx <;> simp <;> split_ifs <;> omega
     rcases Nat.lt_or_ge v x with h2 | h2
     · obtain ⟨e3, e4⟩ := bT_X (p := p) (y := y) (fx := fx) (fy := fy) h2
       rcases Nat.eq_zero_or_pos p with hp | hp
@@ -1009,7 +1007,7 @@ lemma mem_cuts_swapPerm_interchange {x p y : ℕ} {fx fy : Bool} (h : x + p + y 
     · obtain ⟨e1, e2⟩ := bT_P (x := x) (p := p) (y := y) (fx := fx) (fy := fy) h1 h3
       obtain ⟨e3, e4⟩ := bT_P (x := x) (p := p) (y := y) (fx := fx) (fy := fy)
         (v := v) h2 (by omega)
-      rw [e1, e2, e3, e4]; simp <;> (try split_ifs) <;> omega
+      rw [e1, e2, e3, e4]; simp; split_ifs <;> omega
     rcases Nat.lt_or_ge v (x + p) with h4 | h4
     · obtain ⟨e1, e2⟩ := bT_Y (x := x) (p := p) (y := y) (fx := fx) (fy := fy)
         (v := v + 1) (by omega) (by omega)
@@ -1020,7 +1018,7 @@ lemma mem_cuts_swapPerm_interchange {x p y : ℕ} {fx fy : Bool} (h : x + p + y 
     · obtain ⟨e1, e2⟩ := bT_Y (x := x) (p := p) (y := y) (fx := fx) (fy := fy) h3 h5
       obtain ⟨e3, e4⟩ := bT_Y (x := x) (p := p) (y := y) (fx := fx) (fy := fy)
         (v := v) h4 (by omega)
-      rw [e1, e2, e3, e4]; cases fy <;> simp <;> (try split_ifs) <;> omega
+      rw [e1, e2, e3, e4]; cases fy <;> simp <;> split_ifs <;> omega
     rcases Nat.lt_or_ge v (x + p + y) with h6 | h6
     · obtain ⟨e1, e2⟩ := bT_Q (x := x) (p := p) (y := y) (fx := fx) (fy := fy) (v := v + 1) h5
       obtain ⟨e3, e4⟩ := bT_Y (x := x) (p := p) (y := y) (fx := fx) (fy := fy)
@@ -1028,8 +1026,8 @@ lemma mem_cuts_swapPerm_interchange {x p y : ℕ} {fx fy : Bool} (h : x + p + y 
       rw [e1, e2, e3, e4]; cases fy <;> simp <;> (try split_ifs) <;> omega
     · obtain ⟨e1, e2⟩ := bT_Q (x := x) (p := p) (y := y) (fx := fx) (fy := fy) (v := v + 1) h5
       obtain ⟨e3, e4⟩ := bT_Q (x := x) (p := p) (y := y) (fx := fx) (fy := fy) (v := v) h6
-      rw [e1, e2, e3, e4]; simp <;> (try split_ifs) <;> omega
-  · rw [if_pos (by omega)]
+      rw [e1, e2, e3, e4]; simp; omega
+  · rw [ite_eq_left (by omega)]
     obtain ⟨e1, e2⟩ := bT_X (p := p) (y := y) (fx := fx) (fy := fy) (v := 0) hx
     rcases Nat.lt_or_ge v (x + p + y) with h6 | h6
     · obtain ⟨e3, e4⟩ := bT_Y (x := x) (p := p) (y := y) (fx := fx) (fy := fy)
@@ -1164,7 +1162,7 @@ lemma cuts_transposition (s : ZMod n) {x y : ℕ} {fx fy : Bool} (h : x + 0 + y 
     ← sub_val_eq_iff (by omega), sub_eq_add_neg s, ← natCast_pred_eq_neg_one,
     ← sub_val_eq_iff (by omega)]
   generalize (z - s).val = v
-  cases fx <;> cases fy <;> simp_all <;> omega
+  cases fx <;> cases fy <;> simp_all
 
 lemma card_cuts_transposition (s : ZMod n) {x y : ℕ} {fx fy : Bool} (h : x + 0 + y ≤ n)
     (hx : 0 < x) (hy : 0 < y) (hxy : x + y < n) (hf : ¬(fx = true ∧ fy = true)) :
@@ -1183,6 +1181,7 @@ def IsSignedTransposition (α : hyperoctahedral n) : Prop :=
     ¬(fx = true ∧ fy = true) ∧
       (Quotient.mk _ α : Genome n) = Quotient.mk _ (segPerm s x 0 y fx fy h)
 
+omit [NeZero n] in
 lemma natCast_sub_sub_one {b : ℕ} (hb : b < n) :
     ((n - b - 1 : ℕ) : ZMod n) = -(b : ZMod n) - 1 := by
   rw [Nat.cast_sub (by omega), Nat.cast_sub hb.le, ZMod.natCast_self, Nat.cast_one]; ring
@@ -1239,7 +1238,7 @@ lemma transposition_of_cuts (i : ZMod n) {a b : ℕ} (ha : 0 < a) (hab : a < b) 
   have q3 := sign_segPerm (fx := true) (fy := false) (i + (b : ZMod n) + 1) h4 i
   rw [w0] at q1; rw [w1] at q2; rw [w2] at q3
   have r1 : ∀ fx fy, ((T fx fy).1 (i + 1, false)).2 = fx := fun fx fy => by
-    rw [p1]; simp only [bSign]; split_ifs <;> first | rfl | omega
+    rw [p1]; simp only [bSign]; split_ifs; rfl
   have r2 : ∀ fx fy, ((T fx fy).1 (i + 1 + (a : ZMod n), false)).2 = fy := fun fx fy => by
     rw [p2]; simp only [bSign]; split_ifs <;> first | rfl | omega
   have r3 : ∀ fx fy, ((T fx fy).1 (i, false)).2 = false := fun fx fy => by
@@ -1370,29 +1369,29 @@ lemma card_cuts_interchange (s : ZMod n) {x p y : ℕ} {fx fy : Bool} (h : x + p
   · subst hp
     have hq : x + 0 + y ≠ n := by omega
     by_cases hf : fx = true ∧ fy = true
-    · rw [if_pos (Or.inl rfl), if_pos hf,
+    · rw [ite_eq_left (Or.inl rfl), ite_eq_left hf,
         show ((range n).filter fun v => _) = {n - 1, x + y - 1} by
           ext v; simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_insert,
-            Finset.mem_singleton]; constructor <;> intro hv <;> simp_all <;> omega]
+            Finset.mem_singleton]; constructor <;> intro hv <;> simp_all; omega]
       rw [Finset.card_pair (by omega)]
-    · rw [if_pos (Or.inl rfl), if_neg hf,
+    · rw [ite_eq_left (Or.inl rfl), ite_eq_right hf,
         show ((range n).filter fun v => _) = {n - 1, x - 1, x + y - 1} by
           ext v; simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_insert,
-            Finset.mem_singleton]; constructor <;> intro hv <;> simp_all <;> omega]
+            Finset.mem_singleton]; constructor <;> intro hv <;> simp_all; omega]
       rw [Finset.card_insert_of_notMem (by simp; omega), Finset.card_pair (by omega)]
   · by_cases hq : x + p + y = n
     · by_cases hf : fx = true ∧ fy = true
-      · rw [if_pos (Or.inr hq), if_pos hf,
+      · rw [ite_eq_left (Or.inr hq), ite_eq_left hf,
           show ((range n).filter fun v => _) = {x - 1, x + p - 1} by
             ext v; simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_insert,
               Finset.mem_singleton]; constructor <;> intro hv <;> simp_all <;> omega]
         rw [Finset.card_pair (by omega)]
-      · rw [if_pos (Or.inr hq), if_neg hf,
+      · rw [ite_eq_left (Or.inr hq), ite_eq_right hf,
           show ((range n).filter fun v => _) = {n - 1, x - 1, x + p - 1} by
             ext v; simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_insert,
               Finset.mem_singleton]; constructor <;> intro hv <;> simp_all <;> omega]
         rw [Finset.card_insert_of_notMem (by simp; omega), Finset.card_pair (by omega)]
-    · rw [if_neg (by omega),
+    · rw [ite_eq_right (by omega),
         show ((range n).filter fun v => _) = {n - 1, x - 1, x + p - 1, x + p + y - 1} by
           ext v; simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_insert,
             Finset.mem_singleton]; constructor <;> intro hv <;> simp_all <;> omega]
@@ -1457,7 +1456,7 @@ lemma genome_interchange_eq_inversion_left (s : ZMod n) {x y : ℕ} (h : x + 0 +
     simp only [and_true, not_true_eq_false, and_false, false_or, lt_irrefl]
     constructor <;> intro hv <;> omega
   · change allCut (cuts (segPerm s x 0 y true true h).1).card = 1
-    rw [card_cuts_interchange s h hx hy hxy, if_pos (Or.inl rfl), if_pos ⟨rfl, rfl⟩, allCut_two]
+    rw [card_cuts_interchange s h hx hy hxy, ite_eq_left (Or.inl rfl), ite_eq_left ⟨rfl, rfl⟩, allCut_two]
 
 lemma genome_interchange_eq_inversion_right (s : ZMod n) {x p y : ℕ} (h : x + p + y ≤ n)
     (hx : 0 < x) (hy : 0 < y) (hxy : x + y < n) (hq : x + p + y = n) :
@@ -1490,7 +1489,7 @@ lemma genome_interchange_eq_inversion_right (s : ZMod n) {x p y : ℕ} (h : x + 
       · exact Or.inr ⟨h1, hp⟩
       · exact Or.inl ⟨h1, by omega⟩
   · change allCut (cuts (segPerm s x p y true true h).1).card = 1
-    rw [card_cuts_interchange s h hx hy hxy, if_pos (Or.inr hq), if_pos ⟨rfl, rfl⟩, allCut_two]
+    rw [card_cuts_interchange s h hx hy hxy, ite_eq_left (Or.inr hq), ite_eq_left ⟨rfl, rfl⟩, allCut_two]
 
 -- Not every rearrangement with four cuts is a block interchange.
 theorem exists_four_cuts_not_blockInterchange (hn : 4 ≤ n) :
@@ -1528,7 +1527,7 @@ theorem exists_four_cuts_not_blockInterchange (hn : 4 ≤ n) :
       have h4 : ¬(p = 0 ∨ x + p + y = n) := by
         intro h0
         have := card_cuts_interchange s hh hx hy hxy (fx := fx) (fy := fy)
-        rw [hc, hS, if_pos h0] at this
+        rw [hc, hS, ite_eq_left h0] at this
         split_ifs at this <;> omega
       simp only [Finset.coe_product, Set.mem_prod, Finset.mem_coe, Finset.mem_univ, and_true]
       rw [← hc, mem_cuts_interchange_of_four s hh hx hy hxy h4, sub_sub_cancel_left,
@@ -1544,7 +1543,7 @@ theorem exists_four_cuts_not_blockInterchange (hn : 4 ≤ n) :
           cuts (segPerm s x p y fx fy hh).1 = S → ¬(p = 0 ∨ x + p + y = n) := by
         intro x p y hh hx hy hxy hc h0
         have := card_cuts_interchange s hh hx hy hxy (fx := fx) (fy := fy)
-        rw [hc, hS, if_pos h0] at this
+        rw [hc, hS, ite_eq_left h0] at this
         split_ifs at this <;> omega
       obtain ⟨rfl, rfl, rfl⟩ := interchange_params_eq s hh hh' hx hy hxy hx' hy' hxy'
         (h4 hh hx hy hxy hc) (h4 hh' hx' hy' hxy' hc') (hc.trans hc'.symm)
@@ -1561,15 +1560,14 @@ theorem exists_four_cuts_not_blockInterchange (hn : 4 ≤ n) :
       · have := (Finset.mem_filter.1 hqF).2
         rw [he] at this
         exact this
-    · simp only [g, dif_pos hh]
+    · simp only [g, dite_eq_left hh]
       exact he.symm
   have hBc : B.card < F.card := by
     have := (Finset.card_le_card hB).trans (Finset.card_image_le.trans hP)
     omega
   obtain ⟨q, hqF, hqB⟩ : ∃ q ∈ F, q ∉ B := by
     by_contra hc
-    push_neg at hc
-    have : F ⊆ B := fun q hq => hc q hq
+    have : F ⊆ B := fun q hq => by_contra fun h => hc ⟨q, hq, h⟩
     exact absurd (Finset.card_le_card this) (by omega)
   obtain ⟨α, rfl⟩ := Quotient.exists_rep q
   refine ⟨α, ?_, fun hα => hqB (Finset.mem_filter.2 ⟨hqF, α, rfl, hα⟩)⟩
