@@ -36,9 +36,10 @@ rank candidates.
 
 * The column likelihoods are `BranchLengthTree.columnLik`: Felsenstein's likelihood of the leaf
   states under the continuous-time Markov model with a rate matrix and a root distribution on
-  the tree `T` with branch lengths. EvoFold scales the branch lengths of its single- and
-  di-nucleotide models differently (Protocol S1, "Phylogenetic tree"); scaling the branch
-  lengths of a model scales its rate matrix (`ProbabilityTheory.ctmcTransition_smul`).
+  the tree `T` with branch lengths. EvoFold's single-nucleotide branch lengths are `2.4` times
+  its di-nucleotide ones (Protocol S1, "Phylogenetic tree"); on the shared tree `T` that factor
+  goes into the single-nucleotide rate matrix, since scaling the branch lengths of a model
+  scales its rate matrix (`ProbabilityTheory.ctmcTransition_smul`).
 * Positions are `0, …, L - 1` (the page's `1, …, L`). The alignment is `x : ℕ → Lf → B`, its
   column at position `i < L` being the nucleotides `x i l` at the leaves `l`; positions from `L`
   on are never read (`foldPotentialScore_congr`).
@@ -48,8 +49,10 @@ rank candidates.
   (List.replicate L ())`, as in `PartitionFunction.card_structures_eq_watermanNumber`).
 * A grammar enters the likelihood only through its structure prior `P(σ | φ)`, the probability
   that its derivations generate `L` columns with the structure `σ`. It vanishes on the
-  structures the grammar cannot generate: EvoFold's grammar, for instance, allows no hairpin loop
-  of fewer than three bases (Protocol S1). The definitions take the prior as any real function
+  structures the grammar cannot generate. EvoFold, for instance, enforces a minimum hairpin loop
+  of three bases through the emission distribution of its stem-pair state (Protocol S1); since
+  the column likelihoods here do not depend on loop sizes, this is a zero of the prior on the
+  structures with a shorter hairpin loop. The definitions take the prior as any real function
   `prior` on structures. Every secondary structure is a sequence of folds (its outermost pairs
   with the positions they enclose) and unpaired positions between them, so the fRNA model's two
   components are covered by a prior on all structures; the structural component's unpaired
@@ -59,9 +62,11 @@ rank candidates.
 * The two models share the tree `T` and the single-nucleotide model `(Q₁, π₁)`; only the fRNA
   model emits paired columns, from the di-nucleotide model `(Q₂, π₂)`. EvoFold gives the
   single-nucleotide model, and so the background model, the nucleotide composition of the
-  di-nucleotide model by deriving `(Q₁, π₁)` from `(Q₂, π₂)` as averaged marginals
-  (`averagedMarginalRate`, `averagedMarginalRoot`; Protocol S1, "Single-nucleotide model").
-  `foldPotentialScore` takes `(Q₁, π₁)` as given and does not impose this.
+  di-nucleotide model by deriving `(Q₁, π₁)` from `(Q₂, π₂)`: on the shared tree `T` its choice
+  is `π₁ = averagedMarginalRoot π₂` and `Q₁ = 2.4 • averagedMarginalRate Q₂ π₂`: the averaged
+  marginals of Protocol S1 ("Single-nucleotide model"), the rate matrix scaled by the ratio
+  `2.4` of its single- to di-nucleotide branch lengths. `foldPotentialScore` takes `(Q₁, π₁)`
+  as given and does not impose this.
 * The definitions are total in their real parameters. They are the probabilities above for a
   grammar's structure probabilities, rate matrices, nonnegative branch lengths and probability
   vectors `π₁`, `π₂`.
@@ -70,8 +75,9 @@ rank candidates.
 
 * `jointProb`, `marginalProb`: the phylo-SCFG quantities `P(x, σ | φ)` and `P(x | φ)`.
 * `IsPredictedStructure`: EvoFold's predicted structures, the maximizers of `P(x, σ | φ_fRNA)`.
-* `averagedMarginalRoot`, `averagedMarginalRate`: EvoFold's single-nucleotide model derived from
-  its di-nucleotide model.
+* `averagedMarginalRoot`, `averagedMarginalRate`: the averaged marginals of a di-nucleotide
+  model, from which EvoFold derives its single-nucleotide model (`π₁ = averagedMarginalRoot π₂`
+  and, on the shared tree, `Q₁ = 2.4 • averagedMarginalRate Q₂ π₂`).
 * `foldPotentialScore`, `normalizedFoldPotentialScore`: the fold potential score and its value
   per column.
 
@@ -82,15 +88,20 @@ rank candidates.
 * `marginalProb_background`: the background quantity is `w ∏_{i < L} P(x i | T, Q₁)`.
 * `exists_isPredictedStructure`: a predicted structure exists; `isStructure_empty`: the empty
   structure is a candidate.
-* `marginalProb_pos`, `foldPotentialScore_eq_log_sub_log`: with a nonnegative fRNA prior that
-  is positive on the empty structure, `w > 0` and positive column likelihoods
-  (`BranchLengthTree.columnLik_pos`), both quantities are positive, and the score is the
-  log-likelihood ratio whenever both are nonzero.
-* `foldPotentialScore_eq_log_sum_pairRatio`: the single-nucleotide likelihoods cancel, and the
-  score depends on the alignment only through the ratios
-  `P(x i, x j | T, Q₂) / (P(x i | T, Q₁) P(x j | T, Q₁))` of the candidate pairs.
-* `sum_averagedMarginalRoot`, `isRateMatrix_averagedMarginalRate`: the derived single-nucleotide
-  model has the total mass of `π₂` and a rate matrix.
+* `marginalProb_pos`: with a nonnegative prior that is positive on the empty structure,
+  positive single-nucleotide and nonnegative di-nucleotide column likelihoods
+  (`BranchLengthTree.columnLik_pos`), `marginalProb` is positive; so are both quantities of the
+  score for such an fRNA prior and `w > 0`.
+* `foldPotentialScore_eq_log_sub_log`: the score is the log-likelihood ratio when both
+  quantities are nonzero.
+* `foldPotentialScore_eq_log_sum_pairRatio`: when every column has a nonzero single-nucleotide
+  likelihood, the single-nucleotide likelihoods cancel, and the score is
+  `log ((∑_σ prior σ ∏_{(i, j) ∈ σ} r i j) / w)`, which depends on the alignment only through
+  the ratios `r i j = P(x i, x j | T, Q₂) / (P(x i | T, Q₁) P(x j | T, Q₁))` of the candidate
+  pairs.
+* `sum_averagedMarginalRoot`, `isRateMatrix_averagedMarginalRate`: the averaged marginal of `π₂`
+  has the total mass of `π₂`, and the averaged marginal rate matrix of a rate matrix `Q₂` is a
+  rate matrix for a nonnegative `π₂`.
 
 ## Scope
 
@@ -186,8 +197,12 @@ omit [DecidableEq B] in
 `Q_right a b = ∑ c, ∑ d, π₂ (c, a) / π_right a * Q₂ (c, a) (d, b)` that of the right
 nucleotide, with the marginals `π_left a = ∑ c, π₂ (a, c)` and `π_right a = ∑ c, π₂ (c, a)`
 (by Lean's `x / 0 = 0`, the row `a` of `Q_left` is `0` when `π_left a = 0`, and likewise for
-`Q_right`). EvoFold takes it as the rate matrix `Q₁` of its single-nucleotide model
-(Pedersen et al. 2006, Protocol S1, "Single-nucleotide model"). -/
+`Q_right`). EvoFold takes it as the rate matrix of its single-nucleotide model (Pedersen et
+al. 2006, Protocol S1, "Single-nucleotide model"), whose branch lengths are `2.4` times those of
+its di-nucleotide model ("Phylogenetic tree"); on a tree shared by the two models, as in
+`foldPotentialScore`, the single-nucleotide rate matrix is then
+`2.4 • averagedMarginalRate Q₂ π₂`, since scaling the branch lengths scales the rate matrix
+(`ProbabilityTheory.ctmcTransition_smul`). -/
 noncomputable def averagedMarginalRate (Q₂ : Matrix (B × B) (B × B) ℝ) (π₂ : B × B → ℝ) :
     Matrix B B ℝ :=
   fun a b => ((∑ c, ∑ d, π₂ (a, c) / (∑ e, π₂ (a, e)) * Q₂ (a, c) (b, d)) +
@@ -254,8 +269,9 @@ component alone, generates only the empty structure, with prior `w`, standing fo
 probability of the `L` columns. So only the fRNA model uses `(Q₂, π₂)`, and the background
 quantity is `w ∏_{i < L} P(x i | T, Q₁)` (`marginalProb_background`). EvoFold gives the
 single-nucleotide model, and so the background model, the nucleotide composition of the
-di-nucleotide model by taking `Q₁ = averagedMarginalRate Q₂ π₂` and
-`π₁ = averagedMarginalRoot π₂`; this definition does not impose it. For structure
+di-nucleotide model by taking `π₁ = averagedMarginalRoot π₂` and, as its single-nucleotide
+branch lengths are `2.4` times its di-nucleotide ones, `Q₁ = 2.4 • averagedMarginalRate Q₂ π₂`
+on the shared tree `T`; this definition does not impose it. For structure
 probabilities `prior` and `w`, rate matrices `Q₁`, `Q₂`, nonnegative branch lengths and
 probability vectors `π₁`, `π₂`, the two quantities are the likelihoods `P(x | φ_fRNA)` and
 `P(x | φ_bg)`. Division and `Real.log` follow Lean's conventions (`a / 0 = 0`,
