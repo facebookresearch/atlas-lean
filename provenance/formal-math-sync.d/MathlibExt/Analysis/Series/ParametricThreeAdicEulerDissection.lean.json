@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Series/ParametricThreeAdicEulerDissection.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e0bd69f003dda8c1a1bf00108ffa79822684fa7d00f40ac788aa152bc407ec35", "rationale": "Prove the real case of Vignat and Milgram, Proposition 19 (151), by applying the additive ternary multisection to the logarithms of the Euler factors."}
+  ]
+}
