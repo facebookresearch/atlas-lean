@@ -78,17 +78,6 @@ theorem_wanted complexityL_eq_add_two_iff (m n : ℕ)
     (hn2 : n ≤ 2 ^ (m + 1)) :
     complexityL 2 n = m + 2 ↔ twoComplexityAddTwoForm m n
 
-
-/-- **The 2-complexity of $2^m \cdot 6^r$ for $1 \le r \le 7$.** Write $\|n\|_2$ for the
-$2$-complexity of $n$. For all natural numbers $m$ and $r$ with $1 \le r \le 7$, one has
-$\|2^m \cdot 6^r\|_2 = m + 3r$.
-
-Source: Pengcheng Zhang, "The 2-Complexity of Even Positive
-Integers", Proposition 5 and Theorem 2. -/
-theorem_wanted complexityL_two_pow_mul_six_pow_eq (m r : ℕ)
-    (hr1 : 1 ≤ r) (hr2 : r ≤ 7) :
-    complexityL 2 (2 ^ m * 6 ^ r) = m + 3 * r
-
 /-- **Bounds for the 2-complexity of $2^m \cdot 6^r$ when $8 \le r \le 9$.** Write $\|n\|_2$ for
 the $2$-complexity of $n$. For all natural numbers $m$ and $r$ with $8 \le r \le 9$, one has
 $m + 3r - 1 \le \|2^m \cdot 6^r\|_2 \le m + 3r$.

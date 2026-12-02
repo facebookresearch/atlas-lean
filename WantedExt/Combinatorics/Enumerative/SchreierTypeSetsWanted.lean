@@ -68,16 +68,6 @@ set_option autoImplicit false
 
 namespace MathlibExt.Combinatorics.Enumerative.SchreierTypeSetsWanted
 
-/-- **Strongly sparse sets.** A finite set of natural numbers is *strongly sparse* if the
-differences between consecutive elements in increasing order are strictly increasing. -/
-def IsStronglySparse (A : Finset ℕ) : Prop :=
-  ∀ a ∈ A, ∀ b ∈ A, ∀ c ∈ A, a < b → b < c →
-    (∀ x ∈ A, a < x → b ≤ x) → (∀ x ∈ A, b < x → c ≤ x) →
-      b - a < c - b
-
-instance (A : Finset ℕ) : Decidable (IsStronglySparse A) := by
-  unfold IsStronglySparse; infer_instance
-
 /-- **Number of sparse strong Schreier sets with maximum $n$.** For natural numbers $n$ and
 $\ell$, $|A_{n,\ell}|$ is the number of sets $A \subseteq \{1, \dots, n\}$ with $n \in A$ that
 are sparse and $\ell$-strong Schreier. -/
@@ -85,28 +75,12 @@ def sparseStrongCount (n l : ℕ) : ℕ :=
   ((Finset.Icc 1 n).powerset.filter (fun A => n ∈ A ∧
     IsSparse A ∧ IsStrongSchreier l A)).card
 
-/-- **Number of strongly sparse strong Schreier sets with a given maximum.** For natural numbers
-$n$ and $\ell$, $|A^s_{n,\ell}|$ is the number of sets $A \subseteq \{1, \dots, n\}$ with $n \in A$
-that are strongly sparse, meaning that the differences between consecutive elements of $A$ in
-increasing order are strictly increasing, and $\ell$-strong Schreier, meaning that every element
-of $A$ is at least $\ell|A| - \ell + 1$. -/
-def stronglySparseStrongCount (n l : ℕ) : ℕ :=
-  ((Finset.Icc 1 n).powerset.filter (fun A => n ∈ A ∧
-    IsStronglySparse A ∧ IsStrongSchreier l A)).card
-
 /-- **Number of strong Schreier sets of given size with maximum $n$.** For natural numbers $n$,
 $\ell$ and $m$, $|B_{n,\ell,m}|$ is the number of $\ell$-strong Schreier sets
 $B \subseteq \{1, \dots, n\}$ with $n \in B$ and exactly $m$ elements. -/
 def strongSchreierCardCount (n l m : ℕ) : ℕ :=
   ((Finset.Icc 1 n).powerset.filter (fun B => n ∈ B ∧
     B.card = m ∧ IsStrongSchreier l B)).card
-
-/-- **Partitions into distinct parts at least $\ell$.** For natural numbers $n$ and $\ell$, let
-$E^d_{n,\ell}$ be the set of partitions of $n$ into pairwise distinct parts, each at least
-$\ell$. This is its number of elements $|E^d_{n,\ell}|$. -/
-def partitionDistinctMinPartCount (n l : ℕ) : ℕ :=
-  (Nat.Partition.restricted n (fun x => l ≤ x) ∩
-    Nat.Partition.distincts n).card
 
 /-- **Partitions avoiding parts from 2 up to a bound.** For natural numbers $n$ and $\ell$,
 $|G_{n,\ell}|$ is the number of partitions of $n$ none of whose parts lies in
@@ -138,22 +112,6 @@ Sets, Partitions, and Compositions", Theorem 6. -/
 theorem_wanted sparseStrongCount_eq_sum (n l : ℕ) (hn : 1 ≤ n) :
     sparseStrongCount n l =
       ∑ i ∈ Finset.range n, partitionMinPartCount i (l + 1)
-
-/-- **Strongly sparse strong Schreier sets and partitions into distinct parts.** For all natural
-numbers $n \ge 1$ and $\ell \ge 0$, the number $|A^s_{n,\ell}|$ of strongly sparse $\ell$-strong
-Schreier sets $A \subseteq \{1, \dots, n\}$ with $n \in A$ equals
-$\sum_{i=0}^{n-1} |E^d_{i,\ell+1}|$, where $|E^d_{i,\ell+1}|$ is the number of partitions of $i$
-into distinct parts that are all at least $\ell + 1$ (so $|E^d_{0,\ell+1}| = 1$). Here $A$ is
-strongly sparse when the differences between consecutive elements of $A$, listed in increasing
-order, are strictly increasing, and $\ell$-strong Schreier when every element of $A$ is at least
-$\ell|A| - \ell + 1$.
-
-Source: Kevin Beanland and Hùng Việt Chu, "On Schreier-Type
-Sets, Partitions, and Compositions", Theorem 6. -/
-theorem_wanted stronglySparseStrongCount_eq_sum (n l : ℕ)
-    (hn : 1 ≤ n) :
-    stronglySparseStrongCount n l =
-      ∑ i ∈ Finset.range n, partitionDistinctMinPartCount i (l + 1)
 
 /-- **Sparse strong Schreier sets and partitions avoiding small parts.** For all integers
 $n \ge 1$ and $\ell \ge 1$, the number of sparse $\ell$-strong Schreier sets

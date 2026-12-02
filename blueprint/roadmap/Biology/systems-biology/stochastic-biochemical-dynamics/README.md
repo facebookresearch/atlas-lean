@@ -1,6 +1,6 @@
 # Stochastic biochemical dynamics
 
-Biochemical systems as Markov processes and their approximations: linear noise approximation, laws of large numbers for enzyme kinetics, compartmentalized networks, copolymerization and parameter sensitivities.
+Biochemical systems as Markov processes and their approximations: linear noise approximation, laws of large numbers for enzyme kinetics, compartmentalized networks, copolymerization, parameter sensitivities and the energy cost of sensory adaptation.
 
 - [Exactness of the SSA path law](exactness-of-the-ssa-path-law.md)
 - [Gillespie direct method (stochastic simulation algorithm)](gillespie-direct-method.md)
@@ -26,3 +26,4 @@ Biochemical systems as Markov processes and their approximations: linear noise a
 - [Cell-cycle-coupled two-state transcription](cell-cycle-coupled-two-state-transcription/README.md)
 - [First passage under signal inactivation](first-passage-under-signal-inactivation/README.md)
 - [Probability flow inference from cross-sectional snapshots](probability-flow-inference-from-cross-sectional-snapshots/README.md)
+- [Energy cost of sensory adaptation](energy-cost-of-sensory-adaptation/README.md)

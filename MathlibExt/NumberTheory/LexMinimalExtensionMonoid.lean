@@ -15,6 +15,7 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.NumberTheory.FrobeniusNumber
 import Mathlib.Order.Int.LeastGreatest
 public import MathlibExt.NumberTheory.BinomidIndex
+import MathlibExt.NumberTheory.BinomidIndexAdd
 
 /-!
 # The monoid of lex-minimal extensions
@@ -23,6 +24,9 @@ We use zero-based indexing for the binomid indices of Caalim and Tanaka. The gcd
 maximizing prefix lengths divides every length attaining the same average in a lex-minimal
 extension. For a nonempty prefix, this gcd is the least positive eventual period. We also show
 that the atoms of an atom-generated submonoid of natural-valued functions form its unique basis.
+In the submonoid of all lex-minimal extensions, the atomic binomid indices that are lex-minimal
+extensions form its unique basis: splitting a nonzero element into nonzero summands decreases the
+sum on a fixed determining prefix.
 
 For a lex-minimal extension of a prefix of length $m \ge 1$ and a capacity $c \ge 1$, the $c$-th
 partial sum is the optimal unbounded knapsack value, attained at total weight $c$, with the
@@ -37,7 +41,9 @@ attainment at a positive split at every length $r > k$.
 * Jonathan Caalim and Yu-ichi Tanaka, *Generalized Binomial Coefficients and the Monoid of
   Lexicographically Minimal Extensions*, INTEGERS 26 (2026), Article A113, pp. 1–14.
   The partial-sum criterion is Proposition 1(2) (p. 3); the knapsack result is Proposition 2
-  (pp. 4–5).
+  (pp. 4–5). For the basis result (Proposition 5, first claim, p. 11), we use the
+  fixed-prefix summand property (Proposition 3, pp. 9–10) and the atom-basis criterion
+  (Proposition 4, p. 11).
 * Jonathan Caalim and Yu-ichi Tanaka, *Lexicographically Minimal Extension of a Finite Binomid
   Index*, INTEGERS 24 (2024), Article A53, pp. 1–13, Lemma 1 (p. 5): the partial-sum criterion
   and recurrence behind Proposition 1 of the later paper; Proposition 2 is the greedy
@@ -646,6 +652,79 @@ public theorem IsLexMinimalExtensionOf.of_add {η₁ η₂ : ℕ → ℕ} {k : �
     (h₂ : IsBinomidIndex η₂) :
     IsLexMinimalExtensionOf η₁ k ∧ IsLexMinimalExtensionOf η₂ k :=
   ⟨h.left_of_add h₁ h₂, left_of_add (add_comm η₁ η₂ ▸ h) h₂ h₁⟩
+
+-- A nonzero lex-minimal extension must have positive mass on its determining prefix.
+private theorem IsLexMinimalExtensionOf.mem_closure_lexMinimalAtoms {η : ℕ → ℕ} {k : ℕ}
+    (hη : IsLexMinimalExtensionOf η k) (hk : 0 < k) :
+    η ∈ AddSubmonoid.closure {x | IsAtomicBinomidIndex x ∧ IsLexMinimalExtension x} := by
+  classical
+  let S (x : ℕ → ℕ) := ∑ i ∈ Finset.range k, x i
+  have hpos {x : ℕ → ℕ} (hx : IsLexMinimalExtensionOf x k) (hne : x ≠ 0) : 0 < S x := by
+    by_contra! hz
+    apply hne (hx.eq_of_prefix_eq (isLexMinimalExtensionOf_zero k) ?_)
+    intro i hi
+    have hle : x i ≤ S x := Finset.single_le_sum (fun _ _ => Nat.zero_le _)
+      (Finset.mem_range.mpr hi)
+    exact Nat.eq_zero_of_le_zero (hle.trans hz)
+  generalize hS : S η = n
+  induction n using Nat.strong_induction_on generalizing η with
+  | ind n ih =>
+    by_cases hzero : η = 0
+    · rw [hzero]
+      exact AddSubmonoid.zero_mem _
+    by_cases hatom : IsAtomicBinomidIndex η
+    · apply AddSubmonoid.subset_closure
+      exact ⟨hatom, isLexMinimalExtension_iff_exists_pos.mpr ⟨k, hk, hη⟩⟩
+    rw [IsAtomicBinomidIndex, and_iff_right hη.isBinomidIndex, and_iff_right hzero] at hatom
+    push Not at hatom
+    obtain ⟨y, z, hy, hz, rfl, hy₀, hz₀⟩ := hatom
+    obtain ⟨hy', hz'⟩ := hη.of_add hy hz
+    have hadd : S y + S z = n := by
+      simpa only [S, Pi.add_apply, Finset.sum_add_distrib] using hS
+    exact add_mem (ih _ (hadd ▸ Nat.lt_add_of_pos_right (hpos hz' hz₀)) hy' rfl)
+      (ih _ (hadd ▸ Nat.lt_add_of_pos_left (hpos hy' hy₀)) hz' rfl)
+
+/-- **Basis of the monoid of lex-minimal extensions.** Let $L$ be the set of lex-minimal
+extensions, viewed inside the sequences of nonnegative integers under componentwise addition.
+A set $B$ of sequences of nonnegative integers is a basis of $L$ if and only if $B$ is the set
+of nonzero atomic binomid indices that belong to $L$. Hence that set is the unique basis of $L$.
+
+Source: Caalim and Tanaka, *Generalized Binomial Coefficients and the Monoid
+of Lexicographically Minimal Extensions*, INTEGERS 26 (2026), Article A113,
+Proposition 5 (`integers-2026-A113-prop-5`). -/
+public theorem isAddMonoidBasis_lexMinimalExtensions_iff (B : Set (ℕ → ℕ)) :
+    IsAddMonoidBasis {η | IsLexMinimalExtension η} B ↔
+      B = {η | IsAtomicBinomidIndex η ∧ IsLexMinimalExtension η} := by
+  let L : AddSubmonoid (ℕ → ℕ) :=
+    { carrier := {η | IsLexMinimalExtension η}
+      zero_mem' :=
+        isLexMinimalExtension_iff_exists_pos.mpr ⟨1, Nat.one_pos, isLexMinimalExtensionOf_zero 1⟩
+      add_mem' := fun h₁ h₂ => IsLexMinimalExtension.add h₁ h₂ }
+  let A : Set (ℕ → ℕ) := {η | IsAtomicBinomidIndex η ∧ IsLexMinimalExtension η}
+  have hAtoms :
+      {x | x ∈ L ∧ x ≠ 0 ∧ ∀ y ∈ L, ∀ z ∈ L, x = y + z → y = 0 ∨ z = 0} = A := by
+    ext x
+    constructor
+    · rintro ⟨hx, hzero, hsplit⟩
+      obtain ⟨k, hk, hmin⟩ := isLexMinimalExtension_iff_exists_pos.mp hx
+      refine ⟨⟨hmin.isBinomidIndex, hzero, ?_⟩, hx⟩
+      intro y z hy hz heq
+      have hsum : IsLexMinimalExtensionOf (y + z) k := heq ▸ hmin
+      obtain ⟨hy', hz'⟩ := hsum.of_add hy hz
+      exact hsplit y (isLexMinimalExtension_iff_exists_pos.mpr ⟨k, hk, hy'⟩)
+        z (isLexMinimalExtension_iff_exists_pos.mpr ⟨k, hk, hz'⟩) heq
+    · rintro ⟨hx, hlex⟩
+      refine ⟨hlex, hx.2.1, ?_⟩
+      intro y hy z hz heq
+      exact hx.2.2 y z (isLexMinimalExtension_iff_exists_pos.mp hy).choose_spec.2.isBinomidIndex
+        (isLexMinimalExtension_iff_exists_pos.mp hz).choose_spec.2.isBinomidIndex heq
+  have hgen : ∀ x ∈ L, x ∈ AddSubmonoid.closure A := by
+    intro x hx
+    obtain ⟨k, hk, hmin⟩ := isLexMinimalExtension_iff_exists_pos.mp hx
+    exact hmin.mem_closure_lexMinimalAtoms hk
+  rw [← hAtoms] at hgen
+  change IsAddMonoidBasis (L : Set (ℕ → ℕ)) B ↔ B = A
+  rw [isAddMonoidBasis_iff_eq_atoms L hgen, hAtoms]
 
 end
 
