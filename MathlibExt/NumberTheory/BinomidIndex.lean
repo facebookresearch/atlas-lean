@@ -242,11 +242,6 @@ INTEGERS 26 (2026), Article A113, Section 2. -/
 public def binomidAverage (η : ℕ → ℕ) (i : ℕ) : ℚ :=
   ((∑ l ∈ Finset.range i, η l : ℕ) : ℚ) / i
 
-/- Compute the average as the prefix sum divided by its length. -/
-public theorem binomidAverage_eq (η : ℕ → ℕ) (i : ℕ) :
-    binomidAverage η i = ((∑ l ∈ Finset.range i, η l : ℕ) : ℚ) / i :=
-  rfl
-
 /-- **Averages of a constant sequence.** For every natural number $c$ and every $i \ge 1$,
 the average $A_{i,0}$ of the first $i$ entries of the constant sequence $(c, c, c, \dots)$
 equals $c$.

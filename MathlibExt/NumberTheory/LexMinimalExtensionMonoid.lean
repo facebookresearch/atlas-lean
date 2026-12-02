@@ -64,7 +64,7 @@ Source: Caalim and Tanaka, *Generalized Binomial Coefficients and the Monoid
 of Lexicographically Minimal Extensions*, INTEGERS 26 (2026), Article A113,
 Section 2. -/
 public theorem binomidAverage_one (η : ℕ → ℕ) : binomidAverage η 1 = η 0 := by
-  simp [binomidAverage_eq]
+  simp [binomidAverage]
 
 /-- **Indices of maximal average.** For a sequence $\eta = (e_1, e_2, \dots)$ of nonnegative
 integers and $m \ge 0$, let $A_i = (e_1 + \dots + e_i)/i$ be the average of the first $i$
@@ -81,13 +81,6 @@ public noncomputable def maxAverageIndices (η : ℕ → ℕ) (m : ℕ) : Finset
   (Finset.Icc 1 m).filter fun i =>
     ∀ j ∈ Finset.Icc 1 m, binomidAverage η j ≤ binomidAverage η i
 
-open scoped Classical in
-/- Compute the maximal-average indices by filtering the interval of prefix lengths. -/
-public theorem maxAverageIndices_eq_filter (η : ℕ → ℕ) (m : ℕ) :
-    maxAverageIndices η m = (Finset.Icc 1 m).filter (fun i =>
-      ∀ j ∈ Finset.Icc 1 m, binomidAverage η j ≤ binomidAverage η i) :=
-  rfl
-
 /-- **Maximal-average indices for $m = 1$.** Let $\eta = (e_1, e_2, \dots)$ be a sequence of
 nonnegative integers and $A_i = (e_1 + \dots + e_i)/i$. For $m = 1$, the set of indices
 $1 \le i \le m$ at which $A_i$ is maximal among $A_1, \dots, A_m$ is $\{1\}$.
@@ -96,8 +89,7 @@ Source: Caalim and Tanaka, *Generalized Binomial Coefficients and the Monoid
 of Lexicographically Minimal Extensions*, INTEGERS 26 (2026), Article A113,
 Section 3. -/
 public theorem maxAverageIndices_one (η : ℕ → ℕ) : maxAverageIndices η 1 = {1} := by
-  classical
-  simp [maxAverageIndices_eq_filter]
+  simp [maxAverageIndices]
 
 namespace IsLexMinimalExtensionOf
 
@@ -637,16 +629,6 @@ public def IsAtomicBinomidIndex (η : ℕ → ℕ) : Prop :=
     ∀ η₁ η₂ : ℕ → ℕ, IsBinomidIndex η₁ → IsBinomidIndex η₂ → η = η₁ + η₂ →
       η₁ = 0 ∨ η₂ = 0
 
-/-- **Non-atomic binomid indices split.** A nonzero binomid index fails to be atomic exactly
-when it is a sum of two nonzero binomid indices. -/
-public theorem not_isAtomicBinomidIndex_iff_exists_add {η : ℕ → ℕ}
-    (hη : IsBinomidIndex η) (hzero : η ≠ 0) :
-    ¬ IsAtomicBinomidIndex η ↔ ∃ y z : ℕ → ℕ,
-      IsBinomidIndex y ∧ IsBinomidIndex z ∧ η = y + z ∧ y ≠ 0 ∧ z ≠ 0 := by
-  rw [IsAtomicBinomidIndex, and_iff_right hη, and_iff_right hzero]
-  push Not
-  rfl
-
 /-- **The constant sequence $1$ is atomic.** The constant sequence $(1, 1, 1, \dots)$ is a
 nonzero atomic binomid index: it is a nonzero binomid index that is not the sum of two nonzero
 binomid indices.
@@ -729,8 +711,9 @@ private theorem IsLexMinimalExtensionOf.mem_closure_lexMinimalAtoms {η : ℕ �
     by_cases hatom : IsAtomicBinomidIndex η
     · apply AddSubmonoid.subset_closure
       exact ⟨hatom, isLexMinimalExtension_iff_exists_pos.mpr ⟨k, hk, hη⟩⟩
-    obtain ⟨y, z, hy, hz, rfl, hy₀, hz₀⟩ :=
-      (not_isAtomicBinomidIndex_iff_exists_add hη.isBinomidIndex hzero).mp hatom
+    rw [IsAtomicBinomidIndex, and_iff_right hη.isBinomidIndex, and_iff_right hzero] at hatom
+    push Not at hatom
+    obtain ⟨y, z, hy, hz, rfl, hy₀, hz₀⟩ := hatom
     obtain ⟨hy', hz'⟩ := hη.of_add hy hz
     have hadd : S y + S z = n := by
       simpa only [S, Pi.add_apply, Finset.sum_add_distrib] using hS
