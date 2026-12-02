@@ -10,7 +10,6 @@ module
 
 public import MathlibExt.Computability.Complexity
 import CSLibExt.Computability.Complexity.Host
-import CSLibExt.Computability.Complexity.MapFirst
 import CSLibExt.Computability.Complexity.PairEncodingConverter
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import MathlibExt.Computability.TuringMachine.BitOps
@@ -232,28 +231,15 @@ private theorem isPolyTime_zipXorRaw (n : ℕ) : IsPolyTime (zipXorRaw n) := by
   rw [hi]
   exact h.mono (by simp)
 
--- Reading back the canonical encoding of a bit list (as the private `unframeBits` of `StreamScan`).
-private def unframe : List Bool → List Bool := blocks [] (fun b => [b]) (fun _ => [])
-
-private theorem unframe_bitEncode (x : List Bool) : unframe (bitEncode x) = x := by
-  rw [DenseSAT.Converter.bitEncode_list]
-  induction x with
-  | nil => simp [unframe, DenseSAT.Converter.encSnd]
-  | cons b x ih =>
-    change unframe (delimit [b] ++ DenseSAT.Converter.encSnd x) = b :: x
-    unfold unframe at ih ⊢
-    rw [blocks_frame, ih]
-    rfl
-
 -- From the canonical encoding of a pair `(c, d)` to the raw bit string `delimit c ++ d`.
 private def preZip (s : List Bool) : List Bool :=
-  delimit (unframe (field true false s)) ++ unframe (field false true s)
+  delimit (unframeBits (field true false s)) ++ unframeBits (field false true s)
 
 private theorem preZip_bitEncode (c d : List Bool) :
     preZip (bitEncode (c, d)) = delimit c ++ d := by
-  change delimit (unframe (field true false (delimit (bitEncode c) ++ bitEncode d))) ++
-    unframe (field false true (delimit (bitEncode c) ++ bitEncode d)) = _
-  simp [field_delimit, unframe_bitEncode]
+  change delimit (unframeBits (field true false (delimit (bitEncode c) ++ bitEncode d))) ++
+    unframeBits (field false true (delimit (bitEncode c) ++ bitEncode d)) = _
+  simp [field_delimit, unframeBits_encode]
 
 private theorem isPolyTime_preZip : IsPolyTime preZip :=
   polyAppend ((polyField true false).comp ((polyBlocks _ _ _).comp polyDelimit))
@@ -272,23 +258,12 @@ private theorem frame_eq (x : List Bool) : frame x = bitEncode x := by
     rw [ih]
     rfl
 
--- A raw polynomial-time computation on canonical encodings computes `g` in polynomial time (as the
--- private `polyEncoded` of `StreamScan`).
-private theorem isPolyTime_of_raw {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    {f : List Bool → List Bool} (hf : IsPolyTime f) {g : α → β}
-    (he : ∀ a, f (bitEncode a) = bitEncode (g a)) : IsPolyTime g := by
-  obtain ⟨m⟩ := Preimage.raw_computable hf
-  refine ⟨{ m with outputsFun := fun a => ?_ }⟩
-  have h := m.outputsFun (bitEncode a)
-  simp only [he] at h
-  exact h
-
 -- Bitwise XOR of a bit string with `n` zeros followed by a second bit string is computable in
 -- polynomial time, for the canonical bitstring encodings.
 theorem isPolyTime_zipWith_xor_replicate (n : ℕ) :
     IsPolyTime fun p : List Bool × List Bool =>
       List.zipWith xor p.1 (List.replicate n false ++ p.2) := by
-  refine isPolyTime_of_raw (((isPolyTime_preZip.comp (isPolyTime_zipXorRaw n)).comp
+  refine polyEncoded (((isPolyTime_preZip.comp (isPolyTime_zipXorRaw n)).comp
     (polyScan _ _ _)) : IsPolyTime (frame ∘ zipXorRaw n ∘ preZip)) ?_
   rintro ⟨c, d⟩
   simp [preZip_bitEncode, zipXorRaw, splitDelim_delimit_append, frame_eq]

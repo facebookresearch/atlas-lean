@@ -90,15 +90,18 @@ example (b : Bool) :
   ccaExp_bitFlipAdversary (m₀ := [false]) (m₁ := [true]) toyKs (PMF.pure true) rfl (by decide)
     _ b
 
-/- The transformation is computable in polynomial time for every IV length. -/
+/- The transformation for two-bit IVs is computable in polynomial time. -/
 example : IsPolyTime (maskBody 2) := (randomIVStream_malleable 2 (PMF.pure true) toyKs).2.1
 
 /- With no IV and the all-zero keystream, the scheme sends `m` to `m`; no family of such schemes
 is polynomial-query CCA secure. -/
-example : ¬ PolyQueryCCASecure
-    (fun s => randomIVStream s (PMF.pure ()) fun _ _ ℓ => List.Vector.replicate ℓ false)
-    (fun _ => Unit) :=
-  not_polyQueryCCASecure_randomIVStream (K := fun _ => Unit) id (fun _ => PMF.pure ())
-    (fun _ _ _ ℓ => List.Vector.replicate ℓ false) _
+private def zeroKs (_ : Unit) (_ : List.Vector Bool 0) (ℓ : ℕ) : List.Vector Bool ℓ :=
+  List.Vector.replicate ℓ false
+
+example : ivStreamEnc zeroKs () ⟨[], rfl⟩ [true, false, true] = [true, false, true] := by decide
+
+example : ¬ PolyQueryCCASecure (fun _ => randomIVStream 0 (PMF.pure ()) zeroKs) (fun _ => Unit) :=
+  not_polyQueryCCASecure_randomIVStream (K := fun _ => Unit) (fun _ => 0) (fun _ => PMF.pure ())
+    (fun _ => zeroKs) _
 
 end Cslib.Crypto.ModesTests
