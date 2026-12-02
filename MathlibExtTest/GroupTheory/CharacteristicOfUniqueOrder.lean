@@ -14,7 +14,9 @@ import Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 /-! The order-two subgroup of the cyclic group of order four and the infinite ambient case. -/
 
-namespace Subgroup
+namespace MathlibExt.GroupTheory
+
+open Subgroup
 
 private def orderTwo : Subgroup (Multiplicative (ZMod 4)) :=
   zpowers (Multiplicative.ofAdd (2 : ZMod 4))
@@ -61,4 +63,4 @@ example : (⊥ : Subgroup (Multiplicative ℤ)).Characteristic := by
   intro K _ hK
   exact K.eq_bot_of_card_eq (hK.trans card_bot)
 
-end Subgroup
+end MathlibExt.GroupTheory

@@ -24,7 +24,9 @@ infinite. Thus a finite subgroup that is unique at its order is characteristic.
 
 public section
 
-namespace Subgroup
+namespace MathlibExt.GroupTheory
+
+open Subgroup
 
 /-- **A unique subgroup of a given finite order is characteristic.** If `H` is a finite subgroup
 of a group `G` and every finite subgroup of `G` with the same number of elements as `H` equals
@@ -38,4 +40,4 @@ theorem characteristic_of_unique_card {G : Type*} [Group G] (H : Subgroup G) [Fi
     Finite.of_equiv H (H.equivMapOfInjective e.toMonoidHom e.injective).toEquiv
   exact h _ (card_map_of_injective e.injective)
 
-end Subgroup
+end MathlibExt.GroupTheory
