@@ -11,3 +11,4 @@ SIR and SIS epidemics on random graph models: configuration-model and random int
 - [SIR epidemics on household-structured networks](sir-epidemics-on-household-structured-networks/README.md)
 - [Infection-age SIR on heterogeneous random graphs](infection-age-sir-on-heterogeneous-random-graphs/README.md)
 - [Network heterogeneity index](network-heterogeneity-index/README.md)
+- [Stochastic and network epidemics](stochastic-and-network-epidemics/README.md)
