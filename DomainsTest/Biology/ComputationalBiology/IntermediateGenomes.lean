@@ -36,19 +36,45 @@ example : dcj A4 0 3 = B4 := by decide
 example : dcj A4 0 2 = C4 := by decide
 example : IsDCJ A4 B4 := ⟨0, 3, by decide, by decide, by decide, by decide, by decide⟩
 
+example : IsDCJIn (breakpointGraph A4 B4) A4 B4 :=
+  ⟨0, 3, by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide⟩
+
 /-! The chords of `A` and `B` do not cross; those of `C` do. -/
 
 example : NoncrossingChords A4 B4 A4 := by unfold NoncrossingChords; decide
 example : NoncrossingChords A4 B4 B4 := by unfold NoncrossingChords; decide
 example : ¬ NoncrossingChords A4 B4 C4 := by unfold NoncrossingChords; decide
 
-/-! The intermediate genomes of `A` and `B` in independent component scenarios, through the
-characterization: `A` and `B` are, `C` is not. -/
+/-! `A` and `B` are genomes covering all four vertices. -/
 
 theorem A4_invol : Function.Involutive A4 := by unfold Function.Involutive; decide
 theorem A4_ne : ∀ v, A4 v ≠ v := by decide
 theorem B4_invol : Function.Involutive B4 := by unfold Function.Involutive; decide
 theorem B4_ne : ∀ v, B4 v ≠ v := by decide
+
+/-! On the square, the only cycle of the breakpoint graph, `A` and `B` are perfect non-crossing
+chord diagrams and `C` is not. -/
+
+example : IsChordDiagramOn A4 B4 ((breakpointGraph A4 B4).connectedComponentMk 0) A4 := by
+  refine ⟨A4_invol, ?_, ?_, ?_⟩
+  · simp only [SimpleGraph.ConnectedComponent.eq]; decide
+  · simp only [ne_eq, SimpleGraph.ConnectedComponent.eq]; decide
+  · unfold NoncrossingChords; decide
+
+example : IsChordDiagramOn A4 B4 ((breakpointGraph A4 B4).connectedComponentMk 0) B4 := by
+  refine ⟨B4_invol, ?_, ?_, ?_⟩
+  · simp only [SimpleGraph.ConnectedComponent.eq]; decide
+  · simp only [ne_eq, SimpleGraph.ConnectedComponent.eq]; decide
+  · unfold NoncrossingChords; decide
+
+example : ¬ IsChordDiagramOn A4 B4 ((breakpointGraph A4 B4).connectedComponentMk 0) C4 := by
+  rintro ⟨-, -, -, h⟩
+  revert h
+  unfold NoncrossingChords
+  decide
+
+/-! The intermediate genomes of `A` and `B` in independent component scenarios, through the
+characterization: `A` and `B` are, `C` is not. -/
 
 example : IsICSIntermediate A4 B4 A4 := by
   rw [(intermediate_genomes_noncrossing A4_invol A4_ne B4_invol B4_ne).2.2.1 A4 A4_invol]

@@ -71,8 +71,8 @@ In this model a DCJ that cuts two adjacencies on different cycles of `X ∪ B` m
 within one cycle of the current genome and `B`, hence within one `AB`-cycle, and every optimal
 scenario is an independent component scenario (`isICSIntermediate_iff_mem_optimal`). The
 restriction matters for genomes with linear chromosomes, where a DCJ acting on an `AA`-path and a
-`BB`-path of the adjacency graph can be optimal (Braga and Stoye); Feijão leaves such scenarios
-out.
+`BB`-path of the adjacency graph can be optimal (Braga and Stoye; not formalized here); Feijão
+leaves such scenarios out.
 
 The circular breakpoint graph is taken as given here; adding its telomere vertices to genomes
 with linear chromosomes, and the DCJ distance formula of Bergeron, Mixtacki and Stoye for such
@@ -123,7 +123,8 @@ def breakpointGraph (X Y : V → V) : SimpleGraph V :=
 def delGraph (X Y : V → V) (W : V → Prop) : SimpleGraph V :=
   SimpleGraph.fromRel fun u v => ¬ W u ∧ ¬ W v ∧ (X u = v ∨ Y u = v)
 
--- The number of components (cycles) of the union graph.
+-- The number of connected components of the union graph (its cycles, for genomes covering all
+-- vertices).
 noncomputable def numCycles (X Y : V → V) : ℕ := Nat.card (breakpointGraph X Y).ConnectedComponent
 
 section Basic
@@ -184,10 +185,11 @@ def NoncrossingChords (A B M : V → V) : Prop :=
   ∀ x y, M x ≠ x → M y ≠ y → y ≠ x → y ≠ M x → (breakpointGraph A B).Reachable x y →
     (delGraph A B fun u => u = x ∨ u = M x).Reachable y (M y)
 
-/-- **Non-crossing chord diagram on a cycle of the circular breakpoint graph.** For the cycle `K`
-of the breakpoint graph of `A` and `B`, the involution `N` of the vertices pairs up the vertices
-of `K` among themselves, fixes every other vertex, and its chords do not cross
-(`NoncrossingChords`): a perfect non-crossing chord diagram on `K`.
+/-- **Non-crossing chord diagram on a cycle of the circular breakpoint graph.** For a connected
+component `K` of the breakpoint graph of `A` and `B` (a cycle, for genomes covering all vertices),
+the involution `N` of the vertices pairs up the vertices of `K` among themselves, fixes every other
+vertex, and its chords do not cross (`NoncrossingChords`): a perfect non-crossing chord diagram on
+`K`.
 
 Source: P. Feijão, BMC Bioinformatics 16 (Suppl. 14) (2015) S3, Intermediate genomes,
 Counting intermediate genomes (non-crossing chords of a cycle). -/
@@ -394,8 +396,9 @@ theorem numCycles_dcj_le (hX : Function.Involutive X) (hY : Function.Involutive 
   rw [numCycles]
   omega
 
--- If `{p, X p}` is an adjacency of `X` but not of `Y`, the DCJ on `Y` that creates it (cutting
--- `{p, Y p}` and `{X p, Y (X p)}`) splits a cycle of `X ∪ Y` in two.
+-- For genomes `X` and `Y` covering all vertices: if `{p, X p}` is an adjacency of `X` but not of
+-- `Y`, the DCJ on `Y` that creates it (cutting `{p, Y p}` and `{X p, Y (X p)}`) splits a cycle of
+-- `X ∪ Y` in two.
 theorem numCycles_dcj_split (hX : Function.Involutive X) (hY : Function.Involutive Y)
     (hXf : ∀ v, X v ≠ v) (hYf : ∀ v, Y v ≠ v) (hpq : Y p ≠ X p) :
     numCycles X (dcj Y p (X p)) = numCycles X Y + 1 := by
@@ -526,9 +529,9 @@ theorem numCycles_self_le_of_chain (hY : Function.Involutive Y) :
     simp only [List.length_cons]
     omega
 
--- From `X` to a genome `Y` covering all vertices, `numCycles Y Y - numCycles X Y` DCJs suffice,
--- each acting within one cycle of `X ∪ Y`; so within one component of any `H` whose
--- components contain the adjacencies of `X` and `Y`.
+-- From a genome `X` covering all vertices to a genome `Y` covering all vertices,
+-- `numCycles Y Y - numCycles X Y` DCJs suffice, each acting within one cycle of `X ∪ Y`; so within
+-- one component of any `H` whose components contain the adjacencies of `X` and `Y`.
 theorem exists_chain (H : SimpleGraph V) (hY : Function.Involutive Y) (hYf : ∀ v, Y v ≠ v)
     (hYH : ∀ v, H.Reachable v (Y v)) :
     ∀ (k : ℕ) (X : V → V), Function.Involutive X → (∀ v, X v ≠ v) → (∀ v, H.Reachable v (X v)) →
@@ -578,7 +581,8 @@ theorem exists_chain (H : SimpleGraph V) (hY : Function.Involutive Y) (hYf : ∀
       · exact hl4 Z hZ
 
 omit [DecidableEq V] in
--- The cycles of `Y ∪ Y` are the adjacencies of `Y`: `2 c(Y, Y) = |V|`.
+-- For a genome `Y` covering all vertices, the cycles of `Y ∪ Y` are its adjacencies:
+-- `2 c(Y, Y) = |V|`.
 theorem two_mul_numCycles_self (hY : Function.Involutive Y) (hYf : ∀ v, Y v ≠ v) :
     2 * numCycles Y Y = Nat.card V := by
   classical
@@ -633,7 +637,8 @@ def IsICSIntermediate (A B M : V → V) : Prop :=
   ∃ l : List (V → V), (A :: l).IsChain (IsDCJIn (breakpointGraph A B)) ∧
     (A :: l).getLast? = some B ∧ l.length = dcjDist A B ∧ M ∈ A :: l
 
--- The DCJ distance formula on the circular breakpoint graph, `d(X, Y) = n - c(X, Y)`: the case
+-- For genomes `X` and `Y` covering all vertices, the DCJ distance formula on the circular
+-- breakpoint graph, `d(X, Y) = n - c(X, Y)`: the case
 -- without paths of the formula `d = N - (C + I/2)` of Bergeron, Mixtacki and Stoye (2006), as
 -- Feijão (2015, Eq. (1)) uses it on the circular breakpoint graph.
 theorem dcjDist_eq (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ v)
@@ -672,7 +677,7 @@ def rho (A B : V → V) : V → V := fun w => B (A w)
 def walk (A B : V → V) (v : V) (k : ℕ) : V :=
   if k % 2 = 0 then (rho A B)^[k / 2] v else A ((rho A B)^[k / 2] v)
 
--- Half the length of the cycle through `v`.
+-- Half the length of the cycle through `v`, for genomes covering all vertices.
 noncomputable def halfLen (A B : V → V) (v : V) : ℕ := Function.minimalPeriod (rho A B) v
 
 variable {A B : V → V} {v : V}
@@ -705,7 +710,8 @@ theorem iterate_rho_A_iterate_rho (hA : Function.Involutive A) (hB : Function.In
   | succ j ih =>
     rw [Function.iterate_succ_apply, Function.iterate_succ_apply', rho_A_rho hA hB, ih]
 
--- The two halves of the walk never meet: `A w` is not of the form `ρ^k w`.
+-- For genomes `A` and `B` covering all vertices, the two halves of the walk never meet: `A w` is
+-- not of the form `ρ^k w`.
 theorem iterate_rho_ne_A (hA : Function.Involutive A) (hAf : ∀ v, A v ≠ v)
     (hB : Function.Involutive B) (hBf : ∀ v, B v ≠ v) (k : ℕ) (w : V) :
     (rho A B)^[k] w ≠ A w := by
@@ -784,7 +790,7 @@ theorem reachable_walk (hAf : ∀ v, A v ≠ v) (hBf : ∀ v, B v ≠ v) (k : �
   | zero => rw [walk_zero]
   | succ k ih => exact ih.trans (adj_walk hAf hBf k).reachable
 
--- Every vertex of the cycle through `v` is on the first `2 halfLen` steps of the walk.
+-- Every vertex of the component of `v` in `A ∪ B` is on the first `2 halfLen` steps of the walk.
 theorem exists_walk_of_reachable [Finite V] (hA : Function.Involutive A)
     (hB : Function.Involutive B) {u : V} (h : (breakpointGraph A B).Reachable v u) :
     ∃ k < 2 * halfLen A B v, walk A B v k = u := by
@@ -866,8 +872,9 @@ theorem mem_arc_of_reachable (hA : Function.Involutive A) (hB : Function.Involut
       refine ⟨k', ?_, by omega, rfl⟩
       by_contra hk; exact h1 (Or.inl (by rw [show k' = a by omega]))
 
--- Deleting the two ends of an adjacency `{p, A p}` that is not one of `B` leaves the rest of its
--- cycle connected: `B p` and `B (A p)` stay connected.
+-- For genomes `A` and `B` covering all vertices, deleting the two ends of an adjacency `{p, A p}`
+-- that is not one of `B` leaves the rest of its cycle connected: `B p` and `B (A p)` stay
+-- connected.
 theorem reachable_delGraph_pair [Finite V] (hA : Function.Involutive A) (hAf : ∀ v, A v ≠ v)
     (hB : Function.Involutive B) (hBf : ∀ v, B v ≠ v) {p : V} (hp : A p ≠ B p) :
     (delGraph A B fun x => x = p ∨ x = A p).Reachable (B p) (B (A p)) := by
@@ -939,9 +946,9 @@ variable [DecidableEq V]
 
 variable {A B : V → V} {p : V}
 
--- After the DCJ `B' = dcj B p (A p)` on `B`, which makes `{p, A p}` an adjacency of `B` and joins
--- `B p` to `B (A p)`, the graphs with the vertices of `W` deleted connect the same vertices
--- outside `{p, A p}`, as long as `p, A p ∉ W`.
+-- For genomes `A` and `B` covering all vertices: after the DCJ `B' = dcj B p (A p)` on `B`, which
+-- makes `{p, A p}` an adjacency of `B` and joins `B p` to `B (A p)`, the graphs with the vertices
+-- of `W` deleted connect the same vertices outside `{p, A p}`, as long as `p, A p ∉ W`.
 theorem delGraph_dcj_reachable_iff (hA : Function.Involutive A) (hAf : ∀ v, A v ≠ v)
     (hB : Function.Involutive B) (hBf : ∀ v, B v ≠ v) (hp : A p ≠ B p) {W : V → Prop}
     (hWp : ¬ W p) (hWq : ¬ W (A p)) {x y : V} (hx1 : x ≠ p) (hx2 : x ≠ A p) (hy1 : y ≠ p)
@@ -1091,7 +1098,8 @@ omit [DecidableEq V] in
 theorem noncrossingChords_comm : NoncrossingChords A B M ↔ NoncrossingChords B A M := by
   simp only [NoncrossingChords, breakpointGraph_comm A B, delGraph_comm A B]
 
--- `{p, A p}` is a whole cycle of `A ∪ dcj B p (A p)`.
+-- For genomes `A` and `B` covering all vertices, `{p, A p}` is a whole cycle of
+-- `A ∪ dcj B p (A p)`.
 theorem mem_pair_of_reachable_dcj (hA : Function.Involutive A) (hAf : ∀ v, A v ≠ v)
     (hB : Function.Involutive B) (hBf : ∀ v, B v ≠ v) (hp : A p ≠ B p) {u w : V}
     (h : (breakpointGraph A (dcj B p (A p))).Reachable u w) (hu : u = p ∨ u = A p) :
@@ -1108,7 +1116,8 @@ theorem mem_pair_of_reachable_dcj (hA : Function.Involutive A) (hAf : ∀ v, A v
   · exact Or.inl (by rw [← h, hA])
   · exact Or.inl ((dcj_apply_right hpq).symm.trans h).symm
 
--- Contracting `{p, A p} = {p, M p}` keeps the adjacencies of `M` within cycles.
+-- For genomes `A` and `B` covering all vertices, contracting a chord `{p, A p} = {p, M p}` of `M`
+-- that is not an adjacency of `B` keeps the adjacencies of `M` within cycles.
 theorem reachable_dcj_of_reachable (hA : Function.Involutive A) (hAf : ∀ v, A v ≠ v)
     (hB : Function.Involutive B) (hBf : ∀ v, B v ≠ v) (hM : Function.Involutive M)
     (hMp : M p = A p) (hp : A p ≠ B p) (hin : ∀ v, (breakpointGraph A B).Reachable v (M v))
@@ -1125,7 +1134,8 @@ theorem reachable_dcj_of_reachable (hA : Function.Involutive A) (hAf : ∀ v, A 
   exact (delGraph_dcj_reachable_iff hA hAf hB hBf hp (W := fun _ => False) id id hv.1 hv.2 h1
     h2).2 (hin v)
 
--- Contracting `{p, A p} = {p, M p}` keeps the chords of `M` non-crossing, and back.
+-- For genomes `A` and `B` covering all vertices, contracting a chord `{p, A p} = {p, M p}` of `M`
+-- that is not an adjacency of `B` keeps the chords of `M` non-crossing, and back.
 theorem noncrossingChords_dcj_iff [Finite V] (hA : Function.Involutive A) (hAf : ∀ v, A v ≠ v)
     (hB : Function.Involutive B) (hBf : ∀ v, B v ≠ v) (hM : Function.Involutive M)
     (hMp : M p = A p) (hp : A p ≠ B p) (hin : ∀ v, (breakpointGraph A B).Reachable v (M v)) :
@@ -1262,8 +1272,9 @@ theorem ne_of_reachable_of_ne (hX : Function.Involutive X) (hY : Function.Involu
   · subst h1; exact hv hw
   · apply hv; rw [h1, hX, hw, hY]
 
--- Cycle counting: `4 c(X, Y) ≤ |V| + |{v | X v = Y v}|`, as a cycle is a shared adjacency or
--- has at least four vertices; and `|{v | X v = Y v}| + 2 ≤ 2 c(X, Y)` when `X ≠ Y`.
+-- Cycle counting for genomes `X` and `Y` covering all vertices:
+-- `4 c(X, Y) ≤ |V| + |{v | X v = Y v}|`, as a cycle is a shared adjacency or has at least four
+-- vertices; and `|{v | X v = Y v}| + 2 ≤ 2 c(X, Y)` when `X ≠ Y`.
 theorem numCycles_bounds [Finite V] (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ v)
     (hY : Function.Involutive Y) (hYf : ∀ v, Y v ≠ v) :
     4 * numCycles X Y ≤ Nat.card V + Nat.card {v // X v = Y v} ∧
@@ -1363,13 +1374,15 @@ theorem numCycles_bounds [Finite V] (hX : Function.Involutive X) (hXf : ∀ v, X
       Finset.sum_le_sum fun c _ => by rcases hc c with h | h <;> omega
     omega
 
--- A non-crossing matching of a cycle that is not a shared adjacency has a chord joining two
--- consecutive vertices of the cycle, which is an adjacency of `A` or of `B`.
+-- For genomes `A` and `B` covering all vertices and a genome `M` covering all vertices whose
+-- adjacencies are non-crossing chords within the cycles of `A ∪ B`: if the cycle through `v` is not
+-- a shared adjacency, it carries a chord of `M` joining two consecutive vertices of the cycle,
+-- which is then an adjacency of `A` or of `B`.
 theorem exists_short_chord [Finite V] {A B M : V → V} (hA : Function.Involutive A)
     (hAf : ∀ v, A v ≠ v) (hB : Function.Involutive B) (hBf : ∀ v, B v ≠ v)
     (hMf : ∀ v, M v ≠ v) (hin : ∀ v, (breakpointGraph A B).Reachable v (M v))
     (hNC : NoncrossingChords A B M) {v : V} (hv : A v ≠ B v) :
-    ∃ p, (M p = A p ∨ M p = B p) ∧ A p ≠ B p := by
+    ∃ p, (M p = A p ∨ M p = B p) ∧ A p ≠ B p ∧ (breakpointGraph A B).Reachable v p := by
   have key : ∀ g i j, i < j → j < 2 * halfLen A B v → j - i = g →
       walk A B v j = M (walk A B v i) →
       ∃ p, (M p = A p ∨ M p = B p) ∧ (breakpointGraph A B).Reachable v p := by
@@ -1399,13 +1412,14 @@ theorem exists_short_chord [Finite V] {A B M : V → V} (hA : Function.Involutiv
   obtain ⟨j, hj, hwj⟩ := exists_walk_of_reachable hA hB (hin v)
   have hj0 : j ≠ 0 := fun h => hMf v (by rw [← hwj, h, walk_zero])
   obtain ⟨p, hp, hvp⟩ := key j 0 j (by omega) hj (by omega) (by rw [hwj, walk_zero])
-  exact ⟨p, hp, ne_of_reachable_of_ne hA hB hv hvp⟩
+  exact ⟨p, hp, ne_of_reachable_of_ne hA hB hv hvp, hvp⟩
 
 end Small
 
 /-! ### The cycle inequality -/
 
--- For a genome `M` covering all vertices whose adjacencies lie within cycles of `A ∪ B`,
+-- For genomes `A` and `B` covering all vertices and a genome `M` covering all vertices whose
+-- adjacencies lie within cycles of `A ∪ B`,
 -- `c(A, M) + c(M, B) ≤ n + c(A, B)` (with `2n = |V|`), with equality exactly when the chords
 -- of `M` do not cross (Feijão 2015, Lemmas 2 and 3). The proof contracts a chord of `M` that is
 -- an adjacency of `A` or `B` by one DCJ on the other genome, which keeps both sides of the
@@ -1509,15 +1523,15 @@ private theorem cycle_inequality_aux [Finite V] : ∀ (m : ℕ) (A B M : V → V
   have hlt : 2 * (numCycles A M + numCycles M B) < Nat.card V + 2 * numCycles A B := by omega
   refine ⟨hlt.le, ⟨fun h => absurd h hlt.ne, fun hNC => ?_⟩⟩
   obtain ⟨v, hv⟩ := hne
-  obtain ⟨p, hp1, hp2⟩ := exists_short_chord hA hAf hB hBf hMf hin hNC hv
+  obtain ⟨p, hp1, hp2, -⟩ := exists_short_chord hA hAf hB hBf hMf hin hNC hv
   exfalso
   rcases hp1 with h | h
   · exact hp2 (hb p h)
   · exact hp2 (hc p h)
 
--- The cycle inequality: for a genome `M` covering all vertices whose adjacencies lie within
--- cycles of `A ∪ B`, `c(A, M) + c(M, B) ≤ n + c(A, B)`, with equality exactly when the chords of
--- `M` do not cross.
+-- The cycle inequality: for genomes `A` and `B` covering all vertices and a genome `M` covering
+-- all vertices whose adjacencies lie within cycles of `A ∪ B`, `c(A, M) + c(M, B) ≤ n + c(A, B)`,
+-- with equality exactly when the chords of `M` do not cross.
 theorem cycle_inequality [Finite V] {A B M : V → V} (hA : Function.Involutive A)
     (hAf : ∀ v, A v ≠ v) (hB : Function.Involutive B) (hBf : ∀ v, B v ≠ v)
     (hM : Function.Involutive M) (hMf : ∀ v, M v ≠ v)
@@ -1576,8 +1590,9 @@ private theorem chain_join {α : Type*} {R : α → α → Prop} {M : α} (l₂ 
     rw [← h2]
     simp
 
--- The genomes along a chain of DCJs within the components of `H` cover all vertices and have
--- their adjacencies within the components of `H`.
+-- Along a chain of DCJs within the components of `H` that starts from a genome covering all
+-- vertices whose adjacencies lie within the components of `H`, every genome covers all vertices
+-- and has its adjacencies within the components of `H`.
 theorem chain_props (H : SimpleGraph V) : ∀ (l : List (V → V)) (X : V → V),
     Function.Involutive X → (∀ v, X v ≠ v) → (∀ v, H.Reachable v (X v)) →
     (X :: l).IsChain (IsDCJIn H) →
@@ -1598,8 +1613,8 @@ theorem chain_props (H : SimpleGraph V) : ∀ (l : List (V → V)) (X : V → V)
     exact ih _ (dcj_involutive hX h1 h2 h3 h4) (dcj_ne_self hX hXf h3 h4)
       (reachable_dcj H hX h1 h2 h3 h4 hXH hr2) hc Z hZ
 
--- A DCJ cutting adjacencies on two different cycles of `X ∪ Y` merges them, so it does not raise
--- the number of cycles.
+-- For genomes `X` and `Y` covering all vertices, a DCJ cutting adjacencies on two different
+-- cycles of `X ∪ Y` merges them, so it does not raise the number of cycles.
 theorem numCycles_dcj_le_of_not_reachable [Finite V] {X Y : V → V} {p r : V}
     (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ v) (hY : Function.Involutive Y)
     (hYf : ∀ v, Y v ≠ v) (hpr : p ≠ r) (hXpr : X p ≠ r)
@@ -1637,9 +1652,10 @@ theorem numCycles_dcj_le_of_not_reachable [Finite V] {X Y : V → V} {p r : V}
   rw [StatMech.Lattice.card_components_sup_edge_of_reachable _ _ _ hpq] at c1
   exact c1
 
--- Along a chain of DCJs from `X` to `Y` that raises the number of cycles with `Y` by one at
--- every DCJ, every DCJ acts within one cycle of the current genome and `Y`, hence within one
--- component of `H` when the components of `H` contain the adjacencies of `X` and of `Y`.
+-- Along a chain of DCJs from a genome `X` covering all vertices to a genome `Y` covering all
+-- vertices that raises the number of cycles with `Y` by one at every DCJ, every DCJ acts within
+-- one cycle of the current genome and `Y`, hence within one component of `H` when the components
+-- of `H` contain the adjacencies of `X` and of `Y`.
 theorem isChain_isDCJIn_of_tight [Finite V] (H : SimpleGraph V) {Y : V → V}
     (hY : Function.Involutive Y) (hYf : ∀ v, Y v ≠ v) (hYH : ∀ v, H.Reachable v (Y v)) :
     ∀ (l : List (V → V)) (X : V → V), Function.Involutive X → (∀ v, X v ≠ v) →
@@ -1670,9 +1686,9 @@ theorem isChain_isDCJIn_of_tight [Finite V] (H : SimpleGraph V) {Y : V → V}
       (ih _ hX' (dcj_ne_self hX hXf h3 h4) (reachable_dcj H hX h1 h2 h3 h4 hXH hHpr) hc hl'
         (by omega))
 
--- In this model every optimal scenario is an independent component scenario: `M` is an
--- intermediate genome in an independent component scenario exactly when it occurs in some
--- sorting scenario of `d(A, B)` DCJs from `A` to `B`.
+-- For genomes `A` and `B` covering all vertices, every optimal scenario is an independent
+-- component scenario: `M` is an intermediate genome in an independent component scenario exactly
+-- when it occurs in some sorting scenario of `d(A, B)` DCJs from `A` to `B`.
 theorem isICSIntermediate_iff_mem_optimal [Finite V] {A B M : V → V}
     (hA : Function.Involutive A) (hAf : ∀ v, A v ≠ v) (hB : Function.Involutive B)
     (hBf : ∀ v, B v ≠ v) :
@@ -1688,8 +1704,9 @@ theorem isICSIntermediate_iff_mem_optimal [Finite V] {A B M : V → V}
     exact ⟨l, isChain_isDCJIn_of_tight _ hB hBf (fun v => reachable_right v) l A hA hAf
       (fun v => reachable_left v) hc hl (by omega), hl, hlen, hM⟩
 
--- Feijão's Theorem 1: the intermediate genomes in independent component scenarios are the
--- genomes covering all vertices whose adjacencies are non-crossing chords of the cycles.
+-- Feijão's Theorem 1: for genomes `A` and `B` covering all vertices, the intermediate genomes in
+-- independent component scenarios are the genomes covering all vertices whose adjacencies are
+-- non-crossing chords of the cycles.
 theorem isICSIntermediate_iff [Finite V] {A B M : V → V} (hA : Function.Involutive A)
     (hAf : ∀ v, A v ≠ v) (hB : Function.Involutive B) (hBf : ∀ v, B v ≠ v)
     (hM : Function.Involutive M) :
@@ -1763,7 +1780,8 @@ theorem pos_walk [Finite V] (hA : Function.Involutive A) (hAf : ∀ v, A v ≠ v
   obtain ⟨h1, h2⟩ := pos_spec (v := v) hA hB (reachable_walk hAf hBf k)
   exact walk_injOn hA hAf hB hBf h1 hk h2
 
--- The cycle through `v` has `2 halfLen A B v` vertices.
+-- For genomes `A` and `B` covering all vertices, the cycle through `v` has `2 halfLen A B v`
+-- vertices.
 theorem card_supp [Finite V] (hA : Function.Involutive A) (hAf : ∀ v, A v ≠ v)
     (hB : Function.Involutive B) (hBf : ∀ v, B v ≠ v) :
     Nat.card ((breakpointGraph A B).connectedComponentMk v).supp = 2 * halfLen A B v := by
@@ -1828,8 +1846,9 @@ theorem reachable_of_same_side [Finite V] (hA : Function.Involutive A) (hAf : �
   · exact main b d hbd hb hd hb1 hb2 hd1 hd2 hside
   · exact (main d b hdb hd hb hd1 hd2 hb1 hb2 hside.symm).symm
 
--- Reading positions along the walk turns a non-crossing chord diagram on the cycle through `v`
--- into a noncrossing perfect matching of `{0, …, 2 halfLen - 1}`.
+-- For genomes `A` and `B` covering all vertices, reading positions along the walk turns a
+-- non-crossing chord diagram on the cycle through `v` into a noncrossing perfect matching of
+-- `{0, …, 2 halfLen - 1}`.
 theorem isNCMatching_of_isChordDiagramOn [Finite V] (hA : Function.Involutive A)
     (hAf : ∀ v, A v ≠ v) (hB : Function.Involutive B) (hBf : ∀ v, B v ≠ v) {N : V → V}
     (hN : IsChordDiagramOn A B ((breakpointGraph A B).connectedComponentMk v) N) :
@@ -1879,8 +1898,8 @@ theorem isNCMatching_of_isChordDiagramOn [Finite V] (hA : Function.Involutive A)
     exact ⟨hj1, hj2⟩
   · simp only [show ¬ i < L by omega, ite_false]
 
--- Conversely a noncrossing perfect matching of the positions is a non-crossing chord diagram on
--- the cycle through `v`.
+-- Conversely, for genomes `A` and `B` covering all vertices, a noncrossing perfect matching of the
+-- positions is a non-crossing chord diagram on the cycle through `v`.
 theorem isChordDiagramOn_of_isNCMatching [Finite V] (hA : Function.Involutive A)
     (hAf : ∀ v, A v ≠ v) (hB : Function.Involutive B) (hBf : ∀ v, B v ≠ v) {f : ℕ → ℕ}
     (hf : NoncrossingPartition.IsNCMatching (2 * halfLen A B v) f) :
@@ -1956,7 +1975,8 @@ theorem isChordDiagramOn_of_isNCMatching [Finite V] (hA : Function.Involutive A)
       rw [hf.invol b hyb] at this
       exact this
 
--- The non-crossing chord diagrams on the cycle through `v` are counted by `C_{halfLen}`.
+-- For genomes `A` and `B` covering all vertices, the non-crossing chord diagrams on the cycle
+-- through `v` are counted by `C_{halfLen}`.
 theorem card_chordDiagramOn [Finite V] (hA : Function.Involutive A) (hAf : ∀ v, A v ≠ v)
     (hB : Function.Involutive B) (hBf : ∀ v, B v ≠ v) (v : V) :
     Nat.card {N // IsChordDiagramOn A B ((breakpointGraph A B).connectedComponentMk v) N} =
@@ -2026,8 +2046,8 @@ theorem exists_chain_dcjDist [Finite V] (hX : Function.Involutive X) (hXf : ∀ 
   rw [hlen, dcjDist_eq hX hXf hY hYf]
   omega
 
--- A genome covering all vertices lies on an optimal sorting scenario exactly when
--- `d(A, M) + d(M, B) = d(A, B)`.
+-- For genomes `A` and `B` covering all vertices, a genome covering all vertices lies on an optimal
+-- sorting scenario exactly when `d(A, M) + d(M, B) = d(A, B)`.
 theorem mem_optimal_iff {A B M : V → V} [Finite V] (hA : Function.Involutive A)
     (hAf : ∀ v, A v ≠ v) (hB : Function.Involutive B) (hBf : ∀ v, B v ≠ v)
     (hM : Function.Involutive M) (hMf : ∀ v, M v ≠ v) :
@@ -2062,8 +2082,8 @@ variable [DecidableEq V]
 
 variable {A B : V → V}
 
--- The intermediate genomes in independent component scenarios are counted by
--- `∏_K C_{|K|/2}` over the cycles `K` of the breakpoint graph.
+-- For genomes `A` and `B` covering all vertices, the intermediate genomes in independent
+-- component scenarios are counted by `∏_K C_{|K|/2}` over the cycles `K` of the breakpoint graph.
 theorem card_isICSIntermediate [Fintype V] (hA : Function.Involutive A) (hAf : ∀ v, A v ≠ v)
     (hB : Function.Involutive B) (hBf : ∀ v, B v ≠ v) :
     Nat.card {M // IsICSIntermediate A B M} =
