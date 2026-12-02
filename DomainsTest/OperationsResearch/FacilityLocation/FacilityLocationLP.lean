@@ -20,26 +20,38 @@ namespace Domains.OperationsResearch.FacilityLocation
 private noncomputable def f : Fin 2 → ℝ := ![2, 3]
 private noncomputable def c : Fin 2 → Fin 2 → ℝ := ![![1, 4], ![3, 0]]
 
--- Two open facilities, two customers, and half of each customer assigned to each facility.
--- Assigning each customer to its cheapest open facility lowers the cost from 9 to 6.
-example :
-    (∑ i : Fin 2, f i * 1) + (∑ j : Fin 2, ∑ i : Fin 2, c i j * (1 / 2)) = 9 ∧
-    (∑ i : Fin 2, f i * 1) + (∑ j : Fin 2, ∑ i : Fin 2, c i j * (if i = j then 1 else 0)) = 6 := by
-  norm_num [Fin.sum_univ_two, f, c]
+private theorem f_nonneg (i : Fin 2) : 0 ≤ f i := by fin_cases i <;> norm_num [f]
+private theorem c_nonneg (i j : Fin 2) : 0 ≤ c i j := by fin_cases i <;> fin_cases j <;> norm_num [c]
 
-example (j : Fin 2) : (∑ _i : Fin 2, (1 / 2 : ℝ)) = 1 ∧
-    (∑ i : Fin 2, if i = j then (1 : ℝ) else 0) = 1 := by
-  constructor
-  · norm_num [Fin.sum_univ_two]
-  · simp
+private theorem both_open_mixed (x : Fin 2 → Fin 2 → ℝ)
+    (hn : ∀ i j, 0 ≤ x i j) (hs : ∀ j, ∑ i, x i j = 1) (hb : ∀ i j, x i j ≤ 1) :
+    MixedFeasible (fun _ => 1) x where
+  relaxed :=
+    { opening_nonneg := by simp
+      assignment_nonneg := hn
+      assignment_sum := hs
+      assignment_le_opening := hb
+      opening_le_one := by simp }
+  opening_binary := by simp
 
--- With no facilities, even the single customer's assignment equality is impossible.
-example : ¬ ∃ x : Fin 0 → Fin 1 → ℝ, ∀ j, ∑ i, x i j = 1 := by
-  rintro ⟨x, h⟩
-  simpa using h 0
+-- Client: no facility can serve the single customer, so the optimum is +∞.
+example : opt (fun _ : Fin 0 => 0) (fun (_ : Fin 0) (_ : Fin 1) => 0) IntegralFeasible = ⊤ := by
+  exact (uncapacitated_facility_location_lp_bounds (fun _ : Fin 0 => 0)
+    (fun (_ : Fin 0) (_ : Fin 1) => 0) (fun _ => le_rfl) (fun _ _ => le_rfl)).2.1 inferInstance
 
--- At zero assignment costs, a tie may be broken either way without changing assignment cost.
-example (x : Fin 2 → ℝ) : ∑ i : Fin 2, 0 * x i = 0 := by simp
+-- Client: split each customer equally between the two open facilities, at cost 9.
+-- The theorem gives a binary assignment with the same openings costing at most 9.
+example : ∃ xr : Fin 2 → Fin 2 → ℝ, IntegralFeasible (fun _ => 1) xr ∧
+    cost f c (fun _ => 1) xr ≤ 9 := by
+  let half (_ _ : Fin 2) : ℝ := 1 / 2
+  have hm := both_open_mixed half (by intro; norm_num [half])
+    (by intro; norm_num [half, Fin.sum_univ_two]) (by intro; norm_num [half])
+  have hc : cost f c (fun _ => 1) half = 9 := by
+    rw [cost_apply]
+    norm_num [half, f, c, Fin.sum_univ_two]
+  obtain ⟨xr, hr, hcost⟩ :=
+    (uncapacitated_facility_location_lp_bounds f c f_nonneg c_nonneg).2.2.1 _ half hm
+  exact ⟨xr, hr, hc ▸ hcost⟩
 
 private noncomputable def price : Fin 2 → ℝ := ![4, 2]
 private noncomputable def share : Fin 2 → Fin 2 → ℝ := ![![3, 0], ![1, 2]]
@@ -62,47 +74,33 @@ private theorem dual_data :
 private theorem fixture_dual_value : (∑ j, price j) - ∑ i, cap i = 5 := by
   norm_num [price, cap, Fin.sum_univ_two]
 
-private def FixtureRelaxed (y : Fin 2 → ℝ) (x : Fin 2 → Fin 2 → ℝ) : Prop :=
-  (∀ i, 0 ≤ y i) ∧ (∀ i j, 0 ≤ x i j) ∧ (∀ j, ∑ i, x i j = 1) ∧
-    (∀ i j, x i j ≤ y i) ∧ ∀ i, y i ≤ 1
-
-private def FixtureIntegral (y : Fin 2 → ℝ) (x : Fin 2 → Fin 2 → ℝ) : Prop :=
-  (FixtureRelaxed y x ∧ ∀ i, y i = 0 ∨ y i = 1) ∧ ∀ i j, x i j = 0 ∨ x i j = 1
-
-private noncomputable def fixtureCost (y : Fin 2 → ℝ) (x : Fin 2 → Fin 2 → ℝ) : ℝ :=
-  (∑ i, f i * y i) + ∑ j, ∑ i, c i j * x i j
-
-private noncomputable def fixtureOpt (P : (Fin 2 → ℝ) → (Fin 2 → Fin 2 → ℝ) → Prop) : EReal :=
-  ⨅ y, ⨅ x, ⨅ (_ : P y x), (fixtureCost y x : EReal)
-
 private def diagonal (i j : Fin 2) : ℝ := if i = j then 1 else 0
 
-private theorem diagonal_integral : FixtureIntegral (fun _ => 1) diagonal := by
-  refine ⟨⟨⟨by simp, ?_, by simp [diagonal], ?_, by simp⟩, by simp⟩, ?_⟩
-  · intro i j
-    by_cases h : i = j <;> simp [diagonal, h]
-  · intro i j
-    by_cases h : i = j <;> simp [diagonal, h]
-  · intro i j
-    by_cases h : i = j <;> simp [diagonal, h]
+private theorem diagonal_integral : IntegralFeasible (fun _ => 1) diagonal where
+  mixed := both_open_mixed diagonal
+    (fun i j => by by_cases h : i = j <;> simp [diagonal, h])
+    (by simp [diagonal]) (fun i j => by by_cases h : i = j <;> simp [diagonal, h])
+  assignment_binary := fun i j => by by_cases h : i = j <;> simp [diagonal, h]
 
-private theorem diagonal_cost : fixtureCost (fun _ => 1) diagonal = 6 := by
-  norm_num [fixtureCost, diagonal, f, c, Fin.sum_univ_two]
+private theorem diagonal_cost : cost f c (fun _ => 1) diagonal = 6 := by
+  rw [cost_apply]
+  norm_num [diagonal, f, c, Fin.sum_univ_two]
 
 -- On the two assignment equalities, cost minus 6 is
 -- 2 * (y₀ - x₀₀) + 3 * (y₁ - x₁₁) + x₀₁, a sum of nonnegative terms.
 private theorem fixture_relaxed_cost_ge_six {y : Fin 2 → ℝ} {x : Fin 2 → Fin 2 → ℝ}
-    (h : FixtureRelaxed y x) : 6 ≤ fixtureCost y x := by
-  obtain ⟨_, hnonneg, hsum, hlink, _⟩ := h
-  have h₀ := hsum 0
-  have h₁ := hsum 1
+    (h : RelaxedFeasible y x) : 6 ≤ cost f c y x := by
+  have h₀ := h.assignment_sum 0
+  have h₁ := h.assignment_sum 1
   rw [Fin.sum_univ_two] at h₀ h₁
-  simp [fixtureCost, f, c, Fin.sum_univ_two]
-  linarith only [h₀, h₁, hlink 0 0, hlink 1 1, hnonneg 0 1]
+  simp [cost_apply, f, c, Fin.sum_univ_two]
+  linarith only [h₀, h₁, h.assignment_le_opening 0 0, h.assignment_le_opening 1 1,
+    h.assignment_nonneg 0 1]
 
 private theorem fixture_opt_eq_six {P : (Fin 2 → ℝ) → (Fin 2 → Fin 2 → ℝ) → Prop}
-    (hRelax : ∀ {y x}, P y x → FixtureRelaxed y x) (hDiag : P (fun _ => 1) diagonal) :
-    fixtureOpt P = ((6 : ℝ) : EReal) := by
+    (hRelax : ∀ {y x}, P y x → RelaxedFeasible y x) (hDiag : P (fun _ => 1) diagonal) :
+    opt f c P = ((6 : ℝ) : EReal) := by
+  rw [opt_eq_iInf]
   refine le_antisymm ?_ (le_iInf fun y => le_iInf fun x => le_iInf fun h => ?_)
   · rw [← diagonal_cost]
     exact iInf_le_of_le _ (iInf₂_le _ hDiag)
@@ -111,23 +109,19 @@ private theorem fixture_opt_eq_six {P : (Fin 2 → ℝ) → (Fin 2 → Fin 2 →
 -- Independent check: both optima are 6, so the dual value 5 is a valid lower bound.
 -- The integer witness actually has zero suboptimality; the dual certifies at most 1.
 example :
-    (↑((∑ j, price j) - ∑ i, cap i) : EReal) ≤ fixtureOpt FixtureRelaxed ∧
-    fixtureCost (fun _ => 1) diagonal - (fixtureOpt FixtureIntegral).toReal = 0 ∧
-    fixtureCost (fun _ => 1) diagonal - ((∑ j, price j) - ∑ i, cap i) = 1 := by
-  rw [fixture_opt_eq_six (fun h => h) diagonal_integral.1.1,
-    fixture_opt_eq_six (fun h => h.1.1) diagonal_integral,
+    (↑((∑ j, price j) - ∑ i, cap i) : EReal) ≤ opt f c RelaxedFeasible ∧
+    cost f c (fun _ => 1) diagonal - (opt f c IntegralFeasible).toReal = 0 ∧
+    cost f c (fun _ => 1) diagonal - ((∑ j, price j) - ∑ i, cap i) = 1 := by
+  rw [fixture_opt_eq_six (fun h => h) diagonal_integral.mixed.relaxed,
+    fixture_opt_eq_six (fun h => h.mixed.relaxed) diagonal_integral,
     diagonal_cost, fixture_dual_value, EReal.toReal_coe]
   norm_num [EReal.coe_le_coe_iff]
 
 -- Client: the all-open integer point with diagonal assignments is at most 1-suboptimal.
-example : 6 - (fixtureOpt FixtureIntegral).toReal ≤ 1 := by
-  have hf (i : Fin 2) : 0 ≤ f i := by fin_cases i <;> norm_num [f]
-  have hc (i j : Fin 2) : 0 ≤ c i j := by fin_cases i <;> fin_cases j <;> norm_num [c]
-  obtain ⟨_, _, _, _, _, hdual⟩ := uncapacitated_facility_location_lp_bounds f c hf hc
+example : 6 - (opt f c IntegralFeasible).toReal ≤ 1 := by
+  obtain ⟨_, _, _, _, _, hdual⟩ := uncapacitated_facility_location_lp_bounds f c f_nonneg c_nonneg
   obtain ⟨hw, hz, hvc, hwf⟩ := dual_data
   have hg := ((hdual price share cap hw hz hvc hwf).2 _ _ diagonal_integral).2
-  change fixtureCost (fun _ => 1) diagonal - (fixtureOpt FixtureIntegral).toReal ≤
-    fixtureCost (fun _ => 1) diagonal - ((∑ j, price j) - ∑ i, cap i) at hg
   rw [diagonal_cost, fixture_dual_value] at hg
   linarith only [hg]
 
