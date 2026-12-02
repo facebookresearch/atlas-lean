@@ -13,9 +13,9 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 /-!
 # Examples of the descriptor-divergence score
 
-The benchmark examples have `k ≥ 1`: zero, infinite, and mixed divergences, a finite
-logarithmic divergence, a strict comparison, and the limit with the other descriptors fixed.
-A separate empty-vector example checks the totalized value at `k = 0`, outside the benchmark.
+The examples evaluate the extended exponential at zero, at infinity, and at the finite
+divergence `log 2`. They also check mixed inputs, strict decrease, and limits with the other
+descriptors fixed. The empty-vector example checks the totalized value outside the benchmark.
 -/
 
 @[expose] public section
@@ -26,23 +26,23 @@ open scoped ENNReal Topology
 
 /-- For `k = 3`, three zero divergences give the maximum score. -/
 theorem allZero_example : descriptorDivergenceScore (fun _ : Fin 3 ↦ 0) = 1 := by
-  norm_num [descriptorDivergenceScore, expNegDivergence]
+  norm_num [descriptorDivergenceScore]
 
 /-- For `k = 3`, three infinite divergences give the minimum score. -/
 theorem allTop_example : descriptorDivergenceScore (fun _ : Fin 3 ↦ ⊤) = 0 := by
-  simp [descriptorDivergenceScore, expNegDivergence]
+  simp [descriptorDivergenceScore]
 
 /-- For `k = 2`, a zero and an infinite divergence average to one half, not one. -/
 theorem zero_top_example :
     descriptorDivergenceScore (fun i : Fin 2 ↦ if i = 0 then 0 else ⊤) = 1 / 2 := by
-  norm_num [descriptorDivergenceScore, Fin.sum_univ_two, expNegDivergence]
+  norm_num [descriptorDivergenceScore, Fin.sum_univ_two]
 
 /-- For `k = 1`, the finite divergence `log 2` has score one half. -/
 theorem log_two_example :
     descriptorDivergenceScore (fun _ : Fin 1 ↦ ENNReal.ofReal (Real.log 2)) = 1 / 2 := by
   have h : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
-  simp [descriptorDivergenceScore, expNegDivergence, ENNReal.toReal_ofReal h, Real.exp_neg,
-    Real.exp_log (by norm_num : (0 : ℝ) < 2), one_div]
+  simp [descriptorDivergenceScore, EReal.coe_ennreal_ofReal, max_eq_left h, ← EReal.coe_neg,
+    Real.exp_neg, Real.exp_log (by norm_num : (0 : ℝ) < 2), one_div]
 
 /-- For `k = 2`, increasing zero to one strictly lowers the score even when the other
 coordinate stays infinite. -/
@@ -64,13 +64,13 @@ theorem singleton_limit_example :
 theorem half_limit_example :
     Filter.Tendsto (fun d ↦ descriptorDivergenceScore
       (Function.update (fun _ : Fin 2 ↦ 0) 1 d)) (𝓝 ⊤) (𝓝 (1 / 2)) := by
-  simpa [expNegDivergence] using tendsto_descriptorDivergenceScore_update_top (fun _ : Fin 2 ↦ 0) 1
+  simpa using tendsto_descriptorDivergenceScore_update_top (fun _ : Fin 2 ↦ 0) 1
 
 /-- For `k = 2` with the other divergence already infinite, the saturation limit is zero. -/
 theorem both_infinite_limit_example :
     Filter.Tendsto (fun d ↦ descriptorDivergenceScore
       (Function.update (fun _ : Fin 2 ↦ ⊤) 1 d)) (𝓝 ⊤) (𝓝 0) := by
-  simpa [expNegDivergence] using tendsto_descriptorDivergenceScore_update_top (fun _ : Fin 2 ↦ ⊤) 1
+  simpa using tendsto_descriptorDivergenceScore_update_top (fun _ : Fin 2 ↦ ⊤) 1
 
 /-- For `k = 0`, solely the totalized definition applies: its value is zero, not one. -/
 theorem empty_example (D : Fin 0 → ℝ≥0∞) : descriptorDivergenceScore D = 0 := by
