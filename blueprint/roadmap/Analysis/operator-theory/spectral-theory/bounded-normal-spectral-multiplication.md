@@ -1,11 +1,13 @@
-# Multiplication representation of a bounded normal operator
+# Multiplication representation of a bounded normal operator on a separable Hilbert space
 
 Let $H$ be a separable complex Hilbert space and let $N$ be a bounded normal operator on $H$, so $N^*N=NN^*$. There exist a finite measure space $(M,\mu)$, an essentially bounded measurable complex function $z$ on $M$, and a unitary linear map $U:H\to L^2(M,\mu;\mathbb C)$ such that $UNU^{-1}$ is multiplication by $z$ and $UN^*U^{-1}$ is multiplication by $\overline z$.
 
-This is the bounded-normal extension used for the self-adjoint resolvent in the unbounded multiplication representation. The operator is not assumed compact, self-adjoint or nonzero.
+This bounded-normal representation applies to the resolvent $R=(A+iI)^{-1}$ of a self-adjoint operator $A$ in the unbounded multiplication representation. The resolvent is normal; its adjoint is $(A-iI)^{-1}$. The operator is not assumed compact, self-adjoint or nonzero.
 
 ## Depends on
 
+- [Multiplication operator on $L^2$](../integral-and-multiplication/multiplication-operators-on-l/lp-mul-clm.md)
+- [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Bounded Hilbert adjoints](../bounded-operators/hilbert-adjoint-operator.md)
 
 ## Proof depends on

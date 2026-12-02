@@ -3,7 +3,9 @@
 Let $H$ be any complex Hilbert space and let $A$ be a self-adjoint operator on $H$. There is a unique projection-valued measure $P$ on the Borel subsets of $\mathbb R$ representing $A$. Its values are bounded orthogonal projections, $P(\varnothing)=0$, $P(\mathbb R)=I$, $P(E\cap F)=P(E)P(F)$, and disjoint countable unions are summed in the strong operator topology.
 
 For $x\in H$, put $\mu_x(E)=\langle x,P(E)x\rangle$. This is a finite positive measure. The spectral integral has domain
+
 $$D(A)=\left\{x:\int_{\mathbb R}t^2\,d\mu_x(t)<\infty\right\},\qquad A=\int_{\mathbb R}t\,dP(t).$$
+
 Bounded complex Borel functions act by bounded operators through a unital star homomorphism. A real-valued Borel function $g$ defines a self-adjoint operator $g(A)$ with domain $\{x:\int |g|^2\,d\mu_x<\infty\}$. For a nonnegative $A$ this gives its nonnegative self-adjoint square root. No separability assumption is made here.
 
 ## Depends on
@@ -26,9 +28,10 @@ Generate each separable reducing subspace under both $R=(A+iI)^{-1}$ and $R^*$, 
 Separate the simultaneous reducing-subspace construction for the resolvent and
 its adjoint, maximal orthogonal-family decomposition, direct-sum PVM gluing with
 the exact unbounded domains, and the positive self-adjoint square-root calculation.
-The arbitrary-Hilbert statement is retained. The source settlement of those
-reduction and square-root clauses must be completed before this page is offered
-as a task; the separable multiplication theorem alone does not discharge them.
+The expansion treats the reducing-subspace, gluing, domain, uniqueness and
+square-root clauses as separate source-grounded results. The separable
+multiplication theorem alone does not establish all these arbitrary-Hilbert
+clauses.
 
 ## Related topics
 

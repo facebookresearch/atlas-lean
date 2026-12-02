@@ -1,7 +1,9 @@
 # Polar decomposition of a closed densely defined operator
 
 Let $T:H\to K$ be a closed densely defined linear operator between complex Hilbert spaces. Then $T^*T$ is nonnegative and self-adjoint. Put $|T|=(T^*T)^{1/2}$. One has
+
 $$D(|T|)=D(T),\qquad \|\,|T|x\|=\|Tx\|\quad(x\in D(T)).$$
+
 There is a unique bounded partial isometry $U:H\to K$ with initial space $(\ker T)^\perp$, final space $\overline{\operatorname{ran}T}$, and $T=U|T|$ on this common domain. Here $U$ is an isometry on its initial space and zero on its orthogonal complement. The range of $T$ need not be closed, and neither $T$ nor $H$ is assumed nonzero.
 
 ## Depends on
