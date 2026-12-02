@@ -4,10 +4,11 @@
 
 **Published result.** Brodal and Jacob give logarithmic amortized insertion and deletion and logarithmic worst-case extreme-point, tangent and neighbor queries. These guarantees do not assert that all four query types and both updates take worst-case logarithmic time.
 
+Related Atlas material: [Tangents from an external point to a convex polygon](../../convex-hull-algorithms/tangents-from-an-external-point-to-a-convex-polygon.md).
+
 ## Depends on
 
 - [Convex hull of a finite planar point set](../../convex-hull-algorithms/convex-hull-of-a-finite-planar-point-set.md)
-- [Tangents from an external point to a convex polygon](../../convex-hull-algorithms/tangents-from-an-external-point-to-a-convex-polygon.md)
 - [Amortized cost of an operation](../../../data-structures/amortized-analysis/amortized-cost.md)
 
 ## Proof depends on

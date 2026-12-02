@@ -2,9 +2,9 @@
 
 **Question as posed (TOPP 3).** For $n$ lines in $\mathbb{R}^3$, or alternatively $n$ line segments, under Euclidean distance, what is the worst-case combinatorial complexity of their Voronoi diagram as a function of $n$?
 
-## Depends on
+Related Atlas material: [Voronoi diagram of a planar point set](../../voronoi-diagrams/voronoi-diagram.md).
 
-- [Nearest-site cells for planar point sites (the point-site model)](../../voronoi-diagrams/voronoi-diagram.md)
+## Depends on
 
 For the spatial question, define a cell using the Euclidean distance to its line or segment site, rather than distance to a planar point.
 

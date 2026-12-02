@@ -4,11 +4,13 @@
 
 **Published result.** Francke and Hoffmann proved NP-hardness for the planar degree-four problem.
 
+Related Atlas material: [Minimum spanning tree of a vertex list](../../../approximation-algorithms/double-tree-approximation-for-metric-tsp/is-min-spanning.md).
+
 ## Depends on
 
+- [Polynomial-time many-one reduction](../../../../TheoryOfComputation/np-completeness/cook-levin/binary-encoding-of-cnf-formulas/poly-many-one-red.md)
+- [The complexity class NP](../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/np.md)
 - [Spanning tree within an edge set](../../../../GraphTheory/paths-cycles-connectivity/hamiltonian-cycles/is-spanning-tree-in.md)
-- [Minimum spanning tree of a vertex list](../../../approximation-algorithms/double-tree-approximation-for-metric-tsp/is-min-spanning.md)
-- [NP-complete problems are NP-hard](../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/canonical-machine-complexity/np-hard.md)
 
 ## Proof depends on
 

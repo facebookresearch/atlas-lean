@@ -2,10 +2,9 @@
 
 **Question as posed (TOPP 63).** Can one maintain a changing set of $n$ sites in the Euclidean plane so that inserting a site, deleting one, and returning a site nearest to a given query point each take $O(\log n)$ time?
 
-## Depends on
+Related Atlas material: [Voronoi diagram of a planar point set](../../voronoi-diagrams/voronoi-diagram.md); [Nearest-neighbour queries in logarithmic time](../../voronoi-diagrams/nearest-neighbour-queries-in-logarithmic-time.md).
 
-- [Voronoi diagram of a planar point set](../../voronoi-diagrams/voronoi-diagram.md)
-- [Logarithmic-time queries for a static planar set (within its convex hull)](../../voronoi-diagrams/nearest-neighbour-queries-in-logarithmic-time.md)
+## Depends on
 
 A finite set of sites that changes over time and Euclidean distance to a query point.
 

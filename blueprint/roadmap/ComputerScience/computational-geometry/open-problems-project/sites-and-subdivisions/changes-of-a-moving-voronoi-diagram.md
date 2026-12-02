@@ -4,10 +4,11 @@
 
 **Published result.** Rubin proved a near-quadratic upper bound for the corresponding kinetic Delaunay changes for straight unit-speed trajectories: for each fixed positive $\varepsilon$, the bound is $O(n^{2+\varepsilon})$.
 
+Related Atlas material: [The Delaunay graph is dual to the Voronoi diagram](../../delaunay-triangulations/the-delaunay-graph-is-dual-to-the-voronoi-diagram.md).
+
 ## Depends on
 
 - [Voronoi diagram of a planar point set](../../voronoi-diagrams/voronoi-diagram.md)
-- [The Delaunay graph is dual to the Voronoi diagram](../../delaunay-triangulations/the-delaunay-graph-is-dual-to-the-voronoi-diagram.md)
 
 ## Proof depends on
 
