@@ -47,7 +47,7 @@ that this agrees with the bound on events.
 
 @[expose] public section
 
-open MeasureTheory Set
+open MeasureTheory
 open scoped ENNReal
 
 namespace Cslib.Crypto.Privacy
@@ -66,8 +66,8 @@ theorem measure_sub_mul_measure_le_tsum (P Q : Measure Ω) (γ : ℝ≥0∞) (S 
   · simp [Set.indicator_of_notMem hr]
 
 -- The supremum of the excesses of events is the sum of the pointwise excesses: a finite partial
--- sum is at most its sum over the outcomes where `P` exceeds `γ Q`, which is the excess of that
--- finite event.
+-- sum equals its part over the outcomes where `P` exceeds `γ Q`, which is the excess of that finite
+-- event.
 theorem iSup_measure_sub_mul_measure_eq_tsum (P Q : Measure Ω) (γ : ℝ≥0∞) :
     ⨆ S : Set Ω, (P S - γ * Q S) = ∑' r, (P {r} - γ * Q {r}) := by
   classical
@@ -132,8 +132,8 @@ singletons are measurable, so that every subset of `Ω` is an event. Values are 
 * For probability measures `P, Q` on `Ω` and a real `γ ≥ 1`, the hockey-stick divergence
   `E_γ(P ‖ Q) = ⨆ S, (P S - γ Q S)`, the supremum over all subsets `S` of `Ω`, equals
   `∑' r, (P {r} - γ Q {r})`, the sum over the outcomes `r` of the positive parts of
-  `P {r} - γ Q {r}`. The truncation does not change the supremum, which is at least its value `0`
-  at `S = ∅`.
+  `P {r} - γ Q {r}`. Truncating the differences `P S - γ Q S` at `0` does not change their
+  supremum, which is at least `0`, their value at `S = ∅`.
 * Let `Adj` be a relation on a type `X`, `M : X → Measure Ω` a mechanism whose values are
   probability measures, `ε` real and `δ ∈ [0, ∞]`. Then `M` is `(ε, δ)`-differentially private for
   `Adj` if and only if `∑' r, (M x {r} - e^ε M y {r}) ≤ δ` for all `x, y` with `Adj x y`; for

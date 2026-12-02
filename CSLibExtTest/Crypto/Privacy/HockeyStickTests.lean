@@ -73,7 +73,7 @@ theorem tsum_randomizedResponse (x y : Bool) :
 
 /-- The supremum over events of the excess of one randomized-response law over twice the other is
 `1/4`, and randomized response is `(log 2, 1/4)`-differentially private for every pair of inputs:
-both clauses of `hockeyStick_characterization` at once. -/
+the first two clauses of `hockeyStick_characterization` together. -/
 example :
     ⨆ S : Set Bool, (randomizedResponse true S - ENNReal.ofReal 2 * randomizedResponse false S) =
         ENNReal.ofReal (1 / 4) ∧
