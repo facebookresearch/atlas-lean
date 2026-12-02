@@ -13,15 +13,11 @@ public import Mathlib.Data.EReal.Basic
 public import Mathlib.Data.Fintype.Perm
 public import Mathlib.Geometry.Convex.ConvexSpace.CompactSpaceStdSimplex
 public import Mathlib.Geometry.Convex.ConvexSpace.Topology
+public import Mathlib.GroupTheory.GroupAction.DomAct.Basic
 public import Mathlib.Topology.Order.Compact
 import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Order.ConditionallyCompleteLattice.Finset
 import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
 import Mathlib.Topology.Instances.Real.Lemmas
 
 /-!
@@ -45,7 +41,9 @@ of `StdSimplex ℝ Ω`, which for finite `Ω` is induced by the embedding in `Ω
 * `latentWeight 𝒬 P`: the latent weight `λ_𝒬(P)`, as `sSup` of the feasible weights.
 * `exchangeableDistributions ι 𝒳`: the class `ℰ` of distributions on `ι → 𝒳` invariant under
   the permutations of the coordinates.
-* `coordOrbit x`: the orbit `[x]` of a word under the permutations of the coordinates.
+* `coordOrbit x`: the orbit `[x]` of a word under the permutations of the coordinates, as a
+  `Finset`; `coe_coordOrbit` identifies it with Mathlib's `MulAction.orbit` for the action of
+  `(Equiv.Perm ι)ᵈᵐᵃ` by precomposition.
 
 ## Main results
 
@@ -412,6 +410,18 @@ def coordOrbit (x : ι → 𝒳) : Finset (ι → 𝒳) :=
 
 theorem mem_coordOrbit {x y : ι → 𝒳} : y ∈ coordOrbit x ↔ ∃ σ : Equiv.Perm ι, x ∘ σ = y := by
   simp [coordOrbit]
+
+-- `coordOrbit x` is the orbit of `x` under the action of the permutations of `ι` on `ι → 𝒳`
+-- by precomposition (`DomMulAct`).
+theorem coe_coordOrbit (x : ι → 𝒳) :
+    (coordOrbit x : Set (ι → 𝒳)) = MulAction.orbit (Equiv.Perm ι)ᵈᵐᵃ x := by
+  ext y
+  simp only [Finset.mem_coe, mem_coordOrbit, MulAction.mem_orbit_iff]
+  constructor
+  · rintro ⟨σ, rfl⟩
+    exact ⟨DomMulAct.mk σ, by ext i; simp [DomMulAct.smul_apply]⟩
+  · rintro ⟨c, rfl⟩
+    exact ⟨DomMulAct.mk.symm c, by ext i; simp [DomMulAct.smul_apply]⟩
 
 theorem self_mem_coordOrbit (x : ι → 𝒳) : x ∈ coordOrbit x :=
   mem_coordOrbit.2 ⟨1, by simp⟩
