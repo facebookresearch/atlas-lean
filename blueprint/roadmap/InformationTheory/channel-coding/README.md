@@ -21,10 +21,11 @@ rate below the mutual information.
 - [Scalar Gaussian channel](scalar-gaussian-channel/README.md)
 
 - [Classical capacity of the generalized amplitude-damping channel](generalized-amplitude-damping-capacity.md)
-- [Trace reconstruction in the deletion channel](trace-reconstruction/README.md)
+- [Trace reconstruction](trace-reconstruction/README.md)
 
 - [Generalized amplitude-damping Kraus channel and finite codes](generalized-amplitude-damping-model.md)
 - [Polar Codes: Polarization Speed and Scaling Exponents](polarization-speed-and-scaling-exponents/README.md)
+- [Binary symmetric channel capacity computation](binary-symmetric-channel-capacity-computation/README.md)
 - [Nearest-codeword decoding](nearest-codeword-decoding/README.md)
 - [Computability of channel capacity](computability-of-channel-capacity/README.md)
 - [Network coding solvability](network-coding-solvability/README.md)

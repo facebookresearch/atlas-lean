@@ -77,3 +77,7 @@ example (hRH : RiemannHypothesis) :
   · simpa only [abs_of_nonneg ht0] using h t (by simpa only [abs_of_nonneg ht0] using ht₀)
   · simpa only [Complex.ofReal_neg, neg_mul, ← sub_eq_add_neg, abs_neg, abs_of_nonneg ht0]
       using h (-t) (by simpa only [abs_neg, abs_of_nonneg ht0] using ht₀)
+
+/-- The unconditional bound on `re s > 0` at `s = 2`: `‖ζ(2)‖ ≤ 1 + 1 + 2 / 2`. -/
+example : ‖riemannZeta 2‖ ≤ 1 / ‖(2 : ℂ) - 1‖ + 1 + ‖(2 : ℂ)‖ / (2 : ℂ).re :=
+  MetaMathlibExt.norm_riemannZeta_le_of_re_pos (by norm_num) (by norm_num)
