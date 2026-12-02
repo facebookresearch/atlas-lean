@@ -67,7 +67,7 @@ finite nonempty type `S`.
 namespace Cslib.Crypto.Identification.Schnorr
 
 open Finset Cslib.Crypto.Framework Cslib.Crypto.PublicKey
-open Cslib.Probability.PMF (uniformOfFintype uniformOfFintype_apply)
+open Cslib.Probability.PMF (uniformOfFintype)
 
 /-! ### Impersonation attempts and the direct-attack game -/
 
