@@ -17,11 +17,13 @@ public import CSLibExt.Computability.Decidability.Undecidable
 Nies calls a set `U` of sentences hereditarily undecidable if every set between the valid
 members of `U` and `U` is undecidable. The intermediate set need not be deductively closed.
 Machines use the existing finite-alphabet sentence codes; their outputs on noncodes are
-irrelevant. The criterion below separates the codes of the valid members of `U` from the
-codes of sentences outside `U`. This is not hereditary undecidability under interpretation.
+irrelevant. The equivalent criterion is that no recursive set separates the codes of the valid
+members of `U` from the codes of sentences outside `U`. This is Nies’s sentence-fragment notion;
+it does not formalize Willard’s distinct notion based on uniform interpretability.
 
 Source: A. Nies, *Undecidable fragments of elementary theories*, Algebra Universalis 35
-(1996), §1, p. 10, including the recursion-theoretic fact (2).
+(1996), §1, pp. 10–11: definition and recursion-theoretic fact (2) on p. 10; the
+inseparability equivalence on p. 11.
 -/
 
 @[expose] public section
