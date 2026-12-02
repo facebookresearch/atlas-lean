@@ -16,9 +16,10 @@ import Mathlib.Tactic.NormNum
 set_option autoImplicit false
 
 open Set
+open Domains.Biology.Epidemiology.VaccineEfficacy
 open MathlibExt.Probability.Statistics.PoissonLikelihood
 
-namespace Domains.Biology.Epidemiology.VaccineEfficacy.Tests
+namespace DomainsTest.Biology.Epidemiology.VaccineEfficacy
 
 /-! ### Values of the vaccine efficacy -/
 
@@ -35,15 +36,15 @@ example : vaccineEfficacy 2 1 = -1 := by norm_num [vaccineEfficacy]
 example : vaccineEfficacy 5 0 = 1 := by simp [vaccineEfficacy]
 
 /-- `-1` is in the range on the parameter space, `2` is not. -/
-example : (-1 : ℝ) ∈ (fun θ : ℝ × ℝ => vaccineEfficacy θ.1 θ.2) '' (Ici 0 ×ˢ Ioi 0) ∧
-    (2 : ℝ) ∉ (fun θ : ℝ × ℝ => vaccineEfficacy θ.1 θ.2) '' (Ici 0 ×ˢ Ioi 0) := by
-  rw [image_vaccineEfficacy]
+example : (-1 : ℝ) ∈ image2 vaccineEfficacy (Ici 0) (Ioi 0) ∧
+    (2 : ℝ) ∉ image2 vaccineEfficacy (Ici 0) (Ioi 0) := by
+  rw [image2_vaccineEfficacy]
   norm_num
 
 /-- `1` is in the range on the parameter space but not on the restricted one. -/
-example : (1 : ℝ) ∈ (fun θ : ℝ × ℝ => vaccineEfficacy θ.1 θ.2) '' (Ici 0 ×ˢ Ioi 0) ∧
-    (1 : ℝ) ∉ (fun θ : ℝ × ℝ => vaccineEfficacy θ.1 θ.2) '' (Ioi 0 ×ˢ Ioi 0) := by
-  rw [image_vaccineEfficacy, image_vaccineEfficacy_Ioi]
+example : (1 : ℝ) ∈ image2 vaccineEfficacy (Ici 0) (Ioi 0) ∧
+    (1 : ℝ) ∉ image2 vaccineEfficacy (Ioi 0) (Ioi 0) := by
+  rw [image2_vaccineEfficacy, image2_vaccineEfficacy_Ioi]
   norm_num
 
 /-! ### The BNT162b2 trial
@@ -60,7 +61,8 @@ example : 0.9495 < vaccineEfficacy ((8 : ℕ) / 2.214) ((162 : ℕ) / 2.222) ∧
 parametrization by the vaccine efficacy. -/
 example : IsMaxOn
     (fun ψ : ℝ × ℝ => poissonLik ((1 - ψ.1) * ψ.2 * 2.214) 8 * poissonLik (ψ.2 * 2.222) 162)
-    (Iic 1 ×ˢ Ioi 0) (vaccineEfficacy ((8 : ℕ) / 2.214) ((162 : ℕ) / 2.222), (162 : ℕ) / 2.222) := by
+    (Iic 1 ×ˢ Ioi 0)
+    (vaccineEfficacy ((8 : ℕ) / 2.214) ((162 : ℕ) / 2.222), (162 : ℕ) / 2.222) := by
   rw [isMaxOn_likelihood_vaccineEfficacy_iff (by norm_num) (by norm_num) 8 (by norm_num)
     (vaccineEfficacy_estimate_le_one (by norm_num) (by norm_num) 8 162) (by norm_num)]
   exact ⟨rfl, rfl⟩
@@ -100,4 +102,4 @@ example : ¬ ∃ θ ∈ Ioi (0 : ℝ) ×ˢ Ioi (0 : ℝ),
   rw [exists_isMaxOn_likelihood_Ioi_iff (by norm_num) (by norm_num)]
   norm_num
 
-end Domains.Biology.Epidemiology.VaccineEfficacy.Tests
+end DomainsTest.Biology.Epidemiology.VaccineEfficacy
