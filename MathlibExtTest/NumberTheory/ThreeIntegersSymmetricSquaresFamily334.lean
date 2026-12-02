@@ -23,6 +23,4 @@ example : IsSumTwoNonzeroSquaresℤ 73728 := by
   convert (hasSquareElementarySymmetricFunctions_family334_and_entries_sum_two_nonzero_squares
     (-1) 1 (by decide) (by decide)).2.2.1 using 1; norm_num
 
-#print axioms hasSquareElementarySymmetricFunctions_family334_and_entries_sum_two_nonzero_squares
-
 end MathlibExt.NumberTheory.ThreeIntegersSymmetricSquaresWanted

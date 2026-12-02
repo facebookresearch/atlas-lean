@@ -16,7 +16,7 @@ public import MathlibExt.NumberTheory.GeneralizedPadovanPerrinModelPadovanPerrin
 
 Recurrence uniqueness identifies the last fundamental sequence with the shifted rho model,
 and the established fundamental-system shift supplies the remaining formulas.
-Source: Spreafico, Rachidi and Catarino, INTEGERS24 (2024), ArticleA49, Propositions4,5and9.
+Source: Spreafico, Rachidi and Catarino, INTEGERS 24 (2024), Article A49, Propositions 4, 5 and 9.
 -/
 
 @[expose] public section
@@ -25,7 +25,9 @@ namespace MetaMathlibExt
 
 variable {R : Type*}
 
-/-- The last fundamental solution equals the shifted rho sequence at every index. -/
+/-- Let $R$ be a commutative ring, $k_1,k_2\in R$, and $p,s$ natural numbers with $s\ge 1$.
+For every natural number $n$, the last fundamental solution of the Padovan–Perrin recurrence
+satisfies $v^{(s+p)}_n=\rho(n+1,s+p)$. -/
 theorem padovanPerrinFundamental_last_eq_rho_all [CommRing R] (k₁ k₂ : R) (p s : ℕ)
     (hs : 0 < s) (n : ℕ) :
     padovanPerrinFundamental k₁ k₂ p s (s + p) n =

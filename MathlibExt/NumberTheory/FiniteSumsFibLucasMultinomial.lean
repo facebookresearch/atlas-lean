@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 Finite Cauchy products of exponential generating series give the arbitrary-q versions of
 the Bernoulli–Fibonacci, Euler–Lucas and corrected Genocchi–Lucas formulas of Bensaci,
 Boumahdi and Khaldi, *Finite Sums Involving Fibonacci and Lucas Numbers*, JIS 27 (2024),
-Article 24.7.2, Theorems15,18and20.
+Article 24.7.2, Theorems 15, 18 and 20.
 -/
 
 @[expose] public section

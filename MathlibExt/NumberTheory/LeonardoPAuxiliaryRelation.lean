@@ -16,7 +16,7 @@ import Mathlib.Data.Nat.ModEq
 
 The periodic forcing terms in the already established recurrences show that B(n+1)-A(n)
 is precisely the indicator of multiples of p. Source: Kuhapatanakul and Ruankong,
-*On Generalized Leonardo p-Numbers*, JIS27 (2024), Article24.4.6, Proposition8.
+*On Generalized Leonardo p-Numbers*, JIS 27 (2024), Article 24.4.6, Proposition 8.
 -/
 
 @[expose] public section

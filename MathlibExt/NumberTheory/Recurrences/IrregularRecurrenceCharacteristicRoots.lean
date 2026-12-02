@@ -161,7 +161,6 @@ theorem isRegularMod_two_iff_of_two_dvd_discr
     {a b : ℤ} {w : ℕ → ℤ} (hw : ∀ n : ℕ, w (n + 2) = a * w (n + 1) + b * w n) (hb : ¬ (2 : ℤ) ∣ b)
         (hD : (2 : ℤ) ∣ a ^ 2 + 4 * b) :
     (2 : ℤ) ∣ a ∧ (IsRegularMod w 2 ↔ ¬ w 0 ≡ w 1 [ZMOD 2]) := by
-  have _ := hw
   have hb' : (b : ZMod 2) ≠ 0 := fun h =>
     hb ((ZMod.intCast_zmod_eq_zero_iff_dvd b 2).mp h)
   have hD' : (a : ZMod 2) ^ 2 + 4 * (b : ZMod 2) = 0 := by

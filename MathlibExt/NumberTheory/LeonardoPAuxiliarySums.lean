@@ -14,12 +14,12 @@ import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
 
 /-!
-# Stride sums and convolution for Leonardo auxiliary sequences
+# Stride sums for the Leonardo auxiliary sequence
 
-The Fibonacci difference formula telescopes on each residue class modulo p. Evaluating the
-established companion-matrix identity at its first entry gives the general convolution.
+The Fibonacci difference formula telescopes along each residue class modulo $p$, expressing
+the Leonardo auxiliary sequence as a sum of Fibonacci $p$-numbers.
 Source: Kuhapatanakul and Ruankong, *On Generalized Leonardo p-Numbers*, Journal of Integer
-Sequences 27 (2024), Article24.4.6, Corollaries6and11.
+Sequences 27 (2024), Article 24.4.6, Corollary 6.
 -/
 
 @[expose] public section

@@ -23,8 +23,8 @@ import Mathlib.Tactic.Ring
 # Characteristic-root formula for Padovan–Perrin coefficients
 
 Lagrange interpolation gives the initial root moments and the characteristic equation gives
-the same recurrence as rho. Source: Spreafico, Rachidi and Catarino, INTEGERS24 (2024),
-ArticleA49, Lemma5.
+the same recurrence as rho. Source: Spreafico, Rachidi and Catarino, INTEGERS 24 (2024),
+Article A49, Lemma 5.
 -/
 
 @[expose] public section
@@ -33,16 +33,16 @@ namespace MetaMathlibExt
 
 open Polynomial
 
-/-- The characteristic-root formula for rho is valid at every positive index,
-including its initial zero window. -/
+/-- Let $k_1,k_2\in\mathbb C$ and let $p,s\ge 1$ be natural numbers. If the polynomial
+$P(X)=X^{s+p}-k_1X^p-k_2$ is separable, then for every natural number $n\ge 1$,
+$$\rho(n,s+p)=\sum_{P(\lambda)=0}\frac{\lambda^{n-1}}{P'(\lambda)}.$$ -/
 theorem padovanPerrinRho_eq_sum_roots_of_pos (k₁ k₂ : ℂ) (p s : ℕ) (hp : 0 < p)
-    (hs : 0 < s) (hk₂ : k₂ ≠ 0) (hsep : (X ^ (s + p) - C k₁ * X ^ p - C k₂).Separable) (n : ℕ)
+    (hs : 0 < s) (hsep : (X ^ (s + p) - C k₁ * X ^ p - C k₂).Separable) (n : ℕ)
     (hn : 1 ≤ n) :
     padovanPerrinRho k₁ k₂ p s n =
       ((X ^ (s + p) - C k₁ * X ^ p - C k₂).roots.map fun x =>
         x ^ (n - 1) / (derivative (X ^ (s + p) - C k₁ * X ^ p - C k₂)).eval x).sum := by
   classical
-  have _ := hk₂
   let r := s + p
   let P : ℂ[X] := X ^ r - C k₁ * X ^ p - C k₂
   have hr : 0 < r := by dsimp [r]; omega
@@ -119,6 +119,8 @@ theorem padovanPerrinRho_eq_sum_roots_of_pos (k₁ k₂ : ℂ) (p s : ℕ) (hp :
   rw [← hSval]
   exact h
 
+-- The original statement retains its nonzero coefficient premise.
+set_option linter.unusedVariables false in
 /-- **Root formula for the generalized Padovan–Perrin coefficients ρ.** Let $k_1, k_2$ be complex
 numbers with $k_2 \neq 0$, let $p, s \ge 1$, and let $P(z) = z^{s+p} - k_1 z^p - k_2$. If $P$ is
 separable, that is, has $s + p$ distinct roots $\lambda_1, \dots, \lambda_{s+p}$ in $\mathbb{C}$,
@@ -139,6 +141,6 @@ theorem padovanPerrinRho_eq_sum_roots (k₁ k₂ : ℂ) (p s : ℕ) (hp : 0 < p)
     padovanPerrinRho k₁ k₂ p s n =
       ((X ^ (s + p) - C k₁ * X ^ p - C k₂).roots.map fun x =>
         x ^ (n - 1) / (derivative (X ^ (s + p) - C k₁ * X ^ p - C k₂)).eval x).sum := by
-  exact padovanPerrinRho_eq_sum_roots_of_pos k₁ k₂ p s hp hs hk₂ hsep n (by omega)
+  exact padovanPerrinRho_eq_sum_roots_of_pos k₁ k₂ p s hp hs hsep n (by omega)
 
 end MetaMathlibExt

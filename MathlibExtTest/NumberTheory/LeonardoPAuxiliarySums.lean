@@ -27,6 +27,4 @@ example : seqAZ 2 4 = 3 := by
   have h := seqAZ_eq_sum_fibonacciP 2 0 2 (by decide) (by decide)
   convert h using 1; decide +kernel
 
-#print axioms seqAZ_eq_sum_fibonacciP
-
 end MathlibExt.NumberTheory.LeonardoPWanted

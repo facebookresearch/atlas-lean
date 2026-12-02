@@ -29,5 +29,3 @@ example : pqRLucas 1 2 (1 : ZMod 6) 1 2 3 1 4 = 1 := by
   rw [pqRLucas_eq_mul_add (by decide) (by decide)]
   norm_num [pqRFibonacci, pqBinomial, Finset.sum_range_succ, Nat.choose]
   decide +kernel
-
-#print axioms pqRLucas_eq_mul_add

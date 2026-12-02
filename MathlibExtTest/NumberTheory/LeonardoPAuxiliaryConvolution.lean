@@ -28,6 +28,4 @@ example : seqAZ 2 2 = 1 := by
   apply h.trans
   decide +kernel
 
-#print axioms h_add_eq
-
 end MathlibExt.NumberTheory.LeonardoPWanted

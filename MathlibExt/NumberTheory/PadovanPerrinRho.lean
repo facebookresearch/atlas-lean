@@ -15,12 +15,12 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# Padovan–Perrin coefficients and fundamental sequences
+# The Padovan–Perrin coefficient sequence
 
-The finite binomial model and recurrence are moved unchanged from the wanted module. Recurrence
-uniqueness identifies the last fundamental sequence with the shifted coefficient sequence.
+The finite binomial sum defines the coefficients over a commutative semiring. They vanish
+below the order, equal one at the order, and satisfy the Padovan–Perrin recurrence.
 Source: Spreafico, Rachidi and Catarino, *On a Model of (k;p;s)-Generalized Padovan-Perrin and
-Fibonacci Fundamental System*, INTEGERS24 (2024), ArticleA49, equation12 and Propositions4,5,9.
+Fibonacci Fundamental System*, INTEGERS 24 (2024), Article A49, equation (12) and Proposition 4.
 -/
 
 @[expose] public section

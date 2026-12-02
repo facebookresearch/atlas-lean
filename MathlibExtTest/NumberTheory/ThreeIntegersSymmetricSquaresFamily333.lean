@@ -24,6 +24,4 @@ example : IsSquare (4 * 1 ^ 2 * 2 ^ 2 * (1 ^ 2 + 2 ^ 2) ^ 2 *
       79 * 1 ^ 4 * 2 ^ 8 - 26 * 1 ^ 2 * 2 ^ 10 + 2 ^ 12) ^ 2 : ℤ) :=
   (hasSquareElementarySymmetricFunctions_family333_and_entries_square 1 2).2.2.2
 
-#print axioms hasSquareElementarySymmetricFunctions_family333_and_entries_square
-
 end MathlibExt.NumberTheory.ThreeIntegersSymmetricSquaresWanted

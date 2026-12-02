@@ -24,6 +24,4 @@ example : seqAZ 2 4 = seqBZ 2 5 - 1 := by
 example : seqAZ 3 4 = seqBZ 3 5 := by
   simpa using seqAZ_eq_seqBZ 3 4 (by decide)
 
-#print axioms seqAZ_eq_seqBZ
-
 end MathlibExt.NumberTheory.LeonardoPWanted

@@ -45,7 +45,3 @@ example : IsRegularMod (fun n : ℕ => (n : ℤ)) 3 := by
   by_contra hi
   have hbad := h.2.1.mp hi
   norm_num at hbad
-
-#print axioms isRegularMod_two_iff_of_two_dvd_discr
-#print axioms not_isRegularMod_iff_of_legendreSym_eq_one
-#print axioms not_isRegularMod_iff_of_dvd_discr

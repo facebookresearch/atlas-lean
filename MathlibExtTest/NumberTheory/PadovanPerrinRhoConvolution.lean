@@ -25,5 +25,3 @@ example : padovanPerrinFundamental (2 : ZMod 6) 3 1 2 3 6 = 4 := by
 example (v : ℕ → ℤ) (hv : (padovanPerrinRecurrence 0 0 1 2).IsSolution v) : v 3 = 0 := by
   have h := padovanPerrin_eq_sum_rho (0 : ℤ) 0 1 2 (by decide) (by decide) v hv 3 (by decide)
   simpa using h
-
-#print axioms padovanPerrin_eq_sum_rho

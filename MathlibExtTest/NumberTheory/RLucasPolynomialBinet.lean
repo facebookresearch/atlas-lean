@@ -40,5 +40,3 @@ example (s : ℕ) : rLucasPolynomial 1 s (2 : ℚ) 0 3 = 8 := by
   rw [Fin.sum_univ_two]
   norm_num
   ring
-
-#print axioms rLucasPolynomial_eq_sum_roots

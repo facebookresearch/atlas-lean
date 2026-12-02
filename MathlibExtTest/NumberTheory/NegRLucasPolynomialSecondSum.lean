@@ -28,5 +28,3 @@ example (x : ℚ) (y : ℚˣ) : negRLucas 2 x y 2 = 2 * (↑y⁻¹ : ℚ) := by
 example : negRLucas 2 (2 : ℚ) 1 6 = 14 := by
   rw [negRLucas_eq_sum' (by decide) (by decide)]
   norm_num [Finset.range_add_one, Finset.filter_insert, Finset.filter_singleton, Nat.choose]
-
-#print axioms negRLucas_eq_sum'

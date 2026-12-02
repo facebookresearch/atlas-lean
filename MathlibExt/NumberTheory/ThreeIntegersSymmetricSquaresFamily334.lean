@@ -19,7 +19,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Choudhry's sums-of-two-squares family (3.34)
 
-Polynomial witnesses prove the square symmetric functions. Infinite descent at the prime3
+Polynomial witnesses prove the square symmetric functions. Infinite descent at the prime 3
 establishes that the three representation factors never vanish for nonzero integer parameters.
 Source: Ajai Choudhry, *Three Integers Whose Sum, Product, and the Sum of the Products of the
 Integers, Taken Two at a Time, Are Perfect Squares*, INTEGERS 26 (2026), Article A35,

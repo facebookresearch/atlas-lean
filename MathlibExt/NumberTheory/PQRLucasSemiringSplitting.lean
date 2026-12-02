@@ -22,7 +22,7 @@ The established field splitting formula and Fibonacci recurrence imply the polyn
 for four independent indeterminates. Injecting natural-coefficient multivariate polynomials into
 the fraction field of rational-coefficient polynomials and then evaluating proves it over every
 commutative semiring, including zero parameters and rings with zero divisors.
-Source: Abbad and Belbachir, INTEGERS25 (2025), ArticleA38, Theorem3(3).
+Source: Abbad and Belbachir, INTEGERS 25 (2025), Article A38, Theorem 3(3).
 -/
 
 @[expose] public section

@@ -17,7 +17,7 @@ public import MathlibExt.NumberTheory.GeneralizedPadovanPerrinModel
 
 Substituting the root moments into the finite rho expansion gives the original analytic formula.
 The proven root formula on the initial zero window is needed because n-m can be below s+p.
-Source: Spreafico, Rachidi and Catarino, INTEGERS24 (2024), ArticleA49, Proposition6.
+Source: Spreafico, Rachidi and Catarino, INTEGERS 24 (2024), Article A49, Proposition 6.
 -/
 
 @[expose] public section
@@ -51,14 +51,12 @@ theorem padovanPerrin_eq_sum_roots (k₁ k₂ p s : ℕ) (hk₁ : 0 < k₁) (hp 
           x ^ (n - 1 - m) /
             (derivative (X ^ (s + p) - C (k₁ : ℂ) * X ^ p - C (k₂ : ℂ))).eval x).sum := by
   have hsep := padovanPerrin_charPoly_separable k₁ k₂ p s hk₁ hp hps hk
-  have hk₂ : (k₂ : ℂ) ≠ 0 := by
-    exact_mod_cast (show k₂ ≠ 0 by omega)
   rw [padovanPerrin_eq_sum_rho (k₁ : ℂ) (k₂ : ℂ) p s (by omega) (by omega) v hv n hn]
   apply Finset.sum_congr rfl
   intro m hm
   have hm' : m < s + p := Finset.mem_range.mp hm
   rw [padovanPerrinRho_eq_sum_roots_of_pos (k₁ : ℂ) (k₂ : ℂ) p s (by omega) (by omega)
-    hk₂ hsep (n - m) (by omega)]
+    hsep (n - m) (by omega)]
   rw [show n - m - 1 = n - 1 - m by omega]
   ring
 

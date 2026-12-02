@@ -20,7 +20,7 @@ The Lucas sequence is a difference of two consecutive Fibonacci-type sequences. 
 interpolation supplies the zeroth root moment, completing the existing positive-index Binet
 formula even when the characteristic polynomial has a simple zero root.
 Source: Abbad and Belbachir, *The r-Fibonacci Polynomial and Its Companion Sequences Linked
-with Some Classical Sequences*, INTEGERS25 (2025), ArticleA38, Theorem1.
+with Some Classical Sequences*, INTEGERS 25 (2025), Article A38, Theorem 1.
 -/
 
 @[expose] public section
@@ -41,7 +41,9 @@ private theorem rFibonacciPolynomial_power_le {K : Type*} [Field K] {r : ℕ}
     rw [rFibonacciPolynomial_succ_of_le x y le_rfl, Nat.sub_self,
       rFibonacciPolynomial_zero, mul_zero, add_zero, hu, ← pow_succ', Nat.sub_add_cancel hr]
 
-/-- Express the Lucas companion through two Fibonacci terms over any field. -/
+/-- Let $x,y$ belong to a field and let $r,s$ be natural numbers with $r\ge 1$.
+Writing $U_n$ for the $r$-Fibonacci polynomial at $(x,y)$ and $V_n$ for its Lucas companion
+with parameter $s$, every natural number $n$ satisfies $V_n=(s+1)U_{n+1}-s x U_n$. -/
 theorem rLucasPolynomial_eq_fibonacci_difference {K : Type*} [Field K] {r : ℕ}
     (hr : 1 ≤ r) (s : ℕ) (x y : K) (n : ℕ) :
     rLucasPolynomial r s x y n =
