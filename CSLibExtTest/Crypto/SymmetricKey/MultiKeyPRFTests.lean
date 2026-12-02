@@ -21,6 +21,10 @@ import Mathlib.Tactic.NormNum
   probability `1/2`. The reduction with its oracle at position `0` queries its oracle for the first
   oracle and answers for the second with its own key; the one at position `1` answers the first
   oracle from its tape and queries its oracle for the second.
+* **The lazy table.** A query below the planted position that repeats an earlier one is answered
+  from the table and still counts, so the next fresh query gets a later tape entry; a fresh query
+  with no tape entry left stops the reduction with output `0`; and the reduction at a position
+  `i ≥ Q` answers every query from its tape and asks its own oracle nothing.
 * **The hybrid bound is attained.** The multi-key advantage is `3/4`, and the PRF advantages of
   the two reductions are `1/2` and `1/4`, so the sum bound holds with equality.
 * **The factor `Q` is needed.** The reduction with a uniform position below `2` has PRF advantage
@@ -121,6 +125,42 @@ example (ks : Fin 2 → Bool) (tape : Fin 4 → Bool) (g : Bool → Bool) :
       decide (tape 0 ≠ tape 1 ∧ g false ≠ g true) :=
   rfl
 
+/-! ## The lazy table -/
+
+-- Ask the first oracle at `false`, again at `false`, then at `true`, and output `f` of the three
+-- answers.
+private def repeatQuery (f : Bool → Bool → Bool → Bool) :
+    Unit → OracleComp (Fin 2 × Bool) Bool Bool := fun _ =>
+  .liftBind (0, false) fun a => .liftBind (0, false) fun b => .liftBind (0, true) fun c =>
+    .pure (f a b c)
+
+/-- **A repeated query is answered from the table and counts.** With its oracle at position `1`,
+the reduction answers the three queries to the first oracle with the tape entries `0`, `0` and `2`:
+the repeated query gets the recorded answer, and the next fresh query, the third query below
+position `1`, gets the tape entry `2`. -/
+example (f : Bool → Bool → Bool → Bool) (ks : Fin 2 → Bool) (tape : Fin 3 → Bool)
+    (g : Bool → Bool) :
+    (multiKeyReduction xorF 3 (repeatQuery f) 1 (ks, (), tape)).run g =
+      f (tape 0) (tape 0) (tape 2) :=
+  rfl
+
+/-- **The tape runs out.** With a tape of two entries, the third query, which the table does not
+answer, finds no tape entry `2`, and the reduction stops with output `0`. -/
+example (f : Bool → Bool → Bool → Bool) (ks : Fin 2 → Bool) (tape : Fin 2 → Bool)
+    (g : Bool → Bool) :
+    (multiKeyReduction xorF 2 (repeatQuery f) 1 (ks, (), tape)).run g = false :=
+  rfl
+
+/-- **A position `i ≥ Q` plants the oracle nowhere.** At position `2 = Q`, the reduction answers
+the four queries of `bothBijective` from its tape and asks its own oracle nothing. -/
+example (ks : Fin 2 → Bool) (tape : Fin 4 → Bool) (g : Bool → Bool) :
+    (multiKeyReduction xorF 4 bothBijective 2 (ks, (), tape)).run g =
+        decide (tape 0 ≠ tape 1 ∧ tape 2 ≠ tape 3) ∧
+      (multiKeyReduction xorF 4 bothBijective 2 (ks, (), tape)).queries g = [] :=
+  ⟨rfl, rfl⟩
+
+/-! ## The bounds -/
+
 private theorem prfAdvantage_reduction_zero :
     prfAdvantage xorF (multiKeyReduction xorF 4 bothBijective 0) = 1 / 2 := by
   rw [prfAdvantage_multiKeyReduction xorF bothBijective_queryBounded, advantage,
@@ -167,10 +207,10 @@ private theorem prfAdvantage_evalF {T : Type} [Fintype T] [Nonempty T] (n : ℕ)
   have h : prfReal (evalF n) B = prfRand B := rfl
   rw [prfAdvantage, h, sub_self, abs_zero]
 
-/-- **The hypotheses can hold.** For every number of keys `Q n` and every query budget `t n`, the
-family `evalF` is a secure PRF against all distinguishers with the reductions' coins, so the
-theorem makes its `Q n` keys jointly pseudorandom against the distinguishers making at most `t n`
-queries. -/
+/-- **The hypotheses can hold.** For every number of keys `Q.eval n` and every query budget `t n`,
+the family `evalF` is a secure PRF against all distinguishers with the reductions' coins, so the
+theorem makes its `Q.eval n` keys jointly pseudorandom against the distinguishers making at most
+`t n` queries. -/
 example (Q : Polynomial ℕ) (t : ℕ → ℕ) :
     PRFSecure (fun n => multiKey (evalF n) (Q.eval n))
       (fun D : (n : ℕ) → Unit → OracleComp (Fin (Q.eval n) × Bool) Bool Bool =>
