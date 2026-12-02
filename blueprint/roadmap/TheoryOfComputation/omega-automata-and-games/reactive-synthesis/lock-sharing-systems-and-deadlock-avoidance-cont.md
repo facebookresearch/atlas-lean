@@ -27,14 +27,6 @@ strategy; an instance is a system with finitely many processes, each with finite
 The dining philosophers form such a system: forks are locks, becoming hungry is uncontrollable, and the order in which a
 philosopher takes the two forks is controllable.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - H. Gimbert, C. Mascle, A. Muscholl and I. Walukiewicz, "Distributed controller synthesis for deadlock avoidance", *Logical Methods in Computer Science* 21(3), paper 24, 2025, doi:10.46298/lmcs-21(3:24)2025; the Preliminaries section of the version arXiv:2204.12409v6 (processes, local configurations and runs, lock-sharing systems, local and control strategies, the dining philosophers example, and the definition of the deadlock avoidance control problem).
