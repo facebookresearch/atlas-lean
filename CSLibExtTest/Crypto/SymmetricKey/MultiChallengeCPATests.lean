@@ -182,7 +182,7 @@ private noncomputable def constScheme (n : ℕ) : SymmEncScheme (BitVec n) Unit 
 private theorem polyQueryCPASecure_constScheme (R : ℕ → Type*) [∀ n, Nonempty (R n)] :
     PolyQueryCPASecure constScheme R := fun A _ =>
   negligibleAdv_zero.mono fun n => le_of_eq (by
-    show cpaAdvantage (constScheme n) (A n) = 0
+    change cpaAdvantage (constScheme n) (A n) = 0
     rw [cpaAdvantage_eq,
       show cpaExp (constScheme n) (A n) true = cpaExp (constScheme n) (A n) false from rfl,
       advantage_self, zero_div])

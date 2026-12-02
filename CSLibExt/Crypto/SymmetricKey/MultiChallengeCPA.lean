@@ -50,19 +50,21 @@ adversary outputs `1` when the bit is `b`. The distinguishing advantage `|Pr[W�
 twice the guessing advantage (`guessAdvantage_bitGame`), so the factor between the distinguishing
 multi-challenge advantage and `cpaAdvantage` is `2 Q`. Messages are elements of a type, so the
 requirement that the two messages of a query have the same length is met when all messages have
-the same length. The concrete bound takes `Q ≥ 1`, as the reduction draws an index
-below `Q`; an adversary making no queries has advantage `0`, as its two experiments coincide
+the same length. The concrete bound takes `Q ≥ 1`, as the reduction draws an index below `Q`; an
+adversary making no queries has advantage `0`, as its two experiments coincide
 (`LRCPAAdversary.lrCpaExp_false_eq_true_of_queryBounded_zero`).
 
-The framework has no cost model. The running time of `B.toCPA t`, that of `B` plus drawing an
-index below `t`, is recorded by its explicit construction, not by a hypothesis.
+The reduction preserves the query bound (`LRCPAAdversary.toCPA_queryBounded`); the framework does
+not model its running time. A polynomial number of queries is not polynomial running time: the
+asymptotic statement takes the admissibility of the reductions as a hypothesis, which by itself
+says nothing about running time.
 
 ## References
 
 * M. Bellare, A. Desai, E. Jokipii and P. Rogaway, *A concrete security treatment of symmetric
   encryption*, Proceedings of the 38th Annual IEEE Symposium on Foundations of Computer Science
-  (FOCS), 1997; full version, Section 2 (Definitions 1 and 3) and Section 3 (Theorem 4 and its
-  proof).
+  (FOCS), 1997; full version, September 2000, Section 2 (Definitions 1 and 3) and Section 3
+  (Theorem 4 and its proof).
 * D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6, 2023,
   Section 5.2 (Theorem 5.1 and its proof), Section 5.3 (Attack Game 5.2) and Exercise 5.3.
 -/
@@ -94,22 +96,6 @@ theorem lrCpaExp_false_eq_true_of_queryBounded_zero (S : SymmEncScheme M K C)
 
 end LRCPAAdversary
 
--- A polynomial with natural coefficients is eventually below a power of its argument.
-private theorem exists_eval_le_pow (p : Polynomial ℕ) :
-    ∃ N d : ℕ, ∀ n, N ≤ n → ((p.eval n : ℕ) : ℝ) ≤ (n : ℝ) ^ d := by
-  refine ⟨max 1 (p.eval 1), p.natDegree + 1, fun n hn => ?_⟩
-  have hn1 : 1 ≤ n := le_of_max_le_left hn
-  have hnp : p.eval 1 ≤ n := le_of_max_le_right hn
-  have key : p.eval n ≤ p.eval 1 * n ^ p.natDegree := by
-    rw [Polynomial.eval_eq_sum_range, Polynomial.eval_eq_sum_range (x := 1), Finset.sum_mul]
-    refine Finset.sum_le_sum fun i hi => ?_
-    rw [one_pow, mul_one]
-    exact Nat.mul_le_mul_left _
-      (Nat.pow_le_pow_right hn1 (Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)))
-  have h : p.eval n ≤ n ^ (p.natDegree + 1) :=
-    key.trans (by rw [pow_succ']; exact Nat.mul_le_mul_right _ hnp)
-  exact_mod_cast h
-
 -- The asymptotic statement, for admissible classes of adversaries given as parameters.
 theorem asymptoticallySecure_lrCpaExp {M K C R : ℕ → Type*} [∀ n, Inhabited (M n)]
     (S : (n : ℕ) → SymmEncScheme (M n) (K n) (C n))
@@ -121,10 +107,17 @@ theorem asymptoticallySecure_lrCpaExp {M K C R : ℕ → Type*} [∀ n, Inhabite
     AsymptoticallySecure (fun n B => guessAdvantage (bitGame (lrCpaExp (S n) B))) AdmLR := by
   intro B hB
   obtain ⟨p, hp, hadm⟩ := hred B hB
-  obtain ⟨N, d, hN⟩ := exists_eval_le_pow (p + 1)
-  refine ((hsec _ hadm).mul_of_poly_bound (g := fun n => ((p.eval n + 1 : ℕ) : ℝ)) (d := d)
-    ⟨N, fun n hn => ⟨by positivity, by simpa using hN n hn⟩⟩).mono fun n => ?_
-  exact (LRCPAAdversary.guessAdvantage_bitGame_lrCpaExp_eq (S n) (hp n) (Nat.le_succ _)).le
+  -- The guessing advantage of the reductions is negligible and nonnegative, so it decays faster
+  -- than every polynomial, also once multiplied by the number `p n + 1` of hybrids.
+  have hdecay := ((hsec _ hadm).superpolynomialDecay
+    (Filter.Eventually.of_forall fun _ => abs_nonneg _)).polynomial_mul
+      ((p + 1).map (Nat.castRingHom ℝ))
+  refine (NegligibleAdv.of_superpolynomialDecay hdecay).mono fun n => ?_
+  have h := LRCPAAdversary.guessAdvantage_bitGame_lrCpaExp_eq (S n) (hp n)
+    (t := p.eval n + 1) (Nat.le_succ _)
+  simp only [Polynomial.eval_natCast_map, Polynomial.eval_add, Polynomial.eval_one, Nat.cast_id,
+    Nat.coe_castRingHom, Nat.cast_add, Nat.cast_one] at h ⊢
+  exact h.le
 
 -- The instance for adversaries making polynomially many queries.
 theorem asymptoticallySecure_lrCpaExp_of_polyQueryCPASecure {M K C R : ℕ → Type*}
@@ -168,9 +161,11 @@ twice the guessing advantage (`guessAdvantage_bitGame`); Bellare et al. measure 
 `Pr[W₁] - Pr[W₀]`, and their bound has the same factor `Q`.
 
 Source: M. Bellare, A. Desai, E. Jokipii and P. Rogaway, *A concrete security treatment of
-symmetric encryption*, FOCS 1997, full version, Definitions 1 and 3 and Theorem 4; D. Boneh and
-V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6, 2023, Section 5.2 (the proof of
-Theorem 5.1), Section 5.3 (Attack Game 5.2) and Exercise 5.3. -/
+symmetric encryption*, FOCS 1997, full version (September 2000), Definitions 1 and 3 and
+Theorem 4.
+
+Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6, 2023,
+Section 5.2 (the proof of Theorem 5.1), Section 5.3 (Attack Game 5.2) and Exercise 5.3. -/
 theorem multi_challenge_cpa_of_single_challenge :
     (∀ {M : Type u₁} {K : Type u₂} {C : Type u₃} {R : Type u₄} [Inhabited M]
       (S : SymmEncScheme M K C) (B : LRCPAAdversary M C R) (Q : ℕ) [NeZero Q],
