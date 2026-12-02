@@ -35,9 +35,9 @@ inductive Gate where
   | top
   /-- The disjunction of a row of signed input variables. -/
   | literalRow (literals : CNFClause)
-  /-- Disjunction of two earlier gates. -/
+  /-- Disjunction of the gates at the given indices. -/
   | disj (left right : Nat)
-  /-- Conjunction of two earlier gates. -/
+  /-- Conjunction of the gates at the given indices. -/
   | conj (left right : Nat)
   deriving DecidableEq, Repr
 
@@ -57,8 +57,7 @@ end Gate
 
 namespace Circuit
 
-/-- Evaluate one indexed gate. Missing gates and non-backward binary references evaluate to false.
-In a circuit of a checked proof, each reference of a binary gate is to an earlier gate. -/
+/-- Evaluate one indexed gate. A missing gate or a non-backward binary reference gives false. -/
 def evalAt (c : Circuit) (a : Nat → Bool) (i : Nat) : Bool :=
   match c[i]? with
   | none => false
@@ -85,8 +84,9 @@ def inputVars (c : Circuit) : Finset Nat :=
 
 end Circuit
 
-/-- The left membership, common-variable and left-only tests determine the label of a proof step.
-Separating these tables from the gate construction makes the cost of classification explicit. -/
+/-- Project left input clauses to their common literals and label other input clauses true.
+For a resolution step, make a disjunction of its parents on a left-only pivot and a conjunction
+of its parents otherwise. -/
 def gateOf (isLeft : CNFClause → Bool) (common leftOnly : Nat → Bool) : ResolutionStep → Gate
   | .leaf c => if isLeft c then .literalRow (c.filter (fun l => common l.1)) else .top
   | .resolve x j k _ => if leftOnly x then .disj j k else .conj j k
@@ -113,22 +113,28 @@ def extract (A B : CNF) (p : ResolutionProof) : Circuit :=
     (extract A B p).size = p.size := by
   simp [extract]
 
+/-- Number of literal occurrences in a leaf step. A resolution step contributes zero, since its
+stored resolvent is not copied into the circuit. -/
+def leafLiteralCount : ResolutionStep → Nat
+  | .leaf c => c.length
+  | .resolve _ _ _ _ => 0
+
 private theorem gateOf_size_le (isLeft : CNFClause → Bool) (common leftOnly : Nat → Bool)
-    (s : ResolutionStep) : (gateOf isLeft common leftOnly s).size ≤ 1 + s.clause.length := by
+    (s : ResolutionStep) : (gateOf isLeft common leftOnly s).size ≤ 1 + leafLiteralCount s := by
   cases s with
   | leaf c =>
-    simp only [gateOf, ResolutionStep.clause]
+    simp only [gateOf, leafLiteralCount]
     split <;> simp [Gate.size, List.length_filter_le]
   | resolve x j k c =>
-    simp only [gateOf, ResolutionStep.clause]
+    simp only [gateOf, leafLiteralCount]
     split <;> simp [Gate.size]
 
-/-- With occurrences counted in the original clause rows, the circuit stores at most one gate
-slot per proof step plus at most one input occurrence for each original literal occurrence. -/
+/-- The circuit stores at most one gate slot per proof step plus the total length of all leaf
+clause lists. Stored resolvent lengths do not affect this bound. -/
 theorem storageSize_extractWith (isLeft : CNFClause → Bool) (common leftOnly : Nat → Bool)
     (p : ResolutionProof) :
     (extractWith isLeft common leftOnly p).storageSize ≤
-      p.size + (p.toList.map (fun s => s.clause.length)).sum := by
+      p.size + (p.toList.map leafLiteralCount).sum := by
   simp only [extractWith, Circuit.storageSize, Array.toList_map, List.map_map,
     ← Array.length_toList]
   generalize p.toList = steps
@@ -139,44 +145,11 @@ theorem storageSize_extractWith (isLeft : CNFClause → Bool) (common leftOnly :
     simp only [List.map_cons, List.sum_cons, List.length_cons, Function.comp_apply] at *
     omega
 
-/-- The circuit for `A` and `B` has at most `N + L` gate slots and literal occurrences, where
-`N` is the number of proof steps and `L` the sum of the stored clause lengths. -/
+/-- The circuit for `A` and `B` stores at most one gate slot per proof step plus the total
+length of the leaf clause lists, independently of duplicate occurrences in resolvents. -/
 theorem storageSize_extract (A B : CNF) (p : ResolutionProof) :
-    (extract A B p).storageSize ≤ p.size + (p.toList.map (fun s => s.clause.length)).sum :=
+    (extract A B p).storageSize ≤ p.size + (p.toList.map leafLiteralCount).sum :=
   storageSize_extractWith _ _ _ _
-
-/-- Label-construction cost in the unit-cost lookup model: one visit to each step (including its
-left-membership or pivot test), plus one visit to each literal in a left input clause (including its
-common-variable test). This counts the traversal, not the cost of building or querying the lookup
-structures. In particular, the convenience wrapper `extract` uses list membership and need not
-have constant-time lookups. -/
-def extractionVisits (isLeft : CNFClause → Bool) (p : ResolutionProof) : Nat :=
-  (p.toList.map fun s => match s with
-    | .leaf c => if isLeft c then 1 + c.length else 1
-    | .resolve _ _ _ _ => 1).sum
-
-/-- In the lookup model, label construction visits at most `N + L` steps and literals. This
-counts shared construction, not evaluation or unfolding the circuit as a formula tree. -/
-theorem extractionVisits_le (isLeft : CNFClause → Bool) (p : ResolutionProof) :
-    extractionVisits isLeft p ≤ p.size + (p.toList.map (fun s => s.clause.length)).sum := by
-  simp only [extractionVisits, ← Array.length_toList]
-  generalize p.toList = steps
-  induction steps with
-  | nil => simp
-  | cons s ss ih =>
-    simp only [ResolutionStep.clause] at ih
-    cases s with
-    | leaf c =>
-      by_cases h : isLeft c = true
-      · simp only [List.map_cons, List.sum_cons, List.length_cons, ResolutionStep.clause,
-          ite_eq_left h]
-        omega
-      · simp only [List.map_cons, List.sum_cons, List.length_cons, ResolutionStep.clause,
-          ite_eq_right h]
-        omega
-    | resolve x j k c =>
-      simp only [List.map_cons, List.sum_cons, List.length_cons, ResolutionStep.clause]
-      omega
 
 private def LeftOnly (A B : CNF) (x : Nat) : Prop := x ∈ A.vars ∧ x ∉ B.vars
 
@@ -361,5 +334,16 @@ theorem extract_correct {A B : CNF} {p : ResolutionProof} (h : p.check (A ++ B) 
   simp only [hlast, PartSat, List.not_mem_nil, false_and, exists_const, or_false] at inv
   simpa only [Circuit.eval, size_extract] using
     And.intro (fun a => (inv a).1) (fun a => (inv a).2)
+
+/-- A checked refutation extracts an interpolant: every model of `A` sets it to true, every
+model of `B` sets it to false, and all its variables are common to `A` and `B`. Its storage is
+bounded by the number of proof steps plus the literal occurrences of the leaf clauses. -/
+theorem extract_spec {A B : CNF} {p : ResolutionProof} (h : p.check (A ++ B) [] = true) :
+    (∀ a, A.Satisfies a → (extract A B p).eval a = true) ∧
+    (∀ a, B.Satisfies a → (extract A B p).eval a = false) ∧
+    (extract A B p).inputVars ⊆ A.vars ∩ B.vars ∧
+    (extract A B p).storageSize ≤ p.size + (p.toList.map leafLiteralCount).sum :=
+  ⟨(extract_correct h).1, (extract_correct h).2, inputVars_extract_subset A B p,
+    storageSize_extract A B p⟩
 
 end Cslib.Logic.LegacyPL.CNF.ResolutionInterpolation

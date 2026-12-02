@@ -64,8 +64,8 @@ example : extract sharingLeft sharingRight sharingProof = #[
     .literalRow [(0, true), (1, true)], .top, .top, .conj 0 1, .conj 0 2, .top,
     .conj 4 5, .conj 3 6] := by decide +kernel
 example : (extract sharingLeft sharingRight sharingProof).storageSize = 10 := by decide +kernel
-example : extractionVisits (fun c => decide (c ∈ sharingLeft)) sharingProof = 10 := by
-  decide +kernel
+-- This counts the leaf lists, not the larger sum obtained by including resolvent lists.
+example : (sharingProof.toList.map leafLiteralCount).sum = 6 := by decide +kernel
 
 -- An empty clause from A and an empty clause from B give opposite constant interpolants.
 example : (extract [[]] [] #[.leaf []]).eval (fun _ => true) = false := by decide +kernel
