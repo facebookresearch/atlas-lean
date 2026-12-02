@@ -20,7 +20,9 @@ If `G` and `E` are independent among the non-cases, `SOR = a g / (c e)` exactly 
 Weinberg and Taylor 1994). If `G` and `E` are independent in the population,
 `SRR = a g / (c e)` exactly (Yang et al. 1999; Schmidt and Schaid 1999). With population
 independence and a rare disease, `SOR` and `SRR` agree in the limit, so the case-only odds ratio
-approximates both. Without independence the case-only odds ratio can differ from `1` when there
+approximates both; this limit is proved in
+`Domains.Biology.StatisticalGenetics.CaseOnlyInteractionTendstoOddsRatioInteractionRare`.
+Without independence the case-only odds ratio can differ from `1` when there
 is no interaction on either scale.
 
 Sources: W. W. Piegorsch, C. R. Weinberg and J. A. Taylor, "Non-hierarchical logistic models
@@ -35,6 +37,7 @@ public import Batteries.Util.ProofWanted
 public import Domains.Biology.StatisticalGenetics.AssociationTests.CaseOnlyInteraction
 public import Mathlib.Order.Filter.Basic
 public import Mathlib.Topology.Instances.Real.Lemmas
+public import Domains.Biology.StatisticalGenetics.CaseOnlyInteractionTendstoOddsRatioInteractionRare
 
 @[expose] public section
 
@@ -52,24 +55,5 @@ public theorem_wanted riskRatioInteraction_eq_caseOnly {a b c d e f g h : ℝ} (
     (hb : 0 < b) (hc : 0 < c) (hd : 0 < d) (he : 0 < e) (hf : 0 < f) (hg : 0 < g) (hh : 0 < h)
     (hind : (g + h) * (a + b) = (c + d) * (e + f)) :
     riskRatioInteraction a b c d e f g h = caseOnlyOddsRatio a c e g
-
-/-- **Rare-disease limit** (VanderWeele et al. 2010). Let `G` and `E` be independent in the
-population with `P(G = 1) = π_G ∈ (0, 1)` and `P(E = 1) = π_E ∈ (0, 1)`, and let the disease risk
-in cell `(G, E) = (i, j)` be `ε ρ_{ij}` with `ρ_{00} = 1` and positive relative risks
-`ρ_{10}, ρ_{01}, ρ_{11}`. Write the cell masses as risk times population frequency for cases and
-`(1 - risk)` times frequency for non-cases. Then the odds-ratio interaction tends to
-`ρ_{11} / (ρ_{10} ρ_{01})`, the risk-ratio interaction, as `ε → 0⁺`.
-
-Source: VanderWeele et al. (2010), Background and Appendix A (the rare-disease approximation),
-derived as a limit. -/
-public theorem_wanted tendsto_oddsRatioInteraction_rare {πG πE ρ10 ρ01 ρ11 : ℝ}
-    (hG0 : 0 < πG) (hG1 : πG < 1) (hE0 : 0 < πE) (hE1 : πE < 1) (h10 : 0 < ρ10) (h01 : 0 < ρ01)
-    (h11 : 0 < ρ11) :
-    Tendsto (fun ε : ℝ => oddsRatioInteraction
-        (ε * ((1 - πG) * (1 - πE))) ((1 - ε) * ((1 - πG) * (1 - πE)))
-        (ε * ρ10 * (πG * (1 - πE))) ((1 - ε * ρ10) * (πG * (1 - πE)))
-        (ε * ρ01 * ((1 - πG) * πE)) ((1 - ε * ρ01) * ((1 - πG) * πE))
-        (ε * ρ11 * (πG * πE)) ((1 - ε * ρ11) * (πG * πE)))
-      (𝓝[>] 0) (𝓝 (ρ11 / (ρ10 * ρ01)))
 
 end WantedExt.Biology.StatisticalGenetics.CaseOnlyInteractionWanted
