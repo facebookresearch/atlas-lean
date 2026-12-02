@@ -15,7 +15,7 @@ public import Mathlib.Data.Finset.Max
 public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.Order.Interval.Set.Basic
 import CSLibExt.Algorithms.Lean.DynamicProgramming.OptimalBST.Correctness
-import all CSLibExt.Algorithms.Lean.DynamicProgramming.OptimalBST.Basic
+import CSLibExt.Algorithms.Lean.DynamicProgramming.OptimalBST.SearchCostRecursion
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.BigOperators.Intervals
 
@@ -49,7 +49,8 @@ table of the optimal binary search tree procedure
 (`Cslib.Algorithms.Lean.OptimalBST.optimalBST_table_spec`) holds `c(a, b) + ∑_{a ≤ g ≤ b} q g`,
 whose value at `(0, n)` is the least expected search cost
 (`Cslib.Algorithms.Lean.OptimalBST.optimalBST_minimal`); that cost charges `depth + 1` for each
-empty subtree, so it exceeds Knuth's weighted search cost by the total gap weight.
+empty subtree, so it equals Knuth's weighted search cost plus the total gap weight
+(`Cslib.Algorithms.Lean.OptimalBST.expectedSearchCost_eq_of_recursion`).
 -/
 
 set_option autoImplicit false
@@ -366,62 +367,36 @@ private theorem table_eq_intervalCost [LinearOrder R] [IsOrderedAddMonoid R] (n 
               add_le_add (add_le_add le_rfl hinf) le_rfl
           _ = _ := by ac_rfl
 
-/-- The key part of the expected search cost of the optimal binary search tree module, on the
-key weights `p 1, …, p n`, is `keySearchCost p`. -/
-private theorem keyCost_keyWeights (n : ℕ) (p : ℕ → R) (tree : BinaryTree (Fin n))
-    (depth : ℕ) : OptimalBST.keyCost (keyWeights n p) depth tree = keySearchCost p depth tree := by
-  induction tree generalizing depth with
-  | nil => rfl
-  | node key left right ihLeft ihRight =>
-    simp only [OptimalBST.keyCost, keySearchCost, ihLeft, ihRight]
-    simp [keyWeights]
-
-/-- `gapSearchCost q depth first tree` charges the `i`-th entry of the list of depths of the
-empty subtrees of `tree` (from the left) times `q (first + i)`. -/
-private theorem gapSearchCost_eq_sum {n : ℕ} (q : ℕ → R) (tree : BinaryTree (Fin n)) :
-    ∀ depth first, gapSearchCost q depth first tree =
-      ∑ i ∈ Finset.range (OptimalBST.dummyDepths tree depth).length,
-        (OptimalBST.dummyDepths tree depth).getD i 0 • q (first + i) := by
-  induction tree with
-  | nil => intro depth first; simp [gapSearchCost, OptimalBST.dummyDepths]
-  | node key left right ihLeft ihRight =>
-    intro depth first
-    simp only [gapSearchCost, OptimalBST.dummyDepths, List.length_append, Finset.sum_range_add,
-      ihLeft, ihRight, OptimalBST.dummyDepths_length]
-    congr 1
-    · refine Finset.sum_congr rfl fun i hi => ?_
-      rw [Finset.mem_range] at hi
-      simp only [List.getD_eq_getElem?_getD]
-      rw [List.getElem?_append_left (by rw [OptimalBST.dummyDepths_length]; exact hi)]
-    · refine Finset.sum_congr rfl fun i _ => ?_
-      simp only [List.getD_eq_getElem?_getD]
-      rw [List.getElem?_append_right (by rw [OptimalBST.dummyDepths_length]; omega),
-        OptimalBST.dummyDepths_length, Nat.add_sub_cancel_left, Nat.add_assoc]
-
 /-- The expected search cost of the optimal binary search tree module, which charges
 `depth + 1` for each gap, is Knuth's weighted search cost plus the total gap weight. -/
 private theorem expectedSearchCost_eq (n : ℕ) (p q : ℕ → R) (tree : BinaryTree (Fin n))
     (h : inorder tree = List.finRange n) :
     OptimalBST.expectedSearchCost n (keyWeights n p) (gapWeights n q) tree h =
       weightedSearchCost p q tree + ∑ g ∈ Finset.range (n + 1), q g := by
-  have hLength : (OptimalBST.dummyDepths tree 0).length = n + 1 := by
-    rw [OptimalBST.dummyDepths_length, BinaryTree.numLeaves_eq_numNodes_succ,
-      numNodes_eq_length_inorder, h]
+  have hLeaves : tree.numLeaves = n + 1 := by
+    rw [BinaryTree.numLeaves_eq_numNodes_succ, numNodes_eq_length_inorder, h]
     simp
-  rw [OptimalBST.expectedSearchCost]
-  change OptimalBST.keyCost (keyWeights n p) 0 tree +
-      (∑ i : Fin (n + 1), ((OptimalBST.dummyDepths tree 0)[i.val]'(by omega) + 1) •
-        (gapWeights n q)[i.val]) = _
-  have hsum : (∑ i : Fin (n + 1), ((OptimalBST.dummyDepths tree 0)[i.val]'(by omega) + 1) •
-        (gapWeights n q)[i.val]) =
-      ∑ i ∈ Finset.range (n + 1), ((OptimalBST.dummyDepths tree 0).getD i 0 + 1) • q i := by
-    rw [← Fin.sum_univ_eq_sum_range]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    have hi : i.val < (OptimalBST.dummyDepths tree 0).length := by omega
-    simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi, gapWeights]
-  rw [hsum, keyCost_keyWeights, weightedSearchCost, gapSearchCost_eq_sum, hLength]
-  simp only [add_nsmul, one_nsmul, Finset.sum_add_distrib, zero_add]
-  ac_rfl
+  -- The expected search cost of a subtree is its weighted search cost plus the weights of the
+  -- gaps it holds.
+  let cost : ℕ → ℕ → BinaryTree (Fin n) → R := fun depth first t =>
+    keySearchCost p depth t + gapSearchCost q depth first t +
+      ∑ i ∈ Finset.range t.numLeaves, q (first + i)
+  have hnil : ∀ depth first (_ : first < n + 1),
+      cost depth first .nil = (depth + 1) • (gapWeights n q)[first] := by
+    intro depth first _
+    simp [cost, keySearchCost, gapSearchCost, gapWeights, BinaryTree.numLeaves, add_nsmul,
+      one_nsmul]
+  have hnode : ∀ depth first (key : Fin n) left right,
+      cost depth first (.node key left right) =
+        (depth + 1) • (keyWeights n p)[key.val] + cost (depth + 1) first left +
+          cost (depth + 1) (first + left.numLeaves) right := by
+    intro depth first key left right
+    simp only [cost, keySearchCost, gapSearchCost, BinaryTree.numLeaves, Finset.sum_range_add,
+      keyWeights, Vector.getElem_ofFn, Nat.add_assoc]
+    ac_rfl
+  rw [OptimalBST.expectedSearchCost_eq_of_recursion (keyWeights n p) (gapWeights n q) cost hnil
+    hnode tree h]
+  simp only [cost, weightedSearchCost, hLeaves, Nat.zero_add]
 
 end Table
 
