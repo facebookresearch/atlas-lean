@@ -524,7 +524,7 @@ public theorem bernoulliDiffDenominator_eq_radical_succ_properties :
         have := Nat.odd_iff.mp ho
         exact hcomp (by rw [show n = 1 by omega]; decide)
       rw [hlcm h3 ho] at hd
-      apply (coprime_coprimePart (n + 1)).eq_one_of_dvd
+      apply (coprime_bernoulliDiffDenominatorCoprimePart_self (n + 1)).eq_one_of_dvd
       refine dvd_trans ?_ (dvd_trans (Nat.dvd_lcm_left _ _) hd)
       unfold bernoulliDiffDenominatorCoprimePart bernoulliDiffDenominator
       apply Finset.prod_dvd_prod_of_subset
