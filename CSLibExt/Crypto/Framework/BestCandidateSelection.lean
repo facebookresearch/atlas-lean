@@ -28,8 +28,8 @@ measurable is its outer measure.
 `BestCandidate.selection_by_trials` states the selection lemma for real numbers `pᵢ`, `ε` and `η`:
 
 1. if each estimate satisfies `|p̂ᵢ - pᵢ| ≤ ε` except with probability at most `η`, then the
-   selected candidate satisfies `maxᵢ pᵢ - 2ε ≤ p_{sel}` except with probability at most `m η`.
-   This needs no independence and no measurability;
+   selected candidate `sel ω` satisfies `maxᵢ pᵢ - 2ε ≤ p (sel ω)` except with probability at
+   most `m η`. This needs no independence and no measurability;
 2. if `0 ≤ ε` and, for each candidate `i`, its runs are measurable, mutually independent and each
    accept with probability `pᵢ`, then Hoeffding's inequality bounds each probability
    `P(ε < |p̂ᵢ - pᵢ|)` by `2 exp (-2 t ε²)`, so `η = 2 exp (-2 t ε²)` may be taken. Runs of
