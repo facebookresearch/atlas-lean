@@ -37,4 +37,26 @@ example (T : ℕ → ℝ → ℝ) (hT : IsCarlitzTypeWith 2 T (fun k => if k = 0
   norm_num [sum_range_succ] at h h₀
   linarith
 
+-- Compute the left side for q = 2, r = 1, n = d = 0 and N = 2.
+example : (∑ k ∈ range 2, (2 : ℝ) ^ (1 * k) * qBracket 2 k ^ (0 - 0 : ℕ)) = 3 := by
+  norm_num [sum_range_succ]
+
+-- Compute the endpoints independently, using only the public zeroth-term formula.
+example (T : ℕ → ℝ → ℝ)
+    (hT : IsCarlitzTypeWith 2 T fun k =>
+      (2 - 1) ^ ((0 : ℤ) - 1) * (k.descFactorial 0 : ℝ) / qBracket 2 ((k + 1 - 0 : ℕ) : ℝ)) :
+    ((2 : ℝ) ^ ((1 - 0) * 2 : ℕ) * T 0 2 - T 0 0) / ((0 : ℕ).descFactorial 0 : ℝ) = 3 := by
+  rw [hT.apply_zero 2, hT.apply_zero 0]
+  norm_num [qBracket_one (show (2 : ℝ) ≠ 1 by norm_num)]
+
+-- Client: at r = d = n = 1 the coefficient with index zero has a zero denominator.
+example (T : ℕ → ℝ → ℝ)
+    (hT : IsCarlitzTypeWith 2 T fun k =>
+      (2 - 1) ^ ((1 : ℤ) - 1) * (k.descFactorial 1 : ℝ) / qBracket 2 ((k + 1 - 1 : ℕ) : ℝ)) :
+    T 1 2 - T 1 0 = 3 := by
+  have h := sum_qpow_mul_qBracket_pow_sub 2 (by norm_num) (by norm_num) 1 1 1 2
+    (by decide) (by decide) (by decide) T hT
+  norm_num [sum_range_succ, Nat.descFactorial_succ] at h
+  exact h.symm
+
 end MetaMathlibExt

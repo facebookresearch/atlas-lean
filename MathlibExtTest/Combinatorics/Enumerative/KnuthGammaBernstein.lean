@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
+import Mathlib.Data.Nat.Choose.Cast
 import MathlibExt.Combinatorics.Enumerative.KnuthGammaBernstein
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -22,7 +23,8 @@ open Complex (Gamma I)
 
 private lemma gammaBinom_at_zero (u : ℂ) (hu : -1 < u.re) : gammaBinom u 0 = 1 := by
   have h : Gamma (u + 1) ≠ 0 := Complex.Gamma_ne_zero_of_re_pos (by simp; linarith)
-  simp [gammaBinom, Complex.Gamma_one, h]
+  rw [← inv_inv (gammaBinom u 0), inv_gammaBinom, inv_div]
+  simp [Complex.Gamma_one, h]
 
 -- Direct small-argument Gamma calculation, independent of the proof's moment recurrences.
 private lemma leftWeights_at_one :
@@ -36,7 +38,8 @@ private lemma leftWeights_at_one :
   have h₄ : Gamma 4 = 6 := by norm_num [Nat.factorial]
   have h₆ : Gamma 6 = 120 := by norm_num [Nat.factorial]
   have h₂ : Gamma 3 = 2 := by simp
-  unfold gammaBinom
+  rw [← inv_inv (gammaBinom 3 (3 / 2)), ← inv_inv (gammaBinom 5 (5 / 2))]
+  simp only [inv_gammaBinom, inv_div]
   constructor
   all_goals
     norm_num [h₄, h₆, h₂, h₇, h₅, inv_div]
@@ -45,7 +48,8 @@ private lemma leftWeights_at_one :
 
 private lemma gammaBinom_at_one (u : ℂ) (hu : 0 < u.re) : gammaBinom u 1 = u := by
   have h := Complex.Gamma_ne_zero_of_re_pos hu
-  rw [gammaBinom, sub_add_cancel, show (1 : ℂ) + 1 = (1 : ℕ) + 1 by norm_num,
+  rw [← inv_inv (gammaBinom u 1), inv_gammaBinom, inv_div, sub_add_cancel,
+    show (1 : ℂ) + 1 = (1 : ℕ) + 1 by norm_num,
     Complex.Gamma_nat_eq_factorial, Complex.Gamma_add_one u (fun hz ↦ by simp [hz] at hu)]
   simp [h]
 
@@ -84,3 +88,108 @@ example (x : ℂ) :
   norm_num [Finset.sum_range_succ, gammaBinom_at_zero (-(1 / 4)) (by norm_num [Complex.div_ofNat_re])]
     at h
   exact h
+
+section WeightedAlternating
+
+-- At n = 2 and v = 0 the signed terms are 4, -4 and 3/2.
+example :
+    (∑ k ∈ range (2 + 1), (-1 : ℂ) ^ k * ((2 : ℕ).choose k : ℂ) * 2 ^ 2 / 2 ^ (2 * k) *
+        gammaBinom (2 * k + (0 : ℝ)) ((2 * k + (0 : ℝ)) / 2) *
+        (gammaBinom (k + (0 : ℝ)) ((0 : ℝ) / 2))⁻¹) = 3 / 2 := by
+  have h₀ : gammaBinom 0 0 = 1 := by simpa using gammaBinom_natCast 0 0
+  have h₁ : gammaBinom 1 0 = 1 := by simpa using gammaBinom_natCast 1 0
+  have h₂ : gammaBinom 2 0 = 1 := by simpa using gammaBinom_natCast 2 0
+  have h₂₁ : gammaBinom 2 1 = 2 := by simpa using gammaBinom_natCast 2 1
+  have h₄₂ : gammaBinom 4 2 = 6 := by
+    have h := gammaBinom_natCast 4 2
+    rw [Nat.cast_choose ℂ (by decide : (2 : ℕ) ≤ 4)] at h
+    norm_num [Nat.factorial] at h
+    exact h
+  norm_num [sum_range_succ, Nat.choose, h₀, h₁, h₂, h₂₁, h₄₂]
+
+-- On the even side the terms are 1 and 1/2.
+example :
+    (∑ k ∈ range (2 / 2 + 1), ((2 : ℕ).choose (2 * k) : ℂ) / 2 ^ (2 * k) *
+      ((2 * k).choose k : ℂ) * (gammaBinom ((2 * k + (0 : ℝ)) / 2) k)⁻¹) = 3 / 2 := by
+  have h₀ : gammaBinom 0 0 = 1 := by simpa using gammaBinom_natCast 0 0
+  have h₁ : gammaBinom 1 1 = 1 := by simpa using gammaBinom_natCast 1 1
+  norm_num [sum_range_succ, Nat.choose, h₀, h₁]
+
+-- The two sums have just their constant terms at n = 0.
+example : gammaBinom 0 0 * (gammaBinom 0 0)⁻¹ = 1 ∧ (gammaBinom 0 0)⁻¹ = 1 := by
+  have h₀ : gammaBinom 0 0 = 1 := by simpa using gammaBinom_natCast 0 0
+  simp [h₀]
+
+example := sum_neg_one_pow_choose_two_pow_gammaBinom 2 0 (by norm_num)
+
+end WeightedAlternating
+
+private noncomputable def evenSumLhs (n : ℕ) (v : ℝ) : ℂ :=
+  ∑ k ∈ range (n / 2 + 1),
+    (n.choose (2 * k) : ℂ) / 2 ^ (2 * k) * ((2 * k).choose k : ℂ) *
+      (gammaBinom ((2 * k + v) / 2) k)⁻¹
+
+private noncomputable def evenSumRhs (n : ℕ) (v : ℝ) : ℂ :=
+  1 / 2 ^ n * gammaBinom (2 * n + v) ((2 * n + v) / 2) * (gammaBinom (n + v) (v / 2))⁻¹
+
+-- At degree two and v = 0 the two even summands are 1 and 1/2; the right side is 6/4.
+example : evenSumLhs 2 0 = 3 / 2 ∧ evenSumRhs 2 0 = 3 / 2 := by
+  have h : gammaBinom 4 2 = 6 := by
+    rw [← inv_inv (gammaBinom 4 2), inv_gammaBinom, inv_div]
+    norm_num [Nat.factorial]
+  constructor
+  · norm_num [evenSumLhs, Finset.sum_range_succ, inv_gammaBinom, Nat.factorial]
+  · norm_num [evenSumRhs, inv_gammaBinom, Nat.factorial, h]
+
+example : evenSumLhs 2 0 = evenSumRhs 2 0 :=
+  sum_choose_two_mul_inv_gammaBinom 2 0 (by norm_num)
+
+private noncomputable def alternatingAtZero (g : ℕ → ℂ) (r : ℕ) : ℂ :=
+  ∑ k ∈ Icc 0 r, g k * (-1) ^ k / 2 ^ k * gammaBinom (2 * k) (2 * k / 2) *
+    (gammaBinom k 0)⁻¹
+
+private noncomputable def evenAtZero (s n : ℕ) : ℂ :=
+  ∑ k ∈ Icc ((s + 1) / 2) (n / 2),
+    (1 : ℂ) / 2 ^ (2 * k) * ((2 * k).choose k : ℂ) * (gammaBinom (2 * k / 2) 0)⁻¹
+
+-- In degree one, 1+t has weights 1 and −1 on the alternating side and no even exponent.
+example : alternatingAtZero (fun _ ↦ 1) 1 = 0 ∧ evenAtZero 1 1 = 0 := by
+  have hl : Icc 0 1 = ({0, 1} : Finset ℕ) := by decide
+  have hr : Icc ((1 + 1) / 2) (1 / 2) = (∅ : Finset ℕ) := by decide
+  have h₀ := gammaBinom_at_zero 0 (by norm_num)
+  have h₁ := gammaBinom_at_zero 1 (by norm_num)
+  have h₂ := gammaBinom_at_one 2 (by norm_num)
+  constructor
+  · rw [alternatingAtZero, hl, sum_insert (by decide), sum_singleton]
+    norm_num [h₀, h₁, h₂]
+  · simp only [evenAtZero, hr, sum_empty]
+
+-- In degree two, (1+t)^2 gives weights 1, −2, and 3/2, while only exponent 2 survives.
+example : alternatingAtZero (fun k ↦ ((2 : ℕ).choose k : ℂ)) 2 = 1 / 2 ∧
+    evenAtZero 2 2 = 1 / 2 := by
+  have hl : Icc 0 2 = ({0, 1, 2} : Finset ℕ) := by decide
+  have hr : Icc ((2 + 1) / 2) (2 / 2) = ({1} : Finset ℕ) := by decide
+  have h₀ := gammaBinom_at_zero 0 (by norm_num)
+  have h₁ := gammaBinom_at_zero 1 (by norm_num)
+  have h₂ := gammaBinom_at_one 2 (by norm_num)
+  have h₃ := gammaBinom_at_zero 2 (by norm_num)
+  have h₄ : gammaBinom 4 2 = 6 := by
+    rw [← inv_inv (gammaBinom 4 2), inv_gammaBinom, inv_div]
+    norm_num [Nat.factorial]
+  constructor
+  · rw [alternatingAtZero, hl, sum_insert (by decide), sum_insert (by decide), sum_singleton]
+    norm_num [h₀, h₁, h₂, h₃, h₄]
+  · rw [evenAtZero, hr, sum_singleton]
+    norm_num [h₁]
+
+example : alternatingAtZero (fun k ↦ ((2 : ℕ).choose k : ℂ)) 2 = evenAtZero 2 2 := by
+  have hp (t : ℂ) : (∑ k ∈ Icc 2 2, (1 : ℂ) * (1 + t) ^ k) =
+      ∑ k ∈ Icc 0 2, ((2 : ℕ).choose k : ℂ) * t ^ k := by
+    rw [show Icc 2 2 = ({2} : Finset ℕ) by decide,
+      show Icc 0 2 = ({0, 1, 2} : Finset ℕ) by decide,
+      sum_singleton, sum_insert (by decide), sum_insert (by decide), sum_singleton]
+    norm_num
+    ring
+  simpa only [alternatingAtZero, evenAtZero, Complex.ofReal_zero, add_zero, zero_div] using
+    sum_neg_one_pow_gammaBinom_of_poly_identity 2 2 0 2 (fun _ ↦ 1)
+      (fun k ↦ ((2 : ℕ).choose k : ℂ)) hp 0 (by norm_num)
