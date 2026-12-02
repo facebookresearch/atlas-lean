@@ -15,6 +15,7 @@ Exponential, logarithmic and trigonometric-type functions and their relatives: e
 - [Shifted Jacobi and Gegenbauer polynomials](shifted-jacobi-and-gegenbauer-polynomials/README.md)
 - [Real logarithm](real-logarithm/README.md)
 - [Real powers](real-powers/README.md)
+- [Real square root](real-square-root/README.md)
 - [Sine integral](sine-integral/README.md)
 - [The dilogarithm power series](the-dilogarithm-power-series/README.md)
 - [The principal logarithm of a product](the-principal-logarithm-of-a-product/README.md)

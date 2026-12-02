@@ -67,45 +67,6 @@ public theorem gammaBinom_zero_right (u : ℂ) (hu : -1 < u.re) : gammaBinom u 0
 
 /-! ## Knuth's old sum and its generalizations -/
 
-/-- **Two-parameter generalization of Knuth's old sum.** For all natural numbers $m$ and $n$ and
-every real number $v > -1$,
-$$
-\sum_{k=0}^{n} \frac{(-1)^k \binom{n}{k}}{2^{k+m}} \binom{2k+2m+v}{(2k+2m+v)/2}
-\binom{k+m+v}{v/2}^{-1}
-$$
-equals, if $n$ is even,
-$$
-\sum_{k=0}^{\lfloor m/2 \rfloor} \frac{\binom{m}{2k}}{2^{n+2k}} \binom{2k+n}{(2k+n)/2}
-\binom{(2k+n+v)/2}{(2k+n)/2}^{-1}
-$$
-and, if $n$ is odd,
-$$
--\sum_{k=1}^{\lfloor (m+1)/2 \rfloor} \frac{\binom{m}{2k-1}}{2^{n+2k-1}}
-\binom{2k+n-1}{(2k+n-1)/2} \binom{(2k+n-1+v)/2}{(2k+n-1)/2}^{-1}.
-$$
-Here $\binom{a}{b} = \Gamma(a+1)/(\Gamma(b+1)\,\Gamma(a-b+1))$ is the generalized binomial
-coefficient of complex arguments, which at natural arguments is the ordinary binomial coefficient.
-
-This is equation (14) of the source.
-
-Source: Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related
-Sums*, INTEGERS 26 (2026), Article A19, Theorem 2 (`integers-2026-A19-thm-2`). -/
-public theorem_wanted knuth_old_sum_gammaBinom_shift (m n : ℕ) (v : ℝ) (hv : -1 < v) :
-    ∑ k ∈ range (n + 1),
-        (-1 : ℂ) ^ k * (n.choose k : ℂ) / 2 ^ (k + m) *
-          gammaBinom (2 * k + 2 * m + v) ((2 * k + 2 * m + v) / 2) *
-          (gammaBinom (k + m + v) (v / 2))⁻¹ =
-      if Even n then
-        ∑ k ∈ range (m / 2 + 1),
-          (m.choose (2 * k) : ℂ) / 2 ^ (n + 2 * k) *
-            gammaBinom (2 * k + n) ((2 * k + n) / 2) *
-            (gammaBinom ((2 * k + n + v) / 2) ((2 * k + n) / 2))⁻¹
-      else
-        -∑ k ∈ Icc 1 ((m + 1) / 2),
-          (m.choose (2 * k - 1) : ℂ) / 2 ^ (n + 2 * k - 1) *
-            gammaBinom (2 * k + n - 1) ((2 * k + n - 1) / 2) *
-            (gammaBinom ((2 * k + n - 1 + v) / 2) ((2 * k + n - 1) / 2))⁻¹
-
 /-- **One-parameter generalization of Knuth's old sum.** For every natural number $n$ and every
 real number $v > -1$,
 $$
@@ -484,29 +445,6 @@ public theorem_wanted sum_gammaBinom_of_poly_identity (s n m r : ℕ) (f g : ℕ
           (gammaBinom (k + v) (v / 2))⁻¹ =
       ∑ k ∈ Icc ((m + 1) / 2) (r / 2),
         g (2 * k) / 2 ^ (2 * k) * ((2 * k).choose k : ℂ) *
-          (gammaBinom ((2 * k + v) / 2) (v / 2))⁻¹
-
-/-- **Alternating companion of a generalized-binomial sum from a polynomial identity in $1+t$.**
-Write $\binom{u}{w} = \Gamma(u+1)/(\Gamma(w+1)\,\Gamma(u-w+1))$ for the generalized binomial
-coefficient of complex numbers $u$ and $w$. Let $s, n, m, r$ be natural numbers and let
-$f, g \colon \mathbb{N} \to \mathbb{C}$ satisfy
-$$\sum_{k=s}^{n} f(k)\,(1+t)^k = \sum_{k=m}^{r} g(k)\, t^k \quad \text{for all } t \in \mathbb{C}.$$
-Then for every real number $v > -1$,
-$$\sum_{k=m}^{r} g(k)\, \frac{(-1)^k}{2^k} \binom{2k+v}{(2k+v)/2} \binom{k+v}{v/2}^{-1}
-= \sum_{k=\lfloor (s+1)/2 \rfloor}^{\lfloor n/2 \rfloor} \frac{f(2k)}{2^{2k}} \binom{2k}{k}
-\binom{(2k+v)/2}{v/2}^{-1}.$$
-
-Source: Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related
-Sums*, INTEGERS 26 (2026), Article A19, Corollary 3 (`integers-2026-A19-cor-3`). -/
-public theorem_wanted sum_neg_one_pow_gammaBinom_of_poly_identity (s n m r : ℕ)
-    (f g : ℕ → ℂ)
-    (hP : ∀ t : ℂ, ∑ k ∈ Icc s n, f k * (1 + t) ^ k = ∑ k ∈ Icc m r, g k * t ^ k)
-    (v : ℝ) (hv : -1 < v) :
-    ∑ k ∈ Icc m r,
-        g k * (-1) ^ k / 2 ^ k * gammaBinom (2 * k + v) ((2 * k + v) / 2) *
-          (gammaBinom (k + v) (v / 2))⁻¹ =
-      ∑ k ∈ Icc ((s + 1) / 2) (n / 2),
-        f (2 * k) / 2 ^ (2 * k) * ((2 * k).choose k : ℂ) *
           (gammaBinom ((2 * k + v) / 2) (v / 2))⁻¹
 
 /-! ## Polynomial identities -/
