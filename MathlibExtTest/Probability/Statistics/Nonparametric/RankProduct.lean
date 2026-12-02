@@ -24,7 +24,8 @@ public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
   hypotheses of `measure_prod_le_of_iIndepFun` can be met, and it gives the same value.
 * Bounds: the closed forms for one experiment; at `n = 3`, `k = 2`, `ρ = 3` the bounds are
   `3 log 3 - 2 ≤ 5 ≤ 3 + 3 log 3`, strictly inside `[0, 9]`; at `ρ = n ^ k = 9` both bounds
-  equal `9`; for `n = 1` both bounds equal the count `1` at `ρ = 5`.
+  equal `9`; for `n = 1` both bounds equal the count `1` at `ρ = 5`. With the oriented integral the
+  bounds need `ρ ≥ 0`: the upper recursion is `-1` at `ρ = -1`, below the count `0`.
 * The source's lower recursion, with `max 1 (ρ / n)` in place of `ρ / n`, is no lower bound:
   for `n = 2` it gives `3 / 2 > 1 = G_1(3 / 2)` at `k = 1`, and at the integer `ρ = 3` with
   `k = 2` it gives `5 / 2 + 3 log (4 / 3) > 3 = G_2(3)`.
@@ -90,7 +91,7 @@ example : count 3 1 5 = 3 ∧ count 3 1 (5 / 2) = 2 ∧ count 3 1 (5 / 3) = 1 :=
 /-! ### Null probability -/
 
 /-- The coordinates of the product of `k` uniform laws on `{1, …, n}` are independent and each
-is uniform on `{1, …, n}`: the hypotheses of the null-probability clause can be met. -/
+is uniform on `{1, …, n}`: the hypotheses of `measure_prod_le_of_iIndepFun` can be met. -/
 theorem coordinates_independent_uniform (n k : ℕ) (hn : 1 ≤ n) :
     iIndepFun (fun i (ω : Fin k → ℕ) => ω i)
         (Measure.pi fun _ : Fin k => uniformOn (Set.Icc 1 n : Set ℕ)) ∧
@@ -111,8 +112,8 @@ example : (Measure.pi fun _ : Fin 2 => uniformOn (Set.Icc 1 3 : Set ℕ))
   rw [(count_null_recursion_integral_bounds 3 (by norm_num)).1 2 4, hc]
   norm_num
 
-/-- The same value from independent uniform ranks on another probability space: the
-coordinates of the product law. -/
+/-- The same value from `measure_prod_le_of_iIndepFun`, with the coordinates of the product law
+as the independent uniform ranks. -/
 example : (Measure.pi fun _ : Fin 2 => uniformOn (Set.Icc 1 3 : Set ℕ))
     {ω | ((∏ i, (fun i (ω : Fin 2 → ℕ) => ω i) i ω : ℕ) : ℝ) ≤ 4} = 6 / 9 := by
   have : IsProbabilityMeasure (uniformOn (Set.Icc 1 3 : Set ℕ)) :=
@@ -127,8 +128,8 @@ example : (Measure.pi fun _ : Fin 2 => uniformOn (Set.Icc 1 3 : Set ℕ))
 
 /-! ### Bounds -/
 
-/-- For one experiment both bounds are `min ρ n` up to the boundary term: with `n = 3`, the upper
-bound is `2.5` at `ρ = 2.5` and the lower bound `1.5`, around the count `2`. -/
+/-- For one experiment the upper bound is `min ρ n` and the lower bound `min ρ n - 1`, plus `1`
+once `ρ ≥ n`: with `n = 3` they are `5/2` and `3/2` at `ρ = 5/2`, around the count `2`. -/
 example : upperBound 3 1 (5 / 2) = 5 / 2 ∧ lowerBound 3 1 (5 / 2) = 3 / 2 := by
   refine ⟨?_, ?_⟩
   · rw [upperBound_one 3 (by norm_num) (by norm_num)]
@@ -230,6 +231,39 @@ example : upperBound 1 2 5 = 1 ∧ lowerBound 1 2 5 = 1 ∧ count 1 2 5 = 1 := b
     simp [lowerBound_succ, lowerBound_zero]
   · rw [count_of_nonneg 1 2 (by norm_num), Nat.floor_ofNat]
     decide
+
+/-- With the oriented integral, the bounds need `ρ ≥ 0`: at `ρ = -1` the upper recursion is
+`Θ(-2) + ∫_1^{-1} Θ(-1/r - 1) dr = -∫_{-1}^0 1 dr = -1`, below the count `0`. -/
+example : upperBound 2 1 (-1) = -1 ∧ count 2 1 (-1) = 0 := by
+  refine ⟨?_, count_eq_zero_of_lt_one 2 1 (by norm_num)⟩
+  have hmin : min (-1 : ℝ) ((2 : ℕ) : ℝ) = -1 := by norm_num
+  rw [upperBound_succ, upperBound_zero, hmin, intervalIntegral.integral_symm]
+  set g : ℝ → ℝ := fun r => if r < 0 then 1 else 0 with hg
+  have hanti : Antitone g := fun r r' h => by
+    simp only [hg]
+    split_ifs with h1 h2 <;> first | exact absurd (lt_of_le_of_lt h h1) h2 | norm_num
+  have hint : ∀ a b : ℝ, IntervalIntegrable g volume a b := fun a b =>
+    (hanti.antitoneOn _).intervalIntegrable
+  rw [intervalIntegral.integral_congr_Ioo_of_le (g := g) (by norm_num) fun r hr => ?_]
+  · rw [← intervalIntegral.integral_add_adjacent_intervals (b := 0) (hint _ _) (hint _ _),
+      intervalIntegral.integral_congr_Ioo_of_le (a := -1) (b := 0) (g := fun _ => (1 : ℝ))
+        (by norm_num) fun r hr => ?_,
+      intervalIntegral.integral_congr_Ioo_of_le (a := 0) (b := 1) (g := fun _ => (0 : ℝ))
+        (by norm_num) fun r hr => ?_]
+    · simp
+    all_goals
+      simp only [hg]
+      split_ifs <;> linarith [hr.1, hr.2]
+  simp only [upperBound_zero, hg]
+  rcases lt_trichotomy r 0 with h | h | h
+  · have : 1 ≤ -1 / r := by rw [le_div_iff_of_neg h]; linarith [hr.1]
+    rw [ite_eq_left this, ite_eq_left h]
+  · subst h
+    norm_num
+  · have : ¬ (1 : ℝ) ≤ -1 / r := by
+      have : -1 / r < 0 := div_neg_of_neg_of_pos (by norm_num) h
+      linarith
+    rw [ite_eq_right this, ite_eq_right (not_lt.2 h.le)]
 
 /-! ### The source's lower recursion -/
 
