@@ -10,6 +10,8 @@ module
 
 public import MathlibExt.NumberTheory.CeilingHermiteIdentityTverbergSumRoundBounds
 import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
+import Mathlib.Algebra.BigOperators.Intervals
+import Mathlib.Tactic.FinCases
 
 /-!
 # Sharp bounds for Tverberg's floor and ceiling sums
@@ -23,13 +25,23 @@ An integer-grid shift transfers the ceiling bounds to the floor sum under the sa
 condition, including modulus zero. For the constant tuples above, the corresponding
 half-integer shift interchanges the two extremizers, using periodicity in the shift.
 
+For two integer coordinates, the sum of the ceiling version over shifts `1, …, K` is
+between zero and `⌊m/2⌋` for every natural modulus `m` and tail length `K`. Periodicity
+reduces the coordinates and the length to residues, and the four sums of ceilings are
+computed by counting the terms past each ceiling threshold. At coordinates `(r, r)`
+and modulus `2 * r` for natural `r`, the full period sums to zero and the first `r`
+terms sum to `r`. At zero modulus or length the sum is zero.
+
 ## References
 
 * Kritkhajohn Onphaeng, Tammatada Khemaratchatakumthorn, Prapanpong Pongsriiam,
   *Inequalities for Inclusion-Exclusion-Like Sums Involving the Ceiling and the Nearest Integer
   Functions*, INTEGERS 25 (2025), Article A45, pp. 1–37, Theorem 4 (pp. 24–25).
   https://math.colgate.edu/~integers/z45/z45.pdf
-* The proof uses `tverbergSum_round_bounds` (Theorem 5, pp. 26–27) from
+  The two-coordinate ceiling tail bounds are Theorem 7 (pp. 28–30), using the periodicity
+  and vanishing results of Lemma 7 as formalized in
+  `MathlibExt.NumberTheory.TverbergSumPeriodic`.
+* The proof of the pointwise bounds uses `tverbergSum_round_bounds` (Theorem 5, pp. 26–27) from
   `MathlibExt.NumberTheory.CeilingHermiteIdentityTverbergSumRoundBounds` and
   `floor_ceil_div_add_half` (Lemma 8, p. 13) from `MathlibExt.Algebra.Order.Floor.HalfShift`.
 
@@ -193,5 +205,143 @@ public theorem tverbergSum_floor_bounds {ℓ : ℕ} (hℓ : 2 ≤ ℓ) :
     rw [show (r : ℤ) + -1 * (↑(2 * r : ℕ) : ℤ) = -(r : ℤ) by push_cast; ring] at hperiod
     rw [h₀, hperiod, h₁]
     exact ⟨(sharp r hr).2, (sharp r hr).1⟩
+
+open Finset
+
+-- Over a period the ceiling steps from 1 to 2 just past `m - u`.
+private theorem sum_ceil_Icc_shift {m K : ℕ} (hm : 0 < m) (hK : K ≤ m) (u : ℤ)
+    (hu : 0 ≤ u) (hum : u < m) :
+    (∑ k ∈ Icc 1 K, ⌈((k + u : ℤ) : ℝ) / m⌉) = K + max 0 ((K : ℤ) + u - m) := by
+  have hmR : (0 : ℝ) < m := by exact_mod_cast hm
+  have hceil (z t : ℤ) (hlt : (t - 1) * (m : ℤ) < z) (hle : z ≤ t * (m : ℤ)) :
+      ⌈(z : ℝ) / m⌉ = t := by
+    exact Int.ceil_eq_iff.mpr ⟨(lt_div_iff₀ hmR).mpr (by exact_mod_cast hlt),
+      (div_le_iff₀ hmR).mpr (by exact_mod_cast hle)⟩
+  induction K with
+  | zero => simp [max_eq_left (show u - (m : ℤ) ≤ 0 by omega)]
+  | succ K ih =>
+    rw [sum_Icc_succ_top (by omega : 1 ≤ K + 1) _, ih (by omega)]
+    by_cases h : (K : ℤ) + 1 + u ≤ m
+    · rw [hceil ((↑(K + 1) : ℤ) + u) 1 (by omega) (by omega)]
+      push_cast
+      rw [max_eq_left (by omega), max_eq_left (by omega)]
+      omega
+    · rw [hceil ((↑(K + 1) : ℤ) + u) 2 (by omega) (by omega)]
+      push_cast
+      rw [max_eq_right (by omega), max_eq_right (by omega)]
+      omega
+
+-- Translation by one modulus adds one to each ceiling, even for negative numerators.
+private theorem ceil_add_modulus {m : ℕ} (hm : 0 < m) (z : ℤ) :
+    ⌈((z + (m : ℤ) : ℤ) : ℝ) / m⌉ = ⌈(z : ℝ) / m⌉ + 1 := by
+  have hmR : (m : ℝ) ≠ 0 := by exact_mod_cast hm.ne'
+  rw [Int.cast_add, Int.cast_natCast, add_div, div_self hmR, Int.ceil_add_one]
+
+-- The unshifted ceiling contributes `K`; the three shifted ceilings contribute these ramps.
+private theorem tverbergTailSum_ceil_two_eq_ramps {a b : ℤ} {m K : ℕ}
+    (hm : 0 < m) (hK : K ≤ m) (ha : 0 ≤ a) (ham : a < m) (hb : 0 ≤ b) (hbm : b < m) :
+    (∑ k ∈ Icc 1 K, tverbergSum Int.ceil ![a, b] m k) =
+      (if a + b < m then max 0 ((K : ℤ) + a + b - m)
+        else (K : ℤ) + max 0 ((K : ℤ) + a + b - 2 * m)) -
+        max 0 ((K : ℤ) + a - m) - max 0 ((K : ℤ) + b - m) := by
+  have h0 : (∑ k ∈ Icc 1 K, ⌈(k : ℝ) / m⌉) = (K : ℤ) := by
+    simpa [max_eq_left (show (K : ℤ) - (m : ℤ) ≤ 0 by omega)] using
+      sum_ceil_Icc_shift hm hK 0 le_rfl (by omega)
+  simp only [tverbergSum_two, sum_add_distrib, sum_sub_distrib, Int.cast_natCast]
+  rw [h0, sum_ceil_Icc_shift hm hK a ha ham, sum_ceil_Icc_shift hm hK b hb hbm]
+  by_cases hab : a + b < (m : ℤ)
+  · simp only [ite_eq_left hab, add_assoc (↑_ : ℤ) a b]
+    rw [sum_ceil_Icc_shift hm hK (a + b) (add_nonneg ha hb) hab]
+    ring
+  · have hsum : (∑ k ∈ Icc 1 K, ⌈((k + a + b : ℤ) : ℝ) / m⌉) =
+        2 * (K : ℤ) + max 0 ((K : ℤ) + a + b - 2 * m) := by
+      calc
+        _ = ∑ k ∈ Icc 1 K, (⌈((k + (a + b - (m : ℤ)) : ℤ) : ℝ) / m⌉ + 1) := by
+          refine sum_congr rfl fun k _ => ?_
+          rw [← ceil_add_modulus hm, show (k : ℤ) + a + b = k + (a + b - m) + m by omega]
+        _ = _ := by
+          rw [sum_add_distrib, sum_ceil_Icc_shift hm hK _ (by omega) (by omega)]
+          simp only [sum_const, nsmul_eq_mul, mul_one, Nat.card_Icc, Nat.add_sub_cancel]
+          rw [show (K : ℤ) + (a + b - m) - m = K + a + b - 2 * m by omega]
+          ring
+    rw [hsum, ite_eq_right hab]
+    ring
+
+-- Take residues of both coordinates and of the tail length using the same period.
+private theorem tverbergTailSum_ceil_two_eq_mod (a b : ℤ) (m K : ℕ) :
+    (∑ k ∈ Icc 1 K, tverbergSum Int.ceil ![a, b] m k) =
+      ∑ k ∈ Icc 1 (K % m), tverbergSum Int.ceil ![a % m, b % m] m k := by
+  have ha : Function.update ![a % (m : ℤ), b] (0 : Fin 2)
+      (a % (m : ℤ) + a / (m : ℤ) * m) = ![a, b] := by
+    ext i
+    fin_cases i
+    · simpa [add_comm (a % (m : ℤ))] using Int.ediv_mul_add_emod a (m : ℤ)
+    · simp
+  have hb : Function.update ![a % (m : ℤ), b % (m : ℤ)] (1 : Fin 2)
+      (b % (m : ℤ) + b / (m : ℤ) * m) = ![a % (m : ℤ), b] := by
+    ext i
+    fin_cases i
+    · simp
+    · simpa [add_comm (b % (m : ℤ))] using Int.ediv_mul_add_emod b (m : ℤ)
+  have hpa := ((tverbergPartialSum_vanish_and_periodic le_rfl ![a % (m : ℤ), b] m).2
+    Int.ceil (by simp)).2
+  have hpb := ((tverbergPartialSum_vanish_and_periodic le_rfl ![a % (m : ℤ), b % (m : ℤ)] m).2
+    Int.ceil (by simp)).2
+  have h₁ := (hpa K 0).2 K 0 (a / (m : ℤ))
+  have h₂ := (hpb K 0).2 K 1 (b / (m : ℤ))
+  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, ha, hb] at h₁ h₂
+  have h₃ := (hpb (K % m) (K / m)).1
+  rw [show K % m + K / m * m = K by
+    simpa only [add_comm, mul_comm] using Nat.div_add_mod K m] at h₃
+  exact h₁.trans (h₂.trans h₃)
+
+/-- **Sharp bounds for two-term tail sums of Tverberg's ceiling sum.** For integers $a, b$ and
+natural numbers $m, K$, let
+$T(a, b, m, K) = \sum_{k=1}^{K} f^{(\lceil \cdot \rceil)}((a, b), m, k)$, where
+$f^{(\lceil \cdot \rceil)}$ is Tverberg's sum with $F$ the ceiling function. Then
+$0 \le T(a, b, m, K) \le \lfloor m/2 \rfloor$ for all such $a, b, m, K$. Moreover, for every
+natural number $r$, $T(r, r, 2r, 2r) = 0$ and $T(r, r, 2r, r) = r$.
+
+The paper assumes $m, K \ge 1$; for $m = 0$ or $K = 0$ the sum is $0$, so these hypotheses are
+not needed.
+
+Source: Kritkhajohn Onphaeng, Tammatada Khemaratchatakumthorn, Prapanpong Pongsriiam,
+*Inequalities for Inclusion-Exclusion-Like Sums Involving the Ceiling and the Nearest Integer
+Functions*, INTEGERS 25 (2025), Article A45, Theorem 7. -/
+public theorem tverbergTailSum_ceil_two_bounds :
+    (∀ (a b : ℤ) (m K : ℕ), 0 ≤ ∑ k ∈ Finset.Icc 1 K, tverbergSum Int.ceil ![a, b] m k ∧
+      ∑ k ∈ Finset.Icc 1 K, tverbergSum Int.ceil ![a, b] m k ≤ ((m / 2 : ℕ) : ℤ)) ∧
+      ∀ r : ℕ, ∑ k ∈ Finset.Icc 1 (2 * r), tverbergSum Int.ceil ![(r : ℤ), r] (2 * r) k = 0 ∧
+        ∑ k ∈ Finset.Icc 1 r, tverbergSum Int.ceil ![(r : ℤ), r] (2 * r) k = r := by
+  constructor
+  · intro a b m K
+    rcases eq_or_ne m 0 with rfl | hm
+    · simp [tverbergSum_two]
+    have hmZ : 0 < (m : ℤ) := by exact_mod_cast Nat.pos_of_ne_zero hm
+    have hK := (Nat.mod_lt K (Nat.pos_of_ne_zero hm)).le
+    rw [tverbergTailSum_ceil_two_eq_mod]
+    rw [tverbergTailSum_ceil_two_eq_ramps (a := a % m) (b := b % m) (K := K % m)
+      (Nat.pos_of_ne_zero hm) hK
+      (Int.emod_nonneg _ hmZ.ne') (Int.emod_lt_of_pos _ hmZ)
+      (Int.emod_nonneg _ hmZ.ne') (Int.emod_lt_of_pos _ hmZ)]
+    have ha := Int.emod_nonneg a hmZ.ne'
+    have ha' := Int.emod_lt_of_pos a hmZ
+    have hb := Int.emod_nonneg b hmZ.ne'
+    have hb' := Int.emod_lt_of_pos b hmZ
+    simp only [max_def]
+    split_ifs <;> omega
+  · intro r
+    constructor
+    · exact (tverbergPartialSum_vanish_and_periodic le_rfl ![(r : ℤ), r] (2 * r)).2
+        Int.ceil (by simp) |>.1
+    · rcases eq_or_ne r 0 with rfl | hr
+      · simp
+      rw [tverbergTailSum_ceil_two_eq_ramps (by omega) (by omega)
+        (by omega) (by omega) (by omega) (by omega)]
+      push_cast
+      simp only [ite_eq_right (show ¬ (r : ℤ) + r < 2 * r by omega),
+        max_eq_left (show (r : ℤ) + r + r - 2 * (2 * r) ≤ 0 by omega),
+        max_eq_left (show (r : ℤ) + r - 2 * r ≤ 0 by omega)]
+      omega
 
 end MetaMathlibExt
