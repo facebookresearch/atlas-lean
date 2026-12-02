@@ -16,8 +16,10 @@ public import Mathlib.Data.Fintype.Pi
 # Two-prover one-round games and their classical value
 
 The referee samples a pair of questions from a joint law. Each prover sees only their own
-question. The value is an attained maximum over pairs of deterministic answer functions;
-sampling such a pair independently of the questions cannot raise this maximum.
+question. If both answer types are nonempty, the value is an attained maximum over pairs of
+deterministic answer functions; sampling such a pair independently of the questions cannot
+raise this maximum. If either answer type is empty, there is no deterministic strategy pair
+and the value is not defined.
 
 ## References
 
