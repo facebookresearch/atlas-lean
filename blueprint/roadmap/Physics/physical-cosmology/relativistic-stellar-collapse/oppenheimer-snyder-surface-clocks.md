@@ -50,7 +50,7 @@ $$
 = \frac{1}{4Mx^4} \longrightarrow \frac{1}{4M}.
 $$
 
-These derivatives follow from $d\tau/dx=-4Mx^2$ on the exterior branch. For part 3, in $U=-e^{-u/4M}$ and $V=e^{v/4M}$ with $v=t+r^\ast$, the logarithmic terms in $v$ cancel at $x=1$. Thus $V$ has a finite positive limit while $U$ tends to zero.
+These derivatives follow from $d\tau/dx=-4Mx^2$ on the exterior branch. For part 3, in $U=-e^{-u/4M}$ and $V=e^{v/4M}$ with $v=t+r^\ast$, the singular $\ln(x-1)$ terms cancel. The remaining expression is $v = \tau - 4Mx + 2Mx^2 + 4M\ln(x+1)$ up to an additive constant. Thus $V$ has a finite positive limit as $x\downarrow1$, while $U$ tends to zero.
 
 The paper derives these clock statements qualitatively in its Section I (the slowing factor $1 - r_0/r_b$, the reddening, the narrowing escape cone) and confirms them from the explicit solution in Section II. Its closing estimate gives "about a day" for an initial density of one gram per cubic centimetre; the formula $\tau_c = (6\pi G\rho_0)^{-1/2}$ for the model it solves gives about $890$ s for that density. The formula is the statement here, not the quoted figure.
 
