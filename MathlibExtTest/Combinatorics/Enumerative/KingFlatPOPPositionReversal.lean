@@ -69,7 +69,8 @@ example : MvPolynomial.eval (weights ∘ Equiv.swap 2 3)
 example : MvPolynomial.eval weights (PowerSeries.coeff 5 (kingFlatPOPBelowGF 2)) =
     MvPolynomial.eval (weights ∘ swapPairs) (PowerSeries.coeff 5 (kingFlatPOPBelowGF 1)) := by
   rw [kingFlatPOPBelowGF_two_eq_rename, PowerSeries.coeff_map]
-  exact MvPolynomial.eval_rename (k := ⇑swapPairs) weights (PowerSeries.coeff 5 (kingFlatPOPBelowGF 1))
+  exact MvPolynomial.eval_rename (k := ⇑swapPairs) weights
+    (PowerSeries.coeff 5 (kingFlatPOPBelowGF 1))
 
 -- P₄ has six length-five avoiders: the tuples (3,1,3,2), (3,1,3,1), (2,2,3,1),
 -- and (2,2,2,2) occur once each, and (2,2,3,2) occurs twice. Both swaps are necessary.
@@ -95,6 +96,7 @@ example : MvPolynomial.eval (weights ∘ Equiv.swap 2 3)
 example : MvPolynomial.eval weights (PowerSeries.coeff 5 (kingFlatPOPBelowGF 3)) =
     MvPolynomial.eval (weights ∘ swapPairs) (PowerSeries.coeff 5 (kingFlatPOPBelowGF 0)) := by
   rw [kingFlatPOPBelowGF_three_eq_rename, PowerSeries.coeff_map]
-  exact MvPolynomial.eval_rename (k := ⇑swapPairs) weights (PowerSeries.coeff 5 (kingFlatPOPBelowGF 0))
+  exact MvPolynomial.eval_rename (k := ⇑swapPairs) weights
+    (PowerSeries.coeff 5 (kingFlatPOPBelowGF 0))
 
 end MetaMathlibExt
