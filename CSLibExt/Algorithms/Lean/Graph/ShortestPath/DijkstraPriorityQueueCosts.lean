@@ -32,7 +32,8 @@ universe u
 /-- The counts of repeated insertions, minimum extractions, strict key decreases, and out-neighbor
 entries scanned, together with accesses to the tentative-distance and settled table and to the
 input graph. An adjacency list is fetched once per extraction and its entries count with
-multiplicity, including loops. Graph accesses also include enumerated vertices and edge weights. -/
+multiplicity, including loops. Graph accesses also include enumerated vertices and edge weights.
+Copying out the final distances is not part of these counts. -/
 public structure Counts where
   /-- Calls inserting a new vertex into the queue. -/
   insertions : ℕ := 0
@@ -42,15 +43,17 @@ public structure Counts where
   decreases : ℕ := 0
   /-- Entries scanned in the lists of extracted vertices. -/
   scans : ℕ := 0
-  /-- Reads and writes of table entries, including initial writes. -/
+  /-- Table reads and writes during initialization and the rounds, excluding the final copy of
+  the distances into `Result.distance`. -/
   tableQueries : ℕ := 0
   /-- Vertex entries, adjacency-list lookups and entries, and edge-weight queries. -/
   graphQueries : ℕ := 0
   deriving DecidableEq, Repr
 
 /-- Charge prices $c_i$, $c_e$, $c_d$ for insertions, extractions and decreases, and one for each
-outside table or graph access. The charge is $I c_i + E c_e + D c_d + T + G$ on counts
-$(I,E,D,T,G)$. The prices do not describe the inner cost model of any particular queue. -/
+counted table or graph access. The charge is $I c_i + E c_e + D c_d + T + G$ on counts
+$(I,E,D,T,G)$. The final distance copy is not included, and the prices do not describe internal
+work for any particular queue. -/
 @[expose] public def Counts.chargedCost (c : Counts) (ins ext dec : ℕ) : ℕ :=
   c.insertions * ins + c.extractions * ext + c.decreases * dec + c.tableQueries + c.graphQueries
 
@@ -154,7 +157,8 @@ and nonnegative endpoint weights `weight`. Insert each vertex once, using key ze
 and infinity for the other vertices. Take `n` rounds: extract a minimum, mark it settled, and scan
 its outgoing adjacency entries in order. A finite key `d` at `u` causes a strict decrease for an
 unsettled neighbor `v` precisely if `d + weight u v` beats its table entry. Infinite keys are still
-extracted and their lists scanned, but do not cause any decreases. Returns `none` if a queue call
+extracted and their lists scanned, but do not cause any decreases. The counts stop before the
+final copy of the tentative distances into `Result.distance`. Returns `none` if a queue call
 fails, rather than treating a failed call as a completed run. -/
 public def runWithQueue {Q : Type u} {n : ℕ} (ops : QueueCalls Q n)
     (graph : DirectedAdjacency (Fin n)) (weight : Fin n → Fin n → ℕ)

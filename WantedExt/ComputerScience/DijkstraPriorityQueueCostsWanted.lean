@@ -28,9 +28,10 @@ namespace Cslib.Algorithms.Lean.DirectedAdjacency.DijkstraPriorityQueue
 and one scan for each of the `m` adjacency entries
 (including repetitions and loops), where `m = graph.adjacencyEntryCount`. There is at most one
 strict decrease per scanned entry. Initial table writes and settlements give at most `2*n`
-accesses, with at most a read and a write per scanned entry. Vertex enumeration and adjacency
-lookups contribute `2*n` graph queries, and scanning entries and reading weights contribute at
-most `2*m` more. Thus either outside counter is at most `2*n + 2*m`. -/
+accesses, with at most a read and a write per scanned entry, excluding the final copy of the
+distances. Vertex enumeration and adjacency lookups contribute `2*n` graph queries, and scanning
+entries and reading weights contribute at most `2*m` more. Thus either outside counter is at most
+`2*n + 2*m`. -/
 public theorem_wanted runWithQueue_operation_bounds {Q : Type*} {n : ℕ} (ops : QueueCalls Q n)
     (key : Q → Fin n → Option (WithTop ℕ)) (hvalid : ops.Valid key)
     (graph : DirectedAdjacency (Fin n)) (weight : Fin n → Fin n → ℕ) (source : Fin n) :
@@ -41,11 +42,12 @@ public theorem_wanted runWithQueue_operation_bounds {Q : Type*} {n : ℕ} (ops :
       result.counts.tableQueries ≤ 2 * n + 2 * graph.adjacencyEntryCount ∧
       result.counts.graphQueries ≤ 2 * n + 2 * graph.adjacencyEntryCount
 
-/-- With nonnegative prices $c_i,c_e,c_d$ for queue operations and unit outside-access prices,
-the total charge of an indexed Dijkstra run on $n$ vertices and $m$ adjacency entries is at most
-$n(c_i+c_e)+m c_d+4n+4m$. This also bounds an implementation's charged work if its aggregate
-queue cost is at most the sum of its operation prices for this run, as with amortized prices
-valid from the initialized queue. No particular queue's operation prices are assumed. -/
+/-- For a queue satisfying `QueueCalls.Valid`, charge nonnegative prices $c_i,c_e,c_d$ for its
+operations and one for each counted table or graph access. On a graph with $n$ vertices and $m$
+adjacency entries, a completed run of `runWithQueue` has charge at most
+$n(c_i+c_e)+m c_d+4n+4m$, excluding the final copy of the distances into the result. This bounds
+the work in the same cost model if the aggregate queue cost is at most the sum of the operation
+prices for this run, as with amortized prices valid from the initialized queue. -/
 public theorem_wanted runWithQueue_chargedCost_le {Q : Type*} {n : ℕ} (ops : QueueCalls Q n)
     (key : Q → Fin n → Option (WithTop ℕ)) (hvalid : ops.Valid key)
     (graph : DirectedAdjacency (Fin n)) (weight : Fin n → Fin n → ℕ) (source : Fin n)
