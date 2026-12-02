@@ -1,3 +1,11 @@
 # Phylogenetic diversity
 
 - [Greedy maximization of phylogenetic diversity](greedy-maximization-of-phylogenetic-diversity.md)
+
+- [Moments of the phylogenetic mean pairwise distance](moments-of-the-phylogenetic-mean-pairwise-distance/README.md)
+- [Standardized phylogenetic beta diversity](standardized-phylogenetic-beta-diversity/README.md)
+- [Axiomatic phylogenetic diversity indices and the uniqueness of Fair Proportion](axiomatic-phylogenetic-diversity-indices-and-the-uniqueness-of-fair-proportion.md)
+
+## Mathematical results
+
+- [Mean and variance of rooted phylogenetic diversity under rarefaction](rooted-phylogenetic-diversity-under-rarefaction.md)

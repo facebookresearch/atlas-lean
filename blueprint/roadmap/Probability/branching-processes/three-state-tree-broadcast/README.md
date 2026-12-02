@@ -1,4 +1,4 @@
-# Three-state broadcasting on trees
+# Three-state tree broadcast
 
 - [Three-state reconstruction on a Poisson tree above Kesten–Stigum](poisson-tree-above-kesten-stigum.md)
 - [Three-state reconstruction on a regular tree above Kesten–Stigum](regular-tree-above-kesten-stigum.md)

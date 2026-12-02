@@ -25,11 +25,15 @@ extension `hSeqZ`, the sequences `seqAZ` and `seqBZ`, the companion matrix `comp
 its power entry formula `qPowEntry`, and the proof `companionQ_pow_apply` that the formula
 gives the entries of `Q_p ^ n`.
 
-Statements from Kantaphon Kuhapatanakul and Pongpol Ruankong
-as presented in "On Generalized Leonardo `p`-Numbers",
-*Journal of Integer Sequences* 27 (2024), Article 24.4.6
-(<https://cs.uwaterloo.ca/journals/JIS/VOL27/Kuhapatanakul/kuha13.pdf>),
-Theorem 9.
+For natural numbers $p \ge 1$ and $n \ge 1$, the difference $A_p(n) - A_p(n-p)$ is the
+Fibonacci $p$-number $F_p(n)$. The proof uses the initial window and the recurrence for $A_p$
+to show that the difference obeys the Fibonacci $p$-recurrence.
+
+## References
+
+* Kantaphon Kuhapatanakul and Pongpol Ruankong, *On generalized Leonardo $p$-numbers*,
+  Journal of Integer Sequences 27 (2024), Article 24.4.6, Theorem 5 (p. 4) and Theorem 9 (p. 7).
+  <https://cs.uwaterloo.ca/journals/JIS/VOL27/Kuhapatanakul/kuha13.pdf>
 -/
 
 set_option autoImplicit false
@@ -432,7 +436,9 @@ private theorem hSeqZ_backward_step (seedA : ℤ → ℤ) (p : ℕ) (hp : 1 ≤ 
     exact hcorr
   rw [hs_eq, h1, h2, h3]
 
-private theorem seqAZ_rec (p : ℕ) (hp : 1 ≤ p) (t : ℤ) :
+/-- **Recurrence for $A_p$.** For $p \ge 1$ and every integer $t$,
+$A_p(t) = A_p(t-1) + A_p(t-p) - A_p(t-2p-1)$. -/
+theorem seqAZ_rec (p : ℕ) (hp : 1 ≤ p) (t : ℤ) :
     seqAZ p t = seqAZ p (t - 1) + seqAZ p (t - p) - seqAZ p (t - 2 * p - 1) :=
   hSeqZ_rec _ p hp t
 
@@ -440,17 +446,54 @@ private theorem seqBZ_rec (p : ℕ) (hp : 1 ≤ p) (t : ℤ) :
     seqBZ p t = seqBZ p (t - 1) + seqBZ p (t - p) - seqBZ p (t - 2 * p - 1) :=
   hSeqZ_rec _ p hp t
 
-private theorem seqAZ_of_mem_zero (p : ℕ) (z : ℤ)
+/-- **Nonpositive initial values of $A_p$.** The value is zero for $-p \le z \le 0$. -/
+theorem seqAZ_of_mem_zero (p : ℕ) (z : ℤ)
     (hz1 : -(p : ℤ) ≤ z) (hz2 : z ≤ 0) : seqAZ p z = 0 := by
   unfold seqAZ
   rw [hSeqZ_of_mem _ p z hz1 (by omega)]
   simp [hz2]
 
-private theorem seqAZ_of_mem_one (p : ℕ) (z : ℤ)
+/-- **Positive initial values of $A_p$.** The value is one for $1 \le z \le p$. -/
+theorem seqAZ_of_mem_one (p : ℕ) (z : ℤ)
     (hz1 : 1 ≤ z) (hz2 : z ≤ p) : seqAZ p z = 1 := by
   unfold seqAZ
   rw [hSeqZ_of_mem _ p z (by omega) (by omega)]
   simp [show ¬ (z ≤ 0) by omega]
+
+/-- **Fibonacci $p$-numbers as differences of $A_p$.** For all natural numbers $p \ge 1$ and
+$n \ge 1$, the Fibonacci $p$-number $F_p(n)$ equals $A_p(n) - A_p(n-p)$. Here
+$A_p : \mathbb{Z} \to \mathbb{Z}$ is the sequence with $A_p(t) = 0$ for $-p \le t \le 0$,
+$A_p(t) = 1$ for $1 \le t \le p$, and $A_p(t) = A_p(t-1) + A_p(t-p) - A_p(t-2p-1)$ for every
+integer $t$.
+
+Source: "On Generalized Leonardo `p`-Numbers", Journal
+of Integer Sequences 27 (2024), Article 24.4.6, Theorem 5. -/
+theorem fibonacciP_eq_seqAZ_sub (p n : ℕ) (hp : 1 ≤ p)
+    (hn : 1 ≤ n) :
+    (MetaMathlibExt.fibonacciP p n : ℤ) = seqAZ p (n : ℤ) - seqAZ p ((n : ℤ) - p) := by
+  -- Include zero so that the induction covers the first recurrence step at `p + 1`.
+  have hall (m : ℕ) : (MetaMathlibExt.fibonacciP p m : ℤ) =
+      seqAZ p (m : ℤ) - seqAZ p ((m : ℤ) - p) := by
+    induction m using Nat.strong_induction_on with
+    | ind m ih =>
+      by_cases hm : m ≤ p
+      · rcases Nat.eq_zero_or_pos m with rfl | hmpos
+        · simp [seqAZ_of_mem_zero p 0 (by omega) le_rfl,
+            seqAZ_of_mem_zero p (-(p : ℤ)) le_rfl (by omega)]
+        · rw [MetaMathlibExt.fibonacciP_eq_one p m hmpos hm,
+            seqAZ_of_mem_one p m (by omega) (by omega),
+            seqAZ_of_mem_zero p ((m : ℤ) - p) (by omega) (by omega)]
+          simp
+      · rw [MetaMathlibExt.fibonacciP_rec p m (by omega), Nat.cast_add,
+          ih (m - 1) (by omega), ih (m - p - 1) (by omega)]
+        rw [show ((m - 1 : ℕ) : ℤ) = (m : ℤ) - 1 by omega,
+          show ((m - p - 1 : ℕ) : ℤ) = (m : ℤ) - p - 1 by omega]
+        have hrec := seqAZ_rec p hp (m : ℤ)
+        rw [show (m : ℤ) - 2 * p - 1 = (m : ℤ) - p - 1 - p by omega] at hrec
+        rw [show (m : ℤ) - 1 - p = (m : ℤ) - p - 1 by omega]
+        omega
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hn)
+  exact hall (m + 1)
 
 private theorem seqBZ_of_mem_one_mid (p : ℕ) (z : ℤ)
     (hz1 : 1 ≤ z) (hz2 : z ≤ p) : seqBZ p z = 1 := by

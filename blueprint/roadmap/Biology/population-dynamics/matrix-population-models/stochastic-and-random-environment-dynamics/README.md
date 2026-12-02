@@ -6,3 +6,11 @@ Invasion rates, stochastic persistence and exclusion, random-environment branchi
 - [Competitive exclusion in stochastic environments](competitive-exclusion-in-stochastic-environments/README.md)
 - [Dispersal-induced growth in periodic environments](dispersal-induced-growth-in-periodic-environments/README.md)
 - [Stochastic coexistence and invasion rates](stochastic-coexistence-and-invasion-rates/README.md)
+- [Second derivatives of population growth rates](second-derivatives-of-population-growth-rates.md)
+- [Eigenvalue sensitivity formula: further results](eigenvalue-sensitivity-formula-further-results.md)
+- [Stochastic growth rate of random products of projection matrices](furstenberg-kesten-almost-sure-stochastic-growth-rate-of-random-matrix.md)
+- [Integrodifference equations in random environments](integrodifference-equations-in-random-environments/README.md)
+
+## Further mathematical reading
+
+- [Long-run growth, invasion rates and stochastic persistence in fluctuating environments](population-dynamics-reading-guide.md)

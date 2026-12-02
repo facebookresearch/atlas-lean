@@ -1197,51 +1197,9 @@ Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Art
 Theorem 7 (BZ duality). -/
 public theorem bzDualIndex_three : bzDualIndex [3] = [2, 1] := by decide
 
-/-- **The tail part of the map $U$.** A word is a finite sequence $z_{k_1} \cdots z_{k_s}$ of
-letters $z_k$, $k \in \mathbb{N}$. This map sends the empty word to itself and, for $s \ge 1$,
-sends $z_{k_1} \cdots z_{k_s}$ to the formal $\mathbb{Q}$-linear combination of words
-$$\sum \binom{k_1 - 1}{n_1 - 1} \cdots \binom{k_s - 1}{n_s - 1} \, z_{n_1} \cdots z_{n_s}$$
-over $1 \le n_j \le k_j$ for $1 \le j \le s$ (an empty sum is $0$). The map $U$ from OOZ to BZ
-words applies it to the letters after the first.
 
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Proposition 12 (i) (after Ebrahimi-Fard, Manchon and Singer, the map `U`). -/
-public noncomputable def oozToBZTail : List ℕ → (List ℕ →₀ ℚ)
-  | [] => Finsupp.single [] 1
-  | b :: k => ∑ n ∈ Finset.Icc 1 b,
-      (((b - 1).choose (n - 1) : ℕ) : ℚ) • (oozToBZTail k).mapDomain (List.cons n)
 
-/-- **The map $U$ from OOZ to BZ words.** A word is a finite sequence $z_{k_1} \cdots z_{k_r}$ of
-letters $z_k$, $k \in \mathbb{N}$. The map $U$ sends each word to a formal $\mathbb{Q}$-linear
-combination of words: $U(\mathbf{1}) = \mathbf{1}$ for the empty word $\mathbf{1}$, and for
-$r \ge 1$
-$$U(z_{k_1} \cdots z_{k_r}) = \sum \binom{k_1 - 2}{n_1 - 2} \binom{k_2 - 1}{n_2 - 1} \cdots
-\binom{k_r - 1}{n_r - 1} \, z_{n_1} \cdots z_{n_r}$$
-where the sum runs over $2 \le n_1 \le k_1$ and $1 \le n_j \le k_j$ for $2 \le j \le r$ (an empty
-sum is $0$).
 
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Proposition 12 (i) (after Ebrahimi-Fard, Manchon and Singer, the map `U`). -/
-public noncomputable def oozToBZ : List ℕ → (List ℕ →₀ ℚ)
-  | [] => Finsupp.single [] 1
-  | a :: k => ∑ n ∈ Finset.Icc 2 a,
-      (((a - 2).choose (n - 2) : ℕ) : ℚ) • (oozToBZTail k).mapDomain (List.cons n)
-
-/-- **$U$ fixes the empty index.** Write $\mathbf{1}$ for the empty index. The map $U$ from OOZ to
-BZ indices sends $\mathbf{1}$ to the $\mathbb{Q}$-linear combination of indices consisting of
-$\mathbf{1}$ with coefficient $1$; that is, $U(\mathbf{1}) = \mathbf{1}$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Proposition 12 (i). -/
-public theorem oozToBZ_nil : oozToBZ [] = Finsupp.single [] 1 := rfl
-
-/-- **The map $U$ fixes $z_2$.** The map $U$ from OOZ to BZ words sends the one-letter word $z_2$
-to itself with coefficient $1$: $U(z_2) = z_2$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Proposition 12 (i). -/
-public theorem oozToBZ_two : oozToBZ [2] = Finsupp.single [2] 1 := by
-  simp [oozToBZ, oozToBZTail]
 
 /-- **OOZ-qMZVs of admissible indices via BZ-qMZVs.** Write $\zeta_q^{\mathrm{OOZ}}$ and
 $\zeta_q^{\mathrm{BZ}}$ for the Ohno–Okuda–Zudilin and Bradley–Zhao qMZVs. Let
@@ -1259,30 +1217,6 @@ public theorem_wanted oozQMZV_eq_sum_bzQMZV_oozToBZ (k : List ℕ) (hk : ∀ a �
     (hk₁ : ∀ a ∈ k.head?, 2 ≤ a) :
     oozQMZV k = (oozToBZ k).sum fun w c => c • bzQMZV w
 
-/-- **The map $U$ is a bijection on combinations of admissible indices.** Call an index
-$(k_1, \dots, k_r)$ of natural numbers admissible if all $k_i \ge 1$ and, when $r \ge 1$,
-$k_1 \ge 2$; the empty index is admissible. Extend the map $U$ from OOZ to BZ indices
-$\mathbb{Q}$-linearly to finite $\mathbb{Q}$-linear combinations of indices. This extension maps
-the set of $\mathbb{Q}$-linear combinations of admissible indices bijectively onto itself.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Proposition 12 (i) (`integers-2024-A6-prop-12`). -/
-public theorem_wanted bijOn_linearCombination_oozToBZ :
-    Set.BijOn (Finsupp.linearCombination ℚ oozToBZ)
-      (Finsupp.supported ℚ ℚ {w : List ℕ | (∀ a ∈ w, 1 ≤ a) ∧ ∀ a ∈ w.head?, 2 ≤ a})
-      (Finsupp.supported ℚ ℚ {w : List ℕ | (∀ a ∈ w, 1 ≤ a) ∧ ∀ a ∈ w.head?, 2 ≤ a})
-
-/-- **OOZ-qMZVs via SZ-qMZVs.** Write $\zeta_q^{\mathrm{OOZ}}$ and $\zeta_q^{\mathrm{SZ}}$ for the
-Ohno–Okuda–Zudilin and Schlesinger–Zudilin qMZVs. Let $k = (k_1, \dots, k_r)$ be an index of
-natural numbers that is empty or has $k_1 \ge 1$ (the entries $k_2, \dots, k_r$ may be $0$).
-Write the image of $k$ under the map $V$ from OOZ to SZ indices as a $\mathbb{Q}$-linear
-combination $V(k) = \sum_w c_w \, w$ of indices. Then
-$\zeta_q^{\mathrm{OOZ}}(k) = \sum_w c_w \, \zeta_q^{\mathrm{SZ}}(w)$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Proposition 12 (ii) (`integers-2024-A6-prop-12`). -/
-public theorem_wanted oozQMZV_eq_sum_szQMZV_oozToSZ (k : List ℕ) (hk₁ : ∀ a ∈ k.head?, 1 ≤ a) :
-    oozQMZV k = (oozToSZ k).sum fun w c => c • szQMZV w
 
 /-- **The map $V$ is a bijection on combinations of SZ-admissible indices.** Call an index
 $(k_1, \dots, k_r)$ of natural numbers SZ-admissible if it is empty or $k_1 \ge 1$ (the entries

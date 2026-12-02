@@ -21,6 +21,7 @@ DodgsonScore and its NP-completeness, due to Bartholdi, Tovey and Trick).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -54,11 +55,12 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+NP-completeness is split into the two statements that `WantedExt/README.md` ("Splitting an
+NP-completeness proof") describes: membership of `dodgsonScoreDec` in `Cslib.Complexity.NP`, and a
+polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`) to `dodgsonScoreDec` from SAT
+(`Cslib.CookLevin.satDec`), which is already proved NP-complete.
+`Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT turns the reduction into
+NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into NP-completeness.
 -/
 
 /-- An instance: the number of candidates `m`, the candidate `c`, the voters' preference lists
@@ -69,22 +71,22 @@ abbrev DodgsonScoreInstance := ℕ × ℕ × List (List ℕ) × ℕ
 def switchAt (l : List ℕ) (p : ℕ) : List ℕ :=
   (l.set p (l.getD (p + 1) 0)).set (p + 1) (l.getD p 0)
 
-/-- Apply the switch `(v, p)`: exchange the candidates at positions `p` and `p + 1` of voter
-`v`'s preference list. -/
+/-- Apply the switch `(v, p)`: replace voter `v`'s list by `switchAt` at `p`, an exchange of
+positions `p` and `p + 1` when both exist. At the last position a missing entry reads as `0`. -/
 def applySwitch (V : List (List ℕ)) (s : ℕ × ℕ) : List (List ℕ) :=
   V.set s.1 (switchAt (V.getD s.1 []) s.2)
 
-/-- `c` is a Condorcet winner for the preference lists `V` over `m` candidates: the lists are
-the orders of a profile `R` (voter `v` strictly prefers `a` to `b` exactly when `a` comes before
-`b` in `v`'s list), and in `R` the candidate `c` beats every other candidate by pairwise
-majority. -/
+/-- There is a profile `R` over `m` candidates whose strict comparisons for voter `v` are exactly
+the comparisons of ranks in `v`'s list, the rank of a candidate being its first occurrence, or
+the list length if it is absent; and in `R` every candidate with value `c` beats every other
+candidate by pairwise majority. For `c ≥ m` the majority tests are vacuous. -/
 def IsCondorcetWinner (m : ℕ) (V : List (List ℕ)) (c : ℕ) : Prop :=
   ∃ R : Profile (Fin m) (Fin V.length),
     (∀ v a b, (R v).lt a b ↔ (V.get v).idxOf a.1 < (V.get v).idxOf b.1) ∧
       ∀ a d : Fin m, a.1 = c → d ≠ a → MajorityPrefers R a d
 
-/-- Well-formedness of an instance: `c` is a candidate, every voter's list contains every
-candidate exactly once, and `k` is positive. -/
+/-- Well-formedness of an instance: `c` is a candidate, every voter's list is a permutation of
+`0, …, m - 1`, and `k` is positive. -/
 def WellFormed (i : DodgsonScoreInstance) : Prop :=
   i.2.1 < i.1 ∧ (∀ l ∈ i.2.2.1, l.Perm (List.range i.1)) ∧ 0 < i.2.2.2
 
@@ -101,12 +103,18 @@ noncomputable def dodgsonScoreDec : MetaMathlibExt.ComplexityTheory.DecisionProb
   | some i => decide (WellFormed i ∧ DodgsonScoreFeasible i)
   | none => false
 
-/-- **DODGSON SCORE is NP-complete.** Source: Bartholdi, Tovey and Trick (1989); Hemaspaandra,
+/-- **DODGSON SCORE belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted dodgsonScore_mem_NP :
+    dodgsonScoreDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to DODGSON SCORE.** The reduction is polynomial-time and preserves the decision
+on every bit string.
+
+For the underlying NP-hardness result: Bartholdi, Tovey and Trick (1989); Hemaspaandra,
 Hemaspaandra and Rothe (1997), Section 3. -/
-public theorem_wanted dodgsonScore_npComplete :
-    dodgsonScoreDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L dodgsonScoreDec
+public theorem_wanted satDec_polyManyOneRed_dodgsonScore :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec dodgsonScoreDec
 
 end MetaMathlibExt.Complexity.NPComplete.DodgsonScore

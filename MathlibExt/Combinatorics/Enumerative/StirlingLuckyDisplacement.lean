@@ -10,6 +10,7 @@ module
 
 import Mathlib.Algebra.BigOperators.Intervals
 public import Mathlib.Data.Fin.VecNotation
+import Mathlib.Data.List.Count
 import Mathlib.Data.List.Forall2
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.OfFn
@@ -30,12 +31,20 @@ spot numbers in the statements below are the paper's one-based numbers: the car
 at index `i : Fin (2 * n)` is car `i + 1`, and `stirlingParkSpot w i` is its
 one-based spot `p(i + 1)`.
 
+For `n ≥ 1`, an admissible lucky set `S` of order `n` yields two admissible lucky sets of
+order `n + 1`: `S` itself and `insert (2 * n + 1) S`.
+
 ## References
 
-* L. Colmenarejo, A. Dawkins, J. Elder, P. E. Harris, K. J. Harry, S. Kara, D. Smith, and
-  B. E. Tenner, *On the Lucky and Displacement Statistics of Stirling Permutations*,
-  Journal of Integer Sequences 27 (2024), Article 24.6.7, pp. 1–24. The penultimate-car
-  characterization follows Theorem 31 (p. 13).
+* Laura Colmenarejo, Jennifer Elder, Kimberly J. Harry, Dorian Smith, Aleyah Dawkins,
+  Pamela E. Harris, Selvi Kara, and Bridget Eileen Tenner,
+  *On the Lucky and Displacement Statistics of Stirling Permutations*,
+  Journal of Integer Sequences 27 (2024), Article 24.6.7, pp. 1–24. The extension of
+  admissible lucky sets follows Theorem 23 (p. 11), and the penultimate-car characterization
+  follows Theorem 31 (p. 13).
+* The argument for stability of parking spots on the prefix adapts the comparison by skipped
+  spots in `ExtremelyLuckyDisplacement.spot_eq_at_high` in this module
+  (`MathlibExt.Combinatorics.Enumerative.StirlingLuckyDisplacement`).
 -/
 
 open MathlibExt.Combinatorics.Enumerative.LuckyCarsWanted (parkSpots)
@@ -774,6 +783,191 @@ public theorem stirling_penultimate_lucky_iff (n : ℕ) (w : Fin (2 * n) → ℕ
       simp [hlast_eq]
     have hle := Finset.card_le_card hsub
     simp [hcard, hji.ne, (hji.trans hilast).ne, hilast.ne] at hle
+
+namespace IsAdmissibleLuckySet
+
+open MathlibExt.Combinatorics.Enumerative.LuckyCarsWanted
+
+-- Shift the original alphabet by `d` and append two copies of the new letter `c`.
+private def extendWord {n : ℕ} (w : Fin (2 * n) → ℕ) (d c : ℕ) : Fin (2 * (n + 1)) → ℕ :=
+  Fin.append (fun i => w i + d) (fun _ : Fin 2 => c)
+
+private theorem isStirlingPermutation_extendWord {n d c : ℕ} {w : Fin (2 * n) → ℕ}
+    (hw : IsStirlingPermutation n w) (hd : d ≤ 1) (hc : c ∈ Finset.Icc 1 (n + 1))
+    (hfresh : c < 1 + d ∨ n + d < c) : IsStirlingPermutation (n + 1) (extendWord w d c) := by
+  have hne (i : Fin (2 * n)) : w i + d ≠ c := by
+    obtain ⟨hlo, hhi⟩ := Finset.mem_Icc.mp (hw.letter_mem_Icc i)
+    omega
+  apply IsStirlingPermutation.of_count_ofFn
+  · intro i
+    refine Fin.addCases (motive := fun j => extendWord w d c j ∈ Finset.Icc 1 (n + 1))
+      (fun j => ?_) (fun j : Fin 2 => ?_) i
+    · obtain ⟨hlo, hhi⟩ := Finset.mem_Icc.mp (hw.letter_mem_Icc j)
+      rw [show extendWord w d c (j.castAdd 2) = w j + d from Fin.append_left ..]
+      exact Finset.mem_Icc.mpr ⟨by omega, by omega⟩
+    · have hj : extendWord w d c (j.natAdd (2 * n)) = c := Fin.append_right ..
+      exact hj.symm ▸ hc
+  · intro v hv
+    rw [extendWord, List.ofFn_fin_append, List.ofFn_const, List.count_append]
+    simp only [List.count_replicate, beq_iff_eq]
+    by_cases hvc : v = c
+    · subst v
+      have hzero : (List.ofFn fun i => w i + d).count c = 0 :=
+        List.count_eq_zero.mpr fun h => by
+          obtain ⟨i, hi⟩ := List.mem_ofFn.mp h
+          exact hne i hi
+      simp [hzero]
+    · obtain ⟨hcl, hcu⟩ := Finset.mem_Icc.mp hc
+      obtain ⟨hvl, hvu⟩ := Finset.mem_Icc.mp hv
+      have hsub : v - d ∈ Finset.Icc 1 n := Finset.mem_Icc.mpr ⟨by omega, by omega⟩
+      have hvd : v - d + d = v := by omega
+      have hcount : (List.ofFn fun i => w i + d).count v = 2 := by
+        rw [← hvd, List.ofFn_comp' w (· + d),
+          List.count_map_of_injective _ (· + d) (fun a b h => Nat.add_right_cancel h),
+          hw.count_ofFn, ite_eq_left hsub]
+      simp [hcount, Ne.symm hvc]
+  · intro a b k hab hbk hak
+    -- An equal pair either lies in the old prefix or is the adjacent pair at the end.
+    by_cases hprefix : k.val < 2 * n
+    · let k' : Fin (2 * n) := ⟨k.val, hprefix⟩
+      let b' : Fin (2 * n) := ⟨b.val, (Fin.lt_def.mp hbk).trans hprefix⟩
+      let a' : Fin (2 * n) := ⟨a.val, (Fin.lt_def.mp hab).trans b'.isLt⟩
+      have ea : a = a'.castAdd 2 := Fin.ext rfl
+      have eb : b = b'.castAdd 2 := Fin.ext rfl
+      have ek : k = k'.castAdd 2 := Fin.ext rfl
+      simp only [ea, ek, extendWord, Fin.append_left] at hak
+      have hlt := hw.lt_of_eq_of_between (i := a') (j := b') (k := k') hab hbk
+        (Nat.add_right_cancel hak)
+      simpa only [ea, eb, extendWord, Fin.append_left] using Nat.add_lt_add_right hlt d
+    · by_cases hap : a.val < 2 * n
+      · let j : Fin 2 := ⟨k.val - 2 * n, by have := k.isLt; omega⟩
+        have ek : k = j.natAdd (2 * n) := Fin.ext (by simp [j]; omega)
+        have hk : extendWord w d c k = c := ek.symm ▸ (Fin.append_right ..)
+        let i : Fin (2 * n) := ⟨a.val, hap⟩
+        have ea : a = i.castAdd 2 := Fin.ext rfl
+        exact (hne i (by simpa only [ea, extendWord, Fin.append_left] using hak.trans hk)).elim
+      · have hkn := k.isLt
+        simp only [Fin.lt_def] at hab hbk
+        omega
+
+-- A prefix car keeps its spot, up to the same translation as its preference.
+private theorem extendWord_parkSpot {n d c : ℕ} {w : Fin (2 * n) → ℕ}
+    (hw : IsStirlingPermutation n w)
+    (hv : IsStirlingPermutation (n + 1) (extendWord w d c)) (hd : d ≤ 1) (i : Fin (2 * n)) :
+    stirlingParkSpot (extendWord w d c) (i.castAdd 2) = stirlingParkSpot w i + d := by
+  let v := extendWord w d c
+  change IsStirlingPermutation (n + 1) v at hv
+  change stirlingParkSpot v (i.castAdd 2) = stirlingParkSpot w i + d
+  induction i using (wellFounded_lt (α := Fin (2 * n))).induction with
+  | h i ih =>
+    have hvi : v (i.castAdd 2) = w i + d := Fin.append_left ..
+    have hOld := stirlingTotalDisplacement_eq.pref_le_spot hw.letter_mem_Icc i
+    have hNew := stirlingTotalDisplacement_eq.pref_le_spot hv.letter_mem_Icc (i.castAdd 2)
+    rw [hvi] at hNew
+    have hBound : stirlingParkSpot w i ≤ 2 * n := (parkSpots (stirlingPref w) i).isLt
+    have hPos := (Finset.mem_Icc.mp (hw.letter_mem_Icc i)).1
+    apply le_antisymm
+    · by_contra! hlt
+      -- If the new run passes the translated spot, it must have filled it earlier.
+      let q : Fin (2 * (n + 1)) := ⟨stirlingParkSpot w i + d - 1, by omega⟩
+      obtain ⟨j, hj⟩ := stirlingTotalDisplacement_eq.spots_surjective hv q
+      have hjSpot : stirlingParkSpot v j = stirlingParkSpot w i + d := by
+        rw [stirlingParkSpot, hj]
+        change stirlingParkSpot w i + d - 1 + 1 = _
+        omega
+      have hji : j < i.castAdd 2 := ExtremelyLuckyDisplacement.earlier_of_skipped hv
+        (by rw [hvi, hjSpot]; omega) (by rwa [hjSpot])
+      let j' : Fin (2 * n) := ⟨j.val, (Fin.lt_def.mp hji).trans i.isLt⟩
+      have hj' : j'.castAdd 2 = j := Fin.ext rfl
+      have hprev := ih j' (show j' < i from hji)
+      rw [hj', hjSpot] at hprev
+      exact (show j' < i from hji).ne (ExtremelyLuckyDisplacement.spot_injective hw
+        (Nat.add_right_cancel hprev).symm)
+    · by_contra! hlt
+      -- If the new run stops short, the old run must have filled the corresponding spot earlier.
+      let q : Fin (2 * n) := ⟨stirlingParkSpot v (i.castAdd 2) - d - 1, by omega⟩
+      obtain ⟨j, hj⟩ := stirlingTotalDisplacement_eq.spots_surjective hw q
+      have hjSpot : stirlingParkSpot w j + d = stirlingParkSpot v (i.castAdd 2) := by
+        rw [stirlingParkSpot, hj]
+        change stirlingParkSpot v (i.castAdd 2) - d - 1 + 1 + d = _
+        omega
+      have hji : j < i := ExtremelyLuckyDisplacement.earlier_of_skipped hw (by omega) (by omega)
+      have he := ExtremelyLuckyDisplacement.spot_injective hv ((ih j hji).trans hjSpot)
+      exact hji.ne (Fin.ext (congrArg (fun k : Fin (2 * (n + 1)) => k.val) he))
+
+private theorem luckySet_extendWord {n d c : ℕ} {w : Fin (2 * n) → ℕ}
+    (hw : IsStirlingPermutation n w) (hv : IsStirlingPermutation (n + 1) (extendWord w d c))
+    (hd : d ≤ 1) : stirlingLuckySet (extendWord w d c) =
+      if c = 1 then insert (2 * n + 1) (stirlingLuckySet w) else stirlingLuckySet w := by
+  let v := extendWord w d c
+  change stirlingLuckySet v = _
+  have mem_lucky {m : ℕ} (u : Fin (2 * m) → ℕ) (i : Fin (2 * m)) :
+      i.val + 1 ∈ stirlingLuckySet u ↔ stirlingParkSpot u i = u i := by
+    simp only [stirlingLuckySet, Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and]
+    exact ⟨fun ⟨j, hj, hji⟩ => (Fin.ext (Nat.add_right_cancel hji) : j = i) ▸ hj,
+      fun h => ⟨i, h, rfl⟩⟩
+  have in_range {m : ℕ} {u : Fin (2 * m) → ℕ} {a : ℕ} (ha : a ∈ stirlingLuckySet u) :
+      1 ≤ a ∧ a ≤ 2 * m := by
+    obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp ha
+    exact ⟨Nat.succ_pos _, i.isLt⟩
+  have hpen : 2 * n + 1 ∈ stirlingLuckySet v ↔ c = 1 := by
+    let i : Fin (2 * (n + 1)) := (0 : Fin 2).natAdd (2 * n)
+    have hi : i.val + 1 = 2 * (n + 1) - 1 := by
+      simp only [i, Fin.val_natAdd, Fin.val_zero]
+      omega
+    have he : v i = c := Fin.append_right ..
+    rw [show 2 * n + 1 = 2 * (n + 1) - 1 by omega,
+      stirling_penultimate_lucky_iff (n + 1) v hv i hi, he]
+  have hlast := (one_mem_and_two_mul_not_mem (n + 1) (by omega) _ ⟨v, hv, rfl⟩).2
+  ext a
+  have hrhs : a ∈ (if c = 1 then insert (2 * n + 1) (stirlingLuckySet w) else
+      stirlingLuckySet w) ↔ (a = 2 * n + 1 ∧ c = 1) ∨ a ∈ stirlingLuckySet w := by
+    by_cases hc : c = 1 <;> simp [hc]
+  rw [hrhs]
+  by_cases ha : 1 ≤ a ∧ a ≤ 2 * n
+  · let i : Fin (2 * n) := ⟨a - 1, by omega⟩
+    have hi : i.val + 1 = a := by simp [i]; omega
+    have hi' : (i.castAdd 2).val + 1 = a := hi
+    rw [← hi', mem_lucky, hi', ← hi, mem_lucky, hi, or_iff_right (show
+      ¬ (a = 2 * n + 1 ∧ c = 1) by omega)]
+    change stirlingParkSpot (extendWord w d c) (i.castAdd 2) =
+      extendWord w d c (i.castAdd 2) ↔ _
+    rw [extendWord_parkSpot hw hv hd,
+      show extendWord w d c (i.castAdd 2) = w i + d from Fin.append_left ..,
+      Nat.add_right_cancel_iff]
+  · rw [or_iff_left (fun h => ha (in_range h))]
+    constructor
+    · intro h
+      obtain ⟨_, htop⟩ := in_range h
+      have he : a = 2 * n + 1 := by
+        by_contra hne
+        have ha' : a = 2 * (n + 1) := by omega
+        exact hlast (ha' ▸ h)
+      exact ⟨he, hpen.mp (he ▸ h)⟩
+    · rintro ⟨rfl, hc⟩
+      exact hpen.mpr hc
+
+end IsAdmissibleLuckySet
+
+/-- **Extending admissible lucky sets.** Let $n \ge 1$. If $S$ is an $n$-admissible lucky set,
+then both $S$ and $S \cup \{2n + 1\}$ are $(n + 1)$-admissible lucky sets.
+
+The hypothesis $n \ge 1$ is added: the empty set is $0$-admissible but not $1$-admissible.
+
+Source: L. Colmenarejo et al., *On the Lucky and Displacement Statistics of
+Stirling Permutations*, Journal of Integer Sequences 27 (2024), Article 24.6.7,
+Theorem 23 (`jis-2024-24.6.7-thm-23`). -/
+public theorem IsAdmissibleLuckySet.succ (n : ℕ) (hn : 1 ≤ n) (S : Finset ℕ)
+    (hS : IsAdmissibleLuckySet n S) :
+    IsAdmissibleLuckySet (n + 1) S ∧ IsAdmissibleLuckySet (n + 1) (insert (2 * n + 1) S) := by
+  obtain ⟨w, hw, rfl⟩ := hS
+  have hlarge := IsAdmissibleLuckySet.isStirlingPermutation_extendWord hw (d := 0)
+    (c := n + 1) (by omega) (by simp) (Or.inr (by omega))
+  have hsmall := IsAdmissibleLuckySet.isStirlingPermutation_extendWord hw (d := 1)
+    (c := 1) (by omega) (by simp) (Or.inl (by omega))
+  exact ⟨⟨_, hlarge, by simpa only [ite_eq_right (show n + 1 ≠ 1 by omega)] using
+      IsAdmissibleLuckySet.luckySet_extendWord hw hlarge (by omega)⟩,
+    ⟨_, hsmall, by simpa using IsAdmissibleLuckySet.luckySet_extendWord hw hsmall (by omega)⟩⟩
 
 /-- **Extremely lucky Stirling permutations are determined by their displacements.** Let $w$ and
 $w'$ be Stirling permutations of order $n$, and suppose that $w$ is extremely lucky, that is, its
