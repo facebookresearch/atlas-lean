@@ -11,6 +11,7 @@ public import MathlibExt.Algebra.Homology.ZeroDifferential
 public import Mathlib.Algebra.Homology.Monoidal
 public import Mathlib.CategoryTheory.Monoidal.Mon
 public import Mathlib.CategoryTheory.Monoidal.Subcategory
+public import Mathlib.CategoryTheory.Monoidal.Closed.Braided
 
 /-!
 # Monoidal reconstruction of zero-differential complexes
@@ -64,7 +65,9 @@ theorem tensor_zero {K L : HomologicalComplex V c} [HasTensor K L]
     (hK : ZeroDifferential K) (hL : ZeroDifferential L) :
     ZeroDifferential (tensorObj K L) := by
   intro i j
-  apply GradedObject.Monoidal.tensorObj_ext
+  change (mapBifunctor K L (curriedTensor V) c).d i j = 0
+  apply HomologicalComplex.mapBifunctor.hom_ext (K₁ := K) (K₂ := L)
+    (F := curriedTensor V) (c := c)
   intro p q hpq
   change ιMapBifunctor K L (curriedTensor V) c p q i hpq ≫
     (mapBifunctor K L (curriedTensor V) c).d i j = _
@@ -138,9 +141,10 @@ theorem ofGradedFunctor_mu_f (X Y : GradedObject I V) (i : I) :
   letI instEquivalenceMono : E.IsMonoidal := by infer_instance
   have hc (Z : GradedObject I V) : E.counitIso.hom.app Z = 𝟙 Z := by rfl
   have hμ := E.functor_map_μ_inverse_comp_counitIso_hom_app_tensor X Y
-  simp only [hc, Category.comp_id, MonoidalCategory.tensorHom_id] at hμ
+  simp only [hc, MonoidalCategory.id_tensorHom_id, Category.comp_id] at hμ
   have hμi := congrArg
     (fun f : E.functor.obj (E.inverse.obj X ⊗ E.inverse.obj Y) ⟶ X ⊗ Y => f i) hμ
+  dsimp only [E] at hμi
   have hi : (Functor.LaxMonoidal.μ (fromGraded V c) X Y).hom.f i =
       𝟙 ((X ⊗ Y) i) := by
     exact hμi.trans (degrees_delta_apply (E.inverse.obj X) (E.inverse.obj Y) i)
@@ -157,6 +161,7 @@ theorem ofGradedFunctor_delta_f (X Y : GradedObject I V) (i : I) :
   have h := congrArg
     (fun f : F.obj X ⊗ F.obj Y ⟶ F.obj X ⊗ F.obj Y => f.f i)
     (Functor.Monoidal.μ_δ F X Y)
+  dsimp only [F] at h
   simpa only [HomologicalComplex.comp_f, HomologicalComplex.id_f,
     ofGradedFunctor_mu_f, Category.id_comp] using h
 
