@@ -40,17 +40,12 @@ namespace MetaMathlibExt
 
 open Finset
 
-private theorem ceil_le_iff {a q x : ℕ} (hq : 0 < q) :
-    (a + q - 1) / q ≤ x ↔ a ≤ q * x := by
-  rw [← Nat.lt_succ_iff, Nat.div_lt_iff_lt_mul hq, Nat.succ_mul, Nat.mul_comm x q]
-  omega
-
 private theorem bound_iff {p q n i : ℕ} (hq : 0 < q) :
     i ≤ (n + 1) * q / (p + q) ↔ (p * i + q - 1) / q + i ≤ n + 1 := by
   rw [Nat.le_div_iff_mul_le (by omega : 0 < p + q), Nat.mul_add, Nat.mul_comm i p]
   by_cases hi : i ≤ n + 1
   · have h (c : ℕ) : c + i ≤ n + 1 ↔ c ≤ n + 1 - i := by omega
-    rw [h, ceil_le_iff hq, Nat.mul_comm q (n + 1 - i), Nat.sub_mul]
+    rw [h, (Nat.le_mul_iff_le_right hq).symm, Nat.mul_comm q (n + 1 - i), Nat.sub_mul]
     have := Nat.mul_le_mul_right q hi
     omega
   · have hlt := Nat.mul_lt_mul_of_pos_right (by omega : n + 1 < i) hq
@@ -63,7 +58,7 @@ private theorem count_eq_sum {p q : ℕ} (hp : 1 ≤ p) (hq : 1 ≤ q) (n : ℕ)
   let s := (Icc 1 n).powerset.filter fun F => n ∈ F ∧ ∀ x ∈ F, p * F.card ≤ q * x
   let t := Icc 1 ((n + 1) * q / (p + q))
   let L (i : ℕ) := (p * i + q - 1) / q
-  have lower {i x : ℕ} : L i ≤ x ↔ p * i ≤ q * x := ceil_le_iff hq
+  have lower {i x : ℕ} : L i ≤ x ↔ p * i ≤ q * x := (Nat.le_mul_iff_le_right hq).symm
   have erased (F : Finset ℕ) (hF : F ∈ s) :
       F.erase n ⊆ Ico (L F.card) n := by
     obtain ⟨hsub, _, hSch⟩ := mem_filter.mp hF

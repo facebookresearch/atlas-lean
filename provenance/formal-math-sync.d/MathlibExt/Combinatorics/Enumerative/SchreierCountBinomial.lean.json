@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/SchreierCountBinomial.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b1c76d425d529f484d941e604a42fe43614c54c24c5c9d267552ae65ef0d1674", "rationale": "Move the Formal-Math-derived statement and docstring of schreierCount_formula_and_recurrence from WantedExt/Combinatorics/Enumerative/GeneralizedSchreierPadovanWanted.lean into MathlibExt now that the binomial count formula and the signed recurrence have proofs. The original module continues to re-export the theorem."}
+  ]
+}
