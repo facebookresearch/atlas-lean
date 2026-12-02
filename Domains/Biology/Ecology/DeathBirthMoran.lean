@@ -140,9 +140,10 @@ For nonnegative weights, `r > 0`, a nonempty vertex set and an in-neighbour of p
 every vertex, `P` is a transition matrix and the all-mutant state `V` is absorbing, so `Pⁿ(S, V)`
 is the probability that the process started from the mutant set `S` reaches fixation within `n`
 steps. It increases with `n` (`monotone_pow_apply_univ`) and converges
-(`tendsto_fixationProbFrom`), and its limit is the probability of fixation. The definition is
-total: for other weights the limit may fail to exist, and `limUnder` then gives an unspecified
-value; for an empty vertex set the formula gives `0`.
+(`tendsto_fixationProbFrom`), its limit is the probability of fixation, and `ρ_dB` lies between
+`0` and `1` (`fixationProb_nonneg`, `fixationProb_le_one`). The definition is total: for other
+weights the limit may fail to exist, and `limUnder` then gives an unspecified value; for an empty
+vertex set the formula gives `0`.
 
 Source: J. Tkadlec, A. Pavlogiannis, K. Chatterjee and M. A. Nowak, "Limits on amplifiers of
 natural selection under death-Birth updating", PLoS Comput. Biol. 16 (2020) e1007494, Model
@@ -301,6 +302,18 @@ theorem fixationProbFrom_empty (hW : ∀ u v, 0 ≤ W u v) (hr : 0 < r)
   refine tendsto_nhds_unique (tendsto_fixationProbFrom hW hr hin ∅) ?_
   simp_rw [h]
   exact tendsto_const_nhds
+
+-- The fixation probability of a uniformly placed single mutant is a probability.
+theorem fixationProb_nonneg (hW : ∀ u v, 0 ≤ W u v) (hr : 0 < r) (hin : ∀ v, ∃ u, 0 < W u v) :
+    0 ≤ fixationProb W r :=
+  div_nonneg (sum_nonneg fun v _ => fixationProbFrom_nonneg hW hr hin {v}) (Nat.cast_nonneg _)
+
+theorem fixationProb_le_one (hW : ∀ u v, 0 ≤ W u v) (hr : 0 < r) (hin : ∀ v, ∃ u, 0 < W u v) :
+    fixationProb W r ≤ 1 := by
+  rw [fixationProb, div_le_one (Nat.cast_pos.2 Fintype.card_pos)]
+  calc ∑ v, fixationProbFrom W r {v} ≤ ∑ _v : V, (1 : ℝ) :=
+        sum_le_sum fun v _ => fixationProbFrom_le_one hW hr hin {v}
+    _ = Fintype.card V := by simp
 
 end Absorption
 
