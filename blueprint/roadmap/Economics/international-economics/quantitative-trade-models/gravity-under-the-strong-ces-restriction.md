@@ -10,7 +10,11 @@ with $\chi_{ij} > 0$, for constants $\varepsilon < 0$ and $\varepsilon'$. For $\
 
 $$\ln X_{ij} = A_i + B_j + \varepsilon\ln\tau_{ij} + \nu_{ij} \tag{24}$$
 
-with the exporter term $A_i = \ln N_i + \varepsilon'\ln w_i$, the importer term $B_j = \ln Y_j - \ln\sum_{i'}\chi_{i'j}N_{i'}w_{i'}^{\varepsilon'}\tau_{i'j}^{\varepsilon}$, and the pair term $\nu_{ij} = \ln\chi_{ij}$. In particular, under R3′ the partial elasticity of bilateral imports with respect to $\tau_{ij}$ in (24) is the trade elasticity $\varepsilon$.
+with the exporter term $A_i = \ln N_i + \varepsilon'\ln w_i$, the importer term
+
+$$B_j = \ln Y_j - \ln\sum_{i'}\chi_{i'j}N_{i'}w_{i'}^{\varepsilon'}\tau_{i'j}^{\varepsilon},$$
+
+and the pair term $\nu_{ij} = \ln\chi_{ij}$. In particular, under R3′ the partial elasticity of bilateral imports with respect to $\tau_{ij}$ in (24) is the trade elasticity $\varepsilon$.
 
 **Proof.** Take logarithms of the displayed form; all factors are positive.
 

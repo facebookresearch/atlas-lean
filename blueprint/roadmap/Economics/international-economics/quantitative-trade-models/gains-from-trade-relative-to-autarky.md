@@ -8,7 +8,9 @@ $$\hat W_j^{A} = \lambda_{jj}^{-1/\varepsilon},$$
 
 where $\lambda_{jj}$ is the domestic expenditure share in the initial equilibrium.
 
-**Proof.** The move to autarky is a foreign shock in country $j$ (one with $\tau'_{ij} = +\infty$ for $i \ne j$, which the [welfare formula](ex-post-welfare-formula.md) covers under (P)), and under autarky country $j$ spends only on domestic goods, so $\lambda_{jj}' = 1$ and $\hat\lambda_{jj} = 1/\lambda_{jj}$. The [welfare formula](ex-post-welfare-formula.md) gives $\hat W_j^A = (1/\lambda_{jj})^{1/\varepsilon} = \lambda_{jj}^{-1/\varepsilon}$.
+**Proof.** The move to autarky is a foreign shock in country $j$ (one with $\tau'_{ij} = +\infty$ for $i \ne j$, which the [welfare formula](ex-post-welfare-formula.md) covers under (P)), and under autarky country $j$ spends only on domestic goods, so $\lambda_{jj}' = 1$ and $\hat\lambda_{jj} = 1/\lambda_{jj}$. The [welfare formula](ex-post-welfare-formula.md) gives
+
+$$\hat W_j^A = (1/\lambda_{jj})^{1/\varepsilon} = \lambda_{jj}^{-1/\varepsilon}.$$
 
 ## Depends on
 

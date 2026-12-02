@@ -17,9 +17,17 @@ $$\beta\sum_{s'}\lambda_{ss'}\Pi_{s'} - (\Pi^e_s - K) = g_s(V), \qquad g_s(V) = 
 
 so $\Pi$ solves the Bellman equation exactly when $V = T(V)$ with $T(V)_s = \max\{0, g_s(V)\}$, and the firm enters in state $s$ exactly when $g_s(V) \le 0$.
 
-*Contraction.* Give $\mathbb R^3$ the metric of the maximum norm, under which it is a nonempty complete metric space. Since $t \mapsto \max\{0, t\}$ is $1$-Lipschitz and each row of $P$ sums to $1$, $|T(V)_s - T(W)_s| \le \beta\sum_{s'}\lambda_{ss'}|V_{s'} - W_{s'}| \le \beta\|V - W\|$, so $T$ is contracting with constant $\beta$.
+*Contraction.* Give $\mathbb R^3$ the metric of the maximum norm, under which it is a nonempty complete metric space. Since $t \mapsto \max\{0, t\}$ is $1$-Lipschitz and each row of $P$ sums to $1$,
 
-*An invariant set.* Let $S = \{V \in \mathbb R^3 : V_0 \le V_1 \le V_2\}$, a closed, hence complete, subset containing $0$. For $V \in S$ and each $s$, summation by parts gives $\sum_{s'}\lambda_{ss'}V_{s'} = V_0 + (V_1 - V_0)\sum_{s' \ge 1}\lambda_{ss'} + (V_2 - V_1)\lambda_{s2}$, which is nondecreasing in $s$ by uncertainty persistence, as $V_1 - V_0, V_2 - V_1 \ge 0$. Since $-\pi_s$ is nondecreasing in $s$, so is $g_s(V)$, and therefore so is $T(V)_s$: $T$ maps $S$ into itself.
+$$|T(V)_s - T(W)_s| \le \beta\sum_{s'}\lambda_{ss'}|V_{s'} - W_{s'}| \le \beta\|V - W\|,$$
+
+so $T$ is contracting with constant $\beta$.
+
+*An invariant set.* Let $S = \{V \in \mathbb R^3 : V_0 \le V_1 \le V_2\}$, a closed, hence complete, subset containing $0$. For $V \in S$ and each $s$, summation by parts gives
+
+$$\sum_{s'}\lambda_{ss'}V_{s'} = V_0 + (V_1 - V_0)\sum_{s' \ge 1}\lambda_{ss'} + (V_2 - V_1)\lambda_{s2},$$
+
+which is nondecreasing in $s$ by uncertainty persistence, as $V_1 - V_0, V_2 - V_1 \ge 0$. Since $-\pi_s$ is nondecreasing in $s$, so is $g_s(V)$, and therefore so is $T(V)_s$: $T$ maps $S$ into itself.
 
 *Parts 1 and 2.* By the [fixed point theorem on a complete invariant set](../../../Analysis/fixed-point-theory/banach-contraction-principle/exists-fixed-point-in-complete-invariant-set.md), applied with $x = 0 \in S$, $T$ has a fixed point $V^* \in S$. By [uniqueness of the fixed point](../../../Analysis/fixed-point-theory/banach-contraction-principle/fixed-point-unique.md), every fixed point of $T$ on $\mathbb R^3$ equals $V^*$; this proves part 1. Since $V^* \in S$, $g_s(V^*)$ is nondecreasing in $s$, so $g_s(V^*) \le 0$ implies $g_{s'}(V^*) \le 0$ for every $s' \le s$, which is part 2.
 

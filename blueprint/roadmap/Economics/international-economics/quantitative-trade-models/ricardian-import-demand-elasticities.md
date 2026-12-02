@@ -22,7 +22,11 @@ $$X_{ij} = \frac{c_{ij}^{1-\sigma}J_i(c_{\cdot j})}{\sum_{i'}c_{i'j}^{1-\sigma}J
 
     (The term $i = j$ is $0$ because $d\ln c_{jj} = 0$.)
 
-**Proof.** By (14), $\ln(X_{ij}/X_{jj}) = (1 - \sigma)(\ln c_{ij} - \ln c_{jj}) + \ln J_i - \ln J_j$, which depends on $(w, \tau)$ only through $c_{\cdot j}$.
+**Proof.** By (14),
+
+$$\ln(X_{ij}/X_{jj}) = (1 - \sigma)(\ln c_{ij} - \ln c_{jj}) + \ln J_i - \ln J_j,$$
+
+which depends on $(w, \tau)$ only through $c_{\cdot j}$.
 
 (1) For $i' \ne j$, $\partial\ln c_{k j}/\partial\ln\tau_{i'j} = \delta_{ki'}$. Differentiate.
 
