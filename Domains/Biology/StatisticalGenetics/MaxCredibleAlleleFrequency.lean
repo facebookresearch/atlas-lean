@@ -494,7 +494,8 @@ with probability `∑_{g ∈ C} P(g) · f(g)`.
    `q ≤ filteringAF n k` if and only if `maxToleratedCount n q < k`: a variant is flagged for a
    disorder of maximum credible frequency `q` exactly when its count exceeds the disorder's
    maximum tolerated count. For `k > 0`, `filteringAF n k` is the largest `f ≥ 0` with
-   `maxToleratedCount n f < k`, and `P(Poisson(n · filteringAF n k) ≥ k) = 0.05`. For every
+   `maxToleratedCount n f < k`, and `P(Poisson(n · filteringAF n k) ≥ k) = 0.05`, so that
+   `n · filteringAF n k` is Garwood's exact lower `95%` limit for a Poisson mean. For every
    frequency `f ≥ 0`, if `K` has law `Poisson(n · f)`, then `P(filteringAF n K ≤ f) ≥ 0.95`:
    `filteringAF n K` is a lower one-sided `95%` confidence bound for `f`.
 5. **Hypertrophic cardiomyopathy.** `maxCredibleAFDominant (1/500) (1/50) (1/2) = 4 · 10⁻⁵` and
