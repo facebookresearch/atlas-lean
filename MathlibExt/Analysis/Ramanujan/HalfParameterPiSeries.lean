@@ -1,16 +1,4 @@
 /-
-Copyright (c) Meta Platforms, Inc. and affiliates.
-All rights reserved.
-
-This source code is licensed under the license found in the
-LICENSE file in the root directory of this source tree.
--/
-
-/-
-Both telescoping proofs are adapted from RamanujanTau/RamanujanPi.lean in tomdif/RamanujanLean
-at 2ac9ad2c3e2b4157dc28cf7666402e242b806422. The original code for both identities is
-licensed as follows. The port and public interfaces have been modified for this library.
-
 MIT License
 
 Copyright (c) 2026 Thomas DiFiore
@@ -32,6 +20,22 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+-/
+
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
+Portions of this file are adapted from:
+
+`RamanujanTau/RamanujanPi.lean` in `tomdif/RamanujanLean`, revision
+2ac9ad2c3e2b4157dc28cf7666402e242b806422. Both telescoping proofs, their recurrences and the
+Wallis-product calculations come from that file. The port and public interfaces have been modified.
 -/
 module
 
