@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Algebra.Order.Floor.Div
 public import Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
+public import MathlibExt.Data.Nat.CeilSqrt
 import Mathlib.RingTheory.Polynomial.Cyclotomic.Expand
 import Mathlib.RingTheory.Polynomial.Cyclotomic.Factorization
 
@@ -105,22 +106,19 @@ theorem bsgsLinearMap_eq_linearMap1D {R : Type*} [Ring R] (ρ : R ≃+* R) {D g 
         simp [f, mem_range.mp hi]
 
 /-- The ceiling of the square root of `D`, with value zero at the empty dimension. -/
-abbrev bsgsBabySteps (D : ℕ) : ℕ := if D = 0 then 0 else (D - 1).sqrt + 1
+def bsgsBabySteps (D : ℕ) : ℕ := MathlibExt.Data.Nat.ceilSqrt D
 
 /-- The number of width-`g` blocks needed to cover `D` entries for `g > 0`.
 At `g = 0` Mathlib's natural ceiling division returns zero. -/
 def bsgsGiantSteps (D g : ℕ) : ℕ := D ⌈/⌉ g
 
 /-- The square of the ceiling square root covers `D`, including `D = 0`. -/
-theorem le_bsgsBabySteps_sq (D : ℕ) : D ≤ bsgsBabySteps D ^ 2 := by
-  cases D with
-  | zero => decide
-  | succ n => exact Nat.lt_succ_sqrt' n
+theorem le_bsgsBabySteps_sq (D : ℕ) : D ≤ bsgsBabySteps D ^ 2 :=
+  MathlibExt.Data.Nat.le_ceilSqrt_sq D
 
 /-- For positive `D`, one fewer baby step has square strictly less than `D`. -/
-theorem bsgsBabySteps_pred_sq_lt {D : ℕ} (hD : 0 < D) : (bsgsBabySteps D - 1) ^ 2 < D := by
-  obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hD.ne'
-  simpa [bsgsBabySteps] using Nat.lt_succ_of_le (Nat.sqrt_le' n)
+theorem bsgsBabySteps_pred_sq_lt {D : ℕ} (hD : 0 < D) : (bsgsBabySteps D - 1) ^ 2 < D :=
+  MathlibExt.Data.Nat.ceilSqrt_pred_sq_lt hD
 
 /-- For a positive width `g`, at most `h` giant steps suffice if and only if the `g` by `h`
 rectangle covers `D`. Thus the ceiling division is the least covering block count. -/
@@ -138,18 +136,19 @@ theorem bsgsLinearMap_sqrt_eq_linearMap1D {R : Type*} [Ring R] (ρ : R ≃+* R) 
     bsgsLinearMap ρ D (bsgsBabySteps D) (bsgsGiantSteps D (bsgsBabySteps D)) κ v =
       linearMap1D ρ D κ v := by
   apply bsgsLinearMap_eq_linearMap1D
-  cases D with
-  | zero => exact Nat.zero_le _
-  | succ n => exact le_mul_bsgsGiantSteps _ (Nat.succ_pos n.sqrt)
+  by_cases hD : D = 0
+  · simp [hD]
+  · exact le_mul_bsgsGiantSteps D (MathlibExt.Data.Nat.ceilSqrt_pos (Nat.pos_of_ne_zero hD))
 
 /-- The square-root schedule uses at most as many blocks as baby steps, also at `D = 0`. -/
 theorem bsgsGiantSteps_le_bsgsBabySteps (D : ℕ) :
     bsgsGiantSteps D (bsgsBabySteps D) ≤ bsgsBabySteps D := by
-  cases D with
-  | zero => decide
-  | succ n =>
-    apply (bsgsGiantSteps_le_iff (Nat.succ_pos n.sqrt)).mpr
-    simpa [pow_two, bsgsBabySteps] using le_bsgsBabySteps_sq (n + 1)
+  by_cases hD : D = 0
+  · subst D
+    decide
+  · have hg : 0 < bsgsBabySteps D := MathlibExt.Data.Nat.ceilSqrt_pos (Nat.pos_of_ne_zero hD)
+    apply (bsgsGiantSteps_le_iff hg).mpr
+    simpa only [pow_two] using le_bsgsBabySteps_sq D
 
 /-- With positive width `g`, the cached schedule has `g - 1` positive baby indices and
 `h - 1` positive giant indices, each with positive exponent `g*k`. These count applications,
@@ -172,7 +171,7 @@ theorem sqrt_rotation_minimal {D a b : ℕ} (hD : 0 < D) (hab : D ≤ a * b) :
     (bsgsBabySteps D - 1) + (bsgsGiantSteps D (bsgsBabySteps D) - 1) ≤ (a - 1) + (b - 1) := by
   let g := bsgsBabySteps D
   let h := bsgsGiantSteps D g
-  have hg : 0 < g := by cases D <;> simp_all [g, bsgsBabySteps]
+  have hg : 0 < g := MathlibExt.Data.Nat.ceilSqrt_pos hD
   have hle : h ≤ g := bsgsGiantSteps_le_bsgsBabySteps D
   have hs : (g - 1) ^ 2 < D := bsgsBabySteps_pred_sq_lt hD
   suffices pair : ∀ x y : ℕ, x ≤ y → D ≤ x * y → g + h ≤ x + y by

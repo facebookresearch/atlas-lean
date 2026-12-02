@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import CSLibExt.Coding.BivariateInterpolation
 import CSLibExt.Crypto.PPML.BabyStepGiantStepLinearMap
 import Mathlib.Algebra.Field.ZMod
 
@@ -17,21 +16,6 @@ import Mathlib.Algebra.Field.ZMod
 @[expose] public section
 
 namespace Cslib.Crypto.PPML.BabyStepGiantStepLinearMap
-
--- Agreement with the interpolation API without importing the coding library into production.
-example (D : ℕ) : bsgsBabySteps D = Cslib.CodingTheory.BivariateInterpolation.ceilSqrt D := by
-  cases D with
-  | zero => decide
-  | succ n =>
-    change n.sqrt + 1 = if (n + 1).sqrt ^ 2 = n + 1 then (n + 1).sqrt else (n + 1).sqrt + 1
-    split_ifs with h
-    · have hlt : n.sqrt < (n + 1).sqrt := Nat.sqrt_lt'.mpr (by omega)
-      have hub : (n + 1).sqrt ≤ n.sqrt + 1 := Nat.sqrt_succ_le_succ_sqrt n
-      omega
-    · have hle := Nat.sqrt_le' (n + 1)
-      have ha := Nat.le_sqrt'.mpr (show (n + 1).sqrt ^ 2 ≤ n by omega)
-      have hb : n.sqrt ≤ (n + 1).sqrt := Nat.sqrt_le_sqrt (Nat.le_succ n)
-      omega
 
 -- At output zero a forward shift reads the old value at the last slot.
 example : slotRotation ℤ 6 (fun q => (q.val : ℤ)) 0 = 5 := by decide
