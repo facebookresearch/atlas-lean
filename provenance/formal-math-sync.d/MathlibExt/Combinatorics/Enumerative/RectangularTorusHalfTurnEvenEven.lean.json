@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/RectangularTorusHalfTurnEvenEven.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8181a3e22292bd419142793ed045d95e6b61bfa297c04c947740562444ca51f3", "rationale": "Prove rectangularTorus_r2_even_even and move it from WantedExt/Combinatorics/Enumerative/GridCylinderTorusTilingsWanted.lean with the original name, statement, and docstring. Also: Expose the existing reflection and odd-shift counts for the shifted quarter-turn enumeration."}
+  ]
+}
