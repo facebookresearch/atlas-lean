@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Mathlib.Tactic.NormNum
+import MathlibExt.Combinatorics.Enumerative.Partition.OverpartitionCongruence
 import MathlibExt.Combinatorics.Enumerative.Partition.OverpartitionOddSquareRecurrence
 
 namespace MetaMathlibExt.overpartitionOdd_square_recurrence
@@ -124,3 +125,36 @@ example : leftSum 2 = rightSum 2 :=
   overpartitionOdd_pentagonal_sum_eq_oddDistincts 2
 
 end MetaMathlibExt.overpartitionOdd_square_recurrence
+
+namespace MetaMathlibExt
+
+private def squareTestIndices (n : ℕ) : Finset ℤ :=
+  (Finset.Icc (-(n : ℤ)) n).filter (fun j : ℤ => 2 * j ^ 2 ≤ (n : ℤ))
+
+private def distinctEvenSquareSum (n : ℕ) : ℤ :=
+  ∑ j ∈ squareTestIndices n,
+    (-1 : ℤ) ^ j.natAbs * (distinctEvenPartsCount (n - (2 * j ^ 2).toNat) : ℤ)
+
+private def squareTestWeight (n d : ℕ) : ℤ :=
+  ∑ j ∈ squareTestIndices n, if (2 * j ^ 2).toNat = d then (-1 : ℤ) ^ j.natAbs else 0
+
+-- Compute the empty-partition term independently of the recurrence.
+private theorem distinctEvenPartsCount_zero_fixture : distinctEvenPartsCount 0 = 1 := by decide
+
+example : distinctEvenSquareSum 0 = 1 := by
+  unfold distinctEvenSquareSum
+  rw [show squareTestIndices 0 = {0} by decide]
+  simp [distinctEvenPartsCount_zero_fixture]
+
+-- Both roots of each nonzero square contribute. The signs at ±1 and ±2 differ.
+example : squareTestWeight 8 0 = 1 ∧ squareTestWeight 8 2 = -2 ∧
+    squareTestWeight 8 8 = 2 := by decide
+
+-- The recurrence distinguishes a nontriangular degree from a positive triangular degree.
+example : distinctEvenSquareSum 2 = 0 :=
+  (distinctEvenParts_square_recurrence (n := 2)).trans (by decide)
+
+example : distinctEvenSquareSum 10 = 1 :=
+  (distinctEvenParts_square_recurrence (n := 10)).trans (by decide)
+
+end MetaMathlibExt
