@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Algebra.IntegerGroupDeterminantsC4SqProductClasses
+import MathlibExt.Algebra.IntegerGroupDeterminantsC4SqC4SqDCrossTermsModFour
+import MathlibExt.Algebra.IntegerGroupDeterminantsC4SqNormProduct
 import Mathlib.Tactic.NormNum
 
 /-!
@@ -70,5 +72,53 @@ example (a : Fin 4 × Fin 4 → ℤ) (hb : c4SqB a = ![1, 0, 0, 0])
   apply (c4Sq_circulantDetFour_product_classes a h).2.1
   rw [hb, hc]
   decide
+
+private def crossSum (a : Fin 4 × Fin 4 → ℤ) : ℤ :=
+  c4SqB a 0 * c4SqB a 2 + c4SqB a 1 * c4SqB a 3 +
+    c4SqC a 0 * c4SqC a 2 + c4SqC a 1 * c4SqC a 3
+
+-- Take a₃ = a₆ = a₇ = 1 and all other coefficients zero. The four squared lengths
+-- are 5, 1, 5, 1, and the opposite-pair products of the eight differences sum to zero.
+example (a : Fin 4 × Fin 4 → ℤ) (hd : c4SqD a = ![0, 0, 0, 1, 0, 0, 1, 1]) :
+    crossSum a ≡ 0 [ZMOD 4] ∧
+      (c4SqBeta a).norm = (8 * 0 + 1) * (8 * 1 - 3) ∧
+      (c4SqGamma a).norm = (8 * 0 + 1) * (8 * 1 - 3) ∧
+      (8 * 1 - 3 : ℤ) ∈ primesFiveModEight ∧ (0 : ℤ) ≡ 1 + 1 [ZMOD 2] := by
+  obtain ⟨hβ, hγ⟩ := c4Sq_norm_beta_gamma_eq a
+  rw [hd] at hβ hγ
+  have hQ := (c4SqD_cross_terms_mod_four a).1
+  rw [hd] at hQ
+  refine ⟨hQ.symm.trans (by decide), hβ.trans (by decide), hγ.trans (by decide),
+    five_thirteen_mem_primesFiveModEight.1, by decide⟩
+
+-- Take a₂ = a₃ = a₅ = a₆ = a₇ = 1 and all other coefficients zero. The squared lengths
+-- are 13, 1, 5, 1, and d₅d₇ = 1 is the only nonzero opposite-pair product.
+example (a : Fin 4 × Fin 4 → ℤ) (hd : c4SqD a = ![0, 0, 1, 1, 0, 1, 1, 1]) :
+    crossSum a ≡ 2 [ZMOD 4] ∧
+      (c4SqBeta a).norm = (8 * 0 + 1) * (8 * 2 - 3) ∧
+      (c4SqGamma a).norm = (8 * 0 + 1) * (8 * 1 - 3) ∧
+      (8 * 2 - 3 : ℤ) ∈ primesFiveModEight ∧ (8 * 1 - 3 : ℤ) ∈ primesFiveModEight ∧
+      ¬ (0 : ℤ) ≡ 2 + 1 [ZMOD 2] := by
+  obtain ⟨hβ, hγ⟩ := c4Sq_norm_beta_gamma_eq a
+  rw [hd] at hβ hγ
+  have hQ := (c4SqD_cross_terms_mod_four a).1
+  rw [hd] at hQ
+  refine ⟨hQ.symm.trans (by decide), hβ.trans (by decide), hγ.trans (by decide),
+    five_thirteen_mem_primesFiveModEight.2, five_thirteen_mem_primesFiveModEight.1, by decide⟩
+
+-- For the second sample the row sums are (0, 1, 2, 2), so their pair sums have opposite parity.
+example (a : Fin 4 × Fin 4 → ℤ) (hd : c4SqD a = ![0, 0, 1, 1, 0, 1, 1, 1])
+    (hb : c4SqB a = ![0, 1, 2, 2]) :
+    ∃ j m n : ℤ, 8 * m - 3 ∈ primesFiveModEight ∧ 8 * n - 3 ∈ primesFiveModEight ∧
+      ¬ j ≡ m + n [ZMOD 2] ∧
+      (c4SqBeta a).norm * (c4SqGamma a).norm = (8 * j + 1) * (8 * m - 3) * (8 * n - 3) := by
+  have hpar : ¬ c4SqB a 0 + c4SqB a 2 ≡ c4SqB a 1 + c4SqB a 3 [ZMOD 2] := by
+    rw [hb]; decide
+  have hβ := (c4Sq_norm_beta_gamma_eq a).1
+  rw [hd] at hβ
+  have hn : (c4SqBeta a).norm ≡ -3 [ZMOD 8] := hβ ▸ (by decide +revert)
+  have hQ := (c4SqD_cross_terms_mod_four a).1
+  rw [hd] at hQ
+  exact (c4Sq_norm_beta_gamma_prime_factors a hpar hn).2 (hQ.symm.trans (by decide))
 
 end MetaMathlibExt
