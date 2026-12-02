@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"backport": "pending", "disposition": "diverged", "path": "MathlibExt/Algebra/Category/ModuleCat/TensorPiFiniteFactor.lean", "published_sha256": "728cab8b28cd37549df139c63f2c9827214da9900a31ae8aa882b8bcccb96fca", "rationale": "Generalize the original integer-product comparisons to an arbitrary index universe, with module carriers in the working maximum of index and carrier universes. Retain the finite categorical projectivity and finite-generation hypotheses without a Small premise on the scalar ring, the canonical coordinate maps and their bijectivity proof. The original integer-indexed contracts are the index-universe-zero specialization; shared common-annihilator bounds replace repeated setup.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "695407aeafda8d11f171720bb42aa9936735cd5f74bf7761351b6d78ba95a72e"}
+  ]
+}
