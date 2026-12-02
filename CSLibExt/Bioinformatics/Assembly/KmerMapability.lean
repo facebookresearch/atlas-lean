@@ -39,15 +39,16 @@ open Cslib.Algorithms.Lean.StringMatching
 variable {α ι : Type*}
 
 /-- Over an alphabet with decidable equality, the exact positions of `s` in one string `g`
-are all offsets `p ≤ g.length` where `MatchAt s g p` holds, including overlapping matches. -/
+are all offsets `p ≤ g.length` where `MatchAt s g p` holds, including overlapping matches,
+obtained as the finite-set view of `StringMatching.occurrences s g`. -/
 def exactPositions [DecidableEq α] (s g : List α) : Finset ℕ :=
-  (Finset.range (g.length + 1)).filter fun p => s <+: g.drop p
+  (occurrences s g).toFinset
 
 /-- For any two lists over an alphabet with decidable equality, `p` is an exact position of `s`
 in `g` if and only if `s` matches `g` at `p` in the shared string-matching semantics. -/
 @[simp] theorem mem_exactPositions [DecidableEq α] {s g : List α} {p : ℕ} :
     p ∈ exactPositions s g ↔ MatchAt s g p := by
-  simp only [exactPositions, Finset.mem_filter, Finset.mem_range, Nat.lt_succ_iff, matchAt_iff]
+  simp only [exactPositions, List.mem_toFinset, mem_occurrences_iff]
 
 /-- For a finite index type and position sets `P j`, the indexed positions are the pairs `(j,p)`
 with `p ∈ P j`. The sigma construction distinguishes indices without comparing them. -/
