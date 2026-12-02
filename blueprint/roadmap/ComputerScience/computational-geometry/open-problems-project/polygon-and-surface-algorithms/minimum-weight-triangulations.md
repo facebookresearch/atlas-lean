@@ -4,14 +4,12 @@
 
 **Published result.** Mulzer and Rote proved that computing a minimum-weight triangulation is NP-hard.
 
-Related Atlas material: [Delaunay triangulation](../../delaunay-triangulations/delaunay-triangulation.md).
+Related Atlas material: [Delaunay triangulation](../../delaunay-triangulations/delaunay-triangulation.md); [Number of triangles and edges of a triangulation](../../delaunay-triangulations/number-of-triangles-and-edges-of-a-triangulation.md).
 
 ## Depends on
 
 - [Convex hull of a finite planar point set](../../convex-hull-algorithms/convex-hull-of-a-finite-planar-point-set.md)
-- [Straight-line triangulation of a planar point set (definition)](../../delaunay-triangulations/number-of-triangles-and-edges-of-a-triangulation.md)
 - [The complexity class P](../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/p.md)
-- [NP-complete problems are NP-hard](../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/canonical-machine-complexity/np-hard.md)
 
 The weight of a triangulation is the total Euclidean length of its edges.
 

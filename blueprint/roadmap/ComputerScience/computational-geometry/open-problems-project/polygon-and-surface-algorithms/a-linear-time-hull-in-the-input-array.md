@@ -2,7 +2,7 @@
 
 **Question as posed (TOPP 36).** The $n$ vertices of a simple polygonal chain (or simple polygon) are stored in order in an array. The task is to rearrange the array in linear time and output $h$ so that the first $h$ entries are the convex-hull vertices in order. How much workspace beyond the array is needed: $O(\log n)$ words, or even $O(1)$?
 
-**Published result.** Brönnimann and Chan give a self-contained linear-time algorithm using $O(\log n)$ extra space for a simple polygonal chain, and show how stable-partition techniques reduce the extra space to $O(1)$.
+**Published result.** For a closed simple chain (a simple polygon), Brönnimann and Chan give a linear-time algorithm using $O(1)$ extra space. For a general open simple chain, their linear-time construction uses $O(\log n)$ extra space. They suggest, without working out the details, that techniques from stable partition should reduce the open-chain bound to $O(1)$.
 
 ## Depends on
 
@@ -21,3 +21,4 @@ Charge only memory outside the mutable input array, but require the hull vertice
 
 - [The Open Problems Project, problem 36](https://topp.openproblem.net/p36).
 - [Space-efficient algorithms for computing the convex hull of a simple polygonal line in linear time](https://doi.org/10.1016/j.comgeo.2005.11.005).
+- Brönnimann and Chan, [authors’ conference version](https://tmc.web.engr.illinois.edu/deque_latin.pdf), §2.2 for closed chains and §3.2 for the open-chain construction and suggested refinement.

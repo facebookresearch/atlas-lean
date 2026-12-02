@@ -7,8 +7,7 @@
 ## Depends on
 
 - [Simple polygons](../../polygons-and-triangulations/simple-polygons.md)
-- [Approximation ratios](../../../approximation-algorithms/approximation-algorithms-and-approximation-ratios.md)
-- [NP-hardness (definition)](../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/canonical-machine-complexity/np-hard.md)
+- [Approximation algorithms and approximation ratios](../../../approximation-algorithms/approximation-algorithms-and-approximation-ratios.md)
 
 ## Proof depends on
 

@@ -6,8 +6,8 @@ The [planar output-sensitive hull algorithm](../../convex-hull-algorithms/chan-s
 
 ## Depends on
 
-- [Convex polytope in Euclidean space](../../../../Geometry/discrete-geometry/part-01/platonic-solids-and-regular-polytopes/convex-polytope.md)
-- [Faces of a convex polytope](../../../../Geometry/discrete-geometry/part-01/platonic-solids-and-regular-polytopes/is-face.md)
+- [Convex polytope](../../../../Geometry/discrete-geometry/part-01/platonic-solids-and-regular-polytopes/convex-polytope.md)
+- [Face of a convex polytope](../../../../Geometry/discrete-geometry/part-01/platonic-solids-and-regular-polytopes/is-face.md)
 
 The output size here counts facets of the hull.
 

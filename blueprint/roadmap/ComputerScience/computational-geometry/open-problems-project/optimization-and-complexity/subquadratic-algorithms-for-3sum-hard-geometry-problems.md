@@ -4,12 +4,11 @@
 
 **Known results.** Grønlund and Pettie give a deterministic real-RAM algorithm for 3SUM in $o(n^2)$ time. Chan improves the logarithmic savings, solving 3SUM for $n$ real numbers in $O((n^2/\log^2 n)(\log\log n)^{O(1)})$ time, and the same paper gives the first subquadratic results for some 3SUM-hard problems in computational geometry, such as deciding whether the interiors of a constant number of simple polygons have a common intersection.
 
-Related Atlas material: [The 3SUM, APSP and Orthogonal Vectors hypotheses](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-3sum-apsp-and-orthogonal-vectors-hypotheses.md).
+Related Atlas material: [The 3SUM, APSP and Orthogonal Vectors hypotheses](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-3sum-apsp-and-orthogonal-vectors-hypotheses.md); [Distinct-position 3SUM as finitely many three-set problems](../../../algebraic-and-numerical-algorithms/three-sum-reductions/three-sum-as-three-set-problems.md); [Real RAM, the Real 3SUM hypothesis and the Real APSP hypothesis](../../../../TheoryOfComputation/fine-grained-complexity/real-hypotheses-and-combinatorial-matrix-multiplication/real-ram-real-3sum-real-apsp-hypotheses.md).
 
 ## Depends on
 
-- [Three-set integer 3SUM (use $-C$ for the third set in the zero-sum notation)](../../../algebraic-and-numerical-algorithms/three-sum-reductions/three-sum-as-three-set-problems.md)
-- [Real-RAM cost model (not an assumption of the conjectures)](../../../../TheoryOfComputation/fine-grained-complexity/real-hypotheses-and-combinatorial-matrix-multiplication/real-ram-real-3sum-real-apsp-hypotheses.md)
+The input consists of three finite integer sets. The specified time bound counts operations on the real RAM; none of the 3SUM hypotheses is assumed.
 
 ## Proof depends on
 

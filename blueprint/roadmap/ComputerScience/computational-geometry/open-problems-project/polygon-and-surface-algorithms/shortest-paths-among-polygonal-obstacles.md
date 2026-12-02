@@ -4,10 +4,11 @@
 
 **Published result.** Wang achieves the stated time and space bounds for a single-source shortest-path map when a triangulation of the free space is supplied.
 
+Related Atlas material: [Diagonals and triangulations of a simple polygon](../../polygons-and-triangulations/diagonals-and-triangulations-of-a-simple-polygon.md).
+
 ## Depends on
 
 - [Simple polygons](../../polygons-and-triangulations/simple-polygons.md)
-- [Diagonals and triangulations of a simple polygon](../../polygons-and-triangulations/diagonals-and-triangulations-of-a-simple-polygon.md)
 
 ## Proof depends on
 

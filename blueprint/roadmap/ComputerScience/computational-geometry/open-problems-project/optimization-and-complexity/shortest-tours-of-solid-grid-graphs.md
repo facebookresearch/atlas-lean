@@ -2,11 +2,12 @@
 
 **Question as posed (TOPP 54).** In a solid grid graph, the vertices are a finite set of square-lattice points joined at unit distance and their lattice complement is connected. What is the complexity of a shortest closed tour visiting every vertex, when travel distances are shortest-path distances in the graph?
 
+Related Atlas material: [Graph with a Hamiltonian cycle](../../../../GraphTheory/paths-cycles-connectivity/hamiltonian-cycles/has-hamiltonian-cycle.md).
+
 ## Depends on
 
-- [Graph with a Hamiltonian cycle](../../../../GraphTheory/paths-cycles-connectivity/hamiltonian-cycles/has-hamiltonian-cycle.md)
-
 The induced square-lattice graph, its lattice complement and its shortest-path metric.
+Revisiting a grid vertex along a shortest path is allowed; the question asks for a tour in the shortest-path metric, not necessarily a Hamiltonian cycle of grid edges.
 
 ## Proof depends on
 
