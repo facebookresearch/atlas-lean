@@ -6,6 +6,7 @@ Reconstructing the evolutionary history of a tumour from its mutations and copy-
 - [Number of samples for unique clone-tree reconstruction](number-of-samples-for-unique-clone-tree-reconstruction.md)
 - [Forbidden structures for persistent perfect phylogenies](forbidden-structures-for-persistent-perfect-phylogenies.md)
 - [Complexity of the copy-number triplet problem](complexity-of-the-copy-number-triplet-problem.md)
+- [Latent temporal progression of tumor cohorts](latent-temporal-progression-of-tumor-cohorts/README.md)
 - [Bourque distances for mutation trees](bourque-distances-for-mutation-trees/README.md)
 - [Clone tree integration across mutation types](clone-tree-integration-across-mutation-types/README.md)
 - [Diploid interval adjacency graphs](diploid-interval-adjacency-graphs/README.md)

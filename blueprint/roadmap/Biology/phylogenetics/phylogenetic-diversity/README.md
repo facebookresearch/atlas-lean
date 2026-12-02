@@ -16,3 +16,4 @@
 ## Mathematical results
 
 - [Mean and variance of rooted phylogenetic diversity under rarefaction](rooted-phylogenetic-diversity-under-rarefaction.md)
+- [Mean and variance of unrooted phylogenetic diversity under rarefaction](unrooted-phylogenetic-diversity-under-rarefaction.md)
