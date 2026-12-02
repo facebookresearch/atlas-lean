@@ -27,8 +27,13 @@ Under a log-additive polygenic model, variant `i` has minor allele frequency `p_
 log effect `β_i`, estimated by `β̂_i` with standard error `τ_i`. With `λ` the overall familial
 relative risk to first-degree relatives, an external input, the estimate of the proportion of that
 familial relative risk explained by a finite set `V` of variants is
-`Π̂(V) = (∑_{i ∈ V} p_i · (1 - p_i) · (β̂_i² - τ_i²)) / ln λ` (`proportionExplained`). It is `0`
-when `ln λ = 0`, that is when `λ ∈ {-1, 0, 1}`, as `x / 0 = 0`, and when `V` is empty.
+`Π̂(V) = (∑_{i ∈ V} p_i · (1 - p_i) · (β̂_i² - τ_i²)) / ln λ` (`proportionExplained`).
+
+* `Π̂(V) = 0` when `ln λ = 0` (`proportionExplained_eq_zero_of_log_eq_zero`), that is when
+  `λ ∈ {-1, 0, 1}` (`proportionExplained_eq_zero_of_mem`, and `proportionExplained_one` for
+  `λ = 1`), as `x / 0 = 0`, and when `V` is empty (`proportionExplained_empty`).
+* Counting the other allele of every variant, which replaces `p_i` by `1 - p_i` and `β̂_i` by
+  `-β̂_i`, leaves `Π̂(V)` unchanged (`proportionExplained_one_sub`).
 
 ## Main results
 
@@ -104,10 +109,8 @@ first-degree relatives, taken as an external input, the estimate of the proporti
 relative risk explained by a finite set `V` of variants is
 `Π̂(V) = (∑_{i ∈ V} p_i · (1 - p_i) · (β̂_i² - τ_i²)) / ln λ`, the formula of K. Michailidou et
 al., Nature 551 (2017), Methods, who take `λ = 2`. The intended domain is `0 < p_i < 1` and
-`λ > 1`. The definition is total: `Real.log` is `ln |λ|` for `λ ≠ 0` and `0` at `λ = 0`, and
-`x / 0 = 0`, so `Π̂(V) = 0` when `λ ∈ {-1, 0, 1}` and when `V` is empty. Counting the other allele
-of a variant replaces `p_i` by `1 - p_i` and `β̂_i` by `-β̂_i`, which leaves `Π̂(V)` unchanged
-(`proportionExplained_one_sub`). Its mean, sign and range are in
+`λ > 1`. Here `ln λ` is `Real.log λ`, which is `ln |λ|` for `λ ≠ 0` and `0` at `λ = 0`, and
+division follows the convention `x / 0 = 0`. Its mean, sign and range are in
 `familialRelativeRisk_proportionExplained_estimate`. -/
 noncomputable def proportionExplained {ι : Type*} (p βhat τ : ι → ℝ) (lam : ℝ) (V : Finset ι) :
     ℝ :=
@@ -126,6 +129,16 @@ theorem proportionExplained_empty (p βhat τ : ι → ℝ) (lam : ℝ) :
 theorem proportionExplained_one (p βhat τ : ι → ℝ) (V : Finset ι) :
     proportionExplained p βhat τ 1 V = 0 := by
   simp [proportionExplained]
+
+theorem proportionExplained_eq_zero_of_log_eq_zero (p βhat τ : ι → ℝ) {lam : ℝ}
+    (hlam : Real.log lam = 0) (V : Finset ι) : proportionExplained p βhat τ lam V = 0 := by
+  simp [proportionExplained, hlam]
+
+theorem proportionExplained_eq_zero_of_mem (p βhat τ : ι → ℝ) {lam : ℝ}
+    (hlam : lam = -1 ∨ lam = 0 ∨ lam = 1) (V : Finset ι) :
+    proportionExplained p βhat τ lam V = 0 := by
+  refine proportionExplained_eq_zero_of_log_eq_zero p βhat τ (Real.log_eq_zero.2 ?_) V
+  rcases hlam with h | h | h <;> simp [h]
 
 theorem proportionExplained_eq_sub (p βhat τ : ι → ℝ) (lam : ℝ) (V : Finset ι) :
     proportionExplained p βhat τ lam V =
@@ -653,12 +666,12 @@ theorem familialRelativeRisk_proportionExplained_estimate {V : Finset ι}
       fun ⟨j, hj, h₀, h₁⟩ => integral_proportionExplained_filter_lt V hp' hβm hβhat hmean hvar
         hlam c ⟨j, hj, (hp j hj).1, (hp j hj).2, h₀, h₁⟩⟩
 
-/-- **Log-risk score variance and log recurrence-risk ratio behind the proportion of familial
-relative risk explained.** Let finitely many variants `i` have independent genotypes under a
-measure `ν`: the ordered genotype `X_i` has the offspring law `offspring (Q i)` of random union of
-gametes of a parental genotype law `Q i` on `Bool × Bool`, whose counted allele `true` has
-frequency `p_i` (so `0 ≤ p_i ≤ 1`), and `G_i = alleleCount X_i ∈ {0, 1, 2}` is its number of
-copies of `true`. Then:
+/-- **Log-risk score variance and log recurrence-risk ratio behind the proportion explained.**
+For the proportion of familial relative risk explained by a set of variants, let finitely many
+variants `i` have independent genotypes under a measure `ν`: the ordered genotype `X_i` has the
+offspring law `offspring (Q i)` of random union of gametes of a parental genotype law `Q i` on
+`Bool × Bool`, whose counted allele `true` has frequency `p_i` (so `0 ≤ p_i ≤ 1`), and
+`G_i = alleleCount X_i ∈ {0, 1, 2}` is its number of copies of `true`. Then:
 1. `G_i` has the Hardy–Weinberg law `hweProb p_i = ((1 - p_i)², 2 · p_i · (1 - p_i), p_i²)` and
    variance `2 · p_i · (1 - p_i)`;
 2. for effects `β_i`, the log-risk score `∑_i β_i · G_i` (the polygenic score `polygenicScore β`

@@ -19,8 +19,8 @@ import Mathlib.Tactic.NormNum
 
 * Values of `proportionExplained`: with `λ = e`, two variants at `p = 1/2` with estimates `1`, `2`
   and standard errors `0`, `1` explain `1`; with estimate `0` and standard error `1` the value is
-  negative; it is `0` at `λ = 1` and for the empty set; over all variants it is the estimate that
-  `familialRelativeRisk_explained_logAdditive` writes out.
+  negative; it is `0` at `λ ∈ {-1, 0, 1}` and for the empty set; over all variants it is the
+  estimate that `familialRelativeRisk_explained_logAdditive` writes out.
 * The decimal values `6322/6241 ≈ 1.013` and `exp((ln 2)² / 4) ≈ 1.128`.
 * `familialRelativeRisk_proportionExplained_estimate` applies to estimates taking the values
   `β ± τ` with probability `1/2` each, and its strict winner's-curse inequality applies to the
@@ -57,10 +57,13 @@ example : proportionExplained ![1 / 2] ![0] ![1] 2 univ = -(1 / 4) / Real.log 2 
   rw [h]
   exact div_neg_of_neg_of_pos (by norm_num) (Real.log_pos one_lt_two)
 
-/-- The degenerate cases: `λ = 1` and the empty set. -/
+/-- The degenerate cases: `λ ∈ {-1, 0, 1}` and the empty set. -/
 example {ι : Type*} (p b τ : ι → ℝ) (V : Finset ι) (lam : ℝ) :
-    proportionExplained p b τ 1 V = 0 ∧ proportionExplained p b τ lam ∅ = 0 := by
-  simp
+    proportionExplained p b τ (-1) V = 0 ∧ proportionExplained p b τ 0 V = 0 ∧
+      proportionExplained p b τ 1 V = 0 ∧ proportionExplained p b τ lam ∅ = 0 :=
+  ⟨proportionExplained_eq_zero_of_mem p b τ (Or.inl rfl) V,
+    proportionExplained_eq_zero_of_mem p b τ (Or.inr (Or.inl rfl)) V,
+    proportionExplained_one p b τ V, proportionExplained_empty p b τ lam⟩
 
 /-- Over all the variants, `proportionExplained` is the estimate that
 `familialRelativeRisk_explained_logAdditive` writes out. -/
