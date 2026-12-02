@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/Partition/RookParityFive.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ea45972c55aaea02bba65ab8872f679fcc243d1de8c453c203e00351f1948290", "rationale": "Moved the parity theorem for rook number five from WantedExt/Combinatorics/Enumerative/Partition/RookDecompositionWanted.lean when it was proved, preserving its name, statement, and docstring. Also: Share the transposition pairing with the parity proof for rook number four."}
+  ]
+}
