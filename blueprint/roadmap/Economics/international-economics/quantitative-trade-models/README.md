@@ -9,7 +9,6 @@ The class contains the Armington and Krugman models, Eaton–Kortum, and Melitz 
 ## Statements
 
 - [Quantitative trade model (Arkolakis–Costinot–Rodríguez-Clare)](quantitative-trade-model.md)
-- [The CES import demand restriction implies constant profit shares](r3-implies-r2.md)
 - [Armington model](armington-model.md)
 - [Welfare and the domestic share in the Armington model](armington-welfare-formula.md)
 - [Home income and entry under balanced trade and constant profit shares](home-income-and-entry-under-r1-r2.md)
