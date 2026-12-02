@@ -21,14 +21,16 @@ import Mathlib.Probability.StrongLaw
 A genome-wide association scan produces 1-df statistics `T_k`, the squared z-scores of the
 allelic effects, at a finite set `s` of markers. In the common-inflation model
 (`CommonInflationModel`) every null score `Z_k` has law `𝒩(0, λ)` for one factor `λ > 0`, so a
-null statistic `Z_k²` has law `λ χ²₁`. The genomic control estimate of `λ` is the median ratio
+null statistic `Z_k²` has law `λ · χ²₁`, the image of `χ²₁` under `x ↦ λ · x`. The genomic
+control estimate of `λ` is the median ratio
 
   `λ̂ = median(T_k : k ∈ s) / m₁`,  `m₁ = (Φ⁻¹(3/4))²`,
 
 with `Φ⁻¹` the standard normal quantile (`cdfQuantile (gaussianReal 0 1)`), `m₁` the median of
-`χ²₁` (`ProbabilityTheory.isMedian_chiSquareMeasure_one_iff`) and the median the midpoint median
-`Multiset.midpointMedian`: the middle value for an odd number of markers, the average of the two
-middle values for an even number, and `0` for no markers.
+`χ²₁` (`ProbabilityTheory.isMedian_chiSquareMeasure_one_iff`), with
+`0.4549 < m₁ < 0.4550` (`ProbabilityTheory.cdfQuantile_three_quarters_sq_mem_Ioo`), and the
+median the midpoint median `Multiset.midpointMedian`: the middle value for an odd number of
+markers, the average of the two middle values for an even number, and `0` for no markers.
 
 ## Main definitions
 
@@ -41,16 +43,17 @@ middle values for an even number, and `0` for no markers.
 ## Main results
 
 * `CommonInflationModel.hasLaw_sq_and_isMedian_iff`: the statistic `Z_j²` of every marker has law
-  `λ χ²₁`, whose only median is `λ m₁`.
+  `λ · χ²₁`, whose only median is `λ · m₁`.
 * `CommonInflationModel.ae_gcInflationFactor_pos`: if `s` is nonempty and no marker of `s` carries
   a signal, then `λ̂ > 0` almost surely.
 * `CommonInflationModel.ae_tendsto_gcInflationFactor`: if the markers are the natural numbers,
   the null scores are pairwise independent and the signals vanish outside a set of markers of
   density zero, then `λ̂` of the markers `0, …, n - 1` tends to `λ` almost surely.
-* `medianRatio_const_mul`: for `c ≥ 0`, `λ̂(c T) = c λ̂(T)`.
+* `medianRatio_const_mul`: for `c ≥ 0`, multiplying every statistic by `c` multiplies `λ̂` by
+  `c`.
 * `midpointMedian_div_medianRatio`: if `λ̂ > 0`, the corrected statistics `T_k / λ̂` have median
   exactly `m₁`, hence median ratio `1`.
-* `div_medianRatio_eq`: for `T_k = β̂_k² / V_k`, `T_k / λ̂ = β̂_k² / (λ̂ V_k)`: dividing the
+* `div_medianRatio_eq`: for `T_k = β̂_k² / V_k`, `T_k / λ̂ = β̂_k² / (λ̂ · V_k)`: dividing the
   statistics by `λ̂` is inflating the variances by `λ̂`; likewise for the factor `max(λ̂, 1)`,
   which never enlarges a statistic with a nonnegative variance.
 * `midpointMedian_classwise`: correcting each marker of a study by the factor of its own class
@@ -61,7 +64,8 @@ middle values for an even number, and `0` for no markers.
   estimates do not change, and the corrected statistics have median ratio `1`.
 
 Mägi and Morris divide the median by `0.456`, the value they give for the median of the
-statistics under the null hypothesis; `m₁` here is the exact median of `χ²₁`.
+statistics under the null hypothesis; `m₁` here is the exact median of `χ²₁`, which is below
+`0.4550`.
 
 ## References
 
@@ -100,9 +104,10 @@ theorem medianRatio_congr {s : Finset ι} {T T' : ι → ℝ} (h : ∀ k ∈ s, 
 
 /-- **The median ratio is scale-equivariant.** For every finite set `s` of markers, statistics
 `T` and real `c ≥ 0`, multiplying every statistic by `c` multiplies the median ratio by `c`:
-`median(c T_k : k ∈ s) / m₁ = c · (median(T_k : k ∈ s) / m₁)`, with `m₁ = (Φ⁻¹(3/4))²`. So a
-common inflation `T_k = λ U_k` of all statistics, with `λ ≥ 0`, multiplies the estimate computed
-from the `U_k` by `λ`. -/
+`median(c · T_k : k ∈ s) / m₁ = c · (median(T_k : k ∈ s) / m₁)`, where the median is the
+midpoint median (`0` for no markers) and `m₁ = (Φ⁻¹(3/4))²`. So a common inflation
+`T_k = λ · U_k` of all statistics, with `λ ≥ 0`, multiplies the estimate computed from the `U_k`
+by `λ`. -/
 theorem medianRatio_const_mul (s : Finset ι) (T : ι → ℝ) {c : ℝ} (hc : 0 ≤ c) :
     medianRatio s (fun k => c * T k) = c * medianRatio s T := by
   have hmap : (s.val.map fun k => c * T k) = (s.val.map T).map (c * ·) := by
@@ -111,10 +116,11 @@ theorem medianRatio_const_mul (s : Finset ι) (T : ι → ℝ) {c : ℝ} (hc : 0
   unfold medianRatio
   rw [hmap, Multiset.midpointMedian_map_mul hc, mul_div_assoc]
 
-/-- **Corrected statistics have the null median.** Let `λ̂` be the median ratio of the
-statistics `T_k`, `k ∈ s`, and suppose `λ̂ > 0`. Then the genomic control statistics `T_k / λ̂`
-have midpoint median exactly `m₁ = (Φ⁻¹(3/4))²`, the median of `χ²₁`, so their own median ratio
-is `1`: correcting them a second time changes nothing. -/
+/-- **Corrected statistics have the null median.** Let `λ̂ = median(T_k : k ∈ s) / m₁` be the
+median ratio of the statistics `T_k` at the markers of a finite set `s`, with the midpoint median
+and `m₁ = (Φ⁻¹(3/4))²`, the median of `χ²₁`, and suppose `λ̂ > 0`. Then the genomic control
+statistics `T_k / λ̂` have midpoint median exactly `m₁`, so their own median ratio is `1`:
+correcting them a second time changes nothing. -/
 theorem midpointMedian_div_medianRatio (s : Finset ι) {T : ι → ℝ} (h : 0 < medianRatio s T) :
     (s.val.map fun k => T k / medianRatio s T).midpointMedian =
         cdfQuantile (gaussianReal 0 1) (3 / 4) ^ 2 ∧
@@ -139,11 +145,12 @@ theorem midpointMedian_div_medianRatio (s : Finset ι) {T : ι → ℝ} (h : 0 <
   rw [hmed, div_self hm.ne']
 
 /-- **Inflating the variances is dividing the statistics.** Let effect estimates `β̂_j` with
-variances `V_j` give the 1-df statistics `T_j = β̂_j² / V_j`, and let `λ̂` be their median ratio
-over the markers of `s`. For every marker `k`, dividing its statistic by `λ̂` gives the statistic
-of the inflated variance, `T_k / λ̂ = β̂_k² / (λ̂ V_k)`. The same holds for the floored factor
-`max(λ̂, 1)`: `T_k / max(λ̂, 1) = β̂_k² / (max(λ̂, 1) V_k)`, and if `V_k ≥ 0` then
-`T_k / max(λ̂, 1) ≤ T_k`. -/
+variances `V_j` give the 1-df statistics `T_j = β̂_j² / V_j`, and let
+`λ̂ = median(T_j : j ∈ s) / m₁` be their median ratio over the markers of a finite set `s`, with
+the midpoint median and `m₁ = (Φ⁻¹(3/4))²`. For every marker `k`, dividing its statistic by `λ̂`
+gives the statistic of the inflated variance, `T_k / λ̂ = β̂_k² / (λ̂ · V_k)`. The same holds for
+the floored factor `max(λ̂, 1)`: `T_k / max(λ̂, 1) = β̂_k² / (max(λ̂, 1) · V_k)`, and if
+`V_k ≥ 0` then `T_k / max(λ̂, 1) ≤ T_k`. -/
 theorem div_medianRatio_eq (s : Finset ι) {T β V : ι → ℝ} (hT : ∀ j, T j = β j ^ 2 / V j)
     (k : ι) :
     T k / medianRatio s T = β k ^ 2 / (medianRatio s T * V k) ∧
@@ -163,17 +170,18 @@ space `(Ω, P)`: each marker `k` has a null score `Z_k` (`G.score k`) with law `
 `P`, for one factor `λ > 0` (`G.lam`). A genome-wide association scan observes at the markers `k`
 of a finite set `s` the 1-df statistics `T_k = (Z_k + μ_k)²`, the squared z-scores, where `μ_k`
 is the association signal of marker `k`, a real function on `Ω`; at a null marker `μ_k = 0`, and
-its statistic `Z_k²` has law `λ χ²₁`. At a sample point `ω`, the genomic control inflation
+its statistic `Z_k²` has law `λ · χ²₁`. At a sample point `ω`, the genomic control inflation
 factor is the median ratio
 
 $$\hat\lambda(\omega) = \frac{\operatorname{median}(T_k(\omega) : k \in s)}{m_1},
 \qquad m_1 = \bigl(\Phi^{-1}(3/4)\bigr)^2,$$
 
 where `Φ⁻¹` is the standard normal quantile function (`cdfQuantile (gaussianReal 0 1)`), `m₁` is
-the median of `χ²₁` (`ProbabilityTheory.isMedian_chiSquareMeasure_one_iff`), and the median is
-the midpoint median (`Multiset.midpointMedian`): the middle statistic for an odd number of
-markers, the average of the two middle statistics for an even number, counting repeated values,
-and `0` when `s` is empty, so that then `λ̂ = 0`.
+the median of `χ²₁` (`ProbabilityTheory.isMedian_chiSquareMeasure_one_iff`), with
+`0.4549 < m₁ < 0.4550` (`ProbabilityTheory.cdfQuantile_three_quarters_sq_mem_Ioo`), and the
+median is the midpoint median (`Multiset.midpointMedian`): the middle statistic for an odd number
+of markers, the average of the two middle statistics for an even number, counting repeated
+values, and `0` when `s` is empty, so that then `λ̂ = 0`.
 
 Genomic control divides each statistic by `λ̂`, which is the same as inflating each
 effect-estimate variance by `λ̂` (`div_medianRatio_eq`). Mägi and Morris (2010), Implementation,
@@ -185,7 +193,7 @@ noncomputable def CommonInflationModel.gcInflationFactor (G : CommonInflationMod
     (μ : ι → Ω → ℝ) (s : Finset ι) (ω : Ω) : ℝ :=
   medianRatio s fun k => (G.score k ω + μ k ω) ^ 2
 
-/-- Pushing a law on `ℝ` forward by `x ↦ c x`, `c > 0`, rescales the lower half-lines. -/
+/-- Pushing a law on `ℝ` forward by `x ↦ c · x`, `c > 0`, rescales the lower half-lines. -/
 private theorem measureReal_map_mul_Iic {c : ℝ} (hc : 0 < c) (ν : Measure ℝ) (a : ℝ) :
     (ν.map (c * ·)).real (Set.Iic a) = ν.real (Set.Iic (a / c)) := by
   rw [map_measureReal_apply (measurable_const_mul c) measurableSet_Iic]
@@ -194,7 +202,7 @@ private theorem measureReal_map_mul_Iic {c : ℝ} (hc : 0 < c) (ν : Measure ℝ
   simp only [Set.mem_preimage, Set.mem_Iic]
   rw [le_div_iff₀ hc, mul_comm]
 
-/-- Pushing a law on `ℝ` forward by `x ↦ c x`, `c > 0`, rescales the upper half-lines. -/
+/-- Pushing a law on `ℝ` forward by `x ↦ c · x`, `c > 0`, rescales the upper half-lines. -/
 private theorem measureReal_map_mul_Ici {c : ℝ} (hc : 0 < c) (ν : Measure ℝ) (a : ℝ) :
     (ν.map (c * ·)).real (Set.Ici a) = ν.real (Set.Ici (a / c)) := by
   rw [map_measureReal_apply (measurable_const_mul c) measurableSet_Ici]
@@ -203,7 +211,7 @@ private theorem measureReal_map_mul_Ici {c : ℝ} (hc : 0 < c) (ν : Measure ℝ
   simp only [Set.mem_preimage, Set.mem_Ici]
   rw [div_le_iff₀ hc, mul_comm]
 
-/-- The 1-df statistic `Z_j²` of a common-inflation model has law `λ χ²₁`. -/
+/-- The 1-df statistic `Z_j²` of a common-inflation model has law `λ · χ²₁`. -/
 private theorem CommonInflationModel.hasLaw_score_sq (G : CommonInflationModel P ι) (j : ι) :
     HasLaw (fun ω => G.score j ω ^ 2) ((chiSquareMeasure 1).map ((G.lam : ℝ) * ·)) P := by
   have h := (hasLaw_map (P := chiSquareMeasure 1)
@@ -213,9 +221,9 @@ private theorem CommonInflationModel.hasLaw_score_sq (G : CommonInflationModel P
   simp only [Function.comp_apply]
   field_simp [G.lam_pos.ne']
 
-/-- **The null law `λ χ²₁` has median `λ m₁`.** In a common-inflation model with factor `λ`, the
-1-df statistic `Z_j²` of every marker `j` has law `λ χ²₁`, the image of `χ²₁` under `x ↦ λ x`, and
-a real number `m` is a median of that law if and only if `m = λ m₁`, with
+/-- **The null law `λ · χ²₁` has median `λ · m₁`.** In a common-inflation model with factor `λ`,
+the 1-df statistic `Z_j²` of every marker `j` has law `λ · χ²₁`, the image of `χ²₁` under
+`x ↦ λ · x`, and a real number `m` is a median of that law if and only if `m = λ · m₁`, with
 `m₁ = (Φ⁻¹(3/4))²`. So the null law has exactly one median, and dividing it by `m₁` gives
 `λ`. -/
 theorem CommonInflationModel.hasLaw_sq_and_isMedian_iff (G : CommonInflationModel P ι) (j : ι)
@@ -232,10 +240,12 @@ theorem CommonInflationModel.hasLaw_sq_and_isMedian_iff (G : CommonInflationMode
   rw [hiff, isMedian_chiSquareMeasure_one_iff, div_eq_iff hlam.ne', mul_comm]
 
 /-- **The estimate is almost surely positive when no marker carries a signal.** In a
-common-inflation model, let the finite set `s` of markers be nonempty and let every marker of
-`s` carry no association signal (`μ_k = 0`). Then `λ̂ > 0` at `P`-almost every sample point:
-every null score `Z_k` is almost surely nonzero, since `𝒩(0, λ)` with `λ > 0` has no atoms, so
-every statistic `Z_k²` is positive. -/
+common-inflation model with null scores `Z_k ∼ 𝒩(0, λ)`, let the finite set `s` of markers be
+nonempty and let every marker of `s` carry no association signal (`μ_k = 0`), so that its
+statistic is `T_k = Z_k²`. Then the genomic control inflation factor
+`λ̂ = median(T_k : k ∈ s) / m₁` is positive at `P`-almost every sample point: every null score
+`Z_k` is almost surely nonzero, since `𝒩(0, λ)` with `λ > 0` has no atoms, so every statistic
+is positive. -/
 theorem CommonInflationModel.ae_gcInflationFactor_pos (G : CommonInflationModel P ι)
     {μ : ι → Ω → ℝ} {s : Finset ι} (hs : s.Nonempty) (hμ : ∀ k ∈ s, μ k = 0) :
     ∀ᵐ ω ∂P, 0 < G.gcInflationFactor μ s ω := by
@@ -256,7 +266,7 @@ theorem CommonInflationModel.ae_gcInflationFactor_pos (G : CommonInflationModel 
 /-! ### Consistency -/
 
 /-- The strong law of large numbers for the null statistics: the fraction of the markers
-`0, …, n - 1` whose null statistic is at most `a` tends to `P(λ χ²₁ ≤ a)` almost surely. -/
+`0, …, n - 1` whose null statistic is at most `a` tends to `P(λ · χ²₁ ≤ a)` almost surely. -/
 private theorem CommonInflationModel.ae_tendsto_card_score_sq_le (G : CommonInflationModel P ℕ)
     (hind : Pairwise fun i j => IndepFun (G.score i) (G.score j) P) (a : ℝ) :
     ∀ᵐ ω ∂P, Tendsto
@@ -344,8 +354,8 @@ independent, let the statistics be `T_k = (Z_k + μ_k)²`, and let the associati
 vanish outside a set `A` of markers of density zero: `μ_k = 0` for every `k ∉ A`, and the
 fraction of the markers `0, …, n - 1` that lie in `A` tends to `0`. Then for `P`-almost every
 sample point, the genomic control inflation factor `λ̂_n` of the markers `0, …, n - 1` tends to
-`λ` as `n → ∞`; equivalently, the median of `T_0, …, T_{n-1}` tends to `λ m₁`, the median of the
-null law `λ χ²₁`. -/
+`λ` as `n → ∞`; equivalently, the median of `T_0, …, T_{n-1}` tends to `λ · m₁`, the median of
+the null law `λ · χ²₁`. -/
 theorem CommonInflationModel.ae_tendsto_gcInflationFactor (G : CommonInflationModel P ℕ)
     (hind : Pairwise fun i j => IndepFun (G.score i) (G.score j) P) {μ : ℕ → Ω → ℝ}
     (A : Set ℕ) [DecidablePred (· ∈ A)] (hμ : ∀ k ∉ A, μ k = 0)
@@ -429,10 +439,11 @@ end Model
 /-- **Class-wise genomic control of one study.** A study reports effect estimates `β̂_j` with
 variances `V_j`, hence statistics `T_j = β̂_j² / V_j`, at the markers `j` of a finite set `S`,
 each marker in a class `K j` (directly genotyped or imputed, in GWAMA). The inflation factor of
-class `c` is the median ratio `λ̂_c` of the statistics of the markers of `S` in class `c` only,
-and each variance is inflated by the factor of its own class: `V_j^GC = λ̂_{K j} V_j`. For every
-class `c` with `λ̂_c > 0`, the corrected statistics `β̂_j² / V_j^GC` of the markers of class `c`
-have midpoint median `m₁ = (Φ⁻¹(3/4))²`, so their median ratio is `1`. -/
+class `c` is the median ratio `λ̂_c = median(T_j : j ∈ S, K j = c) / m₁` of the statistics of
+the markers of `S` in class `c` only, with the midpoint median and `m₁ = (Φ⁻¹(3/4))²`, and each
+variance is inflated by the factor of its own class: `V_j^GC = λ̂_{K j} · V_j`. For every class
+`c` with `λ̂_c > 0`, the corrected statistics `β̂_j² / V_j^GC` of the markers of class `c` have
+midpoint median `m₁`, so their median ratio is `1`. -/
 theorem midpointMedian_classwise {κ : Type*} [DecidableEq κ] (S : Finset ι) (K : ι → κ)
     {T β V : ι → ℝ} (hT : ∀ j, T j = β j ^ 2 / V j) (c : κ)
     (hc : 0 < medianRatio (S.filter fun j => K j = c) T) :
@@ -455,20 +466,22 @@ theorem midpointMedian_classwise {κ : Type*} [DecidableEq κ] (S : Finset ι) (
   exact midpointMedian_div_medianRatio Sc hc
 
 /- The inverse-variance fixed-effects statistic `B² / V` of `n` studies with variances `v` and
-effect estimates `β`: `B = ∑ᵢ wᵢ βᵢ` with the inverse-variance weights `wᵢ = vᵢ⁻¹ / ∑ⱼ vⱼ⁻¹`
-(`MetaAnalysis.inverseVarianceWeights`), and `V = (∑ᵢ vᵢ⁻¹)⁻¹`. -/
+effect estimates `β`: `B = ∑ᵢ wᵢ · βᵢ` with the inverse-variance weights
+`wᵢ = vᵢ⁻¹ / ∑ⱼ vⱼ⁻¹` (`MetaAnalysis.inverseVarianceWeights`), and `V = (∑ᵢ vᵢ⁻¹)⁻¹`. -/
 noncomputable def ivwStat {n : ℕ} (v β : Fin n → ℝ) : ℝ :=
   (∑ i, MetaAnalysis.inverseVarianceWeights v i * β i) ^ 2 / (∑ i, (v i)⁻¹)⁻¹
 
 /-- **Genome-wide genomic control of a meta-analysis.** Let `n` studies report, at each marker
 `j` of a finite set `s`, variances `v_ij` and effect estimates `β̂_ij` (already corrected study
 by study, or not). The inverse-variance fixed-effects meta-analysis of marker `j` has combined
-estimate `B_j = ∑ᵢ w_ij β̂_ij`, with the weights `w_ij = v_ij⁻¹ / ∑ₗ v_lj⁻¹`, combined variance
-`V_j = (∑ᵢ v_ij⁻¹)⁻¹` and statistic `X_j² = B_j² / V_j`. Let `λ̂` be the median ratio of the
-`X_j²` over `s`, and suppose `λ̂ > 0`. Then for every marker `j`, dividing `X_j²` by `λ̂` is the
-same as inflating every study's variance by `λ̂`: the meta-analysis of the variances `λ̂ v_ij` has
-the same weights, hence the same combined estimate `B_j`, the combined variance `λ̂ V_j`, and the
-statistic `X_j² / λ̂`. Moreover the corrected statistics `X_j² / λ̂` have median ratio `1`. -/
+estimate `B_j = ∑ᵢ w_ij · β̂_ij`, with the weights `w_ij = v_ij⁻¹ / ∑ₗ v_lj⁻¹`, combined
+variance `V_j = (∑ᵢ v_ij⁻¹)⁻¹` and statistic `X_j² = B_j² / V_j`. Let
+`λ̂ = median(X_j² : j ∈ s) / m₁` be the median ratio of the meta-analysis statistics, with the
+midpoint median and `m₁ = (Φ⁻¹(3/4))²`, and suppose `λ̂ > 0`. Then for every marker `j`,
+dividing `X_j²` by `λ̂` is the same as inflating every study's variance by `λ̂`: the
+meta-analysis of the variances `λ̂ · v_ij` has the same weights, hence the same combined estimate
+`B_j`, the combined variance `λ̂ · V_j`, and the statistic `X_j² / λ̂`. Moreover the corrected
+statistics `X_j² / λ̂` have median ratio `1`. -/
 theorem ivwStat_mul_medianRatio {n : ℕ} (s : Finset ι) (v β : Fin n → ι → ℝ) {L : ℝ}
     (hLdef : L = medianRatio s fun j => ivwStat (v · j) (β · j)) (h : 0 < L) (j : ι) :
     (∀ i, MetaAnalysis.inverseVarianceWeights (fun i => L * v i j) i =
