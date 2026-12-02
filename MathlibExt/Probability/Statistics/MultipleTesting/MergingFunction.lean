@@ -19,11 +19,11 @@ import MathlibExt.Probability.Statistics.MultipleTesting.Bonferroni
 A p-variable on a probability space `(Ω, μ)` is a random variable `P` with `μ (P ≤ ε) ≤ ε` for
 every `ε ∈ (0, 1)` (Vovk and Wang 2020, Eq. (4)). This is a valid p-value, `IsValidPValue μ P`,
 which asks it for every `t ∈ [0, 1]`: under a probability measure the two conditions agree
-(`isValidPValue_iff_forall_mem_Ioo`). A merging function is an increasing Borel function
-`F : [0, 1]^K → [0, ∞)` such that `F(U_1, …, U_K)` is a p-variable for every family of random
-variables `U_1, …, U_K` on a common probability space, each uniform on `[0, 1]`, with arbitrary
-dependence. We write `[0, 1]^K` as `Fin K → unitInterval`, with the coordinatewise order and the
-product σ-algebra, and take `F` real-valued with nonnegative values.
+(`isValidPValue_iff_forall_mem_Ioo`, in `MultipleTesting/Basic`). A merging function is an
+increasing Borel function `F : [0, 1]^K → [0, ∞)` such that `F(U_1, …, U_K)` is a p-variable for
+every family of random variables `U_1, …, U_K` on a common probability space, each uniform on
+`[0, 1]`, with arbitrary dependence. We write `[0, 1]^K` as `Fin K → unitInterval`, with the
+coordinatewise order and the product σ-algebra, and take `F` real-valued with nonnegative values.
 
 ## Main definitions
 
@@ -38,8 +38,6 @@ product σ-algebra, and take `F` real-valued with nonnegative values.
 
 ## Main results
 
-* `isValidPValue_iff_forall_mem_Ioo`: for a probability measure or the zero measure, validity
-  for every `t ∈ [0, 1]` is equivalent to validity for every `ε ∈ (0, 1)`.
 * `isMergingFunction_iff_mergingSup_le`: `F` is a merging function if and only if it is
   increasing, measurable and nonnegative and `mergingSup F ε ≤ ε` for every `ε ∈ (0, 1)`
   (Eq. (5)).
@@ -72,29 +70,6 @@ open MeasureTheory ProbabilityTheory Set
 open scoped unitInterval ENNReal
 
 variable {K : ℕ}
-
-/-- **Valid p-values: the open unit interval suffices.** Let $\mu$ be a probability measure or
-the zero measure. A real random variable $X$ is a valid p-value under $\mu$, that is
-$\mu(X \le t) \le t$ for every $t \in [0, 1]$, if and only if
-$\mu(X \le \varepsilon) \le \varepsilon$ for every $\varepsilon \in (0, 1)$: the defining
-condition (4) of a p-variable in Vovk and Wang (2020). -/
-theorem isValidPValue_iff_forall_mem_Ioo {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    [IsZeroOrProbabilityMeasure μ] {X : Ω → ℝ} :
-    IsValidPValue μ X ↔ ∀ ε ∈ Ioo (0 : ℝ) 1, μ {ω | X ω ≤ ε} ≤ ENNReal.ofReal ε := by
-  refine ⟨fun h ε hε => h ε (Ioo_subset_Icc_self hε), fun h t ht => ?_⟩
-  rcases ht.2.eq_or_lt with rfl | ht1
-  · simpa using prob_le_one
-  rcases ht.1.eq_or_lt with rfl | ht0
-  · rw [ENNReal.ofReal_zero]
-    refine ENNReal.le_of_forall_pos_le_add fun δ hδ _ => ?_
-    have hε : min (δ : ℝ) (1 / 2) ∈ Ioo (0 : ℝ) 1 :=
-      ⟨lt_min (by exact_mod_cast hδ) (by norm_num), (min_le_right _ _).trans_lt (by norm_num)⟩
-    calc μ {ω | X ω ≤ 0} ≤ μ {ω | X ω ≤ min (δ : ℝ) (1 / 2)} :=
-          measure_mono fun ω (hω : X ω ≤ 0) => hω.trans hε.1.le
-      _ ≤ ENNReal.ofReal (min (δ : ℝ) (1 / 2)) := h _ hε
-      _ ≤ ENNReal.ofReal δ := ENNReal.ofReal_le_ofReal (min_le_left _ _)
-      _ = 0 + δ := by rw [ENNReal.ofReal_coe_nnreal, zero_add]
-  · exact h t ⟨ht0, ht1⟩
 
 /-- **p-value merging function** (Vovk and Wang 2020, Section 2). Let $K \in \mathbb{N}$. A
 function $F : [0, 1]^K \to \mathbb{R}$ (here `Fin K → unitInterval`, with the coordinatewise
@@ -132,14 +107,23 @@ noncomputable def mergingSup (F : (Fin K → I) → ℝ) (ε : ℝ) : ℝ≥0∞
     (_ : ∀ k, HasLaw (fun ω => (U k ω : ℝ)) (volume.restrict (Icc (0 : ℝ) 1)) μ),
     μ {ω | F (fun k => U k ω) ≤ ε}
 
--- A merging function is precise when the supremum in Eq. (5) equals `ε` for every
--- `ε ∈ (0, 1)` (Eq. (6) of Vovk and Wang 2020).
+/-- **Precise p-value merging function** (Vovk and Wang 2020, Eq. (6)). A merging function
+$F : [0, 1]^K \to \mathbb{R}$ (`IsMergingFunction`) is precise if, for every
+$\varepsilon \in (0, 1)$, the supremum of $\mathbb{P}(F(U_1, \dots, U_K) \le \varepsilon)$
+equals $\varepsilon$, the supremum taken over all probability spaces $(\Omega, \mathbb{P})$ with
+$\Omega$ in `Type` and all random variables $U_1, \dots, U_K : \Omega \to [0, 1]$, each
+uniformly distributed on $[0, 1]$, with arbitrary dependence (`mergingSup F ε = ε`). For every
+merging function this supremum is at most $\varepsilon$, which is Eq. (5)
+(`isMergingFunction_iff_mergingSup_le`). -/
 def IsPreciseMergingFunction (F : (Fin K → I) → ℝ) : Prop :=
   IsMergingFunction F ∧ ∀ ε ∈ Ioo (0 : ℝ) 1, mergingSup F ε = ENNReal.ofReal ε
 
--- A family `(F K)_{K ≥ 2}` of merging functions is asymptotically precise when, for every
--- `a ∈ (0, 1)`, `a * F K` is not a merging function for all large enough `K` (Vovk and Wang
--- 2020, Section 3.2). The values `F 0` and `F 1` play no role.
+/-- **Asymptotically precise family of p-value merging functions** (Vovk and Wang 2020,
+Section 3.2). A family $(F_K)_{K \ge 2}$ of functions $F_K : [0, 1]^K \to \mathbb{R}$ is
+asymptotically precise if $F_K$ is a merging function (`IsMergingFunction`) for every $K \ge 2$
+and, for every $a \in (0, 1)$, the function $a \cdot F_K$ is not a merging function for all large
+enough $K$ (eventually along `Filter.atTop`). The family is indexed by every $K \in \mathbb{N}$;
+its members $F_0$ and $F_1$ play no role. -/
 def IsAsymptoticallyPreciseFamily (F : (K : ℕ) → (Fin K → I) → ℝ) : Prop :=
   (∀ K, 2 ≤ K → IsMergingFunction (F K)) ∧
     ∀ a ∈ Ioo (0 : ℝ) 1, ∀ᶠ K in Filter.atTop, ¬IsMergingFunction fun p => a * F K p
@@ -244,9 +228,9 @@ theorem isValidPValue_comp (hF : IsMergingFunction F) {Ω : Type*} [MeasurableSp
         measure_mono fun q hq => (hF.monotone fun k => hle q k).trans hq.1
     _ ≤ ENNReal.ofReal t := hval t ht
 
--- Real-valued p-variables: a value above `1` is replaced by `1` before merging (as after Eq. (1)
--- of Vovk and Wang 2020), through the clamp `projIcc 0 1` to `[0, 1]`, which is the identity on
--- `[0, 1]`.
+-- Real-valued p-variables, each replaced by `1` where it exceeds `1` before merging, through the
+-- clamp `projIcc 0 1` to `[0, 1]`, which is the identity on `[0, 1]`. Vovk and Wang (2020, after
+-- Eq. (1)) allow the same replacement for a merged p-value above `1`.
 theorem isValidPValue_comp_projIcc (hF : IsMergingFunction F) {Ω : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} [IsProbabilityMeasure μ] {P : Fin K → Ω → ℝ}
     (hPm : ∀ k, AEMeasurable (P k) μ) (hP : ∀ k, IsValidPValue μ (P k)) :
