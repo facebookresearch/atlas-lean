@@ -134,23 +134,6 @@ public theorem_wanted lip_sheaf_cofinite_nat (U : Set ℤ) (hUS : U ⊆ {n | 0 <
     (∀ a ∈ U, ∃ W ⊆ U, a ∈ W ∧ ({n : ℤ | 0 < n} \ W).Finite ∧
       W.domRestrict f ∈ lipSubring W) ↔ U.domRestrict f ∈ lipSubring U
 
-/-- **Locally integer polynomial functions on cofinite subsets of the integers.** Let
-$U \subseteq \mathbb{Z}$ have finite complement, let $f : \mathbb{Z} \to \mathbb{Z}$, and for
-$S \subseteq \mathbb{Z}$ write $\mathrm{LIP}(S)$ for the ring of locally integer polynomial (LIP)
-functions $S \to \mathbb{Z}$. Then the restriction of $f$ to $U$ lies in $\mathrm{LIP}(U)$ if and
-only if every $a \in U$ lies in some $W \subseteq U$ with finite complement in $\mathbb{Z}$ such
-that the restriction of $f$ to $W$ lies in $\mathrm{LIP}(W)$.
-
-In the cofinite topology on $\mathbb{Z}$ the nonempty open sets are the sets with finite
-complement, so this says that a function which is LIP on an open neighbourhood of each point of
-a nonempty open set $U$ is LIP on $U$.
-
-Source: Alexander Borisov, *Locally Integer Polynomial Functions*, INTEGERS 25 (2025),
-Article A41, Corollary 4 (`integers-2025-A41-cor-4`). -/
-public theorem_wanted lip_sheaf_cofinite_int (U : Set ℤ) (hU : Uᶜ.Finite) (f : ℤ → ℤ) :
-    (∀ a ∈ U, ∃ W ⊆ U, a ∈ W ∧ Wᶜ.Finite ∧ W.domRestrict f ∈ lipSubring W) ↔
-      U.domRestrict f ∈ lipSubring U
-
 /-- **Locally integer polynomial functions on density one sets of positive integers.** Say that
 a set $S$ of positive integers has natural density one if $\#(S \cap [1, x]) / x \to 1$ as the
 natural number $x$ tends to infinity, and write $\mathrm{LIP}(S)$ for the ring of locally
