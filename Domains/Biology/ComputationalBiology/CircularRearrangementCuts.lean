@@ -759,4 +759,100 @@ theorem sum_choose_mul_allCut :
   rw [Finset.sum_powerset_apply_card, Finset.card_univ, ZMod.card]
   simp [smul_eq_mul]
 
+
+/-! ### Binomial inversion and the closed formula -/
+
+omit [NeZero n] in
+theorem binomial_inversion (A F : ℕ → ℤ)
+    (h : ∀ k, ∑ j ∈ range (k + 1), (k.choose j : ℤ) * A j = F k) (k : ℕ) :
+    A k = ∑ j ∈ range (k + 1), (-1) ^ (k - j) * (k.choose j : ℤ) * F j := by
+  simp_rw [← h, Finset.mul_sum, Finset.range_eq_Ico]
+  rw [← Finset.sum_Ico_Ico_comm, Finset.sum_eq_single_of_mem k (by simp)]
+  · simp
+  · intro i hi hik
+    have hik' : i < k := by simp at hi; omega
+    rw [Finset.sum_Ico_eq_sum_range]
+    have e : ∀ t ∈ range (k + 1 - i),
+        (-1 : ℤ) ^ (k - (i + t)) * (k.choose (i + t) : ℤ) * ((i + t).choose i * A i) =
+          ((k.choose i : ℤ) * A i) * ((1 : ℤ) ^ t * (-1) ^ (k - i - t) * ((k - i).choose t : ℤ)) := by
+      intro t _
+      have h1 : k.choose (i + t) * (i + t).choose i = k.choose i * (k - i).choose t := by
+        rw [Nat.choose_mul (by omega), Nat.add_sub_cancel_left]
+      have h1' : (k.choose (i + t) : ℤ) * ((i + t).choose i : ℤ) =
+          (k.choose i : ℤ) * ((k - i).choose t : ℤ) := by exact_mod_cast h1
+      have h2 : k - (i + t) = k - i - t := by omega
+      rw [h2, one_pow]
+      linear_combination ((-1) ^ (k - i - t) * A i) * h1'
+    rw [Finset.sum_congr rfl e, ← Finset.mul_sum, show k + 1 - i = (k - i) + 1 by omega,
+      ← add_pow]
+    simp [zero_pow (by omega : k - i ≠ 0)]
+
+/-- **Number of pure `k`-opt moves (OEIS A061714).** The page's alternating sum
+`a(k) = (-1)^k + ∑_{i=0}^{k-1} (-1)^(k-1+i) * k.choose (i + 1) * i! * 2^i`. -/
+def a (k : ℕ) : ℤ :=
+  (-1) ^ k + ∑ i ∈ range k, (-1) ^ (k - 1 + i) * (k.choose (i + 1) : ℤ) * (i.factorial : ℤ) * 2 ^ i
+
+/-- The number of cosets of `H_k`, `(k - 1)! 2^(k - 1)`, with value `1` at `0`. -/
+def cosetTotal : ℕ → ℤ
+  | 0 => 1
+  | i + 1 => (i.factorial : ℤ) * 2 ^ i
+
+omit [NeZero n] in
+lemma a_eq_sum (k : ℕ) :
+    a k = ∑ j ∈ range (k + 1), (-1) ^ (k - j) * (k.choose j : ℤ) * cosetTotal j := by
+  rw [Finset.sum_range_succ', a, add_comm]
+  simp only [cosetTotal, Nat.choose_zero_right, Nat.sub_zero, Nat.cast_one, mul_one]
+  congr 1
+  refine Finset.sum_congr rfl fun i hi => ?_
+  have hi : i < k := Finset.mem_range.1 hi
+  have : (-1 : ℤ) ^ (k - 1 + i) = (-1) ^ (k - (i + 1)) := by
+    rw [show k - 1 + i = (k - (i + 1)) + 2 * i by omega, pow_add, pow_mul]
+    simp
+  rw [this]
+  ring
+
+omit [NeZero n] in
+theorem allCut_eq_a (k : ℕ) : (allCut k : ℤ) = a k := by
+  rw [a_eq_sum]
+  refine binomial_inversion (fun j => (allCut j : ℤ)) cosetTotal (fun k => ?_) k
+  cases k with
+  | zero => simp [allCut, cosetTotal]
+  | succ k =>
+    have hsum := sum_choose_mul_allCut (n := k + 1)
+    have hg := card_genome (n := k + 1)
+    have hF : Nat.card (Genome (k + 1)) = k.factorial * 2 ^ k := by
+      have e : 2 ^ (k + 1) * (k + 1).factorial = (k.factorial * 2 ^ k) * (2 * (k + 1)) := by
+        rw [Nat.factorial_succ, pow_succ]; ring
+      rw [e] at hg
+      exact Nat.eq_of_mul_eq_mul_right (by omega) hg
+    simp only [cosetTotal]
+    exact_mod_cast hsum.trans hF
+
+/-- The number of cosets whose cut set has `k` elements. -/
+theorem card_genome_cuts_card (k : ℕ) :
+    (Nat.card {q : Genome n // (genomeCuts q).card = k} : ℤ) = n.choose k * a k := by
+  classical
+  rw [← allCut_eq_a]
+  have h : Nat.card {q : Genome n // (genomeCuts q).card = k} =
+      ∑ S ∈ (univ : Finset (ZMod n)).powersetCard k, genomeCount n S := by
+    rw [Nat.card_eq_fintype_card, Fintype.card_subtype,
+      Finset.card_eq_sum_card_fiberwise (f := genomeCuts)
+        (t := (univ : Finset (ZMod n)).powersetCard k)]
+    · refine Finset.sum_congr rfl fun S hS => ?_
+      rw [genomeCount, Nat.card_eq_fintype_card, Fintype.card_subtype]
+      congr 1
+      ext q
+      simp only [mem_filter, mem_univ, true_and]
+      constructor
+      · rintro ⟨_, h⟩; exact h
+      · intro h; exact ⟨by rw [h]; exact (Finset.mem_powersetCard.1 hS).2, h⟩
+    · intro q hq
+      rw [Finset.mem_coe, Finset.mem_powersetCard]
+      exact ⟨subset_univ _, (mem_filter.1 (Finset.mem_coe.1 hq)).2⟩
+  rw [h, Finset.sum_congr rfl fun S hS => by
+    rw [genomeCount_eq_allCut n S, (Finset.mem_powersetCard.1 hS).2]]
+  rw [Finset.sum_const, Finset.card_powersetCard, Finset.card_univ, ZMod.card, smul_eq_mul]
+  push_cast
+  rfl
+
 end Domains.Biology.ComputationalBiology.CircularRearrangementCuts
