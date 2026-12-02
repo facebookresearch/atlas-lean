@@ -126,8 +126,7 @@ example : twoEdges.lambdaTwo = -1 := by
         have hh := congrFun h false
         norm_num [f] at hh
       exact ⟨f, hm, hn, (quotient_eq f hm hn).symm⟩
-  have hn : ¬ Fintype.card Bool ≤ 1 := by norm_num
-  simp [lambdaTwo, hn, hs]
+  simp [lambdaTwo, hs]
 
 /-- The boundary of either singleton has both labels, though it has only one neighbor. -/
 private theorem singleton_darts (b : Bool) : twoEdges.crossingDarts {b} = 2 := by
