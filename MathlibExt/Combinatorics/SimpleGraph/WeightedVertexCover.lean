@@ -16,6 +16,13 @@ public import Mathlib.Combinatorics.SimpleGraph.VertexCover
 Complementation exchanges independent sets and vertex covers of a finite simple graph. Their
 weights add to the total vertex weight, so this exchange reverses the order of their weights.
 No sign condition on the vertex weights is needed.
+
+## References
+
+- T. Gallai, *Über extreme Punkt- und Kantenmengen*, Ann. Univ. Sci. Budapest. Eötvös Sect. Math.
+  2 (1959), 133–138.
+- A. Schrijver, *Combinatorial Optimization: Polyhedra and Efficiency*, Vol. B, Springer (2003),
+  §64.1.
 -/
 
 @[expose] public section
@@ -57,8 +64,9 @@ def minVertexCoverWeight [AddCommMonoid W] [LinearOrder W] (w : V → W) : W :=
 
 variable [AddCommGroup W] [LinearOrder W] [IsOrderedAddMonoid W]
 
-/-- For a finite simple graph with weights in a linearly ordered additive commutative group,
-the maximum independent-set weight equals the total weight minus the minimum vertex-cover weight. -/
+/-- For a finite simple graph with weights in a linearly ordered additive commutative group whose
+addition respects the order (`IsOrderedAddMonoid`), the maximum independent-set weight equals the
+total vertex weight minus the minimum vertex-cover weight. -/
 theorem maxIndepWeight_eq_total_sub_minVertexCoverWeight (w : V → W) :
     G.maxIndepWeight w = (∑ v, w v) - G.minVertexCoverWeight w := by
   apply le_antisymm
@@ -73,8 +81,9 @@ theorem maxIndepWeight_eq_total_sub_minVertexCoverWeight (w : V → W) :
     rw [minVertexCoverWeight, hmin, ← eq_sub_of_add_eq (C.sum_compl_add_sum w)]
     exact Finset.le_sup' (fun I => ∑ v ∈ I, w v) hI
 
-/-- For a finite simple graph with weights in a linearly ordered additive commutative group,
-`I` is a maximum-weight independent set if and only if `Iᶜ` is a minimum-weight vertex cover. -/
+/-- For a finite simple graph with weights in a linearly ordered additive commutative group whose
+addition respects the order (`IsOrderedAddMonoid`), `I` is a maximum-weight independent set if and
+only if `Iᶜ` is a minimum-weight vertex cover. -/
 theorem maxWeightIndepSet_iff_compl_minWeightVertexCover (w : V → W) (I : Finset V) :
     (G.IsIndepSet (I : Set V) ∧ ∑ v ∈ I, w v = G.maxIndepWeight w) ↔
       G.IsVertexCover (Iᶜ : Finset V) ∧ ∑ v ∈ Iᶜ, w v = G.minVertexCoverWeight w := by
