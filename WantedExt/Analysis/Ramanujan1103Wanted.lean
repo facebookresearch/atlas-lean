@@ -1,0 +1,24 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+module
+
+public import Batteries.Util.ProofWanted
+public import MathlibExt.Analysis.Ramanujan.ReciprocalPiSeries
+public import Mathlib.Analysis.Real.Pi.Bounds
+
+namespace MathlibExt.Analysis.Ramanujan
+
+/-- **Ramanujan's 1103 formula for the reciprocal of π.** The series with terms
+`(4n)! (1103 + 26390n) / ((n!)⁴ 396^(4n))`, scaled by `2√2/9801`, sums to `1/π`.
+
+Source: S. Ramanujan, *Modular equations and approximations to π*, Quarterly Journal of
+Mathematics 45 (1914), 350–372, equation (44). -/
+public theorem_wanted hasSum_ramanujan1103_inv_pi :
+    HasSum (fun n : ℕ => (2 * Real.sqrt 2 / 9801) * ramanujan1103Term n) (1 / Real.pi)
+
+end MathlibExt.Analysis.Ramanujan
