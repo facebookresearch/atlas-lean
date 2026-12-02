@@ -8,6 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import Mathlib.Data.List.Induction
+import Mathlib.Tactic.NormNum
 import MathlibExt.NumberTheory.GeneralizedMarkovTreeComputation
 
 open MetaMathlibExt
@@ -21,12 +23,7 @@ private theorem farey_left_right : fareyTree [false, true] = ((1, 2), (2, 3), (1
   rw [fareyTree_append_singleton, fareyTree_false]
   decide
 
-private theorem farey_right_left : fareyTree [true, false] = ((1, 1), (3, 2), (2, 1)) := by
-  change fareyTree ([true] ++ [false]) = _
-  rw [fareyTree_append_singleton, farey_right]
-  decide
-
--- Both first steps preserve the three coprimality and absolute-determinant conditions.
+-- Both first steps preserve the Farey-triple condition, checked by the absolute determinants.
 example : IsFareyTriple (0, 1) (1, 2) (1, 1) ∧ IsFareyTriple (1, 1) (2, 1) (1, 0) := by
   simp only [isFareyTriple_iff]
   decide
@@ -39,12 +36,43 @@ example : let t := fareyTree [false, true]
   simp only [isFareyTriple_iff]
   decide
 
--- Among the root, the first children and the two mixed paths, only left-right gives 2/3.
-example : (([[], [false], [true], [false, true], [true, false]] : List (List Bool)).filter
-    (fun w => (fareyTree w).2.1 == (2, 3))) = [[false, true]] := by
-  simp only [List.filter_cons, List.filter_nil, fareyTree_nil, fareyTree_false, farey_right,
-    farey_left_right, farey_right_left]
-  decide
+-- The endpoints have positive coordinate sums, so each step increases the middle sum by
+-- at least one. This bounds the search for 2/3 without using the theorem under test.
+private theorem farey_size_lower (w : List Bool) :
+    let t := fareyTree w
+    0 < t.1.1 + t.1.2 ∧ 0 < t.2.2.1 + t.2.2.2 ∧
+      w.length + 2 ≤ t.2.1.1 + t.2.1.2 := by
+  induction w using List.reverseRecOn with
+  | nil => rw [fareyTree_nil]; decide
+  | append_singleton w dir ih =>
+    rw [fareyTree_append_singleton, List.length_append, List.length_singleton]
+    generalize fareyTree w = t at ih ⊢
+    obtain ⟨⟨a, b⟩, ⟨c, d⟩, ⟨e, f⟩⟩ := t
+    cases dir <;> simp at ih ⊢ <;> omega
+
+-- Enumerate all paths of length at most three via the public root and last-step equations.
+example : ∃! w, (fareyTree w).2.1 = (2, 3) := by
+  refine ⟨[false, true], congrArg (fun t => t.2.1) farey_left_right, ?_⟩
+  intro w hw
+  have hlen : w.length ≤ 3 := by
+    have h := (farey_size_lower w).2.2
+    rw [hw] at h
+    omega
+  rcases w with _ | ⟨a, _ | ⟨b, _ | ⟨c, _ | ⟨d, w⟩⟩⟩⟩
+  · rw [fareyTree_nil] at hw
+    contradiction
+  · change (fareyTree ([] ++ [a])).2.1 = _ at hw
+    rw [fareyTree_append_singleton, fareyTree_nil] at hw
+    cases a <;> norm_num at hw
+  · change (fareyTree (([] ++ [a]) ++ [b])).2.1 = _ at hw
+    rw [fareyTree_append_singleton, fareyTree_append_singleton, fareyTree_nil] at hw
+    cases a <;> cases b <;> norm_num at hw
+    rfl
+  · change (fareyTree ((([] ++ [a]) ++ [b]) ++ [c])).2.1 = _ at hw
+    rw [fareyTree_append_singleton, fareyTree_append_singleton, fareyTree_append_singleton,
+      fareyTree_nil] at hw
+    cases a <;> cases b <;> cases c <;> norm_num at hw
+  · simp at hlen
 
 example : ∃! w, (fareyTree w).2.1 = (2, 3) :=
   fareyTree_properties.2.2.1 2 3 (by decide) (by decide) (by decide)
