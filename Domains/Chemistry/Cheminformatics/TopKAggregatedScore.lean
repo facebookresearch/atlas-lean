@@ -12,10 +12,10 @@ public import Mathlib.Basic.Real.Basic
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 public import Mathlib.Data.Fintype.Fin
 
+import Mathlib.Algebra.BigOperators.Expect
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Order.Fin.Clamp
-import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Linarith.Frontend
 
 /-!
 # GuacaMol top-1/10/100 goal-directed score
@@ -40,14 +40,10 @@ Design* (2019), goal-directed benchmarks, <https://doi.org/10.1021/acs.jcim.8b00
 
 namespace Domains.Chemistry.Cheminformatics.TopKAggregatedScore
 
-/-- For any real sequence `s` and natural `k > 0`, the sum of the first `k` scores divided by
-`k`. At `k = 0` the formula is zero. Neither sorting nor the benchmark range `[0, 1]` is needed. -/
-noncomputable def topKMean (s : ℕ → ℝ) (k : ℕ) : ℝ := (∑ i ∈ Finset.range k, s i) / k
-
-/-- If `s` is antitone and `0 < k₁ ≤ k₂`, the first `k₂` real scores have mean at most the
-mean of the first `k₁`. No benchmark bound `s i ∈ [0, 1]` is needed. -/
-theorem topKMean_antitone {s : ℕ → ℝ} (hs : Antitone s) {k₁ k₂ : ℕ}
-    (hpos : 0 < k₁) (hle : k₁ ≤ k₂) : topKMean s k₂ ≤ topKMean s k₁ := by
+private theorem expect_range_antitone {s : ℕ → ℝ} (hs : Antitone s) {k₁ k₂ : ℕ}
+    (hpos : 0 < k₁) (hle : k₁ ≤ k₂) :
+    (Finset.range k₂).expect s ≤ (Finset.range k₁).expect s := by
+  simp only [Finset.expect_eq_sum_div_card, Finset.card_range]
   induction k₂, hle using Nat.le_induction with
   | base => exact le_rfl
   | succ k hk ih =>
@@ -56,7 +52,6 @@ theorem topKMean_antitone {s : ℕ → ℝ} (hs : Antitone s) {k₁ k₂ : ℕ}
       fun i hi => hs (Finset.mem_range.mp hi).le
     simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul] at hsum
     have h : (0 : ℝ) < k := by exact_mod_cast hpos.trans_le hk
-    unfold topKMean
     rw [Nat.cast_succ, div_le_div_iff₀ (by linarith) h, Finset.sum_range_succ]
     linarith only [hsum]
 
@@ -75,10 +70,10 @@ requires neither hypothesis. -/
 noncomputable def guacaMolTopKScore (s : Fin 100 → ℝ) : ℝ :=
   (s 0 + top10Mean s + top100Mean s) / 3
 
-private theorem topKMean_clamp (s : Fin 100 → ℝ) {k : ℕ} (hk : k ≤ 100) :
-    topKMean (fun n => s (Fin.clamp n 99)) k = (∑ i : Fin k, s (i.castLE hk)) / k := by
-  unfold topKMean
-  rw [← Fin.sum_univ_eq_sum_range]
+private theorem expect_range_clamp (s : Fin 100 → ℝ) {k : ℕ} (hk : k ≤ 100) :
+    (Finset.range k).expect (fun n => s (Fin.clamp n 99)) =
+      (∑ i : Fin k, s (i.castLE hk)) / k := by
+  rw [Finset.expect_eq_sum_div_card, Finset.card_range, ← Fin.sum_univ_eq_sum_range]
   congr 1
   apply Finset.sum_congr rfl
   intro i _
@@ -89,10 +84,9 @@ private theorem topKMean_clamp (s : Fin 100 → ℝ) {k : ℕ} (hk : k ≤ 100) 
 the first ten. The comparison does not require the benchmark bound `[0, 1]`. -/
 theorem top100Mean_le_top10Mean {s : Fin 100 → ℝ} (hs : Antitone s) :
     top100Mean s ≤ top10Mean s := by
-  have h := topKMean_antitone (hs.comp_monotone Fin.clamp_monotone)
-    (k₁ := 10) (k₂ := 100) (by decide) (by decide)
-  change topKMean (fun n => s (Fin.clamp n 99)) 100 ≤ topKMean (fun n => s (Fin.clamp n 99)) 10 at h
-  rw [topKMean_clamp s (le_refl 100), topKMean_clamp s (by decide : 10 ≤ 100)] at h
+  have h := expect_range_antitone (s := fun n => s (Fin.clamp n 99))
+    (hs.comp_monotone Fin.clamp_monotone) (k₁ := 10) (k₂ := 100) (by decide) (by decide)
+  rw [expect_range_clamp s (le_refl 100), expect_range_clamp s (by decide : 10 ≤ 100)] at h
   exact h
 
 private theorem top10Mean_mono {s t : Fin 100 → ℝ} (h : ∀ i, s i ≤ t i) :

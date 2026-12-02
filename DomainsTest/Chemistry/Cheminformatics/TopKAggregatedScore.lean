@@ -10,7 +10,7 @@ module
 
 import Domains.Chemistry.Cheminformatics.TopKAggregatedScore
 import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.NormNum.Inv
 
 /-!
 # Tests for the GuacaMol top-1/10/100 score
