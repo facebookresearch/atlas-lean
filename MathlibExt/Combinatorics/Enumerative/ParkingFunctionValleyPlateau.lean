@@ -10,6 +10,7 @@ module
 
 import Mathlib.Order.Interval.Finset.Fin
 public import MathlibExt.Combinatorics.Enumerative.ParkingFunction
+import MathlibExt.Combinatorics.Enumerative.UniqueParkingSteps
 
 /-!
 # Valley plateaus and sorted rearrangements of uniquely encoded parking functions
@@ -19,8 +20,10 @@ public import MathlibExt.Combinatorics.Enumerative.ParkingFunction
 * Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton, Alex Moon,
   John O. Museus and Eric Redmon, *On Some Discrete Statistics of Parking Functions*,
   Journal of Integer Sequences 27 (2024), Article 24.8.6, Lemmas 49–51, pp. 30–31.
-  The sorted-rearrangement argument closes gaps and raises the maximum while preserving
-  adjacent comparisons, as in the value modification for `unique_statEnc_valley_plateau_eq_one`.
+  The sorted-rearrangement proof uses the gap-free range from
+  `unique_statEnc_adjacent_and_downward_closed` (Lemma 49), then raises the maximum while
+  preserving adjacent comparisons, as in the value modification for
+  `unique_statEnc_valley_plateau_eq_one`.
 -/
 
 namespace MetaMathlibExt
@@ -109,48 +112,6 @@ private lemma statEnc_comp_of_strictMonoOn {n : ℕ} (f φ : Fin n → Fin n)
   let j : Fin n := ⟨k.val + 1, by have := k.isLt; omega⟩
   change compare (φ (f i)) (φ (f j)) = compare (f i) (f j)
   simpa only [cmp_eq_compare] using hφ.cmp_map_eq (Set.mem_range_self i) (Set.mem_range_self j)
-
--- Closing a gap improves the parking inequalities without changing any comparison.
-private lemma downwardClosed_range_of_unique_statEnc {n : ℕ} {f : Fin n → Fin n}
-    (hf : IsParkingFunction n f)
-    (huniq : ∀ g : Fin n → Fin n, IsParkingFunction n g → statEnc n g = statEnc n f → g = f)
-    {p q : Fin n} (hqp : q < p) (hp : p ∈ Set.range f) : q ∈ Set.range f := by
-  by_contra hq
-  let φ (x : Fin n) : Fin n := if q < x then ⟨x.val - 1, by have := x.isLt; omega⟩ else x
-  have hφ : StrictMonoOn φ (Set.range f) := by
-    intro x hx y _ hxy
-    have hxq : x ≠ q := fun he => hq (he ▸ hx)
-    by_cases hqy : q < y
-    · rw [show φ y = _ from ite_eq_left hqy]
-      by_cases hqx : q < x
-      · rw [show φ x = _ from ite_eq_left hqx]
-        change x.val - 1 < y.val - 1
-        omega
-      · rw [show φ x = x from ite_eq_right hqx]
-        change x.val < y.val - 1
-        have hxne : x.val ≠ q.val := fun he => hxq (Fin.ext he)
-        omega
-    · have hqx : ¬ q < x := fun h => hqy (h.trans hxy)
-      simpa only [φ, ite_eq_right hqx, ite_eq_right hqy] using hxy
-  have hg : IsParkingFunction n (φ ∘ f) := by
-    rw [isParkingFunction_iff_card_filter_le] at hf ⊢
-    intro k
-    refine (hf k).trans (Finset.card_le_card ?_)
-    intro i hi
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Function.comp_apply] at hi ⊢
-    have hdown (x : Fin n) : φ x ≤ x := by
-      by_cases hx : q < x
-      · rw [show φ x = _ from ite_eq_left hx]
-        exact Nat.sub_le ..
-      · rw [show φ x = x from ite_eq_right hx]
-    exact (hdown _).trans hi
-  obtain ⟨i, hi⟩ := hp
-  have he := congrFun (huniq _ hg (statEnc_comp_of_strictMonoOn f φ hφ)) i
-  change φ (f i) = f i at he
-  rw [hi, show φ p = _ from ite_eq_left hqp] at he
-  have := congrArg Fin.val he
-  change p.val - 1 = p.val at this
-  omega
 
 -- If enough cars are strictly below a maximum, raising it is another valid encoding.
 private lemma not_unique_statEnc_of_large_lower_tail {n : ℕ} {f : Fin n → Fin n}
@@ -243,7 +204,8 @@ public theorem unique_statEnc_sorted_form (n : ℕ) (f : Fin n → Fin n)
     · rintro ⟨i, hi, rfl⟩
       exact hi
     · intro hx
-      obtain ⟨i, rfl⟩ := (hrange x).mpr (downwardClosed_range_of_unique_statEnc hf huniq hx hm)
+      obtain ⟨i, rfl⟩ := (hrange x).mpr
+        ((unique_statEnc_adjacent_and_downward_closed n f hf huniq).2 m x hx hm)
       exact ⟨i, hx, rfl⟩
   have hcount (g : Fin n → Fin n) : (lower g).card =
       ((Finset.univ.val.map g).filter (· < m)).card := by
