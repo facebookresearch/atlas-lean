@@ -88,6 +88,14 @@ public noncomputable def qMZVSpaceCirc (d : ℕ) : Submodule ℚ ℚ⟦X⟧ :=
   Submodule.span ℚ {f | ∃ kQ : List (ℕ × Polynomial ℚ),
     (∀ p ∈ kQ, 1 ≤ p.1 ∧ p.2.natDegree + d ≤ p.1 ∧ p.2.coeff 0 = 0) ∧ f = qMZV kQ}
 
+/-- **Admissible generators of the circular qMZV space.** A general qMZV belongs to
+$\mathcal{Z}^\circ_{q,d}$ if each weight is positive, each numerator has zero constant
+term, and its natural degree plus $d$ is at most the corresponding weight. -/
+public theorem qMZV_mem_qMZVSpaceCirc (d : ℕ) (w : List (ℕ × Polynomial ℚ))
+    (hw : ∀ p ∈ w, 1 ≤ p.1 ∧ p.2.natDegree + d ≤ p.1 ∧ p.2.coeff 0 = 0) :
+    qMZV w ∈ qMZVSpaceCirc d :=
+  Submodule.subset_span ⟨w, hw, rfl⟩
+
 /-- **The constant $1$ lies in $\mathcal{Z}^\circ_{q,d}$.** For every natural number $d$, the
 constant power series $1$ (the qMZV of the empty index) lies in
 the space $\mathcal{Z}^\circ_{q,d}$.
@@ -115,8 +123,7 @@ $k$ is odd.
 Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024),
 Article A6, Definition of Okounkov qMZVs. -/
 public noncomputable def okounkovPoly (k : ℕ) : Polynomial ℚ :=
-  if k % 2 = 0 then Polynomial.X ^ (k / 2)
-  else Polynomial.X ^ ((k - 1) / 2) * (1 + Polynomial.X)
+  if k % 2 = 0 then Polynomial.X ^ (k / 2) else Polynomial.X ^ ((k - 1) / 2) * (1 + Polynomial.X)
 
 /-- **The Okounkov polynomials $p_2$ and $p_3$.** The Okounkov polynomials of index $2$ and $3$
 are $p_2(X) = X$ and $p_3(X) = X(1 + X)$.
@@ -147,10 +154,6 @@ index is $1$: $\zeta_q^{\mathrm{Oko}}(\varnothing) = 1$.
 Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024),
 Article A6, Definition of Okounkov qMZVs. -/
 public theorem okounkovQMZV_nil : okounkovQMZV [] = 1 := qMZV_nil
-
--- An Okounkov word is evaluated by inserting its numerator at each index.
-public theorem okounkovQMZV_eq_qMZV (w : List ℕ) :
-    okounkovQMZV w = qMZV (w.map fun k => (k, okounkovPoly k)) := rfl
 
 open Polynomial in
 private theorem okounkovPoly_spec {k : ℕ} (hk : 2 ≤ k) :
@@ -291,6 +294,17 @@ private theorem okounkovWord_spec (w : List ℕ) (hw : ∀ k ∈ w, 2 ≤ k) :
   obtain ⟨hdeg, h0, _⟩ := okounkovPoly_spec (hw k hk)
   exact ⟨by have := hw k hk; omega, hdeg, h0⟩
 
+/-- **Coefficient stabilization for Okounkov qMZVs.** If every index of a word is at
+least two and $N < M$, the coefficient of $q^N$ equals the same coefficient of the
+general qMZV partial sum with the Okounkov numerators and cutoff $m_1 < M$. -/
+public theorem coeff_okounkovQMZV_eq_coeff_partial (w : List ℕ) (hw : ∀ k ∈ w, 2 ≤ k)
+    {N M : ℕ} (hNM : N < M) :
+    coeff N (okounkovQMZV w) =
+      coeff N (qMZVPartial (w.map fun k => (k, okounkovPoly k)) M) := by
+  unfold okounkovQMZV
+  exact coeff_qMZV_eq_coeff_partial _
+    (fun p hp => (okounkovWord_spec w hw p (List.mem_of_mem_head? hp)).2.2) hNM
+
 /-- **Okounkov qMZVs span $\mathcal{Z}^\circ_{q,1}$.** The space $\mathcal{Z}^\circ_{q,1}$ equals
 the $\mathbb{Q}$-linear span of the Okounkov qMZVs $\zeta_q^{\mathrm{Oko}}(k_1, \dots, k_r)$ over
 all indices of length $r \ge 0$ with every $k_i \ge 2$.
@@ -313,12 +327,12 @@ public theorem qMZVSpaceCirc_one_eq_span_okounkovQMZV :
     apply Submodule.span_mono
     rintro _ ⟨_, ⟨v, hv, rfl⟩, rfl⟩
     refine ⟨v, hv, ?_⟩
-    rw [okounkovQMZV_eq_qMZV, qMZVDiagonal_partial]
-    exact fun p hp => (okounkovWord_spec v hv p (List.mem_of_mem_head? hp)).2.2
+    ext N
+    rw [coeff_okounkovQMZV_eq_coeff_partial v hv (Nat.lt_succ_self N)]
+    simp [qMZVDiagonal]
   · apply Submodule.span_le.mpr
     rintro _ ⟨w, hw, rfl⟩
-    rw [okounkovQMZV_eq_qMZV]
-    exact Submodule.subset_span ⟨_, okounkovWord_spec w hw, rfl⟩
+    exact qMZV_mem_qMZVSpaceCirc 1 _ (okounkovWord_spec w hw)
 
 end
 
