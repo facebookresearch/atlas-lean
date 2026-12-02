@@ -32,6 +32,7 @@ public import MathlibExt.Combinatorics.Enumerative.ArndtReducedAntiPalindromic
 public import MathlibExt.Combinatorics.Enumerative.BlockArndtGeneratingFunction
 public import MathlibExt.Combinatorics.Enumerative.KArndtTotalGFNeg
 public import MathlibExt.Combinatorics.Enumerative.KArndtTotalGFNonneg
+public import MathlibExt.Combinatorics.Enumerative.ReducedAntiPalindromicGeneratingFunction
 public import WantedExt.Combinatorics.Enumerative.ArndtCompositionsWanted
 
 namespace MetaMathlibExt
@@ -156,23 +157,6 @@ public theorem_wanted bivariateCountGF_antiPalindromic :
     bivariateCountGF antiPalindromicCompositionCount *
         (1 - PowerSeries.X - PowerSeries.X ^ 2 + PowerSeries.X ^ 3 -
           PowerSeries.C (2 * Polynomial.X ^ 2) * PowerSeries.X ^ 3) =
-      1 - PowerSeries.X - PowerSeries.X ^ 2 + PowerSeries.X ^ 3 +
-        PowerSeries.C Polynomial.X * PowerSeries.X -
-          PowerSeries.C Polynomial.X * PowerSeries.X ^ 3
-
-/-- **Generating function of reduced anti-palindromic compositions.** Let $b(n, m)$ be the number
-of reduced anti-palindromic compositions of $n$ with $m$ parts, and let
-$B_p(x, y) = \sum_{n \ge 0} \sum_{m = 0}^{n} b(n, m)\, x^n y^m$ in $\mathbb{Z}[y][[x]]$, where
-$x$ marks the weight and $y$ the number of parts. Then
-$$B_p(x, y)\,(1 - x - x^2 + x^3 - x^3 y^2) = 1 - x - x^2 + x^3 + xy - x^3 y,$$
-that is, $B_p(x, y) = (1 - x - x^2 + x^3 + xy - x^3 y)/(1 - x - x^2 + x^3 - x^3 y^2)$.
-
-Source: Daniel F. Checa and José L. Ramírez, *Arndt Compositions: A Generating Functions
-Approach*, INTEGERS 24 (2024), Article A35, Corollary 3 (`integers-2024-A35-cor-3`). -/
-public theorem_wanted bivariateCountGF_reducedAntiPalindromic :
-    bivariateCountGF reducedAntiPalindromicCompositionCount *
-        (1 - PowerSeries.X - PowerSeries.X ^ 2 + PowerSeries.X ^ 3 -
-          PowerSeries.C (Polynomial.X ^ 2) * PowerSeries.X ^ 3) =
       1 - PowerSeries.X - PowerSeries.X ^ 2 + PowerSeries.X ^ 3 +
         PowerSeries.C Polynomial.X * PowerSeries.X -
           PowerSeries.C Polynomial.X * PowerSeries.X ^ 3
