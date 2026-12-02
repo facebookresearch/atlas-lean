@@ -36,15 +36,6 @@ open scoped Topology
 
 variable {m n r : ℕ}
 
-/-- If $p(x)=xq(x^2)$ and $p'(x)=xs(x^2)$, their composition $p\circ p'$ has coefficient
-polynomial $s(y)q(ys(y)^2)$. The same composition identity holds for the rectangular matrix
-actions. This follows algebraically from the Gram-power formula in *The Polar Express*,
-arXiv:2505.16932v5, §2. -/
-public theorem_wanted oddPolarPolynomialEval_comp (q s : Polynomial ℝ)
-    (X : Matrix (Fin m) (Fin n) ℝ) :
-    oddPolarPolynomialEval (s * q.comp (Polynomial.X * s ^ 2)) X =
-      oddPolarPolynomialEval q (oddPolarPolynomialEval s X)
-
 /-- Convergence of the cubic Newton–Schulz iteration from a compact SVD with every positive
 singular value in $(0,\sqrt 3)$. This is a sufficient basin, not a claim of third-order convergence.
 The rank-zero case is included by allowing `r = 0`.

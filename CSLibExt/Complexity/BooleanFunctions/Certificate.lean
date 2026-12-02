@@ -22,9 +22,12 @@ If `T` computes a Boolean function `f`, then `T.queried ω` is a certificate for
 most `T.depth` variables. This is the pointwise fact behind the inequality `C(f) ≤ D(f)` between
 certificate complexity and decision-tree depth; neither complexity measure is defined here.
 
-The archived development in `Atlas/StatisticalMechanics/Code/OSSS`, which stays outside the root
-build, states the same two facts as `Revealment.card_queried_le_depth` and
-`Coding.eval_eq_of_agree_on_queried`.
+The same two facts are also `StatMech.OSSS.Revealment.card_queried_le_depth`, stated with its own
+`StatMech.OSSS.Revealment.depth`, in `CSLibExt.Complexity.BooleanFunctions.Revealment`, and
+`StatMech.OSSS.Coding.eval_eq_of_agree_on_queried`, in
+`CSLibExt.Complexity.BooleanFunctions.Coding`. Both were ported from
+`Atlas/StatisticalMechanics/Code/OSSS`, archived at revision
+`b3e6456f202e219dc2713f0ef14afb0f7a4c9c2d`.
 
 ## Main definitions
 

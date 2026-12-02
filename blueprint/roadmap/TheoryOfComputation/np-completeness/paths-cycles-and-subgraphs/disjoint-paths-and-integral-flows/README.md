@@ -112,3 +112,8 @@
 - [DIRECTED MAXIMUM LENGTH-BOUNDED DISJOINT PATHS belongs to NP](directed-maximum-length-bounded-disjoint-4-2.md)
 - [SAT reduces to DIRECTED MAXIMUM LENGTH-BOUNDED DISJOINT PATHS](sat-dec-poly-many-one-red-directed-maxim.md)
 - [DIRECTED MAXIMUM LENGTH-BOUNDED DISJOINT PATHS is NP-complete](directed-maximum-length-bounded-disjoint-4.md)
+- [UNDIRECTED FLOW WITH LOWER BOUNDS](undirected-flow-with-lower-bounds/README.md)
+- [UNDIRECTED FLOW WITH LOWER BOUNDS remains NP-complete when non-integral flows are allowed](undirected-flow-with-lower-bounds-remains-np-com/README.md)
+- [UNDIRECTED TWO-COMMODITY INTEGRAL FLOW](undirected-two-commodity-integral-flow/README.md)
+- [UNDIRECTED TWO-COMMODITY INTEGRAL FLOW remains NP-complete when every capacity is `1`](undirected-two-commodity-integral-flow-remains-n/README.md)
+- [UNSPLITTABLE FLOW](unsplittable-flow/README.md)
