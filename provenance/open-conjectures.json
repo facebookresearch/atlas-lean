@@ -10772,6 +10772,158 @@
       }
     },
     {
+      "path": "OpenConjectures/NumberTheory/OeisA365179/Statement.lean",
+      "imported_sha256": "8c11bba3e4ab1309f02230ed52a3e1c317d06191d7801833798de4f764a254ae",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA365179.least_finite_automorphism_prime_power_order"
+      ],
+      "upstream_code": [
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Isolated/A365179_conjecture_1.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/A365179_conjecture_1.lean",
+          "sha256": "f0fedbc8aeaa5c47a240a62b6562d5329923437f2a3105bd61e5499a81a44d27",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Isolated/oeis_365179_conjecture_2.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_365179_conjecture_2.lean",
+          "sha256": "5a15e78b92ae5407321d1784af224d4e46a5ba709f7805726597fd384556b282",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Sources/365179_73245d5c.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/365179_73245d5c.lean",
+          "sha256": "9afa65a95312d79ac15de6af884dc31866cfcff776032689e0c3cfffcae9e133",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "67338a157bbb8d87e9a349d662f82a868bda6327",
+          "path": "FormalConjectures/OEIS/Auto/365179_216ea0bf.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/365179_216ea0bf.lean",
+          "sha256": "184e2e49ba182039ca02987b9cba2fdb557c4dc6b1570284e1fa93717602b24c",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "67338a157bbb8d87e9a349d662f82a868bda6327",
+          "path": "FormalConjectures/OEIS/Auto/365179_73245d5c.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/365179_73245d5c.lean",
+          "sha256": "9afa65a95312d79ac15de6af884dc31866cfcff776032689e0c3cfffcae9e133",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA365179.least_finite_automorphism_prime_power_order"
+        ],
+        "sources": [
+          {
+            "citation": "OEIS Foundation, A365179, archived revision 33. Sequence creator credit: _Jianing Song_, Aug 25 2023.",
+            "url": "https://oeis.org/A365179"
+          },
+          {
+            "citation": "A365179: Amiram Eldar, recorded contributions at mathematica[0].",
+            "url": "https://oeis.org/A365179"
+          },
+          {
+            "citation": "A365179: Chai Wah Wu, recorded contributions at program[3].",
+            "url": "https://oeis.org/A365179"
+          },
+          {
+            "citation": "A365179: Jianing Song, recorded contributions at author[0].",
+            "url": "https://oeis.org/A365179"
+          },
+          {
+            "citation": "A365179: Michael De Vlieger, recorded contributions at comment[2].",
+            "url": "https://oeis.org/A365179"
+          },
+          {
+            "citation": "Jianing Song, Table of n, a(n) for n = 1..10000"
+          },
+          {
+            "citation": "Tom Adamczewski, OEIS Open: How many conjectures can language models turn into theorems?, arXiv:2608.11941 [cs.AI], 2026. See p. 10 (disproof, Appendix A)."
+          },
+          {
+            "citation": "Peter Hegarty and Desmond MacHale, Minimal odd order automorphism groups, arXiv:0905.0993 [math.GR], 2009."
+          },
+          {
+            "citation": "A365179, source reference: /A365179/b365179.txt (archived relative href, relative to https://oeis.org)."
+          },
+          {
+            "citation": "A365179, source reference: https://arxiv.org/abs/0905.0993.",
+            "url": "https://arxiv.org/abs/0905.0993"
+          },
+          {
+            "citation": "A365179, source reference: https://arxiv.org/abs/2608.11941.",
+            "url": "https://arxiv.org/abs/2608.11941"
+          },
+          {
+            "citation": "Public mathematical or code source reference: /A365179/b365179.txt"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/0905.0993",
+            "url": "https://arxiv.org/abs/0905.0993"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/2608.11941",
+            "url": "https://arxiv.org/abs/2608.11941"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/A365179_conjecture_1.lean",
+            "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/A365179_conjecture_1.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_365179_conjecture_2.lean",
+            "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_365179_conjecture_2.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/365179_73245d5c.lean",
+            "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/365179_73245d5c.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/365179_216ea0bf.lean",
+            "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/365179_216ea0bf.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/365179_73245d5c.lean",
+            "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/365179_73245d5c.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://oeis.org/A365179",
+            "url": "https://oeis.org/A365179"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://www.apache.org/licenses/LICENSE-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        ],
+        "comparison": "least_finite_automorphism_prime_power_order: From the second prime index onward, the specified prime-power formula gives an attained automorphism order of a finite nontrivial group and is minimal among all attained positive powers of that prime. Closed mathematical clause: ∀ n : ℕ, 2 ≤ n →\n    let p := Nat.nth Nat.Prime (n - 1)\n    HasFiniteAutomorphismPowerOrder p (finiteAutomorphismOrderCandidate n) ∧\n      ∀ m : ℕ, HasFiniteAutomorphismPowerOrder p m → finiteAutomorphismOrderCandidate n ≤ m. Source location A365179, revision 33, comment[0]. Definitions and domains follow the cited mathematical sources; all closed targets are unproved statements, not assumptions or proofs. No conjecture proof is supplied by this source comparison."
+      }
+    },
+    {
       "path": "OpenConjectures/NumberTheory/OeisA370092/Statement.lean",
       "imported_sha256": "84c8db82d671cf242ae980829f932ca29645c219f87d8cdad62660eb273206a2",
       "statements": [
