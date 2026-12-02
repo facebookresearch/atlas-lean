@@ -1,6 +1,6 @@
 # Dilute vacancy equilibrium
 
-For a crystal with a positive site count, positive absolute temperature, positive vacancy formation enthalpy and positive prefactor, the dilute equilibrium model gives the vacancy fraction by a thermally activated exponential. A chosen small-fraction restriction limits its use; the activation energy is per vacancy and pairs with the Boltzmann constant.
+For a crystal with a positive site count, positive absolute temperature, positive vacancy formation enthalpy and positive prefactor, the dilute equilibrium model gives the mean vacancy fraction by a thermally activated exponential. The activation energy is per vacancy and pairs with the Boltzmann constant.
 
 ## Idea
 
