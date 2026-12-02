@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Domains.Biology.Biophysics.MembraneCable
 
 /-!
 # Electrochemical potential and relative activity
@@ -21,9 +21,9 @@ temperature `T`, Faraday constant `F` and activity `a` are positive. The two for
 total real functions: `Real.log 0 = 0`, `Real.log (-a) = Real.log a`, and division by zero
 is zero. Uniqueness is therefore asserted only among positive activities and for `R, T > 0`.
 
-The two-state balance uses phase 2 minus phase 1 for both potential differences and orders
-the activity ratio as `a₂ / a₁`. A change of standard state changes each activity but not
-the ratio for two states of the same species at the same temperature.
+Both states in the two-state balance have the same temperature and standard chemical potential.
+The voltage is phase 2 minus phase 1 and the activity ratio is `a₂ / a₁`. That ratio is unchanged
+when the same standard-state shift is applied to both states.
 
 Source: H. DeVoe, *Thermodynamics and Chemistry*, 2nd ed., §11.8.1, Eq. (11.8.1), and
 §14.4 (molality-basis activity and the pressure-factor approximation).
@@ -33,11 +33,13 @@ Source: H. DeVoe, *Thermodynamics and Chemistry*, 2nd ed., §11.8.1, Eq. (11.8.1
 
 namespace Domains.Chemistry.Thermodynamics.RelativeActivityPotential
 
+open MathlibExt.Biology.Biophysics
+
 /-- The molar electrochemical potential `μ₀ + R T log a + z F φ` of a species with integer
 charge `z` and dimensionless activity `a` in a phase at `φ`. Physically `R, T, F, a > 0`;
 the expression is defined for all real inputs, including `a = 0`, where `Real.log 0 = 0`. -/
 noncomputable def electrochemicalPotential (μ₀ R T F : ℝ) (z : ℤ) (φ a : ℝ) : ℝ :=
-  μ₀ + R * T * Real.log a + (z : ℝ) * F * φ
+  MembraneCable.electrochemicalPotential R T z F μ₀ a φ
 
 /-- The dimensionless relative activity `exp ((μ - μ₀ - z F φ) / (R T))` at a prescribed molar
 potential `μ`. In the physical regime `R, T, F > 0` it inverts the potential on `a > 0`.
@@ -56,7 +58,7 @@ theorem electrochemicalPotential_eq_iff {μ μ₀ R T F φ a : ℝ} {z : ℤ}
     (hR : 0 < R) (hT : 0 < T) (ha : 0 < a) :
     electrochemicalPotential μ₀ R T F z φ a = μ ↔ a = relativeActivity μ μ₀ R T F z φ := by
   rw [← Real.log_injOn_pos.eq_iff ha (relativeActivity_pos ..)]
-  unfold electrochemicalPotential relativeActivity
+  unfold electrochemicalPotential MembraneCable.electrochemicalPotential relativeActivity
   rw [Real.log_exp, eq_div_iff (mul_pos hR hT).ne']
   constructor <;> intro h <;> linear_combination h
 
@@ -73,7 +75,7 @@ theorem existsUnique_activity (μ μ₀ : ℝ) {R T : ℝ} (F : ℝ) (z : ℤ) (
 it is `μ₀` when either `φ = 0` or the species is neutral. -/
 @[simp] theorem electrochemicalPotential_one (μ₀ R T F : ℝ) (z : ℤ) (φ : ℝ) :
     electrochemicalPotential μ₀ R T F z φ 1 = μ₀ + (z : ℝ) * F * φ := by
-  simp [electrochemicalPotential]
+  simp [electrochemicalPotential, MembraneCable.electrochemicalPotential]
 
 /-- For `R, T > 0`, the inferred activity is one exactly when the given `μ` equals
 `μ₀ + z F φ`; the electrical offset need not vanish. -/
@@ -101,7 +103,7 @@ This substitution holds even if `R T = 0`, when it is no longer an inverse law. 
 input, and in particular for physical positive activities. -/
 @[simp] theorem electrochemicalPotential_neutral (μ₀ R T F φ a : ℝ) :
     electrochemicalPotential μ₀ R T F 0 φ a = μ₀ + R * T * Real.log a := by
-  simp [electrochemicalPotential]
+  simp [electrochemicalPotential, MembraneCable.electrochemicalPotential]
 
 /-- At fixed standard state, charge and phase potential, the potential is strictly increasing
 on positive activities when `R, T > 0`, with no sign assumption on `F`. -/
@@ -120,29 +122,30 @@ theorem electrochemicalPotential_sub (μ₀ R T F : ℝ) (z : ℤ) (φ₁ φ₂ 
     electrochemicalPotential μ₀ R T F z φ₂ a₂ - electrochemicalPotential μ₀ R T F z φ₁ a₁ =
       R * T * Real.log (a₂ / a₁) + (z : ℝ) * F * (φ₂ - φ₁) := by
   rw [Real.log_div ha₂.ne' ha₁.ne']
-  unfold electrochemicalPotential
+  unfold electrochemicalPotential MembraneCable.electrochemicalPotential
   ring
 
-/-- At a common phase potential, the difference for two positive activities of one species is
-`R T log (a₂ / a₁)`, independent of `μ₀`, `φ` and `z`, for all real constants. -/
+/-- With a common temperature, standard potential `μ₀` and phase potential `φ`, the difference
+for two positive activities is `R T log (a₂ / a₁)`, independent of `μ₀`, `φ` and `z`. This
+identity holds for arbitrary real constants. -/
 theorem electrochemicalPotential_sub_samePhase (μ₀ R T F : ℝ) (z : ℤ) (φ : ℝ) {a₁ a₂ : ℝ}
     (ha₁ : 0 < a₁) (ha₂ : 0 < a₂) :
     electrochemicalPotential μ₀ R T F z φ a₂ - electrochemicalPotential μ₀ R T F z φ a₁ =
       R * T * Real.log (a₂ / a₁) := by
   simp [electrochemicalPotential_sub μ₀ R T F z φ φ ha₁ ha₂]
 
-/-- With the same standard state, positive activities, nonzero charge and nonzero `F`, two
-phases are in electrochemical equilibrium exactly when their inner potentials satisfy the
-Galvani balance. The ratio and the difference both run from phase 1 to phase 2. The identity
-does not require positive `R` or `T`. -/
+/-- For a charged species at positive activities, with common temperature and standard
+chemical potential and physical `R, T, F > 0`, the Galvani balance characterizes equilibrium
+with respect to transfer of this species, not equilibrium of the phases in all respects.
+Algebraically the equivalence holds for any real `R`, `T` and nonzero `F` when `z ≠ 0`:
+the voltage is phase 2 minus phase 1 and the activity ratio is `a₂ / a₁`. -/
 theorem equilibrium_iff_galvani {μ₀ R T F φ₁ φ₂ a₁ a₂ : ℝ} {z : ℤ}
     (hz : z ≠ 0) (hF : F ≠ 0) (ha₁ : 0 < a₁) (ha₂ : 0 < a₂) :
     electrochemicalPotential μ₀ R T F z φ₁ a₁ = electrochemicalPotential μ₀ R T F z φ₂ a₂ ↔
       φ₂ - φ₁ = -(R * T / ((z : ℝ) * F)) * Real.log (a₂ / a₁) := by
-  rw [← sub_eq_zero, ← neg_div, div_mul_eq_mul_div, eq_div_iff (mul_ne_zero
-    (Int.cast_ne_zero.mpr hz) hF)]
-  have h := electrochemicalPotential_sub μ₀ R T F z φ₁ φ₂ ha₁ ha₂
-  constructor <;> intro he <;> linear_combination -h - he
+  rw [electrochemicalPotential, electrochemicalPotential,
+    MembraneCable.electrochemicalPotential_eq_iff (mul_ne_zero (Int.cast_ne_zero.mpr hz) hF)
+      ha₁ ha₂, MembraneCable.nernstPotential, neg_mul, ← neg_sub φ₁ φ₂, neg_inj]
 
 /-- Replacing `μ₀` by `μ₀'` multiplies the inferred activity by `exp ((μ₀ - μ₀') / (R T))`,
 a positive factor independent of `μ`, `φ` and `z`. The identity holds for all inputs. -/
@@ -170,7 +173,7 @@ theorem electrochemicalPotential_concentration_ratio (μ₀ R T F : ℝ) (z : �
     {c c₀ : ℝ} (hc : 0 < c) (hc₀ : 0 < c₀) :
     electrochemicalPotential μ₀ R T F z φ (c / c₀) =
       electrochemicalPotential (μ₀ - R * T * Real.log c₀) R T F z φ c := by
-  unfold electrochemicalPotential
+  unfold electrochemicalPotential MembraneCable.electrochemicalPotential
   rw [Real.log_div hc.ne' hc₀.ne']
   ring
 
@@ -184,7 +187,7 @@ theorem molalityActivityCoefficient_pos {a m m₀ : ℝ} (ha : 0 < a) (hm : 0 < 
     0 < molalityActivityCoefficient a m m₀ := div_pos (mul_pos ha hm₀) hm
 
 /-- For positive `m` and `m₀`, the standard-pressure relation `a = γ m / m₀` determines `γ`
-exactly as the molality coefficient. The equality itself holds for arbitrary real `a` and `γ`. -/
+exactly as the molality coefficient. The equivalence holds for arbitrary real `a` and `γ`. -/
 theorem activity_eq_iff_molalityActivityCoefficient {a γ m m₀ : ℝ} (hm : 0 < m) (hm₀ : 0 < m₀) :
     a = γ * m / m₀ ↔ γ = molalityActivityCoefficient a m m₀ := by
   rw [molalityActivityCoefficient, eq_div_iff hm₀.ne', eq_div_iff hm.ne', eq_comm]
@@ -201,29 +204,29 @@ theorem electrochemicalPotential_mul_activity (μ₀ R T F : ℝ) (z : ℤ) (φ 
 
 open Filter Topology
 
-/-- At standard pressure, a solute `i` with activity function `a` is *ideal-dilute* on the
-molality scale when its coefficient tends to one as all solute molalities tend to zero
-through positive compositions. The physical reference molality `m₀` is positive; the
-predicate is defined for any real `m₀` and does not assert that every solution has this limit. -/
+/-- At standard pressure, solute `i` is *ideal-dilute* on the molality scale when its coefficient
+tends to one as all molalities tend to zero. Its own molality must stay positive; the others
+may be zero but not negative. The physical reference molality `m₀` is positive; the predicate
+is defined for any real `m₀` and does not assert that every solution has this limit. -/
 def IsIdealDilute {ι : Type*} (i : ι) (a : (ι → ℝ) → ℝ) (m₀ : ℝ) : Prop :=
   Tendsto (fun m ↦ molalityActivityCoefficient (a m) (m i) m₀)
-    (𝓝[{m | ∀ j, 0 < m j}] (0 : ι → ℝ)) (𝓝 1)
+    (𝓝[{m | 0 < m i ∧ ∀ j, 0 ≤ m j}] (0 : ι → ℝ)) (𝓝 1)
 
-/-- At standard pressure with `m₀ > 0`, if the activity `a` is positive on positive
-compositions and the solute `i` is ideal-dilute, then the potential error from replacing its
-activity by `m i / m₀` tends to zero as all molalities tend to zero through positive values.
-The same standard state and electric potential are used throughout; `R`, `T`, `F` are arbitrary. -/
+/-- At standard pressure with `m₀ > 0`, suppose solute `i` is ideal-dilute and `a` is positive
+whenever `m i > 0` and all molalities are nonnegative. As those compositions tend to zero, the
+potential error from replacing `a` by `m i / m₀` tends to zero, even along a face where a
+co-solute is absent. The standard state and `φ` are fixed; `R`, `T`, `F` are arbitrary. -/
 theorem IsIdealDilute.tendsto_potential_sub {ι : Type*} {i : ι} {a : (ι → ℝ) → ℝ} {m₀ : ℝ}
-    (h : IsIdealDilute i a m₀) (hm₀ : 0 < m₀) (ha : ∀ m, (∀ j, 0 < m j) → 0 < a m)
+    (h : IsIdealDilute i a m₀) (hm₀ : 0 < m₀) (ha : ∀ m, 0 < m i → (∀ j, 0 ≤ m j) → 0 < a m)
     (μ₀ R T F : ℝ) (z : ℤ) (φ : ℝ) :
     Tendsto (fun m ↦ electrochemicalPotential μ₀ R T F z φ (a m) -
       electrochemicalPotential μ₀ R T F z φ (m i / m₀))
-      (𝓝[{m | ∀ j, 0 < m j}] (0 : ι → ℝ)) (𝓝 0) := by
+      (𝓝[{m | 0 < m i ∧ ∀ j, 0 ≤ m j}] (0 : ι → ℝ)) (𝓝 0) := by
   have hlog := (Filter.Tendsto.log h one_ne_zero).const_mul (R * T)
   simp only [Real.log_one, mul_zero] at hlog
   apply hlog.congr'
   filter_upwards [self_mem_nhdsWithin] with m hm
-  rw [electrochemicalPotential_sub_samePhase μ₀ R T F z φ (div_pos (hm i) hm₀) (ha m hm),
+  rw [electrochemicalPotential_sub_samePhase μ₀ R T F z φ (div_pos hm.1 hm₀) (ha m hm.1 hm.2),
     div_div_eq_mul_div]
   rfl
 
