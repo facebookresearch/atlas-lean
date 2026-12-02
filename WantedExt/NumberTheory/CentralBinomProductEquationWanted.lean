@@ -15,7 +15,9 @@ public import MathlibExt.NumberTheory.CentralBinomProductEquationLeTen
 public import MathlibExt.NumberTheory.CentralBinomProductEquationOne
 public import MathlibExt.NumberTheory.CentralBinomProductEquationSmall
 public import MathlibExt.NumberTheory.CentralBinomProductEquationSubOne
+public import MathlibExt.NumberTheory.CentralBinomProductEquationSubTwo
 public import MathlibExt.NumberTheory.CentralBinomProductInequality
+public import MathlibExt.NumberTheory.CentralBinomProductEquationCentralBinomAddNeCentralBinomMulChooseSubThree
 
 /-!
 # Solvability of `C(2k, k) = C(2a, a) C(x + 2b, b)`
@@ -43,26 +45,6 @@ public theorem_wanted centralBinom_add_eq_centralBinom_mul_choose_iff (x a b : �
     (hb : 0 < b) :
     (a + b).centralBinom = a.centralBinom * (x + 2 * b).choose b ↔ x = 1 ∧ a = 1
 
-/-- **Central binomial products in the case $x = a - 2$.** Let $a$ and $b$ be natural numbers
-with $4 < 2a \le a + b$. Then $\binom{2(a+b)}{a+b} \ne \binom{2a}{a}\binom{a+2b-2}{b}$, so the
-equation $\binom{2(a+b)}{a+b} = \binom{2a}{a}\binom{x+2b}{b}$ has no solution with $x = a - 2$.
-
-Source: Meaghan Allen, *Solvability of $\binom{2k}{k} = \binom{2a}{a}\binom{x+2b}{b}$*,
-INTEGERS 26 (2026), Article A26, Lemma 3 (`integers-2026-A26-lem-3`). -/
-public theorem_wanted centralBinom_add_ne_centralBinom_mul_choose_sub_two (a b : ℕ)
-    (ha : 4 < 2 * a) (hab : 2 * a ≤ a + b) :
-    (a + b).centralBinom ≠ a.centralBinom * (a + 2 * b - 2).choose b
-
-/-- **Central binomial products in the case $x = a - 3$.** Let $a$ and $b$ be natural numbers
-with $4 < 2a \le a + b$. Then $\binom{2(a+b)}{a+b} \ne \binom{2a}{a}\binom{a+2b-3}{b}$, so the
-equation $\binom{2(a+b)}{a+b} = \binom{2a}{a}\binom{x+2b}{b}$ has no solution with $x = a - 3$.
-
-Source: Meaghan Allen, *Solvability of $\binom{2k}{k} = \binom{2a}{a}\binom{x+2b}{b}$*,
-INTEGERS 26 (2026), Article A26, Lemma 4 (`integers-2026-A26-lem-4`). -/
-public theorem_wanted centralBinom_add_ne_centralBinom_mul_choose_sub_three (a b : ℕ)
-    (ha : 4 < 2 * a) (hab : 2 * a ≤ a + b) :
-    (a + b).centralBinom ≠ a.centralBinom * (a + 2 * b - 3).choose b
-
 /-- **Hanson's theorem on a prime factor above $3m/2$ in consecutive integers.** Let $m$ and $n$
 be natural numbers with $0 < m < n$. The product $n(n+1)\cdots(n+m-1)$ has a prime divisor $p$
 with $p > 3m/2$ if and only if $(n, m)$ is none of the pairs $(3, 2)$, $(8, 2)$ and $(6, 5)$
@@ -74,31 +56,6 @@ public theorem_wanted exists_prime_dvd_prod_consecutive_gt_three_halves_iff (n m
     (hm : 0 < m) (hmn : m < n) :
     (∃ p, p.Prime ∧ p ∣ ∏ i ∈ range m, (n + i) ∧ 3 * m < 2 * p) ↔
       (n, m) ≠ (3, 2) ∧ (n, m) ≠ (8, 2) ∧ (n, m) ≠ (6, 5)
-
-/-- **Stănică's bounds for the binomial coefficient $\binom{mn}{rn}$.** Let $m$, $n$ and $r$ be
-natural numbers with $1 \le r < m$ and $n \ge 1$, and put
-
-$$B = \frac{m^{mn + 1/2}}{(m-r)^{(m-r)n + 1/2}\, r^{rn + 1/2}}.$$
-
-Then
-
-$$\frac{e^{-1/(8n)}}{\sqrt{2\pi}\,\sqrt{n}}\, B < \binom{mn}{rn} <
-\frac{1}{\sqrt{2\pi}\,\sqrt{n}}\, B.$$
-
-Source: Meaghan Allen, *Solvability of $\binom{2k}{k} = \binom{2a}{a}\binom{x+2b}{b}$*,
-INTEGERS 26 (2026), Article A26, Lemma 6 (`integers-2026-A26-lem-6`), quoting Stănică. -/
-public theorem_wanted choose_mul_mul_bounds (m n r : ℕ) (hr : 1 ≤ r) (hrm : r < m)
-    (hn : 1 ≤ n) :
-    Real.exp (-(1 / (8 * (n : ℝ)))) / (Real.sqrt (2 * Real.pi) * Real.sqrt n) *
-          ((m : ℝ) ^ (m * n) * Real.sqrt m /
-            (((m - r : ℕ) : ℝ) ^ ((m - r) * n) * Real.sqrt ((m - r : ℕ) : ℝ) *
-              ((r : ℝ) ^ (r * n) * Real.sqrt r))) <
-        ((m * n).choose (r * n) : ℝ) ∧
-      ((m * n).choose (r * n) : ℝ) <
-        1 / (Real.sqrt (2 * Real.pi) * Real.sqrt n) *
-          ((m : ℝ) ^ (m * n) * Real.sqrt m /
-            (((m - r : ℕ) : ℝ) ^ ((m - r) * n) * Real.sqrt ((m - r : ℕ) : ℝ) *
-              ((r : ℝ) ^ (r * n) * Real.sqrt r)))
 
 /-- **Central binomial products with $a \ge b \ge 3$.** Let $x$, $a$, $b$ be natural numbers with
 $x \ge 1$ and $3 \le b \le a$. Then $\binom{2(a+b)}{a+b} \ne \binom{2a}{a}\binom{x+2b}{b}$.

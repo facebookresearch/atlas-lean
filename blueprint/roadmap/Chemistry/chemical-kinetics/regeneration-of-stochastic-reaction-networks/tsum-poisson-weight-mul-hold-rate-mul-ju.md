@@ -1,9 +1,9 @@
 # Complex balance makes the Poisson weights balance the jump kernel
 
-Let $N$ be a [chemical reaction network](../../../Dynamics/smooth-dynamics/reaction-network.md) with finite sets $S$ of species and
+Let $N$ be a [chemical reaction network](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md) with finite sets $S$ of species and
 $\rho$ of reactions, $\kappa \in \mathbb{R}^\rho$ with $\kappa_r \ge 0$ for every $r$, and
 $c \in \mathbb{R}^S$ with $c_s \ge 0$ for every $s$ that is
-[complex balanced](../../../Biology/systems-biology/complex-balancing-and-the-deficiency-zero-theore/is-complex-balanced.md) for $\kappa$. For the
+[complex balanced](../../../Biology/systems-biology/reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/is-complex-balanced.md) for $\kappa$. For the
 [stochastic mass-action network](mass-action.md) of $N$ and $\kappa$, with
 [holding rate](../non-explosion-of-stochastic-reaction-networks/hold-rate.md) $q$ and [jump kernel](../non-explosion-of-stochastic-reaction-networks/jump-pmf.md) $K$,
 the [product-form Poisson weights](../../../Biology/systems-biology/stochastic-mass-action-metabolic-control-and-flu/poisson-weight.md)

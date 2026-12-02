@@ -76,28 +76,31 @@ private theorem volume_re_eq_zero (c : ℝ) : volume {z : ℂ | z.re = c} = 0 :=
 private theorem volume_normSq_eq_one : volume {z : ℂ | Complex.normSq z = 1} = 0 := by
   have hsub : {z : ℂ | Complex.normSq z = 1} ⊆ Metric.sphere (0 : ℂ) 1 := by
     intro z hz
-    simp only [Set.mem_setOf_eq] at hz
+    simp only [Set.mem_ofPred_eq] at hz
     simp only [Metric.mem_sphere, dist_zero_right]
     nlinarith [Complex.normSq_eq_norm_sq z, norm_nonneg z]
   exact measure_mono_null hsub (Measure.addHaar_sphere volume 0 1)
 
-private theorem volume_fd_diff_fdo : volume (𝒟 \ 𝒟ᵒ) = 0 := by
+/-- The boundary `𝒟 \ 𝒟ᵒ` of the standard fundamental domain is null for the hyperbolic measure: it
+lies on the unit circle and the two lines `re z = ± 1/2`. -/
+theorem ModularGroup.volume_fd_diff_fdo : volume (𝒟 \ 𝒟ᵒ) = 0 := by
   apply volume_eq_zero_of_image_null
   apply measure_mono_null (t := {z : ℂ | Complex.normSq z = 1} ∪
     ({z : ℂ | z.re = 1 / 2} ∪ {z : ℂ | z.re = -(1 / 2)}))
   · rintro w ⟨z, ⟨⟨hn, hr⟩, hz⟩, rfl⟩
-    simp only [ModularGroup.fdo, Set.mem_setOf_eq, not_and_or, not_lt] at hz
+    simp only [ModularGroup.fdo, Set.mem_ofPred_eq, not_and_or, not_lt] at hz
     rcases hz with hz | hz
     · exact Or.inl (le_antisymm hz hn)
     · right
       have habs : |z.re| = 1 / 2 := le_antisymm hr hz
       rcases abs_eq (by norm_num : (0 : ℝ) ≤ 1 / 2) |>.mp habs with h | h
-      · exact Or.inl (by simp only [Set.mem_setOf_eq, UpperHalfPlane.coe_re]; exact h)
-      · exact Or.inr (by simp only [Set.mem_setOf_eq, UpperHalfPlane.coe_re]; exact h)
+      · exact Or.inl (by simp only [Set.mem_ofPred_eq, UpperHalfPlane.coe_re]; exact h)
+      · exact Or.inr (by simp only [Set.mem_ofPred_eq, UpperHalfPlane.coe_re]; exact h)
   · refine measure_union_null volume_normSq_eq_one (measure_union_null ?_ ?_) <;>
       exact volume_re_eq_zero _
 
-private instance : ContinuousConstSMul SL(2, ℤ) ℍ where
+/-- `SL(2, ℤ)` acts on `ℍ` by homeomorphisms. -/
+instance ModularGroup.instContinuousConstSMul : ContinuousConstSMul SL(2, ℤ) ℍ where
   continuous_const_smul γ := by
     have h : (fun z : ℍ => γ • z) =
         fun z : ℍ => (Matrix.SpecialLinearGroup.mapGL ℝ γ) • z := by
@@ -106,25 +109,46 @@ private instance : ContinuousConstSMul SL(2, ℤ) ℍ where
     rw [h]
     exact continuous_const_smul _
 
-private theorem measurableSet_smul_fd (γ : SL(2, ℤ)) :
+/-- The translates of the standard fundamental domain are measurable. -/
+theorem ModularGroup.measurableSet_smul_fd (γ : SL(2, ℤ)) :
     MeasurableSet (γ • (𝒟 : Set ℍ)) :=
   (ModularGroup.isClosed_fd.smul γ).measurableSet
 
-private theorem measurePreserving_smul (γ : SL(2, ℤ)) :
-    MeasurePreserving (fun w : ℍ => γ • w) volume volume := by
-  have hemb : MeasurableEmbedding (fun w : ℍ => γ • w) :=
-    (Homeomorph.smul γ (α := ℍ)).measurableEmbedding
-  exact ⟨hemb.measurable, by
-    ext s hs
-    rw [Measure.map_apply hemb.measurable hs, Set.preimage_smul,
-      volume_smul_sl2z]⟩
+/-- The hyperbolic measure on `ℍ` is invariant under `SL(2, ℤ)`. -/
+instance ModularGroup.instSMulInvariantMeasure : SMulInvariantMeasure SL(2, ℤ) ℍ volume :=
+  ⟨fun γ _ _ => by
+    rw [Set.preimage_smul]
+    exact volume_smul_sl2z γ⁻¹ _⟩
 
-private theorem setIntegral_smul_fd {E : Type*} [NormedAddCommGroup E]
+/-- The integral over a translate `γ • 𝒟` is the integral over `𝒟` of the translated integrand. -/
+theorem ModularGroup.setIntegral_smul_fd {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] (γ : SL(2, ℤ)) (f : ℍ → E) :
     ∫ u in γ • (𝒟 : Set ℍ), f u = ∫ w in (𝒟 : Set ℍ), f (γ • w) := by
   rw [← Set.image_smul]
-  exact (measurePreserving_smul γ).setIntegral_image_emb
+  exact (measurePreserving_smul γ volume).setIntegral_image_emb
     (Homeomorph.smul γ (α := ℍ)).measurableEmbedding f _
+
+/-- **The translates of `𝒟` cover `ℍ`.** Every point of the upper half-plane has a translate under
+`SL(2, ℤ)` in the standard fundamental domain `𝒟` (`ModularGroup.exists_smul_mem_fd`). -/
+theorem ModularGroup.iUnion_smul_fd : ⋃ g : SL(2, ℤ), g • (𝒟 : Set ℍ) = Set.univ := by
+  refine Set.eq_univ_of_forall fun z => ?_
+  obtain ⟨g, hg⟩ := ModularGroup.exists_smul_mem_fd z
+  exact Set.mem_iUnion.2 ⟨g⁻¹, Set.mem_smul_set_iff_inv_smul_mem.2 (by rwa [inv_inv])⟩
+
+/-- **Distinct translates of `𝒟` are almost everywhere disjoint.** For `g ∈ SL(2, ℤ)` with `g ≠ 1`
+and `g ≠ -1`, the translate `g • 𝒟` meets `𝒟` only in the boundary `𝒟 \ 𝒟ᵒ`, a null set for the
+hyperbolic measure: a point of the interior `𝒟ᵒ` whose translate by `g⁻¹` lies in `𝒟` forces
+`g = ± 1` (`ModularGroup.eq_one_or_neg_one_of_mem_fdo_mem_fd`). Both exclusions are necessary
+because `1` and `-1` act trivially. -/
+theorem ModularGroup.aedisjoint_smul_fd {g : SL(2, ℤ)} (h1 : g ≠ 1) (h2 : g ≠ -1) :
+    AEDisjoint volume (g • (𝒟 : Set ℍ)) 𝒟 := by
+  refine measure_mono_null ?_ ModularGroup.volume_fd_diff_fdo
+  rintro z ⟨hzg, hz⟩
+  refine ⟨hz, fun hzo => ?_⟩
+  rw [Set.mem_smul_set_iff_inv_smul_mem] at hzg
+  rcases ModularGroup.eq_one_or_neg_one_of_mem_fdo_mem_fd hzo hzg with h | h
+  · exact h1 (by rw [← inv_inv g, h, inv_one])
+  · exact h2 (by rw [← inv_inv g, h, inv_neg_one])
 
 private theorem aedisjoint_tiles {Γ : Subgroup SL(2, ℤ)}
     (hΓ : (-1 : SL(2, ℤ)) ∈ Γ) {q q' : SL(2, ℤ) ⧸ Γ} (hqq' : q ≠ q') :
@@ -150,14 +174,8 @@ private theorem aedisjoint_tiles {Γ : Subgroup SL(2, ℤ)}
   have h1 : a * b⁻¹ ≠ 1 := hne 1 Γ.one_mem (Subgroup.one_mem _)
   have h2 : a * b⁻¹ ≠ -1 := hne (-1) hΓ (by
     rw [Subgroup.mem_center_iff]; intro g; simp)
-  rw [AEDisjoint, hset, volume_smul_sl2z]
-  refine measure_mono_null ?_ volume_fd_diff_fdo
-  rintro z ⟨hzγ, hz⟩
-  refine ⟨hz, fun hzo => ?_⟩
-  rw [Set.mem_smul_set_iff_inv_smul_mem] at hzγ
-  rcases ModularGroup.eq_one_or_neg_one_of_mem_fdo_mem_fd hzo hzγ with h | h
-  · exact h1 (by rw [← inv_inv (a * b⁻¹), h, inv_one])
-  · exact h2 (by rw [← inv_inv (a * b⁻¹), h, inv_neg_one])
+  rw [AEDisjoint, hset, measure_smul]
+  exact ModularGroup.aedisjoint_smul_fd h1 h2
 
 /-- Unfolding the integral over the fundamental set of a finite-index
 subgroup `Γ` of `SL(2, ℤ)` containing `-1`: the integral over
@@ -170,9 +188,9 @@ public theorem integral_gammaFundamentalSet_eq_finsum_integral_fd
     (f : ℍ → E) (hf : IntegrableOn f (gammaFundamentalSet Γ)) :
     ∫ τ in gammaFundamentalSet Γ, f τ =
       ∑ᶠ q : SL(2, ℤ) ⧸ Γ, ∫ τ in ModularGroup.fd, f ((Quotient.out q)⁻¹ • τ) := by
-  haveI : Fintype (SL(2, ℤ) ⧸ Γ) := Subgroup.fintypeQuotientOfFiniteIndex
+  have : Fintype (SL(2, ℤ) ⧸ Γ) := Subgroup.fintypeQuotientOfFiniteIndex
   rw [finsum_eq_sum_of_fintype]
   unfold gammaFundamentalSet at hf ⊢
-  rw [integral_iUnion_ae (fun q => (measurableSet_smul_fd _).nullMeasurableSet)
+  rw [integral_iUnion_ae (fun q => (ModularGroup.measurableSet_smul_fd _).nullMeasurableSet)
     (fun q q' h => aedisjoint_tiles hΓ h) hf, tsum_fintype]
-  exact Finset.sum_congr rfl fun q _ => setIntegral_smul_fd _ f
+  exact Finset.sum_congr rfl fun q _ => ModularGroup.setIntegral_smul_fd _ f
