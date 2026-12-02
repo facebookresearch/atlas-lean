@@ -30,6 +30,7 @@ public import MathlibExt.NumberTheory.RepetendTable.PrimePowerValuation
 public import MathlibExt.Analysis.Series.InversePowerTail
 public import MathlibExt.NumberTheory.RepetendTableRepetendColumnsNeOfThreePowOfSix
 public import MathlibExt.NumberTheory.RepetendTableSmallBaseConstraint
+public import MathlibExt.NumberTheory.PrimeOrderRepetendRemainders
 
 /-!
 # Repetend tables
@@ -123,20 +124,6 @@ public theorem_wanted sign_balance_shifted_linear_residues (p j : ℕ) (hp : p.P
         ((Finset.Icc 1 (p ^ j - 1)).filter (fun z => ¬ p ∣ z ∧ 0 < d z)).card =
           ((Finset.Icc 1 (p ^ j - 1)).filter (fun z => ¬ p ∣ z ∧ d z < 0)).card)
 
-
-/-- **Long-division remainders and small bases of prime order.** Let $n$ and $L$ be primes and
-let $b$ be a natural number of multiplicative order $L$ modulo $n$. Suppose $m = 1$, or
-$2 \le m \le n - 1$ and $m$ has multiplicative order $L$ modulo $n$. Then removing $1$ from the
-set of remainders $\{m b^j \bmod n : 0 \le j < L\}$ leaves exactly the set of integers $a$ with
-$2 \le a \le n - 1$ whose multiplicative order modulo $n$ is $L$.
-
-Source: R. J. Booth and D. J. Horton, *Matched Column Sets in Repetend Tables*, INTEGERS 25 (2025),
-Article A26, Corollary 2 (`integers-2025-A26-cor-2`). -/
-public theorem_wanted long_division_remainders_erase_one_eq_small_bases (n L b m : ℕ)
-    (hn : n.Prime) (hL : L.Prime) (hb : orderOf (b : ZMod n) = L)
-    (hm : m = 1 ∨ (m ∈ Finset.Icc 2 (n - 1) ∧ orderOf (m : ZMod n) = L)) :
-    ((Finset.range L).image fun j => m * b ^ j % n).erase 1 =
-      (Finset.Icc 2 (n - 1)).filter fun a : ℕ => orderOf (a : ZMod n) = L
 
 /-- **Repetend digits are symmetric under inverse indices.** Let $n, b, x, j, j'$ be natural
 numbers and $L \ge 1$, and suppose $b$ has multiplicative order $L$ modulo $n$. For $y, c \ge 0$
