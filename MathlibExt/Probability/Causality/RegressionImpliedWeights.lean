@@ -17,14 +17,15 @@ public import Mathlib.Algebra.Order.Star.Real
 
 Units `i : ι`, a finite type with `n` elements, carry a treatment indicator, an observed outcome
 `Y i` and a covariate vector `X i : κ → ℝ`, for a finite type `κ` (so `X i ∈ ℝ^k`, where `k` is
-the number of elements of `κ`). The indicator is encoded by the set `S` of treated units: `Z_i = 1` for `i ∈ S` and
-`Z_i = 0` for `i ∈ Sᶜ`. Write `n_t = #S`, `n_c = #Sᶜ = n - n_t`, `X̄_t` and `X̄_c` for the group
-means of the covariates, and `S_t = ∑_{i ∈ S} (X i - X̄_t) * (X i - X̄_t)ᵀ` and
-`S_c = ∑_{i ∈ Sᶜ} (X i - X̄_c) * (X i - X̄_c)ᵀ` for the scaled within-group covariance matrices.
-Chattopadhyay and Zubizarreta (2023, Proposition 1) show that the coefficient of `Z_i` in the
-ordinary least squares regression of `Y i` on `(1, X i, Z_i)` is a difference
-`∑_{i ∈ S} w_i * Y i - ∑_{i ∈ Sᶜ} w_i * Y i` of weighted group means, with explicit weights `w_i`
-that sum to one in each group and depend on the treatment indicators and the covariates only.
+the number of elements of `κ`). The indicator is encoded by the set `S` of treated units:
+`Z_i = 1` for `i ∈ S` and `Z_i = 0` for `i ∈ Sᶜ`. Write `n_t = #S`, `n_c = #Sᶜ = n - n_t`, `X̄_t`
+and `X̄_c` for the group means of the covariates, and
+`S_t = ∑_{i ∈ S} (X i - X̄_t) * (X i - X̄_t)ᵀ` and `S_c = ∑_{i ∈ Sᶜ} (X i - X̄_c) * (X i - X̄_c)ᵀ`
+for the scaled within-group covariance matrices. Chattopadhyay and Zubizarreta (2023,
+Proposition 1) show that the coefficient of `Z_i` in the ordinary least squares regression of
+`Y i` on `(1, X i, Z_i)` is a difference `∑_{i ∈ S} w_i * Y i - ∑_{i ∈ Sᶜ} w_i * Y i` of weighted
+group means, with explicit weights `w_i` that sum to one in each group and depend on the
+treatment indicators and the covariates only.
 
 ## Encoding
 
