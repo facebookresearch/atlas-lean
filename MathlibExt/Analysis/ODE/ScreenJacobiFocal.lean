@@ -73,7 +73,7 @@ theorem exists_det_eq_zero {J J' R : ℝ → Matrix (Fin 2) (Fin 2) ℝ} {a θ�
   have key := fun t (ht : t ∈ Icc a T) ↦
     raychaudhuri_le_of_mem ordConnected_Icc hJ hJ' hRs hR ha hW ht (hdet t ht)
   have hlt := riccati_sub_lt_of_neg (u := fun r ↦ (J' r * (J r)⁻¹).trace)
-    (v := fun t ↦ -(R t).trace - (J' t * (J t)⁻¹ * (J' t * (J t)⁻¹)).trace) two_pos haT
+    (v := fun t ↦ -(R t).trace - (J' t * (J t)⁻¹ * (J' t * (J t)⁻¹)).trace) two_pos
     (by simpa [hθ] using hθ₀)
     (fun t ht ↦ (key t ht).1.continuousAt.continuousWithinAt)
     (fun t ht ↦ (key t (Ioo_subset_Icc_self ht)).1)
