@@ -33,7 +33,8 @@ open scoped ENNReal
 namespace PMF
 
 /-- The probability of distinctness for `k` i.i.d. draws from a law on `n` values is at most
-`n.descFactorial k / n^k`. The uniform law attains that bound and minimizes repeat probability. -/
+`n.descFactorial k / n^k`. This bound is zero when `k > n`, since distinctness is impossible.
+The uniform law attains the bound and minimizes repeat probability. -/
 theorem_wanted iidRepeatProbability_uniform_minimizes (α : Type*) [Fintype α] [Nonempty α]
     (p : PMF α) (k : ℕ) :
     p.iidDistinctProbability k ≤
