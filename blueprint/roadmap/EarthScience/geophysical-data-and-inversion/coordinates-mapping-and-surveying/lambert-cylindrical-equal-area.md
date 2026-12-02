@@ -1,6 +1,6 @@
 # Lambert cylindrical equal-area: when map cells measure land area
 
-On a sphere, the equatorial Lambert cylindrical equal-area map sends a latitude–longitude cell inside one chart to a rectangle with the same surface area. Equal-angular cells at different latitudes need not have equal areas, and area preservation does not imply length or angle preservation.
+On a sphere, the equatorial Lambert cylindrical equal-area map sends a latitude–longitude cell inside one chart to a rectangle with the same surface area.
 
 Let $R>0$, with all angles in radians. Choose one longitude chart $(c,c+2\pi)$, a central meridian $\lambda_0\in\mathbb R$, and bounds
 
@@ -49,7 +49,7 @@ P_\phi=R(-\sin\phi\cos\lambda,-\sin\phi\sin\lambda,\cos\phi),
 \qquad P_\lambda=R(-\cos\phi\sin\lambda,\cos\phi\cos\lambda,0).
 $$
 
-These vectors are orthogonal, with norms $R$ and $R\cos\phi$. Thus $\|P_\phi\times P_\lambda\|=R^2\cos\phi>0$. The density is continuous on the compact rectangle, hence integrable; its Riemann and Lebesgue integrals agree. Write its [product integral as an iterated integral](../../../MeasureTheory/integration/iterated-integrals/product-integral-as-an-iterated-integral.md), then apply the [integral of a derivative](../../../Analysis/real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md) to sine:
+These vectors are orthogonal, with norms $R$ and $R\cos\phi$. Thus $\|P_\phi\times P_\lambda\|=R^2\cos\phi>0$. The density is continuous on the compact rectangle, hence integrable. Write its [product integral as an iterated integral](../../../MeasureTheory/integration/iterated-integrals/product-integral-as-an-iterated-integral.md), then apply the [integral of a derivative](../../../Analysis/real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md) to sine:
 
 $$
 \operatorname{area}(S)
@@ -61,7 +61,7 @@ The rectangle has width $R\Delta\lambda$ and height $R(\sin\phi_2-\sin\phi_1)$, 
 
 The [canonical spherical grid-cell result](../area-weights-of-spherical-grid-cells/spherical-cell-area-sum.md) uses this expression when $\Delta\lambda=2\pi/m$. It establishes nonnegative weights and their global sum for an ordered latitude partition; the finite-cell equality identifies those weights with spherical patch and projected rectangle areas.
 
-## Two equal-angular cells
+## Example: two equal-angular cells
 
 Use the same longitude interval for a low-latitude cell $A$ with $\phi\in[0,\pi/6]$ and a higher cell $B$ with $\phi\in[\pi/6,\pi/3]$. These are the $0$–$30^\circ$ and $30$–$60^\circ$ latitude bands. Their areas are
 
@@ -73,7 +73,7 @@ $$
 
 Counting each as one incorrectly assigns relative areas $1:1$. Within their union, the normalized weights are $1/\sqrt3\approx0.57735$ and $1-1/\sqrt3\approx0.42265$. The map rectangles have equal widths but different heights. Follow the [raster-summary example](README.md#when-does-counting-cells-measure-land-area) to use these weights rather than equal counts.
 
-## Equal area is not equal length or angle
+## Example: equal area is not equal length or angle
 
 At an interior latitude, ground length per radian is $R$ along a meridian and $R\cos\phi$ along a parallel. The corresponding map lengths per radian are $R\cos\phi$ and $R$. Hence the meridional and parallel scale factors are
 

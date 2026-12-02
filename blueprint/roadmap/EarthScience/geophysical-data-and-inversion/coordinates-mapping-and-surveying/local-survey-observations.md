@@ -4,11 +4,7 @@ An idealized survey observation consists of a slope distance, a zenith angle and
 
 Let $O$ be the instrument center and $(\mathbf e_E,\mathbf e_N,\mathbf e_U)$ a fixed right-handed orthonormal frame. Up is the chosen local vertical; north is a chosen horizontal reference, and east completes the frame. For field interpretation, see the [reference-surface and datum context](README.md#datums-and-coordinate-reference-systems).
 
-For slope distance $s>0$, zenith angle $0<z<\pi$ measured from up, and azimuth $0\leq\alpha<2\pi$ measured clockwise from north when viewed from above, define the target offset by
-
-$$
-P-O=\Delta E\,\mathbf e_E+\Delta N\,\mathbf e_N+\Delta U\,\mathbf e_U,
-$$
+**Definition.** For slope distance $s>0$, zenith angle $0<z<\pi$ measured from up, and azimuth $0\leq\alpha<2\pi$ measured clockwise from north when viewed from above, the **observation-to-offset map** is $F(s,z,\alpha)=(\Delta E,\Delta N,\Delta U)$ with
 
 $$
 \Delta E=s\sin z\sin\alpha,\qquad
@@ -16,9 +12,13 @@ $$
 \Delta U=s\cos z.
 $$
 
+The corresponding target offset in the declared frame is $P-O=\Delta E\,\mathbf e_E+\Delta N\,\mathbf e_N+\Delta U\,\mathbf e_U$.
+
 All lengths use the same unit; angles supplied to the trigonometric functions are radians. Convert degrees by multiplying by $\pi/180$.
 
-The slope distance is $\sqrt{\Delta E^2+\Delta N^2+\Delta U^2}=s$. The **horizontal distance** is
+## Consequences of the observation map
+
+The slope distance is $\sqrt{\Delta E^2+\Delta N^2+\Delta U^2}=s$. The horizontal distance is
 
 $$
 h=\sqrt{\Delta E^2+\Delta N^2}=s\sin z>0.
