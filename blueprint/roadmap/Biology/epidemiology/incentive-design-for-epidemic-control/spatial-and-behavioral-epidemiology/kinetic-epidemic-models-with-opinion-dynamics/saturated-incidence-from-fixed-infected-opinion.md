@@ -32,11 +32,11 @@ The source reports $R_0 = \beta(1 - \bar m_I)/(4\gamma)$, which is this value fo
 ## Depends on
 
 - [Opinion-structured SEIR kinetic model and its closed macroscopic limit](opinion-structured-seir-moment-system.md)
-- [Basic reproduction number of the next-generation matrix](../../../next-generation-matrix-and-the-basic-reproductio/r0.md)
+- [Basic reproduction number of the next-generation matrix](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
 
 ## Proof depends on
 
-- [For $\beta \ge 0$ and $\sigma, \gamma > 0$, the SEIR $R_0 = \rho(FV^{-1})$ equals $\beta/\gamma$](../../../seir-epidemic-model/r0-eq.md)
+- [For $\beta \ge 0$ and $\sigma, \gamma > 0$, the SEIR $R_0 = \rho(FV^{-1})$ equals $\beta/\gamma$](../../../sir-seir-and-sis-models/seir-epidemic-model/r0-eq.md)
 
 ## Expansion
 

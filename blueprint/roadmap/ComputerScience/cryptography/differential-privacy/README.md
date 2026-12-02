@@ -99,13 +99,23 @@ A randomized algorithm (a *mechanism*) is differentially private when changing o
 - [Tardos Accuses prob le](tardos-accuses-prob-le.md)
 - [Tardos soundness fixed bias](tardos-soundness-fixed-bias.md)
 
+## Rényi differential privacy
+
+- [Rényi differential privacy](renyi-differentially-private.md)
+- [Monotonicity of the budget](mono-2.md)
+
+## Distortion and blatant non-privacy
+
+- [Subset-sum query](subset-sum-query.md)
+- [Distortion](has-distortion.md)
+- [Blatant non-privacy](blatant-non-privacy-and-distortion-of-subset.md)
+
 ## Related topics
 
 - [Laplace and exponential mechanisms](../laplace-and-exponential-mechanisms/README.md): the basic mechanisms that achieve pure differential privacy, built on this definition.
 - [Total variation distance](../../../Probability/convergence-of-measures/total-variation-distance/README.md): for a symmetric neighbouring relation and probability measures, $(0, \delta)$-differential privacy says exactly that the output laws on neighbouring databases are at total variation distance at most $\delta$ (Dwork and Roth 2014, Section 3.5.1, statistical distance).
 - [Data-processing inequality](../../../InformationTheory/information-inequalities/data-processing-inequality/README.md): the information-theoretic counterpart of post-processing; processing an output cannot make two inputs easier to distinguish.
 - [Generalization bounds and concentration](../../machine-learning/generalization-bounds-and-concentration/README.md): differential privacy of an adaptive analyst gives generalization for adaptively chosen queries (Dwork, Feldman, Hardt, Pitassi, Reingold and Roth 2015), where union bounds over a fixed class do not apply.
-- [Blatant non-privacy and distortion of subset-sum mechanisms](blatant-non-privacy-and-distortion-of-subset.md)
 - [Dinur–Nissim reconstruction attack](dinurnissim-reconstruction-attack.md)
 - [Rényi differential privacy of the Gaussian mechanism](renyi-differential-privacy-of-the-gaussian.md)
 - [Fingerprinting codes](fingerprinting-codes.md)
