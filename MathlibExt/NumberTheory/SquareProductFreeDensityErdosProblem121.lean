@@ -36,8 +36,16 @@ gives the squarefree part; disjoint bands of larger primes keep the five numbers
 distinct. Counting the admissible band indices before and after fixing one vertex
 gives the total mass and the pointwise bound needed for the density deficit.
 
+The size-five refutation disproves the assertion that asymptotic fullness holds for
+all odd sizes `2k + 1` with `k ≥ 2`, by specializing to `k = 2`.
+
+## References
+
 * Terence Tao, *On product representations of squares*, Acta Mathematica
-  Hungarica 175 (2025), 142–157, Theorem 1.2 and Proposition 2.1.
+  Hungarica 175 (2025), 142–157, Theorem 1.2 (p. 145, at size 5) and Proposition 2.1.
+  <https://doi.org/10.1007/s10474-025-01505-7>
+* T. F. Bloom, *Erdős Problems*, Problem 121, second question.
+  <https://www.erdosproblems.com/121>
 -/
 
 namespace MathlibExt.NumberTheory.SquareProductFreeDensityErdosProblem121Wanted
@@ -55,6 +63,12 @@ noncomputable def maxSquareProductFree (k N : ℕ) : ℕ :=
 /-- Erdős Problem 121, first question: `F_5(N) = (1 - o(1)) N`. -/
 def fiveProductFreeAlmostFull : Prop :=
   (fun N : ℕ => (maxSquareProductFree 5 N : ℝ)) ~[atTop] fun N : ℕ => (N : ℝ)
+
+/-- Erdős Problem 121, general question: `F_{2k+1}(N) = (1 - o(1)) N` for every odd size
+`2k + 1 ≥ 5` (`F_3(N) = (1 - o(1)) N` is a theorem of Erdős, Sárközy and Sós). -/
+def oddProductFreeAlmostFull : Prop :=
+  ∀ k : ℕ, 2 ≤ k →
+    (fun N : ℕ => (maxSquareProductFree (2 * k + 1) N : ℝ)) ~[atTop] fun N : ℕ => (N : ℝ)
 
 end
 
@@ -262,7 +276,9 @@ private theorem sum_smallAssignmentWeight_pi (P : Finset ℕ) (choices : P → F
   rw [Finset.prod_univ_sum]
   rfl
 
-private theorem maxSquareProductFree_five_attained (N : ℕ) :
+/-- Among subsets of `{1, …, N}`, some set of size `maxSquareProductFree 5 N` has no square
+product of five distinct elements. -/
+public theorem maxSquareProductFree_five_attained (N : ℕ) :
     ∃ A : Finset ℕ, A ⊆ Finset.Icc 1 N ∧
       (∀ S ⊆ A, S.card = 5 → ¬ IsSquare (∏ n ∈ S, n)) ∧
       A.card = maxSquareProductFree 5 N := by
@@ -1989,5 +2005,21 @@ https://arxiv.org/abs/2405.11610.
 -/
 public theorem fiveProductFreeAlmostFull_refuted : ¬ fiveProductFreeAlmostFull :=
   not_fiveProductFreeAlmostFull_of_densityDeficit frequently_fiveProductFree_densityDeficit
+
+/--
+Resolved false: `F_{2k+1}(N) ∼ N` fails for some `k ≥ 2`, already for `k = 2`, the size `5`: Tao's
+Theorem 1.2 gives `c_5 > 0` with `F_5(N) ≤ (1 - c_5 + o(1)) N`, so `F_5(N)` is not asymptotic to
+`N`; erdosproblems.com/121 lists the problem as disproved. Source: T. F. Bloom, Erdős Problems,
+Problem #121, https://www.erdosproblems.com/121 (status DISPROVED (LEAN)); resolution: T. Tao, On
+product representations of squares, arXiv:2405.11610 (2024); published in Acta Math. Hungar. 175
+(2025), 142-157, doi 10.1007/s10474-025-01505-7, Theorem 1.2: for every k ≥ 4 there is c_k > 0 with
+F_k(N) ≤ (1 - c_k + o(1)) N (erdosproblems.com/121); formal proof plby/lean-proofs
+src/latest/ErdosProblems/Erdos121.lean, https://arxiv.org/abs/2405.11610.
+-/
+public theorem oddProductFreeAlmostFull_refuted : ¬ oddProductFreeAlmostFull := by
+  intro h
+  have hfive := h 2 le_rfl
+  norm_num only [Nat.reduceMul, Nat.reduceAdd] at hfive
+  exact fiveProductFreeAlmostFull_refuted hfive
 
 end MathlibExt.NumberTheory.SquareProductFreeDensityErdosProblem121Wanted

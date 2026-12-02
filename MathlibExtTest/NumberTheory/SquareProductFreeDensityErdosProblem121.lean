@@ -13,23 +13,18 @@ import Mathlib.Order.Interval.Finset.Nat
 
 open MathlibExt.NumberTheory.SquareProductFreeDensityErdosProblem121Wanted
 
--- The extremal definition includes the whole interval when fewer than five
--- integers are available, even though asymptotic fullness is false.
-example : maxSquareProductFree 5 4 = 4 := by
-  have hcard : (Finset.Icc 1 4 : Finset ℕ).card = 4 := by decide
-  have hupper : ∀ A : Finset ℕ, A ⊆ Finset.Icc 1 4 → A.card ≤ 4 :=
-    fun A hA => hcard ▸ Finset.card_le_card hA
-  unfold maxSquareProductFree
-  apply le_antisymm
-  · apply csSup_le'
-    rintro _ ⟨A, hA, _, rfl⟩
-    exact hupper A hA
-  · refine le_csSup ⟨4, ?_⟩ ?_
-    · rintro _ ⟨A, hA, _, rfl⟩
-      exact hupper A hA
-    · refine ⟨Finset.Icc 1 4, Finset.Subset.rfl, ?_, hcard⟩
-      intro S hS hfive
-      have := hupper S hS
-      omega
+-- At N = 6 the whole interval is not admissible: 1 * 2 * 3 * 4 * 6 = 12².
+example : maxSquareProductFree 5 6 < 6 := by
+  obtain ⟨A, hA, hfree, hcard⟩ := maxSquareProductFree_five_attained 6
+  by_contra! h
+  have hIcc : (Finset.Icc 1 6 : Finset ℕ).card = 6 := by decide
+  have hEq : A = Finset.Icc 1 6 := Finset.eq_of_subset_of_card_le hA (by
+    rw [hIcc, hcard]
+    exact h)
+  subst A
+  let S : Finset ℕ := {1, 2, 3, 4, 6}
+  exact hfree S (by decide) (by decide) ⟨12, by decide⟩
 
 example : ¬ fiveProductFreeAlmostFull := fiveProductFreeAlmostFull_refuted
+
+example : ¬ oddProductFreeAlmostFull := oddProductFreeAlmostFull_refuted

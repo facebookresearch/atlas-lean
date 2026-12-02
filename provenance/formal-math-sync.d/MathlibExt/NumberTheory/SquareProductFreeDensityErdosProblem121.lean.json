@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/NumberTheory/SquareProductFreeDensityErdosProblem121.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "83ef04528bc03e06bea214dc6277eb0e9b2a913b2e43eeab23f0ad57eb6ccb30", "rationale": "Move the definitions and statement for the five-factor case of Erdos Problem 121 from the existing wanted module and prove the refutation by a finite weighted counting argument."}
+    {"path": "MathlibExt/NumberTheory/SquareProductFreeDensityErdosProblem121.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8ffd03631bf71f50bcff987f921d3bbcb2ce26fda1a646aae8e9b74398b73703", "rationale": "Move the definitions and statement for the five-factor case of Erdos Problem 121 from the existing wanted module and prove the refutation by a finite weighted counting argument. Also: Move and prove the odd-size refutation using the five-factor case, and expose the existing five-factor attainment theorem."}
   ]
 }
