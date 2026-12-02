@@ -9,3 +9,19 @@ where $F_n$ is the [Fourier matrix](../the-fourier-matrix/fourier-matrix.md) and
 $\lambda_j(v) = \sum_k v(k)\, \zeta_n^{-kj}$ are the [Fourier eigenvalues](circulant-eigenvalue.md),
 $\zeta_n = e^{2\pi i/n}$. Since $F_n$ is invertible, every circulant matrix is diagonalized by the
 Fourier matrix.
+
+## Expansion
+
+**Midpoint polygons.** Give the vertices $z_j$ of a plane polygon cyclic indices modulo $n\ge2$. Joining consecutive edge midpoints applies the circulant $(Tz)_j=(z_j+z_{j+1})/2$. In the convention above its first column has weights $1/2$ at $0,-1$. The multiplier on Fourier mode $k$ is $(1+\zeta_n^k)/2$. Only the constant mode, the vertex mean $b$, has modulus-one multiplier. Hence all vertices tend to $b$, as does the polygon in Hausdorff distance since it lies in their convex hull. For $n=2$ one step suffices.
+
+Suppose instead that the vertices traverse once the boundary of a positive-area convex polygon, and after each step dilate about $b$ to restore its original area. The **unlabelled** polygons have two distinct limits, one on each parity: a single invertible affine map takes the regular $n$-gon and its half-step rotation to these limits. For example, a triangle alternates with its central reflection. A quadrilateral is a parallelogram after the first midpoint step.
+
+Here is the distinction between Fourier decay and preservation of shape. Set $\rho=\cos(\pi/n)$ and $e(t)=(\cos t,\sin t)$. Among the nonconstant modes, only $k=\pm1$ have modulus $\rho$; their phases are $\pm\pi/n$. Their sine and cosine coefficients give a real-linear map $L$ with
+
+$$\rho^{-m}\big((T^m z)_j-b\big)=L\big(e(2\pi j/n+m\pi/n)\big)+o(1).$$
+
+Why does the limiting ellipse not flatten? For each nonzero real linear functional $u$, the differences $d_j=u(z_{j+1}-z_j)$ have a positive and a negative run in cyclic order, ignoring zeros: the two convex boundary chains between the supporting lines are monotone in this projection. Both signs occur by positive area. If $uL=0$, the first Fourier coefficient of $u(z_j)$ and hence of its differences vanishes. But $\sum_j d_j=0$, so $\sum_j d_j\zeta_n^j=0$ would give equal weighted averages of roots of unity on the two runs. A chord through the two gaps strictly separates them. Thus $L$ is invertible. Collinear consecutive edges or repeated consecutive vertices do not affect the argument.
+
+Midpoint iteration preserves convex cyclic order and its first harmonic still has rank two, so every iterate has positive area. The displayed asymptotic has just two phases **up to cyclic relabelling**, both of the same positive area by the determinant rule. By the shoelace formula the areas converge after this scaling; restoring the exact initial area merely multiplies by a scalar tending to a positive constant. The two unlabelled limits are distinct because a half-step interchanges vertices and the intervening directions. With labels kept, advancing two steps shifts the labels by one: there are $2n$ limiting phases, not two.
+
+[Paulin, *Cours d’agrégation : algèbre et géométrie euclidienne et hermitienne*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_Agregation.pdf#page=32), E.7(2), p.32, asks the area question; pp.61–62 prove the unscaled collapse. [G. Darboux, *Sur un problème de géométrie élémentaire* (1878)](https://www.numdam.org/item/BSMA_1878_2_2_1_298_1.pdf#page=5), pp.301–303, gives the leading harmonic and the two positions, setting aside the line case. Convexity rules it out here. This application is not part of the formal diagonalisation statement above.
