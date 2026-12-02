@@ -4,3 +4,5 @@ Real multiple sequence alignments contain gaps from insertions and deletions, an
 
 - [Consistency of maximum-likelihood tree estimation on ungapped alignments](consistency-of-maximum-likelihood-tree-estimation.md)
 - [Consistency of maximum-likelihood tree estimation with gaps as missing data](consistency-of-maximum-likelihood-with-gaps-as-missing-data.md)
+- [Indels as missing data in maximum likelihood](indels-as-missing-data-in-maximum-likelihood/README.md)
+- [Direct optimization for tree alignment](direct-optimization-for-tree-alignment/README.md)
