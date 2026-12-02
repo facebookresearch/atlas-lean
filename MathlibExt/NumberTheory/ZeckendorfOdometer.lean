@@ -11,6 +11,8 @@ module
 public import Mathlib.Data.Nat.Fib.Zeckendorf
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Logic.Function.Iterate
+public import Mathlib.Order.Interval.Finset.Nat
+import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.NumberTheory.Real.GoldenRatio
 import Mathlib.Algebra.Order.BigOperators.Group.List
 import Mathlib.Data.List.Induction
@@ -21,13 +23,25 @@ import Mathlib.Tactic.LinearCombination
 /-!
 # Stopping a block in the Zeckendorf odometer
 
+The theorem `zeckOdometer_iterate_eq_of_two_zeros` shows that for a Zeckendorf-adic integer
+with zeros at `ℓ + 2` and `ℓ + 3`, where `ℓ ≥ 2`, adding `r < F_{ℓ+1}` acts on the low digits
+as addition to the finite prefix value. The high digits are unchanged, as stated by
+`zeckOdometer_iterate_high_digits`.
+
 The block stopping theorem bounds which digits can change when a block of Fibonacci
-summands is added to a Zeckendorf-adic integer.
+summands is added to a Zeckendorf-adic integer. On the digit sequences `i(v)` of natural numbers
+the odometer is addition: `T^r(i(v)) = i(v + r)` (`zeckOdometer_iterate_zeckAdicOfNat`).
 
 Each digit of a finite iterate depends on a finite prefix of the input, so it suffices to
 analyze addition of natural numbers. The proof splits each input at the upper window of
 four zeros. To bound how far a carry from the two upper tails can descend, it translates
 their indices down and uses the conjugate of the golden ratio to control normalization.
+
+## References
+
+* Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf Representation:
+  An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
+  (2024), Article 24.3.2, pp. 1–48, Section 2.2, Corollary 9, Lemma 10, and Corollary 14.
 -/
 
 namespace MetaMathlibExt
@@ -47,6 +61,24 @@ An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Inte
 (2024), Article 24.3.2, Section 2.2 (arXiv:2309.14285v2). -/
 public def zeckAdic : Set (ℕ → Bool) :=
   {x | x 0 = false ∧ x 1 = false ∧ ∀ k, x k = false ∨ x (k + 1) = false}
+
+/-- **Admissible Zeckendorf digits from index two.** A binary sequence $x$ belongs to the set
+$\mathbb{X}$ of Zeckendorf-adic integers if and only if $x_0 = x_1 = 0$ and, for every $k \ge 2$,
+$x_k = 1$ implies $x_{k+1} = 0$. -/
+public theorem mem_zeckAdic_iff {x : ℕ → Bool} :
+    x ∈ zeckAdic ↔ x 0 = false ∧ x 1 = false ∧ ∀ k ≥ 2, x k = true → x (k + 1) = false := by
+  constructor
+  · rintro ⟨h0, h1, h⟩
+    exact ⟨h0, h1, fun k _ hk => (h k).resolve_left (by simp [hk])⟩
+  · rintro ⟨h0, h1, h⟩
+    refine ⟨h0, h1, fun k => ?_⟩
+    by_cases hk : 2 ≤ k
+    · cases hd : x k
+      · exact Or.inl rfl
+      · exact Or.inr (h k hk hd)
+    · interval_cases k
+      · exact Or.inl h0
+      · exact Or.inl h1
 
 /-- **Zeckendorf digit sequence of a natural number.** Let $F_k$ be the Fibonacci numbers
 ($F_0 = 0$, $F_1 = F_2 = 1$). Every $n \in \mathbb{N}$ has a unique Zeckendorf representation
@@ -184,9 +216,16 @@ private theorem rep_ext {l s : List ℕ} (hl : l.IsZeckendorfRep) (hs : s.IsZeck
 private abbrev stop (x : ℕ → Bool) (k : ℕ) :=
   2 ≤ k ∧ x k = false ∧ x (k + 1) = false
 
-private theorem digit_step {x : ℕ → Bool} {k : ℕ} :
+/-- **The one-step Zeckendorf odometer digit rule.** Let $T$ be the Zeckendorf odometer. For a
+binary sequence $x$ and $k \in \mathbb{N}$, $(T x)_k = 1$ if and only if either $k$ is the least
+index $i \ge 2$ with $x_i = x_{i+1} = 0$, or $x_k = 1$ and there is such an index $i < k$. -/
+public theorem _root_.MetaMathlibExt.zeckOdometer_apply_eq_true_iff
+    {x : ℕ → Bool} {k : ℕ} :
     zeckOdometer x k = true ↔
-      (stop x k ∧ ∀ i < k, ¬stop x i) ∨ (x k = true ∧ ∃ i < k, stop x i) := by
+      ((2 ≤ k ∧ x k = false ∧ x (k + 1) = false) ∧
+        ∀ i < k, ¬(2 ≤ i ∧ x i = false ∧ x (i + 1) = false)) ∨
+      (x k = true ∧ ∃ i < k, 2 ≤ i ∧ x i = false ∧ x (i + 1) = false) := by
+  change _ ↔ (stop x k ∧ ∀ i < k, ¬stop x i) ∨ (x k = true ∧ ∃ i < k, stop x i)
   classical
   unfold zeckOdometer
   split
@@ -216,7 +255,10 @@ private theorem iterate_local {x y : ℕ → Bool} (r k : ℕ)
     have hs (i : ℕ) (hi : i ≤ j) : stop x i ↔ stop y i := by
       simp only [stop, h i (by omega), h (i + 1) (by omega)]
     apply Bool.eq_iff_iff.mpr
-    rw [digit_step, digit_step, hs j le_rfl, h j (by omega)]
+    rw [zeckOdometer_apply_eq_true_iff, zeckOdometer_apply_eq_true_iff]
+    change ((stop x j ∧ ∀ i < j, ¬stop x i) ∨ (x j = true ∧ ∃ i < j, stop x i)) ↔
+      (stop y j ∧ ∀ i < j, ¬stop y i) ∨ (y j = true ∧ ∃ i < j, stop y i)
+    rw [hs j le_rfl, h j (by omega)]
     grind only
 
 private theorem prefix_before_stop {x : ℕ → Bool} (hx : x ∈ zeckAdic) {n : ℕ}
@@ -899,6 +941,97 @@ public theorem zeckOdometer_stopping_block {x : ℕ → Bool} (hx : x ∈ zeckAd
   exact ⟨hf.1 k, hf.2 k⟩
 
 open zeckOdometer_stopping_block in
+/-- **The digits after a small addition across two zeros.** Let $x$ be Zeckendorf-adic,
+$\ell \ge 2$, $r < F_{\ell+1}$, and $x_{\ell+2} = x_{\ell+3} = 0$. Write $v$ for the value
+of the digits through index $\ell+1$. At indices $k \le \ell+2$, the digits of $T^r(x)$ are
+those of the natural number $v+r$; at indices $k \ge \ell+3$ they are those of $x$.
+
+Source: Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf Representation:
+An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
+(2024), Article 24.3.2, Lemma 10 and its proof. -/
+public theorem zeckOdometer_iterate_eq_of_two_zeros {x : ℕ → Bool} (hx : x ∈ zeckAdic)
+    {ℓ r : ℕ} (hℓ : 2 ≤ ℓ) (hr : r < Nat.fib (ℓ + 1)) (hx2 : x (ℓ + 2) = false)
+    (hx3 : x (ℓ + 3) = false) (k : ℕ) :
+    zeckOdometer^[r] x k = if k ≤ ℓ + 2 then
+      zeckAdicOfNat ((∑ i ∈ Finset.Icc 2 (ℓ + 1), if x i then Nat.fib i else 0) + r) k
+      else x k := by
+  -- Truncate beyond every digit that the iterate at k can see.
+  let high := (digits x (k + r + 1)).filter (ℓ + 4 ≤ ·)
+  let low := digits x (ℓ + 2)
+  have hhigh := rep_filter (digits_rep hx (k + r + 1)) (ℓ + 4 ≤ ·)
+  have hlow := digits_rep hx (ℓ + 2)
+  have habove (i : ℕ) (hi : i ∈ high) : ℓ + 4 ≤ i :=
+    of_decide_eq_true (List.mem_filter.mp hi).2
+  have hbelow (i : ℕ) (hi : i ∈ low) : i < ℓ + 2 := (mem_digits.mp hi).1
+  have hrep : (high ++ low).IsZeckendorfRep :=
+    rep_append hhigh hlow fun i hi j hj => by
+      have := habove i hi
+      have := hbelow j hj
+      omega
+  have hprefix (i : ℕ) (hi : i ≤ k + r) :
+      x i = zeckAdicOfNat (value (high ++ low)) i := by
+    rw [ofNat_value hrep]
+    apply Bool.eq_iff_iff.mpr
+    simp only [List.mem_append, high, List.mem_filter, low, mem_digits, decide_eq_true_eq]
+    grind only
+  -- The lower sum still fits below the zero at ℓ + 3.
+  have hbound : value low < Nat.fib (ℓ + 2) :=
+    value_lt hlow (by omega) hbelow
+  have hsum : value low + r < Nat.fib (ℓ + 3) := by
+    rw [Nat.fib_add_two (n := ℓ + 1)]
+    exact (Nat.add_lt_add hbound hr).trans_eq (Nat.add_comm ..)
+  rw [iterate_local r k hprefix, ofNat_iterate]
+  have hvalue : value (high ++ low) = value high + value low := by simp [value]
+  rw [hvalue, Nat.add_assoc]
+  by_cases hk : k ≤ ℓ + 2
+  · rw [ite_eq_left hk]
+    have hsupport : low.toFinset = (Finset.Icc 2 (ℓ + 1)).filter (fun i => x i = true) := by
+      ext i
+      simp only [List.mem_toFinset, low, mem_digits, Finset.mem_filter, Finset.mem_Icc]
+      constructor
+      · intro hi
+        have := (rep_iff.mp hlow).2 i (mem_digits.mpr hi)
+        exact ⟨⟨this, by omega⟩, hi.2⟩
+      · exact fun ⟨hi, hxi⟩ => ⟨by omega, hxi⟩
+    have hnd : low.Nodup := (rep_iff.mp hlow).1.imp fun h => by unfold Gap at h; omega
+    have hsum_low : value low = ∑ i ∈ Finset.Icc 2 (ℓ + 1), if x i then Nat.fib i else 0 := by
+      rw [value, ← List.sum_toFinset Nat.fib hnd, hsupport, Finset.sum_filter]
+    rw [← hsum_low]
+    have hnew : (high ++ Nat.zeckendorf (value low + r)).IsZeckendorfRep :=
+      rep_append hhigh (Nat.isZeckendorfRep_zeckendorf _) fun i hi j hj => by
+        have := habove i hi
+        have := mem_lt hsum hj
+        omega
+    have hvalue' : value (high ++ Nat.zeckendorf (value low + r)) =
+        value high + (value low + r) := by
+      simp [value, Nat.sum_zeckendorf_fib]
+    have hnot : k ∉ high := fun h => by have := habove k h; omega
+    rw [← hvalue', ofNat_value hnew]
+    simp [List.mem_append, hnot, zeckAdicOfNat]
+  · have hk' : ℓ + 3 ≤ k := by omega
+    rw [ite_eq_right hk, upper_digits hhigh habove hsum hk']
+    apply Bool.eq_iff_iff.mpr
+    simp only [List.mem_filter, mem_digits, decide_eq_true_eq]
+    grind only
+
+/-- **Adding a small $r$ leaves the high digits unchanged.** Write $F_j$ for the Fibonacci
+numbers ($F_1 = F_2 = 1$). Let $\mathbb{X} \subseteq \{0,1\}^{\mathbb{N}}$ be the set of
+Zeckendorf-adic integers (sequences with $x_0 = x_1 = 0$ and no two consecutive ones), and write
+$x + r = T^r(x)$ for the $r$-th iterate of the Zeckendorf odometer $T$. Let $x \in \mathbb{X}$,
+$\ell \ge 2$ and $r < F_{\ell+1}$, and suppose that $x_{\ell+2} = x_{\ell+3} = 0$. Then
+$(x + r)_k = x_k$ for every $k \ge \ell + 3$.
+
+Source: Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf Representation:
+An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
+(2024), Article 24.3.2, Lemma 10 (`jis-2024-24.3.2-lem-10`). -/
+public theorem zeckOdometer_iterate_high_digits {x : ℕ → Bool} (hx : x ∈ zeckAdic)
+    {ℓ r : ℕ} (hℓ : 2 ≤ ℓ) (hr : r < Nat.fib (ℓ + 1)) (hx2 : x (ℓ + 2) = false)
+    (hx3 : x (ℓ + 3) = false) :
+    ∀ k, ℓ + 3 ≤ k → zeckOdometer^[r] x k = x k := by
+  intro k hk
+  rw [zeckOdometer_iterate_eq_of_two_zeros hx hℓ hr hx2 hx3 k, ite_eq_right (by omega)]
+
+open zeckOdometer_stopping_block in
 /-- **Adding $r$ without low digits leaves the low digits unchanged.** Write $F_j$ for the
 Fibonacci numbers ($F_1 = F_2 = 1$). For $r \in \mathbb{N}$ let $Z(r)$ be the set of indices in
 the Zeckendorf representation $r = \sum_{j \in Z(r)} F_j$ (all indices $\ge 2$, no two
@@ -941,5 +1074,19 @@ public theorem zeckOdometer_iterate_low_digits {x : ℕ → Bool} (hx : x ∈ ze
     _ = zeckAdicOfNat (v + r) n := by rw [ofNat_iterate]
     _ = zeckAdicOfNat v n := low_add hℓ4 hℓ0 hℓ1 hr (by omega)
     _ = x n := hpre n (by dsimp [N]; omega)
+
+open zeckOdometer_stopping_block in
+/-- **The odometer adds on the natural numbers.** Let $T$ be the Zeckendorf odometer and, for
+$n \in \mathbb{N}$, let $i(n)$ be the Zeckendorf digit sequence of $n$, whose digit $k$ is $1$
+exactly when $F_k$ is a term of the Zeckendorf representation of $n$. Then
+$T^r(i(v)) = i(v + r)$ for all $v, r \in \mathbb{N}$: on the copy $i(\mathbb{N})$ of the natural
+numbers, $x + r = T^r(x)$ is the usual sum.
+
+Source: Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf Representation:
+An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
+(2024), Article 24.3.2, Section 2.2 (`T` restricted to `ℕ` is `n ↦ n + 1`). -/
+public theorem zeckOdometer_iterate_zeckAdicOfNat (v r : ℕ) :
+    zeckOdometer^[r] (zeckAdicOfNat v) = zeckAdicOfNat (v + r) :=
+  ofNat_iterate v r
 
 end MetaMathlibExt

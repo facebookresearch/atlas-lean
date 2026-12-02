@@ -2,7 +2,10 @@
 
 Social choice theory studies rules that aggregate individual preferences into a collective ranking or choice, and the impossibility theorems that limit them.
 
+- [Approval-based committee elections](approval-based-committee-elections/README.md)
 - [Arrow's impossibility theorem](arrow-s-impossibility-theorem/README.md)
+- [Voting rules and majority relations](voting-rules-and-majority-relations/README.md)
+- [Cake cutting and the Robertson–Webb model](cake-cutting-and-the-robertson-webb-model/README.md)
 - [Condorcet's jury theorem](condorcet-s-jury-theorem/README.md)
 - [Gibbard–Satterthwaite theorem](gibbard-satterthwaite-theorem/README.md)
 
@@ -13,6 +16,10 @@ Social choice theory studies rules that aggregate individual preferences into a 
 - [May's theorem](may-s-theorem.md)
 - [Proportionality and envy-freeness coincide for two agents](proportionality-and-envy-freeness-coincide-for-two-agents.md)
 - [Query count of the Dubins-Spanier protocol](query-count-of-the-dubins-spanier-protocol.md)
+- [Envy-Free Division Protocols](envy-free-division-protocols/README.md)
+- [Monotonicity and the Gibbard–Satterthwaite Reduction](monotonicity-and-the-gibbard-satterthwaite-reduction/README.md)
+- [Random Assignment](random-assignment/README.md)
+- [Strategy-Proofness on Single-Peaked Domains](strategy-proofness-on-single-peaked-domains/README.md)
 
 ## Related topics
 

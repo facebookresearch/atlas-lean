@@ -18,8 +18,9 @@ D. Tsichritzis, "The equivalence problem of simple programs", Journal of the ACM
 729-738, doi:10.1145/321607.321621 (the simple functions are the functions of the loop
 programs without nesting, `L₁`);
 R. L. Constable, H. B. Hunt III and S. Sahni, "On the computational complexity of program
-scheme equivalence", SIAM Journal on Computing 9 (1980), 396-416, doi:10.1137/0209031 (the
-equivalence problem for `L₁` programs is NP-complete).
+scheme equivalence", SIAM Journal on Computing 9 (1980), 396-416, doi:10.1137/0209031
+(inequivalence, not equivalence, of `L₁` programs is NP-complete; the transformation from
+INEQUIVALENCE OF LOOP PROGRAMS WITHOUT NESTING preserves inequivalence).
 -/
 module
 
@@ -51,7 +52,7 @@ token list `SimpleExpr.tokens`: `(0, k, 0)` is the variable `xₖ`, `(1, 0, 0)` 
 `(2, 0, 0)` is `p`, `(3, 0, 0)` is `plus`, `(4, t, 0)` is `div(·, t)`, `(5, t, 0)` is
 `mod(·, t)`, `(6, 0, 0)` is `w`, and `(7, i, n)` is `selectᵢⁿ`, each operator followed by the
 tokens of its operands in order. Every token fixes its operator's arity, so a token list
-determines its tree.
+determines its tree (not proved here).
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
@@ -106,7 +107,13 @@ def SimpleExpr.tokens : SimpleExpr → List (ℕ × ℕ × ℕ)
   | .w e e' => (6, 0, 0) :: (e.tokens ++ e'.tokens)
   | .select i es => (7, i, es.length) :: (es.map fun e => e.tokens).flatten
 
-/-- An instance: the number `|X|` of variables, and the prefix token lists of `f` and `g`. -/
+/-- An instance: the number `|X|` of variables, and the prefix token lists of `f` and `g`.
+The raw type is any natural number with any two lists of natural triples, so a token list need
+not parse: it may be empty, have too few or too many operand tokens, or hold a token that
+`SimpleExpr.tokens` never produces (an operator code `≥ 8`, or a nonzero unused field), and its
+variable indices, divisors and selector indices are unconstrained. `WellFormed` (through
+`IsExpr`) requires each list to be the token list of an expression over `x₀, …, x_{|X|-1}` with
+positive divisors and selectors `selectᵢᵐ` with `1 ≤ i ≤ m`. -/
 abbrev InequivalenceOfSimpleFunctionsInstance :=
   ℕ × List (ℕ × ℕ × ℕ) × List (ℕ × ℕ × ℕ)
 
@@ -122,8 +129,11 @@ def IsExpr (nX : ℕ) (ts : List (ℕ × ℕ × ℕ)) : Prop :=
 def WellFormed (i : InequivalenceOfSimpleFunctionsInstance) : Prop :=
   IsExpr i.1 i.2.1 ∧ IsExpr i.1 i.2.2
 
-/-- Some assignment of non-negative integers to the variables gives `f` and `g` different
-values. -/
+/-- There are expression trees `f` and `g` whose prefix token lists (`SimpleExpr.tokens`) are
+exactly the two stored lists, and one assignment `a : ℕ → ℕ` of non-negative integers to every
+variable index under which their values differ. An empty list is the token list of no tree, so
+it is never feasible; the bounds on variable indices belong to `WellFormed`, so at `|X| = 0` the
+trees `var 0` and `var 1` can still be separated. -/
 def InequivalenceOfSimpleFunctionsFeasible (i : InequivalenceOfSimpleFunctionsInstance) :
     Prop :=
   ∃ f g : SimpleExpr, f.tokens = i.2.1 ∧ g.tokens = i.2.2 ∧

@@ -69,6 +69,20 @@ noncomputable def BayesNet.qFactor (b : BayesNet α n) (L : Finset (Fin n))
     (b.mutilateSet ((Sᶜ).map (Function.Embedding.subtype _)) (extendObs L v)).joint
     ↑(S.map (Function.Embedding.subtype _)) (extendObs L v)
 
+/-- **The causal effect of an intervention in a Bayesian network.** For a Bayesian network whose
+nodes take values in a finite nonempty type, with latent node set `L`, sets `X` and `Y` of
+observed nodes and an observed assignment `v`, the effect `P_x(y)` at `v` is the probability that
+the observed nodes of `Y` take their values in `v` after the intervention `do(X = v)` on the
+observed nodes of `X`, all other nodes, latent or observed, summed out (`x` and `y` are the values
+of `v` on `X` and `Y`). The intervention is the surgery `BayesNet.mutilateSet`, which replaces the
+table of each node of `X` by the point mass at its value in `v`: the submodel `M_x` of Shpitser
+and Pearl (AAAI 2006, pp. 1220–1221). -/
+noncomputable def BayesNet.doMarginal (b : BayesNet α n) (L : Finset (Fin n))
+    (X Y : Finset {i : Fin n // i ∉ L}) (v : {i : Fin n // i ∉ L} → α) : ℝ :=
+  MetaMathlibExt.FiniteWeight.marginal
+    (b.mutilateSet (X.map (Function.Embedding.subtype _)) (extendObs L v)).joint
+    ↑(Y.map (Function.Embedding.subtype _)) (extendObs L v)
+
 end Cslib.MachineLearning.GraphicalModels
 
 namespace Cslib.MachineLearning.GraphicalModels.BayesNet
@@ -1459,7 +1473,8 @@ theorem observedLaw_eq_prod_qFactor (v : {i : Fin n // i ∉ L} → α) :
   have huniv := congrFun (b.qFactor_univ L) v
   exact huniv.symm.trans hG0
 
-/-- No bidirected edge runs from a c-component to its complement. -/
+/-- In the latent projection `b.latentProjection L`, no bidirected edge runs from a c-component to
+its complement. -/
 theorem cComponent_no_adj_compl {S : Finset {i : Fin n // i ∉ L}}
     (hS : S ∈ (b.latentProjection L).cComponents) :
     ∀ u ∈ S, ∀ w ∈ univ \ S, ¬ (b.latentProjection L).bidir.Adj u w := by

@@ -17,6 +17,10 @@ public import Mathlib.RingTheory.Localization.FractionRing
 public import Mathlib.RingTheory.Polynomial.Basic
 public import MathlibExt.NumberTheory.Recurrences.CircuitArray
 public import MathlibExt.NumberTheory.Recurrences.CircuitArrayM
+public import MathlibExt.NumberTheory.Recurrences.CircuitArrayMRowZero
+public import MathlibExt.NumberTheory.Recurrences.CircuitArrayRecursionsCircuitArrayMRowTwo
+public import MathlibExt.NumberTheory.Recurrences.CircuitArrayXRowOne
+public import MathlibExt.NumberTheory.Recurrences.CircuitArrayXColumnRecursion
 
 /-!
 Statements from Evans and Hendel on recursions of the rows of the circuit array: Section 3
@@ -66,57 +70,7 @@ public theorem_wanted annihilatesSeq_sum_prod_and_mul :
 
 /-! ### Section 4 -/
 
-/-- **Column recursion for the one-variable circuit array.** Extend the one-variable circuit array
-$C^X$, with entries in the field $\mathbb{Q}(X)$ of rational functions over $\mathbb{Q}$, to integer
-row indices by $C_{i,j} = C^X_{i,j}$ for $i \ge 0$ and $C_{i,j} = 1$ for $i < 0$. For an integer
-$i$ and a natural number $j$, let $\tau_{i,j}$ be the triangle with left edge $C_{i,j}$ and right
-and base edges $C_{i-1,j}$. Let $\mathcal{P}$, $\mathcal{L}$ and $\mathcal{R}$ be the
-left-perimeter, left-edge and right-edge functions of the reduction. Then:
-(i) $C_{2(c-1),c} = \mathcal{P}(\tau_{2(c-2),c-1}, \tau_{2(c-2),c-1})$ for every natural number
-$c \ge 2$;
-(ii) $C_{2(c-1),j} = \mathcal{L}(\tau_{2(c-1),j-1}, \tau_{2c-4,j-1}, \tau_{2c-4,j-1})$ for all
-natural numbers $c$, $j$ with $2 \le c < j$;
-(iii) $C_{2c-3,j} = \mathcal{R}(\tau_{2c-4,j-1}, \tau_{2c-6,j-1}, \tau_{2c-6,j-1})$ for all
-natural numbers $c$, $j$ with $2 \le c \le j$;
-(iv) $C^X_{0,1} = (X - 3)/X$.
 
-Here $\mathcal{R}$ is the right-edge function of the reduction algorithm, not the misprinted
-display (2.4), and the printed $C_{2(c-1-4),j-1}$ in (iii) is read as $C_{2(c-1)-4,j-1}$.
-
-Source: Emily J. Evans and Russell Jay Hendel, *Recursions and Characteristic Polynomials of the
-Rows of the Circuit Array*, Fibonacci Quarterly 62 (2024), Article 62-4/hendel08232024rev2,
-Proposition 4.1 (`fq-2024-hendel08232024rev2-prop-4.1`). -/
-public theorem_wanted circuitArrayX_inductive :
-    let C : ℤ → ℕ → RatFunc ℚ := fun i j => if i < 0 then 1 else circuitArrayX i.toNat j
-    let tri : ℤ → ℕ → CircuitEdge → RatFunc ℚ := fun i j e =>
-      match e with
-      | .left => C i j
-      | .right => C (i - 1) j
-      | .base => C (i - 1) j
-    (∀ c : ℕ, 2 ≤ c →
-        C (2 * ((c : ℤ) - 1)) c = circuitPerimeter (tri (2 * ((c : ℤ) - 2)) (c - 1))
-          (tri (2 * ((c : ℤ) - 2)) (c - 1))) ∧
-      (∀ c j : ℕ, 2 ≤ c → c < j →
-        C (2 * ((c : ℤ) - 1)) j = circuitLeftEdge (tri (2 * ((c : ℤ) - 1)) (j - 1))
-          (tri (2 * ((c : ℤ) - 1) - 2) (j - 1)) (tri (2 * ((c : ℤ) - 1) - 2) (j - 1))) ∧
-      (∀ c j : ℕ, 2 ≤ c → c ≤ j →
-        C (2 * ((c : ℤ) - 1) - 1) j = circuitRightEdge (tri (2 * ((c : ℤ) - 1) - 2) (j - 1))
-          (tri (2 * ((c : ℤ) - 1) - 4) (j - 1)) (tri (2 * ((c : ℤ) - 1) - 4) (j - 1))) ∧
-      circuitArrayX 0 1 = (RatFunc.X - 3) / RatFunc.X
-
-/-- **Row one of the one-variable circuit array.** For every natural number $s \ge 2$, the
-one-variable circuit array $C^X$, with entries in the field $\mathbb{Q}(X)$ of rational functions
-over $\mathbb{Q}$, satisfies $C^X_{1,s} = (3 \cdot 9^{s-2} X - 1)/(3 \cdot 9^{s-2} X - 3)$.
-
-The printed denominator $3 \cdot 9^{s-2} X$ is the row-zero formula; Table 2 has
-$(3X - 1)/(3X - 3)$ at $s = 2$, which is $13/12$ at $X = 9$, not $26/27$.
-
-Source: Emily J. Evans and Russell Jay Hendel, *Recursions and Characteristic Polynomials of the
-Rows of the Circuit Array*, Fibonacci Quarterly 62 (2024), Article 62-4/hendel08232024rev2,
-Corollary 4.5 (`fq-2024-hendel08232024rev2-cor-4.5`), denominator corrected from Table 2. -/
-public theorem_wanted circuitArrayX_row_one (s : ℕ) (hs : 2 ≤ s) :
-    circuitArrayX 1 s =
-      (3 * 9 ^ ((s : ℤ) - 2) * RatFunc.X - 1) / (3 * 9 ^ ((s : ℤ) - 2) * RatFunc.X - 3)
 
 /-- **Row two of the one-variable circuit array.** For every natural number $s \ge 2$, the
 one-variable circuit array $C^X$, with entries in the field $\mathbb{Q}(X)$ of rational functions
@@ -136,53 +90,6 @@ public theorem_wanted circuitArrayX_row_two (s : ℕ) (hs : 2 ≤ s) :
       ((27 * 9 ^ ((s : ℤ) - 3) - 1) - 24 * (2 * (s : RatFunc ℚ) - 3) * 9 ^ ((s : ℤ) - 3) * RatFunc.X +
           (81 * 81 ^ ((s : ℤ) - 3) - 3 * 9 ^ ((s : ℤ) - 3)) * RatFunc.X ^ 2) /
         (9 ^ ((s : ℤ) - 2) * RatFunc.X - 1) ^ 2
-
-/-- **Row 0 of the multivariable circuit array.** Let $C^M$ be the multivariable circuit array, with
-values in the field of rational functions over $\mathbb{Q}$ in the variables $X_0, X_1, \dots$.
-For every integer $s \ge 1$, $C^M_{0,s} = (9^{s-1} - 1 + X_1)/9^{s-1}$.
-
-Source: Emily J. Evans and Russell Jay Hendel, *Recursions and Characteristic Polynomials of the
-Rows of the Circuit Array*, Fibonacci Quarterly 62 (2024), Article 62-4/hendel08232024rev2,
-Corollary 4.8 (`fq-2024-hendel08232024rev2-cor-4.8`). -/
-public theorem_wanted circuitArrayM_row_zero (s : ℕ) (hs : 1 ≤ s) :
-    circuitArrayM 0 s = (9 ^ (s - 1) - 1 + circuitVar 1) / 9 ^ (s - 1)
-
-/-- **Row 2 of the multivariable circuit array.** Let $C^M$ be the multivariable circuit array, with
-values in the field of rational functions over $\mathbb{Q}$ in the variables $X_0, X_1, \dots$.
-For every integer $s \ge 2$,
-$$C^M_{2,s} = \frac{\sum_{i,j} c_{i,j}(s) X_1^i X_2^j}{(3 \cdot 9^{s-2} - 1 + X_1)^2},$$
-where the sum runs over the six coefficients $c_{2,1}(s) = 9^{s-2}$, $c_{2,0}(s) = 9^{s-2} - 1$,
-$c_{1,1}(s) = 4 \cdot 9^{s-2}$, $c_{1,0}(s) = 2 + (16(s-2) - 2) \cdot 9^{s-2}$,
-$c_{0,1}(s) = 4 \cdot 9^{s-2}$ and
-$c_{0,0}(s) = -1 + 9 \cdot 81^{s-2} - (8 + 16(s-2)) \cdot 9^{s-2}$.
-Moreover, writing $E$ for the translation operator on rational sequences, the shifted coefficient
-sequences $s \mapsto c_{i,j}(s+2)$, $s \ge 0$, are annihilated as in Table 4: $c_{0,0}$ by
-$(E-81)(E-9)^2(E-1)$, $c_{0,1}$ by $(E-1)(E-9)$, $c_{1,0}$ by $(E-9)^2(E-1)$, $c_{1,1}$ by
-$E-9$, $c_{2,0}$ by $(E-1)(E-9)$ and $c_{2,1}$ by $E-9$.
-
-The paper's base case is $s = 3$; the identity also holds at $s = 2$. The recursions column of
-Table 4 is omitted (its $X_1^0 X_2^1$ entry $G_s = 10G_{s-1} - G_{s-2}$ is misprinted for
-$-9G_{s-2}$).
-
-Source: Emily J. Evans and Russell Jay Hendel, *Recursions and Characteristic Polynomials of the
-Rows of the Circuit Array*, Fibonacci Quarterly 62 (2024), Article 62-4/hendel08232024rev2,
-Corollary 4.12 (`fq-2024-hendel08232024rev2-cor-4.12`) and Table 4. -/
-public theorem_wanted circuitArrayM_row_two :
-    (∀ s : ℕ, 2 ≤ s →
-      circuitArrayM 2 s =
-        (9 ^ (s - 2) * circuitVar 1 ^ 2 * circuitVar 2 + (9 ^ (s - 2) - 1) * circuitVar 1 ^ 2 +
-            4 * 9 ^ (s - 2) * circuitVar 1 * circuitVar 2 +
-            (2 + (16 * ((s : FractionRing (MvPolynomial ℕ ℚ)) - 2) - 2) * 9 ^ (s - 2)) * circuitVar 1 +
-            4 * 9 ^ (s - 2) * circuitVar 2 +
-            (-1 + 9 * 81 ^ (s - 2) - (8 + 16 * ((s : FractionRing (MvPolynomial ℕ ℚ)) - 2)) * 9 ^ (s - 2))) /
-          (3 * 9 ^ (s - 2) - 1 + circuitVar 1) ^ 2) ∧
-      AnnihilatesSeq ((X - C 81) * (X - C 9) ^ 2 * (X - C 1))
-        (fun s : ℕ => -1 + 9 * (81 : ℚ) ^ s - (8 + 16 * (s : ℚ)) * 9 ^ s) ∧
-      AnnihilatesSeq ((X - C 1) * (X - C 9)) (fun s : ℕ => 4 * (9 : ℚ) ^ s) ∧
-      AnnihilatesSeq ((X - C 9) ^ 2 * (X - C 1)) (fun s : ℕ => 2 + (16 * (s : ℚ) - 2) * 9 ^ s) ∧
-      AnnihilatesSeq (X - C 9) (fun s : ℕ => 4 * (9 : ℚ) ^ s) ∧
-      AnnihilatesSeq ((X - C 1) * (X - C 9)) (fun s : ℕ => (9 : ℚ) ^ s - 1) ∧
-      AnnihilatesSeq (X - C 9) (fun s : ℕ => (9 : ℚ) ^ s)
 
 end
 
