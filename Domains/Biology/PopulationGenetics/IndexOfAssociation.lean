@@ -66,15 +66,35 @@ over the pairs is `0`, and so is every `h_j` (`geneDiversity_of_le_one`).
   uniform weight `1 / M` on the pairs.
 * The program LIAN 3.7 divides by `M - 1` in `V_D` and leaves `V_e` unchanged; the permutation
   mean of `V_D` is exactly `V_e` for the divisor `M` used here.
+* For `n ≥ 2` the mean of `D` over the pairs is `n / (n - 1)` times Maynard Smith et al.'s
+  `∑_j (1 - ∑_i p_ij ^ 2)`: the factor `n / (n - 1)` in LIAN's `h_j` makes it exactly `∑_j h_j`
+  (`sampleMean_mismatchCount`).
 
 ## References
 
+* J. Maynard Smith, N. H. Smith, M. O'Rourke and B. G. Spratt, *How clonal are bacteria?*,
+  Proc. Natl. Acad. Sci. USA 90 (1993), 4384–4388, <https://doi.org/10.1073/pnas.90.10.4384>,
+  Materials and Methods, "A Measure of Association" (pp. 4384–4385): for individuals typed at
+  several loci, with `h_j = 1 - ∑_i p_ij ^ 2` (no factor `n / (n - 1)`) and `K` the number of
+  loci at which two individuals differ, the mean of `K` over the pairs is `∑_j h_j` (Eq. 1), its
+  variance expected with no linkage disequilibrium is `V_E = ∑_j h_j * (1 - h_j)` (Eq. 2), and
+  the index of association is `I_A = V_O / V_E - 1`, `V_O` the observed variance of `K` (Eq. 3),
+  whose first use they attribute to A. H. D. Brown, M. W. Feldman and E. Nevo (Genetics 96
+  (1980), 523–536); and ("Expected Values of the Index of Association", p. 4385) `I_A` has
+  expected value zero with no association between loci and, without recombination, increases
+  with the number of loci.
+* R. R. Hudson, *Analytical results concerning linkage disequilibrium in models with genetic
+  transformation and conjugation*, J. Evol. Biol. 7 (1994), 535–548,
+  <https://doi.org/10.1046/j.1420-9101.1994.7050535.x>, which the LIAN 3.7 documentation
+  (§4.2.1) cites for the scaling of `I_A` with `l - 1` that `I_A^S` removes.
 * B. Haubold and R. R. Hudson, *LIAN 3.0: detecting linkage disequilibrium in multilocus data*,
   Bioinformatics 16 (2000), 847–849, <https://doi.org/10.1093/bioinformatics/16.9.847>.
-* B. Haubold, *lian, v. 3.7: Program for LInkage ANalysis* (2014), the documentation distributed
-  with the program: §3.1 and the listing of `monteCarlo.c` (the Monte Carlo test, which shuffles
-  the alleles among the isolates at each locus), §4.2.1 (`h_j`, `I_A = V_D / V_e - 1` and
-  `I_A^S`) and the listing of `summaryStatistics.c` (`V_D` with divisor `M - 1`).
+* B. Haubold, *lian, v. 3.7: Program for LInkage ANalysis* (2014), the file `lianDoc.pdf` of the
+  archive `lian_3.7.tgz`, "Source code including documentation", linked from
+  <https://guanine.evolbio.mpg.de/lian/>: §3.1 and the listing of `monteCarlo.c` (the Monte Carlo
+  test, which shuffles the alleles among the isolates at each locus), §4.2.1 (`h_j` with the
+  factor `n / (n - 1)`, `I_A` and `I_A^S`) and the listing of `summaryStatistics.c` (`V_D` with
+  divisor `M - 1`).
 * R. Daniels, H.-H. Chang, P. D. Séne, D. C. Park, D. E. Neafsey, S. F. Schaffner, et al.,
   *Genetic surveillance detects both clonal and epidemic transmission of malaria following
   enhanced intervention in Senegal*, PLoS ONE 8 (2013), e60780,
@@ -172,7 +192,7 @@ noncomputable def mismatchVariance (x : Fin n → Fin l → α) : ℝ :=
 noncomputable def expectedMismatchVariance (x : Fin n → Fin l → α) : ℝ :=
   ∑ j, geneDiversity x j * (1 - geneDiversity x j)
 
-/-- **Standardized index of association** (LIAN; Haubold and Hudson 2000). For a sample
+/-- **Standardized index of association** (Haubold and Hudson 2000). For a sample
 `x : Fin n → Fin l → α` of `n` haploid isolates typed at `l` loci, isolate `a` carrying allele
 `x a j` at locus `j`, let `p_ij = #{a | x a j = i} / n` be the sample frequency of allele `i` at
 locus `j`, and `h_j = n / (n - 1) * (1 - ∑_i p_ij ^ 2)` the unbiased gene diversity at locus `j`,
@@ -184,10 +204,13 @@ standardized index of association is
 
 `I_A^S = (V_D / V_e - 1) / (l - 1)`.
 
-The index is meant for `n ≥ 2`, `l ≥ 2` and `V_e > 0`. With Lean's convention `t / 0 = 0` the
-formula gives `-1 / (l - 1)` when `V_e = 0`, as for every sample with `n ≤ 1`, and `0` when
-`l = 1`. The formulas for `h_j` and `I_A^S` are those of the LIAN 3.7 documentation (§4.2.1),
-whose code divides by `M - 1` instead of `M` in `V_D` and leaves `V_e` unchanged. -/
+Here `V_D / V_e - 1` is the index of association `I_A` of Maynard Smith et al. (1993, Eq. 3),
+who write `h_j = 1 - ∑_i p_ij ^ 2` without the factor `n / (n - 1)`. The LIAN 3.7 documentation
+(§4.2.1) gives the formulas for `h_j` and `I_A^S` used here, dividing `I_A` by `l - 1` because it
+scales with `l - 1`, which it cites to Hudson (1994); LIAN 3.7's code divides by `M - 1` instead
+of `M` in `V_D` and leaves `V_e` unchanged. The index is meant for `n ≥ 2`, `l ≥ 2` and
+`V_e > 0`. With Lean's convention `t / 0 = 0` the formula gives `-1 / (l - 1)` when `V_e = 0`, as
+for every sample with `n ≤ 1`, and `0` when `l = 1`. -/
 noncomputable def standardizedIndexOfAssociation (x : Fin n → Fin l → α) : ℝ :=
   (mismatchVariance x / expectedMismatchVariance x - 1) / (l - 1)
 
@@ -344,10 +367,11 @@ otherwise, and let `D` be the number of loci at which the pair differs. Over the
 * `0 ≤ h_j ≤ 1`.
 
 For `n ≥ 2` the mean of `D_j` is the probability that a pair drawn uniformly at random differs
-at `j`. For `n ≤ 1` there is no pair, and the means, the variance and `h_j` are `0`. LIAN compares
-the variance of `D` with `V_e = ∑_j h_j * (1 - h_j)`, the variance expected for linkage
-equilibrium (Haubold and Hudson 2000; LIAN 3.7 documentation, §1), which is the sum over the loci
-of the variances of the `D_j`. -/
+at `j`. For `n ≤ 1` there is no pair, and the means, the variance and `h_j` are `0`. Maynard
+Smith et al. (1993, Eqs. 1–2), with `h_j = 1 - ∑_i p_ij ^ 2` and no factor `n / (n - 1)`, give
+`∑_j h_j` as the mean of `D` and `V_e = ∑_j h_j * (1 - h_j)` as its variance expected with no
+linkage disequilibrium; LIAN compares the variance of `D` with this `V_e` (Haubold and Hudson
+2000), the sum over the loci of the variances of the `D_j`. -/
 theorem locusMismatch_mean_variance (x : Fin n → Fin l → α) (j : Fin l) :
     (∀ z, (mismatchCount x z : ℝ) = ∑ k, locusMismatch x k z) ∧
       sampleMean (locusMismatch x j) = geneDiversity x j ∧
@@ -512,9 +536,10 @@ differs. Then:
 * if `Cov(D_j, D_k) = 0` whenever `j ≠ k`, then `I_A^S = 0`;
 * if `l ≥ 2`, then `I_A^S > 0` exactly when `∑_j ∑_{k ≠ j} Cov(D_j, D_k) > 0`.
 
-For `l = 1` both sides of the second identity are `0`, by the convention `t / 0 = 0`. The LIAN
-3.7 documentation (§4.2.1) defines `I_A = V_D / V_e - 1`, which is zero for linkage equilibrium,
-and standardizes it by `l - 1` because it scales with `l - 1`. -/
+For `l = 1` both sides of the second identity are `0`, by the convention `t / 0 = 0`. The index
+`I_A = V_D / V_e - 1` is that of Maynard Smith et al. (1993, Eq. 3), with expected value zero when
+there is no association between loci; the LIAN 3.7 documentation (§4.2.1) divides it by `l - 1`
+because it scales with `l - 1`, which it cites to Hudson (1994). -/
 theorem standardizedIndexOfAssociation_eq_covariance_ratio (x : Fin n → Fin l → α)
     (h : expectedMismatchVariance x ≠ 0) :
     mismatchVariance x / expectedMismatchVariance x - 1 =
