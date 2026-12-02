@@ -975,6 +975,27 @@ theorem RecType.TreeEq.coind {A C L : Type} [DecidableEq L]
     {G G' : RecType A C L} (h : R G G') : G.TreeEq G' := by
   exact ⟨R, h, RecType.isBisimulation_of_headMatch hR⟩
 
+/-- Two recursive types whose head normal forms match, with tree-equal continuations, are
+tree-equal. Unlike `RecType.treeEq_iff_head`, this direction needs no closedness or
+guardedness. -/
+theorem RecType.treeEq_of_headMatch {A C L : Type} [DecidableEq L] {G G' : RecType A C L}
+    (hm : RecType.HeadMatch RecType.TreeEq G.hnf G'.hnf) : G.TreeEq G' := by
+  refine ⟨fun a b => (a = G ∧ b = G') ∨ a.TreeEq b, Or.inl ⟨rfl, rfl⟩, ?_⟩
+  have hm' : RecType.HeadMatch (fun a b => (a = G ∧ b = G') ∨ a.TreeEq b) G.hnf G'.hnf :=
+    RecType.HeadMatch.mono (fun _ _ h => Or.inr h) hm
+  intro a b hab obs
+  rcases hab with ⟨rfl, rfl⟩ | hab
+  · exact ⟨RecType.headMatch_forward (Or.inl ⟨rfl, rfl⟩) hm' obs, fun b' htr => by
+      obtain ⟨a', h1, h2⟩ := RecType.headMatch_forward
+        (R := fun x y => (y = a ∧ x = b) ∨ y.TreeEq x) (Or.inl ⟨rfl, rfl⟩)
+        (RecType.HeadMatch.flip hm') obs b' htr
+      exact ⟨a', h1, h2⟩⟩
+  · exact ⟨fun a' htr => by
+      obtain ⟨b', h1, h2⟩ := _root_.Cslib.LTS.Bisimilarity.follow_fst hab htr
+      exact ⟨b', h1, Or.inr h2⟩, fun b' htr => by
+      obtain ⟨a', h1, h2⟩ := _root_.Cslib.LTS.Bisimilarity.follow_snd hab htr
+      exact ⟨a', h1, Or.inr h2⟩⟩
+
 /-- On closed guarded types, regular-tree equality is exactly head correspondence with
 tree-equal continuations. -/
 theorem RecType.treeEq_iff_head {A C L : Type} [DecidableEq L]
@@ -1052,22 +1073,7 @@ theorem RecType.treeEq_iff_head {A C L : Type} [DecidableEq L]
             rw [h2] at h4
             cases h4
             exact hn
-  · intro hm
-    refine ⟨fun a b => (a = G ∧ b = G') ∨ a.TreeEq b, Or.inl ⟨rfl, rfl⟩, ?_⟩
-    have hm' : RecType.HeadMatch (fun a b => (a = G ∧ b = G') ∨ a.TreeEq b) G.hnf G'.hnf :=
-      RecType.HeadMatch.mono (fun _ _ h => Or.inr h) hm
-    intro a b hab obs
-    rcases hab with ⟨rfl, rfl⟩ | hab
-    · exact ⟨RecType.headMatch_forward (Or.inl ⟨rfl, rfl⟩) hm' obs, fun b' htr => by
-        obtain ⟨a', h1, h2⟩ := RecType.headMatch_forward
-          (R := fun x y => (y = a ∧ x = b) ∨ y.TreeEq x) (Or.inl ⟨rfl, rfl⟩)
-          (RecType.HeadMatch.flip hm') obs b' htr
-        exact ⟨a', h1, h2⟩⟩
-    · exact ⟨fun a' htr => by
-        obtain ⟨b', h1, h2⟩ := _root_.Cslib.LTS.Bisimilarity.follow_fst hab htr
-        exact ⟨b', h1, Or.inr h2⟩, fun b' htr => by
-        obtain ⟨a', h1, h2⟩ := _root_.Cslib.LTS.Bisimilarity.follow_snd hab htr
-        exact ⟨a', h1, Or.inr h2⟩⟩
+  · exact RecType.treeEq_of_headMatch
 
 /-- For a closed guarded type, folding and unfolding denote the same tree. -/
 theorem RecType.treeEq_unfold {A C L : Type} [DecidableEq L] {G : RecType A C L}
