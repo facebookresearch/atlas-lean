@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Digits/BasePhiLucasSplitting.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "812c00c11acd802b8ebe9e9cf84ce818bb2949014cd339a6e74e999499f28958", "rationale": "Move the Lucas interval endpoints, tiling predicate, canonical splitting, and their API from WantedExt/NumberTheory/Digits/BasePhiStructureWanted.lean and prove the canonical splitting and coding theorem."}
+  ]
+}
