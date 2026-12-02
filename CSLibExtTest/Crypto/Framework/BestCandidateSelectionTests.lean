@@ -60,12 +60,12 @@ private theorem selA_max : ∀ ω i, #{j | acceptA i j ω} ≤ #{j | acceptA (se
 
 private theorem acceptA_prob (i : Fin 2) : (unif 5).real {ω | acceptA i 0 ω} = pA i := by
   fin_cases i
-  · show (unif 5).real {ω | acceptA 0 0 ω} = pA 0
+  · change (unif 5).real {ω | acceptA 0 0 ω} = pA 0
     have : {ω | acceptA 0 0 ω} = ↑({1, 2, 3, 4} : Finset (Fin 5)) := by
       ext ω; fin_cases ω <;> simp [acceptA]
     rw [this, unif_real_coe]
     norm_num [pA]
-  · show (unif 5).real {ω | acceptA 1 0 ω} = pA 1
+  · change (unif 5).real {ω | acceptA 1 0 ω} = pA 1
     have : {ω | acceptA 1 0 ω} = ↑({1} : Finset (Fin 5)) := by
       ext ω; fin_cases ω <;> simp [acceptA]
     rw [this, unif_real_coe]
@@ -74,13 +74,13 @@ private theorem acceptA_prob (i : Fin 2) : (unif 5).real {ω | acceptA i 0 ω} =
 private theorem failA (i : Fin 2) :
     (unif 5).real {ω | 1 / 5 < |(#{j | acceptA i j ω} : ℝ) / (1 : ℕ) - pA i|} = 1 / 5 := by
   fin_cases i
-  · show (unif 5).real {ω | 1 / 5 < |(#{j | acceptA 0 j ω} : ℝ) / (1 : ℕ) - pA 0|} = 1 / 5
+  · change (unif 5).real {ω | 1 / 5 < |(#{j | acceptA 0 j ω} : ℝ) / (1 : ℕ) - pA 0|} = 1 / 5
     have : {ω | 1 / 5 < |(#{j | acceptA 0 j ω} : ℝ) / (1 : ℕ) - pA 0|} =
         ↑({0} : Finset (Fin 5)) := by
       ext ω; fin_cases ω <;> norm_num [acceptA, pA, abs_of_nonneg, abs_of_nonpos]
     rw [this, unif_real_coe]
     norm_num
-  · show (unif 5).real {ω | 1 / 5 < |(#{j | acceptA 1 j ω} : ℝ) / (1 : ℕ) - pA 1|} = 1 / 5
+  · change (unif 5).real {ω | 1 / 5 < |(#{j | acceptA 1 j ω} : ℝ) / (1 : ℕ) - pA 1|} = 1 / 5
     have : {ω | 1 / 5 < |(#{j | acceptA 1 j ω} : ℝ) / (1 : ℕ) - pA 1|} =
         ↑({1} : Finset (Fin 5)) := by
       ext ω; fin_cases ω <;> norm_num [acceptA, pA, abs_of_nonneg, abs_of_nonpos]
@@ -113,8 +113,8 @@ example : (unif 5).real {ω | pA (selA ω) < univ.sup' univ_nonempty pA - 2 * (1
 
 /-! ## The selection step loses exactly `2ε` on a tie -/
 
--- Both estimates are `3/4`, within `ε = 1/4` of the values `1` and `1/2`; candidate `1` is a largest
--- estimate, and its value is exactly the best value minus `2ε`.
+-- Both estimates are `3/4`, within `ε = 1/4` of the values `1` and `1/2`; candidate `1` is a
+-- largest estimate, and its value is exactly the best value minus `2ε`.
 example : univ.sup' univ_nonempty (fun i : Fin 2 => if i = 0 then (1 : ℝ) else 1 / 2) -
     2 * (1 / 4) = (fun i : Fin 2 => if i = 0 then (1 : ℝ) else 1 / 2) 1 := by
   have : univ.sup' univ_nonempty (fun i : Fin 2 => if i = 0 then (1 : ℝ) else 1 / 2) = 1 :=
@@ -163,14 +163,14 @@ private theorem acceptB_prob (i : Fin 2) (j : Fin t) :
   rw [hpre, (measurePreserving_eval (fun _ : Fin t => unif 4) j).measureReal_preimage
     (Set.to_countable _).measurableSet.nullMeasurableSet]
   fin_cases i
-  · show (unif 4).real {x : Fin 4 | if (0 : Fin 2) = 0 then decide (x ≠ 0) else decide (x = 0)} =
+  · change (unif 4).real {x : Fin 4 | if (0 : Fin 2) = 0 then decide (x ≠ 0) else decide (x = 0)} =
       pB 0
     have : {x : Fin 4 | if (0 : Fin 2) = 0 then decide (x ≠ 0) else decide (x = 0)} =
         ↑({1, 2, 3} : Finset (Fin 4)) := by
       ext x; fin_cases x <;> simp
     rw [this, unif_real_coe]
     norm_num [pB]
-  · show (unif 4).real {x : Fin 4 | if (1 : Fin 2) = 0 then decide (x ≠ 0) else decide (x = 0)} =
+  · change (unif 4).real {x : Fin 4 | if (1 : Fin 2) = 0 then decide (x ≠ 0) else decide (x = 0)} =
       pB 1
     have : {x : Fin 4 | if (1 : Fin 2) = 0 then decide (x ≠ 0) else decide (x = 0)} =
         ↑({0} : Finset (Fin 4)) := by
