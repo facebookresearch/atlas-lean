@@ -784,6 +784,164 @@
       }
     },
     {
+      "path": "OpenConjectures/NumberTheory/EulerSumOfPowers/Statement.lean",
+      "imported_sha256": "728b7da66e8ab9fd20534044080c352dafdcb826b710d6c5ac2ed3055629429b",
+      "statements": [
+        "OpenConjectures.NumberTheory.EulerSumOfPowers.euler_sum_of_like_powers_above_five"
+      ],
+      "upstream_code": [
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "62f56e8e4dab933a720f649721875c478b0ecf1c",
+          "path": "FormalConjectures/Wikipedia/EulerSumOfPowers.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/Wikipedia/EulerSumOfPowers.lean",
+          "sha256": "0a47a19be97b0a8db5b688351119a2a7321ebab9c1f1c448297668125c0bee0f",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2025 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.EulerSumOfPowers.euler_sum_of_like_powers_above_five"
+        ],
+        "sources": [
+          {
+            "citation": "Wikipedia, Euler's sum of powers conjecture, revision 1387479255: the conjecture is unresolved for k ≥ 6.",
+            "url": "https://en.wikipedia.org/w/index.php?oldid=1387479255"
+          },
+          {
+            "citation": "Source bibliography: Euler's sum of powers conjecture; archived Wikipedia revision 1387479255; 2026-11-24T03:16:58Z"
+          },
+          {
+            "citation": "Source bibliography: last1: Euler; first1: Leonhard; title: Resolutio formulae diophanteae ab(maa+nbb)=cd(mcc+ndd) per numeros rationales; journal: Nova Acta Academiae Scientiarum Imperialis Petropolitanae; volume: 13; pages: 45–63; url: https://scholarlycommons.pacific.edu/cgi/viewcontent.cgi?article=1715&context=euler-works",
+            "url": "https://scholarlycommons.pacific.edu/cgi/viewcontent.cgi?article=1715&context=euler-works"
+          },
+          {
+            "citation": "Source bibliography: last1: Ehlers; first1: Georg; title: Solution of the Diophantine equation ab(maa+nbb)=cd(mcc+ndd using rational numbers; journal: Euleriana; date: 2023; volume: 3; issue: 2; pages: 81–123; doi: 10.56031/2693-9908.1041"
+          },
+          {
+            "citation": "Source bibliography: editor-last: Dunham; editor-first: William; year: 2007; title: The Genius of Euler: Reflections on His Life and Work; publisher: The MAA; isbn: 978-0-88385-558-4; page: 220; url: https://books.google.com/books?id=M4-zUnrSxNoC&pg=PA220",
+            "url": "https://books.google.com/books?id=M4-zUnrSxNoC&pg=PA220"
+          },
+          {
+            "citation": "Source bibliography: last: Titus, III; first: Piezas; year: 2005; title: Euler's Extended Conjecture; url: http://www.oocities.org/titus_piezas/Equalsums.htm"
+          },
+          {
+            "citation": "Source bibliography: last1: Lander; first1: L. J.; last2: Parkin; first2: T. R.; year: 1966; title: Counterexample to Euler's conjecture on sums of like powers; journal: Bull. Amer. Math. Soc.; doi: 10.1090/S0002-9904-1966-11654-3; volume: 72; issue: 6; page: 1079; doi-access: free"
+          },
+          {
+            "citation": "Source bibliography: last: Braun; first: Jeffrey M.; title: The fourth known primitive solution to $a^5 + b^5 + c^5 + d^5 = e^5$; date: 2026-08-21; class: math.NT; eprint: 2603.05549"
+          },
+          {
+            "citation": "Source bibliography: url: https://web.archive.org/web/20121218125008/http://maa.org/mathland/mathtrek_09_27_04.html; year: 2004; title: Euler's Sums of Powers",
+            "url": "https://web.archive.org/web/20121218125008/http://maa.org/mathland/mathtrek_09_27_04.html"
+          },
+          {
+            "citation": "Source bibliography: last: Elkies; first: Noam; authorlink: Noam Elkies; year: 1988; title: On A^4 + B^4 + C^4 = D^4; journal: Mathematics of Computation; doi: 10.1090/S0025-5718-1988-0930224-9; mr: 0930224; jstor: 2008781; volume: 51; issue: 184; pages: 825–835; url: https://www.ams.org/journals/mcom/1988-51-184/S0025-5718-1988-0930224-9/S0025-5718-1988-0930224-9.pdf; doi-access: free",
+            "url": "https://www.ams.org/journals/mcom/1988-51-184/S0025-5718-1988-0930224-9/S0025-5718-1988-0930224-9.pdf"
+          },
+          {
+            "citation": "Source bibliography: title: Elkies' a^4+b^4+c^4 = d^4; url: https://groups.google.com/group/sci.math/browse_thread/thread/15beef75eaddcb1b?hl=en#",
+            "url": "https://groups.google.com/group/sci.math/browse_thread/thread/15beef75eaddcb1b?hl=en#"
+          },
+          {
+            "citation": "Source bibliography: year: 2010; chapter: Sums of Three Fourth Powers (Part 1); title: A Collection of Algebraic Identities; first: Tito; last: Piezas III; chapter-url: http://sites.google.com/site/tpiezas/014"
+          },
+          {
+            "citation": "Source bibliography: last: Frye; first: Roger E.; year: 1988; title: Proceedings of Supercomputing 88, Vol.II: Science and Applications; contribution: Finding 95800^4 + 217519^4 + 414560^4 = 422481^4 on the Connection Machine; doi: 10.1109/SUPERC.1988.74138; pages: 106–116; s2cid: 58501120"
+          },
+          {
+            "citation": "Source bibliography: A003828; Numbers k such that k^4 is a primitive sum of 3 positive fourth powers"
+          },
+          {
+            "citation": "Source bibliography: last1: Lander; first1: L. J.; last2: Parkin; first2: T. R.; last3: Selfridge; first3: J. L.; year: 1967; title: A Survey of Equal Sums of Like Powers; journal: Mathematics of Computation; doi: 10.1090/S0025-5718-1967-0222008-0; jstor: 2003249; volume: 21; issue: 99; pages: 446–459; doi-access: free"
+          },
+          {
+            "citation": "Source bibliography: url: http://mathworld.wolfram.com/DiophantineEquation3rdPowers.html; title: MathWorld : Diophantine Equation--3rd Powers"
+          },
+          {
+            "citation": "Source bibliography: url: https://www.youtube.com/watch?v=AO-W5aEJ3Wg; archive-url: https://ghostarchive.org/varchive/youtube/20211211/AO-W5aEJ3Wg; archive-date: 2021-12-11; title: Euler's and Fermat's last theorems, the Simpsons and CDC6600; author: Burkard Polster; website: YouTube; date: March 24, 2018; author-link: Burkard Polster <!; work: Mathologer -->; type: video",
+            "url": "https://www.youtube.com/watch?v=AO-W5aEJ3Wg"
+          },
+          {
+            "citation": "Source bibliography: url: https://mathworld.wolfram.com/DiophantineEquation5thPowers.html; title: MathWorld: Diophantine Equation--5th Powers",
+            "url": "https://mathworld.wolfram.com/DiophantineEquation5thPowers.html"
+          },
+          {
+            "citation": "Source bibliography: url: https://pat7.com/jp/s515-10007-t; title: A Table of Fifth Powers equal to Sums of Five Fifth Powers",
+            "url": "https://pat7.com/jp/s515-10007-t"
+          },
+          {
+            "citation": "Source bibliography: url: https://mathworld.wolfram.com/DiophantineEquation7thPowers.html; title: MathWorld: Diophantine Equation--7th Powers",
+            "url": "https://mathworld.wolfram.com/DiophantineEquation7thPowers.html"
+          },
+          {
+            "citation": "Source bibliography: url: https://mathworld.wolfram.com/DiophantineEquation8thPowers.html; title: MathWorld: Diophantine Equation--8th Powers",
+            "url": "https://mathworld.wolfram.com/DiophantineEquation8thPowers.html"
+          },
+          {
+            "citation": "Source bibliography: title: Euler's Sum of Powers Conjecture; urlname: EulersSumofPowersConjecture"
+          },
+          {
+            "citation": "Source bibliography: title: Euler Quartic Conjecture; urlname: EulerQuarticConjecture"
+          },
+          {
+            "citation": "Source bibliography: title: Diophantine Equation--4th Powers; urlname: DiophantineEquation4thPowers"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography (http): http://euler.free.fr/"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography (http): http://pat7.com/jp/s515-10007-t"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography (http): http://sites.google.com/site/tpiezas/Home/"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography (http): http://www.math.uni.wroc.pl/~jwr/eslp/"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography (http): http://www.mathsisgoodforyou.com/conjecturestheorems/eulerconjecture.htm"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://arxiv.org/abs/1108.0462"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://en.wikipedia.org/wiki/Euler's_sum_of_powers_conjecture"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://web.archive.org/web/20071105172444/http://library.thinkquest.org/28049/Euler%27s%20conjecture.html"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://web.archive.org/web/20080410224256/http://www.maa.org/editorial/mathgames/mathgames_11_13_06.html"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://web.archive.org/web/20111001021837/http://sites.google.com/site/tpiezas/Home"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://www.ams.org/journals/mcom/2003-72-242/S0025-5718-02-01445-X/S0025-5718-02-01445-X.pdf"
+          },
+          {
+            "citation": "Source URL cited in the statement or its source context.",
+            "url": "https://en.wikipedia.org/wiki/Euler%27s_sum_of_powers_conjecture"
+          },
+          {
+            "citation": "Full original bibliography, credits and source URLs: OpenConjectures/NumberTheory/EulerSumOfPowers/SOURCE-CONTEXT.md in this repository."
+          }
+        ],
+        "comparison": "Domain: n, k, b and the summands a : Fin n → ℕ are natural numbers. Hypotheses: n > 1, k > 5, every a_i > 0, and Σ a_i^k = b^k. Conclusion: k ≤ n. Source to Lean: 'if a sum of n positive kth powers is a kth power, then n ≥ k' (n, k > 1) is represented for the source's unresolved range k ≥ 6. Repeated summands are allowed, as in the source. Lean to source: b is any natural number, and positivity of b follows from n > 1 and positive summands; nothing else is added. The refuted cases k = 4 and k = 5 are excluded."
+      }
+    },
+    {
       "path": "OpenConjectures/NumberTheory/FactorialResidueAsymptotic/Statement.lean",
       "imported_sha256": "409f609c6a46ef4ebbc783d0858773d8943eb26cbaa7e9b7dbfc11c91139b1fd",
       "statements": [
@@ -903,6 +1061,80 @@
           }
         ],
         "comparison": "The question is compositeness of every Fermat number with index strictly greater than4, not merely finiteness of the Fermat primes. Nat.fermatNumber n is2^(2^n)+1 and is at least3; composite_characterization proves that non-primality means a proper divisor at least2. source_tail covers exactly indices5+k. F4 is prime and641 divides F5. The cited revision lists this universal tail question as open; the retained book reference is bibliography, not a claim of fresh inspection."
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/GoormaghtighConjecture/Statement.lean",
+      "imported_sha256": "2e70e49be02729d88440743a56381632f8986c992158bd0ab781d9b66a0b7267",
+      "statements": [
+        "OpenConjectures.NumberTheory.GoormaghtighConjecture.goormaghtigh_repunit_values"
+      ],
+      "upstream_code": [
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "8323e878b83fcd7f4a448256069352a265460d75",
+          "path": "FormalConjectures/Wikipedia/Goormaghtigh.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/8323e878b83fcd7f4a448256069352a265460d75/FormalConjectures/Wikipedia/Goormaghtigh.lean",
+          "sha256": "575e52e92717b30934365b0a3f0512d3fa16ca8811d80826e2fff7f6e34ab68c",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.GoormaghtighConjecture.goormaghtigh_repunit_values"
+        ],
+        "sources": [
+          {
+            "citation": "Wikipedia, Goormaghtigh conjecture (René Goormaghtigh), revision 1382016315.",
+            "url": "https://en.wikipedia.org/w/index.php?oldid=1382016315"
+          },
+          {
+            "citation": "Source bibliography: Goormaghtigh conjecture; archived Wikipedia revision 1382016315; 2026-10-26T01:47:05Z"
+          },
+          {
+            "citation": "Source bibliography: first1: Y.; last1: Bugeaud; first2: T.N.; last2: Shorey; title: On the diophantine equation \\tfrac{x^m-1}{x-1}=\\tfrac{y^n-1}{y-1}; journal: Pacific Journal of Mathematics; volume: 207; issue: 1; year: 2002; pages: 61–75; doi: 10.2140/pjm.2002.207.61; url: http://msp.org/pjm/2002/207-1/pjm-v207-n1-p04-s.pdf; doi-access: free"
+          },
+          {
+            "citation": "Source bibliography: first1: R.; last1: Balasubramanian; author1-link: Ramachandran Balasubramanian; first2: T.N.; last2: Shorey; title: On the equation a(x^{m}-1)/(x-1)=b(y^{n}-1)/(y-1); journal: Mathematica Scandinavica; volume: 46; year: 1980; pages: 177–182; zbl: 0434.10013; doi: 10.7146/math.scand.a-11861; mr: 0591599; doi-access: free"
+          },
+          {
+            "citation": "Source bibliography: first1: H.; last1: Davenport; author-link: Harold Davenport; first2: D. J.; last2: Lewis; first3: A.; last3: Schinzel; title: Equations of the form f(x)=g(y); journal: Quad. J. Math. Oxford; volume: 2; year: 1961; pages: 304–312; doi: 10.1093/qmath/12.1.304; mr: 0137703"
+          },
+          {
+            "citation": "Source bibliography: first: Richard K.; last: Guy; author-link: Richard K. Guy; title: Unsolved Problems in Number Theory; edition: 3rd; publisher: Springer-Verlag; date: 2004; page: 242; isbn: 0-387-20860-7; zbl: 1058.11001"
+          },
+          {
+            "citation": "Source bibliography: first1: Bo; last1: He; first2: Alan; last2: Togbé; title: On the number of solutions of Goormaghtigh equation for given x and y; journal: Indag. Math.; series: New Series; volume: 19; year: 2008; pages: 65–72; doi: 10.1016/S0019-3577(08)80015-8; mr: 2466394; doi-access: free"
+          },
+          {
+            "citation": "Source bibliography: first1: Yu. V.; last1: Nesterenko; author-link: Yuri Valentinovich Nesterenko; first2: T. N.; last2: Shorey; title: On an equation of Goormaghtigh; journal: Acta Arithmetica; volume: LXXXIII; issue: 4; year: 1998; pages: 381–389; url: http://matwbn.icm.edu.pl/ksiazki/aa/aa83/aa8345.pdf; zbl: 0896.11010; doi: 10.4064/aa-83-4-381-389; mr: 1610565; doi-access: free"
+          },
+          {
+            "citation": "Source bibliography: last1: Shorey; first1: T.N.; last2: Tijdeman; first2: R.; author2-link: Robert Tijdeman; title: Exponential Diophantine equations; series: Cambridge Tracts in Mathematics; volume: 87; publisher: Cambridge University Press; year: 1986; isbn: 0-521-26826-5; zbl: 0606.10011; pages: 203–204"
+          },
+          {
+            "citation": "Source bibliography: first: Pingzhi; last: Yuan; title: On the diophantine equation \\tfrac{x^3-1}{x-1}=\\tfrac{y^n-1}{y-1}; journal: J. Number Theory; volume: 112; year: 2005; pages: 20–25; doi: 10.1016/j.jnt.2004.12.002; mr: 2131139; doi-access: free"
+          },
+          {
+            "citation": "Source bibliography: Goormaghtigh, Rene. L’Intermédiaire des Mathématiciens 24 (1917), 88"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://en.wikipedia.org/wiki/Goormaghtigh_conjecture"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://math.colgate.edu/~integers/y98/y98.pdf"
+          },
+          {
+            "citation": "Full original bibliography, credits and source URLs: OpenConjectures/NumberTheory/GoormaghtighConjecture/SOURCE-CONTEXT.md in this repository."
+          }
+        ],
+        "comparison": "Domain: natural numbers. Helper: repunit base digits is the finite geometric sum of base^i for i < digits, the source's (x^m − 1)/(x − 1) for x > 1, without totalized division. HasTwoNontrivialRepunitRepresentations N requires two distinct bases ≥ 2 and at least three digits in each (the source's distinct integers x, y > 1 and exponents m, n > 2), with no ordering between the bases. Conclusion: N = 31 or N = 8191. Source to Lean: the source's only solutions are 31 = (5^3 − 1)/(5 − 1) = (2^5 − 1)/(2 − 1) and 8191 = (90^3 − 1)/(90 − 1) = (2^13 − 1)/(2 − 1). Conversely, every repunit representation of 31 or 8191 with at least three digits is one of these two pairs, a finite check over bases at most √N, so the value form and the tuple form agree. Lean to source: nothing is added."
       }
     },
     {
@@ -1791,6 +2023,129 @@
       }
     },
     {
+      "path": "OpenConjectures/NumberTheory/ScholzBrauerConjecture/Statement.lean",
+      "imported_sha256": "2bf8088afea051652e83ff540d66e5152b1e6847896fea8df877d9b3b8a1ecbc",
+      "statements": [
+        "OpenConjectures.NumberTheory.ScholzBrauerConjecture.scholz_brauer_addition_chain_bound"
+      ],
+      "upstream_code": [
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "8323e878b83fcd7f4a448256069352a265460d75",
+          "path": "FormalConjectures/Wikipedia/ScholzConjecture.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/8323e878b83fcd7f4a448256069352a265460d75/FormalConjectures/Wikipedia/ScholzConjecture.lean",
+          "sha256": "4155a3e2df71784bbf1326cf243689b3b25130cdac49237ee5b510a57912bb86",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "8323e878b83fcd7f4a448256069352a265460d75",
+          "path": "FormalConjecturesForMathlib/NumberTheory/AdditionChain.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/8323e878b83fcd7f4a448256069352a265460d75/FormalConjecturesForMathlib/NumberTheory/AdditionChain.lean",
+          "sha256": "12d7724f25ec543778e472c13f90490623378ff2d9fd19fe34c7eb77ec2b5e04",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.ScholzBrauerConjecture.scholz_brauer_addition_chain_bound"
+        ],
+        "sources": [
+          {
+            "citation": "Wikipedia, Addition chain, revision 1357354705 (Scholz–Brauer conjecture).",
+            "url": "https://en.wikipedia.org/w/index.php?oldid=1357354705"
+          },
+          {
+            "citation": "Wikipedia, Scholz conjecture.",
+            "url": "https://en.wikipedia.org/wiki/Scholz_conjecture"
+          },
+          {
+            "citation": "MathWorld, Scholz Conjecture.",
+            "url": "https://mathworld.wolfram.com/ScholzConjecture.html"
+          },
+          {
+            "citation": "Source bibliography: Alfred Brauer, On addition chains, Bulletin of the American Mathematical Society 45 (1939), 736–739"
+          },
+          {
+            "citation": "Source bibliography: Neill Clift, The Scholz–Brauer Conjecture"
+          },
+          {
+            "citation": "Source bibliography: Amadou Tall, The Scholz conjecture on addition chain is true for infinitely many integers with ℓ(2n) = ℓ(n), arXiv:2210.13812v1"
+          },
+          {
+            "citation": "Source bibliography: Addition chain; archived Wikipedia revision 1357354705; 2026-06-02T04:34:01Z"
+          },
+          {
+            "citation": "Source bibliography: first1: Peter; last1: Downey; first2: Benton; last2: Leong; first3: Ravi; last3: Sethi; title: Computing sequences with addition chains; journal: SIAM Journal on Computing; volume: 10; issue: 3; year: 1981; pages: 638–646; doi: 10.1137/0210047"
+          },
+          {
+            "citation": "Source bibliography: url: http://math-www.uni-paderborn.de/~aggathen/Publications/ott01.pdf; series: Diplomarbeit; title: Brauer addition-subtraction chains; last: Otto; first: Martin; year: 2001; publisher: University of Paderborn; archive-url: https://web.archive.org/web/20131019165828/http://math-www.uni-paderborn.de/~aggathen/Publications/ott01.pdf; archive-date: 2013-10-19",
+            "url": "https://web.archive.org/web/20131019165828/http://math-www.uni-paderborn.de/~aggathen/Publications/ott01.pdf"
+          },
+          {
+            "citation": "Source bibliography: last: Schönhage; first: Arnold; authorlink: Arnold Schönhage; doi: 10.1016/0304-3975(75)90008-0; issue: 1; journal: Theoretical Computer Science; pages: 1–12; title: A Lower Bound for the Length of Addition Chains; volume: 1; year: 1975"
+          },
+          {
+            "citation": "Source bibliography: last1: Brauer; first1: Alfred; title: On addition chains; doi: 10.1090/S0002-9904-1939-07068-7; mr: 0000245; year: 1939; journal: Bulletin of the American Mathematical Society; issn: 0002-9904; volume: 45; issue: 10; pages: 736–739; doi-access: free"
+          },
+          {
+            "citation": "Source bibliography: first: Neill Michael; last: Clift; year: 2011; title: Calculating optimal addition chains; journal: Computing; volume: 91; issue: 3; pages: 265–284; doi: 10.1007/s00607-010-0118-8; url: https://link.springer.com/content/pdf/10.1007%2Fs00607-010-0118-8.pdf; doi-access: free",
+            "url": "https://link.springer.com/content/pdf/10.1007%2Fs00607-010-0118-8.pdf"
+          },
+          {
+            "citation": "Source bibliography: author: Richard K. Guy; authorlink: Richard K. Guy; title: Unsolved Problems in Number Theory; publisher: Springer-Verlag; year: 2004; isbn: 978-0-387-20860-2; oclc: 54611248; zbl: 1058.11001"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://additionchains.com/ScholzBrauer.html"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://arxiv.org/abs/2210.13812"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://arxiv.org/abs/2210.13812v1"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://doi.org/10.1090/S0002-9904-1939-07068-7"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://eprint.iacr.org/2023/020"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://oeis.org/A003313"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://www.numdam.org/item?id=JTNB_1994__6_1_21_0"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://wwwhomes.uni-bielefeld.de/achim/addition_chain.html"
+          },
+          {
+            "citation": "Source URL cited in the statement or its source context.",
+            "url": "https://en.wikipedia.org/wiki/Addition_chain"
+          },
+          {
+            "citation": "Full original bibliography, credits and source URLs: OpenConjectures/NumberTheory/ScholzBrauerConjecture/SOURCE-CONTEXT.md in this repository."
+          }
+        ],
+        "comparison": "Domain: natural numbers. Helper IsAdditionChain c: c starts at 1, is strictly increasing, and every later entry is y + z with y, z in c (equal summands allowed). Since entries are positive and increasing, y and z necessarily precede x. Helper additionChainLength n: the infimum of r such that some chain ending at n has r + 1 entries, i.e. the source's l(n) counting additions. Binders and hypothesis: ∀ n > 0, where a straight chain makes the set nonempty. Conclusion: l(2^n − 1) ≤ n − 1 + l(n); natural subtraction is exact for n > 0. Source to Lean: every clause of the inequality and the definitions is represented. Lean to source: n = 0 is excluded; the totalized infimum there is 0 and outside the source domain."
+      }
+    },
+    {
       "path": "OpenConjectures/NumberTheory/ShiftedConsecutiveProductDivisibility/Statement.lean",
       "imported_sha256": "b5d64923b64ae657696b5b072c3f374b5937d727be15356ea313f35a1d33c458",
       "statements": [
@@ -1845,6 +2200,331 @@
           }
         ],
         "comparison": "Domain: natural numbers. Binders: ∀ n ≥ 1, ∃ k ≥ 1. Conclusion: ∏_{i<k}(n+i) divides ∏_{i<k}(n+k+i), the source's n(n+1)…(n+k−1) ∣ (n+k)…(n+2k−1). Source to Lean: every clause is represented. Lean to source: k ≥ 1 excludes empty products, which would make the question trivial; nothing else is added. The proposition is the affirmative answer and is not asserted."
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/SumOfThreeCubesIff/Statement.lean",
+      "imported_sha256": "60ed274e68098141939042aecf7b91bd0c6e402ae2c859fbafe2fd242d11abcd",
+      "statements": [
+        "OpenConjectures.NumberTheory.SumOfThreeCubesIff.three_integer_cubes_iff_allowed_residue"
+      ],
+      "upstream_code": [
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/fc100open/Isolated/SumOfThreeCubes.isSumOfThreeCubes_iff_mod_9.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/fc100open/Isolated/SumOfThreeCubes.isSumOfThreeCubes_iff_mod_9.lean",
+          "sha256": "5101c21a1120a746ee5d1f8c463fa002993652c71c9c84b77daa3abbcfff9987",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2025 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/fc100open/Sources/Wikipedia/SumOfThreeCubes.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/fc100open/Sources/Wikipedia/SumOfThreeCubes.lean",
+          "sha256": "4ed567554f0cd6f66355c54e61b3f8e0d05c60c0db8688c7195a5c7d2a8876bc",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2025 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "67338a157bbb8d87e9a349d662f82a868bda6327",
+          "path": "FormalConjectures/Wikipedia/SumOfThreeCubes.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/Wikipedia/SumOfThreeCubes.lean",
+          "sha256": "4ed567554f0cd6f66355c54e61b3f8e0d05c60c0db8688c7195a5c7d2a8876bc",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2025 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.SumOfThreeCubesIff.three_integer_cubes_iff_allowed_residue"
+        ],
+        "sources": [
+          {
+            "citation": "Wikipedia, Sums of three cubes, revision 1386184396.",
+            "url": "https://en.wikipedia.org/w/index.php?oldid=1386184396"
+          },
+          {
+            "citation": "MathOverflow answer 100324, to a question by David Feldman.",
+            "url": "https://mathoverflow.net/a/100324"
+          },
+          {
+            "citation": "Source bibliography: [Ri1930] Richmond, H. W. \"On Rational Solutions of $x^3 + y^3 + z^3 = R$.\" Proceedings of the Edinburgh Mathematical Society 2.2 (1930): 92-100."
+          },
+          {
+            "citation": "Source bibliography: [MSE] Kieren MacMillan, Proving that any rational number can be represented as the sum of the cubes of three rational numbers, https://math.stackexchange.com/q/4480969",
+            "url": "https://math.stackexchange.com/q/4480969"
+          },
+          {
+            "citation": "Source bibliography: Sums of three cubes; archived Wikipedia revision 1386184396; 2026-11-17T04:21:54Z"
+          },
+          {
+            "citation": "Source bibliography: last: Booker; first: Andrew R.; title: 33 and all that; url: https://www.youtube.com/watch?v=so6VBxWwWVI; publisher: Algorithmic Number Theory Symposium; date: July 4, 2020",
+            "url": "https://www.youtube.com/watch?v=so6VBxWwWVI"
+          },
+          {
+            "citation": "Source bibliography: last: Booker; first: Andrew R.; title: Cracking the problem with 33; journal: Research in Number Theory; volume: 5; number: 26; year: 2019; article-number: 26; doi: 10.1007/s40993-019-0162-1; mr: 3983550; doi-access: free; hdl: 1983/b29fce73-2c20-4c07-9daf-afc04bf269b1; hdl-access: free; arxiv: 1903.04284"
+          },
+          {
+            "citation": "Source bibliography: last1: Booker; first1: Andrew R.; last2: Sutherland; first2: Andrew V.; title: On a question of Mordell; journal: Proceedings of the National Academy of Sciences; year: 2021; volume: 118; issue: 11; article-number: e2022377118; doi: 10.1073/pnas.2022377118; pmid: 33692126; arxiv: 2007.01209; doi-access: free; pmc: 7980389; bibcode: 2021PNAS..11822377B"
+          },
+          {
+            "citation": "Source bibliography: last: Bremner; first: Andrew; contribution: On sums of three cubes; mr: 1353923; pages: 87–91; publisher: American Mathematical Society; location: Providence, Rhode Island; series: CMS Conference Proceedings; title: Number theory (Halifax, NS, 1994); volume: 15; year: 1995"
+          },
+          {
+            "citation": "Source bibliography: last1: Balog; first1: Antal; last2: Brüdern; first2: Jörg; doi: 10.1515/crll.1995.466.45; journal: Journal für die Reine und Angewandte Mathematik; mr: 1353314; pages: 45–85; title: Sums of three cubes in three linked three-progressions; volume: 1995; issue: 466; year: 1995; s2cid: 118818354"
+          },
+          {
+            "citation": "Source bibliography: last1: Beck; first1: Michael; last2: Pine; first2: Eric; last3: Tarrant; first3: Wayne; last4: Yarbrough Jensen; first4: Kim; doi: 10.1090/S0025-5718-07-01947-3; issue: 259; journal: Mathematics of Computation; mr: 2299795; pages: 1683–1690; title: New integer representations as the sum of three cubes; volume: 76; year: 2007; doi-access: free; bibcode: 2007MaCom..76.1683B"
+          },
+          {
+            "citation": "Source bibliography: last: Cassels; first: J. W. S.; authorlink: J. W. S. Cassels; doi: 10.2307/2007811; issue: 169; journal: Mathematics of Computation; mr: 771049; pages: 265–266; title: A note on the Diophantine equation x^3+y^3+z^3=3; volume: 44; year: 1985; jstor: 2007811; s2cid: 121727002"
+          },
+          {
+            "citation": "Source bibliography: last1: Conn; first1: W.; last2: Vaserstein; first2: L. N.; author2-link: Leonid Vaseršteĭn; contribution: On sums of three integral cubes; doi: 10.1090/conm/166/01628; mr: 1284068; pages: 285–294; publisher: American Mathematical Society; location: Providence, Rhode Island; series: Contemporary Mathematics; title: The Rademacher legacy to mathematics (University Park, PA, 1992); volume: 166; year: 1994; isbn: 978-0-8218-5173-9"
+          },
+          {
+            "citation": "Source bibliography: last: Davenport; first: H.; author-link: Harold Davenport; doi: 10.1007/BF02547752; journal: Acta Mathematica; mr: 0000026; pages: 123–143; title: On Waring's problem for cubes; volume: 71; year: 1939; doi-access: free"
+          },
+          {
+            "citation": "Source bibliography: last1: Deshouillers; first1: Jean-Marc; author1-link: Jean-Marc Deshouillers; last2: Hennecart; first2: François; last3: Landreau; first3: Bernard; editor1-first: Florian; editor1-last: Hess; editor2-first: Sebastian; editor2-last: Pauli; editor3-first: Michael; editor3-last: Pohst; contribution: On the density of sums of three cubes; doi: 10.1007/11792086_11; mr: 2282921; pages: 141–155; publisher: Springer; location: Berlin; series: Lecture Notes in Computer Science; title: Algorithmic Number Theory: 7th International Symposium, ANTS-VII, Berlin, Germany, July 23-28, 2006, Proceedings; volume: 4076; isbn: 978-3-540-36075-9; year: 2006"
+          },
+          {
+            "citation": "Source bibliography: last1: Davenport; first1: H.; author1-link: Harold Davenport; last2: Landau; first2: E.; author2-link: Edmund Landau; contribution: On the representation of positive integers as sums of three cubes of positive rational numbers; mr: 0262198; pages: 49–53; publisher: Plenum; location: New York; title: Number Theory and Analysis (Papers in Honor of Edmund Landau); year: 1969"
+          },
+          {
+            "citation": "Source bibliography: last: Dickson; first: Leonard Eugene; author-link: Leonard Eugene Dickson; page: 717; publisher: Carnegie Institution of Washington; title: History of the Theory of Numbers, Vol. II: Diophantine Analysis; url: https://archive.org/details/historyoftheoryo02dickuoft/page/716; year: 1920",
+            "url": "https://archive.org/details/historyoftheoryo02dickuoft/page/716"
+          },
+          {
+            "citation": "Source bibliography: last: Elkies; first: Noam D.; authorlink: Noam Elkies; contribution: Rational points near curves and small nonzero; x^3-y^2; via lattice reduction; doi: 10.1007/10722028_2; mr: 1850598; pages: 33–63; publisher: Springer, Berlin; series: Lecture Notes in Computer Science; title: Algorithmic number theory (Leiden, 2000); volume: 1838; year: 2000; arxiv: math/0005139; isbn: 978-3-540-67695-9; s2cid: 40620586"
+          },
+          {
+            "citation": "Source bibliography: last1: Elsenhans; first1: Andreas-Stephan; last2: Jahnel; first2: Jörg; doi: 10.1090/S0025-5718-08-02168-6; issue: 266; journal: Mathematics of Computation; mr: 2476583; pages: 1227–1230; title: New sums of three cubes; volume: 78; year: 2009; doi-access: free; bibcode: 2009MaCom..78.1227E"
+          },
+          {
+            "citation": "Source bibliography: last: Machis; first: Yu. Yu.; doi: 10.1134/S0001434607090088; issue: 3; journal: Mathematical Notes; mr: 2364600; pages: 352–356; title: On Euler's hypothetical proof; volume: 82; year: 2007; s2cid: 121798358"
+          },
+          {
+            "citation": "Source bibliography: last1: Gardiner; first1: V. L.; last2: Lazarus; first2: R. B.; last3: Stein; first3: P. R.; doi: 10.2307/2003763; journal: Mathematics of Computation; mr: 0175843; pages: 408–413; title: Solutions of the diophantine equation x^{3}+y^{3}=z^{3}-d; volume: 18; issue: 87; year: 1964; jstor: 2003763"
+          },
+          {
+            "citation": "Source bibliography: last1: Heath-Brown; first1: D. R.; author1-link: Roger Heath-Brown; last2: Lioen; first2: W. M.; last3: te Riele; first3: H. J. J.; author3-link: Herman te Riele; bibcode: 1993MaCom..61..235H; doi: 10.2307/2152950; issue: 203; journal: Mathematics of Computation; mr: 1202610; pages: 235–244; title: On solving the Diophantine equation x^3+y^3+z^3=k on a vector computer; volume: 61; year: 1993; jstor: 2152950; url: https://ir.cwi.nl/pub/5502",
+            "url": "https://ir.cwi.nl/pub/5502"
+          },
+          {
+            "citation": "Source bibliography: last: Huisman; first: Sander G.; arxiv: 1604.07746; title: Newer sums of three cubes; year: 2016"
+          },
+          {
+            "citation": "Source bibliography: last: Heath-Brown; first: D. R.; authorlink: Roger Heath-Brown; doi: 10.1090/s0025-5718-1992-1146835-5; issue: 200; journal: Mathematics of Computation; mr: 1146835; pages: 613–623; title: The density of zeros of forms for which weak approximation fails; volume: 59; year: 1992; jstor: 2153078; doi-access: free; bibcode: 1992MaCom..59..613H"
+          },
+          {
+            "citation": "Source bibliography: last1: Heath-Brown; first1: D. R.; authorlink1: Roger Heath-Brown; last2: Lioen; first2: W.M.; last3: te Riele; first3: H.J.J; title: On solving the Diophantine equation x^3+y^3+z^3=k on a vector computer; journal: Mathematics of Computation; volume: 61; number: 203; pages: 235–244; year: 1993; url: https://www.ams.org/journals/mcom/1993-61-203/S0025-5718-1993-1202610-5/; doi: 10.2307/2152950; mr: 1202610; jstor: 2152950; bibcode: 1993MaCom..61..235H; url-access: subscription",
+            "url": "https://www.ams.org/journals/mcom/1993-61-203/S0025-5718-1993-1202610-5/"
+          },
+          {
+            "citation": "Source bibliography: last1: Koyama; first1: Kenji; last2: Tsuruoka; first2: Yukio; last3: Sekigawa; first3: Hiroshi; doi: 10.1090/S0025-5718-97-00830-2; issue: 218; journal: Mathematics of Computation; mr: 1401942; pages: 841–851; title: On searching for solutions of the Diophantine equation x^3+y^3+z^3=n; volume: 66; year: 1997; doi-access: free"
+          },
+          {
+            "citation": "Source bibliography: title: 42 is the answer to the question 'what is (-80538738812075974)^3 + 80435758145817515^3 + 12602123297335631^3?'; work: The Aperiodical; first: Robin; last: Houston; date: September 6, 2019; url: https://aperiodical.com/2019/09/42-is-the-answer-to-the-question-what-is-80538738812075974³-80435758145817515³-12602123297335631³/",
+            "url": "https://aperiodical.com/2019/09/42-is-the-answer-to-the-question-what-is-80538738812075974³-80435758145817515³-12602123297335631³/"
+          },
+          {
+            "citation": "Source bibliography: last: Mahler; first: Kurt; authorlink: Kurt Mahler; doi: 10.1112/jlms/s1-11.2.136; issue: 2; journal: Journal of the London Mathematical Society; mr: 1574761; pages: 136–138; title: Note on Hypothesis K of Hardy and Littlewood; volume: 11; year: 1936"
+          },
+          {
+            "citation": "Source bibliography: last: Mordell; first: L.J.; authorlink: Louis J. Mordell; doi: 10.1112/jlms/s1-17.3.139; journal: Journal of the London Mathematical Society; mr: 0007761; pages: 139–144; series: Second Series; title: On sums of three cubes; volume: 17; issue: 3; year: 1942"
+          },
+          {
+            "citation": "Source bibliography: last: Mordell; first: L.J.; authorlink: Louis J. Mordell; doi: 10.1112/jlms/s1-28.4.500; journal: Journal of the London Mathematical Society; mr: 0056619; pages: 500–510; series: Second Series; title: On the integer solutions of the equation x^2+y^2+z^2+2xyz=n; volume: 28; year: 1953"
+          },
+          {
+            "citation": "Source bibliography: last1: Miller; first1: J. C. P.; author1-link: J. C. P. Miller; last2: Woollett; first2: M. F. C.; doi: 10.1112/jlms/s1-30.1.101; journal: Journal of the London Mathematical Society; mr: 0067916; pages: 101–110; series: Second Series; title: Solutions of the Diophantine equation x^3+y^3+z^3=k; volume: 30; year: 1955"
+          },
+          {
+            "citation": "Source bibliography: last: Poonen; first: Bjorn; author-link: Bjorn Poonen; issue: 3; journal: Notices of the American Mathematical Society; mr: 2382821; pages: 344–350; title: Undecidability in number theory; url: https://www.ams.org/notices/200803/tx080300344p.pdf; volume: 55; year: 2008",
+            "url": "https://www.ams.org/notices/200803/tx080300344p.pdf"
+          },
+          {
+            "citation": "Source bibliography: last: Richmond; first: H. W.; authorlink: Herbert William Richmond; doi: 10.1112/plms/s2-21.1.401; journal: Proceedings of the London Mathematical Society; mr: 1575369; pages: 401–409; series: Second Series; title: On analogues of Waring's problem for rational numbers; volume: 21; year: 1923"
+          },
+          {
+            "citation": "Source bibliography: last: Verebrusov; first: A. S.; issue: 4; journal: Matematicheskii Sbornik; language: Russian; pages: 622–624; title: Объ уравненiи x^3 + y^3 + z^3 = 2u^3; trans-title: On the equation x^3+y^3+z^3=2u^3; url: http://mi.mathnet.ru/msb6615; volume: 26; year: 1908; jfm: 39.0259.02"
+          },
+          {
+            "citation": "Source bibliography: last: Wooley; first: Trevor D.; authorlink: Trevor Wooley; doi: 10.1007/BF01231451; issue: 3; journal: Inventiones Mathematicae; mr: 1359599; pages: 421–451; title: Breaking classical convexity in Waring's problem: sums of cubes and quasi-diagonal behaviour; volume: 122; year: 1995; bibcode: 1995InMat.122..421W; hdl: 2027.42/46588; url: https://deepblue.lib.umich.edu/bitstream/2027.42/46588/1/222_2005_Article_BF01231451.pdf; hdl-access: free",
+            "url": "https://deepblue.lib.umich.edu/bitstream/2027.42/46588/1/222_2005_Article_BF01231451.pdf"
+          },
+          {
+            "citation": "Source bibliography: last: Wooley; first: Trevor D.; authorlink: Trevor Wooley; doi: 10.1112/S0025579300015710; issue: 1–2; journal: Mathematika; mr: 1924487; pages: 53–61 (2002); title: Sums of three cubes; volume: 47; year: 2000; hdl: 2027.42/152941; hdl-access: free"
+          },
+          {
+            "citation": "Source bibliography: last: Wooley; first: Trevor D.; authorlink: Trevor Wooley; doi: 10.4064/aa170-1-6; issue: 1; journal: Acta Arithmetica; mr: 3373831; pages: 73–100; title: Sums of three cubes, II; volume: 170; year: 2015; s2cid: 119155786; arxiv: 1502.01944"
+          },
+          {
+            "citation": "Source bibliography: last: Haran; first: Brady; authorlink: Brady Haran; title: The uncracked problem with 33; url: https://www.youtube.com/watch?v=wymmCdLdPvM; publisher: Numberphile; date: November 6, 2015",
+            "url": "https://www.youtube.com/watch?v=wymmCdLdPvM"
+          },
+          {
+            "citation": "Source bibliography: last: Haran; first: Brady; authorlink: Brady Haran; title: 74 is cracked; url: https://www.youtube.com/watch?v=_-M_3oV75Lw; publisher: Numberphile; date: May 31, 2016",
+            "url": "https://www.youtube.com/watch?v=_-M_3oV75Lw"
+          },
+          {
+            "citation": "Source bibliography: last: Haran; first: Brady; authorlink: Brady Haran; title: 42 is the new 33; url: https://www.youtube.com/watch?v=ASoz_NuIvP0; publisher: Numberphile; date: March 12, 2019",
+            "url": "https://www.youtube.com/watch?v=ASoz_NuIvP0"
+          },
+          {
+            "citation": "Source bibliography: last: Haran; first: Brady; authorlink: Brady Haran; title: The mystery of 42 is solved; url: https://www.youtube.com/watch?v=zyG8Vlw5aAw; publisher: Numberphile; date: September 6, 2019",
+            "url": "https://www.youtube.com/watch?v=zyG8Vlw5aAw"
+          },
+          {
+            "citation": "Source bibliography: last: Haran; first: Brady; authorlink: Brady Haran; title: 3 as the sum of 3 cubes; url: https://www.youtube.com/watch?v=GXhzZAem7k0; publisher: Numberphile; date: September 24, 2019",
+            "url": "https://www.youtube.com/watch?v=GXhzZAem7k0"
+          },
+          {
+            "citation": "Source bibliography: title: Sum-of-Three-Cubes Problem Solved for 'Stubborn' Number 33; first: John; last: Pavlus; magazine: Quanta Magazine; date: March 10, 2019; url: https://www.quantamagazine.org/sum-of-three-cubes-problem-solved-for-stubborn-number-33-20190326/",
+            "url": "https://www.quantamagazine.org/sum-of-three-cubes-problem-solved-for-stubborn-number-33-20190326/"
+          },
+          {
+            "citation": "Source bibliography: title: Mathematician cracks centuries-old problem about the number 33; first: Donna; last: Lu; magazine: New Scientist; date: March 14, 2019; url: https://www.newscientist.com/article/2196549-mathematician-cracks-centuries-old-problem-about-the-number-33/",
+            "url": "https://www.newscientist.com/article/2196549-mathematician-cracks-centuries-old-problem-about-the-number-33/"
+          },
+          {
+            "citation": "Source bibliography: title: The uncracked problem with 33: Mathematician solves 64-year-old 'Diophantine puzzle'; first: Aristos; last: Georgiou; magazine: Newsweek; date: April 3, 2019; url: https://www.newsweek.com/uncracked-problem-mathematician-diophantine-puzzle-1384422",
+            "url": "https://www.newsweek.com/uncracked-problem-mathematician-diophantine-puzzle-1384422"
+          },
+          {
+            "citation": "Source bibliography: title: Sum of three cubes for 42 finally solved – using real life planetary computer; publisher: University of Bristol; date: September 6, 2019; url: https://www.bristol.ac.uk/news/2019/september/sum-of-three-cubes-.html",
+            "url": "https://www.bristol.ac.uk/news/2019/september/sum-of-three-cubes-.html"
+          },
+          {
+            "citation": "Source bibliography: title: The answer to life, the universe, and everything: Mathematics researcher Drew Sutherland helps solve decades-old sum-of-three-cubes puzzle, with help from \"The Hitchhiker's Guide to the Galaxy.\"; first: Sandi; last: Miller; date: September 10, 2019; magazine: MIT News; publisher: Massachusetts Institute of Technology; url: https://news.mit.edu/2019/answer-life-universe-and-everything-sum-three-cubes-mathematics-0910",
+            "url": "https://news.mit.edu/2019/answer-life-universe-and-everything-sum-three-cubes-mathematics-0910"
+          },
+          {
+            "citation": "Source bibliography: title: Mathematicians crack elusive puzzle involving the number 42; first: Donna; last: Lu; magazine: New Scientist; date: September 6, 2019; url: https://www.newscientist.com/article/2215680-mathematicians-crack-elusive-puzzle-involving-the-number-42/",
+            "url": "https://www.newscientist.com/article/2215680-mathematicians-crack-elusive-puzzle-involving-the-number-42/"
+          },
+          {
+            "citation": "Source bibliography: title: For Math Fans: A Hitchhiker's Guide to the Number 42; first: Jean-Paul; last: Delahaye; magazine: Scientific American; date: September 20, 2020; url: https://www.scientificamerican.com/article/for-math-fans-a-hitchhikers-guide-to-the-number-42/",
+            "url": "https://www.scientificamerican.com/article/for-math-fans-a-hitchhikers-guide-to-the-number-42/"
+          },
+          {
+            "citation": "Source bibliography: title: After 65 Years, Supercomputers Finally Solve This Unsolvable Math Problem; first: David; last: Grossman; magazine: Popular Mechanics; date: September 6, 2019; url: https://www.popularmechanics.com/science/math/a28943849/unsolvable-math-problem/",
+            "url": "https://www.popularmechanics.com/science/math/a28943849/unsolvable-math-problem/"
+          },
+          {
+            "citation": "Source bibliography: title: Finally! A solution to 42 – the Answer to the Ultimate Question of Life, The Universe, and Everything; first: Katyanna; last: Quach; newspaper: The Register; date: September 7, 2019; url: https://www.theregister.com/2019/09/07/three_cubes_problem/",
+            "url": "https://www.theregister.com/2019/09/07/three_cubes_problem/"
+          },
+          {
+            "citation": "Source bibliography: title: Matheproblem um die Zahl 42 geknackt; newspaper: Die Zeit; date: September 16, 2019; url: https://www.zeit.de/news/2019-09/16/matheproblem-um-die-zahl-42-geknackt",
+            "url": "https://www.zeit.de/news/2019-09/16/matheproblem-um-die-zahl-42-geknackt"
+          },
+          {
+            "citation": "Source bibliography: title: Das Matheproblem um die Zahl 42 ist geknackt; newspaper: Der Tagesspiegel; date: September 16, 2019; url: https://www.tagesspiegel.de/wissen/die-antwort-auf-alles-das-matheproblem-um-die-zahl-42-ist-geknackt/25021142.html",
+            "url": "https://www.tagesspiegel.de/wissen/die-antwort-auf-alles-das-matheproblem-um-die-zahl-42-ist-geknackt/25021142.html"
+          },
+          {
+            "citation": "Source bibliography: title: Matheproblem um die 42 geknackt; newspaper: Der Spiegel; date: September 16, 2019; url: https://www.spiegel.de/wissenschaft/mensch/zahlentheorie-matheproblem-um-die-zahl-42-geknackt-a-1286989.html",
+            "url": "https://www.spiegel.de/wissenschaft/mensch/zahlentheorie-matheproblem-um-die-zahl-42-geknackt-a-1286989.html"
+          },
+          {
+            "citation": "Source bibliography: title: Matemaatikkojen vaikea laskelma tuotti vihdoin kaivatun luvun 42; first: Antti; last: Kivimäki; newspaper: Helsingin Sanomat; date: September 18, 2019; url: https://www.hs.fi/tiede/art-2000006242092.html",
+            "url": "https://www.hs.fi/tiede/art-2000006242092.html"
+          },
+          {
+            "citation": "Source bibliography: title: Why the number 42 is the answer to life, the universe and everything; newspaper: New Zealand Herald; date: September 9, 2019; url: https://www.hs.fi/tiede/art-2000006247445.html",
+            "url": "https://www.hs.fi/tiede/art-2000006247445.html"
+          },
+          {
+            "citation": "Source bibliography: title: Explained: How a 65-year-old maths problem was solved; first: Kabir; last: Firaque; newspaper: Indian Express; date: September 20, 2019; url: https://indianexpress.com/article/explained/how-a-65-year-old-maths-problem-was-solved-6011373/",
+            "url": "https://indianexpress.com/article/explained/how-a-65-year-old-maths-problem-was-solved-6011373/"
+          },
+          {
+            "citation": "Source bibliography: title: Enigma de la suma de 3 cubos: matemáticos encuentran la solución final después de 65 años; first: Fernanda; last: Paul; newspaper: BBC News Mundo; date: September 12, 2019; url: https://www.bbc.com/mundo/noticias-49675503",
+            "url": "https://www.bbc.com/mundo/noticias-49675503"
+          },
+          {
+            "citation": "Source bibliography: title: Matemáticos resuelven el enigma del número 42 planteado hace 65 años; newspaper: Las Provincias; date: September 18, 2019; url: https://www.lasprovincias.es/sociedad/ciencia/matematicos-resuelven-enigma-20190916222124-nt.html",
+            "url": "https://www.lasprovincias.es/sociedad/ciencia/matematicos-resuelven-enigma-20190916222124-nt.html"
+          },
+          {
+            "citation": "Source bibliography: title: A fost rezolvată problema care le-a dat bătăi de cap matematicienilor timp de 6 decenii. A fost nevoie de 1 milion de ore de procesare; newspaper: Digi24; date: September 16, 2019; url: https://www.digi24.ro/stiri/sci-tech/descoperiri/a-fost-rezolvata-problema-care-le-a-dat-batai-de-cap-matematicienilor-timp-de-6-decenii-a-fost-nevoie-de-1-milion-de-ore-de-procesare-1187754",
+            "url": "https://www.digi24.ro/stiri/sci-tech/descoperiri/a-fost-rezolvata-problema-care-le-a-dat-batai-de-cap-matematicienilor-timp-de-6-decenii-a-fost-nevoie-de-1-milion-de-ore-de-procesare-1187754"
+          },
+          {
+            "citation": "Source bibliography: title: Supermaskin har løst over 60 år gammel tallgåte; first: Lars; last: Wærstad; newspaper: Nettavisen; date: October 10, 2019; url: https://www.nettavisen.no/livsstil/supermaskin-har-lost-over-60-ar-gammel-tallgate/3423843017.html",
+            "url": "https://www.nettavisen.no/livsstil/supermaskin-har-lost-over-60-ar-gammel-tallgate/3423843017.html"
+          },
+          {
+            "citation": "Source bibliography: title: Endlich: Das Rätsel um die Zahl 42 ist gelöst; first: Klaus; last: Taschwer; newspaper: Der Standard; date: September 15, 2019; url: https://www.derstandard.de/story/2000108538325/endlich-das-raetsel-um-die-zahl-42-ist-geloest",
+            "url": "https://www.derstandard.de/story/2000108538325/endlich-das-raetsel-um-die-zahl-42-ist-geloest"
+          },
+          {
+            "citation": "Source bibliography: title: The 10 Biggest Math Breakthroughs of 2019; first: Dave; last: Linkletter; magazine: Popular Mechanics; date: December 27, 2019; url: https://www.popularmechanics.com/science/math/g30346822/biggest-math-breakthroughs-2019/",
+            "url": "https://www.popularmechanics.com/science/math/g30346822/biggest-math-breakthroughs-2019/"
+          },
+          {
+            "citation": "Source bibliography: title: Why the Sum of Three Cubes Is a Hard Math Problem; first: Patrick; last: Honner; magazine: Quanta Magazine; date: November 5, 2019; url: https://www.quantamagazine.org/why-the-sum-of-three-cubes-is-a-hard-math-problem-20191105/",
+            "url": "https://www.quantamagazine.org/why-the-sum-of-three-cubes-is-a-hard-math-problem-20191105/"
+          },
+          {
+            "citation": "Source bibliography: title: Mathematicians find a completely new way to write the number 3; first: Donna; last: Lu; magazine: New Scientist; date: September 18, 2019; url: https://www.newscientist.com/article/2216941-mathematicians-find-a-completely-new-way-to-write-the-number-3/",
+            "url": "https://www.newscientist.com/article/2216941-mathematicians-find-a-completely-new-way-to-write-the-number-3/"
+          },
+          {
+            "citation": "Source bibliography: title: Mathematicians No Longer Stumped by the Number 3; first: Ryan F.; last: Mandelbaum; magazine: Gizmodo; date: September 18, 2019; url: https://gizmodo.com/mathematicians-no-longer-stumped-by-the-number-3-1838221738",
+            "url": "https://gizmodo.com/mathematicians-no-longer-stumped-by-the-number-3-1838221738"
+          },
+          {
+            "citation": "Source bibliography: title: 42:n ongelman ratkaisijat löysivät ratkaisun myös 3:lle; magazine: Tiede; date: September 23, 2019; url: https://www.tiede.fi/artikkeli/uutiset/42n-ongelman-ratkaisijat-loysivat-ratkaisun-myos-3lle",
+            "url": "https://www.tiede.fi/artikkeli/uutiset/42n-ongelman-ratkaisijat-loysivat-ratkaisun-myos-3lle"
+          },
+          {
+            "citation": "Source bibliography: title: Numeron 42 ratkaisseet matemaatikot yllättivät: Löysivät myös luvulle 3 kauan odotetun ratkaisun; first: Antti; last: Kivimäki; newspaper: Helsingin Sanomat; date: September 22, 2019; url: https://www.hs.fi/tiede/art-2000006247445.html",
+            "url": "https://www.hs.fi/tiede/art-2000006247445.html"
+          },
+          {
+            "citation": "Source bibliography: title: Matemáticos encuentran una nueva forma de llegar al número 3; first: Alfonso; last: Jesus Poblacion; newspaper: El Diario Vasco; date: October 3, 2019; url: https://www.diariovasco.com/sociedad/ciencia/matematicos-encuentran-nueva-20191003130121-nt.html",
+            "url": "https://www.diariovasco.com/sociedad/ciencia/matematicos-encuentran-nueva-20191003130121-nt.html"
+          },
+          {
+            "citation": "Source bibliography: title: Waste not, there's a third way to make cubes; first: Dilip; last: D'Souza; newspaper: LiveMint; date: November 28, 2019; url: https://www.livemint.com/science/news/waste-not-there-s-a-third-way-to-make-cubes-11574958211678.html",
+            "url": "https://www.livemint.com/science/news/waste-not-there-s-a-third-way-to-make-cubes-11574958211678.html"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography (http): http://cr.yp.to/threecubes.html"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography (http): http://www.asahi-net.or.jp/~KC2H-MSM/mathland/math04/matb0100.htm"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://en.wikipedia.org/wiki/Sums_of_three_cubes"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://mathoverflow.net/users/10909/david-feldman"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://www.mathpages.com/home/kmath071.htm"
+          },
+          {
+            "citation": "Full original bibliography, credits and source URLs: OpenConjectures/NumberTheory/SumOfThreeCubesIff/SOURCE-CONTEXT.md in this repository."
+          }
+        ],
+        "comparison": "Domain: n, x, y and z are integers, so cubes may be positive, zero or negative. Helper: IsSumOfThreeCubes n is ∃ x y z, n = x^3 + y^3 + z^3. Conclusion: for every integer n, n is a sum of three cubes iff n is not 4 or 5 mod 9 (Int.ModEq 9). Source to Lean: the forward direction is the elementary necessary condition (cubes are 0 or ±1 mod 9); the reverse direction is the open question 'is every n not 4 or 5 mod 9 a sum of three cubes?'. Lean to source: nothing is added. No proof of the equivalence is supplied."
       }
     },
     {
@@ -2021,6 +2701,259 @@
           }
         ],
         "comparison": "Domain: h and k are natural numbers; sums are integers. Helper arithmeticParitySum h k = Σ_{1≤j<k} (−1)^(j + 1 + ⌊hj/k⌋), equation 1.1, with the floor taken of a nonnegative rational, so it is exact. Helper totalArithmeticParitySum k = Σ_{1≤h<k} S(h,k), equation 1.2. Binders and hypotheses: ∀ k with k prime, k odd and k > 5. Conclusion: k < S(k) in ℤ. Source to Lean: Conjecture 4.1 of this version, S(k) > k for every odd prime k > 5, is represented; the oddness hypothesis is redundant but harmless. Lean to source: empty sums at k = 0, 1 lie outside the target domain. The defining formulas govern, not numerical table entries."
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/ThirdCuboidConjecture/Statement.lean",
+      "imported_sha256": "243609bbe0a121b4415a4abffbad7b114b78cd6e64239dbc345d707c4e3f6bbe",
+      "statements": [
+        "OpenConjectures.NumberTheory.ThirdCuboidConjecture.second_cuboid_polynomial_irreducible",
+        "OpenConjectures.NumberTheory.ThirdCuboidConjecture.third_cuboid_polynomial_irreducible"
+      ],
+      "upstream_code": [
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/fc100open/Isolated/EulerBrick.cuboidThree.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/fc100open/Isolated/EulerBrick.cuboidThree.lean",
+          "sha256": "00c9ce47dda3ed3914ccb47b8480f9d1f78c98ff8b591acacbd1ef0ccbc246ed",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2025 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/fc100open/Sources/Wikipedia/EulerBrick.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/fc100open/Sources/Wikipedia/EulerBrick.lean",
+          "sha256": "1cabe26d55fe93bc808f2c5fcbb12cbd78e3e497a3e33ef510df29edb9a2e67b",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2025 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "67338a157bbb8d87e9a349d662f82a868bda6327",
+          "path": "FormalConjectures/Wikipedia/EulerBrick.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/Wikipedia/EulerBrick.lean",
+          "sha256": "1cabe26d55fe93bc808f2c5fcbb12cbd78e3e497a3e33ef510df29edb9a2e67b",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2025 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.ThirdCuboidConjecture.second_cuboid_polynomial_irreducible",
+          "OpenConjectures.NumberTheory.ThirdCuboidConjecture.third_cuboid_polynomial_irreducible"
+        ],
+        "sources": [
+          {
+            "citation": "Ruslan Sharipov, Perfect cuboids and irreducible polynomials, arXiv:1108.5348v1, Conjectures 5.2 and 5.3, formulas 5.13 and 5.1.",
+            "url": "https://arxiv.org/abs/1108.5348v1"
+          },
+          {
+            "citation": "Source bibliography: [Sh12] Shapirov, Ruslan. Perfect cuboids and irreducible polynomials. https://arxiv.org/abs/1108.5348",
+            "url": "https://arxiv.org/abs/1108.5348"
+          },
+          {
+            "citation": "Source bibliography: 1. Halcke P., Deliciae mathematicae oder mathematisches Sinnen-Confect, N. Sauer, Hamburg, Germany, 1719."
+          },
+          {
+            "citation": "Source bibliography: 2. Saunderson N., Elements of algebra, Vol. 2, Cambridge Univ. Press, Cambridge, 1740."
+          },
+          {
+            "citation": "Source bibliography: 3. Euler L., Vollständige Anleitung zur Algebra, Kayserliche Akademie der Wissenschaften, St. Petersburg, 1771."
+          },
+          {
+            "citation": "Source bibliography: 4. Dickson L. E, History of the theory of numbers, Vol. 2: Diophantine analysis, Dover, New York, 2005."
+          },
+          {
+            "citation": "Source bibliography: 5. Kraitchik M., On certain rational cuboids, Scripta Math. 11 (1945), 317–326."
+          },
+          {
+            "citation": "Source bibliography: 6. Kraitchik M., Théorie des Nombres, Tome 3, Analyse Diophantine et application aux cuboides rationelles, Gauthier-Villars, Paris, 1947."
+          },
+          {
+            "citation": "Source bibliography: 7. Kraitchik M., Sur les cuboides rationelles, Proc. Int. Congr. Math. 2 (1954), Amsterdam, 33–34."
+          },
+          {
+            "citation": "Source bibliography: 8. Bromhead T. B., On square sums of squares, Math. Gazette 44 (1960), no. 349, 219–220."
+          },
+          {
+            "citation": "Source bibliography: 9. Lal M., Blundon W. J., Solutions of the Diophantine equations x^2 + y^2 = l^2, y^2 + z^2 = m^2, z^2 + x^2 = n^2, Math. Comp. 20 (1966), 144–147."
+          },
+          {
+            "citation": "Source bibliography: 10. Spohn W. G., On the integral cuboid, Amer. Math. Monthly 79 (1972), no. 1, 57-59."
+          },
+          {
+            "citation": "Source bibliography: 11. Spohn W. G., On the derived cuboid, Canad. Math. Bull. 17 (1974), no. 4, 575-577."
+          },
+          {
+            "citation": "Source bibliography: 12. Chein E. Z., On the derived cuboid of an Eulerian triple, Canad. Math. Bull. 20 (1977), no. 4, 509–510."
+          },
+          {
+            "citation": "Source bibliography: 13. Leech J., The rational cuboid revisited, Amer. Math. Monthly 84 (1977), no. 7, 518–533; see also Erratum, Amer. Math. Monthly 85 (1978), 472."
+          },
+          {
+            "citation": "Source bibliography: 14. Leech J., Five tables relating to rational cuboids, Math. Comp. 32 (1978), 657–659."
+          },
+          {
+            "citation": "Source bibliography: 15. Spohn W. G., Table of integral cuboids and their generators, Math. Comp. 33 (1979), 428–429."
+          },
+          {
+            "citation": "Source bibliography: 16. Lagrange J., Sur le dérivé du cuboide Eulérien, Canad. Math. Bull. 22 (1979), no. 2, 239–241."
+          },
+          {
+            "citation": "Source bibliography: 17. Leech J., A remark on rational cuboids, Canad. Math. Bull. 24 (1981), no. 3, 377–378."
+          },
+          {
+            "citation": "Source bibliography: 18. Korec I., Nonexistence of small perfect rational cuboid, Acta Math. Univ. Comen. 42/43 (1983), 73–86."
+          },
+          {
+            "citation": "Source bibliography: 19. Korec I., Nonexistence of small perfect rational cuboid II, Acta Math. Univ. Comen. 44/45 (1984), 39–48."
+          },
+          {
+            "citation": "Source bibliography: 20. Wells D. G., The Penguin dictionary of curious and interesting numbers, Penguin publishers, London, 1986."
+          },
+          {
+            "citation": "Source bibliography: 21. Bremner A., Guy R. K., A dozen difficult Diophantine dilemmas, Amer. Math. Monthly 95 (1988), no. 1, 31–36."
+          },
+          {
+            "citation": "Source bibliography: 22. Bremner A., The rational cuboid and a quartic surface, Rocky Mountain J. Math. 18 (1988), no. 1, 105–121."
+          },
+          {
+            "citation": "Source bibliography: 23. Colman W. J. A., On certain semiperfect cuboids, Fibonacci Quart. 26 (1988), no. 1, 54–57; see also Some observations on the classical cuboid and its parametric solutions, Fibonacci Quart. 26 (1988), no. 4, 338–343."
+          },
+          {
+            "citation": "Source bibliography: 24. Korec I., Lower bounds for perfect rational cuboids,, Math. Slovaca 42 (1992), no. 5, 565–582."
+          },
+          {
+            "citation": "Source bibliography: 25. Guy R. K., Is there a perfect cuboid? Four squares whose sums in pairs are square. Four squares whose differences are square, Unsolved Problems in Number Theory, 2nd ed., Springer-Verlag, New York, 1994, pp. 173–181."
+          },
+          {
+            "citation": "Source bibliography: 26. Rathbun R. L., Granlund T., The integer cuboid table with body, edge, and face type of solutions, Math. Comp. 62 (1994), 441–442."
+          },
+          {
+            "citation": "Source bibliography: 27. Van Luijk R., On perfect cuboids, Doctoraalscriptie, Mathematisch Instituut, Universiteit Utrecht, Utrecht, 2000."
+          },
+          {
+            "citation": "Source bibliography: 28. Rathbun R. L., Granlund T., The classical rational cuboid table of Maurice Kraitchik, Math. Comp. 62 (1994), 442–443."
+          },
+          {
+            "citation": "Source bibliography: 29. Peterson B. E., Jordan J. H., Integer hexahedra equivalent to perfect boxes, Amer. Math. Monthly 102 (1995), no. 1, 41–45."
+          },
+          {
+            "citation": "Source bibliography: 30. Rathbun R. L., The rational cuboid table of Maurice Kraitchik, e-print math.HO/0111229 in Electronic Archive http://arXiv.org."
+          },
+          {
+            "citation": "Source bibliography: 31. Hartshorne R., Van Luijk R., Non-Euclidean Pythagorean triples, a problem of Euler, and rational points on K3 surfaces, e-print math.NT/0606700 in Electronic Archive http://arXiv.org."
+          },
+          {
+            "citation": "Source bibliography: 32. Waldschmidt M., Open diophantine problems, e-print math.NT/0312440 in Electronic Archive http://arXiv.org."
+          },
+          {
+            "citation": "Source bibliography: 33. Ionascu E. J., Luca F., Stanica P., Heron triangles with two fixed sides, e-print math.NT/0608185 in Electronic Archive http://arXiv.org."
+          },
+          {
+            "citation": "Source bibliography: 34. Sloan N. J. A, Sequences A031173, A031174, and A031175, On-line encyclopedia of integer sequences, OEIS Foundation Inc., Portland, USA."
+          },
+          {
+            "citation": "Source bibliography: 35. Sharipov R. A., A note on a perfect Euler cuboid, e-print arXiv:1104.1716 in Electronic Archive http://arXiv.org."
+          },
+          {
+            "citation": "Source bibliography: Euler brick; archived Wikipedia revision 1363084020; 2026-07-07T23:10:05Z"
+          },
+          {
+            "citation": "Source bibliography: urlname: EulerBrick; title: Euler Brick"
+          },
+          {
+            "citation": "Source bibliography: series: Math table; title: Treasure Hunting Perfect Euler bricks; date: February 24, 2009; first: Oliver; last: Knill; url: http://www.math.harvard.edu/~knill/various/eulercuboid/lecture.pdf; publisher: Harvard University"
+          },
+          {
+            "citation": "Source bibliography: last1: Ivanov; first1: A. A.; last2: Skopin; first2: A. V.; title: On sets with integer n-distances; journal: Journal of Mathematical Sciences; volume: 251; issue: 4; pages: 548–556; date: March 2020; doi: 10.1007/s10958-020-05159-4; url: https://link.springer.com/article/10.1007/s10958-020-05159-4; url-access: subscription",
+            "url": "https://link.springer.com/article/10.1007/s10958-020-05159-4"
+          },
+          {
+            "citation": "Source bibliography: first: Robert D.; last: Matson; title: Results of a Computer Search for a Perfect Cuboid; url: http://unsolvedproblems.org/S58.pdf; date: January 18, 2015; work: unsolvedproblems.org; accessdate: February 24, 2020"
+          },
+          {
+            "citation": "Source bibliography: first: Alexander; last: Belogourov; title: Distributed search for a perfect cuboid; url: https://www.academia.edu/39920706/Distributed_search_for_a_perfect_cuboid; year: 2019",
+            "url": "https://www.academia.edu/39920706/Distributed_search_for_a_perfect_cuboid"
+          },
+          {
+            "citation": "Source bibliography: author: Sharipov R.A.; title: Perfect cuboids and irreducible polynomials; journal: Ufa Math Journal; year: 2012; volume: 4; issue: 1; pages: 153–160; arxiv: 1108.5348; bibcode: 2011arXiv1108.5348S"
+          },
+          {
+            "citation": "Source bibliography: author: Sharipov R.A.; title: Asymptotic approach to the perfect cuboid problem; journal: Ufa Math Journal; year: 2015; volume: 7; issue: 3; pages: 100–113; doi: 10.13108/2015-7-3-95; doi-access: free"
+          },
+          {
+            "citation": "Source bibliography: date: May 1985; department: Solutions; issue: 5; journal: Crux Mathematicorum; pages: 162–166; title: Problem 930; url: https://cms.math.ca/crux/backfile/Crux_v11n05_May.pdf; volume: 11",
+            "url": "https://cms.math.ca/crux/backfile/Crux_v11n05_May.pdf"
+          },
+          {
+            "citation": "Source bibliography: eprint: 1705.05929v4; class: math.NT; first: Randall L.; last: Rathbun; title: The Integer Cuboid Table; date: 14 Jul 2020"
+          },
+          {
+            "citation": "Source bibliography: first1: Jorge F.; last1: Sawyer; first2: Clifford A.; last2: Reiter; year: 2011; title: Perfect parallelepipeds exist; journal: Mathematics of Computation; volume: 80; issue: 274; pages: 1037–1040; arxiv: 0907.0220; doi: 10.1090/s0025-5718-2010-02400-7; s2cid: 206288198"
+          },
+          {
+            "citation": "Source bibliography: first1: Aubrey D.N.J.; last1: de Grey; year: 2022; title: Perfect plinths: a path to resolving the perfect cuboid question?; journal: Geombinatorics; volume: 31; pages: 156–161"
+          },
+          {
+            "citation": "Source bibliography: first1: Aubrey D.N.J.; last1: de Grey; first2: Philip; last2: Gibbs; first3: Louie; last3: Helm; year: 2024; title: Novel required properties of, and efficient algorithms to seek, perfect cuboids; journal: Geombinatorics; volume: 33; pages: 107–131"
+          },
+          {
+            "citation": "Source bibliography: first1: William; last1: Paulsen; first2: Graham; last2: West; year: 2022; title: On perfect cuboids and CN-elliptic curves; journal: Houston Journal of Mathematics; volume: 48; pages: 227–240"
+          },
+          {
+            "citation": "Source bibliography: first: John; last: Leech; authorlink: John Leech (mathematician); title: The Rational Cuboid Revisited; journal: American Mathematical Monthly; volume: 84; issue: 7; pages: 518–533; year: 1977; doi: 10.2307/2320014; jstor: 2320014"
+          },
+          {
+            "citation": "Source bibliography: first: Sherrill; last: Shaffer; title: Necessary Divisors of Perfect Integer Cuboids; journal: Abstracts of the American Mathematical Society; volume: 8; issue: 6; page: 440; year: 1987"
+          },
+          {
+            "citation": "Source bibliography: last: Guy; first: Richard K.; authorlink: Richard K. Guy; title: Unsolved Problems in Number Theory; publisher: Springer-Verlag; year: 2004; isbn: 0-387-20860-7; pages: 275–283"
+          },
+          {
+            "citation": "Source bibliography: first: M.; last: Kraitchik; title: On certain rational cuboids; journal: Scripta Mathematica; volume: 11; year: 1945; pages: 317–326"
+          },
+          {
+            "citation": "Source bibliography: first: Tim; last: Roberts; title: Some constraints on the existence of a perfect cuboid; journal: Australian Mathematical Society Gazette; volume: 37; pages: 29–31; year: 2010; issn: 1326-2297"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://arxiv.org/abs/2510.11768"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://books.google.com/books?id=S8SBBRNbj6cC&dq=smallest+Euler+brick%2C+discovered+by+Paul+Halcke&pg=PT219"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://en.wikipedia.org/w/index.php?oldid=1363084020"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://en.wikipedia.org/wiki/Euler_brick"
+          },
+          {
+            "citation": "Code reference listed in the source bibliography (not the pinned upstream code).",
+            "url": "https://github.com/google-deepmind/formal-conjectures/blob/34c93bbad127a9a5354b9d53478d338eb65edb88/FormalConjectures/Wikipedia/EulerBrick.lean#L1804"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://math.stackexchange.com/questions/2264401/euler-bricks-and-the-4th-dimension"
+          },
+          {
+            "citation": "Full original bibliography, credits and source URLs: OpenConjectures/NumberTheory/ThirdCuboidConjecture/SOURCE-CONTEXT.md in this repository."
+          }
+        ],
+        "comparison": "Two closed propositions over ℤ[X]. second_cuboid_polynomial_irreducible: for natural a, b, coprime, positive and distinct (the source's p ≠ q, cast to ℤ), secondCuboidPolynomial a b is irreducible. Its coefficients are formula 5.13 with (p, q) = (a, b) term by term: degrees 10, 8, 6, 4, 2 and the constant −q^10 p^10. third_cuboid_polynomial_irreducible: for integers a, b, c > 0 with joint gcd 1 and none of the exclusions a = b, b = c, c = a, bc = a², ac = b², thirdCuboidPolynomial a b c is irreducible. Its coefficients are formula 5.1 with c the source's u; the source's case a = b = u is covered by a = b. Source to Lean: both conjectures, their domains, coprimality and exclusion lists are represented exactly. Lean to source: nothing is added. The first cuboid conjecture is established and excluded."
       }
     }
   ]
