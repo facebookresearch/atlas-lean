@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Recurrences/KJacobsthalBinet.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d7c473cd14cd664df383677ece9d0d15df970771d41da452d4a0e73574dc59a7", "rationale": "Move the Binet-type identities from WantedExt/NumberTheory/Recurrences/KJacobsthalIntegralWanted.lean after proving them, preserving the declaration name, statement and docstring. The moved docstring retains the pending documentation backport from the wanted file. Also: Move and prove the addition formulas here, preserving their name and statement, by specializing Lucas addition and combining the Binet identities. Also: The final proof specializes both general Lucas addition formulas over the integers using the public parameter coefficients; this replaces the initial Binet-based argument for the companion formula. Note the repeated summand in Uygun’s equation (2.5) and cite the corrected formula in Nilsrakoo and Nilsrakoo, Lemma 2(i). Also: Import the Lucas addition lemma through a shorter re-exporting module."}
+  ]
+}
