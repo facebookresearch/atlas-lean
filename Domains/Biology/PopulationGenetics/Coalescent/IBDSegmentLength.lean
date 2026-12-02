@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Domains.Biology.PopulationGenetics.Coalescent.Kingman
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.MeasureTheory.Group.Convolution
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
@@ -17,6 +18,7 @@ public import Mathlib.Probability.HasCondDistrib
 public import Mathlib.Probability.Kernel.Composition.MeasureComp
 public import Mathlib.Probability.Kernel.Composition.Prod
 public import Mathlib.Probability.Kernel.WithDensity
+import Domains.Biology.PopulationGenetics.Coalescent.RecentEffectiveSizeIBD
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import MathlibExt.Probability.Distributions.Gamma
 import MathlibExt.Probability.Distributions.GammaLIntegral
@@ -30,11 +32,18 @@ and Methods), this file derives the law of the genetic length (in cM) of the seg
 genomes share identical by descent around a site, the law of the length of a shared segment, and
 the closed-form estimate of `N_e` from the fraction of the genome shared through long segments.
 
+Time is in generations, not in coalescent units, and genetic lengths are in centimorgans (cM).
+`N_e` counts haploid genomes, `2N` for a diploid population of `N` individuals: it is the time
+scale of the coalescent, the `2N = M` of `Kingman.lean`. For the Kingman coalescent of a pair run
+in generations, the time to the most recent common ancestor is `N_e * T₂` for the holding time
+`T₂ ~ Exp(1)`, which is exponential with mean `N_e` (`RecentEffectiveSizeIBD.hasLaw_mul_T_two`);
+`hasLaw_spanningLengthLaw_of_kingmanTimes` applies the results below to it.
+
 The model at a site, on a probability space `(Ω, P)`: the time `t` to the most recent common
 ancestor has the exponential law `expMeasure N_e⁻¹`, of density `N_e⁻¹ * exp (-t / N_e)` on
 `t ≥ 0`, and given `t` the length `L` of the shared segment spanning the site has the Erlang-2 law
-of rate `t / 50` per cM (`segmentLengthKernel`). In Lean: `HasLaw t (expMeasure N_e⁻¹) P` and
-`HasCondDistrib L t segmentLengthKernel P`.
+of rate `t / 50` per cM (`spanningLengthKernel`). In Lean: `HasLaw t (expMeasure N_e⁻¹) P` and
+`HasCondDistrib L t spanningLengthKernel P`.
 
 * **Two exponential distances.** If, given `t`, the distances `D₁` and `D₂` from the site to the
   first recombination on either side are independent and exponential of rate `t / 50` per cM
@@ -59,8 +68,9 @@ of rate `t / 50` per cM (`segmentLengthKernel`). In Lean: `HasLaw t (expMeasure 
 * **Length of a segment.** A site falls in a segment with probability proportional to the
   segment's length, so the segment length law `segmentLengthLaw N_e` is defined as the spanning
   law size-biased by `l⁻¹`, normalized by `∫ x⁻¹ d(spanningLengthLaw N_e)(x) = N_e / 50`
-  (`integral_inv_spanningLengthLaw`). It is the only probability law of positive lengths whose
-  length-biased version is the spanning law (`withDensity_segmentLengthLaw`,
+  (`integral_inv_spanningLengthLaw`). Conversely, its length-biased version, of density
+  `l / ∫ x d(segmentLengthLaw N_e)(x)` with respect to it, is the spanning law, and no other
+  probability law `ν` with `ν (-∞, 0] = 0` has this property (`withDensity_segmentLengthLaw`,
   `eq_segmentLengthLaw_of_withDensity_eq`). It has the density
   `2 * 50 ^ 2 * N_e / (50 + l * N_e) ^ 3` on `l ≥ 0`, and `0` on `l < 0`
   (`segmentLengthLaw_eq_withDensity`), and mean `50 / N_e` (`integral_id_segmentLengthLaw`). For
@@ -112,11 +122,12 @@ def recombinationDistanceKernel : Kernel ℝ ℝ :=
     ((Kernel.const ℝ volume).withDensity fun t x => exponentialPDF (t / 50) x)
     (Kernel.const ℝ (Measure.dirac 0))
 
-/-- **Erlang-2 kernel of IBD segment lengths.** Given the time `t` (in generations) to the most
-recent common ancestor of two haplotypes at a site, the law of the genetic length (in cM) of the
-shared segment spanning the site: for `t > 0` the Erlang-2 law `gammaMeasure 2 (t / 50)`, of shape
-`2` and rate `t / 50` per cM. For `t ≤ 0` the kernel is the Dirac mass at `0`, a convention. -/
-def segmentLengthKernel : Kernel ℝ ℝ :=
+/-- **Erlang-2 kernel of IBD spanning segment lengths.** Given the time `t` (in generations) to the
+most recent common ancestor of two haplotypes at a site, the law of the genetic length (in cM) of
+the shared segment spanning the site: for `t > 0` the Erlang-2 law `gammaMeasure 2 (t / 50)`, of
+shape `2` and rate `t / 50` per cM. For `t ≤ 0` the kernel is the Dirac mass at `0`, a
+convention. -/
+def spanningLengthKernel : Kernel ℝ ℝ :=
   Kernel.piecewise (measurableSet_Ioi (a := (0 : ℝ)))
     ((Kernel.const ℝ volume).withDensity fun t x => gammaPDF 2 (t / 50) x)
     (Kernel.const ℝ (Measure.dirac 0))
@@ -140,15 +151,15 @@ theorem recombinationDistanceKernel_apply_of_nonpos {t : ℝ} (ht : t ≤ 0) :
   rw [recombinationDistanceKernel, Kernel.piecewise_apply,
     ite_eq_right (show t ∉ Ioi 0 from not_lt.2 ht), Kernel.const_apply]
 
-theorem segmentLengthKernel_apply_of_pos {t : ℝ} (ht : 0 < t) :
-    segmentLengthKernel t = gammaMeasure 2 (t / 50) := by
-  rw [segmentLengthKernel, Kernel.piecewise_apply, ite_eq_left (show t ∈ Ioi 0 from ht),
+theorem spanningLengthKernel_apply_of_pos {t : ℝ} (ht : 0 < t) :
+    spanningLengthKernel t = gammaMeasure 2 (t / 50) := by
+  rw [spanningLengthKernel, Kernel.piecewise_apply, ite_eq_left (show t ∈ Ioi 0 from ht),
     Kernel.withDensity_apply _ (measurable_gammaPDF_div 2), Kernel.const_apply]
   rfl
 
-theorem segmentLengthKernel_apply_of_nonpos {t : ℝ} (ht : t ≤ 0) :
-    segmentLengthKernel t = Measure.dirac 0 := by
-  rw [segmentLengthKernel, Kernel.piecewise_apply, ite_eq_right (show t ∉ Ioi 0 from not_lt.2 ht),
+theorem spanningLengthKernel_apply_of_nonpos {t : ℝ} (ht : t ≤ 0) :
+    spanningLengthKernel t = Measure.dirac 0 := by
+  rw [spanningLengthKernel, Kernel.piecewise_apply, ite_eq_right (show t ∉ Ioi 0 from not_lt.2 ht),
     Kernel.const_apply]
 
 instance : IsMarkovKernel recombinationDistanceKernel :=
@@ -159,12 +170,12 @@ instance : IsMarkovKernel recombinationDistanceKernel :=
     · rw [recombinationDistanceKernel_apply_of_nonpos ht]
       infer_instance⟩
 
-instance : IsMarkovKernel segmentLengthKernel :=
+instance : IsMarkovKernel spanningLengthKernel :=
   ⟨fun t => by
     rcases lt_or_ge 0 t with ht | ht
-    · rw [segmentLengthKernel_apply_of_pos ht]
+    · rw [spanningLengthKernel_apply_of_pos ht]
       exact isProbabilityMeasure_gammaMeasure two_pos (by positivity)
-    · rw [segmentLengthKernel_apply_of_nonpos ht]
+    · rw [spanningLengthKernel_apply_of_nonpos ht]
       infer_instance⟩
 
 /-! ### Two exponential distances make an Erlang-2 length -/
@@ -213,21 +224,21 @@ private lemma expMeasure_conv_expMeasure {r : ℝ} (hr : 0 < r) :
 -- length of rate `t / 50`.
 theorem map_add_prod_recombinationDistanceKernel :
     (recombinationDistanceKernel ×ₖ recombinationDistanceKernel).map
-      (fun p : ℝ × ℝ => p.1 + p.2) = segmentLengthKernel := by
+      (fun p : ℝ × ℝ => p.1 + p.2) = spanningLengthKernel := by
   ext1 t
   rw [Kernel.map_apply _ (show Measurable fun p : ℝ × ℝ => p.1 + p.2 by fun_prop),
     Kernel.prod_apply]
   rcases lt_or_ge 0 t with ht | ht
-  · rw [recombinationDistanceKernel_apply_of_pos ht, segmentLengthKernel_apply_of_pos ht]
+  · rw [recombinationDistanceKernel_apply_of_pos ht, spanningLengthKernel_apply_of_pos ht]
     exact expMeasure_conv_expMeasure (by positivity)
-  · rw [recombinationDistanceKernel_apply_of_nonpos ht, segmentLengthKernel_apply_of_nonpos ht,
+  · rw [recombinationDistanceKernel_apply_of_nonpos ht, spanningLengthKernel_apply_of_nonpos ht,
       Measure.dirac_prod_dirac, Measure.map_dirac, add_zero]
 
 theorem hasCondDistrib_add_of_recombinationDistance {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {P : Measure Ω} [SFinite P] {t D₁ D₂ : Ω → ℝ}
     (h : HasCondDistrib (fun ω => (D₁ ω, D₂ ω)) t
       (recombinationDistanceKernel ×ₖ recombinationDistanceKernel) P) :
-    HasCondDistrib (fun ω => D₁ ω + D₂ ω) t segmentLengthKernel P := by
+    HasCondDistrib (fun ω => D₁ ω + D₂ ω) t spanningLengthKernel P := by
   have h' := h.comp_left (f := fun p : ℝ × ℝ => p.1 + p.2) (by fun_prop)
   rwa [map_add_prod_recombinationDistanceKernel] at h'
 
@@ -275,20 +286,31 @@ private lemma withDensity_real_Ici {f : ℝ → ℝ} (hf : Measurable f) (hf0 : 
 
 /-- **IBD spanning segment length law.** The law of the genetic length (in cM) of the segment
 shared around a site by two haploid genomes from a population of constant haploid size `N_e`: the
-mixture `segmentLengthKernel ∘ₘ expMeasure N_e⁻¹` of the Erlang-2 laws of rate `t / 50` over the
+mixture `spanningLengthKernel ∘ₘ expMeasure N_e⁻¹` of the Erlang-2 laws of rate `t / 50` over the
 time `t` (in generations) to the most recent common ancestor, which has the exponential law
 `expMeasure N_e⁻¹` of rate `N_e⁻¹`. -/
 def spanningLengthLaw (Ne : ℝ) : Measure ℝ :=
-  segmentLengthKernel ∘ₘ expMeasure Ne⁻¹
+  spanningLengthKernel ∘ₘ expMeasure Ne⁻¹
 
 -- Under the model, the spanning length has the law `spanningLengthLaw N_e`.
 theorem hasLaw_spanningLengthLaw {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {Ne : ℝ}
     (hNe : 0 < Ne) {t L : Ω → ℝ} (ht : HasLaw t (expMeasure Ne⁻¹) P)
-    (hL : HasCondDistrib L t segmentLengthKernel P) : HasLaw L (spanningLengthLaw Ne) P := by
+    (hL : HasCondDistrib L t spanningLengthKernel P) : HasLaw L (spanningLengthLaw Ne) P := by
   have := isProbabilityMeasure_expMeasure (inv_pos.2 hNe)
-  have h := (hasLaw_map (P := expMeasure Ne⁻¹ ⊗ₘ segmentLengthKernel) (X := Prod.snd)
+  have h := (hasLaw_map (P := expMeasure Ne⁻¹ ⊗ₘ spanningLengthKernel) (X := Prod.snd)
     measurable_snd.aemeasurable).comp (ht.prodMk_of_hasCondDistrib hL)
   rwa [← Measure.snd, Measure.snd_compProd] at h
+
+-- For the Kingman coalescent `K` of a pair run in generations at size `N_e`, the time to the
+-- most recent common ancestor `N_e * T₂` satisfies the model
+-- (`RecentEffectiveSizeIBD.hasLaw_mul_T_two`), so a spanning length with the Erlang-2 kernel
+-- given it has the law `spanningLengthLaw N_e`.
+theorem hasLaw_spanningLengthLaw_of_kingmanTimes {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    {P : Measure Ω} (K : MathlibExt.Biology.PopulationGenetics.Coalescent.KingmanTimes P 2)
+    {Ne : ℝ} (hNe : 0 < Ne) {L : Ω → ℝ}
+    (hL : HasCondDistrib L (fun ω => Ne * K.T 2 ω) spanningLengthKernel P) :
+    HasLaw L (spanningLengthLaw Ne) P :=
+  hasLaw_spanningLengthLaw hNe (RecentEffectiveSizeIBD.hasLaw_mul_T_two K hNe) hL
 
 -- The joint density of the time and the spanning length, integrated over the time.
 private lemma lintegral_exponentialPDF_mul_gammaPDF_two {Ne : ℝ} (hNe : 0 < Ne) (l : ℝ) :
@@ -339,12 +361,12 @@ theorem spanningLengthLaw_eq_withDensity {Ne : ℝ} (hNe : 0 < Ne) :
   rw [spanningLengthLaw, Measure.bind_apply hA (Kernel.aemeasurable _), withDensity_apply _ hA,
     expMeasure, gammaMeasure, lintegral_withDensity_eq_lintegral_mul _ (measurable_gammaPDF 1 _)
       (Kernel.measurable_coe _ hA)]
-  have hae : (fun t => (gammaPDF 1 Ne⁻¹ * fun t => segmentLengthKernel t A) t) =ᵐ[volume]
+  have hae : (fun t => (gammaPDF 1 Ne⁻¹ * fun t => spanningLengthKernel t A) t) =ᵐ[volume]
       fun t => ∫⁻ l in A, gammaPDF 1 Ne⁻¹ t * gammaPDF 2 (t / 50) l := by
     filter_upwards [compl_mem_ae_iff.2 (Real.volume_singleton (a := 0))] with t ht0
     rcases lt_or_gt_of_ne (show t ≠ 0 from ht0) with ht | ht
     · simp [gammaPDF_of_neg ht]
-    · rw [Pi.mul_apply, segmentLengthKernel_apply_of_pos ht, gammaMeasure, withDensity_apply _ hA,
+    · rw [Pi.mul_apply, spanningLengthKernel_apply_of_pos ht, gammaMeasure, withDensity_apply _ hA,
         lintegral_const_mul _ (measurable_gammaPDF 2 _)]
   rw [lintegral_congr_ae hae, lintegral_lintegral_swap
     (((measurable_gammaPDF 1 _).comp measurable_fst).mul (measurable_gammaPDF_div 2)).aemeasurable]
@@ -443,7 +465,7 @@ theorem integral_fraction_eq_spanningLengthLaw {Ω : Type*} {mΩ : MeasurableSpa
     {P : Measure Ω} {ι : Type*} {Γ : Finset ι} (hΓ : Γ.Nonempty) {Ne : ℝ} (hNe : 0 < Ne)
     {t L : ι → Ω → ℝ}
     (h : ∀ γ ∈ Γ, HasLaw (t γ) (expMeasure Ne⁻¹) P ∧
-      HasCondDistrib (L γ) (t γ) segmentLengthKernel P)
+      HasCondDistrib (L γ) (t γ) spanningLengthKernel P)
     {S : Set ℝ} (hS : MeasurableSet S) :
     ∫ ω, (Γ.card : ℝ)⁻¹ * ∑ γ ∈ Γ, S.indicator 1 (L γ ω) ∂P = (spanningLengthLaw Ne).real S := by
   obtain ⟨γ₀, hγ₀⟩ := hΓ
@@ -467,9 +489,10 @@ theorem integral_fraction_eq_spanningLengthLaw {Ω : Type*} {mΩ : MeasurableSpa
 
 /-- **IBD segment length law.** The law of the genetic length (in cM) of a segment shared by two
 haploid genomes from a population of constant haploid size `N_e`: the spanning segment length law
-`spanningLengthLaw N_e` size-biased by `l⁻¹`, that is reweighted by `l⁻¹` and normalized by
-`∫ x⁻¹ d(spanningLengthLaw N_e)(x)`, as a site falls in a segment with probability proportional to
-the segment's length (Palamara et al. 2012, equation (10)). -/
+`spanningLengthLaw N_e` size-biased by `l⁻¹`, that is the measure of density
+`max (l⁻¹ / c) 0` with respect to it, where `c = ∫ x⁻¹ d(spanningLengthLaw N_e)(x)` and
+`0⁻¹ = 0`. A site falls in a segment with probability proportional to the segment's length, and
+this size-biasing removes that factor (Palamara et al. 2012, equation (10)). -/
 def segmentLengthLaw (Ne : ℝ) : Measure ℝ :=
   (spanningLengthLaw Ne).withDensity fun l =>
     ENNReal.ofReal (l⁻¹ / ∫ x, x⁻¹ ∂spanningLengthLaw Ne)
@@ -810,12 +833,13 @@ theorem spanningTail_eq_iff {Ne u : ℝ} (hNe : 0 < Ne) (hu : 0 < u) (p : ℝ) :
 
 /-- **IBD segment length distribution in a constant-size population** (Palamara, Lencz, Darvasi
 and Pe'er 2012, Material and Methods, equations (3), (4), (9)–(13), (19), (20) and Appendix B).
-Two haploid genomes are sampled from a population of constant haploid size `N_e > 0`. At a site,
-on a probability space `(Ω, P)`, the time `t` (in generations) to their most recent common ancestor
-has the exponential law `expMeasure N_e⁻¹`, of density `N_e⁻¹ * exp (-t / N_e)` on `t ≥ 0`, and
-given `t` the genetic length `L` (in cM) of the shared segment spanning the site has the Erlang-2
-law of rate `t / 50` (`segmentLengthKernel`): `HasLaw t (expMeasure N_e⁻¹) P` and
-`HasCondDistrib L t segmentLengthKernel P`.
+Two haploid genomes are sampled from a population of constant haploid size `N_e > 0` (`N_e`
+counts haploid genomes, `2N` for a diploid population of `N` individuals). At a site, on a
+probability space `(Ω, P)`, the time `t` (in generations) to their most recent common ancestor has
+the exponential law `expMeasure N_e⁻¹`, of density `N_e⁻¹ * exp (-t / N_e)` on `t ≥ 0`, and given
+`t` the genetic length `L` (in cM) of the shared segment spanning the site has the Erlang-2 law of
+rate `t / 50` per cM (`spanningLengthKernel`): `HasLaw t (expMeasure N_e⁻¹) P` and
+`HasCondDistrib L t spanningLengthKernel P`.
 
 * *Two exponential distances:* if, given `t`, the distances `D₁` and `D₂` from the site to the
   first recombination on either side are independent and exponential of rate `t / 50`
@@ -830,13 +854,14 @@ law of rate `t / 50` (`segmentLengthKernel`): `HasLaw t (expMeasure N_e⁻¹) P`
 * *Expected fraction of the genome:* for a finite nonempty set `Γ` of sites, each with its own
   time `t γ` and spanning length `L γ` under the model, the expected fraction
   `|Γ|⁻¹ * ∑_{γ ∈ Γ} 1[L γ ∈ [u, v]]` of sites spanned by a shared segment with length in
-  `[u, v]` is the value above of `P(L ∈ [u, v])` for `0 ≤ u ≤ v`, and the expected fraction with
-  length in `[u, ∞)` is `100 * (25 + N_e * u) / (50 + N_e * u) ^ 2` for `0 ≤ u`.
+  `[u, v]` equals the formula above for `P(L ∈ [u, v])` when `0 ≤ u ≤ v`, and the expected
+  fraction with length in `[u, ∞)` is `100 * (25 + N_e * u) / (50 + N_e * u) ^ 2` when `0 ≤ u`.
 * *Length of a segment:* the segment length law `segmentLengthLaw N_e`, the spanning law
   size-biased by `l⁻¹`, has the density `2 * 50 ^ 2 * N_e / (50 + l * N_e) ^ 3` on `l ≥ 0`, and
-  `0` on `l < 0`; its length-biased version is `spanningLengthLaw N_e`, and it is the only
-  probability law `ν` with `ν (-∞, 0] = 0` whose length-biased version is `spanningLengthLaw N_e`;
-  its mean is `50 / N_e`. For `0 ≤ u ≤ v`,
+  `0` on `l < 0`. Its length-biased version, of density `l / ∫ x d(segmentLengthLaw N_e)(x)` with
+  respect to it, is `spanningLengthLaw N_e`, and no other probability law `ν` with
+  `ν (-∞, 0] = 0` has a length-biased version (of density `l / ∫ x dν(x)`) equal to
+  `spanningLengthLaw N_e`. Its mean is `50 / N_e`. For `0 ≤ u ≤ v`,
   `P(s ∈ [u, v]) = 50 ^ 2 * ((50 + N_e * u) ^ (-2) - (50 + N_e * v) ^ (-2))`; for `0 ≤ u < v`,
   `E[s | s ∈ [u, v]] = (50 * v + 2 * u * (25 + N_e * v)) / (100 + N_e * (u + v))`; and for
   `0 ≤ u`, `E[s | s ≥ u] = 50 / N_e + 2 * u`.
@@ -849,9 +874,9 @@ theorem ibdSegmentLength_constantSize {Ne : ℝ} (hNe : 0 < Ne) :
       HasLaw t (expMeasure Ne⁻¹) P →
       HasCondDistrib (fun ω => (D₁ ω, D₂ ω)) t
         (recombinationDistanceKernel ×ₖ recombinationDistanceKernel) P →
-      HasCondDistrib (fun ω => D₁ ω + D₂ ω) t segmentLengthKernel P) ∧
+      HasCondDistrib (fun ω => D₁ ω + D₂ ω) t spanningLengthKernel P) ∧
     ((∀ {Ω : Type u} [MeasurableSpace Ω] (P : Measure Ω) (t L : Ω → ℝ),
-      HasLaw t (expMeasure Ne⁻¹) P → HasCondDistrib L t segmentLengthKernel P →
+      HasLaw t (expMeasure Ne⁻¹) P → HasCondDistrib L t spanningLengthKernel P →
       HasLaw L (spanningLengthLaw Ne) P) ∧
     spanningLengthLaw Ne = volume.withDensity (fun l =>
       ENNReal.ofReal (if 0 ≤ l then 100 * Ne ^ 2 * l / (50 + l * Ne) ^ 3 else 0)) ∧
@@ -869,7 +894,7 @@ theorem ibdSegmentLength_constantSize {Ne : ℝ} (hNe : 0 < Ne) :
     (∀ {Ω : Type u} [MeasurableSpace Ω] (P : Measure Ω) {ι : Type v} (Γ : Finset ι)
       (t L : ι → Ω → ℝ), Γ.Nonempty →
       (∀ γ ∈ Γ, HasLaw (t γ) (expMeasure Ne⁻¹) P ∧
-        HasCondDistrib (L γ) (t γ) segmentLengthKernel P) →
+        HasCondDistrib (L γ) (t γ) spanningLengthKernel P) →
       (∀ u v : ℝ, 0 ≤ u → u ≤ v →
         ∫ ω, (Γ.card : ℝ)⁻¹ * ∑ γ ∈ Γ, (Icc u v).indicator 1 (L γ ω) ∂P =
           100 * Ne ^ 2 * (v - u) * (25 * (u + v) + u * v * Ne) /
