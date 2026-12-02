@@ -84,11 +84,29 @@ private lemma not_isDecomposition_two_zero : ¬ IsDecomposition ![(1.4 : ℝ), 3
   norm_num [IsDecomposition, Fin.sum_univ_succ]
 
 -- Keeping the vectors that pass the real check leaves exactly `(0, 1)`.
-example :
+private lemma filter_three_four :
     {c ∈ (Icc (3 : ℤ) 4).biUnion (intDecompositions ![2, 3]) |
       IsDecomposition ![(1.4 : ℝ), 3] 2.9 3 c} = {![0, 1]} := by
   simp [biUnion_three_four, filter_insert, filter_singleton, isDecomposition_zero_one,
     not_isDecomposition_two_zero]
+
+-- So, by the enumeration clause of the main theorem, `(0, 1)` is the only decomposition of
+-- `[2.9, 3]` over the masses `1.4, 3`.
+example (c : Fin 2 → ℕ) : IsDecomposition ![(1.4 : ℝ), 3] 2.9 3 c ↔ c = ![0, 1] := by
+  have hpos : ∀ j, 0 < ![(1.4 : ℝ), 3] j := by
+    intro j
+    fin_cases j <;> norm_num
+  have hround : (fun j => ⌈(1 : ℝ) * ![(1.4 : ℝ), 3] j⌉) = ![2, 3] := by
+    funext j
+    fin_cases j <;> norm_num
+  have hl : ⌈(1 : ℝ) * 2.9⌉ = 3 := by norm_num
+  have hu : ⌊(1 : ℝ) * 3 + maxRelRoundingError 1 ![(1.4 : ℝ), 3] * 3⌋ = 4 := by
+    rw [maxRelRoundingError_two]
+    norm_num
+  have h := (roundingCorrectedDecomposition_spec hpos one_pos (by norm_num : (0 : ℝ) < 2.9)
+    (by norm_num : (2.9 : ℝ) ≤ 3)).2.2.2.1 c
+  rw [hround, hl, hu, filter_three_four, mem_singleton] at h
+  exact h.symm
 
 /-! ### No masses -/
 
