@@ -28,6 +28,7 @@ namespace DomainsTest.Biology.Phylogenetics.IntronGainLoss
 
 open Domains.Biology.Phylogenetics.IntronGainLoss
 open Cslib.Bioinformatics.Phylogenetics.FelsensteinPruning
+open Cslib.Bioinformatics.Phylogenetics.PhyloCSF (leafData siteLik)
 open Set
 
 /-! ### The gain–loss matrix -/
@@ -87,7 +88,7 @@ example : (gainLossMatrix (1 / 4) (1 / 4)).transpose * Matrix.diagonal (rootDist
 theorem leafPatternProb_two_leaves (θ : RootParams) (x : Fin 2 → Fin 2) :
     leafPatternProb θ (.leaf 0) (.leaf 1) x = rootJoint θ (x 0) (x 1) := by
   rw [leafPatternProb_eq_sum_rootJoint]
-  simp only [prune, patternObs, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq',
+  simp only [prune, leafData, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq,
     Finset.mem_univ, ite_true]
 
 -- The four leaf-pattern probabilities sum to `1`.
@@ -101,14 +102,13 @@ example (θ : RootParams) :
 -- `4! * (5/16) * (3/16) * (3/16) * (5/16)`.
 example : patternLikelihood θ₀ (.leaf (0 : Fin 2)) (.leaf 1) (fun _ => 1) = 675 / 8192 := by
   have hm : Nat.multinomial (Finset.univ : Finset (Fin 2 → Fin 2)) (fun _ => 1) = 24 := by
-    simp [Nat.multinomial]
     decide
   have hp : ∏ x : Fin 2 → Fin 2, leafPatternProb θ₀ (.leaf 0) (.leaf 1) x =
       rootJoint θ₀ 0 0 * rootJoint θ₀ 0 1 * (rootJoint θ₀ 1 0 * rootJoint θ₀ 1 1) := by
     simp only [leafPatternProb_two_leaves]
     rw [← (finTwoArrowEquiv (Fin 2)).symm.prod_comp]
     simp [Fintype.prod_prod_type, Fin.prod_univ_two]
-  rw [patternLikelihood, hm]
+  rw [patternLikelihood, ProbabilityTheory.multinomialReal, ite_eq_left rfl, hm]
   simp only [pow_one, hp, rootJoint_θ₀]
   norm_num
 
@@ -124,7 +124,7 @@ def t₂ : Tree (Fin 3) (Fin 2) ℝ :=
 -- The pattern with the intron present at all three leaves, from the definition: the sum over
 -- the states of the root and of `c₁`.
 theorem leafPatternProb_θ₀_allPresent : leafPatternProb θ₀ t₁ t₂ (fun _ => 1) = 43 / 192 := by
-  simp only [leafPatternProb, likelihood_eq_sum_prune, rootedTree, t₁, t₂, prune, patternObs,
+  simp only [leafPatternProb, siteLik, likelihood_eq_sum_prune, rootedTree, t₁, t₂, prune, leafData,
     Fin.sum_univ_two, θ₀]
   norm_num
 
@@ -134,7 +134,7 @@ example : leafPatternProb θ₁ t₁ t₂ (fun _ => 1) = 43 / 192 := by
 
 -- The eight leaf-pattern probabilities sum to `1`.
 example : ∑ a, ∑ b, ∑ c, leafPatternProb θ₀ t₁ t₂ ![a, b, c] = 1 := by
-  simp only [leafPatternProb, likelihood_eq_sum_prune, rootedTree, t₁, t₂, prune, patternObs,
+  simp only [leafPatternProb, siteLik, likelihood_eq_sum_prune, rootedTree, t₁, t₂, prune, leafData,
     Fin.sum_univ_two, θ₀]
   norm_num
 
@@ -160,9 +160,11 @@ example : ∃ θ : RootParams, θ ≠ θ₀ ∧ θ.Admissible ∧
 example : {q | q ∈ {θ : RootParams | θ.Admissible} ×ˢ
       (univ : Set (Tree (Fin 3) (Fin 2) ℝ × Tree (Fin 3) (Fin 2) ℝ)) ∧
       IsMaxOn (fun q : RootParams × (Tree (Fin 3) (Fin 2) ℝ × Tree (Fin 3) (Fin 2) ℝ) =>
-        patternLikelihood q.1 q.2.1 q.2.2 0) ({θ : RootParams | θ.Admissible} ×ˢ univ) q}.Infinite :=
+        patternLikelihood q.1 q.2.1 q.2.2 0) ({θ : RootParams | θ.Admissible} ×ˢ univ)
+      q}.Infinite :=
   (root_nonidentifiability (L := Fin 3)).2.2.2.2.2.1 _ _ 0 θ₀ (t₁, t₂) subset_rfl admissible_θ₀
-    (mem_univ _) (isMaxOn_iff.mpr fun q _ => by simp [patternLikelihood])
+    (mem_univ _) (isMaxOn_iff.mpr fun q _ => by
+      simp [patternLikelihood, ProbabilityTheory.multinomialReal])
 
 -- Clause 4 for the root's probability on the three-leaf tree.
 example : ¬ ∃ F : ((Fin 3 → Fin 2) → ℝ) → ℝ, ∀ θ : RootParams, θ.Admissible →

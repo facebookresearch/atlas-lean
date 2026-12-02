@@ -9,7 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Bioinformatics.Phylogenetics.FelsensteinPruning
-public import Mathlib.Data.Nat.Choose.Multinomial
+public import CSLibExt.Bioinformatics.Phylogenetics.PhyloCSF
+public import MathlibExt.Probability.Distributions.Multinomial
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import Mathlib.LinearAlgebra.Matrix.Notation
 public import Mathlib.Order.Filter.Extr
@@ -38,8 +39,9 @@ matrices in the intron model; the results hold for any fixed weights), and
 `θ = (π, g₁, l₁, g₂, l₂)` of the root and its branches form a `RootParams`, and the model's
 parameter domain is `RootParams.Admissible`: all five lie in `(0, 1)`. The probability of a leaf
 presence/absence pattern `x : L → Fin 2` is Felsenstein's site likelihood with the indicator of
-`x` as leaf data (`leafPatternProb θ t₁ t₂ x`), and the likelihood of counts `n x` of the
-patterns over the target sites is multinomial (`patternLikelihood θ t₁ t₂ n`).
+`x` as leaf data (`PhyloCSF.siteLik` and `PhyloCSF.leafData`; `leafPatternProb θ t₁ t₂ x`), and
+the likelihood of counts `n x` of the patterns over the target sites is the multinomial mass
+function `ProbabilityTheory.multinomialReal` (`patternLikelihood θ t₁ t₂ n`).
 
 The joint law of the states of `c₁` and `c₂` is
 `rootJoint θ a b = ∑ s, π_s T₁ s a T₂ s b`, in matrix form `J = T₁ᵀ diag(π₀, π₁) T₂`
@@ -78,6 +80,7 @@ noncomputable section
 namespace Domains.Biology.Phylogenetics.IntronGainLoss
 
 open Cslib.Bioinformatics.Phylogenetics.FelsensteinPruning
+open Cslib.Bioinformatics.Phylogenetics.PhyloCSF (leafData siteLik)
 open Filter Set Topology
 
 variable {L : Type*}
@@ -119,23 +122,19 @@ end RootParams
 def rootedTree (θ : RootParams) (t₁ t₂ : Tree L (Fin 2) ℝ) : Tree L (Fin 2) ℝ :=
   .node (gainLossMatrix θ.gain₁ θ.loss₁) t₁ (gainLossMatrix θ.gain₂ θ.loss₂) t₂
 
--- The leaf data of the presence/absence pattern `x`: at a leaf with label `l`, weight `1` on the
--- state `x l` and `0` on the other state.
-def patternObs (x : L → Fin 2) : L → Fin 2 → ℝ :=
-  fun l s => if s = x l then 1 else 0
-
 /-- **Leaf-pattern probability in the intron gain–loss model.** For root parameters `θ` and
-subtrees `t₁` and `t₂` below the root's children, `leafPatternProb θ t₁ t₂ x` is Felsenstein's
-site likelihood of the tree `rootedTree θ t₁ t₂` with root law `(1 - θ.pi, θ.pi)` and, as leaf data,
-the indicator of the pattern `x : L → Fin 2`: the sum, over the assignments of states to all
-nodes that give each leaf the state `x` assigns to its label, of the probability of the root's
-state times the product of the branch weights from each node's state to its children's. In the
-intron model the branches of `t₁` and `t₂` also carry gain–loss matrices.
+subtrees `t₁` and `t₂` below the root's children, `leafPatternProb θ t₁ t₂ x` is the site
+likelihood `PhyloCSF.siteLik` of the tree `rootedTree θ t₁ t₂` with root law
+`(1 - θ.pi, θ.pi)` at the pattern `x : L → Fin 2`: Felsenstein's likelihood with the indicator of
+`x` as leaf data (`PhyloCSF.leafData x`), the sum, over the assignments of states to all nodes
+that give each leaf the state `x` assigns to its label, of the probability of the root's state
+times the product of the branch weights from each node's state to its children's. In the intron
+model the branches of `t₁` and `t₂` also carry gain–loss matrices.
 
 Source: H. D. Nguyen, M. Yoshihama and N. Kenmochi, PLoS Computational Biology 1 (2005), e79,
 Methods, Equations 3 to 5. -/
 def leafPatternProb (θ : RootParams) (t₁ t₂ : Tree L (Fin 2) ℝ) (x : L → Fin 2) : ℝ :=
-  likelihood (patternObs x) (rootedTree θ t₁ t₂) (rootDist θ.pi)
+  siteLik (rootedTree θ t₁ t₂) (rootDist θ.pi) x
 
 /-- **Joint law of the root's two children in the intron gain–loss model.**
 `rootJoint θ a b = ∑ s, π_s * T₁ s a * T₂ s b`, where `(π₀, π₁) = (1 - π, π)` is the root's law
@@ -149,15 +148,15 @@ def rootJoint (θ : RootParams) (a b : Fin 2) : ℝ :=
   ∑ s, rootDist θ.pi s * gainLossMatrix θ.gain₁ θ.loss₁ s a * gainLossMatrix θ.gain₂ θ.loss₂ s b
 
 /-- **Multinomial likelihood of leaf-pattern counts in the intron gain–loss model.** For counts
-`n x` of the leaf patterns `x : L → Fin 2` over the target sites,
-`patternLikelihood θ t₁ t₂ n = multinomial n * ∏ x, (leafPatternProb θ t₁ t₂ x) ^ (n x)`, where
-`multinomial n = (∑ x, n x)! / ∏ x, (n x)!`.
+`n x` of the leaf patterns `x : L → Fin 2` over the target sites, `patternLikelihood θ t₁ t₂ n` is
+the multinomial mass function `multinomialReal (∑ x, n x) (leafPatternProb θ t₁ t₂) n`, with
+`∑ x, n x` sites, cell probabilities `leafPatternProb θ t₁ t₂ x` and cell counts `n x`.
 
 Source: H. D. Nguyen, M. Yoshihama and N. Kenmochi, PLoS Computational Biology 1 (2005), e79,
 Methods, Equation 6. -/
 def patternLikelihood [Fintype L] [DecidableEq L] (θ : RootParams) (t₁ t₂ : Tree L (Fin 2) ℝ)
     (n : (L → Fin 2) → ℕ) : ℝ :=
-  Nat.multinomial Finset.univ n * ∏ x, leafPatternProb θ t₁ t₂ x ^ n x
+  ProbabilityTheory.multinomialReal (∑ x, n x) (leafPatternProb θ t₁ t₂) n
 
 /-! ### The transition matrices and the joint law of the root's children -/
 
@@ -241,8 +240,8 @@ theorem rootJoint_pos {θ : RootParams} (hθ : θ.Admissible) (a b : Fin 2) :
 theorem leafPatternProb_eq_sum_rootJoint (θ : RootParams) (t₁ t₂ : Tree L (Fin 2) ℝ)
     (x : L → Fin 2) :
     leafPatternProb θ t₁ t₂ x =
-      ∑ a, ∑ b, rootJoint θ a b * prune (patternObs x) t₁ a * prune (patternObs x) t₂ b := by
-  rw [leafPatternProb, likelihood_eq_sum_prune]
+      ∑ a, ∑ b, rootJoint θ a b * prune (leafData x) t₁ a * prune (leafData x) t₂ b := by
+  rw [leafPatternProb, siteLik, likelihood_eq_sum_prune]
   simp only [rootedTree, prune, rootJoint, Fin.sum_univ_two]
   ring
 
@@ -461,8 +460,8 @@ and `c₂`; `θ` is admissible when all five lie in `(0, 1)`. Write `J = rootJoi
 law of the states of `c₁` and `c₂`. Then:
 
 1. for every leaf pattern `x : L → Fin 2`, `leafPatternProb θ t₁ t₂ x` is the sum over the states
-   `a` and `b` of `c₁` and `c₂` of `J a b * prune (patternObs x) t₁ a * prune (patternObs x) t₂ b`,
-   where `prune (patternObs x) t_k a`, Felsenstein's partial likelihood of the leaves of `t_k`
+   `a` and `b` of `c₁` and `c₂` of `J a b * prune (leafData x) t₁ a * prune (leafData x) t₂ b`,
+   where `prune (leafData x) t_k a`, Felsenstein's partial likelihood of the leaves of `t_k`
    given state `a` at `c_k`, does not involve `θ`; the four entries of `J` sum to `1`, so three
    of them determine `J`, and they are positive when `θ` is admissible; and parameters with the
    same `J` have the same leaf-pattern probabilities and the same multinomial likelihood of any
@@ -493,7 +492,7 @@ Methods, Proposition 1, and Protocol S1. -/
 theorem root_nonidentifiability [Fintype L] [DecidableEq L] :
     (∀ (θ : RootParams) (t₁ t₂ : Tree L (Fin 2) ℝ) (x : L → Fin 2),
       leafPatternProb θ t₁ t₂ x =
-        ∑ a, ∑ b, rootJoint θ a b * prune (patternObs x) t₁ a * prune (patternObs x) t₂ b) ∧
+        ∑ a, ∑ b, rootJoint θ a b * prune (leafData x) t₁ a * prune (leafData x) t₂ b) ∧
     (∀ θ : RootParams, ∑ a, ∑ b, rootJoint θ a b = 1) ∧
     (∀ θ : RootParams, θ.Admissible → ∀ a b, 0 < rootJoint θ a b) ∧
     (∀ θ θ' : RootParams, rootJoint θ = rootJoint θ' → ∀ t₁ t₂ : Tree L (Fin 2) ℝ,
