@@ -1,5 +1,12 @@
 {
   "rows": [
-    {"path": "MathlibExt/CategoryTheory/Enriched/Limits/WeightedCoendTransport.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "329386f58a0ce23739bf969106bac619f17326b5a0f9e384e140786e6581b215", "rationale": "Keep the weighted-coend actions, source indices and unit-graded map formulas; expose named presentation interfaces, consolidate canonical APIs and document the full mathematical hypotheses. The importing clients preserve the graded, ordinary, co-Yoneda and nontrivial action cases.", "upstream_sha256": "035b855aae1627814e9ce5edaf274a4e4d6bfb5ff41421ed741700088e63dd94"}
+    {
+      "path": "MathlibExt/CategoryTheory/Enriched/Limits/WeightedCoendTransport.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "9720c2677b28cf945add850170ba7ffcdb9d0f62ee4f942ff4db35a1b4d45245",
+      "rationale": "Clarify the weight-action compatibility hW and diagram-action compatibility hQ along the enriched index functor T, including their equations, in the three Transport face/map docstrings. Only these docstrings change; declaration/proof tokens, imports, options, mathematical statements and upstream data are preserved.",
+      "upstream_sha256": "035b855aae1627814e9ce5edaf274a4e4d6bfb5ff41421ed741700088e63dd94"
+    }
   ]
 }
