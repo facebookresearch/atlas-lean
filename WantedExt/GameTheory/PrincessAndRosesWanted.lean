@@ -10,6 +10,7 @@ module
 
 import Batteries.Util.ProofWanted
 public import MathlibExt.GameTheory.PrincessRosesTwoPiles
+public import MathlibExt.GameTheory.PrincessRosesHelper
 public import MathlibExt.GameTheory.SpragueGrundyZero
 public import WantedExt.Combinatorics.SlowANimWanted
 public import Mathlib.Algebra.Ring.Parity
@@ -115,68 +116,6 @@ public theorem simplifiedPrincessRosesMoves_three_three_three_zero :
 
 /-! ### The P&R Helper game -/
 
-/-- **Moves of P&R Helper.** The list of the seven moves of P&R Helper on a position $[x, y, z]$,
-each given as the triple of amounts removed from $(x, y, z)$: in order, $(1, 1, 1)$, $(1, 0, 0)$,
-$(1, 2, 1)$, $(1, 1, 2)$, $(0, 1, 0)$, $(0, 1, 1)$ and $(0, 0, 1)$. As changes to the position
-these are $(-1, -1, -1)$, $(-1, 0, 0)$, $(-1, -2, -1)$, $(-1, -1, -2)$, $(0, -1, 0)$,
-$(0, -1, -1)$ and $(0, 0, -1)$.
-
-Source: Zev Friedman, *Sprague-Grundy Values for 4-Pile Princess and the Roses*,
-INTEGERS 26 (2026), Article G4, Section 3.1. -/
-public def princessRosesHelperMoveList : List (ℕ × ℕ × ℕ) :=
-  [(1, 1, 1), (1, 0, 0), (1, 2, 1), (1, 1, 2), (0, 1, 0), (0, 1, 1), (0, 0, 1)]
-
-/-- **Options in P&R Helper.** The P&R Helper game is played on triples of natural numbers with
-the seven moves that subtract $(1, 1, 1)$, $(1, 0, 0)$, $(1, 2, 1)$, $(1, 1, 2)$, $(0, 1, 0)$,
-$(0, 1, 1)$ or $(0, 0, 1)$. The options of a position $(x, y, z)$ are the triples
-$(x - u, y - v, z - w)$ for those moves $(u, v, w)$ with $u \le x$, $v \le y$, $w \le z$ and
-$x - u \le y - v \le z - w$.
-
-Source: Zev Friedman, *Sprague-Grundy Values for 4-Pile Princess and the Roses*,
-INTEGERS 26 (2026), Article G4, Section 3.1. -/
-public def princessRosesHelperMoves (p : ℕ × ℕ × ℕ) : Finset (ℕ × ℕ × ℕ) :=
-  (princessRosesHelperMoveList.toFinset.filter fun m =>
-      m.1 ≤ p.1 ∧ m.2.1 ≤ p.2.1 ∧ m.2.2 ≤ p.2.2 ∧ p.1 - m.1 ≤ p.2.1 - m.2.1 ∧
-        p.2.1 - m.2.1 ≤ p.2.2 - m.2.2).image
-    fun m => (p.1 - m.1, p.2.1 - m.2.1, p.2.2 - m.2.2)
-
-/-- **Characterization of P&R Helper options.** For natural numbers $x, y, z, x', y', z'$, the
-position $[x', y', z']$ is an option of the P&R Helper position $[x, y, z]$ if and only if
-$x' \le x$, $y' \le y$, $z' \le z$, $x' \le y' \le z'$, and the amounts removed
-$(x - x', y - y', z - z')$ form one of the seven P&R Helper moves $(1, 1, 1)$, $(1, 0, 0)$,
-$(1, 2, 1)$, $(1, 1, 2)$, $(0, 1, 0)$, $(0, 1, 1)$ and $(0, 0, 1)$.
-
-Source: Zev Friedman, *Sprague-Grundy Values for 4-Pile Princess and the Roses*,
-INTEGERS 26 (2026), Article G4, Section 3.1. -/
-public theorem mem_princessRosesHelperMoves {x y z x' y' z' : ℕ} :
-    (x', y', z') ∈ princessRosesHelperMoves (x, y, z) ↔
-      x' ≤ x ∧ y' ≤ y ∧ z' ≤ z ∧ x' ≤ y' ∧ y' ≤ z' ∧
-        (x - x', y - y', z - z') ∈ princessRosesHelperMoveList := by
-  simp only [princessRosesHelperMoves, Finset.mem_image, Finset.mem_filter,
-    List.mem_toFinset, Prod.mk.injEq, Prod.exists]
-  constructor
-  · rintro ⟨m₁, m₂, m₃, ⟨hm, h₁, h₂, h₃, h₄, h₅⟩, rfl, rfl, rfl⟩
-    rw [Nat.sub_sub_self h₁, Nat.sub_sub_self h₂, Nat.sub_sub_self h₃]
-    exact ⟨by omega, by omega, by omega, h₄, h₅, hm⟩
-  · rintro ⟨h₁, h₂, h₃, h₄, h₅, hm⟩
-    exact ⟨x - x', y - y', z - z', ⟨hm, by omega⟩, by omega⟩
-
-/-- **P&R Helper moves decrease the coordinate sum.** For all triples $(x, y, z)$ and
-$(x', y', z')$ of natural numbers, if $(x', y', z')$ is an option of $(x, y, z)$ in the P&R Helper
-game, then $x' + y' + z' < x + y + z$.
-
-Source: Zev Friedman, *Sprague-Grundy Values for 4-Pile Princess and the Roses*,
-INTEGERS 26 (2026), Article G4, Section 3.1. -/
-public theorem princessRosesHelperMoves_rank_lt {p q : ℕ × ℕ × ℕ}
-    (h : q ∈ princessRosesHelperMoves p) : q.1 + q.2.1 + q.2.2 < p.1 + p.2.1 + p.2.2 := by
-  obtain ⟨x, y, z⟩ := p
-  obtain ⟨x', y', z'⟩ := q
-  have := mem_princessRosesHelperMoves.mp h
-  simp only [princessRosesHelperMoveList, List.mem_cons, List.not_mem_nil, or_false,
-    Prod.mk.injEq] at this
-  change x' + y' + z' < x + y + z
-  omega
-
 /-- **Small P&R Helper positions.** In the P&R Helper game, the position $(0, 0, 0)$ has no
 options, and the options of $(1, 1, 1)$ are exactly $(0, 0, 0)$ and $(0, 1, 1)$.
 
@@ -186,33 +125,6 @@ public theorem princessRosesHelperMoves_small :
     princessRosesHelperMoves (0, 0, 0) = ∅ ∧
       princessRosesHelperMoves (1, 1, 1) = {(0, 0, 0), (0, 1, 1)} := by
   decide
-
-/-- **The P&R Helper game.** For a triple $p$ of natural numbers, P&R Helper started at $p$ is
-the impartial game whose positions are the triples $(x, y, z)$ of natural numbers, whose options
-from $(x, y, z)$ are the triples $(x - u, y - v, z - w)$ for $(u, v, w)$ among $(1, 1, 1)$,
-$(1, 0, 0)$, $(1, 2, 1)$, $(1, 1, 2)$, $(0, 1, 0)$, $(0, 1, 1)$ and $(0, 0, 1)$ with $u \le x$,
-$v \le y$, $w \le z$ and $x - u \le y - v \le z - w$, whose rank is $x + y + z$, and which
-starts at $p$.
-
-Source: Zev Friedman, *Sprague-Grundy Values for 4-Pile Princess and the Roses*,
-INTEGERS 26 (2026), Article G4, Section 3.1. -/
-public def princessRosesHelper (p : ℕ × ℕ × ℕ) : ImpartialGame where
-  Pos := ℕ × ℕ × ℕ
-  eqDec := inferInstance
-  moves := princessRosesHelperMoves
-  rank := fun q => q.1 + q.2.1 + q.2.2
-  rank_lt := fun _ _ h => princessRosesHelperMoves_rank_lt h
-  start := p
-
-/-- **Four-pile P&R reduces to P&R Helper.** For natural numbers $a \ge b \ge c \ge d$, the
-Princess and the Roses position $(a, b, c, d)$ is equivalent to the P&R Helper position
-$[d, b - c + d, a - c + d]$; that is, the two have the same Sprague–Grundy value.
-
-Source: Zev Friedman, *Sprague-Grundy Values for 4-Pile Princess and the Roses*,
-INTEGERS 26 (2026), Article G4, Theorem 12 (`integers-2026-G4-thm-12`). -/
-public theorem_wanted princessRoses_equiv_princessRosesHelper (a b c d : ℕ) (hab : b ≤ a)
-    (hbc : c ≤ b) (hcd : d ≤ c) :
-    Equiv (princessRoses ![a, b, c, d]) (princessRosesHelper (d, b - c + d, a - c + d))
 
 /-! ### Theorem 13: Sprague–Grundy values of P&R Helper
 
