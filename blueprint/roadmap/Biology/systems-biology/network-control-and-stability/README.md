@@ -1,6 +1,6 @@
 # Control and stability of biological networks
 
-Controllability, stability and feedback control of biological interaction networks: structural controllability with nodal dynamics, driver nodes of minimum dominating sets in single and multilayer networks, passivity-based stability of gene regulatory networks and intein-based integral feedback controllers.
+Controllability, stability and feedback control of biological interaction networks: structural controllability with nodal dynamics, driver nodes of minimum dominating sets in single and multilayer networks, passivity-based stability of gene regulatory networks, intein-based integral feedback controllers and dynamic resource allocation in self-replicating cells.
 
 - [Critical and redundant nodes of minimum dominating sets](critical-and-redundant-nodes-of-minimum-dominating-sets/README.md)
 - [Minimum dominating sets of multilayer networks](minimum-dominating-sets-of-multilayer-networks/README.md)
@@ -20,3 +20,4 @@ Controllability, stability and feedback control of biological interaction networ
 - [Dynamic network biomarkers of critical transitions](dynamic-network-biomarkers-of-critical-transitions/README.md)
 - [Network topology and drug-induced signaling reactivation](network-topology-and-drug-induced-signaling-reactivation/README.md)
 - [Symmetry and network observability](symmetry-and-network-observability/README.md)
+- [Dynamic resource allocation](dynamic-resource-allocation/README.md)

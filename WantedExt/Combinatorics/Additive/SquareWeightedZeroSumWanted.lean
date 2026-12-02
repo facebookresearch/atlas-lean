@@ -77,18 +77,6 @@ public theorem zeroSingleton_hasWeightedZeroSum (n : ℕ) (hn : 2 ≤ n) :
   · simp
 
 
-/-- **Square-weighted Davenport constant of even squares is at least four.** Let $n \ge 2$ be an
-even perfect square. Write $S(n)$ for the set of nonzero squares in
-$\mathbb{Z}_n = \mathbb{Z}/n\mathbb{Z}$ and $D_{S(n)} \in \mathbb{N} \cup \{\infty\}$ for the
-weighted Davenport constant of $\mathbb{Z}_n$ with weight set $S(n)$, a weight acting by
-multiplication. Then $D_{S(n)} \ge 4$.
-
-Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-Sequences 27 (2024), Article 24.6.6, Theorem 12. -/
-public theorem_wanted weightedDavenport_squareSet_evenSquare_lowerBound (n : ℕ)
-    (hn : 2 ≤ n) (heven : Even n) (hsquare : IsSquare n) :
-    4 ≤ weightedDavenport (zmodWeightReps (squareSet n)) (ZMod n)
-
 /-- **Consecutive square-weighted constant of an even power of two is at most four.** For every
 even natural number $r \ne 0$, the consecutive $S(2^r)$-weighted zero-sum constant satisfies
 $C_{S(2^r)} \le 4$, where $S(2^r)$ is the set of nonzero squares of $\mathbb{Z}/2^r\mathbb{Z}$.
@@ -136,17 +124,6 @@ public theorem_wanted no_squareWeightedSubseq_pair_of_reduction (p r : ℕ)
     (hred : ¬HasWeightedZeroSumSubseq (squareSet p)
       (fun i => (ZMod.cast (S i) : ZMod p))) :
     ¬HasWeightedZeroSumSubseq (squareSet (p ^ r)) S
-
-/-- **The square-weighted Davenport constant of an odd modulus is at least three.** Let $n \ge 2$
-be odd, let $S(n)$ be the set of nonzero squares in $\mathbb{Z}_n$, and let $A$ be the set of
-integers $a$ with $0 \le a < n$ whose residue modulo $n$ lies in $S(n)$. Then the $A$-weighted
-Davenport constant $D_{S(n)}$ of $\mathbb{Z}_n$ is at least $3$.
-
-Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-Sequences 27 (2024), Article 24.6.6, Theorem 19. -/
-public theorem_wanted weightedDavenport_squareSet_odd_lowerBound (n : ℕ)
-    (hn : 2 ≤ n) (hnOdd : Odd n) :
-    3 ≤ weightedDavenport (zmodWeightReps (squareSet n)) (ZMod n)
 
 /-- **Square-weighted Davenport constant for an even 2-adic valuation of at least two.** Let
 $n \ge 2$ be a natural number whose exponent $v_2(n)$ of $2$ is even and at least $2$. Write

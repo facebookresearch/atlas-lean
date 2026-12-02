@@ -299,22 +299,23 @@ private theorem sweep_le_and_good_or_le {ℓ : SemiMetric X} {xstar : X}
     exact ⟨s₀, h₁, hrest.le, hts, by omega, by omega, by linarith⟩
 
 /-- **Depth reached by SOO along an optimal branch.** Let `(X_{h,i}, x_{h,i})` be a hierarchical
-partition `P` of a set `X` with branching factor `K`, let `ℓ` be a semi-metric on `X`, let
-`f : X → ℝ` be locally smooth around a maximizer `x*` with respect to `ℓ`, with maximum
-`f* = f x*`, and let `δ` bound the diameters of the cells (`BoundsDiameters`). For `l ≥ 0` let
-`I_l = {i : 0 ≤ i ≤ K ^ l - 1, f (x_{l,i}) + δ l ≥ f*}`. Let `H ≥ 1` and `t ≥ 1` be integers, and
-consider a run of SOO (`IsSOORun`) with budget `n ≥ t` and the constant depth function equal to
-`H`. Let `h*_t` be the largest depth of a node whose cell contains `x*` among the first `t` nodes
-that the run expands (the first is the root). Then, for every integer `h` with `0 ≤ h ≤ H`,
-`t ≥ H ∑_{l=0}^{h} |I_l|` implies `h*_t ≥ h`.
+partition `P` of a set `X` with branching factor `K`, let `ℓ` be a semi-metric on `X`, and let
+`f : X → ℝ` be locally smooth around a maximizer `x* ∈ X` with respect to `ℓ`, the condition of
+`IsLocallySmoothAroundMax` at the point `x*`: `f x ≤ f x*` and `f x* - f x ≤ ℓ x x*` for every
+`x ∈ X`. Let `f* = f x*`, and let `δ` bound the diameters of the cells (`BoundsDiameters`). For
+`l ≥ 0` let `I_l = {i : 0 ≤ i ≤ K ^ l - 1, f (x_{l,i}) + δ l ≥ f*}`. Let `H ≥ 1` and `t ≥ 1` be
+integers, and consider a run of SOO (`IsSOORun`) with budget `n ≥ t` and the constant depth
+function equal to `H`, which expands the nodes `e 0, e 1, …` in this order (the first is the
+root). Then, for every integer `h` with `0 ≤ h ≤ H`, if `t ≥ H ∑_{l=0}^{h} |I_l|`, one of the first
+`t` nodes `e 0, …, e (t - 1)` that the run expands has a cell that contains `x*` and a depth at
+least `h`.
 
-In Lean, `f` is locally smooth around `x*` as in `IsLocallySmoothAroundMax` with the maximizer
-named: the hypothesis `hf` says `f x ≤ f x*` and `f x* - f x ≤ ℓ x x*` for every `x`. `I_l` is
-the finite set of the indices `i : Fin (K ^ l)` with `f x* ≤ f (P.center l i) + δ l`, and `|I_l|`
-its cardinality. The run expands the nodes
-`e 0, e 1, …` and returns the node `r`, so the first `t` nodes that it expands are
-`e 0, …, e (t - 1)`, and the conclusion `h*_t ≥ h` reads: some `s < t` has
-`x* ∈ P.cell (e s).1 (e s).2` and `h ≤ (e s).1`.
+In Lean, `hf` is the local smoothness around `x*`, `I_l` is the finite set of the indices
+`i : Fin (K ^ l)` with `f x* ≤ f (P.center l i) + δ l`, and `|I_l|` its cardinality. The run
+returns the node `r`, and the conclusion reads: some `s < t` has `x* ∈ P.cell (e s).1 (e s).2` and
+`h ≤ (e s).1`. With `h*_t` the largest depth of a node whose cell contains `x*` among
+`e 0, …, e (t - 1)`, which exists as `e 0` is the root, the conclusion is `h*_t ≥ h`, the form in
+which the sources state it.
 
 The sources state this for any depth function, with `h_max(t)` in place of `H`. For a depth
 function that varies along the run, that statement can fail, and the statement here is restricted
