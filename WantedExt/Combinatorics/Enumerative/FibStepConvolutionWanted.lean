@@ -50,6 +50,7 @@ public import MathlibExt.NumberTheory.PellNumberSequence
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionTetranacciPentanacci
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionCompProdSumEven
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionPentaTribSecond
+public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionCompProdSumFibTribPenta
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumFibMulPenta
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumNegOnePowSubOdd
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumSumFibStepMul
@@ -339,7 +340,6 @@ theorem_wanted two_mul_compProdSum_fib_tetra_penta (n : ℕ)
       -2 * fibStep 4 n - 2 * fibStep 4 (n - 2) +
         fibStep 5 (n + 1) + fibStep 5 (n - 2) - fibStep 2 (n + 1) +
         2 * fibStep 2 n
-
 
 
 /-- **Convolution of four consecutive Fibonacci step sequences.** Write $F^{(s)}_k$ for the

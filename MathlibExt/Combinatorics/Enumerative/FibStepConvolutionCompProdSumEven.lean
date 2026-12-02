@@ -34,9 +34,6 @@ identified with the composition sums `compProdSum`, gives the even convolution i
 `l, m ≥ 1` and `n ≥ l * (m + l - 1)`. The four-fold specialization of orders 2, 3, 4 and 5
 has an explicit linear expression in the four sequences for `n ≥ 5`.
 
-The triple convolution of orders 2, 3 and 5 has a linear expression in the three
-sequences for `n ≥ 5`.
-
 ## References
 
 Robert Frontczak and Karol Gryszka, "General Convolution Sums Involving Fibonacci $m$-Step
@@ -46,11 +43,6 @@ convolution is Theorem 35, equation (38) (p. 21); the four-fold convolution is T
 denominators (§1, p. 2) and comparing coefficients; the source derives it from Theorem 31,
 equation (36), with $m = 2$.
 <https://cs.uwaterloo.ca/journals/JIS/VOL27/Gryszka/gryszka12.pdf#page=20>.
-
-The triple convolution of orders 2, 3 and 5 is Theorem 29 (p. 19). Its proof here
-clears the denominators as in `fibStepGF_four` and uses `cast_compProdSum_fibStep`
-to compare coefficients.
-<https://cs.uwaterloo.ca/journals/JIS/VOL27/Gryszka/gryszka12.pdf#page=19>.
 -/
 
 @[expose] public section
@@ -398,67 +390,3 @@ theorem two_mul_compProdSum_four (n : ℕ) (hn : 5 ≤ n) :
   exact h
 
 end MathlibExt.Combinatorics.Enumerative.FibStepConvolutionWanted
-
-namespace MathlibExt.Combinatorics.Enumerative.FibStepConvolutionCompProdSumEven
-
-open MathlibExt.Combinatorics.Enumerative.FibStepConvolutionWanted PowerSeries
-
--- Clear the three denominators and check the resulting polynomial identity.
-private lemma fibStepGF_fib_trib_penta :
-    2 * (X ^ 5 * (fibStepGF 2 * fibStepGF 3 * fibStepGF 5)) =
-      fibStepGF 5 - X ^ 1 * fibStepGF 5 + X ^ 2 * fibStepGF 5 -
-        fibStepGF 3 - X ^ 2 * fibStepGF 3 + X ^ 1 * fibStepGF 2 := by
-  let D (m : ℕ) : PowerSeries ℚ := 1 - ∑ j ∈ Finset.Icc 1 m, X ^ j
-  have hD (m : ℕ) : D m * fibStepGF m = X := one_sub_sum_X_pow_mul_fibStepGF m
-  have hD₀ (m : ℕ) : D m ≠ 0 := by
-    intro hm
-    exact (X_ne_zero (R := ℚ)) (by simpa [hm] using (hD m).symm)
-  apply mul_left_cancel₀ (mul_ne_zero (mul_ne_zero (hD₀ 2) (hD₀ 3)) (hD₀ 5))
-  calc
-    _ = 2 * X ^ 5 * (D 2 * fibStepGF 2) * (D 3 * fibStepGF 3) * (D 5 * fibStepGF 5) := by ring
-    _ = (1 - X + X ^ 2) * D 2 * D 3 * (D 5 * fibStepGF 5) -
-        (1 + X ^ 2) * D 2 * D 5 * (D 3 * fibStepGF 3) +
-        X * D 3 * D 5 * (D 2 * fibStepGF 2) := by
-      simp only [hD]
-      norm_num [D, Finset.sum_Icc_succ_top]
-      ring
-    _ = _ := by ring
-
-/-- **Triple convolution of the Fibonacci 2-, 3- and 5-step numbers.** Let $F_j$, $T_j$ and $P_j$
-be the Fibonacci $2$-, $3$- and $5$-step numbers, where the Fibonacci $k$-step numbers start
-$0, 1$ and each later term is the sum of the $k$ terms before it (terms of negative index being
-$0$). For every natural number $n \ge 5$,
-
-$$2 \sum_{k_1 + k_2 + k_3 = n - 5} F_{k_1} T_{k_2} P_{k_3} =
-P_n - P_{n-1} + P_{n-2} - T_n - T_{n-2} + F_{n-1},$$
-
-where the sum runs over all triples $(k_1, k_2, k_3)$ of natural numbers with
-$k_1 + k_2 + k_3 = n - 5$.
-
-The paper prints this identity with a factor $\tfrac{1}{2}$.
-
-Source: Robert Frontczak and Karol Gryszka, "General
-Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Theorem 29. -/
-theorem two_mul_compProdSum_fib_trib_penta (n : ℕ)
-    (hn : 5 ≤ n) :
-    2 * compProdSum
-        (fun i k => ![fibStep 2, fibStep 3, fibStep 5] i k) (n - 5) =
-      fibStep 5 n - fibStep 5 (n - 1) + fibStep 5 (n - 2) -
-        fibStep 3 n - fibStep 3 (n - 2) + fibStep 2 (n - 1) := by
-  have h := congrArg (coeff n (R := ℚ)) fibStepGF_fib_trib_penta
-  have h₀ (m : ℕ) : coeff n (fibStepGF m) = (fibStep m n : ℚ) := by
-    simpa using coeff_X_pow_mul_fibStepGF m 0 n
-  simp only [map_add, map_sub, coeff_ofNat_mul, coeff_X_pow_mul_fibStepGF, h₀] at h
-  rw [coeff_X_pow_mul', ite_eq_left hn] at h
-  have hs : (fun i k => ![fibStep 2, fibStep 3, fibStep 5] i k) =
-      (fun (i : Fin 3) k => fibStep (![2, 3, 5] i) k) := by
-    funext i k
-    fin_cases i <;> rfl
-  rw [hs]
-  apply Int.cast_injective (α := ℚ)
-  push_cast
-  rw [cast_compProdSum_fibStep, Fin.prod_univ_three]
-  exact h
-
-end MathlibExt.Combinatorics.Enumerative.FibStepConvolutionCompProdSumEven
