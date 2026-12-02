@@ -12,7 +12,7 @@ Authors: Avocado
 module
 
 public import MathlibExt.Algebra.Homology.CochainGradedPairingHomologyHeterogeneous
-public import MathlibExt.Algebra.Homology.LinearHomCochainPairing
+public import MathlibExt.Algebra.Homology.LinearHomCochainPairingCore
 
 /-!
 # Units and comparison maps for Hom cohomology pairings
@@ -33,8 +33,6 @@ comparisons between distinct output complexes.
 @[expose] public section
 
 set_option autoImplicit false
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 
@@ -387,21 +385,18 @@ namespace HomologicalComplex
 
 variable (R : Type u) [CommRing R]
 
-noncomputable local instance linearHomHeterogeneousChainComplexMonoidalCategory :
-    MonoidalCategory (ChainComplex (ModuleCat.{u} R) ℕ) :=
-  HomologicalComplex.monoidalCategory (ModuleCat.{u} R) (ComplexShape.down ℕ)
-
 noncomputable abbrev linearHomCochainComplex
     (K : ChainComplex (ModuleCat.{u} R) ℕ) (M : ModuleCat.{u} R) :
     CochainComplex (ModuleCat.{u} R) ℕ :=
   (linearHomCochainComplexFunctor R (ModuleCat.{u} R) M).obj (op K)
 
-noncomputable def linearHomCochainComparison
+/-- The module Hom comparison is the generic linear Yoneda comparison. -/
+noncomputable abbrev linearHomCochainComparison
     {K L : ChainComplex (ModuleCat.{u} R) ℕ}
     {M N : ModuleCat.{u} R} (f : K ⟶ L) (a : M ⟶ N) :
     linearHomCochainComplex R L M ⟶ linearHomCochainComplex R K N :=
-  (linearHomCochainComplexFunctor R (ModuleCat.{u} R) M).map f.op ≫
-    ((linearHomCochainComplexBifunctor R (ModuleCat.{u} R)).map a).app (op K)
+  linearYonedaCochainComparison R (ModuleCat.{u} R) f a
+
 
 
 end HomologicalComplex
