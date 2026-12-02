@@ -51,19 +51,6 @@ public theorem_wanted sum_count_eq_sum_card_parts_count_ge (n k : ℕ) (hk : 1 �
     ∑ p : Nat.Partition n, p.parts.count k =
       ∑ p : Nat.Partition n, (p.parts.toFinset.filter fun i => k ≤ p.parts.count i).card
 
-/-- **Total number of parts of $n$-color partitions via the divisor sum.** For $r \ge 0$ let
-$C(r)$ be the number of $n$-color partitions of $r$, and let $T_o(r)$ (resp. $T_e(r)$) be the
-total number of parts, counted with multiplicity, over the $n$-color partitions of $r$ having an
-odd (resp. even) number of parts. Then for every $m \ge 1$,
-$$T_o(m) + T_e(m) = \sum_{k=1}^{m} \sigma(k)\, C(m-k),$$
-where $\sigma(k)$ is the sum of the divisors of $k$.
-
-Source: Shruti Sharma and Amandeep Kaur, *Enumerating Parts of n-Color Partitions*,
-INTEGERS 25 (2025), Article A94, Corollary 1 (`integers-2025-A94-cor-1`). -/
-public theorem_wanted nColor_totalParts_eq_sum_sigma (m : ℕ) (hm : 1 ≤ m) :
-    (∑ s ∈ (nColorPartitions m).filter (fun s => Odd s.card), s.card) +
-        ∑ s ∈ (nColorPartitions m).filter (fun s => Even s.card), s.card =
-      ∑ k ∈ Finset.Icc 1 m, ArithmeticFunction.sigma 1 k * (nColorPartitions (m - k)).card
 
 /-- **Odd-divisor sum via the total number of parts of $n$-color partitions.** For $r \ge 0$
 let $T_o(r)$ (resp. $T_e(r)$) be the total number of parts, counted with multiplicity, over the
@@ -96,22 +83,6 @@ public theorem_wanted nColor_oddParts_eq_sum_sigmaOdd (m : ℕ) (hm : 1 ≤ m) :
     ∑ s ∈ nColorPartitions m, (s.filter fun p => Odd p.1).card =
       ∑ k ∈ Finset.Icc 1 m, sigmaOdd k * (nColorPartitions (m - k)).card
 
-/-- **Parts in a residue class over n-color partitions as a divisor sum.** Let $r$ and $k$ be
-natural numbers with $0 < k < r$. For $i \ge 0$ let $C(k \bmod r, i)$ be the total number of
-parts of size congruent to $k$ modulo $r$, counted with multiplicity, over the $n$-color
-partitions of $i$, and let $C(i)$ be the number of $n$-color partitions of $i$. Then for every
-$m \ge 1$,
-$$
-C(k \bmod r, m) = \sum_{j=1}^{m} \Bigl(\sum_{d \mid j,\ d \equiv k \pmod{r}} d\Bigr) C(m-j).
-$$
-
-Source: Shruti Sharma and Amandeep Kaur, *Enumerating Parts of n-Color Partitions*,
-INTEGERS 25 (2025), Article A94, Corollary 6 (`integers-2025-A94-cor-6`). -/
-public theorem_wanted nColor_partsModEq_eq_sum (m r k : ℕ) (hm : 1 ≤ m) (hk : 0 < k)
-    (hkr : k < r) :
-    ∑ s ∈ nColorPartitions m, (s.filter fun p => p.1 % r = k).card =
-      ∑ j ∈ Finset.Icc 1 m,
-        (∑ d ∈ j.divisors.filter (fun d => d % r = k), d) * (nColorPartitions (m - j)).card
 
 /-- **Odd divisor sums count the parts of distinct $n$-color partitions.** Call an $n$-color
 partition distinct when no colored part occurs more than once. For $m \ge 1$, let $C_o(D, m)$

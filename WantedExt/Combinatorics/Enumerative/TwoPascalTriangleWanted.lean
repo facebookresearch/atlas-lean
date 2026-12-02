@@ -19,7 +19,9 @@ public import MathlibExt.Combinatorics.Enumerative.GouldTrinomialIdentities
 public import MathlibExt.Combinatorics.Enumerative.RiordanArraySum
 public import MathlibExt.Combinatorics.Enumerative.SprugnoliBinomialSum
 public import MathlibExt.Combinatorics.Enumerative.TrinomialAlternatingColumn
+public import MathlibExt.Combinatorics.Enumerative.TrinomialAlternatingResidues
 public import MathlibExt.Combinatorics.Enumerative.TrinomialAlternatingSquare
+public import MathlibExt.Combinatorics.Enumerative.TrinomialAlternatingWeightedDiagonal
 public import MathlibExt.Combinatorics.Enumerative.TrinomialBinomialTransform
 public import MathlibExt.Combinatorics.Enumerative.TrinomialBinet
 public import MathlibExt.Combinatorics.Enumerative.TrinomialConvolution
@@ -76,36 +78,6 @@ public theorem_wanted sum_trinomialCoefficient_arith_prog (n x b : ℕ) (hxb : x
       z ^ n * (1 / b) * ∑ j ∈ Finset.Icc 1 b,
         w ^ ((j : ℤ) * ((n : ℤ) - x)) * (1 + z * w ^ j + (z * w ^ j)⁻¹) ^ n
 
-/-- **Alternating trinomial sums over residue classes modulo 3 and 5.** Write
-$\binom{n}{k}_2$ for the trinomial coefficient, the coefficient of $x^k$ in $(1+x+x^2)^n$, and
-$L_m$ for the Lucas numbers ($L_0 = 2$, $L_1 = 1$, $L_{m+2} = L_{m+1} + L_m$). Let $n$ and $x$ be
-natural numbers.
-
-If $x < 3$, then $3 \sum_{k=0}^{2n} (-1)^{k+x} \binom{n}{3k+x}_2$ equals $(-1)^n 2^{n+1} + 1$
-when $n \equiv x \pmod 3$, and $(-1)^{n+1} 2^n + 1$ otherwise.
-
-If $x < 5$, let $S = 5 \sum_{k=0}^{2n} (-1)^{k+x} \binom{n}{5k+x}_2$. Then
-$S = 2 (-1)^n L_{2n} + 1$ when $n \equiv x \pmod 5$, $S = (-1)^{n+1} L_{2n+1} + 1$ when
-$n \equiv x \pm 1 \pmod 5$, and $S = (-1)^n L_{2n-1} + 1$ when $n \ge 1$ and
-$n \equiv x \pm 2 \pmod 5$.
-
-The paper does not bound $x$; the last case excludes $n = 0$, where it would need $L_{-1}$.
-
-Source: Yassine Otmani, *The 2-Pascal Triangle and a Related Riordan Array*, Journal of
-Integer Sequences 28 (2025), Article 25.3.5, Corollary 10 (`jis-2025-25.3.5-cor-10`). -/
-public theorem_wanted trinomialCoefficient_alternating_sums_mod_three_five (n x : ℕ) :
-    (x < 3 →
-      3 * ∑ k ∈ Finset.range (2 * n + 1),
-          (trinomialCoefficient n (3 * k + x) : ℤ) * (-1) ^ (k + x) =
-        if n ≡ x [MOD 3] then (-1) ^ n * 2 ^ (n + 1) + 1 else (-1) ^ (n + 1) * 2 ^ n + 1) ∧
-    (x < 5 →
-      let S := 5 * ∑ k ∈ Finset.range (2 * n + 1),
-          (trinomialCoefficient n (5 * k + x) : ℤ) * (-1) ^ (k + x)
-      (n ≡ x [MOD 5] → S = 2 * (-1) ^ n * lucasNumber (2 * n) + 1) ∧
-        (n ≡ x + 1 [MOD 5] ∨ x ≡ n + 1 [MOD 5] → S = (-1) ^ (n + 1) * lucasNumber (2 * n + 1) + 1) ∧
-        (1 ≤ n → n ≡ x + 2 [MOD 5] ∨ x ≡ n + 2 [MOD 5] →
-          S = (-1) ^ n * lucasNumber (2 * n - 1) + 1))
-
 /-- **Alternating sums of trinomial coefficients in an arithmetic progression.** Write
 $\binom{n}{k}_2$ for the trinomial coefficient, the coefficient of $t^k$ in $(1 + t + t^2)^n$.
 For natural numbers $n$, $x$, $b$ with $b$ even and $x < b$,
@@ -126,28 +98,6 @@ public theorem_wanted sum_trinomialCoefficient_arith_prog_alternating (n x b : �
         Real.cos (Real.pi * ((n : ℝ) - x) * (1 + 2 * j) / b) *
           (1 + 2 * Real.cos (Real.pi * (2 * j + 1) / b)) ^ n
 
-/-- **Sums of squares and products of trinomial coefficients with even index.** Write
-$\binom{n}{k}_2$ for the trinomial coefficient, the coefficient of $t^k$ in $(1+t+t^2)^n$. For
-every $n \in \mathbb{N}$ let $c_n = \binom{n}{n/2}_2$ if $n$ is even and $c_n = 0$ if $n$ is odd.
-Then
-$$\sum_{k=0}^{n} \binom{n}{2k}_2^2 = \frac{1}{2}\binom{2n}{2n}_2 + \frac{1}{2}\binom{n}{n}_2$$
-and
-$$\sum_{k=0}^{\lfloor n/2 \rfloor} \binom{n}{n-2k}_2 \binom{n}{2k}_2 =
-\frac{1}{2}\binom{2n}{n}_2 + \frac{1}{2} c_n.$$
-
-For odd $n$ the paper's $\binom{n}{n/2}_2$ is read as $0$: the floor reading fails, e.g. at
-$n = 1$ the left side is $1$ while $\frac{1}{2}\binom{2}{1}_2 + \frac{1}{2}\binom{1}{0}_2 = 3/2$.
-
-Source: Yassine Otmani, *The 2-Pascal Triangle and a Related Riordan Array*, Journal of
-Integer Sequences 28 (2025), Article 25.3.5, Theorem 26 (`jis-2025-25.3.5-thm-26`). -/
-public theorem_wanted sum_trinomialCoefficient_even_sq (n : ℕ) :
-    ∑ k ∈ Finset.range (n + 1), (trinomialCoefficient n (2 * k) : ℚ) ^ 2 =
-        (trinomialCoefficient (2 * n) (2 * n) : ℚ) / 2 + (trinomialCoefficient n n : ℚ) / 2 ∧
-      ∑ k ∈ Finset.range (n / 2 + 1),
-          (trinomialCoefficient n (n - 2 * k) : ℚ) * trinomialCoefficient n (2 * k) =
-        (trinomialCoefficient (2 * n) n : ℚ) / 2 +
-          (if Even n then (trinomialCoefficient n (n / 2) : ℚ) else 0) / 2
-
 /-- **Weighted diagonal sums of trinomial coefficients by coefficient extraction.** Write
 $\binom{n}{k}_2$ for the trinomial coefficient, the coefficient of $t^k$ in $(1+t+t^2)^n$,
 $[t^m]\,g$ for the coefficient of $t^m$ in a power series $g$, and $f_k = [t^k]\,f$. For every
@@ -164,19 +114,6 @@ public theorem_wanted sum_trinomialCoefficient_diagonal_weighted (n : ℕ) (hn :
         (trinomialCoefficient (n - k) k : ℚ) * n / (n - k : ℕ) * coeff k f =
       coeff (2 * n) ((1 - X + X ^ 2) ^ (n - 1) * (3 - 4 * X + 2 * X ^ 2) * (1 - X)⁻¹ *
         f.subst (X ^ 3 * ((1 - X + X ^ 2) * (1 - X))⁻¹))
-
-/-- **Alternating weighted diagonal sum of trinomial coefficients.** Write $\binom{n}{k}_2$ for
-the trinomial coefficient, the coefficient of $t^k$ in $(1+t+t^2)^n$. For every integer $n > 0$
-let $S_n = \sum_{k=0}^{\lfloor 2n/3 \rfloor} \binom{n-k}{k}_2 \frac{n}{n-k} (-1)^k$, a rational
-number. Then $S_n = 1$ if $n \equiv 1$ or $n \equiv 3 \pmod 4$, $S_n = -1$ if
-$n \equiv 2 \pmod 4$, and $S_n = 3$ if $n \equiv 0 \pmod 4$.
-
-Source: Yassine Otmani, *The 2-Pascal Triangle and a Related Riordan Array*, Journal of
-Integer Sequences 28 (2025), Article 25.3.5, Corollary 35 (`jis-2025-25.3.5-cor-35`). -/
-public theorem_wanted sum_trinomialCoefficient_diagonal_alternating (n : ℕ) (hn : 0 < n) :
-    let S := ∑ k ∈ Finset.range (2 * n / 3 + 1),
-      (trinomialCoefficient (n - k) k : ℚ) * n / (n - k : ℕ) * (-1) ^ k
-    (n % 4 = 1 ∨ n % 4 = 3 → S = 1) ∧ (n % 4 = 2 → S = -1) ∧ (n % 4 = 0 → S = 3)
 
 /-- **Trinomial coefficients along lines from a square-root series.** Write
 $\binom{n}{k}_2$ for the trinomial coefficient, the coefficient of $x^k$ in $(1+x+x^2)^n$, and
