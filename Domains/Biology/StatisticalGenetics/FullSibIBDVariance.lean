@@ -84,7 +84,9 @@ for a finite nonempty family of autosomes with lengths `l k > 0`, total length `
 * the genome-wide IBD and IBD2 proportions have covariance `Var[π_g]`, so their correlation is
   the ratio of their standard deviations;
 * for `n = 22` and `L = 35`, bounds that give the genome-wide numerical values Visscher et al.
-  report: `0.039`, an IBD2 variance larger by about 30 %, and the correlation `0.89`; the ratio
+  report: the standard deviation `0.039`, a ratio of the IBD2 to the IBD variance between `1.27`
+  and `1.28` (an IBD2 variance larger by about 27 %, which Visscher et al. report as about 30 %
+  after rounding the coefficients of `1 / L ^ 2`), and the correlation `0.89`; the ratio
   `√((1 / 16) / (5 / 64))` of the first-order standard deviations `√(1 / (16 * L))` and
   `√(5 / (64 * L))`, the same for every `L`, is also within `0.005` of `0.89`.
 
@@ -833,7 +835,8 @@ Then:
   `5 / (64 * 35) - 99 / (256 * 35 ^ 2)` for the IBD2 proportion and
   `1 / (16 * 35) - 22 / (64 * 35 ^ 2)` for the IBD proportion, have ratio between `1.27` and
   `1.28`; Visscher et al. further round the coefficients `22 / 64` and `99 / 256` to `1 / 3`,
-  which gives a ratio of about `1.29`, and report the IBD2 variance as larger by about 30 %;
+  which gives the ratio `461 / 356 ≈ 1.295` (a value this theorem does not state), and report
+  the IBD2 variance as larger by about 30 %;
 * the genome-wide IBD and IBD2 proportions have covariance `Var[π_g]`, so their correlation,
   the covariance divided by the product of the standard deviations, equals the ratio of the
   standard deviation of `π_g` to that of the genome-wide IBD2 proportion; the square root of the
