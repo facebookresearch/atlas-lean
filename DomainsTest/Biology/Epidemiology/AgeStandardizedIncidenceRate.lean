@@ -28,7 +28,7 @@ open scoped NNReal
 /-! ### Two age groups with independent Poisson counts
 
 The standard weights are `w = (1 / 2, 1 / 2)`. The study population has person-years
-`Y = (10, 20)` and incidence rates `r = (1, 2)`, so the counts are independent with laws `Po(10)`
+`Y = (10, 20)` and true rates `r = (1, 2)`, so the counts are independent with laws `Po(10)`
 and `Po(40)`: they are the coordinates of `ℕ²` under the product of these laws. Then
 `E[ASR] = 1 / 2 * 1 + 1 / 2 * 2 = 3 / 2` and
 `Var(ASR) = 1 / 4 * 1 / 10 + 1 / 4 * 2 / 20 = 1 / 20`. -/
@@ -74,21 +74,28 @@ example : directlyStandardizedRate w (fun i => (d i ![3, 8] : ℝ) / Y i) = 7 / 
 -- The expected ASR is `∑ i, w i * r i = 3 / 2`, the crude rate of the standard population under
 -- the rates `r`.
 example : ∫ ω, directlyStandardizedRate w (fun i => (d i ω : ℝ) / Y i) ∂P = 3 / 2 := by
-  rw [(directlyStandardizedRate_poisson hw hw1 hY hind hd).2.1]
-  norm_num [w, r, Fin.sum_univ_two]
-
-example : crudeRate w (fun i => (r i : ℝ)) = 3 / 2 := by
   rw [(directlyStandardizedRate_poisson hw hw1 hY hind hd).2.2.1]
   norm_num [w, r, Fin.sum_univ_two]
 
+example : crudeRate w (fun i => (r i : ℝ)) = 3 / 2 := by
+  rw [(directlyStandardizedRate_poisson hw hw1 hY hind hd).2.2.2.1]
+  norm_num [w, r, Fin.sum_univ_two]
+
+-- The ASR is square-integrable and the plug-in variance estimator integrable.
+example : MemLp (fun ω => directlyStandardizedRate w (fun i => (d i ω : ℝ) / Y i)) 2 P :=
+  (directlyStandardizedRate_poisson hw hw1 hY hind hd).2.1
+
+example : Integrable (fun ω => ∑ i, w i ^ 2 * (d i ω : ℝ) / (Y i : ℝ) ^ 2) P :=
+  (directlyStandardizedRate_poisson hw hw1 hY hind hd).2.2.2.2.2.1
+
 -- The variance of the ASR is `1 / 20`, and so is the expectation of the plug-in estimator.
 example : Var[fun ω => directlyStandardizedRate w (fun i => (d i ω : ℝ) / Y i); P] = 1 / 20 := by
-  rw [(directlyStandardizedRate_poisson hw hw1 hY hind hd).2.2.2.1]
+  rw [(directlyStandardizedRate_poisson hw hw1 hY hind hd).2.2.2.2.1]
   norm_num [w, r, Y, Fin.sum_univ_two]
 
 example : ∫ ω, ∑ i, w i ^ 2 * (d i ω : ℝ) / (Y i : ℝ) ^ 2 ∂P = 1 / 20 := by
-  rw [(directlyStandardizedRate_poisson hw hw1 hY hind hd).2.2.2.2.1,
-    (directlyStandardizedRate_poisson hw hw1 hY hind hd).2.2.2.1]
+  rw [(directlyStandardizedRate_poisson hw hw1 hY hind hd).2.2.2.2.2.2.1,
+    (directlyStandardizedRate_poisson hw hw1 hY hind hd).2.2.2.2.1]
   norm_num [w, r, Y, Fin.sum_univ_two]
 
 /-! ### A second population with another age structure
@@ -118,7 +125,7 @@ private theorem hd' : ∀ i, HasLaw (d i) (poissonMeasure (r i * Y' i)) P' :=
 
 example : ∫ ω, directlyStandardizedRate w (fun i => (d i ω : ℝ) / Y' i) ∂P' =
     ∫ ω, directlyStandardizedRate w (fun i => (d i ω : ℝ) / Y i) ∂P :=
-  ((directlyStandardizedRate_poisson hw hw1 hY hind hd).2.2.2.2.2 P' Y' r d hY' hd').1 rfl
+  ((directlyStandardizedRate_poisson hw hw1 hY hind hd).2.2.2.2.2.2.2 P' Y' r d hY' hd').1 rfl
 
 example : crudeRate (fun i => (Y i : ℝ)) (fun i => (r i : ℝ)) = 5 / 3 := by
   norm_num [crudeRate_eq_sum_mul_div, Y, r, Fin.sum_univ_two]
@@ -144,13 +151,13 @@ private theorem hr'' : ∀ i, r i ≤ r'' i := by
 
 example : ∫ ω, directlyStandardizedRate w (fun i => (d i ω : ℝ) / Y i) ∂P ≤
     ∫ ω, directlyStandardizedRate w (fun i => (d i ω : ℝ) / Y' i) ∂P'' :=
-  ((directlyStandardizedRate_poisson hw hw1 hY hind hd).2.2.2.2.2 P'' Y' r'' d hY' hd'').2 hr''
+  ((directlyStandardizedRate_poisson hw hw1 hY hind hd).2.2.2.2.2.2.2 P'' Y' r'' d hY' hd'').2 hr''
 
 private theorem hind'' : iIndepFun d P'' :=
   iIndepFun_pi (X := fun _ (n : ℕ) => n) fun _ => measurable_id.aemeasurable
 
 example : ∫ ω, directlyStandardizedRate w (fun i => (d i ω : ℝ) / Y' i) ∂P'' = 2 := by
-  rw [(directlyStandardizedRate_poisson hw hw1 hY' hind'' hd'').2.1]
+  rw [(directlyStandardizedRate_poisson hw hw1 hY' hind'' hd'').2.2.1]
   norm_num [w, r'', Fin.sum_univ_two]
 
 end Domains.Biology.Epidemiology.AgeStandardizedIncidenceRate.Tests
