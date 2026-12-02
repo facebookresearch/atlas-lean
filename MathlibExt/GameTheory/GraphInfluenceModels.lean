@@ -107,8 +107,8 @@ noncomputable def LinearThresholdModel.toGeneral {G : Digraph V} (L : LinearThre
     (Finset.sum_le_sum_of_subset_of_nonneg Finset.inter_subset_right
       (fun u _ _ => L.weight_nonneg u v)).trans (L.sum_le_one v)⟩
 
-/-- Keep current adopters and activate each vertex whose threshold is met by the current
-in-neighbors. Updates within one round are simultaneous. -/
+/-- Keep current adopters and activate each vertex whose threshold is at most its score on
+its currently active in-neighbors. Updates within one round are simultaneous. -/
 noncomputable def thresholdRound (G : Digraph V) (M : GeneralThresholdModel V)
     (θ : V → ℝ) (active : Finset V) : Finset V := by
   classical
@@ -123,8 +123,8 @@ theorem mem_thresholdRound {G : Digraph V} {M : GeneralThresholdModel V}
   classical
   simp [thresholdRound]
 
-/-- The eventual active set of a threshold process. An increasing sequence of subsets of `V`
-reaches a fixed point after at most `card V` rounds. -/
+/-- The eventual active set of a threshold process. Since the rounds are iterates of the
+same inflationary update, the process is stable after at most `card V` rounds. -/
 noncomputable def thresholdFinal (G : Digraph V) (M : GeneralThresholdModel V)
     (seed : Finset V) (θ : V → ℝ) : Finset V :=
   (thresholdRound G M θ)^[Fintype.card V] seed
@@ -188,6 +188,12 @@ noncomputable def availableTrials (G : Digraph V) (s : CascadeState V) : Finset 
   exact Finset.univ.filter (fun e => G.Adj e.1 e.2 ∧ e.1 ∈ s.active ∧
     e.2 ∉ s.active ∧ e ∉ s.tried)
 
+/-- A state in which every vertex is active has no eligible trials. -/
+theorem availableTrials_eq_empty_of_active_eq_univ (G : Digraph V) (s : CascadeState V)
+    (h : s.active = Finset.univ) : availableTrials G s = ∅ := by
+  classical
+  simp [availableTrials, h]
+
 /-- A deterministic choice of a trial from each nonempty eligible set. Such a choice can
 implement a fixed edge order, without referring to trial samples. -/
 structure TrialOrder (V : Type*) where
@@ -206,7 +212,13 @@ noncomputable def cascadeStep (G : Digraph V) (M : CascadeModel V) (order : Tria
       insert e s.tried⟩
   else s
 
-/-- If a cascade can move, one previously untried ordered pair is added to its history. -/
+/-- A cascade step leaves a state unchanged when there is no eligible trial. -/
+theorem cascadeStep_of_no_trials (G : Digraph V) (M : CascadeModel V) (order : TrialOrder V)
+    (sample : V × V → ℝ) (s : CascadeState V) (h : ¬ (availableTrials G s).Nonempty) :
+    cascadeStep G M order sample s = s := by
+  rw [cascadeStep, dite_eq_right h]
+
+/-- If a cascade can move, the number of tried ordered pairs increases by one. -/
 theorem cascadeStep_card_tried (G : Digraph V) (M : CascadeModel V) (order : TrialOrder V)
     (sample : V × V → ℝ) (s : CascadeState V) (h : (availableTrials G s).Nonempty) :
     (cascadeStep G M order sample s).tried.card = s.tried.card + 1 := by
@@ -260,7 +272,8 @@ noncomputable def thresholdInfluence (G : Digraph V) (M : GeneralThresholdModel 
     (seed : Finset V) : ℝ≥0∞ :=
   ∫⁻ θ, (thresholdFinal G M seed θ).card ∂(uniformCoordinates V)
 
-/-- With every vertex seeded, the final active count is the number of vertices. -/
+/-- With every vertex seeded, the influence (the expected final active count) is the number
+of vertices. -/
 @[simp] theorem thresholdInfluence_univ (G : Digraph V) (M : GeneralThresholdModel V) :
     thresholdInfluence G M Finset.univ = Fintype.card V := by
   have h (θ : V → ℝ) : thresholdFinal G M Finset.univ θ = Finset.univ :=
@@ -272,5 +285,16 @@ noncomputable def thresholdInfluence (G : Digraph V) (M : GeneralThresholdModel 
 noncomputable def cascadeInfluence (G : Digraph V) (M : CascadeModel V) (order : TrialOrder V)
     (seed : Finset V) : ℝ≥0∞ :=
   ∫⁻ sample, (cascadeFinal G M order seed sample).active.card ∂(uniformCoordinates (V × V))
+
+/-- With every vertex seeded, the cascade influence (the expected final active count) is
+the number of vertices. -/
+@[simp] theorem cascadeInfluence_univ (G : Digraph V) (M : CascadeModel V)
+    (order : TrialOrder V) : cascadeInfluence G M order Finset.univ = Fintype.card V := by
+  let s : CascadeState V := ⟨Finset.univ, ∅⟩
+  have h (sample : V × V → ℝ) : cascadeFinal G M order Finset.univ sample = s :=
+    Function.iterate_fixed (cascadeStep_of_no_trials G M order sample s (by
+      rw [availableTrials_eq_empty_of_active_eq_univ G s rfl]
+      simp)) _
+  simp [cascadeInfluence, h, s, lintegral_const]
 
 end MathlibExt.GameTheory.GraphInfluenceModels
