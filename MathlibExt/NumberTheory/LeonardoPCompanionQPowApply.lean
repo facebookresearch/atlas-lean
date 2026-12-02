@@ -16,6 +16,8 @@ public import Mathlib.Data.Matrix.Basic
 public import Mathlib.Order.Interval.Finset.Nat
 import Mathlib.Data.List.GetD
 import Mathlib.Data.Matrix.Mul
+import Mathlib.Data.Nat.ModEq
+import Mathlib.Data.Nat.Periodic
 
 /-!
 # Entries of the powers of the companion matrix `Q_p`
@@ -29,7 +31,9 @@ by $Q_p^n$ shifts its Hankel matrix $R_{p,m}$ to $R_{p,m+n}$.
 
 For natural numbers $p \ge 1$ and $n \ge 1$, the difference $A_p(n) - A_p(n-p)$ is the
 Fibonacci $p$-number $F_p(n)$. The proof uses the initial window and the recurrence for $A_p$
-to show that the difference obeys the Fibonacci $p$-recurrence.
+to show that the difference obeys the Fibonacci $p$-recurrence. For $p \ge 2$ and
+$n \ge 1$, the defect $A_p(n) - A_p(n-1) - A_p(n-p-1)$ is $1$ when
+$n \equiv 1 \pmod p$ and $0$ otherwise.
 
 For natural numbers $p \ge 2$ and $n \ge 1$, the correction in the four-term
 inhomogeneous identity for $B_p$ is periodic in $n$ modulo $p$: it is $1$ in
@@ -40,7 +44,7 @@ positive-index case of Proposition 7(ii).
 
 * Kantaphon Kuhapatanakul and Pongpol Ruankong, *On generalized Leonardo $p$-numbers*,
   Journal of Integer Sequences 27 (2024), Article 24.4.6, Theorem 5 (p. 4),
-  Proposition 7(ii) (p. 6), Theorem 9 (p. 7), and Theorem 10 (pp. 7–8).
+  Proposition 7(i)–(ii) (p. 6), Theorem 9 (p. 7), and Theorem 10 (pp. 7–8).
   <https://cs.uwaterloo.ca/journals/JIS/VOL27/Kuhapatanakul/kuha13.pdf>
 -/
 
@@ -483,6 +487,57 @@ theorem seqAZ_of_mem_one (p : ℕ) (z : ℤ)
   unfold seqAZ
   rw [hSeqZ_of_mem _ p z (by omega) (by omega)]
   simp [show ¬ (z ≤ 0) by omega]
+
+/-- **Recurrence for the sequence $A_p$.** For natural numbers $p \ge 2$ and $n \ge 1$, the
+auxiliary sequence $A_p$ satisfies $A_p(n) = A_p(n-1) + A_p(n-p-1) + 1$ if
+$n \equiv 1 \pmod p$, and $A_p(n) = A_p(n-1) + A_p(n-p-1)$ otherwise.
+
+Source: "On Generalized Leonardo `p`-Numbers", Journal
+of Integer Sequences 27 (2024), Article 24.4.6,
+Proposition 7. -/
+theorem seqAZ_recurrence (p n : ℕ) (hp : 2 ≤ p)
+    (hn : 1 ≤ n) :
+    seqAZ p (n : ℤ) =
+      seqAZ p ((n : ℤ) - 1) + seqAZ p ((n : ℤ) - p - 1) +
+        (if n % p = 1 % p then 1 else 0) := by
+  cases n with
+  | zero => omega
+  | succ m =>
+    -- Index the recurrence defect at `m + 1` so that its first period starts at zero.
+    let defect (k : ℕ) : ℤ :=
+      seqAZ p ((k : ℤ) + 1) - seqAZ p (k : ℤ) - seqAZ p ((k : ℤ) - p)
+    have hperiod : Function.Periodic defect p := by
+      intro k
+      have h := seqAZ_rec p (by omega) ((k : ℤ) + p + 1)
+      rw [add_sub_cancel_right,
+        show (k : ℤ) + p + 1 - p = (k : ℤ) + 1 by omega,
+        show (k : ℤ) + p + 1 - 2 * (p : ℤ) - 1 = (k : ℤ) - p by omega] at h
+      dsimp only [defect]
+      push_cast
+      rw [add_sub_cancel_right]
+      omega
+    have hwindow (k : ℕ) (hk : k < p) : defect k = if k = 0 then 1 else 0 := by
+      dsimp only [defect]
+      rw [seqAZ_of_mem_one p ((k : ℤ) + 1) (by omega) (by omega),
+        seqAZ_of_mem_zero p ((k : ℤ) - p) (by omega) (by omega)]
+      by_cases h : k = 0
+      · subst k
+        simp [seqAZ_of_mem_zero p 0 (by omega) le_rfl]
+      · rw [seqAZ_of_mem_one p (k : ℤ) (by omega) (by omega), ite_eq_right h]
+        simp
+    have hv : defect m = (if m % p = 0 then 1 else 0) := by
+      rw [← hperiod.map_mod_nat m, hwindow _ (Nat.mod_lt _ (by omega))]
+    have hmod : (m + 1) % p = 1 % p ↔ m % p = 0 := by
+      change (m + 1) ≡ (0 + 1) [MOD p] ↔ m % p = 0
+      constructor
+      · intro h
+        simpa [Nat.ModEq] using Nat.ModEq.add_right_cancel' 1 h
+      · intro h
+        exact (show m ≡ 0 [MOD p] by simpa [Nat.ModEq] using h).add_right 1
+    simp only [Nat.cast_add, Nat.cast_one, add_sub_cancel_right, hmod]
+    rw [show (m : ℤ) + 1 - (p : ℤ) - 1 = (m : ℤ) - p by omega]
+    dsimp only [defect] at hv
+    omega
 
 /-- **Fibonacci $p$-numbers as differences of $A_p$.** For all natural numbers $p \ge 1$ and
 $n \ge 1$, the Fibonacci $p$-number $F_p(n)$ equals $A_p(n) - A_p(n-p)$. Here
