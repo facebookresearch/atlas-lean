@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Domains.Biology.Phylogenetics.JukesCantor
 
 /-!
 # Jaccard distance of a two-genome mixture
@@ -25,11 +25,12 @@ of `upperCurve k u = (1-z)^k`, where `z = mixtureDist k d₁ d₂ d₃`. For `k 
 in `[0, 2/3]`, and the proof does not assume that `1-2u` is positive. Appendix 1's symmetric
 tree configuration need not attain the bound: in general `h(2d) ≠ 2h(d)`.
 
-For `k > 0` and nonnegative tree distances, the two constituent references tie and every reference
-at positive distance from both scores strictly higher in the model. This strictness does not hold
-for arbitrary observed sets: a third size-`n` subset of the union also attains the minimum.
-The scalar Jukes–Cantor formula avoids importing the rate-matrix development in
-`Domains/Biology/Phylogenetics/JukesCantor.lean` (its `pDiff_eq` at unit rate).
+For `k > 0` and nonnegative tree distances, the two constituent references tie. Reference `A`
+has a smaller model distance than every reference `R` at positive distance from both constituents;
+it is the unique minimizer if every other reference satisfies this condition. Arbitrary observed
+sets need not rank this way: a third size-`n` subset of the union also attains the minimum.
+Here `h(d) = jukesCantorP d` is the unit-rate Jukes–Cantor mismatch probability, independent of
+the initial base (`jukesCantorP_eq_pDiff`). At negative `d`, `h(d) < 0` is not a probability.
 
 Source: M. Balaban and S. Mirarab, *Phylogenetic double placement of mixed samples*,
 [doi:10.1093/bioinformatics/btaa489](https://doi.org/10.1093/bioinformatics/btaa489),
@@ -38,7 +39,7 @@ Source: M. Balaban and S. Mirarab, *Phylogenetic double placement of mixed sampl
 
 @[expose] public section
 
-namespace Cslib.Bioinformatics.Assembly.TwoGenomeMixtureJaccard
+namespace Domains.Biology.Phylogenetics.TwoGenomeMixtureJaccard
 
 /-- For a positive window length `k` and a Jaccard similarity `J ∈ [0,1]`, equation (1)
 returns the per-site distance estimate `1 - (2J/(1+J))^(1/k)`. The formula is totalized
@@ -50,13 +51,21 @@ noncomputable def jaccardDistEstimator (k : ℕ) (J : ℝ) : ℝ :=
 probability is `3/4 · (1 - exp(-4d/3))` (§2.1.1). This scalar formula extends to all real `d`. -/
 noncomputable def jukesCantorP (d : ℝ) : ℝ := 3 / 4 * (1 - Real.exp (-(4 / 3) * d))
 
+open MathlibExt.Biology.Phylogenetics
+
+/-- At unit substitution rate the scalar formula agrees with the transition model for every
+initial base `i`, even for the algebraic extension to negative branch lengths. -/
+theorem jukesCantorP_eq_pDiff (d : ℝ) (i : Fin 4) : jukesCantorP d = JukesCantor.pDiff 1 d i := by
+  rw [JukesCantor.pDiff_eq, jukesCantorP, show -(4 / 3) * d = -4 * 1 * d / 3 by ring]
+
 /-- The modeled fraction of length-`k` words shared across a branch of length `d ≥ 0`
 is the `k`th power of the per-site matching probability; it is `1` for `k = 0`. -/
 noncomputable def sharedFraction (k : ℕ) (d : ℝ) : ℝ := (1 - jukesCantorP d) ^ k
 
-/-- For positive `k` and tree distances `d₁ = AR`, `d₂ = BR`, `d₃ = AB`, equation (4)
+/-- For positive `k` and nonnegative tree distances `d₁ = AR`, `d₂ = BR`, `d₃ = AB`, equation (4)
 returns one minus the `k`th root of twice the modeled mixture intersection fraction divided by
-`3 - sharedFraction k d₃`. The triple overlap uses half the sum of tree distances. -/
+`3 - sharedFraction k d₃`. The triple overlap uses half the sum of tree distances. At `k = 0`
+the exponent is zero and Lean's `rpow` is one, so the expression is zero, not a root estimate. -/
 noncomputable def mixtureDist (k : ℕ) (d₁ d₂ d₃ : ℝ) : ℝ :=
   1 - (2 * (sharedFraction k d₁ + sharedFraction k d₂ - sharedFraction k ((d₁ + d₂ + d₃) / 2)) /
     (3 - sharedFraction k d₃)) ^ (1 / (k : ℝ))
@@ -143,7 +152,16 @@ private theorem match_eq (d : ℝ) : 1 - jukesCantorP d = (1 + 3 * Real.exp (-(4
   unfold jukesCantorP
   ring
 
-private theorem match_pos (d : ℝ) : 0 < 1 - jukesCantorP d := by rw [match_eq]; positivity
+private theorem mismatch_nonneg {d : ℝ} (hd : 0 ≤ d) : 0 ≤ jukesCantorP d := by
+  rw [jukesCantorP_eq_pDiff d 0]
+  exact JukesCantor.pDiff_nonneg (by simpa using hd) 0
+
+private theorem quarter_lt_match (d : ℝ) : 1 / 4 < 1 - jukesCantorP d := by
+  rw [jukesCantorP_eq_pDiff d 0]
+  linarith [JukesCantor.pDiff_lt_three_quarters 1 d 0]
+
+private theorem match_pos (d : ℝ) : 0 < 1 - jukesCantorP d :=
+  lt_trans (by norm_num) (quarter_lt_match d)
 
 private theorem shared_anti (k : ℕ) : Antitone (sharedFraction k) := by
   intro d e h
@@ -182,8 +200,9 @@ private theorem shared_mul_le (k : ℕ) {d e : ℝ} (hd : 0 ≤ d) (he : 0 ≤ e
   | zero => simp [sharedFraction]
   | succ k => exact (shared_mul_lt (Nat.succ_pos _) hd he).le
 
-/-- If `k > 0`, `d₃ ≥ 0` and the triangle inequality `d₂ ≤ d₁+d₃` holds, raising the matching
-fraction `1 - mixtureDist` to the `k`th power recovers the modeled overlap ratio in (4). -/
+/-- Raising `1 - mixtureDist` to the `k`th power recovers the ratio in (4) whenever `0 < k`,
+`0 ≤ d₃` and `d₂ ≤ d₁+d₃`. For nonnegative tree distances `d₁,d₂,d₃` this is the modeled
+matching fraction raised to the `k`th power. The identity does not require `0 ≤ d₁,d₂`. -/
 theorem mixture_matching_pow {k : ℕ} (hk : 0 < k) {d₁ d₂ d₃ : ℝ} (h₃ : 0 ≤ d₃)
     (htri : d₂ ≤ d₁ + d₃) :
     (1 - mixtureDist k d₁ d₂ d₃) ^ k =
@@ -195,9 +214,10 @@ theorem mixture_matching_pow {k : ℕ} (hk : 0 < k) {d₁ d₂ d₃ : ℝ} (h₃
   simp only [mixtureDist, sub_sub_cancel, one_div]
   exact Real.rpow_inv_natCast_pow (div_nonneg (by linarith) (by linarith)) hk.ne'
 
-/-- Lower bound of Proposition 1. For `k > 0`, `d₃ ≥ 0` and `d₂ ≤ d₁+d₃`, the mismatch
-probability of `A` is at least `1 - (3/2)^(1/k) (1-z)`, where `z` is the model mixture distance.
-It holds for either constituent; in particular one may choose the closer one. -/
+/-- Lower bound of Proposition 1. For `0 < k`, `0 ≤ d₃` and `d₂ ≤ d₁+d₃`, the scalar `h(d₁)`
+is at least `1 - (3/2)^(1/k) (1-z)`, where `z = mixtureDist k d₁ d₂ d₃`. For nonnegative tree
+distances this bounds the mismatch probability for either constituent, in particular the closer
+one. The inequality also holds algebraically when `d₁` or `d₂` is negative. -/
 theorem closer_lower_bound {k : ℕ} (hk : 0 < k) {d₁ d₂ d₃ : ℝ} (h₃ : 0 ≤ d₃)
     (htri : d₂ ≤ d₁ + d₃) :
     1 - (3 / 2 : ℝ) ^ (1 / (k : ℝ)) * (1 - mixtureDist k d₁ d₂ d₃) ≤ jukesCantorP d₁ := by
@@ -223,16 +243,18 @@ theorem closer_lower_bound {k : ℕ} (hk : 0 < k) {d₁ d₂ d₃ : ℝ} (h₃ :
   simp only [one_div, sub_sub_cancel]
   linarith
 
-/-- For every `k` and `d`, evaluating equation (4) at the reference `A`, hence at distances
-`(0,d,d)`, gives one minus the `k`th root of `2 / (3 - (1-h(d))^k)` (Proposition 2). -/
+/-- Equation (4) simplifies at `(0,d,d)` for every `k` and `d`. For `0 < k` and `0 ≤ d` this
+is the distance to reference `A`: one minus the `k`th root of `2 / (3 - (1-h(d))^k)`
+(Proposition 2). At `k = 0` Lean's totalized exponent is zero and `x ^ (0 : ℝ) = 1`;
+there is no zeroth root. -/
 theorem mixtureDist_known (k : ℕ) (d : ℝ) :
     mixtureDist k 0 d d = 1 - (2 / (3 - (1 - jukesCantorP d) ^ k)) ^ (1 / (k : ℝ)) := by
   simp [mixtureDist, show (d + d) / 2 = d by ring, sharedFraction, jukesCantorP]
 
-/-- For `k > 0`, a reference at strictly positive distances `d₁,d₂` from both constituents,
-with separation `0 ≤ d₃ ≤ d₁+d₂` and `d₂ ≤ d₁+d₃`, has strictly larger model distance than
-reference `A` at `(0,d₃,d₃)`. Thus when only `A` is present it uniquely minimizes the score
-among references at positive tree distance from both constituents (Proposition 2). -/
+/-- Proposition 2: for `0 < k`, reference `A` has strictly smaller model distance than every
+competitor `R` at positive tree distances `d₁,d₂` from both constituents. The proof uses only
+`0 ≤ d₃ ≤ d₁+d₂` and `d₂ ≤ d₁+d₃` for the separation `d₃`. If every reference other than `A`
+is at positive distance from both constituents, `A` is the unique minimizer among all references. -/
 theorem known_strict_min {k : ℕ} (hk : 0 < k) {d₁ d₂ d₃ : ℝ} (h₁ : 0 < d₁) (h₂ : 0 < d₂)
     (h₃ : 0 ≤ d₃) (hs : d₃ ≤ d₁ + d₂) (ht : d₂ ≤ d₁ + d₃) :
     mixtureDist k 0 d₃ d₃ < mixtureDist k d₁ d₂ d₃ := by
@@ -507,8 +529,7 @@ theorem closer_upper_bound {k : ℕ} (hk : 0 < k) {d e v u : ℝ} (hd : 0 ≤ d)
     (hr : upperCurve k u = (1 - mixtureDist k d e v) ^ k) : jukesCantorP d ≤ u := by
   have h := mismatch_order hde
   have hp := mismatch_small (show d ≤ 1 by linarith)
-  have h₀ : 0 ≤ jukesCantorP d := by
-    unfold jukesCantorP; linarith [Real.exp_le_one_iff.mpr (show -(4/3)*d ≤ 0 by linarith)]
+  have h₀ := mismatch_nonneg hd
   by_contra! hn
   have h' := curve_strict hk (show u ∈ Set.Icc 0 (2/3) from ⟨hu, by linarith⟩)
     (show jukesCantorP d ∈ Set.Icc 0 (2/3) from ⟨h₀, by linarith⟩) hn
@@ -525,8 +546,7 @@ theorem exists_upper_bound {k : ℕ} (hk : 0 < k) {d e v : ℝ} (hd : 0 ≤ d) (
   let p := jukesCantorP d
   let b : ℝ := if k = 1 then 2 else 2/3
   have hp := mismatch_small (show d ≤ 1 by linarith)
-  have hn : 0 ≤ p := by
-    dsimp [p, jukesCantorP]; linarith [Real.exp_le_one_iff.mpr (show -(4/3)*d ≤ 0 by linarith)]
+  have hn : 0 ≤ p := mismatch_nonneg hd
   have hpb : p ≤ b := by dsimp [p,b]; split <;> linarith
   have hfloor := model_floor hk hv hde he hper
   have hbot : upperCurve k b ≤ (1 - mixtureDist k d e v)^k := by
@@ -560,9 +580,8 @@ theorem both_known_bound (k : ℕ) {v : ℝ} (hv : 0 ≤ v) :
   refine ⟨mixtureDist_comm _ _ _ _, ?_⟩
   rw [mixtureDist_known]
   change 1 - (2 / (3 - sharedFraction k v)) ^ _ ≤ _
-  have h : (1/4:ℝ)^k ≤ sharedFraction k v := by
-    apply pow_le_pow_left₀ (by norm_num)
-    rw [match_eq]; linarith [Real.exp_pos (-(4/3)*v)]
+  have h : (1/4:ℝ)^k ≤ sharedFraction k v :=
+    pow_le_pow_left₀ (by norm_num) (quarter_lt_match v).le k
   have hd : 0 < 3 - sharedFraction k v := by linarith [shared_le_one k hv]
   apply sub_le_sub_left
   exact Real.rpow_le_rpow (div_nonneg (by norm_num) (by linarith))
@@ -595,4 +614,4 @@ theorem observed_lower_bound {α : Type*} [DecidableEq α] (A B R : Finset α) {
   change 1 - _ * q ^ _ ≤ δ
   linarith
 
-end Cslib.Bioinformatics.Assembly.TwoGenomeMixtureJaccard
+end Domains.Biology.Phylogenetics.TwoGenomeMixtureJaccard

@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import CSLibExt.Bioinformatics.Assembly.TwoGenomeMixtureJaccard
+import Domains.Biology.Phylogenetics.TwoGenomeMixtureJaccard
 
 /-!
 # Tests for a two-genome mixture
@@ -17,13 +17,13 @@ Three four-element sets have pairwise overlaps `3,2,2` with triple overlap `2`.
 Their observed Jaccard similarity is `3/7`, its transform is `3/5`, and for `k = 1` the
 closer mismatch is `1/4`. With the first set as reference instead, the transform is `4/5`.
 The model tests use a positive branch length with a nontrivial square root, strict minimization
-away from the constituents, both endpoints of single-genome inversion, and a boundary case
-where the root of the upper-bound equation is greater than `1/2`.
+away from the constituents, and both endpoints of single-genome inversion. For the upper bound,
+a `k = 1` example uses the explicit root `u = 1`; a `k = 2` example uses existence on `[h(d), 2/3]`.
 -/
 
 @[expose] public section
 
-namespace Cslib.Bioinformatics.Assembly.TwoGenomeMixtureJaccard
+namespace Domains.Biology.Phylogenetics.TwoGenomeMixtureJaccard
 
 private def A : Finset ℕ := {0, 1, 2, 3}
 private def B : Finset ℕ := {0, 1, 4, 5}
@@ -73,10 +73,26 @@ private theorem upper_root_fixture (d : ℝ) (hd : d = 3/4 * Real.log 3) :
       Real.exp_neg, Real.exp_log (by norm_num)]
     norm_num
   have hzero : jukesCantorP 0 = 0 := by simp [jukesCantorP]
-  constructor
-  · rw [mixture_matching_pow (by decide) (by norm_num) (by linarith)]
+  have hroot : upperCurve 1 1 = (1 - mixtureDist 1 d d 0) ^ 1 := by
+    rw [mixture_matching_pow (by decide) (by norm_num) (by linarith)]
     simp only [upperCurve, sharedFraction, add_zero, show (d+d)/2 = d by ring, hp, hzero]
     norm_num
-  · linarith
+  have hd₀ : 0 ≤ d := by rw [hd]; positivity
+  -- Since (1 + 1/3)^4 > 3, the tangent bound for exp gives log 3 ≤ 4/3.
+  have h := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 1/3 + 1) (Real.add_one_le_exp (1/3)) 4
+  rw [← Real.exp_nat_mul] at h
+  have he : Real.exp (Real.log 3) ≤ Real.exp (4 * (1/3 : ℝ)) := by
+    rw [Real.exp_log (by norm_num)]
+    norm_num at h ⊢
+    linarith
+  exact ⟨hroot, closer_upper_bound (by decide) hd₀ (by norm_num) le_rfl (by linarith)
+    (by linarith) (by linarith [Real.exp_le_exp.mp he]) (by norm_num) hroot⟩
 
-end Cslib.Bioinformatics.Assembly.TwoGenomeMixtureJaccard
+-- A nondegenerate tree with perimeter exactly two tests the k ≥ 2 endpoint.
+private theorem upper_exists_fixture :
+    ∃ u ∈ Set.Icc (jukesCantorP (1/2)) (2/3),
+      upperCurve 2 u = (1 - mixtureDist 2 (1/2) (2/3) (5/6)) ^ 2 := by
+  simpa using exists_upper_bound (k := 2) (d := 1/2) (e := 2/3) (v := 5/6)
+    (by decide) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+
+end Domains.Biology.Phylogenetics.TwoGenomeMixtureJaccard
