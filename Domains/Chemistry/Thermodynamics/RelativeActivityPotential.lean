@@ -126,8 +126,8 @@ theorem electrochemicalPotential_sub (μ₀ R T F : ℝ) (z : ℤ) (φ₁ φ₂ 
   ring
 
 /-- With a common temperature, standard potential `μ₀` and phase potential `φ`, the difference
-for two positive activities is `R T log (a₂ / a₁)`, independent of `μ₀`, `φ` and `z`. This
-identity holds for arbitrary real constants. -/
+for two positive activities of the same species is `R T log (a₂ / a₁)`, independent of `μ₀`, `φ`
+and `z`. This identity holds for arbitrary real constants. -/
 theorem electrochemicalPotential_sub_samePhase (μ₀ R T F : ℝ) (z : ℤ) (φ : ℝ) {a₁ a₂ : ℝ}
     (ha₁ : 0 < a₁) (ha₂ : 0 < a₂) :
     electrochemicalPotential μ₀ R T F z φ a₂ - electrochemicalPotential μ₀ R T F z φ a₁ =
