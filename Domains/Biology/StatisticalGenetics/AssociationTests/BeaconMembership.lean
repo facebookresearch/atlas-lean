@@ -10,6 +10,8 @@ module
 
 public import MathlibExt.Probability.DeMoivreLaplace
 public import MathlibExt.Probability.Quantile
+import Mathlib.Analysis.Real.Pi.Bounds
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import MathlibExt.Probability.Distributions.BinomialEventCount
 import MathlibExt.Probability.Distributions.GaussianCdf
 import MathlibExt.Probability.Statistics.Resampling.BootstrapQuantile
@@ -17,43 +19,48 @@ import MathlibExt.Probability.Statistics.Resampling.BootstrapQuantile
 /-!
 # The beacon likelihood-ratio test reduces to counting yes answers
 
-A genomic beacon over `N` genomes answers allele-presence queries with yes (`1`) or no (`0`).
-An adversary queries the beacon at sites where a target genome carries the alternate allele.
-Under `H₀` (the target is not in the beacon) an answer is no with probability `D_N`, the
-probability that none of `N` genomes carries the alternate allele; under `H₁` (the target is in
-the beacon) it is no with probability `δ D_{N-1}`, where `δ` is the probability that the target's
-allele is missing from the beacon copy. The answers are independent across sites.
+A genomic beacon over `N` genomes answers allele-presence queries with yes (`1`) or no (`0`). An
+adversary queries it at sites where a target genome carries the alternate allele. Under `H₀` (the
+target is not in the beacon) an answer is no with probability `D_N`, the probability that none of
+`N` genomes carries the alternate allele; under `H₁` (the target is in the beacon) it is no with
+probability `δ D_{N-1}`, where `δ` is the probability that the target's allele is missing from the
+beacon copy. The answers are independent across sites.
 
 ## Main result
 
 `likelihoodRatioTest_reduces_to_yes_count` states the whole result. The answers are measurable
 `{0, 1}`-valued functions `X i` on a measurable space, independent under each of two probability
-measures `P₀` (for `H₀`) and `P₁` (for `H₁`), with `P₀ (X i = 0) = D_N` and
-`P₁ (X i = 0) = δ D_{N-1}`. Write `Λ_n(x)` for the logarithm of the ratio of the probabilities,
-under `P₀` and under `P₁`, that the first `n` answers are `x 0, …, x (n - 1)`, and `S_n` for the
-number of yes answers among them.
+measures, `P₀` for `H₀` and `P₁` for `H₁`, with `P₀ (X i = 0) = D_N` and
+`P₁ (X i = 0) = δ D_{N-1}` for every `i`. Let `Λ_n(x)` be the logarithm of the ratio of the
+probabilities, under `P₀` and under `P₁`, that the first `n` answers are `x 0, …, x (n - 1)`, and
+let `S_n` be the number of yes answers among the first `n`.
 
-* For `0 < D_N < 1` and `0 < δ D_{N-1} < 1`, for all `{0, 1}`-valued answers:
-  `Λ_n = ∑ᵢ [xᵢ log((1 - D_N) / (1 - δ D_{N-1})) + (1 - xᵢ) log(D_N / (δ D_{N-1}))] = n B + C ∑ᵢ xᵢ`
-  with `B = log(D_N / (δ D_{N-1}))` and
-  `C = log(δ D_{N-1} (1 - D_N) / (D_N (1 - δ D_{N-1})))`; `C` has the sign of `δ D_{N-1} - D_N`;
-  and if `δ D_{N-1} < D_N`, then `C < 0` and `Λ_n < t` exactly when `∑ᵢ xᵢ > (t - n B) / C`.
-* For every `D_N`: under `P₀`, `S_n` is binomial with parameters `n` and `1 - D_N`.
-* For `0 < α < 1`: the upper `α` quantile of the law of `S_n` under `P₀` is the least threshold
-  `t` with `P₀ (S_n > t) ≤ α`. If also `0 < D_N < 1`, then, as `n → ∞`, this quantile is
-  `n (1 - D_N) + z_{1-α} √(n D_N (1 - D_N))` up to `o(√n)`, and the test that rejects when
-  `S_n > n (1 - D_N) + z_{1-α} √(n D_N (1 - D_N))` has level tending to `α`; here `z_{1-α}` is
-  the `(1 - α)`-quantile of the standard normal law. Both limits come from the De Moivre–Laplace
-  theorem `ProbabilityTheory.deMoivreLaplace_tendstoInDistribution`.
+* If `0 < D_N < 1` and `0 < δ D_{N-1} < 1`, then for all answers `x` in `{0, 1}`,
+  `Λ_n(x) = ∑ᵢ [xᵢ log ((1 - D_N) / (1 - δ D_{N-1})) + (1 - xᵢ) log (D_N / (δ D_{N-1}))]`,
+  which is `n B + C ∑ᵢ xᵢ` with `B = log (D_N / (δ D_{N-1}))` and
+  `C = log (δ D_{N-1} (1 - D_N) / (D_N (1 - δ D_{N-1})))`. The sign of `C` is that of
+  `δ D_{N-1} - D_N`; if `δ D_{N-1} < D_N`, then `C < 0` and `Λ_n(x) < t` exactly when
+  `∑ᵢ xᵢ > (t - n B) / C`.
+* With no condition on `D_N`, `S_n` has the binomial law with parameters `n` and `1 - D_N`
+  under `P₀`.
+* For `0 < α < 1`, the upper `α` quantile of the law of `S_n` under `P₀` is the least threshold
+  `t` with `P₀ (S_n > t) ≤ α`. If also `0 < D_N < 1`, then, as `n → ∞`, this quantile minus
+  `n (1 - D_N)`, divided by `√(n D_N (1 - D_N))`, tends to the `(1 - α)`-quantile `z_{1-α}` of
+  the standard normal distribution, and the probability under `P₀` that
+  `S_n > n (1 - D_N) + z_{1-α} √(n D_N (1 - D_N))` tends to `α`. Both limits come from the
+  De Moivre–Laplace theorem `ProbabilityTheory.deMoivreLaplace_tendstoInDistribution`.
+* `1.64 < z_{0.95} < 1.65`, from a Taylor bound on the standard normal density.
 
 ## References
 
 * S. S. Shringarpure and C. D. Bustamante, *Privacy risks from genomic data-sharing beacons*,
-  Am. J. Hum. Genet. 97 (2015), 631–646, LRT section and Appendix A (the likelihoods, the
-  statistic `n B + C ∑ xᵢ`, `C < 0` for `δ < D_N / D_{N-1}`, and the binomial null law).
+  Am. J. Hum. Genet. 97 (2015), 631–646, Material and Methods (LRT, Binomial Test) and
+  Appendix A: the two likelihoods, the statistic `n B + C ∑ᵢ xᵢ`, `C < 0` for
+  `δ < D_N / D_{N-1}`, the count test and the binomial law of the count under `H₀`.
 * M. M. A. Aziz, R. Ghasemi, M. Waliullah and N. Mohammed, *Aftermath of Bustamante attack on
-  genomic beacon service*, BMC Med. Genomics 10 (Suppl. 2) (2017), 43, Eqs. (1)–(4) and (6) (the
-  threshold `(t_α - n B) / C` for the count, and its normal approximation with `z_{0.95} ≈ 1.65`).
+  genomic beacon service*, BMC Med. Genomics 10 (Suppl. 2) (2017), 43, Eqs. (1)–(4) and (6): the
+  count threshold `(t_α - n B) / C`, and its normal approximation at `α = 0.05`, with
+  `z_{0.95}` rounded to `1.65`.
 -/
 
 @[expose] public section
@@ -282,6 +289,140 @@ private lemma tendsto_measureReal_lt_standardized {P : Measure Ω} [IsProbabilit
   rw [← hlimval]
   exact hreal
 
+/-! ### The value of `z_{0.95}` -/
+
+-- The Taylor bound for `exp` at a real point `x` with `|x| / (n + 1) ≤ 1 / 2`.
+private lemma abs_exp_sub_sum_le {x : ℝ} {n : ℕ} (hx : |x| / n.succ ≤ 1 / 2) :
+    |Real.exp x - ∑ m ∈ Finset.range n, x ^ m / m.factorial| ≤ |x| ^ n / n.factorial * 2 := by
+  have hxc : ‖(x : ℂ)‖ / n.succ ≤ 1 / 2 := by rwa [Complex.norm_real, Real.norm_eq_abs]
+  convert Complex.exp_bound' hxc <;> norm_cast
+
+-- The Taylor polynomial of degree `22` of `t ↦ exp (-t² / 2)`.
+private noncomputable def taylorPoly (t : ℝ) : ℝ :=
+  ∑ m ∈ Finset.range 12, ((-1 / 2) ^ m / m.factorial) * t ^ (2 * m)
+
+private lemma abs_exp_neg_sq_sub_le {t : ℝ} (ht : |t| ≤ 33 / 20) :
+    |Real.exp (-(t ^ 2 / 2)) - taylorPoly t| ≤ 1 / 1000000 := by
+  have hu : |(-(t ^ 2 / 2))| ≤ 1089 / 800 := by
+    rw [abs_neg, abs_of_nonneg (by positivity)]
+    have : t ^ 2 ≤ (33 / 20) ^ 2 := by
+      rw [← sq_abs]
+      exact pow_le_pow_left₀ (abs_nonneg t) ht 2
+    linarith
+  have hb := abs_exp_sub_sum_le (x := -(t ^ 2 / 2)) (n := 12) (by
+    rw [div_le_iff₀ (by positivity)]
+    push_cast
+    linarith)
+  have hpoly : ∑ m ∈ Finset.range 12, (-(t ^ 2 / 2)) ^ m / (m.factorial : ℝ) = taylorPoly t := by
+    unfold taylorPoly
+    refine Finset.sum_congr rfl fun m _ => ?_
+    rw [pow_mul, show -(t ^ 2 / 2) = (-1 / 2) * t ^ 2 by ring, mul_pow]
+    ring
+  rw [hpoly] at hb
+  refine hb.trans ?_
+  have h12 : |(-(t ^ 2 / 2))| ^ 12 ≤ (1089 / 800) ^ 12 :=
+    pow_le_pow_left₀ (abs_nonneg _) hu 12
+  calc |(-(t ^ 2 / 2))| ^ 12 / (Nat.factorial 12 : ℝ) * 2
+      ≤ (1089 / 800) ^ 12 / (Nat.factorial 12 : ℝ) * 2 := by gcongr
+    _ ≤ 1 / 1000000 := by norm_num [Nat.factorial]
+
+private lemma integral_taylorPoly (b : ℝ) :
+    ∫ t in (0 : ℝ)..b, taylorPoly t =
+      ∑ m ∈ Finset.range 12, ((-1 / 2) ^ m / m.factorial) * (b ^ (2 * m + 1) / (2 * m + 1)) := by
+  unfold taylorPoly
+  rw [intervalIntegral.integral_finsetSum]
+  · refine Finset.sum_congr rfl fun m _ => ?_
+    rw [intervalIntegral.integral_const_mul, integral_pow]
+    push_cast
+    ring
+  · intro m _
+    exact (continuous_const.mul (continuous_pow _)).intervalIntegrable _ _
+
+-- `∫₀ᵇ exp (-t² / 2) dt` up to `b / 10⁶`, for `0 ≤ b ≤ 33 / 20`.
+private lemma abs_integral_exp_neg_sq_sub_le {b : ℝ} (hb0 : 0 ≤ b) (hb : b ≤ 33 / 20) :
+    |(∫ t in (0 : ℝ)..b, Real.exp (-(t ^ 2 / 2))) -
+        ∑ m ∈ Finset.range 12, ((-1 / 2) ^ m / m.factorial) * (b ^ (2 * m + 1) / (2 * m + 1))| ≤
+      b / 1000000 := by
+  have hcont : Continuous fun t : ℝ => Real.exp (-(t ^ 2 / 2)) := by fun_prop
+  have hpoly : Continuous taylorPoly := by
+    unfold taylorPoly
+    fun_prop
+  rw [← integral_taylorPoly, ← intervalIntegral.integral_sub (hcont.intervalIntegrable _ _)
+    (hpoly.intervalIntegrable _ _)]
+  have hle : ∀ t ∈ Set.uIoc (0 : ℝ) b,
+      ‖Real.exp (-(t ^ 2 / 2)) - taylorPoly t‖ ≤ 1 / 1000000 := by
+    intro t ht
+    rw [Set.uIoc_of_le hb0] at ht
+    rw [Real.norm_eq_abs]
+    exact abs_exp_neg_sq_sub_le (by rw [abs_of_pos ht.1]; linarith [ht.2])
+  have h := intervalIntegral.norm_integral_le_of_norm_le_const hle
+  rw [Real.norm_eq_abs, abs_of_nonneg (by linarith : (0 : ℝ) ≤ b - 0)] at h
+  linarith
+
+-- The standard normal distribution function as `1 / 2` plus an integral from `0`.
+private lemma cdf_gaussianReal_eq_half_add (b : ℝ) :
+    cdf (gaussianReal 0 1) b =
+      1 / 2 + (√(2 * Real.pi))⁻¹ * ∫ t in (0 : ℝ)..b, Real.exp (-(t ^ 2 / 2)) := by
+  have hcdf : ∀ y : ℝ, cdf (gaussianReal 0 1) y = ∫ t in Set.Iic y, gaussianPDFReal 0 1 t := by
+    intro y
+    rw [cdf_eq_real, measureReal_def, gaussianReal_apply_eq_integral 0 (by simp) (Set.Iic y),
+      ENNReal.toReal_ofReal]
+    exact setIntegral_nonneg measurableSet_Iic fun a _ => gaussianPDFReal_nonneg _ _ _
+  have h := intervalIntegral.integral_Iic_sub_Iic (f := gaussianPDFReal 0 1) (μ := volume)
+    (a := (0 : ℝ)) (b := b) ((integrable_gaussianPDFReal _ _).integrableOn)
+    ((integrable_gaussianPDFReal _ _).integrableOn)
+  rw [← hcdf, ← hcdf, cdf_gaussianReal_zero] at h
+  have hφ : ∀ t, gaussianPDFReal 0 1 t = (√(2 * Real.pi))⁻¹ * Real.exp (-(t ^ 2 / 2)) :=
+    fun t => by simp [gaussianPDFReal, neg_div]
+  simp_rw [hφ] at h
+  rw [intervalIntegral.integral_const_mul] at h
+  linarith
+
+private lemma cdf_gaussianReal_lt : cdf (gaussianReal 0 1) (41 / 25) < 19 / 20 := by
+  have hb := abs_integral_exp_neg_sq_sub_le (b := 41 / 25) (by norm_num) (by norm_num)
+  rw [cdf_gaussianReal_eq_half_add]
+  have hsq : (2506 / 1000 : ℝ) < √(2 * Real.pi) := by
+    rw [Real.lt_sqrt (by norm_num)]
+    nlinarith [Real.pi_gt_d6]
+  norm_num [Finset.sum_range_succ, Nat.factorial] at hb
+  rw [abs_le] at hb
+  have hpos : 0 < √(2 * Real.pi) := by positivity
+  have : (√(2 * Real.pi))⁻¹ * ∫ t in (0 : ℝ)..41 / 25, Real.exp (-(t ^ 2 / 2)) < 9 / 20 := by
+    rw [inv_mul_lt_iff₀ hpos]
+    linarith [hb.2]
+  linarith
+
+private lemma lt_cdf_gaussianReal : 19 / 20 < cdf (gaussianReal 0 1) (33 / 20) := by
+  have hb := abs_integral_exp_neg_sq_sub_le (b := 33 / 20) (by norm_num) le_rfl
+  rw [cdf_gaussianReal_eq_half_add]
+  have hsq : √(2 * Real.pi) < 250664 / 100000 := by
+    rw [Real.sqrt_lt' (by norm_num)]
+    nlinarith [Real.pi_lt_d6]
+  norm_num [Finset.sum_range_succ, Nat.factorial] at hb
+  rw [abs_le] at hb
+  have hpos : 0 < √(2 * Real.pi) := by positivity
+  have : 9 / 20 < (√(2 * Real.pi))⁻¹ * ∫ t in (0 : ℝ)..33 / 20, Real.exp (-(t ^ 2 / 2)) := by
+    rw [lt_inv_mul_iff₀ hpos]
+    linarith [hb.1]
+  linarith
+
+-- `1.64 < z_{0.95} < 1.65`, where `z_{0.95} = Φ⁻¹(0.95)`.
+private lemma cdfQuantile_gaussianReal_ninetyFive :
+    (1.64 : ℝ) < cdfQuantile (gaussianReal 0 1) 0.95 ∧
+      cdfQuantile (gaussianReal 0 1) 0.95 < 1.65 := by
+  have hu : (0.95 : ℝ) ∈ Set.Ioo 0 1 := by norm_num
+  constructor
+  · by_contra h
+    have h' := (cdfQuantile_le_iff (gaussianReal 0 1) hu).mp (not_lt.mp h)
+    have := cdf_gaussianReal_lt
+    norm_num at h' this
+    linarith
+  · have hz := cdf_cdfQuantile_eq_of_continuous _ (continuous_cdf_gaussianReal 0 one_ne_zero) hu
+    have h := lt_cdf_gaussianReal
+    rw [← (strictMono_cdf_gaussianReal 0 one_ne_zero).lt_iff_lt, hz]
+    norm_num at h ⊢
+    exact h
+
 /-! ### The main result -/
 
 /-- **Beacon likelihood-ratio test reduces to counting yes answers.** A genomic beacon over $N$
@@ -317,6 +458,7 @@ $S_n = X_0 + \dots + X_{n-1}$, the number of yes answers among the first $n$. Th
    is the $(1 - \alpha)$-quantile of the standard normal distribution, then, as $n \to \infty$,
    $(t'_\alpha(n) - n (1 - D_N)) / \sqrt{n D_N (1 - D_N)} \to z_{1 - \alpha}$ and
    $P_0\bigl(S_n > n (1 - D_N) + z_{1 - \alpha} \sqrt{n D_N (1 - D_N)}\bigr) \to \alpha$.
+4. $1.64 < z_{0.95} < 1.65$.
 
 S. S. Shringarpure and C. D. Bustamante, Am. J. Hum. Genet. 97 (2015), LRT section and
 Appendix A; M. M. A. Aziz, R. Ghasemi, M. Waliullah and N. Mohammed, BMC Med. Genomics 10
@@ -350,11 +492,13 @@ theorem likelihoodRatioTest_reduces_to_yes_count {P₀ P₁ : Measure Ω} [IsPro
           (𝓝 z) ∧
         Tendsto (fun n : ℕ =>
             P₀.real {ω | n * (1 - D N) + z * Real.sqrt (n * D N * (1 - D N)) < S n ω}) atTop
-          (𝓝 α))) := by
+          (𝓝 α))) ∧
+    ((1.64 : ℝ) < cdfQuantile (gaussianReal 0 1) 0.95 ∧
+      cdfQuantile (gaussianReal 0 1) 0.95 < 1.65) := by
   intro Λ B C S
   have hS : ∀ n, Measurable (S n) := fun n => Finset.measurable_sum _ fun i _ => hX i
   refine ⟨fun hD hδD => ?_, fun n k => measureReal_sum_eq_nat hX h01 hind₀ hH₀ n k,
-    fun α hα0 hα1 => ?_⟩
+    fun α hα0 hα1 => ?_, cdfQuantile_gaussianReal_ninetyFive⟩
   · -- the likelihood ratio, its affine form and the count test
     have hΛ : ∀ (n : ℕ) (x : ℕ → ℝ), (∀ i < n, x i = 0 ∨ x i = 1) →
         Λ n x = ∑ i ∈ Finset.range n, (x i * Real.log ((1 - D N) / (1 - δ * D (N - 1))) +
