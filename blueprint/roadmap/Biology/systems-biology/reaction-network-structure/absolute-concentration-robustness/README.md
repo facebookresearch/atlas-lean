@@ -7,3 +7,4 @@ Homeostatic behaviour of reaction networks in which the steady-state concentrati
 - [Static and dynamic absolute concentration robustness](static-and-dynamic-absolute-concentration-robustness.md)
 - [Absolute concentration robustness and integral feedback](absolute-concentration-robustness-and-integral-feedback/README.md)
 - [Minimal absolute concentration robust networks](minimal-absolute-concentration-robust-networks/README.md)
+- [Three-species lower bound for ACR and nondegenerate multistationarity in at-most-bimolecular networks](absolute-concentration-robustness-with-multistationarity-needs-three-species.md)

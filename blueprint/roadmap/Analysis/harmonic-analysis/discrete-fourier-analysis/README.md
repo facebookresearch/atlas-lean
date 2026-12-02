@@ -4,8 +4,10 @@ Fourier analysis on finite abelian groups and the Boolean cube: DFT and FFT, Pla
 
 - [Fourier analysis on the Boolean cube](fourier-analysis-on-the-boolean-cube/README.md)
 - [Fourier transform on finite abelian groups](fourier-transform-on-finite-abelian-groups/README.md)
+- [Character sums of linear and affine forms over ZMod N](character-sums-of-linear-and-affine-forms-over-z/README.md)
 - [Discrete Carleson operators](discrete-carleson-operators/README.md)
 - [Donoho–Stark uncertainty principle](donoho-stark-uncertainty-principle/README.md)
+- [Finite Fourier matrices](finite-fourier-matrices/README.md)
 - [Influences and the noise operator on the Boolean cube](influences-and-the-noise-operator-on-the-boolean/README.md)
 - [Rectangular two-dimensional DFT adapter](rectangular-two-dimensional-dft-adapter/README.md)
 - [Riesz–Thorin interpolation theorem](riesz-thorin-interpolation-theorem/README.md)
