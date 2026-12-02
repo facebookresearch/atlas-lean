@@ -8,7 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import Mathlib.Analysis.Asymptotics.Lemmas
 import MathlibExt.NumberTheory.GeneralizedHofstadterIterateCounts
+import MathlibExt.NumberTheory.GeneralizedHofstadterOrder
 import MathlibExt.NumberTheory.GeneralizedHofstadterOrderHofLIterateBasic
 
 /-!
@@ -140,3 +142,48 @@ example : hofCount 3 (· = 2) 2 = 0 ∧ (hofstadterF 3)^[4] 0 = 0 := by
 
 example : (hofstadterF 3)^[3] 5 = hofCount 3 (· = 1) 6 :=
   (hofstadterF_iterate_eq_hofCount (k := 3) (by decide) 5).2.2 1 le_rfl (by decide)
+
+/-! ### Positive roots of the Hofstadter polynomials -/
+
+-- At `k = 1` the equations are linear; both finite bounds are attained.
+example :
+    (1 / 2 : ℝ) ^ 1 + 1 / 2 - 1 = 0 ∧
+      (2 : ℝ) ^ 1 - 2 ^ ((1 : ℕ) - 1) - 1 = 0 ∧
+      1 + 1 / (1 : ℝ) = 2 ∧ (2 : ℝ) = 1 + 1 / Real.sqrt 1 ∧
+      Real.sqrt 1 = (2 : ℝ) ^ ((1 : ℕ) - 1) ∧ (2 : ℝ) ^ ((1 : ℕ) - 1) = 1 := by
+  norm_num
+
+-- At `k = 2` the two positive quadratic roots verify both comparisons and all four bounds.
+example :
+    let a := (Real.sqrt 5 - 1) / 2
+    let b := (1 + Real.sqrt 5) / 2
+    a ^ 2 + a - 1 = 0 ∧ b ^ 2 - b ^ ((2 : ℕ) - 1) - 1 = 0 ∧
+      (1 / 2 : ℝ) < a ∧ b < 2 ∧
+      1 + 1 / (2 : ℝ) ≤ b ∧ b ≤ 1 + 1 / Real.sqrt 2 ∧
+      Real.sqrt 2 ≤ b ^ ((2 : ℕ) - 1) ∧ b ^ ((2 : ℕ) - 1) ≤ 2 := by
+  have hs := Real.sq_sqrt (show (0 : ℝ) ≤ 5 by norm_num)
+  have h₁ := (Real.le_sqrt' (show (0 : ℝ) < 2 by norm_num)).2 (by norm_num : (2 : ℝ) ^ 2 ≤ 5)
+  have h₂ := (Real.sqrt_lt' (show (0 : ℝ) < 7 / 3 by norm_num)).2
+    (by norm_num : (5 : ℝ) < (7 / 3) ^ 2)
+  have h₃ := (Real.sqrt_lt' (show (0 : ℝ) < 3 / 2 by norm_num)).2
+    (by norm_num : (2 : ℝ) < (3 / 2) ^ 2)
+  have h₄ := one_div_le_one_div_of_le (Real.sqrt_pos.2 (by norm_num : (0 : ℝ) < 2)) h₃.le
+  norm_num only [Nat.reduceSub, pow_one] at *
+  exact ⟨by nlinarith, by nlinarith, by nlinarith, by linarith, by linarith,
+    by linarith, by linarith, by linarith⟩
+
+open Filter Topology Asymptotics in
+-- Independently check that both first-order comparison functions approach `1`.
+example : Tendsto (fun k : ℕ => 1 - Real.log k / k) atTop (𝓝 1) ∧
+    Tendsto (fun k : ℕ => 1 + Real.log k / k) atTop (𝓝 1) := by
+  have h : Tendsto (fun k : ℕ => Real.log k / (k : ℝ)) atTop (𝓝 0) :=
+    (Real.isLittleO_log_id_atTop.comp_tendsto tendsto_natCast_atTop_atTop).tendsto_div_nhds_zero
+  exact ⟨by simpa using tendsto_const_nhds.sub h, by simpa using tendsto_const_nhds.add h⟩
+
+open Filter Topology Asymptotics in
+example (α β : ℕ → ℝ)
+    (hα : ∀ k, 1 ≤ k → 0 < α k ∧ α k ^ k + α k - 1 = 0)
+    (hβ : ∀ k, 1 ≤ k → 0 < β k ∧ β k ^ k - β k ^ (k - 1) - 1 = 0) :
+    (fun k : ℕ => α k - (1 - Real.log k / k)) =o[atTop] (fun k : ℕ => Real.log k / k) ∧
+      (fun k : ℕ => β k - (1 + Real.log k / k)) =o[atTop] (fun k : ℕ => Real.log k / k) :=
+  (hofstadter_roots_monotone_asymptotics α β hα hβ).2.2.2.2.2
