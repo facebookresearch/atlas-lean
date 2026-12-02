@@ -23,7 +23,7 @@ None.
 
 ## Expansion
 
-The four background remarks are small results worth their own pages; a shared definition page for $k$-flips would also serve the flip-breakability page.
+The first three remarks suggest separate lemmas on isolating vertices, taking complements and restricting to induced subgraphs. For the fourth, see item 4 of [the flip-width inclusion theorem](bounded-flip-width-contains-bounded-expansion-and-twin-width.md), which states the class form of the clique-width equivalence. A shared definition of $k$-flips would also serve the flip-breakability page.
 
 ## Sources
 

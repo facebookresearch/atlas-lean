@@ -14,7 +14,7 @@ A graph class is *weakly sparse* if it excludes some biclique $K_{t,t}$ as a sub
 
 **Background remarks (not part of the statement).**
 
-- Item 5 is a class bound: fixing the radius and a bound on twin-width gives a uniform bound on flip-width. The asymptotic estimate in Theorem 7.1 should not be evaluated literally at twin-width $1$: the six-vertex path has twin-width $1$ and radius-$1$ flip-width $3$.
+- Item 5 is a class bound: fixing the radius and a bound on twin-width gives a uniform bound on flip-width.
 - The converse of item 5 fails: the class of subcubic graphs has bounded expansion, hence bounded flip-width, but unbounded twin-width.
 - For classes of totally ordered graphs, bounded twin-width and bounded flip-width coincide.
 - Classes of bounded expansion and classes of bounded twin-width are incomparable, and bounded flip-width contains both.
@@ -37,4 +37,4 @@ Each item is a separate result and should get its own page; definition pages are
 
 ## Sources
 
-- S. Toruńczyk, "Flip-width: Cops and Robber on dense graphs", FOCS 2023, 663–700, [doi:10.1109/FOCS57990.2023.00045](https://doi.org/10.1109/FOCS57990.2023.00045); read in the full version [arXiv:2302.00352v3](https://arxiv.org/abs/2302.00352v3) (22 March 2024, [PDF](https://arxiv.org/pdf/2302.00352v3) and TeX source), whose numbering is cited here: Section 2, Theorems 2.5 (items 1–3, with Theorem 6.1, Corollary 6.2 and Theorem 6.3), 2.6 (Theorem 5.17), 2.7 and 2.8 (Theorem 7.3, ordered graphs) and the remark that bounded expansion and bounded twin-width are incomparable; Section 3.2 (degeneracy and Definition 3.1, bounded expansion via shallow topological minors); Section 7 (uncontraction sequences, red graphs, twin-width, Theorem 7.1 on p. 30 and its bounded-class consequence, and the subcubic counterexample); Appendix G.1 (pp. 64–66; proof of Theorem 7.1, with the neighbourhood-complexity bound Theorem G.1 stated for twin-width $d \ge 1$).
+- S. Toruńczyk, "Flip-width: Cops and Robber on dense graphs", FOCS 2023, 663–700, [doi:10.1109/FOCS57990.2023.00045](https://doi.org/10.1109/FOCS57990.2023.00045); read in the full version [arXiv:2302.00352v3](https://arxiv.org/abs/2302.00352v3) (22 March 2024, [PDF](https://arxiv.org/pdf/2302.00352v3) and TeX source), whose numbering is cited here: Section 2, Theorems 2.5 (items 1–3, with Theorem 6.1, Corollary 6.2 and Theorem 6.3), 2.6 (Theorem 5.17), 2.7 and 2.8 (Theorem 7.3, ordered graphs) and the remark that bounded expansion and bounded twin-width are incomparable; Section 3.2 (degeneracy and Definition 3.1, bounded expansion via shallow topological minors); Section 7 (uncontraction sequences, red graphs, twin-width, Theorem 7.1 on p. 29 and its bounded-class consequence, and the subcubic counterexample); Appendix G.1 (pp. 63–65; proof of Theorem 7.1, with the neighbourhood-complexity bound Theorem G.1 stated for twin-width $d \ge 1$).
