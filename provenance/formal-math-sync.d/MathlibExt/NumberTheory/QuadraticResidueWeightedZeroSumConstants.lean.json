@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/QuadraticResidueWeightedZeroSumConstants.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7bb0e549670c01884eaa843983174ddfc4e24f1fee7497da8d99205ddd2df13c", "rationale": "Prove quadratic_residue_weighted_zero_sum_constants, moving its statement and docstring unchanged from WantedExt/NumberTheory/JacobiZeroSumConstantsWanted.lean. Also: use Mathlib's finite-field quadratic-root theorem to choose the endpoint weights. Also: Expose the existing scaled-squares lemma for reuse in the odd prime-power coset cover."}
+  ]
+}
