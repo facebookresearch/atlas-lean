@@ -58,10 +58,11 @@ example : (attack dict (toyHash 4)).run toyHash = some 7 := by decide
 -- The query bound of `attack_spec`: at most `|dict| = 3` queries, whatever the target.
 example (v : Fin 3) : FreeM.IsQueryBounded 3 (attack dict v) := (attack_spec dict).2.1 v
 
--- The correctness clause of `attack_spec`, at `2`: the attack returns `5`, which is not `2`.
+-- At `2`, the attack returns `5`, a password other than `2` with the same hash.
 example : ∃ w, (attack dict (toyHash 2)).run toyHash = some w ∧ toyHash w = toyHash 2 ∧ w ≠ 2 :=
   ⟨5, by decide, by decide, by decide⟩
 
+-- The correctness clause of `attack_spec`, at `2`.
 example : Success 2 := (attack_spec dict).2.2.1 toyHash 2 (by decide)
 
 -- The attack succeeds on `4`, which is not in the dictionary.
