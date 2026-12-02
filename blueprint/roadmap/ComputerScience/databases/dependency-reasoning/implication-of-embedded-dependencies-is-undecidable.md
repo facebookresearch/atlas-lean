@@ -33,7 +33,8 @@ multivalued dependencies). A good expansion checks those original proofs and cit
 
 ## Informally uses
 
-- [Finite and unrestricted implication of functional and inclusion dependencies](../dependencies-and-the-chase/finite-and-unrestricted-implication-of-functional-and-inclusion.md)
+- [Finite implication of functional and inclusion dependencies need not be unrestricted](../dependencies-and-the-chase/finite-and-unrestricted-implication-of-functional-and-inclusion.md)
+- [Finite and unrestricted implication of functional and inclusion dependencies are undecidable](implication-of-functional-and-inclusion-dependencies-is-undecidable.md)
 
 ## Sources
 
