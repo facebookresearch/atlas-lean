@@ -11,6 +11,7 @@ module
 import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummands
 public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsF1MulF3TwoDissection
+public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsModFour
 
 /-!
 # Congruences modulo powers of 2 for 2-regular partitions with designated summands
@@ -192,16 +193,6 @@ Partitions with Designated Summands*, INTEGERS 24 (2024), Article A16, Corollary
 (`integers-2024-A16-cor-4`). -/
 public theorem_wanted oddDesignatedSummandsCount_sixteen_mul_add_twelve (n : ℕ) :
     oddDesignatedSummandsCount (16 * n + 12) ≡ 0 [ZMOD 4]
-
-/-- **The internal congruence $PD_2(4n) \equiv PD_2(n) \pmod 4$.** Let $PD_2(n)$ be the number of
-partitions of $n$ with designated summands in which every part is odd. For every $n \ge 0$,
-$PD_2(4n) \equiv PD_2(n) \pmod 4$.
-
-Source: James A. Sellers, *New Infinite Families of Congruences Modulo Powers of 2 for 2-Regular
-Partitions with Designated Summands*, INTEGERS 24 (2024), Article A16, Theorem 7
-(`integers-2024-A16-thm-7`). -/
-public theorem_wanted oddDesignatedSummandsCount_four_mul_mod_four (n : ℕ) :
-    oddDesignatedSummandsCount (4 * n) ≡ oddDesignatedSummandsCount n [ZMOD 4]
 
 /-- **$PD_2(4^\alpha (6n+5))$ is divisible by 4.** Let $PD_2(n)$ be the number of partitions of $n$
 with designated summands in which every part is odd. For all $\alpha \ge 0$ and $n \ge 0$,

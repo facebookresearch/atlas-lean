@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/Partition/OddDesignatedSummandsModFour.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "76fd07134b5004e7e067384ae432fad4cdccd914b020e9501c80d534da017c17", "rationale": "Moved the stated internal modulo-four congruence from WantedExt/Combinatorics/Enumerative/Partition/OddDesignatedSummandsWanted.lean into production, preserving its name, statement and docstring and proving it via the reduced generating function."}
+  ]
+}
