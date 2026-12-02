@@ -157,9 +157,7 @@ theorem weights_map_apply [Fintype Ω] {β : Type*} [DecidableEq β] (g : Ω →
   rw [StdSimplex.weights_map, Finsupp.mapDomain_fintype, Finsupp.coe_finsetSum, Finset.sum_apply,
     Finset.sum_filter]
   refine Finset.sum_congr rfl fun x _ => ?_
-  by_cases hx : g x = y
-  · simp [hx]
-  · simp [hx]
+  by_cases hx : g x = y <;> simp [hx]
 
 -- Domination `t • Q ≤ P` passes to pushforwards.
 theorem mul_weights_map_le [Finite Ω] {β : Type*} (g : Ω → β) {P Q : StdSimplex ℝ Ω} {t : ℝ}
