@@ -32,9 +32,12 @@ $X$ by $X^7$. Jacobi's cube identity then gives the coefficient sum.
 * W. P. Reinhardt and P. L. Walker, *Theta Functions*, NIST Digital Library of Mathematical
   Functions, equations (20.2.1) and (20.4.2) (Jacobi's cube identity).
   https://dlmf.nist.gov/20
-* The reduction of coefficients modulo a prime follows the Frobenius argument in
-  `MathlibExt.NumberTheory.RamanujanTauModNineteen`, using the shared `generalizedTau_natCast` API.
-  The formal cube identity and its coefficient formulas are in
+* `MathlibExt.NumberTheory.RamanujanTauModSeventeen` is the precedent for reindexing the
+  convolution (`coeff_expand_pentagonal_mul`) and using `FiniteField.PowerSeries.expand_card`
+  (`ramanujanTau_succ_modEq_pentagonal_tau_seven`).
+* The modulo-19 proof in `MathlibExt.NumberTheory.RamanujanTauModNineteen` likewise uses
+  Frobenius to reduce the coefficients and `generalizedTau_natCast` to identify them.
+* The formal cube identity and its coefficient formulas are in
   `MathlibExt.Combinatorics.Enumerative.Partition.RamanujanPartitionCongruence`.
 -/
 
