@@ -27,4 +27,25 @@ example : (∑ i ∈ Finset.range 2, (-3 : ℂ) ^ (1 - i) * lucasAB 2 3 (2 * i))
 example : lucasAB 5 7 0 = fibAB 5 7 1 + 1 := by
   simpa using (sum_neg_b_pow_lucasAB 5 7 (by norm_num) 0).2
 
+-- Independently evaluate the shifted odd and even sums at m = n = 1.
+example :
+    (∑ i ∈ Finset.range 2, (-3 : ℂ) ^ (1 - i) * lucasAB 2 3 (2 * (i + 1) + 1)) = 164 ∧
+    (∑ i ∈ Finset.range 2, (-3 : ℂ) ^ (1 - i) * lucasAB 2 3 (2 * (i + 1))) = 52 := by
+  constructor <;> norm_num [Finset.sum_range_succ, lucasAB_add_two]
+
+-- The additive Fibonacci forms and the product forms give the same concrete values.
+example :
+    fibAB 2 3 6 + (-1) ^ 1 * (3 : ℂ) ^ 2 * fibAB 2 3 2 = 164 ∧
+    fibAB 2 3 3 * lucasAB 2 3 3 + (-1) ^ 1 * (3 : ℂ) ^ 2 * fibAB 2 3 1 * lucasAB 2 3 1 = 164 ∧
+    fibAB 2 3 5 + (-1) ^ 1 * (3 : ℂ) ^ 2 * fibAB 2 3 1 = 52 ∧
+    fibAB 2 3 3 * lucasAB 2 3 2 + (-1) ^ 1 * (3 : ℂ) ^ 2 * fibAB 2 3 1 * lucasAB 2 3 0 = 52 := by
+  norm_num [fibAB_add_two, lucasAB_add_two]
+
+-- The public result also applies when the discriminant vanishes.
+example :
+    (∑ i ∈ Finset.range (1 + 1), (-(-1) : ℂ) ^ (1 - i) * lucasAB 2 (-1) (2 * (i + 1))) =
+      fibAB 2 (-1) 3 * lucasAB 2 (-1) 2 +
+        (-1) ^ 1 * (-1 : ℂ) ^ (1 + 1) * fibAB 2 (-1) 1 * lucasAB 2 (-1) 0 :=
+  ((sum_neg_b_pow_lucasAB_shift 2 (-1) (by norm_num) 1 1).2 (by decide)).2
+
 end MathlibExtTest.NumberTheory.Recurrences.ABFibonacciIdentitiesSumNegBPowLucasAB

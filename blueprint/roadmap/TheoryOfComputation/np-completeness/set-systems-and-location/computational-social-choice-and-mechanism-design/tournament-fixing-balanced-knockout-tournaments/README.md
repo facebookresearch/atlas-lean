@@ -1,0 +1,10 @@
+# TOURNAMENT FIXING (balanced knockout tournaments)
+
+- [TOURNAMENT FIXING (balanced knockout tournaments) is NP-complete](tournament-fixing-balanced-knockout-tour.md)
+- [Balanced Knockout Tournament Fixing Instance](balanced-knockout-tournament-fixing-inst.md)
+- [Well Formed](well-formed.md)
+- [Knockout Winner](knockout-winner.md)
+- [Balanced Knockout Tournament Fixing Feasible](balanced-knockout-tournament-fixing-feas.md)
+- [Balanced Knockout Tournament Fixing Dec](balanced-knockout-tournament-fixing-dec.md)
+- [TOURNAMENT FIXING (balanced knockout tournaments) belongs to NP](balanced-knockout-tournament-fixing-mem.md)
+- [SAT reduces to TOURNAMENT FIXING (balanced knockout tournaments)](sat-dec-poly-many-one-red-balanced-knock.md)

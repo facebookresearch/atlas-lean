@@ -13,6 +13,7 @@ public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 public import Mathlib.Data.Fin.Tuple.NatAntidiagonal
 public import Mathlib.Order.Interval.Finset.Nat
 import Mathlib.Algebra.BigOperators.Field
+import Mathlib.Basic.Complex.BigOperators
 import Mathlib.Combinatorics.Enumerative.Composition
 import Mathlib.Data.Finset.Powerset
 import Mathlib.RingTheory.RootsOfUnity.Complex
@@ -56,6 +57,12 @@ imports this module.
 The theorem docstrings cite Joshua P. Bowman's *Compositions with an Odd Number of Parts, and
 Other Congruences* (Journal of Integer Sequences, 2024). The partial-fraction proof here is
 self-contained. Both composition identities follow Bowman's bijective proof of Lemma 9, p. 15.
+For the linear formula of Theorem 10, pp. 15–17, we group cuts by cardinality, apply the finite
+roots-of-unity filter, and pair conjugate frequencies. This requires `q < m` and either `n ≥ 2`
+or `n = 1` with `m` odd: for even `m`, the midpoint term vanishes only if `n ≥ 2`.
+See *Compositions with an Odd Number of Parts, and Other Congruences*, Journal of Integer
+Sequences 27 (2024), Article 24.3.6,
+https://cs.uwaterloo.ca/journals/JIS/VOL27/Bowman/bowman4.pdf.
 -/
 
 namespace MetaMathlibExt
@@ -106,6 +113,14 @@ public def circularCompositionCountMod (μ : ℕ → ℕ) (m q n : ℕ) : ℕ :=
   ∑ S ∈ (Finset.range n).powerset.filter (fun S => S.Nonempty ∧ S.card % m = q % m),
     ∏ s ∈ S, μ (circularPartSize n S s)
 
+private theorem sum_zpow_range_eq_ite {m : ℕ} {ζ : ℂ} (hζ : IsPrimitiveRoot ζ m) (a : ℤ) :
+    ∑ k ∈ Finset.range m, (ζ ^ a) ^ k = if (m : ℤ) ∣ a then (m : ℂ) else 0 := by
+  by_cases ha : (m : ℤ) ∣ a
+  · simp [ha, (hζ.zpow_eq_one_iff_dvd a).mpr ha]
+  · have hne : ζ ^ a ≠ 1 := fun h => ha ((hζ.zpow_eq_one_iff_dvd a).mp h)
+    rw [ite_eq_right ha, geom_sum_eq hne, ← zpow_natCast, ← zpow_mul, mul_comm a,
+      zpow_mul, zpow_natCast, hζ.pow_eq_one, one_zpow, sub_self, zero_div]
+
 /-- **Roots-of-unity partial fraction identity.** Let $\alpha < \beta$ be natural numbers and
 let $\zeta = e^{2 \pi i / \beta}$. For every complex number $u$ with $1 - u^\beta \ne 0$,
 $$\frac{u^\alpha}{1 - u^\beta} =
@@ -146,21 +161,18 @@ public theorem pow_div_one_sub_pow_eq_sum (α β : ℕ) (hα : α < β)
     rw [Finset.sum_congr rfl fun j _ => hmul j, ← Finset.mul_sum,
       div_eq_div_iff (hden k) hu, ← hpow k, ← geom_sum_mul_neg]
     ring
-  -- Orthogonality: `∑_{k < β} (ζ ^ (j - α)) ^ k` is `β` if `j = α` and `0` otherwise.
-  have horth : ∀ j ∈ Finset.range β,
+  have horth (j : ℕ) (hj : j ∈ Finset.range β) :
       ∑ k ∈ Finset.range β, (ζ ^ ((j : ℤ) - α)) ^ k = if j = α then (β : ℂ) else 0 := by
-    intro j hj
+    rw [sum_zpow_range_eq_ite hζ]
     rw [Finset.mem_range] at hj
-    split_ifs with hjα
-    · subst hjα
-      simp
-    · have hne : ζ ^ ((j : ℤ) - α) ≠ 1 := by
-        rw [Ne, hζ.zpow_eq_one_iff_dvd]
-        intro hdvd
-        have := Int.eq_zero_of_abs_lt_dvd hdvd (abs_lt.mpr ⟨by omega, by omega⟩)
+    have hdvd : (β : ℤ) ∣ (j : ℤ) - α ↔ j = α := by
+      constructor
+      · intro h
+        have := Int.eq_zero_of_abs_lt_dvd h (abs_lt.mpr ⟨by omega, by omega⟩)
         omega
-      rw [geom_sum_eq hne, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast,
-        hζ.pow_eq_one, one_zpow, sub_self, zero_div]
+      · rintro rfl
+        simp
+    simp only [hdvd]
   rw [Finset.sum_congr rfl fun k _ => hterm k, ← Finset.sum_div, Finset.sum_comm]
   simp_rw [← Finset.mul_sum]
   rw [Finset.sum_congr rfl fun j hj => by rw [horth j hj]]
@@ -441,6 +453,213 @@ public theorem compositionCountMod_univ_eq_circular_pred {m q n : ℕ} (hm : 1 <
   · by_cases hq1 : q = 1
     · simp [hq1, rest, residue]
     · simp [hq0, hq1, rest, residue]
+
+open Finset in
+/-- **Binomial count for unrestricted linear compositions.** For `q < m`, the compositions of
+`r + 1` with a number of parts congruent to `q` modulo `m` are counted by choosing `j` of the
+`r` internal boundaries, where `j + 1` is congruent to `q`. -/
+public theorem compositionCountMod_univ_succ_eq_sum_choose {m q : ℕ} (hq : q < m) (r : ℕ) :
+    compositionCountMod (setMultiplicity Set.univ) m q (r + 1) =
+      ∑ j ∈ (range (r + 1)).filter (fun j => (j + 1) % m = q), r.choose j := by
+  rw [compositionCountMod_univ_eq_card hq]
+  let cuts := (univ : Finset (Fin r)).powerset
+  let sizes := (range (r + 1)).filter (fun j => (j + 1) % m = q)
+  calc
+    _ = (cuts.filter (fun s => s.card ∈ sizes)).card := by
+      symm
+      refine card_bijective (compositionCuts r).symm (compositionCuts r).symm.bijective ?_
+      intro s
+      have hs : s.card ≤ r := by simpa using card_le_univ s
+      simp [cuts, sizes, hs, compositionCuts_length]
+    _ = ∑ j ∈ sizes, (cuts.filter (fun s => s.card = j)).card :=
+      (sum_card_fiberwise_eq_card_filter cuts sizes card).symm
+    _ = _ := by
+      refine sum_congr rfl fun j _ => ?_
+      rw [← powersetCard_eq_filter, card_powersetCard, card_univ, Fintype.card_fin]
+
+open Finset in
+private theorem composition_count_mul_eq_root_sum {m q r : ℕ} (hq : q < m)
+    {ζ : ℂ} (hζ : IsPrimitiveRoot ζ m) :
+    (m : ℂ) * (compositionCountMod (setMultiplicity Set.univ) m q (r + 1) : ℂ) =
+      ∑ k ∈ range m, (ζ ^ k) ^ (1 - (q : ℤ)) * (1 + ζ ^ k) ^ r := by
+  have hz : ζ ≠ 0 := hζ.ne_zero (by omega)
+  have hmod (j : ℕ) : (m : ℤ) ∣ (j : ℤ) + 1 - q ↔ (j + 1) % m = q := by
+    simpa [Nat.ModEq, Nat.mod_eq_of_lt hq, Nat.cast_add, eq_comm] using
+      (Nat.modEq_iff_dvd (a := q) (b := j + 1) (n := m)).symm
+  calc
+    _ = ∑ j ∈ range (r + 1),
+        (if (j + 1) % m = q then (m : ℂ) else 0) * (r.choose j : ℂ) := by
+      rw [compositionCountMod_univ_succ_eq_sum_choose hq, Nat.cast_sum, sum_filter, mul_sum]
+      simp only [mul_ite, ite_mul, zero_mul, mul_zero]
+    _ = ∑ j ∈ range (r + 1), ∑ k ∈ range m,
+        (ζ ^ ((j : ℤ) + 1 - q)) ^ k * (r.choose j : ℂ) := by
+      refine sum_congr rfl fun j _ => ?_
+      rw [← sum_mul, sum_zpow_range_eq_ite hζ]
+      simp only [hmod]
+    _ = _ := by
+      rw [sum_comm]
+      refine sum_congr rfl fun k _ => ?_
+      rw [add_comm 1 (ζ ^ k), add_pow, mul_sum]
+      refine sum_congr rfl fun j _ => ?_
+      simp only [one_pow, mul_one, ← mul_assoc]
+      congr 1
+      rw [← zpow_natCast (ζ ^ ((j : ℤ) + 1 - q)), ← zpow_mul, mul_comm ((j : ℤ) + 1 - q),
+        zpow_mul, zpow_natCast, ← zpow_natCast (ζ ^ k) j, ← zpow_add₀ (pow_ne_zero _ hz)]
+      congr 1
+      ring
+
+-- Writing `1 + exp (2 θ i)` as `2 cos θ · exp (θ i)` separates amplitude and phase.
+private theorem re_weighted_binomial (θ : ℝ) (r : ℕ) (a : ℤ) :
+    ((Complex.exp ((2 * θ : ℝ) * Complex.I)) ^ a *
+      (1 + Complex.exp ((2 * θ : ℝ) * Complex.I)) ^ r).re =
+      (2 * Real.cos θ) ^ r * Real.cos (θ * ((r : ℝ) + 2 * a)) := by
+  have hamp : 1 + Complex.exp ((2 * θ : ℝ) * Complex.I) =
+      ((2 * Real.cos θ : ℝ) : ℂ) * Complex.exp (θ * Complex.I) := by
+    push_cast
+    rw [Complex.cos, neg_mul, div_eq_mul_inv]
+    rw [show (2 : ℂ) * ((Complex.exp (θ * Complex.I) + Complex.exp (-(θ * Complex.I))) *
+          (2 : ℂ)⁻¹) = Complex.exp (θ * Complex.I) + Complex.exp (-(θ * Complex.I)) by ring]
+    rw [add_mul, ← Complex.exp_add, ← Complex.exp_add, neg_add_cancel, Complex.exp_zero]
+    rw [add_comm 1]
+    congr 2
+    ring
+  rw [hamp, mul_pow, ← Complex.exp_int_mul, ← Complex.exp_nat_mul]
+  rw [mul_left_comm, ← Complex.exp_add, ← Complex.ofReal_pow]
+  simp only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
+  rw [show (a : ℂ) * ((2 * θ : ℝ) * Complex.I) + (r : ℂ) * (θ * Complex.I) =
+      ((θ * ((r : ℝ) + 2 * a) : ℝ) : ℂ) * Complex.I by push_cast; ring]
+  rw [Complex.exp_ofReal_mul_I_re]
+
+open Finset in
+-- The positive frequencies consist of two reflected halves and at most one fixed point.
+private theorem sum_range_eq_head_add_double_sum {m : ℕ} (hm : 0 < m) (f : ℕ → ℝ)
+    (hreflect : ∀ k ≤ m, f (m - k) = f k)
+    (hmid : ∀ k, 0 < k → m = 2 * k → f k = 0) :
+    ∑ k ∈ range m, f k = f 0 + 2 * ∑ k ∈ Icc 1 ((m - 1) / 2), f k := by
+  let lo := Icc 1 ((m - 1) / 2)
+  let hi := Icc (m / 2 + 1) (m - 1)
+  let mid := (Ico 1 m).filter fun k => k = m - k
+  have hparts : Ico 1 m = lo ∪ hi ∪ mid := by
+    ext k
+    simp only [lo, hi, mid, mem_Ico, mem_Icc, mem_union, mem_filter]
+    omega
+  have hlohi : Disjoint lo hi := by
+    rw [disjoint_left]
+    intro k hl hh
+    obtain ⟨_, hl⟩ := mem_Icc.mp hl
+    obtain ⟨hh, _⟩ := mem_Icc.mp hh
+    omega
+  have hnoMid : Disjoint (lo ∪ hi) mid := by
+    rw [disjoint_left]
+    intro k hk hkm
+    have he := (mem_filter.mp hkm).2
+    rcases mem_union.mp hk with hl | hh
+    · obtain ⟨_, hl⟩ := mem_Icc.mp hl
+      omega
+    · obtain ⟨hh, _⟩ := mem_Icc.mp hh
+      omega
+  have hhi : ∑ k ∈ hi, f k = ∑ k ∈ lo, f k := by
+    refine sum_nbij (m - ·) ?_ ?_ ?_ ?_
+    · intro k hk
+      obtain ⟨hl, hu⟩ := mem_Icc.mp hk
+      exact mem_Icc.mpr ⟨by omega, by omega⟩
+    · intro a ha b hb hab
+      change m - a = m - b at hab
+      have ha' := (mem_Icc.mp ha).2
+      have hb' := (mem_Icc.mp hb).2
+      omega
+    · intro k hk
+      obtain ⟨hl, hu⟩ := mem_Icc.mp hk
+      exact ⟨m - k, mem_Icc.mpr ⟨by omega, by omega⟩, by change m - (m - k) = k; omega⟩
+    · intro k hk
+      exact (hreflect k (by have := (mem_Icc.mp hk).2; omega)).symm
+  have hmidSum : ∑ k ∈ mid, f k = 0 := by
+    refine sum_eq_zero fun k hk => ?_
+    obtain ⟨hmk, he⟩ := mem_filter.mp hk
+    obtain ⟨hlo, hhi⟩ := mem_Ico.mp hmk
+    exact hmid k hlo (by omega)
+  have hsplit : range m = insert 0 (Ico 1 m) := by
+    ext k
+    simp only [mem_range, mem_insert, mem_Ico]
+    omega
+  rw [hsplit, sum_insert (by simp), hparts, sum_union hnoMid, sum_union hlohi, hmidSum,
+    add_zero, hhi, two_mul]
+
+/-- Theorem 10 (linear compositions):
+`b(ℕ, m, q; n) = 2^{n-1}/m + (2/m)∑_{k=1}^{⌊(m-1)/2⌋} (2 cos(πk/m))^{n-1} cos(πk(n+1-2q)/m)`
+for `0 ≤ q < m`, under the added hypothesis `n ≥ 2`, or `n ≥ 1` and `m` odd. The paper states
+`n ≥ 1`, but at `n = 1` with `m` even the omitted `k = m/2` term `(2 cos(π/2))⁰ cos(…)` is
+nonzero: for `m = 2, q = 0, n = 1` the right side is `1/2` while `b(ℕ, 2, 0; 1) = 0`.
+
+Source: Bowman, *Compositions with an Odd Number of Parts, and Other
+Congruences*, Journal of Integer Sequences 27 (2024), Article 24.3.6,
+Theorem 10 (`jis-2024-24.3.6-thm-10`). -/
+public theorem compositionCountMod_univ_eq_cos_sum {m q n : ℕ} (hq : q < m)
+    (hn : 2 ≤ n ∨ (0 < n ∧ Odd m)) :
+    (compositionCountMod (setMultiplicity Set.univ) m q n : ℝ)
+      = 2 ^ (n - 1) / m + 2 / m * ∑ k ∈ Finset.Icc 1 ((m - 1) / 2),
+          (2 * Real.cos (Real.pi * k / m)) ^ (n - 1)
+            * Real.cos (Real.pi * k * ((n : ℝ) + 1 - 2 * q) / m) := by
+  have hm : 0 < m := by omega
+  obtain ⟨r, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (show n ≠ 0 by omega)
+  let ζ := Complex.exp (2 * (Real.pi : ℂ) * Complex.I / (m : ℂ))
+  let θ (k : ℕ) := Real.pi * (k : ℝ) / (m : ℝ)
+  have hζ : IsPrimitiveRoot ζ m := Complex.isPrimitiveRoot_exp m hm.ne'
+  have hmR : (m : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hm.ne'
+  have hmC : (m : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hm.ne'
+  have hroot (k : ℕ) : ζ ^ k = Complex.exp ((2 * θ k : ℝ) * Complex.I) := by
+    rw [← Complex.exp_nat_mul]
+    congr 1
+    dsimp [θ]
+    push_cast
+    ring
+  let term (k : ℕ) : ℂ := (ζ ^ k) ^ (1 - (q : ℤ)) * (1 + ζ ^ k) ^ r
+  have hreflect (k : ℕ) (hk : k ≤ m) : (term (m - k)).re = (term k).re := by
+    have hconj : ζ ^ (m - k) = starRingEnd ℂ (ζ ^ k) := by
+      rw [hroot, hroot, ← Complex.exp_conj]
+      rw [show ((2 * θ (m - k) : ℝ) : ℂ) * Complex.I =
+          starRingEnd ℂ (((2 * θ k : ℝ) : ℂ) * Complex.I) + 2 * Real.pi * Complex.I by
+        simp only [map_mul, Complex.conj_ofReal, Complex.conj_I]
+        dsimp [θ]
+        push_cast [Nat.cast_sub hk]
+        field_simp [hmC]
+        ring]
+      rw [Complex.exp_add, Complex.exp_two_pi_mul_I, mul_one]
+    have ht : term (m - k) = starRingEnd ℂ (term k) := by
+      dsimp only [term]
+      rw [hconj]
+      simp only [map_mul, map_zpow₀, map_pow, map_add, map_one]
+    rw [ht, Complex.conj_re]
+  have hmid (k : ℕ) (hk : 0 < k) (he : m = 2 * k) : (term k).re = 0 := by
+    have hr : r ≠ 0 := by
+      rcases hn with hn | ⟨_, hodd⟩
+      · omega
+      · obtain ⟨a, ha⟩ := hodd
+        omega
+    have hangle : (2 * θ k : ℝ) = Real.pi := by
+      have hkR : (k : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hk.ne'
+      simp only [θ, he, Nat.cast_mul, Nat.cast_ofNat]
+      field_simp
+    have hneg : ζ ^ k = -1 := by rw [hroot, hangle]; exact Complex.exp_pi_mul_I
+    simp [term, hneg, zero_pow hr]
+  have hcount := congrArg Complex.re (composition_count_mul_eq_root_sum (r := r) hq hζ)
+  change ((m : ℂ) * _).re = (∑ k ∈ Finset.range m, term k).re at hcount
+  simp only [Complex.mul_re, Complex.natCast_re, Complex.natCast_im, zero_mul, sub_zero,
+    Complex.re_sum] at hcount
+  rw [sum_range_eq_head_add_double_sum hm _ hreflect hmid] at hcount
+  have hzero : (term 0).re = (2 : ℝ) ^ r := by
+    simp only [term, pow_zero, one_zpow, one_add_one_eq_two, one_mul,
+      ← Complex.ofReal_ofNat 2, ← Complex.ofReal_pow, Complex.ofReal_re]
+  have hterm (k : ℕ) : (term k).re = (2 * Real.cos (θ k)) ^ r *
+      Real.cos (Real.pi * k * (((r + 1 : ℕ) : ℝ) + 1 - 2 * q) / m) := by
+    simp only [term, hroot, re_weighted_binomial]
+    congr 2
+    dsimp [θ]
+    push_cast
+    ring
+  simp only [Nat.succ_sub_one, hzero, hterm] at hcount ⊢
+  rw [div_mul_eq_mul_div, ← add_div, eq_div_iff hmR]
+  exact (mul_comm _ _).trans hcount
 
 end
 
