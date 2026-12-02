@@ -48,9 +48,16 @@ and `MathlibExt.Probability.HoeffdingBounded.measureReal_avg_sub_le_neg_le` the 
 
 ## References
 
-* O. Goldreich, *Computational Complexity: A Conceptual Perspective*, Cambridge University Press
-  (2008), Appendix D.1.2.3 (Hoeffding's inequality, Eq. (D.6)) and D.1.2.4
-  (`(ε, δ)`-approximations), numbered as in the author's 2007 draft.
+* E. Even-Dar, S. Mannor and Y. Mansour, *Action Elimination and Stopping Conditions for the
+  Multi-Armed Bandit and Reinforcement Learning Problems*, J. Mach. Learn. Res. 7 (2006),
+  1079–1105, Section 3, Algorithm 1 and Theorem 6: the selection step for independent rewards in
+  `[0, 1]`, each of `n` arms sampled `(4/ε²) ln (2n/δ)` times, with the guarantee that an arm of
+  largest empirical mean is within `ε` of the best with probability at least `1 - δ` (their `ε` is
+  the `2ε` here); there is no `η` form.
+* O. Goldreich, *Computational Complexity: A Conceptual Perspective*, the author's draft of the
+  appendices, May 2007 (published by Cambridge University Press, 2008), Appendix D.1.2.3
+  (Hoeffding's inequality, Eq. (D.6)) and D.1.2.4 (`(ε, δ)`-approximations): ingredients of the
+  proof; the selection step, a union bound over the candidates, is not stated there.
 * R. Impagliazzo, *Hard-Core Distributions for Somewhat Hard Problems*, Proceedings of the 36th
   Annual IEEE Symposium on Foundations of Computer Science (FOCS), 1995, for a related rule: the
   proof of its Corollary 1 keeps the element of a list that agrees with the oracle on more than a
@@ -172,9 +179,16 @@ measure on a set that need not be measurable), and `maxᵢ pᵢ` the largest `p�
    `μ.real {ω | p (sel ω) < maxᵢ pᵢ - 2 ε} ≤ m (2 exp (-2 t ε²))`. Runs of different candidates
    may depend on each other arbitrarily.
 
-Source: O. Goldreich, *Computational Complexity: A Conceptual Perspective*, Cambridge University
-Press (2008), Appendix D.1.2.3 (Hoeffding's inequality, Eq. (D.6)) and D.1.2.4
-(`(ε, δ)`-approximations), numbered as in the author's 2007 draft. -/
+Source: E. Even-Dar, S. Mannor and Y. Mansour, *Action Elimination and Stopping Conditions for
+the Multi-Armed Bandit and Reinforcement Learning Problems*, J. Mach. Learn. Res. 7 (2006),
+1079–1105, Section 3, Algorithm 1 and Theorem 6, for independent rewards in `[0, 1]`: each of `n`
+arms is sampled `(4/ε²) ln (2n/δ)` times, and an arm of largest empirical mean is within `ε` of
+the best with probability at least `1 - δ` (their `ε` is the `2ε` here); there is no `η` form.
+
+Ingredients: O. Goldreich, *Computational Complexity: A Conceptual Perspective*, the author's
+draft of the appendices, May 2007 (published by Cambridge University Press, 2008), Appendix
+D.1.2.3 (Hoeffding's inequality, Eq. (D.6)) and D.1.2.4 (`(ε, δ)`-approximations); the selection
+step, a union bound over the candidates, is not stated there. -/
 theorem selection_by_trials [IsProbabilityMeasure μ] {m t : ℕ} [NeZero m]
     {accept : Fin m → Fin t → Ω → Bool} {sel : Ω → Fin m} (p : Fin m → ℝ) (ε : ℝ)
     (hsel : ∀ ω i, #{j | accept i j ω} ≤ #{j | accept (sel ω) j ω}) :
