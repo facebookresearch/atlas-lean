@@ -57,6 +57,12 @@ Definition 19, display (13). -/
 public noncomputable def projectiveOrderTwo (n : ℕ) : ℕ :=
   sInf {m : ℕ | 0 < m ∧ ((2 : ZMod n) ^ m = 1 ∨ (2 : ZMod n) ^ m = -1)}
 
+/-- **Upper bound on the projective order of 2.** If a positive exponent $m$ satisfies
+$2^m = 1$ or $2^m = -1$ in $\mathbb{Z}/n\mathbb{Z}$, then $\lambda(n) \le m$. -/
+public theorem projectiveOrderTwo_le_of_pow {n m : ℕ} (hm : 0 < m)
+    (h : (2 : ZMod n) ^ m = 1 ∨ (2 : ZMod n) ^ m = -1) : projectiveOrderTwo n ≤ m :=
+  Nat.sInf_le ⟨hm, h⟩
+
 /-- **Characterization of the projective order of 2.** Let $n$ and $m$ be natural numbers with
 $m > 0$. Suppose that $2^m \equiv 1$ or $2^m \equiv -1 \pmod{n}$, and that for every $k$ with
 $0 < k < m$ neither $2^k \equiv 1$ nor $2^k \equiv -1 \pmod{n}$. Then the projective order of $2$
@@ -69,8 +75,9 @@ public theorem projectiveOrderTwo_eq_of {n m : ℕ} (hm : 0 < m)
     (h : (2 : ZMod n) ^ m = 1 ∨ (2 : ZMod n) ^ m = -1)
     (hmin : ∀ k < m, 0 < k → (2 : ZMod n) ^ k ≠ 1 ∧ (2 : ZMod n) ^ k ≠ -1) :
     projectiveOrderTwo n = m := by
+  refine le_antisymm (projectiveOrderTwo_le_of_pow hm h) ?_
   unfold projectiveOrderTwo
-  refine le_antisymm (Nat.sInf_le ⟨hm, h⟩) (le_csInf ⟨m, hm, h⟩ ?_)
+  refine le_csInf ⟨m, hm, h⟩ ?_
   rintro k ⟨hk, hk2⟩
   by_contra hlt
   have hne := hmin k (lt_of_not_ge hlt) hk

@@ -224,7 +224,7 @@ private theorem period_adjacentPair_eq_projectiveOrderTwo {B : ℕ} (hB : Odd B)
     rw [← hfix] at hC
     simpa only [adjacentPair, Finset.mem_insert, Finset.mem_singleton] using hC
   have h1 : projectiveClass (1 : ZMod B) ∈ adjacentPair 1 := by simp [adjacentPair]
-  refine le_antisymm hupper (Nat.sInf_le ⟨hn, ?_⟩)
+  refine le_antisymm hupper (projectiveOrderTwo_le_of_pow hn ?_)
   rcases hmem h1 with h1 | h1
   · exact eq_or_eq_neg_of_class_eq h1.symm
   · -- Swapping the two classes would make 4 congruent to 1 or -1.
@@ -334,8 +334,7 @@ private theorem classAt_injective {B q : ℕ} [NeZero q] (h2 : IsUnit (2 : ZMod 
     have hsign := eq_or_eq_neg_of_class_eq hc.symm
     rw [hp] at hsign
     have hmin : projectiveOrderTwo B ≤ b - a := by
-      apply Nat.sInf_le
-      refine ⟨by omega, ?_⟩
+      apply projectiveOrderTwo_le_of_pow (by omega)
       rcases hsign with hpos | hneg
       · exact Or.inl ((h2.pow a).mul_left_cancel (hpos.trans (mul_one _).symm))
       · exact Or.inr ((h2.pow a).mul_left_cancel (hneg.trans (by simp)))
