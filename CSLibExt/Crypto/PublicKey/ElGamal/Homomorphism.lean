@@ -199,15 +199,15 @@ natural number and $g \in G$, and fix binary encodings of the elements of $G$, o
 and of $G \times G$. For $k \in G$ and $a \in \mathbb{Z}/q$ write $k^a$ for $k^{v(a)}$, where
 $v(a) \in \{0, \dots, q - 1\}$ is the representative of $a$. This is the homomorphic encryption
 scheme over the signature with one binary operation symbol, which acts on messages as the product
-in $G$, whose messages and public keys are elements of $G$, both written with the encoding of $G$,
-whose secret keys are elements of $\mathbb{Z}/q$ and whose ciphertexts are pairs in $G \times G$.
-Its key generation, encryption and decryption are those of ElGamal: the secret key $x$ is uniform
-in $\mathbb{Z}/q$ and the public key is $g^x$; a message $m$ is encrypted under a public key $u$ as
-$(g^\beta, u^\beta m)$ with $\beta$ uniform in $\mathbb{Z}/q$; and a ciphertext $(c_1, c_2)$
-decrypts with $x$ to $c_2 (c_1^x)^{-1}$, never rejecting. Its evaluator, given a public key, a
-circuit and one ciphertext for each input wire, ignores the public key, draws no coins and returns
-the value of the circuit on the ciphertexts, where the symbol acts on $G \times G$ as the
-componentwise product. -/
+in $G$. Its messages and public keys are elements of $G$, both written with the encoding of $G$;
+its secret keys are elements of $\mathbb{Z}/q$ and its ciphertexts are pairs in $G \times G$,
+written with their encodings. Its key generation, encryption and decryption are those of ElGamal:
+the secret key $x$ is uniform in $\mathbb{Z}/q$ and the public key is $g^x$; a message $m$ is
+encrypted under a public key $u$ as $(g^\beta, u^\beta m)$ with $\beta$ uniform in $\mathbb{Z}/q$;
+and a ciphertext $(c_1, c_2)$ decrypts with $x$ to $c_2 (c_1^x)^{-1}$, never rejecting. Its
+evaluator, given a public key, a circuit and one ciphertext for each input wire, ignores the
+public key, draws no coins and returns the value of the circuit on the ciphertexts, where the
+symbol acts on $G \times G$ as the componentwise product. -/
 noncomputable def homomorphicScheme (g : G) (groupCode : Encoding G Bool)
     (keyCode : Encoding (ZMod q) Bool) (cipherCode : Encoding (G × G) Bool) :
     Scheme (homomorphicSpaces groupCode keyCode cipherCode) where
@@ -266,8 +266,8 @@ componentwise.
 1. For every $u \in G$ with $u^q = 1$, which every public key $g^x$ satisfies, all messages
    $m_1, m_2 \in G$ and all $\beta_1, \beta_2 \in \mathbb{Z}/q$, the product of the ElGamal
    encryptions under the public key $u$ of $m_1$ with randomness $\beta_1$ and of $m_2$ with
-   randomness $\beta_2$ is the encryption of $m_1 m_2$ with randomness $\beta_1 + \beta_2$:
-   $(g^{\beta_1}, u^{\beta_1} m_1)(g^{\beta_2}, u^{\beta_2} m_2)$ equals
+   randomness $\beta_2$ is the encryption of $m_1 m_2$ with randomness $\beta_1 + \beta_2$, the
+   sum in $\mathbb{Z}/q$: $(g^{\beta_1}, u^{\beta_1} m_1)(g^{\beta_2}, u^{\beta_2} m_2)$ equals
    $(g^{\beta_1 + \beta_2}, u^{\beta_1 + \beta_2} m_1 m_2)$.
 2. Let $(u, x)$ be a key pair in the support of ElGamal key generation, which draws $x$ uniformly
    from $\mathbb{Z}/q$ and sets $u = g^x$. Let $c_1$ and $c_2$ be in the supports of the ElGamal
@@ -276,12 +276,14 @@ componentwise.
    fresh encryption of $1$ under $u$ gives exactly the distribution of a fresh encryption of
    $m_1 m_2$ under $u$.
 3. For all binary encodings of the elements of $G$, of $\mathbb{Z}/q$ and of $G \times G$, ElGamal
-   as a homomorphic encryption scheme over the signature with one binary operation symbol, which
-   multiplies messages in $G$, and with the evaluator that ignores the public key, draws no coins
-   and evaluates the circuit on the ciphertexts with the componentwise product, compactly
-   evaluates every circuit over this signature, of every arity, as a family of schemes that does
-   not depend on the security parameter: it is uniformly correct for these circuits with a
-   negligible error bound, and compact.
+   as a homomorphic encryption scheme (`homomorphicScheme`) compactly evaluates every circuit over
+   its signature, of every arity, as a family of schemes that does not depend on the security
+   parameter: it is uniformly correct for these circuits with a negligible error bound, and
+   Boolean circuits of polynomially bounded size compute its decryption. That scheme has ElGamal's
+   key generation, encryption and decryption, writes public keys with the encoding of $G$, and has
+   one binary operation symbol, which multiplies messages in $G$; its evaluator ignores the public
+   key, draws no coins and evaluates the circuit on the ciphertexts with the componentwise
+   product.
 
 Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6 (2023),
 Exercise 11.5 (p. 459) and Exercise 20.2 (p. 843); compact evaluation is C. Gentry's
