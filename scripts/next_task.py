@@ -41,15 +41,16 @@ The default invocation reads both tasks.json and graph-tasks.json. The latter li
 or mismatched list stops the picker; it is not silently treated as an empty graph pool. A PR takes a graph node
 when its title, body or branch names its node id or page path as a whole word.
 
-Automatic allocation counts one work unit per claiming PR created since tasks.json's commit date, within the
-selected domains. A bulk PR contributes at most one unit; a PR claiming an expansion node is graph work even if
-it also mentions related formalization tasks. Older holds remain excluded from tasks but do not create a graph
-deficit. Within this bounded recent cohort, select graph when F >= 3*G, otherwise formalization. The feedback
-corrects visible over/under-allocation instead of locking a synchronized batch to one modulo position. It can
-initially favor graph work until the recent cohort approaches 1/4; this is not historical backlog repayment.
-All N suggestions are alternatives for ONE new task of that selected category, not a mixed menu. JSON puts
-them in top-level next; graph rows have phase "graph" and node-id claim_target. Formalization claim targets
-are their validated article ids. allocation reports the 1/4 target, recent F/G counts, cutoff and decision.
+Automatic allocation counts the newest 63 claiming PRs created since tasks.json's commit date, within the
+selected domains. Each PR contributes one unit; an expansion claim counts as graph even with related task
+mentions. Older holds still exclude tasks but cannot enlarge this feedback window. With formalization and
+graph counts F and G, select graph when F >= 3*G, otherwise formalization. The lookback leaves room for the
+next claim in a 64-unit window and avoids a quarter-share tie bias for synchronized batches. Publication
+stalls cannot grow the cohort. An all-formalization cohort switches after 16 visible graph claims when no
+other claims intervene; simultaneous readers or other formalization arrivals can still lengthen a streak.
+All N suggestions are alternatives for ONE task of that category, not a mixed menu. JSON puts them in next;
+graph rows have phase "graph" and node-id claim_target, formalization rows their validated article id.
+allocation reports the 1/4 target, window limit, category counts, inventory cutoff and decision.
 
 An empty-but-valid selected pool can fall back to the other, with the reason reported. Both empty gives no
 suggestion. The input task list must still be nonempty, as publication requires. This is a read-only share target,
@@ -747,10 +748,14 @@ def within(node_id: str, domains: list[str]) -> bool:
     return not domains or any(parts[:len(names)] == names for names in (name.casefold().split("/") for name in domains))
 
 
-def recent_work_counts(pulls: list[dict], formal_prs: set[int], graph_prs: set[int], since: str) -> dict:
-    """One unit per recent claiming PR; expansion-node claims count as graph even with related task mentions.
+RECENT_WORK_WINDOW = 63
 
-    Older holds still exclude tasks, but cannot create a historical graph deficit. Each bulk PR counts once.
+
+def recent_work_counts(pulls: list[dict], formal_prs: set[int], graph_prs: set[int], since: str) -> dict:
+    """The newest 63 claiming PRs since the inventory, one unit per PR.
+
+    Expansion-node claims count as graph even with related task mentions. Older holds still exclude tasks,
+    but cannot enlarge this window; neither can bulk mentions in one PR.
     """
     cutoff = moment(since)
     recent = {}
@@ -765,9 +770,10 @@ def recent_work_counts(pulls: list[dict], formal_prs: set[int], graph_prs: set[i
         except (KeyError, TypeError, ValueError, AttributeError):
             raise Failure("a claiming pull request has no valid created_at for task allocation") from None
         if created >= cutoff:
-            recent[number] = "graph" if number in graph_prs else "formalization"
-    return {"formalization": sum(kind == "formalization" for kind in recent.values()),
-            "graph": sum(kind == "graph" for kind in recent.values())}
+            recent[number] = (created, "graph" if number in graph_prs else "formalization")
+    newest = sorted(recent, key=lambda number: (recent[number][0], number), reverse=True)[:RECENT_WORK_WINDOW]
+    return {"formalization": sum(recent[number][1] == "formalization" for number in newest),
+            "graph": sum(recent[number][1] == "graph" for number in newest)}
 
 
 def allocate(formalization_count: int, graph_count: int, formalization_free: bool, graph_free: bool) -> dict:
@@ -781,6 +787,7 @@ def allocate(formalization_count: int, graph_count: int, formalization_free: boo
     reason = "share" if chosen == preferred else f"{preferred}_pool_empty" if chosen else "no_free_tasks"
     return {"graph_share": {"numerator": 1, "denominator": 4},
             "recent_work": {"formalization": formalization_count, "graph": graph_count},
+            "work_window": RECENT_WORK_WINDOW,
             "recent_work_prs": formalization_count + graph_count,
             "preferred_type": preferred, "next_type": chosen, "reason": reason}
 
@@ -917,7 +924,7 @@ def main(argv: list[str] | None = None) -> int:
     if allocation is not None:
         counts = allocation["recent_work"]
         print(f"Allocation targets 1/4 graph work: {counts['formalization']} formalization and {counts['graph']} "
-              f"graph claiming PRs since {shown(allocation['since'])}. "
+              f"graph claiming PRs in the newest {RECENT_WORK_WINDOW} since {shown(allocation['since'])}. "
               f"Next: {allocation['next_type'] or 'no free work'}.")
         if allocation["reason"].endswith("_pool_empty"):
             print(f"No free {allocation['preferred_type']} work; using {allocation['next_type']} instead.")

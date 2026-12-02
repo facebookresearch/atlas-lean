@@ -719,7 +719,10 @@ jobs:
                            page: (if (.route | type) == "string" then .route | ltrimstr("../") else null end)}]}
              | if any(.nodes[]; (.node_id | type) != "string" or (.node_id | test("\\S") | not))
                   or (.nodes | map(.node_id) | unique | length) != (.nodes | length)
-               then error("the index marks a node to expand without an id, or one id twice") else . end' \
+               then error("the index marks a node to expand without an id, or one id twice") else . end
+             | ($tasks[0].items | map({key: .node_id, value: true}) | from_entries) as $ready
+             | if any(.nodes[]; $ready[.node_id])
+               then error("a node is both a task and a node to expand") else . end' \
             site-src/dependencies/index.json > build/graph-tasks.json.part
           mv build/graph-tasks.json.part site-src/graph-tasks.json
 

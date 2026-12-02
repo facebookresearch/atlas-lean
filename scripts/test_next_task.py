@@ -1000,6 +1000,15 @@ class Graph(unittest.TestCase):
         self.assertEqual([row["node_id"] for row in result["next"]], [row["node_id"] for row in graph["next"]])
         self.assertTrue(all(row["phase"] == "graph" and row["claim_target"] == row["node_id"]
                             for row in result["next"]))
+        # Reading a non-empty graph must not change any formalization metadata.
+        ignored = {"graph", "next", "priority", "selection", "allocation"}
+        formal = json.loads(run(graph_site(open_pages=(OPEN_PULLS + GRAPH_PULLS,)), "--json",
+                                "--type", "formalization", "-n", "10", env=TOKEN)[1])
+        default = json.loads(run(graph_site(open_pages=(OPEN_PULLS + GRAPH_PULLS,)), "--json",
+                                 "-n", "10", env=TOKEN)[1])
+        for report in (result, default):
+            self.assertEqual({key: value for key, value in report.items() if key not in ignored},
+                             {key: value for key, value in formal.items() if key not in ignored})
 
     def test_an_expansion_merged_since_the_lists_commit_takes_its_node(self) -> None:
         merged = {**MERGED_PULLS, 22: pull(22, body="Expands Combinatorics/ramsey.", merged_at="2026-11-20T13:00:00Z"),
@@ -1476,6 +1485,59 @@ class Allocation(unittest.TestCase):
         # An out-of-turn formalization claim cannot consume a graph turn forever.
         self.assertEqual(next_task.allocate(1, 0, True, True)["next_type"], "graph")
 
+    def test_feedback_window_caps_a_large_formalization_only_cohort(self) -> None:
+        pulls = [pull(1000 + n) for n in range(238)]
+        formal = {p["number"] for p in pulls}
+        self.assertEqual(next_task.recent_work_counts(pulls, formal, set(), TASKS["commit_date"]),
+                         {"formalization": 63, "graph": 0})
+        graph = set()
+        for step in range(16):
+            counts = next_task.recent_work_counts(pulls, formal, graph, TASKS["commit_date"])
+            self.assertEqual(next_task.allocate(counts["formalization"], counts["graph"], True, True)["next_type"],
+                             "graph")
+            p = pull(2000 + step)
+            pulls.append(p)
+            graph.add(p["number"])
+        counts = next_task.recent_work_counts(pulls, formal, graph, TASKS["commit_date"])
+        self.assertEqual(counts, {"formalization": 47, "graph": 16})
+        self.assertEqual(next_task.allocate(47, 16, True, True)["next_type"], "formalization")
+
+    def test_feedback_window_orders_by_creation_time_then_pr_number(self) -> None:
+        old = [pull(5000 + n, created_at="2026-11-20T13:00:00Z") for n in range(100)]
+        newest = pull(1, created_at="2026-11-20T14:00:00Z")
+        rows = [newest, *reversed(old), newest]
+        counts = next_task.recent_work_counts(rows, {p["number"] for p in old}, {1}, TASKS["commit_date"])
+        self.assertEqual(counts, {"formalization": 62, "graph": 1})
+        same_time = dict(newest, created_at=old[0]["created_at"])
+        counts = next_task.recent_work_counts([same_time, *old], {p["number"] for p in old}, {1},
+                                              TASKS["commit_date"])
+        self.assertEqual(counts, {"formalization": 63, "graph": 0})
+
+    def test_bounded_feedback_keeps_parallel_batches_near_the_target(self) -> None:
+        for batch in (1, 2, 4, 6, 8):
+            pulls, formal, graph, kinds = [], set(), set(), []
+            for step in range(256):
+                counts = next_task.recent_work_counts(pulls, formal, graph, TASKS["commit_date"])
+                choice = next_task.allocate(counts["formalization"], counts["graph"], True, True)["next_type"]
+                kinds.append(choice)
+                for offset in range(batch):
+                    p = pull(step * batch + offset + 1)
+                    pulls.append(p)
+                    (graph if choice == "graph" else formal).add(p["number"])
+            self.assertLess(abs(kinds.count("graph") / len(kinds) - 0.25), 0.04)
+            self.assertIn("graph", kinds[-64:])
+            self.assertIn("formalization", kinds[-64:])
+
+    def test_text_reports_allocation_and_selected_pool_fallback(self) -> None:
+        code, out, err = run(self.site(), env=TOKEN)
+        self.assertEqual((code, err), (0, ""))
+        self.assertIn("Allocation targets 1/4 graph work: 0 formalization and 0 graph claiming PRs", out)
+        self.assertIn("Next: graph.", out)
+        code, out, err = run(self.site(nodes=[]), env=TOKEN)
+        self.assertEqual((code, err), (0, ""))
+        self.assertIn("Next: formalization.", out)
+        self.assertIn("No free graph work; using formalization instead.", out)
+
     def test_valid_empty_selected_pools_are_explicit_fallbacks_or_no_work(self) -> None:
         result = json.loads(run(self.site(nodes=[]), "--json", env=TOKEN)[1])
         self.assertEqual(result["allocation"]["next_type"], "formalization")
@@ -1494,6 +1556,13 @@ class Allocation(unittest.TestCase):
             code, out, err = run(self.site(items=[]), "--json", *args, env=TOKEN)
             self.assertEqual((code, out), (1, ""))
             self.assertIn("lists no task", err)
+        with tempfile.TemporaryDirectory() as folder:
+            local = Path(folder) / "tasks.json"
+            local.write_text(json.dumps(dict(TASKS, items=[])))
+            for args in ((), ("--type", "formalization"), ("--type", "statement")):
+                code, out, err = run(self.site(), "--tasks", str(local), "--json", *args, env=TOKEN)
+                self.assertEqual((code, out), (1, ""))
+                self.assertIn("lists no task", err)
 
     def test_bad_or_missing_graph_data_is_not_a_silent_formalization_fallback(self) -> None:
         for graph in ({}, dict(GRAPH, commit="d" * 40), dict(GRAPH, commit_date="bad")):

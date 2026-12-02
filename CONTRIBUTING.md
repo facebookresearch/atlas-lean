@@ -66,12 +66,8 @@ one, and people and agents follow the same steps:
 1. With no specific task or kind of work assigned, run
    `python3 scripts/next_task.py`, with a GitHub token in `GH_TOKEN`;
    `--json` prints the suggestions for agents in **`next`**. No flag is needed
-   for graph work. Count one work unit per claiming PR created since the
-   inventories' commit date, within the selected domains; bulk PRs count at
-   most once. Select graph work when recent formalization units are at least
-   three times graph units, otherwise formalization. Older holds and maintenance
-   references do not create a historical deficit to repay. All `-n` suggestions
-   are alternatives for **one new task of that category**—claim one, not the whole menu.
+   for graph work. All `-n` suggestions are alternatives for **one new task
+   of the allocated category**—claim one, not the whole menu.
 2. Skip a task that an open pull request names, by its article id (`af_…`) or
    its Lean declaration, in its title, body or branch. `next_task.py` skips
    those, including those an older pull request names, in its title, branch or
@@ -95,32 +91,43 @@ first: an imported page may only need a missing link
 ([Pages imported from mathgraph](docs/BLUEPRINT.md#pages-imported-from-mathgraph)),
 and other nodes follow [Expanding a node](docs/BLUEPRINT.md#expanding-a-node).
 
-`allocation` gives the 1/4 target, recent F/G counts, cohort cutoff and selected
-category. Each bulk PR contributes one unit; an expansion-node claim is graph
-work even when the PR also mentions related formalization tasks. The bounded
-feedback does not repay older historical claims. It may initially favor graph
-work until the recent cohort approaches 1/4, then reacts to visible claims to
-keep that share near the target. The same visible counts choose the same
-category for any `-n` or returned alternative. This is not an atomic reservation
-or completed-work ledger: simultaneous readers can overshoot and collide
-before their claims are visible; subsequent feedback can correct that mix.
-Small cohorts cannot realize exactly 1/4, and refreshes or closed PRs change
-the observed cohort. Existing work is not cancelled or relabeled. Valid empty
-selected pools permit a reported fallback; an invalid empty input task list
-is still refused. Missing, malformed or mismatched graph data stops the picker.
-Graph-list publication is required, so a failed build retains the previous
-consistent pair rather than publishing one inventory without the other.
+The picker targets 1/4 graph work across claiming PRs, not separately for
+one caller. It counts the **newest 63 claiming PRs**, ordered by creation
+instant and then PR number, created since the inventories' commit date
+within the selected domains. Each PR contributes one unit; an expansion-node
+claim counts as graph work even with related formalization mentions. It
+selects graph when formalization units are at least three times graph units,
+otherwise formalization. Older PRs still hold their tasks, but do not enlarge
+this feedback window. `allocation` reports its limit, counts, cutoff and choice.
+
+The lookback leaves room for the next claim in a 64-unit window; an
+inventory's delayed publication cannot grow it past 63 PRs. Starting with
+only formalization claims, the picker switches after 16 visible graph claims
+if no other claims intervene. That is not a maximum streak for
+simultaneous callers or for callers compensating for other formalization-only
+work: claim visibility can lag, and other arrivals change the newest window.
+The same visible counts choose the same category for every `-n` and returned
+alternative. This is not an atomic reservation or completed-work ledger;
+simultaneous readers can overshoot and collide, and later feedback corrects
+only the observed mix. Small windows cannot realize exactly 1/4; refreshes and
+closed PRs change them. Existing work is not cancelled or relabeled.
+
+Valid empty selected pools permit a reported fallback; an invalid empty input
+task list is still refused. Missing, malformed or mismatched graph data stops
+the picker. Publication checks that both pools are disjoint and requires the
+graph list, so failure retains the previous consistent pair.
 
 `--domain Biology` (or a field, `--domain Biology/population-genetics`, repeated
 for several) selects node ids equal to that domain or below it after a slash,
 without regard to case. `--type statement`, `proof`, `formalization` or `graph`
-is for specifically assigned work; `formalization` gives the old statements-
-and-proofs pool. Do not choose a type merely to evade the default allocation.
+is for specifically assigned work; `formalization` gives the old statements
+and proofs pool. Do not choose a type merely to evade the default allocation.
 `--type all` and the legacy spelling `--graph` use the same allocation
 as the default. **This changes `--graph`'s old behaviour:** it no longer
-returns N formalization tasks plus N graph nodes. Use `--type graph` when
-specifically assigned graph-only work. Matching uses the complete inventories before filtering,
-so short-name ambiguity and taken tasks do not change with these options.
+returns N formalization tasks plus N graph nodes. Use `--type graph` when you
+are specifically assigned graph-only work. Matching uses the complete
+inventories before filtering, so short-name ambiguity and taken tasks do not
+change with these options.
 `selection` and `graph.selection` report the selected pools' counts; global
 counts still describe each full pool. Graph suggestions also remain in
 `graph.next` for compatibility, but it is empty on an automatic formalization

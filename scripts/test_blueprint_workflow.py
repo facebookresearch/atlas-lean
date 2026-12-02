@@ -891,7 +891,8 @@ elif "/compare/" in path:
             root = Path(directory)
             (root / "build").mkdir()
             (root / "site-src" / "dependencies").mkdir(parents=True)
-            (root / "build" / "tasks.json").write_text(json.dumps({"commit": "c" * 40, "commit_date": "2026-11-27"}))
+            (root / "build" / "tasks.json").write_text(json.dumps({"commit": "c" * 40,
+                "commit_date": "2026-11-27", "items": [{"node_id": "Algebra/b"}]}))
             nodes = [{"id": "Algebra", "kind": "scope", "status": "not_ready", "route": "../roadmap/Algebra/"},
                      {"id": "Algebra/a", "kind": "node", "status": "not_ready", "title": "A",
                       "route": "../roadmap/Algebra/index.html#a"},
@@ -916,6 +917,13 @@ elif "/compare/" in path:
                 self.assertEqual([item["node_id"] for item in next_task.load_graph({"commit": "c" * 40,
                                                                                     "commit_date": "2026-11-27"})],
                                  ["Algebra/a", "Algebra/c", "Algebra/d"])
+            # A cross-pool overlap is rejected before replacing the last usable graph list.
+            overlap = dict(nodes[2], status="not_ready", title="B")
+            index.write_text(json.dumps({"schema": "autoform-dag-search/v1", "nodes": [overlap]}))
+            result = subprocess.run(["bash", "-c", script], cwd=root, text=True, capture_output=True, check=False)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("both a task and a node to expand", result.stderr)
+            self.assertEqual(json.loads((root / "site-src" / "graph-tasks.json").read_text()), published)
             # An index with no node to expand gives an empty list.
             index.write_text(json.dumps({"schema": "autoform-dag-search/v1", "nodes": [nodes[2]]}))
             result = subprocess.run(["bash", "-c", script], cwd=root, text=True, capture_output=True, check=False)
