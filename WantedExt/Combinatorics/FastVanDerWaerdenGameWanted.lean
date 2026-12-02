@@ -42,6 +42,7 @@ public import MathlibExt.GameTheory.FastVanDerWaerdenGame
 public import MathlibExt.Combinatorics.FastVanDerWaerdenGameIsSymmetricOfMakerWinsWithinCard
 public import MathlibExt.Combinatorics.FastVanDerWaerdenGameMakerWinsWithinOfTree
 public import MathlibExt.GameTheory.FastVanDerWaerdenGameFourMoves
+public import MathlibExt.Combinatorics.FastVanDerWaerdenGameSmallSets
 
 set_option autoImplicit false
 
@@ -115,17 +116,6 @@ Generalized van der Waerden Game*, INTEGERS 26 (2026), Article A40,
 Definition 3. -/
 theorem zeroGeometricSet_add_two (n : ℕ) (k : ℚ) :
     zeroGeometricSet (n + 2) k = insert 0 ((range (n + 1)).image fun i => k ^ i) := rfl
-
-/-- **Maker wins the $S$-game in $|S|$ moves when $|S| \le 3$.** If $S$ is a finite set of
-natural numbers with $|S| \le 3$, then, starting from the position where no number has been
-claimed, Maker wins the $S$-game within $|S|$ moves.
-
-Source: Alpert, Barham, Freidin, Tan, and Weiner, *Fast Winning Strategies in a
-Generalized van der Waerden Game*, INTEGERS 26 (2026), Article A40,
-Corollary 1 (`integers-2026-A40-cor-1`). -/
-public theorem_wanted makerWinsWithin_card_of_card_le_three (S : Finset ℕ)
-    (hS : S.card ≤ 3) :
-    MakerWinsWithin S S.card ∅ ∅
 
 /-- **Zero-geometric copies of symmetric sets.** Let $S = \{s_0 < s_1 < \dots < s_{n-1}\}$ be a
 finite set of $n$ rational numbers, and let $i, j < n$ be such that $S$ is symmetric of type
