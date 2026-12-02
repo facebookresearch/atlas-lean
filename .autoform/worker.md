@@ -17,6 +17,15 @@ rules are ATLAS's own, as upstream `main` has them: [CONTRIBUTING.md](../CONTRIB
 `.agents/skills/`. In a review, read the copies your prompt holds, never the
 pull request's. This file adds only what working under the worker changes.
 
+## Sources
+
+When you write or review, read sources by these two rules:
+
+- Use only copies distributed by the author, the publisher or an official
+  repository, and if none is accessible, say so.
+- Never get around anti-bot checks, CAPTCHAs, logins, rate limits or paywalls.
+  Never use pirated or shadow-library copies.
+
 ## Proving a ready task
 
 Do the work of atlas-solve-issue's step 3, "Work", and write the pull request
@@ -28,15 +37,16 @@ particular, these rules apply:
 [Copyright headers](../CONTRIBUTING.md#copyright-headers),
 [provenance/README.md](../provenance/README.md),
 [Library roles](../REVIEWING.md#library-roles),
-[Tests and repository integrity](../REVIEWING.md#tests-and-repository-integrity),
-atlas-merge-queue's [Declarations](../.agents/skills/atlas-merge-queue/SKILL.md#declarations),
-and, for sources, atlas-orchestrate-fleet's
-[Safety](../.agents/skills/atlas-orchestrate-fleet/SKILL.md#safety).
+[Tests and repository integrity](../REVIEWING.md#tests-and-repository-integrity)
+and atlas-merge-queue's [Declarations](../.agents/skills/atlas-merge-queue/SKILL.md#declarations).
 
 Under the worker:
 
 - Keep each task declaration's full name and statement exactly: the worker
   checks them before it publishes.
+- Many worker pull requests merge without being built together: keep new
+  helpers inside the task declaration's namespace, prefer `private`, and name
+  instances explicitly.
 - If a new module needs a `Place:` line and you cannot determine its field,
   report the task `blocked`, saying so. Here that is a third reason to stop,
   besides the two the worker's prompt names.
@@ -47,7 +57,8 @@ Under the worker:
 
 ## Reviewing
 
-Review against `REVIEWING.md` and the rules it links, which your prompt holds
-as `main` has them. You can run nothing: where the guide asks for a build or a
-script run from `main`, say that you could not run it, review what you can read,
-and request changes rather than approve when the verdict depends on that run.
+Review against `REVIEWING.md` and the other rule files your prompt holds, as
+`main` has them; links to anything else are not in it. You can run nothing:
+where the guide asks for a build or a script run from `main`, say that you
+could not run it, review what you can read, and request changes rather than
+approve when the verdict depends on that run.
