@@ -58,6 +58,8 @@ open _root_.CategoryTheory.MonoidalCategory
 open TopologicalSpace
 open CompactSupportIndSheaves
 
+section
+
 variable (k : Type) [Field k] (X : TopCat.{0})
 
 /-- Restricted Yoneda uses actual maps from every original compact sheaf. -/
@@ -78,6 +80,10 @@ def ordinaryToInd (S : OrdinaryIndSource k X) : OrdinarySheaf k X ⥤ IndSheaf k
 /-- All original compact-generator maps, viewed as ordinary sheaf maps. -/
 def compactAsOrdinary : CompactSheaf k X ⥤ OrdinarySheaf k X :=
   (IsCompactSupported k X).ι
+
+/-- **Additivity of the compact inclusion.** The inclusion of compactly supported sheaves of
+$k$-modules into ordinary sheaves preserves the sum of morphisms. -/
+theorem compactAsOrdinary_additive : (compactAsOrdinary k X).Additive := ⟨rfl⟩
 
 variable [HasSheafify (Opens.grothendieckTopology X) (ModuleCat.{0} k)]
 
@@ -138,16 +144,13 @@ def tensorGeneratorUnit (S : CompactTensorSource k X) (D : IndTensorSource k X S
   (compactYonedaPair k X).leftKanExtensionUnit
     (tensorGenerators k X S)
 
-end MathlibExt.AlgebraicGeometry.IndSheafCoefficientModels
+end
 
-namespace WantedExt.AlgebraicGeometry.IndSheafDerivedSourceRequests
-
-open _root_.CategoryTheory _root_.CategoryTheory.Limits
-open TopologicalSpace
-open MathlibExt.AlgebraicGeometry.CompactSupportIndSheaves
-open MathlibExt.AlgebraicGeometry.IndSheafCoefficientModels
-
-/-- The native compact-Yoneda tensor extension exists in the original Ind category. -/
+/-- Let `k` be a field and `X` a topological space with `CompactSheafSource k X` and
+sheafification of presheaves of `k`-modules on `X`. If the ordinary tensor `ordinaryTensor k X`
+of any two compact generators is again compactly supported (the hypothesis `S`), then the
+generator bifunctor `tensorGenerators k X S` admits a left Kan extension along the pair of
+compact Yoneda embeddings `compactYonedaPair k X`. -/
 theorem actual_ind_tensor_source (k : Type) [Field k] (X : TopCat.{0})
     [CompactSheafSource k X]
     [HasSheafify (Opens.grothendieckTopology X) (ModuleCat.{0} k)]
@@ -173,4 +176,4 @@ theorem actual_ind_tensor_source (k : Type) [Field k] (X : TopCat.{0})
     exact Functor.Final.hasColimit_of_comp F
   exact ⟨inferInstance⟩
 
-end WantedExt.AlgebraicGeometry.IndSheafDerivedSourceRequests
+end MathlibExt.AlgebraicGeometry.IndSheafCoefficientModels

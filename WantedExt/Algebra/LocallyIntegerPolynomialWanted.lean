@@ -48,18 +48,6 @@ namespace MetaMathlibExt
 @[expose] public section
 
 
-/-- **A LIP function bounded by $C|x|^d$ infinitely often is a polynomial.** Let
-$U \subseteq \mathbb{Z}$, let $C$ be a real number and $d \ge 0$ an integer, and let
-$f \in \mathrm{LIP}(U)$. If $|f(x)| \le C|x|^d$ for infinitely many $x \in U$, then there is a
-polynomial $p \in \mathbb{Z}[x]$ with $f(x) = p(x)$ for all $x \in U$.
-
-Source: Alexander Borisov, *Locally Integer Polynomial Functions*, INTEGERS 25 (2025),
-Article A41, Theorem 3 (`integers-2025-A41-thm-3`). -/
-public theorem_wanted mem_range_polynomialToLIP_of_bound {U : Set ℤ} (C : ℝ) (d : ℕ)
-    (f : lipSubring U)
-    (h : {x : U | |(((f : U → ℤ) x : ℤ) : ℝ)| ≤ C * |((x : ℤ) : ℝ)| ^ d}.Infinite) :
-    f ∈ (polynomialToLIP U).range
-
 /-- **Prime integer polynomials stay prime in LIP(U).** Let $U \subseteq \mathbb{Z}$ be infinite
 and let $p$ be a prime element of $\mathbb{Z}[x]$ (a prime of $\mathbb{Z}$, or an irreducible
 integer polynomial of content $1$). Then the function $u \mapsto p(u)$, the image of $p$ under
@@ -99,21 +87,6 @@ public theorem_wanted exists_lip_univ_not_polynomial_lt_rpow (τ : ℕ → ℝ)
       ∃ X : Set ℤ, X.Infinite ∧ ∀ x ∈ X,
         |(((f : ↥(Set.univ : Set ℤ) → ℤ) ⟨x, Set.mem_univ x⟩ : ℤ) : ℝ)| <
           |(x : ℝ)| ^ τ x.natAbs
-
-/-- **LIP functions on $\mathbb{Z}$ below the factorial bound are polynomials.** Let $f$ lie in
-$\mathrm{LIP}(\mathbb{Z})$, the ring of locally integer polynomial functions
-$\mathbb{Z} \to \mathbb{Z}$. If $|f(x)| < (2|x| - 1)!/2^{2|x| - 1}$ for all but finitely many
-$x \in \mathbb{Z}$, then there is a polynomial $p \in \mathbb{Z}[x]$ with $f(x) = p(x)$ for all
-$x \in \mathbb{Z}$.
-
-Source: Alexander Borisov, *Locally Integer Polynomial Functions*, INTEGERS 25 (2025),
-Article A41, Theorem 7 (`integers-2025-A41-thm-7`). -/
-public theorem_wanted mem_range_polynomialToLIP_of_factorial_bound
-    (f : lipSubring (Set.univ : Set ℤ))
-    (h : ∀ᶠ x : ℤ in cofinite,
-      |((((f : ↥(Set.univ : Set ℤ) → ℤ) ⟨x, Set.mem_univ x⟩ : ℤ)) : ℚ)| <
-        ((2 * x.natAbs - 1).factorial : ℚ) / 2 ^ (2 * x.natAbs - 1)) :
-    f ∈ (polynomialToLIP Set.univ).range
 
 /-- **LIP continuation at two points.** Let $f : \mathbb{Z} \to \mathbb{Z}$, and for a finite set
 $Y \subseteq \mathbb{Z}$ write $f_Y \in \mathbb{Q}[x]$ for the interpolation polynomial of $f$ on
