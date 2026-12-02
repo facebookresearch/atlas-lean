@@ -22,3 +22,5 @@
 - [CRISPR host-virus coevolution models](crispr-host-virus-coevolution-models/README.md)
 - [Species co-occurrence affinity](species-co-occurrence-affinity/README.md)
 - [Stage-structured Wolbachia invasion model](stage-structured-wolbachia-invasion-model/README.md)
+- [Deterministic population and community models](deterministic-population-and-community-models/README.md)
+- [Stochastic population models](stochastic-population-models/README.md)
