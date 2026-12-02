@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/CommaSequence.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b4f63e1826451af4c468980472d8e786ad80036e0fcbb12ff7e334740249c806", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #972) Also: Expose the leading-digit, candidate and successor equations and derive nonterminality from a successor.", "upstream_sha256": "23b50bcb8bafe273504360a3c4e1e559bb1d0913a59542cc381870ea4d0027b0"}
+  ]
+}

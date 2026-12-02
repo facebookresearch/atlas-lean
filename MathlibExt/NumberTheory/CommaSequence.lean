@@ -75,6 +75,27 @@ Source: source lines 183-193, concept `jis_term_0c062437479f9d4e43de4e3f`. -/
 public def IsCommaTerminating (b v : Nat) : Prop :=
   2 ≤ b ∧ 0 < v ∧ ¬ ∃ a : Nat → Nat, IsInfiniteCommaSeq b v a
 
+/- The formula for the leading digit in terms of the base logarithm. -/
+public theorem commaMsd_eq_div_log (b n : ℕ) : commaMsd b n = n / b ^ Nat.log b n := rfl
+
+/- Candidate recognition by the increment formula and the leading digit. -/
+public theorem isCommaCandidate_iff {b n : ℕ} {y : Fin b} :
+    IsCommaCandidate b n y ↔
+      0 < n + b * (n % b) + y.val ∧ commaMsd b (n + b * (n % b) + y.val) = y.val := Iff.rfl
+
+/- Successor recognition by the least candidate digit. -/
+public theorem isCommaSucc_iff {b n m : ℕ} :
+    IsCommaSucc b n m ↔ ∃ y : Fin b, IsCommaCandidate b n y ∧
+      m = n + b * (n % b) + y.val ∧
+      ∀ y' : Fin b, y'.val < y.val → ¬ IsCommaCandidate b n y' := Iff.rfl
+
+/-- **A successor rules out terminality.** A comma successor supplies a candidate digit,
+which a terminal value does not have. -/
+public theorem IsCommaSucc.not_terminal {b n m : ℕ} (h : IsCommaSucc b n m) :
+    ¬ IsCommaTerminal b n := by
+  obtain ⟨y, hy, -, -⟩ := isCommaSucc_iff.mp h
+  exact fun hterm => hterm y hy
+
 end
 
 end MetaMathlibExt

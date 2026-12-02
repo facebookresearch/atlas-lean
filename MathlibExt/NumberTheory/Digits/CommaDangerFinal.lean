@@ -8,9 +8,17 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.GCDMonoid.Finset
+public import Mathlib.Algebra.GCDMonoid.Nat
 public import Mathlib.Data.Finset.Prod
+public import Mathlib.Data.Finset.Sigma
+public import Mathlib.Logic.Relation
+public import Mathlib.Order.Lattice.Nat
 public import MathlibExt.NumberTheory.CommaSequence
 import Mathlib.Data.Nat.Log
+import Mathlib.Data.Nat.ModEq
+import MathlibExt.NumberTheory.Digits.CommaChildParent
 
 /-!
 # Final values in comma-sequence danger intervals
@@ -19,8 +27,11 @@ All numbers in a danger interval below the cutoff have the same leading digit. A
 strictly below the cutoff must use this digit and is necessarily the least candidate.
 Writing the offset with two base digits gives the exact condition for no such successor.
 
+## References
+
 * Robert Dougherty-Bliss and Natalya Ter-Saakov, *The Comma Sequence is Finite in Other Bases*,
-  Journal of Integer Sequences 28 (2025), Article 25.5.5, Lemma 6.
+  Journal of Integer Sequences 28 (2025), Article 25.5.5, §3.2, Lemma 6 (p. 6).
+  https://cs.uwaterloo.ca/journals/JIS/VOL28/Dougherty/dough3.pdf
 -/
 
 namespace MetaMathlibExt
@@ -74,7 +85,7 @@ private theorem msd_of_between {b d k m : ℕ} (hb : 2 ≤ b) (hd : 1 ≤ d) (hd
     have hlog : Nat.log b m = k - 1 :=
       Nat.log_eq_of_pow_le_of_lt_pow (hple.trans hlast) (by
         rwa [Nat.sub_add_cancel (by omega : 1 ≤ k)])
-    rw [commaMsd, hlog]
+    rw [commaMsd_eq_div_log, hlog]
     apply Nat.div_eq_of_lt_le hlast
     rwa [Nat.sub_add_cancel (by omega : 1 ≤ b), ← hpow]
   · rw [ite_eq_right h]
@@ -89,7 +100,7 @@ private theorem msd_of_between {b d k m : ℕ} (hb : 2 ≤ b) (hd : 1 ≤ d) (hd
     have hnext : m < b ^ (k + 1) := by
       rw [Nat.pow_succ']
       exact hhi.trans_le (Nat.mul_le_mul_right _ hdb.le)
-    rw [commaMsd, Nat.log_eq_of_pow_le_of_lt_pow hpow hnext]
+    rw [commaMsd_eq_div_log, Nat.log_eq_of_pow_le_of_lt_pow hpow hnext]
     apply Nat.div_eq_of_lt_le hlast
     rwa [Nat.sub_add_cancel hd]
 
@@ -120,23 +131,26 @@ private theorem nonescaping_iff {b d k u : ℕ} (hb : 2 ≤ b) (hd : 1 ≤ d) (h
     by_contra! neq
     have ht : a + e < M := by dsimp only [a]; omega
     let y : Fin b := ⟨e, he⟩
-    have hc : IsCommaCandidate b n y := ⟨by change 0 < a + e; dsimp only [a]; omega, hbelow e ht⟩
+    have hc : IsCommaCandidate b n y := isCommaCandidate_iff.mpr
+      ⟨by change 0 < a + e; dsimp only [a]; omega, hbelow e ht⟩
     have next : IsCommaSucc b n (a + e) := by
-      refine ⟨y, hc, rfl, ?_⟩
+      refine isCommaSucc_iff.mpr ⟨y, hc, rfl, ?_⟩
       intro z hz hzC
       change z.val < e at hz
+      have hzC := isCommaCandidate_iff.mp hzC
       change 0 < a + z.val ∧ commaMsd b (a + z.val) = z.val at hzC
       rw [hbelow z.val (by omega)] at hzC
       omega
     rcases out with hterm | hall
-    · exact hterm y hc
+    · exact (next.not_terminal hterm).elim
     · exact (not_le_of_gt ht) (hall _ next)
   · intro hnonesc
     right
     intro m hm
     by_contra! hm'
-    rcases hm with ⟨y, hy, rfl, _⟩
+    obtain ⟨y, hy, rfl, _⟩ := isCommaSucc_iff.mp hm
     change a + y.val < M at hm'
+    have hy := isCommaCandidate_iff.mp hy
     change 0 < a + y.val ∧ commaMsd b (a + y.val) = y.val at hy
     rw [hbelow y.val hm'] at hy
     dsimp only [a] at hm'
@@ -287,5 +301,265 @@ public theorem commaDanger_final_iff_mem (b d k u : ℕ) (hb : 2 ≤ b) (hd : 1 
       rw [← hrep, Nat.pow_two]
       exact ((Nat.mul_add_lt_iff_of_lt hs hb0).2 (Or.inl hr)).le
     exact ⟨hu, hU, (hcond hu hU hr).mpr hdigit⟩
+
+/-! ## The reduced comma digraph
+
+In base `b ≥ 2`, two proposed edges with a common source or target can be lifted to the same
+sufficiently large exponent. Forward and backward uniqueness make the resulting finite paths
+comparable, while finality within a danger interval rules out distinct comparable endpoints.
+This proves the degree bounds, without proving the separate well-definedness claim of Lemma 10.
+
+## References
+
+* Robert Dougherty-Bliss and Natalya Ter-Saakov, *The Comma Sequence is Finite in Other Bases*,
+  Journal of Integer Sequences 28 (2025), Article 25.5.5, pp. 1–18, §3.1 (display (3)),
+  §3.3 (the comma map), §3.4 (Definition 9 and Lemma 10, pp. 10–11).
+  https://cs.uwaterloo.ca/journals/JIS/VOL28/Dougherty/dough3.pdf
+* Éric Angelini, Michael S. Branicky, Giovanni Resta, N. J. A. Sloane, and David W. Wilson,
+  *The Comma Sequence: A Simple Sequence with Bizarre Properties*, The Fibonacci Quarterly
+  62 (2024), no. 3, pp. 215–232, Lemma 5.3 (the parent formula `commaChild_parent_eq`).
+-/
+
+@[expose] public section
+
+/-- The sum `∑ S_b(d, u)` of the arithmetic-progression cycle
+`S_b(d, u) = ⟨((m d - u) mod b) b + d : 0 ≤ m < b / gcd(b, d)⟩` of comma differences.
+
+Source: Robert Dougherty-Bliss and Natalya Ter-Saakov, *The Comma Sequence is Finite in Other
+Bases*, Journal of Integer Sequences 28 (2025), Article 25.5.5, display (3). -/
+public def commaCycleSum (b d u : ℕ) : ℕ :=
+  ∑ m ∈ Finset.range (b / Nat.gcd b d), (((((m * d : ℕ) : ℤ) - u) % b).toNat * b + d)
+
+/-- Characteristic value: `S_{10}(1, 3) = 460`. In the source this is the sum of the cycle of
+differences `71, 81, 91, 1, 11, …, 61` of the base-`10` comma sequence from `997 = 1 · 10³ - 3`,
+which is not proved here.
+
+Source: Robert Dougherty-Bliss and Natalya Ter-Saakov, *The Comma Sequence is Finite in Other
+Bases*, Journal of Integer Sequences 28 (2025), Article 25.5.5, Section 3.1 and display (3). -/
+public theorem commaCycleSum_ten_one_three : commaCycleSum 10 1 3 = 460 := by
+  decide
+
+/-- The comma map `(d, u, k) → (d', u', k')` as a relation: starting from `d b^k - u`, the comma
+sequence reaches `d' b^{k'} - u'`, the final value of the next danger interval
+`[d' b^{k'} - b², d' b^{k'})` (final: terminal, or its successor is at least `d' b^{k'}`), where
+`(d', k') = (d + 1, k)` if `d < b - 1` and `(1, k + 1)` otherwise.
+
+Source: Robert Dougherty-Bliss and Natalya Ter-Saakov, *The Comma Sequence is Finite in Other
+Bases*, Journal of Integer Sequences 28 (2025), Article 25.5.5, Section 3.3. -/
+public def commaIntervalStep (b d u k u' : ℕ) : Prop :=
+  let top := if d < b - 1 then (d + 1) * b ^ k else b ^ (k + 1)
+  0 < u' ∧ u' ≤ b ^ 2 ∧ Relation.ReflTransGen (IsCommaSucc b) (d * b ^ k - u) (top - u') ∧
+    (IsCommaTerminal b (top - u') ∨ ∀ m, IsCommaSucc b (top - u') m → top ≤ m)
+
+/-- Characteristic property: a comma-map image `u'` satisfies `0 < u' ≤ b²`.
+
+Source: Robert Dougherty-Bliss and Natalya Ter-Saakov, *The Comma Sequence is Finite in Other
+Bases*, Journal of Integer Sequences 28 (2025), Article 25.5.5, Section 3.3. -/
+public theorem commaIntervalStep_bounds {b d u k u' : ℕ} (h : commaIntervalStep b d u k u') :
+    0 < u' ∧ u' ≤ b ^ 2 :=
+  ⟨h.1, h.2.1⟩
+
+/-- The edge relation of the finite digraph `G_b'`. Vertices are `(d, u, κ)` with `1 ≤ d < b`,
+`u ∈ U(b, d)` and `κ < L(b)`, where `L(b)` is the lcm, over `1 ≤ d < b` and
+`u ∈ U(b, d) ∪ {0}`, of the eventual period `l(d, u)` of `k ↦ b^k mod ∑ S_b(d, u)`; there is an
+edge `(d, u, κ) → (d', u', κ')` when `d'` and `κ'` are the next digit and residue and
+`(d, u, k) → (d', u', k')` is a comma-map step for all sufficiently large `k ≡ κ (mod L(b))`.
+
+Source: Robert Dougherty-Bliss and Natalya Ter-Saakov, *The Comma Sequence is Finite in Other
+Bases*, Journal of Integer Sequences 28 (2025), Article 25.5.5,
+display (5) and the definition of `G_b'` in Section 3.4. -/
+public def commaReducedGraphEdge (b : ℕ) (v w : ℕ × ℕ × ℕ) : Prop :=
+  let l : ℕ → ℕ → ℕ := fun d u => sInf {p | 0 < p ∧ ∃ k₀, ∀ k ≥ k₀,
+    b ^ k % commaCycleSum b d u = b ^ (k + p) % commaCycleSum b d u}
+  let L : ℕ :=
+    ((Finset.Ico 1 b).sigma fun d => insert 0 (commaDangerFinalSet b d)).lcm fun p => l p.1 p.2
+  let valid : ℕ × ℕ × ℕ → Prop := fun x =>
+    1 ≤ x.1 ∧ x.1 < b ∧ x.2.1 ∈ commaDangerFinalSet b x.1 ∧ x.2.2 < L
+  valid v ∧ valid w ∧ w.1 = (if v.1 < b - 1 then v.1 + 1 else 1) ∧
+    w.2.2 = (if v.1 < b - 1 then v.2.2 else (v.2.2 + 1) % L) ∧
+    ∃ K, ∀ k ≥ K, k % L = v.2.2 → commaIntervalStep b v.1 v.2.1 k w.2.1
+
+/-- Characteristic property: an edge of `G_b'` leaves a vertex `(d, u, κ)` with `1 ≤ d < b` and
+`u ∈ U(b, d)`.
+
+Source: Robert Dougherty-Bliss and Natalya Ter-Saakov, *The Comma Sequence is Finite in Other
+Bases*, Journal of Integer Sequences 28 (2025), Article 25.5.5, Section 3.4. -/
+public theorem commaReducedGraphEdge_source {b : ℕ} {v w : ℕ × ℕ × ℕ}
+    (h : commaReducedGraphEdge b v w) :
+    1 ≤ v.1 ∧ v.1 < b ∧ v.2.1 ∈ commaDangerFinalSet b v.1 :=
+  ⟨h.1.1, h.1.2.1, h.1.2.2.1⟩
+
+end
+
+/-- **Comma interval steps by reachability and the cutoff.** A step reaches the value at the
+positive target offset (at most `b²`), and every successor from that value is at or above the
+next cutoff. This includes terminal values, which have no successors. -/
+public theorem comma_interval_step_iff {b d u k v : ℕ} :
+    commaIntervalStep b d u k v ↔
+      let top := if d < b - 1 then (d + 1) * b ^ k else b ^ (k + 1)
+      0 < v ∧ v ≤ b ^ 2 ∧ Relation.ReflTransGen (IsCommaSucc b) (d * b ^ k - u) (top - v) ∧
+        ∀ m, IsCommaSucc b (top - v) m → top ≤ m := by
+  constructor
+  · rintro ⟨hv, hb, hpath, hterm | hcross⟩
+    · exact ⟨hv, hb, hpath, fun _ h => (h.not_terminal hterm).elim⟩
+    · exact ⟨hv, hb, hpath, hcross⟩
+  · rintro ⟨hv, hb, hpath, hcross⟩
+    exact ⟨hv, hb, hpath, Or.inr hcross⟩
+
+section
+
+open Function Relation
+
+private theorem commaSucc_rightUnique (b : ℕ) : Relator.RightUnique (IsCommaSucc b) := by
+  intro n m m' h h'
+  obtain ⟨y, hy, rfl, hmin⟩ := isCommaSucc_iff.mp h
+  obtain ⟨z, hz, rfl, hmin'⟩ := isCommaSucc_iff.mp h'
+  have hval : y.val = z.val := by
+    rcases lt_trichotomy y.val z.val with hlt | heq | hgt
+    · exact False.elim (hmin' y hlt hy)
+    · exact heq
+    · exact False.elim (hmin z hgt hz)
+  rw [hval]
+
+private theorem commaSucc_le {b x y : ℕ} (h : IsCommaSucc b x y) : x ≤ y := by
+  obtain ⟨z, -, rfl, -⟩ := isCommaSucc_iff.mp h
+  omega
+
+/-- **Comma paths do not decrease.** Along any finite path of comma successors, the starting
+value is at most the ending value. -/
+public theorem le_of_comma_path {b x y : ℕ} (h : ReflTransGen (IsCommaSucc b) x y) : x ≤ y := by
+  induction h with
+  | refl => rfl
+  | tail _ hstep ih => exact ih.trans (commaSucc_le hstep)
+
+private theorem commaPath_pos {b x y : ℕ} (hx : 0 < x)
+    (h : ReflTransGen (IsCommaSucc b) x y) :
+    ReflTransGen (fun a c => 0 < a ∧ IsCommaSucc b a c) x y := by
+  induction h with
+  | refl => exact .refl
+  | tail h hstep ih => exact ih.tail ⟨hx.trans_le (le_of_comma_path h), hstep⟩
+
+-- Reverse the positive part of the relation, where the parent formula applies.
+private theorem comparable_of_commaPath_to {b x y z : ℕ} (hb : 2 ≤ b) (hx : 0 < x)
+    (hy : 0 < y) (h : ReflTransGen (IsCommaSucc b) x z)
+    (h' : ReflTransGen (IsCommaSucc b) y z) :
+    ReflTransGen (IsCommaSucc b) x y ∨ ReflTransGen (IsCommaSucc b) y x := by
+  let r (a c : ℕ) := 0 < a ∧ IsCommaSucc b a c
+  have huniq : Relator.RightUnique (swap r) := by
+    intro w a c ha hc
+    obtain ⟨i, hi, heq, -⟩ := isCommaSucc_iff.mp ha.2
+    obtain ⟨j, hj, heq', -⟩ := isCommaSucc_iff.mp hc.2
+    have hp := (commaChild_parent_eq b w hb).1 a ha.1 ⟨i, hi, heq⟩
+    have hp' := (commaChild_parent_eq b w hb).1 c hc.1 ⟨j, hj, heq'⟩
+    exact_mod_cast hp.trans hp'.symm
+  have hab : ReflTransGen (swap r) z x := reflTransGen_swap.mpr (commaPath_pos hx h)
+  have hac : ReflTransGen (swap r) z y := reflTransGen_swap.mpr (commaPath_pos hy h')
+  have forget : r ≤ IsCommaSucc b := fun _ _ hh => hh.2
+  rcases hab.total_of_right_unique huniq hac with hxy | hyx
+  · exact Or.inr (ReflTransGen.mono forget _ _ (reflTransGen_swap.mp hxy))
+  · exact Or.inl (ReflTransGen.mono forget _ _ (reflTransGen_swap.mp hyx))
+
+private theorem eq_of_commaPath_of_final {b top x y : ℕ}
+    (hx : IsCommaTerminal b x ∨ ∀ m, IsCommaSucc b x m → top ≤ m)
+    (hy : y < top) (h : ReflTransGen (IsCommaSucc b) x y) : x = y := by
+  rcases h.cases_head with heq | ⟨m, hxm, hmy⟩
+  · exact heq
+  · rcases hx with ht | htop
+    · exact (hxm.not_terminal ht).elim
+    · exact ((htop _ hxm).not_gt (lt_of_le_of_lt (le_of_comma_path hmy) hy)).elim
+
+private theorem exists_common_lift {L κ K K' : ℕ} (hκ : κ < L) :
+    ∃ k ≥ K, K' ≤ k ∧ 2 < k ∧ k % L = κ := by
+  let k := κ + (max K K' + 3) * L
+  have hk : max K K' + 3 ≤ k :=
+    (Nat.le_mul_of_pos_right _ (by omega : 0 < L)).trans (Nat.le_add_left _ _)
+  exact ⟨k, by omega, by omega, by omega, by simp [k, Nat.mod_eq_of_lt hκ]⟩
+
+private theorem sq_lt_cutoff {b d k : ℕ} (hb : 2 ≤ b) (hd : 1 ≤ d) (hk : 2 < k) :
+    b ^ 2 < d * b ^ k :=
+  (Nat.pow_lt_pow_right (by omega) hk).trans_le
+    (by simpa using Nat.mul_le_mul_right (b ^ k) hd)
+
+private theorem next_digit_injective {b d e : ℕ} (hd1 : 1 ≤ d) (hdb : d < b)
+    (he1 : 1 ≤ e) (heb : e < b)
+    (h : (if d < b - 1 then d + 1 else 1) = (if e < b - 1 then e + 1 else 1)) : d = e := by
+  split_ifs at h <;> omega
+
+private theorem next_phase_injective {L κ κ' : ℕ} (hκ : κ < L) (hκ' : κ' < L)
+    (h : (κ + 1) % L = (κ' + 1) % L) : κ = κ' :=
+  (Nat.ModEq.add_right_cancel' 1 h).eq_of_lt_of_lt hκ hκ'
+
+private theorem commaReducedGraphEdge_rightUnique {b : ℕ} (hb : 2 ≤ b) :
+    Relator.RightUnique (commaReducedGraphEdge b) := by
+  rintro ⟨d, u, κ⟩ ⟨e, v, ρ⟩ ⟨e', v', ρ'⟩ h h'
+  obtain ⟨hd, -, he, hρ, K, hK⟩ := h
+  obtain ⟨-, -, he', hρ', K', hK'⟩ := h'
+  obtain ⟨k, hk, hk', hlarge, hres⟩ := exists_common_lift (K := K) (K' := K') hd.2.2.2
+  obtain ⟨hv, hvb, hpath, hfinal⟩ := comma_interval_step_iff.mp (hK k hk hres)
+  obtain ⟨hv', hvb', hpath', hfinal'⟩ := comma_interval_step_iff.mp (hK' k hk' hres)
+  change 0 < v at hv
+  change v ≤ b ^ 2 at hvb
+  change 0 < v' at hv'
+  change v' ≤ b ^ 2 at hvb'
+  let top := if d < b - 1 then (d + 1) * b ^ k else b ^ (k + 1)
+  have htop : b ^ 2 < top := by
+    dsimp only [top]
+    split
+    · exact sq_lt_cutoff hb (by omega) hlarge
+    · simpa only [one_mul] using sq_lt_cutoff (d := 1) hb (by decide) (by omega : 2 < k + 1)
+  have hlt : top - v < top := by omega
+  have hlt' : top - v' < top := by omega
+  have heq : top - v = top - v' := by
+    rcases hpath.total_of_right_unique (commaSucc_rightUnique b) hpath' with hh | hh
+    · exact eq_of_commaPath_of_final (Or.inr hfinal) hlt' hh
+    · exact (eq_of_commaPath_of_final (Or.inr hfinal') hlt hh).symm
+  have huv : v = v' := by omega
+  exact Prod.ext (he.trans he'.symm) (Prod.ext huv (hρ.trans hρ'.symm))
+
+private theorem commaReducedGraphEdge_leftUnique {b : ℕ} (hb : 2 ≤ b) :
+    Relator.LeftUnique (commaReducedGraphEdge b) := by
+  rintro ⟨d, u, κ⟩ ⟨e, v, ρ⟩ ⟨t, w, σ⟩ h h'
+  obtain ⟨hd, -, ht, hσ, K, hK⟩ := h
+  obtain ⟨he, -, ht', hσ', K', hK'⟩ := h'
+  have hde : d = e := next_digit_injective hd.1 hd.2.1 he.1 he.2.1 (ht.symm.trans ht')
+  subst e
+  have hphase : κ = ρ := by
+    have hrot := hσ.symm.trans hσ'
+    by_cases hlt : d < b - 1
+    · simpa only [ite_eq_left hlt] using hrot
+    · simp only [ite_eq_right hlt] at hrot
+      exact next_phase_injective hd.2.2.2 he.2.2.2 hrot
+  subst ρ
+  obtain ⟨k, hk, hk', hlarge, hres⟩ := exists_common_lift (K := K) (K' := K') hd.2.2.2
+  obtain ⟨-, -, hpath, -⟩ := hK k hk hres
+  obtain ⟨-, -, hpath', -⟩ := hK' k hk' hres
+  obtain ⟨hu, hub, hfinal⟩ :=
+    (commaDanger_final_iff_mem b d k u hb hd.1 hd.2.1 hlarge).mpr hd.2.2.1
+  obtain ⟨hv, hvb, hfinal'⟩ :=
+    (commaDanger_final_iff_mem b d k v hb hd.1 hd.2.1 hlarge).mpr he.2.2.1
+  have htop : b ^ 2 < d * b ^ k := sq_lt_cutoff hb hd.1 hlarge
+  have hlt : d * b ^ k - u < d * b ^ k := by omega
+  have hlt' : d * b ^ k - v < d * b ^ k := by omega
+  change ReflTransGen (IsCommaSucc b) (d * b ^ k - u) _ at hpath
+  change ReflTransGen (IsCommaSucc b) (d * b ^ k - v) _ at hpath'
+  have heq : d * b ^ k - u = d * b ^ k - v := by
+    rcases comparable_of_commaPath_to hb (by omega) (by omega) hpath hpath' with hh | hh
+    · exact eq_of_commaPath_of_final hfinal hlt' hh
+    · exact (eq_of_commaPath_of_final hfinal' hlt hh).symm
+  have huv : u = v := by omega
+  exact Prod.ext rfl (Prod.ext huv rfl)
+
+/-- For `b ≥ 2`, `G_b'` has in- and out-degree at most `1`.
+
+Source: Robert Dougherty-Bliss and Natalya Ter-Saakov, *The Comma Sequence is Finite in Other
+Bases*, Journal of Integer Sequences 28 (2025), Article 25.5.5,
+Lemma 10 (`jis-2025-25.5.5-lem-10`). -/
+public theorem commaReducedGraphEdge_degree_le_one (b : ℕ) (hb : 2 ≤ b) :
+    (∀ v w w', commaReducedGraphEdge b v w → commaReducedGraphEdge b v w' → w = w') ∧
+      ∀ v v' w, commaReducedGraphEdge b v w → commaReducedGraphEdge b v' w → v = v' := by
+  exact ⟨fun _ _ _ h h' => commaReducedGraphEdge_rightUnique hb h h',
+    fun _ _ _ h h' => commaReducedGraphEdge_leftUnique hb h h'⟩
+
+end
 
 end MetaMathlibExt

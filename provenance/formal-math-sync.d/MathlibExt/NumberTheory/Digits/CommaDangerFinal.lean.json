@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/NumberTheory/Digits/CommaDangerFinal.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8d388cb95c55bea7ff242303ff127f6682096925459ae1212da93634c6c69ef9", "rationale": "Prove Dougherty-Bliss and Ter-Saakov Lemma 6 via the leading digit below the cutoff and the base-digit decomposition of the offset; move the completed result and its supporting definition and example without changing their statements."}
+    {"path": "MathlibExt/NumberTheory/Digits/CommaDangerFinal.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "59ec951eacbeb2d20b86fa63a5a211767faa7121f9d5bfb6769e4874ce46f6af", "rationale": "Prove Dougherty-Bliss and Ter-Saakov Lemma 6 via the leading digit below the cutoff and the base-digit decomposition of the offset; move the completed result and its supporting definition and example without changing their statements. Also: Move the comma map and reduced graph with their examples, and prove the two degree bounds in Lemma 10."}
   ]
 }
