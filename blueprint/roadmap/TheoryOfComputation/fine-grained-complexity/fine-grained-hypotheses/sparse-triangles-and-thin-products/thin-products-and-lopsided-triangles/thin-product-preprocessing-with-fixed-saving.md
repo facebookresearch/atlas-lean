@@ -1,6 +1,6 @@
 # Thin-product preprocessing and query bounds for $N\ge D^{18}$
 
-Let $1\le D$ and $D^{18}\le N$. For each natural $c$, one pair of preprocessing and query programs on the restricted word RAM, three query cells, one slope and one common constant work for every thin input with $U=N^c$, at all admissible word widths. The preprocessing time and final-memory radius are $O(N^2/D^{0.063})$; any online query costs $O(D^{0.437})$ steps with the persistent query convention.
+For each natural $c$, one pair of preprocessing and query programs on the restricted word RAM, three query cells, one slope and one common constant work for every thin input with $1\le D$, $D^{18}\le N$ and $U=N^c$, at all admissible word widths. The preprocessing time and final-memory radius are $O(N^2/D^{0.063})$; any online query costs $O(D^{0.437})$ steps with the persistent query convention.
 
 ## Remarks
 

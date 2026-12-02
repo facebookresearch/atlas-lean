@@ -1,6 +1,6 @@
 # Lopsided triangle counting and detection with saving $D^{0.063}$
 
-On the restricted word RAM, for all thin lopsided inputs with 0–1 entries, $U=1$, and $1\le D$ and $D^{18}\le N$, there are separate deterministic programs for counting and detection at all requested pairs. One common slope and time constant work for both programs; each runs in $O(|W|D^{0.437}+N^2/D^{0.063})$ time at every admissible word width.
+On the restricted word RAM, there are separate deterministic programs for counting and detection at all requested pairs, with one common slope and one common time constant, such that for every thin lopsided input with 0–1 entries, $U=1$, $1\le D$ and $D^{18}\le N$, each program runs in $O(|W|D^{0.437}+N^2/D^{0.063})$ time at every admissible word width.
 
 ## Remarks
 
