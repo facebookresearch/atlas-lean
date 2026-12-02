@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/BernoulliFibonacciExpansion.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "45f2203d9c9471f02e526953722ca5ea55eb4db681aecebed339d2162215412c", "rationale": "Moved from WantedExt/NumberTheory/FiniteSumsFibLucasWanted.lean when the derivative form of the Bernoulli–Fibonacci expansion of (x + β)^m was proved, together with the constants sqrt5, fibAlpha and fibBeta it relies on, kept in their original order so that their elaborated terms are unchanged; same names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/FiniteSumsFibLucasWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Prove the Bernoulli–Fibonacci expansion by specializing the derivative identity to order zero; keep the wanted declaration name, statement and docstring. Also: Identify fibBeta with Mathlib’s golden conjugate for the Euler–Lucas specialization. Also: Identify fibAlpha with Mathlib's golden ratio so its public API applies."}
+  ]
+}

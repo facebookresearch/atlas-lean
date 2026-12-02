@@ -111,32 +111,6 @@ public theorem_wanted weightedDavenport_squareSet_evenSquare_lowerBound (n : ℕ
     (hn : 2 ≤ n) (heven : Even n) (hsquare : IsSquare n) :
     4 ≤ weightedDavenport (zmodWeightReps (squareSet n)) (ZMod n)
 
-/-- **Square-weighted constants modulo $p^r$, for $p \ge 2$ and nonzero even $r$, are at most
-unit-square constants modulo $p^2$.** Let $p \ge 2$ be a natural number and let $r$ be a nonzero
-even natural number. Write $S(p^r)$ for the set of nonzero squares in $\mathbb{Z}_{p^r}$ and
-$U(p^2)^2$ for the set of squares of units in $\mathbb{Z}_{p^2}$. For a weight set
-$A \subseteq \mathbb{Z}_m$, write $D_A(\mathbb{Z}_m)$ for the $A$-weighted Davenport constant of
-$\mathbb{Z}_m$, where $A$ acts through its representatives in $\{0, \dots, m - 1\}$ and the value
-lies in $\mathbb{N} \cup \{\infty\}$, and write $C_A$ for the least positive length $k$ such that
-every sequence of length $k$ in $\mathbb{Z}_m$ has a non-empty consecutive $A$-weighted zero-sum
-subsequence, or $0$ if there is no such length. Then
-$D_{S(p^r)}(\mathbb{Z}_{p^r}) \le D_{U(p^2)^2}(\mathbb{Z}_{p^2})$ and
-$C_{S(p^r)} \le C_{U(p^2)^2}$, the first constant in each inequality taken in $\mathbb{Z}_{p^r}$
-and the second in $\mathbb{Z}_{p^2}$.
-
-The paper says $p$ positive; $p = 1$ is excluded (the paper assumes throughout that the modulus is
-at least $2$), since then $S(1)$ is empty, so $D_{S(1)}(\mathbb{Z}_1) = \infty$, while
-$D_{U(1)^2}(\mathbb{Z}_1) = 1$.
-
-Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-Sequences 27 (2024), Article 24.6.6, Corollary 14. -/
-public theorem_wanted squareSet_constants_le_unitSquares_modSquare (p r : ℕ)
-    (hp : 2 ≤ p) (hr0 : r ≠ 0) (hrEven : Even r) :
-    weightedDavenport (zmodWeightReps (squareSet (p ^ r))) (ZMod (p ^ r)) ≤
-        weightedDavenport (zmodWeightReps (unitSquareSet (p ^ 2))) (ZMod (p ^ 2)) ∧
-      weightedConsecutiveConstant (p ^ r) (squareSet (p ^ r)) ≤
-        weightedConsecutiveConstant (p ^ 2) (unitSquareSet (p ^ 2))
-
 /-- **Consecutive square-weighted constant of an even power of two is at most four.** For every
 even natural number $r \ne 0$, the consecutive $S(2^r)$-weighted zero-sum constant satisfies
 $C_{S(2^r)} \le 4$, where $S(2^r)$ is the set of nonzero squares of $\mathbb{Z}/2^r\mathbb{Z}$.
