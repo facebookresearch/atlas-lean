@@ -5,3 +5,5 @@ Homeostatic behaviour of reaction networks in which the steady-state concentrati
 - [Ideal-theoretic characterization of absolute concentration robustness](ideal-theoretic-characterization-of-absolute-concentration-robustness.md)
 - [Absolute concentration robustness in complex balanced systems](absolute-concentration-robustness-in-complex-balanced-systems.md)
 - [Static and dynamic absolute concentration robustness](static-and-dynamic-absolute-concentration-robustness.md)
+- [Absolute concentration robustness and integral feedback](absolute-concentration-robustness-and-integral-feedback/README.md)
+- [Minimal absolute concentration robust networks](minimal-absolute-concentration-robust-networks/README.md)
