@@ -73,11 +73,11 @@ appendix gives the average under the uniform prior as `2/((N+1)(N+2))`: its chan
 ## Cost model
 
 `lastOneOutDP` runs in `Cslib.Algorithms.Lean.TimeM` and charges one unit for each real addition,
-subtraction, multiplication, negation and exponential: `4` at a leaf, for `e^{-μℓ}` (a product, a
-negation and an exponential) and `1 - e^{-μℓ}`; at a node, the costs of the runs on its subtrees,
-`4` for each subtree whose pair `(f, p)` is merged into the running pair `(P, F)` by
-`(P, F) ↦ (P p, F p + P f)`, and `7` for `e^{-μℓ}`, `e^{-μℓ} F`, `1 - e^{-μℓ}`, `e^{-μℓ} P` and
-their sum. Building the output tree costs nothing.
+subtraction, multiplication, negation and exponential. It computes `s = e^{-μℓ}` (a product, a
+negation and an exponential) once for each edge of length `ℓ`: `4` at a leaf, for `s` and `1 - s`;
+at a node, the costs of the runs on its subtrees, `4` for each subtree whose pair `(f, p)` is
+merged into the running pair `(P, F)` by `(P, F) ↦ (P p, F p + P f)`, and `7` for `s`, `s F`,
+`1 - s`, `s P` and the sum `(1 - s) + s P`. Building the output tree costs nothing.
 
 ## References
 
@@ -97,8 +97,10 @@ namespace Domains.Biology.Phylogenetics.LastOneOutGenes
 /-- **Planted tree for the last-one-out gene model.** A rooted tree with a stem edge above its
 root and a label of type `α` on every edge: `leaf a` is a single leaf edge with label `a`, and
 `node a k sub` is a stem edge with label `a` whose lower end is the root of the `k` planted trees
-`sub 0, …, sub (k - 1)`, each attached by its own stem edge. In `PlantedTree ℝ` the labels are
-the edge lengths. -/
+`sub 0, …, sub (k - 1)`, each attached by its own stem edge. Every `k` is allowed: `node a 1 sub`
+is a stem edge above a single planted tree, and `node a 0 sub` is a stem edge with nothing below
+it, whose lower end is no leaf, as the leaves are the lower ends of the `leaf` edges. In
+`PlantedTree ℝ` the labels are the edge lengths. -/
 inductive PlantedTree (α : Type*) where
   /-- A single leaf edge with label `a`. -/
   | leaf (a : α) : PlantedTree α
@@ -198,8 +200,6 @@ lemma card_edge_node (a : α) (k : ℕ) (sub : Fin k → PlantedTree α) :
   rw [show Fintype.card (node a k sub).Edge =
       Fintype.card (Option (Σ i : Fin k, (sub i).Edge)) from Fintype.card_congr (Equiv.refl _),
     Fintype.card_option, Fintype.card_sigma, add_comm]
-
-lemma card_edge_leaf (a : α) : Fintype.card (leaf a).Edge = 1 := Fintype.card_unique
 
 end PlantedTree
 
@@ -681,19 +681,20 @@ def mergeChildren : (k : ℕ) → (Fin k → ℝ × ℝ) → TimeM ℕ (ℝ × �
 
 /-- **Dynamic program for the last-one-out model.** For the loss rate `μ`, the computation in
 `TimeM ℕ` that runs from the leaves to the root of `T` and returns the tree of the shape of `T`
-with a pair of reals on the stem of every subtree: a leaf edge of length `ℓ` gets
-`(e^{-μℓ}, 1 - e^{-μℓ})`, at a cost of `4`; at `node ℓ k sub` it first runs on each subtree
-`sub i`, at the sum of their costs, then merges the pairs `(f_i, p_i)` on their stems into
-`(P, F)`, from `(1, 0)` by `(P, F) ↦ (P p_i, F p_i + P f_i)`, at a cost of `4` per subtree
-(`mergeChildren`), and the node gets `(e^{-μℓ} F, (1 - e^{-μℓ}) + e^{-μℓ} P)`, at a cost of `7`.
--/
+with a pair of reals on the stem of every subtree, computing `s = e^{-μℓ}` once for each edge of
+length `ℓ`: a leaf edge gets `(s, 1 - s)`, at a cost of `4`; at `node ℓ k sub` it first runs on
+each subtree `sub i`, at the sum of their costs, then merges the pairs `(f_i, p_i)` on their stems
+into `(P, F)`, from `(1, 0)` by `(P, F) ↦ (P p_i, F p_i + P f_i)`, at a cost of `4` per subtree
+(`mergeChildren`), and the node gets `(s F, (1 - s) + s P)`, at a cost of `7`. -/
 noncomputable def lastOneOutDP (μ : ℝ) : PlantedTree ℝ → TimeM ℕ (PlantedTree (ℝ × ℝ))
   | leaf ℓ => do
-    ✓[4] pure (leaf (exp (-(μ * ℓ)), 1 - exp (-(μ * ℓ))))
+    let s := exp (-(μ * ℓ))
+    ✓[4] pure (leaf (s, 1 - s))
   | node ℓ k sub => do
     let outs ← runAll fun i => lastOneOutDP μ (sub i)
     let pf ← mergeChildren k fun i => (outs i).stemLabel
-    ✓[7] pure (node (exp (-(μ * ℓ)) * pf.2, (1 - exp (-(μ * ℓ))) + exp (-(μ * ℓ)) * pf.1) k outs)
+    let s := exp (-(μ * ℓ))
+    ✓[7] pure (node (s * pf.2, (1 - s) + s * pf.1) k outs)
 
 lemma time_mergeChildren (k : ℕ) (c : Fin k → ℝ × ℝ) : (mergeChildren k c).time = 4 * k := by
   induction k with
