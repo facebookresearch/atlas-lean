@@ -62,18 +62,6 @@ Article 24.7.5, Corollary 11 (`jis-2024-24.7.5-cor-11`). -/
 public theorem_wanted setOf_isSPerfect_neg_one_infinite (m : ℕ) (hm : 1 ≤ m) :
     {n : ℕ | IsSPerfect {-1, (m : ℤ)} n}.Infinite
 
-/-- Prime-power lifting for `{-1, 1}`-perfect numbers: for a prime `p ∤ n`,
-(a) if `n` is `{-1, 1}`-perfect then so is `n p^k` for every `k ≥ 1`;
-(b) if `n p` is `{-1, 1}`-perfect then so is `n p^(2k-1)` for every `k ≥ 1`.
-
-Source: Ross, *A Perfect Number Generalization and Some Euclid-Euler Type Results*, JIS 27 (2024),
-Article 24.7.5, Lemma 13 (`jis-2024-24.7.5-lem-13`). -/
-public theorem_wanted isSPerfect_neg_one_one_mul_prime_pow (n : ℤ) (p : ℕ) (hp : p.Prime)
-    (hpn : ¬ (p : ℤ) ∣ n) :
-    (IsSPerfect {-1, 1} n → ∀ k, 1 ≤ k → IsSPerfect {-1, 1} (n * p ^ k)) ∧
-    (IsSPerfect {-1, 1} (n * p) → ∀ k, 1 ≤ k → IsSPerfect {-1, 1} (n * p ^ (2 * k - 1)))
-
-
 /-- Even `{-1, 1}`-perfect numbers: if `d ≥ 1` is odd and not a square, then
 `2^k d` is `{-1, 1}`-perfect for all sufficiently large `k`; conversely, if
 `2^k d` is `{-1, 1}`-perfect for some `k ≥ 0` and `d ≥ 1`, then `d` is not a
