@@ -64,3 +64,19 @@ example : ![1, 0, 7, 1] ∈ pebblingMoves cycle 1 ![3, 0, 7, 0] ∧
   ⟨(mem_pebblingMoves _ _ _ _).2 ⟨0, 3, by decide, by decide, by decide⟩,
     (mem_pebblingMoves _ _ _ _).2 ⟨2, 1, by decide, by decide, by decide⟩,
     pebbling_cycleFour_isP_of_modFourABABHat _ (by unfold C4ModFourABABHat; decide)⟩
+
+-- The move 0 → 3 wraps the receiver's residue from three to zero.
+example : ¬ IsP (pebblingGame cycle 1) ![3, 0, 1, 3] ∧
+    ![1, 0, 1, 4] ∈ pebblingMoves cycle 1 ![3, 0, 1, 3] ∧
+    IsP (pebblingGame cycle 1) ![1, 0, 1, 4] :=
+  ⟨pebbling_cycleFour_isN_of_modFourAABC _ (by unfold C4ModFourAABC; decide),
+    (mem_pebblingMoves _ _ _ _).2 ⟨0, 3, by decide, by decide, by decide⟩,
+    pebbling_cycleFour_isP_of_modFourABABHat _ (by unfold C4ModFourABABHat; decide)⟩
+
+-- With witness 1 the witnessing pile is empty: its opposite must supply the move 3 → 0.
+example : ¬ IsP (pebblingGame cycle 1) ![0, 0, 1, 2] ∧
+    ![1, 0, 1, 0] ∈ pebblingMoves cycle 1 ![0, 0, 1, 2] ∧
+    IsP (pebblingGame cycle 1) ![1, 0, 1, 0] :=
+  ⟨pebbling_cycleFour_isN_of_modFourAABC _ (by unfold C4ModFourAABC; decide),
+    (mem_pebblingMoves _ _ _ _).2 ⟨3, 0, by decide, by decide, by decide⟩,
+    pebbling_cycleFour_isP_of_modFourABABHat _ (by unfold C4ModFourABABHat; decide)⟩
