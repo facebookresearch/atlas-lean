@@ -11,7 +11,7 @@ module
 public import Mathlib.Probability.Distributions.Poisson.Basic
 public import Mathlib.Probability.HasLaw
 
-import Domains.Biology.PopulationGenetics.Haldane
+import MathlibExt.Probability.Distributions.PoissonKernel
 import Mathlib.Tactic.LinearCombination
 
 /-!
@@ -19,12 +19,14 @@ import Mathlib.Tactic.LinearCombination
 
 Model the expected number of de novo mutations of one type that a child inherits from a parent
 as linear in that parent's age at conception (`ParentalAgeEffects`): with paternal slope `βp`,
-paternal intercept `αp`, maternal slope `βm` and maternal intercept `αm`, it is
+paternal intercept `αp`, maternal slope `βm` and maternal intercept `αm`, the mean is
 `βp * Gp + αp` from a father of age `Gp` (`paternalMean`) and `βm * Gm + αm` from a mother of
-age `Gm` (`maternalMean`), and the observed counts are Poisson with these means. The expected
-count of the type per generation is the sum of the two means (`expectedCount`), and for two
-mutation types `1` and `2` the expected ratio of their counts per generation is the ratio of
-their expected counts (`expectedRatio`),
+age `Gm` (`maternalMean`), and the observed counts are Poisson with these means at ages where
+the means are nonnegative. The parameters are arbitrary real numbers, so a mean can be negative,
+and then it is no Poisson mean. Where the means are nonnegative, the sum of the two means
+(`expectedCount`) is the expected count of the type per generation, and for two mutation types
+`1` and `2` the expected ratio of their counts per generation is the ratio of their expected
+counts (`expectedRatio`),
 
 `ρ₁₂(Gp, Gm) = ((βp¹ * Gp + αp¹) + (βm¹ * Gm + αm¹)) / ((βp² * Gp + αp²) + (βm² * Gm + αm²))`.
 
@@ -43,15 +45,15 @@ are derived from the model, as is the comparison of the ages that two observed r
     counts of each of two types are random counts with Poisson laws of these means (with no
     independence assumed), the expected count of each type per generation is `expectedCount`,
     and the ratio of the expected counts of the two types is `expectedRatio`;
-  - at ages where the expected count of type `2` is positive, `ρ₁₂(Gp, Gm) = R` holds exactly
+  - at ages where `expectedCount e₂ Gp Gm` is positive, `ρ₁₂(Gp, Gm) = R` holds exactly
     when `(βp¹ - R * βp²) * Gp + (βm¹ - R * βm²) * Gm = R * (αp² + αm²) - (αp¹ + αm¹)`;
   - if `D = γ * (βp¹ - R * βp²) + (βm¹ - R * βm²) ≠ 0`, the only ages satisfying this
     equation and `Gp = γ * Gm` are `Gm = (R * (αp² + αm²) - (αp¹ + αm¹)) / D` and
     `Gp = γ * Gm`;
   - if the observed ratios of two pairs of mutation types, both with nonzero `D`, are explained
-    by one pair of ages `(γ * Gm, Gm)` in a set `A`, at which the expected counts of both
-    denominator types are positive, then the maternal ages the two ratios imply are equal and the
-    implied ages lie in `A`.
+    by one pair of ages `(γ * Gm, Gm)` in a set `A`, at which `expectedCount` is positive for both
+    denominator types, then the maternal ages the two ratios imply are equal and the implied ages
+    lie in `A`.
 
 ## References
 
@@ -65,59 +67,68 @@ are derived from the model, as is the comparison of the ages that two observed r
 @[expose] public section
 
 open MeasureTheory ProbabilityTheory
-open scoped NNReal ENNReal
+open scoped NNReal
 
 namespace Domains.Biology.PopulationGenetics.GenerationTimeMutationRatios
 
 /-- **Parental-age effects on de novo mutations of one type** (Gao et al. 2023, Materials and
-methods). The expected number of de novo mutations of the type that a child inherits from its
-father is `paternalSlope * Gp + paternalIntercept` when the father's age at conception is `Gp`
-(`paternalMean`), and from its mother `maternalSlope * Gm + maternalIntercept` when the mother's
-age at conception is `Gm` (`maternalMean`). The four parameters are arbitrary real numbers (in
-the source, maximum-likelihood estimates from parent–offspring trios); an intercept extrapolates
-a mean to age zero and may be negative. -/
+methods). The model's mean number of de novo mutations of the type that a child inherits from
+its father is `paternalSlope * Gp + paternalIntercept` when the father's age at conception is
+`Gp` (`paternalMean`), and from its mother `maternalSlope * Gm + maternalIntercept` when the
+mother's age at conception is `Gm` (`maternalMean`); where such a mean is nonnegative, the count
+is modelled as Poisson with that mean. The four parameters are arbitrary real numbers (in the
+source, maximum-likelihood estimates from parent–offspring trios); an intercept extrapolates a
+mean to age zero, and an intercept or a mean may be negative. -/
 structure ParentalAgeEffects where
-  /-- The paternal slope `βp`: the increase of the expected paternal count of the type per year
-  of the father's age. -/
+  /-- The paternal slope `βp`: the increase of the paternal mean per year of the father's
+  age. -/
   paternalSlope : ℝ
-  /-- The paternal intercept `αp`: the expected paternal count extrapolated to paternal age
-  zero. -/
+  /-- The paternal intercept `αp`: the paternal mean extrapolated to paternal age zero. -/
   paternalIntercept : ℝ
-  /-- The maternal slope `βm`: the increase of the expected maternal count of the type per year
-  of the mother's age. -/
+  /-- The maternal slope `βm`: the increase of the maternal mean per year of the mother's
+  age. -/
   maternalSlope : ℝ
-  /-- The maternal intercept `αm`: the expected maternal count extrapolated to maternal age
-  zero. -/
+  /-- The maternal intercept `αm`: the maternal mean extrapolated to maternal age zero. -/
   maternalIntercept : ℝ
 
-/-- **Expected paternal count of a mutation type.** The expected number of de novo mutations of
-the type that a child inherits from a father of age `Gp` at conception,
-`paternalMean e Gp = e.paternalSlope * Gp + e.paternalIntercept`, that is `βp * Gp + αp`. -/
+/-- **Paternal mean of a mutation type.** The model's mean number of de novo mutations of the
+type that a child inherits from a father of age `Gp` at conception,
+`paternalMean e Gp = e.paternalSlope * Gp + e.paternalIntercept`, that is `βp * Gp + αp`. The
+parameters are arbitrary real numbers, so it may be negative; where it is nonnegative, it is the
+expected value of a paternal count that is Poisson with this mean
+(`generationTime_of_mutationTypeRatios`). -/
 def paternalMean (e : ParentalAgeEffects) (Gp : ℝ) : ℝ :=
   e.paternalSlope * Gp + e.paternalIntercept
 
-/-- **Expected maternal count of a mutation type.** The expected number of de novo mutations of
-the type that a child inherits from a mother of age `Gm` at conception,
-`maternalMean e Gm = e.maternalSlope * Gm + e.maternalIntercept`, that is `βm * Gm + αm`. -/
+/-- **Maternal mean of a mutation type.** The model's mean number of de novo mutations of the
+type that a child inherits from a mother of age `Gm` at conception,
+`maternalMean e Gm = e.maternalSlope * Gm + e.maternalIntercept`, that is `βm * Gm + αm`. The
+parameters are arbitrary real numbers, so it may be negative; where it is nonnegative, it is the
+expected value of a maternal count that is Poisson with this mean
+(`generationTime_of_mutationTypeRatios`). -/
 def maternalMean (e : ParentalAgeEffects) (Gm : ℝ) : ℝ :=
   e.maternalSlope * Gm + e.maternalIntercept
 
-/-- **Expected count of a mutation type per generation.** The expected number of de novo
+/-- **Expected count of a mutation type per generation.** The model's mean number of de novo
 mutations of the type in a child whose father is `Gp` and whose mother is `Gm` years old at
-conception, the sum of the expected paternal and maternal counts:
+conception, the sum of the paternal and maternal means:
 `expectedCount e Gp Gm = paternalMean e Gp + maternalMean e Gm = (βp * Gp + αp) + (βm * Gm + αm)`.
--/
+Where both means are nonnegative, it is the expected value `E[Xp + Xm]` of the child's count of
+the type, for paternal and maternal counts `Xp` and `Xm` that are Poisson with these means
+(`generationTime_of_mutationTypeRatios`); otherwise it is only the sum of the two linear
+formulas. -/
 def expectedCount (e : ParentalAgeEffects) (Gp Gm : ℝ) : ℝ :=
   paternalMean e Gp + maternalMean e Gm
 
 /-- **Expected ratio of two mutation types** (Gao et al. 2023, Materials and methods). For
-mutation types `1` and `2` with parental-age effects `e₁` and `e₂`, the ratio of their expected
-counts per generation at paternal age `Gp` and maternal age `Gm`,
+mutation types `1` and `2` with parental-age effects `e₁` and `e₂`, the ratio of their model mean
+counts per generation (`expectedCount`) at paternal age `Gp` and maternal age `Gm`, which is the
+ratio of their expected counts where the four parental means are nonnegative,
 `ρ₁₂(Gp, Gm) = expectedCount e₁ Gp Gm / expectedCount e₂ Gp Gm`, that is
 `((βp¹ * Gp + αp¹) + (βm¹ * Gm + αm¹)) / ((βp² * Gp + αp²) + (βm² * Gm + αm²))` with
 `βp¹ = e₁.paternalSlope`, `αp¹ = e₁.paternalIntercept`, `βm¹ = e₁.maternalSlope`,
-`αm¹ = e₁.maternalIntercept`, and likewise for `e₂`. It is `0` when the expected count of type
-`2` is `0` (Lean's `x / 0 = 0`). -/
+`αm¹ = e₁.maternalIntercept`, and likewise for `e₂`. It is `0` when `expectedCount e₂ Gp Gm = 0`
+(Lean's `x / 0 = 0`). -/
 noncomputable def expectedRatio (e₁ e₂ : ParentalAgeEffects) (Gp Gm : ℝ) : ℝ :=
   expectedCount e₁ Gp Gm / expectedCount e₂ Gp Gm
 
@@ -128,8 +139,8 @@ ratio `γ` of paternal to maternal age, the maternal age
 `βp¹ = e₁.paternalSlope`, `αp¹ = e₁.paternalIntercept`, `βm¹ = e₁.maternalSlope`,
 `αm¹ = e₁.maternalIntercept`, and likewise for `e₂`. When the denominator is nonzero, this
 maternal age `Gm`, with the paternal age `Gp = γ * Gm`, is the only solution on the line
-`Gp = γ * Gm` of the linear equation to which `expectedRatio e₁ e₂ Gp Gm = R` reduces where the
-expected count of type `2` is positive (`generationTime_of_mutationTypeRatios`). When the
+`Gp = γ * Gm` of the linear equation to which `expectedRatio e₁ e₂ Gp Gm = R` reduces where
+`expectedCount e₂ Gp Gm` is positive (`generationTime_of_mutationTypeRatios`). When the
 denominator is `0` the value is `0` (Lean's `x / 0 = 0`). -/
 noncomputable def impliedMaternalAge (e₁ e₂ : ParentalAgeEffects) (R γ : ℝ) : ℝ :=
   (R * (e₂.paternalIntercept + e₂.maternalIntercept) -
@@ -138,25 +149,19 @@ noncomputable def impliedMaternalAge (e₁ e₂ : ParentalAgeEffects) (R γ : �
       (e₁.maternalSlope - R * e₂.maternalSlope))
 
 /- The expected value of the sum of two counts with Poisson laws of means `r` and `s` is `r + s`,
-by linearity of expectation (no independence is needed); each mean is `mean_poissonMeasure`. -/
+by linearity of expectation (no independence is needed); each mean is the Poisson mean
+`integral_natCast_poissonMeasure`. -/
 private lemma integral_add_of_hasLaw_poissonMeasure {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} {X Y : Ω → ℕ} {r s : ℝ≥0} (hX : HasLaw X (poissonMeasure r) P)
     (hY : HasLaw Y (poissonMeasure s) P) :
     ∫ ω, ((X ω + Y ω : ℕ) : ℝ) ∂P = r + s := by
   have hmean : ∀ {Z : Ω → ℕ} {t : ℝ≥0}, HasLaw Z (poissonMeasure t) P →
-      ∫⁻ ω, (Z ω : ℝ≥0∞) ∂P = t := fun {Z t} hZ => by
-    have h := hZ.lintegral_comp (f := fun n : ℕ => (n : ℝ≥0∞)) measurable_from_nat.aemeasurable
-    rw [h]
-    exact MathlibExt.Biology.PopulationGenetics.Haldane.mean_poissonMeasure t
-  have hm : AEStronglyMeasurable (fun ω => ((X ω + Y ω : ℕ) : ℝ)) P :=
-    (measurable_from_nat.comp_aemeasurable
-      (hX.aemeasurable.add hY.aemeasurable)).aestronglyMeasurable
-  have hXm : AEMeasurable (fun ω => (X ω : ℝ≥0∞)) P :=
-    measurable_from_nat.comp_aemeasurable hX.aemeasurable
-  rw [integral_eq_lintegral_of_nonneg_ae (ae_of_all _ fun _ => Nat.cast_nonneg _) hm]
-  simp_rw [ENNReal.ofReal_natCast, Nat.cast_add]
-  rw [lintegral_add_left' hXm, hmean hX, hmean hY, ← ENNReal.coe_add, ENNReal.coe_toReal,
-    NNReal.coe_add]
+      Integrable (fun ω => (Z ω : ℝ)) P ∧ ∫ ω, (Z ω : ℝ) ∂P = t := fun {Z t} hZ =>
+    ⟨hZ.integrable_comp (integrable_natCast_poissonMeasure t),
+      (hZ.integral_comp measurable_from_nat.aestronglyMeasurable).trans
+        (integral_natCast_poissonMeasure t)⟩
+  push_cast
+  rw [integral_add (hmean hX).1 (hmean hY).1, (hmean hX).2, (hmean hY).2]
 
 /- The ratio equation is the linear constraint where the expected count of type `2` is
 nonzero. -/
