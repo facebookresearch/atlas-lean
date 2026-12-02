@@ -23,7 +23,7 @@ implication; since the chase may be infinite, the terminating decision procedure
 
 - [The result of the chase for inclusion dependencies satisfies them](the-result-of-the-ind-chase-satisfies-the-dependencies.md)
 - [Universality of the chase for inclusion dependencies](universality-of-the-ind-chase.md)
-- [Finite and unrestricted implication of functional and inclusion dependencies](../../dependencies-and-the-chase/finite-and-unrestricted-implication-of-functional-and-inclusion.md)
+- [Finite and unrestricted implication coincide for functional dependencies and for inclusion dependencies](../finite-and-unrestricted-implication-coincide-for-pure-dependencies.md)
 
 ## Sources
 

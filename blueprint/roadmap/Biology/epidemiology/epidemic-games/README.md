@@ -8,3 +8,4 @@ Population and dynamic games in which individuals choose social contact or vacci
 - [Adaptive dynamics of vaccination games](adaptive-dynamics-of-vaccination-games/README.md)
 - [Evolutionary vaccination games with premature vaccines](evolutionary-vaccination-games-with-premature-vaccines/README.md)
 - [Imitation dynamics of vaccination](imitation-dynamics-of-vaccination/README.md)
+- [Vaccination strategies and epidemic games](vaccination-strategies-and-epidemic-games/README.md)
