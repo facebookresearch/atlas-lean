@@ -14,9 +14,10 @@ import Mathlib.Tactic.NormNum.RealSqrt
 /-!
 # Numerical and boundary checks for autocatalytic reactor conversion
 
-At rate and residence time one with feeds `(99/100, 1/100)`, compute the concentrations from
-the profiles, check the steady-state residual, and compare conversions without invoking the
-comparison theorem. Non-unit-total feeds separately test the initial condition and root selection.
+The numerical checks at rate and residence time one with feeds `(99/100, 1/100)` compute the
+outlets, steady-state residual and conversion bounds independently. A volume-balance example
+then applies the combined benchmark at flow and volume two. Non-unit-total feeds separately
+test the initial condition and root selection.
 -/
 
 @[expose] public section
@@ -58,15 +59,18 @@ example : pfrOutletA 2 2 1 0 = 2 ∧ pfrOutletA 2 2 1 (1/2) = 6 / (2 + Real.exp 
     cstrOutletA 2 2 1 (1/4) = 1 := by
   norm_num [pfrOutletA, cstrOutletA, Real.sqrt_div]
 
--- Check the volume balance when volume and flow are both two rather than one. The factor
--- `1/2` in the rate is required even though the residence time is one.
-example {c : ℝ → ℝ} (h0 : c 0 = 99/100)
-    (hc : ∀ v ∈ Set.Icc 0 2, HasDerivWithinAt c ((1/2) * (-c v * (1 - c v)))
-      (Set.Icc 0 2) v) : 1 - c 2 / (99/100) < 1/11 := by
-  rw [← benchmark_cstrConversion.1]
-  apply stirredTank_outperforms_plugFlow (Q := 2) (by norm_num) (by norm_num) h0
-  intro v hv
-  simpa only [smul_eq_mul, one_div] using hc v hv
+-- At volume and flow two, apply the benchmark to a profile and an arbitrary admissible
+-- steady state. The volume derivative has a factor of `1/2`, but the residence time is one.
+example {c : ℝ → ℝ} {x : ℝ} (h0 : c 0 = 99 / 100)
+    (hc : ∀ v ∈ Set.Icc 0 2, HasDerivWithinAt c ((1 / 2) * (-c v * (1 - c v)))
+      (Set.Icc 0 2) v) (hx : x ∈ Set.Icc 0 (99 / 100)) (hbal : 99 / 100 - x = x * (1 - x)) :
+    c 2 = 99 / (99 + Real.exp 1) ∧ x = 9 / 10 ∧
+      1 - c 2 / (99 / 100) < 1 - x / (99 / 100) := by
+  obtain ⟨hout, _, _, hsteady, _, _, hlt⟩ :=
+    stirredTank_outperforms_plugFlow_benchmark (Q := 2) (V := 2) (by norm_num) (by norm_num) h0
+      (fun v hv ↦ by simpa only [smul_eq_mul, one_div] using hc v hv)
+  rw [(hsteady x).mp ⟨hx, hbal⟩]
+  exact ⟨hout, rfl, hlt⟩
 
 -- The formula bridge is algebraic, not a positivity theorem: at time zero with zero
 -- total and nonzero initial parameter its two totalized expressions are still equal.

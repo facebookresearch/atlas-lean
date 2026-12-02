@@ -25,11 +25,14 @@ inside this physical interval.
 For `k = τ = 1` and feeds `99/100` and `1/100`, plug-flow conversion is less than `17/1000`,
 whereas stirred-tank conversion is `1/11`. This is a comparison at those parameters only.
 
-## Reference
+## References
 
 - J. B. Rawlings and J. G. Ekerdt, *Chemical Reactor Analysis and Design Fundamentals*,
   2nd ed., §4.3, Eq. 4.40 (steady stirred-tank balance), and §4.7 (reactor comparisons).
-  <https://sites.engineering.ucsb.edu/~jbraw/chemreacfun/>. The benchmark is calculated here.
+  <https://sites.engineering.ucsb.edu/~jbraw/chemreacfun/>.
+- O. Levenspiel, *Chemical Reaction Engineering*, for the comparison of reactor types with
+  autocatalytic kinetics, as cited by Rawlings and Ekerdt in §4.7, p. 159. The numerical
+  benchmark above is calculated here.
 -/
 
 @[expose] public section
@@ -38,9 +41,9 @@ namespace Domains.Chemistry.Kinetics.AutocatalyticReactorComparison
 
 open Set
 
-/-- The logistic plug-flow concentration of `A` at residence time `τ`. The expression is
-defined for all real inputs; positive feeds make its denominator positive for every real `k, τ`.
-The physical parameters have positive rate and feeds and nonnegative residence time. -/
+/-- The plug-flow outlet concentration of `A` at residence time `τ` is
+`(cAf + cBf) * cAf / (cAf + cBf * Real.exp (k * (cAf + cBf) * τ))`.
+If the denominator vanishes, the value is `0` by the convention `x / 0 = 0`. -/
 noncomputable def pfrOutletA (k cAf cBf τ : ℝ) : ℝ :=
   (cAf + cBf) * cAf / (cAf + cBf * Real.exp (k * (cAf + cBf) * τ))
 
@@ -118,9 +121,9 @@ private theorem pfr_eqOn_interval {k cAf cBf b : ℝ} {f : ℝ → ℝ}
     (fun t _ ↦ (hasDerivAt_pfrOutletA ha hb k t).hasDerivWithinAt)
     (h0.trans (pfrOutletA_zero ha hb k).symm)
 
-/-- For positive feeds and any real `k`, a trajectory with initial value `cAf` satisfying the
-logistic balance within `[0, ∞)` at every nonnegative time agrees there with the plug-flow
-profile. No bounds on the trajectory or derivatives at negative times are assumed. -/
+/-- For positive feeds and any real `k`, a trajectory `f` with `f 0 = cAf` satisfying
+`f'(τ) = -k * f(τ) * (cAf + cBf - f(τ))` within `[0, ∞)` agrees there with `pfrOutletA`.
+No bounds on `f` or derivatives at negative times are assumed. -/
 theorem pfrOutletA_unique {k cAf cBf : ℝ} {f : ℝ → ℝ} (ha : 0 < cAf) (hb : 0 < cBf)
     (h0 : f 0 = cAf)
     (hf : ∀ t ∈ Ici 0, HasDerivWithinAt f (-k * f t * (cAf + cBf - f t)) (Ici 0) t) :
@@ -129,9 +132,9 @@ theorem pfrOutletA_unique {k cAf cBf : ℝ} {f : ℝ → ℝ} (ha : 0 < cAf) (hb
   exact pfr_eqOn_interval ha hb h0 (fun u hu ↦ (hf u hu.1).mono Icc_subset_Ici_self)
     (show t ∈ Icc 0 t from ⟨ht, le_rfl⟩)
 
-/-- For constant flow `Q > 0`, volume `V ≥ 0`, positive feeds, and any real `k`, a
-volume-coordinate profile starting at `cAf` and satisfying the autocatalytic plug-flow balance
-within `[0,V]` has outlet `pfrOutletA k cAf cBf (V/Q)`. This includes the zero-volume case. -/
+/-- For constant flow `Q > 0`, volume `V ≥ 0`, positive feeds and any real `k`, a profile `c`
+with `c 0 = cAf` satisfying `Q * c'(v) = -k * c(v) * (cAf + cBf - c(v))` within `[0, V]`
+has outlet `c V = pfrOutletA k cAf cBf (V / Q)`. This includes the zero-volume case. -/
 theorem outlet_eq_of_volume_balance {k cAf cBf Q V : ℝ} {c : ℝ → ℝ} (hQ : 0 < Q) (hV : 0 ≤ V)
     (ha : 0 < cAf) (hb : 0 < cBf) (h0 : c 0 = cAf)
     (hc : ∀ v ∈ Icc 0 V, HasDerivWithinAt c (Q⁻¹ • (-k * c v * (cAf + cBf - c v)))
@@ -141,20 +144,20 @@ theorem outlet_eq_of_volume_balance {k cAf cBf Q V : ℝ} {c : ℝ → ℝ} (hQ 
   obtain ⟨hb0, hbd⟩ := (hbatch c).mp ⟨h0, hc⟩
   exact (hout c).symm.trans (pfr_eqOn_interval ha hb hb0 hbd ht)
 
-/-- Fraction of feed A consumed in plug flow, `1 - cA/cAf`. The formula is total over the
-reals; the physical conversion uses positive `k, cAf, cBf` and nonnegative residence time. -/
+/-- The fraction of feed A consumed in plug flow is `1 - pfrOutletA k cAf cBf τ / cAf`.
+It is `1` when `cAf = 0`, since `x / 0 = 0`. -/
 noncomputable def pfrConversion (k cAf cBf τ : ℝ) : ℝ := 1 - pfrOutletA k cAf cBf τ / cAf
 
-/-- Smaller quadratic root of the stirred-tank balance when `k, cAf, cBf, τ` are positive.
-The expression is defined for all real inputs using real square root and division; it specifies
-no physical steady state outside the positive-parameter regime. -/
+/-- The stirred-tank outlet concentration of `A` is `(u - √(u² - 4 * q * cAf)) / (2 * q)`,
+where `q = τ * k` and `u = 1 + q * (cAf + cBf)`. The value is `0` when `τ * k = 0`, and
+the real square root uses the convention `√y = 0` for `y ≤ 0`. -/
 noncomputable def cstrOutletA (k cAf cBf τ : ℝ) : ℝ :=
   let q := τ * k
   let u := 1 + q * (cAf + cBf)
   (u - Real.sqrt (u ^ 2 - 4 * q * cAf)) / (2 * q)
 
-/-- Fraction of feed A consumed in the stirred tank, `1 - cA/cAf`. It is defined on all real
-inputs and uses the physical steady-state root for positive `k, cAf, cBf, τ`. -/
+/-- The fraction of feed A consumed in the stirred tank is `1 - cstrOutletA k cAf cBf τ / cAf`.
+It is `1` when `cAf = 0`, since `x / 0 = 0`. -/
 noncomputable def cstrConversion (k cAf cBf τ : ℝ) : ℝ := 1 - cstrOutletA k cAf cBf τ / cAf
 
 -- The feed lies strictly between the roots: the discriminant exceeds `(u - 2*q*a)^2`.
@@ -183,9 +186,8 @@ theorem cstrOutletA_mem_Ioo {k cAf cBf τ : ℝ} (hk : 0 < k) (ha : 0 < cAf) (hb
     (hτ : 0 < τ) : cstrOutletA k cAf cBf τ ∈ Ioo 0 cAf :=
   (root_separation (mul_pos hτ hk) ha hb).2.1
 
-/-- For positive rate, feeds, and residence time, a candidate in the closed physical interval
-`[0, cAf]` satisfies the steady stirred-tank balance if and only if it is the smaller quadratic
-root `cstrOutletA`. In particular neither endpoint is a second steady state. -/
+/-- For positive rate, feeds and residence time, a candidate `x` in `[0, cAf]` satisfies
+`cAf - x = τ * k * x * (cAf + cBf - x)` if and only if `x = cstrOutletA k cAf cBf τ`. -/
 theorem cstr_balance_iff {k cAf cBf τ x : ℝ} (hk : 0 < k) (ha : 0 < cAf) (hb : 0 < cBf)
     (hτ : 0 < τ) (hx : x ∈ Icc 0 cAf) :
     cAf - x = τ * k * x * (cAf + cBf - x) ↔ x = cstrOutletA k cAf cBf τ := by
@@ -226,8 +228,7 @@ theorem benchmark_pfrConversion_lt : pfrConversion 1 (99/100) (1/100) 1 < 17 / 1
   rw [benchmark_pfrConversion, div_lt_iff₀ (by positivity : 0 < Real.exp 1 + 99)]
   linarith only [Real.exp_one_lt_d9]
 
-/-- At rate and residence time one with feeds `(99/100, 1/100)`, the unique physical
-stirred-tank outlet is `9/10`. It satisfies `x² - 2x + 99/100 = 0`. -/
+/-- At the benchmark, `cstrOutletA 1 (99/100) (1/100) 1 = 9/10`. -/
 theorem benchmark_cstrOutletA : cstrOutletA 1 (99/100) (1/100) 1 = 9 / 10 := by
   symm
   apply (cstr_balance_iff (by norm_num) (by norm_num) (by norm_num) (by norm_num)
@@ -248,19 +249,46 @@ theorem benchmark_conversion_lt :
   benchmark_pfrConversion_lt.trans ((by norm_num : (17/1000 : ℝ) < 9/100).trans
     benchmark_cstrConversion.2)
 
-/-- For `A + B → 2B` at `k = 1` with feed `(99/100, 1/100)`, suppose a plug-flow reactor has
-constant flow `Q > 0`, volume `V` with residence time `V/Q = 1`, and a profile `c` starting
-at the A feed and satisfying the volume balance within `[0, V]`. Its outlet conversion
-`1 - c V / (99/100)` is strictly less than the stirred tank's at the same residence time. -/
+/-- For `A + B → 2B` with `k = 1`, feeds `(99/100, 1/100)`, `Q > 0` and `V/Q = 1`, any
+profile starting at the A feed and satisfying `Q * cA'(v) = -cA(v) * (1 - cA(v))` within
+`[0, V]` has outlet `99 / (99 + exp 1)` and conversion `(exp 1 - 1) / (exp 1 + 99)`, below
+`17/1000`. The unique stirred-tank outlet in `[0, 99/100]` is `9/10`; its conversion is
+`1/11`, above `9/100` and strictly greater than the plug-flow conversion. -/
+theorem stirredTank_outperforms_plugFlow_benchmark {Q V : ℝ} {cA : ℝ → ℝ}
+    (hQ : 0 < Q) (hτ : V / Q = 1) (h0 : cA 0 = 99 / 100)
+    (hc : ∀ v ∈ Icc 0 V, HasDerivWithinAt cA (Q⁻¹ • (-cA v * (1 - cA v))) (Icc 0 V) v) :
+    cA V = 99 / (99 + Real.exp 1) ∧
+    1 - cA V / (99 / 100) = (Real.exp 1 - 1) / (Real.exp 1 + 99) ∧
+    1 - cA V / (99 / 100) < 17 / 1000 ∧
+    (∀ x : ℝ, (x ∈ Icc 0 (99 / 100) ∧ 99 / 100 - x = x * (1 - x)) ↔ x = 9 / 10) ∧
+    1 - (9 / 10 : ℝ) / (99 / 100) = 1 / 11 ∧ (9 / 100 : ℝ) < 1 / 11 ∧
+    1 - cA V / (99 / 100) < 1 - (9 / 10) / (99 / 100) := by
+  have hV : 0 ≤ V := by simpa [(div_eq_iff hQ.ne').mp hτ] using hQ.le
+  have hfeeds : (99 / 100 + 1 / 100 : ℝ) = 1 := by norm_num
+  have hout := outlet_eq_of_volume_balance (k := 1) (cBf := 1 / 100) hQ hV
+    (by norm_num) (by norm_num) h0 (fun v hv ↦ by simpa only [neg_one_mul, hfeeds] using hc v hv)
+  rw [hτ] at hout
+  rw [hout]
+  refine ⟨benchmark_pfrOutletA, benchmark_pfrConversion, benchmark_pfrConversion_lt, ?_,
+    by norm_num, by norm_num, ?_⟩
+  · intro x
+    constructor
+    · rintro ⟨hx, hbal⟩
+      have h := cstr_balance_iff (k := 1) (cBf := 1 / 100) (τ := 1)
+        (by norm_num) (by norm_num) (by norm_num) (by norm_num) hx
+      simpa only [benchmark_cstrOutletA] using h.mp (by simpa only [one_mul, hfeeds] using hbal)
+    · rintro rfl
+      norm_num [Set.mem_Icc]
+  · simpa only [pfrConversion, cstrConversion, benchmark_cstrOutletA] using benchmark_conversion_lt
+
+/-- For `A + B → 2B` at `k = 1` with feeds `(99/100, 1/100)`, suppose `Q > 0`, `V/Q = 1`,
+`c 0 = 99/100`, and `Q * c'(v) = -c(v) * (1 - c(v))` within `[0, V]`. The plug-flow
+conversion `1 - c V / (99/100)` is strictly less than the stirred-tank conversion. -/
 theorem stirredTank_outperforms_plugFlow {Q V : ℝ} {c : ℝ → ℝ} (hQ : 0 < Q) (hτ : V / Q = 1)
     (h0 : c 0 = 99 / 100)
     (hc : ∀ v ∈ Icc 0 V, HasDerivWithinAt c (Q⁻¹ • (-c v * (1 - c v))) (Icc 0 V) v) :
     1 - c V / (99 / 100) < cstrConversion 1 (99 / 100) (1 / 100) 1 := by
-  have hV : 0 ≤ V := by simpa [(div_eq_iff hQ.ne').mp hτ] using hQ.le
-  have hout := outlet_eq_of_volume_balance (k := 1) (cBf := 1 / 100) hQ hV
-    (by norm_num) (by norm_num) h0 (fun v hv ↦ by
-      simpa only [neg_one_mul, show (99 / 100 + 1 / 100 : ℝ) = 1 by norm_num] using hc v hv)
-  rw [hout, hτ]
-  exact benchmark_conversion_lt
+  obtain ⟨_, _, _, _, _, _, hlt⟩ := stirredTank_outperforms_plugFlow_benchmark hQ hτ h0 hc
+  simpa only [cstrConversion, benchmark_cstrOutletA] using hlt
 
 end Domains.Chemistry.Kinetics.AutocatalyticReactorComparison
