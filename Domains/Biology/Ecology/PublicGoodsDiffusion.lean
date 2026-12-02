@@ -80,12 +80,13 @@ namespace Domains.Biology.Ecology.PublicGoodsDiffusion
 
 variable {V : Type*} [Fintype V]
 
-/-- **Public-goods diffusion equilibrium on a weighted graph** (Allen, Gore and Nowak 2013,
-Eqs. (1) and (3)). Cells sit at the vertices of a finite type `V`, and `e : Matrix V V ℝ` holds the
-weights `e_ij = e i j`, the frequency of diffusion from `i` to `j`. A state `s : V → ℝ` gives the
-production rate of each cell, `s_i = 1` for a cooperator and `s_i = 0` for a defector in the
-source, and `lam` is the source's diffusion parameter `λ`. The concentrations `ψ : V → ℝ` of the
-public good change at the rate `ψ̇_i = s_i - ψ_i - λ ψ_i + λ ∑_j e_ji ψ_j` (`rate`).
+/-- **Public-goods diffusion equilibrium on a weighted graph.**
+In the model of Allen, Gore and Nowak (2013, Eqs. (1) and (3)), cells sit at the vertices of a
+finite type `V`, and `e : Matrix V V ℝ` holds the weights `e_ij = e i j`, the frequency of
+diffusion from `i` to `j`. A state `s : V → ℝ` gives the production rate of each cell, `s_i = 1`
+for a cooperator and `s_i = 0` for a defector in the source, and `lam` is the source's diffusion
+parameter `λ`. The concentrations `ψ : V → ℝ` of the public good change at the rate
+`ψ̇_i = s_i - ψ_i - λ ψ_i + λ ∑_j e_ji ψ_j` (`rate`).
 
 `stationaryState e lam s` is the state at which this rate vanishes at every vertex, that is, at
 which the stationary equations `(1 + λ) ψ_i = s_i + λ ∑_j e_ji ψ_j` hold for all `i`, when exactly
@@ -102,10 +103,11 @@ noncomputable def stationaryState (e : Matrix V V ℝ) (lam : ℝ) (s : V → �
   open Classical in
   if h : ∃! ψ, rate e lam s ψ = 0 then h.exists.choose else 0
 where
-  /-- **Public-goods diffusion equation on a weighted graph** (Allen, Gore and Nowak 2013,
-  Eq. (1)): `rate e lam s ψ i = s_i - ψ_i - λ ψ_i + λ ∑_j e_ji ψ_j` is the rate of change `ψ̇_i`
-  of the concentration of the public good at the vertex `i`, for the weights `e`, the diffusion
-  parameter `lam` (the source's `λ`), the state `s` and the concentrations `ψ`. -/
+  /-- **Public-goods diffusion equation on a weighted graph.**
+  `rate e lam s ψ i = s_i - ψ_i - λ ψ_i + λ ∑_j e_ji ψ_j` is the rate of change `ψ̇_i` of the
+  concentration of the public good at the vertex `i`, for the weights `e`, the diffusion parameter
+  `lam` (the source's `λ`), the state `s` and the concentrations `ψ` (Allen, Gore and Nowak 2013,
+  Eq. (1)). -/
   rate (e : Matrix V V ℝ) (lam : ℝ) (s ψ : V → ℝ) : V → ℝ :=
     fun i => s i - ψ i - lam * ψ i + lam * ∑ j, e j i * ψ j
 
