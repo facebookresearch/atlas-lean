@@ -46,7 +46,7 @@ example : 22 ≤ complexityL 2 800000 ∧ complexityL 2 800000 ≤ 23 :=
 -- Three distinct positive powers give the exact cost of the square, without the new theorem.
 example : complexityL 2 100 = 8 := by
   have hform : twoComplexityAddTwoForm 6 100 :=
-    twoComplexityAddTwoForm_of_sum_three_powers (a := 5) (b := 2)
+    twoComplexityAddTwoForm_two_pow_add_two_pow_add_two_pow (a := 5) (b := 2)
       (by decide) (by decide) (by decide)
   exact complexityL_eq_add_two_of_form 6 100 (by decide) (by decide) (by decide) (by decide) hform
 
