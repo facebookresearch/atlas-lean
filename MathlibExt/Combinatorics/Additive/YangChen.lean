@@ -46,7 +46,15 @@ private abbrev idx (i : Fin k) : ℤ := i.val
 
 private lemma mem_sumset {a : Fin k → ℤ} {r : Fin k → ℕ} {h : ℕ} {x : ℤ} :
     x ∈ generalizedHFoldSumset a r h ↔ ∃ s, Feasible r h s ∧ weight a s = x := by
-  simp [generalizedHFoldSumset, Feasible, weight, mul_comm]
+  rw [generalizedHFoldSumset_eq_image_coefficients]
+  simp only [Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and, nsmul_eq_mul]
+  constructor
+  · rintro ⟨s, hsum, hx⟩
+    refine ⟨fun i => (s i).val, ⟨fun i => Nat.le_of_lt_succ (s i).isLt, hsum⟩, ?_⟩
+    simpa only [weight, mul_comm] using hx
+  · rintro ⟨s, hs, hx⟩
+    refine ⟨fun i => ⟨s i, Nat.lt_succ_of_le (hs.1 i)⟩, hs.2, ?_⟩
+    simpa only [weight, mul_comm] using hx
 
 -- Centering at the cutoff makes the contribution of each coordinate minimal.
 private lemma weight_le_of_packed {r s t : Fin k → ℕ} {h : ℕ} {a : Fin k → ℤ} (c : ℤ)
@@ -234,14 +242,6 @@ private lemma count_steps {r t : Fin k → ℕ} {h : ℕ} {a : Fin k → ℤ}
     exact ⟨weight a s, Finset.mem_filter.mpr ⟨mem s hs, le_rfl⟩,
       fun hx => hinc.not_ge (Finset.mem_filter.mp hx).2⟩
 
-/-- **Membership in an integer generalized sumset.** An integer belongs to the generalized
-`h`-fold sumset of `a` with capacities `r` exactly when it is a weighted sum with natural
-coefficients bounded by `r` and totaling `h`. -/
-public theorem mem_generalizedHFoldSumset_int {a : Fin k → ℤ} {r : Fin k → ℕ} {h : ℕ} {x : ℤ} :
-    x ∈ generalizedHFoldSumset a r h ↔
-      ∃ s : Fin k → ℕ, (∀ i, s i ≤ r i) ∧ (∑ i, s i) = h ∧ ∑ i, a i * s i = x := by
-  simpa only [Feasible, weight, and_assoc] using (mem_sumset (a := a) (r := r) (h := h) (x := x))
-
 -- Complementing a coefficient tuple reverses the weight order.
 private lemma feasible_compl {r s : Fin k → ℕ} {h : ℕ} (hs : Feasible r h s) :
     Feasible r ((∑ i, r i) - h) (r - s) :=
@@ -322,19 +322,16 @@ private lemma weight_inj_of_middle_one {a : Fin 3 → ℤ} {r s t : Fin 3 → �
 private lemma card_sumset_eq_indices_of_middle_one (a : Fin 3 → ℤ) (ha : StrictMono a)
     (r : Fin 3 → ℕ) (h : ℕ) (hr : r 1 = 1) :
     (generalizedHFoldSumset a r h).card = (generalizedHFoldSumset idx r h).card := by
-  let S := (Fintype.piFinset fun i => Finset.range (r i + 1)).filter
-    fun s : Fin 3 → ℕ => ∑ i, s i = h
-  have hS (s : Fin 3 → ℕ) : s ∈ S ↔ Feasible r h s := by
-    simp only [S, Feasible, Finset.mem_filter, Fintype.mem_piFinset, Finset.mem_range,
-      Nat.lt_succ_iff]
-  have himage (b : Fin 3 → ℤ) : generalizedHFoldSumset b r h = S.image (weight b) := by
-    ext x
-    simp only [mem_generalizedHFoldSumset_int, Finset.mem_image, hS, Feasible, weight, and_assoc]
+  let S := Finset.univ.filter fun s : (i : Fin 3) → Fin (r i + 1) => ∑ i, (s i).val = h
+  have hS {s} (hs : s ∈ S) : Feasible r h (fun i => (s i).val) :=
+    ⟨fun i => Nat.le_of_lt_succ (s i).isLt, (Finset.mem_filter.mp hs).2⟩
   have hcard (b : Fin 3 → ℤ) (hb : StrictMono b) :
       (generalizedHFoldSumset b r h).card = S.card := by
-    rw [himage, Finset.card_image_iff]
+    rw [generalizedHFoldSumset_eq_image_coefficients, Finset.card_image_iff]
     intro s hs t ht he
-    exact weight_inj_of_middle_one hb hr ((hS _).mp hs) ((hS _).mp ht) he
+    have he' := weight_inj_of_middle_one hb hr (hS hs) (hS ht) (by
+      simpa only [weight, nsmul_eq_mul, mul_comm] using he)
+    exact funext fun i => Fin.ext (congrFun he' i)
   exact (hcard a ha).trans (hcard idx (fun _ _ hij => by exact_mod_cast hij)).symm
 
 private lemma card_sumset_eq_indices_of_gaps_eq {a : Fin 3 → ℤ} (ha : StrictMono a)

@@ -16,18 +16,17 @@ open MetaMathlibExt
 -- Check a hand-enumerated candidate using bounded coefficient tuples, not sumset reduction.
 private theorem check_sums {k : ℕ} (a : Fin k → ℤ) (r : Fin k → ℕ) (h : ℕ) (S : Finset ℤ)
     (hsub : ∀ s : (i : Fin k) → Fin (r i + 1), (∑ i, (s i).val) = h →
-      (∑ i, a i * (s i).val) ∈ S)
+      (∑ i, (s i).val • a i) ∈ S)
     (hsup : ∀ x ∈ S, ∃ s : (i : Fin k) → Fin (r i + 1),
-      (∑ i, (s i).val) = h ∧ (∑ i, a i * (s i).val) = x) :
+      (∑ i, (s i).val) = h ∧ (∑ i, (s i).val • a i) = x) :
     generalizedHFoldSumset a r h = S := by
   ext x
-  rw [YangChen.mem_generalizedHFoldSumset_int]
+  rw [generalizedHFoldSumset_eq_image_coefficients]
+  simp only [Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and]
   constructor
-  · rintro ⟨s, hs, htotal, rfl⟩
-    exact hsub (fun i => ⟨s i, Nat.lt_succ_of_le (hs i)⟩) htotal
-  · intro hx
-    obtain ⟨s, htotal, hweight⟩ := hsup x hx
-    exact ⟨fun i => (s i).val, fun i => Nat.le_of_lt_succ (s i).isLt, htotal, hweight⟩
+  · rintro ⟨s, htotal, rfl⟩
+    exact hsub s htotal
+  · exact hsup x
 
 private theorem indices_mixed_capacity :
     generalizedHFoldSumset (fun i : Fin 3 => (i.val : ℤ)) ![2, 3, 2] 3 =
@@ -102,6 +101,19 @@ private theorem strictMono_unequal : StrictMono (![(-1 : ℤ), 1, 4] : Fin 3 →
 private theorem strictMono_equal : StrictMono (![(-1 : ℤ), 1, 3] : Fin 3 → ℤ) := by
   intro i j hij
   fin_cases i <;> fin_cases j <;> simp_all
+
+-- Check the one-middle-copy equality without using the inverse theorem.
+example : ((generalizedHFoldSumset ![(-1 : ℤ), 1, 4] ![1, 1, 2] 2).card : ℤ) =
+    yangChenBound ![1, 1, 2] 2 := by
+  rw [single_middle_sums, yangChenBound_one_one_two_two]
+  decide
+
+example : (Set.range (![(-1 : ℤ), 1, 3] : Fin 3 → ℤ)).IsAPOfLength 3 :=
+  (Set.IsAPOfLength.range_fin_three_iff strictMono_equal).2 (by decide)
+
+example : ¬ (Set.range (![(-1 : ℤ), 1, 4] : Fin 3 → ℤ)).IsAPOfLength 3 := by
+  rw [Set.IsAPOfLength.range_fin_three_iff strictMono_unequal]
+  decide
 
 -- The public theorem identifies the bound with the independently counted four sums.
 example : yangChenBound ![1, 1, 2] 2 = 4 := by
