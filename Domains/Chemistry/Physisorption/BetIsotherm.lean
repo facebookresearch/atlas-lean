@@ -15,9 +15,10 @@ import Mathlib.Analysis.Calculus.Deriv.MeanValue
 /-!
 # The Brunauer–Emmett–Teller adsorption isotherm
 
-At relative pressure `x = p / p°`, the BET model gives the specific amount adsorbed in terms
-of the specific monolayer capacity `nₘ` and the constant `C`. The model's BET plot is an exact
-straight line for `0 < x < 1`; no such assertion is made about measured adsorption data.
+For saturation vapor pressure `p° > 0`, the relative pressure is `x = p / p°`. The BET model
+gives the specific amount adsorbed in terms of the specific monolayer capacity `nₘ` and the
+constant `C`. When `0 < nₘ`, `0 < C`, and `0 < x < 1`, the uptake equation is equivalent to
+the linear BET form. This exact linearity is a property of the model, not of measured data.
 
 ## References
 
