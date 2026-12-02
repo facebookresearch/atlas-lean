@@ -33,6 +33,16 @@ whose slices share a point with room for both arms of the plus sign, as in the
 Kővári–Sós–Turán theorem. The lower bounds put boxes on the incidences of points and lines of
 $\mathbb{F}_p^2$, and on a unit-sphere graph of $\mathbb{F}_p^3$ in the style of Brown's
 construction, which has no $K_{3,3}$.
+
+For a closed horizontal segment of length `0 ≤ c ≤ n`, the planar continuous Turán number
+is `c * n`. The upper bound uses the measure of horizontal sections and the lower bound uses
+the open rectangle of width `c` and height `n`.
+
+## References
+
+* Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, pp. 1–37,
+  Lemmas 2.8 and 2.9 (pp. 7–8) and Theorem 4.1 (p. 15).
+  <https://math.colgate.edu/~integers/y1/y1.pdf>
 -/
 
 namespace MetaMathlibExt
@@ -52,6 +62,33 @@ public def PointSetContainsPattern (S P : Set (ℝ × ℝ)) : Prop :=
     (∀ p ∈ P, ∀ q ∈ P, q.1 < p.1 → p.1 - q.1 ≤ fX p.1 - fX q.1) ∧
     (∀ p ∈ P, ∀ q ∈ P, q.2 < p.2 → p.2 - q.2 ≤ fY p.2 - fY q.2) ∧
     ∀ p ∈ P, (fX p.1, fY p.2) ∈ S
+
+/-- **Containment via monotone coordinate displacements.** A planar set `S` contains `P` exactly
+when two coordinate maps send `P` into `S` and their displacements `fX x - x` and `fY y - y`
+are nondecreasing on the corresponding coordinate projections of `P`. -/
+public theorem pointSetContainsPattern_iff_monotoneOn {S P : Set (ℝ × ℝ)} :
+    PointSetContainsPattern S P ↔
+      ∃ fX fY : ℝ → ℝ,
+        MonotoneOn (fun x => fX x - x) (Prod.fst '' P) ∧
+        MonotoneOn (fun y => fY y - y) (Prod.snd '' P) ∧
+        Set.MapsTo (Prod.map fX fY) P S := by
+  constructor
+  · rintro ⟨fX, fY, hX, hY, hS⟩
+    refine ⟨fX, fY, ?_, ?_, fun _ hp => hS _ hp⟩
+    · rintro _ ⟨p, hp, rfl⟩ _ ⟨q, hq, rfl⟩ hpq
+      rcases hpq.lt_or_eq with hlt | heq
+      · linarith [hX q hq p hp hlt]
+      · rw [heq]
+    · rintro _ ⟨p, hp, rfl⟩ _ ⟨q, hq, rfl⟩ hpq
+      rcases hpq.lt_or_eq with hlt | heq
+      · linarith [hY q hq p hp hlt]
+      · rw [heq]
+  · rintro ⟨fX, fY, hX, hY, hS⟩
+    refine ⟨fX, fY, ?_, ?_, fun _ hp => hS hp⟩
+    · intro p hp q hq hqp
+      linarith [hX (Set.mem_image_of_mem Prod.fst hq) (Set.mem_image_of_mem Prod.fst hp) hqp.le]
+    · intro p hp q hq hqp
+      linarith [hY (Set.mem_image_of_mem Prod.snd hq) (Set.mem_image_of_mem Prod.snd hp) hqp.le]
 
 /-- **Every planar set contains the empty pattern.** Every set $S \subseteq \mathbb{R}^2$ contains
 the empty set $\emptyset$ in the sense of containment of planar point sets.
@@ -81,6 +118,26 @@ public theorem opx_nonneg (n : ℝ) (P : Set (ℝ × ℝ)) : 0 ≤ opx n P := by
   apply Real.sSup_nonneg
   rintro _ ⟨S, -, rfl⟩
   exact ENNReal.toReal_nonneg
+
+open Set MeasureTheory in
+/-- **Upper bounds for the planar continuous Turán number.** For any real side length `n`, planar
+pattern `P`, and nonnegative real `a`, `opx n P ≤ a` exactly when every open subset of `[0,n]²`
+that avoids `P` has area at most `a`. -/
+public theorem opx_le_iff {n a : ℝ} {P : Set (ℝ × ℝ)} (ha : 0 ≤ a) :
+    opx n P ≤ a ↔
+      ∀ ⦃S : Set (ℝ × ℝ)⦄, IsOpen S → S ⊆ Icc 0 n ×ˢ Icc 0 n →
+        (¬ PointSetContainsPattern S P) → volume.real S ≤ a := by
+  constructor
+  · intro h S hS hSq hfree
+    refine le_trans ?_ h
+    refine le_csSup ?_ ⟨S, ⟨hS, hSq, hfree⟩, rfl⟩
+    refine ⟨volume.real (Icc 0 n ×ˢ Icc 0 n), ?_⟩
+    rintro _ ⟨T, ⟨_, hT, _⟩, rfl⟩
+    exact measureReal_mono hT (isCompact_Icc.prod isCompact_Icc).measure_ne_top
+  · intro h
+    apply Real.sSup_le _ ha
+    rintro _ ⟨S, ⟨hS, hSq, hfree⟩, rfl⟩
+    exact h hS hSq hfree
 
 /-- **Continuous Turán number of the empty pattern.** For every real number $n$,
 $\mathrm{opx}(n, \emptyset) = 0$: every set contains the empty pattern, so no set avoids it.
@@ -1784,5 +1841,110 @@ public theorem opxD_plus_stack_isTheta {r c : ℝ} (hr : 0 < r) (hc : 0 < c) :
     nlinarith
 
 end
+
+open Set MeasureTheory in
+private theorem volume_horizontal_section_le {a b c n : ℝ} {S : Set (ℝ × ℝ)}
+    (hS : IsOpen S) (hSn : S ⊆ Icc 0 n ×ˢ Icc 0 n)
+    (hfree : ¬ PointSetContainsPattern S (Icc a (a + c) ×ˢ {b})) (y : ℝ) :
+    volume ((fun x : ℝ => (x, y)) ⁻¹' S) ≤ ENNReal.ofReal c := by
+  let U := (fun x : ℝ => (x, y)) ⁻¹' S
+  have hU : IsOpen U := hS.preimage (continuous_id.prodMk continuous_const)
+  have hUsub : U ⊆ Icc 0 n := fun _ hx => (hSn hx).1
+  by_contra! hvol
+  obtain ⟨K, hKU, hK, hKV⟩ := hU.measurableSet.exists_lt_isCompact_of_ne_top
+    (measure_ne_top_of_subset hUsub isCompact_Icc.measure_ne_top) hvol
+  have hKne : K.Nonempty := by
+    rw [nonempty_iff_ne_empty]
+    rintro rfl
+    simp at hKV
+  obtain ⟨m, hmK, hmin⟩ := hK.exists_isMinOn hKne continuous_id.continuousOn
+  obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.mp hU m (hKU hmK)
+  let z := m - ε / 2
+  have hzm : z < m := by dsimp [z]; linarith
+  have hz : z ∈ U := hball (by
+    rw [Metric.mem_ball, Real.dist_eq, abs_of_neg (sub_neg.mpr hzm)]
+    dsimp [z]
+    linarith)
+  have hKz : K ⊆ Ioi z := fun x hx => hzm.trans_le (hmin hx)
+  obtain ⟨g, hg0, hgK, hg⟩ := opxD_plus_stack_isTheta.exists_arm_right hK hKz hKV.le
+  apply hfree
+  refine ⟨fun x => g (x - a), fun _ => y, ?_, ?_, ?_⟩
+  · intro p hp q hq hpq
+    have hp' : p.1 - a ∈ Icc 0 c := ⟨by linarith [hp.1.1], by linarith [hp.1.2]⟩
+    have hq' : q.1 - a ∈ Icc 0 c := ⟨by linarith [hq.1.1], by linarith [hq.1.2]⟩
+    linarith [hg _ hp' _ hq' (sub_lt_sub_right hpq a)]
+  · intro p hp q hq hpq
+    have hp' : p.2 = b := hp.2
+    have hq' : q.2 = b := hq.2
+    rw [hp', hq'] at hpq
+    exact (lt_irrefl _ hpq).elim
+  · intro p hp
+    have hp₀ : 0 ≤ p.1 - a := sub_nonneg.mpr hp.1.1
+    rcases hp₀.eq_or_lt with h | h
+    · have hzS : (z, y) ∈ S := hz
+      simpa only [← h, hg0] using hzS
+    · exact hKU (hgK _ ⟨h, by linarith [hp.1.2]⟩)
+
+open Set MeasureTheory in
+private theorem horizontal_segment_free_rectangle {a b c n : ℝ} (hc : 0 ≤ c) :
+    ¬ PointSetContainsPattern (Ioo 0 c ×ˢ Ioo 0 n) (Icc a (a + c) ×ˢ {b}) := by
+  rintro ⟨f, g, hf, -, hfg⟩
+  have hp : (a, b) ∈ Icc a (a + c) ×ˢ ({b} : Set ℝ) :=
+    ⟨⟨le_rfl, by linarith⟩, rfl⟩
+  have hq : (a + c, b) ∈ Icc a (a + c) ×ˢ ({b} : Set ℝ) :=
+    ⟨⟨by linarith, le_rfl⟩, rfl⟩
+  have h₀ : 0 < f a := (hfg _ hp).1.1
+  have h₁ : f (a + c) < c := (hfg _ hq).1.2
+  rcases hc.eq_or_lt with h | h
+  · have h₂ : f a < c := (hfg _ hp).1.2
+    linarith
+  · have h₂ := hf _ hq _ hp (show a < a + c by linarith)
+    dsimp only at h₂
+    linarith
+
+open Set MeasureTheory in
+/-- **Continuous Turán number of a horizontal segment.** Let $a, b, c, n$ be real numbers with
+$0 \le c \le n$, and let $P = [a, a + c] \times \{b\}$ be the closed horizontal segment of length
+$c$ at height $b$. Then $\operatorname{opx}(n, P) = cn$.
+
+The hypothesis $n \ge c$ is missing from the paper, whose lower-bound construction
+$(0, c) \times (0, n) \subseteq [0, n]^2$ uses it: for $0 < n < c$ no subset of $[0, n]^2$ contains
+$P$, so $\operatorname{opx}(n, P) = n^2 \ne cn$ (for example $c = 2$ and $n = 1$).
+
+Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Theorem 4.1
+(`integers-2024-A1-thm-4-1`). -/
+public theorem opx_horizontal_segment {a b c n : ℝ} (hc : 0 ≤ c) (hcn : c ≤ n) :
+    opx n (Set.Icc a (a + c) ×ˢ {b}) = c * n := by
+  have hn : 0 ≤ n := hc.trans hcn
+  apply le_antisymm
+  · apply (opx_le_iff (mul_nonneg hc hn)).2
+    intro S hS hSn hfree
+    have hsec (y : ℝ) : volume ((fun x : ℝ => (x, y)) ⁻¹' S) ≤
+        (Icc 0 n).indicator (fun _ => ENNReal.ofReal c) y := by
+      by_cases hy : y ∈ Icc 0 n
+      · rw [indicator_of_mem hy]
+        exact volume_horizontal_section_le hS hSn hfree y
+      · rw [indicator_of_notMem hy]
+        have he : (fun x : ℝ => (x, y)) ⁻¹' S = ∅ :=
+          eq_empty_of_forall_notMem fun _ hx => hy (hSn hx).2
+        simp [he]
+    have hvol : volume S ≤ ENNReal.ofReal c * ENNReal.ofReal n := by
+      rw [Measure.volume_eq_prod, Measure.prod_apply_symm hS.measurableSet]
+      calc
+        _ ≤ ∫⁻ y, (Icc 0 n).indicator (fun _ => ENNReal.ofReal c) y := lintegral_mono hsec
+        _ = _ := by rw [lintegral_indicator_const measurableSet_Icc, Real.volume_Icc, sub_zero]
+    rw [← ENNReal.ofReal_mul hc] at hvol
+    simpa only [measureReal_def, ENNReal.toReal_ofReal (mul_nonneg hc hn)] using
+      ENNReal.toReal_mono ENNReal.ofReal_ne_top hvol
+  · let R := Ioo 0 c ×ˢ Ioo 0 n
+    have hR : IsOpen R := isOpen_Ioo.prod isOpen_Ioo
+    have hRn : R ⊆ Icc 0 n ×ˢ Icc 0 n :=
+      prod_mono (fun _ hx => ⟨hx.1.le, hx.2.le.trans hcn⟩) Ioo_subset_Icc_self
+    have hRarea : volume.real R = c * n := by
+      rw [measureReal_def, Measure.volume_eq_prod, Measure.prod_prod, Real.volume_Ioo,
+        Real.volume_Ioo, sub_zero, sub_zero, ← ENNReal.ofReal_mul hc,
+        ENNReal.toReal_ofReal (mul_nonneg hc hn)]
+    rw [← hRarea]
+    exact (opx_le_iff (opx_nonneg n _)).1 le_rfl hR hRn (horizontal_segment_free_rectangle hc)
 
 end MetaMathlibExt
