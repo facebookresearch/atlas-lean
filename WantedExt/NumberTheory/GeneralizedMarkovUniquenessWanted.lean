@@ -28,6 +28,7 @@ public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessExistsUniqueMem
 public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessStep
 public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessVieta
 public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessParent
+public import MathlibExt.NumberTheory.GeneralizedMarkovPrimePowerDiscriminant
 
 namespace MetaMathlibExt
 
@@ -128,25 +129,6 @@ public theorem_wanted card_maxGenMarkovTriples_le {k b : ℕ}
         q.1 ≤ q.2 ∧ IsGenMarkovTriple k q.1 b q.2).card ≤
       2 ^ ((b.primeFactors.filter (· ≠ 2)).card - 1)
 
-/-- **Discriminant condition for prime-power generalized Markov numbers.** Let $p$ be an odd
-prime and $m \ge 2$, and suppose that some $k$-generalized Markov number $b$ equals $p^m$ or
-$2p^m$. Suppose moreover that either $k \ge 4$ is even and $p^2$ divides neither $k/2 + 1$ nor
-$k/2 - 1$, or $k$ is odd and $p^2$ divides neither $k + 2$ nor $k - 2$. Then $p$ does not
-divide $k^2 - 4$.
-
-As printed (without the Markov-number hypothesis) Proposition 4.16 is false: $k = 4$, $p = 3$
-satisfy the divisibility conditions ($9 \nmid 3$, $9 \nmid 1$) but $3 \mid 12$; the paper's
-proof assumes $b = p^m$ is a $k$-generalized Markov number and uses $m \ge 2$.
-
-Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
-Are Prime Powers*, INTEGERS 26 (2026), Article A91, Proposition 4.16 and its proof. -/
-public theorem_wanted not_dvd_sq_sub_four_of_genMarkovNumber_prime_pow {k p m b : ℕ}
-    (hp : p.Prime) (hp2 : p ≠ 2) (hm : 2 ≤ m) (hb : IsGenMarkovNumber k b)
-    (hbp : b = p ^ m ∨ b = 2 * p ^ m)
-    (hk : (4 ≤ k ∧ Even k ∧ ¬ p ^ 2 ∣ k / 2 + 1 ∧ ¬ p ^ 2 ∣ k / 2 - 1) ∨
-      (Odd k ∧ ¬ (p : ℤ) ^ 2 ∣ (k : ℤ) + 2 ∧ ¬ (p : ℤ) ^ 2 ∣ (k : ℤ) - 2)) :
-    ¬ (p : ℤ) ∣ (k : ℤ) ^ 2 - 4
-
 
 /-- **Uniqueness criterion for classical Markov numbers.** Let $b \ne 1, 2$ be a Markov number
 (a $0$-generalized Markov number). If the congruence $x^2 + 1 \equiv 0 \pmod{b}$ has at most
@@ -188,22 +170,6 @@ public theorem_wanted markov_eq_of_characteristic_number_eq {m m₂ m₃ n₂ n�
     (m₂ = n₂ ∧ m₃ = n₃) ∨ (m₂ = n₃ ∧ m₃ = n₂)
 
 /-! ### Part 2: Markov trees, generalized Cohn trees, Farey tree and fraction labeling -/
-
-/-- **Generalized Markov triples in the wide Markov tree.** Let $k$ be a natural number. Every
-vertex of the wide $k$-generalized Markov tree $\mathrm{WMT}(k)$ is a $k$-generalized Markov
-triple. Moreover, every $k$-generalized Markov triple $(a, b, c)$ with $a < b$ and $c < b$ is
-the vertex of $\mathrm{WMT}(k)$ at exactly one path that starts with a left step, and at exactly
-one path that starts with a right step.
-
-Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
-Are Prime Powers*, INTEGERS 26 (2026), Article A91, Proposition 2.1 (citing Gyoda and
-Matsushita, Theorem 1). -/
-public theorem_wanted wideGenMarkovTree_isGenMarkovTriple_and_twice (k : ℕ) :
-    (∀ w, IsGenMarkovTriple k (wideGenMarkovTree k w).1 (wideGenMarkovTree k w).2.1
-      (wideGenMarkovTree k w).2.2) ∧
-    ∀ a b c, IsGenMarkovTriple k a b c → a < b → c < b →
-      (∃! w, wideGenMarkovTree k (false :: w) = (a, b, c)) ∧
-        ∃! w, wideGenMarkovTree k (true :: w) = (a, b, c)
 
 
 /-- **The root induced solution of the generalized second Markov equation.** For every natural
@@ -291,21 +257,6 @@ public theorem_wanted genCohnTriple_reachable (k : ℕ) :
         (genCohnStep k d (P, Q, R)).2.1 0 1 = (genMarkovVieta k d (a, b, c)).2.1 ∧
         (genCohnStep k d (P, Q, R)).2.2 0 1 = (genMarkovVieta k d (a, b, c)).2.2
 
-
-/-- **Vertices of the wide generalized Cohn tree are generalized Cohn triples.** Let $k$ be a
-natural number. For every integer $\ell$ and every path $w$, the vertex of the wide
-$k$-generalized Cohn tree $\mathrm{WGCT}(k, \ell)$ at $w$ is a $k$-generalized Cohn triple
-associated with the vertex of the wide $k$-generalized Markov tree $\mathrm{WMT}(k)$ at $w$.
-Moreover, every $k$-generalized Markov triple $(a, b, c)$ with $a \le b$ and $c \le b$ has an
-associated $k$-generalized Cohn triple.
-
-Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
-Are Prime Powers*, INTEGERS 26 (2026), Article A91, Corollary 3.9. -/
-public theorem_wanted wideGenCohnTree_isGenCohnTriple (k : ℕ) (ℓ : ℤ) :
-    (∀ w, IsGenCohnTriple k (wideGenCohnTree k ℓ w).1 (wideGenCohnTree k ℓ w).2.1
-      (wideGenCohnTree k ℓ w).2.2 (wideGenMarkovTree k w).1 (wideGenMarkovTree k w).2.1
-      (wideGenMarkovTree k w).2.2) ∧
-    ∀ a b c, IsGenMarkovTriple k a b c → a ≤ b → c ≤ b → ∃ P Q R, IsGenCohnTriple k P Q R a b c
 
 /-- **Generalized Cohn triples with largest middle entry lie in wide generalized Cohn trees.**
 Let $k$ be a natural number and let $(P, Q, R)$ be a $k$-generalized Cohn triple associated with
