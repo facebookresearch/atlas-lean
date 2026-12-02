@@ -20,3 +20,5 @@
 - [Power posterior for Poisson NMF](power-posterior-for-poisson-nmf.md)
 
 - [Mutational signature extraction by Frobenius-norm NMF](mutational-signature-extraction-by-frobenius-nmf/README.md)
+## Subtopics
+- [Generalized singular value decompositions of matched datasets](generalized-singular-value-decompositions-of-matched-datasets/README.md)

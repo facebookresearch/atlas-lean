@@ -11,6 +11,7 @@ module
 import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.Words.DumontThomasAcceptedWords
 public import MathlibExt.Combinatorics.Words.DumontThomasNumeration
+public import MathlibExt.Combinatorics.Words.DumontThomasRepresentationOrder
 public import MathlibExt.Combinatorics.Words.DumontThomasProperPrefix
 public import MathlibExt.Combinatorics.Words.DumontThomasRepresentationRange
 public import MathlibExt.Combinatorics.Words.DumontThomasRightNumeration
@@ -19,55 +20,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- **Proper prefixes of iterated images have unique admissible expansions.** Let $\eta$ be a
-substitution on an alphabet $A$, let $x \in A$, let $p \ge 1$, and let $m$ be a proper prefix
-of $\eta^p(x)$. Then there is an $x$-admissible sequence $(m_i, a_i)_{0 \le i \le p-1}$ with
-$|m| = \sum_{j=0}^{p-1} |\eta^j(m_j)|$; every $x$-admissible sequence
-$(m'_i, a'_i)_{0 \le i \le p-1}$ with $|m| = \sum_{j=0}^{p-1} |\eta^j(m'_j)|$ agrees with it
-at every index $i < p$; and $m = \eta^{p-1}(m_{p-1}) \cdots \eta^1(m_1) \eta^0(m_0)$.
-
-Source: Sébastien Labbé and Jana Lepšová, *Dumont-Thomas Complement Numeration Systems for
-ℤ*, INTEGERS 24 (2024), Article A112, Lemma 3.9. -/
-public theorem_wanted existsUnique_letterAdmissibleSequence_of_properPrefix {A : Type*}
-    (η : A → List A) (hη : IsSubstitution η) (p : ℕ) (hp : 1 ≤ p) (m : List A) (x : A)
-    (hm : m <+: morphIterate η p [x]) (hlt : m.length < (morphIterate η p [x]).length) :
-    ∃ s, (IsLetterAdmissibleSequence η x s (p - 1) ∧
-        m.length = ∑ j ∈ Finset.range p, (morphIterate η j (s j).1).length) ∧
-      (∀ s', IsLetterAdmissibleSequence η x s' (p - 1) →
-        m.length = ∑ j ∈ Finset.range p, (morphIterate η j (s' j).1).length →
-        ∀ i < p, s' i = s i) ∧
-      m = ((List.range p).reverse.map fun j => morphIterate η j (s j).1).flatten
-
-/-- **Dumont–Thomas numeration for right-infinite periodic points.** Let $\eta$ be a
-substitution on an alphabet $A$, let $a \in A$ be a growing letter, i.e.
-$|\eta^k(a)| \to \infty$, and let $u_0 u_1 u_2 \cdots$ be a right-infinite word over $A$ with
-$u_0 = a$. Let $p \ge 1$ be such that for every $n$ the word $\eta^p(u_0 \cdots u_{n-1})$ is a
-prefix of $u_0 u_1 u_2 \cdots$. Then for every $n \ge 1$ there are a natural number $k$ and an
-$a$-admissible sequence $(m_i, a_i)_{0 \le i \le k-1}$ of pairs of a finite word and a letter
-such that $p$ divides $k$, the word $m_{k-1} \cdots m_{k-p}$ is nonempty, and
-$u_0 \cdots u_{n-1} = \eta^{k-1}(m_{k-1}) \cdots \eta^0(m_0)$. Moreover, if $k'$ and an
-$a$-admissible sequence $(m'_i, a'_i)_{0 \le i \le k'-1}$ have the same properties, then
-$k' = k$ and $(m'_i, a'_i) = (m_i, a_i)$ for every $i < k$.
-
-Source: Sébastien Labbé and Jana Lepšová, *Dumont-Thomas Complement Numeration Systems for
-ℤ*, INTEGERS 24 (2024), Article A112, Theorem 4.1. -/
-public theorem_wanted dumontThomas_numeration_rightPeriodic {A : Type*} (η : A → List A)
-    (hη : IsSubstitution η) (a : A)
-    (hgrow : Filter.Tendsto (fun k => (morphIterate η k [a]).length) Filter.atTop
-      Filter.atTop)
-    (u : ℕ → A) (hu₀ : u 0 = a) (p : ℕ) (hp : 1 ≤ p)
-    (hper : ∀ n i (hi : i < (morphIterate η p ((List.range n).map u)).length),
-      (morphIterate η p ((List.range n).map u))[i] = u i)
-    (n : ℕ) (hn : 1 ≤ n) :
-    ∃ k s, (p ∣ k ∧ IsLetterAdmissibleSequence η a s (k - 1) ∧
-        ((List.range p).map fun t => (s (k - 1 - t)).1).flatten ≠ [] ∧
-        (List.range n).map u =
-          ((List.range k).reverse.map fun j => morphIterate η j (s j).1).flatten) ∧
-      ∀ k' s', (p ∣ k' ∧ IsLetterAdmissibleSequence η a s' (k' - 1) ∧
-        ((List.range p).map fun t => (s' (k' - 1 - t)).1).flatten ≠ [] ∧
-        (List.range n).map u =
-          ((List.range k').reverse.map fun j => morphIterate η j (s' j).1).flatten) →
-        k' = k ∧ ∀ i < k, s' i = s i
 
 /-- **Dumont–Thomas numeration for left-infinite periodic points.** Let $\eta$ be a
 substitution on an alphabet $A$, let $b \in A$ be a growing letter, i.e.
@@ -160,20 +112,6 @@ public theorem_wanted seedAutomaton_dumontThomasRep {A : Type*} (η : A → List
     (p : ℕ) (hu : IsPeriodicPointWithGrowingSeed η u p) (n : ℤ) :
     (∃ w, IsDumontThomasRep η u p n w) ∧
       ∀ w, IsDumontThomasRep η u p n w → seedAutomaton η (u (-1)) (u 0) w = some (u n)
-
-/-- **The Dumont–Thomas representation is increasing.** Let $\eta$ be a substitution and let $u$
-be a two-sided periodic point of $\eta$ with least period $p$ whose seed letters $u_{-1}$ and
-$u_0$ are growing, that is, $|\eta^j(u_{-1})|$ and $|\eta^j(u_0)|$ tend to infinity with $j$.
-Let $n < n'$ be integers, and let $w$ and $w'$ be the Dumont–Thomas complement representations
-$\operatorname{rep}_u(n)$ and $\operatorname{rep}_u(n')$ of $n$ and $n'$ for $\eta$, $u$ and $p$.
-Then $w \prec w'$ in the complement radix order $\prec$.
-
-Source: Sébastien Labbé and Jana Lepšová, *Dumont-Thomas Complement Numeration Systems for
-ℤ*, INTEGERS 24 (2024), Article A112, Proposition 8.2. -/
-public theorem_wanted dumontThomasRep_strictMono {A : Type*} (η : A → List A) (u : ℤ → A)
-    (p : ℕ) (hu : IsPeriodicPointWithGrowingSeed η u p) (n n' : ℤ) (w w' : List ℕ)
-    (hw : IsDumontThomasRep η u p n w) (hw' : IsDumontThomasRep η u p n' w') (h : n < n') :
-    ComplementRadixLT w w'
 
 /-- **Characterization of Dumont–Thomas complement representations.** Let $\eta$ be a
 substitution on an alphabet $A$ and let $u : \mathbb{Z} \to A$ be a two-sided periodic point of

@@ -82,3 +82,4 @@
 - [Well-formed instances of CODE GENERATION ON A ONE-REGISTER MACHINE (shared vertices have arcs only to leaves) is](well-formed-11.md)
 - [CODE GENERATION ON A ONE-REGISTER MACHINE (shared vertices have arcs only to leaves) is as a decision problem](one-register-code-generation-shared-leaf-3.md)
 - [CODE GENERATION ON A ONE-REGISTER MACHINE (shared vertices have arcs only to leaves) is NP-complete](one-register-code-generation-shared-leaf-4.md)
+- [MULTI-ITEM CAPACITATED LOT SIZING WITH SETUP TIMES: FEASIBILITY](multi-item-capacitated-lot-sizing-with-setup-tim/README.md)

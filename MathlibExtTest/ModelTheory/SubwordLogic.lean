@@ -16,10 +16,12 @@ open NamedFormula
 namespace SubwordLogicTest
 
 private def basicBelow (x y : List Bool) : (basicLanguage Bool).Sentence :=
-  Language.Relations.formula₂ (L := basicLanguage Bool) SubwordRelation.below
-    (Language.Constants.term x) (Language.Constants.term y)
+  Language.Relations.formula₂
+    ((Language.order.lhomWithConstants (List Bool)).onRelation Language.orderRel.le)
+    (Language.con Language.order x).term (Language.con Language.order y).term
 
--- The middle letter can be deleted, but letters cannot be reordered.
+-- The middle letter can be deleted, but letters cannot be reordered. The second example also
+-- separates the subword ordering from the lexicographic order on lists.
 example : basicBelow [false, false] [false, true, false] ∈ basicTruth Bool := by
   change List.Sublist [false, false] [false, true, false]
   decide
@@ -65,8 +67,7 @@ example : ¬ shadowed.InFragment .pi 1 := fun h ↦ (by decide : ¬ (2 : Nat) �
 -- The second name stays free when the first name is bound twice.
 example : shadowed.toFormula.freeVarFinset = {1} := by decide
 
-local instance : pureLanguage.Structure (List Bool) :=
-  wordStructure (Empty.elim : Empty → List Bool)
+local instance : pureLanguage.Structure (List Bool) := wordStructure Bool
 
 -- The innermost existential can always choose the given value of the free name.
 example : shadowed.toFormula.Realize (fun _ ↦ ([] : List Bool)) := by
@@ -77,7 +78,7 @@ example : shadowed.toFormula.Realize (fun _ ↦ ([] : List Bool)) := by
 -- In the language without constants the empty word is still definable as a minimum.
 private def minimumExists : pureLanguage.Sentence :=
   let r : pureLanguage.BoundedFormula Empty 2 :=
-    Language.BoundedFormula.rel SubwordRelation.below ![.var (.inr 0), .var (.inr 1)]
+    Language.BoundedFormula.rel Language.orderRel.le ![.var (.inr 0), .var (.inr 1)]
   r.all.ex
 
 example : minimumExists ∈ pureTruth Bool := by
@@ -85,7 +86,7 @@ example : minimumExists ∈ pureTruth Bool := by
   unfold minimumExists Language.Sentence.Realize Language.Formula.Realize
   exact Language.BoundedFormula.realize_ex.mpr ⟨[], fun _ ↦ List.nil_sublist _⟩
 
-private def below (a b : Nat) : Formula := .rel SubwordRelation.below ![.var a, .var b]
+private def below (a b : Nat) : Formula := .rel Language.orderRel.le ![.var a, .var b]
 
 -- Negation changes the initial polarity.
 example : ¬ (NamedFormula.neg someAtom).InFragment .sigma 1 := by
@@ -148,7 +149,7 @@ example : ¬ (below 0 1).toFormula.Realize
   decide
 
 private def allBelow : pureLanguage.Sentence :=
-  (Language.BoundedFormula.rel SubwordRelation.below ![.var (.inr 0), .var (.inr 1)] :
+  (Language.BoundedFormula.rel Language.orderRel.le ![.var (.inr 0), .var (.inr 1)] :
     pureLanguage.BoundedFormula Empty 2).all.all
 
 example : allBelow ∉ pureTruth Bool := by
@@ -160,9 +161,9 @@ example : allBelow ∉ pureTruth Bool := by
 -- A two-letter alphabet has incomparable singleton words, unlike a one-letter alphabet.
 private def incomparableExists : pureLanguage.Sentence :=
   let r : pureLanguage.BoundedFormula Empty 2 :=
-    Language.BoundedFormula.rel SubwordRelation.below ![.var (.inr 0), .var (.inr 1)]
+    Language.BoundedFormula.rel Language.orderRel.le ![.var (.inr 0), .var (.inr 1)]
   let s : pureLanguage.BoundedFormula Empty 2 :=
-    Language.BoundedFormula.rel SubwordRelation.below ![.var (.inr 1), .var (.inr 0)]
+    Language.BoundedFormula.rel Language.orderRel.le ![.var (.inr 1), .var (.inr 0)]
   (r.not ⊓ s.not).ex.ex
 
 example : incomparableExists ∈ pureTruth Bool := by
@@ -173,5 +174,28 @@ example : incomparableExists ∈ pureTruth Bool := by
   rw [Language.BoundedFormula.realize_inf]
   exact ⟨by change ¬ List.Sublist [true] [false]; decide,
     by change ¬ List.Sublist [false] [true]; decide⟩
+
+-- Sentences of Mathlib's order language are sentences of the pure language: its theory of partial
+-- orders holds in the word structure.
+example : Language.order.partialOrderTheory ⊆ pureTruth Bool := by
+  intro φ hφ
+  simp only [Language.partialOrderTheory, Language.preorderTheory, Set.mem_insert_iff,
+    Set.mem_singleton_iff] at hφ
+  change List Bool ⊨ φ
+  rcases hφ with rfl | rfl | rfl
+  · exact Language.Relations.realize_antisymmetric.mpr ⟨fun _ _ ↦ List.Sublist.antisymm⟩
+  · exact Language.Relations.realize_reflexive.mpr ⟨List.Sublist.refl⟩
+  · exact Language.Relations.realize_transitive.mpr ⟨fun _ _ _ ↦ List.Sublist.trans⟩
+
+-- Mathlib's inclusion of the order language into the basic language keeps truth values.
+example (φ : pureLanguage.Sentence) :
+    (Language.order.lhomWithConstants (List Bool)).onSentence φ ∈ basicTruth Bool ↔
+      φ ∈ pureTruth Bool := by
+  let : (basicLanguage Bool).Structure (List Bool) :=
+    @Language.sumStructure Language.order (Language.constantsOn (List Bool)) (List Bool)
+      (wordStructure Bool) (Language.constantsOn.structure id)
+  have : (Language.order.lhomWithConstants (List Bool)).IsExpansionOn (List Bool) :=
+    ⟨fun _ _ ↦ rfl, fun _ _ ↦ rfl⟩
+  exact Language.LHom.realize_onSentence (List Bool) _ φ
 
 end SubwordLogicTest
