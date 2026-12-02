@@ -330,7 +330,7 @@ lemma forget₂LinearHomComplexIso_naturality (φ : F₁ ⟶ F₂) (ψ : G₁ �
     (forget₂LinearHomComplexIso R F₂ G₁).hom.f n ≫
       (CochainComplex.HomComplex.map φ ψ).f n
   rw [forget₂LinearHomComplexIso_hom_f, forget₂LinearHomComplexIso_hom_f,
-    linearHomComplexMap_f, Category.comp_id, Category.id_comp]
+    linearHomComplexMap_f]
   apply AddCommGrpCat.hom_ext
   apply AddMonoidHom.ext
   intro z
@@ -388,7 +388,10 @@ theorem linearHomComplexPostHomotopyCochain_v (P : CochainComplex C ℤ)
     {L L' : CochainComplex C ℤ} {g₀ g₁ : L ⟶ L'} (h : Homotopy g₀ g₁)
     (n m : ℤ) (hnm : n + (-1) = m) (z : Cochain P L n) :
     (linearHomComplexPostHomotopyCochain R P h).v n m hnm z =
-      z.comp (Cochain.ofHomotopy h) hnm := rfl
+      z.comp (Cochain.ofHomotopy h) hnm := by
+  apply Cochain.ext
+  intro p q hpq
+  simp only [linearHomComplexPostHomotopyCochain, Cochain.mk_v]
 
 /-- Let R be a ring in universe w and C a preadditive R-linear category with independent object
 universe u and morphism universe v. For h:g₀≃g₁ between integer cochain maps L→L′ and fixed P,
@@ -453,7 +456,10 @@ theorem linearHomComplexPreHomotopyCochain_v {P P' : CochainComplex C ℤ}
     {f₀ f₁ : P' ⟶ P} (h : Homotopy f₀ f₁) (L : CochainComplex C ℤ)
     (n m : ℤ) (hnm : n + (-1) = m) (z : Cochain P L n) :
     (linearHomComplexPreHomotopyCochain R h L).v n m hnm z =
-      n.negOnePow • (Cochain.ofHomotopy h).comp z (by omega) := rfl
+      n.negOnePow • (Cochain.ofHomotopy h).comp z (by omega) := by
+  apply Cochain.ext
+  intro p q hpq
+  simp only [linearHomComplexPreHomotopyCochain, Cochain.mk_v]
 
 /-- Let R be a ring in universe w and C a preadditive R-linear category with independent object
 universe u and morphism universe v. For h:f₀≃f₁ between maps P′→P and fixed integer cochain
