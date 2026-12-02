@@ -9,3 +9,4 @@ Epidemics on networks whose links change: adaptive rewiring in response to infec
 - [Mean-field limits of epidemics on dynamic networks](mean-field-limits-of-epidemics-on-dynamic-networks/README.md)
 - [Adaptive link weights in network SIS games](adaptive-link-weights-in-network-sis-games/README.md)
 - [Awareness-dependent SIS dynamics on networks](awareness-dependent-sis-on-networks/README.md)
+- [SIS epidemics on tie-decay networks](sis-epidemics-on-tie-decay-networks/README.md)

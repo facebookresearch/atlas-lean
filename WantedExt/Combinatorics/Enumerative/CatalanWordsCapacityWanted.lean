@@ -19,6 +19,7 @@ public import MathlibExt.Combinatorics.Enumerative.CatalanWordsCapacity
 public import MathlibExt.Combinatorics.Enumerative.SmoothPlateauAreaDist
 public import MathlibExt.NumberTheory.TrinomialCoefficient
 public import MathlibExt.Combinatorics.Enumerative.RestrictedSmoothWordCount
+public import MathlibExt.Combinatorics.Enumerative.RestrictedSmoothCapacityZero
 public import MathlibExt.Combinatorics.Enumerative.CatalanGrowthAreaGenFun
 
 namespace MetaMathlibExt
@@ -37,17 +38,6 @@ public theorem wordCapacity_figure_one :
     wordCapacity ![1, 2, 2, 3, 4, 1, 1, 2, 3, 2, 1, 2, 3, 2, 3] = 10 := by
   decide
 
-
-/-- **Capacity distribution of restricted smooth words with a given last letter.** For natural
-numbers $n$ and $i$, $r^*(n, i; q)$ is the polynomial $\sum_w q^{\mathrm{cap}(w)}$ in
-$\mathbb{Z}[q]$, where $w$ ranges over the restricted smooth words of length $n$ (smooth words
-with no two adjacent letters equal to $1$) whose last letter is $i$, and $\mathrm{cap}(w)$ is the
-capacity of $w$.
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Section 4, definition of `r*(n, i; q)`. -/
-public noncomputable def restrictedSmoothCapacityDist (n i : ℕ) : ℤ[X] :=
-  capacityDist (wordsEndingIn (restrictedSmoothWords n) i)
 
 /-- **Capacity distribution of restricted smooth words ending in their largest letter.** For
 natural numbers $n$ and $i$, $s^*(n, i; q)$ is the polynomial $\sum_w q^{\mathrm{cap}(w)}$ in
@@ -366,7 +356,6 @@ public theorem_wanted smoothMaxEndCapacityDist_recurrence (n i : ℕ) (hi : 1 < 
           T ((m * i : ℕ) : ℤ) * toLaurent (smoothMaxEndCapacityDist (n - m - 1) i) *
             invert (toLaurent (smoothPlateauAreaDist m (i - 1)))
 
-
 /-- **Generating function of smooth words ending in their largest letter.** For $i \ge 1$, let
 $s(n, i; q)$ be the capacity distribution of the smooth words of length $n$ that end in $i$ and
 have largest letter $i$, and let $t(m, j; q)$ be the area distribution (the area of a word is the
@@ -469,19 +458,6 @@ public theorem_wanted restrictedSmoothWords_capacity_leadingCoeff (m p : ℕ) (h
       if m = 0 then ([0, 1, 1, 3, 1, 5, 2, 1].getD p 0 : ℤ)
       else if p = 0 ∨ p = 3 then (m : ℤ) + 1 else if p = 5 then (m : ℤ) + 3
       else if p = 6 then (m : ℤ) + 2 else 1
-
-/-- **Zero-capacity restricted smooth words with a given last letter.** For natural numbers $n$
-and $i$ with $3 \le i \le n$, let $r^*(n, i; q)$ be the capacity distribution of the restricted
-smooth words of length $n$ ending in $i$. Its value at $q = 0$, which is the number of such words
-of capacity $0$, is
-$$r^*(n, i; 0) = \sum_{j=i-3}^{n-3} \binom{n-3}{j}.$$
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Theorem 10 (`integers-2025-A5-thm-10`). -/
-public theorem_wanted restrictedSmoothCapacityDist_eval_zero (n i : ℕ) (hi : 3 ≤ i)
-    (hin : i ≤ n) :
-    (restrictedSmoothCapacityDist n i).eval 0 =
-      ∑ j ∈ Finset.Icc (i - 3) (n - 3), ((n - 3).choose j : ℤ)
 
 /-- **Zero-capacity restricted smooth words.** For $n \ge 1$ and a letter $i$, let $r^{\ast}(n, i)$
 be the number of restricted smooth words of length $n$ ending in $i$ that have capacity $0$, and

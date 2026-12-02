@@ -12,3 +12,5 @@ Epidemics carried by movement between places: metapopulation models with travel 
 - [Epidemic spread through a transportation hub](epidemic-spread-through-a-transportation-hub/README.md)
 - [Residence-tracked metapopulation models](residence-tracked-metapopulation-models/README.md)
 - [Urban–satellite metapopulation SIR model](urban-satellite-metapopulation-sir-model/README.md)
+- [SEAIR epidemics on weighted mobility networks](seair-epidemics-on-weighted-mobility-networks/README.md)
+- [Stochastic SIS patch model with migration](stochastic-sis-patch-model-with-migration/README.md)

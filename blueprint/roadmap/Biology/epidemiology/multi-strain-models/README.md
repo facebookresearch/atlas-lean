@@ -21,3 +21,5 @@ Transmission models with several competing pathogen strains or variants: co-colo
 - [Vaccination and two-strain competitive advantage](vaccination-and-two-strain-competitive-advantage/README.md)
 - [Fixation of pathogen strains in stochastic epidemics](fixation-of-pathogen-strains-in-stochastic-epidemics/README.md)
 - [Co-infection compartmental models](co-infection-compartmental-models/README.md)
+- [Strain competition in growing SIR populations](strain-competition-in-growing-sir-populations/README.md)
+- [Vector-borne transmission with strain mutation in the vector](vector-borne-transmission-with-strain-mutation-in-the-vector/README.md)
