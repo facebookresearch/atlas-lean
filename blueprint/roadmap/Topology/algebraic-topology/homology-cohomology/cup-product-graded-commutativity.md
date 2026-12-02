@@ -21,6 +21,10 @@ The prism chain homotopy from the identity to $\rho$ uses, on a simplex $\sigma$
 - [The cup product in singular cohomology](cup-product.md)
 - [Relative singular cohomology](relative-cohomology.md)
 
+## Expansion
+
+Formalize the signed vertex-reversal chain map and a chain homotopy from the identity to it that sends every chain in $Y$ to a chain in $Y$. Dualize the homotopy on the kernel of restriction to $Y$. Then use the parity of reversal in degrees $p$, $q$ and $p+q$ to prove the signed interchange in relative cohomology, first between the absolute–relative and relative–absolute products and then for the product of two relative classes of the same pair.
+
 ## Sources
 
 - Frédéric Paulin, [*Topologie algébrique élémentaire*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_topoalg.pdf#page=170), ENS 2009–10, «Version très préliminaire», §7.3, pp.170–172: the face formula, Proposition 7.5 and descent, three relative products, Proposition 7.6. The proof of 7.6 is referred out, not given there.
