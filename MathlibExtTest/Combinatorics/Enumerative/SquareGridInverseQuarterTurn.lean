@@ -11,7 +11,7 @@ module
 import MathlibExt.Combinatorics.Enumerative.SquareGridInverseQuarterTurn
 import Mathlib.Tactic.FinCases
 
-open MetaMathlibExt MathlibExt.Combinatorics.Enumerative.SquareGridInverseQuarterTurn
+open MetaMathlibExt
 
 private abbrev swapTiles : Equiv.Perm (Fin 2) := Equiv.swap 0 1
 
