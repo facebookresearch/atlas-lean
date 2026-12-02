@@ -117,9 +117,15 @@ instance fromGraded_monoidal : (fromGraded V c).Monoidal := by
 /-- Reconstruct a graded object as a complex with zero differentials, using its
 original degree objects. The resulting functor to HomologicalComplex V c is strong
 monoidal for any additive index I and shape c with native tensor signs. -/
-instance ofGradedFunctor_monoidal : (ofGradedFunctor V c).Monoidal := by
+instance zeroDifferentialFunctor_monoidal :
+    (zeroDifferentialFunctor (C := V) c).Monoidal := by
   change ((fromGraded V c) ⋙ (objects V c).ι).Monoidal
   infer_instance
+
+/-- The retained raw-reconstruction name uses the monoidal structure on the
+canonical zero-differential functor. -/
+abbrev ofGradedFunctor_monoidal : (ofGradedFunctor V c).Monoidal :=
+  zeroDifferentialFunctor_monoidal
 
 /-- The degree-forgetting functor has the identity tensor comparison on every degree,
 because both its factors use the native identity comparison on tensor degree objects. -/
@@ -133,8 +139,8 @@ theorem degrees_delta_apply (K L : Complexes V c) (i : I) :
 tensor degree object. This is obtained from the monoidal degree equivalence, whose
 counit components on graded objects are identities. -/
 @[simp]
-theorem ofGradedFunctor_mu_f (X Y : GradedObject I V) (i : I) :
-    (Functor.LaxMonoidal.μ (ofGradedFunctor V c) X Y).f i = 𝟙 ((X ⊗ Y) i) := by
+theorem zeroDifferentialFunctor_mu_f (X Y : GradedObject I V) (i : I) :
+    (Functor.LaxMonoidal.μ (zeroDifferentialFunctor (C := V) c) X Y).f i = 𝟙 ((X ⊗ Y) i) := by
   let E := (gradedEquivalence V c).symm
   letI instDegreesMono : E.functor.Monoidal := degrees_monoidal
   letI instFromGradedMono : E.inverse.Monoidal := E.inverseMonoidal
@@ -163,26 +169,32 @@ theorem ofGradedFunctor_mu_f (X Y : GradedObject I V) (i : I) :
   rw [Category.id_comp]
   exact hi
 
+/-- Compatibility name for the canonical raw tensor-comparison formula. -/
+abbrev ofGradedFunctor_mu_f := @zeroDifferentialFunctor_mu_f
+
 /-- The inverse tensor comparison of raw reconstruction is also the identity on
 each degree. It follows from the native inverse law and the preceding component law. -/
 @[simp]
-theorem ofGradedFunctor_delta_f (X Y : GradedObject I V) (i : I) :
-    (Functor.OplaxMonoidal.δ (ofGradedFunctor V c) X Y).f i = 𝟙 ((X ⊗ Y) i) := by
-  let F := ofGradedFunctor V c
+theorem zeroDifferentialFunctor_delta_f (X Y : GradedObject I V) (i : I) :
+    (Functor.OplaxMonoidal.δ (zeroDifferentialFunctor (C := V) c) X Y).f i = 𝟙 ((X ⊗ Y) i) := by
+  let F := zeroDifferentialFunctor (C := V) c
   have h := congrArg
     (fun f : F.obj X ⊗ F.obj Y ⟶ F.obj X ⊗ F.obj Y => f.f i)
     (Functor.Monoidal.μ_δ F X Y)
   dsimp only [F] at h
-  change (Functor.LaxMonoidal.μ (ofGradedFunctor V c) X Y).f i ≫
-    (Functor.OplaxMonoidal.δ (ofGradedFunctor V c) X Y).f i = 𝟙 ((X ⊗ Y) i) at h
-  rw [ofGradedFunctor_mu_f] at h
+  change (Functor.LaxMonoidal.μ (zeroDifferentialFunctor (C := V) c) X Y).f i ≫
+    (Functor.OplaxMonoidal.δ (zeroDifferentialFunctor (C := V) c) X Y).f i = 𝟙 ((X ⊗ Y) i) at h
+  rw [zeroDifferentialFunctor_mu_f] at h
   exact (Category.id_comp _).symm.trans h
+
+/-- Compatibility name for the canonical raw inverse tensor-comparison formula. -/
+abbrev ofGradedFunctor_delta_f := @zeroDifferentialFunctor_delta_f
 
 /-- Transport a monoid in I-graded objects to a monoid in zero-differential complexes
 of shape c. This is the native mapMon of the raw strong monoidal reconstruction; it
 imposes no homology or commutativity condition on the monoid. -/
 def monoidFunctor : Mon (GradedObject I V) ⥤ Mon (HomologicalComplex V c) :=
-  (ofGradedFunctor V c).mapMon
+  (zeroDifferentialFunctor (C := V) c).mapMon
 
 /-- The reconstructed monoid has exactly the original degree object at every i : I. -/
 @[simp]

@@ -7,10 +7,12 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
+public import MathlibExt.Algebra.Homology.HomologicalComplex.CyclesComplex
+public import MathlibExt.Algebra.Homology.ZeroDifferentialHomology
 public import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
 
-/-!+# Homology and degree objects of zero-differential complexes
+/-!
+# Homology and degree objects of zero-differential complexes
 
 For an arbitrary complex shape, complexes whose differentials are all zero form a
 full subcategory equivalent to graded objects. In a category with chosen homology,
@@ -49,30 +51,26 @@ def objects (V : Type u) [Category.{v} V] [HasZeroMorphisms V] (c : ComplexShape
 abbrev Complexes (V : Type u) [Category.{v} V] [HasZeroMorphisms V] (c : ComplexShape I) :=
   (objects V c).FullSubcategory
 
-/-- Place a graded object in the selected complex shape, with every differential zero. -/
-def ofGraded (X : GradedObject I V) : HomologicalComplex V c where
-  X := X
-  d _ _ := 0
+/-- Place a graded object in the selected shape using the existing zero-differential
+functor. This name retains the reconstruction object API without a second construction. -/
+abbrev ofGraded (X : GradedObject I V) : HomologicalComplex V c :=
+  (zeroDifferentialFunctor (C := V) c).obj X
 
-/-- The complex constructed from a graded object has zero differentials. -/
+/-- The canonical graded-object construction has zero differentials. -/
 theorem ofGraded_zero (X : GradedObject I V) : ZeroDifferential (ofGraded (c := c) X) :=
-  fun _ _ => rfl
+  zeroDifferentialFunctor_obj_d X
 
-/-- Graded morphisms define chain maps between the corresponding zero-differential
-complexes, since both sides of every chain-map equation vanish. -/
-def ofGradedFunctor (V : Type u) [Category.{v} V] [HasZeroMorphisms V]
-    (c : ComplexShape I) : GradedObject I V ⥤ HomologicalComplex V c where
-  obj := ofGraded
-  map f :=
-    { f := f
-      comm' := fun i j _ => by
-        change f i ≫ (0 : _ ⟶ _) = (0 : _ ⟶ _) ≫ f j
-        rw [CategoryTheory.Limits.comp_zero, CategoryTheory.Limits.zero_comp] }
+/-- The raw reconstruction is the existing componentwise zero-differential functor. -/
+abbrev ofGradedFunctor (V : Type u) [Category.{v} V] [HasZeroMorphisms V]
+    (c : ComplexShape I) : GradedObject I V ⥤ HomologicalComplex V c :=
+  zeroDifferentialFunctor (C := V) c
 
-/-- The graded-object construction lands in the full zero-differential subcategory. -/
+/-- Lift the existing zero-differential functor into the full subcategory using
+its canonical differential equation. -/
 def fromGraded (V : Type u) [Category.{v} V] [HasZeroMorphisms V]
     (c : ComplexShape I) : GradedObject I V ⥤ Complexes V c :=
-  (objects V c).lift (ofGradedFunctor V c) (fun X => ofGraded_zero (c := c) X)
+  (objects V c).lift (zeroDifferentialFunctor (C := V) c)
+    (fun X => zeroDifferentialFunctor_obj_d X)
 
 /-- Forget only the zero-differential condition and the differentials, retaining
 the original degree objects and degreewise morphisms. -/
@@ -129,42 +127,41 @@ include hK in
 theorem isIso_projection (i : I) [K.HasHomology i] : IsIso (K.homologyπ i) :=
   K.isIso_homologyπ (c.prev i) i rfl (hK (c.prev i) i)
 
-/-- Compare the chosen homology object with the original degree object by first
-inverting the native homology projection, then taking the native cycle inclusion. -/
-def homologyIso (i : I) [K.HasHomology i] : K.homology i ≅ K.X i :=
-  (K.isoHomologyπ (c.prev i) i rfl (hK (c.prev i) i)).symm ≪≫
-    K.iCyclesIso i (c.next i) rfl (hK i (c.next i))
+/-- Use the existing canonical homology-to-degree comparison of the zero-map
+short complex. This name is an alias, not a second choice of homology coordinates. -/
+abbrev homologyIso (i : I) [K.HasHomology i] : K.homology i ≅ K.X i :=
+  K.zeroDifferentialHomologyIso i hK
 
-/-- The homology comparison is characterized on the native cycle projection by
-the original cycle inclusion. -/
+/-- The existing homology comparison sends the native cycle projection to the
+original cycle inclusion. -/
 @[reassoc (attr := simp)]
 theorem projection_homologyIso (i : I) [K.HasHomology i] :
     K.homologyπ i ≫ (homologyIso hK i).hom = K.iCycles i := by
-  change K.homologyπ i ≫
-    ((K.isoHomologyπ (c.prev i) i rfl (hK (c.prev i) i)).inv ≫
-      (K.iCyclesIso i (c.next i) rfl (hK i (c.next i))).hom) = _
-  have h := (K.isoHomologyπ (c.prev i) i rfl (hK (c.prev i) i)).hom_inv_id
-  change K.homologyπ i ≫
-    (K.isoHomologyπ (c.prev i) i rfl (hK (c.prev i) i)).inv = 𝟙 _ at h
-  rw [← Category.assoc, h, Category.id_comp]
-  rfl
+  let H := zeroDifferentialHomologyData K i hK
+  have hπ := H.homologyπ_comp_homologyIso_hom
+  have hi := H.cyclesIso_hom_comp_i
+  change K.homologyπ i ≫ (homologyIso hK i).hom =
+    H.cyclesIso.hom ≫ 𝟙 (K.X i) at hπ
+  change H.cyclesIso.hom ≫ 𝟙 (K.X i) = K.iCycles i at hi
+  exact hπ.trans hi
 
-/-- The inverse comparison is the actual degree-to-cycles map followed by the
-homology projection; its representatives are selected from the zero differential. -/
+/-- The inverse of the existing comparison is the native degree-to-cycles map
+followed by the homology projection, characterized by the cycle inclusion. -/
 theorem homologyIso_inv (i : I) [K.HasHomology i] :
     (homologyIso hK i).inv =
-      (K.iCyclesIso i (c.next i) rfl (hK i (c.next i))).inv ≫ K.homologyπ i := rfl
+      (K.iCyclesIso i (c.next i) rfl (hK i (c.next i))).inv ≫ K.homologyπ i := by
+  letI : IsIso (K.iCycles i) := isIso_cycles hK i
+  apply (cancel_epi (K.iCycles i)).mp
+  rw [← Category.assoc, K.iCyclesIso_hom_inv_id, Category.id_comp]
+  rw [← projection_homologyIso hK i, Category.assoc, Iso.hom_inv_id, Category.comp_id]
 
-/-- Chain maps between zero-differential complexes commute with the canonical
-homology-to-degree comparisons in every selected degree. -/
+/-- Chain maps commute with the existing homology-to-degree comparison. -/
 @[reassoc]
 theorem homologyIso_naturality (hL : ZeroDifferential L) (f : K ⟶ L) (i : I)
     [K.HasHomology i] [L.HasHomology i] :
     K.homologyMap f i ≫ (homologyIso hL i).hom =
-      (homologyIso hK i).hom ≫ f.f i := by
-  apply (cancel_epi (K.homologyπ i)).mp
-  rw [← Category.assoc, K.homologyπ_naturality, Category.assoc,
-    projection_homologyIso, ← Category.assoc, projection_homologyIso, K.cyclesMap_i]
+      (homologyIso hK i).hom ≫ f.f i :=
+  zeroDifferentialHomologyIso_naturality f i hK hL
 
 variable [CategoryWithHomology V]
 
@@ -178,10 +175,11 @@ the functor retaining their actual degree objects. -/
 def homologyNatIso (V : Type u) [Category.{v} V] [HasZeroMorphisms V]
     [CategoryWithHomology V] (c : ComplexShape I) : homologyFunctor V c ≅ degrees V c :=
   NatIso.ofComponents
-    (fun K => GradedObject.isoMk _ _ (fun i => homologyIso K.property i)) (by
+    (fun K => GradedObject.isoMk _ _
+      (fun i => K.obj.zeroDifferentialHomologyIso i K.property)) (by
       intro K L f
       funext i
-      exact homologyIso_naturality K.property L.property f.hom i)
+      exact zeroDifferentialHomologyIso_naturality f.hom i K.property L.property)
 
 /-- The restricted graded homology functor is an equivalence, derived from its
 natural comparison with the degree functor and the zero-differential reconstruction. -/
