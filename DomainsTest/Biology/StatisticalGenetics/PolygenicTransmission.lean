@@ -9,11 +9,12 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.StatisticalGenetics.PolygenicTransmission
+import Mathlib.Probability.ProbabilityMassFunction.Integrals
 
 /-! # Tests for the Mendelian transmission of a polygenic score -/
 
 open MeasureTheory ProbabilityTheory
-open MathlibExt.Biology.PopulationGenetics.HardyWeinberg (transmit)
+open MathlibExt.Biology.PopulationGenetics.HardyWeinberg (transmit transmit_apply)
 open Domains.Biology.StatisticalGenetics.PolygenicTransmission
 
 namespace DomainsTest.Biology.StatisticalGenetics.PolygenicTransmission
@@ -110,5 +111,47 @@ example :
     norm_num [x, midParentScore, polygenicScore, alleleCount]
   · rw [← hc, h3 x x hne (hi x x hne)]
     norm_num [x, alleleCount]
+
+-- Without independence the mean still holds, and the variance formula need not: two heterozygous
+-- parents at one locus of weight `1` who always transmit the same allele, a fair coin
+-- (`T^m = T^f`). The child's count, `0` or `2`, has mean `1`, the mid-parent score, and variance
+-- `1`, not the `1/4 * (1 + 1) = 1/2` of independent transmissions.
+example :
+    ∫ ω, polygenicScore ![1] (fun _ => (ω, ω)) ∂(transmit (true, false)).toMeasure = 1 ∧
+      Var[fun ω => polygenicScore ![1] (fun _ => (ω, ω)) -
+        midParentScore ![1] ![(true, false)] ![(true, false)];
+        (transmit (true, false)).toMeasure] = 1 := by
+  set x : Fin 1 → Bool × Bool := ![(true, false)]
+  set P := (transmit (true, false)).toMeasure
+  have hU : {_ω : Bool | x = x ∧ x = x} = Set.univ := Set.eq_univ_of_forall fun _ => ⟨rfl, rfl⟩
+  have hlaw :
+      HasLaw (fun ω : Bool => ω) (transmit (x 0)).toMeasure (P[|{_ω | x = x ∧ x = x}]) := by
+    rw [hU, cond_univ]
+    exact HasLaw.id
+  obtain ⟨h1, -, -⟩ := offspring_polygenicScore_mendelian_expectation (P := P) ![1]
+    (gm := fun _ => x) (gf := fun _ => x) (Tm := fun ω _ => ω) (Tf := fun ω _ => ω)
+    measurable_const measurable_const (measurable_of_countable _) (measurable_of_countable _)
+    (fun x' y' h j => by
+      obtain rfl : x' = x := by by_contra hne; simp [Ne.symm hne] at h
+      obtain rfl : y' = x := by by_contra hne; simp [Ne.symm hne] at h
+      fin_cases j
+      exact hlaw)
+    (fun x' y' h j => by
+      obtain rfl : x' = x := by by_contra hne; simp [Ne.symm hne] at h
+      obtain rfl : y' = x := by by_contra hne; simp [Ne.symm hne] at h
+      fin_cases j
+      exact hlaw)
+  have hne : P {_ω : Bool | x = x ∧ x = x} ≠ 0 := by
+    rw [hU, measure_univ]
+    exact one_ne_zero
+  refine ⟨?_, ?_⟩
+  · have h := h1 x x hne
+    rw [hU, cond_univ] at h
+    rw [h]
+    norm_num [x, midParentScore, polygenicScore, alleleCount]
+  · rw [variance_eq_integral (measurable_of_countable _).aemeasurable, PMF.integral_eq_sum,
+      PMF.integral_eq_sum]
+    simp only [Fintype.sum_bool, transmit_apply, smul_eq_mul]
+    norm_num [x, midParentScore, polygenicScore, alleleCount]
 
 end DomainsTest.Biology.StatisticalGenetics.PolygenicTransmission
