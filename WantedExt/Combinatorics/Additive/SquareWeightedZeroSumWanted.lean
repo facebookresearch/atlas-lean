@@ -212,7 +212,6 @@ public theorem_wanted no_squareWeightedSubseq_fourTerm_pattern (p r : ℕ)
     ¬HasWeightedZeroSumSubseq (squareSet (p ^ r))
       ![u * w₁, u * w₂, (p : ZMod (p ^ r)) * w₁, (p : ZMod (p ^ r)) * w₂]
 
-
 /-- **Consecutive square-weighted constant of an odd square is at most nine.** For every odd
 natural number $n \ge 2$ that is a perfect square, the consecutive $S(n)$-weighted zero-sum
 constant satisfies $C_{S(n)} \le 9$, where $S(n)$ is the set of nonzero squares of
