@@ -13,11 +13,11 @@ import CSLibExt.Bioinformatics.Motifs.AhoCorasick
 /-!
 # Aho–Corasick automaton tests
 
-Letters are natural numbers. The checks cover the example of Lladser, Betterton and Knight that
-needs all states ending with a keyword (`W = {a, bac}`, `x = ba`), the example of Aho and
-Corasick (`he`, `she`, `his`, `hers` over `ushers`), overlapping occurrences counted at
-consecutive positions (`aa` in `aaaa`), the empty keyword, which the count excludes, the number of
-states, the longest-prefix-suffix rule after a mismatch, and the main theorem.
+Letters are natural numbers. The checks cover an example that needs all states ending with a
+keyword, not only the keywords (`W = {a, bac}`, `x = ba`), the example of Aho and Corasick (`he`,
+`she`, `his`, `hers` over `ushers`), overlapping occurrences counted at consecutive positions
+(`aa` in `aaaa`), the empty keyword, which the count excludes, the number of states, the
+longest-prefix-suffix rule after a mismatch, and the main theorem.
 -/
 
 @[expose] public section

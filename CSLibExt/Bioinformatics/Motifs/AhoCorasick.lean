@@ -18,12 +18,12 @@ import Mathlib.Data.Finset.Card
 # Aho–Corasick automata for motif counting
 
 For a list `W` of keywords over an alphabet `α`, the Aho–Corasick automaton of `W` is the
-deterministic finite automaton whose states are the empty word and the prefixes of the keywords
-(`State W`), with the empty word as start state, the keywords as accepting states, and the
-longest-prefix-suffix rule as transition: from a state `u` on a letter `a` it moves to the longest
-suffix of the word `u a` that is a state (`automaton W`, a Mathlib `DFA`). Lladser, Betterton and
-Knight use it to count the occurrences of several, possibly overlapping, motifs in a sequence,
-and to embed these counts in a Markov chain when the sequence is random.
+deterministic automaton whose states are the empty word and the prefixes of the keywords
+(`State W`, a finite type), with the empty word as start state, the keywords as accepting states,
+and the longest-prefix-suffix rule as transition: from a state `u` on a letter `a` it moves to the
+longest suffix of the word `u a` that is a state (`automaton W`, a Mathlib `DFA`). Lladser,
+Betterton and Knight use it to count the occurrences of several, possibly overlapping, motifs in
+a sequence, and to embed these counts in a Markov chain when the sequence is random.
 
 The transition is the specified state `stateSpec` of
 `CSLibExt.Algorithms.Lean.StringMatching.AhoCorasick`, so the state reached after reading a word
@@ -72,7 +72,7 @@ variable {α : Type u} [DecidableEq α]
 Source: M. E. Lladser, M. D. Betterton and R. Knight, arXiv:0704.3221 (2007), Section 4.5,
 definition of Aho–Corasick automata. -/
 abbrev State (W : List (List α)) : Type u :=
-  {u : List α // u = [] ∨ IsPatternPrefix W u}
+  {s : List α // s = [] ∨ IsPatternPrefix W s}
 
 -- The states are the entries of the finite list of the empty word and the prefixes of the
 -- keywords.
@@ -81,9 +81,10 @@ instance (W : List (List α)) : Fintype (State W) :=
     simp [IsPatternPrefix, List.mem_inits]
 
 /-- **Aho–Corasick automaton.** For a list `W` of keywords over an alphabet `α`, `automaton W` is
-the deterministic finite automaton with states `State W`, start state the empty word, accepting
-states the keywords, and transition from a state `u` on a letter `a` to `stateSpec W (u ++ [a])`,
-the longest suffix of the word `u a` that is empty or a prefix of some keyword.
+the deterministic automaton (a Mathlib `DFA`) with states `State W`, start state the empty word,
+accepting states the keywords, and transition from a state `u` on a letter `a` to
+`stateSpec W (u ++ [a])`, the longest suffix of the word `u a` that is empty or a prefix of some
+keyword.
 
 Source: M. E. Lladser, M. D. Betterton and R. Knight, arXiv:0704.3221 (2007), Section 4.5,
 definition of Aho–Corasick automata, after A. V. Aho and M. J. Corasick, Communications of the
@@ -115,7 +116,7 @@ theorem stateSpec_eq_iff (W : List (List α)) (y t : List α) :
 
 omit [DecidableEq α] in
 -- A prefix of a state is a state.
-theorem isState_of_prefix {W : List (List α)} {s t : List α}
+theorem eq_nil_or_isPatternPrefix_of_prefix {W : List (List α)} {s t : List α}
     (ht : t = [] ∨ IsPatternPrefix W t) (hst : s <+: t) : s = [] ∨ IsPatternPrefix W s := by
   rcases ht with rfl | ⟨p, hp, htp⟩
   · exact Or.inl (List.prefix_nil.mp hst)
@@ -140,7 +141,7 @@ theorem stateSpec_stateSpec_append_singleton (W : List (List α)) (y : List α) 
     rw [← List.append_assoc, List.append_singleton_inj] at hpre
     obtain ⟨hpre, rfl⟩ := hpre
     have hts : t <:+ stateSpec W y := by
-      rcases isState_of_prefix ht (List.prefix_append t [b]) with rfl | ht'
+      rcases eq_nil_or_isPatternPrefix_of_prefix ht (List.prefix_append t [b]) with rfl | ht'
       · exact List.nil_suffix
       · exact stateSpec_maximal W y t ⟨pre, hpre⟩ ht'
     obtain ⟨pre', hpre'⟩ := hts
@@ -188,20 +189,28 @@ theorem suffix_take_iff_suffix_eval {W : List (List α)} {w : List α} (hw : w �
 /-! ### Occurrences and end positions -/
 
 omit [DecidableEq α] in
--- For a nonempty `w` and `i ≤ |x|`, the first `i` letters of `x` end with `w` iff `w` occurs in
--- `x` at the offset `i - |w|`.
-theorem suffix_take_iff_matchAt {w x : List α} (hne : w ≠ []) {i : ℕ} (hix : i ≤ x.length) :
-    w <:+ x.take i ↔ w.length ≤ i ∧ MatchAt w x (i - w.length) := by
-  classical
-  rcases Nat.eq_zero_or_pos i with rfl | hi
-  · have hlen := List.length_pos_iff.mpr hne
-    simp only [List.take_zero, List.suffix_nil, hne, false_iff, not_and]
-    omega
-  · obtain ⟨j, rfl⟩ : ∃ j, i = j + 1 := ⟨i - 1, by omega⟩
-    have hj : j < x.length := by omega
-    rw [← reportsSpec_iff_matchAt (List.mem_singleton_self w) hne hj,
-      reportsSpec_iff_occurs (List.mem_singleton_self w) hne hj]
-    exact ⟨fun ⟨pre, hpre⟩ => ⟨pre, hpre.symm⟩, fun ⟨pre, hpre⟩ => ⟨pre, hpre.symm⟩⟩
+-- `w` occurs in `x` at the offset `k` iff it fits and the first `k + |w|` letters of `x` end with
+-- `w`.
+theorem matchAt_iff_suffix_take {w x : List α} {k : ℕ} :
+    MatchAt w x k ↔ k + w.length ≤ x.length ∧ w <:+ x.take (k + w.length) := by
+  rw [matchAt_iff]
+  constructor
+  · rintro ⟨hk, t, ht⟩
+    have hlen : k + w.length ≤ x.length := by
+      have := congrArg List.length ht
+      rw [List.length_append, List.length_drop] at this
+      omega
+    refine ⟨hlen, x.take k, ?_⟩
+    rw [List.take_add, ← ht, List.take_left]
+  · rintro ⟨hlen, pre, hpre⟩
+    have hpk : pre.length = k := by
+      have := congrArg List.length hpre
+      rw [List.length_append, List.length_take, Nat.min_eq_left hlen] at this
+      omega
+    refine ⟨by omega, x.drop (k + w.length), ?_⟩
+    have h := congrArg (List.drop pre.length) (List.take_append_drop (k + w.length) x)
+    rw [← hpre, List.append_assoc, List.drop_left, hpk] at h
+    exact h
 
 -- The occurrences of a nonempty `w` in `x` correspond to their end positions `1 ≤ i ≤ |x|`.
 theorem length_occurrences_eq_card_suffix_take {w : List α} (hne : w ≠ []) (x : List α) :
@@ -212,24 +221,23 @@ theorem length_occurrences_eq_card_suffix_take {w : List α} (hne : w ≠ []) (x
   rw [← List.toFinset_card_of_nodup hnd]
   apply Finset.card_nbij' (· + w.length) (· - w.length)
   · intro k hk
-    have hk : MatchAt w x k := (mem_occurrences_iff w x k).mp (List.mem_toFinset.mp hk)
-    have hfit : k + w.length ≤ x.length := by
-      have := hk.2.length_le
-      rw [List.length_drop] at this
-      omega
+    obtain ⟨hfit, hsuf⟩ :=
+      matchAt_iff_suffix_take.mp ((mem_occurrences_iff w x k).mp (List.mem_toFinset.mp hk))
     simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_Icc]
-    refine ⟨⟨by omega, hfit⟩, (suffix_take_iff_matchAt hne hfit).mpr ⟨by omega, ?_⟩⟩
-    simpa using hk
+    exact ⟨⟨by omega, hfit⟩, hsuf⟩
   · intro i hi
-    simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_Icc] at hi
+    simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_Icc, List.mem_toFinset] at hi ⊢
     obtain ⟨⟨-, hix⟩, hsuf⟩ := hi
-    exact List.mem_toFinset.mpr ((mem_occurrences_iff w x _).mpr
-      ((suffix_take_iff_matchAt hne hix).mp hsuf).2)
+    have hwi : w.length ≤ i := by
+      simpa [List.length_take, Nat.min_eq_left hix] using hsuf.length_le
+    refine (mem_occurrences_iff w x _).mpr (matchAt_iff_suffix_take.mpr ⟨by omega, ?_⟩)
+    rwa [Nat.sub_add_cancel hwi]
   · intro k _
     simp
   · intro i hi
     simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_Icc] at hi
-    have := ((suffix_take_iff_matchAt hne hi.1.2).mp hi.2).1
+    have hwi : w.length ≤ i := by
+      simpa [List.length_take, Nat.min_eq_left hi.1.2] using hi.2.length_le
     simp only
     omega
 
@@ -256,8 +264,8 @@ empty word and the prefixes of the keywords, with the empty word as start state 
 Lladser, Betterton and Knight state clause 2 as Lemma 4.3. Their Theorem 4.4 counts the visits to
 the set of keywords that end with `w`; clause 3 counts the visits to all states that end with `w`
 and follows from Lemma 4.3 by the argument of their proof of Theorem 4.4. Counting keywords only
-can miss occurrences: for `W = {a, bac}` and `x = ba`, the automaton ends in the state `ba`, which
-ends with `a`, and never visits the keyword `a`.
+can miss occurrences: for `W = {a, bac}` and `x = ba`, after reading `ba` the automaton is in the
+state `ba`, which ends with `a`, and it never visits the keyword `a`.
 
 Source: M. E. Lladser, M. D. Betterton and R. Knight, arXiv:0704.3221 (2007), Section 4.5,
 Lemma 4.3 and the proof of Theorem 4.4. -/
