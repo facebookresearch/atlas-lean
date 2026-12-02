@@ -54,8 +54,8 @@ public theorem merge_countQueries_le_length_sub_one {α : Type}
       · simp only [List.length_cons] at ih' ⊢
         omega
 
-/-- The sharp merge-sort comparison budget at length `n`: the sum of the ceiling binary
-logarithms of `1, …, n`, zero at lengths zero and one. -/
+/-- The merge-sort comparison budget at length `n`: the sum of the ceiling binary logarithms
+of `1, …, n`, zero at lengths zero and one. -/
 @[expose] public def mergeSortComparisonBound (n : ℕ) : ℕ :=
   ∑ k ∈ Finset.range n, Nat.clog 2 (k + 1)
 
@@ -129,7 +129,7 @@ public theorem mergeSortComparisonBound_eq (n : ℕ) (hn : 0 < n) :
   omega
 
 /-- Replacing `2 ^ Nat.clog 2 n` by `n` gives a weaker estimate for every positive length.
-It equals the sharp comparison budget exactly when the length is a power of two. -/
+It equals `mergeSortComparisonBound n` exactly when the length is a power of two. -/
 public theorem mergeSortComparisonBound_le_coarse (n : ℕ) (hn : 0 < n) :
     mergeSortComparisonBound n ≤ n * Nat.clog 2 n + 1 - n ∧
       (mergeSortComparisonBound n = n * Nat.clog 2 n + 1 - n ↔ ∃ k : ℕ, n = 2 ^ k) := by
@@ -143,8 +143,8 @@ public theorem mergeSortComparisonBound_le_coarse (n : ℕ) (hn : 0 < n) :
     rw [Nat.clog_pow 2 k (by decide)] at h ⊢
     omega
 
-/-- Top-down merge sort on `n` inputs uses at most the sharp comparison budget
-`mergeSortComparisonBound n`, for any oracle, even an inconsistent one. -/
+/-- Top-down merge sort on `n` inputs uses at most `mergeSortComparisonBound n` queries,
+for any oracle, even an inconsistent one. -/
 public theorem mergeSort_countQueries_le_sharp {α : Type}
     (oracle : {ι : Type} → LEQuery α ι → ι) (xs : List α) :
     (mergeSort xs).countQueries oracle ≤ mergeSortComparisonBound xs.length := by

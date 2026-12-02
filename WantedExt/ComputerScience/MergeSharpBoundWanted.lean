@@ -30,7 +30,9 @@ namespace Cslib.Query
 
 /-- For every length `n` there is a permutation of the ranks `0, …, n - 1` on which
 ordinary natural-number merge sort makes exactly `mergeSortComparisonBound n` queries.
-Together with the proved upper bound, this states that the budget is attained. -/
+
+Source: Flajolet and Golin, Theorem 1 and its proof (p. 678); their merge takes from the
+large end, while this query program takes from the small end. -/
 theorem_wanted exists_mergeSort_countQueries_eq_sharp (n : ℕ) :
     ∃ xs : List ℕ, xs.Perm (List.range n) ∧
       (mergeSort xs).countQueries (fun | .le x y => decide (x ≤ y)) =
