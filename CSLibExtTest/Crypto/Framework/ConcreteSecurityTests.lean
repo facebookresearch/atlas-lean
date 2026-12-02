@@ -15,41 +15,27 @@ namespace Cslib.Crypto.FrameworkTests
 
 open Cslib.Crypto.Framework Cslib.Probability.PMF
 
-private abbrev Signature := OracleSig Bool Unit
-private noncomputable abbrev Samples : SampleFam.{0} := coinFam (PMF.pure ())
-private noncomputable abbrev SigWithSample := WithSample Samples Signature
-private noncomputable abbrev Program := SigWithSample.FreeM (Bool × Unit)
+private abbrev Signature : PFunctor.{0, 0} := ⟨Bool, fun _ => Unit⟩
+private noncomputable abbrev Samples : SampleFam.{0} :=
+  ⟨Unit, fun _ => Unit, fun _ => PMF.pure ()⟩
+private noncomputable abbrev Program := (WithSample Samples Signature).FreeM (Bool × Unit)
 
-private def code (second : Bool) : Program :=
-  .liftBind (.inl PUnit.unit) fun _ =>
-    .liftBind (.inr false) fun _ => .liftBind (.inr second) fun _ => .pure (true, ())
+private noncomputable def code (second : Bool) : Program :=
+  queryThen false fun _ =>
+    sampleThen (Smp := Samples) () fun _ =>
+      queryThen second fun _ => pure (true, ())
 
-private def counts (kind : Bool) : SigWithSample.A → Bool :=
-  Sum.elim (fun _ => false) (fun q => decide (q = kind))
+-- The draw is free, so a cap of one suffices for each kind used once.
+private theorem mixed_cap (k : Bool) : QueryKindBounded id k 1 (code true) := by
+  cases k <;> simp [code, queryKindBounded_queryThen]
 
-local notation "Cap(" k ", " q ", " c ")" => FreeM.CostBoundedWith (counts k) (fun _ _ => True) q c
+-- The same total number of queries fails when both belong to the capped kind.
+private theorem repeated_over_cap : ¬ QueryKindBounded id false 1 (code false) := by
+  simp [code, queryKindBounded_queryThen]
 
--- One query of each kind fits the cap of one, even with a private draw between machine actions.
-private theorem mixed_cap (k : Bool) : Cap(k, 1, code true) := by
-  apply (FreeM.costBoundedWith_liftBind_of_free (Q := SigWithSample) (a := .inl PUnit.unit) rfl 1).2
-  intro _
-  cases k
-  · apply (FreeM.costBoundedWith_liftBind_of_costly (Q := SigWithSample) (a := .inr false) rfl 0).2
-    intro _
-    apply (FreeM.costBoundedWith_liftBind_of_free (Q := SigWithSample) (a := .inr true) rfl 0).2
-    intro _
-    exact (FreeM.costBoundedWith_pure' 0 (true, ())).2 trivial
-  · apply (FreeM.costBoundedWith_liftBind_of_free (Q := SigWithSample) (a := .inr false) rfl 1).2
-    intro _
-    apply (FreeM.costBoundedWith_liftBind_of_costly (Q := SigWithSample) (a := .inr true) rfl 0).2
-    intro _
-    exact (FreeM.costBoundedWith_pure' 0 (true, ())).2 trivial
-
-private theorem repeated_over_cap : ¬ Cap(false, 1, code false) := by
-  intro h
-  have h' := (FreeM.costBoundedWith_liftBind_of_free (Q := SigWithSample) (a := .inl PUnit.unit) rfl 1).1 h ()
-  have h'' := (FreeM.costBoundedWith_liftBind_of_costly (Q := SigWithSample) (a := .inr false) rfl 0).1 h' ()
-  exact FreeM.not_costBoundedWith_zero_of_costly (Q := SigWithSample) (a := .inr false) rfl h''
+-- A private draw alone is allowed even at zero budget.
+example (k : Bool) : QueryKindBounded (P := Signature) id k 0
+    (sampleThen (Smp := Samples) () fun _ => pure (true, ())) := by simp
 
 private noncomputable def leftGame (_ : Bool) : PMF Bool := PMF.pure false
 private noncomputable def rightGame (_ : Bool) : PMF Bool := PMF.pure true
@@ -61,7 +47,7 @@ private theorem exact_gap (a : Bool) : advantage (leftGame a) (rightGame a) = 1 
 
 -- Both adversaries have the same query tree. Their machine deadlines are different.
 private def timeWithin (slow : Bool) (t : ℕ) : Prop := (if slow then 4 else 3) ≤ t
-private def mixedCode (_ : Bool) := code true
+private noncomputable def mixedCode (_ : Bool) := code true
 
 example : ConcretelySecure leftGame rightGame timeWithin mixedCode id 2 1 0 :=
   concretelySecure_iff_counterexamples_exceed_budget.mpr fun a _ =>
