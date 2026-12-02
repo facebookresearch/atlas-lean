@@ -2,7 +2,11 @@
 
 - [Coefficients of qMZVs as polynomial functions on partitions](exists-mv-polynomial-coeff-q-mzv-eq-sum.md)
 - [Polynomial functions on partitions characterize $\mathcal{Z}_q$](mem-q-mzvspace-zero-iff-exists-mv-polyno.md)
+- [Empty partial qMZV sum](q-mzvpartial-nil.md)
+- [Partial qMZV sum with a first letter](q-mzvpartial-cons.md)
 - [Quasi-shuffle product](quasi-shuffle.md)
+- [Coefficients of general qMZVs at a finite cutoff](coeff-q-mzv-eq-coeff-partial.md)
+- [Bradley–Zhao coefficients at a finite cutoff](coeff-bz-qmzv-eq-coeff-partial.md)
 - [The empty word is a left unit for the quasi-shuffle product](quasi-shuffle-nil-left.md)
 - [The stuffle product of two letters](quasi-shuffle-singleton-singleton.md)
 - [SZ-qshuffle product](sz-shuffle.md)
