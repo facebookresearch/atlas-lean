@@ -13,7 +13,7 @@ import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.Group.PUnit
 import Mathlib.Data.Fintype.Perm
 
-open BoundedContinuousFunction WithTopology
+open BoundedContinuousFunction MetaMathlibExt WithTopology
 open scoped BigOperators
 
 namespace MathlibExtTest
@@ -28,8 +28,8 @@ private noncomputable def average {G : Type*} [Fintype G] :
 
 -- Build a mean from finite sums, independently of the inversion theorem. The reindexing
 -- is by inverse *left* multiplication, including when the group is not commutative.
-private noncomputable def finiteMean (G : Type*) [Group G] [Fintype G] : Group.LeftInvariantMean G :=
-  Group.LeftInvariantMean.mk average
+private noncomputable def finiteMean (G : Type*) [Group G] [Fintype G] : LeftInvariantMean G :=
+  LeftInvariantMean.mk average
     (by simp [average, Fintype.card_ne_zero])
     (fun f hf ↦ div_nonneg (Finset.sum_nonneg fun x _ ↦ hf (toTopology _ x)) (Nat.cast_nonneg _))
     (fun g f ↦ by
@@ -42,7 +42,7 @@ example : (finiteMean PUnit).toLinearMap (const _ (-3)) = -3 := by
   simp [finiteMean, average]
 
 -- The general construction applies to the nonabelian symmetric group on three letters.
-example : Nonempty (Group.LeftInvariantMean (Equiv.Perm (Fin 3))) :=
+example : Nonempty (LeftInvariantMean (Equiv.Perm (Fin 3))) :=
   ⟨finiteMean _⟩
 
 -- Client: transport the finite mean to the right-translation convention.
@@ -51,6 +51,6 @@ example : ∃ m : (WithDiscreteTopology (Equiv.Perm (Fin 3)) →ᵇ ℝ) →ₗ[
       ∀ (g : Equiv.Perm (Fin 3)) (f : WithDiscreteTopology (Equiv.Perm (Fin 3)) →ᵇ ℝ),
         m (f.compContinuous
           ⟨fun x ↦ toTopology _ (ofTopology x * g), continuous_of_discreteTopology⟩) = m f :=
-  (Group.nonempty_leftInvariantMean_iff _).mp ⟨finiteMean _⟩
+  (nonempty_leftInvariantMean_iff _).mp ⟨finiteMean _⟩
 
 end MathlibExtTest
