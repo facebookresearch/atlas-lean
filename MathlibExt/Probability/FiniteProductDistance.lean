@@ -23,6 +23,15 @@ Finite total variation is half the sum of absolute differences. For independent 
 is bounded by one minus the product of the coordinate overlaps, hence also by the sum of
 coordinate distances. The same sum bound can be averaged over a shared revealed sample.
 We also give a squared-distance bound for revealing an index and a convexity bound for hiding it.
+
+For the finite statistical-distance convention, see Boneh and Shoup,
+[*A Graduate Course in Applied Cryptography*](https://toc.cryptobook.us/book.pdf),
+version 0.6 (January 2023), §3.11, Definition 3.5 (p. 83). Theorem 3.13 (pp. 85–86) gives
+contraction under a deterministic map, such as forgetting a revealed index. Exercise 3.10(b)
+(p. 92) treats scores in `[0, t]`; the bundled result below uses the absolute bound `|g| ≤ B`.
+The results here are derived from the finite mass formulas: the product bounds use pointwise
+minima, the squared bound is weighted Cauchy–Schwarz, and the mixture bound uses the triangle
+inequality.
 -/
 
 @[expose] public section
@@ -153,5 +162,55 @@ theorem tvDist_mixtureMass_le {σ α : Type*} [Fintype σ] [Fintype α] {π : σ
     _ = _ := by
       rw [Finset.sum_comm, Finset.sum_div]
       exact Finset.sum_congr rfl fun s _ => by rw [← Finset.mul_sum, mul_div_assoc]
+
+/-- **Statistical distance of products and with shared public samples.** For finite probability
+masses, product distance is bounded by the sum of coordinate distances, and for `k` copies by
+`k` times the one-copy distance. With a common revealed sample the conditional-product bound
+is averaged over the sample. More generally, the joint distance is the average conditional
+distance, and its square is bounded by the average squared conditional distance. Hiding the
+sample in a mixture gives the convexity bound against a fixed law. An absolutely `B`-bounded
+score changes its expectation by at most `2 * B` times the distance. The sum of pointwise
+minimum masses is one minus the distance. -/
+theorem tvDist_products_and_shared_samples
+    {ι σ α : Type*} {A : ι → Type*} [Fintype ι] [DecidableEq ι] [Fintype σ] [Fintype α]
+    [∀ i, Fintype (A i)] :
+    (∀ (p q : (i : ι) → A i → ℝ),
+      (∀ i a, 0 ≤ p i a) → (∀ i, (∑ a, p i a) = 1) →
+      (∀ i a, 0 ≤ q i a) → (∀ i, (∑ a, q i a) = 1) →
+      tvDist (productMass p) (productMass q) ≤ ∑ i, tvDist (p i) (q i)) ∧
+    (∀ (k : ℕ) (p q : α → ℝ),
+      (∀ a, 0 ≤ p a) → (∑ a, p a) = 1 → (∀ a, 0 ≤ q a) → (∑ a, q a) = 1 →
+      tvDist (productMass (fun _ : Fin k => p)) (productMass (fun _ : Fin k => q)) ≤
+        (k : ℝ) * tvDist p q) ∧
+    (∀ (π : σ → ℝ) (P Q : σ → (i : ι) → A i → ℝ),
+      (∀ s, 0 ≤ π s) → (∑ s, π s) = 1 →
+      (∀ s i a, 0 ≤ P s i a) → (∀ s i, (∑ a, P s i a) = 1) →
+      (∀ s i a, 0 ≤ Q s i a) → (∀ s i, (∑ a, Q s i a) = 1) →
+      tvDist (sharedMass π fun s => productMass (P s))
+          (sharedMass π fun s => productMass (Q s)) ≤
+        ∑ s, π s * ∑ i, tvDist (P s i) (Q s i)) ∧
+    (∀ (π : σ → ℝ) (K L : σ → α → ℝ),
+      (∀ s, 0 ≤ π s) → (∑ s, π s) = 1 →
+      (∀ s a, 0 ≤ K s a) → (∀ s, (∑ a, K s a) = 1) →
+      (∀ s a, 0 ≤ L s a) → (∀ s, (∑ a, L s a) = 1) →
+      tvDist (sharedMass π K) (sharedMass π L) = ∑ s, π s * tvDist (K s) (L s) ∧
+      tvDist (sharedMass π K) (sharedMass π L) ^ 2 ≤ ∑ s, π s * tvDist (K s) (L s) ^ 2) ∧
+    (∀ (π : σ → ℝ) (K : σ → α → ℝ) (q : α → ℝ),
+      (∀ s, 0 ≤ π s) → (∑ s, π s) = 1 →
+      (∀ s a, 0 ≤ K s a) → (∀ s, (∑ a, K s a) = 1) → (∀ a, 0 ≤ q a) → (∑ a, q a) = 1 →
+      tvDist (mixtureMass π K) q ≤ ∑ s, π s * tvDist (K s) q) ∧
+    (∀ (p q g : α → ℝ) (B : ℝ),
+      (∀ a, 0 ≤ p a) → (∑ a, p a) = 1 → (∀ a, 0 ≤ q a) → (∑ a, q a) = 1 →
+      (∀ a, |g a| ≤ B) →
+      |(∑ a, p a * g a) - ∑ a, q a * g a| ≤ 2 * B * tvDist p q) ∧
+    (∀ (p q : α → ℝ),
+      (∀ a, 0 ≤ p a) → (∑ a, p a) = 1 → (∀ a, 0 ≤ q a) → (∑ a, q a) = 1 →
+      (∑ a, min (p a) (q a)) = 1 - tvDist p q) := by
+  exact ⟨tvDist_productMass_le_sum, tvDist_productMass_const_le,
+    fun _ P Q hπ _ => tvDist_sharedMass_productMass_le hπ P Q,
+    fun _ K L hπ hπsum _ _ _ _ => ⟨tvDist_sharedMass hπ K L, tvDist_sharedMass_sq_le hπ hπsum K L⟩,
+    fun _ K q hπ hπsum _ _ _ _ => tvDist_mixtureMass_le hπ hπsum K q,
+    fun p q g _ _ _ _ _ hB => abs_score_difference_le p q g hB,
+    fun _ _ _ hp _ hq => sum_min_eq_one_sub_tvDist hp hq⟩
 
 end MathlibExt.Probability.FiniteStatisticalDistance

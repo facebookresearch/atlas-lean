@@ -49,17 +49,38 @@ example : tvDist (productMass (fun (_ : Fin 2) => mass (3 / 4)))
   norm_num at h
   exact h
 
--- For a common Bernoulli sample and identical conditional laws the squared distance is zero.
-example (K : Fin 2 → Fin 2 → ℝ) :
-    tvDist (sharedMass (mass (1 / 2)) K) (sharedMass (mass (1 / 2)) K) ^ 2 ≤ 0 := by
-  simp
+private def pointMass (i : Fin 2) : Fin 2 → ℝ := mass (if i = 0 then 1 else 0)
+
+-- The two conditional distances are 1 and 0, with unequal sample weights.
+example : tvDist (sharedMass (mass (1 / 3)) pointMass)
+    (sharedMass (mass (1 / 3)) fun _ => mass 0) ^ 2 ≤ 1 / 3 := by
+  calc
+    _ ≤ ∑ i, mass (1 / 3) i * tvDist (pointMass i) (mass 0) ^ 2 :=
+      tvDist_sharedMass_sq_le (mass_nonneg (by norm_num) (by norm_num)) (sum_mass _)
+        pointMass (fun _ => mass 0)
+    _ = _ := by
+      norm_num [Fin.sum_univ_two, tvDist_eq_sum_abs_sub_div_two, pointMass, mass]
+
+-- Apply the mixture projection of the bundle with two distinct positive mixture weights
+-- and a target that differs from both component laws.
+example : tvDist (mixtureMass (mass (1 / 3)) pointMass) (mass (1 / 4)) ≤ 5 / 12 := by
+  obtain ⟨_, _, _, _, hMixture, _, _⟩ :=
+    tvDist_products_and_shared_samples (ι := Fin 2) (σ := Fin 2) (α := Fin 2)
+      (A := fun _ => Fin 2)
+  have hpoint (i a : Fin 2) : 0 ≤ pointMass i a := by
+    unfold pointMass
+    split <;> exact mass_nonneg (by norm_num) (by norm_num) a
+  calc
+    _ ≤ ∑ i, mass (1 / 3) i * tvDist (pointMass i) (mass (1 / 4)) :=
+      hMixture _ _ _ (mass_nonneg (by norm_num) (by norm_num)) (sum_mass _) hpoint
+        (fun _ => sum_mass _) (mass_nonneg (by norm_num) (by norm_num)) (sum_mass _)
+    _ = _ := by
+      norm_num [Fin.sum_univ_two, tvDist_eq_sum_abs_sub_div_two, pointMass, mass]
 
 -- Marginalizing equally weighted point masses gives their uniform midpoint.
-example : tvDist (mixtureMass (mass (1 / 2)) (fun i : Fin 2 => mass (if i = 0 then 1 else 0)))
-    (mass (1 / 2)) = 0 := by
-  have h : mixtureMass (mass (1 / 2)) (fun i : Fin 2 => mass (if i = 0 then 1 else 0)) =
-      mass (1 / 2) := by
+example : tvDist (mixtureMass (mass (1 / 2)) pointMass) (mass (1 / 2)) = 0 := by
+  have h : mixtureMass (mass (1 / 2)) pointMass = mass (1 / 2) := by
     funext j
-    fin_cases j <;> norm_num [mixtureMass, mass, Fin.sum_univ_two]
+    fin_cases j <;> norm_num [mixtureMass, pointMass, mass, Fin.sum_univ_two]
   rw [h]
   simp
