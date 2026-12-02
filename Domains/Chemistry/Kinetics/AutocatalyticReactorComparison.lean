@@ -7,8 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import Mathlib.Analysis.Complex.Exponential
+public import Domains.Biology.Dynamics.Logistic
 
 import PhyslibExt.Chemistry.PlugFlow
 import Mathlib.Analysis.Complex.ExponentialBounds
@@ -20,8 +19,9 @@ import Mathlib.Analysis.ODE.ExistUnique
 For the isothermal, constant-density reaction `A + B → 2B`, the total concentration
 `T = cAf + cBf` is conserved, so the rate of consumption of `A` is `k * cA * (T - cA)`.
 With positive feeds, the plug-flow profile solves this balance in residence time and is unique
-on the nonnegative half-line. With positive rate, feeds, and residence time, the stirred-tank
-balance has exactly one outlet in the closed physical interval `[0, cAf]`, strictly inside it.
+on the nonnegative half-line among trajectories starting at `cAf`. With positive rate, feeds,
+and residence time, the stirred-tank balance has exactly one outlet in `[0, cAf]`, strictly
+inside this physical interval.
 For `k = τ = 1` and feeds `99/100` and `1/100`, plug-flow conversion is less than `17/1000`,
 whereas stirred-tank conversion is `1/11`. This is a comparison at those parameters only.
 
@@ -44,10 +44,26 @@ The physical parameters have positive rate and feeds and nonnegative residence t
 noncomputable def pfrOutletA (k cAf cBf τ : ℝ) : ℝ :=
   (cAf + cBf) * cAf / (cAf + cBf * Real.exp (k * (cAf + cBf) * τ))
 
+open MathlibExt.Biology.Dynamics.Logistic
+
+/-- For all real rates, feeds, and times, the plug-flow formula equals the logistic formula
+with growth rate `-k * (cAf + cBf)`, capacity `cAf + cBf`, and initial parameter `cAf`.
+This algebraic identity uses total real division even when the common denominator vanishes. -/
+theorem pfrOutletA_eq_logistic (k cAf cBf τ : ℝ) :
+    pfrOutletA k cAf cBf τ = logistic (-(k * (cAf + cBf))) (cAf + cBf) cAf τ := by
+  unfold pfrOutletA logistic
+  rw [neg_mul, Real.exp_neg]
+  let E := Real.exp (k * (cAf + cBf) * τ)
+  have he : E ≠ 0 := (Real.exp_pos _).ne'
+  have hd : cAf + cBf + cAf * (E⁻¹ - 1) = (cAf + cBf * E) * E⁻¹ := by
+    field_simp [he]
+    ring
+  rw [hd, mul_div_mul_right _ _ (inv_ne_zero he)]
+
 /-- For positive feeds and any real rate, the plug-flow concentration at time zero is the feed. -/
 theorem pfrOutletA_zero {cAf cBf : ℝ} (ha : 0 < cAf) (hb : 0 < cBf) (k : ℝ) :
     pfrOutletA k cAf cBf 0 = cAf := by
-  simp [pfrOutletA, mul_comm (cAf + cBf) cAf, (add_pos ha hb).ne']
+  rw [pfrOutletA_eq_logistic, logistic_zero _ (add_pos ha hb).ne']
 
 /-- With positive feeds, the plug-flow concentration lies strictly between zero and the
 conserved total concentration for every real rate and time (in particular for physical times). -/
@@ -64,14 +80,15 @@ theorem hasDerivAt_pfrOutletA {cAf cBf : ℝ} (ha : 0 < cAf) (hb : 0 < cBf) (k �
     HasDerivAt (pfrOutletA k cAf cBf)
       (-k * pfrOutletA k cAf cBf τ * (cAf + cBf - pfrOutletA k cAf cBf τ)) τ := by
   let T := cAf + cBf
-  have hd := ((((hasDerivAt_id' τ).const_mul (k * T)).exp).const_mul cBf).const_add cAf
-  have hne := (add_pos ha (mul_pos hb (Real.exp_pos (k * T * τ)))).ne'
-  apply ((hasDerivAt_const τ (T * cAf)).fun_div hd hne).congr_deriv
-  change (0 * _ - (T * cAf) * _) / _ ^ 2 =
-    -k * (T * cAf / (cAf + cBf * Real.exp (k * T * τ))) *
-      (T - T * cAf / (cAf + cBf * Real.exp (k * T * τ)))
-  field_simp [hne]
-  ring
+  have hT : 0 < T := add_pos ha hb
+  have hd := logistic_denom_pos (r := -(k * T)) (t := τ) hT ha
+    (Or.inr (le_add_of_nonneg_right hb.le))
+  have heq : pfrOutletA k cAf cBf = logistic (-(k * T)) T cAf :=
+    funext (pfrOutletA_eq_logistic k cAf cBf)
+  rw [heq]
+  apply (hasDerivAt_logistic hT.ne' hd.ne').congr_deriv
+  change -(k * T) * _ * (1 - _ / T) = -k * _ * (T - _)
+  field_simp [hT.ne']
 
 -- On a finite time interval, the two continuous trajectories visit a compact set. A smooth
 -- polynomial rate is Lipschitz there; no bounds on the competing trajectory need be assumed.
@@ -224,11 +241,26 @@ theorem benchmark_cstrConversion : cstrConversion 1 (99/100) (1/100) 1 = 1 / 11 
   rw [cstrConversion, benchmark_cstrOutletA]
   norm_num
 
-/-- For the isothermal, constant-density autocatalytic reaction with `k = τ = 1` and feed
-`(99/100, 1/100)`, the stirred tank strictly outperforms plug flow in conversion of A. -/
-theorem stirredTank_outperforms_plugFlow :
+/-- At `k = τ = 1` and feeds `(99/100, 1/100)`, the closed-form plug-flow conversion is
+strictly less than the closed-form stirred-tank conversion. -/
+theorem benchmark_conversion_lt :
     pfrConversion 1 (99/100) (1/100) 1 < cstrConversion 1 (99/100) (1/100) 1 :=
   benchmark_pfrConversion_lt.trans ((by norm_num : (17/1000 : ℝ) < 9/100).trans
     benchmark_cstrConversion.2)
+
+/-- For `A + B → 2B` at `k = 1` with feed `(99/100, 1/100)`, suppose a plug-flow reactor has
+constant flow `Q > 0`, volume `V` with residence time `V/Q = 1`, and a profile `c` starting
+at the A feed and satisfying the volume balance within `[0, V]`. Its outlet conversion
+`1 - c V / (99/100)` is strictly less than the stirred tank's at the same residence time. -/
+theorem stirredTank_outperforms_plugFlow {Q V : ℝ} {c : ℝ → ℝ} (hQ : 0 < Q) (hτ : V / Q = 1)
+    (h0 : c 0 = 99 / 100)
+    (hc : ∀ v ∈ Icc 0 V, HasDerivWithinAt c (Q⁻¹ • (-c v * (1 - c v))) (Icc 0 V) v) :
+    1 - c V / (99 / 100) < cstrConversion 1 (99 / 100) (1 / 100) 1 := by
+  have hV : 0 ≤ V := by simpa [(div_eq_iff hQ.ne').mp hτ] using hQ.le
+  have hout := outlet_eq_of_volume_balance (k := 1) (cBf := 1 / 100) hQ hV
+    (by norm_num) (by norm_num) h0 (fun v hv ↦ by
+      simpa only [neg_one_mul, show (99 / 100 + 1 / 100 : ℝ) = 1 by norm_num] using hc v hv)
+  rw [hout, hτ]
+  exact benchmark_conversion_lt
 
 end Domains.Chemistry.Kinetics.AutocatalyticReactorComparison

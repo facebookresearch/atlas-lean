@@ -58,4 +58,19 @@ example : pfrOutletA 2 2 1 0 = 2 ∧ pfrOutletA 2 2 1 (1/2) = 6 / (2 + Real.exp 
     cstrOutletA 2 2 1 (1/4) = 1 := by
   norm_num [pfrOutletA, cstrOutletA, Real.sqrt_div]
 
+-- Check the volume balance when volume and flow are both two rather than one. The factor
+-- `1/2` in the rate is required even though the residence time is one.
+example {c : ℝ → ℝ} (h0 : c 0 = 99/100)
+    (hc : ∀ v ∈ Set.Icc 0 2, HasDerivWithinAt c ((1/2) * (-c v * (1 - c v)))
+      (Set.Icc 0 2) v) : 1 - c 2 / (99/100) < 1/11 := by
+  rw [← benchmark_cstrConversion.1]
+  apply stirredTank_outperforms_plugFlow (Q := 2) (by norm_num) (by norm_num) h0
+  intro v hv
+  simpa only [smul_eq_mul, one_div] using hc v hv
+
+-- The formula bridge is algebraic, not a positivity theorem: at time zero with zero
+-- total and nonzero initial parameter its two totalized expressions are still equal.
+example : pfrOutletA 2 1 (-1) 0 = MathlibExt.Biology.Dynamics.Logistic.logistic 0 0 1 0 := by
+  simpa only [add_neg_cancel, mul_zero, neg_zero] using pfrOutletA_eq_logistic 2 1 (-1) 0
+
 end Domains.Chemistry.Kinetics.AutocatalyticReactorComparison
