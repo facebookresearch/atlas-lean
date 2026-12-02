@@ -175,9 +175,11 @@ private theorem factor_tuple (t : (T : Set G)) (h₀ h₁ : H) :
     T.schreierFactorTuple t ![(h₀ : G), (h₁ : G)] = ![h₀, h₁] := by
   funext i
   fin_cases i
-  · rw [schreierFactorTuple_zero]
+  · change T.schreierFactorTuple t ![(h₀ : G), (h₁ : G)] (0 : Fin 2) = h₀
+    rw [schreierFactorTuple_zero]
     exact (decompose_subgroup t h₀).1
-  · rw [schreierFactorTuple_one, (decompose_subgroup t h₀).2]
+  · change T.schreierFactorTuple t ![(h₀ : G), (h₁ : G)] (1 : Fin 2) = h₁
+    rw [schreierFactorTuple_one, (decompose_subgroup t h₀).2]
     exact (decompose_subgroup t h₁).1
 
 private def word (h₀ h₁ : H) : Fin 2 → G' := ![((h₀ : G), s), ((h₁ : G), s)]
@@ -272,15 +274,19 @@ example : orderedCochain ![a, b] = 9 ∧ orderedCochain ![b, a] = 6 :=
 
 example : corestrictionCochain (Rep.res pi A) liftedT 2 pulledCochain (word a b) = 18 := by
   rw [pulled_transfer, ordered_value]
+  norm_num
 
 example : corestrictionCochain (Rep.res pi A) liftedT 2 pulledCochain (word b a) = 12 := by
   rw [pulled_transfer, swapped_value]
+  norm_num
 
 example : corestrictionCochain (Rep.res pi A) liftedT 2 pulledCochain (word 1 b) = 16 := by
   rw [pulled_transfer, drop_first_value]
+  norm_num
 
 example : corestrictionCochain (Rep.res pi A) liftedT 2 pulledCochain (word a 1) = 2 := by
   rw [pulled_transfer, drop_last_value]
+  norm_num
 
 example : corestrictionCochain (Rep.res pi A) liftedT 2 pulledCochain (word a b) ≠ 0 := by
   rw [pulled_transfer, ordered_value]
