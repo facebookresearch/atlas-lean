@@ -8,4 +8,5 @@
 - [Conditional log-likelihood of independent 1:1 pairs](paired-conditional-log-lik.md)
 - [Conditional MLE for 1:1 matching](paired-conditional-log-lik-max.md)
 - [Incidental-parameter log-likelihood of independent pairs](per-pair-intercept-log-lik.md)
+- [Log-likelihood with an intercept constant within each discordant pair type](per-pair-intercept-log-lik-const.md)
 - [Maximizer of the incidental-parameter log-likelihood](per-pair-intercept-log-lik-le.md)
