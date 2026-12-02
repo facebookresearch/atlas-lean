@@ -1,13 +1,14 @@
 # Based path induction
 
-Fix a type $A$ and $a:A$. For $x:A$, write $a=_A x$ for the identity type, with constructor $\mathsf{refl}_a:a=_A a$. Given a family $C(x,p)$ of types for $x:A$ and $p:a=_A x$, and $c:C(a,\mathsf{refl}_a)$, based path induction supplies a term $J(c,x,p):C(x,p)$ for every such $x,p$.
+Fix $A:\mathcal U_i$ and $a:A$. For a family of types $C(y,p)$ indexed by $y:A$ and $p:a=_A y$, and $c:C(a,\mathsf{refl}_a)$, based path induction gives $J_a(C,c,y,p):C(y,p)$. It computes judgmentally at reflexivity: $J_a(C,c,a,\mathsf{refl}_a)\equiv c$. The endpoint $y$ varies together with the path; it cannot be fixed first to infer that every loop is reflexivity.
 
-The computation rule is $J(c,a,\mathsf{refl}_a)\equiv c$ judgmentally. The endpoint $x$ varies together with $p$; this rule does not say that all proofs of a fixed equality are equal.
+In the chosen presentation the *unbased* eliminator is primitive. To construct the based one, use it with the motive that, for $x,y:A$ and $p:x=_A y$, takes every family $E(z,q)$ of small types on paths $q:x=_A z$ and returns a function $E(x,\mathsf{refl}_x)\to E(y,p)$. On reflexivity this function is the identity for each $E$. Instantiate at $x=a$, then apply the result to $C$ and $c$. The unbased computation rule and function β give the displayed judgmental equality. Quantifying over all such $\mathcal U_j$-valued families uses a higher universe; cumulativity allows the inputs to be read at a common level.
 
 ## Depends on
 
-- [Dependent functions and application](dependent-functions-and-application.md)
+- [Judgments and universes for intensional type theory](intensional-judgments-and-universes.md)
 - [Identity types and reflexivity](identity-types-and-reflexivity.md)
+- [Dependent functions and application](dependent-functions-and-application.md)
 
 ## Proof depends on
 
@@ -15,4 +16,4 @@ None.
 
 ## Sources
 
-- The Univalent Foundations Program, *Homotopy Type Theory: Univalent Foundations of Mathematics*, first edition (2013), [book](https://homotopytypetheory.org/book/), §1.12.1, “Path induction” (the based rule).
+- The Univalent Foundations Program, [*Homotopy Type Theory: Univalent Foundations of Mathematics*](https://homotopytypetheory.org/book/), first edition (2013), §§1.12.1–1.12.2, especially the derivation of based from unbased induction and the universe-level observation after it.

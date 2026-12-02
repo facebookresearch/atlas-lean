@@ -14,4 +14,4 @@ None.
 
 ## Sources
 
-- C. Barrett, P. Fontaine and C. Tinelli, [*The SMT-LIB Standard*, version 2.6, release 2024-09-20](https://smt-lib.org/papers/smt-lib-reference-v2.6-r2024-09-20.pdf), §4.2.7, `get-unsat-assumptions` and footnote 49.
+- C. Barrett, P. Fontaine and C. Tinelli, [*The SMT-LIB Standard*, version 2.6, release 2024-09-20](https://smt-lib.org/papers/smt-lib-reference-v2.6-r2024-09-20.pdf), §4.2.7, `get-unsat-assumptions`; see also note 49 in Appendix A.

@@ -6,12 +6,14 @@ Fix $x$ and apply based path induction with motive $C(y,p):=P(x)\to P(y)$. At $(
 
 ## Depends on
 
+- [Judgments and universes for intensional type theory](intensional-judgments-and-universes.md)
 - [Dependent functions and application](dependent-functions-and-application.md)
 - [Identity types and reflexivity](identity-types-and-reflexivity.md)
+- [Based path induction](based-path-induction.md)
 
 ## Proof depends on
 
-- [Based path induction](based-path-induction.md)
+None.
 
 ## Sources
 

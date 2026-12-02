@@ -17,5 +17,3 @@
 - [Equality in extensional type theory and in the free locally cartesian closed category is undecidable](equality-in-the-free-lccc-is-undecidable.md)
 - [Higher-order subtyping with type intervals](higher-order-subtyping-with-type-intervals/README.md)
 - [Type checking for DFuzz is undecidable](type-checking-for-dfuzz-is-undecidable.md)
-
-- [Bidirectional typing for unit and arrows](bidirectional-typing-for-unit-and-arrows.md)

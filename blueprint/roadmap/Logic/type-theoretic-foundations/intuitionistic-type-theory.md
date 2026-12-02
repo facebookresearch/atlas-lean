@@ -12,6 +12,13 @@ an equivalence.
 
 ## Expansion
 
+For the syntax and rules, the [intensional presentation](intensional-judgments-and-universes.md)
+fixes cumulative universes and the choice of judgmental equality. Its elementary rules cover
+[dependent functions](dependent-functions-and-application.md), [dependent pairs](dependent-pairs-and-projections.md)
+and [identity types](identity-types-and-reflexivity.md); [based path induction](based-path-induction.md)
+and [transport](transport-in-a-type-family.md) are derived constructions. These rules are only a fragment:
+they do not establish normalization or describe models of the full theory.
+
 A sound expansion fixes one presentation (intensional or extensional, the universes and the inductive
 types admitted), its judgments and rules, and then has separate pages for: the interpretation of
 propositions as types; normalization and decidability of type checking for the chosen presentation,

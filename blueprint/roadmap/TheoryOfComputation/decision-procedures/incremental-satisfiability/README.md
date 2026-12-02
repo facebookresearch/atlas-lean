@@ -4,4 +4,3 @@ A solver can keep its asserted formulas while the question being asked varies. S
 
 - [Satisfiability under temporary assumptions](satisfiability-under-assumptions.md)
 - [Unsatisfiable subsets of assumptions](unsatisfiable-assumptions.md)
-- [Activation literals for clause groups](activation-literals-for-clause-groups.md)

@@ -6,7 +6,7 @@ Equivalently, in the nonempty case write $w=uvw'$ with $|u|=i$ and $|v|=\min(n,m
 
 ## Depends on
 
-- [String term over variables](string-constraints-syntax-and-semantics/term.md)
+None.
 
 ## Proof depends on
 

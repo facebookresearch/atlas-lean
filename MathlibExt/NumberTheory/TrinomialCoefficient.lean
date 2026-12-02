@@ -28,6 +28,8 @@ Sources:
   <https://cs.uwaterloo.ca/journals/JIS/VOL10/Woan/woan655.tex>.
 * Chahinaze Djadi and Hacène Belbachir, *Congruence Properties for the Delannoy Triangle
   Coefficients*, Journal of Integer Sequences 29 (2026), Article 26.5.2, Section 4.
+* `MathlibExt.Combinatorics.Enumerative.TrinomialAlternatingResidues`: the former private
+  `trinomialCoefficient_zero_of_bound` supplies the degree-bound argument.
 
 JIS concept: `jis_sem_ad18425839072c449c4e8a69`.
 -/
@@ -40,6 +42,20 @@ namespace MetaMathlibExt
 $n$ and column $k$ is the coefficient of $X^k$ in the polynomial $(1 + X + X^2)^n$. -/
 noncomputable def trinomialCoefficient (n k : ℕ) : ℕ :=
   ((1 + Polynomial.X + Polynomial.X ^ 2 : Polynomial ℕ) ^ n).coeff k
+
+/-- **Trinomial coefficients vanish past the row.** In row `n`, the coefficient at any
+column `j > 2 * n` is zero. -/
+theorem trinomialCoefficient_zero_of_bound (n j : ℕ) (h : 2 * n < j) :
+    trinomialCoefficient n j = 0 :=
+  open Polynomial in
+  by
+    apply coeff_eq_zero_of_natDegree_lt
+    refine lt_of_le_of_lt ?_ h
+    rw [Nat.mul_comm]
+    apply natDegree_pow_le_of_le
+    apply natDegree_add_le_of_degree_le
+    · simp
+    · simp
 
 /-- The trinomial coefficient `T(0, 0)` is `1`. -/
 theorem trinomialCoefficient_zero_zero : trinomialCoefficient 0 0 = 1 := by
