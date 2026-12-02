@@ -6743,15 +6743,7 @@
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "3108573dab7d19eb0066ad5e4526036ea63be92e6ffb0f3d7359b520f705b902"
     },
-    {
-      "path": "MathlibExt/Combinatorics/Perm/EulerianComposition.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "cd01cb4c27680f98acb04cffa257eeb01ecfbc26cb8ef20f12cf6130d462808d",
-      "rationale": "Import the general MathlibExt tensor, Hochschild, exterior, differential-form and Koszul APIs with Atlas copyright headers and mathematical documentation, preserving the original hypotheses, universe parameters and constructed maps while omitting source-campaign commentary. Replace procedural permutation/coordinate descriptions with exact self-contained mathematical docstrings, retaining every noncomment Lean token, declaration, privacy, option, import and legal notice. Wrap source continuation lines at 100 columns while preserving the exact non-whitespace code and mathematical scope. Replace the tested invalid line break after the tactic at keyword by an earned explicit equality and rw [he] at hp, preserving the stable-sort identity and all statement data.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "84d54edeb29ced7d9b769db03b1295007a95f6c964e724f4b2265f54490d78bc"
-    },
+    {"path":"MathlibExt/Combinatorics/Perm/EulerianComposition.lean","backport":"pending","disposition":"diverged","published_sha256":"61d4e0a822aa8e93dc67558c6457e471671df0e9ceff023c33c1bce2b306c133","rationale":"Identify the canonical integral convolution over rational coefficients with the Eulerian descent-polynomial family using the existing coefficient formula, including degree zero and the empty alphabet. Derive natural-parameter multiplicativity from the integral convolution multiplication law; remove the redundant rational stable-sort definition, fibre recounting and multiplication proof.","upstream_commit":"9a495da20622876d4a72852b4de7e0921e976bc0","upstream_sha256":"84d54edeb29ced7d9b769db03b1295007a95f6c964e724f4b2265f54490d78bc"},
     {
       "path": "MathlibExt/Combinatorics/Perm/EulerianCuts.lean",
       "backport": "pending",
@@ -6807,24 +6799,8 @@
       "upstream_sha256": "720e363a65d9fedd919dbc2889657d2ab3430d3cc50ee829ab1e2eb86fd804fa"
     },
     {"path": "MathlibExt/Combinatorics/Perm/EulerianProjectors.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4cdec7df3f9113bf9149e93617836746fc48e85c5bec7165c533bb62370e6bad", "rationale": "Import the general MathlibExt tensor, Hochschild, exterior, differential-form and Koszul APIs with Atlas copyright headers and mathematical documentation, preserving the original hypotheses, universe parameters and constructed maps while omitting source-campaign commentary. Replace procedural permutation/coordinate descriptions with exact self-contained mathematical docstrings, retaining every noncomment Lean token, declaration, privacy, option, import and legal notice. The native finitePowerCombination is already the required literal finite sum. Unfold it and reuse eulerianLambda_eq_sum in the coefficient-product proof, removing the unavailable finiteWeightedPowerCombination simp entry. Retain all Eulerian projector maps, rational scalar structure, degree bounds, public laws and universe parameters.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "b894d64877f46c2f050b8b04ec626863a80397f25a79c474b8666faaefb72098"},
-    {
-      "path": "MathlibExt/Combinatorics/Perm/EulerianRationalFamily.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "8735117a1be81d0b5bcd8b2cb7dfd9dc8df81870c50985c7f33305c6769af8ae",
-      "rationale": "Import the general MathlibExt tensor, Hochschild, exterior, differential-form and Koszul APIs with Atlas copyright headers and mathematical documentation, preserving the original hypotheses, universe parameters and constructed maps while omitting source-campaign commentary. Replace procedural permutation/coordinate descriptions with exact self-contained mathematical docstrings, retaining every noncomment Lean token, declaration, privacy, option, import and legal notice.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "ce27624f24cd93ba079b12bfcf82211af325687eedfa6b0e22936d4d994a2603"
-    },
-    {
-      "path": "MathlibExt/Combinatorics/Perm/EulerianShuffleMultiplication.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "25aa755ede13cee7efe37f8107e24cd329a5169aab0aca92b016c475645d22a6",
-      "rationale": "Import the general MathlibExt tensor, Hochschild, exterior, differential-form and Koszul APIs with Atlas copyright headers and mathematical documentation, preserving the original hypotheses, universe parameters and constructed maps while omitting source-campaign commentary. Replace procedural permutation/coordinate descriptions with exact self-contained mathematical docstrings, retaining every noncomment Lean token, declaration, privacy, option, import and legal notice. Wrap source continuation lines at 100 columns while preserving the exact non-whitespace code and mathematical scope.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "cbb399c40f35f9a3f10640223897e9f7e25caa68bc3593c91ec672c30996963b"
-    },
+    {"path":"MathlibExt/Combinatorics/Perm/EulerianRationalFamily.lean","backport":"pending","disposition":"diverged","published_sha256":"76f8464f578bd9c06080b11dc21bf1e7cdbe230a93c9df345d1e3b5f4b02aaf1","rationale":"Use the documented block group-algebra maps supplied by the shuffle multiplication module. Remove the duplicate map definitions and tautological split-family bridge while preserving rational interpolation, Eulerian projector identities, inversion and the full block-weight expansion.","upstream_commit":"9a495da20622876d4a72852b4de7e0921e976bc0","upstream_sha256":"ce27624f24cd93ba079b12bfcf82211af325687eedfa6b0e22936d4d994a2603"},
+    {"path":"MathlibExt/Combinatorics/Perm/EulerianShuffleMultiplication.lean","backport":"pending","disposition":"diverged","published_sha256":"34ba5f92cf79df2654da4621cae93b881f166f634493ca1c19e5033a5558100e","rationale":"Use the canonical integral-to-Eulerian comparison in the natural split-family and signed-shuffle identities. Keep one documented pair of left and right block group-algebra maps and use that pair throughout the split family, preserving the permutation order and signed shuffle formulas.","upstream_commit":"9a495da20622876d4a72852b4de7e0921e976bc0","upstream_sha256":"cbb399c40f35f9a3f10640223897e9f7e25caa68bc3593c91ec672c30996963b"},
     {
       "path": "MathlibExt/Combinatorics/Perm/IntegralConvolution.lean",
       "backport": "pending",
