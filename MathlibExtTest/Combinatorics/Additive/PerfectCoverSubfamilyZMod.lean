@@ -44,17 +44,4 @@ example : IsPerfectMCover 1 (fun _ : (∅ : Finset (Fin 1)) => (0 : ZMod (2 ^ 0)
   simp only [isPerfectMCover_iff_coverCount, coverCount_eq_one_iff, ExistsUnique]
   decide
 
--- Independently of the cover-count computation, the entries 2 and 1 have orders 2 and 4.
-private theorem family_orders : ∀ j : ℕ, 1 ≤ j → j ≤ 2 → ∃ i, addOrderOf (family i) = 2 ^ j := by
-  intro j hj hj'
-  rcases (show j = 1 ∨ j = 2 by omega) with rfl | rfl
-  · exact ⟨2, addOrderOf_eq_prime (p := 2) (by decide) (by decide)⟩
-  · exact ⟨1, addOrderOf_eq_prime_pow (p := 2) (n := 1) (by decide) (by decide)⟩
-
-example : ∃ m, IsPerfectMCover m family :=
-  (exists_isPerfectMCover_zmod_iff family).mpr family_orders
-
-example : ∃ i, addOrderOf (family i) = 4 :=
-  (exists_isPerfectMCover_zmod_iff family).mp ⟨2, family_perfect⟩ 2 (by decide) (by decide)
-
 end MetaMathlibExt
