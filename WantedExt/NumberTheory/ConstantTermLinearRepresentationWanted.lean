@@ -94,41 +94,6 @@ public theorem isLinearlyRecurrentSeq_const {α : Type*} (c : α) :
 
 /-! ### Section 4: classification mod `p` -/
 
-/-- **Divisibility of constant terms of powers is decided on a bounded prefix.** Let $p$ be a
-prime, let $r$ and $d$ be natural numbers, and write $\operatorname{ct}[F]$ for the constant term
-of a Laurent polynomial $F$ and $\deg F$ for the largest absolute value of an exponent of a single
-variable in a monomial occurring in $F$ ($0$ if $F = 0$). There is a natural number $B$ such that
-for every Laurent polynomial $P$ in $r$ variables with integer coefficients and $\deg P \le d$, if
-$p$ divides $\operatorname{ct}[P^n]$ for some natural number $n$, then $p$ divides
-$\operatorname{ct}[P^{n_0}]$ for some natural number $n_0 < B$.
-
-Source: Nadav Kohen, *A Linear Representation for Constant Term Sequences mod p^a with
-Applications to Uniform Recurrence*, Journal of Integer Sequences 29 (2026), Article 26.4.2,
-Proposition 12 (`jis-2026-26.4.2-prop-12`). -/
-public theorem_wanted exists_bound_constantTerm_pow_dvd {p : ℕ} (hp : p.Prime) (r d : ℕ) :
-    ∃ B : ℕ, ∀ P : AddMonoidAlgebra ℤ (Fin r → ℤ), laurentDeg P ≤ d →
-      (∃ n, (p : ℤ) ∣ (P ^ n).coeff 0) → ∃ n₀ < B, (p : ℤ) ∣ (P ^ n₀).coeff 0
-
-/-- **Return to the initial coefficient vector modulo $p$.** Let $p$ be a prime, let
-$m \in \mathbb{N}$, and let $P$ be a Laurent polynomial with integer coefficients in variables
-$x_1, \dots, x_r$ with $\deg P \le m + 1$, where $\deg P$ is the largest absolute value of an
-exponent of a single variable in a monomial occurring in $P$ (and $0$ if $P = 0$). Let
-$T = \{-m, \dots, m\}^r$. Then there is $t_0 \in \mathbb{N}$ such that for every $n \in \mathbb{N}$
-for which $p$ does not divide the constant term of $P^n$, there is $j < p^{t_0}$ such that for
-every $i \in T$ the coefficient of $x^{-i}$ in $P^{p^{t_0} n + j}$ is congruent modulo $p$ to $1$
-if $i = 0$ and to $0$ otherwise.
-
-Equivalently, writing $V(n)$ for the vector of coefficients of $x^{-i}$ in $P^n$, $i \in T$,
-reduced modulo $p$, the block $V(p^{t_0} n), \dots, V(p^{t_0} n + p^{t_0} - 1)$ contains $V(0)$.
-
-Source: Nadav Kohen, *A Linear Representation for Constant Term Sequences mod p^a with
-Applications to Uniform Recurrence*, Journal of Integer Sequences 29 (2026), Article 26.4.2,
-Proposition 15 (`jis-2026-26.4.2-prop-15`). -/
-public theorem_wanted exists_sigma_pow_V_contains_V_zero {r p : ℕ} (hp : p.Prime)
-    (P : AddMonoidAlgebra ℤ (Fin r → ℤ)) (m : ℕ) (hm : laurentDeg P ≤ m + 1) :
-    ∃ t₀ : ℕ, ∀ n : ℕ, ¬ (p : ℤ) ∣ (P ^ n).coeff 0 → ∃ j < p ^ t₀,
-      ∀ i ∈ Fintype.piFinset (fun _ : Fin r => Finset.Icc (-(m : ℤ)) m),
-        (P ^ (p ^ t₀ * n + j)).coeff (-i) ≡ if i = 0 then 1 else 0 [ZMOD p]
 
 /-- **Linear recurrence of constant terms modulo $p$.** Let $p$ be a prime and let $P, Q$ be
 Laurent polynomials with integer coefficients in $r$ variables; write $\operatorname{ct}[f]$ for
@@ -191,24 +156,6 @@ public theorem_wanted isRecurrentSeq_constantTerm_mod_prime {r p : ℕ} (hp : p.
 `P̃` is any integer Laurent polynomial with `P^{p^{a-1}}(x) ≡ P̃(x^{p^ℓ}) (mod p^a)`
 coefficientwise; the substitution `x ↦ x^q` is `AddMonoidAlgebra.mapDomain (q • ·)`. The paper
 takes `ℓ` as large as possible; the statements below hold for every such pair `(ℓ, P̃)`. -/
-
-/-- **Degree bound for the Rowland–Zeilberger states mod $p^a$.** Let $p$ be a prime, let $a$
-be a natural number, and let $\tilde P$ and $Q_0$ be Laurent polynomials in $r$ variables with
-coefficients in $\mathbb{Z}/p^a\mathbb{Z}$. Write $\deg F$ for the largest absolute value of an
-exponent of a variable occurring in $F$, and $\Lambda_p$ for the operator that keeps the terms
-whose exponents are all multiples of $p$ and substitutes $x_s^p \mapsto x_s$. For every finite
-list $k_1, \dots, k_n$ of natural numbers with each $k_t < p$, starting from $Q_0$ and applying
-$Q \mapsto \Lambda_p(\tilde P^{k_t} Q)$ for $t = 1, \dots, n$ in turn gives a Laurent polynomial
-of degree at most $\max(\deg \tilde P - 1, \deg Q_0)$.
-
-Source: Nadav Kohen, *A Linear Representation for Constant Term Sequences mod p^a with
-Applications to Uniform Recurrence*, Journal of Integer Sequences 29 (2026), Article 26.4.2,
-Lemma 25 (`jis-2026-26.4.2-lem-25`). -/
-public theorem_wanted laurentDeg_foldl_laurentCartier_le_zmod {r p a : ℕ} (hp : p.Prime)
-    (Pt Q₀ : AddMonoidAlgebra (ZMod (p ^ a)) (Fin r → ℤ)) (ks : List ℕ)
-    (hks : ∀ k ∈ ks, k < p) :
-    laurentDeg (ks.foldl (fun R k => laurentCartier p (Pt ^ k * R)) Q₀) ≤
-      max (laurentDeg Pt - 1) (laurentDeg Q₀)
 
 
 /-- **Density-one zeros of constant terms modulo $p^a$.** Let $p$ be a prime, let $a$ be a natural
