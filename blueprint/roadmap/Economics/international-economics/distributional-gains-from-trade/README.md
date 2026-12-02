@@ -1,6 +1,6 @@
 # Distributional gains from trade
 
-In a multi-sector Eaton–Kortum economy whose workers choose sectors given Fréchet-distributed sectoral abilities, the real income of a group of workers changes after a foreign shock by $\prod_s \hat\lambda_{iis}^{-\beta_{is}/\theta_s} \prod_s \hat\pi_{igs}^{-\beta_{is}/\kappa_{ig}}$: the aggregate gains-from-trade factor times a group-specific factor driven by the group's reallocation across sectors.
+In a multi-sector Eaton–Kortum economy (Cobb–Douglas expenditure shares $\beta_{is}$ across sectors, Fréchet productivities of shape $\theta_s$ in sector $s$) whose workers choose sectors given Fréchet-distributed sectoral abilities (shape $\kappa_{ig}$ for group $g$ of country $i$), consider a foreign shock for country $i$: a change in trade costs between countries or in foreign technology levels, with country $i$'s own technologies and its groups' abilities unchanged. Writing $\hat x$ for the ratio of new to initial values, $\lambda_{iis}$ for country $i$'s domestic expenditure share in sector $s$ and $\pi_{igs}$ for the share of group $g$ working in sector $s$, the real income of the group changes by $\prod_s \hat\lambda_{iis}^{-\beta_{is}/\theta_s} \prod_s \hat\pi_{igs}^{-\beta_{is}/\kappa_{ig}}$: the aggregate gains-from-trade factor times a group-specific factor driven by the group's reallocation across sectors.
 
 ## Idea
 

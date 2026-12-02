@@ -1,6 +1,6 @@
 # Market size and variable markups (Melitz–Ottaviano model)
 
-With linear demand from quasi-linear quadratic preferences and heterogeneous firm costs, a single cost cutoff $c_{Di}$ summarizes competition in a market, firms' markups $\frac12(c_{Di} - c)$ fall with their cost, and with Pareto productivity the cutoff is $(\gamma\phi/L_i)^{1/(k+2)}$ in autarky and $\{\gamma\phi/(L_i[1 + (N-1)\tau^{-k}])\}^{1/(k+2)}$ with symmetric trade costs.
+With linear demand from quasi-linear quadratic preferences (product-differentiation parameter $\gamma > 0$) and heterogeneous firm unit costs $c$, a single cost cutoff $c_{Di}$ summarizes competition in market $i$, firms' markups $\frac12(c_{Di} - c)$ fall with their cost, and with Pareto productivity, $G(c) = (c/c_M)^k$ on $[0, c_M]$ with $k > 0$, and $\phi = 2(k+1)(k+2)c_M^kf_E$ ($f_E$ the sunk entry cost), the cutoff in a market of $L_i$ consumers is $(\gamma\phi/L_i)^{1/(k+2)}$ in autarky and $\{\gamma\phi/(L_i[1 + (N-1)\tau^{-k}])\}^{1/(k+2)}$ among $N$ countries with a symmetric trade cost $\tau > 1$.
 
 ## Idea
 

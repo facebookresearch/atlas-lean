@@ -1,6 +1,6 @@
 # Internal geography and international trade
 
-In a small open economy whose locations differ only in their distance to the nearest port, the unique equilibrium splits the country into a coastal region that specializes in the export industry and an interior region in autarky; cheaper international or domestic trade moves the boundary inland and draws population toward the coast.
+In a small open economy whose locations differ only in their distance to the nearest port, the equilibrium is unique; when the country exports but is not fully specialized, it splits the country into a coastal region that trades and specializes in the export industry and, when $e^{-2(\tau_0 + \tau_1\bar\ell)} < p_A/p^*$ ($\tau_0$ and $\tau_1$ the international and domestic trade costs, $\bar\ell$ the largest distance to a port, $p_A$ the autarky and $p^*$ the world relative price of the export good), an interior region in autarky; cheaper international or domestic trade moves the boundary inland and draws population toward the coast.
 
 ## Idea
 
