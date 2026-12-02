@@ -377,7 +377,7 @@ theorem exists_min_of {α : Type*} (num : α → ℕ) {P : α → Prop} {v : α}
   exact ⟨x, hx, fun y hy => hxk ▸ Nat.find_min' hex ⟨y, hy, rfl⟩⟩
 
 omit [BEq V] [Hashable V] [LawfulBEq V] in
-theorem block_eq_of_common_member {blocks : List (List V)}
+private theorem block_eq_of_common_member {blocks : List (List V)}
     (pairwise : blocks.Pairwise List.Disjoint) {left right : List V}
     (leftMem : left ∈ blocks) (rightMem : right ∈ blocks) {vertex : V}
     (vertexLeft : vertex ∈ left) (vertexRight : vertex ∈ right) : left = right := by

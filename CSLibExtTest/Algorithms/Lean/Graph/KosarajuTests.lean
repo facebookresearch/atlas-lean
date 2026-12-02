@@ -8,8 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import CSLibExt.Algorithms.Lean.Graph.StronglyConnectedComponents.Kosaraju
-public meta import CSLibExt.Algorithms.Lean.Graph.StronglyConnectedComponents.Kosaraju
+public import CSLibExt.Algorithms.Lean.Graph.Kosaraju
+public meta import CSLibExt.Algorithms.Lean.Graph.Kosaraju
 
 import Mathlib.Tactic.FinCases
 
@@ -19,9 +19,9 @@ import Mathlib.Tactic.FinCases
 * `#guard` checks of `kosarajuSCCs`: on a graph whose condensation runs against the vertex order,
   and on a path whose vertices are listed backwards, the components come in a topological order
   of the condensation; a vertex with a self-loop forms one component; the empty graph has none.
-* On `chainGraph` (`0 ⇄ 1`, `2 → 1`, `3 → 2`) the output `[[3], [2], [0, 1]]` is computed in the
-  kernel; `kosarajuSCCs_correct` then shows that `0` and `1` are strongly connected, that `0` does
-  not reach `3`, and that `chainGraph` has no edge from `0` to `3`.
+* On `chainGraph` (`0 ⇄ 1`, `2 → 1`, `3 → 2`) the output is `[[3], [2], [0, 1]]`, proved by `simp`
+  unfolding the two searches; `kosarajuSCCs_correct` then shows that `0` and `1` are strongly
+  connected, that `0` does not reach `3`, and that `chainGraph` has no edge from `0` to `3`.
 * In every graph, no edge enters the first block of the output from outside it.
 -/
 
@@ -29,7 +29,7 @@ import Mathlib.Tactic.FinCases
 
 set_option autoImplicit false
 
-namespace Cslib.Algorithms.Lean.StronglyConnectedComponentsKosarajuTests
+namespace Cslib.Algorithms.Lean.KosarajuTests
 
 open StronglyConnectedComponents DepthFirstSearch DepthFirstSearch.Internal
 open Cslib.BuchiKosarajuEmptiness
@@ -84,7 +84,7 @@ def emptyGraph : DirectedAdjacency Empty where
 
 #guard (kosarajuSCCs emptyGraph).isEmpty
 
-/-! ## A computed output and its consequences -/
+/-! ## A proved output and its consequences -/
 
 private theorem graph_ext {V : Type} {graph graph' : DirectedAdjacency V}
     (hvertices : graph.vertices = graph'.vertices)
@@ -180,4 +180,4 @@ example {V : Type} [BEq V] [Hashable V] [LawfulBEq V] [DecidableEq V]
   obtain rfl : i = 0 := Nat.le_zero.mp (order i 0 hi hfirst u hu v hv edge)
   exact hu
 
-end Cslib.Algorithms.Lean.StronglyConnectedComponentsKosarajuTests
+end Cslib.Algorithms.Lean.KosarajuTests
