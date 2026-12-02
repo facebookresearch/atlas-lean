@@ -1,6 +1,6 @@
 # Trade agreements as endogenously incomplete contracts
 
-When writing state variables and policy instruments into a trade agreement is costly, the question is which instruments an agreement should bind. The source's first result, that an agreement constraining only the domestic subsidy while leaving the tariff to discretion cannot improve on the noncooperative outcome, is stated on a page still to be expanded. What is established here: near the noncooperative policies, a constraint on the subsidy alone leaves the terms of trade and Foreign welfare unchanged to first order, and with linear Home demand and supply this holds for every constraint on the subsidy.
+When writing state variables and policy instruments into a trade agreement is costly, the question is which instruments an agreement should bind. The source's first result, that an agreement constraining only the domestic subsidy while leaving the tariff to discretion cannot improve on the noncooperative outcome, is the card's main statement. A companion page states that, near the noncooperative policies, a constraint on the subsidy alone leaves the terms of trade and Foreign welfare unchanged to first order, and with linear Home demand and supply this holds for every constraint on the subsidy.
 
 ## Idea
 
