@@ -44,6 +44,14 @@ Irwin Series*, INTEGERS 26 (2026), Article A11, Notation and Terminology. -/
 public def digitCount (b d n : ℕ) : ℕ :=
   (Nat.digits b n).count d
 
+/-- **Digit counts add across a suffix split.** If the base-$b$ digits of $m$ consist of the
+low-order list $L$ followed by the digits of $n$ (least significant first), the count in $m$
+is the count in $L$ plus the count in $n$. -/
+public theorem digitCount_eq_count_add_of_digits_eq_append {b d m n : ℕ} {L : List ℕ}
+    (h : Nat.digits b m = L ++ Nat.digits b n) :
+    digitCount b d m = L.count d + digitCount b d n := by
+  simp only [digitCount, h, List.count_append]
+
 /-- **Integer length.** For natural numbers $b$ and $n$, the integer length of $n$ in base $b$ is
 the number of digits in the minimal base-$b$ representation of $n$ (its base-$b$ digits without
 leading zeros); in particular $0$ has length $0$.
@@ -166,6 +174,25 @@ Source: Jean-François Burnol, *Measures for the Summation of Irwin
 Series*, INTEGERS 26 (2026), Article A11, Theorem 3. -/
 public noncomputable def leadingIrwinSum (b d k n : ℕ) : ℝ :=
   ∑' m : ℕ, leadingReciprocalTerm b d k n m
+
+/-- **Identifying a prefix-restricted Irwin sum.** If the prefix-restricted reciprocal terms
+in base $b$ with digit $d$, count $k$ and prefix $n$ sum to $s$, then the corresponding
+prefix-restricted Irwin sum is $s$. -/
+public theorem leadingIrwinSum_eq_of_hasSum {b d k n : ℕ} {s : ℝ}
+    (h : HasSum (leadingReciprocalTerm b d k n) s) : leadingIrwinSum b d k n = s :=
+  h.tsum_eq
+
+/-- **Nonzero prefix-restricted reciprocal terms.** The term at $m$ is nonzero exactly when
+$m$ is positive, its base-$b$ digit list is at least as long as that of $n$, its leading digits
+of that length give $n$, and its base-$b$ digit count for $d$ is $k$. -/
+public theorem leadingReciprocalTerm_ne_zero_iff {b d k n m : ℕ} :
+    leadingReciprocalTerm b d k n m ≠ 0 ↔
+      0 < m ∧ integerLength b n ≤ integerLength b m ∧
+        leadingDigits b (integerLength b n) m = n ∧ digitCount b d m = k := by
+  unfold leadingReciprocalTerm
+  split_ifs with h
+  · simp [h, Nat.ne_of_gt h.1]
+  · simp [h]
 
 /-- **Ordinary moments of the Irwin measures.** For natural numbers $b$, $d$, $k$, $m$ with
 $d < b$, the ordinary moment $u_{k;m}$ is the integral of $x^m$ over $[0,1)$ with respect to the
