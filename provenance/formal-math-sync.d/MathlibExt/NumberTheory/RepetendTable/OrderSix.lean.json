@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/RepetendTable/OrderSix.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9aeb28b518b5dfb38c5af879b803c94d4f1c3c525421a42584f0b39251834d21", "rationale": "Moved the order-six residue theorem from WantedExt/NumberTheory/RepetendTableWanted.lean when proved, preserving its name and statement. Its docstring restatement from #987 awaits backport. Also: Prove repetend_column_zero_ne_five here, preserving the moved statement, name and docstring. Also: Prove the residue and product formulas of Lemma 35 using unit cancellation and the Chinese remainder theorem. Also: Reuse the existing prime-power square identity from DigitDifference and derive the cube from it."}
+  ]
+}

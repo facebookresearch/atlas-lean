@@ -10,15 +10,24 @@ module
 
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.GroupTheory.OrderOfElement
+public import Mathlib.Order.Interval.Finset.Nat
+import Mathlib.Data.Nat.Totient
+import Mathlib.GroupTheory.Perm.Cycle.Type
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 import MathlibExt.NumberTheory.RepetendTable.DigitDifference
+import MathlibExt.NumberTheory.RepetendTable.LastDigit
 
 /-!
-# Small residues excluded by order six
+# Order-six residues and repetend columns
 
 An element of order six modulo a positive power of a prime congruent to one modulo six
 differs from zero, one, minus one, two and the inverse of two.
+
+For the same prime `p`, `k ≥ 1` and `t ∈ {1, 2}`, columns zero and five of the order-six
+repetend table of `1 / (t * p ^ k)` differ. Cauchy's theorem provides a unit of order three;
+multiplying it by `-1` gives a row of order six, so the nonzero last digit distinguishes
+column five from the all-zero first column.
 
 For such a prime power `q`, a natural base `b < n` of order six modulo `n = q` or `n = 2 * q`
 has cube congruent to `−1` modulo `n`. Its square is congruent to `b − 1` modulo `q`.
@@ -28,8 +37,9 @@ follow from the cube and square formulas.
 
 ## References
 
-* R. J. Booth and D. J. Horton, *Matched Column Sets in Repetend Tables*, INTEGERS 25 (2025),
-  Article A26, Lemma 16 (p. 24) and Lemma 35 (pp. 39–40).
+* R. J. Booth and D. J. Horton, *Matched Column Sets in Repetend Tables*,
+  INTEGERS 25 (2025), Article A26, Lemma 16 (p. 24), Lemma 25 (p. 36),
+  Lemma 35 (pp. 39–40), and Lemma 37 (p. 40).
   https://math.colgate.edu/~integers/z26/z26.pdf
 * The quadratic identity modulo the prime power uses `sub_sq_eq_one_of_orderOf_six` from
   `MathlibExt.NumberTheory.RepetendTable.DigitDifference`.
@@ -74,6 +84,69 @@ theorem orderOf_eq_six_ne_small_residues (p k : ℕ) (hp : p.Prime) (hp6 : p % 6
     exact hmin 2 (by decide) (by decide) (by simp)
   · rintro rfl
     exact hb3 (cube_of_six hb6)
+
+/-- **Columns $0$ and $5$ of the order-$6$ repetend table of $t p^k$ differ.** Let $p$ be a prime
+with $p \equiv 1 \pmod 6$, let $k \ge 1$ and $t \in \{1, 2\}$, and put $n = t p^k$. Let the rows be
+the integers $b$ with $1 \le b < n$, $\gcd(b, n) = 1$ and multiplicative order $6$ modulo $n$, and
+let column $j$ be the multiset of the digits $\lfloor b^{j+1}/n \rfloor \bmod b$ over these rows.
+Then columns $0$ and $5$ are different.
+
+Source: R. J. Booth and D. J. Horton, *Matched Column Sets in Repetend Tables*, INTEGERS 25 (2025),
+Article A26, Lemma 37 (`integers-2025-A26-lem-37`). -/
+theorem repetend_column_zero_ne_five (p k t : ℕ) (hp : p.Prime) (hp6 : p % 6 = 1)
+    (hk : 0 < k) (ht : t = 1 ∨ t = 2) :
+    let n := t * p ^ k
+    let B := (Finset.Ico 1 n).filter fun b => Nat.Coprime b n ∧ orderOf (b : ZMod n) = 6
+    (B.val.map fun b => b ^ (0 + 1) / n % b) ≠ B.val.map fun b => b ^ (5 + 1) / n % b := by
+  intro n B hmatch
+  have hpq : p ≤ p ^ k := by
+    simpa using (Nat.pow_le_pow_right hp.pos (show 1 ≤ k from hk))
+  have hn : 2 < n := by
+    have hq : p ^ k ≤ n := Nat.le_mul_of_pos_left _ (by omega)
+    have := hp.two_le
+    omega
+  have : NeZero n := ⟨by omega⟩
+  have : Fact (1 < n) := ⟨by omega⟩
+  have : Fact (Nat.Prime 3) := ⟨by decide⟩
+  have hφ : 3 ∣ (p ^ k).totient := by
+    rw [Nat.totient_prime_pow hp hk]
+    exact dvd_mul_of_dvd_right (Nat.dvd_of_mod_eq_zero (by omega : (p - 1) % 3 = 0)) _
+  have hφn : 3 ∣ n.totient := by
+    rcases ht with rfl | rfl
+    · simpa [n] using hφ
+    · have hcop : Nat.Coprime 2 (p ^ k) := by
+        simpa using Nat.coprime_pow_primes 1 k (by decide : Nat.Prime 2) hp (by omega)
+      simpa only [n, Nat.totient_mul hcop] using dvd_mul_of_dvd_right hφ (Nat.totient 2)
+  rw [← ZMod.card_units_eq_totient n] at hφn
+  obtain ⟨u, hu⟩ := exists_prime_orderOf_dvd_card (G := (ZMod n)ˣ) 3 hφn
+  have hneg : orderOf (-1 : (ZMod n)ˣ) = 2 := by
+    rw [Units.orderOf_neg_one, ZMod.ringChar_zmod_n, ite_eq_right (by omega)]
+  have hcomm : Commute u (-1 : (ZMod n)ˣ) := mul_comm _ _
+  let v := u * (-1 : (ZMod n)ˣ)
+  have hv : orderOf v = 6 := by
+    have hc : Nat.Coprime (orderOf u) (orderOf (-1 : (ZMod n)ˣ)) := by
+      rw [hu, hneg]
+      decide
+    simpa only [hu, hneg] using hcomm.orderOf_mul_eq_mul_orderOf_of_coprime hc
+  let b := (v : ZMod n).val
+  have hbn : b < n := ZMod.val_lt _
+  have hcop : Nat.Coprime b n := ZMod.val_coe_unit_coprime v
+  have hbo : orderOf (b : ZMod n) = 6 := by
+    rw [ZMod.natCast_zmod_val, orderOf_units, hv]
+  have hb : 2 ≤ b := by
+    by_contra! h
+    have : b = 0 ∨ b = 1 := by omega
+    rcases this with h | h <;> simp [h] at hbo
+  have hbB : b ∈ B :=
+    Finset.mem_filter.mpr ⟨Finset.mem_Ico.mpr ⟨by omega, hbn⟩, hcop, hbo⟩
+  have hlast : b ^ (5 + 1) / n % b ≠ 0 := by
+    simpa only [hbo] using repetend_last_digit_ne_zero n b (by omega) hb hcop
+  have hmem : b ^ (5 + 1) / n % b ∈ B.val.map (fun a => a ^ (5 + 1) / n % a) :=
+    Multiset.mem_map.mpr ⟨b, hbB, rfl⟩
+  rw [← hmatch] at hmem
+  obtain ⟨a, ha, hval⟩ := Multiset.mem_map.mp hmem
+  have ha' : a < n := (Finset.mem_Ico.mp (Finset.mem_filter.mp (show a ∈ B from ha)).1).2
+  exact hlast (by simpa [Nat.div_eq_of_lt ha'] using hval.symm)
 
 /-- **Powers of a base of order $6$ modulo $tp^k$.** Let $p$ be a prime with $p \equiv 1 \pmod 6$,
 let $k \ge 1$ and $t \in \{1, 2\}$ be natural numbers, and put $n = tp^k$. Let $b_1 < n$ be a
