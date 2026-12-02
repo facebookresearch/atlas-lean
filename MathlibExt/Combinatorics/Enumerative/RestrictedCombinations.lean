@@ -16,6 +16,7 @@ public import Mathlib.Data.Finset.Powerset
 public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.RingTheory.PowerSeries.Basic
 public import Mathlib.SetTheory.Cardinal.Finite
+import Mathlib.Algebra.Group.Pointwise.Finset.Basic
 import Mathlib.Algebra.Polynomial.Eval.Defs
 import Mathlib.Data.Finset.Preimage
 import Mathlib.Tactic.LinearCombination
@@ -442,6 +443,15 @@ public theorem restrictedCombinationCount_eq_restrictedOverlapTilingCount
   exact_mod_cast h.symm
 
 end
+
+/-- **Computing the total number of restricted combinations.** For a finite set `Q` of natural
+numbers and a natural number `n`, `restrictedCombinationTotal Q n` is the cardinality of the
+family of subsets of `{1, …, n}` in which no two distinct elements differ by an element of `Q`. -/
+public theorem restrictedCombinationTotal_eq_card_filter (Q : Finset ℕ) (n : ℕ) :
+    restrictedCombinationTotal Q n =
+      ((Finset.Icc 1 n).powerset.filter (fun s => ∀ a ∈ s, ∀ b ∈ s, a < b → b - a ∉ Q)).card := by
+  unfold restrictedCombinationTotal
+  simpa using sum_restrictedCombinationCount_mul Q n (fun _ => (1 : ℕ))
 
 namespace RestrictedTransfer
 
@@ -1068,6 +1078,7 @@ public theorem restrictedCombinationTotal_one_six_genFun :
 namespace GapComposition
 
 open Finset
+open scoped Pointwise
 
 -- Positions are one-based; a selected position must leave room for its final `q` cells.
 private def Valid (p q m : ℕ) (s : Finset ℕ) : Prop :=
@@ -1115,14 +1126,8 @@ private theorem run_valid {p q j : ℕ} (hqp : q < 2 * p) :
       rw [Nat.add_mul] at hmul
       omega
 
-private def shift (b : ℕ) (s : Finset ℕ) : Finset ℕ := s.image (b + ·)
-
 private def suffix (b : ℕ) (s : Finset ℕ) : Finset ℕ :=
   (s.filter (b < ·)).image (· - b)
-
-private theorem mem_shift {b x : ℕ} {s : Finset ℕ} :
-    x ∈ shift b s ↔ ∃ y ∈ s, x = b + y := by
-  simp only [shift, mem_image, eq_comm]
 
 private theorem mem_suffix {b x : ℕ} {s : Finset ℕ} :
     x ∈ suffix b s ↔ 0 < x ∧ b + x ∈ s := by
@@ -1145,32 +1150,37 @@ private theorem valid_suffix {p q m b : ℕ} {s : Finset ℕ} (hs : Valid p q m 
     simpa only [Nat.add_sub_add_left] using h
 
 private theorem valid_append {p q b m : ℕ} {s t : Finset ℕ}
-    (hs : Valid p q b s) (ht : Valid p q m t) : Valid p q (b + m) (s ∪ shift b t) := by
+    (hs : Valid p q b s) (ht : Valid p q m t) : Valid p q (b + m) (s ∪ (({b} : Finset ℕ) + t)) := by
   constructor
   · intro x hx
     rcases mem_union.mp hx with hx | hx
     · obtain ⟨hp, hb⟩ := hs.1 _ hx
       exact ⟨hp, by omega⟩
-    · obtain ⟨y, hy, rfl⟩ := mem_shift.mp hx
+    · simp only [mem_add, mem_singleton, exists_eq_left] at hx
+      obtain ⟨y, hy, rfl⟩ := hx
       obtain ⟨hp, hb⟩ := ht.1 _ hy
       exact ⟨by omega, by omega⟩
   · intro x hx y hy hxy
     rcases mem_union.mp hx with hx | hx <;> rcases mem_union.mp hy with hy | hy
     · exact hs.2 _ hx _ hy hxy
-    · obtain ⟨z, hz, rfl⟩ := mem_shift.mp hy
+    · simp only [mem_add, mem_singleton, exists_eq_left] at hy
+      obtain ⟨z, hz, rfl⟩ := hy
       have h := (hs.1 _ hx).2
       have h' := (ht.1 _ hz).1
       exact Or.inr (by omega)
-    · obtain ⟨z, hz, rfl⟩ := mem_shift.mp hx
+    · simp only [mem_add, mem_singleton, exists_eq_left] at hx
+      obtain ⟨z, hz, rfl⟩ := hx
       have h := (hs.1 _ hy).2
       omega
-    · obtain ⟨a, ha, rfl⟩ := mem_shift.mp hx
-      obtain ⟨c, hc, rfl⟩ := mem_shift.mp hy
+    · simp only [mem_add, mem_singleton, exists_eq_left] at hx
+      obtain ⟨a, ha, rfl⟩ := hx
+      simp only [mem_add, mem_singleton, exists_eq_left] at hy
+      obtain ⟨c, hc, rfl⟩ := hy
       simpa only [Nat.add_sub_add_left] using ht.2 a ha c hc (by omega)
 
 private def decode (p q : ℕ) : List ℕ → Finset ℕ
   | [] => ∅
-  | b :: l => hits p q b ∪ shift b (decode p q l)
+  | b :: l => hits p q b ∪ (({b} : Finset ℕ) + (decode p q l))
 
 private theorem decode_valid {p q : ℕ} (hp : 0 < p) (hq : 0 < q) (hqp : q < 2 * p)
     (l : List ℕ) (hl : ∀ b ∈ l, Part p q b) : Valid p q l.sum (decode p q l) := by
@@ -1185,22 +1195,24 @@ private theorem decode_valid {p q : ℕ} (hp : 0 < p) (hq : 0 < q) (hqp : q < 2 
       exact run_valid hqp
 
 private theorem suffix_union_shift {p q b m : ℕ} {s t : Finset ℕ}
-    (hs : Valid p q b s) (ht : Valid p q m t) : suffix b (s ∪ shift b t) = t := by
+    (hs : Valid p q b s) (ht : Valid p q m t) : suffix b (s ∪ (({b} : Finset ℕ) + t)) = t := by
   ext x
   rw [mem_suffix, mem_union]
   constructor
   · rintro ⟨hx, hm | hm⟩
     · have h := (hs.1 _ hm).2
       omega
-    · obtain ⟨y, hy, he⟩ := mem_shift.mp hm
+    · simp only [mem_add, mem_singleton, exists_eq_left] at hm
+      obtain ⟨y, hy, he⟩ := hm
       rwa [show x = y by omega]
   · intro hx
-    exact ⟨(ht.1 _ hx).1, Or.inr (mem_shift.mpr ⟨x, hx, rfl⟩)⟩
+    exact ⟨(ht.1 _ hx).1, Or.inr (mem_add.mpr ⟨b, mem_singleton_self _, x, hx, rfl⟩)⟩
 
 private theorem one_notMem_shift {p q b m : ℕ} {s : Finset ℕ} (hb : 0 < b)
-    (hs : Valid p q m s) : 1 ∉ shift b s := by
+    (hs : Valid p q m s) : 1 ∉ (({b} : Finset ℕ) + s) := by
   intro h
-  obtain ⟨y, hy, he⟩ := mem_shift.mp h
+  simp only [mem_add, mem_singleton, exists_eq_left] at h
+  obtain ⟨y, hy, he⟩ := h
   have hh := (hs.1 _ hy).1
   omega
 
@@ -1209,27 +1221,30 @@ private theorem one_notMem_shift {p q b m : ℕ} {s : Finset ℕ} (hb : 0 < b)
 private theorem first_part_unique {p q b c m m' : ℕ} (hp : 0 < p) (hpq : p < q)
     {s t : Finset ℕ} (hb : Part p q b) (hc : Part p q c)
     (hs : Valid p q m s) (ht : Valid p q m' t)
-    (he : hits p q b ∪ shift b s = hits p q c ∪ shift c t) : b = c := by
+    (he : hits p q b ∪ (({b} : Finset ℕ) + s) = hits p q c ∪ (({c} : Finset ℕ) + t)) : b = c := by
   have hq : 0 < q := by omega
-  have unitNot (u : Finset ℕ) (hm : ∃ m, Valid p q m u) : 1 ∉ hits p q 1 ∪ shift 1 u := by
+  have unitNot (u : Finset ℕ) (hm : ∃ m, Valid p q m u) :
+      1 ∉ hits p q 1 ∪ (({1} : Finset ℕ) + u) := by
     obtain ⟨m, hu⟩ := hm
     simpa only [hits_one, empty_union] using one_notMem_shift (by decide : 0 < 1) hu
-  have runYes (u : Finset ℕ) (j : ℕ) : 1 ∈ hits p q (q + 1 + j * p) ∪ shift (q + 1 + j * p) u :=
+  have runYes (u : Finset ℕ) (j : ℕ) :
+      1 ∈ hits p q (q + 1 + j * p) ∪ (({q + 1 + j * p} : Finset ℕ) + u) :=
     mem_union_left _ (by rw [hits_run hp hq]; exact mem_run.mpr ⟨0, by omega, by simp⟩)
   have different {i j : ℕ} (hij : i < j) {u v : Finset ℕ} {n : ℕ} (hu : Valid p q n u) :
-      hits p q (q + 1 + i * p) ∪ shift (q + 1 + i * p) u ≠
-        hits p q (q + 1 + j * p) ∪ shift (q + 1 + j * p) v := by
+      hits p q (q + 1 + i * p) ∪ (({q + 1 + i * p} : Finset ℕ) + u) ≠
+        hits p q (q + 1 + j * p) ∪ (({q + 1 + j * p} : Finset ℕ) + v) := by
     intro he
     have hm : 1 + (i + 1) * p ∈ run p j := mem_run.mpr ⟨i + 1, by omega, rfl⟩
     rw [hits_run hp hq, hits_run hp hq] at he
-    have hx := mem_union.mp (he ▸ (mem_union_left (shift (q + 1 + j * p) v) hm) :
-      1 + (i + 1) * p ∈ run p i ∪ shift (q + 1 + i * p) u)
+    have hx := mem_union.mp (he ▸ (mem_union_left (({q + 1 + j * p} : Finset ℕ) + v) hm) :
+      1 + (i + 1) * p ∈ run p i ∪ (({q + 1 + i * p} : Finset ℕ) + u))
     rcases hx with hx | hx
     · obtain ⟨k, hk, hkp⟩ := mem_run.mp hx
       have hmul := Nat.mul_le_mul_right p hk
       rw [Nat.add_mul] at hkp
       omega
-    · obtain ⟨y, hy, hey⟩ := mem_shift.mp hx
+    · simp only [mem_add, mem_singleton, exists_eq_left] at hx
+      obtain ⟨y, hy, hey⟩ := hx
       have hy₀ := (hu.1 _ hy).1
       rw [Nat.add_mul] at hey
       omega
@@ -1320,9 +1335,9 @@ private theorem run_prefix {p q m : ℕ} (hp : 0 < p) (hpq : p < q)
     rcases hs.2 _ hmm _ hx (by omega) with hg | hg <;> omega
 
 private theorem split_at {b : ℕ} {s t : Finset ℕ} (hsub : t ⊆ s) (hcover : ∀ x ∈ s, x ∈ t ∨ b < x) :
-    t ∪ shift b (suffix b s) = s := by
+    t ∪ (({b} : Finset ℕ) + (suffix b s)) = s := by
   ext x
-  rw [mem_union, mem_shift]
+  simp only [mem_union, mem_add, mem_singleton, exists_eq_left]
   constructor
   · rintro (hx | ⟨y, hy, rfl⟩)
     · exact hsub hx
@@ -1397,13 +1412,14 @@ private noncomputable def compositionEquiv {p q : ℕ} (hpq : p < q) (hqp : q < 
         rcases hparts b hb with rfl | ⟨j, rfl⟩ <;> omega
       exact ⟨⟨⟨l, hpos, hsum⟩, fun b hb => (part_iff p q b).mp (hparts b hb)⟩, Subtype.ext hs⟩
 
-private theorem mem_words_iff_valid (p q n : ℕ) (s : Finset ℕ) :
-    s ∈ RestrictedTransfer.words ((Icc 1 q).erase p) ∅ n ↔ Valid p q (n + q) s := by
+private theorem mem_card_filter_iff_valid (p q n : ℕ) (s : Finset ℕ) :
+    s ∈ (Icc 1 n).powerset.filter
+      (fun t => ∀ a ∈ t, ∀ b ∈ t, a < b → b - a ∉ (Icc 1 q).erase p) ↔
+      Valid p q (n + q) s := by
   have hg (a b : ℕ) (h : a < b) : b - a ∉ (Icc 1 q).erase p ↔ b - a = p ∨ q < b - a := by
     simp only [mem_erase, mem_Icc]
     omega
-  simp only [RestrictedTransfer.mem_words, RestrictedTransfer.Compatible,
-    RestrictedTransfer.Separated, notMem_empty, not_false_eq_true, implies_true, and_true, Valid]
+  simp only [mem_filter, mem_powerset, Valid]
   constructor
   · rintro ⟨hs, h⟩
     refine ⟨fun x hx => ?_, fun a ha b hb hab => (hg a b hab).mp (h a ha b hb hab)⟩
@@ -1430,8 +1446,8 @@ public theorem restrictedCombinationTotal_Icc_erase_eq_card_compositions
     restrictedCombinationTotal ((Finset.Icc 1 q).erase p) n =
       Nat.card {c : Composition (n + q) //
         ∀ b ∈ c.blocks, b = 1 ∨ (q + 1 ≤ b ∧ p ∣ b - (q + 1))} := by
-  rw [RestrictedTransfer.total_eq_card_words, ← Nat.subtype_card _
-    (GapComposition.mem_words_iff_valid p q n)]
+  rw [restrictedCombinationTotal_eq_card_filter, ← Nat.subtype_card _
+    (GapComposition.mem_card_filter_iff_valid p q n)]
   exact Nat.card_congr (GapComposition.compositionEquiv hpq hqp (n + q)).symm
 
 end MetaMathlibExt
