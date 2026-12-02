@@ -41,8 +41,9 @@ zygotes of genotype `g` at the rate `Z_g = ∑ F_a * F_b` over the ordered pairs
 `ab` (`zygoteRate_mk`). The genotype frequencies evolve by `x' = field f p x`, that is
 `x_g' = Z_g - ψ ^ 2 * x_g`, where `ψ ^ 2` is a density-dependent death rate: the total frequency
 changes at the rate `ψ ^ 2 * (1 - ∑ g, x g)` (`sum_field`). `mendelian g c` is the Mendelian
-gamete-production probability (the fraction of the two alleles of `g` that equal `c`), and
-`alleleFreq x c = ∑ g, mendelian g c * x g` is the frequency of `c` among gene copies.
+gamete-production probability (the fraction of the two alleles of `g` that equal `c`), and for
+genotype frequencies `x` (nonnegative, summing to `1`) `alleleFreq x c = ∑ g, mendelian g c * x g`
+is the frequency of `c` among gene copies.
 
 ## Main result
 
@@ -121,10 +122,6 @@ theorem mendelian_diag (a c : α) : mendelian s(a, a) c = if a = c then 1 else 0
 theorem mendelian_nonneg (g : Sym2 α) (c : α) : 0 ≤ mendelian g c := by
   induction g using Sym2.inductionOn with
   | hf a b => simp only [mendelian_mk]; positivity
-
-theorem mendelian_le_one (g : Sym2 α) (c : α) : mendelian g c ≤ 1 := by
-  induction g using Sym2.inductionOn with
-  | hf a b => simp only [mendelian_mk]; split_ifs <;> norm_num
 
 theorem mendelian_eq_zero {g : Sym2 α} {c : α} (h : c ∉ g) : mendelian g c = 0 := by
   induction g using Sym2.inductionOn with
@@ -209,6 +206,8 @@ theorem zygoteRate_mk (F : α → ℝ) (a b : α) :
   · rw [Finset.sum_pair (by simp [h])]
     ring
 
+-- If only drive carriers transmit the drive, the drive gamete rate changes at the rate
+-- `driveGrowth f p D x * F_D` along the vector field.
 theorem gameteRate_field (f : Sym2 α → ℝ) (p : Sym2 α → α → ℝ) {D : α}
     (hD : ∀ g, D ∉ g → p g D = 0) (x : Sym2 α → ℝ) :
     gameteRate f p (field f p x) D = driveGrowth f p D x * gameteRate f p x D := by
@@ -709,17 +708,18 @@ theorem exists_rate_bounds {f : Sym2 α → ℝ} {p : Sym2 α → α → ℝ} {W
 the drive `D ≠ W`. Let the viabilities be positive, let each `p g` be a probability vector
 (`p g c ≥ 0` and `∑ c, p g c = 1`), let every genotype other than the drive heterozygote `WD`
 segregate in Mendelian fashion (`p g = mendelian g`), and let homing bias the heterozygote's
-transmission: `1 / 2 ≤ p_{WD,D}`, so that `p_{WD,D} ≤ 1` and its other gametes carry `W` or the
-other alleles in any proportions. Write `p_{WD,D} = p s(W, D) D`, `f_{WD} = f s(W, D)`,
-`f_{WW} = f s(W, W)`, `λ = (2 * p_{WD,D} * f_{WD} - f_{WW}) * f_{WW}`, `x*` for the drive-free
-state (every individual `WW`), `F_D x = gameteRate f p x D` for the drive gamete rate and
-`q x = alleleFreq x D` for the drive allele frequency. A solution on `[0, T]` is a curve `x` with
-derivative `field f p (x t)` at every `t ∈ [0, T]`, and distances are sup-norm distances between
-genotype-frequency vectors. Then:
+transmission: `1 / 2 ≤ p_{WD,D}`. Nothing else is assumed: the heterozygote's other gametes may
+carry `W` or the other alleles in any proportions. Write `p_{WD,D} = p s(W, D) D`,
+`f_{WD} = f s(W, D)`, `f_{WW} = f s(W, W)`, `λ = (2 * p_{WD,D} * f_{WD} - f_{WW}) * f_{WW}`,
+`x* = driveFree W` for the drive-free state, in which every individual is `WW`,
+`F_D x = gameteRate f p x D` for the drive gamete rate and `q x = alleleFreq x D` for the drive
+allele frequency. A solution on `[0, T]` is a curve `x` with derivative `field f p (x t)` at every
+`t ∈ [0, T]`, and distances are sup-norm distances between genotype-frequency vectors. Then:
 
 * `x*` is an equilibrium: `field f p x* = 0`.
-* `λ` is an eigenvalue of the derivative `L` of `field f p` at `x*`, and
-  `F_D (L y) = λ * F_D y` for every `y`: to first order at `x*`, `F_D` changes at the rate `λ`.
+* `λ` is an eigenvalue of the derivative `L = fderiv ℝ (field f p) x*` of the vector field at
+  `x*`, and `F_D (L y) = λ * F_D y` for every `y`: to first order at `x*`, `F_D` changes at the
+  rate `λ`.
 * There is `C > 0` such that for every `ε > 0` there is `r > 0` such that every solution on
   `[0, T]` that starts in the nonnegative orthant and stays within distance `r` of `x*` satisfies
   `q (x 0) * exp ((λ - ε) * t) ≤ C * q (x t)` and `q (x t) ≤ C * q (x 0) * exp ((λ + ε) * t)`
