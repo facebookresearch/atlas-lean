@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import CSLibExt.Bioinformatics.Genomics.InterleavedBreakpoints
+import Domains.Biology.CancerGenomics.InterleavedBreakpoints
 import Mathlib.Tactic.FinCases
 
 /-!
@@ -21,7 +21,7 @@ join forms a singleton. Closed intervals touching at one endpoint need not inter
 
 @[expose] public section
 
-namespace Cslib.Bioinformatics.Genomics.InterleavedBreakpoints
+namespace Domains.Biology.CancerGenomics.InterleavedBreakpoints
 
 private def chain : Fin 3 → BreakpointInterval ℕ
   | 0 => ⟨1, 5, by decide⟩
@@ -118,16 +118,21 @@ example : maxClusterSize (fun i : Fin 0 => i.elim0 : Fin 0 → BreakpointInterva
   classical
   simp [maxClusterSize]
 
--- Four ordered points have three matchings; eight of the 24 labeled placements cross.
-example : (∑ σ : Fin 2 × Bool ≃ Fin 4,
-    if Interleaved (placedChord σ 0) (placedChord σ 1) then 1 else 0) = 8 := by
-  have h := three_mul_crossing_placements (0 : Fin 2) 1 (by decide)
-  let e : Fin 2 × Bool ≃ Fin 4 := Fintype.equivOfCardEq (by decide)
-  change 3 * (∑ σ : Fin 2 × Bool ≃ Fin 4,
-    if Interleaved (placedChord σ 0) (placedChord σ 1) then 1 else 0) = Fintype.card _ at h
-  rw [Fintype.card_equiv e] at h
-  change 3 * _ = 24 at h
-  omega
+-- These two variants form singleton components in the unpadded graph.
+private def nearby : Bool → BreakpointInterval ℕ
+  | false => ⟨10, 20, by decide⟩
+  | true => ⟨22, 30, by decide⟩
+
+private theorem nearby_singletons (i : Bool) :
+    clusterSize ((interleavingGraph nearby).connectedComponentMk i) = 1 := by
+  apply clusterSize_of_isolated
+  intro j
+  cases i <;> cases j <;> decide
+
+-- Padding the same input by one base at both ends makes the closed intervals meet at 21.
+private theorem padded_meet_at_21 :
+    21 ∈ Set.Icc ((nearby false).left - 1) ((nearby false).right + 1) ∩
+      Set.Icc ((nearby true).left - 1) ((nearby true).right + 1) := by decide
 
 -- Stretching a chromosome need not hit every target coordinate, but preserves connectivity.
 private theorem double_strictMono : StrictMono (fun x : ℕ => 2 * x) :=
@@ -138,4 +143,4 @@ example : (interleavingGraph (fun i => (chain i).map _ double_strictMono)).conne
   apply (sameCluster_map_iff chain _ double_strictMono 0 2).mpr
   exact Eq.symm (show 2 ∈ C.supp from chainSupport ▸ Set.mem_univ 2)
 
-end Cslib.Bioinformatics.Genomics.InterleavedBreakpoints
+end Domains.Biology.CancerGenomics.InterleavedBreakpoints
