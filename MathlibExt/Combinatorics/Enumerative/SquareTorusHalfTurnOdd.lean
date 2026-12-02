@@ -24,7 +24,7 @@ identity, the square formula is the odd-by-odd rectangular formula with equal si
   <https://cs.uwaterloo.ca/journals/JIS/VOL27/Kagey/kagey6.pdf>
 -/
 
-namespace MetaMathlibExt.SquareTorusHalfTurnOdd
+namespace MetaMathlibExt
 
 /-- **Fixed tilings of the odd square torus under a half-turn.** Let $n$ be an odd positive
 integer, $T$ a finite set of tile designs and $\sigma$ a permutation of $T$ with $\sigma^2 = 1$,
@@ -42,4 +42,4 @@ public theorem squareTorus_r2_odd {T : Type*} [Fintype T] [DecidableEq T]
       n ^ 2 * Fintype.card T ^ ((n ^ 2 - 1) / 2) * tileFixedCount σ 1 := by
   simpa only [pow_two] using rectangularTorus_r2_odd_odd n n σ hσ hn hn
 
-end MetaMathlibExt.SquareTorusHalfTurnOdd
+end MetaMathlibExt

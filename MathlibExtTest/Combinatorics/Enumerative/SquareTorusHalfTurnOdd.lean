@@ -36,5 +36,4 @@ example : torusShiftSum 1 1 (cellR2 1 1) (Equiv.swap (0 : Fin 2) 1) = 0 ∧
 -- A client can also use the general theorem before computing any design counts.
 example : torusShiftSum 1 1 (cellR2 1 1) (Equiv.swap (0 : Fin 2) 1) =
     tileFixedCount (Equiv.swap (0 : Fin 2) 1) 1 := by
-  simpa using
-    SquareTorusHalfTurnOdd.squareTorus_r2_odd 1 (Equiv.swap (0 : Fin 2) 1) (by simp [sq]) (by decide)
+  simpa using squareTorus_r2_odd 1 (Equiv.swap (0 : Fin 2) 1) (by simp [sq]) (by decide)
