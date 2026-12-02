@@ -190,6 +190,7 @@ private lemma tensor_value (a b : ℤ) :
   change multiply.hom ((scale a ⊗ₘ scale b) ((1 : ℤ) ⊗ₜ[ℤ] (1 : ℤ))) = a * b
   rw [ModuleCat.MonoidalCategory.tensorHom_tmul]
   simp [scale, multiply_tmul]
+  exact multiply_tmul a b
 
 private def input : T.X 0 := i₀₀.hom ((1 : ℤ) ⊗ₜ[ℤ] (1 : ℤ))
 private def oddInput : T.X 1 := i₁₀.hom ((2 : ℤ) ⊗ₜ[ℤ] (1 : ℤ))
