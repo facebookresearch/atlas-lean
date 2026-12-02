@@ -5,9 +5,9 @@
     "kind": "newly authored importing consumer",
     "upstream_snapshot": null
   },
-  "source_sha256": "756e1296f24aabbe0d9067939e644b40293adeda66daab101ef730bf58e09f55",
-  "source_bytes": 4472,
-  "source_lines": 115,
+  "source_sha256": "fba910769bd4e9a45080f3412d5812e9b63603c0f6b94192e402e0098559ffe7",
+  "source_bytes": 4498,
+  "source_lines": 114,
   "author_notice": "Author: @toskua",
   "project_imports": [
     "MathlibExt.LinearAlgebra.Matrix.GeneralLinearGroup.Whitehead",

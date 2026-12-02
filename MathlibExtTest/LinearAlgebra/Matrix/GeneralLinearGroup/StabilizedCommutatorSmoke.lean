@@ -45,7 +45,7 @@ private lemma upper_mul_lower :
     upper, lower, Matrix.GeneralLinearGroup.coe_elementary]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    norm_num [Matrix.mul_fin_two, Matrix.single, Matrix.one_apply]
+    norm_num [Matrix.mul_apply, Fin.sum_univ_two, Matrix.single, Matrix.one_apply]
 
 /-- The chosen elementary units have genuinely different multiplication orders. -/
 example : upper * lower ≠ lower * upper := by
@@ -54,7 +54,7 @@ example : upper * lower ≠ lower * upper := by
     (fun g : GL (Fin 2) ℚ => (g : Matrix (Fin 2) (Fin 2) ℚ) 0 0) h
   simp only [Matrix.GeneralLinearGroup.coe_mul,
     upper, lower, Matrix.GeneralLinearGroup.coe_elementary] at hentry
-  norm_num [Matrix.mul_fin_two, Matrix.single, Matrix.one_apply] at hentry
+  norm_num [Matrix.mul_apply, Fin.sum_univ_two, Matrix.single, Matrix.one_apply] at hentry
 
 private lemma commutator_matrix :
     ((⁅upper, lower⁆ : GL (Fin 2) ℚ) : Matrix (Fin 2) (Fin 2) ℚ) =
@@ -64,7 +64,7 @@ private lemma commutator_matrix :
     Matrix.GeneralLinearGroup.coe_mul, Matrix.GeneralLinearGroup.coe_elementary]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    norm_num [Matrix.mul_fin_two, Matrix.single, Matrix.one_apply]
+    norm_num [Matrix.mul_apply, Fin.sum_univ_two, Matrix.single, Matrix.one_apply]
 
 /-- The explicit commutator is computed from the two public elementary units. -/
 example :
@@ -103,8 +103,7 @@ example :
       (g : Matrix (Fin 2) (Fin 2) (ℚ × ℚ)) 1 0 = (0, 3) := by
   dsimp only
   simp [Matrix.GeneralLinearGroup.coe_prodEquiv_symm_apply,
-    upper, lower, Matrix.GeneralLinearGroup.coe_elementary,
-    Matrix.single, Matrix.one_apply]
+    upper, lower, Matrix.GeneralLinearGroup.coe_elementary, Matrix.single]
 
 /-- Stabilization of the empty matrix produces the one-by-one identity. -/
 example :
