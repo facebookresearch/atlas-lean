@@ -76,6 +76,11 @@ theorem isKDescendant_zero (R : ℤ → ℤ → Prop) (m n : ℤ) :
     IsKDescendant R 0 m n ↔ n = m :=
   Iff.rfl
 
+/- A positive-length walk splits into a shorter walk and a final edge. -/
+theorem isKDescendant_succ (R : ℤ → ℤ → Prop) (k : ℕ) (m n : ℤ) :
+    IsKDescendant R (k + 1) m n ↔ ∃ x, IsKDescendant R k m x ∧ R x n :=
+  Iff.rfl
+
 /-- **The $1$-descendants are the out-neighbours.** Let $R$ be a digraph on $\mathbb{Z}$ and let
 $m, n \in \mathbb{Z}$. Then $n$ is a $1$-descendant of $m$ in $R$ if and only if $R$ has an edge
 $m \to n$.
@@ -97,6 +102,11 @@ Binary Representations of Integers*, INTEGERS 26 (2026), Article A107, Section 2
 (cycles `C = (c₁, …, c_t)`). -/
 def IsDigraphCycle (R : ℤ → ℤ → Prop) (c : List ℤ) : Prop :=
   c ≠ [] ∧ c.Nodup ∧ (c ++ c.take 1).IsChain R
+
+/- A cycle is a nonempty, duplicate-free list whose edges close up. -/
+theorem isDigraphCycle_iff (R : ℤ → ℤ → Prop) (c : List ℤ) :
+    IsDigraphCycle R c ↔ c ≠ [] ∧ c.Nodup ∧ (c ++ c.take 1).IsChain R :=
+  Iff.rfl
 
 /-- **One-vertex cycles of a digraph on the integers.** Let $R$ be a digraph on $\mathbb{Z}$ and let
 $x \in \mathbb{Z}$. The one-element list $(x)$ is a cycle of $R$ if and only if $R$ has a loop

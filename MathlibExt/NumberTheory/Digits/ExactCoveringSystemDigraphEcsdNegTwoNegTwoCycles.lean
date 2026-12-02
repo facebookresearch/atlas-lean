@@ -184,6 +184,7 @@ private theorem orbit_inj (a : ℕ) (ha : 0 < a) (b : ℤ) :
 private theorem cycle_of_orbit (R : ℤ → ℤ → Prop) (f : ℕ → ℤ) (n : ℕ)
     (hn : 0 < n) (hp : f n = f 0) (hi : Set.InjOn f (Set.Iio n))
     (he : ∀ k, R (f k) (f (k + 1))) : IsDigraphCycle R ((List.range n).map f) := by
+  rw [isDigraphCycle_iff]
   refine ⟨by simpa using ne_of_gt hn, List.nodup_range.map_on ?_, ?_⟩
   · intro i hi' j hj' hij
     exact hi (List.mem_range.mp hi') (List.mem_range.mp hj') hij
@@ -284,7 +285,7 @@ public theorem ecsd_cycle_map_mul_iff (d₁ d₂ a t : ℤ) (ht : t ≠ 0) (c : 
     have h₀ : d₁ * (t * m) + 0 = t * (d₁ * m + 0) := by ring
     have h₁ : d₂ * (t * m) + t * a = t * (d₂ * m + a) := by ring
     rw [h₀, h₁, hinj.eq_iff, hinj.eq_iff]
-  simp only [IsDigraphCycle, ne_eq, List.map_eq_nil_iff, List.nodup_map_iff hinj,
+  simp only [isDigraphCycle_iff, ne_eq, List.map_eq_nil_iff, List.nodup_map_iff hinj,
     ← List.map_take, ← List.map_append, List.isChain_map, hadj]
 
 @[expose] public section
