@@ -18,7 +18,7 @@ summing over donors $\mathcal{D}_i$ and receivers $\mathcal{R}_i$ of $q_i$. Let 
 
 ## Depends on
 
-- [Chemical reaction network](../../../../Dynamics/smooth-dynamics/reaction-network.md)
+- [Chemical reaction network](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md)
 
 ## Expansion
 
