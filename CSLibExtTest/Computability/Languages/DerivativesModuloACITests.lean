@@ -15,13 +15,13 @@ public import CSLibExt.Computability.Languages.DerivativesModuloACI
 /-!
 # Tests for derivatives modulo ACI
 
-Derivatives by words; the derivatives of `a*` (Nipkow and Traytel, Section 4.1), pairwise
-distinct as expressions, while those by `a a`, `a a a` and `a a a a` are ACI-equivalent; the
-derivatives of `a* · b` by `a`, `b` and `a a`, states of the derivative automaton modulo ACI of
-their Figure 1, and its loop on `a` at the class of `((0 · a* + 1 · a*) · b + 0) + 0`; ACI
-equivalence on examples, an invariant that it preserves and so two expressions with the same
-language that it does not relate, and its minimality; and the automaton of `a* · b` and the
-comparison of derivative automata on concrete words.
+Derivatives by words; the derivatives of `a*` by the words `aⁿ` (Nipkow and Traytel,
+Section 4.1), pairwise distinct as expressions, while those by `a a`, `a a a` and `a a a a` are
+ACI-equivalent; the derivatives of `a* · b` by `a`, `b` and `a a`, states of the derivative
+automaton modulo ACI of their Figure 1, and its loop on `a` at the class of
+`((0 · a* + 1 · a*) · b + 0) + 0`; ACI equivalence on examples, an invariant that it preserves and
+so two expressions with the same language that it does not relate, and its minimality; and the
+automaton of `a* · b` and the comparison of derivative automata on concrete words.
 -/
 
 namespace RegularExpression.DerivativesModuloACITests
@@ -40,7 +40,7 @@ example (r : RegularExpression Char) (w : List Char) (a : Char) :
     (w ++ [a]).foldl deriv r = (w.foldl deriv r).deriv a := by
   simp
 
-/-! ## The derivatives of `a*` -/
+/-! ## The derivatives of `a*` by the words `aⁿ` -/
 
 example : ([] : List Char).foldl deriv aStar = aStar := rfl
 
