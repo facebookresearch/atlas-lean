@@ -14,8 +14,8 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 /-!
 # Equation of state of the ultra-relativistic electron gas
 
-Integrating the kinetic pressure of a cold, ultra-relativistic, spin-two Fermi gas up to
-its Fermi momentum gives the index-three equation of state
+Electrons have spin 1/2 and two spin states. Integrating the kinetic pressure of the cold,
+ultra-relativistic electron gas up to its Fermi momentum gives the index-three equation of state
 `P = PhyslibExt.Astrophysics.WhiteDwarf.electronPressureCoeff (ℏ c) m * ρ ^ (4/3)`.
 
 ## Main results
@@ -30,8 +30,8 @@ open PhyslibExt.Astrophysics.WhiteDwarf
 
 namespace PhyslibExt.Astrophysics.WhiteDwarf
 
-/-- Integrating the ultra-relativistic kinetic pressure of a zero-temperature spin-two
-Fermi gas and eliminating its Fermi momentum gives the index-three electron equation
+/-- Integrating the kinetic pressure of a cold ultra-relativistic electron gas with two
+spin states and eliminating its Fermi momentum gives the index-three electron equation
 of state. The mass per electron is `m`; the upper limit is `ℏ(3π²ρ/m)^(1/3)`. -/
 theorem ultraRelativisticPressure {ℏ c m ρ : ℝ} (hℏ : 0 < ℏ) (hc : 0 < c) (hm : 0 < m)
     (hρ : 0 ≤ ρ) :

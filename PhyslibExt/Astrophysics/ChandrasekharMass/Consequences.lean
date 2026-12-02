@@ -71,7 +71,7 @@ theorem electron_number_density {ℏ : ℝ} (hℏ : 0 < ℏ) (pF : ℝ) :
   field_simp
   ring
 
-/-- Charge neutrality and the spin-two state count determine the Fermi momentum;
+/-- Charge neutrality and the two electron spin states determine the Fermi momentum;
 substitution gives the electron polytropic coefficient for the kinetic pressure integral. -/
 theorem electron_pressure_of_neutrality {ℏ c m ρ pF : ℝ} (hh : 0 < ℏ) (hc : 0 < c)
     (hm : 0 < m) (hρ : 0 ≤ ρ) (hp : 0 ≤ pF)
