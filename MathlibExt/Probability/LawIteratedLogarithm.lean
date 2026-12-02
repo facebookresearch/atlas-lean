@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Probability.IdentDistrib
 
+import MathlibExt.Probability.Martingale.ExpPartialSum
 import Mathlib.Probability.BorelCantelli
 import Mathlib.Probability.CentralLimitTheorem
 import Mathlib.Probability.Martingale.OptionalStopping
@@ -1143,90 +1144,16 @@ private lemma lil_exp_partial_sum_submartingale
     Submartingale
       (fun i ω ↦ Real.exp (t * ∑ j ∈ Finset.range (i + 1), W j ω))
       (Filtration.natural W hWsm) μ := by
-  let 𝒢 := Filtration.natural W hWsm
-  let M := fun i ω ↦ Real.exp (t * ∑ j ∈ Finset.range (i + 1), W j ω)
-  have hWadp : StronglyAdapted 𝒢 W := Filtration.stronglyAdapted_natural hWsm
-  have hMsm : ∀ i, StronglyMeasurable[𝒢 i] (M i) := by
-    intro i
-    have hsum : StronglyMeasurable[𝒢 i]
-        (fun ω ↦ ∑ j ∈ Finset.range (i + 1), W j ω) := by
-      exact Finset.stronglyMeasurable_fun_sum (Finset.range (i + 1)) fun j hj ↦
-        (hWadp j).mono (𝒢.mono (Nat.le_of_lt_succ (Finset.mem_range.1 hj)))
-    exact Real.continuous_exp.comp_stronglyMeasurable (hsum.const_mul t)
-  have hMint : ∀ i, Integrable (M i) μ := by
-    intro i
-    refine lil_exp_integrable_of_abs_le
-      (B := t * ∑ j ∈ Finset.range (i + 1), C j)
-      (measurable_const.mul <| Finset.measurable_fun_sum _ fun j _ ↦ (hWsm j).measurable)
-      ?_
-    intro ω
-    rw [abs_mul, abs_of_nonneg ht]
-    apply mul_le_mul_of_nonneg_left _ ht
-    exact (Finset.abs_sum_le_sum_abs (fun j ↦ W j ω) _).trans <|
-      Finset.sum_le_sum fun j _ ↦ hC j ω
-  change Submartingale M 𝒢 μ
-  apply submartingale_of_setIntegral_le_succ hMsm hMint
-  intro i s hs
-  have hs0 : MeasurableSet s := 𝒢.le i s hs
-  let P := M i
-  let Q := fun ω ↦ Real.exp (t * W (i + 1) ω)
-  let G := s.indicator P
-  have hPsm : StronglyMeasurable[𝒢 i] P := hMsm i
-  have hQmeas : Measurable Q :=
-    Real.continuous_exp.measurable.comp (measurable_const.mul (hWsm (i + 1)).measurable)
-  have hGsm : StronglyMeasurable[𝒢 i] G := hPsm.indicator hs
-  have hGmeas : Measurable G := (hGsm.mono (𝒢.le i)).measurable
-  have hQG : Q ⟂ᵢ[μ] G := by
-    have hbase := hWindep.indep_comap_natural_of_lt hWsm (Nat.lt_succ_self i)
-    apply indep_of_indep_of_le hbase
-    · exact measurable_iff_comap_le.1 <|
-        (Real.continuous_exp.measurable.comp (measurable_const.mul (comap_measurable _)))
-    · exact measurable_iff_comap_le.1 hGsm.measurable
-  have hfactor : ∫ ω, Q ω * G ω ∂μ = (∫ ω, Q ω ∂μ) * ∫ ω, G ω ∂μ :=
-    hQG.integral_fun_mul_eq_mul_integral hQmeas.aestronglyMeasurable
-      hGmeas.aestronglyMeasurable
-  have hGnonneg : 0 ≤ ∫ ω, G ω ∂μ := by
-    apply integral_nonneg
-    intro ω
-    exact Set.indicator_nonneg (fun _ _ ↦ (Real.exp_pos _).le) _
-  have hnext : s.indicator (M (i + 1)) = fun ω ↦ G ω * Q ω := by
-    funext ω
-    by_cases hω : ω ∈ s
-    · simp only [G, Q, P, M, Set.indicator_of_mem hω, Finset.sum_range_succ]
-      rw [← Real.exp_add]
-      congr 1
-      ring
-    · simp [G, hω]
-  calc
-    ∫ ω in s, M i ω ∂μ = ∫ ω, G ω ∂μ := by
-      simpa only [G, P] using (integral_indicator (μ := μ) hs0).symm
-    _ = (∫ ω, G ω ∂μ) * 1 := by ring
-    _ ≤ (∫ ω, G ω ∂μ) * ∫ ω, Q ω ∂μ :=
-      mul_le_mul_of_nonneg_left (hlower (i + 1)) hGnonneg
-    _ = ∫ ω, G ω * Q ω ∂μ := by
-      rw [mul_comm, ← hfactor]
-      apply integral_congr_ae
-      filter_upwards with ω
-      ring
-    _ = ∫ ω, s.indicator (M (i + 1)) ω ∂μ := by rw [hnext]
-    _ = ∫ ω in s, M (i + 1) ω ∂μ := integral_indicator hs0
-
-private lemma lil_submartingale_maximal_measure_le
-    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsFiniteMeasure μ]
-    {𝒢 : Filtration ℕ _} {M : ℕ → Ω → ℝ}
-    (hM : Submartingale M 𝒢 μ) (hMnonneg : 0 ≤ M) {ε : ℝ≥0} (hε : ε ≠ 0)
-    (n : ℕ) {B : ℝ} (hB : ∫ ω, M n ω ∂μ ≤ B) :
-    μ {ω | (ε : ℝ) ≤
-        (Finset.range (n + 1)).sup' Finset.nonempty_range_add_one fun k ↦ M k ω} ≤
-      ENNReal.ofReal B / ε := by
-  refine (ENNReal.le_div_iff_mul_le (Or.inl ?_) (Or.inl ?_)).2 ?_
-  · exact_mod_cast hε
-  · simp
-  rw [mul_comm]
-  refine (MeasureTheory.maximal_ineq hM hMnonneg n).trans ?_
-  apply ENNReal.ofReal_le_ofReal
-  exact (setIntegral_le_integral (hM.integrable n)
-    (Filter.Eventually.of_forall fun ω ↦ hMnonneg n ω)).trans hB
+  refine submartingale_exp_mul_sum_of_iIndepFun hWsm hWindep (fun i ↦ ?_) hlower
+  refine lil_exp_integrable_of_abs_le
+    (B := t * ∑ j ∈ Finset.range (i + 1), C j)
+    (measurable_const.mul <| Finset.measurable_fun_sum _ fun j _ ↦ (hWsm j).measurable)
+    ?_
+  intro ω
+  rw [abs_mul, abs_of_nonneg ht]
+  apply mul_le_mul_of_nonneg_left _ ht
+  exact (Finset.abs_sum_le_sum_abs (fun j ↦ W j ω) _).trans <|
+    Finset.sum_le_sum fun j _ ↦ hC j ω
 
 private lemma lil_centered_maximal_measure_le
     {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -1257,7 +1184,7 @@ private lemma lil_centered_maximal_measure_le
     simpa only [M, W, Nat.sub_add_cancel hn] using
       lil_centered_sum_mgf_le X hMeas hIndep hIdent hMemLp hMean hVar
         hδ ht hρ hρ1 htCut
-  have hmax := lil_submartingale_maximal_measure_le hsub
+  have hmax := hsub.measure_le_sup'_le
     (fun _ _ ↦ (Real.exp_pos _).le)
     (show ε ≠ 0 by exact ne_of_gt (Real.exp_pos (t * a))) (n - 1) hmgf
   simp only [M, W, Nat.sub_add_cancel hn] at hmax
