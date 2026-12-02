@@ -1104,4 +1104,287 @@ theorem noncrossingChords_dcj_iff [Finite V] (hA : Function.Involutive A) (hAf :
 
 end Contract
 
+/-! ### Matchings without a chord along the cycle -/
+
+section Small
+
+variable {X Y : V → V}
+
+omit [DecidableEq V] in
+-- A shared adjacency `{p, X p} = {p, Y p}` is a whole cycle of `X ∪ Y`.
+theorem eq_or_eq_of_reachable_of_eq (hX : Function.Involutive X) (hY : Function.Involutive Y)
+    {p u : V} (hp : X p = Y p) (h : (breakpointGraph X Y).Reachable p u) : u = p ∨ u = X p := by
+  refine mem_of_reachable_of_closed (S := fun w => w = p ∨ w = X p) ?_ h (Or.inl rfl)
+  intro a b hab ha
+  rw [breakpointGraph_adj hX hY] at hab
+  obtain ⟨-, h⟩ := hab
+  rcases ha with ha | ha <;> rcases h with h | h
+  · right; rw [← h, ha]
+  · right; rw [← h, ha, hp]
+  · left; rw [← h, ha, hX]
+  · left; rw [← h, ha, hp, hY]
+
+omit [DecidableEq V] in
+-- In a cycle of `X ∪ Y` that is not a shared adjacency no vertex has `X v = Y v`.
+theorem ne_of_reachable_of_ne (hX : Function.Involutive X) (hY : Function.Involutive Y)
+    {v w : V} (hv : X v ≠ Y v) (h : (breakpointGraph X Y).Reachable v w) : X w ≠ Y w := by
+  intro hw
+  rcases eq_or_eq_of_reachable_of_eq hX hY hw h.symm with h1 | h1
+  · subst h1; exact hv hw
+  · apply hv; rw [h1, hX, hw, hY]
+
+omit [DecidableEq V] in
+-- Cycle counting: `4 c(X, Y) ≤ |V| + |{v | X v = Y v}|`, as a cycle is a shared adjacency or
+-- has at least four vertices; and `|{v | X v = Y v}| + 2 ≤ 2 c(X, Y)` when `X ≠ Y`.
+theorem numCycles_bounds [Finite V] (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ v)
+    (hY : Function.Involutive Y) (hYf : ∀ v, Y v ≠ v) :
+    4 * numCycles X Y ≤ Nat.card V + Nat.card {v // X v = Y v} ∧
+      ((∃ v, X v ≠ Y v) → Nat.card {v // X v = Y v} + 2 ≤ 2 * numCycles X Y) := by
+  classical
+  have : Fintype V := Fintype.ofFinite V
+  set G := breakpointGraph X Y
+  let S : G.ConnectedComponent → Finset V := fun c => Finset.univ.filter fun w =>
+    G.connectedComponentMk w = c
+  let T : G.ConnectedComponent → Finset V := fun c => Finset.univ.filter fun w =>
+    X w = Y w ∧ G.connectedComponentMk w = c
+  have hV : Nat.card V = ∑ c, (S c).card := by
+    rw [Nat.card_eq_fintype_card, ← Finset.card_univ]
+    exact Finset.card_eq_sum_card_fiberwise (fun _ _ => Finset.mem_univ _)
+  have hE : Nat.card {v // X v = Y v} = ∑ c, (T c).card := by
+    rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
+    rw [Finset.card_eq_sum_card_fiberwise (f := G.connectedComponentMk) (t := Finset.univ)
+      (fun _ _ => Finset.mem_univ _)]
+    refine Finset.sum_congr rfl fun c _ => ?_
+    congr 1
+    ext w
+    simp [T]
+  have hc : ∀ c, ((S c).card = 2 ∧ (T c).card = 2) ∨ (4 ≤ (S c).card ∧ (T c).card = 0) := by
+    intro c
+    induction c using ConnectedComponent.ind with
+    | h v =>
+      by_cases hv : X v = Y v
+      · left
+        have hS : S (G.connectedComponentMk v) = {v, X v} := by
+          ext w
+          simp only [S, Finset.mem_filter, Finset.mem_univ, true_and, ConnectedComponent.eq,
+            Finset.mem_insert, Finset.mem_singleton]
+          constructor
+          · intro h; exact eq_or_eq_of_reachable_of_eq hX hY hv h.symm
+          · rintro (h | h)
+            · rw [h]
+            · rw [h]; exact (reachable_left v).symm
+        have hT : T (G.connectedComponentMk v) = {v, X v} := by
+          rw [← hS]
+          ext w
+          simp only [S, T, Finset.mem_filter, Finset.mem_univ, true_and, ConnectedComponent.eq]
+          constructor
+          · exact fun h => h.2
+          · intro h
+            refine ⟨?_, h⟩
+            rcases eq_or_eq_of_reachable_of_eq hX hY hv h.symm with h1 | h1
+            · rw [h1]; exact hv
+            · rw [h1, hX, hv, hY]
+        rw [hS, hT, Finset.card_pair (hXf v).symm]
+        exact ⟨rfl, rfl⟩
+      · right
+        refine ⟨?_, ?_⟩
+        · have hsub : ({v, X v, Y v, X (Y v)} : Finset V) ⊆ S (G.connectedComponentMk v) := by
+            intro w hw
+            simp only [Finset.mem_insert, Finset.mem_singleton] at hw
+            simp only [S, Finset.mem_filter, Finset.mem_univ, true_and, ConnectedComponent.eq]
+            rcases hw with rfl | rfl | rfl | rfl
+            · rfl
+            · exact (reachable_left v).symm
+            · exact (reachable_right v).symm
+            · exact ((reachable_right v).trans (reachable_left _)).symm
+          refine le_trans (le_of_eq ?_) (Finset.card_le_card hsub)
+          have h1 : X (Y v) ≠ v := fun h => hv (by
+            have := congrArg X h; rw [hX] at this; exact this.symm)
+          have h2 : X (Y v) ≠ X v := fun h => hYf v (hX.injective h)
+          have h3 : X (Y v) ≠ Y v := hXf _
+          rw [Finset.card_insert_of_notMem, Finset.card_insert_of_notMem,
+            Finset.card_pair h3.symm]
+          · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
+            exact ⟨hv, h2.symm⟩
+          · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
+            exact ⟨(hXf v).symm, (hYf v).symm, h1.symm⟩
+        · rw [Finset.card_eq_zero, Finset.eq_empty_iff_forall_notMem]
+          intro w hw
+          simp only [T, Finset.mem_filter, Finset.mem_univ, true_and, ConnectedComponent.eq] at hw
+          exact ne_of_reachable_of_ne hX hY hv hw.2.symm hw.1
+  have hnum : numCycles X Y = Fintype.card G.ConnectedComponent := by
+    rw [numCycles, Nat.card_eq_fintype_card]
+  refine ⟨?_, ?_⟩
+  · rw [hV, hE, hnum, ← Finset.sum_add_distrib, Finset.card_univ.symm, Finset.card_eq_sum_ones,
+      Finset.mul_sum]
+    refine Finset.sum_le_sum fun c _ => ?_
+    rcases hc c with h | h <;> omega
+  · rintro ⟨v, hv⟩
+    rw [hE, hnum, ← Finset.card_univ, Finset.card_eq_sum_ones, Finset.mul_sum,
+      ← Finset.add_sum_erase _ _ (Finset.mem_univ (G.connectedComponentMk v)),
+      ← Finset.add_sum_erase _ _ (Finset.mem_univ (G.connectedComponentMk v))]
+    have h0 : (T (G.connectedComponentMk v)).card = 0 := by
+      rcases hc (G.connectedComponentMk v) with h | h
+      · exfalso
+        obtain ⟨w, hw⟩ := Finset.card_pos.1 (by omega : 0 < (T (G.connectedComponentMk v)).card)
+        simp only [T, Finset.mem_filter, Finset.mem_univ, true_and, ConnectedComponent.eq] at hw
+        exact ne_of_reachable_of_ne hX hY hv hw.2.symm hw.1
+      · exact h.2
+    have hle : ∑ c ∈ Finset.univ.erase (G.connectedComponentMk v), (T c).card ≤
+        ∑ c ∈ Finset.univ.erase (G.connectedComponentMk v), 2 * 1 :=
+      Finset.sum_le_sum fun c _ => by rcases hc c with h | h <;> omega
+    omega
+
+omit [DecidableEq V] in
+-- A non-crossing matching of a cycle that is not a shared adjacency has a chord joining two
+-- consecutive vertices of the cycle, which is an adjacency of `A` or of `B`.
+theorem exists_short_chord [Finite V] {A B M : V → V} (hA : Function.Involutive A)
+    (hAf : ∀ v, A v ≠ v) (hB : Function.Involutive B) (hBf : ∀ v, B v ≠ v)
+    (hMf : ∀ v, M v ≠ v) (hin : ∀ v, (breakpointGraph A B).Reachable v (M v))
+    (hNC : NoncrossingChords A B M) {v : V} (hv : A v ≠ B v) :
+    ∃ p, (M p = A p ∨ M p = B p) ∧ A p ≠ B p := by
+  have key : ∀ g i j, i < j → j < 2 * halfLen A B v → j - i = g →
+      walk A B v j = M (walk A B v i) →
+      ∃ p, (M p = A p ∨ M p = B p) ∧ (breakpointGraph A B).Reachable v p := by
+    intro g
+    induction g using Nat.strong_induction_on with
+    | _ g ih =>
+      intro i j hij hj hg hw
+      by_cases hj1 : j = i + 1
+      · subst hj1
+        refine ⟨walk A B v i, ?_, reachable_walk hAf hBf i⟩
+        rcases Nat.mod_two_eq_zero_or_one i with hi | hi
+        · left; rw [← hw, walk_succ_of_even hi]
+        · right; rw [← hw, walk_succ_of_odd hi]
+      · have hyx : walk A B v (i + 1) ≠ walk A B v i := fun h => by
+          have := walk_injOn hA hAf hB hBf (by omega) (by omega) h; omega
+        have hyMx : walk A B v (i + 1) ≠ M (walk A B v i) := fun h => by
+          rw [← hw] at h
+          have := walk_injOn hA hAf hB hBf (by omega) (by omega) h; omega
+        have hxy : (breakpointGraph A B).Reachable (walk A B v i) (walk A B v (i + 1)) :=
+          (reachable_walk hAf hBf i).symm.trans (reachable_walk hAf hBf (i + 1))
+        have h := hNC _ _ (hMf _) (hMf _) hyx hyMx hxy
+        rw [← hw] at h
+        obtain ⟨j', hj'1, hj'2, hj'3⟩ :=
+          mem_arc_of_reachable (a := i) (c := j) hA hB h ⟨i + 1, by omega, by omega, rfl⟩
+        have hj'b : j' ≠ i + 1 := fun h' => hMf (walk A B v (i + 1)) (by rw [← hj'3, h'])
+        exact ih (j' - (i + 1)) (by omega) (i + 1) j' (by omega) (by omega) rfl hj'3
+  obtain ⟨j, hj, hwj⟩ := exists_walk_of_reachable hA hB (hin v)
+  have hj0 : j ≠ 0 := fun h => hMf v (by rw [← hwj, h, walk_zero])
+  obtain ⟨p, hp, hvp⟩ := key j 0 j (by omega) hj (by omega) (by rw [hwj, walk_zero])
+  exact ⟨p, hp, ne_of_reachable_of_ne hA hB hv hvp⟩
+
+end Small
+
+/-! ### The cycle inequality -/
+
+-- For a genome `M` covering all vertices whose adjacencies lie within cycles of `A ∪ B`,
+-- `c(A, M) + c(M, B) ≤ n + c(A, B)` (with `2n = |V|`), with equality exactly when the chords
+-- of `M` do not cross (Feijão 2015, Lemmas 2 and 3). The proof contracts a chord of `M` that is
+-- an adjacency of `A` or `B` by one DCJ on the other genome, which keeps both sides of the
+-- inequality balanced; if there is none, `M` crosses and the inequality is strict.
+theorem cycle_inequality [Finite V] : ∀ (m : ℕ) (A B M : V → V), Function.Involutive A →
+    (∀ v, A v ≠ v) → Function.Involutive B → (∀ v, B v ≠ v) → Function.Involutive M →
+    (∀ v, M v ≠ v) → (∀ v, (breakpointGraph A B).Reachable v (M v)) →
+    Nat.card V - 2 * numCycles A B = m →
+    2 * (numCycles A M + numCycles M B) ≤ Nat.card V + 2 * numCycles A B ∧
+      (2 * (numCycles A M + numCycles M B) = Nat.card V + 2 * numCycles A B ↔
+        NoncrossingChords A B M) := by
+  intro m
+  induction m using Nat.strong_induction_on with
+  | _ m ih =>
+  intro A B M hA hAf hB hBf hM hMf hin hm
+  have hBB := two_mul_numCycles_self hB hBf
+  have hAB := numCycles_le_numCycles_self A B
+  by_cases hne : ∃ v, A v ≠ B v
+  swap
+  · -- `A = B`, so `M = A`
+    push Not at hne
+    have hMA : ∀ v, M v = A v := by
+      intro v
+      rcases eq_or_eq_of_reachable_of_eq hA hB (hne v) (hin v) with h | h
+      · exact absurd h (hMf v)
+      · exact h
+    have hBA : B = A := funext fun v => (hne v).symm
+    have hMA' : M = A := funext hMA
+    subst hBA hMA'
+    refine ⟨by omega, ⟨fun _ => ?_, fun _ => by omega⟩⟩
+    intro x y _ _ hyx hyMx hxy
+    rcases eq_or_eq_of_reachable_of_eq hM hM rfl hxy with h | h
+    · exact absurd h hyx
+    · exact absurd h hyMx
+  by_cases hb : ∃ p, M p = A p ∧ A p ≠ B p
+  · -- contract the chord `{p, A p}` by a DCJ on `B`
+    obtain ⟨p, hMp, hp⟩ := hb
+    have hB' := dcj_involutive hB (hBf p) (hBf (A p)) (hAf p).symm hp.symm
+    have hB'f := dcj_ne_self hB hBf (hAf p).symm hp.symm
+    have c1 : numCycles A (dcj B p (A p)) = numCycles A B + 1 :=
+      numCycles_dcj_split hA hB hAf hBf hp.symm
+    have c2 : numCycles M (dcj B p (A p)) = numCycles M B + 1 := by
+      have := numCycles_dcj_split hM hB hMf hBf (p := p) (by rw [hMp]; exact hp.symm)
+      rwa [hMp] at this
+    have hB'B' := two_mul_numCycles_self hB' hB'f
+    have hAB' := numCycles_le_numCycles_self A (dcj B p (A p))
+    obtain ⟨h1, h2⟩ := ih (Nat.card V - 2 * numCycles A (dcj B p (A p))) (by omega) A
+      (dcj B p (A p)) M hA hAf hB' hB'f hM hMf
+      (reachable_dcj_of_reachable hA hAf hB hBf hM hMp hp hin) rfl
+    rw [noncrossingChords_dcj_iff hA hAf hB hBf hM hMp hp hin, c1, c2] at h2
+    rw [c1, c2] at h1
+    exact ⟨by omega, by rw [← h2]; omega⟩
+  by_cases hc : ∃ p, M p = B p ∧ A p ≠ B p
+  · -- contract the chord `{p, B p}` by a DCJ on `A`, with the roles of `A` and `B` exchanged
+    obtain ⟨p, hMp, hp⟩ := hc
+    have hA' := dcj_involutive hA (hAf p) (hAf (B p)) (hBf p).symm hp
+    have hA'f := dcj_ne_self hA hAf (hBf p).symm hp
+    have hinBA : ∀ v, (breakpointGraph B A).Reachable v (M v) := by
+      rw [breakpointGraph_comm]; exact hin
+    have c1 : numCycles B (dcj A p (B p)) = numCycles B A + 1 :=
+      numCycles_dcj_split hB hA hBf hAf hp
+    have c2 : numCycles M (dcj A p (B p)) = numCycles M A + 1 := by
+      have := numCycles_dcj_split hM hA hMf hAf (p := p) (by rw [hMp]; exact hp)
+      rwa [hMp] at this
+    have hA'A' := two_mul_numCycles_self hA' hA'f
+    have hBA' := numCycles_le_numCycles_self B (dcj A p (B p))
+    have hABc := numCycles_comm A B
+    obtain ⟨h1, h2⟩ := ih (Nat.card V - 2 * numCycles B (dcj A p (B p))) (by omega) B
+      (dcj A p (B p)) M hB hBf hA' hA'f hM hMf
+      (reachable_dcj_of_reachable hB hBf hA hAf hM hMp hp.symm hinBA) rfl
+    rw [noncrossingChords_dcj_iff hB hBf hA hAf hM hMp hp.symm hinBA, c1, c2,
+      ← noncrossingChords_comm] at h2
+    rw [c1, c2] at h1
+    have e1 := numCycles_comm M A
+    have e2 := numCycles_comm B M
+    exact ⟨by omega, by rw [← h2]; omega⟩
+  -- no chord of `M` along a cycle that is not a shared adjacency: the inequality is strict
+  push Not at hb hc
+  have hEA : ∀ v, A v = M v ↔ A v = B v := by
+    intro v
+    constructor
+    · intro h; exact hb v h.symm
+    · intro h
+      rcases eq_or_eq_of_reachable_of_eq hA hB h (hin v) with h1 | h1
+      · exact absurd h1 (hMf v)
+      · exact h1.symm
+  have hEB : ∀ v, M v = B v ↔ A v = B v := by
+    intro v
+    constructor
+    · exact hc v
+    · intro h; rw [← h]; exact ((hEA v).2 h).symm
+  have hcardA : Nat.card {v // A v = M v} = Nat.card {v // A v = B v} :=
+    Nat.card_congr (Equiv.subtypeEquivRight hEA)
+  have hcardB : Nat.card {v // M v = B v} = Nat.card {v // A v = B v} :=
+    Nat.card_congr (Equiv.subtypeEquivRight hEB)
+  obtain ⟨b1, -⟩ := numCycles_bounds hA hAf hM hMf
+  obtain ⟨b2, -⟩ := numCycles_bounds hM hMf hB hBf
+  obtain ⟨-, b3⟩ := numCycles_bounds hA hAf hB hBf
+  have b4 := b3 hne
+  have hlt : 2 * (numCycles A M + numCycles M B) < Nat.card V + 2 * numCycles A B := by omega
+  refine ⟨hlt.le, ⟨fun h => absurd h hlt.ne, fun hNC => ?_⟩⟩
+  obtain ⟨v, hv⟩ := hne
+  obtain ⟨p, hp1, hp2⟩ := exists_short_chord hA hAf hB hBf hMf hin hNC hv
+  exfalso
+  rcases hp1 with h | h
+  · exact hp2 (hb p h)
+  · exact hp2 (hc p h)
+
 end Domains.Biology.ComputationalBiology.IntermediateGenomes
