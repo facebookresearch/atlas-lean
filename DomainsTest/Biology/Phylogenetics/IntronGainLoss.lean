@@ -73,7 +73,11 @@ theorem rootJoint_θ₁_eq : rootJoint θ₁ = rootJoint θ₀ := by
   norm_num
 
 -- The matrix form `J = T₁ᵀ diag(π₀, π₁) T₂` at `θ₀`.
-example : Matrix.of (rootJoint θ₀) = !![5 / 16, 3 / 16; 3 / 16, 5 / 16] := by
+example : (gainLossMatrix (1 / 4) (1 / 4)).transpose * Matrix.diagonal (rootDist (1 / 2)) *
+    gainLossMatrix (1 / 4) (1 / 4) = !![5 / 16, 3 / 16; 3 / 16, 5 / 16] := by
+  have h : Matrix.of (rootJoint θ₀) = (gainLossMatrix (1 / 4) (1 / 4)).transpose *
+      Matrix.diagonal (rootDist (1 / 2)) * gainLossMatrix (1 / 4) (1 / 4) := rootJoint_eq_mul θ₀
+  rw [← h]
   ext a b
   fin_cases a <;> fin_cases b <;> simp [rootJoint_θ₀]
 

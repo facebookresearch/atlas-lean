@@ -83,9 +83,9 @@ open Filter Set Topology
 variable {L : Type*}
 
 /-- **Gain–loss transition matrix of a branch in the intron gain–loss model.** The matrix
-`!![1 - g, g; l, 1 - l]`, whose entry `(i, j)` is the probability that a site in state `i` at the
-upper end of a branch with gain probability `g` and loss probability `l` is in state `j` at its
-lower end (`0`: intron absent, `1`: present).
+`!![1 - g, g; l, 1 - l]`. For a branch with gain probability `g` and loss probability `l`, its
+entry `(i, j)` is the probability that a site in state `i` at the upper end of the branch is in
+state `j` at its lower end (`0`: intron absent, `1`: present).
 
 Source: H. D. Nguyen, M. Yoshihama and N. Kenmochi, PLoS Computational Biology 1 (2005), e79,
 Methods, Equation 4. -/
@@ -126,7 +126,7 @@ def patternObs (x : L → Fin 2) : L → Fin 2 → ℝ :=
 
 /-- **Leaf-pattern probability in the intron gain–loss model.** For root parameters `θ` and
 subtrees `t₁` and `t₂` below the root's children, `leafPatternProb θ t₁ t₂ x` is Felsenstein's
-site likelihood of the tree `rootedTree θ t₁ t₂` with root law `(1 - π, π)` and, as leaf data,
+site likelihood of the tree `rootedTree θ t₁ t₂` with root law `(1 - θ.pi, θ.pi)` and, as leaf data,
 the indicator of the pattern `x : L → Fin 2`: the sum, over the assignments of states to all
 nodes that give each leaf the state `x` assigns to its label, of the probability of the root's
 state times the product of the branch weights from each node's state to its children's. In the
