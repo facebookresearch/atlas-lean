@@ -276,15 +276,16 @@ private theorem sum_smallAssignmentWeight_pi (P : Finset ℕ) (choices : P → F
   rw [Finset.prod_univ_sum]
   rfl
 
-/-- Among subsets of `{1, …, N}`, some set of size `maxSquareProductFree 5 N` has no square
-product of five distinct elements. -/
+/-- **Greatest attainable size for avoiding five-factor squares.** Among subsets of `{1, …, N}`
+with no square product of five distinct elements, the greatest cardinality is
+`maxSquareProductFree 5 N`. -/
 public theorem maxSquareProductFree_five_attained (N : ℕ) :
-    ∃ A : Finset ℕ, A ⊆ Finset.Icc 1 N ∧
-      (∀ S ⊆ A, S.card = 5 → ¬ IsSquare (∏ n ∈ S, n)) ∧
-      A.card = maxSquareProductFree 5 N := by
+    IsGreatest {m : ℕ | ∃ A : Finset ℕ, A ⊆ Finset.Icc 1 N ∧
+      (∀ S ⊆ A, S.card = 5 → ¬ IsSquare (∏ n ∈ S, n)) ∧ A.card = m}
+      (maxSquareProductFree 5 N) := by
   let sizes : Set ℕ := {m | ∃ A : Finset ℕ, A ⊆ Finset.Icc 1 N ∧
     (∀ S ⊆ A, S.card = 5 → ¬ IsSquare (∏ n ∈ S, n)) ∧ A.card = m}
-  change sSup sizes ∈ sizes
+  change IsGreatest sizes (sSup sizes)
   have h₀ : 0 ∈ sizes := by
     refine ⟨∅, Finset.empty_subset _, ?_, Finset.card_empty⟩
     intro S hS hc
@@ -293,7 +294,7 @@ public theorem maxSquareProductFree_five_attained (N : ℕ) :
   have hfinite : sizes.Finite := (Set.finite_Iic N).subset <| by
     rintro _ ⟨A, hA, _, rfl⟩
     exact (Finset.card_le_card hA).trans (by simp [Nat.card_Icc])
-  exact (show sizes.Nonempty from ⟨0, h₀⟩).csSup_mem hfinite
+  exact (show sizes.Nonempty from ⟨0, h₀⟩).isGreatest_csSup hfinite
 
 -- A bound on each weighted point mass and a lower bound on the mass of the whole
 -- family give a deficit for the maximum, without rounding the deficit to an integer.
@@ -305,7 +306,7 @@ private theorem maxSquareProductFree_weighted_deficit {Ω : Type*} [Fintype Ω]
     (hcap : ∀ i n, n ∈ Finset.Icc 1 N →
       ∑ ω ∈ Finset.univ.filter (fun ω => f ω i = n), w ω ≤ C * m / (N : ℝ)) :
     (maxSquareProductFree 5 N : ℝ) ≤ (1 - (5 * C)⁻¹) * (N : ℝ) := by
-  obtain ⟨A, hA, hav, hc⟩ := maxSquareProductFree_five_attained N
+  obtain ⟨A, hA, hav, hc⟩ := (maxSquareProductFree_five_attained N).1
   let d : ℝ := (N - A.card : ℕ)
   have hNp : 0 < (N : ℝ) := Nat.cast_pos.mpr hN
   have hCp : 0 < (5 : ℝ) * C := mul_pos (by norm_num) hC
@@ -2006,20 +2007,21 @@ https://arxiv.org/abs/2405.11610.
 public theorem fiveProductFreeAlmostFull_refuted : ¬ fiveProductFreeAlmostFull :=
   not_fiveProductFreeAlmostFull_of_densityDeficit frequently_fiveProductFree_densityDeficit
 
-/--
-Resolved false: `F_{2k+1}(N) ∼ N` fails for some `k ≥ 2`, already for `k = 2`, the size `5`: Tao's
-Theorem 1.2 gives `c_5 > 0` with `F_5(N) ≤ (1 - c_5 + o(1)) N`, so `F_5(N)` is not asymptotic to
-`N`; erdosproblems.com/121 lists the problem as disproved. Source: T. F. Bloom, Erdős Problems,
-Problem #121, https://www.erdosproblems.com/121 (status DISPROVED (LEAN)); resolution: T. Tao, On
-product representations of squares, arXiv:2405.11610 (2024); published in Acta Math. Hungar. 175
-(2025), 142-157, doi 10.1007/s10474-025-01505-7, Theorem 1.2: for every k ≥ 4 there is c_k > 0 with
-F_k(N) ≤ (1 - c_k + o(1)) N (erdosproblems.com/121); formal proof plby/lean-proofs
-src/latest/ErdosProblems/Erdos121.lean, https://arxiv.org/abs/2405.11610.
--/
-public theorem oddProductFreeAlmostFull_refuted : ¬ oddProductFreeAlmostFull := by
-  intro h
-  have hfive := h 2 le_rfl
-  norm_num only [Nat.reduceMul, Nat.reduceAdd] at hfive
-  exact fiveProductFreeAlmostFull_refuted hfive
+/- Specialize the universal assertion to `k = 2`, where `2 * k + 1 = 5`. -/
+public theorem oddProductFreeAlmostFull.five (h : oddProductFreeAlmostFull) :
+    fiveProductFreeAlmostFull :=
+  h 2 le_rfl
+
+/-- `F_{2k+1}(N) ∼ N` fails for some `k ≥ 2`, already for `k = 2`, the size `5`.
+Tao's Theorem 1.2 gives `c_5 > 0` with `F_5(N) ≤ (1 - c_5 + o(1)) N`, so `F_5(N)` is not
+asymptotic to `N`.
+
+Source: T. F. Bloom, Erdős Problems, Problem #121, https://www.erdosproblems.com/121;
+Terence Tao, *On product representations of squares*, Acta Mathematica Hungarica 175 (2025),
+142–157, Theorem 1.2 (p. 145, at size 5), doi 10.1007/s10474-025-01505-7,
+https://arxiv.org/abs/2405.11610. See also the formal proof in plby/lean-proofs,
+`src/latest/ErdosProblems/Erdos121.lean`. -/
+public theorem oddProductFreeAlmostFull_refuted : ¬ oddProductFreeAlmostFull :=
+  fun h => fiveProductFreeAlmostFull_refuted h.five
 
 end MathlibExt.NumberTheory.SquareProductFreeDensityErdosProblem121Wanted
