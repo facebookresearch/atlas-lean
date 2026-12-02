@@ -146,10 +146,16 @@ theorem generalizedDegenerateHyperharmonic_succ_zero (lam α : ℝ) (r : ℕ) :
     generalizedDegenerateHyperharmonic lam α (r + 1) 0 = 0 := by
   simp [generalizedDegenerateHyperharmonic]
 
-/-- **Successive indices of a positive-order hyperharmonic number.** Increasing the index
-from `n` to `n + 1` at order `r + 1` adds the order-`r` term at index `n + 1`, for all real
-parameters `lam` and `α` and natural indices `r` and `n`. -/
-theorem generalizedDegenerateHyperharmonic_succ_index (lam α : ℝ) (r n : ℕ) :
+/-- **Successive indices of a generalized degenerate hyperharmonic number.** For all real
+numbers $\lambda$ and $\alpha$ and natural numbers $r$ and $n$, the generalized degenerate
+hyperharmonic numbers satisfy
+$$
+H^{r+1}_{n+1,\lambda}(\alpha) = H^{r+1}_{n,\lambda}(\alpha) + H^{r}_{n+1,\lambda}(\alpha).
+$$
+
+Source: Ömer Duran, Neşe Ömür and Sibel Koparal, *Generalized Degenerate Harmonic Numbers and
+Their Applications with Riordan Arrays*, INTEGERS 24 (2024), Article A41, Section 1. -/
+theorem generalizedDegenerateHyperharmonic_succ_succ (lam α : ℝ) (r n : ℕ) :
     generalizedDegenerateHyperharmonic lam α (r + 1) (n + 1) =
       generalizedDegenerateHyperharmonic lam α (r + 1) n +
         generalizedDegenerateHyperharmonic lam α r (n + 1) := by
@@ -627,7 +633,7 @@ theorem degenerateHyperharmonic_alternating_and_binomial_sums {lam α : ℝ}
         refine Finset.sum_congr rfl fun k hk => ?_
         have hkn := Finset.mem_range_succ_iff.mp hk
         simp only [diagonal, show n + 1 - k = n - k + 1 by omega, Nat.add_sub_add_right]
-        rw [generalizedDegenerateHyperharmonic_succ_index, pow_succ]
+        rw [generalizedDegenerateHyperharmonic_succ_succ, pow_succ]
         ring
       _ = diagonal 0 - diagonal (n + 1) := Finset.sum_range_sub' _ _
       _ = _ := by
@@ -770,7 +776,7 @@ theorem degenerateHyperharmonic_eq_binomial_sum {lam α : ℝ}
         show m + 1 - j = m - j + 1 by omega, generalizedDegenerateHarmonic_succ,
         Nat.add_comm r j]
       ring
-    _ = _ := by rw [generalizedDegenerateHyperharmonic_succ_index, add_sub_cancel_left]
+    _ = _ := by rw [generalizedDegenerateHyperharmonic_succ_succ, add_sub_cancel_left]
 
 end
 
