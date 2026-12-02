@@ -15,11 +15,13 @@ import Mathlib.Analysis.Calculus.Deriv.Inv
 /-!
 # Critical pore diameter for capillary condensation
 
-For molecular diameter `σ > 0` and absolute temperatures `0 < T < T_c`, the semi-empirical
-threshold `D_c = 4 * σ * T_c / (T_c - T)` separates continuous, reversible filling in narrower
-pores from capillary condensation with hysteresis in wider pores. The model makes no assignment
-at equality. The rational function is defined on all reals; its value at `T = T_c` is a division
-by zero in Lean, not a physical prediction.
+Let `σ` be the van der Waals diameter of the adsorbate, `T_c` its critical temperature, and `T`
+the adsorption temperature. Both temperatures are absolute. For `0 < σ` and `0 < T < T_c`, the
+semi-empirical threshold `D_c = 4 * σ * T_c / (T_c - T)` separates continuous, reversible filling
+in narrower pores from capillary condensation with hysteresis in wider pores. The model makes no
+assignment at equality. Lean defines the formula on all reals and returns zero where the
+denominator vanishes (`T = T_c`); that value is not a physical prediction. As a function of `T`,
+the formula has a pole there exactly when `4 * σ * T_c ≠ 0`; otherwise it is identically zero.
 
 For `σ > 0` and `T_c > 0`, the threshold increases strictly on `T < T_c`, equals `4 * σ` at
 `T = 0`, exceeds `4 * σ` for `0 < T < T_c`, and tends to infinity as `T` approaches `T_c`
@@ -39,9 +41,10 @@ namespace Domains.Chemistry.Physisorption.CriticalPoreDiameter
 
 open Filter Topology
 
-/-- For `0 < σ` and `0 < T < T_c`, `4 * σ * T_c / (T_c - T)` is the model's critical
-pore diameter. The definition uses this rational expression for all real `σ`, `T_c`, and `T`;
-in particular its value at the pole `T = T_c` is Lean's totalized zero. -/
+/-- Let `σ` be the adsorbate's van der Waals diameter, `T_c` its critical temperature, and `T`
+the adsorption temperature. For `0 < σ` and `0 < T < T_c`, the model's critical pore diameter is
+`4 * σ * T_c / (T_c - T)`. This expression is defined for all real inputs in Lean and returns
+zero where the denominator vanishes (`T = T_c`), outside the physical regime. -/
 noncomputable def criticalPoreDiameter (σ T_c T : ℝ) : ℝ := 4 * σ * T_c / (T_c - T)
 
 /-- At the endpoint `T = 0`, outside the open physical interval, the total formula gives
@@ -88,9 +91,9 @@ theorem four_mul_lt_criticalPoreDiameter {σ T_c T : ℝ} (hσ : 0 < σ) (hT : 0
   rw [← criticalPoreDiameter_zero σ hc.ne']
   exact criticalPoreDiameter_strictMonoOn_Iio hσ hc hc hTc hT
 
-/-- For all real `σ, T_c` and `T ≠ T_c`, the temperature derivative of the total formula is
-`4 * σ * T_c / (T_c - T) ^ 2`. This includes, but does not require, the physical conditions
-`0 < σ` and `0 < T < T_c`. -/
+/-- For any real `σ` and `T_c`, if `T ≠ T_c` then the denominator is nonzero and the total
+formula has temperature derivative `4 * σ * T_c / (T_c - T) ^ 2`. This includes, but does not
+require, the physical conditions `0 < σ` and `0 < T < T_c`. -/
 theorem hasDerivAt_criticalPoreDiameter (σ T_c : ℝ) {T : ℝ} (hT : T ≠ T_c) :
     HasDerivAt (criticalPoreDiameter σ T_c) (4 * σ * T_c / (T_c - T) ^ 2) T := by
   unfold criticalPoreDiameter
