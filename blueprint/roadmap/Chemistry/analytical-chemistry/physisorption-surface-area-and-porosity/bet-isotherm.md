@@ -12,10 +12,6 @@ $$
 
 ## Remarks
 
-These consequences of the model are derived in the Expansion. The linear form is the report's Eqn (4) and
-BEaTmap's Eq. (2), which BEaTmap obtains from its Eq. (1), the rational form; neither source states the other
-consequences.
-
 On $0 < x < 1$ this is equivalent to the linear BET form
 
 $$
@@ -24,6 +20,10 @@ $$
 
 so the model's BET plot is exactly linear on the whole interval. The model function is strictly increasing on $[0,1)$,
 vanishes at $x = 0$ and diverges as $x \to 1^-$.
+
+The above consequences of the model are derived in the Expansion. The linear form is the report's Eqn (4) and
+BEaTmap's Eq. (2), which BEaTmap obtains from its Eq. (1), the rational form; neither source states the other
+consequences.
 
 ## Context
 
