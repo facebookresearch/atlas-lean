@@ -420,7 +420,7 @@ private theorem uriRSS_eq (Y : ι → ℝ) (θ : ℝ × (κ → ℝ) × ℝ) :
     uriRSS S X Y θ = ∑ i, (Y i - fitted S X θ i) ^ 2 := rfl
 
 -- The group mean of the outcomes.
-private noncomputable def groupY (T : Finset ι) (Y : ι → ℝ) : ℝ :=
+noncomputable def groupY (T : Finset ι) (Y : ι → ℝ) : ℝ :=
   (#T : ℝ)⁻¹ * ∑ i ∈ T, Y i
 
 -- The slope `(S_t + S_c)⁻¹ * ∑ᵢ Y i • (X i - X̄_{g(i)})` of the explicit least squares fit, where
@@ -451,7 +451,7 @@ private theorem res_fitCoef_of_notMem (Y : ι → ℝ) {i : ι} (hi : i ∉ S) :
 
 omit [Fintype ι] [DecidableEq ι] [DecidableEq κ] in
 -- Residuals from a group's outcome and covariate means sum to zero over the group.
-private theorem sum_groupRes {T : Finset ι} (hT : T.Nonempty) (Y : ι → ℝ) (b : κ → ℝ) :
+theorem sum_groupRes {T : Finset ι} (hT : T.Nonempty) (Y : ι → ℝ) (b : κ → ℝ) :
     ∑ i ∈ T, (Y i - groupY T Y - b ⬝ᵥ (X i - covariateMean T X)) = 0 := by
   rw [sum_sub_distrib, sum_sub_distrib, ← dotProduct_sum, sum_sub_covariateMean, dotProduct_zero,
     sub_zero, sum_const, nsmul_eq_mul, groupY, ← mul_assoc,
@@ -459,7 +459,7 @@ private theorem sum_groupRes {T : Finset ι} (hT : T.Nonempty) (Y : ι → ℝ) 
 
 omit [Fintype ι] [DecidableEq ι] [DecidableEq κ] in
 -- Their covariate-weighted sum over the group.
-private theorem sum_groupRes_smul {T : Finset ι} (hT : T.Nonempty) (Y : ι → ℝ) (b : κ → ℝ) :
+theorem sum_groupRes_smul {T : Finset ι} (hT : T.Nonempty) (Y : ι → ℝ) (b : κ → ℝ) :
     ∑ i ∈ T, (Y i - groupY T Y - b ⬝ᵥ (X i - covariateMean T X)) • X i =
       ∑ i ∈ T, Y i • (X i - covariateMean T X) - covariateScatter T X *ᵥ b := by
   have h1 : ∀ i, (Y i - groupY T Y - b ⬝ᵥ (X i - covariateMean T X)) • X i =
