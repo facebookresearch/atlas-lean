@@ -20,10 +20,10 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.MeasureTheory.Integral.Lebesgue.Countable
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MathlibExt.Analysis.ODE.ComparisonBounds
 
 /-!
 # Positive bounded trajectories and the Cohen–Grossberg Lyapunov function
@@ -37,6 +37,8 @@ time at which every coordinate is positive. The derivative is a sum of nonpositi
 positive and bounded under `StandingHypotheses` and `BoundaryHypotheses`. A first contact
 with zero contradicts either an inward-pointing velocity or divergence of the integral
 of the reciprocal amplification. Above a common threshold, each coordinate decreases.
+The result assumes a forward solution; it does not prove existence. It weakens
+hypothesis c) of the paper by requiring nonnegative signals only on `[0, ∞)`.
 
 ## References
 
@@ -194,101 +196,6 @@ theorem hasDerivAt_lyapunov (a b d : ι → ℝ → ℝ) (C : Matrix ι ι ℝ)
 
 open WantedExt.Biology.Neuroscience.CohenGrossbergWanted (BoundaryHypotheses)
 
-private theorem no_zero_of_reciprocal_lintegral {a y : ℝ → ℝ} {s T ε K : ℝ}
-    (ha : ContinuousOn a (Ioi 0)) (ha_pos : ∀ r > 0, 0 < a r)
-    (hsT : s < T) (hε : 0 < ε) (hK : 0 ≤ K)
-    (hy : ContinuousOn y (Icc s T)) (hyT : y T = 0)
-    (hy_pos : ∀ r ∈ Ico s T, 0 < y r)
-    (hderiv : ∀ r ∈ Ioo s T, ∃ g : ℝ, -K ≤ g ∧ HasDerivAt y (a (y r) * g) r)
-    (hinf : ∫⁻ z in Ioc 0 ε, ENNReal.ofReal (1 / a z) = ⊤) : False := by
-  -- Integrate only away from zero. The finite rate bound controls all positive cutoffs.
-  let f : ℝ → ℝ := fun z => 1 / a z
-  let H : ℝ → ℝ := fun u => ∫ z in u..ε, f z
-  have hf : ContinuousOn f (Ioi 0) := continuousOn_const.div ha fun z hz => (ha_pos z hz).ne'
-  have hsub (l : ℝ) (hl : 0 < l) : uIcc l ε ⊆ Ioi (0 : ℝ) := fun _ hz =>
-    (lt_min hl hε).trans_le hz.1
-  have hH (l : ℝ) (hl : 0 < l) : HasDerivAt H (-f l) l :=
-    intervalIntegral.integral_hasDerivAt_left (hf.mono (hsub l hl)).intervalIntegrable
-      (hf.stronglyMeasurableAtFilter isOpen_Ioi _ hl)
-      (hf.continuousAt (isOpen_Ioi.mem_nhds hl))
-  have hbound (r : ℝ) (hr : r ∈ Ico s T) : H (y r) ≤ H (y s) + K * (T - s) := by
-    have hcont : ContinuousOn (fun z => H (y z) - K * z) (Icc s r) := by
-      have hHy : ContinuousOn (fun z => H (y z)) (Icc s r) := by
-        intro z hz
-        have hzy := (hy z ⟨hz.1, hz.2.trans hr.2.le⟩).mono (Icc_subset_Icc_right hr.2.le)
-        exact (hH _ (hy_pos z ⟨hz.1, hz.2.trans_lt hr.2⟩)).continuousAt.comp_continuousWithinAt hzy
-      exact hHy.sub (continuous_const.mul continuous_id).continuousOn
-    have hcomp (z : ℝ) (hz : z ∈ Ioo s r) :
-        ∃ g ≥ -K, HasDerivAt (fun u => H (y u) - K * u) (-g - K) z := by
-      have hp := hy_pos z ⟨hz.1.le, hz.2.trans hr.2⟩
-      obtain ⟨g, hge, hg⟩ := hderiv z ⟨hz.1, hz.2.trans hr.2⟩
-      refine ⟨g, hge, ?_⟩
-      have hd : HasDerivAt (fun u => H (y u) - K * u)
-          (-f (y z) * (a (y z) * g) - K * 1) z :=
-        ((hH _ hp).comp z hg).fun_sub ((hasDerivAt_id' z).const_mul K)
-      dsimp only [f] at hd
-      rwa [mul_one, neg_mul, one_div, ← mul_assoc, inv_mul_cancel₀ (ha_pos _ hp).ne', one_mul] at hd
-    have hanti : AntitoneOn (fun z => H (y z) - K * z) (Icc s r) := by
-      refine antitoneOn_of_deriv_nonpos (convex_Icc s r) hcont ?_ ?_
-      · intro z hz
-        rw [interior_Icc] at hz
-        obtain ⟨_, _, hg⟩ := hcomp z hz
-        exact hg.differentiableAt.differentiableWithinAt
-      · intro z hz
-        rw [interior_Icc] at hz
-        obtain ⟨g, hge, hg⟩ := hcomp z hz
-        rw [hg.deriv]
-        linarith
-    have hs := hanti (left_mem_Icc.mpr hr.1) (right_mem_Icc.mpr hr.1) hr.1
-    dsimp at hs
-    linarith [mul_le_mul_of_nonneg_left (sub_le_sub_right hr.2.le s) hK]
-  have hcut (l : ℝ) (hl : 0 < l) (hle : l ≤ ε) :
-      (∫⁻ z in Ioc l ε, ENNReal.ofReal (f z)) ≤ ENNReal.ofReal (H (y s) + K * (T - s)) := by
-    have hspos := hy_pos s ⟨le_rfl, hsT⟩
-    let q := min l (y s / 2)
-    have hq : 0 < q := lt_min hl (by positivity)
-    have hq' : q < y s := (min_le_right _ _).trans_lt (by linarith)
-    obtain ⟨r, hr, hval⟩ := intermediate_value_Ioo' hsT.le hy
-      (show q ∈ Ioo (y T) (y s) from ⟨hyT.symm ▸ hq, hq'⟩)
-    have hqr : q ≤ ε := (min_le_left _ _).trans hle
-    have hmono : (∫⁻ z in Ioc l ε, ENNReal.ofReal (f z)) ≤
-        (∫⁻ z in Ioc q ε, ENNReal.ofReal (f z)) :=
-      lintegral_mono_set (Ioc_subset_Ioc_left (min_le_left l (y s / 2)))
-    refine hmono.trans ?_
-    rw [← ofReal_integral_eq_lintegral_ofReal, ← intervalIntegral.integral_of_le hqr]
-    · exact ENNReal.ofReal_le_ofReal (by simpa only [hval] using hbound r ⟨hr.1.le, hr.2⟩)
-    · exact ((hf.mono (hsub q hq)).intervalIntegrable (μ := volume)).1.integrable
-    · exact (ae_restrict_mem measurableSet_Ioc).mono fun z hz =>
-        div_nonneg zero_le_one (ha_pos z (hq.trans hz.1)).le
-  let cut (n : ℕ) : ℝ := ε / (n + 1)
-  have hc_pos (n : ℕ) : 0 < cut n := by dsimp [cut]; positivity
-  have hc_le (n : ℕ) : cut n ≤ ε := by
-    exact div_le_self hε.le (by simp)
-  have hanti : Antitone cut := by
-    intro m n hmn
-    exact div_le_div_of_nonneg_left hε.le (by positivity) (by gcongr)
-  have hU : (⋃ n, Ioc (cut n) ε) = Ioc 0 ε := by
-    ext z
-    simp only [mem_iUnion, mem_Ioc]
-    constructor
-    · rintro ⟨n, hn, hle⟩
-      exact ⟨(hc_pos n).trans hn, hle⟩
-    · rintro ⟨hz, hle⟩
-      obtain ⟨n, hn⟩ := exists_nat_one_div_lt (show 0 < z / ε by positivity)
-      refine ⟨n, ?_, hle⟩
-      calc
-        cut n = (1 / ((n : ℝ) + 1)) * ε := by simp [cut, div_eq_inv_mul, mul_comm]
-        _ < z / ε * ε := mul_lt_mul_of_pos_right hn hε
-        _ = z := div_mul_cancel₀ z hε.ne'
-  change (∫⁻ z in Ioc 0 ε, ENNReal.ofReal (f z)) = ⊤ at hinf
-  rw [← hU, setLIntegral_iUnion_of_directed (fun z => ENNReal.ofReal (f z))] at hinf
-  · have hfin : (⨆ n, ∫⁻ z in Ioc (cut n) ε, ENNReal.ofReal (f z)) ≤
-        ENNReal.ofReal (H (y s) + K * (T - s)) := iSup_le fun n => hcut _ (hc_pos n) (hc_le n)
-    rw [hinf, top_le_iff] at hfin
-    exact ENNReal.ofReal_ne_top hfin
-  · exact (show Monotone (fun n => Ioc (cut n) ε) from
-      fun _ _ h => Ioc_subset_Ioc_left (hanti h)).directed_le
-
 private theorem all_pos (a b d : ι → ℝ → ℝ) (C : Matrix ι ι ℝ)
     (hstd : StandingHypotheses a b d C) (hbdry : BoundaryHypotheses a b d C) (x : ℝ → ι → ℝ)
     (hx : ∀ t, 0 ≤ t → HasDerivWithinAt x (field a b d C (x t)) (Ici 0) t)
@@ -372,24 +279,15 @@ private theorem all_pos (a b d : ι → ℝ → ℝ) (C : Matrix ι ι ℝ)
       (hL.comp hleft).eventually (Ioi_mem_nhds (sub_lt_self _ zero_lt_one))
     obtain ⟨s, hs, hsL⟩ := hnear _ hlow
     let K := max 0 (B - (L - 1))
-    refine no_zero_of_reciprocal_lintegral (K := K)
+    refine MathlibExt.Analysis.ODE.ComparisonBounds.ne_zero_of_lintegral_one_div_eq_top
+      (K := K)
       ((hstd.continuousOn_a i).mono Ioi_subset_Ici_self) (hstd.pos_a i) hs.2 hε
-      (le_max_left _ _) ((hc i).mono (fun _ hr => hs.1.le.trans hr.1)) hi
-      (fun r hr => hbefore i r ⟨hs.1.le.trans hr.1, hr.2⟩) ?_ hInt
+      (le_max_left _ _) ((hc i).mono (fun _ hr => hs.1.le.trans hr.1))
+      (fun r hr => hbefore i r ⟨hs.1.le.trans hr.1, hr.2⟩) ?_ hInt hi
     intro r hr
     refine ⟨b i (y i r) - input r, ?_, hd i r (hs.1.trans hr.1)⟩
     linarith [le_max_right 0 (B - (L - 1)), hsL r hr,
       hinput_le r ⟨(hs.1.trans hr.1).le, hr.2.le⟩]
-
-
-end Domains.Biology.Neuroscience.CohenGrossberg
-
-namespace WantedExt.Biology.Neuroscience.CohenGrossbergWanted
-
-open Domains.Biology.Neuroscience.CohenGrossberg
-open Filter MeasureTheory Set Topology
-
-variable {ι : Type*} [Fintype ι]
 
 /-- **Positivity and boundedness** (Cohen and Grossberg 1983, Lemma 1). Assume hypotheses a)–d)
 (`StandingHypotheses`) and e)–f) (`BoundaryHypotheses`). Let `x` be a forward solution of
@@ -464,4 +362,4 @@ theorem pos_and_bounded (a b d : ι → ℝ → ℝ) (C : Matrix ι ι ℝ)
     rw [hsM] at hle
     exact hlarge.not_ge hle⟩
 
-end WantedExt.Biology.Neuroscience.CohenGrossbergWanted
+end Domains.Biology.Neuroscience.CohenGrossberg
