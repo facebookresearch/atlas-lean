@@ -90,6 +90,10 @@ $V_1 = p$ and both satisfy $X_{j+2} = p X_{j+1} + X_j$, and let $C_j$ be the $j$
 number. Then for every natural number $n$,
 $$\sum_{k=0}^{2n} (-1)^k \binom{4n}{2k} C_k C_{2n-k} U_{2n-k} V_k = (-1)^n C_n C_{2n} U_{2n}.$$
 
+The scalar weights are symmetric under $k \mapsto 2n-k$. Writing $N=2n$, expanding the
+Catalan factorials and clearing denominators reduces their alternating sum to the coefficient
+of $X^{N+1}$ in $(1-X)^N(1+X)^{N+2}=(1-X^2)^N(1+X)^2$.
+
 Source: John M. Campbell and Emrah Kılıç, *Binomial Sums Involving Second-Order Linearly Recurrent
 Sequences*, The Fibonacci Quarterly 62 (2024), Article 62-1/campbell10202023,
 Proposition 2.12. -/
