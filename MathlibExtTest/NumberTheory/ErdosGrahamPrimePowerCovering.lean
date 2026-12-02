@@ -41,6 +41,12 @@ example (x : ℤ) : ¬ (x ≡ 1 [ZMOD 2] ∧ x ≡ 2 [ZMOD 4]) := by
   have h := h₁.symm.trans (h₂.of_dvd (show (2 : ℤ) ∣ 4 by decide))
   exact (by decide : ¬ (1 ≡ 2 [ZMOD 2])) h
 
+-- The constant residue assignment fails: 2 and 4 are not coprime and the residues agree.
+example : ¬ IsCDCongruenceSetOf 4 (fun _ => 1) := by
+  intro h
+  exact isCDCongruenceSetOf_iff_not_modEq_gcd.mp h (d := 2) (e := 4)
+    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (Int.ModEq.refl _)
+
 -- One full period contains exactly the three covered positions 1, 2, 3.
 private def coveredModFour : Finset ℕ :=
   (Finset.Icc 1 4).filter fun x : ℕ => (x : ℤ) ≡ 1 [ZMOD 2] ∨ (x : ℤ) ≡ 2 [ZMOD 4]

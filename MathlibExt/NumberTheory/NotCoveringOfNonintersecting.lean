@@ -77,23 +77,13 @@ Article A52, Section 1. -/
 def IsNonIntersecting (n : ℕ) : Prop :=
   ∃ a : ℕ → ℤ, IsCDCongruenceSetOf n a
 
-/-- **Non-intersection from disjoint classes.** If the classes assigned to distinct
-nontrivial divisors of `n` have no common integer, then `n` is non-intersecting. -/
+/- Disjoint classes on the distinct nontrivial divisors of `n` witness non-intersection. -/
 theorem isNonIntersecting_of_disjoint {n : ℕ} (a : ℕ → ℤ)
     (h : ∀ ⦃d e⦄, d ∈ n.divisors → e ∈ n.divisors → 1 < d → 1 < e → d ≠ e →
       ∀ ⦃x : ℤ⦄, x ≡ a d [ZMOD (d : ℤ)] → ¬ x ≡ a e [ZMOD (e : ℤ)]) :
     IsNonIntersecting n := by
   refine ⟨a, fun d hd e he hd₁ he₁ hne ⟨x, hxd, hxe⟩ => ?_⟩
   exact (h hd he hd₁ he₁ hne hxd hxe).elim
-
-/-- **Disjoint classes at noncoprime moduli.** In a CD congruence set, an integer in the
-class of a nontrivial divisor `d` cannot also be in the class of a distinct nontrivial
-divisor `e` if `d` and `e` are not coprime. -/
-theorem IsCDCongruenceSetOf.not_modEq_of_not_coprime {n d e : ℕ} {a : ℕ → ℤ}
-    (ha : IsCDCongruenceSetOf n a) (hd : d ∈ n.divisors) (he : e ∈ n.divisors)
-    (hd₁ : 1 < d) (he₁ : 1 < e) (hne : d ≠ e) (hcop : ¬ Nat.Coprime d e)
-    {x : ℤ} (hxd : x ≡ a d [ZMOD (d : ℤ)]) : ¬ x ≡ a e [ZMOD (e : ℤ)] :=
-  fun hxe => hcop (ha d hd e he hd₁ he₁ hne ⟨x, hxd, hxe⟩)
 
 /-- Characteristic example: a prime is
 non-intersecting (its only divisor `d > 1` is itself).
@@ -288,6 +278,25 @@ private theorem exists_int_modEq_of_modEq_gcd {m n : ℕ} (hm : 0 < m) (hn : 0 <
     exact h1.trans (by rw [hcastA]; exact Int.mod_modEq A (m : ℤ))
   · have h1 : (k : ℤ) ≡ (b' : ℤ) [ZMOD (n : ℤ)] := Int.natCast_modEq_iff.mpr hk2
     exact h1.trans (by rw [hcastB]; exact Int.mod_modEq B (n : ℤ))
+
+/-- **CD congruence sets via residues modulo the gcd.** An assignment is a CD congruence set
+of `n` exactly when the residues assigned to distinct nontrivial divisors that are not coprime
+disagree modulo their greatest common divisor. -/
+theorem isCDCongruenceSetOf_iff_not_modEq_gcd {n : ℕ} {a : ℕ → ℤ} :
+    IsCDCongruenceSetOf n a ↔
+      ∀ ⦃d e⦄, d ∈ n.divisors → e ∈ n.divisors → 1 < d → 1 < e → d ≠ e →
+        ¬ Nat.Coprime d e → ¬ a d ≡ a e [ZMOD (d.gcd e : ℤ)] := by
+  constructor
+  · intro ha d e hd he hd₁ he₁ hne hcop hmod
+    have hx := exists_int_modEq_of_modEq_gcd (Nat.zero_lt_of_lt hd₁)
+      (Nat.zero_lt_of_lt he₁) hmod
+    exact hcop (ha d hd e he hd₁ he₁ hne hx)
+  · intro h d hd e he hd₁ he₁ hne
+    rintro ⟨x, hxd, hxe⟩
+    by_contra hcop
+    apply h hd he hd₁ he₁ hne hcop
+    exact (hxd.of_dvd (by exact_mod_cast Nat.gcd_dvd_left d e)).symm.trans
+      (hxe.of_dvd (by exact_mod_cast Nat.gcd_dvd_right d e))
 
 /-- **Lemma 3.1**: if `n > 1` is non-intersecting and
 `p` is the smallest prime dividing `n`, then `n / p`

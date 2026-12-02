@@ -109,8 +109,9 @@ private theorem countBelow_pos_bounds (P : ℕ → Prop) [DecidablePred P] (N : 
   · simp [erase_eq_of_notMem h]
 
 /-- **Density of a periodic predicate on positive integers.** If `L > 0` and `P x` depends only
-on `x % L`, the proportion of `0 < x < N` satisfying `P` tends to the fraction of all residues
-modulo `L` satisfying `P`. An incomplete period and the omission of zero give bounded error. -/
+on `x % L`, the count of natural numbers `0 < x < N` satisfying `P`, divided by `N`, tends to
+the fraction of all residues modulo `L` satisfying `P`. An incomplete period and the omission
+of zero give bounded error. -/
 public theorem tendsto_count_below_pos_div {P : ℕ → Prop} [DecidablePred P] {L : ℕ}
     (hL : 0 < L) (hP : ∀ x, P (x % L) ↔ P x) :
     Tendsto (fun N : ℕ ↦ (((range N).filter (fun x ↦ 0 < x ∧ P x)).card : ℝ) / N) atTop
