@@ -24,6 +24,5 @@ The simplex category, simplicial and cosimplicial objects, simplicial sets with 
 - [Undecidable problems for complexes and maps](undecidable-problems-for-complexes-and-maps/README.md)
 - [Street nerve detection of Thomason weak equivalences in all supplied dimensions](street-nerve-detection-all-strict-dimensions.md)
 - [Coherent realization and nerve](coherent-realization-and-nerve/README.md)
-- [Faces, boundaries and horns](faces-boundaries-and-horns/README.md)
-- [Hom simplicial sets, cubes and open boxes](hom-cubes-and-open-boxes/README.md)
+- [Coherent Hom objects, faces, cubes and open boxes](hom-cubes-and-open-boxes/README.md)
 - [Higher-category development route](development-route/README.md)
