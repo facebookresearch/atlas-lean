@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.GroupTheory.BaumslagSolitar
+import MathlibExt.GroupTheory.BaumslagSolitarGenerators
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.Algebra.Group.Equiv.Basic
 import Mathlib.Algebra.GroupWithZero.Units.Equiv
