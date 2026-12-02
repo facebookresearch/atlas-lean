@@ -19,7 +19,7 @@ Nonrelativistic quantum mechanics: states, observables and the Born rule in fini
 - [Spherical Laughlin gap bound with coefficient one hundredth](spherical-laughlin-gap-one-hundredth.md)
 - [Spherical Laughlin gap bound with coefficient one twenty-fifth](spherical-laughlin-gap-one-twenty-fifth.md)
 - [Almost-sure spectrum of the planar Anderson operator](almost-sure-spectrum-of-the-planar-anderson-operator.md)
-- [Spinless modular bootstrap](modular-bootstrap/README.md)
+- [Modular bootstrap](modular-bootstrap/README.md)
 - [Spherical Laughlin sector energies and gaps](spherical-laughlin-sector-energies.md)
 - [Laughlin charge gap equals the added-particle ground energy](spherical-laughlin-charge-gap-equals-added-particle-energy.md)
 - [Strict positivity of the finite spherical Laughlin neutral gap](spherical-laughlin-neutral-gap-positive.md)

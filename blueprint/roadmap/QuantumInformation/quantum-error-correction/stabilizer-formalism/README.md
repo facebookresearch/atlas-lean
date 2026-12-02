@@ -32,7 +32,7 @@ definition of the Clifford group are on the pages linked under related topics.
 
 ## Related topics
 
-- [Dimension of a stabilizer code](../finrank-stabilizer-code.md): the dimension $2^{n-r}$ of a stabilizer code with $r$ independent generators.
+- [Dimension of a stabilizer code](../stabilizer-codes/finrank-stabilizer-code.md): the dimension $2^{n-r}$ of a stabilizer code with $r$ independent generators.
 - [Stabilizer codes: correctability criterion and distance](../stabilizer-codes-correctability-criterion-and-distance.md): correctability and distance in terms of the normalizer.
 - [The Clifford group on $n$ qubits](../../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/clifford-group-on-n-qubits.md): the Clifford group and the projective Clifford group
 
@@ -41,3 +41,53 @@ definition of the Clifford group are on the pages linked under related topics.
 - D. Gottesman, *An introduction to quantum error correction and fault-tolerant quantum computation*, Proceedings of Symposia in Applied Mathematics 68 (2010), arXiv:0904.2557, Sections 2.3, 3.1 and 3.4.
 - D. Gottesman, *Stabilizer codes and quantum error correction*, PhD thesis, California Institute of Technology (1997), arXiv:quant-ph/9705052, Chapters 3–4.
 - J. Preskill, *Lecture Notes for Physics 229: Quantum Information and Computation*, Chapter 7 "Quantum Error Correction" (Caltech, 1998; https://www.preskill.caltech.edu/ph229/notes/chap7.pdf), Section 7.9.
+
+- [Order of the Pauli group](card-eq-four-pow.md)
+
+- [Commuting elements](commute-iff.md)
+
+- [Adjoint](conj-transpose-to-matrix.md)
+
+- [Inv mul cancel](inv-mul-cancel.md)
+
+- [The form is alternating](is-alt-symplectic-form.md)
+
+- [Hermitian elements](is-hermitian-to-matrix-iff.md)
+
+- [Mul assoc](mul-assoc.md)
+
+- [The form is nondegenerate](nondegenerate-symplectic-form.md)
+
+- [One mul](one-mul.md)
+
+- [Value of the symplectic form](symplectic-form-apply.md)
+
+- [Matrix of an element](to-matrix.md)
+
+- [The representation is faithful](to-matrix-injective.md)
+
+- [Unitarity](to-matrix-mem-unitary-group.md)
+
+- [`toMatrix` is multiplicative](to-matrix-mul.md)
+
+- [Squares](to-matrix-mul-self.md)
+
+- [To Matrix one](to-matrix-one.md)
+
+- [Binary vector](vec.md)
+
+- [Products become sums](vec-mul.md)
+
+- [Stabilizer tableau](stabilizer-tableau.md)
+
+- [A stabilizer tableau determines one state](finrank-state-space.md)
+
+- [Joint `+1` eigenspace](mem-state-space-iff.md)
+
+- [Tableau of a computational basis state](of-bit-string.md)
+
+- [The tableau of `|0…0⟩` is `Z_0, …, Z_{n-1}`](of-bit-string-zero-row.md)
+
+- [Semantics of a tableau](state-space.md)
+
+- [The state of `ofBitString x`](state-space-of-bit-string.md)
