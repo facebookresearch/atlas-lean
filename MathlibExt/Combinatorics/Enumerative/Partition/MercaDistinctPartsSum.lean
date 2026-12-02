@@ -100,7 +100,7 @@ public def dysonRank {n : ℕ} (μ : n.Partition) : ℤ :=
 
 /-- **Garden of Eden rank criterion.** A partition has Dyson rank at most $-2$ exactly
 when its number of parts exceeds its largest part by at least two. -/
-public theorem dysonRank_le_neg_two_iff {n : ℕ} (μ : n.Partition) :
+public theorem dyson_rank_le_neg_two_iff {n : ℕ} (μ : n.Partition) :
     dysonRank μ ≤ -2 ↔ μ.parts.sup + 2 ≤ μ.parts.card := by
   rw [dysonRank]
   omega
@@ -639,7 +639,7 @@ private theorem sup_eq_sorted_head {k : ℕ} (p : Nat.Partition k) :
 private theorem rank_iff_head {k : ℕ} (p : Nat.Partition k) :
     dysonRank p ≤ -2 ↔ (sortedParts p).headD 0 + 2 ≤ (sortedParts p).length := by
   have hcard : (sortedParts p).length = p.parts.card := Multiset.length_sort _
-  rw [dysonRank_le_neg_two_iff, sup_eq_sorted_head p, hcard]
+  rw [dyson_rank_le_neg_two_iff, sup_eq_sorted_head p, hcard]
 
 private theorem sortedParts_inj {k : ℕ} : Function.Injective (sortedParts (k := k)) := by
   intro p q h

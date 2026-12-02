@@ -123,20 +123,13 @@ example :
     refine Finset.card_eq_one.mpr ⟨p, ?_⟩
     ext μ
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
-    rw [dysonRank_le_neg_two_iff]
+    rw [dyson_rank_le_neg_two_iff]
     have hp : p.parts = {1, 1, 1} := by decide +kernel
     constructor
     · intro h
-      have card_le_sum (s : Multiset ℕ) (hs : ∀ x ∈ s, 0 < x) : s.card ≤ s.sum := by
-        induction s using Multiset.induction_on with
-        | empty => simp
-        | cons a s ih =>
-            have ha := hs a (Multiset.mem_cons_self _ _)
-            have ht := ih fun x hx => hs x (Multiset.mem_cons_of_mem hx)
-            simp only [Multiset.card_cons, Multiset.sum_cons]
-            omega
-      have hcard : μ.parts.card ≤ 3 :=
-        (card_le_sum _ fun _ => μ.parts_pos).trans_eq μ.parts_sum
+      have hcard : μ.parts.card ≤ 3 := by
+        simpa only [Nat.nsmul_eq_mul, Nat.mul_one, μ.parts_sum] using
+          (Multiset.card_nsmul_le_sum (a := 1) (s := μ.parts) (fun _ hx => μ.parts_pos hx))
       have hparts : μ.parts = Multiset.replicate μ.parts.card 1 :=
         Multiset.eq_replicate_card.mpr fun x hx =>
           (show x ≤ 1 from by have := Multiset.le_sup hx; omega).antisymm (μ.parts_pos hx)
