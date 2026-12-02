@@ -5,6 +5,9 @@ Discrete-time branching models of a tumour that acquires one additional driver m
 - [Survival probability of a tumour lineage in a discrete-time branching process](survival-probability-of-a-tumour-lineage-in-a-discrete-time-branching-process.md)
 - [Clone sizes and mutation counts in growing tumours](clone-sizes-and-mutation-counts-in-growing-tumours/README.md)
 - [Clonal evolution and mutation accumulation](clonal-evolution-and-mutation-accumulation/README.md)
+- [Clone growth rate from coalescence times](clone-growth-rate-from-coalescence-times/README.md)
+- [Sequential mutations in growing populations](sequential-mutations-in-growing-populations/README.md)
+- [Single-cell mutational burden in cell lineage trees](single-cell-mutational-burden-in-cell-lineage-trees/README.md)
 
 ## Subtopics
 
