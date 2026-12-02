@@ -167,9 +167,10 @@ and $f_a(T) \to f_a(0)\,rL/(rL + s)$ as $T \to \infty$.
 
 If instead the deleterious allele has frequency $f_N$ in the donor and $f_H$ in the recipient
 before admixture, let the part $(f_N - f_H)\,f_a(0)$ of the initial frequency start linked and
-decay as above, and the rest stay constant, so that the frequency after $T$ generations is
-$f_a(0)(1 - f_N + f_H) + (f_N - f_H)\,f_a(0)\,e^{-s\min(\tau, T)}$. For all real $f_N$ and $f_H$,
-its expectation is
+decay as above, $f_N - f_H$ being the excess frequency of the deleterious allele on donor over
+recipient haplotypes, and let the rest stay constant, so that the frequency after $T$ generations
+is $f_a(0)(1 - f_N + f_H) + (f_N - f_H)\,f_a(0)\,e^{-s\min(\tau, T)}$. For all real $f_N$ and
+$f_H$, its expectation is
 
 $$f_a(0)\left(1 - f_N + f_H + (f_N - f_H)\,\frac{rL + s\,e^{-T(rL+s)}}{rL + s}\right).$$
 
