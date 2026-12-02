@@ -90,7 +90,6 @@ public theorem_wanted lucasU_kJacobsthal_even_odd_eq_integral (k n : ℕ) :
           (n * (k : ℝ) ^ 2 + k ^ 2 + 4 + k * (n + 1) * Δ[k] * x) *
             ((k : ℝ) ^ 2 + 4 + k * Δ[k] * x) ^ ((n : ℤ) - 1)
 
-
 end
 
 end MetaMathlibExt
