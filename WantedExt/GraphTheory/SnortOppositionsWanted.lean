@@ -120,9 +120,6 @@ def queenGraph (n m : ℕ) : SimpleGraph (Fin n × Fin m) :=
 instance (n m : ℕ) : DecidableRel (queenGraph n m).Adj := fun x y =>
   inferInstanceAs (Decidable (x ≠ y ∧ _))
 
-instance (n m : ℕ) : DecidableRel (SimpleGraph.rookGraph n m).Adj := fun x y =>
-  inferInstanceAs (Decidable (x ≠ y ∧ _))
-
 /-- **Snort on two vertices.** The first player wins Snort on the complete graph $K_2$, and
 the second player wins Snort on the graph with two vertices and no edges.
 
@@ -178,15 +175,6 @@ Source: Ashmore, Austin, Davies, Dyer, Kellough, *On Graph Automorphisms
 Related to SNORT*, INTEGERS 26 (2026), Article G2, Theorem 8. -/
 public theorem_wanted snortFirstPlayerWins_kingGraph (n m : ℕ) (hn : 1 ≤ n) (hm : 1 ≤ m) :
     SnortFirstPlayerWins (kingGraph n m)
-
-/-- **Snort on the rook's graph.** For natural numbers $n \ge 1$ and $m \ge 1$, the
-second player wins Snort on the rook's graph of the $n \times m$ board (the Peaceable
-Rooks game) if and only if $n$ and $m$ are both even.
-
-Source: Ashmore, Austin, Davies, Dyer, Kellough, *On Graph Automorphisms
-Related to SNORT*, INTEGERS 26 (2026), Article G2, Theorem 11. -/
-public theorem_wanted snortSecondPlayerWins_rookGraph_iff (n m : ℕ) (hn : 1 ≤ n)
-    (hm : 1 ≤ m) : SnortSecondPlayerWins (SimpleGraph.rookGraph n m) ↔ Even n ∧ Even m
 
 /-- **First player wins Peaceable Queens on boards with an odd side.** Let $n \ge 1$ and
 $m \ge 1$ be natural numbers such that $n$ or $m$ is odd. Then the first player wins Snort on the
