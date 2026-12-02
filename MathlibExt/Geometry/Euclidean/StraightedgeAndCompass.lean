@@ -12,6 +12,8 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.LinearAlgebra.AffineSpace.AffineSubspace.Basic
 public import MathlibExt.Geometry.Euclidean.StraightedgeAndCompassMarking
 
+import Mathlib.Geometry.Euclidean.Sphere.Basic
+import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
 import Mathlib.Logic.Relation
 import MathlibExt.Geometry.Euclidean.CompassConstruction
 
@@ -164,8 +166,9 @@ theorem mem_constructiblePoints_of_mem {S : Finset (EuclideanSpace ℝ (Fin 2))}
 variable {S : Finset (EuclideanSpace ℝ (Fin 2))} {hS : 2 ≤ S.card}
   {a b c d p : EuclideanSpace ℝ (Fin 2)}
 
-/-- **Intersect two lines.** Given constructible endpoints `a ≠ b` and `c ≠ d` from a finite seed
-of at least two points, a point in the finite intersection of their full lines is constructible. -/
+/-- **Intersect two lines.** Given constructible points `a ≠ b` and `c ≠ d` from a finite seed
+of at least two points, a point in the finite intersection of the line through `a` and `b` with
+the line through `c` and `d` is constructible. -/
 theorem mem_constructiblePoints_of_line_inter_line
     (ha : a ∈ constructiblePoints S hS) (hb : b ∈ constructiblePoints S hS)
     (hc : c ∈ constructiblePoints S hS) (hd : d ∈ constructiblePoints S hS) (hab : a ≠ b)
@@ -175,16 +178,36 @@ theorem mem_constructiblePoints_of_line_inter_line
     p ∈ constructiblePoints S hS :=
   draw_inter (.line ha hb hab) (.line hc hd hcd) hf hp
 
-/-- **Intersect a line and a circle.** For constructible `a ≠ b` and `c ≠ d` from a finite seed of
-at least two points, a point in the finite intersection of the full line through `a,b` with the
-circle centered at `c` through `d` is constructible. This includes tangency. -/
+-- Three distinct points on the sphere would be affinely independent, but a line is collinear.
+private theorem finite_line_inter_sphere (a b c : Plane) (r : ℝ) :
+    ((line[ℝ, a, b] : Set Plane) ∩ Metric.sphere c r).Finite := by
+  let I := (line[ℝ, a, b] : Set Plane) ∩ Metric.sphere c r
+  by_cases h : ∃ x ∈ I, ∃ y ∈ I, x ≠ y
+  · obtain ⟨x, hx, y, hy, hxy⟩ := h
+    refine ((finite_singleton y).insert x).subset ?_
+    intro z hz
+    by_contra hn
+    have hxz : x ≠ z := fun e ↦ hn (e ▸ mem_insert x {y})
+    have hyz : y ≠ z := fun e ↦ hn (e ▸ mem_insert_of_mem x (mem_singleton y))
+    have hs : EuclideanGeometry.Cospherical (Metric.sphere c r) :=
+      (⟨c, r⟩ : EuclideanGeometry.Sphere Plane).cospherical
+    have hind := hs.affineIndependent_of_mem_of_ne hx.2 hy.2 hz.2 hxy hxz hyz
+    exact (affineIndependent_iff_not_collinear_set.mp hind)
+      (collinear_triple_of_mem_affineSpan_pair hx.1 hy.1 hz.1)
+  · exact Set.Subsingleton.finite fun x hx y hy ↦ by
+      by_contra hxy
+      exact h ⟨x, hx, y, hy, hxy⟩
+
+/-- **Intersect a line and a circle.** For constructible points `a ≠ b` and `c ≠ d` from a finite
+seed of at least two points, any point in the intersection of the full line through `a` and `b`
+with the circle centered at `c` through `d` is constructible. The intersection is automatically
+finite, and this includes tangency. -/
 theorem mem_constructiblePoints_of_line_inter_circle
     (ha : a ∈ constructiblePoints S hS) (hb : b ∈ constructiblePoints S hS)
     (hc : c ∈ constructiblePoints S hS) (hd : d ∈ constructiblePoints S hS) (hab : a ≠ b)
-    (hcd : c ≠ d) (hf : ((↑line[ℝ, a, b] : Set _) ∩ Metric.sphere c (dist c d)).Finite)
-    (hp : p ∈ (↑line[ℝ, a, b] : Set _) ∩ Metric.sphere c (dist c d)) :
+    (hcd : c ≠ d) (hp : p ∈ (line[ℝ, a, b] : Set _) ∩ Metric.sphere c (dist c d)) :
     p ∈ constructiblePoints S hS :=
-  draw_inter (.line ha hb hab) (.circle hc hd hcd) hf hp
+  draw_inter (.line ha hb hab) (.circle hc hd hcd) (finite_line_inter_sphere a b c _) hp
 
 /-- **Intersect two circles.** For constructible `a ≠ b` and `c ≠ d` from a finite seed of at least
 two points, a point in the finite intersection of the circles centered at `a` through `b` and at
@@ -197,5 +220,47 @@ theorem mem_constructiblePoints_of_circle_inter_circle
     (hp : p ∈ Metric.sphere a (dist a b) ∩ Metric.sphere c (dist c d)) :
     p ∈ constructiblePoints S hS :=
   draw_inter (.circle ha hb hab) (.circle hc hd hcd) hf hp
+
+/-- **Induction on straightedge-and-compass constructions.** Let `S` be a finite seed of at
+least two points in the real Euclidean plane. A set `T` containing `S` contains all points
+constructible from `S` provided it contains every point of a finite line–line or circle–circle
+intersection, and every point of a line–circle intersection, when the curves are determined by
+points of `T`. Each full line is determined by two distinct points, and each circle by a center
+and a different point on it. Line–circle intersections are always finite. -/
+theorem constructiblePoints_subset {T : Set (EuclideanSpace ℝ (Fin 2))} (hST : (↑S : Set _) ⊆ T)
+    (hll : ∀ ⦃a b c d p : EuclideanSpace ℝ (Fin 2)⦄, a ∈ T → b ∈ T → c ∈ T → d ∈ T → a ≠ b →
+      c ≠ d → ((line[ℝ, a, b] : Set (EuclideanSpace ℝ (Fin 2))) ∩ (line[ℝ, c, d] : Set _)).Finite →
+      p ∈ (line[ℝ, a, b] : Set (EuclideanSpace ℝ (Fin 2))) ∩ (line[ℝ, c, d] : Set _) → p ∈ T)
+    (hlc : ∀ ⦃a b c d p : EuclideanSpace ℝ (Fin 2)⦄, a ∈ T → b ∈ T → c ∈ T → d ∈ T → a ≠ b →
+      c ≠ d → p ∈ (line[ℝ, a, b] : Set _) ∩ Metric.sphere c (dist c d) → p ∈ T)
+    (hcc : ∀ ⦃a b c d p : EuclideanSpace ℝ (Fin 2)⦄, a ∈ T → b ∈ T → c ∈ T → d ∈ T → a ≠ b →
+      c ≠ d → (Metric.sphere a (dist a b) ∩ Metric.sphere c (dist c d)).Finite →
+      p ∈ Metric.sphere a (dist a b) ∩ Metric.sphere c (dist c d) → p ∈ T) :
+    constructiblePoints S hS ⊆ T := by
+  have hinv {C : Configuration} (hC : Reachable (↑S) C) :
+      C.points ⊆ T ∧ ∀ L ∈ C.curves, Draw T L := by
+    induction hC with
+    | refl => exact ⟨hST, by simp⟩
+    | tail _ hstep ih =>
+      obtain ⟨hpoints, hcurves⟩ := ih
+      cases hstep with
+      | draw h =>
+        refine ⟨hpoints, ?_⟩
+        intro K hK
+        rcases mem_insert_iff.mp hK with rfl | hK
+        · exact h.mono hpoints
+        · exact hcurves K hK
+      | mark h =>
+        refine ⟨insert_subset_iff.mpr ⟨?_, hpoints⟩, hcurves⟩
+        obtain ⟨L, hL, K, hK, hfin, hp⟩ := h
+        rcases hcurves L hL with ⟨ha, hb, hab⟩ | ⟨ha, hb, hab⟩ <;>
+          rcases hcurves K hK with ⟨hc, hd, hcd⟩ | ⟨hc, hd, hcd⟩
+        · exact hll ha hb hc hd hab hcd hfin hp
+        · exact hlc ha hb hc hd hab hcd hp
+        · rw [inter_comm] at hp
+          exact hlc hc hd ha hb hcd hab hp
+        · exact hcc ha hb hc hd hab hcd hfin hp
+  rintro p ⟨C, hC, hp⟩
+  exact (hinv hC).1 hp
 
 end MathlibExt.Geometry.Euclidean.StraightedgeAndCompass

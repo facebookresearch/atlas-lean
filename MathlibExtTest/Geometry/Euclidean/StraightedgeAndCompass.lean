@@ -157,6 +157,22 @@ example : ({pt (1 / 2) height, pt (1 / 2) (-height)} : Set Plane) ⊆
   exact mem_constructiblePoints_of_circle_inter_circle h₀ h₁ h₁ h₀ unit_ne unit_ne.symm
     (hi.symm ▸ (finite_singleton _).insert _) (hi.symm ▸ hp)
 
+-- If another seed can already construct the two normalized points, every construction from
+-- the normalized seed can be replayed from that seed. Use only the public closure rules.
+example {U : Finset Plane} (hU : 2 ≤ U.card)
+    (h₀ : pt 0 0 ∈ constructiblePoints U hU) (h₁ : pt 1 0 ∈ constructiblePoints U hU) :
+    constructiblePoints unitSeed unitSeed_card ⊆ constructiblePoints U hU := by
+  classical
+  apply constructiblePoints_subset
+  · intro p hp
+    have h : p = pt 0 0 ∨ p = pt 1 0 := by simpa [unitSeed] using hp
+    rcases h with rfl | rfl
+    · exact h₀
+    · exact h₁
+  · exact fun {_ _ _ _ _} ↦ mem_constructiblePoints_of_line_inter_line
+  · exact fun {_ _ _ _ _} ↦ mem_constructiblePoints_of_line_inter_circle
+  · exact fun {_ _ _ _ _} ↦ mem_constructiblePoints_of_circle_inter_circle
+
 private def lineSeed : Finset Plane := by
   classical
   exact {pt 0 0, pt 2 0, pt 1 (-1), pt 1 1, pt (-1) 0}
@@ -193,8 +209,6 @@ example : pt 1 0 ∈ constructiblePoints lineSeed lineSeed_card := by
   · exact mem_constructiblePoints_of_mem (by simp [lineSeed])
   · exact pt_ne_snd (by norm_num)
   · exact pt_ne_fst (by norm_num)
-  · rw [hd, tangent_inter]
-    exact finite_singleton _
   · rw [hd, tangent_inter]
     exact mem_singleton _
 
