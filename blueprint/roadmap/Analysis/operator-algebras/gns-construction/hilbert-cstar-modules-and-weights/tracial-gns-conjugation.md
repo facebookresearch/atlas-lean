@@ -27,7 +27,14 @@ Isolate radical invariance, the semilinear isometry on the quotient, completion
 extension and its involution laws. Preserve the arbitrary tracial weight
 setting instead of adding faithfulness to use an injective-core equivalence.
 
+The general C-star-weight reference must be verified for the full stated scope;
+no lower semicontinuity, density or faithfulness assumption is substituted.
+
 ## Sources
 
-- G. J. Murphy, *C*-Algebras and Operator Theory*.
-- A. Connes, *Noncommutative Geometry*.
+- [Source scope and checked module/modular references](../../../../../sources/hilbert-cstar-module-reference-evidence.md)
+
+## Background reading
+
+- G. J. Murphy, *C*-Algebras and Operator Theory*, Academic Press, 1990: positive functionals.
+- A. Connes, *Noncommutative Geometry*, Academic Press, 1994: weights on von Neumann algebras.

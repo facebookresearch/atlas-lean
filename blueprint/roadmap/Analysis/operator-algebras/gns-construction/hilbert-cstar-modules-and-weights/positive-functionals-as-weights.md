@@ -16,13 +16,25 @@ required. If $f$ is faithful on the positive cone, so is $\phi_f$.
 
 - [Extended positive weights](../../../not-yet-classified/weight/weight.md)
 - [Canonical positive elements](../../../not-yet-classified/weight/positive-element.md)
-
-## Proof depends on
-
 - [Positive adjoint squares](../../../not-yet-classified/weight/left-square.md)
 - [Finite square domains](../../../not-yet-classified/weight/finite-square-domain.md)
 
+## Proof depends on
+
+No further proof-only prerequisites.
+
+## Expansion
+
+The general C-star-weight definition and GNS source must cover the full stated
+scope before this page is offered as a task. Lower semicontinuity, density,
+faithfulness or normalization must not be inserted solely to match a narrower
+source. The finite functional-to-weight formula remains the mathematical target.
+
 ## Sources
 
-- G. J. Murphy, *C*-Algebras and Operator Theory*.
-- A. Connes, *Noncommutative Geometry*.
+- [Source scope and checked module/modular references](../../../../../sources/hilbert-cstar-module-reference-evidence.md)
+
+## Background reading
+
+- G. J. Murphy, *C*-Algebras and Operator Theory*, Academic Press, 1990: positive functionals.
+- A. Connes, *Noncommutative Geometry*, Academic Press, 1994: weights on von Neumann algebras.
