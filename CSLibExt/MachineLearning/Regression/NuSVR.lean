@@ -8,8 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Analysis.Convex.Function
-public import Mathlib.Basic.Real.Basic
+public import MathlibExt.Probability.Causality.CausalIdentification
 import Mathlib.Topology.Sion
 
 /-!
@@ -17,77 +16,92 @@ import Mathlib.Topology.Sion
 
 Rows of the design are observations and columns are predictors. The intercept is unpenalized.
 Eliminating the two one-sided slacks gives the ε-insensitive loss. Compact sublevels give
-existence for arbitrary data. The strictly convex slope penalty ensures uniqueness only of
-the slope vector; the dual multipliers recover this vector as a signed sum of design rows.
+existence for arbitrary data when `G`, `C` and `ν` are positive. Strict convexity ensures uniqueness
+only of the slope vector; the dual multipliers recover this vector as a signed sum of design rows.
 
 Schölkopf, Smola, Williamson and Bartlett, “New support vector algorithms”,
-Neural Computation 12 (2000), 1207–1245, doi:10.1162/089976600300015565.
+Neural Computation 12 (2000), 1207–1245, doi:10.1162/089976600300015565. The primal is
+(2.1)–(2.4), p. 1210; the linear-kernel dual is (2.11)–(2.14), p. 1212. Here the first slack
+and multiplier correspond to observed minus predicted response (the paper’s starred variables).
 -/
 
 @[expose] public section
 
 namespace Cslib.MachineLearning.NuSVR
 
-open Finset Set
+open Matrix Finset Set
 
 noncomputable section
 
-/-- The fitted slopes, unrestricted intercept, and tube half-width, respectively. -/
+/-- A fit `(w, b, ε) ∈ ℝᴷ × ℝ × ℝ`: slopes, unpenalized intercept and tube half-width.
+The type itself does not impose `ε ≥ 0`. -/
 abbrev Fit (K : ℕ) := (Fin K → ℝ) × ℝ × ℝ
 
-/-- The fit and the separate upper and lower slack vectors. -/
+/-- A primal point `((w, b, ε), u, v) ∈ Fit K × ℝᴳ × ℝᴳ`. The slacks `u` and `v`
+correspond to positive and negative residuals, respectively; feasibility is separate. -/
 abbrev PrimalPoint (G K : ℕ) := Fit K × (Fin G → ℝ) × (Fin G → ℝ)
 
 variable {G K : ℕ}
 
-/-- Observed minus fitted response for one observation, including the intercept. -/
-def residual (B : Fin G → Fin K → ℝ) (m : Fin G → ℝ) (x : Fit K) (g : Fin G) : ℝ :=
-  m g - (∑ k, B g k * x.1 k) - x.2.1
+/-- The signed residual `r_g = m_g − (B w)_g − b`, for a design with observations in rows. -/
+def residual (B : Matrix (Fin G) (Fin K) ℝ) (m : Fin G → ℝ) (x : Fit K) (g : Fin G) : ℝ :=
+  m g - (B *ᵥ x.1) g - x.2.1
 
-/-- Linear ε-insensitive loss of a signed residual. -/
+/-- The ε-insensitive loss `L(r, ε) = max(|r| − ε, 0)`, defined for all real `r, ε`. -/
 def tubeLoss (r ε : ℝ) : ℝ := max (|r| - ε) 0
 
-/-- Half the Euclidean squared norm of the slopes; the intercept is not penalized. -/
+/-- The slope penalty `P(w) = (∑ k, w_k²) / 2`; neither intercept nor width is penalized. -/
 def penalty (w : Fin K → ℝ) : ℝ := (∑ k, w k ^ 2) / 2
 
-/-- Slack-form primal objective, with `C / G` charged per unit of slack. -/
+/-- The primal objective `P(w) + Cνε + (C/G) ∑ g, (u_g + v_g)` at `((w,b,ε),u,v)`,
+with `P(w) = (∑ k, w_k²)/2`. For `G = 0`, `C/0 = 0` in Lean and the slack sum is empty.
+Schölkopf et al. (2000), (2.1), p. 1210. -/
 def primalObjective (C ν : ℝ) (z : PrimalPoint G K) : ℝ :=
   penalty z.1.1 + C * ν * z.1.2.2 + C / G * ∑ g, (z.2.1 g + z.2.2 g)
 
-/-- Both signed residual inequalities are needed; the two slacks need not be equal. -/
-def feasible (B : Fin G → Fin K → ℝ) (m : Fin G → ℝ) : Set (PrimalPoint G K) :=
+/-- The set of `((w,b,ε),u,v)` with `ε ≥ 0` and, for each row `g`, `u_g, v_g ≥ 0`,
+`r_g ≤ ε + u_g` and `−r_g ≤ ε + v_g`, where `r_g = m_g − (B w)_g − b`.
+Schölkopf et al. (2000), (2.2)–(2.4), p. 1210. -/
+def feasible (B : Matrix (Fin G) (Fin K) ℝ) (m : Fin G → ℝ) : Set (PrimalPoint G K) :=
   {z | 0 ≤ z.1.2.2 ∧ ∀ g, 0 ≤ z.2.1 g ∧ 0 ≤ z.2.2 g ∧
     residual B m z.1 g ≤ z.1.2.2 + z.2.1 g ∧ -residual B m z.1 g ≤ z.1.2.2 + z.2.2 g}
 
-/-- Objective after eliminating both slacks. Its domain is the half-space `0 ≤ x.2.2`. -/
-def reducedObjective (B : Fin G → Fin K → ℝ) (m : Fin G → ℝ) (C ν : ℝ) (x : Fit K) : ℝ :=
+/-- The total function `F(w,b,ε) = P(w) + Cνε + (C/G) ∑ g, max(|m_g − (B w)_g − b| − ε, 0)`,
+where `P(w) = (∑ k, w_k²)/2`. It is minimized over `ε ≥ 0`, not restricted to that domain
+as a function; at `G = 0` the data term is zero. -/
+def reducedObjective (B : Matrix (Fin G) (Fin K) ℝ) (m : Fin G → ℝ) (C ν : ℝ) (x : Fit K) : ℝ :=
   penalty x.1 + C * ν * x.2.2 + C / G * ∑ g, tubeLoss (residual B m x g) x.2.2
 
-/-- Lift a fit by taking the smallest feasible slack on each side of the tube. -/
-def withSlacks (B : Fin G → Fin K → ℝ) (m : Fin G → ℝ) (x : Fit K) : PrimalPoint G K :=
+/-- Lift `x = (w,b,ε)` to `(x, u, v)` with `u_g = max(r_g − ε, 0)` and
+`v_g = max(−r_g − ε, 0)`, where `r_g = m_g − (B w)_g − b`. -/
+def withSlacks (B : Matrix (Fin G) (Fin K) ℝ) (m : Fin G → ℝ) (x : Fit K) : PrimalPoint G K :=
   (x, fun g ↦ max (residual B m x g - x.2.2) 0, fun g ↦ max (-residual B m x g - x.2.2) 0)
 
-/-- For nonnegative width the two one-sided violations sum to the absolute residual loss. -/
+/-- For every residual `r` and `ε ≥ 0`, `max(|r| − ε, 0)` equals
+`max(r − ε, 0) + max(−r − ε, 0)`. -/
 theorem tubeLoss_eq_slacks (r : ℝ) {ε : ℝ} (hε : 0 ≤ ε) :
     tubeLoss r ε = max (r - ε) 0 + max (-r - ε) 0 := by
   rcases le_total 0 r with hr | hr
   · simp [tubeLoss, abs_of_nonneg hr, max_eq_right (show -r - ε ≤ 0 by linarith)]
   · simp [tubeLoss, abs_of_nonpos hr, max_eq_right (show r - ε ≤ 0 by linarith)]
 
-/-- The lifted fit is feasible for every nonnegative half-width. -/
-theorem withSlacks_mem (B : Fin G → Fin K → ℝ) (m : Fin G → ℝ) {x : Fit K} (hx : 0 ≤ x.2.2) :
+/-- For any design and response, if the fit has `ε ≥ 0`, its two minimal slacks
+`max(r_g − ε, 0)` and `max(−r_g − ε, 0)` make it primal feasible. -/
+theorem withSlacks_mem (B : Matrix (Fin G) (Fin K) ℝ) (m : Fin G → ℝ) {x : Fit K} (hx : 0 ≤ x.2.2) :
     withSlacks B m x ∈ feasible B m := by
   refine ⟨hx, fun g ↦ ⟨le_max_right .., le_max_right .., ?_, ?_⟩⟩ <;>
     apply sub_le_iff_le_add'.mp <;> exact le_max_left ..
 
-/-- Eliminating slacks attains, rather than merely approaches, the reduced objective. -/
-theorem primalObjective_withSlacks (B : Fin G → Fin K → ℝ) (m : Fin G → ℝ) (C ν : ℝ)
+/-- If a fit has `ε ≥ 0`, its primal objective with the two minimal slacks equals
+its reduced objective, for any real `C` and `ν`. -/
+theorem primalObjective_withSlacks (B : Matrix (Fin G) (Fin K) ℝ) (m : Fin G → ℝ) (C ν : ℝ)
     {x : Fit K} (hx : 0 ≤ x.2.2) : primalObjective C ν (withSlacks B m x) =
       reducedObjective B m C ν x := by
   simp [primalObjective, reducedObjective, withSlacks, tubeLoss_eq_slacks _ hx]
 
-/-- No choice of feasible slacks improves on the reduced objective. -/
-theorem reducedObjective_le_primalObjective {B : Fin G → Fin K → ℝ} {m : Fin G → ℝ}
+/-- If `C ≥ 0` and `z` is primal feasible, the reduced objective at its fit
+is at most the primal objective at `z`, for any real `ν`. -/
+theorem reducedObjective_le_primalObjective {B : Matrix (Fin G) (Fin K) ℝ} {m : Fin G → ℝ}
     {C : ℝ} (hC : 0 ≤ C) (ν : ℝ) {z : PrimalPoint G K} (hz : z ∈ feasible B m) :
     reducedObjective B m C ν z.1 ≤ primalObjective C ν z := by
   unfold reducedObjective primalObjective
@@ -103,19 +117,17 @@ private theorem sum_mix {n : ℕ} (a b : ℝ) (u v : Fin n → ℝ) :
     (∑ i, (a * u i + b * v i)) = a * ∑ i, u i + b * ∑ i, v i := by
   rw [sum_add_distrib, mul_sum, mul_sum]
 
-private theorem residual_mix (B : Fin G → Fin K → ℝ) (m : Fin G → ℝ) (x y : Fit K)
+private theorem residual_mix (B : Matrix (Fin G) (Fin K) ℝ) (m : Fin G → ℝ) (x y : Fit K)
     {a b : ℝ} (hab : a + b = 1) (g : Fin G) : residual B m (a • x + b • y) g =
       a * residual B m x g + b * residual B m y g := by
   simp only [residual, Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd,
-    Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-  have h (k : Fin K) : B g k * (a * x.1 k + b * y.1 k) =
-      a * (B g k * x.1 k) + b * (B g k * y.1 k) := by ring
-  simp_rw [h]
-  rw [sum_mix]
+    Matrix.mulVec_add, Matrix.mulVec_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
   linear_combination -(m g) * hab
 
-/-- Feasibility is preserved by convex combinations of the entire fit and both slack vectors. -/
-theorem convex_feasible (B : Fin G → Fin K → ℝ) (m : Fin G → ℝ) : Convex ℝ (feasible B m) := by
+/-- For any `B` and `m`, any feasible `x, y`, and any `a,b ≥ 0` with `a + b = 1`,
+`a • x + b • y` is feasible, including both slack vectors. -/
+theorem convex_feasible (B : Matrix (Fin G) (Fin K) ℝ) (m : Fin G → ℝ) :
+    Convex ℝ (feasible B m) := by
   intro x hx y hy a b ha hb hab
   refine ⟨add_nonneg (mul_nonneg ha hx.1) (mul_nonneg hb hy.1), fun g ↦ ?_⟩
   obtain ⟨xu, xv, xp, xn⟩ := hx.2 g
@@ -161,14 +173,17 @@ private theorem primal_mix (C ν : ℝ) (x y : PrimalPoint G K) {a b : ℝ} (hab
   rw [sum_mix]
   ring
 
-/-- The slack-form objective is jointly convex (its nonslope terms are affine). -/
+/-- For all real `C, ν`, the primal objective is convex on all primal points,
+without feasibility or sign constraints on those points. -/
 theorem convexOn_primalObjective (C ν : ℝ) :
     ConvexOn ℝ univ (primalObjective (G := G) (K := K) C ν) := by
   refine ⟨convex_univ, fun x _ y _ a b ha hb hab ↦ ?_⟩
   rw [primal_mix _ _ _ _ hab]
   exact sub_le_self _ (mul_nonneg (mul_nonneg ha hb) (penalty_nonneg _))
 
-/-- Strict Jensen inequality whenever the slopes differ, even if intercepts and slacks vary. -/
+/-- If two primal points have different slopes and `a,b > 0` with `a + b = 1`,
+the objective at `a • x + b • y` is strictly less than `a` times its value at `x` plus
+`b` times its value at `y`, for any real `C, ν`. -/
 theorem primalObjective_mix_lt (C ν : ℝ) {x y : PrimalPoint G K} (hw : x.1.1 ≠ y.1.1)
     {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (hab : a + b = 1) :
     primalObjective C ν (a • x + b • y) <
@@ -176,8 +191,9 @@ theorem primalObjective_mix_lt (C ν : ℝ) {x y : PrimalPoint G K} (hw : x.1.1 
   rw [primal_mix _ _ _ _ hab]
   exact sub_lt_self _ (mul_pos (mul_pos ha hb) (penalty_sub_pos hw))
 
-/-- Slack elimination preserves minimizers in both directions. -/
-theorem isMinOn_withSlacks_iff {B : Fin G → Fin K → ℝ} {m : Fin G → ℝ} {C ν : ℝ}
+/-- If `C ≥ 0` and `x` has `ε ≥ 0`, its minimal-slack lift minimizes the primal
+objective over feasible points if and only if `x` minimizes the reduced objective over `ε ≥ 0`. -/
+theorem isMinOn_withSlacks_iff {B : Matrix (Fin G) (Fin K) ℝ} {m : Fin G → ℝ} {C ν : ℝ}
     (hC : 0 ≤ C) {x : Fit K} (hx : 0 ≤ x.2.2) :
     IsMinOn (primalObjective C ν) (feasible B m) (withSlacks B m x) ↔
       IsMinOn (reducedObjective B m C ν) {y | 0 ≤ y.2.2} x := by
@@ -193,9 +209,10 @@ theorem isMinOn_withSlacks_iff {B : Fin G → Fin K → ℝ} {m : Fin G → ℝ}
     rw [primalObjective_withSlacks _ _ _ _ hx]
     exact (isMinOn_iff.mp h z.1 hz.1).trans (reducedObjective_le_primalObjective hC ν hz)
 
-/-- All optimal fits have the same slopes. Neither full rank nor uniqueness of the intercept
-or half-width is required. -/
-theorem optimal_slopes_unique {B : Fin G → Fin K → ℝ} {m : Fin G → ℝ} {C ν : ℝ} (hC : 0 ≤ C)
+/-- If `C ≥ 0` and two fits each have nonnegative width and minimize the same
+reduced objective over `ε ≥ 0`, their slopes agree. No rank assumption or uniqueness of the
+intercept or width is needed. -/
+theorem optimal_slopes_unique {B : Matrix (Fin G) (Fin K) ℝ} {m : Fin G → ℝ} {C ν : ℝ} (hC : 0 ≤ C)
     {x y : Fit K} (hx : 0 ≤ x.2.2) (hy : 0 ≤ y.2.2)
     (hxm : IsMinOn (reducedObjective B m C ν) {z | 0 ≤ z.2.2} x)
     (hym : IsMinOn (reducedObjective B m C ν) {z | 0 ≤ z.2.2} y) : x.1 = y.1 := by
@@ -214,12 +231,13 @@ theorem optimal_slopes_unique {B : Fin G → Fin K → ℝ} {m : Fin G → ℝ} 
   have hle : primalObjective C ν Y ≤ primalObjective C ν X := hmY X hX
   linarith
 
-private theorem continuous_reducedObjective (B : Fin G → Fin K → ℝ) (m : Fin G → ℝ) (C ν : ℝ) :
+private theorem continuous_reducedObjective (B : Matrix (Fin G) (Fin K) ℝ) (m : Fin G → ℝ)
+    (C ν : ℝ) :
     Continuous (reducedObjective B m C ν) := by
-  unfold reducedObjective penalty tubeLoss residual
+  unfold reducedObjective penalty tubeLoss residual Matrix.mulVec dotProduct
   fun_prop
 
-private theorem sublevel_bounds (B : Fin G → Fin K → ℝ) (m : Fin G → ℝ) {C ν M : ℝ}
+private theorem sublevel_bounds (B : Matrix (Fin G) (Fin K) ℝ) (m : Fin G → ℝ) {C ν M : ℝ}
     (hG : 0 < G) (hC : 0 < C) (hν : 0 < ν) {x : Fit K} (he : 0 ≤ x.2.2)
     (hx : reducedObjective B m C ν x ≤ M) :
     (∀ k, |x.1 k| ≤ 2 * M + 1) ∧ x.2.2 ≤ M / (C * ν) ∧
@@ -242,22 +260,24 @@ private theorem sublevel_bounds (B : Fin G → Fin K → ℝ) (m : Fin G → ℝ
     have hr : |residual B m x g| - x.2.2 ≤ L g := le_max_left ..
     linarith
 
-private theorem intercept_bound (B : Fin G → Fin K → ℝ) (m : Fin G → ℝ) (x : Fit K) (g : Fin G)
+private theorem intercept_bound (B : Matrix (Fin G) (Fin K) ℝ) (m : Fin G → ℝ) (x : Fit K)
+    (g : Fin G)
     {W R : ℝ} (hw : ∀ k, |x.1 k| ≤ W) (hr : |residual B m x g| ≤ R) :
     |x.2.1| ≤ |m g| + (∑ k, |B g k| * W) + R := by
   have hd : |∑ k, B g k * x.1 k| ≤ ∑ k, |B g k| * W :=
     (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun k _ ↦ by
       rw [abs_mul]; exact mul_le_mul_of_nonneg_left (hw k) (abs_nonneg _))
-  have hb : x.2.1 = (m g - ∑ k, B g k * x.1 k) - residual B m x g := by unfold residual; ring
+  have hb : x.2.1 = (m g - ∑ k, B g k * x.1 k) - residual B m x g := by
+    unfold residual Matrix.mulVec dotProduct
+    ring
   calc
     |x.2.1| = _ := congrArg abs hb
     _ ≤ _ := abs_sub _ _
     _ ≤ _ := add_le_add ((abs_sub _ _).trans (add_le_add_right hd _)) hr
 
-/-- A global optimum exists for arbitrary data and any nonempty observation index.
-Positive `C` and `ν` suffice; no rank, general-position, or strict-feasibility hypothesis is needed.
-In particular this applies throughout the usual range `0 < ν ≤ 1`. -/
-theorem exists_optimal_fit (B : Fin G → Fin K → ℝ) (m : Fin G → ℝ) (hG : 0 < G)
+/-- If `G > 0`, `C > 0` and `ν > 0`, there is a fit of nonnegative width minimizing
+the reduced objective over all fits of nonnegative width, for arbitrary `B` and `m`. -/
+theorem exists_optimal_fit (B : Matrix (Fin G) (Fin K) ℝ) (m : Fin G → ℝ) (hG : 0 < G)
     {C ν : ℝ} (hC : 0 < C) (hν : 0 < ν) : ∃ x : Fit K, 0 ≤ x.2.2 ∧
       IsMinOn (reducedObjective B m C ν) {y | 0 ≤ y.2.2} x := by
   let F := reducedObjective B m C ν
@@ -285,33 +305,34 @@ theorem exists_optimal_fit (B : Fin G → Fin K → ℝ) (m : Fin G → ℝ) (hG
   · exact isMinOn_iff.mp hm y ⟨hy, h⟩
   · exact hx.2.trans (le_of_not_ge h)
 
-/-- The two families of dual multipliers: positive and negative residuals, respectively. -/
+/-- A pair `(u,v) ∈ ℝᴳ × ℝᴳ` of multipliers for positive and negative residuals,
+respectively. The type itself imposes no constraints. -/
 abbrev Multipliers (G : ℕ) := (Fin G → ℝ) × (Fin G → ℝ)
 
-/-- Feasible ν-SVR dual multipliers. The balance constraint comes from the free intercept. -/
+/-- The dual constraints on `(u,v)`: `0 ≤ u_g, v_g ≤ C/G` at every row,
+`∑ g, (u_g − v_g) = 0` and `∑ g, (u_g + v_g) ≤ Cν`. For `G = 0` the sums and `C/G` are zero.
+Schölkopf et al. (2000), (2.12)–(2.14), p. 1212. -/
 def dualFeasible (C ν : ℝ) (d : Multipliers G) : Prop :=
   (∀ g, d.1 g ∈ Icc 0 (C / G) ∧ d.2 g ∈ Icc 0 (C / G)) ∧
     (∑ g, (d.1 g - d.2 g)) = 0 ∧ (∑ g, (d.1 g + d.2 g)) ≤ C * ν
 
-/-- The signed linear combination of design rows specified by the dual. -/
-def dualWeight (B : Fin G → Fin K → ℝ) (d : Multipliers G) (k : Fin K) : ℝ :=
-  ∑ g, (d.1 g - d.2 g) * B g k
+/-- The represented slope vector `(u − v)ᵀ B`, with coefficient
+`∑ g, (u_g − v_g) B_gk` at predictor `k`. -/
+def dualWeight (B : Matrix (Fin G) (Fin K) ℝ) (d : Multipliers G) : Fin K → ℝ :=
+  (d.1 - d.2) ᵥ* B
 
-/-- The concave quadratic dual objective, to be maximized over `dualFeasible`. -/
-def dualObjective (B : Fin G → Fin K → ℝ) (m : Fin G → ℝ) (d : Multipliers G) : ℝ :=
+/-- The linear-kernel dual objective `∑ g, (u_g − v_g) m_g − ½ ∑ k, ((u − v)ᵀ B)_k²`,
+maximized over dual-feasible `(u,v)`. Schölkopf et al. (2000), (2.11), p. 1212. -/
+def dualObjective (B : Matrix (Fin G) (Fin K) ℝ) (m : Fin G → ℝ) (d : Multipliers G) : ℝ :=
   (∑ g, (d.1 g - d.2 g) * m g) - penalty (dualWeight B d)
 
-private theorem weighted_prediction (B : Fin G → Fin K → ℝ) (d : Multipliers G)
-    (w : Fin K → ℝ) : (∑ g, (d.1 g - d.2 g) * ∑ k, B g k * w k) =
-      ∑ k, dualWeight B d k * w k := by
-  simp only [dualWeight, mul_sum, sum_mul, mul_assoc]
-  exact sum_comm
-
-private theorem weighted_residual (B : Fin G → Fin K → ℝ) (m : Fin G → ℝ) (d : Multipliers G)
+private theorem weighted_residual (B : Matrix (Fin G) (Fin K) ℝ) (m : Fin G → ℝ) (d : Multipliers G)
     (x : Fit K) : (∑ g, (d.1 g - d.2 g) * residual B m x g) =
       (∑ g, (d.1 g - d.2 g) * m g) - (∑ k, dualWeight B d k * x.1 k) -
       (∑ g, (d.1 g - d.2 g)) * x.2.1 := by
-  simp only [residual, mul_sub, sum_sub_distrib, ← sum_mul, weighted_prediction]
+  simp only [residual, mul_sub, sum_sub_distrib, ← sum_mul]
+  rw [show (∑ g, (d.1 g - d.2 g) * (B *ᵥ x.1) g) = ∑ k, dualWeight B d k * x.1 k from
+    Matrix.dotProduct_mulVec (d.1 - d.2) B x.1]
 
 private theorem penalty_diff (w v : Fin K → ℝ) :
     penalty (w - v) = penalty w + penalty v - ∑ k, v k * w k := by
@@ -322,8 +343,9 @@ private theorem penalty_diff (w v : Fin K → ℝ) :
   rw [sum_sub_distrib, sum_add_distrib, ← mul_sum]
   ring
 
-/-- The primal-dual gap dominates half the squared distance from the represented slopes. -/
-theorem duality_gap_ge_penalty {B : Fin G → Fin K → ℝ} {m : Fin G → ℝ} {C ν : ℝ}
+/-- For a primal-feasible point `z` and dual-feasible `d`, the primal value minus
+the dual value is at least `½ ∑ k, (w_k − (dualWeight B d)_k)²`, where `w` is the slope of `z`. -/
+theorem duality_gap_ge_penalty {B : Matrix (Fin G) (Fin K) ℝ} {m : Fin G → ℝ} {C ν : ℝ}
     {z : PrimalPoint G K} (hz : z ∈ feasible B m) {d : Multipliers G} (hd : dualFeasible C ν d) :
     dualObjective B m d + penalty (z.1.1 - dualWeight B d) ≤ primalObjective C ν z := by
   have h (g : Fin G) : (d.1 g - d.2 g) * residual B m z.1 g ≤
@@ -337,28 +359,30 @@ theorem duality_gap_ge_penalty {B : Fin G → Fin K → ℝ} {m : Fin G → ℝ}
   rw [penalty_diff, dualObjective, primalObjective]
   linarith [mul_le_mul_of_nonneg_right hd.2.2 hz.1]
 
-/-- Weak duality for every feasible primal-dual pair. -/
-theorem weak_duality {B : Fin G → Fin K → ℝ} {m : Fin G → ℝ} {C ν : ℝ}
+/-- For a primal-feasible `z` and dual-feasible `d` for the same problem, the dual
+objective at `d` is at most the primal objective at `z`. -/
+theorem weak_duality {B : Matrix (Fin G) (Fin K) ℝ} {m : Fin G → ℝ} {C ν : ℝ}
     {z : PrimalPoint G K} (hz : z ∈ feasible B m) {d : Multipliers G} (hd : dualFeasible C ν d) :
     dualObjective B m d ≤ primalObjective C ν z :=
   (le_add_of_nonneg_right (penalty_nonneg _)).trans (duality_gap_ge_penalty hz hd)
 
-/-- At zero duality gap, the fitted slopes are exactly the signed sum of design rows. -/
-theorem slopes_eq_dualWeight_of_eq {B : Fin G → Fin K → ℝ} {m : Fin G → ℝ} {C ν : ℝ}
+/-- If `z` is primal feasible, `d = (u,v)` is dual feasible, and their objectives
+are equal, the slopes of `z` equal `(u − v)ᵀ B`. -/
+theorem slopes_eq_dualWeight_of_eq {B : Matrix (Fin G) (Fin K) ℝ} {m : Fin G → ℝ} {C ν : ℝ}
     {z : PrimalPoint G K} (hz : z ∈ feasible B m) {d : Multipliers G} (hd : dualFeasible C ν d)
     (heq : primalObjective C ν z = dualObjective B m d) : z.1.1 = dualWeight B d := by
   by_contra hn
   linarith [duality_gap_ge_penalty hz hd, penalty_sub_pos hn]
 
 -- The saddle integrand uses box-constrained multipliers before imposing balance and budget.
-private def saddle (B : Fin G → Fin K → ℝ) (m : Fin G → ℝ) (C ν : ℝ) (x : Fit K)
+private def saddle (B : Matrix (Fin G) (Fin K) ℝ) (m : Fin G → ℝ) (C ν : ℝ) (x : Fit K)
     (d : Multipliers G) : ℝ := penalty x.1 + C * ν * x.2.2 +
       ∑ g, (d.1 g * (residual B m x g - x.2.2) + d.2 g * (-residual B m x g - x.2.2))
 
 private def box (G : ℕ) (q : ℝ) : Set (Multipliers G) :=
   Icc 0 ((fun _ ↦ q), fun _ ↦ q)
 
-private theorem saddle_expansion (B : Fin G → Fin K → ℝ) (m : Fin G → ℝ) (C ν : ℝ)
+private theorem saddle_expansion (B : Matrix (Fin G) (Fin K) ℝ) (m : Fin G → ℝ) (C ν : ℝ)
     (x : Fit K) (d : Multipliers G) : saddle B m C ν x d = dualObjective B m d +
       penalty (x.1 - dualWeight B d) - (∑ g, (d.1 g - d.2 g)) * x.2.1 +
       (C * ν - ∑ g, (d.1 g + d.2 g)) * x.2.2 := by
@@ -369,7 +393,7 @@ private theorem saddle_expansion (B : Fin G → Fin K → ℝ) (m : Fin G → �
   rw [weighted_residual, penalty_diff, dualObjective, sum_sub_distrib]
   ring
 
-private theorem saddle_le {B : Fin G → Fin K → ℝ} {m : Fin G → ℝ} {C ν : ℝ} {x : Fit K}
+private theorem saddle_le {B : Matrix (Fin G) (Fin K) ℝ} {m : Fin G → ℝ} {C ν : ℝ} {x : Fit K}
     (hx : 0 ≤ x.2.2) {d : Multipliers G} (hd : d ∈ box G (C / G)) :
     saddle B m C ν x d ≤ reducedObjective B m C ν x := by
   have h {a t q : ℝ} (ha : 0 ≤ a) (ha' : a ≤ q) : a * t ≤ q * max t 0 :=
@@ -383,7 +407,7 @@ private theorem saddle_le {B : Fin G → Fin K → ℝ} {m : Fin G → ℝ} {C �
   rw [tubeLoss_eq_slacks _ hx, mul_add]
   exact add_le_add (h (hd.1.1 g) (hd.2.1 g)) (h (hd.1.2 g) (hd.2.2 g))
 
-private theorem exists_saddle_eq (B : Fin G → Fin K → ℝ) (m : Fin G → ℝ) {C : ℝ}
+private theorem exists_saddle_eq (B : Matrix (Fin G) (Fin K) ℝ) (m : Fin G → ℝ) {C : ℝ}
     (hC : 0 ≤ C) (ν : ℝ) {x : Fit K} (hx : 0 ≤ x.2.2) : ∃ d ∈ box G (C / G),
       saddle B m C ν x d = reducedObjective B m C ν x := by
   let q := C / G
@@ -406,7 +430,7 @@ private theorem exists_saddle_eq (B : Fin G → Fin K → ℝ) (m : Fin G → �
   rw [tubeLoss_eq_slacks _ hx, mul_add]
   exact congrArg₂ (· + ·) (h (u g)) (h (v g))
 
-private theorem saddle_combine_fit (B : Fin G → Fin K → ℝ) (m : Fin G → ℝ) (C ν : ℝ)
+private theorem saddle_combine_fit (B : Matrix (Fin G) (Fin K) ℝ) (m : Fin G → ℝ) (C ν : ℝ)
     (d : Multipliers G) (x y : Fit K) {a b : ℝ} (hab : a + b = 1) :
     saddle B m C ν (a • x + b • y) d = a * saddle B m C ν x d + b * saddle B m C ν y d -
       a * b * penalty (x.1 - y.1) := by
@@ -420,7 +444,7 @@ private theorem saddle_combine_fit (B : Fin G → Fin K → ℝ) (m : Fin G → 
     smul_eq_mul, penalty_mix _ _ hab, h]
   ring
 
-private theorem saddle_combine_dual (B : Fin G → Fin K → ℝ) (m : Fin G → ℝ) (C ν : ℝ)
+private theorem saddle_combine_dual (B : Matrix (Fin G) (Fin K) ℝ) (m : Fin G → ℝ) (C ν : ℝ)
     (x : Fit K) (d e : Multipliers G) {a b : ℝ} (hab : a + b = 1) :
     saddle B m C ν x (a • d + b • e) = a * saddle B m C ν x d + b * saddle B m C ν x e := by
   let h (d : Multipliers G) (g : Fin G) := d.1 g * (residual B m x g - x.2.2) +
@@ -435,7 +459,7 @@ private theorem saddle_combine_dual (B : Fin G → Fin K → ℝ) (m : Fin G →
 
 -- Minimax on a compact neighborhood of an optimum supplies one supporting multiplier
 -- for the entire neighborhood, rather than choosing a different multiplier for each fit.
-private theorem local_certificate (B : Fin G → Fin K → ℝ) (m : Fin G → ℝ) {C ν : ℝ}
+private theorem local_certificate (B : Matrix (Fin G) (Fin K) ℝ) (m : Fin G → ℝ) {C ν : ℝ}
     (hC : 0 ≤ C) {x : Fit K}
     (hm : IsMinOn (reducedObjective B m C ν) {y | 0 ≤ y.2.2} x) {lo hi : Fit K}
     (hxbox : x ∈ Icc lo hi) (hlo : 0 ≤ lo.2.2) : ∃ d ∈ box G (C / G),
@@ -455,7 +479,9 @@ private theorem local_certificate (B : Fin G → Fin K → ℝ) (m : Fin G → �
     exact (cPi _ _).prod (cPi _ _)
   have hq : 0 ≤ C / G := div_nonneg hC (Nat.cast_nonneg G)
   have hY : (0 : Multipliers G) ∈ Y := ⟨le_rfl, fun _ ↦ hq, fun _ ↦ hq⟩
-  have cl (d : Multipliers G) : Continuous (L · d) := by unfold L saddle penalty residual; fun_prop
+  have cl (d : Multipliers G) : Continuous (L · d) := by
+    unfold L saddle penalty residual Matrix.mulVec dotProduct
+    fun_prop
   have cr (y : Fit K) : Continuous (L y) := by unfold L saddle; fun_prop
   have cv (d : Multipliers G) : ConvexOn ℝ X (L · d) := by
     refine ⟨cX, fun u _ v _ a b ha hb hab ↦ ?_⟩
@@ -471,8 +497,9 @@ private theorem local_certificate (B : Fin G → Fin K → ℝ) (m : Fin G → �
   obtain ⟨e, he, heq⟩ := exists_saddle_eq B m hC ν haε
   exact ⟨d, hd, fun y hy ↦ (isMinOn_iff.mp hm a haε).trans (heq.ge.trans (hs y hy e he))⟩
 
-private theorem abs_dualWeight_le (B : Fin G → Fin K → ℝ) {q : ℝ} {d : Multipliers G}
+private theorem abs_dualWeight_le (B : Matrix (Fin G) (Fin K) ℝ) {q : ℝ} {d : Multipliers G}
     (hd : d ∈ box G q) (k : Fin K) : |dualWeight B d k| ≤ ∑ g, q * |B g k| := by
+  change |∑ g, (d.1 g - d.2 g) * B g k| ≤ _
   apply (abs_sum_le_sum_abs _ _).trans
   apply sum_le_sum
   intro g _
@@ -482,11 +509,12 @@ private theorem abs_dualWeight_le (B : Fin G → Fin K → ℝ) {q : ℝ} {d : M
   have hb : d.2 g ∈ Icc 0 q := ⟨hd.1.2 g, hd.2.2 g⟩
   exact abs_le.mpr ⟨by linarith [ha.1, hb.2], by linarith [ha.2, hb.1]⟩
 
-/-- Every reduced optimum admits feasible dual multipliers with the same objective value and
-with slopes given by the signed combination of design rows. In particular the representation
-does not assume strong duality or a supplied optimality certificate. -/
-theorem exists_dual_certificate {B : Fin G → Fin K → ℝ} {m : Fin G → ℝ} {C ν : ℝ} (hC : 0 ≤ C)
-    {x : Fit K} (hx : 0 ≤ x.2.2) (hm : IsMinOn (reducedObjective B m C ν) {y | 0 ≤ y.2.2} x) :
+/-- If `C ≥ 0` and `x` has nonnegative width and minimizes the reduced objective
+over `ε ≥ 0`, a feasible dual pair `(u,v)` attains that value (zero duality gap), and the
+slopes of `x` equal `(u − v)ᵀ B`. -/
+theorem exists_dual_certificate {B : Matrix (Fin G) (Fin K) ℝ} {m : Fin G → ℝ} {C ν : ℝ}
+    (hC : 0 ≤ C) {x : Fit K} (hx : 0 ≤ x.2.2)
+    (hm : IsMinOn (reducedObjective B m C ν) {y | 0 ≤ y.2.2} x) :
     ∃ d : Multipliers G, dualFeasible C ν d ∧ dualObjective B m d = reducedObjective B m C ν x ∧
       x.1 = dualWeight B d := by
   let W (k : Fin K) := |x.1 k| + ∑ g, C / G * |B g k|
@@ -523,6 +551,100 @@ theorem exists_dual_certificate {B : Fin G → Fin K → ℝ} {m : Fin G → ℝ
     (le_antisymm hprobe ((weak_duality hz hd').trans_eq (primalObjective_withSlacks B m C ν hx)))
   exact ⟨d, hd', heq.symm.trans (primalObjective_withSlacks B m C ν hx),
     slopes_eq_dualWeight_of_eq hz hd' heq⟩
+
+/-! ## Optional scaling and selection of relative slope weights
+
+These operations are separate from the ν-SVR objective: fitting does not implicitly center a
+predictor, scale it, or constrain the sign of a slope. -/
+
+/-- For `n` real observations, `Z_i = (x_i − μ)/s` with `μ = (∑ j, x_j)/n` and
+`s = √((∑ j, (x_j − μ)²)/(n−1))`. The divisor is the sample divisor, not `n`.
+If the sample deviation is zero (including a singleton), every score is zero in Lean. -/
+def sampleZScore {ι : Type*} [Fintype ι] (x : ι → ℝ) (i : ι) : ℝ :=
+  (x i - MathlibExt.Probability.Causality.popMean x) / √(MathlibExt.Probability.Causality.popVar x)
+
+/-- The entry `(g,k)` is `(B_gk − μ)/s`, using a single mean `μ` and sample deviation `s`
+over the product of row and column indices (divisor `G·K−1`). If `s = 0`, every entry is zero. -/
+def sampleZScoreMatrix (B : Matrix (Fin G) (Fin K) ℝ) : Matrix (Fin G) (Fin K) ℝ :=
+  Matrix.of fun g k ↦ sampleZScore (Function.uncurry B) (g, k)
+
+/-- For any finite family `x` and real `c`, adding `c` to every entry leaves every
+sample z-score unchanged, including at zero variance. -/
+theorem sampleZScore_add_const {ι : Type*} [Fintype ι] (x : ι → ℝ) (c : ℝ) :
+    sampleZScore (fun i ↦ x i + c) = sampleZScore x := by
+  funext i
+  let : Nonempty ι := ⟨i⟩
+  have hn : (Fintype.card ι : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
+  have hm : MathlibExt.Probability.Causality.popMean (fun j ↦ x j + c) =
+      MathlibExt.Probability.Causality.popMean x + c := by
+    simp only [MathlibExt.Probability.Causality.popMean, sum_add_distrib, sum_const, card_univ,
+      nsmul_eq_mul]
+    field_simp
+  simp only [sampleZScore, hm, MathlibExt.Probability.Causality.popVar_add_const,
+    add_sub_add_right_eq_sub]
+
+/-- For a finite family with every entry equal to `c`, every sample z-score is zero,
+including for a singleton (where the sample-variance denominator vanishes). -/
+theorem sampleZScore_const {ι : Type*} [Fintype ι] (c : ℝ) :
+    sampleZScore (fun _ : ι ↦ c) = 0 := by
+  funext i
+  have hv := (MathlibExt.Probability.Causality.popVar_eq_zero_iff (fun _ : ι ↦ c)).2
+    ⟨c, fun _ ↦ rfl⟩
+  simp [sampleZScore, hv]
+
+/-- For a slope vector `w`, set `s = ∑ k, max(w_k, 0)`. Return the relative weights
+`some (k ↦ max(w_k, 0)/s)` if `s > 0`, and `none` otherwise; the intercept is not used. -/
+def fractions (w : Fin K → ℝ) : Option (Fin K → ℝ) :=
+  let s := ∑ k, max (w k) 0
+  if 0 < s then some (fun k ↦ max (w k) 0 / s) else none
+
+/-- For any slope vector `w`, `fractions w = none` if and only if `w_k ≤ 0` for every `k`. -/
+theorem fractions_eq_none_iff (w : Fin K → ℝ) : fractions w = none ↔ ∀ k, w k ≤ 0 := by
+  have hs := sum_pos_iff_of_nonneg (s := Finset.univ) (fun k _ ↦ le_max_right (w k) 0)
+  simp [fractions, hs]
+
+/-- If `fractions w = some p`, then `p_k ≥ 0` for every `k` and `∑ k, p_k = 1`. -/
+theorem fractions_nonneg_sum_one {w p : Fin K → ℝ} (hp : fractions w = some p) :
+    (∀ k, 0 ≤ p k) ∧ ∑ k, p k = 1 := by
+  simp only [fractions] at hp
+  split at hp
+  · rename_i hs
+    cases hp
+    refine ⟨fun k ↦ div_nonneg (le_max_right ..) hs.le, ?_⟩
+    simp only [div_eq_mul_inv, ← sum_mul, mul_inv_cancel₀ hs.ne']
+  · contradiction
+
+/-- For any slope vector `w` and scale `c > 0`, `fractions (c • w) = fractions w`,
+including when the result is `none`. -/
+theorem fractions_pos_smul (w : Fin K → ℝ) {c : ℝ} (hc : 0 < c) :
+    fractions (c • w) = fractions w := by
+  have h (k : Fin K) : max ((c • w) k) 0 = c * max (w k) 0 := by
+    simp [mul_max_of_nonneg _ _ hc.le, smul_eq_mul]
+  simp only [fractions, h, ← mul_sum, mul_pos_iff_of_pos_left hc, mul_div_mul_left _ _ hc.ne']
+
+/-- Given an ordered parameter grid, slopes `w` and a real score `E`, form the list of
+successful `fractions (w ν)` in grid order. Return its first minimizer of `E`, or `none`
+if this list is empty. No requirement is made on `w` outside the grid. -/
+def selectFractions (score : (Fin K → ℝ) → ℝ) (grid : List ℝ) (w : ℝ → Fin K → ℝ) :
+    Option (Fin K → ℝ) :=
+  (grid.filterMap fun ν ↦ fractions (w ν)).argmin score
+
+/-- For any ordered grid, scores and slopes, selection returns `none` if and only if
+`w ν k ≤ 0` for every parameter `ν` on the grid and every slope index `k`. -/
+theorem selectFractions_eq_none_iff (score : (Fin K → ℝ) → ℝ) (grid : List ℝ)
+    (w : ℝ → Fin K → ℝ) : selectFractions score grid w = none ↔ ∀ ν ∈ grid, ∀ k, w ν k ≤ 0 := by
+  simp only [selectFractions, List.argmin_eq_none, List.filterMap_eq_nil_iff, fractions_eq_none_iff]
+
+/-- If selection returns `some p`, then `p` is on the list `l` of successful fractions,
+its score is no greater than that of any `q ∈ l`, and its first index in `l` is no greater
+than that of any `q ∈ l` with score at most its own. Conversely these conditions select `p`. -/
+theorem selectFractions_eq_some_iff (score : (Fin K → ℝ) → ℝ) (grid : List ℝ)
+    (w : ℝ → Fin K → ℝ) (p : Fin K → ℝ) :
+    let l := grid.filterMap fun ν ↦ fractions (w ν)
+    selectFractions score grid w = some p ↔ p ∈ l ∧ (∀ q ∈ l, score p ≤ score q) ∧
+      ∀ q ∈ l, score q ≤ score p → l.idxOf p ≤ l.idxOf q := by
+  classical
+  exact List.argmin_eq_some_iff
 
 end
 
