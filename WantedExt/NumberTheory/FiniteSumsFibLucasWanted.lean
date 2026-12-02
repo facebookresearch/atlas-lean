@@ -50,6 +50,10 @@ corrected form is proved in
 -/
 module
 
+public import MathlibExt.NumberTheory.FiniteSumsFibLucasMultinomial
+
+public import MathlibExt.NumberTheory.FiniteSumsFibLucasGenocchiSums
+
 public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Combinatorics.Enumerative.Stirling
@@ -76,157 +80,6 @@ set_option autoImplicit false
 namespace MathlibExt.NumberTheory.FiniteSumsFibLucasWanted
 
 open MetaMathlibExt
-
-/-- **A weighted sum of the corrected Genocchi–Lucas coefficients.** Let $G_k$ be the Genocchi
-numbers and $L_n$ the Lucas numbers, and for each natural number $n$ let
-$$c_n = \sum_{k=0}^{n} \sqrt{5}^{\,k} \binom{n}{k} G_k \frac{L_{n-k+1}}{n-k+1} +
-2\sqrt{5}^{\,n+1} \frac{G_{n+1}}{n+1}.$$
-For every natural number $m$,
-$$\sum_{n=0}^{m} \left(\frac{2}{\sqrt{5}}\right)^{n} \binom{m}{n} c_n =
-\frac{2\sqrt{5}}{\sqrt{5}^{\,m}}.$$
-
-Expanding $c_n$ splits the left side into the paper's printed double sum
-$\sum_{n,k} 2^n \sqrt{5}^{\,k-n} \binom{n}{k} \binom{m}{n} G_k \frac{L_{n-k+1}}{n-k+1}$ and a
-correction term; the printed double sum alone gives the right side only for odd $m$ (at $m = 2$
-it is $12\sqrt{5}/5$, not $2\sqrt{5}/5$).
-
-Source: Fatima Zohra Bensaci, Rachid Boumahdi, and Laala
-Khaldi, "Finite Sums Involving Fibonacci and Lucas Numbers",
-Corollary 13. -/
-theorem_wanted sum_genLucasCoeff_weighted (m : ℕ) :
-    ∑ n ∈ Finset.range (m + 1),
-        (2 / Real.sqrt 5) ^ n * (Nat.choose m n : ℝ) *
-          genLucasCoeff n =
-      2 * Real.sqrt 5 / (Real.sqrt 5) ^ m
-
-/-- **Genocchi–Lucas sum for powers of the conjugate golden ratio.** Let
-$\beta = (1 - \sqrt{5})/2$, let $G_k$ be the Genocchi numbers and let $L_k$ be the Lucas numbers
-($L_0 = 2$, $L_1 = 1$, $L_{k+2} = L_{k+1} + L_k$). For every natural number $n$,
-$$\sum_{k=0}^{n} (\sqrt{5})^k \binom{n}{k} G_k \frac{L_{n-k+1}}{n-k+1} +
-2 (\sqrt{5})^{n+1} \frac{G_{n+1}}{n+1} = 2 \sqrt{5} \, \beta^n.$$
-
-This is the paper's printed identity $\sum_{k} (\sqrt{5})^{k-1} \cdots = 2 \beta^n$ multiplied by
-$\sqrt{5}$, with the term $2 (\sqrt{5})^{n+1} G_{n+1}/(n+1)$ restored. The printed form holds only
-for even $n \ge 2$; at $n = 1$ it gives $1$ instead of $2 \beta = 1 - \sqrt{5}$.
-
-Source: Fatima Zohra Bensaci, Rachid Boumahdi, and Laala
-Khaldi, "Finite Sums Involving Fibonacci and Lucas Numbers",
-Corollary 14. -/
-theorem_wanted sum_genocchi_lucas_add (n : ℕ) :
-    (∑ k ∈ Finset.range (n + 1), (Real.sqrt 5) ^ k *
-        (Nat.choose n k : ℝ) * (genocchiNumber k : ℝ) *
-        ((lucasNumber (n - k + 1) : ℝ) / (n - k + 1 : ℕ))) +
-      2 * (Real.sqrt 5) ^ (n + 1) *
-        ((genocchiNumber (n + 1) : ℝ) / (n + 1 : ℕ)) =
-    2 * Real.sqrt 5 * fibBeta ^ n
-
-/-- **Multinomial Bernoulli–Fibonacci expansion of $(x + q\beta)^m$.** Let
-$\beta = (1 - \sqrt{5})/2$, let $B_k$ be the Bernoulli numbers with $B_1 = -1/2$, and let $F_k$ be
-the Fibonacci numbers. For every natural number $q \ge 1$, every natural number $m$ and every real
-number $x$, the power $(x + q\beta)^m$ equals the sum, over $0 \le n \le m$ and over all pairs of
-tuples of natural numbers $(j_1, \dots, j_q)$ and $(\ell_1, \dots, \ell_q)$ with
-$j_1 + \dots + j_q + \ell_1 + \dots + \ell_q = n$, of
-$$
-\sqrt{5}^{\,\ell_1 + \dots + \ell_q} \frac{n!}{j_1! \cdots j_q! \, \ell_1! \cdots \ell_q!}
-\binom{m}{n} B_{\ell_1} \cdots B_{\ell_q} \frac{F_{j_1+1}}{j_1+1} \cdots \frac{F_{j_q+1}}{j_q+1}
-x^{m-n}.
-$$
-
-The coefficient is the full multinomial coefficient: the paper's displayed definition omits the
-factors $\ell_i!$, and with them omitted the identity fails, for example at $q = 2$,
-$x = \sqrt{5}$, $m = 2$.
-
-Source: Fatima Zohra Bensaci, Rachid Boumahdi, and Laala
-Khaldi, "Finite Sums Involving Fibonacci and Lucas Numbers",
-Theorem 15. -/
-theorem_wanted add_mul_fibBeta_pow_eq_sum (q m : ℕ)
-    (hq : 1 ≤ q) (x : ℝ) :
-    (x + q * fibBeta) ^ m =
-      ∑ n ∈ Finset.range (m + 1),
-        ∑ jℓ ∈ (Finset.univ :
-            Finset ((Fin q → Fin (n + 1)) ×
-              (Fin q → Fin (n + 1)))).filter
-            (fun jℓ => (∑ i, (jℓ.1 i).val) +
-              (∑ i, (jℓ.2 i).val) = n),
-          (Real.sqrt 5) ^ (∑ i, (jℓ.2 i).val) *
-            ((n.factorial : ℝ) /
-              ((∏ i, ((jℓ.1 i).val.factorial : ℝ)) *
-                ∏ i, ((jℓ.2 i).val.factorial : ℝ))) *
-            (Nat.choose m n : ℝ) *
-            (∏ i, (bernoulli (jℓ.2 i).val : ℝ)) *
-            (∏ i, ((Nat.fib ((jℓ.1 i).val + 1) : ℝ) /
-              ((jℓ.1 i).val + 1 : ℕ))) *
-            x ^ (m - n)
-
-/-- **Euler–Lucas multinomial expansion of $(x + q/2)^m$.** Let $E_k$ be the Euler (secant)
-numbers, with exponential generating function $2/(e^t + e^{-t})$, and let $L_k$ be the Lucas
-numbers ($L_0 = 2$, $L_1 = 1$, $L_{k+2} = L_{k+1} + L_k$). For all natural numbers $q \ge 1$ and
-$m$ and every real number $x$,
-$$2^q \left(x + \frac{q}{2}\right)^m = \sum_{n=0}^{m} \binom{m}{n} x^{m-n}
-\sum_{j_1 + \dots + j_q + \ell_1 + \dots + \ell_q = n} \left(\frac{\sqrt{5}}{2}\right)^{\ell_1 +
-\dots + \ell_q} \frac{n!}{j_1! \cdots j_q! \, \ell_1! \cdots \ell_q!} E_{\ell_1} \cdots
-E_{\ell_q} L_{j_1} \cdots L_{j_q},$$
-where the inner sum runs over all tuples $(j_1, \dots, j_q, \ell_1, \dots, \ell_q)$ of natural
-numbers with sum $n$.
-
-The coefficient is the full multinomial coefficient; the paper's displayed definition omits the
-factors $\ell_i!$.
-
-Source: Fatima Zohra Bensaci, Rachid Boumahdi, and Laala
-Khaldi, "Finite Sums Involving Fibonacci and Lucas Numbers",
-Theorem 18. -/
-theorem_wanted two_pow_mul_add_half_pow (q m : ℕ)
-    (hq : 1 ≤ q) (x : ℝ) :
-    (2 : ℝ) ^ q * (x + (q : ℝ) / 2) ^ m =
-      ∑ n ∈ Finset.range (m + 1),
-        ∑ jℓ ∈ (Finset.univ :
-            Finset ((Fin q → Fin (n + 1)) ×
-              (Fin q → Fin (n + 1)))).filter
-            (fun jℓ => (∑ i, (jℓ.1 i).val) +
-              (∑ i, (jℓ.2 i).val) = n),
-          ((Real.sqrt 5) / 2) ^ (∑ i, (jℓ.2 i).val) *
-            ((n.factorial : ℝ) /
-              ((∏ i, ((jℓ.1 i).val.factorial : ℝ)) *
-                ∏ i, ((jℓ.2 i).val.factorial : ℝ))) *
-            (Nat.choose m n : ℝ) *
-            (∏ i, (eulerSecNumber (jℓ.2 i).val : ℝ)) *
-            (∏ i, (lucasNumber (jℓ.1 i).val : ℝ)) *
-            x ^ (m - n)
-
-/-- **Multinomial Genocchi–Lucas expansion of $(x + q\beta)^m$.** Let
-$\beta = (1 - \sqrt{5})/2$, let $G_k$ be the Genocchi numbers and $L_k$ the Lucas numbers, and for
-every natural number $n$ let
-$$
-c_n = \sum_{k=0}^{n} \sqrt{5}^{\,k} \binom{n}{k} G_k \frac{L_{n-k+1}}{n-k+1} +
-2 \sqrt{5}^{\,n+1} \frac{G_{n+1}}{n+1}
-$$
-be the Genocchi–Lucas coefficient. Then for every natural number $q \ge 1$, every natural number
-$m$ and every real number $x$,
-$$
-(2\sqrt{5})^q (x + q\beta)^m = \sum_{n=0}^{m} \binom{m}{n} x^{m-n}
-\sum_{j_1 + \dots + j_q = n} \frac{n!}{j_1! \cdots j_q!} c_{j_1} \cdots c_{j_q},
-$$
-where the inner sum runs over all $q$-tuples $(j_1, \dots, j_q)$ of natural numbers with
-$j_1 + \dots + j_q = n$.
-
-This is the $q$-fold convolution form of the corrected Theorem 11, the Genocchi–Lucas expansion
-of $(x + \beta)^m$. As printed, with factors $L_{n-j_i+1}/(n-j_i+1)$, the paper's displayed
-multinomial coefficient and no correction terms, the identity fails already at $q = 1$.
-
-Source: Fatima Zohra Bensaci, Rachid Boumahdi, and Laala
-Khaldi, "Finite Sums Involving Fibonacci and Lucas Numbers",
-Theorem 20. -/
-theorem_wanted two_sqrt5_pow_mul_add (q m : ℕ) (hq : 1 ≤ q)
-    (x : ℝ) :
-    (2 * Real.sqrt 5) ^ q * (x + q * fibBeta) ^ m =
-      ∑ n ∈ Finset.range (m + 1), (Nat.choose m n : ℝ) *
-        x ^ (m - n) *
-        ∑ j ∈ (Finset.univ :
-            Finset (Fin q → Fin (n + 1))).filter
-            (fun j => ∑ i, (j i).val = n),
-          ((n.factorial : ℝ) /
-              ∏ i, ((j i).val.factorial : ℝ)) *
-            ∏ i, genLucasCoeff (j i).val
 
 
 end MathlibExt.NumberTheory.FiniteSumsFibLucasWanted
