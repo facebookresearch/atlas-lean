@@ -53,7 +53,7 @@ founder event make the founder event account for `1 / 3` of the cases, not `3 / 
 
 namespace Domains.Biology.PopulationGenetics.FounderEventRecessiveDisease
 
-open MeasureTheory ProbabilityTheory Set
+open MeasureTheory ProbabilityTheory
 
 /-- **Fraction of recessive disease due to founder events.** Let `μ` be a probability measure on
 the outcomes for the two alleles that one individual of an endogamous group carries at a locus.
