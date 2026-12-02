@@ -87,20 +87,10 @@ public instance (e : L ≅ M) : Subsingleton (FibreIso K X L M e) where
     suffices h : F.map = G.map by cases F; cases G; congr
     funext p
     apply LinearEquiv.toLinearMap_injective
-    apply TensorProduct.AlgebraTensorModule.ext
-    intro a m
+    apply (TensorProduct.isBaseChange (X.left.presheaf.stalk p.schemePoint) (moduleStalk K X L p)
+      (CompletedResidue K X p)).algHom_ext
+    intro m
     obtain ⟨U, hp, s, rfl⟩ := L.presheaf.exists_germ_eq m
-    have h := (F.section_normalized U s p hp).trans (G.section_normalized U s p hp).symm
-    have tensor_eq : a • evaluateSection K X L s p hp =
-        a ⊗ₜ[X.left.presheaf.stalk p.schemePoint]
-          TopCat.Presheaf.germ L.val.presheaf U p.schemePoint hp s := by
-      rw [evaluateSection, TensorProduct.smul_tmul']
-      simp
-    calc
-      _ = F.map p (a • evaluateSection K X L s p hp) := congrArg (F.map p) tensor_eq.symm
-      _ = a • F.map p (evaluateSection K X L s p hp) := (F.map p).map_smul a _
-      _ = a • G.map p (evaluateSection K X L s p hp) := congrArg (a • ·) h
-      _ = G.map p (a • evaluateSection K X L s p hp) := ((G.map p).map_smul a _).symm
-      _ = _ := congrArg (G.map p) tensor_eq
+    exact (F.section_normalized U s p hp).trans (G.section_normalized U s p hp).symm
 
 end MathlibExt.AlgebraicGeometry.MetrizedLineOperationModels
