@@ -16,9 +16,9 @@ import Mathlib.Tactic.IntervalCases
 
 A permutation of `Fin N` with at most one descent lists the elements of a subset in increasing
 order, then the others in increasing order (`exists_keep_of_permDescents_le_one`); for the subset
-`{x | keep x}` this is the one-line notation of `splitPerm N keep`. This file also proves that the
-minimal permutations with two descents are `321`, `3142` and `2143`, so that every permutation with
-at least two descents contains one of them (`hasPattern_of_two_le_permDescents`), and that
+`{x | keep x}` this is the one-line notation of `splitPerm N keep`. This file also proves that every
+minimal permutation with two descents contains `321`, `3142` or `2143`, so that every permutation
+with at least two descents contains one of them (`hasPattern_of_two_le_permDescents`), and that
 `2 ^ (K - 1)` permutations of `Fin (K + 1)` have one descent and neither start with `0` nor end with
 `K` (`card_oneDescent_ends_moved`), following M. Bouvel and D. Rossin, Theoretical Computer Science
 410 (2009), 847–858 (arXiv:0801.2524), Section 2.2.
@@ -48,7 +48,7 @@ theorem permDescents_perm3142 : permDescents perm3142 = 2 := by decide
 
 theorem permDescents_perm2143 : permDescents perm2143 = 2 := by decide
 
--- The minimal permutations with two descents are `321`, `3142` and `2143`.
+-- Every minimal permutation with two descents contains `321`, `3142` or `2143`.
 theorem hasPattern_of_isMinimalWithDescents_two {m : ℕ} {β : Equiv.Perm (Fin m)}
     (hβ : IsMinimalWithDescents 2 β) :
     HasPattern β perm321 ∨ HasPattern β perm3142 ∨ HasPattern β perm2143 := by
