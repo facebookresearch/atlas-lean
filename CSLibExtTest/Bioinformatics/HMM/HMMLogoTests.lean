@@ -20,7 +20,8 @@ have probabilities `0.72`, `0.09`, `0.07`, `0.03` and, summed over the length of
 `0.09`, which add up to `1`. The checks: walk probabilities and visits of explicit walks, a walk
 that stops before the last node, and the values that `hit_contrib` gives:
 `h(M 1) = 0.9`, `h(D 1) = 0.1`, `h(I 1) = 0.09`, `h(M 2) = 0.88`, `h(D 2) = 0.12`,
-`c(I 1) = 0.15`, expected length `1.93`, and a forward pass of time `22`. For `toySAM`,
+`c(I 1) = 0.15`, a run of `n + 1` letters in `I 1` with probability `0.09 · 0.6 · 0.4 ^ n`,
+expected length `1.93`, and a forward pass of time `22`. For `toySAM`,
 `h(I 1) = 0.1` and `h(M 2) = 259 / 300`, with the factor `μ = 5 / 6`.
 -/
 
@@ -103,11 +104,19 @@ theorem toy_values :
     rw [hM2, h1, h2, h3]; norm_num [toy, toyTrans]
   have h5 : toy.hit .D 2 = 12 / 100 := by rw [hD 2 (by norm_num) le_rfl, h4]; norm_num
   have h6 : toy.contrib .I 1 = 15 / 100 := by
-    rw [(hcI 1 le_rfl (by norm_num)).1, h3]; norm_num [toy, toyTrans]
+    rw [(hcI 1 le_rfl (by norm_num)).2.1, h3]; norm_num [toy, toyTrans]
   refine ⟨h1, h2, h3, h4, h5, h6, ?_, by rw [htime]⟩
   rw [hlen]
   simp only [show Finset.Icc 1 2 = {1, 2} by decide, show Finset.Icc 1 (2 - 1) = {1} by decide,
     Finset.sum_insert (show (1 : ℕ) ∉ ({2} : Finset ℕ) by decide), Finset.sum_singleton, h1, h4, h3]
+  norm_num [toy, toyTrans]
+
+/-- The run in `I 1` has length `n + 1` with probability `0.09 · 0.6 · 0.4 ^ n`. -/
+example (n : ℕ) :
+    ∑' w, (if letters .I 1 w = n + 1 then toy.walkProb w else 0) =
+      9 / 100 * (6 / 10) * (4 / 10) ^ n := by
+  obtain ⟨-, -, -, -, -, -, -, -, hcI, -⟩ := hit_contrib toy toy_isStochastic (fun _ => 1 / 2)
+  rw [(hcI 1 le_rfl (by norm_num)).1 n, toy_values.2.2.1]
   norm_num [toy, toyTrans]
 
 /-- A SAM-type profile's transitions: `toyTrans` with `D 1 → I 1` and `I 1 → D 2` added. -/
