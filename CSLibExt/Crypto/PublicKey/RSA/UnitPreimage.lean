@@ -28,49 +28,50 @@ coins drawn uniformly from a nonempty finite type `S`.
 * `rsaResidueGame gen A`: the standard game, with `x` uniform in `ZMod n`.
 * `rsaUnitGame gen A`: the variant, with `x` uniform in `(ZMod n)ˣ`. It is the RSA-inversion
   experiment `rsaGame gen A`, in which `y` is a uniform unit and the inverter wins with any `e`-th
-  root of `y` (`rsaUnitGame_eq_rsaGame`): the power `e` permutes the units (`unitsPowEquiv`) and
-  is injective on `ZMod n` (`Key.encrypt_bijective`).
+  root of `y` (`rsaUnitGame_eq_rsaGame`): the power `e` permutes the units
+  (`Key.unitsPowEquiv`) and is injective on `ZMod n` (`Key.encrypt_bijective`).
 * `residueOfUnit A`: Boneh and Shoup's inverter for the standard game built from an inverter `A`
   (proof of Theorem 10.5). On a challenge `y` coprime to `n` it runs `A`; on `0` it outputs `0`;
-  on any other `y`, `g = gcd(y, n)` is a nontrivial factor of `n` (`isFactorization_gcd`), and it
-  outputs the answer of `rsaOfFactor` for the factorization `(g, n / g)`, which is an `e`-th root
-  of `y` (`runOn_residueOfUnit_pow_e`). With one key it wins the standard game with probability
-  exactly `1 - φ(n) / n + φ(n) / n * Pr[A wins rsaGame]`
+  on any other `y` it outputs what `rsaOfFactor` outputs for the pair `(g, n / g)`, where
+  `g = gcd(y, n)`. For a key, this pair is a nontrivial factorization of `n`
+  (`Key.isFactorization_gcd`), so the output is an `e`-th root of `y`
+  (`runOn_residueOfUnit_pow_e`). With one key, `residueOfUnit A` wins the standard game with
+  probability exactly `1 - φ(n) / n + φ(n) / n * Pr[A wins rsaGame]`
   (`winProb_rsaResidueGame_pure_residueOfUnit`).
 * `dist_uniformOfFintype_map_val`: for `n > 0`, the uniform law on `ZMod n` and the image of the
   uniform law on `(ZMod n)ˣ` are at statistical distance `1 - φ(n) / n`. For an RSA modulus this
-  is `(p + q - 1) / (p q)` (`dist_uniformOfFintype_map_val_eq`), and it is less than `4 / 2 ^ ℓ`
-  when both primes have at least `ℓ` bits, that is `ℓ ≤ Nat.size p` and `ℓ ≤ Nat.size q`
-  (`one_sub_totient_div_n_lt`).
-* `rsa_unit_preimage_variant` states the page. The unit variant is `rsaGame`. (a) For every key
-  distribution, `A` wins `rsaGame` with probability at most that with which `residueOfUnit A` wins
-  the standard game (Theorem 10.5); so, for every class of admissible inverter families that
-  `residueOfUnit` maps into itself, the standard RSA assumption implies the unit variant.
-  (b) When both primes have at least `ℓ` bits, the statistical distance above is less than
-  `4 / 2 ^ ℓ` (Exercise 10.25). If every key that `gen` outputs with positive probability has
-  primes of at least `ℓ` bits, every inverter wins the standard game with probability at most its
-  probability of winning `rsaGame` plus `4 / 2 ^ ℓ` (Exercise 10.26). So if, at every security
-  parameter `k`, these keys have primes of at least `k` bits, the unit variant implies the
-  standard RSA assumption for every class of admissible inverter families.
+  is `(p + q - 1) / (p q)` (`Key.dist_uniformOfFintype_map_val_eq`), and it is less than
+  `4 / 2 ^ ℓ` when both primes have at least `ℓ` bits, that is `ℓ ≤ Nat.size p` and
+  `ℓ ≤ Nat.size q` (`Key.one_sub_totient_div_n_lt`).
+* `rsa_unit_preimage_variant`: the unit variant is `rsaGame`. (a) For every key distribution, `A`
+  wins `rsaGame` with probability at most that with which `residueOfUnit A` wins the standard game
+  (Theorem 10.5); so, for every class of admissible inverter families that `residueOfUnit` maps
+  into itself, the standard RSA assumption implies the unit variant. (b) When both primes have at
+  least `ℓ` bits, the statistical distance above is less than `4 / 2 ^ ℓ` (Exercise 10.25). If
+  every key that `gen` outputs with positive probability has primes of at least `ℓ` bits, every
+  inverter wins the standard game with probability at most its probability of winning `rsaGame`
+  plus `4 / 2 ^ ℓ` (Exercise 10.26). So if, for every security parameter `k`, every key that
+  `gen k` outputs with positive probability has primes of at least `k` bits, the unit variant
+  implies the standard RSA assumption for every class of admissible inverter families.
 
 **Efficiency.** Inverters are arbitrary functions of their inputs and coins, with no cost model;
 "efficient" enters only through the class of admissible inverter families, which is a parameter
-(`Cslib.Crypto.Framework.AsymptoticallySecure`). That `residueOfUnit A` is efficient when `A` is
-is not proved: in (a) it is the hypothesis that the admissible class is closed under
+(`Cslib.Crypto.Framework.AsymptoticallySecure`). It is not proved that `residueOfUnit A` is
+efficient when `A` is: in (a) this is the hypothesis that the admissible class is closed under
 `residueOfUnit`. In (b) the reduction is the identity, and no such hypothesis is needed.
 
 ## References
 
 * D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6, 2023,
   Section 10.3 (Attack Game 10.3, Definition 10.5), Section 10.6.2 (Theorem 10.5) and
-  Exercises 10.25 and 10.26.
+  Section 10.11 (Exercises 10.25 and 10.26).
 -/
 
 @[expose] public section
 
 namespace Cslib.Crypto.PublicKey.RSA
 
-open Finset Cslib.Crypto.Framework Assumptions Filter
+open Finset Cslib.Crypto.Framework Assumptions
 open Cslib.Probability.PMF (uniformOfFintype uniformOfFintype_map_equiv)
 open scoped Cslib.Probability.PMF
 
@@ -122,7 +123,7 @@ theorem card_filter_coprime_prod :
 -- The image in `ZMod n` of the uniform law on `(ZMod n)ˣ` gives each unit mass `1 / φ n`.
 theorem map_val_uniformOfFintype_apply (a : ZMod n) :
     ((uniformOfFintype (ZMod n)ˣ).map Units.val) a =
-      if a.val.Coprime n then ((n.totient : ENNReal))⁻¹ else 0 := by
+      if a.val.Coprime n then (n.totient : ENNReal)⁻¹ else 0 := by
   rw [PMF.map_apply, tsum_fintype]
   split_ifs with ha
   · rw [Finset.sum_eq_single (ZMod.unitOfCoprime a.val ha)]
@@ -174,7 +175,16 @@ end Counting
 
 /-! ### Facts about one key -/
 
-section KeyFacts
+-- If `p > 0` has at least `ℓ` bits, then `2 ^ ℓ ≤ 2 p`.
+private theorem two_pow_le_two_mul_of_le_size {p ℓ : ℕ} (hp : 0 < p) (hℓ : ℓ ≤ p.size) :
+    2 ^ ℓ ≤ 2 * p := by
+  rcases ℓ with _ | ℓ
+  · simp only [pow_zero]
+    omega
+  · rw [pow_succ, mul_comm]
+    exact Nat.mul_le_mul_left 2 (Nat.lt_size.mp (by omega))
+
+namespace Key
 
 variable (key : Key)
 
@@ -214,26 +224,17 @@ theorem one_sub_totient_div_n :
   field_simp
   ring
 
--- If `p > 0` has at least `b` bits, then `2 ^ b ≤ 2 p`.
-theorem two_pow_le_two_mul_of_le_size {p b : ℕ} (hp : 0 < p) (hb : b ≤ p.size) :
-    2 ^ b ≤ 2 * p := by
-  rcases b with _ | b
-  · simp only [pow_zero]
-    omega
-  · rw [pow_succ, mul_comm]
-    exact Nat.mul_le_mul_left 2 (Nat.lt_size.mp (by omega))
-
--- If both primes have at least `b` bits, fewer than a fraction `4 / 2 ^ b` of the residues are
+-- If both primes have at least `ℓ` bits, fewer than a fraction `4 / 2 ^ ℓ` of the residues are
 -- not units.
-theorem one_sub_totient_div_n_lt {b : ℕ} (hp : b ≤ key.p.size) (hq : b ≤ key.q.size) :
-    1 - (key.n.totient : ℝ) / key.n < 4 / 2 ^ b := by
+theorem one_sub_totient_div_n_lt {ℓ : ℕ} (hp : ℓ ≤ key.p.size) (hq : ℓ ≤ key.q.size) :
+    1 - (key.n.totient : ℝ) / key.n < 4 / 2 ^ ℓ := by
   have hp2 := key.hp.two_le
   have hq2 := key.hq.two_le
-  have h1 : (2 : ℝ) ^ b ≤ 2 * key.p := by
+  have h1 : (2 : ℝ) ^ ℓ ≤ 2 * key.p := by
     exact_mod_cast two_pow_le_two_mul_of_le_size (by omega) hp
-  have h2 : (2 : ℝ) ^ b ≤ 2 * key.q := by
+  have h2 : (2 : ℝ) ^ ℓ ≤ 2 * key.q := by
     exact_mod_cast two_pow_le_two_mul_of_le_size (by omega) hq
-  have h3 : (1 : ℝ) ≤ 2 ^ b := one_le_pow₀ (by norm_num)
+  have h3 : (1 : ℝ) ≤ 2 ^ ℓ := one_le_pow₀ (by norm_num)
   have hP : (2 : ℝ) ≤ key.p := by exact_mod_cast hp2
   have hQ : (2 : ℝ) ≤ key.q := by exact_mod_cast hq2
   rw [one_sub_totient_div_n, div_lt_div_iff₀ (by positivity) (by positivity)]
@@ -247,7 +248,27 @@ theorem dist_uniformOfFintype_map_val_eq :
       ((key.p : ℝ) + key.q - 1) / (key.p * key.q) := by
   rw [dist_uniformOfFintype_map_val, one_sub_totient_div_n]
 
-end KeyFacts
+-- If `y ≠ 0` is not coprime to `n`, then `gcd(y, n)` and `n / gcd(y, n)` factor `n`.
+theorem isFactorization_gcd {y : ZMod key.n} (hy : ¬ y.val.Coprime key.n) (h0 : y ≠ 0) :
+    IsFactorization key.n (y.val.gcd key.n, key.n / y.val.gcd key.n) := by
+  have hn := key.n_pos
+  have hdvd : y.val.gcd key.n ∣ key.n := Nat.gcd_dvd_right _ _
+  have hg0 : y.val.gcd key.n ≠ 0 := fun h => by
+    rw [Nat.gcd_eq_zero_iff] at h
+    omega
+  have hg1 : y.val.gcd key.n ≠ 1 := hy
+  have hgn : y.val.gcd key.n ≠ key.n := fun h => h0 <| (ZMod.val_eq_zero y).mp <| by
+    have hd := Nat.gcd_dvd_left y.val key.n
+    rw [h] at hd
+    exact Nat.eq_zero_of_dvd_of_lt hd (ZMod.val_lt y)
+  have hmul := Nat.mul_div_cancel' hdvd
+  have hle := Nat.le_of_dvd hn hdvd
+  refine ⟨hmul, lt_of_le_of_ne (Nat.one_le_iff_ne_zero.mpr hg0) (Ne.symm hg1), ?_⟩
+  have hq0 : key.n / y.val.gcd key.n ≠ 0 := (Nat.div_pos hle (Nat.pos_of_ne_zero hg0)).ne'
+  have hq1 : key.n / y.val.gcd key.n ≠ 1 := fun h => hgn (by rw [h, mul_one] at hmul; exact hmul)
+  exact lt_of_le_of_ne (Nat.one_le_iff_ne_zero.mpr hq0) (Ne.symm hq1)
+
+end Key
 
 /-! ### The reduction -/
 
@@ -277,37 +298,17 @@ theorem runOn_residueOfUnit_of_coprime (s : S) {y : ZMod key.n} (hy : y.val.Copr
     runOn key (residueOfUnit A) y s = runOn key A y s :=
   ite_eq_left hy
 
--- If `y ≠ 0` is not coprime to `n`, then `gcd(y, n)` and `n / gcd(y, n)` factor `n`.
-theorem isFactorization_gcd {y : ZMod key.n} (hy : ¬ y.val.Coprime key.n) (h0 : y ≠ 0) :
-    IsFactorization key.n (y.val.gcd key.n, key.n / y.val.gcd key.n) := by
-  have hn := key.n_pos
-  have hdvd : y.val.gcd key.n ∣ key.n := Nat.gcd_dvd_right _ _
-  have hg0 : y.val.gcd key.n ≠ 0 := fun h => by
-    rw [Nat.gcd_eq_zero_iff] at h
-    omega
-  have hg1 : y.val.gcd key.n ≠ 1 := hy
-  have hgn : y.val.gcd key.n ≠ key.n := fun h => h0 <| (ZMod.val_eq_zero y).mp <| by
-    have hd := Nat.gcd_dvd_left y.val key.n
-    rw [h] at hd
-    exact Nat.eq_zero_of_dvd_of_lt hd (ZMod.val_lt y)
-  have hmul := Nat.mul_div_cancel' hdvd
-  have hle := Nat.le_of_dvd hn hdvd
-  refine ⟨hmul, lt_of_le_of_ne (Nat.one_le_iff_ne_zero.mpr hg0) (Ne.symm hg1), ?_⟩
-  have hq0 : key.n / y.val.gcd key.n ≠ 0 := (Nat.div_pos hle (Nat.pos_of_ne_zero hg0)).ne'
-  have hq1 : key.n / y.val.gcd key.n ≠ 1 := fun h => hgn (by rw [h, mul_one] at hmul; exact hmul)
-  exact lt_of_le_of_ne (Nat.one_le_iff_ne_zero.mpr hq0) (Ne.symm hq1)
-
 -- On a challenge not coprime to `n`, `residueOfUnit A` returns an `e`-th root of it.
 theorem runOn_residueOfUnit_pow_e (s : S) {y : ZMod key.n} (hy : ¬ y.val.Coprime key.n) :
     runOn key (residueOfUnit A) y s ^ key.e = y := by
   by_cases h0 : y = 0
   · have h : runOn key (residueOfUnit A) y s = 0 := (ite_eq_right hy).trans (ite_eq_left h0)
-    rw [h, h0, zero_pow (e_ne_zero key)]
+    rw [h, h0, zero_pow key.e_ne_zero]
   · have h : runOn key (residueOfUnit A) y s =
         rsaOfFactor (fun _ _ => (y.val.gcd key.n, key.n / y.val.gcd key.n)) key.publicKey y s :=
       (ite_eq_right hy).trans (ite_eq_right h0)
     rw [h]
-    exact rsaOfFactor_pow_e _ key s (isFactorization_gcd key hy h0) y
+    exact rsaOfFactor_pow_e _ key s (key.isFactorization_gcd hy h0) y
 
 end Inverters
 
@@ -333,6 +334,7 @@ noncomputable def rsaUnitGame (gen : PMF Key)
 
 variable (A : (pk : PubKey) → ZMod pk.n → S → ZMod pk.n)
 
+-- Each game draws a key from `gen` and then runs the game with that key.
 theorem rsaResidueGame_eq_bind_pure (gen : PMF Key) :
     rsaResidueGame gen A = gen.bind fun key => rsaResidueGame (PMF.pure key) A := by
   simp only [rsaResidueGame, PMF.pure_bind]
@@ -345,6 +347,7 @@ theorem rsaGame_eq_bind_pure (gen : PMF Key) :
     rsaGame gen A = gen.bind fun key => rsaGame (PMF.pure key) A := by
   simp only [rsaGame, PMF.pure_bind]
 
+-- With one key, the games in terms of `runOn`.
 theorem rsaResidueGame_pure (key : Key) :
     rsaResidueGame (PMF.pure key) A = (uniformOfFintype (ZMod key.n × S)).map fun ω =>
       decide (runOn key A (ω.1 ^ key.e) ω.2 = ω.1) := by
@@ -370,14 +373,14 @@ theorem rsaUnitGame_eq_rsaGame (gen : PMF Key) : rsaUnitGame gen A = rsaGame gen
   congr 1
   funext key
   rw [rsaUnitGame_pure, rsaGame_pure]
-  conv_rhs => rw [← uniformOfFintype_map_equiv ((unitsPowEquiv key).prodCongr (Equiv.refl S))]
+  conv_rhs => rw [← uniformOfFintype_map_equiv (key.unitsPowEquiv.prodCongr (Equiv.refl S))]
   rw [PMF.map_comp]
   congr 1
   funext ω
   change _ = decide (runOn key A ((ω.1 ^ key.e : (ZMod key.n)ˣ) : ZMod key.n) ω.2 ^ key.e =
     ((ω.1 ^ key.e : (ZMod key.n)ˣ) : ZMod key.n))
   rw [Units.val_pow_eq_pow_val]
-  exact decide_eq_decide.mpr (pow_e_inj key).symm
+  exact decide_eq_decide.mpr key.pow_e_inj.symm
 
 -- In the standard game `y = x ^ e` is uniform in `ZMod n`, as `x` is, so with one key the
 -- inverter wins with the probability that it returns an `e`-th root of a uniform `y`.
@@ -395,7 +398,7 @@ theorem winProb_rsaResidueGame_pure (key : Key) :
       simp only [coe_filter, mem_univ, true_and, Set.mem_ofPred_eq] at hω ⊢
       have h1 : (ω.1 ^ key.d) ^ key.e = ω.1 := by rw [← pow_mul, mul_comm, key.pow_ed]
       rw [h1]
-      exact (pow_e_inj key).mp (hω.trans h1.symm)
+      exact key.pow_e_inj.mp (hω.trans h1.symm)
     · intro ω _
       simp only [← pow_mul, key.pow_ed]
     · intro ω _
@@ -521,7 +524,7 @@ theorem winProb_rsaResidueGame_le (gen : PMF Key) {ℓ : ℕ}
     winProb (rsaResidueGame gen A) ≤ winProb (rsaGame gen A) + 4 / 2 ^ ℓ := by
   rw [rsaResidueGame_eq_bind_pure, rsaGame_eq_bind_pure]
   refine winProb_bind_le gen _ _ (by positivity) fun key hkey => ?_
-  have := one_sub_totient_div_n_lt key (hgen key hkey).1 (hgen key hkey).2
+  have := key.one_sub_totient_div_n_lt (hgen key hkey).1 (hgen key hkey).2
   linarith [winProb_rsaResidueGame_pure_le A key]
 
 end Games
@@ -582,25 +585,27 @@ units $\mathbb{Z}_N^*$ instead. Then:
 * (a) For every key distribution and every inverter $A$, the inverter `residueOfUnit A` wins the
   standard game with at least the probability with which $A$ wins the RSA-inversion experiment.
   On a challenge $y$ with $\gcd(y, N) = 1$ it runs $A$; on $y = 0$ it outputs $0$; on any other
-  $y$ it factors $N$ as $g \cdot (N/g)$ with $g = \gcd(y, N)$ and outputs the $e$-th root of $y$
-  that `rsaOfFactor` computes from this factorization. Hence, for every family of key
-  distributions indexed by a security parameter $k$, every family of coin types and every class
-  of admissible inverter families that $A \mapsto$ `residueOfUnit A` maps into itself: if every
-  admissible family has negligible success probability in the standard game, then every
-  admissible family has negligible success probability in the RSA-inversion experiment.
+  $y$ it outputs what `rsaOfFactor` outputs for the pair $(g, N/g)$, where $g = \gcd(y, N)$.
+  Hence, for every family of key distributions indexed by a security parameter $k$, every family
+  of coin types and every class of admissible inverter families that $A \mapsto$
+  `residueOfUnit A` maps into itself: if every admissible family has negligible success
+  probability in the standard game, then every admissible family has negligible success
+  probability in the RSA-inversion experiment.
 * (b) If both primes have at least $\ell$ bits ($\ell \le$ `Nat.size p` and
   $\ell \le$ `Nat.size q`), the uniform law on $\mathbb{Z}_N$ and the image of the uniform law on
   $\mathbb{Z}_N^*$ are at statistical distance less than $4/2^\ell$. If every key that the
   distribution outputs with positive probability has primes of at least $\ell$ bits, then every
   inverter's success probability in the standard game is at most its success probability in the
-  RSA-inversion experiment plus $4/2^\ell$. Hence, if at every security parameter $k$ every such
-  key has primes of at least $k$ bits, then for every family of coin types and every class of
-  admissible inverter families: if every admissible family has negligible success probability in
-  the RSA-inversion experiment, then every admissible family has negligible success probability
-  in the standard game.
+  RSA-inversion experiment plus $4/2^\ell$. Hence, for every family of key distributions indexed
+  by a security parameter $k$ such that every key that the $k$-th distribution outputs with
+  positive probability has primes of at least $k$ bits, every family of coin types and every
+  class of admissible inverter families: if every admissible family has negligible success
+  probability in the RSA-inversion experiment, then every admissible family has negligible
+  success probability in the standard game.
 
 Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6, 2023,
-Attack Game 10.3, Section 10.6.2 (Theorem 10.5) and Exercises 10.25 and 10.26. -/
+Attack Game 10.3 (Section 10.3), Theorem 10.5 (Section 10.6.2) and Exercises 10.25 and 10.26
+(Section 10.11). -/
 theorem rsa_unit_preimage_variant :
     (∀ {S : Type u} [Fintype S] [Nonempty S] (gen : PMF Key)
         (A : (pk : PubKey) → ZMod pk.n → S → ZMod pk.n), rsaUnitGame gen A = rsaGame gen A) ∧
@@ -633,7 +638,7 @@ theorem rsa_unit_preimage_variant :
     fun gen Adm hAdm h => asymptoticallySecure_rsaGame_of_rsaResidueGame gen Adm hAdm h,
     fun key _ hp hq => by
       rw [dist_uniformOfFintype_map_val]
-      exact one_sub_totient_div_n_lt key hp hq,
+      exact key.one_sub_totient_div_n_lt hp hq,
     fun gen _ hgen A => winProb_rsaResidueGame_le A gen hgen,
     fun gen hgen Adm h => asymptoticallySecure_rsaResidueGame_of_rsaGame gen hgen Adm h⟩
 
