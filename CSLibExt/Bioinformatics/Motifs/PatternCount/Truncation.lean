@@ -27,10 +27,11 @@ The generating polynomial of a pattern count in a set of sequences is a product 
 `m (∏ (P_k + y Q_k)) 1ᵀ`, with real row vectors `m` and real matrices `P_k`, `Q_k`. To read the
 distribution of the count up to `n` occurrences, it suffices to know the polynomial up to its
 truncation `T_{n+1}`, which keeps the terms of degree at most `n` and lumps the others into one
-term of degree `n + 1` (`truncate`). Truncation commutes with sums and products: the polynomials
-with the same coefficients up to degree `n` and the same value at `1` form a ring congruence
-(`truncCon`), on which `truncate` is constant. So truncating at every step of a computation
-gives the truncation of its result. This file states three algorithms and their correctness:
+term of degree `n + 1` (`truncate`). Truncation is compatible with sums and products: the
+polynomials with the same coefficients up to degree `n` and the same value at `1` form a ring
+congruence (`truncCon`), `truncate` is constant on its classes and keeps every polynomial in its
+class. So truncating after every step of a computation made of sums and products gives the
+truncation of its result. This file states three algorithms and their correctness:
 
 * `propagate`: polynomial-valued state vectors are propagated through the sequences, one
   position at a time, by real matrices and multiplications by `y`, with no product of two
@@ -39,7 +40,7 @@ gives the truncation of its result. This file states three algorithms and their 
   across sequences sorted by length;
 * `recycleBinaryPowers`: the same, with the powers `(P + y Q)^k` computed by binary
   exponentiation (`truncPow`), as a `TimeM` computation whose number of products is logarithmic
-  in the lengths (`truncPow_time_le`, `recycleBinaryPowers_time_le`).
+  in the lengths (`truncPow_time_le`, `recycleBinaryAux_time_le`).
 
 ## References
 
@@ -501,8 +502,9 @@ the length `ℓ' = d`, and, for each sequence `(m, ℓ)` in turn, computes
 `B = truncPow n (P + y Q) (ℓ - ℓ')` by truncated binary exponentiation, with `ℓ - ℓ'` read as `0`
 when `ℓ ≤ ℓ'`, then sets `E ← T_{n+1}(B E)`, `U ← T_{n+1}(U ∑_p m(p) E(p))` and `ℓ' ← ℓ`, with
 `T_{n+1}` the truncation `truncate n` applied entrywise. It returns the last `U`. It is a
-`TimeM` computation that charges one unit for each product of two matrices, of a matrix and a
-vector, or of two polynomials; additions, truncations and products with real numbers are free.
+`TimeM` computation that charges one unit for each product of two matrices (in `truncPow`), one
+for each product `B E` of a matrix and a vector, and one for each product of the polynomial `U`
+with `∑_p m(p) E(p)`; additions, truncations and products with real numbers are free.
 
 Source: G. Nuel, L. Regad, J. Martin and A.-C. Camproux, Algorithms for Molecular Biology 5
 (2010), 15, Algorithms, Algorithm 3. -/

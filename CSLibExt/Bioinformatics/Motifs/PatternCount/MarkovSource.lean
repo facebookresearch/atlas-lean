@@ -592,12 +592,12 @@ probability measure on `Ω`, with expectation `E`.
      `ℓ_1 ≤ ⋯ ≤ ℓ_r`, then for every `n` the recycling algorithm `recyclePowers n`, run on `P`, `Q`,
      `d` and the pairs `(u^{(j)}_d, ℓ_j)`, returns a polynomial with the same coefficients
      `ℙ(N = k)` for `k ≤ n` and `ℙ(N > n)` for `k = n + 1`, and its binary-power version
-     `recycleBinaryPowers n` returns the same polynomial with a cost, in products of two matrices,
-     of a matrix and a vector, or of two polynomials, of at most
-     `∑_j (2 ⌊log₂(ℓ_j - ℓ_{j-1})⌋ + 4)`, with `ℓ_0 = d` and `⌊log₂ 0⌋` read as `0`.
-3. Such automata exist: the Nerode automaton of `α*W` has finitely many states, and the automaton
-   that also keeps the last `d` letters read in its state recognizes `α*W` and is non
-   `d`-ambiguous.
+     `recycleBinaryPowers n` returns the same polynomial at a cost of at most
+     `∑_j (2 ⌊log₂(ℓ_j - ℓ_{j-1})⌋ + 4)`, with `ℓ_0 = d` and `⌊log₂ 0⌋` read as `0`, where each
+     product of two matrices, each product of a matrix and a vector, and each update of the
+     polynomial `U` costs one unit.
+3. Such automata exist: the Nerode automaton of `α*W` with the last `d` letters read kept in its
+   state has finitely many states, recognizes `α*W` and is non `d`-ambiguous.
 
 Source: G. Nuel, L. Regad, J. Martin and A.-C. Camproux, Algorithms for Molecular Biology 5
 (2010), 15, Methods, Theorem 1 (the embedding chain and Eq 4), Proposition 2 (Eq 5), Corollary 3
@@ -670,7 +670,7 @@ theorem automaton_embedding_generating_function [Fintype α] [DecidableEq α] {M
               (List.ofFn fun j => (lawVec P (X j) M d, ℓ j))).time ≤
             ((d :: List.ofFn ℓ).zipWith (fun a b => 2 * Nat.log 2 (b - a) + 4)
               (List.ofFn ℓ)).sum))) ∧
-    (Finite (Cslib.Language.NerodeClass (patternLanguage W)) ∧
+    (Finite (Cslib.Language.NerodeClass (patternLanguage W) × {w : List α // w.length ≤ d}) ∧
       (withWindow (Cslib.Language.nerodeDFA (patternLanguage W)) d).accepts =
         patternLanguage W ∧
       IsNonAmbiguous (withWindow (Cslib.Language.nerodeDFA (patternLanguage W)) d) d) := by
