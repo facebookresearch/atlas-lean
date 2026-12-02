@@ -19,12 +19,12 @@ and $E$ are retained. Null and zero cases are included.
 
 - [Completely positive tensor form](cp-induced-module-tensor-form.md)
 - [Right Hilbert C-star modules](../gns-construction/hilbert-cstar-modules-and-weights/norm-compatible-right-cstar-modules.md)
+- [Completion of C-star modules](../../not-yet-classified/completion/completion-cstar-module.md)
+- [Adjointable endomorphism algebra](../../not-yet-classified/adjointable/end.md)
 
 ## Proof depends on
 
-- [Completion of C-star modules](../../not-yet-classified/completion/completion-cstar-module.md)
 - [Adjoint pairs](../../not-yet-classified/of-adjoint-pair.md)
-- [Adjointable endomorphism algebra](../../not-yet-classified/adjointable/end.md)
 
 ## Expansion
 
