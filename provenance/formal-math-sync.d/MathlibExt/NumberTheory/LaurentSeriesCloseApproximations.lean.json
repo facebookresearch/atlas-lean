@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/LaurentSeriesCloseApproximations.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4d4e483db9a704773e037d8491245779be1fe249f79c24ea3c208ecd8740f3fc", "rationale": "Move and prove `laurent_eq_convergent_of_order` from WantedExt, preserving its name, statement and docstring."}
+  ]
+}

@@ -107,11 +107,13 @@ private theorem coeff_polyToLaurentInv (T : Polynomial K) (m : ℤ) :
     have hne : m ≠ (-(i : ℤ)) := by omega
     simp [hne]
 
-private theorem order_polyToLaurentInv (T : Polynomial K) :
+/-- **Order of a polynomial in the Laurent embedding.** This is the
+negative natural degree, with both sides zero for the zero polynomial. -/
+public theorem order_polyToLaurentInv (T : Polynomial K) :
     (polyToLaurentInv T).order = -(T.natDegree : ℤ) := by
   by_cases hT : T = 0
   · subst hT
-    simp [polyToLaurentInv]
+    simp [polyToLaurentInv_zero]
   · have hcoeff : T.coeff T.natDegree ≠ 0 := by
       rw [Polynomial.coeff_natDegree]
       exact Polynomial.leadingCoeff_ne_zero.mpr hT
@@ -150,11 +152,12 @@ private theorem polyToLaurentInv_ne_zero (T : Polynomial K) (hT : T ≠ 0) :
     exact hcoeff
   exact ne_zero_of_coeff_ne_zero hne_coeff
 
-private theorem polyToLaurentInv_injective : Function.Injective (polyToLaurentInv (K := K)) := by
+/-- **Injectivity of the Laurent embedding.** A polynomial over a
+field is determined by its image in the Laurent series field. -/
+public theorem polyToLaurentInv_injective : Function.Injective (polyToLaurentInv (K := K)) := by
   intro T1 T2 h
   have hsub : polyToLaurentInv (T1 - T2) = 0 := by
-    unfold polyToLaurentInv at h ⊢
-    rw [map_sub, h, sub_self]
+    rw [polyToLaurentInv_sub, h, sub_self]
   have hzero : T1 - T2 = 0 := by
     by_contra hne
     exact polyToLaurentInv_ne_zero _ hne hsub
@@ -191,7 +194,9 @@ private theorem exists_polyPart_aux (x : LaurentSeries K) :
       have hi' := (Finset.mem_Icc.mp hi).2
       simp [show j ≠ i by omega]
 
-private theorem convNum_in_image (α : LaurentSeries K) (n : ℕ) :
+/-- **Laurent convergent numerators are polynomial.** Every shifted
+convergent numerator of a Laurent series belongs to the image of the polynomial embedding. -/
+public theorem convNum_in_image (α : LaurentSeries K) (n : ℕ) :
     ∃ P : Polynomial K, polyToLaurentInv P = laurentConvNum α n := by
   have h2 : ∀ n : ℕ, (∃ P : Polynomial K, polyToLaurentInv P = laurentConvNum α n) ∧
       (∃ P : Polynomial K, polyToLaurentInv P = laurentConvNum α (n + 1)) := by
@@ -199,21 +204,22 @@ private theorem convNum_in_image (α : LaurentSeries K) (n : ℕ) :
     induction n with
     | zero =>
       constructor
-      · exact ⟨1, by simp [polyToLaurentInv, laurentConvNum]⟩
-      · obtain ⟨B, hB⟩ := exists_polyPart_aux (laurentCompleteQuotient α 0)
-        exact ⟨B, by simpa [laurentConvNum, laurentPartialQuotient] using hB⟩
+      · exact ⟨1, by rw [polyToLaurentInv_one, (laurentConv_zero α).1]⟩
+      · obtain ⟨B, hB⟩ := exists_polyPart_aux α
+        exact ⟨B, by rw [(laurentConv_one α).1, (laurentPartialQuotient_zero α).1]; exact hB⟩
     | succ n ih =>
       obtain ⟨⟨P0, hP0⟩, ⟨P1, hP1⟩⟩ := ih
       constructor
       · exact ⟨P1, hP1⟩
       · obtain ⟨B, hB⟩ := exists_polyPart_aux (laurentCompleteQuotient α (n + 1))
         refine ⟨B * P1 + P0, ?_⟩
-        unfold polyToLaurentInv at hB hP1 hP0 ⊢
-        rw [map_add, map_mul, hB, hP1, hP0]
-        simp [laurentConvNum, laurentPartialQuotient]
+        rw [polyToLaurentInv_add, polyToLaurentInv_mul, hB, hP1, hP0,
+          (laurentConv_succ_succ α n).1, laurentPartialQuotient_eq_polyPart]
   exact (h2 n).1
 
-private theorem convDen_in_image (α : LaurentSeries K) (n : ℕ) :
+/-- **Laurent convergent denominators are polynomial.** Every shifted
+convergent denominator of a Laurent series belongs to the image of the polynomial embedding. -/
+public theorem convDen_in_image (α : LaurentSeries K) (n : ℕ) :
     ∃ Q : Polynomial K, polyToLaurentInv Q = laurentConvDen α n := by
   have h2 : ∀ n : ℕ, (∃ Q : Polynomial K, polyToLaurentInv Q = laurentConvDen α n) ∧
       (∃ Q : Polynomial K, polyToLaurentInv Q = laurentConvDen α (n + 1)) := by
@@ -221,17 +227,16 @@ private theorem convDen_in_image (α : LaurentSeries K) (n : ℕ) :
     induction n with
     | zero =>
       constructor
-      · exact ⟨0, by simp [polyToLaurentInv, laurentConvDen]⟩
-      · exact ⟨1, by simp [polyToLaurentInv, laurentConvDen]⟩
+      · exact ⟨0, by rw [polyToLaurentInv_zero, (laurentConv_zero α).2]⟩
+      · exact ⟨1, by rw [polyToLaurentInv_one, (laurentConv_one α).2]⟩
     | succ n ih =>
       obtain ⟨⟨Q0, hQ0⟩, ⟨Q1, hQ1⟩⟩ := ih
       constructor
       · exact ⟨Q1, hQ1⟩
       · obtain ⟨B, hB⟩ := exists_polyPart_aux (laurentCompleteQuotient α (n + 1))
         refine ⟨B * Q1 + Q0, ?_⟩
-        unfold polyToLaurentInv at hB hQ1 hQ0 ⊢
-        rw [map_add, map_mul, hB, hQ1, hQ0]
-        simp [laurentConvDen, laurentPartialQuotient]
+        rw [polyToLaurentInv_add, polyToLaurentInv_mul, hB, hQ1, hQ0,
+          (laurentConv_succ_succ α n).2, laurentPartialQuotient_eq_polyPart]
   exact (h2 n).1
 
 private theorem convDen_succ_ne_zero (α : LaurentSeries K) (hα : LaurentIsIrrational α)
