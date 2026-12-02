@@ -75,6 +75,11 @@ of 2*, Journal of Integer Sequences 28 (2025), Article 25.7.8, Section 1 (perfec
 def IsPerfectMCover {ι : Type*} [Fintype ι] (m : ℕ) (s : ι → G) : Prop :=
   ∀ g, coverCount s g = m
 
+/-- **Characterization of perfect covers by multiplicity.** An indexed family is a perfect
+$m$-cover if and only if the cover count at every element is $m$. -/
+theorem isPerfectMCover_iff_coverCount {ι : Type*} [Fintype ι] (m : ℕ) (s : ι → G) :
+    IsPerfectMCover m s ↔ ∀ g, coverCount s g = m := Iff.rfl
+
 instance instDecidableIsPerfectMCoverOfFintype {ι : Type*} [Fintype ι] [Fintype G]
     (m : ℕ) (s : ι → G) : Decidable (IsPerfectMCover m s) := by
   unfold IsPerfectMCover; infer_instance
@@ -145,6 +150,14 @@ Source: John Greene and Clayton Higgins, *Maximal Subset Sums in a Group of Orde
 of 2*, Journal of Integer Sequences 28 (2025), Article 25.7.8, Section 2 (the operator `𝒯`). -/
 def oddCombinations (A : Finset G) : Set G :=
   {g | ∃ c : G → ℤ, (∀ x ∈ A, c x = 0 ∨ Odd (c x)) ∧ g = ∑ x ∈ A, c x • x}
+
+omit [DecidableEq G] in
+/-- **Odd combinations stay in an additive subgroup.** If all members of a finite set in an
+abelian group belong to an additive subgroup, then so do all their odd combinations. -/
+theorem oddCombinations_subset_addSubgroup {A : Finset G} {H : AddSubgroup G}
+    (hA : ∀ x ∈ A, x ∈ H) : oddCombinations A ⊆ H := by
+  rintro g ⟨c, -, rfl⟩
+  exact H.sum_mem fun x hx => H.zsmul_mem (hA x hx) (c x)
 
 omit [DecidableEq G] in
 /-- **Zero is an odd combination.** For every finite subset $A$ of an abelian group $G$, $0$ lies
