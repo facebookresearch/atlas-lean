@@ -38,9 +38,9 @@ measurable is its outer measure.
 On the event that every estimate is `ε`-accurate, the selected candidate's value is at least its
 estimate minus `ε`, which is at least the best candidate's estimate minus `ε`, hence at least the
 best value minus `2ε`; a union bound over the `m` candidates gives `m η`. Hoeffding's inequality
-for averages (`MathlibExt.Probability.HoeffdingBounded.measureReal_avg_sub_ge_le`), applied to
-the acceptance indicators of a candidate's runs and to their negatives, bounds the two tails of
-`p̂ᵢ - pᵢ`.
+for averages, applied to the acceptance indicators of a candidate's runs, bounds the two tails of
+`p̂ᵢ - pᵢ`: `MathlibExt.Probability.HoeffdingBounded.measureReal_avg_sub_ge_le` the upper tail,
+and `MathlibExt.Probability.HoeffdingBounded.measureReal_avg_sub_le_neg_le` the lower one.
 
 ## Main results
 
@@ -52,7 +52,9 @@ the acceptance indicators of a candidate's runs and to their negatives, bounds t
   (2008), Appendix D.1.2.3 (Hoeffding's inequality, Eq. (D.6)) and D.1.2.4
   (`(ε, δ)`-approximations), numbered as in the author's 2007 draft.
 * R. Impagliazzo, *Hard-Core Distributions for Somewhat Hard Problems*, Proceedings of the 36th
-  Annual IEEE Symposium on Foundations of Computer Science (FOCS), 1995.
+  Annual IEEE Symposium on Foundations of Computer Science (FOCS), 1995, for a related rule: the
+  proof of its Corollary 1 keeps the element of a list that agrees with the oracle on more than a
+  `.75` fraction of random samples, a threshold rather than the maximum used here.
 -/
 
 @[expose] public section
@@ -91,8 +93,8 @@ theorem measureReal_lt_sup'_sub_two_mul_le [IsFiniteMeasure μ] {ι : Type*} [Fi
     _ = Fintype.card ι * η := by rw [sum_const, card_univ, nsmul_eq_mul]
 
 -- Hoeffding's inequality for the empirical frequency of `t` independent runs of a test that each
--- accept with probability `p`: the one-sided bound for the acceptance indicators bounds the upper
--- tail, and the one-sided bound for their negatives the lower tail.
+-- accept with probability `p`: the one-sided bounds for the acceptance indicators bound its upper
+-- and its lower tail.
 theorem measureReal_lt_abs_card_div_sub_le [IsProbabilityMeasure μ] {t : ℕ}
     {X : Fin t → Ω → Bool} {p ε : ℝ} (hmeas : ∀ j, Measurable (X j)) (hind : iIndepFun X μ)
     (hp : ∀ j, μ.real {ω | X j ω} = p) (hε : 0 ≤ ε) :
@@ -101,10 +103,14 @@ theorem measureReal_lt_abs_card_div_sub_le [IsProbabilityMeasure μ] {t : ℕ}
   · calc _ ≤ 1 := measureReal_le_one
       _ ≤ 2 * exp (-2 * ((0 : ℕ) : ℝ) * ε ^ 2) := by norm_num
   have htpos : (0 : ℝ) < t := Nat.cast_pos.2 ht
-  -- The acceptance indicator of a run, and its negative.
+  -- The acceptance indicators of the runs: independent, measurable, with values in `[0, 1]`.
   set g : Bool → ℝ := fun b => if b then 1 else 0 with hg
   have hgm : Measurable g := measurable_of_countable g
-  have hgneg : Measurable fun b => -g b := measurable_of_countable _
+  have hZind : iIndepFun (fun j ω => g (X j ω)) μ := hind.comp (fun _ => g) fun _ => hgm
+  have hZmeas : ∀ j, AEMeasurable (fun ω => g (X j ω)) μ := fun j =>
+    (hgm.comp (hmeas j)).aemeasurable
+  have hZrange : ∀ j, ∀ᵐ ω ∂μ, g (X j ω) ∈ Set.Icc (0 : ℝ) 1 := fun j =>
+    ae_of_all _ fun ω => by by_cases h : X j ω <;> simp [hg, h]
   have hcount : ∀ ω, ∑ j, g (X j ω) = (#{j | X j ω} : ℝ) := fun ω => by
     rw [natCast_card_filter]
   have hmean : ∀ j, ∫ ω, g (X j ω) ∂μ = p := fun j => by
@@ -119,30 +125,23 @@ theorem measureReal_lt_abs_card_div_sub_le [IsProbabilityMeasure μ] {t : ℕ}
   have hmeanavg : (1 / (t : ℝ)) * ∑ j : Fin t, ∫ ω, g (X j ω) ∂μ = p := by
     simp only [hmean, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
     field_simp
-  -- The upper tail, from the acceptance indicators, which lie in `[0, 1]`.
   have hup : μ.real {ω | ε ≤ (#{j | X j ω} : ℝ) / t - p} ≤ exp (-2 * t * ε ^ 2) := by
-    have h := MathlibExt.Probability.HoeffdingBounded.measureReal_avg_sub_ge_le
-      (Z := fun j ω => g (X j ω)) (hind.comp (fun _ => g) fun _ => hgm)
-      (fun j => (hgm.comp (hmeas j)).aemeasurable) (a := 0) (b := 1)
-      (fun j => ae_of_all _ fun ω => by by_cases h : X j ω <;> simp [hg, h]) hε
+    have h := MathlibExt.Probability.HoeffdingBounded.measureReal_avg_sub_ge_le hZind hZmeas
+      hZrange hε
     have e : {ω | ε ≤ (#{j | X j ω} : ℝ) / t - p} = {ω | ε ≤ (1 / (t : ℝ)) * ∑ j, g (X j ω) -
         (1 / (t : ℝ)) * ∑ j, ∫ ω, g (X j ω) ∂μ} := by
       ext ω
       rw [Set.mem_ofPred_eq, Set.mem_ofPred_eq, havg, hmeanavg]
     rw [e]
     exact h.trans_eq (by congr 1; ring)
-  -- The lower tail, from the negated indicators, which lie in `[-1, 0]`.
   have hlow : μ.real {ω | ε ≤ p - (#{j | X j ω} : ℝ) / t} ≤ exp (-2 * t * ε ^ 2) := by
-    have h := MathlibExt.Probability.HoeffdingBounded.measureReal_avg_sub_ge_le
-      (Z := fun j ω => -g (X j ω)) (hind.comp (fun _ b => -g b) fun _ => hgneg)
-      (fun j => (hgneg.comp (hmeas j)).aemeasurable) (a := -1) (b := 0)
-      (fun j => ae_of_all _ fun ω => by by_cases h : X j ω <;> simp [hg, h]) hε
-    have e : {ω | ε ≤ p - (#{j | X j ω} : ℝ) / t} = {ω | ε ≤ (1 / (t : ℝ)) * ∑ j, -g (X j ω) -
-        (1 / (t : ℝ)) * ∑ j, ∫ ω, -g (X j ω) ∂μ} := by
+    have h := MathlibExt.Probability.HoeffdingBounded.measureReal_avg_sub_le_neg_le hZind hZmeas
+      hZrange hε
+    have e : {ω | ε ≤ p - (#{j | X j ω} : ℝ) / t} = {ω | (1 / (t : ℝ)) * ∑ j, g (X j ω) -
+        (1 / (t : ℝ)) * ∑ j, ∫ ω, g (X j ω) ∂μ ≤ -ε} := by
       ext ω
-      rw [Set.mem_ofPred_eq, Set.mem_ofPred_eq]
-      simp only [integral_neg, sum_neg_distrib, mul_neg, havg, hmeanavg]
-      ring_nf
+      rw [Set.mem_ofPred_eq, Set.mem_ofPred_eq, havg, hmeanavg]
+      constructor <;> intro h <;> linarith
     rw [e]
     exact h.trans_eq (by congr 1; ring)
   calc μ.real {ω | ε < |(#{j | X j ω} : ℝ) / t - p|}
@@ -175,10 +174,7 @@ measure on a set that need not be measurable), and `maxᵢ pᵢ` the largest `p�
 
 Source: O. Goldreich, *Computational Complexity: A Conceptual Perspective*, Cambridge University
 Press (2008), Appendix D.1.2.3 (Hoeffding's inequality, Eq. (D.6)) and D.1.2.4
-(`(ε, δ)`-approximations), numbered as in the author's 2007 draft.
-
-Source: R. Impagliazzo, *Hard-Core Distributions for Somewhat Hard Problems*, Proceedings of the
-36th Annual IEEE Symposium on Foundations of Computer Science (FOCS), 1995. -/
+(`(ε, δ)`-approximations), numbered as in the author's 2007 draft. -/
 theorem selection_by_trials [IsProbabilityMeasure μ] {m t : ℕ} [NeZero m]
     {accept : Fin m → Fin t → Ω → Bool} {sel : Ω → Fin m} (p : Fin m → ℝ) (ε : ℝ)
     (hsel : ∀ ω i, #{j | accept i j ω} ≤ #{j | accept (sel ω) j ω}) :
