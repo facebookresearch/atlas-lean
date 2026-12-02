@@ -1,3 +1,5 @@
 # L-functions of modular forms
 
+- [The Mellin transform of a cusp form is its `L`-series times `(2π)^{-s} Γ(s)`](mellin-convergent-and-mellin-eq-lseries.md)
 - [Mellin transform of a weight-two cusp form](mellin-transform-of-a-weight-two-cusp-form.md)
+- [The local Rankin–Selberg identity](rankin-selberg-local-identity.md)
