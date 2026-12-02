@@ -137,6 +137,9 @@ $r < 2^{2k+1}$ and $15r \equiv 2^{2k} + 2^{2k-2} - 4 \pmod{2^{2k+1}}$, then
 $c_8'(2^{2k+1} n + r)$ is even.
 
 These $r$ are the paper's least nonnegative residues $r'_{k,1}$, $r'_{k,2}$, $r'_{k,3}$.
+In each case, the primed parity criterion applies when $15N+4$ is not a square, where
+$N=2^e n+r$ and $e$ is the displayed exponent of $2$. The offset $4$ is specific to the
+possibly distinguished-part count $c_8'$; the unprimed count $c_8$ instead uses $15N+1$.
 
 Source: John Greene and James A. Sellers, *Extending Recent Parity Results of Nyirenda and
 Mugwangwavari for Partitions with Initial Repetitions*, INTEGERS 25 (2025), Article A32,
