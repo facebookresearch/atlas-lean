@@ -16,6 +16,7 @@ public import WantedExt.NumberTheory.BinomidIndexWanted
 public import MathlibExt.NumberTheory.LexMinimalExtensionMonoidBinomidAverageLe
 public import MathlibExt.NumberTheory.LexMinimalExtensionMonoidFixedPrefixBasis
 public import MathlibExt.NumberTheory.LexMinimalExtensionPeriod
+public import MathlibExt.NumberTheory.LexMinimalExtensionPreperiod
 
 namespace MetaMathlibExt
 
@@ -32,21 +33,6 @@ index is `η : ℕ → ℕ` read from `0`, so the paper's entry `e_i` (`i ≥ 1`
 index of length `m` is an `η` with `IsLexMinimalExtensionOf η m`; the paper's
 set `L_k(I_k)` of lex-minimal extensions of length-`k` binomid indices is
 `{η | IsLexMinimalExtensionOf η k}`. -/
-
-
-/-- **A preperiod bound for lex-minimal extensions.** Let $m \ge 0$, let
-$\eta = (e_1, e_2, \dots)$ be the lex-minimal extension of its first $m$ entries, with averages
-$A_i = (e_1 + \dots + e_i)/i$, and let $1 \le k \le m$ with
-$A_k = \max \{A_i \mid 1 \le i \le m\}$. Then $\eta$ is periodic after position
-$N = k m (m + 1)/2$: there is $p \ge 1$ with $e_{i+p} = e_i$ for all $i > N$.
-
-Source: Caalim and Tanaka, *Generalized Binomial Coefficients and the Monoid
-of Lexicographically Minimal Extensions*, INTEGERS 26 (2026), Article A113,
-Theorem 2 (`integers-2026-A113-thm-2`). -/
-public theorem_wanted IsLexMinimalExtensionOf.exists_period_from_preperiod_bound
-    {η : ℕ → ℕ} {m : ℕ} (hη : IsLexMinimalExtensionOf η m) {k : ℕ}
-    (hk : k ∈ maxAverageIndices η m) :
-    ∃ p, 0 < p ∧ ∀ j, k * (m * (m + 1) / 2) ≤ j → η (j + p) = η j
 
 /-- **Late partial sums of a lex-minimal extension split.** Let $k \ge 1$, let
 $\eta = (e_1, e_2, \dots)$ be the lex-minimal extension of its first $k$ entries, and write

@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.LexMinimalExtensionMonoid
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
 # Basis of the span of fixed-prefix lex-minimal extensions
@@ -19,36 +18,6 @@ the atomic binomid indices that are themselves lex-minimal extensions at that le
 -/
 
 namespace MetaMathlibExt
-
-private theorem mem_closure_fixedPrefixAtoms {η : ℕ → ℕ} {k : ℕ}
-    (hη : IsLexMinimalExtensionOf η k) :
-    η ∈ AddSubmonoid.closure {x | IsAtomicBinomidIndex x ∧ IsLexMinimalExtensionOf x k} := by
-  classical
-  let mass (x : ℕ → ℕ) := ∑ i ∈ Finset.range k, x i
-  -- A zero prefix sum determines the zero extension, also when the prefix is empty.
-  have mass_pos {x : ℕ → ℕ} (hx : IsLexMinimalExtensionOf x k) (hne : x ≠ 0) : 0 < mass x := by
-    by_contra! hmass
-    apply hne (hx.eq_of_prefix_eq (isLexMinimalExtensionOf_zero k) ?_)
-    intro i hi
-    have hle : x i ≤ mass x := Finset.single_le_sum (fun _ _ => Nat.zero_le _)
-      (Finset.mem_range.mpr hi)
-    exact Nat.eq_zero_of_le_zero (hle.trans hmass)
-  generalize hmass : mass η = n
-  induction n using Nat.strong_induction_on generalizing η with
-  | ind n ih =>
-    by_cases hzero : η = 0
-    · rw [hzero]
-      exact AddSubmonoid.zero_mem _
-    by_cases hatom : IsAtomicBinomidIndex η
-    · exact AddSubmonoid.subset_closure ⟨hatom, hη⟩
-    rw [IsAtomicBinomidIndex, and_iff_right hη.isBinomidIndex, and_iff_right hzero] at hatom
-    push Not at hatom
-    obtain ⟨y, z, hy, hz, rfl, hy₀, hz₀⟩ := hatom
-    obtain ⟨hy', hz'⟩ := hη.of_add hy hz
-    have hadd : mass y + mass z = n := by
-      simpa only [mass, Pi.add_apply, Finset.sum_add_distrib] using hmass
-    exact add_mem (ih _ (hadd ▸ Nat.lt_add_of_pos_right (mass_pos hz' hz₀)) hy' rfl)
-      (ih _ (hadd ▸ Nat.lt_add_of_pos_left (mass_pos hy' hy₀)) hz' rfl)
 
 /-- **Basis of the span of the lex-minimal extensions of length $k$.** Let $k \ge 0$ and let
 $L_k$ be the set of sequences $\eta = (e_1, e_2, \dots)$ of nonnegative integers that are the
@@ -79,7 +48,7 @@ public theorem isAddMonoidBasis_closure_lexMinimalExtensionsOf_iff (k : ℕ)
     · intro x hx
       exact AddSubmonoid.subset_closure hx.2
     · intro x hx
-      exact mem_closure_fixedPrefixAtoms hx
+      exact (show IsLexMinimalExtensionOf x k from hx).mem_closure_atomicExtensions
   have hbinomid {x : ℕ → ℕ} (hx : x ∈ M) : IsBinomidIndex x := by
     change x ∈ AddSubmonoid.closure {η | IsLexMinimalExtensionOf η k} at hx
     induction hx using AddSubmonoid.closure_induction with
