@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/SquareGridInverseQuarterTurn.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "33ba1813160eb966985e0ab2b3edadb9c64f01fe6292538944d68989f9f6c34e", "rationale": "Move the inverse quarter-turn and prove its even square-grid fixed-tiling formula, preserving both names and statements. Also: Use the shared forward orbit equivalence with inverse tile action and move the inverse-turn declarations into their own namespace."}
+    {"path": "MathlibExt/Combinatorics/Enumerative/SquareGridInverseQuarterTurn.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b1a022a65579f02443230a64a876b85c173a47a62205dd7a191f2b823a27154a", "rationale": "Move the inverse quarter-turn and prove its even square-grid fixed-tiling formula, preserving both names and statements. Also: Use the shared forward orbit equivalence with inverse tile action and move the inverse-turn declarations into their own namespace. Also: Reuse the quarter-turn cell map from SquareGridQuarterTurnOdd after it moved there on main."}
   ]
 }
