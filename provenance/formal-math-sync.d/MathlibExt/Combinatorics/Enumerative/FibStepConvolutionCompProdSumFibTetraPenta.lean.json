@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/FibStepConvolutionCompProdSumFibTetraPenta.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a0022847376a1f6c64e497a43ae93a6af723c31c8cefc2160b67a4161586aa04", "rationale": "Move the statement and docstring of two_mul_compProdSum_fib_tetra_penta from WantedExt/Combinatorics/Enumerative/FibStepConvolutionWanted.lean into a result-specific module and prove it."}
+    {"path": "MathlibExt/Combinatorics/Enumerative/FibStepConvolutionCompProdSumFibTetraPenta.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c236bfa3da1cc85a9a618df57e1e060a841e8d640465f4231ad4da3fdcf7f6e2", "rationale": "Move the statement and docstring of two_mul_compProdSum_fib_tetra_penta from WantedExt/Combinatorics/Enumerative/FibStepConvolutionWanted.lean into a result-specific module and prove it. Also: Reuse the shared Fibonacci step denominator nonvanishing lemma."}
   ]
 }
