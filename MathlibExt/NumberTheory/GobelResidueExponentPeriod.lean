@@ -16,8 +16,17 @@ import Mathlib.NumberTheory.PowModTotient
 /-!
 # Periodicity of Göbel residues in the exponent
 
-For a prime `p`, the recursively computed Göbel residues agree for sufficiently large
-exponents congruent modulo `Nat.totient (p ^ r)`.
+For prime `p`, seeds congruent modulo `p ^ r` give equal residues at positive indices when
+exponents are equal or are both at least `r` and congruent modulo `Nat.totient (p ^ r)`.
+
+## References
+
+* Hibiki Gima, Toshiki Matsusaka, Taichi Miyazaki, and Shunta Yara, *On Integrality and Asymptotic
+  Behavior of the (k, l)-Göbel Sequences*, Journal of Integer Sequences 27 (2024), Article 24.8.1,
+  Lemma 5 (3)–(4), pp. 5–6, and Appendix A (seeded recurrence), pp. 14–15.
+  https://cs.uwaterloo.ca/journals/JIS/VOL27/Matsusaka/matsusaka4.pdf
+* Yuh Kobayashi and Shin-ichiro Seki, *On the Length over Which k-Göbel Sequences Remain Integers*,
+  INTEGERS 26 (2026), Article A23, Section 2, Lemma 3 and the seed-two residue recurrence.
 -/
 
 namespace MetaMathlibExt
@@ -72,7 +81,7 @@ Matsuhira, Matsusaka, and Tsuchida, Definition 9). -/
 public abbrev gobelResidue (k p r : ℕ) : ℕ → Option ℕ := gobelResidueWithSeed k 2 p r
 
 -- The original residue sequence is the specialization at seed two.
-public theorem gobelResidue_eq_withSeed (k p r n : ℕ) :
+public theorem gobelResidue_eq_seed_two (k p r n : ℕ) :
     gobelResidue k p r n = gobelResidueWithSeed k 2 p r n := rfl
 
 -- The initial residue is the seed reduced modulo the starting precision.

@@ -940,10 +940,10 @@ public theorem gobelResidue_eq_none_iff (k p r n : ℕ) (hk : 2 ≤ k) (hr : 1 �
     := by
   rcases r with _ | r
   · omega
-  rw [gobelResidue_eq_withSeed]
+  rw [gobelResidue_eq_seed_two]
   exact (gobelResidue_eq_none_iff_aux k 2 p (r + 1) (by omega) (by decide) hp n hn hnr).1
 
-private theorem residueWithSeed_zero_precision (k l p n : ℕ) (hn : 1 ≤ n) :
+private theorem gobelResidueWithSeed_zero_precision (k l p n : ℕ) (hn : 1 ≤ n) :
     gobelResidueWithSeed k l p 0 n = some 0 := by
   induction n, hn using Nat.le_induction with
   | base => simp [gobelResidueWithSeed_one, Nat.mod_one]
@@ -965,7 +965,7 @@ private theorem gobelSequence_padic_nonneg_of_lt_prime {p k l n : ℕ} (hp : p.P
     rw [Nat.padicValNat_def, multiplicity_eq_zero_of_not_dvd (hp.dvd_factorial.not.mpr hnp.not_ge)]
   have hiff := (gobelResidue_eq_none_iff_aux k l p 0 hk hl hp n hn hprec).1
   exact le_of_not_gt fun h => Option.some_ne_none 0
-    ((residueWithSeed_zero_precision k l p n hn).symm.trans (hiff.mpr h))
+    ((gobelResidueWithSeed_zero_precision k l p n hn).symm.trans (hiff.mpr h))
 
 private theorem gobelSequence_padic_nonneg_of_le {p k l n m : ℕ} (hp : p.Prime)
     (hk : 1 ≤ k) (hl : 1 ≤ l) (hn : 1 ≤ n) (hnm : n ≤ m)
@@ -986,12 +986,12 @@ private theorem exists_int_of_padic_nonneg (x : ℚ)
   obtain ⟨p, hp, hpd⟩ := Nat.exists_prime_and_dvd hden
   exact den_not_dvd_of_nonneg p hp x (h p hp) hpd
 
-private theorem rounded_modEq {a m t : ℕ} (ha : a ≤ t) :
+private theorem modEq_add_sub_mod {a m t : ℕ} (ha : a ≤ t) :
     t ≡ a + (t - a) % m [MOD m] := by
   have h := (Nat.ModEq.refl a).add (Nat.mod_modEq (t - a) m).symm
   rwa [Nat.add_sub_of_le ha] at h
 
-private theorem gobelSeven_reduce {p r a t k l : ℕ} (hp : p.Prime)
+private theorem gobelSequence_seven_reduce {p r a t k l : ℕ} (hp : p.Prime)
     (hr : padicValNat p (7 : ℕ).factorial ≤ r) (ht : 0 < t) (htot : (p ^ r).totient = t)
     (ha : 1 ≤ a) (hk : a ≤ k) (hl : 1 ≤ l) :
     ∃ k' ∈ Finset.Icc a (max a r + t - 1), ∃ l' ∈ Finset.Icc 1 (p ^ r),
@@ -1003,7 +1003,7 @@ private theorem gobelSeven_reduce {p r a t k l : ℕ} (hp : p.Prime)
     have hd := Nat.mod_lt (l - 1) (pow_pos hp.pos r)
     refine Finset.mem_Icc.mpr ⟨Nat.le_add_right _ _, ?_⟩
     simpa only [l', Nat.add_comm 1] using Nat.succ_le_of_lt hd
-  have hlmod : l ≡ l' [MOD p ^ r] := rounded_modEq hl
+  have hlmod : l ≡ l' [MOD p ^ r] := modEq_add_sub_mod hl
   have hreduce (k' : ℕ) (hmem : k' ∈ Finset.Icc a (s + t - 1)) (hmod : k ≡ k' [MOD t])
       (hper : k = k' ∨ r ≤ k ∧ r ≤ k' ∧ k ≡ k' [MOD (p ^ r).totient]) :
       ∃ k' ∈ Finset.Icc a (s + t - 1), ∃ l' ∈ Finset.Icc 1 (p ^ r),
@@ -1017,7 +1017,7 @@ private theorem gobelSeven_reduce {p r a t k l : ℕ} (hp : p.Prime)
     rw [← h₁, ← h₂, gobelResidueWithSeed_eq_of_modEq hp hper hlmod (by decide : 1 ≤ 7)]
   by_cases hs : s ≤ k
   · let k' := s + (k - s) % t
-    have hmod : k ≡ k' [MOD t] := rounded_modEq hs
+    have hmod : k ≡ k' [MOD t] := modEq_add_sub_mod hs
     have h₁ : a ≤ s := le_max_left _ _
     have h₂ : r ≤ s := le_max_right _ _
     have hmodlt := Nat.mod_lt (k - s) ht
@@ -1025,12 +1025,12 @@ private theorem gobelSeven_reduce {p r a t k l : ℕ} (hp : p.Prime)
       (Or.inr ⟨h₂.trans hs, h₂.trans (Nat.le_add_right _ _), htot ▸ hmod⟩)
   · exact hreduce k (Finset.mem_Icc.mpr ⟨hk, by omega⟩) (Nat.ModEq.refl _) (Or.inl rfl)
 
-private theorem gobelSeven_nonneg_of_table {p r a t k l : ℕ} (hp : p.Prime)
+private theorem gobelSequence_seven_padic_nonneg_of_table {p r a t k l : ℕ} (hp : p.Prime)
     (hr : padicValNat p (7 : ℕ).factorial ≤ r) (ht : 0 < t) (htot : (p ^ r).totient = t)
     (ha : 1 ≤ a) (hk : a ≤ k) (hl : 1 ≤ l)
     (h : ∀ k ∈ Finset.Icc a (max a r + t - 1), ∀ l ∈ Finset.Icc 1 (p ^ r),
       0 ≤ padicValRat p (gobelSequence k l 7)) : 0 ≤ padicValRat p (gobelSequence k l 7) := by
-  obtain ⟨k', hk', l', hl', _, _, hr⟩ := gobelSeven_reduce hp hr ht htot ha hk hl
+  obtain ⟨k', hk', l', hl', _, _, hr⟩ := gobelSequence_seven_reduce hp hr ht htot ha hk hl
   exact le_of_not_gt fun hn => (h k' hk' l' hl').not_gt (hr.mp hn)
 
 -- A single transfer lemma is used for each of the three wholly successful tables.
@@ -1086,18 +1086,20 @@ public theorem gobelSequence_seven_iff_padic_claims :
   constructor
   · -- The four bounded claims can be checked directly with residues, without huge rationals.
     intro _
+    have htable : ∀ k ∈ Finset.Icc 1 6, ∀ l ∈ Finset.Icc 1 7,
+        gobelResidueWithSeed k l 7 1 7 = none ↔ k = 2 ∧ l = 3 := by
+      simp only [gobelResidueWithSeed_succ, gobelResidueWithSeed_one, Nat.reduceAdd]
+      decide +kernel
     refine ⟨nonneg_of_residue_table hp₂ hr₂ (by decide) ?_,
       nonneg_of_residue_table hp₃ hr₃ (by decide) ?_,
-      nonneg_of_residue_table hp₅ hr₅ (by decide) ?_, ?_⟩
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-    · have htable : ∀ k ∈ Finset.Icc 1 6, ∀ l ∈ Finset.Icc 1 7,
-          gobelResidueWithSeed k l 7 1 7 = none ↔ k = 2 ∧ l = 3 := by decide +kernel
-      intro k hk l hl
-      have hiff := (gobelResidue_eq_none_iff_aux k l 7 1 (Finset.mem_Icc.mp hk).1
+      nonneg_of_residue_table hp₅ hr₅ (by decide) ?_, fun k hk l hl => ?_⟩
+    rotate_left 3
+    · have hiff := (gobelResidue_eq_none_iff_aux k l 7 1 (Finset.mem_Icc.mp hk).1
         (Finset.mem_Icc.mp hl).1 hp₇ 7 (by decide) hr₇).1
       exact hiff.symm.trans (htable k hk l hl)
+    all_goals
+      simp only [gobelResidueWithSeed_succ, gobelResidueWithSeed_one, Nat.reduceAdd]
+      decide +kernel
   · rintro ⟨h₂, h₃, h₅, h₇⟩
     have hsmall : ∀ p ∈ Finset.Icc 2 7, p.Prime → p = 2 ∨ p = 3 ∨ p = 5 ∨ p = 7 := by
       decide +kernel
@@ -1106,12 +1108,12 @@ public theorem gobelSequence_seven_iff_padic_claims :
       by_cases hp' : 7 < p
       · exact gobelSequence_padic_nonneg_of_lt_prime hp (by omega) (by omega) (by decide) hp'
       rcases hsmall p (Finset.mem_Icc.mpr ⟨hp.two_le, by omega⟩) hp with rfl | rfl | rfl | rfl
-      · exact gobelSeven_nonneg_of_table (t := 8) hp₂ hr₂ (by decide) (by decide +kernel)
-          (by decide) hk (by omega) h₂
-      · exact gobelSeven_nonneg_of_table (t := 6) hp₃ hr₃ (by decide) (by decide +kernel)
-          (by decide) hk (by omega) h₃
-      · exact gobelSeven_nonneg_of_table (a := 1) (t := 4) hp₅ hr₅ (by decide) (by decide +kernel)
-          (by decide) (by omega) (by omega) h₅
+      · exact gobelSequence_seven_padic_nonneg_of_table (t := 8) hp₂ hr₂ (by decide)
+          (by decide +kernel) (by decide) hk (by omega) h₂
+      · exact gobelSequence_seven_padic_nonneg_of_table (t := 6) hp₃ hr₃ (by decide)
+          (by decide +kernel) (by decide) hk (by omega) h₃
+      · exact gobelSequence_seven_padic_nonneg_of_table (a := 1) (t := 4) hp₅ hr₅
+          (by decide) (by decide +kernel) (by decide) (by omega) (by omega) h₅
       · exact (hne rfl).elim
     constructor
     · intro k l hk hl n hn hn6
@@ -1123,8 +1125,9 @@ public theorem gobelSequence_seven_iff_padic_claims :
       · exact gobelSequence_padic_nonneg_of_le hp (by omega) (by omega) hn (by omega)
           (hgood k l hk hl p hp h)
     · intro k l hk hl
-      obtain ⟨k', hkm, l', hlm, hkc, hlc, hloc⟩ := gobelSeven_reduce (a := 1) (t := 6) hp₇ hr₇
-        (by decide) (by decide +kernel) (by decide) (by omega : 1 ≤ k) (by omega : 1 ≤ l)
+      obtain ⟨k', hkm, l', hlm, hkc, hlc, hloc⟩ :=
+        gobelSequence_seven_reduce (a := 1) (t := 6) hp₇ hr₇
+          (by decide) (by decide +kernel) (by decide) (by omega : 1 ≤ k) (by omega : 1 ≤ l)
       have hk' := Finset.mem_Icc.mp hkm
       have hl' := Finset.mem_Icc.mp hlm
       have hmodk : k % 6 = k' % 6 := hkc
