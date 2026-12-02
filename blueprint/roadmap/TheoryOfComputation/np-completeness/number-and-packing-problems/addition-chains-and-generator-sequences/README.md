@@ -15,4 +15,6 @@
 - [Well-formed instances of MINIMUM LENGTH GENERATOR SEQUENCE](well-formed-2.md)
 - [Feasible instances of MINIMUM LENGTH GENERATOR SEQUENCE](minimum-length-generator-sequence-feasib.md)
 - [MINIMUM LENGTH GENERATOR SEQUENCE as a decision problem](minimum-length-generator-sequence-dec.md)
+- [MINIMUM LENGTH GENERATOR SEQUENCE belongs to NP](minimum-length-generator-sequence-mem-np.md)
+- [SAT reduces to MINIMUM LENGTH GENERATOR SEQUENCE](sat-dec-poly-many-one-red-minimum-length.md)
 - [MINIMUM LENGTH GENERATOR SEQUENCE is NP-complete](minimum-length-generator-sequence-np-com.md)

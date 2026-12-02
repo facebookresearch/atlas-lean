@@ -74,7 +74,8 @@ from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- Candidate `p` is a Copeland^α winner of the election `E` (a list of votes over `m`
-candidates): no candidate has a higher Copeland^α score. -/
+candidates): no candidate has a higher Copeland^α score. For `p ≥ m` no candidate is `p`, and
+the condition holds vacuously. -/
 def IsCopelandWinner (α : ℚ) (m : ℕ) (E : List (List ℕ)) (p : ℕ) : Prop :=
   ∀ a d : Fin m, (a : ℕ) = p →
     copelandScore α (profile m E) d ≤ copelandScore α (profile m E) a

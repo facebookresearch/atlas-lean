@@ -188,8 +188,9 @@ theorem inner_fisherInformation_comm (ν : Measure 𝓧) (p : E → 𝓧 → ℝ
 /-! ### Reduction to one-parameter submodels -/
 
 omit [FiniteDimensional ℝ E] in
-/-- The line `t ↦ θ + t • u` through `θ` in direction `u` has velocity `u`, so the
-one-parameter submodel `t ↦ f (θ + t • u)` has derivative `Df(θ) u` at `0`. -/
+/-- The line `t ↦ θ + t • u` through `θ` in direction `u` has velocity `u`, so, for `f`
+differentiable at `θ`, the one-parameter submodel `t ↦ f (θ + t • u)` has derivative `Df(θ) u`
+at `0`. -/
 theorem hasDerivAt_line {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {f : E → F}
     {θ : E} (hf : DifferentiableAt ℝ f θ) (u : E) :
     HasDerivAt (fun t : ℝ => f (θ + t • u)) (fderiv ℝ f θ u) 0 := by
@@ -397,7 +398,9 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasur
   {Ω'' : Type*} [MeasurableSpace Ω''] {P'' : Measure Ω''} [IsProbabilityMeasure P'']
 
 omit [MeasurableSpace E] [BorelSpace E] in
-/-- Convergence in distribution only depends on the law of the limit. -/
+/-- Convergence in distribution only depends on the law of the limit: if `X` converges in
+distribution to `Y` and an a.e.-measurable `Z` has the law of `Y`, then `X` converges in
+distribution to `Z`. -/
 theorem _root_.MeasureTheory.TendstoInDistribution.of_map_eq {F : Type*} [TopologicalSpace F]
     [MeasurableSpace F] [OpensMeasurableSpace F] {X : ℕ → Ω → F} {Y : Ω' → F} {Z : Ω'' → F}
     (h : TendstoInDistribution X atTop Y (fun _ => P) P') (hZ : AEMeasurable Z P'')

@@ -17,6 +17,7 @@ import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
 import MathlibExt.Combinatorics.Enumerative.Partition.OddDistinctsPentagonalRecurrence
 import MathlibExt.Combinatorics.Enumerative.Partition.OverpartitionCongruence
 import MathlibExt.Combinatorics.Enumerative.PentagonalExpand
+import MathlibExt.Combinatorics.Enumerative.PentagonalNumber
 
 /-!
 # Square and pentagonal identities for overpartitions into odd parts
@@ -28,13 +29,16 @@ is the square theta series at `X`. Comparing coefficients gives
 Multiplying the odd-part overpartition series by Euler's pentagonal series cancels
 its odd Euler denominators. The remaining factors are the distinct odd-part series
 and Euler's pentagonal series at `X²`. At every degree `n : ℕ`, this gives
-`MetaMathlibExt.overpartitionOdd_pentagonal_sum_eq_oddDistincts`.
+`MetaMathlibExt.overpartitionOdd_pentagonal_sum_eq_oddDistincts`. Multiplying by the ordinary
+partition generating function and comparing coefficients gives
+`MetaMathlibExt.overpartitionOdd_eq_sum_partition_pentagonal` for every natural number `n`.
 
 ## References
 
 * Deepthi G. and S. Chandankumar, *Linear Relations for Overpartitions into Odd Parts*,
-  INTEGERS 26 (2026), Article A60, pp. 1–13: Theorem 5 (p. 4), equation (3.2) (p. 8), and
-  Theorem 13 (p. 11). https://math.colgate.edu/~integers/aa60/aa60.pdf
+  INTEGERS 26 (2026), Article A60, pp. 1–13: Theorem 5 (p. 4), equation (2.5) (p. 5),
+  Theorem 7 (p. 7), equation (3.2) (p. 8), and Theorem 13 and Corollary 4 (p. 11).
+  https://math.colgate.edu/~integers/aa60/aa60.pdf
 * Leonhard Euler, *Evolutio producti infiniti $(1-x)(1-x^2)(1-x^3)(1-x^4)(1-x^5)(1-x^6)$
   etc. in seriem simplicem*, Acta Academiae Scientiarum Imperialis Petropolitanae,
   vol. 1780, part I (1783), pp. 47–55 (the pentagonal number theorem).
@@ -383,5 +387,94 @@ public theorem overpartitionOdd_pentagonal_sum_eq_oddDistincts (n : ℕ) :
   simp only [hcoeff] at hr
   refine hl.symm.trans ((congrArg (coeff n) (odd_mul_pentagonal hD)).trans (hr.trans ?_))
   exact Finset.sum_congr rfl fun k _ => by rw [h₂nat k]
+
+open PowerSeries overpartitionOdd_square_recurrence in
+/-- **Overpartitions into odd parts from partitions and pentagonal numbers.** Let
+$\mathrm{po}(m)$ be the number of overpartitions of $m$ into odd parts and $p(m)$ the number
+of partitions of $m$. For every natural number $n$,
+$\mathrm{po}(n) = \sum_k (-1)^{\lceil k/2 \rceil} p(n - k(3k+1)/2)$, the sum running over
+the integers $k$ with $k(3k+1)/2 \le n$.
+
+Source: Deepthi G. and S. Chandankumar, *Linear Relations for Overpartitions into Odd
+Parts*, INTEGERS 26 (2026), Article A60, Theorem 7 (`integers-2026-A60-thm-7`). -/
+public theorem overpartitionOdd_eq_sum_partition_pentagonal (n : ℕ) :
+    (overpartitionOddPartsCount n : ℤ)
+      = ∑ k ∈ (Finset.Icc (-(n : ℤ)) n).filter (fun k : ℤ => k * (3 * k + 1) / 2 ≤ (n : ℤ)),
+          (-1 : ℤ) ^ ((k + 1) / 2).natAbs
+            * (Fintype.card (Nat.Partition (n - (k * (3 * k + 1) / 2).toNat)) : ℤ) := by
+  let s (i : ℕ) := Finset.Icc (-(i : ℤ)) i
+  let e (k : ℤ) := pentagonal (-k)
+  let w (k : ℤ) := (-1 : ℤ) ^ ((k + 1) / 2).natAbs
+  have cast_pentagonal_neg (k : ℤ) : (pentagonal (-k) : ℤ) = k * (3 * k + 1) / 2 := by
+    have h := two_mul_natCast_pentagonal_neg k
+    omega
+  let P := PowerSeries.mk fun i => (partitionFunction i : ℤ)
+  have hP (i : ℕ) : coeff i P = (Fintype.card (Nat.Partition i) : ℤ) := by
+    change coeff i (PowerSeries.mk fun m => (partitionFunction m : ℤ)) = _
+    rw [mk_partitionFunction_eq_genFun, Nat.Partition.coeff_genFun]
+    simp [Finsupp.prod_fun_one]
+  have hseries : (pentagonalSeries ℤ * oddSeries) * P = oddSeries := by
+    rw [mul_comm _ P, ← mul_assoc, mk_partitionFunction_mul_pentagonalSeries, one_mul]
+  -- Equation (2.5) follows coefficientwise from the two proved pentagonal identities.
+  have hcoeff (i : ℕ) : coeff i (pentagonalSeries ℤ * oddSeries) =
+      ∑ k ∈ s i, if e k = i then w k else 0 := by
+    have h := coeff_expanded_pentagonal_mul 1 one_ne_zero oddSeries i
+    simp only [expand_one_apply, one_mul, coeff_oddSeries] at h
+    rw [h]
+    simpa only [← cast_pentagonal_neg, Int.toNat_natCast, Int.ofNat_le, Int.ofNat_inj, s, e, w]
+      using (overpartitionOdd_pentagonal_sum_eq_oddDistincts i).trans
+        (oddDistincts_pentagonal_recurrence i)
+  -- All contributing indices at degree i ≤ n already lie in [-i, i].
+  have hcoeff' (i : ℕ) (hi : i ≤ n) : coeff i (pentagonalSeries ℤ * oddSeries) =
+      ∑ k ∈ s n, if e k = i then w k else 0 := by
+    rw [hcoeff]
+    apply Finset.sum_subset
+    · intro k hk
+      simp only [s, Finset.mem_Icc] at hk ⊢
+      omega
+    · intro k _ hk
+      refine ite_eq_right fun he => hk ?_
+      have h := PowerSeries.mem_Icc_of_pentagonal_le (show pentagonal (-k) ≤ i from he.le)
+      simp only [s, Finset.mem_Icc] at h ⊢
+      omega
+  simp only [← cast_pentagonal_neg, Int.toNat_natCast, Int.ofNat_le]
+  change _ = ∑ k ∈ (s n).filter (fun k => e k ≤ n),
+    w k * (Fintype.card (Nat.Partition (n - e k)) : ℤ)
+  rw [← coeff_oddSeries, ← hseries, coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
+  calc
+    _ = ∑ i ∈ Finset.range (n + 1), ∑ k ∈ s n,
+        if e k = i then w k * (Fintype.card (Nat.Partition (n - i)) : ℤ) else 0 := by
+      refine Finset.sum_congr rfl fun i hi => ?_
+      rw [hcoeff' i (Nat.le_of_lt_succ (Finset.mem_range.mp hi)), hP, Finset.sum_mul]
+      simp only [ite_mul, zero_mul]
+    _ = _ := by
+      rw [Finset.sum_comm, Finset.sum_filter]
+      refine Finset.sum_congr rfl fun k _ => ?_
+      by_cases hk : e k ≤ n
+      · rw [ite_eq_left hk, Finset.sum_eq_single_of_mem (e k)
+          (Finset.mem_range.mpr (Nat.lt_succ_of_le hk))]
+        · simp
+        · intro i _ hi
+          simp [Ne.symm hi]
+      · rw [ite_eq_right hk]
+        refine Finset.sum_eq_zero fun i hi => ite_eq_right fun h => hk ?_
+        exact h ▸ Nat.le_of_lt_succ (Finset.mem_range.mp hi)
+
+/-- **Pentagonal recurrence for overpartitions into odd parts.** Let $\mathrm{po}(j)$ be the
+number of overpartitions of $j$ into odd parts. For every natural number $n$, the sum
+$\sum_k (-1)^k \, \mathrm{po}(n - k(3k+1)/2)$ over the integers $k$ with $k(3k+1)/2 \le n$
+equals $(-1)^{\lceil m/2 \rceil}$ if $n = m(3m+1)/2$ for some integer $m$, and $0$ otherwise.
+
+Such an $m$ is unique, since the numbers $m(3m+1)/2$ with $m$ an integer are distinct.
+
+Source: Deepthi G. and S. Chandankumar, *Linear Relations for Overpartitions into Odd
+Parts*, INTEGERS 26 (2026), Article A60, Theorem 3 (`integers-2026-A60-thm-3`). -/
+public theorem overpartitionOdd_pentagonal_recurrence (n : ℕ) :
+    ∑ k ∈ (Finset.Icc (-(n : ℤ)) n).filter (fun k : ℤ => k * (3 * k + 1) / 2 ≤ (n : ℤ)),
+        (-1 : ℤ) ^ k.natAbs
+          * (overpartitionOddPartsCount (n - (k * (3 * k + 1) / 2).toNat) : ℤ)
+      = ∑ m ∈ Finset.Icc (-(n : ℤ)) n,
+          if m * (3 * m + 1) / 2 = n then (-1 : ℤ) ^ ((m + 1) / 2).natAbs else 0 :=
+  (overpartitionOdd_pentagonal_sum_eq_oddDistincts n).trans (oddDistincts_pentagonal_recurrence n)
 
 end MetaMathlibExt

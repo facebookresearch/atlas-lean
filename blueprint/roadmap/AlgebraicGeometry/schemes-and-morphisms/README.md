@@ -20,3 +20,4 @@ The scheme-theoretic foundations of algebraic geometry: points, immersions, smoo
 - [Affine group schemes and Hopf algebras](affine-group-schemes-and-hopf-algebras/README.md)
 - [Compact normalized weight families of closed-chart field valuations](compactness-normalized-etale-chart-valuations.md)
 - [Projectivity of complex projective space](is-projective-projective-space.md)
+- [Schemes and varieties over a field](schemes-and-varieties-over-a-field/README.md)
