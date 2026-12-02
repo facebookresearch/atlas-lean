@@ -1,5 +1,7 @@
 # Epistemic logic
 
+Kripke models of knowledge for several agents and their formulas, common knowledge with its fixed-point property and induction rules, computing common knowledge on finite models, and public announcements.
+
 ## Epistemic
 
 - [Epistemic models](model.md)
@@ -9,13 +11,17 @@
 
 - [Negation of epistemic formulas](not.md)
 - [Disjunction of epistemic formulas](or.md)
+- [Conjunction encoded with implication and falsity](and.md)
 
 ## Epistemic
 
+- [One accessibility step by a group member](group-rel.md)
+- [Satisfaction relative to a set of worlds](sat-at.md)
 - [Satisfaction in an epistemic model](sat.md)
 - [Validity in an epistemic model](valid.md)
 - [Falsity is not valid in an epistemic model](not-valid-bot.md)
 - [Satisfaction of a disjunction](sat-or.md)
+- [Satisfaction of an encoded conjunction](sat-and.md)
 - [Distribution axiom K](valid-know-dist.md)
 - [Truth axiom T](valid-know-truth.md)
 - [Positive introspection axiom 4](valid-know-pos.md)
@@ -25,9 +31,13 @@
 - [Agent 0 knows the coin is tails exactly at tails](sat-know-zero-not-atom.md)
 - [Agent 1 does not know that the coin is heads](muddy-not-know-one-p-true.md)
 - [Agent 1 knows that agent 0 knows whether the coin is heads](muddy-know-one-knows-whether.md)
+- [Arbitrary, group and coalition announcement logics](quantified-public-announcement-logics.md)
+- [Model checking probabilistic knowledge under synchronous perfect recall is undecidable](probabilistic-knowledge-under-perfect-recall.md)
+- [Satisfiability of quantified announcement logics is undecidable](satisfiability-of-quantified-announcement-logics.md)
 
 - [Computing common knowledge on finite models](computing-common-knowledge-on-finite-models/README.md)
 - [Public announcement logic](public-announcement-logic/README.md)
+- [Common knowledge](common-knowledge/README.md)
 
 ## Related topics
 
