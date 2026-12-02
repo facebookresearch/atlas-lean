@@ -35,4 +35,4 @@ bounded through a near-optimality dimension defined with packing numbers.
   (2011), 1655–1695, <https://jmlr.org/papers/v12/bubeck11a.html>.
 - R. Munos, *From Bandits to Monte-Carlo Tree Search: The Optimistic Principle Applied to Optimization and Planning*,
   Foundations and Trends in Machine Learning 7(1), 2014, 1–129 (HAL hal-00747575v5,
-  <https://hal.science/hal-00747575v5>), Sections 3.4 and 4.2.
+  [From Bandits to Monte-Carlo Tree Search: The Optimistic Principle Applied to Optimization and Planning](https://hal.science/hal-00747575v5)), Sections 3.4 and 4.2.
