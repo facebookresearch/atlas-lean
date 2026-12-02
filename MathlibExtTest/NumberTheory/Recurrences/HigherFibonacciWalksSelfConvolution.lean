@@ -33,13 +33,25 @@ private theorem walk_one_three (hF : IsStandardHigherFib 1 (fun _ => 1)) :
       (higherFib_selfConvolution_eq_weighted_sums 1 le_rfl _ hF 3 (by decide)).1.symm
     _ = 4 := by simp
 
--- The ordinary Fibonacci sequence gives nonzero shift. The six products are 0, 3, 2, 2, 3, 0.
+-- At order two and length three, both sides of the formula can be computed without it.
 example (hF : IsStandardHigherFib 2 (fun i => (Int.fib i : ℚ))) :
-    higherFibWalk (fun i => (Int.fib i : ℚ)) 2 3 = 10 := by
-  calc
-    _ = ∑ i ∈ Finset.range 6, (Int.fib (i : ℤ) : ℚ) * (Int.fib (5 - (i : ℤ)) : ℚ) :=
-      (higherFib_selfConvolution_eq_weighted_sums 2 (by decide) _ hF 5 (by decide)).1.symm
-    _ = 10 := by decide +kernel
+    let F : ℤ → ℚ := fun i => (Int.fib i : ℚ)
+    let N : ℤ := ((3 : ℕ) : ℤ) - 1
+    let q : ℚ := 3 / 4
+    higherFibWalk F 2 3 = 10 ∧
+      (4 / 3 : ℚ) ^ (3 : ℕ) + (16 / 27) *
+        (4 * weightedHigherFibSum F 2 N 2 q + weightedHigherFibMomentSum F 2 N 2 q -
+          2 * weightedHigherFibSum F 2 N 1 q - weightedHigherFibMomentSum F 2 N 1 q) = 10 := by
+  dsimp only
+  constructor
+  · -- At unshifted index five, the six products are 0, 3, 2, 2, 3, 0.
+    calc
+      _ = ∑ i ∈ Finset.range 6, (Int.fib (i : ℤ) : ℚ) * (Int.fib (5 - (i : ℤ)) : ℚ) :=
+        (higherFib_selfConvolution_eq_weighted_sums 2 (by decide) _ hF 5 (by decide)).1.symm
+      _ = 10 := by decide +kernel
+  · -- The four sums in the bracket are 67/16, 39/8, 23/8, and 3, respectively.
+    simp only [weightedHigherFibSum_range, weightedHigherFibMomentSum_range]
+    decide +kernel
 
 -- A client evaluates the shifted count by the weighted formula at a nonzero index.
 example (hF : IsStandardHigherFib 1 (fun _ => 1)) :
