@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Algorithms.Lean.Greedy.IdealCache
+public import CSLibExt.Computability.Decidability.RAMMachines
 public import Mathlib.Analysis.Asymptotics.Defs
 
 /-!
@@ -19,8 +20,11 @@ RAM work counts steps, including steps with no word accesses; the ideal cache is
 concatenated address list. Work and misses are defined per completed execution. How to combine
 inputs of one size (for example, by taking a worst case) is left to the caller.
 
-The RAM instruction set and word representation are abstracted out, but the ordered accesses
-and unit steps are part of the execution, not independently assigned cost annotations.
+The trace instruments the existing canonical RAM: instructions receive no free input
+preprocessor and each instruction touches at most two data words. The input is supplied
+already resident in consecutive data words. Instruction fetches and accumulator accesses
+are not sent to the data cache. The model counts unit-cost RAM instructions, not bit costs
+or the running time of the Lean interpreter.
 
 ## References
 
@@ -36,100 +40,130 @@ public section
 namespace Cslib.Algorithms.Lean.IdealCache
 
 open Asymptotics Filter OfflineCaching
+open Cslib.Decidability
 open scoped Asymptotics
 
-variable {Input State Index : Type*}
+variable {Index : Type*}
 
-/-- **RAM execution with word accesses.** `initial` loads an input into an initial state.
-A step either stops (`none`) or takes one unit of RAM work, returns the addresses of all data
-words read or written in that step, in order, and gives a successor state. The address list
-may be empty. The type does not specify any particular RAM instruction set or restrict the
-state space. -/
-structure TracedRAM (Input State : Type*) where
-  /-- Initial state for an input (before any steps being measured). -/
-  initial : Input → State
-  /-- A unit-cost step with its word accesses, or `none` when no step is taken. -/
-  step : State → Option (List ℕ × State)
+/-- **Data-word accesses of a RAM step.** The accesses are in issue order, with repeats
+retained. A single canonical RAM instruction can touch at most two data words: an indirect
+access reads the address register before reading or writing its target. The accumulator and
+instruction stream are not part of data memory. -/
+structure RAMStepAccesses where
+  /-- Data-word addresses, in order. -/
+  words : List ℕ
+  /-- At most two word accesses, including address indirection. -/
+  length_le_two : words.length ≤ 2
 
-/-- **Cache-aware and cache-oblivious algorithms.** An oblivious algorithm supplies one RAM
-machine without access to the ideal-cache configuration. An aware algorithm may choose its
-RAM initialization and steps using the cache size and line length, modelling parameters that
-can be tuned at compile time or runtime. No optimality of the tuning is assumed. Hardware
-parameters are not part of the problem input. The distinction is about which parameters the
-algorithm is given, not an equality test on the resulting access traces or miss counts.
+private def operandWords (s : RAMState) : RAMAddr → RAMStepAccesses
+  | .imm _ => ⟨[], by decide⟩
+  | .dir a => ⟨[a], by simp⟩
+  | .ind a => ⟨[a, s.regs a], by simp⟩
+
+private def instructionWords (s : RAMState) : RAMInstr → RAMStepAccesses
+  | .load a | .add a | .sub a => operandWords s a
+  | .store (.dir a) => ⟨[a], by simp⟩
+  | .store (.ind a) => ⟨[a, ramDestIndex s (.ind a)], by simp⟩
+  | .jump _ | .jz _ | .halt => ⟨[], by decide⟩
+
+/-- **Cache-aware and cache-oblivious algorithms.** In the canonical RAM model, an oblivious
+algorithm is a fixed program. An aware algorithm may select its program using the cache size
+and line length, modelling parameters that can be set at compile time or supplied to code at
+run time. Selection sees only the configuration, not the input words. No optimality of the
+selection is assumed. Both variants start from the same fixed input layout; all subsequent
+input processing consists of RAM steps.
 
 Source: Matteo Frigo, Charles E. Leiserson, Harald Prokop, and Sridhar Ramachandran,
 *Cache-Oblivious Algorithms*, ACM Transactions on Algorithms 8(1), Article 4 (2012),
 §1, pp. 4:2–4:3. -/
-inductive CacheAlgorithm (Input State : Type*) where
-  | oblivious (ram : TracedRAM Input State)
-  | aware (tune : Config → TracedRAM Input State)
+inductive CacheAlgorithm where
+  | oblivious (program : List RAMInstr)
+  | aware (tune : Config → List RAMInstr)
 
-private def CacheAlgorithm.machine (algorithm : CacheAlgorithm Input State) (C : Config) :
-    TracedRAM Input State :=
+private def CacheAlgorithm.program (algorithm : CacheAlgorithm) (C : Config) : List RAMInstr :=
   match algorithm with
-  | .oblivious ram => ram
+  | .oblivious p => p
   | .aware tune => tune C
 
-private def traceFrom (step : State → Option (List ℕ × State)) :
-    ℕ → State → Option (List (List ℕ))
-  | 0, s => if (step s).isNone then some [] else none
+private def traceFrom (p : List RAMInstr) : ℕ → RAMState → Option (List RAMStepAccesses)
+  | 0, s => if p.length ≤ s.pc then some [] else none
   | fuel + 1, s =>
-    match step s with
+    match p[s.pc]? with
     | none => some []
-    | some (accesses, t) => List.cons accesses <$> traceFrom step fuel t
+    | some instr => List.cons (instructionWords s instr) <$> traceFrom p fuel (ramStep p s)
 
-/-- **Completed RAM step trace.** On input `x`, execute the algorithm for at most `fuel`
-unit-cost steps. If it halts within this bound, return the list of each step's word accesses,
-including empty lists for steps with no accesses. Otherwise return `none`, not the cost of a
-truncated run. A halted initial state returns the empty trace even at bound zero. -/
-def CacheAlgorithm.trace (algorithm : CacheAlgorithm Input State) (C : Config) (x : Input)
-    (fuel : ℕ) : Option (List (List ℕ)) :=
-  let ram := algorithm.machine C
-  traceFrom ram.step fuel (ram.initial x)
+/-- **Completed RAM step trace.** Execute the selected program for at most `fuel` unit-cost
+instructions, from the canonical layout: the input list is already in consecutive data words
+starting at address zero, all other words and the accumulator are zero, and the PC is zero.
+When the PC is out of range, execution has halted. Each dispatched instruction, including
+`halt`, contributes one entry (possibly with no addresses). If the budget expires before
+halting, return `none`. An empty program returns the empty trace even with budget zero. -/
+def CacheAlgorithm.trace (algorithm : CacheAlgorithm) (C : Config) (input : List ℕ)
+    (fuel : ℕ) : Option (List RAMStepAccesses) :=
+  traceFrom (algorithm.program C) fuel (ramInit input)
 
-/-- **A traced RAM stops or takes its first step.** For an oblivious algorithm, at budget
-`fuel+1`, the trace is empty if the starting state is halted. Otherwise its first list is the
-addresses observed in the first step, followed by the completed trace from the successor at
-budget `fuel`, if any. For the continuation only the initial state is replaced. -/
-theorem CacheAlgorithm.trace_oblivious_succ (ram : TracedRAM Input State) (C : Config)
-    (x : Input) (fuel : ℕ) :
-    (oblivious ram).trace C x (fuel + 1) =
-      match ram.step (ram.initial x) with
-      | none => some []
-      | some (accesses, t) =>
-        List.cons accesses <$> (oblivious { ram with initial := fun _ => t }).trace C x fuel := by
-  simp only [trace, machine, traceFrom]
-  rfl
+/- Selecting an aware program and running it is the same as running that fixed program. -/
+theorem CacheAlgorithm.trace_aware (tune : Config → List RAMInstr) (C : Config)
+    (input : List ℕ) (fuel : ℕ) :
+    (aware tune).trace C input fuel = (oblivious (tune C)).trace C input fuel := by
+  simp only [trace, program]
 
-/-- **A zero-step trace.** At bound zero the untuned machine supplies an empty trace exactly
-when the initial state is halted, and otherwise supplies no completed trace. -/
-theorem CacheAlgorithm.trace_oblivious_zero (ram : TracedRAM Input State) (C : Config)
-    (x : Input) : (oblivious ram).trace C x 0 =
-      if (ram.step (ram.initial x)).isNone then some [] else none := by
-  simp only [trace, machine, traceFrom]
-  rfl
+/-- **Oblivious traces are configuration-independent.** For the same input and step budget,
+the entire list of per-instruction addresses (and hence its concatenation) for a fixed program
+is independent of the cache configuration, including the case of no completed trace. -/
+theorem CacheAlgorithm.trace_oblivious (p : List RAMInstr) (C D : Config)
+    (input : List ℕ) (fuel : ℕ) : (oblivious p).trace C input fuel =
+      (oblivious p).trace D input fuel := by
+  simp only [trace, program]
 
-/-- **Tracing a cache-aware execution.** Fixing a configuration in a cache-aware family
-selects a RAM machine. At that configuration and every step bound, its trace is the trace of
-that machine used as a fixed program. -/
-theorem CacheAlgorithm.trace_aware (tune : Config → TracedRAM Input State) (C : Config)
-    (x : Input) (fuel : ℕ) :
-    (aware tune).trace C x fuel = (oblivious (tune C)).trace C x fuel := by
-  simp only [trace, machine]
+private theorem traceFrom_loads (ops : List (Option ℕ)) (p : List RAMInstr) (s : RAMState)
+    (hs : s.pc = p.length) (fuel : ℕ) :
+    traceFrom (p ++ ops.map (fun a => .load (a.elim (.imm 0) .dir))) fuel s =
+      if ops.length ≤ fuel then some (ops.map (fun a => ⟨a.toList, by cases a <;> simp⟩))
+      else none := by
+  induction ops generalizing p s fuel with
+  | nil =>
+    cases fuel <;> simp [traceFrom, hs]
+  | cons a ops ih =>
+    let instr := RAMInstr.load (a.elim (.imm 0) .dir)
+    let q := ops.map (fun a => RAMInstr.load (a.elim (.imm 0) .dir))
+    change traceFrom (p ++ instr :: q) fuel s = _
+    have hin : (p ++ instr :: q)[s.pc]? = some instr := by simp [hs]
+    cases fuel with
+    | zero =>
+      simp [traceFrom, hs]
+    | succ fuel =>
+      have hn : (ramStep (p ++ instr :: q) s).pc = (p ++ [instr]).length := by
+        cases a <;> simp [ramStep, instr, hs]
+      have ht := ih (p ++ [instr]) (ramStep (p ++ instr :: q) s) hn fuel
+      simp only [List.append_assoc, List.singleton_append] at ht
+      have hw : instructionWords s instr = ⟨a.toList, by cases a <;> simp⟩ := by
+        cases a <;> rfl
+      rw [traceFrom, hin]
+      change List.cons (instructionWords s instr) <$> traceFrom (p ++ instr :: q) fuel
+        (ramStep (p ++ instr :: q) s) = _
+      rw [ht, hw]
+      simp only [List.length_cons, Nat.succ_le_succ_iff, List.map_cons]
+      split <;> rfl
 
-/-- **Oblivious traces are configuration-independent.** For the same input and step bound,
-the entire list of per-step addresses (and hence its ordered concatenation) for an oblivious
-algorithm is independent of the cache configuration, including the case of no completed trace. -/
-theorem CacheAlgorithm.trace_oblivious (ram : TracedRAM Input State) (C D : Config)
-    (x : Input) (fuel : ℕ) : (oblivious ram).trace C x fuel = (oblivious ram).trace D x fuel := by
-  induction fuel generalizing ram with
-  | zero => rw [trace_oblivious_zero, trace_oblivious_zero]
-  | succ fuel ih =>
-    rw [trace_oblivious_succ, trace_oblivious_succ]
-    split
-    · rfl
-    · rw [ih]
+/-- **Straight-line immediate and direct loads.** For a fixed program consisting of loads,
+`none` denotes an immediate zero and `some a` denotes a read from word `a`. Each load takes one
+step. With enough budget the trace has an empty entry for each immediate load and a singleton
+for each direct load, in program order; otherwise there is no completed trace. -/
+theorem CacheAlgorithm.trace_oblivious_loads (ops : List (Option ℕ)) (C : Config)
+    (input : List ℕ) (fuel : ℕ) :
+    (oblivious (ops.map (fun a => .load (a.elim (.imm 0) .dir)))).trace C input fuel =
+      if ops.length ≤ fuel then some (ops.map (fun a => ⟨a.toList, by cases a <;> simp⟩))
+      else none := by
+  simpa only [trace, program, List.nil_append] using traceFrom_loads ops [] (ramInit input) rfl fuel
+
+/-- **An indirect store accesses two words.** A program consisting of one indirect store
+reads the address word `a`, then writes the target held there. From the canonical input layout
+that target is `input.getD a 0`. The program halts after this single instruction. -/
+theorem CacheAlgorithm.trace_oblivious_indirect_store (C : Config) (input : List ℕ) (a : ℕ) :
+    (oblivious [.store (.ind a)]).trace C input 1 =
+      some [⟨[a, input.getD a 0], by simp⟩] := by
+  simp [trace, program, traceFrom, ramInit, instructionWords, ramDestIndex, ramStep]
 
 /-- **Work and cache complexity of a completed execution.** Given a cache configuration and
 an execution trace grouped by unit-cost RAM step, the first component is the number of steps
@@ -139,14 +173,14 @@ cache request. A completed trace for a particular input gives the two costs on t
 same trace can have different miss counts on different configurations.
 
 Source: Frigo, Leiserson, Prokop, and Ramachandran, *Cache-Oblivious Algorithms*, §1, p. 4:2. -/
-def Config.executionCosts (C : Config) (steps : List (List ℕ)) : ℕ × ℕ :=
-  (steps.length, C.cacheMisses steps.flatten)
+def Config.executionCosts (C : Config) (steps : List RAMStepAccesses) : ℕ × ℕ :=
+  (steps.length, C.cacheMisses (steps.flatMap RAMStepAccesses.words))
 
 /-- **Costs with two word accesses.** For any completed trace with exactly two accesses, the
 first access always misses. The second is a hit if and only if the words belong to the same
 cache line. Work is the number of steps, not necessarily two. -/
-theorem Config.executionCosts_two (C : Config) (steps : List (List ℕ)) (a b : ℕ)
-    (h : steps.flatten = [a, b]) :
+theorem Config.executionCosts_two (C : Config) (steps : List RAMStepAccesses) (a b : ℕ)
+    (h : steps.flatMap RAMStepAccesses.words = [a, b]) :
     C.executionCosts steps =
       (steps.length, if a / C.lineWords = b / C.lineWords then 1 else 2) := by
   have hcap : 0 < C.lineCapacity := Nat.div_pos_iff.2
