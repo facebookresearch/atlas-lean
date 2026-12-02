@@ -34,7 +34,10 @@ variable {n : ℕ} (F : FiniteFan n)
 
 local instance : Fintype F.Face := inferInstance
 
-/-- A positive primitive normal in the actual quotient lattice. -/
+/-- A lift of the positive primitive generator of $N_\sigma/N_\tau$. Its class is taken in
+$\mathbb{Z}^n/N_\tau$, but generates only the image of $N_\sigma$, not necessarily the whole
+quotient. The sign is fixed by the image of $\sigma$. See Fulton–Sturmfels, *Intersection Theory
+on Toric Varieties*, §1, formula (1.1). -/
 structure FaceNormal (σ τ : F.Face) where
   vector : Lattice n
   in_lattice : vector ∈ coneLattice σ.val
