@@ -2919,11 +2919,7 @@ def apply_declarations(targets: list, index, generated: dict[Path, str] | None =
         # topic's parts with others' stays beside its own; else on the generated path as the wiki's folders keep it
         # (see kept_layout). A folder with no page of its own takes the folder pages generate_wiki lays out on the way
         # to it; without them, the deepest folder on the way that has one.
-        if (home := named_home(target.module)) is not None:
-            # In the folder its topic's placements name, which exists (missing_named_folders), wherever the module's
-            # other pages are.
-            folder, laid_out = home, {}
-        elif folders[target.module]:
+        if folders[target.module]:
             base, laid_out = folders[target.module].most_common(1)[0][0], {}
             while PART.fullmatch(base.name):
                 base = base.parent
@@ -2932,6 +2928,10 @@ def apply_declarations(targets: list, index, generated: dict[Path, str] | None =
         else:
             folder, laid_out = kept_layout(target.path.parent, created, flat=scope is not None)
             layouts.update(laid_out)
+        if (home := named_home(target.module)) is not None and not folder.is_relative_to(home):
+            # Within the folder its topic's placements name, which exists (missing_named_folders), wherever the
+            # module's other pages are: a place within it stays, one outside it gives way to it.
+            folder, laid_out = home, {}
         # A new page that would land in a card, or in a folder below one, goes beside the card, for an editor to
         # place in one: a card never gains a page or a folder it was not given.
         holder = card_above(folder)
