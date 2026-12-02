@@ -10,8 +10,8 @@ module
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Data.Nat.Fib.Basic
 public import Mathlib.NumberTheory.Bernoulli
+public import Mathlib.NumberTheory.Real.GoldenRatio
 import Mathlib.Data.Nat.Choose.Cast
-import Mathlib.NumberTheory.Real.GoldenRatio
 import Mathlib.Tactic.LinearCombination
 
 /-!
@@ -33,6 +33,12 @@ Binet's formula and the generating series of the Bernoulli numbers show that the
 coefficient `∑ k ∈ range (n + 1), √5 ^ k * n.choose k * B k * F (n - k + 1) / (n - k + 1)` is
 `β ^ n`. The identity then follows from the binomial theorem for `(β + x) ^ (m - s)` and the
 identity `m.descFactorial s * (m - s).choose n = m.choose n * (m - n).descFactorial s`.
+
+## References
+
+* Fatima Zohra Bensaci, Rachid Boumahdi, and Laala Khaldi, *Finite Sums Involving Fibonacci and
+  Lucas Numbers*, Journal of Integer Sequences 27 (2024), Article 24.7.2, Theorem 1 and
+  Corollary 4.
 -/
 
 @[expose] public section
@@ -50,6 +56,14 @@ noncomputable def fibAlpha : ℝ := (1 + Real.sqrt 5) / 2
 /-- **The conjugate golden ratio $\beta$.** The real number $\beta = (1 - \sqrt{5})/2$, the
 conjugate of the golden ratio $(1 + \sqrt{5})/2$. -/
 noncomputable def fibBeta : ℝ := (1 - Real.sqrt 5) / 2
+
+/-- **Identification with the golden conjugate.** The Fibonacci constant $\beta$ agrees with
+Mathlib's `Real.goldenConj`. -/
+theorem fibBeta_eq_goldenConj : fibBeta = Real.goldenConj := rfl
+
+/-- **Agreement with Mathlib's golden ratio.** The Fibonacci root `fibAlpha` is
+`Real.goldenRatio`, so Mathlib's golden-ratio identities apply to it. -/
+theorem fibAlpha_eq_goldenRatio : fibAlpha = Real.goldenRatio := rfl
 
 open PowerSeries Finset
 open scoped goldenRatio
