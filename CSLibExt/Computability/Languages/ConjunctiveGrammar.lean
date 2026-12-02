@@ -96,6 +96,60 @@ structure Grammar (T N : Type*) where
 
 variable {T N : Type*}
 
+/-- Interpret a term under a language assignment at the nonterminals, using language
+concatenation for concatenation and language intersection for conjunction. -/
+def eval (V : N → Language T) : Term T N → Language T
+  | .word w => {w}
+  | .nonterminal A => V A
+  | .cat t u => eval V t * eval V u
+  | .conj t u => eval V t ⊓ eval V u
+
+private theorem eval_mono {V W : N → Language T} (h : V ≤ W) (t : Term T N) :
+    eval V t ≤ eval W t := by
+  induction t with
+  | word => exact le_rfl
+  | nonterminal A => exact h A
+  | cat _ _ ht hu => exact mul_le_mul' ht hu
+  | conj _ _ ht hu => exact inf_le_inf ht hu
+
+private theorem eval_ofForm (V : N → Language T) (u : List (Symbol T N)) :
+    eval V (Term.ofForm u) = Cslib.Language.evalForm V u := by
+  induction u with
+  | nil => rfl
+  | cons s u ih =>
+      rw [Term.ofForm, eval, Cslib.Language.evalForm_cons, ih]
+      cases s <;> rfl
+
+private theorem mem_eval_formsFold (V : N → Language T) (w : List T) (t : Term T N)
+    (us : List (List (Symbol T N))) :
+    w ∈ eval V (us.foldl (fun e u => .conj e (Term.ofForm u)) t) ↔
+      w ∈ eval V t ∧ ∀ u ∈ us, w ∈ Cslib.Language.evalForm V u := by
+  induction us generalizing t with
+  | nil => simp
+  | cons z zs ih =>
+    rw [List.foldl_cons, ih, eval, Language.mem_inf, eval_ofForm]
+    constructor
+    · rintro ⟨⟨ht, hz⟩, hzs⟩
+      exact ⟨ht, fun u hu => (List.mem_cons.mp hu).elim (fun he => he ▸ hz) (hzs u)⟩
+    · rintro ⟨ht, h⟩
+      exact ⟨⟨ht, h z (List.mem_cons_self ..)⟩, fun u hu => h u (List.mem_cons_of_mem _ hu)⟩
+
+/-- A word belongs to the interpretation of a rule's right-hand side if and only if it
+belongs to the interpretations of the first sentential form and every remaining conjunct. -/
+theorem mem_eval_rhs_iff (V : N → Language T) (w : List T) (r : Rule T N) :
+    w ∈ eval V r.rhs ↔ w ∈ Cslib.Language.evalForm V r.first ∧
+      ∀ u ∈ r.rest, w ∈ Cslib.Language.evalForm V u := by
+  rw [Rule.rhs, mem_eval_formsFold, eval_ofForm]
+
+/-- Turn a context-free production into a conjunctive production with exactly one conjunct. -/
+def singletonRule (T N : Type*) : ContextFreeRule T N ↪ Rule T N where
+  toFun r := ⟨r.input, r.output, []⟩
+  inj' := by
+    intro r s h
+    cases r
+    cases s
+    simp_all [Rule.mk.injEq]
+
 namespace Grammar
 
 /-- A contextual rewrite applies a production, joins two terminal words, or contracts
@@ -130,22 +184,6 @@ def termLanguage (G : Grammar T N) (t : Term T N) : Language T :=
 
 /-- The language of the grammar is the language derived from its start nonterminal. -/
 def language (G : Grammar T N) : Language T := termLanguage G (.nonterminal G.start)
-
-/-- Interpret a term under a language assignment at the nonterminals, using language
-concatenation for concatenation and language intersection for conjunction. -/
-def eval (V : N → Language T) : Term T N → Language T
-  | .word w => {w}
-  | .nonterminal A => V A
-  | .cat t u => eval V t * eval V u
-  | .conj t u => eval V t ⊓ eval V u
-
-private theorem eval_mono {V W : N → Language T} (h : V ≤ W) (t : Term T N) :
-    eval V t ≤ eval W t := by
-  induction t with
-  | word => exact le_rfl
-  | nonterminal A => exact h A
-  | cat _ _ ht hu => exact mul_le_mul' ht hu
-  | conj _ _ ht hu => exact inf_le_inf ht hu
 
 /-- The language-equation operator takes, at each nonterminal, the union of the interpreted
 right-hand sides of its rules. Each such right-hand side interprets its bodies by intersection. -/
@@ -237,35 +275,6 @@ theorem termLanguage_eq_eval_lfp (G : Grammar T N) (s : Term T N) :
   · rw [← nonterminalLanguages_eq_lfp G]
     exact eval_termLanguage_le s
 
-private theorem eval_ofForm (V : N → Language T) (u : List (Symbol T N)) :
-    eval V (Term.ofForm u) = Cslib.Language.evalForm V u := by
-  induction u with
-  | nil => rfl
-  | cons s u ih =>
-      rw [Term.ofForm, eval, Cslib.Language.evalForm_cons, ih]
-      cases s <;> rfl
-
-private theorem mem_eval_formsFold (V : N → Language T) (w : List T) (t : Term T N)
-    (us : List (List (Symbol T N))) :
-    w ∈ eval V (us.foldl (fun e u => .conj e (Term.ofForm u)) t) ↔
-      w ∈ eval V t ∧ ∀ u ∈ us, w ∈ Cslib.Language.evalForm V u := by
-  induction us generalizing t with
-  | nil => simp
-  | cons z zs ih =>
-    rw [List.foldl_cons, ih, eval, Language.mem_inf, eval_ofForm]
-    constructor
-    · rintro ⟨⟨ht, hz⟩, hzs⟩
-      exact ⟨ht, fun u hu => (List.mem_cons.mp hu).elim (fun he => he ▸ hz) (hzs u)⟩
-    · rintro ⟨ht, h⟩
-      exact ⟨⟨ht, h z (List.mem_cons_self ..)⟩, fun u hu => h u (List.mem_cons_of_mem _ hu)⟩
-
-/-- A word belongs to the interpretation of a rule's right-hand side if and only if it
-belongs to the interpretations of the first sentential form and every remaining conjunct. -/
-theorem mem_eval_rhs_iff (V : N → Language T) (w : List T) (r : Rule T N) :
-    w ∈ eval V r.rhs ↔ w ∈ Cslib.Language.evalForm V r.first ∧
-      ∀ u ∈ r.rest, w ∈ Cslib.Language.evalForm V u := by
-  rw [Rule.rhs, mem_eval_formsFold, eval_ofForm]
-
 /-- A word is in the equation's right-hand side at `A` if and only if some allowed rule
 with input `A` has every conjunct interpreted as a language containing that word. -/
 theorem mem_equations_iff (G : Grammar T N) (V : N → Language T) (A : N) (w : List T) :
@@ -274,15 +283,6 @@ theorem mem_equations_iff (G : Grammar T N) (V : N → Language T) (A : N) (w : 
       ∀ u ∈ r.rest, w ∈ Cslib.Language.evalForm V u := by
   change (∃ r ∈ G.rules, r.input = A ∧ w ∈ eval V r.rhs) ↔ _
   simp only [mem_eval_rhs_iff]
-
-/-- Turn a context-free production into a conjunctive production with exactly one conjunct. -/
-def singletonRule (T N : Type*) : ContextFreeRule T N ↪ Rule T N where
-  toFun r := ⟨r.input, r.output, []⟩
-  inj' := by
-    intro r s h
-    cases r
-    cases s
-    simp_all [Rule.mk.injEq]
 
 /-- Embed a context-free grammar with finite terminal and nonterminal alphabets and at least
 one terminal by keeping all its productions as one-conjunct rules. -/
