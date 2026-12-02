@@ -42,7 +42,7 @@ series proof clears the Euler denominators and compares coefficients.
   https://math.colgate.edu/~integers/aa60/aa60.pdf
   The signed and unsigned Gauss products in these equations follow from the Jacobi triple
   product (equation (2.1)); the odd-part overpartition product is given on p. 2.
-* Bruce C. Berndt, *Ramanujan's Notebooks, Part III*, Springer, 1991, p. 34
+* Bruce C. Berndt, *Ramanujan's Notebooks, Part III*, Springer, 1991, pp. 34–35, (18.1) and Entry 19
   (Jacobi's triple product in Ramanujan's theta notation).
 * Victor-Amédée Lebesgue, *Sommation de quelques séries*, Journal de Mathématiques Pures
   et Appliquées 5 (1840), pp. 42–71 (the series-product identity cited on p. 2).
@@ -430,14 +430,14 @@ namespace sumDistinctPartsModEq_triangular_eq_distinct_half
 
 -- Multiply the two product identities and clear the first and second Euler factors.
 private lemma signedTriangular_mul_oddSeries :
-    signedTriangular * overpartitionOddPartsSeries = triangularNumberSeries := by
+    signedTriangular * overpartitionOddPartsSeries = triangularThetaSeries := by
   obtain ⟨D, hD, _⟩ := Nat.Partition.exists_hasProd_oddDistincts
   have hU : qEulerProduct 1 * overpartitionOddPartsSeries = qEulerProduct 2 * D := by
     rw [qEulerProduct_one, qEulerProduct_eq_expand 2 two_ne_zero]
     exact pentagonal_mul_overpartitionOddPartsSeries hD
-  have hT : triangularNumberSeries * qEulerProduct 1 = qEulerProduct 2 ^ 2 := by
+  have hT : triangularThetaSeries * qEulerProduct 1 = qEulerProduct 2 ^ 2 := by
     rw [qEulerProduct_one, qEulerProduct_eq_expand 2 two_ne_zero]
-    exact triangularNumberSeries_mul_pentagonal
+    exact triangularThetaSeries_mul_pentagonal
   have hne (k : ℕ) (hk : 1 ≤ k) : qEulerProduct k ≠ 0 := by
     intro h
     simpa [constantCoeff_qEulerProduct hk] using congrArg constantCoeff h
@@ -481,7 +481,7 @@ public theorem overpartitionOdd_triangular_recurrence (n : ℕ) :
       = if n ∈ (Finset.range (n + 1)).image (fun m => m * (m + 1) / 2) then 1 else 0 := by
   have h := congrArg (coeff n) signedTriangular_mul_oddSeries
   rw [signedTriangular, coeff_indexedSeries_mul triangle_injective le_triangle,
-    coeff_triangularNumberSeries] at h
+    coeff_triangularThetaSeries] at h
   simp only [coeff_overpartitionOddPartsSeries] at h
   refine Eq.trans ?_ h
   refine sum_congr ?_ fun k _ => ?_
