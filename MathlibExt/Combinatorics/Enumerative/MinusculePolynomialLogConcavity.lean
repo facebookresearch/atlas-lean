@@ -200,18 +200,15 @@ private theorem minuscule_turan_expand (n : ℕ) :
 
 private theorem coeff_one_sub_X_pow_rat (n k : ℕ) :
     (((1 : ℚ[X]) - X) ^ n).coeff k = (-1 : ℚ) ^ k * n.choose k := by
-  rw [sub_eq_add_neg, add_comm, add_pow, finsetSum_coeff]
-  have hx : (-X : ℚ[X]) = C (-1 : ℚ) * X := by rw [map_neg, map_one, neg_one_mul]
-  trans ∑ i ∈ Finset.range (n + 1), if k = i then (-1 : ℚ) ^ i * n.choose i else 0
-  · apply Finset.sum_congr rfl
-    intro i _
-    rw [hx, mul_pow, ← map_pow, one_pow, mul_one, ← C_eq_natCast, mul_right_comm, ← map_mul,
-      coeff_C_mul_X_pow]
-  · rw [Finset.sum_ite_eq]
-    split_ifs with h
-    · rfl
-    · simp only [Finset.mem_range, not_lt] at h
-      rw [Nat.choose_eq_zero_of_lt (by omega), Nat.cast_zero, mul_zero]
+  have hsub : (1 : ℚ[X]) - X = C (-1) * (X + C (-1)) := by
+    simp only [map_neg, map_one, neg_mul, one_mul]
+    ring
+  rw [hsub, mul_pow, ← map_pow, coeff_C_mul, coeff_X_add_C_pow]
+  by_cases hk : k ≤ n
+  · obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hk
+    rw [Nat.add_sub_cancel_left, pow_add, mul_assoc, ← mul_assoc ((-1 : ℚ) ^ d), ← mul_pow]
+    norm_num
+  · simp [Nat.choose_eq_zero_of_lt (Nat.lt_of_not_ge hk)]
 
 private theorem minuscule_turan_coeff (n k : ℕ) (hk : 2 ≤ k) :
     32 * (minusculePolynomialA (n + 1) ^ 2 -
