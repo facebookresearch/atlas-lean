@@ -236,6 +236,7 @@ theorem coefficientBarComplex_d (n : ℕ) :
       ∑ i : Fin (n + 2), (-1 : ℤ) ^ (i : ℕ) • coefficientBarFace M i := by
   simp only [coefficientBarComplex, AlgebraicTopology.alternatingFaceMapComplex_obj_d,
     AlgebraicTopology.AlternatingFaceMapComplex.objD, coefficientBarSimplicial_δ]
+  rfl
 
 end Complex
 
