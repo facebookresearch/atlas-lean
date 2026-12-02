@@ -8,20 +8,17 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Computability.PartrecCode
-public import MathlibExt.SetTheory.Determinacy.GaleStewart
+public import Mathlib.Computability.Partrec
 import CSLibExt.Computability.Decidability.Enumerators
 import CSLibExt.Computability.Decidability.SimpleExistence
-import Mathlib.Computability.Halting
-import Mathlib.Topology.Instances.Nat
+import Mathlib.Order.Interval.Finset.Nat
 
 /-!
-# Winning strategies and computability in games of finite length
+# Rabin's three-move game
 
-Every alternating game of positive finite length with natural-number moves and a Boolean
-payoff has exactly one winner under perfect information. If the payoff is computable, it still
-need not be decidable from its program which player wins, even with just one move. Rabin's
-three-move example also shows that a winning player need not have a computable strategy.
+The first player chooses `x`, the second chooses `y`, and the first chooses `z`, all natural
+numbers. Using Post's simple-set theorem, we construct a computable payoff for which the
+second player has a winning strategy but no computable winning strategy.
 
 ## References
 
@@ -30,72 +27,22 @@ three-move example also shows that a winning player need not have a computable s
   Studies 39, Princeton University Press, 1957, pp. 147–157.
 * B. Poonen, “Undecidable problems: a sampler”, in J. Kennedy (ed.), *Interpreting Gödel:
   Critical Essays*, Cambridge University Press, 2014, pp. 211–241. See §14.1
-  (Theorems 14.1 and 14.2 in arXiv:1204.0299v2, p. 21).
-
-For finite determinacy we specialize ATLAS's open Gale–Stewart theorem to the payoff obtained
-by reading only the finite initial segment of a play.
+  (Theorem 14.2 in arXiv:1204.0299v2, p. 21).
 -/
 
 public section
 
 namespace Cslib.Decidability
 
-open MathlibExt.SetTheory.Determinacy
-open Nat.Partrec (Code)
+/-- **A three-move game with no computable winning strategy.** There is a computable payoff
+`W` for a game in which A chooses a natural number `x`, B sees `x` and chooses `y`, then A sees
+both moves and chooses `z`. The payoff `W (x, y, z)` is `true` for a B win and `false` for an A
+win. Some strategy `w` for B makes `W (x, w x, z)` true for every `x` and `z`, but no computable
+strategy does so.
 
-private theorem finite_game_determined (m : ℕ) (W : (Fin m → ℕ) → Bool) :
-    Determined {x : ℕ → ℕ | W (fun i ↦ x i) = false} := by
-  have h : Continuous (fun x : ℕ → ℕ ↦ fun i : Fin m ↦ x i) :=
-    continuous_pi fun i ↦ continuous_apply i.val
-  exact determined_of_isOpen (h.isOpen_preimage _ (isOpen_discrete {v | W v = false}))
-
-private theorem no_one_move_winner_decider :
-    ¬ ∃ D : Code →. Bool, Partrec D ∧ ∀ c : Code,
-      (∀ x, 0 ∈ c.eval x ∨ 1 ∈ c.eval x) →
-      ∃ b ∈ D c, (b = true ↔ ∃ x, 1 ∈ c.eval x) := by
-  classical
-  -- A chooses a simulation bound; the resulting payoff program is total for every `c`.
-  let sim (n : ℕ) : ℕ :=
-    bif (Code.evaln n.unpair.2 (Denumerable.ofNat Code n.unpair.1) 0).isSome then 1 else 0
-  have hsim : Primrec sim :=
-    Primrec.cond (Primrec.option_isSome.comp (Code.primrec_evaln.comp (Primrec.pair
-      (Primrec.pair (Primrec.snd.comp Primrec.unpair)
-        ((Primrec.ofNat Code).comp (Primrec.fst.comp Primrec.unpair))) (Primrec.const 0))))
-      (Primrec.const 1) (Primrec.const 0)
-  obtain ⟨template, htemplate⟩ := Code.exists_code.mp (Computable.partrec hsim.to_comp)
-  let rule (c : Code) : Code := template.curry (Encodable.encode c)
-  have hrule : Computable rule :=
-    Code.primrec₂_curry.to_comp.comp (Computable.const template) Computable.encode
-  have heval (c : Code) (x : ℕ) : (rule c).eval x =
-      Part.some (bif (Code.evaln x c 0).isSome then 1 else 0) := by
-    simp [rule, Code.eval_curry, htemplate, sim, Nat.unpair_pair, Denumerable.ofNat_encode]
-  have htotal (c : Code) (x : ℕ) : 0 ∈ (rule c).eval x ∨ 1 ∈ (rule c).eval x := by
-    rw [heval]
-    cases (Code.evaln x c 0).isSome <;> simp
-  have hwin (c : Code) : (∃ x, 1 ∈ (rule c).eval x) ↔ (c.eval 0).Dom := by
-    constructor
-    · rintro ⟨x, hx⟩
-      rw [heval] at hx
-      cases h : (Code.evaln x c 0).isSome with
-      | false => simp [h] at hx
-      | true =>
-        obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp h
-        exact Part.dom_iff_mem.mpr ⟨v, Code.evaln_sound hv⟩
-    · intro h
-      obtain ⟨v, hv⟩ := Part.dom_iff_mem.mp h
-      obtain ⟨x, hx⟩ := Code.evaln_complete.mp hv
-      exact ⟨x, by rw [heval]; simp [Option.isSome_iff_exists.mpr ⟨v, hx⟩]⟩
-  rintro ⟨D, hD, hc⟩
-  have hb (c : Code) : ∃ b ∈ D (rule c), (b = true ↔ (c.eval 0).Dom) := by
-    obtain ⟨b, hm, hb⟩ := hc (rule c) (htotal c)
-    exact ⟨b, hm, hb.trans (hwin c)⟩
-  let decideHalt (c : Code) : Bool := (hb c).choose
-  have hcomp : Computable decideHalt :=
-    (hD.comp hrule).of_eq_tot fun c ↦ (hb c).choose_spec.1
-  exact ComputablePred.halting_problem 0 (ComputablePred.computable_iff.mpr
-    ⟨decideHalt, hcomp, funext fun c ↦ propext (hb c).choose_spec.2.symm⟩)
-
-private theorem rabin_three_moves :
+See Poonen, *Undecidable problems: a sampler*, §14.1 (Theorem 14.2 in arXiv:1204.0299v2),
+attributed there to Rabin. -/
+theorem exists_three_move_winning_not_computable :
     ∃ W : ℕ × ℕ × ℕ → Bool, Computable W ∧
       (∃ w : ℕ → ℕ, ∀ x z, W (x, w x, z) = true) ∧
       ¬ ∃ w : ℕ → ℕ, Computable w ∧ ∀ x z, W (x, w x, z) = true := by
@@ -149,33 +96,5 @@ private theorem rabin_three_moves :
     have hle : f (b + 1) ≤ b := hb ⟨b + 1, rfl⟩
     dsimp [f] at hle
     omega
-
-/-- **A three-move game with no computable winning strategy.** The second player B can win
-some game with three alternating natural-number moves and a computable rule, but no computable
-function of A's first move wins for B against all first and third moves of A. The Boolean
-payoff is `true` for a B win and `false` for an A win.
-
-In the general finite game of positive length `m`, exactly one player has a winning strategy:
-apply the payoff to the first `m` moves of a Gale–Stewart play, so later moves are irrelevant.
-This assertion holds for arbitrary Boolean payoffs, without a computability hypothesis.
-Nevertheless, even for one move there is no partial recursive algorithm that returns a
-correct answer on every code for a total binary payoff: in the code the output `1` denotes
-an A win and `0` a B win; the algorithm would return `true` exactly when A has a winning
-move. No behavior is required of the algorithm on invalid codes.
-
-See Poonen, *Undecidable problems: a sampler*, §14.1 (Theorems 14.1 and 14.2 in
-arXiv:1204.0299v2), the latter due to Rabin. -/
-theorem exists_three_move_winning_not_computable :
-    (∃ W : ℕ × ℕ × ℕ → Bool, Computable W ∧
-      (∃ w : ℕ → ℕ, ∀ x z, W (x, w x, z) = true) ∧
-      ¬ ∃ w : ℕ → ℕ, Computable w ∧ ∀ x z, W (x, w x, z) = true) ∧
-    (∀ (m : ℕ), 0 < m → ∀ W : (Fin m → ℕ) → Bool,
-      let S : Set (ℕ → ℕ) := {x | W (fun i ↦ x i) = false}
-      Determined S ∧ ¬ (IWins S ∧ IIWins S)) ∧
-    (¬ ∃ D : Code →. Bool, Partrec D ∧ ∀ c : Code,
-      (∀ x, 0 ∈ c.eval x ∨ 1 ∈ c.eval x) →
-      ∃ b ∈ D c, (b = true ↔ ∃ x, 1 ∈ c.eval x)) :=
-  ⟨rabin_three_moves, fun m _ W ↦ ⟨finite_game_determined m W, not_iWins_and_iiWins _⟩,
-    no_one_move_winner_decider⟩
 
 end Cslib.Decidability
