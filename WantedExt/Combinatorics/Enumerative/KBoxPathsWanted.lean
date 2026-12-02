@@ -37,23 +37,6 @@ local notation "𝒙" => (PowerSeries.X : PowerSeries (Polynomial ℤ))
 /-- The variable `t` of the bivariate generating functions, a constant in `ℤ[t]`. -/
 local notation "𝒕" => PowerSeries.C (Polynomial.X : Polynomial ℤ)
 
-/-- **Structure of $k$-box paths.** Let $k \ge 1$ and $n \ge 1$. For a list
-$a = (a_1, \dots, a_n)$ of natural numbers write
-$w_k(a) = U^{a_1} D^k L D \cdots U^{a_{n-1}} D^k L D\, U^{a_n} D^k L$. Every $k$-box path of
-size $n$ equals $w_k(a)$ for some list $a$ of $n$ positive integers. Conversely, if $a$ is a
-list of $n$ positive integers with $a_1 + \cdots + a_n = (k+2)n - 1$ and no prefix of $w_k(a)$
-has more $D$s and $L$s together than $U$s, then $w_k(a)$ is a $k$-box path of size $n$.
-
-Source: Zhang and Zhuang, *A Subfamily of Skew Dyck Paths Related to `k`-ary
-Trees*, Journal of Integer Sequences 27 (2024), Article 24.2.4, Lemma 2
-(`jis-2024-24.2.4-lem-2`). -/
-public theorem_wanted kBoxPaths_structure {k n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n) :
-    (∀ w ∈ kBoxPaths k n, ∃ a : List ℕ, a.length = n ∧ (∀ x ∈ a, 0 < x) ∧ w = boxWord k a) ∧
-    ∀ a : List ℕ, a.length = n → (∀ x ∈ a, 0 < x) → a.sum = (k + 2) * n - 1 →
-      (∀ i ≤ (boxWord k a).length, ((boxWord k a).take i).count D +
-        ((boxWord k a).take i).count L ≤ ((boxWord k a).take i).count U) →
-      boxWord k a ∈ kBoxPaths k n
-
 /-- **Decomposition of $k$-box paths.** Let $k \ge 1$. A word $w$ in the steps $U$, $D$, $L$ is a
 $k$-box path of some size $n \ge 1$ if and only if $w = \mu_1 U \mu_2 U \cdots \mu_{k+1} U D^k L$
 for some augmented $(k+1)$-Dyck paths $\mu_1, \ldots, \mu_{k+1}$, each of some size.
