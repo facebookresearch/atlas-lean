@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/NColorCompositionProhibitedSections.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c16660672d13490ec3eddabafaf0a1af77d14cefbab879a3b3bda35f95ca1ac9", "rationale": "Prove ccoProhibited_one_three_mul (Hopkins and Wang, Theorem 14, pp. 14–15) at its original name and type; move ColorCompProhibit2 and ccoProhibit2 from WantedExt/Combinatorics/Enumerative/NColorCompositionsWanted.lean with their original definitions and preserve all three docstrings."}
+  ]
+}

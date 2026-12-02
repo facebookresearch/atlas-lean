@@ -7,4 +7,4 @@ This refutes [Erdős Problem 586 (covering systems in which no modulus divides a
 ## Sources
 
 - T. F. Bloom, Erdős Problems, Problem #586, https://www.erdosproblems.com/586.
-- P. Balister, B. Bollobás, R. Morris, J. Sahasrabudhe and M. Tiba, On the Erdős covering problem: the density of the uncovered set, Invent. Math. (2022), 377–414.
+- P. Balister, B. Bollobás, R. Morris, J. Sahasrabudhe and M. Tiba, On the Erdős covering problem: the density of the uncovered set, Invent. Math. 228 (2022), 377–414, Theorem 1.2.

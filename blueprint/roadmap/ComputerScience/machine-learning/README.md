@@ -15,6 +15,10 @@ Mathematical theory of learning from data, including the probabilistic modelling
 - [Diffusion and flow-based generative models](diffusion-and-flow-generative-models/README.md)
 - [Generalization bounds and concentration](generalization-bounds-and-concentration/README.md)
 - [Distribution shift and robustness](distribution-shift-and-robustness/README.md)
+- [Causal inference](causal-inference/README.md)
+- [Markov properties and structure learning](markov-properties-and-structure-learning/README.md)
+- [Neural networks](neural-networks/README.md)
+- [Generative models and classifiers](generative-classifiers/README.md)
 - [Laws of hidden Markov and Kalman models](hidden-markov-and-kalman-laws/README.md)
 
 - [Algorithmic fairness](algorithmic-fairness/README.md)

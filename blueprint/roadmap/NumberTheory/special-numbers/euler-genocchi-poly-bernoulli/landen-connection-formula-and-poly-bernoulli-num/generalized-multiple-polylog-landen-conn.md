@@ -11,7 +11,7 @@ $\mathrm{Li}_{\mathbf{k}}(g; (\beta, \gamma); \frac{z}{(c_0 - d_0) z - 1}) =
 $\frac{z}{(c_0 - d_0) z - 1} = -\sum_{n \ge 0} (c_0 - d_0)^n z^{n+1}$ is substituted for $z$.
 
 The paper also assumes $g_0 \in \mathrm{GL}_2(\mathbb{R})$, that is $c_0 + d_0 \ne 0$; this is not
-needed. The invertibility of the $g_i$ is needed: with $a_i = c_i = 0$ the identity fails.
+needed. The source assumes every $g_i$ in $\mathrm{GL}_2(\mathbb{R})$ from Section 2 on; whether that can be dropped is not discussed there.
 
 ## Sources
 

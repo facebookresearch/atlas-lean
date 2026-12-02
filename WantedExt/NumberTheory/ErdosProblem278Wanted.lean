@@ -40,8 +40,8 @@ noncomputable def coveredCount (r : ℕ) (n : Fin r → ℕ)
   ((Finset.range P).filter
     (fun x => ∃ i : Fin r, Nat.ModEq (n i) x (a i).val)).card
 
-/-- Erdős Problem 278: the minimum covered density is achieved by an
-all-equal residue choice. -/
+/-- Erdős Problem 278: for strictly increasing moduli `n₁ < ⋯ < n_r`, each `nᵢ ≥ 1`, the minimum
+covered density is achieved by an all-equal residue choice `aᵢ = c` with `c` below every modulus. -/
 def conjecture : Prop :=
   ∀ r : ℕ, ∀ n : Fin r → ℕ, StrictMono n → (∀ i, 1 ≤ n i) →
     ∃ c : ℕ, ∃ h : ∀ i, c < n i,

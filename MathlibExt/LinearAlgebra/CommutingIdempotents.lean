@@ -26,12 +26,13 @@ of the averaging projections `π_p`.
 
 ## Main statement
 
-* `LinearMap.ker_list_prod_one_sub_eq_iSup_range`: for pairwise commuting idempotents
-  `q i`, `ker (l.map fun i => 1 - q i).prod = ⨆ i ∈ l, range (q i)`.
+* `LinearMap.ker_list_prod_one_sub_eq_iSup_range_of_isIdempotentElem_of_commute`: for
+  pairwise commuting idempotents `q i`,
+  `ker (l.map fun i => 1 - q i).prod = ⨆ i ∈ l, range (q i)`.
 
 ## References
 
-* D. Carlton, *On a result of Atkin and Lehner*, arXiv:math/9903131, proof of Theorem 1.
+* D. Carlton, *On a Result of Atkin and Lehner*, arXiv:math/9903131, proof of Theorem 1.
 * M. Corato Zanarella, *Atkin-Lehner theory* (2018), Lemma 4.3.
 -/
 
@@ -43,8 +44,8 @@ variable {R V ι : Type*} [Ring R] [AddCommGroup V] [Module R V]
 
 -- If `q` is idempotent and commutes with `P`, then `ker ((1 - q) * P)` is
 -- `range q ⊔ ker P`.
-theorem ker_one_sub_mul_eq_range_sup_ker {q P : Module.End R V} (hq : IsIdempotentElem q)
-    (hqP : Commute q P) :
+theorem ker_one_sub_mul_eq_range_sup_ker_of_isIdempotentElem_of_commute {q P : Module.End R V}
+    (hq : IsIdempotentElem q) (hqP : Commute q P) :
     ker ((1 - q) * P) = range q ⊔ ker P := by
   apply le_antisymm
   · intro x hx
@@ -69,7 +70,8 @@ theorem ker_one_sub_mul_eq_range_sup_ker {q P : Module.End R V} (hq : IsIdempote
 
 -- For pairwise commuting idempotents `q i`, the kernel of the product of the
 -- `1 - q i` is the sum of the ranges of the `q i`.
-theorem ker_list_prod_one_sub_eq_iSup_range (l : List ι) (q : ι → Module.End R V)
+theorem ker_list_prod_one_sub_eq_iSup_range_of_isIdempotentElem_of_commute (l : List ι)
+    (q : ι → Module.End R V)
     (hq : ∀ i ∈ l, IsIdempotentElem (q i))
     (hc : ∀ i ∈ l, ∀ j ∈ l, Commute (q i) (q j)) :
     ker (l.map fun i => 1 - q i).prod = ⨆ i ∈ l, range (q i) := by
@@ -87,7 +89,8 @@ theorem ker_list_prod_one_sub_eq_iSup_range (l : List ι) (q : ι → Module.End
       exact (Commute.one_right _).sub_right
         (hc i List.mem_cons_self j (List.mem_cons_of_mem _ hj))
     rw [List.map_cons, List.prod_cons,
-      ker_one_sub_mul_eq_range_sup_ker (hq i List.mem_cons_self) hqP, ih']
+      ker_one_sub_mul_eq_range_sup_ker_of_isIdempotentElem_of_commute (hq i List.mem_cons_self)
+        hqP, ih']
     simp only [List.mem_cons, iSup_or]
     rw [iSup_sup_eq, iSup_iSup_eq_left]
 
