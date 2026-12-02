@@ -38,12 +38,16 @@ finite list of rules this is `Cslib.Decidability.Rewriting.Step` (`step_setOf_me
   `abc → d` and `b → e` have only trivial overlaps of the first kind, yet `abc` rewrites to the
   two irreducible words `d` and `aec`.
 * `KnuthBendixStep gt` is one step of Knuth–Bendix completion: a critical pair without a common
-  reduct is resolved by a new rule between reducts of its two words, oriented by `gt`. A run
-  that starts from the oriented relations of a finite set `E` and stops yields a finite,
-  terminating, confluent system with the Thue congruence of `E` (`knuthBendix_complete`).
-* `exists_normalForm_isLeast`: in a terminating, confluent system whose rules decrease in the
-  weighted lexicographic order, the words of a congruence class all reduce to one irreducible
-  word, which is the least word of the class in that order and has the least weight there.
+  reduct is resolved by a new rule between reducts of its two words, oriented by `gt`. For `gt`
+  the weighted lexicographic order `WeightedLexGT ω r` of a finite alphabet, positive weights
+  and a strict total order `r`, a run that starts from the relations of a finite set `E`
+  oriented by `gt` and stops yields a finite, terminating, confluent system with the Thue
+  congruence of `E` (`knuthBendix_complete`). For an arbitrary relation `gt` no such
+  conclusion is proved here.
+* `exists_normalForm_isLeast`: for positive weights and a strict total order `r`, in a
+  terminating, confluent system whose rules decrease in `WeightedLexGT ω r`, the words of a
+  congruence class all reduce to one irreducible word, which is the least word of the class in
+  that order and has the least weight there.
 
 ## References
 
@@ -69,8 +73,12 @@ variable {α : Type*}
 
 /-- **One-step rewriting by a set of string rewriting rules.** For a set `R` of rules `(l, r)`
 of words over `α`, a word `w` rewrites in one step to a word `w'` when `w = x l y` and
-`w' = x r y` for a rule `(l, r)` of `R` and words `x` and `y` (Bhatia et al., arXiv:2008.05560,
-Section 5). -/
+`w' = x r y` for a rule `(l, r)` of `R` and words `x` and `y`.
+
+Source: S. Bhatia, A. Egri-Nagy, S. Serdoz, C. E. Praeger, V. Gebhardt and A. Francis, "A
+path-deformation framework for determining weighted genome rearrangement distance",
+arXiv:2008.05560 (2020), Section 5, where for a rule
+`l → r` the word `u l v` rewrites to `u r v`. -/
 inductive Step (R : Set (List α × List α)) : List α → List α → Prop
   | mk {l r : List α} (x y : List α) : (l, r) ∈ R → Step R (x ++ l ++ y) (x ++ r ++ y)
 
@@ -131,8 +139,15 @@ the pair of words to which a word made of two overlapping left sides rewrites in
 Either a nonempty word `a` is a suffix of a left side `x a` and a prefix of a left side `a y`,
 with rules `(x a, r₁)` and `(a y, r₂)`, and the pair is `(r₁ y, x r₂)`; or a left side `l` of a
 rule `(l, r₂)` occurs in the left side of a rule `(x l y, r₁)`, and the pair is
-`(r₁, x r₂ y)`. The first kind is Bhatia et al.'s Definition 5.5 (arXiv:2008.05560); Book and
-Otto, *String-Rewriting Systems* (Springer, 1993), §2.3, take both kinds. -/
+`(r₁, x r₂ y)`.
+
+Source: R. V. Book and F. Otto, *String-Rewriting Systems*, Springer, 1993, §2.3 "Testing for
+Local Confluence", pp. 50–52, which takes both kinds.
+
+Source: S. Bhatia, A. Egri-Nagy, S. Serdoz, C. E. Praeger, V. Gebhardt and A. Francis, "A
+path-deformation framework for determining weighted genome rearrangement distance",
+arXiv:2008.05560 (2020), Definition 5.5, which takes only
+the first kind. -/
 inductive CriticalPair (R : Set (List α × List α)) : List α → List α → Prop
   | overlap {x a y r₁ r₂ : List α} : (x ++ a, r₁) ∈ R → (a ++ y, r₂) ∈ R → a ≠ [] →
       CriticalPair R (r₁ ++ y) (x ++ r₂)
@@ -204,8 +219,12 @@ theorem confluent_iff_criticalPair_join (ht : Terminating (Step R)) :
 /-- **Weighted lexicographic order on words over an alphabet.** For weights
 `ω : α → ℝ` and a relation `r` on letters, with `r a b` read as `a ≻ b`, a word `u` is greater
 than a word `v` when the total weight `Σ ω` of `u` is larger, or when the two total weights are
-equal and `u = x a u'`, `v = x b v'` for a common prefix `x` and letters `a` and `b` with `r a b`
-(Bhatia et al., arXiv:2008.05560, Definition 5.3). -/
+equal and `u = x a u'`, `v = x b v'` for a common prefix `x` and letters `a` and `b` with `r a b`.
+
+Source: S. Bhatia, A. Egri-Nagy, S. Serdoz, C. E. Praeger, V. Gebhardt and A. Francis, "A
+path-deformation framework for determining weighted genome rearrangement distance",
+arXiv:2008.05560 (2020), Definition 5.3, for a nonempty
+finite set of letters with positive weights and an ordering of the letters. -/
 def WeightedLexGT (ω : α → ℝ) (r : α → α → Prop) (u v : List α) : Prop :=
   (v.map ω).sum < (u.map ω).sum ∨
     ((u.map ω).sum = (v.map ω).sum ∧
@@ -389,7 +408,15 @@ def orient (gt : List α → List α → Prop) (E : Set (List α × List α)) :
 /-- **A step of Knuth–Bendix completion of a string rewriting system.** For a relation `gt` on
 words, a set `R` of rules takes a step to `R ∪ {(s, t)}` when some critical pair `(p, q)` of `R`
 has no common reduct, `s` and `t` are reducts of `p` and `q`, in either order, by zero or more
-steps of `R`, and `gt s t` (Bhatia et al., arXiv:2008.05560, Section 5.2). -/
+steps of `R`, and `gt s t`.
+
+Source: S. Bhatia, A. Egri-Nagy, S. Serdoz, C. E. Praeger, V. Gebhardt and A. Francis, "A
+path-deformation framework for determining weighted genome rearrangement distance",
+arXiv:2008.05560 (2020), Section 5.2, which resolves a
+critical pair `(u, v)` by the rule `u → v` if `u > v` and `v → u` otherwise.
+
+Source: R. V. Book and F. Otto, *String-Rewriting Systems*, Springer, 1993, §2.4 "The
+Knuth–Bendix Completion Procedure", pp. 52–57. -/
 inductive KnuthBendixStep (gt : List α → List α → Prop) (R : Set (List α × List α)) :
     Set (List α × List α) → Prop
   | mk {p q s t : List α} : CriticalPair R p q → ¬ Join (ReflTransGen (Step R)) p q →
