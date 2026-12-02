@@ -14,6 +14,8 @@ public import Mathlib.LinearAlgebra.Matrix.Trace
 public import MathlibExt.NumberTheory.GeneralizedMarkovCharacteristic
 public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessMulEMul
 public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessVieta
+import Mathlib.Algebra.Order.Field.Basic
+import Mathlib.Data.Rat.Cast.Order
 import Mathlib.LinearAlgebra.Matrix.Adjugate
 import MathlibExt.LinearAlgebra.Matrix.SpecialLinearGroupTrace
 import Mathlib.Tactic.FinCases
@@ -32,7 +34,10 @@ Generalized Cohn triples and trees, built on the generalized Cohn matrices of
 `MathlibExt.NumberTheory.GeneralizedMarkovUniquenessMulEMul`. Both children of any
 $k$-generalized Cohn triple are $k$-generalized Cohn triples for $k \in \mathbb{N}$.
 A $k$-generalized Cohn triple with associated entries $(a,b,c)$ and $a < b$, $c < b$ lies at a
-unique pair of tree parameter and path in the generalized Cohn trees. In the classical case
+unique pair of tree parameter and path in the generalized Cohn trees. For each natural $k$
+and integer $\ell$, the middle matrix also uniquely determines the path in $\mathrm{GCT}(k,\ell)$.
+The index of the middle matrix lies strictly between those of its two endpoints.
+In the classical case
 $k=0$, every Markov triple $(a,b,c)$ with $a \le b$ and $c \le b$ lifts to a Cohn triple by taking
 left and right steps from a Cohn triple over $(1,1,1)$, and both steps act by Vieta jumping on the
 $(1,2)$-entries of any classical Cohn triple. For any natural number $k$, the $k$-generalized
@@ -57,7 +62,8 @@ $(a,b,c)$ with $a < b$ and $c < b$ occurs along a unique path.
 * Yasuaki Gyoda and Shuhei Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
   Are Prime Powers*, INTEGERS 26 (2026), Article A91, pp. 1–27, Theorems 1.9 and 3.5,
   Proposition 2.1 and Corollary 2.2 (p. 7), Proposition 2.4 (p. 8), Corollary 2.8 (p. 9),
-  Propositions 3.4 (p. 10) and 3.17, and Sections 2
+  Propositions 3.4 (p. 10) and 3.17, Theorem 3.13 (pp. 15–16) and Corollary 3.16 (p. 16),
+  and Sections 2
   and 3.1 (numerical descent and lifting). https://math.colgate.edu/~integers/aa91/aa91.pdf#page=7
 * Martin Aigner, *Markov's Theorem and 100 Years of the Uniqueness Conjecture:
   A Mathematical Journey from Irrational Numbers to Perfect Matchings*, Springer, Cham, 2013,
@@ -91,6 +97,13 @@ Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numb
 Are Prime Powers*, INTEGERS 26 (2026), Article A91, Definition 3.2. -/
 public def genCohnS (k : ℕ) : Matrix (Fin 2) (Fin 2) ℤ :=
   !![(k : ℤ), 0; 3 * (k : ℤ) ^ 2 + 3 * k, k]
+
+/-- **Entries of the Cohn correction matrix.** For every natural number $k$, $S$ has both
+diagonal entries $k$, lower-left entry $3k^2+3k$, and upper-right entry zero. -/
+public theorem genCohnS_apply (k : ℕ) (i j : Fin 2) :
+    genCohnS k i j =
+      if i = j then (k : ℤ) else if i = 0 then 0 else 3 * (k : ℤ) ^ 2 + 3 * k := by
+  fin_cases i <;> fin_cases j <;> simp [genCohnS]
 
 /-- **Generalized Cohn triple.** Let $k$ be a natural number and let $S$ be the integer matrix
 with rows $(k, 0)$ and $(3k^2 + 3k, k)$. A triple $(P, Q, R)$ of integer $2 \times 2$ matrices is
@@ -223,6 +236,19 @@ Are Prime Powers*, INTEGERS 26 (2026), Article A91, Section 3.1. -/
 public def genCohnTree (k : ℕ) (ℓ : ℤ) (w : List Bool) :
     Matrix (Fin 2) (Fin 2) ℤ × Matrix (Fin 2) (Fin 2) ℤ × Matrix (Fin 2) (Fin 2) ℤ :=
   wideGenCohnTree k ℓ (false :: w)
+
+/-- **Evaluate a path in the generalized Cohn tree.** For any natural $k$, integer $\ell$
+and path $w$, iterate the steps of $w$ from the left child of the wide root. Its endpoints
+are the displayed $P_{1;\ell}$ and $Q_{1;\ell}$, and its middle matrix is their product
+minus $S$. -/
+public theorem genCohnTree_foldl (k : ℕ) (ℓ : ℤ) (w : List Bool) :
+    genCohnTree k ℓ w =
+      let P : Matrix (Fin 2) (Fin 2) ℤ := !![ℓ, 1; -ℓ ^ 2 + 2 * k * ℓ + 3 * ℓ - 1,
+        -ℓ + 2 * k + 3]
+      let Q : Matrix (Fin 2) (Fin 2) ℤ := !![k + ℓ + 1, 1; (k : ℤ) ^ 2 - ℓ ^ 2 + 3 * k + ℓ + 1,
+        k - ℓ + 2]
+      w.foldl (fun T d => genCohnStep k d T) (P, P * Q - genCohnS k, Q) := by
+  simp [genCohnTree, wideGenCohnTree, genCohnPath, genCohnStep_false, genCohnP1, genCohnQ1]
 
 private theorem markov_rotate {k a b c : ℕ} (h : IsGenMarkovTriple k a b c) :
     IsGenMarkovTriple k b c a := by
@@ -1006,19 +1032,144 @@ public theorem wideGenCohnTree_isGenCohnTriple (k : ℕ) (ℓ : ℤ) :
   rw [hw'] at ht
   exact ⟨_, _, _, ht⟩
 
+/-- **The root of the generalized Cohn tree is a Cohn triple.** For any natural $k$ and
+integer $\ell$, the root at the empty path is associated with $(1,k+2,1)$. -/
+public theorem genCohnTree_nil_isGenCohnTriple (k : ℕ) (ℓ : ℤ) :
+    IsGenCohnTriple k (genCohnTree k ℓ []).1 (genCohnTree k ℓ []).2.1 (genCohnTree k ℓ []).2.2
+      1 (k + 2) 1 := by
+  have hroot := cohn_left_child (cohn_wide_root k ℓ)
+  simpa [genCohnTree_foldl, genCohnP1, genCohnQ1, Nat.add_comm, Nat.add_left_comm,
+    Nat.add_assoc] using hroot
+
 private theorem cohn_tree_vertex (k : ℕ) (ℓ : ℤ) (w : List Bool) :
     CohnVertex k (genCohnTree k ℓ w) := by
-  have hroot := cohn_left_child (cohn_wide_root k ℓ)
-  have hroot' : CohnVertex k (genCohnTree k ℓ []) := by
-    refine ⟨1, k + 2, 1, ?_, by omega, by omega⟩
-    simpa [genCohnTree, wideGenCohnTree, genCohnPath, genCohnStep,
-      Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using hroot
-  change CohnVertex k (w.foldl (fun T d => genCohnStep k d T) (genCohnTree k ℓ []))
-  exact w.foldlRecOn _ hroot' fun _ h dir _ => h.step dir
+  have hroot : CohnVertex k (genCohnTree k ℓ []) :=
+    ⟨1, k + 2, 1, genCohnTree_nil_isGenCohnTriple k ℓ, by omega, by omega⟩
+  rw [genCohnTree_foldl k ℓ []] at hroot
+  rw [genCohnTree_foldl]
+  exact w.foldlRecOn _ hroot fun _ h dir _ => h.step dir
 
 private theorem cohn_tree_append (k : ℕ) (ℓ : ℤ) (w : List Bool) (dir : Bool) :
     genCohnTree k ℓ (w ++ [dir]) = genCohnStep k dir (genCohnTree k ℓ w) := by
   simp [genCohnTree, wideGenCohnTree, genCohnPath, List.foldl_append]
+
+private def cohnIndex (M : Matrix (Fin 2) (Fin 2) ℤ) : ℚ := (M 0 0 : ℚ) / (M 0 1 : ℚ)
+
+private theorem cohn_index_order {k a b c : ℕ} {P Q R : Matrix (Fin 2) (Fin 2) ℤ}
+    (h : IsGenCohnTriple k P Q R a b c) :
+    cohnIndex P < cohnIndex Q ∧ cohnIndex Q < cohnIndex R := by
+  obtain ⟨hP, hQ, hR, he, hp, hq, hr, ht⟩ := h
+  obtain ⟨ha₀, hb₀, hc₀, _⟩ := isGenMarkovTriple_iff.mp ht
+  have ha : 0 < P 0 1 := hp ▸ (by exact_mod_cast ha₀ : (0 : ℤ) < a)
+  have hb : 0 < Q 0 1 := hq ▸ (by exact_mod_cast hb₀ : (0 : ℤ) < b)
+  have hc : 0 < R 0 1 := hr ▸ (by exact_mod_cast hc₀ : (0 : ℤ) < c)
+  have hk : 0 ≤ (k : ℤ) := Int.natCast_nonneg k
+  have hprod : P * R = Q + genCohnS k := (eq_sub_iff_add_eq.mp he).symm
+  have hleft : P.adjugate * (Q + genCohnS k) = R := by
+    rw [← hprod, ← mul_assoc, Matrix.adjugate_mul, hP.det_eq_one, one_smul, one_mul]
+  have hright : (Q + genCohnS k) * R.adjugate = P := by
+    rw [← hprod, mul_assoc, Matrix.mul_adjugate, hR.det_eq_one, one_smul, mul_one]
+  have hl : P 1 1 * Q 0 1 - P 0 1 * (Q 1 1 + k) = R 0 1 := by
+    simpa [Matrix.adjugate_fin_two, Matrix.mul_apply, Fin.sum_univ_two, genCohnS_apply,
+      sub_eq_add_neg] using congrArg (fun M : Matrix (Fin 2) (Fin 2) ℤ => M 0 1) hleft
+  have hh : -((Q 0 0 + k) * R 0 1) + Q 0 1 * R 0 0 = P 0 1 := by
+    simpa [Matrix.adjugate_fin_two, Matrix.mul_apply, Fin.sum_univ_two, genCohnS_apply]
+      using congrArg (fun M : Matrix (Fin 2) (Fin 2) ℤ => M 0 1) hright
+  have tp := cohn_trace hP hp
+  have tq := cohn_trace hQ hq
+  rw [← hp, Matrix.trace_fin_two] at tp
+  rw [← hq, Matrix.trace_fin_two] at tq
+  have hl' : Q 0 0 * P 0 1 - P 0 0 * Q 0 1 = R 0 1 + k * Q 0 1 := by
+    linear_combination (P 0 1) * tq - (Q 0 1) * tp + hl
+  have hr' : R 0 0 * Q 0 1 - Q 0 0 * R 0 1 = P 0 1 + k * R 0 1 := by
+    linear_combination hh
+  have pos {M : Matrix (Fin 2) (Fin 2) ℤ} (hM : 0 < M 0 1) : 0 < (M 0 1 : ℚ) := by
+    exact_mod_cast hM
+  constructor
+  · apply (div_lt_div_iff₀ (pos ha) (pos hb)).mpr
+    exact_mod_cast (sub_pos.mp (hl' ▸ add_pos_of_pos_of_nonneg hc (mul_nonneg hk hb.le)))
+  · apply (div_lt_div_iff₀ (pos hb) (pos hc)).mpr
+    exact_mod_cast (sub_pos.mp (hr' ▸ add_pos_of_pos_of_nonneg ha (mul_nonneg hk hc.le)))
+
+private theorem cohn_tree_index_order (k : ℕ) (ℓ : ℤ) (w : List Bool) :
+    cohnIndex (genCohnTree k ℓ w).1 < cohnIndex (genCohnTree k ℓ w).2.1 ∧
+      cohnIndex (genCohnTree k ℓ w).2.1 < cohnIndex (genCohnTree k ℓ w).2.2 :=
+  let ⟨_, _, _, ht, _, _⟩ := cohn_tree_vertex k ℓ w
+  cohn_index_order ht
+
+-- An extension of the path can only move the left endpoint up and the right endpoint down.
+private theorem cohn_tree_index_endpoints (k : ℕ) (ℓ : ℤ) (u v : List Bool) :
+    cohnIndex (genCohnTree k ℓ u).1 ≤ cohnIndex (genCohnTree k ℓ (u ++ v)).1 ∧
+      cohnIndex (genCohnTree k ℓ (u ++ v)).2.2 ≤ cohnIndex (genCohnTree k ℓ u).2.2 := by
+  induction v using List.reverseRecOn with
+  | nil => simp only [List.append_nil, le_refl, and_self]
+  | append_singleton v d ih =>
+    have ho := cohn_tree_index_order k ℓ (u ++ v)
+    rw [← List.append_assoc, cohn_tree_append]
+    generalize genCohnTree k ℓ (u ++ v) = T at ih ho ⊢
+    obtain ⟨P, Q, R⟩ := T
+    cases d
+    · rw [genCohnStep_false]
+      exact ⟨ih.1, ho.2.le.trans ih.2⟩
+    · rw [genCohnStep_true]
+      exact ⟨ih.1.trans ho.1.le, ih.2⟩
+
+private theorem cohn_tree_index_branch (k : ℕ) (ℓ : ℤ) (u v : List Bool) :
+    cohnIndex (genCohnTree k ℓ (u ++ false :: v)).2.1 < cohnIndex (genCohnTree k ℓ u).2.1 ∧
+      cohnIndex (genCohnTree k ℓ u).2.1 < cohnIndex (genCohnTree k ℓ (u ++ true :: v)).2.1 := by
+  have hl := (cohn_tree_index_order k ℓ ((u ++ [false]) ++ v)).2.trans_le
+    (cohn_tree_index_endpoints k ℓ (u ++ [false]) v).2
+  have hr := (cohn_tree_index_endpoints k ℓ (u ++ [true]) v).1.trans_lt
+    (cohn_tree_index_order k ℓ ((u ++ [true]) ++ v)).1
+  simp only [List.append_assoc, List.singleton_append, cohn_tree_append] at hl hr
+  generalize genCohnTree k ℓ u = T at hl hr ⊢
+  obtain ⟨P, Q, R⟩ := T
+  rw [genCohnStep_false] at hl
+  rw [genCohnStep_true] at hr
+  exact ⟨hl, hr⟩
+
+private theorem cohn_tree_index_injective_aux (k : ℕ) (ℓ : ℤ) (u v w : List Bool)
+    (h : cohnIndex (genCohnTree k ℓ (u ++ v)).2.1 =
+      cohnIndex (genCohnTree k ℓ (u ++ w)).2.1) : v = w := by
+  induction v generalizing u w with
+  | nil =>
+    cases w with
+    | nil => rfl
+    | cons d w =>
+      rw [List.append_nil] at h
+      cases d
+      · exact ((cohn_tree_index_branch k ℓ u w).1.ne h.symm).elim
+      · exact ((cohn_tree_index_branch k ℓ u w).2.ne h).elim
+  | cons d v ih =>
+    cases w with
+    | nil =>
+      rw [List.append_nil] at h
+      cases d
+      · exact ((cohn_tree_index_branch k ℓ u v).1.ne h).elim
+      · exact ((cohn_tree_index_branch k ℓ u v).2.ne h.symm).elim
+    | cons e w =>
+      by_cases he : d = e
+      · subst e
+        exact congrArg (List.cons d) (ih (u ++ [d]) w (by simpa [List.append_assoc] using h))
+      · cases d <;> cases e
+        · exact (he rfl).elim
+        · exact (((cohn_tree_index_branch k ℓ u v).1.trans
+            (cohn_tree_index_branch k ℓ u w).2).ne h).elim
+        · exact (((cohn_tree_index_branch k ℓ u w).1.trans
+            (cohn_tree_index_branch k ℓ u v).2).ne h.symm).elim
+        · exact (he rfl).elim
+
+/-- **Middle matrices of the generalized Cohn tree are distinct.** For every natural number $k$
+and every integer $\ell$, vertices of the $k$-generalized Cohn tree $\mathrm{GCT}(k, \ell)$ at
+different paths have different middle matrices.
+
+Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
+Are Prime Powers*, INTEGERS 26 (2026), Article A91, Corollary 3.16. -/
+theorem genCohnTree_snd_injective (k : ℕ) (ℓ : ℤ) :
+    Function.Injective fun w => (genCohnTree k ℓ w).2.1 := by
+  intro v w h
+  apply cohn_tree_index_injective_aux k ℓ [] v w
+  exact congrArg cohnIndex h
 
 private theorem cohn_step_order {k : ℕ}
     {T : Matrix (Fin 2) (Fin 2) ℤ × Matrix (Fin 2) (Fin 2) ℤ × Matrix (Fin 2) (Fin 2) ℤ}
