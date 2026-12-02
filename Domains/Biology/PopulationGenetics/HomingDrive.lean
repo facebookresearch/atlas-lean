@@ -70,17 +70,17 @@ among `W` and them.
 
 ## Method
 
-If only drive carriers transmit the drive, the drive gamete rate satisfies the exact identity
-`F_D' = G(x) * F_D` along solutions (`gameteRate_field`), where
+Under the hypotheses of `invasion_condition`, only drive carriers transmit the drive, and the
+drive gamete rate then satisfies the exact identity `F_D' = G(x) * F_D` along solutions
+(`gameteRate_field`), where
 `G(x) = 2 * ∑ b, p_{Db,D} * f_{Db} * F_b - p_{DD,D} * f_{DD} * F_D - ψ ^ 2` (`driveGrowth`) is
-continuous, and `G(x*) = λ` (`driveGrowth_driveFree`). Solutions starting in the nonnegative
-orthant stay there (`nonneg_of_solution`), and under the hypotheses of `invasion_condition` the
-drive gamete rate of a nonnegative state lies between `m * q` and `2 * M * q`, where `q` is the
-drive allele frequency and `m`, `M` are the least and the greatest viability. Exponential bounds
-on `F_D` while the solution stays where `G` is close to `λ` give the rates; the escape uses the
-maximal solutions of `MathlibExt.Analysis.ODE.MaximalSolutionWanted` and the boundedness of `F_D`
-near `x*`. Differentiating the identity at `x*`, where `F_D` vanishes, gives the derivative
-statement.
+continuous, with `G(x*) = λ` (`driveGrowth_driveFree`). Solutions starting in the nonnegative
+orthant stay there (`nonneg_of_solution`), and there the drive gamete rate lies between `m * q`
+and `2 * M * q`, where `q` is the drive allele frequency and `m`, `M` are the least and the
+greatest viability. Exponential bounds on `F_D` while the solution stays where `G` is close to
+`λ` give the rates; the escape uses the maximal solutions of
+`MathlibExt.Analysis.ODE.MaximalSolutionWanted` and the boundedness of `F_D` near `x*`.
+Differentiating the identity at `x*`, where `F_D` vanishes, gives the derivative statement.
 
 ## Scope
 
