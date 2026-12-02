@@ -175,7 +175,7 @@ public theorem slowANimLegalSeq_reduction_iff (n : ℕ) (A : Finset ℕ)
     refine (slowANimLegalSeq_iff_countP_le hAz _ _).mpr
       ⟨((slowANimLegalSeq_iff_countP_le hAz _ _).mp h).1, fun i => ?_⟩
     obtain ⟨q, hq, hcount⟩ := h.exists_reachable
-    have hreserve := unplayable_le_of_reachable hq i
+    have hreserve := sub_slowANimReduction_le_of_reflTransGen hq i
     have hle := slowANimReduction_le A p i
     have hspent := hcount i
     omega
