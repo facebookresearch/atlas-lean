@@ -62,7 +62,8 @@ theorem incomingImageKernelIso_hom_ι :
     (t := KernelFork.ofι (kernel.ι (K.homologyπ i)) (kernel.condition (K.homologyπ i)))
     (boundariesCyclesHomologySequence_shortExact K (c.prev i) i rfl).fIsKernel
     (kernelIsKernel (K.homologyπ i)) WalkingParallelPair.zero
-  simpa only [incomingImageKernelIso, KernelFork.ι_ofι] using h
+  dsimp only [KernelFork.ofι, Fork.ofι, parallelPair, boundariesCyclesHomologySequence] at h
+  simpa only [incomingImageKernelIso] using h
 
 /--
 Let K be a complex of shape c in an abelian category C and fix i. Write Zᵢ,Hᵢ for cycles and
