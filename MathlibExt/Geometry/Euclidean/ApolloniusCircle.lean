@@ -69,9 +69,10 @@ private lemma ratio_coeffs {k : ℝ} (hq : 1 - k ^ 2 ≠ 0) :
     field_simp [hq]
     ring
 
-/-- For a positive ratio `k ≠ 1`, the distance-ratio locus is the sphere about the point of
-`AB` with affine parameter `-k² / (1 - k²)` and radius `k * dist A B / |1 - k²|`. -/
-lemma apollonius_locus {k : ℝ} (hk : 0 < k) (hk₁ : k ≠ 1) (a b : V) :
+/-- For `k > 0` with `k ≠ 1`, the locus `{p | dist p a = k * dist p b}` is the sphere
+whose center has affine parameter `-k² / (1 - k²)` on the line from `a` to `b`, and whose radius
+is `k * dist a b / |1 - k²|`. -/
+private lemma apollonius_locus {k : ℝ} (hk : 0 < k) (hk₁ : k ≠ 1) (a b : V) :
     {p : V | dist p a = k * dist p b} =
       Metric.sphere (AffineMap.lineMap a b (-k ^ 2 / (1 - k ^ 2)))
         (k * dist a b / |1 - k ^ 2|) := by
@@ -98,17 +99,17 @@ lemma apollonius_locus {k : ℝ} (hk : 0 < k) (hk₁ : k ≠ 1) (a b : V) :
     ← sq_eq_sq₀ dist_nonneg hr₀, ← sub_eq_zero, hsq, mul_eq_zero]
   simp [hq, sub_eq_zero]
 
-/-- At ratio one the locus is the perpendicular bisector, including in an arbitrary real inner
-product space. -/
-lemma apollonius_locus_one (a b : V) :
+/-- The points equidistant from `a` and `b` form their perpendicular bisector. -/
+private lemma apollonius_locus_one (a b : V) :
     {p : V | dist p a = (1 : ℝ) * dist p b} = (AffineSubspace.perpBisector a b : Set V) := by
   ext p
   change dist p a = (1 : ℝ) * dist p b ↔ p ∈ AffineSubspace.perpBisector a b
   rw [one_mul, AffineSubspace.mem_perpBisector_iff_dist_eq]
 
-/-- A sphere through both fixed points has squared center distance equal to the sum of the
-squared radii. At every common point, the radius vectors are orthogonal. -/
-lemma apollonius_orthogonal {k : ℝ} (hk : 0 < k) (hk₁ : k ≠ 1) {a b o : V}
+/-- For `k > 0`, `k ≠ 1`, let `c` and `r` be the center and radius of the ratio-`k` sphere.
+If `dist o a = dist o b`, the sphere about `o` of radius `dist o a` satisfies
+`dist o c ^ 2 = dist o a ^ 2 + r ^ 2`. The two radii at each common point are orthogonal. -/
+private lemma apollonius_orthogonal {k : ℝ} (hk : 0 < k) (hk₁ : k ≠ 1) {a b o : V}
     (heq : dist o a = dist o b) :
     let c := AffineMap.lineMap a b (-k ^ 2 / (1 - k ^ 2))
     let r := k * dist a b / |1 - k ^ 2|
@@ -137,14 +138,20 @@ lemma apollonius_orthogonal {k : ℝ} (hk : 0 < k) (hk₁ : k ≠ 1) {a b o : V}
     ← dist_eq_norm, hp, ho, horth] at e
   linarith
 
-/-- **Circle of Apollonius.** For distinct points `a, b` of a real inner product space and
-`k > 0`, `k ≠ 1`, the points at distance ratio `k : 1` from `a, b` form the sphere
-centered at `(1 - k²)⁻¹ • (a - k² • b)` on the line through `a, b`, of radius
-`k * dist a b / |1 - k²|`. Its diameter endpoints are the internal and external division
-points at the indicated affine parameters. At ratio one the locus is the perpendicular
-bisector. In the plane, each ratio circle is orthogonal to each circle through `a, b`:
-the sum of the squared radii equals the squared distance between the centers, and the
-radius vectors are orthogonal at a common point. -/
+/-- **Circle of Apollonius.** Let `a ≠ b` be points of a real inner product space and let
+`k > 0` with `k ≠ 1`. The locus `{x | dist x a = k * dist x b}` is the sphere with center
+`c = (1 - k²)⁻¹ • (a - k² • b)` and positive radius `r = k * dist a b / |1 - k²|`.
+The center is on the line from `a` to `b`, at affine parameter `-k² / (1 - k²)`.
+
+Let `p` and `q` be the points on this line at parameters `u = k / (1 + k)` and
+`v = k / (k - 1)`, respectively. Then `0 < u < 1` and either `v < 0` or `1 < v`, so
+`p` divides the segment internally and `q` externally. Both satisfy the distance-ratio
+condition, their midpoint is `c`, and `dist p q = 2 * r`, so they are the ends of a diameter.
+At ratio one the locus `{x | dist x a = dist x b}` is the perpendicular bisector of `a` and `b`.
+
+For each center `o` with `dist o a = dist o b`, the sphere through `a` and `b` with center `o`
+has radius `dist o a`. It satisfies `dist o c ^ 2 = dist o a ^ 2 + r ^ 2`, and at each common
+point `x` the radius vectors `x - c` and `x - o` have inner product zero. -/
 lemma circle_of_apollonius {k : ℝ} (hk : 0 < k) (hk₁ : k ≠ 1) {a b : V} (hab : a ≠ b) :
     let t := -k ^ 2 / (1 - k ^ 2)
     let c := AffineMap.lineMap a b t
