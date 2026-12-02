@@ -29,12 +29,13 @@ entropy. Then `1/n ≤ M ≤ 1` and `H_min(M) ≤ H(p) ≤ H_max(M, n)`, where
 * `H_max(M, n) = h M + (n - 1) * h ((1 - M) / (n - 1))`, whose second term is `0` for `n = 1`;
 * `H_min(M) = (⌈1/M⌉ - 1) * h M + h (1 - (⌈1/M⌉ - 1) * M)`, which does not involve `n`.
 
-For every `M ∈ [1/n, 1]` both bounds are attained by vectors of length `n` of the same kind
-with first entry `M`: `H_max` at `(M, (1 - M) / (n - 1), …, (1 - M) / (n - 1))`, and `H_min` at
+For every `M ∈ [1/n, 1]` both bounds are attained by such vectors of length `n` with
+`p 0 = M`: `H_max` at `(M, (1 - M) / (n - 1), …, (1 - M) / (n - 1))`, and `H_min` at
 `(M, …, M, 1 - (⌈1/M⌉ - 1) * M, 0, …, 0)`, with `⌈1/M⌉ - 1` entries `M`, which for `M ≥ 1/2` is
-`(M, 1 - M, 0, …, 0)`. The map `M ↦ H_max(M, n)` is strictly decreasing on `[1/n, 1]`, the map
-`M ↦ H_min(M)` is strictly decreasing on `(0, 1]`, and for each natural number `K`,
-`H_min(M) = (K - 1) * h M + h (1 - (K - 1) * M)` when `(K - 1) * M < 1 ≤ K * M`.
+`(M, 1 - M, 0, …, 0)` (just `(M)` when `n = 1`). The map `M ↦ H_max(M, n)` is strictly
+decreasing on `[1/n, 1]`, the map `M ↦ H_min(M)` is strictly decreasing on `(0, 1]`, and for
+each natural number `K`, `H_min(M) = (K - 1) * h M + h (1 - (K - 1) * M)` when
+`(K - 1) * M < 1 ≤ K * M`.
 
 The lower bound is the greedy majorization bound `ConvexOn.sum_le_mul_add_of_sum_eq` for the
 convex function `x ↦ x * log x`, which needs only the entries to lie in `[0, M]`. Its strict
@@ -109,7 +110,7 @@ private theorem ceil_form_eq_floor_form {M : ℝ} (hM : 0 < M) :
       rw [Int.ceil_eq_iff]; push_cast; constructor <;> linarith
     simp only [hceil, Int.cast_add, Int.cast_natCast, Int.cast_one, add_sub_cancel_right]
 
-/-- **Greedy lower bound.** If `0 < M`, every `x i` with `i ∈ s` lies in `[0, M]` and
+/-- The greedy lower bound: if `0 < M`, every `x i` with `i ∈ s` lies in `[0, M]` and
 `∑ i ∈ s, x i = 1`, then `(⌈1/M⌉ - 1) * h M + h (1 - (⌈1/M⌉ - 1) * M) ≤ ∑ i ∈ s, h (x i)`. -/
 private theorem le_sum_negMulLog {ι : Type*} {s : Finset ι} {x : ι → ℝ} {M : ℝ} (hM : 0 < M)
     (hx : ∀ i ∈ s, x i ∈ Set.Icc 0 M) (hsum : ∑ i ∈ s, x i = 1) :
@@ -130,7 +131,7 @@ private theorem le_sum_negMulLog {ι : Type*} {s : Finset ι} {x : ι → ℝ} {
   simp only [negMulLog, neg_mul, Finset.sum_neg_distrib]
   linarith
 
-/-- **Strict greedy lower bound.** If moreover `M ≤ 1` and every `x i` with `i ∈ s` is below
+/-- The strict greedy lower bound: if moreover `M ≤ 1` and every `x i` with `i ∈ s` is below
 `M`, the bound of `le_sum_negMulLog` is strict. -/
 private theorem lt_sum_negMulLog {ι : Type*} {s : Finset ι} {x : ι → ℝ} {M : ℝ} (hM : 0 < M)
     (hM1 : M ≤ 1) (hx : ∀ i ∈ s, x i ∈ Set.Ico 0 M) (hsum : ∑ i ∈ s, x i = 1) :
@@ -285,7 +286,7 @@ private theorem even_facts {m : ℕ} {M : ℝ} (hIM : 1 / ((m + 1 : ℕ) : ℝ) 
       ring
   · rw [Fin.sum_univ_succ, hu0, htail negMulLog]
 
-/-- **Jensen's bound.** A nonnegative vector of length `m + 1` summing to `1` has entropy at
+/-- Jensen's bound: a nonnegative vector of length `m + 1` summing to `1` has entropy at
 most `h (p 0) + m * h ((1 - p 0) / m)`. -/
 private theorem sum_negMulLog_le {m : ℕ} {p : Fin (m + 1) → ℝ} (hp : ∀ i, 0 ≤ p i)
     (hsum : ∑ i, p i = 1) :
@@ -334,13 +335,13 @@ $n - 1$ is $0$ (Lean also reads $(1 - M)/0$ as $0$).
 1. Every ranked frequency vector $p$ of length $n$ satisfies $1/n \le p_0 \le 1$ and
    $H_{\min}(p_0) \le H(p) \le H_{\max}(p_0, n)$.
 2. For $1/n \le M \le 1$, the vector $p^{*}$ of length $n$ with $p^{*}_0 = M$ and
-   $p^{*}_i = (1 - M)/(n - 1)$ for $1 \le i < n$ is a ranked frequency vector with
-   $p^{*}_0 = M$, and $H(p^{*}) = H_{\max}(M, n)$.
+   $p^{*}_i = (1 - M)/(n - 1)$ for $1 \le i < n$ is a ranked frequency vector with largest
+   frequency $M$, and $H(p^{*}) = H_{\max}(M, n)$.
 3. For $1/n \le M \le 1$, the vector $p^{**}$ of length $n$ with $p^{**}_i = M$ for
    $i + 1 < \lceil 1/M \rceil$, $p^{**}_i = 1 - (\lceil 1/M \rceil - 1) M$ for
    $i + 1 = \lceil 1/M \rceil$ and $p^{**}_i = 0$ for $i + 1 > \lceil 1/M \rceil$, whose first
-   $\lceil 1/M \rceil - 1$ entries are $M$, is a ranked frequency vector with
-   $p^{**}_0 = M$, and $H(p^{**}) = H_{\min}(M)$. If moreover $M \ge 1/2$, then
+   $\lceil 1/M \rceil - 1$ entries are $M$, is a ranked frequency vector with largest
+   frequency $M$, and $H(p^{**}) = H_{\min}(M)$. If moreover $M \ge 1/2$, then
    $p^{**}_0 = M$, $p^{**}_1 = 1 - M$ (when $n \ge 2$) and $p^{**}_i = 0$ for $i \ge 2$.
 4. The map $M \mapsto H_{\max}(M, n)$ is strictly decreasing on $[1/n, 1]$, and the map
    $M \mapsto H_{\min}(M)$ is strictly decreasing on $(0, 1]$.
@@ -356,11 +357,11 @@ $H_{\min}$ does not involve $n$.
 M. L. Morrison and N. A. Rosenberg, *Mathematical bounds on Shannon entropy given the abundance
 of the ith most abundant taxon*, J. Math. Biol. 87 (2023), article 76, define $H$ in
 Equation (1), state 2 and the upper bound in 1 as Proposition 1, and 3 and the lower bound in 1
-as Proposition 2, which restates Corollary 3.16 of A. J. Aw and N. A. Rosenberg, J. Math. Biol.
-77 (2018), 711–737. They give the vector $(M, 1 - M, 0, \dots, 0)$ for $M \ge 1/2$ after
-Proposition 2, and, in their discussion of Figure 1, say that both bounds decrease in the
-largest frequency, that the lower bound is piecewise and that it does not depend on $n$ beyond
-its domain. -/
+as Proposition 2; A. J. Aw and N. A. Rosenberg, J. Math. Biol. 77 (2018), 711–737, prove both
+bounds in 1 for $n \ge 2$ in Corollary 3.16, which these propositions restate. Morrison and
+Rosenberg give the vector $(M, 1 - M, 0, \dots, 0)$ for $M \ge 1/2$ after Proposition 2, and,
+in their discussion of Figure 1, say that both bounds decrease in the largest frequency, that
+the lower bound is piecewise and that it does not depend on $n$ beyond its domain. -/
 theorem entropy_bounds_of_largest_entry (n : ℕ) [NeZero n] :
     (∀ p : Fin n → ℝ, (∀ i, 0 ≤ p i) → Antitone p → ∑ i, p i = 1 →
       1 / n ≤ p 0 ∧ p 0 ≤ 1 ∧
