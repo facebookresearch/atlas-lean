@@ -50,6 +50,33 @@ example : ¬IsValidAt (fun _ => e) (0, 0) := by
   intro h
   exact (by decide : true ≠ false) ((isValidAt_iff (fun _ => e) (0, 0)).mp h).2.2.1
 
+section
+
+local instance (T : Finset (WangTile Bool)) : TopologicalSpace T := ⊥
+local instance (T : Finset (WangTile Bool)) : DiscreteTopology T := ⟨rfl⟩
+
+example : constant ∈ (subshift mono).carrier := (mem_subshift_iff constant).mpr constant_valid
+
+example : (fun _ => e) ∉ (subshift pair).carrier := by
+  intro h
+  have hm := (isValid_iff _).mp ((mem_subshift_iff _).mp h)
+  exact (by decide : true ≠ false) (hm.2 (0, 0))
+
+private def badNorth : WangTile Bool := ⟨true, false, false, false⟩
+private def northOnly : Finset (WangTile Bool) := {badNorth}
+private def northMismatch : ℤ × ℤ → northOnly := fun _ => ⟨badNorth, by simp [northOnly]⟩
+
+example : northMismatch ∉ (subshift northOnly).carrier := by
+  intro h
+  have hm := (isValid_iff _).mp ((mem_subshift_iff northMismatch).mp h)
+  exact (by decide : true ≠ false) (hm.1 (0, 0))
+
+example : (subshift (∅ : Finset (WangTile Bool))).carrier = ∅ := by
+  ext t
+  exact (Finset.notMem_empty _ (t 0).2).elim
+
+end
+
 -- A single horizontal stripe gives one independent period, not two.
 private def stripe (p : ℤ × ℤ) : pair := if p.2 = 0 then b else e
 
