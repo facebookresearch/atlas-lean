@@ -22,39 +22,40 @@ import MathlibExt.Probability.Distributions.PoissonKernel
 
 A well-mixed room of volume `V` is ventilated with outdoor air, which carries no infectious
 quanta, at the rate `Q`. It holds `I` infectors, each emitting quanta at the rate `q`, so the
-quanta concentration `C` obeys the mass balance `V C' = I q - Q C`. Susceptibles breathe at the
-pulmonary ventilation rate `p` for an exposure time `t`; the number of quanta a susceptible
-inhales is Poisson with mean equal to the inhaled dose `∫ p C`, and a susceptible is infected
-when it inhales at least one quantum. All rates are in one consistent unit of time.
+quanta concentration `C` obeys the mass balance `V * C' = I * q - Q * C`. Susceptibles breathe at
+the pulmonary ventilation rate `p` for an exposure time `t`; the number of quanta a susceptible
+inhales is Poisson with mean equal to the inhaled dose `∫ τ in 0..t, p * C τ`, and a susceptible
+is infected when it inhales at least one quantum. All rates are in one consistent unit of time.
 
 ## Main result
 
 * `wells_riley_equation`: for `V, Q, q, p, t > 0` and a natural number `I`,
-  - a constant concentration solves the mass balance exactly when it is `I q / Q`, the steady
+  - a constant concentration solves the mass balance exactly when it is `I * q / Q`, the steady
     state, and every solution on `τ ≥ 0` is
-    `C τ = I q / Q + (C 0 - I q / Q) * exp (-(τ / (V / Q)))`, so it tends to `I q / Q` on the
-    time scale `V / Q`;
+    `C τ = I * q / Q + (C 0 - I * q / Q) * exp (-(τ / (V / Q)))`, so it tends to `I * q / Q` on
+    the time scale `V / Q`;
   - for a solution that starts at the steady state the dose `∫ τ in 0..t, p * C τ` is
-    `I q p t / Q`; under any law on `ℕ^S` of the numbers of quanta that `S` susceptibles inhale
-    whose marginals are Poisson with that mean, each number has mean `I q p t / Q` and is at
-    least one with probability `P = 1 - exp (-(I q p t / Q))`, and the expected number of
-    susceptibles who inhale at least one quantum is `S P`, by linearity of expectation, with no
-    independence assumed;
+    `I * q * p * t / Q`; under any law on `ℕ^S` of the numbers of quanta that `S` susceptibles
+    inhale whose marginals are Poisson with that mean, each number has mean `I * q * p * t / Q`
+    and is at least one with probability `P = 1 - exp (-(I * q * p * t / Q))`, and the expected
+    number of susceptibles who inhale at least one quantum is `S * P`, by linearity of
+    expectation, with no independence assumed;
   - a Poisson number with mean one is at least one with probability `1 - exp (-1)`, so in this
     model a dose of one quantum infects with probability `1 - exp (-1)`;
   - for a target `P*` with `0 < P* < 1`, `P ≤ P*` if and only if
-    `Q ≥ I q p t / (-log (1 - P*))`.
+    `Q ≥ I * q * p * t / (-log (1 - P*))`.
 
 ## Modelling notes
 
-The volume `V` enters only the transient: the steady state `I q / Q` and everything computed from
-it do not depend on it. The balance is that of `Engineering.VentilationBalance` with zero outdoor
-concentration and source `I q`; the proofs use the compartment `amount` of
+The volume `V` enters only the transient: the steady state `I * q / Q` and everything computed
+from it do not depend on it. The balance is that of `Engineering.VentilationBalance` with zero
+outdoor concentration and source `I * q`; the proofs use the compartment `amount` of
 `MathlibExt.Analysis.ODE.ConstantInputRelaxation`, whose uniqueness theorem identifies every
 solution with it. Removal by deposition, inactivation or filtration at a first-order rate `k`
-turns the balance into `V C' = I q - (Q + k V) C`, so it enters as the equivalent ventilation
-`k V` added to `Q`. The steady-state formulas describe an exposure in a room at its steady state;
-a room that starts at another concentration approaches it on the time scale `V / Q`.
+turns the balance into `V * C' = I * q - (Q + k * V) * C`, so it enters as the equivalent
+ventilation `k * V` added to `Q`. The steady-state formulas describe an exposure in a room at its
+steady state; a room that starts at another concentration approaches it on the time scale
+`V / Q`.
 
 ## References
 
@@ -76,8 +77,8 @@ open MathlibExt.Biology.Biophysics.CompartmentKinetics
 
 namespace Domains.Biology.Epidemiology.WellsRiley
 
--- The mass balance `V C' = E - Q C`, divided by `V`, is the compartment equation with removal rate
--- `Q / V` and input rate `E / V`.
+-- The mass balance `V * C' = E - Q * C`, divided by `V`, is the compartment equation with removal
+-- rate `Q / V` and input rate `E / V`.
 private theorem isSolution {V Q E : ℝ} {C : ℝ → ℝ}
     (hC : ∀ τ, 0 ≤ τ → HasDerivAt C ((E - Q * C τ) / V) τ) :
     IsSolution (Q / V) (E / V) C := by
@@ -110,7 +111,7 @@ private theorem tendsto_concentration {V Q E : ℝ} (hV : 0 < V) (hQ : 0 < Q) {C
   filter_upwards [eventually_ge_atTop 0] with τ hτ
   exact ((isSolution hC).eq_amount hτ).symm
 
--- A Poisson count with mean `r` is at least one with probability `1 - e^{-r}`.
+-- A Poisson count with mean `r` is at least one with probability `1 - exp (-r)`.
 private theorem measureReal_one_le {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {N : Ω → ℕ}
     {r : NNReal} (hN : HasLaw N (poissonMeasure r) μ) :
     μ.real {ω | 1 ≤ N ω} = 1 - Real.exp (-(r : ℝ)) := by
@@ -119,7 +120,7 @@ private theorem measureReal_one_le {Ω : Type*} [MeasurableSpace Ω] {μ : Measu
   rw [zero_add, poissonCDF_zero_right] at h
   exact h
 
--- `1 - e^{-x / Q} ≤ P` exactly when `Q ≥ x / (-log (1 - P))`, for `Q > 0` and `0 < P < 1`.
+-- `1 - exp (-(x / Q)) ≤ P` exactly when `Q ≥ x / (-log (1 - P))`, for `Q > 0` and `0 < P < 1`.
 private theorem ventilation_iff {x Q P : ℝ} (hQ : 0 < Q) (hP0 : 0 < P) (hP1 : P < 1) :
     1 - Real.exp (-(x / Q)) ≤ P ↔ x / -Real.log (1 - P) ≤ Q := by
   have hL : 0 < -Real.log (1 - P) := neg_pos.2 (Real.log_neg (by linarith) (by linarith))
@@ -180,7 +181,7 @@ theorem wells_riley_equation {V Q q p t : ℝ} (I : ℕ) (hV : 0 < V) (hQ : 0 < 
   refine ⟨fun c => ⟨fun hc => ?_, fun hc τ _ => ?_⟩, fun C hC => ?_,
     by simpa using measureReal_one_le (HasLaw.id (μ := poissonMeasure 1)),
     fun Pstar h0 h1 => ventilation_iff hQ h0 h1⟩
-  · -- A constant has derivative zero, so `I q - Q c = 0`.
+  · -- A constant has derivative zero, so `I * q - Q * c = 0`.
     have h := (hc 0 le_rfl).unique (hasDerivAt_const 0 c)
     rw [div_eq_zero_iff, sub_eq_zero] at h
     rw [eq_div_iff hQ.ne']
@@ -198,7 +199,7 @@ theorem wells_riley_equation {V Q q p t : ℝ} (I : ℕ) (hV : 0 < V) (hQ : 0 < 
     rw [concentration_eq hV hQ hC hτ, h0, sub_self, zero_mul, add_zero]
   refine ⟨fun τ hτ => concentration_eq hV hQ hC hτ, tendsto_concentration hV hQ hC,
     fun h0 => ?_⟩
-  -- At the steady state the dose is `I q p t / Q`.
+  -- At the steady state the dose is `I * q * p * t / Q`.
   have hdose : ∫ τ in (0 : ℝ)..t, p * C τ = I * q * p * t / Q := by
     have hcongr : ∀ τ ∈ Set.uIcc 0 t, p * C τ = p * (I * q / Q) := by
       intro τ hτ
