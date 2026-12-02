@@ -19,6 +19,7 @@ public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Topology.Order.DenselyOrdered
+import Mathlib.Analysis.Calculus.Deriv.Inv
 
 /-!
 # Elementary bounds on `Real.log (1 - x)` and `Real.exp (-x)`
@@ -30,6 +31,13 @@ For small nonnegative `x`, the logarithm `log (1 - x)` is squeezed between
 specialization of `Real.log_le_sub_one_of_pos`; the exponential bound is
 proved by monotonicity of `t ↦ 1 - t + t ^ 2 - exp (-t)` on `[0, ∞)`,
 using `Real.add_one_le_exp`.
+
+For $x>1$, we also show $\log x < (x-x^{-1})/2$ by differentiating the difference.
+
+## References
+
+* The strict logarithmic bound adapts `log_le_half_sub_inv`, originally proved in
+  `MathlibExt.NumberTheory.PrimeCounting.SquarefreeTotient`.
 -/
 
 @[expose] public section
@@ -181,5 +189,26 @@ theorem exp_neg_le_one_sub_add_sq (x : ℝ) (hx : 0 ≤ x) :
   simp only [neg_zero, Real.exp_zero] at hle
   norm_num at hle
   linarith
+
+/-- **Strict upper bound for the logarithm above one.** For every real $x>1$,
+$\log x < (x-x^{-1})/2$. -/
+theorem log_lt_half_sub_inv {x : ℝ} (hx : 1 < x) : log x < (x - x⁻¹) / 2 := by
+  let f : ℝ → ℝ := log - fun y ↦ (y - y⁻¹) / 2
+  have hd (y : ℝ) (hy : 0 < y) :
+      HasDerivAt f (y⁻¹ - (1 - -(y ^ 2)⁻¹) / 2) y :=
+    (hasDerivAt_log hy.ne').sub (((hasDerivAt_id y).sub (hasDerivAt_inv hy.ne')).div_const 2)
+  have hf : StrictAntiOn f (Ici 1) := by
+    apply strictAntiOn_of_deriv_neg (convex_Ici 1)
+    · exact fun y hy ↦ (hd y (zero_lt_one.trans_le hy)).continuousAt.continuousWithinAt
+    · intro y hy
+      rw [interior_Ici, mem_Ioi] at hy
+      have hy0 := zero_lt_one.trans hy
+      rw [(hd y hy0).deriv]
+      have hderiv : y⁻¹ - (1 - -(y ^ 2)⁻¹) / 2 = -((y - 1) ^ 2 / (2 * y ^ 2)) := by
+        field_simp [hy0.ne']; ring
+      rw [hderiv]
+      exact neg_lt_zero.mpr (div_pos (sq_pos_of_pos (sub_pos.mpr hy)) (by positivity))
+  have hfx := hf (show (1 : ℝ) ∈ Ici 1 from le_rfl) hx.le hx
+  simpa only [f, Pi.sub_apply, log_one, inv_one, sub_self, zero_div, sub_neg] using hfx
 
 end Real
