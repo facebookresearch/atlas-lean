@@ -11,7 +11,9 @@ The conjecture fails for $\varepsilon = 0$, since a fully satisfiable unique gam
 of the constraints in expectation, so $n \ge \frac1\delta$ is necessary, and it is known that $n \ge 2^{\Omega(1/\varepsilon)}$ is necessary. The graph may be assumed regular
 and undirected.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Probabilistically checkable proofs](../../complexity-classes/time-and-space-complexity-classes/pcp.md)
 
