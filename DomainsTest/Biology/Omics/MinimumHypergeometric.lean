@@ -18,9 +18,10 @@ import Mathlib.Tactic.NormNum
 * the tails `HGT(b; 3, 1, n)` for the cutoffs `n = 1, 2`, and the scores of the three label
   vectors of length `3` with one `1`: `1/3`, `2/3` and `1`;
 * the uniform law on `Λ` is a probability measure when `B ≤ N`;
-* the worked example `N = 3`, `B = 1`, `p = 1/3`: the rejecting points `(1, 1)` and `(2, 2)`, the
-  recursion `Π_R(3, 1) = 2`, and the p-value `1 - 2/3 = 1/3`, which is the share of the one vector,
-  `(1, 0, 0)`, of score at most `1/3`;
+* the worked example `N = 3`, `B = 1`, `p = 1/3`: `(1, 1)` and `(2, 2)` are rejecting points,
+  while `(1, 0)`, `(2, 0)`, `(2, 1)` and `(3, 1)` are not; the recursion gives `Π_R(3, 1) = 2`;
+  and the p-value is `1 - 2/3 = 1/3`, the share of the one vector, `(1, 0, 0)`, of score at most
+  `1/3`;
 * the edge case `N = 1`: there is no cutoff, the score is `⊤`, and both sides of the identity are
   `0`;
 * the edge case `B = 0`: the score of the zero vector of length `3` is `1`, and the p-value at
@@ -110,6 +111,9 @@ example : (2, 2) ∈ rejectingSet 3 1 (1 / 3) := by
 
 example : (1, 0) ∉ rejectingSet 3 1 (1 / 3) := by
   norm_num [rejectingSet, hgt_one_zero]
+
+example : (2, 0) ∉ rejectingSet 3 1 (1 / 3) := by
+  norm_num [rejectingSet, hgt_two_zero]
 
 example : (2, 1) ∉ rejectingSet 3 1 (1 / 3) := by
   norm_num [rejectingSet, hgt_two_one]
