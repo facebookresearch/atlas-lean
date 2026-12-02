@@ -80,8 +80,8 @@ example : (intervalCensored 1 3).factor (expDensity 1) (expCDF 1) 2 = 1 - exp (-
     sub_div, div_self (exp_pos _).ne', ← exp_sub]
   norm_num
 
--- Without the maximum, the same range would get `(F 3 - F 1) / (1 - F 2) = e - e⁻¹ > 1`, which is
--- no probability.
+-- Without the maximum, the same range would get `(F 3 - F 1) / (1 - F 2) > 1`, which is no
+-- probability.
 example : 1 < (expCDF 1 3 - expCDF 1 1) / (1 - expCDF 1 2) := by
   rw [expCDF_of_nonneg one_pos (by norm_num), expCDF_of_nonneg one_pos (by norm_num),
     one_sub_expCDF one_pos (by norm_num), one_lt_div (exp_pos _)]

@@ -464,8 +464,9 @@ theorem pi_cond_eq_lintegral_delayLikelihood (hf : Measurable (f θ)) (hf₀ : �
 /-- **The censored and truncated likelihood of delays is the exact likelihood.** Let `V j`,
 `j : A ⊕ B`, be independent delays on a probability space `(Ω, P)`, each with law `μ`, where `μ`
 has the measurable density `f θ ≥ 0` with respect to Lebesgue measure and `F θ` is its
-distribution function, `F θ x = μ (Iic x)`. The factor of each observation is the probability, or
-for an exact value the density, of the observed event conditional on the selection event:
+distribution function `cdf μ`, so that `F θ x = P(V j ≤ x)`. The factor of each observation is the
+probability, or for an exact value the density, of the observed event conditional on the selection
+event:
 
 1. for every truncation point `v*` and lower bound `vL`, `P(V j > vL | V j > v*)` is the factor
    `(1 - F θ (max vL v*)) / (1 - F θ v*)` of `rightCensored vL`;
@@ -579,14 +580,15 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbability
   {V : Ω → ℝ} {μ : Measure ℝ} {F : ℝ → ℝ}
 
 /-- **Dividing the untruncated factor by the selection probability is right only inside the
-selection event.** Let `V` be a delay on a probability space `(Ω, P)` with law `μ` and distribution
-function `F`, `F x = μ (Iic x)`, strictly increasing on `[0, ∞)`, and let an observation be included
-only because `V > v*`. For a lower bound `vL ≥ 0`, the untruncated factor `1 - F vL` divided by
-`1 - F v*` is the conditional probability `P(V > vL | V > v*)` if and only if `v* ≤ vL`, that is, if
-and only if the observed event `V > vL` lies inside the selection event `V > v*`. For a range with
-`0 ≤ vL ≤ vU` and `v* < vU`, likewise, `(F vU - F vL) / (1 - F v*)` is
-`P(vL < V ≤ vU | V > v*)` if and only if `v* ≤ vL`. For example, if inclusion requires `V > 2`, the
-observation `V > 1` has conditional probability `1`, whereas `(1 - F 1) / (1 - F 2) > 1`.
+selection event.** Let `V` be a delay on a probability space `(Ω, P)` with law `μ` and
+distribution function `F = cdf μ`, so that `F x = P(V ≤ x)`, strictly increasing on `[0, ∞)`, and
+let an observation be included only because `V > v*`. For a lower bound `vL ≥ 0`, the untruncated
+factor `1 - F vL` divided by `1 - F v*` is the conditional probability `P(V > vL | V > v*)` if and
+only if `v* ≤ vL`, that is, if and only if the observed event `V > vL` lies inside the selection
+event `V > v*`. For a range with `0 ≤ vL ≤ vU` and `v* < vU`, likewise,
+`(F vU - F vL) / (1 - F v*)` is `P(vL < V ≤ vU | V > v*)` if and only if `v* ≤ vL`. For example,
+if inclusion requires `V > 2`, the observation `V > 1` has conditional probability `1`, whereas
+`(1 - F 1) / (1 - F 2) > 1`.
 
 The setting is that of J. T. Wu, K. Leung, M. Bushman, et al., *Estimating clinical severity of
 COVID-19 from the transmission dynamics in Wuhan, China*, Nature Medicine 26 (2020), 506–510,
