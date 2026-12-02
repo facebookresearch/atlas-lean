@@ -37,43 +37,6 @@ local notation "𝒙" => (PowerSeries.X : PowerSeries (Polynomial ℤ))
 /-- The variable `t` of the bivariate generating functions, a constant in `ℤ[t]`. -/
 local notation "𝒕" => PowerSeries.C (Polynomial.X : Polynomial ℤ)
 
-/-- **Decomposition of $k$-box paths.** Let $k \ge 1$. A word $w$ in the steps $U$, $D$, $L$ is a
-$k$-box path of some size $n \ge 1$ if and only if $w = \mu_1 U \mu_2 U \cdots \mu_{k+1} U D^k L$
-for some augmented $(k+1)$-Dyck paths $\mu_1, \ldots, \mu_{k+1}$, each of some size.
-
-Source: Zhang and Zhuang, *A Subfamily of Skew Dyck Paths Related to `k`-ary
-Trees*, Journal of Integer Sequences 27 (2024), Article 24.2.4, Lemma 4
-(`jis-2024-24.2.4-lem-4`). -/
-public theorem_wanted kBoxPaths_decomposition {k : ℕ} (hk : 1 ≤ k) (w : List SkewDyckStep) :
-    (∃ n, 1 ≤ n ∧ w ∈ kBoxPaths k n) ↔
-      ∃ μ : Fin (k + 1) → List SkewDyckStep, (∀ i, ∃ m, μ i ∈ augmentedKDyckPaths (k + 1) m) ∧
-        w = (List.ofFn fun i => μ i ++ [U]).flatten ++ List.replicate k D ++ [L]
-
-
-/-- **Long-ascent functional equations for $k$-box paths.** Let $\acute F_k(t, x)$ be the
-long-ascent generating function of $k$-box paths and $\acute G_k(t, x)$ that of augmented
-$k$-Dyck paths, including the empty path, both in $\mathbb{Z}[t][[x]]$. Then for every $k \ge 1$
-$$
-\acute F_k = x \, \acute G_{k+1}^{k} \, (\acute G_{k+1} - 1 + t),
-$$
-and for every $k \ge 2$
-$$
-\acute G_k = 1 + x \, \acute G_k^{k} \, (\acute G_k - 1 + t).
-$$
-
-The source's displayed sum for $\acute G_k$ omits the empty path; here $\acute G_k$ includes it
-(constant term $1$), as both equations require.
-
-Source: Zhang and Zhuang, *A Subfamily of Skew Dyck Paths Related to `k`-ary
-Trees*, Journal of Integer Sequences 27 (2024), Article 24.2.4, Lemma 12
-(`jis-2024-24.2.4-lem-12`). -/
-public theorem_wanted kBoxLongAscentGF_functional_equations :
-    (∀ k : ℕ, 1 ≤ k → kBoxLongAscentGF k =
-      𝒙 * augmentedKDyckLongAscentGF (k + 1) ^ k *
-        (augmentedKDyckLongAscentGF (k + 1) - 1 + 𝒕)) ∧
-    ∀ k : ℕ, 2 ≤ k → augmentedKDyckLongAscentGF k =
-      1 + 𝒙 * augmentedKDyckLongAscentGF k ^ k * (augmentedKDyckLongAscentGF k - 1 + 𝒕)
-
 /-- **Number of $k$-box paths with $j$ long ascents.** Let $k \ge 1$, $n \ge 1$ and $j \ge 1$,
 and let $a_{k,n,j}$ be the number of $k$-box paths of size $n$ with exactly $j$ long ascents.
 Then

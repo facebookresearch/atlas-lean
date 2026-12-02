@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import CSLibExt.MachineLearning.OptimisticOptimization.NearOptimalCells
+public import CSLibExt.MachineLearning.OptimisticOptimization.NearOptimalCells
 import CSLibExtTest.MachineLearning.OptimisticOptimization.AssumptionsTests
 import Mathlib.Data.Fintype.Card
 import Mathlib.Tactic.Linarith
@@ -56,6 +56,9 @@ example {d C : ℝ} (hcond : NearOptimalityCondition absDist (fun _ ↦ 0) 1 (ha
 
 /-! ## A one-point type -/
 
+-- The one-point fixtures are public, for the tests of the loss bounds.
+public section
+
 /-- The partition of `Unit` with `K = 1`: every cell is the whole type. -/
 def unitPartition : HierarchicalPartition Unit 1 where
   cell _ _ := univ
@@ -84,6 +87,8 @@ theorem unit_nearOptimalityCondition (f : Unit → ℝ) :
 type. -/
 theorem unit_wellShaped (δ : ℕ → ℝ) (ν : ℝ) : unitPartition.WellShaped unitMetric δ ν :=
   fun _ _ ↦ subset_univ _
+
+end
 
 /-- So the bound applies with `δ = 1`, `d = 0` and `C = 1`: each depth has at most
 `1 * 1 ^ (-0) = 1` near-optimal cell. -/
