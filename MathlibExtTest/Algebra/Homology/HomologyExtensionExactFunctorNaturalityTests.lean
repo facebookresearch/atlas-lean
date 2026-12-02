@@ -70,7 +70,8 @@ private abbrev S : ShortComplex (CochainComplex C ℤ) :=
     apply HomologicalComplex.hom_ext
     intro n
     rw [HomologicalComplex.comp_f, HomologicalComplex.neg_f_apply, comp_neg,
-      mappingCone.inr_f_triangle_mor₃_f, neg_zero])
+      mappingCone.inr_f_triangle_mor₃_f, neg_zero]
+    exact (HomologicalComplex.zero_f_apply (C := K) (D := P) n).symm)
 
 private def splitDegree (n : ℤ) : (S.map (HomologicalComplex.eval C c n)).Splitting where
   r := (mappingCone.snd f).v n n (add_zero n)
@@ -84,19 +85,38 @@ private def splitDegree (n : ℤ) : (S.map (HomologicalComplex.eval C c n)).Spli
     simp only [Category.assoc, comp_neg, mappingCone.inl_v_triangle_mor₃_f, neg_neg]
     exact (shiftX n).hom_inv_id
   id := by
-    change ((mappingCone.snd f).v n n (add_zero n) ≫ (mappingCone.inr f).f n :
-        M.X n ⟶ M.X n) +
-      ((-(mappingCone.triangle f).mor₃.f n : M.X n ⟶ P.X n) ≫
-        ((shiftX n).hom ≫ (mappingCone.inl f).v (n + 1) n (by omega))) = 𝟙 (M.X n)
+    let rr : M.X n ⟶ K.X n := (mappingCone.snd f).v n n (add_zero n)
+    let ss : P.X n ⟶ M.X n :=
+      (shiftX n).hom ≫ (mappingCone.inl f).v (n + 1) n (by omega)
+    let gg : M.X n ⟶ P.X n := -(mappingCone.triangle f).mor₃.f n
+    have hleft : (mappingCone.inl f).v (n + 1) n (by omega) ≫ rr = 0 :=
+      mappingCone.inl_v_snd_v f (n + 1) n (by omega)
+    have hright : (mappingCone.inr f).f n ≫ rr = 𝟙 _ :=
+      mappingCone.inr_f_snd_v f n
+    have hpositive : (mappingCone.inl f).v (n + 1) n (by omega) ≫ gg =
+        (shiftX n).inv := by
+      change (mappingCone.inl f).v (n + 1) n (by omega) ≫
+        (-(mappingCone.triangle f).mor₃.f n) = (shiftX n).inv
+      rw [comp_neg, mappingCone.inl_v_triangle_mor₃_f, neg_neg]
+      all_goals rfl
+    have hzero : (mappingCone.inr f).f n ≫ gg = 0 := by
+      change (mappingCone.inr f).f n ≫ (-(mappingCone.triangle f).mor₃.f n) = 0
+      rw [comp_neg, mappingCone.inr_f_triangle_mor₃_f, neg_zero]
+    change rr ≫ (mappingCone.inr f).f n + gg ≫ ss = 𝟙 (M.X n)
     apply (mappingCone.ext_from_iff f (n + 1) n rfl _ _).2
     constructor
-    · dsimp only [shiftX]
-      simp only [comp_add, Category.assoc, mappingCone.inl_v_snd_v, zero_comp,
-        zero_add, comp_neg, neg_comp, mappingCone.inl_v_triangle_mor₃_f, neg_neg,
-        Iso.inv_hom_id_assoc, Category.comp_id]
-    · simp only [comp_add, Category.assoc, mappingCone.inr_f_snd_v, Category.id_comp,
-        comp_neg, neg_comp, mappingCone.inr_f_triangle_mor₃_f, neg_zero, zero_comp,
-        add_zero, Category.comp_id]
+    · rw [comp_add, ← Category.assoc, hleft, zero_comp, zero_add,
+        ← Category.assoc, hpositive, Category.comp_id]
+      change (shiftX n).inv ≫
+        ((shiftX n).hom ≫ (mappingCone.inl f).v (n + 1) n (by omega)) =
+          (mappingCone.inl f).v (n + 1) n (by omega)
+      exact (Category.assoc (shiftX n).inv (shiftX n).hom
+        ((mappingCone.inl f).v (n + 1) n (by omega))).symm.trans
+        ((congrArg (fun t => t ≫ (mappingCone.inl f).v (n + 1) n (by omega))
+          (shiftX n).inv_hom_id).trans
+            (Category.id_comp ((mappingCone.inl f).v (n + 1) n (by omega))))
+    · rw [comp_add, ← Category.assoc, hright, Category.id_comp,
+        ← Category.assoc, hzero, zero_comp, add_zero, Category.comp_id]
 
 private theorem hS : S.ShortExact :=
   HomologicalComplex.shortExact_of_degreewise_shortExact S (fun n => (splitDegree n).shortExact)
@@ -299,7 +319,7 @@ private theorem middle_value : middleDetect.hom middleClass = (3 : ZMod 9) := by
   have hmap := cycleClass_map S.g (-1) 0 nextMinusOne middleMap middle_closed (1 : K.X 0)
   have hv := zeroIncomingDecode_value P (-1) 0 nextMinusOne (P_d (c.prev (-1)) (-1))
     (middleMap ≫ S.g.f (-1))
-    (by rw [Category.assoc, S.g.comm, ← Category.assoc, middle_closed, zero_comp])
+    (by rw [P_d, comp_zero])
     (1 : K.X 0)
   change (shiftX (-1)).hom.hom
     ((zeroIncomingDecode P (-1) (P_d (c.prev (-1)) (-1))).hom
