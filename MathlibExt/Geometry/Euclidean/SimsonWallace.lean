@@ -20,7 +20,7 @@ pedal triangle. No distinctness of the three feet is needed for the equivalence.
 
 ## References
 
-* R. A. Johnson, *Modern Geometry* (1929), §§192–193.
+* R. A. Johnson, *Modern Geometry* (1929), §192, p. 137.
 * K. S. Kedlaya, *Geometry Unbound* (2006), Theorem 6.4.1.
 -/
 
@@ -55,10 +55,13 @@ private theorem projection_line_eq (a b p : P) :
     · dsimp only [t]
       rw [div_mul_cancel₀ _ (pow_ne_zero 2 (norm_ne_zero_iff.mpr hu)), sub_self]
 
-/-- The foot of the perpendicular from `p` to the affine span of vertices `i` and `j`
-of the triangle `s`. For equal indices this is the one vertex. -/
-@[expose] def pedalProjection (s : Triangle ℝ P) (p : P) (i j : Fin 3) : P :=
-  orthogonalProjection (line[ℝ, s.points i, s.points j]) p
+private theorem orthogonalProjectionSpan_faceOpposite_eq_line (s : Triangle ℝ P)
+    (p : P) (i j k : Fin 3) (h : ({i} : Set (Fin 3))ᶜ = {j, k}) :
+    ((s.faceOpposite i).orthogonalProjectionSpan p : P) =
+      (orthogonalProjection (line[ℝ, s.points j, s.points k]) p : P) := by
+  unfold orthogonalProjectionSpan
+  refine orthogonalProjection_congr ?_ rfl
+  rw [range_faceOpposite_points, h, Set.image_pair]
 
 private theorem pedal_determinant {m n k x y : ℝ}
     (hm : m ≠ 0) (hn : n ≠ 0) (hL : m + n - 2 * k ≠ 0) :
@@ -134,9 +137,11 @@ private theorem exists_pair_coeffs (ρ : Orientation ℝ V (Fin 2)) {u v : V}
 Euclidean affine space, the three orthogonal projections of a point to the side lines are
 collinear if and only if the point belongs to the triangle's circumcircle. The feet need not
 be distinct. -/
-theorem collinear_pedalProjection_iff_mem_circumsphere (s : Triangle ℝ P) (p : P) :
-    Collinear ℝ ({s.pedalProjection p 0 1, s.pedalProjection p 0 2,
-      s.pedalProjection p 1 2} : Set P) ↔ p ∈ s.circumsphere := by
+theorem collinear_orthogonalProjectionSpan_faceOpposite_iff_mem_circumsphere
+    (s : Triangle ℝ P) (p : P) :
+    Collinear ℝ ({((s.faceOpposite 2).orthogonalProjectionSpan p : P),
+      ((s.faceOpposite 1).orthogonalProjectionSpan p : P),
+      ((s.faceOpposite 0).orthogonalProjectionSpan p : P)} : Set P) ↔ p ∈ s.circumsphere := by
   have hf : Module.finrank ℝ V = 2 := Fact.out
   let _ : FiniteDimensional ℝ V := FiniteDimensional.of_finrank_eq_succ hf
   let ρ : Orientation ℝ V (Fin 2) := (Module.finBasisOfFinrankEq ℝ V hf).orientation
@@ -198,17 +203,20 @@ theorem collinear_pedalProjection_iff_mem_circumsphere (s : Triangle ℝ P) (p :
   let α := (m * x + k * y) / m
   let β := (k * x + n * y) / n
   let ζ := ((k - m) * (x - 1) + (n - k) * y) / (m + n - 2 * k)
-  let X := s.pedalProjection p 1 2
-  let Y := s.pedalProjection p 0 2
-  let Z := s.pedalProjection p 0 1
+  let X : P := (s.faceOpposite 0).orthogonalProjectionSpan p
+  let Y : P := (s.faceOpposite 1).orthogonalProjectionSpan p
+  let Z : P := (s.faceOpposite 2).orthogonalProjectionSpan p
   have hZ : Z = α • u +ᵥ a := by
-    change (orthogonalProjection (line[ℝ, a, b]) p : P) = α • u +ᵥ a
+    rw [show Z = _ from orthogonalProjectionSpan_faceOpposite_eq_line s p 2 0 1
+      (by ext i; fin_cases i <;> decide)]
     rw [projection_line_eq, show (b -ᵥ a : V) = u from rfl, show (p -ᵥ a : V) = q from rfl, hU]
   have hY : Y = β • v +ᵥ a := by
-    change (orthogonalProjection (line[ℝ, a, c]) p : P) = β • v +ᵥ a
+    rw [show Y = _ from orthogonalProjectionSpan_faceOpposite_eq_line s p 1 0 2
+      (by ext i; fin_cases i <;> decide)]
     rw [projection_line_eq, show (c -ᵥ a : V) = v from rfl, show (p -ᵥ a : V) = q from rfl, hV]
   have hX : X = ζ • (v - u) +ᵥ b := by
-    change (orthogonalProjection (line[ℝ, b, c]) p : P) = ζ • (v - u) +ᵥ b
+    rw [show X = _ from orthogonalProjectionSpan_faceOpposite_eq_line s p 0 1 2
+      (by ext i; fin_cases i <;> decide)]
     rw [projection_line_eq, hUV, hL, hvu]
   have hx : (X -ᵥ Z : V) = (1 - ζ - α) • u + ζ • v := by
     rw [hX, hZ, show b = u +ᵥ a from (vsub_vadd b a).symm, vadd_vadd,
