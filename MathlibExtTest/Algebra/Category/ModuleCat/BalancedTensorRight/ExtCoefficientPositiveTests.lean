@@ -13,6 +13,8 @@ import Mathlib.Algebra.Category.Grp.Injective
 import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
 import Mathlib.Algebra.Category.ModuleCat.EnoughInjectives
 import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
+import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
+import Mathlib.LinearAlgebra.Span.Basic
 import Mathlib.Topology.Instances.AddCircle.Real
 meta import Mathlib.Tactic.NormNum
 
@@ -27,6 +29,7 @@ input, and no inverse of the tested coefficient map chooses these cochains.
 
 noncomputable section
 open CategoryTheory CategoryTheory.Limits HomologicalComplex MulOpposite
+open ZeroObject
 open ModuleCat.BalancedTensorRight
 
 namespace MathlibExtTest.PositiveExtCoefficientPrecomposition
@@ -82,6 +85,7 @@ private def integerRealSequence : ShortComplex K :=
 private theorem integerReal_shortExact : integerRealSequence.ShortExact := by
   apply ModuleCat.shortComplex_shortExact
   · intro x
+    change ((x : ℝ) : UnitAddCircle) = 0 ↔ ∃ n : ℤ, (n : ℝ) = (x : ℝ)
     constructor
     · intro hx
       obtain ⟨n, hn⟩ := (AddCircle.coe_eq_zero_iff (1 : ℝ)).mp hx
@@ -91,6 +95,7 @@ private theorem integerReal_shortExact : integerRealSequence.ShortExact := by
       exact (AddCircle.coe_eq_zero_iff (1 : ℝ)).mpr
         ⟨n, by simp only [zsmul_eq_mul, mul_one]⟩
   · intro n m h
+    change ((n : ℤ) : ℝ) = ((m : ℤ) : ℝ) at h
     exact Int.cast_injective h
   · intro x
     obtain ⟨r, hr⟩ := QuotientAddGroup.mk_surjective x
@@ -114,6 +119,9 @@ private def cocomplex : CochainComplex C ℕ :=
     | zero => exact comp_zero
     | succ n => cases n <;> exact zero_comp)
 
+private theorem cocomplex_d_zero_one : cocomplex.d 0 1 = sequence.g := by
+  simp only [cocomplex, CochainComplex.of_d, differential]
+
 private theorem positive_exact (n : ℕ) : cocomplex.ExactAt (n + 1) := by
   rw [HomologicalComplex.exactAt_iff' cocomplex n (n + 1) (n + 2) (by simp) (by simp)]
   cases n with
@@ -129,6 +137,11 @@ private def augmentation : (CochainComplex.single₀ C).obj Z ⟶ cocomplex :=
   (CochainComplex.fromSingle₀Equiv cocomplex Z).symm
     ⟨sequence.f, by change sequence.f ≫ sequence.g = 0; exact sequence.zero⟩
 
+private theorem augmentation_f_zero : augmentation.f 0 = sequence.f := by
+  unfold augmentation
+  exact CochainComplex.fromSingle₀Equiv_symm_apply_f_zero sequence.f
+    (by change sequence.f ≫ sequence.g = 0; exact sequence.zero)
+
 private theorem augmentation_quasiIso : QuasiIso augmentation := by
   constructor
   intro n
@@ -138,7 +151,8 @@ private theorem augmentation_quasiIso : QuasiIso augmentation := by
     · refine (ShortComplex.exact_and_mono_f_iff_of_iso ?_).mpr
         ⟨sequence_shortExact.exact, sequence_shortExact.mono_f⟩
       exact ShortComplex.isoMk (Iso.refl _) (Iso.refl _) (Iso.refl _)
-        (by simp [augmentation]) (by simp [cocomplex, differential, objects])
+        (by simpa only [Category.id_comp, Category.comp_id] using augmentation_f_zero.symm)
+        (by simpa only [Category.id_comp, Category.comp_id] using cocomplex_d_zero_one.symm)
     all_goals rfl
   | succ n =>
     rw [quasiIsoAt_iff_exactAt]
@@ -183,11 +197,14 @@ private theorem realHom_zero {V : Type} [AddCommGroup V] [Module ℤᵐᵒᵖ V]
   intro v
   have h := f.map_smul (3 : ℤᵐᵒᵖ) v
   rw [hV v, f.map_zero] at h
-  change (0 : ℝ) = (3 : ℤ) • f v at h
+  change (0 : ℝ) = (3 : ℤ) • (f v : ℝ) at h
   rw [zsmul_eq_mul, Int.cast_ofNat] at h
   exact (mul_eq_zero.mp h.symm).resolve_left (by norm_num : (3 : ℝ) ≠ 0)
 
 section ComputedClasses
+
+local instance moduleIntSMul (M : Type) [AddCommGroup M] [m : Module ℤ M] : SMul ℤ M :=
+  m.toDistribMulAction.toDistribSMul.toSMul
 
 variable {V W : Type} [AddCommGroup V] [AddCommGroup W]
   [Module ℤ V] [Module ℤ W] [Module ℤᵐᵒᵖ V] [Module ℤᵐᵒᵖ W]
@@ -203,13 +220,49 @@ private theorem hom_d_one_two : (homComplex V).d 1 2 = 0 := by
     simp only [cocomplex, CochainComplex.of_d, differential]
   rw [h, Functor.map_zero]
 
+private theorem hom_d_zero_one (hV : ∀ v : V, (3 : ℤᵐᵒᵖ) • v = 0) :
+    (homComplex V).d 0 1 = 0 := by
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext
+  intro a
+  have ha : a = (0 : (homComplex V).X 0) :=
+    realHom_zero hV (show V →ₗ[ℤᵐᵒᵖ] Q from a)
+  exact (congrArg (fun z : (homComplex V).X 0 => ((homComplex V).d 0 1).hom z) ha).trans
+    ((homComplex V).d 0 1).hom.map_zero
+
+private def cochainUnit (g : V →ₗ[ℤᵐᵒᵖ] T) :
+    ModuleCat.of ℤᵐᵒᵖ ℤᵐᵒᵖ ⟶ (homComplex V).X 1 :=
+  ModuleCat.ofHom (LinearMap.toSpanSingleton ℤᵐᵒᵖ ((homComplex V).X 1)
+    (show (homComplex V).X 1 from g))
+
+private theorem cochainUnit_one (g : V →ₗ[ℤᵐᵒᵖ] T) :
+    (cochainUnit g).hom (1 : ℤᵐᵒᵖ) = g :=
+  LinearMap.toSpanSingleton_apply_one ℤᵐᵒᵖ ((homComplex V).X 1)
+    (show (homComplex V).X 1 from g)
+
+private theorem cochainUnit_closed (g : V →ₗ[ℤᵐᵒᵖ] T) :
+    cochainUnit g ≫ (homComplex V).d 1 2 = 0 := by
+  rw [hom_d_one_two (V := V), comp_zero]
+
 private def rawCycle (g : V →ₗ[ℤᵐᵒᵖ] T) : (homComplex V).cycles 1 :=
-  (homComplex V).cyclesMk g 2 rfl (by rw [hom_d_one_two, ModuleCat.hom_zero]; rfl)
+  ((homComplex V).liftCycles (i := 1) (cochainUnit g) 2
+    ((ComplexShape.up ℕ).next_eq' (show (ComplexShape.up ℕ).Rel 1 2 from rfl))
+    (cochainUnit_closed g)).hom (1 : ℤᵐᵒᵖ)
 
 private theorem rawCycle_inclusion (g : V →ₗ[ℤᵐᵒᵖ] T) :
-    ((homComplex V).iCycles 1).hom (rawCycle g) = g :=
-  (homComplex V).i_cyclesMk g 2 rfl
-    (by rw [hom_d_one_two, ModuleCat.hom_zero]; rfl)
+    ((homComplex V).iCycles 1).hom (rawCycle g) = g := by
+  calc
+    ((homComplex V).iCycles 1).hom (rawCycle g) =
+        (((homComplex V).liftCycles (i := 1) (cochainUnit g) 2
+          ((ComplexShape.up ℕ).next_eq'
+            (show (ComplexShape.up ℕ).Rel 1 2 from rfl))
+          (cochainUnit_closed g) ≫ (homComplex V).iCycles 1).hom (1 : ℤᵐᵒᵖ)) := rfl
+    _ = (cochainUnit g).hom (1 : ℤᵐᵒᵖ) :=
+      ConcreteCategory.congr_hom
+        ((homComplex V).liftCycles_i (i := 1) (cochainUnit g) 2
+          ((ComplexShape.up ℕ).next_eq'
+            (show (ComplexShape.up ℕ).Rel 1 2 from rfl)) (cochainUnit_closed g)) 1
+    _ = g := cochainUnit_one g
 
 private def rawClass (g : V →ₗ[ℤᵐᵒᵖ] T) : (homComplex V).homology 1 :=
   ((homComplex V).homologyπ 1).hom (rawCycle g)
@@ -221,11 +274,14 @@ private theorem rawClass_nonzero (hV : ∀ v : V, (3 : ℤᵐᵒᵖ) • v = 0)
   have hp := ConcreteCategory.congr_hom S.homology_π_ι (rawCycle g)
   change S.homologyι.hom (rawClass g) = S.pOpcycles.hom
     (((homComplex V).iCycles 1).hom (rawCycle g)) at hp
-  rw [rawCycle_inclusion, hc, S.homologyι.hom.map_zero] at hp
+  rw [rawCycle_inclusion (V := V), hc, S.homologyι.hom.map_zero] at hp
   have hq : S.pOpcycles.hom g = 0 := hp.symm
   obtain ⟨a, ha⟩ := (S.moduleCat_pOpcycles_eq_zero_iff g).mp hq
-  have hz : a = 0 := realHom_zero hV a
-  rw [hz, S.f.hom.map_zero] at ha
+  have hf : S.f = 0 := by
+    change (homComplex V).dTo 1 = 0
+    rw [(homComplex V).dTo_eq (show (ComplexShape.up ℕ).Rel 0 1 from rfl),
+      hom_d_zero_one (V := V) hV, comp_zero]
+  rw [hf, ModuleCat.hom_zero, LinearMap.zero_apply] at ha
   exact hg ha.symm
 
 private def positiveClass (g : V →ₗ[ℤᵐᵒᵖ] T) :
@@ -248,17 +304,18 @@ private theorem positiveClass_nonzero (hV : ∀ v : V, (3 : ℤᵐᵒᵖ) • v 
 private theorem rawClass_zero : rawClass (0 : V →ₗ[ℤᵐᵒᵖ] T) = 0 := by
   have hc : rawCycle (0 : V →ₗ[ℤᵐᵒᵖ] T) = 0 := by
     apply (ModuleCat.mono_iff_injective ((homComplex V).iCycles 1)).mp inferInstance
-    rw [rawCycle_inclusion, map_zero]
+    rw [rawCycle_inclusion (V := V), map_zero]
   change ((homComplex V).homologyπ 1).hom (rawCycle (0 : V →ₗ[ℤᵐᵒᵖ] T)) = 0
   rw [hc, map_zero]
 
 private theorem positiveClass_zero : positiveClass (0 : V →ₗ[ℤᵐᵒᵖ] T) = 0 := by
   change (resolution.isoRightDerivedObj (homFunctor ℤ ℤ V) 1).inv.hom
     (rawClass (0 : V →ₗ[ℤᵐᵒᵖ] T)) = 0
-  rw [rawClass_zero, map_zero]
+  rw [rawClass_zero (V := V), map_zero]
 
 private theorem left_scalar_compatible (f : V →ₗ[ℤᵐᵒᵖ] W) (r : ℤ) (v : V) :
-    f (r • v) = r • f v := map_intCast_smul f ℤ ℤ r v
+    f (r • v) = r • f v := by
+  simpa only [Int.cast_id] using map_intCast_smul f ℤ ℤ r v
 
 private def coefficientCochainMap (f : V →ₗ[ℤᵐᵒᵖ] W) : homComplex W ⟶ homComplex V :=
   (NatTrans.mapHomologicalComplex
@@ -284,7 +341,7 @@ private theorem rawClass_precomposition (f : V →ₗ[ℤᵐᵒᵖ] W)
         ((HomologicalComplex.cyclesMap (coefficientCochainMap f) 1).hom (rawCycle g)) =
       ((coefficientCochainMap f).f 1).hom
         (((homComplex W).iCycles 1).hom (rawCycle g)) at hi
-    rw [rawCycle_inclusion, coefficientCochainMap_value] at hi
+    rw [rawCycle_inclusion (V := W), coefficientCochainMap_value (V := V) (W := W)] at hi
     exact hi.trans (rawCycle_inclusion (g.comp f)).symm
   have hp := ConcreteCategory.congr_hom
     (HomologicalComplex.homologyπ_naturality (coefficientCochainMap f) 1) (rawCycle g)
@@ -385,7 +442,8 @@ example : extCoefficientMap ℤ ℤ B₂ B projectSecond (left_scalar_compatible
     extCoefficientTransformation_id, NatTrans.id_app] using h
 
 private def doubleInteger : Z ⟶ Z :=
-  ModuleCat.ofHom ((2 : ℤᵐᵒᵖ) • (LinearMap.id : Z →ₗ[ℤᵐᵒᵖ] Z))
+  U.map (ModuleCat.ofHom (X := ModuleCat.of ℤ ℤ) (Y := ModuleCat.of ℤ ℤ)
+    ((2 : ℤ) • (LinearMap.id : ℤ →ₗ[ℤ] ℤ)))
 
 example : doubleInteger ≠ 𝟙 Z := by
   intro h
