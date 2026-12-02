@@ -12,6 +12,7 @@ public import Cslib.Computability.Languages.LanguageHom
 public import Mathlib.Data.Nat.Find
 public import MathlibExt.Combinatorics.InfiniteWord.MorphicWord
 import Mathlib.Data.List.Infix
+import Mathlib.Order.Lattice.Nat
 import Mathlib.Tactic.Push
 
 /-!
@@ -161,22 +162,20 @@ theorem exists_stable_iterate (S : PD0L A p) (h : ¬S.Productive) :
   rw [S.productive_iff] at h
   push Not at h
   obtain ⟨b, hb⟩ := h
-  have hmax (t : ℕ) : (∀ n, (S.iterate n).length ≤ t) →
-      ∃ k, ∀ n, (S.iterate n).length ≤ (S.iterate k).length := by
-    induction t with
-    | zero => exact fun ht => ⟨0, fun n => (ht n).trans (Nat.zero_le _)⟩
-    | succ t ih =>
-      intro ht
-      by_cases he : ∃ k, (S.iterate k).length = t + 1
-      · obtain ⟨k, hk⟩ := he
-        exact ⟨k, fun n => hk ▸ ht n⟩
-      · exact ih fun n => Nat.lt_succ_iff.mp (lt_of_le_of_ne (ht n) (fun e => he ⟨n, e⟩))
-  obtain ⟨k, hk⟩ := hmax b hb
-  refine ⟨k, fun n hn => ((S.iterate_prefix hn).eq_of_length_le (hk n)).symm, ?_⟩
+  have hbounded : BddAbove (Set.range fun n => (S.iterate n).length) := by
+    refine ⟨b, ?_⟩
+    rintro _ ⟨n, rfl⟩
+    exact hb n
+  obtain ⟨k, hk⟩ := Nat.sSup_mem (Set.range_nonempty _) hbounded
+  change (S.iterate k).length = _ at hk
+  have hle (n : ℕ) : (S.iterate n).length ≤ (S.iterate k).length := by
+    rw [hk]
+    exact le_csSup hbounded (Set.mem_range_self n)
+  refine ⟨k, fun n hn => ((S.iterate_prefix hn).eq_of_length_le (hle n)).symm, ?_⟩
   intro i
   by_cases hi : i < (S.iterate k).length
   · rw [S.word_eq_getElem hi, List.getElem?_eq_getElem hi]
-  · rw [(S.word_eq_none_iff i).mpr (fun n => (hk n).trans (Nat.le_of_not_lt hi)),
+  · rw [(S.word_eq_none_iff i).mpr (fun n => (hle n).trans (Nat.le_of_not_lt hi)),
       List.getElem?_eq_none (Nat.le_of_not_lt hi)]
 
 /-- **Erasing systems.** Some endomorphism in the cycle sends a letter to the empty word;
@@ -238,33 +237,15 @@ theorem word_one_eq_some_iff (S : PD0L A 1) {a : A} (hs : S.seed = [a]) (w : ℕ
     rw [S.word_eq_getElem hi]
     exact congrArg some (by simpa only [it k] using hw k i (by simpa only [← it k] using hi))
 
-/-- **Coded D0L words.** For source alphabet `A` and target alphabet `Γ`, the image of a
-period-one limit under a letter-to-letter coding `c : A → Γ` is a morphic word (CD0L).
-Coding preserves absent positions and hence preserves finiteness and length.
+/-- **Existing infinite morphic words are coded D0L limits.** If an infinite word `w` is
+morphic over a finite generating alphabet, its existing generator and coding give a
+period-one system with a one-letter seed whose coded limit is `w` at every position.
 
 Source: Endrullis and Hendriks, *On Periodically Iterated Morphisms*, §1, paragraph after
 Definition 1.1. -/
-noncomputable def codedWord {B : Type*} (S : PD0L A 1) (c : A → B) (i : ℕ) : Option B :=
-  (S.word i).map c
-
-/-- **Letter of a coded word.** If an iterate contains the position, apply the coding to
-that iterate's letter. -/
-theorem codedWord_eq_getElem {B : Type*} (S : PD0L A 1) (c : A → B) {k i : ℕ}
-    (hi : i < (S.iterate k).length) : S.codedWord c i = some (c (S.iterate k)[i]) := by
-  simp [codedWord, S.word_eq_getElem hi]
-
-/-- **Absent positions in a coded word.** Coding replaces letters but never erases one:
-a position in the coded word is absent precisely when it is absent from every iterate. -/
-theorem codedWord_eq_none_iff {B : Type*} (S : PD0L A 1) (c : A → B) (i : ℕ) :
-    S.codedWord c i = none ↔ ∀ k, (S.iterate k).length ≤ i := by
-  rw [codedWord, Option.map_eq_none_iff, S.word_eq_none_iff]
-
-/-- **Existing infinite morphic words are coded D0L limits.** If an infinite word `w` is
-morphic over a finite generating alphabet, its existing generator and coding give a
-period-one system with a one-letter seed whose coded limit is `w` at every position. -/
 theorem exists_codedWord_of_isMorphic {B : Type*} [Finite A] {u : ℕ → A} {c : A → B}
     {w : ℕ → B} (h : MetaMathlibExt.IsMorphic u c w) :
-    ∃ S : PD0L A 1, ∀ i, S.codedWord c i = some (w i) := by
+    ∃ S : PD0L A 1, ∀ i, (S.word i).map c = some (w i) := by
   obtain ⟨f, a, hp, hw⟩ := h.pure
   obtain ⟨tail, htail, -⟩ := hp
   let g : Language.Hom A A := Language.Hom.lift f
@@ -277,7 +258,7 @@ theorem exists_codedWord_of_isMorphic {B : Type*} [Finite A] {u : ℕ → A} {c 
         rw [cyclicSubst_cons, cyclicSubst_nil, List.append_nil, hg, htail]
         exact ⟨tail, rfl⟩ }
   have hu := (S.word_one_eq_some_iff rfl u).mpr (by simpa only [S, hg] using hw)
-  exact ⟨S, fun i => by rw [codedWord, hu, h.coding_eq i]; rfl⟩
+  exact ⟨S, fun i => by rw [hu, h.coding_eq i]; rfl⟩
 
 end PD0L
 end Cslib.Decidability
