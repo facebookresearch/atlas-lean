@@ -11,7 +11,7 @@ module
 import MathlibExt.Combinatorics.Enumerative.SquareGridInverseQuarterTurn
 import Mathlib.Tactic.FinCases
 
-open MetaMathlibExt
+open MetaMathlibExt MathlibExt.Combinatorics.Enumerative.SquareGridInverseQuarterTurn
 
 private abbrev swapTiles : Equiv.Perm (Fin 2) := Equiv.swap 0 1
 
@@ -22,15 +22,15 @@ example : cellR3 2 (0, 0) = (0, 1) ∧ cellR3 2 (0, 1) = (1, 1) ∧
   decide
 
 -- Enumerate assignments independently: for a swap there are two alternating assignments.
-example : Fintype.card {F : ZMod 2 × ZMod 2 → Fin 2 //
-    ∀ c, F (cellR3 2 c) = swapTiles (F c)} = 2 := by
+example : fixedTilingCount (cellR3 2) swapTiles = 2 := by
   have h : cellR3 2 = fun c => (c.2, -1 - c.1) := funext (cellR3_apply 2)
-  rw [h]
+  rw [fixedTilingCount_eq_card_filter, h]
   decide +kernel
 
 -- With no designs, even the smallest board admits no assignment.
-example : Fintype.card {F : ZMod 2 × ZMod 2 → Empty //
-    ∀ c, F (cellR3 2 c) = F c} = 0 := Fintype.card_eq_zero
+example : fixedTilingCount (cellR3 2) (1 : Equiv.Perm Empty) = 0 := by
+  rw [fixedTilingCount_eq_card_filter, ← Fintype.card_subtype]
+  exact Fintype.card_eq_zero
 
 example : (Fintype.card (Fin 2)) ^ (2 ^ 2 / 4) = 2 := by decide
 example : (Fintype.card Empty) ^ (2 ^ 2 / 4) = 0 := by decide
