@@ -17,7 +17,7 @@ import Mathlib.Tactic.NormNum
 
 * **The one-time pad.** CSLib's one-time pad on `n`-bit strings (`otp n`, embedded with
   `SymmEncScheme.ofEncScheme`) is correct and deterministic, and its ciphertexts are `n`-bit
-  strings. Both cases of `deterministic_not_cpaSecure` apply to it, with `n₀ = 0`: for every
+  strings. Both cases of `deterministic_reEncrypt_attack` apply to it, with `n₀ = 0`: for every
   `n > 0` the re-encryption adversary wins the CPA game with probability `1` and has
   distinguishing advantage `1`, and its guessing advantage is not negligible, so the one-time pad
   family is not `PolyQueryCPASecure`. The one-time pad is perfectly secret, so adversaries that
@@ -68,13 +68,13 @@ example (n : ℕ) :
 -- First case: the adversary wins with probability `1` for every `n > 0`.
 example (n : ℕ) (hn : 0 < n) :
     cpaGame (pad n) (CPAAdversary.reEncrypt 0 (BitVec.allOnes n)) = PMF.pure true :=
-  ((deterministic_not_cpaSecure pad 0 fun n _ => pad_correct n).1
+  ((deterministic_reEncrypt_attack pad 0 fun n _ => pad_correct n).1
     (fun n _ => pad_deterministic n 0) n (Nat.zero_le n) hn).1
 
 example (n : ℕ) (hn : 0 < n) :
     advantage (cpaExp (pad n) (CPAAdversary.reEncrypt 0 (BitVec.allOnes n)) true)
       (cpaExp (pad n) (CPAAdversary.reEncrypt 0 (BitVec.allOnes n)) false) = 1 :=
-  ((deterministic_not_cpaSecure pad 0 fun n _ => pad_correct n).1
+  ((deterministic_reEncrypt_attack pad 0 fun n _ => pad_correct n).1
     (fun n _ => pad_deterministic n 0) n (Nat.zero_le n) hn).2
 
 -- On three-bit strings, the guessing advantage is `1/2`.
@@ -84,7 +84,7 @@ example : cpaAdvantage (pad 3) (CPAAdversary.reEncrypt 0 (BitVec.allOnes 3)) = 1
 -- Second case: there are `2 ^ n` ciphertexts of `n` bits.
 example : ¬ NegligibleAdv fun n =>
     cpaAdvantage (pad n) (CPAAdversary.reEncrypt 0 (BitVec.allOnes n)) :=
-  (deterministic_not_cpaSecure pad 0 fun n _ => pad_correct n).2 fun n _ => pad_card n
+  (deterministic_reEncrypt_attack pad 0 fun n _ => pad_correct n).2 fun n _ => pad_card n
 
 example : ¬ PolyQueryCPASecure pad fun _ => Unit :=
   not_polyQueryCPASecure_of_card_le pad 0 (fun n _ => pad_correct n) (fun n _ => pad_card n) _
