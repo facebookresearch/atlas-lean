@@ -60,6 +60,49 @@ example :
   rw [sum_four_two]
   exact bound_four
 
+-- For n = 6 and d = 3, the indices are 1, 3, and 5; the middle gcd is 3.
+private theorem sum_six_three :
+    (∑ k ∈ Icc 1 (6 - 1 : ℕ) with ¬ (6 / 3 : ℕ) ∣ k,
+        Real.sqrt (Nat.gcd 6 k) / ‖1 - exp (2 * Real.pi * I * (-(k : ℂ)) / (6 / 3 : ℕ))‖) =
+      1 + Real.sqrt 3 / 2 := by
+  have hset : ((Icc 1 (6 - 1 : ℕ)).filter fun k ↦ ¬ (6 / 3 : ℕ) ∣ k) =
+      ({1, 3, 5} : Finset ℕ) := by decide
+  have hnorm (k : ℕ) (hk : (-1 : ℂ) ^ k = -1) :
+      ‖1 - exp (2 * Real.pi * I * (-(k : ℂ)) / (6 / 3 : ℕ))‖ = 2 := by
+    have harg : 2 * (Real.pi : ℂ) * I * (-(k : ℂ)) / (6 / 3 : ℕ) =
+        (k : ℂ) * -((Real.pi : ℂ) * I) := by norm_num; ring
+    rw [harg, exp_nat_mul, exp_neg_pi_mul_I, hk,
+      show (1 : ℂ) - (-1) = (↑(2 : ℝ) : ℂ) by norm_num, Complex.norm_real]
+    norm_num
+  rw [hset, sum_insert (by decide), sum_insert (by decide), sum_singleton,
+    hnorm 1 (by norm_num), hnorm 3 (by norm_num), hnorm 5 (by norm_num)]
+  norm_num [show Nat.gcd 6 3 = 3 by decide, show Nat.gcd 6 5 = 1 by decide]
+  ring
+
+-- Check the bound directly from the divisors of 6, without using Lemma 7.
+example :
+    ∑ k ∈ Icc 1 (6 - 1 : ℕ) with ¬ (6 / 3 : ℕ) ∣ k,
+        Real.sqrt (Nat.gcd 6 k) / ‖1 - exp (2 * Real.pi * I * (-(k : ℂ)) / (6 / 3 : ℕ))‖ ≤
+      1 / 2 * Real.sqrt (6 : ℕ) * (∑ δ ∈ (6 : ℕ).divisors, Real.sqrt δ) *
+        Real.log (Real.exp 1 * (6 : ℕ)) := by
+  have hset : (6 : ℕ).divisors = ({1, 2, 3, 6} : Finset ℕ) := by decide
+  have hs : 2 ≤ Real.sqrt (6 : ℝ) := by
+    rw [Real.le_sqrt (by norm_num) (by norm_num)]
+    norm_num
+  have hlog : 1 ≤ Real.log (Real.exp 1 * (6 : ℕ)) := by
+    rw [Real.log_mul (Real.exp_ne_zero _) (by norm_num), Real.log_exp]
+    linarith [Real.log_nonneg (show (1 : ℝ) ≤ (6 : ℕ) by norm_num)]
+  rw [sum_six_three, hset, sum_insert (by decide), sum_insert (by decide),
+    sum_insert (by decide), sum_singleton]
+  simp only [Nat.cast_one, Nat.cast_ofNat, Real.sqrt_one]
+  calc
+    _ ≤ 1 + (Real.sqrt 2 + (Real.sqrt 3 + Real.sqrt 6)) := by
+      linarith [Real.sqrt_nonneg 2, Real.sqrt_nonneg 3, Real.sqrt_nonneg 6]
+    _ ≤ 1 / 2 * Real.sqrt 6 * (1 + (Real.sqrt 2 + (Real.sqrt 3 + Real.sqrt 6))) := by
+      nth_rw 1 [← one_mul (1 + (Real.sqrt 2 + (Real.sqrt 3 + Real.sqrt 6)))]
+      exact mul_le_mul_of_nonneg_right (by linarith) (by positivity)
+    _ ≤ _ := le_mul_of_one_le_right (by positivity) hlog
+
 -- For d = n, the test enumerates the filtered set and finds no indices at all.
 example :
     (∑ k ∈ Icc 1 (4 - 1 : ℕ) with ¬ (4 / 4 : ℕ) ∣ k,
