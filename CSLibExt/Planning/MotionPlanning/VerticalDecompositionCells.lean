@@ -4036,4 +4036,75 @@ theorem eq_of_isFaceTrap_straddle {W : Workspace}
   obtain ⟨he1, he2, -, -⟩ := eq_of_mem_faceTrap_carriers h h' hmem hmem'
   exact ⟨he1, he2⟩
 
+/-- An equality filter of a duplicate-free list has length at most one. -/
+private theorem length_filter_eq_le_one_of_nodup {α : Type*}
+    [DecidableEq α] {l : List α} (h : l.Nodup) (v : α) :
+    (l.filter (fun u => u = v)).length ≤ 1 := by
+  simpa only [List.filter_eq, List.length_replicate] using
+    (List.nodup_iff_count_le_one.mp h v)
+
+/-- An `∨`-filter length is bounded by the sum of the two filter lengths. -/
+private theorem length_filter_or_le {α : Type*} (p q : α → Prop)
+    [DecidablePred p] [DecidablePred q] (l : List α) :
+    (l.filter (fun a => p a ∨ q a)).length ≤
+      (l.filter p).length + (l.filter q).length := by
+  have h := congrArg Multiset.card
+    (Multiset.filter_add_filter p q (l : Multiset α))
+  simp only [Multiset.card_add, Multiset.filter_coe, Multiset.coe_card] at h
+  omega
+
+/-- For nonempty `vs`, second components of `cyclicEdgesAux` are the tail followed by `first`. -/
+private theorem map_snd_cyclicEdgesAux (first : plane) :
+    ∀ vs : List plane, vs ≠ [] →
+      (cyclicEdgesAux first vs).map Prod.snd = vs.tail ++ [first] := by
+  intro vs
+  induction vs with
+  | nil => intro h; exact absurd rfl h
+  | cons v vs ih =>
+    intro _
+    cases vs with
+    | nil => simp [cyclicEdgesAux]
+    | cons w ws => simp [cyclicEdgesAux, ih]
+
+/-- First-endpoint filter length over `cyclicEdges` matches the vertices. -/
+private theorem length_filter_fst_cyclicEdges (vs : List plane)
+    (v : plane) :
+    ((cyclicEdges vs).filter (fun e => e.1 = v)).length =
+      (vs.filter (fun u => u = v)).length := by
+  simp only [← List.countP_eq_length_filter]
+  conv_rhs => rw [← map_fst_cyclicEdges vs]
+  exact (List.countP_map (p := fun u => decide (u = v)) (f := Prod.fst)).symm
+
+/-- Second-endpoint filter length over `cyclicEdges` matches the vertices. -/
+private theorem length_filter_snd_cyclicEdges (vs : List plane)
+    (v : plane) :
+    ((cyclicEdges vs).filter (fun e => e.2 = v)).length =
+      (vs.filter (fun u => u = v)).length := by
+  cases vs with
+  | nil => simp [cyclicEdges]
+  | cons v₀ vs' =>
+    simp only [← List.countP_eq_length_filter]
+    have hMap : ((cyclicEdges (v₀ :: vs')).map Prod.snd) = vs' ++ [v₀] :=
+      map_snd_cyclicEdgesAux v₀ (v₀ :: vs') (List.cons_ne_nil _ _)
+    have hCount : List.countP (fun e => e.2 = v) (cyclicEdges (v₀ :: vs')) =
+        List.countP (fun u => u = v)
+          ((cyclicEdges (v₀ :: vs')).map Prod.snd) :=
+      (List.countP_map (p := fun u => decide (u = v)) (f := Prod.snd)).symm
+    rw [hCount, hMap]
+    exact (List.perm_append_singleton v₀ vs').countP_eq _
+
+/-- At most two edges are incident to a vertex in general position. -/
+theorem length_filter_incident_edges_le {W : Workspace}
+    (hGP : W.GeneralPosition) (v : plane) :
+    ((edges W).filter (fun e => e.1 = v ∨ e.2 = v)).length ≤ 2 := by
+  have hOr := length_filter_or_le (fun e : plane × plane => e.1 = v)
+    (fun e => e.2 = v) (edges W)
+  have h1 : ((W.allVertices).filter (fun u => u = v)).length ≤ 1 :=
+    length_filter_eq_le_one_of_nodup (allVertices_nodup_of_gp hGP) v
+  simp only [edges, Workspace.allVertices, List.filter_append,
+    List.length_append, List.filter_flatten, List.length_flatten,
+    List.map_map, Function.comp_def, length_filter_fst_cyclicEdges,
+    length_filter_snd_cyclicEdges] at hOr h1 ⊢
+  omega
+
 end Cslib.Planning.MotionPlanning.VerticalDecomposition
