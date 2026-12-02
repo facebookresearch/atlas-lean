@@ -52,18 +52,6 @@ l in {2,3}*, INTEGERS 24 (2024), Article A86, Corollary 3 (congruence (64)). -/
 public theorem_wanted regularTripartitionCount_three_six_mul_add_four (n : ℕ) :
     6 ∣ regularTripartitionCount 3 (6 * n + 4)
 
-/-- **Even 2-regular tripartition counts for primes at least 5.** Let $T_2(n)$ be the number of
-2-regular tripartitions of $n$. For every prime $p \ge 5$, all natural numbers $\alpha$ and $n$,
-and every $i$ with $1 \le i \le p - 1$, the number
-$T_2\bigl(3 p^{2\alpha+1} (p n + i) + (p^{2\alpha+2} - 1)/8\bigr)$ is even (the division is
-exact).
-
-Source: Mohammed L. Nadji and Moussa Ahmia, *Congruences for l-Regular Tripartitions for
-l in {2,3}*, INTEGERS 24 (2024), Article A86, Theorem 1 (congruence (13)). -/
-public theorem_wanted regularTripartitionCount_two_prime_ge_five_even
-    (p α n i : ℕ) (hp : p.Prime) (hp5 : 5 ≤ p) (hi : 1 ≤ i) (hip : i < p) :
-    2 ∣ regularTripartitionCount 2
-      (3 * p ^ (2 * α + 1) * (p * n + i) + (p ^ (2 * α + 2) - 1) / 8)
 
 
 local notation "𝔣" => qEulerProduct

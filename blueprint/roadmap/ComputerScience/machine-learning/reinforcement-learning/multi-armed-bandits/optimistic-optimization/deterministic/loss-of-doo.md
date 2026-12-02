@@ -21,8 +21,7 @@ $$
 r_n = f^* - f(x(n)) \le \delta(h(n)).
 $$
 
-The bound is in terms of the number $n$ of expansions; DOO evaluates $f$ at $Kn + 1$ points (the sources count $Kn$,
-leaving out the root).
+The bound is in terms of the number $n$ of expansions.
 
 ## Proof
 
@@ -75,6 +74,7 @@ $$
 - [Loss of a returned point](../loss.md)
 - [Loss when the maximum is attained](../loss-when-the-maximum-is-attained.md)
 - [Deterministic optimistic optimization (DOO)](doo.md)
+- [B-value of a node for DOO](b-value-of-a-node-for-doo.md)
 - [Real power of a real number](../../../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
 - [Real powers with a nonpositive exponent reverse the order](../../../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow-le-rpow-of-nonpos.md)
 - [Real powers of a positive number are positive](../../../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow-pos-of-pos.md)

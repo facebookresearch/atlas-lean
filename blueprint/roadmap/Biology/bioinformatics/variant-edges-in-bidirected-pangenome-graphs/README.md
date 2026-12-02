@@ -6,3 +6,6 @@ A pangenome graph stores many haplotypes as walks in a bidirected graph. Choosin
 - [Variant-edge genotypes determine walks](variant-edge-genotypes-determine-walks.md)
 - [Locality of variant-edge genotypes along the reference](locality-of-variant-edge-genotypes-along-the-reference.md)
 - [Metagenomics, pan-genomes and variant calling](metagenomics-pan-genomes-and-variant-calling/README.md)
+- [Sequence-to-graph alignment](sequence-to-graph-alignment/README.md)
+- [Haplotype likelihoods on variation graphs](haplotype-likelihoods-on-variation-graphs/README.md)
+- [Axiomatic string-graph representations of pangenomes](axiomatic-string-graph-representations-of-pangenomes/README.md)

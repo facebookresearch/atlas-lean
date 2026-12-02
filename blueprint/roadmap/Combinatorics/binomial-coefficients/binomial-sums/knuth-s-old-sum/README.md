@@ -1,6 +1,7 @@
 # Knuth's old sum
 
 - [Generalized binomial coefficient of complex arguments](gamma-binom.md)
+- [Reciprocal of a generalized binomial coefficient](inv-gamma-binom.md)
 - [The generalized binomial coefficient at natural arguments](gamma-binom-nat-cast.md)
 - [The generalized binomial coefficient with lower argument zero](gamma-binom-zero-right.md)
 - [Integral of a complex power of $\cos(x/2)$ over $(0, \pi)$](integral-cos-half-cpow.md)
