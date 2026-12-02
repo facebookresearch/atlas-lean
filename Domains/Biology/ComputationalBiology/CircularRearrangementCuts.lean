@@ -1047,4 +1047,93 @@ lemma mem_cuts_swapPerm_inversion {ℓ : ℕ} (h : ℓ + 0 + 0 ≤ n) (hℓ : 0 
   simp only [bTarget, bSign]
   split_ifs <;> simp_all <;> omega
 
+
+/-! ### Inversions, transpositions and block interchanges -/
+
+lemma sub_val_eq_iff {z s : ZMod n} {m : ℕ} (hm : m < n) :
+    (z - s).val = m ↔ z = s + (m : ZMod n) := by
+  rw [← ZMod.val_cast_of_lt hm, ← zmod_eq_iff, sub_eq_iff_eq_add', ZMod.natCast_zmod_val]
+
+lemma add_natCast_inj {s : ZMod n} {a b : ℕ} (ha : a < n) (hb : b < n) :
+    s + (a : ZMod n) = s + (b : ZMod n) ↔ a = b := by
+  rw [add_right_inj, zmod_eq_iff, ZMod.val_cast_of_lt ha, ZMod.val_cast_of_lt hb]
+
+lemma natCast_pred_eq_neg_one : ((n - 1 : ℕ) : ZMod n) = -1 := by
+  have := NeZero.pos n
+  rw [Nat.cast_sub (by omega), ZMod.natCast_self, zero_sub, Nat.cast_one]
+
+/-- The inversion of the `ℓ` regions at positions `s, …, s + ℓ - 1`. -/
+def inversion (s : ZMod n) (ℓ : ℕ) (h : ℓ ≤ n) : hyperoctahedral n :=
+  segPerm s ℓ 0 0 true false (by omega)
+
+lemma cuts_inversion (s : ZMod n) {ℓ : ℕ} (h : ℓ ≤ n) (hℓ : 0 < ℓ) (hℓn : ℓ < n) :
+    cuts (inversion s ℓ h).1 = {s - 1, s + ((ℓ - 1 : ℕ) : ZMod n)} := by
+  ext z
+  rw [inversion, mem_cuts_segPerm, mem_cuts_swapPerm_inversion _ hℓ hℓn, Finset.mem_insert,
+    Finset.mem_singleton, sub_val_eq_iff (by omega), sub_val_eq_iff (by omega),
+    natCast_pred_eq_neg_one, ← sub_eq_add_neg]
+
+lemma card_cuts_inversion (s : ZMod n) {ℓ : ℕ} (h : ℓ ≤ n) (hℓ : 0 < ℓ) (hℓn : ℓ < n) :
+    (cuts (inversion s ℓ h).1).card = 2 := by
+  rw [cuts_inversion s h hℓ hℓn, Finset.card_pair]
+  rw [sub_eq_add_neg, ← natCast_pred_eq_neg_one, Ne, add_natCast_inj (by omega) (by omega)]
+  omega
+
+/-- A coset is a signed inversion if it is the coset of the inversion of a segment of
+`1 ≤ ℓ ≤ n - 1` regions. -/
+def IsSignedInversion (α : hyperoctahedral n) : Prop :=
+  ∃ (s : ZMod n) (ℓ : ℕ) (h : ℓ ≤ n), 0 < ℓ ∧ ℓ < n ∧
+    (Quotient.mk _ α : Genome n) = Quotient.mk _ (inversion s ℓ h)
+
+lemma genome_eq_of_genomeCuts_eq {q q' : Genome n} (h : genomeCuts q = genomeCuts q')
+    (h1 : allCut (genomeCuts q).card = 1) : q = q' := by
+  have hc : Nat.card {r : Genome n // genomeCuts r = genomeCuts q} = 1 := by
+    rw [← h1]; exact genomeCount_eq_allCut n _
+  have : Subsingleton {r : Genome n // genomeCuts r = genomeCuts q} :=
+    (Finite.card_le_one_iff_subsingleton).1 hc.le
+  exact congrArg Subtype.val (Subsingleton.elim (⟨q, rfl⟩ : {r // genomeCuts r = genomeCuts q})
+    ⟨q', h.symm⟩)
+
+omit [NeZero n] in
+lemma allCut_two : allCut 2 = 1 := by
+  have := allCut_eq_a 2
+  norm_num [a, Finset.sum_range_succ] at this
+  exact_mod_cast this
+
+omit [NeZero n] in
+lemma allCut_three : allCut 3 = 4 := by
+  have := allCut_eq_a 3
+  norm_num [a, Finset.sum_range_succ] at this
+  exact_mod_cast this
+
+omit [NeZero n] in
+lemma allCut_four : allCut 4 = 25 := by
+  have := allCut_eq_a 4
+  norm_num [a, Finset.sum_range_succ, Nat.choose_succ_succ, Nat.factorial] at this
+  exact_mod_cast this
+
+-- Signed inversions are exactly the rearrangements with two cuts.
+theorem card_cuts_eq_two_iff (α : hyperoctahedral n) :
+    (cuts α.1).card = 2 ↔ IsSignedInversion α := by
+  constructor
+  · intro h2
+    obtain ⟨i, j, hij, hS⟩ := Finset.card_eq_two.1 h2
+    set ℓ := (j - i).val with hℓ
+    have hℓpos : 0 < ℓ := by
+      rw [hℓ, Nat.pos_iff_ne_zero, Ne, ZMod.val_eq_zero, sub_eq_zero]; exact fun h => hij h.symm
+    have hℓn : ℓ < n := ZMod.val_lt _
+    refine ⟨i + 1, ℓ, hℓn.le, hℓpos, hℓn, genome_eq_of_genomeCuts_eq ?_ ?_⟩
+    · change cuts α.1 = cuts (inversion (i + 1) ℓ hℓn.le).1
+      rw [hS, cuts_inversion _ _ hℓpos hℓn, add_sub_cancel_right, Nat.cast_sub hℓpos, hℓ,
+        ZMod.natCast_zmod_val, Nat.cast_one]
+      congr 1
+      rw [Finset.singleton_inj]
+      ring
+    · change allCut (cuts α.1).card = 1
+      rw [h2, allCut_two]
+  · rintro ⟨s, ℓ, h, hℓ, hℓn, hq⟩
+    have := congrArg genomeCuts hq
+    change cuts α.1 = cuts (inversion s ℓ h).1 at this
+    rw [this, card_cuts_inversion s h hℓ hℓn]
+
 end Domains.Biology.ComputationalBiology.CircularRearrangementCuts
