@@ -45,6 +45,18 @@ example (p : ℕ → ℝ) (hp : ∀ i, 0 ≤ p i) (hanti : Antitone p)
   norm_num at h
   exact h
 
+/-- Every frequency vector with at most three alleles whose most frequent allele has frequency
+`1/2` has homozygosity between `(1/2) ^ 2 + 2 * (1/4) ^ 2 = 3/8` and `1/2` (item 3 with
+`f(x) = x ^ 2`). -/
+example (p : ℕ → ℝ) (hp : ∀ i, 0 ≤ p i) (hanti : Antitone p) (hvan : ∀ i, 3 ≤ i → p i = 0)
+    (hsum : ∑ᶠ i, p i = 1) (hM : p 0 = 1 / 2) :
+    3 / 8 ≤ ∑ᶠ i, p i ^ 2 ∧ ∑ᶠ i, p i ^ 2 ≤ 1 / 2 := by
+  have h := majorization_bounds_of_most_frequent_allele.2.2.1 (fun x : ℝ => x ^ 2)
+    (convexOn_pow 2) (by norm_num) (fun x _ => sq_nonneg x) 3 (by norm_num) p hp hanti hvan hsum
+  rw [hM, floor_fract_half.1, floor_fract_half.2] at h
+  norm_num at h
+  exact h
+
 /-- For `M = 2/5` the greedy vector of item 2 is `(2/5, 2/5, 1/5, 0, …)`, whose homozygosity
 `9/25` is the bound `⌊5/2⌋ * (2/5) ^ 2 + ({5/2} * (2/5)) ^ 2`, equal to
 `1 - M * (K - 1) * (2 - K * M)` with `K = 3` (items 2 and 6). -/

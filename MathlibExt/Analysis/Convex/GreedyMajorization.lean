@@ -46,10 +46,13 @@ and bounds `∑ i ∈ s, max (x i - r) 0` by `q * (M - r)`. For `r = 0` and `r =
 ## References
 
 * A. J. Aw, N. A. Rosenberg, *Bounding measures of genetic similarity and diversity using
-  majorization*, J. Math. Biol. 77 (2018), 711–737, Theorem 3.2(ii) and Theorem 3.9, which
-  prove the bound for continuous `f` that are nonnegative on `[0, 1]`, and vectors that sum to
-  `1` and whose largest entry is `M`, by showing that the greedy vector majorizes them and
-  applying Karamata's inequality.
+  majorization*, J. Math. Biol. 77 (2018), 711–737. For vectors that sum to `1`, with largest
+  entry `M`, `q = ⌊1/M⌋` and `r = 1 - q * M`, and for `f` continuous and convex on `[0, ∞)`
+  with `f 0 = 0`: Theorem 3.9 proves the bound for `f` nonnegative on `[0, 1]` and vectors of
+  length `I ≥ 2` (so `1/I ≤ M ≤ 1`), and Theorem 3.2(ii) for `f` nonnegative on `[0, ∞)`
+  with `p ↦ ∑ᵢ f (p i)` bounded on the vectors with finitely many nonzero nonnegative entries
+  that sum to `1`, and `M < 1`. Both show that the greedy vector majorizes the given vector
+  and apply Karamata's inequality.
 -/
 
 public section
@@ -200,9 +203,12 @@ The right side is the sum of the values of $f$ at the entries of the greedy vect
 $(M, \dots, M, r)$, with $q$ entries $M$.
 
 A. J. Aw and N. A. Rosenberg, *Bounding measures of genetic similarity and diversity using
-majorization*, J. Math. Biol. 77 (2018), 711–737, Theorems 3.2(ii) and 3.9, prove the case of
-a continuous $f$ that is nonnegative on $[0, 1]$, $\sum_{i \in s} x_i = 1$ and $M$ the largest
-$x_i$, where $q = \lfloor 1/M \rfloor$ and $r = 1 - q \cdot M$. -/
+majorization*, J. Math. Biol. 77 (2018), 711–737, prove the case $\sum_{i \in s} x_i = 1$, with
+$M$ the largest $x_i$, $q = \lfloor 1/M \rfloor$ and $r = 1 - q \cdot M$, for $f$ continuous
+and convex on $[0, \infty)$: Theorem 3.9 for $f$ nonnegative on $[0, 1]$ and $x$ of length
+$I \ge 2$ (so $1/I \le M \le 1$), and Theorem 3.2(ii) for $f$ nonnegative on $[0, \infty)$,
+with $p \mapsto \sum_i f(p_i)$ bounded on the vectors with finitely many nonzero nonnegative
+entries that sum to $1$, and $M < 1$. -/
 theorem ConvexOn.sum_le_mul_add_of_sum_eq {f : ℝ → ℝ} {M r : ℝ} {q : ℕ}
     (hf : ConvexOn ℝ (Set.Icc 0 M) f) (hf0 : f 0 = 0) {s : Finset ι} {x : ι → ℝ}
     (hx : ∀ i ∈ s, x i ∈ Set.Icc 0 M) (hr : r ∈ Set.Icc 0 M)
@@ -251,8 +257,10 @@ $(M, \dots, M, r)$, with $q$ entries $M$, in some order.
 
 A. J. Aw and N. A. Rosenberg, *Bounding measures of genetic similarity and diversity using
 majorization*, J. Math. Biol. 77 (2018), 711–737, Theorem 3.2, show for a strictly convex,
-continuous $f$ that is nonnegative on $[0, \infty)$ that among the decreasingly ordered vectors
-that sum to $1$, with first entry $M \in (0, 1)$, only the greedy vector attains the bound. -/
+continuous $f$ that is nonnegative on $[0, \infty)$, with $p \mapsto \sum_i f(p_i)$ bounded on
+the vectors with finitely many nonzero nonnegative entries that sum to $1$, that among the
+decreasingly ordered such vectors with first entry $M \in (0, 1)$, only the greedy vector
+attains the bound. -/
 theorem StrictConvexOn.sum_eq_mul_add_iff_of_sum_eq {f : ℝ → ℝ} {M r : ℝ} {q : ℕ}
     (hf : StrictConvexOn ℝ (Set.Icc 0 M) f) (hf0 : f 0 = 0) {s : Finset ι} {x : ι → ℝ}
     (hx : ∀ i ∈ s, x i ∈ Set.Icc 0 M) (hr : r ∈ Set.Ico 0 M)

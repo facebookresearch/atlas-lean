@@ -496,11 +496,12 @@ No continuity of $f$ and no boundedness of $F$ is assumed (the sums are finite),
 and 2 include $M = 1$.
 
 A. J. Aw and N. A. Rosenberg, *Bounding measures of genetic similarity and diversity using
-majorization*, J. Math. Biol. 77 (2018), 711–737: Theorem 3.2 (items 1 and 2, under the
-further assumptions that $f$ is continuous and nonnegative on $[0, \infty)$, that $F$ is
-bounded and that $M < 1$), Theorem 3.9 (items 3 and 4, for continuous $f$), Corollary 3.5
-(item 5), the identity after Theorem 3.2 that gives Theorem 3.1 (item 6), and Theorem 3.8
-(item 7, for $M < 1$). -/
+majorization*, J. Math. Biol. 77 (2018), 711–737, state items 1 and 2 in Theorem 3.2, for $f$
+continuous, convex and nonnegative on $[0, \infty)$ with $f(0) = 0$, $F$ bounded on frequency
+vectors and $M < 1$; items 3 and 4 in Theorem 3.9, for $f$ continuous and convex on
+$[0, \infty)$ and nonnegative on $[0, 1]$ with $f(0) = 0$; item 5 in Corollary 3.5; item 6 in
+the computation after Theorem 3.2 that derives Theorem 3.1, there for $M < 1$; and item 7 in
+Theorem 3.8, for $M < 1$. -/
 theorem majorization_bounds_of_most_frequent_allele :
     (∀ f : ℝ → ℝ, ConvexOn ℝ (Set.Ici 0) f → f 0 = 0 → (∀ x ∈ Set.Icc (0 : ℝ) 1, 0 ≤ f x) →
       ∀ p : ℕ → ℝ, (∀ i, 0 ≤ p i) → Antitone p → (Function.support p).Finite →
