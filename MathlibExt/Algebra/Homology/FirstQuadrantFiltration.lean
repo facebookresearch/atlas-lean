@@ -69,7 +69,8 @@ private theorem partialTotal_degree_hom_ext (p n : ℕ) {Y : C}
     have hc := h i' j hij
     unfold partialTotalComponent at hc
     dsimp only at hc
-    simpa only [eqToHom_refl, Category.id_comp, Category.comp_id, Category.assoc] using hc
+    simpa only [firstStupidTrunc, partialTotal, e, i', eqToHom_refl,
+      Category.id_comp, Category.comp_id, Category.assoc] using hc
   · have hz : IsZero (((K.firstStupidTrunc p).X i).X j) := by
       apply (HomologicalComplex.eval C (ComplexShape.down ℕ) j).map_isZero
       apply K.isZero_stupidTrunc_X (ComplexShape.embeddingDownNatInitialSegment p)
