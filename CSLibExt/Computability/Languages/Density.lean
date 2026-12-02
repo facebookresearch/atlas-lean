@@ -7,16 +7,17 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Cslib.Computability.Languages.Language
+public import CSLibExt.Computability.Languages.ContextFree.RightQuotient
 
 /-!
 # Prefix, suffix and infix density of languages
 
 The closures collect all prefixes, suffixes and contiguous infixes of words in a language,
-including the empty word exactly when the language is nonempty. Density under an operation
-means its result contains every finite word, including the empty word. Applying this to the
-three closures gives the respective notions of density, and applying it to the identity
-gives universality. No finiteness assumption on the alphabet is needed for these definitions.
+including the empty word exactly when the language is nonempty. For prefixes we use the existing
+right quotient by all words, `rightQuotientLang L ⊤`. Density under an operation means its result
+contains every finite word, including the empty word. Applying this to the three closures gives
+the respective notions of density, and applying it to the identity gives universality. No
+finiteness assumption on the alphabet is needed for these definitions.
 
 ## References
 
@@ -31,11 +32,6 @@ namespace Cslib.Language
 
 variable {α : Type*}
 
-/-- **Prefix closure.** The finite words that are prefixes of some word of `L`, including the
-empty prefix if `L` is nonempty. See Eremondi, Ibarra and McQuillan, Section 2. -/
-def prefixClosure (L : Language α) : Language α :=
-  {w | ∃ v ∈ L, w <+: v}
-
 /-- **Suffix closure.** The finite words that are suffixes of some word of `L`, including the
 empty suffix if `L` is nonempty. See Eremondi, Ibarra and McQuillan, Section 2. -/
 def suffixClosure (L : Language α) : Language α :=
@@ -47,21 +43,22 @@ def infixClosure (L : Language α) : Language α :=
   {w | ∃ v ∈ L, w <:+: v}
 
 /-- **Density under a language operation.** `L` is dense under `ρ` if `ρ L` is the language of
-all finite words, including the empty word. With `ρ` the prefix, suffix or infix closure this is
-prefix, suffix or infix density, respectively; with `ρ = id` this is universality.
-See Eremondi, Ibarra and McQuillan, Sections 1–2. -/
+all finite words, including the empty word. For the right quotient by all words, `suffixClosure`,
+and `infixClosure`, this is prefix, suffix, and infix density, respectively. With `ρ = id` it
+is universality. See Eremondi, Ibarra and McQuillan, Sections 1–2. -/
 def IsDenseUnder (ρ : Language α → Language α) (L : Language α) : Prop :=
   ρ L = ⊤
 
-/-- **Prefix membership by right extension.** A word `w` lies in the prefix closure of `L`
-exactly when `w ++ x` lies in `L` for some finite word `x`. -/
-theorem mem_prefixClosure_iff {L : Language α} {w : List α} :
-    w ∈ prefixClosure L ↔ ∃ x, w ++ x ∈ L := by
+/-- **Prefixes as a right quotient.** A word `w` belongs to the right quotient of `L` by all
+words exactly when it is a prefix of some word of `L`. -/
+theorem mem_rightQuotientLang_top_iff_prefix {L : Language α} {w : List α} :
+    w ∈ rightQuotientLang L ⊤ ↔ ∃ v ∈ L, w <+: v := by
+  rw [mem_rightQuotientLang]
   constructor
-  · rintro ⟨_, _, x, rfl⟩
-    exact ⟨x, ‹_ ∈ L›⟩
-  · rintro ⟨x, hx⟩
-    exact ⟨_, hx, List.prefix_append w x⟩
+  · rintro ⟨x, _, hx⟩
+    exact ⟨w ++ x, hx, List.prefix_append w x⟩
+  · rintro ⟨_, hv, x, rfl⟩
+    exact ⟨x, trivial, hv⟩
 
 /-- **Suffix membership by left extension.** A word `w` lies in the suffix closure of `L`
 exactly when `x ++ w` lies in `L` for some finite word `x`. -/
