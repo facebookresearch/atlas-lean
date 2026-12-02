@@ -20,16 +20,17 @@ challenge and rejected on the other one for the public key `g ^ 3`. Its success 
 exactly `1 / 2 = 1 / |C|` against `g ^ 3`, so the bound is attained, `1` against the public key
 `1`, and `3 / 5 = 1 / 5 + (4 / 5) (1 / 2)` in the direct-attack game.
 
-**Families.** With one challenge (`k = 0`), `2 ^ (-(k n * n)) = 1` is not negligible, so no class
-of admissible families that contains the guessing impersonators is secure. With the challenge sets
-`ZMod (2 ^ n)` (`k = 1`) the guessing impersonator succeeds with probability at least `2 ^ (-n)`.
+**Small challenge spaces.** With one challenge for every `n`, or with the `n + 1` challenges
+`ZMod (n + 1)`, `1 / |C n|` is not negligible, so no class of admissible families that contains
+the guessing impersonators is secure against direct attacks.
 
 **The security hypothesis can hold.** In `ZMod p` written multiplicatively, for primes
-`p ≥ 2 ^ (n * n)` and the `2 ^ (n * n)` challenges `0, …, 2 ^ (n * n) - 1` (`k n = n`), the guessing
+`p ≥ 2 ^ (n * n)` and the `2 ^ (n * n)` challenges `0, …, 2 ^ (n * n) - 1`, the guessing
 impersonator succeeds against a public key `g ^ x` with `x ≠ 0` only on its guess, so its advantage
 is at most `1 / |C| + 1 / p ≤ 2 / 2 ^ (n * n)`, which is negligible. The class whose only family is
 that of the guessing impersonators is then secure, so the hypotheses of the security clause of
-`guessing_impersonator_succeeds` hold together.
+`guessing_impersonator_succeeds` hold together; so do those of
+`guessing_impersonator_succeeds_two_pow`, with `k n = n`.
 -/
 
 @[expose] public section
@@ -37,18 +38,7 @@ that of the guessing impersonators is then secure, so the hypotheses of the secu
 namespace Cslib.Crypto.SchnorrGuessingAttackTests
 
 open Finset Cslib.Crypto.Framework Cslib.Crypto.PublicKey Cslib.Crypto.Identification.Schnorr
-open Cslib.Probability.PMF (uniformOfFintype uniformOfFintype_apply uniformOfFintype_prod)
-
-/-- Drawing `a` and then `b` uniformly is drawing the pair `(a, b)` uniformly. -/
-theorem bind_map_uniform {α β γ : Type*} [Fintype α] [Nonempty α] [Fintype β] [Nonempty β]
-    (f : α → β → γ) :
-    ((uniformOfFintype α).bind fun a => (uniformOfFintype β).map (f a)) =
-      (uniformOfFintype (α × β)).map fun p => f p.1 p.2 := by
-  rw [← uniformOfFintype_prod α β, PMF.map_bind]
-  congr 1
-  funext a
-  rw [PMF.map_comp]
-  rfl
+open Cslib.Probability.PMF (uniformOfFintype uniformOfFintype_apply)
 
 /-! ### A small group -/
 
@@ -57,6 +47,8 @@ abbrev G5 := Multiplicative (ZMod 5)
 
 /-- The generator `ofAdd 1`. -/
 abbrev g : G5 := Multiplicative.ofAdd 1
+
+theorem g_pow : g ^ 5 = 1 := by decide
 
 /-- Two challenges. -/
 abbrev C : Finset (ZMod 5) := {1, 2}
@@ -108,58 +100,76 @@ theorem winProb_impersonationAttempt_one :
 
 /-- In the direct-attack game it succeeds with probability `3 / 5`: on 60 of the 100 tuples of
 secret key, coins and challenge. -/
-theorem winProb_impersonationGame :
-    winProb (impersonationGame g C (guessingImpersonator g C)) = 3 / 5 := by
-  rw [impersonationGame]
-  simp only [impersonationAttempt]
-  rw [bind_map_uniform, winProb_map_uniform]
-  have h : (univ.filter fun p : ZMod 5 × (C × ZMod 5) × C =>
-      decide (Accepts g (gpow g p.1) ((guessingImpersonator g C).commit (gpow g p.1) p.2.1) p.2.2
-        ((guessingImpersonator g C).respond (gpow g p.1) p.2.1 p.2.2)) = true).card = 60 := by
+theorem winProb_directAttackGame_guessing :
+    winProb (directAttackGame g_pow C (guessingImpersonator g C)) = 3 / 5 := by
+  rw [directAttackGame, bind_map_uniform, winProb_map_uniform]
+  have h : (univ.filter fun p : (ZMod 5 × C × ZMod 5) × C =>
+      directAttackWins g_pow (guessingImpersonator g C) p.1 p.2 = true).card = 60 := by
     decide
   rw [h]
   simp only [Fintype.card_prod, ZMod.card, Fintype.card_coe, card_C]
   norm_num
 
 /-- The bound `1 / |C|` in the game. -/
-example : 1 / (2 : ℝ) ≤ winProb (impersonationGame g C (guessingImpersonator g C)) := by
-  simpa [card_C] using inv_card_le_winProb_impersonationGame g C
+example : 1 / (2 : ℝ) ≤ winProb (directAttackGame g_pow C (guessingImpersonator g C)) := by
+  simpa [card_C] using inv_card_le_winProb_directAttackGame g_pow C
 
-/-! ### Families -/
+/-! ### Small challenge spaces -/
 
 /-- One challenge. -/
 abbrev C₁ : Finset (ZMod 5) := {1}
 
 instance : Nonempty C₁ := ⟨⟨1, by decide⟩⟩
 
-/-- With one challenge for every `n` (`k = 0`), the protocol is secure against direct attacks for
-no class of admissible families that contains the guessing impersonators. -/
-example (Adm : ((n : ℕ) → ImpersonationAdversary G5 5 (C₁ × ZMod 5)) → Prop)
+/-- With one challenge for every `n`, the protocol is secure against direct attacks for no class
+of admissible families that contains the guessing impersonators. -/
+example (Adm : ((n : ℕ) → Impersonator G5 5 (C₁ × ZMod 5)) → Prop)
     (hA : Adm fun _ => guessingImpersonator g C₁) :
     ¬ AsymptoticallySecure
-      (fun _ (A : ImpersonationAdversary G5 5 (C₁ × ZMod 5)) =>
-        winProb (impersonationGame g C₁ A)) Adm := by
+      (fun _ (A : Impersonator G5 5 (C₁ × ZMod 5)) => winProb (directAttackGame g_pow C₁ A))
+      Adm := by
   intro hsec
-  have h := (guessing_impersonator_succeeds (G := fun _ => G5) (q := fun _ => 5) (fun _ => g)
-    (fun _ => C₁) (fun _ => 0) fun _ => by simp).2.2 Adm hA hsec
-  simp only [zero_mul, pow_zero, div_one] at h
+  have h := (guessing_impersonator_succeeds (G := fun _ => G5) (q := fun _ => 5)
+    (fun _ => g_pow) fun _ => C₁).2.2 Adm hA hsec
+  have h1 : C₁.card = 1 := by decide
+  simp only [h1, Nat.cast_one, div_one] at h
   exact not_negligibleAdv_const one_pos h
 
-/-- `ZMod (2 ^ n)`, written multiplicatively. -/
-abbrev GPow (n : ℕ) := Multiplicative (ZMod (2 ^ n))
+/-- `ZMod (n + 1)`, written multiplicatively. -/
+abbrev GS (n : ℕ) := Multiplicative (ZMod (n + 1))
 
-/-- Every residue is a challenge: `2 ^ (1 * n)` challenges. -/
-abbrev CPow (n : ℕ) : Finset (ZMod (2 ^ n)) := univ
+/-- Its generator `ofAdd 1`. -/
+abbrev gS (n : ℕ) : GS n := Multiplicative.ofAdd 1
 
-instance (n : ℕ) : Nonempty (CPow n) := ⟨⟨0, mem_univ _⟩⟩
+theorem gS_pow (n : ℕ) : gS n ^ (n + 1) = 1 := by
+  rw [gS, ← ofAdd_nsmul, nsmul_one, ZMod.natCast_self, ofAdd_zero]
 
-/-- With `2 ^ n` challenges, the guessing impersonator succeeds with probability at least
-`2 ^ (-n)` in the direct-attack game. -/
-example (n : ℕ) : 1 / (2 : ℝ) ^ (1 * n) ≤
-    winProb (impersonationGame (Multiplicative.ofAdd 1 : GPow n) (CPow n)
-      (guessingImpersonator (Multiplicative.ofAdd 1 : GPow n) (CPow n))) :=
-  (guessing_impersonator_succeeds (G := GPow) (fun n => Multiplicative.ofAdd 1) CPow
-    (fun _ => 1) fun n => by simp).2.1 n
+/-- Every residue is a challenge: `n + 1` challenges. -/
+abbrev CS (n : ℕ) : Finset (ZMod (n + 1)) := univ
+
+instance (n : ℕ) : Nonempty (CS n) := ⟨⟨0, mem_univ _⟩⟩
+
+/-- `n ↦ 1 / (n + 1)` is not negligible: it is not eventually below `1 / n ^ 2`. -/
+theorem not_negligibleAdv_inv_succ : ¬ NegligibleAdv fun n => 1 / ((n : ℝ) + 1) := by
+  intro h
+  obtain ⟨N, hN⟩ := h.eventually_le 2
+  have h1 := hN (N + 2) (by omega)
+  rw [div_le_div_iff₀ (by positivity) (by positivity)] at h1
+  push_cast at h1
+  nlinarith
+
+/-- With polynomially many challenges, here the `n + 1` residues of `ZMod (n + 1)`, the protocol
+is secure against direct attacks for no class of admissible families that contains the guessing
+impersonators. -/
+example (Adm : ((n : ℕ) → Impersonator (GS n) (n + 1) (CS n × ZMod (n + 1))) → Prop)
+    (hA : Adm fun n => guessingImpersonator (gS n) (CS n)) :
+    ¬ AsymptoticallySecure
+      (fun n (A : Impersonator (GS n) (n + 1) (CS n × ZMod (n + 1))) =>
+        winProb (directAttackGame (gS_pow n) (CS n) A)) Adm := by
+  intro hsec
+  have h := (guessing_impersonator_succeeds (q := fun n => n + 1) gS_pow CS).2.2 Adm hA hsec
+  simp only [card_univ, ZMod.card, Nat.cast_add, Nat.cast_one] at h
+  exact not_negligibleAdv_inv_succ h
 
 /-! ### A family in which the security hypothesis holds -/
 
@@ -186,6 +196,9 @@ abbrev GP (n : ℕ) := Multiplicative (ZMod (qP n))
 
 /-- Its generator `ofAdd 1`. -/
 noncomputable abbrev gP (n : ℕ) : GP n := Multiplicative.ofAdd 1
+
+theorem gP_pow (n : ℕ) : gP n ^ qP n = 1 := by
+  rw [gP, ← ofAdd_nsmul, nsmul_one, ZMod.natCast_self, ofAdd_zero]
 
 /-- The `2 ^ (n * n)` challenges `0, 1, …, 2 ^ (n * n) - 1`. -/
 noncomputable def CP (n : ℕ) : Finset (ZMod (qP n)) := (range (2 ^ (n * n))).image Nat.cast
@@ -243,10 +256,10 @@ theorem winProb_impersonationAttempt_le (n : ℕ) {x : ZMod (qP n)} (hx : x ≠ 
 /-- In the direct-attack game, the guessing impersonator succeeds with probability at most
 `1 / |C| + 1 / q`: on a challenge other than its guess it can succeed only for the secret key
 `0`. -/
-theorem winProb_impersonationGame_le (n : ℕ) :
-    winProb (impersonationGame (gP n) (CP n) (guessingImpersonator (gP n) (CP n))) ≤
+theorem winProb_directAttackGame_le (n : ℕ) :
+    winProb (directAttackGame (gP_pow n) (CP n) (guessingImpersonator (gP n) (CP n))) ≤
       1 / (CP n).card + 1 / qP n := by
-  rw [impersonationGame, winProb_bind, tsum_fintype]
+  rw [directAttackGame_eq_bind_impersonationAttempt, winProb_bind, tsum_fintype]
   have hμ : ∀ x : ZMod (qP n), ((uniformOfFintype (ZMod (qP n))) x).toReal = 1 / qP n :=
     fun x => by
       rw [uniformOfFintype_apply, ZMod.card, ENNReal.toReal_inv, ENNReal.toReal_natCast, one_div]
@@ -287,9 +300,9 @@ theorem negligibleAdv_two_div : NegligibleAdv fun n => 2 / (2 : ℝ) ^ (n * n) :
 
 /-- In this family the guessing impersonators have negligible advantage. -/
 theorem negligibleAdv_guessing : NegligibleAdv fun n =>
-    winProb (impersonationGame (gP n) (CP n) (guessingImpersonator (gP n) (CP n))) :=
+    winProb (directAttackGame (gP_pow n) (CP n) (guessingImpersonator (gP n) (CP n))) :=
   negligibleAdv_two_div.mono fun n => by
-    have h := winProb_impersonationGame_le n
+    have h := winProb_directAttackGame_le n
     have hq : 1 / (qP n : ℝ) ≤ 1 / 2 ^ (n * n) :=
       one_div_le_one_div_of_le (by positivity) (by exact_mod_cast le_qP n)
     rw [card_CP, Nat.cast_pow, Nat.cast_ofNat] at h
@@ -300,17 +313,23 @@ theorem negligibleAdv_guessing : NegligibleAdv fun n =>
 /-- So the protocol is secure against direct attacks by the class whose only family is that of
 the guessing impersonators. -/
 theorem secure_guessing : AsymptoticallySecure
-    (fun n (A : ImpersonationAdversary (GP n) (qP n) (CP n × ZMod (qP n))) =>
-      winProb (impersonationGame (gP n) (CP n) A))
+    (fun n (A : Impersonator (GP n) (qP n) (CP n × ZMod (qP n))) =>
+      winProb (directAttackGame (gP_pow n) (CP n) A))
     (· = fun n => guessingImpersonator (gP n) (CP n)) := by
   rintro A rfl
   exact negligibleAdv_guessing
 
 /-- The hypotheses of the security clause of `guessing_impersonator_succeeds` hold together, for
-`2 ^ (n * n)` challenges and that class, and its conclusion is that `2 ^ (-(n * n))` is
+this family and that class, and its conclusion is that `1 / |C n| = 2 ^ (-(n * n))` is
 negligible. -/
-example : NegligibleAdv fun n => 1 / (2 : ℝ) ^ (n * n) :=
-  (guessing_impersonator_succeeds gP CP (fun n => n) card_CP).2.2
+example : NegligibleAdv fun n => 1 / ((CP n).card : ℝ) :=
+  (guessing_impersonator_succeeds gP_pow CP).2.2
+    (· = fun n => guessingImpersonator (gP n) (CP n)) rfl secure_guessing
+
+/-- The same in the page's form, with `k n = n`: `2 ^ (-(n * n))` is negligible. -/
+example : NegligibleAdv fun n => 1 / (2 : ℝ) ^ ((n : ℝ) * n) :=
+  (guessing_impersonator_succeeds_two_pow gP_pow CP (fun n => n) fun n => by
+    rw [card_CP, ← Nat.cast_mul, Real.rpow_natCast, Nat.cast_pow, Nat.cast_ofNat]).2.2
     (· = fun n => guessingImpersonator (gP n) (CP n)) rfl secure_guessing
 
 end Cslib.Crypto.SchnorrGuessingAttackTests
