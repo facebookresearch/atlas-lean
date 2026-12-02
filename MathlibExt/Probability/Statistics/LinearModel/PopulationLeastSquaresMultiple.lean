@@ -35,8 +35,9 @@ error `ε` is square-integrable and uncorrelated with every predictor, the resid
   residual.
 * `isMinOn_population_least_squares_multiple_iff_of_posDef`: with a positive definite covariance
   matrix of the predictors, the unique minimizer is `(E[Y] - ∑ i, β i * E[X i], β)`.
-* `posDef_covariance_matrix_iff`: the covariance matrix of square-integrable random variables is
-  positive definite if and only if every nonzero combination of them has positive variance.
+
+`ProbabilityTheory.posDef_covariance_matrix_iff`, in
+`MathlibExt.Probability.Statistics.CovarianceMatrix`, says when that matrix is positive definite.
 
 The case of one predictor is `isMinOn_population_least_squares_iff` in
 `MathlibExt.Probability.Statistics.LinearModel.PopulationLeastSquares`.
@@ -44,7 +45,7 @@ The case of one predictor is `isMinOn_population_least_squares_iff` in
 
 public section
 
-open Matrix MeasureTheory ProbabilityTheory
+open MeasureTheory ProbabilityTheory
 
 namespace MathlibExt.Probability.Statistics.LinearModel
 
@@ -125,21 +126,6 @@ theorem isMinOn_population_least_squares_multiple_iff {Y : Ω → ℝ} {X : ι �
     have hs := sq_nonneg (μ[Y] - ∑ i, b' i * μ[X i] - a')
     simp only [sub_self, add_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow]
     linarith only [hv', hs]
-
-/-- **Positive definite covariance matrix.** Let `X i`, for `i` in a finite type `ι`, be
-square-integrable real random variables under the probability measure `μ`. The covariance matrix
-with entries `cov[X i, X j; μ]` is positive definite if and only if every combination
-`∑ i, d i * X i` with `d ≠ 0` has positive variance. -/
-theorem posDef_covariance_matrix_iff {X : ι → Ω → ℝ} (hX : ∀ i, MemLp (X i) 2 μ) :
-    (Matrix.of fun i j ↦ cov[X i, X j; μ]).PosDef ↔
-      ∀ d : ι → ℝ, d ≠ 0 → 0 < Var[fun ω ↦ ∑ i, d i * X i ω; μ] := by
-  have hv (d : ι → ℝ) : Var[fun ω ↦ ∑ i, d i * X i ω; μ] =
-      star d ⬝ᵥ ((Matrix.of fun i j ↦ cov[X i, X j; μ]) *ᵥ d) := by
-    rw [star_trivial]
-    exact
-      MathlibExt.Probability.Finance.PortfolioVariance.portfolio_variance_eq_dotProduct_mulVec hX
-  simp only [Matrix.posDef_iff_dotProduct_mulVec, (posSemidef_covariance_matrix hX).isHermitian,
-    true_and, hv]
 
 /-- **Population least squares with several predictors, unique minimizer.** Let `Y` and `X i`,
 for `i` in a finite type `ι`, be square-integrable real random variables under the probability

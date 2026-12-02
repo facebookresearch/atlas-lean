@@ -18,7 +18,6 @@ import Mathlib.Tactic.Ring
 
 open MeasureTheory ProbabilityTheory
 open Domains.Biology.StatisticalGenetics.GeneticNurture
-open MathlibExt.Probability.Statistics.LinearModel (posDef_covariance_matrix_iff)
 
 private theorem uniform_integral {α : Type*} [Fintype α] [Nonempty α] [MeasurableSpace α]
     [MeasurableSingletonClass α] (f : α → ℝ) :
