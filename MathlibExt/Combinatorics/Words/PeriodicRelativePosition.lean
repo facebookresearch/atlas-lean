@@ -54,7 +54,7 @@ private theorem letterPosition_add_count (hper : Function.Periodic w q)
   obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
   let p := fun i => w i = α
   let j := Nat.nth p n
-  -- `j` is the n-th occurrence, so exactly n - 1 occurrences precede it.
+  -- `j` is occurrence `n + 1`, so exactly `n` occurrences precede it.
   have hj : p j := Nat.nth_mem_of_infinite hα _
   have hjcount : Nat.count p j = n := Nat.count_nth_of_infinite hα _
   have hshift : (fun i => p (q + i)) = p := by
@@ -124,7 +124,7 @@ private theorem letterCount_eq_count_of_prefix (w : ℕ → Bool) (α : Bool) (u
     cases b <;> cases α <;> rfl
 
 -- If the word has no `false` before `m`, deleting `m` leading `true`s shifts it by `m`.
-private theorem iterate_deleteFirst_eq_shift {w : ℕ → Bool} {m : ℕ}
+private theorem iterate_deleteFirst_true_eq_shift {w : ℕ → Bool} {m : ℕ}
     (h : ∀ i < m, w i = true) :
     (fun v => deleteFirst v true)^[m] w = fun i => w (i + m) := by
   induction m with
@@ -137,8 +137,8 @@ private theorem iterate_deleteFirst_eq_shift {w : ℕ → Bool} {m : ℕ}
     omega
 
 -- A repeated gap block translates the strictly increasing enumeration of false positions.
-private theorem periodic_of_false_gaps {v : ℕ → Bool} {q : ℕ} (hq : 0 < q)
-    (hv : {i | v i = false}.Infinite) (h₀ : v 0 = false)
+private theorem exists_pos_periodic_of_letterPosition_diff_periodic {v : ℕ → Bool} {q : ℕ}
+    (hq : 0 < q) (hv : {i | v i = false}.Infinite) (h₀ : v 0 = false)
     (h : ∀ n, 1 ≤ n → letterPosition v false (n + q + 1) - letterPosition v false (n + q) =
       letterPosition v false (n + 1) - letterPosition v false n) :
     ∃ t, 0 < t ∧ Function.Periodic v t := by
@@ -240,7 +240,7 @@ public theorem letterPosition_diff_periodic_iff_deleteFirst_periodic {w : ℕ �
     rw [hm, ← Nat.nth_count hi]
     exact Nat.nth_monotone hp (Nat.zero_le _)
   have htrim : (fun v => deleteFirst v true)^[m] w = v := by
-    apply iterate_deleteFirst_eq_shift
+    apply iterate_deleteFirst_true_eq_shift
     intro i hi
     cases he : w i with
     | false => exact False.elim (hi.not_ge (hmin he))
@@ -266,7 +266,7 @@ public theorem letterPosition_diff_periodic_iff_deleteFirst_periodic {w : ℕ �
   rw [htrim]
   constructor
   · rintro ⟨q, hq, h⟩
-    apply periodic_of_false_gaps hq hv h₀
+    apply exists_pos_periodic_of_letterPosition_diff_periodic hq hv h₀
     intro n hn
     simpa (disch := omega) only [hgap] using h n hn
   · rintro ⟨q, hq, h⟩
