@@ -45,11 +45,14 @@ each query with an independent uniform message.
   default element, ciphertexts of decidable equality, and an adversary making at most `q` queries,
   `Pr[A wins] ≤ CPAadv[B] + q (q - 1) / (2 |M|)`, by the birthday bound
   `Cslib.Crypto.Birthday.collisionProb_le`.
-* `LRCPAAdversary.toCPA B t`: for `t ≥ 1`, the hybrid reduction from the left-or-right experiment
-  to the framework's CPA indistinguishability experiment `cpaGame`, which has one challenge and an
-  encryption oracle. It draws an index `i` uniformly below `t`, answers the queries of `B` before
-  query number `i` with encryptions of their right messages, submits query number `i` as its
-  challenge, and answers the later queries with encryptions of their left messages.
+* `LRCPAAdversary.toCPA B t`: for `t ≥ 1` and a message type with a default element, the hybrid
+  reduction from the left-or-right experiment to the framework's CPA indistinguishability
+  experiment `cpaGame`, which has one challenge and an encryption oracle. It draws an index `i`
+  uniformly below `t`, answers the queries of `B` before query number `i` with encryptions of their
+  right messages, submits query number `i` as its challenge, and answers the later queries with
+  encryptions of their left messages (a challenge of two default messages if `B` stops before
+  query number `i`). It is the adversary of Boneh and Shoup's proof of Theorem 5.1, with the
+  encryption oracle in place of the fresh keys of the multi-key game.
   `LRCPAAdversary.advantage_lrCpaExp_eq`: if `B` makes at most `q ≤ t` queries, then
   `CPAadv[B] = 2 t · cpaAdvantage S (B.toCPA t)` exactly (`cpaAdvantage` is the guessing advantage,
   half the distinguishing advantage). So
@@ -63,9 +66,10 @@ each query with an independent uniform message.
   (`AsymptoticallySecure` for `cpaAdvantage`) makes the winning probability of every admissible
   family negligible. The admissible classes are parameters, as in
   `CSLibExt.Crypto.Framework.Asymptotic`, which has no model of efficient computation;
-  `asymptoticallySecure_repeatGame_of_polyQueryCPASecure` is the instance for adversaries making
-  polynomially many queries (`PolyQueryCPASecure`), whose hypothesis on the reduction holds.
-* `cpa_rarely_repeats`: the statement of the page, the bound of `B` for `n`-bit messages, with
+  `asymptoticallySecure_repeatGame_of_polyQueryCPASecure` is the instance for adversaries with
+  coins in nonempty types making polynomially many queries (`PolyQueryCPASecure`), whose hypothesis
+  on the reduction holds.
+* `cpa_rarely_repeats`: the bound of `B` for the `n`-bit messages `BitVec n`, where
   `q (q - 1) / (2 · 2 ^ n) = C(q, 2) / 2 ^ n`, together with `asymptoticallySecure_repeatGame`.
 
 Exercise 5.12 states the bound `2 ε`, for the CPA advantage `ε` of an adversary built from `A`,
@@ -80,8 +84,8 @@ not by a hypothesis; so is that of `B.toCPA t`, which also draws an index below 
 ## References
 
 * D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6, 2023,
-  Section 2.2.1 (ciphers and their correctness), Section 5.3 (Attack Game 5.2 and
-  Definition 5.2) and Exercise 5.12.
+  Section 2.2.1 (ciphers and their correctness), Section 5.2 (Theorem 5.1 and its proof),
+  Section 5.3 (Attack Game 5.2 and Definition 5.2) and Exercise 5.12.
 -/
 
 @[expose] public section
@@ -384,7 +388,12 @@ and at the query of `B` number `i` stops and outputs that pair as its challenge.
 continues `B` with the challenge ciphertext as the answer to that query, answers every later query
 `(m₀, m₁)` of `B` by an oracle query on `m₀`, and outputs the bit of `B`. If `B` stops after at most
 `i` queries, the challenge pair is `(default, default)` and the second stage outputs the bit of `B`
-without querying. -/
+without querying. This is the adversary of Boneh and Shoup's proof of Theorem 5.1, which answers
+the queries of `B` other than number `i` with fresh keys of its own, with the encryption oracle in
+place of those keys.
+
+Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6, 2023,
+Section 5.2, proof of Theorem 5.1. -/
 noncomputable def toCPA [Inhabited M] (B : LRCPAAdversary M C R) (t : ℕ) [NeZero t] :
     CPAAdversary M C (R × ℕ) where
   coins := B.coins.bind fun r => (U (Fin t)).map fun i : Fin t => (r, (i : ℕ))
@@ -638,16 +647,17 @@ theorem asymptoticallySecure_repeatGame_of_polyQueryCPASecure {ℓ : ℕ → ℕ
    CPA experiment `lrCpaExp` (Attack Game 5.2), `W_b` being the event that `B` outputs `1` in
    Experiment `b`.
 2. Let `S n` be a correct private-key encryption scheme on the `ℓ n`-bit messages `BitVec (ℓ n)`
-   for every `n`, with ciphertexts of decidable equality, such that `2 ^ (-ℓ n)` is negligible
-   (`NegligibleAdv`). Let a class of admissible families of repeated-ciphertext adversaries with
-   coins in `R n` and a class of admissible families of CPA adversaries (`CPAAdversary`) with
-   coins in `(R n × (ℕ → BitVec (ℓ n))) × ℕ` be given such that every admissible family `A` of
-   repeated-ciphertext adversaries has a polynomial `p` with natural coefficients for which every
-   `A n` makes at most `p n` queries along every path and the family of the hybrid reductions
-   `((A n).toLRCPA (p n)).toCPA (p n + 1)` (`LRCPAAdversary.toCPA`) is admissible. If every
-   admissible family of CPA adversaries has negligible CPA advantage (`cpaAdvantage`, the guessing
-   advantage in the CPA indistinguishability experiment `cpaGame`), then every admissible family
-   of repeated-ciphertext adversaries obtains two equal ciphertexts with negligible probability.
+   for every `n`, with keys in any types and ciphertexts of decidable equality, such that
+   `2 ^ (-ℓ n)` is negligible (`NegligibleAdv`). Let a class of admissible families of
+   repeated-ciphertext adversaries with coins in `R n` and a class of admissible families of CPA
+   adversaries (`CPAAdversary`) with coins in `(R n × (ℕ → BitVec (ℓ n))) × ℕ` be given such that
+   every admissible family `A` of repeated-ciphertext adversaries has a polynomial `p` with natural
+   coefficients for which every `A n` makes at most `p n` queries along every path and the family
+   of the hybrid reductions `((A n).toLRCPA (p n)).toCPA (p n + 1)` (`LRCPAAdversary.toCPA`) is
+   admissible. If every admissible family of CPA adversaries has negligible CPA advantage
+   (`cpaAdvantage`, the guessing advantage in the CPA indistinguishability experiment `cpaGame`),
+   then every admissible family of repeated-ciphertext adversaries obtains two equal ciphertexts
+   with negligible probability.
 
 Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6, 2023,
 Exercise 5.12 and Section 5.3, Attack Game 5.2. -/
