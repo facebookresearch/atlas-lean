@@ -11,4 +11,5 @@ Models of cells and cell populations: cell-cycle clustering and coupled oscillat
 - [Structured and delay models of hematopoiesis](structured-and-delay-models-of-hematopoiesis/README.md)
 - [Synchronization through a shared medium](synchronization-through-a-shared-medium/README.md)
 - [Transient dynamics and tolerance](transient-dynamics-and-tolerance/README.md)
+- [Cellular and biochemical dynamics](cellular-and-biochemical-dynamics/README.md)
 - [Cell populations, physiology and cell mechanics](cell-populations-physiology-and-mechanics/README.md)
