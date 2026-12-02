@@ -22,6 +22,14 @@ import Mathlib.Tactic.Ring
 /-!
 # Weighted trinomial diagonals
 
+For `n > 0` and an arbitrary rational formal power series `f`, Otmani's Theorem 32 expresses
+the general weighted diagonal sum as the coefficient of degree `2 * n` in a prefactor
+times a substitution into `f`. Riordan summation (`riordan_array_sum_eq_coeff_subst`)
+expands the substituted series, and the rational-series trinomial formula
+(`trinomialCoefficient_eq_coeff`) evaluates the resulting coefficient terms. Lemma 31
+(`trinomialCoefficient_absorption`) combines the shifted terms to recover the weight
+`n / (n - k)`.
+
 We encode the signed diagonal in powers of `P = X - X ^ 2 + X ^ 3`.
 Differentiation accounts for the weight, and the resulting geometric sum is evaluated by
 splitting `X * P' / (1 - P)` into `X / (1 - X) - 2 * X ^ 2 / (1 + X ^ 2)`.
