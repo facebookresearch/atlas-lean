@@ -286,13 +286,14 @@ rounding errors and `Δ = maxRelRoundingError b a = ⨆ j, Δ_j` for their supre
 
 Source: S. Böcker, M. C. Letzel, Zs. Lipták, A. Pervukhin, "SIRIUS: decomposing isotope patterns
 for metabolite identification", Bioinformatics 25 (2009) 218–224, Section 3.1, which states
-`0 ≤ Δ_j < 1 / a_j`, the two bounds, that false positives are sorted out by checking the real
+`0 ≤ Δ_j ≤ 1 / a_j`, the two bounds, that false positives are sorted out by checking the real
 inequality, that the upper bound is tight, that the correction adds about `Δ u` integers to the
 `(u - l) b` of the naive interval, independently of `u - l`, and, for CHNOPS and `b = 10⁵`,
 `Δ = Δ_H = 0.492936` and `492` more integers at `M₀ = 1000`. The masses are the AME2003 atomic
 masses (G. Audi, A. H. Wapstra, C. Thibault, Nuclear Physics A 729 (2003) 337–676), which the
-source cites for isotope masses (Section 2). The positivity of the rounded masses, the exact
-counts, the finite enumeration and the vectors attaining the bound are not in the source. -/
+source cites for isotope masses (Section 2). The strict bound `Δ_j < 1 / a_j`, the positivity of
+the rounded masses, the exact counts, the finite enumeration and the vectors attaining the bound
+are not in the source. -/
 theorem roundingCorrectedDecomposition_spec {a : Fin n → ℝ} (ha : ∀ j, 0 < a j) {b : ℝ}
     (hb : 0 < b) {l u : ℝ} (hl : 0 < l) (hlu : l ≤ u) :
     (∀ j, 0 < ⌈b * a j⌉ ∧ 0 ≤ relRoundingError b a j ∧ relRoundingError b a j < 1 / a j) ∧
