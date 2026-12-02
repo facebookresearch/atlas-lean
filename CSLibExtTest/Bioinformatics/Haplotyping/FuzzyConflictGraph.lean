@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Bioinformatics.Haplotyping.FuzzyConflictGraph
+public import CSLibExt.Bioinformatics.Haplotyping.MECFailure
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.FinCases
 
@@ -67,6 +68,13 @@ private theorem emptyCoverage :
 -- The equality characterization applies with no nonempty-union hypothesis.
 private theorem emptyPivot : interFragmentDist (fun _ : Fin 0 => none) (fun _ => none) = 1 / 2 :=
   (interFragmentDist_eq_half_iff _ _).2 (by decide)
+
+/-- For every read matrix `D` with `r` reads and `n` sites and every haplotype `h`, the MEC
+score against `h` and its pointwise complement equals `D.profiledMEC h`. -/
+theorem mecScore_eq_profiledMEC {r n : ℕ} (D : ReadData r n) (h : Fin n → Bool) :
+    mecScore D.allele h (fun j => !(h j)) = D.profiledMEC h := by
+  simp only [mecScore, ReadData.profiledMEC, coveredHamming, ReadData.rowFlips,
+    ReadData.covered, Bool.xor_false, Bool.xor_true]
 
 -- The row minima against the constant haplotypes are 0, 0, and 1.
 private theorem paperMEC : mecScore rows (fun _ => false) (fun _ => true) = 1 := by decide
