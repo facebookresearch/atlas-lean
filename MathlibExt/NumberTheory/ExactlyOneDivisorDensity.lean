@@ -387,9 +387,15 @@ public theorem exactlyOneDivisorDensityAntitoneAtOne_holds :
   exact ExactlyOneDivisorDensity.deltaOne_succ_le hm
 
 set_option maxRecDepth 2048 in
-/-- The sequence `(δ₁(3, m))_{m ≥ 5}` is not unimodal: Cambie's values
-`δ₁(3, 6) = 7/20`, `δ₁(3, 7) = 1/3` and `δ₁(3, 8) = 38/105` give a strict dip at `m = 7`.
-This refutes the claim that `δ₁(n, m)` is unimodal on `m ≥ n + 2` for every `n ≥ 1`. -/
+/--
+Cambie computed `δ₁(3, 6) = 7/20`, `δ₁(3, 7) = 1/3` and `δ₁(3, 8) = 38/105`, so
+`δ₁(3, 7) < min(δ₁(3, 6), δ₁(3, 8))` and the sequence `(δ₁(3, m))_{m ≥ 5}` is not unimodal.
+erdosproblems.com/692 lists the problem as disproved. Source: T. F. Bloom,
+Erdős Problems, Problem #692, https://www.erdosproblems.com/692 (status DISPROVED (LEAN));
+resolution: S. Cambie, Resolution of Erdős' problems about unimodularity, arXiv:2501.10333 (2025),
+Section 1: δ₁(3, 6) = 7/20, δ₁(3, 7) = 1/3, δ₁(3, 8) = 38/105, so (δ₁(3, m))_{m ≥ 5} is not
+unimodal, https://arxiv.org/abs/2501.10333.
+-/
 public theorem exactlyOneDivisorDensityUnimodal_refuted : ¬ exactlyOneDivisorDensityUnimodal := by
   have density_of_count (m L c : ℕ) (hL : 0 < L) (hperiod : ∀ d ∈ Ioo 3 m, d ∣ L)
       (hcount : ((range L).filter (fun x ↦ ((Ioo 3 m).filter (· ∣ x)).card = 1)).card = c) :
