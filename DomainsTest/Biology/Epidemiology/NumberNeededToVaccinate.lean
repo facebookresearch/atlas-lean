@@ -91,20 +91,28 @@ example (x C R : ℝ) (hx : x ≠ 0) (hC : C ≠ 0) :
   simp only [procedureMortality, zero_mul, zero_add]
   field_simp
 
-/-! ### Monotonicity in the incidence
+/-! ### Monotonicity
 
-Doubling the incidence to `D = 2/1000` lowers both numbers and their ratio. -/
+Doubling the incidence to `D = 2/1000` lowers both numbers and their ratio, and so does doubling
+the case fatality to `C = 2/100`. -/
 
 example : community (2 / 1000) (1 / 100) < community (1 / 1000) (1 / 100) :=
-  (strictAntiOn_community_numberNeededToVaccinate (I := 1 / 50) (R := 1 / 10)
-    (by norm_num [procedureMortality]) (by norm_num : (0 : ℝ) < 1 / 1000)
-    (by norm_num)).1 (by norm_num) (by norm_num) (by norm_num)
+  strictAntiOn_community_numberNeededToVaccinate.1 (by norm_num : (0 : ℝ) < 1 / 100)
+    (by norm_num) (by norm_num) (by norm_num)
 
 example : numberNeededToVaccinate (2 / 1000) (1 / 100) (1 / 50) (1 / 10) <
     numberNeededToVaccinate (1 / 1000) (1 / 100) (1 / 50) (1 / 10) :=
-  (strictAntiOn_community_numberNeededToVaccinate (by norm_num [procedureMortality])
-    (by norm_num : (0 : ℝ) < 1 / 1000) (by norm_num)).2.1 (by norm_num) (by norm_num)
-    (by norm_num)
+  strictAntiOn_community_numberNeededToVaccinate.2.1 (by norm_num [procedureMortality])
+    (by norm_num : (0 : ℝ) < 1 / 100) (by norm_num) (by norm_num) (by norm_num)
+
+example : community (1 / 1000) (2 / 100) < community (1 / 1000) (1 / 100) :=
+  strictAntiOn_community_numberNeededToVaccinate.2.2.1 (by norm_num : (0 : ℝ) < 1 / 1000)
+    (by norm_num) (by norm_num) (by norm_num)
+
+example : numberNeededToVaccinate (1 / 1000) (2 / 100) (1 / 50) (1 / 10) <
+    numberNeededToVaccinate (1 / 1000) (1 / 100) (1 / 50) (1 / 10) :=
+  strictAntiOn_community_numberNeededToVaccinate.2.2.2 (by norm_num [procedureMortality])
+    (by norm_num : (0 : ℝ) < 1 / 1000) (by norm_num) (by norm_num) (by norm_num)
 
 example : community (2 / 1000) (1 / 100) /
       numberNeededToVaccinate (2 / 1000) (1 / 100) (1 / 50) (1 / 10) <
@@ -131,12 +139,17 @@ private theorem infected_real :
   rw [uniformOn_real]
   norm_num
 
-private theorem fatal_cond_real :
-    (uniformOn Set.univ : Measure (Fin 4))[|(({0, 1} : Finset (Fin 4)) : Set (Fin 4))].real
-      (({0, 2} : Finset (Fin 4)) : Set (Fin 4)) = 1 / 2 := by
+private theorem cond_uniformOn_real (s t : Finset (Fin 4)) :
+    (uniformOn Set.univ : Measure (Fin 4))[|(s : Set (Fin 4))].real (t : Set (Fin 4)) =
+      (s.card / 4 : ℝ)⁻¹ * ((s ∩ t).card / 4) := by
   rw [measureReal_def, cond_apply (Finset.measurableSet _), ENNReal.toReal_mul,
     ENNReal.toReal_inv, ← measureReal_def, ← measureReal_def, ← Finset.coe_inter,
     uniformOn_real, uniformOn_real]
+
+private theorem fatal_cond_real :
+    (uniformOn Set.univ : Measure (Fin 4))[|(({0, 1} : Finset (Fin 4)) : Set (Fin 4))].real
+      (({0, 2} : Finset (Fin 4)) : Set (Fin 4)) = 1 / 2 := by
+  rw [cond_uniformOn_real]
   norm_num [show ({0, 1} ∩ {0, 2} : Finset (Fin 4)) = {0} by decide]
 
 -- On each of the `365` days of a year, so `𝔼[number of fatal infections] = 365 / 4`.
@@ -145,6 +158,55 @@ example : ∫ ω, ∑ _i : Fin 365, ((({0, 1} : Finset (Fin 4)) : Set (Fin 4)) �
       ∂(uniformOn Set.univ : Measure (Fin 4)) = 365 / 4 := by
   rw [integral_sum_indicator_inter_eq_mul (fun _ ↦ Finset.measurableSet _)
     (fun _ ↦ Finset.measurableSet _) (fun _ ↦ infected_real) (fun _ ↦ fatal_cond_real)]
+  norm_num
+
+/-! ### The procedure-attributable mortality
+
+The hypotheses of `procedureMortality_eq_measureReal_sub` are satisfiable: under the uniform
+probability on four outcomes, the infection `{0, 1}` has probability `I = 1/2`, and the death
+`{0, 1, 2}` has probability `1` given the infection and `1/2` without it, so that the crude
+difference in mortality is `R = 1/2`. Then `S = I R = 1/4 = P(death) - P(death | not infected)`,
+with `P(death) = 3/4`. -/
+
+private theorem death_cond_infected :
+    (uniformOn Set.univ : Measure (Fin 4))[|(({0, 1} : Finset (Fin 4)) : Set (Fin 4))].real
+      (({0, 1, 2} : Finset (Fin 4)) : Set (Fin 4)) = 1 := by
+  rw [cond_uniformOn_real]
+  norm_num [show ({0, 1} ∩ {0, 1, 2} : Finset (Fin 4)) = {0, 1} by decide]
+
+private theorem death_cond_uninfected :
+    (uniformOn Set.univ : Measure (Fin 4))[|(({0, 1} : Finset (Fin 4)) : Set (Fin 4))ᶜ].real
+      (({0, 1, 2} : Finset (Fin 4)) : Set (Fin 4)) = 1 / 2 := by
+  rw [← Finset.coe_compl, cond_uniformOn_real]
+  norm_num [show ({0, 1}ᶜ ∩ {0, 1, 2} : Finset (Fin 4)) = {2} by decide,
+    show ({0, 1}ᶜ : Finset (Fin 4)) = {2, 3} by decide]
+
+private theorem crude_difference :
+    (uniformOn Set.univ : Measure (Fin 4))[|(({0, 1} : Finset (Fin 4)) : Set (Fin 4))].real
+        (({0, 1, 2} : Finset (Fin 4)) : Set (Fin 4)) -
+      (uniformOn Set.univ : Measure (Fin 4))[|(({0, 1} : Finset (Fin 4)) : Set (Fin 4))ᶜ].real
+        (({0, 1, 2} : Finset (Fin 4)) : Set (Fin 4)) = 1 / 2 := by
+  rw [death_cond_infected, death_cond_uninfected]
+  norm_num
+
+example : (uniformOn Set.univ : Measure (Fin 4)).real
+    (({0, 1, 2} : Finset (Fin 4)) : Set (Fin 4)) = 3 / 4 := by
+  rw [uniformOn_real]
+  norm_num
+
+-- `P(death) - P(death | not infected) = I R = 1/4`.
+example : (uniformOn Set.univ : Measure (Fin 4)).real
+      (({0, 1, 2} : Finset (Fin 4)) : Set (Fin 4)) -
+    (uniformOn Set.univ : Measure (Fin 4))[|(({0, 1} : Finset (Fin 4)) : Set (Fin 4))ᶜ].real
+      (({0, 1, 2} : Finset (Fin 4)) : Set (Fin 4)) = 1 / 4 := by
+  rw [← (procedureMortality_eq_measureReal_sub (Finset.measurableSet _) infected_real
+    crude_difference).1]
+  norm_num [procedureMortality]
+
+-- So `NNV_surgical = 1 / (1/4 + 335 D C)` for all `D` and `C`.
+example (D C : ℝ) : numberNeededToVaccinate D C (1 / 2) (1 / 2) = 1 / (1 / 4 + 335 * D * C) := by
+  rw [(procedureMortality_eq_measureReal_sub (Finset.measurableSet _) infected_real
+    crude_difference).2 D C, uniformOn_real, death_cond_uninfected]
   norm_num
 
 end Domains.Biology.Epidemiology.NumberNeededToVaccinate.Tests
