@@ -252,21 +252,6 @@ theorem_wanted compProdSum_fibStep_triple (m p n : ℕ)
         ∑ j ∈ Finset.range (n + 1),
           fibStep p j * fibStep m (n - j)
 
-/-- **Closed form of the Fibonacci–tribonacci–tetranacci triple sum.** Write $F_k$, $T_k$ and
-$Q_k$ for the Fibonacci $2$-, $3$- and $4$-step numbers, and write $\sum_{K(3,n)}$ for a sum over
-all $(k_1, k_2, k_3) \in \mathbb{N}^3$ with $k_1 + k_2 + k_3 = n$. For every natural number $n$,
-$$
-\sum_{K(3,n)} F_{k_1} T_{k_2} Q_{k_3} = Q_{n+4} + Q_{n+2} - T_{n+5} + F_{n+3}.
-$$
-
-Source: Robert Frontczak and Karol Gryszka, "General
-Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Theorem 26. -/
-theorem_wanted compProdSum_fib_trib_tetra (n : ℕ) :
-    compProdSum (fun i k => ![fibStep 2, fibStep 3, fibStep 4] i k) n =
-      fibStep 4 (n + 4) + fibStep 4 (n + 2) - fibStep 3 (n + 5) +
-        fibStep 2 (n + 3)
-
 /-- **Convolution of four consecutive Fibonacci step sequences.** Write $F^{(s)}_k$ for the
 Fibonacci $s$-step numbers, and write $\sum_{K(4,N)}$ for a sum over all
 $(k_1, k_2, k_3, k_4) \in \mathbb{N}^4$ with $k_1 + k_2 + k_3 + k_4 = N$. For all natural numbers
