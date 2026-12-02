@@ -61,7 +61,7 @@ open Multiplicative SemidirectProduct Subgroup
 /-- **Characteristics of the four planes.** The base uses the primes `2, 5, 11, 17`, in order. -/
 def blockPrime (i : Fin 4) : ℕ := ![2, 5, 11, 17] i
 
-/-- **The characteristic of each plane.** The index order is `2, 5, 11, 17`. -/
+/- The four defining values of `blockPrime`, in index order. -/
 theorem blockPrime_values :
     blockPrime 0 = 2 ∧ blockPrime 1 = 5 ∧ blockPrime 2 = 11 ∧ blockPrime 3 = 17 :=
   ⟨rfl, rfl, rfl, rfl⟩
@@ -93,12 +93,12 @@ def rotation (p : ℕ) : MulAut (Multiplicative (ZMod p × ZMod p)) where
       (-v.toAdd.2 + -w.toAdd.2, (v.toAdd.1 - v.toAdd.2) + (w.toAdd.1 - w.toAdd.2))
     ext <;> simp <;> ring
 
-/-- **Rotation in coordinates.** The two coordinates of the rotated vector are `-v` and `u - v`. -/
+/- The defining coordinate formula for `rotation`. -/
 theorem rotation_apply (p : ℕ) (v : Multiplicative (ZMod p × ZMod p)) :
     (rotation p v).toAdd = (-v.toAdd.2, v.toAdd.1 - v.toAdd.2) := rfl
 
-/-- **Three rotations.** Cubing the plane rotation gives the identity. -/
-theorem rotation_cube (p : ℕ) : rotation p ^ 3 = 1 := by
+/- Cubing the plane rotation gives the identity. -/
+private theorem rotation_cube (p : ℕ) : rotation p ^ 3 = 1 := by
   ext v : 1
   apply toAdd.injective
   simp only [pow_succ, pow_zero, one_mul, MulAut.mul_apply, MulAut.one_apply, rotation_apply]
@@ -110,8 +110,7 @@ theorem rotation_cube (p : ℕ) : rotation p ^ 3 = 1 := by
 def weight (q : Complement) (i : Fin 4) : ZMod 3 :=
   ![q.toAdd.2, q.toAdd.1, q.toAdd.1 + q.toAdd.2, q.toAdd.1 - q.toAdd.2] i
 
-/-- **Weights in coordinates.** The two axes and the two diagonals in the complement give the
-four rotation exponents. -/
+/- The four defining values of `weight`, in plane order. -/
 theorem weight_values (q : Complement) :
     weight q 0 = q.toAdd.2 ∧ weight q 1 = q.toAdd.1 ∧
       weight q 2 = q.toAdd.1 + q.toAdd.2 ∧ weight q 3 = q.toAdd.1 - q.toAdd.2 :=
@@ -147,8 +146,7 @@ def action : Complement →* MulAut Base where
     rw [← pow_mod_orderOf T ((weight q i).val + (weight r i).val),
       ← pow_mod_orderOf T (((weight q i).val + (weight r i).val) % 3), Nat.mod_mod_of_dvd _ hd]
 
-/-- **Coordinatewise action.** A complement element rotates each plane by its weight at that
-plane. -/
+/- The defining coordinate formula for `action`. -/
 theorem action_apply (q : Complement) (v : Base) (i : Fin 4) :
     action q v i = (rotation (blockPrime i) ^ (weight q i).val) (v i) := rfl
 
@@ -234,7 +232,7 @@ private theorem base_intersection_trivial (x : Counterexample) (hn : (zpowers x)
 /-- **The distinguished vector.** The vector `(1, 0)` in every plane. -/
 def diagonal : Base := fun _ => ofAdd (1, 0)
 
-/-- **Coordinates of the distinguished vector.** Every block of `diagonal` is `(1, 0)`. -/
+/- The defining coordinate formula for `diagonal`. -/
 theorem diagonal_apply (i : Fin 4) : diagonal i = ofAdd (1, 0) := rfl
 
 private theorem complement_eq_one_of_fix_diagonal (q : Complement)
