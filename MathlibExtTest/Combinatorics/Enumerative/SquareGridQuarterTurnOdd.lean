@@ -48,7 +48,8 @@ private theorem fourCycle_pow_four : fourCycle ^ 4 = 1 := by
 
 example : fourCycle ^ 2 ≠ 1 := by
   intro h
-  exact (by decide +kernel : (fourCycle ^ 2) 0 ≠ (1 : Equiv.Perm (Fin 5)) 0) (DFunLike.congr_fun h 0)
+  exact (by decide +kernel : (fourCycle ^ 2) 0 ≠ (1 : Equiv.Perm (Fin 5)) 0)
+    (DFunLike.congr_fun h 0)
 
 example : fixedTilingCount (cellR 3) fourCycle = 25 := by
   rw [squareGrid_r_odd 3 fourCycle fourCycle_pow_four (by decide)]
@@ -63,7 +64,7 @@ example : fixedTilingCount (cellR3 3) fourCycle = 25 := by
 example : Fintype.card {F : Fin 2 → Fin 3 //
     ∀ a, F (Equiv.swap 0 1 a) = Equiv.swap (0 : Fin 3) 1 (F a)} = 3 := by
   rw [Fintype.card_congr
-    (OddQuarterTurn.tilingsCongr finTwoEquiv (Equiv.swap 0 1) not (by decide)
+    (fixedTilingsCongr finTwoEquiv (Equiv.swap 0 1) not (by decide)
       (Equiv.swap (0 : Fin 3) 1))]
   decide +kernel
 
