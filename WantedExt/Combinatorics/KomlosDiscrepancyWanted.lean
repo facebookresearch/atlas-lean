@@ -98,18 +98,6 @@ def bansalJiang2025LittleSqrtLogUpperBound : Prop :=
   ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, 3 ≤ N ∧ ∀ n : ℕ, N ≤ n →
     dimensionConstant n ≤ ENNReal.ofReal (ε * Real.sqrt (Real.log n))
 
-/-- Kunisky's finite lower bound in every dyadic dimension `2 ^ k`.
-
-Source: Kunisky, SIAM J. Discrete Math. 37 (2023), arXiv:2111.02974,
-Theorem 1.1. The bound equals `1 + √2 - √2 * 2 ^ (-k / 2)`, so it approaches
-`1 + √2` from below; no finite-dimensional attainment of that endpoint is
-asserted. -/
-def kuniskyInfinitelyManyDimensionsLowerBound : Prop :=
-  ∀ k : ℕ,
-    ENNReal.ofReal
-      ((2 : ℝ) ^ (-(k : ℝ) / 2) + ∑ a ∈ Finset.Icc 1 k, (2 : ℝ) ^ (-(a : ℝ) / 2)) ≤
-      dimensionConstant (2 ^ k)
-
 /-- **Beck–Spencer–Gluskin logarithmic upper bound for the Komlós constant.** There are a real
 number $c > 0$ and a natural number $N \ge 3$ such that for every natural number $n \ge N$, the
 Komlós constant in dimension $n$ (the supremum of the discrepancy of real $n \times n$ matrices
@@ -158,10 +146,5 @@ logarithm. In other words, the Komlós constant in dimension $n$ is $o(\sqrt{\lo
 Source: BJ2025, arXiv2508.03961, the improvement reported in its abstract. -/
 theorem_wanted bansalJiang2025LittleSqrtLogUpperBound_holds :
   bansalJiang2025LittleSqrtLogUpperBound
-
-/-- Source: Kunisky, SIAM J. Discrete Math. 37 (2023), arXiv:2111.02974,
-Theorem 1.1, at each dyadic dimension `2 ^ k`. -/
-theorem_wanted kuniskyInfinitelyManyDimensionsLowerBound_holds :
-  kuniskyInfinitelyManyDimensionsLowerBound
 
 end KomlosDiscrepancyWanted
