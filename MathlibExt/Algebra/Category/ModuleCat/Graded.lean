@@ -859,10 +859,8 @@ noncomputable def gradedRingObject : GradedModuleCat (𝒜 := 𝒜) where
             · obtain ⟨n, rfl⟩ : ∃ n : ℕ, Int.ofNat n = z :=
                 ⟨z.toNat, Int.toNat_of_nonneg hz⟩
               have hgrade : gradedRingObjectGrade (𝒜 := 𝒜) (Int.ofNat n) =
-                  AddSubgroup.ofClass (𝒜 n) := by
-                have htn : (Int.ofNat n).toNat = n := by simp
-                unfold gradedRingObjectGrade
-                rw [ite_eq_left hz, htn]
+                  AddSubgroup.ofClass (𝒜 n) :=
+                gradedRingObjectGrade_intOfNat (𝒜 := 𝒜) n
               have hv : (v : R) ∈ AddSubgroup.ofClass (𝒜 n) := hgrade ▸ v.2
               have hv' : (v : R) ∈ 𝒜 n := hv
               have hcoe : DirectSum.coeAddMonoidHom
