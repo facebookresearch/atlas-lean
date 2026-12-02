@@ -1754,6 +1754,127 @@ theorem isChordDiagramOn_of_isNCMatching [Finite V] (hA : Function.Involutive A)
       rw [hf.invol b hyb] at this
       exact this
 
+-- The non-crossing chord diagrams on the cycle through `v` are counted by `C_{halfLen}`.
+theorem card_chordDiagramOn [Finite V] (hA : Function.Involutive A) (hAf : ∀ v, A v ≠ v)
+    (hB : Function.Involutive B) (hBf : ∀ v, B v ≠ v) (v : V) :
+    Nat.card {N // IsChordDiagramOn A B ((breakpointGraph A B).connectedComponentMk v) N} =
+      catalan (halfLen A B v) := by
+  set G := breakpointGraph A B
+  have hK : ∀ u, G.connectedComponentMk u = G.connectedComponentMk v ↔ G.Reachable v u :=
+    fun u => by rw [ConnectedComponent.eq]; exact ⟨fun h => h.symm, fun h => h.symm⟩
+  let e : {N // IsChordDiagramOn A B (G.connectedComponentMk v) N} ≃
+      NoncrossingPartition.NCMatching (2 * halfLen A B v) :=
+    { toFun := fun N => ⟨toPositions A B v N.1, isNCMatching_of_isChordDiagramOn hA hAf hB hBf N.2⟩
+      invFun := fun f => ⟨ofPositions A B v f.1,
+        isChordDiagramOn_of_isNCMatching hA hAf hB hBf f.2⟩
+      left_inv := by
+        rintro ⟨N, hinv, hin, hout, hNC⟩
+        apply Subtype.ext
+        funext u
+        simp only [ofPositions]
+        by_cases h : G.Reachable v u
+        · rw [ite_eq_left h]
+          obtain ⟨h1, h2⟩ := pos_spec hA hB h
+          have hNu : G.Reachable v (N u) := (hK _).1 (hin u ((hK u).2 h)).2
+          simp only [toPositions, h1, ite_true, h2]
+          exact (pos_spec hA hB hNu).2
+        · rw [ite_eq_right h]
+          exact (hout u fun h' => h ((hK u).1 h')).symm
+      right_inv := by
+        rintro ⟨f, hf⟩
+        apply Subtype.ext
+        funext i
+        simp only [toPositions]
+        by_cases hi : i < 2 * halfLen A B v
+        · rw [ite_eq_left hi]
+          have hw := reachable_walk (v := v) hAf hBf i
+          simp only [ofPositions, ite_eq_left hw, pos_walk hA hAf hB hBf hi]
+          exact pos_walk hA hAf hB hBf (hf.lt i hi)
+        · rw [ite_eq_right hi]
+          exact (hf.fix i (by omega)).symm }
+  rw [Nat.card_congr e, NoncrossingPartition.card_ncMatching]
+  simp
+
 end Position
+
+/-! ### Counting intermediate genomes -/
+
+section Counting
+
+variable {A B : V → V}
+
+-- The intermediate genomes in independent component scenarios are counted by
+-- `∏_K C_{|K|/2}` over the cycles `K` of the breakpoint graph.
+theorem card_isICSIntermediate [Fintype V] (hA : Function.Involutive A) (hAf : ∀ v, A v ≠ v)
+    (hB : Function.Involutive B) (hBf : ∀ v, B v ≠ v) :
+    Nat.card {M // IsICSIntermediate A B M} =
+      ∏ K : (breakpointGraph A B).ConnectedComponent, catalan (Nat.card K.supp / 2) := by
+  classical
+  let P : (V → V) → Prop := fun M => Function.Involutive M ∧ (∀ v, M v ≠ v) ∧
+    (∀ v, (breakpointGraph A B).Reachable v (M v)) ∧ NoncrossingChords A B M
+  have hiff : ∀ M, IsICSIntermediate A B M ↔ P M := by
+    intro M
+    constructor
+    · intro h
+      have hM : Function.Involutive M := by
+        obtain ⟨l, hc, -, -, hMl⟩ := h
+        exact (chain_props _ l A hA hAf (fun v => reachable_left v) hc M hMl).1
+      exact ⟨hM, (isICSIntermediate_iff hA hAf hB hBf hM).1 h⟩
+    · rintro ⟨hM, h⟩
+      exact (isICSIntermediate_iff hA hAf hB hBf hM).2 h
+  let e2 : {M // P M} ≃ ∀ K : (breakpointGraph A B).ConnectedComponent, {N // IsChordDiagramOn A B K N} :=
+    { toFun := fun M K => ⟨fun u => if (breakpointGraph A B).connectedComponentMk u = K then M.1 u else u, by
+        have hinv : Function.Involutive M.1 := M.2.1
+        have hMf : ∀ v, M.1 v ≠ v := M.2.2.1
+        have hin : ∀ v, (breakpointGraph A B).Reachable v (M.1 v) := M.2.2.2.1
+        have hNC : NoncrossingChords A B M.1 := M.2.2.2.2
+        have hcomp : ∀ u, (breakpointGraph A B).connectedComponentMk (M.1 u) = (breakpointGraph A B).connectedComponentMk u :=
+          fun u => ConnectedComponent.eq.2 (hin u).symm
+        refine ⟨fun u => ?_, fun u hu => ?_, fun u hu => ?_, ?_⟩
+        · by_cases hu : (breakpointGraph A B).connectedComponentMk u = K
+          · have hu' : (breakpointGraph A B).connectedComponentMk (M.1 u) = K := (hcomp u).trans hu
+            simp only [ite_eq_left hu, ite_eq_left hu', hinv u]
+          · simp only [ite_eq_right hu]
+        · simp only [ite_eq_left hu]
+          exact ⟨hMf u, (hcomp u).trans hu⟩
+        · simp only [ite_eq_right hu]
+        · intro x y hx hy hyx hyMx hxy
+          have hxK : (breakpointGraph A B).connectedComponentMk x = K := by
+            by_contra h; simp only [ite_eq_right h] at hx; exact hx rfl
+          have hyK : (breakpointGraph A B).connectedComponentMk y = K := by
+            by_contra h; simp only [ite_eq_right h] at hy; exact hy rfl
+          simp only [ite_eq_left hxK, ite_eq_left hyK] at hyMx ⊢
+          exact hNC x y (hMf x) (hMf y) hyx hyMx hxy⟩
+      invFun := fun Ns => ⟨fun u => (Ns ((breakpointGraph A B).connectedComponentMk u)).1 u, by
+        have hon : ∀ u, (Ns ((breakpointGraph A B).connectedComponentMk u)).1 u ≠ u ∧
+            (breakpointGraph A B).connectedComponentMk ((Ns ((breakpointGraph A B).connectedComponentMk u)).1 u) =
+              (breakpointGraph A B).connectedComponentMk u := fun u => (Ns _).2.2.1 u rfl
+        refine ⟨fun u => ?_, fun u => (hon u).1, fun u => ?_, ?_⟩
+        · have h1 := congrArg (fun K => (Ns K).1 ((Ns ((breakpointGraph A B).connectedComponentMk u)).1 u)) (hon u).2
+          beta_reduce
+          rw [h1]
+          exact (Ns _).2.1 u
+        · exact (ConnectedComponent.eq.1 (hon u).2).symm
+        · intro x y hx hy hyx hyMx hxy
+          have hxy' : (breakpointGraph A B).connectedComponentMk y = (breakpointGraph A B).connectedComponentMk x :=
+            ConnectedComponent.eq.2 hxy.symm
+          beta_reduce at hx hy hyMx ⊢
+          rw [hxy'] at hy ⊢
+          exact (Ns _).2.2.2.2 x y hx hy hyx hyMx hxy⟩
+      left_inv := fun M => Subtype.ext (funext fun u => by simp)
+      right_inv := fun Ns => funext fun K => Subtype.ext (funext fun u => by
+        simp only
+        by_cases h : (breakpointGraph A B).connectedComponentMk u = K
+        · subst h; simp
+        · rw [ite_eq_right h]
+          exact ((Ns K).2.2.2.1 u h).symm) }
+  rw [Nat.card_congr ((Equiv.subtypeEquivRight hiff).trans e2), Nat.card_pi]
+  refine Finset.prod_congr rfl fun K _ => ?_
+  induction K using ConnectedComponent.ind with
+  | h v =>
+    rw [card_chordDiagramOn hA hAf hB hBf v, card_supp hA hAf hB hBf]
+    simp
+
+end Counting
 
 end Domains.Biology.ComputationalBiology.IntermediateGenomes
