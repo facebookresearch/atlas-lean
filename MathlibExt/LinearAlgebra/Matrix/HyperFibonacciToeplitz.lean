@@ -148,14 +148,10 @@ private lemma bounded_shift {f : ℕ → ℝ} {q : ℝ} (hq : 0 ≤ q) (h : Boun
 private lemma bounded_lim {f : ℕ → ℝ} {q s : ℝ} (hq : 0 ≤ q) (hs : q < s)
     (h : BoundedBy f q) : Tendsto (fun n => f n / s ^ n) atTop (𝓝 0) := by
   obtain ⟨C, _, hf⟩ := h
-  have hs' : 0 < s := hq.trans_lt hs
-  have ht := tendsto_pow_atTop_nhds_zero_of_lt_one (div_nonneg hq hs'.le)
-    ((div_lt_one hs').2 hs)
-  apply squeeze_zero_norm (a := fun n => C * (q / s) ^ n)
-  · intro n
-    simpa [Real.norm_eq_abs, abs_div, abs_of_pos hs', div_pow, mul_div_assoc] using
-      div_le_div_of_nonneg_right (hf n) (pow_pos hs' n).le
-  · simpa using ht.const_mul C
+  have hO : Asymptotics.IsBigO atTop f (fun n => q ^ n) := by
+    refine Asymptotics.isBigO_iff.2 ⟨C, .of_forall fun n => ?_⟩
+    simpa only [Real.norm_of_nonneg (pow_nonneg hq n), Real.norm_eq_abs] using hf n
+  exact (hO.trans_isLittleO (isLittleO_pow_pow_of_lt_left hq hs)).tendsto_div_nhds_zero
 
 -- A weighted partial sum of a sequence of growth O(q^n) has the same bound if p < q.
 private lemma bounded_recurrence {p q : ℝ} (hp : 0 ≤ p) (hpq : p < q)
