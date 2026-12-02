@@ -6,6 +6,7 @@ Random graph models such as Erdős–Rényi, random regular and random k-out gra
 - [Chromatic number of random graphs](chromatic-number-of-random-graphs/README.md)
 - [Connectivity of random k-out graphs](connectivity-of-random-k-out-graphs/README.md)
 - [Connectivity threshold of random graphs](connectivity-threshold-of-random-graphs/README.md)
+- [Data for planted-clique experiments](data-for-planted-clique-experiments/README.md)
 - [Finitely forcible graphons](finitely-forcible-graphons/README.md)
 - [Graph limits](graph-limits/README.md)
 - [Random graphs: exponential families and block models](random-graphs-exponential-families-and-block-mod/README.md)

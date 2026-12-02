@@ -55,3 +55,109 @@ Developments in Mathematics, 1995*, International Press, 1995, §2.1, pp. 50–5
 - [Upper numbering of an infinite Galois extension of a local field](upper-numbering-of-an-infinite-galois-extension.md)
 - [Upper numbering of an infinite Galois extension under subgroups and quotients](upper-numbering-of-infinite-extensions-under-subgroups-and-quotients.md)
 - [Upper ramification filtration of the absolute Galois group of a p-adic field](upper-ramification-filtration-of-an-absolute-galois-group.md)
+
+- [A primitive of an antitone function is concave](concave-on-interval-integral.md)
+
+- [Coe herbrand Order Iso](coe-herbrand-order-iso.md)
+
+- [Concave On herbrand Function](concave-on-herbrand-function.md)
+
+- [Continuous herbrand Function](continuous-herbrand-function.md)
+
+- [`ψ` is continuous](continuous-herbrand-psi.md)
+
+- [`φ` is characterized by its right derivative](eq-on-herbrand-function-of-has-deriv-wit.md)
+
+- [`G^v = 1` for large `v`](exists-upper-ramification-group-eq-bot.md)
+
+- [The derivative of `φ` off the integers](has-deriv-at-herbrand-function.md)
+
+- [The right derivative of `φ`](has-deriv-within-at-herbrand-function-ic.md)
+
+- [The right derivative of `φ` at an integer](has-deriv-within-at-herbrand-function-ic-2.md)
+
+- [The left derivative of `φ`](has-deriv-within-at-herbrand-function-ii.md)
+
+- [The integrand `1 / (G_0 : G_t)`](herbrand-density.md)
+
+- [Herbrand Density antitone](herbrand-density-antitone.md)
+
+- [Herbrand Density eq card div](herbrand-density-eq-card-div.md)
+
+- [The integrand `1 / (G_0 : G_t)` along a homomorphism](herbrand-density-eq-of-ramification-grou.md)
+
+- [Herbrand Density of le zero](herbrand-density-of-le-zero.md)
+
+- [Herbrand Density pos](herbrand-density-pos.md)
+
+- [The Herbrand function on `(m - 1, m)`](herbrand-function-add-one-eq.md)
+
+- [The Herbrand function on `(m, m + 1)`](herbrand-function-eq.md)
+
+- [The Herbrand function along a homomorphism](herbrand-function-eq-of-ramification-gro.md)
+
+- [Herbrand Function herbrand Psi](herbrand-function-herbrand-psi.md)
+
+- [The Herbrand function at integers](herbrand-function-nat-cast-add-one.md)
+
+- [Herbrand Function neg one](herbrand-function-neg-one.md)
+
+- [Herbrand Function of le zero](herbrand-function-of-le-zero.md)
+
+- [Herbrand Function zero](herbrand-function-zero.md)
+
+- [`φ` is a homeomorphism of `(-1, +∞)` onto itself](herbrand-homeomorph.md)
+
+- [Herbrand Homeomorph apply](herbrand-homeomorph-apply.md)
+
+- [`φ` as an order isomorphism](herbrand-order-iso.md)
+
+- [The inverse Herbrand function `ψ`](herbrand-psi.md)
+
+- [`ψ` as an integral](herbrand-psi-eq-integral.md)
+
+- [The inverse Herbrand function along a homomorphism](herbrand-psi-eq-of-ramification-group-eq.md)
+
+- [Herbrand Psi herbrand Function](herbrand-psi-herbrand-function.md)
+
+- [Herbrand Psi of le zero](herbrand-psi-of-le-zero.md)
+
+- [Image herbrand Function Ici](image-herbrand-function-ici.md)
+
+- [Interval Integrable herbrand Density](interval-integrable-herbrand-density.md)
+
+- [Monotone rel Index upper Ramification Group](monotone-rel-index-upper-ramification-gr.md)
+
+- [Strict Mono herbrand Function](strict-mono-herbrand-function.md)
+
+- [Strict Mono herbrand Psi](strict-mono-herbrand-psi.md)
+
+- [Surjective herbrand Function](surjective-herbrand-function.md)
+
+- [Symm herbrand Homeomorph apply](symm-herbrand-homeomorph-apply.md)
+
+- [Ramification groups in the upper numbering](upper-ramification-group.md)
+
+- [Upper Ramification Group antitone](upper-ramification-group-antitone.md)
+
+- [Upper ramification groups along a homomorphism](upper-ramification-group-eq-comap-of-ram.md)
+
+- [`G^{φ(u)} = G_u`](upper-ramification-group-herbrand-functi.md)
+
+- [`G^{-1} = G`](upper-ramification-group-neg-one.md)
+
+- [Upper Ramification Group of le zero](upper-ramification-group-of-le-zero.md)
+
+- [`G^0 = G_0`](upper-ramification-group-zero.md)
+
+- [Transitivity of the Herbrand functions](herbrand-function-eq-comp.md)
+
+- [Transitivity of `ψ`](herbrand-psi-eq-comp.md)
+
+- [Herbrand's formula (1.42)](i-g-map-sub-one-eq-herbrand-function.md)
+
+- [`i_G` along a coset](i-g-mul-eq-min.md)
+
+- [`G_u` through `i_G`](mem-ramification-group-ceil-iff.md)
+
+- [Upper ramification groups through a common generator](upper-ramification-group-properties-of-a.md)
