@@ -11,27 +11,40 @@ module
 public import MathlibExt.Combinatorics.Enumerative.SignedStirlingFirst
 public import MathlibExt.NumberTheory.Bernoulli.BernoulliSecondKind
 import all MathlibExt.NumberTheory.BernoulliSecondKindBernoulliSecondEqNegSum
+import Mathlib.Algebra.Polynomial.Roots
 import Mathlib.RingTheory.PowerSeries.Log
+import MathlibExt.Combinatorics.Enumerative.StirlingDescPochhammer
 
 /-!
 # Bernoulli numbers of the second kind as a signed Stirling sum
 
 We substitute the formal logarithm into the shifted exponential series and read off its
-coefficients using the signed Stirling numbers of the first kind.
+coefficients using the signed Stirling numbers of the first kind. For natural numbers `r >= 1`
+and `n`, we also evaluate the sum of signed Stirling numbers of order `n` with weights `1/(k+r)`
+by expanding the shifted power in falling factorials before applying a rational coefficient map.
 
 ## References
 
 * Bakir Farhi, *Formulas Involving Bernoulli and Stirling Numbers of Both Kinds*,
-  Journal of Integer Sequences 28 (2025), Article 25.2.6, pp. 1–16, Proposition 11.
+  Journal of Integer Sequences 28 (2025), Article 25.2.6, pp. 1–16, Proposition 11 and
+  Theorem 19 (pp. 14–15).
+  https://cs.uwaterloo.ca/journals/JIS/VOL28/Farhi/farhi26.html
 * Steven M. Roman and Gian-Carlo Rota, *The umbral calculus*, Advances in Mathematics
   27 (1978), pp. 95–188, §9, p. 145. Farhi credits them with the Stirling sum.
 * Steven Roman, *The Umbral Calculus*, Academic Press, 1984, §3.2, pp. 113–114,
-  for the normalization of the Bernoulli numbers of the second kind.
+  for the normalization and the integral of the falling factorial used in Farhi's proof.
+  Here the rational coefficient map implements that integral without analytic machinery.
+* `MathlibExt.Combinatorics.Enumerative.StirlingDescPochhammer`,
+  `descPochhammer_eq_sum_signedStirlingFirst`, supplies the monomial expansion over the integers.
 -/
 
 namespace MathlibExt.NumberTheory.BernoulliSecondKindWanted
 
-open PowerSeries MetaMathlibExt
+open MetaMathlibExt
+
+section
+
+open PowerSeries
 
 -- The shifted exponential composed with the logarithm is the second-kind generating function.
 private theorem subst_exp_shift_log :
@@ -80,5 +93,109 @@ public theorem bernoulliSecond_eq_sum (n : ℕ) :
     by_contra h
     have hk' : n < k := by omega
     exact hk (by simp [signedStirlingFirst_eq_zero_of_lt hk'])
+
+
+end
+
+open Finset Polynomial
+
+-- Integrate rational polynomials formally from zero to one, coefficient by coefficient.
+private noncomputable def unitIntervalMoment : ℚ[X] →ₗ[ℚ] ℚ :=
+  Polynomial.lsum fun j => ((j : ℚ) + 1)⁻¹ • LinearMap.id
+
+private theorem unitIntervalMoment_C_mul_X_pow (a : ℚ) (j : ℕ) :
+    unitIntervalMoment (C a * X ^ j) = a / (j + 1) := by
+  rw [C_mul_X_pow_eq_monomial, unitIntervalMoment, lsum_apply, sum_monomial_index]
+  · simp [div_eq_mul_inv, mul_comm]
+  · simp
+
+private theorem descPochhammer_rat_expansion (n : ℕ) :
+    descPochhammer ℚ n = ∑ k ∈ range (n + 1), C (signedStirlingFirst n k : ℚ) * X ^ k := by
+  simpa only [map_sum, Polynomial.coe_mapRingHom, descPochhammer_map, Polynomial.map_mul,
+    Polynomial.map_C, Polynomial.map_pow, Polynomial.map_X, Int.coe_castRingHom]
+    using congrArg (Polynomial.mapRingHom (Int.castRingHom ℚ))
+      (descPochhammer_eq_sum_signedStirlingFirst n)
+
+-- The evaluation identity on all natural numbers determines the rational polynomial.
+private theorem X_pow_eq_sum_stirlingSecond (d : ℕ) :
+    (X : ℚ[X]) ^ d = ∑ k ∈ range (d + 1), C (Nat.stirlingSecond d k : ℚ) * descPochhammer ℚ k := by
+  apply Polynomial.eq_of_infinite_eval_eq
+  refine (Set.infinite_range_of_injective (Nat.cast_injective (R := ℚ))).mono ?_
+  rintro _ ⟨m, rfl⟩
+  simpa only [Set.mem_ofPred_eq, eval_pow, eval_X, eval_finsetSum, eval_mul, eval_C,
+    descPochhammer_eval_eq_descFactorial, Nat.cast_pow, Nat.cast_sum, Nat.cast_mul]
+    using congrArg (fun z : ℕ => (z : ℚ)) (Nat.pow_eq_sum_stirlingSecond_mul_descFactorial m d)
+
+/-- **Sums of signed Stirling numbers of the first kind with shifted reciprocal weights.** Let
+$s(m, j)$ be the signed Stirling numbers of the first kind, $S(m, j)$ the Stirling numbers of
+the second kind and $B_m^*$ the Bernoulli numbers of the second kind. Let $r \ge 1$ and $n$ be
+natural numbers, and for $0 \le k \le r - 1$ set
+$\lambda_{r,n,k} = \sum_{l=0}^{r-1-k} \binom{r-1}{l} \, S(r-1-l, k) \, n^l$ (with $0^0 = 1$).
+Then
+$$\sum_{k=0}^{n} \frac{s(n, k)}{k + r} = \sum_{k=0}^{r-1} \lambda_{r,n,k} \, B_{n+k}^*.$$
+
+Source: Bakir Farhi, "Formulas Involving Bernoulli and
+Stirling Numbers of Both Kinds", Theorem 19. -/
+public theorem sum_signed_div_add (r n : ℕ) (hr : 1 ≤ r) :
+    ∑ k ∈ Finset.range (n + 1),
+        (MetaMathlibExt.signedStirlingFirst n k : ℚ) / (k + r) =
+      ∑ k ∈ Finset.range r,
+        (∑ l ∈ Finset.range (r - k), (Nat.choose (r - 1) l : ℚ) *
+          (Nat.stirlingSecond (r - 1 - l) k : ℚ) * (n : ℚ) ^ l) *
+        MetaMathlibExt.bernoulliSecond (n + k) := by
+  let s := r - 1
+  have hrs : r = s + 1 := by omega
+  have hshift (j : ℕ) :
+      descPochhammer ℚ n * (X - (n : ℚ[X])) ^ j =
+        ∑ k ∈ range (j + 1), C (Nat.stirlingSecond j k : ℚ) * descPochhammer ℚ (n + k) := by
+    have h := congrArg (fun p : ℚ[X] => p.comp (X - (n : ℚ[X]))) (X_pow_eq_sum_stirlingSecond j)
+    simp only [X_pow_comp, Polynomial.sum_comp, C_mul_comp] at h
+    rw [h, mul_sum]
+    refine sum_congr rfl fun k _ => ?_
+    rw [mul_left_comm, descPochhammer_mul]
+  have hbern (j : ℕ) : unitIntervalMoment (descPochhammer ℚ j) = bernoulliSecond j := by
+    rw [descPochhammer_rat_expansion, map_sum, bernoulliSecond_eq_sum]
+    simp only [unitIntervalMoment_C_mul_X_pow]
+  let weight (l k : ℕ) : ℚ := (s.choose l : ℚ) * (Nat.stirlingSecond (s - l) k : ℚ) * (n : ℚ) ^ l
+  calc
+    _ = unitIntervalMoment (descPochhammer ℚ n * X ^ s) := by
+      rw [descPochhammer_rat_expansion, sum_mul, map_sum]
+      refine sum_congr rfl fun k _ => ?_
+      rw [mul_assoc, ← pow_add, unitIntervalMoment_C_mul_X_pow, Nat.cast_add, hrs, Nat.cast_add,
+        Nat.cast_one, add_assoc]
+    _ = ∑ l ∈ range (s + 1), ∑ k ∈ range (s - l + 1), weight l k * bernoulliSecond (n + k) := by
+      have hpow : (X : ℚ[X]) ^ s =
+          ∑ l ∈ range (s + 1), (n : ℚ[X]) ^ l * (X - (n : ℚ[X])) ^ (s - l) *
+            (s.choose l : ℚ[X]) := by
+        have hX : (n : ℚ[X]) + (X - (n : ℚ[X])) = X := by ring
+        calc
+          (X : ℚ[X]) ^ s = ((n : ℚ[X]) + (X - (n : ℚ[X]))) ^ s := congrArg (· ^ s) hX.symm
+          _ = _ := add_pow _ _ _
+      rw [hpow, mul_sum, map_sum]
+      refine sum_congr rfl fun l _ => ?_
+      rw [mul_comm ((n : ℚ[X]) ^ l), mul_assoc, ← mul_assoc (descPochhammer ℚ n), hshift,
+        sum_mul, map_sum]
+      refine sum_congr rfl fun k _ => ?_
+      rw [← C_eq_natCast, ← C_eq_natCast, ← map_pow, ← map_mul]
+      rw [mul_right_comm, ← map_mul, ← Polynomial.smul_eq_C_mul, map_smul, hbern]
+      simp only [smul_eq_mul, weight]
+      ring
+    _ = _ := by
+      have hzero (l k : ℕ) (h : s - l < k) : weight l k * bernoulliSecond (n + k) = 0 := by
+        simp [weight, Nat.stirlingSecond_eq_zero_of_lt h]
+      have hext (l : ℕ) :
+          ∑ k ∈ range (s - l + 1), weight l k * bernoulliSecond (n + k) =
+            ∑ k ∈ range (s + 1), weight l k * bernoulliSecond (n + k) := by
+        apply sum_subset (range_mono (by omega))
+        intro k _ hk
+        exact hzero l k (by simpa only [mem_range, not_lt, Nat.succ_le_iff] using hk)
+      simp_rw [hext]
+      rw [sum_comm, ← hrs]
+      refine sum_congr rfl fun k hk => ?_
+      rw [sum_mul]
+      symm
+      apply sum_subset (range_mono (Nat.sub_le _ _))
+      intro l hl hkl
+      exact hzero l k (by simp only [mem_range, not_lt] at hk hl hkl; omega)
 
 end MathlibExt.NumberTheory.BernoulliSecondKindWanted
