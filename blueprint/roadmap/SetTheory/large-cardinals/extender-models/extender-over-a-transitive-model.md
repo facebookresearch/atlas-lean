@@ -1,6 +1,6 @@
 # Extenders and their ultrapowers
 
-An extender is a coherent system of ultrafilters that together generate one elementary embedding. Extenders capture large-cardinal embeddings far stronger than those given by a single measure, and they are the building blocks of the fine-structural inner models.
+An extender is a coherent system of ultrafilters that together generate one elementary embedding. The extender derived from an embedding can capture significantly more of the embedding's strength than the normal measure derived from it, and coherent sequences of extenders are the building blocks of the fine-structural inner models $L[\vec E]$.
 
 Finite sets of ordinals are identified with their increasing enumerations, $[\lambda]^{<\omega}$ is the set of finite subsets of $\lambda$, and for a finite set $a$, $[\kappa]^{|a|}$ is the set of $|a|$-element subsets of $\kappa$.
 
@@ -40,4 +40,4 @@ The definition also uses notions that have no page yet. A good expansion adds th
 
 ## Sources
 
-- [J. R. Steel, *An Outline of Inner Model Theory*, author's preprint dated October 26, 2006](https://math.berkeley.edu/~steel/papers/steel1.pdf): §2.1, Definition 2.1 and the construction of Ult(M, E) with compatibility, normality, Łoś's theorem for Σ₀ formulas, the factor map and generators (pp. 6–8); Definition 2.2 and the remarks after it (p. 9). Published in M. Foreman and A. Kanamori (eds.), *Handbook of Set Theory*, Springer, 2010, pp. 1595–1684, [doi:10.1007/978-1-4020-5764-9_20](https://doi.org/10.1007/978-1-4020-5764-9_20); numbering and pages were checked in the preprint only.
+- [J. R. Steel, *An Outline of Inner Model Theory*, author's preprint dated October 26, 2006](https://math.berkeley.edu/~steel/papers/steel1.pdf): §2.1, Definition 2.1 and the construction of Ult(M, E) with compatibility, normality, Łoś's theorem for Σ₀ formulas, the factor map and generators (pp. 6–8); Definition 2.2 and the remarks after it on what an extender captures (p. 9); §2, the opening paragraph on models of the form L[E] (p. 6). Published in M. Foreman and A. Kanamori (eds.), *Handbook of Set Theory*, Springer, 2010, pp. 1595–1684, [doi:10.1007/978-1-4020-5764-9_20](https://doi.org/10.1007/978-1-4020-5764-9_20); numbering and pages were checked in the preprint only.
