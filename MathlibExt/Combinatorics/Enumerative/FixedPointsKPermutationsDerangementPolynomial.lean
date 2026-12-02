@@ -8,11 +8,11 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Algebra.Polynomial.Splits
-public import Mathlib.Basic.Real.Basic
+import Mathlib.Algebra.Polynomial.Reverse
+public import MathlibExt.Algebra.Polynomial.SplitsDerivative
 public import MathlibExt.Combinatorics.Enumerative.FixedPointsKPermutations
-import Mathlib.Analysis.Calculus.LocalExtr.Polynomial
 import MathlibExt.Combinatorics.Enumerative.FixedPointsKPermutationsDistribution
+import MathlibExt.Combinatorics.Enumerative.SchurCompositionRealRoots
 
 /-!
 # Real zeros of the derangement cycle polynomial
@@ -30,6 +30,16 @@ $F_n(x) = \sum_k d(n + k, k) x^k = x D_n(x)$ satisfies
 $x^n F_{n+1}(x) = x \, \frac{d}{dx}\bigl(x^n (1 + x) F_n(x)\bigr)$, and since the derivative of a
 real polynomial with only real zeros has only real zeros (Rolle's theorem), induction from
 $F_0 = 1$ shows that every $F_n$, and so every $D_n$ with $n \ge 1$, has only real zeros.
+
+For $1 \le k \le n$, two Schur compositions with binomials, with coefficient reflection
+at width $k$ between them, show that the fixed-point polynomial also has only real zeros.
+
+## References
+
+* Moussa Benoumhani, *The Distribution of the Number of Fixed Points in k-Permutations*,
+  INTEGERS 24 (2024), Article A54, Theorems 2–4, pp. 7–9.
+* G. Pólya and G. Szegő, *Problems and Theorems in Analysis*, Springer-Verlag, 1976,
+  cited by Benoumhani for Schur composition (Theorem 2).
 -/
 
 namespace MetaMathlibExt
@@ -52,7 +62,9 @@ private theorem card_fixedPoints_eq_one_iff {m : ℕ} (σ : Equiv.Perm (Fin m)) 
   · rintro ⟨q, hq, h⟩
     exact ⟨⟨q, hq⟩, fun y => Subtype.ext (h y.1 y.2)⟩
 
-private theorem kPermFixedPointCount_zero_eq_card_filter (n k : ℕ) :
+/- The count at zero fixed points equals the size of the set of permutations of `Fin n`
+with `k` cycles that move every point. -/
+public theorem kPermFixedPointCount_zero_eq_card_filter (n k : ℕ) :
     kPermFixedPointCount n k 0 = (Finset.univ.filter fun σ : Equiv.Perm (Fin n) =>
       cycleQuotientCount σ = k ∧ ∀ x, σ x ≠ x).card := by
   rw [kPermFixedPointCount, Fintype.card_subtype]
@@ -193,14 +205,6 @@ private theorem coeff_shiftedDerangementPoly (n k : ℕ) :
       push_cast
       ring
 
--- Rolle's theorem: the derivative of a real polynomial with only real zeros has only real zeros.
-private theorem splits_derivative {p : ℝ[X]} (hp : p.Splits) : (derivative p).Splits := by
-  rw [splits_iff_card_roots] at hp ⊢
-  have h1 := card_roots_le_derivative p
-  have h2 := natDegree_derivative_le p
-  have h3 := card_roots' (derivative p)
-  omega
-
 private theorem X_pow_mul_shiftedDerangementPoly_succ (n : ℕ) :
     X ^ n * shiftedDerangementPoly (n + 1) =
       X * derivative (X ^ n * ((X + 1) * shiftedDerangementPoly n)) := by
@@ -267,6 +271,101 @@ public theorem derangementCyclePolynomial_real_roots {n : ℕ} (hn : 2 ≤ n) :
       rw [← hXD]
       exact mul_ne_zero X_ne_zero hD
     exact (splits_shiftedDerangementPoly n).of_dvd hF (hXD ▸ dvd_mul_left D X)
+-- Reversing the coefficients of a split polynomial reverses each linear factor.
+private theorem splits_reflect_of_le {p : ℝ[X]} (hp : p.Splits) {m : ℕ}
+    (hm : p.natDegree ≤ m) : (p.reflect m).Splits := by
+  have hreverse : p.reverse.Splits := by
+    obtain ⟨s, hs⟩ := splits_iff_exists_multiset.mp hp
+    rw [hs, reverse_mul_of_domain, reverse_C]
+    apply (Splits.C _).mul
+    clear hs
+    induction s using Multiset.induction_on with
+    | empty =>
+      rw [Multiset.map_zero, Multiset.prod_zero, ← C_1, reverse_C]
+      exact Splits.C _
+    | cons r s ih =>
+      rw [Multiset.map_cons, Multiset.prod_cons, reverse_mul_of_domain]
+      refine Splits.mul ?_ ih
+      rw [Polynomial.reverse, natDegree_X_sub_C, reflect_sub, reflect_C, reflect_one_X]
+      apply Splits.of_natDegree_le_one
+      refine (natDegree_sub_le _ _).trans (max_le (by simp) ?_)
+      simpa using natDegree_C_mul_le (-(-r)) (X : ℝ[X])
+  have hpad := reflect_mul (1 : ℝ[X]) p (F := m - p.natDegree) (G := p.natDegree)
+    (by simp) le_rfl
+  rw [one_mul, Nat.sub_add_cancel hm, reflect_one] at hpad
+  rw [hpad]
+  exact (Splits.X_pow _).mul hreverse
+
+-- Schur composition with a binomial supplies the coefficient weights used in both steps.
+private theorem exists_splits_factorial_mul_choose {p : ℝ[X]} (hp : p.Splits) (m : ℕ) :
+    ∃ q : ℝ[X], q.Splits ∧ q.natDegree ≤ m ∧
+      ∀ j, q.coeff j = (j.factorial : ℝ) * p.coeff j * m.choose j := by
+  let b : ℝ[X] := X + C 1
+  have hbdeg : (b ^ m).natDegree = m := by simp [b, natDegree_pow]
+  have hbsign : ∀ x ∈ (b ^ m).roots, x ≤ 0 := by
+    intro x hx
+    rw [roots_pow, Multiset.mem_nsmul] at hx
+    have h := hx.2
+    change x ∈ (X + C (1 : ℝ)).roots at h
+    rw [roots_X_add_C, Multiset.mem_singleton] at h
+    rw [h]
+    norm_num
+  let q : ℝ[X] := ∑ j ∈ Finset.range (min p.natDegree (b ^ m).natDegree + 1),
+    C ((j.factorial : ℝ) * p.coeff j * (b ^ m).coeff j) * X ^ j
+  have hq : q.Splits :=
+    schur_factorial_hadamard_real_roots hp ((Splits.X_add_C 1).pow m) (Or.inl hbsign)
+  have hcoeff (j : ℕ) : q.coeff j =
+      if j ≤ min p.natDegree m then (j.factorial : ℝ) * p.coeff j * m.choose j else 0 := by
+    simp only [q, hbdeg, finsetSum_coeff, coeff_C_mul_X_pow, Finset.sum_ite_eq,
+      Finset.mem_range, Nat.lt_succ_iff, b, coeff_X_add_C_pow, one_pow, one_mul]
+  refine ⟨q, hq, natDegree_le_iff_coeff_eq_zero.mpr ?_, ?_⟩
+  · intro j hj
+    rw [hcoeff, ite_eq_right (by omega)]
+  · intro j
+    rw [hcoeff]
+    split_ifs with h
+    · rfl
+    · by_cases hj : j ≤ m
+      · rw [coeff_eq_zero_of_natDegree_lt (p := p) (by omega), mul_zero, zero_mul]
+      · rw [Nat.choose_eq_zero_of_lt (by omega), Nat.cast_zero, mul_zero]
+
+/-- **Real zeros of the fixed-point polynomial.** Write $a(n, k, j)$ for the number of permutations
+of an $n$-element set with exactly $k$ cycles (fixed points counted as cycles of length one) and
+exactly $j$ fixed points. If $1 \le k \le n$, then the real polynomial
+$P(x) = \sum_{j=0}^{k} a(n, k, j) x^j$ has only real zeros.
+
+Source: Moussa Benoumhani, *The Distribution of the Number of Fixed Points in k-Permutations*,
+INTEGERS 24 (2024), Article A54, Theorem 4 (`integers-2024-A54-thm-4`). -/
+public theorem kPermFixedPointPolynomial_real_roots {n k : ℕ} (hk : 1 ≤ k)
+    (hkn : k ≤ n) :
+    let P : ℝ[X] := ∑ j ∈ Finset.range (k + 1), C (kPermFixedPointCount n k j : ℝ) * X ^ j
+    P.Splits := by
+  intro P
+  obtain ⟨Q, hQ, hQdeg, hQcoeff⟩ :=
+    exists_splits_factorial_mul_choose (splits_shiftedDerangementPoly (n - k)) k
+  obtain ⟨R, hR, _, hRcoeff⟩ :=
+    exists_splits_factorial_mul_choose (splits_reflect_of_le hQ hQdeg) n
+  have hEq : R = C (k.factorial : ℝ) * P := by
+    ext j
+    rw [hRcoeff, coeff_C_mul, coeff_reflect]
+    change _ = _ * (∑ i ∈ Finset.range (k + 1), C (kPermFixedPointCount n k i : ℝ) * X ^ i).coeff j
+    simp only [finsetSum_coeff, coeff_C_mul_X_pow, Finset.sum_ite_eq, Finset.mem_range,
+      Nat.lt_succ_iff]
+    by_cases hj : j ≤ k
+    · rw [ite_eq_left hj, revAt_le hj, hQcoeff, coeff_shiftedDerangementPoly,
+        show n - k + (k - j) = n - j by omega, Nat.choose_symm hj,
+        kPermFixedPointCount_eq_choose_mul_derangement hj, Nat.cast_mul]
+      have hfac : (k.choose j : ℝ) * j.factorial * (k - j).factorial = k.factorial := by
+        exact_mod_cast Nat.choose_mul_factorial_mul_factorial hj
+      rw [← hfac]
+      ring
+    · simp [hj, revAt_eq_self_of_lt (Nat.lt_of_not_ge hj),
+        coeff_eq_zero_of_natDegree_lt (p := Q) (by omega : Q.natDegree < j)]
+  rw [hEq] at hR
+  have hfac : 1 ≤ k.factorial := hk.trans (Nat.self_le_factorial k)
+  have hcoeff : (k.factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hfac)
+  exact (splits_mul_iff_right (C_ne_zero.mpr hcoeff) (Splits.C _)).mp hR
+
 
 end
 
