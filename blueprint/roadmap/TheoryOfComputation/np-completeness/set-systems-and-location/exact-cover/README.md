@@ -11,4 +11,6 @@
 - [Well-formed MINIMUM EXACT COVER instances](well-formed-2.md)
 - [Feasible MINIMUM EXACT COVER instances](minimum-exact-cover-feasible.md)
 - [The decision problem MINIMUM EXACT COVER](minimum-exact-cover-dec.md)
+- [MINIMUM EXACT COVER belongs to NP](minimum-exact-cover-mem-np.md)
+- [SAT reduces to MINIMUM EXACT COVER](sat-dec-poly-many-one-red-minimum-exact.md)
 - [MINIMUM EXACT COVER is NP-complete](minimum-exact-cover-np-complete.md)
