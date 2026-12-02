@@ -21,12 +21,12 @@ example : ¬ IsSchreier {2, 3, 4} := by decide
 
 -- The singleton at the lower endpoint corresponds to the empty partition.
 example : schreierSparseCount 1 = 1 := by
-  rw [schreierSparseCount_eq 1 (by decide)]
+  rw [schreierSparseCount_eq 1 (by decide), partitionCount_eq_card]
   exact Fintype.card_unique (α := Nat.Partition 0)
 
 -- The five partitions of four include repeated parts and parts of size one.
 example : partitionCount 4 = 5 := by
-  rw [← schreierSparseCount_eq 5 (by decide)]
+  rw [← schreierSparseCount_eq 5 (by decide), schreierSparseCount_eq_card_filter]
   decide
 
 -- The minimum of an `ℓ`-strong Schreier set is at least `ℓ |A| - ℓ + 1`.
@@ -39,21 +39,25 @@ example : IsRefinedSchreier 4 1 {3, 4, 5} := by decide
 example : ¬ IsRefinedSchreier 5 0 {1, 3, 6} ∧ ¬ IsRefinedSchreier 2 0 {1, 3} := by decide
 
 -- The partitions `3 + 1` and `2 + 2` of four match the sets `{1, 3, 5}` and `{3, 4, 5}`.
-example : partitionMinPartExactCount 4 1 2 = 2 :=
-  (partitionMinPartExactCount_eq_refined 4 0 2 (by decide) (by decide)).trans (by decide)
+example : partitionMinPartExactCount 4 1 2 = 2 := by
+  rw [partitionMinPartExactCount_eq_refined 4 0 2 (by decide) (by decide),
+    refinedSchreierCardCount_eq_card_filter]
+  decide
 
 -- Both counts vanish when `n < k (ℓ + 1)`: four has no partition into two parts at least three.
-example : partitionMinPartExactCount 4 3 2 = 0 :=
-  (partitionMinPartExactCount_eq_refined 4 2 2 (by decide) (by decide)).trans (by decide)
+example : partitionMinPartExactCount 4 3 2 = 0 := by
+  rw [partitionMinPartExactCount_eq_refined 4 2 2 (by decide) (by decide),
+    refinedSchreierCardCount_eq_card_filter]
+  decide
 
 -- At `n = ℓ + 1`, only the one-part partition contributes.
 example : partitionMinPartCount 2 2 = 1 := by
-  rw [partitionMinPartCount_eq_refined_add_one 2 1 (by decide)]
+  rw [partitionMinPartCount_eq_refined_add_one 2 1 (by decide), refinedSchreierCount_eq_card_filter]
   decide
 
 -- For `ℓ = 0`, the four refined sets have cardinalities 3, 3, 4 and 5.
 example : partitionMinPartCount 4 1 = 5 := by
-  rw [partitionMinPartCount_eq_refined_add_one 4 0 (by decide)]
+  rw [partitionMinPartCount_eq_refined_add_one 4 0 (by decide), refinedSchreierCount_eq_card_filter]
   decide
 
 -- Gaps 1 and 2 are allowed; gaps 1 and 1 are not.

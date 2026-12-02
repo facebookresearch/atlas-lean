@@ -73,11 +73,19 @@ instance (A : Finset ℕ) : Decidable (IsSparse A) := by
 of $u$, that is, of multisets of positive integers summing to $u$; in particular $p(0) = 1$. -/
 def partitionCount (u : ℕ) : ℕ := Fintype.card (Nat.Partition u)
 
+-- The partition number is the cardinality of the Mathlib partition type.
+theorem partitionCount_eq_card (u : ℕ) : partitionCount u = Fintype.card (Nat.Partition u) := rfl
+
 /-- **Number of Schreier sparse sets with maximum $n$.** For a natural number $n$, $|F_n|$ is the
 number of sets $F \subseteq \{1, \dots, n\}$ with $n \in F$ that are Schreier and sparse. -/
 def schreierSparseCount (n : ℕ) : ℕ :=
   ((Finset.Icc 1 n).powerset.filter (fun F => IsSchreier F ∧
     IsSparse F ∧ n ∈ F)).card
+
+-- The count is the cardinality of the filtered powerset of the interval.
+theorem schreierSparseCount_eq_card_filter (n : ℕ) :
+    schreierSparseCount n = ((Finset.Icc 1 n).powerset.filter
+      fun F => IsSchreier F ∧ IsSparse F ∧ n ∈ F).card := rfl
 
 /-- **Strongly sparse sets.** A finite set of natural numbers is *strongly sparse* if the
 differences between consecutive elements in increasing order are strictly increasing. -/
@@ -474,8 +482,8 @@ theorem schreierSparseCount_eq (n : ℕ) (hn : 1 ≤ n) :
     schreierSparseCount n = partitionCount (n - 1) := by
   obtain _ | u := n
   · omega
-  change (family (u + 1)).card = Fintype.card (Nat.Partition u)
-  rw [← Fintype.card_coe]
+  rw [schreierSparseCount_eq_card_filter, partitionCount_eq_card, Nat.succ_sub_one,
+    ← Fintype.card_coe (family (u + 1))]
   exact Fintype.card_congr ((Equiv.ofBijective _ (GapData.toSet_bijective u)).symm.trans
     (Equiv.ofBijective _ (GapData.toPartition_bijective u)))
 
@@ -523,6 +531,11 @@ number of sets in $F_{n,\ell}$ with exactly $k$ elements. -/
 def refinedSchreierCardCount (n l k : ℕ) : ℕ :=
   ((Finset.Icc 0 (n + 1)).powerset.filter
     (fun A => IsRefinedSchreier n l A ∧ A.card = k)).card
+
+-- The cardinality filter selects the refined sets of size `k`.
+theorem refinedSchreierCardCount_eq_card_filter (n l k : ℕ) :
+    refinedSchreierCardCount n l k = ((Finset.Icc 0 (n + 1)).powerset.filter
+      fun A => IsRefinedSchreier n l A ∧ A.card = k).card := rfl
 
 private theorem foldl_add_eq (a : ℕ) (ds : List ℕ) : ds.foldl (· + ·) a = a + ds.sum := by
   induction ds generalizing a with
@@ -863,6 +876,7 @@ theorem partitionMinPartExactCount_eq_refined (n l k : ℕ)
     (hn : l + 1 ≤ n) (hk : 2 ≤ k) :
     partitionMinPartExactCount n (l + 1) k =
       refinedSchreierCardCount n l (k + 1) := by
+  rw [refinedSchreierCardCount_eq_card_filter]
   change (partFamily n l k).card = (refinedFamily n l (k + 1)).card
   rw [← Fintype.card_coe, ← Fintype.card_coe (refinedFamily n l (k + 1))]
   exact Fintype.card_congr
@@ -884,6 +898,11 @@ contained in $\{0, \dots, n + 1\}$. -/
 def refinedSchreierCount (n l : ℕ) : ℕ :=
   ((Finset.Icc 0 (n + 1)).powerset.filter
     (IsRefinedSchreier n l)).card
+
+-- The total counts all refined sets in the interval, without a size constraint.
+theorem refinedSchreierCount_eq_card_filter (n l : ℕ) :
+    refinedSchreierCount n l = ((Finset.Icc 0 (n + 1)).powerset.filter
+      (IsRefinedSchreier n l)).card := rfl
 
 private theorem partitionMinPartExactCount_one (n l : ℕ) (hn : l + 1 ≤ n) :
     partitionMinPartExactCount n (l + 1) 1 = 1 := by
@@ -934,9 +953,9 @@ theorem partitionMinPartCount_eq_refined_add_one (n l : ℕ)
     omega
   have hf : refinedSchreierCount n l =
       ∑ j ∈ Finset.Icc 3 (n + 2), refinedSchreierCardCount n l j := by
-    unfold refinedSchreierCount
+    rw [refinedSchreierCount_eq_card_filter]
     rw [Finset.card_eq_sum_card_fiberwise (f := Finset.card) (t := Finset.Icc 3 (n + 2))]
-    · simp only [refinedSchreierCardCount, Finset.filter_filter, and_comm]
+    · simp only [refinedSchreierCardCount_eq_card_filter, Finset.filter_filter, and_comm]
     · intro A hA
       obtain ⟨hsub, href⟩ := Finset.mem_filter.mp hA
       refine Finset.mem_Icc.mpr ⟨href.2.2.1, ?_⟩
