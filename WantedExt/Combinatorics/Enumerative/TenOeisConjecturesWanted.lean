@@ -101,23 +101,6 @@ public theorem_wanted coeff_diag_trinomial_product_eq_franel (n : ℕ) :
         (1 - X 0 + X 1 + X 2) ^ n).coeff (Finsupp.equivFunOnFinite.symm fun _ => n)) =
       (-1) ^ n * ∑ k ∈ Finset.range (n + 1), ((n.choose k : ℤ)) ^ 3
 
-
-/-- **Jeffery's conjecture on singletons of $\lfloor \cot(\pi/(2m)) \rfloor$.** Let
-$f(m) = \lfloor \cot(\pi / (2m)) \rfloor$ for nonzero integers $m$. Let $a_1 < a_2 < \cdots$ list
-the integers $k \ge 1$ for which exactly one integer $m \ge 2$ satisfies $f(-m) = -k$, and let
-$b_1 < b_2 < \cdots$ list the integers $k \ge 2$ with $f(-k-1) < f(-k) < f(-k+1)$. Then for every
-integer $n \ge 1$, $2a_n = b_n + n - 1$ (A223577, A223578).
-
-If either list has fewer than $n$ terms, its $n$-th term is taken to be $0$.
-
-Source: Sela Fried, *Proofs of Ten Conjectures From the OEIS*, Journal of Integer Sequences 29
-(2026), Article 26.1.8, Theorem 12 (`jis-2026-26.1.8-thm-12`). -/
-public theorem_wanted jeffery_floor_cot_singletons (n : ℕ) (hn : 1 ≤ n) :
-    let f : ℤ → ℤ := fun m => ⌊Real.cot (Real.pi / (2 * m))⌋
-    let A : ℕ → Prop := fun k => 1 ≤ k ∧ ∃! m : ℕ, 2 ≤ m ∧ -(k : ℤ) = f (-(m : ℤ))
-    let B : ℕ → Prop := fun k => 2 ≤ k ∧ f (-(k : ℤ) - 1) < f (-(k : ℤ)) ∧ f (-(k : ℤ)) < f (-(k : ℤ) + 1)
-    2 * Nat.nth A (n - 1) = Nat.nth B (n - 1) + n - 1
-
 /-- **Zakharov's conjecture on regions cut by cevians.** Let $A$, $B$, $C$ be affinely independent
 points of $\mathbb{R}^2$ and $T$ the triangle they span; a cevian is a segment joining a vertex
 of $T$ to a point of the open side opposite it. The regions cut out by cevians

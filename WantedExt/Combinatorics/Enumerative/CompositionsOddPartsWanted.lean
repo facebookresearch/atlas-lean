@@ -26,6 +26,7 @@ public import Mathlib.Data.Nat.Totient
 public import Mathlib.RingTheory.PowerSeries.Derivative
 public import Mathlib.RingTheory.PowerSeries.Inverse
 public import Mathlib.RingTheory.PowerSeries.Substitution
+public import MathlibExt.Combinatorics.Enumerative.CircularCompositionGeneratingFunction
 public import MathlibExt.Combinatorics.Enumerative.CompositionIndexSets
 public import MathlibExt.Combinatorics.Enumerative.CompositionsOddParts
 public import MathlibExt.NumberTheory.GeneralizedFibonacciPolynomial
@@ -124,15 +125,6 @@ public theorem cyclicCompositionCountMod_id_one_zero_three :
     cyclicCompositionCountMod id 1 0 3 = 6 := by
   decide
 
-/-- The generating function `j^M(x) = ∑_{n ≥ 1} i(M; n) xⁿ` of the multiplicity sequence of the
-multiset `ℕ_[μ]`, over `ℚ`.
-
-Source: Bowman, *Compositions with an Odd Number of Parts, and Other
-Congruences*, Journal of Integer Sequences 27 (2024), Article 24.3.6,
-Section 2 (`jis-2024-24.3.6-thm-3`). -/
-public noncomputable def partSeries (μ : ℕ → ℕ) : PowerSeries ℚ :=
-  PowerSeries.mk fun a => if a = 0 then 0 else (μ a : ℚ)
-
 /-- The series `L_{m,s}(y) = ∑_{r ≥ 1, r ≡ s (mod m)} yʳ / r` (for any natural `s`; only
 `s % m` matters). For `s = 0` this is the expansion
 `(1/m) log (1/(1 - y^m)) = ∑_{k ≥ 1} y^{km}/(km)`, and for `1 ≤ s ≤ m - 1` the expansion
@@ -164,20 +156,6 @@ public theorem_wanted compositionCountMod_generatingFunction (A : Set ℕ) [Deci
     {m q : ℕ} (hq : q < m) :
     PowerSeries.mk (fun n => (compositionCountMod (setMultiplicity A) m q n : ℚ))
       = partSeries (setMultiplicity A) ^ q * (1 - partSeries (setMultiplicity A) ^ m)⁻¹
-
-/-- Theorem 3 (circular compositions): for `A ⊆ ℕ`, `m ≥ 1` and `0 ≤ q < m`,
-`∑ c(A, m, q; n) xⁿ = x (j^A(x))^e (d/dx j^A(x)) / (1 - (j^A(x))^m)` with `e = m - 1` if `q = 0`
-and `e = q - 1` if `q ≠ 0`.
-
-Source: Bowman, *Compositions with an Odd Number of Parts, and Other
-Congruences*, Journal of Integer Sequences 27 (2024), Article 24.3.6,
-Theorem 3 (`jis-2024-24.3.6-thm-3`). -/
-public theorem_wanted circularCompositionCountMod_generatingFunction (A : Set ℕ)
-    [DecidablePred (· ∈ A)] {m q : ℕ} (hq : q < m) :
-    PowerSeries.mk (fun n => (circularCompositionCountMod (setMultiplicity A) m q n : ℚ))
-      = PowerSeries.X * partSeries (setMultiplicity A) ^ (if q = 0 then m - 1 else q - 1)
-          * PowerSeries.derivative (R := ℚ) (partSeries (setMultiplicity A))
-          * (1 - partSeries (setMultiplicity A) ^ m)⁻¹
 
 /-- Theorem 3 (cyclic compositions), coefficient of `xⁿ` in
 `h^A_{m,q}(x) = ∑_{k ≥ 1} ∑_{0 ≤ s < m, ks ≡ q (mod m)} (φ(k)/k) L_{m,s}(j^A(x^k))`:

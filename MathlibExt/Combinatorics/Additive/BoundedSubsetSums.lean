@@ -12,6 +12,7 @@ public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Int.Interval
 public import MathlibExt.Combinatorics.Additive.RestrictedSignedSumset
+import Mathlib.Tactic.Ring
 
 /-!
 # Subset and subsequence sums with bounded numbers of terms
@@ -307,6 +308,51 @@ def mixedSignZeroSubsetSumBound (n p α β : ℕ) : ℤ :=
     base - T₀ (a - N)
   else if 1 ≤ N ∧ N ≤ P ∧ P < a ∧ a < kb then base - T₀ (a - N) - T₀ (a - P)
   else 0
+
+/-- **Truncated triangular form of the mixed-sign bound with zero.** For $1 \le n \le p$ and
+$1 \le \alpha < h = n + p + 1 - \beta$, subtract four triangular numbers from the base
+$T(p) + T(n) + 1$. Their arguments are the nonnegative parts of $n-h$, $p-h$,
+$\alpha-1-n$ and $\alpha-1-p$. -/
+theorem mixedSignZeroSubsetSumBound_eq_triangular (n p α β : ℕ) (hn : 1 ≤ n) (hnp : n ≤ p)
+    (hα : 1 ≤ α) (hαβ : α + β + 1 ≤ n + p + 1) :
+    let h := n + p + 1 - β
+    let a := α - 1
+    let T : ℤ → ℤ := fun x => x * (x + 1) / 2
+    mixedSignZeroSubsetSumBound n p α β = T p + T n + 1 - T (n - h : ℕ) - T (p - h : ℕ) -
+      T (a - n : ℕ) - T (a - p : ℕ) := by
+  let h := n + p + 1 - β
+  let a := α - 1
+  let T : ℤ → ℤ := fun x => x * (x + 1) / 2
+  change _ = T p + T n + 1 - T (n - h : ℕ) - T (p - h : ℕ) - T (a - n : ℕ) - T (a - p : ℕ)
+  have hh : (h : ℤ) = (n : ℤ) + p + 1 - β := by omega
+  have hT (x : ℤ) : x * (x - 1) / 2 = T (x - 1) := by
+    unfold T
+    congr 1
+    ring
+  have hn₀ : h ≤ n → (↑(n - h : ℕ) : ℤ) = (β : ℤ) - p - 1 := by omega
+  have hp₀ : h ≤ p → (↑(p - h : ℕ) : ℤ) = (β : ℤ) - n - 1 := by omega
+  have hn₁ : n ≤ a → (↑(a - n : ℕ) : ℤ) = (α : ℤ) - n - 1 := by omega
+  have hp₁ : p ≤ a → (↑(a - p : ℕ) : ℤ) = (α : ℤ) - p - 1 := by omega
+  have htriangle (x : ℤ) : x * (x + 1) / 2 = T x := rfl
+  have hzero : T 0 = 0 := by decide
+  simp only [mixedSignZeroSubsetSumBound, ← hh, hT, htriangle]
+  split_ifs
+  · rw [hn₀ (by omega), hp₀ (by omega), show a - n = 0 by omega, show a - p = 0 by omega]
+    simp only [Nat.cast_zero, hzero, sub_zero, sub_right_comm]
+  · rw [show n - h = 0 by omega, hp₀ (by omega), show a - n = 0 by omega,
+      show a - p = 0 by omega]
+    simp only [Nat.cast_zero, hzero, sub_zero]
+  · rw [show n - h = 0 by omega, show p - h = 0 by omega, show a - n = 0 by omega,
+      show a - p = 0 by omega]
+    simp only [Nat.cast_zero, hzero, sub_zero]
+  · rw [show n - h = 0 by omega, hp₀ (by omega), hn₁ (by omega), show a - p = 0 by omega]
+    simp only [Nat.cast_zero, hzero, sub_zero]
+  · rw [show n - h = 0 by omega, show p - h = 0 by omega, hn₁ (by omega),
+      show a - p = 0 by omega]
+    simp only [Nat.cast_zero, hzero, sub_zero]
+  · rw [show n - h = 0 by omega, show p - h = 0 by omega, hn₁ (by omega), hp₁ (by omega)]
+    simp only [Nat.cast_zero, hzero, sub_zero]
+  · omega
 
 /-- **A value of the mixed-sign subset-sum bound with zero.** For $n = p = 1$ and
 $\alpha = \beta = 1$, the mixed-sign subset-sum bound with zero is $L^0_{1,1}(1, 1) = 3$; this
