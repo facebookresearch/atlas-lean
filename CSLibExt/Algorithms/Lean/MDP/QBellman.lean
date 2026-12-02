@@ -19,12 +19,13 @@ optimality operator acts on action values `Q : S × A → K` by
 
   `qBellman M γ Q (s, a) = reward s a + γ * ∑ s', prob s a s' * max_b Q (s', b)`,
 
-the conditional mean of the Q-learning update target (Watkins and Dayan 1992, Section 2,
-equations (1) and (2); Tsitsiklis 1994, Section 7, equation (27)). It is monotone, shifts
-constants, and contracts pointwise by `γ` in any ordered field (`abs_qBellman_sub_le`); over
-`ℝ` it is a contraction in the sup metric (`qBellman_contracting`) with a unique fixed point
-`optimalQ`, the optimal action values `Q*`. Its state maxima give the optimal values
-(`qMax_optimalQ`, `optimalQ_eq_qValue`).
+the conditional mean of the Q-learning update target when the transition rows are stochastic
+(Watkins and Dayan 1992, Section 2, equations (1) and (2); Tsitsiklis 1994, Section 7,
+equation (27)). For stochastic transition rows and `γ ≥ 0` it is monotone, shifts constants, and
+satisfies the pointwise Lipschitz estimate `abs_qBellman_sub_le` in any ordered field; the strict
+contraction in the sup metric (`qBellman_contracting`) and the unique fixed point `optimalQ`, the
+optimal action values `Q*`, are over `ℝ` and additionally need `γ < 1`. Its state maxima give the
+optimal values (`qMax_optimalQ`, `optimalQ_eq_qValue`).
 
 The asynchronous stochastic approximation results consume the operator through the weighted
 maximum norm `weightedMaxNorm` with unit weights: a Lipschitz form
@@ -58,8 +59,9 @@ def qMax (Q : S × A → K) (s : S) : K :=
   Finset.univ.sup' Finset.univ_nonempty fun b => Q (s, b)
 
 /-- **Q-form Bellman optimality operator.** Sends an action-value estimate $Q$ to
-$(TQ)(s, a) = r(s, a) + \gamma \sum_{s'} p(s, a, s') \max_b Q(s', b)$, the conditional mean of
-the Q-learning update target.
+$(TQ)(s, a) = r(s, a) + \gamma \sum_{s'} p(s, a, s') \max_b Q(s', b)$. When the transition
+rows are stochastic, this is the conditional mean of the Q-learning update target; the operator
+itself is defined for arbitrary transition values.
 
 Source: Watkins and Dayan (1992), Section 2, equations (1) and (2); J. N. Tsitsiklis,
 *Asynchronous stochastic approximation and Q-learning*, Machine Learning 16 (1994), Section 7,
