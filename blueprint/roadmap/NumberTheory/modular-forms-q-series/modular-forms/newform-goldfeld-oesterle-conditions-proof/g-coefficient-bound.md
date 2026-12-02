@@ -35,7 +35,7 @@ of Goldfeld's criterion.
 
 ## Proof depends on
 
-- [Values and Euler product of $|\mu| \star \chi_D$](../../../quadratic-forms-sums-of-squares/binary-quaternary-forms/goldfeld-oesterle-class-number-criterion-proof/dedekind-zeta-over-zeta-coefficients.md), for $\nu_D \ge 0$
+- [Values and Euler product of $|\mu| \star \chi_D$](../../../zeta-l-functions/dedekind-zeta-functions/abs-moebius-mul-kronecker-sym-values-has.md), for $\nu_D \ge 0$
 - [Euler product of $\zeta_K(s)/\zeta(2s)$ for a quadratic field](../../../quadratic-forms-sums-of-squares/binary-quaternary-forms/goldfeld-oesterle-class-number-criterion-proof/dedekind-zeta-over-zeta-double-euler-product.md), for the Euler product of the bounding series
 
 ## Sources
