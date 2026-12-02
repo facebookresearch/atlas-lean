@@ -62,8 +62,8 @@ open MathlibExt.Probability.Causality.MissingData
 
 namespace Domains.Biology.StatisticalGenetics.LiabilityThresholdCovariates
 
-/-- **Posterior mean residual liability** (Zaitlen et al. 2012, Methods, Eqs. (1)–(2)). In the
-liability threshold model with clinical covariates, let `P` be a probability measure on `Ω` and
+/-- **Posterior mean residual liability.** In the liability threshold model with clinical
+covariates (Zaitlen et al. 2012, Methods), let `P` be a probability measure on `Ω` and
 `ε : Ω → ℝ` a measurable residual liability with the standard normal law under `P`. Let `ι` be a
 finite index type of covariates, with effects `c : ι → ℝ` on the liability scale, population means
 `t̄ : ι → ℝ` and the individual's fixed values `t : ι → ℝ`, and let `m : ℝ`. Write
@@ -73,11 +73,13 @@ the case indicator `z = caseInd L 0`, which is `1` when `0 ≤ L` and `0` otherw
 
 * `P{z = 1} = Φ(μ(t))` and `P{z = 0} = 1 - Φ(μ(t))`, where `0 < Φ(μ(t)) < 1`;
 * the mean of `ε` under the conditional probability `P[|{z = 1}]`, which is
-  `𝔼[ε * 1{z = 1}] / P{z = 1}`, is `φ(μ(t)) / Φ(μ(t))`;
+  `𝔼[ε * 1{z = 1}] / P{z = 1}`, is `φ(μ(t)) / Φ(μ(t))`, the closed form of Zaitlen et al.'s
+  Eq. (1);
 * the mean of `ε` under `P[|{z = 0}]`, which is `𝔼[ε * 1{z = 0}] / P{z = 0}`, is
-  `-(φ(μ(t)) / (1 - Φ(μ(t))))`;
+  `-(φ(μ(t)) / (1 - Φ(μ(t))))`, the closed form of their Eq. (2);
 * the functions `x ↦ φ(x) / Φ(x)` and `x ↦ -(φ(x) / (1 - Φ(x)))` are strictly decreasing on `ℝ`,
-  so both posterior means strictly decrease as `μ(t)` increases. -/
+  so both posterior means strictly decrease as `μ(t)` increases, as their type 2 diabetes example
+  illustrates. -/
 theorem posterior_mean_residual_liability {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
     [IsProbabilityMeasure P] {ε : Ω → ℝ} (hεm : Measurable ε)
     (hε : HasLaw ε (gaussianReal 0 1) P) {ι : Type*} [Fintype ι] (c tbar t : ι → ℝ) (m : ℝ) :
