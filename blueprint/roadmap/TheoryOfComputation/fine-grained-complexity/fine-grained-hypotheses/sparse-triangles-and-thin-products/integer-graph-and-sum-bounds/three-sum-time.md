@@ -1,10 +1,10 @@
 # Integer 3SUM in time $O(n^{1.9992})$
 
-For every natural $\kappa$, 3SUM on a list of $n$ integers with distinct positions can be solved deterministically on the restricted word RAM in $O(n^{1.9992})$ time for size $n$ and absolute input bound $n^\kappa$, with the specified input and output conventions. The program and slope may depend on $\kappa$ and must work for every admissible word width.
+For every natural $\kappa$, 3SUM on a list of $n$ integers with distinct positions can be solved deterministically on the restricted word RAM in $O(n^{1.9992})$ time for size $n$ and absolute input bound $n^\kappa$, with the specified input and output conventions (Alman–Vassilevska Williams, preprint, Thm 22; formalized at 11b6c7e3). The program and slope may depend on $\kappa$ and must work for every admissible word width.
 
 ## Remarks
 
-The source is an unrefereed preprint; a Lean formalization states these results (cited at 11b6c7e3), but its build has not been independently checked here.
+The source is an unrefereed preprint; a Lean formalization states these results (cited at 11b6c7e3).
 
 ## Depends on
 

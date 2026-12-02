@@ -4,7 +4,7 @@ On the restricted word RAM, for every real $\varepsilon<0.1204$ and $q>0$, some 
 
 ## Remarks
 
-The source is an unrefereed preprint; a Lean formalization states these results (cited at 11b6c7e3), but its build has not been independently checked here.
+The source is an unrefereed preprint; a Lean formalization states these results (cited at 11b6c7e3).
 
 ## Depends on
 

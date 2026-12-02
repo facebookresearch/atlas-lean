@@ -4,7 +4,7 @@ For every natural $\kappa$, one deterministic program on the restricted word RAM
 
 ## Remarks
 
-The source is an unrefereed preprint; a Lean formalization states these results (cited at 11b6c7e3), but its build has not been independently checked here.
+The source is an unrefereed preprint; a Lean formalization states these results (cited at 11b6c7e3).
 
 ## Depends on
 

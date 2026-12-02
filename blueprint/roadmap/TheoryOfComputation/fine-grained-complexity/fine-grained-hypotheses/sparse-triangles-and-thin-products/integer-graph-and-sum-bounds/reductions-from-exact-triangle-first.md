@@ -1,10 +1,10 @@
 # The first group of integer 3SUM and shortest-path time bounds
 
-For each $\kappa\in\mathbb N$ the restricted word RAM solves 3SUM in $O(n^{1.99923})$. Separately the min-plus product and directed APSP (with no negative closed walks) each have a $\widetilde O(n^{3-1/1944})$ bound and an $O(n^{2.99949})$ bound. Each bound quantifies its own uniform deterministic program, with the absolute input bound $n^\kappa$; in the tilde bounds the log exponent may depend on $\kappa$.
+For each $\kappa\in\mathbb N$ the restricted word RAM solves 3SUM in $O(n^{1.99923})$ (Alman–Vassilevska Williams, preprint, Thm 22; formalized at 11b6c7e3). Separately the min-plus product and directed APSP (with no negative closed walks) each have a $\widetilde O(n^{3-1/1944})$ bound and an $O(n^{2.99949})$ bound. Each bound quantifies its own uniform deterministic program, with the absolute input bound $n^\kappa$; in the tilde bounds the log exponent may depend on $\kappa$.
 
 ## Remarks
 
-The source is an unrefereed preprint; a Lean formalization states these results (cited at 11b6c7e3), but its build has not been independently checked here.
+The source is an unrefereed preprint; a Lean formalization states these results (cited at 11b6c7e3).
 
 ## Depends on
 

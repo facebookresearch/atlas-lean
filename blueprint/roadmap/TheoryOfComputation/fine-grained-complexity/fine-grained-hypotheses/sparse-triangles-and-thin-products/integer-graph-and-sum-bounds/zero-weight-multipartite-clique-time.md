@@ -4,7 +4,7 @@ For every natural $\kappa$, for each fixed $k\ge3$, zero-weight $k$-clique on $k
 
 ## Remarks
 
-The source is an unrefereed preprint; a Lean formalization states these results (cited at 11b6c7e3), but its build has not been independently checked here.
+The source is an unrefereed preprint; a Lean formalization states these results (cited at 11b6c7e3).
 
 ## Depends on
 
