@@ -22,16 +22,16 @@ $$|J_1(U)| \le c_3 \sup_{s \in \Delta} |G(U, s)|.$$
 
 The argument, by the residue theorem as in the exposé, with the details recomputed.
 $G(U, \cdot)$ is holomorphic and bounded on $\operatorname{Re} s \ge 3/4$, and $G(U, 1) \ne 0$
-([the partial Euler product to the right of $1/2$](partial-euler-product-right-of-one-half.md)); this is where $\eta \le 1/4$ is used. The
+([Oesterlé's partial Euler products on $\operatorname{Re} s > 1/2$](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/partial-euler-holomorphic.md), with $a = 3/4$); this is where $\eta \le 1/4$ is used. The
 integrand $f(s) = d^{s - 1} \gamma(s) \Psi(s) G(U, s) (s - 1)^{-3}$ of $J(U)$ is holomorphic on a neighbourhood of
 the region between $\Delta$ and $\operatorname{Re} s = \sigma$ away from $s = 1$, and of rapid decay in the strip
 $1 \le \operatorname{Re} s \le \sigma$, where $G(U, \cdot)$ and $d^{s - 1}$ are bounded; so the line integral defining
 $J(U)$ is the integral over $\Delta$ plus $1/2\pi i$ times the boundary integral of $f$ over
 $R_0 = [1 - \eta, \sigma] \times [-\eta', \eta']$
-([shifting a vertical line to an indented path](../../../../../Analysis/complex-analysis/cauchy-theory/contour-integrals-and-antiderivatives/shifting-a-vertical-line-to-an-indented-path.md)).
+([shifting a vertical line to an indented path](../../../../../Analysis/complex-analysis/cauchy-theory/contour-integrals-and-antiderivatives/integral-vertical-eq-indented-path-integ.md)).
 On $R_0$, $f(s) = \psi_U(s)(s - 1)^{-2}$ with $\psi_U(s) = d^{s - 1} \varphi(s) G(U, s)$ holomorphic, so this
 boundary integral is $2\pi i \, \psi_U'(1)$
-([the rectangle integral at a double pole](../../../../../Analysis/complex-analysis/cauchy-theory/contour-integrals-and-antiderivatives/rectangle-integral-at-a-double-pole.md)),
+([the rectangle integral of $\psi(s)/(s - c)^2$](../../../../../Analysis/complex-analysis/cauchy-theory/contour-integrals-and-antiderivatives/boundary-integral-of-bounds-mul-inv-sub.md)),
 and $\psi_U'(1) = c_1 G(U, 1)(\log d + c_2) + c_1 G'(U, 1)$
 ([the derivative at $1$ of the residue integrand](derivative-at-one-of-the-residue-integrand.md)), which is (3.2.1). Finally
 $|d^{s - 1}| \le 1$ on $\Delta$, where $\operatorname{Re} s \le 1$, which gives (3.2.2)
@@ -43,9 +43,9 @@ $|d^{s - 1}| \le 1$ on $\Delta$, where $\operatorname{Re} s \le 1$, which gives 
 
 ## Proof depends on
 
-- [The partial Euler product to the right of $1/2$](partial-euler-product-right-of-one-half.md), for $G(U, 1) \ne 0$ and the bounds on $G(U, \cdot)$
-- [Shifting a vertical line to an indented path](../../../../../Analysis/complex-analysis/cauchy-theory/contour-integrals-and-antiderivatives/shifting-a-vertical-line-to-an-indented-path.md), for the passage from $\operatorname{Re} s = \sigma$ to $\Delta$ and $R_0$
-- [The rectangle integral at a double pole](../../../../../Analysis/complex-analysis/cauchy-theory/contour-integrals-and-antiderivatives/rectangle-integral-at-a-double-pole.md), for the boundary integral over $R_0$
+- [Oesterlé's partial Euler products on $\operatorname{Re} s > 1/2$](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/partial-euler-holomorphic.md), for $G(U, 1) \ne 0$ and the bounds on $G(U, \cdot)$
+- [Shifting a vertical line to an indented path](../../../../../Analysis/complex-analysis/cauchy-theory/contour-integrals-and-antiderivatives/integral-vertical-eq-indented-path-integ.md), for the passage from $\operatorname{Re} s = \sigma$ to $\Delta$ and $R_0$
+- [The rectangle integral of $\psi(s)/(s - c)^2$](../../../../../Analysis/complex-analysis/cauchy-theory/contour-integrals-and-antiderivatives/boundary-integral-of-bounds-mul-inv-sub.md), for the boundary integral over $R_0$
 - [The derivative at $1$ of the residue integrand](derivative-at-one-of-the-residue-integrand.md), for $\psi_U'(1)$
 - [The bound for $J_1(U)$](bound-for-j-one.md), for (3.2.2)
 

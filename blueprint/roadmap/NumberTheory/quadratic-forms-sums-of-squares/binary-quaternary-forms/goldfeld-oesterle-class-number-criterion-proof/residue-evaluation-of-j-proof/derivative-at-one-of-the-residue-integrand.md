@@ -16,7 +16,7 @@ where $G'(U, s)$ is the derivative in $s$.
 
 The derivative of $d^{s - 1}$ is $\log d \cdot d^{s - 1}$, which is $\log d$ at $s = 1$, and $\varphi(1) = c_1$,
 $\varphi'(1) = c_1 c_2$; the product rule gives the formula. $G(U, \cdot)$ is holomorphic at $1$ by
-[the partial Euler product to the right of $1/2$](partial-euler-product-right-of-one-half.md), and $\varphi = \gamma \Psi_1$ is holomorphic at $1$, $\Gamma$ being
+[Oesterlé's partial Euler products on $\operatorname{Re} s > 1/2$](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/partial-euler-holomorphic.md), and $\varphi = \gamma \Psi_1$ is holomorphic at $1$, $\Gamma$ being
 analytic there.
 
 ## Depends on
@@ -25,7 +25,7 @@ analytic there.
 
 ## Proof depends on
 
-- [The partial Euler product to the right of $1/2$](partial-euler-product-right-of-one-half.md)
+- [Oesterlé's partial Euler products on $\operatorname{Re} s > 1/2$](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/partial-euler-holomorphic.md)
 - [Analyticity of the Gamma function](../../../../../Analysis/special-functions/gamma-function/digamma-and-trigamma-functions/analytic-at-gamma.md)
 
 ## Sources
