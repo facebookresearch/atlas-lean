@@ -100,15 +100,4 @@ theorem_wanted complexityL_two_pow_mul_six_pow_bounds
     m + 3 * r - 1 ≤ complexityL 2 (2 ^ m * 6 ^ r) ∧
       complexityL 2 (2 ^ m * 6 ^ r) ≤ m + 3 * r
 
-/-- **The 2-complexity of $2^m \cdot 10^r$ for $1 \le r \le 4$.** Write $\|n\|_2$ for the
-$2$-complexity of $n$. For all natural numbers $m$ and $r$ with $1 \le r \le 4$, one has
-$\|2^m \cdot 10^r\|_2 = m + 4r$.
-
-Source: Pengcheng Zhang, "The 2-Complexity of Even Positive
-Integers", Proposition 6 and Theorem 2. -/
-theorem_wanted complexityL_two_pow_mul_ten_pow_eq (m r : ℕ)
-    (hr1 : 1 ≤ r) (hr2 : r ≤ 4) :
-    complexityL 2 (2 ^ m * 10 ^ r) = m + 4 * r
-
-
 end MathlibExt.NumberTheory.TwoComplexityWanted
