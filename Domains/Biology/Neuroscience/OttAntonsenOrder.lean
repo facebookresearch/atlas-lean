@@ -45,6 +45,16 @@ with `Δ = 1` centred at `ω₀`, with coupling `K` and drive `Λ` at frequency 
 noncomputable def orderField (K Λ Ω ω₀ : ℝ) (r : ℂ) : ℂ :=
   -(1 / 2) * ((starRingEnd ℂ) (K * r + Λ) * r ^ 2 - (K * r + Λ)) - (1 + I * (Ω - ω₀)) * r
 
+end
+
+end WantedExt.Biology.Neuroscience.OttAntonsenWanted
+
+namespace Domains.Biology.Neuroscience.OttAntonsenOrder
+
+open WantedExt.Biology.Neuroscience.OttAntonsenWanted
+
+@[expose] public section
+
 /-- **Radial form of the undriven order field.** In the frame rotating at the centre frequency
 `ω₀`, the order field with zero drive multiplies the state by a real scalar. -/
 theorem orderField_undriven_eq_smul (K ω₀ : ℝ) (z : ℂ) :
@@ -90,4 +100,4 @@ theorem hasDerivAt_norm_order (K ω₀ : ℝ) (r : ℝ → ℂ) (t : ℝ)
 
 end
 
-end WantedExt.Biology.Neuroscience.OttAntonsenWanted
+end Domains.Biology.Neuroscience.OttAntonsenOrder
