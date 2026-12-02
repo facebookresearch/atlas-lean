@@ -64,6 +64,10 @@ private noncomputable def profile (b : ℝ → ℝ) (a γ c x : ℝ) : ℝ :=
 private noncomputable def speed (b : ℝ → ℝ) (a γ c x : ℝ) : ℝ :=
   x * b x * profile b a γ c x / (1 + a * profile b a γ c x)
 
+/-- The time `T(x) = ∫ₓ^{x₀} 1 / H` that the susceptible fraction needs to go from `x₀` to `x`. -/
+private noncomputable def travelTime (b : ℝ → ℝ) (a γ c x₀ x : ℝ) : ℝ :=
+  ∫ s in x..x₀, (speed b a γ c s)⁻¹
+
 private theorem invariant_eq_iff {c x y : ℝ} :
     invariant b a γ x y = c ↔ y = profile b a γ c x := by
   simp only [invariant, profile, invariantIntegral]
@@ -204,11 +208,8 @@ private theorem exists_profile_neg (hb_mono : MonotoneOn b (Icc 0 1)) (ha : 0 �
 
 -- The largest zero of the profile below `x₀`.
 private theorem exists_lastZero (hb_mono : MonotoneOn b (Icc 0 1)) (ha : 0 ≤ a) (hγ : 0 < γ)
-    {x₀ y₀ : ℝ} (hx₀ : x₀ ∈ Ioo (0 : ℝ) 1) (hy₀ : 0 < y₀) :
-    ∃ xi ∈ Ioo 0 x₀, profile b a γ (invariant b a γ x₀ y₀) xi = 0 ∧
-      ∀ x ∈ Ioc xi x₀, 0 < profile b a γ (invariant b a γ x₀ y₀) x := by
-  set c := invariant b a γ x₀ y₀
-  have hc₀ : profile b a γ c x₀ = y₀ := profile_invariant x₀ y₀
+    {c x₀ : ℝ} (hx₀ : x₀ ∈ Ioo (0 : ℝ) 1) (hc₀ : 0 < profile b a γ c x₀) :
+    ∃ xi ∈ Ioo 0 x₀, profile b a γ c xi = 0 ∧ ∀ x ∈ Ioc xi x₀, 0 < profile b a γ c x := by
   obtain ⟨x', hx', hneg⟩ := exists_profile_neg hb_pos hb_diff hb_mono ha hγ c
     (x₀ := x₀) ⟨hx₀.1, hx₀.2.le⟩
   have hcont : ContinuousOn (profile b a γ c) (Icc x' 1) :=
@@ -406,8 +407,296 @@ private theorem exists_le_travelTime (hb_mono : MonotoneOn b (Icc 0 1)) (ha : 0 
     _ = ∫ s in x..x₀, (L * (s - xi))⁻¹ := by rw [hcalc, hfin]
     _ ≤ ∫ s in x..x₀, (speed b a γ c s)⁻¹ := hmono
 
+-- The inverse of the travel time.
+private theorem exists_inverse (hb_mono : MonotoneOn b (Icc 0 1)) (ha : 0 ≤ a)
+    {c xi x₀ x₁ : ℝ} (hxi : xi ∈ Ioo 0 x₀) (hx₁ : x₁ ∈ Ioo x₀ 1)
+    (hzero : profile b a γ c xi = 0) (hpos : ∀ x ∈ Ioc xi x₁, 0 < profile b a γ c x) :
+    (∀ x ∈ Ioo xi x₁, HasDerivAt (travelTime b a γ c x₀) (-(speed b a γ c x)⁻¹) x) ∧
+    StrictAntiOn (travelTime b a γ c x₀) (Ioo xi x₁) ∧
+    ∃ X : ℝ → ℝ, ∀ v, 0 ≤ v → X v ∈ Ioc xi x₀ ∧ travelTime b a γ c x₀ (X v) = v ∧
+      HasDerivAt X (-speed b a γ c (X v)) v := by
+  set T := travelTime b a γ c x₀ with hTdef
+  have hT' : ∀ x ∈ Ioo xi x₁, HasDerivAt T (-(speed b a γ c x)⁻¹) x := fun x hx =>
+    hasDerivAt_travelTime hb_pos hb_diff ha hxi hx₁ hzero hpos hx
+  have hTc : ContinuousOn T (Ioo xi x₁) := fun x hx => (hT' x hx).continuousAt.continuousWithinAt
+  have hspos : ∀ x ∈ Ioo xi x₁, 0 < speed b a γ c x := fun x hx =>
+    speed_pos hb_pos ha hxi hx₁ hpos ⟨hx.1, hx.2.le⟩
+  have hTanti : StrictAntiOn T (Ioo xi x₁) := by
+    refine strictAntiOn_of_deriv_neg (convex_Ioo xi x₁) hTc ?_
+    rw [interior_Ioo]
+    intro x hx
+    rw [(hT' x hx).deriv, neg_lt_zero]
+    exact inv_pos.2 (hspos x hx)
+  refine ⟨hT', hTanti, ?_⟩
+  have hx₀J : x₀ ∈ Ioo xi x₁ := ⟨hxi.2, hx₁.1⟩
+  set x₂ := (x₀ + x₁) / 2 with hx₂def
+  have hx₂ : x₂ ∈ Ioo x₀ x₁ := ⟨by linarith [hx₁.1], by linarith [hx₁.1]⟩
+  have hx₂J : x₂ ∈ Ioo xi x₁ := ⟨hxi.2.trans hx₂.1, hx₂.2⟩
+  have hT₀ : T x₀ = 0 := intervalIntegral.integral_same
+  have hT₂ : T x₂ < 0 := hT₀ ▸ hTanti hx₀J hx₂J hx₂.1
+  have hsurj : ∀ v, T x₂ < v → ∃ x ∈ Ioo xi x₂, T x = v := fun v hv => by
+    obtain ⟨x₃, hx₃, hle⟩ := exists_le_travelTime hb_pos hb_diff hb_mono ha hxi hx₁ hzero hpos v
+    have hx₃₂ : x₃ ≤ x₂ := (hx₃.2.trans hx₂.1).le
+    have hsub : Icc x₃ x₂ ⊆ Ioo xi x₁ := fun s hs => ⟨hx₃.1.trans_le hs.1, hs.2.trans_lt hx₂.2⟩
+    obtain ⟨x, hx, hTx⟩ := intermediate_value_Icc' hx₃₂ (hTc.mono hsub) ⟨hv.le, hle⟩
+    refine ⟨x, ⟨hx₃.1.trans_le hx.1, lt_of_le_of_ne hx.2 fun he => ?_⟩, hTx⟩
+    rw [he] at hTx
+    linarith
+  set X := Function.invFunOn T (Ioo xi x₁) with hXdef
+  have hX : ∀ v, T x₂ < v → X v ∈ Ioo xi x₁ ∧ T (X v) = v := fun v hv => by
+    obtain ⟨x, hx, hTx⟩ := hsurj v hv
+    have hex : ∃ x ∈ Ioo xi x₁, T x = v := ⟨x, ⟨hx.1, hx.2.trans hx₂.2⟩, hTx⟩
+    exact ⟨Function.invFunOn_mem hex, Function.invFunOn_eq hex⟩
+  have hXleft : ∀ x ∈ Ioo xi x₁, X (T x) = x := fun x hx =>
+    hTanti.injOn.leftInvOn_invFunOn hx
+  have hXlt : ∀ v, T x₂ < v → X v < x₂ := fun v hv => by
+    by_contra hc
+    push Not at hc
+    have := hTanti.antitoneOn hx₂J (hX v hv).1 hc
+    rw [(hX v hv).2] at this
+    linarith
+  refine ⟨X, fun v hv => ?_⟩
+  have hv₂ : T x₂ < v := hT₂.trans_le hv
+  obtain ⟨hXJ, hTX⟩ := hX v hv₂
+  have hXx₀ : X v ≤ x₀ := by
+    by_contra hc
+    push Not at hc
+    have := hTanti hx₀J hXJ hc
+    rw [hTX, hT₀] at this
+    linarith
+  refine ⟨⟨hXJ.1, hXx₀⟩, hTX, ?_⟩
+  -- `X` is continuous at `v`: `-X` is strictly increasing with an open image.
+  have hnhds : Ioi (T x₂) ∈ 𝓝 v := Ioi_mem_nhds hv₂
+  have hmono : StrictMonoOn (fun w => -X w) (Ioi (T x₂)) := fun w₁ hw₁ w₂ hw₂ hlt => by
+    simp only [neg_lt_neg_iff]
+    by_contra hc
+    push Not at hc
+    have := hTanti.antitoneOn (hX w₁ hw₁).1 (hX w₂ hw₂).1 hc
+    rw [(hX w₁ hw₁).2, (hX w₂ hw₂).2] at this
+    linarith
+  have himage : Ioo (-x₂) (-xi) ⊆ (fun w => -X w) '' Ioi (T x₂) := fun w hw => by
+    have hwJ : -w ∈ Ioo xi x₁ := ⟨by linarith [hw.2], by linarith [hw.1, hx₂.2]⟩
+    refine ⟨T (-w), ?_, by simp only [hXleft (-w) hwJ, neg_neg]⟩
+    exact hTanti hwJ hx₂J (by linarith [hw.1])
+  have hcont : ContinuousAt (fun w => -X w) v :=
+    hmono.continuousAt_of_image_mem_nhds hnhds (Filter.mem_of_superset
+      (Ioo_mem_nhds (by linarith [hXlt v hv₂]) (by linarith [hXJ.1])) himage)
+  have hXc : ContinuousAt X v := by simpa using hcont.neg
+  have hfg : ∀ᶠ w in 𝓝 v, T (X w) = w := Filter.mem_of_superset hnhds fun w hw => (hX w hw).2
+  have hd := HasDerivAt.of_local_left_inverse hXc (hT' (X v) hXJ)
+    (neg_ne_zero.2 (inv_ne_zero (hspos (X v) hXJ).ne')) hfg
+  rwa [inv_neg, inv_inv] at hd
+
 end Travel
 
 end Rate
+
+
+/-! ### Existence -/
+
+theorem exists_isSolution (hγ : 0 < γ) (ha : 0 ≤ a) (hb_pos : ∀ x ∈ Icc (0 : ℝ) 1, 0 < b x)
+    (hb_diff : DifferentiableOn ℝ b (Icc 0 1)) (hb_mono : MonotoneOn b (Icc 0 1))
+    {x₀ y₀ z₀ : ℝ} (hx₀ : 0 ≤ x₀) (hy₀ : 0 ≤ y₀) (hz₀ : 0 ≤ z₀) (hsum : x₀ + y₀ + z₀ = 1) :
+    ∃ x y z : ℝ → ℝ, IsSolution b a γ x y z ∧ x 0 = x₀ ∧ y 0 = y₀ ∧ z 0 = z₀ := by
+  rcases eq_or_lt_of_le hy₀ with hy₀' | hy₀'
+  · -- No infection: the state is an equilibrium.
+    subst hy₀'
+    refine ⟨fun _ => x₀, fun _ => 0, fun _ => z₀, fun t _ => ⟨⟨hx₀, by linarith⟩, ?_, ?_, ?_⟩,
+      rfl, rfl, rfl⟩ <;>
+    · convert hasDerivWithinAt_const t (Ici (0 : ℝ)) _ using 1
+      simp
+  rcases eq_or_lt_of_le hx₀ with hx₀' | hx₀'
+  · -- No susceptibles: the infection decays exponentially.
+    subst hx₀'
+    refine ⟨fun _ => 0, fun t => y₀ * exp (-γ * t), fun t => z₀ + y₀ - y₀ * exp (-γ * t),
+      fun t _ => ⟨⟨le_rfl, zero_le_one⟩, ?_, ?_, ?_⟩, rfl, by simp, by simp⟩
+    · convert hasDerivWithinAt_const t (Ici (0 : ℝ)) (0 : ℝ) using 1
+      simp
+    · have := (((hasDerivAt_id' t).const_mul (-γ)).exp.const_mul y₀).hasDerivWithinAt
+        (s := Ici (0 : ℝ))
+      convert this using 1
+      ring
+    · have := ((((hasDerivAt_id' t).const_mul (-γ)).exp.const_mul y₀).const_sub
+        (z₀ + y₀)).hasDerivWithinAt (s := Ici (0 : ℝ))
+      convert this using 1
+      ring
+  -- The general case: invert the travel time along the level set of the invariant.
+  have hx₀1 : x₀ < 1 := by linarith
+  have hx₀I : x₀ ∈ Ioo (0 : ℝ) 1 := ⟨hx₀', hx₀1⟩
+  obtain ⟨c, hc⟩ : ∃ c, c = invariant b a γ x₀ y₀ := ⟨_, rfl⟩
+  have hc₀ : profile b a γ c x₀ = y₀ := hc ▸ profile_invariant x₀ y₀
+  obtain ⟨xi, hxi, hzero, hgt⟩ := exists_lastZero hb_pos hb_diff hb_mono ha hγ hx₀I
+    (hc₀ ▸ hy₀')
+  obtain ⟨x₁, hx₁, hright⟩ := exists_right hb_pos hb_diff (a := a) (γ := γ) c hx₀I
+    (hc₀ ▸ hy₀')
+  have hpos : ∀ x ∈ Ioc xi x₁, 0 < profile b a γ c x := fun x hx => by
+    rcases le_total x x₀ with hle | hle
+    · exact hgt x ⟨hx.1, hle⟩
+    · exact hright x ⟨hle, hx.2⟩
+  obtain ⟨-, hTanti, X, hX⟩ := exists_inverse hb_pos hb_diff hb_mono ha hxi hx₁ hzero hpos
+  have hXI : ∀ t, 0 ≤ t → X t ∈ Ioo (0 : ℝ) 1 := fun t ht =>
+    ⟨hxi.1.trans (hX t ht).1.1, (hX t ht).1.2.trans_lt hx₀1⟩
+  have hX0 : X 0 = x₀ := by
+    have hJ : X 0 ∈ Ioo xi x₁ := ⟨(hX 0 le_rfl).1.1, (hX 0 le_rfl).1.2.trans_lt hx₁.1⟩
+    refine hTanti.injOn hJ ⟨hxi.2, hx₁.1⟩ ?_
+    rw [(hX 0 le_rfl).2.1]
+    exact intervalIntegral.integral_same.symm
+  have hYpos : ∀ t, 0 ≤ t → 0 < profile b a γ c (X t) := fun t ht =>
+    hpos _ ⟨(hX t ht).1.1, (hX t ht).1.2.trans hx₁.1.le⟩
+  have hYd : ∀ t, 0 ≤ t → HasDerivAt (fun t => profile b a γ c (X t))
+      (b (X t) / (1 + a * profile b a γ c (X t)) * X t * profile b a γ c (X t) -
+        γ * profile b a γ c (X t)) t := fun t ht => by
+    have hd := (hasDerivAt_profile (a := a) (γ := γ) hb_pos hb_diff c (hXI t ht)).comp t
+      (hX t ht).2.2
+    refine hd.congr_deriv ?_
+    have hXt := (hXI t ht).1
+    have hbX := hb_pos _ (Ioo_subset_Icc_self (hXI t ht))
+    have hY := hYpos t ht
+    have hG : 0 < 1 + a * profile b a γ c (X t) := by positivity
+    simp only [speed]
+    field_simp
+    ring
+  refine ⟨X, fun t => profile b a γ c (X t),
+    fun t => z₀ + x₀ + y₀ - X t - profile b a γ c (X t), fun t ht => ⟨Ioo_subset_Icc_self (hXI t ht),
+      ?_, (hYd t ht).hasDerivWithinAt, ?_⟩, hX0, by simp only [hX0, hc₀], ?_⟩
+  · refine (hX t ht).2.2.hasDerivWithinAt.congr_deriv ?_
+    simp only [speed]
+    ring
+  · have hd := (((hX t ht).2.2.const_sub (z₀ + x₀ + y₀)).sub (hYd t ht)).hasDerivWithinAt
+      (s := Ici (0 : ℝ))
+    refine hd.congr_deriv ?_
+    simp only [speed]
+    ring
+  · simp only [hX0, hc₀]
+    ring
+
+/-! ### Uniqueness -/
+
+namespace IsSolution
+
+variable {x y z : ℝ → ℝ}
+
+theorem susceptible_eq_of_infected_eq_zero (h : IsSolution b a γ x y z) (ha : 0 ≤ a)
+    (hb : ContinuousOn b (Icc 0 1)) (hy0 : y 0 = 0) {t : ℝ} (ht : 0 ≤ t) : x t = x 0 := by
+  have hy : ∀ s, 0 ≤ s → y s = 0 := fun s hs => h.infected_eq_zero ha hb hy0 hs
+  rw [h.susceptible_eq_mul_exp ha hb hy0.ge ht]
+  have : ∫ s in (0 : ℝ)..t, -(b (x s) / (1 + a * y s) * y s) = 0 := by
+    refine (intervalIntegral.integral_congr fun s hs => ?_).trans intervalIntegral.integral_zero
+    rw [uIcc_of_le ht] at hs
+    simp [hy s hs.1]
+  rw [this, exp_zero, mul_one]
+
+theorem infected_eq_of_susceptible_eq_zero (h : IsSolution b a γ x y z) (ha : 0 ≤ a)
+    (hb : ContinuousOn b (Icc 0 1)) (hy0 : 0 ≤ y 0) (hx0 : x 0 = 0) {t : ℝ} (ht : 0 ≤ t) :
+    y t = y 0 * exp (-γ * t) := by
+  rw [h.infected_eq_mul_exp ha hb hy0 ht]
+  have : ∫ s in (0 : ℝ)..t, (b (x s) / (1 + a * y s) * x s - γ) = -γ * t := by
+    rw [intervalIntegral.integral_congr (g := fun _ => -γ) fun s hs => ?_]
+    · simp only [intervalIntegral.integral_const, smul_eq_mul, sub_zero]
+      ring
+    · rw [uIcc_of_le ht] at hs
+      simp [h.susceptible_eq_zero ha hb hy0 hx0 hs.1]
+  rw [this]
+
+-- Along a solution with `x(0) > 0` and `y(0) > 0`, the travel time from `x(0)` to `x(t)` is `t`.
+private theorem travelTime_eq (h : IsSolution b a γ x y z) (ha : 0 ≤ a)
+    (hb_pos : ∀ x ∈ Icc (0 : ℝ) 1, 0 < b x) (hb_diff : DifferentiableOn ℝ b (Icc 0 1))
+    (hb_mono : MonotoneOn b (Icc 0 1)) {xi x₁ : ℝ} (hxi : xi ∈ Ioo 0 (x 0))
+    (hx₁ : x₁ ∈ Ioo (x 0) 1) (hzero : profile b a γ (invariant b a γ (x 0) (y 0)) xi = 0)
+    (hpos : ∀ s ∈ Ioc xi x₁, 0 < profile b a γ (invariant b a γ (x 0) (y 0)) s)
+    (hy0 : 0 < y 0) (hsum : x 0 + y 0 ≤ 1) {t : ℝ} (ht : 0 ≤ t) :
+    x t ∈ Ioc xi (x 0) ∧ travelTime b a γ (invariant b a γ (x 0) (y 0)) (x 0) (x t) = t := by
+  have hb := continuousOn_rate hb_diff
+  set c := invariant b a γ (x 0) (y 0)
+  have hx0 : 0 < x 0 := hxi.1.trans hxi.2
+  have hprof : ∀ s, 0 ≤ s → y s = profile b a γ c (x s) := fun s hs =>
+    invariant_eq_iff.1 (h.invariant_eq ha hb_pos hb_diff hy0.le hx0 hsum hs)
+  have hanti := h.antitoneOn_susceptible ha hb_pos hb hy0.le
+  have hmem : ∀ s, 0 ≤ s → x s ∈ Ioc xi (x 0) := fun s hs => by
+    refine ⟨?_, hanti (mem_Ici.2 le_rfl) hs hs⟩
+    by_contra hc
+    push Not at hc
+    obtain ⟨r, hr, hxr⟩ := intermediate_value_Icc' hs
+      (h.continuousOn_susceptible.mono Icc_subset_Ici_self) ⟨hc, hxi.2.le⟩
+    have := h.infected_pos ha hb hy0 hr.1
+    rw [hprof r hr.1, hxr, hzero] at this
+    exact lt_irrefl 0 this
+  obtain ⟨hT', -, -⟩ := exists_inverse hb_pos hb_diff hb_mono ha hxi hx₁ hzero hpos
+  refine ⟨hmem t ht, ?_⟩
+  have hd : ∀ s ∈ Ico (0 : ℝ) t, HasDerivWithinAt
+      (fun s => travelTime b a γ c (x 0) (x s) - s) 0 (Ici s) s := fun s hs => by
+    have hJ : x s ∈ Ioo xi x₁ := ⟨(hmem s hs.1).1, (hmem s hs.1).2.trans_lt hx₁.1⟩
+    have hc := ((hT' (x s) hJ).comp_hasDerivWithinAt s (h s hs.1).2.1).sub
+      (hasDerivWithinAt_id s (Ici 0))
+    refine (hc.mono (Ici_subset_Ici.2 hs.1)).congr_deriv ?_
+    have hsp := speed_pos hb_pos ha hxi hx₁ hpos ⟨hJ.1, hJ.2.le⟩
+    have heq : speed b a γ c (x s) = b (x s) / (1 + a * y s) * x s * y s := by
+      simp only [speed, ← hprof s hs.1]
+      ring
+    rw [← heq, neg_mul_neg, inv_mul_cancel₀ hsp.ne', sub_self]
+  have hcont : ContinuousOn (fun s => travelTime b a γ c (x 0) (x s) - s) (Icc 0 t) := by
+    intro s hs
+    have hJ : x s ∈ Ioo xi x₁ := ⟨(hmem s hs.1).1, (hmem s hs.1).2.trans_lt hx₁.1⟩
+    exact ((hT' (x s) hJ).continuousAt.comp_continuousWithinAt
+      ((h.continuousOn_susceptible s hs.1).mono Icc_subset_Ici_self)).sub
+      continuousWithinAt_id
+  have := constant_of_has_deriv_right_zero hcont hd t ⟨ht, le_rfl⟩
+  rw [show travelTime b a γ c (x 0) (x 0) = 0 from intervalIntegral.integral_same] at this
+  linarith
+
+-- Two solutions with the same initial state agree on `[0, ∞)`.
+theorem eqOn {x' y' z' : ℝ → ℝ} (h : IsSolution b a γ x y z) (h' : IsSolution b a γ x' y' z')
+    (ha : 0 ≤ a) (hγ : 0 < γ) (hb_pos : ∀ x ∈ Icc (0 : ℝ) 1, 0 < b x)
+    (hb_diff : DifferentiableOn ℝ b (Icc 0 1)) (hb_mono : MonotoneOn b (Icc 0 1))
+    (hy0 : 0 ≤ y 0) (hsum : x 0 + y 0 ≤ 1) (hx : x' 0 = x 0) (hy : y' 0 = y 0)
+    (hz : z' 0 = z 0) {t : ℝ} (ht : 0 ≤ t) : x' t = x t ∧ y' t = y t ∧ z' t = z t := by
+  have hb := continuousOn_rate hb_diff
+  have hy0' : 0 ≤ y' 0 := hy ▸ hy0
+  suffices hxy : x' t = x t ∧ y' t = y t by
+    refine ⟨hxy.1, hxy.2, ?_⟩
+    have h1 := h.add_add_eq ht
+    have h2 := h'.add_add_eq ht
+    rw [hx, hy, hz, hxy.1, hxy.2] at h2
+    linarith
+  rcases eq_or_lt_of_le hy0 with hy0z | hy0p
+  · refine ⟨?_, ?_⟩
+    · rw [h'.susceptible_eq_of_infected_eq_zero ha hb (hy.trans hy0z.symm) ht,
+        h.susceptible_eq_of_infected_eq_zero ha hb hy0z.symm ht, hx]
+    · rw [h'.infected_eq_zero ha hb (hy.trans hy0z.symm) ht, h.infected_eq_zero ha hb
+        hy0z.symm ht]
+  rcases eq_or_lt_of_le (h 0 le_rfl).1.1 with hx0z | hx0p
+  · refine ⟨?_, ?_⟩
+    · rw [h'.susceptible_eq_zero ha hb hy0' (hx.trans hx0z.symm) ht,
+        h.susceptible_eq_zero ha hb hy0 hx0z.symm ht]
+    · rw [h'.infected_eq_of_susceptible_eq_zero ha hb hy0' (hx.trans hx0z.symm) ht,
+        h.infected_eq_of_susceptible_eq_zero ha hb hy0 hx0z.symm ht, hy]
+  have hx01 : x 0 < 1 := by linarith
+  have hx0I : x 0 ∈ Ioo (0 : ℝ) 1 := ⟨hx0p, hx01⟩
+  set c := invariant b a γ (x 0) (y 0) with hc
+  have hc₀ : profile b a γ c (x 0) = y 0 := profile_invariant (x 0) (y 0)
+  obtain ⟨xi, hxi, hzero, hgt⟩ := exists_lastZero hb_pos hb_diff hb_mono ha hγ hx0I
+    (hc₀ ▸ hy0p)
+  obtain ⟨x₁, hx₁, hright⟩ := exists_right hb_pos hb_diff (a := a) (γ := γ) c hx0I
+    (hc₀ ▸ hy0p)
+  have hpos : ∀ s ∈ Ioc xi x₁, 0 < profile b a γ c s := fun s hs => by
+    rcases le_total s (x 0) with hle | hle
+    · exact hgt s ⟨hs.1, hle⟩
+    · exact hright s ⟨hle, hs.2⟩
+  have hsum' : x' 0 + y' 0 ≤ 1 := by rw [hx, hy]; exact hsum
+  have hT := h.travelTime_eq ha hb_pos hb_diff hb_mono hxi hx₁ hzero hpos hy0p hsum ht
+  have hT' := h'.travelTime_eq ha hb_pos hb_diff hb_mono (hx ▸ hxi) (hx ▸ hx₁)
+    (by rw [hx, hy]; exact hzero) (by rw [hx, hy]; exact hpos) (hy ▸ hy0p) hsum' ht
+  rw [hx, hy] at hT'
+  obtain ⟨-, hTanti, -⟩ := exists_inverse hb_pos hb_diff hb_mono ha hxi hx₁ hzero hpos
+  have hxeq : x' t = x t := by
+    exact hTanti.injOn ⟨hT'.1.1, hT'.1.2.trans_lt hx₁.1⟩ ⟨hT.1.1, hT.1.2.trans_lt hx₁.1⟩
+      (hT'.2.trans hT.2.symm)
+  refine ⟨hxeq, ?_⟩
+  have hp := invariant_eq_iff.1 (h.invariant_eq ha hb_pos hb_diff hy0 hx0p hsum ht)
+  have hp' := invariant_eq_iff.1 (h'.invariant_eq ha hb_pos hb_diff hy0' (hx ▸ hx0p) hsum' ht)
+  rw [hx, hy] at hp'
+  rw [hp, hp', hxeq]
+
+end IsSolution
 
 end Domains.Biology.Epidemiology.BehavioralFeedbackSIR
