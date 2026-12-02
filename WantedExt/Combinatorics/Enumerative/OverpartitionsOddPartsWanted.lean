@@ -14,6 +14,7 @@ public import Mathlib.SetTheory.Cardinal.Finite
 public import MathlibExt.Combinatorics.Enumerative.Partition.DistinctOddPartsTriangularParity
 public import MathlibExt.Combinatorics.Enumerative.Partition.OverpartitionOddSquareRecurrence
 public import MathlibExt.Combinatorics.Enumerative.Partition.OddDistinctsPentagonalRecurrence
+public import MathlibExt.Combinatorics.Enumerative.Partition.PartsNotTwoModFourTriangularSumEven
 public import MathlibExt.Combinatorics.Enumerative.Partition.PentagonalRecurrenceParity
 
 /-!
@@ -31,7 +32,9 @@ Theorems 1-2, 6, 8-14 and Corollaries 1, 3-5 were checked against the arXiv vers
 Theorem 5 is proved in
 `MathlibExt.Combinatorics.Enumerative.Partition.OverpartitionOddSquareRecurrence`, and
 Corollary 4 is proved in
-`MathlibExt.Combinatorics.Enumerative.Partition.OddDistinctsPentagonalRecurrence`.
+`MathlibExt.Combinatorics.Enumerative.Partition.OddDistinctsPentagonalRecurrence`. Corollary 3
+is proved in
+`MathlibExt.Combinatorics.Enumerative.Partition.PartsNotTwoModFourTriangularSumEven`.
 -/
 
 namespace MetaMathlibExt
@@ -91,16 +94,6 @@ Parts*, INTEGERS 26 (2026), Article A60, Section 1 (definition of `ped(n)` befor
 public def distinctEvenPartsCount (n : ℕ) : ℕ :=
   ((Finset.univ : Finset n.Partition).filter
     fun p => ∀ i ∈ p.parts, Even i → p.parts.count i = 1).card
-
-/-- **Partitions with no part congruent to 2 modulo 4.** For a natural number $n$, $P_2(n)$ is
-the number of partitions of $n$ none of whose parts is congruent to $2$ modulo $4$.
-
-Its generating function is $\sum_{n \ge 0} P_2(n) q^n = (q^2; q^4)_\infty / (q; q)_\infty$.
-
-Source: Deepthi G. and S. Chandankumar, *Linear Relations for Overpartitions into Odd
-Parts*, INTEGERS 26 (2026), Article A60, Section 3 (definition of `P_2(n)` before Theorem 11). -/
-public def partsNotTwoModFourCount (n : ℕ) : ℕ :=
-  (Nat.Partition.restricted n fun i => i % 4 ≠ 2).card
 
 /-- **Bipartitions into distinct parts.** Let $\operatorname{pd}(m)$ be the number of partitions
 of $m$ into distinct parts. For a natural number $n$, $q(n)$ is the number of ordered pairs of
@@ -234,16 +227,6 @@ public theorem_wanted overpartitionOdd_eq_sum_partsNotTwoModFour_triangular (n :
       ∑ k ∈ (Finset.range (n + 1)).filter (fun k => k * (k + 1) / 2 ≤ n),
         partsNotTwoModFourCount (n - k * (k + 1) / 2)
 
-/-- **Parity of a triangular sum of partitions with no part congruent to 2 modulo 4.** Write
-$P_2(m)$ for the number of partitions of $m$ with no part congruent to $2$ modulo $4$. For every
-positive integer $n$, the sum $\sum_{k \ge 0,\ k(k+1)/2 \le n} P_2(n - k(k+1)/2)$ is even.
-
-Source: Deepthi G. and S. Chandankumar, *Linear Relations for Overpartitions into Odd
-Parts*, INTEGERS 26 (2026), Article A60, Corollary 3 (`integers-2026-A60-cor-3`). -/
-public theorem_wanted partsNotTwoModFour_triangular_sum_even (n : ℕ) (hn : 0 < n) :
-    Even (∑ k ∈ (Finset.range (n + 1)).filter (fun k => k * (k + 1) / 2 ≤ n),
-      partsNotTwoModFourCount (n - k * (k + 1) / 2))
-
 /-- **Bipartitions into distinct parts from the partition function.** Let $q(n)$ be the number of
 ordered pairs of partitions into distinct parts whose sizes add up to $n$, and let $p(m)$ be the
 number of partitions of $m$. For every $n \ge 0$, $q(n) = \sum_{k \ge 0} p(n - k(k+1)/2)$, where
@@ -258,22 +241,6 @@ public theorem_wanted distinctPartsBipartition_eq_sum_partition_triangular (n : 
       ∑ k ∈ (Finset.range (n + 1)).filter (fun k => k * (k + 1) / 2 ≤ n),
         Fintype.card (Nat.Partition (n - k * (k + 1) / 2))
 
-/-- **Overpartitions into odd parts and partitions into distinct odd parts.** Let
-$\mathrm{po}(m)$ be the number of overpartitions of $m$ into odd parts and $\mathrm{pdo}(m)$
-the number of partitions of $m$ into distinct odd parts. For every natural number $n$, the
-sum $\sum_k (-1)^k \, \mathrm{po}(n - k(3k+1)/2)$ over the integers $k$ with
-$k(3k+1)/2 \le n$ equals the sum $\sum_k (-1)^k \, \mathrm{pdo}(n - k(3k+1))$ over the
-integers $k$ with $k(3k+1) \le n$.
-
-Source: Deepthi G. and S. Chandankumar, *Linear Relations for Overpartitions into Odd
-Parts*, INTEGERS 26 (2026), Article A60, Theorem 13 (`integers-2026-A60-thm-13`). -/
-public theorem_wanted overpartitionOdd_pentagonal_sum_eq_oddDistincts (n : ℕ) :
-    ∑ k ∈ (Finset.Icc (-(n : ℤ)) n).filter (fun k : ℤ => k * (3 * k + 1) / 2 ≤ (n : ℤ)),
-        (-1 : ℤ) ^ k.natAbs
-          * (overpartitionOddPartsCount (n - (k * (3 * k + 1) / 2).toNat) : ℤ)
-      = ∑ k ∈ (Finset.Icc (-(n : ℤ)) n).filter (fun k : ℤ => k * (3 * k + 1) ≤ (n : ℤ)),
-          (-1 : ℤ) ^ k.natAbs
-            * ((Nat.Partition.oddDistincts (n - (k * (3 * k + 1)).toNat)).card : ℤ)
 
 /-- **Overpartitions into odd parts and partitions into distinct parts.** Write $\mathrm{po}(m)$
 for the number of overpartitions of $m$ into odd parts and $\mathrm{pd}(m)$ for the number of

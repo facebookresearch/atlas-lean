@@ -107,15 +107,15 @@ theorem centering_mul_eq_withinMat {τ k : Type*} [Fintype τ] [DecidableEq τ]
   have h := congrFun (centering_mulVec_eq_withinVec (fun s => X s j)) t
   simpa [Matrix.mul_apply, Matrix.mulVec, dotProduct, withinVec, withinMat, mul_comm] using h
 
-/-- Within Gram matrix: sum over clusters of `Ẍᵀ Ẍ`, where `Ẍ` is the cluster's regressor
-matrix demeaned over its periods by `withinMat` with one group. -/
+/-- Within Gram matrix: sum over the first `N` clusters of `Ẍᵀ Ẍ`, where `Ẍ` is the cluster's
+regressor matrix demeaned over its periods. -/
 noncomputable def withinGram {τ k Ω : Type*} [Fintype τ] [DecidableEq τ]
     (X : ℕ → Ω → Matrix τ k ℝ) (N : ℕ) (ω : Ω) : Matrix k k ℝ :=
   ∑ i ∈ Finset.range N,
     (withinMat (fun _ : τ => ()) (X i ω))ᵀ * withinMat (fun _ : τ => ()) (X i ω)
 
-/-- Within score vector: sum over clusters of `Ẍᵀ v̈`, with `Ẍ` and `v̈` demeaned over the
-cluster's periods by `withinMat` and `withinVec` with one group. -/
+/-- Within score vector: sum over the first `N` clusters of `Ẍᵀ v̈`, with `Ẍ` and `v̈` demeaned
+over the cluster's periods. -/
 noncomputable def withinScore {τ k Ω : Type*} [Fintype τ] [DecidableEq τ]
     (X : ℕ → Ω → Matrix τ k ℝ) (v : ℕ → Ω → τ → ℝ) (N : ℕ)
     (ω : Ω) : k → ℝ :=

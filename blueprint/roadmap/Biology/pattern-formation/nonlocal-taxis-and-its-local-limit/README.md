@@ -4,3 +4,5 @@ Nonlocal adhesion and chemotaxis models in which a gradient in the taxis flux is
 
 - [Adhesion velocity as an averaged gradient](adhesion-velocity-as-averaged-gradient.md)
 - [Local limit of nonlocal hapto- and chemotaxis systems](local-limit-of-nonlocal-taxis-systems.md)
+
+- [Density-suppressed motility aggregation](density-suppressed-motility-aggregation/README.md)
