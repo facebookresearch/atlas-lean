@@ -113,10 +113,14 @@ private lemma card_oddPartition_eq_sum_layers {m : ℕ} {s : Multiset (ℕ × �
     exact ⟨fun h => ⟨h.1.1, h.2⟩, fun h => ⟨⟨h.1, h.2.trans hbound⟩, h.2⟩⟩
   rw [hlayers, Nat.card_Icc, Nat.add_sub_cancel]
 
--- Reindex a part `(d, j)` and a copy count `q` by `(q * d, d, j)`.
-private lemma sum_by_odd_divisors (m : ℕ) (f : ℕ → ℕ) :
-    ∑ p ∈ oddColoredParts m, ∑ q ∈ Icc 1 (m / p.1), f (q * p.1) =
+/-- **Reindexing a sum over copies of odd colored parts.** For any bound `m` and weight `f`,
+summing `f (q * d)` over colors of odd size `d` and positive copy counts `q` with `q * d ≤ m`
+is the same as summing `sigmaOdd k * f k` over positive removed sizes `k ≤ m`. -/
+public lemma sum_by_odd_divisors (m : ℕ) (f : ℕ → ℕ) :
+    ∑ p ∈ (nColorPartsUpTo m).toFinset.filter (fun p => Odd p.1),
+        ∑ q ∈ Icc 1 (m / p.1), f (q * p.1) =
       ∑ k ∈ Icc 1 m, sigmaOdd k * f k := by
+  change (∑ p ∈ oddColoredParts m, ∑ q ∈ Icc 1 (m / p.1), f (q * p.1)) = _
   calc
     _ = ∑ a ∈ (oddColoredParts m).sigma (fun p => Icc 1 (m / p.1)),
           f (a.2 * a.1.1) := (sum_sigma ..).symm

@@ -68,22 +68,6 @@ public theorem_wanted sigmaOdd_eq_sum_nColor_partsDiff_mul_distinct (m : ℕ) (h
             ((∑ s ∈ (nColorPartitions k).filter (fun s => Even s.card), s.card : ℕ) : ℤ)) *
           ((nColorPartitions (m - k)).filter fun s => s.Nodup).card
 
-/-- **Number of odd parts in n-color partitions as a divisor sum.** For $i \ge 0$ let $A_o(i)$ be
-the total number of odd parts (parts of odd size, counted with multiplicity) over the $n$-color
-partitions of $i$, and let $C(i)$ be the number of $n$-color partitions of $i$. Then for every
-$m \ge 1$,
-$$
-A_o(m) = \sum_{k=1}^{m} \sigma_{\mathrm{odd}}(k)\, C(m-k),
-$$
-where $\sigma_{\mathrm{odd}}(k)$ is the sum of the odd divisors of $k$.
-
-Source: Shruti Sharma and Amandeep Kaur, *Enumerating Parts of n-Color Partitions*,
-INTEGERS 25 (2025), Article A94, Corollary 4 (`integers-2025-A94-cor-4`). -/
-public theorem_wanted nColor_oddParts_eq_sum_sigmaOdd (m : ℕ) (hm : 1 ≤ m) :
-    ∑ s ∈ nColorPartitions m, (s.filter fun p => Odd p.1).card =
-      ∑ k ∈ Finset.Icc 1 m, sigmaOdd k * (nColorPartitions (m - k)).card
-
-
 /-- **Odd divisor sums count the parts of distinct $n$-color partitions.** Call an $n$-color
 partition distinct when no colored part occurs more than once. For $m \ge 1$, let $C_o(D, m)$
 (resp. $C_e(D, m)$) be the total number of parts over the distinct $n$-color partitions of $m$
