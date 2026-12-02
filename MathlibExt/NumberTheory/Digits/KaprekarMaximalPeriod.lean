@@ -19,6 +19,12 @@ import Mathlib.Tactic.NormNum
 
 We define the four-digit Kaprekar map and its state space. In odd bases `B > 3`, we
 bound cycle lengths by `(B - 1) / 2` and characterize when a cycle attains this bound.
+
+## References
+
+* Evan Chen, Ken Ono, Richard E. Schwartz, and Dinesh Thakur, *Four-Digit Kaprekar Dynamics in
+  Odd Bases*, Journal of Integer Sequences 29 (2026), Article 26.4.7, pp. 1–21,
+  Theorem 1 (the eventual odd-coordinate states) and Corollary 3 (the maximal period).
 -/
 
 namespace MetaMathlibExt
@@ -94,21 +100,29 @@ namespace kaprekar_minimalPeriod_le_and_eq_iff
 private def stableStates (B : ℕ) : Set (ℕ × ℕ) :=
   {d | (1 ≤ d.1 ∧ d.1 < B ∧ d.2 ≤ d.1) ∧ d.2 < d.1 ∧ 0 < d.2 ∧ Odd d.1 ∧ Odd d.2}
 
-private theorem mem_fourDigitStates {B : ℕ} {d : ℕ × ℕ} :
+/-- **Membership in the four-digit state space.** A natural-number pair belongs to the base-$B$
+state space exactly when its first coordinate is in $[1,B)$ and its second does not exceed
+the first. -/
+public theorem _root_.MetaMathlibExt.mem_fourDigitStates {B : ℕ} {d : ℕ × ℕ} :
     d ∈ kaprekarFourDigitStates B ↔ 1 ≤ d.1 ∧ d.1 < B ∧ d.2 ≤ d.1 := by
   simp only [kaprekarFourDigitStates, Finset.mem_filter, Finset.mem_product, Finset.mem_range]
   omega
 
-private theorem mem_stable_of_periodic {B : ℕ}
-    (hstable : Set.MapsTo (kaprekarFourDigitStep B) (stableStates B) (stableStates B))
-    (henter : Set.MapsTo (kaprekarFourDigitStep B)^[3]
-      {d | 1 ≤ d.1 ∧ d.1 < B ∧ d.2 ≤ d.1} (stableStates B))
-    {d : ℕ × ℕ} (hd : d ∈ kaprekarFourDigitStates B)
-    (hp : d ∈ periodicPts (kaprekarFourDigitStep B)) : d ∈ stableStates B := by
+/-- **Coordinates of periodic states in odd bases.** For odd $B > 3$, a periodic state
+$(d_1,d_2)$ of the four-digit Kaprekar map in the base-$B$ state space satisfies
+$0 < d_2 < d_1$ and both coordinates are odd. -/
+public theorem _root_.MetaMathlibExt.kaprekar_periodic_state_strict_odd {B : ℕ}
+    (hB : Odd B) (hB3 : 3 < B) {d : ℕ × ℕ} (hd : d ∈ kaprekarFourDigitStates B)
+    (hp : d ∈ periodicPts (kaprekarFourDigitStep B)) :
+    (1 ≤ d.1 ∧ d.1 < B ∧ d.2 ≤ d.1) ∧ d.2 < d.1 ∧ 0 < d.2 ∧ Odd d.1 ∧ Odd d.2 := by
+  obtain ⟨hstable, henter, -, -, -, -, -⟩ := four_digit_kaprekar_structural_classification B hB hB3
+  have hmaps : Set.MapsTo (kaprekarFourDigitStep B) (stableStates B) (stableStates B) := hstable
+  have henter' : Set.MapsTo (kaprekarFourDigitStep B)^[3]
+      {d | 1 ≤ d.1 ∧ d.1 < B ∧ d.2 ≤ d.1} (stableStates B) := henter
   let k := minimalPeriod (kaprekarFourDigitStep B) d
   have hk : 0 < k := minimalPeriod_pos_of_mem_periodicPts hp
   have hperiod := (isPeriodicPt_minimalPeriod (kaprekarFourDigitStep B) d).mul_const 3
-  have h := hstable.iterate (k * 3 - 3) (henter (mem_fourDigitStates.mp hd))
+  have h := hmaps.iterate (k * 3 - 3) (henter' (mem_fourDigitStates.mp hd))
   rw [← iterate_add_apply, Nat.sub_add_cancel (by omega : 3 ≤ k * 3), hperiod.eq] at h
   exact h
 
@@ -238,7 +252,7 @@ public theorem kaprekar_minimalPeriod_le_and_eq_iff (B : ℕ) (hB : Odd B)
       ((∃ d ∈ kaprekarFourDigitStates B,
           Function.minimalPeriod (kaprekarFourDigitStep B) d = (B - 1) / 2) ↔
         7 ≤ B ∧ B.Prime ∧ projectiveOrderTwo B = (B - 1) / 2) := by
-  obtain ⟨hstable, henter, -, -, e, he, hconj⟩ :=
+  obtain ⟨hstable, -, -, -, e, he, hconj⟩ :=
     four_digit_kaprekar_structural_classification B hB hB3
   have hperiod (d : stableStates B) :
       minimalPeriod (kaprekarFourDigitStep B) d.val =
@@ -250,7 +264,7 @@ public theorem kaprekar_minimalPeriod_le_and_eq_iff (B : ℕ) (hB : Odd B)
   have horder {d : ℕ × ℕ} (hd : d ∈ kaprekarFourDigitStates B)
       (hp : d ∈ periodicPts (kaprekarFourDigitStep B)) :
       minimalPeriod (kaprekarFourDigitStep B) d ≤ projectiveOrderTwo B := by
-    let x : stableStates B := ⟨d, mem_stable_of_periodic hstable henter hd hp⟩
+    let x : stableStates B := ⟨d, kaprekar_periodic_state_strict_odd hB hB3 hd hp⟩
     exact (hperiod x).le.trans
       (projective_doubling_minimalPeriod_le_projectiveOrderTwo B hB hB3 _ (e x).property).2
   have htot := projectiveOrderTwo_le_totient_div_two B hB hB3
@@ -265,7 +279,7 @@ public theorem kaprekar_minimalPeriod_le_and_eq_iff (B : ℕ) (hB : Odd B)
       by_contra! hsmall
       have hfive : B = 5 := by obtain ⟨k, hk⟩ := hB; omega
       subst B
-      exact (period_lt_two_in_base_five (mem_stable_of_periodic hstable henter hd hp)).ne hmax
+      exact (period_lt_two_in_base_five (kaprekar_periodic_state_strict_odd hB hB3 hd hp)).ne hmax
     have hle := horder hd hp
     have hprime : B.Prime := (Nat.totient_eq_iff_prime (by omega)).mp (by
       obtain ⟨k, hk⟩ := hB

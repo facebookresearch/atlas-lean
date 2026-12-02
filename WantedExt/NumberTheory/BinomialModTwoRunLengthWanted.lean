@@ -103,49 +103,6 @@ public theorem_wanted runLengthTransform_choose_add_seven_mul_padovan_three (n :
     ((∑ k ∈ Finset.range (n + 1), ((n + 7 * k).choose (3 * n + k) * n.choose k) % 2 : ℕ) : ℤ) =
       runLengthTransform (fun i => (shiftedPadovanSequence i : ℤ)) n
 
-/-- **Rampersad–Wiebe Theorem 14.** Let $T$ be the run length transform of the sequence $S$ with
-$S(i) = 1$ for even $i$ and $S(i) = (i + 1)/2$ for odd $i$, i.e. of $1, 1, 1, 2, 1, 3, 1, 4, \dots$.
-Then for every natural number $n$,
-$\sum_{k=0}^{n} \left(\binom{6k}{n + 3k} \binom{n}{k} \bmod 2\right) = T(n)$.
-
-Source: Narad Rampersad and Max Wiebe, *Sums of Products of Binomial Coefficients Mod 2 and
-2-Regular
-Sequences*, INTEGERS 24 (2024), Article A73, Theorem 14. -/
-public theorem_wanted runLengthTransform_choose_six_mul_alternating (n : ℕ) :
-    ((∑ k ∈ Finset.range (n + 1), ((6 * k).choose (n + 3 * k) * n.choose k) % 2 : ℕ) : ℤ) =
-      runLengthTransform (fun i => if Even i then 1 else (i / 2 + 1 : ℤ)) n
-
-/-- **Rampersad–Wiebe Theorem 15.** Let $T$ be the run length transform of the periodic sequence
-$S$ with $S(i) = 0$ if $i \equiv 2 \pmod 3$ and $S(i) = 1$ otherwise, i.e. of
-$1, 1, 0, 1, 1, 0, \dots$. Then for every natural number $n$,
-$\sum_{k=0}^{n} \left(\binom{8k - 2n}{n + k} \binom{n}{k} \bmod 2\right) = T(n)$, where a binomial
-coefficient $\binom{a}{b}$ with $a < 0$ is $0$.
-
-Equivalently, a negative top entry $8k - 2n$ may be replaced by $0$, since the bottom entry $n + k$
-is then positive.
-
-Source: Narad Rampersad and Max Wiebe, *Sums of Products of Binomial Coefficients Mod 2 and
-2-Regular
-Sequences*, INTEGERS 24 (2024), Article A73, Theorem 15. -/
-public theorem_wanted runLengthTransform_choose_eight_mul_sub_period_three (n : ℕ) :
-    ((∑ k ∈ Finset.range (n + 1), ((8 * k - 2 * n).choose (n + k) * n.choose k) % 2 : ℕ) : ℤ) =
-      runLengthTransform (fun i => if i % 3 = 2 then 0 else 1) n
-
-
-/-- **Binomial parity sums detect run length divisibility.** For all natural numbers $m$ and $n$,
-the sum
-$$\sum_{k=0}^{n} \left( \binom{2^m k}{n + k} \binom{n}{k} \bmod 2 \right)$$
-equals $1$ if every maximal run of $1$s in the binary expansion of $n$ has length divisible by
-$m$, and $0$ otherwise.
-
-The paper takes $m \ge 2$; the statement holds for every $m$.
-
-Source: Narad Rampersad and Max Wiebe, *Sums of Products of Binomial Coefficients Mod 2 and
-2-Regular Sequences*, INTEGERS 24 (2024), Article A73, Theorem 16. -/
-public theorem_wanted sum_choose_two_pow_mul_mod_two_eq (m n : ℕ) :
-    ∑ k ∈ Finset.range (n + 1), ((2 ^ m * k).choose (n + k) * n.choose k) % 2 =
-      if ∀ ℓ ∈ binaryRunLengths n, m ∣ ℓ then 1 else 0
-
 end
 
 end MetaMathlibExt

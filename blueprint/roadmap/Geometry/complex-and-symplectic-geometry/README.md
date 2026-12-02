@@ -19,3 +19,4 @@ Manifolds with complex, almost complex, symplectic or contact structures, Rieman
 - [A three-fixed-point Hamiltonian counterexample on a projective quadric](quadric-threefold-arnold-counterexample.md)
 - [Negatively pinched Hartogs domains](negatively-pinched-hartogs-domains/README.md)
 - [Picard-type theorems for hyperplanes](picard-type-theorems-for-hyperplanes/README.md)
+- [The differential of a current is a current](current-differential-theory-2.md)
