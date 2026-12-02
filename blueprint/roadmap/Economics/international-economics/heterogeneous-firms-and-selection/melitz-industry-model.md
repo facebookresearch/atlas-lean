@@ -4,7 +4,10 @@ Consider one monopolistically competitive sector whose composite input has unit 
 
 - A firm with productivity $\varphi > 0$ needs $l = f + q/\varphi$ units of the input to produce $q$ units, with fixed cost $f > 0$. It charges $p(\varphi) = \frac{\sigma}{\sigma - 1}\frac{w}{\varphi}$ and earns profit $\pi(\varphi) = B\varphi^{\sigma - 1} - wf$, where $B = \frac{(\sigma - 1)^{\sigma - 1}}{\sigma^{\sigma}} w^{1-\sigma} A$.
 - A competitive fringe of potential entrants may pay a sunk cost of $f_E > 0$ units of the input; an entrant then draws its productivity from a distribution $G$ with a density $g$ on $(0, \infty)$, with $\int_0^\infty \varphi^{\sigma-1} \, dG(\varphi) < \infty$, and produces if and only if its profit is nonnegative.
-- The **survival cutoff** $\varphi^*$ satisfies the zero-profit condition $B(\varphi^*)^{\sigma - 1} = wf$, and **free entry** equates expected profit with the entry cost: $\int_{\varphi^*}^\infty \bigl[B\varphi^{\sigma - 1} - wf\bigr] \, dG(\varphi) = w f_E$.
+- The **survival cutoff** $\varphi^*$ satisfies the zero-profit condition $B(\varphi^*)^{\sigma - 1} = wf$, and **free entry** equates expected profit with the entry cost:
+
+    $$\int_{\varphi^*}^\infty \bigl[B\varphi^{\sigma - 1} - wf\bigr] \, dG(\varphi) = w f_E.$$
+
 - With $M_E$ entrants, $M = [1 - G(\varphi^*)] M_E$ firms are active; the sector's input supply $L$ covers production and entry, $L = (R - \Pi)/w + M_E f_E$, where $R$ and $\Pi$ are aggregate revenue and profit.
 
 ## Depends on

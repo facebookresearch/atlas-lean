@@ -2,7 +2,7 @@
 
 Modify a [quantitative trade model](quantitative-trade-model.md) under perfect competition so that all goods are aggregated, by the same Dixit–Stiglitz aggregator as final consumption, into an intermediate good whose price in country $i$ is $P_i$.
 
-- **Costs.** Marginal costs are $c_{ij}(\omega) = \tau_{ij}w_i^{\beta}P_i^{1-\beta}\alpha_{ij}(\omega)\bar t^{1/(1-\sigma)}$, with $\beta \in (0, 1]$.
+- **Costs.** Marginal costs are $c_{ij}(\omega) = \tau_{ij}w_i^{\beta}P_i^{1-\beta}\alpha_{ij}(\omega)$ $\bar t^{1/(1-\sigma)}$, with $\beta \in (0, 1]$.
 - **Shares and restrictions.** $\lambda_{ij}$ is the share of $j$'s total spending on goods (final and intermediate) that goes to $i$, and $W_j = w_jL_j/P_j$ is real income. The import demand system, now a map from $(w, P, N, \tau)$, satisfies R3 with trade elasticity $\varepsilon < 0$.
 - *Labeled hypotheses.*
     - (D-PC) holds with $c_{ij} = \tau_{ij}w_i^{\beta}P_i^{1-\beta}\bar t^{1/(1-\sigma)}$: $P_j^{1-\sigma} = \Phi_j(c_{1j}, \dots, c_{nj})$ with Shephard's lemma.

@@ -10,8 +10,11 @@ $$\lambda_{ij} = \partial\ln\Phi_j/\partial\bigl((1 - \sigma)\ln c_{ij}\bigr)$$
 
 **(D-MC) Monopolistic competition.** There are differentiable functions $I_i\colon(0, \infty) \to (0, \infty)$, depending only on structural parameters, such that, with $\gamma_i = d\ln I_i/d\ln a$ evaluated at $\alpha^*_{ij}$:
 
-- at every $(w, N, \tau)$, $P_j^{1-\sigma} = \sum_iN_i(w_i\tau_{ij})^{1-\sigma}I_i(\alpha^*_{ij})$ and $\lambda_{ij} = N_i(w_i\tau_{ij})^{1-\sigma}I_i(\alpha^*_{ij})/P_j^{1-\sigma}$;
-- the cutoffs satisfy $\ln\alpha^*_{ij} = \ln P_j - x_i + \bigl(\ln\xi_{ij} + \ln h_{ij}(w_i, w_j) - \ln Y_j\bigr)/(1 - \sigma) + \text{const}$;
+- at every $(w, N, \tau)$, $P_j^{1-\sigma} = \sum_iN_i(w_i\tau_{ij})^{1-\sigma}I_i(\alpha^*_{ij})$ and $\lambda_{ij}$ ${}= N_i(w_i\tau_{ij})^{1-\sigma}I_i(\alpha^*_{ij})/P_j^{1-\sigma}$;
+- the cutoffs satisfy
+
+    $$\ln\alpha^*_{ij} = \ln P_j - x_i + \bigl(\ln\xi_{ij} + \ln h_{ij}(w_i, w_j) - \ln Y_j\bigr)/(1 - \sigma) + \text{const};$$
+
 - within the import demand system ($w$, $N$, $Y_j$ fixed), $P_j$ is a differentiable function of $\tau_{\cdot j}$ solving the first display;
 - $1 - \sigma - \sum_i\lambda_{ij}\gamma_i \ne 0$.
 

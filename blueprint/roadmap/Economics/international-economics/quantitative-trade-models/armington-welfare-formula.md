@@ -4,7 +4,7 @@ In the [Armington model](armington-model.md), consider two states, the initial o
 
 **Theorem.**
 
-1. In every state, $W_j = L_j\,\tau_{jj}^{-1}\,\lambda_{jj}^{1/(1-\sigma)}$, and $\lambda_{ij}/\lambda_{jj} = \bigl(w_i\tau_{ij}/(w_j\tau_{jj})\bigr)^{1-\sigma}$ for every $i$.
+1. In every state, $W_j = L_j\,\tau_{jj}^{-1}\,\lambda_{jj}^{1/(1-\sigma)}$, and $\lambda_{ij}/\lambda_{jj}$ ${}= \bigl(w_i\tau_{ij}/(w_j\tau_{jj})\bigr)^{1-\sigma}$ for every $i$.
 2. Consequently $\hat W_j = \hat\lambda_{jj}^{1/(1-\sigma)}$: the change in real income is determined by the change in the domestic expenditure share, with exponent $1/\varepsilon$ for the trade elasticity $\varepsilon = 1 - \sigma$.
 
 **Proof.** (1) By (3), $\lambda_{ij} = (w_i\tau_{ij}/P_j)^{1-\sigma}$. Taking $i = j$ gives $P_j = w_j\tau_{jj}\lambda_{jj}^{-1/(1-\sigma)}$. With $Y_j = w_jL_j$, $W_j = w_jL_j/P_j = L_j\tau_{jj}^{-1}\lambda_{jj}^{1/(1-\sigma)}$. Dividing the expressions for $\lambda_{ij}$ and $\lambda_{jj}$ gives the second identity.

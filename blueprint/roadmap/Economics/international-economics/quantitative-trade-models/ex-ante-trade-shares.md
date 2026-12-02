@@ -4,8 +4,16 @@ Let a [quantitative trade model](quantitative-trade-model.md) satisfy R1, R2 and
 
 **Theorem.**
 
-1. For all $i, j'$: $\displaystyle\lambda'_{ij'} = \frac{\lambda_{ij'}(\hat w_i\hat\tau_{ij'})^{\varepsilon}}{\sum_{i'=1}^n\lambda_{i'j'}(\hat w_{i'}\hat\tau_{i'j'})^{\varepsilon}}$.
-2. If $\tau'_{jj} = \tau_{jj}$, then $\displaystyle\hat\lambda_{jj} = \frac{1}{\sum_{i=1}^n\lambda_{ij}(\hat w_i\hat\tau_{ij})^{\varepsilon}}$. (11)
+1. For all $i, j'$:
+
+    $$\displaystyle\lambda'_{ij'} = \frac{\lambda_{ij'}(\hat w_i\hat\tau_{ij'})^{\varepsilon}}{\sum_{i'=1}^n\lambda_{i'j'}(\hat w_{i'}\hat\tau_{i'j'})^{\varepsilon}}.$$
+
+2. If $\tau'_{jj} = \tau_{jj}$, then
+
+    $$\displaystyle\hat\lambda_{jj} = \frac{1}{\sum_{i=1}^n\lambda_{ij}(\hat w_i\hat\tau_{ij})^{\varepsilon}}.$$
+
+    (11)
+
 3. For every country $i$,
 
     $$\hat w_iY_i = \sum_{j'=1}^n\frac{\lambda_{ij'}(\hat w_i\hat\tau_{ij'})^{\varepsilon}}{\sum_{i'=1}^n\lambda_{i'j'}(\hat w_{i'}\hat\tau_{i'j'})^{\varepsilon}}\,\hat w_{j'}Y_{j'}. \tag{12}$$

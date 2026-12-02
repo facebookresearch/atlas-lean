@@ -2,10 +2,10 @@
 
 In a [quantitative trade model](quantitative-trade-model.md) under monopolistic competition, fix countries $i, j$ and use the following notation.
 
-- $\alpha^*_{ij} = \sigma^{\sigma/(1-\sigma)}(\sigma - 1)\dfrac{P_j}{w_i\tau_{ij}}\Bigl(\dfrac{\xi_{ij}h_{ij}(w_i, w_j)}{Y_j}\Bigr)^{1/(1-\sigma)}$ (A16).
-- $t_{ij}(\alpha, \phi, a) \in \arg\max_{t \in T_{ij}}\bigl[t(\alpha/a)^{1-\sigma} - m_{ij}(t)\phi\bigr]$ (A17).
-- $c_{ij}(\alpha, \phi, a) = w_i\tau_{ij}\frac{\sigma}{\sigma - 1}t_{ij}(\alpha, \phi, a)^{1/(1-\sigma)}\alpha$ (A18).
-- $f_{ij}(\alpha, \phi, a) = h_{ij}(w_i, w_j)\xi_{ij}m_{ij}(t_{ij}(\alpha, \phi, a))\phi$ (A19).
+- $\alpha^*_{ij} = \sigma^{\sigma/(1-\sigma)}(\sigma - 1)$ $\dfrac{P_j}{w_i\tau_{ij}}$ $\Bigl(\dfrac{\xi_{ij}h_{ij}(w_i, w_j)}{Y_j}\Bigr)^{1/(1-\sigma)}$ (A16).
+- $t_{ij}(\alpha, \phi, a)$ ${}\in \arg\max_{t \in T_{ij}}\bigl[t(\alpha/a)^{1-\sigma}$ ${}- m_{ij}(t)\phi\bigr]$ (A17).
+- $c_{ij}(\alpha, \phi, a) = w_i\tau_{ij}\frac{\sigma}{\sigma - 1}$ $t_{ij}(\alpha, \phi, a)^{1/(1-\sigma)}\alpha$ (A18).
+- $f_{ij}(\alpha, \phi, a)$ ${}= h_{ij}(w_i, w_j)\xi_{ij}m_{ij}(t_{ij}(\alpha, \phi, a))\phi$ (A19).
 
 Assume the following.
 

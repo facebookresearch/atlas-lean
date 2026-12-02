@@ -13,7 +13,9 @@ The *footloose-capital vertical-linkages (FCVL) model* has two regions and the p
     $$\sigma w_1 = D_1^\alpha\Bigl(\frac{E_1}{D_1} + \phi\frac{E_2}{D_2}\Bigr), \qquad \sigma w_2 = D_2^\alpha\Bigl(\phi\frac{E_1}{D_1} + \frac{E_2}{D_2}\Bigr).$$
 
 - **Law of motion.** Capital moves by $\dot\lambda = \gamma\lambda(1 - \lambda)(w_1 - w_2)$; an interior steady state is $\lambda \in (0, 1)$ with $w_1 = w_2$.
-- **Natural variables and parameters.** For $\lambda \in (0, 1)$: $\eta = \lambda w_1/((1 - \lambda)w_2)$, $Y = E_1/E_2$, $\Delta = D_1/D_2$, $q = w_1/w_2$; $\theta_{VL} = \alpha$ and $x_{VL} = \bigl(\sigma - \alpha(\sigma - 1)\bigr)/\bigl(\sigma + \alpha(\sigma - 1)\bigr)$.
+- **Natural variables and parameters.** For $\lambda \in (0, 1)$: $\eta = \lambda w_1/((1 - \lambda)w_2)$, $Y = E_1/E_2$, $\Delta = D_1/D_2$, $q = w_1/w_2$; $\theta_{VL} = \alpha$ and
+
+    $$x_{VL} = \bigl(\sigma - \alpha(\sigma - 1)\bigr)/\bigl(\sigma + \alpha(\sigma - 1)\bigr).$$
 
 ## Depends on
 

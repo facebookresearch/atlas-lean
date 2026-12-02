@@ -25,7 +25,7 @@ Let $(\bar n_L, \bar n_H)$ be the [integrated equilibrium](integrated-equilibriu
 **Theorem.**
 
 1. For given $n_L, n_H > 0$, (R) has exactly one solution $r$, and $0 < r < T$.
-2. At given $n_L, n_H$ and this $r$, $\rho^R_L(y; r)$ is strictly smaller, at every income $y$, than the untaxed share $n_L^{\theta_L}\phi_L(y)/(n_L^{\theta_L}\phi_L(y) + n_H^{\theta_H}\phi_H(y))$: the tariff with rebate shifts demand in $R$ from low-quality to high-quality goods.
+2. At given $n_L, n_H$ and this $r$, $\rho^R_L(y; r)$ is strictly smaller, at every income $y$, than the untaxed share $n_L^{\theta_L}$ $\phi_L(y)/(n_L^{\theta_L}\phi_L(y) + n_H^{\theta_H}\phi_H(y))$: the tariff with rebate shifts demand in $R$ from low-quality to high-quality goods.
 3. Every tariff equilibrium has $n_Lx_L + n_Hx_H = N^R + N^P$, $n_H > \bar n_H$ and $n_L < \bar n_L$.
 
 **Proof.** (1) Write $\rho^R_L(y; r) = 1/\bigl(1 + B(y)e^{r(H - L) + TL}\bigr)$ with $B = n_H^{\theta_H}\phi_H/(n_L^{\theta_L}\phi_L) > 0$. Since $H > L$, $\rho^R_L(y; r)$ is continuous and strictly decreasing in $r$, with values in $(0, 1)$; by dominated convergence (bound $1$), $r \mapsto \mathbb E^R[\rho^R_L(y; r)]$ is continuous and strictly decreasing. So $g(r) = r - T\,\mathbb E^R[\rho^R_L(y; r)]$ is continuous and strictly increasing, with $g(r) < 0$ for $r \le 0$ and $g(r) > 0$ for $r \ge T$. By the intermediate value theorem it has a zero, unique by strict monotonicity, and the zero lies in $(0, T)$.

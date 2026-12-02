@@ -8,8 +8,12 @@ Suppose that for every $t$, $\lim_{q \to \infty} q^{\beta\theta} [1 - G_t(q)] = 
 
 **Theorem.**
 
-1. For every $t$ and $q > 0$, $\displaystyle \frac{d}{dt} \ln F_t(q) = -\alpha_t q^{-\theta} \int_0^\infty x^{\beta\theta} \, dG_t(x).$
-2. Put $\lambda_t = \int_{-\infty}^{t} \alpha_\tau \int_0^\infty x^{\beta\theta} \, dG_\tau(x) \, d\tau$ and suppose it is finite for every $t$. If $\lambda_t \to \infty$ as $t \to \infty$, then for every $q > 0$
+1. For every $t$ and $q > 0$, $\displaystyle \frac{d}{dt} \ln F_t(q)$ ${}= -\alpha_t q^{-\theta} \int_0^\infty x^{\beta\theta} \, dG_t(x).$
+2. Put
+
+    $$\lambda_t = \int_{-\infty}^{t} \alpha_\tau \int_0^\infty x^{\beta\theta} \, dG_\tau(x) \, d\tau$$
+
+    and suppose it is finite for every $t$. If $\lambda_t \to \infty$ as $t \to \infty$, then for every $q > 0$
 
 $$\lim_{t \to \infty} F_t\bigl(\lambda_t^{1/\theta} q\bigr) = e^{-q^{-\theta}}.$$
 

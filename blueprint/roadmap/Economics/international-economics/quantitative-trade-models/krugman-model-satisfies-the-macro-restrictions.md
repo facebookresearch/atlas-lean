@@ -21,8 +21,8 @@ All $\tau_{ij}$ are finite, and the equilibrium relations are as follows.
 
 1. *(R1)* $R_i = Y_i = w_iL_i$ for every $i$.
 2. *(R2)* $\Pi_i = R_i/\sigma$ for every $i$.
-3. *(R3′, hence R3)* $X_{ij} = \chi_{ij}N_i(w_i\tau_{ij})^{\varepsilon}Y_j\big/\sum_{i'}\chi_{i'j}N_{i'}(w_{i'}\tau_{i'j})^{\varepsilon}$, with $\varepsilon = 1 - \sigma$ and $\chi_{ij} = \alpha_i^{1-\sigma}$.
-4. $N_j = L_j/(\sigma f_j)$, and $W_j = Y_j/P_j = \kappa^{-1}\alpha_j^{-1}\tau_{jj}^{-1}L_j\,N_j^{1/(\sigma-1)}\lambda_{jj}^{1/(1-\sigma)}$.
+3. *(R3′, hence R3)* $X_{ij} = \chi_{ij}N_i(w_i\tau_{ij})^{\varepsilon}$ $Y_j\big/\sum_{i'}\chi_{i'j}N_{i'}(w_{i'}\tau_{i'j})^{\varepsilon}$, with $\varepsilon = 1 - \sigma$ and $\chi_{ij} = \alpha_i^{1-\sigma}$.
+4. $N_j = L_j/(\sigma f_j)$, and $W_j = Y_j/P_j = \kappa^{-1}\alpha_j^{-1}\tau_{jj}^{-1}$ $L_j\,N_j^{1/(\sigma-1)}\lambda_{jj}^{1/(1-\sigma)}$.
 
     Hence, between any two equilibria with the same $L_j$, $f_j$, $\alpha_j$ and $\tau_{jj}$, $\hat W_j = \hat\lambda_{jj}^{1/\varepsilon}$.
 
@@ -31,7 +31,7 @@ All $\tau_{ij}$ are finite, and the equilibrium relations are as follows.
 - (2) Each firm's variable profit is $1/\sigma$ of its revenue, by the markup $\kappa$. Summing over firms gives $\Pi_i = R_i/\sigma$.
 - (1) Free entry makes the budget read $Y_i = w_iL_i$. Labor-market clearing and free entry give $w_iL_i = R_i/\sigma + (\sigma - 1)R_i/\sigma = R_i$.
 - (3) Substitute $P_j$ into $X_{ij}$; the common factor $\kappa^{1-\sigma}$ cancels.
-- (4) By (1), (2) and free entry, $w_jN_jf_j = w_jL_j/\sigma$. Taking $i = j$ in the demand formula gives $\lambda_{jj} = N_j(\kappa w_j\tau_{jj}\alpha_j)^{1-\sigma}/P_j^{1-\sigma}$, so $P_j = \kappa w_j\tau_{jj}\alpha_jN_j^{1/(1-\sigma)}\lambda_{jj}^{-1/(1-\sigma)}$. Then use $Y_j = w_jL_j$. For the last claim, $N_j$ and the remaining factors are equal in the two equilibria, and $W'_j/W_j = (\lambda'_{jj}/\lambda_{jj})^{1/(1-\sigma)}$.
+- (4) By (1), (2) and free entry, $w_jN_jf_j = w_jL_j/\sigma$. Taking $i = j$ in the demand formula gives $\lambda_{jj}$ ${}= N_j(\kappa w_j\tau_{jj}\alpha_j)^{1-\sigma}/P_j^{1-\sigma}$, so $P_j = \kappa w_j\tau_{jj}\alpha_jN_j^{1/(1-\sigma)}$ $\lambda_{jj}^{-1/(1-\sigma)}$. Then use $Y_j = w_jL_j$. For the last claim, $N_j$ and the remaining factors are equal in the two equilibria, and $W'_j/W_j = (\lambda'_{jj}/\lambda_{jj})^{1/(1-\sigma)}$.
 
 ## Depends on
 

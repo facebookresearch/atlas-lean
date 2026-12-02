@@ -8,7 +8,7 @@ where $f_s$ is the density of $s$. Write $s^* = (s - \mu)/\sigma_s$.
 
 **Theorem.**
 
-1. $\ln Y(i(s)) = t(s, i(s)) + \sigma_l\rho s^* + \tfrac12\sigma_l^2(1 - \rho^2) - \tfrac12(s^*)^2 - \ln\bigl(\sqrt{2\pi}\,\sigma_s\bigr)$.
+1. $\ln Y(i(s))$ ${}= t(s, i(s)) + \sigma_l\rho s^* + \tfrac12\sigma_l^2(1 - \rho^2)$ ${}- \tfrac12(s^*)^2 - \ln\bigl(\sqrt{2\pi}\,\sigma_s\bigr)$.
 2. Its partial derivatives at fixed $s$ are
 
     $$\frac{\partial\ln Y(i(s))}{\partial\rho} = \sigma_l\bigl(s^* - \sigma_l\rho\bigr), \qquad \frac{\partial\ln Y(i(s))}{\partial\mu} = \frac{1}{\sigma_s}\bigl(s^* - \sigma_l\rho\bigr).$$

@@ -5,7 +5,7 @@ Consider countries $c \in \mathcal C = \{1, \dots, C\}$ with labor endowments $L
 A **free trade equilibrium** is a family of output levels $Q_c : \mathcal S \to \mathbb R_+$ and wages $w_c \in \mathbb R_+$ for $c \in \mathcal C$, and intermediate good prices $p : \mathcal S \to \mathbb R_+$, such that:
 
 1. (zero profit) for every $c$, $p(s + ds) \le (1 + \lambda_c \, ds) p(s) + w_c \, ds$, with equality if $Q_c(s') > 0$ for all $s' \in (s, s + ds]$;
-2. (goods market clearing) $\sum_c Q_c(s_2) - \sum_c Q_c(s_1) = -\int_{s_1}^{s_2} \sum_c \lambda_c Q_c(s) \, ds$ for all $s_1 \le s_2$;
+2. (goods market clearing) $\sum_c Q_c(s_2) - \sum_c Q_c(s_1)$ ${}= -\int_{s_1}^{s_2} \sum_c \lambda_c Q_c(s) \, ds$ for all $s_1 \le s_2$;
 3. (labor market clearing) $\int_0^S Q_c(s) \, ds = L_c$ for every $c$.
 
 Condition 1 is written, as in the source, with an infinitesimal $ds$: the unit cost of intermediate good $s + ds$ in country $c$ is $[p(s) + w_c \, ds]/(1 - \lambda_c \, ds)$.
