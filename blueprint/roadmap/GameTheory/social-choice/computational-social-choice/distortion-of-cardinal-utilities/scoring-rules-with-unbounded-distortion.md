@@ -1,6 +1,6 @@
 # Scoring rules with unbounded distortion
 
-Let $m \ge 3$ and let $F$ be a positional scoring rule on $m$ candidates with scores $\alpha_1 \ge \dots \ge \alpha_m$ satisfying
+Let $m \ge 3$ and let $F$ be a positional scoring rule on $m$ candidates with integer scores $\alpha_1, \dots, \alpha_m$ satisfying
 
 $$\alpha_2 \ge \frac{1}{m - 1} \sum_{l \ne 2} \alpha_l.$$
 
@@ -16,4 +16,4 @@ None beyond the statement prerequisites; the proof of Proposition 2 gives each c
 
 ## Sources
 
-- A. D. Procaccia and J. S. Rosenschein, "The Distortion of Cardinal Preferences in Voting", in *Cooperative Information Agents X* (CIA 2006), Lecture Notes in Artificial Intelligence 4149, Springer, 2006, 317–331, <https://doi.org/10.1007/11839354_23>; published version, on A. D. Procaccia's page: <https://procaccia.info/wp-content/uploads/2020/02/distortion.pdf>. Proposition 2; the source assumes $n \ge 2$ and $m \ge 3$ throughout (Section 2).
+- A. D. Procaccia and J. S. Rosenschein, "The Distortion of Cardinal Preferences in Voting", in *Cooperative Information Agents X* (CIA 2006), Lecture Notes in Artificial Intelligence 4149, Springer, 2006, 317–331, <https://doi.org/10.1007/11839354_23>; published version, on A. D. Procaccia's page: <https://procaccia.info/wp-content/uploads/2020/02/distortion.pdf>. Proposition 2, for integer score vectors; the source assumes $n \ge 2$ and $m \ge 3$ unless explicitly stated otherwise (Section 2).

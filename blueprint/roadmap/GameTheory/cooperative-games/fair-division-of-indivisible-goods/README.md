@@ -18,3 +18,5 @@ Allocations that are envy-free up to one good also come from envy-cycle eliminat
 - [Maximum Nash welfare and EF1](maximum-nash-welfare-and-ef1/README.md)
 - [Envy-free prices by compensation](envy-free-compensation-procedure/README.md)
 - [Divisor methods as optimization](divisor-methods-as-optimization/README.md)
+- [Stationary divisor methods](stationary-divisor-methods/README.md)
+- [Maximin rent division](maximin-rent-division/README.md)
