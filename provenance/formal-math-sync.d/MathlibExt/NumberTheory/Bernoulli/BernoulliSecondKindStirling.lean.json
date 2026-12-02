@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/Bernoulli/BernoulliSecondKindStirling.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "21f87ef6cdb3242ed2176d38e4555bd8298a91c9afeae13b3d7edb0d6d56d123", "rationale": "Move the Bernoulli number identity from WantedExt/NumberTheory/BernoulliSecondKindWanted.lean into MathlibExt when proving it, preserving its name, statement and docstring. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/BernoulliSecondKindWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Document and export the existing coefficient formula for powers of the exponential minus one."}
-  ]
-}
