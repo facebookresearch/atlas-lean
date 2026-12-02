@@ -3588,4 +3588,112 @@ theorem mem_faceTrapList_carrier_or_wallSet {W : Workspace}
   · exact mem_faceTrapList_carrier_or_wallSet_of_mem_critX hGP hp hc
   · exact Or.inl (mem_faceTrapList_carrier_of_notMem_critX hp hc)
 
+/-- In general position, a face cell lies in free space. -/
+theorem faceTrapOf_carrier_subset {W : Workspace}
+    (hGP : W.GeneralPosition) {e₁ e₂ : plane × plane} {a b : ℝ}
+    (h : IsFaceTrap W e₁ e₂ a b) :
+    (faceTrapOf W e₁ e₂ a b h).carrier ⊆ W.freeSpace := by
+  simp only [faceTrapOf]
+  exact slabTrap_carrier_subset_of_stripCond hGP h.2.1
+
+/-- The vertical decomposition of a general-position workspace: the
+listed face cells together with the vertex walls. -/
+noncomputable def verticalTrapDecomp (W : Workspace)
+    (hGP : W.GeneralPosition) : TrapDecomp W.freeSpace where
+  m := (faceTrapList W).length
+  k := (wallList W).length
+  trap := fun i => (faceTrapList W).get i
+  wall := fun j => (wallList W).get j
+  pairwise_disjoint := by
+    intro a b hne
+    cases a with
+    | inl i =>
+      cases b with
+      | inl j =>
+        change Disjoint ((faceTrapList W).get i).carrier
+          ((faceTrapList W).get j).carrier
+        have hij : i ≠ j := by
+          rintro rfl
+          exact hne rfl
+        have hi := List.get_mem (faceTrapList W) i
+        have hj := List.get_mem (faceTrapList W) j
+        rw [mem_faceTrapList] at hi hj
+        obtain ⟨e₁, e₂, a, b, h, heq₁⟩ := hi
+        obtain ⟨e₁', e₂', a', b', h', heq₂⟩ := hj
+        rw [heq₁, heq₂]
+        refine faceTrapOf_carrier_disjoint h h' ?_
+        rintro heq
+        simp only [Prod.mk.injEq] at heq
+        obtain ⟨rfl, rfl, rfl, rfl⟩ := heq
+        have hcell : (faceTrapList W).get i = (faceTrapList W).get j := by
+          rw [heq₁, heq₂]
+        have hinj := (List.Nodup.get_inj_iff faceTrapList_nodup).mp hcell
+        exact hij hinj
+      | inr j =>
+        change Disjoint ((faceTrapList W).get i).carrier
+          ((wallList W).get j).carrier
+        have hi : (faceTrapList W).get i ∈ faceTrapList W :=
+          List.get_mem (faceTrapList W) i
+        have hs : (wallList W).get j ∈ wallSet W :=
+          mem_wallList_iff.mp (List.get_mem (wallList W) j)
+        exact faceTrapList_disjoint_wallSet hi hs
+    | inr i =>
+      cases b with
+      | inl j =>
+        change Disjoint ((wallList W).get i).carrier
+          ((faceTrapList W).get j).carrier
+        have hi : (faceTrapList W).get j ∈ faceTrapList W :=
+          List.get_mem (faceTrapList W) j
+        have hs : (wallList W).get i ∈ wallSet W :=
+          mem_wallList_iff.mp (List.get_mem (wallList W) i)
+        exact (faceTrapList_disjoint_wallSet hi hs).symm
+      | inr j =>
+        change Disjoint ((wallList W).get i).carrier
+          ((wallList W).get j).carrier
+        have hij : i ≠ j := by
+          rintro rfl
+          exact hne rfl
+        have hi : (wallList W).get i ∈ wallSet W :=
+          mem_wallList_iff.mp (List.get_mem (wallList W) i)
+        have hj : (wallList W).get j ∈ wallSet W :=
+          mem_wallList_iff.mp (List.get_mem (wallList W) j)
+        have hst : (wallList W).get i ≠ (wallList W).get j := by
+          rintro heq
+          exact hij ((List.Nodup.get_inj_iff (wallList_nodup hGP)).mp heq)
+        exact wallSet_disjoint hi hj hst
+  iUnion_eq := by
+    apply Set.ext
+    intro p
+    constructor
+    · intro hp
+      rw [Set.mem_union] at hp
+      rcases hp with hp | hp
+      · rw [Set.mem_iUnion] at hp
+        obtain ⟨i, hpi⟩ := hp
+        have hsub : ((faceTrapList W).get i).carrier ⊆ W.freeSpace := by
+          have hi := List.get_mem (faceTrapList W) i
+          rw [mem_faceTrapList] at hi
+          obtain ⟨e₁, e₂, a, b, h, heq⟩ := hi
+          rw [heq]
+          exact faceTrapOf_carrier_subset hGP h
+        exact hsub hpi
+      · rw [Set.mem_iUnion] at hp
+        obtain ⟨j, hpj⟩ := hp
+        have hsub : ((wallList W).get j).carrier ⊆ W.freeSpace :=
+          wallSet_carrier_subset (mem_wallList_iff.mp
+            (List.get_mem (wallList W) j))
+        exact hsub hpj
+    · intro hp
+      rcases mem_faceTrapList_carrier_or_wallSet hGP hp with
+        ⟨T, hTmem, hpT⟩ | ⟨s, hs, hps⟩
+      · obtain ⟨n, hn⟩ := List.mem_iff_get.mp hTmem
+        rw [← hn] at hpT
+        simp only [Set.mem_union, Set.mem_iUnion]
+        exact Or.inl ⟨n, hpT⟩
+      · have hsL : s ∈ wallList W := mem_wallList_iff.mpr hs
+        obtain ⟨n, hn⟩ := List.mem_iff_get.mp hsL
+        rw [← hn] at hps
+        simp only [Set.mem_union, Set.mem_iUnion]
+        exact Or.inr ⟨n, hps⟩
+
 end Cslib.Planning.MotionPlanning.VerticalDecomposition
