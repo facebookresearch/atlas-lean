@@ -10,7 +10,6 @@ module
 public import Domains.Biology.StatisticalGenetics.PopulationAttributableFractionLevinMiettinen
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Basic.Real.Basic
-public import Mathlib.Data.Fintype.Fin
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
@@ -39,9 +38,10 @@ the risks among the exposed and unexposed, then closes the resulting field ident
 @[expose] public section
 
 namespace Domains.Biology.StatisticalGenetics.PopulationAttributableFractionLevinCrudeRREqCausalPAF
-open WantedExt.Biology.StatisticalGenetics.PopulationAttributableFractionWanted
 
 open Domains.Biology.StatisticalGenetics.PopulationAttributableFraction
+open WantedExt.Biology.StatisticalGenetics.PopulationAttributableFractionWanted
+  (causalPAF exposurePrevalence levin observedRisk)
 
 variable {𝒵 : Type*} [Fintype 𝒵]
 

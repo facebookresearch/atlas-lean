@@ -18,8 +18,9 @@ import Mathlib.Tactic.NormNum
 namespace DomainsTest.Biology.StatisticalGenetics.PopulationAttributableFractionLevinCrudeRREqCausalPAF
 
 open Domains.Biology.StatisticalGenetics.PopulationAttributableFraction
-open WantedExt.Biology.StatisticalGenetics.PopulationAttributableFractionWanted
 open Domains.Biology.StatisticalGenetics.PopulationAttributableFractionLevinCrudeRREqCausalPAF
+open WantedExt.Biology.StatisticalGenetics.PopulationAttributableFractionWanted
+  (causalPAF exposurePrevalence levin observedRisk)
 
 private noncomputable def weights : Fin 2 → ℝ := ![1 / 2, 1 / 2]
 private noncomputable def exposure : Fin 2 → ℝ := ![1 / 4, 3 / 4]
@@ -79,5 +80,29 @@ example : causalPAF weights exposure unexposed exposed = 7 / 15 := by
   have hlevin := api_values.2.2.2.2.1
   rw [← fixture_levin_eq_paf]
   exact hlevin
+
+private noncomputable def p₃ : Fin 3 → ℝ := ![1 / 3, 1 / 3, 1 / 3]
+private noncomputable def e₃ : Fin 3 → ℝ := ![1 / 4, 1 / 2, 3 / 4]
+private noncomputable def r₀₃ : Fin 3 → ℝ := ![1 / 4, 1 / 2, 1 / 4]
+private noncomputable def r₁₃ : Fin 3 → ℝ := ![1 / 2, 3 / 4, 1]
+
+-- Baseline risks vary, but their means in the exposed and unexposed groups both equal 1/3.
+-- The counterfactual risk is 1/3 and the observed risk is 7/12, giving a causal PAF of 3/7.
+example : causalPAF p₃ e₃ r₀₃ r₁₃ = 3 / 7 := by
+  have hbase : riskUnexposed p₃ e₃ r₀₃ = 1 / 3 := by
+    norm_num [riskUnexposed, exposurePrevalence, Fin.sum_univ_succ, p₃, e₃, r₀₃]
+  have hmean : (∑ z, p₃ z * e₃ z * r₀₃ z) / exposurePrevalence p₃ e₃ =
+      riskUnexposed p₃ e₃ r₀₃ := by
+    rw [hbase]
+    norm_num [exposurePrevalence, Fin.sum_univ_succ, p₃, e₃, r₀₃]
+  have heq := levin_crudeRR_eq_causalPAF p₃ e₃ r₀₃ r₁₃
+    (by intro z; fin_cases z <;> norm_num [p₃]) (by norm_num [Fin.sum_univ_succ, p₃])
+    (by intro z; fin_cases z <;> norm_num [e₃]) (by intro z; fin_cases z <;> norm_num [e₃])
+    (by intro z; fin_cases z <;> norm_num [r₀₃]) (by intro z; fin_cases z <;> norm_num [r₀₃])
+    (by intro z; fin_cases z <;> norm_num [r₁₃]) (by intro z; fin_cases z <;> norm_num [r₁₃])
+    (by rw [hbase]; norm_num) hmean
+  rw [← heq]
+  norm_num [levin, crudeRR, riskExposed, riskUnexposed, exposurePrevalence,
+    Fin.sum_univ_succ, p₃, e₃, r₀₃, r₁₃]
 
 end DomainsTest.Biology.StatisticalGenetics.PopulationAttributableFractionLevinCrudeRREqCausalPAF
