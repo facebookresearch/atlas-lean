@@ -94,7 +94,9 @@ example : (fareyTree [false, true]).2.1 = (2, 3) ∧
     genMarkovTree 1 [false, true] = (13, 217, 3) := ⟨congrArg (fun t => t.2.1) farey_left_right,
       markov_left_right⟩
 
-example : IsGenMarkovCharNumber 13 217 3 67 := isGenMarkovCharNumber_iff.mpr (by decide)
+example : IsGenMarkovCharNumber 13 217 3 67 :=
+  (isGenMarkovCharNumber_iff_eq_abs (p := 4) (q := 67)
+    ⟨-50, 3, by decide⟩ (by decide) (by decide)).mpr (by decide)
 
 example (u : ℕ) (hu : IsGenMarkovCharNumber 13 217 3 u) : (217 : ℤ) ∣ 13 * u - 3 := by
   have hp : 0 < (fareyTree [false, true]).2.1.1 := by rw [farey_left_right]; decide
@@ -118,4 +120,5 @@ example : 5 ∣ (2 : ℕ) ^ 2 + 0 * 2 + 1 := by
 -- Across 1/1 the reflected triple admits a characteristic number with only the opposite sign.
 example : genMarkovTree 1 [true, false] = (3, 217, 13) ∧
     IsGenMarkovCharNumber 3 217 13 68 ∧ ¬ (217 : ℤ) ∣ 3 * 68 - 13 :=
-  ⟨markov_right_left, isGenMarkovCharNumber_iff.mpr (by decide), by decide⟩
+  ⟨markov_right_left, (isGenMarkovCharNumber_iff_eq_abs (p := -1) (q := -68)
+    ⟨-72, 1, by decide⟩ (by decide) (by decide)).mpr (by decide), by decide⟩
