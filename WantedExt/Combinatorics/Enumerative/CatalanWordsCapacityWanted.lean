@@ -233,57 +233,6 @@ public noncomputable def restrictedSmoothPlateauAreaDist (m j : ℕ) : ℤ[X] :=
       ∀ i k : Fin m, k.val = i.val + 1 →
         w k ≤ w i + 1 ∧ w i ≤ w k + 1 ∧ ¬(w i = 1 ∧ w k = 1)) j)
 
-/-- **Continued-fraction denominators.** Given a power series $B$ in $x$ over $\mathbb{Z}[q]$,
-define power series $K_k$ in $x$ over $\mathbb{Z}[q]$ by $K_0 = 1$, $K_1 = B$ and, for $k \ge 2$,
-$K_k = 1 - q^k x - q^{2k-1} x^2 K_{k-1}^{-1}$. Here $K_{k-1}^{-1}$ is the formal inverse of
-$K_{k-1}$ computed with constant term $1$. It is the true inverse whenever $K_{k-1}$ has constant
-term $1$, which always holds for $k \ge 3$, and for $k = 2$ when $B$ has constant term $1$.
-Lemma 8 takes $B = 1 - qx$ and Lemma 10 takes $B = 1$; the value $K_0$ is unused.
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Lemmas 8 and 10. -/
-public noncomputable def capacityContinuedFractionDen (base : PowerSeries ℤ[X]) :
-    ℕ → PowerSeries ℤ[X]
-  | 0 => 1
-  | 1 => base
-  | k + 2 => 1 - PowerSeries.C (X ^ (k + 2)) * PowerSeries.X -
-      PowerSeries.C (X ^ (2 * k + 3)) * PowerSeries.X ^ 2 *
-        PowerSeries.invOfUnit (capacityContinuedFractionDen base (k + 1)) 1
-
-/-- **Continued-fraction denominators have constant term one.** Let $B$ be a power series in $x$
-over $\mathbb{Z}[q]$ with constant term $1$, and define power series $K_k$ in $x$ over
-$\mathbb{Z}[q]$ by $K_0 = 1$, $K_1 = B$ and $K_k = 1 - q^k x - q^{2k-1} x^2 / K_{k-1}$ for
-$k \ge 2$. Then $K_k$ has constant term $1$ for every $k \ge 0$.
-
-Consequently every $K_k$ is invertible as a power series in $x$, and the inverses of $K_{k-1}$
-used to define $K_k$ are genuine inverses.
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Lemmas 8 and 10. -/
-public theorem constantCoeff_capacityContinuedFractionDen (base : PowerSeries ℤ[X])
-    (h : PowerSeries.constantCoeff base = 1) :
-    ∀ k, PowerSeries.constantCoeff (capacityContinuedFractionDen base k) = 1
-  | 0 => by simp [capacityContinuedFractionDen]
-  | 1 => by simpa [capacityContinuedFractionDen] using h
-  | k + 2 => by simp [capacityContinuedFractionDen]
-
-/-- **Continued fraction for smooth words from $j$ to $j$ by area.** Let $t(m, j; q)$ be the area
-distribution of the words of length $m$ over $\{1, \dots, j\}$ that begin and end with $j$ and whose
-consecutive letters differ by at most $1$. Define power series $K_k$ in $x$ over $\mathbb{Z}[q]$ by
-$K_1 = 1 - qx$ and $K_k = 1 - q^k x - q^{2k-1} x^2 / K_{k-1}$ for $k \ge 2$; each $K_k$ has constant
-term $1$. Then for every $j \ge 1$, in $\mathbb{Z}[q][[x]]$,
-$$\sum_{m \ge 0} t(m, j; q)\, x^m = \frac{q^j x}{K_j}.$$
-This is Mansour and Shattuck's Lemma 8: $q^j x / K_j$ is the finite continued fraction
-$q^j x / (1 - q^j x - q^{2j-1} x^2 / (1 - q^{j-1} x - \cdots / (1 - q^2 x - q^3 x^2 / (1 - qx))))$,
-and for $j = 1$ it is $qx / (1 - qx)$. The term $m = 0$ vanishes.
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Lemma 8 (`integers-2025-A5-lem-8`). -/
-public theorem_wanted smoothPlateauAreaDist_genFun (j : ℕ) (hj : 1 ≤ j) :
-    PowerSeries.mk (fun m => smoothPlateauAreaDist m j) =
-      PowerSeries.C (X ^ j) * PowerSeries.X *
-        PowerSeries.invOfUnit
-          (capacityContinuedFractionDen (1 - PowerSeries.C X * PowerSeries.X) j) 1
 
 /-- **Continued fraction for the area series of restricted smooth words.** For $j \ge 1$, let
 $t^*(m, j; q) = \sum_w q^{w_1 + \cdots + w_m}$, the sum over the words $w = w_1 \cdots w_m$ over
