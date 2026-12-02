@@ -11,7 +11,7 @@ module
 import MathlibExt.NumberTheory.CeilingHermiteIdentityTverbergSumCeilBounds
 import Mathlib.Tactic.NormNum
 
-/-! # Tests for the bounds on Tverberg's ceiling sum -/
+/-! # Tests for the bounds on Tverberg's floor and ceiling sums -/
 
 namespace MathlibExtTest.NumberTheory.CeilingHermiteIdentityTverbergSumCeilBounds
 
@@ -41,5 +41,17 @@ example : -(2 : ℤ) ^ (2 - 2) < tverbergSum Int.ceil (fun _ : Fin 2 => 1) 0 (-3
 
 example : |tverbergSum Int.ceil ![1, -2] 3 1| ≤ 1 := by
   simpa using abs_le.mpr ((tverbergSum_ceil_bounds (ℓ := 2) (by decide)).1 ![1, -2] 3 1)
+
+-- The three subset sizes give the two sharp values 1 and -1 at modulus 2.
+example : tverbergSum Int.floor (fun _ : Fin 2 => 1) 2 0 = 1 ∧
+    tverbergSum Int.floor (fun _ : Fin 2 => 1) 2 1 = -1 := by
+  norm_num [tverbergSum_const_eq_sum, Finset.sum_range_succ, Nat.choose]
+
+-- With zero modulus even a negative shift has value zero, strictly inside the bounds.
+example : |tverbergSum Int.floor (fun _ : Fin 2 => 1) 0 (-3)| < 1 := by
+  norm_num [tverbergSum_const_eq_sum, Finset.sum_range_succ, Nat.choose]
+
+example : |tverbergSum Int.floor ![1, -2] 3 (-1)| ≤ 1 := by
+  simpa using abs_le.mpr ((tverbergSum_floor_bounds (ℓ := 2) (by decide)).1 ![1, -2] 3 (-1))
 
 end MathlibExtTest.NumberTheory.CeilingHermiteIdentityTverbergSumCeilBounds
