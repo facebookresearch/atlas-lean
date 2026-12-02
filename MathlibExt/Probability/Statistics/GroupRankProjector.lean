@@ -135,7 +135,9 @@ theorem groupRankProjector_square_sum (g : Fin N → Fin C) (hN : 0 < N)
   simp_rw [row_square_sum g hN hn]
   exact groupRankProjector_trace g hN hn
 
-/-- The squared diagonal entries record the reciprocal group sizes. -/
+/-- For `N > 0` observations partitioned into `C` nonempty groups of sizes `n_c`,
+the sum of the squared diagonal entries of the group rank projector is
+`(∑ c, 1 / n_c) - (2 * C - 1) / N`. -/
 theorem groupRankProjector_diagonal_square_sum (g : Fin N → Fin C) (hN : 0 < N)
     (hn : ∀ c, 0 < sampleSize g c) :
     (∑ i, groupRankProjector g i i ^ 2) =

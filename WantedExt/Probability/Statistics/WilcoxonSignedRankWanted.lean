@@ -47,6 +47,7 @@ namespace WantedExt.Probability.Statistics.WilcoxonSignedRankWanted
 open MeasureTheory ProbabilityTheory
 open MathlibExt.Probability.Statistics.Measurement (sampleRank)
 open MathlibExt.Probability.Statistics
+open WilcoxonSignOrbit (signedRankStatistic)
 
 /-- **Number of subsets with a given sum.** Moved to
 `MathlibExt.Probability.Statistics.WilcoxonSubsetSumMoments.subsetSumCount`. -/
@@ -73,5 +74,17 @@ public theorem_wanted measureReal_signedRankStatistic_eq_of_gaussian {Ω : Type*
     (hlaw : ∀ i, μ.map (D i) = gaussianReal 0 σsq) (t : ℕ) :
     μ.real {ω | signedRankStatistic (fun i => D i ω) = t} =
       WilcoxonSubsetSumMoments.subsetSumCount n t / (2 : ℝ) ^ n
+
+/-- The signed-rank statistic, now defined in the Wilcoxon sign-orbit library. -/
+@[deprecated MathlibExt.Probability.Statistics.WilcoxonSignOrbit.signedRankStatistic
+  (since := "2026-12-02")]
+noncomputable alias signedRankStatistic :=
+  MathlibExt.Probability.Statistics.WilcoxonSignOrbit.signedRankStatistic
+
+/-- The continuous symmetric null law, now proved in the Wilcoxon sign-orbit library. -/
+@[deprecated MathlibExt.Probability.Statistics.WilcoxonSignOrbit.measureReal_signedRankStatistic_eq
+  (since := "2026-12-02")]
+alias measureReal_signedRankStatistic_eq :=
+  MathlibExt.Probability.Statistics.WilcoxonSignOrbit.measureReal_signedRankStatistic_eq
 
 end WantedExt.Probability.Statistics.WilcoxonSignedRankWanted

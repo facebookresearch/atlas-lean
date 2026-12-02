@@ -34,8 +34,10 @@ namespace MetaMathlibExt
 
 open Finset
 
-/-- Pairing the corrected zone corners with level corners transforms the
-zone product into its expression in terms of prefix counts. -/
+/-- Let `m > 0` and let the Ferrers board have `n` weakly increasing column heights `b_i`,
+each at most `m * n`. Put `c_i = b_i / m` using integer division. Let `a_l` count the
+columns with `c_i ≤ l` and let `r_l` be the sum of `b_i % m` over the columns with `c_i = l`.
+The zone product equals the product of `x - m * (a_l - l - 1) + r_l` over `0 ≤ l < n`. -/
 theorem levelRookZoneProduct_eq_levelProduct (m : ℕ) (hm : 0 < m) (b : List ℕ)
     (hb : b.Pairwise (· ≤ ·)) (hbn : ∀ h ∈ b, h ≤ m * b.length) (x : ℤ) :
     levelRookZoneProduct m b x =

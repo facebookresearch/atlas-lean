@@ -39,18 +39,13 @@ when the coordinate laws differ.
 open MathlibExt.Probability.Statistics.Measurement (sampleRank)
 open scoped ENNReal
 
-namespace WantedExt.Probability.Statistics.WilcoxonSignedRankWanted
+namespace MathlibExt.Probability.Statistics.WilcoxonSignOrbit
 
 /-- **Signed-rank statistic.** The statistic `W⁺`, the sum over the positive `x_i` of the rank
 `sampleRank (fun j => |x_j|) i = 1 + #{j | |x_j| < |x_i|}` of `|x_i|`. -/
 noncomputable def signedRankStatistic {n : ℕ} (x : Fin n → ℝ) : ℕ :=
   ∑ i ∈ Finset.univ.filter (fun i => 0 < x i), sampleRank (fun j => |x j|) i
 
-end WantedExt.Probability.Statistics.WilcoxonSignedRankWanted
-
-namespace MathlibExt.Probability.Statistics.WilcoxonSignOrbit
-
-open WantedExt.Probability.Statistics.WilcoxonSignedRankWanted
 open MathlibExt.Probability.Statistics.WilcoxonSubsetSumMoments
 
 open MeasureTheory ProbabilityTheory
@@ -199,9 +194,11 @@ theorem signedRankStatistic_signedMagnitude {n : ℕ} (x : Fin n → ℝ)
     simp [signedMagnitude_pos_iff x hx S i]
   simp only [signedRankStatistic, hfilter, abs_signedMagnitude]
 
-/-- A permutation of the ranks does not change the number of sign choices
-with a given signed-rank statistic. This is the orbit-count identity needed
-in the probabilistic signed-rank law; it makes no distributional assumption.
+/-- Suppose every coordinate of `x` is nonzero and the magnitude ranks are
+`σ i + 1` for a permutation `σ`. For a subset `S` of the coordinates, choose
+`|x i|` when `i ∈ S` and `-|x i|` otherwise. The number of such subsets
+giving signed-rank statistic `t` is `c_n(t)`, the number of subsets of
+`{1, …, n}` with sum `t`.
 
 Source: F. Wilcoxon, "Individual comparisons by ranking methods",
 Biometrics Bull. 1 (1945), 80–83. -/
@@ -232,8 +229,11 @@ theorem card_signedRankStatistic_signChoices {n : ℕ} (x : Fin n → ℝ)
     rw [hvalue S, hST]
     exact (Finset.mem_filter.mp hT).2
 
-/-- The same orbit count when signs are flipped relative to the original
-sample rather than chosen relative to positive magnitudes. -/
+/-- Suppose every coordinate of `x` is nonzero and the magnitude ranks are
+`σ i + 1` for a permutation `σ`. For a subset `S` of the coordinates, take
+`-x i` when `i ∈ S` and `x i` otherwise. The number of such subsets giving
+signed-rank statistic `t` is `c_n(t)`, the number of subsets of `{1, …, n}`
+with sum `t`. -/
 theorem card_signedRankStatistic_signFlips {n : ℕ} (x : Fin n → ℝ)
     (hx : ∀ i, x i ≠ 0) (σ : Equiv.Perm (Fin n))
     (hrank : ∀ i, sampleRank (fun j => |x j|) i = (σ i : ℕ) + 1) (t : ℕ) :
@@ -383,13 +383,6 @@ private theorem exact_law {Ω : Type*} [MeasurableSpace Ω]
   apply (eq_div_iff (show (2 : ℝ) ^ n ≠ 0 by positivity)).mpr
   simpa only [measureReal_def, E₀, mul_comm] using hreal
 
-end MathlibExt.Probability.Statistics.WilcoxonSignOrbit
-
-namespace WantedExt.Probability.Statistics.WilcoxonSignedRankWanted
-
-open MeasureTheory ProbabilityTheory
-open MathlibExt.Probability.Statistics
-
 /-- **Exact null law of the signed-rank statistic.** Let `μ` be a probability
 measure and `D_1, …, D_n : Ω → ℝ` independent measurable random variables, each with a law that
 has no atoms and is symmetric about `0` (the law of `D_i` equals the law of `-D_i`). Then for
@@ -402,7 +395,7 @@ public theorem measureReal_signedRankStatistic_eq {Ω : Type*} [MeasurableSpace 
     (hD : ∀ i, Measurable (D i)) (hind : iIndepFun D μ) (hcont : ∀ i, NoAtoms (μ.map (D i)))
     (hsymm : ∀ i, μ.map (D i) = μ.map (fun ω => -D i ω)) (t : ℕ) :
     μ.real {ω | signedRankStatistic (fun i => D i ω) = t} =
-      WilcoxonSubsetSumMoments.subsetSumCount n t / (2 : ℝ) ^ n := by
-  exact MathlibExt.Probability.Statistics.WilcoxonSignOrbit.exact_law μ D hD hind hcont hsymm t
+      WilcoxonSubsetSumMoments.subsetSumCount n t / (2 : ℝ) ^ n :=
+  exact_law μ D hD hind hcont hsymm t
 
-end WantedExt.Probability.Statistics.WilcoxonSignedRankWanted
+end MathlibExt.Probability.Statistics.WilcoxonSignOrbit

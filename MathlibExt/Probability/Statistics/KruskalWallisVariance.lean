@@ -26,7 +26,7 @@ moments include `N = 2,3` without dividing by `N-2` or `N-3`.
 ## References
 
 * W. H. Kruskal, "A nonparametric test for the several sample problem",
-  Ann. Math. Statist. 23 (1952), 525–540, p. 535, equations (6.2)–(6.5).
+  Ann. Math. Statist. 23 (1952), 525–540, §6, equations (6.2)–(6.5).
 -/
 
 @[expose] public section
@@ -147,7 +147,7 @@ groups and at least two ranked positions, including the dimensions two and
 three where four distinct positions do not exist.
 
 Source: W. H. Kruskal, "A nonparametric test for the several sample problem",
-Ann. Math. Statist. 23 (1952), 525–540, p. 535, equations (6.2)–(6.5). -/
+Ann. Math. Statist. 23 (1952), 525–540, p. 535, equation (6.5). -/
 theorem kruskalWallis_variance (g : Fin N → Fin C) (hN : 2 ≤ N)
     (hn : ∀ i, 0 < sampleSize g i) :
     permAverage (fun σ => (kruskalWallis g σ - (C - 1)) ^ 2) =
@@ -164,21 +164,13 @@ theorem kruskalWallis_variance (g : Fin N → Fin C) (hN : 2 ≤ N)
     simpa only [rankCentered, moment4, moment31, moment22, moment211, moment1111] using
       centered_rank_fourth_moment_kernel hN i j k l
 
-end MathlibExt.Probability.Statistics.KruskalWallis
-
-namespace WantedExt.Probability.Statistics.KruskalWallisWanted
-
-open MathlibExt.Probability.Statistics
-
-variable {C N : ℕ}
-
 /-- **Null mean and variance of `H`.** For an assignment `g` of
 `N ≥ 2` positions to `C` samples of sizes `n_i ≥ 1`, under the uniform law on rankings,
 `E H = C - 1` and
 `Var H = 2 (C - 1) - 2 (3C² - 6C + N (2C² - 6C + 1)) / (5 N (N + 1)) - (6/5) ∑_i 1 / n_i`.
 
 Sources: W. H. Kruskal, "A nonparametric test for the several sample problem", Ann. Math. Statist.
-23 (1952) 525–540, p. 526 and p. 535, equations (6.2)–(6.5). -/
+23 (1952) 525–540, p. 526 and p. 535, equation (6.5). -/
 public theorem kruskalWallis_mean_variance (g : Fin N → Fin C) (hN : 2 ≤ N)
     (hn : ∀ i, 0 < sampleSize g i) :
     KruskalWallis.permAverage (kruskalWallis g) = C - 1 ∧
@@ -187,4 +179,4 @@ public theorem kruskalWallis_mean_variance (g : Fin N → Fin C) (hN : 2 ≤ N)
           6 / 5 * ∑ i, 1 / (sampleSize g i : ℝ) := by
   exact ⟨KruskalWallis.kruskalWallis_mean g hN hn, KruskalWallis.kruskalWallis_variance g hN hn⟩
 
-end WantedExt.Probability.Statistics.KruskalWallisWanted
+end MathlibExt.Probability.Statistics.KruskalWallis

@@ -33,7 +33,9 @@ distributional identity; in particular it includes the empty sample.
 open MeasureTheory ProbabilityTheory
 open MathlibExt.Probability.Statistics.Measurement (sampleRank)
 
-namespace WantedExt.Probability.Statistics.KruskalWallisWanted
+namespace MathlibExt.Probability.Statistics.KruskalWallis
+
+open WantedExt.Probability.Statistics.KruskalWallisWanted
 
 private theorem permVec_injective' {N : ℕ} :
     Function.Injective (@ProbabilityTheory.permVec N) := by
@@ -122,4 +124,4 @@ public theorem kruskalWallis_distributionFree {C N : ℕ} {Ω : Type*} [Measurab
     rw [hset]
     exact rankLaw_image_real s
 
-end WantedExt.Probability.Statistics.KruskalWallisWanted
+end MathlibExt.Probability.Statistics.KruskalWallis

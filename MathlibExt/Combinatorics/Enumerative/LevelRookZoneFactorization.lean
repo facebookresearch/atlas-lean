@@ -82,8 +82,10 @@ private theorem remainder_zero_above_last (m : ℕ) (b : List ℕ) (l : ℕ)
     omega
   simp only [ite_eq_right he]
 
-/-- The full rook polynomial is the zone product, and the contribution in
-the top zone is its remainder multiplied by the prefix product. -/
+/-- For `m > 0` and a nonempty board with weakly increasing column heights, the m-level rook
+polynomial equals the zone product. If the last column has height `h`, the contribution from
+placements occupying level `h / m` is that zone's remainder multiplied by the zone product with
+the last column's factor omitted. -/
 theorem levelRook_zone_invariant (m : ℕ) (hm : 0 < m) (x : ℤ) (b : List ℕ)
     (hb : b.Pairwise (· ≤ ·)) (hne : b ≠ []) :
     levelRookPolynomial m b x = levelRookZoneProduct m b x ∧

@@ -22,10 +22,15 @@ prime-length theorem. The product of two sums of two squares is again such a sum
 The result retains the positive odd exponent and positive power hypotheses of
 the existing wanted statement; the induction also includes the power `k = 0`.
 
-Source: Lorenz Halbeisen, Norbert Hungerbühler and Franz Lemmermeyer,
-*Geometric Sums as Sums of Two Squares*, INTEGERS 26 (2026), A30,
-Corollary 8, base-prime variant.
+The proof uses the prime-length result in Theorem 7 and the block
+factorization from the proof of Corollary 8 in Lorenz Halbeisen, Norbert
+Hungerbühler and Franz Lemmermeyer, *Geometric Sums as Sums of Two Squares*,
+INTEGERS 26 (2026), A30.
 <https://math.colgate.edu/~integers/aa30/aa30.pdf>
+
+For length `q = p ^ k`, Corollary 8 uses base `q ^ n = p ^ (k * n)` for
+positive odd `n`. Here the base is `p ^ n` with positive odd `n` independent of
+`k`.
 -/
 
 set_option autoImplicit false
@@ -44,9 +49,9 @@ Let $p$ be a prime with $p \equiv 1 \pmod 4$, let $n$ be a positive odd integer,
 positive integer, and put $q = p^k$. Then there are integers $a, b$ with
 $\sum_{j=0}^{q-1} (-1)^j p^{nj} = 1 - p^n + p^{2n} - \cdots + p^{(q-1)n} = a^2 + b^2$.
 
-Source: Lorenz Halbeisen, Norbert Hungerbühler, and
-Franz Lemmermeyer, "Geometric Sums as Sums of Two
-Squares", Corollary 8. -/
+See Halbeisen, Hungerbühler and Lemmermeyer,
+*Geometric Sums as Sums of Two Squares*, Theorem 7 and the block factorization
+in the proof of Corollary 8. -/
 public theorem altGeomSumPow_eq_sq_add_sq (p n k : ℕ) (hp : p.Prime)
     (hp4 : p % 4 = 1) (hn : Odd n) (hn0 : 0 < n) (hk : 1 ≤ k) :
     ∃ a b : ℤ,

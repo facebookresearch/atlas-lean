@@ -97,8 +97,10 @@ private theorem extension_sum (m : ℕ) (hm : 0 < m) (b : List ℕ) (h : ℕ)
     falling_succ, Nat.cast_sub hk]
   ring
 
-/-- Appending a column multiplies the rook polynomial by the ordinary column
-factor and adds the correction from placements in its incomplete top level. -/
+/-- Let `m > 0`, let `B` have `n` columns, and let `h` be at least every height in `B`.
+Write `P_B(x)` for the m-level rook polynomial and `Q_B(x)` for its contribution from
+placements occupying level `h / m`. Appending a column of height `h` gives the polynomial
+`(x + h - m * n) * P_B(x) + (m - h % m) * Q_B(x)`. -/
 theorem levelRookPolynomial_append (m : ℕ) (hm : 0 < m) (b : List ℕ) (h : ℕ)
     (hmax : ∀ a ∈ b, a ≤ h) (x : ℤ) :
     levelRookPolynomial m (b ++ [h]) x =
@@ -161,8 +163,11 @@ private theorem occupied_extension_sum (m : ℕ) (hm : 0 < m) (b : List ℕ) (h 
     rw [← sum_filter, sum_const, nsmul_eq_mul, levelRookAvailableRows_top_card m hm F h,
       ite_eq_right hc]
 
-/-- The contribution occupying the new column's top level satisfies the
-second state recurrence needed by the zone factorization. -/
+/-- Let `m > 0`, let `B` have `n` columns, and let `h` be at least every height in `B`.
+Put `q = h / m` (the quotient) and `r = h % m` (the remainder). Write `P_B(x)` for the
+m-level rook polynomial and `Q_B(x)` for its contribution from placements occupying level `q`.
+After appending a column of height `h`, the contribution from placements occupying level `q` is
+`r * P_B(x) + (x + m * q - m * n + m - r) * Q_B(x)`. -/
 theorem levelRookOccupiedPolynomial_append (m : ℕ) (hm : 0 < m) (b : List ℕ) (h : ℕ)
     (hmax : ∀ a ∈ b, a ≤ h) (x : ℤ) :
     levelRookOccupiedPolynomial m (b ++ [h]) (h / m) x =

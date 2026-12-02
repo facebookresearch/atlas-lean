@@ -13,6 +13,7 @@ import MathlibExt.Probability.Statistics.KruskalWallisMean
 import Mathlib.Tactic.NormNum
 
 open MeasureTheory
+open MathlibExt.Probability.Statistics.KruskalWallis
 open WantedExt.Probability.Statistics.KruskalWallisWanted
 
 -- The statement includes the empty input; its existing model value is -3.
