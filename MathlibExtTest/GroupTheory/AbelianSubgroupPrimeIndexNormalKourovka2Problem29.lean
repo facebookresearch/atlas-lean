@@ -47,10 +47,18 @@ example :
 
 example :
     wreathAugmentation (AddMonoidHom.id (ZMod 2))
-      (⟨fun x => if x = Multiplicative.ofAdd (1 : ZMod 2) then Multiplicative.ofAdd (1 : ZMod 2)
-        else 1, Multiplicative.ofAdd (1 : ZMod 2)⟩ :
-        Multiplicative (ZMod 2) ≀ᵣ Multiplicative (ZMod 2)) = Multiplicative.ofAdd 1 := by
+      (⟨Pi.mulSingle (Multiplicative.ofAdd (1 : ZMod 2)) (Multiplicative.ofAdd 1),
+        Multiplicative.ofAdd 1⟩ : Multiplicative (ZMod 2) ≀ᵣ Multiplicative (ZMod 2)) =
+      Multiplicative.ofAdd 1 := by
   rw [wreathAugmentation_single, AddMonoidHom.id_apply]
+
+-- Both indices contribute: the lamps have values 1 and 2 in ZMod 5, so the sum is 3.
+example :
+    wreathAugmentation (AddMonoidHom.id (ZMod 5))
+      (⟨fun x => Multiplicative.ofAdd (if x = 1 then 1 else 2), 1⟩ :
+        Multiplicative (ZMod 5) ≀ᵣ Multiplicative (ZMod 2)) = Multiplicative.ofAdd 3 := by
+  rw [wreathAugmentation_apply]
+  decide +kernel
 
 -- Use the same lamps and indexing group as the wreath-product counterexample.
 private abbrev LampConfig := ∀ p : ↥(60 : ℕ).primeFactors, Fin 6 → ZMod p.val
@@ -86,7 +94,7 @@ example :
     refine ⟨(wreathAugmentation φ).ker, inferInstance, ?_, ?_⟩
     · intro htop
       let a : LampConfig := fun _ _ => 1
-      let g : WitnessGroup := ⟨fun x => if x = 1 then Multiplicative.ofAdd a else 1, 1⟩
+      let g : WitnessGroup := ⟨Pi.mulSingle 1 (Multiplicative.ofAdd a), 1⟩
       have hg : g ∈ (wreathAugmentation φ).ker := by rw [htop]; exact Subgroup.mem_top _
       have heq : Multiplicative.ofAdd (φ a) = 1 :=
         (wreathAugmentation_single φ 1 a (1 : alternatingGroup (Fin 5))).symm.trans
@@ -95,11 +103,7 @@ example :
         (congrArg (fun v : Multiplicative (Fin 6 → ZMod 2) => v.toAdd 0) heq)
     · apply Subgroup.zpowers_le.mpr
       apply MonoidHom.mem_ker.mpr
-      rw [show (inl doubleSwap : WitnessGroup) =
-        ⟨fun x => if x = 1 then Multiplicative.ofAdd (0 : LampConfig) else 1, doubleSwap⟩ by
-          ext x <;> simp]
-      rw [wreathAugmentation_single, map_zero]
-      rfl
+      simp [wreathAugmentation_apply]
 
 -- Modulo any normal overgroup of the base, the lifted A₅ surjects onto the quotient.
 example (N : Subgroup WitnessGroup) [N.Normal] (hN : (π).ker ≤ N) : ¬ N.index.Prime := by

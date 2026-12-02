@@ -61,14 +61,20 @@ public def wreathAugmentation {A V B : Type*} [AddCommGroup A] [AddCommGroup V] 
     congr 1
     exact Fintype.sum_equiv (Equiv.mulLeft g.right⁻¹) _ _ (fun _ => rfl)
 
+/- The augmentation evaluates by summing the images of the base function. -/
+@[simp] public theorem wreathAugmentation_apply {A V B : Type*} [AddCommGroup A]
+    [AddCommGroup V] [Group B] [Fintype B] (φ : A →+ V) (g : Multiplicative A ≀ᵣ B) :
+    wreathAugmentation φ g = Multiplicative.ofAdd (∑ b, φ (g.left b).toAdd) := by
+  rfl
+
 /-- **Augmentation of a function supported at one index.** In a finite regular wreath product,
 if the base function is trivial off `b` and equals `ofAdd a` there, its augmentation is `φ a`,
 independently of the right projection. -/
 public theorem wreathAugmentation_single {A V B : Type*} [AddCommGroup A] [AddCommGroup V]
     [Group B] [Fintype B] [DecidableEq B] (φ : A →+ V) (b : B) (a : A) (q : B) :
-    wreathAugmentation φ (⟨fun x => if x = b then Multiplicative.ofAdd a else 1, q⟩ :
-      Multiplicative A ≀ᵣ B) = Multiplicative.ofAdd (φ a) := by
-  simp [wreathAugmentation, apply_ite]
+    wreathAugmentation φ (⟨Pi.mulSingle b (Multiplicative.ofAdd a), q⟩ : Multiplicative A ≀ᵣ B) =
+      Multiplicative.ofAdd (φ a) := by
+  simp [Pi.mulSingle_apply, apply_ite]
 
 private lemma wreathAugmentation_surjective {A V B : Type*} [AddCommGroup A] [AddCommGroup V]
     [Group B] [Fintype B] (φ : A →+ V) (hφ : Function.Surjective φ) :
@@ -76,7 +82,7 @@ private lemma wreathAugmentation_surjective {A V B : Type*} [AddCommGroup A] [Ad
   classical
   intro v
   obtain ⟨a, ha⟩ := hφ v.toAdd
-  exact ⟨⟨fun x => if x = 1 then Multiplicative.ofAdd a else 1, 1⟩,
+  exact ⟨⟨Pi.mulSingle 1 (Multiplicative.ofAdd a), 1⟩,
     (wreathAugmentation_single φ 1 a 1).trans (congrArg Multiplicative.ofAdd ha)⟩
 
 -- Take left cosets after inversion, so the powers act on the left of the original indices.
@@ -137,6 +143,7 @@ private lemma mem_ker_augmentation_of_commute {A B : Type*} [AddCommGroup A] [Gr
     rw [mul_comm (h.left b)] at heq
     exact mul_left_cancel heq
   apply MonoidHom.mem_ker.mpr
+  rw [wreathAugmentation_apply]
   apply Multiplicative.toAdd.injective
   change (∑ b, φ (h.left b).toAdd) = 0
   ext i
