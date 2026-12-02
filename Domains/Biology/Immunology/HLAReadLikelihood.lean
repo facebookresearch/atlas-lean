@@ -415,10 +415,11 @@ theorem log_posterior {prior : A → ℝ} (run : List ℕ) (reads : List (ReadPa
 `u = (10^(-93/10)/3)^(n+m)` the fallback for ends of lengths `n,m`. Its sequence gain is
 `log p − log u` if `p > 0`. An unaligned pair has gain zero. An impossible alignment (`p = 0`)
 gets zero gain for computing shares, but disqualifies its candidate in the second-pass score.
-Insert frequency is not part of the gain.
+Insert frequency is not part of the gain, and the baseline uses the exact Q93 mismatch
+probability rather than a rounded constant.
 
 Source: Shukla et al. (2015), Online Methods, “Allele inference”,
-<https://doi.org/10.1038/nbt.3344>. This uses the exact Q93 baseline rather than its rounding. -/
+<https://doi.org/10.1038/nbt.3344>. -/
 def sequenceGain (r : ReadPair A) (a : A) : ℝ :=
   match r.alignment a with
   | none => 0
@@ -474,12 +475,12 @@ theorem sequenceGain_nonneg (r : ReadPair A) (a : A)
 
 /-- A pair aligned to both the candidate `a` and first winner `w` has weight `Sₐ/(Sₐ+S𝓌)`,
 where each `S` is the sequence log likelihood above the pair's unaligned baseline, without
-insert frequency (`sequenceGain`). A zero denominator gives weight zero. All other pairs have
+insert frequency (`sequenceGain`), matching the POLYSOLVER v1.0 implementation's use of shared
+sequence log scores in this fraction. A zero denominator gives weight zero. All other pairs have
 weight one; a pair unaligned to `a` contributes zero to its centered score.
 
 Source: Shukla et al. (2015), Online Methods, “Allele inference”,
-<https://doi.org/10.1038/nbt.3344>; the POLYSOLVER v1.0 implementation uses the shared
-read's sequence log scores in this fraction. -/
+<https://doi.org/10.1038/nbt.3344>. -/
 def secondWeight (r : ReadPair A) (w a : A) : ℝ :=
   if (r.alignment a).isSome && (r.alignment w).isSome then
     sequenceGain r a / (sequenceGain r a + sequenceGain r w)
@@ -503,12 +504,13 @@ theorem secondWeight_mem_Icc (r : ReadPair A) (w a : A)
 /-- After choosing `w`, score candidate `a` by `log fₐ + ∑ (ωₖ Sₖ + log Dₖ)` over its aligned
 pairs: `fₐ` is its prior weight, `Sₖ` the sequence log likelihood above the pair's Q93 fallback,
 `ωₖ` its shared-read weight and `Dₖ` the run frequency of its insert size. Unaligned pairs
-contribute zero after centering. Only sequence gains are reweighted. A nonpositive prior or
-zero pair likelihood gives `⊥` (minus infinity), below every finite score, not `log 0 = 0`.
+contribute zero after centering. Only sequence gains are reweighted; the empirical insert term is
+retained on every aligned pair as specified in the Methods, and this is a ranking heuristic rather
+than a diploid posterior. A nonpositive prior or zero pair likelihood gives `⊥` (minus infinity),
+below every finite score, not `log 0 = 0`.
 
 Source: Shukla et al. (2015), Online Methods, “Allele inference”,
-<https://doi.org/10.1038/nbt.3344>. The empirical insert term is retained on every aligned pair
-as specified in the Methods; this is a ranking heuristic, not a diploid posterior. -/
+<https://doi.org/10.1038/nbt.3344>. -/
 def secondScore (prior : A → ℝ) (run : List ℕ) (reads : List (ReadPair A)) (w a : A) : WithBot ℝ :=
   if 0 < prior a ∧ ∀ r ∈ reads, 0 < pairLikelihood run r a then
     ↑(Real.log (prior a) + (reads.map (fun r => secondWeight r w a * sequenceGain r a +
