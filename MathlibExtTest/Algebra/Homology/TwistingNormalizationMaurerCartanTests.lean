@@ -45,9 +45,6 @@ private abbrev G := GradedObject ℤ M
 private abbrev H := CochainComplex M ℤ
 
 attribute [local instance] CategoryTheory.pi.hasLimit_of_hasLimit_comp_eval
-attribute [local reducible] HomologicalComplex.ZeroDifferential.ofGraded
-  HomologicalComplex.ZeroDifferential.ofGradedFunctor
-  HomologicalComplex.ZeroDifferential.Monoidal.monoidFunctor
 
 local instance : ∀ X Y : G, GradedObject.HasTensor X Y := by
   intro X Y
@@ -217,8 +214,9 @@ private lemma mulMap_assoc (i j k n : ℤ) (h : i + j + k = n) :
       (α_ (algebraGraded i) (algebraGraded j) (algebraGraded k)).hom ≫
         (algebraGraded i ◁ mulMap j k (j + k) rfl) ≫
           mulMap i (j + k) n (by omega) := by
-  apply ModuleCat.hom_ext
-  ext x y z
+  apply ModuleCat.tensor_ext₃'
+  intro x y z
+  apply Subtype.ext
   change ((x : T) * (y : T)) * (z : T) = (x : T) * ((y : T) * (z : T))
   exact mul_assoc (x : T) (y : T) (z : T)
 
@@ -484,7 +482,7 @@ private instance gradedAugmentationIsMonHom : IsMonHom gradedAugmentation where
         GradedObject.Monoidal.ιTensorObj algebraGraded algebraGraded i j 0 hij ≫
           (GradedObject.Monoidal.tensorHom gradedAugmentation gradedAugmentation 0 ≫
             (MonObj.mul (X := U)) 0)
-      erw [← Category.assoc, gradedMultiplication_summand, Category.assoc,
+      erw [← Category.assoc, gradedMultiplication_summand,
         GradedObject.Monoidal.ι_tensorHom_assoc]
       by_cases hi : i = 0
       · subst i
@@ -787,7 +785,8 @@ private lemma rightProjection_h : (rightProjection.f 0).hom h = unitPoint := by
       𝟙 (reconstruction.obj U) := by
     change reconstruction.map rightInjection ≫
       reconstruction.map (biprod.snd : coalgebraGraded ⟶ U) = _
-    rw [← Functor.map_comp, biprod.inr_snd, Functor.map_id]
+    rw [← Functor.map_comp, biprod.inr_snd]
+    exact reconstruction.map_id U
   have hi := congrArg (fun f : reconstruction.obj U ⟶ reconstruction.obj U => f.f 0) hc
   have hv := LinearMap.congr_fun (congrArg ModuleCat.Hom.hom hi) unitPoint
   change (rightProjection.f 0).hom
@@ -870,9 +869,8 @@ private lemma comul_g :
       (f ⊗ₘ f) ≫ ιTensorObj C C 0 0 0 rfl := by
     have h := ι_mapBifunctorMap coaug coaug (curriedTensor M)
       (ComplexShape.up ℤ) 0 0 0 rfl
-    change ιTensorObj (𝟙_ H) (𝟙_ H) 0 0 0 rfl ≫ tmap =
-      (f ⊗ₘ f) ≫ ιTensorObj C C 0 0 0 rfl at h
-    exact h
+    simpa only [curriedTensor_map_app, curriedTensor_obj_map,
+      ← MonoidalCategory.tensorHom_def_assoc] using h
   change dC.hom g = _
   calc
     dC.hom g = tmap.hom (dI.hom (inputUnitCoordinate.inv.hom 1)) := by
@@ -995,12 +993,11 @@ private lemma tau_zero_one : tau.v 0 1 rfl =
 
 private lemma tau_g : (tau.v 0 1 rfl).hom g = 0 := by
   rw [tau_zero_one]
-  change generatorLinear (unitCoordinate.hom.hom ((rightProjection.f 0).hom g)) = 0
-  have h0 : (unitCoordinate.hom.hom :
-      (reconstruction.obj U).X 0 →ₗ[ℚ] ℚ) 0 = 0 :=
-    unitCoordinate.hom.hom.map_zero
-  rw [rightProjection_g, h0]
-  exact generatorLinear.map_zero
+  let decode : (reconstruction.obj U).X 0 →ₗ[ℚ] ℚ := unitCoordinate.hom.hom
+  change generatorLinear (decode ((rightProjection.f 0).hom g)) = 0
+  have hd : decode ((rightProjection.f 0).hom g) = 0 :=
+    (congrArg decode rightProjection_g).trans decode.map_zero
+  exact (congrArg generatorLinear hd).trans generatorLinear.map_zero
 
 private lemma tau_h : (tau.v 0 1 rfl).hom h = t := by
   rw [tau_zero_one]
@@ -1061,38 +1058,36 @@ private lemma tensor_tau_zero_two :
   rfl
 
 private lemma convolution_h : ((conv tau tau).v 0 2 rfl).hom h = tSquared := by
+  let tensorThenMul : C.X 0 ⊗ C.X 0 ⟶ A.X 2 :=
+    (tau.v 0 1 rfl ⊗ₘ tau.v 0 1 rfl) ≫ mulMap 1 1 2 rfl
   have hs : ιTensorObj C C 0 0 0 rfl ≫ (HomComplex.Cochain.tensor tau tau).v 0 2 rfl ≫
       (MonObj.mul (X := A)).f 2 =
-        (tau.v 0 1 rfl ⊗ₘ tau.v 0 1 rfl) ≫ mulMap 1 1 2 rfl := by
+        tensorThenMul := by
+    dsimp only [tensorThenMul]
     rw [← Category.assoc, tensor_tau_zero_two, Category.assoc, reconstructed_mul_summand]
     rfl
-  calc
-    ((conv tau tau).v 0 2 rfl).hom h =
-        (ιTensorObj C C 0 0 0 rfl ≫ (HomComplex.Cochain.tensor tau tau).v 0 2 rfl ≫
-          (MonObj.mul (X := A)).f 2).hom (h ⊗ₜ[ℚ] h) := by
-      simp only [conv, HomComplex.Cochain.comp_zero_cochain_v,
-        HomComplex.Cochain.zero_cochain_comp_v, HomComplex.Cochain.ofHom_v]
-      change ((MonObj.mul (X := A)).f 2).hom
-        (((HomComplex.Cochain.tensor tau tau).v 0 2 rfl).hom
-          (((ComonObj.comul (X := C)).f 0).hom h)) = _
-      rw [comul_h]
-      rfl
-    _ = (mulMap 1 1 2 rfl).hom
-        ((tau.v 0 1 rfl ⊗ₘ tau.v 0 1 rfl).hom (h ⊗ₜ[ℚ] h)) := by
-      have hv := LinearMap.congr_fun (congrArg ModuleCat.Hom.hom hs) (h ⊗ₜ[ℚ] h)
-      change ((MonObj.mul (X := A)).f 2).hom
-        (((HomComplex.Cochain.tensor tau tau).v 0 2 rfl).hom
-          ((ιTensorObj C C 0 0 0 rfl).hom (h ⊗ₜ[ℚ] h))) =
-        (mulMap 1 1 2 rfl).hom
-          ((tau.v 0 1 rfl ⊗ₘ tau.v 0 1 rfl).hom (h ⊗ₜ[ℚ] h)) at hv
-      exact hv
-    _ = (mulMap 1 1 2 rfl).hom (t ⊗ₜ[ℚ] t) := by
-      change (mulMap 1 1 2 rfl).hom
-        (TensorProduct.map (tau.v 0 1 rfl).hom (tau.v 0 1 rfl).hom (h ⊗ₜ[ℚ] h)) = _
-      rw [TensorProduct.map_tmul, tau_h]
-    _ = tSquared := by
-      apply Subtype.ext
-      exact mulMap_tmul 1 1 2 rfl t t
+  have hconv : ((conv tau tau).v 0 2 rfl).hom h =
+      (ιTensorObj C C 0 0 0 rfl ≫ (HomComplex.Cochain.tensor tau tau).v 0 2 rfl ≫
+        (MonObj.mul (X := A)).f 2).hom (h ⊗ₜ[ℚ] h) := by
+    simp only [conv, HomComplex.Cochain.comp_zero_cochain_v,
+      HomComplex.Cochain.zero_cochain_comp_v, HomComplex.Cochain.ofHom_v]
+    change ((MonObj.mul (X := A)).f 2).hom
+      (((HomComplex.Cochain.tensor tau tau).v 0 2 rfl).hom
+        (((ComonObj.comul (X := C)).f 0).hom h)) = _
+    rw [comul_h]
+    rfl
+  have hv :
+      (ιTensorObj C C 0 0 0 rfl ≫ (HomComplex.Cochain.tensor tau tau).v 0 2 rfl ≫
+        (MonObj.mul (X := A)).f 2).hom (h ⊗ₜ[ℚ] h) =
+          tensorThenMul.hom (h ⊗ₜ[ℚ] h) :=
+    LinearMap.congr_fun (congrArg ModuleCat.Hom.hom hs) (h ⊗ₜ[ℚ] h)
+  have hvalue : tensorThenMul.hom (h ⊗ₜ[ℚ] h) = (tSquared : A.X 2) := by
+    change (mulMap 1 1 2 rfl).hom
+      (TensorProduct.map (tau.v 0 1 rfl).hom (tau.v 0 1 rfl).hom (h ⊗ₜ[ℚ] h)) = _
+    rw [TensorProduct.map_tmul, tau_h]
+    apply Subtype.ext
+    exact mulMap_tmul 1 1 2 rfl t t
+  exact hconv.trans (hv.trans hvalue)
 
 private lemma convolution_ne_zero : conv tau tau ≠ 0 := by
   intro hz
