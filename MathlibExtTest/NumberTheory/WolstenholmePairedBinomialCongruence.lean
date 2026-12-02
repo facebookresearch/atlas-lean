@@ -15,6 +15,15 @@ import Mathlib.Tactic.NormNum.Prime
 
 open MetaMathlibExt
 
+private lemma higherHarmonic_ten_values :
+    higherHarmonic 10 1 = 7381 / 2520 ∧ higherHarmonic 10 2 = 1968329 / 1270080 ∧
+      higherHarmonic 10 4 = 43635917056897 / 40327580160000 := by
+  refine ⟨?_, ?_, ?_⟩ <;>
+    rw [higherHarmonic_succ 9, higherHarmonic_succ 8, higherHarmonic_succ 7, higherHarmonic_succ 6,
+      higherHarmonic_succ 5, higherHarmonic_succ 4, higherHarmonic_succ 3, higherHarmonic_succ 2,
+      higherHarmonic_succ 1, higherHarmonic_succ 0, higherHarmonic_zero] <;>
+    decide +kernel
+
 private def pairedRemainder : ℚ :=
   let a : ℚ := ((-2 : ℤ) : ℚ) * (11 : ℕ)
   ((Ring.choose (-23 : ℤ) 10 : ℤ) : ℚ) * ((Ring.choose (-12 : ℤ) 10 : ℤ) : ℚ) -
@@ -32,14 +41,14 @@ private lemma pairedRemainder_value :
   change ((Int.negOnePow 10 • Ring.choose ((32 : ℕ) : ℤ) 10 : ℤ) : ℚ) *
     ((Int.negOnePow 10 • Ring.choose ((21 : ℕ) : ℤ) 10 : ℤ) : ℚ) - _ = _
   simp only [Ring.choose_natCast, Nat.choose_eq_descFactorial_div_factorial,
-    higherHarmonic.eq_1]
+    higherHarmonic_ten_values.2.1, higherHarmonic_ten_values.2.2]
   decide +kernel
 
 private lemma inverseRemainder_value :
     inverseRemainder = -(11 : ℚ) ^ 7 * 223251197407969 / 169335509091840000 := by
   unfold inverseRemainder
-  rw [Nat.choose_eq_descFactorial_div_factorial, higherHarmonic.eq_1 10 2,
-    higherHarmonic.eq_1 10 4]
+  rw [Nat.choose_eq_descFactorial_div_factorial, higherHarmonic_ten_values.2.1,
+    higherHarmonic_ten_values.2.2]
   decide +kernel
 
 -- At the least admissible prime, both errors are nonzero for α = -2.
@@ -63,7 +72,8 @@ private def harmonicRemainders : ℚ × ℚ × ℚ :=
 
 private lemma harmonicRemainders_value : harmonicRemainders =
     ((11 : ℚ) ^ 7 * 227 / 6300, (11 : ℚ) ^ 6 * 126593 / 317520, (11 : ℚ) ^ 5 * 2759 / 630) := by
-  simp only [harmonicRemainders, higherHarmonic.eq_1, Nat.choose_eq_descFactorial_div_factorial]
+  simp only [harmonicRemainders, higherHarmonic_ten_values.1, higherHarmonic_ten_values.2.1,
+    Nat.choose_eq_descFactorial_div_factorial]
   decide +kernel
 
 example : 7 ≤ padicValRat 11 harmonicRemainders.1 ∧
