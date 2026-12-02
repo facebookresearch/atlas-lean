@@ -1,4 +1,5 @@
 # Skyline plot estimates of population size
+- [Skygrid multilocus coalescent model](skygrid-multilocus-coalescent-model.md)
 
 ## The skyline estimator
 
