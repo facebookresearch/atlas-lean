@@ -20,8 +20,8 @@ public import CSLibExt.Bioinformatics.Assembly.SuperstringRepeats
   in these lists for `n < |g|` is a common superstring.
 * An overlapping repeat (`0` for `false`, `1` for `true`): the reads `101` and `010` of length `3`
   of the genome `1010101`, in which `10101`, of length `5 > 2 * 3 - 2`, occurs at the overlapping
-  locations `0` and `2`. Their shortest common superstring `1010` is strictly shorter than the
-  genome, as the theorem says. Deleting the `y` of the occurrence at `2` (`r = x y z` with
+  locations `0` and `2`. A shortest common superstring of them, `1010`, is strictly shorter than
+  the genome, as the theorem says. Deleting the `y` of the occurrence at `2` (`r = x y z` with
   `x = 10`, `y = 1`, `z = 01`) breaks the occurrence at `0`, and still leaves a common superstring.
 * The source's example (Section 7): the reads of length `3` of `AATTCCAGCTGATTCCAGT`, in which
   `TTCCAG` occurs at locations `2` and `12`. A shortest common superstring of them exists, and each

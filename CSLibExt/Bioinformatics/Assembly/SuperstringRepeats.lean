@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.Algorithms.Lean.StringMatching.Basic
 public import Mathlib.Data.Finset.Basic
+public import Mathlib.Data.List.PeriodicityLemma
 public import Mathlib.Data.Nat.Find
 
 /-!
@@ -41,9 +42,10 @@ occurs in a common superstring `g` at locations `i < j`, deleting the `y` of the
 leaves a shorter common superstring (for `ℓ = 0` every read is empty, and the empty string is a
 shorter common superstring). A read overlapping the deleted `y` lies within that occurrence of `r`,
 as the window of `r` of length `ℓ` at some offset `o`. The source then reads it off the occurrence
-at `i`, which the deletion leaves whole when the two occurrences do not overlap. In general `r` has
-period `d = j - i` when `d < |r|`, so the same window occurs in `r` at an offset `o' ≤ o` with
-`o' < d`, and the copy of it in the occurrence at `i` ends before the deleted `y`.
+at `i`, which the deletion leaves whole when the two occurrences do not overlap. In general the two
+occurrences give `r` the period `d = j - i` (`List.HasPeriod`), so the same window occurs in `r` at
+the offset `o % d < d` (`List.HasPeriod.getElem?_mod`), and the copy of it in the occurrence at `i`
+ends before the deleted `y`.
 
 ## References
 
@@ -113,20 +115,6 @@ private theorem getElem?_take_append_drop_of_le {g : List α} {a b p : ℕ} (ha 
   rw [List.getElem?_append_right (by rw [List.length_take_of_le ha]; omega),
     List.length_take_of_le ha, List.getElem?_drop]
 
-/- A string with period `d > 0` has each of its windows at an offset below `d` as well. -/
-private theorem exists_offset_lt {r : List α} {d : ℕ} (hd : 0 < d)
-    (hper : ∀ p, p + d < r.length → r[p + d]? = r[p]?) (o : ℕ) :
-    ∃ o' < d, o' ≤ o ∧ ∀ q, o + q < r.length → r[o + q]? = r[o' + q]? := by
-  induction o using Nat.strong_induction_on with
-  | _ o ih =>
-    by_cases ho : o < d
-    · exact ⟨o, ho, le_rfl, fun _ _ => rfl⟩
-    · obtain ⟨o', ho', hle, h⟩ := ih (o - d) (by omega)
-      refine ⟨o', ho', by omega, fun q hq => ?_⟩
-      rw [← h q (by omega), ← hper (o - d + q) (by omega)]
-      congr 1
-      omega
-
 /- Deleting the `y` of `r = x y z`, `|x| = |z| = ℓ - 1`, from the later of two occurrences of `r`
 in a common superstring of reads of length `ℓ ≥ 1` leaves a shorter common superstring. -/
 private theorem exists_shorter_of_lt {S : Finset (List α)} {ℓ : ℕ}
@@ -135,10 +123,9 @@ private theorem exists_shorter_of_lt {S : Finset (List α)} {ℓ : ℕ}
     (hj : MatchAt r g j) : ∃ g', IsCommonSuperstring S g' ∧ g'.length < g.length := by
   obtain ⟨hi₁, hi₂⟩ := getElem?_of_matchAt hi
   obtain ⟨hj₁, hj₂⟩ := getElem?_of_matchAt hj
-  -- `r` has period `j - i`.
-  have hper : ∀ p, p + (j - i) < r.length → r[p + (j - i)]? = r[p]? := by
-    intro p hp
-    rw [← hi₂ (p + (j - i)) hp, ← hj₂ p (by omega)]
+  -- The two occurrences give `r` the period `j - i`.
+  have hper : r.HasPeriod (j - i) := List.hasPeriod_iff_getElem?.mpr fun p hp => by
+    rw [← hj₂ p (by omega), ← hi₂ (p + (j - i)) (by omega)]
     congr 1
     omega
   -- Delete the positions from `j + ℓ - 1` to `j + |r| - ℓ`: the `y` of the occurrence at `j`.
@@ -160,12 +147,16 @@ private theorem exists_shorter_of_lt {S : Finset (List α)} {ℓ : ℕ}
     rw [getElem?_take_append_drop_of_le ha (by omega), ← hts m hm]
     congr 1
     omega
-  -- The read lies within the occurrence at `j`, as the window of `r` at offset `t - j`; the same
-  -- window occurs in `r` at an offset `o' < j - i`, which the occurrence at `i` keeps.
-  obtain ⟨o', ho', hle, ho⟩ := exists_offset_lt (by omega) hper (t - j)
-  refine ⟨i + o', by omega, fun m hm => ?_⟩
-  rw [getElem?_take_append_drop_of_lt ha (by omega), Nat.add_assoc, hi₂ (o' + m) (by omega),
-    ← ho m (by omega), ← hj₂ (t - j + m) (by omega), ← hts m hm]
+  -- The read lies within the occurrence at `j`, as the window of `r` at offset `t - j`. By the
+  -- period, it is also the window at offset `(t - j) % (j - i) < j - i`, which the occurrence at
+  -- `i` keeps.
+  have hlt := Nat.mod_lt (t - j) (show 0 < j - i by omega)
+  have hle := Nat.mod_le (t - j) (j - i)
+  refine ⟨i + (t - j) % (j - i), by omega, fun m hm => ?_⟩
+  rw [getElem?_take_append_drop_of_lt ha (by omega), Nat.add_assoc,
+    hi₂ ((t - j) % (j - i) + m) (by omega),
+    ← hper.getElem?_mod (j - i) ((t - j) % (j - i) + m) r (by omega), Nat.mod_add_mod,
+    hper.getElem?_mod (j - i) (t - j + m) r (by omega), ← hj₂ (t - j + m) (by omega), ← hts m hm]
   congr 1
   omega
 
