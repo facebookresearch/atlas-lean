@@ -80,10 +80,9 @@ private theorem range_shiftedPartial (k ℓ : ℕ) (f : MvPolynomial (Fin n) F) 
   · rintro ⟨a, l, ha, hl, rfl⟩
     exact ⟨(⟨a, ha⟩, ⟨l, hl⟩), congrArg _ (Multiset.coe_foldr _ _ _)⟩
 
-/-- **List presentation of shifted partials.** The same dimension is obtained by applying
-exactly `k` ordinary partial derivatives, with positions given by a list of variables (allowing
-repetition), then multiplying by a monic monomial of degree exactly `ℓ`. The order of the listed
-variables does not affect the polynomial because partial derivatives commute. -/
+-- List presentation of the same generators, used by the proofs and the tests: apply exactly `k`
+-- ordinary partial derivatives at the positions in a list of variables, then multiply by a
+-- monic monomial of degree exactly `ℓ`.
 theorem shiftedPartialsDim_eq_finrank_span_lists (k ℓ : ℕ) (f : MvPolynomial (Fin n) F) :
     shiftedPartialsDim k ℓ f = Module.finrank F (Submodule.span F
       {p | ∃ (a : Fin n →₀ ℕ) (l : List (Fin n)), a.degree = ℓ ∧ l.length = k ∧
