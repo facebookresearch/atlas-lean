@@ -32,7 +32,7 @@ at arbitrarily large orders without optimizing the block sizes.
 ## References
 
 * Andrzej Grzesik, Ping Hu, and Jan Volec, *Minimum number of edges that occur in odd
-  cycles*, J. Combin. Theory Ser. B 138 (2019), 65–103, Construction 2 and Figure 2.
+  cycles*, J. Combin. Theory Ser. B 137 (2019), 65–103, Construction 2 and Figure 2.
   https://doi.org/10.1016/j.jctb.2018.12.003
 * The preceding article attributes the four-block pattern to Zoltán Füredi and Zeinab
   Maleki, *A proof and a counterexample for a conjecture of Erdős concerning the minimum
@@ -228,10 +228,8 @@ theorem furediMalekiGraph_card_edgeFinset (t : ℕ) (keepAB : Bool) :
       (if keepAB then 60 else 48) * t ^ 2 + (9 * t).choose 2 := by
   have h := double_edge_count t keepAB
   have hc (n : ℕ) : 2 * n.choose 2 = n * (n - 1) := by
-    have he := ((⊤ : SimpleGraph (Fin n)).sum_degrees_eq_twice_card_edges).symm
-    rw [card_edgeFinset_top_eq_card_choose_two] at he
-    change 2 * _ = ∑ v : Fin n, (completeGraph (Fin n)).degree v at he
-    simpa [complete_graph_degree, nsmul_eq_mul] using he
+    simpa only [Nat.factorial_two, Nat.descFactorial_succ n 1, Nat.descFactorial_one,
+      Nat.mul_comm (n - 1) n] using (Nat.descFactorial_eq_factorial_mul_choose n 2).symm
   rw [← hc] at h
   omega
 
