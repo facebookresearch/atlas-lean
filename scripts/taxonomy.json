@@ -3381,7 +3381,6 @@
   "CSLibExt/Crypto/Framework/StatisticalIndistinguishability": {"to": "ComputerScience/cryptography/security-games", "title": "Computational indistinguishability of ensembles"},
   "CSLibExt/Crypto/Framework/TwoStageAdvantage": {"to": "ComputerScience/cryptography/security-games", "title": "Computational indistinguishability of ensembles"},
   "CSLibExt/Crypto/Framework/RandomOracle": {"to": "ComputerScience/cryptography/security-games", "title": "The random-oracle model"},
-  "CSLibExt/Crypto/Framework/RealSampleEntropy": {"to": "TheoryOfComputation/pseudorandomness-and-one-way-functions", "title": "Real sample entropy"},
   "CSLibExt/Crypto/Hash/Birthday": {"to": "ComputerScience/cryptography/hash-functions", "title": "Birthday bound"},
   "CSLibExt/Crypto/Hash/BoundedUniversalHashing": {"to": "ComputerScience/cryptography/hash-functions", "title": "Hash functions"},
   "CSLibExt/Crypto/Hash/BruteForceCollision": {"to": "ComputerScience/cryptography/hash-functions", "title": "Generic Attacks on Hash Functions"},
