@@ -1014,7 +1014,7 @@ private lemma homThree_d_residue (i : Fin 2) :
   rw [homThree_d_coordinate]
   simp only [ModuleCat.hom_zsmul, LinearMap.smul_apply, Pi.smul_apply, smul_eq_mul,
     Int.cast_mul]
-  norm_num
+  rw [show ((3 : ℤ) : ZMod 3) = 0 from by decide, zero_mul]
 
 private lemma homThree_d_class : HomThree.d (-1) 0 ≫ homThreeClass = 0 := by
   have hc : HomThree.d (-1) 0 ≫ homThreeCycleLift = HomThree.toCycles (-1) 0 := by
@@ -1084,7 +1084,7 @@ private lemma firstBoundaryThree_d :
     (HomThree.d (-1) 0).hom firstBoundaryThree = (3 : ℤ) • firstCochainThree := by
   apply homThreeDegreeZero_ext
   simp only [homThree_d_coordinate, homThreePreviousOne, homThreePreviousZero,
-    map_zsmul, AddEquiv.apply_symm_apply,
+    _root_.id, map_zsmul, AddEquiv.apply_symm_apply,
     firstBoundaryThreeFamily, firstCochainThreeFamily, dite_eq_left,
     dite_eq_right (by decide : (0 : ℤ) ≠ 1), Category.comp_id, add_zero, Pi.smul_apply]
 
@@ -1092,7 +1092,7 @@ private lemma secondBoundaryThree_d :
     (HomThree.d (-1) 0).hom secondBoundaryThree = (3 : ℤ) • secondCochainThree := by
   apply homThreeDegreeZero_ext
   simp only [homThree_d_coordinate, homThreePreviousOne, homThreePreviousZero,
-    map_zsmul, AddEquiv.apply_symm_apply,
+    _root_.id, map_zsmul, AddEquiv.apply_symm_apply,
     secondBoundaryThreeFamily, secondCochainThreeFamily, dite_eq_left,
     dite_eq_right (by decide : (1 : ℤ) ≠ 0), Limits.comp_zero, zero_add, Pi.smul_apply]
 
@@ -1621,7 +1621,7 @@ private lemma secondInjectionThree_first : secondInjectionThree ≫ firstCoordin
     Pi.zero_apply]
   norm_num
   change (0 : ℤ) = (0 : Fin 1 → ℤ) i
-  exact (Pi.zero_apply i).symm
+  rfl
 
 private lemma secondInjectionThree_cycle : secondInjectionThree ≫ PThree.d 0 (-1) = 0 := by
   rw [pThree_d_zero_neg_one]
