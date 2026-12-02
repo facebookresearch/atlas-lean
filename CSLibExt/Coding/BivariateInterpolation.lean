@@ -200,8 +200,6 @@ theorem exists_bivariate_interpolant (F : Type*) [Field F] (n : ℕ)
   exact ⟨Q, hQ0, hQdeg,
     fun i => (hasRootMult_one_iff F Q (α i) (y i)).mp (hQvan i)⟩
 
-/-- The ceiling square root used for the interpolation degree bound. Its one-step unfolding
-retains the `Nat.sqrt` expression used by existing proofs. -/
 def ceilSqrt (x : ℕ) : ℕ := delta% MathlibExt.Data.Nat.ceilSqrt x
 
 /-- Interpolant with `D` the source ceiling choice `⌈√(2 * (k - 1) * n)⌉`,

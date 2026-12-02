@@ -140,8 +140,18 @@ private theorem readZero_onto : Function.Surjective readZero := by
   obtain ⟨f, rfl⟩ := AdjoinRoot.mk_surjective y
   exact ⟨AdjoinRoot.mk _ f, readZero_mk f⟩
 
-private noncomputable def readPair : Plain →+* (Fin 2 → Slot) :=
-  RingHom.pi ![readZero, readOne]
+private noncomputable def readAt (q : Fin 2) : Plain →+* Slot :=
+  readZero.comp (θ (generator ^ (-(q.val : ℤ)))).toRingHom
+
+private theorem readAt_zero : readAt 0 = readZero :=
+  RingHom.ext fun x => by simp [readAt]
+
+private theorem readAt_one : readAt 1 = readOne := by
+  change readZero.comp (θ (generator ^ (-(1 : ℤ)))).toRingHom = readOne
+  rw [zpow_neg_one]
+  rfl
+
+private noncomputable def readPair : Plain →+* (Fin 2 → Slot) := RingHom.pi readAt
 
 -- The two translated readouts are onto together: the separator has coordinates (0,1).
 private theorem readPair_onto : Function.Surjective readPair := by
@@ -150,36 +160,55 @@ private theorem readPair_onto : Function.Surjective readPair := by
   obtain ⟨b, hb⟩ := (readZero_onto.comp (θ generator⁻¹).surjective) (w 1)
   change readOne b = w 1 at hb
   refine ⟨(1 - separator) * a + separator * b, funext fun q => ?_⟩
+  change readAt q ((1 - separator) * a + separator * b) = w q
   fin_cases q
-  · change readZero _ = _
-    simp [separator_values.1, ha]
-  · change readOne _ = _
-    simp [separator_values.2, hb]
+  · simp [readAt_zero, separator_values.1, ha]
+  · simp [readAt_one, separator_values.2, hb]
 
 private theorem quotient_card (f : K[X]) (hf : f ≠ 0) :
     Nat.card (AdjoinRoot f) = 19 ^ f.natDegree :=
   (Nat.card_congr (AdjoinRoot.powerBasisAux hf).equivFun.toEquiv).trans
     (by rw [Nat.card_fun, Nat.card_zmod, Nat.card_fin])
 
-private noncomputable def columns : Plain ≃+* (Unit → Fin 2 → Slot) := by
+private theorem readPair_injective : Function.Injective readPair := by
   have hφ : cyclotomic 5 K ≠ 0 := cyclotomic_ne_zero _ _
   have : Finite Plain := Finite.of_injective _ (AdjoinRoot.powerBasisAux hφ).equivFun.injective
-  refine (RingEquiv.ofBijective readPair ((Nat.bijective_iff_surjective_and_card _).mpr
-    ⟨readPair_onto, ?_⟩)).trans (RingEquiv.piUnique (fun _ : Unit => Fin 2 → Slot)).symm
+  apply ((Nat.bijective_iff_surjective_and_card readPair).mpr ⟨readPair_onto, ?_⟩).injective
   have hf : factor ≠ 0 := fun hz => by simpa [hz] using factor_degree
   rw [quotient_card _ hφ, natDegree_cyclotomic, Nat.card_fun, quotient_card _ hf,
     factor_degree, Nat.card_fin]
   decide +kernel
 
+-- The separator belongs to the first kernel and its complement to the second.
+private theorem kernels_coprime : IsCoprime (RingHom.ker (readAt 0)) (RingHom.ker (readAt 1)) := by
+  rw [readAt_zero, readAt_one]
+  exact Ideal.isCoprime_iff_exists.mpr ⟨separator, separator_values.1, 1 - separator,
+    RingHom.mem_ker.mpr (by simp [separator_values.2]), add_sub_cancel _ _⟩
+
 -- Actual compatible coordinates for m = 5, p = 19, r = 1 and generator 2:
 -- the second slot is read at X³ because 2⁻¹ = 3 modulo 5.
-private noncomputable def badCoordinates : HypercubeCoordinates (E := Slot) θ generator Unit 2 where
-  slots := columns
-  read_slot x _ q := by
-    fin_cases q
-    · simp
-    · change readZero (θ generator⁻¹ x) = readZero (θ (generator ^ (-(1 : ℤ))) x)
-      rw [zpow_neg_one]
+private noncomputable def badCoordinates : HypercubeCoordinates (E := Slot) θ generator Unit 2 := by
+  apply hypercubeCoordinatesOfCRT θ generator 2 (fun _ : Unit => readZero) (fun _ => readZero_onto)
+  · apply le_antisymm _ bot_le
+    intro x hx
+    change x = 0
+    apply readPair_injective
+    rw [map_zero]
+    exact funext fun q => RingHom.mem_ker.mp ((Submodule.mem_iInf _).mp hx ((), q))
+  · rintro ⟨⟨⟩, q⟩ ⟨⟨⟩, s⟩ h
+    change IsCoprime (RingHom.ker (readAt q)) (RingHom.ker (readAt s))
+    fin_cases q <;> fin_cases s
+    · exact (h rfl).elim
+    · exact kernels_coprime
+    · exact kernels_coprime.symm
+    · exact (h rfl).elim
+
+example : badCoordinates.slots separator () 0 = 0 ∧ badCoordinates.slots separator () 1 = 1 := by
+  have slot (q : Fin 2) : badCoordinates.slots separator () q = readAt q separator := by
+    unfold badCoordinates
+    apply hypercubeCoordinatesOfCRT_slots_apply
+  rw [slot, slot, readAt_zero, readAt_one]
+  exact separator_values
 
 example : ¬ ∃ t, hypercubeRotation badCoordinates.slots = θ t := by
   have : Nontrivial Slot := AdjoinRoot.nontrivial _ (ne_of_gt (natDegree_pos_iff_degree_pos.mp
