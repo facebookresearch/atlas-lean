@@ -225,23 +225,8 @@ private theorem equiv_zero_iff_sorted_pattern (p : Fin 5 → ℕ) :
   constructor
   · intro h
     rintro ⟨u, hu, hv⟩
-    let σ := Tuple.sortDesc p
-    let r := afterMask (p ∘ σ) u
     have hr := (sorted_move_iff_mask (Tuple.antitone_sortDesc p)).mpr ⟨u, hu, rfl⟩
-    let q := r ∘ σ.symm
-    obtain ⟨hb, hlo, hhi⟩ := mem_princessRoses_moves_iff.mp hr.1
-    have hm : q ∈ (princessRoses p).moves p := by
-      refine mem_princessRoses_moves_iff.mpr ⟨fun i => ?_, ?_⟩
-      · have hbi := hb (σ.symm i)
-        change r (σ.symm i) ≤ p (σ (σ.symm i)) ∧
-          p (σ (σ.symm i)) ≤ r (σ.symm i) + 1 at hbi
-        simpa only [q, Function.comp_apply, Equiv.apply_symm_apply] using hbi
-      · dsimp only [q, Function.comp_apply]
-        rw [Equiv.sum_comp σ.symm r, ← Equiv.sum_comp σ p]
-        exact ⟨hlo, hhi⟩
-    have hsort : q ∘ σ = r := by ext i; simp [q, σ]
-    have hsortq : q ∘ Tuple.sortDesc q = r :=
-      (Tuple.unique_antitone (Tuple.antitone_sortDesc q) (hsort.symm ▸ hr.2)).trans hsort
+    obtain ⟨q, hm, hsortq⟩ := exists_princessRoses_move_of_sorted_option hr.2 hr.1
     exact h q hm ((equiv_zero_iff_sorted_pattern q).mpr (hsortq.symm ▸ hv))
   · intro h q hq heq
     obtain ⟨hb, hlo, hhi⟩ := mem_princessRoses_moves_iff.mp hq
