@@ -30,10 +30,10 @@ Source: T. F. Bloom, Erdős Problems, Problem #314, https://www.erdosproblems.co
 (LEAN)); P. Erdős and R. L. Graham, Old and new problems and results in combinatorial number theory
 (1980), p. 41. UnsolvedMath record UM-30006822 (`EP-314`), dataset ulamai/UnsolvedMath v1.8.0.
 
-"How small" is open-ended; the liminf question is stated. As `ε(n) ≥ 0`, `liminf n² ε(n) = 0` is
-stated as: for every `δ > 0`, `n² ε(n) < δ` for infinitely many `n` (this avoids `liminf` junk
-values). Compared with the formal-conjectures statement `ErdosProblems/314.lean` (equivalent; no
-code imported).
+"How small" is open-ended; the liminf question is stated. As `ε(n) ≥ 0` (not proved here),
+`liminf n² ε(n) = 0` is stated as: for every `δ > 0`, `n² ε(n) < δ` for infinitely many `n` (this
+avoids `liminf` junk values). Compared with the formal-conjectures statement
+`ErdosProblems/314.lean` (equivalent; no code imported).
 -/
 
 open Filter
@@ -42,11 +42,14 @@ open Filter
 def harmonicBlock (n m : ℕ) : ℚ :=
   ∑ k ∈ Finset.Icc n m, (1 : ℚ) / k
 
-/-- The least `m` with `∑_{n ≤ k ≤ m} 1/k ≥ 1` (it exists for `n ≥ 1`). -/
+/-- The least `m` with `∑_{n ≤ k ≤ m} 1/k ≥ 1` (`0` if there is none; that one exists for every
+`n ≥ 1` is not proved here). The sum is in `ℚ`, where `1/0 = 0`, so the least end for `n = 0` is
+`1`. -/
 noncomputable def leastBlockEnd (n : ℕ) : ℕ :=
   sInf {m | 1 ≤ harmonicBlock n m}
 
-/-- `ε(n) = ∑_{n ≤ k ≤ m} 1/k - 1` for that least `m` (so `ε(n) ≥ 0` for `n ≥ 1`). -/
+/-- `ε(n) = ∑_{n ≤ k ≤ m} 1/k - 1` for that least `m` (that `ε(n) ≥ 0` for `n ≥ 1` is not proved
+here); with `1/0 = 0` in `ℚ` the least end for `n = 0` is `1`, so `ε(0) = 0`. -/
 noncomputable def blockOvershoot (n : ℕ) : ℚ :=
   harmonicBlock n (leastBlockEnd n) - 1
 

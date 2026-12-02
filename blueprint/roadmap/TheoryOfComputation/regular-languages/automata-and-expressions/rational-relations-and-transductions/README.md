@@ -25,6 +25,8 @@ step are in [sequential transducers, Mealy and Moore machines](../sequential-tra
 - [Antimorphic permutations and input-preserving transducers](theta-input-preserving-transducers/README.md)
 - [Uniformization of relations](uniformization-of-relations/README.md)
 - [Whether a finite-valued transducer has an equivalent deterministic two-tape automaton is undecidable](whether-a-finite-valued-transducer-has-an-equiva.md)
+- [Lipschitz robustness of deterministic transducers is undecidable](lipschitz-robustness-of-transducers.md)
+- [Membership in the composition closure of synchronous subsequential relations is undecidable](membership-in-the-composition-closure-of-synchro.md)
 - [Origin transducers and resynchronizers](origin-transducers-and-resynchronizers/README.md)
 - [Infinitary rational relations](infinitary-rational-relations/README.md)
 - [Regular and automatic relations](regular-and-automatic-relations/README.md)
