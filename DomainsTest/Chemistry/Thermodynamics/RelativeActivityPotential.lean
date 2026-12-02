@@ -7,7 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.Biophysics.MembraneCable
 import Domains.Chemistry.Thermodynamics.RelativeActivityPotential
 
 /-!
@@ -59,19 +58,46 @@ private theorem shifted_standard_ratio :
   rw [relativeActivity_ratio_changeStandard _ _ 7 13, relativeActivity_standard, div_one]
   symm
   apply (electrochemicalPotential_eq_iff (by norm_num) (by norm_num) (by norm_num)).1
-  norm_num [electrochemicalPotential]
+  norm_num [electrochemicalPotential,
+    MathlibExt.Biology.Biophysics.MembraneCable.electrochemicalPotential]
   ring
 
 private theorem molality_coefficient : molalityActivityCoefficient (3 / 2) 2 1 = 3 / 4 := by
   norm_num [molalityActivityCoefficient]
 
--- Ideal activities for two solutes give coefficient one at every positive composition,
--- not at the origin, where the total real expression divides by zero.
+-- With ideal activities, the coefficient is one wherever the measured solute is present,
+-- including compositions where the second solute has zero molality.
 private theorem ideal_molality : IsIdealDilute (0 : Fin 2) (fun m ↦ m 0 / 2) 2 := by
   unfold IsIdealDilute
   apply Filter.Tendsto.congr' _ tendsto_const_nhds
   filter_upwards [self_mem_nhdsWithin] with m hm
-  simp [molalityActivityCoefficient, (hm 0).ne']
+  simp [molalityActivityCoefficient, hm.1.ne']
+
+open Filter Topology
+
+-- This activity gives coefficient one when both solutes are present. On the face `(x, 0)`
+-- it gives coefficient two for every `x > 0`, so it does not have the ideal-dilute limit.
+private theorem absent_cosolute_detected :
+    ¬ IsIdealDilute (0 : Fin 2) (fun m ↦ if m 1 = 0 then 2 * m 0 else m 0) 1 := by
+  intro h
+  let face (x : ℝ) (j : Fin 2) : ℝ := if j = 0 then x else 0
+  have path : Tendsto face (𝓝[>] (0 : ℝ))
+      (𝓝[{m | 0 < m 0 ∧ ∀ j, 0 ≤ m j}] (0 : Fin 2 → ℝ)) := by
+    apply tendsto_nhdsWithin_iff.mpr
+    constructor
+    · apply tendsto_pi_nhds.mpr
+      intro j
+      by_cases hj : j = 0
+      · simp only [face, hj, ite_true, Pi.zero_apply]
+        exact nhdsWithin_le_nhds
+      · simp [face, hj]
+    · filter_upwards [self_mem_nhdsWithin] with x (hx : 0 < x)
+      exact ⟨by simpa [face] using hx, fun j ↦ by by_cases hj : j = 0 <;> simp [face, hj, hx.le]⟩
+  have limits := tendsto_nhds_unique_of_eventuallyEq (h.comp path)
+    (tendsto_const_nhds (x := (2 : ℝ))) (by
+      filter_upwards [self_mem_nhdsWithin] with x (hx : 0 < x)
+      simp [face, molalityActivityCoefficient, hx.ne'])
+  norm_num at limits
 
 -- At positive concentration and reference concentration, the membrane convention uses
 -- the shifted standard potential; the reference concentration need not be numerically one.
