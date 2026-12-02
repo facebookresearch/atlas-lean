@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Enumerative.IdentityProductNecklacePiCyclic
+import Mathlib.Algebra.BigOperators.Group.List.Basic
 import Mathlib.Data.List.OfFn
 import Mathlib.GroupTheory.OrderOfElement
 import MathlibExt.Combinatorics.Enumerative.IdentityProductNecklace
@@ -31,43 +32,32 @@ namespace MetaMathlibExt
 
 variable {G : Type*} [Group G]
 
-private theorem prod_adjacent_ratios {n : ℕ} (f : Fin (n + 1) → G) :
-    (List.ofFn fun i : Fin n => (f i.castSucc)⁻¹ * f i.succ).prod =
-      (f 0)⁻¹ * f (Fin.last n) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [List.ofFn_succ', List.prod_concat]
-    rw [show (fun i : Fin n => (f i.castSucc.castSucc)⁻¹ * f i.castSucc.succ) =
-        (fun i : Fin n => (f i.castSucc.castSucc)⁻¹ * f i.succ.castSucc) from rfl,
-      ih (fun i => f i.castSucc)]
-    simp [mul_assoc]
-
-private theorem finRotate_castSucc {n : ℕ} (i : Fin n) :
-    finRotate (n + 1) i.castSucc = i.succ :=
-  Fin.ext (coe_finRotate_of_ne_last (Fin.castSucc_ne_last i))
-
 omit [Group G] in
 private theorem snoc_succ_eq_rotate {n : ℕ} (x : Fin (n + 1) → G) (i : Fin (n + 1)) :
     Fin.snoc (α := fun _ => G) x (x 0) i.succ = x (finRotate (n + 1) i) := by
   refine Fin.lastCases ?_ (fun j => ?_) i
   · rw [Fin.succ_last, Fin.snoc_last, finRotate_last]
   · rw [show j.castSucc.succ = j.succ.castSucc from rfl, Fin.snoc_castSucc]
-    exact congrArg x (finRotate_castSucc j).symm
+    exact congrArg x (finRotate_of_lt j.isLt).symm
 
+open Fin.NatCast in
 /-- **Cyclic adjacent differences.** For a tuple of positive length in a group, the entry at
 `i` is the inverse of the old entry at `i` times the next old entry, with cyclic indexing.
 Their ordered product is one, with no commutativity assumption on the group. -/
 public def cyclicTupleDifference {n : ℕ} (x : Fin (n + 1) → G) :
     {a : Fin (n + 1) → G // (List.ofFn a).prod = 1} :=
   ⟨fun i => (x i)⁻¹ * x (finRotate (n + 1) i), by
-    have h : (fun i => (x i)⁻¹ * x (finRotate (n + 1) i)) =
-        fun i => ((Fin.snoc (α := fun _ => G) x (x 0)) i.castSucc)⁻¹ *
-          (Fin.snoc (α := fun _ => G) x (x 0)) i.succ := by
-      funext i
-      rw [Fin.snoc_castSucc, snoc_succ_eq_rotate]
-    rw [h, prod_adjacent_ratios]
-    simp⟩
+    let f (j : ℕ) := (x (j : Fin (n + 1)))⁻¹
+    have h : (List.ofFn fun i => (x i)⁻¹ * x (finRotate (n + 1) i)) =
+        (List.range (n + 1)).map (fun j => f j / f (j + 1)) := by
+      apply List.ext_getElem (by simp)
+      intro j hj _
+      have hlt : j < n + 1 := by simpa using hj
+      have hcast : (j : Fin (n + 1)) = ⟨j, hlt⟩ := Fin.ext (Fin.val_cast_of_lt hlt)
+      simp only [List.getElem_ofFn, List.getElem_map, List.getElem_range, f, div_eq_mul_inv,
+        inv_inv, Nat.cast_add, Nat.cast_one, finRotate_apply, hcast]
+    rw [h, List.prod_range_div']
+    simp [f]⟩
 
 /- The coordinate formula for the cyclic adjacent difference. -/
 public theorem cyclicTupleDifference_apply {n : ℕ} (x : Fin (n + 1) → G) (i : Fin (n + 1)) :
@@ -95,7 +85,8 @@ private def cyclicTupleDifferenceEquiv (n : ℕ) :
     | succ i ih =>
       rw [show i.succ.castSucc = i.castSucc.succ from rfl, integrate_step, ih,
         cyclicTupleDifference_apply]
-      rw [mul_inv_cancel_left, finRotate_castSucc]
+      rw [mul_inv_cancel_left]
+      exact congrArg x (finRotate_of_lt i.isLt)
   right_inv := by
     rintro ⟨g, a⟩
     let f (i : Fin (n + 2)) := integrate g a.val i
