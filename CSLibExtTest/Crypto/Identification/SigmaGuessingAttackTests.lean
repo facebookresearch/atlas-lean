@@ -208,11 +208,11 @@ admissible families that contains the guessing impersonators against the repetit
 example (G : ℕ → PMF ({y : G5 // y ^ 5 = 1} × ZMod 5))
     (Adm : ((n : ℕ) → {y : G5 // y ^ 5 = 1} →
       PMF ((Fin 2 → G5) × ((Fin 2 → ZMod 5) → Fin 2 → ZMod 5))) → Prop)
-    (hA : Adm fun _ => guessingImpersonator (parallelSim sim5 2)) :
+    (hA : Adm fun _ => guessingImpersonator (parallelRepetitionSim sim5 2)) :
     ¬ AsymptoticallySecure
       (fun n (A : {y : G5 // y ^ 5 = 1} →
           PMF ((Fin 2 → G5) × ((Fin 2 → ZMod 5) → Fin 2 → ZMod 5))) =>
-        winProb ((P5.parallel 2).directAttackGame (G n) A)) Adm := by
+        winProb ((P5.parallelRepetition 2).directAttackGame (G n) A)) Adm := by
   intro hsec
   have h := ((guessing_impersonator_succeeds (fun _ => P5) (fun _ => sim5) G
     fun _ => schnorr_hsim g_pow).2.2.2 fun _ => 2).2 Adm hA hsec

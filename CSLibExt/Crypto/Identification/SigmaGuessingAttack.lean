@@ -37,12 +37,12 @@ simulator; `SigmaProtocol.SpecialHVZK` (Damgård's definition) does not.
   outputs of `sim` are accepting, the guessing impersonator succeeds with probability at least
   `1 / |Ch|` against every statement, with a witness or not, and so in the direct-attack game for
   every key generator: on its guess, the conversation is an output of the simulator.
-* `parallel P k` and `parallelSim sim k` (Boneh and Shoup, Exercise 19.6): the `k`-fold parallel
-  repetition, with coins in `Fin k → K` and challenges in `Fin k → Ch`, which accepts when every
-  coordinate is accepted, and the simulator that runs `sim` on each coordinate independently
-  (`Cslib.Crypto.PublicKey.Bitwise.piPMF`). Its outputs are accepting when those of `sim` are
-  (`parallel_verify_of_mem_support_parallelSim`), so the guessing impersonator built from it
-  succeeds against the repetition with probability at least `1 / |Ch| ^ k`.
+* `parallelRepetition P k` and `parallelRepetitionSim sim k` (Boneh and Shoup, Exercise 19.6):
+  the `k`-fold parallel repetition, with coins in `Fin k → K` and challenges in `Fin k → Ch`, which
+  accepts when every coordinate is accepted, and the simulator that runs `sim` on each coordinate
+  independently (`Cslib.Crypto.PublicKey.Bitwise.piPMF`). Its outputs are accepting when those of
+  `sim` are (`verify_of_mem_support_parallelRepetitionSim`), so the guessing impersonator built
+  from it succeeds against the repetition with probability at least `1 / |Ch| ^ k`.
 * `negligibleAdv_inv_card_of_asymptoticallySecure`: for families indexed by `n` of Sigma protocols
   `P n`, simulators `sim n` whose outputs are accepting and key generators `G n`, if a class of
   admissible families of impersonators contains the family of guessing impersonators and every
@@ -66,8 +66,8 @@ simulator; `SigmaProtocol.SpecialHVZK` (Damgård's definition) does not.
   succeeds with probability `2 ^ (-t)`).
 * T. Attema, R. Cramer and L. Kohl, *A Compressed Σ-Protocol Theory for Lattices*, CRYPTO 2021,
   Section 3.3 (a dishonest prover of a `k`-special-sound protocol that guesses `k - 1` challenges
-  succeeds with probability `(k - 1) / N`; Sigma protocols are `2`-special sound) and Section 4
-  (repeating a protocol to decrease its knowledge error).
+  succeeds with probability `(k - 1) / N`; special soundness in the usual sense is the case
+  `k = 2`) and Section 4 (repeating a protocol to decrease its knowledge error).
 * D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6, 2023:
   Attack Game 18.1 (direct attacks), Definition 19.5 (special HVZK, with a simulator whose outputs
   are always accepting), Section 19.6 (identification schemes from Sigma protocols), Exercise 19.6
@@ -169,7 +169,7 @@ end Games
 -- copies of `P` with coins `κ i`, the challenge is a tuple `e` of `k` challenges, the answer to it
 -- is the tuple of the copies' answers to the `e i`, and the verifier accepts when it accepts every
 -- coordinate.
-def parallel (P : SigmaProtocol X W K Cm Ch Z) (k : ℕ) :
+def parallelRepetition (P : SigmaProtocol X W K Cm Ch Z) (k : ℕ) :
     SigmaProtocol X W (Fin k → K) (Fin k → Cm) (Fin k → Ch) (Fin k → Z) where
   Rel := P.Rel
   commit x w κ i := P.commit x w (κ i)
@@ -178,34 +178,35 @@ def parallel (P : SigmaProtocol X W K Cm Ch Z) (k : ℕ) :
 
 -- The simulator of the `k`-fold parallel repetition: on the challenges `e`, it runs `sim` on each
 -- `e i` independently and outputs the tuples of the commitments and of the answers.
-noncomputable def parallelSim (sim : X → Ch → PMF (Cm × Z)) (k : ℕ) (x : X) (e : Fin k → Ch) :
-    PMF ((Fin k → Cm) × (Fin k → Z)) :=
+noncomputable def parallelRepetitionSim (sim : X → Ch → PMF (Cm × Z)) (k : ℕ) (x : X)
+    (e : Fin k → Ch) : PMF ((Fin k → Cm) × (Fin k → Z)) :=
   (Cslib.Crypto.PublicKey.Bitwise.piPMF fun i => sim x (e i)).map fun tz =>
     (fun i => (tz i).1, fun i => (tz i).2)
 
 -- The outputs of the repetition's simulator are accepting when those of `sim` are.
-theorem parallel_verify_of_mem_support_parallelSim (P : SigmaProtocol X W K Cm Ch Z)
+theorem verify_of_mem_support_parallelRepetitionSim (P : SigmaProtocol X W K Cm Ch Z)
     {sim : X → Ch → PMF (Cm × Z)}
     (hacc : ∀ x e, ∀ tz ∈ (sim x e).support, P.verify x tz.1 e tz.2 = true) (k : ℕ) :
-    ∀ x e, ∀ tz ∈ (parallelSim sim k x e).support,
-      (P.parallel k).verify x tz.1 e tz.2 = true := by
+    ∀ x e, ∀ tz ∈ (parallelRepetitionSim sim k x e).support,
+      (P.parallelRepetition k).verify x tz.1 e tz.2 = true := by
   intro x e tz htz
-  rw [parallelSim, PMF.mem_support_map_iff] at htz
+  rw [parallelRepetitionSim, PMF.mem_support_map_iff] at htz
   obtain ⟨f, hf, rfl⟩ := htz
   rw [Cslib.Crypto.PublicKey.Bitwise.mem_support_piPMF] at hf
-  simp only [parallel, decide_eq_true_eq]
+  simp only [parallelRepetition, decide_eq_true_eq]
   exact fun i => hacc x (e i) (f i) (hf i)
 
 -- Against the `k`-fold parallel repetition, the guessing impersonator built from the repetition's
 -- simulator succeeds in the direct-attack game with probability at least `1 / |Ch| ^ k`.
-theorem inv_card_pow_le_winProb_directAttackGame_parallel [Fintype Ch] [Nonempty Ch]
+theorem inv_card_pow_le_winProb_directAttackGame_parallelRepetition [Fintype Ch] [Nonempty Ch]
     (P : SigmaProtocol X W K Cm Ch Z) {sim : X → Ch → PMF (Cm × Z)}
     (hacc : ∀ x e, ∀ tz ∈ (sim x e).support, P.verify x tz.1 e tz.2 = true) (k : ℕ)
     (G : PMF (X × W)) :
     1 / (Fintype.card Ch : ℝ) ^ k ≤
-      winProb ((P.parallel k).directAttackGame G (guessingImpersonator (parallelSim sim k))) := by
-  have h := (P.parallel k).inv_card_le_winProb_directAttackGame
-    (P.parallel_verify_of_mem_support_parallelSim hacc k) G
+      winProb ((P.parallelRepetition k).directAttackGame G
+        (guessingImpersonator (parallelRepetitionSim sim k))) := by
+  have h := (P.parallelRepetition k).inv_card_le_winProb_directAttackGame
+    (P.verify_of_mem_support_parallelRepetitionSim hacc k) G
   rwa [Fintype.card_fun, Fintype.card_fin, Nat.cast_pow] at h
 
 /-! ### Security requires many challenges -/
@@ -298,24 +299,24 @@ theorem guessing_impersonator_succeeds [∀ n, Fintype (K n)] [∀ n, Nonempty (
       NegligibleAdv fun n => 1 / (Fintype.card (Ch n) : ℝ)) ∧
     ∀ k : ℕ → ℕ,
       (∀ n, 1 / (Fintype.card (Ch n) : ℝ) ^ k n ≤
-        winProb (((P n).parallel (k n)).directAttackGame (G n)
-          (guessingImpersonator (parallelSim (sim n) (k n))))) ∧
+        winProb (((P n).parallelRepetition (k n)).directAttackGame (G n)
+          (guessingImpersonator (parallelRepetitionSim (sim n) (k n))))) ∧
       ∀ Adm : ((n : ℕ) → X n →
           PMF ((Fin (k n) → Cm n) × ((Fin (k n) → Ch n) → Fin (k n) → Z n))) → Prop,
-        Adm (fun n => guessingImpersonator (parallelSim (sim n) (k n))) →
+        Adm (fun n => guessingImpersonator (parallelRepetitionSim (sim n) (k n))) →
         AsymptoticallySecure
           (fun n (A : X n → PMF ((Fin (k n) → Cm n) × ((Fin (k n) → Ch n) → Fin (k n) → Z n))) =>
-            winProb (((P n).parallel (k n)).directAttackGame (G n) A)) Adm →
+            winProb (((P n).parallelRepetition (k n)).directAttackGame (G n) A)) Adm →
         NegligibleAdv fun n => 1 / (Fintype.card (Ch n) : ℝ) ^ k n := by
   refine ⟨fun n x => (P n).inv_card_le_winProb_impersonationAttempt fun e => (hsim n).2 x e,
     fun n => (P n).inv_card_le_winProb_directAttackGame (hsim n).2 (G n),
     fun Adm hA hsec =>
       negligibleAdv_inv_card_of_asymptoticallySecure P G (fun n => (hsim n).2) Adm hA hsec,
     fun k => ⟨fun n =>
-      (P n).inv_card_pow_le_winProb_directAttackGame_parallel (hsim n).2 (k n) (G n),
+      (P n).inv_card_pow_le_winProb_directAttackGame_parallelRepetition (hsim n).2 (k n) (G n),
       fun Adm hA hsec => ?_⟩⟩
-  refine (negligibleAdv_inv_card_of_asymptoticallySecure (fun n => (P n).parallel (k n)) G
-    (fun n => (P n).parallel_verify_of_mem_support_parallelSim (hsim n).2 (k n)) Adm hA
+  refine (negligibleAdv_inv_card_of_asymptoticallySecure (fun n => (P n).parallelRepetition (k n))
+    G (fun n => (P n).verify_of_mem_support_parallelRepetitionSim (hsim n).2 (k n)) Adm hA
     hsec).mono fun n => le_of_eq ?_
   rw [Fintype.card_fun, Fintype.card_fin, Nat.cast_pow]
 
