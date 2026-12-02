@@ -46,11 +46,6 @@ which states it modulo `p ^ 2` for primes `p ≥ 5` and cites J. Wolstenholme,
 (1862), 35--39.
 -/
 
-private theorem eq_two_mul_half_add_one (p : ℕ) (hp : p.Prime) (h5 : 5 ≤ p) :
-    p = 2 * ((p - 1) / 2) + 1 := by
-  obtain ⟨m, hm⟩ := hp.odd_of_ne_two (by omega)
-  omega
-
 private theorem coprime_of_mem_Ico (p k : ℕ) (hp : p.Prime)
     (hk : k ∈ Finset.Ico 1 p) :
     k.Coprime (p ^ 2) := by
@@ -116,37 +111,27 @@ private theorem pair_inv (p k : ℕ) (hp : p.Prime) (h5 : 5 ≤ p)
     rw [hLHS, hRHS]
   exact (isUnit_sub p k hp h5 hk).mul_left_cancel hEq
 
-private theorem sum_Ico_pair (p : ℕ) (hp : p.Prime) (h5 : 5 ≤ p) (M : Type*)
-    [AddCommMonoid M] (f : ℕ → M) :
-    ∑ k ∈ Finset.Ico 1 p, f k
-      = ∑ k ∈ Finset.Ico 1 ((p - 1) / 2 + 1), (f k + f (p - k)) := by
-  have hpm : p = 2 * ((p - 1) / 2) + 1 := eq_two_mul_half_add_one p hp h5
-  have hsplit := Finset.sum_Ico_consecutive f (show 1 ≤ (p - 1) / 2 + 1 by omega)
-    (show (p - 1) / 2 + 1 ≤ p by omega)
-  have hreindex : ∑ k ∈ Finset.Ico ((p - 1) / 2 + 1) p, f k
-      = ∑ k ∈ Finset.Ico 1 ((p - 1) / 2 + 1), f (p - k) := by
-    apply Finset.sum_bij (fun k _ => p - k)
-    · intro k hk
-      rw [Finset.mem_Ico] at hk ⊢
-      omega
-    · intro k1 hk1 k2 hk2 h
-      rw [Finset.mem_Ico] at hk1 hk2
-      omega
-    · intro j hj
-      rw [Finset.mem_Ico] at hj
-      refine ⟨p - j, by rw [Finset.mem_Ico]; omega, by omega⟩
-    · intro k hk
-      rw [Finset.mem_Ico] at hk
-      have hppk : p - (p - k) = k := by omega
-      simp only [hppk]
-  rw [← hsplit, hreindex, ← Finset.sum_add_distrib]
+/-- **Pairing the two halves of a product.** For an odd natural number `p`, a product in a
+commutative monoid over `1 ≤ k < p` can be grouped into pairs `k, p - k` with
+`1 ≤ k ≤ (p - 1) / 2`. -/
+@[to_additive /-- **Pairing the two halves of a sum.** For an odd natural number `p`, a sum in an
+additive commutative monoid over `1 ≤ k < p` can be grouped into pairs `k, p - k` with
+`1 ≤ k ≤ (p - 1) / 2`. -/]
+public theorem prod_Ico_pair {M : Type*} [CommMonoid M] (p : ℕ) (hp : Odd p) (f : ℕ → M) :
+    ∏ k ∈ Finset.Ico 1 p, f k
+      = ∏ k ∈ Finset.Ico 1 ((p - 1) / 2 + 1), (f k * f (p - k)) := by
+  obtain ⟨m, hm⟩ := hp
+  have h := Finset.prod_Ico_reflect f 1 (show (p - 1) / 2 + 1 ≤ p + 1 by omega)
+  rw [show p + 1 - ((p - 1) / 2 + 1) = (p - 1) / 2 + 1 by omega, Nat.add_sub_cancel] at h
+  rw [← Finset.prod_Ico_consecutive f (show 1 ≤ (p - 1) / 2 + 1 by omega)
+    (show (p - 1) / 2 + 1 ≤ p by omega), ← h, Finset.prod_mul_distrib]
 
 private theorem sum_inv_eq_neg_mul_sum_sq (p : ℕ) (hp : p.Prime) (h5 : 5 ≤ p) :
     ∑ k ∈ Finset.Ico 1 p, ((k : ZMod (p ^ 2))⁻¹)
       = -(p : ZMod (p ^ 2))
         * ∑ k ∈ Finset.Ico 1 ((p - 1) / 2 + 1),
           ((k : ZMod (p ^ 2))⁻¹) ^ 2 := by
-  rw [sum_Ico_pair p hp h5 (ZMod (p ^ 2)) (fun k => ((k : ZMod (p ^ 2))⁻¹))]
+  rw [sum_Ico_pair p (hp.odd_of_ne_two (by omega)) (fun k => ((k : ZMod (p ^ 2))⁻¹))]
   rw [Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro k hk
@@ -193,7 +178,7 @@ private theorem sum_sq_halves (p : ℕ) (hp : p.Prime) (h5 : 5 ≤ p) :
     ∑ k ∈ Finset.Ico 1 p, ((k : ZMod p)⁻¹) ^ 2
       = 2 * ∑ k ∈ Finset.Ico 1 ((p - 1) / 2 + 1),
         ((k : ZMod p)⁻¹) ^ 2 := by
-  rw [sum_Ico_pair p hp h5 (ZMod p) (fun k => ((k : ZMod p)⁻¹) ^ 2)]
+  rw [sum_Ico_pair p (hp.odd_of_ne_two (by omega)) (fun k => ((k : ZMod p)⁻¹) ^ 2)]
   rw [Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro k hk

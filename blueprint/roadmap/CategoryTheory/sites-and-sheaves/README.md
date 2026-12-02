@@ -9,3 +9,4 @@ canonical topologies, hypercovers, points of sites and sheaf cohomology.
 - [The Čech complex of a presheaf](cech-complex-of-a-presheaf.md)
 
 - [Sites and sheaves: a graduate reading guide](curriculum/README.md)
+- [Germ coordinates of the skyscraper adjunction unit](skyscraper-sheaf-adjunction-unit-app.md)
