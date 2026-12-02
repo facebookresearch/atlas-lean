@@ -10,15 +10,21 @@ module
 
 public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSum
 public import MathlibExt.Combinatorics.Additive.WeightedDavenport
+import Mathlib.Data.Nat.Factorization.Basic
 import Mathlib.Data.ZMod.Units
 import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.RingTheory.ZMod.LocalRing
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Ring
+import MathlibExt.Combinatorics.Additive.SquareWeightedDavenportOddSquareLowerBound
 
 /-!
-# The square-weighted Davenport bound for even powers of odd primes
+# The square-weighted Davenport constant of odd squares
+
+For an odd square $n \ge 2$, the square-weighted Davenport constant is five. The lower bound
+comes from a four-term obstruction; the upper bound follows by reduction to a prime-power
+component and lifting the weights by the Chinese remainder theorem.
 
 For an odd prime $p$ and a positive even exponent $r$, any sequence of five residues modulo
 $p^r$ has a nonempty zero-sum subsequence weighted by nonzero squares. Modulo $p^2$, either
@@ -30,8 +36,9 @@ Lift the resulting unit-square-weighted subsequence back to modulus $p^r$.
 ## References
 
 * Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-  Sequences 27 (2024), Article 24.6.6, pp. 1–16, Lemma 13 (p. 7), Lemma 27 and Theorem 28
-  (p. 11). https://cs.uwaterloo.ca/journals/JIS/VOL27/Paul2/paul2.pdf
+  Sequences 27 (2024), Article 24.6.6, pp. 1–16, Lemma 7 (p. 4), Lemma 13 (p. 7), Theorem 26
+  (pp. 10–11), Lemma 27, Theorem 28 and Corollary 29 (p. 11).
+  https://cs.uwaterloo.ca/journals/JIS/VOL27/Paul2/paul2.pdf
 * Sukumar Das Adhikari, Chantal David and Jorge Jiménez Urroz, *Generalizations of Some Zero-Sum
   Theorems*, INTEGERS 8 (2008), Article A52, pp. 1–11, proof of Theorem 7 (p. 9), credited
   by Paul and Paul for the argument behind Lemma 27.
@@ -40,7 +47,10 @@ Lift the resulting unit-square-weighted subsequence back to modulus $p^r$.
   `MathlibExt.Combinatorics.Additive.SquareWeightedZeroSumFivePower`. Here the error already
   has square zero, so the correction is performed directly modulo $p^2$.
 * The even-power lift is reused from `squareWeightedZeroSum_of_reduction_square` in
-  `MathlibExt.Combinatorics.Additive.SquareWeightedZeroSum`.
+  `MathlibExt.Combinatorics.Additive.SquareWeightedZeroSum`. For the composite modulus, the same
+  module provides `squareWeightedZeroSum_of_primePower_reduction` and `lift_weights_on_finset`.
+  The odd-square lower bound is reused from `weightedDavenport_squareSet_oddSquare_lowerBound`
+  in `MathlibExt.Combinatorics.Additive.SquareWeightedDavenportOddSquareLowerBound`.
 -/
 
 namespace MetaMathlibExt
@@ -216,5 +226,49 @@ public theorem weightedDavenport_squareSet_oddPrimePower_le_five (p r : ℕ)
     change (∑ i : J, b i.val • s.get i.val) = 0
     rw [← e.sum_comp (fun i : J => b i.val • s.get i.val)]
     simpa [b, T, nsmul_eq_mul] using hwSum
+
+/-- **The square-weighted Davenport constant of an odd square is five.** Let $n \ge 2$ be an odd
+perfect square, let $S(n)$ be the set of nonzero squares in $\mathbb{Z}_n$, and let $A$ be the set
+of integers $a$ with $0 \le a < n$ whose residue modulo $n$ lies in $S(n)$. Then the $A$-weighted
+Davenport constant $D_{S(n)}$ of $\mathbb{Z}_n$ equals $5$.
+
+Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
+Sequences 27 (2024), Article 24.6.6, Corollary 29. -/
+public theorem weightedDavenport_squareSet_oddSquare (n : ℕ) (hn : 2 ≤ n)
+    (hnOdd : Odd n) (hsquare : IsSquare n) :
+    weightedDavenport (zmodWeightReps (squareSet n)) (ZMod n) = 5 := by
+  refine le_antisymm ?_ (weightedDavenport_squareSet_oddSquare_lowerBound n hn hnOdd hsquare)
+  obtain ⟨p, hp, hpn⟩ := Nat.exists_prime_and_dvd (by omega : n ≠ 1)
+  have hpOdd : Odd p := hp.eq_two_or_odd'.resolve_left fun h =>
+    (Nat.two_dvd_ne_zero.mpr (Nat.odd_iff.mp hnOdd)) (h ▸ hpn)
+  let r := n.factorization p
+  have hr := hp.factorization_pos_of_dvd (by omega : n ≠ 0) hpn
+  have hbound := weightedDavenport_squareSet_oddPrimePower_le_five p r hp hpOdd hr.ne'
+    (Nat.isSquare_iff_even_factorization.mp hsquare p hp)
+  let : NeZero n := ⟨by omega⟩
+  let : NeZero (p ^ r) := ⟨pow_ne_zero _ hp.ne_zero⟩
+  apply weightedDavenport_le (ℓ := 5)
+  intro s hs
+  let t := s.map (fun a => (ZMod.cast a : ZMod (p ^ r)))
+  have ht : t.length = s.length := List.length_map _
+  have htfree : ¬ IsWeightedZeroSumFree (zmodWeightReps (squareSet (p ^ r))) t := by
+    intro hfree
+    exact (lt_weightedDavenport hfree).not_ge (by simpa only [ht, hs, Nat.cast_ofNat] using hbound)
+  obtain ⟨J, hJ, b, hb, hsum⟩ := not_isWeightedZeroSumFree_iff_exists_zmod_weights.mp htfree
+  let e := finCongr ht
+  let S (i : Fin t.length) := s.get (e i)
+  have hget (i : Fin t.length) : t.get i = (ZMod.cast (S i) : ZMod (p ^ r)) := by
+    simp only [t, S, e, finCongr_apply, List.get_eq_getElem, List.getElem_map, Fin.val_cast]
+  obtain ⟨w, hw, hwSum⟩ := lift_weights_on_finset (S := S)
+    (squareWeightedZeroSum_of_primePower_reduction n p r _ hn hp hpn rfl) J hb (by
+      simpa only [← hget] using hsum)
+  let I := J.map e.toEmbedding
+  refine not_isWeightedZeroSumFree_iff_exists_zmod_weights.mpr
+    ⟨I, hJ.map, w ∘ e.symm, ?_, ?_⟩
+  · intro i hi
+    obtain ⟨j, hj, rfl⟩ := Finset.mem_map.mp hi
+    simpa only [Function.comp_apply, Equiv.coe_toEmbedding, Equiv.symm_apply_apply] using hw j hj
+  · simpa only [I, Finset.sum_map, Function.comp_apply, Equiv.coe_toEmbedding,
+      Equiv.symm_apply_apply, S] using hwSum
 
 end MetaMathlibExt
