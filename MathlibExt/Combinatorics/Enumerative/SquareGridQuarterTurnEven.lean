@@ -27,9 +27,6 @@ orbit representatives in that quadrant.
 
 namespace MetaMathlibExt
 
-/-- **Coordinates of a quarter-turn.** The column becomes `-1 - y` and the row becomes `x`. -/
-public theorem cellR_apply (n : ℕ) (x y : ZMod n) : cellR n (x, y) = (-1 - y, x) := rfl
-
 /-- **Square-grid tilings fixed by the quarter-turn for even $n$.** Let $n$ be an even positive
 integer, let $T$ be a finite set and let $\sigma$ be a permutation of $T$ with $\sigma^4 = 1$.
 Let $r$ be the quarter-turn of the grid $(\mathbb{Z}/n\mathbb{Z})^2$ given by
@@ -45,8 +42,8 @@ public theorem squareGrid_r_even {T : Type*} [Fintype T] [DecidableEq T]
   have hn : n = 2 * k := by omega
   clear hk
   subst n
-  change fixedTilingCount (fun c : ZMod (2 * k) × ZMod (2 * k) => (-1 - c.2, c.1)) σ = _
-  rw [fixedTilingCount_eq_card_filter, ← Fintype.card_subtype,
+  have hcell : cellR (2 * k) = fun c => (-1 - c.2, c.1) := funext (cellR_apply (2 * k))
+  rw [hcell, fixedTilingCount_eq_card_filter, ← Fintype.card_subtype,
     Fintype.card_congr (quarterTurnTilingsEquiv k σ hσ),
     Fintype.card_fun]
   congr 1

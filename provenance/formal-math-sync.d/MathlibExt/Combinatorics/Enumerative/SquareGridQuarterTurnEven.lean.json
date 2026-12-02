@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/SquareGridQuarterTurnEven.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "349a212235280f7e1c27b0352530006e001d01ffc2c0b1a9515f6095e0cda17d", "rationale": "Move the quarter-turn cell map and even square-grid fixed-tiling statement from WantedExt and prove Theorem 24, Equation (11), using four rotated quadrants. Also: Use the common quadrant equivalence and fixed-tiling characterization instead of a second orbit-extension proof. Also: Reuse the quarter-turn cell map from SquareGridQuarterTurnOdd after it moved there on main. Also: Use quarterTurnCellEquiv to count the cells as four times the size of a quadrant."}
+    {"path": "MathlibExt/Combinatorics/Enumerative/SquareGridQuarterTurnEven.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "46c4a7517fbffe45f5fb012084050afb0cc58c1eb3bb4817f5b5e5502e13d1e3", "rationale": "Move only squareGrid_r_even from the wanted module, preserving its statement and docstring, and prove the even square-grid fixed-tiling formula from Kagey and Keehn, Theorem 24, Equation (11). Main already moved cellR to SquareGridQuarterTurnOdd and re-exports it through the existing public import. Count fixed tilings via the shared quadrant equivalences. Use the owner's coordinate API."}
   ]
 }
