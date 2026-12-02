@@ -76,8 +76,9 @@ attributable to founder events rather than consanguinity, the conditional probab
 If `F + D * (1 - F) = 0`, then `K` has probability `0` and both sides are `0`, as a conditional
 probability given an event of probability `0` is `0` and `x / 0 = 0`.
 
-D. Reich, K. Thangaraj, N. Patterson, A. L. Price and L. Singh, *Reconstructing Indian population
-history*, Nature 461 (2009), 489–494, footnote to Table 2. -/
+Source: D. Reich, K. Thangaraj, N. Patterson, A. L. Price and L. Singh, "Reconstructing Indian
+population history", *Nature* 461 (2009), 489–494, footnote to Table 2 (fraction of recessive
+diseases due to founder events), <https://doi.org/10.1038/nature08365> (PMC2842210). -/
 theorem recessive_fraction_founder_events {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     [IsProbabilityMeasure μ] {C B K : Set Ω} (hC : MeasurableSet C) (hK : MeasurableSet K)
     {F D q : ℝ} (hF : μ.real C = F) (hD : μ.real (Cᶜ ∩ B) = D * μ.real Cᶜ)

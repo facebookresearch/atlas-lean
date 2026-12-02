@@ -104,16 +104,6 @@ public theorem_wanted polynomial_range_large (p : Polynomial ℤ)
     (hlead : 0 < p.leadingCoeff) (hzero : p.eval 0 = 0) :
     IsLarge {d : ℕ | 0 < d ∧ ∃ n : ℕ+, p.eval (n : ℤ) = (d : ℤ)}
 
-
-/-- **The positive Fibonacci set is not 2-large.** Let $F_n$ denote the $n$-th Fibonacci number,
-with $F_0 = 0$ and $F_1 = 1$. The positive Fibonacci set
-$\{F_n : n \ge 2\} = \{1, 2, 3, 5, 8, \dots\}$ is not $2$-large.
-
-Source: Oscar Quester, *On Some Properties of Accessible Sets*, INTEGERS 25 (2025), Article A64,
-        Proposition 1 (consequence). -/
-public theorem_wanted fibonacci_not_two_large :
-    ¬ IsRLarge 2 positiveFibonacciSet
-
 /-- **Furstenberg–Weiss correspondence for translation-invariant families.** Let $\mathcal{A}$ be
 a collection of finite sets of integers that is closed under translation, that is,
 $A + t \in \mathcal{A}$ for all $A \in \mathcal{A}$ and $t \in \mathbb{Z}$, and let $r \ge 1$.
