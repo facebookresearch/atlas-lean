@@ -47,10 +47,10 @@ distribution `ρ`, which does not depend on `pk` or `m` (this holds by definitio
 encryption coin types, as `PubCPASecure` needs, and its asymptotic clause assumes word lengths
 with `ℓ n ≤ n ^ d` for some `d` and all large `n`, and that the admissible class of adversaries
 against the bit schemes contains the reductions of every admissible family against the word
-schemes, for both words. There is no cost model, so the running time of the reduction is
-reflected only in its explicit construction: it runs `A` on the same coins and evaluates `encR`
-at the coordinates other than `j`. For `ℓ = 0` there is no coordinate: the reduction challenges
-with `false` twice, and both sides of the bound are `0`.
+schemes, for both words. The statements give no running time: there is no cost model, and the
+running time of the reduction is reflected only in its explicit construction, which runs `A` on
+the same coins and evaluates `encR` at the coordinates other than `j`. For `ℓ = 0` there is no
+coordinate: the reduction challenges with `false` twice, and both sides of the bound are `0`.
 
 ## References
 
@@ -442,15 +442,23 @@ against the word schemes and the coin types of encryption are nonempty.
   the admissible class `AdmA` against the word schemes, and `E` is CPA secure against `AdmB`
   (`PubCPASecure`), then the word schemes are CPA secure against `AdmA`.
 
-There is no cost model, so the running-time clause is reflected only in the explicit
-construction of `B`, which runs `A` on the same coins and evaluates `encR n` at the coordinates
-other than `j`.
+The theorem states no running time: there is no cost model, and the running-time requirement on
+`B` is outside the statement, reflected only in the explicit construction of `B`, which runs `A`
+on the same coins and evaluates `encR n` at the coordinates other than `j`.
 
 Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, Version 0.6,
-Section 11.3.2, Theorem 11.1 (the hybrid argument for several messages encrypted under one
-public key), taken here through the all-zero word as in C. Gentry, *A Fully Homomorphic
-Encryption Scheme*, PhD thesis, Stanford University, 2009, p. 9; C. Gentry, STOC 2009,
-Theorem 4 (p. 171). -/
+Section 11.3.2, Theorem 11.1 and its proof (the hybrid argument for several messages encrypted
+under one public key, from one sequence of messages directly to the other).
+
+Source: C. Gentry, *A Fully Homomorphic Encryption Scheme*, PhD thesis, Stanford University,
+2009, p. 9 (encrypted secret-key bits are indistinguishable from encryptions of `0` by a standard
+hybrid argument), the route through the all-zero word taken here.
+
+Source: C. Gentry, *Fully Homomorphic Encryption Using Ideal Lattices*, Proceedings of the
+Forty-First Annual ACM Symposium on Theory of Computing (STOC 2009), p. 171: key generation of
+the leveled scheme encrypts the `ℓ` plaintext elements of a secret key one by one, and the
+reduction of Theorem 4, stated without proof, loses the factor `ℓ (d + 1)`, in which this argument
+is implicit. -/
 theorem pubCPASecure_bitwiseScheme {PK SK C Rnd R : ℕ → Type*}
     [∀ n, Nonempty (R n)] [∀ n, Nonempty (Rnd n)]
     (E : (n : ℕ) → PKEScheme Bool (PK n) (SK n) (C n)) (ℓ : ℕ → ℕ)
