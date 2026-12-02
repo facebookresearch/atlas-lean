@@ -168,8 +168,9 @@ theorem affineMMSE_orthogonality (hX : ∀ i, MemLp (fun ω ↦ X ω i) 2 μ)
   · rw [mean_affineResidual hX hY, intercept, add_sub_cancel, sub_self]
   · rw [crossCovariance_affineResidual_left hX hY hY, slope_mul_crossCovariance hYY, sub_self]
 
-/-- The optimal residual covariance is the Schur-complement expression
-`Cov(X, X) - K Cov(Y, X)`, where `K` is the affine MMSE slope. -/
+/-- For coordinatewise square-integrable target `X` and observation `Y` on a probability space
+with positive definite observation covariance `S = Cov(Y, Y)`, the optimal affine residual
+has covariance `Cov(X, X) - K Cov(Y, X)`, where `K = Cov(X, Y) S⁻¹`. -/
 theorem crossCovariance_affineMMSE_residual (hX : ∀ i, MemLp (fun ω ↦ X ω i) 2 μ)
     (hY : ∀ j, MemLp (fun ω ↦ Y ω j) 2 μ) (hYY : (crossCovariance μ Y Y).PosDef) :
     let K := slope μ X Y
@@ -223,9 +224,11 @@ theorem affineMMSE_secondMoment_gap (hX : ∀ i, MemLp (fun ω ↦ X ω i) 2 μ)
 
 variable [Fintype ι]
 
-/-- **Affine MMSE risk gap.** The squared Euclidean risk of any affine predictor is the optimal
-risk plus the trace of `(A - K) S (A - K)ᵀ` and the squared length of the mean error, where `K`
-is the affine MMSE slope and `S` is the positive definite observation covariance. -/
+/-- **Affine MMSE risk gap.** Let the target `X` and observation `Y` be coordinatewise
+square-integrable on a probability space, with positive definite observation covariance
+`S = Cov(Y, Y)`. The mean squared Euclidean error of an affine predictor with slope `A` and
+intercept `b` is the optimal risk plus the trace of `(A - K) S (A - K)ᵀ` and the squared
+length of the mean error `E[X] - (A E[Y] + b)`, where `K = Cov(X, Y) S⁻¹`. -/
 theorem affineMMSE_meanSquare_gap (hX : ∀ i, MemLp (fun ω ↦ X ω i) 2 μ)
     (hY : ∀ j, MemLp (fun ω ↦ Y ω j) 2 μ) (hYY : (crossCovariance μ Y Y).PosDef)
     (A : Matrix ι κ ℝ) (b : ι → ℝ) :
@@ -241,7 +244,9 @@ theorem affineMMSE_meanSquare_gap (hX : ∀ i, MemLp (fun ω ↦ X ω i) 2 μ)
     Matrix.trace_vecMulVec]
   simp only [dotProduct, pow_two]
 
-/-- The optimal affine risk is the trace of `Cov(X, X) - K Cov(Y, X)`. -/
+/-- For coordinatewise square-integrable target `X` and observation `Y` on a probability space
+with positive definite observation covariance `S = Cov(Y, Y)`, the optimal affine risk is the
+trace of `Cov(X, X) - K Cov(Y, X)`, where `K = Cov(X, Y) S⁻¹` is the affine MMSE slope. -/
 theorem affineMMSE_meanSquare_optimal (hX : ∀ i, MemLp (fun ω ↦ X ω i) 2 μ)
     (hY : ∀ j, MemLp (fun ω ↦ Y ω j) 2 μ) (hYY : (crossCovariance μ Y Y).PosDef) :
     let K := slope μ X Y
@@ -263,8 +268,9 @@ private theorem posSemidef_mul_mul_transpose {S : Matrix κ κ ℝ} (hS : S.PosS
   exact hS.mul_mul_conjTranspose_same D
 
 omit [Fintype ι] in
-/-- The optimal affine predictor minimizes the error second-moment matrix in the positive
-semidefinite order, not just its trace. -/
+/-- For coordinatewise square-integrable target `X` and observation `Y` on a probability space
+with positive definite observation covariance, the optimal affine predictor minimizes the error
+second-moment matrix in the positive semidefinite order, not just its trace. -/
 theorem affineMMSE_secondMoment_sub_posSemidef (hX : ∀ i, MemLp (fun ω ↦ X ω i) 2 μ)
     (hY : ∀ j, MemLp (fun ω ↦ Y ω j) 2 μ) (hYY : (crossCovariance μ Y Y).PosDef)
     (A : Matrix ι κ ℝ) (b : ι → ℝ) :
