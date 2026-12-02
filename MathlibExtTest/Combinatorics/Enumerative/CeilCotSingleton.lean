@@ -108,7 +108,7 @@ example : g 1 ≤ g 2 ∧ g 2 - g 1 = 1 ∧ g 5 ≤ g 6 ∧ g 6 - g 5 = 0 := by
   decide
 
 -- The set of occurrences of 1 is exactly {2}.
-example : {m : ℕ | 1 ≤ m ∧ g m = 1}.ncard = 1 := by
+private theorem ncard_first_fiber : {m : ℕ | 1 ≤ m ∧ g m = 1}.ncard = 1 := by
   have h : {m : ℕ | 1 ≤ m ∧ g m = 1} = {2} := by
     ext m
     simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
@@ -149,3 +149,26 @@ example : {m : ℕ | 1 ≤ m ∧ g m = 4}.ncard = 2 := by
 
 example : {m : ℕ | 1 ≤ m ∧ g m = 4}.ncard ∈ ({1, 2} : Set ℕ) :=
   MetaMathlibExt.ceil_cot_pi_div_two_mul_steps.2.2 4 (by decide)
+
+-- Compute the two counts for r = 1 without the counting theorem.
+example : {m : ℕ | 2 ≤ m ∧ g m ≤ 1}.ncard = 1 ∧
+    2 * 1 - ((Finset.Icc 1 (1 : ℕ)).filter fun j : ℕ => {m : ℕ | 1 ≤ m ∧ g m = (j : ℤ)}.ncard = 1).card = 1 := by
+  constructor
+  · have hfiber : {m : ℕ | 2 ≤ m ∧ g m ≤ 1} = {2} := by
+      ext m
+      simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
+      constructor
+      · rintro ⟨hm, hgm⟩
+        by_contra! hne
+        have hmono := cot_ceil_mono_from_two (show 3 ∈ Set.Ici (2 : ℕ) by decide)
+          (show m ∈ Set.Ici (2 : ℕ) from hm) (show 3 ≤ m by omega)
+        linarith [first_ceilings.2.2]
+      · rintro rfl
+        exact ⟨le_rfl, first_ceilings.2.1.le⟩
+    rw [hfiber, Set.ncard_singleton]
+  · rw [Finset.Icc_self, Finset.filter_singleton, Nat.cast_one, ite_eq_left ncard_first_fiber]
+    decide
+
+example : {m : ℕ | 2 ≤ m ∧ g m ≤ 1}.ncard =
+    2 * 1 - ((Finset.Icc 1 (1 : ℕ)).filter fun j : ℕ => {m : ℕ | 1 ≤ m ∧ g m = (j : ℤ)}.ncard = 1).card :=
+  MetaMathlibExt.ncard_ceil_cot_le_eq_two_mul_sub_singletons 1 le_rfl
