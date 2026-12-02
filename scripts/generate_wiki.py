@@ -978,14 +978,19 @@ def module_page(title: str, items: list[Target], groups: list[str] | None) -> Co
 
 def topic_node(title: str, members: dict[str, list[Target]], folder: str | None = None) -> Container | Target:
     """A topic: the declarations of its modules, or the pages of a placed directory, in the folder a placement names
-    (*folder*, topic_folders), else in one named for its title.
+    (*folder*, topic_folders), a topic of one page too, else in one named for its title, or right in the field for a
+    topic of one page.
 
     Placements that share a field and a title arrive here together; that is how
     a WantedExt statement file joins the development it belongs to.
     """
     slug = folder or slugify(title)
     node = _topic_node(title, members, slug)
-    if folder and isinstance(node, Container):
+    if folder and isinstance(node, Target):
+        # A topic whose placements name a folder has its pages there, one page too: the folder exists.
+        node = module_page(title, [node], None)
+        node.slug = folder
+    if folder:
         node.named = True
     return node
 

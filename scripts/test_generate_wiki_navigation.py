@@ -374,8 +374,10 @@ This section studies the distances determined by finite point configurations.
         # Without a folder, the title's slug, cut at the limit, as before; with one, that folder.
         self.assertEqual(wiki.topic_node(title, items).slug, wiki.slugify(title))
         self.assertEqual(wiki.topic_node(title, items, whole).slug, whole)
-        # A topic of one page has no folder of its own, folder or not.
-        self.assertIsInstance(wiki.topic_node(title, {"MathlibExt/Some/Module": [_target(0)]}, whole), wiki.Target)
+        # A topic of one page sits right in the field, but in the folder its placements name, if any.
+        self.assertIsInstance(wiki.topic_node(title, {"MathlibExt/Some/Module": [_target(0)]}), wiki.Target)
+        one = wiki.topic_node(title, {"MathlibExt/Some/Module": [_target(0)]}, whole)
+        self.assertEqual((type(one), one.slug, one.named), (wiki.Container, whole, True))
         placements = {"MathlibExt/A": {"to": "Field/f", "title": title, "folder": whole},
                       "MathlibExt/B": {"to": "Field/f", "title": title},
                       "MathlibExt/C": {"to": "Field/f", "title": "Short"}}

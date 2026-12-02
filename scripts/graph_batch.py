@@ -574,9 +574,10 @@ def in_topic(page: str, to: str, title: str, folder: str | None = None) -> bool:
     if not page.startswith(f"{to}/"):
         return False
     rest = page[len(to) + 1:].split("/")
-    if folder is not None and len(rest) > 1:
-        # A folder a placement names is one folder, right in the field (generate_wiki.missing_folders).
-        return rest[0] == folder
+    if folder is not None:
+        # A topic whose placements name a folder has every page in that one folder, right in the field
+        # (generate_wiki.missing_folders, topic_node), a topic of one page too.
+        return len(rest) > 1 and rest[0] == folder
     if len(rest) > 1 and re.fullmatch(r"part-\d+", rest[0]):
         rest = rest[1:]
     return len(rest) == 1 or rest[0] == wiki.slugify(title)
@@ -815,8 +816,11 @@ def missing_folders(commit: str, named: dict[tuple[str, str], str]) -> list[str]
     if not named:
         return []
     pages = {f"blueprint/roadmap/{to}/{folder}/README.md" for (to, _), folder in named.items()}
-    listing = git("ls-tree", "-z", "--name-only", "--full-tree", commit, "--", *sorted(pages)).decode().split("\0")
-    found = {path.removeprefix("blueprint/roadmap/").removesuffix("/README.md") for path in listing if path}
+    found = set()
+    for entry in git("ls-tree", "-z", "--full-tree", commit, "--", *sorted(pages)).decode().split("\0"):
+        # A folder page is a regular file: not a folder, a link or a submodule of that name.
+        if entry and (meta := entry.split("\t", 1))[0].split()[:2] in (["100644", "blob"], ["100755", "blob"]):
+            found.add(meta[1].removeprefix("blueprint/roadmap/").removesuffix("/README.md"))
     return wiki.missing_folders(named, found.__contains__)
 
 
@@ -2089,6 +2093,10 @@ def make(options) -> int:
     plan = placement_plan(base, head, bodies, indexes)
     taxonomy = wiki.ROOT / TAXONOMY_PATH
     text = edit_placements(taxonomy.read_text(encoding="utf-8"), *plan.edits())
+    # The folders the placements name, as the sync will read them in this checkout (one a sparse checkout leaves out is
+    # none), checked before anything is written.
+    if missing := sync.missing_named_folders(json.loads(text)):
+        raise BatchError("; ".join(missing))
     # The planned pages the merged pull requests' `Graph:` lines name, linked before the sync, which then gives their
     # declarations no second page; and the releases, checked before anything is written.
     links = release_plan(link_plan(base, head, bodies, json.loads(text), indexes), options.release, base, head)

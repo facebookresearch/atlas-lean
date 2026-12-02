@@ -446,6 +446,9 @@ class TopicFolder(unittest.TestCase):
                 self.assertFalse(check(f"{field}/part-02/{whole}/x.md", field, title, whole))
                 self.assertFalse(check(f"{field}/{cut}/x.md", field, title, whole))
                 self.assertTrue(check(f"{field}/{cut}/x.md", field, title))
+        # A topic of one page sits right in the field, unless its placements name a folder: then it is in it too.
+        self.assertTrue(batch.in_topic(f"{field}/x.md", field, title))
+        self.assertFalse(batch.in_topic(f"{field}/x.md", field, title, whole))
 
 
 class FolderSurvives(unittest.TestCase):
@@ -1652,6 +1655,24 @@ class Batches(unittest.TestCase):
         result = self.tool("make", "--base", self.base)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("Nothing to sync", result.stdout)
+        # A folder page a sparse checkout leaves out is none here either: make stops before it writes.
+        readme = "blueprint/roadmap/Algebra/groups/group-basics/README.md"
+        self.git("update-index", "--skip-worktree", readme)
+        (self.root / readme).unlink()
+        self.merge(3, self.cosets, "Graph: none\n")
+        result = self.tool("make", "--base", self.base)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("names the folder 'group-basics', which is no folder right in", result.stdout + result.stderr)
+        self.assertNotIn("Scoped to the changes", result.stdout)
+        self.assertEqual(self.git("status", "--porcelain"), "")
+        self.git("update-index", "--no-skip-worktree", readme)
+        self.git("checkout", "--", readme)
+        # With it, the batch writes the new page in the named folder, and verify agrees.
+        result = self.tool("make", "--base", self.base)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertTrue((self.root / "blueprint/roadmap/Algebra/groups/group-basics/cosets.md").is_file())
+        result = self.tool("verify")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_a_placement_keeps_a_modules_pages_together(self) -> None:
         self.lean_only_merges()
