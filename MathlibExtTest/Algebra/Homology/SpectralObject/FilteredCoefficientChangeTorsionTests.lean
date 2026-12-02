@@ -219,9 +219,14 @@ private abbrev quotientSequenceMap : S ⟶ T :=
       change cokernel.π (diagram.map (f₀₁ ≫ f₁₂)) ≫
           cokernel.map (diagram.map (f₀₁ ≫ f₁₂)) inclusion
             (diagram.map f₀₁) (𝟙 K) w = π ≫ 𝟙 Q
+      have hz : diagram.map (f₀₁ ≫ f₁₂) ≫ (𝟙 K ≫ cokernel.π inclusion) = 0 :=
+        (Category.assoc _ _ _).symm.trans
+          ((congrArg (fun f => f ≫ cokernel.π inclusion) w).trans
+            ((Category.assoc _ _ _).trans
+              ((congrArg (fun f => diagram.map f₀₁ ≫ f)
+                (cokernel.condition inclusion)).trans comp_zero)))
       have h := cokernel.π_desc (diagram.map (f₀₁ ≫ f₁₂))
-        ((𝟙 K) ≫ cokernel.π inclusion) (by
-          rw [Category.id_comp, hcomp, Category.assoc, cokernel.condition, comp_zero])
+        ((𝟙 K) ≫ cokernel.π inclusion) hz
       exact h.trans ((Category.id_comp π).trans (Category.comp_id π).symm) }
 
 private theorem factory_boundary :
@@ -239,14 +244,16 @@ private abbrev lowerDecode : (X.H 0).obj (mk₁ f₀₁) ⟶ A :=
 
 private theorem factory_coordinate :
     quotientClass ≫ X.δ f₀₁ f₁₂ (-1) 0 (by decide) ≫ lowerDecode = (2 : ℤ) • 𝟙 A := by
-  let e : J.homology 0 ≅ (X.H 0).obj (mk₁ f₀₁) :=
-    asIso (HomologicalComplex.homologyMap p₀ 0)
+  let e := asIso (HomologicalComplex.homologyMap p₀ 0)
   have h : X.δ f₀₁ f₁₂ (-1) 0 (by decide) ≫ e.inv = hS.δ (-1) 0 (by decide) := by
     apply (cancel_mono e.hom).1
     calc
-      _ = X.δ f₀₁ f₁₂ (-1) 0 (by decide) := by
-        rw [Category.assoc, e.inv_hom_id, Category.comp_id]
-      _ = _ := factory_boundary.symm
+      (X.δ f₀₁ f₁₂ (-1) 0 (by decide) ≫ e.inv) ≫ e.hom =
+          X.δ f₀₁ f₁₂ (-1) 0 (by decide) :=
+        (Category.assoc _ _ _).trans
+          ((congrArg (fun f => X.δ f₀₁ f₁₂ (-1) 0 (by decide) ≫ f)
+            e.inv_hom_id).trans (Category.comp_id _))
+      _ = hS.δ (-1) 0 (by decide) ≫ e.hom := factory_boundary.symm
   change quotientClass ≫ X.δ f₀₁ f₁₂ (-1) 0 (by decide) ≫
     (e.inv ≫ lowerHomologyIso.hom) = (2 : ℤ) • 𝟙 A
   calc
@@ -396,9 +403,12 @@ example : adjustedBoundary 3 = 0 := by
   ext x
   change (2 : ℤ) • ((3 : ℤ) • (x : R)) = (0 : R)
   rw [smul_smul]
-  have h6 : (6 : ZMod 6) = 0 := by decide
   change (6 : ℤ) • (x : ZMod 6) = 0
-  simpa only [zsmul_eq_mul, Int.cast_ofNat, Nat.cast_ofNat, h6, zero_mul]
+  have hz (y : ZMod 6) : (6 : ℤ) • y = 0 := by
+    rw [zsmul_eq_mul]
+    have hc : ((6 : ℤ) : ZMod 6) = 0 := by decide
+    exact (congrArg (fun a : ZMod 6 => a * y) hc).trans (zero_mul y)
+  exact hz (x : ZMod 6)
 
 example : (U.map ((2 : ℤ) • 𝟙 A)) (1 : R) ≠ (U.map ((-2 : ℤ) • 𝟙 A)) (1 : R) := by
   change (2 : ℤ) • (1 : ZMod 6) ≠ (-2 : ℤ) • (1 : ZMod 6)
