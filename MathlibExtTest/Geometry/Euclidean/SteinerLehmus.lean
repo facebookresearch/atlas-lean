@@ -19,6 +19,7 @@ import Mathlib.Tactic.Ring
 
 open EuclideanGeometry InnerProductSpace
 open scoped RealInnerProductSpace
+open MathlibExt.Geometry.Euclidean
 
 namespace MathlibExtTest.SteinerLehmus
 
@@ -89,7 +90,7 @@ private theorem bisector_length_iff (t : Affine.Triangle ℝ E) :
       dist (t.points 0) (t.points 1) = dist (t.points 0) (t.points 2) := by
   obtain ⟨hD, haD⟩ := foot_spec t (Equiv.swap 0 1)
   obtain ⟨hE, haE⟩ := foot_spec t (Equiv.swap 0 2)
-  exact t.steiner_lehmus (firstFoot t) (secondFoot t)
+  exact steiner_lehmus t (firstFoot t) (secondFoot t)
     (by simpa [firstFoot, Equiv.swap_apply_def] using hD)
     (by simpa [firstFoot, Equiv.swap_apply_def] using haD)
     (by simpa [secondFoot, Equiv.swap_apply_def] using hE)
