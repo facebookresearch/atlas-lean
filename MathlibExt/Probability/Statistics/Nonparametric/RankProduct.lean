@@ -67,7 +67,7 @@ only when `min ρ n` is an integer.
 open Finset MeasureTheory ProbabilityTheory
 open scoped ENNReal
 
-namespace MathlibExt.Probability.Statistics.RankProduct
+namespace ProbabilityTheory.RankProduct
 
 /-- **Rank product count.** For natural numbers $n$ and $k$ and real $\rho$,
 $$G_k(\rho) = \sum_{r_1=1}^{n} \sum_{r_2=1}^{n} \cdots \sum_{r_k=1}^{n}
@@ -95,10 +95,10 @@ functions $\underline G_k : \mathbb R \to \mathbb R$, $k \ge 0$, are defined by
 $\underline G_0(\rho) = 1$ for $\rho \ge 1$, $\underline G_0(\rho) = 0$ for $\rho < 1$, and
 $$\underline G_{k+1}(\rho) = \underline G_k(\rho/n) +
 \int_1^{\min(\rho, n)} \underline G_k(\rho/r)\,dr,$$
-where the integral is oriented, $-\int_{\min(\rho, n)}^1$ when $\min(\rho, n) < 1$, and is $0$ when
-the integrand is not integrable. The recursion (3) of Heskes, Eisinga and Breitling,
-BMC Bioinformatics 15 (2014) 367, has $\underline G_k(\max(1, \rho/n))$ in place of
-$\underline G_k(\rho/n)$. -/
+where $\rho/n$ is read as $0$ when $n = 0$, and the integral is oriented,
+$-\int_{\min(\rho, n)}^1$ when $\min(\rho, n) < 1$, and is $0$ when the integrand is not
+integrable. The recursion (3) of Heskes, Eisinga and Breitling, BMC Bioinformatics 15 (2014) 367,
+has $\underline G_k(\max(1, \rho/n))$ in place of $\underline G_k(\rho/n)$. -/
 noncomputable def lowerBound (n : ℕ) : ℕ → ℝ → ℝ
   | 0, ρ => if 1 ≤ ρ then 1 else 0
   | k + 1, ρ => lowerBound n k (ρ / n) + ∫ r in (1 : ℝ)..min ρ n, lowerBound n k (ρ / r)
@@ -474,8 +474,8 @@ theorem measure_pi_uniformOn_prod_le (n k : ℕ) (hn : 1 ≤ n) (ρ : ℝ) :
     sum_const, nsmul_eq_mul, div_eq_mul_inv]
   rfl
 
-theorem measure_prod_le_of_iIndepFun {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
-    [IsProbabilityMeasure P] {n k : ℕ} (hn : 1 ≤ n) (R : Fin k → Ω → ℕ)
+theorem measure_prod_le_of_iIndepFun {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {n k : ℕ} (hn : 1 ≤ n) {R : Fin k → Ω → ℕ}
     (hind : iIndepFun R P) (hlaw : ∀ i, HasLaw (R i) (uniformOn (Set.Icc 1 n : Set ℕ)) P)
     (ρ : ℝ) :
     P {ω | ((∏ i, R i ω : ℕ) : ℝ) ≤ ρ} = count n k ρ / (n : ℝ≥0∞) ^ k := by
@@ -508,13 +508,11 @@ Then:
    the rank product $r_1 r_2 \cdots r_k$ is at most $\rho$ with probability $G_k(\rho)/n^k$.
 2. $G_0(\rho) = \Theta(\rho - 1)$, and for every $k$, $G_k(\rho) = 0$ for $\rho < 1$ and
    $G_k(\rho) = n^k$ for $\rho \ge n^k$.
-3. For every $k$ and every real $\rho$,
-   $$G_{k+1}(\rho) = \sum_{r=1}^{n} G_k(\rho/r) = G_k(\rho) + \sum_{2 \le r \le \min(\rho, n)}
-   G_k(\rho/r),$$
-   the last sum running over the integers $r$ with $2 \le r \le \min(\rho, n)$, none when
-   $\rho < 2$.
-4. For every $k$ and every $\rho \ge 0$, $\underline G_k(\rho) \le G_k(\rho) \le
-   \overline G_k(\rho)$.
+3. For every $k$ and every real $\rho$, $G_{k+1}(\rho) = \sum_{r=1}^{n} G_k(\rho/r)$ and
+   $G_{k+1}(\rho) = G_k(\rho) + \sum_{2 \le r \le \min(\rho, n)} G_k(\rho/r)$, the last sum
+   running over the integers $r$ with $2 \le r \le \min(\rho, n)$, none when $\rho < 2$.
+4. For every $k$ and every $\rho \ge 0$,
+   $\underline G_k(\rho) \le G_k(\rho) \le \overline G_k(\rho)$.
 
 T. Heskes, R. Eisinga and R. Breitling, BMC Bioinformatics 15 (2014) 367, Methods, define
 $G_k(\rho)$ by the sum above and $G_k(\rho)/n^k$ as the null probability in 1, state the
@@ -539,4 +537,4 @@ theorem count_null_recursion_integral_bounds (n : ℕ) (hn : 1 ≤ n) :
     fun k _ h => count_eq_pow_of_le n k h, count_succ n, fun k ρ => count_succ_eq_add n k hn ρ,
     fun k _ hρ => ⟨lowerBound_le_count n hn k hρ, count_le_upperBound n hn k hρ⟩⟩
 
-end MathlibExt.Probability.Statistics.RankProduct
+end ProbabilityTheory.RankProduct
