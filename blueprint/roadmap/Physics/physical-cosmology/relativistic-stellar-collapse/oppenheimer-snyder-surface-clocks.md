@@ -30,7 +30,27 @@ In SI units the e-folding time of part 4 is $4GM/c^3$, about $20$ microseconds f
 
 ## Expansion
 
-Part 1 is algebra on $r_b(\tau)$ and $\rho = 3M/(4\pi r_b^3)$. Part 2: along the geodesic with $E = 1$, $dt/d\tau = (1 - 2M/r)^{-1}$ and $dr/d\tau = -(2M/r)^{1/2}$, so $dt/dr = -(r/2M)^{1/2}(1 - 2M/r)^{-1}$, whose antiderivative is $T$; the logarithm gives the divergence. Part 3 uses $U = -e^{-u/4M}$, $V = e^{v/4M}$ with $v = t + r^\ast$: along the surface $v$ stays bounded as $\tau \to \tau_H$ while $u \to \infty$. Part 4: the observer's proper time at large $r$ is $t$, so the frequency ratio is the derivative of emission proper time with respect to arrival retarded time; near $\tau_H$, $u_b = -4M\ln(\tau_H - \tau) + O(1)$, which gives the rate $1/(4M)$, the surface gravity of the horizon. Equivalently, Blau's Eq. (26.66) gives $1 + z \approx 2E/(1 - 2M/r_b)$ for an outgoing ray from an infalling emitter with $E = 1$ near the horizon, so $1 + z \propto (r_b - 2M)^{-1}$; with $u_b = t_b - r^\ast(r_b) = -4M\ln(r_b - 2M) + O(1)$ from part 2 and the definition of $r^\ast$, this is $1 + z \propto e^{u_b/4M}$. Blau writes the same growth as $e^{t/2m}$ in the emitter's Schwarzschild time $t_b$, which is half of $u_b$ to leading order.
+Part 1 is algebra on $r_b(\tau)$ and $\rho = 3M/(4\pi r_b^3)$. For parts 2 and 4, use the parameter $x = \sqrt{r_b/(2M)}$. In the marginally bound solution, Eqs. (26)–(27) at the surface give
+
+$$
+\tau = \tau_c - \frac{4M}{3}x^3, \qquad r_b = 2Mx^2.
+$$
+
+Thus $x$ decreases to $1$ at horizon crossing and to $0$ at the end of collapse. Only $x > 1$ belongs to the exterior chart. There Eq. (32) with (35), up to an additive constant, gives
+
+$$
+t_b = \tau - 4Mx + 2M\ln\frac{x+1}{x-1}.
+$$
+
+The non-logarithmic terms have finite limits as $x\downarrow1$, whereas the logarithm diverges. Subtracting $r^\ast$ cancels the $\ln(x+1)$ term and gives $u_b = \tau - 4Mx - 2Mx^2 - 4M\ln(x-1)$ up to the same constant. Consecutive outgoing pulses emitted a proper-time interval $d\tau$ apart arrive at infinity a retarded-time interval $du_b$ apart. Their emitted-to-received frequency ratio is the **arrival interval divided by the emission interval**, not its reciprocal:
+
+$$
+1+z = \frac{du_b}{d\tau} = \frac{x}{x-1}, \qquad
+\frac{d\ln(1+z)}{du_b}
+= \frac{1}{4Mx^4} \longrightarrow \frac{1}{4M}.
+$$
+
+These derivatives follow from $d\tau/dx=-4Mx^2$ on the exterior branch. For part 3, in $U=-e^{-u/4M}$ and $V=e^{v/4M}$ with $v=t+r^\ast$, the logarithmic terms in $v$ cancel at $x=1$. Thus $V$ has a finite positive limit while $U$ tends to zero.
 
 The paper derives these clock statements qualitatively in its Section I (the slowing factor $1 - r_0/r_b$, the reddening, the narrowing escape cone) and confirms them from the explicit solution in Section II. Its closing estimate gives "about a day" for an initial density of one gram per cubic centimetre; the formula $\tau_c = (6\pi G\rho_0)^{-1/2}$ for the model it solves gives about $890$ s for that density. The formula is the statement here, not the quoted figure.
 
