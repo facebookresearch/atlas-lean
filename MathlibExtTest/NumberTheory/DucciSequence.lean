@@ -56,8 +56,8 @@ example : ¬ ∃ y : Fin 2 → ZMod 0, ducciMap 0 2 y = ![1, -1] := by
     ⟨y, fun i => (ducciMap_apply 0 2 y i).symm.trans (congrFun hy i)⟩
   exact (by decide : ¬ ∑ i : Fin 2, (-1 : ZMod 0) ^ i.val * ![1, -1] i = 0) h
 
-private theorem ducciMap_six_two_vec (a b : ZMod 6) :
-    ducciMap 6 2 ![a, b] = ![a + b, a + b] := by
+private theorem ducciMap_two_vec {m : ℕ} (a b : ZMod m) :
+    ducciMap m 2 ![a, b] = ![a + b, a + b] := by
   funext i
   fin_cases i
   · rw [ducciMap_apply]
@@ -74,11 +74,11 @@ example : ducciMaxLength 6 2 = 2 := by
     fin_cases i <;> rw [show u _ = ducciBasic 6 2 _ from rfl, ducciBasic_apply] <;> decide
   have h₁ : f^[1] u = ![1, 1] := by
     rw [Function.iterate_one, h₀]
-    exact (ducciMap_six_two_vec 0 1).trans (by decide)
+    exact (ducciMap_two_vec 0 1).trans (by decide)
   have hadd (r : ℕ) (a b : ZMod 6) (hr : f^[r] u = ![a, b]) :
       f^[r + 1] u = ![a + b, a + b] := by
     rw [Function.iterate_succ_apply', hr]
-    exact ducciMap_six_two_vec a b
+    exact ducciMap_two_vec a b
   have h₂ : f^[2] u = ![2, 2] := (hadd 1 1 1 h₁).trans (by decide)
   have h₃ : f^[3] u = ![4, 4] := (hadd 2 2 2 h₂).trans (by decide)
   have h₄ : f^[4] u = ![2, 2] := (hadd 3 4 4 h₃).trans (by decide)
@@ -116,3 +116,83 @@ example : ducciMaxLength 6 2 = 2 := by
 example : ducciMaxLength 3 6 = 3 := by
   exact ducciMaxLength_eq_prime_pow 3 6 3 1 2 1 (by decide) (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) (by decide)
+
+private theorem ducciBasic_two_vec (m : ℕ) : ducciBasic m 2 = ![0, 1] := by
+  funext i
+  fin_cases i <;> rw [ducciBasic_apply] <;> rfl
+
+-- Modulo two the first two states are (0,1), (1,1), and the rest are zero.
+private theorem ducciMaxLength_two_two : ducciMaxLength 2 2 = 2 := by
+  let f := ducciMap 2 2
+  let u := ducciBasic 2 2
+  have h₀ : u = ![0, 1] := ducciBasic_two_vec 2
+  have h₁ : f^[1] u = ![1, 1] := by
+    rw [Function.iterate_one, h₀]
+    exact (ducciMap_two_vec 0 1).trans (by decide)
+  have h₂ : f^[2] u = ![0, 0] := by
+    change f^[1 + 1] u = ![0, 0]
+    rw [Function.iterate_succ_apply', h₁]
+    exact (ducciMap_two_vec 1 1).trans (by decide)
+  have htail (r : ℕ) : f^[r + 2] u = ![0, 0] := by
+    induction r with
+    | zero => exact h₂
+    | succ r ih =>
+      rw [show r + 1 + 2 = r + 2 + 1 by omega, Function.iterate_succ_apply', ih]
+      exact (ducciMap_two_vec 0 0).trans (by decide)
+  refine ducciMaxLength_eq_of_first_return (β := 1) (by decide)
+    ((htail 1).trans h₂.symm) ?_
+  intro r s hs hr
+  change f^[r + s] u = f^[r] u at hr
+  by_contra! h
+  have hr' : r = 0 ∨ r = 1 := by omega
+  by_cases htotal : 2 ≤ r + s
+  · have hz := htail (r + s - 2)
+    rw [Nat.sub_add_cancel htotal, hr] at hz
+    rcases hr' with rfl | rfl
+    · rw [Function.iterate_zero_apply, h₀] at hz
+      exact (by decide : (![0, 1] : Fin 2 → ZMod 2) ≠ ![0, 0]) hz
+    · rw [h₁] at hz
+      exact (by decide : (![1, 1] : Fin 2 → ZMod 2) ≠ ![0, 0]) hz
+  · rw [show r + s = 1 by omega, show r = 0 by omega, Function.iterate_zero_apply, h₁, h₀] at hr
+    exact (by decide : (![1, 1] : Fin 2 → ZMod 2) ≠ ![0, 1]) hr
+
+-- The coprime coordinate modulo three enters its cycle at (1,1), returning after two steps.
+example : ducciMaxLength 3 2 = 1 := by
+  let f := ducciMap 3 2
+  let u := ducciBasic 3 2
+  have h₀ : u = ![0, 1] := ducciBasic_two_vec 3
+  have h₁ : f^[1] u = ![1, 1] := by
+    rw [Function.iterate_one, h₀]
+    exact (ducciMap_two_vec 0 1).trans (by decide)
+  have h₂ : f^[2] u = ![2, 2] := by
+    change f^[1 + 1] u = ![2, 2]
+    rw [Function.iterate_succ_apply', h₁]
+    exact (ducciMap_two_vec 1 1).trans (by decide)
+  have h₃ : f^[3] u = ![1, 1] := by
+    change f^[2 + 1] u = ![1, 1]
+    rw [Function.iterate_succ_apply', h₂]
+    exact (ducciMap_two_vec 2 2).trans (by decide)
+  refine ducciMaxLength_eq_of_first_return (β := 2) (by decide) (h₃.trans h₁.symm) ?_
+  intro r s hs h
+  by_contra! hr
+  have hs' : s - 1 + 1 = s := by omega
+  change f^[r + s] u = f^[r] u at h
+  rw [show r = 0 by omega, Nat.zero_add, Function.iterate_zero_apply, ← hs',
+    Function.iterate_succ_apply'] at h
+  let x := f^[s - 1] u
+  have hx : f x = ![0, 1] := h.trans h₀
+  have ha := congrFun hx 0
+  have hb := congrFun hx 1
+  dsimp only [f] at ha hb
+  rw [ducciMap_apply] at ha hb
+  change x 0 + x 1 = 0 at ha
+  change x 1 + x 0 = 1 at hb
+  exact (by decide : (0 : ZMod 3) ≠ 1) (ha.symm.trans ((add_comm _ _).trans hb))
+
+-- Here the sole prime-power factor is two, so the maximum is the independently checked length 2.
+example : ducciMaxLength 6 2 = 2 := by
+  have h := ducciMaxLength_eq_sup 6 2 1 1 3 (by decide) (by decide)
+    (fun _ => 2) (fun _ => 1) (fun _ => 1) (fun _ => by decide)
+    (by intro i j hij; exact ((Subsingleton.elim i j).not_lt hij).elim)
+    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+  simpa [Finset.univ_unique, ducciMaxLength_two_two] using h
