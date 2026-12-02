@@ -12,6 +12,7 @@ public import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
 public import Mathlib.Combinatorics.Enumerative.Stirling
 public import Mathlib.Data.Nat.Choose.Central
 public import Mathlib.RingTheory.Binomial
+public import MathlibExt.Combinatorics.Enumerative.CentralBinomHarmonicSums
 public import MathlibExt.Combinatorics.Enumerative.RStirlingSecond
 public import MathlibExt.NumberTheory.Harmonic.OddHarmonic
 import Mathlib.Algebra.BigOperators.NatAntidiagonal
@@ -25,12 +26,14 @@ import MathlibExt.Combinatorics.Enumerative.StirlingSecondExpDeriv
 
 Expanding powers in falling factorials and differentiating the resulting binomial
 convolution gives the Stirling expansion of an alternating binomial–harmonic sum.
+Specializing `sum_choose_harmonic_diff_rStirling` at a negative half-integer gives
+`centralBinomPowSum_oddHarmonic_eq_rStirling`.
 
 ## References
 
 * Kunle Adegoke and Robert Frontczak, *Three Classes of Combinatorial Sums Involving
   Central Binomial Coefficients and Harmonic Numbers*, INTEGERS 26 (2026), Article A109,
-  pp. 1–16, Theorems 5 and 6 and Proposition 4.
+  pp. 1–16, Theorems 4–6 and Propositions 2 and 4.
 -/
 
 namespace MetaMathlibExt
@@ -649,5 +652,177 @@ public theorem sum_four_pow_centralBinom_oddHarmonic_eq_stirling (n r : ℕ) :
           (-2 * ((oddHarmonic (n + 1) : ℂ) - (oddHarmonic (k + 1) : ℂ)))) *
           ((4 : ℂ) ^ n * Ring.choose ((n : ℂ) + 1 / 2) (n - k)) := by ring
       _ = _ := by rw [choose_add_half_scaled n k hkn]; dsimp [s]; ring
+
+namespace centralBinomPowSum_oddHarmonic_eq_rStirling
+
+open sum_four_pow_centralBinom_oddHarmonic_eq_stirling
+open sum_choose_sub_harmonic_diff_stirling (shiftedCoeff)
+
+-- Rewrite the ratio in `choose_add_half_scaled` in the form used in Proposition 2.
+-- Both binomial products give (2n+1)! after multiplication by (k! (n-k)!)².
+private theorem choose_add_half_scaled_choose (n k : ℕ) (hk : k ≤ n) :
+    (4 : ℂ) ^ n * Ring.choose ((n : ℂ) + 1 / 2) (n - k) =
+      4 ^ k * ((2 * n + 1).choose (2 * k + 1) : ℂ) * ((n - k).centralBinom : ℂ) /
+        (n.choose k : ℂ) := by
+  have hfac (a b : ℕ) (hab : b ≤ a) :
+      (a.choose b : ℂ) * (b.factorial : ℂ) * ((a - b).factorial : ℂ) =
+        (a.factorial : ℂ) := by
+    exact_mod_cast Nat.choose_mul_factorial_mul_factorial hab
+  have hcentral (a : ℕ) :
+      (a.centralBinom : ℂ) * (a.factorial : ℂ) ^ 2 = ((2 * a).factorial : ℂ) := by
+    have h := hfac (2 * a) a (by omega)
+    rwa [show 2 * a - a = a by omega, ← Nat.centralBinom_eq_two_mul_choose,
+      mul_assoc, ← pow_two] at h
+  have hodd (a : ℕ) :
+      (2 * (a : ℂ) + 1) * a.centralBinom * (a.factorial : ℂ) ^ 2 =
+        ((2 * a + 1).factorial : ℂ) := by
+    rw [Nat.factorial_succ, Nat.cast_mul, ← hcentral, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat,
+      Nat.cast_one, mul_assoc]
+  have hfactorial (a : ℕ) : (a.factorial : ℂ) ≠ 0 := by
+    exact_mod_cast Nat.factorial_ne_zero a
+  have hbin : ((2 * n + 1).choose (2 * k + 1) : ℂ) * ((n - k).centralBinom : ℂ) *
+      ((2 * (k : ℂ) + 1) * k.centralBinom) =
+        (2 * (n : ℂ) + 1) * n.centralBinom * (n.choose k : ℂ) ^ 2 := by
+    apply mul_right_cancel₀ (b := ((k.factorial : ℂ) * ((n - k).factorial : ℂ)) ^ 2)
+      (pow_ne_zero _ (mul_ne_zero (hfactorial _) (hfactorial _)))
+    calc
+      _ = ((2 * n + 1).choose (2 * k + 1) : ℂ) *
+          ((2 * k + 1).factorial : ℂ) * ((2 * (n - k)).factorial : ℂ) := by
+        rw [← hodd, ← hcentral]
+        ring
+      _ = ((2 * n + 1).factorial : ℂ) := by
+        simpa only [show 2 * n + 1 - (2 * k + 1) = 2 * (n - k) by omega] using
+          hfac (2 * n + 1) (2 * k + 1) (by omega)
+      _ = _ := by
+        rw [← hodd, ← hfac n k hk]
+        ring
+  have hkodd : (2 * (k : ℂ) + 1) ≠ 0 := by exact_mod_cast Nat.succ_ne_zero (2 * k)
+  have hkcentral : (k.centralBinom : ℂ) ≠ 0 := by exact_mod_cast Nat.centralBinom_ne_zero k
+  have hchoose : (n.choose k : ℂ) ≠ 0 := by exact_mod_cast (Nat.choose_pos hk).ne'
+  rw [choose_add_half_scaled n k hk]
+  field_simp
+  linear_combination -hbin
+
+-- The signs from the negative half-integer coefficient cancel on the left of Theorem 4.
+private theorem signed_choose_neg_half (k : ℕ) :
+    (-1 : ℂ) ^ k * Ring.choose (-(1 / 2)) k = (k.centralBinom : ℂ) / 4 ^ k := by
+  have hsign : (-1 : ℂ) ^ k * (-1) ^ k = 1 := by
+    rw [← pow_add, ← two_mul, pow_mul]
+    norm_num
+  apply (eq_div_iff (pow_ne_zero _ (by norm_num))).2
+  calc
+    _ = (-1 : ℂ) ^ k * (4 ^ k * Ring.choose (-(1 / 2)) k) := by ring
+    _ = _ := by rw [choose_neg_half_scaled, ← mul_assoc, hsign, one_mul]
+
+private theorem scaled_oddHarmonic_sum (n r : ℕ) :
+    (4 : ℂ) ^ n * (centralBinomPowSum oddHarmonic r n : ℂ) =
+      ∑ k ∈ range (min r n + 1), shiftedCoeff n r k *
+        (4 ^ n * Ring.choose ((n : ℂ) + 1 / 2) (n - k)) *
+          ((oddHarmonic (n + 1) : ℂ) - (oddHarmonic (k + 1) : ℂ)) := by
+  have ht (m : ℤ) : (-(1 / 2) : ℂ) ≠ m := fun h =>
+    half_ne_int (-m) (by rw [Int.cast_neg, ← h, neg_neg])
+  have heq : (centralBinomPowSum oddHarmonic r n : ℂ) =
+      ∑ k ∈ range (min r n + 1), shiftedCoeff n r k *
+        Ring.choose ((n : ℂ) + 1 / 2) (n - k) *
+          ((oddHarmonic (n + 1) : ℂ) - (oddHarmonic (k + 1) : ℂ)) := by
+    apply mul_left_cancel₀ (a := (-2 : ℂ)) (by norm_num)
+    rw [centralBinomPowSum]
+    push_cast
+    rw [mul_sum, mul_sum]
+    convert sum_choose_harmonic_diff_rStirling n r (-(1 / 2)) ht using 1
+    · apply sum_congr rfl
+      intro k _
+      rw [show (-(1 / 2) + 1 : ℂ) = 1 / 2 by norm_num,
+        show (-(1 / 2) - k + 1 : ℂ) = 1 / 2 - k by ring, digamma_half_sub]
+      calc
+        _ = -2 * (((-1 : ℂ) ^ k * Ring.choose (-(1 / 2)) k) *
+            (k : ℂ) ^ r * (oddHarmonic k : ℂ)) := by rw [signed_choose_neg_half]
+        _ = _ := by ring
+    · apply sum_congr rfl
+      intro k _
+      have hn := digamma_half_add (n + 1)
+      have hk := digamma_half_add (k + 1)
+      push_cast at hn hk
+      have hdiff : Complex.digamma ((k : ℂ) - (-(1 / 2)) + 1) -
+          Complex.digamma ((n : ℂ) - (-(1 / 2)) + 1) =
+            -2 * ((oddHarmonic (n + 1) : ℂ) - (oddHarmonic (k + 1) : ℂ)) := by
+        rw [show ((k : ℂ) - (-(1 / 2)) + 1) = 1 / 2 + ((k : ℂ) + 1) by ring,
+          show ((n : ℂ) - (-(1 / 2)) + 1) = 1 / 2 + ((n : ℂ) + 1) by ring]
+        linear_combination hk - hn
+      rw [hdiff, sub_neg_eq_add, shiftedCoeff]
+      ring
+  rw [heq, mul_sum]
+  exact sum_congr rfl fun _ _ => by ring
+
+end centralBinomPowSum_oddHarmonic_eq_rStirling
+
+open centralBinomPowSum_oddHarmonic_eq_rStirling
+  sum_four_pow_centralBinom_oddHarmonic_eq_stirling in
+open sum_choose_sub_harmonic_diff_stirling (shiftedCoeff) in
+/-- **Odd harmonic central binomial sums via r-Stirling numbers.** For natural numbers $n$ and
+$r$, let $O_m = \sum_{i=1}^{m} 1/(2i-1)$ be the odd harmonic numbers, ${a \brace b}_s$ the
+r-Stirling numbers of the second kind, and $S_r^O(n) = \sum_{k=0}^{n} \binom{2k}{k} 4^{-k} k^r O_k$,
+with $0^0 = 1$. Then
+$$S_r^O(n) = \frac{1}{4^n} \sum_{k=0}^{\min(r,n)} (-1)^k k! {r+n-k \brace n}_{n-k} 4^k
+\binom{2n+1}{2k+1} \binom{2(n-k)}{n-k} \binom{n}{k}^{-1} (O_{n+1} - O_{k+1}).$$
+Moreover $S_0^O(n) = (2n+1) \binom{2n}{n} 4^{-n} (O_{n+1} - 1)$ and
+$S_1^O(n) = \frac{n(2n+1)}{3} \binom{2n}{n} 4^{-n} \big(O_{n+1} - \frac{1}{3}\big)$.
+
+Source: Kunle Adegoke and Robert Frontczak, *Three Classes of Combinatorial Sums Involving
+Central Binomial Coefficients and Harmonic Numbers*, INTEGERS 26 (2026), Article A109,
+Proposition 2 (`integers-2026-A109-prop-2`). -/
+public theorem centralBinomPowSum_oddHarmonic_eq_rStirling (n r : ℕ) :
+    centralBinomPowSum oddHarmonic r n =
+        1 / 4 ^ n * ∑ k ∈ range (min r n + 1),
+          (-1) ^ k * k.factorial * (rStirlingSecond (r + (n - k)) n (n - k) : ℚ) * 4 ^ k *
+            ((2 * n + 1).choose (2 * k + 1) : ℚ) * ((n - k).centralBinom : ℚ) /
+              (n.choose k : ℚ) * (oddHarmonic (n + 1) - oddHarmonic (k + 1)) ∧
+      centralBinomPowSum oddHarmonic 0 n =
+        (2 * n + 1) * (n.centralBinom : ℚ) / 4 ^ n * (oddHarmonic (n + 1) - 1) ∧
+      centralBinomPowSum oddHarmonic 1 n =
+        n * (2 * n + 1) / 3 * (n.centralBinom : ℚ) / 4 ^ n * (oddHarmonic (n + 1) - 1 / 3) := by
+  have hfour : (4 : ℂ) ^ n ≠ 0 := pow_ne_zero _ (by norm_num)
+  have hodd1 : oddHarmonic 1 = 1 := by norm_num [oddHarmonic_succ]
+  have hdiag : rStirlingSecond n n n = 1 := by
+    simpa using rStirlingSecond_add_self 0 n
+  refine ⟨?_, ?_, ?_⟩
+  · apply Rat.cast_injective (α := ℂ)
+    push_cast
+    apply mul_left_cancel₀ hfour
+    rw [scaled_oddHarmonic_sum]
+    rw [← mul_assoc, mul_one_div_cancel hfour, one_mul]
+    apply sum_congr rfl
+    intro k hk
+    have hkn := (Nat.le_of_lt_succ (mem_range.mp hk)).trans (min_le_right r n)
+    rw [choose_add_half_scaled_choose n k hkn, shiftedCoeff]
+    ring
+  · apply Rat.cast_injective (α := ℂ)
+    push_cast
+    apply mul_left_cancel₀ hfour
+    rw [scaled_oddHarmonic_sum]
+    norm_num [shiftedCoeff, hdiag, choose_half_diagonal_scaled, hodd1]
+    field_simp
+  · by_cases hn : n = 0
+    · subst n
+      simp [centralBinomPowSum_zero]
+    have hle : 1 ≤ n := by omega
+    have hst0 : rStirlingSecond (1 + n) n n = n := by
+      simpa using rStirlingSecond_add_self 1 n
+    have hst1 : rStirlingSecond (1 + (n - 1)) n (n - 1) = 1 := by
+      simpa [show 1 + (n - 1) = n by omega, sum_range_succ, Nat.stirlingSecond] using
+        rStirlingSecond_add_add 1 1 (n - 1)
+    have hbin1 := choose_add_half_scaled n 1 hle
+    have hcentral1 : (1 : ℕ).centralBinom = 2 := rfl
+    norm_num [Nat.choose_one_right, hcentral1] at hbin1
+    have hodd2 : oddHarmonic 2 = 4 / 3 := by
+      norm_num [oddHarmonic_succ 1, hodd1]
+    apply Rat.cast_injective (α := ℂ)
+    push_cast
+    apply mul_left_cancel₀ hfour
+    rw [scaled_oddHarmonic_sum, min_eq_left hle]
+    norm_num [sum_range_succ, shiftedCoeff, hst0, hst1, hodd1, hodd2,
+      choose_half_diagonal_scaled, hbin1]
+    field_simp
+    ring
 
 end MetaMathlibExt
