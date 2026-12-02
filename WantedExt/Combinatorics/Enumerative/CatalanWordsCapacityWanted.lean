@@ -38,7 +38,6 @@ public theorem wordCapacity_figure_one :
     wordCapacity ![1, 2, 2, 3, 4, 1, 1, 2, 3, 2, 1, 2, 3, 2, 3] = 10 := by
   decide
 
-
 /-- **Capacity distribution of restricted smooth words ending in their largest letter.** For
 natural numbers $n$ and $i$, $s^*(n, i; q)$ is the polynomial $\sum_w q^{\mathrm{cap}(w)}$ in
 $\mathbb{Z}[q]$, where $w$ ranges over the restricted smooth words of length $n$ (smooth words
