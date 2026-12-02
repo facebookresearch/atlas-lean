@@ -617,6 +617,44 @@ theorem kellyFraction_mem_Icc (o : Matrix (Fin 2) (Fin 2) ℝ) (p : ℝ) :
   rw [kellyFraction_eq_clampK]
   exact clampK_mem _ _ _ _ _
 
+theorem kelly_mulVec_zero_pos {o : Matrix (Fin 2) (Fin 2) ℝ} (ho : ∀ i j, 0 ≤ o i j)
+    (h0 : o 0 1 < o 0 0) (h1 : o 1 0 < o 1 1) {p : ℝ} (hp : 0 < p) :
+    0 < (o *ᵥ ![kellyFraction o p, 1 - kellyFraction o p]) 0 := by
+  rw [mulVec_two_zero, kellyFraction_eq_clampK]
+  exact fit0_pos (ho 0 1) (ho 1 0) (sub_pos.mpr h0) (sub_pos.mpr h1) hp
+
+theorem kelly_mulVec_one_pos {o : Matrix (Fin 2) (Fin 2) ℝ} (ho : ∀ i j, 0 ≤ o i j)
+    (h0 : o 0 1 < o 0 0) (h1 : o 1 0 < o 1 1) {p : ℝ} (hp : p < 1) :
+    0 < (o *ᵥ ![kellyFraction o p, 1 - kellyFraction o p]) 1 := by
+  rw [mulVec_two_one, kellyFraction_eq_clampK]
+  exact fit1_pos (ho 0 1) (ho 1 0) (sub_pos.mpr h0) (sub_pos.mpr h1) hp
+
+/-- The Kuhn–Tucker inequality of the Kelly fraction: `p ō₁(f) / ō₁(f*) + (1 - p) ō₂(f) / ō₂(f*)
+≤ 1` for every `f ∈ [0, 1]`, where `f*` is the Kelly fraction. -/
+theorem kelly_ratio_le {o : Matrix (Fin 2) (Fin 2) ℝ} (ho : ∀ i j, 0 ≤ o i j)
+    (h0 : o 0 1 < o 0 0) (h1 : o 1 0 < o 1 1) {p f : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
+    (hf0 : 0 ≤ f) (hf1 : f ≤ 1) :
+    p * ((o *ᵥ ![f, 1 - f]) 0 / (o *ᵥ ![kellyFraction o p, 1 - kellyFraction o p]) 0) +
+      (1 - p) * ((o *ᵥ ![f, 1 - f]) 1 /
+        (o *ᵥ ![kellyFraction o p, 1 - kellyFraction o p]) 1) ≤ 1 := by
+  rw [mulVec_two_zero, mulVec_two_zero, mulVec_two_one, mulVec_two_one, kellyFraction_eq_clampK,
+    ← mul_div_assoc, ← mul_div_assoc]
+  exact ratio_le (ho 0 1) (ho 1 0) (sub_pos.mpr h0) (sub_pos.mpr h1) hp0 hp1 hf0 hf1
+
+theorem eq_of_mulVec_two_zero_eq {o : Matrix (Fin 2) (Fin 2) ℝ} (h0 : o 0 1 < o 0 0) {f g : ℝ}
+    (h : (o *ᵥ ![f, 1 - f]) 0 = (o *ᵥ ![g, 1 - g]) 0) : f = g := by
+  rw [mulVec_two_zero, mulVec_two_zero] at h
+  exact mul_left_cancel₀ (sub_pos.mpr h0).ne' (by linarith)
+
+theorem eq_of_mulVec_two_one_eq {o : Matrix (Fin 2) (Fin 2) ℝ} (h1 : o 1 0 < o 1 1) {f g : ℝ}
+    (h : (o *ᵥ ![f, 1 - f]) 1 = (o *ᵥ ![g, 1 - g]) 1) : f = g := by
+  rw [mulVec_two_one, mulVec_two_one] at h
+  exact mul_left_cancel₀ (sub_pos.mpr h1).ne' (by linarith)
+
+theorem mulVec_two_nonneg {o : Matrix (Fin 2) (Fin 2) ℝ} (ho : ∀ i j, 0 ≤ o i j) {f : ℝ}
+    (hf0 : 0 ≤ f) (hf1 : f ≤ 1) (i : Fin 2) : 0 ≤ (o *ᵥ ![f, 1 - f]) i :=
+  mulVec_nonneg ho (fun j => by fin_cases j <;> simp [hf0, hf1]) i
+
 end TwoEnvironments
 
 /-! ### Fair randomization of the initial sizes -/
@@ -843,6 +881,47 @@ private lemma psi_self (hW : pdf.IsUniform W₀ (Icc 0 L) P) (hV : pdf.IsUniform
   linarith
 
 
+private lemma psi_le (hW : pdf.IsUniform W₀ (Icc 0 L) P) (hV : pdf.IsUniform V₀ (Icc 0 L) P)
+    (hWV : IndepFun W₀ V₀ P) (hWm : Measurable W₀) (hVm : Measurable V₀) (hL : 0 < L)
+    {a b : ℝ} (ha : 0 ≤ a) (hb : 0 < b) :
+    P.real {ω | V₀ ω * b < W₀ ω * a} ≤ a / b / 2 ∧
+      (b < a → P.real {ω | V₀ ω * b < W₀ ω * a} < a / b / 2) := by
+  have hset : {ω | V₀ ω * b < W₀ ω * a} = {ω | b * V₀ ω < a * W₀ ω} := by
+    ext ω
+    simp only [mem_ofPred_eq, mul_comm]
+  rw [hset, div_div, mul_comm b 2]
+  exact prob_lt_le hW hV hWV hWm hVm hL ha hb
+
+private lemma psi_add_le' (hW : pdf.IsUniform W₀ (Icc 0 L) P) (hV : pdf.IsUniform V₀ (Icc 0 L) P)
+    (hWV : IndepFun W₀ V₀ P) (hWm : Measurable W₀) (hVm : Measurable V₀) (a b : ℝ) :
+    P.real {ω | V₀ ω * b < W₀ ω * a} + P.real {ω | V₀ ω * a < W₀ ω * b} ≤ 1 := by
+  have h1 : {ω | V₀ ω * b < W₀ ω * a} = {ω | b * V₀ ω < a * W₀ ω} := by
+    ext ω
+    simp only [mem_ofPred_eq, mul_comm]
+  have h2 : {ω | V₀ ω * a < W₀ ω * b} = {ω | a * V₀ ω < b * W₀ ω} := by
+    ext ω
+    simp only [mem_ofPred_eq, mul_comm]
+  rw [h1, h2]
+  exact psi_add_le hW hV hWV hWm hVm a b
+
+private lemma psi_add_eq' (hW : pdf.IsUniform W₀ (Icc 0 L) P) (hV : pdf.IsUniform V₀ (Icc 0 L) P)
+    (hWV : IndepFun W₀ V₀ P) (hWm : Measurable W₀) (hVm : Measurable V₀) {a : ℝ} (ha : 0 < a)
+    (b : ℝ) : P.real {ω | V₀ ω * b < W₀ ω * a} + P.real {ω | V₀ ω * a < W₀ ω * b} = 1 := by
+  have h1 : {ω | V₀ ω * b < W₀ ω * a} = {ω | b * V₀ ω < a * W₀ ω} := by
+    ext ω
+    simp only [mem_ofPred_eq, mul_comm]
+  have h2 : {ω | V₀ ω * a < W₀ ω * b} = {ω | a * V₀ ω < b * W₀ ω} := by
+    ext ω
+    simp only [mem_ofPred_eq, mul_comm]
+  rw [h1, h2]
+  exact psi_add_eq hW hV hWV hWm hVm ha b
+
+private lemma psi_self' (hW : pdf.IsUniform W₀ (Icc 0 L) P) (hV : pdf.IsUniform V₀ (Icc 0 L) P)
+    (hWV : IndepFun W₀ V₀ P) (hWm : Measurable W₀) (hVm : Measurable V₀) {a : ℝ} (ha : 0 < a) :
+    P.real {ω | V₀ ω * a < W₀ ω * a} = 1 / 2 := by
+  have := psi_add_eq' hW hV hWV hWm hVm ha a
+  linarith
+
 end FairRandomization
 
 /-! ### The competitive game -/
@@ -951,5 +1030,368 @@ private lemma payoff_eq_sum {X : ℕ → Ω → Fin k} (hX : ∀ t, Measurable (
   · exact fun x _ => (hE (measurableSet_singleton x)).inter (hpair (hSm x))
 
 end Competition
+
+/-! ### Two environments: the competitive equilibrium -/
+
+section CompetitionTwo
+
+open Finset
+
+variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+
+private lemma fin_two_cases (i : Fin 2) : i = 0 ∨ i = 1 := by
+  fin_cases i <;> simp
+
+-- The probability `P(X_t = i)` when `P(X_t = 0) = q t`.
+private noncomputable def envWeight (q : ℕ → ℝ) (t : ℕ) (i : Fin 2) : ℝ :=
+  if i = 0 then q t else 1 - q t
+
+-- The probability of an environment path of length `n`.
+private noncomputable def pathWeight (q : ℕ → ℝ) {n : ℕ} (x : Fin n → Fin 2) : ℝ :=
+  ∏ t : Fin n, envWeight q t (x t)
+
+-- The lineage size along an environment path of length `n`.
+private noncomputable def pathSize (o : Matrix (Fin 2) (Fin 2) ℝ) (f : ℝ) {n : ℕ}
+    (x : Fin n → Fin 2) : ℝ :=
+  ∏ t : Fin n, (o *ᵥ ![f, 1 - f]) (x t)
+
+private lemma prob_env {X : ℕ → Ω → Fin 2} (hX : ∀ t, Measurable (X t)) {q : ℕ → ℝ}
+    (hq : ∀ t, P.real {ω | X t ω = 0} = q t) (t : ℕ) (i : Fin 2) :
+    P.real {ω | X t ω = i} = envWeight q t i := by
+  rcases fin_two_cases i with rfl | rfl
+  · simp [envWeight, hq]
+  · have hset : {ω | X t ω = 1} = {ω | X t ω = 0}ᶜ := by
+      ext ω
+      rcases fin_two_cases (X t ω) with h | h <;> simp [h]
+    have hm : MeasurableSet {ω | X t ω = 0} := (hX t) (measurableSet_singleton 0)
+    rw [hset, probReal_compl_eq_one_sub hm, hq]
+    simp [envWeight]
+
+private lemma sum_pathWeight_mul_prod (q : ℕ → ℝ) (n : ℕ) (h : Fin 2 → ℝ) :
+    ∑ x : Fin n → Fin 2, pathWeight q x * ∏ t, h (x t) =
+      ∏ t : Fin n, (q t * h 0 + (1 - q t) * h 1) := by
+  simp only [pathWeight, ← Finset.prod_mul_distrib]
+  rw [← Fintype.piFinset_univ, ← Finset.prod_univ_sum (fun _ : Fin n => (univ : Finset (Fin 2)))
+    (fun (t : Fin n) (i : Fin 2) => envWeight q t i * h i)]
+  refine Finset.prod_congr rfl fun t _ => ?_
+  simp [Fin.sum_univ_two, envWeight]
+
+private lemma sum_pathWeight (q : ℕ → ℝ) (n : ℕ) :
+    ∑ x : Fin n → Fin 2, pathWeight q x = 1 := by
+  have := sum_pathWeight_mul_prod q n (fun _ => 1)
+  simp only [Finset.prod_const_one, mul_one] at this
+  simpa using this
+
+private lemma pathWeight_nonneg {q : ℕ → ℝ} (hq01 : ∀ t, 0 ≤ q t ∧ q t ≤ 1) {n : ℕ}
+    (x : Fin n → Fin 2) : 0 ≤ pathWeight q x := by
+  refine Finset.prod_nonneg fun t _ => ?_
+  unfold envWeight
+  split_ifs
+  · exact (hq01 t).1
+  · linarith [(hq01 t).2]
+
+private lemma envWeight_pos_of_pathWeight_pos {q : ℕ → ℝ} (hq01 : ∀ t, 0 ≤ q t ∧ q t ≤ 1)
+    {n : ℕ} {x : Fin n → Fin 2} (hx : 0 < pathWeight q x) (t : Fin n) :
+    0 < envWeight q t (x t) := by
+  have hne := (Finset.prod_ne_zero_iff.mp hx.ne') t (mem_univ t)
+  have hnn : 0 ≤ envWeight q t (x t) := by
+    unfold envWeight
+    split_ifs
+    · exact (hq01 t).1
+    · linarith [(hq01 t).2]
+  exact lt_of_le_of_ne hnn (Ne.symm hne)
+
+/-- AM–GM: nonnegative numbers with mean at most `1` have product at most `1`, with equality only
+when they all equal `1`. -/
+private lemma prod_le_one_of_mean {n : ℕ} (hn : 0 < n) {S : Fin n → ℝ} (hS : ∀ t, 0 ≤ S t)
+    (hmean : ∑ t, (1 / (n : ℝ)) * S t ≤ 1) :
+    ∏ t, S t ≤ 1 ∧ (∏ t, S t = 1 → ∀ t, S t = 1) := by
+  have hn' : (0 : ℝ) < n := by exact_mod_cast hn
+  have hw : ∑ _t : Fin n, (1 / (n : ℝ)) = 1 := by
+    rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+    field_simp
+  have hamgm := Real.geom_mean_le_arith_mean_weighted univ (fun _ => 1 / (n : ℝ)) S
+    (fun _ _ => by positivity) hw (fun t _ => hS t)
+  rw [Real.finsetProd_rpow _ _ (fun t _ => hS t)] at hamgm
+  have hP : 0 ≤ ∏ t, S t := Finset.prod_nonneg fun t _ => hS t
+  have hle : ∏ t, S t ≤ 1 := by
+    by_contra h
+    push Not at h
+    have : 1 < (∏ t, S t) ^ (1 / (n : ℝ)) := Real.one_lt_rpow h (by positivity)
+    linarith
+  refine ⟨hle, fun heq t => ?_⟩
+  have hone : (∏ t, S t) ^ (1 / (n : ℝ)) = 1 := by rw [heq, Real.one_rpow]
+  have hmean1 : ∑ t, (1 / (n : ℝ)) * S t = 1 := le_antisymm hmean ((le_of_eq hone.symm).trans hamgm)
+  have heqmean : ∏ t, S t ^ (1 / (n : ℝ)) = ∑ t, (1 / (n : ℝ)) * S t := by
+    rw [Real.finsetProd_rpow _ _ (fun t _ => hS t), hone, hmean1]
+  have hall := (Real.geom_mean_eq_arith_mean_weighted_iff_of_pos univ (fun _ => 1 / (n : ℝ)) S
+    (fun _ _ => by positivity) hw (fun t _ => hS t)).mp heqmean
+  have hconst : ∑ s, (1 / (n : ℝ)) * S s = S t := by
+    rw [Finset.sum_congr rfl fun s _ => by rw [hall s (mem_univ s) t (mem_univ t)], ← Finset.sum_mul,
+      hw, one_mul]
+  rw [← hconst, hmean1]
+
+private lemma mean_nonneg {q : ℕ → ℝ} (hq01 : ∀ t, 0 ≤ q t ∧ q t ≤ 1) (n : ℕ) :
+    0 ≤ (∑ t ∈ range n, q t) / n :=
+  div_nonneg (Finset.sum_nonneg fun t _ => (hq01 t).1) (Nat.cast_nonneg n)
+
+private lemma mean_le_one {q : ℕ → ℝ} (hq01 : ∀ t, 0 ≤ q t ∧ q t ≤ 1) {n : ℕ} (hn : 0 < n) :
+    (∑ t ∈ range n, q t) / n ≤ 1 := by
+  have hn' : (0 : ℝ) < n := by exact_mod_cast hn
+  rw [div_le_one hn']
+  calc ∑ t ∈ range n, q t ≤ ∑ _t ∈ range n, (1 : ℝ) := Finset.sum_le_sum fun t _ => (hq01 t).2
+    _ = n := by simp
+
+private lemma mean_pos {q : ℕ → ℝ} (hq01 : ∀ t, 0 ≤ q t ∧ q t ≤ 1) {n t : ℕ} (ht : t < n)
+    (hqt : 0 < q t) : 0 < (∑ t ∈ range n, q t) / n := by
+  have hn' : (0 : ℝ) < n := by exact_mod_cast (Nat.zero_lt_of_lt ht)
+  refine div_pos ?_ hn'
+  exact lt_of_lt_of_le hqt (Finset.single_le_sum (fun s _ => (hq01 s).1) (mem_range.mpr ht))
+
+private lemma mean_lt_one {q : ℕ → ℝ} (hq01 : ∀ t, 0 ≤ q t ∧ q t ≤ 1) {n t : ℕ} (ht : t < n)
+    (hqt : q t < 1) : (∑ t ∈ range n, q t) / n < 1 := by
+  have hn' : (0 : ℝ) < n := by exact_mod_cast (Nat.zero_lt_of_lt ht)
+  rw [div_lt_one hn']
+  have h1 : 0 < ∑ s ∈ range n, (1 - q s) :=
+    lt_of_lt_of_le (sub_pos.mpr hqt)
+      (Finset.single_le_sum (f := fun s => 1 - q s) (fun s _ => by linarith [(hq01 s).2])
+        (mem_range.mpr ht))
+  rw [Finset.sum_sub_distrib] at h1
+  simpa using h1
+
+/-- The competitive game for independent environments, with `P(X_t = 0) = q t`: against the
+Kelly fraction `f*` of the mean `q̄` over the horizon, every other strategy has payoff below
+`1 / 2`, and the payoffs of two strategies sum to at most `1`. -/
+private lemma competition_core {o : Matrix (Fin 2) (Fin 2) ℝ} (ho : ∀ i j, 0 ≤ o i j)
+    (h0 : o 0 1 < o 0 0) (h1 : o 1 0 < o 1 1) {X : ℕ → Ω → Fin 2} (hX : ∀ t, Measurable (X t))
+    (hind : iIndepFun X P) {q : ℕ → ℝ} (hq : ∀ t, P.real {ω | X t ω = 0} = q t)
+    {W₀ V₀ : Ω → ℝ} {L : ℝ} (hL : 0 < L) (hW : pdf.IsUniform W₀ (Set.Icc 0 L) P)
+    (hV : pdf.IsUniform V₀ (Set.Icc 0 L) P) (hWm : Measurable W₀) (hVm : Measurable V₀)
+    (hWV : IndepFun W₀ V₀ P) (hWVX : IndepFun (fun ω => (W₀ ω, V₀ ω)) (fun ω t => X t ω) P)
+    {n : ℕ} (hn : 0 < n) (fK : ℝ) (hfK : fK = kellyFraction o ((∑ t ∈ range n, q t) / n)) :
+    competitivePayoff P o X W₀ V₀ n ![fK, 1 - fK] ![fK, 1 - fK] = 1 / 2 ∧
+      (∀ f ∈ Set.Icc (0 : ℝ) 1, f ≠ fK →
+        competitivePayoff P o X W₀ V₀ n ![f, 1 - f] ![fK, 1 - fK] < 1 / 2) ∧
+      (∀ f g : ℝ, competitivePayoff P o X W₀ V₀ n ![f, 1 - f] ![g, 1 - g] +
+        competitivePayoff P o X W₀ V₀ n ![g, 1 - g] ![f, 1 - f] ≤ 1) ∧
+      (∀ g : ℝ, competitivePayoff P o X W₀ V₀ n ![fK, 1 - fK] ![g, 1 - g] +
+        competitivePayoff P o X W₀ V₀ n ![g, 1 - g] ![fK, 1 - fK] = 1) := by
+  have hq01 : ∀ t, 0 ≤ q t ∧ q t ≤ 1 := fun t =>
+    ⟨hq t ▸ measureReal_nonneg, hq t ▸ measureReal_le_one⟩
+  set qb := (∑ t ∈ range n, q t) / n with hqb
+  have hqb0 : 0 ≤ qb := mean_nonneg hq01 n
+  have hqb1 : qb ≤ 1 := mean_le_one hq01 hn
+  have hfK01 : 0 ≤ fK ∧ fK ≤ 1 := hfK ▸ kellyFraction_mem_Icc o qb
+  -- the payoff as an average over environment paths
+  have hM : ∀ f g : ℝ, competitivePayoff P o X W₀ V₀ n ![f, 1 - f] ![g, 1 - g] =
+      ∑ x : Fin n → Fin 2, pathWeight q x *
+        P.real {ω | V₀ ω * pathSize o g x < W₀ ω * pathSize o f x} := by
+    intro f g
+    rw [payoff_eq_sum hX hWm hVm hWVX]
+    refine Finset.sum_congr rfl fun x _ => ?_
+    rw [prob_path hind, Finset.prod_congr rfl (fun (t : Fin n) _ => prob_env hX hq (t : ℕ) (x t))]
+    rfl
+  -- the Kelly lineage has positive size on every path of positive probability
+  have hc0 : (∃ t : Fin n, 0 < q t) → 0 < (o *ᵥ ![fK, 1 - fK]) 0 := by
+    rintro ⟨t, ht⟩
+    rw [hfK]
+    exact kelly_mulVec_zero_pos ho h0 h1 (mean_pos hq01 t.isLt ht)
+  have hc1 : (∃ t : Fin n, q t < 1) → 0 < (o *ᵥ ![fK, 1 - fK]) 1 := by
+    rintro ⟨t, ht⟩
+    rw [hfK]
+    exact kelly_mulVec_one_pos ho h0 h1 (mean_lt_one hq01 t.isLt ht)
+  have hKpos : ∀ x : Fin n → Fin 2, 0 < pathWeight q x → 0 < pathSize o fK x := by
+    intro x hx
+    refine Finset.prod_pos fun t _ => ?_
+    have hw := envWeight_pos_of_pathWeight_pos hq01 hx t
+    rcases fin_two_cases (x t) with hxt | hxt
+    · rw [hxt] at hw ⊢
+      simp only [envWeight, ite_true] at hw
+      exact hc0 ⟨t, hw⟩
+    · rw [hxt] at hw ⊢
+      simp only [envWeight, one_ne_zero, ite_false, sub_pos] at hw
+      exact hc1 ⟨t, hw⟩
+  have hπ0 := pathWeight_nonneg hq01 (n := n)
+  -- payoffs of `f*` against itself
+  have hself : competitivePayoff P o X W₀ V₀ n ![fK, 1 - fK] ![fK, 1 - fK] = 1 / 2 := by
+    rw [hM]
+    calc ∑ x : Fin n → Fin 2, pathWeight q x *
+          P.real {ω | V₀ ω * pathSize o fK x < W₀ ω * pathSize o fK x}
+        = ∑ x : Fin n → Fin 2, pathWeight q x * (1 / 2) := by
+          refine Finset.sum_congr rfl fun x _ => ?_
+          rcases (hπ0 x).lt_or_eq with hx | hx
+          · rw [psi_self' hW hV hWV hWm hVm (hKpos x hx)]
+          · rw [← hx, zero_mul, zero_mul]
+      _ = 1 / 2 := by rw [← Finset.sum_mul, sum_pathWeight, one_mul]
+  -- the sum of the two payoffs
+  have hsum : ∀ f g : ℝ, competitivePayoff P o X W₀ V₀ n ![f, 1 - f] ![g, 1 - g] +
+      competitivePayoff P o X W₀ V₀ n ![g, 1 - g] ![f, 1 - f] ≤ 1 := by
+    intro f g
+    rw [hM, hM, ← Finset.sum_add_distrib]
+    calc ∑ x : Fin n → Fin 2, (pathWeight q x *
+          P.real {ω | V₀ ω * pathSize o g x < W₀ ω * pathSize o f x} +
+          pathWeight q x * P.real {ω | V₀ ω * pathSize o f x < W₀ ω * pathSize o g x})
+        ≤ ∑ x : Fin n → Fin 2, pathWeight q x := by
+          refine Finset.sum_le_sum fun x _ => ?_
+          rw [← mul_add]
+          exact mul_le_of_le_one_right (hπ0 x) (psi_add_le' hW hV hWV hWm hVm _ _)
+      _ = 1 := sum_pathWeight q n
+  have hsumK : ∀ g : ℝ, competitivePayoff P o X W₀ V₀ n ![fK, 1 - fK] ![g, 1 - g] +
+      competitivePayoff P o X W₀ V₀ n ![g, 1 - g] ![fK, 1 - fK] = 1 := by
+    intro g
+    rw [hM, hM, ← Finset.sum_add_distrib]
+    calc ∑ x : Fin n → Fin 2, (pathWeight q x *
+          P.real {ω | V₀ ω * pathSize o g x < W₀ ω * pathSize o fK x} +
+          pathWeight q x * P.real {ω | V₀ ω * pathSize o fK x < W₀ ω * pathSize o g x})
+        = ∑ x : Fin n → Fin 2, pathWeight q x := by
+          refine Finset.sum_congr rfl fun x _ => ?_
+          rw [← mul_add]
+          rcases (hπ0 x).lt_or_eq with hx | hx
+          · rw [psi_add_eq' hW hV hWV hWm hVm (hKpos x hx), mul_one]
+          · rw [← hx, zero_mul]
+      _ = 1 := sum_pathWeight q n
+  refine ⟨hself, ?_, hsum, hsumK⟩
+  -- the strict bound against `f*`
+  intro f hf hne
+  set α : Fin 2 → ℝ := fun i => (o *ᵥ ![f, 1 - f]) i / (o *ᵥ ![fK, 1 - fK]) i with hα
+  have hα0 : ∀ i, 0 ≤ α i := fun i =>
+    div_nonneg (mulVec_two_nonneg ho hf.1 hf.2 i) (mulVec_two_nonneg ho hfK01.1 hfK01.2 i)
+  set R : (Fin n → Fin 2) → ℝ := fun x => pathSize o f x / pathSize o fK x with hR
+  have hRprod : ∀ x, R x = ∏ t, α (x t) := fun x => by
+    simp only [hR, hα, pathSize, Finset.prod_div_distrib]
+  set S : Fin n → ℝ := fun t => q t * α 0 + (1 - q t) * α 1 with hS
+  have hS0 : ∀ t, 0 ≤ S t := fun t =>
+    add_nonneg (mul_nonneg (hq01 t).1 (hα0 0)) (mul_nonneg (by linarith [(hq01 t).2]) (hα0 1))
+  have hER : ∑ x, pathWeight q x * R x = ∏ t, S t := by
+    simp only [hRprod]
+    exact sum_pathWeight_mul_prod q n α
+  have hmean : ∑ t, (1 / (n : ℝ)) * S t ≤ 1 := by
+    have hn' : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
+    have hsumS : ∑ t, (1 / (n : ℝ)) * S t = qb * α 0 + (1 - qb) * α 1 := by
+      simp only [hS, hqb, ← Finset.mul_sum, Finset.sum_add_distrib, ← Finset.sum_mul,
+        Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+        nsmul_eq_mul, mul_one, Fin.sum_univ_eq_sum_range (fun t => q t) n]
+      field_simp
+    rw [hsumS]
+    have := kelly_ratio_le ho h0 h1 hqb0 hqb1 hf.1 hf.2
+    rw [← hfK] at this
+    exact this
+  obtain ⟨hprod_le, hprod_eq⟩ := prod_le_one_of_mean hn hS0 hmean
+  -- termwise comparison with the expected ratio
+  have hterm : ∀ x, pathWeight q x *
+      P.real {ω | V₀ ω * pathSize o fK x < W₀ ω * pathSize o f x} ≤
+        pathWeight q x * (R x / 2) := by
+    intro x
+    rcases (hπ0 x).lt_or_eq with hx | hx
+    · exact mul_le_mul_of_nonneg_left
+        (psi_le hW hV hWV hWm hVm hL (Finset.prod_nonneg fun t _ =>
+          mulVec_two_nonneg ho hf.1 hf.2 _) (hKpos x hx)).1 (hπ0 x)
+    · rw [← hx, zero_mul, zero_mul]
+  have hle : competitivePayoff P o X W₀ V₀ n ![f, 1 - f] ![fK, 1 - fK] ≤ (∏ t, S t) / 2 := by
+    rw [hM, ← hER, Finset.sum_div]
+    refine Finset.sum_le_sum fun x _ => ?_
+    rw [mul_div_assoc]
+    exact hterm x
+  by_contra hge
+  push Not at hge
+  have hprod1 : ∏ t, S t = 1 := le_antisymm hprod_le (by linarith)
+  have hall1 := hprod_eq hprod1
+  -- every term of the comparison is tight
+  have htight : ∀ x, pathWeight q x * (R x / 2) -
+      pathWeight q x * P.real {ω | V₀ ω * pathSize o fK x < W₀ ω * pathSize o f x} = 0 := by
+    have hzero : ∑ x, (pathWeight q x * (R x / 2) -
+        pathWeight q x * P.real {ω | V₀ ω * pathSize o fK x < W₀ ω * pathSize o f x}) = 0 := by
+      rw [Finset.sum_sub_distrib, ← hM]
+      have : ∑ x, pathWeight q x * (R x / 2) = (∏ t, S t) / 2 := by
+        rw [← hER, Finset.sum_div]
+        exact Finset.sum_congr rfl fun x _ => by ring
+      rw [this, hprod1]
+      linarith
+    intro x
+    exact (Finset.sum_eq_zero_iff_of_nonneg (fun x _ => sub_nonneg.mpr (hterm x))).mp hzero x
+      (mem_univ x)
+  have hRle : ∀ x, 0 < pathWeight q x → R x ≤ 1 := by
+    intro x hx
+    by_contra hR1
+    push Not at hR1
+    have hlt : pathSize o fK x < pathSize o f x := by
+      have := (one_lt_div (hKpos x hx)).mp hR1
+      exact this
+    have hstrict := (psi_le hW hV hWV hWm hVm hL (Finset.prod_nonneg fun t _ =>
+      mulVec_two_nonneg ho hf.1 hf.2 _) (hKpos x hx)).2 hlt
+    have := htight x
+    have : pathWeight q x * P.real {ω | V₀ ω * pathSize o fK x < W₀ ω * pathSize o f x} <
+        pathWeight q x * (R x / 2) := mul_lt_mul_of_pos_left hstrict hx
+    linarith
+  have hR1 : ∀ x, 0 < pathWeight q x → R x = 1 := by
+    have hzero : ∑ x, pathWeight q x * (1 - R x) = 0 := by
+      simp only [mul_sub, mul_one, Finset.sum_sub_distrib, sum_pathWeight, hER, hprod1, sub_self]
+    intro x hx
+    have := (Finset.sum_eq_zero_iff_of_nonneg (fun y _ => ?_)).mp hzero x (mem_univ x)
+    · rcases mul_eq_zero.mp this with h | h
+      · exact absurd h hx.ne'
+      · linarith
+    · rcases (hπ0 y).lt_or_eq with hy | hy
+      · exact mul_nonneg (hπ0 y) (sub_nonneg.mpr (hRle y hy))
+      · rw [← hy, zero_mul]
+  apply hne
+  by_cases hA : ∃ t₀ : Fin n, 0 < q t₀ ∧ q t₀ < 1
+  · obtain ⟨t₀, hqt₀, hqt₀'⟩ := hA
+    set x₀ : Fin n → Fin 2 := fun t => if 0 < q t then 0 else 1 with hx₀
+    set x₁ : Fin n → Fin 2 := Function.update x₀ t₀ 1 with hx₁
+    have hpos₀ : 0 < pathWeight q x₀ := by
+      refine Finset.prod_pos fun t _ => ?_
+      by_cases ht : 0 < q t
+      · simp [hx₀, ht, envWeight]
+      · have : q t = 0 := le_antisymm (not_lt.mp ht) (hq01 t).1
+        simp [hx₀, envWeight, this]
+    have hpos₁ : 0 < pathWeight q x₁ := by
+      refine Finset.prod_pos fun t _ => ?_
+      by_cases ht : t = t₀
+      · subst ht
+        simp [hx₁, envWeight, hqt₀']
+      · rw [hx₁, Function.update_of_ne ht]
+        by_cases ht' : 0 < q t
+        · simp [hx₀, ht', envWeight]
+        · have : q t = 0 := le_antisymm (not_lt.mp ht') (hq01 t).1
+          simp [hx₀, envWeight, this]
+    have hR₀ := hR1 x₀ hpos₀
+    have hR₁ := hR1 x₁ hpos₁
+    rw [hRprod, ← Finset.mul_prod_erase univ _ (mem_univ t₀)] at hR₀ hR₁
+    have hx₀t₀ : x₀ t₀ = 0 := by simp [hx₀, hqt₀]
+    have hx₁t₀ : x₁ t₀ = 1 := by simp [hx₁]
+    have herase : ∏ t ∈ univ.erase t₀, α (x₁ t) = ∏ t ∈ univ.erase t₀, α (x₀ t) :=
+      Finset.prod_congr rfl fun t ht => by
+        rw [hx₁, Function.update_of_ne (Finset.ne_of_mem_erase ht)]
+    rw [hx₀t₀] at hR₀
+    rw [hx₁t₀, herase] at hR₁
+    have hQ : ∏ t ∈ univ.erase t₀, α (x₀ t) ≠ 0 := by
+      intro h
+      rw [h, mul_zero] at hR₀
+      exact zero_ne_one hR₀
+    have hα01 : α 0 = α 1 := mul_right_cancel₀ hQ (hR₀.trans hR₁.symm)
+    have hpow : α 0 ^ n = 1 := by
+      have := hR1 x₀ hpos₀
+      rw [hRprod] at this
+      rw [← this, ← Fin.prod_const n (α 0)]
+      refine Finset.prod_congr rfl fun t _ => ?_
+      rcases fin_two_cases (x₀ t) with h | h <;> rw [h]
+      exact hα01
+    have hα1' : α 0 = 1 := (pow_eq_one_iff_of_nonneg (hα0 0) hn.ne').mp hpow
+    have hc := hc0 ⟨t₀, hqt₀⟩
+    exact eq_of_mulVec_two_zero_eq h0 ((div_eq_one_iff_eq hc.ne').mp hα1')
+  · push Not at hA
+    set t : Fin n := ⟨0, hn⟩
+    have hSt := hall1 t
+    rcases (hq01 t).1.lt_or_eq with hqt | hqt
+    · have hqt1 : q t = 1 := le_antisymm (hq01 t).2 (hA t hqt)
+      have hc := hc0 ⟨t, by rw [hqt1]; exact one_pos⟩
+      simp only [hS, hqt1, sub_self, zero_mul, add_zero, one_mul] at hSt
+      exact eq_of_mulVec_two_zero_eq h0 ((div_eq_one_iff_eq hc.ne').mp hSt)
+    · have hc := hc1 ⟨t, by rw [← hqt]; exact zero_lt_one⟩
+      simp only [hS, ← hqt, zero_mul, sub_zero, one_mul, zero_add] at hSt
+      exact eq_of_mulVec_two_one_eq h1 ((div_eq_one_iff_eq hc.ne').mp hSt)
+
+end CompetitionTwo
 
 end Domains.Biology.Ecology.KellyBetHedging
