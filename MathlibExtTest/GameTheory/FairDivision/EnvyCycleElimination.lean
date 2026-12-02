@@ -129,4 +129,31 @@ example : ∃ A n, Run pairValue [true, false] (fun _ => none) A n ∧
   · simpa only [Fintype.card_bool] using hbound
   · simpa only [pairValue_maximum] using hgap i j
 
+/-- The legal path that gives both goods to agent `false` is maximal. Its unassigned list is
+empty and the resulting run satisfies the uniform EF1, rotation-count and envy-gap bounds. -/
+example : ∃ k, Run pairValue [false, true] (fun _ => none) (give initial true false) k ∧
+    k ≤ 4 ∧ IsEF1 pairValue (give initial true false) ∧
+    ∀ i j, pairValue i (Indivisible.bundle (give initial true false) (some j)) -
+      pairValue i (Indivisible.bundle (give initial true false) (some i)) ≤ 3 := by
+  let A₀ : Bool → Option Bool := fun _ => none
+  have hsource : IsSource pairValue A₀ false := isSource_empty pairValue false
+  have hinitial : give A₀ false false = initial := by
+    funext x
+    cases x <;> simp [give_apply, A₀, initial]
+  have first : Step pairValue ([false, true], A₀) ([true], initial) := by
+    rw [← hinitial]
+    exact .assign hsource rfl
+  have second : Step pairValue ([true], initial) ([], give initial true false) :=
+    .assign initial_source rfl
+  have path : Relation.ReflTransGen (Step pairValue) ([false, true], A₀)
+      ([], give initial true false) := (Relation.ReflTransGen.single first).tail second
+  have hn : ([false, true] : List Bool).Nodup := by decide
+  have ha (g : Bool) : g ∈ [false, true] := by cases g <;> decide
+  obtain ⟨_, maximal, _, every⟩ := envyCycleElimination_allRuns pairValue pairValue_mono _ hn ha
+  obtain ⟨_, k, hk⟩ := maximal _ path (fun _ step => by cases step)
+  obtain ⟨_, hEF1, hbound, hgap⟩ := every _ _ hk
+  refine ⟨k, hk, ?_, hEF1, fun i j => ?_⟩
+  · simpa only [Fintype.card_bool] using hbound
+  · simpa only [pairValue_maximum] using hgap i j
+
 end MathlibExtTest.GameTheory.FairDivision.EnvyCycleElimination
