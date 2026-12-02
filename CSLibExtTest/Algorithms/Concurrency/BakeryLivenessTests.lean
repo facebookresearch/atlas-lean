@@ -88,8 +88,36 @@ example : ∃ t ≥ 2, (altRun t).pc .p1 = .critical :=
   bakery_starvation_free_of_weakFair altRun_isRun alternate_fair.weakFair
     (Or.inl (by decide))
 
-example : Cslib.Semantics.LTS.OmegaRun (lts := bakery) solo := (show IsRun solo (fun _ => Proc.p0) from
+example : Cslib.LTS.OmegaRun (lts := bakery) solo := (show IsRun solo (fun _ => Proc.p0) from
   ⟨rfl, fun _ => rfl⟩).omegaRun
+
+/-- On the initial state, the other process is in `ncs`, so the measure is 5. -/
+example : waitMeasure initial .p0 = 5 := rfl
+
+/-- On the initial state, the other process is in `ncs`, so the measure is 5. -/
+example : waitMeasure initial .p1 = 5 := rfl
+
+/-- Both processes waiting with equal tickets. -/
+def waitingTie : State :=
+  ⟨fun _ => .waitNumber, fun _ => false, fun i => match i with | .p0 => 1 | .p1 => 1,
+    fun _ => 0⟩
+
+/-- With equal tickets, `p0` comes first: its measure is already 0. -/
+example : waitMeasure waitingTie .p0 = 0 := rfl
+
+/-- With equal tickets, `p1` is behind `p0`: its measure is 8. -/
+example : waitMeasure waitingTie .p1 = 8 := rfl
+
+/-- `p0` holds ticket 2 and `p1` holds ticket 1, both waiting. -/
+def behindTie : State :=
+  ⟨fun _ => .waitNumber, fun _ => false, fun i => match i with | .p0 => 2 | .p1 => 1,
+    fun _ => 0⟩
+
+/-- `p0` is behind `p1`'s ticket order: its measure is 8. -/
+example : waitMeasure behindTie .p0 = 8 := rfl
+
+/-- `p1` comes first: its measure is already 0. -/
+example : waitMeasure behindTie .p1 = 0 := rfl
 
 /-- A schedule that lets `p1` request entry once and then leaves it unscheduled. -/
 private def abandoned (k : ℕ) : Proc := if k = 0 then .p1 else .p0
