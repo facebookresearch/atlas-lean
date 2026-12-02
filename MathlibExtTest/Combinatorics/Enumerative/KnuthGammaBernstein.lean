@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
+import Mathlib.Data.Nat.Choose.Cast
 import MathlibExt.Combinatorics.Enumerative.KnuthGammaBernstein
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -87,6 +88,41 @@ example (x : ℂ) :
   norm_num [Finset.sum_range_succ, gammaBinom_at_zero (-(1 / 4)) (by norm_num [Complex.div_ofNat_re])]
     at h
   exact h
+
+section WeightedAlternating
+
+-- At n = 2 and v = 0 the signed terms are 4, -4 and 3/2.
+example :
+    (∑ k ∈ range (2 + 1), (-1 : ℂ) ^ k * ((2 : ℕ).choose k : ℂ) * 2 ^ 2 / 2 ^ (2 * k) *
+        gammaBinom (2 * k + (0 : ℝ)) ((2 * k + (0 : ℝ)) / 2) *
+        (gammaBinom (k + (0 : ℝ)) ((0 : ℝ) / 2))⁻¹) = 3 / 2 := by
+  have h₀ : gammaBinom 0 0 = 1 := by simpa using gammaBinom_natCast 0 0
+  have h₁ : gammaBinom 1 0 = 1 := by simpa using gammaBinom_natCast 1 0
+  have h₂ : gammaBinom 2 0 = 1 := by simpa using gammaBinom_natCast 2 0
+  have h₂₁ : gammaBinom 2 1 = 2 := by simpa using gammaBinom_natCast 2 1
+  have h₄₂ : gammaBinom 4 2 = 6 := by
+    have h := gammaBinom_natCast 4 2
+    rw [Nat.cast_choose ℂ (by decide : (2 : ℕ) ≤ 4)] at h
+    norm_num [Nat.factorial] at h
+    exact h
+  norm_num [sum_range_succ, Nat.choose, h₀, h₁, h₂, h₂₁, h₄₂]
+
+-- On the even side the terms are 1 and 1/2.
+example :
+    (∑ k ∈ range (2 / 2 + 1), ((2 : ℕ).choose (2 * k) : ℂ) / 2 ^ (2 * k) *
+      ((2 * k).choose k : ℂ) * (gammaBinom ((2 * k + (0 : ℝ)) / 2) k)⁻¹) = 3 / 2 := by
+  have h₀ : gammaBinom 0 0 = 1 := by simpa using gammaBinom_natCast 0 0
+  have h₁ : gammaBinom 1 1 = 1 := by simpa using gammaBinom_natCast 1 1
+  norm_num [sum_range_succ, Nat.choose, h₀, h₁]
+
+-- The two sums have just their constant terms at n = 0.
+example : gammaBinom 0 0 * (gammaBinom 0 0)⁻¹ = 1 ∧ (gammaBinom 0 0)⁻¹ = 1 := by
+  have h₀ : gammaBinom 0 0 = 1 := by simpa using gammaBinom_natCast 0 0
+  simp [h₀]
+
+example := sum_neg_one_pow_choose_two_pow_gammaBinom 2 0 (by norm_num)
+
+end WeightedAlternating
 
 private noncomputable def evenSumLhs (n : ℕ) (v : ℝ) : ℂ :=
   ∑ k ∈ range (n / 2 + 1),
