@@ -1087,8 +1087,9 @@ Here a match position of a PSSM in a text `S` is a position `p ∈ [0, |S| - m]`
 
 Source: M. Beckstette, R. Homann, R. Giegerich and S. Kurtz, *Fast index based algorithms and
 software for matching position specific scoring matrices*, BMC Bioinformatics 7 (2006), 389, Lemma
-1, the sections on LAsearch and ESAsearch, Definition 2 and Lemma 2, and section "Restricted
-probability computation", <https://doi.org/10.1186/1471-2105-7-389>. -/
+1, the sections on LAsearch and ESAsearch, Definition 2 and Lemma 2, and sections "Restricted
+probability computation" and "Lazy evaluation of the permuted matrix",
+<https://doi.org/10.1186/1471-2105-7-389>. -/
 theorem intermediate_thresholds_pssm_search [NeZero m] (M : Fin m → α → ℝ) (th : ℝ) :
     (∀ w : Fin m → α,
       (∀ d, intermediateThreshold M th d ≤ prefixScore M w d) ↔ th ≤ score M w) ∧
