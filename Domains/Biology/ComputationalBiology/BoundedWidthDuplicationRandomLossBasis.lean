@@ -355,6 +355,171 @@ theorem ReachWithin.reach_insertFixed {K : ℕ} {U : Finset ℕ} {n y : ℕ} (hy
     by_contra hc
     exact hyU (hU y (by omega) (by omega))
 
+/-! ### Deleting an entry -/
+
+section Delete
+
+variable {N : ℕ} {l : List ℕ}
+
+theorem isCut_iff {c : ℕ} : IsCut l c ↔ ∀ i (hi : i < l.length), i < c → l[i] < c :=
+  ⟨fun h _ hi hic => getElem_lt_of_isCut h hi hic, isCut_of_forall⟩
+
+theorem length_deleteAt (hl : l.Perm (List.range N)) {a : ℕ} (ha : a < N) :
+    (deleteAt l a).length = N - 1 := by
+  simp [deleteAt, List.length_eraseIdx, length_of_perm_range hl, ha]
+
+theorem getElem_deleteAt_of_lt {a : ℕ} (ha : a < l.length) {t : ℕ} (hta : t < a)
+    (h : t < (deleteAt l a).length) :
+    (deleteAt l a)[t] = if l[a] < l[t]'(by omega) then l[t]'(by omega) - 1 else l[t]'(by omega) := by
+  simp only [deleteAt, List.getElem_map, List.getElem_eraseIdx, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem ha, Option.getD_some, hta,
+    dite_true]
+
+theorem getElem_deleteAt_of_ge {a : ℕ} (ha : a < l.length) {t : ℕ} (hta : a ≤ t)
+    (h : t < (deleteAt l a).length) :
+    (deleteAt l a)[t] = if l[a] < l[t + 1]'(by simp [deleteAt, List.length_eraseIdx, ha] at h; omega)
+      then l[t + 1]'(by simp [deleteAt, List.length_eraseIdx, ha] at h; omega) - 1
+      else l[t + 1]'(by simp [deleteAt, List.length_eraseIdx, ha] at h; omega) := by
+  simp only [deleteAt, List.getElem_map, List.getElem_eraseIdx, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem ha, Option.getD_some,
+    show ¬ t < a by omega, dite_false]
+
+theorem getElem_ne_of_ne (hl : l.Perm (List.range N)) {i j : ℕ} (hi : i < l.length)
+    (hj : j < l.length) (hij : i ≠ j) : l[i] ≠ l[j] := fun h =>
+  hij ((List.Nodup.getElem_inj_iff (hl.nodup_iff.2 List.nodup_range)).1 h)
+
+-- Cuts below the deleted entry, in position and in value, are unchanged.
+theorem isCut_deleteAt_iff_of_le (hl : l.Perm (List.range N)) {a c : ℕ} (ha : a < N)
+    (hca : c ≤ a) (hcb : c ≤ l[a]'(by rw [length_of_perm_range hl]; exact ha)) (hcN : c ≤ N - 1) :
+    IsCut (deleteAt l a) c ↔ IsCut l c := by
+  have hlen := length_of_perm_range hl
+  have hdl := length_deleteAt hl ha
+  rw [isCut_iff, isCut_iff]
+  constructor
+  · intro h i hi hic
+    have := h i (by omega) hic
+    rw [getElem_deleteAt_of_lt (by omega) (by omega)] at this
+    have hne := getElem_ne_of_ne hl hi (by omega : a < l.length) (by omega)
+    split_ifs at this <;> omega
+  · intro h i hi hic
+    rw [getElem_deleteAt_of_lt (by omega) (by omega)]
+    have := h i (by omega) hic
+    split_ifs <;> omega
+
+-- Cuts above the deleted entry, in position and in value, move down by one.
+theorem isCut_deleteAt_iff_of_ge (hl : l.Perm (List.range N)) {a c : ℕ} (ha : a < N)
+    (hca : a ≤ c) (hcb : l[a]'(by rw [length_of_perm_range hl]; exact ha) ≤ c) (hcN : c ≤ N - 1) :
+    IsCut (deleteAt l a) c ↔ IsCut l (c + 1) := by
+  have hlen := length_of_perm_range hl
+  have hdl := length_deleteAt hl ha
+  rw [isCut_iff, isCut_iff]
+  constructor
+  · intro h i hi hic
+    rcases lt_trichotomy i a with hia | rfl | hia
+    · have := h i (by omega) (by omega)
+      rw [getElem_deleteAt_of_lt (by omega) hia] at this
+      split_ifs at this <;> omega
+    · omega
+    · have := h (i - 1) (by omega) (by omega)
+      rw [getElem_deleteAt_of_ge (by omega) (by omega)] at this
+      simp only [show i - 1 + 1 = i by omega] at this
+      split_ifs at this <;> omega
+  · intro h i hi hic
+    by_cases hia : i < a
+    · rw [getElem_deleteAt_of_lt (by omega) hia]
+      have := h i (by omega) (by omega)
+      have hne := getElem_ne_of_ne hl (by omega : i < l.length) (by omega : a < l.length) (by omega)
+      split_ifs <;> omega
+    · rw [getElem_deleteAt_of_ge (by omega) (by omega)]
+      have := h (i + 1) (by omega) (by omega)
+      have hne := getElem_ne_of_ne hl (by omega : i + 1 < l.length) (by omega : a < l.length)
+        (by omega)
+      split_ifs <;> omega
+
+-- Deleting a separating position keeps the other positions that are not separating.
+theorem card_nonSep_le_of_isSep (hl : l.Perm (List.range N)) {z : ℕ} (hz : z < N)
+    (hsep : IsSep l z) : (nonSep l).card ≤ (nonSep (deleteAt l z)).card := by
+  have hlen := length_of_perm_range hl
+  have hzz : l[z]'(by omega) = z := getElem_eq_of_isSep hl hsep (by omega)
+  refine Finset.card_le_card_of_injOn (fun t => if t < z then t else t - 1) ?_ ?_
+  · intro t ht
+    simp only [nonSep, Finset.coe_filter, Finset.mem_range, Set.mem_ofPred_eq] at ht
+    simp only [nonSep, Finset.coe_filter, Finset.mem_range, Set.mem_ofPred_eq,
+      length_deleteAt hl hz]
+    have htz : t ≠ z := fun h => ht.2 (h ▸ hsep)
+    split_ifs with h
+    · refine ⟨by omega, fun hs => ht.2 ⟨?_, ?_⟩⟩
+      · exact (isCut_deleteAt_iff_of_le hl hz (by omega) (by omega) (by omega)).1 hs.1
+      · exact (isCut_deleteAt_iff_of_le hl hz (by omega) (by omega) (by omega)).1 hs.2
+    · refine ⟨by omega, fun hs => ht.2 ⟨?_, ?_⟩⟩
+      · have := (isCut_deleteAt_iff_of_ge hl hz (by omega) (by omega) (by omega)).1 hs.1
+        rwa [show t - 1 + 1 = t by omega] at this
+      · have := (isCut_deleteAt_iff_of_ge hl hz (by omega) (by omega) (by omega)).1 hs.2
+        rwa [show t - 1 + 1 + 1 = t + 1 by omega] at this
+  · intro t₁ ht₁ t₂ ht₂ he
+    simp only [nonSep, Finset.coe_filter, Finset.mem_range, Set.mem_ofPred_eq] at ht₁ ht₂
+    have h₁ : t₁ ≠ z := fun h => ht₁.2 (h ▸ hsep)
+    have h₂ : t₂ ≠ z := fun h => ht₂.2 (h ▸ hsep)
+    simp only at he
+    split_ifs at he <;> omega
+
+-- If `l` has no separating position, deleting the entry at `a` gives separating positions only
+-- between `a` and the deleted value.
+theorem isSep_deleteAt_mem (hl : l.Perm (List.range N)) (hno : ∀ j < N, ¬ IsSep l j) {a : ℕ}
+    (ha : a < N) {j : ℕ} (hj : j < N - 1) (hs : IsSep (deleteAt l a) j) :
+    min a (l[a]'(by rw [length_of_perm_range hl]; exact ha)) ≤ j ∧
+      j < max a (l[a]'(by rw [length_of_perm_range hl]; exact ha)) := by
+  have hlen := length_of_perm_range hl
+  set b := l[a]'(by omega)
+  constructor
+  · by_contra h
+    exact hno j (by omega) ⟨(isCut_deleteAt_iff_of_le hl ha (by omega) (by omega) (by omega)).1 hs.1,
+      (isCut_deleteAt_iff_of_le hl ha (by omega) (by omega) (by omega)).1 hs.2⟩
+  · by_contra h
+    exact hno (j + 1) (by omega)
+      ⟨(isCut_deleteAt_iff_of_ge hl ha (by omega) (by omega) (by omega)).1 hs.1,
+        (isCut_deleteAt_iff_of_ge hl ha (by omega) (by omega) (by omega)).1 hs.2⟩
+
+-- Deleting the first of a run of separating positions and inserting a fixed point anywhere in the
+-- run gives back the permutation.
+theorem insertFixed_deleteAt (hl : l.Perm (List.range N)) {s P y : ℕ} (hsP : s + P < N)
+    (hrun : ∀ t, s ≤ t → t ≤ s + P → IsSep l t) (hy₁ : s ≤ y) (hy₂ : y ≤ s + P) :
+    insertFixed y (deleteAt l s) = l := by
+  have hlen := length_of_perm_range hl
+  have hdl := length_deleteAt hl (show s < N by omega)
+  have hfix : ∀ t (ht : t < l.length), s ≤ t → t ≤ s + P → l[t] = t := fun t ht h₁ h₂ =>
+    getElem_eq_of_isSep hl (hrun t h₁ h₂) ht
+  have hlo : ∀ t (ht : t < l.length), t < s → l[t] < s := fun t ht h =>
+    getElem_lt_of_isCut (hrun s le_rfl (by omega)).1 ht h
+  have hhi : ∀ t (ht : t < l.length), s + P < t → s + P + 1 ≤ l[t] := fun t ht h =>
+    le_getElem_of_isCut hl (hrun (s + P) (by omega) le_rfl).2 (by omega) (by omega) ht
+  have hss : l[s]'(by omega) = s := hfix s (by omega) le_rfl (by omega)
+  have hy' : y ≤ ((deleteAt l s).map (lift y)).length := by simp [hdl]; omega
+  unfold insertFixed
+  refine List.ext_getElem (by rw [length_insertAt hy']; simp [hdl]; omega) fun i h₁ h₂ => ?_
+  rw [getElem_insertAt hy']
+  split_ifs with hiy hiy'
+  · rw [List.getElem_map]
+    by_cases his : i < s
+    · rw [getElem_deleteAt_of_lt (by omega) his]
+      have := hlo i (by omega) his
+      simp only [hss, lift]
+      split_ifs <;> omega
+    · rw [getElem_deleteAt_of_ge (by omega) (by omega)]
+      have h1 := hfix (i + 1) (by omega) (by omega) (by omega)
+      have h2 := hfix i (by omega) (by omega) (by omega)
+      simp only [hss, lift]
+      split_ifs <;> omega
+  · subst hiy'
+    exact (hfix _ (by omega) hy₁ hy₂).symm
+  · rw [List.getElem_map, getElem_deleteAt_of_ge (by omega) (by omega)]
+    simp only [hss, lift, show i - 1 + 1 = i by omega]
+    by_cases hiP : i ≤ s + P
+    · have := hfix i (by omega) (by omega) hiP
+      split_ifs <;> omega
+    · have := hhi i (by omega) (by omega)
+      split_ifs <;> omega
+
+end Delete
+
 end Basis
 
 end Domains.Biology.ComputationalBiology.BoundedWidthDuplicationRandomLoss
