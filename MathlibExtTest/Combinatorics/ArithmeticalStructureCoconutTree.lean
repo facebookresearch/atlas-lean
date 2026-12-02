@@ -66,24 +66,39 @@ example : ∃ d r : Fin 1 ⊕ Fin 2 → ℕ,
   intro hsum
   exact (Nat.not_lt_of_ge hcenter) ((h.one_lt_center_iff (by decide)).mpr hsum)
 
+private abbrev twoPathLabels : Fin 2 ⊕ Fin 3 → ℕ := Sum.elim ![1, 2] (fun _ => 1)
+
+private theorem twoPathSmooth : IsSmoothCoconut 2 3 (fun _ => 2) twoPathLabels := by
+  have ha : IsArithmeticalStructure (coconutTree 2 3) (fun _ => 2) twoPathLabels := by
+    refine isArithmeticalStructure_iff_fintype.mpr
+      ⟨by decide, by decide, ?_, fun g hg => Nat.dvd_one.mp (hg (.inr 0))⟩
+    have hAdj (j : Fin 3) (i : Fin 2) : (coconutTree 2 3).Adj (.inr j) (.inl i) ↔ i.val + 1 = 2 := by
+      rw [SimpleGraph.adj_comm, coconutTree_adj_inl_inr]
+    intro v
+    rw [Fintype.sum_sum_type, Fin.sum_univ_two, Fin.sum_univ_three]
+    rcases v with i | i <;> fin_cases i <;>
+      simp [twoPathLabels, coconutTree_adj_inl_inl, coconutTree_adj_inl_inr,
+        coconutTree_not_adj_inr_inr, hAdj]
+  exact (ha.isSmoothCoconut_iff (by decide)).mpr
+    ⟨by decide, (ha.coconut_tfae.out 1 3).mp (fun _ _ => le_rfl)⟩
+
 -- On a two-vertex path the first r-label is strictly below the centre's r-label.
 example : ∃ d r : Fin 2 ⊕ Fin 3 → ℕ,
     IsSmoothCoconut 2 3 d r ∧ r (.inl 1) < ∑ j, r (.inr j) ∧ r (.inl 0) < r (.inl 1) := by
-  let d : Fin 2 ⊕ Fin 3 → ℕ := fun _ => 2
-  let r : Fin 2 ⊕ Fin 3 → ℕ := Sum.elim ![1, 2] (fun _ => 1)
-  have h : IsSmoothCoconut 2 3 d r := by
-    refine ⟨⟨by decide, by decide, ?_, ?_⟩, by decide, by decide⟩
-    · intro v
-      classical
-      rw [finsum_mem_def, finsum_eq_sum_of_fintype, Fintype.sum_sum_type, Fin.sum_univ_two,
-        Fin.sum_univ_three]
-      simp only [Set.indicator_apply]
-      rcases v with i | i <;> fin_cases i <;>
-        simp [coconutTree, SimpleGraph.fromRel_adj, d, r]
-    · intro g hg
-      exact Nat.dvd_one.mp (hg (.inr 0))
-  refine ⟨d, r, h, (h.one_lt_center_iff (by decide)).mp (by decide), ?_⟩
-  exact (h.1.isSmoothCoconut_iff (by decide)).mp h |>.2 (show (0 : Fin 2) < 1 by decide)
+  exact ⟨fun _ => 2, twoPathLabels, twoPathSmooth,
+    (twoPathSmooth.one_lt_center_iff (by decide)).mp (by decide), by decide⟩
+
+-- The chain of the leaf sum and centre label is 3, 2, 1, 0.
+example : euclideanChainLength 3 2 - 1 = 2 := by
+  simp [euclideanChainLength_of_ne_zero, euclideanChainLength_zero]
+
+-- For a one-vertex path with leaf sum equal to the centre label, the next term is zero.
+example : euclideanChainLength 2 2 - 1 = 1 := by
+  simp [euclideanChainLength_of_ne_zero, euclideanChainLength_zero]
+
+example : 2 = euclideanChainLength 3 2 - 1 := by
+  simpa [Fin.sum_univ_three, twoPathLabels] using
+    twoPathSmooth.eq_euclideanChainLength_sub_one (by decide)
 
 -- The gaps can increase even when the central d-label is one.
 example : ∃ d r : Fin 3 ⊕ Fin 3 → ℕ,
