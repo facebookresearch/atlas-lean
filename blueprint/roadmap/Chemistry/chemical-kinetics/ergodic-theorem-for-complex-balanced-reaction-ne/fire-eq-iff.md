@@ -1,6 +1,6 @@
 # Unique predecessor along a reaction among states containing its source
 
-Let `N` be a [chemical reaction network](../../../Dynamics/smooth-dynamics/reaction-network.md) on
+Let `N` be a [chemical reaction network](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md) on
 a set `S` of species, with reactions indexed by a set `ρ` (neither needs to be finite). Let `r` be
 a reaction and `w, x ∈ ℕ^S` states with `src(r) ≤ w` componentwise. Then
 [one firing](../../../Biology/systems-biology/stochastic-mass-action-metabolic-control-and-flu/fire.md)

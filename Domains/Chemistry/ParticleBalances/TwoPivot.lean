@@ -23,7 +23,9 @@ not conservation of particle number under aggregation.
 
 namespace Domains.Chemistry.ParticleBalances.TwoPivot
 
-/-- The two interpolation weights always sum to one and recover the original mass.
+/-- For real pivots `0 < m₁ < m₂` and any real `m`, set
+`w₁ = (m₂ - m) / (m₂ - m₁)` and `w₂ = (m - m₁) / (m₂ - m₁)`. These weights sum to one,
+and their weighted sum of the pivots equals `m`.
 Both weights are nonnegative exactly on the closed pivot interval. The second moment
 excess is `(m - m₁) * (m₂ - m)`, nonnegative there and positive on its interior.
 To the left of the interval the second weight is negative; to the right the first is.

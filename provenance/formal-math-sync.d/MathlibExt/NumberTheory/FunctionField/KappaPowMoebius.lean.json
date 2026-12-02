@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/FunctionField/KappaPowMoebius.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "099f21cee8d998929fc93cdc369717304640a98b8a94b64e09924ed4b8ec7491", "rationale": "Move the Möbius bound and its supporting exponent definitions and lemmas from WantedExt/NumberTheory/BFreeDirichletConvolutionFqTWanted.lean when the bound was proved, preserving their names, statements, and citations. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/BFreeDirichletConvolutionFqTWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Move the public dvd_kappaPow lemma here unchanged so its proof uses the definition in its owning module."}
+  ]
+}
