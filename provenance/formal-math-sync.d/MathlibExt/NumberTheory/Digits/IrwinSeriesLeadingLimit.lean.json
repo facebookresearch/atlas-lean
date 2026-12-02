@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Digits/IrwinSeriesLeadingLimit.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "198d487e82e11bcf3ee4bf97637e87fdd30d2087d602bc0498833cbf3139c4ad", "rationale": "Move the statement and docstring of the prefix-restricted Irwin sums limit from WantedExt/NumberTheory/Digits/IrwinSeriesMeasuresWanted.lean and prove summability and the logarithmic limit."}
+  ]
+}
