@@ -10,8 +10,6 @@ In [Krugman's core–periphery model](krugman-core-periphery-model.md), with the
 
 **Proof.** (1) At $\lambda = 0$, by the [instantaneous-equilibrium page](instantaneous-equilibrium-exists-uniquely.md), $w_2 = 1$, $G_2 = 1$, $G_1^{1-\sigma} = \phi$ and $w_1^\sigma = (x + \phi^2)/(\phi(1 + x))$. Then $(v_1/v_2)^\sigma = w_1^\sigma(G_1^{1-\sigma})^{\mu\sigma/(\sigma-1)} = \phi^\theta(x + \phi^2)/(\phi(1 + x))$. This is $\le 1$, resp. $< 1$, exactly when $x + \phi^2 \le (1 + x)\phi^{1-\theta}$, resp. $<$.
 
-(2) Let $Q$, $s(\cdot)$, $N$ and $c$ be as in [the closed form of the natural system](closed-form-of-the-natural-system.md), with these natural parameters ($0 < \theta < 1$). By [interior steady states in the natural state space](interior-steady-states-in-the-natural-state-space.md), $v_1 - v_2$ at $\lambda \in (0, 1)$ has the sign of $Q(\tilde s(\lambda))$, where $\tilde s = s \circ M$ is a continuous, strictly increasing bijection of $(0, 1)$ onto itself with $\tilde s(1/2) = 1/2$. Also $Q(1/2) = 0$ and $Q'(1/2) = N(1/2)/(ABCE)$ has the sign of $c$. With $F = (x + \phi^2)/(1 + x)$ we have $F + \phi = (\phi + x)(1 + \phi)/(1 + x)$ and $F - \phi = (x - \phi)(1 - \phi)/(1 + x)$. So $c > 0$ if and only if $\theta(\phi + x) > x - \phi$, that is $\phi > \phi^{\mathrm{break}}$, and $c < 0$ if and only if $\phi < \phi^{\mathrm{break}}$. If $Q'(1/2) > 0$, then $Q < 0$ just left of $1/2$ and $Q > 0$ just right, and pulling back by $\tilde s$ gives instability. If $Q'(1/2) < 0$ the signs reverse. $\phi^{\mathrm{break}} \in (0, 1)$ because $0 < x < 1$ and $0 < \theta < 1$.
-
 (3) $(1 + x)\phi - \phi^2 - x = (1 - \phi)(\phi - x)$, and $x(1 - 0)/(1 + 0) = x$.
 
 ## Depends on

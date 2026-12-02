@@ -4,7 +4,7 @@ In the [footloose-entrepreneur model](footloose-entrepreneur-model.md):
 
 **Theorem.**
 
-1. For every $\lambda \in [0, 1]$ there is exactly one instantaneous equilibrium. Its variables are continuous in $\lambda$, and $\lambda w_1 + (1 - \lambda)w_2 = 1$.
+1. For every $\lambda \in [0, 1]$ there is exactly one instantaneous equilibrium. Moreover, $\lambda w_1 + (1 - \lambda)w_2 = 1$.
 2. *(Proposition 2.)* For $\lambda \in (0, 1)$, the natural variables satisfy $\phi < \Delta < 1/\phi$, $(\Delta - \phi)/(1 - \phi\Delta) = \lambda/(1 - \lambda)$, and the natural system (26) with parameters $(\phi, x_{FE}, \theta_{FE})$.
 3. Suppose $\theta_{FE} < 1$, and let $Q$ be the function of [the closed form of the natural system](closed-form-of-the-natural-system.md) with parameters $(\phi, x_{FE}, \theta_{FE})$. Then:
     - for $\lambda \in (0, 1)$, $\ln(v_1/v_2) = Q(\lambda)$;
@@ -22,8 +22,6 @@ In the [footloose-entrepreneur model](footloose-entrepreneur-model.md):
 - *First equation of (26).* By (1), $\lambda w_1 = \eta/(1 + \eta)$ and $(1 - \lambda)w_2 = 1/(1 + \eta)$. Multiplying numerator and denominator of $Y_1/Y_2$ by $2\sigma(1 + \eta)$ gives $\bigl(\eta(\sigma + \mu) + \sigma - \mu\bigr)/\bigl(\sigma + \mu + \eta(\sigma - \mu)\bigr) = (\eta + x_{FE})/(1 + \eta x_{FE})$.
 - *Second equation.* $q = (w_1/w_2)\Delta^{\theta_{FE}}$ and $\eta = \frac{\lambda}{1 - \lambda}\cdot\frac{w_1}{w_2}$. Together with $(\Delta - \phi)/(1 - \phi\Delta) = \lambda/(1 - \lambda)$ these give $\eta\Delta^{\theta_{FE}} = q(\Delta - \phi)/(1 - \Delta\phi)$.
 - *Third equation.* Dividing the wage equations and multiplying by $\Delta_1/Y_2$ gives $w_1/w_2 = (Y + \phi\Delta)/(\phi Y + \Delta)$, so $q = \Delta^{\theta_{FE}}(Y + \Delta\phi)/(Y\phi + \Delta)$.
-
-(3) By (2) and part 2 of [the natural state space](natural-state-space.md), $(Y, \Delta, q)$ is the unique solution of (26) at $\eta$. By part 1 of the closed-form page, $\ln q = Q(s(\eta))$, where $s(\eta) = \Lambda/(1 + \Lambda)$ and $\Lambda = (\Delta - \phi)/(1 - \phi\Delta) = \lambda/(1 - \lambda)$. So $s(\eta) = \lambda$ and $\ln(v_1/v_2) = Q(\lambda)$. Since $s$ is a continuous, strictly increasing bijection of $(0, \infty)$ onto $(0, 1)$ and $s(\eta(\lambda)) = \lambda$, the map $\lambda \mapsto \eta$ is its inverse. Finally, $\lambda \in (0, 1)$ is in $\mathcal L_0^{FO}$ exactly when $Q(\lambda) = 0$, and $Q$ has at most three zeros (part 3 of the closed-form page).
 
 (4) $x_{FE}(\mu', \sigma') = (1 - \mu)/(1 + \mu)$ holds exactly when $\mu'/\sigma' = \mu$. Then $\theta_{FE} = \mu\sigma'/(\sigma' - 1) = \mu\sigma/(\sigma - 1)$ holds exactly when $\sigma' = \sigma$, since $s \mapsto s/(s - 1)$ is injective on $(1, \infty)$. The FE model needs $\mu' < 1$. With equal $(\phi, x, \theta)$ the natural systems coincide, so $\mathcal N_0 = \mathcal N_0^{FO}$. By [interior steady states in the natural state space](interior-steady-states-in-the-natural-state-space.md), $\#(\mathcal L_0 \cap (0, 1)) = \#\mathcal N_0$. By (2) and (3), $\lambda \in (0, 1)$ is in $\mathcal L_0^{FO}$ exactly when $\eta(\lambda) \in \mathcal N_0^{FO}$, with $\lambda \mapsto \eta$ a bijection; so $\#(\mathcal L_0^{FO} \cap (0, 1)) = \#\mathcal N_0^{FO}$. The bound is (3).
 
