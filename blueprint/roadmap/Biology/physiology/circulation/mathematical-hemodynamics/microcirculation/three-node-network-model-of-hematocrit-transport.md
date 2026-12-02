@@ -5,8 +5,8 @@ viscosity of each vessel and are carried along the vessels with a delay. The mod
 flow in one vessel, transport of hematocrit along it, and rules at the junctions.
 
 **One vessel.** A vessel is a straight cylinder of length $L > 0$ and diameter $D > 0$, with coordinate $x$ running from its
-entrance $x_0$ to its end $x_L = x_0 + L$; this page orients each vessel so that the pressure at $x_0$ is the higher
-one, a convention of the page, not stated in the source. Inertia is neglected
+entrance $x_0$ to its end $x_L = x_0 + L$, oriented, as in the source, so that the pressure at $x_0$ is higher than at
+$x_L$. Inertia is neglected
 and the flow obeys Poiseuille's law averaged over the vessel,
 
 $$\Delta p(t) = \bar R(t) \, Q(t), \qquad \bar R(t) = \frac{128}{\pi} \frac{\bar\mu(t) L}{D^4}, \qquad
@@ -30,8 +30,8 @@ hematocrit $\bar H(t) = L^{-1} \int_{x_0}^{x_L} H(x, t) \, dx$ then satisfies
 
 $$\frac{d \bar H}{d t} = \frac{U(t)}{L} \big[ H(x_0, t) - H(x_L, t) \big].$$
 
-The source states the transport rule only for flows whose direction does not change in time; the case of a vessel in
-which the velocity changes sign is left undefined there and is not covered by this page.
+This page states the transport rule only for flows whose direction does not change in time; a vessel in which the
+velocity changes sign is not covered by this page.
 
 **Page restrictions.** The following are restrictions of this page, not statements of the source: every vessel has
 $L > 0$, $D > 0$ and positive viscosity; the initial hematocrit of each vessel is spatially uniform; every flow $Q_j$ is
@@ -87,5 +87,6 @@ given ingredients.
 - Y. Ben-Ami, G. W. Atkinson, J. M. Pitt-Francis, P. K. Maini and H. M. Byrne, "Structural features of microvascular networks trigger blood
   flow oscillations", *Bulletin of Mathematical Biology* 84(8) (2022), 85,
   <https://doi.org/10.1007/s11538-022-01046-y>: Section 2.1, Eqs. (1), (2), (4), (5) and (7)–(9); Section 2.2, Fig. 1,
-  Eqs. (10)–(13) and the inlet and pressure conditions; Sections 3.1–3.4 for the steady states and the numerically
-  computed stability results (final published version, open access, read in PubMed Central).
+  Eqs. (10)–(13), the orientation of each vessel so that the pressure at $x_0$ is the higher one, and the inlet and
+  pressure conditions; Sections 3.1–3.4 for the steady states and the numerically computed stability results;
+  published version (open access; PubMed Central <https://pmc.ncbi.nlm.nih.gov/articles/PMC9270315/>).

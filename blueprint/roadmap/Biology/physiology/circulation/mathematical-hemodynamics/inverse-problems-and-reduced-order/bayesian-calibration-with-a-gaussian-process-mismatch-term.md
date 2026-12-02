@@ -63,8 +63,8 @@ hyperparameters $w$ and $b$, and competing models are compared by information cr
 
 ## Expansion
 
-This node is not ready. Its statement needs pages for the neural-network covariance function the source uses (cited
-from earlier work, form given only in the supplementary material S2, not read) and for the three-element Windkessel
+An expansion gives separate pages for the neural-network covariance function the source uses (cited from earlier
+work, its reference [25]) and for the three-element Windkessel
 outflow condition of Section 3.1. The source's one-dimensional network model (Section 3.1,
 equations (3.1)–(3.8)) also has its velocity profile (3.2) and inflow condition stated in the source, not here; a good
 expansion states the forward model on its own page, or links a canonical page for it, so that this page keeps only the
@@ -73,9 +73,9 @@ statistical model.
 ## Depends on
 
 - [Multivariate Gaussian density function](../../../../../Probability/distributions/continuous/multivariate-normal-distribution/gaussian-density/multivariate-gaussian-pdfreal.md), for the likelihoods of both error models
-- [Kernel matrix](../../../../../ComputerScience/machine-learning/supervised-learning/gaussian-process-regression/kernel-matrix.md), for the covariance matrix $K$ of the latent process at the measurement times
-- [Regularized kernel matrices are positive definite](../../../../../ComputerScience/machine-learning/supervised-learning/gaussian-process-regression/pos-def-kernel-matrix-add.md), for the positive definiteness of $C = K + \sigma_n^2 I$
-- [Density of the targets in Gaussian-process regression](../../../../../ComputerScience/machine-learning/supervised-learning/gaussian-process-regression/map-targets-eq-with-density.md), for the density $\mathrm{MVN}(0, C)$ of $f + u$, applied to $y(t) - m(\theta, t)$
+- [Kernel matrix](../../../../../ComputerScience/machine-learning/supervised-learning/gaussian-process-regression/kernel-matrix.md), for the covariance matrix of the latent process at the measurement times
+- [Regularized kernel matrices are positive definite](../../../../../ComputerScience/machine-learning/supervised-learning/gaussian-process-regression/pos-def-kernel-matrix-add.md), for the positive definiteness of the regularized covariance matrix
+- [Density of the targets in Gaussian-process regression](../../../../../ComputerScience/machine-learning/supervised-learning/gaussian-process-regression/map-targets-eq-with-density.md), for the density of the latent process plus noise, applied to the residual between data and model
 
 ## Proof depends on
 
@@ -83,6 +83,5 @@ statistical model.
 
 - L. M. Paun, M. J. Colebank, M. S. Olufsen, N. A. Hill and D. Husmeier, "Assessing model mismatch and model selection
   in a Bayesian uncertainty quantification analysis of a fluid-dynamics model of pulmonary blood circulation", *Journal
-  of the Royal Society Interface* 17(173) (2020), 20200886, <https://doi.org/10.1098/rsif.2020.0886>: Section 3.1,
-  equations (3.1) and (3.3)–(3.8); Sections 4.1–4.3, equations (4.1)–(4.8) (PubMed Central copy of the published article
-  read).
+  of the Royal Society Interface* 17(173) (2020), 20200886, <https://doi.org/10.1098/rsif.2020.0886>; published version
+  (PubMed Central): Section 3.1, equations (3.1) and (3.3)–(3.8); Sections 4.1–4.3, equations (4.1)–(4.8).

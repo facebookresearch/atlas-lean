@@ -26,7 +26,8 @@ with $V$ in mV and
 $$m_{NaP}(V) = \frac{1}{1 + e^{-(V + 40)/6}}, \quad h_{\infty NaP}(V) = \frac{1}{1 + e^{(V + 48)/6}}, \quad \tau_{hNaP}(V) = \frac{\tau_{hNaPmax}}{\cosh[(V + 48)/12]}, \quad m_K(V) = \frac{1}{1 + e^{-(V + 29)/4}}.$$
 
 The conductances, $C$, $\tau_{hNaPmax}$, $\tau_{AD_i}$ and $k_{AD_i}$ are positive; the weights $a_{12}$, $b_{ji}$, $c_{ki}$ and
-the drives $d_1$, $d_2$, $d_3$ (from the pons, the retrotrapezoid nucleus and the raphé) are nonnegative. In the source,
+the drives $d_1$, $d_2$, $d_3$ (from the pons, the retrotrapezoid nucleus and the raphé) are nonnegative (these sign conditions are
+page restrictions; the source gives default values). In the source,
 transections are represented by setting drives to zero.
 
 ## Depends on
@@ -35,4 +36,4 @@ transections are represented by setting drives to zero.
 
 ## Sources
 
-- J. E. Rubin, N. A. Shevtsova, G. B. Ermentrout, J. C. Smith and I. A. Rybak, "Multiple Rhythmic States in a Model of the Respiratory Central Pattern Generator", *Journal of Neurophysiology* 101(4) (2009), 2146–2165, <https://doi.org/10.1152/jn.90958.2008>; PubMed Central author manuscript, read as the PMC article page (equations as images) read at <https://pmc.ncbi.nlm.nih.gov/articles/PMC2695631/>, Methods, "Model description", Equations (1)–(6) (voltage equations, currents including the excitatory input from neuron 1 to neuron 2, inhibitory synaptic currents, sigmoidal outputs, slow inactivation and adaptation, gating functions), and "Model parameters" (default values; drives and transections). Equations were read from the page images M1–M16. The model is a reduction of the larger network model of Smith and coauthors; the bifurcation analysis of the rhythmic states is the paper's analysis and is numerical, not stated here.
+- J. E. Rubin, N. A. Shevtsova, G. B. Ermentrout, J. C. Smith and I. A. Rybak, "Multiple Rhythmic States in a Model of the Respiratory Central Pattern Generator", *Journal of Neurophysiology* 101(4) (2009), 2146–2165, <https://doi.org/10.1152/jn.90958.2008>; published version (PubMed Central <https://pmc.ncbi.nlm.nih.gov/articles/PMC2695631/>), Methods, "Model description", Equations (1)–(6) (voltage equations, currents including the excitatory input from neuron 1 to neuron 2, inhibitory synaptic currents, sigmoidal outputs, slow inactivation and adaptation, gating functions), and "Model parameters" (default values; drives and transections). The model is a reduction of the larger network model of Smith and coauthors; the bifurcation analysis of the rhythmic states is the paper's analysis and is numerical, not stated here.

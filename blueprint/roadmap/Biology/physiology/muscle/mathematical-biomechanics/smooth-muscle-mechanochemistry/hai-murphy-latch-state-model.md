@@ -28,7 +28,7 @@ whenever $n_A + n_D > 0$. This relates the kinase rate to the measured fraction 
 
 ## Sources
 
-- S.-I. Murtada, M. Kroon and G. A. Holzapfel, "Modeling the dispersion effects of contractile fibers in smooth muscles", *Journal of the Mechanics and Physics of Solids* 58 (2010), 2065–2082, <https://doi.org/10.1016/j.jmps.2010.09.003>. Read in the published article PDF in the authors' institutional repository, rendered as page images (journal pages 2066–2068): Section 2, the four states, the system (1) with its constraint and the rate equalities $k_6 = k_1$ and $k_5 = k_2$, and the steady-state relation (2).
+- S.-I. Murtada, M. Kroon and G. A. Holzapfel, "Modeling the dispersion effects of contractile fibers in smooth muscles", *Journal of the Mechanics and Physics of Solids* 58 (2010), 2065–2082, <https://doi.org/10.1016/j.jmps.2010.09.003>, pp. 2066–2067: Section 2, the four states, the system (1) with its constraint and the rate equalities $k_6 = k_1$ and $k_5 = k_2$, and the steady-state relation (2).
 
-    The source writes the steady-state relation without stating the proviso $n_A + n_D > 0$ under which its quotient is defined; this page states it.
+    The proviso $n_A + n_D > 0$ is this page's.
 - C.-M. Hai and R. A. Murphy, "Cross-bridge phosphorylation and regulation of latch state in smooth muscle", *American Journal of Physiology – Cell Physiology* 254 (1988), C99–C106, <https://doi.org/10.1152/ajpcell.1988.254.1.c99>, the origin of the latch-state model, cited by the source above.

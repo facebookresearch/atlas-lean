@@ -15,7 +15,8 @@ energy,
 $$V_{\mathrm{in\text{-}plane}} = \sum_{j = 1}^{N_s} \left[ \frac{k_B T\, l_m \left( 3 x_j^2 - 2 x_j^3 \right)}{4 p\, (1 - x_j)} + \frac{k_p}{(n - 1)\, l_j^{\,n - 1}} \right], \qquad x_j = \frac{l_j}{l_m} \in (0, 1),$$
 
 where $l_m > 0$ is the maximum spring extension, $p > 0$ the persistence length, $k_B T > 0$ the energy unit, $k_p > 0$
-the POW constant and $n > 0$, $n \ne 1$, the power (the printed POW formula is undefined at $n = 1$, a case the source does not discuss, so the page states the energy only for $n \ne 1$); the equilibrium length $l_0$ of a
+the POW constant and $n > 0$, $n \ne 1$, the power (the restriction $n \ne 1$ is a page restriction: the printed POW
+formula is undefined at $n = 1$); the equilibrium length $l_0$ of a
 spring is where the two forces balance. The bending energy is
 
 $$V_{\mathrm{bending}} = \sum_{j = 1}^{N_s} k_b \left[ 1 - \cos(\theta_j - \theta_0) \right],$$
@@ -31,15 +32,15 @@ $V_0^{\mathrm{tot}}$ positive and $k_a$, $k_d$, $k_v$ and $k_b$ nonnegative (pag
 
 In the **stress-free** version of the model, each spring $i$ has its own reference length $l_0^i > 0$, equal to its length
 in the initial triangulation, its own maximum extension $l_m^i = l_0^i x_0$ for a common factor $x_0 > 1$ (the source takes
-$x_0 = 2.2$; with $x_0 > 1$ each spring starts at $l_0^i / l_m^i = 1 / x_0 \in (0, 1)$, inside the domain of the WLC term),
+$x_0 = 2.2$),
 and its own given constants $p^i > 0$ and $k_p^i > 0$; spring $i$ enters $V_{\mathrm{in\text{-}plane}}$ with $l_m^i$, $p^i$
 and $k_p^i$ in place of $l_m$, $p$ and $k_p$. The source computes these constants "individually for each spring based on
-Eq. 6 and a given $\mu_0$", and asserts that each spring is then at equilibrium at $l_0^i$. This page does not reproduce
-that procedure or impose that equilibrium: Eq. (6) is written with $x_0 = l_0 / l_m < 1$, while the stress-free
+Eq. 6 and a given $\mu_0$", and asserts that each spring is then at equilibrium at $l_0^i$. This page does not state
+that procedure or that equilibrium: Eq. (6) is written with $x_0 = l_0 / l_m < 1$, while the stress-free
 paragraph uses $l_m^i = l_0^i \times x_0$ with $x_0 = 2.2$, and the source does not state how the two senses of $x_0$
-are related, so the per-spring constants it computes are not source-settled. The source adds membrane viscosity through dissipative and random forces on each spring; those forces (its equations (8)–(9)) are not part of
-this page: as printed in the rendering read, the dissipative force contains $(v_{ij} \times e_{ij})\, e_{ij}$, which
-is not a well-formed vector expression, so they stay out until a source settles them.
+are related. The source adds membrane viscosity through dissipative and random forces on each spring (its
+equations (8)–(9)); they are not part of this page, because the dissipative force is printed with
+$(v_{ij} \times e_{ij})\, e_{ij}$, which is not a well-formed vector expression.
 
 The source also gives linear shear, area-compression and Young's moduli of a regular hexagonal network with these
 energies, and relates $k_b$ to a Helfrich bending rigidity; those relations come from a linear analysis and are not part
@@ -53,5 +54,6 @@ of this definition.
 
 - D. A. Fedosov, B. Caswell and G. E. Karniadakis, "A multiscale red blood cell model with accurate mechanics,
   rheology, and dynamics", *Biophysical Journal* 98(10) (2010), 2215–2225, <https://doi.org/10.1016/j.bpj.2010.02.002>:
-  section Model framework, Red blood cell model, equations (1)–(5), the stress-free model paragraph and section Membrane
-  viscoelasticity, equations (8)–(9) (publisher version, read in the PubMed Central rendering).
+  published version (PubMed Central <https://pmc.ncbi.nlm.nih.gov/articles/PMC2872218/>), section Model framework, Red
+  blood cell model, equations (1)–(6), the stress-free model paragraph and section Membrane viscoelasticity, equations
+  (8)–(9).

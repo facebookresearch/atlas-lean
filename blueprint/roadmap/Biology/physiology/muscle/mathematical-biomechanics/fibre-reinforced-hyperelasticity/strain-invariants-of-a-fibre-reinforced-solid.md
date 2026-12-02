@@ -1,30 +1,21 @@
 # Strain invariants of a fibre-reinforced solid
 
-Let a body deform with deformation gradient $\mathbf{F}$, with $J = \det \mathbf{F} > 0$. Its right and left
-Cauchy–Green tensors are $\mathbf{C} = \mathbf{F}^{\mathrm{T}} \mathbf{F}$ and $\mathbf{B} = \mathbf{F} \mathbf{F}^{\mathrm{T}}$.
+Let a body deform with deformation gradient $\mathbf{F}$, with $J = \det \mathbf{F} > 0$. Its right Cauchy–Green tensor is
+$\mathbf{C} = \mathbf{F}^{\mathrm{T}} \mathbf{F}$ and its left Cauchy–Green tensor is $\mathbf{B} = \mathbf{F} \mathbf{F}^{\mathrm{T}}$.
 
-The **isotropic invariants** are
+Suppose the material has a preferred (fibre) direction, the unit vector $\mathbf{M}$ in the reference configuration. The
+**invariants** of $\mathbf{C}$ for that direction are
 
-$$I_1 = \operatorname{tr} \mathbf{C}, \qquad I_2 = \tfrac{1}{2} \bigl[ I_1^2 - \operatorname{tr}(\mathbf{C}^2) \bigr], \qquad I_3 = \det \mathbf{C} = J^2 ;$$
+$$I_1 = \operatorname{tr} \mathbf{C}, \qquad I_2 = \tfrac{1}{2} \bigl[ I_1^2 - \operatorname{tr}(\mathbf{C}^2) \bigr], \qquad I_4 = \mathbf{M} \cdot (\mathbf{C} \mathbf{M}), \qquad I_5 = \mathbf{M} \cdot (\mathbf{C}^2 \mathbf{M}) .$$
 
-they take the same values when computed from $\mathbf{B}$.
+With $\mathbf{m} = \mathbf{F} \mathbf{M}$, the invariant $I_4 = \mathbf{m} \cdot \mathbf{m}$ is the square of the stretch in the direction
+$\mathbf{M}$. For two fibre families with reference mean directions $\mathbf{a}_{01}$ and $\mathbf{a}_{02}$, the
+corresponding invariants are $I_{4i} = \mathbf{C} : (\mathbf{a}_{0i} \otimes \mathbf{a}_{0i})$, $i = 1, 2$.
 
-Suppose the material is reinforced by a family of parallel fibres whose direction in the reference configuration is
-the unit vector $\mathbf{M}$. The **anisotropic invariants** of that family are
+The **isochoric (distortional) part** of the deformation is $\overline{\mathbf{F}} = J^{-1/3} \mathbf{F}$, with
+$\det \overline{\mathbf{F}} = 1$. The modified tensor and invariants are
 
-$$I_4 = \mathbf{M} \cdot \mathbf{C} \mathbf{M}, \qquad I_5 = \mathbf{M} \cdot \mathbf{C}^2 \mathbf{M}.$$
-
-$I_4$ is the square of the stretch of a fibre, whose current direction is $\mathbf{m} = \mathbf{F} \mathbf{M}$. A second
-family with reference direction $\mathbf{M}'$ has the corresponding invariant $I_6 = \mathbf{M}' \cdot \mathbf{C} \mathbf{M}'$.
-
-The **distortional (isochoric) part** of the deformation is $\overline{\mathbf{F}} = J^{-1/3} \mathbf{F}$, so that
-$\det \overline{\mathbf{F}} = 1$. Its right Cauchy–Green tensor is $\overline{\mathbf{C}} = J^{-2/3} \mathbf{C}$, and
-
-$$\overline I_1 = J^{-2/3} I_1, \qquad \overline I_4 = J^{-2/3} I_4, \qquad \overline I_6 = J^{-2/3} I_6 .$$
-
-It follows from $\overline{\mathbf{C}} = J^{-2/3} \mathbf{C}$ that the corresponding $\overline I_2 = J^{-4/3} I_2$ and
-$\overline I_5 = J^{-4/3} I_5$. In the undeformed configuration, $\mathbf{F} = \mathbf{C} = \mathbf{I}$, so $I_1 = I_2 = 3$ and
-$I_3 = I_4 = I_5 = 1$.
+$$\overline{\mathbf{C}} = J^{-2/3} \mathbf{C}, \qquad \overline I_1 = J^{-2/3} I_1, \qquad \overline I_{4i} = J^{-2/3} I_{4i} .$$
 
 ## Depends on
 
@@ -32,9 +23,6 @@ $I_3 = I_4 = I_5 = 1$.
 
 ## Sources
 
-- G. A. Holzapfel and R. W. Ogden, "On the tension–compression switch in soft fibrous solids", *European Journal of Mechanics A/Solids* 49 (2015), 561–569, <https://doi.org/10.1016/j.euromechsol.2014.09.005>. Read in the published article PDF, displayed as page images (journal pages 562–563):
-    - equation (21), which defines $I_1, I_2, I_4, I_5$ for a preferred direction;
-    - equations (9)–(10), which give the fibre invariants $I_{4i}$ of two families ($I_4$ and $I_6$ here) and the isochoric forms $\overline{\mathbf{C}} = J^{-2/3} \mathbf{C}$, $\overline I_1 = J^{-2/3} I_1$, $\overline I_{4i} = J^{-2/3} I_{4i}$.
-- R. De Pascalis, I. D. Abrahams and W. J. Parnell, "On nonlinear viscoelastic deformations: a reappraisal of Fung's quasi-linear viscoelastic model", *Proceedings of the Royal Society A* 470 (2014), 20140058, <https://doi.org/10.1098/rspa.2014.0058>. Read in the published article's JATS with MathML (PubMed Central): equation (3.2), $I_1, I_2, I_3$ in terms of $\mathbf{B}$, with $I_3 = \det \mathbf{B} = J^2$.
-
-The scalings of $\overline I_2$ and $\overline I_5$ and the reference values are derived here from the definitions; the sources above do not print them in this form.
+- G. A. Holzapfel and R. W. Ogden, "On the tension–compression switch in soft fibrous solids", *European Journal of Mechanics A/Solids* 49 (2015), 561–569, <https://doi.org/10.1016/j.euromechsol.2014.09.005>:
+    - p. 562: $\mathbf{C} = \mathbf{F}^{\mathrm{T}} \mathbf{F}$, the fibre invariants (9), the split $\mathbf{F} = J^{1/3} \overline{\mathbf{F}}$ with $J = \det \mathbf{F}$ and $\det \overline{\mathbf{F}} = 1$, and the isochoric forms (10);
+    - p. 563: the square of the stretch in a direction $\mathbf{N}$, $\mathbf{n} \cdot \mathbf{n} = \mathbf{N} \cdot (\mathbf{C} \mathbf{N})$ with $\mathbf{n} = \mathbf{F} \mathbf{N}$; the invariants (21); and $\mathbf{b} = \mathbf{F} \mathbf{F}^{\mathrm{T}}$ after (22).

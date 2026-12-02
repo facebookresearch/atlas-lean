@@ -36,4 +36,4 @@ conductance–radius relationship and the mean-shear-stress formula.
   Academy of Sciences* 121(9) (2024), e2310993121, <https://doi.org/10.1073/pnas.2310993121>: Materials and Methods,
   mean shear stress (Eq. 4) and the mean-shear-stress adaptation law (Eq. 5) with $r_{\min}$; Results, the parallel
   two-vessel network with unit-length vessels, constant inflow $Q$, flow split $Q \kappa_i / (\kappa_1 + \kappa_2)$ and
-  shear stress $\tau_i$ (final published version read in PubMed Central).
+  shear stress $\tau_i$; published version (PubMed Central <https://pmc.ncbi.nlm.nih.gov/articles/PMC10907248/>).

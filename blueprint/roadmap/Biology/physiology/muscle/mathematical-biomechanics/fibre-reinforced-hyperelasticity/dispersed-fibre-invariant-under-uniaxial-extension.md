@@ -36,8 +36,8 @@ direction is extended, the fibres at large angles to it are shortened.
 
 ## Sources
 
-- G. A. Holzapfel and R. W. Ogden, "On the tension–compression switch in soft fibrous solids", *European Journal of Mechanics A/Solids* 49 (2015), 561–569, <https://doi.org/10.1016/j.euromechsol.2014.09.005>. Read in the published article PDF in the authors' institutional repository, rendered as page images (journal pages 562–563):
+- G. A. Holzapfel and R. W. Ogden, "On the tension–compression switch in soft fibrous solids", *European Journal of Mechanics A/Solids* 49 (2015), 561–569, <https://doi.org/10.1016/j.euromechsol.2014.09.005>, pp. 562–563:
     - Section 1, equations (8)–(9) and the discussion of the switch;
-    - Section 2.1: the deformation (13), the invariants (14)–(16), the minimum (17) with its location, the remark that $I_4^\star > 1$ does not require $\lambda > 1$, and the angle condition (18)–(20).
+    - Section 2.1: the deformation (13), the invariants (14)–(16), the minimum (17) with its location, stated for $\kappa \in [0, 1/3]$, the remark that $I_4^\star > 1$ does not require $\lambda > 1$, the angle condition (18)–(20), and the remark that fibres at large angles to an extended mean direction are shortened.
 
-    The source concludes that the switch should be $I_4 > 1$; that modelling recommendation is not part of the statement.
+    The minimum is stated here for $0 < \kappa \le 1/3$. The source's modelling recommendation for the switch is not part of the statement.

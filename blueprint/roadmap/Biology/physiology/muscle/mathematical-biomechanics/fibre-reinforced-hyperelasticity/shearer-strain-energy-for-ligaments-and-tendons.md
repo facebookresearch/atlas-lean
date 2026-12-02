@@ -1,8 +1,7 @@
 # Shearer strain energy for ligaments and tendons
 
 Shearer's strain energy models an incompressible ligament or tendon whose fascicles contain crimped collagen fibrils. The
-crimp angle grows from zero on the fascicle axis to an outer value $\theta_o$, here with $0 < \theta_o < \pi/2$, the range in
-which the formulas below are defined. Fibrils straighten progressively as the fascicle is stretched, and all are taut
+crimp angle grows from zero on the fascicle axis to an outer value $\theta_o$, here with $0 < \theta_o < \pi/2$. Fibrils straighten progressively as the fascicle is stretched, and all are taut
 once the fibre stretch reaches $1/\cos\theta_o$.
 
 Write the energy in terms of the [strain invariants](strain-invariants-of-a-fibre-reinforced-solid.md) $I_1$ and $I_4$:
@@ -40,8 +39,8 @@ $\sin^{-1}(\sin\theta_o \, \rho)$.
 
 ## Sources
 
-- T. Shearer, "A new strain energy function for the hyperelastic modelling of ligaments and tendons based on fascicle microstructure", *Journal of Biomechanics* 48 (2015), 290–297, <https://doi.org/10.1016/j.jbiomech.2014.11.031>. Read in the published open-access (CC BY) article, rendered as page images (journal pages 293–295):
+- T. Shearer, "A new strain energy function for the hyperelastic modelling of ligaments and tendons based on fascicle microstructure", *Journal of Biomechanics* 48 (2015), 290–297, <https://doi.org/10.1016/j.jbiomech.2014.11.031>, pp. 293–295:
     - Section 2, the crimp distribution (32) and the tractions (33), (35)–(37);
     - Section 3, equations (38)–(55), including the integration constants (51) and the matrix energy (52).
 
-    The source writes the range of (45) as $0 \le I_4 \le 1/\cos^2\theta_o$. That conflicts with its own (43), stated for $\lambda \ge 1$, and with (47) and (49); this page uses $1 \le I_4$, as those passages do. The constant $\eta$ is the one printed in (51), and it agrees with the continuity condition the source imposes. The source requires $\mu > 0$ and does not state signs for $\phi$ or $E$.
+    The source prints the range of (45) as $0 \le I_4 \le 1/\cos^2\theta_o$; this page does not adopt that printed form and uses $1 \le I_4$, as the source's (43), (47) and (49) do. The constant $\eta$ is the one printed in (51).

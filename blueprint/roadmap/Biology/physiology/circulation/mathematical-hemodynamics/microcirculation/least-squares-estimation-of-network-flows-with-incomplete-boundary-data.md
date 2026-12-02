@@ -14,16 +14,14 @@ negative) and $Q_{0i} = 0$ at interior nodes. With $K_{ik} = \sum_{j \in S} L_{i
 $\sum_k K_{ik} p_k = -Q_{0i}$. A pressure condition at node $i$ replaces the $i$-th row by a single diagonal entry $1$ and the
 right side by the prescribed pressure; write $\tilde K$ and $b$ for the matrix and right side after all such replacements
 (the source writes $K$ and $-Q_{0i}$ for both). The source states that when flow or pressure is known at every boundary
-node, including at least one pressure, the system determines all flows; for the connected networks of this page one
-pressure suffices, and a network with several connected components would need one in each.
+node, including at least one pressure, the system determines all flows.
 
 **Incomplete data.** Let $I$ be the set of interior nodes and $B$ the set of boundary nodes with known conditions. The
 constraints
 
 $$\sum_{k \in N} \tilde K_{ik} \, p_k = b_i, \qquad i \in I \cup B,$$
 
-are assumed feasible. When some boundary node has no known condition they are fewer than the unknown pressures, and the
-source calls the system underdetermined; this page does not claim that for every constraint set. Choose a target pressure $p_{0k}$ at each node, a target wall shear stress
+are assumed feasible. When some boundary node has no known condition, the source calls the system underdetermined. Choose a target pressure $p_{0k}$ at each node, a target wall shear stress
 $\tau_{0j}$ in each segment, including its sign, and weighting factors $k_p > 0$ and $k_\tau \ge 0$ (a page restriction), and let $w_k = \frac{1}{2} \sum \ell_j$, the
 sum running over the segments $j$ meeting node $k$. The wall shear stress of segment $j$ is taken proportional to its flow,
 $\tau_j = c_j Q_j$ with $c_j = 4 \mu / (\pi r_j^3)$ held fixed during the optimization; the viscosity $\mu$ in $c_j$ is written without a segment index, as in the source. A **least-squares flow estimate** is a choice of node
@@ -48,7 +46,7 @@ optimization problem defined here.
 
 ## Depends on
 
-- [Vessel resistance under Poiseuille's law scales as the inverse fourth power of the radius](../../vessel-resistance-under-poiseuille-s-law.md), for the Poiseuille conductance $\pi r^4 / (8 \mu \ell)$ of a segment
+- [Vessel resistance under Poiseuille's law scales as the inverse fourth power of the radius](../../vessel-resistance-under-poiseuille-s-law.md), for the Poiseuille conductance of a segment
 
 ## Proof depends on
 
@@ -56,5 +54,6 @@ optimization problem defined here.
 
 - B. C. Fry, J. Lee, N. P. Smith and T. W. Secomb, "Estimation of blood flow rates in large microvascular networks",
   *Microcirculation* 19(6) (2012), 530–538, <https://doi.org/10.1111/j.1549-8719.2012.00184.x>: Methods, "Network
-  hemodynamics", Eqs. (1)–(6), and "Estimation of flows with incomplete boundary conditions", Eqs. (7)–(12); "Target
-  pressures and shear stresses" for the iteration on signs and weights (author manuscript read in PubMed Central).
+  hemodynamics", Eqs. (1)–(6) and the caption of Fig. 1, and "Estimation of flows with incomplete boundary conditions", Eqs. (7)–(12); "Target
+  pressures and shear stresses" for the iteration on signs and weights; accepted author manuscript in PubMed Central
+  (<https://pmc.ncbi.nlm.nih.gov/articles/PMC3407827/>), whose section and equation numbers these are.

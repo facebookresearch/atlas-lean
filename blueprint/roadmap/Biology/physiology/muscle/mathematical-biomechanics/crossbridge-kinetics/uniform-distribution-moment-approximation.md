@@ -28,8 +28,8 @@ Zahalak's original approximation is the same construction with a Gaussian in pla
 
 ## Sources
 
-- G. M. Donovan, "Generalized distribution-moment approximation for kinetic theories of muscular contraction", *Mathematical Biosciences* 329 (2020), 108455, <https://doi.org/10.1016/j.mbs.2020.108455>. Read in the published article PDF on the author's website, rendered as page images (pages 2–4):
+- G. M. Donovan, "Generalized distribution-moment approximation for kinetic theories of muscular contraction", *Mathematical Biosciences* 329 (2020), 108455, <https://doi.org/10.1016/j.mbs.2020.108455>, pp. 2–4:
     - Section 2.2.1, the Gaussian approximation and the expression of the integral in partial moments;
     - Section 2.2.3, the uniform form (19), the partial moments (20)–(21), and the closed system at the end of that section.
 
-    The conditions $M_0 > 0$ and $M_0 M_2 > M_1^2$ are the ones under which the source's formula (19) is defined; the source does not state them separately. The source works with piecewise-polynomial rates throughout (Section 2.2), and this page makes that setting an explicit hypothesis. The source's numerical comparison of the approximations is not stated.
+    The conditions $M_0 > 0$ and $M_0 M_2 > M_1^2$ are this page's; the source works with piecewise-polynomial rates (Section 2.2). The source's numerical comparison of the approximations is not stated.

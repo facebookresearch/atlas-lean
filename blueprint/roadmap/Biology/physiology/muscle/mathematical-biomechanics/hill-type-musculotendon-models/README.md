@@ -9,4 +9,4 @@ law](../../../../../Physics/classical-mechanics/particles-and-oscillations/power
 and the related pages of [Power of a muscle under Hill's
 law](../../../../../Physics/classical-mechanics/particles-and-oscillations/power-of-a-muscle-under-hill-s-law/README.md).
 
-- [Muscle redundancy problem with implicit contraction dynamics](muscle-redundancy-problem-with-implicit-contraction-dynamics.md)
+- [Objective and constraint operators for muscle-redundancy formulations](muscle-redundancy-problem-with-implicit-contraction-dynamics.md)

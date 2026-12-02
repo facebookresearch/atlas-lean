@@ -15,9 +15,9 @@ $$A_t + m_x = 0, \qquad m_t + \alpha \left( \frac{m^2}{A} \right)_x + P(A)_x = -
 
 with the pressure function, defined for $A \ge 0$,
 
-$$P(A) = P_0 A^{\gamma}, \qquad P_0 = \frac{\beta G_0}{(\beta + 2) \rho A_r^{\beta / 2}}, \qquad \gamma = \frac{\beta}{2} + 1 > 1,$$
+$$P(A) = P_0 A^{\gamma}, \qquad P_0 = \frac{\beta G_0}{(\beta + 2) \rho A_r^{\beta / 2}}, \qquad \gamma = \frac{\beta}{2} + 1 > 1.$$
 
-which is the form for which $P(A)_x = \frac{A}{\rho}\, p(A)_x$. The first equation is conservation of mass and the second
+This is the source's conservative form (2) of its system (1), whose momentum equation carries the pressure term $\frac{A}{\rho}\, p(A)_x$. The first equation is conservation of mass and the second
 is the balance of axial momentum. The state $A = 0$ is called vacuum; there the flux term $m^2 / A$ and the damping term
 $m / A$ are not defined by these formulas, and the source assigns them no value. For states with $A > 0$ the system
 has the characteristic speeds
@@ -36,4 +36,4 @@ with elastic walls; it is not the three-dimensional flow itself.
 - T. Li and K. Zhao, "Global existence and long-time behavior of entropy weak solutions to a quasilinear hyperbolic
   blood flow model", *Networks and Heterogeneous Media* 6(4) (2011), 625–646, <https://doi.org/10.3934/nhm.2011.6.625>:
   Section 1, system (1), the tube law $p(A)$, the conservative form (2), the pressure function (3), the characteristic
-  speeds and the definition of vacuum, pp. 626–627 (publisher version read).
+  speeds and the definition of vacuum, pp. 626–627; published version.

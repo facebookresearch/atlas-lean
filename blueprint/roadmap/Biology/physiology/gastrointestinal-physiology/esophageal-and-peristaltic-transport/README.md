@@ -1,6 +1,5 @@
 # Esophageal and peristaltic transport
 
-Models of how a travelling contraction of the esophagus moves its contents, here the neural control of peristalsis
-by mechanosensory feedback coupled to one-dimensional tube flow.
+Neural control of esophageal peristalsis, including forced excitatory–inhibitory oscillator chains.
 
-- [Components of a neuromechanical model of esophageal peristalsis with mechanosensory feedback](neuromechanical-model-of-esophageal-peristalsis-with-mechanosensory-feedback.md)
+- [Forced neural oscillator chain in the esophageal peristalsis model](neuromechanical-model-of-esophageal-peristalsis-with-mechanosensory-feedback.md)

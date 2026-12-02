@@ -1,15 +1,29 @@
-# Pump–leak model of neuronal chloride homeostasis with a potassium–chloride cotransporter
+# Ion equations of a pump–leak model of neuronal chloride homeostasis, driven by a prescribed cell volume
 
-A single-compartment model of a cylindrical neuron of volume $w$ in a bath of fixed composition. The permeant ions are
-$\mathrm{Na}^+$, $\mathrm{K}^+$ and $\mathrm{Cl}^-$; this page restricts their intracellular and bath concentrations to positive values, including $[\mathrm{Na}^+]_o > 0$, so the pump ratio and Nernst potentials are defined. The cell also holds impermeant anions $X$ of mean charge $z$ at
-concentration $[X]_i$. Let $A_m$ be the ratio of membrane area to cell volume, $C_m$ the specific capacitance, $F$ Faraday's
-constant and $E_{\mathrm{ion}}$ the Nernst potentials. This page also requires $w,C_m,A_m,F,R,T>0$ and a positive radius wherever $H_p$ is evaluated; these are domain restrictions, not an asserted volume closure. The membrane potential follows the charge-difference formula
+The equations for the intracellular sodium, potassium and chloride concentrations of a single-compartment pump–leak
+model of a neuron with a sodium–potassium pump and a potassium–chloride cotransporter, in a bath of fixed composition,
+when the cell volume, the membrane area-to-volume ratio and the impermeant-anion concentration are given functions of
+time. The coupled volume dynamics of the source's full model are not part of this page.
+
+**Inputs, constants and standing hypotheses (page restrictions).**
+- The valences are $z_{\mathrm{Na}} = z_{\mathrm{K}} = 1$ and $z_{\mathrm{Cl}} = -1$, and the impermeant anions $X$ have mean
+  intracellular charge $z$, a real constant.
+- The cell volume $w(t) > 0$ is a given continuously differentiable function, and the ratio $A_m(t) > 0$ of membrane
+  area to cell volume and the impermeant-anion concentration $[X]_i(t)$ are given continuous functions.
+- The bath concentrations $[\mathrm{Na}^+]_o, [\mathrm{K}^+]_o, [\mathrm{Cl}^-]_o$ are positive constants; the specific
+  capacitance $C_m$, Faraday's constant $F$, the gas constant $R$, the temperature $T$, the pump-rate constant $P$ and
+  the conductances $g_{\mathrm{Na}}, g_{\mathrm{K}}, g_{\mathrm{Cl}}, g_{KCC2}$ are positive constants.
+- The initial intracellular concentrations $[\mathrm{Na}^+]_i(t_0), [\mathrm{K}^+]_i(t_0), [\mathrm{Cl}^-]_i(t_0)$ are
+  positive, and solutions are considered while the intracellular concentrations stay positive, so that the Nernst
+  potentials are defined.
+
+The Nernst potentials are $E_{\mathrm{ion}} = \frac{RT}{z_{\mathrm{ion}} F}\ln\bigl([\mathrm{ion}]_o/[\mathrm{ion}]_i\bigr)$. The
+membrane potential follows the charge-difference formula
 
 $$V_m = \frac{F\,\bigl([\mathrm{Na}^+]_i + [\mathrm{K}^+]_i - [\mathrm{Cl}^-]_i + z\,[X]_i\bigr)}{C_m A_m} .$$
 
 The pump rate depends on the sodium gradient, $J_p = P\,\bigl([\mathrm{Na}^+]_i/[\mathrm{Na}^+]_o\bigr)^3$, and the
-cotransporter flux is $J_{KCC2} = g_{KCC2}\,(E_{\mathrm{K}} - E_{\mathrm{Cl}})$. With Ohmic leak conductances
-$g_{\mathrm{Na}}, g_{\mathrm{K}}, g_{\mathrm{Cl}}$,
+cotransporter flux is $J_{KCC2} = g_{KCC2}\,(E_{\mathrm{K}} - E_{\mathrm{Cl}})$. With Ohmic leaks,
 
 $$\frac{d[\mathrm{Na}^+]_i}{dt} = -\frac{A_m}{F}\Bigl(g_{\mathrm{Na}}(V_m - E_{\mathrm{Na}}) + 3J_p\Bigr) - \frac{1}{w}\frac{dw}{dt}[\mathrm{Na}^+]_i,$$
 
@@ -17,45 +31,24 @@ $$\frac{d[\mathrm{K}^+]_i}{dt} = -\frac{A_m}{F}\Bigl(g_{\mathrm{K}}(V_m - E_{\ma
 
 $$\frac{d[\mathrm{Cl}^-]_i}{dt} = \frac{A_m}{F}\Bigl(g_{\mathrm{Cl}}(V_m - E_{\mathrm{Cl}}) + J_{KCC2}\Bigr) - \frac{1}{w}\frac{dw}{dt}[\mathrm{Cl}^-]_i .$$
 
-Water follows the osmotic difference between the intracellular and extracellular osmolarities $\Pi_i$ and $\Pi_o$,
-
-$$\frac{dw}{dt} = v_w\, p_w\, SA\,(\Pi_i - \Pi_o),$$
-
-with partial molar volume $v_w$, osmotic permeability $p_w$ and surface area $SA$. In the variant with an elastic
-membrane, the cell has resting radius $r_a$ and membrane spring constant $k_m$, and the hydrostatic pressure
-$H_p = 4\pi k_m (1 - r_a/r)$ for $r > r_a$ (and $0$ otherwise) enters as
-$dw/dt = v_w p_w SA\,(\Pi_i - \Pi_o - H_p/(RT))$.
-
-**Not a closed model.** These equations are not a closed system as stated. Neither this page nor the source text read
-here defines:
-- the osmolarities $\Pi_i$ and $\Pi_o$;
-- how $[X]_i$ depends on the volume $w$;
-- the surface area $SA$, the ratio $A_m$ and the radius $r$ as functions of $w$ for the cylindrical cell.
-
-These are given inputs here, and no closure is supplied.
-
 ## Depends on
 
-None.
+- [Nernst potential of an ion species](../../../mathematical-neuroscience/nernst-potential-and-the-steady-state-cable-equa/nernst-potential.md), restricted here to positive concentrations and nonzero valences
 
 ## Proof depends on
 
 ## Context
 
-This page was checked clause by clause on 2026-12-01 against the article's original JATS. It uses display equations
-(1)–(9), including the unnumbered water-flux equation, read as MathML trees, and the Materials and methods text: the
-cylindrical cell, $A_m$ as the ratio of surface area to volume, the mean impermeant charge, and the resting radius with
-a Hooke's-law membrane tension.
-
-The source states an analytical steady-state solution in its supplementary file, which was not read; it is not stated
-here. Its results on transporter and impermeant-anion effects, and its multi-compartment electrodiffusion model, are
-simulations.
+The equations are the source's single-compartment Eqs. (1)–(6), with its Materials and methods text: the permeant ions
+with their usual charges, the cylindrical cell, $A_m$ as the ratio of surface area to volume, and the mean impermeant
+charge. In the source the cell volume is not prescribed but evolves by an osmotic water flux, whose osmolarities the
+source names without giving formulas for them; that coupling is not stated here, and $w$, $A_m$ and $[X]_i$ are inputs.
+The source's analytical steady-state solution, given in its supplementary file, is not stated here. Its results on
+transporter and impermeant-anion effects, and its multi-compartment electrodiffusion model, are simulations.
 
 ## Sources
 
 - K. M. Düsterwald, C. B. Currin, R. J. Burman, C. J. Akerman, A. R. Kay and J. V. Raimondo, "Biophysical models
   reveal the relative importance of transporter proteins and impermeant anions in chloride homeostasis", *eLife* 7,
-  e39575 (2018), <https://doi.org/10.7554/eLife.39575>. The page uses the PubMed Central version PMC6200395: original
-  JATS XML retrieved through NCBI E-utilities efetch (logged HTTP 200, matching byte count) (299,993 bytes, sha256
-  838494a246435a6532d8c00b1103f9ca962b58940cb07be2dfd211e7a6ebfb2d), Materials and methods, single-compartment model,
-  Eqs. (1)–(9).
+  e39575 (2018), <https://doi.org/10.7554/eLife.39575>; edition used: the published article as deposited in PubMed Central,
+  PMC6200395: Materials and methods, single-compartment model, Eqs. (1)–(6).

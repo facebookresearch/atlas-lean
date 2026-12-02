@@ -34,8 +34,8 @@ $$\frac{\partial \mathbf{F}_a}{\partial \lambda_a} = \boldsymbol{\Pi}_1 \otimes 
 
 ## Sources
 
-- J. Stålhand, A. Klarbring and G. A. Holzapfel, "A mechanochemical 3D continuum model for smooth muscle contraction under finite strains", *Journal of Theoretical Biology* 268, 120–130, <https://doi.org/10.1016/j.jtbi.2010.10.008>. Read in the accepted manuscript on HAL, rendered as page images (manuscript pages 9–11), Section 2.2: the decomposition (3) and equations (4)–(9).
+- J. Stålhand, A. Klarbring and G. A. Holzapfel, "A mechanochemical 3D continuum model for smooth muscle contraction under finite strains", *Journal of Theoretical Biology* 268 (2011), 120–130, <https://doi.org/10.1016/j.jtbi.2010.10.008>, cited from the authors' accepted manuscript (HAL, hal-00642436), whose numbering and pages are used here: Section 2.2, pp. 9–11, the decomposition (3) and equations (4)–(9).
 
-    The source calls $\lambda_a$ a contraction stretch; the page states $\lambda_a > 0$, the condition under which $\lambda_a^{-2}$ is defined.
+    The condition $\lambda_a > 0$ is this page's.
 
     The model's balance laws, its dissipation inequality and the evolution laws derived from it are not stated here. Nor are its free-energy functions, which couple to the Hai–Murphy kinetics.

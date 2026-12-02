@@ -25,11 +25,10 @@ The restrictions $N_T \ge 1$ and $M \ge 0$ integers, $T, \tau_\beta, \tau_r > 0$
 logarithm's domain are stated by this page so that every formula is defined. Here $\alpha$, $\gamma$ and $\varepsilon$ are evaluated at $l = l_k$. The SR load update is calcium conservation:
 $l_{k+1} = l_k - \varepsilon n_{k+1} + u_{k+1}$, with release $\varepsilon n_{k+1}$ and uptake $u_{k+1} = h$.
 
-**Role of $\beta$.** In the map, $\beta N_k$ is the number of CRUs that fired at beat $k$ and have not recovered by
-beat $k + 1$, and $N_T - \beta N_k$ is the number of recovered CRUs. Accordingly $\beta(T)$ decreases with $T$, and
-$\beta \to 0$ ("all CRUs are recovered") as $T \to \infty$. The source's verbal description calls $\beta$ "the
-probability of a CRU recovering from its firing", which contradicts these counts. This page follows the equations
-and the source's heading for $\beta$, "CRU refractoriness".
+**Role of $\beta$.** In the source's derivation of the map (p. 3), at beat $k + 1$ there are $\beta N_k$ unrecovered and
+$N_T - \beta N_k$ recovered CRUs; the sentence that introduces $\beta$ calls it "the probability of a CRU recovering from
+its firing", and the source later gives $\beta(T)$ under the heading "CRU refractoriness" (p. 5). This page follows the
+counts and the heading and does not adopt that description.
 
 **Linearization.** At a fixed point $(n_{ss}, l_{ss})$, $n_{ss} = F(n_{ss}, l_{ss})$ and
 $g(n_{ss}, l_{ss}) = h(\sigma, g(n_{ss}, l_{ss}))$. The Jacobian of the map has eigenvalues
@@ -37,11 +36,13 @@ $g(n_{ss}, l_{ss}) = h(\sigma, g(n_{ss}, l_{ss}))$. The Jacobian of the map has 
 $$\lambda_{1,2} = \frac{F_n' + 1 + g_l'(h_g' - 1) \pm \sqrt{\big[F_n' + 1 + g_l'(h_g' - 1)\big]^2 - 4\big[F_n' + (h_g' - 1)(F_n' g_l' - F_l' g_n')\big]}}{2},$$
 
 where primes denote partial derivatives at the fixed point and $h_g' = \partial h/\partial g = v/(\kappa + g)$. The
-fixed point is linearly stable when $|\lambda_1|, |\lambda_2| < 1$. A real eigenvalue below $-1$ gives an oscillatory
-(beat-to-beat sign-alternating) linear instability, which the source identifies with the onset of alternans; it does
-not by itself show that a period-two orbit exists. The
-source derives from this a stability criterion and the decoupled special cases ($\beta = 0$, $r = 1$; and
-$h_g' = 1$), and studies the nonlinear dynamics (alternans, higher periodicities, chaos) by numerical simulation.
+source states that the steady state is stable when $|\lambda_1|, |\lambda_2| < 1$ and unstable when $|\lambda_1| > 1$ or
+$|\lambda_2| > 1$, and identifies alternans with $\lambda_1 < -1$ or $\lambda_2 < -1$. It derives from this a stability
+criterion (its Eq. (32)). It also studies the auxiliary specialization obtained by setting $\beta = 0$ and $r = 1$ directly
+in the map (no refractoriness and no spark restitution), and the decoupled linearization when $h_g' = 1$ at the fixed point.
+The first is not a finite-$T$ case of the displayed parametrizations: the source associates it with $T \to \infty$ in the
+formulas for $\beta$ and $r$, without asserting a limit for the full map here. The source studies the nonlinear dynamics
+(alternans, higher periodicities, chaos) by numerical simulation.
 
 The uptake function $h$ is the source's simplification of a SERCA flux integral with Hill coefficient $1$, obtained by
 assuming that cytosolic calcium decays to its baseline by the end of the cycle and that the baseline is much smaller
@@ -53,7 +54,8 @@ than the peak; the source adopts it as the uptake function of the model, and so 
 
 ## Sources
 
-- Z. Qu, M. B. Liu and M. Nivala, "A unified theory of calcium alternans in ventricular myocytes", *Scientific
-  Reports* 6 (2016), article 35625, <https://doi.org/10.1038/srep35625>; published version (publisher PDF), read from rendered
-  page images of that PDF (the text layer garbles the equations): Eqs. (1)–(2) on p. 4, (7)–(18) on p. 5, (19)–(21)
-  on p. 6, (22)–(29) on p. 7, and the special cases and Eq. (36) on p. 8; the description of $\beta$ on p. 3.
+- Z. Qu, M. B. Liu and M. Nivala, "A unified theory of calcium alternans in ventricular myocytes", *Scientific Reports* 6 (2016), article 35625, <https://doi.org/10.1038/srep35625>; published version: Eqs. (1)–(2) on p. 4, (7)–(18) on p. 5, (19)–(21)
+  and the remark on $T \to \infty$ before Eq. (20) on p. 6, (22)–(29) and the stability and alternans conditions on p. 7,
+  and the stability criterion (32), special cases (1)–(2) with Eqs. (34) and (36) on p. 8; the description of $\beta$ and
+  the counts of recovered and unrecovered CRUs on p. 3, and the heading
+  "CRU refractoriness" with Eq. (15) on p. 5.
