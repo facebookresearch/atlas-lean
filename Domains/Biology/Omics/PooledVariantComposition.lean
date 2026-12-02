@@ -596,8 +596,8 @@ The model, the likelihood `L` and Lemmas 1 and 2 are those of R. Valieris, R. Dr
 A. Defelicibus, E. Dias-Neto, R. A. Rosales and I. T. Silva, *A mixture model for determining
 SARS-Cov-2 variant composition in pooled samples*, arXiv:2110.01117 (2021), Section 2 and
 Section 3.4, with proofs in its Appendix; the source states the concavity on all of `S`, where
-`ℓ` is `-∞` at the points of `S` outside `D`. Items 4 to 6 are the standard consequences of
-concavity on a convex set. -/
+`ℓ` is `-∞` at the points of `S` outside `D`. Items 4 to 6 follow from the concavity and the
+compactness of `S`. -/
 theorem concaveOn_logLikelihood_and_mle (P : Matrix (Fin s) (Fin v) ℝ)
     (hP : ∀ i j, P i j ∈ Icc (0 : ℝ) 1) (ca cr : Fin s → ℕ) :
     (∀ w ∈ simplex v, ∃ p : Fin s → unitInterval, (∀ i, (p i : ℝ) = (P *ᵥ w) i) ∧
