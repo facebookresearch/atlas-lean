@@ -10,7 +10,7 @@ For a set $V$ write $\binom{V}{2}$ for its two-element subsets and, for $A, B \s
 
 For $r \in \mathbb{N} \cup \{\infty\}$, a part $A$ of a partition $\mathcal{P}$ is $r$-reachable from a vertex $v$ if some path of length at most $r$ in the graph $(V, R)$ of resolved pairs leads from $v$ into $A$; the radius-$r$ width of $(\mathcal{P}, R)$ is the maximum over vertices $v$ of the number of parts $r$-reachable from $v$. The radius-$r$ width of a merge sequence is the maximum, over $t = 2, \dots, m$, of the radius-$r$ width of $(\mathcal{P}_{t-1}, R_t)$. The *radius-$r$ merge-width* $\mathrm{mw}_r(G)$ is the least radius-$r$ width of a merge sequence of $G$, and a class has *bounded merge-width* if $\sup_{G} \mathrm{mw}_r(G) < \infty$ for every finite $r$.
 
-The index offset, pairing $\mathcal{P}_{t-1}$ with $R_t$, lets one step perform many merges at once. Merge sequences are equivalent to *construction sequences*, which perform one operation at a time (merging two parts, or resolving all pairs between two parts positively or negatively) and have the same radius-$r$ widths. A graph whose vertices are all merged at once into one part after resolving every pair has large width, so small width demands that resolved pairs stay locally sparse in the sense of reachable parts.
+**Background remarks (not part of the definition).** The index offset, pairing $\mathcal{P}_{t-1}$ with $R_t$, lets one step perform many merges at once. Merge sequences are equivalent to *construction sequences*, which start from the partition into singletons with every pair unresolved and perform one operation at a time: merge two parts, or resolve all unresolved pairs between two parts $A$ and $B$ (possibly $A = B$) positively, as edges, or negatively, as non-edges; for every $r \in \mathbb{N} \cup \{\infty\}$ the two kinds of sequences give the same radius-$r$ widths.
 
 ## Depends on
 
@@ -22,8 +22,8 @@ None.
 
 ## Expansion
 
-A separate page should define construction sequences and state Lemma 3.3 as a lemma.
+A separate page should define construction sequences and state the equivalence with merge sequences (Lemma 3.3 of the source) as a lemma.
 
 ## Sources
 
-- J. Dreier and S. Toruńczyk, "Merge-width and first-order model checking", STOC 2025, 1944–1955, [doi:10.1145/3717823.3718259](https://doi.org/10.1145/3717823.3718259); read in the full version [arXiv:2502.18065v1](https://arxiv.org/abs/2502.18065v1), whose numbering is cited here: Section 1 (construction sequences and the overview of merge-width), Section 3.1, Definitions 3.1 and 3.2 (merge sequences, radius-$r$ width, merge-width, bounded merge-width) and Lemma 3.3 (equivalence of merge sequences and construction sequences).
+- J. Dreier and S. Toruńczyk, "Merge-width and first-order model checking", STOC 2025, 1944–1955, [doi:10.1145/3717823.3718259](https://doi.org/10.1145/3717823.3718259); read in the full version [arXiv:2502.18065v1](https://arxiv.org/abs/2502.18065v1) (25 February 2025, [PDF](https://arxiv.org/pdf/2502.18065v1) and TeX source), whose numbering is cited here: abstract and Section 1, boxed paragraph "Merge-width" (construction sequences and their three operations), Section 3.1, Definitions 3.1 and 3.2 (merge sequences, radius-$r$ width, merge-width, bounded merge-width) and Lemma 3.3 (equivalence of merge sequences and construction sequences).

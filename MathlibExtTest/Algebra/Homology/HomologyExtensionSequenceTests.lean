@@ -262,7 +262,7 @@ private def sourceMap : source ⟶ source := ⟨sequenceMap⟩
 
 example :
     decodeMiddle.hom
-      (((ShortComplex.ShortExact.homologyExtensionFunctor (C := C) (c := shape)
+      (((HomologicalComplex.HomologySequence.extensionFunctor (C := C) (c := shape)
         (1 : ℤ) 0 (-1) h10 h0n).map sourceMap).hom.τ₂.hom oneClass) = (3 : ℤ) := by
   change decodeMiddle.hom (extensionMap.τ₂.hom oneClass) = _
   rw [mapped_middle, oneClass_value]

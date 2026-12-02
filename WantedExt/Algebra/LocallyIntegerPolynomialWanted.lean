@@ -71,38 +71,6 @@ public theorem_wanted mem_range_polynomialToLIP_of_isAlgebraic {U : Set ℤ} (hU
     (f : lipSubring U) (q : Polynomial ℤ[X]) (hq : q ≠ 0)
     (hf : q.eval₂ (polynomialToLIP U) f = 0) : f ∈ (polynomialToLIP U).range
 
-/-- **Non-polynomial LIP functions on the integers that are small on an infinite set.** Let
-$\tau : \mathbb{N} \to \mathbb{R}$ with $\tau(n) \to +\infty$ as $n \to \infty$. Write
-$\mathrm{LIP}(\mathbb{Z})$ for the ring of locally integer polynomial functions on $\mathbb{Z}$:
-the functions $\mathbb{Z} \to \mathbb{Z}$ whose restriction to every finite subset of $\mathbb{Z}$
-agrees with a polynomial with integer coefficients. Then there is $f \in \mathrm{LIP}(\mathbb{Z})$
-that is not of the form $x \mapsto p(x)$ for any $p \in \mathbb{Z}[x]$, together with an infinite
-set $X \subseteq \mathbb{Z}$ such that $|f(x)| < |x|^{\tau(|x|)}$ for every $x \in X$.
-
-Source: Alexander Borisov, *Locally Integer Polynomial Functions*, INTEGERS 25 (2025),
-Article A41, Theorem 6 (`integers-2025-A41-thm-6`). -/
-public theorem_wanted exists_lip_univ_not_polynomial_lt_rpow (τ : ℕ → ℝ)
-    (hτ : Tendsto τ atTop atTop) :
-    ∃ f : lipSubring (Set.univ : Set ℤ), f ∉ (polynomialToLIP Set.univ).range ∧
-      ∃ X : Set ℤ, X.Infinite ∧ ∀ x ∈ X,
-        |(((f : ↥(Set.univ : Set ℤ) → ℤ) ⟨x, Set.mem_univ x⟩ : ℤ) : ℝ)| <
-          |(x : ℝ)| ^ τ x.natAbs
-
-/-- **LIP functions on $\mathbb{Z}$ below the factorial bound are polynomials.** Let $f$ lie in
-$\mathrm{LIP}(\mathbb{Z})$, the ring of locally integer polynomial functions
-$\mathbb{Z} \to \mathbb{Z}$. If $|f(x)| < (2|x| - 1)!/2^{2|x| - 1}$ for all but finitely many
-$x \in \mathbb{Z}$, then there is a polynomial $p \in \mathbb{Z}[x]$ with $f(x) = p(x)$ for all
-$x \in \mathbb{Z}$.
-
-Source: Alexander Borisov, *Locally Integer Polynomial Functions*, INTEGERS 25 (2025),
-Article A41, Theorem 7 (`integers-2025-A41-thm-7`). -/
-public theorem_wanted mem_range_polynomialToLIP_of_factorial_bound
-    (f : lipSubring (Set.univ : Set ℤ))
-    (h : ∀ᶠ x : ℤ in cofinite,
-      |((((f : ↥(Set.univ : Set ℤ) → ℤ) ⟨x, Set.mem_univ x⟩ : ℤ)) : ℚ)| <
-        ((2 * x.natAbs - 1).factorial : ℚ) / 2 ^ (2 * x.natAbs - 1)) :
-    f ∈ (polynomialToLIP Set.univ).range
-
 /-- **LIP continuation at two points.** Let $f : \mathbb{Z} \to \mathbb{Z}$, and for a finite set
 $Y \subseteq \mathbb{Z}$ write $f_Y \in \mathbb{Q}[x]$ for the interpolation polynomial of $f$ on
 $Y$. For $S \subseteq \mathbb{Z}$ write $\mathrm{LIP}(S)$ for the ring of locally integer
