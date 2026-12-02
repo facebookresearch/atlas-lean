@@ -610,4 +610,153 @@ lemma cuts_extend {β : Perm (SignedPos m)} (hβ : β ∈ hyperoctahedral m)
 
 end Contract
 
+
+/-! ### Counting cosets by their cut set -/
+
+/-- The number of cosets `𝒟ₙ α` with cut set `S`. -/
+noncomputable def genomeCount (n : ℕ) [NeZero n] (S : Finset (ZMod n)) : ℕ :=
+  Nat.card {q : Genome n // genomeCuts q = S}
+
+/-- The rearrangements fixing `(0, +)` with cut set `S`. -/
+abbrev StabCut (n : ℕ) [NeZero n] (S : Finset (ZMod n)) :=
+  {α : Perm (SignedPos n) // α ∈ hyperoctahedral n ∧ α (0, false) = (0, false) ∧ cuts α = S}
+
+lemma genomeCount_eq_card (S : Finset (ZMod n)) : genomeCount n S = Nat.card (StabCut n S) := by
+  refine Nat.card_congr ((genomeEquivStab.subtypeEquiv (p := fun q => genomeCuts q = S)
+    (q := fun s : Stab n => cuts s.1.1 = S) fun q => by rw [genomeCuts_eq]).trans ?_)
+  exact
+    { toFun := fun s => ⟨s.1.1.1, s.1.1.2, s.1.2, s.2⟩
+      invFun := fun α => ⟨⟨⟨α.1, α.2.1⟩, α.2.2.1⟩, α.2.2.2⟩
+      left_inv := fun _ => rfl
+      right_inv := fun _ => rfl }
+
+lemma genomeCount_map_subRight (S : Finset (ZMod n)) (s : ZMod n) :
+    genomeCount n (S.map (Equiv.subRight s).toEmbedding) = genomeCount n S := by
+  refine (Nat.card_congr ((mulRight ⟨rot s, dihedralPerm_mem (.r s)⟩).subtypeEquiv ?_)).symm
+  intro q
+  rw [genomeCuts_mulRight_rot, Finset.map_inj]
+
+section Contract
+
+variable {m : ℕ} [NeZero m]
+
+omit [NeZero n] [NeZero m] in
+lemma fix_last {α : Perm (SignedPos (m + 1))} (hH : α ∈ hyperoctahedral (m + 1))
+    (h0 : α (0, false) = (0, false)) (hc : (-1 : ZMod (m + 1)) ∉ cuts α) (b : Bool) :
+    α (-1, b) = (-1, b) := by
+  have hf : α (-1, false) = (-1, false) := by
+    rw [mem_cuts, not_not, nextPos_false, neg_add_cancel, h0] at hc
+    obtain ⟨⟨y1, y2⟩, hy⟩ : ∃ y, α (-1, false) = y := ⟨_, rfl⟩
+    rw [hy] at hc ⊢
+    cases y2
+    · rw [nextPos_false, Prod.mk.injEq] at hc
+      rw [eq_neg_of_add_eq_zero_left hc.1.symm]
+    · simp at hc
+  cases b
+  · exact hf
+  · have := mem_hyperoctahedral.1 hH (-1, false)
+    simpa [hf] using this
+
+lemma genomeCount_succ_map_up (S : Finset (ZMod m)) :
+    genomeCount (m + 1) (S.map upEmb) = genomeCount m S := by
+  rw [genomeCount_eq_card, genomeCount_eq_card]
+  have hfix : ∀ α : StabCut (m + 1) (S.map upEmb), ∀ b, α.1 (-1, b) = (-1, b) := by
+    intro α
+    refine fix_last α.2.1 α.2.2.1 ?_
+    rw [α.2.2.2, Finset.mem_map]
+    rintro ⟨p, _, hp⟩
+    exact up_ne_neg_one p hp
+  refine Nat.card_congr
+    { toFun := fun α => ⟨restrict α.1 (hfix α), restrict_mem (hfix α) α.2.1,
+        restrict_zero (hfix α) α.2.2.1, by
+          have h := cuts_extend (restrict_mem (hfix α) α.2.1) (restrict_zero (hfix α) α.2.2.1)
+          rw [extend_restrict, α.2.2.2, Finset.map_inj] at h
+          exact h.symm⟩
+      invFun := fun β => ⟨extend β.1, extend_mem β.2.1, extend_zero β.2.2.1, by
+        rw [cuts_extend β.2.1 β.2.2.1, β.2.2.2]⟩
+      left_inv := fun α => Subtype.ext (extend_restrict _ (hfix α))
+      right_inv := fun β => Subtype.ext (restrict_extend _ (extend_fix _)) }
+
+end Contract
+
+omit [NeZero n] in
+lemma cuts_eq_empty_one (α : Perm (SignedPos 1)) : cuts α = ∅ := by
+  refine Finset.eq_empty_of_forall_notMem fun i hi => (mem_cuts.1 hi) ?_
+  have hc : ∀ x : SignedPos 1, nextPos 1 x = x := fun x => Prod.ext (Subsingleton.elim _ _)
+    (by rcases x with ⟨_, _ | _⟩ <;> rfl)
+  rw [hc, hc]
+
+lemma card_genome_one : Nat.card (Genome 1) = 1 := by
+  have := card_genome (n := 1)
+  simpa using this
+
+/-- `allCut k` counts the cosets of `H_k` whose `k` junctions are all cut; `allCut 0 = 1`. -/
+noncomputable def allCut : ℕ → ℕ
+  | 0 => 1
+  | k + 1 => genomeCount (k + 1) univ
+
+omit [NeZero n] in
+/-- The number of cosets with a given cut set depends only on its size. -/
+theorem genomeCount_eq_allCut : ∀ (N : ℕ) [NeZero N] (S : Finset (ZMod N)),
+    genomeCount N S = allCut S.card := by
+  intro N
+  induction N using Nat.strong_induction_on with
+  | _ N ih =>
+  intro _ S
+  obtain _ | k := N
+  · exact absurd rfl (NeZero.ne 0)
+  by_cases hS : S = univ
+  · subst hS
+    rw [Finset.card_univ, ZMod.card]
+    rfl
+  obtain ⟨j, hj⟩ : ∃ j, j ∉ S := by
+    by_contra h
+    exact hS (Finset.eq_univ_iff_forall.2 fun x => not_not.1 fun hx => h ⟨x, hx⟩)
+  obtain _ | m := k
+  · -- one region: the only cut set is empty
+    have hS0 : S = ∅ := by
+      refine Finset.eq_empty_of_forall_notMem fun i hi => hj ?_
+      have hji : j = i := zmod_eq_iff.2 (by have := j.val_lt; have := i.val_lt; omega)
+      rwa [hji]
+    subst hS0
+    rw [Finset.card_empty, allCut, genomeCount]
+    have : ∀ q : Genome (0 + 1), genomeCuts q = ∅ := fun q => by
+      rw [genomeCuts_eq]; exact cuts_eq_empty_one _
+    exact (Nat.card_congr (Equiv.subtypeUnivEquiv this)).trans card_genome_one
+  · -- rotate so that the last junction is not cut, then contract it
+    set T := S.map (Equiv.subRight (j + 1)).toEmbedding with hT
+    have hT1 : (-1 : ZMod (m + 2)) ∉ T := by
+      rw [hT, Finset.mem_map_equiv]
+      have : (Equiv.subRight (j + 1)).symm (-1) = j := by
+        change -1 + (j + 1) = j
+        ring
+      rwa [this]
+    have hTdown : (T.image down).map upEmb = T := by
+      ext y
+      simp only [Finset.mem_map, Finset.mem_image]
+      constructor
+      · rintro ⟨_, ⟨z, hz, rfl⟩, rfl⟩
+        change up (down z) ∈ T
+        rwa [up_down (val_lt_of_ne_neg_one fun h => hT1 (h ▸ hz))]
+      · intro hy
+        exact ⟨down y, ⟨y, hy, rfl⟩, up_down (val_lt_of_ne_neg_one fun h => hT1 (h ▸ hy))⟩
+    have hcard : (T.image down).card = S.card := by
+      rw [← Finset.card_map upEmb, hTdown, hT, Finset.card_map]
+    rw [← genomeCount_map_subRight S (j + 1), ← hT, ← hTdown, genomeCount_succ_map_up,
+      ih (m + 1) (by omega), hcard]
+
+theorem sum_choose_mul_allCut :
+    ∑ j ∈ range (n + 1), n.choose j * allCut j = Nat.card (Genome n) := by
+  classical
+  have h1 : Nat.card (Genome n) = ∑ S ∈ (univ : Finset (ZMod n)).powerset, genomeCount n S := by
+    rw [Nat.card_eq_fintype_card, ← Finset.card_univ,
+      Finset.card_eq_sum_card_fiberwise (f := genomeCuts)
+        (t := (univ : Finset (ZMod n)).powerset) (fun q _ => Finset.mem_powerset.2 (subset_univ _))]
+    refine Finset.sum_congr rfl fun S _ => ?_
+    rw [genomeCount, Nat.card_eq_fintype_card, Fintype.card_subtype]
+  rw [h1]
+  simp_rw [genomeCount_eq_allCut]
+  rw [Finset.sum_powerset_apply_card, Finset.card_univ, ZMod.card]
+  simp [smul_eq_mul]
+
 end Domains.Biology.ComputationalBiology.CircularRearrangementCuts
