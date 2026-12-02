@@ -20,8 +20,8 @@ permutation has at most `(K p) ^ 2 + 2 K p + 2` entries, below the source's `(K 
 
 The argument works on one-line notations, as lists of natural numbers. A position `j` of a
 permutation is *separating* when the entries before `j` and the entries up to `j` are exactly the
-values below `j` and up to `j` (so the entry at `j` is `j`). A scenario of `k` steps of width at most
-`K` touches at most `k K` positions, and every position it never touches is separating at every
+values below `j` and up to `j` (so the entry at `j` is `j`). A scenario of `k` steps of width at
+most `K` touches at most `k K` positions, and every position it never touches is separating at every
 stage of it, so a permutation obtainable in `p` steps has at most `K p` positions that are not
 separating. Two facts bound a minimal excluded permutation `β` of size `N`:
 
@@ -370,17 +370,19 @@ theorem length_deleteAt (hl : l.Perm (List.range N)) {a : ℕ} (ha : a < N) :
 
 theorem getElem_deleteAt_of_lt {a : ℕ} (ha : a < l.length) {t : ℕ} (hta : t < a)
     (h : t < (deleteAt l a).length) :
-    (deleteAt l a)[t] = if l[a] < l[t]'(by omega) then l[t]'(by omega) - 1 else l[t]'(by omega) := by
-  simp only [deleteAt, List.getElem_map, List.getElem_eraseIdx, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem ha, Option.getD_some, hta,
-    dite_true]
+    (deleteAt l a)[t] =
+      if l[a] < l[t]'(by omega) then l[t]'(by omega) - 1 else l[t]'(by omega) := by
+  simp only [deleteAt, List.getElem_map, List.getElem_eraseIdx, List.getD_eq_getElem?_getD,
+    List.getElem?_eq_getElem ha, Option.getD_some, hta, dite_true]
 
 theorem getElem_deleteAt_of_ge {a : ℕ} (ha : a < l.length) {t : ℕ} (hta : a ≤ t)
     (h : t < (deleteAt l a).length) :
-    (deleteAt l a)[t] = if l[a] < l[t + 1]'(by simp [deleteAt, List.length_eraseIdx, ha] at h; omega)
+    (deleteAt l a)[t] =
+      if l[a] < l[t + 1]'(by simp [deleteAt, List.length_eraseIdx, ha] at h; omega)
       then l[t + 1]'(by simp [deleteAt, List.length_eraseIdx, ha] at h; omega) - 1
       else l[t + 1]'(by simp [deleteAt, List.length_eraseIdx, ha] at h; omega) := by
-  simp only [deleteAt, List.getElem_map, List.getElem_eraseIdx, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem ha, Option.getD_some,
-    show ¬ t < a by omega, dite_false]
+  simp only [deleteAt, List.getElem_map, List.getElem_eraseIdx, List.getD_eq_getElem?_getD,
+    List.getElem?_eq_getElem ha, Option.getD_some, show ¬ t < a by omega, dite_false]
 
 theorem getElem_ne_of_ne (hl : l.Perm (List.range N)) {i j : ℕ} (hi : i < l.length)
     (hj : j < l.length) (hij : i ≠ j) : l[i] ≠ l[j] := fun h =>
@@ -471,8 +473,9 @@ theorem isSep_deleteAt_mem (hl : l.Perm (List.range N)) (hno : ∀ j < N, ¬ IsS
   set b := l[a]'(by omega)
   constructor
   · by_contra h
-    exact hno j (by omega) ⟨(isCut_deleteAt_iff_of_le hl ha (by omega) (by omega) (by omega)).1 hs.1,
-      (isCut_deleteAt_iff_of_le hl ha (by omega) (by omega) (by omega)).1 hs.2⟩
+    exact hno j (by omega)
+      ⟨(isCut_deleteAt_iff_of_le hl ha (by omega) (by omega) (by omega)).1 hs.1,
+        (isCut_deleteAt_iff_of_le hl ha (by omega) (by omega) (by omega)).1 hs.2⟩
   · by_contra h
     exact hno (j + 1) (by omega)
       ⟨(isCut_deleteAt_iff_of_ge hl ha (by omega) (by omega) (by omega)).1 hs.1,
@@ -657,7 +660,8 @@ theorem le_of_minimal {K p N : ℕ} {β : Equiv.Perm (Fin N)}
     obtain ⟨z, hzN, hzs⟩ := hz
     have hV : (nonSep L).card ≤ P := by
       obtain ⟨U, hU, k, -, hr, -⟩ := hdel z hzN
-      exact (card_nonSep_le_of_isSep hL hzN hzs).trans ((Finset.card_le_card hr.nonSep_subset).trans hU)
+      exact (card_nonSep_le_of_isSep hL hzN hzs).trans
+        ((Finset.card_le_card hr.nonSep_subset).trans hU)
     -- no `P + 1` consecutive separating positions
     have hrun : ∀ j, j < M + 1 → IsSep L j →
         ∃ t, j ≤ t ∧ t ≤ j + P ∧ (M + 1 ≤ t ∨ ¬ IsSep L t) := by
@@ -741,7 +745,8 @@ theorem le_of_minimal {K p N : ℕ} {β : Equiv.Perm (Fin N)}
     set L' := deleteAt L a
     have hlen' : L'.length = M := by rw [length_deleteAt hL ha]; simp
     have hV : (nonSep L').card ≤ P := (Finset.card_le_card hr.nonSep_subset).trans hU
-    have hb : L[a]'(by omega) ≤ M := Nat.lt_succ_iff.1 (lt_of_mem_perm_range hL (List.getElem_mem _))
+    have hb : L[a]'(by omega) ≤ M :=
+      Nat.lt_succ_iff.1 (lt_of_mem_perm_range hL (List.getElem_mem _))
     set T := (Finset.range M).filter fun j => IsSep L' j
     have hsplit : (nonSep L').card + T.card = M := by
       rw [nonSep, hlen', add_comm, Finset.card_filter_add_card_filter_not, Finset.card_range]

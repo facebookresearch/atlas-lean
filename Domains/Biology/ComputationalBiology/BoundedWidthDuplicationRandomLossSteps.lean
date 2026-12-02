@@ -169,7 +169,8 @@ theorem listInv_ofFn {n : ℕ} (f : Fin n → ℕ) :
       Fin.not_lt_zero, false_and, true_and, ite_false, zero_add,
       Fin.succ_lt_succ_iff, decide_eq_true_eq]
 
-theorem listInv_vals {n : ℕ} (σ : Equiv.Perm (Fin n)) : listInv (vals σ) = permInversionCount σ := by
+theorem listInv_vals {n : ℕ} (σ : Equiv.Perm (Fin n)) :
+    listInv (vals σ) = permInversionCount σ := by
   rw [vals, List.map_ofFn, listInv_ofFn, permInversionCount, permInversions]
   congr 1
 
@@ -220,7 +221,7 @@ theorem permDescents_add_permDescents_revPerm_mul {n : ℕ} (σ : Equiv.Perm (Fi
 
 section Scenario
 
-variable {α : Type*} [DecidableEq α]
+variable {α : Type*}
 
 -- Whole-genome steps on a genome of at most `K` genes are steps of width at most `K`.
 theorem reach_of_obtainable {K n : ℕ} (hn : n ≤ K) :
@@ -236,9 +237,11 @@ theorem reach_of_obtainable {K n : ℕ} (hn : n ≤ K) :
 -- width at most `K`.
 theorem exists_reach_arrange {K : ℕ} {l l' : List α} (hnd : l.Nodup) (hp : l'.Perm l)
     (hK : l.length ≤ K) : ∃ k ≤ Nat.clog 2 l.length, Reach (K : ℕ∞) k l l' := by
+  classical
   have hlen : l'.length = l.length := hp.length_eq
   have hnd' : l'.Nodup := hp.nodup_iff.2 hnd
-  have hmem : ∀ i : Fin l.length, l'[i.val]'(by omega) ∈ l := fun i => hp.subset (List.getElem_mem _)
+  have hmem : ∀ i : Fin l.length, l'[i.val]'(by omega) ∈ l := fun i =>
+    hp.subset (List.getElem_mem _)
   let f : Fin l.length → Fin l.length := fun i =>
     ⟨l.idxOf (l'[i.val]'(by omega)), List.idxOf_lt_length_of_mem (hmem i)⟩
   have hf : Function.Injective f := by
@@ -264,7 +267,6 @@ theorem exists_reach_arrange {K : ℕ} {l l' : List α} (hnd : l.Nodup) (hp : l'
 
 -- Moving the genes `S` of `l` to the front, keeping their order and that of the others, takes at
 -- most `length / m + 1` steps of width at most `2 m` when `l` holds at most `m` of them.
-omit [DecidableEq α] in
 theorem exists_reach_sweep {K m : ℕ} (hm : 1 ≤ m) (hK : 2 * m ≤ K) (S : α → Bool) :
     ∀ (l : List α), (l.filter S).length ≤ m →
       ∃ k ≤ l.length / m + 1, Reach (K : ℕ∞) k l (l.filter S ++ l.filter fun x => !S x) := by
@@ -306,6 +308,7 @@ theorem exists_reach_sweep {K m : ℕ} (hm : 1 ≤ m) (hK : 2 * m ≤ K) (S : α
 theorem exists_reach_blocks {K m : ℕ} (hm : 1 ≤ m) (hK : 2 * m ≤ K) :
     ∀ (L : ℕ) (l l' : List α), l.length = L → l.Nodup → l'.Perm l →
       ∃ k ≤ (L / m + 1) * (L / m + 1 + Nat.clog 2 m), Reach (K : ℕ∞) k l l' := by
+  classical
   intro L
   induction L using Nat.strong_induction_on with
   | _ L ih =>

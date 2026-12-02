@@ -82,10 +82,10 @@ theorem hasPattern_of_filter_eq_map {n m : ℕ} {σ : Equiv.Perm (Fin n)} {π : 
   refine ⟨fun i => e (Fin.cast hlen.symm i), fun i j hij => he hij, fun i j => ?_⟩
   have key : ∀ i : Fin m, σ (e (Fin.cast hlen.symm i)) = f (π i) := by
     intro i
-    have h1 := congrArg (fun l : List (Fin n) => l[i.val]?) (hl.trans h)
-    simp only [List.getElem?_ofFn, List.getElem?_map] at h1
-    simp [i.isLt] at h1
-    exact h1.2
+    have h1 := List.getElem_of_eq (hl.trans h) (i := i.val)
+      (by rw [List.length_ofFn, hlen]; exact i.isLt)
+    simp only [List.getElem_ofFn, List.getElem_map, Function.comp_apply] at h1
+    exact h1
   rw [key, key, hf.lt_iff_lt]
 
 /-! ### Two descents -/
@@ -170,7 +170,8 @@ theorem eq_finRange_of_isChain {N : ℕ} {l : List (Fin N)} (hp : l.Perm (List.f
 
 theorem listDescents_filter_finRange {N : ℕ} (p : Fin N → Bool) :
     listDescents ((List.finRange N).filter p) = 0 :=
-  (listDescents_eq_zero_iff _).2 (((List.pairwise_lt_finRange N).filter p).isChain.imp fun _ _ h => h.le)
+  (listDescents_eq_zero_iff _).2
+    (((List.pairwise_lt_finRange N).filter p).isChain.imp fun _ _ h => h.le)
 
 -- A split of the identity that moves `0` to the second part and the largest gene to the first part
 -- has one descent and neither starts with `0` nor ends with the largest gene.
@@ -397,8 +398,7 @@ theorem exists_widthObtainable_one_or_hasPattern {K : ℕ} (hK : 1 ≤ K) {n : �
       rfl
   · left
     refine ⟨0, Nat.zero_le _, ?_⟩
-    show List.finRange n = List.ofFn σ
-    rw [hσ]
+    rw [WidthObtainable, hσ]
     refine (eq_finRange_of_isChain (splitList_perm keep) ?_).symm
     rw [List.isChain_iff_pairwise]
     refine List.pairwise_append.2 ⟨((List.pairwise_lt_finRange n).filter _).imp le_of_lt,
