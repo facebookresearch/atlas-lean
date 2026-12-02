@@ -89,6 +89,15 @@ example : polynomialDenominator (derivative^[2] (Polynomial.bernoulli 4)) = 1 :=
     ← Nat.cast_mul, polynomialDenominator_natCast_mul, denom_bernoulli_two]
   decide
 
+-- Scaling by zero leaves denominator 6 / gcd(6, 0) = 1; computing the zero polynomial agrees.
+example : polynomialDenominator (((0 : ℕ) : ℚ[X]) * Polynomial.bernoulli 2) = 1 := by
+  rw [polynomialDenominator_natCast_mul, denom_bernoulli_two]
+  decide
+
+example : polynomialDenominator (((0 : ℕ) : ℚ[X]) * Polynomial.bernoulli 2) = 1 := by
+  rw [Nat.cast_zero, zero_mul, polynomialDenominator_eq_one_iff]
+  simp
+
 -- A second derivative of the linear polynomial B₁ vanishes.
 example : polynomialDenominator (derivative^[2] (Polynomial.bernoulli 1)) = 1 := by
   rw [Function.iterate_succ_apply', Function.iterate_one, Polynomial.bernoulli_one,
