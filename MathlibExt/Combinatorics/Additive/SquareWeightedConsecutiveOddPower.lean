@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSum
-import all MathlibExt.Combinatorics.Additive.SquareWeightedZeroSum
+import Mathlib.Algebra.Field.ZMod
 import MathlibExt.NumberTheory.QuadraticResidueWeightedZeroSumConstants
 
 /-! # Consecutive zero sums with nonzero square weights at odd prime powers -/
@@ -39,7 +39,7 @@ public theorem weightedConsecutiveConstant_squareSet_oddPrimePower_le_three
   have hb (i : Fin 3) (hi : i ∈ Finset.Icc s t) : a i ∈ squareSet p := by
     obtain ⟨y, hy, he⟩ := ha i hi
     exact ⟨he ▸ pow_ne_zero _ hy.ne_zero, y, he.symm⟩
-  obtain ⟨w, hw, hwSum⟩ := liftWeightsOnFinset
+  obtain ⟨w, hw, hwSum⟩ := lift_weights_on_finset
     (squareWeightedZeroSum_of_reduction_oddPower p r _ hp.two_le hrOdd) (Finset.Icc s t) hb hz
   exact hasConsecutiveWeightedZeroSumSubseq_iff.mpr ⟨s, t, hst, w, hw, hwSum⟩
 
