@@ -41,14 +41,14 @@ def klarnerSetPositiveLowerDensity : Prop :=
   0 < klarnerSet.lowerDensity
 
 /--
-Resolved false: Crampin and Hilton proved `|A ∩ [1, X]| ≪ X^{τ + o(1)}` with `τ ≈ 0.900626 < 1` (the
+Resolved false: Crampin and Hilton proved `|A ∩ [1, X]| ≪ X^{τ + o(1)}` with `τ ≈ 0.900526 < 1` (the
 positive root of `6^{-τ} + ∑_{k ≥ 0} (3·2^k)^{-τ} = 1`), so `A` has density `0`;
 erdosproblems.com/1134 lists the problem as disproved. Source: T. F. Bloom, Erdős Problems, Problem
 #1134, https://www.erdosproblems.com/1134 (status DISPROVED (LEAN)); resolution: Crampin and Hilton,
 reported in D. A. Klarner, A sufficient condition for certain semigroups to be free, J. Algebra
 (1982), 140-148; proof in J. C. Lagarias, Erdős, Klarner, and the 3x+1 problem, Amer. Math. Monthly
-123 (2016), 753-776, erdosproblems.com/1134: |A ∩ [1, X]| ≪ X^{τ + o(1)} with τ ≈ 0.900626 the
-positive root of 6^{-τ} + ∑_{k ≥ 0} (3·2^k)^{-τ} = 1.
+123 (2016), 753-776, erdosproblems.com/1134: `|A ∩ [1, X]| ≪ X^{τ + o(1)}` with `τ ≈ 0.900526`
+(printed there as 0.900626) the positive root of `6^{-τ} + ∑_{k ≥ 0} (3·2^k)^{-τ} = 1`.
 -/
 public theorem_wanted klarnerSetPositiveLowerDensity_refuted : ¬ klarnerSetPositiveLowerDensity
 
