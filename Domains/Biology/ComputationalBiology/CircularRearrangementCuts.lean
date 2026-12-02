@@ -855,4 +855,89 @@ theorem card_genome_cuts_card (k : ℕ) :
   push_cast
   rfl
 
+
+/-! ### Segment rearrangements
+
+`swapPerm x p y fx fy` cuts the circle, read from position `0`, into consecutive segments `X`, `P`,
+`Y` of lengths `x`, `p`, `y` and the rest `Q`, and reassembles them as `Y' P X' Q`, where `X'` is
+`X` inverted if `fx` and `Y'` is `Y` inverted if `fy`. -/
+
+/-- Target offset of the region at offset `v`. -/
+def bTarget (x p y : ℕ) (fx fy : Bool) (v : ℕ) : ℕ :=
+  if v < x then y + p + (if fx then x - 1 - v else v)
+  else if v < x + p then y + (v - x)
+  else if v < x + p + y then (if fy then y - 1 - (v - x - p) else v - x - p)
+  else v
+
+/-- Whether the region at offset `v` is inverted. -/
+def bSign (x p y : ℕ) (fx fy : Bool) (v : ℕ) : Bool :=
+  if v < x then fx else if v < x + p then false else if v < x + p + y then fy else false
+
+omit [NeZero n] in
+lemma bTarget_lt {x p y : ℕ} {fx fy : Bool} (h : x + p + y ≤ n) {v : ℕ} (hv : v < n) :
+    bTarget x p y fx fy v < n := by
+  unfold bTarget; split_ifs <;> omega
+
+omit [NeZero n] in
+lemma bTarget_bTarget {x p y : ℕ} {fx fy : Bool} (h : x + p + y ≤ n) {v : ℕ} (hv : v < n) :
+    bTarget y p x fy fx (bTarget x p y fx fy v) = v ∧
+      bSign y p x fy fx (bTarget x p y fx fy v) = bSign x p y fx fy v := by
+  cases fx <;> cases fy <;> simp only [bTarget, bSign] <;> split_ifs <;> simp_all <;> omega
+
+/-- The underlying map of `swapPerm`. -/
+def swapFun (x p y : ℕ) (fx fy : Bool) (z : SignedPos n) : SignedPos n :=
+  ((bTarget x p y fx fy z.1.val : ℕ), xor z.2 (bSign x p y fx fy z.1.val))
+
+lemma swapFun_swapFun {x p y : ℕ} {fx fy : Bool} (h : x + p + y ≤ n) (z : SignedPos n) :
+    swapFun y p x fy fx (swapFun x p y fx fy z) = z := by
+  rcases z with ⟨i, b⟩
+  have hv := i.val_lt
+  have hlt := bTarget_lt (fx := fx) (fy := fy) h hv
+  obtain ⟨h1, h2⟩ := bTarget_bTarget (fx := fx) (fy := fy) h hv
+  simp only [swapFun, ZMod.val_cast_of_lt hlt, h1, h2, ZMod.natCast_zmod_val, Bool.xor_assoc,
+    Bool.xor_self, Bool.xor_false]
+
+/-- The segment rearrangement `X P Y Q ↦ Y' P X' Q`, read from position `0`. -/
+def swapPerm (x p y : ℕ) (fx fy : Bool) (h : x + p + y ≤ n) : Perm (SignedPos n) where
+  toFun := swapFun x p y fx fy
+  invFun := swapFun y p x fy fx
+  left_inv := swapFun_swapFun h
+  right_inv := swapFun_swapFun (by omega)
+
+lemma swapPerm_mem {x p y : ℕ} {fx fy : Bool} (h : x + p + y ≤ n) :
+    swapPerm x p y fx fy h ∈ hyperoctahedral n := by
+  rw [mem_hyperoctahedral]
+  rintro ⟨i, b⟩
+  simp [swapPerm, swapFun]
+
+lemma mem_cuts_swapPerm {x p y : ℕ} {fx fy : Bool} (h : x + p + y ≤ n) (i : ZMod n) :
+    i ∈ cuts (swapPerm x p y fx fy h) ↔
+      ¬ (bSign x p y fx fy (if i.val + 1 = n then 0 else i.val + 1) = bSign x p y fx fy i.val ∧
+        (if bSign x p y fx fy i.val then
+          bTarget x p y fx fy i.val = (if bTarget x p y fx fy
+            (if i.val + 1 = n then 0 else i.val + 1) + 1 = n then 0 else
+              bTarget x p y fx fy (if i.val + 1 = n then 0 else i.val + 1) + 1)
+        else
+          bTarget x p y fx fy (if i.val + 1 = n then 0 else i.val + 1) =
+            (if bTarget x p y fx fy i.val + 1 = n then 0 else bTarget x p y fx fy i.val + 1))) := by
+  have hv := i.val_lt
+  set v := i.val with hvdef
+  set v' := if v + 1 = n then 0 else v + 1 with hv'
+  have hv'lt : v' < n := by rw [hv']; split_ifs <;> omega
+  have e1 : (i + 1).val = v' := by rw [val_add_one_eq]
+  have t1 := bTarget_lt (fx := fx) (fy := fy) h hv
+  have t2 := bTarget_lt (fx := fx) (fy := fy) h hv'lt
+  rw [mem_cuts, not_iff_not]
+  simp only [swapPerm, coe_fn_mk, swapFun, nextPos_false, e1, Bool.false_xor]
+  cases hs : bSign x p y fx fy v
+  · simp only [nextPos_false, Prod.mk.injEq, if_false, Bool.false_eq_true]
+    rw [zmod_eq_iff, val_add_one_eq, ZMod.val_cast_of_lt t1, ZMod.val_cast_of_lt t2]
+    tauto
+  · simp only [nextPos_true, Prod.mk.injEq, if_true]
+    rw [eq_sub_iff_add_eq, zmod_eq_iff, val_add_one_eq, ZMod.val_cast_of_lt t1,
+      ZMod.val_cast_of_lt t2]
+    constructor
+    · rintro ⟨h1, h2⟩; exact ⟨h2, h1.symm⟩
+    · rintro ⟨h1, h2⟩; exact ⟨h2.symm, h1⟩
+
 end Domains.Biology.ComputationalBiology.CircularRearrangementCuts
