@@ -11,3 +11,5 @@ Nonlocal adhesion and chemotaxis models in which a gradient in the taxis flux is
 - [Parabolic–elliptic limit of Keller–Segel](parabolic-elliptic-limit-of-keller-segel/README.md)
 - [Reconstruction of kinetic chemotaxis kernels](reconstruction-of-kinetic-chemotaxis-kernels/README.md)
 - [Nonlocal Fisher–KPP equation](nonlocal-fisher-kpp-equation/README.md)
+- [Bayesian inversion of kinetic chemotaxis](bayesian-inversion-of-kinetic-chemotaxis/README.md)
+- [Look-ahead chemotaxis of active Brownian ants](look-ahead-chemotaxis-of-active-brownian-ants/README.md)

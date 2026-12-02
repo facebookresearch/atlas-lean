@@ -44,11 +44,15 @@ Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, S
 public def BothLettersInfinite (w : ℕ → Bool) : Prop :=
   {i | w i = true}.Infinite ∧ {i | w i = false}.Infinite
 
-/-- **Occurrence-set characterization of `BothLettersInfinite`.** A binary word has both letters
-infinitely often exactly when each of its two sets of occurrence indices is infinite. -/
-public theorem bothLettersInfinite_iff {w : ℕ → Bool} :
-    BothLettersInfinite w ↔ {i | w i = true}.Infinite ∧ {i | w i = false}.Infinite :=
-  Iff.rfl
+/-- **Characterizing words with infinitely many occurrences of both letters.** A binary word
+has infinitely many occurrences of both letters if and only if, for each choice of letter,
+its set of positions is infinite. -/
+theorem bothLettersInfinite_iff {w : ℕ → Bool} :
+    BothLettersInfinite w ↔ ∀ α : Bool, {i | w i = α}.Infinite := by
+  refine ⟨fun h α => ?_, fun h => ⟨h true, h false⟩⟩
+  cases α
+  · exact h.2
+  · exact h.1
 
 /-- **Position function of a letter.** For an infinite binary word $w = \ell_0 \ell_1 \cdots$,
 a letter $\alpha$ and $n \ge 1$, $p_\alpha(n)$ is the position of the $n$-th occurrence of $\alpha$
@@ -64,10 +68,10 @@ Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, S
 public noncomputable def letterPosition (w : ℕ → Bool) (α : Bool) (n : ℕ) : ℕ :=
   Nat.nth (fun i => w i = α) (n - 1)
 
-/-- **Zero-based enumeration of letter positions.** The position returned at index $n$ is the
-$(n-1)$-indexed element of the set of occurrences, with subtraction in the natural numbers. -/
-public theorem letterPosition_eq_nth (w : ℕ → Bool) (α : Bool) (n : ℕ) :
-    letterPosition w α n = Nat.nth (fun i => w i = α) (n - 1) := rfl
+/- Translate from one-based occurrence numbers to `Nat.nth`'s zero-based indices. -/
+theorem letterPosition_succ (w : ℕ → Bool) (α : Bool) (n : ℕ) :
+    letterPosition w α (n + 1) = Nat.nth (fun i => w i = α) n := by
+  rw [letterPosition, Nat.add_sub_cancel]
 
 /-- **Relative position function.** Let $w = \ell_0 \ell_1 \ell_2 \cdots$ be an infinite word over
 $\{a, b\}$, and for a letter $\alpha$ and $n \ge 1$ let $p_\alpha(n)$ be the position (counting
@@ -80,6 +84,10 @@ Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, S
 (definition of the relative position function). -/
 public noncomputable def relativePosition (w : ℕ → Bool) (n : ℕ) : ℤ :=
   (letterPosition w false n : ℤ) - letterPosition w true n
+
+/- Express relative position as the signed difference of the two positions. -/
+theorem relativePosition_eq_sub (w : ℕ → Bool) (n : ℕ) :
+    relativePosition w n = (letterPosition w false n : ℤ) - letterPosition w true n := rfl
 
 /-- **Relative position from matching occurrence counts.** Let $w = \ell_0 \ell_1 \ell_2 \cdots$
 be an infinite word over $\{a, b\}$, with `true` encoding $a$ and `false` encoding $b$. Let
@@ -176,11 +184,17 @@ Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, S
 public def letterCount (w : ℕ → Bool) (α : Bool) (m : ℕ) : ℕ :=
   ((Finset.range m).filter fun i => w i = α).card
 
-/-- **Letter counts as predicate counts.** The count of $\alpha$ in the first $m$ letters is the
-number of indices below $m$ at which the word takes the value $\alpha$. -/
-public theorem letterCount_eq_count (w : ℕ → Bool) (α : Bool) (m : ℕ) :
+/- Express the prefix count in the indexing convention of `Nat.count`. -/
+theorem letterCount_eq_count (w : ℕ → Bool) (α : Bool) (m : ℕ) :
     letterCount w α m = Nat.count (fun i => w i = α) m :=
-  (Nat.count_eq_card_filter_range (fun i => w i = α) m).symm
+  (Nat.count_eq_card_filter_range _ _).symm
+
+/-- **The two letter counts sum to the prefix length.** In any binary word the counts of `true`
+and `false` over the first `m` letters sum to `m`. -/
+theorem letterCount_true_add_false (w : ℕ → Bool) (m : ℕ) :
+    letterCount w true m + letterCount w false m = m := by
+  simpa [letterCount] using
+    (Finset.range m).card_filter_add_card_filter_not (fun i => w i = true)
 
 /-- **The letter-counting function at zero.** For every infinite binary word $w$ and every
 letter $\alpha$, $\#_\alpha(0) = 0$, where $\#_\alpha(m)$ is the number of letters $\alpha$ among
