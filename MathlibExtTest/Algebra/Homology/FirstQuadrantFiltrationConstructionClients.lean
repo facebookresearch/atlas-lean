@@ -24,6 +24,7 @@ noncomputable section
 universe u v
 
 open CategoryTheory CategoryTheory.Limits HomologicalComplex₂
+open scoped ZeroObject
 
 variable {C : Type u} [Category.{v} C] [Preadditive C]
   [HasZeroObject C] [HasFiniteCoproducts C]
@@ -43,9 +44,15 @@ example (a : ℤ) (ha : 0 ≤ a) :
     (horizontalCompleteTotalFiltration K).diagram.obj (a : EInt) = K.partialTotal a.toNat := by
   change CategoryTheory.Functor.nonnegativeIntObj K.partialTotalFunctor a = _
   rw [CategoryTheory.Functor.nonnegativeIntObj, if_pos ha]
+  exact K.partialTotalFunctor_obj a.toNat
 
 example : (horizontalCompleteTotalFiltration K).ι.app (⊤ : EInt) =
     𝟙 (K.total (ComplexShape.down ℕ)) := by
+  rw [horizontalCompleteTotalFiltration_ι_app]
+  unfold horizontalCompleteFilteredTotalToTotal
+  have hid : homOfLE (show (⊤ : EInt) ≤ ⊤ from le_top) = 𝟙 (⊤ : EInt) :=
+    Subsingleton.elim _ _
+  rw [hid, CategoryTheory.Functor.map_id, Category.id_comp]
   rfl
 
 example {i j : EInt} (h : i ≤ j) :
