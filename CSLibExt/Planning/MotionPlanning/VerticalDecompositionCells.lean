@@ -3696,4 +3696,31 @@ noncomputable def verticalTrapDecomp (W : Workspace)
         simp only [Set.mem_union, Set.mem_iUnion]
         exact Or.inr ⟨n, hps⟩
 
+/-- Critical abscissas are bounded by the vertex count. -/
+theorem length_critX_le (W : Workspace) :
+    (critX W).length ≤ W.vertexCount := by
+  classical
+  rw [← length_allVertices]
+  simp only [critX, List.length_insertionSort]
+  calc ((W.allVertices.map fun v => v 0).dedup).length
+        ≤ (W.allVertices.map fun v => v 0).length :=
+          List.Sublist.length_le (List.dedup_sublist _)
+      _ = W.allVertices.length := List.length_map _
+
+/-- Each critical abscissa comes from a unique vertex in general position. -/
+theorem existsUnique_vertex_of_mem_critX {W : Workspace}
+    (hGP : W.GeneralPosition) {a : ℝ} (ha : a ∈ critX W) :
+    ∃! v, v ∈ W.allVertices ∧ v 0 = a := by
+  obtain ⟨v, hv, hxa⟩ := mem_critX.mp ha
+  refine ⟨v, ⟨hv, hxa⟩, ?_⟩
+  intro w hw
+  obtain ⟨hwmem, hxw⟩ := hw
+  exact eq_of_x_eq_of_gp hGP hwmem hv (hxw.trans hxa.symm)
+
+/-- The face cell list has one entry per face quadruple. -/
+theorem length_faceTrapList (W : Workspace) :
+    (faceTrapList W).length = (faceQuadruples W).card := by
+  simp only [faceTrapList, List.length_map, Finset.length_toList,
+    Finset.card_attach]
+
 end Cslib.Planning.MotionPlanning.VerticalDecomposition
