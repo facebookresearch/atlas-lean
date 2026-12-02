@@ -273,11 +273,30 @@ noncomputable def controlToState (hn : 0 < n) (hU : IsOpen U) (hb : Bornology.Is
     (β : L∞) : L² →L[ℝ] L² :=
   (poissonSolutionOperator hn hU hb).comp (coefficientMultiplier β)
 
+/-- If the coefficient equals one almost everywhere, the control-to-state map applies the
+homogeneous Dirichlet Poisson solution operator directly to the control. -/
+theorem controlToState_apply_of_ae_eq_one (hn : 0 < n) (hU : IsOpen U) (hb : Bornology.IsBounded U)
+    (β : L∞) (hβ : (β : E n → ℝ) =ᵐ[volume.restrict U] fun _ => 1) (u : L²) :
+    controlToState hn hU hb β u = poissonSolutionOperator hn hU hb u := by
+  have hmul : coefficientMultiplier β u = u := by
+    apply Lp.ext
+    filter_upwards [coefficientMultiplier_ae β u, hβ] with x hx hβx
+    exact hx.trans (by rw [hβx, one_mul])
+  simp only [controlToState, ContinuousLinearMap.comp_apply, hmul]
+
 /-- For a control `u`, the adjoint state is the weak solution of
 `-Δp = desired - S u` with homogeneous Dirichlet data, where `S` is the control-to-state map. -/
 noncomputable def adjointState (hn : 0 < n) (hU : IsOpen U) (hb : Bornology.IsBounded U)
     (β : L∞) (desired u : L²) : L² :=
   poissonSolutionOperator hn hU hb (desired - controlToState hn hU hb β u)
+
+/-- The adjoint is obtained by solving the Dirichlet Poisson problem with the desired state
+minus the state induced by the control as its load. -/
+theorem adjointState_apply (hn : 0 < n) (hU : IsOpen U) (hb : Bornology.IsBounded U)
+    (β : L∞) (desired u : L²) :
+    adjointState hn hU hb β desired u =
+      poissonSolutionOperator hn hU hb (desired - controlToState hn hU hb β u) := by
+  simp only [adjointState]
 
 /-- For a control `u`, desired state `desired`, and penalty `lam`, the tracking cost is
 `‖S u - desired‖ ^ 2 / 2 + lam * ‖u‖ ^ 2 / 2`, where `S` is the control-to-state map. -/
