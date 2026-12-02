@@ -18,3 +18,11 @@ models of concentration measurements. Enzyme kinetics as such is under Systems b
 - [Friberg myelosuppression model](friberg-myelosuppression-model/README.md)
 - [Interstitial-fluid monitoring of plasma pharmacokinetics](interstitial-fluid-monitoring-of-plasma-pharmacokinetics/README.md)
 - [Threshold pharmacodynamics under periodic bolus dosing](threshold-pharmacodynamics-under-periodic-bolus-dosing/README.md)
+- [Branching-process models of antibiotic killing](branching-process-models-of-antibiotic-killing/README.md)
+- [Medication nonadherence](medication-nonadherence/README.md)
+- [Missed-dose protocols under random nonadherence](missed-dose-protocols-under-random-nonadherence/README.md)
+- [Optimality of metronomic chemotherapy](metronomic-chemotherapy-optimality/README.md)
+
+## Further mathematical reading
+
+- [Identifiability in pharmacokinetic models: structural, population and practical](pharmacokinetics-reading-guide.md)

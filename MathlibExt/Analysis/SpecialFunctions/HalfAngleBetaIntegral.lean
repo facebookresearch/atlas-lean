@@ -19,6 +19,12 @@ The half-angle substitution evaluates the product of two complex powers. For a n
 integer cosine exponent `m` and a complex sine exponent `v` with `-1 < v.re`, reflection about
 `π / 2` gives the whole-angle integral: the two halves add for even `m` and cancel for odd `m`,
 including when the sine power is integrably singular at the endpoints.
+
+## References
+
+* Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related Sums*,
+  INTEGERS 26 (2026), Article A19, pp. 1–24: Section 2, equation (7), and
+  Lemma 1, equations (10) and (11), https://math.colgate.edu/~integers/aa19/aa19.pdf.
 -/
 
 namespace MetaMathlibExt
@@ -38,6 +44,13 @@ Source: Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Re
 Sums*, INTEGERS 26 (2026), Article A19, Section 2, equation (7). -/
 @[expose] public noncomputable def gammaBinom (u v : ℂ) : ℂ :=
   Complex.Gamma (u + 1) / (Complex.Gamma (v + 1) * Complex.Gamma (u - v + 1))
+
+/-- **Reciprocal of a generalized binomial coefficient.** The reciprocal is the product of the
+   two lower Gamma factors divided by the upper one, including the zero cases under Lean's
+   conventions for inversion and division. -/
+public theorem inv_gammaBinom (u v : ℂ) :
+    (gammaBinom u v)⁻¹ = Gamma (v + 1) * Gamma (u - v + 1) / Gamma (u + 1) := by
+  rw [gammaBinom, inv_div]
 
 -- Absorb one factor of the Jacobian. The positive-base assumption is used only
 -- in the open interval, so this cancellation imposes no endpoint convention.
@@ -144,8 +157,7 @@ public theorem integral_cos_half_cpow_mul_sin_half_cpow (u v : ℂ) (hu : -1 < u
     (beta_parameter_pos hv) (beta_parameter_pos hu), gamma_half_eq v hv, gamma_half_eq u hu,
     show (v + 1) / 2 + (u + 1) / 2 = (u + v) / 2 + 1 by ring,
     show -u - v = -u + -v by ring, Complex.cpow_add _ _ (by norm_num)]
-  conv_rhs => enter [2, 1]; unfold gammaBinom
-  rw [inv_div, show (u + v) / 2 - u / 2 = v / 2 by ring, ← hπ]
+  rw [inv_gammaBinom, show (u + v) / 2 - u / 2 = v / 2 by ring, ← hπ]
   ring
 
 /-- **Integral of $\cos^m x \, \sin^v x$ over $[0, \pi]$.** For every natural number $m$ and every
