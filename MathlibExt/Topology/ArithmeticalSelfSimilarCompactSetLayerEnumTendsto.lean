@@ -865,7 +865,7 @@ public theorem isSelfSimilarCompactSet_layer_enum_tendsto_last {K : Set ℝ} {μ
     have hlt := ht 0 h0 h1 zero_lt_one
     rw [hzero 0 h0, hzero 1 h1] at hlt
     exact lt_irrefl _ hlt
-  have hρ := hK.ratio_pos
+  have hρ := zero_lt_one.trans (isSelfSimilarCompactSet_iff.mp hK).1
   have hscale : (fun x => ρ * x) '' selfSimilarLayer K μ = selfSimilarLayer K 0 := by
     simpa only [pow_one, one_mul, zero_add] using hK.layer_image_mul_pow 0 1
   have himage : (fun a => ρ * t μ a) '' Set.Iio (ω ^ ω) = t 0 '' Set.Iio (ω ^ ω) := by

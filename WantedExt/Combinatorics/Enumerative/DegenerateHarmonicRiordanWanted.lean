@@ -16,25 +16,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- **Alternating degenerate exponential sum of degenerate harmonic numbers of rank.** Let
-$\lambda > 0$ and $\alpha > 0$ be real and let $n$ be a natural number. Write
-$(1)_{k,\lambda} = 1 \cdot (1 - \lambda) \cdots (1 - (k-1)\lambda)$ for the generalized falling
-factorial (so $(1)_{0,\lambda} = 1$), $H_\lambda(m, r, \alpha)$ for the generalized degenerate
-harmonic numbers of rank $r$, and $H_{m,\lambda}(\alpha)$ for the generalized degenerate harmonic
-numbers. Then
-$$\sum_{k=0}^{n} (-1)^k \frac{(1)_{k,\lambda}}{k!} H_\lambda(n+1, k, \alpha) =
-H_{n+1,\lambda}(\alpha) - \frac{H_{n,\lambda}(\alpha)}{\alpha}.$$
-
-Source: Ömer Duran, Neşe Ömür and Sibel Koparal, *Generalized Degenerate Harmonic Numbers and
-Their Applications with Riordan Arrays*, INTEGERS 24 (2024), Article A41, Theorem 3
-(`integers-2024-A41-thm-3`). -/
-public theorem_wanted degenerateHarmonicRank_exp_weighted_sum {lam α : ℝ}
-    (hlam : 0 < lam) (hα : 0 < α) (n : ℕ) :
-    ∑ k ∈ Finset.range (n + 1),
-        (-1 : ℝ) ^ k * generalizedFallingFactorial 1 lam k / k.factorial *
-          degenerateHarmonicRank lam α (n + 1) k =
-      generalizedDegenerateHarmonic lam α (n + 1) - generalizedDegenerateHarmonic lam α n / α
-
 /-- **A binomial sum equal to a degenerate hyperharmonic number.** Let $\lambda > 0$ and
 $\alpha > 0$ be real numbers and let $r \le n$ be natural numbers. Write
 $\binom{\lambda}{j} = \lambda(\lambda - 1)\cdots(\lambda - j + 1)/j!$ and $H^s_{m,\lambda}(\alpha)$
