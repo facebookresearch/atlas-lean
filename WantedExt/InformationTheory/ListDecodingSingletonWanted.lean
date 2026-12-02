@@ -36,11 +36,21 @@ namespace MathlibExt.Combinatorics.Coding.ListDecoding
 
 universe u
 
-/-- For a list of size at most `L` in every ball of radius `e`, put `a = (L+1)e/L`, rounded
- down. If `a ≤ n`, a code over `q` letters has at most `L*q^(n-a)` words. A linear code has
- dimension at most `n-a` when `q > L`. At fixed alphabet and list size the relative radius is
- at most `L/(L+1)` times one minus the rate, up to an error tending to zero with the length.
- At `L = 1` the finite bound punctures twice the number of correctable errors. -/
+/-- **Generalized Singleton bounds for list decoding.** Fix a positive list size `L`.
+For the finite bounds let `e` be the integer Hamming radius and put `a = ⌊(L+1)e/L⌋`.
+
+* Over a nonempty finite alphabet of size `q`, if every ball of radius `e` contains at most
+  `L` words of a length-`n` code `C` and `a ≤ n`, then `|C| ≤ L·q^(n−a)`.
+  At `L = 1`, `a = 2e`, so the bound becomes `|C| ≤ q^(n−2e)`.
+* Over a finite field of size `q > L`, a length-`n` linear code with the same list-decoding
+  and radius hypotheses has dimension at most `n − a`.
+* Fix an alphabet of size `q ≥ 2` and a relative radius `0 ≤ ρ ≤ 1`. Set `eₙ = ⌊ρn⌋`.
+  Suppose that for all sufficiently large `n`, the code `Cₙ` is nonempty, every ball of
+  radius `eₙ` contains at most `L` of its words, and `⌊(L+1)eₙ/L⌋ ≤ n`. Then for every
+  `δ > 0`, all sufficiently large `n` satisfy `ρ ≤ L/(L+1) · (1 − log_q(|Cₙ|)/n) + δ`.
+
+Source: C. Shangguan and I. Tamo, *Combinatorial list-decoding of Reed–Solomon codes beyond
+the Johnson radius*, Theorem 1.2, <https://arxiv.org/abs/1911.01502>. -/
 theorem_wanted generalizedSingletonBounds (L : ℕ) (hL : 0 < L) :
     (∀ (α : Type u) [Fintype α] [DecidableEq α] [Nonempty α] (n e : ℕ)
       (C : Finset (Fin n → α)), IsListDecodable C e L → (L + 1) * e / L ≤ n →
