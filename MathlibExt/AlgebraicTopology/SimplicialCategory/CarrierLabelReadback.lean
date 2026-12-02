@@ -42,7 +42,7 @@ private theorem originalHom_identity (x : O) :
     (F.map (vertex C x) (vertex C x) ≫ eqToHom _) = eId SSet.{u} (b x)
   exact (Category.assoc _ _ _).symm.trans
     ((congrArg (fun k => k ≫ eqToHom (by rw [h x])) (F.map_id (vertex C x))).trans
-      (identity_eqToHom D (h x)))
+      (EnrichedHomEqualityTransport.identity (h x)))
 
 private theorem originalHom_composition (x y z : O) :
     compositionMap C x y z ≫ originalHom C b F h x z =
@@ -50,14 +50,16 @@ private theorem originalHom_composition (x y z : O) :
         compositionMap (CarrierReindexing.object D b) x y z := by
   have hf := congrArg (fun k => k ≫ eqToHom (by rw [h x, h z]))
     (F.map_comp (vertex C x) (vertex C y) (vertex C z))
-  have ht := composition_eqToHom D (h x) (h y) (h z)
+  have ht := EnrichedHomEqualityTransport.composition (V := SSet.{u}) (C := D)
+    (h x) (h y) (h z)
   have hh := congrArg (fun k =>
     (F.map (vertex C x) (vertex C y) ⊗ₘ F.map (vertex C y) (vertex C z)) ≫ k) ht
   change eComp SSet.{u} (vertex C x) (vertex C y) (vertex C z) ≫
       (F.map (vertex C x) (vertex C z) ≫ eqToHom _) =
     ((F.map (vertex C x) (vertex C y) ≫ eqToHom _) ⊗ₘ
       (F.map (vertex C y) (vertex C z) ≫ eqToHom _)) ≫ eComp SSet.{u} (b x) (b y) (b z)
-  simpa only [Category.assoc, ← tensorHom_comp_tensorHom] using
+  simpa only [EnrichedHomEqualityTransport.hom, Category.assoc,
+    ← tensorHom_comp_tensorHom] using
     (Category.assoc _ _ _).symm.trans (hf.trans ((Category.assoc _ _ _).trans hh))
 
 /--

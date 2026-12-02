@@ -41,7 +41,7 @@ to `identityMap C (label C a)`.
 -/
 theorem identity_originalHomIso (C : FixedObjects O) (a : C.val) :
     eId SSet.{u} a ≫ (originalHomIso C a a).hom = identityMap C (label C a) :=
-  identity_eqToHom C.val (vertex_label C a).symm
+  EnrichedHomEqualityTransport.identity (vertex_label C a).symm
 
 /--
 For objects `a b c : C.val`, the endpoint-transport Hom isomorphisms commute with enriched
@@ -51,7 +51,7 @@ theorem composition_originalHomIso (C : FixedObjects O) (a b c : C.val) :
     eComp SSet.{u} a b c ≫ (originalHomIso C a c).hom =
       ((originalHomIso C a b).hom ⊗ₘ (originalHomIso C b c).hom) ≫
         compositionMap C (label C a) (label C b) (label C c) :=
-  composition_eqToHom C.val (vertex_label C a).symm
+  EnrichedHomEqualityTransport.composition (vertex_label C a).symm
     (vertex_label C b).symm (vertex_label C c).symm
 
 /--

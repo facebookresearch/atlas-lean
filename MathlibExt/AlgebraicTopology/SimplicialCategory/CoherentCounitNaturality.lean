@@ -27,16 +27,6 @@ open scoped Simplicial
 namespace CategoryTheory.CoherentRealization
 open SimplicialEnrichment SimplicialQuiver
 
-/-- For an enriched functor `F : C ⟶ D` and object equalities `ha : a = a′`, `hb : b = b′`,
-transporting the source Hom and then applying `F.map a′ b′` equals applying `F.map a b` and
-then transporting along the image equalities. -/
-theorem enriched_map_reindex {C D : Carrier.{u}} (F : C ⟶ D) {a b a' b' : C}
-    (ha : a = a') (hb : b = b') :
-    eqToHom (congrArg₂ (fun x y : C => x ⟶[SSet.{u}] y) ha hb) ≫ F.map a' b' =
-      F.map a b ≫ eqToHom (congrArg₂ (fun x y : D => x ⟶[SSet.{u}] y)
-        (congrArg F.obj ha) (congrArg F.obj hb)) :=
-  (EnrichedHomEqualityTransport.functor_map F ha hb).symm
-
 /-- For an enriched simplex `σ` of `C` with endpoint equations `hx,hy`, its inserted Hom map
 followed by the counit equals `σ.map i j` followed by transport along the evaluated endpoint
 equations. -/
@@ -70,7 +60,8 @@ theorem counit_simplex_naturality {C D : Carrier.{u}} (F : C ⟶ D)
   have hd := counit_simplexHom_reindex D (σ.comp SSet.{u} F) i j
     (vertex_image (coherentNerveFunctor.map F) σ i hx)
     (vertex_image (coherentNerveFunctor.map F) σ j hy)
-  have ht := enriched_map_reindex F (congrArg (vertexOf C) hx) (congrArg (vertexOf C) hy)
+  have ht := (EnrichedHomEqualityTransport.functor_map F (congrArg (vertexOf C) hx) (congrArg
+    (vertexOf C) hy)).symm
   exact (congrArg (fun t => t ≫ F.map (vertexOf C x) (vertexOf C y)) hc).trans
     ((Category.assoc _ _ _).trans
       ((congrArg (fun t => σ.map i j ≫ t) ht).trans

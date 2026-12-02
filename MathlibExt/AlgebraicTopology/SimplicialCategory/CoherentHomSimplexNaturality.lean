@@ -37,7 +37,7 @@ private theorem whole_ext {A B : Carrier.{u}} (F G : A ⟶ B)
 theorem homMap_reindex (τ : (Δ[m] : SSet.{u}) ⟶ (x ⟶[SSet.{u}] y))
     {a a' b b' : Fin (m + 2)} (ha : a = a') (hb : b = b') :
     homMap x y τ a b ≫ eqToHom (congrArg₂ (fun a b : Fin (m + 2) =>
-      (HomSimplex.object x y a ⟶[SSet.{u}] HomSimplex.object x y b)) ha hb) =
+      (HomFrontFamily.object x y a ⟶[SSet.{u}] HomFrontFamily.object x y b)) ha hb) =
       eqToHom (congrArg₂ (fun a b : Fin (m + 2) => nerve (SimplicialThickening.Path (ULift.up.{u} a)
         (ULift.up.{u} b))) ha hb) ≫
         homMap x y τ a' b' := by
@@ -55,9 +55,11 @@ theorem last_hom_operator (θ : ⦋n⦌ ⟶ ⦋m⦌)
       homMap x y τ ((extension θ).toOrderHom i.castSucc) ((extension θ).toOrderHom
         (Fin.last (n + 1))) ≫
       eqToHom (congrArg₂ (fun a b : C => a ⟶[SSet.{u}] b)
-        ((congrArg (HomSimplex.object x y) (extension_front θ i)).trans (object_front x y
+        ((congrArg (HomFrontFamily.object x y) (extension_front θ i)).trans
+          (HomFrontFamily.object_front x y
           (θ.toOrderHom i)))
-        ((congrArg (HomSimplex.object x y) (extension_last θ)).trans (object_last (n := m) x y))) =
+        ((congrArg (HomFrontFamily.object x y) (extension_last θ)).trans
+          (HomFrontFamily.object_last (n := m) x y))) =
       lastMap x y (SSet.stdSimplex.map θ ≫ τ) i := by
   have h := homMap_reindex x y τ (extension_front θ i) (extension_last θ)
   have hL := homMap_last x y τ (θ.toOrderHom i)
@@ -67,14 +69,17 @@ theorem last_hom_operator (θ : ⦋n⦌ ⟶ ⦋m⦌)
   let B := homMap x y τ ((extension θ).toOrderHom i.castSucc) ((extension θ).toOrderHom
     (Fin.last (n + 1)))
   let e₀ := eqToHom (congrArg₂ (fun a b : Fin (m + 2) =>
-      (HomSimplex.object x y a ⟶[SSet.{u}] HomSimplex.object x y b)) (extension_front θ
+      (HomFrontFamily.object x y a ⟶[SSet.{u}] HomFrontFamily.object x y b)) (extension_front θ
         i) (extension_last θ))
-  let e₁ := eqToHom (congrArg₂ (fun a b : C => a ⟶[SSet.{u}] b) (object_front x y (θ.toOrderHom i))
-    (object_last (n := m) x y))
+  let e₁ := eqToHom (congrArg₂ (fun a b : C => a ⟶[SSet.{u}] b) (HomFrontFamily.object_front x y
+    (θ.toOrderHom i))
+    (HomFrontFamily.object_last (n := m) x y))
   have hE : eqToHom (congrArg₂ (fun a b : C => a ⟶[SSet.{u}] b)
-        ((congrArg (HomSimplex.object x y) (extension_front θ i)).trans (object_front x y
+        ((congrArg (HomFrontFamily.object x y) (extension_front θ i)).trans
+          (HomFrontFamily.object_front x y
           (θ.toOrderHom i)))
-        ((congrArg (HomSimplex.object x y) (extension_last θ)).trans (object_last (n :=
+        ((congrArg (HomFrontFamily.object x y) (extension_last θ)).trans
+          (HomFrontFamily.object_last (n :=
           m) x y))) = e₀ ≫ e₁ :=
     (eqToHom_trans _ _).symm
   let Q := eqToHom (congrArg₂ (fun a b : Fin (m + 2) => nerve (SimplicialThickening.Path

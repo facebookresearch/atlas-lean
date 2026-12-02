@@ -38,8 +38,8 @@ private theorem front_hom_at {X : SSet.{u}} (τ : (Δ[m] : SSet.{u}) ⟶ (x ⟶[
     (U : X ⟶ nerve (SimplicialThickening.Path (ULift.up.{u} a) (ULift.up.{u} b))) :
     U ≫ homMap x y τ a b ≫
       eqToHom (congrArg₂ (fun a b : C => a ⟶[SSet.{u}] b)
-        ((congrArg (HomSimplex.object x y) hi).trans (object_front x y i))
-        ((congrArg (HomSimplex.object x y) hj).trans (object_front x y j))) =
+        ((congrArg (HomFrontFamily.object x y) hi).trans (HomFrontFamily.object_front x y i))
+        ((congrArg (HomFrontFamily.object x y) hj).trans (HomFrontFamily.object_front x y j))) =
           CartesianMonoidalCategory.toUnit X ≫
           eId SSet.{u} x := by
   subst a

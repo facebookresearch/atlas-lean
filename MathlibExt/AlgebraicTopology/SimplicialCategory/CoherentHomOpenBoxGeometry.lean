@@ -7,11 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 
 -- Author: @toskua
-/-
-The geometric definitions are from
-MathlibExt/AlgebraicTopology/SimplicialCategory/CoherentHomOpenBox.lean at revision
-https://github.com/facebookresearch/atlas-lean/tree/73d538abe769683f30cd004b2f85f6b3b1d9297c.
--/
 import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentCubeBoundary
 
 /-!

@@ -35,17 +35,6 @@ def negative (i t j : J) : (nerve (SimplicialThickening.Path i j)).Subcomplex wh
     intro a
     exact hp (f.unop.toOrderHom a)
 
-/-- For i ≤ j, open-box membership means that k occurs throughout the chain or another interior
-vertex occurs throughout or nowhere.
--/
-theorem mem_iff (hij : i ≤ j) (k : Interior i j) {q : SimplexCategoryᵒᵖ}
-    (p : (nerve (SimplicialThickening.Path i j)).obj q) :
-    p ∈ (HomOpenBox.subcomplex hij k).obj q ↔
-      (∀ a, k.val ∈ (p.obj a).I) ∨
-        ∃ t : CubeBoxes.Remaining k,
-          (∀ a, t.val.val ∉ (p.obj a).I) ∨ (∀ a, t.val.val ∈ (p.obj a).I) :=
-  HomOpenBox.mem_iff hij k p
-
 /-- For i ≤ j, the k-open box is the union of all positive faces and the negative faces at vertices
 other than k.
 -/
@@ -57,7 +46,7 @@ theorem subcomplex_eq (hij : i ≤ j) (k : Interior i j) :
   apply Subfunctor.ext
   funext q
   ext p
-  rw [mem_iff]
+  rw [HomOpenBox.mem_iff]
   simp only [Subfunctor.max_obj, Subfunctor.iSup_obj, Set.mem_union, Set.mem_iUnion]
   rfl
 
@@ -66,7 +55,7 @@ theorem positive_le (hij : i ≤ j) (k t : Interior i j) :
     CompositionFace.positive i t.val j ≤ HomOpenBox.subcomplex hij k := by
   classical
   intro q p hp
-  apply (mem_iff hij k p).mpr
+  apply (HomOpenBox.mem_iff hij k p).mpr
   by_cases h : t = k
   · subst t
     exact Or.inl hp
@@ -76,6 +65,6 @@ theorem positive_le (hij : i ≤ j) (k t : Interior i j) :
 theorem negative_le (hij : i ≤ j) (k t : Interior i j) (ht : t ≠ k) :
     negative i t.val j ≤ HomOpenBox.subcomplex hij k := by
   intro q p hp
-  exact (mem_iff hij k p).mpr (Or.inr ⟨⟨t, ht⟩, Or.inl hp⟩)
+  exact (HomOpenBox.mem_iff hij k p).mpr (Or.inr ⟨⟨t, ht⟩, Or.inl hp⟩)
 
 end CategoryTheory.CoherentRealization.HomBoxDecomposition

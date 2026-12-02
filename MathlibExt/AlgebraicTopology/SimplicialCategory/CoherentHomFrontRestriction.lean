@@ -34,22 +34,26 @@ theorem hom_constant (F : A ⟶ coherentSimplex.{u} ⦋n + 1⦌)
     (i : A → Fin (n + 1)) (hi : ∀ a, (F.obj a).as.down = (i a).castSucc) (a b : A) :
     F.map a b ≫ homMap x y τ (F.obj a).as.down (F.obj b).as.down ≫
       eqToHom (congrArg₂ (fun a b : C => a ⟶[SSet.{u}] b)
-        ((congrArg (HomSimplex.object x y) (hi a)).trans (object_front x y (i a)))
-        ((congrArg (HomSimplex.object x y) (hi b)).trans (object_front x y (i b)))) =
+        ((congrArg (HomFrontFamily.object x y) (hi a)).trans (HomFrontFamily.object_front x y (i
+          a)))
+        ((congrArg (HomFrontFamily.object x y) (hi b)).trans (HomFrontFamily.object_front x y (i
+          b)))) =
       CartesianMonoidalCategory.toUnit (a ⟶[SSet.{u}] b) ≫ eId SSet.{u} x := by
   let U := F.map a b
   let V := homMap x y τ (F.obj a).as.down (F.obj b).as.down
   let e₀ := eqToHom (congrArg₂ (fun a b : Fin (n + 2) =>
-    (HomSimplex.object x y a ⟶[SSet.{u}] HomSimplex.object x y b)) (hi a) (hi b))
-  let e₁ := eqToHom (congrArg₂ (fun a b : C => a ⟶[SSet.{u}] b) (object_front x y (i
-    a)) (object_front x y (i b)))
+    (HomFrontFamily.object x y a ⟶[SSet.{u}] HomFrontFamily.object x y b)) (hi a) (hi b))
+  let e₁ := eqToHom (congrArg₂ (fun a b : C => a ⟶[SSet.{u}] b) (HomFrontFamily.object_front x y (i
+    a)) (HomFrontFamily.object_front x y (i b)))
   let Q := eqToHom (congrArg₂ (fun a b : Fin (n + 2) => nerve (SimplicialThickening.Path
     (ULift.up.{u} a)
     (ULift.up.{u} b))) (hi a) (hi b))
   let M := homMap x y τ (i a).castSucc (i b).castSucc
   have hE : eqToHom (congrArg₂ (fun a b : C => a ⟶[SSet.{u}] b)
-        ((congrArg (HomSimplex.object x y) (hi a)).trans (object_front x y (i a)))
-        ((congrArg (HomSimplex.object x y) (hi b)).trans (object_front x y (i b)))) = e₀ ≫ e₁ :=
+        ((congrArg (HomFrontFamily.object x y) (hi a)).trans (HomFrontFamily.object_front x y (i
+          a)))
+        ((congrArg (HomFrontFamily.object x y) (hi b)).trans (HomFrontFamily.object_front x y (i
+          b)))) = e₀ ≫ e₁ :=
           (eqToHom_trans _ _).symm
   have hV : V ≫ e₀ = Q ≫ M := homMap_reindex x y τ (hi a) (hi b)
   have hM : M ≫ e₁ = CartesianMonoidalCategory.toUnit _ ≫ eId SSet.{u} x :=
@@ -79,7 +83,8 @@ theorem front (m : SimplexCategory) (F : coherentSimplex.{u} m ⟶ coherentSimpl
     (i : coherentSimplex.{u} m → Fin (n + 1)) (hi : ∀ a, (F.obj a).as.down = (i a).castSucc) :
     F ≫ simplex x y τ = constantSimplex C m x := by
   refine EnrichedFunctor.ext SSet.{u}
-    (fun a => (congrArg (HomSimplex.object x y) (hi a)).trans (object_front x y (i a))) ?_
+    (fun a => (congrArg (HomFrontFamily.object x y) (hi a)).trans (HomFrontFamily.object_front x y
+      (i a))) ?_
   intro a b
   exact hom_constant x y τ F i hi a b
 

@@ -72,49 +72,40 @@ maximum front vertex of a path, whose invariance under front-path union gives th
 compatible-family composition law.
 -/
 
-/-- The vertex assignment x on the front ordinal and y at its last vertex. -/
-abbrev object (a : Fin (n + 2)) : C := HomFrontFamily.object x y a
-
-/-- Every front vertex of the Hom-simplex assignment is x. -/
-theorem object_front (i : Fin (n + 1)) : object x y i.castSucc = x :=
-  HomFrontFamily.object_front x y i
-
-/-- Its last vertex is y. -/
-theorem object_last : object x y (Fin.last (n + 1)) = y := HomFrontFamily.object_last x y
-
 /-- The interval Hom maps of the compatible family associated with τ. -/
 def homMap (a b : Fin (n + 2)) :
     nerve (SimplicialThickening.Path (ULift.up.{u} a) (ULift.up.{u} b)) ⟶
-      (object x y a ⟶[SSet.{u}] object x y b) :=
+      (HomFrontFamily.object x y a ⟶[SSet.{u}] HomFrontFamily.object x y b) :=
   HomFrontFamily.homMap x y (family x y τ) a b
 
 /-- After endpoint transport, a front-to-last Hom map is the corresponding lastMap. -/
 theorem homMap_last (i : Fin (n + 1)) :
     homMap x y τ i.castSucc (Fin.last (n + 1)) ≫
-      eqToHom (congrArg₂ (fun a b : C => a ⟶[SSet.{u}] b) (object_front x y i)
-        (object_last x y)) = lastMap
+      eqToHom (congrArg₂ (fun a b : C => a ⟶[SSet.{u}] b) (HomFrontFamily.object_front x y i)
+        (HomFrontFamily.object_last x y)) = lastMap
         x y τ i :=
   HomFrontFamily.homMap_last x y (family x y τ) i
 
 /-- A front-to-front Hom map factors through the enriched identity of x. -/
 theorem homMap_front (i j : Fin (n + 1)) :
     homMap x y τ i.castSucc j.castSucc ≫
-      eqToHom (congrArg₂ (fun a b : C => a ⟶[SSet.{u}] b) (object_front x y i)
-        (object_front x y j)) =
+      eqToHom (congrArg₂ (fun a b : C => a ⟶[SSet.{u}] b) (HomFrontFamily.object_front x y i)
+        (HomFrontFamily.object_front x y j)) =
       CartesianMonoidalCategory.toUnit _ ≫ eId SSet.{u} x :=
   HomFrontFamily.homMap_front x y (family x y τ) i j
 
 /-- The last-to-last Hom map factors through the enriched identity of y. -/
 theorem homMap_last_last :
     homMap x y τ (Fin.last (n + 1)) (Fin.last (n + 1)) ≫
-      eqToHom (congrArg₂ (fun a b : C => a ⟶[SSet.{u}] b) (object_last x y) (object_last x y)) =
+      eqToHom (congrArg₂ (fun a b : C => a ⟶[SSet.{u}] b) (HomFrontFamily.object_last x y)
+        (HomFrontFamily.object_last x y)) =
       CartesianMonoidalCategory.toUnit _ ≫ eId SSet.{u} y :=
   HomFrontFamily.homMap_last_last x y (family x y τ)
 
 /-- The Hom-simplex maps preserve the enriched identity at every vertex. -/
 theorem homMap_id (a : Fin (n + 2)) :
     eId SSet.{u} (SimplicialThickening.mk (ULift.up.{u} a)) ≫ homMap x y τ a a =
-      eId SSet.{u} (object x y a) :=
+      eId SSet.{u} (HomFrontFamily.object x y a) :=
   HomFrontFamily.homMap_id x y (family x y τ) a
 
 /-- The Hom-simplex maps preserve enriched composition. -/
@@ -122,8 +113,9 @@ theorem homMap_comp (a b c : Fin (n + 2)) :
     eComp SSet.{u} (SimplicialThickening.mk (ULift.up.{u} a))
       (SimplicialThickening.mk (ULift.up.{u} b)) (SimplicialThickening.mk (ULift.up.{u} c))
         ≫ homMap x y τ a c =
-      (homMap x y τ a b ⊗ₘ homMap x y τ b c) ≫ eComp SSet.{u} (object x y a) (object
-        x y b) (object x y c) :=
+      (homMap x y τ a b ⊗ₘ homMap x y τ b c) ≫ eComp SSet.{u} (HomFrontFamily.object x y a)
+        (HomFrontFamily.object
+        x y b) (HomFrontFamily.object x y c) :=
   HomFrontFamily.homMap_comp x y (family x y τ) a b c
 
 /-- The coherent (n+1)-simplex associated with τ : Δ[n] → Hom(x, y). -/

@@ -36,10 +36,10 @@ theorem lastMap_naturality (θ : ⦋n⦌ ⟶ ⦋m⦌)
 
 /-- The right-join extension of θ preserves the front/last vertex assignment to x and y. -/
 theorem object_naturality (θ : ⦋n⦌ ⟶ ⦋m⦌) (a : Fin (n + 2)) :
-    HomSimplex.object x y ((extension θ).toOrderHom a) = HomSimplex.object x y a := by
+    HomFrontFamily.object x y ((extension θ).toOrderHom a) = HomFrontFamily.object x y a := by
   cases a using Fin.lastCases with
-  | last => rw [extension_last]; simp only [HomSimplex.object_last]
-  | cast i => rw [extension_front]; simp only [HomSimplex.object_front]
+  | last => rw [extension_last]; simp only [HomFrontFamily.object_last]
+  | cast i => rw [extension_front]; simp only [HomFrontFamily.object_front]
 
 /-- Postcomposing a lastMap by an enriched functor F gives the lastMap of the postcomposed Hom
 simplex.

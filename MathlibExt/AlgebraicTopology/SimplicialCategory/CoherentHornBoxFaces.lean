@@ -80,7 +80,7 @@ theorem cover (i : Fin (n + 3)) (hi₀ : i ≠ 0) (hiₙ : i ≠ Fin.last (n + 2
       intro h
       exact k.property (congrArg vertex h)
   · intro q p hp
-    obtain hp | ⟨t, hp | hp⟩ := (HomBoxDecomposition.mem_iff (show (ULift.up.{u} (0 :
+    obtain hp | ⟨t, hp | hp⟩ := (HomOpenBox.mem_iff (show (ULift.up.{u} (0 :
       Fin (n + 3))) ≤
       ULift.up (Fin.last (n + 2)) from Fin.zero_le _) (inner i hi₀ hiₙ) p).mp hp
     · exact (le_iSup (fun x : Index.{u} i => face i x) (.inl (inner i hi₀ hiₙ))) q hp

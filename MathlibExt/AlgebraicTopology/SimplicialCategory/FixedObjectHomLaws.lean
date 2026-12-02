@@ -42,28 +42,6 @@ abbrev compositionMap (C : FixedObjects O) (x y z : O) :
   eComp SSet.{u} (vertex C x) (vertex C y) (vertex C z)
 
 /--
-Given an equality `a = b` of objects of a simplicial category, transporting its enriched identity
-along the induced Hom-object equality gives the identity at `b`.
--/
-theorem identity_eqToHom (C : Carrier.{u}) {a b : C} (h : a = b) :
-    eId SSet.{u} a ≫ eqToHom (by rw [h] : (a ⟶[SSet.{u}] a) = (b ⟶[SSet.{u}] b)) =
-      eId SSet.{u} b :=
-  EnrichedHomEqualityTransport.identity h
-
-/--
-Given equalities `a = a′`, `b = b′`, and `c = c′`, transporting enriched composition on its target
-Hom object equals transporting both input Hom objects and then composing at the new objects.
--/
-theorem composition_eqToHom (C : Carrier.{u}) {a b c a' b' c' : C}
-    (ha : a = a') (hb : b = b') (hc : c = c') :
-    eComp SSet.{u} a b c ≫ eqToHom (by rw [ha, hc] :
-      (a ⟶[SSet.{u}] c) = (a' ⟶[SSet.{u}] c')) =
-        (eqToHom (by rw [ha, hb] : (a ⟶[SSet.{u}] b) = (a' ⟶[SSet.{u}] b')) ⊗ₘ
-          eqToHom (by rw [hb, hc] : (b ⟶[SSet.{u}] c) = (b' ⟶[SSet.{u}] c'))) ≫
-            eComp SSet.{u} a' b' c' :=
-  EnrichedHomEqualityTransport.composition ha hb hc
-
-/--
 For a fixed-label enriched functor `F : C ⟶ D` and label `x : O`, the Hom map of `F` preserves the
 enriched identity at `x`.
 -/
@@ -73,7 +51,7 @@ theorem identityMap_homMap {C D : FixedObjects O} (F : C ⟶ D) (x : O) :
       (F.val.map (vertex C x) (vertex C x) ≫ eqToHom _) = eId SSet.{u} (vertex D x)
   exact (Category.assoc _ _ _).symm.trans
     ((congrArg (fun k => k ≫ eqToHom _) (F.val.map_id (vertex C x))).trans
-      (identity_eqToHom D.val (map_vertex F x)))
+      (EnrichedHomEqualityTransport.identity (map_vertex F x)))
 
 /--
 For a fixed-label enriched functor `F : C ⟶ D` and labels `x y z : O`, the Hom maps of `F` preserve
@@ -85,7 +63,8 @@ theorem compositionMap_homMap {C D : FixedObjects O} (F : C ⟶ D) (x y z : O) :
   have hF := congrArg (fun k => k ≫ eqToHom
       (by rw [map_vertex F x, map_vertex F z]))
     (F.val.map_comp (vertex C x) (vertex C y) (vertex C z))
-  have ht := composition_eqToHom D.val (map_vertex F x) (map_vertex F y) (map_vertex F z)
+  have ht := EnrichedHomEqualityTransport.composition (V := SSet.{u}) (C := D.val)
+    (map_vertex F x) (map_vertex F y) (map_vertex F z)
   have hT := congrArg (fun k =>
     (F.val.map (vertex C x) (vertex C y) ⊗ₘ F.val.map (vertex C y) (vertex C z)) ≫ k) ht
   change eComp SSet.{u} (vertex C x) (vertex C y) (vertex C z) ≫
@@ -93,7 +72,8 @@ theorem compositionMap_homMap {C D : FixedObjects O} (F : C ⟶ D) (x y z : O) :
     ((F.val.map (vertex C x) (vertex C y) ≫ eqToHom _) ⊗ₘ
       (F.val.map (vertex C y) (vertex C z) ≫ eqToHom _)) ≫
         eComp SSet.{u} (vertex D x) (vertex D y) (vertex D z)
-  simpa only [Category.assoc, ← tensorHom_comp_tensorHom] using
+  simpa only [EnrichedHomEqualityTransport.hom, Category.assoc,
+    ← tensorHom_comp_tensorHom] using
     (Category.assoc _ _ _).symm.trans (hF.trans
       ((Category.assoc _ _ _).trans hT))
 
