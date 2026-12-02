@@ -14,7 +14,7 @@ $$d_B(A' \oplus A'', T) + d_B(A, R).$$
 
 ## Depends on
 
-- [Greedy breakpoint algorithm for sorting by reversals](greedy-sorting-by-reversals/greedy-run-length-le-and-sorts.md)
+- [Greedy breakpoint algorithm for sorting by reversals](../greedy-sorting-by-reversals/greedy-run-length-le-and-sorts.md)
 
 ## Expansion
 
