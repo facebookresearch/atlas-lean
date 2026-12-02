@@ -55,15 +55,15 @@ $g \in G$. A triple $(u, v, w) \in G^3$ is a Diffie–Hellman triple for $g$ whe
 $u = g^{\alpha}$, $v = g^{\beta}$ and $w = g^{\alpha\beta}$ for some
 $\alpha, \beta \in \mathbb{Z}/q$, where $\alpha\beta$ is the product in $\mathbb{Z}/q$ and a power
 $g^a$ with $a \in \mathbb{Z}/q$ means $g^n$ for the natural-number value $n$ of $a$: its
-representative in $\{0, \dots, q - 1\}$ when $q \ge 1$, and $|a|$ when $q = 0$ (when
-$\mathbb{Z}/0 = \mathbb{Z}$). -/
+representative in $\{0, \dots, q - 1\}$ when $q \ge 1$, and $|a|$ when $q = 0$ (in which case
+$\mathbb{Z}/q = \mathbb{Z}$). -/
 def IsDHTriple (g u v w : G) : Prop :=
   ∃ α β : ZMod q, u = gpow g α ∧ v = gpow g β ∧ w = gpow g (α * β)
 
 variable (q : ℕ) [NeZero q] in
-/-- **Rerandomization of a DDH pair with a fixed first coordinate.** Let $G$ be a commutative
-group, $q \ge 1$ a natural number and $g, u, v, w \in G$. The rerandomization of $(v, w)$ with
-first coordinate $u$ is the distribution on $G \times G$ of
+/-- **Rerandomization map for DDH triples with a fixed first coordinate.** Let $G$ be a
+commutative group, $q \ge 1$ a natural number and $g, u, v, w \in G$. The rerandomization of
+$(v, w)$ with first coordinate $u$ is the distribution on $G \times G$ of
 $(g^{\sigma} v^{\tau}, u^{\sigma} w^{\tau})$ for $\sigma, \tau \in \mathbb{Z}/q$ drawn
 independently and uniformly, where a power $x^a$ with $x \in G$ and $a \in \mathbb{Z}/q$ means
 $x^n$ for the representative $n \in \{0, \dots, q - 1\}$ of $a$. -/
