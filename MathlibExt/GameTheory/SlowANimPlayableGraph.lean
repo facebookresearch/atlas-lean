@@ -18,14 +18,14 @@ import MathlibExt.GameTheory.SlowANimReductionOutcome
 For Slow $A$-Nim on $n$ labelled stacks with $A \subseteq \{1, \dots, n\}$, passing to the
 reduction preserves the outcome. On the subtype of reduced positions, the ordinary losing
 positions form a set of P-positions for the adjusted moves, and the token count gives uniqueness.
+The proofs use `slowANim_isP_iff_reduction` from `MathlibExt.GameTheory.SlowANimReductionOutcome`
+and `slowANimReduction_eq_min` from `MathlibExt.GameTheory.SlowANimReductionCap`.
 
 ## References
 
 * Matthieu Dufour and Silvia Heubach, *On the 𝒫-Positions of Some Infinite Families of
   Slow$A$-Nim*, INTEGERS 26 (2026), Article G3, pp. 1–25, Theorem 5 (p. 10),
   Corollary 1 (p. 11), and Lemma 3 (p. 12). https://math.colgate.edu/~integers/aag3/aag3.pdf
-* This uses `slowANim_isP_iff_reduction` in `MathlibExt.GameTheory.SlowANimReductionOutcome`
-  and `slowANimReduction_eq_min` in `MathlibExt.GameTheory.SlowANimReductionCap`.
 -/
 
 namespace MetaMathlibExt
@@ -47,7 +47,11 @@ private theorem reduction_reduced {n : ℕ} {A : Finset ℕ} (hA : A ⊆ Finset.
 /-- **A kernel for the playable Slow $A$-Nim graph.** For $A \subseteq \{1, \dots, n\}$, the
 reduced positions which are P-positions in ordinary Slow $A$-Nim form a set of P-positions
 for the playable graph on $n$ stacks: none has an adjusted move to another, and every other
-reduced position has an adjusted move to one of them. -/
+reduced position has an adjusted move to one of them.
+
+Source: Matthieu Dufour and Silvia Heubach, *On the 𝒫-Positions of Some Infinite Families of
+Slow`A`-Nim*, INTEGERS 26 (2026), Article G3, Section 3.3: Theorem 5 (p. 10) and Corollary 1
+(p. 11), with the reduction computed by Lemma 3 (p. 12). -/
 public theorem slowANimReducedGraph_isPPositionSet (n : ℕ) (A : Finset ℕ)
     (hA : A ⊆ Finset.Icc 1 n) :
     IsPPositionSet (SlowANimReducedGraphMove A)
@@ -65,7 +69,7 @@ public theorem slowANimReducedGraph_isPPositionSet (n : ℕ) (A : Finset ℕ)
     push Not at hnone
     obtain ⟨v, hv, hvp⟩ := hnone
     exact ⟨⟨slowANimReduction A v, reduction_reduced hA v⟩,
-      slowANimReducedGraphMove_of_mem hv rfl,
+      ⟨v, hv, rfl⟩,
       slowANimIsP_iff.mpr ((slowANim_isP_iff_reduction A v).mp hvp)⟩
 
 /-- **P-positions of Slow $A$-Nim via the playable game graph.** Let $n \in \mathbb{N}$ and
