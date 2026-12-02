@@ -64,13 +64,17 @@ public theorem mem_closedMesh_iff (N : ℕ) (p : ℤ × ℤ) :
     p ∈ closedMesh N ↔ p ∈ interiorMesh N ∨ p ∈ boundaryMesh N := by
   simp only [closedMesh, Finset.mem_union]
 
-private theorem horizontal_mem {N : ℕ} (p : ↥(interiorMesh N)) (d : ℤ)
+/-- Shifting an interior index horizontally by one step, or leaving it unchanged,
+lands in the closed mesh. -/
+public theorem horizontal_mem {N : ℕ} (p : ↥(interiorMesh N)) (d : ℤ)
     (lo : -1 ≤ d) (hi : d ≤ 1) : (p.val.1 + d, p.val.2) ∈ closedMesh N := by
   obtain ⟨hx, hx', hy, hy'⟩ := (mem_interiorMesh_iff N p.val).mp p.property
   simp only [mem_closedMesh_iff, mem_interiorMesh_iff, mem_boundaryMesh_iff]
   omega
 
-private theorem vertical_mem {N : ℕ} (p : ↥(interiorMesh N)) (d : ℤ)
+/-- Shifting an interior index vertically by one step, or leaving it unchanged,
+lands in the closed mesh. -/
+public theorem vertical_mem {N : ℕ} (p : ↥(interiorMesh N)) (d : ℤ)
     (lo : -1 ≤ d) (hi : d ≤ 1) : (p.val.1, p.val.2 + d) ∈ closedMesh N := by
   obtain ⟨hx, hx', hy, hy'⟩ := (mem_interiorMesh_iff N p.val).mp p.property
   simp only [mem_closedMesh_iff, mem_interiorMesh_iff, mem_boundaryMesh_iff]
@@ -93,6 +97,19 @@ public noncomputable def fivePointLaplacian (N : ℕ) (v : ↥(closedMesh N) →
   let center : ↥(closedMesh N) := ⟨p.val, (mem_closedMesh_iff N p.val).mpr (.inl p.property)⟩
   (v east + v west + v north + v south - 4 * v center) / (1 / (N : ℝ)) ^ 2
 
+/-- For any closed-mesh function, the five-point stencil uses its values at the four
+axial neighbors and the center, with no need to extend the function off the mesh. -/
+public theorem fivePointLaplacian_apply (N : ℕ) (v : ↥(closedMesh N) → ℝ)
+    (p : ↥(interiorMesh N)) :
+    fivePointLaplacian N v p =
+      (v ⟨(p.val.1 + 1, p.val.2), horizontal_mem p 1 (by decide) (by decide)⟩ +
+        v ⟨(p.val.1 + (-1), p.val.2), horizontal_mem p (-1) (by decide) (by decide)⟩ +
+        v ⟨(p.val.1, p.val.2 + 1), vertical_mem p 1 (by decide) (by decide)⟩ +
+        v ⟨(p.val.1, p.val.2 + (-1)), vertical_mem p (-1) (by decide) (by decide)⟩ -
+        4 * v ⟨p.val, (mem_closedMesh_iff N p.val).mpr (.inl p.property)⟩) /
+        (1 / (N : ℝ)) ^ 2 := by
+  simp only [fivePointLaplacian]
+
 /-- On the restriction of a function on integer indices, stencil evaluation uses its
 four nearest-neighbor values and its center value with the displayed mesh-width scaling. -/
 public theorem fivePointLaplacian_apply_restrict (N : ℕ) (f : ℤ × ℤ → ℝ)
@@ -101,7 +118,7 @@ public theorem fivePointLaplacian_apply_restrict (N : ℕ) (f : ℤ × ℤ → �
       (f (p.val.1 + 1, p.val.2) + f (p.val.1 - 1, p.val.2) +
         f (p.val.1, p.val.2 + 1) + f (p.val.1, p.val.2 - 1) - 4 * f p.val) /
         (1 / (N : ℝ)) ^ 2 := by
-  simp only [fivePointLaplacian, sub_eq_add_neg]
+  simp only [fivePointLaplacian_apply, sub_eq_add_neg]
 
 /-- A discrete Dirichlet solution has the prescribed Laplacian at each interior point
 and the prescribed function value at each noncorner boundary point. -/
@@ -109,6 +126,15 @@ public def IsDiscreteDirichletSolution (N : ℕ) (f : ↥(interiorMesh N) → �
     (g : ↥(boundaryMesh N) → ℝ) (u : ↥(closedMesh N) → ℝ) : Prop :=
   (∀ p, fivePointLaplacian N u p = f p) ∧
     ∀ p, u ⟨p.val, (mem_closedMesh_iff N p.val).mpr (.inr p.property)⟩ = g p
+
+/-- For any closed-mesh function, the discrete Dirichlet problem is equivalent to the
+interior stencil equations and agreement with the data on the noncorner boundary. -/
+public theorem isDiscreteDirichletSolution_iff (N : ℕ) (f : ↥(interiorMesh N) → ℝ)
+    (g : ↥(boundaryMesh N) → ℝ) (u : ↥(closedMesh N) → ℝ) :
+    IsDiscreteDirichletSolution N f g u ↔
+      (∀ p, fivePointLaplacian N u p = f p) ∧
+      ∀ p, u ⟨p.val, (mem_closedMesh_iff N p.val).mpr (.inr p.property)⟩ = g p := by
+  simp only [IsDiscreteDirichletSolution]
 
 /-- For a function on integer indices restricted to the closed mesh, the Dirichlet
 boundary condition is simply agreement of the original function with the prescribed
@@ -118,6 +144,6 @@ public theorem isDiscreteDirichletSolution_restrict_iff (N : ℕ) (u : ℤ × �
     IsDiscreteDirichletSolution N f g (fun p => u p.val) ↔
       (∀ p, fivePointLaplacian N (fun q => u q.val) p = f p) ∧
       ∀ p, u p.val = g p := by
-  simp only [IsDiscreteDirichletSolution]
+  simp only [isDiscreteDirichletSolution_iff]
 
 end MathlibExt.Analysis.Numerical.FivePointLaplacian
