@@ -107,7 +107,7 @@ public theorem generalizedMotzkin_zero_digit_prime_minus_two
         [ZMOD p] at h
     have hgap : p - (p - 2) = 2 := by omega
     have hzero : centralTrinomial a b 0 = 1 := by
-      rw [centralTrinomial_eq_linearLaurent, linearLaurent_pow_zero_coeff_zero]
+      rw [centralTrinomial_eq_linearLaurent, pow_zero, AddMonoidAlgebra.coeff_one_zero]
     simpa [c, hgap, Finset.sum_range_succ, hstep, hzero, sub_eq_add_neg] using h
   rw [← generalizedMotzkin_centralTrinomial_relation, ← ZMod.intCast_eq_intCast_iff] at hcarry
   push_cast at hcarry
@@ -198,7 +198,7 @@ public theorem generalizedMotzkin_zero_digit_prime_minus_one
     have hgap : p - (p - 1) = 1 := by omega
     have hIcc : Finset.Icc (1 : ℕ) 2 = {1, 2} := by decide
     have hT₀ : centralTrinomial a b 0 = 1 := by
-      rw [centralTrinomial_eq_linearLaurent, linearLaurent_pow_zero_coeff_zero]
+      rw [centralTrinomial_eq_linearLaurent, pow_zero, AddMonoidAlgebra.coeff_one_zero]
     have hT₁ : centralTrinomial a b 1 = b := by
       rw [centralTrinomial_eq_linearLaurent, pow_one, linearLaurent_coeff_zero]
     rw [generalizedMotzkin_centralTrinomial_relation]
