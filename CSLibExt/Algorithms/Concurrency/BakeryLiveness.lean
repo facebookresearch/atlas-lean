@@ -30,10 +30,10 @@ forever. A run still consists of one scheduled process move at every time.
 via `isRun_iff_omegaExecution`. The liveness statements use these schedules
 directly, rather than LTL formulas.
 
-The existing `Fair` condition schedules every process infinitely often,
-including moves leaving `ncs`. Under this stronger assumption,
-`bakery_starvation_free` and `bakery_critical_infinitely_often` remain
-available. Repeated entry fails in general under `WeakFair`: if only `p0`
+The stronger condition `Fair` schedules every process infinitely often,
+including moves leaving `ncs`. Under it, `bakery_starvation_free` and
+`bakery_critical_infinitely_often` hold. Repeated entry fails in general
+under `WeakFair`: if only `p0`
 moves, `p1` remains in `ncs` and never reaches its critical section.
 
 When both processes keep moving, the proof follows the first-come-first-served
@@ -80,7 +80,7 @@ theorem Before.of_not {s : State} {i j : Proc} (hij : i ≠ j) (h : ¬ Before s 
 
 /-! ## Runs and fairness -/
 
-/-- `run` is the run in which `mover k` makes the `k`-th move. -/
+/-- `run` is the run from `initial` in which `mover k` makes the `k`-th move. -/
 def IsRun (run : ℕ → State) (mover : ℕ → Proc) : Prop :=
   run 0 = initial ∧ ∀ k, run (k + 1) = step (mover k) (run k)
 
@@ -105,11 +105,12 @@ theorem isRun_iff_omegaExecution {run : ℕ → State} {mover : ℕ → Proc} :
 
 /-- A scheduled run is also an infinite run of the bakery transition system. -/
 theorem IsRun.omegaRun {run : ℕ → State} {mover : ℕ → Proc}
-    (h : IsRun run mover) : Cslib.Semantics.LTS.OmegaRun (lts := bakery) run :=
+    (h : IsRun run mover) : Cslib.LTS.OmegaRun (lts := bakery) run :=
   Semantics.LTS.omegaRun_of_omegaExecution (isRun_iff_omegaExecution.mp h).2
 
-/-- A property that survives every move of other processes holds at the next
-move of `p`, which exists by fairness. -/
+/-- If `Q` holds at `k` and survives every move of other processes from `k`
+on, then it holds at some move of `p` at or after `k`; such a move exists
+because `p` moves infinitely often. -/
 theorem exists_move_of_stable {mover : ℕ → Proc} {p : Proc} (hfair : ∀ k, ∃ k' ≥ k, mover k' = p)
     {Q : ℕ → Prop} {k : ℕ} (hk : Q k) (hQ : ∀ t ≥ k, Q t → mover t ≠ p → Q (t + 1)) :
     ∃ k' ≥ k, mover k' = p ∧ Q k' := by
@@ -131,7 +132,9 @@ theorem exists_move_of_stable {mover : ℕ → Proc} {p : Proc} (hfair : ∀ k, 
   have := hbefore (k₁ - k) (by omega)
   rwa [show k + (k₁ - k) = k₁ by omega] at this
 
-/-- A stable property outside `ncs` holds at a move supplied by weak fairness. -/
+/-- If `Q` holds at `k`, keeps `i` outside `ncs`, and survives every move of
+other processes from `k` on, then under weak fairness it holds at some move
+of `i` at or after `k`. -/
 theorem exists_move_of_stable_weakFair {run : ℕ → State} {mover : ℕ → Proc}
     (hf : WeakFair run mover) {i : Proc} {Q : ℕ → Prop} {k : ℕ}
     (hk : Q k) (hactive : ∀ t ≥ k, Q t → (run t).pc i ≠ .ncs)
@@ -201,8 +204,8 @@ theorem waitMeasure_step_self {s : State} {i : Proc}
   obtain ⟨hnum, htmp, -⟩ := step_self_of_waiting h
   exact waitMeasure_congr (step_pc_of_ne (i := i.other) (j := i) (Proc.ne_other i) s) hnum htmp
 
-/-- A move of the other process decreases the measure, or leaves it stuck at
-zero. -/
+/-- While `i` waits with ticket `N` (`Waiting s i N`) and is not choosing,
+a move of the other process decreases the measure, or leaves it at zero. -/
 theorem waitMeasure_step_other {s : State} {i : Proc} {N : ℕ} (hw : Waiting s i N)
     (hc : s.choosing i = false) :
     waitMeasure (step i.other s) i < waitMeasure s i ∨
@@ -269,7 +272,8 @@ def doorDist : PC → ℕ
   | .doorway => 1
   | _ => 0
 
-/-- A process in its doorway reaches `waitChoosing`. -/
+/-- On a run under `Fair`, a process in its doorway (`read`, `write` or
+`doorway`) reaches `waitChoosing`. -/
 theorem reach_waitChoosing (hrun : IsRun run mover) (hfair : Fair mover) {i : Proc} :
     ∀ n k, doorDist ((run k).pc i) = n → 0 < n →
       ∃ k' ≥ k, (run k').pc i = .waitChoosing := by
@@ -295,13 +299,13 @@ theorem reach_waitChoosing (hrun : IsRun run mover) (hfair : Fair mover) {i : Pr
         exact ⟨k₁ + 1, by omega, by simp [hstep, step, hpc, hcur]⟩
     | _ => simp_all [doorDist]
 
-/-- Not choosing while waiting. -/
+/-- In a state satisfying `Inv`, a waiting process is not choosing. -/
 theorem choosing_eq_false_of_waiting {s : State} {i : Proc} (hinv : Inv s)
     (h : s.pc i = .waitChoosing ∨ s.pc i = .waitNumber) : s.choosing i = false := by
   have := hinv.choosing i
   rcases h with h | h <;> simp_all [Choosing]
 
-/-- A waiting process reaches its critical section. -/
+/-- On a run under `Fair`, a waiting process reaches its critical section. -/
 theorem waiting_reaches_critical (hrun : IsRun run mover) (hfair : Fair mover) {i : Proc}
     {k : ℕ} (hw : (run k).pc i = .waitChoosing ∨ (run k).pc i = .waitNumber) :
     ∃ k' ≥ k, (run k').pc i = .critical := by
@@ -523,8 +527,10 @@ theorem bakery_starvation_free_of_weakFair (hrun : IsRun run mover)
   · exact doorway (Or.inr (Or.inr hp))
   · exact waiting_reaches_critical_weakFair hrun hf hp
 
-/-- Starvation freedom under `Fair`, which requires every process to keep requesting
-entry. Use `bakery_starvation_free_of_weakFair` when a process may stay in `ncs`. -/
+/-- On a run under `Fair`, a process requesting entry (at `read`, `write`,
+`doorway`, `waitChoosing` or `waitNumber`) reaches its critical section.
+`Fair` requires every process to keep requesting entry; use
+`bakery_starvation_free_of_weakFair` when a process may stay in `ncs`. -/
 theorem bakery_starvation_free (hrun : IsRun run mover) (hfair : Fair mover) {i : Proc}
     {k : ℕ} (h : (run k).pc i = .read ∨ (run k).pc i = .write ∨ (run k).pc i = .doorway ∨
       (run k).pc i = .waitChoosing ∨ (run k).pc i = .waitNumber) :
