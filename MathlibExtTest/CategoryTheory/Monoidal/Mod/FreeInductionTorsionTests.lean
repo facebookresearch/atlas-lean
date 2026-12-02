@@ -36,6 +36,10 @@ private abbrev R := ZMod 6
 private abbrev C := ModuleCat.{0} R
 private abbrev A : C := 𝟙_ C
 private abbrev M : Mod C A := Mod.regular A
+
+private instance unitModuleTwo : OfNat M.X 2 := by
+  change OfNat R 2
+  infer_instance
 private abbrev F := Mod.free A
 private abbrev e : A ⊗ M.X ⟶ (F.obj M.X).X :=
   eqToHom (Mod.free_obj A M.X).symm
@@ -52,7 +56,7 @@ private lemma counit_value : ε.hom.hom rawWord = (2 : R) := by
     (λ_ M.X).hom.hom ((2 : R) ⊗ₜ[R] (1 : R)) at hv
   exact hv.trans (by
     simpa only [smul_eq_mul, mul_one] using
-      ModuleCat.leftUnitor_hom_apply (M := M.X) (2 : R) (1 : R))
+      ModuleCat.MonoidalCategory.leftUnitor_hom_apply (M := M.X) (2 : R) (1 : R))
 
 private def twice : M ⟶ M :=
   Mod.Hom.mk' (ModuleCat.ofHom ((2 : R) • LinearMap.id)) (by
@@ -70,8 +74,10 @@ example : ε.hom.hom rawWord = (2 : R) := counit_value
 
 example : rawWord ≠ 0 := by
   intro h
-  have hv := congrArg ε.hom.hom h
-  rw [counit_value, map_zero] at hv
+  let c : (F.obj M.X).X →ₗ[R] R := ε.hom.hom
+  have hc : c rawWord = (2 : R) := counit_value
+  have hz : c 0 = (0 : R) := c.map_zero
+  have hv : (2 : R) = 0 := hc.symm.trans ((congrArg c h).trans hz)
   exact (by decide : (2 : R) ≠ 0) hv
 
 example : twice.hom.hom (1 : R) = 2 := by
@@ -100,16 +106,21 @@ private def inductionWord : (object (𝟙 A) M).X :=
 private abbrev identityInduction := inductionIdIso (A := A)
 
 private lemma induction_value :
-    ((identityInduction.hom.app M).hom).hom inductionWord = (2 : R) :=
-  ConcreteCategory.congr_hom (inductionIdIso_generator M) (2 : R)
+    ((identityInduction.hom.app M).hom).hom inductionWord = (2 : R) := by
+  have h := inductionIdIso_generator (C := C) (A := A) M
+  have hv := congrArg (fun f : M.X ⟶ M.X => f.hom (2 : R)) h
+  change ((identityInduction.hom.app M).hom).hom inductionWord = (2 : R) at hv
+  exact hv
 
 example : ((identityInduction.hom.app M).hom).hom inductionWord = (2 : R) :=
   induction_value
 
 example : inductionWord ≠ 0 := by
   intro h
-  have hv := congrArg ((identityInduction.hom.app M).hom).hom h
-  rw [induction_value, map_zero] at hv
+  let c : (object (𝟙 A) M).X →ₗ[R] R := ((identityInduction.hom.app M).hom).hom
+  have hc : c inductionWord = (2 : R) := induction_value
+  have hz : c 0 = (0 : R) := c.map_zero
+  have hv : (2 : R) = 0 := hc.symm.trans ((congrArg c h).trans hz)
   exact (by decide : (2 : R) ≠ 0) hv
 
 example : generator (𝟙 A) M ≫ ((induction (𝟙 A)).map twice).hom =
