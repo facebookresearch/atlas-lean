@@ -56,3 +56,19 @@ example : (1 / 2 : ℚ) * ∑ d ∈ (2 : ℕ).divisors, (μ (2 / d) : ℚ) *
   have h := (aperiodic_productInNecklace_count C₂ {1} hK 2 (by decide)).symm.trans
     (congrArg (fun k : ℕ => (k : ℚ)) card_c₂_identity_aperiodic)
   simpa only [Nat.cast_ofNat, Nat.cast_zero] using h
+
+private lemma identity_divisor_sum_c₂ : (1 / 2 : ℚ) * ∑ d ∈ (2 : ℕ).divisors,
+    (μ (2 / d) : ℚ) * (Fintype.card {g : C₂ // g ^ (2 / d) = 1} : ℚ) *
+      (Fintype.card C₂ : ℚ) ^ (d - 1) = 0 := by
+  have hd : (2 : ℕ).divisors = {1, 2} := by decide
+  have hs (g : C₂) : g ^ 2 = 1 := (by decide : ∀ a : C₂, a ^ 2 = 1) g
+  have h₂ : Fintype.card {g : C₂ // g ^ 2 = 1} = Fintype.card C₂ :=
+    Fintype.card_congr (Equiv.subtypeUnivEquiv hs)
+  have h₁ : Fintype.card {g : C₂ // g = 1} = 1 := Fintype.card_subtype_eq 1
+  rw [hd, Finset.sum_pair (by decide : (1 : ℕ) ≠ 2)]
+  norm_num [h₂, h₁, ArithmeticFunction.moebius_apply_prime Nat.prime_two, ZMod.card]
+
+-- Check the divisor sum independently, then exercise the theorem against the orbit count.
+example : (Set.ncard {O : Set (Fin 2 → C₂) | ∃ x, (List.ofFn x).prod = 1 ∧
+      O = tupleRotationOrbit x ∧ O.ncard = 2} : ℚ) = 0 :=
+  (aperiodic_identityProductNecklace_count C₂ 2 (by decide)).trans identity_divisor_sum_c₂
