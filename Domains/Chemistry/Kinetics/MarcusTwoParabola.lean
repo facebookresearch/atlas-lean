@@ -15,7 +15,9 @@ import Mathlib.Tactic.Ring.Basic
 /-!
 # Marcus's two-parabola model of electron transfer
 
-The donor and acceptor free energies are translated quadratics in the solvent coordinate `q`.
+The model describes weakly coupled donor and acceptor states. Their diabatic free-energy surfaces
+are translated quadratics in the solvent coordinate `q`; the crossing is between these surfaces,
+not between the adiabatic energies of the coupled system.
 The energy polynomials are defined on all reals. In the model, `k = m * ω₀ ^ 2` is the common
 curvature, `ΔG` is the standard free energy change and `-ΔG` is the driving force.
 For `0 < k` their minima are unique: `0` at `d_D` and `ΔG` at `d_A`, respectively. Evaluating
