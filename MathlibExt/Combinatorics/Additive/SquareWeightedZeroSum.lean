@@ -166,6 +166,21 @@ Sequences 27 (2024), Article 24.6.6, Introduction. -/
 public def HasWeightedZeroSum {n k : ℕ} (A : Set (ZMod n)) (S : Fin k → ZMod n) : Prop :=
   ∃ a : Fin k → ZMod n, (∀ i, a i ∈ A) ∧ ∑ i, a i * S i = 0
 
+/-- **Weights on a nonempty support.** A tuple has an $A$-weighted zero-sum subsequence exactly
+when some nonempty set of its indices supports a sum equal to zero with weights in $A$. -/
+public theorem hasWeightedZeroSumSubseq_iff {n k : ℕ} {A : Set (ZMod n)} {S : Fin k → ZMod n} :
+    HasWeightedZeroSumSubseq A S ↔
+      ∃ J : Finset (Fin k), J.Nonempty ∧
+        ∃ a : Fin k → ZMod n, (∀ i ∈ J, a i ∈ A) ∧ ∑ i ∈ J, a i * S i = 0 := Iff.rfl
+
+/-- **A full zero sum gives a subsequence.** A nonempty tuple with an $A$-weighted zero sum has
+an $A$-weighted zero-sum subsequence, supported on all indices. -/
+public theorem HasWeightedZeroSum.hasWeightedZeroSumSubseq {n k : ℕ} {A : Set (ZMod n)}
+    {S : Fin k → ZMod n} (hk : 0 < k) (h : HasWeightedZeroSum A S) :
+    HasWeightedZeroSumSubseq A S := by
+  obtain ⟨a, ha, hs⟩ := h
+  exact ⟨Finset.univ, ⟨⟨0, hk⟩, Finset.mem_univ _⟩, a, fun i _ => ha i, hs⟩
+
 /-- **Consecutive weighted zero-sum subsequences.** Let $A \subseteq \mathbb{Z}/n\mathbb{Z}$ and let
 $S = (x_1, \dots, x_k)$ be a sequence in $\mathbb{Z}/n\mathbb{Z}$. Then $S$ has an $A$-weighted
 zero-sum consecutive subsequence if there are indices $1 \le l \le h \le k$ and weights

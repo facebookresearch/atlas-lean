@@ -21,7 +21,19 @@ import Mathlib.Tactic.Positivity
 # Integral zero-one law for functions of consecutive Lüroth digits
 
 Summability or divergence of superlevel integrals controls the measure of the set on which a
-function of consecutive digits meets or exceeds its threshold infinitely often.
+function of consecutive digits meets or exceeds its threshold infinitely often. For any block
+length `m : ℕ`, the cylinder-event law similarly uses the sum of the measures of the unshifted
+block events: the shifted events have the same measures, and blocks whose starting indices lie
+in one residue class modulo `m + 1` are independent. Including index `0` adds at most one to the
+sum and does not change the limsup.
+
+## References
+
+* Dmitry Kleinbock and Yuqing Zhang, *Metrical Properties of Functions of Consecutive Digits in
+  Lüroth Series*, INTEGERS 24 (2024), Article A67, pp. 1–9, Theorems 4 and 5 (pp. 4 and 6).
+* Adam Brown-Sarre, Gerardo González Robert, and Mumtaz Hussain, *Metrical properties of weighted
+  products of consecutive Lüroth digits*, Houston Journal of Mathematics 49 (2023), 861–897,
+  Lemma 3.2 (the cylinder-event dichotomy cited in Theorem 5).
 -/
 
 open MeasureTheory ProbabilityTheory Filter Set
@@ -251,5 +263,50 @@ public theorem volume_lurothConsecutiveDigits_zero_one_integral {m : ℕ}
   · intro hd
     apply measure_limsup_lurothDigitBlock_eq_one hseq S
     exact top_unique (hd ▸ tsum_le_tsum fun n => (hb n).1)
+
+/-- **Borel–Cantelli dichotomy for Lüroth cylinder events.** Let $m \in \mathbb{N}$, let
+$(S_n)_{n \ge 0}$ be a sequence of sets of $m$-tuples of natural numbers, write $d_k(x)$ for
+the $k$-th Lüroth digit of $x$ and $\lambda$ for Lebesgue measure. Put
+$A_n = \{x \in (0, 1] : (d_1(x), \dots, d_m(x)) \in S_n\}$ (a union of cylinders of level $m$)
+and let $E$ be the set of $x \in (0, 1]$ such that $(d_{n+1}(x), \dots, d_{n+m}(x)) \in S_n$
+for infinitely many $n$. If $\sum_{n \ge 0} \lambda(A_n) < \infty$ then $\lambda(E) = 0$, and
+if $\sum_{n \ge 0} \lambda(A_n) = \infty$ then $\lambda(E) = 1$.
+
+Source: Dmitry Kleinbock and Yuqing Zhang, *Metrical Properties of Functions of
+Consecutive Digits in Lüroth Series*, INTEGERS 24 (2024), Article A67, Theorem 5
+(`integers-2024-A67-thm-5`). -/
+public theorem volume_limsup_lurothPreimage_zero_one {m : ℕ}
+    (S : ℕ → Set (Fin m → ℕ)) :
+    let A : ℕ → Set ℝ := fun n =>
+      {x ∈ Set.Ioc (0 : ℝ) 1 | (fun i : Fin m => lurothDigitSeq x i) ∈ S n}
+    let E := {x ∈ Set.Ioc (0 : ℝ) 1 |
+      ∃ᶠ n in atTop, (fun i : Fin m => lurothDigitSeq x (n + i)) ∈ S n}
+    (∑' n, volume (A n) < ∞ → volume E = 0) ∧ (∑' n, volume (A n) = ∞ → volume E = 1) := by
+  dsimp only
+  obtain ⟨ν, hprob, -, hseq⟩ := measurePreserving_digitSeq
+  let B (n : ℕ) := (fun (x : ℝ) (i : Fin m) => lurothDigitSeq x (n + i)) ⁻¹' S n
+  have hA (n : ℕ) :
+      volume {x ∈ Ioc (0 : ℝ) 1 | (fun i : Fin m => lurothDigitSeq x i) ∈ S n} = μ (B n) := by
+    have hS : NullMeasurableSet (S n) (Measure.pi fun _ : Fin m => ν) :=
+      (MeasurableSet.of_discrete : MeasurableSet (S n)).nullMeasurableSet
+    calc
+      _ = μ ((fun (x : ℝ) (i : Fin m) => lurothDigitSeq x (0 + i)) ⁻¹' S n) := by
+        rw [Measure.restrict_apply' measurableSet_Ioc]
+        congr 1
+        ext x
+        simp only [mem_ofPred_eq, mem_inter_iff, mem_preimage, zero_add, and_comm]
+      _ = (Measure.pi fun _ : Fin m => ν) (S n) :=
+        (measurePreserving_lurothDigitBlock hseq 0).measure_preimage hS
+      _ = _ := ((measurePreserving_lurothDigitBlock hseq n).measure_preimage hS).symm
+  have hE : volume {x ∈ Ioc (0 : ℝ) 1 |
+      ∃ᶠ n in atTop, (fun i : Fin m => lurothDigitSeq x (n + i)) ∈ S n} =
+      μ (limsup B atTop) := by
+    rw [Measure.restrict_apply' measurableSet_Ioc]
+    congr 1
+    ext x
+    simp only [mem_ofPred_eq, mem_inter_iff, mem_limsup_iff_frequently_mem, B, mem_preimage]
+    exact and_comm
+  rw [tsum_congr hA, hE]
+  exact ⟨fun h => measure_limsup_atTop_eq_zero h.ne, measure_limsup_lurothDigitBlock_eq_one hseq S⟩
 
 end MetaMathlibExt
