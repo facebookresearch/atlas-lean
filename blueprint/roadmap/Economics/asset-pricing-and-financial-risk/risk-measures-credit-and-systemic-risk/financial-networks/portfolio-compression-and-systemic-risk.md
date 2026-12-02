@@ -1,6 +1,6 @@
 # Portfolio compression and systemic risk
 
-Consider [portfolio compression in a payment network](portfolio-compression-in-a-payment-network.md): a liabilities matrix $X$ with zero diagonal, a conservative compression network cycle $\mathcal{C}$ with maximal capacity $\mu_{\max}$ and $0 < \mu \le \mu_{\max}$, payment obligations $L = VX$, initial margins $JX$, liquidity buffers $b$ and $\gamma \in [0, 1]$, a valuation function $\mathbb{V}$ with parameter $k$, and the greatest re-evaluated equities $E^*$ and $E^{\mathcal{C}, \mu; \gamma; *}$ of the systems before and after compression, which exist by the Knaster–Tarski theorem (see Expansion). A node is in *fundamental default* if it defaults even when all other nodes pay in full.
+Consider [portfolio compression in a payment network](portfolio-compression-in-a-payment-network.md): a liabilities matrix $X$ with zero diagonal, a conservative compression network cycle $\mathcal{C}$ with maximal capacity $\mu_{\max}$ and $0 < \mu \le \mu_{\max}$, payment obligations $L = VX$, initial margins $JX$, liquidity buffers $b$ and $\gamma \in [0, 1]$, a valuation function $\mathbb{V}$ with parameter $k$, and the greatest re-evaluated equities $E^*$ and $E^{\mathcal{C}, \mu; \gamma; *}$ of the systems before and after compression ([greatest re-evaluated equity](greatest-re-evaluated-equity.md)). A node is in *fundamental default* if it defaults even when all other nodes pay in full.
 
 **Theorem.**
 
@@ -13,6 +13,7 @@ Consider [portfolio compression in a payment network](portfolio-compression-in-a
 
 - [Portfolio compression in a payment network](portfolio-compression-in-a-payment-network.md): compression cycles, payment systems, re-evaluated equity and default.
 - [Eisenberg–Noe clearing vectors](eisenberg-noe-clearing-vectors.md): the clearing model that the re-evaluated equity extends.
+- [Greatest re-evaluated equity](greatest-re-evaluated-equity.md): existence of $E^*$ and $E^{\mathcal{C}, \mu; \gamma; *}$, and the comparison of greatest fixed points of dominated maps on a common interval.
 
 ## Proof depends on
 
@@ -22,7 +23,7 @@ Consider [portfolio compression in a payment network](portfolio-compression-in-a
 
 A sound expansion specifies the following prerequisites and links their statements.
 
-- The Knaster–Tarski fixed-point theorem, from the Knaster–Tarski fixed-point theorem card under Order (fixed points and domain theory), whose pages state that the least fixed point $\operatorname{lfp} f$ and the greatest fixed point $\operatorname{gfp} f$ of a monotone self-map $f$ of a complete lattice are the least and the greatest fixed points, and that $f \mapsto \operatorname{lfp} f$ and $f \mapsto \operatorname{gfp} f$ are monotone; applied to $\Phi$ on the order interval $[b - \bar L, b + \bar A - \bar L]$ to give the greatest re-evaluated equities, and, through the monotonicity of $f \mapsto \operatorname{gfp} f$, to compare them when $\Phi \le \Phi'$ pointwise (parts 1, 2 and 4).
+- Comparison of the greatest re-evaluated equities of the original and the compressed system, whose re-evaluation maps act on different order intervals, by restricting both maps to a common interval on which one dominates the other (used in parts 1, 2 and 4).
 - The reachability argument of part 1: equities of nodes not reachable from the cycle depend only on the restriction of the system to them.
 
 ## Sources
