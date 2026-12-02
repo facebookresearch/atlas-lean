@@ -29,12 +29,14 @@ public import MathlibExt.Combinatorics.Enumerative.GridSecondReflectionTilings
 public import MathlibExt.Combinatorics.Enumerative.SquareGridSecondReflectionEven
 public import MathlibExt.Combinatorics.Enumerative.SquareGridSecondReflectionOdd
 public import MathlibExt.Combinatorics.Enumerative.RectangularTorusHalfTurnEvenEven
+public import MathlibExt.Combinatorics.Enumerative.RectangularTorusReflectionOdd
 public import MathlibExt.Combinatorics.Enumerative.RectangularTorusHalfTurnEvenOdd
 public import MathlibExt.Combinatorics.Enumerative.RectangularTorusHalfTurnOddEven
 public import MathlibExt.Combinatorics.Enumerative.RectangularTorusHalfTurnOddOdd
 public import MathlibExt.Combinatorics.Enumerative.SquareTorusHalfTurnEven
 public import MathlibExt.Combinatorics.Enumerative.SquareGridDiagonalReflections
 public import MathlibExt.Combinatorics.Enumerative.CylinderHalfTurnOdd
+public import MathlibExt.Combinatorics.Enumerative.SquareTorusHalfTurnOdd
 
 namespace MetaMathlibExt
 
@@ -257,26 +259,6 @@ public theorem_wanted rectangularTorus_f_even {T : Type*} [Fintype T] [Decidable
           Fintype.card T ^ ((n - 2) * m / Nat.lcm 2 c) *
             tileFixedCount σ c ^ (2 * m / c))
 
-/-- **Torus fixed-tiling sum for the reflection $f$, $n$ odd.** Let $n$ and $m$ be positive
-integers with $n$ odd, let $T$ be a finite set of tiles, let $\sigma$ be a permutation of $T$ with
-$\sigma^2 = 1$, and for $k \ge 0$ let $t_k$ be the number of tiles $d \in T$ with
-$\sigma^k(d) = d$. Let $f(x, y) = (-1 - x, y)$ on $\mathbb{Z}/n \times \mathbb{Z}/m$, and for
-$(a, b) \in \mathbb{Z}/n \times \mathbb{Z}/m$ let $N(a, b)$ be the number of tilings
-$F : \mathbb{Z}/n \times \mathbb{Z}/m \to T$ with $F(f(x + a, y + b)) = \sigma(F(x, y))$ for every
-cell $(x, y)$. Then, with $\varphi$ Euler's totient function,
-$$\sum_{a \in \mathbb{Z}/n} \sum_{b \in \mathbb{Z}/m} N(a, b) =
-n \sum_{c \mid m} \varphi(c) \, |T|^{(n-1)m / \operatorname{lcm}(2, c)} \, t_c^{m/c}.$$
-
-Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylinder, and Torus*,
-        Journal of Integer Sequences 27 (2024), Article 24.6.1, Theorem 36. -/
-public theorem_wanted rectangularTorus_f_odd {T : Type*} [Fintype T] [DecidableEq T]
-    (n m : ℕ) [NeZero n] [NeZero m] (σ : Equiv.Perm T) (hσ : σ ^ 2 = 1)
-    (hn : Odd n) :
-    torusShiftSum n m (cellF n m) σ =
-      n * ∑ c ∈ m.divisors, Nat.totient c *
-        Fintype.card T ^ ((n - 1) * m / Nat.lcm 2 c) *
-          tileFixedCount σ c ^ (m / c)
-
 /-- **Fixed points of $r^2 f$ on the rectangular torus, $m$ even.** Let $T$ be a finite set of
 tile designs, $\sigma$ a permutation of $T$ with $\sigma^2 = 1$, $n$ a positive integer and $m$ a
 positive even integer. For a shift $(a, b) \in \mathbb{Z}/n \times \mathbb{Z}/m$, count the maps
@@ -323,21 +305,6 @@ public theorem_wanted rectangularTorus_r2f_odd {T : Type*} [Fintype T] [Decidabl
 
 -- `squareTorus_identity` is proved in
 -- `MathlibExt.Combinatorics.Enumerative.GridCylinderTorusTilings`.
-
-/-- **Fixed tilings of the odd square torus under a half-turn.** Let $n$ be an odd positive
-integer, $T$ a finite set of tile designs and $\sigma$ a permutation of $T$ with $\sigma^2 = 1$,
-and write $t_1$ for the number of designs $d \in T$ with $\sigma(d) = d$. Let $S$ be the torus
-shift sum of the half-turn cell map $r^2(x, y) = (-1-x, -1-y)$ on $(\mathbb{Z}/n\mathbb{Z})^2$,
-that is, the sum over all shifts $(a, b) \in (\mathbb{Z}/n\mathbb{Z})^2$ of the number of tilings
-$F : (\mathbb{Z}/n\mathbb{Z})^2 \to T$ with $F(r^2(c + (a, b))) = \sigma(F(c))$ for every cell
-$c$. Then $S = n^2 \, |T|^{(n^2-1)/2} \, t_1$.
-
-Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylinder, and Torus*,
-        Journal of Integer Sequences 27 (2024), Article 24.6.1, Theorem 38. -/
-public theorem_wanted squareTorus_r2_odd {T : Type*} [Fintype T] [DecidableEq T]
-    (n : ℕ) [NeZero n] (σ : Equiv.Perm T) (hσ : σ ^ 2 = 1) (hn : Odd n) :
-    torusShiftSum n n (cellR2 n n) σ =
-      n ^ 2 * Fintype.card T ^ ((n ^ 2 - 1) / 2) * tileFixedCount σ 1
 
 -- The even square-torus half-turn count, `squareTorus_r2_even`, is proved in
 -- `MathlibExt.Combinatorics.Enumerative.SquareTorusHalfTurnEven`.
