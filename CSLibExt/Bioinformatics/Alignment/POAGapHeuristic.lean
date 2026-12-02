@@ -8,10 +8,11 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Cslib.Foundations.Relation.RelatesInSteps
 public import MathlibExt.Combinatorics.Digraph.FiniteDAG
 public import Mathlib.Data.Nat.Dist
 public import Mathlib.Order.Lattice.Nat
-import Mathlib.Data.Set.Finite.Lattice
+import Mathlib.Data.Nat.Cast.Order.Ring
 
 /-!
 # Minimum remaining gap cost for partial order alignment
@@ -28,10 +29,13 @@ arithmetic. At the sink one must instead count just the unconsumed query letters
 
 namespace Cslib.Bioinformatics.Alignment.POAGapHeuristic
 
+open Relation
+
 variable {V α : Type*} {m : ℕ}
 
-/-- A labeled digraph with `graph.IsAcyclic`, a start, and a sink having no outgoing edges.
-The value of `label sink` is unused: entering the sink spells no letter. -/
+/-- A character-labeled DAG with distinct sentinels: no edge enters `start` and no edge leaves
+`sink`. Neither sentinel's label is read. Reachability from start to sink is a separate
+hypothesis for existence of a complete alignment, not a field of this graph. -/
 structure POAGraph (V α : Type*) where
   /-- The underlying directed graph. -/
   graph : Digraph V
@@ -41,18 +45,28 @@ structure POAGraph (V α : Type*) where
   start : V
   /-- The terminal sentinel, whose incoming edge has zero alignment cost. -/
   sink : V
+  /-- The initial and terminal sentinels are distinct vertices. -/
+  start_ne_sink : start ≠ sink
+  /-- No edge enters the initial sentinel, so it cannot be aligned as a character. -/
+  start_no_in : ∀ u, ¬graph.Adj u start
   /-- No edge leaves the terminal sentinel. -/
   sink_no_out : ∀ w, ¬graph.Adj sink w
   /-- The letter read on entering a nonterminal vertex; the value at the sink is ignored. -/
   label : V → α
 
-/-- Linear mismatch and per-gap costs in `ℕ`, hence both nonnegative; matches and termination
-are free (§2.1). -/
-structure CostParams where
-  /-- Nonnegative cost charged for each unequal aligned letter pair. -/
-  mismatchCost : ℕ
-  /-- Nonnegative cost charged for each inserted or deleted letter. -/
-  gapCost : ℕ
+/-- Linear costs in a coefficient type `K` with zero and an order: both the mismatch penalty
+and the per-gap penalty must be nonnegative. Matches and termination cost zero (§2.1). -/
+structure CostParams (K : Type*) [Zero K] [LE K] where
+  /-- Cost charged for each unequal aligned letter pair. -/
+  mismatchCost : K
+  /-- Cost charged for each inserted or deleted letter. -/
+  gapCost : K
+  /-- The mismatch penalty is nonnegative. -/
+  mismatch_nonneg : 0 ≤ mismatchCost
+  /-- The per-gap penalty is nonnegative. -/
+  gap_nonneg : 0 ≤ gapCost
+
+variable {K : Type*} [Semiring K] [PartialOrder K]
 
 /-- The four character operations in §2.1, and the uncharged edge into the terminal sentinel. -/
 inductive Edit where
@@ -108,9 +122,9 @@ def AlignPath.graphSteps (p : AlignPath G Q s t) : ℕ :=
     | .matchLetter | .mismatch | .deletion => 1
     | .insertion | .finish => 0
 
-/-- For any alignment path with nonnegative natural mismatch and gap costs `c`, its linear cost
-is the number of mismatches times the mismatch cost plus the number of indels times the gap cost. -/
-def AlignPath.pathCost (p : AlignPath G Q s t) (c : CostParams) : ℕ :=
+/-- For a path and nonnegative costs in a partially ordered semiring `K`, its linear cost is
+the mismatch count times the mismatch cost plus the indel count times the gap cost. -/
+def AlignPath.pathCost (p : AlignPath G Q s t) (c : CostParams K) : K :=
   p.mismatchCount * c.mismatchCost + p.indelCount * c.gapCost
 
 private theorem balance (p : AlignPath G Q s t) :
@@ -170,14 +184,14 @@ def minRemainingIndels (G : POAGraph V α) [DecidableEq V] (v : V) (i m a b : �
   if v = G.sink then m - i else if b < m - i then m - i - b else if m - i < a then a - (m - i)
     else 0
 
-/-- Given a decidable vertex equality and nonnegative natural costs, the heuristic is the
-minimum remaining indel estimate times the per-gap cost (§2.2, Def. 2). -/
-def gapHeuristic (G : POAGraph V α) [DecidableEq V] (c : CostParams) (v : V) (i m a b : ℕ) : ℕ :=
+/-- Given decidable vertex equality and nonnegative penalties in a partially ordered semiring
+`K`, the heuristic is the remaining indel estimate times the gap cost (§2.2, Def. 2). -/
+def gapHeuristic (G : POAGraph V α) [DecidableEq V] (c : CostParams K) (v : V) (i m a b : ℕ) : K :=
   minRemainingIndels G v i m a b * c.gapCost
 
-/-- At `(G.sink,m)` the gap heuristic is zero for every `m`, every `a,b`, and every natural
-mismatch and gap cost, independently of the supplied path bounds. -/
-@[simp] theorem gapHeuristic_goal [DecidableEq V] (c : CostParams) (m a b : ℕ) :
+/-- At `(G.sink,m)` the gap heuristic is zero for every `m`, every `a,b`, and all nonnegative
+mismatch and gap costs in a partially ordered semiring, independently of the bounds. -/
+@[simp] theorem gapHeuristic_goal [DecidableEq V] (c : CostParams K) (m a b : ℕ) :
     gapHeuristic G c G.sink m m a b = 0 := by simp [gapHeuristic, minRemainingIndels]
 
 /-- For any completion `p` from `(v,i)` of a length-`m` query in `G`, assuming decidable vertex
@@ -199,44 +213,27 @@ theorem minRemainingIndels_le [DecidableEq V] {v : V} {i a b : ℕ}
 
 /-- Admissibility (§2.2, Lemma 1): for any completion `p` from `(v,i)` of a length-`m` query
 in `G` with decidable vertex equality, if `a ≤ p.graphSteps ≤ b` when `v ≠ G.sink`, then the
-heuristic never exceeds `p.pathCost c`. Both costs are natural, and the match cost is zero. -/
-theorem gapHeuristic_le_pathCost [DecidableEq V] (c : CostParams) {v : V} {i a b : ℕ}
+heuristic never exceeds `p.pathCost c`. Match cost is zero and both penalties are nonnegative
+in an ordered semiring, in particular in `ℝ`. -/
+theorem gapHeuristic_le_pathCost [IsOrderedRing K] [DecidableEq V] (c : CostParams K)
+    {v : V} {i a b : ℕ}
     (p : AlignPath G Q (v, i) (G.sink, m)) (bounds : v ≠ G.sink → a ≤ p.graphSteps ∧
       p.graphSteps ≤ b) : gapHeuristic G c v i m a b ≤ p.pathCost c :=
-  (Nat.mul_le_mul_right _ (minRemainingIndels_le p bounds)).trans (Nat.le_add_left ..)
-
-/-- `EdgePath g u v d` means there is a directed walk of exactly `d` edges from `u` to `v`
-in `g`, allowing the zero-edge walk at a vertex. In an acyclic graph no vertex can repeat. -/
-inductive EdgePath (g : Digraph V) : V → V → ℕ → Prop where
-  | nil (u) : EdgePath g u u 0
-  | cons {u v w d} (edge : g.Adj u v) (rest : EdgePath g v w d) : EdgePath g u w (d + 1)
-
-/-- In any digraph, a vertex `u` reaches `v` (reflexively or transitively) exactly when some
-natural number is the edge length of a walk from `u` to `v`. -/
-theorem reachable_iff_exists_edgePath {g : Digraph V} {u v : V} :
-    Relation.ReflTransGen g.Adj u v ↔ ∃ d, EdgePath g u v d := by
-  constructor
-  · intro h
-    induction h using Relation.ReflTransGen.head_induction_on with
-    | refl => exact ⟨0, .nil _⟩
-    | head e _ ih => obtain ⟨_, p⟩ := ih; exact ⟨_, .cons e p⟩
-  · rintro ⟨d, p⟩
-    induction p with
-    | nil => exact .refl
-    | cons e _ ih => exact ih.head e
+  (mul_le_mul_of_nonneg_right (Nat.mono_cast (minRemainingIndels_le p bounds)) c.gap_nonneg).trans
+    (le_add_of_nonneg_left (mul_nonneg (Nat.cast_nonneg _) c.mismatch_nonneg))
 
 /-- If each edge of `g` strictly increases a natural rank `r`, a walk of `d` edges from `u`
 to `v` satisfies `r u + d ≤ r v`. -/
-theorem EdgePath.rank_bound {g : Digraph V} (r : V → ℕ)
-    (inc : ∀ ⦃u v⦄, g.Adj u v → r u < r v) {u v : V} {d : ℕ} (p : EdgePath g u v d) :
+private theorem rank_bound {g : Digraph V} (r : V → ℕ)
+    (inc : ∀ ⦃u v⦄, g.Adj u v → r u < r v) {u v : V} {d : ℕ} (p : RelatesInSteps g.Adj u v d) :
     r u + d ≤ r v := by
   induction p with
-  | nil => omega
-  | cons e _ ih => have := inc e; omega
+  | refl => omega
+  | tail _ _ _ _ e ih => have := inc e; omega
 
 /-- For any POA graph and vertex `v`, the set of lengths in edges (including the final sentinel
 edge) of walks from `v` to the sink. It is empty if the sink is unreachable. -/
-def pathLengths (G : POAGraph V α) (v : V) : Set ℕ := {d | EdgePath G.graph v G.sink d}
+def pathLengths (G : POAGraph V α) (v : V) : Set ℕ := {d | RelatesInSteps G.graph.Adj v G.sink d}
 
 /-- For a POA graph on a finite vertex type, `graph.IsAcyclic` implies that the set of edge
 lengths to the sink is finite at every vertex, even when the sink is unreachable. -/
@@ -245,7 +242,7 @@ theorem finite_pathLengths [Finite V] (G : POAGraph V α) (v : V) : (pathLengths
   obtain ⟨σ, hσ⟩ := G.acyclic.exists_isTopologicalOrder
   apply (Set.finite_le_nat (σ G.sink).val).subset
   intro d hd
-  have key := EdgePath.rank_bound (fun u => (σ u).val) (fun ⦃_ _⦄ e => hσ e) hd
+  have key := rank_bound (fun u => (σ u).val) (fun ⦃_ _⦄ e => hσ e) hd
   change d ≤ (σ G.sink).val
   omega
 
@@ -262,7 +259,7 @@ and attains both `dMin` and `dMax`, respectively its least and greatest elements
 theorem exact_extrema [Finite V] (G : POAGraph V α) {v : V}
     (reach : Relation.ReflTransGen G.graph.Adj v G.sink) :
     IsLeast (pathLengths G v) (dMin G v) ∧ IsGreatest (pathLengths G v) (dMax G v) := by
-  have hn : (pathLengths G v).Nonempty := reachable_iff_exists_edgePath.mp reach
+  have hn : (pathLengths G v).Nonempty := reach.relatesInSteps
   have hb := (finite_pathLengths G v).bddAbove
   exact ⟨⟨Nat.sInf_mem hn, fun _ hd => Nat.sInf_le hd⟩,
     ⟨Nat.sSup_mem hn hb, fun _ hd => le_csSup hb hd⟩⟩
@@ -271,9 +268,9 @@ private theorem source_ne_sink {u v : V} (e : G.graph.Adj u v) : u ≠ G.sink :=
   fun h => G.sink_no_out v (h ▸ e)
 
 private theorem projection [DecidableEq V] (p : AlignPath G Q s t) (ht : t.1 = G.sink) :
-    EdgePath G.graph s.1 G.sink (p.graphSteps + if s.1 = G.sink then 0 else 1) := by
+    RelatesInSteps G.graph.Adj s.1 G.sink (p.graphSteps + if s.1 = G.sink then 0 else 1) := by
   induction p with
-  | nil => simp [ht, AlignPath.graphSteps, AlignPath.tally, EdgePath.nil]
+  | nil => simp [ht, AlignPath.graphSteps, AlignPath.tally]
   | cons e rest ih =>
     specialize ih ht
     cases e with
@@ -281,58 +278,61 @@ private theorem projection [DecidableEq V] (p : AlignPath G Q s t) (ht : t.1 = G
     | finish e _ =>
       have hs := source_ne_sink (G := G) e
       simp [AlignPath.graphSteps, AlignPath.tally, hs]
-      simpa [AlignPath.graphSteps, AlignPath.tally] using EdgePath.cons e ih
+      simpa [AlignPath.graphSteps, AlignPath.tally] using RelatesInSteps.head _ _ _ _ e ih
     | matchLetter e hv _ _ | mismatch e hv _ _ | deletion e hv _ =>
       have hs := source_ne_sink (G := G) e
       simp only [hv, ↓reduceIte] at ih
       simpa [AlignPath.graphSteps, AlignPath.tally, hs, Nat.add_comm, Nat.add_assoc,
-        Nat.add_left_comm] using EdgePath.cons e ih
+        Nat.add_left_comm] using RelatesInSteps.head _ _ _ _ e ih
 
 /-- Every completion from a non-sink `v` of a length-`m` query projects to a directed walk to
 the sink with exactly `p.graphSteps + 1` edges: the last edge reads no character. -/
-theorem AlignPath.edgePath_of_ne_sink {v : V} {i : ℕ} (p : AlignPath G Q (v, i) (G.sink, m))
-    (hv : v ≠ G.sink) : EdgePath G.graph v G.sink (p.graphSteps + 1) := by
+theorem AlignPath.relatesInSteps_of_ne_sink {v : V} {i : ℕ} (p : AlignPath G Q (v, i) (G.sink, m))
+    (hv : v ≠ G.sink) : RelatesInSteps G.graph.Adj v G.sink (p.graphSteps + 1) := by
   classical
   simpa [hv] using projection p rfl
 
-/-- For any length-`m` query, any completion `p` from `(v,i)`, and any natural linear costs,
+/-- For any length-`m` query, any completion `p` from `(v,i)`, and any nonnegative linear costs
+in an ordered semiring,
 suppose that for `v ≠ G.sink` every `d`-edge walk from `v` to the sink satisfies
 `a ≤ d - 1 ≤ b`. With decidable vertex equality the resulting heuristic bounds `p.pathCost c`;
 no path-length bound or finite vertex type is needed at the sink. -/
-theorem gapHeuristic_le_of_edge_bounds [DecidableEq V] (c : CostParams) {v : V} {i a b : ℕ}
+theorem gapHeuristic_le_of_edge_bounds [IsOrderedRing K] [DecidableEq V] (c : CostParams K)
+    {v : V} {i a b : ℕ}
     (p : AlignPath G Q (v, i) (G.sink, m))
     (bounds : v ≠ G.sink → ∀ d ∈ pathLengths G v, a ≤ d - 1 ∧ d - 1 ≤ b) :
     gapHeuristic G c v i m a b ≤ p.pathCost c := by
   apply gapHeuristic_le_pathCost c p
   intro hv
-  simpa using bounds hv _ (p.edgePath_of_ne_sink hv)
+  simpa using bounds hv _ (p.relatesInSteps_of_ne_sink hv)
 
 /-- In a finite POA DAG, every completion from a non-sink `v` traverses at least `dMin G v - 1`
 and at most `dMax G v - 1` graph letters. The completion itself witnesses reachability. -/
 theorem AlignPath.exact_bounds [Finite V] {v : V} {i : ℕ} (p : AlignPath G Q (v, i) (G.sink, m))
     (hv : v ≠ G.sink) : dMin G v - 1 ≤ p.graphSteps ∧ p.graphSteps ≤ dMax G v - 1 := by
-  have hp := p.edgePath_of_ne_sink hv
-  obtain ⟨lo, hi⟩ := exact_extrema G (reachable_iff_exists_edgePath.mpr ⟨_, hp⟩)
+  have hp := p.relatesInSteps_of_ne_sink hv
+  obtain ⟨lo, hi⟩ := exact_extrema G hp.reflTransGen
   have := lo.2 hp
   have := hi.2 hp
   omega
 
 /-- For a finite POA DAG with decidable vertex equality, a length-`m` query, and any nonnegative
-natural mismatch and gap costs, the heuristic computed from the true edge extrema minus one
-bounds the cost of *every* completion from `(v,i)`, including when `v` is the sink. -/
-theorem gapHeuristic_exact_le [Finite V] [DecidableEq V] (c : CostParams) {v : V} {i : ℕ}
+mismatch and gap costs in an ordered semiring, subtracting one from the true edge extrema gives a
+heuristic bounding the cost of *every* completion from `(v,i)`, including at the sink. -/
+theorem gapHeuristic_exact_le [IsOrderedRing K] [Finite V] [DecidableEq V] (c : CostParams K)
+    {v : V} {i : ℕ}
     (p : AlignPath G Q (v, i) (G.sink, m)) :
     gapHeuristic G c v i m (dMin G v - 1) (dMax G v - 1) ≤ p.pathCost c :=
   gapHeuristic_le_pathCost c p p.exact_bounds
 
 /-- If positions `pos` increase by exactly one along each edge of `g`, then any `d`-edge walk
 from `u` to `v` ends at position `pos u + d`. No finiteness hypothesis is needed. -/
-theorem EdgePath.position_eq {g : Digraph V} (pos : V → ℕ)
+private theorem position_eq {g : Digraph V} (pos : V → ℕ)
     (step : ∀ ⦃u v⦄, g.Adj u v → pos v = pos u + 1) {u v : V} {d : ℕ}
-    (p : EdgePath g u v d) : pos v = pos u + d := by
+    (p : RelatesInSteps g.Adj u v d) : pos v = pos u + d := by
   induction p with
-  | nil => rfl
-  | cons e _ ih => have := step e; omega
+  | refl => rfl
+  | tail _ _ _ _ e ih => have := step e; omega
 
 /-- Suppose positions biject the vertices of a POA DAG with `0,…,n+1`, the sink is last, and
 edges are exactly the increments by one. At any `v`, both exact edge extrema minus one equal
@@ -343,28 +343,29 @@ theorem chain_extrema {n : ℕ} (pos : V ≃ Fin (n + 2)) (last : (pos G.sink).v
     dMin G v - 1 = n - (pos v).val ∧ dMax G v - 1 = n - (pos v).val := by
   let := Fintype.ofEquiv _ pos.symm
   have existsPath (d : ℕ) (u : V) (hd : (pos u).val + d = n + 1) :
-      EdgePath G.graph u G.sink d := by
+      RelatesInSteps G.graph.Adj u G.sink d := by
     induction d generalizing u with
     | zero =>
       have hu : u = G.sink := pos.injective (Fin.ext (by omega))
       subst u
-      exact .nil _
+      exact .refl _
     | succ d ih =>
       let w := pos.symm ⟨(pos u).val + 1, by omega⟩
       have hw : (pos w).val = (pos u).val + 1 := by simp [w]
-      exact .cons ((edges u w).mpr hw) (ih w (by omega))
+      exact .head _ _ _ _ ((edges u w).mpr hw) (ih w (by omega))
   have hv := (pos v).isLt
   have hp := existsPath (n + 1 - (pos v).val) v (by omega)
-  obtain ⟨lo, hi⟩ := exact_extrema G (reachable_iff_exists_edgePath.mpr ⟨_, hp⟩)
-  have fixed {d} (p : EdgePath G.graph v G.sink d) :=
-    p.position_eq (fun u => (pos u).val) (fun ⦃u w⦄ => (edges u w).mp)
+  obtain ⟨lo, hi⟩ := exact_extrema G hp.reflTransGen
+  have fixed {d} (p : RelatesInSteps G.graph.Adj v G.sink d) :=
+    position_eq (fun u => (pos u).val) (fun ⦃u w⦄ => (edges u w).mp) p
   have := fixed lo.1
   have := fixed hi.1
   omega
 
 /-- For decidable vertex equality, a chain numbered bijectively from `0` to `n+1` with the sink
 last and exactly the consecutive edges, the exact-extrema indel estimate at `(v,i)` equals the
-pairwise diagonal distance `|(m-i) - (n-pos(v))|`, including at the sink. -/
+pairwise diagonal distance `Nat.dist (m - i) (n - pos(v))`. Both remainders use natural
+subtraction: at the sink `n - (n + 1) = 0`, so the distance is `m - i`, hence zero at `i = m`. -/
 theorem chain_minRemainingIndels [DecidableEq V] {n : ℕ} (pos : V ≃ Fin (n + 2))
     (last : (pos G.sink).val = n + 1)
     (edges : ∀ u v, G.graph.Adj u v ↔ (pos v).val = (pos u).val + 1) (v : V) (i m : ℕ) :
@@ -391,6 +392,8 @@ def graph : POAGraph (Fin 10) Char where
     decide
   start := 0
   sink := 9
+  start_ne_sink := by decide
+  start_no_in := by decide
   sink_no_out := by decide
   label := fun u => if u = 1 ∨ u = 7 then 'A' else if u = 6 then 'C' else if u = 8 then 'B'
     else 'X'
@@ -404,7 +407,7 @@ private instance (u v : Fin 10) : Decidable (graph.graph.Adj u v) := by
 def query (i : Fin 2) : Char := if i = 0 then 'A' else 'B'
 
 /-- Unit cost per gap and cost three per mismatch; matches and the sentinel edge cost zero. -/
-def costs : CostParams := ⟨3, 1⟩
+def costs : CostParams ℕ := ⟨3, 1, by decide, by decide⟩
 
 /-- A completion for `AB` in the two-branch graph: delete `C` at position `6`, match `A` at `7`
 and `B` at `8`, then enter the sink without consuming a letter. -/
@@ -422,16 +425,16 @@ theorem first_match : AlignStep graph query .matchLetter (graph.start, 0) (1, 1)
 private def remainingEdges (u : Fin 10) : ℕ :=
   if u = 9 then 0 else if u = 0 then 4 else if u.val ≤ 5 then 6 - u.val else 9 - u.val
 
-private theorem remaining_bound {u v : Fin 10} {d : ℕ} (q : EdgePath graph.graph u v d) :
+private theorem remaining_bound {u v : Fin 10} {d : ℕ} (q : RelatesInSteps graph.graph.Adj u v d) :
     remainingEdges u ≤ remainingEdges v + d := by
   have edge : ∀ u v, graph.graph.Adj u v → remainingEdges u ≤ remainingEdges v + 1 := by decide
   induction q with
-  | nil => omega
-  | cons e _ ih => have := edge _ _ e; omega
+  | refl => omega
+  | tail _ _ _ _ e ih => have := edge _ _ e; omega
 
 private theorem lower_cost (p : AlignPath graph query (graph.start, 0) (graph.sink, 2)) :
     1 ≤ p.pathCost costs := by
-  have h := remaining_bound (p.edgePath_of_ne_sink (by decide))
+  have h := remaining_bound (p.relatesInSteps_of_ne_sink (by decide))
   change 4 ≤ 0 + (p.graphSteps + 1) at h
   have hd := p.dist_le_indelCount
   simp only [Nat.dist] at hd
@@ -447,7 +450,7 @@ theorem counterexample : deleteC.pathCost costs = 1 ∧
     ∀ p : AlignPath graph query (1, 1) (graph.sink, 2),
       1 < (AlignPath.cons first_match p).pathCost costs := by
   refine ⟨rfl, lower_cost, fun p => ?_⟩
-  have hl := remaining_bound (p.edgePath_of_ne_sink (by decide))
+  have hl := remaining_bound (p.relatesInSteps_of_ne_sink (by decide))
   change 5 ≤ 0 + (p.graphSteps + 1) at hl
   have hd := p.dist_le_indelCount
   unfold Nat.dist at hd
