@@ -28,7 +28,7 @@ in the other, each period of the shortened word contributes a fixed number of oc
 
 * Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in Binary
   Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, pp. 1–36.
-  Lemma 16 (pp. 10–11) and Corollary 17 (p. 11) relate periods to occurrence and relative
+  Lemma 16 (p. 10) and Corollary 17 (p. 11) relate periods to occurrence and relative
   position gaps, and Lemma 19 (p. 11) treats the gaps after removing the initial run of `a`s.
   https://cs.uwaterloo.ca/journals/JIS/VOL28/Coons/coons6.pdf
 -/
