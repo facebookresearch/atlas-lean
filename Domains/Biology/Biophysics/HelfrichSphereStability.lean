@@ -77,7 +77,6 @@ theorem modeCoeff_zero (kc c₀ R p : ℝ) (hkc : 0 < kc) (hR : 0 < R) :
   refine ⟨hmode, ?_⟩
   rw [hmode, hthreshold, mul_nonneg_iff_of_pos_left hR, neg_le_iff_add_nonneg]
 
-
 /-- **Critical pressure times the radius cubed.** At nonzero radius, multiplying the critical
 pressure by $R^3$ gives $2k_c(6-c_0 R)$. -/
 theorem criticalPressure_mul_cube (kc c₀ R : ℝ) (hR : R ≠ 0) :
