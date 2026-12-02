@@ -79,3 +79,26 @@ example : ((∑ k ∈ Finset.range (22 + 1),
 example : ((Finset.range 23).filter
     (fun k => ((22 + 2 * k).choose (2 * k) * (22 : ℕ).choose k) % 2 = 1)) = {0, 4, 16, 20} := by
   decide
+
+-- 110110₂ has two runs of length 2 and ends in a zero.
+example : ∑ k ∈ Finset.range (54 + 1), ((2 ^ (2 : ℕ) * k).choose (54 + k) *
+    (54 : ℕ).choose k) % 2 = 1 := by
+  rw [sum_choose_two_pow_mul_mod_two_eq]
+  decide +kernel
+
+-- 110111₂ has an odd-length run, so it has no contributing term when m = 2.
+example : ∑ k ∈ Finset.range (55 + 1), ((2 ^ (2 : ℕ) * k).choose (55 + k) *
+    (55 : ℕ).choose k) % 2 = 0 := by
+  rw [sum_choose_two_pow_mul_mod_two_eq]
+  decide +kernel
+
+-- For m = 0 the nonempty run in 100₂ cannot have length divisible by zero.
+example : ∑ k ∈ Finset.range (4 + 1), ((2 ^ (0 : ℕ) * k).choose (4 + k) *
+    (4 : ℕ).choose k) % 2 = 0 := by
+  rw [sum_choose_two_pow_mul_mod_two_eq]
+  decide +kernel
+
+-- Compute the contributing index directly, independently of the run-length criterion.
+example : ((Finset.range 55).filter
+    (fun k => ((4 * k).choose (54 + k) * (54 : ℕ).choose k) % 2 = 1)) = {18} := by
+  decide +kernel
