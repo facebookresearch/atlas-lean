@@ -367,6 +367,28 @@ This section studies the distances determined by finite point configurations.
         self.assertEqual([target.path.name for target in (first, second, moved, renamed, twin)],
                          ["hasse-bound-3.md", "hasse-bound.md", "hasse-bound-2.md", "kraft.md", "hasse-bound-4.md"])
 
+    def test_a_placement_may_name_its_topic_s_folder(self):
+        title = "Inaccessible entropy and universal one-way hashing"
+        whole = "inaccessible-entropy-and-universal-one-way-hashing"
+        items = {"MathlibExt/Some/Module": [_target(0), _target(1)]}
+        # Without a folder, the title's slug, cut at the limit, as before; with one, that folder.
+        self.assertEqual(wiki.topic_node(title, items).slug, wiki.slugify(title))
+        self.assertEqual(wiki.topic_node(title, items, whole).slug, whole)
+        # A topic of one page has no folder of its own, folder or not.
+        self.assertIsInstance(wiki.topic_node(title, {"MathlibExt/Some/Module": [_target(0)]}, whole), wiki.Target)
+        placements = {"MathlibExt/A": {"to": "Field/f", "title": title, "folder": whole},
+                      "MathlibExt/B": {"to": "Field/f", "title": title},
+                      "MathlibExt/C": {"to": "Field/f", "title": "Short"}}
+        self.assertEqual(wiki.topic_folders(placements), {("Field/f", title): whole})
+
+    def test_a_placement_s_folder_must_be_a_folder_name_its_topic_agrees_on(self):
+        base = {"to": "Field/f", "title": "Topic"}
+        for folder in ("Has Caps", "with/slash", "part-02", "readme", "", "x" * 256, 3):
+            with self.subTest(folder=folder), self.assertRaises(SystemExit):
+                wiki.topic_folders({"MathlibExt/A": {**base, "folder": folder}})
+        with self.assertRaises(SystemExit):
+            wiki.topic_folders({"MathlibExt/A": {**base, "folder": "one"}, "MathlibExt/B": {**base, "folder": "two"}})
+
     def test_no_page_takes_the_name_of_its_folder_page(self):
         index, readme = _target(0), _target(1)
         index.slug, readme.slug = "index", "readme"

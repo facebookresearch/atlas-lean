@@ -431,6 +431,22 @@ class InTopic(unittest.TestCase):
                 self.assertEqual(batch.in_topic(page, "Algebra/groups", "Sylow theorems"), expected)
 
 
+class TopicFolder(unittest.TestCase):
+    def test_a_topic_s_named_folder_is_its_topic_folder(self) -> None:
+        field, title = "TheoryOfComputation/pseudorandomness-and-one-way-functions", \
+            "Inaccessible entropy and universal one-way hashing"
+        whole, cut = "inaccessible-entropy-and-universal-one-way-hashing", batch.wiki.slugify(title)
+        page = f"{field}/{whole}/enhanced-target-collision-resistance.md"
+        for check in (batch.in_topic, batch.in_topic_folder):
+            with self.subTest(check=check.__name__):
+                # Without the folder, the title's slug, as before; with it, that folder and no other.
+                self.assertFalse(check(page, field, title))
+                self.assertTrue(check(page, field, title, whole))
+                self.assertTrue(check(f"{field}/part-02/{whole}/x.md", field, title, whole))
+                self.assertFalse(check(f"{field}/{cut}/x.md", field, title, whole))
+                self.assertTrue(check(f"{field}/{cut}/x.md", field, title))
+
+
 class Fields(unittest.TestCase):
     def test_fields_and_subfields(self) -> None:
         taxonomy = {"subjects": {"Algebra": {"fields": [{"slug": "groups", "subfields": [{"slug": "finite"}]},
