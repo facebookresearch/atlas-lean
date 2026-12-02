@@ -14,12 +14,15 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 /-!
 # Nondimensionalization of the adiabatic stirred-tank reactor
 
-For positive flow, volume, feed concentration and absolute temperature, Arrhenius prefactor,
-activation energy, gas constant and volumetric heat capacity, and nonpositive reaction enthalpy,
-set `D = Q/V`, `τ = D t`, `c = C/Cin`, `θ = T/Tin`. The dimensional and scaled trajectories
-satisfy their respective balances at the corresponding times; only positive temperatures are
-physical. The adiabatic assumption sets the cooling coefficient to zero. The model excludes
-zero activation energy but includes zero heat release.
+Consider a constant-volume, constant-pressure adiabatic stirred tank with a single first-order
+Arrhenius reaction. Flow, volume, feed concentration and absolute temperature, rate prefactor,
+activation energy, gas constant and volumetric heat capacity are positive. Reaction enthalpy is
+constant and nonpositive. Set `D = Q/V`, `τ = D t`, `c = C/Cin` and `θ = T/Tin`.
+A positive-temperature path satisfies the dimensional balances on `I` if and only if its scaled
+path satisfies the dimensionless balances on `D I` with positive temperature. Positive-temperature
+equilibria and admissible initial data correspond under the same scaling; all three equivalences
+are stated in `nondimensionalization_correspondences`. The adiabatic model excludes external
+cooling and zero activation energy but includes zero heat release.
 
 At equilibrium the conversion `x = 1 - c` sets the temperature through `θ = 1 + β x`.
 The scalar conversion residual changes sign between zero and one. Its roots need not be unique;
@@ -40,9 +43,9 @@ namespace Domains.Chemistry.Kinetics.AdiabaticReactorNondim
 
 open Chemistry.ReactingTransportPorts Chemistry.AdiabaticReactor
 
-/-- Constant-volume adiabatic reactor data. All scales are positive; the constant reaction
-enthalpy may be negative (exothermic) or zero. Density times specific heat is common to the
-feed and contents. -/
+/-- Data for one first-order reaction in a constant-pressure, constant-volume adiabatic tank.
+All scales are positive; the constant reaction enthalpy may be negative (exothermic) or zero.
+The feed and contents have the same constant volumetric heat capacity. -/
 structure Parameters where
   /-- Volumetric flow rate. -/
   Q : ℝ
@@ -151,8 +154,9 @@ private lemma rescale_deriv_iff {f : ℝ → ℝ} {v D m t : ℝ} {I : Set ℝ}
 
 /-- With physical reactor data, a path has positive temperature and solves the dimensional
 balances within a time set `I` iff its feed-scaled coordinates solve the dimensionless balances
-with positive temperature within the image `D I`. In particular this covers intervals, with
-one-sided derivatives at included endpoints. The change of time is `τ = D t`. -/
+with positive temperature within the image `D I`, where `τ = D t`. At an included endpoint of a
+nondegenerate interval the derivative is one-sided. On a singleton the within-derivative condition
+allows any derivative value; the temperature must still be positive. -/
 theorem nondimensionalization (p : Parameters) (C T : ℝ → ℝ) (I : Set ℝ) :
     let J := (fun t ↦ p.D * t) '' I
     let c := fun τ ↦ C (τ / p.D) / p.Cin
@@ -189,13 +193,31 @@ theorem initial_data_iff (p : Parameters) (C T : ℝ → ℝ) :
   simp only [zero_div, Set.mem_Icc, le_div_iff₀ p.Cin_pos, zero_mul, div_le_one p.Cin_pos,
     div_pos_iff_of_pos_right p.Tin_pos]
 
-/-- For physical parameters, the two dimensional balances vanish iff the normalized pair is
-an equilibrium of the dimensionless system. This algebraic equivalence holds at all real
-states; positive absolute temperature is equivalent to positive normalized temperature. -/
+/-- For physical parameters and arbitrary real `C` and `T`, the dimensional field is zero iff
+the feed-scaled pair satisfies both dimensionless steady balances. This is an algebraic statement
+using total real division; only states with `T > 0` have a physical temperature. -/
 theorem equilibrium_iff (p : Parameters) (C T : ℝ) :
     p.field C T = 0 ↔ IsSteadyState p.a p.b p.β (C / p.Cin, T / p.Tin) := by
   rw [Prod.ext_iff, (field_components p C T).1, (field_components p C T).2]
   simp [IsSteadyState, (dilution_pos p).ne', p.Cin_pos.ne', p.Tin_pos.ne']
+
+/-- For physical reactor data, the change `τ = D t`, `c = C/Cin`, `θ = T/Tin` preserves and
+reflects three conditions: solving both balances with positive temperature on corresponding time
+sets; being a positive-temperature equilibrium; and having initial concentration between zero
+and the feed concentration (between zero and one in scaled units) and positive temperature. -/
+theorem nondimensionalization_correspondences (p : Parameters) (C T : ℝ → ℝ) (I : Set ℝ) :
+    let J := (fun t ↦ p.D * t) '' I
+    let c := fun τ ↦ C (τ / p.D) / p.Cin
+    let θ := fun τ ↦ T (τ / p.D) / p.Tin
+    ((∀ t ∈ I, 0 < T t ∧ HasDerivWithinAt C (p.field (C t) (T t)).1 I t ∧
+      HasDerivWithinAt T (p.field (C t) (T t)).2 I t) ↔
+      ∀ τ ∈ J, 0 < θ τ ∧ HasDerivWithinAt c (1 - c τ - Real.exp (p.a - p.b / θ τ) * c τ) J τ ∧
+        HasDerivWithinAt θ (1 - θ τ + p.β * Real.exp (p.a - p.b / θ τ) * c τ) J τ) ∧
+    (∀ Cₛ Tₛ : ℝ, (0 < Tₛ ∧ p.field Cₛ Tₛ = 0) ↔
+      0 < Tₛ / p.Tin ∧ IsSteadyState p.a p.b p.β (Cₛ / p.Cin, Tₛ / p.Tin)) ∧
+    ((C 0 ∈ Set.Icc 0 p.Cin ∧ 0 < T 0) ↔ c 0 ∈ Set.Icc 0 1 ∧ 0 < θ 0) := by
+  refine ⟨nondimensionalization p C T I, fun Cₛ Tₛ ↦ ?_, initial_data_iff p C T⟩
+  exact and_congr (div_pos_iff_of_pos_right p.Tin_pos).symm (equilibrium_iff p Cₛ Tₛ)
 
 /-- The conversion residual for a physical parameter set, evaluated on the adiabatic line
 `θ = 1 + β x`: reaction consumption minus conversion exported by the flow. The expression
@@ -233,7 +255,8 @@ theorem equilibrium_iff_conversion (p : Parameters) (C T : ℝ) :
   ring_nf
 
 /-- For any real conversion `x`, reconstructing `C = Cin (1 - x)` and `T = Tin (1 + β x)`
-turns the two dimensional equilibrium equations into precisely one scalar equation. -/
+turns the two dimensional equilibrium equations into precisely one scalar equation. For `β > 0`,
+`x = -1/β` gives `T = 0`: the identity there uses Lean's `b / 0 = 0`, not a physical rate. -/
 theorem balances_on_adiabatic_line_iff (p : Parameters) (x : ℝ) :
     p.field (p.Cin * (1 - x)) (p.Tin * (1 + p.β * x)) = 0 ↔ conversionResidual p x = 0 := by
   rw [equilibrium_iff, mul_div_cancel_left₀ _ p.Cin_pos.ne', mul_div_cancel_left₀ _ p.Tin_pos.ne',
@@ -280,9 +303,9 @@ theorem exists_equilibrium (p : Parameters) :
     (show 0 ∈ Set.Icc (conversionResidual p 1) (conversionResidual p 0) from ⟨hr, hl⟩)
   exact ⟨x, conversion_mem_Ioo p hx, hx, (balances_on_adiabatic_line_iff p x).mpr hx⟩
 
-/-- At any dimensional equilibrium of a strictly exothermic reactor, both the generated heat
-and the sensible heat carried out above feed temperature, per unit volume and volumetric heat
-capacity, are strictly positive. For zero enthalpy the two terms instead vanish. -/
+/-- If `ΔH < 0` and both dimensional balances vanish, the heat generated by the reaction and
+the sensible heat removed by flow above feed temperature are strictly positive, expressed as
+temperature rates after division by the volumetric heat capacity. -/
 theorem equilibrium_heat_pos (p : Parameters) {C T : ℝ} (hexo : p.ΔH < 0)
     (he : p.field C T = 0) :
     0 < (-p.ΔH / p.ρCp) * arrheniusRateConstant p.k₀ (p.Ea / p.R) T * C ∧
@@ -297,7 +320,7 @@ theorem equilibrium_heat_pos (p : Parameters) {C T : ℝ} (hexo : p.ΔH < 0)
   exact mul_pos (mul_pos p.Tin_pos hβ) hx₀
 
 /-- For physical parameters, `β b < 4` suffices for a unique real conversion root. This is the
-existing dimensionless steady-pair criterion transported to conversion; it is not necessary. -/
+dimensionless steady-pair criterion in conversion coordinates; necessity is not asserted. -/
 theorem unique_conversion_of_small_heat_feedback (p : Parameters) (h : p.β * p.b < 4) :
     ∃! x : ℝ, conversionResidual p x = 0 := by
   obtain ⟨_, heq⟩ := steady_state_interval_and_uniqueness p.a (parameter_signs p).1
