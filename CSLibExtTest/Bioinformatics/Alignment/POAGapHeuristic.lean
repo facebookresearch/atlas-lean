@@ -79,9 +79,15 @@ example : minRemainingIndels branches 0 3 5 1 3 = 0 := by decide
 example : minRemainingIndels branches 0 4 5 1 3 = 0 := by decide
 example : minRemainingIndels branches 0 2 5 1 3 = 0 := by decide
 
+-- Truncated subtraction gives zero past the end of the query. If both bounds are violated,
+-- the excess above the upper bound is returned, not the deficit below the lower bound.
+example : minRemainingIndels branches branches.sink 6 5 1 3 = 0 := by decide
+example : minRemainingIndels branches 0 2 5 7 2 = 1 := by decide
+
 -- The sink ignores even deliberately invalid character bounds.
 example : minRemainingIndels branches branches.sink 3 5 17 19 = 2 := by decide
-example : gapHeuristic branches (K := ℕ) ⟨7, 2, by decide, by decide⟩ branches.sink 5 5 17 19 = 0 := by decide
+example : gapHeuristic branches (K := ℕ) ⟨7, 2, by decide, by decide⟩ branches.sink 5 5 17 19 = 0 :=
+  by decide
 example : gapHeuristic branches (K := ℕ) ⟨7, 0, by decide, by decide⟩ 0 0 5 1 3 = 0 := by decide
 
 private def letters {m : ℕ} (_ : Fin m) : Char := 'A'
@@ -138,8 +144,8 @@ example (x g : ℝ) (hx : 0 ≤ x) (hg : 0 ≤ g)
 
 -- Deleting C is optimal; both a greedy A-match and keeping only nongap alternatives lose.
 example : GreedyExample.deleteC.deletions = 1 ∧ GreedyExample.deleteC.insertions = 0 ∧
-    GreedyExample.deleteC.mismatchCount = 0 ∧ GreedyExample.deleteC.pathCost GreedyExample.costs = 1 :=
-  by decide
+    GreedyExample.deleteC.mismatchCount = 0 ∧
+    GreedyExample.deleteC.pathCost GreedyExample.costs = 1 := by decide
 example (p : AlignPath GreedyExample.graph GreedyExample.query (0, 0) (9, 2)) :
     GreedyExample.deleteC.pathCost GreedyExample.costs ≤ p.pathCost GreedyExample.costs :=
   GreedyExample.counterexample.2.1 p
