@@ -30,4 +30,10 @@ model and a satisfying assignment. J. van Benthem and T. Icard, *Interleaving lo
 public theorem_wanted not_tm2Decidable_finiteSatCodes :
   ¬ Cslib.Decidability.TM2Decidable (· ∈ finiteSatCodes)
 
+/-- The fixed codes of closed sentences true in every nonempty finite model are not computably
+enumerable. Van Benthem and Icard, §5.1, p. 27, the observation immediately before Proposition 5.
+This is non-recognizability, not just the absence of a total decision procedure. -/
+public theorem_wanted not_tm2Recognizable_finiteValidCodes :
+  ¬ Cslib.Decidability.TM2Recognizable (· ∈ finiteValidCodes)
+
 end Cslib.Logic.PolyadicCounting
