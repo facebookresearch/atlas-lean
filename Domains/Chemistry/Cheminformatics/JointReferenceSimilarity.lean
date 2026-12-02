@@ -11,7 +11,7 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Finset.Lattice.Fold
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Linarith.Frontend
 
 /-!
 # Joint similarity to reference molecules
@@ -21,8 +21,7 @@ For a finite reference set `M` with `hM : M.Nonempty` and supplied scores `s : �
 of fingerprint or similarity function is built in. For arbitrary real scores, a singleton
 returns its only score, a constant profile returns its common value, a uniform shift shifts
 the result by the same amount, and the score is at most the mean, with equality precisely
-when all scores on `M` coincide. The mean lies between the two extrema; counting one maximum
-and `M.card - 1` minima already gives a lower bound on the sum.
+when all scores on `M` coincide. The mean lies between the two extrema.
 
 In the physical regime `∀ r ∈ M, s r ∈ Set.Icc 0 1`, the upper bound is `1`, attained
 exactly by the all-ones profile. The lower bound is `1 / M.card - 1`, hence strictly above
@@ -74,7 +73,7 @@ theorem jointSimilarity_of_constant {c : ℝ} (hc : ∀ r ∈ M, s r = c) :
 
 /-- For `hM : M.Nonempty` and arbitrary real `s`, the mean on `M` lies in the closed
 interval from its minimum score to its maximum. No physical `[0, 1]` hypothesis is needed. -/
-theorem mean_mem_Icc_extrema :
+private theorem mean_mem_Icc_extrema :
     (∑ r ∈ M, s r) / M.card ∈ Set.Icc (M.inf' hM s) (M.sup' hM s) := by
   have hn : 0 < (M.card : ℝ) := Nat.cast_pos.mpr hM.card_pos
   constructor
@@ -84,19 +83,6 @@ theorem mean_mem_Icc_extrema :
   · apply (div_le_iff₀ hn).2
     simpa only [nsmul_eq_mul, mul_comm (M.card : ℝ)] using
       M.sum_le_card_nsmul s _ (fun _ hr => M.le_sup' s hr)
-
-/-- For `hM : M.Nonempty` and arbitrary real `s`, the mean on `M` is at least one maximum
-plus `M.card - 1` copies of the minimum, divided by `M.card`. Unlike the physical range
-bounds this estimate does not require any of the scores to lie in `[0, 1]`. -/
-theorem max_add_mul_min_div_card_le_mean :
-    (M.sup' hM s + ((M.card : ℝ) - 1) * M.inf' hM s) / M.card ≤ (∑ r ∈ M, s r) / M.card := by
-  obtain ⟨i, hi, hmax⟩ := M.exists_mem_eq_sup' hM s
-  have h := Finset.single_le_sum (f := fun r => s r - M.inf' hM s)
-    (fun _ hr => sub_nonneg.mpr (M.inf'_le s hr)) hi
-  rw [Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul] at h
-  apply div_le_div_of_nonneg_right _ (Nat.cast_nonneg M.card)
-  rw [hmax]
-  linarith only [h]
 
 /-- For `hM : M.Nonempty` and arbitrary real `s`, the joint similarity is at most the mean
 of `s` on `M`. In particular the inequality does not require physical scores in `[0, 1]`. -/
