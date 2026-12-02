@@ -64,12 +64,13 @@ that is nonempty and whose scaled covariance matrix `S_T` is invertible, the lea
 `X̄` when `n_t • S_t = n_c • S_c`, `S` is nonempty and `S_t + S_c` is invertible
 (`uriProfile_eq_pooledMean`).
 
-The proof: a least squares fit on a group solves that group's normal equations, so its residuals
-there sum to zero and are orthogonal to the covariates. The weights `w_i(x)` of the group are affine
-in `X i`, sum to one and reproduce `x` (`∑ w_i(x) • X i = x`), so the imputation at `x` is
-`∑ w_i(x) * Y i` over the group. Averaging an imputation over a group evaluates it at the group's
-mean covariate vector, which gives the forms of the two average effects. The last part combines the
-identity `w_i = w_i(x*)` of `uniregression_implied_weights` with `x* = X̄`.
+The proof, under the hypotheses of `multiregression_implied_weights`: a least squares fit on a
+group solves that group's normal equations, so its residuals there sum to zero and are orthogonal
+to the covariates. The weights `w_i(x)` of the group are affine in `X i`, sum to one and reproduce
+`x` (`∑ w_i(x) • X i = x`), so the imputation at `x` is `∑ w_i(x) * Y i` over the group.
+Averaging an imputation over a group evaluates it at the group's mean covariate vector, which gives
+the forms of the two average effects. The last part combines the identity `w_i^URI = w_i(x*)` of
+`uniregression_implied_weights` with `x* = X̄`.
 
 ## References
 
@@ -335,9 +336,8 @@ theorem mri_att_eq (hS : S.Nonempty) (hSc : Sᶜ.Nonempty) (ht : IsUnit (covaria
   · rw [sum_sub_distrib, mul_sub, inv_card_mul_sum_fit X hS, inv_card_mul_sum_fit X hS, hY, hC]
   · rw [sum_sub_distrib, mul_sub, inv_card_mul_sum_fit X hS, hC]
 
--- If `n_t • S_t = n_c • S_c`, both groups are nonempty and `S_t + S_c` is invertible, then the
--- profile `x* = S_c * (S_t + S_c)⁻¹ * X̄_t + S_t * (S_t + S_c)⁻¹ * X̄_c` is the full-sample mean
--- `X̄`.
+-- If `n_t • S_t = n_c • S_c`, `S` is nonempty and `S_t + S_c` is invertible, then the profile
+-- `x* = S_c * (S_t + S_c)⁻¹ * X̄_t + S_t * (S_t + S_c)⁻¹ * X̄_c` is the full-sample mean `X̄`.
 theorem uriProfile_eq_pooledMean (hS : S.Nonempty)
     (hA : IsUnit (covariateScatter S X + covariateScatter Sᶜ X))
     (h : (#S : ℝ) • covariateScatter S X = (#Sᶜ : ℝ) • covariateScatter Sᶜ X) :
@@ -392,7 +392,7 @@ the control units: the treated fit `(β̂_{0t}, β̂_{1t})` minimizes
 `∑_{i ∈ S} (Y i - (β₀ + β₁ᵀ * X i)) ^ 2` and the control fit `(β̂_{0c}, β̂_{1c})` minimizes
 `∑_{i ∈ Sᶜ} (Y i - (β₀ + β₁ᵀ * X i)) ^ 2` over `(β₀, β₁) ∈ ℝ × ℝ^κ` (`mriRSS`). MRI imputes
 `m̂₁(x) = β̂_{0t} + β̂_{1t}ᵀ * x` and `m̂₀(x) = β̂_{0c} + β̂_{1c}ᵀ * x`. Let `w_i(x)` be the
-two-regression implied weights (`mriWeight`) and `w_i` the single-regression implied weights
+two-regression implied weights (`mriWeight`) and `w_i^URI` the single-regression implied weights
 (`uriWeight`). Then:
 1. for every outcome vector `Y : ι → ℝ`, the treated fit and the control fit exist and are unique;
 2. for every `Y`, the MRI estimator of the average treatment effect is
@@ -405,7 +405,7 @@ two-regression implied weights (`mriWeight`) and `w_i` the single-regression imp
    average treatment effect at `x*` is
    `m̂₁(x*) - m̂₀(x*) = ∑_{i ∈ S} w_i(x*) * Y i - ∑_{i ∈ Sᶜ} w_i(x*) * Y i`;
 5. `∑_{i ∈ S} w_i(x) = 1` and `∑_{i ∈ Sᶜ} w_i(x) = 1` for every `x ∈ ℝ^κ`;
-6. if `n_t • S_t = n_c • S_c`, then `w_i = w_i(X̄)` for every unit `i`.
+6. if `n_t • S_t = n_c • S_c`, then `w_i^URI = w_i(X̄)` for every unit `i`.
 
 The weights are a function of `S`, `X` and the profile alone, so the same weights serve every
 outcome vector.
