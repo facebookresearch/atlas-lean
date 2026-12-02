@@ -1,6 +1,6 @@
 # A fundamental matrix determines a camera pair up to a projective transformation
 
-Image correspondences determine the fundamental matrix, and the fundamental matrix determines the two cameras up to a common projective transformation of space. Hence reconstruction from two uncalibrated views is possible exactly up to a projective ambiguity.
+Image correspondences determine the fundamental matrix, and the fundamental matrix determines the pair of camera matrices at best up to right-multiplication by a common projective transformation of space. The theorem shows that this is the full extent of the ambiguity.
 
 **Theorem.** Let $(P, P')$ and $(\tilde P, \tilde P')$ be two pairs of projective cameras, each pair with distinct centres.
 
