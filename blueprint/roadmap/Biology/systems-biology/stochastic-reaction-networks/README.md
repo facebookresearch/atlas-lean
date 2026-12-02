@@ -23,4 +23,5 @@
 - [Stochastic pairing of particles and agents](stochastic-pairing-of-particles-and-agents/README.md)
 - [Well-posedness of stochastic jump kinetics](well-posedness-of-stochastic-jump-kinetics/README.md)
 - [Product-form stationary distributions](product-form-stationary-distributions/README.md)
+- [Occupation measures of transcriptional processes](occupation-measures-of-transcriptional-processes/README.md)
 - [Drift–diffusivity condition for ergodicity and moment bounds](drift-diffusivity-condition-for-ergodicity-and-moment-bounds.md)
