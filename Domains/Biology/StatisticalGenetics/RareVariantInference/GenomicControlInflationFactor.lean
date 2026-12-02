@@ -171,26 +171,20 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 space `(Ω, P)`: each marker `k` has a null score `Z_k` (`G.score k`) with law `𝒩(0, λ)` under
 `P`, for one factor `λ > 0` (`G.lam`). A genome-wide association scan observes at the markers `k`
 of a finite set `s` the 1-df statistics `T_k = (Z_k + μ_k)²`, the squared z-scores, where `μ_k`
-is the association signal of marker `k`, a real function on `Ω`; at a null marker `μ_k = 0`, and
-its statistic `Z_k²` has law `λ · χ²₁`. At a sample point `ω`, the genomic control inflation
-factor is the median ratio
+is the association signal of marker `k`, a real function on `Ω` (`μ_k = 0` at a null marker).
+At a sample point `ω`, the genomic control inflation factor is the median ratio
 
 $$\hat\lambda(\omega) = \frac{\operatorname{median}(T_k(\omega) : k \in s)}{m_1},
 \qquad m_1 = \bigl(\Phi^{-1}(3/4)\bigr)^2,$$
 
-where `Φ⁻¹` is the standard normal quantile function (`cdfQuantile (gaussianReal 0 1)`), `m₁` is
-the median of `χ²₁` (`ProbabilityTheory.isMedian_chiSquareMeasure_one_iff`), with
-`0.4549 < m₁ < 0.4550` (`ProbabilityTheory.cdfQuantile_three_quarters_sq_mem_Ioo`), and the
+where `Φ⁻¹` is the standard normal quantile function (`cdfQuantile (gaussianReal 0 1)`) and the
 median is the midpoint median (`Multiset.midpointMedian`): the middle statistic for an odd number
 of markers, the average of the two middle statistics for an even number, counting repeated
 values, and `0` when `s` is empty, so that then `λ̂ = 0`.
 
-Genomic control divides each statistic by `λ̂`, which is the same as inflating each
-effect-estimate variance by `λ̂` (`div_medianRatio_eq`). Mägi and Morris (2010), Implementation,
-"Correcting for population structure", divide the median of the statistics by `0.456`, the value
-they give for it under the null hypothesis, and apply the factor to each study, separately for
-directly genotyped and imputed markers (`midpointMedian_classwise`), and to the meta-analysis
-statistics (`ivwStat_mul_medianRatio`). -/
+This median-based estimate of the inflation factor, and genomic control, which divides each
+statistic by it, are due to Devlin and Roeder (1999), *Genomic control for association studies*,
+Biometrics 55. -/
 noncomputable def gcInflationFactor (G : CommonInflationModel P ι) (μ : ι → Ω → ℝ)
     (s : Finset ι) (ω : Ω) : ℝ :=
   medianRatio s fun k => (G.score k ω + μ k ω) ^ 2

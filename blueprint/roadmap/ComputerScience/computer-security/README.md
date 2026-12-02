@@ -19,3 +19,4 @@
 - [Secure compilation](secure-compilation/README.md)
 - [Control-flow integrity](control-flow-integrity/README.md)
 - [Memory safety](memory-safety/README.md)
+- [Oblivious RAM](oblivious-ram/README.md)
