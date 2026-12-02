@@ -11,7 +11,7 @@ module
 public import CSLibExt.Computability.Complexity.QMA.Definitions
 public import Mathlib.Analysis.Matrix.Order
 
-import CSLibExt.Computability.Complexity.QuantumGates.GateAction
+import Mathlib.Algebra.BigOperators.Fin
 
 /-!
 # Bounded-degree local Hamiltonians and relative energy
@@ -34,7 +34,6 @@ public section
 
 open scoped BigOperators ComplexOrder Kronecker MatrixOrder
 open Matrix
-open Cslib.Complexity.Classes.QuantumGates
 
 namespace Cslib.Complexity.Classes.QMA
 
@@ -63,14 +62,15 @@ namespace BoundedDegreeLocalHamiltonian
 
 variable {n k ℓ m : ℕ}
 
-private noncomputable def basisBits (n : ℕ) : Fin (2 ^ n) ≃ (Fin n → Fin 2) :=
-  Equiv.ofBijective (fun s i => qBit i.val s.val) <|
-    (Fintype.bijective_iff_injective_and_card _).mpr
-      ⟨fun _ _ h => fin_eq_of_qBit_eq fun i hi => congrFun h ⟨i, hi⟩, by simp⟩
+private theorem finFunctionFinEquiv_symm_eq_qBit (u : Fin (2 ^ n)) (i : Fin n) :
+    finFunctionFinEquiv.symm u i = qBit i.val u.val := by
+  apply Fin.ext
+  rw [finFunctionFinEquiv_symm_apply_val]
+  rfl
 
-private noncomputable def supportBasis (s : Finset (Fin n)) :
+private def supportBasis (s : Finset (Fin n)) :
     Fin (2 ^ n) ≃ (s → Fin 2) × ({i : Fin n // i ∉ s} → Fin 2) :=
-  (basisBits n).trans (Equiv.piEquivPiSubtypeProd (fun i => i ∈ s) fun _ => Fin 2)
+  finFunctionFinEquiv.symm.trans (Equiv.piEquivPiSubtypeProd (fun i => i ∈ s) fun _ => Fin 2)
 
 /-- **Embedded Hamiltonian term.** The local matrix acts on its chosen qubits and the identity
 acts on the complement. The full computational basis uses QMA's least-significant-bit indexing.
@@ -91,7 +91,7 @@ theorem term_apply (H : BoundedDegreeLocalHamiltonian n k ℓ m) (j : Fin m) (u 
       (fun i : {i : Fin n // i ∉ H.support j} => qBit i.val.val v.val) ↔
       ∀ i : Fin n, i ∉ H.support j → qBit i.val u.val = qBit i.val v.val := by
     exact ⟨fun h i hi => congrFun h ⟨i, hi⟩, fun h => funext fun i => h i i.property⟩
-  simp [term, supportBasis, basisBits, Matrix.one_apply, heq, mul_ite]
+  simp [term, supportBasis, finFunctionFinEquiv_symm_eq_qBit, Matrix.one_apply, heq, mul_ite]
 
 /-- **The embedded terms remain positive contractions.** Tensoring with the identity and
 reindexing preserve both Loewner bounds. -/
@@ -200,8 +200,7 @@ theorem frustrationFree_of_isLeast_zero (H : BoundedDegreeLocalHamiltonian n k �
     (h : IsLeast (spectrum ℝ H.matrix) 0) : H.FrustrationFree :=
   H.groundEnergy_eq_of_isLeast h
 
-/-- **Energy from the total operator.** An explicit formula for the total operator computes
-the energy pairing with any matrix `ρ`. -/
+/- Substitute a known total operator without unfolding the opaque energy pairing. -/
 theorem energy_eq_of_matrix_eq (H : BoundedDegreeLocalHamiltonian n k ℓ m)
     {A ρ : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ} (h : H.matrix = A) :
     H.energy ρ = (A * ρ).trace.re := by

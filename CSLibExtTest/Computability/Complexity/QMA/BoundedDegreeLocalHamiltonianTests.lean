@@ -121,3 +121,32 @@ example : ¬projectorFamily.RelativeEnergyAtMost diagonalPenalty (1 / 2) := by
     projectorFamily.energy_eq_of_matrix_eq (ρ := diagonalPenalty) projector_matrix]
   simp [diagonalPenalty, Matrix.diagonal_mul_diagonal, Matrix.trace_diagonal]
   norm_num
+
+-- One local identity on qubit 0 of a two-qubit register. Its full matrix is the identity,
+-- but the local entry alone is always one, including when only spectator qubit 1 differs.
+private noncomputable def spectatorFamily : BoundedDegreeLocalHamiltonian 2 1 1 1 where
+  support := fun _ => {0}
+  support_card_le := by simp
+  localMatrix := fun _ => 1
+  local_nonneg := fun _ => Matrix.PosSemidef.one.nonneg
+  local_le_one := fun _ => le_rfl
+  degree_le := fun _ => (Finset.card_filter_le _ _).trans (by simp)
+
+example (u : Fin 4) : spectatorFamily.term 0 u u = 1 := by
+  rw [spectatorFamily.term_apply]
+  have h : ∀ i : Fin 2, i ∉ spectatorFamily.support 0 → qBit i.val u.val = qBit i.val u.val :=
+    fun _ _ => rfl
+  rw [ite_eq_left h]
+  exact Matrix.one_apply_eq _
+
+example (u : Fin 4) :
+    spectatorFamily.term 0 u (QuantumGates.flipBit 2 1 u) = 0 := by
+  rw [spectatorFamily.term_apply]
+  apply ite_eq_right
+  intro h
+  have hout : (1 : Fin 2) ∉ spectatorFamily.support 0 := by
+    change (1 : Fin 2) ∉ ({0} : Finset (Fin 2))
+    decide
+  have hflip := QuantumGates.qBit_flipBit_self (by decide : 1 < 2) u
+  have htoggle : ∀ b : Fin 2, b ≠ b + 1 := by decide
+  exact htoggle _ ((h 1 hout).trans hflip)
