@@ -37,7 +37,8 @@ still susceptible, each susceptible escapes generation `i + 1` independently wit
 * `sizeBiased nmax k`: the size-biased law `k̃ n = n k n / ∑_{m=1}^{nmax} m k m`, `1 ≤ n ≤ nmax`.
 * `stateLaw nmax k ρ`: `f (n, c) = k̃ n Pr(c | n)` for a household size `n` and a chain `c`,
   `Pr(c | n)` being the probability of `c` under `householdChain (exp (-ρ n)) n`.
-* `generationMean nmax k ρ i`: `μᵢ = ∑_X mᵢ f X`, over all states `X = (n, (m₁, …, mₙ))`.
+* `generationMean nmax k ρ i`: `μᵢ = ∑_X mᵢ f X`, over all states `X = (n, c)`, `mᵢ` being the
+  `i`-th entry of the chain `c`.
 
 ## Main result
 
@@ -57,7 +58,8 @@ still susceptible, each susceptible escapes generation `i + 1` independently wit
    `householdChain (Q n) n`, the state `(n, c)` of the household has the law `f`;
 3. `f X ≥ 0` for every `X`, and `∑_X f X = 1`;
 4. `μ₁ = 1`;
-5. `μᵢ = 0` for `i > nmax`, and `∑_{i=1}^{nmax} μᵢ = ∑_X (m₁ + ⋯ + mₙ) f X`: the generation
+5. `μᵢ = 0` for `i > nmax`, and `∑_{i=1}^{nmax} μᵢ = ∑_X |c| f X`, where `|c|` is the sum of the
+   entries of the chain `c` of `X = (n, c)`, its total number of cases: the generation
    means add up to the mean number of cases in a newly infected household, `μ = ∑ᵢ μᵢ`, a sum of
    finitely many terms.
 
@@ -220,15 +222,16 @@ chain law `householdChain` of a household of `n` members with escape probability
 def stateLaw (nmax : ℕ) (k : ℕ → ℝ) (ρ : ℕ → ℝ≥0) (X : ℕ × List ℕ) : ℝ :=
   sizeBiased nmax k X.1 * (householdChain (escapeProb (ρ X.1)) X.1 X.2).toReal
 
--- The size `mᵢ` of generation `i` of a chain `c = (m₁, …, mₙ)` for `1 ≤ i ≤ n`, and `0` for
--- other `i`.
+-- The size `mᵢ` of generation `i` of a chain `c = (m₁, …, mₙ)`: the `i`-th entry of the list `c`,
+-- and `0` when `i = 0` or `c` has fewer than `i` entries.
 def generation (c : List ℕ) (i : ℕ) : ℕ :=
   if i = 0 then 0 else c.getD (i - 1) 0
 
 /-- **Expected cases per generation of a Reed–Frost household.** For fractions `k n` of households
 of size `n`, `1 ≤ n ≤ nmax`, and within-household parameters `ρ n ≥ 0`, the sum
 `μᵢ = ∑_X mᵢ f X` over all states `X = (n, c)`, where `f = stateLaw nmax k ρ` and `mᵢ` is the size
-of generation `i` of the chain `c = (m₁, …, mₙ)` (`0` when `i = 0` or `i > n`). -/
+of generation `i` of the chain `c`: the `i`-th entry of the list `c`, and `0` when `i = 0` or `c`
+has fewer than `i` entries. -/
 def generationMean (nmax : ℕ) (k : ℕ → ℝ) (ρ : ℕ → ℝ≥0) (i : ℕ) : ℝ :=
   ∑' X : ℕ × List ℕ, (generation X.2 i : ℝ) * stateLaw nmax k ρ X
 
@@ -553,8 +556,9 @@ of `n` members, with `∑_{n=1}^{nmax} k n = 1`, and let `ρ n ≥ 0` and `Q n =
    the law `f`.
 3. `f X ≥ 0` for every `X`, and `f` sums to `1`.
 4. `μ₁ = 1`.
-5. `μᵢ = 0` for every `i > nmax`, and `∑_{i=1}^{nmax} μᵢ = ∑_X (m₁ + ⋯ + mₙ) f X`, summed over
-   all states `X = (n, (m₁, …, mₙ))`. -/
+5. `μᵢ = 0` for every `i > nmax`, and `∑_{i=1}^{nmax} μᵢ = ∑_X |c| f X`, summed over all states
+   `X = (n, c)`, where `|c|` is the sum of the entries of the chain `c`, its total number of
+   cases. -/
 theorem reed_frost_household_chains (nmax : ℕ) (k : ℕ → ℝ) (ρ : ℕ → ℝ≥0)
     (hk : ∀ n, 0 ≤ k n) (hk1 : ∑ n ∈ Icc 1 nmax, k n = 1) :
     (∀ n, 1 ≤ n → ∀ m s : ℕ → ℕ, m 1 = 1 → s 1 = n - 1 →
