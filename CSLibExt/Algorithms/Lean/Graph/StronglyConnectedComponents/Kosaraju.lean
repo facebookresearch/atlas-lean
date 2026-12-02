@@ -256,7 +256,6 @@ theorem preorder_idxOf_lt_of_root_idxOf_lt (adj : DirectedAdjacency V) (roots : 
   obtain ⟨c, d, hcd⟩ := List.append_of_mem (List.mem_reverse.mpr hxr)
   exact ⟨c, d, l.reverse, by simp [List.reverse_append, hcd]⟩
 
-
 /-! ### Splitting a preorder at forest roots -/
 
 /- A block of the split: a root followed by vertices that are no roots. -/
