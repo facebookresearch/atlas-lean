@@ -130,26 +130,17 @@ private theorem sum_inv_prime_pow (p k : ℕ) (hp : p.Prime) :
   simp only [Function.comp_apply, Function.Embedding.coeFn_mk, Nat.cast_pow, hpow]
   have hp₀ : (p : ℝ) ≠ 0 := by exact_mod_cast hp.ne_zero
   have hp₁ : (p : ℝ) ≠ 1 := by exact_mod_cast hp.ne_one
-  have heq : (∑ i ∈ (Finset.range (k + 1)).filter (0 < ·), 1 / (p : ℝ) ^ i) =
-      ∑ j ∈ Finset.range k, (p : ℝ) ^ j / (p : ℝ) ^ k := by
-    apply Finset.sum_bij (fun i _ => k - i)
-    · intro i hi
-      simp only [Finset.mem_filter, Finset.mem_range] at hi ⊢
-      omega
-    · intro i hi j hj h
-      simp only [Finset.mem_filter, Finset.mem_range] at hi hj
-      omega
-    · intro j hj
-      simp only [Finset.mem_range] at hj
-      refine ⟨k - j, ?_, by omega⟩
-      simp only [Finset.mem_filter, Finset.mem_range]
-      omega
-    · intro i hi
-      simp only [Finset.mem_filter, Finset.mem_range] at hi
-      rw [show (p : ℝ) ^ k = (p : ℝ) ^ (k - i) * (p : ℝ) ^ i by
-        rw [← pow_add, Nat.sub_add_cancel (by omega)]]
-      field_simp
-  rw [heq, ← Finset.sum_div, geom_sum_eq hp₁]
+  have hinv : (p : ℝ)⁻¹ ≠ 1 := by
+    intro h
+    exact hp₁ (by simpa only [inv_inv, inv_one] using congrArg Inv.inv h)
+  have hIco : (Finset.range (k + 1)).filter (0 < ·) = Finset.Ico 1 (k + 1) := by
+    ext i
+    simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_Ico]
+    omega
+  rw [hIco]
+  simp only [one_div, ← inv_pow]
+  rw [geom_sum_Ico' hinv (by omega : 1 ≤ k + 1), pow_one, pow_succ, inv_pow]
+  have hden : 1 - (p : ℝ)⁻¹ ≠ 0 := sub_ne_zero.mpr hinv.symm
   field_simp
 
 /-- **Proposition 4.1**: `p ^ k` (`p` prime, `k ≥ 1`)
@@ -187,8 +178,9 @@ public theorem isNonIntersecting_prime_pow_and_density (p k : ℕ) (hp : p.Prime
         (prime_dvd_of_nontrivial_divisor hp he' h₂)
       have hcop : ¬ Nat.Coprime d e := fun hc =>
         hp.not_dvd_one (Nat.coprime_iff_gcd_eq_one.mp hc ▸ hpg)
-      exact ha.not_modEq_of_not_coprime hd' he' h₁ h₂ hne hcop
-        (Finset.mem_filter.mp hx).2 (Finset.mem_filter.mp hy).2
+      apply isCDCongruenceSetOf_iff_not_modEq_gcd.mp ha hd' he' h₁ h₂ hne hcop
+      exact ((Finset.mem_filter.mp hx).2.of_dvd (by exact_mod_cast Nat.gcd_dvd_left d e)).symm.trans
+        ((Finset.mem_filter.mp hy).2.of_dvd (by exact_mod_cast Nat.gcd_dvd_right d e))
     have hset (N : ℕ) : ((Finset.Icc 1 N).filter fun x : ℕ =>
         ∃ d ∈ (p ^ k).divisors, 1 < d ∧ (x : ℤ) ≡ a d [ZMOD (d : ℤ)]) = D.biUnion (S N) := by
       ext x
