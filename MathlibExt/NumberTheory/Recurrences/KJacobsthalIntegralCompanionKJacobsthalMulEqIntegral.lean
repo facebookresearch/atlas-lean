@@ -14,8 +14,8 @@ import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import MathlibExt.NumberTheory.Recurrences.KJacobsthalBinet
 import MathlibExt.NumberTheory.Recurrences.LucasBinetFormula
+import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityIsLucasFrobeniusPseudoprimeOfIsEulerLucasPseudoprime
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
@@ -40,7 +40,7 @@ $j_{k,2n+1}$, using $(2,k)$ and $(k,k^2+4)$ respectively. Both formulas also cov
 
 * Weerayuth Nilsrakoo and Achariya Nilsrakoo, *An Integral Representation of k-Jacobsthal and
   k-Jacobsthal–Lucas Numbers*, INTEGERS 25 (2025), Article A74, pp. 1–15: Theorem 1, p. 3;
-  Theorem 3, p. 5, equation (9); Theorem 6 (i)–(ii), p. 8;
+  Lemma 2 (the Lucas addition formula); Theorem 3, p. 5, equation (9); Theorem 6 (i)–(ii), p. 8;
   Section 4 (the $(0,1)$ and $(2,k)$ specializations), p. 9; Theorem 9, p. 10; and
   Theorem 12, p. 12.
   https://math.colgate.edu/~integers/z74/z74.pdf
@@ -51,8 +51,8 @@ The Lean proof adapts two existing ones. `integral_kernel` follows
 `δ` (its single exceptional point and the local derivative proof of the successor case). The
 characteristic roots `α` and `β` and the Binet formulas in the main proof follow the setup of
 `tendsto_lucasU_kJacobsthal_ratio` in `MathlibExt/NumberTheory/Recurrences/KJacobsthal.lean`.
-The even and odd specialization uses `kJacobsthal_binet_identities` from
-`MathlibExt.NumberTheory.Recurrences.KJacobsthalBinet` to identify the shifted Lucas sequence.
+The odd-indexed specialization uses `two_mul_lucasV_add` with second index $1$ from
+`LucasSequenceDivisibilityIsLucasFrobeniusPseudoprimeOfIsEulerLucasPseudoprime.lean`.
 -/
 
 namespace MetaMathlibExt
@@ -278,26 +278,12 @@ public theorem lucasV_kJacobsthal_even_odd_eq_integral (k n : ℕ) :
   have hV : jL[k, 2] = (k : ℝ) ^ 2 + 4 := by exact_mod_cast lucasV_kJacobsthalParams_two k
   have hShift (m : ℕ) :
       2 * jL[k, m + 1] = k * jL[k, m] + ((k : ℝ) ^ 2 + 8) * J[k, m] := by
-    let α : ℝ := (k + Δ[k]) / 2
-    let β : ℝ := (k - Δ[k]) / 2
-    have hα : α ≠ 0 := by dsimp [α]; positivity
-    have hΔ : Δ[k] ^ 2 = (k : ℝ) ^ 2 + 8 := Real.sq_sqrt (by positivity)
-    have hαβ : β * α = -2 := by dsimp [α, β]; nlinarith
-    have hβ : (-2 : ℝ) / α = β := (div_eq_iff hα).2 hαβ.symm
-    have hPlus (i : ℕ) : jL[k, i] + Δ[k] * J[k, i] = 2 * α ^ i :=
-      (kJacobsthal_binet_identities k i).1
-    have hMinus (i : ℕ) : jL[k, i] - Δ[k] * J[k, i] = 2 * β ^ i := by
-      have h : jL[k, i] - Δ[k] * J[k, i] = 2 * (-2 : ℝ) ^ i / α ^ i :=
-        (kJacobsthal_binet_identities k i).2.1
-      rwa [mul_div_assoc, ← div_pow, hβ] at h
-    have hp := hPlus (m + 1)
-    have hm := hMinus (m + 1)
-    have hp₀ := hPlus m
-    have hm₀ := hMinus m
-    rw [pow_succ] at hp hm
-    dsimp only [α, β] at hp hm hp₀ hm₀
-    rw [← hΔ]
-    linear_combination hp + hm - ((k + Δ[k]) / 2) * hp₀ - ((k - Δ[k]) / 2) * hm₀
+    obtain ⟨hp, hq⟩ := kJacobsthalParams_p_q k
+    have h := two_mul_lucasV_add (kJacobsthalParams k) m 1
+    rw [lucasV_one, lucasU_one, hp, hq, mul_one] at h
+    have h' : 2 * jL[k, m + 1] = jL[k, m] * k + ((k : ℝ) ^ 2 - 4 * (-2)) * J[k, m] := by
+      exact_mod_cast h
+    linear_combination h'
   have hComp (a b : ℤ) (m : ℕ) :
       2 * (companionKJacobsthal k a b m : ℝ) =
         a * jL[k, m] + (2 * (b : ℝ) - a * k) * J[k, m] := by

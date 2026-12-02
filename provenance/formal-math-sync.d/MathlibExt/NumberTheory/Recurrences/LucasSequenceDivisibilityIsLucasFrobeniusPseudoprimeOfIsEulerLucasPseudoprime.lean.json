@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Recurrences/LucasSequenceDivisibilityIsLucasFrobeniusPseudoprimeOfIsEulerLucasPseudoprime.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0daca576b49d0a4aee5da30535a68eae6f543de11719ea16d4c6b8cf69710cb5", "rationale": "Moved `lucasPseudoprimeIndex`, `IsLucasPseudoprime`, `IsLucasPseudoprimeSecondKind`, `IsDicksonPseudoprime`, `IsDicksonPseudoprimeSecondKind`, `IsLucasFrobeniusPseudoprime`, `IsEulerPseudoprime`, `IsEulerLucasPseudoprime` from WantedExt/NumberTheory/Recurrences/LucasSequenceDivisibilityWanted.lean when `isLucasFrobeniusPseudoprime_of_isEulerLucasPseudoprime` was proved, preserving their names, definitions and statements. Also: Use the public `lucasU_two_mul_eq_lucasU_mul_lucasV` in place of a private copy. Also: Move and prove `pseudoprime_iff_neg_p` from WantedExt, preserving its statement and docstring and reusing the Lucas sign-change formulas. Also: Expose the existing companion Lucas addition formula without changing its proof."}
+  ]
+}

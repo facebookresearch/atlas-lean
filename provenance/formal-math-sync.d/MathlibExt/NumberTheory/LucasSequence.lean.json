@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/LucasSequence.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5d55b2c7c084fd3fa5bbaf0ba0aa4020740ec80e8df927f2d2cf2cc7fd357677", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #972) Also: Expose the existing neighboring-Fibonacci identity so both proofs use the same helper. Also: Expose the index-one values of the two Lucas sequences.", "upstream_commit": "a1688c887028d51347915124292384d57dac4190", "upstream_sha256": "23aea5aaf2e3228730c13d6379e95dcd24aa78c91da85025d41fd2af7484ca1c"}
+  ]
+}
