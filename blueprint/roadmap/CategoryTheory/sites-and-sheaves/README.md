@@ -12,3 +12,4 @@ canonical topologies, hypercovers, points of sites and sheaf cohomology.
 - [Derived sheaf and diagram methods](derived-sheaf-and-diagram-methods.md)
 
 - [Grothendieck topologies](grothendieck-topology.md)
+- [Germ coordinates of the skyscraper adjunction unit](skyscraper-sheaf-adjunction-unit-app.md)
