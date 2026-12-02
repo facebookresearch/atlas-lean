@@ -25,9 +25,10 @@ For each vertex, its ordinary degree bounds its explicit degree from below and t
 ordinary degree bounds it from above. Summing the explicit degrees counts each bond order twice.
 If the graph respects `ν`, twice its total bond order is at most its total budget. A change at
 a pair of distinct vertices preserves admissibility exactly when both endpoints of an initially
-admissible graph can pay the increase; deletion or lowering never overspends. If the chosen
-hydrogen convention permits a new single-bonded hydrogen at any vertex, filling its remaining
-valence saturates every old and new vertex.
+admissible graph can pay the increase. Deleting a bond or lowering its order preserves
+admissibility. If the starting graph is `ν`-admissible and the hydrogen convention permits adding
+single-bonded hydrogens at every vertex, filling the remaining valence at each original vertex
+saturates both the original vertices and the new hydrogens.
 
 Source: Alston Lo et al., *Recent advances in the self-referencing embedded strings (SELFIES)
 library*, §3, [doi:10.1039/d3dd00044c](https://doi.org/10.1039/d3dd00044c).
