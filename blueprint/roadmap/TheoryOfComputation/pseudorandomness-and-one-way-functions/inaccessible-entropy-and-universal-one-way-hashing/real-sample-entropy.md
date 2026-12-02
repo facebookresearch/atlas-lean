@@ -6,7 +6,7 @@ $$H_F(x) = \log_2 \bigl|F^{-1}(F(x))\bigr|.$$
 
 ## Remarks
 
-The sources take $\alpha = \{0,1\}^n$ and consider $H_F(x)$ for $x$ drawn uniformly from $\alpha$ (the Lean allows any finite $\alpha$). Its expectation over uniform $X \leftarrow \alpha$ equals the conditional Shannon entropy $H(X \mid F(X))$.
+The sources take $\alpha = \{0,1\}^n$ and consider $H_F(x)$ for $x$ drawn uniformly from $\alpha$. Its expectation over uniform $X \leftarrow \alpha$ equals the conditional Shannon entropy $H(X \mid F(X))$.
 
 ## Sources
 
