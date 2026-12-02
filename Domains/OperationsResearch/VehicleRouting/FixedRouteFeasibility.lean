@@ -32,14 +32,6 @@ public section
 
 namespace Domains.OperationsResearch.VehicleRouting
 
-private theorem load_trace_eq {m : ℕ} {initial : ℝ} {change : Fin m → ℝ}
-    {load : Fin (m + 1) → ℝ} (h0 : load 0 = initial)
-    (hstep : ∀ i : Fin m, load i.succ = load i.castSucc + change i)
-    (k : Fin (m + 1)) : load k = initial + Fin.partialSum change k := by
-  induction k using Fin.induction with
-  | zero => simpa using h0
-  | succ i ih => rw [hstep, ih, Fin.partialSum_succ, add_assoc]
-
 /-- **Load and time-window feasibility of a fixed route.** For $m$ ordered customer visits and
 both depot events, suppose every real window $[e_k,l_k]$ has $e_k \le l_k$, each service and travel
 time is nonnegative, and departure has zero service time. With waiting allowed, the schedule
@@ -114,7 +106,11 @@ theorem fixed_route_feasibility {m : ℕ} (e l : Fin (m + 2) → ℝ)
       loadFeasible initial change ↔ prefixes initial change := by
     constructor
     · rintro ⟨load, h0, hstep, hcap⟩ k
-      rw [← load_trace_eq h0 hstep k]
+      have hdiff (i : Fin m) : -load i.castSucc + load i.succ = change i := by
+        rw [hstep i, ← add_assoc, neg_add_cancel, zero_add]
+      have htrace : load k = initial + Fin.partialSum change k := by
+        simpa [h0, hdiff, vadd_eq_add] using (congrFun (Fin.partialSum_left_neg load) k).symm
+      rw [← htrace]
       exact hcap k
     · intro h
       refine ⟨fun k => initial + Fin.partialSum change k, by simp, ?_, h⟩
