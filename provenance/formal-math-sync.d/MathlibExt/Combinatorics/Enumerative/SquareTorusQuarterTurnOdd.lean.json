@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/SquareTorusQuarterTurnOdd.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0254781f7d9dc640316825f8dae62e3841b4caa9b0320845480779861395f6d4", "rationale": "Move the statements and docstrings of squareTorus_r_odd and squareTorus_r3_odd unchanged from WantedExt/Combinatorics/Enumerative/GridCylinderTorusTilingsWanted.lean. Prove the counts by adapting the odd-by-odd torus half-turn reindexing to shifted quarter-turns and applying the odd square-grid formulas (Kagey and Keehn, Theorem 39, Equation (42a))."}
+  ]
+}
