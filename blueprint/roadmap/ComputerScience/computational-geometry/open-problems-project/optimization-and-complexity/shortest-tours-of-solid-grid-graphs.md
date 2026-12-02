@@ -1,0 +1,19 @@
+# Shortest tours of solid grid graphs
+
+**Question as posed (TOPP 54).** In a solid grid graph, the vertices are a finite set of square-lattice points joined at unit distance and their lattice complement is connected. What is the complexity of a shortest closed tour visiting every vertex, when travel distances are shortest-path distances in the graph?
+
+## Depends on
+
+The induced square-lattice graph, its lattice complement and its shortest-path metric.
+
+## Proof depends on
+
+The question does not assume an answer.
+
+## Expansion
+
+Measure distance along edges of the graph, not ambient distance. Use connectivity of the lattice complement to express the no-holes condition.
+
+## Sources
+
+- [The Open Problems Project, problem 54](https://topp.openproblem.net/p54).
