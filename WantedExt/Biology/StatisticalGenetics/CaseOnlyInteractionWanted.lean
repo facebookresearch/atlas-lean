@@ -35,15 +35,11 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.StatisticalGenetics.AssociationTests.CaseOnlyInteraction
-public import Mathlib.Order.Filter.Basic
-public import Mathlib.Topology.Instances.Real.Lemmas
 public import Domains.Biology.StatisticalGenetics.CaseOnlyInteractionTendstoOddsRatioInteractionRare
 
 @[expose] public section
 
 namespace WantedExt.Biology.StatisticalGenetics.CaseOnlyInteractionWanted
-
-open Filter Topology
 
 /-- **Case-only odds ratio under population independence** (VanderWeele et al. 2010,
 Background). Let the eight cell masses `a, b, c, d, e, f, g, h` be positive. If `G` and `E` are
