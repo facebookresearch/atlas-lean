@@ -10,10 +10,11 @@ module
 
 public import MathlibExt.InformationTheory.ConditionalKLDivergence
 public import MathlibExt.InformationTheory.MeasureConditionalMutualInformation
-public import MathlibExt.Probability.Distributions.GaussianDensity
 public import Mathlib.InformationTheory.KullbackLeibler.ChainRule
 public import Mathlib.MeasureTheory.Constructions.Pi
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Probability.Independence.Basic
+import MathlibExt.Probability.Distributions.GaussianDensity
 
 /-!
 # Conditional mutual inclusive information (CMI2)
