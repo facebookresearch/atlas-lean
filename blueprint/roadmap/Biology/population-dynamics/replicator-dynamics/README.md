@@ -24,3 +24,4 @@
 - [Rock–paper–scissors replicator dynamics and the sign of det A](rock-paper-scissors-replicator-trichotomy-by-the-sign-of-det-a-zeeman.md)
 - [Nash equilibria among the rest points of the replicator equation](folk-theorem-of-evolutionary-game-dynamics.md)
 - [Evolutionarily stable strategies](evolutionarily-stable-strategies/README.md)
+- [Evolutionary game and replicator dynamics](evolutionary-game-and-replicator-dynamics/README.md)

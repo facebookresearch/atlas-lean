@@ -137,6 +137,16 @@ public def genCohnStep (k : ℕ) : Bool →
   | false, (P, Q, _) => (P, P * Q - genCohnS k, Q)
   | true, (_, Q, R) => (Q, Q * R - genCohnS k, R)
 
+/-- **Left generalized Cohn step.** For any natural number $k$ and matrices $P,Q,R$, the left
+child retains $P$ and $Q$ as its endpoints and has middle matrix $PQ-S$. -/
+public theorem genCohnStep_false (k : ℕ) (P Q R : Matrix (Fin 2) (Fin 2) ℤ) :
+    genCohnStep k false (P, Q, R) = (P, P * Q - genCohnS k, Q) := rfl
+
+/-- **Right generalized Cohn step.** For any natural number $k$ and matrices $P,Q,R$, the right
+child retains $Q$ and $R$ as its endpoints and has middle matrix $QR-S$. -/
+public theorem genCohnStep_true (k : ℕ) (P Q R : Matrix (Fin 2) (Fin 2) ℤ) :
+    genCohnStep k true (P, Q, R) = (Q, Q * R - genCohnS k, R) := rfl
+
 /-- **Paths of generalized Cohn steps.** Fix a natural number $k$ and let $S$ be the integer
 $2 \times 2$ matrix with rows $(k, 0)$ and $(3k^2 + 3k, k)$. For a triple $T$ of integer
 $2 \times 2$ matrices and a path $w$, a finite sequence of left and right moves, this is the
@@ -172,6 +182,11 @@ Are Prime Powers*, INTEGERS 26 (2026), Article A91, Section 3.1. -/
 public def wideGenCohnTree (k : ℕ) (ℓ : ℤ) (w : List Bool) :
     Matrix (Fin 2) (Fin 2) ℤ × Matrix (Fin 2) (Fin 2) ℤ × Matrix (Fin 2) (Fin 2) ℤ :=
   genCohnPath k (genCohnP1 k ℓ, genCohnQ1 k ℓ, genCohnR1 k ℓ) w
+
+/-- **Root of the wide generalized Cohn tree.** For any natural number $k$ and integer $\ell$,
+the empty path in $\mathrm{WGCT}(k,\ell)$ gives $(P_{1;\ell},Q_{1;\ell},R_{1;\ell})$. -/
+public theorem wideGenCohnTree_nil (k : ℕ) (ℓ : ℤ) :
+    wideGenCohnTree k ℓ [] = (genCohnP1 k ℓ, genCohnQ1 k ℓ, genCohnR1 k ℓ) := rfl
 
 /-- **Children in the wide generalized Cohn tree.** Let $k$ be a natural number, $\ell$ an
 integer, and $S$ the integer matrix with rows $(k, 0)$ and $(3k^2 + 3k, k)$. For every path $w$
@@ -827,6 +842,74 @@ public theorem isGenCohnTriple_one_iff (k : ℕ) :
   rw [hℓ]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [genCohnQ1, genCohnR1] <;> ring
+
+/-!
+## Association of the wide Cohn and Markov trees
+
+For natural $k$ and integer $\ell$, the Cohn and Markov vertices at the same path are associated.
+Every $k$-generalized Markov triple $(a,b,c)$ with $a \le b$ and $c \le b$ has an associated
+Cohn triple. The proof uses the root and child computations and narrow Markov tree reachability.
+
+## References
+
+* Yasuaki Gyoda and Shuhei Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
+  Are Prime Powers*, INTEGERS 26 (2026), Article A91, pp. 1–27, Corollary 3.9 (p. 13).
+  The root and child results are Proposition 3.4 (p. 10) and Theorem 3.5 (statement on p. 10,
+  proof on pp. 11–12); numerical reachability is Corollary 2.2 (p. 7).
+  https://math.colgate.edu/~integers/aa91/aa91.pdf#page=13
+-/
+
+/-- **Vertices of the wide generalized Cohn tree are generalized Cohn triples.** Let $k$ be a
+natural number. For every integer $\ell$ and every path $w$, the vertex of the wide
+$k$-generalized Cohn tree $\mathrm{WGCT}(k, \ell)$ at $w$ is a $k$-generalized Cohn triple
+associated with the vertex of the wide $k$-generalized Markov tree $\mathrm{WMT}(k)$ at $w$.
+Moreover, every $k$-generalized Markov triple $(a, b, c)$ with $a \le b$ and $c \le b$ has an
+associated $k$-generalized Cohn triple.
+
+Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
+Are Prime Powers*, INTEGERS 26 (2026), Article A91, Corollary 3.9. -/
+public theorem wideGenCohnTree_isGenCohnTriple (k : ℕ) (ℓ : ℤ) :
+    (∀ w, IsGenCohnTriple k (wideGenCohnTree k ℓ w).1 (wideGenCohnTree k ℓ w).2.1
+      (wideGenCohnTree k ℓ w).2.2 (wideGenMarkovTree k w).1 (wideGenMarkovTree k w).2.1
+      (wideGenMarkovTree k w).2.2) ∧
+    ∀ a b c, IsGenMarkovTriple k a b c → a ≤ b → c ≤ b → ∃ P Q R, IsGenCohnTriple k P Q R a b c
+    := by
+  have hroot := (isGenCohnTriple_one_iff k).1 ℓ
+  have htree (w : List Bool) :
+      IsGenCohnTriple k (wideGenCohnTree k ℓ w).1 (wideGenCohnTree k ℓ w).2.1
+        (wideGenCohnTree k ℓ w).2.2 (wideGenMarkovTree k w).1 (wideGenMarkovTree k w).2.1
+        (wideGenMarkovTree k w).2.2 := by
+    induction w using List.reverseRecOn with
+    | nil =>
+      rw [wideGenCohnTree_nil]
+      exact hroot
+    | append_singleton w dir ih =>
+      rw [wideGenCohnTree_append_singleton, wideGenMarkovTree_append_singleton]
+      generalize wideGenCohnTree k ℓ w = T at ih ⊢
+      generalize wideGenMarkovTree k w = U at ih ⊢
+      obtain ⟨P, Q, R⟩ := T
+      obtain ⟨a, b, c⟩ := U
+      cases dir with
+      | false =>
+        simpa only [genCohnStep_false, genMarkovVieta_false] using ih.step.1
+      | true =>
+        simpa only [genCohnStep_true, genMarkovVieta_true] using ih.step.2
+  refine ⟨htree, ?_⟩
+  intro a b c h hab hcb
+  by_cases ha : a = b
+  · subst a
+    obtain ⟨rfl, rfl⟩ := markov_max_tie (markov_swap h) hcb
+    exact ⟨_, _, _, hroot⟩
+  by_cases hc : c = b
+  · subst c
+    obtain ⟨rfl, rfl⟩ := markov_max_tie h hab
+    exact ⟨_, _, _, hroot⟩
+  obtain ⟨w, hw, _⟩ := (genMarkovTree_isGenMarkovTriple_and_once k).2 a b c h
+    (lt_of_le_of_ne hab ha) (lt_of_le_of_ne hcb hc)
+  have hw' : wideGenMarkovTree k (false :: w) = (a, b, c) := hw
+  have ht := htree (false :: w)
+  rw [hw'] at ht
+  exact ⟨_, _, _, ht⟩
 
 private theorem cohn_tree_vertex (k : ℕ) (ℓ : ℤ) (w : List Bool) :
     CohnVertex k (genCohnTree k ℓ w) := by

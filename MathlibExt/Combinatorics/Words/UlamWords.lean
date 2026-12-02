@@ -995,7 +995,6 @@ private theorem spaced_iff (a b : ℕ) (hab : 2 ≤ a + b) :
 termination_by a + b
 decreasing_by all_goals omega
 
-
 private theorem count_letters (w : List Bool) : w.count false + w.count true = w.length := by
   induction w with
   | nil => rfl
@@ -1111,6 +1110,19 @@ private theorem adjacent_two (n : ℕ) (hodd : n % 2 = 1) (a : ℕ)
   omega
 
 end two_mul_add_four_le_ulamWordCount
+
+open two_mul_add_four_le_ulamWordCount in
+/-- **Ulam words with one 101 block.** For natural numbers $a$ and $b$ with $a + b \ge 2$, the
+binary word $0^a 101 0^b$ ($a$ zeros, then the letters $1, 0, 1$, then $b$ zeros) is an Ulam word
+if and only if $a + b$ is odd.
+
+Source: Adutwum, Clark, Emerson, A. Sheydvasser, A. Sheydvasser, and Tougouma,
+*Distributions of Ulam Words up to Length 30*, INTEGERS 25 (2025), Article A102, Theorem 7
+(Theorem 3.6 of Bade, Cui, Labelle, and Li). -/
+public theorem isUlamWord_zeros_one_zero_one_zeros_iff (a b : ℕ) (hab : 2 ≤ a + b) :
+    IsUlamWord (List.replicate a false ++ [true, false, true] ++ List.replicate b false) ↔
+      (a + b) % 2 = 1 :=
+  spaced_iff a b hab
 
 open two_mul_add_four_le_ulamWordCount in
 /-- **Linear lower bound on the number of Ulam words.** For every natural number $n \ge 6$, the
