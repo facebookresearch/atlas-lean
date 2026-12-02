@@ -67,6 +67,20 @@ example : tank.field 2 6 = 0 ↔ IsSteadyState 1 2 2 (1 / 2, 2) := by
   convert h using 2
   norm_num [tank]
 
+-- At the hand-computed steady state the combined theorem preserves physical temperature and
+-- admissible initial concentration as well as the steady balances.
+example : (0 < (2 : ℝ) ∧ IsSteadyState 1 2 2 (1 / 2, 2)) ∧
+    ((1 / 2 : ℝ) ∈ Set.Icc 0 1 ∧ 0 < (2 : ℝ)) := by
+  obtain ⟨_, heq, hini⟩ := nondimensionalization_correspondences tank (fun _ ↦ 2) (fun _ ↦ 6)
+    (Set.Icc 0 1)
+  have h := (heq 2 6).mp ⟨by norm_num, dimensional_check⟩
+  rw [scales.2.1, scales.2.2.1, scales.2.2.2] at h
+  constructor
+  · norm_num [tank] at h ⊢
+    exact h
+  · have hi := hini.mp ⟨by norm_num [tank, Set.mem_Icc], by norm_num⟩
+    convert hi using 1 <;> norm_num [tank]
+
 -- Keeping conversion fixed but changing the temperature breaks the energy balance.
 example : tank.field 2 5 ≠ 0 := by
   intro h
@@ -99,7 +113,8 @@ example : ∀ τ ∈ Set.Icc (0 : ℝ) 2, HasDerivWithinAt (fun s ↦ pathC (s /
       constructor <;> linarith
     · rintro ⟨hτ, hτ'⟩
       exact ⟨τ / 2, ⟨by linarith, by linarith⟩, by ring⟩
-  have hs := (nondimensionalization neutral pathC (fun _ ↦ 3) (Set.Icc 0 1)).mp (by
+  have hscale := (nondimensionalization_correspondences neutral pathC (fun _ ↦ 3) (Set.Icc 0 1)).1
+  have hs := hscale.mp (by
     intro t _
     rw [neutral_field]
     refine ⟨by norm_num, ?_, hasDerivWithinAt_const _ _ _⟩
