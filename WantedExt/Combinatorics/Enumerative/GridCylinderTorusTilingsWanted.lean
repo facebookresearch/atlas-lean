@@ -270,7 +270,6 @@ public theorem_wanted cylinder_r2f_odd {T : Type*} [Fintype T] [DecidableEq T]
 -- `rectangularTorus_identity` is proved in
 -- `MathlibExt.Combinatorics.Enumerative.GridCylinderTorusTilings`.
 
-
 /-- **Half-turn fixed points on the rectangular torus, both sides odd.** Let $T$ be a finite
 set of tile designs, $\sigma$ a permutation of $T$ with $\sigma^2 = 1$, and $n, m$ positive odd
 integers. For a shift $(a, b) \in \mathbb{Z}/n \times \mathbb{Z}/m$, count the maps
@@ -287,8 +286,6 @@ public theorem_wanted rectangularTorus_r2_odd_odd {T : Type*} [Fintype T] [Decid
     (hn : Odd n) (hm : Odd m) :
     torusShiftSum n m (cellR2 n m) σ =
       n * m * Fintype.card T ^ ((n * m - 1) / 2) * tileFixedCount σ 1
-
-
 
 /-- **Torus fixed-tiling sum for the reflection $f$, $n$ even.** Let $n$ and $m$ be positive
 integers with $n$ even, let $T$ be a finite set of tiles, let $\sigma$ be a permutation of $T$ with
@@ -599,7 +596,6 @@ public theorem_wanted squareTorus_r3f {T : Type*} [Fintype T] [DecidableEq T]
         ∑ d ∈ n.divisors.filter Even,
           Nat.totient d * Fintype.card T ^ (n ^ 2 / (2 * d)))
 
-
 /-- **The dihedral action on the cells of the square grid.** For a natural number $n$, let $r$ and
 $f$ be the maps of $(\mathbb{Z}/n\mathbb{Z})^2$ (for $n \ge 1$, the cells of the $n \times n$ grid)
 given by $r(x, y) = (-1 - y, x)$ (the quarter-turn) and $f(x, y) = (-1 - x, y)$ (the
@@ -635,7 +631,6 @@ grid) sends the reflection $sr_0$ to the reflection $f$, $(x, y) \mapsto (-1 - x
 Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylinder, and Torus*,
         Journal of Integer Sequences 27 (2024), Article 24.6.1, Definition 1.4.2. -/
 public theorem squareCellAction_sr_zero (n : ℕ) : squareCellAction n (.sr 0) = cellF n n := rfl
-
 
 /-- **Burnside count of torus tilings under the rectangle group.** Let $T$ be a finite set of tile
 designs and let $n, m \ge 1$. Let $R$ be a subgroup of the dihedral group of order $8$, whose
