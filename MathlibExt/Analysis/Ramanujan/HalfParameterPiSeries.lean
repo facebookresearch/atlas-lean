@@ -1,6 +1,15 @@
 /-
-Adapted from RamanujanTau/RamanujanPi.lean in tomdif/RamanujanLean, revision
-2ac9ad2c3e2b4157dc28cf7666402e242b806422. Ported to Lean 4.36.
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
+Both telescoping proofs are adapted from RamanujanTau/RamanujanPi.lean in tomdif/RamanujanLean
+at 2ac9ad2c3e2b4157dc28cf7666402e242b806422. The original code for both identities is
+licensed as follows. The port and public interfaces have been modified for this library.
 
 MIT License
 
@@ -27,8 +36,8 @@ SOFTWARE.
 module
 
 public import Mathlib.Analysis.Real.Pi.Wallis
+public import Mathlib.RingTheory.Polynomial.Pochhammer
 import Mathlib.Analysis.SpecificLimits.Normed
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # Two hypergeometric series for the reciprocal of π
@@ -43,7 +52,14 @@ open Real Finset Filter
 open scoped Topology Nat
 
 /-- The product `(a)ₙ = ∏ᵢ₌₀ⁿ⁻¹ (a + i)` used in the telescoping proof. -/
-@[expose] public noncomputable def ph (a : ℝ) (n : ℕ) : ℝ := ∏ i ∈ range n, (a + i)
+private noncomputable def ph (a : ℝ) (n : ℕ) : ℝ := ∏ i ∈ range n, (a + i)
+
+private lemma ph_eq_eval (a : ℝ) (n : ℕ) : ph a n = (ascPochhammer ℝ n).eval a := by
+  induction n with
+  | zero => simp [ph]
+  | succ n ih =>
+    rw [ascPochhammer_succ_eval, ← ih]
+    simp [ph, Finset.prod_range_succ]
 
 private lemma ph_zero (a : ℝ) : ph a 0 = 1 := by simp [ph]
 
@@ -364,8 +380,9 @@ private theorem S_zero : S 0 = 2 * √2 / π := by
 
 /-- **Ramanujan-type series for `1/π`**: `Σ (−1)ⁿ (6n+1) ((1/2)_n)³/(n!³ 8ⁿ) = 2√2/π`. -/
 public theorem ramanujan_pi_series :
-    HasSum (fun n : ℕ => (-1) ^ n * (6 * n + 1) * ph (1 / 2) n ^ 3
+    HasSum (fun n : ℕ => (-1) ^ n * (6 * n + 1) * ((ascPochhammer ℝ n).eval (1 / 2)) ^ 3
       / ((n ! : ℝ) ^ 3 * 8 ^ n)) (2 * √2 / π) := by
+  simp only [← ph_eq_eval]
   rw [← S_zero]
   convert (summable_F 0).hasSum using 1 <;> try rfl
   funext n
@@ -566,7 +583,9 @@ end Four
 /-- **Ramanujan's first series for `1/π`** (*Modular equations and approximations to π*, 1914):
 `Σ (6n+1) ((1/2)_n)³/(n!³ 4ⁿ) = 4/π`, i.e. `1 + 7·(1/2)³/4 + 13·((1·3)/(2·4))³/4² + ⋯ = 4/π`. -/
 public theorem ramanujan_first_pi_series :
-    HasSum (fun n : ℕ => (6 * n + 1) * ph (1 / 2) n ^ 3 / ((n ! : ℝ) ^ 3 * 4 ^ n)) (4 / π) := by
+    HasSum (fun n : ℕ => (6 * n + 1) * ((ascPochhammer ℝ n).eval (1 / 2)) ^ 3 /
+      ((n ! : ℝ) ^ 3 * 4 ^ n)) (4 / π) := by
+  simp only [← ph_eq_eval]
   rw [← Four.S_zero]
   convert (Four.summable_F 0).hasSum using 1 <;> try rfl
   funext n
