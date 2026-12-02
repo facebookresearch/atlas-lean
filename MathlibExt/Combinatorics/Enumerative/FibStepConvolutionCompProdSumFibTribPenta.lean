@@ -37,9 +37,9 @@ compares coefficients.
 
 @[expose] public section
 
-namespace MathlibExt.Combinatorics.Enumerative.FibStepConvolutionCompProdSumFibTribPenta
+namespace MathlibExt.Combinatorics.Enumerative.FibStepConvolutionWanted
 
-open MathlibExt.Combinatorics.Enumerative.FibStepConvolutionWanted PowerSeries
+open PowerSeries
 
 -- Clear the three denominators and check the resulting polynomial identity.
 private lemma fibStepGF_fib_trib_penta :
@@ -97,4 +97,4 @@ theorem two_mul_compProdSum_fib_trib_penta (n : ℕ)
   rw [cast_compProdSum_fibStep, Fin.prod_univ_three]
   exact h
 
-end MathlibExt.Combinatorics.Enumerative.FibStepConvolutionCompProdSumFibTribPenta
+end MathlibExt.Combinatorics.Enumerative.FibStepConvolutionWanted
