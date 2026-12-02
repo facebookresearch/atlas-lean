@@ -840,4 +840,14 @@ public theorem sum_filePlacementWeight_block (m : ℕ) (hm : 2 ≤ m) (b : List 
   rw [hext]
   exact sum_extensions_eq_zero m hR hG hs hd hfull
 
+/-- Summing a function of a file placement after appending one column splits
+into the placements that leave it empty and the placements that choose one
+of its rows. -/
+public theorem sum_filePlacements_append (b : List ℕ) (h : ℕ)
+    (v : Finset (ℕ × ℕ) → ℤ) :
+    ∑ G ∈ filePlacements (b ++ [h]), v G =
+      ∑ F ∈ filePlacements b,
+        (v F + ∑ r ∈ Finset.range h, v (insert (b.length, r) F)) :=
+  weightedFileNumber_factorization.sum_append b h v
+
 end MetaMathlibExt
