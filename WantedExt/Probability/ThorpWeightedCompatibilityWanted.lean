@@ -37,17 +37,21 @@ namespace WantedExt.Probability.ThorpWeightedCompatibilityWanted
 open scoped BigOperators
 
 open Classical in
-/-- The weighted compatibility estimate stated in Theorem 1.1, equation (1), p. 4 of
-OpenAI's preprint [*Compatibility entropy and the spectrum of a Thorp sweep*](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Compatibility-entropy-and-the-spectrum-of-a-Thorp-sweep-September-26-2026/paper.pdf).
+/-- The balanced-rectangle form of the weighted compatibility estimate from Theorem 1.1,
+equation (1), p. 4 of OpenAI's preprint
+[*Compatibility entropy and the spectrum of a Thorp sweep*](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Compatibility-entropy-and-the-spectrum-of-a-Thorp-sweep-September-26-2026/paper.pdf).
 For sufficiently large balanced rectangles, the normalized joint average of the product
 of nonnegative weights, set to zero on incompatible pairs, is bounded by the product of
 separate linewise power means times `exp (C₀ * n ^ (54 / 100))`. The joint uniform average
 is over the Cartesian product of all row and column permutation families, so the line
 choices are independent. Constants are uniform in the dimensions and the weights.
 
-The [pinned Lean comparator](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ThorpWeightedCompatibility.lean#L9-L44)
-uses the same compatibility condition, with uniform averages written explicitly as sums
-divided by cardinalities. This declaration states the estimate without a Lean proof. -/
+The paper states Theorem 1.1 for a deck of size `2 ^ d`, with both side lengths powers
+of two. Proposition 3.2 and the proof of Theorem 1.1 (pp. 13–15) use the balance bounds
+rather than the dyadic side lengths for this estimate. The
+[pinned Lean comparator](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ThorpWeightedCompatibility.lean#L9-L44)
+states the estimate for arbitrary balanced rectangles, as here, with uniform averages
+written explicitly as sums divided by cardinalities. No Lean proof is supplied here. -/
 public theorem_wanted thorp_weighted_compatibility :
     ∃ L C₀ m₀ : ℝ, 0 < L ∧ 0 < C₀ ∧ 0 < m₀ ∧
       ∀ A D : ℕ,
