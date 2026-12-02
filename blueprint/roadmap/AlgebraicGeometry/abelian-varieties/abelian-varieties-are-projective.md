@@ -16,7 +16,7 @@ abelian scheme need not be projective over its base.
 
 ## Depends on
 
-- [Abelian scheme](abelian-scheme.md), for abelian varieties over a field
+- [Abelian scheme](abelian-schemes/abelian-scheme.md), for abelian varieties over a field
 
 ## Proof depends on
 

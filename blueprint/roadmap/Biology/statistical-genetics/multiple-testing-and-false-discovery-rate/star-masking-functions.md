@@ -13,6 +13,10 @@ $$\mathbb{E}[h(u) \mid g(u)] = \mathbb{E}[h(u)] = 1 \quad \text{almost surely}. 
 
 Example: $h(p) = 2\,\mathbf 1\{p \ge 1/2\}$ gives $s(p) = 1-p$ and $g(p) = \min\{p, 1-p\}$; a masked value $g(p) = q < 1/2$ leaves exactly the two candidates $p \in \{q, 1-q\}$.
 
+## Depends on
+
+- [Conditional expectation given a σ-field](../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
+
 ## Expansion
 
 $H$ is convex (its derivative $h-1$ is non-decreasing) with $H(0) = H(1) = 0$, so it decreases then increases and each level set in its range has one point on each side of the minimizer; $s$ maps one to the other. Conditional on $g(u) = q$, $u$ sits at $q$ or $s(q)$ with probabilities proportional to $1$ and $|s'(q)|$, and $H(s(q)) = H(q)$ differentiated gives $(h(s(q))-1)s'(q) = h(q)-1$, which is exactly the statement that the conditional mean of $h$ is $1$. A non-decreasing null density tilts mass toward the larger point $s(q)$, where $h$ is larger, giving the proposition.
