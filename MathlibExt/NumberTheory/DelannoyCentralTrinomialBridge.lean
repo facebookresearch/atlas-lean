@@ -60,7 +60,7 @@ public theorem centralTrinomial_eq_generalizedCentralTrinomial
   have hcoeff : MetaMathlibExt.centralTrinomial a b n = (Q ^ n).coeff n := by
     simpa only [Q, Int.cast_id] using
       MetaMathlibExt.centralTrinomial_cast_eq_coeff (R := ℤ) a b n
-  rw [hcoeff, MetaMathlibExt.generalizedCentralTrinomial]
+  rw [hcoeff, MetaMathlibExt.generalizedCentralTrinomial_eq_coeff]
   change (Q ^ n).coeff n = (G ^ n).coeff n
   by_cases ha : a = 0
   · subst a

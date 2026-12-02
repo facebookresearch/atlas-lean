@@ -164,6 +164,13 @@ public theorem centralTrinomial_cast_eq_coeff {R : Type*} [CommRing R] (a b : �
         Polynomial.C (a : R)) ^ n).coeff n := by
   rw [centralTrinomial, trinomialLaurent, cast_linearLaurentForm_pow_coeff_zero]
 
+-- The coefficients at opposite exponents of a symmetric Laurent power agree.
+private theorem coeff_trinomialLaurent_pow_neg (a b : ℤ) (n : ℕ) (j : ℤ) :
+    (trinomialLaurent a b ^ n).coeff j = (trinomialLaurent a b ^ n).coeff (-j) := by
+  have hinv : invert (trinomialLaurent a b) = trinomialLaurent a b := by
+    simp [trinomialLaurent, add_comm, add_left_comm]
+  simpa only [map_pow, hinv] using invert_apply (trinomialLaurent a b ^ n) j
+
 /-- **Generalized Motzkin numbers from three central trinomial coefficients.** For integers $a$, $b$
 let $T_r$ and $M_r$ be the constant terms of $(a x^{-1} + b + a x)^r$ and of
 $(a x^{-1} + b + a x)^r (1 - x^2)$, the generalized central trinomial coefficients and generalized
@@ -180,10 +187,7 @@ public theorem generalizedMotzkin_centralTrinomial_relation
       (4 * a ^ 2 - b ^ 2) * centralTrinomial a b n +
         2 * b * centralTrinomial a b (n + 1) -
           centralTrinomial a b (n + 2) := by
-  have hinv : invert (trinomialLaurent a b) = trinomialLaurent a b := by
-    simp [trinomialLaurent, add_comm, add_left_comm]
-  have hsym : (trinomialLaurent a b ^ n).coeff 2 = (trinomialLaurent a b ^ n).coeff (-2) := by
-    simpa only [map_pow, hinv] using invert_apply (trinomialLaurent a b ^ n) 2
+  have hsym := coeff_trinomialLaurent_pow_neg a b n 2
   simp only [generalizedMotzkin, centralTrinomial, mul_sub, mul_one, AddMonoidAlgebra.coeff_sub,
     Finsupp.sub_apply, T, AddMonoidAlgebra.coeff_mul_single_apply,
     generalizedMotzkin_centralTrinomial_relation.coeff_pow_succ]
@@ -324,13 +328,15 @@ INTEGERS 26 (2026), Article A22, Definitions. -/
 @[expose] public noncomputable def a005717 (n : ℕ) : ℤ :=
   (trinomialLaurent 1 1 ^ n * T 1).coeff 0
 
--- Twice A005717 is the difference of consecutive central trinomial coefficients.
+/-- **A005717 as a difference of central trinomial coefficients.** For every natural number `n`,
+twice the constant coefficient of `x * (x⁻¹ + 1 + x) ^ n` is the difference of the central
+trinomial coefficients at `n + 1` and `n`.
+
+Source: Nadav Kohen, *Density and Symmetry in the Generalized Motzkin Numbers Modulo p*,
+INTEGERS 26 (2026), Article A22, Proposition 6, first line of the proof (p. 15). -/
 public theorem two_mul_a005717 (n : ℕ) :
     2 * a005717 n = centralTrinomial 1 1 (n + 1) - centralTrinomial 1 1 n := by
-  have hinv : invert (trinomialLaurent 1 1) = trinomialLaurent 1 1 := by
-    simp [trinomialLaurent, add_comm, add_left_comm]
-  have hsym : (trinomialLaurent 1 1 ^ n).coeff 1 = (trinomialLaurent 1 1 ^ n).coeff (-1) := by
-    simpa only [map_pow, hinv] using invert_apply (trinomialLaurent 1 1 ^ n) 1
+  have hsym := coeff_trinomialLaurent_pow_neg 1 1 n 1
   have ha : a005717 n = (trinomialLaurent 1 1 ^ n).coeff (-1) := by
     simp only [a005717, T, AddMonoidAlgebra.coeff_mul_single_apply]
     norm_num
