@@ -390,9 +390,7 @@ public theorem sum_neg_one_pow_gammaBinom_of_poly_identity (s n m r : ℕ)
     refine Polynomial.funext fun z ↦ ?_
     simp only [eval_finsetSum, eval_mul, eval_C, eval_pow, eval_add, eval_one, eval_X, mul_assoc]
     have hz := (hP (-(1 + z))).symm
-    have hneg (a : ℂ) (k : ℕ) : (-a) ^ k = (-1) ^ k * a ^ k := by
-      rw [← mul_pow, neg_one_mul]
-    simpa only [show 1 + -(1 + z) = -z by ring, hneg (1 + z), hneg z, mul_assoc] using hz
+    simpa only [show 1 + -(1 + z) = -z by ring, neg_pow (1 + z), neg_pow z, mul_assoc] using hz
   rw [hv']
   calc
     _ = ∑ k ∈ Icc m r, (g k * (-1) ^ k) * shiftedMoment t k := by
