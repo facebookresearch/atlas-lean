@@ -88,8 +88,9 @@ example (w : ℕ → ℤ) (hw : ∀ k, w (k + 2) = w (k + 1) + w k) (n : ℕ) :
         lucasURestrictedPeriod fibonacciLucasParams 3 = 2 ∨
         lucasURestrictedPeriod fibonacciLucasParams 3 = 3 := by omega
     rcases hs with h | h | h <;> rw [h] at hdvd <;> revert hdvd <;> decide
-  have h := (lucasUPeriod_isPeriod_of_secondOrder fibonacciLucasParams 3 (by decide) hcop w
-    (by simpa [fibonacciParams_values.1, fibonacciParams_values.2, sub_neg_eq_add] using hw)).2.2.2 n
+  have h := (lucasUPeriod_isPeriod_of_secondOrder fibonacciLucasParams 3 (by decide) hcop
+    w (by simpa [fibonacciParams_values.1, fibonacciParams_values.2, sub_neg_eq_add]
+      using hw)).2.2.2 n
   rw [hρ, lucasU_fibonacciLucasParams] at h
   exact h.trans ((by decide : ((Nat.fib (4 + 1) : ℕ) : ℤ) ≡ 2 [ZMOD 3]).mul_right _)
 
