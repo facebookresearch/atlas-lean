@@ -421,33 +421,9 @@
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "0dfcd4f8258356bbfe69e2cb02f35488ddd9817047358dca9974740a9f7a7b32"
     },
-    {
-      "path": "MathlibExt/Algebra/Category/ModuleCat/TensorHomFinite.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "150c250e50c401d9e4c050ef6445b2a58e386689fbca54f897c239c52e3dcdff",
-      "rationale": "General homological algebra API adapted to canonical Atlas owners and mathematical documentation; original maps, statements and independent universes are retained. Give balanced tensor/universe/Tor, scalar-resolution, Hom and Ext prerequisites mathematical docstrings with actual noncommutative endpoint rings, finite/projective/flat hypotheses, long-exact arrows, integer sign formulas and independent worlds. All current proof/code/name/privacy/import/option/legal tokens remain unchanged.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "ce97f4611de7545d3b61b216b617eec31b2ba0dfe5157579fa276ea6d8554169"
-    },
-    {
-      "path": "MathlibExt/Algebra/Category/ModuleCat/TensorHomFiniteFactor.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "fd123dd80498d2b1c67b640f0156920ee3f04da02c77b8f9ba2f4d460c22e5b5",
-      "rationale": "General homological algebra API adapted to canonical Atlas owners and mathematical documentation; original maps, statements and independent universes are retained. Give balanced tensor/universe/Tor, scalar-resolution, Hom and Ext prerequisites mathematical docstrings with actual noncommutative endpoint rings, finite/projective/flat hypotheses, long-exact arrows, integer sign formulas and independent worlds. All current proof/code/name/privacy/import/option/legal tokens remain unchanged.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "d1eb4b730c61acd4aa565cd01c0b13f28ace8ee47604fd6a644168597b8c6a15"
-    },
-    {
-      "path": "MathlibExt/Algebra/Category/ModuleCat/TensorIntegerProductFiniteFactor.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "33ceb73104a31ecc664c0e494a3806b54b9fe34fd67812efc8a63fb0d0842936",
-      "rationale": "General homological algebra API adapted to canonical Atlas owners and mathematical documentation; original maps, statements and independent universes are retained. Give balanced tensor/universe/Tor, scalar-resolution, Hom and Ext prerequisites mathematical docstrings with actual noncommutative endpoint rings, finite/projective/flat hypotheses, long-exact arrows, integer sign formulas and independent worlds. All current proof/code/name/privacy/import/option/legal tokens remain unchanged.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "695407aeafda8d11f171720bb42aa9936735cd5f74bf7761351b6d78ba95a72e"
-    },
+    {"path": "MathlibExt/Algebra/Category/ModuleCat/TensorHomFinite.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fb6cd2a04ba47ba160d658938603ac9a93d2aa410288cc1e3f2e793d89c06d2f", "rationale": "Use the canonical module action and scalar tower from Module.IsTorsionBySet, obtained from the existing annihilator inclusion by Module.isTorsionBySet_iff_subset_annihilator. Replace only the removed annihilator-quotient wrapper references in tensor finiteness proofs and add the direct native torsion import. All public statements, hypotheses, tensor maps, finite/projective conclusions, semiring/ring parameters and independent universes are preserved; no obsolete wrapper is restored.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "ce97f4611de7545d3b61b216b617eec31b2ba0dfe5157579fa276ea6d8554169"},
+    {"path": "MathlibExt/Algebra/Category/ModuleCat/TensorHomFiniteFactor.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "763d462d0905cc623688f0aebb558270df8871f9c220310a972cb09b162c49e7", "rationale": "Use the canonical module action and scalar tower from Module.IsTorsionBySet, obtained from the existing annihilator inclusion by Module.isTorsionBySet_iff_subset_annihilator. Replace only the removed annihilator-quotient wrapper references in tensor finiteness proofs and add the direct native torsion import. All public statements, hypotheses, tensor maps, finite/projective conclusions, semiring/ring parameters and independent universes are preserved; no obsolete wrapper is restored.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "d1eb4b730c61acd4aa565cd01c0b13f28ace8ee47604fd6a644168597b8c6a15"},
+    {"path": "MathlibExt/Algebra/Category/ModuleCat/TensorIntegerProductFiniteFactor.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "021d53ab4cf2dc031fb6a7f50ea79ed3d9f824e1b02126055c0d790f48ca5b6e", "rationale": "Use the canonical module action and scalar tower from Module.IsTorsionBySet, obtained from the existing annihilator inclusion by Module.isTorsionBySet_iff_subset_annihilator. Replace only the removed annihilator-quotient wrapper references in tensor finiteness proofs and add the direct native torsion import. All public statements, hypotheses, tensor maps, finite/projective conclusions, semiring/ring parameters and independent universes are preserved; no obsolete wrapper is restored.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "695407aeafda8d11f171720bb42aa9936735cd5f74bf7761351b6d78ba95a72e"},
     {
       "path": "MathlibExt/Algebra/Category/ModuleCat/TensorMonad.lean",
       "backport": "not-needed",
@@ -767,15 +743,7 @@
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "342a75aac7879803d829a91e8054bb2bb314493b6a3c58f23ddd1a5d75eba4e9"
     },
-    {
-      "path": "MathlibExt/Algebra/Homology/CochainComplex/TensorHom/Basic.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "87ca2b2be15d88cedb5631a28755f85ac08911c6592e92ef06697299aff0b1c7",
-      "rationale": "Retain full signed integer cochain tensor totalization with independent carrier universes. Remove the unused compatibility instance alias/comment, prove mapAt_precomp_postcomp directly from main mapBifunctorMap_comp with independent universes, and remove the compiler-reported unused simp arguments and overlong lines. The tensor differential and its odd sign are unchanged and tested. Explicitly unfold the wrapper tensor object and native map₂HomologicalComplex in the composition proof, preserving independent universes and the generic native composition theorem.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "72df3ac92b8c9c2c352e6ce305374d9976e44791ba69ab22934ba2c805cc4a00"
-    },
+    {"path": "MathlibExt/Algebra/Homology/CochainComplex/TensorHom/Basic.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6b930f36b4123f602e761c3a16588da2a052ff9fe3e877a768632355fc0a0ab0", "rationale": "Build full tensor products and simultaneous maps of integer cochain complexes of modules over a commutative ring, with independent factor carrier universes. The totalization instance supplies each diagonal coproduct; the separate d_mkAt theorem proves the signed differential formula. Document the map composition law with its CommRing and integer-module setting, preserving the source maps and tensor signs.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "72df3ac92b8c9c2c352e6ce305374d9976e44791ba69ab22934ba2c805cc4a00"},
     {
       "path": "MathlibExt/Algebra/Homology/CochainComplex/TensorHom/BoundedSupport.lean",
       "backport": "pending",
@@ -1364,15 +1332,7 @@
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "b2d0018c8db0284efcb0d74163cc35a2f7a43889d5876e899491ca47666a47de"
     },
-    {
-      "path": "MathlibExt/Algebra/Homology/HomComplex/LinearFunctor.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "e955fda7a8f2c6f3baaba57671e83fc1c1315d8bc27531b144bd8cdb89399efb",
-      "rationale": "Full-product integer Hom-complex bifunctors, linear pre/postcomposition and the additive forgetful comparison, with no bounded-support restriction. Adapt mathematical documentation and native coefficient/degree-transport proof boundaries at the retained source snapshot; preserve the actual upstream digest, public hypotheses, signs, constructed maps and legal credits. This export selects the complete source unchanged.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "ebce38e54c9afb19bb4e059d903e04a9c185399b2d7e712ff379322260667d8a"
-    },
+    {"path": "MathlibExt/Algebra/Homology/HomComplex/LinearFunctor.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6f87563f33877633cf47efe417c8e1034d33f444155f10ab168f83fa32fb04db", "rationale": "Replace the parallel linear Hom object, functor and scalar-forgetting isomorphism by compatibility abbreviations to the existing native/DGSource constructions. Move simultaneous-map, additive and forgetful naturality laws onto the canonical API, preserving the original independent scalar, object and morphism universes and public contracts.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "ebce38e54c9afb19bb4e059d903e04a9c185399b2d7e712ff379322260667d8a"},
     {
       "path": "MathlibExt/Algebra/Homology/HomComplex/LinearHomotopy.lean",
       "backport": "pending",
