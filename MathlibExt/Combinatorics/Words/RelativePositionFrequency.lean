@@ -61,10 +61,10 @@ private theorem tendsto_letterPosition_div {w : ℕ → Bool} {α : Bool} {d : �
   let p := fun i => w i = α
   have hinf : (Set.ofPred p).Infinite := by
     apply Nat.infinite_of_hasDensity_pos (α := d) _ hd.ne'
+    rw [Set.hasDensity_nat_iff]
     apply hfreq.congr
     intro m
-    simp only [Set.partialDensity, Set.inter_univ, Set.univ_inter, Set.ncard_Iio_nat,
-      letterCount_eq_count, Nat.count_eq_card_filter_range, ← Set.ncard_coe_finset,
+    simp only [letterCount_eq_count, Nat.count_eq_card_filter_range, ← Set.ncard_coe_finset,
       Finset.coe_filter, Finset.mem_range]
     rw [Set.inter_comm]
     rfl
