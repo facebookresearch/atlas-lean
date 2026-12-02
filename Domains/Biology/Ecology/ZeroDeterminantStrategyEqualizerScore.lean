@@ -123,7 +123,8 @@ public theorem zeroDeterminant_linear_relation {R S T P α β γ : ℝ} {p : Fin
   have hsum : v 0 + v 1 + v 2 + v 3 = 1 := by
     simpa [Fin.sum_univ_four, add_assoc] using (isStationary_iff.mp hv).2.2
   rw [hzd] at hzero
-  simp only [dotProduct, Fin.sum_univ_four] at hzero ⊢
+  simp only [dotProduct, Fin.sum_univ_four,
+    ZeroDeterminantStrategyMarginals.payoffX_apply_one] at hzero ⊢
   linear_combination hzero - γ * hsum
 
 end Domains.Biology.Ecology.ZeroDeterminantStrategyEqualizerScore
