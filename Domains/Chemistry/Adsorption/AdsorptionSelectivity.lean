@@ -28,8 +28,11 @@ it need not. Selectivity can vary with composition and pressure through the equi
 Under a common-capacity competitive Langmuir loading law the fugacity convention instead gives
 the constant affinity ratio.
 
-Reference: R. Krishna and J. M. van Baten, *ACS Omega* 6 (2021), 15499–15513,
-[Eq. (1)](https://doi.org/10.1021/acsomega.1c02136).
+R. Krishna and J. M. van Baten, *ACS Omega* 6 (2021), 15499–15513,
+[Eq. (1)](https://doi.org/10.1021/acsomega.1c02136), use `yᵢ = fᵢ / ∑ₖ fₖ`. With positive
+fugacities, the common sum cancels, so their fugacity and composition ratios agree. Here the
+bulk mole fractions need not be normalized fugacities: under `fₖ = φₖ * yₖ * P`, the fugacity
+selectivity is the composition selectivity times `φⱼ / φᵢ` at nonzero pressure.
 -/
 
 @[expose] public section
@@ -86,9 +89,9 @@ theorem adsorptionSelectivity_fugacity_correction {qᵢ qⱼ fᵢ fⱼ yᵢ yⱼ
   rw [adsorptionSelectivity, adsorptionSelectivity, hfi, hfj, mul_div_mul_right _ _ hP,
     mul_div_mul_comm, mul_comm (φᵢ / φⱼ), div_mul_eq_div_div, div_eq_mul_inv _ (φᵢ / φⱼ), inv_div]
 
-/-- At common nonzero pressure with the same nonzero fugacity coefficient for both components,
-the two normalizations agree for all real loadings and mole fractions. Setting `φ = 1` gives
-the ideal-gas law `fᵢ = yᵢ * P`, `fⱼ = yⱼ * P`. -/
+/-- If `fᵢ = φ * yᵢ * P` and `fⱼ = φ * yⱼ * P` with the same `φ ≠ 0` and `P ≠ 0`, the two
+selectivities agree for all real loadings and mole fractions: the common factor `φ * P`
+cancels from the bulk ratio. The ideal gas is the special case `φ = 1`. -/
 theorem adsorptionSelectivity_equal_coefficients {qᵢ qⱼ fᵢ fⱼ yᵢ yⱼ φ P : ℝ}
     (hφ : φ ≠ 0) (hP : P ≠ 0) (hfi : fᵢ = φ * yᵢ * P) (hfj : fⱼ = φ * yⱼ * P) :
     adsorptionSelectivity qᵢ qⱼ fᵢ fⱼ = adsorptionSelectivity qᵢ qⱼ yᵢ yⱼ := by
@@ -102,9 +105,10 @@ theorem adsorptionSelectivity_of_adsorbed_fractions (qᵢ qⱼ yᵢ yⱼ : ℝ) 
     adsorptionSelectivity (qᵢ / qTot) (qⱼ / qTot) yᵢ yⱼ = adsorptionSelectivity qᵢ qⱼ yᵢ yⱼ := by
   simp only [adsorptionSelectivity, div_div_div_cancel_right₀ hTot]
 
-/-- For positive bulk data and arbitrary real loadings, selectivity exceeds one exactly when
-the loading ratio exceeds the bulk ratio. For bulk mole fractions this is relative enrichment;
-for fugacities it compares only with the fugacity ratio. -/
+/-- For positive bulk data and arbitrary real loadings, selectivity exceeds one exactly when the
+loading ratio exceeds the bulk ratio. For positive equilibrium loadings `qᵢ > 0` and `qⱼ > 0`,
+using bulk mole fractions makes this a criterion for relative enrichment of `i` over `j`.
+Using fugacities compares only with the fugacity ratio. -/
 theorem one_lt_adsorptionSelectivity_iff (qᵢ qⱼ : ℝ) {xᵢ xⱼ : ℝ} (hxi : 0 < xᵢ) (hxj : 0 < xⱼ) :
     1 < adsorptionSelectivity qᵢ qⱼ xᵢ xⱼ ↔ xᵢ / xⱼ < qᵢ / qⱼ :=
   one_lt_div (div_pos hxi hxj)
