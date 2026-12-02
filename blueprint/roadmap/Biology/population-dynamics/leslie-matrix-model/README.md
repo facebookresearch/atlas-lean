@@ -34,3 +34,7 @@
 - [Growth at the Perron rate for a primitive Leslie matrix](tendsto-leslie-matrix-pow-mul-vec-div-po.md)
 - [Convergence of the age distribution for a primitive Leslie matrix](tendsto-leslie-age-distribution.md)
 - [A primitive Leslie matrix has an attracting stable age distribution](exists-stable-age-distribution.md)
+
+## Subtopics
+
+- [Age-by-stage classified matrix models](age-by-stage-classified-matrix-models/README.md)
