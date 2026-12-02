@@ -25,6 +25,15 @@ in terms of a single binomial coefficient. The Chu–Vandermonde identity then e
 alternating binomial transform. A differential equation for the generating series of the harmonic
 terms gives the shifted alternating exponential sum for every positive scale parameter.
 The partial-sum recursion gives alternating and binomial sums of hyperharmonic numbers.
+Taking a finite difference of the binomial convolution gives the formula of Theorem 6 for
+`λ, α > 0` and natural numbers `r ≤ n`.
+
+## References
+
+* Ömer Duran, Neşe Ömür and Sibel Koparal, *Generalized Degenerate Harmonic Numbers and Their
+  Applications with Riordan Arrays*, INTEGERS 24 (2024), Article A41, §1 and Theorems 1–6;
+  the binomial formula is Theorem 6 (p. 8), following equation (17).
+  https://math.colgate.edu/~integers/y41/y41.pdf
 -/
 
 namespace MetaMathlibExt
@@ -134,6 +143,15 @@ Their Applications with Riordan Arrays*, INTEGERS 24 (2024), Article A41, Sectio
 theorem generalizedDegenerateHyperharmonic_succ_zero (lam α : ℝ) (r : ℕ) :
     generalizedDegenerateHyperharmonic lam α (r + 1) 0 = 0 := by
   simp [generalizedDegenerateHyperharmonic]
+
+/-- **Successive indices of a positive-order hyperharmonic number.** Increasing the index
+from `n` to `n + 1` at order `r + 1` adds the order-`r` term at index `n + 1`, for all real
+parameters `lam` and `α` and natural indices `r` and `n`. -/
+theorem generalizedDegenerateHyperharmonic_succ_index (lam α : ℝ) (r n : ℕ) :
+    generalizedDegenerateHyperharmonic lam α (r + 1) (n + 1) =
+      generalizedDegenerateHyperharmonic lam α (r + 1) n +
+        generalizedDegenerateHyperharmonic lam α r (n + 1) := by
+  simp only [generalizedDegenerateHyperharmonic, Finset.sum_Icc_succ_top (Nat.le_add_left 1 n)]
 
 /-- **Generalized degenerate hyperharmonic numbers of order one.** For all real numbers
 $\lambda$ and $\alpha$ and every natural number $n$, the generalized degenerate hyperharmonic
@@ -577,17 +595,12 @@ theorem degenerateHyperharmonic_alternating_and_binomial_sums {lam α : ℝ}
   constructor
   · let diagonal (k : ℕ) := (-1 : ℝ) ^ k *
       generalizedDegenerateHyperharmonic lam α k (n + 1 - k)
-    have step (r m : ℕ) :
-        generalizedDegenerateHyperharmonic lam α (r + 1) (m + 1) =
-          generalizedDegenerateHyperharmonic lam α (r + 1) m +
-            generalizedDegenerateHyperharmonic lam α r (m + 1) := by
-      simp only [generalizedDegenerateHyperharmonic, Finset.sum_Icc_succ_top (Nat.le_add_left 1 m)]
     calc
       _ = ∑ k ∈ Finset.range (n + 1), (diagonal k - diagonal (k + 1)) := by
         refine Finset.sum_congr rfl fun k hk => ?_
         have hkn := Finset.mem_range_succ_iff.mp hk
         simp only [diagonal, show n + 1 - k = n - k + 1 by omega, Nat.add_sub_add_right]
-        rw [step k (n - k), pow_succ]
+        rw [generalizedDegenerateHyperharmonic_succ_index, pow_succ]
         ring
       _ = diagonal 0 - diagonal (n + 1) := Finset.sum_range_sub' _ _
       _ = _ := by
@@ -600,6 +613,58 @@ theorem degenerateHyperharmonic_alternating_and_binomial_sums {lam α : ℝ}
       Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, coeff_mk] at h
     rw [← h]
     exact Finset.sum_congr rfl fun k _ => by rw [Nat.add_comm k r]
+
+/-- **A binomial sum equal to a degenerate hyperharmonic number.** Let $\lambda > 0$ and
+$\alpha > 0$ be real numbers and let $r \le n$ be natural numbers. Write
+$\binom{\lambda}{j} = \lambda(\lambda - 1)\cdots(\lambda - j + 1)/j!$ and $H^s_{m,\lambda}(\alpha)$
+for the generalized degenerate hyperharmonic numbers of order $s$. Then
+$$
+\sum_{k=r}^{n} (-1)^{n-k} \frac{\binom{\lambda}{n-k+1}}{\lambda\, \alpha^{n-k+1}} \binom{k}{r} =
+H^{r+1}_{n-r+1,\lambda}(\alpha).
+$$
+
+The hypothesis $r \le n$ makes the summation range $r \le k \le n$ nonempty, as in the paper.
+
+Source: Ömer Duran, Neşe Ömür and Sibel Koparal, *Generalized Degenerate Harmonic Numbers and
+Their Applications with Riordan Arrays*, INTEGERS 24 (2024), Article A41, Theorem 6
+(`integers-2024-A41-thm-6`). -/
+theorem degenerateHyperharmonic_eq_binomial_sum {lam α : ℝ}
+    (hlam : 0 < lam) (hα : 0 < α) {n r : ℕ} (hrn : r ≤ n) :
+    ∑ k ∈ Finset.Icc r n,
+        (-1 : ℝ) ^ (n - k) * Ring.choose lam (n - k + 1) / (lam * α ^ (n - k + 1)) *
+          (k.choose r : ℝ) =
+      generalizedDegenerateHyperharmonic lam α (r + 1) (n - r + 1) := by
+  -- Rewrite the convolution with an extra zero term at the upper endpoint.
+  have convolution (m : ℕ) :
+      ∑ j ∈ Finset.range (m + 1),
+          ((j + r).choose r : ℝ) * generalizedDegenerateHarmonic lam α (m - j) =
+        generalizedDegenerateHyperharmonic lam α (r + 2) m := by
+    cases m with
+    | zero =>
+      simp [generalizedDegenerateHarmonic_zero, generalizedDegenerateHyperharmonic_succ_zero]
+    | succ m =>
+      rw [Finset.sum_range_succ, Nat.sub_self, generalizedDegenerateHarmonic_zero, mul_zero,
+        add_zero]
+      refine Eq.trans (Finset.sum_congr rfl fun j hj => ?_)
+        ((degenerateHyperharmonic_alternating_and_binomial_sums hlam hα m).2 r)
+      have hjm := Finset.mem_range_succ_iff.mp hj
+      rw [show m + 1 - j = m - j + 1 by omega]
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hrn
+  rw [← Finset.Ico_add_one_right_eq_Icc, Finset.sum_Ico_eq_sum_range,
+    show r + m + 1 - r = m + 1 by omega, Nat.add_sub_cancel_left]
+  calc
+    _ = generalizedDegenerateHyperharmonic lam α (r + 2) (m + 1) -
+        generalizedDegenerateHyperharmonic lam α (r + 2) m := by
+      rw [← convolution (m + 1), ← convolution m, Finset.sum_range_succ _ (m + 1),
+        Nat.sub_self, generalizedDegenerateHarmonic_zero, mul_zero, add_zero,
+        ← Finset.sum_sub_distrib]
+      refine Finset.sum_congr rfl fun j hj => ?_
+      have hjm := Finset.mem_range_succ_iff.mp hj
+      rw [show r + m - (r + j) = m - j by omega,
+        show m + 1 - j = m - j + 1 by omega, generalizedDegenerateHarmonic_succ,
+        Nat.add_comm r j]
+      ring
+    _ = _ := by rw [generalizedDegenerateHyperharmonic_succ_index, add_sub_cancel_left]
 
 end
 
