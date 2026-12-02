@@ -40,7 +40,7 @@ of rate `t / 50` per cM (`segmentLengthKernel`). In Lean: `HasLaw t (expMeasure 
   first recombination on either side are independent and exponential of rate `t / 50` per cM
   (the kernel `recombinationDistanceKernel ×ₖ recombinationDistanceKernel`), then given `t` their
   sum `D₁ + D₂` has the Erlang-2 law of rate `t / 50`
-  (`hasCondDistrib_add_of_hasCondDistrib_recombination`).
+  (`hasCondDistrib_add_of_recombinationDistance`).
 * **Length spanning a site.** `L` has the law `spanningLengthLaw N_e`, the mixture over `t` of the
   Erlang-2 laws (`hasLaw_spanningLengthLaw`). It has the density
   `p(l) = 100 * N_e ^ 2 * l / (50 + l * N_e) ^ 3` on `l ≥ 0`, and `0` on `l < 0`
@@ -223,13 +223,53 @@ theorem map_add_prod_recombinationDistanceKernel :
   · rw [recombinationDistanceKernel_apply_of_nonpos ht, segmentLengthKernel_apply_of_nonpos ht,
       Measure.dirac_prod_dirac, Measure.map_dirac, add_zero]
 
-theorem hasCondDistrib_add_of_hasCondDistrib_recombination {Ω : Type*} {mΩ : MeasurableSpace Ω}
+theorem hasCondDistrib_add_of_recombinationDistance {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {P : Measure Ω} [SFinite P] {t D₁ D₂ : Ω → ℝ}
     (h : HasCondDistrib (fun ω => (D₁ ω, D₂ ω)) t
       (recombinationDistanceKernel ×ₖ recombinationDistanceKernel) P) :
     HasCondDistrib (fun ω => D₁ ω + D₂ ω) t segmentLengthKernel P := by
   have h' := h.comp_left (f := fun p : ℝ × ℝ => p.1 + p.2) (by fun_prop)
   rwa [map_add_prod_recombinationDistanceKernel] at h'
+
+/-! ### Laws with a density on `l ≥ 0` -/
+
+private lemma ite_nonneg_of_nonneg {f : ℝ → ℝ} (hf0 : ∀ l, 0 ≤ l → 0 ≤ f l) (l : ℝ) :
+    0 ≤ (if 0 ≤ l then f l else 0) := by
+  split_ifs with hl
+  · exact hf0 l hl
+  · exact le_rfl
+
+private lemma measurable_ite {f : ℝ → ℝ} (hf : Measurable f) :
+    Measurable fun l : ℝ => if 0 ≤ l then f l else 0 :=
+  Measurable.ite (measurableSet_le measurable_const measurable_id) hf measurable_const
+
+private lemma measurable_ofReal_ite {f : ℝ → ℝ} (hf : Measurable f) :
+    Measurable fun l : ℝ => ENNReal.ofReal (if 0 ≤ l then f l else 0) :=
+  (measurable_ite hf).ennreal_ofReal
+
+-- A density supported on `l ≥ 0` gives `[u, v]`, for `0 ≤ u ≤ v`, the integral of its formula.
+private lemma withDensity_real_Icc {f : ℝ → ℝ} (hf : Measurable f) (hf0 : ∀ l, 0 ≤ l → 0 ≤ f l)
+    {u v : ℝ} (hu : 0 ≤ u) (huv : u ≤ v) :
+    (volume.withDensity fun l => ENNReal.ofReal (if 0 ≤ l then f l else 0)).real (Icc u v) =
+      ∫ l in u..v, f l := by
+  rw [Measure.real, withDensity_apply _ measurableSet_Icc,
+    ← integral_eq_lintegral_of_nonneg_ae (ae_of_all _ (ite_nonneg_of_nonneg hf0))
+      (measurable_ite hf).aestronglyMeasurable,
+    integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le huv]
+  refine intervalIntegral.integral_congr fun l hl => ?_
+  rw [uIcc_of_le huv] at hl
+  exact ite_eq_left (hu.trans (mem_Icc.1 hl).1)
+
+-- A density supported on `l ≥ 0` gives `[u, ∞)`, for `0 ≤ u`, the integral of its formula.
+private lemma withDensity_real_Ici {f : ℝ → ℝ} (hf : Measurable f) (hf0 : ∀ l, 0 ≤ l → 0 ≤ f l)
+    {u : ℝ} (hu : 0 ≤ u) :
+    (volume.withDensity fun l => ENNReal.ofReal (if 0 ≤ l then f l else 0)).real (Ici u) =
+      ∫ l in Ioi u, f l := by
+  rw [Measure.real, withDensity_apply _ measurableSet_Ici,
+    ← integral_eq_lintegral_of_nonneg_ae (ae_of_all _ (ite_nonneg_of_nonneg hf0))
+      (measurable_ite hf).aestronglyMeasurable,
+    integral_Ici_eq_integral_Ioi]
+  exact setIntegral_congr_fun measurableSet_Ioi fun l hl => ite_eq_left (hu.trans (le_of_lt hl))
 
 /-! ### The length of the segment spanning a site -/
 
@@ -311,40 +351,6 @@ theorem spanningLengthLaw_eq_withDensity {Ne : ℝ} (hNe : 0 < Ne) :
   exact lintegral_congr fun l => lintegral_exponentialPDF_mul_gammaPDF_two hNe l
 
 /-! ### Interval probabilities of the spanning length -/
-
--- A density supported on `l ≥ 0` gives `[u, v]`, for `0 ≤ u ≤ v`, the integral of its formula.
-private lemma withDensity_real_Icc {f : ℝ → ℝ} (hf : Measurable f) (hf0 : ∀ l, 0 ≤ l → 0 ≤ f l)
-    {u v : ℝ} (hu : 0 ≤ u) (huv : u ≤ v) :
-    (volume.withDensity fun l => ENNReal.ofReal (if 0 ≤ l then f l else 0)).real (Icc u v) =
-      ∫ l in u..v, f l := by
-  have hg0 : ∀ l, 0 ≤ (if 0 ≤ l then f l else 0) := fun l => by
-    split_ifs with hl
-    · exact hf0 l hl
-    · exact le_rfl
-  have hgm : Measurable fun l : ℝ => if 0 ≤ l then f l else 0 :=
-    Measurable.ite (measurableSet_le measurable_const measurable_id) hf measurable_const
-  rw [Measure.real, withDensity_apply _ measurableSet_Icc,
-    ← integral_eq_lintegral_of_nonneg_ae (ae_of_all _ hg0) hgm.aestronglyMeasurable,
-    integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le huv]
-  refine intervalIntegral.integral_congr fun l hl => ?_
-  rw [uIcc_of_le huv] at hl
-  exact ite_eq_left (hu.trans (mem_Icc.1 hl).1)
-
--- A density supported on `l ≥ 0` gives `[u, ∞)`, for `0 ≤ u`, the integral of its formula.
-private lemma withDensity_real_Ici {f : ℝ → ℝ} (hf : Measurable f) (hf0 : ∀ l, 0 ≤ l → 0 ≤ f l)
-    {u : ℝ} (hu : 0 ≤ u) :
-    (volume.withDensity fun l => ENNReal.ofReal (if 0 ≤ l then f l else 0)).real (Ici u) =
-      ∫ l in Ioi u, f l := by
-  have hg0 : ∀ l, 0 ≤ (if 0 ≤ l then f l else 0) := fun l => by
-    split_ifs with hl
-    · exact hf0 l hl
-    · exact le_rfl
-  have hgm : Measurable fun l : ℝ => if 0 ≤ l then f l else 0 :=
-    Measurable.ite (measurableSet_le measurable_const measurable_id) hf measurable_const
-  rw [Measure.real, withDensity_apply _ measurableSet_Ici,
-    ← integral_eq_lintegral_of_nonneg_ae (ae_of_all _ hg0) hgm.aestronglyMeasurable,
-    integral_Ici_eq_integral_Ioi]
-  exact setIntegral_congr_fun measurableSet_Ioi fun l hl => ite_eq_left (hu.trans (le_of_lt hl))
 
 private lemma spanningFormula_nonneg {Ne l : ℝ} (hNe : 0 < Ne) (hl : 0 ≤ l) :
     0 ≤ 100 * Ne ^ 2 * l / (50 + l * Ne) ^ 3 := by
@@ -429,6 +435,34 @@ theorem isProbabilityMeasure_spanningLengthLaw {Ne : ℝ} (hNe : 0 < Ne) :
   unfold spanningLengthLaw
   infer_instance
 
+/-! ### The expected fraction of sites in shared segments of a given length -/
+
+-- For a finite nonempty set `Γ` of sites, each under the model, the expected fraction of the
+-- sites whose spanning length lies in a measurable set `S` is `spanningLengthLaw N_e S`.
+theorem integral_fraction_eq_spanningLengthLaw {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    {P : Measure Ω} {ι : Type*} {Γ : Finset ι} (hΓ : Γ.Nonempty) {Ne : ℝ} (hNe : 0 < Ne)
+    {t L : ι → Ω → ℝ}
+    (h : ∀ γ ∈ Γ, HasLaw (t γ) (expMeasure Ne⁻¹) P ∧
+      HasCondDistrib (L γ) (t γ) segmentLengthKernel P)
+    {S : Set ℝ} (hS : MeasurableSet S) :
+    ∫ ω, (Γ.card : ℝ)⁻¹ * ∑ γ ∈ Γ, S.indicator 1 (L γ ω) ∂P = (spanningLengthLaw Ne).real S := by
+  obtain ⟨γ₀, hγ₀⟩ := hΓ
+  have := isProbabilityMeasure_expMeasure (inv_pos.2 hNe)
+  have hP : IsProbabilityMeasure P := (h γ₀ hγ₀).1.isProbabilityMeasure
+  have hL : ∀ γ ∈ Γ, HasLaw (L γ) (spanningLengthLaw Ne) P := fun γ hγ =>
+    hasLaw_spanningLengthLaw hNe (h γ hγ).1 (h γ hγ).2
+  have hint : ∀ γ ∈ Γ, ∫ ω, S.indicator (1 : ℝ → ℝ) (L γ ω) ∂P =
+      (spanningLengthLaw Ne).real S := fun γ hγ => by
+    rw [show (fun ω => S.indicator (1 : ℝ → ℝ) (L γ ω)) = S.indicator 1 ∘ L γ from rfl,
+      (hL γ hγ).integral_comp ((measurable_one.indicator hS).aestronglyMeasurable),
+      integral_indicator_one hS]
+  have hintg : ∀ γ ∈ Γ, Integrable (fun ω => S.indicator (1 : ℝ → ℝ) (L γ ω)) P := fun γ hγ => by
+    have : IsFiniteMeasure (spanningLengthLaw Ne) := (hL γ hγ).isFiniteMeasure_iff.1 inferInstance
+    exact (hL γ hγ).integrable_comp ((integrable_const (1 : ℝ)).indicator hS)
+  rw [integral_const_mul, integral_finsetSum _ hintg, Finset.sum_congr rfl hint, Finset.sum_const,
+    nsmul_eq_mul, ← mul_assoc,
+    inv_mul_cancel₀ (by exact_mod_cast (Finset.card_pos.2 ⟨γ₀, hγ₀⟩).ne'), one_mul]
+
 /-! ### The length of a shared segment -/
 
 /-- **IBD segment length law.** The law of the genetic length (in cM) of a segment shared by two
@@ -444,16 +478,6 @@ private lemma segmentFormula_nonneg {Ne l : ℝ} (hNe : 0 < Ne) (hl : 0 ≤ l) :
     0 ≤ 2 * 50 ^ 2 * Ne / (50 + l * Ne) ^ 3 := by
   have : 0 < 50 + l * Ne := by nlinarith
   exact div_nonneg (by positivity) (pow_nonneg this.le 3)
-
-private lemma ite_nonneg_of_nonneg {f : ℝ → ℝ} (hf0 : ∀ l, 0 ≤ l → 0 ≤ f l) (l : ℝ) :
-    0 ≤ (if 0 ≤ l then f l else 0) := by
-  split_ifs with hl
-  · exact hf0 l hl
-  · exact le_rfl
-
-private lemma measurable_ofReal_ite {f : ℝ → ℝ} (hf : Measurable f) :
-    Measurable fun l : ℝ => ENNReal.ofReal (if 0 ≤ l then f l else 0) :=
-  (Measurable.ite (measurableSet_le measurable_const measurable_id) hf measurable_const).ennreal_ofReal
 
 -- `-(50² / (50 + N_e x)²)` is an antiderivative of the segment density.
 private lemma hasDerivAt_segmentTail {Ne x : ℝ} (hx : 0 < 50 + Ne * x) :
@@ -559,7 +583,8 @@ theorem segmentLengthLaw_real_Ici {Ne u : ℝ} (hNe : 0 < Ne) (hu : 0 ≤ u) :
 -- spanning law of that set.
 private lemma setIntegral_id_segmentLengthLaw {Ne : ℝ} (hNe : 0 < Ne) {S : Set ℝ}
     (hS : MeasurableSet S) (hS0 : S ⊆ Ici 0) :
-    ∫ l in S, l ∂segmentLengthLaw Ne = 50 / Ne * ∫ l in S, 100 * Ne ^ 2 * l / (50 + l * Ne) ^ 3 := by
+    ∫ l in S, l ∂segmentLengthLaw Ne =
+      50 / Ne * ∫ l in S, 100 * Ne ^ 2 * l / (50 + l * Ne) ^ 3 := by
   rw [segmentLengthLaw_eq_withDensity hNe, restrict_withDensity hS,
     integral_withDensity_eq_integral_toReal_smul (measurable_ofReal_ite (by fun_prop))
       (ae_of_all _ fun _ => ENNReal.ofReal_lt_top), ← integral_const_mul]
@@ -688,34 +713,6 @@ theorem eq_segmentLengthLaw_of_withDensity_eq {Ne : ℝ} (hNe : 0 < Ne) {ν : Me
   have hl' := hl.ne'
   have hm' := hm0.ne'
   rw [show l / m * (l⁻¹ / m⁻¹) = 1 by field_simp, ENNReal.ofReal_one]
-
-/-! ### The expected fraction of sites in shared segments of a given length -/
-
--- For a finite nonempty set `Γ` of sites, each under the model, the expected fraction of the
--- sites whose spanning length lies in a measurable set `S` is `spanningLengthLaw N_e S`.
-theorem integral_fraction_eq_spanningLengthLaw {Ω : Type*} {mΩ : MeasurableSpace Ω}
-    {P : Measure Ω} {ι : Type*} {Γ : Finset ι} (hΓ : Γ.Nonempty) {Ne : ℝ} (hNe : 0 < Ne)
-    {t L : ι → Ω → ℝ}
-    (h : ∀ γ ∈ Γ, HasLaw (t γ) (expMeasure Ne⁻¹) P ∧
-      HasCondDistrib (L γ) (t γ) segmentLengthKernel P)
-    {S : Set ℝ} (hS : MeasurableSet S) :
-    ∫ ω, (Γ.card : ℝ)⁻¹ * ∑ γ ∈ Γ, S.indicator 1 (L γ ω) ∂P = (spanningLengthLaw Ne).real S := by
-  obtain ⟨γ₀, hγ₀⟩ := hΓ
-  have := isProbabilityMeasure_expMeasure (inv_pos.2 hNe)
-  have hP : IsProbabilityMeasure P := (h γ₀ hγ₀).1.isProbabilityMeasure
-  have hL : ∀ γ ∈ Γ, HasLaw (L γ) (spanningLengthLaw Ne) P := fun γ hγ =>
-    hasLaw_spanningLengthLaw hNe (h γ hγ).1 (h γ hγ).2
-  have hint : ∀ γ ∈ Γ, ∫ ω, S.indicator (1 : ℝ → ℝ) (L γ ω) ∂P =
-      (spanningLengthLaw Ne).real S := fun γ hγ => by
-    rw [show (fun ω => S.indicator (1 : ℝ → ℝ) (L γ ω)) = S.indicator 1 ∘ L γ from rfl,
-      (hL γ hγ).integral_comp ((measurable_one.indicator hS).aestronglyMeasurable),
-      integral_indicator_one hS]
-  have hintg : ∀ γ ∈ Γ, Integrable (fun ω => S.indicator (1 : ℝ → ℝ) (L γ ω)) P := fun γ hγ => by
-    have : IsFiniteMeasure (spanningLengthLaw Ne) := (hL γ hγ).isFiniteMeasure_iff.1 inferInstance
-    exact (hL γ hγ).integrable_comp ((integrable_const (1 : ℝ)).indicator hS)
-  rw [integral_const_mul, integral_finsetSum _ hintg, Finset.sum_congr rfl hint, Finset.sum_const,
-    nsmul_eq_mul, ← mul_assoc,
-    inv_mul_cancel₀ (by exact_mod_cast (Finset.card_pos.2 ⟨γ₀, hγ₀⟩).ne'), one_mul]
 
 /-! ### The estimator of the population size -/
 
@@ -923,7 +920,7 @@ theorem ibdSegmentLength_constantSize {Ne : ℝ} (hNe : 0 < Ne) :
     fun u p hu hp0 hp1 => ⟨populationSizeEstimate_pos hu hp0 hp1,
       spanningTail_populationSizeEstimate hu hp0 hp1⟩⟩
   · have := ht.isProbabilityMeasure
-    exact hasCondDistrib_add_of_hasCondDistrib_recombination hD
+    exact hasCondDistrib_add_of_recombinationDistance hD
   · rw [integral_fraction_eq_spanningLengthLaw hΓ hNe h measurableSet_Icc,
       spanningLengthLaw_real_Icc hNe hu huv, integral_spanningDensity hNe hu (hu.trans huv)]
   · rw [integral_fraction_eq_spanningLengthLaw hΓ hNe h measurableSet_Ici,
