@@ -32,8 +32,10 @@ PROVED); P. Erdős and R. L. Graham, Old and new problems and results in combina
 (1980). UnsolvedMath record UM-30006819 (`EP-308`), dataset ulamai/UnsolvedMath v1.8.0.
 
 Integers are positive integers. Both questions are stated for all sufficiently large `N`, which is
-what Croot's bounds give; the version for every `N ≥ 1` is open (formal-conjectures records it as
-`erdos_308.variants.all_N`). `m_N = ⌊∑_{n ≤ N} 1/n⌋` uses Mathlib's `harmonic`. Compared with the
+what Croot's bounds give. The version for every `N ≥ 1` is recorded as open by formal-conjectures
+(`erdos_308.variants.all_N`), but erdosproblems.com/308 now links a formal proof that the
+representable integers form an initial interval for all `N` (not checked here).
+`m_N = ⌊∑_{n ≤ N} 1/n⌋` uses Mathlib's `harmonic`. Compared with the
 formal-conjectures statement `ErdosProblems/308.lean` (equivalent to `erdos_308.parts.i` and
 `erdos_308.parts.ii`; no code imported).
 -/

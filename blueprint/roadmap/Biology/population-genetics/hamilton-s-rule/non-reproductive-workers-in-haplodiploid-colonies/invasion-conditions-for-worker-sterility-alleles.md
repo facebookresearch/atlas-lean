@@ -14,7 +14,17 @@ $$n = 1:\quad \frac{r_{1/2}}{r_0} > \frac{6 + 2p_0}{5 + 3p_0}, \qquad n = 2:\qua
 
 $$\frac{r_{1/2}}{r_0}\Big(1 + p_{1/2}\, \frac{r_{1/n}}{r_0}\Big) > 2 .$$
 
-In particular, sterility cannot invade unless sterile workers raise colony efficiency by a finite amount (for $p_0 = 0$ the single-mating threshold is $6/5$), and there are open parameter regions where it invades under double but not single mating, e.g. $p_0 = 0.8$, $p_{1/4} = 0.9$, $r_0 = 1$ give thresholds $r_{1/2} > 1.027$ for $n = 1$ but only $r_{1/4} > 1.012$ for $n = 2$.
+**Corollary (single and double mating only).** For a recessive allele with $n = 1$ or $n = 2$, sterility cannot invade unless sterile workers raise colony efficiency by a finite amount: the thresholds exceed $1$ by
+
+$$\frac{6 + 2p_0}{5 + 3p_0} - 1 = \frac{1 - p_0}{5 + 3p_0}\quad (n = 1), \qquad \frac{6 + 3p_0}{5 + 3p_0 + p_{1/4}} - 1 = \frac{1 - p_{1/4}}{5 + 3p_0 + p_{1/4}}\quad (n = 2),$$
+
+which are positive and bounded away from $0$ as long as $p_0$ (for $n = 1$), respectively $p_{1/4}$ (for $n = 2$), is bounded away from $1$; for $p_0 = 0$ the single-mating threshold is $6/5$. The source states the double-mating version as "Provided that $p_0$ is not infinitesimally close to 1, the ratio $r_{1/4}/r_0$ must always be greater than 1 by a finite amount"; the margin above shows that the quantity that must stay away from $1$ for $n = 2$ is $p_{1/4}$, which is at least $p_0$ whenever $p_z$ is nondecreasing in $z$. There are open parameter regions where sterility invades under double but not single mating, e.g. $p_0 = 0.8$, $p_{1/4} = 0.9$, $r_0 = 1$ give thresholds $r_{1/2} > 1.027$ for $n = 1$ but only $r_{1/4} > 1.012$ for $n = 2$.
+
+The "finite efficiency gain" conclusion does not extend to $n \ge 3$, although the general-$n$ recessive condition above still holds. For $n = 3$, $p_0 = 0$ and $p_{1/6} = 1$ the right-hand side of the general condition is
+
+$$\frac{2\cdot 5\cdot 5}{18\cdot 3 + 3\cdot 1 - 2} = \frac{50}{55} = \frac{10}{11} < 1,$$
+
+so the recessive sterility allele invades even when sterile workers lower colony efficiency, for any $r_{1/6}/r_0 \in (10/11, 1)$. The source's Results draw the finite-gain conclusion only for single and double mating (Eqs. (1)–(2)), and this page restricts it accordingly.
 
 ## Depends on
 
@@ -31,4 +41,4 @@ Only colony types reachable at low order in the mutant frequency $\epsilon$ matt
 
 ## Sources
 
-- J. W. Olejarz, B. Allen, C. Veller and M. A. Nowak, "The evolution of non-reproductive workers in insect colonies with haplodiploid genetics", eLife 4 (2015), e08918, Results, Eqs. (1)–(2), and Materials and methods (invasion of a dominant allele, Eqs. (16)–(20); invasion of a recessive allele, Eqs. (21)–(34)), <https://doi.org/10.7554/eLife.08918>, PMCID PMC4755779.
+- J. W. Olejarz, B. Allen, C. Veller and M. A. Nowak, "The evolution of non-reproductive workers in insect colonies with haplodiploid genetics", eLife 4 (2015), e08918, Results, Eqs. (1)–(2) and the discussion of the finite efficiency gain for single and double mating, and Materials and methods (invasion of a dominant allele, Eqs. (16)–(20); invasion of a recessive allele, Eqs. (21)–(34)), <https://doi.org/10.7554/eLife.08918>, PMCID PMC4755779.

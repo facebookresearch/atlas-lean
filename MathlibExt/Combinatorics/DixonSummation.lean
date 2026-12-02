@@ -18,11 +18,15 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-Source: Abdelmalek Abdesselam, "An algebraic independence result related to a
-conjecture of Dixmier on binary form invariants", arXiv:1903.11147v2,
-published in Research in the Mathematical Sciences 6 (2019), article 26.
-Factorial conventions: TeX lines 322-349; upsilon_m definition: lines 415-421;
-Proposition (Dixon), terminating 3F2 summation: lines 502-512.
+# Dixon's summation
+
+## References
+
+* Abdelmalek Abdesselam, *An algebraic independence result related to a conjecture of Dixmier on
+  binary form invariants*, Research in the Mathematical Sciences 6 (2019), Article 26,
+  Section 3, Proposition 5 (Dixon's summation).
+* A. C. Dixon, *Summation of a certain Series*, Proceedings of the London Mathematical Society
+  s1-35 (1903), 284–289 (the general summation).
 -/
 
 @[expose] public section
@@ -428,26 +432,46 @@ private lemma dixon_normalized_sum (a b c : ℤ)
     rw [Finset.sum_sub_distrib, ← Finset.sum_div, ← Finset.sum_div] at hsum
     exact (sub_eq_zero.mp hsum).trans ih
 
-private lemma dixon_kernel_sum (a b c : ℤ)
-    (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) :
-    (∑ k ∈ Finset.Icc (-a) a, dixon_kernel a b c k) = dixon_phi a b c := by
+/-- **Dixon's summation in inverse-factorial form.** Let $a$, $b$, and $c$ be integers.
+The extended factorial and the inverse factorial are both zero at negative indices. With each
+factorial in a denominator read as an inverse-factorial factor,
+
+$$
+\sum_{k=-a}^{a} \frac{(-1)^k}{(a+k)!(a-k)!(b+k)!(b-k)!(c+k)!(c-k)!}
+= \frac{(a+b+c)!}{(a+b)!(a+c)!(b+c)!a!b!c!}.
+$$
+
+The sum is empty when $a < 0$. This is the factorial-normalized form of Dixon's summation
+(Abdesselam, Proposition 5). -/
+public theorem dixon_summation_invFact (a b c : ℤ) :
+    (∑ k ∈ Finset.Icc (-a) a, (-1 : ℚ) ^ k * invFact (a + k) * invFact (a - k) *
+      invFact (b + k) * invFact (b - k) * invFact (c + k) * invFact (c - k)) =
+      extFact (a + b + c) * invFact (a + b) * invFact (a + c) *
+        invFact (b + c) * invFact a * invFact b * invFact c := by
+  change (∑ k ∈ Finset.Icc (-a) a, dixon_kernel a b c k) = dixon_phi a b c
+  have hzero (x y z k : ℤ) (hx : x < 0) : dixon_kernel x y z k = 0 := by
+    apply dixon_kernel_eq_zero_of_not_mem
+    simp [Finset.Icc_eq_empty_of_lt (show x < -x by omega)]
+  rcases lt_or_ge a 0 with ha | ha
+  · simp [dixon_phi, invFact_of_neg ha, Finset.Icc_eq_empty_of_lt (show a < -a by omega)]
+  rcases lt_or_ge b 0 with hb | hb
+  · rw [show dixon_phi a b c = 0 by simp [dixon_phi, invFact_of_neg hb]]
+    refine Finset.sum_eq_zero fun k _ => ?_
+    calc
+      dixon_kernel a b c k = dixon_kernel b a c k := by
+        unfold dixon_kernel
+        ac_rfl
+      _ = 0 := hzero b a c k hb
+  rcases lt_or_ge c 0 with hc | hc
+  · rw [show dixon_phi a b c = 0 by simp [dixon_phi, invFact_of_neg hc]]
+    refine Finset.sum_eq_zero fun k _ => ?_
+    calc
+      dixon_kernel a b c k = dixon_kernel c a b k := by
+        unfold dixon_kernel
+        ac_rfl
+      _ = 0 := hzero c a b k hc
   apply (div_eq_one_iff_eq (dixon_phi_pos a b c ha hb hc).ne').mp
   exact dixon_normalized_sum a b c ha hb hc
-
-private lemma dixon_nonneg (a b c : ℤ) (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) :
-    upsilon₃ a b c =
-      extFact (2 * a) * extFact (2 * b) * extFact (2 * c) * dixon_phi a b c := by
-  unfold upsilon₃
-  simp_rw [dixon_summand_eq]
-  rw [← Finset.mul_sum, dixon_sum_window, dixon_kernel_sum a b c ha hb hc]
-
-private lemma dixon_upsilon_of_prefactor_eq_zero (a b c : ℤ)
-    (h : extFact (2 * a) * extFact (2 * b) * extFact (2 * c) = 0) :
-    upsilon₃ a b c = 0 := by
-  unfold upsilon₃
-  apply Finset.sum_eq_zero
-  intro k _
-  rw [dixon_summand_eq, h, zero_mul]
 
 /-- **Dixon's summation theorem.** For an integer $m$ write $m!$ for the extended factorial
 and $\frac{1}{m!}$ for the inverse factorial; both are $0$ when $m < 0$. For all integers
@@ -472,32 +496,12 @@ public theorem dixon_summation (a₁ a₂ a₃ : ℤ) :
     extFact (2 * a₁) * extFact (2 * a₂) * extFact (2 * a₃) *
       extFact (a₁ + a₂ + a₃) * invFact (a₁ + a₂) * invFact (a₁ + a₃) *
       invFact (a₂ + a₃) * invFact a₁ * invFact a₂ * invFact a₃ := by
-  by_cases ha : a₁ < 0
-  · have hzero : extFact (2 * a₁) = 0 := extFact_of_neg (by omega)
-    have hpref : extFact (2 * a₁) * extFact (2 * a₂) * extFact (2 * a₃) = 0 := by
-      rw [hzero]
-      ring
-    rw [dixon_upsilon_of_prefactor_eq_zero a₁ a₂ a₃ hpref, hzero]
-    ring
-  · by_cases hb : a₂ < 0
-    · have hzero : extFact (2 * a₂) = 0 := extFact_of_neg (by omega)
-      have hpref : extFact (2 * a₁) * extFact (2 * a₂) * extFact (2 * a₃) = 0 := by
-        rw [hzero]
-        ring
-      rw [dixon_upsilon_of_prefactor_eq_zero a₁ a₂ a₃ hpref, hzero]
-      ring
-    · by_cases hc : a₃ < 0
-      · have hzero : extFact (2 * a₃) = 0 := extFact_of_neg (by omega)
-        have hpref : extFact (2 * a₁) * extFact (2 * a₂) * extFact (2 * a₃) = 0 := by
-          rw [hzero]
-          ring
-        rw [dixon_upsilon_of_prefactor_eq_zero a₁ a₂ a₃ hpref, hzero]
-        ring
-      · have ha' : 0 ≤ a₁ := by omega
-        have hb' : 0 ≤ a₂ := by omega
-        have hc' : 0 ≤ a₃ := by omega
-        rw [dixon_nonneg a₁ a₂ a₃ ha' hb' hc']
-        unfold dixon_phi
-        ring
+  unfold upsilon₃
+  simp_rw [dixon_summand_eq]
+  rw [← Finset.mul_sum, dixon_sum_window]
+  have h := dixon_summation_invFact a₁ a₂ a₃
+  change (∑ k ∈ Finset.Icc (-a₁) a₁, dixon_kernel a₁ a₂ a₃ k) = dixon_phi a₁ a₂ a₃ at h
+  rw [h]
+  simp only [dixon_phi, mul_assoc]
 
 end MetaMathlibExt
