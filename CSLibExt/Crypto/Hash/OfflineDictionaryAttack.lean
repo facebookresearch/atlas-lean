@@ -15,10 +15,10 @@ public import CSLibExt.Crypto.Framework.Oracle
 
 Let `W` be a type of passwords and `V` a type of hash values with decidable equality, and let
 `D = [w₁, …, wₙ]` be a dictionary: a list of candidate passwords in `W`. Given a hash value `v : V`,
-the offline dictionary attack `attack D v` is an oracle algorithm (`Framework.OracleComp W V`) with
-oracle access to a hash function `H : W → V`: it queries `H` at `w₁, w₂, …`, in this order, and
-stops at the first `wᵢ` with `H wᵢ = v`, returning `some wᵢ`; when there is none, it returns `none`
-after querying `H` at every word of `D`.
+the offline dictionary attack `attack D v` is an oracle algorithm, an
+`Framework.OracleComp W V (Option W)`, with oracle access to a hash function `H : W → V`: it
+queries `H` at `w₁, w₂, …`, in this order, and stops at the first `wᵢ` with `H wᵢ = v`, returning
+`some wᵢ`; when there is none, it returns `none` after querying `H` at every word of `D`.
 
 `attack_spec` (Menezes, van Oorschot and Vanstone, §10.2.2(ii)–(iii)):
 
@@ -33,11 +33,11 @@ after querying `H` at every word of `D`.
   from `μ`, the attack given `H pw` succeeds, that is, returns a password with the same hash as
   `pw`, with probability at least `μ(D)`, the probability that `pw` is a word of `D`.
 
-The proof of the last two clauses: the true password is in `D`, so the search stops at or before
+The last two clauses hold because the true password is in `D`, so the search stops at or before
 it. The probability can exceed `μ(D)`, since the attack also succeeds on a password outside `D`
 that has the same hash as a word of `D`: it succeeds on `pw` exactly when some word of `D` has the
-hash of `pw` (`succeeds_iff`). As in the Framework's cost model for oracle algorithms, only the
-evaluations of `H` are counted; the comparisons with `v` are free.
+hash of `pw` (`exists_run_attack_eq_some_iff`). As in the Framework's cost model for oracle
+algorithms, only the evaluations of `H` are counted; the comparisons with `v` are free.
 
 ## References
 
@@ -97,7 +97,7 @@ theorem isQueryBounded_attack (v : V) :
 
 -- The attack succeeds on the password `pw`, that is, given `H pw` it returns a password with the
 -- same hash as `pw`, exactly when some word of the dictionary has the hash of `pw`.
-theorem succeeds_iff (H : W → V) (D : List W) (pw : W) :
+theorem exists_run_attack_eq_some_iff (H : W → V) (D : List W) (pw : W) :
     (∃ w, (attack D (H pw)).run H = some w ∧ H w = H pw) ↔ ∃ w ∈ D, H w = H pw := by
   rw [run_attack]
   constructor
@@ -123,9 +123,9 @@ at every word of `D`. Then:
   answers (`FreeM.IsQueryBounded`), so it evaluates `H` at most `n = |D|` times;
 * for every `H : W → V` and every `pw` in `D`, given `v = H pw` the attack returns a password `w`
   with `H w = H pw`, possibly `pw` itself;
-* for every distribution `μ` on `W` and every `H : W → V`, if the password `pw` is drawn from `μ`,
-  the attack given `H pw` succeeds, that is, returns a password with the same hash as `pw`, with
-  probability at least `μ(D)`, the probability that `pw` is a word of `D`.
+* for every distribution `μ` on `W` (a `PMF W`) and every `H : W → V`, if the password `pw` is
+  drawn from `μ`, the attack given `H pw` succeeds, that is, returns a password with the same hash
+  as `pw`, with probability at least `μ(D)`, the probability that `pw` is a word of `D`.
 
 Source: A. J. Menezes, P. C. van Oorschot and S. A. Vanstone, *Handbook of Applied Cryptography*,
 CRC Press, 1996, §10.2.2(ii)–(iii). -/
@@ -137,7 +137,8 @@ theorem attack_spec (D : List W) :
     (∀ (μ : PMF W) (H : W → V), μ.toOuterMeasure {pw | pw ∈ D} ≤
       μ.toOuterMeasure {pw | ∃ w, (attack D (H pw)).run H = some w ∧ H w = H pw}) :=
   ⟨fun H v => ⟨run_attack H v D, queries_attack H v D⟩, fun v => isQueryBounded_attack v D,
-    fun H pw hpw => (succeeds_iff H D pw).2 ⟨pw, hpw, rfl⟩,
-    fun μ H => μ.toOuterMeasure_mono fun pw hpw => (succeeds_iff H D pw).2 ⟨pw, hpw.1, rfl⟩⟩
+    fun H pw hpw => (exists_run_attack_eq_some_iff H D pw).2 ⟨pw, hpw, rfl⟩,
+    fun μ H => μ.toOuterMeasure_mono fun pw hpw =>
+      (exists_run_attack_eq_some_iff H D pw).2 ⟨pw, hpw.1, rfl⟩⟩
 
 end Cslib.Crypto.OfflineDictionaryAttack
