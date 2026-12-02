@@ -24,7 +24,7 @@ $|d^{s - 1}| = d^{\operatorname{Re} s - 1} \le 1$, and the bound follows by esti
 
 ## Proof depends on
 
-- [The partial Euler product to the right of $1/2$](partial-euler-product-right-of-one-half.md), for the continuity of $G(U, \cdot)$ on $\Delta$
+- [Oesterlé's partial Euler products on $\operatorname{Re} s > 1/2$](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/partial-euler-holomorphic.md), for the continuity of $G(U, \cdot)$ on $\Delta$, where $\operatorname{Re} s \ge 1 - \eta \ge 3/4$
 - [Modulus of a complex power of a positive real](../../../../zeta-l-functions/dirichlet-l-functions/perron-s-formula/norm-cpow-of-real.md), for $|d^{s - 1}| \le 1$
 
 ## Sources

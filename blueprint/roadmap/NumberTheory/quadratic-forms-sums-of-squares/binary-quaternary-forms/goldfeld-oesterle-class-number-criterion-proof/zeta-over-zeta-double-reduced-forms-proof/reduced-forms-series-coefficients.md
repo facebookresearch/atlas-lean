@@ -5,7 +5,7 @@ Let $D < -4$ be a [fundamental discriminant](../../../../algebraic-number-theory
 $$B(s) = \sum_{q \in Q} \Bigl(a(q)^{-s} + \sum_{(m, k) \in \mathbb{Z} \times \mathbb{Z}_{\ge 1},\ \gcd(m, k) = 1} q(m, k)^{-s}\Bigr)$$
 
 be as in [the small coefficients of the reduced-forms series](../reduced-forms-series-small-coefficient-sum.md), and let $\nu_D = |\mu| \star \chi_D$
-([values and Euler product of $|\mu| \star \chi_D$](../dedekind-zeta-over-zeta-coefficients.md)). Then $b_n = \nu_D(n)$ for every $n \ge 1$.
+([values and Euler product of $|\mu| \star \chi_D$](../../../../zeta-l-functions/dedekind-zeta-functions/abs-moebius-mul-kronecker-sym-values-has.md)). Then $b_n = \nu_D(n)$ for every $n \ge 1$.
 
 The argument. The primitive pairs $(x, y)$ with $y \ne 0$ come in pairs $\pm (x, y)$ with exactly one member having $y \ge 1$, and those with
 $y = 0$ are $(\pm 1, 0)$, of value $a(q)$; so $b_n$ is half the left side of
@@ -15,7 +15,7 @@ and that is $\nu_D(n)$ by [the count of square roots](square-roots-of-fundamenta
 ## Depends on
 
 - [Small coefficients of the reduced-forms series and the class number](../reduced-forms-series-small-coefficient-sum.md), for $Q$, $a(q)$ and $b_n$
-- [Values and Euler product of $|\mu| \star \chi_D$](../dedekind-zeta-over-zeta-coefficients.md), for $\nu_D$
+- [Values and Euler product of $|\mu| \star \chi_D$](../../../../zeta-l-functions/dedekind-zeta-functions/abs-moebius-mul-kronecker-sym-values-has.md), for $\nu_D$
 
 ## Proof depends on
 

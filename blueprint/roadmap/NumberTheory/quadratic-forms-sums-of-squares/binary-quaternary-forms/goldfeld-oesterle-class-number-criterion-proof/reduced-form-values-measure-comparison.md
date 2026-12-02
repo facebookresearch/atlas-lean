@@ -65,7 +65,7 @@ $\frac{5}{12} y - 0.3023\sqrt y - 0.8467 \ge 0$ for $\sqrt y \ge 1.8708$, in par
 (C) are at most $\frac{2\sqrt{1.5} \cdot 3.5}{8} + \frac{3.5\pi}{6\sqrt3} + \frac{1}{3\pi}\sqrt{\frac{3.5}{3}} + \frac{2\sqrt{1.5}\,\pi}{8} \le 1.0717 + 1.0580 + 0.1146 + 0.9619 = 3.2062$,
 less than $3.4641 = \frac23 3^{3/2} \le \frac23 y^{3/2}$.
 
-*Step 5 ($y \le \gamma + 2$),* [the values of a reduced form just above its minimum](reduced-form-values-near-minimum.md). Put $s = y - \gamma \in [0, 2]$. Rows $n \ge 2$ contribute nothing, as $Q(m, n) \ge D \ge 4\gamma - 1 \ge \gamma + 2$,
+*Step 5 ($y \le \gamma + 2$),* [the values of a reduced form just above its minimum](../binary-quadratic-forms/tsum-tsum-max-sub-le-of-le-add-two.md). Put $s = y - \gamma \in [0, 2]$. Rows $n \ge 2$ contribute nothing, as $Q(m, n) \ge D \ge 4\gamma - 1 \ge \gamma + 2$,
 and in row $1$ the terms $|m| \ge 2$ contribute nothing, as $m^2 + \varepsilon m \ge 2 \ge s$. So
 $\Lambda(y) = s + (s - 1 + \varepsilon)_+ + (s - 1 - \varepsilon)_+$ (the terms $m = 0, -1, 1$). Since $(\gamma + s)^2 - D/4 = \gamma^2 - \gamma +
 \varepsilon^2/4 + 2\gamma s + s^2 \ge 0$ and $\sqrt D \le 2\sqrt\gamma$, $P(y) \ge \frac\pi4 \bigl(t^3 - t + 2st + (s^2 + \varepsilon^2/4)/t\bigr)$ with $t = \sqrt\gamma \ge 1$;
@@ -88,7 +88,7 @@ holds for $q = a(x^2 + y^2)$ at $x = a$.
 - [Lattice sums of a parabolic cap](parabolic-cap-lattice-sums.md), for Step 1
 - [A trapezoid estimate by the increasing part of the derivative](trapezoid-estimate-positive-second-derivative.md), for Step 2
 - [Summing the row bounds of a reduced form](reduced-form-row-bounds-summed.md), for Step 2
-- [The values of a reduced form just above its minimum](reduced-form-values-near-minimum.md), for Step 5
+- [The values of a reduced form just above its minimum](../binary-quadratic-forms/tsum-tsum-max-sub-le-of-le-add-two.md), for Step 5
 
 ## Sources
 
