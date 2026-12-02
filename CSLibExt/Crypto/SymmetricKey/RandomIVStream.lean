@@ -38,15 +38,29 @@ and `b`.
   ciphertext with `maskBody n` flipping the first bit of its body, flips that bit back and outputs
   whether it got `m₁`. For distinct `m₀` and `m₁` of equal length it makes one query and wins the
   CCA indistinguishability experiment `ccaGame` with probability `1` (`ccaGame_bitFlipAdversary`,
-  `ccaAdvantage_bitFlipAdversary`). So no family of such schemes is polynomial-query CCA secure,
-  whatever the nonempty coin types of its adversaries (`not_polyQueryCCASecure_randomIVStream`).
+  `ccaAdvantage_bitFlipAdversary`).
 * `randomIVStream_malleable` puts these together.
+* `randomIVStreamFixed n L gen ks` is the scheme on `L`-bit messages (`List.Vector Bool L`): it
+  encrypts as `randomIVStream`, and its decryption fails also when the decrypted message does not
+  have `L` bits. It is correct (`correct_randomIVStreamFixed`), and every ciphertext has `n + L`
+  bits (`length_of_mem_support_randomIVStreamFixed`). For `L ≥ 1` the bit-flip adversaries
+  `bitFlipAdversaryFixed` win its CCA experiment with probability `1`
+  (`ccaAdvantage_bitFlipAdversaryFixed`). So no family of these schemes with `L ≥ 1` at every
+  parameter is polynomial-query CCA secure, whatever the nonempty coin types of its adversaries
+  (`not_polyQueryCCASecure_randomIVStreamFixed`).
 
-**Known simplifications.** The framework's message space is a type, here all bit strings, so its
-CCA experiment does not itself require the two challenge messages to have equal length, as Katz and
-Yung's Definition 1 does; the adversary above challenges with two messages of equal length.
-`PolyQueryCCASecure` bounds the number of queries only: the framework measures adversaries by their
-oracle queries and has no running-time model for them (`CSLibExt.Crypto.Framework.Asymptotic`).
+**Known simplifications.** The framework's message space is a type. For `randomIVStream` it is all
+bit strings, so its CCA experiment does not itself require the two challenge messages to have equal
+length, as Katz and Yung's Definition 1 does. A ciphertext of an `ℓ`-bit message has `n + ℓ` bits
+(`length_ivStreamEnc`), so an adversary that makes no query, challenges with two messages of
+different lengths and reads the length of the challenge ciphertext wins with probability `1`, as
+it does against every scheme whose ciphertext length determines the message length: security in
+that experiment fails for a reason that has nothing to do with malleability. The adversary of
+`randomIVStream_malleable` challenges with two messages of equal length, and the asymptotic
+statement is made for `randomIVStreamFixed`, whose ciphertexts all have the same length.
+`PolyQueryCCASecure` bounds the number of queries only: the framework measures adversaries by
+their oracle queries and has no running-time model for them
+(`CSLibExt.Crypto.Framework.Asymptotic`).
 
 ## References
 
@@ -267,22 +281,140 @@ theorem ccaAdvantage_bitFlipAdversary (gen : PMF K) {m₀ m₁ : List Bool}
   rw [ccaAdvantage, ccaGame_bitFlipAdversary ks gen hlen hne]
   norm_num [guessAdvantage]
 
+
+/-! ### Messages of a fixed length -/
+
+variable (n) in
+-- Random-IV stream encryption on `L`-bit messages: it encrypts as `randomIVStream`, and its
+-- decryption fails also when the decrypted message does not have `L` bits.
+noncomputable def randomIVStreamFixed (L : ℕ) (gen : PMF K)
+    (ks : K → List.Vector Bool n → (ℓ : ℕ) → List.Vector Bool ℓ) :
+    SymmEncScheme (List.Vector Bool L) K (List Bool) where
+  gen := gen
+  enc k m := (randomIVStream n gen ks).enc k m.toList
+  dec k c := ((randomIVStream n gen ks).dec k c).bind fun m =>
+    if h : m.length = L then some ⟨m, h⟩ else none
+
+-- The bit-flip adversary on `L`-bit messages.
+def bitFlipAdversaryFixed (n L : ℕ) (m₀ m₁ : List.Vector Bool L) {R : Type} (coins : PMF R) :
+    CCAAdversary (List.Vector Bool L) (List Bool) R where
+  coins := coins
+  run _ := .pure ((m₀, m₁), fun c =>
+    .liftBind (.inr (maskBody n (c, flipFirst L))) fun a =>
+      .pure (decide (Option.map (fun m => List.zipWith xor m.toList (flipFirst L)) a =
+        some m₁.toList)))
+
+theorem dec_randomIVStreamFixed_ivStreamEnc (L : ℕ) (gen : PMF K) (k : K)
+    (iv : List.Vector Bool n) (m : List Bool) :
+    (randomIVStreamFixed n L gen ks).dec k (ivStreamEnc ks k iv m) =
+      if h : m.length = L then some ⟨m, h⟩ else none := by
+  change ((randomIVStream n gen ks).dec k (ivStreamEnc ks k iv m)).bind _ = _
+  rw [dec_ivStreamEnc]
+  rfl
+
+-- Every ciphertext of an `L`-bit message has `n + L` bits.
+theorem length_of_mem_support_randomIVStreamFixed (L : ℕ) (gen : PMF K) (k : K)
+    (m : List.Vector Bool L) {c : List Bool}
+    (hc : c ∈ ((randomIVStreamFixed n L gen ks).enc k m).support) : c.length = n + L := by
+  obtain ⟨iv, -, rfl⟩ := (PMF.mem_support_map_iff _ _ _).1 hc
+  rw [length_ivStreamEnc, List.Vector.toList_length]
+
+theorem correct_randomIVStreamFixed (L : ℕ) (gen : PMF K) :
+    (randomIVStreamFixed n L gen ks).Correct := by
+  intro k _ m c hc
+  obtain ⟨iv, -, rfl⟩ := (PMF.mem_support_map_iff _ _ _).1 hc
+  rw [dec_randomIVStreamFixed_ivStreamEnc]
+  split
+  · rfl
+  · exact absurd (List.Vector.toList_length m) ‹_›
+
+theorem queryBounded_bitFlipAdversaryFixed (n L : ℕ) (m₀ m₁ : List.Vector Bool L) {R : Type}
+    (coins : PMF R) : (bitFlipAdversaryFixed n L m₀ m₁ coins).QueryBounded 1 :=
+  fun _ _ _ => trivial
+
+theorem ccaExp_bitFlipAdversaryFixed (gen : PMF K) {L : ℕ} {m₀ m₁ : List.Vector Bool L}
+    (hne : m₀ ≠ m₁) {R : Type} (coins : PMF R) (b : Bool) :
+    ccaExp (randomIVStreamFixed n L gen ks) (bitFlipAdversaryFixed n L m₀ m₁ coins) b =
+      PMF.pure b := by
+  have hpos : 0 < L := by
+    rcases Nat.eq_zero_or_pos L with rfl | h
+    · exact absurd ((List.Vector.eq_nil m₀).trans (List.Vector.eq_nil m₁).symm) hne
+    · exact h
+  have hΔ : (pick (m₀, m₁) b).toList.length ≤ (flipFirst L).length := by
+    rw [length_flipFirst hpos, List.Vector.toList_length]
+  have hx : (List.zipWith xor (pick (m₀, m₁) b).toList (flipFirst L)).length = L := by
+    rw [List.length_zipWith, List.Vector.toList_length, length_flipFirst hpos, Nat.min_self]
+  have henc : ∀ k m, (randomIVStreamFixed n L gen ks).enc k m =
+      (Cslib.Probability.PMF.uniformOfFintype (List.Vector Bool n)).map
+        fun iv => ivStreamEnc ks k iv m.toList := fun _ _ => rfl
+  have key : ∀ k iv, FreeM.evalPMF (ccaOracle (randomIVStreamFixed n L gen ks) k
+      (some (ivStreamEnc ks k iv (pick (m₀, m₁) b).toList)))
+      (PFunctor.FreeM.liftBind (P := CCASig (List.Vector Bool L) (List Bool))
+        (Sum.inr (maskBody n (ivStreamEnc ks k iv (pick (m₀, m₁) b).toList, flipFirst L)))
+        fun a => PFunctor.FreeM.pure
+          (decide (Option.map (fun m => List.zipWith xor m.toList (flipFirst L)) a =
+            some m₁.toList))) =
+      PMF.pure b := by
+    intro k iv
+    have hne' : ivStreamEnc ks k iv (pick (m₀, m₁) b).toList ≠
+        maskBody n (ivStreamEnc ks k iv (pick (m₀, m₁) b).toList, flipFirst L) := by
+      intro h
+      refine maskBody_true_cons_ne ?_ (List.replicate (L - 1) false) h.symm
+      rw [length_ivStreamEnc, List.Vector.toList_length]
+      omega
+    have hmap : Option.map (fun m : List.Vector Bool L => List.zipWith xor m.toList (flipFirst L))
+        ((randomIVStreamFixed n L gen ks).dec k
+          (maskBody n (ivStreamEnc ks k iv (pick (m₀, m₁) b).toList, flipFirst L))) =
+        some (pick (m₀, m₁) b).toList := by
+      rw [maskBody_ivStreamEnc ks k iv _ _ hΔ, dec_randomIVStreamFixed_ivStreamEnc]
+      split
+      · exact congrArg some (zipWith_xor_zipWith_xor_right _ _ hΔ)
+      · contradiction
+    refine (evalPMF_ccaOracle_inr _ _ hne' _).trans ?_
+    rw [hmap]
+    cases b
+    · simp [List.Vector.toList_injective.ne hne]
+    · simp
+  simp only [ccaExp, bitFlipAdversaryFixed, FreeM.evalPMF_pure', PMF.pure_bind, henc,
+    PMF.bind_map, Function.comp_def, key, PMF.bind_const]
+
+theorem ccaAdvantage_bitFlipAdversaryFixed (gen : PMF K) {L : ℕ} {m₀ m₁ : List.Vector Bool L}
+    (hne : m₀ ≠ m₁) {R : Type} (coins : PMF R) :
+    ccaAdvantage (randomIVStreamFixed n L gen ks) (bitFlipAdversaryFixed n L m₀ m₁ coins) =
+      1 / 2 := by
+  rw [ccaAdvantage, ccaGame]
+  simp only [bitGame, ccaExp_bitFlipAdversaryFixed ks gen hne, PMF.pure_map, beq_self_eq_true,
+    PMF.bind_const]
+  norm_num [guessAdvantage]
+
 end Scheme
 
--- No family of random-IV stream encryption schemes is polynomial-query CCA secure: the one-query
--- adversaries `bitFlipAdversary` have advantage `1/2` at every parameter.
-theorem not_polyQueryCCASecure_randomIVStream {K : ℕ → Type} (ℓ : ℕ → ℕ)
-    (gen : (s : ℕ) → PMF (K s))
+-- Two distinct `L`-bit messages, for `L ≥ 1`.
+private theorem replicate_false_ne_replicate_true {L : ℕ} (hL : 0 < L) :
+    (⟨List.replicate L false, List.length_replicate⟩ : List.Vector Bool L) ≠
+      ⟨List.replicate L true, List.length_replicate⟩ := by
+  intro h
+  obtain ⟨L', rfl⟩ := Nat.exists_eq_succ_of_ne_zero hL.ne'
+  have := congrArg Subtype.val h
+  simp [List.replicate_succ] at this
+
+-- No family of random-IV stream encryption schemes on messages of a fixed positive length is
+-- polynomial-query CCA secure: the one-query bit-flip adversaries have advantage `1/2` at every
+-- parameter. At the parameter `s` every ciphertext has `ℓ s + L s` bits
+-- (`length_of_mem_support_randomIVStreamFixed`), so its length reveals nothing.
+theorem not_polyQueryCCASecure_randomIVStreamFixed {K : ℕ → Type} (ℓ L : ℕ → ℕ)
+    (hL : ∀ s, 0 < L s) (gen : (s : ℕ) → PMF (K s))
     (ks : (s : ℕ) → K s → List.Vector Bool (ℓ s) → (j : ℕ) → List.Vector Bool j)
     (R : ℕ → Type) [∀ s, Nonempty (R s)] :
-    ¬ PolyQueryCCASecure (fun s => randomIVStream (ℓ s) (gen s) (ks s)) R := by
+    ¬ PolyQueryCCASecure (fun s => randomIVStreamFixed (ℓ s) (L s) (gen s) (ks s)) R := by
   intro h
   have hA := h
-    (fun s => bitFlipAdversary (ℓ s) [false] [true] (PMF.pure (Classical.arbitrary (R s))))
-    ⟨1, fun s => by simpa using queryBounded_bitFlipAdversary (ℓ s) [false] [true] _⟩
+    (fun s => bitFlipAdversaryFixed (ℓ s) (L s) ⟨List.replicate (L s) false, List.length_replicate⟩
+      ⟨List.replicate (L s) true, List.length_replicate⟩ (PMF.pure (Classical.arbitrary (R s))))
+    ⟨1, fun s => by simpa using queryBounded_bitFlipAdversaryFixed (ℓ s) (L s) _ _ _⟩
   refine not_negligibleAdv_const (by norm_num : (0 : ℝ) < 1 / 2) (hA.mono fun s => ?_)
-  exact (ccaAdvantage_bitFlipAdversary (m₀ := [false]) (m₁ := [true]) (ks s) (gen s) rfl
-    (by decide) _).ge
+  exact (ccaAdvantage_bitFlipAdversaryFixed (ks s) (gen s)
+    (replicate_false_ne_replicate_true (hL s)) _).ge
 
 /-! ### The main theorem -/
 
