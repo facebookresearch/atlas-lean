@@ -181,11 +181,13 @@ example : (Formula.clause [.box .later (.box .after .top)]
     .bottom : Formula Bool).InFragment .boxes := by
   simp [Formula.InFragment, Literal.InFragment]
 
--- The one-relation bridge handles nested operators, not only atoms.
-example : (val.toKripke mixed .later).Satisfies first
-    (Literal.diamond .later (.box .later .top)).toModal := by
-  apply (Literal.satisfiesAt_toModal _ mixed val (r := .later) (by trivial) first).mpr
-  exact ⟨first, Relation.holds_weak_punctual_self .later 0, fun _ _ => trivial⟩
+-- Weak `later` can stay at the punctual origin, which has no strict `afterBar` successor.
+example : (Literal.diamond .later (.box .afterBar .bottom)).SatisfiesAt mixed val first := by
+  refine ⟨first, Relation.holds_weak_punctual_self .later 0, ?_⟩
+  intro j hj
+  have hzero : j.snd = 0 := hj.1
+  have hpos : j.fst < j.snd := hj.2
+  exact Nat.not_lt_zero j.fst (hzero ▸ hpos)
 
 -- A shared endpoint does not satisfy a strict interior comparison. Each example keeps the
 -- other endpoints in the order required by the relation.

@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import CSLibExt.Logics.Modal.Kripke
 public import Mathlib.Order.Cover
 public import Mathlib.Order.Interval.Basic
 
@@ -20,9 +19,11 @@ choice of worlds is separate from whether an Allen relation uses strict or weak 
 A Horn clause is global: its conclusion is required at every interval at which all its
 premises hold, not just at intervals accessible from the evaluation point.
 
-See [Bresolin et al., §§1–2](https://arxiv.org/abs/1604.03515v5). We use the twelve endpoint
-conditions displayed in §2, in particular the target-length condition in both `after` and
-`afterBar`. We do not formalize decision procedures or complexity bounds.
+The logic is due to Halpern and Shoham, *A propositional modal logic of time intervals* (1991),
+based on Allen's interval relations (*Maintaining knowledge about temporal intervals*, 1983).
+For the Horn fragments and the precise endpoint tests below, see
+[Bresolin et al., §§1–2](https://arxiv.org/abs/1604.03515v5). Their tests compare the target
+endpoints in both `after` and `afterBar`. No decision procedure or complexity bound is proved.
 -/
 
 @[expose] public section
@@ -31,21 +32,22 @@ namespace Cslib.Logic.HalpernShohamHorn
 
 universe u v
 
-/-- The six Allen relations of HS and their six barred counterparts. -/
+/-- The six Allen relations of HS and their six barred counterparts. Inequalities in the
+endpoint tests use the chosen comparison mode. -/
 inductive Relation where
-  /-- The target starts at the end of the source. -/
+  /-- The source end equals the target start, and the target endpoints pass the length test. -/
   | after
-  /-- The target shares the start of the source and ends earlier. -/
+  /-- The starts agree, and the target end is compared with the source end. -/
   | begins
-  /-- The target starts later and shares the end of the source. -/
+  /-- The ends agree, and the source start is compared with the target start. -/
   | ends
-  /-- The target is strictly inside the source. -/
+  /-- Compare source start to target start and target end to source end. -/
   | during
-  /-- The target starts after the end of the source. -/
+  /-- Compare source end to target start. -/
   | later
-  /-- The target starts inside the source and ends after it. -/
+  /-- Compare the chain source start, target start, source end, target end. -/
   | overlaps
-  /-- The target ends at the start of the source and has the required length. -/
+  /-- The target end equals the source start, and the target endpoints pass the length test. -/
   | afterBar
   /-- The converse of `begins`. -/
   | beginsBar
@@ -78,9 +80,24 @@ def Comparison.rel : Comparison → T → T → Prop
   | .strict => (· < ·)
   | .weak => (· ≤ ·)
 
-/-- The twelve endpoint tests of HS, replacing `<` by `≤` in the weak mode and leaving endpoint
-identities unchanged. Both `after` and `afterBar` compare the two endpoints of the target.
-In particular the strict forms are not exact converses on punctual intervals. -/
+/-- For source `[x, y]`, target `[x', y']`, and `≺` equal to `<` in strict mode or `≤` in
+weak mode, the endpoint conditions of Bresolin et al. (§2) are:
+
+* `after`: `y = x'` and `x' ≺ y'`.
+* `begins`: `x = x'` and `y' ≺ y`.
+* `ends`: `x ≺ x'` and `y = y'`.
+* `during`: `x ≺ x'` and `y' ≺ y`.
+* `later`: `y ≺ x'`.
+* `overlaps`: `x ≺ x' ≺ y ≺ y'`.
+* `afterBar`: `y' = x` and `x' ≺ y'`.
+* `beginsBar`: `x = x'` and `y ≺ y'`.
+* `endsBar`: `x' ≺ x` and `y = y'`.
+* `duringBar`: `x' ≺ x` and `y ≺ y'`.
+* `laterBar`: `y' ≺ x`.
+* `overlapsBar`: `x' ≺ x ≺ y' ≺ y`.
+
+The target length is tested in both `after` and `afterBar`, so their strict forms need
+not be converses when punctual intervals are allowed. -/
 def Relation.Holds (r : Relation) (mode : Comparison) (i j : NonemptyInterval T) : Prop :=
   let c := mode.rel
   match r with
@@ -143,8 +160,10 @@ inductive Formula (Atom : Type v) where
   | clause (premises : List (Literal Atom)) (conclusion : Literal Atom)
   | and (φ ψ : Formula Atom)
 
-/-- A literal holds according to its atom valuation and the modal quantifiers over the
-successors determined by its relation labels. -/
+/-- Truth and falsity are constant, and an atom is true at exactly the intervals in its
+valuation set. A diamond holds when some successor for its relation label satisfies the
+operand. A box requires the operand at every such successor, and is true when there are none.
+Each label uses its assigned strict or weak endpoint tests. -/
 def Literal.SatisfiesAt (semantics : Semantics) (val : Valuation T Atom) :
     Literal Atom → NonemptyInterval T → Prop
   | .top, _ => True
@@ -223,45 +242,5 @@ def Formula.Satisfiable (orders : (T : Type u) → LinearOrder T → Prop)
   ∃ (T : Type u) (order : LinearOrder T), orders T order ∧
     ∃ (val : @Valuation T order Atom) (i : @NonemptyInterval T order.toLE),
       @Formula.SatisfiesAt T Atom order semantics val φ i
-
-/-- Keep just one Allen relation in the usual single-relation Kripke model of the intervals. -/
-def Valuation.toKripke (val : Valuation T Atom) (semantics : Semantics) (r : Relation)
-    [Nonempty T] : Cslib.Modal.KripkeModel (NonemptyInterval T) Atom where
-  nonempty_world := by obtain ⟨a⟩ := ‹Nonempty T›; exact ⟨⟨(a, a), le_rfl⟩⟩
-  rel := r.Holds (semantics r)
-  valuation i p := i ∈ val p
-
-/-- All modal labels of the literal, if any, are equal to `r`. -/
-def Literal.UsesOnly (r : Relation) : Literal Atom → Prop
-  | .top | .bottom | .atom _ => True
-  | .diamond s l | .box s l => s = r ∧ l.UsesOnly r
-
-/-- Forget the labels on modal operators. This preserves truth in the single-relation model
-when all those labels are the selected relation. -/
-def Literal.toModal : Literal Atom → Cslib.Modal.Formula Atom
-  | .top => .top
-  | .bottom => .bot
-  | .atom p => .atom p
-  | .diamond _ l => l.toModal.dia
-  | .box _ l => .box l.toModal
-
-/-- A literal using only one Allen relation has exactly the semantics of its ordinary modal
-translation on the Kripke model for that relation. -/
-theorem Literal.satisfiesAt_toModal (l : Literal Atom) (semantics : Semantics)
-    (val : Valuation T Atom) [Nonempty T] {r : Relation} (h : l.UsesOnly r)
-    (i : NonemptyInterval T) :
-    (val.toKripke semantics r).Satisfies i l.toModal ↔ l.SatisfiesAt semantics val i := by
-  induction l generalizing i with
-  | top => simp [toModal, SatisfiesAt]
-  | bottom => rfl
-  | atom => rfl
-  | diamond s l ih =>
-    obtain ⟨rfl, hl⟩ := h
-    simp only [toModal, Cslib.Modal.KripkeModel.satisfies_dia, SatisfiesAt, ih hl]
-    rfl
-  | box s l ih =>
-    obtain ⟨rfl, hl⟩ := h
-    simp only [toModal, Cslib.Modal.KripkeModel.satisfies_box, SatisfiesAt, ih hl]
-    rfl
 
 end Cslib.Logic.HalpernShohamHorn
