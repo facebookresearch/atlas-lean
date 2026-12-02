@@ -21,7 +21,7 @@ hypotheses. For supercritical growth, compute the growth factor and the orbit no
 
 open MeasureTheory
 open WantedExt.Biology.Epidemiology.NextGenerationOperatorWanted
-open Domains.Biology.Epidemiology.NextGenerationOperator (exists_nonneg_unbounded_of_one_lt)
+open Domains.Biology.Epidemiology.NextGenerationOperator
 
 private abbrev Point := PUnit.{1}
 
@@ -69,8 +69,7 @@ example : generationGrowth (K₁) = ∫ _ : Point, (1 / 2 : ℝ) * 2 * 3 ∂μ�
   rw [h, ← mul_assoc]
   norm_num
 
-private theorem onePoint_growth : generationGrowth (K₁) = 3 := by
-  rw [generationGrowth_eq_gelfandRadius, onePoint_radius]
+private theorem onePoint_growth : generationGrowth (K₁) = 3 := onePoint_radius
 
 private noncomputable def unitInfection : E :=
   (memLp_const (μ := μ₁) (p := 1) (1 : ℝ)).toLp (fun _ : Point => 1)

@@ -29,7 +29,8 @@ of the complexification of `K` by Gelfand's formula. The finite-dimensional thre
 `R₀ = ρ(F V⁻¹)` of van den Driessche and Watmough is proved in
 `Domains.Biology.Epidemiology.NextGenerationMatrix`.
 
-Recorded here: subcritical decay, supercritical growth and the separable kernel. Not stated here:
+Recorded here: subcritical decay. Supercritical growth and the separable kernel are proved in
+`Domains.Biology.Epidemiology.NextGenerationOperator`. Not stated here:
 the corollary that every nonzero nonnegative introduction grows at exactly the rate `R₀`,
 `‖K^m φ‖^(1/m) → R₀`, for a positive, compact, ideal-irreducible `K` with `R₀ > 0` on a σ-finite
 space. The source does not state it; its proof needs a strictly positive eigenfunctional of the

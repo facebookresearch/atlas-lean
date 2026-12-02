@@ -52,20 +52,9 @@ Diekmann, Heesterbeek and Metz (1990, Eq. (2.2)). -/
 noncomputable abbrev generationGrowth (K : Lp ℝ 1 μ →L[ℝ] Lp ℝ 1 μ) : ℝ :=
   gelfandRadius K
 
-/-- **Gelfand radius of the operator.** The generation growth factor of a bounded real
-operator on `L¹` is its Gelfand radius. -/
-theorem generationGrowth_eq_gelfandRadius (K : Lp ℝ 1 μ →L[ℝ] Lp ℝ 1 μ) :
-    generationGrowth K = gelfandRadius K := rfl
-
 /-- `K` maps nonnegative functions to nonnegative functions. -/
 def IsPositive (K : Lp ℝ 1 μ →L[ℝ] Lp ℝ 1 μ) : Prop :=
   ∀ φ : Lp ℝ 1 μ, 0 ≤ φ → 0 ≤ K φ
-
-/-- **Order characterization of positivity.** A bounded real operator on `L¹` is positive
-if and only if it is monotone. -/
-theorem isPositive_iff_monotone (K : Lp ℝ 1 μ →L[ℝ] Lp ℝ 1 μ) :
-    IsPositive K ↔ Monotone K :=
-  (monotone_iff_map_nonneg K).symm
 
 /-- **`R₀` for a separable kernel** (Diekmann, Heesterbeek and Metz 1990, Section 3.1,
 Eqs. (3.1)–(3.3)). Let `a, b, S ≥ 0` be measurable with `b` essentially bounded and `S a`
@@ -149,6 +138,12 @@ open WantedExt.Biology.Epidemiology.NextGenerationOperatorWanted
 
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
 
+/-- **Order characterization of positivity.** A bounded real operator on `L¹` is positive
+if and only if it is monotone. -/
+theorem isPositive_iff_monotone (K : Lp ℝ 1 μ →L[ℝ] Lp ℝ 1 μ) :
+    IsPositive K ↔ Monotone K :=
+  (monotone_iff_map_nonneg K).symm
+
 /-- **Supercritical growth from a fixed input.** For a positive next-generation operator with
 `R₀ > 1`, a single nonnegative infective distribution `φ` has unbounded generation sizes
 `‖K^m φ‖`. This strengthens Diekmann, Heesterbeek and Metz (1990, p. 367), where both the input
@@ -178,7 +173,6 @@ theorem exists_nonneg_unbounded_of_one_lt (K : Lp ℝ 1 μ →L[ℝ] Lp ℝ 1 μ
   have hr : gelfandRadius K ≤ 1 :=
     gelfandRadius_le_of_bound zero_le_one (C := C) fun m => by
       simpa only [one_pow, mul_one] using hC m
-  rw [generationGrowth_eq_gelfandRadius] at hK
   exact (not_lt_of_ge hr) hK
 
 end Domains.Biology.Epidemiology.NextGenerationOperator
