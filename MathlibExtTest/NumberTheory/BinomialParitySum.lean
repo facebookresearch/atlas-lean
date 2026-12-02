@@ -12,13 +12,13 @@ import MathlibExt.NumberTheory.BinomialParitySum
 
 open MetaMathlibExt
 
-private theorem binary_runs_seven : binaryRunLengths 7 = [3] := by
-  rw [binary_run_lengths_eq, show Nat.digits 2 7 = [1, 1, 1] by decide]
-  simp [bit_run_lengths_cons, bit_run_lengths_nil]
+private theorem bit_runs_seven : bitRunLengths (Nat.digits 2 7) 0 = [3] := by
+  rw [show Nat.digits 2 7 = [1, 1, 1] by decide]
+  simp [bitRunLengths_cons, bitRunLengths_nil]
 
-private theorem binary_runs_fifty_five : binaryRunLengths 55 = [3, 2] := by
-  rw [binary_run_lengths_eq, show Nat.digits 2 55 = [1, 1, 1, 0, 1, 1] by decide]
-  simp [bit_run_lengths_cons, bit_run_lengths_nil]
+private theorem bit_runs_fifty_five : bitRunLengths (Nat.digits 2 55) 0 = [3, 2] := by
+  rw [show Nat.digits 2 55 = [1, 1, 1, 0, 1, 1] by decide]
+  simp [bitRunLengths_cons, bitRunLengths_nil]
 
 -- The single term at k = 0 contributes 1 for every m, including m = 0.
 example (m : ℕ) :
@@ -56,14 +56,14 @@ example : ((∑ k ∈ Finset.range (0 + 1),
 
 example : ((∑ k ∈ Finset.range (8 + 1),
     (Nat.choose 8 (2 * k) * Nat.choose 8 k) % 2 : ℕ) : ℤ) = 1 := by
-  rw [runLengthTransform_choose_two_mul_pow_two, run_length_transform_eq, binary_run_lengths_eq,
+  rw [runLengthTransform_choose_two_mul_pow_two, runLengthTransform_eq_prod,
     show Nat.digits 2 8 = [0, 0, 0, 1] by decide]
-  simp [bit_run_lengths_cons, bit_run_lengths_nil]
+  simp [bitRunLengths_cons, bitRunLengths_nil]
 
 -- The runs of 110111₂ have different lengths and contribute factors 2 and 4.
 example : ((∑ k ∈ Finset.range (55 + 1),
     (Nat.choose 55 (2 * k) * Nat.choose 55 k) % 2 : ℕ) : ℤ) = 8 := by
-  rw [runLengthTransform_choose_two_mul_pow_two, run_length_transform_eq, binary_runs_fifty_five]
+  rw [runLengthTransform_choose_two_mul_pow_two, runLengthTransform_eq_prod, bit_runs_fifty_five]
   decide
 
 -- Zero has only the empty submask.
@@ -74,15 +74,15 @@ example : ((∑ k ∈ Finset.range (0 + 1),
 -- A single run of three ones contributes two choices, not three or four.
 example : ((∑ k ∈ Finset.range (7 + 1),
     ((7 + 2 * k).choose (2 * k) * (7 : ℕ).choose k) % 2 : ℕ) : ℤ) = 2 := by
-  rw [runLengthTransform_choose_add_two_mul_one_two, run_length_transform_eq, binary_runs_seven]
+  rw [runLengthTransform_choose_add_two_mul_one_two, runLengthTransform_eq_prod, bit_runs_seven]
   decide
 
 -- The unequal runs of 10110₂ both contribute, even with a trailing zero.
 example : ((∑ k ∈ Finset.range (22 + 1),
     ((22 + 2 * k).choose (2 * k) * (22 : ℕ).choose k) % 2 : ℕ) : ℤ) = 4 := by
-  rw [runLengthTransform_choose_add_two_mul_one_two, run_length_transform_eq, binary_run_lengths_eq,
+  rw [runLengthTransform_choose_add_two_mul_one_two, runLengthTransform_eq_prod,
     show Nat.digits 2 22 = [0, 1, 1, 0, 1] by decide]
-  simp [bit_run_lengths_cons, bit_run_lengths_nil]
+  simp [bitRunLengths_cons, bitRunLengths_nil]
 
 -- Check the orientation of the selected bits directly: the survivors for 10110₂ are
 -- the submasks of 10100₂, not of 10010₂.
@@ -95,12 +95,12 @@ example : ∑ k ∈ Finset.range (54 + 1), ((2 ^ (2 : ℕ) * k).choose (54 + k) 
     (54 : ℕ).choose k) % 2 = 1 := by
   rw [sum_choose_two_pow_mul_mod_two_eq, binary_run_lengths_eq,
     show Nat.digits 2 54 = [0, 1, 1, 0, 1, 1] by decide]
-  simp [bit_run_lengths_cons, bit_run_lengths_nil]
+  simp [bitRunLengths_cons, bitRunLengths_nil]
 
 -- 110111₂ has an odd-length run, so it has no contributing term when m = 2.
 example : ∑ k ∈ Finset.range (55 + 1), ((2 ^ (2 : ℕ) * k).choose (55 + k) *
     (55 : ℕ).choose k) % 2 = 0 := by
-  rw [sum_choose_two_pow_mul_mod_two_eq, binary_runs_fifty_five]
+  rw [sum_choose_two_pow_mul_mod_two_eq, binary_run_lengths_eq, bit_runs_fifty_five]
   decide +kernel
 
 -- For m = 0 the nonempty run in 100₂ cannot have length divisible by zero.
@@ -108,7 +108,7 @@ example : ∑ k ∈ Finset.range (4 + 1), ((2 ^ (0 : ℕ) * k).choose (4 + k) *
     (4 : ℕ).choose k) % 2 = 0 := by
   rw [sum_choose_two_pow_mul_mod_two_eq, binary_run_lengths_eq,
     show Nat.digits 2 4 = [0, 0, 1] by decide]
-  simp [bit_run_lengths_cons, bit_run_lengths_nil]
+  simp [bitRunLengths_cons, bitRunLengths_nil]
 
 -- Compute the contributing index directly, independently of the run-length criterion.
 example : ((Finset.range 55).filter
@@ -119,27 +119,27 @@ example : ((Finset.range 55).filter
 example : (∑ k ∈ Finset.range 2, ((1 - k).choose (2 * k) * (1 : ℕ).choose k) % 2) = 1 ∧
     runLengthTransform (fun i => (Nat.fib (i + 1) : ℤ)) 1 = 1 := by
   refine ⟨by decide, ?_⟩
-  rw [run_length_transform_eq, binary_run_lengths_eq, show Nat.digits 2 1 = [1] by decide]
-  simp [bit_run_lengths_cons, bit_run_lengths_nil]
+  rw [runLengthTransform_eq_prod, show Nat.digits 2 1 = [1] by decide]
+  simp [bitRunLengths_cons, bitRunLengths_nil]
 
 -- A run of two leaves one selectable bit: `k = 0, 1`.
 example : (∑ k ∈ Finset.range 4, ((3 - k).choose (2 * k) * (3 : ℕ).choose k) % 2) = 2 ∧
     runLengthTransform (fun i => (Nat.fib (i + 1) : ℤ)) 3 = 2 := by
   refine ⟨by decide, ?_⟩
-  rw [run_length_transform_eq, binary_run_lengths_eq, show Nat.digits 2 3 = [1, 1] by decide]
-  simp [bit_run_lengths_cons, bit_run_lengths_nil]
+  rw [runLengthTransform_eq_prod, show Nat.digits 2 3 = [1, 1] by decide]
+  simp [bitRunLengths_cons, bitRunLengths_nil]
   decide
 
 -- The two selectable bits in a run of three cannot both be selected.
 example : (∑ k ∈ Finset.range 8, ((7 - k).choose (2 * k) * (7 : ℕ).choose k) % 2) = 3 ∧
     runLengthTransform (fun i => (Nat.fib (i + 1) : ℤ)) 7 = 3 := by
   refine ⟨by decide, ?_⟩
-  rw [run_length_transform_eq, binary_runs_seven]
+  rw [runLengthTransform_eq_prod, bit_runs_seven]
   decide
 
 private theorem fib_transform_fifty_five :
     runLengthTransform (fun i => (Nat.fib (i + 1) : ℤ)) 55 = 6 := by
-  rw [run_length_transform_eq, binary_runs_fifty_five]
+  rw [runLengthTransform_eq_prod, bit_runs_fifty_five]
   decide
 
 -- The separate runs of 110111₂ give three and two choices, respectively. Compute the
