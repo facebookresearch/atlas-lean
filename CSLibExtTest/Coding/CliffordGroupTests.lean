@@ -48,3 +48,60 @@ example : evalCliffordCircuit ([] : List (CliffordGate 0)) = 1 := evalCliffordCi
 
 example : ((evalCliffordCircuit [.hadamard (0 : Fin 1)]).val : MQ 1) = hadamardAt 0 :=
   evalCliffordCircuit_hadamard 0
+
+-- The phase 3/5 + (4/5)i has modulus one, but its square has imaginary part 24/25.
+private noncomputable def z : ℂ := ⟨3 / 5, 4 / 5⟩
+
+private noncomputable def nonPauliPhase : unitary ℂ := ⟨z, by
+  simp only [Unitary.mem_iff, Complex.ext_iff, Complex.mul_re, Complex.mul_im,
+    Complex.one_re, Complex.one_im]
+  norm_num [z]⟩
+
+example (P : PauliGroup 1) : ((scalarPhaseHom 1 nonPauliPhase).val : MQ 1) ≠ P.toMatrix := by
+  intro h
+  rw [coe_scalarPhaseHom] at h
+  have hsq := P.toMatrix_mul_self
+  rw [← h, Matrix.smul_mul, Matrix.mul_smul, one_mul, smul_smul] at hsq
+  rcases hsq with he | he
+  · have hi := congrArg (fun M : MQ 1 => (M 0 0).im) he
+    norm_num [Matrix.smul_apply, Matrix.one_apply, Complex.mul_im, nonPauliPhase, z] at hi
+  · have hi := congrArg (fun M : MQ 1 => (M 0 0).im) he
+    norm_num [Matrix.smul_apply, Matrix.one_apply, Complex.mul_im, nonPauliPhase, z] at hi
+
+example (U : cliffordGroup 1) :
+    (QuotientGroup.mk (scalarPhaseHom 1 nonPauliPhase * U) : ProjectiveClifford 1) =
+      QuotientGroup.mk U :=
+  (projective_eq_iff _ _).mpr ⟨nonPauliPhase, rfl⟩
+
+private def inputBits : Fin 2 → ZMod 2 := ![1, 0]
+private def outputBits : Fin 2 → ZMod 2 := ![1, 1]
+private theorem different : (0 : Fin 2) ≠ 1 := by decide
+
+-- S on the target, then CNOT: |10⟩ gets phase 1 before the target flips.
+example :
+    ((evalCliffordCircuit ([.phase (1 : Fin 2)] ++ [.cnot 0 1 different])).val : MQ 2)
+      outputBits inputBits = 1 := by
+  rw [evalCliffordCircuit_append]
+  change (∑ w, ((evalCliffordCircuit [.cnot 0 1 different]).val : MQ 2) outputBits w *
+    ((evalCliffordCircuit [.phase (1 : Fin 2)]).val : MQ 2) w inputBits) = 1
+  rw [Fintype.sum_eq_single inputBits]
+  · rw [evalCliffordCircuit_cnot_apply, evalCliffordCircuit_phase_apply]
+    have h : outputBits = Function.update inputBits 1 (inputBits 1 + inputBits 0) := by decide
+    simp [h, inputBits]
+  · intro w hw
+    rw [evalCliffordCircuit_phase_apply, ite_eq_right hw, mul_zero]
+
+-- In the other order, the same transition has phase i; this detects reversed composition.
+example :
+    ((evalCliffordCircuit ([.cnot 0 1 different] ++ [.phase (1 : Fin 2)])).val : MQ 2)
+      outputBits inputBits = Complex.I := by
+  rw [evalCliffordCircuit_append]
+  change (∑ w, ((evalCliffordCircuit [.phase (1 : Fin 2)]).val : MQ 2) outputBits w *
+    ((evalCliffordCircuit [.cnot 0 1 different]).val : MQ 2) w inputBits) = Complex.I
+  rw [Fintype.sum_eq_single outputBits]
+  · rw [evalCliffordCircuit_phase_apply, evalCliffordCircuit_cnot_apply]
+    have h : outputBits = Function.update inputBits 1 (inputBits 1 + inputBits 0) := by decide
+    have hv : (outputBits 1).val = 1 := by decide
+    rw [ite_eq_left rfl, ite_eq_left h, hv, pow_one, mul_one]
+  · intro w hw
+    rw [evalCliffordCircuit_phase_apply, ite_eq_right (Ne.symm hw), zero_mul]

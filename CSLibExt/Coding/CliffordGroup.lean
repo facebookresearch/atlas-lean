@@ -110,7 +110,7 @@ noncomputable def scalarPhaseHom (n : ℕ) : unitary ℂ →* cliffordGroup n wh
       ((z : ℂ) • (1 : MQ n)) * ((w : ℂ) • (1 : MQ n))
     rw [Matrix.smul_mul, Matrix.mul_smul, one_mul, smul_smul]))
 
-/-- **Matrix of a Clifford phase.** The scalar `z` represents `z` times the identity matrix. -/
+/- Matrix-valued interface for the opaque phase homomorphism. -/
 theorem coe_scalarPhaseHom {n : ℕ} (z : unitary ℂ) :
     (((scalarPhaseHom n z).val : UQ n) : MQ n) = (z : ℂ) • 1 := by
   simp [scalarPhaseHom, scalarUnitary]
@@ -170,5 +170,34 @@ noncomputable def evalCliffordCircuit {n : ℕ} (gates : List (CliffordGate n)) 
 theorem evalCliffordCircuit_hadamard {n : ℕ} (j : Fin n) :
     ((evalCliffordCircuit [.hadamard j]).val : MQ n) = hadamardAt j := by
   simp [evalCliffordCircuit, gateValue]
+
+/-- **Circuit concatenation.** Executing `xs` and then `ys` multiplies their evaluations in
+reverse list order, with `ys` on the left. -/
+theorem evalCliffordCircuit_append {n : ℕ} (xs ys : List (CliffordGate n)) :
+    evalCliffordCircuit (xs ++ ys) = evalCliffordCircuit ys * evalCliffordCircuit xs := by
+  let step (U : cliffordGroup n) (g : CliffordGate n) := gateValue g * U
+  have fold_mul (gs : List (CliffordGate n)) (U V : cliffordGroup n) :
+      gs.foldl step (U * V) = gs.foldl step U * V := by
+    induction gs generalizing U with
+    | nil => rfl
+    | cons g gs ih =>
+      simp only [List.foldl_cons, step, ← mul_assoc, ih]
+  simp only [evalCliffordCircuit, List.foldl_append]
+  simpa only [step, one_mul] using fold_mul ys 1 (xs.foldl step 1)
+
+/-- **Single phase circuit entries.** The one-gate circuit is diagonal, with entry `i ^ v_j`
+on the computational basis string `v`. -/
+theorem evalCliffordCircuit_phase_apply {n : ℕ} (j : Fin n) (u v : Fin n → ZMod 2) :
+    ((evalCliffordCircuit [.phase j]).val : MQ n) u v =
+      if u = v then Complex.I ^ (v j).val else 0 := by
+  by_cases h : u = v <;> simp [evalCliffordCircuit, gateValue, phaseAt, h]
+
+/-- **Single CNOT circuit entries.** The one-gate circuit has a `1` exactly in the row obtained
+by adding the control bit to the target bit of its column, and zero elsewhere. -/
+theorem evalCliffordCircuit_cnot_apply {n : ℕ} {c t : Fin n} (h : c ≠ t)
+    (u v : Fin n → ZMod 2) :
+    ((evalCliffordCircuit [.cnot c t h]).val : MQ n) u v =
+      if u = Function.update v t (v t + v c) then 1 else 0 := by
+  simp [evalCliffordCircuit, gateValue, cnotAt]
 
 end Cslib.CodingTheory.Clifford
