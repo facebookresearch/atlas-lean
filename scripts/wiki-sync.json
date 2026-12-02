@@ -31624,6 +31624,7 @@
 "Cslib.MachineLearning.OptimalPredictors.lintegral_sqLoss_integral_le": "0589c603a8b5eed5",
 "Cslib.MachineLearning.OptimalPredictors.posteriorMean": "8838e5af7ee5bec2",
 "Cslib.MachineLearning.OptimalPredictors.sqLoss": "ef276200f5d7939a",
+"Cslib.MachineLearning.OptimisticOptimization.StoSOO.IsRun": "98b3e0c8673245cb",
 "Cslib.MachineLearning.OptimisticOptimization.depth": "cc9c438feff9e023",
 "Cslib.MachineLearning.PACLearning.BernoulliTrials.measureReal_sum_lt_lt_inv": "ecb4f8e043e65fba",
 "Cslib.MachineLearning.PACLearning.BernoulliTrials.mgf_neg_one_of_zero_or_one": "4a5d62cdbc01a5fb",
