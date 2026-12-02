@@ -19,8 +19,11 @@ import Mathlib.Tactic.Ring
 This module defines induced solutions of the generalized second Markov equation and proves
 that Vieta jumping preserves them.
 
-Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
-Are Prime Powers*, INTEGERS 26 (2026), Article A91, Proposition 2.7.
+## References
+
+* Yasuaki Gyoda and Shuhei Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
+  Are Prime Powers*, INTEGERS 26 (2026), Article A91, pp. 1–27, Section 2 and
+  Proposition 2.7, pp. 8–9. https://math.colgate.edu/~integers/aa91/aa91.pdf
 -/
 
 namespace MetaMathlibExt
@@ -41,6 +44,17 @@ Are Prime Powers*, INTEGERS 26 (2026), Article A91, Section 2. -/
     a ^ 2 + b ^ 2 + c ^ 2 + ((k : ℤ) ^ 2 + 2 * k) * (a + b + c) + 2 * (k : ℤ) ^ 3 +
       3 * (k : ℤ) ^ 2 = a * b * c ∧
     (3 + 3 * (k : ℤ)) ∣ a + k ∧ (3 + 3 * (k : ℤ)) ∣ b + k ∧ (3 + 3 * (k : ℤ)) ∣ c + k
+
+/-- **Criterion for an induced second Markov solution.** For a natural number $k$, an integer
+triple is an induced solution exactly when its three entries are positive, it satisfies the
+second Markov equation, and adding $k$ to each entry gives a multiple of $3+3k$. -/
+public theorem isInducedGenSecondMarkovSolution_iff {k : ℕ} {a b c : ℤ} :
+    IsInducedGenSecondMarkovSolution k a b c ↔
+      0 < a ∧ 0 < b ∧ 0 < c ∧
+      a ^ 2 + b ^ 2 + c ^ 2 + ((k : ℤ) ^ 2 + 2 * k) * (a + b + c) + 2 * (k : ℤ) ^ 3 +
+        3 * (k : ℤ) ^ 2 = a * b * c ∧
+      (3 + 3 * (k : ℤ)) ∣ a + k ∧ (3 + 3 * (k : ℤ)) ∣ b + k ∧ (3 + 3 * (k : ℤ)) ∣ c + k :=
+  Iff.rfl
 
 /-- **Vieta jumping preserves induced solutions of the generalized second Markov equation.** If
 $(a, b, c)$ is an induced solution of the $k$-generalized second Markov equation

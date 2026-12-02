@@ -110,4 +110,48 @@ example (N : ℕ) (hN : 0 < N) (hσ : sigmaBiunitary N = 3 * N) (h27 : 27 ∣ N)
   rw [h216] at h24
   exact h24
 
+-- Case (A): σ**(3^5) = 28 · 13, and 13 meets the upper bound exactly.
+example : 13 ∣ sigmaBiunitary (3 ^ 5) ∧ Nat.Prime 13 ∧ 5 < 13 ∧ 13 ≤ (3 ^ 3 - 1) / 2 := by
+  rw [sigmaBiunitary_three_pow_eq_mul 5 3 0 (by decide) (by decide) (by decide)]
+  decide
+
+-- Case (B): 3280 and 9760 are the sums at `f = 7, 8`; at `f = 10` the sum is 88330.
+example : sigmaBiunitary (3 ^ 7) = 3280 ∧ 5 ∣ sigmaBiunitary (3 ^ 7) ∧
+    sigmaBiunitary (3 ^ 8) = 9760 ∧ 5 ∣ sigmaBiunitary (3 ^ 8) ∧
+    5 ∣ sigmaBiunitary (3 ^ 10) ∧ 10 % 4 = 2 := by
+  rw [sigmaBiunitary_three_pow_eq_mul 7 4 0 (by decide) (by decide) (by decide),
+    sigmaBiunitary_three_pow_eq_mul 8 5 1 (by decide) (by decide) (by decide),
+    sigmaBiunitary_three_pow_eq_mul 10 6 1 (by decide) (by decide) (by decide)]
+  decide
+
+-- Case (C): at `f = 12`, the factor 364 contains 13; at `f = 16`, 7 divides 19684.
+example : 13 ∣ sigmaBiunitary (3 ^ 12) ∧ Nat.Prime 13 ∧ 5 < 13 ∧ 13 ^ 2 ≤ (3 ^ 6 - 1) / 2 := by
+  rw [sigmaBiunitary_three_pow_eq_mul 12 7 1 (by decide) (by decide) (by decide)]
+  decide
+
+example : 7 ∣ sigmaBiunitary (3 ^ 16) ∧ Nat.Prime 7 ∧ 5 < 7 ∧ 7 ^ 2 ≤ (3 ^ 8 - 1) / 2 := by
+  rw [sigmaBiunitary_three_pow_eq_mul 16 9 1 (by decide) (by decide) (by decide)]
+  norm_num
+  decide
+
+-- The composite geometric factor 88573 = 23 · 3851 also gives case (C) at `t = 12`.
+example : 23 ∣ sigmaBiunitary (3 ^ 22) ∧ Nat.Prime 23 ∧ 5 < 23 ∧ 23 ^ 2 ≤ (3 ^ 11 - 1) / 2 := by
+  rw [sigmaBiunitary_three_pow_eq_mul 22 12 1 (by decide) (by decide) (by decide)]
+  norm_num
+  decide
+
+-- Case (D): at `f = 6`, the geometric factor is the prime 13 and `t = 4`.
+example : 4 ∣ 4 ∧ ((3 ^ (4 - 1) - 1) / 2 : ℕ).Prime ∧ 13 ∣ sigmaBiunitary (3 ^ 6) := by
+  rw [sigmaBiunitary_three_pow_eq_mul 6 4 1 (by decide) (by decide) (by decide)]
+  decide
+
+-- A client can discard cases (A) and (B) for this even exponent and odd `t`.
+example : ∃ p, p.Prime ∧ p ∣ sigmaBiunitary (3 ^ 12) ∧ 5 < p ∧ p ^ 2 ≤ (3 ^ 6 - 1) / 2 := by
+  rcases sigmaBiunitary_three_pow_cases 12 7 1 (by decide) (by decide) (by decide) with
+    h | h | h | h
+  · exact (by decide : ¬ (1 : ℕ) = 0).elim h.1
+  · exact (by decide : ¬ (12 % 4 = 2 ∨ (12 : ℕ) = 7 ∨ 12 = 8)).elim h.2
+  · exact h
+  · exact (by decide : ¬ (4 : ℕ) ∣ 7).elim h.1
+
 end MathlibExtTest.NumberTheory.ArithmeticFunction.BiunitaryTriperfect

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/TrinomialAlternatingWeightedDiagonal.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "051d2a9d207d8794b6f8c16a3007276dab8781b2e399cae9fcde355d34ed2dec", "rationale": "Move and prove Otmani’s Corollary 35, retaining the statement and docstring from TwoPascalTriangleWanted and publicly re-exporting the theorem from that module. Also: prove the scaled weighted diagonal identity of Otmani, Corollary 33, using the shared weighted coefficient and geometric-series argument. Also: prove Otmani’s weighted diagonal coefficient extraction (Theorem 32, Eq. (32)) using the rational-series coefficient formula and Lemma 31."}
+  ]
+}

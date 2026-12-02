@@ -46,25 +46,6 @@ public theorem_wanted isMeteredParkingFunction_one_iff_lace {m n : ℕ} (hm : 0 
     IsMeteredParkingFunction 1 f ↔
       ∀ c ∈ laceDecomposition (List.ofFn fun i => (f i : ℕ)), n - 1 ∉ c.tail
 
-
-/-- **Metered parking functions in which every car is lucky.** Let $m \ge 2$, $n \ge 2$ and
-$t \le m - 1$. The number of $t$-metered $(m, n)$-parking functions in which every car parks in
-its preferred spot is $n(n-1)\cdots(n-t+1) \cdot (n-t)^{m-t}$, where the falling factorial
-$n(n-1)\cdots(n-t+1)$ has $t$ factors (it equals $1$ for $t = 0$ and $0$ for $t > n$).
-
-The source's companion formula (12) for exactly one lucky car is not stated: it is false as
-printed when $m > n + 1$ (for $n = 2$, $m = 4$, $t = 1$ the count is $0$, while the formula
-$(t-1)!\,(n-m+1)\,t^{m-t}$ gives $-1$).
-
-Source: Spencer Daugherty, Pamela E. Harris, Ian Klein, and Matt McClinton, *Metered Parking
-Functions*, INTEGERS 25 (2025), Article A73, Proposition 8, Equation (13)
-(`integers-2025-A73-prop-8`). -/
-public theorem_wanted metered_all_lucky_card {m n t : ℕ} (hm : 2 ≤ m) (hn : 2 ≤ n)
-    (ht : t ≤ m - 1) :
-    (Finset.univ.filter fun f : Fin m → Fin n =>
-        IsMeteredParkingFunction t f ∧ meteredLuckyCount t f = m).card =
-      n.descFactorial t * (n - t) ^ (m - t)
-
 /-- **Closed form for (m-2)-metered parking functions.** Let $m, n$ be natural numbers with
 $2 < m \le n + 1$. Then the number $\mathrm{mpf}_{m,n}(m-2)$ of $(m-2)$-metered
 $(m, n)$-parking functions is
@@ -90,33 +71,6 @@ public theorem_wanted meteredParkingCount_sub_two {m n : ℕ} (hm : 2 < m) (hmn 
               ∑ j ∈ Finset.Ico (n + 2 - m) k,
                 (j * k - (j + 1).choose 2) * (m + k - 2 - n).choose (k - 1 - j) * (n + 1 - m) *
                   j ^ (j + m - 2 - n) * (k - j) ^ (k - j - 2))
-
-/-- **Parking functions with a given first entry.** Let $1 \le m \le n$ and $1 \le j \le n$, and
-number the spots $1, \dots, n$. Write
-$$S(i) = \binom{m-1}{n-i} (n-m+1)\, i^{i+m-n-2} (n-i+1)^{n-i-1}.$$
-If $j > n - m + 1$, the number of partial parking functions with $m$ cars and $n$ spots
-(classical $(m, n)$-parking functions) whose first entry is $a_1 = j$ is $\sum_{i=j}^{n} S(i)$;
-if $j \le n - m + 1$, it is $m^{m-2} + \sum_{i=n-m+2}^{n} S(i)$. Exponents are natural numbers
-with truncated subtraction; the only affected powers are $1^{-1}$, at $i = n$ and at $m = 1$,
-which equal the truncated $1^0$.
-
-The text prints the factor $n - m + 1$ as $n - m - 1$, which is false ($m = n = 2$, $j = 1$: two
-parking functions, formula $0$); the factor $n - m + 1$ is the one in the source's Lemma 4
-($|\mathrm{Sh}_m(k-1, n-k)|$), from which the source derives this corollary, and it matches
-exact counts.
-
-Source: Spencer Daugherty, Pamela E. Harris, Ian Klein, and Matt McClinton, *Metered Parking
-Functions*, INTEGERS 25 (2025), Article A73, Corollary 6 (`integers-2025-A73-cor-6`). -/
-public theorem_wanted parkingFunction_first_entry_card {m n j : ℕ} (hm : 0 < m) (hmn : m ≤ n)
-    (hj : j ∈ Finset.Icc 1 n) :
-    (Finset.univ.filter fun f : Fin m → Fin n =>
-        IsPartialParkingFunction m n f ∧ (f ⟨0, hm⟩ : ℕ) + 1 = j).card =
-      if n - m + 1 < j then
-        ∑ i ∈ Finset.Icc j n, (m - 1).choose (n - i) * (n - m + 1) * i ^ (i + m - n - 2) *
-          (n - i + 1) ^ (n - i - 1)
-      else
-        m ^ (m - 2) + ∑ i ∈ Finset.Icc (n - m + 2) n, (m - 1).choose (n - i) * (n - m + 1) *
-          i ^ (i + m - n - 2) * (n - i + 1) ^ (n - i - 1)
 
 /-- **Metered parking functions with one spot fewer than cars.** Let $m \ge 2$ be a natural
 number. The number $\mathrm{mpf}_{m,m-1}(m-2)$ of $(m-2)$-metered $(m, m-1)$-parking functions
