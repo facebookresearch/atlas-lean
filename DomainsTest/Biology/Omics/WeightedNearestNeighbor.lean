@@ -160,7 +160,9 @@ example : toy.weightedAffinity 0 1 < toy.weightedAffinity 1 0 := by
 example : toy.IsWNNNeighborhood 0 {1} ∧ toy.IsWNNNeighborhood 0 {2} := by
   have valid (a : Fin 3) (ha : a ≠ 0) (hc : a ∈ toy.candidates 0) :
       toy.IsWNNNeighborhood 0 {a} := by
-    refine ⟨singleton_subset_iff.mpr hc, by simp, ?_⟩
+    have hpool : 1 ≤ (toy.candidates 0).card := card_pos.mpr ⟨a, hc⟩
+    apply (toy.isWNNNeighborhood_iff_isTopKAmong 0 {a} hpool).2
+    refine ⟨singleton_subset_iff.mpr hc, by simp [min_eq_left hpool], ?_⟩
     intro x hx b hb _
     have hx' := mem_singleton.mp hx
     subst x
@@ -174,11 +176,12 @@ example : toy.IsWNNNeighborhood 0 {1} ∧ toy.IsWNNNeighborhood 0 {2} := by
 
 -- All profiles coincide, including those of distinct cells. This family also lets us test
 -- the exact 200-neighbor candidate cutoff without evaluating any exponential numerically.
-private def coincident (N : ℕ) : Data Bool (fun _ => ℝ) N 0 where
+private def coincident (N : ℕ) (k : ℕ := 0) (hk : k + 1 ≤ N + 1 := by omega) :
+    Data Bool (fun _ => ℝ) N k where
   profile _ _ := 0
   rank _ i := finSuccAboveEquiv i
   ordered _ _ := by simp [Monotone]
-  enough := by omega
+  enough := hk
   bandwidth _ _ := 1
   bandwidth_gt _ _ := by simp
   ε := 1 / 10000
@@ -190,16 +193,30 @@ example : (coincident 0).localConnectivity false 0 = 0 ∧
     Fin.sum_univ_succ, Fin.sum_univ_zero, add_zero]
   norm_num [Data.affinity, Data.localConnectivity, coincident]
 
+private theorem last_not_candidate : (201 : Fin 202) ∉ (coincident 200).candidates 0 := by
+  intro h
+  obtain ⟨m, a, ha, he⟩ := ((coincident 200).mem_candidates_iff ..).1 h
+  change (0 : Fin 202).succAbove a = 201 at he
+  rw [Fin.succAbove_zero_apply] at he
+  have hval := congrArg Fin.val he
+  change a.val + 1 = 201 at hval
+  omega
+
 example : (200 : Fin 202) ∈ (coincident 200).candidates 0 ∧
-    (201 : Fin 202) ∉ (coincident 200).candidates 0 := by
-  constructor
-  · exact ((coincident 200).mem_candidates_iff ..).2 ⟨false, 199, by decide, rfl⟩
-  · intro h
-    obtain ⟨m, a, ha, he⟩ := ((coincident 200).mem_candidates_iff ..).1 h
-    change (0 : Fin 202).succAbove a = 201 at he
-    rw [Fin.succAbove_zero_apply] at he
-    have hval := congrArg Fin.val he
-    change a.val + 1 = 201 at hval
-    omega
+    (201 : Fin 202) ∉ (coincident 200).candidates 0 :=
+  ⟨((coincident 200).mem_candidates_iff ..).2 ⟨false, 199, by decide, rfl⟩, last_not_candidate⟩
+
+-- The two rankings coincide. Asking for 201 neighbors cannot return a truncated neighborhood:
+-- the candidate pool misses cell 201 as well as the focal cell.
+example : ¬ ∃ s, (coincident 200 200).IsWNNNeighborhood 0 s := by
+  let D := coincident 200 200
+  have hsub : D.candidates 0 ⊂ univ.erase (0 : Fin 202) := by
+    refine ⟨fun x hx => mem_erase.mpr ⟨?_, mem_univ _⟩, fun h => ?_⟩
+    · rintro rfl
+      exact D.notMem_candidates_self 0 hx
+    · exact last_not_candidate (h (show (201 : Fin 202) ∈ univ.erase 0 by decide))
+  have hc := card_lt_card hsub
+  rw [card_erase_of_mem (mem_univ _), card_univ, Fintype.card_fin] at hc
+  exact fun h => (not_le_of_gt hc) ((D.exists_isWNNNeighborhood_iff 0).1 h)
 
 end DomainsTest.Biology.Omics.WeightedNearestNeighbor
