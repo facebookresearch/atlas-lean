@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/GeneralizedHofstadterIterateCounts.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "88358bf4afc8a55bcc7b33d2c2f49964c4aa6a3a2cf96d6bffafa114ba61c4b1", "rationale": "Move hofstadterF_iterate_eq_hofCount from WantedExt/NumberTheory/GeneralizedHofstadterOrderWanted.lean, preserving its name and statement, and prove it by counting marked letters in substitution blocks. Cite the published Proposition 4.1 while retaining the catalog key."}
+  ]
+}

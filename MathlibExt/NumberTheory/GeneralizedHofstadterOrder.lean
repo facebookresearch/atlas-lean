@@ -468,6 +468,10 @@ theorem hofCount_eq_card (k : ℕ) (P : ℕ → Prop) [DecidablePred P] (n : ℕ
     Multiset.coe_card]
   rfl
 
+/- The count in the fixed-point prefix is the list count for the same predicate. -/
+theorem hofCount_eq_countP (k : ℕ) (P : ℕ → Prop) [DecidablePred P] (n : ℕ) :
+    hofCount k P n = (hofPrefix k n).countP (fun a => decide (P a)) := rfl
+
 /-- **First values of $x_2$, $x_3$ and $L_2$.** For a natural number $k$, let $x_k$ be the fixed
 point of the Hofstadter substitution $\tau_k$ ($k \mapsto k\,1$, $i \mapsto i + 1$ for $i \ne k$),
 and let $L_2(n)$ be the length of $\tau_2(x_2[0] \cdots x_2[n-1])$. The first eight letters of
@@ -495,7 +499,9 @@ theorem iterate_append (k j : ℕ) (u v : List ℕ) :
   | zero => rfl
   | succ j ih => simp only [Function.iterate_succ_apply', ih, hofTauList, List.flatMap_append]
 
-private theorem iterate_before_top {k a : ℕ} (j : ℕ) (h : a + j ≤ k) :
+/-- **Iterated substitution before a letter passes the top.** If $a+j \le k$, applying $j$
+iterations of the Hofstadter substitution to the letter $a$ yields the one-letter word $a+j$. -/
+theorem iterate_before_top {k a : ℕ} (j : ℕ) (h : a + j ≤ k) :
     (hofTauList k)^[j] [a] = [a + j] := by
   induction j with
   | zero => rfl
