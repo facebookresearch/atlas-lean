@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
+public import Mathlib.Order.Lattice.Nat
+public import Mathlib.Dynamics.PeriodicPts.Lemmas
 public import MathlibExt.Combinatorics.NoncrossingPartition.Pairing
 import MathlibExt.Combinatorics.SimpleGraph.Lattice.CycleRank
 
@@ -31,6 +33,10 @@ variable {V : Type*}
 -- The union graph of two genomes; for `A` and `B` it is the circular breakpoint graph.
 def breakpointGraph (X Y : V → V) : SimpleGraph V :=
   SimpleGraph.fromRel fun u v => X u = v ∨ Y u = v
+
+-- The union graph with the vertices in `W` deleted.
+def delGraph (X Y : V → V) (W : V → Prop) : SimpleGraph V :=
+  SimpleGraph.fromRel fun u v => ¬ W u ∧ ¬ W v ∧ (X u = v ∨ Y u = v)
 
 -- The number of components (cycles) of the union graph.
 noncomputable def numCycles (X Y : V → V) : ℕ := Nat.card (breakpointGraph X Y).ConnectedComponent
@@ -97,6 +103,15 @@ distinct adjacencies `{p, X p}` and `{r, X r}` are removed and their four extrem
 the other way, as `{p, r}` and `{X p, X r}`. -/
 def IsDCJ (X Y : V → V) : Prop :=
   ∃ p r, X p ≠ p ∧ X r ≠ r ∧ p ≠ r ∧ X p ≠ r ∧ Y = dcj X p r
+
+-- A DCJ whose four extremities lie in one connected component of `H`.
+def IsDCJIn (H : SimpleGraph V) (X Y : V → V) : Prop :=
+  ∃ p r, X p ≠ p ∧ X r ≠ r ∧ p ≠ r ∧ X p ≠ r ∧ Y = dcj X p r ∧
+    H.Reachable p (X p) ∧ H.Reachable p r ∧ H.Reachable p (X r)
+
+theorem IsDCJIn.isDCJ {H : SimpleGraph V} {X Y : V → V} (h : IsDCJIn H X Y) : IsDCJ X Y := by
+  obtain ⟨p, r, h1, h2, h3, h4, h5, -⟩ := h
+  exact ⟨p, r, h1, h2, h3, h4, h5⟩
 
 
 section DCJ
@@ -332,6 +347,343 @@ theorem numCycles_dcj_split (hX : Function.Involutive X) (hY : Function.Involuti
   show Nat.card G'.ConnectedComponent = Nat.card G.ConnectedComponent + 1
   omega
 
+omit [DecidableEq V] in
+theorem numCycles_le_numCycles_self (X Y : V → V) : numCycles X Y ≤ numCycles Y Y := by
+  refine ConnectedComponent.card_le_card_of_le ?_
+  intro u v huv
+  simp only [breakpointGraph, fromRel_adj] at huv ⊢
+  tauto
+
+-- Along a chain of DCJs from `X` ending at `Y`, the number of cycles with `Y` rises by at most
+-- one per DCJ.
+theorem numCycles_self_le_of_chain (hY : Function.Involutive Y) :
+    ∀ (l : List (V → V)) (X : V → V), Function.Involutive X → (X :: l).IsChain IsDCJ →
+      (X :: l).getLast? = some Y → numCycles Y Y ≤ numCycles X Y + l.length := by
+  intro l
+  induction l with
+  | nil =>
+    intro X _ _ hl
+    simp only [List.getLast?_singleton, Option.some.injEq] at hl
+    subst hl; simp
+  | cons X' l ih =>
+    intro X hX hc hl
+    rw [List.isChain_cons_cons] at hc
+    obtain ⟨⟨p, r, h1, h2, h3, h4, rfl⟩, hc⟩ := hc
+    have hX' := dcj_involutive hX h1 h2 h3 h4
+    have := ih _ hX' hc (by simpa using hl)
+    have := numCycles_dcj_le (Y := Y) hX hY h1 h2 h3 h4
+    simp only [List.length_cons]
+    omega
+
+-- From `X` to a genome `Y` covering all vertices, `numCycles Y Y - numCycles X Y` DCJs suffice,
+-- each acting within one cycle of `X ∪ Y`; so within one component of any `H` whose
+-- components contain the adjacencies of `X` and `Y`.
+theorem exists_chain (H : SimpleGraph V) (hY : Function.Involutive Y) (hYf : ∀ v, Y v ≠ v)
+    (hYH : ∀ v, H.Reachable v (Y v)) :
+    ∀ (k : ℕ) (X : V → V), Function.Involutive X → (∀ v, X v ≠ v) → (∀ v, H.Reachable v (X v)) →
+      numCycles Y Y = numCycles X Y + k →
+      ∃ l : List (V → V), (X :: l).IsChain (IsDCJIn H) ∧ (X :: l).getLast? = some Y ∧
+        l.length = k ∧ ∀ Z ∈ X :: l, Function.Involutive Z ∧ (∀ v, Z v ≠ v) ∧
+          ∀ v, H.Reachable v (Z v) := by
+  -- the step: a DCJ creating an adjacency `{p, Y p}` of `Y`
+  have step : ∀ X : V → V, Function.Involutive X → (∀ v, X v ≠ v) → ∀ p, X p ≠ Y p →
+      numCycles (dcj X p (Y p)) Y = numCycles X Y + 1 := by
+    intro X hX hXf p hp
+    rw [numCycles_comm, numCycles_dcj_split hY hX hYf hXf hp, numCycles_comm]
+  intro k
+  induction k with
+  | zero =>
+    intro X hX hXf hXH hk
+    have hXY : X = Y := by
+      funext p
+      by_contra hp
+      have h1 := step X hX hXf p hp
+      have h2 := numCycles_le_numCycles_self (dcj X p (Y p)) Y
+      omega
+    subst hXY
+    exact ⟨[], List.isChain_singleton _, rfl, rfl, fun Z hZ => by
+      rw [List.mem_singleton] at hZ; subst hZ; exact ⟨hX, hXf, hXH⟩⟩
+  | succ k ih =>
+    intro X hX hXf hXH hk
+    obtain ⟨p, hp⟩ : ∃ p, X p ≠ Y p := by
+      by_contra hcon
+      push Not at hcon
+      have : X = Y := funext hcon
+      subst this; omega
+    have h1 : X p ≠ p := hXf p
+    have h2 : X (Y p) ≠ Y p := hXf _
+    have h3 : p ≠ Y p := (hYf p).symm
+    have hX' := dcj_involutive hX h1 h2 h3 hp
+    have hX'f := dcj_ne_self hX hXf h3 hp
+    have hX'H : ∀ v, H.Reachable v (dcj X p (Y p) v) := by
+      intro v
+      by_cases hv1 : v = p
+      · subst hv1; rw [dcj_apply_left]; exact hYH v
+      by_cases hv2 : v = Y p
+      · subst hv2; rw [dcj_apply_right h3]; exact (hYH p).symm
+      by_cases hv3 : v = X p
+      · subst hv3; rw [dcj_apply_left_partner h1 hp]
+        exact (hXH p).symm.trans ((hYH p).trans (hXH _))
+      by_cases hv4 : v = X (Y p)
+      · subst hv4; rw [dcj_apply_right_partner hX h2 h3 hp]
+        exact (hXH _).symm.trans ((hYH p).symm.trans (hXH p))
+      rw [dcj_apply_of_ne hv1 hv2 hv3 hv4]; exact hXH v
+    have hc := step X hX hXf p hp
+    obtain ⟨l, hl1, hl2, hl3, hl4⟩ := ih _ hX' hX'f hX'H (by omega)
+    refine ⟨dcj X p (Y p) :: l, ?_, by simpa using hl2, by simp [hl3], ?_⟩
+    · refine List.IsChain.cons_cons ?_ hl1
+      exact ⟨p, Y p, h1, h2, h3, hp, rfl, hXH p, hYH p, (hYH p).trans (hXH _)⟩
+    · intro Z hZ
+      rcases List.mem_cons.1 hZ with rfl | hZ
+      · exact ⟨hX, hXf, hXH⟩
+      · exact hl4 Z hZ
+
+omit [DecidableEq V] in
+-- The cycles of `Y ∪ Y` are the adjacencies of `Y`: `2 c(Y, Y) = |V|`.
+theorem two_mul_numCycles_self (hY : Function.Involutive Y) (hYf : ∀ v, Y v ≠ v) :
+    2 * numCycles Y Y = Nat.card V := by
+  classical
+  have : Fintype V := Fintype.ofFinite V
+  let G := breakpointGraph Y Y
+  have hsupp : ∀ c : G.ConnectedComponent, c.supp.ncard = 2 := by
+    intro c
+    induction c using ConnectedComponent.ind with
+    | h v =>
+      have hs : (G.connectedComponentMk v).supp = {v, Y v} := by
+        ext w
+        simp only [ConnectedComponent.mem_supp_iff, ConnectedComponent.eq, Set.mem_insert_iff,
+          Set.mem_singleton_iff]
+        constructor
+        · intro h
+          refine mem_of_reachable_of_closed (S := fun x => x = v ∨ x = Y v) ?_ h.symm
+            (Or.inl rfl)
+          intro a b hab ha
+          rw [breakpointGraph_adj hY hY, or_self] at hab
+          rcases ha with rfl | rfl
+          · exact Or.inr hab.2.symm
+          · exact Or.inl (by rw [← hab.2, hY])
+        · rintro (rfl | rfl)
+          · rfl
+          · exact (reachable_left (X := Y) (Y := Y) v).symm
+      rw [hs, Set.ncard_pair (hYf v).symm]
+  have h := G.sum_connectedComponent_ncard_supp
+  simp only [hsupp, Finset.sum_const, Finset.card_univ, smul_eq_mul] at h
+  rw [numCycles, Nat.card_eq_fintype_card]
+  linarith
+
+/-- **DCJ distance on the circular breakpoint graph.** The least number `k` of DCJs (`IsDCJ`)
+transforming the genome `X` into the genome `Y`: the least length of a list `l` with
+`X :: l` a chain of DCJs ending at `Y`; it is `0` when no such chain exists. -/
+noncomputable def dcjDist (X Y : V → V) : ℕ :=
+  sInf {k | ∃ l : List (V → V), (X :: l).IsChain IsDCJ ∧ (X :: l).getLast? = some Y ∧
+    l.length = k}
+
+-- The DCJ distance formula on the circular breakpoint graph: `d(X, Y) = n - c(X, Y)`.
+theorem dcjDist_eq (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ v)
+    (hY : Function.Involutive Y) (hYf : ∀ v, Y v ≠ v) :
+    dcjDist X Y = Nat.card V / 2 - numCycles X Y := by
+  have h2 := two_mul_numCycles_self hY hYf
+  have hle := numCycles_le_numCycles_self X Y
+  have htop : ∀ u v : V, (⊤ : SimpleGraph V).Reachable u v := fun u v => by
+    by_cases h : u = v
+    · subst h; rfl
+    · exact ((top_adj u v).2 h).reachable
+  obtain ⟨l, hl1, hl2, hl3, -⟩ := exists_chain ⊤ hY hYf (fun v => htop _ _)
+    (numCycles Y Y - numCycles X Y) X hX hXf (fun v => htop _ _) (by omega)
+  have hS : ∀ k ∈ {k | ∃ l : List (V → V), (X :: l).IsChain IsDCJ ∧ (X :: l).getLast? = some Y ∧
+      l.length = k}, numCycles Y Y - numCycles X Y ≤ k := by
+    rintro k ⟨l', h1, h2, rfl⟩
+    have := numCycles_self_le_of_chain hY l' X hX h1 h2
+    omega
+  have hmem : numCycles Y Y - numCycles X Y ∈ {k | ∃ l : List (V → V),
+      (X :: l).IsChain IsDCJ ∧ (X :: l).getLast? = some Y ∧ l.length = k} :=
+    ⟨l, hl1.imp (fun _ _ h => h.isDCJ), hl2, hl3⟩
+  have : dcjDist X Y = numCycles Y Y - numCycles X Y :=
+    le_antisymm (Nat.sInf_le hmem) (le_csInf ⟨_, hmem⟩ hS)
+  omega
+
 end Count
+
+/-! ### Walking around a cycle of the breakpoint graph -/
+
+section Walk
+
+-- `ρ = B ∘ A` moves two steps along the cycle.
+def rho (A B : V → V) : V → V := fun w => B (A w)
+
+-- The alternating walk from `v`, starting along the adjacency of `A`.
+def walk (A B : V → V) (v : V) (k : ℕ) : V :=
+  if k % 2 = 0 then (rho A B)^[k / 2] v else A ((rho A B)^[k / 2] v)
+
+-- Half the length of the cycle through `v`.
+noncomputable def halfLen (A B : V → V) (v : V) : ℕ := Function.minimalPeriod (rho A B) v
+
+variable {A B : V → V} {v : V}
+
+omit [DecidableEq V] in
+theorem walk_zero : walk A B v 0 = v := by simp [walk]
+
+omit [DecidableEq V] in
+theorem walk_succ_of_even {k : ℕ} (hk : k % 2 = 0) : walk A B v (k + 1) = A (walk A B v k) := by
+  have h1 : (k + 1) % 2 = 1 := by omega
+  have h2 : (k + 1) / 2 = k / 2 := by omega
+  simp [walk, hk, h1, h2]
+
+omit [DecidableEq V] in
+theorem walk_succ_of_odd {k : ℕ} (hk : k % 2 = 1) : walk A B v (k + 1) = B (walk A B v k) := by
+  have h1 : (k + 1) % 2 = 0 := by omega
+  have h2 : (k + 1) / 2 = k / 2 + 1 := by omega
+  simp only [walk, hk, h1, h2, Function.iterate_succ_apply', ite_true, one_ne_zero, ite_false]
+  rfl
+
+omit [DecidableEq V] in
+theorem rho_injective (hA : Function.Involutive A) (hB : Function.Involutive B) :
+    Function.Injective (rho A B) :=
+  fun _ _ h => hA.injective (hB.injective h)
+
+omit [DecidableEq V] in
+theorem rho_A_rho (hA : Function.Involutive A) (hB : Function.Involutive B) (w : V) :
+    rho A B (A (rho A B w)) = A w := by
+  simp only [rho, hA (B (A w)), hB (A w)]
+
+omit [DecidableEq V] in
+theorem iterate_rho_A_iterate_rho (hA : Function.Involutive A) (hB : Function.Involutive B)
+    (j : ℕ) (w : V) : (rho A B)^[j] (A ((rho A B)^[j] w)) = A w := by
+  induction j generalizing w with
+  | zero => rfl
+  | succ j ih =>
+    rw [Function.iterate_succ_apply, Function.iterate_succ_apply', rho_A_rho hA hB, ih]
+
+omit [DecidableEq V] in
+-- The two halves of the walk never meet: `A w` is not of the form `ρ^k w`.
+theorem iterate_rho_ne_A (hA : Function.Involutive A) (hAf : ∀ v, A v ≠ v)
+    (hB : Function.Involutive B) (hBf : ∀ v, B v ≠ v) (k : ℕ) (w : V) :
+    (rho A B)^[k] w ≠ A w := by
+  intro hk
+  have key : ∀ j ≤ k, A ((rho A B)^[j] w) = (rho A B)^[k - j] w := by
+    intro j hj
+    apply (rho_injective hA hB).iterate j
+    rw [iterate_rho_A_iterate_rho hA hB, ← hk, ← Function.iterate_add_apply]
+    congr 1; omega
+  rcases Nat.even_or_odd k with ⟨j, hj⟩ | ⟨j, hj⟩
+  · have := key j (by omega)
+    rw [show k - j = j by omega] at this
+    exact hAf _ this
+  · have := key (j + 1) (by omega)
+    rw [show k - (j + 1) = j by omega, Function.iterate_succ_apply'] at this
+    apply hBf (A ((rho A B)^[j] w))
+    have h2 := congrArg A this
+    rw [hA] at h2
+    exact h2
+
+omit [DecidableEq V] in
+theorem halfLen_pos [Finite V] (hA : Function.Involutive A) (hB : Function.Involutive B) :
+    0 < halfLen A B v :=
+  Function.minimalPeriod_pos_of_mem_periodicPts ((rho_injective hA hB).mem_periodicPts v)
+
+omit [DecidableEq V] in
+theorem walk_add_period (k : ℕ) : walk A B v (k + 2 * halfLen A B v) = walk A B v k := by
+  have h1 : (k + 2 * halfLen A B v) % 2 = k % 2 := by omega
+  have h2 : (k + 2 * halfLen A B v) / 2 = k / 2 + halfLen A B v := by omega
+  have h3 : (rho A B)^[k / 2 + halfLen A B v] v = (rho A B)^[k / 2] v := by
+    rw [Function.iterate_add_apply, halfLen, Function.iterate_minimalPeriod]
+  simp only [walk, h1, h2, h3]
+
+omit [DecidableEq V] in
+theorem walk_injOn (hA : Function.Involutive A) (hAf : ∀ v, A v ≠ v)
+    (hB : Function.Involutive B) (hBf : ∀ v, B v ≠ v) {i j : ℕ} (hi : i < 2 * halfLen A B v)
+    (hj : j < 2 * halfLen A B v) (h : walk A B v i = walk A B v j) : i = j := by
+  have inj := @Function.iterate_injOn_Iio_minimalPeriod _ (rho A B) v
+  have hi' : i / 2 < halfLen A B v := by omega
+  have hj' : j / 2 < halfLen A B v := by omega
+  unfold walk at h
+  split_ifs at h with h1 h2 h2
+  · have := inj hi' hj' h; omega
+  · exfalso
+    apply iterate_rho_ne_A hA hAf hB hBf (j / 2 + i / 2) v
+    rw [← iterate_rho_A_iterate_rho hA hB (j / 2) v, ← h, ← Function.iterate_add_apply]
+  · exfalso
+    apply iterate_rho_ne_A hA hAf hB hBf (i / 2 + j / 2) v
+    rw [← iterate_rho_A_iterate_rho hA hB (i / 2) v, h, ← Function.iterate_add_apply]
+  · have := inj hi' hj' (hA.injective h); omega
+
+omit [DecidableEq V] in
+theorem walk_partners (hA : Function.Involutive A) (hB : Function.Involutive B) (k : ℕ) :
+    (A (walk A B v (k + 1)) = walk A B v k ∧ B (walk A B v (k + 1)) = walk A B v (k + 2)) ∨
+      (B (walk A B v (k + 1)) = walk A B v k ∧ A (walk A B v (k + 1)) = walk A B v (k + 2)) := by
+  rcases Nat.mod_two_eq_zero_or_one k with hk | hk
+  · left
+    rw [walk_succ_of_even hk, hA, walk_succ_of_odd (k := k + 1) (by omega), walk_succ_of_even hk]
+    exact ⟨rfl, rfl⟩
+  · right
+    rw [walk_succ_of_odd hk, hB, walk_succ_of_even (k := k + 1) (by omega), walk_succ_of_odd hk]
+    exact ⟨rfl, rfl⟩
+
+omit [DecidableEq V] in
+theorem B_walk_zero [Finite V] (hA : Function.Involutive A) (hB : Function.Involutive B) :
+    B (walk A B v 0) = walk A B v (2 * halfLen A B v - 1) := by
+  have hm := halfLen_pos (v := v) hA hB
+  have h := walk_succ_of_odd (A := A) (B := B) (v := v) (k := 2 * halfLen A B v - 1) (by omega)
+  rw [show 2 * halfLen A B v - 1 + 1 = 0 + 2 * halfLen A B v by omega, walk_add_period] at h
+  rw [h, hB]
+
+omit [DecidableEq V] in
+theorem adj_walk (hAf : ∀ v, A v ≠ v) (hBf : ∀ v, B v ≠ v) (k : ℕ) :
+    (breakpointGraph A B).Adj (walk A B v k) (walk A B v (k + 1)) := by
+  rcases Nat.mod_two_eq_zero_or_one k with hk | hk
+  · rw [walk_succ_of_even hk]; exact adj_self_left (hAf _)
+  · rw [walk_succ_of_odd hk]; exact adj_self_right (hBf _)
+
+omit [DecidableEq V] in
+theorem reachable_walk (hA : Function.Involutive A) (hAf : ∀ v, A v ≠ v)
+    (hB : Function.Involutive B) (hBf : ∀ v, B v ≠ v) (k : ℕ) :
+    (breakpointGraph A B).Reachable v (walk A B v k) := by
+  induction k with
+  | zero => rw [walk_zero]
+  | succ k ih => exact ih.trans (adj_walk hAf hBf k).reachable
+
+omit [DecidableEq V] in
+-- Every vertex of the cycle through `v` is on the first `2 halfLen` steps of the walk.
+theorem exists_walk_of_reachable [Finite V] (hA : Function.Involutive A)
+    (hB : Function.Involutive B) {u : V} (h : (breakpointGraph A B).Reachable v u) :
+    ∃ k < 2 * halfLen A B v, walk A B v k = u := by
+  have hm := halfLen_pos (v := v) hA hB
+  refine mem_of_reachable_of_closed (S := fun u => ∃ k < 2 * halfLen A B v, walk A B v k = u)
+    ?_ h ⟨0, by omega, walk_zero⟩
+  rintro a b hab ⟨k, hk, rfl⟩
+  rw [breakpointGraph_adj hA hB] at hab
+  obtain ⟨-, hab⟩ := hab
+  rcases k with _ | k
+  · rcases hab with rfl | rfl
+    · exact ⟨1, by omega, (walk_succ_of_even rfl).trans (by rw [walk_zero])⟩
+    · exact ⟨2 * halfLen A B v - 1, by omega, (B_walk_zero hA hB).symm⟩
+  · have hnext : walk A B v (k + 2) = walk A B v ((k + 2) % (2 * halfLen A B v)) := by
+      by_cases hk2 : k + 2 < 2 * halfLen A B v
+      · rw [Nat.mod_eq_of_lt hk2]
+      · rw [show k + 2 = 0 + 2 * halfLen A B v by omega, walk_add_period]; simp
+    rcases walk_partners (v := v) hA hB k with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> rcases hab with rfl | rfl
+    · exact ⟨k, by omega, h1.symm⟩
+    · exact ⟨_, Nat.mod_lt _ (by omega), (h2.trans hnext).symm⟩
+    · exact ⟨_, Nat.mod_lt _ (by omega), (h2.trans hnext).symm⟩
+    · exact ⟨k, by omega, h1.symm⟩
+
+omit [DecidableEq V] in
+-- A path along the walk avoiding the deleted vertices.
+theorem delGraph_reachable_walk (hA : Function.Involutive A) (hAf : ∀ v, A v ≠ v)
+    (hB : Function.Involutive B) (hBf : ∀ v, B v ≠ v) {W : V → Prop} {a b : ℕ} (hab : a ≤ b)
+    (hW : ∀ i, a ≤ i → i ≤ b → ¬ W (walk A B v i)) :
+    (delGraph A B W).Reachable (walk A B v a) (walk A B v b) := by
+  induction b, hab using Nat.le_induction with
+  | base => rfl
+  | succ b hab ih =>
+    refine (ih fun i h1 h2 => hW i h1 (by omega)).trans (Adj.reachable ?_)
+    have hadj := adj_walk (v := v) hAf hBf b
+    simp only [breakpointGraph, delGraph, fromRel_adj] at hadj ⊢
+    refine ⟨hadj.1, ?_⟩
+    rcases hadj.2 with h | h
+    · exact Or.inl ⟨hW b hab (by omega), hW (b + 1) (by omega) le_rfl, h⟩
+    · exact Or.inr ⟨hW (b + 1) (by omega) le_rfl, hW b hab (by omega), h⟩
+
+end Walk
 
 end Domains.Biology.ComputationalBiology.IntermediateGenomes
