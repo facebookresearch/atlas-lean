@@ -37,6 +37,10 @@ namespace MetaMathlibExt
 
 open MathlibExt.Combinatorics.Enumerative.OddFibonacciWanted (HasPattern)
 
+variable {d : ℕ}
+
+namespace MinimalDescentPermutations
+
 /-! ### Piecewise increasing permutations -/
 
 section PieceIso
@@ -169,7 +173,6 @@ end Alternating
 
 /-! ### Ladder labellings -/
 
-variable {d : ℕ}
 
 -- `σ`, read as `a₁ b₁ a₂ b₂ ⋯ a_d b_d` with `a_{j+1} = σ (2 j)` and `b_{j+1} = σ (2 j + 1)`, has
 -- `b_j < a_j`, `a_j < a_{j+1}` and `b_j < b_{j+1}`.
@@ -206,6 +209,10 @@ theorem IsLadderLabelling.lt_of_parity {σ : Equiv.Perm (Fin (2 * d))}
     exact hstep
   · exact (ih (q - 2) (by omega) (by omega) (by simp only; omega)
       (by rw [Fin.lt_def]; simp only; omega)).trans hstep
+
+end MinimalDescentPermutations
+
+open MinimalDescentPermutations
 
 theorem isMinimalWithDescents_iff_isLadderLabelling (σ : Equiv.Perm (Fin (2 * d))) :
     IsMinimalWithDescents d σ ↔ IsLadderLabelling σ := by
@@ -280,10 +287,14 @@ theorem isMinimalWithDescents_iff_isLadderLabelling (σ : Equiv.Perm (Fin (2 * d
 
 /-! ### The ladder poset -/
 
+namespace MinimalDescentPermutations
+
 -- The covering relations of the ladder poset with `d` steps, on the positions of
 -- `a₁ b₁ ⋯ a_d b_d`: `b_j < a_j`, `a_j < a_{j+1}` and `b_j < b_{j+1}`.
 def LadderCover (d : ℕ) (p q : Fin (2 * d)) : Prop :=
   (p.val % 2 = 1 ∧ q.val + 1 = p.val) ∨ q.val = p.val + 2
+
+end MinimalDescentPermutations
 
 -- Ladder labellings are the linear extensions of the ladder poset (the source's Proposition 3).
 theorem isLadderLabelling_iff_reflTransGen (σ : Equiv.Perm (Fin (2 * d))) :
@@ -310,7 +321,7 @@ theorem isLadderLabelling_iff_reflTransGen (σ : Equiv.Perm (Fin (2 * d))) :
 
 /-! ### Counting with Dyck words -/
 
-section Counting
+namespace MinimalDescentPermutations
 
 theorem count_take_ofFn {β : Type*} [DecidableEq β] {N : ℕ} (f : Fin N → β) (i : ℕ) (b : β) :
     ((List.ofFn f).take i).count b =
@@ -330,8 +341,8 @@ theorem count_take_ofFn {β : Type*} [DecidableEq β] {N : ℕ} (f : Fin N → �
 
 theorem count_take_eq_card {β : Type*} [DecidableEq β] {N : ℕ} (l : List β) (hl : l.length = N)
     (i : ℕ) (b : β) :
-    (l.take i).count b = (Finset.univ.filter fun v : Fin N => v.val < i ∧ l[v.val]? = some b).card
-    := by
+    (l.take i).count b =
+      (Finset.univ.filter fun v : Fin N => v.val < i ∧ l[v.val]? = some b).card := by
   have hf : List.ofFn (fun v : Fin N => l[v.val]'(hl ▸ v.isLt)) = l :=
     List.ext_getElem (by simp [hl]) fun _ _ _ => by simp
   have := count_take_ofFn (fun v : Fin N => l[v.val]'(hl ▸ v.isLt)) i b
@@ -629,6 +640,8 @@ noncomputable def ladderEquivDyckWord (d : ℕ) :
   left_inv σ := Subtype.ext (ofDyckWord_toDyckWord σ.1 σ.2)
   right_inv w := Subtype.ext (toDyckWord_ofDyckWord w.1 w.2)
 
+end MinimalDescentPermutations
+
 -- Minimal permutations with `d` descents of size `2 d` (the source's Theorem 5): there are
 -- `catalan d` of them.
 theorem natCard_isMinimalWithDescents_two_mul (d : ℕ) :
@@ -636,7 +649,5 @@ theorem natCard_isMinimalWithDescents_two_mul (d : ℕ) :
   rw [Nat.card_congr (Equiv.subtypeEquivRight isMinimalWithDescents_iff_isLadderLabelling),
     Nat.card_congr (ladderEquivDyckWord d), Nat.card_eq_fintype_card,
     DyckWord.card_dyckWord_semilength_eq_catalan]
-
-end Counting
 
 end MetaMathlibExt

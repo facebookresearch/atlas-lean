@@ -10,9 +10,9 @@ module
 
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.SetTheory.Cardinal.Finite
 public import MathlibExt.Combinatorics.Enumerative.MinimalDescentPermutationsBasis
 public import MathlibExt.Combinatorics.Enumerative.MinimalPermutationsEnumeration
-public import Mathlib.SetTheory.Cardinal.Finite
 
 /-!
 # Minimal permutations with `d` descents of size `d + 2`
@@ -25,7 +25,7 @@ public import Mathlib.SetTheory.Cardinal.Finite
 
 Source: M. Bouvel and E. Pergola, *Posets and permutations in the duplication-loss model:
 minimal permutations with d descents*, Theoretical Computer Science 411 (2010), 2487–2501,
-Theorem 6 and Proposition 4.
+Theorem 6 and Proposition 4, numbered as in arXiv:0806.1494v1.
 -/
 
 @[expose] public section
@@ -39,7 +39,7 @@ section Deletions
 variable {α : Type*} [LinearOrder α]
 
 omit [LinearOrder α] in
-theorem eraseIdx_ofFn {m : ℕ} (f : Fin (m + 1) → α) (j : Fin (m + 1)) :
+private theorem eraseIdx_ofFn {m : ℕ} (f : Fin (m + 1) → α) (j : Fin (m + 1)) :
     (List.ofFn f).eraseIdx j = List.ofFn fun i => f (j.succAbove i) := by
   apply List.ext_getElem
   · have := j.isLt
@@ -54,7 +54,7 @@ theorem eraseIdx_ofFn {m : ℕ} (f : Fin (m + 1) → α) (j : Fin (m + 1)) :
     · rw [Fin.succAbove_of_le_castSucc _ _ (by rw [Fin.le_def]; simp; omega)]
       rfl
 
-theorem card_filter_castSucc_succ {m : ℕ} (g : Fin (m + 1) → α) :
+private theorem card_filter_castSucc_succ {m : ℕ} (g : Fin (m + 1) → α) :
     (Finset.univ.filter fun i : Fin m => g i.castSucc > g i.succ).card =
       listDescents (List.ofFn g) := by
   rw [← card_descents_eq_listDescents]
@@ -90,7 +90,7 @@ theorem isMinimalWithDescents_iff_card {d : ℕ} (σ : Equiv.Perm (Fin (d + 2)))
     rw [key, ← eraseIdx_ofFn] at this
     exact this
 
-theorem add_mul_add_add_two_le_two_pow (d : ℕ) : (d + 1) * (d + 2) + 2 ≤ 2 ^ (d + 2) := by
+private theorem add_mul_add_add_two_le_two_pow (d : ℕ) : (d + 1) * (d + 2) + 2 ≤ 2 ^ (d + 2) := by
   induction d with
   | zero => decide
   | succ d ih =>
@@ -125,7 +125,7 @@ instance : DecidablePred (IsNonInterval (m := m)) := fun s => by
   unfold IsNonInterval
   infer_instance
 
-theorem card_filter_le_pairs (m : ℕ) :
+private theorem card_filter_le_pairs (m : ℕ) :
     (Finset.univ.filter fun p : Fin m × Fin m => p.1 ≤ p.2).card * 2 = m * (m + 1) := by
   rw [Finset.card_filter, Fintype.sum_prod_type, Finset.sum_comm]
   have h1 : ∀ b : Fin m, (∑ a : Fin m, if a ≤ b then 1 else 0) = b.val + 1 := by
@@ -139,7 +139,7 @@ theorem card_filter_le_pairs (m : ℕ) :
   · simp only [Nat.add_sub_cancel]
     ring
 
-theorem not_isNonInterval_iff (s : Finset (Fin m)) :
+private theorem not_isNonInterval_iff (s : Finset (Fin m)) :
     ¬ IsNonInterval s ↔ s ∈ insert ∅ ((Finset.univ.filter fun p : Fin m × Fin m => p.1 ≤ p.2).image
       fun p => Finset.Icc p.1 p.2) := by
   simp only [IsNonInterval, not_and, not_forall, not_not, Finset.mem_insert, Finset.mem_image,

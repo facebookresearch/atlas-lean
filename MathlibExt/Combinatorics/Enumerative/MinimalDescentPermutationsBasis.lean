@@ -25,7 +25,8 @@ A permutation `σ` of `Fin n` is *minimal with `d` descents* when it has exactly
 no pattern of `σ` with fewer entries has `d` descents (`IsMinimalWithDescents`), patterns being
 classical patterns (`HasPattern`). Following M. Bouvel and E. Pergola, *Posets and permutations in
 the duplication-loss model: minimal permutations with d descents*, Theoretical Computer Science
-411 (2010), 2487–2501 (arXiv:0806.1494), this file proves:
+411 (2010), 2487–2501 (arXiv:0806.1494; theorems and propositions are numbered as in its version
+v1), this file proves:
 
 * the number of descents never grows when one passes to a pattern
   (`permDescents_le_of_hasPattern`), and drops by at most one when one entry is deleted;
@@ -200,7 +201,7 @@ theorem listDescents_eq_zero_iff (l : List α) : listDescents l = 0 ↔ l.IsChai
         exact ⟨fun h' => ⟨not_lt.1 h, h'⟩, fun h' => h'.2⟩
 
 omit [LinearOrder α] in
-theorem exists_eraseIdx_of_sublist {l₁ l₂ : List α} (h : List.Sublist l₁ l₂)
+private theorem exists_eraseIdx_of_sublist {l₁ l₂ : List α} (h : List.Sublist l₁ l₂)
     (hlt : l₁.length < l₂.length) : ∃ j < l₂.length, List.Sublist l₁ (l₂.eraseIdx j) := by
   induction h with
   | slnil => simp at hlt
@@ -364,7 +365,7 @@ theorem isMinimalWithDescents_iff_eraseIdx {d : ℕ} (σ : Equiv.Perm (Fin n)) :
 /-! ### The local characterization -/
 
 omit [LinearOrder α] in
-theorem ne_of_getElem?_eq_some {l : List α} (hl : l.Nodup) {i j : ℕ} {a b : α}
+private theorem ne_of_getElem?_eq_some {l : List α} (hl : l.Nodup) {i j : ℕ} {a b : α}
     (ha : l[i]? = some a) (hb : l[j]? = some b) (hij : i ≠ j) : a ≠ b := by
   rintro rfl
   obtain ⟨hi, hia⟩ := List.getElem?_eq_some_iff.1 ha
@@ -379,11 +380,17 @@ def AscentsAreDiamonds (l : List α) : Prop :=
     1 ≤ i ∧ ∃ c e, l[i - 1]? = some c ∧ l[i + 2]? = some e ∧
       ((a < c ∧ c < e ∧ e < b) ∨ (a < e ∧ e < c ∧ c < b))
 
+namespace MinimalDescentPermutations
+
 omit [LinearOrder α] in
 theorem getElem?_ofFn_eq_some {f : Fin n → α} {i : ℕ} {a : α} :
     (List.ofFn f)[i]? = some a ↔ ∃ h : i < n, f ⟨i, h⟩ = a := by
   rw [List.getElem?_ofFn]
   split_ifs with h <;> simp [h]
+
+end MinimalDescentPermutations
+
+open MinimalDescentPermutations
 
 theorem ascentsAreDiamonds_ofFn_iff (σ : Equiv.Perm (Fin n)) :
     AscentsAreDiamonds (List.ofFn σ) ↔
@@ -891,6 +898,5 @@ theorem length_splitBy_lt (l : List α) (hnd : l.Nodup)
 
 theorem listDescents_finRange (n : ℕ) : listDescents (List.finRange n) = 0 :=
   (listDescents_eq_zero_iff _).2 ((List.pairwise_lt_finRange n).isChain.imp fun _ _ h => h.le)
-
 
 end MetaMathlibExt

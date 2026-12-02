@@ -22,8 +22,8 @@ written with entries numbered from `0`.
 
 open MetaMathlibExt
 
--- The source's Example 2: `698413725` has `4` descents.
-example : listDescents [6, 9, 8, 4, 1, 3, 7, 2, 5] = 4 := by decide
+-- The source's Example 2: `698413725`, here `587302614`, has `4` descents.
+example : listDescents [5, 8, 7, 3, 0, 2, 6, 1, 4] = 4 := by decide
 
 -- The permutations `2143` and `3142`, minimal with `2` descents.
 local notation "σ2143" => Equiv.ofBijective ![1, 0, 3, 2] (by decide : Function.Bijective

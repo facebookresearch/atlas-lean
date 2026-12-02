@@ -408,7 +408,7 @@ of `σ` with fewer entries has `d` descents. Then:
 
 Source: M. Bouvel and E. Pergola, *Posets and permutations in the duplication-loss model:
 minimal permutations with d descents*, Theoretical Computer Science 411 (2010), 2487–2501
-(arXiv:0806.1494), Theorems 1–6 and Propositions 1–4. -/
+(arXiv:0806.1494), Theorems 1–6 and Propositions 1–4, numbered as in arXiv:0806.1494v1. -/
 theorem minimal_permutations_with_d_descents :
     (∀ (n : ℕ) (σ : Equiv.Perm (Fin n)),
       IsLeast {k | Obtainable n k (List.ofFn σ)} (Nat.clog 2 (increasingRuns σ))) ∧
