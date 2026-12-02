@@ -80,8 +80,9 @@ abbrev TwoDirRecognitionInstance := ℕ × List (ℕ × ℕ)
 def Graph (i : TwoDirRecognitionInstance) : SimpleGraph (Fin i.1) :=
   Cslib.Complexity.Karp.edgeGraph i.1 i.2
 
-/-- A segment with distinct endpoints that is horizontal (equal y-coordinates) or vertical (equal
-x-coordinates). -/
+/-- A segment whose two endpoints, points with integer coordinates (each integer `p - q` encoded
+by a pair `(p, q)` of naturals), are distinct points, and that is horizontal (equal
+y-coordinates) or vertical (equal x-coordinates). -/
 def IsAxisSegment (σ : Seg) : Prop :=
   toPoint σ.1 ≠ toPoint σ.2 ∧ ((toPoint σ.1).2 = (toPoint σ.2).2 ∨ (toPoint σ.1).1 = (toPoint σ.2).1)
 
