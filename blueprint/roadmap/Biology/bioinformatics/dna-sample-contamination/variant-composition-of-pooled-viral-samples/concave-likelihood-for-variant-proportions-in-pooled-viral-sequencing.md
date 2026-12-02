@@ -14,12 +14,14 @@ $$
 \ell(w) = \sum_{i=1}^s c_i^a \log\Big(\sum_{j=1}^v P_{ij} w_j\Big) + \sum_{i=1}^s c_i^r \log\Big(1 - \sum_{j=1}^v P_{ij} w_j\Big).
 $$
 
-**Lemma (concavity).** $\ell : \mathcal{S} \to \mathbb{R}$ is concave. Hence every local maximizer on the simplex is a global maximizer, the maximum-likelihood composition $\hat w$ is the solution of a convex program, and it is unique whenever $\ell$ is strictly concave, for instance when $P$ has full column rank and the relevant counts are positive.
+## Remarks
+
+The source's Lemma 2 states that "the function $\ell : \mathcal S \to \mathbb R$ defined in Lemma 1 is concave" (Section 3.4), and its proof, in Appendix A, computes the Hessian of $\ell$. As stated this fails: $\ell$ takes the value $-\infty$ on part of $\mathcal S$ as soon as some $P_{ij} = 0$ at a site with $c_i^a > 0$, or some $P_{ij} = 1$ at a site with $c_i^r > 0$. For $v = s = 2$, $P = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$ and $c^a = c^r = (1, 0)$, $\ell(w) = \log w_1 + \log w_2$, which is $-\infty$ at both vertices of $\mathcal S$.
 
 ## Expansion
 
-Conditionally on the coverage, the alternate count at site $i$ is binomial with success probability $p_i(w) = (Pw)_i$, and independence across sites gives $\ell$. Each term is a non-negative multiple of $\log$ or of $\log(1 - \cdot)$ composed with an affine function of $w$, and since $\log$ is concave and concavity is preserved under affine maps and non-negative sums, $\ell$ is concave. The constraint set is a polytope, so the maximization is a convex optimization problem that standard disciplined convex solvers handle reliably. Standard errors follow from bootstrap resampling of reads. In practice the estimates tracked the replacement of the wild type by the Alpha variant in longitudinal wastewater samples and recovered known dilution ratios. The identifiability of $w$ rests on the variant signatures being linearly independent across the marker sites.
+Conditionally on the coverage, the alternate count at site $i$ is binomial with success probability $p_i(w) = (Pw)_i$, and independence across sites gives $\ell$.
 
 ## Sources
 
-- Renan Valieris, Rodrigo Drummond, Alexandre Defelicibus, Emmanuel Dias-Neto et al., "A mixture model for determining SARS-Cov-2 variant composition in pooled samples", arXiv (2021), Section 2 (variant composition model, Lemma 1), Section 3 (likelihood maximization, Lemma 2), <https://doi.org/10.48550/arXiv.2110.01117>.
+- Renan Valieris, Rodrigo Drummond, Alexandre Defelicibus, Emmanuel Dias-Neto, Rafael A. Rosales and Israel Tojal da Silva, "A mixture model for determining SARS-Cov-2 variant composition in pooled samples", Bioinformatics 38(7) (2022) 1809–1815, Section 2 (variant composition model, Lemma 1, Eq. (3)), Section 3.4 (likelihood maximization, Lemma 2) and Appendix A (their proofs), <https://doi.org/10.1093/bioinformatics/btac047>; preprint arXiv:2110.01117v1 (2021), Section 2 (Lemma 1, Eq. (3), p. 4) and Section 3.4 (Lemma 2, p. 5), <https://doi.org/10.48550/arXiv.2110.01117>.
