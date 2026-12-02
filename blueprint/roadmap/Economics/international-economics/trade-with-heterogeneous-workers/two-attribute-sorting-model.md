@@ -6,7 +6,7 @@ Each worker brings two attributes, $H$ and $L$, to the workplace, and a worker o
 - **Earnings.** With producer prices $P(i)$, a type-$(H, L)$ worker in industry $i$ earns $W(H, L, i) = P(i)T(H/L, 1, i)L$. In logs, with $s = \ln(H/L)$, $l = \ln L$, $p(i) = \ln P(i)$ and $t(s, i) = \ln T(H/L, 1, i)$, log earnings are $w(s, l, i) = p(i) + t(s, i) + l$, and $t_s > 0$.
 - **Sorting.** A type-$(s, l)$ worker chooses an industry $i(s)$ that maximizes $w(s, l, i)$; the choice depends on $s$ (comparative advantage) and not on $l$ (absolute advantage).
 - **Endowments.** The distribution of worker types $(s, l)$ is a distribution function $F_{sl}$ with density $f_{sl}$. For many results the source assumes $(s, l)$ bivariate normal with means $(\mu, 0)$, standard deviations $\sigma_s, \sigma_l$ and correlation $\rho$.
-- **Output and equilibrium.** Output of industry $i$ is $Y(i) = \int\int e^{t(s, i) + l}f_{sl}(s, l)\,dl\,ds$ over the types with $i(s) = i$. Product markets are perfectly competitive and clear internationally with no trade barriers, so all countries face the same prices $p(i)$, which equate industry supplies with industry demands and balance trade.
+- **Output and equilibrium.** With a continuum of industries, output is measured per unit of $s$: the output of industry $i = i(s)$ is $Y(i) = \int_{-\infty}^{\infty}e^{t(s, i) + l}f_{sl}(s, l)\,dl$, the tasks performed by the workers of type $s$, who all choose $i(s)$. Product markets are perfectly competitive and clear internationally with no trade barriers, so all countries face the same prices $p(i)$, which equate industry supplies with industry demands and balance trade.
 
 ## Depends on
 
