@@ -273,17 +273,6 @@ public theorem_wanted sigma_triangular_shift_sum_mod_five (n : ℕ) (hn : 0 < n)
     ∑ j ∈ Finset.range (n + 1), σ₁ (2 * n + 1 - j * (j + 1)) ≡
       (if ∃ k : ℕ, 5 * k * (k + 1) / 2 = n then 1 else 0) [ZMOD 5]
 
-/-- **Overpartitions modulo $8$ and a convolution of divisor sums.** Let $\bar p(k)$ be the
-number of overpartitions of $k$, and let $d_D(k)$ be the sum of the divisors $d$ of $k$ for which
-$k/d$ is odd. Then $\bar p(4m+3) \equiv 0 \pmod 8$ for every natural number $m$ if and only if
-$\sum_{i=1}^{4m-1} d_D(i)\,d_D(4m-i) \equiv 0 \pmod 4$ for every natural number $m$.
-
-Source: Hartosh Singh Bal and Gaurav Bhatnagar, *Glaisher's Divisors and Infinite
-Products*, Journal of Integer Sequences 27 (2024), Article 24.1.6, Theorem 30
-(`jis-2024-24.1.6-thm-30`). -/
-public theorem_wanted overpartition_mod_eight_iff_dD_convolution :
-    (∀ m : ℕ, Nat.card (Nat.Overpartition (4 * m + 3)) ≡ 0 [MOD 8]) ↔
-      ∀ m : ℕ, ∑ i ∈ Finset.Ioo 0 (4 * m), (dD i) * dD (4 * m - i) ≡ 0 [ZMOD 4]
 
 end
 
