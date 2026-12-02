@@ -37,11 +37,13 @@ open scoped MonoidalCategory
 /-- IMP states as an object of the disjoint-union relation category. -/
 abbrev states : SumRelCat := SumRelCat.of State
 
-/-- The existing terminating execution relation, viewed as a categorical morphism. -/
+/-- The terminating execution relation of `c` (pairs related by `BigStep c`), viewed as a
+morphism `states ⟶ states`. -/
 def commandRel (c : Cmd) : states ⟶ states :=
   .ofRel {p | BigStep c p.1 p.2}
 
-/-- Categorical powerset verification agrees with existing IMP validity. -/
+/-- The powerset verification triple of `commandRel c` from `P` to `Q` holds iff the IMP
+Hoare triple `{P} c {Q}` is valid (`Valid P c Q`). -/
 theorem triple_iff_valid (c : Cmd) (P Q : Assertion) :
     VerificationFunctor.Triple PowersetVerification.verification
       (commandRel c) {s | P s} {s | Q s} ↔
@@ -53,7 +55,8 @@ theorem triple_iff_valid (c : Cmd) (P Q : Assertion) :
   · rintro h t ⟨s, hP, hc⟩
     exact h hP hc
 
-/-- The existing syntactic IMP calculus proves exactly the categorical triples. -/
+/-- The IMP Hoare calculus derives `{P} c {Q}` (`IMP.Derivable P c Q`) iff the powerset
+verification triple of `commandRel c` from `P` to `Q` holds. -/
 theorem derivable_iff_triple (c : Cmd) (P Q : Assertion) :
     IMP.Derivable P c Q ↔
       VerificationFunctor.Triple PowersetVerification.verification
@@ -75,7 +78,9 @@ theorem commandRel_seq (c d : Cmd) : commandRel (.seq c d) = commandRel c ≫ co
 /-- Forget whether a state entered externally or through the feedback wire. -/
 def controlState : Sum State State → State := Sum.elim id id
 
-/-- A guarded loop body: exit on false, execute and return to feedback on true. -/
+/-- A guarded loop body: from either input wire carrying `s`, it puts `s` on the exit wire when
+the guard is false, and on the feedback wire each `t` that `c` reaches from `s` by a terminating
+execution when the guard is true. -/
 def loopBody (b : BExp) (c : Cmd) : states ⊗ states ⟶ states ⊗ states :=
   .ofRel {p | match p.2 with
     | .inl t => b.eval (controlState p.1) = false ∧ t = controlState p.1
@@ -112,7 +117,8 @@ theorem commandRel_while (b : BExp) (c : Cmd) :
   ext ⟨s, t⟩
   exact (loopBody_path_iff b c (Sum.inl s) t).symm
 
-/-- Validity of a while loop is equivalent to an invariant for its categorical body. -/
+/-- `{P} while b do c {Q}` is valid iff some `I` makes the categorical loop body satisfy the
+powerset tensor triple from `(P, I)` to `(Q, I)`. -/
 theorem while_valid_iff_invariant (b : BExp) (c : Cmd) (P Q : Assertion) :
     Valid P (.while b c) Q ↔ ∃ I : Set State,
       TensorTriple PowersetVerification.verification (loopBody b c) ({s | P s}, I)

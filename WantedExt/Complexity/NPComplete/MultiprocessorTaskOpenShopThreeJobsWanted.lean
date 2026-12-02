@@ -24,10 +24,11 @@ tasks", entry `OMPT|n=3|C_max` (minimal NP-hard in the ordinary sense, citing Go
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.MultiPurposeJobShopThreeJobsWanted
+public import CSLibExt.Complexity.NPComplete.MultiPurposeJobShopThreeJobsDefs
 
 @[expose] public section
 
@@ -53,7 +54,7 @@ same time; in the open shop with multiprocessor tasks the tasks of a job have no
 but, as in every open shop, two tasks of one job are not processed at the same time. The instance
 data are those of the multiprocessor-task job shop `JMPT3|n=3|C_max`
 (`MultiprocessorTaskJobShopThreeJobsWanted`), i.e. of the multipurpose-machine job shop of
-`MultiPurposeJobShopThreeJobsWanted` (`MultiPurposeJobShopThreeJobs.MPMJobShopInstance`: the machine
+`MultiPurposeJobShopThreeJobsDefs` (`MultiPurposeJobShopThreeJobs.MPMJobShopInstance`: the machine
 count `m`, the jobs as lists of tasks `(p_jk, μ_jk)` with machines numbered `1, …, m`, and the
 bound), with its tasks `Operation`, processing times `opLength` and machine lists `eligible`, read
 as the sets `μ_jk` a task occupies; `MPMWellFormed m` with the instance's own machine count gives
@@ -73,11 +74,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- `σ` is an MPT open-shop schedule: task `t` occupies every machine of `μ_t` during
@@ -105,13 +104,18 @@ noncomputable def multiprocessorTaskOpenShopThreeJobsDec :
   | some i => decide (WellFormed i ∧ MultiprocessorTaskOpenShopThreeJobsFeasible i)
   | none => false
 
-/-- **MULTIPROCESSOR-TASK OPEN SHOP OMPT|n=3|Cmax is NP-complete.** Source: Garey and Johnson
-(1979), [SS14]; Gonzalez and Sahni (1976); Brucker and Knust's classification; Brucker (2004),
-Chapter 11 (model). -/
-public theorem_wanted multiprocessorTaskOpenShopThreeJobs_npComplete :
-    multiprocessorTaskOpenShopThreeJobsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L multiprocessorTaskOpenShopThreeJobsDec
+/-- **MULTIPROCESSOR-TASK OPEN SHOP OMPT|n=3|Cmax belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted multiprocessorTaskOpenShopThreeJobs_mem_NP :
+    multiprocessorTaskOpenShopThreeJobsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MULTIPROCESSOR-TASK OPEN SHOP OMPT|n=3|Cmax.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [SS14]; Gonzalez and Sahni
+(1976); Brucker and Knust's classification; Brucker (2004), Chapter 11 (model). -/
+public theorem_wanted satDec_polyManyOneRed_multiprocessorTaskOpenShopThreeJobs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec multiprocessorTaskOpenShopThreeJobsDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultiprocessorTaskOpenShopThreeJobs
