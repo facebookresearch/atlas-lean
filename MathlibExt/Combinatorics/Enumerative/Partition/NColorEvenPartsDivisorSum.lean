@@ -17,8 +17,9 @@ import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 We count occurrences of a colored part whose size passes a decidable predicate by removing a
 positive number of copies of that part. Grouping by the size removed gives a divisor sum.
 For partitions of `m ≥ 1`, selecting all sizes gives the total-parts identity, and the
-even-size predicate gives the even-divisor identity. For `0 < k < r`, the predicate
-`d % r = k` gives the identity for parts in a residue class.
+even-size predicate gives the even-divisor identity, and the odd-size predicate gives the
+odd-divisor identity. For `0 < k < r`, the predicate `d % r = k` gives the identity for parts
+in a residue class.
 
 ## References
 
@@ -140,9 +141,15 @@ private lemma sum_by_divisors (P : ℕ → Prop) [DecidablePred P] (m : ℕ) (f 
       simp_rw [sum_sigma, sum_const, Nat.card_Icc, Nat.add_sub_cancel, Nat.nsmul_eq_mul]
 
 /-- **Divisor sum for selected parts of n-color partitions.** For any decidable predicate `P`
-on sizes and total `m`, the number of occurrences of parts satisfying `P` over the `n`-color
-partitions of `m` is a convolution. The weight of `j` is the sum of its divisors satisfying `P`,
-and the other factor is the number of `n`-color partitions of `m - j`. -/
+on part sizes and every natural number $m$, let $a_P(\lambda)$ be the number of parts of
+$\lambda$ whose size satisfies $P$, counted with multiplicity. Then
+
+$$
+\sum_{\lambda} a_P(\lambda) = \sum_{j=1}^{m} \Bigl(\sum_{d \mid j,\ P(d)} d\Bigr) C(m-j).
+$$
+
+Here $\lambda$ runs over the $n$-color partitions of $m$, and $C(r)$ is the number of
+$n$-color partitions of $r$. -/
 public lemma nColor_selectedParts_eq_sum_divisors (P : ℕ → Prop) [DecidablePred P] (m : ℕ) :
     ∑ s ∈ nColorPartitions m, (s.filter fun p => P p.1).card =
       ∑ j ∈ Icc 1 m, ∑ d ∈ j.divisors.filter P, d * (nColorPartitions (m - j)).card := by
@@ -196,7 +203,7 @@ public theorem nColor_evenParts_eq_sum_sigmaEven (m : ℕ) (hm : 1 ≤ m) :
       ∑ k ∈ Finset.Icc 1 m, sigmaEven k * (nColorPartitions (m - k)).card := by
   obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le' hm
   refine (nColor_selectedParts_eq_sum_divisors Even (n + 1)).trans (sum_congr rfl fun j _ => ?_)
-  rw [sigmaEven_eq_sum, Finset.sum_mul]
+  rw [sigmaEven, Finset.sum_mul]
 
 /-- **Parts in a residue class over n-color partitions as a divisor sum.** Let $r$ and $k$ be
 natural numbers with $0 < k < r$. For $i \ge 0$ let $C(k \bmod r, i)$ be the total number of
@@ -237,6 +244,6 @@ public theorem nColor_oddParts_eq_sum_sigmaOdd (m : ℕ) (hm : 1 ≤ m) :
       ∑ k ∈ Finset.Icc 1 m, sigmaOdd k * (nColorPartitions (m - k)).card := by
   obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le' hm
   refine (nColor_selectedParts_eq_sum_divisors Odd (n + 1)).trans (sum_congr rfl fun j _ => ?_)
-  rw [sigmaOdd_eq_sum, Finset.sum_mul]
+  rw [sigmaOdd, Finset.sum_mul]
 
 end MetaMathlibExt
