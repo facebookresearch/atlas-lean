@@ -658,8 +658,7 @@ example : (chainNullMap.f 0).hom 1 = 2 := by
   dsimp only [chainNullMap]
   rw [ChainComplex.nullHomotopicMap_f_zero]
   change (coefficient 2).hom 1 = 2
-  rw [coefficient_apply]
-  rfl
+  simpa only [coefficient_apply, mul_one]
 
 example :
     ((chainNullHomotopy.symm.mapLinearHomCochainComplex ℤ A).hom 1 0).hom (coefficient 3) =
