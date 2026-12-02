@@ -11,6 +11,7 @@ module
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 import MathlibExt.Combinatorics.Enumerative.HomogeneousNecklace
+import MathlibExt.Combinatorics.Enumerative.IdentityProductNecklacePiCyclic
 
 /-! # Tests for the homogeneous necklace count and cyclic adjacent differences -/
 
