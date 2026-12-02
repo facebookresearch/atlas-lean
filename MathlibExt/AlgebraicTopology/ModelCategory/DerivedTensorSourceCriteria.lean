@@ -68,7 +68,8 @@ include s
 theorem isCofibrant_tensorObj (X Y : C) [IsCofibrant X] [IsCofibrant Y] :
     IsCofibrant (X ⊗ Y) := s.tensor_cofibrant X Y inferInstance inferInstance
 
-/-- Right tensor by a cofibrant object preserves weak equivalences between cofibrant objects. -/
+/-- Given `s : TensorCriteria C`, a weak equivalence `f : X ⟶ Y` between cofibrant `X` and `Y`
+and a cofibrant factor `K` give a weak equivalence `f ▷ K`, by `s.right_weak`. -/
 theorem whiskerRight_weakEquivalence_of_cofibrant
     {X Y : C} (f : X ⟶ Y) (K : C)
     [IsCofibrant X] [IsCofibrant Y] [IsCofibrant K] [WeakEquivalence f] :
@@ -76,7 +77,8 @@ theorem whiskerRight_weakEquivalence_of_cofibrant
   (weakEquivalence_iff _).mpr
     (s.right_weak f K inferInstance inferInstance inferInstance WeakEquivalence.mem)
 
-/-- Left tensor by a cofibrant object preserves weak equivalences between cofibrant objects. -/
+/-- Given `s : TensorCriteria C`, a weak equivalence `f : X ⟶ Y` between cofibrant `X` and `Y`
+and a cofibrant factor `K` give a weak equivalence `K ◁ f`, by `s.left_weak`. -/
 theorem whiskerLeft_weakEquivalence_of_cofibrant
     (K : C) {X Y : C} (f : X ⟶ Y)
     [IsCofibrant K] [IsCofibrant X] [IsCofibrant Y] [WeakEquivalence f] :
@@ -91,8 +93,9 @@ namespace WeakUnitWitness
 variable {C} (s : TensorCriteria C) (w : WeakUnitWitness C)
   {Q : C} (q : Q ⟶ 𝟙_ C) (hQ : IsCofibrant Q) (hq : trivialFibrations C q)
 
-/-- Transfer both unit tensor conditions from a unit witness to a cofibrant replacement
-`q : Q ⟶ 𝟙_ C`, using the weak lifting comparison between the two cofibrant sources. -/
+/-- Given `s : TensorCriteria C`, `w : WeakUnitWitness C`, cofibrant `Q`, and a trivial fibration
+`q : Q ⟶ 𝟙_ C`, construct a witness with object `Q` and map `q`. The criteria
+`s.right_weak` and `s.left_weak` transfer both unit conditions at cofibrant tensor factors. -/
 def withReplacement : WeakUnitWitness C where
   Q := Q
   q := q
