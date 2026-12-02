@@ -19,9 +19,7 @@ that repeats the right step reaches $(3,1)$, whose remoteness is only one.
 
 namespace MetaMathlibExt
 
-open SpragueGrundy
-
-local notation "R" => smithRemoteness euclidGame
+local notation "R" => euclidRemoteness
 
 private theorem remoteness_three_two : R (3, 2) = 2 := by
   have hr : R (1, 1) = 0 := by
@@ -41,8 +39,8 @@ example :
   ⟨remoteness_three_two, by decide⟩
 
 private theorem moves_three_one :
-    euclidGame.moves (3, 1) = ({(1, 1), (2, 1)} : Finset (ℕ × ℕ)) := by
-  refine Finset.ext (α := ℕ × ℕ) fun q => (mem_euclidGame_moves_iff (q := q)).trans ?_
+    euclidMoves (3, 1) = ({(1, 1), (2, 1)} : Finset (ℕ × ℕ)) := by
+  refine Finset.ext (α := ℕ × ℕ) fun q => (mem_euclidMoves_iff (q := q)).trans ?_
   rw [Finset.mem_insert, Finset.mem_singleton]
   constructor
   · rintro (⟨-, j, hj, hmul, rfl⟩ | ⟨-, j, hj, hmul, -⟩)
@@ -66,14 +64,14 @@ example :
       ite_eq_right (by decide : ¬ 2 < (1 : ℕ)), ite_eq_left (by decide : 1 < (2 : ℕ)), hr]
   refine ⟨?_, rfl⟩
   show R (3, 1) = 1
-  have himage : (euclidGame.moves (3, 1)).image R = {0, 1} := by
+  have himage : (euclidMoves (3, 1)).image R = {0, 1} := by
     rw [moves_three_one]
     calc
       _ = {R (1, 1), R (2, 1)} :=
         (Finset.image_insert (α := ℕ × ℕ) R (1, 1) {(2, 1)}).trans
           (congrArg (insert (R (1, 1))) (Finset.image_singleton (α := ℕ × ℕ) R (2, 1)))
       _ = _ := by rw [hr, hp]
-  rw [smithRemoteness_eq euclidGame (3, 1), himage]
+  rw [euclidRemoteness_eq (3, 1), himage]
   decide
 
 -- Client example with maximal remoteness established by an independent computation.

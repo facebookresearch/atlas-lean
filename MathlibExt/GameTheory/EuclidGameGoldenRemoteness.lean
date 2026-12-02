@@ -214,11 +214,11 @@ public theorem golden_bounds_of_max_remoteness_N (k m n : ℕ) (hk : (m, n) ∈ 
   linarith only [hqcone]
 
 -- Evaluate the public recurrence when the finite move set has just one element.
-private theorem remoteness_of_forced_euclid_move {p q : euclidGame.Pos}
-    (hs : euclidGame.moves p = {q}) :
-    smithRemoteness euclidGame p = 1 + smithRemoteness euclidGame q := by
-  rw [smithRemoteness_eq, hs, Finset.image_singleton]
-  by_cases he : Even (smithRemoteness euclidGame q)
+private theorem remoteness_of_forced_euclid_move {p q : ℕ × ℕ}
+    (hs : euclidMoves p = {q}) :
+    euclidRemoteness p = 1 + euclidRemoteness q := by
+  rw [euclidRemoteness_eq, hs, Finset.image_singleton]
+  by_cases he : Even (euclidRemoteness q)
   · rw [Finset.filter_singleton, ite_eq_left he, dite_eq_left (Finset.singleton_nonempty _),
       Finset.min'_singleton]
   · rw [Finset.filter_singleton, ite_eq_right he, dite_eq_right (by simp),
@@ -230,13 +230,13 @@ subtracts the smaller pile once from the larger, and increases the remaining rem
 when counted from the starting position. -/
 public theorem euclid_smithRemoteness_of_nearby_piles {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
     (hmn : m ≤ 2 * n) (hnm : n ≤ 2 * m) :
-    smithRemoteness euclidGame (m, n) =
-      if m < n then 1 + smithRemoteness euclidGame (m, n - m)
-      else if n < m then 1 + smithRemoteness euclidGame (m - n, n) else 0 := by
+    euclidRemoteness (m, n) =
+      if m < n then 1 + euclidRemoteness (m, n - m)
+      else if n < m then 1 + euclidRemoteness (m - n, n) else 0 := by
   rcases lt_trichotomy m n with hlt | rfl | hlt
   · rw [ite_eq_left hlt]
     apply remoteness_of_forced_euclid_move
-    refine Finset.ext fun q => (mem_euclidGame_moves_iff (q := q)).trans
+    refine Finset.ext fun q => (mem_euclidMoves_iff (q := q)).trans
       (Iff.trans ?_ Finset.mem_singleton.symm)
     constructor
     · rintro (⟨-, j, hj, hmul, -⟩ | ⟨-, j, hj, hmul, rfl⟩)
@@ -248,14 +248,16 @@ public theorem euclid_smithRemoteness_of_nearby_piles {m n : ℕ} (hm : 0 < m) (
     · rintro rfl
       exact Or.inr ⟨hm, 1, by simp, by simpa using hlt, by simp⟩
   · simp only [lt_irrefl, ite_false]
-    apply smithRemoteness_of_moves_eq_empty
-    refine Finset.ext fun q => (mem_euclidGame_moves_iff (q := q)).trans ?_
-    refine iff_of_false ?_ (Finset.notMem_empty _)
-    rintro (⟨-, j, hj, hmul, -⟩ | ⟨-, j, hj, hmul, -⟩) <;>
-      exact (not_lt_of_ge (Nat.le_mul_of_pos_left _ hj)) hmul
+    have hmoves : euclidMoves (m, m) = ∅ := by
+      refine Finset.ext fun q => (mem_euclidMoves_iff (q := q)).trans ?_
+      refine iff_of_false ?_ (Finset.notMem_empty _)
+      rintro (⟨-, j, hj, hmul, -⟩ | ⟨-, j, hj, hmul, -⟩) <;>
+        exact (not_lt_of_ge (Nat.le_mul_of_pos_left _ hj)) hmul
+    rw [euclidRemoteness_eq, hmoves]
+    simp
   · rw [ite_eq_right hlt.not_gt, ite_eq_left hlt]
     apply remoteness_of_forced_euclid_move
-    refine Finset.ext fun q => (mem_euclidGame_moves_iff (q := q)).trans
+    refine Finset.ext fun q => (mem_euclidMoves_iff (q := q)).trans
       (Iff.trans ?_ Finset.mem_singleton.symm)
     constructor
     · rintro (⟨-, j, hj, hmul, rfl⟩ | ⟨-, j, hj, hmul, -⟩)
@@ -293,6 +295,7 @@ public theorem golden_bounds_of_max_remoteness_P (k m n : ℕ)
   have hφ := Real.goldenRatio_pos
   have hφ₁ : 0 < φ + 1 := by positivity
   have hφ₂ : 0 < φ + 2 := by positivity
+  have hr' : euclidRemoteness (m, n) = k := hr
   have hstep {q : ℕ × ℕ} (hq : q ∈ euclidGame.moves (m, n))
       (hs : k = 1 + smithRemoteness euclidGame q) :
       ¬ IsP euclidGame q ∧ smithRemoteness euclidGame q = k - 1 :=
@@ -305,7 +308,7 @@ public theorem golden_bounds_of_max_remoteness_P (k m n : ℕ)
     have hq : (m, n - m) ∈ euclidGame.moves (m, n) :=
       mem_euclidGame_moves_iff.mpr (Or.inr ⟨hm, 1, by simp, by simpa using hlt, by simp⟩)
     have hs := euclid_smithRemoteness_of_nearby_piles hm hn (by omega) hcap.le
-    rw [hr, ite_eq_left hlt] at hs
+    rw [hr', ite_eq_left hlt] at hs
     have hrow : (m, n - m) ∈ calkinWilfRow (k - 1) := by
       simpa only [one_mul] using ((calkinWilfRow_sub_mul hk 1).2 (by simpa using hlt)).2
     obtain ⟨hnP, hrem⟩ := hstep hq hs
@@ -324,7 +327,7 @@ public theorem golden_bounds_of_max_remoteness_P (k m n : ℕ)
     have hq : (m - n, n) ∈ euclidGame.moves (m, n) :=
       mem_euclidGame_moves_iff.mpr (Or.inl ⟨hn, 1, by simp, by simpa using hlt, by simp⟩)
     have hs := euclid_smithRemoteness_of_nearby_piles hm hn hcap.le (by omega)
-    rw [hr, ite_eq_right hlt.not_gt, ite_eq_left hlt] at hs
+    rw [hr', ite_eq_right hlt.not_gt, ite_eq_left hlt] at hs
     have hrow : (m - n, n) ∈ calkinWilfRow (k - 1) := by
       simpa only [one_mul] using ((calkinWilfRow_sub_mul hk 1).1 (by simpa using hlt)).2
     obtain ⟨hnP, hrem⟩ := hstep hq hs
@@ -341,14 +344,14 @@ private abbrev walk (w : List Bool) : ℕ × ℕ :=
 
 -- A remoteness-maximizing endpoint has an optimal move to its immediate parent.
 private theorem remoteness_walk_parent (w : List Bool) (b : Bool)
-    (hr : smithRemoteness euclidGame (walk (w ++ [b])) = (w ++ [b]).length) :
-    smithRemoteness euclidGame (walk w) = w.length := by
+    (hr : euclidRemoteness (walk (w ++ [b])) = (w ++ [b]).length) :
+    euclidRemoteness (walk w) = w.length := by
   have hrow := foldl_mem_calkinWilfRow (w ++ [b])
-  have hrec := smithRemoteness_eq euclidGame (walk (w ++ [b]))
+  have hrec := euclidRemoteness_eq (walk (w ++ [b]))
   rw [hr] at hrec
   simp only [List.length_append, List.length_singleton] at hrec hrow
-  obtain ⟨q, hmove, hq⟩ : ∃ q ∈ euclidGame.moves (walk (w ++ [b])),
-      smithRemoteness euclidGame q = w.length := by
+  obtain ⟨q, hmove, hq⟩ : ∃ q ∈ euclidMoves (walk (w ++ [b])),
+      euclidRemoteness q = w.length := by
     split_ifs at hrec with he hv
     · obtain ⟨q, hq, hEq⟩ := Finset.mem_image.mp (Finset.mem_filter.mp (Finset.min'_mem _ he)).1
       exact ⟨q, hq, by omega⟩
@@ -356,13 +359,13 @@ private theorem remoteness_walk_parent (w : List Bool) (b : Bool)
       exact ⟨q, hq, by omega⟩
   have hone {j : ℕ} (hj : 0 < j) (hjk : j ≤ w.length + 1)
       (hm : q ∈ calkinWilfRow (w.length + 1 - j)) : j = 1 := by
-    have hle := remoteness_le_row hm
+    have hle : euclidRemoteness q ≤ w.length + 1 - j := remoteness_le_row hm
     omega
   simp only [List.foldl_append, List.foldl_cons, List.foldl_nil] at hrow
   simp only [walk, List.foldl_append, List.foldl_cons, List.foldl_nil] at hmove
   cases b
   · simp only [Bool.false_eq_true, ite_false] at hrow hmove
-    obtain ⟨-, j, hj, hmul, heq⟩ := (mem_euclidGame_moves_iff.mp hmove).resolve_left (by
+    obtain ⟨-, j, hj, hmul, heq⟩ := (mem_euclidMoves_iff.mp hmove).resolve_left (by
       rintro ⟨-, j, hj, hmul, -⟩
       have hle := Nat.le_mul_of_pos_left ((walk w).1 + (walk w).2) hj
       exact (not_lt_of_ge ((Nat.le_add_right _ _).trans hle)) hmul)
@@ -372,7 +375,7 @@ private theorem remoteness_walk_parent (w : List Bool) (b : Bool)
       rw [heq, hj', one_mul, Nat.add_sub_cancel_left]
     rwa [← hqp]
   · simp only [ite_true] at hrow hmove
-    obtain ⟨-, j, hj, hmul, heq⟩ := (mem_euclidGame_moves_iff.mp hmove).resolve_right (by
+    obtain ⟨-, j, hj, hmul, heq⟩ := (mem_euclidMoves_iff.mp hmove).resolve_right (by
       rintro ⟨-, j, hj, hmul, -⟩
       have hle := Nat.le_mul_of_pos_left ((walk w).1 + (walk w).2) hj
       exact (not_lt_of_ge ((Nat.le_add_left _ _).trans hle)) hmul)
@@ -383,8 +386,8 @@ private theorem remoteness_walk_parent (w : List Bool) (b : Bool)
     rwa [← hqp]
 
 private theorem remoteness_walk_prefix (w v : List Bool)
-    (hr : smithRemoteness euclidGame (walk (w ++ v)) = (w ++ v).length) :
-    smithRemoteness euclidGame (walk w) = w.length := by
+    (hr : euclidRemoteness (walk (w ++ v)) = (w ++ v).length) :
+    euclidRemoteness (walk w) = w.length := by
   induction v using List.reverseRecOn with
   | nil => simpa only [List.append_nil] using hr
   | append_singleton v b ih =>
@@ -401,8 +404,8 @@ one son step and one daughter step, in either order.
 Source: Michael A. Jones and Brittany C. Ohlinger, *Self-Similar Structure of P-Positions
 of the Game Euclid*, The Fibonacci Quarterly 62.1 (2024), Proposition 6.2. -/
 public theorem max_remoteness_path_alternates (w : List Bool)
-    (hw : SpragueGrundy.smithRemoteness euclidGame (show euclidGame.Pos from
-      w.foldl (fun q b => if b then (q.1 + q.2, q.2) else (q.1, q.1 + q.2)) (1, 1)) = w.length)
+    (hw : euclidRemoteness
+      (w.foldl (fun q b => if b then (q.1 + q.2, q.2) else (q.1, q.1 + q.2)) (1, 1)) = w.length)
     (i : ℕ) (hi : 2 * i + 1 < w.length) :
     w[2 * i]! ≠ w[2 * i + 1]! := by
   intro heq
@@ -415,7 +418,7 @@ public theorem max_remoteness_path_alternates (w : List Bool)
       _ = _ := by simp only [List.append_assoc, List.singleton_append, ← heq]
   have hr := remoteness_walk_prefix (w.take (2 * i + 1 + 1)) (w.drop (2 * i + 1 + 1))
     (by rw [List.take_append_drop]; exact hw)
-  have hEven : Even (smithRemoteness euclidGame (walk (w.take (2 * i + 1 + 1)))) := by
+  have hEven : Even (euclidRemoteness (walk (w.take (2 * i + 1 + 1)))) := by
     rw [hr, List.length_take, min_eq_left (by omega)]
     exact ⟨i + 1, by omega⟩
   have hp := (even_smithRemoteness_iff_isP _ _).1 hEven
