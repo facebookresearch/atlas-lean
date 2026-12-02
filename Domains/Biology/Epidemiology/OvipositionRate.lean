@@ -82,9 +82,10 @@ noncomputable def eggsLaid (ε δ L : ℝ) : ℝ :=
   ε * {j : ℕ | 1 ≤ j ∧ (j : ℝ) * δ ≤ L}.ncard
 
 /-- **Daily oviposition rate in the gonotrophic-cycle oviposition model.** For a law `ν` of the
-lifespan of an adult female, the expected number of eggs laid in a lifetime,
-`∫ L, eggsLaid ε δ L ∂ν`, divided by the expected lifetime `∫ L, L ∂ν`; as everywhere in Lean, a
-Bochner integral of a non-integrable function is `0`, and `x / 0 = 0`. -/
+lifespan of an adult female, a probability measure on `ℝ`, the expected number of eggs laid in a
+lifetime, `∫ L, eggsLaid ε δ L ∂ν`, divided by the expected lifetime `∫ L, L ∂ν`. The same
+formula defines it for every measure `ν` on `ℝ`; a Bochner integral of a non-integrable function
+is `0`, and `x / 0 = 0`. -/
 noncomputable def ovipositionRate (ε δ : ℝ) (ν : Measure ℝ) : ℝ :=
   (∫ L, eggsLaid ε δ L ∂ν) / ∫ L, L ∂ν
 
