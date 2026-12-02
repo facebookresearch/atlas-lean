@@ -122,6 +122,13 @@ private theorem fork_values : subtreeCount fork 0 = 5 ∧ subtreeCount fork 1 = 
   rw [h, h₁, h₂, cdagOn_eq_filter, cdagOn_eq_filter, cdagOn_eq_filter]
   decide
 
+private theorem fork_children : fork.childrenOf 0 = {1, 2} := by decide
+
+private theorem fork_product_values : (5 : ℕ) = 1 + 2 * 2 := by
+  have h := fork_tree
+  rw [fork_children, Finset.prod_pair (by decide : (1 : Fin 3) ≠ 2),
+    fork_values.1, fork_values.2.1, fork_values.2.2] at h
+
 private abbrev forest : Digraph (Fin 4) :=
   ⟨fun a b ↦ (a, b) ∈ ({(0, 1), (2, 3)} : Finset (Fin 4 × Fin 4))⟩
 
