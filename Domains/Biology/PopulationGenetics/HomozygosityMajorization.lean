@@ -190,8 +190,9 @@ private theorem greedy_ceil_eq_floor {M : ℝ} (hM : 0 < M) (i : ℕ) :
     rw [hceil]
     split_ifs <;> first | rfl | omega | (push_cast; ring)
 
-/-- The greedy vector of the page's item 1 is a frequency vector with largest entry `M`, and
-`F` takes the value `⌊1/M⌋ * f(M) + f({1/M} * M)` there. -/
+/-- The greedy vector with `⌈1/M⌉ - 1` entries `M` followed by `1 - (⌈1/M⌉ - 1) * M`, for
+`M ∈ (0, 1]`, is a frequency vector with largest entry `M`, and `F` takes the value
+`⌊1/M⌋ * f(M) + f({1/M} * M)` there. -/
 private theorem greedy_attains {f : ℝ → ℝ} (hf0 : f 0 = 0) {M : ℝ} (hM : 0 < M) (hM1 : M ≤ 1)
     {g : ℕ → ℝ} (hg : ∀ i, g i = if (i : ℤ) + 1 < ⌈1 / M⌉ then M
         else if (i : ℤ) + 1 = ⌈1 / M⌉ then 1 - (⌈1 / M⌉ - 1) * M else 0) :
