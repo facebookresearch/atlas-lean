@@ -113,6 +113,15 @@ theorem IsDCJIn.isDCJ {H : SimpleGraph V} {X Y : V → V} (h : IsDCJIn H X Y) : 
   obtain ⟨p, r, h1, h2, h3, h4, h5, -⟩ := h
   exact ⟨p, r, h1, h2, h3, h4, h5⟩
 
+/-- **Non-crossing chords in the circular breakpoint graph.** The adjacencies of the genome `M`
+(an involution of the vertices), drawn as chords of the cycles of the breakpoint graph of `A`
+and `B`, do not cross: for any two different adjacencies `{x, M x}` and `{y, M y}` whose
+extremities lie on one cycle, `y` and `M y` stay connected once `x` and `M x` are deleted from
+the breakpoint graph, that is, they lie on the same side of the chord `{x, M x}`. -/
+def NoncrossingChords (A B M : V → V) : Prop :=
+  ∀ x y, M x ≠ x → M y ≠ y → y ≠ x → y ≠ M x → (breakpointGraph A B).Reachable x y →
+    (delGraph A B fun u => u = x ∨ u = M x).Reachable y (M y)
+
 
 section DCJ
 
@@ -936,5 +945,163 @@ theorem delGraph_dcj_reachable_iff (hA : Function.Involutive A) (hAf : ∀ v, A 
     exact half a b hne hWa hWb h
 
 end Transfer
+
+section Contract
+
+variable {A B M : V → V} {p : V}
+
+omit [DecidableEq V] in
+theorem delGraph_comm (X Y : V → V) (W : V → Prop) : delGraph X Y W = delGraph Y X W := by
+  ext u v
+  simp only [delGraph, fromRel_adj]
+  tauto
+
+omit [DecidableEq V] in
+theorem noncrossingChords_comm : NoncrossingChords A B M ↔ NoncrossingChords B A M := by
+  simp only [NoncrossingChords, breakpointGraph_comm A B, delGraph_comm A B]
+
+-- `{p, A p}` is a whole cycle of `A ∪ dcj B p (A p)`.
+theorem mem_pair_of_reachable_dcj (hA : Function.Involutive A) (hAf : ∀ v, A v ≠ v)
+    (hB : Function.Involutive B) (hBf : ∀ v, B v ≠ v) (hp : A p ≠ B p) {u w : V}
+    (h : (breakpointGraph A (dcj B p (A p))).Reachable u w) (hu : u = p ∨ u = A p) :
+    w = p ∨ w = A p := by
+  have hpq : p ≠ A p := (hAf p).symm
+  have hB'inv := dcj_involutive hB (hBf p) (hBf (A p)) hpq hp.symm
+  refine mem_of_reachable_of_closed (S := fun w => w = p ∨ w = A p) ?_ h hu
+  intro a b hab ha
+  rw [breakpointGraph_adj hA hB'inv] at hab
+  obtain ⟨-, h⟩ := hab
+  rcases ha with rfl | rfl <;> rcases h with h | h
+  · exact Or.inr h.symm
+  · exact Or.inr ((dcj_apply_left B a (A a)).symm.trans h).symm
+  · exact Or.inl (by rw [← h, hA])
+  · exact Or.inl ((dcj_apply_right hpq).symm.trans h).symm
+
+-- Contracting `{p, A p} = {p, M p}` keeps the adjacencies of `M` within cycles.
+theorem reachable_dcj_of_reachable (hA : Function.Involutive A) (hAf : ∀ v, A v ≠ v)
+    (hB : Function.Involutive B) (hBf : ∀ v, B v ≠ v) (hM : Function.Involutive M)
+    (hMp : M p = A p) (hp : A p ≠ B p) (hin : ∀ v, (breakpointGraph A B).Reachable v (M v))
+    (v : V) : (breakpointGraph A (dcj B p (A p))).Reachable v (M v) := by
+  by_cases hv : v = p ∨ v = A p
+  · rcases hv with hv | hv <;> subst hv
+    · rw [hMp]; exact reachable_left _
+    · have : M (A p) = p := by rw [← hMp, hM]
+      rw [this]; exact (reachable_left p).symm
+  push Not at hv
+  have h1 : M v ≠ p := fun h => hv.2 (by rw [← hMp, ← h, hM])
+  have h2 : M v ≠ A p := fun h => hv.1 (by rw [← hM v, h, ← hMp, hM])
+  rw [← delGraph_false] at hin ⊢
+  exact (delGraph_dcj_reachable_iff hA hAf hB hBf hp (W := fun _ => False) id id hv.1 hv.2 h1
+    h2).2 (hin v)
+
+-- Contracting `{p, A p} = {p, M p}` keeps the chords of `M` non-crossing, and back.
+theorem noncrossingChords_dcj_iff [Finite V] (hA : Function.Involutive A) (hAf : ∀ v, A v ≠ v)
+    (hB : Function.Involutive B) (hBf : ∀ v, B v ≠ v) (hM : Function.Involutive M)
+    (hMp : M p = A p) (hp : A p ≠ B p) (hin : ∀ v, (breakpointGraph A B).Reachable v (M v)) :
+    NoncrossingChords A (dcj B p (A p)) M ↔ NoncrossingChords A B M := by
+  set q := A p with hq
+  set B' := dcj B p q with hB'
+  have hpq : p ≠ q := (hAf p).symm
+  have hqp : A q = p := hA p
+  have hMq : M q = p := by have := hM p; rwa [hMp] at this
+  have hB'inv : Function.Involutive B' := dcj_involutive hB (hBf p) (hBf q) hpq hp.symm
+  have hout : ∀ u, u ≠ p → u ≠ q → M u ≠ p ∧ M u ≠ q := fun u h1 h2 =>
+    ⟨fun h => h2 (by rw [← hM u, h, hMp]), fun h => h1 (by rw [← hM u, h, hMq])⟩
+  have hin' := reachable_dcj_of_reachable hA hAf hB hBf hM hMp hp hin
+  have hpair := fun {u w : V} (h : (breakpointGraph A B').Reachable u w) =>
+    mem_pair_of_reachable_dcj (u := u) (w := w) hA hAf hB hBf hp h
+  -- the transfer lemma, with nothing or a chord deleted
+  have hT0 : ∀ {x y : V}, x ≠ p → x ≠ q → y ≠ p → y ≠ q →
+      ((breakpointGraph A B').Reachable x y ↔ (breakpointGraph A B).Reachable x y) := by
+    intro x y hx1 hx2 hy1 hy2
+    rw [← delGraph_false, ← delGraph_false]
+    exact delGraph_dcj_reachable_iff hA hAf hB hBf hp id id hx1 hx2 hy1 hy2
+  have hT : ∀ {x y z : V}, x ≠ p → x ≠ q → M x ≠ p → M x ≠ q → y ≠ p → y ≠ q → z ≠ p →
+      z ≠ q → ((delGraph A B' fun u => u = x ∨ u = M x).Reachable y z ↔
+        (delGraph A B fun u => u = x ∨ u = M x).Reachable y z) := by
+    intro x y z hx1 hx2 hMx1 hMx2 hy1 hy2 hz1 hz2
+    refine delGraph_dcj_reachable_iff hA hAf hB hBf hp ?_ ?_ hy1 hy2 hz1 hz2
+    · rintro (h | h)
+      · exact hx1 h.symm
+      · exact hMx1 h.symm
+    · rintro (h | h)
+      · exact hx2 h.symm
+      · exact hMx2 h.symm
+  constructor
+  · intro hNC x y hx hy hyx hyMx hxy
+    by_cases hyp : y = p ∨ y = q
+    · -- the chord `{y, M y}` is `{p, q}`: its ends are adjacent
+      have hMy : M y = A y := by
+        rcases hyp with h | h
+        · rw [h, hMp]
+        · rw [h, hMq, hqp]
+      rw [hMy]
+      refine Adj.reachable ((delGraph_adj hA hB).2 ⟨(hAf y).symm, ?_, ?_, Or.inl rfl⟩)
+      · rintro (h | h)
+        · exact hyx h
+        · exact hyMx h
+      · rintro (h | h)
+        · exact hyMx (by rw [← h, ← hMy, hM])
+        · exact hyx (by rw [← hM x, ← h, ← hMy, hM])
+    push Not at hyp
+    obtain ⟨hMy1, hMy2⟩ := hout y hyp.1 hyp.2
+    by_cases hxp : x = p ∨ x = q
+    · -- the chord `{x, M x}` is `{p, q}`
+      have hW : (fun u => u = x ∨ u = M x) = (fun u => u = p ∨ u = q) := by
+        funext u
+        rcases hxp with rfl | rfl
+        · rw [hMp]
+        · rw [hMq, or_comm]
+      rw [hW]
+      have h2 : (delGraph A B' fun u => u = p ∨ u = q).Reachable y (M y) := by
+        have key := reachable_map_of (G := breakpointGraph A B')
+          (H := delGraph A B' fun u => u = p ∨ u = q)
+          (fun u => if u = p ∨ u = q then y else u) ?_ (hin' y)
+        · simpa [hyp.1, hyp.2, hMy1, hMy2] using key
+        intro a b hab
+        by_cases ha : a = p ∨ a = q
+        · have hb := hpair hab.reachable ha
+          rw [ite_eq_left ha, ite_eq_left hb]
+        · have hb : ¬ (b = p ∨ b = q) := fun hb => ha (hpair hab.symm.reachable hb)
+          rw [ite_eq_right ha, ite_eq_right hb]
+          rw [breakpointGraph_adj hA hB'inv] at hab
+          exact Adj.reachable ((delGraph_adj hA hB'inv).2 ⟨hab.1, ha, hb, hab.2⟩)
+      refine reachable_map_of (G := delGraph A B' fun u => u = p ∨ u = q) id ?_ h2
+      intro a b hab
+      obtain ⟨hne, ha, hb, h⟩ := (delGraph_adj hA hB'inv).1 hab
+      push Not at ha hb
+      rcases h with h | h
+      · exact Adj.reachable ((delGraph_adj hA hB).2 ⟨hne, by tauto, by tauto, Or.inl h⟩)
+      have hRS := reachable_delGraph_pair hA hAf hB hBf hp
+      by_cases ha1 : a = B p
+      · subst ha1
+        rw [hB', dcj_apply_left_partner (hBf p) hp.symm] at h
+        subst h; exact hRS
+      by_cases ha2 : a = B q
+      · subst ha2
+        rw [hB', dcj_apply_right_partner hB (hBf q) hpq hp.symm] at h
+        subst h; exact hRS.symm
+      rw [hB', dcj_apply_of_ne ha.1 ha.2 ha1 ha2] at h
+      exact Adj.reachable ((delGraph_adj hA hB).2 ⟨hne, by tauto, by tauto, Or.inr h⟩)
+    push Not at hxp
+    obtain ⟨hMx1, hMx2⟩ := hout x hxp.1 hxp.2
+    exact (hT hxp.1 hxp.2 hMx1 hMx2 hyp.1 hyp.2 hMy1 hMy2).1
+      (hNC x y hx hy hyx hyMx ((hT0 hxp.1 hxp.2 hyp.1 hyp.2).2 hxy))
+  · intro hNC x y hx hy hyx hyMx hxy
+    have hxp : ¬ (x = p ∨ x = q) := by
+      intro hxp
+      rcases hpair hxy hxp with h | h <;> rcases hxp with h' | h'
+      · exact hyx (h.trans h'.symm)
+      · exact hyMx (by rw [h, h', hMq])
+      · exact hyMx (by rw [h, h', hMp])
+      · exact hyx (h.trans h'.symm)
+    have hyp : ¬ (y = p ∨ y = q) := fun hyp => hxp (hpair hxy.symm hyp)
+    push Not at hxp hyp
+    obtain ⟨hMx1, hMx2⟩ := hout x hxp.1 hxp.2
+    obtain ⟨hMy1, hMy2⟩ := hout y hyp.1 hyp.2
+    exact (hT hxp.1 hxp.2 hMx1 hMx2 hyp.1 hyp.2 hMy1 hMy2).2
+      (hNC x y hx hy hyx hyMx ((hT0 hxp.1 hxp.2 hyp.1 hyp.2).1 hxy))
+
+end Contract
 
 end Domains.Biology.ComputationalBiology.IntermediateGenomes
