@@ -15,11 +15,13 @@ If transmission attempts are Poisson, a slot succeeds with probability $Ge^{-G}$
 
 - [Idealized slotted multiaccess model](idealized-slotted-multiaccess-model.md)
 - [Poisson law as a probability measure](../../../Probability/central-limit-theorems/poisson-limit-theorem/poisson-prob-measure.md)
+- [Poisson process](../../../Probability/point-processes/poisson-processes/is-poisson-process.md)
 
 ## Proof depends on
 
 - [Idealized slotted multiaccess model](idealized-slotted-multiaccess-model.md)
 - [Poisson law as a probability measure](../../../Probability/central-limit-theorems/poisson-limit-theorem/poisson-prob-measure.md)
+- [Poisson process](../../../Probability/point-processes/poisson-processes/is-poisson-process.md)
 
 ## Expansion
 
