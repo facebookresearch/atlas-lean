@@ -21,6 +21,7 @@ models of concentration measurements. Enzyme kinetics as such is under Systems b
 - [Branching-process models of antibiotic killing](branching-process-models-of-antibiotic-killing/README.md)
 - [Medication nonadherence](medication-nonadherence/README.md)
 - [Missed-dose protocols under random nonadherence](missed-dose-protocols-under-random-nonadherence/README.md)
+- [Optimality of metronomic chemotherapy](metronomic-chemotherapy-optimality/README.md)
 - [Target-mediated drug disposition](target-mediated-drug-disposition/README.md)
 
 ## Further mathematical reading

@@ -53,27 +53,6 @@ set_option autoImplicit false
 
 namespace MathlibExt.NumberTheory.Recurrences.KruchininPerminovaHadamardWanted
 
-/-- **Theorem 2** (integer specialization): for a symmetric
-array `T` (`T_{i, j} = T_{j, i}`) and
-`p_n = ∑_{i=0}^n T_{n-i, i}`,
-`p_n F_{kn + 2m} = ∑_{i=0}^n T_{n-i, i} L_{ki + m} F_{k(n-i) + m}`
-for all `k, m, n ∈ ℕ`.
-
-Source: Vladimir V. Kruchinin and Maria Y. Perminova,
-"Identities and Hadamard Product of the Generalized
-Fibonacci, Lucas, Catalan, and Harmonic Numbers",
-Journal of Integer Sequences 28 (2025), Article 25.8.8, Theorem 2 (`jis-2025-25.8.8-thm-2`). `T` is
-real as in
-the paper; the paper's hypothesis `T_{i, n-i} = T_{n-i, i}`
-for all `i ≤ n` is symmetry of `T`. -/
-theorem_wanted sum_symm_mul_lucasU_eq_sum_mul_lucasV_mul_lucasU
-    (params : MetaMathlibExt.LucasSequenceParams) (T : ℕ → ℕ → ℝ)
-    (hT : ∀ i j, T i j = T j i) (k m n : ℕ) :
-    (∑ i ∈ Finset.range (n + 1), T (n - i) i) *
-        (MetaMathlibExt.lucasU params (k * n + 2 * m) : ℝ) =
-      ∑ i ∈ Finset.range (n + 1),
-        T (n - i) i * (MetaMathlibExt.lucasV params (k * i + m) : ℝ) *
-          (MetaMathlibExt.lucasU params (k * (n - i) + m) : ℝ)
 
 /-- **Theorem 3** (integer specialization, sign corrected):
 with `a = P`, `b = -Q` (`Q ≠ 0`, as `LucasSequenceParams`
