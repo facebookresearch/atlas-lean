@@ -27,12 +27,13 @@ See Åström and Murray, *Feedback Systems*, 2nd ed., §9.6, Figure 9.14(a).
 
 namespace MathlibExt.ControlTheory
 
-/-- The complex response of a first-order low-pass filter at dimensionless frequency
-$x=\omega\tau$, the product of angular frequency and time constant. -/
+/-- The normalized first-order low-pass response is $H_L(x)=1/(1+ix)$, where the real
+$x=\omega\tau$ is angular frequency $\omega$ times the time constant $\tau$. -/
 noncomputable def firstOrderLowPass (x : ℝ) : ℂ :=
   1 / (1 + (x : ℂ) * Complex.I)
 
-/-- The complementary high-pass response at dimensionless frequency $x=\omega\tau$. -/
+/-- At real dimensionless frequency $x=\omega\tau$, the complementary high-pass response is
+$H_H(x)=1-H_L(x)=ix/(1+ix)$, where $H_L(x)=1/(1+ix)$. -/
 noncomputable def firstOrderHighPass (x : ℝ) : ℂ := 1 - firstOrderLowPass x
 
 private theorem firstOrderDenominator_ne_zero (x : ℝ) :
@@ -67,15 +68,15 @@ theorem firstOrderHighPass_sq_norm (x : ℝ) :
     firstOrderDenominator_normSq]
   simp [Complex.normSq_apply, Complex.mul_re, Complex.mul_im, pow_two]
 
-/-- First-order complementary filters at the same dimensionless frequency have squared gains
-that sum to one. In particular each squared gain is in $[0,1]$. -/
+/-- For the normalized pair $H_L(x)=1/(1+ix)$ and $H_H(x)=ix/(1+ix)$, with real normalized
+frequency $x=\omega\tau$, the squared gains sum to one. Each squared gain is in $[0,1]$. -/
 theorem firstOrderFilters_sq_norm_sum (x : ℝ) :
     ‖firstOrderLowPass x‖ ^ 2 + ‖firstOrderHighPass x‖ ^ 2 = 1 := by
   rw [firstOrderLowPass_sq_norm, firstOrderHighPass_sq_norm, ← add_div]
   exact div_self (by positivity)
 
-/-- At dimensionless frequency $x$, both squared gains of complementary first-order filters are
-one half exactly when $|x|=1$, i.e. at either signed corner frequency. -/
+/-- For the normalized responses $H_L(x)=1/(1+ix)$ and $H_H(x)=ix/(1+ix)$, both squared
+magnitudes are $1/2$ exactly at $|x|=1$, where $x=\omega\tau$ is the real normalized frequency. -/
 theorem firstOrderFilters_half_power_iff (x : ℝ) :
     (‖firstOrderLowPass x‖ ^ 2 = 1 / 2 ∧ ‖firstOrderHighPass x‖ ^ 2 = 1 / 2) ↔ |x| = 1 := by
   have hden : (1 + x ^ 2 : ℝ) ≠ 0 := by positivity
