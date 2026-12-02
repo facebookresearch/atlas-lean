@@ -8,8 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import MathlibExt.GroupTheory.FreeGroup.ComputableReduction
 import MathlibExt.GroupTheory.FreeGroup.WordProblem
-import Mathlib.GroupTheory.FreeGroup.Reduce
 
 /-! # Tests for the word problem in free groups of finite rank -/
 
@@ -33,6 +33,10 @@ example : FreeGroup.mk ([(0, true), (0, true)] : List (Fin 1 × Bool)) ≠ 1 := 
   have hempty := toWord_eq_nil_iff.mpr h
   rw [toWord_mk] at hempty
   exact (by decide : reduce ([(0, true), (0, true)] : List (Fin 1 × Bool)) ≠ []) hempty
+
+-- The shared reduction proof is also available to clients directly.
+example : Primrec (reduce : List (Fin 2 × Bool) → List (Fin 2 × Bool)) :=
+  MetaMathlibExt.primrec_free_group_reduce
 
 example : WordProblemSolvable (MonoidHom.id (FreeGroup (Fin 2))) :=
   MetaMathlibExt.word_problem_solvable_id 2
