@@ -33,7 +33,7 @@ example : ∃! w, (3 * ((genMarkovTree 0 w).1 : ℤ), 3 * ((genMarkovTree 0 w).2
   have hnil : (3 * ((genMarkovTree 0 []).1 : ℤ), 3 * ((genMarkovTree 0 []).2.1 : ℤ),
       3 * ((genMarkovTree 0 []).2.2 : ℤ)) = ((3 : ℤ), 6, 3) := by
     rw [genMarkovTree_nil]
-    decide
+    norm_num
   refine ⟨[], hnil, ?_⟩
   intro w h
   have htree : genMarkovTree 0 w = (1, 2, 1) := by
