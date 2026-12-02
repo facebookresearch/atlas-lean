@@ -876,13 +876,15 @@ elif "/compare/" in path:
 
     def test_the_nodes_to_expand_are_published_with_the_task_lists_commit(self):
         # CONTRIBUTING.md, Picking a task: graph-tasks.json, from the index the render wrote, after tasks.json and
-        # before MkDocs copies site-src/ into the site. Only `next_task.py --graph` needs it, so it cannot fail the job.
+        # before MkDocs copies site-src/ into the site. The default picker needs both inventories, so a failed
+        # graph-list step must block publication and keep the previous consistent pair live.
         name = "List the nodes still to expand"
         step = self.step(name)
         names = [s.get("name") for s in self.steps]
         self.assertEqual(names.index(name), names.index("Keep the task list") + 1)
         self.assertLess(names.index(name), names.index("Build the Markdown site"))
-        self.assertTrue(step["continue-on-error"])
+        self.assertNotIn("continue-on-error", step)
+        self.assertNotIn("if", step)
         if shutil.which("jq") is None:
             self.skipTest("jq is not installed")
         with tempfile.TemporaryDirectory() as directory:
