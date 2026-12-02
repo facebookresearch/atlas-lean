@@ -44,4 +44,4 @@ None.
 
 ## Sources
 
-- [University of Cambridge DoITPoMS, Biological Materials teaching and learning package, page "Nucleation and crystallization"](https://www.doitpoms.ac.uk/tlplib/biocrystal/nucleation.php), displayed free-energy formula $W$ for a spherical nucleus (volume term in $\Delta G_v$, surface term in $\gamma$).
+- [University of Cambridge DoITPoMS, Avoidance of Crystallization in Biological Systems teaching and learning package, page "Nucleation and crystallization"](https://www.doitpoms.ac.uk/tlplib/biocrystal/nucleation.php), displayed free-energy formula $W$ for a spherical nucleus (volume term in $\Delta G_v$, surface term in $\gamma$).

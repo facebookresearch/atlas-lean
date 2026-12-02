@@ -12,4 +12,4 @@ Formation of a vacancy costs energy, but many arrangements of defects are possib
 
 ## Sources
 
-- [MIT 3.091SC, archived Lecture Notes #6, Point and Line Defects](https://ocw.mit.edu/courses/3-091sc-introduction-to-solid-state-chemistry-fall-2010/128d0c6d4b746a7866e75600347e12cd_MIT3_091SCF09_aln06.pdf), equation (2).
+- [MIT 3.091SC, archived Lecture Notes #6, The Imperfect Solid State](https://ocw.mit.edu/courses/3-091sc-introduction-to-solid-state-chemistry-fall-2010/128d0c6d4b746a7866e75600347e12cd_MIT3_091SCF09_aln06.pdf), equation (2).
