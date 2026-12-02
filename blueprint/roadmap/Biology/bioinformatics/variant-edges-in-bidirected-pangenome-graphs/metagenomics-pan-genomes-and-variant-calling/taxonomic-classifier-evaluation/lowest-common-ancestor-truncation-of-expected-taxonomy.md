@@ -23,7 +23,7 @@ $$H(X) = -\sum_{i=1}^{n} P(x_i)\,\log P(x_i)$$
 
 of label frequencies at each rank or of sequence and $k$-mer frequencies, quantify that redundancy directly, combining richness and evenness in one number.
 
-The number of folds sets how hard the cross-validated task is meant to be: lower values of $K$ give larger test sets and more uncertainty (RESCRIPt, Methods, "Reference database benchmarks", on the choice of $K$ for `evaluate-cross-validate`). This describes the split as a whole, not each query. If a query's new held-out fold contains its old one, its training set shrinks and its expected depth $d$ cannot rise; but two stratified splits with different $K$ need not be nested in this way, and a query can have a larger $d$ under the smaller $K$, when the split with smaller $K$ keeps its nearest neighbor in training and the split with larger $K$ holds that neighbor out with the query.
+The number of folds sets how hard the cross-validated task is meant to be: lower values of $K$ give larger test sets and more uncertainty (RESCRIPt, Methods, "Reference database benchmarks", on the choice of $K$ for `evaluate-cross-validate`). This describes the split as a whole, not each query.
 
 ## Sources
 
