@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.PopulationGenetics.HardyWeinberg
+public import Domains.Biology.StatisticalGenetics.BernsteinABOTwoLocusConstraint
 public import Domains.Biology.StatisticalGenetics.RischRecurrenceRecurrenceRatioPi
 public import MathlibExt.Probability.Distributions.PoissonGamma
 
@@ -29,12 +30,12 @@ prevalence is `∑_g P(g) · f(g)` (`prevalence`), and the probability of being 
 genotype in a set `C` is `∑_{g ∈ C} P(g) · f(g)`.
 
 * **Dominant model.** Let `v` be an allele of frequency `q = p(v)`, with carriers
-  `C_v = {(a, b) | a = v ∨ b = v}` of probability `1 - (1 - q)²` under Hardy–Weinberg proportions
-  (`sum_offspring_toReal_carriers`). If the prevalence is at most `π`, the affected carriers are
-  at most a fraction `A ≥ 0` of the prevalence (the maximum allelic contribution), and the
-  carriers are affected with probability at least `φ > 0` (the penetrance), then
-  `φ · (1 - (1 - q)²) ≤ π · A`: the carrier frequency is at most `2 · q_max`, where
-  `q_max = π · A / (2 · φ)` (`maxCredibleAFDominant`), and `q ≤ q_max + 2 · q_max²`
+  `C_v = {(a, b) | a = v ∨ b = v}` of probability `carrierProb q = 1 - (1 - q)²` under
+  Hardy–Weinberg proportions (`sum_offspring_toReal_carriers`). If the prevalence is at most `π`,
+  the affected carriers are at most a fraction `A ≥ 0` of the prevalence (the maximum allelic
+  contribution), and the carriers are affected with probability at least `φ > 0` (the
+  penetrance), then `φ · (1 - (1 - q)²) ≤ π · A`: the carrier frequency is at most `2 · q_max`,
+  where `q_max = π · A / (2 · φ)` (`maxCredibleAFDominant`), and `q ≤ q_max + 2 · q_max²`
   (`dominant_bound`). To first order in `q` the carrier frequency is `2 · q` and the bound is the
   source's `q ≤ q_max`; under exact Hardy–Weinberg proportions `q` can exceed `q_max`, e.g.
   `q = 1/2 > 3/8 = q_max` for `φ = 1` and `π · A = 3/4`.
@@ -83,6 +84,7 @@ unbounded set of reals is `0`; the definitions' docstrings give the resulting va
 
 open Finset MeasureTheory ProbabilityTheory
 open MathlibExt.Biology.PopulationGenetics.HardyWeinberg
+open WantedExt.Biology.StatisticalGenetics.BernsteinABOWanted (carrierProb)
 open WantedExt.Biology.StatisticalGenetics.RischRecurrenceWanted (prevalence)
 open scoped NNReal
 
@@ -165,7 +167,7 @@ theorem sum_offspring_toReal_product (P : PMF (α × α)) (S T : Finset α) :
 
 theorem sum_offspring_toReal_carriers [DecidableEq α] (P : PMF (α × α)) (v : α) :
     ∑ g ∈ univ.filter (fun g : α × α => g.1 = v ∨ g.2 = v), (offspring P g).toReal =
-      1 - (1 - (gamete P v).toReal) ^ 2 := by
+      carrierProb (gamete P v).toReal := by
   have hall : ∑ g : α × α, (offspring P g).toReal = 1 := by
     have h := sum_offspring_toReal_product P univ univ
     rwa [Finset.univ_product_univ, sum_gamete_toReal, one_mul] at h
@@ -179,6 +181,7 @@ theorem sum_offspring_toReal_carriers [DecidableEq α] (P : PMF (α × α)) (v :
   have h := Finset.sum_filter_add_sum_filter_not univ (fun g : α × α => g.1 = v ∨ g.2 = v)
     fun g => (offspring P g).toReal
   rw [hnon, sum_offspring_toReal_product, herase, hall] at h
+  rw [carrierProb]
   linarith
 
 end HardyWeinberg
@@ -197,10 +200,11 @@ theorem dominant_bound [DecidableEq α] (P : PMF (α × α)) (f : α × α → �
     (hpen : φ * ∑ g ∈ univ.filter (fun g : α × α => g.1 = v ∨ g.2 = v),
         (offspring P g).toReal ≤
       ∑ g ∈ univ.filter (fun g : α × α => g.1 = v ∨ g.2 = v), (offspring P g).toReal * f g) :
-    1 - (1 - (gamete P v).toReal) ^ 2 ≤ 2 * maxCredibleAFDominant π A φ ∧
+    carrierProb (gamete P v).toReal ≤ 2 * maxCredibleAFDominant π A φ ∧
       (gamete P v).toReal ≤
         maxCredibleAFDominant π A φ + 2 * maxCredibleAFDominant π A φ ^ 2 := by
-  rw [sum_offspring_toReal_carriers] at hpen
+  rw [sum_offspring_toReal_carriers, carrierProb] at hpen
+  rw [carrierProb]
   have hq0 : 0 ≤ (gamete P v).toReal := ENNReal.toReal_nonneg
   have hq1 := gamete_toReal_le_one P v
   set q := (gamete P v).toReal
@@ -474,9 +478,9 @@ with probability `∑_{g ∈ C} P(g) · f(g)`.
    affected carriers, whose disease is attributed to `v`, are at most a fraction `A` of the
    prevalence, `∑_{g ∈ C_v} P(g) · f(g) ≤ A · prevalence`; and that the carriers are affected
    with probability at least `φ`, `φ · ∑_{g ∈ C_v} P(g) ≤ ∑_{g ∈ C_v} P(g) · f(g)`. Then the
-   carrier frequency `1 - (1 - q)²` is at most `2 · q_max`, where `q_max = π · A / (2 · φ)`
-   (`maxCredibleAFDominant`), and `q ≤ q_max + 2 · q_max²`. To first order in `q` the carrier
-   frequency is `2 · q`, and the bound reads `q ≤ q_max`.
+   carrier frequency `carrierProb q = 1 - (1 - q)²` is at most `2 · q_max`, where
+   `q_max = π · A / (2 · φ)` (`maxCredibleAFDominant`), and `q ≤ q_max + 2 · q_max²`. To first
+   order in `q` the carrier frequency is `2 · q`, and the bound reads `q ≤ q_max`.
 2. **Recessive model.** Let `S` be a finite set of alleles, a gene's pathogenic alleles, of total
    frequency `q_S = ∑_{a ∈ S} p(a)`, and `v` an allele with `p(v) ≤ A · q_S`. Assume `G ≥ 0`,
    `A ≥ 0`, `φ > 0` and `prevalence ≤ π`; that the affected individuals with both alleles in `S`,
@@ -510,7 +514,7 @@ theorem maxCredibleAF_spec :
         φ * ∑ g ∈ univ.filter (fun g : α × α => g.1 = v ∨ g.2 = v), (offspring P g).toReal ≤
           ∑ g ∈ univ.filter (fun g : α × α => g.1 = v ∨ g.2 = v),
             (offspring P g).toReal * f g →
-        1 - (1 - (gamete P v).toReal) ^ 2 ≤ 2 * maxCredibleAFDominant π A φ ∧
+        carrierProb (gamete P v).toReal ≤ 2 * maxCredibleAFDominant π A φ ∧
           (gamete P v).toReal ≤
             maxCredibleAFDominant π A φ + 2 * maxCredibleAFDominant π A φ ^ 2) ∧
     (∀ {α : Type u} [Fintype α] (P : PMF (α × α)) (f : α × α → ℝ) (S : Finset α) (v : α)
