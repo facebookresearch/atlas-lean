@@ -36,7 +36,7 @@ current letter.
   The nonemptiness argument for positive positions follows
   `MetaMathlibExt.dumontThomasRep_quotient_remainder_pos`. Both are in
   `MathlibExt/Combinatorics/Words/DumontThomasNumeration.lean`. The shared expansion and
-  reversed-range reindexing are in `DumontThomasRightNumeration.lean`.
+  its top-block formula are in `DumontThomasRightNumeration.lean`.
 -/
 
 namespace MetaMathlibExt
@@ -45,13 +45,13 @@ private def digits {A : Type*} (k : ℕ) (s : ℕ → List A × A) : List ℕ :=
   (List.range k).reverse.map fun j => (s j).1.length
 
 private theorem dtWord_eq_reverse {A : Type*} (η : A → List A) (s : ℕ → List A × A) (k : ℕ) :
-    dtWord η s k = ((List.range k).reverse.map fun j => morphIterate η j (s j).1).flatten := by
-  rw [map_reverse_range]
-  simpa only [Nat.zero_add] using dtWord_shift_eq_map η s 0 k
+    dtWord η s k = ((List.range k).reverse.map fun j => morphIterate η j (s j).1).flatten := rfl
 
 private theorem take_digits {A : Type*} {k p : ℕ} (hpk : p ≤ k) (s : ℕ → List A × A) :
     (digits k s).take p = digits p (fun j => s (j + (k - p))) := by
-  simp only [digits, map_reverse_range]
+  simp only [digits, List.range_eq_range', List.reverse_range', List.map_map,
+    Function.comp_def, Nat.zero_add]
+  simp only [← List.range_eq_range']
   apply List.ext_getElem
   · simp [Nat.min_eq_left hpk]
   · intro i hi hj
@@ -76,7 +76,9 @@ private theorem exists_path {A : Type*} (η : A → List A) (hη : IsSubstitutio
       simp only [List.getElem_map, List.getElem_reverse, List.length_range, List.getElem_range,
         d, List.getElem?_eq_getElem hrev, Option.getD_some]
       simp only [show v.length - 1 - (v.length - 1 - i) = i by omega]
-  have hr := (map_reverse_range _ d).symm.trans hlist
+  have hr : (List.range v.length).map (fun i => d (v.length - 1 - i)) = v := by
+    simpa only [List.range_eq_range', List.reverse_range', List.map_map, Function.comp_def,
+      Nat.zero_add] using hlist
   obtain ⟨s, hs, hd⟩ := exists_letterAdmissibleSequence_of_accepted η hη v.length hv a d
     (by rwa [hr])
   refine ⟨s, hs, ?_⟩
@@ -89,10 +91,11 @@ private theorem run_digits {A : Type*} (η : A → List A) (hη : IsSubstitution
     (hk : 0 < k) (a : A) {s : ℕ → List A × A}
     (hs : IsLetterAdmissibleSequence η a s (k - 1)) :
     (substitutionAutomaton η a (digits k s)).isSome := by
-  rw [digits, map_reverse_range]
   have hr := substitutionAutomaton_admissibleSequence η hη k hk a s hs 0 hk
-  rw [Nat.sub_zero] at hr
-  rw [hr]
+  have hrun : substitutionAutomaton η a (digits k s) = some (s 0).2 := by
+    simpa only [digits, List.range_eq_range', List.reverse_range', List.map_map,
+      Function.comp_def, Nat.zero_add, Nat.sub_zero] using hr
+  rw [hrun]
   rfl
 
 private theorem zero_prefix_iff {A : Type*} {k p : ℕ} (hpk : p ≤ k) (s : ℕ → List A × A) :
@@ -101,7 +104,9 @@ private theorem zero_prefix_iff {A : Type*} {k p : ℕ} (hpk : p ≤ k) (s : ℕ
   rw [List.prefix_iff_eq_take, List.length_replicate, take_digits hpk, eq_comm]
   have htop : ((List.range p).reverse.map fun j => (s (j + (k - p))).1) =
       (List.range p).map (fun i => (s (k - 1 - i)).1) := by
-    rw [map_reverse_range]
+    simp only [List.range_eq_range', List.reverse_range', List.map_map, Function.comp_def,
+      Nat.zero_add]
+    simp only [← List.range_eq_range']
     apply List.map_congr_left
     intro i hi
     have := List.mem_range.mp hi
@@ -184,7 +189,9 @@ private theorem expansion_eq_iff_last {A : Type*} (η : A → List A) (hη : IsN
     obtain ⟨rest, hrest⟩ := hs.2
     have hshort : IsLetterAdmissibleSequence η (s (k + 1)).2 s k :=
       ⟨fun i hi => hs.1 i (by omega), hs.1 k (by omega)⟩
-    have hpre := dtWord_last_prefix η (Nat.succ_pos k) hshort
+    have hpre : dtWord η s (k + 1) ++ [(s 0).2] <+:
+        morphIterate η (k + 1) [(s (k + 1)).2] := by
+      simpa only [dtWord_eq_reverse] using hshort.expansion_prefix η s k (s (k + 1)).2
     let b := (η a).getLast (isNonErasing_iff.mp hη a)
     have hb : (η a).getLast? = some b := List.getLast?_eq_some_getLast _
     have hlen : (η a).length - 1 = (s (k + 1)).1.length + rest.length := by
@@ -250,7 +257,8 @@ private theorem expansion_before_last {A : Type*} (η : A → List A) (hη : IsN
     (hs : IsLetterAdmissibleSequence η a s (k - 1))
     (htop : ¬ lastLetterDigits η p a <+: digits k s) :
     (dtWord η s k).length + 2 ≤ (morphIterate η k [a]).length := by
-  have hpre := dtWord_last_prefix η hk hs
+  have hpre : dtWord η s k ++ [(s 0).2] <+: morphIterate η k [a] := by
+    simpa only [dtWord_eq_reverse, Nat.sub_add_cancel hk] using hs.expansion_prefix η s (k - 1) a
   have hlen := hpre.length_le
   have hne : dtWord η s k ++ [(s 0).2] ≠ morphIterate η k [a] := by
     intro he
@@ -368,7 +376,9 @@ public theorem range_dumontThomasRep {A : Type*} (η : A → List A) (u : ℤ �
         have hpre : m <+: (List.range (morphIterate η v.length [u 0]).length).map
             (fun j : ℕ => u j) := by
           rw [← hper.iterate_right_seed v.length hk]
-          exact (List.prefix_append m [(s 0).2]).trans (dtWord_last_prefix η hvpos hs)
+          apply (List.prefix_append m [(s 0).2]).trans
+          simpa only [m, dtWord_eq_reverse, Nat.sub_add_cancel hvpos] using
+            hs.expansion_prefix η s (v.length - 1) (u 0)
         refine ⟨(m.length : ℤ), ?_⟩
         rw [← hd]
         have hm : m = _ := dtWord_eq_reverse η s v.length
