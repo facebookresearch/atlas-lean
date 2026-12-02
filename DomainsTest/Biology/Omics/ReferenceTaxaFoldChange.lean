@@ -10,13 +10,18 @@ module
 
 import Domains.Biology.Omics.ReferenceTaxaFoldChange
 import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Data.Fintype.Fin
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
 /-! # Finite profiles for reference-set recovery and the strict-majority rule -/
 
 open Domains.Biology.Omics.ReferenceTaxaFoldChange Finset
+
+-- Use the existing closure theorem to recover unit total for every positive profile.
+private theorem relative_mass_one {ι : Type*} [Fintype ι] [Nonempty ι]
+    (A : ι → ℝ) (hA : ∀ j, 0 < A j) : ∑ j, relAbundance A j = 1 := by
+  simp only [relAbundance_eq_closureOp hA]
+  exact MathlibExt.Biology.Omics.CompositionalCoherence.sum_closureOp ⟨A, hA⟩
 
 private def baseline {n : ℕ} : Fin n → ℝ := fun _ ↦ 1
 private noncomputable def oddProfile : Fin 3 → ℝ := ![1, 1, 4]

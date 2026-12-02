@@ -8,17 +8,17 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Domains.Biology.Omics.CompositionalCoherence
 public import MathlibExt.Probability.Statistics.MidpointMedian
-import Domains.Biology.Omics.CompositionalCoherence
 import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
 # Recovering absolute fold changes from relative abundances
 
-Normalizing two abundance profiles to total one multiplies every absolute fold change by the
-same ratio of totals. This preserves order, but loses the common scale: even a doubling of
-every abundance is invisible. A nonempty set of unchanged taxa fixes the scale. When unchanged
+Consider two strictly positive profiles on a finite, nonempty taxon set. Normalizing each profile
+to total one multiplies every absolute fold change by the same ratio of totals. This preserves
+order but loses the common scale: even a doubling of every abundance is invisible. A known
+nonempty reference set of unchanged taxa lets us recover each absolute fold change. When unchanged
 taxa form a strict majority, their common relative fold change is the midpoint sample median.
 
 Source: M. Wang, S. Fontaine, H. Jiang and G. Li, *ADAPT: Analysis of Microbiome Differential
@@ -65,10 +65,11 @@ theorem totalAbundance_pos [Nonempty ι] (hA : ∀ j, 0 < A j) : 0 < totalAbunda
 theorem relAbundance_pos [Nonempty ι] (hA : ∀ j, 0 < A j) (j : ι) : 0 < relAbundance A j :=
   div_pos (hA j) (totalAbundance_pos hA)
 
-/-- For a strictly positive profile on a finite nonempty taxon set, `∑ j, relAbundance A j = 1`.
-These relative abundances are the coordinates of the closure of the positive composition. -/
-theorem sum_relAbundance [Nonempty ι] (hA : ∀ j, 0 < A j) : ∑ j, relAbundance A j = 1 :=
-  MathlibExt.Biology.Omics.CompositionalCoherence.sum_closureOp ⟨A, hA⟩
+open MathlibExt.Biology.Omics.CompositionalCoherence in
+/-- For a strictly positive profile `A` on a finite nonempty taxon set, the relative abundance
+of `j` equals coordinate `j` of its closure: `relAbundance A j = (closureOp ⟨A, hA⟩).1 j`. -/
+theorem relAbundance_eq_closureOp [Nonempty ι] (hA : ∀ j, 0 < A j) (j : ι) :
+    relAbundance A j = (closureOp ⟨A, hA⟩).1 j := rfl
 
 /-- For two finite profiles the relative fold change at `j` equals the absolute fold change
 multiplied by `totalAbundance A₁ / totalAbundance A₂`. This algebraic identity does not
@@ -169,7 +170,7 @@ private theorem eq_at_rank {xs : List ℝ} (hs : xs.SortedLE) (c : ℝ) {i : ℕ
 
 /-- If strictly more than half the indices of a finite real profile `x` have value `c`,
 then `median x = c`: both middle entries are `c`, even for an even number of indices. -/
-theorem median_eq_of_strictMajority (x : ι → ℝ) (c : ℝ)
+private theorem median_eq_of_strictMajority (x : ι → ℝ) (c : ℝ)
     (hmaj : Fintype.card ι < 2 * (univ.filter fun j ↦ x j = c).card) : median x = c := by
   let s := univ.val.map x
   let xs := s.sort (· ≤ ·)
