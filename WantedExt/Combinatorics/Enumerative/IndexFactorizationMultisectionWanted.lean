@@ -51,6 +51,7 @@ namespace MetaMathlibExt
 $|q| < 1$, the weighted Lambert series $f(q) = \sum_{n \ge 1} n q^n / (1 - q^n)$ and
 $g(q) = \sum_{n \ge 1} n q^n / (1 + q^n)$ satisfy
 $f(q) = \sum_{j, k \ge 0} 2^{2j+k} \bigl(g(q^{2^{j+k}}) - 4 g(q^{2^{j+k+1}})\bigr)$.
+Here the weight is exactly $n$, the exponent-one case of the more general power weight.
 
 Source: Christophe Vignat and Michael Milgram, *Curious Multisection Identities by
 Index Factorization*, Journal of Integer Sequences 27 (2024), Article 24.5.5,
