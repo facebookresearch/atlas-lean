@@ -190,6 +190,1385 @@
       }
     },
     {
+      "path": "OpenConjectures/NumberTheory/AperySums.lean",
+      "imported_sha256": "efb970756b1998ffa9e242e053662131b5264c10a322f7eb0c3880c16cc337b7",
+      "statements": [],
+      "upstream_code": [
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Isolated/oeis_a357506_conjecture_0.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_a357506_conjecture_0.lean",
+          "sha256": "a49998585ccb3b53c1f532f71d2ac87a37a1e36fd4fcbbb2c99fb62bafeeecd7",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Sources/357506_22f0285b.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/357506_22f0285b.lean",
+          "sha256": "360d407ae48dc504f505fa2697b483efd1329b1275638b79e8cbca829e35432b",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "67338a157bbb8d87e9a349d662f82a868bda6327",
+          "path": "FormalConjectures/OEIS/Auto/357506_22f0285b.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/357506_22f0285b.lean",
+          "sha256": "360d407ae48dc504f505fa2697b483efd1329b1275638b79e8cbca829e35432b",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [],
+        "sources": [
+          {
+            "citation": "OEIS Foundation, A005258, archived revision 312. Sequence creator credit: _N. J. A. Sloane_.",
+            "url": "https://oeis.org/A005258"
+          },
+          {
+            "citation": "A005258: Alper Ferudun, recorded contributions at formula[2].",
+            "url": "https://oeis.org/A005258"
+          },
+          {
+            "citation": "A005258: Bradley Klee, recorded contributions at formula[17].",
+            "url": "https://oeis.org/A005258"
+          },
+          {
+            "citation": "A005258: Chai Wah Wu, recorded contributions at program[15].",
+            "url": "https://oeis.org/A005258"
+          },
+          {
+            "citation": "A005258: Gheorghe Coserea, recorded contributions at comment[4], formula[10].",
+            "url": "https://oeis.org/A005258"
+          },
+          {
+            "citation": "A005258: Harvey P. Dale, recorded contributions at mathematica[2].",
+            "url": "https://oeis.org/A005258"
+          },
+          {
+            "citation": "A005258: Jason Kimberley, recorded contributions at comment[2], formula[5].",
+            "url": "https://oeis.org/A005258"
+          },
+          {
+            "citation": "A005258: Jean-François Alcover, recorded contributions at mathematica[0].",
+            "url": "https://oeis.org/A005258"
+          },
+          {
+            "citation": "A005258: Mark van Hoeij, recorded contributions at formula[3].",
+            "url": "https://oeis.org/A005258"
+          },
+          {
+            "citation": "A005258: Matthijs Coster, recorded contributions at comment[0], formula[1].",
+            "url": "https://oeis.org/A005258"
+          },
+          {
+            "citation": "A005258: Michael Somos, recorded contributions at formula[6], formula[7], program[3].",
+            "url": "https://oeis.org/A005258"
+          },
+          {
+            "citation": "A005258: Muniru A Asiru, recorded contributions at program[5], program[6].",
+            "url": "https://oeis.org/A005258"
+          },
+          {
+            "citation": "A005258: N. J. A. Sloane, recorded contributions at author[0].",
+            "url": "https://oeis.org/A005258"
+          },
+          {
+            "citation": "A005258: Paul D. Hanna, recorded contributions at comment[1].",
+            "url": "https://oeis.org/A005258"
+          },
+          {
+            "citation": "A005258: Peter Bala, recorded contributions at formula[2], formula[9], formula[11], formula[15], formula[24].",
+            "url": "https://oeis.org/A005258"
+          },
+          {
+            "citation": "A005258: Peter Luschny, recorded contributions at formula[8], formula[16], maple[3].",
+            "url": "https://oeis.org/A005258"
+          },
+          {
+            "citation": "A005258: Reinhard Zumkeller, recorded contributions at program[2].",
+            "url": "https://oeis.org/A005258"
+          },
+          {
+            "citation": "A005258: Roberto Blanco Gómez, recorded contributions at formula[24].",
+            "url": "https://oeis.org/A005258"
+          },
+          {
+            "citation": "A005258: Vaclav Kotesovec, recorded contributions at formula[4].",
+            "url": "https://oeis.org/A005258"
+          },
+          {
+            "citation": "A005258: Vincenzo Librandi, recorded contributions at program[7].",
+            "url": "https://oeis.org/A005258"
+          },
+          {
+            "citation": "A005258: Vladeta Jovovic, recorded contributions at formula[0], mathematica[0].",
+            "url": "https://oeis.org/A005258"
+          },
+          {
+            "citation": "A005258: Zerinvary Lajos, recorded contributions at maple[0].",
+            "url": "https://oeis.org/A005258"
+          },
+          {
+            "citation": "A005258: Zhi-Wei Sun, recorded contributions at comment[3].",
+            "url": "https://oeis.org/A005258"
+          },
+          {
+            "citation": "Matthijs Coster, Over 6 families van krommen [On 6 families of curves], Master's Thesis (unpublished), Aug 26 1983."
+          },
+          {
+            "citation": "S. Melczer, An Invitation to Analytic Combinatorics, 2021; p. 129."
+          },
+          {
+            "citation": "N. J. A. Sloane and Simon Plouffe, The Encyclopedia of Integer Sequences, Academic Press, 1995 (includes this sequence)."
+          },
+          {
+            "citation": "Simon Plouffe, Table of n, a(n) for n = 0..954"
+          },
+          {
+            "citation": "B. Adamczewski, J. P. Bell, and E. Delaygue, Algebraic independence of G-functions and congruences \"a la Lucas\", arXiv preprint arXiv:1603.04187 [math.NT], 2016."
+          },
+          {
+            "citation": "Roger Apéry, Irrationalité de zeta(2) et zeta(3), in Journées Arith. de Luminy. Colloque International du Centre National de la Recherche Scientifique (CNRS) held at the Centre Universitaire de Luminy, Luminy, Jun 20-24, 1978. Astérisque, 61 (1979), 11-13."
+          },
+          {
+            "citation": "Roger Apéry, Sur certaines séries entières arithmétiques, Groupe de travail d'analyse ultramétrique, 9 no. 1 (1981-1982), Exp. No. 16, 2 p."
+          },
+          {
+            "citation": "Thomas Baruchel and C. Elsner, On error sums formed by rational approximations with split denominators, arXiv preprint arXiv:1602.06445 [math.NT], 2016."
+          },
+          {
+            "citation": "Arnaud Beauville, Les familles stables de courbes sur P_1 admettant quatre fibres singulières, Comptes Rendus, Académie Sciences Paris, no. 294, May 24 1982, page 657."
+          },
+          {
+            "citation": "F. Beukers, Another congruence for the Apéry numbers, J. Number Theory 25 (1987), no. 2, 201-210."
+          },
+          {
+            "citation": "Roberto Blanco Gómez, A proof of a conjecture of P. Bala on the squares of the Apéry numbers for zeta(2), Zenodo, 2026. Explicit telescoping certificates and independent verification code."
+          },
+          {
+            "citation": "Roberto Blanco Gómez, Apéry numbers at mp^r: a proof of two conjectures of Z.-H. Sun, Zenodo, 2026."
+          },
+          {
+            "citation": "Roberto Blanco Gómez, Beukers' congruence modulo p^3: a proof of a conjecture of Z.-H. Sun, Zenodo, 2026."
+          },
+          {
+            "citation": "Roberto Blanco Gómez, Beukers' congruence modulo p^4, Zenodo, 2026."
+          },
+          {
+            "citation": "Roberto Blanco Gómez, Beukers' congruence modulo p^5, Zenodo, 2026."
+          },
+          {
+            "citation": "Roberto Blanco Gómez, Z.-H. Sun's conjectures on Apéry numbers at mp^r: the shifted cases and the prime 5, Zenodo, 2026."
+          },
+          {
+            "citation": "A. Bostan, S. Boukraa, J.-M. Maillard, and J.-A. Weil, Diagonals of rational functions and selected differential Galois groups, arXiv preprint arXiv:1507.03227 [math-ph], 2015."
+          },
+          {
+            "citation": "Francis Brown, Irrationality proofs for zeta values, moduli spaces and dinner parties, arXiv:1412.6508 [math.NT], 2014."
+          },
+          {
+            "citation": "Shaun Cooper, Sporadic sequences, modular forms and new series for 1/pi, Ramanujan J. (2012)."
+          },
+          {
+            "citation": "Shaun Cooper, Apéry-like sequences defined by four-term recurrence relations, arXiv:2302.00757 [math.NT], 2023."
+          },
+          {
+            "citation": "M. Coster, Email, Nov 1990"
+          },
+          {
+            "citation": "E. Delaygue, Arithmetic properties of Apéry-like numbers, arXiv preprint arXiv:1310.4131 [math.NT], 2013-2015."
+          },
+          {
+            "citation": "E. Deutsch and B. E. Sagan, Congruences for Catalan and Motzkin numbers and related sequences, J. Number Theory 117 (2006), 191-215."
+          },
+          {
+            "citation": "C. Elsner, On recurrence formulas for sums involving binomial coefficients, Fib. Q., 43,1 (2005), 31-45."
+          },
+          {
+            "citation": "C. Elsner, On prime-detecting sequences from Apéry's recurrence formulas for zeta(3) and zeta(2), JIS 11 (2008) 08.5.1."
+          },
+          {
+            "citation": "Ofir Gorodetsky, New representations for all sporadic Apéry-like sequences, with applications to congruences, arXiv:2102.11839 [math.NT], 2021. See D p. 2."
+          },
+          {
+            "citation": "R. K. Guy, Letter to N. J. A. Sloane, Oct 1985"
+          },
+          {
+            "citation": "S. Herfurtner, Elliptic surfaces with four singular fibres, Mathematische Annalen, 1991. Preprint."
+          },
+          {
+            "citation": "Michael D. Hirschhorn, A Connection Between Pi and Phi, Fibonacci Quart. 53 (2015), no. 1, 42-47."
+          },
+          {
+            "citation": "Lalit Jain and Pavlos Tzermias, Beukers' integrals and Apéry's recurrences, Journal of Integer Sequences, Vol. 8 (2005), Article 05.1.1."
+          },
+          {
+            "citation": "Bradley Klee, Checking Weierstrass data, 2023."
+          },
+          {
+            "citation": "Vaclav Kotesovec, Asymptotic of generalized Apéry sequences with powers of binomial coefficients, Nov 04 2012."
+          },
+          {
+            "citation": "Ji-Cai Liu, Supercongruences for the (p-1)th Apéry number, arXiv:1803.11442 [math.NT], 2018."
+          },
+          {
+            "citation": "Amita Malik and Armin Straub, Divisibility properties of sporadic Apéry-like numbers, Research in Number Theory, 2016, 2:5."
+          },
+          {
+            "citation": "R. Mestrovic, Lucas' theorem: its generalizations, extensions and applications (1878--2014), arXiv preprint arXiv:1409.3820 [math.NT], 2014."
+          },
+          {
+            "citation": "Peter Paule and Carsten Schneider, Computer proofs of a new family of harmonic number identities, Advances in Applied Mathematics (31), 359-378, (2003)."
+          },
+          {
+            "citation": "Simon Plouffe, The first 2553 Apéry numbers"
+          },
+          {
+            "citation": "E. Rowland and R. Yassawi, Automatic congruences for diagonals of rational functions, arXiv preprint arXiv:1310.8635 [math.NT], 2013."
+          },
+          {
+            "citation": "V. Strehl, Recurrences and Legendre transform, Séminaire Lotharingien de Combinatoire, B29b (1992), 22 pp."
+          },
+          {
+            "citation": "Zhi-Hong Sun, Congruences for Apéry-like numbers, arXiv:1803.10051 [math.NT], 2018."
+          },
+          {
+            "citation": "Zhi-Hong Sun, New congruences involving Apéry-like numbers, arXiv:2004.07172 [math.NT], 2020."
+          },
+          {
+            "citation": "Zhi-Hong Sun, Congruences for the Apéry numbers modulo p^3, Notes Number Theory Discrete Math. 31 (2025), 646-657; arXiv:2409.06544 [math.NT]."
+          },
+          {
+            "citation": "Zhi-Hong Sun, Identities and congruences involving orthogonal polynomials and Apéry-like numbers, arXiv:2609.29910 [math.NT], 2026. See p. 3."
+          },
+          {
+            "citation": "A. van der Poorten, A proof that Euler missed ... Apéry's proof of the irrationality of zeta(3). An informal report. Math. Intelligencer 1 (1978/79), no 4, 195-203."
+          },
+          {
+            "citation": "Eric Weisstein's World of Mathematics, Apéry Number."
+          },
+          {
+            "citation": "D. Zagier, Integral solutions of Apéry-like recurrence equations. See line D in sporadic solutions table of page 5."
+          },
+          {
+            "citation": "W. Zudilin, Approximations to -, di- and tri-logarithms, arXiv:math/0409023 [math.CA], 2004-2005."
+          },
+          {
+            "citation": "A005258, source reference: /A001850/a001850_1.pdf (archived relative href, relative to https://oeis.org)."
+          },
+          {
+            "citation": "A005258, source reference: /A005258/a005258.pdf (archived relative href, relative to https://oeis.org)."
+          },
+          {
+            "citation": "A005258, source reference: /A005258/b005258.txt (archived relative href, relative to https://oeis.org)."
+          },
+          {
+            "citation": "A005258, source reference: /A006077/a006077.pdf (archived relative href, relative to https://oeis.org)."
+          },
+          {
+            "citation": "A005258, source reference: https://archive.mpim-bonn.mpg.de/id/eprint/860/.",
+            "url": "https://archive.mpim-bonn.mpg.de/id/eprint/860/"
+          },
+          {
+            "citation": "A005258, source reference: https://arxiv.org/abs/1310.4131.",
+            "url": "https://arxiv.org/abs/1310.4131"
+          },
+          {
+            "citation": "A005258, source reference: https://arxiv.org/abs/1310.8635.",
+            "url": "https://arxiv.org/abs/1310.8635"
+          },
+          {
+            "citation": "A005258, source reference: https://arxiv.org/abs/1409.3820.",
+            "url": "https://arxiv.org/abs/1409.3820"
+          },
+          {
+            "citation": "A005258, source reference: https://arxiv.org/abs/1412.6508.",
+            "url": "https://arxiv.org/abs/1412.6508"
+          },
+          {
+            "citation": "A005258, source reference: https://arxiv.org/abs/1507.03227.",
+            "url": "https://arxiv.org/abs/1507.03227"
+          },
+          {
+            "citation": "A005258, source reference: https://arxiv.org/abs/1602.06445.",
+            "url": "https://arxiv.org/abs/1602.06445"
+          },
+          {
+            "citation": "A005258, source reference: https://arxiv.org/abs/1603.04187.",
+            "url": "https://arxiv.org/abs/1603.04187"
+          },
+          {
+            "citation": "A005258, source reference: https://arxiv.org/abs/1803.10051.",
+            "url": "https://arxiv.org/abs/1803.10051"
+          },
+          {
+            "citation": "A005258, source reference: https://arxiv.org/abs/1803.11442.",
+            "url": "https://arxiv.org/abs/1803.11442"
+          },
+          {
+            "citation": "A005258, source reference: https://arxiv.org/abs/2004.07172.",
+            "url": "https://arxiv.org/abs/2004.07172"
+          },
+          {
+            "citation": "A005258, source reference: https://arxiv.org/abs/2102.11839.",
+            "url": "https://arxiv.org/abs/2102.11839"
+          },
+          {
+            "citation": "A005258, source reference: https://arxiv.org/abs/2302.00757.",
+            "url": "https://arxiv.org/abs/2302.00757"
+          },
+          {
+            "citation": "A005258, source reference: https://arxiv.org/abs/2609.29910.",
+            "url": "https://arxiv.org/abs/2609.29910"
+          },
+          {
+            "citation": "A005258, source reference: https://arxiv.org/abs/math.CO/0407326.",
+            "url": "https://arxiv.org/abs/math.CO/0407326"
+          },
+          {
+            "citation": "A005258, source reference: https://arxiv.org/abs/math/0409023.",
+            "url": "https://arxiv.org/abs/math/0409023"
+          },
+          {
+            "citation": "A005258, source reference: https://cs.uwaterloo.ca/journals/JIS/VOL11/Elsner/elsner7.html.",
+            "url": "https://cs.uwaterloo.ca/journals/JIS/VOL11/Elsner/elsner7.html"
+          },
+          {
+            "citation": "A005258, source reference: https://cs.uwaterloo.ca/journals/JIS/VOL8/Tzermias/tzermias5.html.",
+            "url": "https://cs.uwaterloo.ca/journals/JIS/VOL8/Tzermias/tzermias5.html"
+          },
+          {
+            "citation": "A005258, source reference: https://doi.org/10.1007/BF01445211.",
+            "url": "https://doi.org/10.1007/BF01445211"
+          },
+          {
+            "citation": "A005258, source reference: https://doi.org/10.1007/s11139-011-9357-3.",
+            "url": "https://doi.org/10.1007/s11139-011-9357-3"
+          },
+          {
+            "citation": "A005258, source reference: https://doi.org/10.1007/s40993-016-0036-8.",
+            "url": "https://doi.org/10.1007/s40993-016-0036-8"
+          },
+          {
+            "citation": "A005258, source reference: https://doi.org/10.1016/0022-314X(87)90025-4.",
+            "url": "https://doi.org/10.1016/0022-314X(87)90025-4"
+          },
+          {
+            "citation": "A005258, source reference: https://doi.org/10.1016/S0196-8858(03)00016-2.",
+            "url": "https://doi.org/10.1016/S0196-8858(03)00016-2"
+          },
+          {
+            "citation": "A005258, source reference: https://doi.org/10.5281/zenodo.23113395.",
+            "url": "https://doi.org/10.5281/zenodo.23113395"
+          },
+          {
+            "citation": "A005258, source reference: https://doi.org/10.5281/zenodo.23463827.",
+            "url": "https://doi.org/10.5281/zenodo.23463827"
+          },
+          {
+            "citation": "A005258, source reference: https://doi.org/10.5281/zenodo.23465756.",
+            "url": "https://doi.org/10.5281/zenodo.23465756"
+          },
+          {
+            "citation": "A005258, source reference: https://doi.org/10.5281/zenodo.23469306.",
+            "url": "https://doi.org/10.5281/zenodo.23469306"
+          },
+          {
+            "citation": "A005258, source reference: https://doi.org/10.5281/zenodo.23484169.",
+            "url": "https://doi.org/10.5281/zenodo.23484169"
+          },
+          {
+            "citation": "A005258, source reference: https://doi.org/10.5281/zenodo.23488502.",
+            "url": "https://doi.org/10.5281/zenodo.23488502"
+          },
+          {
+            "citation": "A005258, source reference: https://doi.org/10.7546/nntdm.2025.31.3.646-657.",
+            "url": "https://doi.org/10.7546/nntdm.2025.31.3.646-657"
+          },
+          {
+            "citation": "A005258, source reference: https://gallica.bnf.fr/ark:/12148/bpt6k5543443c/f31.item.",
+            "url": "https://gallica.bnf.fr/ark:/12148/bpt6k5543443c/f31.item"
+          },
+          {
+            "citation": "A005258, source reference: https://mathworld.wolfram.com/AperyNumber.html.",
+            "url": "https://mathworld.wolfram.com/AperyNumber.html"
+          },
+          {
+            "citation": "A005258, source reference: https://oeis.org/wiki/User:Vaclav_Kotesovec.",
+            "url": "https://oeis.org/wiki/User:Vaclav_Kotesovec"
+          },
+          {
+            "citation": "A005258, source reference: https://people.mpim-bonn.mpg.de/zagier/files/tex/AperylikeRecEqs/fulltext.pdf.",
+            "url": "https://people.mpim-bonn.mpg.de/zagier/files/tex/AperylikeRecEqs/fulltext.pdf"
+          },
+          {
+            "citation": "A005258, source reference: https://plouffe.fr/OEIS/b005258.txt.",
+            "url": "https://plouffe.fr/OEIS/b005258.txt"
+          },
+          {
+            "citation": "A005258, source reference: https://web.archive.org/web/20111001125958/http://www.ift.uni.wroc.pl/~mwolf/Poorten_MI_195_0.pdf.",
+            "url": "https://web.archive.org/web/20111001125958/http://www.ift.uni.wroc.pl/~mwolf/Poorten_MI_195_0.pdf"
+          },
+          {
+            "citation": "A005258, source reference: https://www.fq.math.ca/Papers1/43-1/paper43-1-5.pdf.",
+            "url": "https://www.fq.math.ca/Papers1/43-1/paper43-1-5.pdf"
+          },
+          {
+            "citation": "A005258, source reference: https://www.fq.math.ca/Papers1/53-1/HirschhornConnection5272014.pdf.",
+            "url": "https://www.fq.math.ca/Papers1/53-1/HirschhornConnection5272014.pdf"
+          },
+          {
+            "citation": "A005258, source reference: https://www.mat.univie.ac.at/~slc/opapers/s29strehl.html.",
+            "url": "https://www.mat.univie.ac.at/~slc/opapers/s29strehl.html"
+          },
+          {
+            "citation": "A005258, source reference: https://www.numdam.org/book-part/AST_1979__61__11_0/.",
+            "url": "https://www.numdam.org/book-part/AST_1979__61__11_0/"
+          },
+          {
+            "citation": "A005258, source reference: https://www.numdam.org/item?id=GAU_1981-1982__9_1_A9_0.",
+            "url": "https://www.numdam.org/item?id=GAU_1981-1982__9_1_A9_0"
+          },
+          {
+            "citation": "OEIS Foundation, A005259, archived revision 357. Sequence creator credit: _Simon Plouffe_, _N. J. A. Sloane_, May 20 1991.",
+            "url": "https://oeis.org/A005259"
+          },
+          {
+            "citation": "A005259: Amiram Eldar, recorded contributions at comment[3].",
+            "url": "https://oeis.org/A005259"
+          },
+          {
+            "citation": "A005259: Chai Wah Wu, recorded contributions at program[16].",
+            "url": "https://oeis.org/A005259"
+          },
+          {
+            "citation": "A005259: Charles R Greathouse IV, recorded contributions at program[0].",
+            "url": "https://oeis.org/A005259"
+          },
+          {
+            "citation": "A005259: G. A. Edgar, recorded contributions at formula[4].",
+            "url": "https://oeis.org/A005259"
+          },
+          {
+            "citation": "A005259: Gheorghe Coserea, recorded contributions at comment[2], formula[7].",
+            "url": "https://oeis.org/A005259"
+          },
+          {
+            "citation": "A005259: Harvey P. Dale, recorded contributions at mathematica[2].",
+            "url": "https://oeis.org/A005259"
+          },
+          {
+            "citation": "A005259: Jean-François Alcover, recorded contributions at mathematica[0].",
+            "url": "https://oeis.org/A005259"
+          },
+          {
+            "citation": "A005259: Joerg Arndt, recorded contributions at formula[6].",
+            "url": "https://oeis.org/A005259"
+          },
+          {
+            "citation": "A005259: Karol A. Penson, recorded contributions at formula[1].",
+            "url": "https://oeis.org/A005259"
+          },
+          {
+            "citation": "A005259: Marius A. Burtea, recorded contributions at program[8].",
+            "url": "https://oeis.org/A005259"
+          },
+          {
+            "citation": "A005259: Mark van Hoeij, recorded contributions at formula[3].",
+            "url": "https://oeis.org/A005259"
+          },
+          {
+            "citation": "A005259: Max Alekseyev, recorded contributions at formula[15].",
+            "url": "https://oeis.org/A005259"
+          },
+          {
+            "citation": "A005259: Michael B. Porter, recorded contributions at example[1].",
+            "url": "https://oeis.org/A005259"
+          },
+          {
+            "citation": "A005259: Michael Somos, recorded contributions at mathematica[4].",
+            "url": "https://oeis.org/A005259"
+          },
+          {
+            "citation": "A005259: Muniru A Asiru, recorded contributions at program[7].",
+            "url": "https://oeis.org/A005259"
+          },
+          {
+            "citation": "A005259: N. J. A. Sloane, recorded contributions at xref[0], author[0].",
+            "url": "https://oeis.org/A005259"
+          },
+          {
+            "citation": "A005259: Peter Bala, recorded contributions at comment[1], formula[4], formula[8], formula[13], formula[14].",
+            "url": "https://oeis.org/A005259"
+          },
+          {
+            "citation": "A005259: Peter Luschny, recorded contributions at maple[3].",
+            "url": "https://oeis.org/A005259"
+          },
+          {
+            "citation": "A005259: Philippe Deléham, recorded contributions at formula[2].",
+            "url": "https://oeis.org/A005259"
+          },
+          {
+            "citation": "A005259: Reinhard Zumkeller, recorded contributions at program[6].",
+            "url": "https://oeis.org/A005259"
+          },
+          {
+            "citation": "A005259: Roberto Blanco Gómez, recorded contributions at comment[4], formula[16], formula[17].",
+            "url": "https://oeis.org/A005259"
+          },
+          {
+            "citation": "A005259: Simon Plouffe, recorded contributions at author[0].",
+            "url": "https://oeis.org/A005259"
+          },
+          {
+            "citation": "A005259: Vaclav Kotesovec, recorded contributions at formula[5].",
+            "url": "https://oeis.org/A005259"
+          },
+          {
+            "citation": "A005259: Zhi-Wei Sun, recorded contributions at comment[0], link[53], link[54].",
+            "url": "https://oeis.org/A005259"
+          },
+          {
+            "citation": "M. J. Coster, Supercongruences, Ph.D. thesis, Univ. Leiden, 1988."
+          },
+          {
+            "citation": "Julian Havil, The Irrationals, Princeton University Press, Princeton and Oxford, 2012, pp. 137-153."
+          },
+          {
+            "citation": "Wolfram Koepf, Hypergeometric Identities. Ch. 2 in Hypergeometric Summation: An Algorithmic Approach to Summation and Special Function Identities. Braunschweig, Germany: Vieweg, pp. 55, 119 and 146, 1998."
+          },
+          {
+            "citation": "Maxim Kontsevich and Don Zagier, Periods, pp. 771-808 of B. Engquist and W. Schmid, editors, Mathematics Unlimited - 2001 and Beyond, 2 vols., Springer-Verlag, 2001."
+          },
+          {
+            "citation": "Leonard Lipshitz and Alfred van der Poorten, \"Rational functions, diagonals, automata and arithmetic.\" In Number Theory, Richard A. Mollin, ed., Walter de Gruyter, Berlin (1990), pp. 339-358."
+          },
+          {
+            "citation": "Seiichi Manyama, Table of n, a(n) for n = 0..656 (first 101 terms from T. D. Noe)"
+          },
+          {
+            "citation": "Boris Adamczewski, Jason P. Bell and Eric Delaygue, Algebraic independence of G-functions and congruences \"a la Lucas\", arXiv preprint arXiv:1603.04187 [math.NT], 2016."
+          },
+          {
+            "citation": "Jean-Paul Allouche, A remark on Apéry's numbers, J. Comput. Appl. Math. 83 (1997), 123-125."
+          },
+          {
+            "citation": "Roger Apéry, Irrationalité de zeta(2) et zeta(3), in Journées Arith. de Luminy. Colloque International du Centre National de la Recherche Scientifique (CNRS) held at the Centre Universitaire de Luminy, Luminy, Jun 20-24, 1978. Astérisque 61 (1979), 11-13."
+          },
+          {
+            "citation": "Roger Apéry, Sur certaines séries entières arithmétiques, Groupe de travail d'analyse ultramétrique 9(1) (1981-1982), Exp. No. 16, 2 p."
+          },
+          {
+            "citation": "Roger Apéry, Interpolation de fractions continues et irrationalité de certaines constantes, Bulletin de la section des sciences du C.T.H.S III (1981), pp. 37-53."
+          },
+          {
+            "citation": "Thomas Baruchel and Carsten Elsner, On error sums formed by rational approximations with split denominators, arXiv preprint arXiv:1602.06445 [math.NT], 2016."
+          },
+          {
+            "citation": "Frits Beukers, Another congruence for the Apéry numbers, J. Number Theory 25(2) (1987), 201-210."
+          },
+          {
+            "citation": "Frits Beukers, Consequences of Apéry's work on zeta(3), in \"Zeta(3) irrationnel: les retombées\", Rencontres Arithmétiques de Caen, June 2-3, 1995 [Mentions divisibility of a(n) by powers of 5 and powers of 11]"
+          },
+          {
+            "citation": "Frits Beukers, Some congruences for the Apéry numbers, J. Number Theory 21(2) (1985), 141-155."
+          },
+          {
+            "citation": "Roberto Blanco Gómez, Cubic sums of Apéry numbers modulo p^6: the first level of a conjecture of Z.-W. Sun, Zenodo, 2026."
+          },
+          {
+            "citation": "Roberto Blanco Gómez, Cubic sums of Apéry numbers and a conjecture of Z.-W. Sun: the whole tower from Apéry's recurrence, Zenodo, 2026."
+          },
+          {
+            "citation": "William Y. C. Chen, Qing-Hu Hou and Yan-Ping Mu, A telescoping method for double summations, J. Comp. Appl. Math. 196(2) (2006), 553-566. See Example 4."
+          },
+          {
+            "citation": "Shaun Cooper, Apéry-like sequences defined by four-term recurrence relations, arXiv:2302.00757 [math.NT], 2023. See Table 2 p. 7."
+          },
+          {
+            "citation": "Matthew Coster, Email, Nov 1990."
+          },
+          {
+            "citation": "Eric Delaygue, Arithmetic properties of Apéry-like numbers, arXiv preprint arXiv:1310.4131 [math.NT], 2013."
+          },
+          {
+            "citation": "Emeric Deutsch and Bruce E. Sagan, Congruences for Catalan and Motzkin numbers and related sequences, arXiv:math/0407326 [math.CO], 2004."
+          },
+          {
+            "citation": "Emeric Deutsch and Bruce E. Sagan, Congruences for Catalan and Motzkin numbers and related sequences, J. Num. Theory 117 (2006), 191-215."
+          },
+          {
+            "citation": "Gerald A. Edgar, A formula with Legendre polynomials, Sci. Math. Research posting Mar 21 2005."
+          },
+          {
+            "citation": "G. A. Edgar, The Apéry Numbers as a Stieltjes Moment Sequence, arXiv:2005.10733 [math.CA], 2020."
+          },
+          {
+            "citation": "Carsten Elsner, On recurrence formulas for sums involving binomial coefficients, Fib. Quart. 43(1) (2005), 31-45."
+          },
+          {
+            "citation": "Carsten Elsner, On prime-detecting sequences from Apéry's recurrence formulas for zeta(3) and zeta(2), J. Int. Seq. 11 (2008), Art. 08.5.1."
+          },
+          {
+            "citation": "Euclidia, The simple math problem that took 244 years to crack, YouTube video, May 2, 2026."
+          },
+          {
+            "citation": "Stéphane Fischler, Irrationalité de valeurs de zeta, arXiv:math/0303066 [math.NT], 2003."
+          },
+          {
+            "citation": "Scott Garrabrant and Igor Pak, Counting with irrational tiles, arXiv:1407.8222 [math.CO], 2014."
+          },
+          {
+            "citation": "Ira Gessel, Some congruences for Apéry numbers, J. Number Theory 14(3) (1982), 362-368."
+          },
+          {
+            "citation": "Ofir Gorodetsky, New representations for all sporadic Apéry-like sequences, with applications to congruences, arXiv:2102.11839 [math.NT], 2021. See gamma p. 3."
+          },
+          {
+            "citation": "Victor J. W. Guo and Jiang Zeng, New congruences for sums involving Apéry numbers or central Delannoy numbers, arXiv:1008.2894 [math.NT], 2010-2012; Int. J. Number Theory 8(8) (2012), 2003-2016."
+          },
+          {
+            "citation": "Richard K. Guy, Letter to N. J. A. Sloane, Oct 1985."
+          },
+          {
+            "citation": "Vaclav Kotesovec, Asymptotic of generalized Apéry sequences with powers of binomial coefficients, Nov 04 2012"
+          },
+          {
+            "citation": "Antoine Labelle et al., A formula for Apéry numbers, MathOverflow, 2025."
+          },
+          {
+            "citation": "Antoine Labelle, On a specialization of Toda eigenfunctions, Selecta Math. 32 (2026), Art. 84."
+          },
+          {
+            "citation": "Leonard Lipshitz and Alfred J. van der Poorten, Rational functions, diagonals, automata and arithmetic, in: Richard A. Mollin (ed.), Number theory, Proc. 1st Conf. Canad. Number Theory Ass'n (Banff, Alberta, April 17-27, 1988), de Gruyter, 2016, pp. 339-358; alternative link; Wayback Machine copy."
+          },
+          {
+            "citation": "Amita Malik and Armin Straub, Divisibility properties of sporadic Apéry-like numbers, Res. Number Theory 2 (2016), Art. 5."
+          },
+          {
+            "citation": "Math Overflow, A conjectured formula for Apéry numbers"
+          },
+          {
+            "citation": "Stephen Melczer and Bruno Salvy, Symbolic-Numeric Tools for Analytic Combinatorics in Several Variables, arXiv:1605.00402 [cs.SC], 2016."
+          },
+          {
+            "citation": "Romeo Meštrović, Lucas' theorem: its generalizations, extensions and applications (1878--2014), arXiv preprint arXiv:1409.3820 [math.NT], 2014."
+          },
+          {
+            "citation": "Robert Osburn and Brundaban Sahu, A supercongruence for generalized Domb numbers, Funct. Approx. Comment. Math. 48(1) (2013), 29-36; alternative link."
+          },
+          {
+            "citation": "Eric Rowland and Reem Yassawi, Automatic congruences for diagonals of rational functions, Journal de théorie des nombres de Bordeaux 27(1) (2015), 245-288. See also arXiv preprint, arXiv:1310.8635 [math.NT], 2013-2014."
+          },
+          {
+            "citation": "Eric Rowland, Reem Yassawi and Christian Krattenthaler, Lucas congruences for the Apéry numbers modulo p^2, arXiv:2005.04801 [math.NT], 2020."
+          },
+          {
+            "citation": "Andrew Strangeway, A Reconstruction Theorem for Quantum Cohomology of Fano Bundles on Projective Space, arXiv preprint arXiv:1302.5089 [math.AG], 2013."
+          },
+          {
+            "citation": "Andrew Strangeway, Quantum reconstruction for Fano bundles on projective space, Nagoya Math. J. 218 (2015), 1-28."
+          },
+          {
+            "citation": "Armin Straub, Multivariate Apéry numbers and supercongruences of rational functions, Algeb. Number Theory 8(8) (2014), 1985-2008. See also arXiv preprint, arXiv:1401.0854 [math.NT], 2014."
+          },
+          {
+            "citation": "Volker Strehl, Recurrences and Legendre transform, Séminaire Lotharingien de Combinatoire, B29b (1992), 22 pp."
+          },
+          {
+            "citation": "Volker Strehl, Binomial identities - combinatorial and algorithmic aspects, Disc. Math. 136 (1994), 309-346."
+          },
+          {
+            "citation": "Zhi-Hong Sun, Congruences for the Apéry numbers modulo p^3, arXiv:2409.06544 [math.NT], 2024. See Conjecture 2.4."
+          },
+          {
+            "citation": "Zhi-Hong Sun, Identities and congruences involving orthogonal polynomials and Apéry-like numbers, arXiv:2609.29910 [math.NT], 2026. See p. 2."
+          },
+          {
+            "citation": "Zhi-Wei Sun, Congruences for Franel numbers, arXiv preprint arXiv:1112.1034 [math.NT], 2011."
+          },
+          {
+            "citation": "Zhi-Wei Sun, On sums of Apéry polynomials and related congruences, J. Number Theory 132 (2012), 2673-2699. [_Zhi-Wei Sun_, Mar 21 2013]"
+          },
+          {
+            "citation": "Zhi-Wei Sun, On sums of Apéry polynomials and related congruences, arXiv:1101.1946 [math.NT], 2011-2014. [_Zhi-Wei Sun_, Mar 21 2013]"
+          },
+          {
+            "citation": "Zhi-Wei Sun, Open conjectures on congruences, arXiv:0911.5665 [math.NT], 2009-2019; Nanjing Univ. J. Math. Biquarterly 36 (2019), 1-99."
+          },
+          {
+            "citation": "Alfred van der Poorten, A proof that Euler missed ..., Math. Intelligencer 1(4) (December 1979), 196-203. See (b_n) after eq. (1.2), and Exercise 3."
+          },
+          {
+            "citation": "Chen Wang, Two congruences concerning Apéry numbers, arXiv:1909.08983 [math.NT], 2019."
+          },
+          {
+            "citation": "Eric Weisstein's World of Mathematics, Strehl Identities."
+          },
+          {
+            "citation": "Eric Weisstein's World of Mathematics, Schmidt's Problem."
+          },
+          {
+            "citation": "Ernest X. W. Xia and Olivia X. M. Yao, A Criterion for the Log-Convexity of Combinatorial Sequences, Elect. J. Comb. 20 (2013), Art. P3."
+          },
+          {
+            "citation": "A005259, source reference: /A001850/a001850_1.pdf (archived relative href, relative to https://oeis.org)."
+          },
+          {
+            "citation": "A005259, source reference: /A005258/a005258.pdf (archived relative href, relative to https://oeis.org)."
+          },
+          {
+            "citation": "A005259, source reference: /A005259/b005259.txt (archived relative href, relative to https://oeis.org)."
+          },
+          {
+            "citation": "A005259, source reference: https://arxiv.org/abs/0911.5665.",
+            "url": "https://arxiv.org/abs/0911.5665"
+          },
+          {
+            "citation": "A005259, source reference: https://arxiv.org/abs/1008.2894.",
+            "url": "https://arxiv.org/abs/1008.2894"
+          },
+          {
+            "citation": "A005259, source reference: https://arxiv.org/abs/1101.1946.",
+            "url": "https://arxiv.org/abs/1101.1946"
+          },
+          {
+            "citation": "A005259, source reference: https://arxiv.org/abs/1112.1034.",
+            "url": "https://arxiv.org/abs/1112.1034"
+          },
+          {
+            "citation": "A005259, source reference: https://arxiv.org/abs/1302.5089.",
+            "url": "https://arxiv.org/abs/1302.5089"
+          },
+          {
+            "citation": "A005259, source reference: https://arxiv.org/abs/1310.4131.",
+            "url": "https://arxiv.org/abs/1310.4131"
+          },
+          {
+            "citation": "A005259, source reference: https://arxiv.org/abs/1310.8635.",
+            "url": "https://arxiv.org/abs/1310.8635"
+          },
+          {
+            "citation": "A005259, source reference: https://arxiv.org/abs/1401.0854.",
+            "url": "https://arxiv.org/abs/1401.0854"
+          },
+          {
+            "citation": "A005259, source reference: https://arxiv.org/abs/1407.8222.",
+            "url": "https://arxiv.org/abs/1407.8222"
+          },
+          {
+            "citation": "A005259, source reference: https://arxiv.org/abs/1409.3820.",
+            "url": "https://arxiv.org/abs/1409.3820"
+          },
+          {
+            "citation": "A005259, source reference: https://arxiv.org/abs/1412.6508.",
+            "url": "https://arxiv.org/abs/1412.6508"
+          },
+          {
+            "citation": "A005259, source reference: https://arxiv.org/abs/1602.06445.",
+            "url": "https://arxiv.org/abs/1602.06445"
+          },
+          {
+            "citation": "A005259, source reference: https://arxiv.org/abs/1603.04187.",
+            "url": "https://arxiv.org/abs/1603.04187"
+          },
+          {
+            "citation": "A005259, source reference: https://arxiv.org/abs/1605.00402.",
+            "url": "https://arxiv.org/abs/1605.00402"
+          },
+          {
+            "citation": "A005259, source reference: https://arxiv.org/abs/1803.10051.",
+            "url": "https://arxiv.org/abs/1803.10051"
+          },
+          {
+            "citation": "A005259, source reference: https://arxiv.org/abs/1803.11442.",
+            "url": "https://arxiv.org/abs/1803.11442"
+          },
+          {
+            "citation": "A005259, source reference: https://arxiv.org/abs/1909.08983.",
+            "url": "https://arxiv.org/abs/1909.08983"
+          },
+          {
+            "citation": "A005259, source reference: https://arxiv.org/abs/2004.07172.",
+            "url": "https://arxiv.org/abs/2004.07172"
+          },
+          {
+            "citation": "A005259, source reference: https://arxiv.org/abs/2005.04801.",
+            "url": "https://arxiv.org/abs/2005.04801"
+          },
+          {
+            "citation": "A005259, source reference: https://arxiv.org/abs/2005.10733.",
+            "url": "https://arxiv.org/abs/2005.10733"
+          },
+          {
+            "citation": "A005259, source reference: https://arxiv.org/abs/2102.11839.",
+            "url": "https://arxiv.org/abs/2102.11839"
+          },
+          {
+            "citation": "A005259, source reference: https://arxiv.org/abs/2302.00757.",
+            "url": "https://arxiv.org/abs/2302.00757"
+          },
+          {
+            "citation": "A005259, source reference: https://arxiv.org/abs/2409.06544.",
+            "url": "https://arxiv.org/abs/2409.06544"
+          },
+          {
+            "citation": "A005259, source reference: https://arxiv.org/abs/2609.29910.",
+            "url": "https://arxiv.org/abs/2609.29910"
+          },
+          {
+            "citation": "A005259, source reference: https://arxiv.org/abs/math/0303066.",
+            "url": "https://arxiv.org/abs/math/0303066"
+          },
+          {
+            "citation": "A005259, source reference: https://arxiv.org/abs/math/0407326.",
+            "url": "https://arxiv.org/abs/math/0407326"
+          },
+          {
+            "citation": "A005259, source reference: https://citeseerx.ist.psu.edu/pdf/dfa9976c3141d5a40b1cf14231cbcbc85504b61e.",
+            "url": "https://citeseerx.ist.psu.edu/pdf/dfa9976c3141d5a40b1cf14231cbcbc85504b61e"
+          },
+          {
+            "citation": "A005259, source reference: https://cs.uwaterloo.ca/journals/JIS/VOL11/Elsner/elsner7.html.",
+            "url": "https://cs.uwaterloo.ca/journals/JIS/VOL11/Elsner/elsner7.html"
+          },
+          {
+            "citation": "A005259, source reference: https://doi.org/10.1007/s00029-026-01190-6.",
+            "url": "https://doi.org/10.1007/s00029-026-01190-6"
+          },
+          {
+            "citation": "A005259, source reference: https://doi.org/10.1007/s40993-016-0036-8.",
+            "url": "https://doi.org/10.1007/s40993-016-0036-8"
+          },
+          {
+            "citation": "A005259, source reference: https://doi.org/10.1016/0012-365X(94)00118-3.",
+            "url": "https://doi.org/10.1016/0012-365X(94)00118-3"
+          },
+          {
+            "citation": "A005259, source reference: https://doi.org/10.1016/0022-314X(82)90071-3.",
+            "url": "https://doi.org/10.1016/0022-314X(82)90071-3"
+          },
+          {
+            "citation": "A005259, source reference: https://doi.org/10.1016/0022-314X(85)90047-2.",
+            "url": "https://doi.org/10.1016/0022-314X(85)90047-2"
+          },
+          {
+            "citation": "A005259, source reference: https://doi.org/10.1016/0022-314X(87)90025-4.",
+            "url": "https://doi.org/10.1016/0022-314X(87)90025-4"
+          },
+          {
+            "citation": "A005259, source reference: https://doi.org/10.1016/S0377-0427(97)00074-5.",
+            "url": "https://doi.org/10.1016/S0377-0427(97)00074-5"
+          },
+          {
+            "citation": "A005259, source reference: https://doi.org/10.1016/j.cam.2005.10.010.",
+            "url": "https://doi.org/10.1016/j.cam.2005.10.010"
+          },
+          {
+            "citation": "A005259, source reference: https://doi.org/10.1016/j.jnt.2005.06.005.",
+            "url": "https://doi.org/10.1016/j.jnt.2005.06.005"
+          },
+          {
+            "citation": "A005259, source reference: https://doi.org/10.1016/j.jnt.2012.05.014.",
+            "url": "https://doi.org/10.1016/j.jnt.2012.05.014"
+          },
+          {
+            "citation": "A005259, source reference: https://doi.org/10.1215/00277630-2817545.",
+            "url": "https://doi.org/10.1215/00277630-2817545"
+          },
+          {
+            "citation": "A005259, source reference: https://doi.org/10.1515/9783110848632-029.",
+            "url": "https://doi.org/10.1515/9783110848632-029"
+          },
+          {
+            "citation": "A005259, source reference: https://doi.org/10.2140/ant.2014.8.1985.",
+            "url": "https://doi.org/10.2140/ant.2014.8.1985"
+          },
+          {
+            "citation": "A005259, source reference: https://doi.org/10.37236/3412.",
+            "url": "https://doi.org/10.37236/3412"
+          },
+          {
+            "citation": "A005259, source reference: https://doi.org/10.5281/zenodo.23463827.",
+            "url": "https://doi.org/10.5281/zenodo.23463827"
+          },
+          {
+            "citation": "A005259, source reference: https://doi.org/10.5281/zenodo.23509820.",
+            "url": "https://doi.org/10.5281/zenodo.23509820"
+          },
+          {
+            "citation": "A005259, source reference: https://doi.org/10.5281/zenodo.23519883.",
+            "url": "https://doi.org/10.5281/zenodo.23519883"
+          },
+          {
+            "citation": "A005259, source reference: https://doi.org/10.7169/facm/2013.48.1.3.",
+            "url": "https://doi.org/10.7169/facm/2013.48.1.3"
+          },
+          {
+            "citation": "A005259, source reference: https://mathoverflow.net/q/489184.",
+            "url": "https://mathoverflow.net/q/489184"
+          },
+          {
+            "citation": "A005259, source reference: https://mathoverflow.net/questions/178790/a-conjectured-formula-for-ap%c3%a9ry-numbers.",
+            "url": "https://mathoverflow.net/questions/178790/a-conjectured-formula-for-ap%c3%a9ry-numbers"
+          },
+          {
+            "citation": "A005259, source reference: https://maths.ucd.ie/~osburn/superdomb.pdf.",
+            "url": "https://maths.ucd.ie/~osburn/superdomb.pdf"
+          },
+          {
+            "citation": "A005259, source reference: https://mathworld.wolfram.com/AperyNumber.html.",
+            "url": "https://mathworld.wolfram.com/AperyNumber.html"
+          },
+          {
+            "citation": "A005259, source reference: https://mathworld.wolfram.com/SchmidtsProblem.html.",
+            "url": "https://mathworld.wolfram.com/SchmidtsProblem.html"
+          },
+          {
+            "citation": "A005259, source reference: https://mathworld.wolfram.com/StrehlIdentities.html.",
+            "url": "https://mathworld.wolfram.com/StrehlIdentities.html"
+          },
+          {
+            "citation": "A005259, source reference: https://mwolf.pracownicy.uksw.edu.pl/Poorten_MI_195_0.pdf.",
+            "url": "https://mwolf.pracownicy.uksw.edu.pl/Poorten_MI_195_0.pdf"
+          },
+          {
+            "citation": "A005259, source reference: https://oeis.org/wiki/User:Vaclav_Kotesovec.",
+            "url": "https://oeis.org/wiki/User:Vaclav_Kotesovec"
+          },
+          {
+            "citation": "A005259, source reference: https://someclassicalmaths.files.wordpress.com/2011/10/apery-1981-paper.pdf.",
+            "url": "https://someclassicalmaths.files.wordpress.com/2011/10/apery-1981-paper.pdf"
+          },
+          {
+            "citation": "A005259, source reference: https://web.archive.org/web/20040405052230/http://www-centre.mpce.mq.edu.au/alfpapers/a084.pdf.",
+            "url": "https://web.archive.org/web/20040405052230/http://www-centre.mpce.mq.edu.au/alfpapers/a084.pdf"
+          },
+          {
+            "citation": "A005259, source reference: https://web.archive.org/web/20150911173217/http://mathforum.org/kb/message.jspa?messageID=3704516&tstart=0.",
+            "url": "https://web.archive.org/web/20150911173217/http://mathforum.org/kb/message.jspa?messageID=3704516&tstart=0"
+          },
+          {
+            "citation": "A005259, source reference: https://www.fq.math.ca/Papers1/43-1/paper43-1-5.pdf.",
+            "url": "https://www.fq.math.ca/Papers1/43-1/paper43-1-5.pdf"
+          },
+          {
+            "citation": "A005259, source reference: https://www.mat.univie.ac.at/~slc/opapers/s29strehl.html.",
+            "url": "https://www.mat.univie.ac.at/~slc/opapers/s29strehl.html"
+          },
+          {
+            "citation": "A005259, source reference: https://www.numdam.org/book-part/AST_1979__61__11_0/.",
+            "url": "https://www.numdam.org/book-part/AST_1979__61__11_0/"
+          },
+          {
+            "citation": "A005259, source reference: https://www.numdam.org/item/?id=GAU_1981-1982__9_1_A9_0.",
+            "url": "https://www.numdam.org/item/?id=GAU_1981-1982__9_1_A9_0"
+          },
+          {
+            "citation": "A005259, source reference: https://www.numdam.org/item/JTNB_2015__27_1_245_0/.",
+            "url": "https://www.numdam.org/item/JTNB_2015__27_1_245_0/"
+          },
+          {
+            "citation": "A005259, source reference: https://www.researchgate.net/profile/F-Beukers/publication/27708775.",
+            "url": "https://www.researchgate.net/profile/F-Beukers/publication/27708775"
+          },
+          {
+            "citation": "A005259, source reference: https://www.youtube.com/watch?v=4eGnSQR39LE.",
+            "url": "https://www.youtube.com/watch?v=4eGnSQR39LE"
+          },
+          {
+            "citation": "Public mathematical or code source reference: /A001850/a001850_1.pdf"
+          },
+          {
+            "citation": "Public mathematical or code source reference: /A005258/a005258.pdf"
+          },
+          {
+            "citation": "Public mathematical or code source reference: /A005258/b005258.txt"
+          },
+          {
+            "citation": "Public mathematical or code source reference: /A005259/b005259.txt"
+          },
+          {
+            "citation": "Public mathematical or code source reference: /A006077/a006077.pdf"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://archive.mpim-bonn.mpg.de/id/eprint/860/",
+            "url": "https://archive.mpim-bonn.mpg.de/id/eprint/860/"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/0911.5665",
+            "url": "https://arxiv.org/abs/0911.5665"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/1008.2894",
+            "url": "https://arxiv.org/abs/1008.2894"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/1101.1946",
+            "url": "https://arxiv.org/abs/1101.1946"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/1112.1034",
+            "url": "https://arxiv.org/abs/1112.1034"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/1302.5089",
+            "url": "https://arxiv.org/abs/1302.5089"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/1310.4131",
+            "url": "https://arxiv.org/abs/1310.4131"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/1310.8635",
+            "url": "https://arxiv.org/abs/1310.8635"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/1401.0854",
+            "url": "https://arxiv.org/abs/1401.0854"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/1407.8222",
+            "url": "https://arxiv.org/abs/1407.8222"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/1409.3820",
+            "url": "https://arxiv.org/abs/1409.3820"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/1412.6508",
+            "url": "https://arxiv.org/abs/1412.6508"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/1507.03227",
+            "url": "https://arxiv.org/abs/1507.03227"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/1602.06445",
+            "url": "https://arxiv.org/abs/1602.06445"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/1603.04187",
+            "url": "https://arxiv.org/abs/1603.04187"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/1605.00402",
+            "url": "https://arxiv.org/abs/1605.00402"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/1803.10051",
+            "url": "https://arxiv.org/abs/1803.10051"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/1803.11442",
+            "url": "https://arxiv.org/abs/1803.11442"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/1909.08983",
+            "url": "https://arxiv.org/abs/1909.08983"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/2004.07172",
+            "url": "https://arxiv.org/abs/2004.07172"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/2005.04801",
+            "url": "https://arxiv.org/abs/2005.04801"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/2005.10733",
+            "url": "https://arxiv.org/abs/2005.10733"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/2102.11839",
+            "url": "https://arxiv.org/abs/2102.11839"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/2302.00757",
+            "url": "https://arxiv.org/abs/2302.00757"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/2409.06544",
+            "url": "https://arxiv.org/abs/2409.06544"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/2609.29910",
+            "url": "https://arxiv.org/abs/2609.29910"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/math.CO/0407326",
+            "url": "https://arxiv.org/abs/math.CO/0407326"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/math/0303066",
+            "url": "https://arxiv.org/abs/math/0303066"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/math/0407326",
+            "url": "https://arxiv.org/abs/math/0407326"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/math/0409023",
+            "url": "https://arxiv.org/abs/math/0409023"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://citeseerx.ist.psu.edu/pdf/dfa9976c3141d5a40b1cf14231cbcbc85504b61e",
+            "url": "https://citeseerx.ist.psu.edu/pdf/dfa9976c3141d5a40b1cf14231cbcbc85504b61e"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://cs.uwaterloo.ca/journals/JIS/VOL11/Elsner/elsner7.html",
+            "url": "https://cs.uwaterloo.ca/journals/JIS/VOL11/Elsner/elsner7.html"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://cs.uwaterloo.ca/journals/JIS/VOL8/Tzermias/tzermias5.html",
+            "url": "https://cs.uwaterloo.ca/journals/JIS/VOL8/Tzermias/tzermias5.html"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.1007/BF01445211",
+            "url": "https://doi.org/10.1007/BF01445211"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.1007/s00029-026-01190-6",
+            "url": "https://doi.org/10.1007/s00029-026-01190-6"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.1007/s11139-011-9357-3",
+            "url": "https://doi.org/10.1007/s11139-011-9357-3"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.1007/s40993-016-0036-8",
+            "url": "https://doi.org/10.1007/s40993-016-0036-8"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.1016/0012-365X(94)00118-3",
+            "url": "https://doi.org/10.1016/0012-365X(94)00118-3"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.1016/0022-314X(82)90071-3",
+            "url": "https://doi.org/10.1016/0022-314X(82)90071-3"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.1016/0022-314X(85)90047-2",
+            "url": "https://doi.org/10.1016/0022-314X(85)90047-2"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.1016/0022-314X(87)90025-4",
+            "url": "https://doi.org/10.1016/0022-314X(87)90025-4"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.1016/S0196-8858(03)00016-2",
+            "url": "https://doi.org/10.1016/S0196-8858(03)00016-2"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.1016/S0377-0427(97)00074-5",
+            "url": "https://doi.org/10.1016/S0377-0427(97)00074-5"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.1016/j.cam.2005.10.010",
+            "url": "https://doi.org/10.1016/j.cam.2005.10.010"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.1016/j.jnt.2005.06.005",
+            "url": "https://doi.org/10.1016/j.jnt.2005.06.005"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.1016/j.jnt.2012.05.014",
+            "url": "https://doi.org/10.1016/j.jnt.2012.05.014"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.1215/00277630-2817545",
+            "url": "https://doi.org/10.1215/00277630-2817545"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.1515/9783110848632-029",
+            "url": "https://doi.org/10.1515/9783110848632-029"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.2140/ant.2014.8.1985",
+            "url": "https://doi.org/10.2140/ant.2014.8.1985"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.37236/3412",
+            "url": "https://doi.org/10.37236/3412"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.5281/zenodo.23113395",
+            "url": "https://doi.org/10.5281/zenodo.23113395"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.5281/zenodo.23463827",
+            "url": "https://doi.org/10.5281/zenodo.23463827"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.5281/zenodo.23465756",
+            "url": "https://doi.org/10.5281/zenodo.23465756"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.5281/zenodo.23469306",
+            "url": "https://doi.org/10.5281/zenodo.23469306"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.5281/zenodo.23484169",
+            "url": "https://doi.org/10.5281/zenodo.23484169"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.5281/zenodo.23488502",
+            "url": "https://doi.org/10.5281/zenodo.23488502"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.5281/zenodo.23509820",
+            "url": "https://doi.org/10.5281/zenodo.23509820"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.5281/zenodo.23519883",
+            "url": "https://doi.org/10.5281/zenodo.23519883"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.7169/facm/2013.48.1.3",
+            "url": "https://doi.org/10.7169/facm/2013.48.1.3"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.7546/nntdm.2025.31.3.646-657",
+            "url": "https://doi.org/10.7546/nntdm.2025.31.3.646-657"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://gallica.bnf.fr/ark:/12148/bpt6k5543443c/f31.item",
+            "url": "https://gallica.bnf.fr/ark:/12148/bpt6k5543443c/f31.item"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_a357506_conjecture_0.lean",
+            "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_a357506_conjecture_0.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/357506_22f0285b.lean",
+            "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/357506_22f0285b.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/357506_22f0285b.lean",
+            "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/357506_22f0285b.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://mathoverflow.net/q/489184",
+            "url": "https://mathoverflow.net/q/489184"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://mathoverflow.net/questions/178790/a-conjectured-formula-for-ap%c3%a9ry-numbers",
+            "url": "https://mathoverflow.net/questions/178790/a-conjectured-formula-for-ap%c3%a9ry-numbers"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://maths.ucd.ie/~osburn/superdomb.pdf",
+            "url": "https://maths.ucd.ie/~osburn/superdomb.pdf"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://mathworld.wolfram.com/AperyNumber.html",
+            "url": "https://mathworld.wolfram.com/AperyNumber.html"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://mathworld.wolfram.com/SchmidtsProblem.html",
+            "url": "https://mathworld.wolfram.com/SchmidtsProblem.html"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://mathworld.wolfram.com/StrehlIdentities.html",
+            "url": "https://mathworld.wolfram.com/StrehlIdentities.html"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://mwolf.pracownicy.uksw.edu.pl/Poorten_MI_195_0.pdf",
+            "url": "https://mwolf.pracownicy.uksw.edu.pl/Poorten_MI_195_0.pdf"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://oeis.org/A005258",
+            "url": "https://oeis.org/A005258"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://oeis.org/A005259",
+            "url": "https://oeis.org/A005259"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://oeis.org/wiki/User:Vaclav_Kotesovec",
+            "url": "https://oeis.org/wiki/User:Vaclav_Kotesovec"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://people.mpim-bonn.mpg.de/zagier/files/tex/AperylikeRecEqs/fulltext.pdf",
+            "url": "https://people.mpim-bonn.mpg.de/zagier/files/tex/AperylikeRecEqs/fulltext.pdf"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://plouffe.fr/OEIS/b005258.txt",
+            "url": "https://plouffe.fr/OEIS/b005258.txt"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://someclassicalmaths.files.wordpress.com/2011/10/apery-1981-paper.pdf",
+            "url": "https://someclassicalmaths.files.wordpress.com/2011/10/apery-1981-paper.pdf"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://web.archive.org/web/20040405052230/http://www-centre.mpce.mq.edu.au/alfpapers/a084.pdf",
+            "url": "https://web.archive.org/web/20040405052230/http://www-centre.mpce.mq.edu.au/alfpapers/a084.pdf"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://web.archive.org/web/20111001125958/http://www.ift.uni.wroc.pl/~mwolf/Poorten_MI_195_0.pdf",
+            "url": "https://web.archive.org/web/20111001125958/http://www.ift.uni.wroc.pl/~mwolf/Poorten_MI_195_0.pdf"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://web.archive.org/web/20150911173217/http://mathforum.org/kb/message.jspa?messageID=3704516&tstart=0",
+            "url": "https://web.archive.org/web/20150911173217/http://mathforum.org/kb/message.jspa?messageID=3704516&tstart=0"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://www.apache.org/licenses/LICENSE-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://www.fq.math.ca/Papers1/43-1/paper43-1-5.pdf",
+            "url": "https://www.fq.math.ca/Papers1/43-1/paper43-1-5.pdf"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://www.fq.math.ca/Papers1/53-1/HirschhornConnection5272014.pdf",
+            "url": "https://www.fq.math.ca/Papers1/53-1/HirschhornConnection5272014.pdf"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://www.mat.univie.ac.at/~slc/opapers/s29strehl.html",
+            "url": "https://www.mat.univie.ac.at/~slc/opapers/s29strehl.html"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://www.numdam.org/book-part/AST_1979__61__11_0/",
+            "url": "https://www.numdam.org/book-part/AST_1979__61__11_0/"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://www.numdam.org/item/?id=GAU_1981-1982__9_1_A9_0",
+            "url": "https://www.numdam.org/item/?id=GAU_1981-1982__9_1_A9_0"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://www.numdam.org/item/JTNB_2015__27_1_245_0/",
+            "url": "https://www.numdam.org/item/JTNB_2015__27_1_245_0/"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://www.numdam.org/item?id=GAU_1981-1982__9_1_A9_0",
+            "url": "https://www.numdam.org/item?id=GAU_1981-1982__9_1_A9_0"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://www.researchgate.net/profile/F-Beukers/publication/27708775",
+            "url": "https://www.researchgate.net/profile/F-Beukers/publication/27708775"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://www.youtube.com/watch?v=4eGnSQR39LE",
+            "url": "https://www.youtube.com/watch?v=4eGnSQR39LE"
+          }
+        ],
+        "comparison": "Helper-only file: the two finite Apéry binomial sums A005258 and A005259; inclusive indices 0 through n. No closed target is defined. Definitions and domains follow the cited mathematical sources; all closed targets are unproved statements, not assumptions or proofs. No conjecture proof is supplied by this source comparison."
+      }
+    },
+    {
       "path": "OpenConjectures/NumberTheory/CrystalComponentsUnique/Statement.lean",
       "imported_sha256": "779dd23b7c058d702edd4dfbeb518ed7f08161bf000b4dc5e18ece0ce1bf6787",
       "statements": [
@@ -8135,6 +9514,1149 @@
       },
       "historical_labels": {
         "source_status": "Archived source-status qualification: no resolution recorded in the archived OEIS record (fetched 2026-12-01) or in arXiv:2608.11941; treat as open (qualified historical status)"
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/OeisA357506/Statement.lean",
+      "imported_sha256": "eb0e555fbeba7b30e698f0f84807a937e8338b4d99444072737da1bb887e0ce0",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA357506.apery_cube_product_prime_congruence"
+      ],
+      "upstream_code": [
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Isolated/oeis_a357506_conjecture_0.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_a357506_conjecture_0.lean",
+          "sha256": "a49998585ccb3b53c1f532f71d2ac87a37a1e36fd4fcbbb2c99fb62bafeeecd7",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Sources/357506_22f0285b.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/357506_22f0285b.lean",
+          "sha256": "360d407ae48dc504f505fa2697b483efd1329b1275638b79e8cbca829e35432b",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "67338a157bbb8d87e9a349d662f82a868bda6327",
+          "path": "FormalConjectures/OEIS/Auto/357506_22f0285b.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/357506_22f0285b.lean",
+          "sha256": "360d407ae48dc504f505fa2697b483efd1329b1275638b79e8cbca829e35432b",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA357506.apery_cube_product_prime_congruence"
+        ],
+        "sources": [
+          {
+            "citation": "OEIS Foundation, A357506, archived revision 12. Sequence creator credit: _Peter Bala_, Oct 01 2022.",
+            "url": "https://oeis.org/A357506"
+          },
+          {
+            "citation": "A357506: Peter Bala, recorded contributions at comment[1], author[0].",
+            "url": "https://oeis.org/A357506"
+          },
+          {
+            "citation": "Armin Straub, Multivariate Apéry numbers and supercongruences of rational functions, arXiv:1401.0854 [math.NT] (2014)."
+          },
+          {
+            "citation": "A357506, source reference: https://arxiv.org/abs/1401.0854.",
+            "url": "https://arxiv.org/abs/1401.0854"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/1401.0854",
+            "url": "https://arxiv.org/abs/1401.0854"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_a357506_conjecture_0.lean",
+            "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_a357506_conjecture_0.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/357506_22f0285b.lean",
+            "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/357506_22f0285b.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/357506_22f0285b.lean",
+            "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/357506_22f0285b.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://oeis.org/A357506",
+            "url": "https://oeis.org/A357506"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://www.apache.org/licenses/LICENSE-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        ],
+        "comparison": "apery_cube_product_prime_congruence: For every prime p at least 3, the Apéry cube product at p is congruent to 27 modulo p^5. Closed mathematical clause: ∀ p : ℕ, p.Prime → 3 ≤ p → Nat.ModEq (p ^ 5) (aperyCubeProduct p) 27. Source location A357506, revision 12, comment[0]. Definitions and domains follow the cited mathematical sources; all closed targets are unproved statements, not assumptions or proofs. No conjecture proof is supplied by this source comparison."
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/OeisA357565/Statement.lean",
+      "imported_sha256": "12bd4e303d35733c5cfebc95a5592530148b7074c2e8799006fa2ef0a01c04df",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA357565.weighted_multichoose_prime_power_congruence"
+      ],
+      "upstream_code": [
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Isolated/A357565_conjecture_2.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/A357565_conjecture_2.lean",
+          "sha256": "d7de012bf40614cdd3579376ea63905e5d2f4fb119ef68297dccf5f9aadd9abb",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Sources/357565_28f73f3b.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/357565_28f73f3b.lean",
+          "sha256": "d7a4aa10fa3dad773c0f14098110640eb25ad3fe45746a4301f9ca7c518a07b4",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "67338a157bbb8d87e9a349d662f82a868bda6327",
+          "path": "FormalConjectures/OEIS/Auto/357565_28f73f3b.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/357565_28f73f3b.lean",
+          "sha256": "d7a4aa10fa3dad773c0f14098110640eb25ad3fe45746a4301f9ca7c518a07b4",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA357565.weighted_multichoose_prime_power_congruence"
+        ],
+        "sources": [
+          {
+            "citation": "OEIS Foundation, A357565, archived revision 10. Sequence creator credit: _Peter Bala_, Oct 16 2022.",
+            "url": "https://oeis.org/A357565"
+          },
+          {
+            "citation": "A357565: Michel Marcus, recorded contributions at program[0].",
+            "url": "https://oeis.org/A357565"
+          },
+          {
+            "citation": "A357565: Peter Bala, recorded contributions at author[0].",
+            "url": "https://oeis.org/A357565"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/A357565_conjecture_2.lean",
+            "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/A357565_conjecture_2.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/357565_28f73f3b.lean",
+            "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/357565_28f73f3b.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/357565_28f73f3b.lean",
+            "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/357565_28f73f3b.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://oeis.org/A357565",
+            "url": "https://oeis.org/A357565"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://www.apache.org/licenses/LICENSE-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        ],
+        "comparison": "weighted_multichoose_prime_power_congruence: For primes p at least 3 and integers r at least 2, compare the weighted multichoose sums at p^r and p^(r-1) modulo p^(3r+3). Closed mathematical clause: ∀ p r : ℕ, p.Prime → 3 ≤ p → 2 ≤ r →\n    Nat.ModEq (p ^ (3 * r + 3)) (weightedMultichooseSum (p ^ r))\n      (weightedMultichooseSum (p ^ (r - 1))). Source location A357565, revision 10, comment[2]. Definitions and domains follow the cited mathematical sources; all closed targets are unproved statements, not assumptions or proofs. No conjecture proof is supplied by this source comparison."
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/OeisA357958/Statement.lean",
+      "imported_sha256": "f9a536a24c403cc0fe809f5d44e6e2e2c46c71cc4dd5396f0bfd68c133d3ea08",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA357958.apery_linear_combination_prime_congruence",
+        "OpenConjectures.NumberTheory.OeisA357958.apery_linear_combination_prime_power_congruence"
+      ],
+      "upstream_code": [
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Isolated/oeis_357958_conjecture_01.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_357958_conjecture_01.lean",
+          "sha256": "cd87bec4c352ac1f18eafd34aff46d5a5f43f653a0020c6983a721e76d40c74a",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Isolated/oeis_357958_conjecture_02.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_357958_conjecture_02.lean",
+          "sha256": "4e1d73f7290ce851c54039cbc6e856d8eb21c53b750a1adbd90a303aba63393d",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Sources/357958_3a9784af.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/357958_3a9784af.lean",
+          "sha256": "2361507225a887e6b54b6fd8cab70cbd807f57312900686d1b33922167285948",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "67338a157bbb8d87e9a349d662f82a868bda6327",
+          "path": "FormalConjectures/OEIS/Auto/357958_3a9784af.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/357958_3a9784af.lean",
+          "sha256": "2361507225a887e6b54b6fd8cab70cbd807f57312900686d1b33922167285948",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA357958.apery_linear_combination_prime_congruence",
+          "OpenConjectures.NumberTheory.OeisA357958.apery_linear_combination_prime_power_congruence"
+        ],
+        "sources": [
+          {
+            "citation": "OEIS Foundation, A357958, archived revision 14. Sequence creator credit: _Peter Bala_, Oct 25 2022.",
+            "url": "https://oeis.org/A357958"
+          },
+          {
+            "citation": "A357958: Peter Bala, recorded contributions at author[0].",
+            "url": "https://oeis.org/A357958"
+          },
+          {
+            "citation": "A357958: Sunsu Jeong, recorded contributions at comment[6].",
+            "url": "https://oeis.org/A357958"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_357958_conjecture_01.lean",
+            "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_357958_conjecture_01.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_357958_conjecture_02.lean",
+            "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_357958_conjecture_02.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/357958_3a9784af.lean",
+            "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/357958_3a9784af.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/357958_3a9784af.lean",
+            "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/357958_3a9784af.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://oeis.org/A357958",
+            "url": "https://oeis.org/A357958"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://www.apache.org/licenses/LICENSE-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        ],
+        "comparison": "apery_linear_combination_prime_congruence: For primes p at least 5, the specified Apéry linear combination at p is congruent to its value at 1 modulo p^5. Closed mathematical clause: ∀ p : ℕ, p.Prime → 5 ≤ p →\n    Nat.ModEq (p ^ 5) (aperyLinearCombination p) (aperyLinearCombination 1). Source location A357958, revision 14, comment[1]. apery_linear_combination_prime_power_congruence: For primes p at least 3 and r at least 2, the Apéry linear combination has the proposed congruence between consecutive prime-power inputs modulo p^(3r+3). Closed mathematical clause: ∀ p r : ℕ, p.Prime → 3 ≤ p → 2 ≤ r →\n    Nat.ModEq (p ^ (3 * r + 3)) (aperyLinearCombination (p ^ r))\n      (aperyLinearCombination (p ^ (r - 1))). Source location A357958, revision 14, comment[2]. Definitions and domains follow the cited mathematical sources; all closed targets are unproved statements, not assumptions or proofs. No conjecture proof is supplied by this source comparison."
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/OeisA357960/Statement.lean",
+      "imported_sha256": "81d9a5c708cde56adf13cc3f75376bd427b245ad7cd5c3bf66ba9b9edb6a9d29",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA357960.apery_power_product_prime_congruence",
+        "OpenConjectures.NumberTheory.OeisA357960.apery_power_product_prime_power_congruence"
+      ],
+      "upstream_code": [
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Isolated/oeis_A357960_conjecture_1.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_A357960_conjecture_1.lean",
+          "sha256": "ec3594aca29529542f5c44693e185921d646e45a0b25c964a221c8cdbf564ccc",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Isolated/oeis_A357960_conjecture_2.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_A357960_conjecture_2.lean",
+          "sha256": "1ad559672937f84bf052228bc46765fae52ee0369dd39e1ae92e898e768e0c36",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Sources/357960_d7be6271.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/357960_d7be6271.lean",
+          "sha256": "fffbe98f048f8bacd3a2ca4fa22efa9ab1f51850b07d6dffc4bfbfed0aac2f75",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "67338a157bbb8d87e9a349d662f82a868bda6327",
+          "path": "FormalConjectures/OEIS/Auto/357960_d7be6271.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/357960_d7be6271.lean",
+          "sha256": "fffbe98f048f8bacd3a2ca4fa22efa9ab1f51850b07d6dffc4bfbfed0aac2f75",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA357960.apery_power_product_prime_congruence",
+          "OpenConjectures.NumberTheory.OeisA357960.apery_power_product_prime_power_congruence"
+        ],
+        "sources": [
+          {
+            "citation": "OEIS Foundation, A357960, archived revision 7. Sequence creator credit: _Peter Bala_, Oct 25 2022.",
+            "url": "https://oeis.org/A357960"
+          },
+          {
+            "citation": "A357960: Peter Bala, recorded contributions at author[0].",
+            "url": "https://oeis.org/A357960"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_A357960_conjecture_1.lean",
+            "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_A357960_conjecture_1.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_A357960_conjecture_2.lean",
+            "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_A357960_conjecture_2.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/357960_d7be6271.lean",
+            "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/357960_d7be6271.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/357960_d7be6271.lean",
+            "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/357960_d7be6271.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://oeis.org/A357960",
+            "url": "https://oeis.org/A357960"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://www.apache.org/licenses/LICENSE-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        ],
+        "comparison": "apery_power_product_prime_congruence: For primes p at least 3, the shifted Apéry power product at p is congruent to its value at 1 modulo p^5. Closed mathematical clause: ∀ p : ℕ, p.Prime → 3 ≤ p →\n    Nat.ModEq (p ^ 5) (aperyPowerProduct p) (aperyPowerProduct 1). Source location A357960, revision 7, comment[1]. apery_power_product_prime_power_congruence: For primes p at least 3 and r at least 2, the shifted Apéry power product has the proposed congruence between consecutive prime-power inputs modulo p^(3r+3). Closed mathematical clause: ∀ p r : ℕ, p.Prime → 3 ≤ p → 2 ≤ r →\n    Nat.ModEq (p ^ (3 * r + 3)) (aperyPowerProduct (p ^ r))\n      (aperyPowerProduct (p ^ (r - 1))). Source location A357960, revision 7, comment[2]. Definitions and domains follow the cited mathematical sources; all closed targets are unproved statements, not assumptions or proofs. No conjecture proof is supplied by this source comparison."
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/OeisA361711/Statement.lean",
+      "imported_sha256": "a42e84f9ab5a9373ccb2a3986263cb0caf8167e1084128d08808377e6142ae28",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA361711.alternating_binomial_square_prime_power_congruence"
+      ],
+      "upstream_code": [
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Isolated/A361711_conjecture.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/A361711_conjecture.lean",
+          "sha256": "9fe4f95905f7f18696ecf370637f12321dbd359dc9f07a744a2fa141bcddc95e",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Sources/361711_10bc62a7.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/361711_10bc62a7.lean",
+          "sha256": "9b1373cf7cc45d55680473fc5d6f865d822fe253764d6978c13b9b36a8e1b0cd",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "67338a157bbb8d87e9a349d662f82a868bda6327",
+          "path": "FormalConjectures/OEIS/Auto/361711_10bc62a7.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/361711_10bc62a7.lean",
+          "sha256": "9b1373cf7cc45d55680473fc5d6f865d822fe253764d6978c13b9b36a8e1b0cd",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA361711.alternating_binomial_square_prime_power_congruence"
+        ],
+        "sources": [
+          {
+            "citation": "OEIS Foundation, A361711, archived revision 20. Sequence creator credit: _Peter Bala_, Mar 21 2023.",
+            "url": "https://oeis.org/A361711"
+          },
+          {
+            "citation": "A361711: Michel Marcus, recorded contributions at program[0].",
+            "url": "https://oeis.org/A361711"
+          },
+          {
+            "citation": "A361711: Peter Bala, recorded contributions at author[0].",
+            "url": "https://oeis.org/A361711"
+          },
+          {
+            "citation": "Wikipedia, Dixon's identity."
+          },
+          {
+            "citation": "A361711, source reference: https://en.wikipedia.org/wiki/Dixon%27s_identity.",
+            "url": "https://en.wikipedia.org/wiki/Dixon%27s_identity"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://en.wikipedia.org/wiki/Dixon%27s_identity",
+            "url": "https://en.wikipedia.org/wiki/Dixon%27s_identity"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/A361711_conjecture.lean",
+            "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/A361711_conjecture.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/361711_10bc62a7.lean",
+            "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/361711_10bc62a7.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/361711_10bc62a7.lean",
+            "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/361711_10bc62a7.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://oeis.org/A361711",
+            "url": "https://oeis.org/A361711"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://www.apache.org/licenses/LICENSE-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        ],
+        "comparison": "alternating_binomial_square_prime_power_congruence: For primes p at least 5 and positive k, the signed binomial-square sums at p^k and p^(k-1) are congruent modulo p^(3k). Closed mathematical clause: ∀ p k : ℕ, p.Prime → 5 ≤ p → 1 ≤ k →\n    Int.ModEq (p ^ (3 * k)) (alternatingBinomialSquareSum (p ^ k))\n      (alternatingBinomialSquareSum (p ^ (k - 1))). Source location A361711, revision 20, comment[0]. Definitions and domains follow the cited mathematical sources; all closed targets are unproved statements, not assumptions or proofs. No conjecture proof is supplied by this source comparison."
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/OeisA361715/Statement.lean",
+      "imported_sha256": "25fcf0dc198a851736a61a4e75d9b5f8f56a68c38cc929344f3adaa3b11a0cfe",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA361715.truncated_apery_prime_power_congruence"
+      ],
+      "upstream_code": [
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Isolated/oeis_361715_conjecture_2.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_361715_conjecture_2.lean",
+          "sha256": "62411300ee8e7905036f5ba10ff257cc387e7c24278f644fe9a5c9b50ba1f349",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Sources/361715_aa75c176.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/361715_aa75c176.lean",
+          "sha256": "1a205015ddd6baada867e602e375e5c18ab8eb8deafaa26b34bf2dec6a3d1316",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "67338a157bbb8d87e9a349d662f82a868bda6327",
+          "path": "FormalConjectures/OEIS/Auto/361715_aa75c176.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/361715_aa75c176.lean",
+          "sha256": "1a205015ddd6baada867e602e375e5c18ab8eb8deafaa26b34bf2dec6a3d1316",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA361715.truncated_apery_prime_power_congruence"
+        ],
+        "sources": [
+          {
+            "citation": "OEIS Foundation, A361715, archived revision 22. Sequence creator credit: _Peter Bala_, Mar 23 2023.",
+            "url": "https://oeis.org/A361715"
+          },
+          {
+            "citation": "A361715: Harvey P. Dale, recorded contributions at mathematica[0].",
+            "url": "https://oeis.org/A361715"
+          },
+          {
+            "citation": "A361715: Peter Bala, recorded contributions at author[0].",
+            "url": "https://oeis.org/A361715"
+          },
+          {
+            "citation": "A361715: Peter Luschny, recorded contributions at formula[7], maple[9].",
+            "url": "https://oeis.org/A361715"
+          },
+          {
+            "citation": "Peter Bala, A congruence for A361715."
+          },
+          {
+            "citation": "A361715, source reference: /A361715/a361715.pdf (archived relative href, relative to https://oeis.org)."
+          },
+          {
+            "citation": "Public mathematical or code source reference: /A361715/a361715.pdf"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_361715_conjecture_2.lean",
+            "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_361715_conjecture_2.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/361715_aa75c176.lean",
+            "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/361715_aa75c176.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/361715_aa75c176.lean",
+            "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/361715_aa75c176.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://oeis.org/A361715",
+            "url": "https://oeis.org/A361715"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://www.apache.org/licenses/LICENSE-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        ],
+        "comparison": "truncated_apery_prime_power_congruence: For primes p at least 5 and r at least 2, the truncated sums at p^r and p^(r-1) are congruent modulo p^(3r+3). Closed mathematical clause: ∀ p r : ℕ, p.Prime → 5 ≤ p → 2 ≤ r →\n    Int.ModEq (p ^ (3 * r + 3)) (truncatedAperySum (p ^ r))\n      (truncatedAperySum (p ^ (r - 1))). Source location A361715, revision 22, comment[1]. Definitions and domains follow the cited mathematical sources; all closed targets are unproved statements, not assumptions or proofs. No conjecture proof is supplied by this source comparison."
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/OeisA3625/Statement.lean",
+      "imported_sha256": "beede6da12f179f0252f49326a88e34b70eee4f6ceb6331260271ccc22006e68",
+      "statements": [],
+      "upstream_code": [
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "62f56e8e4dab933a720f649721875c478b0ecf1c",
+          "path": "FormalConjectures/OEIS/3625.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/OEIS/3625.lean",
+          "sha256": "b84d3f754007fce48aa7d3cf033c82fcdb0bd42920ca9cb2beb91ad087f5d7f7",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [],
+        "sources": [
+          {
+            "citation": "OEIS Foundation, A003625, archived revision 49. Sequence creator credit: _N. J. A. Sloane_, _Mira Bernstein_.",
+            "url": "https://oeis.org/A003625"
+          },
+          {
+            "citation": "A003625: Benoit Cloitre, recorded contributions at comment[1].",
+            "url": "https://oeis.org/A003625"
+          },
+          {
+            "citation": "A003625: Federico Provvedi, recorded contributions at comment[3].",
+            "url": "https://oeis.org/A003625"
+          },
+          {
+            "citation": "A003625: Jianing Song, recorded contributions at comment[4].",
+            "url": "https://oeis.org/A003625"
+          },
+          {
+            "citation": "A003625: Michael Somos, recorded contributions at program[1].",
+            "url": "https://oeis.org/A003625"
+          },
+          {
+            "citation": "A003625: Mira Bernstein, recorded contributions at author[0].",
+            "url": "https://oeis.org/A003625"
+          },
+          {
+            "citation": "A003625: N. J. A. Sloane, recorded contributions at author[0].",
+            "url": "https://oeis.org/A003625"
+          },
+          {
+            "citation": "A003625: V. Raman, recorded contributions at comment[2].",
+            "url": "https://oeis.org/A003625"
+          },
+          {
+            "citation": "A003625: Vincenzo Librandi, recorded contributions at mathematica[0], program[0].",
+            "url": "https://oeis.org/A003625"
+          },
+          {
+            "citation": "H. Hasse, Number Theory, Springer-Verlag, NY, 1980, p. 498."
+          },
+          {
+            "citation": "N. J. A. Sloane and Simon Plouffe, The Encyclopedia of Integer Sequences, Academic Press, 1995 (includes this sequence)."
+          },
+          {
+            "citation": "Vincenzo Librandi, Table of n, a(n) for n = 1..1000"
+          },
+          {
+            "citation": "Index to sequences related to decomposition of primes in quadratic fields"
+          },
+          {
+            "citation": "A003625, source reference: /A003625/b003625.txt (archived relative href, relative to https://oeis.org)."
+          },
+          {
+            "citation": "A003625, source reference: https://oeis.org/index/Pri#primes_decomp_of.",
+            "url": "https://oeis.org/index/Pri#primes_decomp_of"
+          },
+          {
+            "citation": "Public mathematical or code source reference: /A003625/b003625.txt"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/OEIS/3625.lean",
+            "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/OEIS/3625.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://oeis.org/A003625",
+            "url": "https://oeis.org/A003625"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://oeis.org/index/Pri#primes_decomp_of",
+            "url": "https://oeis.org/index/Pri#primes_decomp_of"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://www.apache.org/licenses/LICENSE-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        ],
+        "comparison": "Helper-only file: prime natural numbers in residue classes 3, 5 or 6 modulo 7. The established companion is not represented as an unproved target. No closed target is defined. Definitions and domains follow the cited mathematical sources; all closed targets are unproved statements, not assumptions or proofs. No conjecture proof is supplied by this source comparison."
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/OeisA363983/Statement.lean",
+      "imported_sha256": "e790366f526dbd52861020fa08347a09fe826af6e911df7e13312d2df0cf64a4",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA363983.alternating_triple_binomial_supercongruence"
+      ],
+      "upstream_code": [
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Isolated/oeis_A363983_conjecture_supercongruence.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_A363983_conjecture_supercongruence.lean",
+          "sha256": "060d714793fc022c854168f55874dfee98c328473aad2ffe96f08235b6c63680",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Sources/363983_3f7e4c53.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/363983_3f7e4c53.lean",
+          "sha256": "ca4ce0ff2f9d15faf08d57e25fb5fcefeea278b2699c5a933d1789954417d130",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "67338a157bbb8d87e9a349d662f82a868bda6327",
+          "path": "FormalConjectures/OEIS/Auto/363983_3f7e4c53.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/363983_3f7e4c53.lean",
+          "sha256": "ca4ce0ff2f9d15faf08d57e25fb5fcefeea278b2699c5a933d1789954417d130",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA363983.alternating_triple_binomial_supercongruence"
+        ],
+        "sources": [
+          {
+            "citation": "OEIS Foundation, A363983, archived revision 18. Sequence creator credit: _Peter Bala_, Jul 01 2023.",
+            "url": "https://oeis.org/A363983"
+          },
+          {
+            "citation": "A363983: Peter Bala, recorded contributions at author[0].",
+            "url": "https://oeis.org/A363983"
+          },
+          {
+            "citation": "Eric W. Weisstein's World of Mathematics, Strehl identities"
+          },
+          {
+            "citation": "A363983, source reference: https://mathworld.wolfram.com/StrehlIdentities.html.",
+            "url": "https://mathworld.wolfram.com/StrehlIdentities.html"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_A363983_conjecture_supercongruence.lean",
+            "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_A363983_conjecture_supercongruence.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/363983_3f7e4c53.lean",
+            "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/363983_3f7e4c53.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/363983_3f7e4c53.lean",
+            "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/363983_3f7e4c53.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://mathworld.wolfram.com/StrehlIdentities.html",
+            "url": "https://mathworld.wolfram.com/StrehlIdentities.html"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://oeis.org/A363983",
+            "url": "https://oeis.org/A363983"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://www.apache.org/licenses/LICENSE-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        ],
+        "comparison": "alternating_triple_binomial_supercongruence: For primes p at least 5 and positive n and r, the signed triple-binomial sums at n*p^r and n*p^(r-1) are congruent modulo p^(3r). Closed mathematical clause: ∀ p n r : ℕ, p.Prime → 5 ≤ p → 1 ≤ n → 1 ≤ r →\n    Int.ModEq (p ^ (3 * r)) (alternatingTripleBinomialSum (n * p ^ r))\n      (alternatingTripleBinomialSum (n * p ^ (r - 1))). Source location A363983, revision 18, comment[1]. Definitions and domains follow the cited mathematical sources; all closed targets are unproved statements, not assumptions or proofs. No conjecture proof is supplied by this source comparison."
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/OeisA374605/Statement.lean",
+      "imported_sha256": "18fbf8738c3e4a4fc4f20fd2deb0bfb5da9dfebbfab837a553b2d31970c158cb",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA374605.apery_weighted_interval_prime_cube_divisibility"
+      ],
+      "upstream_code": [
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Isolated/oeis_374605_conjecture_0.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_374605_conjecture_0.lean",
+          "sha256": "54df7deb3e66b47abf8777949ba0dee1c8a92af1a420d29effb515331e546ed2",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Sources/374605_232ef4ac.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/374605_232ef4ac.lean",
+          "sha256": "cac08d5729faf9820728ea2007bffdf0ed6a70bce1c9c197e542148c4c142142",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "67338a157bbb8d87e9a349d662f82a868bda6327",
+          "path": "FormalConjectures/OEIS/Auto/374605_232ef4ac.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/374605_232ef4ac.lean",
+          "sha256": "cac08d5729faf9820728ea2007bffdf0ed6a70bce1c9c197e542148c4c142142",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA374605.apery_weighted_interval_prime_cube_divisibility"
+        ],
+        "sources": [
+          {
+            "citation": "OEIS Foundation, A374605, archived revision 19. Sequence creator credit: _Peter Bala_, Jul 20 2024.",
+            "url": "https://oeis.org/A374605"
+          },
+          {
+            "citation": "A374605: Harvey P. Dale, recorded contributions at mathematica[0].",
+            "url": "https://oeis.org/A374605"
+          },
+          {
+            "citation": "A374605: Peter Bala, recorded contributions at author[0].",
+            "url": "https://oeis.org/A374605"
+          },
+          {
+            "citation": "A374605: Vaclav Kotesovec, recorded contributions at formula[2].",
+            "url": "https://oeis.org/A374605"
+          },
+          {
+            "citation": "Harvey P. Dale, Table of n, a(n) for n = 0..488"
+          },
+          {
+            "citation": "A374605, source reference: /A374605/b374605.txt (archived relative href, relative to https://oeis.org)."
+          },
+          {
+            "citation": "Public mathematical or code source reference: /A374605/b374605.txt"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_374605_conjecture_0.lean",
+            "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_374605_conjecture_0.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/374605_232ef4ac.lean",
+            "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/374605_232ef4ac.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/374605_232ef4ac.lean",
+            "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/374605_232ef4ac.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://oeis.org/A374605",
+            "url": "https://oeis.org/A374605"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://www.apache.org/licenses/LICENSE-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        ],
+        "comparison": "apery_weighted_interval_prime_cube_divisibility: For every prime p at least 5, the weighted binomial sum is divisible by p^3 throughout the inclusive interval from ceil((2p+1)/3) to p-1. Closed mathematical clause: ∀ p : ℕ, p.Prime → 5 ≤ p → ∀ n : ℕ,\n    (2 * p + 3) / 3 ≤ n → n ≤ p - 1 → p ^ 3 ∣ weightedAperyBinomialSum n. Source location A374605, revision 19, comment[1]. Definitions and domains follow the cited mathematical sources; all closed targets are unproved statements, not assumptions or proofs. No conjecture proof is supplied by this source comparison."
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/OeisA375178/Statement.lean",
+      "imported_sha256": "a98ab450311a4fb4c3aa046eb58023948cfe26810e2357efbf2269015b366446",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA375178.odd_multichoose_power_supercongruence"
+      ],
+      "upstream_code": [
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Isolated/oeis_375178_conjecture_2b.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_375178_conjecture_2b.lean",
+          "sha256": "0bd5b1f5cb0dbf70975e9a4fbc30f412cb360b1190d10b7ba727247b3b5493f1",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Sources/375178_e6c832a6.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/375178_e6c832a6.lean",
+          "sha256": "029210fcf761ec388e917565fab34fd1f470d0515b8dce7012be91a0821f5a59",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "67338a157bbb8d87e9a349d662f82a868bda6327",
+          "path": "FormalConjectures/OEIS/Auto/375178_e6c832a6.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/375178_e6c832a6.lean",
+          "sha256": "029210fcf761ec388e917565fab34fd1f470d0515b8dce7012be91a0821f5a59",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA375178.odd_multichoose_power_supercongruence"
+        ],
+        "sources": [
+          {
+            "citation": "OEIS Foundation, A375178, archived revision 22. Sequence creator credit: _Peter Bala_, Aug 03 2024.",
+            "url": "https://oeis.org/A375178"
+          },
+          {
+            "citation": "A375178: Peter Bala, recorded contributions at author[0].",
+            "url": "https://oeis.org/A375178"
+          },
+          {
+            "citation": "A375178: Vaclav Kotesovec, recorded contributions at formula[1].",
+            "url": "https://oeis.org/A375178"
+          },
+          {
+            "citation": "Romeo Meštrović, Wolstenholme's theorem: Its Generalizations and Extensions in the last hundred and fifty years (1862-2012), arXiv:1111.3057 [math.NT], (2011)."
+          },
+          {
+            "citation": "A375178, source reference: https://arxiv.org/abs/1111.3057.",
+            "url": "https://arxiv.org/abs/1111.3057"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/1111.3057",
+            "url": "https://arxiv.org/abs/1111.3057"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_375178_conjecture_2b.lean",
+            "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_375178_conjecture_2b.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/375178_e6c832a6.lean",
+            "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/375178_e6c832a6.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/375178_e6c832a6.lean",
+            "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/375178_e6c832a6.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://oeis.org/A375178",
+            "url": "https://oeis.org/A375178"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://www.apache.org/licenses/LICENSE-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        ],
+        "comparison": "odd_multichoose_power_supercongruence: For positive m, r at least 2 and primes p at least 2m+5, the odd multichoose-power sums at consecutive prime-power inputs are congruent modulo p^(3r+2m+1). Closed mathematical clause: ∀ m r p : ℕ, 1 ≤ m → 2 ≤ r → p.Prime → 2 * m + 5 ≤ p →\n    Nat.ModEq (p ^ (3 * r + 2 * m + 1)) (oddMultichoosePowerSum m (p ^ r))\n      (oddMultichoosePowerSum m (p ^ (r - 1))). Source location A375178, revision 22, comment[4]. Definitions and domains follow the cited mathematical sources; all closed targets are unproved statements, not assumptions or proofs. No conjecture proof is supplied by this source comparison."
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/OeisA386548/Statement.lean",
+      "imported_sha256": "7fb0938c1a8ffabc384dff6ad06c558e73dbf76291d52e3b89df5c394771eb00",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA386548.diagonal_quadratic_rational_supercongruence"
+      ],
+      "upstream_code": [
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Isolated/oeis_A386548_supercongruence_conjecture.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_A386548_supercongruence_conjecture.lean",
+          "sha256": "4b85cc18d4da243e200659e8aa6194034d8694da41d64b617ebe80fe65db66e5",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Sources/386548_8788c4f8.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/386548_8788c4f8.lean",
+          "sha256": "e2e75ba5eb5611f68c11062ca68367dbf13e4b853bc309cc92b1ee590135b480",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "67338a157bbb8d87e9a349d662f82a868bda6327",
+          "path": "FormalConjectures/OEIS/Auto/386548_8788c4f8.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/386548_8788c4f8.lean",
+          "sha256": "e2e75ba5eb5611f68c11062ca68367dbf13e4b853bc309cc92b1ee590135b480",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA386548.diagonal_quadratic_rational_supercongruence"
+        ],
+        "sources": [
+          {
+            "citation": "OEIS Foundation, A386548, archived revision 15. Sequence creator credit: _Peter Bala_, Jul 25 2025.",
+            "url": "https://oeis.org/A386548"
+          },
+          {
+            "citation": "A386548: Michel Marcus, recorded contributions at program[0].",
+            "url": "https://oeis.org/A386548"
+          },
+          {
+            "citation": "A386548: Peter Bala, recorded contributions at author[0].",
+            "url": "https://oeis.org/A386548"
+          },
+          {
+            "citation": "A386548: Stefano Spezia, recorded contributions at mathematica[0].",
+            "url": "https://oeis.org/A386548"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_A386548_supercongruence_conjecture.lean",
+            "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_A386548_supercongruence_conjecture.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/386548_8788c4f8.lean",
+            "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/386548_8788c4f8.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/386548_8788c4f8.lean",
+            "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/386548_8788c4f8.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://oeis.org/A386548",
+            "url": "https://oeis.org/A386548"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://www.apache.org/licenses/LICENSE-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        ],
+        "comparison": "diagonal_quadratic_rational_supercongruence: For primes p at least 5 and positive n and k, compare the signed diagonal coefficients at n*p^k and n*p^(k-1) modulo p^(2k). Closed mathematical clause: ∀ p n k : ℕ, p.Prime → 5 ≤ p → 1 ≤ n → 1 ≤ k →\n    Int.ModEq (p ^ (2 * k)) (diagonalQuadraticRationalCoefficient (n * p ^ k))\n      (diagonalQuadraticRationalCoefficient (n * p ^ (k - 1))). Source location A386548, revision 15, comment[1]. Definitions and domains follow the cited mathematical sources; all closed targets are unproved statements, not assumptions or proofs. No conjecture proof is supplied by this source comparison."
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/OeisA79727/Statement.lean",
+      "imported_sha256": "09ce68100a72204e485abad55b491fae1b84244b6f9f61255f4e178273fdb294",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA79727.central_binomial_cube_prime_square_congruence",
+        "OpenConjectures.NumberTheory.OeisA79727.central_binomial_cube_prime_predecessor_congruence",
+        "OpenConjectures.NumberTheory.OeisA79727.central_binomial_cube_half_square_congruence",
+        "OpenConjectures.NumberTheory.OeisA79727.central_binomial_cube_squarefree_product_divisibility"
+      ],
+      "upstream_code": [
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "62f56e8e4dab933a720f649721875c478b0ecf1c",
+          "path": "FormalConjectures/OEIS/79727.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/OEIS/79727.lean",
+          "sha256": "5731cb2c5f91fe20862071d6d7f3331d164277c2107a38d53bbad359a43029c3",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA79727.central_binomial_cube_prime_square_congruence",
+          "OpenConjectures.NumberTheory.OeisA79727.central_binomial_cube_prime_predecessor_congruence",
+          "OpenConjectures.NumberTheory.OeisA79727.central_binomial_cube_half_square_congruence",
+          "OpenConjectures.NumberTheory.OeisA79727.central_binomial_cube_squarefree_product_divisibility"
+        ],
+        "sources": [
+          {
+            "citation": "OEIS Foundation, A079727, archived revision 51. Sequence creator credit: _Benoit Cloitre_, Feb 17 2003.",
+            "url": "https://oeis.org/A079727"
+          },
+          {
+            "citation": "A079727: Benoit Cloitre, recorded contributions at author[0].",
+            "url": "https://oeis.org/A079727"
+          },
+          {
+            "citation": "A079727: Emanuele Munarini, recorded contributions at formula[3], program[1].",
+            "url": "https://oeis.org/A079727"
+          },
+          {
+            "citation": "A079727: Mark van Hoeij, recorded contributions at formula[2].",
+            "url": "https://oeis.org/A079727"
+          },
+          {
+            "citation": "A079727: Michael De Vlieger, recorded contributions at mathematica[0].",
+            "url": "https://oeis.org/A079727"
+          },
+          {
+            "citation": "A079727: Peter Bala, recorded contributions at comment[1].",
+            "url": "https://oeis.org/A079727"
+          },
+          {
+            "citation": "A079727: Vaclav Kotesovec, recorded contributions at formula[4].",
+            "url": "https://oeis.org/A079727"
+          },
+          {
+            "citation": "A079727: Vincenzo Librandi, recorded contributions at program[2].",
+            "url": "https://oeis.org/A079727"
+          },
+          {
+            "citation": "A079727: Vladeta Jovovic, recorded contributions at formula[1].",
+            "url": "https://oeis.org/A079727"
+          },
+          {
+            "citation": "A079727: Zhi-Wei Sun, recorded contributions at comment[2].",
+            "url": "https://oeis.org/A079727"
+          },
+          {
+            "citation": "Seiichi Manyama, Table of n, a(n) for n = 0..556"
+          },
+          {
+            "citation": "Zhi-Hong Sun, Congruences concerning Legendre polynomials II, arXiv:1012.3898v2 [math.NT], 2010-2012. See Theorem 3.2."
+          },
+          {
+            "citation": "Zhi-Wei Sun, Open conjectures on congruences, arXiv:0911.5665v59 [math.NT], 2009-2011. See Part A, conjecture A1."
+          },
+          {
+            "citation": "A079727, source reference: /A079727/b079727.txt (archived relative href, relative to https://oeis.org)."
+          },
+          {
+            "citation": "A079727, source reference: https://arxiv.org/abs/0911.5665.",
+            "url": "https://arxiv.org/abs/0911.5665"
+          },
+          {
+            "citation": "A079727, source reference: https://arxiv.org/abs/1012.3898.",
+            "url": "https://arxiv.org/abs/1012.3898"
+          },
+          {
+            "citation": "Public mathematical or code source reference: /A079727/b079727.txt"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/0911.5665",
+            "url": "https://arxiv.org/abs/0911.5665"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/1012.3898",
+            "url": "https://arxiv.org/abs/1012.3898"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/OEIS/79727.lean",
+            "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/OEIS/79727.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://oeis.org/A079727",
+            "url": "https://oeis.org/A079727"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://www.apache.org/licenses/LICENSE-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        ],
+        "comparison": "central_binomial_cube_prime_square_congruence: At p^2, the cumulative central-binomial cube sum is congruent to 8+p^2 modulo p^3 for primes in residue classes 3, 5 or 6 modulo 7. Closed mathematical clause: ∀ p : ℕ, IsPrimeThreeFiveSixModSeven p →\n    Nat.ModEq (p ^ 3) (centralBinomialCubeSum (p ^ 2)) (8 + p ^ 2). Source location A079727, revision 51, comment[5]. central_binomial_cube_prime_predecessor_congruence: At p*(p-1), the cumulative central-binomial cube sum is congruent to p^2 modulo p^3 for the specified prime residue classes. Closed mathematical clause: ∀ p : ℕ, IsPrimeThreeFiveSixModSeven p →\n    Nat.ModEq (p ^ 3) (centralBinomialCubeSum (p * (p - 1))) (p ^ 2). Source location A079727, revision 51, comment[6]. central_binomial_cube_half_square_congruence: At (p^2-1)/2, the cumulative central-binomial cube sum is congruent to p^2 modulo p^4 for the specified prime residue classes. Closed mathematical clause: ∀ p : ℕ, IsPrimeThreeFiveSixModSeven p →\n    Nat.ModEq (p ^ 4) (centralBinomialCubeSum ((p ^ 2 - 1) / 2)) (p ^ 2). Source location A079727, revision 51, comment[7]. central_binomial_cube_squarefree_product_divisibility: For a nonempty finite set of distinct specified primes with product n, n^2 divides the cumulative central-binomial cube sum at (n-1)/2. Closed mathematical clause: ∀ S : Finset ℕ, S.Nonempty → (∀ p ∈ S, IsPrimeThreeFiveSixModSeven p) →\n    let n := ∏ p ∈ S, p\n    n ^ 2 ∣ centralBinomialCubeSum ((n - 1) / 2). Source location A079727, revision 51, comment[8]. Definitions and domains follow the cited mathematical sources; all closed targets are unproved statements, not assumptions or proofs. No conjecture proof is supplied by this source comparison."
       }
     },
     {

@@ -1,0 +1,64 @@
+/-
+Copyright 2026 The Formal Conjectures Authors.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    https://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-/
+
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
+The Meta notice covers integration/adaptation changes and freshly written documentation.
+Original software notices retain their own scope; no software license is assigned to
+website or paper prose. Exact source excerpts are kept in private review evidence.
+-/
+
+module
+
+public import Mathlib.Data.Nat.Choose.Basic
+public import Mathlib.Data.Nat.ModEq
+public import Mathlib.Data.Nat.Prime.Defs
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+
+@[expose] public section
+
+/-!
+# Odd multichoose-power supercongruence
+
+OEIS A375178, revision22. The selected target is the parameterized odd-power family.
+The separate cubic helper a is excluded. Source parameters m are positive.
+Source: the indicated archived OEIS entry and its revision, with original notices above.
+The target is a closed, unproved supercongruence. It supplies no resolution or proof credit.
+Fresh source descriptions, bibliography and credits accompany the module; exact quotes are private.
+
+Source credits, bibliography and immutable code URLs: `SOURCE-CONTEXT.md`.
+-/
+
+namespace OpenConjectures.NumberTheory.OeisA375178
+
+/-- The source family of odd multichoose powers over k<n. -/
+def oddMultichoosePowerSum (m n : ℕ) : ℕ :=
+  ∑ k ∈ Finset.range n, (n.multichoose k) ^ (2 * m + 1)
+
+/-- The proposed prime-power congruence for each positive odd-power parameter. -/
+def odd_multichoose_power_supercongruence : Prop :=
+  ∀ m r p : ℕ, 1 ≤ m → 2 ≤ r → p.Prime → 2 * m + 5 ≤ p →
+    Nat.ModEq (p ^ (3 * r + 2 * m + 1)) (oddMultichoosePowerSum m (p ^ r))
+      (oddMultichoosePowerSum m (p ^ (r - 1)))
+
+end OpenConjectures.NumberTheory.OeisA375178
