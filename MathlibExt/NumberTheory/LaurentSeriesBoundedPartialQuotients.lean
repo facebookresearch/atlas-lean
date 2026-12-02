@@ -60,6 +60,28 @@ Formal Laurent Series with Bounded Partial Quotients*, INTEGERS 26 (2026), Artic
 def polyToLaurentInv (p : Polynomial K) : LaurentSeries K :=
   Polynomial.aeval (laurentInvVar K) p
 
+/- Computation rules for the polynomial embedding. -/
+theorem polyToLaurentInv_zero : polyToLaurentInv (0 : Polynomial K) = 0 := by
+  simp [polyToLaurentInv]
+
+theorem polyToLaurentInv_one : polyToLaurentInv (1 : Polynomial K) = 1 := by
+  simp [polyToLaurentInv]
+
+theorem polyToLaurentInv_C (c : K) : polyToLaurentInv (Polynomial.C c) = HahnSeries.C c := by
+  rw [polyToLaurentInv, Polynomial.aeval_C, LaurentSeries.algebraMap_apply, HahnSeries.C_apply]
+
+theorem polyToLaurentInv_add (P Q : Polynomial K) :
+    polyToLaurentInv (P + Q) = polyToLaurentInv P + polyToLaurentInv Q :=
+  map_add (Polynomial.aeval (laurentInvVar K)) P Q
+
+theorem polyToLaurentInv_sub (P Q : Polynomial K) :
+    polyToLaurentInv (P - Q) = polyToLaurentInv P - polyToLaurentInv Q :=
+  map_sub (Polynomial.aeval (laurentInvVar K)) P Q
+
+theorem polyToLaurentInv_mul (P Q : Polynomial K) :
+    polyToLaurentInv (P * Q) = polyToLaurentInv P * polyToLaurentInv Q :=
+  map_mul (Polynomial.aeval (laurentInvVar K)) P Q
+
 /-- **The polynomial variable embeds as the Laurent variable.** Let $K$ be a field. The
 embedding $K[x] \to K((x^{-1}))$ sends the polynomial $x$ to the element $x$ of
 $K((x^{-1}))$.
@@ -148,6 +170,10 @@ theorem laurentPartialQuotient_zero (α : LaurentSeries K) :
       laurentCompleteQuotient α 1 = (α - laurentPolyPart α)⁻¹ :=
   ⟨rfl, rfl⟩
 
+/- A partial quotient is the polynomial part of the corresponding complete quotient. -/
+theorem laurentPartialQuotient_eq_polyPart (α : LaurentSeries K) (n : ℕ) :
+    laurentPartialQuotient α n = laurentPolyPart (laurentCompleteQuotient α n) := rfl
+
 /-- **Laurent series with bounded partial quotients.** Let $K$ be a field. A Laurent series
 $\alpha \in K((x^{-1}))$ with partial quotients $b_0, b_1, \dots$ has bounded partial quotients
 if there is an integer $B$ such that for every $n \ge 0$ and every integer $k > B$ the
@@ -186,6 +212,20 @@ def laurentConvDen (α : LaurentSeries K) : ℕ → LaurentSeries K
   | 1 => 1
   | n + 2 => laurentPartialQuotient α (n + 1) * laurentConvDen α (n + 1) + laurentConvDen α n
 
+/- The initial values and recurrence of the shifted convergent sequences. -/
+theorem laurentConv_zero (α : LaurentSeries K) :
+    laurentConvNum α 0 = 1 ∧ laurentConvDen α 0 = 0 := ⟨rfl, rfl⟩
+
+theorem laurentConv_one (α : LaurentSeries K) :
+    laurentConvNum α 1 = laurentPartialQuotient α 0 ∧ laurentConvDen α 1 = 1 := ⟨rfl, rfl⟩
+
+theorem laurentConv_succ_succ (α : LaurentSeries K) (n : ℕ) :
+    (laurentConvNum α (n + 2) =
+      laurentPartialQuotient α (n + 1) * laurentConvNum α (n + 1) + laurentConvNum α n) ∧
+    (laurentConvDen α (n + 2) =
+      laurentPartialQuotient α (n + 1) * laurentConvDen α (n + 1) + laurentConvDen α n) :=
+  ⟨rfl, rfl⟩
+
 /-- **The convergent $P_1 / Q_1$ of a Laurent series.** Let $K$ be a field and let
 $\alpha \in K((x^{-1}))$ have partial quotients $b_0, b_1, \dots$. Let $P_n$ and $Q_n$ be the
 numerators and denominators of its convergents, given by $P_{-1} = 1$, $Q_{-1} = 0$, $P_0 = b_0$,
@@ -209,6 +249,11 @@ Formal Laurent Series with Bounded Partial Quotients*, INTEGERS 26 (2026), Artic
 Section 1. -/
 def LaurentIsIrrational (α : LaurentSeries K) : Prop :=
   ∀ P Q : Polynomial K, Q ≠ 0 → polyToLaurentInv Q * α ≠ polyToLaurentInv P
+
+/- Elimination for Laurent irrationality. -/
+theorem LaurentIsIrrational.mul_ne {α : LaurentSeries K} (hα : LaurentIsIrrational α)
+    (P Q : Polynomial K)
+    (hQ : Q ≠ 0) : polyToLaurentInv Q * α ≠ polyToLaurentInv P := hα P Q hQ
 
 /-- **Polynomials are not irrational.** Let $K$ be a field. For every polynomial $P \in K[x]$,
 the image of $P$ in $K((x^{-1}))$ is not irrational.

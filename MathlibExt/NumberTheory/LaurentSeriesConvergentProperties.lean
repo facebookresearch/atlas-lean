@@ -23,7 +23,7 @@ noncomputable section
 
 variable {K : Type*} [Field K]
 
-namespace laurentConvergent_properties
+namespace LaurentConvergent
 
 open HahnSeries
 
@@ -158,7 +158,10 @@ private theorem determinant (n : ℕ) :
     simp only [laurentConvNum, laurentConvDen]
     ring
 
-private theorem denominator_step (hα : LaurentIsIrrational α) (n : ℕ) :
+/-- **Successive Laurent convergent denominators.** For an irrational input, both denominators
+are nonzero and the next denominator's order drops by the negative order of the next partial
+quotient. -/
+public theorem denominator_step (hα : LaurentIsIrrational α) (n : ℕ) :
     Q (n + 1) ≠ 0 ∧ Q (n + 2) ≠ 0 ∧ (Q (n + 2)).order < (Q (n + 1)).order ∧
       (Q (n + 2)).order = (b (n + 1)).order + (Q (n + 1)).order := by
   have hneg (i : ℕ) : (b (i + 1)).order < 0 := by
@@ -168,7 +171,7 @@ private theorem denominator_step (hα : LaurentIsIrrational α) (n : ℕ) :
     intro hz
     simpa [hz] using hneg i
   induction n with
-  | zero => simp [laurentConvDen, hbn, hneg]
+  | zero => simp [(laurentConv_one α).2, (laurentConv_two α).2, hbn, hneg]
   | succ n ih =>
     obtain ⟨hprev, hq, hlt, _⟩ := ih
     have hb := hneg (n + 1)
@@ -180,7 +183,7 @@ private theorem denominator_step (hα : LaurentIsIrrational α) (n : ℕ) :
       omega
     have hadd := orderTop_add_eq_left hlt'
     have hnz : Q (n + 3) ≠ 0 := orderTop_ne_top.mp (hadd.trans_ne hlt'.ne_top)
-    change (Q (n + 3)).orderTop = _ at hadd
+    rw [← (laurentConv_succ_succ α (n + 1)).2] at hadd
     rw [← order_eq_orderTop_of_ne_zero hnz,
       ← order_eq_orderTop_of_ne_zero (mul_ne_zero hb' hq), WithTop.coe_eq_coe] at hadd
     rw [hmul] at hadd
@@ -211,10 +214,14 @@ private theorem residual_step (hα : LaurentIsIrrational α) (n : ℕ) :
         ring
       _ = _ := by rw [hprev]; ring
 
-private theorem residual_order (hα : LaurentIsIrrational α) (n : ℕ) :
-    E n ≠ 0 ∧ (E n).order = -(Q (n + 1)).order := by
+/-- **Order of a Laurent convergent residual.** For an irrational Laurent series, the residual
+at each convergent index is nonzero and its order is minus the order of the next denominator.
+Index zero is included, with residual `-1` and next denominator `1`. -/
+public theorem residual_order (hα : LaurentIsIrrational α) (n : ℕ) :
+    (Q n * α - P n) ≠ 0 ∧ (Q n * α - P n).order = -(Q (n + 1)).order := by
+  change E n ≠ 0 ∧ (E n).order = _
   induction n with
-  | zero => simp [residual, laurentConvNum, laurentConvDen]
+  | zero => simp [residual, (laurentConv_zero α).1, (laurentConv_zero α).2, (laurentConv_one α).2]
   | succ n ih =>
     obtain ⟨hneg, heq⟩ := quotient_orders hα n
     have ha : A (n + 1) ≠ 0 := by
@@ -226,9 +233,9 @@ private theorem residual_order (hα : LaurentIsIrrational α) (n : ℕ) :
       ih.2, (denominator_step α hα n).2.2.2, heq]
     omega
 
-end laurentConvergent_properties
+end LaurentConvergent
 
-open laurentConvergent_properties HahnSeries in
+open LaurentConvergent HahnSeries in
 /-- **Basic properties of the convergents of a Laurent series.** Let $K$ be a field and let
 $\alpha \in K((x^{-1}))$ be irrational, with partial quotients $b_0, b_1, \dots$ and convergents
 $P_n / Q_n$, where $P_{-1} = 1$, $Q_{-1} = 0$, $P_0 = b_0$, $Q_0 = 1$,
@@ -282,13 +289,13 @@ public theorem laurentConvergent_properties (α : LaurentSeries K)
     obtain ⟨he, ho⟩ := residual_order α hα (n + 1)
     obtain ⟨hq, _, _, hd⟩ := denominator_step α hα n
     have h : α - laurentConvNum α (n + 1) / laurentConvDen α (n + 1) =
-        residual α (n + 1) * (laurentConvDen α (n + 1))⁻¹ := by
-      rw [laurentConvergent_properties.residual, sub_mul, mul_comm _ α, mul_assoc,
+        (laurentConvDen α (n + 1) * α - laurentConvNum α (n + 1)) *
+          (laurentConvDen α (n + 1))⁻¹ := by
+      rw [sub_mul, mul_comm _ α, mul_assoc,
         mul_inv_cancel₀ hq, mul_one, div_eq_mul_inv]
     rw [h, order_mul he (inv_ne_zero hq), ho, order_inv _ hq, hd]
     omega
   · intro n _
-    change (residual α (n + 1)).order < (residual α (n + 2)).order
     rw [(residual_order α hα (n + 1)).2, (residual_order α hα (n + 2)).2, neg_lt_neg_iff]
     exact (denominator_step α hα (n + 1)).2.2.1
 
