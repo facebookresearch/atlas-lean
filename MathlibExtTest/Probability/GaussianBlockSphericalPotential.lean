@@ -22,9 +22,28 @@ namespace MathlibExt.Probability.GaussianBlockSphericalPotential.Tests
 
 open MathlibExt.Probability.SubsphereRegression
 
--- The ambient radial map retains its value at the origin, even in dimension zero.
-example : NormedSpace.normalize (0 : Ambient 0) = 0 :=
-  NormedSpace.normalize_zero_eq_zero
+-- In dimension zero the reference law is the Dirac probability measure at the origin.
+example : sphericalLaw 0 = Measure.dirac (0 : Ambient 0) := by
+  ext U _
+  have eq0 (x : Ambient 0) : x = 0 := by
+    ext i
+    exact Fin.elim0 i
+  by_cases h : (0 : Ambient 0) ∈ U
+  · have hU : U = Set.univ := Set.eq_univ_iff_forall.mpr fun x ↦ (eq0 x).symm ▸ h
+    simp [hU]
+  · have hU : U = ∅ := Set.eq_empty_iff_forall_notMem.mpr fun x hx ↦ h (eq0 x ▸ hx)
+    simp [hU]
+
+-- The reference measure has zero self-potential below the first nonconstant kernel exponent.
+example (d : ℕ) (hd : d < 16) : potential (sphericalLaw d) = 0 := by
+  rw [potential, InformationTheory.klDiv_self, logInteraction]
+  simp_rw [kernelIntegral_of_lt_sixteen _ _ hd]
+  simp
+
+-- The reference measure itself is dominated with density bound one.
+example (d : ℕ) : HasBoundedDensity (sphericalLaw d) := by
+  refine ⟨1, zero_lt_one, ?_⟩
+  simp
 
 -- At width one, an atom at distance 1/2 contributes 2 squared, not 2.
 example :
@@ -71,7 +90,7 @@ example (s : Ambient 16) : kernelIntegral (Measure.dirac s) s = ∞ := by
 
 -- If the only atom is in state zero, state one receives no mass and has zero posterior.
 example (s : Ambient 1) : posterior (Measure.dirac (s, (0 : Fin 2))) (1 : Fin 2) = 0 := by
-  apply posterior_eq_zero_of_component_univ_eq_zero
+  apply posterior_eq_zero_of_stateComponent_univ_eq_zero
   rw [stateComponent_apply _ _ MeasurableSet.univ,
     Measure.dirac_apply' _ (MeasurableSet.univ.prod (measurableSet_singleton _))]
   simp
@@ -112,7 +131,41 @@ example {d : ℕ} (μ : Measure (Ambient d × Fin 2)) :
   rw [← Measure.map_map (measurable_fst.prodMk measurable_const) measurable_fst,
     Measure.map_fst_prod, measure_univ, one_smul]
 
-example (d : ℕ) : averagePotential (0 : Measure (Ambient d × Fin 0)) = 0 := by
-  simp [averagePotential]
+-- The Markov property is available to consumers of the bundled rule by inference.
+example {d N : ℕ} (κ : BlockRule d N) : IsMarkovKernel κ.val := inferInstance
+
+-- The occupied state contributes its mass (two), not just its normalized potential.
+-- The other state contributes nothing. Keeping `ν` arbitrary tests the weighting
+-- without reducing the posterior potential to zero as a special case.
+example {d : ℕ} (ν : Measure (Ambient d)) [IsProbabilityMeasure ν] :
+    averagePotential ((2 : ℝ≥0∞) • ν.map (fun s ↦ (s, (0 : Fin 2)))) =
+      2 * potential ν := by
+  let tag : Ambient d → Ambient d × Fin 2 := fun s ↦ (s, 0)
+  let μ := (2 : ℝ≥0∞) • ν.map tag
+  have htag : Measurable tag := measurable_id.prodMk measurable_const
+  have h0 : stateComponent μ (0 : Fin 2) = (2 : ℝ≥0∞) • ν := by
+    ext U hU
+    rw [stateComponent_apply _ _ hU]
+    have hpre : tag ⁻¹' (U ×ˢ {(0 : Fin 2)}) = U := by
+      ext s
+      simp [tag]
+    change ((2 : ℝ≥0∞) • ν.map tag) _ = ((2 : ℝ≥0∞) • ν) U
+    rw [smul_apply, smul_apply, Measure.map_apply htag (hU.prod (measurableSet_singleton _)), hpre]
+  have h1 : stateComponent μ (1 : Fin 2) = 0 := by
+    ext U hU
+    rw [stateComponent_apply _ _ hU]
+    have hpre : tag ⁻¹' (U ×ˢ {(1 : Fin 2)}) = ∅ := by
+      ext s
+      simp [tag]
+    change ((2 : ℝ≥0∞) • ν.map tag) _ = 0
+    rw [smul_apply, Measure.map_apply htag (hU.prod (measurableSet_singleton _)), hpre]
+    simp
+  have hm : stateComponent μ (0 : Fin 2) Set.univ = 2 := by
+    rw [h0, smul_apply, measure_univ, smul_eq_mul, mul_one]
+  have hp : posterior μ (0 : Fin 2) = ν := by
+    rw [posterior, hm, h0, smul_smul, ENNReal.inv_mul_cancel (by norm_num) (by norm_num), one_smul]
+  change averagePotential μ = _
+  rw [averagePotential, Fin.sum_univ_two, hm, hp, h1]
+  simp
 
 end MathlibExt.Probability.GaussianBlockSphericalPotential.Tests
