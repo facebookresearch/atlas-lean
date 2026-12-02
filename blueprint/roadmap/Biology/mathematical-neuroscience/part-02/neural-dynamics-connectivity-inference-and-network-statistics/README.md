@@ -16,4 +16,3 @@
 - [Sparse Bayesian learning for brain source imaging](sparse-bayesian-learning-for-brain-source-imaging/README.md)
 - [Stability of neural fields with propagation delays](stability-of-neural-fields-with-propagation-delays/README.md)
 - [Topological inference on brain networks](topological-inference-on-brain-networks/README.md)
-- [Transfer entropy connectivity inference](transfer-entropy-connectivity-inference/README.md)
