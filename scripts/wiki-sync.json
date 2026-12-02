@@ -31656,6 +31656,7 @@
 "Cslib.MachineLearning.OptimisticOptimization.HOO.hooNode_injective": "bfd80a2cb5a468cd",
 "Cslib.MachineLearning.OptimisticOptimization.HOO.mean": "b52e927a8efc8612",
 "Cslib.MachineLearning.OptimisticOptimization.HOO.uValue": "2ad1c9f7b208d31d",
+"Cslib.MachineLearning.OptimisticOptimization.HierarchicalPartition.IsSOORun.exists_lt_mem_cell_and_le_fst": "a90feecac6363478",
 "Cslib.MachineLearning.OptimisticOptimization.HierarchicalPartition.card_nearOptimalCells_le": "84cd09079a5c6be5",
 "Cslib.MachineLearning.OptimisticOptimization.StoSOO.IsRun": "98b3e0c8673245cb",
 "Cslib.MachineLearning.OptimisticOptimization.depth": "cc9c438feff9e023",
