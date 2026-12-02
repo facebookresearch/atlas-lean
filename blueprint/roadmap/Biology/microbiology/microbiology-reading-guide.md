@@ -48,7 +48,7 @@ These 100 publications are ordered by year. A link to a mathematical article ide
 - [A Logistic Normal Multinomial Regression Model for Microbiome Compositional Data Analysis](<https://doi.org/10.1111/biom.12079>). *Biometrics*.
 - [Abundance-weighted phylogenetic diversity measures distinguish microbial community states and are robust to sampling depth](<https://doi.org/10.7717/peerj.157>). *PeerJ*.
 - [Robust estimation of microbial diversity in theory and in practice](<https://doi.org/10.1038/ismej.2013.10>). *The ISME Journal*.
-- [The mean and variance of phylogenetic diversity under rarefaction](<https://doi.org/10.1111/2041-210x.12042>). *Methods in Ecology and Evolution*.
+- [The mean and variance of phylogenetic diversity under rarefaction](<https://doi.org/10.1111/2041-210x.12042>). *Methods in Ecology and Evolution*. Cited on the roadmap: [Unrooted rarefaction moments](../phylogenetics/phylogenetic-diversity/unrooted-phylogenetic-diversity-under-rarefaction.md).
 
 ### 2015
 

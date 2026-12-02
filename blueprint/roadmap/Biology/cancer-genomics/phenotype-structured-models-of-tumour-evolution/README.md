@@ -12,3 +12,4 @@ Partial integro-differential models in which a tumour cell population is structu
 - [Survival-associated mutated subnetworks](survival-associated-mutated-subnetworks/README.md)
 - [Cancer stem cell invasion paradox](cancer-stem-cell-invasion-paradox/README.md)
 - [Tumour growth, invasion and treatment models](tumour-growth-invasion-and-treatment-models/README.md)
+- [Dose-dependent selection of drug-tolerant phenotypes](dose-dependent-selection-of-drug-tolerant-phenotypes/README.md)
