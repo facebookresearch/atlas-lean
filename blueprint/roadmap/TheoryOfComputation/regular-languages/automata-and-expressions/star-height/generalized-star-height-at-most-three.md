@@ -2,7 +2,9 @@
 
 If $\Sigma$ is a finite alphabet and $L\subseteq\Sigma^*$ is accepted by a deterministic finite automaton over $\Sigma$, there is a generalized regular expression over the same alphabet denoting $L$ whose star height is at most $3$. Empty language, empty word and letters have height zero; union and concatenation take the larger height, complement preserves the height, and Kleene star increases it by one. Complements are relative to $\Sigma^*$. No nonempty-alphabet assumption is made.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Bounded generalized star height](has-gen-height-le.md). Regularity means acceptance by a deterministic finite automaton, as stated above.
 
