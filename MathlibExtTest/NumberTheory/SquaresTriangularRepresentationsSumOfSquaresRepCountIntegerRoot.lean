@@ -64,7 +64,24 @@ private theorem triangular_two_two : sumOfTriangularRepCount 2 2 = 1 := by
   norm_num [Finset.sum_range_succ, coeff_triangularThetaSeries_small.1,
     coeff_triangularThetaSeries_small.2.1, coeff_triangularThetaSeries_small.2.2.1]
 
--- Thus the witness polynomial takes values 0 and 2 at 1 and 2, and the root 1 obeys both tests.
+-- At degree 2 the scaled counting polynomial is `X * (X - 1)`. Check its evaluations
+-- against the independently computed counts and verify the two root conditions directly.
+example :
+    let P : Polynomial ℤ := Polynomial.X * (Polynomial.X - 1)
+    P.eval 1 = (Nat.factorial 2 : ℤ) * sumOfTriangularRepCount 1 2 ∧
+      P.eval 2 = (Nat.factorial 2 : ℤ) * sumOfTriangularRepCount 2 2 ∧
+      P.coeff 1 = -1 ∧ (1 : ℤ) ∣ P.coeff 1 ∧
+      ∃ i < 2, (1 : ℝ) < 2 * (|P.coeff i| : ℝ) ^ ((1 : ℝ) / ((2 : ℝ) - i)) := by
+  let P : Polynomial ℤ := Polynomial.X * (Polynomial.X - 1)
+  have hc : P.coeff 1 = -1 := by
+    simp [P, mul_sub, ← pow_two, Polynomial.coeff_X_pow]
+  refine ⟨?_, ?_, hc, one_dvd _, 1, by decide, ?_⟩
+  · norm_num [P, triangular_one_two]
+  · norm_num [P, triangular_two_two]
+  · rw [hc]
+    norm_num [Real.rpow_one]
+
+-- The public theorem gives a witness with these evaluations and the same two root conditions.
 example : ∃ P : Polynomial ℤ, P.eval 1 = 0 ∧ P.eval 2 = 2 ∧ (1 : ℤ) ∣ P.coeff 1 ∧
     ∃ i < 2, (1 : ℝ) < 2 * (|P.coeff i| : ℝ) ^ ((1 : ℝ) / ((2 : ℝ) - i)) := by
   obtain ⟨P, hP, hroot⟩ := sumOfTriangularRepCount_integer_root 2
