@@ -27,3 +27,4 @@
 - [Interior bases of a linear genome are covered by exactly $L$ starts](lin-covering-starts-interior.md)
 - [Near-end bases of a linear genome have fewer than $L$ covering starts](lin-covering-starts-lt-of-boundary.md)
 - [Exact uncovered probability of a base of a linear genome](lin-uncovered.md)
+- [Stevens' coverage theorem for metagenomes](stevens-coverage-theorem-for-metagenomes/README.md)
