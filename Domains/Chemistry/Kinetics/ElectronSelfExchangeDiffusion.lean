@@ -36,8 +36,9 @@ are algebraic statements, not predictions for films with nonphysical parameters.
 
 namespace Domains.Chemistry.Kinetics.ElectronSelfExchangeDiffusion
 
-/-- Intrinsic electron diffusion coefficient of a Fickian redox-hopping film. The model assumes
-positive self-exchange rate `k_e`, total site concentration `C₀`, and mean hopping distance `d`.
+/-- The intrinsic electron diffusion coefficient of a Fickian redox-hopping film is
+`D_e = (k_e / 6) C₀ d²`. The model assumes positive self-exchange rate `k_e`, total site
+concentration `C₀`, and mean hopping distance `d`.
 The potential drop is confined to the double layer, counterion infiltration removes the bulk
 field, and negligible site–site and site–counterion interactions leave only the concentration
 gradient to drive charge transport. The polynomial is defined for all real triples; outside this
@@ -79,7 +80,8 @@ theorem electronDiffusionCoeff_strictMonoOn_distance {k_e C₀ : ℝ} (hk : 0 < 
   exact mul_lt_mul_of_pos_left (pow_lt_pow_left₀ hxy hx two_ne_zero)
     (mul_pos (div_pos hk (by norm_num)) hC)
 
-/-- Factoring out the hop frequency `k_e * C₀` gives the identity for all real `k_e`, `C₀`, `d`.
+/-- Factoring out the hop frequency `k_e * C₀` gives `D_e = (k_e C₀) d² / 6`
+for all real `k_e`, `C₀`, `d`.
 For positive parameters in the Fickian film, `1/6 = 1/(2·3)` is the isotropic three-dimensional
 random-walk interpretation; the identity does not derive the model from a random walk. -/
 theorem electronDiffusionCoeff_eq_hopRate_mul_sq_div_six (k_e C₀ d : ℝ) :
@@ -141,9 +143,10 @@ theorem concentration_eq_of_electronDiffusionCoeff {D_e k_e C₀ d : ℝ}
   rw [hD, electronDiffusionCoeff]
   ring
 
-/-- If `D_e` is the model coefficient with `k_e > 0`, `C₀ > 0` and `d ≥ 0`, the principal square
-root recovers `d`. This includes the physical regime and its zero-distance boundary; without the
-sign restriction the polynomial cannot distinguish `d` from `-d`. -/
+/-- If `D_e` is the model coefficient with `k_e > 0`, `C₀ > 0` and `d ≥ 0`, the hopping distance
+is the principal square root `d = √(6 D_e / (k_e C₀))`. This includes the physical regime and its
+zero-distance boundary; without the sign restriction the polynomial cannot distinguish `d` from
+`-d`. -/
 theorem distance_eq_of_electronDiffusionCoeff {D_e k_e C₀ d : ℝ}
     (hD : D_e = electronDiffusionCoeff k_e C₀ d) (hk : 0 < k_e) (hC : 0 < C₀) (hd : 0 ≤ d) :
     d = Real.sqrt (6 * D_e / (k_e * C₀)) := by
