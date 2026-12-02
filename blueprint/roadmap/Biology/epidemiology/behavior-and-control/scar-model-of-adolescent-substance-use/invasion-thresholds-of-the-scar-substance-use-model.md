@@ -34,7 +34,7 @@ In the reduced $(y,z,w)$ system, $\mathcal{R}_y < 1$, equivalently $w_f > w_{\ma
 
 ## Depends on
 
-- [Solutions of the Kermack-McKendrick SIR model](../../kermack-mckendrick-sir-model/is-solution.md)
+- [Solutions of the Kermack-McKendrick SIR model](../../sir-seir-and-sis-models/kermack-mckendrick-sir-model/is-solution.md)
 
 ## Expansion
 
