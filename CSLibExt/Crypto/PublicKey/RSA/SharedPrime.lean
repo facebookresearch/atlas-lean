@@ -17,8 +17,8 @@ Let two textbook RSA keys (`Cslib.Crypto.PublicKey.RSA.Key`) have moduli `N₁ =
 `N₂ = p * q₂` for primes `p`, `q₁` and `q₂` with `q₁ ≠ q₂`. Then `Nat.gcd N₁ N₂ = p`, and dividing
 each modulus by this gcd gives `q₁` and `q₂` (`Key.gcd_n_eq_of_shared_prime`). So one gcd of the
 two moduli factors both of them. The conclusion involves only the moduli, which are part of the
-public keys. The hypotheses ask nothing about which of a key's two primes is `p`: they name only
-the products `N₁` and `N₂`, so they cover either order of each key's primes.
+public keys. The keys enter the hypotheses only through their moduli, so `p` may be either prime
+of each key.
 
 The hypothesis `q₁ ≠ q₂` cannot be dropped: if `q₁ = q₂`, the two moduli are both `p * q₁`, and
 their gcd is `p * q₁`, not `p`.
