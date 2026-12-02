@@ -92,8 +92,9 @@ theorem shamir_trick {N : ℕ} [NeZero N] {e f : ℕ} (hef : e.Coprime f) (w : (
   ⟨exists_mul_sub_mul_eq_one_of_coprime hef, fun _ _ hst =>
     ⟨shamir_trick_pow_eq hwy hst, fun hy => (hy.pow _).mul (Units.isUnit _)⟩⟩
 
--- For an RSA key with modulus `n`, public exponent `e` and private exponent `d`, the root that
--- Shamir's trick computes is the RSA decryption `y ^ d` of `y`.
+-- For an RSA key with modulus `n`, public exponent `e` and private exponent `d`, a unit `w` of
+-- `ZMod n` with `w ^ e = y ^ f` and a pair with `e * s - f * t = 1` give
+-- `y ^ s * w ^ (-t) = y ^ d`: the root that Shamir's trick computes is the RSA decryption of `y`.
 theorem Key.shamir_trick_eq_decrypt (key : Key) {f : ℕ} (w : (ZMod key.n)ˣ) (y : ZMod key.n)
     (hwy : (w : ZMod key.n) ^ key.e = y ^ f) {s : ℕ} {t : ℤ}
     (hst : (key.e : ℤ) * s - f * t = 1) :
