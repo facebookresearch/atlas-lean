@@ -16,6 +16,14 @@ $$
 x=R(\lambda-\lambda_0),\qquad y=R\sin\phi.
 $$
 
+For a smooth one-to-one regular patch $r:D\to\mathbb R^3$, surface area means the standard parametric area
+
+$$
+\operatorname{area}(r(D))=\iint_D\|r_u\times r_v\|\,du\,dv.
+$$
+
+The patch below has continuous partial derivatives and nonvanishing cross product on its compact parameter rectangle, so this definition applies and the integral is finite. This is surface area, not the volume Jacobian in three-dimensional spherical coordinates.
+
 **Theorem.** The patch $S=P([\phi_1,\phi_2]\times[\lambda_1,\lambda_2])$ maps bijectively onto
 
 $$
@@ -34,14 +42,14 @@ $$
 
 The third coordinate of $P$ determines $\phi$, since sine is strictly increasing on the latitude interval. The first two then determine longitude modulo $2\pi$; the single-chart restriction makes its representative unique. Likewise, $x$ is strictly increasing in $\lambda$ and $y$ is strictly increasing in $\phi$, giving the claimed image rectangle.
 
-For the [surface-area convention](reference-surfaces-and-datums.md), differentiate:
+For the surface-area definition above, differentiate:
 
 $$
 P_\phi=R(-\sin\phi\cos\lambda,-\sin\phi\sin\lambda,\cos\phi),
 \qquad P_\lambda=R(-\cos\phi\sin\lambda,\cos\phi\cos\lambda,0).
 $$
 
-These vectors are orthogonal, with norms $R$ and $R\cos\phi$. Thus $\|P_\phi\times P_\lambda\|=R^2\cos\phi>0$. Applying the [integral of a derivative](../../../Analysis/real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md) to sine gives
+These vectors are orthogonal, with norms $R$ and $R\cos\phi$. Thus $\|P_\phi\times P_\lambda\|=R^2\cos\phi>0$. The density is continuous on the compact rectangle, hence integrable. Write its [product integral as an iterated integral](../../../MeasureTheory/integration/iterated-integrals/product-integral-as-an-iterated-integral.md), then apply the [integral of a derivative](../../../Analysis/real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md) to sine:
 
 $$
 \operatorname{area}(S)
@@ -51,7 +59,7 @@ $$
 
 The rectangle has width $R\Delta\lambda$ and height $R(\sin\phi_2-\sin\phi_1)$, whose product is the same number. This proves the finite-cell equality, not merely an infinitesimal Jacobian identity.
 
-The [canonical spherical grid-cell result](../area-weights-of-spherical-grid-cells/spherical-cell-area-sum.md) uses this expression when $\Delta\lambda=2\pi/m$. It establishes nonnegative weights and their global sum for an ordered latitude partition. Reuse that result for sums; the argument here supplies the geometric projection bridge.
+The [canonical spherical grid-cell result](../area-weights-of-spherical-grid-cells/spherical-cell-area-sum.md) uses this expression when $\Delta\lambda=2\pi/m$. It establishes nonnegative weights and their global sum for an ordered latitude partition; the finite-cell equality identifies those weights with spherical patch and projected rectangle areas.
 
 ## Two equal-angular cells
 
@@ -83,16 +91,17 @@ These formulas are exact for a sphere and a map expressed in the same length uni
 
 ## Depends on
 
-- [Reference surfaces, latitudes and datums](reference-surfaces-and-datums.md)
+- [Reference surfaces and latitude conventions](reference-surfaces-and-datums.md)
 
 ## Proof depends on
 
-- [Reference surfaces, latitudes and datums](reference-surfaces-and-datums.md)
+- [Reference surfaces and latitude conventions](reference-surfaces-and-datums.md)
 - [Spherical coordinate norm identity](../spherical-point-norm-sq.md)
+- [Product integral as an iterated integral](../../../MeasureTheory/integration/iterated-integrals/product-integral-as-an-iterated-integral.md)
 - [Integral of a derivative on an ordered interval](../../../Analysis/real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
 
 ## Sources
 
-- J. P. Snyder, [*Map Projections: A Working Manual*, USGS Professional Paper 1395 (1987)](https://pubs.usgs.gov/pp/1395/report.pdf), §10 “Cylindrical Equal-Area Projection,” pp. 76–85: “Formulas for the sphere,” equations (10-1), (10-2), (10-2a), (10-2b), specialized to standard parallel $0$; §4 “Scale variation and angular distortion,” beginning p. 20.
+- J. P. Snyder, [*Map Projections: A Working Manual*, USGS Professional Paper 1395 (1987)](https://pubs.usgs.gov/pp/1395/report.pdf), §10 “Cylindrical Equal-Area Projection,” pp. 76–85: p. 77, equal-area property and sine-spaced parallels; “Formulas for the sphere,” equations (10-1), (10-2), (10-2a), (10-2b), specialized to standard parallel $0$; §4 “Scale variation and angular distortion,” beginning p. 20.
 - OpenStax, [*Calculus Volume 3*, §6.6 “Surface Integrals”](https://openstax.org/books/calculus-volume-3/pages/6-6-surface-integrals), equation (6.18), for the parametric surface-area definition used in the derivation.
 - Penn State GEOG 160, [§2.3 “What are Map Projections?”](https://courses.ems.psu.edu/geog160/node/1918), equal-area and conformality discussion, for the curricular comparison.

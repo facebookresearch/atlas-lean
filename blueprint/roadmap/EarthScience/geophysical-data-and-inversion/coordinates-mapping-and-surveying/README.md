@@ -4,11 +4,17 @@ This undergraduate route moves from coordinate conventions to observations, map 
 
 ## Reading route
 
-1. **Coordinates and datums.** Read [Reference surfaces, latitudes and datums](reference-surfaces-and-datums.md), alongside the [spherical coordinate norm identity](../spherical-point-norm-sq.md). Identify the surface, latitude convention, prime meridian, units, axis order and datum before comparing two coordinate tuples. A projection changes the coordinate representation; it does not by itself transform the datum.
+1. **Coordinates and datums.** Read [Reference surfaces and latitude conventions](reference-surfaces-and-datums.md), alongside the [spherical coordinate norm identity](../spherical-point-norm-sq.md). Identify the surface, latitude convention, prime meridian, units, axis order and datum before comparing two coordinate tuples. A projection changes the coordinate representation; it does not by itself transform the datum.
 2. **Distance and angle.** Read [Local survey observations](local-survey-observations.md). Work in a fixed orthonormal east–north–up frame and distinguish a measured slope distance from a horizontal distance and a map-grid distance. For planar triangle calculations, use the [triangle geometry reading guide](../../../Geometry/euclidean-geometry/triangle-geometry/reading-guide.md), not spherical formulas.
 3. **Positioning and uncertainty.** Follow the [GNSS pseudorange derivative](../gnss-pseudorange-positioning/gnss-directional-derivative.md) and [first-order propagation of correlated measurement uncertainty](../../../Physics/quantities-and-measurement/propagation-of-measurement-uncertainty/measurement-function-linearized-variance.md). The GNSS clock term is a length, and the derivative excludes a receiver coinciding with its satellite. The covariance formula is exact for a linearization; applying it to a nonlinear observation map is an approximation. Repeated measurements do not remove datum error or a systematic instrument bias.
 4. **Projection and area.** Read the [Lambert cylindrical equal-area capstone](lambert-cylindrical-equal-area.md). Derive the image rectangle and the sphere's area integral. Then compare the two equal-angular cells. Connect this to the [canonical spherical grid-cell weights](../area-weights-of-spherical-grid-cells/spherical-cell-area-sum.md); do not confuse the weights' algebraic telescoping identity with the projection's geometric area argument.
 5. **Raster summaries.** Apply the recipe below. Use [constant preservation](../spatial-interpolation-weights/interpolation-preserves-constant.md) and [range preservation](../spatial-interpolation-weights/interpolation-mem-range.md) as sanity checks, not as claims that interpolation recovers the unknown field.
+
+## Datums and coordinate reference systems
+
+A coordinate tuple is interpretable only with its reference surface, datum, axes and units. In the static model, a **geodetic datum** specifies how a reference ellipsoid is positioned and oriented relative to the Earth. The ellipsoid's shape alone does not specify that placement. Snyder §3 and GEOG 160 §2.4.2 describe this distinction.
+
+For field data, record the datum, latitude convention, coordinate system, axis order and units. For projected coordinates, also record the projection and its parameters. A projection changes the coordinate representation, not the datum by itself. Geographic and projected coordinate reference systems should therefore not be identified by an ellipsoid name or the word “meters” alone. This is interpretation guidance, not a datum-transformation algorithm.
 
 ## When does counting cells measure land area?
 
@@ -24,7 +30,7 @@ $$
 \bar v_A=\sum_i w_i v_i.
 $$
 
-The weights are nonnegative and sum to one, so a constant is preserved and the mean lies between the sample minimum and maximum. This is an application of the existing normalized-weight results, not a new interpolation theorem. The mean equals the true spatial mean if each $v_i$ is the mean over the included part of its cell, or if the field is constant there. A center sample, partial-cell mask and resampling method introduce separate modeling errors. No-data cells must be excluded with a declared denominator, not silently assigned zero.
+The weights are nonnegative and sum to one, so a constant is preserved and the mean lies between the sample minimum and maximum. These are the normalized-weight constant and range properties. The mean equals the true spatial mean if each $v_i$ is the mean over the included part of its cell, or if the field is constant there. A center sample, partial-cell mask and resampling method introduce separate modeling errors. No-data cells must be excluded with a declared denominator, not silently assigned zero.
 
 If all **included whole cells** have the same surface area $a>0$, a binary land count $N$ gives $Na$ and the unweighted mean over them is appropriate. Equal map-cell area gives that premise only for an equal-area projection at a known common scale and for cells inside its valid coverage. Partial cells require fractions. A uniform latitude–longitude grid has equal angular sizes, not generally equal surface areas.
 
@@ -42,12 +48,12 @@ Ellipsoidal geodesics, datum transformations and precise grid-to-ground reductio
 
 ## Articles
 
-- [Reference surfaces, latitudes and datums](reference-surfaces-and-datums.md)
+- [Reference surfaces and latitude conventions](reference-surfaces-and-datums.md)
 - [Local survey observations](local-survey-observations.md)
 - [Lambert cylindrical equal-area capstone](lambert-cylindrical-equal-area.md)
 
 ## Sources
 
-- Penn State GEOG 160: [§2.3, Map Projections](https://courses.ems.psu.edu/geog160/node/1918), [§4.5, Vector Versus Raster](https://courses.ems.psu.edu/geog160/node/1935), [§5.1, Geospatial Data Quality](https://courses.ems.psu.edu/geog160/node/1922), and [§7.3.2, Spatial Resolution](https://courses.ems.psu.edu/geog160/node/1959).
+- Penn State GEOG 160: [§2.2, Coordinate Systems](https://courses.ems.psu.edu/geog160/node/1914), [§2.4, The Nearly Spherical Earth](https://courses.ems.psu.edu/geog160/node/1915), [§2.3, Map Projections](https://courses.ems.psu.edu/geog160/node/1918), [§4.5, Vector Versus Raster](https://courses.ems.psu.edu/geog160/node/1935), [§5.1, Geospatial Data Quality](https://courses.ems.psu.edu/geog160/node/1922), and [§7.3.2, Spatial Resolution](https://courses.ems.psu.edu/geog160/node/1959).
 - University of Texas at Tyler, [CENG 2336 Geomatics, Fall 2026](https://www.uttyler.edu/archive/syllabi/college-of-engineering/civil-and-construction-engineering-and-management/civil-engineering/fall-2026/ceng-2336-031-hazirbaba-fall-2026.pdf), course outcomes 2, 3, 5 and 7.
 - J. P. Snyder, [*Map Projections: A Working Manual* (1987)](https://pubs.usgs.gov/publication/pp1395), §§3, 4 and 10.
