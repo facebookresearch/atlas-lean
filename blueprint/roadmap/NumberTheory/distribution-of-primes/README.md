@@ -7,3 +7,4 @@ Counting primes: prime number theorem, explicit Chebyshev-type bounds, prime gap
 - [Primes in arithmetic progressions](primes-in-progressions/README.md)
 - [Sieve methods](sieve-methods/README.md)
 - [Prime patterns and conjectures](prime-patterns/README.md)
+- [Series indexed by primes](prime-series/README.md)

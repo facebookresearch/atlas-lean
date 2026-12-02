@@ -25,3 +25,4 @@ Representing integers as sums from special sets, and the density of integer sets
 - [Complete sequences](complete-sequences/README.md)
 - [Subset sums of sets of integers](subset-sums-of-sets-of-integers/README.md)
 - [Divisibility and products in sets of integers](divisibility-and-products-in-sets-of-integers/README.md)
+- [Erdős Problem 11 (odd numbers as a squarefree number plus a power of two)](squarefree-plus-power-of-two-for-large-odd-integers.md)

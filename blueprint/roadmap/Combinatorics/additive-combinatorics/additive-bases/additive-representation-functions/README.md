@@ -10,3 +10,4 @@
 - [Associativity of the sum convolution](sum-conv-assoc.md)
 - [Ordered representation count](ordered-representation-count.md)
 - [Positivity of the ordered representation count](ordered-representation-count-pos-iff.md)
+- [Erdős Problem 28 (unbounded representation counts for additive bases of order two)](unbounded-counts-for-order-two-bases.md)
