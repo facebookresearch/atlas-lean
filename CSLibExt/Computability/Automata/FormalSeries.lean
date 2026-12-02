@@ -97,10 +97,10 @@ $(r, \varepsilon) = 0$ (Droste and Kuske, §4). -/
 def IsProper (r : FormalSeries S Sig) : Prop :=
   r.coeff 1 = 0
 
-/-- **Iteration of a series.** $(r^*, w) = \sum_{0 \le n \le |w|} (r^n, w)$. For a proper series
-$r$, the family $(r^n)_{n \ge 0}$ is locally finite, and $r^* = \sum_{n \ge 0} r^n$
-(Droste and Kuske, §4); the iteration is defined only for proper series there. -/
-def iteration [DecidableEq Sig] (r : FormalSeries S Sig) : FormalSeries S Sig :=
+/-- **Iteration of a proper series.** For a proper series $r$, the family of its powers is locally
+finite. The coefficient of $r^*$ on $w$ is the sum of $(r^n, w)$ for $0 \le n \le |w|$
+(Droste and Kuske, §4). -/
+def iteration [DecidableEq Sig] (r : FormalSeries S Sig) (_hr : r.IsProper) : FormalSeries S Sig :=
   .ofCoeff fun w => ∑ n ∈ Finset.range (w.toList.length + 1), (r ^ n).coeff w
 
 theorem support_charSeries [Nontrivial S] (L : Set (FreeMonoid Sig)) [DecidablePred (· ∈ L)] :
@@ -168,7 +168,7 @@ $(r^*, w) = \sum_{0 \le n \le N} (r^n, w)$: the terms with $n > |w|$ vanish, so 
 $\sum_{n \ge 0} r^n$ of the locally finite family of powers. -/
 theorem coeff_iteration_eq_sum {r : FormalSeries S Sig} (hr : r.IsProper)
     {w : FreeMonoid Sig} {N : ℕ} (hN : w.toList.length ≤ N) :
-    (iteration r).coeff w = ∑ n ∈ Finset.range (N + 1), (r ^ n).coeff w := by
+    (iteration r hr).coeff w = ∑ n ∈ Finset.range (N + 1), (r ^ n).coeff w := by
   change ∑ n ∈ Finset.range (w.toList.length + 1), (r ^ n).coeff w = _
   refine Finset.sum_subset (Finset.range_subset_range.2 (by omega)) fun n _ hn => ?_
   exact coeff_pow_eq_zero_of_length_lt hr (by simp only [Finset.mem_range] at hn; omega)

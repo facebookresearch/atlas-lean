@@ -13,6 +13,7 @@ module
 
 import CSLibExt.Computability.Automata.FormalSeries
 import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.LinearAlgebra.Matrix.Notation
 
 /-!
 # Tests for formal power series on a free monoid
@@ -80,6 +81,23 @@ example (w : FreeMonoid Letter) : (ones * ones).coeff w = w.toList.length + 1 :=
   rw [coeff_mul_eq_sum]
   simp
 
+/-! ### Noncommutative coefficients -/
+
+private abbrev M := Matrix (Fin 2) (Fin 2) ℕ
+private def upper : M := !![0, 1; 0, 0]
+private def lower : M := !![0, 0; 1, 0]
+private def constSeries (m : M) : FormalSeries M Letter := .ofCoeff fun _ => m
+
+-- At the empty word there is one cut, so these distinguish scalar order independently of words.
+example : ((constSeries upper * constSeries lower).coeff 1) 0 0 = 1 := by
+  simp [coeff_mul_eq_sum, constSeries, upper, lower]
+
+example : ((hadamard (constSeries lower) (constSeries upper)).coeff 1) 0 0 = 0 := by
+  simp [hadamard, constSeries, upper, lower]
+
+-- An unrestricted truncated sum is not the public iteration: the caller must supply properness.
+example (r : FormalSeries M Letter) : r.IsProper → FormalSeries M Letter := iteration r
+
 /-! ### The unit -/
 
 example : (1 : FormalSeries ℕ Letter).coeff 1 = 1 := by series_decide
@@ -108,25 +126,30 @@ example : ((x + y) ^ 3).coeff (ofList [a, b]) = 0 :=
 /-- Without properness, powers need not vanish on short words. -/
 example : (ones ^ 5).coeff (ofList [a]) = 5 := by series_decide
 
-example : (iteration x).coeff (ofList [a, a, a]) = 1 := by series_decide
+private theorem x_proper : x.IsProper := by series_decide
+private theorem add_xy_proper : (x + y).IsProper := by series_decide
+private theorem mul_xy_proper : (x * y).IsProper := by series_decide
+private theorem add_xx_proper : (x + x).IsProper := by series_decide
 
-example : (iteration x).coeff (ofList [a, b]) = 0 := by series_decide
+example : (iteration x x_proper).coeff (ofList [a, a, a]) = 1 := by series_decide
 
-example : (iteration x).coeff 1 = 1 := by series_decide
+example : (iteration x x_proper).coeff (ofList [a, b]) = 0 := by series_decide
 
-example : (iteration (x + y)).coeff (ofList [b, a, b]) = 1 := by series_decide
+example : (iteration x x_proper).coeff 1 = 1 := by series_decide
 
-example : (iteration (x * y)).coeff (ofList [a, b, a, b]) = 1 := by series_decide
+example : (iteration (x + y) add_xy_proper).coeff (ofList [b, a, b]) = 1 := by series_decide
 
-example : (iteration (x * y)).coeff (ofList [b, a]) = 0 := by series_decide
+example : (iteration (x * y) mul_xy_proper).coeff (ofList [a, b, a, b]) = 1 := by series_decide
+
+example : (iteration (x * y) mul_xy_proper).coeff (ofList [b, a]) = 0 := by series_decide
 
 /-- `(x + x)^*` counts the `2^n` ways to read `aⁿ`. -/
-example : (iteration (x + x)).coeff (ofList [a, a, a]) = 8 := by series_decide
+example : (iteration (x + x) add_xx_proper).coeff (ofList [a, a, a]) = 8 := by series_decide
 
 /-- Summing beyond `|w|` adds nothing. -/
-example : (iteration (x + y)).coeff (ofList [a, b]) =
+example : (iteration (x + y) add_xy_proper).coeff (ofList [a, b]) =
     ∑ n ∈ Finset.range 7, ((x + y) ^ n).coeff (ofList [a, b]) :=
-  coeff_iteration_eq_sum (by series_decide) (by decide)
+  coeff_iteration_eq_sum add_xy_proper (by decide)
 
 /-! ### Supports, characteristic series and the Hadamard product -/
 
