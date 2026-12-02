@@ -15,7 +15,7 @@ writes "On vérifie aisément (cf. [Oe]), en utilisant le théorème des résidu
 le coefficient du monôme de degré $\ell$ de $P$ ($0 \le \ell \le 3$) est majoré par $C_4^\ell 3^{4 - \ell}$"; the exposé defers these computations to [Oe].
 
 The argument: a), b) and c) are [the bound for $J_1$](proposition-one-bound-for-j-one.md), [the bound for $J_2$](proposition-one-bound-for-j-two.md) and
-[the bound for $J_3$](proposition-one-bound-for-j-three.md), which use the residue bounds [(3.4.7)](residue-bound-three-four-seven.md), [(3.4.8)](residue-bound-three-four-eight.md) and
+[the bound for $J_3$](proposition-one-bound-for-j-three.md), which use the residue bounds [(3.4.7)](../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/mellin-inv-sq-mul-inv-sub-half-pow-five.md), [(3.4.8)](residue-bound-three-four-eight.md) and
 [(3.4.9)](residue-bound-three-four-nine.md).
 
 ## Proof depends on

@@ -2,7 +2,7 @@
 
 Let $D$ be a [fundamental discriminant](../../../../algebraic-number-theory/quadratic-fields/imaginary-quadratic-discriminants/is-fundamental-imaginary-quadratic-discr.md), let $\chi_D(m) = \left(\frac{D}{m}\right)$ be the [Kronecker symbol](../../../../congruences/power-residues-reciprocity/kronecker-symbol-and-quadratic-characters/kronecker-sym.md), and let
 $\nu_D = |\mu| \star \chi_D$, so that $\nu_D$ is multiplicative with $\nu_D(p^k) = \chi_D(p)^{k - 1}(1 + \chi_D(p))$
-([values and Euler product of $|\mu| \star \chi_D$](../dedekind-zeta-over-zeta-coefficients.md)). Then for every $n \ge 1$
+([values and Euler product of $|\mu| \star \chi_D$](../../../../zeta-l-functions/dedekind-zeta-functions/abs-moebius-mul-kronecker-sym-values-has.md)). Then for every $n \ge 1$
 
 $$\#\{\beta \in \mathbb{Z}/2n\mathbb{Z} : \beta^2 \equiv D \pmod{4n}\} = \nu_D(n).$$
 
@@ -19,7 +19,7 @@ $\beta = 2\beta'$ with $\beta'^2 \equiv D/4 \pmod{2^k}$, which has one solution 
 
 - [Fundamental imaginary quadratic discriminant](../../../../algebraic-number-theory/quadratic-fields/imaginary-quadratic-discriminants/is-fundamental-imaginary-quadratic-discr.md)
 - [Kronecker symbol](../../../../congruences/power-residues-reciprocity/kronecker-symbol-and-quadratic-characters/kronecker-sym.md), for $\chi_D$
-- [Values and Euler product of $|\mu| \star \chi_D$](../dedekind-zeta-over-zeta-coefficients.md), for $\nu_D$
+- [Values and Euler product of $|\mu| \star \chi_D$](../../../../zeta-l-functions/dedekind-zeta-functions/abs-moebius-mul-kronecker-sym-values-has.md), for $\nu_D$
 
 ## Sources
 
