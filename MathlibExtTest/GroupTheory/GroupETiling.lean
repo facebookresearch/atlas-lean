@@ -15,6 +15,9 @@ import Mathlib.Data.ZMod.Basic
 open MetaMathlibExt
 open scoped Pointwise
 
+-- The public predicate takes a countability instance, as required for this definition.
+example : ∀ {G : Type} [Group G] [Countable G], Finset G → Set G → Prop := @IsETiling
+
 private abbrev C4 := Multiplicative (ZMod 4)
 private abbrev a : C4 := Multiplicative.ofAdd 1
 private abbrev b : C4 := Multiplicative.ofAdd 2
