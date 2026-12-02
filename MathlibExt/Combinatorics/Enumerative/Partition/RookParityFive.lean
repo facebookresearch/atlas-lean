@@ -24,10 +24,10 @@ parity of the number of partitions with max-rook number five.
 
 namespace MetaMathlibExt
 
-namespace maxRookPartitionCount_five_mod_two
-
 open Finset YoungDiagram
 open maxRookPartitionCount_three_genFun (ferrersBoard_eq hasStaircase le_rook_iff_staircase)
+
+namespace RookParity
 
 private theorem rook_transpose (μ : YoungDiagram) :
     boardMaxRookNumber μ.transpose.cells = boardMaxRookNumber μ.cells := by
@@ -37,40 +37,50 @@ private theorem rook_transpose (μ : YoungDiagram) :
   simp only [hasStaircase, mem_transpose, Prod.swap_prod_mk]
   exact ⟨fun h i j hij ↦ h j i (by omega), fun h i j hij ↦ h j i (by omega)⟩
 
-private abbrev Diagram (n : ℕ) :=
-  {μ : YoungDiagram // μ.card = n ∧ boardMaxRookNumber μ.cells = 5}
+private abbrev Diagram (k n : ℕ) :=
+  {μ : YoungDiagram // μ.card = n ∧ boardMaxRookNumber μ.cells = k}
 
-private def diagramEquiv (n : ℕ) :
-    Diagram n ≃ {p : Nat.Partition n // partitionMaxRookNumber p = 5} :=
+private def diagramEquiv (k n : ℕ) :
+    Diagram k n ≃ {p : Nat.Partition n // partitionMaxRookNumber p = k} :=
   (Equiv.subtypeSubtypeEquivSubtypeInter _ _).symm.trans
     (YoungDiagram.equivPartition.subtypeEquiv (fun μ ↦ by
-      change boardMaxRookNumber μ.1.cells = 5 ↔
-        partitionMaxRookNumber (μ.1.toPartition μ.2) = 5
+      change boardMaxRookNumber μ.1.cells = k ↔
+        partitionMaxRookNumber (μ.1.toPartition μ.2) = k
       rw [partitionMaxRookNumber, ferrersBoard_eq, ofPartition_toPartition]))
 
-private def transposeDiagram (n : ℕ) (μ : Diagram n) : Diagram n :=
+private def transposeDiagram (k n : ℕ) (μ : Diagram k n) : Diagram k n :=
   ⟨μ.1.transpose, by simpa [rook_transpose] using μ.2⟩
 
-private abbrev FixedDiagram (n : ℕ) := (transposeDiagram n).fixedPoints
+private abbrev FixedDiagram (k n : ℕ) := (transposeDiagram k n).fixedPoints
 
-private theorem fixed_iff {n : ℕ} (μ : Diagram n) :
-    μ ∈ FixedDiagram n ↔ μ.1.transpose = μ.1 :=
+private theorem fixed_iff {k n : ℕ} (μ : Diagram k n) :
+    μ ∈ FixedDiagram k n ↔ μ.1.transpose = μ.1 :=
   ⟨fun h ↦ congrArg Subtype.val h, fun h ↦ Subtype.ext h⟩
 
-private theorem count_modEq_fixed (n : ℕ) :
-    maxRookPartitionCount 5 n ≡ Nat.card (FixedDiagram n) [MOD 2] := by
+private theorem count_modEq_fixed (k n : ℕ) :
+    maxRookPartitionCount k n ≡ Nat.card (FixedDiagram k n) [MOD 2] := by
   classical
-  let _ : Fintype (Diagram n) := Fintype.ofEquiv _ (diagramEquiv n).symm
+  let _ : Fintype (Diagram k n) := Fintype.ofEquiv _ (diagramEquiv k n).symm
   let _ : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h := Equiv.Perm.card_fixedPoints_modEq (p := 2) (n := 1) (f := transposeDiagram n) (by
+  have h := Equiv.Perm.card_fixedPoints_modEq (p := 2) (n := 1) (f := transposeDiagram k n) (by
     funext μ
-    change transposeDiagram n (transposeDiagram n μ) = μ
+    change transposeDiagram k n (transposeDiagram k n μ) = μ
     exact Subtype.ext (transpose_transpose _))
   rw [Nat.card_eq_fintype_card]
   convert h using 1
   unfold maxRookPartitionCount
-  rw [← Fintype.card_coe, Fintype.card_congr (diagramEquiv n)]
+  rw [← Fintype.card_coe, Fintype.card_congr (diagramEquiv k n)]
   exact Fintype.card_congr (Equiv.subtypeEquivRight (fun _ ↦ by simp))
+
+end RookParity
+
+namespace maxRookPartitionCount_five_mod_two
+
+private abbrev Diagram := RookParity.Diagram 5
+private abbrev FixedDiagram := RookParity.FixedDiagram 5
+private theorem fixed_iff {n : ℕ} (μ : Diagram n) : μ ∈ FixedDiagram n ↔ μ.1.transpose = μ.1 :=
+  RookParity.fixed_iff μ
+private abbrev count_modEq_fixed := RookParity.count_modEq_fixed 5
 
 private theorem rook_eq_five_iff {μ : YoungDiagram} (hsymm : μ.transpose = μ) :
     boardMaxRookNumber μ.cells = 5 ↔
