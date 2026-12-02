@@ -35,5 +35,5 @@ $1$, for $V = \mathbb{Q}_p(\eta)$, the statement is Tate's, the case of the
   of dimension $1$; Theorem 4.40 and Corollary 4.41 (the Sen operator), and §4.4 (Theorem 4.47, from which
   Proposition 4.43 follows).
 - S. Sen, "Continuous cohomology and p-adic Galois representations", Invent. Math. 62 (1980), 89–116,
-  doi:10.1007/BF01391665, listed in Fontaine–Ouyang's bibliography as [Sen80], for Sen's theorem; paywalled, not read
-  here.
+  doi:10.1007/BF01391665: Fontaine–Ouyang attribute Proposition 4.43 to Sen (Fontaine–Ouyang's §4.3.5, p. 105),
+  listing this paper as [Sen80] in their bibliography.

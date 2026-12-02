@@ -62,4 +62,4 @@ Its proof uses the descent steps listed in the expansion note, and:
   restriction to the inertia group is semisimple), through A6, Corollary to Proposition 6, p. III-50 (the case of a
   character with values in $E^\times$ when $K$ contains all conjugates of $E$), A1, Corollary 2 to Theorem 1, p. III-32,
   and §1.1, "Extension of the ground field", pp. III-4–5. Conrad's locator "[S6, III, A6, Cor. 2]" refers to the 2nd
-  edition, A. K. Peters (1998), which was not read; in the 1989 printing A6 has a single corollary.
+  edition, A. K. Peters (1998); in the 1989 printing A6 has a single corollary.
