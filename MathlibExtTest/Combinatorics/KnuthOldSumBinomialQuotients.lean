@@ -43,7 +43,7 @@ namespace MetaMathlibExt
 
 open Finset
 
--- For the identity (1 + t)^1 = t^0 + t^1 at u = 2, v = 1, both sums are -1/3.
+-- For the identity (1 + t)^1 = t^0 + t^1 at u = 2, v = 1, both sides are -1/3.
 -- The right-hand constant term uses binom(4, 2), not binom(3, 2).
 example :
     (-1 : ℂ) * (gammaBinom 3 1)⁻¹ = -1 / 3 ∧
