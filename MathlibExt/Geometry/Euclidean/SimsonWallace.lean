@@ -7,7 +7,9 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import Mathlib.Geometry.Euclidean.Altitude
 public import Mathlib.Geometry.Euclidean.Circumcenter
+import Mathlib.Geometry.Euclidean.Angle.Sphere
 import Mathlib.Analysis.InnerProductSpace.TwoDim
 
 /-!
@@ -16,11 +18,12 @@ import Mathlib.Analysis.InnerProductSpace.TwoDim
 The feet of the perpendiculars from a point of a Euclidean plane to the three side lines of
 an affinely independent triangle are collinear exactly when the point lies on its circumcircle.
 The proof uses the affine line projection formula and a factorization of the signed area of the
-pedal triangle. No distinctness of the three feet is needed for the equivalence.
+pedal triangle. The feet need not be pairwise distinct, but are never all equal. At the
+first vertex their span is its altitude; at its antipode the span is the opposite side.
 
 ## References
 
-* R. A. Johnson, *Modern Geometry* (1929), §192, p. 137.
+* R. A. Johnson, *Modern Geometry* (1929), §§192–193, pp. 137–138.
 * K. S. Kedlaya, *Geometry Unbound* (2006), Theorem 6.4.1.
 -/
 
@@ -76,6 +79,8 @@ private theorem pedal_determinant {m n k x y : ℝ}
   field_simp [hm, hn, hL]
   rw [← h]
   ring
+
+section
 
 variable [Fact (Module.finrank ℝ V = 2)]
 
@@ -137,7 +142,7 @@ private theorem exists_pair_coeffs (ρ : Orientation ℝ V (Fin 2)) {u v : V}
 Euclidean affine space, the three orthogonal projections of a point to the side lines are
 collinear if and only if the point belongs to the triangle's circumcircle. The feet need not
 be distinct. -/
-theorem collinear_orthogonalProjectionSpan_faceOpposite_iff_mem_circumsphere
+private theorem collinear_orthogonalProjectionSpan_faceOpposite_iff_mem_circumsphere
     (s : Triangle ℝ P) (p : P) :
     Collinear ℝ ({((s.faceOpposite 2).orthogonalProjectionSpan p : P),
       ((s.faceOpposite 1).orthogonalProjectionSpan p : P),
@@ -280,5 +285,114 @@ theorem collinear_orthogonalProjectionSpan_faceOpposite_iff_mem_circumsphere
     or_iff_left huv, mul_eq_zero, or_iff_right hfactor, sub_eq_zero, mem_sphere,
     circumsphere_center, circumsphere_radius]
   exact sq_eq_sq₀ dist_nonneg s.circumradius_nonneg
+
+end
+
+private theorem orthogonalProjection_line_eq_right_of_isDiameter {a b p : P}
+    {s : Sphere P} (hp : s.IsDiameter a p) (hb : b ∈ s) :
+    (orthogonalProjection line[ℝ, a, b] p : P) = b := by
+  apply coe_orthogonalProjection_eq_iff_mem.mpr
+  refine ⟨right_mem_affineSpan_pair ℝ a b, ?_⟩
+  rw [direction_affineSpan, vectorSpan_pair, Submodule.mem_orthogonal_singleton_iff_inner_right]
+  apply (InnerProductGeometry.inner_eq_zero_iff_angle_eq_pi_div_two _ _).mpr
+  exact (Sphere.angle_eq_pi_div_two_iff_mem_sphere_of_isDiameter hp).mpr hb
+
+private theorem span_eq_line_of_collinear_nontrivial {t : Set P}
+    (h : Collinear ℝ t) (hn : t.Nontrivial) :
+    ∃ x y : P, x ≠ y ∧ affineSpan ℝ t = line[ℝ, x, y] := by
+  obtain ⟨x, hx, y, hy, hxy⟩ := hn
+  refine ⟨x, y, hxy, le_antisymm (affineSpan_le.mpr ?_) (affineSpan_mono _ ?_)⟩
+  · exact fun z hz ↦ h.mem_affineSpan_of_mem_of_ne hx hy hz hxy
+  · exact Set.pair_subset hx hy
+
+private theorem three_feet_nontrivial {a b c p : P} (h : ¬ Collinear ℝ ({a, b, c} : Set P)) :
+    ({(orthogonalProjection line[ℝ, a, b] p : P),
+      (orthogonalProjection line[ℝ, a, c] p : P),
+      (orthogonalProjection line[ℝ, b, c] p : P)} : Set P).Nontrivial := by
+  let x : P := orthogonalProjection line[ℝ, a, b] p
+  let y : P := orthogonalProjection line[ℝ, a, c] p
+  let z : P := orthogonalProjection line[ℝ, b, c] p
+  change ({x, y, z} : Set P).Nontrivial
+  rcases eq_or_ne x y with hxy | hxy
+  · rcases eq_or_ne x z with hxz | hxz
+    · have hx₁ : x ∈ line[ℝ, a, b] := orthogonalProjection_mem _
+      have hx₂ : x ∈ line[ℝ, a, c] := by
+        rw [hxy]
+        exact orthogonalProjection_mem _
+      have hx₃ : x ∈ line[ℝ, b, c] := by
+        rw [hxz]
+        exact orthogonalProjection_mem _
+      have ha₁ := left_mem_affineSpan_pair ℝ a b
+      have ha₂ := left_mem_affineSpan_pair ℝ a c
+      exfalso
+      rcases eq_or_ne x a with hxa | hxa
+      · exact h (collinear_triple_of_mem_affineSpan_pair (hxa ▸ hx₃)
+          (left_mem_affineSpan_pair ℝ b c) (right_mem_affineSpan_pair ℝ b c))
+      · have hab := affineSpan_pair_eq_of_mem_of_mem_of_ne ha₁ hx₁ hxa.symm
+        have hac := affineSpan_pair_eq_of_mem_of_mem_of_ne ha₂ hx₂ hxa.symm
+        have hc : c ∈ line[ℝ, a, b] := (hac.symm.trans hab) ▸ right_mem_affineSpan_pair ℝ a c
+        exact h (collinear_triple_of_mem_affineSpan_pair ha₁ (right_mem_affineSpan_pair ℝ a b) hc)
+    · exact ⟨x, by simp, z, by simp, hxz⟩
+  · exact ⟨x, by simp, y, by simp, hxy⟩
+
+variable [Fact (Module.finrank ℝ V = 2)] in
+/-- **Simson–Wallace theorem.** In a two-dimensional real Euclidean affine space, the feet
+of a point on the three side lines of a nondegenerate triangle are collinear exactly on
+the circumcircle. The feet are never all equal, so in the collinear case their affine
+span is a line. At vertex `0` this is the altitude from that vertex; at its antipode on
+the circumcircle it is the opposite side line. -/
+theorem simson_wallace (s : Triangle ℝ P) :
+    let feet (p : P) : Set P :=
+      {((s.faceOpposite 2).orthogonalProjectionSpan p : P),
+       ((s.faceOpposite 1).orthogonalProjectionSpan p : P),
+       ((s.faceOpposite 0).orthogonalProjectionSpan p : P)}
+    (∀ p, Collinear ℝ (feet p) ↔ p ∈ s.circumsphere) ∧
+      (∀ p, (feet p).Nontrivial) ∧
+      (∀ p ∈ s.circumsphere, ∃ x y : P, x ≠ y ∧ affineSpan ℝ (feet p) = line[ℝ, x, y]) ∧
+      affineSpan ℝ (feet (s.points 0)) = s.altitude 0 ∧
+      ∀ p : P, s.circumsphere.IsDiameter (s.points 0) p →
+        affineSpan ℝ (feet p) = line[ℝ, s.points 1, s.points 2] := by
+  dsimp only
+  let a := s.points 0
+  let b := s.points 1
+  let c := s.points 2
+  have h2 (p : P) : ((s.faceOpposite 2).orthogonalProjectionSpan p : P) =
+      (orthogonalProjection line[ℝ, a, b] p : P) :=
+    orthogonalProjectionSpan_faceOpposite_eq_line s p 2 0 1 (by ext i; fin_cases i <;> decide)
+  have h1 (p : P) : ((s.faceOpposite 1).orthogonalProjectionSpan p : P) =
+      (orthogonalProjection line[ℝ, a, c] p : P) :=
+    orthogonalProjectionSpan_faceOpposite_eq_line s p 1 0 2 (by ext i; fin_cases i <;> decide)
+  have h0 (p : P) : ((s.faceOpposite 0).orthogonalProjectionSpan p : P) =
+      (orthogonalProjection line[ℝ, b, c] p : P) :=
+    orthogonalProjectionSpan_faceOpposite_eq_line s p 0 1 2 (by ext i; fin_cases i <;> decide)
+  have hnc : ¬ Collinear ℝ ({a, b, c} : Set P) :=
+    (affineIndependent_iff_not_collinear_of_ne (k := ℝ) (p := s.points)
+      (by decide : (0 : Fin 3) ≠ 1) (by decide : (0 : Fin 3) ≠ 2)
+      (by decide : (1 : Fin 3) ≠ 2)).mp s.independent
+  refine ⟨collinear_orthogonalProjectionSpan_faceOpposite_iff_mem_circumsphere s, ?_, ?_, ?_, ?_⟩
+  · intro p
+    rw [h2, h1, h0]
+    exact three_feet_nontrivial hnc
+  · intro p hp
+    apply span_eq_line_of_collinear_nontrivial
+    · exact (collinear_orthogonalProjectionSpan_faceOpposite_iff_mem_circumsphere s p).mpr hp
+    · rw [h2, h1, h0]
+      exact three_feet_nontrivial hnc
+  · rw [h2, h1, orthogonalProjection_eq_self_iff.mpr (left_mem_affineSpan_pair ℝ a b),
+      orthogonalProjection_eq_self_iff.mpr (left_mem_affineSpan_pair ℝ a c)]
+    simp only [Set.insert_idem]
+    change line[ℝ, a, s.altitudeFoot 0] = s.altitude 0
+    rw [AffineSubspace.affineSpan_pair_comm, s.affineSpan_pair_altitudeFoot_eq_altitude]
+  · intro p hp
+    rw [h2, h1, h0, orthogonalProjection_line_eq_right_of_isDiameter hp (s.mem_circumsphere 1),
+      orthogonalProjection_line_eq_right_of_isDiameter hp (s.mem_circumsphere 2)]
+    apply le_antisymm (affineSpan_le.mpr ?_) (affineSpan_mono _ ?_)
+    · intro q hq
+      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hq
+      rcases hq with rfl | rfl | rfl
+      · exact left_mem_affineSpan_pair ℝ b c
+      · exact right_mem_affineSpan_pair ℝ b c
+      · exact orthogonalProjection_mem _
+    · exact Set.pair_subset (by simp) (by simp)
 
 end Affine.Simplex
