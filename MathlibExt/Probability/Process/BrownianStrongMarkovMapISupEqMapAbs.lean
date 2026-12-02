@@ -16,12 +16,12 @@ import Mathlib.Topology.Order.Compact
 import Mathlib.Topology.UniformSpace.HeineCantor
 
 /-!
-# The running maximum of Brownian motion has the law of `|B_t|`
+# The Brownian reflection principle and the law of the running maximum
 
-The running maximum of a real Brownian motion with measurable coordinates and continuous paths
-has the same law as the absolute value of its terminal coordinate at positive times.
-The proof uses symmetry after the first crossing on finite grids, continuity of the paths,
-and dominated convergence to compare tail probabilities.
+For a positive time, the probability that a continuous Brownian path reaches a level `a ≥ 0`
+while ending at or below `b ≤ a` equals the Gaussian upper tail at `2 * a - b`.
+The proof reflects the final increment after the first grid crossing and takes the mesh to zero.
+The marginal law of the running maximum is the law of the absolute terminal value.
 
 ## References
 
@@ -41,26 +41,26 @@ namespace MathlibExt.Probability.BrownianStrongMarkovWanted
 
 private theorem increment_sign_symmetry {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ} (hB : IsBrownianReal B P)
-    (hBm : ∀ t, Measurable (B t)) {s t : ℝ≥0} (hst : s ≤ t) :
-    P {ω | B t ω - B s ω < 0} = P {ω | 0 < B t ω - B s ω} := by
+    (hBm : ∀ t, Measurable (B t)) {s t : ℝ≥0} (hst : s ≤ t) (c : ℝ) :
+    P {ω | B t ω - B s ω < -c} = P {ω | c < B t ω - B s ω} := by
   have hlaw : HasLaw (fun ω ↦ B t ω - B s ω) (gaussianReal 0 (t - s)) P := by
     simpa only [add_tsub_cancel_of_le hst] using (hB.shift s).hasLaw_eval (t - s)
   have hneg : HasLaw (fun ω ↦ -(B t ω - B s ω)) (gaussianReal 0 (t - s)) P := by
     simpa only [neg_zero, Pi.neg_def] using gaussianReal_neg hlaw
   have heq := hlaw.map_eq.trans hneg.map_eq.symm
   have hm : Measurable (fun ω ↦ B t ω - B s ω) := (hBm t).sub (hBm s)
-  have h := congrArg (fun μ : Measure ℝ ↦ μ (Set.Ioi 0)) heq
+  have h := congrArg (fun μ : Measure ℝ ↦ μ (Set.Ioi c)) heq
   rw [Measure.map_apply hm measurableSet_Ioi,
     Measure.map_apply (show Measurable (fun ω ↦ -(B t ω - B s ω)) from hm.neg)
       measurableSet_Ioi] at h
-  simpa only [Set.preimage, Set.mem_Ioi, neg_pos] using h.symm
+  simpa only [Set.preimage, Set.mem_Ioi, lt_neg] using h.symm
 
 private theorem past_increment_sign_symmetry {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ} (hB : IsBrownianReal B P)
     (hBm : ∀ t, Measurable (B t)) {s t : ℝ≥0} (hst : s ≤ t) {A : Set Ω}
     (hA : MeasurableSet[MeasurableSpace.comap
-      (fun ω (u : Set.Iic s) ↦ B u ω) inferInstance] A) :
-    P (A ∩ {ω | B t ω < B s ω}) = P (A ∩ {ω | B s ω < B t ω}) := by
+      (fun ω (u : Set.Iic s) ↦ B u ω) inferInstance] A) (c : ℝ) :
+    P (A ∩ {ω | B t ω - B s ω < -c}) = P (A ∩ {ω | c < B t ω - B s ω}) := by
   have hi : IndepFun (fun ω ↦ B t ω - B s ω)
       (fun ω (u : Set.Iic s) ↦ B u ω) P := by
     have h := (hB.toIsPreBrownianReal.indepFun_shift s).comp
@@ -69,12 +69,11 @@ private theorem past_increment_sign_symmetry {Ω : Type*} [MeasurableSpace Ω]
   have hm : Measurable[MeasurableSpace.comap
       (fun ω ↦ B t ω - B s ω) inferInstance] (fun ω ↦ B t ω - B s ω) :=
     Measurable.of_comap_le le_rfl
-  have hn := hi.symm.meas_inter (t := {ω | B t ω - B s ω < 0}) hA
+  have hn := hi.symm.meas_inter (t := {ω | B t ω - B s ω < -c}) hA
     (measurableSet_lt hm measurable_const)
-  have hp := hi.symm.meas_inter (t := {ω | 0 < B t ω - B s ω}) hA
+  have hp := hi.symm.meas_inter (t := {ω | c < B t ω - B s ω}) hA
     (measurableSet_lt measurable_const hm)
-  simpa only [sub_neg, sub_pos] using hn.trans
-    ((congrArg (P A * ·) (increment_sign_symmetry hB hBm hst)).trans hp.symm)
+  exact hn.trans ((congrArg (P A * ·) (increment_sign_symmetry hB hBm hst c)).trans hp.symm)
 
 private def firstCross {Ω : Type*} (B : ℝ≥0 → Ω → ℝ) (q : ℕ → ℝ≥0)
     (a : ℝ) (i : ℕ) : Set Ω :=
@@ -112,22 +111,27 @@ private theorem disjoint_firstCross {Ω : Type*} {B : ℝ≥0 → Ω → ℝ}
 private theorem finite_crossing_symmetry {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ} (hB : IsBrownianReal B P)
     (hBm : ∀ t, Measurable (B t)) {q : ℕ → ℝ≥0} (hq : Monotone q)
-    {t : ℝ≥0} (n : ℕ) (hqt : ∀ i ≤ n, q i ≤ t) (a : ℝ) :
-    P (⋃ i ∈ Finset.range (n + 1), firstCross B q a i ∩ {ω | B t ω < B (q i) ω}) =
-      P (⋃ i ∈ Finset.range (n + 1), firstCross B q a i ∩ {ω | B (q i) ω < B t ω}) := by
+    {t : ℝ≥0} (n : ℕ) (hqt : ∀ i ≤ n, q i ≤ t) (a c : ℝ) :
+    P (⋃ i ∈ Finset.range (n + 1), firstCross B q a i ∩ {ω | B t ω + c < B (q i) ω}) =
+      P (⋃ i ∈ Finset.range (n + 1), firstCross B q a i ∩ {ω | B (q i) ω < B t ω - c}) := by
   rw [measure_biUnion_finset, measure_biUnion_finset]
   · apply Finset.sum_congr rfl
     intro i hi
+    have hL : {ω | B t ω + c < B (q i) ω} = {ω | B t ω - B (q i) ω < -c} := by
+      ext ω; change (_ < _) ↔ (_ < _); constructor <;> intro h <;> linarith
+    have hR : {ω | B (q i) ω < B t ω - c} = {ω | c < B t ω - B (q i) ω} := by
+      ext ω; change (_ < _) ↔ (_ < _); constructor <;> intro h <;> linarith
+    rw [hL, hR]
     exact past_increment_sign_symmetry hB hBm (hqt i (Nat.le_of_lt_succ (Finset.mem_range.mp hi)))
-      (measurable_firstCross_past hq a i)
+      (measurable_firstCross_past hq a i) c
   · intro i hi j hj hij
     exact (disjoint_firstCross q a hij).mono Set.inter_subset_left Set.inter_subset_left
   · intro i hi
-    exact (measurable_firstCross hBm q a i).inter (measurableSet_lt (hBm (q i)) (hBm t))
+    exact (measurable_firstCross hBm q a i).inter (measurableSet_lt (hBm _) ((hBm t).sub_const c))
   · intro i hi j hj hij
     exact (disjoint_firstCross q a hij).mono Set.inter_subset_left Set.inter_subset_left
   · intro i hi
-    exact (measurable_firstCross hBm q a i).inter (measurableSet_lt (hBm t) (hBm (q i)))
+    exact (measurable_firstCross hBm q a i).inter (measurableSet_lt ((hBm t).add_const c) (hBm _))
 
 private noncomputable def grid (t : ℝ≥0) (n i : ℕ) : ℝ≥0 := (i : ℝ≥0) * t / (n + 1)
 
@@ -219,63 +223,51 @@ private theorem bounded_path {Ω : Type*} {B : ℝ≥0 → Ω → ℝ}
     (hcont ω).comp continuous_subtype_val
   simpa only [Set.image_univ] using isCompact_univ.bddAbove_image hc.continuousOn
 
-private noncomputable def crossingLeft {Ω : Type*} (B : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (a : ℝ)
-    (n : ℕ) : Set Ω :=
-  ⋃ i ∈ Finset.range (n + 2), firstCross B (grid t n) a i ∩ {ω | B t ω < B (grid t n i) ω}
-
-private noncomputable def crossingRight {Ω : Type*} (B : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (a : ℝ)
-    (n : ℕ) : Set Ω :=
-  ⋃ i ∈ Finset.range (n + 2), firstCross B (grid t n) a i ∩ {ω | B (grid t n i) ω < B t ω}
-
-private theorem crossing_events_eventually {Ω : Type*} [MeasurableSpace Ω]
-    {B : ℝ≥0 → Ω → ℝ} (hcont : ∀ ω, Continuous fun t ↦ B t ω)
-    (ω : Ω) {t : ℝ≥0} (ht : 0 < t) {a : ℝ} (h0 : B 0 ω < a) (hBt : B t ω ≠ a) :
-    ∀ᶠ n : ℕ in atTop,
-      (ω ∈ crossingLeft B t a n ↔ a < ⨆ s : Set.Icc (0 : ℝ≥0) t, B s ω ∧ B t ω < a) ∧
-      (ω ∈ crossingRight B t a n ↔ a < ⨆ s : Set.Icc (0 : ℝ≥0) t, B s ω ∧ a < B t ω) := by
-  classical
+-- A first-crossing grid point converges to the barrier from above. Hence any test that
+-- is constant on a right neighbourhood of the barrier eventually gives its barrier value.
+private theorem crossing_test_eventually {Ω : Type*} [MeasurableSpace Ω] {B : ℝ≥0 → Ω → ℝ}
+    (hcont : ∀ ω, Continuous fun t ↦ B t ω) (ω : Ω) {t : ℝ≥0} (ht : 0 < t)
+    {a : ℝ} (h0 : B 0 ω < a) (test : ℝ → Prop)
+    (hloc : ∃ δ > 0, ∀ z, a < z → z < a + δ → (test z ↔ test a)) :
+    ∀ᶠ n : ℕ in atTop, (∃ i ≤ n + 1, ω ∈ firstCross B (grid t n) a i ∧
+      test (B (grid t n i) ω)) ↔ a < ⨆ s : Set.Icc (0 : ℝ≥0) t, B s ω ∧ test a := by
   have : Nonempty (Set.Icc (0 : ℝ≥0) t) := ⟨⟨0, bot_le, bot_le⟩⟩
   by_cases hS : a < ⨆ s : Set.Icc (0 : ℝ≥0) t, B s ω
-  · have hs := (lt_ciSup_iff (bounded_path hcont ω t)).mp hS
-    have heps : 0 < |B t ω - a| := abs_pos.mpr (sub_ne_zero.mpr hBt)
-    filter_upwards [crossing_overshoot_eventually hcont ω ht h0 hs heps] with n hn
-    obtain ⟨i, hib, hic, hiv⟩ := hn
-    have huniq {j : ℕ} (hj : ω ∈ firstCross B (grid t n) a j) : j = i := by
-      by_contra h
-      exact Set.disjoint_left.mp (disjoint_firstCross (grid t n) a h) hj hic
-    have hL : ω ∈ crossingLeft B t a n ↔ B t ω < B (grid t n i) ω := by
-      simp only [crossingLeft, Set.mem_iUnion, Set.mem_inter_iff]
-      constructor
-      · rintro ⟨j, hjb, hjc, hjv⟩
-        simpa only [huniq hjc, Set.mem_ofPred_eq] using hjv
-      · intro h
-        exact ⟨i, Finset.mem_range.mpr (by omega), hic, h⟩
-    have hR : ω ∈ crossingRight B t a n ↔ B (grid t n i) ω < B t ω := by
-      simp only [crossingRight, Set.mem_iUnion, Set.mem_inter_iff]
-      constructor
-      · rintro ⟨j, hjb, hjc, hjv⟩
-        simpa only [huniq hjc, Set.mem_ofPred_eq] using hjv
-      · intro h
-        exact ⟨i, Finset.mem_range.mpr (by omega), hic, h⟩
-    rw [hL, hR]
-    rcases lt_or_gt_of_ne hBt with h | h
-    · have hi := hic.1
-      exact ⟨by simp [hS, h, h.trans hi], by simp [hS, h.not_gt, (h.trans hi).not_gt]⟩
-    · have hi : B (grid t n i) ω < B t ω := by
-        rw [abs_of_pos (sub_pos.mpr h)] at hiv
-        linarith
-      exact ⟨by simp [hS, h.not_gt, hi.not_gt], by simp [hS, h, hi]⟩
+  · obtain ⟨δ, hδ, hh⟩ := hloc
+    have hs := (lt_ciSup_iff (bounded_path hcont ω t)).mp hS
+    filter_upwards [crossing_overshoot_eventually hcont ω ht h0 hs hδ] with n h
+    obtain ⟨i, hi, hc, hz⟩ := h
+    have he := hh _ hc.1 hz
+    constructor
+    · rintro ⟨j, _, hj, hv⟩
+      have hji : j = i := by
+        by_contra hn
+        exact Set.disjoint_left.mp (disjoint_firstCross (grid t n) a hn) hj hc
+      exact ⟨hS, he.mp (hji ▸ hv)⟩
+    · rintro ⟨_, hv⟩
+      exact ⟨i, hi, hc, he.mpr hv⟩
   · apply Eventually.of_forall
     intro n
-    have hnone {i : ℕ} (hi : i ∈ Finset.range (n + 2)) : ω ∉ firstCross B (grid t n) a i := by
-      intro hc
-      have hib : i ≤ n + 1 := by have := Finset.mem_range.mp hi; omega
-      have hle := le_ciSup (bounded_path hcont ω t)
-        (⟨grid t n i, bot_le, grid_le t n hib⟩ : Set.Icc (0 : ℝ≥0) t)
-      exact hS (hc.1.trans_le hle)
-    constructor <;> simp only [hS, false_and, iff_false, crossingLeft, crossingRight,
-      Set.mem_iUnion, Set.mem_inter_iff, not_exists, not_and]
-    all_goals intro i hi hc; exact (hnone hi hc).elim
+    constructor
+    · rintro ⟨i, hi, hc, _⟩
+      exact (hS (hc.1.trans_le (le_ciSup (bounded_path hcont ω t)
+        ⟨grid t n i, bot_le, grid_le t n hi⟩))).elim
+    · rintro ⟨h, _⟩
+      exact (hS h).elim
+
+private theorem locally_lt_right {a v : ℝ} (hv : v ≠ a) :
+    ∃ δ > 0, ∀ z, a < z → z < a + δ → (v < z ↔ v < a) := by
+  rcases lt_or_gt_of_ne hv with h | h
+  · exact ⟨1, one_pos, fun _ hz _ ↦ iff_of_true (h.trans hz) h⟩
+  · refine ⟨v - a, sub_pos.mpr h, fun z _ hz ↦ iff_of_false ?_ h.not_gt⟩
+    linarith
+
+private theorem locally_gt_right {a v : ℝ} (hv : v ≠ a) :
+    ∃ δ > 0, ∀ z, a < z → z < a + δ → (z < v ↔ a < v) := by
+  rcases lt_or_gt_of_ne hv with h | h
+  · exact ⟨1, one_pos, fun _ hz _ ↦ iff_of_false (h.trans hz).not_gt h.not_gt⟩
+  · refine ⟨v - a, sub_pos.mpr h, fun z _ hz ↦ iff_of_true ?_ h⟩
+    linarith
 
 private theorem measurable_sup {Ω : Type*} [MeasurableSpace Ω]
     {B : ℝ≥0 → Ω → ℝ} (hBm : ∀ t, Measurable (B t))
@@ -340,58 +332,58 @@ private theorem tendsto_measure_of_eventually_mem {Ω : Type*} [MeasurableSpace 
   simpa only [lintegral_indicator (hA _), lintegral_indicator hC, lintegral_const,
     Measure.restrict_apply_univ, one_mul] using hi
 
-private theorem strict_reflection_tail {Ω : Type*} [MeasurableSpace Ω]
+private theorem joint_reflection_strict {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ} (hB : IsBrownianReal B P)
     (hBm : ∀ t, Measurable (B t)) (hcont : ∀ ω, Continuous fun t ↦ B t ω)
-    {t : ℝ≥0} (ht : 0 < t) {a : ℝ} (ha : 0 < a) :
-    P {ω | a < ⨆ s : Set.Icc (0 : ℝ≥0) t, B s ω ∧ B t ω < a} = P {ω | a < B t ω} := by
+    {t : ℝ≥0} (ht : 0 < t) {a b : ℝ} (ha : 0 < a) (hb : b ≤ a) :
+    P {ω | a < ⨆ s : Set.Icc (0 : ℝ≥0) t, B s ω ∧ B t ω < b} = P {ω | 2 * a - b < B t ω} := by
+  let c := a - b
+  let L (n : ℕ) := ⋃ i ∈ Finset.range (n + 2), firstCross B (grid t n) a i ∩
+    {ω | B t ω + c < B (grid t n i) ω}
+  let R (n : ℕ) := ⋃ i ∈ Finset.range (n + 2), firstCross B (grid t n) a i ∩
+    {ω | B (grid t n i) ω < B t ω - c}
   have : IsProbabilityMeasure P := (hB.hasLaw_eval t).isProbabilityMeasure
   have : NullSingletonClass (gaussianReal 0 t) := nullSingletonClass_gaussianReal ht.ne'
-  have hnull : P {ω | B t ω = a} = 0 := by
-    simpa only [Set.ofPred_eq_eq_singleton, measure_singleton] using
-      (hB.hasLaw_eval t).measure_eq (p := fun x ↦ x = a) (measurableSet_singleton a)
-  have hne : ∀ᵐ ω ∂P, B t ω ≠ a := by
-    simpa only [ae_iff, not_not] using hnull
-  have hae : ∀ᵐ ω ∂P, ∀ᶠ n in atTop,
-      (ω ∈ crossingLeft B t a n ↔ a < ⨆ s : Set.Icc (0 : ℝ≥0) t, B s ω ∧ B t ω < a) ∧
-      (ω ∈ crossingRight B t a n ↔ a < ⨆ s : Set.Icc (0 : ℝ≥0) t, B s ω ∧ a < B t ω) := by
-    filter_upwards [hB.eval_zero_ae_eq_zero, hne] with ω h0 hω
-    exact crossing_events_eventually hcont ω ht (by simpa only [h0] using ha) hω
-  have hml (n : ℕ) : MeasurableSet (crossingLeft B t a n) := by
-    apply MeasurableSet.iUnion
-    intro i
-    apply MeasurableSet.iUnion
-    intro hi
-    exact (measurable_firstCross hBm (grid t n) a i).inter
-      (measurableSet_lt (hBm t) (hBm (grid t n i)))
-  have hmr (n : ℕ) : MeasurableSet (crossingRight B t a n) := by
-    apply MeasurableSet.iUnion
-    intro i
-    apply MeasurableSet.iUnion
-    intro hi
-    exact (measurable_firstCross hBm (grid t n) a i).inter
-      (measurableSet_lt (hBm (grid t n i)) (hBm t))
-  have hms : MeasurableSet {ω | a < ⨆ s : Set.Icc (0 : ℝ≥0) t, B s ω} :=
-    measurableSet_lt measurable_const (measurable_sup hBm hcont t)
-  have hL := tendsto_measure_of_eventually_mem hml
-    (hms.inter (measurableSet_lt (hBm t) measurable_const))
-    (hae.mono fun _ h ↦ h.mono fun _ hn ↦ hn.1)
-  have hR := tendsto_measure_of_eventually_mem (P := P) hmr
-    (hms.inter (measurableSet_lt measurable_const (hBm t)))
-    (hae.mono fun _ h ↦ h.mono fun _ hn ↦ hn.2)
-  have heq (n : ℕ) : P (crossingLeft B t a n) = P (crossingRight B t a n) := by
-    exact finite_crossing_symmetry hB hBm (grid_mono t n) (n + 1) (fun i hi ↦ grid_le t n hi) a
-  have hL' : Tendsto (fun n ↦ P (crossingRight B t a n)) atTop
-      (𝓝 (P {ω | a < ⨆ s : Set.Icc (0 : ℝ≥0) t, B s ω ∧ B t ω < a})) := by
-    simpa only [heq, ← Set.ofPred_and] using hL
-  have hres := tendsto_nhds_unique hL' hR
-  have hset : {ω | a < ⨆ s : Set.Icc (0 : ℝ≥0) t, B s ω ∧ a < B t ω} = {ω | a < B t ω} := by
-    ext ω
-    constructor
-    · exact And.right
-    · intro hω
-      exact ⟨hω.trans_le (le_ciSup (bounded_path hcont ω t) ⟨t, bot_le, le_rfl⟩), hω⟩
-  simpa only [← Set.ofPred_and, hset] using hres
+  have hne (v : ℝ) : ∀ᵐ ω ∂P, B t ω ≠ v := by
+    apply ae_iff.mpr
+    simpa only [not_not, Set.ofPred_eq_eq_singleton, measure_singleton] using
+      (hB.hasLaw_eval t).measure_eq (p := fun x ↦ x = v) (measurableSet_singleton v)
+  have hS := measurable_sup hBm hcont t
+  have hmL (n : ℕ) : MeasurableSet (L n) := by
+    exact MeasurableSet.iUnion fun i ↦ MeasurableSet.iUnion fun _ ↦
+      (measurable_firstCross hBm _ _ _).inter (measurableSet_lt ((hBm t).add_const c) (hBm _))
+  have hmR (n : ℕ) : MeasurableSet (R n) := by
+    exact MeasurableSet.iUnion fun i ↦ MeasurableSet.iUnion fun _ ↦
+      (measurable_firstCross hBm _ _ _).inter (measurableSet_lt (hBm _) ((hBm t).sub_const c))
+  have hL := tendsto_measure_of_eventually_mem (P := P) hmL
+    ((measurableSet_lt measurable_const hS).inter (measurableSet_lt (hBm t) measurable_const))
+    (C := {ω | a < ⨆ s : Set.Icc (0 : ℝ≥0) t, B s ω} ∩ {ω | B t ω < b}) (by
+      filter_upwards [hB.eval_zero_ae_eq_zero, hne b] with ω hz hv
+      have hd : B t ω + c ≠ a := by intro he; apply hv; dsimp [c] at he; linarith
+      have h := crossing_test_eventually hcont ω ht (hz ▸ ha) (fun z ↦ B t ω + c < z)
+        (locally_lt_right hd)
+      have hcut : B t ω + c < a ↔ B t ω < b := by dsimp [c]; constructor <;> intro he <;> linarith
+      simpa only [L, Set.mem_iUnion, Finset.mem_range, Nat.lt_succ_iff, Set.mem_inter_iff,
+        Set.mem_ofPred_eq, exists_prop, hcut] using h)
+  have hR := tendsto_measure_of_eventually_mem (P := P) hmR
+    (measurableSet_lt measurable_const (hBm t)) (C := {ω | 2 * a - b < B t ω}) (by
+      filter_upwards [hB.eval_zero_ae_eq_zero, hne (2 * a - b)] with ω hz hv
+      have hd : B t ω - c ≠ a := by intro he; apply hv; dsimp [c] at he; linarith
+      have h := crossing_test_eventually hcont ω ht (hz ▸ ha) (fun z ↦ z < B t ω - c)
+        (locally_gt_right hd)
+      have hcut : (a < ⨆ s : Set.Icc (0 : ℝ≥0) t, B s ω ∧ a < B t ω - c) ↔ 2 * a - b < B t ω := by
+        constructor
+        · rintro ⟨_, h⟩; dsimp [c] at h; linarith
+        · intro hv
+          have hle := le_ciSup (bounded_path hcont ω t) (⟨t, bot_le, le_rfl⟩ : Set.Icc 0 t)
+          constructor
+          · linarith
+          · dsimp [c]; linarith
+      simpa only [R, Set.mem_iUnion, Finset.mem_range, Nat.lt_succ_iff, Set.mem_inter_iff,
+        Set.mem_ofPred_eq, exists_prop, hcut] using h)
+  have he (n : ℕ) : P (L n) = P (R n) :=
+    finite_crossing_symmetry hB hBm (grid_mono t n) (n + 1) (fun i hi ↦ grid_le t n hi) a c
+  exact tendsto_nhds_unique (hL.congr he) hR
 
 private theorem positive_reflection_tail {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ} (hB : IsBrownianReal B P)
@@ -439,7 +431,10 @@ private theorem positive_reflection_tail {Ω : Type*} [MeasurableSpace Ω]
     (A := fun n ↦ {ω | c n < B t ω}) (C := {ω | a ≤ B t ω})
     (fun n ↦ measurableSet_lt measurable_const (hBm t))
     (measurableSet_le measurable_const (hBm t)) (Eventually.of_forall fun ω ↦ hu (B t ω))
-  have heq (n : ℕ) := strict_reflection_tail hB hBm hcont ht (hpos n)
+  have heq (n : ℕ) : P {ω | c n < ⨆ s : Set.Icc (0 : ℝ≥0) t, B s ω ∧ B t ω < c n} =
+      P {ω | c n < B t ω} := by
+    simpa only [two_mul, add_sub_cancel_right] using
+      joint_reflection_strict hB hBm hcont ht (hpos n) (le_refl (c n))
   have hL' : Tendsto (fun n ↦ P {ω | c n < B t ω}) atTop
       (𝓝 (P {ω | a ≤ ⨆ s : Set.Icc (0 : ℝ≥0) t, B s ω ∧ B t ω < a})) := by
     simpa only [heq] using hL
@@ -564,5 +559,81 @@ theorem IsBrownianReal.map_iSup_eq_map_abs {Ω : Type*} [MeasurableSpace Ω]
     have hE2 : P ((fun ω ↦ |B t ω|) ⁻¹' Set.Ici a) = 2 * P (B t ⁻¹' Set.Ici a) := by
       rw [hsplitA, measure_union hdisjA ((hBm t) measurableSet_Iic), hsymm, two_mul]
     rw [hE1, hE2]
+
+private theorem joint_reflection_measurable {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ} (hB : IsBrownianReal B P)
+    (hBm : ∀ t, Measurable (B t)) (hcont : ∀ ω, Continuous fun t ↦ B t ω)
+    {t : ℝ≥0} (ht : 0 < t) {a b : ℝ} (ha : 0 ≤ a) (hb : b ≤ a) :
+    P {ω | a ≤ ⨆ s : Set.Icc (0 : ℝ≥0) t, B s ω ∧ B t ω ≤ b} = P {ω | 2 * a - b ≤ B t ω} := by
+  let S (ω : Ω) := ⨆ s : Set.Icc (0 : ℝ≥0) t, B s ω
+  have : NullSingletonClass (gaussianReal 0 t) := nullSingletonClass_gaussianReal ht.ne'
+  have hatom (v : ℝ) : P {ω | B t ω = v} = 0 := by
+    simpa only [Set.ofPred_eq_eq_singleton, measure_singleton] using
+      (hB.hasLaw_eval t).measure_eq (p := fun y ↦ y = v) (measurableSet_singleton v)
+  rcases ha.eq_or_lt with rfl | ha
+  · have hs : ∀ᵐ ω ∂P, 0 ≤ S ω := by
+      filter_upwards [hB.eval_zero_ae_eq_zero] with ω hω
+      exact hω ▸ le_ciSup (bounded_path hcont ω t) (⟨0, bot_le, bot_le⟩ : Set.Icc 0 t)
+    calc
+      _ = P {ω | B t ω ≤ b} := measure_congr (hs.mono fun ω h ↦ by simp [S] at h; simp [h])
+      _ = _ := by simpa only [neg_neg, mul_zero, zero_sub] using measure_neg_bt hB hBm t (-b)
+  · have hmax : P {ω | S ω = a} = 0 := by
+      have hm := congrArg (fun μ : Measure ℝ ↦ μ {a})
+        (IsBrownianReal.map_iSup_eq_map_abs hB hBm hcont ht)
+      rw [Measure.map_apply (measurable_sup hBm hcont t) (measurableSet_singleton _),
+        Measure.map_apply (measurable_abs hBm t) (measurableSet_singleton _)] at hm
+      change P (S ⁻¹' {a}) = 0
+      refine hm.trans (measure_mono_null (t := {ω | B t ω = a} ∪ {ω | B t ω = -a}) ?_ ?_)
+      · intro ω hω
+        change |B t ω| = a at hω
+        rcases le_or_gt 0 (B t ω) with h | h
+        · apply Or.inl
+          change B t ω = a
+          simpa only [abs_of_nonneg h] using hω
+        · exact Or.inr (by rw [abs_of_neg h] at hω; change B t ω = -a; linarith)
+      · exact (measure_union_null (hatom _) (hatom _))
+    have hne (v : ℝ) : ∀ᵐ ω ∂P, B t ω ≠ v := by simpa only [ae_iff, not_not] using hatom v
+    have hSne : ∀ᵐ ω ∂P, S ω ≠ a := by simpa only [ae_iff, not_not] using hmax
+    calc
+      _ = P {ω | a < S ω ∧ B t ω < b} := by
+        apply measure_congr
+        filter_upwards [hSne, hne b] with ω hs ht'
+        exact and_congr ⟨fun h ↦ lt_of_le_of_ne h hs.symm, le_of_lt⟩
+          ⟨fun h ↦ lt_of_le_of_ne h ht', le_of_lt⟩
+      _ = P {ω | 2 * a - b < B t ω} := joint_reflection_strict hB hBm hcont ht ha hb
+      _ = _ := by
+        apply measure_congr
+        filter_upwards [hne (2 * a - b)] with ω h
+        exact ⟨le_of_lt, fun hv ↦ lt_of_le_of_ne hv h.symm⟩
+
+/-- **Reflection principle.** For a Brownian motion `B` with continuous paths,
+`S_t = sup_{s ≤ t} B s`, `t > 0`, `a ≥ 0` and `b ≤ a`, `P(S_t ≥ a, B_t ≤ b) = P(B_t ≥ 2a - b)`
+(Le Gall, ENS notes *Intégration, Probabilités et Processus Aléatoires*, Théorème 14.5.2, proved
+by applying the strong Markov property at the hitting time of `a`). -/
+theorem IsBrownianReal.reflection_principle {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ} (hB : IsBrownianReal B P)
+    (hcont : ∀ ω, Continuous fun t ↦ B t ω) {t : ℝ≥0} (ht : 0 < t) {a b : ℝ} (ha : 0 ≤ a)
+    (hba : b ≤ a) :
+    P {ω | a ≤ ⨆ s : Set.Icc (0 : ℝ≥0) t, B s ω ∧ B t ω ≤ b} = P {ω | 2 * a - b ≤ B t ω} := by
+  -- A Brownian coordinate need only be a.e. measurable for the original σ-algebra. Complete
+  -- it without changing the mass of any set or adding a hypothesis to the reflection law.
+  let B' (u : ℝ≥0) (ω : NullMeasurableSpace Ω P) : ℝ := B u ω
+  have hBm (u : ℝ≥0) : Measurable (B' u) := (hB.aemeasurable u).nullMeasurable.measurable'
+  have hB' : IsBrownianReal B' P.completion := by
+    constructor
+    · constructor
+      intro I
+      have h := hB.hasLaw I
+      have hm : Measurable (fun ω : NullMeasurableSpace Ω P ↦ I.restrict (B' · ω)) :=
+        h.aemeasurable.nullMeasurable.measurable'
+      refine ⟨hm.aemeasurable, ?_⟩
+      ext s hs
+      calc
+        _ = P.completion ((fun ω : NullMeasurableSpace Ω P ↦ I.restrict (B' · ω)) ⁻¹' s) :=
+          Measure.map_apply hm hs
+        _ = P ((fun ω ↦ I.restrict (B · ω)) ⁻¹' s) := rfl
+        _ = _ := by rw [← Measure.map_apply_of_aemeasurable h.aemeasurable hs, h.map_eq]
+    · exact Eventually.of_forall hcont
+  exact joint_reflection_measurable hB' hBm hcont ht ha hba
 
 end MathlibExt.Probability.BrownianStrongMarkovWanted
