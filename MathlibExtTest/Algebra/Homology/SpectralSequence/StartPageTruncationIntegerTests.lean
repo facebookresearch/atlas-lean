@@ -103,9 +103,9 @@ example : ((truncationFunctor C shape (-2) 3).map α).hom 4 = α.hom 4 := by sim
 
 example : ((truncationFunctorTransIso (C := C) (c := shape)
     (show (-2 : ℤ) ≤ -1 by omega) (show (-1 : ℤ) ≤ 3 by omega)).hom.app S) =
-      𝟙 (S.truncate 3) := by simp
+      𝟙 (S.truncate 3) := by rfl
 
 example : ((truncationFunctorPageIso (C := C) (c := shape)
-    (show (-2 : ℤ) ≤ 3 by omega) 4 (by omega)).hom.app S) = 𝟙 (S.page 4) := by simp
+    (show (-2 : ℤ) ≤ 3 by omega) 4 (by omega)).hom.app S) = 𝟙 (S.page 4) := by rfl
 
 end StartPageTruncationIntegerTests

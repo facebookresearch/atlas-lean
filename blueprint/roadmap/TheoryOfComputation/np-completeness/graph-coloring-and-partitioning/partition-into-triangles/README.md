@@ -5,4 +5,6 @@
 - [Well-formed simple edge-list instances](well-formed.md)
 - [Partition into triangles](partition-into-triangles-feasible.md)
 - [PARTITION INTO TRIANGLES as a decision problem](partition-into-triangles-dec.md)
+- [PARTITION INTO TRIANGLES belongs to NP](partition-into-triangles-mem-np.md)
+- [SAT reduces to PARTITION INTO TRIANGLES](sat-dec-poly-many-one-red-partition-into.md)
 - [PARTITION INTO TRIANGLES is NP-complete](partition-into-triangles-np-complete.md)

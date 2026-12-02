@@ -25,6 +25,7 @@ Each evaluation of $\ell_F$, $\ell_R$ or their derivatives costs $O(n)$ after th
 ## Depends on
 
 - [GREML covariance matrix](../greml-and-haseman-elston-estimation-of-snp-herit/greml-cov.md)
+- [Restricted log-likelihood of an error contrast](../../../Probability/linear-models-multivariate/ordinary-least-squares/restricted-residual-maximum-likelihood-error-con/reml-log-lik.md)
 
 ## Proof depends on
 

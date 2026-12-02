@@ -6,6 +6,8 @@
 - [The uniform rank law charges only rank vectors](rank-law-singleton-of-not-mem.md)
 - [Ranks of a sample from an atomless law are uniform](sample-rank-uniform-of-nonatomic.md)
 - [Ranks are independent of the order statistics](rank-indep-of-sorted.md)
+- [The Kruskal–Wallis test](kruskal-wallis/README.md)
+- [The Wilcoxon signed-rank test](wilcoxon-signed-rank/README.md)
 
 ## Related topics
 
