@@ -17,7 +17,8 @@ values, and let `Y(x, m)` and `M(x)` be potential outcomes, with observed `M = M
 
 Pearl's mediation formula identifies both from the observed law when, given `Z`, there is no
 confounding of the exposure–outcome, exposure–mediator and mediator–outcome relations and the
-mediator–outcome relation is not confounded by a consequence of the exposure:
+mediator–outcome relation is not confounded by a consequence of the exposure. The indirect
+contrast below holds the exposure at `x₁` in both nested means:
 `NDE = ∑_{z, m} (E[Y | x₁, m, z] - E[Y | x₀, m, z]) P(m | x₀, z) P(z)` and
 `NIE = ∑_{z, m} E[Y | x₁, m, z] (P(m | x₁, z) - P(m | x₀, z)) P(z)`. Conditional independence
 given `Z = z` is independence under the conditional measure `μ[|Z = z]`.
