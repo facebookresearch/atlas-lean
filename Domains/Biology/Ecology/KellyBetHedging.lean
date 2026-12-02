@@ -1710,4 +1710,194 @@ private lemma without_randomization {X : ℕ → Ω → Fin 2} (hX : ∀ t, Meas
 
 end CompetitionTwo
 
+/-! ### The main theorem -/
+
+section Main
+
+open Finset
+
+/-- **Kelly bet-hedging as the unique competitive equilibrium.** Let `P` be a probability measure.
+
+* **`k` environments.** Let `o` be a `k × k` fitness matrix (phenotype `j` has fitness `o i j` in
+  environment `i`) with `0 ≤ o i j`, `o i j < o i i` for `j ≠ i` and `1 < o i i`, and let the
+  environments `X t` be independent with `P(X t = i) = p i` for a point `p` of the simplex. Write
+  `ō i(f) = ∑ j, o i j * f j` and `W_n(f) = ∏_{t < n} ō (X t)(f)` (`lineageSize`). Then for every
+  strategy `f` of the simplex: `W_n(f) = ∏ i, ō i(f) ^ H_i` with `H_i` the number of
+  generations `t < n` with `X t = i`; almost surely `W_n(f) ^ (1 / n)` tends to the growth rate
+  `G(f) = ∏ i, ō i(f) ^ p i` (`growthRate`); a Kelly strategy, maximizing `G` over the simplex,
+  exists; and `f` maximizes `G` exactly when `G(f) > 0` and `f` maximizes `E[log W_1]` among
+  the strategies of positive growth rate.
+* **Two environments.** Index the environments and the phenotypes `1, 2` by `0, 1`, and let
+  `0 ≤ o i j`, `o 0 1 < o 0 0`, `o 1 0 < o 1 1`, `1 < o 0 0` and `1 < o 1 1`. For
+  `p ∈ [0, 1]`, the probability of the first environment, the strategies maximizing
+  `G = growthRate o ![p, 1 - p]` over the simplex are exactly those whose first coordinate is the
+  Kelly fraction `f_Kelly(p)` (`kellyFraction`). With
+  `ℓ(p) = (1 - p) o₀₁ / (o₀₁ - o₀₀) + p o₁₁ / (o₁₁ - o₁₀)` (`kellyLinear`), if `ℓ(p₋) = 0` and
+  `ℓ(p₊) = 1`, then `f_Kelly(p) = ℓ(p)` for `p ∈ [p₋, p₊]`, `f_Kelly(p) = 0` for `p ≤ p₋` and
+  `f_Kelly(p) = 1` for `p ≥ p₊`.
+* **The competitive game.** Let the environments be independent with `P(X t = 0) = p`, and let the
+  initial sizes `W₀` and `V₀` be measurable, independent, uniform on `[0, L]` for some `L > 0`, and
+  independent of the environment sequence. Write `f* = f_Kelly(p)` and
+  `M_n(f, g) = P(V₀ W_n(g) < W₀ W_n(f))` (`competitivePayoff`), strategies `f ∈ [0, 1]` standing
+  for `![f, 1 - f]`. Then for every horizon `n`: `E[W_n(f) / W_n(f*)] ≤ 1` for every `f ∈ [0, 1]`;
+  `M_n(f, g) + M_n(g, f) ≤ 1` for all real `f` and `g`; and if `n ≥ 1`, the expectation
+  `E[W_n(f) / W_n(f*)]` equals `1` for every `f ∈ [0, 1]` exactly when `0 < p < 1` and
+  `p₋ ≤ p ≤ p₊` (for `ℓ(p₋) = 0` and `ℓ(p₊) = 1`), `M_n(f*, f*) = 1 / 2 > M_n(f, f*)` for every
+  `f ∈ [0, 1]` with `f ≠ f*`, and the Nash equilibria of the game (`competitiveGame`) are exactly
+  the profile in which both lineages play `f*`.
+* **Independent, not identically distributed environments.** If instead `P(X t = 0) = q t`,
+  then for every horizon `n ≥ 1`, with `f*` the Kelly fraction of the mean
+  `(∑_{t < n} q t) / n`, again `M_n(f*, f*) = 1 / 2 > M_n(f, f*)` for every `f ∈ [0, 1]` with
+  `f ≠ f*`, and both lineages playing `f*` is the unique Nash equilibrium.
+* **Without fair randomization.** The best response for the payoff `P(W_n(g) < W_n(f))` need not
+  be the Kelly fraction and depends on `g` and `n`: for `o = !![2, 0; 0, 2]` and independent
+  environments with `P(X t = 0) = 3 / 5`, the Kelly fraction is `3 / 5`; against `g = 9 / 10` at
+  horizon `1` the strategy `1` does better than `3 / 5`; and `3 / 5` is a best response among the
+  strategies `f ∈ [0, 1]` against `g = 1 / 2` at horizon `1` and against `g = 9 / 10` at
+  horizon `2`.
+
+Source: O. Tal and T. D. Tran, "Adaptive bet-hedging revisited: considerations of risk and time
+horizon", Bulletin of Mathematical Biology 82 (2020), Article 50, Eqs. (2)–(5), Appendix A,
+Appendices G–I (Propositions 1–4) and Appendix M. The equality case of the first claim of the
+game holds on the closed interval `[p₋, p₊]`, as the proof of Proposition 2 gives, except at the
+deterministic environments `p ∈ {0, 1}`; the uniform law on `[0, L]` makes
+`P(r W₀ > V₀) ≤ r / 2`, as the competitive optimality argument of R. M. Bell and T. M. Cover
+("Competitive optimality of logarithmic investment", Mathematics of Operations Research 5 (1980)
+161–166) needs. -/
+theorem kelly_betHedging_unique_competitive_equilibrium {Ω : Type*} [MeasurableSpace Ω]
+    (P : Measure Ω) [IsProbabilityMeasure P] :
+    (∀ (k : ℕ) (o : Matrix (Fin k) (Fin k) ℝ) (p : StdSimplex ℝ (Fin k)) (X : ℕ → Ω → Fin k),
+      (∀ i j, 0 ≤ o i j) → (∀ i j, j ≠ i → o i j < o i i) → (∀ i, 1 < o i i) →
+      (∀ t, Measurable (X t)) → iIndepFun X P → (∀ t i, P.real {ω | X t ω = i} = p.weights i) →
+      (∀ (f : StdSimplex ℝ (Fin k)) (n : ℕ) (ω : Ω), lineageSize o f.weights (X · ω) n =
+          ∏ i, (o *ᵥ f.weights) i ^ #{t ∈ range n | X t ω = i}) ∧
+      (∀ f : StdSimplex ℝ (Fin k), ∀ᵐ ω ∂P,
+        Tendsto (fun n : ℕ => lineageSize o f.weights (X · ω) n ^ (1 / (n : ℝ))) atTop
+          (𝓝 (growthRate o p.weights f.weights))) ∧
+      (∃ f : StdSimplex ℝ (Fin k), ∀ g : StdSimplex ℝ (Fin k),
+        growthRate o p.weights g.weights ≤ growthRate o p.weights f.weights) ∧
+      ∀ f : StdSimplex ℝ (Fin k),
+        (∀ g : StdSimplex ℝ (Fin k),
+            growthRate o p.weights g.weights ≤ growthRate o p.weights f.weights) ↔
+          0 < growthRate o p.weights f.weights ∧ ∀ g : StdSimplex ℝ (Fin k),
+            0 < growthRate o p.weights g.weights →
+            ∫ ω, Real.log (lineageSize o g.weights (X · ω) 1) ∂P ≤
+              ∫ ω, Real.log (lineageSize o f.weights (X · ω) 1) ∂P) ∧
+    (∀ o : Matrix (Fin 2) (Fin 2) ℝ, (∀ i j, 0 ≤ o i j) → o 0 1 < o 0 0 → o 1 0 < o 1 1 →
+      1 < o 0 0 → 1 < o 1 1 →
+      (∀ p ∈ Set.Icc (0 : ℝ) 1, ∀ f : StdSimplex ℝ (Fin 2),
+        (∀ g : StdSimplex ℝ (Fin 2),
+            growthRate o ![p, 1 - p] g.weights ≤ growthRate o ![p, 1 - p] f.weights) ↔
+          f.weights 0 = kellyFraction o p) ∧
+      ∀ pMinus pPlus : ℝ, kellyLinear o pMinus = 0 → kellyLinear o pPlus = 1 →
+        (∀ p ∈ Set.Icc pMinus pPlus, kellyFraction o p = kellyLinear o p) ∧
+        (∀ p ≤ pMinus, kellyFraction o p = 0) ∧ ∀ p, pPlus ≤ p → kellyFraction o p = 1) ∧
+    (∀ (o : Matrix (Fin 2) (Fin 2) ℝ) (p : ℝ) (X : ℕ → Ω → Fin 2) (W₀ V₀ : Ω → ℝ) (L : ℝ),
+      (∀ i j, 0 ≤ o i j) → o 0 1 < o 0 0 → o 1 0 < o 1 1 → 1 < o 0 0 → 1 < o 1 1 →
+      (∀ t, Measurable (X t)) → iIndepFun X P → (∀ t, P.real {ω | X t ω = 0} = p) → 0 < L →
+      Measurable W₀ → Measurable V₀ → pdf.IsUniform W₀ (Set.Icc 0 L) P →
+      pdf.IsUniform V₀ (Set.Icc 0 L) P → IndepFun W₀ V₀ P →
+      IndepFun (fun ω => (W₀ ω, V₀ ω)) (fun ω t => X t ω) P →
+      ∀ n : ℕ,
+        (∀ f ∈ Set.Icc (0 : ℝ) 1, ∫ ω, lineageSize o ![f, 1 - f] (X · ω) n /
+            lineageSize o ![kellyFraction o p, 1 - kellyFraction o p] (X · ω) n ∂P ≤ 1) ∧
+        (∀ f g : ℝ, competitivePayoff P o X W₀ V₀ n ![f, 1 - f] ![g, 1 - g] +
+          competitivePayoff P o X W₀ V₀ n ![g, 1 - g] ![f, 1 - f] ≤ 1) ∧
+        (0 < n →
+          (∀ pMinus pPlus : ℝ, kellyLinear o pMinus = 0 → kellyLinear o pPlus = 1 →
+            ((∀ f ∈ Set.Icc (0 : ℝ) 1, ∫ ω, lineageSize o ![f, 1 - f] (X · ω) n /
+                lineageSize o ![kellyFraction o p, 1 - kellyFraction o p] (X · ω) n ∂P = 1) ↔
+              0 < p ∧ p < 1 ∧ pMinus ≤ p ∧ p ≤ pPlus)) ∧
+          competitivePayoff P o X W₀ V₀ n ![kellyFraction o p, 1 - kellyFraction o p]
+            ![kellyFraction o p, 1 - kellyFraction o p] = 1 / 2 ∧
+          (∀ f ∈ Set.Icc (0 : ℝ) 1, f ≠ kellyFraction o p →
+            competitivePayoff P o X W₀ V₀ n ![f, 1 - f]
+              ![kellyFraction o p, 1 - kellyFraction o p] < 1 / 2) ∧
+          ∀ σ : Fin 2 → Set.Icc (0 : ℝ) 1,
+            (competitiveGame P o X W₀ V₀ n).IsNash σ ↔ ∀ i, (σ i : ℝ) = kellyFraction o p)) ∧
+    (∀ (o : Matrix (Fin 2) (Fin 2) ℝ) (q : ℕ → ℝ) (X : ℕ → Ω → Fin 2) (W₀ V₀ : Ω → ℝ) (L : ℝ),
+      (∀ i j, 0 ≤ o i j) → o 0 1 < o 0 0 → o 1 0 < o 1 1 → 1 < o 0 0 → 1 < o 1 1 →
+      (∀ t, Measurable (X t)) → iIndepFun X P → (∀ t, P.real {ω | X t ω = 0} = q t) → 0 < L →
+      Measurable W₀ → Measurable V₀ → pdf.IsUniform W₀ (Set.Icc 0 L) P →
+      pdf.IsUniform V₀ (Set.Icc 0 L) P → IndepFun W₀ V₀ P →
+      IndepFun (fun ω => (W₀ ω, V₀ ω)) (fun ω t => X t ω) P →
+      ∀ n : ℕ, 0 < n →
+        let fK := kellyFraction o ((∑ t ∈ range n, q t) / n)
+        competitivePayoff P o X W₀ V₀ n ![fK, 1 - fK] ![fK, 1 - fK] = 1 / 2 ∧
+          (∀ f ∈ Set.Icc (0 : ℝ) 1, f ≠ fK →
+            competitivePayoff P o X W₀ V₀ n ![f, 1 - f] ![fK, 1 - fK] < 1 / 2) ∧
+          ∀ σ : Fin 2 → Set.Icc (0 : ℝ) 1,
+            (competitiveGame P o X W₀ V₀ n).IsNash σ ↔ ∀ i, (σ i : ℝ) = fK) ∧
+    ∀ X : ℕ → Ω → Fin 2, (∀ t, Measurable (X t)) → iIndepFun X P →
+      (∀ t, P.real {ω | X t ω = 0} = 3 / 5) →
+      kellyFraction !![2, 0; 0, 2] (3 / 5) = 3 / 5 ∧
+        P.real {ω | lineageSize !![2, 0; 0, 2] ![9 / 10, 1 - 9 / 10] (X · ω) 1 <
+            lineageSize !![2, 0; 0, 2] ![3 / 5, 1 - 3 / 5] (X · ω) 1} <
+          P.real {ω | lineageSize !![2, 0; 0, 2] ![9 / 10, 1 - 9 / 10] (X · ω) 1 <
+            lineageSize !![2, 0; 0, 2] ![1, 1 - 1] (X · ω) 1} ∧
+        (∀ f ∈ Set.Icc (0 : ℝ) 1,
+          P.real {ω | lineageSize !![2, 0; 0, 2] ![1 / 2, 1 - 1 / 2] (X · ω) 1 <
+              lineageSize !![2, 0; 0, 2] ![f, 1 - f] (X · ω) 1} ≤
+            P.real {ω | lineageSize !![2, 0; 0, 2] ![1 / 2, 1 - 1 / 2] (X · ω) 1 <
+              lineageSize !![2, 0; 0, 2] ![3 / 5, 1 - 3 / 5] (X · ω) 1}) ∧
+        ∀ f ∈ Set.Icc (0 : ℝ) 1,
+          P.real {ω | lineageSize !![2, 0; 0, 2] ![9 / 10, 1 - 9 / 10] (X · ω) 2 <
+              lineageSize !![2, 0; 0, 2] ![f, 1 - f] (X · ω) 2} ≤
+            P.real {ω | lineageSize !![2, 0; 0, 2] ![9 / 10, 1 - 9 / 10] (X · ω) 2 <
+              lineageSize !![2, 0; 0, 2] ![3 / 5, 1 - 3 / 5] (X · ω) 2} := by
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · intro k o p X ho hlt hone hX hind hlaw
+    have hdiag : ∀ i, 0 < o i i := fun i => zero_lt_one.trans (hone i)
+    refine ⟨fun f n ω => lineageSize_eq_prod_pow o f.weights _ n,
+      fun f => tendsto_lineageSize_rpow_ae ho (fun j => f.weights_nonneg j) hX hind hlaw,
+      exists_forall_growthRate_le o p, fun f => forall_growthRate_le_iff ho hdiag hX hlaw f⟩
+  · intro o ho h0 h1 _ _
+    refine ⟨fun p hp f => forall_growthRate_two_le_iff ho h0 h1 hp.1 hp.2 f,
+      fun pMinus pPlus hlm hlp => ⟨fun p hp => kellyFraction_eq_kellyLinear ho h0 h1 hlm hlp hp,
+        fun p hp => kellyFraction_eq_zero ho h0 h1 hlm hp,
+        fun p hp => kellyFraction_eq_one ho h0 h1 hlp hp⟩⟩
+  · intro o p X W₀ V₀ L ho h0 h1 _ _ hX hind hp hL hWm hVm hW hV hWV hWVX n
+    have hp01 : 0 ≤ p ∧ p ≤ 1 := ⟨hp 0 ▸ measureReal_nonneg, hp 0 ▸ measureReal_le_one⟩
+    have hmean : 0 < n → (∑ _t ∈ range n, p) / n = p := fun hn => by
+      rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+      field_simp
+    have hS0 : ∀ f ∈ Set.Icc (0 : ℝ) 1, 0 ≤
+        p * ((o *ᵥ ![f, 1 - f]) 0 / (o *ᵥ ![kellyFraction o p, 1 - kellyFraction o p]) 0) +
+          (1 - p) * ((o *ᵥ ![f, 1 - f]) 1 /
+            (o *ᵥ ![kellyFraction o p, 1 - kellyFraction o p]) 1) := fun f hf => by
+      have hK := kellyFraction_mem_Icc o p
+      refine add_nonneg (mul_nonneg hp01.1 (div_nonneg ?_ ?_))
+        (mul_nonneg (sub_nonneg.mpr hp01.2) (div_nonneg ?_ ?_)) <;>
+      exact mulVec_two_nonneg ho (by first | exact hf.1 | exact hK.1)
+        (by first | exact hf.2 | exact hK.2) _
+    refine ⟨fun f hf => ?_, payoff_add_le hX hind hp hW hV hWm hVm hWV hWVX n, fun hn => ?_⟩
+    · rw [integral_ratio_eq hX hind hp n f (kellyFraction o p)]
+      exact pow_le_one₀ (hS0 f hf) (kelly_ratio_le ho h0 h1 hp01.1 hp01.2 hf.1 hf.2)
+    · obtain ⟨hself, hltK, -, -⟩ := competition_core ho h0 h1 hX hind (q := fun _ => p) hp hL hW
+        hV hWm hVm hWV hWVX hn (kellyFraction o p) (by rw [hmean hn])
+      refine ⟨fun pMinus pPlus hlm hlp => ?_, hself, hltK, fun σ =>
+        isNash_iff_core ho h0 h1 hX hind (q := fun _ => p) hp hL hW hV hWm hVm hWV hWVX hn
+          (kellyFraction o p) (by rw [hmean hn]) σ⟩
+      simp only [integral_ratio_eq hX hind hp n _ (kellyFraction o p)]
+      rw [show (∀ f ∈ Set.Icc (0 : ℝ) 1,
+          (p * ((o *ᵥ ![f, 1 - f]) 0 / (o *ᵥ ![kellyFraction o p, 1 - kellyFraction o p]) 0) +
+            (1 - p) * ((o *ᵥ ![f, 1 - f]) 1 /
+              (o *ᵥ ![kellyFraction o p, 1 - kellyFraction o p]) 1)) ^ n = 1) ↔
+          (∀ f ∈ Set.Icc (0 : ℝ) 1,
+          p * ((o *ᵥ ![f, 1 - f]) 0 / (o *ᵥ ![kellyFraction o p, 1 - kellyFraction o p]) 0) +
+            (1 - p) * ((o *ᵥ ![f, 1 - f]) 1 /
+              (o *ᵥ ![kellyFraction o p, 1 - kellyFraction o p]) 1) = 1) from
+        forall₂_congr fun f hf => pow_eq_one_iff_of_nonneg (hS0 f hf) hn.ne',
+        kelly_ratio_eq_one_iff ho h0 h1 hp01.1 hp01.2, ← hlm, ← hlp,
+        (kellyLinear_strictMono ho h0 h1).le_iff_le, (kellyLinear_strictMono ho h0 h1).le_iff_le]
+  · intro o q X W₀ V₀ L ho h0 h1 _ _ hX hind hq hL hWm hVm hW hV hWV hWVX n hn fK
+    obtain ⟨hself, hltK, -, -⟩ := competition_core ho h0 h1 hX hind hq hL hW hV hWm hVm hWV hWVX
+      hn fK rfl
+    exact ⟨hself, hltK, fun σ =>
+      isNash_iff_core ho h0 h1 hX hind hq hL hW hV hWm hVm hWV hWVX hn fK rfl σ⟩
+  · intro X hX hind hq
+    exact without_randomization hX hind hq
+
+end Main
+
 end Domains.Biology.Ecology.KellyBetHedging
