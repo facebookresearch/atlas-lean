@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/CategoryTheory/Monad/CrossPowerTransport.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "84b0f7ae5e8214d23f3ae92d719c99dec8bbe21e7412d4cf3f9aacd78d42b157", "rationale": "Compare finite monad powers across an intertwining functor, retaining naturality in the object, compatibility with unit insertion at every finite position, the original hypotheses and independent category worlds. Remove the unused root-namespace square-pasting wrapper; generic composition and reversal of coordinate squares use the native CommSq operations. Retain the mathematical module documentation and original legal credits.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "a42b418dde838050e8db52fe309e1153687d5c9c829e0a0cc4051523737b007f"}
+  ]
+}

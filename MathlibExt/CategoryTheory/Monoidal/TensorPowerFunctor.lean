@@ -311,10 +311,8 @@ The inverse associator and inverse two-factor coordinate identify `X ⊗ (X ⊗ 
 three. -/
 noncomputable def tensorPowObjThreeRightIso (X : C) :
     X ⊗ (X ⊗ X) ≅ tensorPowObj X 3 :=
-  (associator X X X).symm ≪≫
-    tensorIso (tensorPowObjTwoIso X).symm (Iso.refl X)
+  (tensorPowObjRightSuccIso X 2).symm
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Forward triple coordinate is the inverse associator and two factor map.
 
 Its forward map is the inverse associator followed by the inverse two-factor coordinate
@@ -322,10 +320,11 @@ tensored with `𝟙 X`. -/
 theorem tensorPowObjThreeRightIso_hom (X : C) :
     (tensorPowObjThreeRightIso X).hom =
       (associator X X X).inv ≫
-        ((tensorPowObjTwoIso X).inv ⊗ₘ 𝟙 X) :=
-  rfl
+        ((tensorPowObjTwoIso X).inv ⊗ₘ 𝟙 X) := by
+  unfold tensorPowObjThreeRightIso tensorPowObjRightSuccIso
+  unfold tensorPowObjHeadTailIso tensorPowObjTwoIso tensorPowObjOneIso tensorPowAddIso
+  monoidal_coherence
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Triple coordinate in one factor unitor form.
 
 The forward triple coordinate uses the inverse associator and two successive one-factor

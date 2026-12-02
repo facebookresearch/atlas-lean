@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/CategoryTheory/Monoidal/TensorPowerFunctor.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0583cfef64e7e8daff326e59ddc3b996ec671b2779273c09c5f7cbc4c59db3fc", "rationale": "Transport finite tensor powers along a strong monoidal functor and monoidal natural transformations, retaining unit, block-splitting, index-cast and head-tail coordinate laws and independent source and target categories. The right-associated triple comparison is the inverse of the general recursive positive-power comparison at index two; retain its public component laws through native monoidal coherence. Exercise that general comparison directly in the existing ordered Cartesian client.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "9ddd659357a45835ebb7abf51d3838a19379540cb26363d3e04d68e675f1cbb5"}
+  ]
+}
