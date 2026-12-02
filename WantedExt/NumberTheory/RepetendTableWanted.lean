@@ -243,7 +243,6 @@ public theorem_wanted pow_mod_relations_of_orderOf_eq_six_mul (p i j B : ℕ) (h
     B ^ (2 * Q) % n = B ^ Q % n - 1 ∧ B ^ (4 * Q) % n = B ^ (5 * Q) % n - 1 ∧
       B ^ Q % n + B ^ (5 * Q) % n = n + 1 ∧ B ^ (3 * Q) % n = n - 1 ∧ Q ^ 2 ≡ Q [MOD 6 * Q]
 
-
 /-- **Class C matched columns of repetend tables.** Let $p$ be a prime with $p \equiv 1 \pmod 6$,
 let $j \ge 1$ and $i \ge 2j$, and put $n = p^i$, $Q = p^j$ and $L = 6Q$. Let $b$ be a natural
 number of multiplicative order $L$ modulo $n$, and let $d, e < L$ be natural numbers with
