@@ -16,13 +16,14 @@ $$\mathrm{BB}(u, v) \;=\; \frac{W(u, v)}{\max\bigl\{ W(x, y) : \{x, y\} \ne \{u,
 
 defined when this maximum exists and is positive, that is, when some competing edge at $u$ or $v$ has
 positive weight; the source does not specify the remaining case, and the statements below concern
-edges whose best-buddy weight is defined. Only edges with $\mathrm{BB}(u, v) > 1$ are retained. Hence
-a retained edge is the unique heaviest edge incident to both $u$ and $v$, so the retained edges form a
-matching. If
-the largest and second-largest incident weights are stored at each node, all best-buddy weights
-are computed in $O(|E|)$ time.
+edges whose best-buddy weight is defined.
 
 ## Remarks
+
+Only edges with $\mathrm{BB}(u, v) > 1$ are retained. Hence a retained edge is the unique heaviest
+edge incident to both $u$ and $v$, so the retained edges form a matching. If the largest and
+second-largest incident weights are stored at each node, all best-buddy weights are computed in
+$O(|E|)$ time.
 
 $\mathrm{BB}(u, v) > 1$ means $W(u, v)$ exceeds every other edge weight at $u$ and at $v$, so no two
 retained edges share an endpoint. A global weight threshold fails because contact frequencies vary
