@@ -10,6 +10,7 @@ module
 
 public import Mathlib.SetTheory.Ordinal.Basic
 public import MathlibExt.Combinatorics.AlephOmegaPartitionSumErdosProblem1219
+import Mathlib.Data.Set.Card
 
 /-!
 # Partition relations for cardinals
@@ -94,21 +95,11 @@ private theorem mk_pair_of_ne {X : Type u} {x y : X} (hne : x ≠ y) :
 
 private theorem exists_eq_pair {X : Type u} {s : Set X} (hs : #s = 2) :
     ∃ x ∈ s, ∃ y ∈ s, x ≠ y ∧ s = {x, y} := by
-  obtain ⟨x, y, hne, hxy⟩ := mk_eq_two_iff.mp hs
-  refine ⟨x.val, x.property, y.val, y.property, fun h ↦ hne (Subtype.ext h), ?_⟩
-  ext z
-  constructor
-  · intro hz
-    have hmem : (⟨z, hz⟩ : s) ∈ ({x, y} : Set s) := by simp [hxy]
-    rcases mem_insert_iff.mp hmem with hx | hy
-    · exact mem_insert_iff.mpr (Or.inl (congrArg Subtype.val hx))
-    · exact mem_insert_of_mem _ <|
-        Set.mem_singleton_iff.mpr (congrArg Subtype.val (mem_singleton_iff.mp hy))
-  · intro hz
-    simp only [mem_insert_iff, mem_singleton_iff] at hz
-    rcases hz with rfl | rfl
-    · exact x.property
-    · exact y.property
+  have hs' : s.ncard = 2 := by
+    simpa only [Cardinal.toNat_mk, Nat.card_coe_set_eq, Cardinal.toNat_ofNat] using
+      congrArg Cardinal.toNat hs
+  obtain ⟨x, y, hne, rfl⟩ := Set.ncard_eq_two.mp hs'
+  exact ⟨x, by simp, y, by simp, hne, rfl⟩
 
 open MathlibExt.Combinatorics.AlephOmegaPartitionSumErdosProblem1219Wanted in
 /-- **The two-colour arrow for pairs is the symmetric pair relation.** For cardinals
