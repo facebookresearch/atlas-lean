@@ -66,7 +66,7 @@ def conjecture : Prop :=
         ∃ pieces : Fin k → PieceData G, IsDecomposition G pieces
 
 /--
-Resolved true: The registered target is externally resolved: Kim (arXiv:2610.07840) proves the
+Claimed to hold (unrefereed): The registered target is reported, unrefereed: Kim (arXiv:2610.07840) proves the
 Erdős–Gallai cycle decomposition conjecture (O(n) cycles and edges), with two further
 independent Lean-checked proofs. The local CycleData copy is proved equivalent to the base
 statement. This records external mathematics; no external Lean proof was replayed or imported by

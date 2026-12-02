@@ -45,7 +45,7 @@ def conjecture : Prop :=
 -- Carried source audit `UM-07000009-Q001` (see the Moved/ record).
 
 /--
-Resolved false: The Lean-checked statement (independently replayed on two kernels) is a
+Claimed not to hold (unrefereed): The Lean-checked statement (independently replayed on two kernels) is a
 strengthening of the negation of the registered target; statement match checked line by line.
 This records external mathematics; no external Lean proof was replayed or imported by this
 migration. Source: OpenAI, "A Smooth Metric with No Local Isometric Immersion into Three-Space"

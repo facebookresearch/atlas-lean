@@ -47,7 +47,7 @@ def conjecture : Prop :=
       HasCycleDoubleCover G
 
 /--
-Resolved true: The registered target is externally resolved. Repo target: every finite
+Claimed to hold (unrefereed): The registered target is reported, unrefereed. Repo target: every finite
 bridgeless SimpleGraph has an indexed family of Walk.IsCycle cycles covering each edge exactly
 twice. Multigraph theorem (cycles = minimal nonempty even edge sets) specializes to simple
 graphs, where circuits are exactly vertex-simple cycles of length >=3; edgeless graph uses the

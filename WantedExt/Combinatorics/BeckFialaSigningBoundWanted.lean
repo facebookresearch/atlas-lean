@@ -47,7 +47,7 @@ def conjecture : Prop :=
           ≥ 1 - δ
 
 /--
-Resolved true: Holds: the Komlos conjecture, proved in 2026 (Guo-Fang-Lu arXiv:2609.11189;
+Claimed to hold (unrefereed): Holds: the Komlos conjecture, proved in 2026 (Guo-Fang-Lu arXiv:2609.11189;
 Karingula-Lovett arXiv:2609.20979), implies the deterministic Beck-Fiala bound K sqrt t for
 every set system of maximum degree t, hence for every random t-regular system and for hereditary
 discrepancy. This records external mathematics; no external Lean proof was replayed or imported

@@ -43,7 +43,7 @@ def conjecture : Prop :=
 -- Carried source audit `UM-00001985-Q001` (see the Moved/ record).
 
 /--
-Resolved false: Refuted. Cambie-Kalviainen construct a walk in Z^3 with 16 fixed step vectors
+Claimed not to hold (unrefereed): Claimed refuted (unrefereed). Cambie-Kalviainen construct a walk in Z^3 with 16 fixed step vectors
 (z-steps 1..7, so every vertex is distinct and the range is infinite) and no three collinear
 vertices; their public Lean file proves exactly that statement (sorry-free text, not compiled
 here). Our encoding (finite S, infinite range, distinct indices and points, collinearity via

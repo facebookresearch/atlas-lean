@@ -83,7 +83,7 @@ def statement : Prop :=
       UniformlyRectifiable d n E
 
 /--
-Resolved true: Target: all 0<n<d, n != d-1, E n-Ahlfors regular for H^n|E with uniformly
+Claimed to hold (unrefereed): Target: all 0<n<d, n != d-1, E n-Ahlfors regular for H^n|E with uniformly
 L^2-bounded hard truncations => E has big pieces of Lipschitz images. OpenAI Lean covers d>=4,
 2<=n<=d-2 for regular measures with the same kernel, truncation and Lipschitz-ball-image
 conclusion (mu = H^n|E, support = closure of E, same diameter). The n=1 case is classical by the
@@ -93,7 +93,7 @@ ADR measure with Riesz L^2 bound, conclusion big Lipschitz ball images at every 
 and admissible r) applied to mu = H^n|E gives the target for 2<=n<=d-2 including unbounded E;
 n=1 is known. Not in the Zenodo 189-config scope; the cited nealmcb replay covers it. The
 higher-codimension conclusion here relies on formal replay rather than an expert certification
-of the manuscript. This records only the registered targets as externally resolved. Retained
+of the manuscript. This records only the registered targets as reported, unrefereed. Retained
 companion definitions are not promoted to proved or wanted assertions; no external proof was
 replayed or imported by this migration. Source: OpenAI, "Riesz transforms and uniform
 rectifiability in higher codimension" (Sep 24 2026),

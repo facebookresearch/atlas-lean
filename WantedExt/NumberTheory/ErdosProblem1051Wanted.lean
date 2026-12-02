@@ -28,7 +28,7 @@ namespace MathlibExt.NumberTheory.ErdosProblem1051Wanted
 /-! Source record `FC-ErdosProblem1051`, ported from FormalConjectures
 `ErdosProblems/1051.lean` (`def GrowthCondition`, `noncomputable def
 ErdosSeries`, `theorem erdos_1051`, `rapid_growth`) and checked against
-erdosproblems.com/1051. Status: resolved true (Aletheia [Fe26];
+erdosproblems.com/1051. Status: claimed to hold (unrefereed) (Aletheia [Fe26];
 Barreto–Kang–Kim–Kovač–Zhang [BKKKZ26]; formalized in Lean). The two
 conjoined claims are split into the established targets
 `mainIrrationality` and `rapidGrowthCase`. -/
@@ -58,15 +58,15 @@ def rapidGrowthCase : Prop :=
     Irrational (ErdosSeries a)
 
 /--
-Resolved true: Both targets hold. Barreto-Kang-Kim-Kovac-Zhang prove irrationality whenever
+Claimed to hold (unrefereed): Both targets hold. Barreto-Kang-Kim-Kovac-Zhang prove irrationality whenever
 limsup a_n^{1/phi^n}=inf (Aletheia solved the original liminf a_n^{1/2^n}>1 case); a_n >=
 c^{2^n} with c>1 gives a_n^{1/phi^n} -> inf. Lean details checked. GrowthCondition (exists c>1,
 eventually c <= a_n^{1/2^n}) is liminf>1. Strict monotonicity over Z allows finitely many
 nonpositive initial terms, which change the tsum only by a rational amount (1/0=0) without
 affecting summability or irrationality of the positive tail. rapidGrowthCase follows: a_{n+1} >=
 C a_n^2 with a_n -> inf gives liminf a_n^{1/2^n} > 1. This records external mathematics; no
-external Lean proof was replayed or imported by this migration. This target holds: Target
-mainIrrationality holds. Both targets hold. Barreto-Kang-Kim-Kovac-Zhang prove irrationality
+external Lean proof was replayed or imported by this migration. This target is claimed to hold (unrefereed): Target
+mainIrrationality is claimed to hold. Both targets hold. Barreto-Kang-Kim-Kovac-Zhang prove irrationality
 whenever limsup a_n^{1/phi^n}=inf (Aletheia solved the original liminf a_n^{1/2^n}>1 case); a_n
 >= c^{2^n} with c>1 gives a_n^{1/phi^n} -> inf. Lean details checked. GrowthCondition (exists
 c>1, eventually c <= a_n^{1/2^n}) is liminf>1. Strict monotonicity over Z allows finitely many
@@ -82,15 +82,15 @@ Moved from `OpenConjectures/NumberTheory/ErdosProblem1051`.
 public theorem_wanted mainIrrationality_holds : mainIrrationality
 
 /--
-Resolved true: Both targets hold. Barreto-Kang-Kim-Kovac-Zhang prove irrationality whenever
+Claimed to hold (unrefereed): Both targets hold. Barreto-Kang-Kim-Kovac-Zhang prove irrationality whenever
 limsup a_n^{1/phi^n}=inf (Aletheia solved the original liminf a_n^{1/2^n}>1 case); a_n >=
 c^{2^n} with c>1 gives a_n^{1/phi^n} -> inf. Lean details checked. GrowthCondition (exists c>1,
 eventually c <= a_n^{1/2^n}) is liminf>1. Strict monotonicity over Z allows finitely many
 nonpositive initial terms, which change the tsum only by a rational amount (1/0=0) without
 affecting summability or irrationality of the positive tail. rapidGrowthCase follows: a_{n+1} >=
 C a_n^2 with a_n -> inf gives liminf a_n^{1/2^n} > 1. This records external mathematics; no
-external Lean proof was replayed or imported by this migration. This target holds: Target
-rapidGrowthCase holds. Both targets hold. Barreto-Kang-Kim-Kovac-Zhang prove irrationality
+external Lean proof was replayed or imported by this migration. This target is claimed to hold (unrefereed): Target
+rapidGrowthCase is claimed to hold. Both targets hold. Barreto-Kang-Kim-Kovac-Zhang prove irrationality
 whenever limsup a_n^{1/phi^n}=inf (Aletheia solved the original liminf a_n^{1/2^n}>1 case); a_n
 >= c^{2^n} with c>1 gives a_n^{1/phi^n} -> inf. Lean details checked. GrowthCondition (exists
 c>1, eventually c <= a_n^{1/2^n}) is liminf>1. Strict monotonicity over Z allows finitely many

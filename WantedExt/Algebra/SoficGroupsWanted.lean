@@ -33,10 +33,10 @@ def conjecture.{u} : Prop :=
     MathlibExt.GroupTheory.ExistenceOfNonsoficGroupsWanted.IsSofic G
 
 /--
-Resolved false: Non-sofic groups exist: binary Leavitt unit group (OpenAI), torsion-free
+Claimed not to hold (unrefereed): Non-sofic groups exist: binary Leavitt unit group (OpenAI), torsion-free
 examples (Fournier-Facio), wreath products and doubles (Kun-Thom), a torsion-free hyperbolic
 example (Sandhu-Thom). Kourovka 21.86 marked solved. Kun-Thom and Sandhu-Thom provide
-independent corroboration. This records only the registered targets as externally resolved.
+independent corroboration. This records only the registered targets as reported, unrefereed.
 Retained companion definitions are not promoted to proved or wanted assertions; no external
 proof was replayed or imported by this migration. Source: Francesco Fournier-Facio, A
 torsion-free non-sofic group (2026), https://arxiv.org/abs/2608.02025; Gabor Kun and Andreas

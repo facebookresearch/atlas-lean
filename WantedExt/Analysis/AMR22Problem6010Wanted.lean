@@ -55,7 +55,7 @@ def conjecture : Prop :=
 -- Carried source audit `UM-02306010-Q001` (see the Moved/ record).
 
 /--
-Resolved false: Guo-Hu's explicit zero-constant examples in Theorem 1.2 refute the registered
+Claimed not to hold (unrefereed): Guo-Hu's explicit zero-constant examples in Theorem 1.2 refute the registered
 target directly: F and G are convex in Sigma, but their combination with lambda = 3/5 is not
 convex. Hayman-Lingham Problem 6.10 text matches the Lean statement (Update 6.10, 2018: no
 progress). Evidence is an unrefereed preprint, but the counterexample is explicit and its key

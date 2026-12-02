@@ -29,7 +29,7 @@ namespace MathlibExt.NumberTheory.ErdosProblem457Wanted
 /-! Source record `FC-ErdosProblem457`, ported from FormalConjectures
 `ErdosProblems/457.lean` (`theorem erdos_457`) and checked against
 erdosproblems.com/457. The upstream `answer(True)` is dropped; the port states
-the existential directly. Status: resolved true; formalized in Lean. -/
+the existential directly. Status: claimed to hold (unrefereed); formalized in Lean. -/
 
 /-- Small prime divisors of shifted blocks occur infinitely often. -/
 def conjecture : Prop :=
@@ -38,7 +38,7 @@ def conjecture : Prop :=
       p ∣ ∏ i ∈ Finset.Icc 1 ⌊Real.log n⌋₊, (n + i) }.Infinite
 
 /--
-Resolved true: Positive, with a sorry-free Lean proof of the identical statement. The Lean file
+Claimed to hold (unrefereed): Positive, with a sorry-free Lean proof of the identical statement. The Lean file
 proves erdos_457 with eps=0.1, which is exactly the registered target, from thm_main: infinitely
 many n where every prime p <= 2.1 log n divides the product over i in [1, floor(log n)] of
 (n+i). The problem list records the affirmative construction (constant 3/log 4, about 2.16).

@@ -37,7 +37,7 @@ def conjecture : Prop :=
 -- Carried source audit `ALG-003` (see the Moved/ record).
 
 /--
-Resolved false: Explicit counterexample (via Krempa's matrix form) plus a second independent
+Claimed not to hold (unrefereed): Explicit counterexample (via Krempa's matrix form) plus a second independent
 construction. Ring theorists Boehmler, Marczinzik co-authors; Greenfeld-King-Vendramin
 independent. Krempa equivalence is classical; target is the one-sided nil ideal form. This
 records external mathematics; no external Lean proof was replayed or imported by this migration.

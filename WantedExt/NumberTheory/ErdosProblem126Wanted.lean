@@ -52,7 +52,7 @@ noncomputable def GrowthQuestion : Prop :=
 
 end EP126
 /--
-Resolved true: Holds. erdosproblems.com/126 records a proof that f(n) >> n^{1/2} (AI-assisted
+Claimed to hold (unrefereed): Holds. erdosproblems.com/126 records a proof that f(n) >> n^{1/2} (AI-assisted
 proof claim), and upstream FormalConjectures marks erdos_126 solved with a public sorry-free
 Lean proof (fetched, not compiled). Upstream allows 0 in A, so its infimum is over a larger
 family. Our positive-only erdosF (ordered pairs a != b, distinct prime factors) is therefore >=

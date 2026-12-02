@@ -37,7 +37,7 @@ def conjecture : Prop :=
   ∀ n : ℕ, IsIdoneal n → n ∈ knownIdonealNumbers
 
 /--
-Resolved true: The registered proposition targets follow from the externally verified RH and
+Claimed to hold (unrefereed): The registered proposition targets follow from the reported, unrefereed RH and
 Dirichlet GRH together with the published implications cited in the resolution evidence. All n >
 0; equivalence of the ab+bc+ca form with Euler's definition proven by explicit bijection to Kani
 Prop. 17(a). This records external mathematics; no external Lean proof was replayed or imported

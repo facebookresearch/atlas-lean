@@ -57,7 +57,7 @@ def conjecture : Prop :=
       ∃ (n : ℕ), AdmitsBiLipschitzEmbedding X (EuclideanSpace ℝ (Fin n))
 
 /--
-Resolved false: Lean counterexample refutes the target after a routine doubling-constant
+Claimed not to hold (unrefereed): Lean counterexample refutes the target after a routine doubling-constant
 conversion. This records external mathematics; no external Lean proof was replayed or imported
 by this migration. Source: OpenAI, A doubling Hilbert subset with no finite-dimensional
 bi-Lipschitz embedding (preprint, Sep 25 2026; family 098),

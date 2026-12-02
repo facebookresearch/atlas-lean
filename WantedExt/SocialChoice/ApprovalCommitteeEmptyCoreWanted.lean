@@ -17,8 +17,7 @@ public import Batteries.Util.ProofWanted
 # An approval committee election with empty core
 
 Source: Epoch `committee-election`, `full_problem`, ordinal 6 in the frozen
-`open_problems_data.zip` archive. The original prompt and its JSON interface
-are retained in `Source.txt`.
+`open_problems_data.zip` archive.
 -/
 
 @[expose] public section
@@ -81,12 +80,12 @@ def approvalCommitteeEmptyCoreConstruction : Prop :=
     Lean.Json.parse contents = .ok e.submissionJson
 
 /--
-Resolved false: The registered target is externally resolved. Repo target asserts an election (1
+Claimed not to hold (unrefereed): The registered target is reported, unrefereed. Repo target asserts an election (1
 <= k < m, distinct counted ballots) where every exactly-k committee W is blocked by nonempty S
 and T subset [m] with |T|/k <= |S|/n and strict per-voter improvement, plus a JSON string. The
 paper uses committees of size exactly k, k in [m-1], blocking iff |S| >= (n/k)|T| and u_i(T) >=
 u_i(W)+1, i.e. identical. Core existence makes the mathematical conjunct false, so the target is
-refuted. This records only the registered targets as externally resolved. Retained companion
+refuted. This records only the registered targets as reported, unrefereed. Retained companion
 definitions are not promoted to proved or wanted assertions; no external proof was replayed or
 imported by this migration. Source: P. Becker, M. Greger, D. Peters, "Existence of the Core in
 Approval-Based Committee Elections", arXiv:2609.11912 (v1 2026-09-10, v2 2026-11-03): the core

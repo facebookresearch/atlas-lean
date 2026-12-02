@@ -66,7 +66,7 @@ def conjecture : Prop :=
 -- Carried source audit `UM-00002168-Q001` (see the Moved/ record).
 
 /--
-Resolved false: Ma-Tang (arXiv:2602.05768v2, same f(N) definition: least k such that a uniformly
+Claimed not to hold (unrefereed): Ma-Tang (arXiv:2602.05768v2, same f(N) definition: least k such that a uniformly
 random k-subset of any abelian group of order N has full subset sums with probability >= 1/2)
 prove f(p) >= log2 p + (1/(2 log 2) + o(1)) log log p for primes p. Taking eps = 1/(4 log 2)
 contradicts the Lean claim f(N) <= log2 N + eps log log N for all large primes. The site and

@@ -38,7 +38,7 @@ def conjecture : Prop :=
 -- Carried source audit `KOU-15.42` (see the Moved/ record).
 
 /--
-Resolved false: For every field k, k[F] is a domain (F is locally indicable, hence
+Claimed not to hold (unrefereed): For every field k, k[F] is a domain (F is locally indicable, hence
 right-orderable, the fact the Kourovka comment invokes), and F is nonamenable (Kourovka 12.20,
 v50). Kielak, Theorem A.1: if KG has no zero divisors and KG is an Ore domain, then G is
 amenable. So for every field k there are nonzero a, b in k[F] with a k[F] meeting b k[F] only in

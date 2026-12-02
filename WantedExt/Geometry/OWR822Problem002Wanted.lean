@@ -80,7 +80,7 @@ end
 -- Carried source audit `OWR-822-002` (see the Moved/ record).
 
 /--
-Resolved true: Lean certificate implies the sharp LP auxiliary functions for every Gaussian by
+Claimed to hold (unrefereed): Lean certificate implies the sharp LP auxiliary functions for every Gaussian by
 standard Poisson summation and scaling. This records external mathematics; no external Lean
 proof was replayed or imported by this migration. Source: OpenAI, An atomic certificate for
 triangular-lattice universal optimality (preprint, Sep 26 2026; family 090),

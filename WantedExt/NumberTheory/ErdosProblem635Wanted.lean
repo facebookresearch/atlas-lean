@@ -52,7 +52,7 @@ def conjecture : Prop :=
 -- Carried source audit `EP-635` (see the Moved/ record).
 
 /--
-Resolved true: The maintained page says the second question (|A| <= (1/2 + o_t(1)) N), which is
+Claimed to hold (unrefereed): The maintained page says the second question (|A| <= (1/2 + o_t(1)) N), which is
 the only part formalized, 'has been resolved in the affirmative by ChatGPT-5.2 (prompted by
 Leeham); Tao has since observed that a positive answer also follows fairly quickly from an
 inequality due to Elliott [El79]'. The forum links a human-readable proof and a Lean

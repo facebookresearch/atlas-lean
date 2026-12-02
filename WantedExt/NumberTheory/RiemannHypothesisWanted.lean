@@ -28,7 +28,7 @@ $L$-functions. Mathlib's `RiemannHypothesis` remains the canonical RH target
 and is not redefined here. `trivialZeros` is inlined (absent from Mathlib).
 The extended RH for Dedekind zeta functions is intentionally omitted: Mathlib's
 `NumberField.dedekindZeta` is the naive Dirichlet series, making the naive
-statement provably false. RH and Dirichlet GRH were externally resolved in November 2026. -/
+statement provably false. RH and Dirichlet GRH were reported, unrefereed in November 2026. -/
 
 open Classical in
 /-- Let $\chi$ be a Dirichlet character; `trivialZeros` is the set of trivial
@@ -50,7 +50,7 @@ def generalized_riemann_hypothesis : Prop :=
     s.re = 1 / 2
 
 /--
-Resolved true: RH and GRH for Dirichlet L-functions were proved in the Lean development
+Claimed to hold (unrefereed): RH and GRH for Dirichlet L-functions were proved in the Lean development
 announced by Levent Alpöge on 20 November 2026. The Lean FRO and Mathlib Initiative endorsed the
 verification on 21 November; Andrew Sutherland completed independent kernel and
 statement-comparison checks on 25 November. The registered primitive-character statement follows

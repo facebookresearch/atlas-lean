@@ -24,7 +24,7 @@ namespace MathlibExt.NumberTheory.OeisA113254Wanted
 `OEIS/113254.lean` and checked against oeis.org/A113254. Fourth-order
 recurrence (`m = 8` family member); odd-indexed terms are perfect
 squares. Test evaluations omitted (proofs live upstream). Status:
-resolved true (formal proof referenced upstream). -/
+claimed to hold (unrefereed) (formal proof referenced upstream). -/
 
 /-- The recurrence with initial values `-1, 4, 176, 3136`. -/
 def a (n : ℕ) : ℤ :=
@@ -41,7 +41,7 @@ def a_odd_is_square : Prop :=
   ∀ n : ℕ, IsSquare (a (2 * n + 1))
 
 /--
-Resolved true: An independent recurrence argument verifies the identity. The characteristic
+Claimed to hold (unrefereed): An independent recurrence argument verifies the identity. The characteristic
 polynomial x^4+4x^3-256x-4096 factors as (x-8)(x+8)(x^2+4x+64), with roots 8, -8, rho, conj(rho)
 where rho = -2+2 sqrt(15) i. Let Y(0)=2, Y(1)=56, Y(n) = -4Y(n-1) - 64Y(n-2). Both a(2n+1) and
 Y(n)^2 lie in the span of 64^n, rho^{2n} and conj(rho)^{2n}, three distinct values, so they

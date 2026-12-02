@@ -41,19 +41,6 @@ the duality condition for the `exp (-2 π i ⟪x,y⟫)` convention above. -/
 def dualHexagonalLattice : Set Plane :=
   {y | ∀ x ∈ hexagonalLattice, ∃ k : ℤ, inner ℝ x y = (k : ℝ)}
 
-theorem mem_hexagonalLattice_iff (x : Plane) :
-    x ∈ hexagonalLattice ↔
-      ∃ m n : ℤ, x = (m : ℝ) • hexBasis₁ + (n : ℝ) • hexBasis₂ :=
-  Iff.rfl
-
-theorem mem_dualHexagonalLattice_iff (y : Plane) :
-    y ∈ dualHexagonalLattice ↔
-      ∀ x ∈ hexagonalLattice, ∃ k : ℤ, inner ℝ x y = (k : ℝ) :=
-  Iff.rfl
-
-/-- Sharpness of the planar Cohn--Elkies scheme: an admissible radial auxiliary
-function with the Cohn--Elkies signs attains the hexagonal center-density bound,
-and has the equality-forced zeros on the triangular lattice and its Fourier dual. -/
 def statement : Prop :=
   ∃ f : Plane → ℝ,
       Continuous f ∧
@@ -73,12 +60,12 @@ def statement : Prop :=
       (∀ y ∈ dualHexagonalLattice, y ≠ 0 → planarFourier f y = 0)
 
 /--
-Resolved true: Target: a continuous radial f with decaying f and fhat, f(0)>0, fhat(0)>0, f<=0
+Claimed to hold (unrefereed): Target: a continuous radial f with decaying f and fhat, f(0)>0, fhat(0)>0, f<=0
 for |x|>=1, fhat>=0 real, f(0)/(4fhat(0)) = sqrt3/6, f = 0 on nonzero unit-minimum hexagonal
 lattice points and fhat = 0 on nonzero dual points. Lean gives a radial Schwartz f with
 fhat(0)=1, f(0)=2/sqrt3 (ratio sqrt3/6), fhat>=0, f<=0 off the unit ball; the lattice and dual
 zeros follow from Poisson summation over the unit-minimum lattice (forced equality), not stated
-in Lean. Under partial_scope the existing target holds: the Comparator-accepted certificate
+in Lean. Under partial_scope the existing target is claimed to hold: the Comparator-accepted certificate
 (radial Schwartz f, fhat(0)=1, f(0)=2/sqrt3, fhat >= 0, f <= 0 off the unit ball) gives every
 clause directly except the lattice and dual zeros, which follow from Poisson summation over the
 unit-minimum lattice at equality. This records only the registered targets as externally

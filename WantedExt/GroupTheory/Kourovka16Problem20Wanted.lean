@@ -59,7 +59,7 @@ def conjecture : Prop :=
 -- Carried source audit `KOU-16.20` (see the Moved/ record).
 
 /--
-Resolved true: Yes, it can (confirmed by A. I. Budkin), new in v50; target existential. Kourovka
+Claimed to hold (unrefereed): Yes, it can (confirmed by A. I. Budkin), new in v50; target existential. Kourovka
 Notebook v50 (2 Nov 2026), Problem 16.20 marked solved: see note; entry status dated 2026-10-20
 cites the v48 (6 Oct) revision. This records external mathematics; no external Lean proof was
 replayed or imported by this migration. Source: The Kourovka Notebook, 21st edition,

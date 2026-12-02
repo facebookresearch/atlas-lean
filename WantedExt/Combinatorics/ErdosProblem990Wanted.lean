@@ -65,7 +65,7 @@ def conjecture : Prop :=
 -- Carried source audit `UM-00002428-Q001` (see the Moved/ record).
 
 /--
-Resolved false: APSSV arXiv:2604.06609 Theorem 5.1: no absolute C with |N_f([alpha,beta)) -
+Claimed not to hold (unrefereed): APSSV arXiv:2604.06609 Theorem 5.1: no absolute C with |N_f([alpha,beta)) -
 (beta-alpha)d/2pi| <= C sqrt(nu(f) log M(f)); for each N there is f with nu(f)=N+2, M(f)<3 and a
 positive real zero of multiplicity N+1. Lean uses closed [a,b]; take [0, pi/d]: count >= N+1,
 prediction 1/2, while C sqrt((N+2) log 3) = O(sqrt N), so the local target fails for every C.

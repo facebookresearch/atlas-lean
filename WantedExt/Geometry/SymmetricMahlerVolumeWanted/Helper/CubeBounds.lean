@@ -38,33 +38,5 @@ open scoped ENNReal
 
 namespace MathlibExt.Geometry.SymmetricMahlerVolumeWanted
 
-/-- The actual one-dimensional unit ball bounds the optimal Mahler base by four. -/
-theorem mahlerVolumeProductConstant_le_four :
-    mahlerVolumeProductConstant ≤ (4 : ℝ≥0∞) := by
-  have hsymm : MetaMathlibExt.IsOriginSymmetric (Metric.closedBall (0 : AmbientSpace 1) 1) := by
-    intro x
-    simp
-  have h := isAdmissibleMahlerBase_mahlerVolumeProductConstant 1 (by decide)
-    (Metric.closedBall (0 : AmbientSpace 1) 1)
-    (convex_closedBall _ _) (ProperSpace.isCompact_closedBall _ _)
-    (Metric.ball_subset_interior_closedBall (by simp)) hsymm
-  have hp : MetaMathlibExt.polarSet (Metric.closedBall (0 : AmbientSpace 1) 1) =
-      Metric.closedBall (0 : AmbientSpace 1) 1 := MetaMathlibExt.polarSet_closedUnitBall
-  rw [hp, volume_closedUnitBall_fin_one] at h
-  norm_num at h
-  exact h
-
 end MathlibExt.Geometry.SymmetricMahlerVolumeWanted
 
-open scoped ENNReal
-
-namespace MathlibExt.Geometry.SymmetricMahlerVolumeWanted
-
-/-- The optimal Mahler base is finite, by its concrete bound by four. -/
-theorem mahlerVolumeProductConstant_ne_top : mahlerVolumeProductConstant ≠ ∞ := by
-  intro htop
-  have h := mahlerVolumeProductConstant_le_four
-  rw [htop] at h
-  norm_num at h
-
-end MathlibExt.Geometry.SymmetricMahlerVolumeWanted

@@ -33,7 +33,7 @@ def conjecture : Prop :=
 -- Carried source audit `AMR-093-0062` (see the Moved/ record).
 
 /--
-Resolved true: The registered proposition targets follow from the externally verified RH and
+Claimed to hold (unrefereed): The registered proposition targets follow from the reported, unrefereed RH and
 Dirichlet GRH together with the published implications cited in the resolution evidence. Single
 target; full MathlibExt definitions compared term by term against the published definitions.
 This records external mathematics; no external Lean proof was replayed or imported by this

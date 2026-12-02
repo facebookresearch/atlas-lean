@@ -28,7 +28,7 @@ def conjecture : Prop :=
         scale * (1 / (2 : ℝ) ^ n) + shift ∈ E
 
 /--
-Resolved true: Exact implication, and named experts (Yavicoli works on this conjecture) wrote
+Claimed to hold (unrefereed): Exact implication, and named experts (Yavicoli works on this conjecture) wrote
 out and checked the proof; no Lean. This records external mathematics; no external Lean proof
 was replayed or imported by this migration. Source: OpenAI, "The geometric case of the Erdos
 similarity conjecture" (Oct 5 2026); "The dyadic case..." (Sep 25 2026),

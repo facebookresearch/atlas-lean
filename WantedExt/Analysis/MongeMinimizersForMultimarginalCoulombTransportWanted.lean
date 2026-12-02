@@ -70,7 +70,7 @@ def statement : Prop :=
 end
 
 /--
-Resolved false: Target: for every N >= 2, d > 0 and every absolutely continuous probability
+Claimed not to hold (unrefereed): Target: for every N >= 2, d > 0 and every absolutely continuous probability
 measure mu on R^d there is a Coulomb-optimal equal-marginal coupling that is a Monge plan
 (pushforward of mu by a measurable map whose first coordinate is the identity). The theorem
 gives N = 3, d = 3 and a smooth compactly supported density for which the Kantorovich minimum is
@@ -81,7 +81,7 @@ decision the existing target still fails at N = 3, d = 3 for the OpenAI density 
 compactly supported, hence absolutely continuous and regular in any reading): a Monge-type
 minimizer would give measure-preserving maps T2, T3 with graphCost = kantorovichValue,
 contradicting the Lean-checked NoMongeOptimizer. Three independent replays accept the solution.
-This records only the registered targets as externally resolved. Retained companion definitions
+This records only the registered targets as reported, unrefereed. Retained companion definitions
 are not promoted to proved or wanted assertions; no external proof was replayed or imported by
 this migration. Source: OpenAI, "A counterexample to the Monge ansatz for the three-marginal
 Coulomb cost" (preprint, 25 Sep 2026; family 373),

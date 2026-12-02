@@ -26,7 +26,7 @@ namespace MathlibExt.NumberTheory.OeisA114831Wanted
 is the previous term plus the floor of the harmonic mean of the two
 previous terms. Conjecture: the ratio of consecutive terms tends to
 `sqrt(3)`. Test evaluations omitted (proofs live upstream). Status:
-resolved true (formal proof referenced upstream). -/
+claimed to hold (unrefereed) (formal proof referenced upstream). -/
 
 /-- The primary defining sequence `a`. -/
 def a : ℕ → ℕ
@@ -47,7 +47,7 @@ def conjecture3 : Prop :=
     Filter.atTop (nhds (Real.sqrt 3))
 
 /--
-Resolved true: The ratio limit is established by the pinned external contraction proof, replayed
+Claimed to hold (unrefereed): The ratio limit is established by the pinned external contraction proof, replayed
 against verbatim repository definitions in Lean 4.36 with two API-drift fixes and only the
 standard axioms. The statement is separately compiled with repository Lean 4.35; no proof is
 imported. Source: KitaKen1, OeisA114831FC.lean at 54cdeeed2ef5838e3aa61a3a228e6867802d20df,

@@ -35,7 +35,7 @@ def conjecture : Prop :=
     a * b = 1 → b * a = 1
 
 /--
-Resolved false: ab=1, ba!=1 in F_p[G] for torsion-free hyperbolic G (every p) and in char 2
+Claimed not to hold (unrefereed): ab=1, ba!=1 in F_p[G] for torsion-free hyperbolic G (every p) and in char 2
 (OpenAI). Target is over every field and group. Human exposition by A. Jaikin-Zapirain plus
 independent Lean-formalized construction. This records external mathematics; no external Lean
 proof was replayed or imported by this migration. Source: Andrei Jaikin-Zapirain, A Note on the

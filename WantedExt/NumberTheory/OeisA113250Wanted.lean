@@ -24,7 +24,7 @@ namespace MathlibExt.NumberTheory.OeisA113250Wanted
 `OEIS/113250.lean` and checked against oeis.org/A113250. Fourth-order
 recurrence (`m = 4` family member); odd-indexed terms are perfect
 squares. Test evaluations omitted (proofs live upstream). Status:
-resolved true (formal proof referenced upstream). -/
+claimed to hold (unrefereed) (formal proof referenced upstream). -/
 
 /-- The recurrence with initial values `-1, 4, 32, 64`. -/
 def a : ℕ → ℤ
@@ -39,7 +39,7 @@ def conjecture : Prop :=
   ∀ n : ℕ, IsSquare (a (2 * n + 1))
 
 /--
-Resolved true: Polarity holds. A public Lean proof of the identical FC statement exists
+Claimed to hold (unrefereed): Polarity is claimed to hold. A public Lean proof of the identical FC statement exists
 (identical definition and target), using a short argument: the odd-indexed subsequence satisfies
 a 3-term recurrence matched by y^2. A numerical check confirms a(2n+1) is a square for n < 299.
 The pinned KitaKen1 proof is recorded as a result reference for the registered proposition. This

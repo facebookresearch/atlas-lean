@@ -128,63 +128,6 @@ theorem one_le_autocorrelationEnergy
   rw [hterm] at hsingle
   exact hsingle
 
-/-- Positivity needed to interpret the merit-factor quotient without a zero-denominator edge
-case. -/
-theorem autocorrelationEnergy_pos
-    (n : ℕ) (hn : 0 < n) (a : Fin (n + 1) → ℝ) (ha : IsSignSequence n a) :
-    0 < autocorrelationEnergy n a :=
-  lt_of_lt_of_le (by norm_num) (one_le_autocorrelationEnergy n hn a ha)
-
-/-- The source's uniform positive energy gap is equivalent, with no loss, to
-uniform boundedness of the standard binary aperiodic merit factor. -/
-theorem uniformAutocorrelationGap_iff_uniformMeritFactorBound :
-    (∃ A : ℝ, 0 < A ∧ UniformAutocorrelationGap A) ↔ UniformMeritFactorBound := by
-  constructor
-  · rintro ⟨A, hA, hgap⟩
-    refine ⟨2 / A, by positivity, ?_⟩
-    intro n hn a ha
-    have hnR : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
-    have hnOne : (1 : ℝ) ≤ (n : ℝ) := by
-      exact_mod_cast (show 1 ≤ n by omega)
-    have hEgap : A * (n : ℝ) ^ 2 < autocorrelationEnergy n a :=
-      hgap n hn a ha
-    have hEpos : 0 < autocorrelationEnergy n a := by
-      have : 0 < A * (n : ℝ) ^ 2 := mul_pos hA (sq_pos_of_pos hnR)
-      exact lt_trans this hEgap
-    have hlength : (((n + 1 : ℕ) : ℝ) ^ 2) ≤ 4 * (n : ℝ) ^ 2 := by
-      push_cast
-      nlinarith
-    unfold aperiodicMeritFactor
-    apply (div_le_iff₀ (mul_pos (by norm_num) hEpos)).2
-    rw [show (2 / A) * (2 * autocorrelationEnergy n a) =
-        (4 * autocorrelationEnergy n a) / A by ring]
-    apply (le_div_iff₀ hA).2
-    calc
-      (((n + 1 : ℕ) : ℝ) ^ 2) * A ≤
-          (4 * (n : ℝ) ^ 2) * A := mul_le_mul_of_nonneg_right hlength (le_of_lt hA)
-      _ ≤ 4 * autocorrelationEnergy n a := le_of_lt (by nlinarith)
-  · rintro ⟨M, hM, hbound⟩
-    refine ⟨1 / (4 * M), by positivity, ?_⟩
-    intro n hn a ha
-    have hnR : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
-    have hEpos : 0 < autocorrelationEnergy n a :=
-      autocorrelationEnergy_pos n hn a ha
-    have hquot := hbound n hn a ha
-    unfold aperiodicMeritFactor at hquot
-    have hcross : (((n + 1 : ℕ) : ℝ) ^ 2) ≤
-        M * (2 * autocorrelationEnergy n a) :=
-      (div_le_iff₀ (mul_pos (by norm_num) hEpos)).1 hquot
-    unfold AutocorrelationLowerBound
-    rw [show (1 / (4 * M)) * (n : ℝ) ^ 2 =
-        ((n : ℝ) ^ 2) / (4 * M) by ring]
-    apply (div_lt_iff₀ (mul_pos (by norm_num) hM)).2
-    push_cast at hcross
-    nlinarith [sq_nonneg ((n : ℝ) + 1)]
-
-/-- Problem 4.21: the uniform positive autocorrelation gap, its equivalent
-bounded-merit-factor characterization, the corrected boundary identity, and the
-stated implication for fourth moments. The source attributes the problem to
-F. R. Keogh. -/
 def statement : Prop :=
   ∃ A : ℝ, 0 < A ∧
       UniformAutocorrelationGap A ∧
@@ -193,7 +136,7 @@ def statement : Prop :=
       (UniformAutocorrelationGap A → UniformFourthMomentBound A)
 
 /--
-Resolved false: Statement is exists A>0 with UniformAutocorrelationGap A and
+Claimed not to hold (unrefereed): Statement is exists A>0 with UniformAutocorrelationGap A and
 UniformMeritFactorBound and two ancillary clauses; the first conjunct fails for every A>0 by the
 same Parseval argument as Keogh, so the whole statement is false (Turyn's bounded merit factor
 is also refuted). The replayed Lean theorem (signs with max |P| <= (1+eta) sqrt N for all large
@@ -201,7 +144,7 @@ N) gives sum_{k>=1} b_k^2 <= ((1+eta)^2-1) N^2/2, so UniformAutocorrelationGap A
 A>0 and the conjunction is false. The statement-to-paper match for the Littlewood challenge was
 checked here (it is a plain existence statement). Note: an unendorsed 2025 arXiv preprint (el
 Abdalaoui) claims the opposite, but the two-kernel replay of an explicit Lean statement
-outweighs it. This records only the registered targets as externally resolved. Retained
+outweighs it. This records only the registered targets as reported, unrefereed. Retained
 companion definitions are not promoted to proved or wanted assertions; no external proof was
 replayed or imported by this migration. Source: OpenAI, "Asymptotically minimal maxima of real
 Littlewood polynomials" (Sep 23 2026); see also "Ultraflat real Littlewood polynomials" (Oct 5

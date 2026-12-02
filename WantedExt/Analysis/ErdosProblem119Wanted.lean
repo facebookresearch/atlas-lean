@@ -53,7 +53,7 @@ def conjecture : Prop :=
       ∑ k ∈ range n, M z k > n ^ (1 + c))
 
 /--
-Resolved true: All three conjuncts hold. (i) Wagner 1980: limsup M_n=inf. (ii) Beck 1991:
+Claimed to hold (unrefereed): All three conjuncts hold. (i) Wagner 1980: limsup M_n=inf. (ii) Beck 1991:
 max_{n<=N} M_n > N^c, which forces M_n > n^c for infinitely many n. (iii) Korsky (with GPT-5.6
 Pro) proved sum_{k<=N} M_k >> N^{5/4}/sqrt(log N) (later N^{3/2}); erdosproblems.com marks the
 proof accepted as correct and upstream FormalConjectures marks all three parts solved with Lean

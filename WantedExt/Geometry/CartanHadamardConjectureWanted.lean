@@ -63,7 +63,7 @@ def conjecture : Prop :=
           normalizedHausdorffMeasure n M (frontier {x | ρ x < 0}) ^ (n + 1)
 
 /--
-Resolved true: Target: for every manifold dimension n+1 >= 2, every smooth bounded domain {rho <
+Claimed to hold (unrefereed): Target: for every manifold dimension n+1 >= 2, every smooth bounded domain {rho <
 0} in a Cartan-Hadamard manifold satisfies (n+1)^(n+1) omega_{n+1} |Omega|^n <= |dOmega|^(n+1)
 (sharp Euclidean constant, inequality only). The Lean theorem is the sharp Euclidean filling
 inequality for compactly supported integral n-cycles, n >= 2, in proper CAT(0) spaces with
@@ -76,7 +76,7 @@ replays; a named expert (Lytchak) independently re-proved and extended it, in th
 n-th-power form and for n >= 1 (so dimension 2 too). The passage to the smooth-domain target
 uses the classical constancy theorem. This mathematical bridge is justified separately and is
 not part of the replayed Lean filling theorem. This records only the registered targets as
-externally resolved. Retained companion definitions are not promoted to proved or wanted
+reported, unrefereed. Retained companion definitions are not promoted to proved or wanted
 assertions; no external proof was replayed or imported by this migration. Source: OpenAI, "Sharp
 integral fillings in CAT(0) spaces" (preprint, 23 Sep 2026; family 337), Theorem 1.1 and
 Corollary 1.2; companion "Generalized Cartan-Hadamard isoperimetry and Euclidean equality

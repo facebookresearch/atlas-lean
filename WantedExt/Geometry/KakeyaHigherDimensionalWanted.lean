@@ -29,26 +29,15 @@ abbrev Point (n : ℕ) := EuclideanSpace ℝ (Fin n)
 def IsKakeya {n : ℕ} (S : Set (Point n)) : Prop :=
   ∀ v : Point n, ‖v‖ = 1 → ∃ a : Point n, affineSegment ℝ a (a + v) ⊆ S
 
-/-- The closed unit ball is a concrete Kakeya set. This checks the orientation,
-endpoints, norm, and subset semantics of `IsKakeya`. -/
-theorem isKakeya_closedBall (n : ℕ) :
-    IsKakeya (closedBall (0 : Point n) 1) := by
-  rintro v hv
-  use 0
-  rintro _ ⟨t, ⟨ht₀, ht₁⟩, rfl⟩
-  simpa [AffineMap.lineMap_apply, norm_smul, hv, abs_of_nonneg ht₀] using ht₁
-
-/-- Every compact Kakeya set in Euclidean dimension at least four has full Hausdorff
-dimension. -/
 def conjecture : Prop :=
   ∀ n : ℕ, 4 ≤ n → ∀ S : Set (Point n),
     IsCompact S → IsKakeya S → dimH S = n
 
 /--
-Resolved true: A kernel-checked Lean proof of a Mathlib-only statement that is strictly stronger
+Claimed to hold (unrefereed): A kernel-checked Lean proof of a Mathlib-only statement that is strictly stronger
 than the target (arbitrary sets, all n >= 2); correctness does not rest on the unrefereed prose.
 The evidence used here is independent formal replay, not an expert certification of the
-manuscript. This records only the registered targets as externally resolved. Retained companion
+manuscript. This records only the registered targets as reported, unrefereed. Retained companion
 definitions are not promoted to proved or wanted assertions; no external proof was replayed or
 imported by this migration. Source: OpenAI, Local smoothing for the Euclidean wave equation
 (manuscript, 25 Oct 2026), Corollary 9.1; also family 074 Every four-dimensional Kakeya set has

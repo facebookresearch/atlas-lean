@@ -52,7 +52,7 @@ def conjecture : Prop :=
     pRegularClassCount G p ≤ maxPPrimeSubgroupClassCount G p
 
 /--
-Resolved false: The registered target is externally resolved. The only literature source is a
+Claimed not to hold (unrefereed): The registered target is reported, unrefereed. The only literature source is a
 letter recorded by the Notebook editors; the finite computation independently confirms the
 counterexample. A Lean disproof could decide both counts for an explicit permutation model of
 the group. This records external mathematics; no external Lean proof was replayed or imported by

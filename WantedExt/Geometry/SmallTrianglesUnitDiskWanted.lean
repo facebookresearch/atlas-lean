@@ -53,7 +53,7 @@ def conjecture : Prop :=
 end
 
 /--
-Resolved false: Lean construction directly refutes the n^(-2+o(1)) small-triangle conjecture as
+Claimed not to hold (unrefereed): Lean construction directly refutes the n^(-2+o(1)) small-triangle conjecture as
 registered. This records external mathematics; no external Lean proof was replayed or imported
 by this migration. Source: OpenAI, A power improvement in the Heilbronn triangle lower bound
 (preprint, Sep 25 2026; family 191),

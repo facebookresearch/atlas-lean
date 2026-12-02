@@ -58,10 +58,10 @@ def general_supercongruence : Prop :=
       ¬ ((p - 1) ∣ 2 * m + 4 ∧ ¬ p ∣ 2 * m + 7))
 
 /--
-Resolved true: Both congruence targets hold. The pinned upstream key congruence and sufficiency
+Claimed to hold (unrefereed): Both congruence targets hold. The pinned upstream key congruence and sufficiency
 proof were replayed, and necessity plus the exact iff were kernel-checked against verbatim
 repository definitions in Lean 4.36, with only the standard axioms. The statement is separately
-compiled with repository Lean 4.35; no proof is imported. This target holds: The m=1
+compiled with repository Lean 4.35; no proof is imported. This target is claimed to hold (unrefereed): The m=1
 specialization of the kernel-checked exact iff gives the specific congruence for primes p >= 3
 with p != 7; the excluded primes are exactly 2 and 7. Source: O. Kutal, A357513_conjecture,
 Proof.lean at 59c677df3563c4c506dfafcdf45237475140bb86,
@@ -71,10 +71,10 @@ Moved from `OpenConjectures/NumberTheory/OeisA357513`.
 public theorem_wanted a357513_supercongruence_holds : a357513_supercongruence
 
 /--
-Resolved true: Both congruence targets hold. The pinned upstream key congruence and sufficiency
+Claimed to hold (unrefereed): Both congruence targets hold. The pinned upstream key congruence and sufficiency
 proof were replayed, and necessity plus the exact iff were kernel-checked against verbatim
 repository definitions in Lean 4.36, with only the standard axioms. The statement is separately
-compiled with repository Lean 4.35; no proof is imported. This target holds: The exact iff,
+compiled with repository Lean 4.35; no proof is imported. This target is claimed to hold (unrefereed): The exact iff,
 including necessity, was kernel-checked from the upstream key congruence over the verbatim
 repository definitions (Lean 4.36, standard axioms only). Source: O. Kutal, A357513_conjecture,
 Proof.lean at 59c677df3563c4c506dfafcdf45237475140bb86,

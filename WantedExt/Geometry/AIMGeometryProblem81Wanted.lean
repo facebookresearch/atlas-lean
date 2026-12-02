@@ -78,7 +78,7 @@ def conjecture : Prop :=
 -- Carried source audit `AIM-GEOMETRY-0081` (see the Moved/ record).
 
 /--
-Resolved true: Lean statement matches the registered target definition for definition; no expert
+Claimed to hold (unrefereed): Lean statement matches the registered target definition for definition; no expert
 review yet, but the brief's Lean criterion is met. This records external mathematics; no
 external Lean proof was replayed or imported by this migration. Source: OpenAI, An atomic
 certificate for triangular-lattice universal optimality (preprint, Sep 26 2026; family 090),

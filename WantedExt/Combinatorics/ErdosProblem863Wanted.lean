@@ -66,7 +66,7 @@ noncomputable def conjecture : Prop :=
     c ≠ c' ∧ c' < c
 
 /--
-Resolved true: The site records a positive answer: an Erdos-Turan-type bound gives D_r(N) <=
+Claimed to hold (unrefereed): The site records a positive answer: an Erdos-Turan-type bound gives D_r(N) <=
 (sqrt r + o(1)) sqrt N, and Cilleruelo-Ruzsa-Trujillo give S_r(N) >= ((r+s)/sqrt(r+2s) - o(1))
 sqrt N with s = floor(r/2). For r >= 2, (r+s)^2 > r(r+2s) because s >= 1, so any c, c'
 satisfying the Lean asymptotic hypotheses obey c' <= sqrt r < c. Counting conventions (a <= b

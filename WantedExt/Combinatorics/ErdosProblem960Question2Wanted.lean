@@ -69,7 +69,7 @@ def conjecture : Prop :=
 -- Carried source audit `UM-00002410-Q002` (see the Moved/ record).
 
 /--
-Resolved false: APSSV Theorem 2.1: for fixed r >= 3, k >= 4 and n >= 72, F_{r,k}(n) >= n^2/12 -
+Claimed not to hold (unrefereed): APSSV Theorem 2.1: for fixed r >= 3, k >= 4 and n >= 72, F_{r,k}(n) >= n^2/12 -
 10n/3, where F is the maximum number of ordinary lines of an n-point set with at most k-1 points
 per line and no r points pairwise spanning ordinary lines. That set is a witness that
 Threshold(3,4,n,m) fails for every m <= F, so f_threshold(3,4,n) >= n^2/12 - 10n/3 + 1 for all n

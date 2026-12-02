@@ -149,10 +149,10 @@ def conjectureRestrictionExponentEqThree : Prop :=
   restrictionExponent = (3 : ENNReal)
 
 /--
-Resolved true: The exponent conjecture only needs the strict range, which the Lean theorem
+Claimed to hold (unrefereed): The exponent conjecture only needs the strict range, which the Lean theorem
 covers; the remaining targets are classical published bounds. Normalization equivalence is a
 routine rescaling not itself formalized. This records external mathematics; no external Lean
-proof was replayed or imported by this migration. This target holds: Registered target
+proof was replayed or imported by this migration. This target is claimed to hold (unrefereed): Registered target
 upperBoundInfinity: Target: S^2 in R^3, L^infty(S^2) -> L^p(R^3) extension, C46 = inf of finite
 admissible p >= 1, conjecture C46 = 3. Lean spherical_restriction with n = 3, a = infinity
 (conjugate exponent 1) gives every b > 3, so C46 <= 3; C46 >= 3 is classical (extension of the
@@ -181,10 +181,10 @@ Moved from `OpenConjectures/Analysis/SphereRestrictionExponent`.
 public theorem_wanted upperBoundInfinity_holds : upperBoundInfinity
 
 /--
-Resolved true: The exponent conjecture only needs the strict range, which the Lean theorem
+Claimed to hold (unrefereed): The exponent conjecture only needs the strict range, which the Lean theorem
 covers; the remaining targets are classical published bounds. Normalization equivalence is a
 routine rescaling not itself formalized. This records external mathematics; no external Lean
-proof was replayed or imported by this migration. This target holds: Registered target
+proof was replayed or imported by this migration. This target is claimed to hold (unrefereed): Registered target
 upperBoundSix: Target: S^2 in R^3, L^infty(S^2) -> L^p(R^3) extension, C46 = inf of finite
 admissible p >= 1, conjecture C46 = 3. Lean spherical_restriction with n = 3, a = infinity
 (conjugate exponent 1) gives every b > 3, so C46 <= 3; C46 >= 3 is classical (extension of the
@@ -213,10 +213,10 @@ Moved from `OpenConjectures/Analysis/SphereRestrictionExponent`.
 public theorem_wanted upperBoundSix_holds : upperBoundSix
 
 /--
-Resolved true: The exponent conjecture only needs the strict range, which the Lean theorem
+Claimed to hold (unrefereed): The exponent conjecture only needs the strict range, which the Lean theorem
 covers; the remaining targets are classical published bounds. Normalization equivalence is a
 routine rescaling not itself formalized. This records external mathematics; no external Lean
-proof was replayed or imported by this migration. This target holds: Registered target
+proof was replayed or imported by this migration. This target is claimed to hold (unrefereed): Registered target
 upperBoundFour: Target: S^2 in R^3, L^infty(S^2) -> L^p(R^3) extension, C46 = inf of finite
 admissible p >= 1, conjecture C46 = 3. Lean spherical_restriction with n = 3, a = infinity
 (conjugate exponent 1) gives every b > 3, so C46 <= 3; C46 >= 3 is classical (extension of the
@@ -245,10 +245,10 @@ Moved from `OpenConjectures/Analysis/SphereRestrictionExponent`.
 public theorem_wanted upperBoundFour_holds : upperBoundFour
 
 /--
-Resolved true: The exponent conjecture only needs the strict range, which the Lean theorem
+Claimed to hold (unrefereed): The exponent conjecture only needs the strict range, which the Lean theorem
 covers; the remaining targets are classical published bounds. Normalization equivalence is a
 routine rescaling not itself formalized. This records external mathematics; no external Lean
-proof was replayed or imported by this migration. This target holds: Registered target
+proof was replayed or imported by this migration. This target is claimed to hold (unrefereed): Registered target
 upperBoundFourSubTwoFifteenths: Target: S^2 in R^3, L^infty(S^2) -> L^p(R^3) extension, C46 =
 inf of finite admissible p >= 1, conjecture C46 = 3. Lean spherical_restriction with n = 3, a =
 infinity (conjugate exponent 1) gives every b > 3, so C46 <= 3; C46 >= 3 is classical (extension
@@ -277,10 +277,10 @@ Moved from `OpenConjectures/Analysis/SphereRestrictionExponent`.
 public theorem_wanted upperBoundFourSubTwoFifteenths_holds : upperBoundFourSubTwoFifteenths
 
 /--
-Resolved true: The exponent conjecture only needs the strict range, which the Lean theorem
+Claimed to hold (unrefereed): The exponent conjecture only needs the strict range, which the Lean theorem
 covers; the remaining targets are classical published bounds. Normalization equivalence is a
 routine rescaling not itself formalized. This records external mathematics; no external Lean
-proof was replayed or imported by this migration. This target holds: Registered target
+proof was replayed or imported by this migration. This target is claimed to hold (unrefereed): Registered target
 upperBoundFourSubTwoElevenths: Target: S^2 in R^3, L^infty(S^2) -> L^p(R^3) extension, C46 = inf
 of finite admissible p >= 1, conjecture C46 = 3. Lean spherical_restriction with n = 3, a =
 infinity (conjugate exponent 1) gives every b > 3, so C46 <= 3; C46 >= 3 is classical (extension
@@ -309,10 +309,10 @@ Moved from `OpenConjectures/Analysis/SphereRestrictionExponent`.
 public theorem_wanted upperBoundFourSubTwoElevenths_holds : upperBoundFourSubTwoElevenths
 
 /--
-Resolved true: The exponent conjecture only needs the strict range, which the Lean theorem
+Claimed to hold (unrefereed): The exponent conjecture only needs the strict range, which the Lean theorem
 covers; the remaining targets are classical published bounds. Normalization equivalence is a
 routine rescaling not itself formalized. This records external mathematics; no external Lean
-proof was replayed or imported by this migration. This target holds: Registered target
+proof was replayed or imported by this migration. This target is claimed to hold (unrefereed): Registered target
 upperBoundFourSubTwoNinths: Target: S^2 in R^3, L^infty(S^2) -> L^p(R^3) extension, C46 = inf of
 finite admissible p >= 1, conjecture C46 = 3. Lean spherical_restriction with n = 3, a =
 infinity (conjugate exponent 1) gives every b > 3, so C46 <= 3; C46 >= 3 is classical (extension
@@ -341,10 +341,10 @@ Moved from `OpenConjectures/Analysis/SphereRestrictionExponent`.
 public theorem_wanted upperBoundFourSubTwoNinths_holds : upperBoundFourSubTwoNinths
 
 /--
-Resolved true: The exponent conjecture only needs the strict range, which the Lean theorem
+Claimed to hold (unrefereed): The exponent conjecture only needs the strict range, which the Lean theorem
 covers; the remaining targets are classical published bounds. Normalization equivalence is a
 routine rescaling not itself formalized. This records external mathematics; no external Lean
-proof was replayed or imported by this migration. This target holds: Registered target
+proof was replayed or imported by this migration. This target is claimed to hold (unrefereed): Registered target
 upperBoundFourSubTwoSevenths: Target: S^2 in R^3, L^infty(S^2) -> L^p(R^3) extension, C46 = inf
 of finite admissible p >= 1, conjecture C46 = 3. Lean spherical_restriction with n = 3, a =
 infinity (conjugate exponent 1) gives every b > 3, so C46 <= 3; C46 >= 3 is classical (extension
@@ -373,10 +373,10 @@ Moved from `OpenConjectures/Analysis/SphereRestrictionExponent`.
 public theorem_wanted upperBoundFourSubTwoSevenths_holds : upperBoundFourSubTwoSevenths
 
 /--
-Resolved true: The exponent conjecture only needs the strict range, which the Lean theorem
+Claimed to hold (unrefereed): The exponent conjecture only needs the strict range, which the Lean theorem
 covers; the remaining targets are classical published bounds. Normalization equivalence is a
 routine rescaling not itself formalized. This records external mathematics; no external Lean
-proof was replayed or imported by this migration. This target holds: Registered target
+proof was replayed or imported by this migration. This target is claimed to hold (unrefereed): Registered target
 upperBoundTenThirds: Target: S^2 in R^3, L^infty(S^2) -> L^p(R^3) extension, C46 = inf of finite
 admissible p >= 1, conjecture C46 = 3. Lean spherical_restriction with n = 3, a = infinity
 (conjugate exponent 1) gives every b > 3, so C46 <= 3; C46 >= 3 is classical (extension of the
@@ -405,10 +405,10 @@ Moved from `OpenConjectures/Analysis/SphereRestrictionExponent`.
 public theorem_wanted upperBoundTenThirds_holds : upperBoundTenThirds
 
 /--
-Resolved true: The exponent conjecture only needs the strict range, which the Lean theorem
+Claimed to hold (unrefereed): The exponent conjecture only needs the strict range, which the Lean theorem
 covers; the remaining targets are classical published bounds. Normalization equivalence is a
 routine rescaling not itself formalized. This records external mathematics; no external Lean
-proof was replayed or imported by this migration. This target holds: Registered target
+proof was replayed or imported by this migration. This target is claimed to hold (unrefereed): Registered target
 upperBoundThirteenFourths: Target: S^2 in R^3, L^infty(S^2) -> L^p(R^3) extension, C46 = inf of
 finite admissible p >= 1, conjecture C46 = 3. Lean spherical_restriction with n = 3, a =
 infinity (conjugate exponent 1) gives every b > 3, so C46 <= 3; C46 >= 3 is classical (extension
@@ -437,10 +437,10 @@ Moved from `OpenConjectures/Analysis/SphereRestrictionExponent`.
 public theorem_wanted upperBoundThirteenFourths_holds : upperBoundThirteenFourths
 
 /--
-Resolved true: The exponent conjecture only needs the strict range, which the Lean theorem
+Claimed to hold (unrefereed): The exponent conjecture only needs the strict range, which the Lean theorem
 covers; the remaining targets are classical published bounds. Normalization equivalence is a
 routine rescaling not itself formalized. This records external mathematics; no external Lean
-proof was replayed or imported by this migration. This target holds: Registered target
+proof was replayed or imported by this migration. This target is claimed to hold (unrefereed): Registered target
 upperBoundThreeAddThreeThirteenths: Target: S^2 in R^3, L^infty(S^2) -> L^p(R^3) extension, C46
 = inf of finite admissible p >= 1, conjecture C46 = 3. Lean spherical_restriction with n = 3, a
 = infinity (conjugate exponent 1) gives every b > 3, so C46 <= 3; C46 >= 3 is classical
@@ -469,10 +469,10 @@ Moved from `OpenConjectures/Analysis/SphereRestrictionExponent`.
 public theorem_wanted upperBoundThreeAddThreeThirteenths_holds : upperBoundThreeAddThreeThirteenths
 
 /--
-Resolved true: The exponent conjecture only needs the strict range, which the Lean theorem
+Claimed to hold (unrefereed): The exponent conjecture only needs the strict range, which the Lean theorem
 covers; the remaining targets are classical published bounds. Normalization equivalence is a
 routine rescaling not itself formalized. This records external mathematics; no external Lean
-proof was replayed or imported by this migration. This target holds: Registered target
+proof was replayed or imported by this migration. This target is claimed to hold (unrefereed): Registered target
 upperBoundThreeAddThreeFourteenths: Target: S^2 in R^3, L^infty(S^2) -> L^p(R^3) extension, C46
 = inf of finite admissible p >= 1, conjecture C46 = 3. Lean spherical_restriction with n = 3, a
 = infinity (conjugate exponent 1) gives every b > 3, so C46 <= 3; C46 >= 3 is classical
@@ -501,10 +501,10 @@ Moved from `OpenConjectures/Analysis/SphereRestrictionExponent`.
 public theorem_wanted upperBoundThreeAddThreeFourteenths_holds : upperBoundThreeAddThreeFourteenths
 
 /--
-Resolved true: The exponent conjecture only needs the strict range, which the Lean theorem
+Claimed to hold (unrefereed): The exponent conjecture only needs the strict range, which the Lean theorem
 covers; the remaining targets are classical published bounds. Normalization equivalence is a
 routine rescaling not itself formalized. This records external mathematics; no external Lean
-proof was replayed or imported by this migration. This target holds: Registered target
+proof was replayed or imported by this migration. This target is claimed to hold (unrefereed): Registered target
 upperBoundTwentyTwoSevenths: Target: S^2 in R^3, L^infty(S^2) -> L^p(R^3) extension, C46 = inf
 of finite admissible p >= 1, conjecture C46 = 3. Lean spherical_restriction with n = 3, a =
 infinity (conjugate exponent 1) gives every b > 3, so C46 <= 3; C46 >= 3 is classical (extension
@@ -533,10 +533,10 @@ Moved from `OpenConjectures/Analysis/SphereRestrictionExponent`.
 public theorem_wanted upperBoundTwentyTwoSevenths_holds : upperBoundTwentyTwoSevenths
 
 /--
-Resolved true: The exponent conjecture only needs the strict range, which the Lean theorem
+Claimed to hold (unrefereed): The exponent conjecture only needs the strict range, which the Lean theorem
 covers; the remaining targets are classical published bounds. Normalization equivalence is a
 routine rescaling not itself formalized. This records external mathematics; no external Lean
-proof was replayed or imported by this migration. This target holds: Registered target
+proof was replayed or imported by this migration. This target is claimed to hold (unrefereed): Registered target
 lowerBoundThree: Target: S^2 in R^3, L^infty(S^2) -> L^p(R^3) extension, C46 = inf of finite
 admissible p >= 1, conjecture C46 = 3. Lean spherical_restriction with n = 3, a = infinity
 (conjugate exponent 1) gives every b > 3, so C46 <= 3; C46 >= 3 is classical (extension of the
@@ -565,10 +565,10 @@ Moved from `OpenConjectures/Analysis/SphereRestrictionExponent`.
 public theorem_wanted lowerBoundThree_holds : lowerBoundThree
 
 /--
-Resolved true: The exponent conjecture only needs the strict range, which the Lean theorem
+Claimed to hold (unrefereed): The exponent conjecture only needs the strict range, which the Lean theorem
 covers; the remaining targets are classical published bounds. Normalization equivalence is a
 routine rescaling not itself formalized. This records external mathematics; no external Lean
-proof was replayed or imported by this migration. This target holds: Registered target
+proof was replayed or imported by this migration. This target is claimed to hold (unrefereed): Registered target
 conjectureRestrictionExponentEqThree: Target: S^2 in R^3, L^infty(S^2) -> L^p(R^3) extension,
 C46 = inf of finite admissible p >= 1, conjecture C46 = 3. Lean spherical_restriction with n =
 3, a = infinity (conjugate exponent 1) gives every b > 3, so C46 <= 3; C46 >= 3 is classical
@@ -597,10 +597,10 @@ Moved from `OpenConjectures/Analysis/SphereRestrictionExponent`.
 public theorem_wanted conjectureRestrictionExponentEqThree_holds : conjectureRestrictionExponentEqThree
 
 /--
-Resolved true: The exponent conjecture only needs the strict range, which the Lean theorem
+Claimed to hold (unrefereed): The exponent conjecture only needs the strict range, which the Lean theorem
 covers; the remaining targets are classical published bounds. Normalization equivalence is a
 routine rescaling not itself formalized. This records external mathematics; no external Lean
-proof was replayed or imported by this migration. This target holds: Registered target
+proof was replayed or imported by this migration. This target is claimed to hold (unrefereed): Registered target
 SteinTomasL2Estimate: Target: S^2 in R^3, L^infty(S^2) -> L^p(R^3) extension, C46 = inf of
 finite admissible p >= 1, conjecture C46 = 3. Lean spherical_restriction with n = 3, a =
 infinity (conjugate exponent 1) gives every b > 3, so C46 <= 3; C46 >= 3 is classical (extension

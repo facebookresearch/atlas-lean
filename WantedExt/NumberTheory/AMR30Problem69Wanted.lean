@@ -37,7 +37,7 @@ def conjecture : Prop :=
 -- Carried source audit `AMR-030-0069` (see the Moved/ record).
 
 /--
-Resolved true: The registered proposition targets follow from the externally verified RH and
+Claimed to hold (unrefereed): The registered proposition targets follow from the reported, unrefereed RH and
 Dirichlet GRH together with the published implications cited in the resolution evidence. All odd
 primes; hypothesis of the cited theorem is GRH for Dirichlet L-functions only, inside the
 verified scope. This records external mathematics; no external Lean proof was replayed or

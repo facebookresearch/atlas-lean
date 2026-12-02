@@ -65,7 +65,7 @@ def conjecture : Prop :=
 -- Carried source audit `KOU-21.117` (see the Moved/ record).
 
 /--
-Resolved true: Kourovka Notebook v49 (20 Oct 2026) marks 21.117 solved: 'Yes, Thompson's group V
+Claimed to hold (unrefereed): Kourovka Notebook v49 (20 Oct 2026) marks 21.117 solved: 'Yes, Thompson's group V
 provides an affirmative answer to both questions (Sauer-Schesler 2026)'. Sauer-Schesler (v2, 14
 Sep 2026): V is the first simple group of non-uniform exponential growth. V is finitely
 generated (finitely presented) and simple. The Lean predicates (exponential growth for some
