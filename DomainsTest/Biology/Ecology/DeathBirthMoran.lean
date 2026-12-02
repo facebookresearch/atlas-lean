@@ -28,6 +28,7 @@ import Mathlib.Tactic.NormNum
   equations of the six transient states gives `ρ_dB = 2 r / (3 (r + 1))` for every `r > 0`, which
   is the source's Eq. (2) at `N = 3` for `r ≠ 1`. The average out-degree is `2`, and `ρ_dB` is
   below the out-degree bound `2 r / (3 r + 1)` for every `r > 1`.
+* A single vertex with no self-loop is not irreducible, so the theorem excludes it.
 * The directed cycle `0 → 1 → 2 → 0` with weight `1` on each edge: it is strongly connected
   (irreducible) with average out-degree `1`, so a single mutant reaches fixation with probability
   at most `1/2`.
@@ -221,6 +222,13 @@ example {r : ℝ} (hr : 1 < r) :
   rw [fixationProb_complete (by linarith), averageOutDegree_complete,
     div_lt_div_iff₀ (by positivity) (by linarith)]
   nlinarith
+
+/-! ### A single vertex -/
+
+-- Strong connectivity through paths of positive length excludes a single vertex with no
+-- self-loop, on which the bound would read `ρ_dB ≤ 0`.
+example : ¬ (0 : Matrix Unit Unit ℝ).IsIrreducible := fun h =>
+  not_nontrivial Unit (nontrivial_of_isIrreducible h fun _ => rfl)
 
 /-! ### The directed three-cycle -/
 
