@@ -93,22 +93,22 @@ example : ¬ ∃ t : TimeSequence false, t.stamp = fun _ => 1 := by
 
 -- A projection must accept an actual timing witness, not require all possible timings.
 example : strictWord.letters ∈ untime {strictWord} :=
-  mem_untime_iff.mpr ⟨strictWord, rfl, rfl⟩
+  mem_untime_iff.mpr ⟨strictWord.time, rfl⟩
 
 example : weakWord.letters ∈ untime {weakWord} :=
-  mem_untime_iff.mpr ⟨weakWord, rfl, rfl⟩
+  mem_untime_iff.mpr ⟨weakWord.time, rfl⟩
 
 example : ωSequence.const false ∉ untime {strictWord} := by
   intro h
-  obtain ⟨t, ht, he⟩ := mem_untime_iff.mp h
-  obtain rfl := Set.mem_singleton_iff.mp ht
-  have hletter := congrArg (fun w : ωSequence Bool => w 0) he
-  change true = false at hletter
+  obtain ⟨τ, hτ⟩ := mem_untime_iff.mp h
+  have he := Set.mem_singleton_iff.mp hτ
+  have hletter := congrArg (fun t : TimedWord Bool => t.letters 0) he
+  change false = true at hletter
   contradiction
 
 example : strictWord.letters ∉ untime (∅ : Set (TimedWord Bool)) := by
   intro h
-  obtain ⟨_, ht, _⟩ := mem_untime_iff.mp h
-  exact ht
+  obtain ⟨_, hτ⟩ := mem_untime_iff.mp h
+  exact hτ
 
 end Cslib.Timed

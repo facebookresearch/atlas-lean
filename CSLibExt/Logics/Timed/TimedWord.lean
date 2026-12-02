@@ -59,10 +59,18 @@ all timestamps. An infinite word belongs to the result if it occurs with at leas
 def untime {α : Type*} [Finite α] {strict : Bool} (L : TimedLanguage α strict) : ωLanguage α :=
   ωLanguage.ofSet (TimedWord.letters '' L)
 
-/-- **Membership in Untime.** A word belongs to `untime L` exactly when it is the letter sequence
-of some timed word in `L`. -/
+/-- **Membership in Untime.** An infinite word `w` over a finite alphabet belongs to `untime L`
+exactly when some time sequence `τ` of the chosen convention makes the pair `(w, τ)` a member of
+`L`. -/
 theorem mem_untime_iff {α : Type*} [Finite α] {strict : Bool} {L : TimedLanguage α strict}
-    {w : ωSequence α} : w ∈ untime L ↔ ∃ t ∈ L, t.letters = w :=
-  Iff.rfl
+    {w : ωSequence α} : w ∈ untime L ↔ ∃ τ : TimeSequence strict, TimedWord.mk w τ ∈ L := by
+  change w ∈ TimedWord.letters '' L ↔ _
+  constructor
+  · rintro ⟨⟨v, τ⟩, h, hv⟩
+    change v = w at hv
+    subst v
+    exact ⟨τ, h⟩
+  · rintro ⟨τ, h⟩
+    exact ⟨TimedWord.mk w τ, h, rfl⟩
 
 end Cslib.Timed
