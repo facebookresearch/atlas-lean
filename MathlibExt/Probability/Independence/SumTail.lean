@@ -14,13 +14,14 @@ public import Mathlib.Probability.Independence.Basic
 /-!
 # Upper tails of sums of independent random variables
 
-Let `X` and `Y` be independent random variables with values in an ordered additive monoid, such
-as `ℕ` or `ℝ`, and let `k₁`, `k₂` be thresholds. The event `{X ≥ k₁} ∩ {Y ≥ k₂}` is contained in
-`{X + Y ≥ k₁ + k₂}`, and independence makes its measure the product of the two tail measures, so
+Let `X` and `Y` be independent random variables with values in an ordered commutative additive
+monoid whose upper sets `{x | k ≤ x}` are measurable, such as `ℕ` or `ℝ`, and let `k₁`, `k₂` be
+thresholds. The event `{X ≥ k₁} ∩ {Y ≥ k₂}` is contained in `{X + Y ≥ k₁ + k₂}`, and independence
+makes its measure the product of the two tail measures, so
 `P(X ≥ k₁) P(Y ≥ k₂) ≤ P(X + Y ≥ k₁ + k₂)`. The same argument gives
-`∏ᵢ P(Xᵢ ≥ kᵢ) ≤ P(∑ᵢ Xᵢ ≥ ∑ᵢ kᵢ)` for a finite family of mutually independent random variables.
-No measurability of the random variables is needed: independence alone gives the product, and
-the larger event is compared through the monotonicity of the measure.
+`∏ᵢ P(Xᵢ ≥ kᵢ) ≤ P(∑ᵢ Xᵢ ≥ ∑ᵢ kᵢ)` for a finite family of mutually independent random variables. No
+measurability of the random variables themselves is needed: independence alone gives the product,
+and the larger event is compared through the monotonicity of the measure.
 
 ## Main results
 
