@@ -19,13 +19,15 @@ import Mathlib.Tactic.Positivity
 # Tests for the homing-drive model
 
 Three alleles `W = 0`, `D = 1` and a resistant allele `R = 2` (`Fin 3`). The drive heterozygote
-`WD` has viability `4/5`, every other genotype viability `1`. In the invading drive the
-heterozygote transmits `W`, `D`, `R` with probabilities `1/20, 9/10, 1/20`, so that
-`2 * p_{WD,D} * f_{WD} = 36/25 > 1 = f_{WW}` and `λ = 11/25`; the declining drive segregates in
-Mendelian fashion, so that `2 * p_{WD,D} * f_{WD} = 4/5 < 1`. The tests evaluate the definitions
-on a population of drive heterozygotes, check the hypotheses of `invasion_condition` for both
-drives (non-vacuity), and derive from it the eigenvalue `11/25`, the instability of the
-drive-free state in the ε–δ sense, and the decline of the second drive.
+`WD` has viability `4/5`, every other genotype viability `1`. In the invading drive `WD` transmits
+`W`, `D`, `R` with probabilities `1/20, 9/10, 1/20` and the drive heterozygote `DR` transmits `D`,
+`R` with probabilities `7/10, 3/10`, so that `2 * p_{WD,D} * f_{WD} = 36/25 > 1 = f_{WW}` and
+`λ = 11/25`. In the declining drive `WD` segregates in Mendelian fashion, so that
+`2 * p_{WD,D} * f_{WD} = 4/5 < 1`, and `DR` transmits only `R`. Every other genotype segregates in
+Mendelian fashion. The tests evaluate the definitions on a population of drive heterozygotes,
+check the hypotheses of `invasion_condition` for both drives (non-vacuity), and derive from it the
+eigenvalue `11/25`, the instability of the drive-free state in the ε–δ sense, and the decline of
+the second drive.
 -/
 
 open Domains.Biology.PopulationGenetics.HomingDrive
@@ -49,10 +51,12 @@ example : alleleFreq (Pi.single (s(0, 1) : Sym2 (Fin 3)) 1) 1 = 1 / 2 := by
 /-- Viabilities: `4/5` for the drive heterozygote, `1` otherwise. -/
 noncomputable def f₁ : Sym2 (Fin 3) → ℝ := fun g => if g = s(0, 1) then 4 / 5 else 1
 
-/-- The invading drive: the heterozygote transmits `W, D, R` with probabilities
-`1/20, 9/10, 1/20`; every other genotype segregates in Mendelian fashion. -/
+/-- The invading drive: `WD` transmits `W, D, R` with probabilities `1/20, 9/10, 1/20`, `DR`
+transmits `D, R` with probabilities `7/10, 3/10`; every other genotype segregates in Mendelian
+fashion. -/
 noncomputable def p₁ : Sym2 (Fin 3) → Fin 3 → ℝ := fun g c =>
-  if g = s(0, 1) then ![1 / 20, 9 / 10, 1 / 20] c else mendelian g c
+  if g = s(0, 1) then ![1 / 20, 9 / 10, 1 / 20] c
+  else if g = s(1, 2) then ![0, 7 / 10, 3 / 10] c else mendelian g c
 
 theorem hf₁ (g : Sym2 (Fin 3)) : 0 < f₁ g := by
   unfold f₁; split_ifs <;> norm_num
@@ -61,16 +65,26 @@ theorem hp0₁ (g : Sym2 (Fin 3)) (c : Fin 3) : 0 ≤ p₁ g c := by
   unfold p₁
   split_ifs
   · fin_cases c <;> norm_num
+  · fin_cases c <;> norm_num
   · exact mendelian_nonneg g c
 
 theorem hp1₁ (g : Sym2 (Fin 3)) : ∑ c, p₁ g c = 1 := by
   unfold p₁
   split_ifs
   · simp [Fin.sum_univ_three]; norm_num
+  · simp [Fin.sum_univ_three]; norm_num
   · exact sum_mendelian g
 
-theorem hmendel₁ (g : Sym2 (Fin 3)) (hg : g ≠ s(0, 1)) (c : Fin 3) : p₁ g c = mendelian g c := by
-  simp [p₁, hg]
+/-- The genotypes that do not carry `D`, and `DD`, are neither `WD` nor `DR`. -/
+theorem ne_of_drive_free {g : Sym2 (Fin 3)} (hg : 1 ∉ g ∨ g = s(1, 1)) :
+    g ≠ s(0, 1) ∧ g ≠ s(1, 2) := by
+  rcases hg with hg | rfl
+  · exact ⟨fun h => hg (by simp [h]), fun h => hg (by simp [h])⟩
+  · decide
+
+theorem hmendel₁ (g : Sym2 (Fin 3)) (hg : 1 ∉ g ∨ g = s(1, 1)) (c : Fin 3) :
+    p₁ g c = mendelian g c := by
+  simp [p₁, (ne_of_drive_free hg).1, (ne_of_drive_free hg).2]
 
 theorem hhom₁ : 1 / 2 ≤ p₁ s(0, 1) 1 := by
   simp [p₁]; norm_num
@@ -139,7 +153,7 @@ example : Module.End.HasEigenvalue
 /-- **Instability in the ε–δ sense.** There is `r > 0` such that arbitrarily close to the
 drive-free state there are population states (nonnegative, total `1`) from which a solution
 staying in the simplex leaves the closed ball of radius `r`: replace a fraction `η` of `WW` by
-`WD`. -/
+`WD`, which makes the drive gamete rate `18/25 * η` positive. -/
 example : ∃ r > 0, ∀ δ > 0, ∃ x₀ : Sym2 (Fin 3) → ℝ, (∀ g, 0 ≤ x₀ g) ∧ ∑ g, x₀ g = 1 ∧
     ‖x₀ - driveFree 0‖ < δ ∧ ∃ T > 0, ∃ x : ℝ → Sym2 (Fin 3) → ℝ, x 0 = x₀ ∧
       (∀ t ∈ Set.Icc 0 T, HasDerivAt x (field f₁ p₁ (x t)) t ∧ (∀ g, 0 ≤ x t g) ∧
@@ -172,30 +186,51 @@ example : ∃ r > 0, ∀ δ > 0, ∃ x₀ : Sym2 (Fin 3) → ℝ, (∀ g, 0 ≤ 
       · subst h2
         simp [x₀, driveFree, Ne.symm hne, abs_of_pos hη0]
       · simp [x₀, driveFree, h1, h2, hη0.le]
-  have hq : 0 < alleleFreq x₀ 1 := by
-    have : alleleFreq x₀ 1 = η / 2 := by
-      simp only [alleleFreq, x₀, Pi.add_apply, mul_add, Finset.sum_add_distrib, Pi.single_apply,
+  have hF : 0 < gameteRate f₁ p₁ x₀ 1 := by
+    have : gameteRate f₁ p₁ x₀ 1 = 18 / 25 * η := by
+      simp only [gameteRate, x₀, Pi.add_apply, mul_add, Finset.sum_add_distrib, Pi.single_apply,
         mul_ite, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
-      simp; ring
+      norm_num [p₁, f₁]
     rw [this]; positivity
-  obtain ⟨T, hT, x, hx0, hsol, hfar⟩ := hesc x₀ hx₀ hsum (hdist.trans hηr) hq
+  obtain ⟨T, hT, x, hx0, hsol, hfar⟩ := hesc x₀ hx₀ hsum (hdist.trans hηr) hF
   exact ⟨x₀, hx₀, hsum, hdist.trans_lt hηδ, T, hT, x, hx0, hsol, hfar⟩
 
 /-! ### The invasion condition for the declining drive -/
 
-theorem hhom₂ : 1 / 2 ≤ mendelian (s(0, 1) : Sym2 (Fin 3)) 1 := by simp
+/-- The declining drive: `DR` transmits only `R`; every other genotype, `WD` included, segregates
+in Mendelian fashion. -/
+noncomputable def p₂ : Sym2 (Fin 3) → Fin 3 → ℝ := fun g c =>
+  if g = s(1, 2) then ![0, 0, 1] c else mendelian g c
 
-theorem declines₂ : 2 * mendelian (s(0, 1) : Sym2 (Fin 3)) 1 * f₁ s(0, 1) < f₁ s(0, 0) := by
-  simp [f₁]; norm_num
+theorem hp0₂ (g : Sym2 (Fin 3)) (c : Fin 3) : 0 ≤ p₂ g c := by
+  unfold p₂
+  split_ifs
+  · fin_cases c <;> norm_num
+  · exact mendelian_nonneg g c
 
-/-- With Mendelian segregation and `f_{WD} = 4/5 < f_{WW}`, the drive allele frequency decays
+theorem hp1₂ (g : Sym2 (Fin 3)) : ∑ c, p₂ g c = 1 := by
+  unfold p₂
+  split_ifs
+  · simp [Fin.sum_univ_three]
+  · exact sum_mendelian g
+
+theorem hmendel₂ (g : Sym2 (Fin 3)) (hg : 1 ∉ g ∨ g = s(1, 1)) (c : Fin 3) :
+    p₂ g c = mendelian g c := by
+  simp [p₂, (ne_of_drive_free hg).2]
+
+theorem hhom₂ : 1 / 2 ≤ p₂ s(0, 1) 1 := by
+  simp [p₂]
+
+theorem declines₂ : 2 * p₂ s(0, 1) 1 * f₁ s(0, 1) < f₁ s(0, 0) := by
+  simp [p₂, f₁]; norm_num
+
+/-- With Mendelian `WD` and `f_{WD} = 4/5 < f_{WW}`, the drive allele frequency decays
 exponentially along solutions that start in the nonnegative orthant, as long as they stay close
 to the drive-free state. -/
 example : ∃ r > 0, ∃ C > 0, ∃ c > 0, ∀ (T : ℝ) (x : ℝ → Sym2 (Fin 3) → ℝ),
-    (∀ t ∈ Set.Icc 0 T, HasDerivAt x (field f₁ mendelian (x t)) t) → (∀ g, 0 ≤ x 0 g) →
+    (∀ t ∈ Set.Icc 0 T, HasDerivAt x (field f₁ p₂ (x t)) t) → (∀ g, 0 ≤ x 0 g) →
     (∀ t ∈ Set.Icc 0 T, ‖x t - driveFree 0‖ ≤ r) → ∀ t ∈ Set.Icc 0 T,
       alleleFreq (x t) 1 ≤ C * alleleFreq (x 0) 1 * Real.exp (-(c * t)) :=
-  (invasion_condition (by decide) hf₁ (fun g c => mendelian_nonneg g c) sum_mendelian
-    (fun _ _ _ => rfl) hhom₂).2.2.2.2 declines₂
+  (invasion_condition (by decide) hf₁ hp0₂ hp1₂ hmendel₂ hhom₂).2.2.2.2 declines₂
 
 end DomainsTest.Biology.PopulationGenetics.HomingDrive
