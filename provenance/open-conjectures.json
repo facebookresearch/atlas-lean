@@ -784,6 +784,74 @@
       }
     },
     {
+      "path": "OpenConjectures/NumberTheory/ErdosProblem897/Statement.lean",
+      "imported_sha256": "ce9c89bed7ebef9731f0c61fe8c3a8151b120a81eb09885cffd01044e6de74bc",
+      "statements": [
+        "OpenConjectures.NumberTheory.ErdosProblem897.restricted_additive_difference_limsup"
+      ],
+      "upstream_code": [
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "62f56e8e4dab933a720f649721875c478b0ecf1c",
+          "path": "FormalConjectures/ErdosProblems/897.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/ErdosProblems/897.lean",
+          "sha256": "587f2a28105e375fa66fb7415c9d4f38e286be92b70fbf462b4b342bb952a185",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2025 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.ErdosProblem897.restricted_additive_difference_limsup"
+        ],
+        "sources": [
+          {
+            "citation": "Erdős Problems #897, conjecture of Erdős and Wirsing [Er72, p.85], including the sentence that Erdős suggested first assuming f(p^k) = f(p) or f(p^k) = k f(p).",
+            "url": "https://www.erdosproblems.com/897"
+          },
+          {
+            "citation": "Terence Tao, Erdős Problems forum post 2444, 26 December 2025: the known counterexample is a different model from the two restricted laws.",
+            "url": "https://www.erdosproblems.com/forum/discuss/897#post-2444"
+          },
+          {
+            "citation": "Source bibliography: [Ar25] Archivara Math Research Agent, [An Additive Counterexample: Erdős Problem 897](https://archivara.org/paper/df04f023-6ef0-4c52-bd12-18cdaa8f0741) (2025)",
+            "url": "https://archivara.org/paper/df04f023-6ef0-4c52-bd12-18cdaa8f0741"
+          },
+          {
+            "citation": "Source bibliography: [ArWu25] Aristotle, operated mostly by L. Wu, [Lean formalisation of Erdős problem 897](https://github.com/plby/lean-proofs/blob/main/src/v4.24.0/ErdosProblems/Erdos897.lean) (2025)",
+            "url": "https://github.com/plby/lean-proofs/blob/main/src/v4.24.0/ErdosProblems/Erdos897.lean"
+          },
+          {
+            "citation": "Source bibliography: [Wi70] E. Wirsing, A characterization of $\\log n$ as an additive arithmetic function. Symposia Math. (1970), 45-57."
+          },
+          {
+            "citation": "Source bibliography: [Wi81] E. Wirsing, Additive and completely additive functions with restricted growth. Recent progress in analytic number theory, Vol. 2 (Durham, 1979), 231--280 (1981)."
+          },
+          {
+            "citation": "Reference keys recorded by the source page: Er72, Wi70, Wi81."
+          },
+          {
+            "citation": "Source credits and acknowledgments: KoishiChan and Terence Tao"
+          },
+          {
+            "citation": "Code reference listed in the source bibliography (not the pinned upstream code).",
+            "url": "https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/897.lean"
+          },
+          {
+            "citation": "Code reference listed in the source bibliography (not the pinned upstream code).",
+            "url": "https://github.com/teorth/erdosproblems"
+          },
+          {
+            "citation": "Full original bibliography, credits and source URLs: OpenConjectures/NumberTheory/ErdosProblem897/SOURCE-CONTEXT.md in this repository."
+          }
+        ],
+        "comparison": "Domain: f : ℕ → ℝ. Hypotheses: additivity on positive coprime arguments (the source's f(ab) = f(a) + f(b) for (a,b) = 1); PrimePowerLogRatioUnbounded, cofinal unboundedness of f(p^k)/log p^k over prime powers with k > 0, equivalent to the source's limsup over prime powers being ∞; and the disjunction of the two restricted laws f(p^k) = f(p) or f(p^k) = k f(p) for all primes p and k > 0. Exponent 0 is excluded: in the first law it would force f(p) = f(1) = 0. Conclusion: limsup_n (f(n+1) − f(n))/log n = ⊤ in EReal; n = 0 and 1 do not affect the limsup. Source to Lean: the problem's first question under Erdős's suggested simplifications is represented. The single target is equivalent to the conjunction of the result under each law separately, and no function must satisfy both laws. Lean to source: nothing is added. Status: the problem page answers the two unrestricted questions negatively, using f(q) = g(q) log q on all prime powers (Wirsing 1981); Tao's post 2444 states that this model differs from both restricted laws, for which the conjecture may still hold. The cited evidence contains no resolution of the restricted laws. This is not a complete survey and does not establish present-day openness. The quotient form of the question is not included, because its inherited nonvanishing hypothesis lacks source support."
+      }
+    },
+    {
       "path": "OpenConjectures/NumberTheory/EulerSumOfPowers/Statement.lean",
       "imported_sha256": "728b7da66e8ab9fd20534044080c352dafdcb826b710d6c5ac2ed3055629429b",
       "statements": [
