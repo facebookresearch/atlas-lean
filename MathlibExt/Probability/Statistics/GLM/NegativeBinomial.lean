@@ -391,15 +391,16 @@ theorem mulVec_injective_of_isUnit_gram [DecidableEq κ] {X : Matrix ι κ ℝ}
 
 /-! ### All-zero counts -/
 
-/-- With count `y = 0` the score is negative at every `η`: `θ (0 - μ) / (θ + μ) < 0`. -/
+/-- For a shape `θ > 0`, with count `y = 0` the score is negative at every `η`:
+`θ (0 - μ) / (θ + μ) < 0`. -/
 theorem nbScore_zero_neg {θ : ℝ} (hθ : 0 < θ) (η : ℝ) : nbScore θ 0 η < 0 := by
   unfold nbScore
   exact div_neg_of_neg_of_pos (mul_neg_of_pos_of_neg hθ (by linarith [exp_pos η]))
     (add_exp_pos hθ η)
 
-/-- **No root of the score equation for all-zero counts.** If every count is `0` and the design
-has a column `j` with nonnegative entries, not all zero (for example an intercept), then component
-`j` of the score vector is negative at every `β`. -/
+/-- **No root of the score equation for all-zero counts.** If `θ > 0`, every count is `0` and the
+design has a column `j` with nonnegative entries, not all zero (for example an intercept), then
+component `j` of the score vector is negative at every `β`. -/
 theorem nbGradient_zero_neg {θ : ℝ} (hθ : 0 < θ) {X : Matrix ι κ ℝ} (j : κ)
     (hX0 : ∀ i, 0 ≤ X i j) (hX : ∃ i, 0 < X i j) (o : ι → ℝ) (β : κ → ℝ) :
     nbGradient θ X o 0 β j < 0 := by

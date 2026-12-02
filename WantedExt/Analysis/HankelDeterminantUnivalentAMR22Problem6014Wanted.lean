@@ -58,8 +58,9 @@ def hankelDeterminantBound : Prop :=
       ‖hankelDet f k n‖ ≤ C * (n : ℝ) ^ ((3 : ℝ) / 2 - k / 2 - k * β)
 
 /--
-Resolved true: Pommerenke proved that some constant `β > 1/4000` satisfies `A_n^{(k)} = O(n^{3/2 -
-k/2 - kβ})` for every `k ≥ 2` and `f ∈ S` (Hayman–Lingham Update 6.14), which gives `j_k < -1/2` for
+Resolved true: Pommerenke proved that some constant `β > 1/4000` satisfies
+`A_n^{(k)} = O(n^{3/2 - k/2 - kβ})` for every `k ≥ 2` and `f ∈ S` (Hayman–Lingham Update 6.14), so
+`|A_n^{(k)}|^{1/k} = O(n^{j_k})` holds with `j_k = 3/(2k) - 1/2 - β`, which is below `-1/2` for
 every `k > 3/(2β)`. Source: W. K. Hayman and E. F. Lingham, Research Problems in Function Theory,
 Fiftieth Anniversary Edition (2019), arXiv:1809.07200, Problem 6.14; resolution: Ch. Pommerenke, On
 the Hankel determinants of univalent functions, Mathematika 14 (1967), 108-112, DOI
