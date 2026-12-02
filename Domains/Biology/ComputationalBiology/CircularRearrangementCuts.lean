@@ -326,4 +326,288 @@ lemma genomeCuts_mulRight_rot (s : ZMod n) (q : Genome n) :
     rw [mem_cuts_mul_rot, Finset.mem_map_equiv]
     rfl
 
+
+/-! ### Arithmetic of positions -/
+
+omit [NeZero n] in
+lemma val_add_one_eq {N : ℕ} [NeZero N] (y : ZMod N) :
+    (y + 1).val = if y.val + 1 = N then 0 else y.val + 1 := by
+  have hy := y.val_lt
+  rw [ZMod.val_add, ZMod.val_one_eq_one_mod]
+  rcases Nat.lt_or_ge 1 N with h | h
+  · rw [Nat.mod_eq_of_lt h]
+    split_ifs with h'
+    · rw [h', Nat.mod_self]
+    · exact Nat.mod_eq_of_lt (by omega)
+  · have hN : N = 1 := by have := NeZero.pos N; omega
+    subst hN
+    have : y.val = 0 := by omega
+    simp [this]
+
+omit [NeZero n] in
+lemma val_sub_one_eq {N : ℕ} [NeZero N] (y : ZMod N) :
+    (y - 1).val = if y.val = 0 then N - 1 else y.val - 1 := by
+  have h := val_add_one_eq (y - 1)
+  rw [sub_add_cancel] at h
+  have h1 := (y - 1).val_lt
+  split_ifs at h with h2 <;> split_ifs <;> omega
+
+omit [NeZero n] in
+lemma zmod_eq_iff {N : ℕ} [NeZero N] {x y : ZMod N} : x = y ↔ x.val = y.val :=
+  (ZMod.val_injective N).eq_iff.symm
+
+omit [NeZero n] in
+lemma perm_inv_apply_self {α : Type*} (σ : Perm α) (x : α) : σ⁻¹ (σ x) = x :=
+  σ.symm_apply_apply x
+
+/-! ### Contracting a junction that is not cut -/
+
+section Contract
+
+variable {m : ℕ} [NeZero m]
+
+/-- The first `m` of `m + 1` positions. -/
+def up (p : ZMod m) : ZMod (m + 1) := (p.val : ZMod (m + 1))
+
+/-- Inverse of `up` away from the last position. -/
+def down (y : ZMod (m + 1)) : ZMod m := (y.val : ZMod m)
+
+omit [NeZero n] in
+lemma val_up (p : ZMod m) : (up p).val = p.val :=
+  ZMod.val_cast_of_lt (by have := p.val_lt; omega)
+
+omit [NeZero n] in
+lemma down_up (p : ZMod m) : down (up p) = p := by
+  rw [down, val_up, ZMod.natCast_zmod_val]
+
+omit [NeZero n] [NeZero m] in
+lemma val_neg_one_succ : (-1 : ZMod (m + 1)).val = m := ZMod.val_neg_one m
+
+omit [NeZero n] in
+lemma up_down {y : ZMod (m + 1)} (hy : y.val < m) : up (down y) = y := by
+  rw [zmod_eq_iff, val_up, down, ZMod.val_natCast, Nat.mod_eq_of_lt hy]
+
+omit [NeZero n] in
+lemma up_ne_neg_one (p : ZMod m) : up p ≠ -1 := by
+  rw [Ne, zmod_eq_iff, val_up, val_neg_one_succ]
+  exact ne_of_lt p.val_lt
+
+omit [NeZero n] [NeZero m] in
+lemma val_lt_of_ne_neg_one {y : ZMod (m + 1)} (hy : y ≠ -1) : y.val < m := by
+  have := y.val_lt
+  rcases Nat.lt_succ_iff_lt_or_eq.mp this with h | h
+  · exact h
+  · exact absurd (zmod_eq_iff.2 (by rw [h, val_neg_one_succ])) hy
+
+omit [NeZero n] in
+lemma up_injective : Function.Injective (up : ZMod m → ZMod (m + 1)) := fun p q h => by
+  rw [← down_up p, h, down_up]
+
+/-- `up` as an embedding. -/
+def upEmb : ZMod m ↪ ZMod (m + 1) := ⟨up, up_injective⟩
+
+omit [NeZero n] in
+lemma zero_ne_neg_one : (0 : ZMod (m + 1)) ≠ -1 := by
+  rw [Ne, zmod_eq_iff, ZMod.val_zero, val_neg_one_succ]
+  exact (NeZero.pos m).ne
+
+omit [NeZero n] [NeZero m] in
+lemma up_zero : up (0 : ZMod m) = 0 := by simp [up]
+
+omit [NeZero n] [NeZero m] in
+lemma down_zero : down (0 : ZMod (m + 1)) = 0 := by simp [down]
+
+/-- The extension of `β` to `m + 1` positions that fixes the last one. -/
+def extendFun (β : Perm (SignedPos m)) (x : SignedPos (m + 1)) : SignedPos (m + 1) :=
+  if x.1 = -1 then x else (up (β (down x.1, x.2)).1, (β (down x.1, x.2)).2)
+
+omit [NeZero n] in
+lemma extendFun_extendFun (β : Perm (SignedPos m)) (x : SignedPos (m + 1)) :
+    extendFun β⁻¹ (extendFun β x) = x := by
+  rcases x with ⟨q, b⟩
+  by_cases hq : q = -1
+  · simp [extendFun, hq]
+  · have h1 : up (β (down q, b)).1 ≠ -1 := up_ne_neg_one _
+    simp only [extendFun, hq, h1, ite_false, down_up, Prod.mk.eta, perm_inv_apply_self]
+    rw [up_down (val_lt_of_ne_neg_one hq)]
+
+/-- The extension of `β` to `m + 1` positions that fixes the last one. -/
+def extend (β : Perm (SignedPos m)) : Perm (SignedPos (m + 1)) where
+  toFun := extendFun β
+  invFun := extendFun β⁻¹
+  left_inv := extendFun_extendFun β
+  right_inv x := by simpa using extendFun_extendFun β⁻¹ x
+
+omit [NeZero n] in
+lemma extend_apply (β : Perm (SignedPos m)) (x : SignedPos (m + 1)) :
+    extend β x = extendFun β x := rfl
+
+omit [NeZero n] in
+lemma extend_mem {β : Perm (SignedPos m)} (hβ : β ∈ hyperoctahedral m) :
+    extend β ∈ hyperoctahedral (m + 1) := by
+  rw [mem_hyperoctahedral] at hβ ⊢
+  rintro ⟨q, b⟩
+  by_cases hq : q = -1
+  · simp [extend_apply, extendFun, hq]
+  · have := hβ (down q, b)
+    simp only [bar_apply] at this
+    simp [extend_apply, extendFun, hq, this]
+
+omit [NeZero n] in
+lemma extend_zero {β : Perm (SignedPos m)} (h0 : β (0, false) = (0, false)) :
+    extend β (0, false) = (0, false) := by
+  simp [extend_apply, extendFun, down_zero, h0, up_zero]
+
+/-- The restriction of `α` to the first `m` positions, when `α` fixes the last one. -/
+def restrictFun (α : Perm (SignedPos (m + 1))) (x : SignedPos m) : SignedPos m :=
+  (down (α (up x.1, x.2)).1, (α (up x.1, x.2)).2)
+
+omit [NeZero n] in
+lemma fst_ne_neg_one {α : Perm (SignedPos (m + 1))} (hα : ∀ b, α (-1, b) = (-1, b))
+    (x : SignedPos m) : (α (up x.1, x.2)).1 ≠ -1 := by
+  intro h
+  have h2 : α (up x.1, x.2) = α (-1, (α (up x.1, x.2)).2) := by
+    rw [hα]; exact Prod.ext h rfl
+  exact up_ne_neg_one x.1 (congrArg Prod.fst (α.injective h2))
+
+omit [NeZero n] [NeZero m] in
+lemma inv_fix {α : Perm (SignedPos (m + 1))} (hα : ∀ b, α (-1, b) = (-1, b)) (b : Bool) :
+    α⁻¹ (-1, b) = (-1, b) := by
+  rw [Perm.inv_eq_iff_eq, hα]
+
+omit [NeZero n] in
+lemma restrictFun_restrictFun {α : Perm (SignedPos (m + 1))}
+    (hα : ∀ b, α (-1, b) = (-1, b)) (x : SignedPos m) :
+    restrictFun α⁻¹ (restrictFun α x) = x := by
+  rcases x with ⟨p, b⟩
+  have h1 : (α (up p, b)).1.val < m := val_lt_of_ne_neg_one (fst_ne_neg_one hα (p, b))
+  simp only [restrictFun, up_down h1, Prod.mk.eta, perm_inv_apply_self, down_up]
+
+/-- The restriction of `α` to the first `m` positions, when `α` fixes the last one. -/
+def restrict (α : Perm (SignedPos (m + 1))) (hα : ∀ b, α (-1, b) = (-1, b)) :
+    Perm (SignedPos m) where
+  toFun := restrictFun α
+  invFun := restrictFun α⁻¹
+  left_inv := restrictFun_restrictFun hα
+  right_inv x := by
+    simpa using restrictFun_restrictFun (α := α⁻¹) (inv_fix hα) x
+
+omit [NeZero n] in
+lemma restrict_apply (α : Perm (SignedPos (m + 1))) (hα : ∀ b, α (-1, b) = (-1, b))
+    (x : SignedPos m) : restrict α hα x = restrictFun α x := rfl
+
+omit [NeZero n] in
+lemma extend_restrict (α : Perm (SignedPos (m + 1))) (hα : ∀ b, α (-1, b) = (-1, b)) :
+    extend (restrict α hα) = α := by
+  ext1 ⟨q, b⟩
+  by_cases hq : q = -1
+  · subst hq; simp [extend_apply, extendFun, hα]
+  · have h1 : (α (q, b)).1.val < m := by
+      have := fst_ne_neg_one hα (down q, b)
+      rw [up_down (val_lt_of_ne_neg_one hq)] at this
+      exact val_lt_of_ne_neg_one this
+    simp only [extend_apply, extendFun, hq, ite_false, restrict_apply, restrictFun,
+      up_down (val_lt_of_ne_neg_one hq)]
+    rw [up_down h1]
+
+omit [NeZero n] in
+lemma restrict_extend (β : Perm (SignedPos m)) (h : ∀ b, extend β (-1, b) = (-1, b)) :
+    restrict (extend β) h = β := by
+  ext1 ⟨p, b⟩
+  simp [restrict_apply, restrictFun, extend_apply, extendFun, up_ne_neg_one, down_up]
+
+omit [NeZero n] in
+lemma extend_fix (β : Perm (SignedPos m)) (b : Bool) : extend β (-1, b) = (-1, b) := by
+  simp [extend_apply, extendFun]
+
+omit [NeZero n] in
+lemma restrict_mem {α : Perm (SignedPos (m + 1))} (hα : ∀ b, α (-1, b) = (-1, b))
+    (hH : α ∈ hyperoctahedral (m + 1)) : restrict α hα ∈ hyperoctahedral m := by
+  rw [mem_hyperoctahedral] at hH ⊢
+  rintro ⟨p, b⟩
+  have := hH (up p, b)
+  simp only [bar_apply] at this
+  simp [restrict_apply, restrictFun, this]
+
+omit [NeZero n] in
+lemma restrict_zero {α : Perm (SignedPos (m + 1))} (hα : ∀ b, α (-1, b) = (-1, b))
+    (h0 : α (0, false) = (0, false)) : restrict α hα (0, false) = (0, false) := by
+  simp [restrict_apply, restrictFun, up_zero, h0, down_zero]
+
+/-- Extending by a fixed last position adds an uncut junction and keeps the other cuts. -/
+lemma cuts_extend {β : Perm (SignedPos m)} (hβ : β ∈ hyperoctahedral m)
+    (h0 : β (0, false) = (0, false)) : cuts (extend β) = (cuts β).map upEmb := by
+  have hb0 : β (0, true) = (0, true) := by
+    have := mem_hyperoctahedral.1 hβ (0, false)
+    simpa [h0] using this
+  ext q
+  rw [mem_cuts, Finset.mem_map]
+  by_cases hq : q = -1
+  · subst hq
+    rw [nextPos_false, neg_add_cancel, extend_zero h0, extend_fix, nextPos_false, neg_add_cancel]
+    simp only [ne_eq, not_true_eq_false, false_iff, not_exists, not_and]
+    intro p _ hp
+    exact up_ne_neg_one p hp
+  · obtain ⟨p, rfl⟩ : ∃ p, up p = q := ⟨down q, up_down (val_lt_of_ne_neg_one hq)⟩
+    have hex : (∃ a ∈ cuts β, upEmb a = up p) ↔ p ∈ cuts β := by
+      constructor
+      · rintro ⟨a, ha, hap⟩; rwa [← up_injective hap]
+      · intro hp; exact ⟨p, hp, rfl⟩
+    rw [hex, mem_cuts]
+    simp only [nextPos_false]
+    have ep : extend β (up p, false) = (up (β (p, false)).1, (β (p, false)).2) := by
+      rw [extend_apply, extendFun, if_neg (up_ne_neg_one p), down_up]
+    rw [ep]
+    obtain ⟨⟨y1, y2⟩, hy⟩ : ∃ y, β (p, false) = y := ⟨_, rfl⟩
+    rw [hy]
+    have hpv := p.val_lt
+    have hy1 := y1.val_lt
+    have hy0 : y2 = true → y1.val ≠ 0 := by
+      intro h2 h
+      have : β (p, false) = β (0, true) := by
+        rw [hy, hb0, h2]; exact Prod.ext (zmod_eq_iff.2 (by rw [h, ZMod.val_zero])) rfl
+      exact absurd (congrArg Prod.snd (β.injective this)) (by simp)
+    by_cases hlast : p.val + 1 = m
+    · have hp1 : up p + 1 = -1 := by
+        rw [zmod_eq_iff, val_add_one_eq, val_up, val_neg_one_succ]; split_ifs <;> omega
+      have hp1' : p + 1 = 0 := by
+        rw [zmod_eq_iff, val_add_one_eq, ZMod.val_zero]; split_ifs <;> omega
+      rw [hp1, hp1', h0, extend_fix]
+      cases y2
+      · simp only [nextPos_false, ne_eq, Prod.mk.injEq, and_true]
+        rw [zmod_eq_iff, zmod_eq_iff, val_add_one_eq, val_add_one_eq, val_up, val_neg_one_succ,
+          ZMod.val_zero]
+        constructor <;> intro h1 h2 <;> apply h1 <;> split_ifs at h2 ⊢ <;> omega
+      · simp
+    · have hp1 : up p + 1 = up (p + 1) := by
+        rw [zmod_eq_iff, val_add_one_eq, val_up, val_up, val_add_one_eq]
+        split_ifs <;> omega
+      have ep1 : extend β (up (p + 1), false) =
+          (up (β (p + 1, false)).1, (β (p + 1, false)).2) := by
+        rw [extend_apply, extendFun, if_neg (up_ne_neg_one _), down_up]
+      rw [hp1, ep1]
+      obtain ⟨⟨z1, z2⟩, hz⟩ : ∃ z, β (p + 1, false) = z := ⟨_, rfl⟩
+      rw [hz]
+      have hz1 := z1.val_lt
+      have hz0 : z2 = false → z1.val ≠ 0 := by
+        intro h2 h
+        have : β (p + 1, false) = β (0, false) := by
+          rw [hz, h0, h2]; exact Prod.ext (zmod_eq_iff.2 (by rw [h, ZMod.val_zero])) rfl
+        have := congrArg Prod.fst (β.injective this)
+        rw [zmod_eq_iff, val_add_one_eq, ZMod.val_zero] at this
+        split_ifs at this <;> omega
+      cases y2 <;> cases z2
+      · have := hz0 rfl
+        simp only [nextPos_false, ne_eq, Prod.mk.injEq, and_true]
+        rw [zmod_eq_iff, zmod_eq_iff, val_add_one_eq, val_add_one_eq, val_up, val_up]
+        constructor <;> intro h1 h2 <;> apply h1 <;> split_ifs at h2 ⊢ <;> omega
+      · simp
+      · simp
+      · have := hy0 rfl
+        simp only [nextPos_true, ne_eq, Prod.mk.injEq, and_true]
+        rw [zmod_eq_iff, zmod_eq_iff, val_sub_one_eq, val_sub_one_eq, val_up, val_up]
+        constructor <;> intro h1 h2 <;> apply h1 <;> split_ifs at h2 ⊢ <;> omega
+
+end Contract
+
 end Domains.Biology.ComputationalBiology.CircularRearrangementCuts
