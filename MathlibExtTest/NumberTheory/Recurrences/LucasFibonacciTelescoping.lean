@@ -58,7 +58,7 @@ example :
 
 -- Check the vanishing boundary term independently: Cassini identifies it as
 -- the sum of the reciprocals of its neighboring odd Fibonacci numbers.
-example : Tendsto (fun n : ℕ =>
+private lemma even_ratio_tendsto_zero : Tendsto (fun n : ℕ =>
     (lucasNumber (2 * (n + 1)) : ℝ) / ((Nat.fib (2 * (n + 1)) : ℝ) ^ 2 + 1)) atTop (𝓝 0) := by
   have hg (c : ℕ) : Tendsto (fun n : ℕ => Nat.fib (2 * n + c)) atTop atTop := by
     refine tendsto_atTop.2 fun b => (eventually_ge_atTop (b + 1)).mono ?_
@@ -90,6 +90,36 @@ example : Tendsto (fun n : ℕ =>
     exact_mod_cast (Nat.fib_pos.mpr (by omega : 0 < 2 * n + 3)).ne'
   field_simp
   ring
+
+-- Obtain the series value independently of the theorem under test. Proposition 3
+-- telescopes the partial sums, and Cassini gives the limit of their last term.
+example : HasSum (fun k : ℕ => (lucasNumber (2 * (k + 1) + 1) : ℝ) /
+    ((Nat.fib (2 * (k + 1) + 1) : ℝ) ^ 2 + 1)) (3 / 2) := by
+  let f (k : ℕ) : ℝ :=
+    (lucasNumber (2 * (k + 1) + 1) : ℝ) / ((Nat.fib (2 * (k + 1) + 1) : ℝ) ^ 2 + 1)
+  let r (k : ℕ) : ℝ :=
+    (lucasNumber (2 * (k + 1)) : ℝ) / ((Nat.fib (2 * (k + 1)) : ℝ) ^ 2 + 1)
+  let L (m : ℤ) : ℝ := (Int.fib (m - 1) : ℝ) + (Int.fib (m + 1) : ℝ)
+  have hL (m : ℕ) (hm : 0 < m) : L (m : ℤ) = (lucasNumber m : ℝ) := by
+    have hp : (m : ℤ) - 1 = (↑(m - 1) : ℤ) := by omega
+    have hs : (m : ℤ) + 1 = (↑(m + 1) : ℤ) := by omega
+    have hb := lucasNumber_add_one_eq_fib_add_fib (m - 1)
+    rw [Nat.sub_add_cancel (by omega : 1 ≤ m), show m - 1 + 2 = m + 1 by omega] at hb
+    rw [hb, Nat.cast_add]
+    simp only [L, hp, hs, Int.fib_natCast, Int.cast_natCast]
+  have hstep (k : ℕ) : f k = r k - r (k + 1) := by
+    have h := (lucas_div_fib_sq_add_one_telescoping L (fun _ => rfl) (↑(k + 1) : ℤ)).1
+    rw [show 2 * (↑(k + 1) : ℤ) = (↑(2 * (k + 1)) : ℤ) by omega,
+      show (↑(2 * (k + 1)) : ℤ) + 1 = (↑(2 * (k + 1) + 1) : ℤ) by omega,
+      show (↑(2 * (k + 1)) : ℤ) + 2 = (↑(2 * (k + 1 + 1)) : ℤ) by omega] at h
+    simpa only [f, r, Int.fib_natCast, Int.cast_natCast, hL _ (by omega : 0 < 2 * (k + 1)),
+      hL _ (by omega : 0 < 2 * (k + 1) + 1), hL _ (by omega : 0 < 2 * (k + 1 + 1))] using h
+  have hzero : r 0 = 3 / 2 := by
+    norm_num [r, lucasNumber_add_one_eq_fib_add_fib 1]
+  refine (hasSum_iff_tendsto_nat_of_nonneg (f := f) (fun k => by unfold f; positivity) _).2 ?_
+  simp_rw [hstep, Finset.sum_range_sub' r, hzero]
+  simpa only [sub_zero] using (tendsto_const_nhds (x := (3 / 2 : ℝ))).sub
+    even_ratio_tendsto_zero
 
 -- Client: obtain the infinite sum from the third conjunct of the public theorem.
 example : HasSum (fun k : ℕ => (lucasNumber (2 * (k + 1) + 1) : ℝ) /
