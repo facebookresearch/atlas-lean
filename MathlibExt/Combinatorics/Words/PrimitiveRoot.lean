@@ -65,7 +65,7 @@ private theorem flatten_replicate_flatten_replicate (m n : ℕ) (v : List α) :
   induction n with
   | zero => simp
   | succ n ih =>
-    rw [replicate_succ, flatten_cons, ih, Nat.mul_succ, Nat.add_comm, replicate_add,
+    rw [replicate_succ, flatten_cons, ih, Nat.mul_add_one, Nat.add_comm, replicate_add,
       flatten_append]
 
 /-- The power $v^n$ has the period $|v|$. -/
@@ -90,7 +90,7 @@ private theorem drop_mul_prefix_of_hasPeriod {w : List α} {d : ℕ} (hw : w.Has
   induction c with
   | zero => simp
   | succ c ih =>
-    rw [Nat.succ_mul, ← drop_drop]
+    rw [Nat.add_one_mul, ← drop_drop]
     exact (ih.drop d).trans hw.drop_prefix
 
 /-- If $w$ has the period $d$ and $cd \le |w|$, then the prefix of $w$ of length $cd$ is the power
@@ -101,13 +101,13 @@ private theorem take_mul_eq_flatten_replicate_of_hasPeriod {w : List α} {d : �
   induction c with
   | zero => simp
   | succ c ih =>
-    have hc' : c * d ≤ w.length := (Nat.mul_le_mul_right d (Nat.le_succ c)).trans hc
-    rw [Nat.succ_mul, take_add, ih hc', flatten_replicate_succ']
+    have hc' : c * d ≤ w.length := (Nat.mul_le_mul_right d (Nat.le_add_right c 1)).trans hc
+    rw [Nat.add_one_mul, take_add, ih hc', flatten_replicate_succ']
     congr 1
     have hpre := (drop_mul_prefix_of_hasPeriod hw c).take d
     refine hpre.eq_of_length ?_
     simp only [length_take, length_drop]
-    rw [Nat.succ_mul] at hc
+    rw [Nat.add_one_mul] at hc
     omega
 
 /-- Every nonempty word is a power $R^k$, with $k \ge 1$, of a primitive word $R$. -/
