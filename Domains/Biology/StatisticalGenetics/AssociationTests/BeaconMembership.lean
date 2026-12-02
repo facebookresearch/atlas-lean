@@ -470,7 +470,7 @@ $\alpha = 0.05$, with $z_{0.95}$ rounded to $1.65$, are those of M. M. A. Aziz, 
 M. Waliullah and N. Mohammed, BMC Med. Genomics 10 (Suppl. 2) (2017), 43, Eqs. (1)–(4) and (6). -/
 theorem likelihoodRatioTest_reduces_to_yes_count {P₀ P₁ : Measure Ω} [IsProbabilityMeasure P₀]
     [IsProbabilityMeasure P₁] {X : ℕ → Ω → ℝ} (hX : ∀ i, Measurable (X i))
-    (h01 : ∀ i ω, X i ω = 0 ∨ X i ω = 1) {D : ℕ → ℝ} {N : ℕ} {δ : ℝ}
+    (h01 : ∀ i ω, X i ω = 0 ∨ X i ω = 1) (D : ℕ → ℝ) (N : ℕ) (δ : ℝ)
     (hind₀ : iIndepFun X P₀) (hH₀ : ∀ i, P₀.real {ω | X i ω = 0} = D N)
     (hind₁ : iIndepFun X P₁) (hH₁ : ∀ i, P₁.real {ω | X i ω = 0} = δ * D (N - 1)) :
     let Λ : ℕ → (ℕ → ℝ) → ℝ := fun n x =>
