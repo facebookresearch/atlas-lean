@@ -51,7 +51,8 @@ private theorem isP_iff_reduction {n : ℕ} (A : Finset ℕ) (p : Fin n → ℕ)
         refine ⟨hlegal.1, hlegal.2.1, fun i hi => ?_⟩
         have hmove : slowANimAfter q S ∈ slowANimMoves A q :=
           Finset.mem_image.mpr ⟨S, Finset.mem_filter.mpr ⟨hS, hlegal⟩, rfl⟩
-        have hle : u i ≤ slowANimAfter q S i := unplayable_le_of_reachable (hq.tail hmove) i
+        have hle : u i ≤ slowANimAfter q S i :=
+          sub_slowANimReduction_le_of_reflTransGen (hq.tail hmove) i
         simp only [slowANimAfter, hi, ite_true] at hle
         have hpos := hlegal.2.2 i hi
         change 1 ≤ q i - u i

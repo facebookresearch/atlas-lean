@@ -259,7 +259,7 @@ public theorem slowANimReduction_le {n : ℕ} (A : Finset ℕ) (p : Fin n → �
 /-- **Unplayable tokens remain at every reachable position.** In Slow $A$-Nim on labelled
 stacks, if `q` is reachable from `p` by zero or more legal moves, then each stack of `q`
 still has at least as many tokens as the reduction removes from that stack of `p`. -/
-public theorem unplayable_le_of_reachable {n : ℕ} {A : Finset ℕ} {p q : Fin n → ℕ}
+public theorem sub_slowANimReduction_le_of_reflTransGen {n : ℕ} {A : Finset ℕ} {p q : Fin n → ℕ}
     (hpq : Relation.ReflTransGen (fun x y => y ∈ slowANimMoves A x) p q) (i : Fin n) :
     p i - slowANimReduction A p i ≤ q i := by
   have hwf : WellFounded (fun x y : Fin n → ℕ => x ∈ slowANimMoves A y) :=
