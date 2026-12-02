@@ -9,6 +9,8 @@ module
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Analysis.Convex.Deriv
+import Mathlib.Analysis.Convex.Slope
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
@@ -135,26 +137,19 @@ theorem hasDerivAt_einsteinMeanEnergy (N : ℕ) {ℏ ω k T : ℝ} (ε₀ : ℝ)
   field_simp
   ring
 
-private theorem sinh_lt_mul_cosh {u : ℝ} (hu : 0 < u) : sinh u < u * cosh u := by
-  have hm : StrictMonoOn (fun t : ℝ => t * cosh t - sinh t) (Ici 0) := by
-    apply strictMonoOn_of_deriv_pos (convex_Ici _) (by fun_prop)
-    rw [interior_Ici]
-    intro t ht
-    have h : HasDerivAt (fun t => t * cosh t - sinh t) (1 * cosh t + t * sinh t - cosh t) t :=
-      ((hasDerivAt_id t).fun_mul (hasDerivAt_cosh t)).fun_sub (hasDerivAt_sinh t)
-    simpa [h.deriv] using mul_pos (mem_Ioi.mp ht) (sinh_pos_iff.mpr ht)
-  simpa using hm (a := (0 : ℝ)) (by simp) hu.le hu
-
 private theorem ratio_strictAntiOn : StrictAntiOn (fun u : ℝ => u / sinh u) (Ioi 0) := by
-  have hd (u : ℝ) (hu : 0 < u) := (hasDerivAt_id u).fun_div (hasDerivAt_sinh u)
-    (sinh_pos_iff.mpr hu).ne'
-  apply strictAntiOn_of_deriv_neg (convex_Ioi 0)
-    (fun u hu => (hd u hu).continuousAt.continuousWithinAt)
-  intro u hu
-  rw [isOpen_Ioi.interior_eq] at hu
-  rw [(hd u hu).deriv]
-  exact div_neg_of_neg_of_pos (by simpa using sub_neg.mpr (sinh_lt_mul_cosh hu))
-    (sq_pos_of_pos (sinh_pos_iff.mpr hu))
+  have hc : StrictConvexOn ℝ (Ici 0) sinh := by
+    apply strictConvexOn_of_deriv2_pos (convex_Ici _) continuous_sinh.continuousOn
+    rw [interior_Ici]
+    intro x hx
+    change 0 < deriv (deriv sinh) x
+    simpa only [Real.deriv_sinh, Real.deriv_cosh, sinh_pos_iff] using mem_Ioi.mp hx
+  intro u hu v hv huv
+  have hslope : sinh u / u < sinh v / v := by
+    simpa using hc.secant_strict_mono (a := 0) (by simp) (mem_Ioi.mp hu).le (mem_Ioi.mp hv).le
+      (mem_Ioi.mp hu).ne' (mem_Ioi.mp hv).ne' huv
+  simpa only [one_div, inv_div] using
+    one_div_lt_one_div_of_lt (div_pos (sinh_pos_iff.mpr hu) hu) hslope
 
 /-- For a positive (physical) argument `x`, the all-real Einstein function is strictly positive. -/
 theorem einsteinFunction_pos {x : ℝ} (hx : 0 < x) : 0 < einsteinFunction x := by
