@@ -32584,6 +32584,8 @@
 "Cslib.MultiTapeComplexityBridgeWanted.multiTape_P_eq_canonical_P": "e437d90c3c10ca34",
 "Cslib.MultiTapeRecognizableBridgeWanted.tm2Recognizable_implies_multiTapeRecognizable": "ffcca160e17925b4",
 "Cslib.MyhillBackAndForthWanted.myhill_back_and_forth": "9e93d9126abdaf70",
+"Cslib.NQPWanted.NQP": "2082a38e36bce305",
+"Cslib.NQPWanted.nqp_strict_sandwich": "66b6deba6c6b41a5",
 "Cslib.Nominal.Abs": "bcef81629a59b8e1",
 "Cslib.Nominal.AbsRel": "439edeb361fe6d94",
 "Cslib.Nominal.FinPerm": "a2a1c921ea621138",
