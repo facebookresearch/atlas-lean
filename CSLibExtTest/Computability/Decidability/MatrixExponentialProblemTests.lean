@@ -32,17 +32,15 @@ private theorem ratCode_denotes (q : ℚ) : (ratCode q).Denotes (q : ℝ) :=
 
 -- The open interval (-2, 2) does not isolate a root of X² - 2.
 example (x : ℝ) : ¬(RealAlgebraicCode.mk (X ^ 2 - C 2) (-2) 2).Denotes x := by
-  intro hx
   have hpos : 0 < Real.sqrt 2 := Real.sqrt_pos.2 (by norm_num)
   have hsq : (Real.sqrt 2) ^ 2 = 2 := Real.sq_sqrt (by norm_num)
   have hlt : Real.sqrt 2 < 2 := by nlinarith
-  have ha := hx.eq_of_root (y := Real.sqrt 2) (by
-    have h : -(2 : ℝ) < Real.sqrt 2 ∧ Real.sqrt 2 < 2 := ⟨by linarith, hlt⟩
-    simpa using h) (by norm_num [hsq])
-  have hb := hx.eq_of_root (y := -Real.sqrt 2) (by
-    have h : -(2 : ℝ) < -Real.sqrt 2 ∧ -Real.sqrt 2 < 2 := ⟨by linarith, by linarith⟩
-    simpa using h) (by norm_num [hsq, neg_sq])
-  linarith
+  refine RealAlgebraicCode.not_denotes_of_two_roots (y := Real.sqrt 2) (z := -Real.sqrt 2)
+    ?_ ?_ (by norm_num [hsq]) (by norm_num [hsq, neg_sq]) (by linarith)
+  · have h : -(2 : ℝ) < Real.sqrt 2 ∧ Real.sqrt 2 < 2 := ⟨by linarith, hlt⟩
+    simpa using h
+  · have h : -(2 : ℝ) < -Real.sqrt 2 ∧ -Real.sqrt 2 < 2 := ⟨by linarith, by linarith⟩
+    simpa using h
 
 private abbrev Mat (n : ℕ) (K : Type) := Matrix (Fin n) (Fin n) K
 
@@ -128,6 +126,29 @@ example : ¬MatrixExponentialCommutative (fun i : Fin 2 ↦ codes (![U, V] i)) (
   intro h
   have he := congrArg (fun M : Mat 2 ℝ ↦ M 0 0) ((h (i := 0) (j := 1) (by decide)).eq)
   norm_num [U, V, reals, Matrix.mul_apply, Fin.sum_univ_two] at he
+
+-- The two coefficients are complementary diagonal projections. Their target is not diagonal.
+private def D : Mat 2 ℚ := !![1, 0; 0, 0]
+private def E : Mat 2 ℚ := !![0, 0; 0, 1]
+
+example : MatrixExponentialCommutative (fun i : Fin 2 ↦ codes (![D, E] i)) (codes U) ∧
+    ¬Commute (reals D) (reals U) := by
+  have hDE : Commute (reals D) (reals E) := by
+    show reals D * reals E = reals E * reals D
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      norm_num [D, E, reals, Matrix.mul_apply, Fin.sum_univ_two]
+  constructor
+  · rw [matrixExponentialCommutative_iff_of_denotes (fun _ ↦ codes_denote _) (codes_denote _)]
+    intro i j hij
+    fin_cases i <;> fin_cases j
+    · exact (hij rfl).elim
+    · exact hDE
+    · exact hDE.symm
+    · exact (hij rfl).elim
+  · intro hDU
+    have he := congrArg (fun M : Mat 2 ℝ ↦ M 0 1) hDU.eq
+    norm_num [D, U, reals, Matrix.mul_apply, Fin.sum_univ_two] at he
 
 -- This singleton would reach its target at time -1, which is excluded.
 example : ¬MatrixExponentialProblem (fun _ : Fin 1 ↦ codes U) (codes !![1, -1; 0, 1]) := by
