@@ -46,11 +46,6 @@ Source: Thommes et al., IUPAC Technical Report (2015),
 [§6.2 (micropores) and §7.1 (mesopores)](https://doi.org/10.1515/pac-2014-1117). -/
 noncomputable def gurvichPoreVolume (n_p V_ml : ℝ) : ℝ := n_p * V_ml
 
-/-- For molar mass `M > 0` and bulk liquid density `ρ > 0` at the measurement temperature, `M / ρ`
-is the bulk liquid molar volume. The quotient is defined on all reals, including `ρ = 0`, where
-its value in Lean is zero and has no density-conversion interpretation. -/
-noncomputable def gurvichMolarVolume (M ρ : ℝ) : ℝ := M / ρ
-
 /-- Positive limiting uptake and positive bulk liquid molar volume give a positive estimate.
 This sign result for the real product does not require an assumption about pore filling. -/
 theorem gurvichPoreVolume_pos {n_p V_ml : ℝ} (hn : 0 < n_p) (hV : 0 < V_ml) :
@@ -79,9 +74,10 @@ theorem gurvichPoreVolume_add (n₁ n₂ V_ml : ℝ) :
     gurvichPoreVolume (n₁ + n₂) V_ml = gurvichPoreVolume n₁ V_ml + gurvichPoreVolume n₂ V_ml :=
   add_mul ..
 
-/-- Scaling uptake by a factor `k` scales the estimate by `k`. The identity holds for every real
-`k`, `n_p`, `V_ml`; positive `k` describes a change of sample size at nonnegative uptake and
-fixed positive bulk liquid molar volume. -/
+/-- Scaling uptake by `k` scales the volume estimate by `k` for all real `k`, `n_p` and `V_ml`.
+When `n_p` is nonnegative total uptake, uptake per unit mass is held fixed, and `V_ml > 0` is
+fixed, multiplying the sample mass by `k > 0` multiplies total uptake and total volume by `k`.
+The specific volume is unchanged. -/
 theorem gurvichPoreVolume_scale (k n_p V_ml : ℝ) :
     gurvichPoreVolume (k * n_p) V_ml = k * gurvichPoreVolume n_p V_ml := mul_assoc ..
 
@@ -114,11 +110,12 @@ theorem gurvichPoreVolume_ratio (n₁ : ℝ) {n₂ V_ml : ℝ} (hV : V_ml ≠ 0)
   change n₁ * V_ml * n₂ = n₁ * (n₂ * V_ml)
   ac_rfl
 
-/-- With `n_p ≥ 0`, molar mass `M > 0` and bulk liquid density `ρ > 0`, the Gurvich estimate is
-mass uptake `n_p * M` divided by `ρ`. The algebraic identity holds for all three real arguments;
-Lean's total division does not give a physical volume at zero density. -/
+/-- For molar mass `M > 0` and bulk liquid density `ρ > 0` at the measurement temperature,
+`M / ρ` is the bulk liquid molar volume. With limiting uptake `n_p ≥ 0`, the estimate is mass
+uptake `n_p * M` divided by `ρ`. The identity holds for all three real arguments; at `ρ = 0`,
+Lean's total division has no physical density-conversion interpretation. -/
 theorem gurvichPoreVolume_from_density (n_p M ρ : ℝ) :
-    gurvichPoreVolume n_p (gurvichMolarVolume M ρ) = (n_p * M) / ρ := (mul_div_assoc ..).symm
+    gurvichPoreVolume n_p (M / ρ) = (n_p * M) / ρ := (mul_div_assoc ..).symm
 
 /-- If `n_p > 0` and `V_eff ≠ V_ml`, the volume obtained with the effective confined molar volume
 differs from the bulk estimate. Both molar volumes are positive physically, but neither sign is
