@@ -32,6 +32,20 @@ Here it suffices that a loop move one sheet. This property survives a change of 
 
 For a regular cover the deck group acts transitively on each fibre. This simplifies both fibre infima but does not remove the upstairs radius from the minimum. For example, cover the product of the unit round sphere $S^2$ and the circle of circumference $4\pi$ by the product with the circle of circumference $8\pi$. The distance to the other sheet is $4\pi$; the upstairs radius is $\pi$, strictly smaller than $2\pi$. Indeed the product exponential splits: it is injective and nonsingular below both factor radii, and a failure in one factor already gives a failure in the product. Simple connectivity alone likewise says nothing about the exponential being globally injective, as the sphere shows.
 
+## A finite-volume quotient with no common sheet radius
+
+Give $G=\mathrm{SL}_2(\mathbb R)$ a left-invariant Riemannian metric. Left multiplication by $\Gamma=\mathrm{SL}_2(\mathbb Z)$ is free on $G$, even though $\Gamma$ has torsion. The quotient map $p:G\to X=\Gamma\backslash G$ is a Riemannian covering. Its base has finite volume: the volume on $G$ is left Haar measure and $\Gamma$ is a lattice.
+
+At $g$, the distance to the other points of its fibre is $\delta(g)=\inf_{\gamma\ne1}d(1,g^{-1}\gamma g)>0$: the nonidentity elements of the **conjugate** subgroup stay away from $1$. If $2r<\delta(g)$, the translates of $B(g,r)$ are disjoint and each projects homeomorphically onto $B(p(g),r)$. Separation of $\Gamma$ at $1$ alone does not make this choice of $r$ uniform in $g$.
+
+Indeed, take $u=\left(\begin{smallmatrix}1&1\\0&1\end{smallmatrix}\right)$ and $a_y=\operatorname{diag}(\sqrt y,1/\sqrt y)$ for $y>0$. Left invariance gives
+
+$$
+d(a_y,ua_y)=d(1,a_y^{-1}ua_y)=d\!\left(1,\begin{pmatrix}1&1/y\\0&1\end{pmatrix}\right)\longrightarrow 0 \qquad (y\to\infty).
+$$
+
+Thus for every fixed $r>0$, the ball $B(a_y,r)$ eventually contains two distinct lifts of one point, $a_y$ and $ua_y$. The upstairs injectivity radius is a positive constant by left invariance. The covering formula gives $\operatorname{inj}_X(p(g))=\min\{\operatorname{inj}_G(1),\delta(g)/2\}$: the pointwise radii are positive but tend to zero along these centres. There is no need for $ua_y$ to be a nearest lift.
+
 ## A fibre that is not a deck orbit
 
 Write the base group elements as $(a,b)$ with $a,b\in\mathbb Z$, acting by $(u,v)\mapsto((-1)^b u+2a,v+b)$. This free, properly discontinuous action pairs the sides of a rectangle to give the flat Klein bottle. The subgroup $H$ of elements $(3m+k,2k)$ acts by lattice translations; its quotient of the plane is the covering torus. The six classes of the form $H(a,b)$ are distinguished by $j=b\bmod 2$ and $i=(a-\lfloor b/2\rfloor)\bmod 3$. Even-height elements commute with $H$, but an odd one conjugates $(1,2)$ to $(-1,2)\notin H$. Hence the normaliser modulo $H$, the deck group, has order three. Right multiplication by $(1,2)$ changes $i$ by $(-1)^j-1$ and preserves $j$: this one based loop closes on three sheets and not on the other three.
@@ -69,3 +83,4 @@ The ordinary distance test also distinguishes the two sets. Use the lift represe
 - A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), §1.3, Prop. 1.39, printed p. 71 (PDF p. 80), for the normaliser description of the deck group. The six-sheet distances above are computed from the two actions.
 - [Path lifting and uniqueness](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Homotopy/Lifting.lean#L217-L279) and [exponential naturality under a local Riemannian isometry](https://github.com/TauCetiProject/TauCeti/blob/57da32e3513e1f8eb468a9f7c25c13c3e8079d77/TauCeti/Geometry/Manifold/Riemannian/Isometry/Exponential.lean#L126-L180), for these proof inputs.
 - [Tau Ceti Riemannian geometry roadmap, R4.3](https://github.com/TauCetiProject/TauCetiRoadmap/blob/8cc2f79f60ebc394160c214a3d0abd16c3c0aff9/TauCetiRoadmap/RiemannianGeometry/README.md#L2544-L2564) and [R4.6](https://github.com/TauCetiProject/TauCetiRoadmap/blob/8cc2f79f60ebc394160c214a3d0abd16c3c0aff9/TauCetiRoadmap/RiemannianGeometry/README.md#L2588-L2600), for the covering and radius settings.
+- Y. Benoist and F. Paulin, [*Systèmes dynamiques élémentaires*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_sysdyn.pdf), §8.1, p. 72, Lemma 8.2 (the centre-independent radius corrected in the example above), and p. 73, Example (1) (finite covolume of the modular lattice, stated there); §8.3, p. 75, Lemma 8.7, for the diagonal conjugation of a shear.
