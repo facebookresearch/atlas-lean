@@ -26,14 +26,15 @@ We also express first-kind $(p,q)$-$r$-Lucas polynomials as a difference of
 two $(p,q)$-$r$-Fibonacci terms over any field, for all natural $r$, $s$, $m$
 and $n$ with $r \ge 1$, all $x$ and $y$, and nonzero $p$ and $q$. The
 division-free coefficients allow all natural $s$: the source introduces the
-Lucas polynomials for $1 \le s \le r$.
+Lucas polynomials for $1 \le s \le r$. For $n \ge r$ under the same field and nonzero-parameter
+hypotheses, the first Fibonacci recurrence also gives the additive splitting formula.
 
 ## References
 
 * Sadjia Abbad and Hacène Belbachir, *The r-Fibonacci Polynomial and Its Companion Sequences
   Linked with Some Classical Sequences*, INTEGERS 25 (2025), Article A38, pp. 1–20,
-  Section 3, Equations (2)–(3), Definitions 1–2, Theorem 2, Equations (4)–(5),
-  and Theorem 3, part 2.
+  Section 3, Equations (2)–(3), Definitions 1–2, Theorem 2, Equations (4)–(5) (p. 6),
+  and Theorem 3, parts 1–2 (p. 8). https://math.colgate.edu/~integers/z38/z38.pdf#page=8
 * Roberto B. Corcino, *On p, q-Binomial Coefficients*, INTEGERS 8 (2008), Article A29,
   pp. 1–16, Theorem 1, Equations (13)–(14). We derive the swapped Pascal rule by induction
   rather than using the quotient formula.
@@ -495,5 +496,33 @@ public theorem pqRLucas_eq_succ_mul_sub {K : Type*} [Field K] {r : ℕ} (hr : 1 
     · have h₀ : ¬(r + 1) * k < n + 1 := by omega
       have h₁ : ¬(r + 1) * k < n + 2 := by omega
       simp [hk, pqRFibonacciTerm, h₀, h₁]
+
+/-- **Splitting formula for first-kind (p, q)-Lucas polynomials.** Let $K$ be a field, let
+$r \ge 1$, $s$ and $m$ be natural numbers, and let $x, y, p, q \in K$ with $p \ne 0$ and
+$q \ne 0$. Write $U_n(x, y)$ for the $(p, q)$-analogue of the $r$-Fibonacci polynomial with
+parameters $p, q, m$, and $V_n(x, y)$ for the first-kind $(p, q)$-analogue of the $r$-Lucas
+polynomial of type $s$ with the same parameters. Then for every natural number $n \ge r$,
+$$
+V_n(x, y) = U_{n+1}(x/p, y/q) + s\,y\,U_{n-r}(x, y q^m).
+$$
+
+The paper takes positive $s$; the identity holds for every natural number $s$.
+
+Source: Abbad and Belbachir, *The r-Fibonacci Polynomial and Its Companion
+Sequences Linked with Some Classical Sequences*, INTEGERS 25 (2025),
+Article A38, Theorem 3, part 1 (`integers-2025-A38-thm-3`). -/
+public theorem pqRLucas_eq_pqRFibonacci_add {K : Type*} [Field K] {r n : ℕ}
+    (hr : 1 ≤ r) (hn : r ≤ n) (s : ℕ) (x y p q : K) (hp : p ≠ 0) (hq : q ≠ 0) (m : ℕ) :
+    pqRLucas r s x y p q m n
+      = pqRFibonacci r (x / p) (y / q) p q m (n + 1)
+        + s * y * pqRFibonacci r x (y * q ^ m) p q m (n - r) := by
+  have hpx : p * (x / p) = x := (mul_comm _ _).trans (div_mul_cancel₀ x hp)
+  have hqy : q * (y / q) = y := (mul_comm _ _).trans (div_mul_cancel₀ y hq)
+  have hqpow : q ^ (m + 1) * (y / q) = y * q ^ m := by
+    rw [pow_succ, mul_assoc, hqy, mul_comm]
+  have hU := pqRFibonacci_succ_eq_left hr hn (x / p) (y / q) p q m
+  rw [hpx, hqy, hqpow] at hU
+  rw [pqRLucas_eq_succ_mul_sub hr s x y p q hp hq m n, hU]
+  ring
 
 end MetaMathlibExt
