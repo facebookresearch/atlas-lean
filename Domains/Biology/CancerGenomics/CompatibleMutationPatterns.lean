@@ -162,9 +162,10 @@ If any `Lμ(v) = 1`, the limiting score is `+∞`, whereas `Real.log 0 = 0` give
 noncomputable def rawReliability (p : M → S → ℝ) (v : Finset S) : ℝ :=
   -Real.log (noVariantProbability p v)
 
-/-- For finite variants and samples, `−log (∏ μ, (1 − Lμ(v))) / |M|`. This is the normalized
-score of Reiter et al., equation (5), for nonempty `M`, inputs in `[0,1]` and every `Lμ(v) < 1`.
-The total real formula returns zero when `M` is empty or some `Lμ(v) = 1`. -/
+/-- For finite variants and samples, `−log (∏ μ, (1 − Lμ(v))) / |M|`. For nonempty `M`, inputs in
+`[0,1]`, and every `Lμ(v) < 1`, this is the normalized score of Reiter et al., equation (5) (used
+as the conflict-graph vertex weight in the source). The total real formula returns zero when `M` is
+empty or some `Lμ(v) = 1`. -/
 noncomputable def reliabilityWeight (p : M → S → ℝ) (v : Finset S) : ℝ :=
   rawReliability p v / Fintype.card M
 
@@ -213,15 +214,17 @@ section Duality
 variable {S W : Type*} [Fintype S] [DecidableEq S] [AddCommGroup W] [LinearOrder W]
   [IsOrderedAddMonoid W]
 
-/-- For finite tumour samples and weights in a linearly ordered additive commutative group,
-the maximum compatible weight is the sum of all pattern weights minus the minimum cover weight. -/
+/-- For finite tumour samples and weights in a linearly ordered additive commutative group with
+order-compatible addition (`IsOrderedAddMonoid`), the maximum compatible weight is the sum of all
+pattern weights minus the minimum cover weight. -/
 theorem maxCompatibleWeight_eq_total_sub_minCoverWeight (w : Finset S → W) :
     maxCompatibleWeight w = (∑ v, w v) - minCoverWeight w :=
   (incompatGraph S).maxIndepWeight_eq_total_sub_minVertexCoverWeight w
 
-/-- For finite tumour samples and weights in a linearly ordered additive commutative group,
-`I` is a maximum-weight pairwise compatible family if and only if its complement among all
-patterns is a minimum-weight cover of the conflict graph. -/
+/-- For finite tumour samples and weights in a linearly ordered additive commutative group with
+order-compatible addition (`IsOrderedAddMonoid`), `I` is a maximum-weight pairwise compatible
+family if and only if its complement among all patterns is a minimum-weight cover of the conflict
+graph. -/
 theorem optimal_iff_compl_optimal (w : Finset S → W) (I : Finset (Finset S)) :
     (I ∈ compatibleFamilies S ∧ ∑ v ∈ I, w v = maxCompatibleWeight w) ↔
       Iᶜ ∈ vertexCovers S ∧ ∑ v ∈ Iᶜ, w v = minCoverWeight w := by
