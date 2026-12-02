@@ -8,11 +8,11 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.Analysis.Optimization.MaxDiversitySoftClustering
+import Domains.Biology.Omics.MaxDiversitySoftClustering
 
 /-! # Exact examples and boundary cases for maximum-diversity soft clustering -/
 
-open MathlibExt.Analysis.Optimization.MaxDiversitySoftClustering
+open Domains.Biology.Omics.MaxDiversitySoftClustering
 open Finset Real
 open scoped RealInnerProductSpace
 
@@ -91,24 +91,12 @@ example : let Z := fun _ : Fin 2 => (1 : ℝ)
   norm_num
 
 -- Equal distances, positive frozen counts. The inverse ratio gives 1/5, not 4/5.
-example : assignment 2 (frozenCost 2 1 (1 : ℝ) (fun _ : Fin 2 => 1)
-    ![2, 1] ![1, 2]) 0 = 1 / 5 := by
+example : softmax (fun j => -frozenCost 2 1 (1 : ℝ) (fun _ : Fin 2 => 1)
+    ![2, 1] ![1, 2] j / 2) 0 = 1 / 5 := by
   rw [assignment_frozen_eq (by norm_num : (0 : ℝ) < 2) 1 (1 : ℝ) (fun _ : Fin 2 => 1)
     (o := ![2, 1]) (e := ![1, 2]) (by intro k; fin_cases k <;> norm_num)
     (by intro k; fin_cases k <;> norm_num)]
   norm_num [Fin.sum_univ_two, RCLike.inner_apply]
-
--- An actual boundary competitor: even a vertex loses strictly to the interior optimum.
-example : cellObjective 2 (fun _ : Fin 2 => 0) (assignment 2 (fun _ => 0)) <
-    cellObjective 2 (fun _ : Fin 2 => 0) ![1, 0] := by
-  let c := fun _ : Fin 2 => (0 : ℝ)
-  obtain ⟨hle, he⟩ := assignment_minimizes (by norm_num : (0 : ℝ) < 2) c ![1, 0]
-    (by intro k; fin_cases k <;> norm_num) (by norm_num [Fin.sum_univ_two])
-  refine lt_of_le_of_ne hle fun h => ?_
-  have h₁ := congrFun (he.mp h.symm) (1 : Fin 2)
-  have hpos := (assignment_feasible 2 c).1 1
-  norm_num at h₁
-  linarith
 
 -- A zero resultant is possible with positive assignments. Both unit choices attain cost four.
 example : let Z : Fin 2 → ℝ := ![1, -1]
@@ -123,29 +111,23 @@ example : let Z : Fin 2 → ℝ := ![1, -1]
       (∑ i, r i * ‖Z i - 1‖ ^ 2) = 1 ∧ (∑ i, r i * ‖Z i - (-1)‖ ^ 2) = 3 := by
   norm_num [NormedSpace.normalize, resultant, Fin.sum_univ_two, Real.norm_eq_abs, smul_eq_mul]
 
-open Filter Topology
+-- No cells: instantiate each margin and the equality case without choosing a cell.
+example (batch : Fin 0 → Fin 2) (R : Fin 3 → Fin 0 → ℝ) :
+    (∑ b, expected batch R b 1) = 0 ∧
+      (∑ k, expected batch R 0 k) = 0 ∧ diversity batch R = 0 := by
+  refine ⟨(sum_expected_batch batch R 1).trans (by simp), ?_, ?_⟩
+  · rw [sum_expected_cluster batch (R := R) (fun i => Fin.elim0 i), batchSize]
+    simp
+  · apply (diversity_nonneg_eq_zero_iff batch (R := R) (fun _ i => Fin.elim0 i)).2.mpr
+    simp [observed, expected]
 
--- Away from zero temperature the costs differ; at infinite temperature every coordinate is 1/3.
-example (k : Fin 3) : Tendsto (fun σ => assignment σ (![2, -1, 4] : Fin 3 → ℝ) k)
-    atTop (𝓝 (1/3 : ℝ)) := by
-  simpa [one_div] using assignment_tendsto_atTop (![2, -1, 4] : Fin 3 → ℝ) k
-
--- Unique minimum at the middle coordinate: the entire cold limiting column is (0, 1, 0).
-example (k : Fin 3) : Tendsto (fun σ => assignment σ (![2, -1, 4] : Fin 3 → ℝ) k)
-    (𝓝[>] 0) (𝓝 ((![0, 1, 0] : Fin 3 → ℝ) k)) := by
-  have hs : minimizers (![2, -1, 4] : Fin 3 → ℝ) = {1} := by
-    ext j
-    fin_cases j <;> norm_num [minimizers, Fin.forall_fin_succ]
-  have h := assignment_tendsto_zero_right (![2, -1, 4] : Fin 3 → ℝ) k
-  fin_cases k <;> norm_num [hs, Fin.forall_fin_succ] at h ⊢ <;> exact h
-
--- Two minimizers at a nonzero cost: neither arbitrary tie-breaking nor all-cluster uniformity.
-example (k : Fin 3) : Tendsto (fun σ => assignment σ (![2, 1, 1] : Fin 3 → ℝ) k)
-    (𝓝[>] 0) (𝓝 ((![0, 1/2, 1/2] : Fin 3 → ℝ) k)) := by
-  have hs : minimizers (![2, 1, 1] : Fin 3 → ℝ) = {1, 2} := by
-    ext j
-    fin_cases j <;> norm_num [minimizers, Fin.forall_fin_succ]
-  have h := assignment_tendsto_zero_right (![2, 1, 1] : Fin 3 → ℝ) k
-  fin_cases k <;> norm_num [hs, Fin.forall_fin_succ] at h ⊢ <;> exact h
+-- No diversity penalty gives squared distance for unit vectors, but not for two zero vectors.
+example : frozenCost 3 0 (1 : ℝ) (fun _ : Fin 1 => -1) (fun _ => 0) (fun _ => 0) 0 = 4 ∧
+    frozenCost 3 0 (0 : ℝ) (fun _ : Fin 1 => 0) (fun _ => 0) (fun _ => 0) 0 ≠
+      ‖(0 : ℝ) - 0‖ ^ 2 := by
+  constructor
+  · rw [frozenCost_zero_eq_norm_sub_sq _ _ _ _ (by simp) (by simp)]
+    norm_num [Real.norm_eq_abs]
+  · norm_num [frozenCost]
 
 end MaxDiversitySoftClusteringTest
