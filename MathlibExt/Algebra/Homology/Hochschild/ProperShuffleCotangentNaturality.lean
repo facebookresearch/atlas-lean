@@ -102,8 +102,8 @@ private theorem shuffleCutEnd_linear_naturality (g : A →ₗ[k] B) {n : ℕ}
     map_zsmul
       (LinearMap.evalAddMonoidHom (PiTensorProduct.tprod k a) :
         Module.End k (TensorPower k (p + q) A) →+ TensorPower k (p + q) A)
-      (PiTensorProduct.reindex k (fun _ : Fin (p + q) => A) s.perm).toLinearMap
       (AlgebraicTopology.EilenbergZilber.shuffleSignZ s)
+      (PiTensorProduct.reindex k (fun _ : Fin (p + q) => A) s.perm).toLinearMap
   have hB :
       (AlgebraicTopology.EilenbergZilber.shuffleSignZ s •
         (PiTensorProduct.reindex k (fun _ : Fin (p + q) => B) s.perm).toLinearMap)
@@ -114,8 +114,8 @@ private theorem shuffleCutEnd_linear_naturality (g : A →ₗ[k] B) {n : ℕ}
     map_zsmul
       (LinearMap.evalAddMonoidHom (PiTensorProduct.tprod k (fun i => g (a i))) :
         Module.End k (TensorPower k (p + q) B) →+ TensorPower k (p + q) B)
-      (PiTensorProduct.reindex k (fun _ : Fin (p + q) => B) s.perm).toLinearMap
       (AlgebraicTopology.EilenbergZilber.shuffleSignZ s)
+      (PiTensorProduct.reindex k (fun _ : Fin (p + q) => B) s.perm).toLinearMap
   simp only [hA, hB, map_zsmul, LinearEquiv.coe_toLinearMap,
     PiTensorProduct.reindex_tprod, PiTensorProduct.map_tprod]
 
@@ -512,7 +512,7 @@ by
       show (F₂.f (p + q)).hom = linearMap g.toNonUnitalAlgHom f (p + q) from
         originalAlgebraCoefficientChainMap_f k g f hf (p + q),
       pairing_pair_signedRawShuffle, pairing_pair_signedRawShuffle]
-    exact (signedRawShuffle_compatible_naturality k g f hf p q).symm
+    exact private_decl% ((signedRawShuffle_compatible_naturality k g f hf p q).symm)
   exact HomologicalComplex.ChainGradedPairing.positiveImageQuotientMap
     (pairing k A M) (boundary_one_zero k A (ULift.{w} A)) (boundary_one_zero k A M)
     (pairing k B N) (boundary_one_zero k B (ULift.{w} B)) (boundary_one_zero k B N)
