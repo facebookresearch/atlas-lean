@@ -36,7 +36,6 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.Ring.Periodic
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Topology.Instances.Real.Lemmas
 public import Domains.Biology.Ecology.BevertonHoltCushingHenson
 public import Domains.Biology.Ecology.BevertonHoltCushingHensonTendstoOrbitConst
 
@@ -46,7 +45,7 @@ namespace WantedExt.Biology.Ecology.BevertonHoltCushingHensonWanted
 
 open Domains.Biology.Ecology.BevertonHoltCushingHenson (orbit)
 
-open Finset Filter Topology
+open Finset
 
 /-- **Second Cushing–Henson theorem** (Elaydi and Sacker 2005; Kon 2004; Kocic 2005; Stević
 2006, Theorem 1.3). For `ν > 1`, `p ≥ 1`, a `p`-periodic sequence of carrying capacities
