@@ -342,41 +342,6 @@ public theorem_wanted mem_lStarCollection_of_lStarBar_decomposition (L L' : List
       DescLexLT (maxLStarBlock L b) (fun i => if i < b then 0 else ε i)) :
     (fun i => if i < b then 0 else ε i) ∈ lStarCollection L'
 
-/-- **The empty block-sum count.** For every list $L$ of natural numbers, $C_0 = 1$, where $C_n$
-is the number of sums of disjoint proper $L^*$-blocks with support intervals inside $[1, n]$:
-for $n = 0$ the zero function is the only such sum.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Proposition 4 (arXiv:2308.12872v1, Section 4.1, `S_0 = {0}`). -/
-public theorem lStarBlockSumCount_zero (L : List ℕ) : lStarBlockSumCount L 0 = 1 := by
-  have h : {ε : ℕ → ℕ | ∃ I, IsLStarBlockSum L I ε ∧ ∀ p ∈ I, p.2 < 0} = {0} := by
-    ext ε
-    simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff, Nat.not_lt_zero]
-    constructor
-    · rintro ⟨I, h, hI⟩
-      funext i
-      exact h.2.2.2 i (fun p hp _ => hI p hp)
-    · rintro rfl
-      exact ⟨∅, ⟨by simp, by simp, by simp, fun _ _ => rfl⟩, by simp⟩
-  rw [lStarBlockSumCount, h, Set.ncard_singleton]
-
-/-- **Generating function of the $L^\ast$-block-sum counts.** Let $L = (e_1, \dots, e_N)$ be a
-list of natural numbers with $N \ge 2$ and $e_1 \ne 0$. For each $k$ let $C_k$ be the number of
-coefficient functions that are sums of disjoint proper $L^*$-blocks with support intervals inside
-$[1, k]$ (the zero function included), and put
-$f(x) = 1 - \sum_{k=1}^{N-1} e_k x^k - (1 + e_N) x^N$. Then there is a real $r > 0$ such that for
-every real $x$ with $-r < x < r$ the series $\sum_{k \ge 0} C_k x^k$ converges absolutely, with
-sum $(1 - x^N) / f(x)$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Proposition 5 (`integers-2025-A25-prop-5`; arXiv:2308.12872v1, Section 4.1). -/
-public theorem_wanted hasSum_lStarBlockSumCount (L : List ℕ) (hL : 2 ≤ L.length)
-    (he : L.getD 0 0 ≠ 0) :
-    ∃ r : ℝ, 0 < r ∧ ∀ x ∈ Set.Ioo (-r) r,
-      HasSum (fun k => (lStarBlockSumCount L k : ℝ) * x ^ k)
-        ((1 - x ^ L.length) / (1 - ∑ k ∈ Finset.Ico 1 L.length, (L.getD (k - 1) 0 : ℝ) * x ^ k -
-          (1 + (L.getD (L.length - 1) 0 : ℝ)) * x ^ L.length))
-
 /-! ### Sections 3.3-4: the function `δ*` on `(0, 1)`
 
 Definitions and statements below follow the journal version (INTEGERS 25 (2025), Article A25,
