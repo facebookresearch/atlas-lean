@@ -39,5 +39,4 @@ cannot witness the statement. Creutz writes the surface as `(x² + 1) ỹ² = (x
 which becomes this system under `y = (x² + 1) ỹ`, `z = (x² + 2) z̃`.
 -/
 
-
 end MathlibExt.NumberTheory.OddDegreePointBiellipticAIMAlgebraicNumberTheoryProblem105Wanted
