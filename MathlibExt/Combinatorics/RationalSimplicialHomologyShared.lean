@@ -16,7 +16,7 @@ public import Mathlib.Data.Finset.Lattice.Fold
 
 Shared helper for the UnsolvedMath entries on Stanley's Positivity Problems 5 and 6
 (`MathlibExt/Combinatorics/AcyclicLinksIntervalDecomposition.lean` and
-`WantedExt/Combinatorics/CohenMacaulayPartitionabilityAMR156Problem0005Wanted.lean`), so both speak
+`MathlibExt/Combinatorics/CohenMacaulayPartitionability.lean`), so both speak
 about the same complexes, links and Betti numbers.
 
 A finite abstract simplicial complex on the vertex set `ℕ` is a finite family `K` of finite sets
@@ -40,6 +40,11 @@ $\mathbb{N}$ is a simplicial complex when it is closed under taking subsets: for
 $\sigma \in K$ and every $\tau \subseteq \sigma$, we have $\tau \in K$. -/
 def IsSimplicialComplex (K : Finset (Finset ℕ)) : Prop :=
   ∀ σ ∈ K, ∀ τ ⊆ σ, τ ∈ K
+
+/- The downward-closure criterion, for use without unfolding `IsSimplicialComplex`. -/
+theorem isSimplicialComplex_iff {K : Finset (Finset ℕ)} :
+    IsSimplicialComplex K ↔ ∀ σ ∈ K, ∀ τ ⊆ σ, τ ∈ K :=
+  Iff.rfl
 
 /-- **Faces with a given number of vertices.** For a finite family $K$ of finite subsets of
 $\mathbb{N}$ and $k \in \mathbb{N}$, the faces of $K$ with $k$ vertices are the members
