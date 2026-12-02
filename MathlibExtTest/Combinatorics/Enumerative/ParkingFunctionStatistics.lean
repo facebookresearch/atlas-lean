@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Mathlib.Data.Fin.VecNotation
+import MathlibExt.Combinatorics.Enumerative.DyckWordYoungTableau
 import MathlibExt.Combinatorics.Enumerative.ParkingFunctionStatistics
 
 /-! # Tests for ascent and descent sets of parking functions -/
@@ -162,3 +163,56 @@ example : images 2 = {![0, 1, 2], ![0, 2, 1]} := by
   decide
 
 end MetaMathlibExt.valleyless_tieless_prepend_one_bijOn
+
+namespace MetaMathlibExt
+
+private def uudd : DyckWord := (0 : DyckWord).nest.nest
+
+private def udud : DyckWord := (0 : DyckWord).nest + (0 : DyckWord).nest
+
+-- The nested word fills the top row with 1,2 and the bottom row with 3,4.
+example (i : ℕ) :
+    let T := dyckWordToTwoRowTableau (n := 2) uudd (by simp [uudd])
+    ((∃ j < 2, T 0 j = i + 1) ↔ i = 0 ∨ i = 1) ∧
+      ((∃ j < 2, T 1 j = i + 1) ↔ i = 2 ∨ i = 3) := by
+  dsimp only
+  have h := dyckWordToTwoRowTableau_row_entries uudd (n := 2) (by simp [uudd]) i
+  have hu : uudd.toList[i]? = some DyckStep.U ↔ i = 0 ∨ i = 1 := by
+    change [DyckStep.U, .U, .D, .D][i]? = some DyckStep.U ↔ _
+    rcases i with _ | _ | _ | _ | i <;> simp
+  have hd : uudd.toList[i]? = some DyckStep.D ↔ i = 2 ∨ i = 3 := by
+    change [DyckStep.U, .U, .D, .D][i]? = some DyckStep.D ↔ _
+    rcases i with _ | _ | _ | _ | i <;> simp
+  exact ⟨h.1.trans hu, h.2.trans hd⟩
+
+-- The alternating word instead fills the top row with 1,3 and the bottom row with 2,4.
+example (i : ℕ) :
+    let T := dyckWordToTwoRowTableau (n := 2) udud (by simp [udud])
+    ((∃ j < 2, T 0 j = i + 1) ↔ i = 0 ∨ i = 2) ∧
+      ((∃ j < 2, T 1 j = i + 1) ↔ i = 1 ∨ i = 3) := by
+  dsimp only
+  have h := dyckWordToTwoRowTableau_row_entries udud (n := 2) (by simp [udud]) i
+  have hu : udud.toList[i]? = some DyckStep.U ↔ i = 0 ∨ i = 2 := by
+    change [DyckStep.U, .D, .U, .D][i]? = some DyckStep.U ↔ _
+    rcases i with _ | _ | _ | _ | i <;> simp
+  have hd : udud.toList[i]? = some DyckStep.D ↔ i = 1 ∨ i = 3 := by
+    change [DyckStep.U, .D, .U, .D][i]? = some DyckStep.D ↔ _
+    rcases i with _ | _ | _ | _ | i <;> simp
+  exact ⟨h.1.trans hu, h.2.trans hd⟩
+
+-- The size-zero shape has no cells, and every off-shape entry is zero.
+example (i j : ℕ) : dyckWordToTwoRowTableau (n := 0) 0 (by simp) i j = 0 := by
+  apply SemistandardYoungTableau.zeros
+  rw [YoungDiagram.mem_ofRowLens]
+  rintro ⟨hi, hj⟩
+  have hi' : i = 0 ∨ i = 1 := by simp at hi; omega
+  rcases hi' with rfl | rfl <;> simp at hj
+
+-- A client can use the bijection's word-to-row property at a one-step position.
+example : ∃ T : SemistandardYoungTableau
+    (YoungDiagram.ofRowLens [2, 2] (by simp [List.sortedGE_cons, List.sortedGE_nil])),
+    ∃ j < 2, T 1 j = 2 := by
+  obtain ⟨f, hf, -⟩ := exists_dyckWord_standardYoungTableau_bijOn 2
+  exact ⟨f udud, (hf udud (by simp [udud]) 1).2 (by decide +kernel)⟩
+
+end MetaMathlibExt
