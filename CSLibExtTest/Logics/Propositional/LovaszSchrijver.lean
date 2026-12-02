@@ -77,6 +77,50 @@ example : ¬ zeroScalar.ValidAt .ls ({0} : Set (Polynomial Unit)) 2 := by
 example : (Axiom.twins () true).polynomial =
     -(X original + X twin - 1 : Polynomial Unit) := rfl
 
+-- Count the nonzero terms of x² - x separately, charging the exponent as repeated factors.
+private theorem quadratic_size :
+    Proof.polynomialSize (X original ^ 2 - X original : Polynomial Unit) = 5 := by
+  classical
+  have hd : Finsupp.single original 2 ≠ (Finsupp.single original 1 : Variable Unit →₀ ℕ) := by
+    intro h
+    have e := congrArg (fun m : Variable Unit →₀ ℕ => m original) h
+    simp at e
+  have hcoeff (m : Variable Unit →₀ ℕ) :
+      (X original ^ 2 - X original : Polynomial Unit).coeff m =
+        (X original ^ 2 : Polynomial Unit).coeff m - (X original : Polynomial Unit).coeff m :=
+    map_sub (coeffAddMonoidHom m) _ _
+  have hs : (X original ^ 2 - X original : Polynomial Unit).support =
+      {Finsupp.single original 2, Finsupp.single original 1} := by
+    ext m
+    simp only [mem_support_iff, hcoeff, coeff_X_pow, coeff_X,
+      Finset.mem_insert, Finset.mem_singleton]
+    rw [show (m = Finsupp.single original 2) ↔ _ from eq_comm,
+      show (m = Finsupp.single original 1) ↔ _ from eq_comm]
+    by_cases h₂ : Finsupp.single original 2 = m
+    · have h₁ : Finsupp.single original 1 ≠ m := fun h => hd (h₂.trans h.symm)
+      simp [h₂, h₁]
+    · by_cases h₁ : Finsupp.single original 1 = m <;> simp [h₂, h₁]
+  simp [Proof.polynomialSize, hs, hd, Finsupp.sum_single_index]
+
+example : Proof.polynomialSize (X original ^ 2 - X original : Polynomial Unit) = 5 :=
+  quadratic_size
+
+-- Charge all written lines, even when the final line is not the largest one.
+private def sizeProof : Proof Unit := #[
+  ⟨1, .axiom .one⟩,
+  ⟨X original ^ 2 - X original, .axiom (.boolean original false)⟩,
+  ⟨X original, .axiom (.lower original)⟩]
+
+example : sizeProof.symbolSize = 8 := by
+  have hc : Proof.polynomialSize (1 : Polynomial Unit) = 1 := by
+    simp [Proof.polynomialSize]
+  have hx : Proof.polynomialSize (X original : Polynomial Unit) = 2 := by
+    simp [Proof.polynomialSize, support_X, Finsupp.sum_single_index]
+  change 0 + Proof.polynomialSize (1 : Polynomial Unit) +
+    Proof.polynomialSize (X original ^ 2 - X original : Polynomial Unit) +
+    Proof.polynomialSize (X original : Polynomial Unit) = 8
+  rw [hc, quadratic_size, hx]
+
 end
 
 end Cslib.Logic.LovaszSchrijver
