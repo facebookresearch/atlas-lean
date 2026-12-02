@@ -320,6 +320,16 @@ class Pages(Fixture):
 
 
 class Placement(Fixture):
+    def test_a_topic_s_named_folder_is_the_folder_it_defines(self) -> None:
+        title = "Inaccessible entropy and universal one-way hashing"
+        whole = "inaccessible-entropy-and-universal-one-way-hashing"
+        taxonomy = {"placements": {"MathlibExt/A": {"to": "Algebra/groups", "title": title, "folder": whole},
+                                   "MathlibExt/B": {"to": "Algebra/groups", "title": title},
+                                   "MathlibExt/C": {"to": "Algebra/groups", "title": "Cosets"}}}
+        self.assertEqual(importer.topic_folders(taxonomy),
+                         {f"Algebra/groups/{whole}": ("Algebra/groups", title, "MathlibExt/A"),
+                          "Algebra/groups/cosets": ("Algebra/groups", "Cosets", "MathlibExt/C")})
+
     def test_an_existing_page_at_the_topic_path_puts_new_pages_beside_it(self) -> None:
         out = self.applied([planned(key, page_dir="blueprint/roadmap/Algebra/groups/cosets")
                             for key in ("double-cosets", "coset-count")])

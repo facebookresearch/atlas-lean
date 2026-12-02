@@ -914,16 +914,20 @@ def scan_credits(site: Path, info: Site, graph: Graph) -> dict[int, list[Article
     return dict(credits)
 
 
-def atlas_topic_pages(info: Site, plan: Plan) -> dict[tuple[str, str], tuple[str, str]]:
-    """The ATLAS folder of each topic, when the roadmap has one: the topic's folder name, maybe numbered, with the
-    topic's title."""
+def atlas_topic_pages(info: Site, plan: Plan, taxonomy: dict | None = None) -> dict[tuple[str, str], tuple[str, str]]:
+    """The ATLAS folder of each topic, when the roadmap has one: the folder a placement of the topic names with its
+    `folder` key in *taxonomy* (as scripts/generate_wiki.py's topic_folders reads it), else the topic's folder name,
+    maybe numbered, with the topic's title."""
+    named = {(spot["to"], spot["title"]): spot["folder"] for spot in ((taxonomy or {}).get("placements") or {}).values()
+             if isinstance(spot, dict) and isinstance(spot.get("folder"), str)}
     found = {}
     for page in plan.pages:
         if page.topic is None or page.topic in found:
             continue
         to, title = page.topic
         base = f"{to}/{slugify(title)}"
-        for candidate in [base, *(f"{base}-{n}" for n in range(2, 10))]:
+        candidates = [f"{to}/{named[page.topic]}"] if page.topic in named else [base, *(f"{base}-{n}" for n in range(2, 10))]
+        for candidate in candidates:
             scope = info.scopes.get(candidate)
             if scope and scope[1].casefold() == title.casefold():
                 found[page.topic] = scope
@@ -2440,7 +2444,7 @@ def build(site: Path, graph_dir: Path, out: Path, mkdocs: list[str], keep: set[s
                        producer=graph.atlas_commit, pin=graph.rev)
     plan = plan_pages(graph, hosted, taxonomy, reserved=moves.reserved)
     ctx = Context(graph, info, plan, hosted, scan_credits(site, info, graph), {})
-    ctx.atlas_topics = atlas_topic_pages(info, plan)
+    ctx.atlas_topics = atlas_topic_pages(info, plan, taxonomy)
     with tempfile.TemporaryDirectory() as work:
         chrome, search = render_chrome(plan, Path(work), mkdocs)
     shutil.copytree(site, out)

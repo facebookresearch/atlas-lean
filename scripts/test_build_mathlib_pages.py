@@ -21,6 +21,7 @@ import zipfile
 from datetime import datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 from urllib.parse import urljoin
 
@@ -2199,6 +2200,21 @@ class MoveNoticeSiteTests(unittest.TestCase):
             self.assertEqual(added, sorted(f"{n['path']}{gz}" for n in self.report["moves"]["notices"]
                                            for gz in ("", ".gz")))
             self.assertEqual(sum(files[p] for p in added), sum(files.values()) - sum(before.values()))
+
+
+
+
+class AtlasTopicPages(unittest.TestCase):
+    def test_a_topic_s_named_folder_is_its_atlas_folder(self) -> None:
+        to, title = "Geometry/euclidean-geometry", "Inaccessible entropy and universal one-way hashing"
+        whole = "inaccessible-entropy-and-universal-one-way-hashing"
+        plan = SimpleNamespace(pages=[SimpleNamespace(topic=(to, title))])
+        scope, cut = ("dependencies/x/index.html", title), ("dependencies/y/index.html", title)
+        scopes = {f"{to}/{whole}": scope, f"{to}/{pages.slugify(title)}": cut}
+        # Without a folder, the cut name, as before; with one, that folder.
+        self.assertEqual(pages.atlas_topic_pages(SimpleNamespace(scopes=scopes), plan), {(to, title): cut})
+        taxonomy = {"placements": {"MathlibExt/A": {"to": to, "title": title, "folder": whole}}}
+        self.assertEqual(pages.atlas_topic_pages(SimpleNamespace(scopes=scopes), plan, taxonomy), {(to, title): scope})
 
 
 if __name__ == "__main__":

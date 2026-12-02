@@ -566,16 +566,17 @@ def lean_index(commit: str):
         return index_project(root, exclude_roots=sync.EXCLUDED)
 
 
-def in_topic(page: str, to: str, title: str) -> bool:
+def in_topic(page: str, to: str, title: str, folder: str | None = None) -> bool:
     """Whether a page, by path from the roadmap, sits where the placement (*to*, *title*) lays out its module's pages
-    (generate_wiki.topic_node): in the topic's folder, or right in the field for a topic of one page, either of them
-    possibly within one of the field's parts."""
+    (generate_wiki.topic_node): in the topic's folder, the one a placement names (*folder*, generate_wiki.topic_folders)
+    or else the title's slug, or right in the field for a topic of one page, either of them possibly within one of the
+    field's parts."""
     if not page.startswith(f"{to}/"):
         return False
     rest = page[len(to) + 1:].split("/")
     if len(rest) > 1 and re.fullmatch(r"part-\d+", rest[0]):
         rest = rest[1:]
-    return len(rest) == 1 or rest[0] == wiki.slugify(title)
+    return len(rest) == 1 or rest[0] == (folder or wiki.slugify(title))
 
 
 def module_pages(head: str, index) -> dict[str, set[str]]:
@@ -762,8 +763,10 @@ def placement_plan(base: str, head: str, bodies: dict[int, str], indexes=None) -
             chosen[module] = Placement(module, to, title, sources)
         elif module not in asked and module in unsure:
             plan.notes.append(unsure[module])
+    named = wiki.topic_folders(placements)
     for module, item in sorted(chosen.items()):
-        elsewhere = sorted(page for page in pages().get(module, ()) if not in_topic(page, item.to, item.title))
+        elsewhere = sorted(page for page in pages().get(module, ())
+                           if not in_topic(page, item.to, item.title, named.get((item.to, item.title))))
         if module in old_modules and subject_of(module, taxonomy) is None:
             plan.notes.append(f"`{module}` is left unplaced: it is older than the batch, in a folder with no subject, so "
                               "the batch would give pages only to its new declarations; placing it is a graph pull "
@@ -1169,7 +1172,7 @@ def recorded_kind(row: dict) -> str | None:
     return kind if isinstance(kind, str) and kind in sync.KINDS else None
 
 
-def in_topic_folder(page: str, to: str, title: str) -> bool:
+def in_topic_folder(page: str, to: str, title: str, folder: str | None = None) -> bool:
     """Whether a page, by path from the roadmap, sits in the folder of the topic (*to*, *title*), or in a part, a card
     or any folder within it, possibly within one of the field's parts: in_topic, but not right in the field, where any
     topic of the field could have put it."""
@@ -1178,7 +1181,7 @@ def in_topic_folder(page: str, to: str, title: str) -> bool:
     rest = page[len(to) + 1:].split("/")
     if len(rest) > 1 and re.fullmatch(r"part-\d+", rest[0]):
         rest = rest[1:]
-    return len(rest) > 1 and rest[0] == wiki.slugify(title)
+    return len(rest) > 1 and rest[0] == (folder or wiki.slugify(title))
 
 
 def keyed_targets(commit: str, paths: set[str], taxonomy: dict, index=None) -> dict[str, tuple]:
@@ -1356,9 +1359,11 @@ def link_plan(base: str, head: str, bodies: dict[int, str], taxonomy: dict, inde
     pageless = {key for key in wanted if key in now and not now[key][1] and (key not in then or then[key][1])
                 and key not in taken}
 
+    named = wiki.topic_folders(taxonomy["placements"])
+
     def in_its_topic(target, page: str) -> bool:
         spot = placement_of("/".join(target.module), taxonomy["placements"])
-        return spot is not None and in_topic_folder(page, spot["to"], spot["title"])
+        return spot is not None and in_topic_folder(page, spot["to"], spot["title"], named.get((spot["to"], spot["title"])))
 
     def topic_of(target) -> tuple[str, ...]:
         """The topic *taxonomy* places *target*'s module in, by its field and title; for an unplaced module, the

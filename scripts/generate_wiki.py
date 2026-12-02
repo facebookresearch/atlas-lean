@@ -428,6 +428,33 @@ def load_taxonomy() -> dict:
     return taxonomy
 
 
+# A topic folder's name a placement may give (topic_folders): a slug, as slugify writes one, of any length a folder name
+# can have.
+FOLDER_NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
+
+
+def topic_folders(placements: dict) -> dict[tuple[str, str], str]:
+    """The folder each topic's pages go in that a placement names with its optional `folder` key, by the topic's field
+    and title: a topic with no such key takes its title's slug (slugify), as before. A topic whose title is longer than
+    slugify's limit can so keep the folder an editor named for its whole title. Placements of one topic that name
+    different folders, or a name that is no slug, a part's or a folder page's, or longer than a folder name can be,
+    stop the run."""
+    found: dict[tuple[str, str], str] = {}
+    for key, spot in sorted(placements.items()):
+        folder = spot.get("folder") if isinstance(spot, dict) else None
+        if folder is None:
+            continue
+        topic = (spot["to"], spot["title"])
+        if (not isinstance(folder, str) or not FOLDER_NAME.fullmatch(folder) or re.fullmatch(r"part-\d+", folder)
+                or folder in RESERVED_SLUGS or len(folder.encode()) > 255):
+            raise SystemExit(f"{TAXONOMY.relative_to(ROOT)}: the placement of {key} names the folder {folder!r}, which "
+                             "is no folder name a topic can take")
+        if found.setdefault(topic, folder) != folder:
+            raise SystemExit(f"{TAXONOMY.relative_to(ROOT)}: the placements of topic {topic[1]!r} in {topic[0]} name the "
+                             f"folders {found[topic]!r} and {folder!r}")
+    return found
+
+
 def placement(module: tuple[str, ...], placements: dict) -> tuple[str, dict] | None:
     """The taxonomy entry for a module: its own, else that of its nearest placed directory."""
     for end in range(len(module), 0, -1):
@@ -909,12 +936,14 @@ def module_page(title: str, items: list[Target], groups: list[str] | None) -> Co
     return page
 
 
-def topic_node(title: str, members: dict[str, list[Target]]) -> Container | Target:
-    """A topic: the declarations of its modules, or the pages of a placed directory.
+def topic_node(title: str, members: dict[str, list[Target]], folder: str | None = None) -> Container | Target:
+    """A topic: the declarations of its modules, or the pages of a placed directory, in the folder a placement names
+    (*folder*, topic_folders), else in one named for its title.
 
     Placements that share a field and a title arrive here together; that is how
     a WantedExt statement file joins the development it belongs to.
     """
+    slug = folder or slugify(title)
     order = list(LIBRARIES)
     keys = sorted(members, key=lambda key: (order.index(key.split("/")[0]), key))
     if all(len(key.split("/")) == len(target.module) for key in keys for target in members[key]):
@@ -923,12 +952,14 @@ def topic_node(title: str, members: dict[str, list[Target]]) -> Container | Targ
         items = [target for key in keys for target in members[key]]
         if len(items) == 1:
             return items[0]
-        return module_page(title, items, module_groups(items) if len(keys) == 1 else None)
+        page = module_page(title, items, module_groups(items) if len(keys) == 1 else None)
+        page.slug = slug
+        return page
     children = dependency_order([page for key in keys for page in directory_pages(members[key], len(key.split("/")))])
     if len(children) == 1 and isinstance(children[0], Container):
-        children[0].title, children[0].slug = title, slugify(title)
+        children[0].title, children[0].slug = title, slug
         return children[0]
-    return chunk(title, slugify(title), namesake_first(title, children), ranges=False)
+    return chunk(title, slug, namesake_first(title, children), ranges=False)
 
 
 def same_title(a: str, b: str) -> bool:
@@ -973,8 +1004,9 @@ def subject_tree(subject: str, targets: list[Target], taxonomy: dict) -> Contain
             key = "/".join(target.module)
             topics[(f"{subject}/{UNPLACED['slug']}", topic_title(target.module[-1]))][key].append(target)
     at: dict[str, list] = defaultdict(list)
+    folders = topic_folders(taxonomy["placements"])
     for (to, title), members in topics.items():
-        at[to.split("/", 1)[1]].append(topic_node(title, members))
+        at[to.split("/", 1)[1]].append(topic_node(title, members, folders.get((to, title))))
 
     def page(spec: dict, children: list) -> Container:
         node = chunk(spec["title"], spec["slug"], namesake_first(spec["title"], children), ranges=False)

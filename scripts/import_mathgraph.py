@@ -969,11 +969,14 @@ def field_kind(folder: str) -> str:
 
 
 def topic_folders(taxonomy: dict) -> dict[str, tuple[str, str, str]]:
-    """Each folder a placement defines, `<to>/<slugify(title)>` below blueprint/roadmap: its field, title and the
-    first placement that defines it."""
+    """Each folder a placement defines, `<to>/<folder>` below blueprint/roadmap, where *folder* is the one its topic's
+    placements name (generate_wiki.topic_folders), else `slugify(title)`: its field, title and the first placement
+    that defines it."""
     folders: dict[str, tuple[str, str, str]] = {}
+    named = wiki.topic_folders(taxonomy["placements"])
     for key, spot in sorted(taxonomy["placements"].items()):
-        folders.setdefault(f"{spot['to']}/{wiki.slugify(spot['title'])}", (spot["to"], spot["title"], key))
+        folder = named.get((spot["to"], spot["title"])) or wiki.slugify(spot["title"])
+        folders.setdefault(f"{spot['to']}/{folder}", (spot["to"], spot["title"], key))
     return folders
 
 
