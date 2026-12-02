@@ -47,14 +47,16 @@ physical regime of positive `R`, `T`, and `p T` and differentiable equilibrium p
 noncomputable def isostericHeat (R : ℝ) (p : ℝ → ℝ) (T : ℝ) : ℝ :=
   -isostericEnthalpy R p T
 
-/-- `R` times the two-point slope of log pressure against reciprocal temperature. Totalized
-on the reals; a physical estimate uses `R > 0` and positive pressures measured at the same
-loading at two distinct positive temperatures. -/
+/-- `R` times the two-point slope of log pressure against reciprocal temperature, defined on all
+reals. For a physical estimate, `R > 0` and the temperatures are distinct and positive. Both
+measurements must be positive equilibrium pressures at the same loading, expressed in one common
+unit. -/
 noncomputable def secantIsostericEnthalpy (R T₁ T₂ p₁ p₂ : ℝ) : ℝ :=
   R * (Real.log p₂ - Real.log p₁) / (1 / T₂ - 1 / T₁)
 
-/-- The negative of the all-real secant enthalpy. As a heat estimate it uses positive `R`,
-positive pressures at the same loading, and distinct positive absolute temperatures. -/
+/-- The negative of the all-real secant enthalpy. A physical heat estimate uses `R > 0`, two
+distinct positive temperatures, and positive equilibrium pressures at the same loading, expressed
+in one common unit. -/
 noncomputable def secantIsostericHeat (R T₁ T₂ p₁ p₂ : ℝ) : ℝ :=
   -secantIsostericEnthalpy R T₁ T₂ p₁ p₂
 
@@ -119,8 +121,9 @@ theorem secantIsostericEnthalpy_const_mul {R T₁ T₂ c p₁ p₂ : ℝ}
   simp [secantIsostericEnthalpy, Real.log_mul hc.ne' hp₁.ne', Real.log_mul hc.ne' hp₂.ne']
 
 /-- For positive temperatures and pressures the secant is `-R log(p₂/p₁) T₁T₂ / (T₂-T₁)`.
-The algebra holds even at equal temperatures by totalized division; only distinct temperatures
-and a positive gas constant give the physical two-isotherm estimate. -/
+The algebra holds even at equal temperatures by totalized division. The physical estimate uses
+`R > 0`, distinct positive temperatures, and positive equilibrium pressures at the same loading,
+expressed in one common unit. -/
 theorem secantIsostericEnthalpy_eq_log_ratio {R T₁ T₂ p₁ p₂ : ℝ}
     (h₁ : 0 < T₁) (h₂ : 0 < T₂) (hp₁ : 0 < p₁) (hp₂ : 0 < p₂) :
     secantIsostericEnthalpy R T₁ T₂ p₁ p₂ =
