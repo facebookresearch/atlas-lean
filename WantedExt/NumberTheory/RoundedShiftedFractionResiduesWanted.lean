@@ -14,6 +14,7 @@ public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 public import MathlibExt.NumberTheory.AlternatingReciprocalIntegral
 public import MathlibExt.NumberTheory.AlternatingSumFloorDiv
 public import MathlibExt.NumberTheory.CeilQuotientOddCount
+public import MathlibExt.NumberTheory.DicksonTwoSquareDivisors
 public import MathlibExt.NumberTheory.DivisorCountBound
 public import MathlibExt.NumberTheory.DivisorSummatoryAsymptotic
 public import MathlibExt.NumberTheory.FloorDivisionCounts
@@ -310,21 +311,6 @@ public theorem_wanted card_hexagonal_lattice_disc_eq (n : ℕ) :
       1 + 6 * shiftedFloorResidueCount n 0 0 1 3 ∧
     shiftedFloorResidueCount n 0 0 1 3 =
       ((Finset.Icc 1 n).filter (fun k => n / k % 3 = 1)).card
-
-/-- **Dickson's divisor formula for $x^2 + 2y^2$.** For every integer $n \ge 1$, the number of
-pairs $(x, y) \in \mathbb{Z}^2$ with $x^2 + 2y^2 = n$ equals
-$2\,(d_1(n) + d_3(n) - d_5(n) - d_7(n))$, where $d_r(n)$ denotes the number of positive divisors
-$d$ of $n$ with $d \equiv r \pmod 8$.
-
-Source: Nicholas Dent and Caleb M. Shor, *On Residues of Rounded Shifted
-Fractions with a Common Numerator*, Journal of Integer Sequences 27 (2024),
-Article 24.2.5, Proposition 48 (`jis-2024-24.2.5-prop-48`). -/
-public theorem_wanted card_sq_add_two_mul_sq_eq (n : ℕ) (hn : 0 < n) :
-    (Nat.card {p : ℤ × ℤ // p.1 ^ 2 + 2 * p.2 ^ 2 = n} : ℤ) =
-      2 * (((n.divisors.filter (fun d : ℕ => d % 8 = 1)).card : ℤ) +
-        (n.divisors.filter (fun d : ℕ => d % 8 = 3)).card -
-        (n.divisors.filter (fun d : ℕ => d % 8 = 5)).card -
-        (n.divisors.filter (fun d : ℕ => d % 8 = 7)).card)
 
 /-- **Lattice points in the ellipse $x^2 + 2y^2 \le n$.** For a natural number $n$, let $F(n)$ be
 the number of pairs $(x, y) \in \mathbb{Z}^2$ with $x^2 + 2y^2 \le n$, and let
