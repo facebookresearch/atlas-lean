@@ -188,21 +188,6 @@ public theorem_wanted generalizedMotzkin_digit_prime_minus_one
             centralTrinomial a b (ℓ + 1))
       [ZMOD p]
 
-/-- **Zeros of generalized Motzkin numbers with a small last digit.** Let $a, b$ be integers and
-let $p > 2$ be a prime with $b^2 - 4a^2 \not\equiv 0 \pmod p$, and suppose that the generalized
-central trinomial coefficients satisfy $T^{(a,b)}_r \not\equiv 0 \pmod p$ for every $r < p$. Let
-$q, n_0$ be natural numbers with $n_0 < p - 2$ and let $n = qp + n_0$. Then $p$ divides the
-generalized Motzkin number $M^{(a,b)}_n$ if and only if $p$ divides $M^{(a,b)}_{n_0}$.
-
-Source: Nadav Kohen, *Density and Symmetry in the Generalized Motzkin Numbers Modulo p*,
-INTEGERS 26 (2026), Article A22, Corollary 3. -/
-public theorem_wanted generalizedMotzkin_zero_digit_below_prime_minus_two
-    (a b : ℤ) (p q n₀ n : ℕ) (hp : p.Prime) (hp2 : 2 < p)
-    (hdisc : ¬(b ^ 2 - 4 * a ^ 2 ≡ 0 [ZMOD p]))
-    (hT : ∀ r < p, ¬(centralTrinomial a b r ≡ 0 [ZMOD p]))
-    (hn₀ : n₀ < p - 2) (hn : n = q * p + n₀) :
-    generalizedMotzkin a b n ≡ 0 [ZMOD p] ↔
-      generalizedMotzkin a b n₀ ≡ 0 [ZMOD p]
 
 
 /-- **Zeros of generalized Motzkin numbers with last digit $p - 1$.** Let $a, b$ be integers and

@@ -77,6 +77,7 @@ where $n^{-1} = n^{(-1)}$ is a real power and $(n^{(-1)})^{1/d} = n^{-1/d}$.
 - [Near-optimality condition](../near-optimality-condition.md)
 - [Loss of a returned point](../loss.md)
 - [Deterministic optimistic optimization (DOO)](doo.md)
+- [B-value of a node for DOO](b-value-of-a-node-for-doo.md)
 - [Real power of a real number](../../../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
 
 ## Proof depends on
