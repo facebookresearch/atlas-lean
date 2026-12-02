@@ -34,8 +34,8 @@ Curves are affine plane curves `P(x, y) = 0` with `P ∈ ℚ[x, y]` irreducible 
 integral curve of degree `d`), the setting of Binyamini, Cluckers and Novikov, Theorem 2.
 Irreducibility is needed: a union of `d` lines carries about `d³` points of height at most `d`. A
 rational number has height at most `H` when it is `a / b` with `|a|, |b| ≤ H`. The answer is stated
-in the paper's quantitative form at `H = d` (`d ≥ 3`, since the theorem needs `H > 2`): at most `c
-d² d^{2/d} (log d)^κ` points, which beats both `d³` and Heath-Brown's `d^{5/2}`.
+in the paper's quantitative form at `H = d` (`d ≥ 3`; Theorem 2 holds for every `H ≥ 2`): at most
+`c d² d^{2/d} (log d)^κ` points, which beats both `d³` and Heath-Brown's `d^{5/2}`.
 -/
 
 /-- A rational number has height at most `H` if in lowest terms `a / b` both `|a| ≤ H` and
@@ -59,15 +59,16 @@ def planeCurvePointsAtHeightDegree : Prop :=
 
 /--
 Resolved true: Binyamini, Cluckers and Novikov proved that an integral affine curve of degree `d`
-has at most `c d² H^{2/d} (log H)^κ` rational points with coordinates of height at most `H > 2`; at
-`H = d` this is `O(d² (log d)^κ)`, better than `d³` and than Heath-Brown's easy `d^{5/2}`. Source:
+has at most `c d² H^{2/d} (log H)^κ` rational points with coordinates of height at most `H ≥ 2`
+(not proved here for general `H`); at `H = d` this is the statement, `O(d² (log d)^κ)`, better
+than `d³` and than Heath-Brown's easy `d^{5/2}`. Source:
 AIM workshop Rational and integral points on higher dimensional varieties (2002), problem list,
 https://aimath.org/WWN/qptsurface2/qptsurface2.pdf, Problem 27 (D. R. Heath-Brown); resolution: G.
 Binyamini, R. Cluckers and D. Novikov, Bounds for rational points on algebraic curves, optimal in
 the degree, and dimension growth, Int. Math. Res. Not. IMRN 2024 (2024), no. 11, 9256-9265,
 arXiv:2302.04209, Theorem 2: for an integral algebraic curve C in A^n_K of degree d > 0 (K a
 subfield of C) there are c = c(n) and an absolute κ with #C(Q, H) ≤ c d^2 H^{2/d} (log H)^κ for
-every H > 2; here n = 2, K = Q, H = d, https://doi.org/10.1093/imrn/rnae034.
+every H ≥ 2; here n = 2, K = Q, H = d, https://doi.org/10.1093/imrn/rnae034.
 -/
 public theorem_wanted planeCurvePointsAtHeightDegree_holds : planeCurvePointsAtHeightDegree
 

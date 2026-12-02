@@ -451,12 +451,59 @@ theorem arrivalTime_succ (T : ℕ → Ω → ℝ) (n : ℕ) (ω : Ω) :
     arrivalTime T (n + 1) ω = arrivalTime T n ω + T n ω := by
   simp [arrivalTime, Finset.sum_range_succ]
 
-private theorem arrivalTime_strictMono {T : ℕ → Ω → ℝ} {ω : Ω}
+/-- **Strictly increasing arrival times.** If the interarrival times on a path are positive, its
+arrival times are strictly increasing. -/
+theorem arrivalTime_strictMono {T : ℕ → Ω → ℝ} {ω : Ω}
     (hω : ∀ i, 0 < T i ω) : StrictMono fun n ↦ arrivalTime T n ω := by
   apply strictMono_nat_of_lt_succ
   intro n
   rw [arrivalTime_succ]
   exact lt_add_of_pos_right _ (hω n)
+
+/-- **Hitting time of a counting process.** `hittingTime N k ω` is the infimum of the times
+`t ≥ 0` with `k ≤ N t ω`, the time at which the path of `N` first reaches `k` (`0` when it never
+does).
+
+Source: S. Karlin, H. M. Taylor, *A First Course in Stochastic Processes*, 2nd ed., Academic
+Press (1975), ch. 4. -/
+noncomputable def hittingTime (N : ℝ≥0 → Ω → ℕ) (k : ℕ) (ω : Ω) : ℝ≥0 :=
+  sInf {t | k ≤ N t ω}
+
+@[simp]
+theorem hittingTime_zero (N : ℝ≥0 → Ω → ℕ) (ω : Ω) : hittingTime N 0 ω = 0 := by
+  simp [hittingTime]
+
+theorem isLeast_count_arrivalTime {T : ℕ → Ω → ℝ} {ω : Ω} (hω : ∀ i, 0 < T i ω) (k : ℕ) :
+    IsLeast {t : ℝ≥0 | k ≤ count T t ω}
+      ⟨arrivalTime T k ω, Finset.sum_nonneg fun i _ ↦ (hω i).le⟩ := by
+  have hmono := arrivalTime_strictMono hω
+  refine ⟨(count_of_gap T ⟨arrivalTime T k ω, Finset.sum_nonneg fun i _ ↦ (hω i).le⟩ ω
+    (fun i ↦ (hω i).le) k ⟨le_rfl, hmono (Nat.lt_succ_self k)⟩).ge, fun s hs ↦ ?_⟩
+  by_contra hlt
+  have hlt' : (s : ℝ) < arrivalTime T k ω := not_le.mp hlt
+  have hsub : {n : ℕ | arrivalTime T (n + 1) ω ≤ s} ⊆ Iio (k - 1) := fun n hn ↦ by
+    have h1 : n + 1 < k := hmono.lt_iff_lt.mp (lt_of_le_of_lt hn hlt')
+    simp only [mem_Iio]
+    omega
+  have hcount : count T s ω ≤ k - 1 :=
+    (ncard_le_ncard hsub (finite_Iio _)).trans (ncard_Iio_nat _).le
+  have hk : k ≠ 0 := by
+    rintro rfl
+    simp only [arrivalTime_zero] at hlt'
+    exact absurd s.coe_nonneg (not_le.mpr hlt')
+  have : k ≤ count T s ω := hs
+  omega
+
+/-- **The counting process reaches `k` at the `k`-th arrival.** On a path with positive
+interarrival times, the counting process of the interarrival times `T` first reaches `k` at the
+`k`-th arrival time `T 0 + ⋯ + T (k - 1)`.
+
+Source: S. Karlin, H. M. Taylor, *A First Course in Stochastic Processes*, 2nd ed., Academic
+Press (1975), ch. 4. -/
+theorem hittingTime_count {T : ℕ → Ω → ℝ} {ω : Ω} (hω : ∀ i, 0 < T i ω) (k : ℕ) :
+    (hittingTime (count T) k ω : ℝ) = arrivalTime T k ω := by
+  rw [hittingTime, (isLeast_count_arrivalTime hω k).csInf_eq]
+  rfl
 
 /-- The counting process of i.i.d. rate-`r` exponential interarrivals starts at `0` almost
 surely (all interarrival times are positive almost surely). -/

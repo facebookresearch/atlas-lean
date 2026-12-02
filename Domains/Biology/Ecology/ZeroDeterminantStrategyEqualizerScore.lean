@@ -19,9 +19,11 @@ public import Domains.Biology.Ecology.ZeroDeterminantStrategyDotProductEqDivPdDe
 /-!
 # X sets Y's score: equalizer strategies
 
-This module defines `yView`, `markovMatrix`, `IsStationary`, `payoffY`, and `IsStrategy`
-and proves `equalizer_score`: X's equalizer equations fix Y's payoff for every stationary
-distribution, including when the Markov matrix is singular.
+This module defines `payoffY` and proves `equalizer_score`: for `R ≠ P` and memory-one strategies
+`p` of X and `q` of Y (`IsStrategy`), if `p` satisfies X's equalizer equations and
+`(1 - p₁) + p₄ ≠ 0`, then Y's payoff is fixed for every stationary distribution, including when
+the Markov matrix is singular. It uses `markovMatrix`, `IsStationary` and `IsStrategy` from
+`Domains.Biology.Ecology.ZeroDeterminantStrategyDotProductEqDivPdDet`.
 
 ## References
 
@@ -47,6 +49,12 @@ private theorem stationary_cooperation_change {p q v : Fin 4 → ℝ}
   have h1 : (v ᵥ* markovMatrix p q) 1 = v 1 := by rw [hv.1]
   simp [Matrix.vecMul, dotProduct, Fin.sum_univ_four, markovMatrix] at h0 h1
   linear_combination h0 + h1
+
+end WantedExt.Biology.Ecology.ZeroDeterminantStrategyWanted
+
+namespace Domains.Biology.Ecology.ZeroDeterminantStrategyEqualizerScore
+
+open Matrix Set WantedExt.Biology.Ecology.ZeroDeterminantStrategyWanted
 
 /-- **X sets Y's score: equalizer strategies** (Press and Dyson 2012, eqs. (8)–(9)). Let `R ≠ P`,
 let `p` be a memory-one strategy with `p₂ = (p₁ (T - P) - (1 + p₄)(T - R)) / (R - P)`,
@@ -76,4 +84,4 @@ public theorem equalizer_score {R S T P : ℝ} (hRP : R ≠ P) {p : Fin 4 → �
   linear_combination -(R - P) * hcoop + v 1 * h2 + v 2 * h3 +
     ((1 - p 0) * P + p 3 * R) * hsum
 
-end WantedExt.Biology.Ecology.ZeroDeterminantStrategyWanted
+end Domains.Biology.Ecology.ZeroDeterminantStrategyEqualizerScore

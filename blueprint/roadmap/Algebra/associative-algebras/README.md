@@ -13,6 +13,8 @@ Noncommutative rings and finite-dimensional associative algebras, including divi
 - [Centralizer of a non-scalar rational quaternion](commute-iff-exists-eq-smul-one-add-smul.md)
 - [Frobenius theorem on real division algebras](frobenius-real-division-algebra.md)
 - [Skolem–Noether theorem](skolem-noether.md)
+- [Tensor products with a central simple algebra are simple](tensor-products-with-central-simple-algebras-are-simple.md)
+- [The dimension of a central simple algebra is a square](dimension-of-a-central-simple-algebra-is-a-square.md)
 - [Weyl algebra of polynomial differential operators](weyl-algebra.md)
 - [Tate–Oort normal form of a Hopf algebra of rank two](exists-basis-tate-oort-two.md)
 - [Integral balanced tensors with identity reduction](exists-balanced-tensor-map-mul-eq-one.md)
