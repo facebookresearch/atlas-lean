@@ -24,33 +24,11 @@ public import MathlibExt.NumberTheory.RLucasPolynomialAlternatingSum
 public import MathlibExt.NumberTheory.RFibonacciPolynomialNegRFibonacciEqSumRoots
 public import MathlibExt.NumberTheory.RFibonacciPolynomialBinet
 public import MathlibExt.NumberTheory.PQRLucasSecondDifference
+public import MathlibExt.NumberTheory.RFibonacciPolynomialWeightedSum
 
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Geometrically weighted sum of $r$-Fibonacci polynomials.** Let $K$ be a field, let $r \ge 1$
-be a natural number, let $x, y, m \in K$ with $1 - m x - m^{r+1} y \ne 0$, and write $U_j$ for
-the $r$-Fibonacci polynomial $U^{(r)}_j(x, y)$. Then for every natural number $n$,
-$$
-\sum_{j=1}^{n} m^{j-1} U_j =
-\frac{1 - m^n U_{n+1} - m^{r+1} y \sum_{j=1}^{r} m^{n-r+j-1} U_{n-r+j}}{1 - m x - m^{r+1} y},
-$$
-where the terms of the inner sum with $n - r + j \le 0$ are zero.
-
-The paper takes $m$ a positive integer; here $m$ is any element of $K$.
-
-Source: Abbad and Belbachir, *The r-Fibonacci Polynomial and Its Companion
-Sequences Linked with Some Classical Sequences*, INTEGERS 25 (2025),
-Article A38, Theorem 4 (`integers-2025-A38-thm-4`). -/
-public theorem_wanted sum_pow_mul_rFibonacciPolynomial {K : Type*} [Field K] {r : ℕ}
-    (hr : 1 ≤ r) (x y m : K) (hP : 1 - m * x - m ^ (r + 1) * y ≠ 0) (n : ℕ) :
-    ∑ j ∈ Finset.Icc 1 n, m ^ (j - 1) * rFibonacciPolynomial r x y j
-      = (1 - m ^ n * rFibonacciPolynomial r x y (n + 1)
-          - m ^ (r + 1) * y * ∑ j ∈ Finset.Icc 1 r,
-              m ^ (n + j - r - 1) * rFibonacciPolynomial r x y (n + j - r))
-        / (1 - m * x - m ^ (r + 1) * y)
-
 
 /-- **Binet formula for the $r$-Lucas polynomials (distinct zeros).** Let $K$ be a field, let
 $r \ge 1$ and $s$ be natural numbers, and let $x, y \in K$. Suppose that
