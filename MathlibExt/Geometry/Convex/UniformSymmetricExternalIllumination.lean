@@ -26,6 +26,8 @@ and only if every such body is illuminated by $q$ external points.
 
 For the same $n$, $K$, and $q$, `ConvexCovering.directionalExternalFormulationsEquivalent`
 composes these conversions with directional illumination by $q$ unit vectors.
+Taking the infimum of these counts shows that the directional and exterior-point illumination
+numbers of $K$ agree in `WithTop ℕ` (`ConvexCovering.directionalExternalIlluminationNumbersEqual`).
 
 ## References
 
