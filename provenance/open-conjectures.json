@@ -376,6 +376,70 @@
       }
     },
     {
+      "path": "OpenConjectures/NumberTheory/ErdosProblem307/Statement.lean",
+      "imported_sha256": "300d602ea7af6bed760718730d5233d24e98aa80a9ae848aabf0608b610ccb37",
+      "statements": [
+        "OpenConjectures.NumberTheory.ErdosProblem307.reciprocal_prime_sum_product_one_exists"
+      ],
+      "upstream_code": [
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "90d18f666eb98adec4eee4d12f1d37e30b4eb204",
+          "path": "FormalConjectures/ErdosProblems/307.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/90d18f666eb98adec4eee4d12f1d37e30b4eb204/FormalConjectures/ErdosProblems/307.lean",
+          "sha256": "173cf8fab7d11280c2aafc0fc9e494e02aaa58ab09ff691819db6b3c430dbc12",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2025 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.ErdosProblem307.reciprocal_prime_sum_product_one_exists"
+        ],
+        "sources": [
+          {
+            "citation": "Erdős Problems #307 (question of Barbeau [Ba76], also in [ErGr80]).",
+            "url": "https://www.erdosproblems.com/307"
+          },
+          {
+            "citation": "Source bibliography: T. F. Bloom, Erdős Problems, Problem #307 (citing [ErGr80]), accessed 2026-10-22"
+          },
+          {
+            "citation": "Source bibliography: [Ba76] Barbeau, E. J., _Computer challenge corner: Problem 477: A brute force program._"
+          },
+          {
+            "citation": "Reference keys recorded by the source page: Ba76, ErGr80."
+          },
+          {
+            "citation": "Source credits and acknowledgments: Stijn Cambie"
+          },
+          {
+            "citation": "Code reference listed in the source bibliography (not the pinned upstream code).",
+            "url": "https://github.com/ElVec1o/erdos307/blob/080164a8db2eeb20f65c362894ec93f12448609a/lean/Erdos307/Sixty.lean#L367"
+          },
+          {
+            "citation": "Code reference listed in the source bibliography (not the pinned upstream code).",
+            "url": "https://github.com/ElVec1o/erdos307/blob/76d242b024102f32d8411c714be4ad140a8b7c4b/lean/Erdos307/Closed.lean#L121"
+          },
+          {
+            "citation": "Code reference listed in the source bibliography (not the pinned upstream code).",
+            "url": "https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/307.lean"
+          },
+          {
+            "citation": "Code reference listed in the source bibliography (not the pinned upstream code).",
+            "url": "https://github.com/teorth/erdosproblems"
+          },
+          {
+            "citation": "Full original bibliography, credits and source URLs: OpenConjectures/NumberTheory/ErdosProblem307/SOURCE-CONTEXT.md in this repository."
+          }
+        ],
+        "comparison": "Domain: P and Q are finite sets of natural numbers, all prime; finite sets exclude repetition. Constants and conclusion: the product of the rational reciprocal sums over P and over Q equals 1. Hypotheses: none beyond primality; an empty set gives a zero factor, so nonemptiness is automatic, and no disjointness premise is imposed: the source observes that two such sets of primes are necessarily disjoint. Source to Lean: 'two finite sets of primes P, Q with (Σ 1/p)(Σ 1/q) = 1' is represented exactly. Lean to source: nothing is added. The source's examples involving 1 belong to a weakened coprime variant and are not encoded. The proposition is the affirmative answer to the question and is not asserted."
+      }
+    },
+    {
       "path": "OpenConjectures/NumberTheory/ErdosProblem364Strong/Statement.lean",
       "imported_sha256": "1a5c1087d2a4a1f48dd6fad0fa8812db35715bfedf725d6876f1a301c933dcde",
       "statements": [
@@ -512,6 +576,300 @@
           }
         ],
         "comparison": "Two closed propositions. Provider: Nat.IsKFull k n is n ≠ 0 and p^k ∣ n for every prime p ∣ n. two_full_successor_three_full_exists: ∃ n > 0 with n 2-full and n+1 3-full, the source's main question in the source's order; 0 < n is redundant because IsKFull excludes 0. consecutive_three_full_numbers_exist: ∃ n > 0 with n and n+1 both 3-full, the source's weaker question. Source to Lean: both questions are represented with natural-number domains and no further hypotheses. Lean to source: nothing is added. Excluded: the reversed 3-full/2-full pair (8,9) and the historical uniqueness claim refuted by (12167, 12168), known to Golomb. Both propositions are affirmative answers to yes/no questions and are not asserted."
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/ErdosProblem479/Statement.lean",
+      "imported_sha256": "f9c0443ef55b6a308a49c3118f96f0b5d680033199aadb126291ae83eb2fbc1f",
+      "statements": [
+        "OpenConjectures.NumberTheory.ErdosProblem479.infinitely_many_self_modulus_power_residues"
+      ],
+      "upstream_code": [
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "9e64bb9b3c01b6ac835a2a7042167ab72c4af11e",
+          "path": "FormalConjectures/ErdosProblems/479.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/9e64bb9b3c01b6ac835a2a7042167ab72c4af11e/FormalConjectures/ErdosProblems/479.lean",
+          "sha256": "8105ee07351737d4b2b26dfd30b6e013e6495b0f0c221336de15cd3aaf96bca3",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2025 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.ErdosProblem479.infinitely_many_self_modulus_power_residues"
+        ],
+        "sources": [
+          {
+            "citation": "Erdős Problems #479 (Graham's question); [ErGr80, p.96].",
+            "url": "https://www.erdosproblems.com/479"
+          },
+          {
+            "citation": "Source bibliography: Erdős Problem 479"
+          },
+          {
+            "citation": "Reference keys recorded by the source page: ErGr80."
+          },
+          {
+            "citation": "Source credits and acknowledgments: Quanyu Tang"
+          },
+          {
+            "citation": "Code reference listed in the source bibliography (not the pinned upstream code).",
+            "url": "https://github.com/QuanyuTang/Erdos-Problem-479-Note/blob/main/A_note_on_Erdos_Problem_479.pdf"
+          },
+          {
+            "citation": "Code reference listed in the source bibliography (not the pinned upstream code).",
+            "url": "https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/479.lean"
+          },
+          {
+            "citation": "Code reference listed in the source bibliography (not the pinned upstream code).",
+            "url": "https://github.com/teorth/erdosproblems"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://oeis.org/A006517"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://oeis.org/A006521"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://oeis.org/A015919"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://oeis.org/A015921"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://oeis.org/A015940"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://oeis.org/A036236"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://oeis.org/A050259"
+          },
+          {
+            "citation": "Full original bibliography, credits and source URLs: OpenConjectures/NumberTheory/ErdosProblem479/SOURCE-CONTEXT.md in this repository."
+          }
+        ],
+        "comparison": "Domain: k ranges over all integers, negative values included; n ranges over natural numbers. Hypothesis: k ≠ 1. Conclusion: the set of n with 2^n ≡ k (mod n), written Int.ModEq n (2^n) k, is infinite. Source to Lean: 'for all k ≠ 1 there are infinitely many n with 2^n ≡ k (mod n)' is represented exactly. Lean to source: Lean includes n = 0, where congruence modulo 0 is equality; this adds at most one element and cannot change infinitude. No other constant or helper. The proposition is the affirmative answer and is not asserted."
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/ErdosProblem699/Statement.lean",
+      "imported_sha256": "081b28450541efdbbb52865ebd82bc62d3ae180c5e4bf241ed67a381d140ca49",
+      "statements": [
+        "OpenConjectures.NumberTheory.ErdosProblem699.binomial_pair_common_large_prime_divisor"
+      ],
+      "upstream_code": [
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "90d18f666eb98adec4eee4d12f1d37e30b4eb204",
+          "path": "FormalConjectures/ErdosProblems/699.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/90d18f666eb98adec4eee4d12f1d37e30b4eb204/FormalConjectures/ErdosProblems/699.lean",
+          "sha256": "ea1fbc9fab3db7f285699a24399c0e41919e4eea5c2b2a58027a3f364bd2bace",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2025 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.ErdosProblem699.binomial_pair_common_large_prime_divisor"
+        ],
+        "sources": [
+          {
+            "citation": "Erdős Problems #699 (question of Erdős and Szekeres [ErSz78]).",
+            "url": "https://www.erdosproblems.com/699"
+          },
+          {
+            "citation": "Source bibliography: T. F. Bloom, Erdős Problems, Problem #699 (citing [ErSz78]), accessed 2026-10-22"
+          },
+          {
+            "citation": "Reference keys recorded by the source page: EEES78, ErSz78, Gu04."
+          },
+          {
+            "citation": "Source credits and acknowledgments: Liam Price"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://en.wikipedia.org/wiki/Vandermonde%27s_identity"
+          },
+          {
+            "citation": "Code reference listed in the source bibliography (not the pinned upstream code).",
+            "url": "https://github.com/AllenGrahamHart/FormalConjectures-Bench/blob/482dacc4d9335240f26218cdc62032da3100392b/formalizations/erdos699/Erdos699Formalization.lean#L7679"
+          },
+          {
+            "citation": "Code reference listed in the source bibliography (not the pinned upstream code).",
+            "url": "https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/699.lean"
+          },
+          {
+            "citation": "Code reference listed in the source bibliography (not the pinned upstream code).",
+            "url": "https://github.com/teorth/erdosproblems"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://oeis.org/A399402"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://www.erdosproblems.com/forum/thread/699/proof-claims"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://www.overleaf.com/read/fptssppkmgpr#9a47f0"
+          },
+          {
+            "citation": "Full original bibliography, credits and source URLs: OpenConjectures/NumberTheory/ErdosProblem699/SOURCE-CONTEXT.md in this repository."
+          }
+        ],
+        "comparison": "Domain: n, i, j and p are natural numbers. Binders and hypotheses: ∀ n i j with 1 ≤ i < j ≤ n/2, where n/2 is floor division; for integer j this equals j ≤ n/2 in the source. Conclusion: a prime p with i ≤ p dividing gcd(C(n,i), C(n,j)). Source to Lean: 'for every 1 ≤ i < j ≤ n/2 there is a prime p ≥ i dividing the gcd of the two binomial coefficients' is represented, with the source's non-strict bound p ≥ i. Lean to source: nothing is added. The source's stronger variant p > i has exceptions and is not the target. The proposition is the affirmative answer and is not asserted."
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/ErdosProblem873/Statement.lean",
+      "imported_sha256": "347dd7445c91ff5189f8ccce1785b6faaee4f5058e094e4c62e910fedb1a137c",
+      "statements": [
+        "OpenConjectures.NumberTheory.ErdosProblem873.block_lcm_count_subpolynomial_bound"
+      ],
+      "upstream_code": [
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "62f56e8e4dab933a720f649721875c478b0ecf1c",
+          "path": "FormalConjectures/ErdosProblems/873.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/ErdosProblems/873.lean",
+          "sha256": "67b0ace4ed365702a47ab50c55341105630e7ae9f57d0b7f419dcc8c5061c7aa",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2025 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.ErdosProblem873.block_lcm_count_subpolynomial_bound"
+        ],
+        "sources": [
+          {
+            "citation": "Erdős Problems #873 (question of Erdős and Szemerédi [Er92c]).",
+            "url": "https://www.erdosproblems.com/873"
+          },
+          {
+            "citation": "Reference keys recorded by the source page: Er92c."
+          },
+          {
+            "citation": "Code reference listed in the source bibliography (not the pinned upstream code).",
+            "url": "https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/873.lean"
+          },
+          {
+            "citation": "Code reference listed in the source bibliography (not the pinned upstream code).",
+            "url": "https://github.com/teorth/erdosproblems"
+          },
+          {
+            "citation": "Full original bibliography, credits and source URLs: OpenConjectures/NumberTheory/ErdosProblem873/SOURCE-CONTEXT.md in this repository."
+          }
+        ],
+        "comparison": "Domain: the set A is a strictly increasing sequence a : ℕ → ℕ with a 0 > 0, indexed from 0. Helper: blockLcmCount a X k is the cardinality, in ℕ∞, of the starting indices i whose block lcm [a_i, …, a_{i+k−1}] is strictly below X, the source's F(A,X,k). Binders: ∀ a and ∀ ε > 0, then ∃ k (depending on a and ε), then ∀ real X > 0. Conclusion: F(A,X,k) < X^ε, compared in EReal. Source to Lean: every clause is represented; the source gives no eventual qualifier on X and the literal bound for every X > 0 is kept. It is equivalent to the eventual form: increasing k only decreases F, and for large k every block lcm exceeds any fixed X₀. Lean to source: k = 0 makes the count infinite for X > 1 and so can never witness the bound; nothing else is added. The proposition is the affirmative answer and is not asserted."
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/FactorialResidueAsymptotic/Statement.lean",
+      "imported_sha256": "409f609c6a46ef4ebbc783d0858773d8943eb26cbaa7e9b7dbfc11c91139b1fd",
+      "statements": [
+        "OpenConjectures.NumberTheory.FactorialResidueAsymptotic.factorial_residue_density_limit"
+      ],
+      "upstream_code": [
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "c892fcbc758f2d978f0f66dbad124bd454b2d619",
+          "path": "FormalConjectures/ErdosProblems/478.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/c892fcbc758f2d978f0f66dbad124bd454b2d619/FormalConjectures/ErdosProblems/478.lean",
+          "sha256": "62a117272aa522ca730f837d702bc0258c0fcbf7ead90354707010b170a972e3",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.FactorialResidueAsymptotic.factorial_residue_density_limit"
+        ],
+        "sources": [
+          {
+            "citation": "Erdős Problems #478; [ErGr80, p.96].",
+            "url": "https://www.erdosproblems.com/478"
+          },
+          {
+            "citation": "Source bibliography: Thomas F. Bloom, Erdős Problem #478"
+          },
+          {
+            "citation": "Source bibliography: P. Erdős and R. L. Graham, Old and New Problems and Results in Combinatorial Number Theory (1980), p. 96"
+          },
+          {
+            "citation": "Source bibliography: Xiyu Hu, Factorial residues modulo a prime: beyond the square-root bound, arXiv:2608.01781v1"
+          },
+          {
+            "citation": "Source bibliography: [AnTa16] V. Andrejić and M. Tatarevic, *On distinct residues of factorials*. arXiv:1603.04086 (2016)."
+          },
+          {
+            "citation": "Source bibliography: [GSSV24] Grebennikov, Alexandr and Sagdeev, Arsenii and Semchankau, Aliaksei and Vasilevskii, Aliaksei, *On the sequence $n! \\bmod p$*. Rev. Mat. Iberoam. (2024), 637--648."
+          },
+          {
+            "citation": "Source bibliography: [Gu04] Guy, Richard K., *Unsolved problems in number theory*. (2004), xviii+437."
+          },
+          {
+            "citation": "Source bibliography: [KlMu17] Klurman, Oleksiy and Munsch, Marc, *Distribution of factorials modulo $p$*. J. Théor. Nombres Bordeaux (2017), 169--177."
+          },
+          {
+            "citation": "Source bibliography: [RoSc60] Rokowska, B. and Schinzel, A., *Sur un problème de M. Erdős*. Elem. Math. (1960), 84--85."
+          },
+          {
+            "citation": "Source bibliography: [Tr13] T. Trudgian, *There are no socialist primes less than $10^9$*. arXiv:1310.6403 (2013)."
+          },
+          {
+            "citation": "Reference keys recorded by the source page: AnTa16, ErGr80, GSSV24, Gu04, KlMu17, RoSc60, Tr13."
+          },
+          {
+            "citation": "Source credits and acknowledgments: Zachary Chase, marinov, and Desmond Weisenberg"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://arxiv.org/abs/2608.01781v1"
+          },
+          {
+            "citation": "Code reference listed in the source bibliography (not the pinned upstream code).",
+            "url": "https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/478.lean"
+          },
+          {
+            "citation": "Code reference listed in the source bibliography (not the pinned upstream code).",
+            "url": "https://github.com/teorth/erdosproblems"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://mathweb.ucsd.edu/~ronspubs/80_11_number_theory.pdf"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://oeis.org/A210184"
+          },
+          {
+            "citation": "Full original bibliography, credits and source URLs: OpenConjectures/NumberTheory/FactorialResidueAsymptotic/SOURCE-CONTEXT.md in this repository."
+          }
+        ],
+        "comparison": "Domain: p ranges over primes through the filter atTop ⊓ principal {p | p prime}. Helper: factorialResidues p is the set of distinct residues k! mod p for 1 ≤ k < p, the source's A_p; it is total on all naturals, but only primes are used. Conclusion: |A_p|/p tends to 1 − 1/e along primes. Because the limit is nonzero, this is the source's asymptotic |A_p| ~ (1 − 1/e) p. Source to Lean: every clause is represented. Lean to source: no hypothesis or constant is added. The proposition is the affirmative answer and is not asserted."
       }
     },
     {
@@ -718,6 +1076,177 @@
           }
         ],
         "comparison": "Domain: natural numbers. Provider: Mathlib's Nat.Weird is abundant (σ(n) > 2n) and not pseudoperfect over proper divisors. The source's 'σ(n) ≥ 2n and not pseudoperfect' agrees, since a perfect number is pseudoperfect. Helper: IsPrimitiveWeird n is weird with no weird proper divisor, the source's definition of primitive. Conclusion: the set of primitive weird numbers is infinite. Source to Lean: every clause is represented. Lean to source: nothing is added. The proposition is the affirmative answer and is not asserted."
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/Kurepa/Statement.lean",
+      "imported_sha256": "82b2c50cd8fb44747c834fb7e947bf21d9d1f376533158b245165a6b815fb2da",
+      "statements": [
+        "OpenConjectures.NumberTheory.Kurepa.left_factorial_nondivisibility",
+        "OpenConjectures.NumberTheory.Kurepa.prime_left_factorial_nondivisibility"
+      ],
+      "upstream_code": [
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "62f56e8e4dab933a720f649721875c478b0ecf1c",
+          "path": "FormalConjectures/Paper/Kurepa.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/Paper/Kurepa.lean",
+          "sha256": "7a23f868f4a7ac2bfb5f5c50bdd0ae65cd595be7de751e4c538aee20c4983242",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2025 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.Kurepa.left_factorial_nondivisibility",
+          "OpenConjectures.NumberTheory.Kurepa.prime_left_factorial_nondivisibility"
+        ],
+        "sources": [
+          {
+            "citation": "Đuro Kurepa, On the left factorial function !N, Math. Balkanica 1 (1971), 147–153."
+          },
+          {
+            "citation": "OEIS A003422, left factorials: whether n divides a(n) only for 1 and 2 remains open (Kurepa's conjecture).",
+            "url": "https://oeis.org/A003422"
+          },
+          {
+            "citation": "Richard K. Guy, Unsolved Problems in Number Theory, B44, Sums of factorials.",
+            "url": "https://doi.org/10.1007/978-0-387-26677-0"
+          },
+          {
+            "citation": "Source bibliography: OEIS A003422, left factorials and Kurepa's conjecture"
+          },
+          {
+            "citation": "Source bibliography: Richard K. Guy, Unsolved Problems in Number Theory, problem B44"
+          },
+          {
+            "citation": "Source bibliography: Richard K. Guy, Unsolved Problems Number Theory, Section B44."
+          },
+          {
+            "citation": "Source bibliography: D. Kurepa, On the left factorial function !n. Math. Balkanica 1 1971 147-153."
+          },
+          {
+            "citation": "Source bibliography: N. J. A. Sloane and Simon Plouffe, The Encyclopedia of Integer Sequences, Academic Press, 1995 (includes this sequence)."
+          },
+          {
+            "citation": "Source bibliography: T. D. Noe, [Table of n, a(n) for n = 0..100](https://oeis.org/A003422/b003422.txt)",
+            "url": "https://oeis.org/A003422/b003422.txt"
+          },
+          {
+            "citation": "Source bibliography: Peter J. Cameron, [Sequences realized by oligomorphic permutation groups](https://cs.uwaterloo.ca/journals/JIS/VOL3/groups.html), J. Integ. Seqs. Vol. 3 (2000), Article 00.1.5.",
+            "url": "https://cs.uwaterloo.ca/journals/JIS/VOL3/groups.html"
+          },
+          {
+            "citation": "Source bibliography: Francis Atta Howard, [г-Kurepa numbers and Kurepa Conjecture](https://www.researchgate.net/profile/Francis-Atta-Howard/publication/396744573_r-Kurepa_numbers_and_Kurepa_Conjecture), ResearchGate (2025). See references.",
+            "url": "https://www.researchgate.net/profile/Francis-Atta-Howard/publication/396744573_r-Kurepa_numbers_and_Kurepa_Conjecture"
+          },
+          {
+            "citation": "Source bibliography: Bernd C. Kellner, [Some remarks on Kurepa's left factorial](https://arxiv.org/abs/math/0410477), arXiv:math/0410477 [math.NT], 2004.",
+            "url": "https://arxiv.org/abs/math/0410477"
+          },
+          {
+            "citation": "Source bibliography: Duro Kurepa, [On the left factorial function !N](https://oeis.org/A003422/a003422_1.pdf), Math. Balkanica 1 (1971), 147-153. (Annotated scanned copy).",
+            "url": "https://oeis.org/A003422/a003422_1.pdf"
+          },
+          {
+            "citation": "Source bibliography: Adrián Lillo and Mercedes Rosas, [The Priority Lattice](https://arxiv.org/abs/2603.28905), arXiv:2603.28905 [math.CO], 2026. See p. 25.",
+            "url": "https://arxiv.org/abs/2603.28905"
+          },
+          {
+            "citation": "Source bibliography: Toufik Mansour and J. West, [Avoiding 2-letter signed patterns](https://arxiv.org/abs/math/0207204), arXiv:math/0207204 [math.CO], 2002.",
+            "url": "https://arxiv.org/abs/math/0207204"
+          },
+          {
+            "citation": "Source bibliography: Romeo Meštrović, [Variations of Kurepa's left factorial hypothesis](https://arxiv.org/abs/1312.7037), arXiv preprint arXiv:1312.7037 [math.NT], 2013.",
+            "url": "https://arxiv.org/abs/1312.7037"
+          },
+          {
+            "citation": "Source bibliography: Romeo Meštrović, [The Kurepa-Vandermonde matrices arising from Kurepa's left factorial hypothesis](https://doi.org/10.2298/FIL1510207M), Filomat 29:10 (2015), 2207-2215; DOI 10.2298/FIL1510207M.",
+            "url": "https://doi.org/10.2298/FIL1510207M"
+          },
+          {
+            "citation": "Source bibliography: Hisanori Mishima, [Factorizations of many number sequences](http://www.asahi-net.or.jp/~KC2H-MSM/mathland/matha1/matha103.htm)."
+          },
+          {
+            "citation": "Source bibliography: Hisanori Mishima, [Factorizations of many number sequences](http://www.asahi-net.or.jp/~KC2H-MSM/mathland/matha1/matha131.htm)"
+          },
+          {
+            "citation": "Source bibliography: F. J. Papp, [Letter to N. J. A. Sloane, Nov 1974](https://oeis.org/A003422/a003422.pdf).",
+            "url": "https://oeis.org/A003422/a003422.pdf"
+          },
+          {
+            "citation": "Source bibliography: Jon Perry, [Sum of Factorials](https://web.archive.org/web/20040628041516/http://www.users.globalnet.co.uk/~perry/maths/sumoffactorials/sumoffactorials.htm).",
+            "url": "https://web.archive.org/web/20040628041516/http://www.users.globalnet.co.uk/~perry/maths/sumoffactorials/sumoffactorials.htm"
+          },
+          {
+            "citation": "Source bibliography: Aleksandar Petojević, [On Kurepa's hypothesis for the left factorial](http://elib.mi.sanu.ac.rs/files/journals/flmt/12/flmn12p29-37.pdf), Filomat, Vol. 12, No. 1, 1998."
+          },
+          {
+            "citation": "Source bibliography: Alexsandar Petojević, [The Function vM_m(s; a; z) and Some Well-Known Sequences](https://cs.uwaterloo.ca/journals/JIS/VOL5/Petojevic/petojevic5.html), Journal of Integer Sequences, Vol. 5 (2002), Article 02.1.7.",
+            "url": "https://cs.uwaterloo.ca/journals/JIS/VOL5/Petojevic/petojevic5.html"
+          },
+          {
+            "citation": "Source bibliography: Aleksandar Petojević, [The {K_i(z)}_{i=1..oo} functions](https://doi.org/10.1216/rmjm/1181069388), Rocky Mtn. J. Math., 36 (2006), 1637-1650.",
+            "url": "https://doi.org/10.1216/rmjm/1181069388"
+          },
+          {
+            "citation": "Source bibliography: Aleksandar Petojević, [Prime Generation via Integer Sequence A053556 Using the Left Factorial A003422](https://doi.org/10.13140/RG.2.2.19859.54564), ResearchGate, Univ. Novi Sad (Serbia 2025). See p. 2.",
+            "url": "https://doi.org/10.13140/RG.2.2.19859.54564"
+          },
+          {
+            "citation": "Source bibliography: Aleksandar Petojević, Marjana Gorjanac Ranitović, Dragan Rastovac, and Milinko Mandić, [The Golden Ratio, Factorials, and the Lambert W Function](https://cs.uwaterloo.ca/journals/JIS/VOL27/Petojevic/peto5.html), Journal of Integer Sequences, Vol. 27 (2024), Article 24.5.7.",
+            "url": "https://cs.uwaterloo.ca/journals/JIS/VOL27/Petojevic/peto5.html"
+          },
+          {
+            "citation": "Source bibliography: Aleksandar Petojević and Stergios Pellis, [From the Kurepa Hypothesis to the Fine-Structure Constant](https://www.researchgate.net/profile/Stergios-Pellis/publication/400517090), ResearchGate (2026). See p. 3.",
+            "url": "https://www.researchgate.net/profile/Stergios-Pellis/publication/400517090"
+          },
+          {
+            "citation": "Source bibliography: Aleksandar Petojević, Stergios Pellis, and Sonja Orlić, [Borel regularization and Mellin transform of factorial and left factorial series](https://doi.org/10.13140/RG.2.2.10785.36961), ResearchGate, 2026. See p. 2.",
+            "url": "https://doi.org/10.13140/RG.2.2.10785.36961"
+          },
+          {
+            "citation": "Source bibliography: Eric Weisstein's World of Mathematics, [Factorial Sums](https://mathworld.wolfram.com/FactorialSums.html).",
+            "url": "https://mathworld.wolfram.com/FactorialSums.html"
+          },
+          {
+            "citation": "Source bibliography: Eric Weisstein's World of Mathematics, [Left Factorial](https://mathworld.wolfram.com/LeftFactorial.html).",
+            "url": "https://mathworld.wolfram.com/LeftFactorial.html"
+          },
+          {
+            "citation": "Source bibliography: Eric Weisstein's World of Mathematics, [Repunit](https://mathworld.wolfram.com/Repunit.html).",
+            "url": "https://mathworld.wolfram.com/Repunit.html"
+          },
+          {
+            "citation": "Source bibliography: Wikipedia, [Factorial number system](https://en.wikipedia.org/wiki/Factorial_number_system).",
+            "url": "https://en.wikipedia.org/wiki/Factorial_number_system"
+          },
+          {
+            "citation": "Source bibliography: Miodrag Zivkovic, [The number of primes sum_{i=1..n} (-1)^(n-i)*i! is finite](https://doi.org/10.1090/S0025-5718-99-00990-4), Math. Comp. 68 (1999), pp. 403-409.",
+            "url": "https://doi.org/10.1090/S0025-5718-99-00990-4"
+          },
+          {
+            "citation": "Source bibliography: [Index entries for sequences related to factorial numbers](https://oeis.org/index/Fa#factorial).",
+            "url": "https://oeis.org/index/Fa#factorial"
+          },
+          {
+            "citation": "Source credits and acknowledgments: OEIS A003422 authors: N. J. A. Sloane, R. K. Guy"
+          },
+          {
+            "citation": "Source credits and acknowledgments: Contributors credited in OEIS A003422: David Callan, M. F. Hasler, Gary Detlefs, Geoffrey Critzer, Jon Perry, Robert G. Wilson v, Jeppe Stig Nielsen, Arkadiusz Wesolowski, Antti Karttunen, Eric W. Weisstein, Aleksandar Petojevic, Harry Richman, Henry Bottomley, Ross La Haye, Gerald McGarvey, Artur Jasinski, Gary W. Adamson, Jaroslav Krizek, Vladimir Kruchinin, Michael Somos, Sergei N. Gladkovskii, Peter Luschny, Mohammed Bouras, Amiram Eldar, Alois P. Heinz, Stefan Steinerberger, Harvey P. Dale, Jean-François Alcover, Charles R Greathouse IV, Reinhard Zumkeller, Stefano Spezia, Chai Wah Wu"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://oeis.org/A3422"
+          },
+          {
+            "citation": "Full original bibliography, credits and source URLs: OpenConjectures/NumberTheory/Kurepa/SOURCE-CONTEXT.md in this repository."
+          }
+        ],
+        "comparison": "Two closed propositions. Helper: leftFactorial n = Σ_{m<n} m!, the source's !n = 0! + … + (n−1)!. left_factorial_nondivisibility: ∀ n > 2, !n mod n ≠ 0, i.e. n ∤ !n, the source's statement that n ∣ !n only for n = 1, 2. prime_left_factorial_nondivisibility: the same for primes p > 2. It is equivalent by the standard reduction: !n ≡ !p (mod p) when p ≤ n, and !n ≡ 2 (mod 4) for n ≥ 4 rules out powers of two. Source to Lean: both forms are represented on natural numbers with the source restriction n > 2. Lean to source: nothing is added. Neither proposition is assumed or proved."
       }
     },
     {
@@ -1259,6 +1788,239 @@
           }
         ],
         "comparison": "The integer recurrence starts a(0)=0, a(1)=1 and a(n+2)=5*a(n+1)-8*a(n). The finite sum over 0<=k<p uses a(4*k)*choose(2*k,k)^3/(-4096)^k. It is represented in ZMod(p^e); the proved denominator_isUnit lemma establishes the invertibility required to interpret the inverse as rational reduction for odd primes. The p^2 congruence and the stronger p^3 congruence for p modulo 7 in {1,2,4} are separate closed targets. Recurrence values, modulus strength and residue restrictions are checked independently. No conjecture is used as a proof."
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/ShiftedConsecutiveProductDivisibility/Statement.lean",
+      "imported_sha256": "b5d64923b64ae657696b5b072c3f374b5937d727be15356ea313f35a1d33c458",
+      "statements": [
+        "OpenConjectures.NumberTheory.ShiftedConsecutiveProductDivisibility.adjacent_equal_length_product_divisibility"
+      ],
+      "upstream_code": [
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "c057e4b79bf5ef7d596d03c8ba12085e7be72f41",
+          "path": "FormalConjectures/ErdosProblems/389.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/c057e4b79bf5ef7d596d03c8ba12085e7be72f41/FormalConjectures/ErdosProblems/389.lean",
+          "sha256": "9f4af0120c0e42128f4244dc1c42563765ce9e0ffcb9430a1a285d6abec2349b",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2025 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.ShiftedConsecutiveProductDivisibility.adjacent_equal_length_product_divisibility"
+        ],
+        "sources": [
+          {
+            "citation": "Erdős Problems #389 (question of Erdős and Straus); [ErGr80, p.75].",
+            "url": "https://www.erdosproblems.com/389"
+          },
+          {
+            "citation": "Source bibliography: Erdős Problem 389 (Erdős and Straus)"
+          },
+          {
+            "citation": "Reference keys recorded by the source page: ErGr80."
+          },
+          {
+            "citation": "Source credits and acknowledgments: Bhavik Mehta"
+          },
+          {
+            "citation": "Code reference listed in the source bibliography (not the pinned upstream code).",
+            "url": "https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/389.lean"
+          },
+          {
+            "citation": "Code reference listed in the source bibliography (not the pinned upstream code).",
+            "url": "https://github.com/teorth/erdosproblems"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://oeis.org/A375071"
+          },
+          {
+            "citation": "Full original bibliography, credits and source URLs: OpenConjectures/NumberTheory/ShiftedConsecutiveProductDivisibility/SOURCE-CONTEXT.md in this repository."
+          }
+        ],
+        "comparison": "Domain: natural numbers. Binders: ∀ n ≥ 1, ∃ k ≥ 1. Conclusion: ∏_{i<k}(n+i) divides ∏_{i<k}(n+k+i), the source's n(n+1)…(n+k−1) ∣ (n+k)…(n+2k−1). Source to Lean: every clause is represented. Lean to source: k ≥ 1 excludes empty products, which would make the question trivial; nothing else is added. The proposition is the affirmative answer and is not asserted."
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/SuranyiFactorialEquation/Statement.lean",
+      "imported_sha256": "4828228d7c637a463c484c1c4caf02b5a28a6b69eb2262d124b562bb152b4d81",
+      "statements": [
+        "OpenConjectures.NumberTheory.SuranyiFactorialEquation.suranyi_nontrivial_factorial_product_unique"
+      ],
+      "upstream_code": [
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "2c817e975be7a95478b72a8429155ca568e1a3de",
+          "path": "FormalConjectures/ErdosProblems/373.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/2c817e975be7a95478b72a8429155ca568e1a3de/FormalConjectures/ErdosProblems/373.lean",
+          "sha256": "032d4e1e4f9ae9ecd3281873ebd75ecac9c200f4476aa2214d18624d24a36204",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2025 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.SuranyiFactorialEquation.suranyi_nontrivial_factorial_product_unique"
+        ],
+        "sources": [
+          {
+            "citation": "Erdős Problems #373 (Surányi's conjecture); [Er76d, p.28], [ErGr80, p.70], [Er97e, p.537].",
+            "url": "https://www.erdosproblems.com/373"
+          },
+          {
+            "citation": "Source bibliography: Thomas F. Bloom, Erdős Problem #373"
+          },
+          {
+            "citation": "Source bibliography: C. Caldwell, The Diophantine equation A!B!=C!, Journal of Recreational Mathematics 26 (1994), 128–133"
+          },
+          {
+            "citation": "Reference keys recorded by the source page: BhRa10, Ca94, Er76d, Er93, Er97e, ErGr80, Gu04, Ha19, Lu07b."
+          },
+          {
+            "citation": "Source credits and acknowledgments: Alfaiz"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://en.wikipedia.org/wiki/Abc_conjecture"
+          },
+          {
+            "citation": "Code reference listed in the source bibliography (not the pinned upstream code).",
+            "url": "https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/373.lean"
+          },
+          {
+            "citation": "Code reference listed in the source bibliography (not the pinned upstream code).",
+            "url": "https://github.com/teorth/erdosproblems"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://oeis.org/A003135"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://users.renyi.hu/~p_erdos/1976-39.pdf"
+          },
+          {
+            "citation": "Full original bibliography, credits and source URLs: OpenConjectures/NumberTheory/SuranyiFactorialEquation/SOURCE-CONTEXT.md in this repository."
+          }
+        ],
+        "comparison": "Domain: triples (n, a, b) of natural numbers. Hypotheses: n! = a!·b! with the source's nontriviality n − 1 > a ≥ b ≥ 2, written without subtraction as 1 < a, 1 < b, b ≤ a and a + 1 < n (1 < n follows). Conclusion: the set of such triples equals {(10, 7, 6)}, i.e. 10! = 7!·6! is the only nontrivial solution. Ordering a ≥ b fixes one representative. Source to Lean: 'the only nontrivial solution to a!b! = n! is 6!7! = 10!' is represented as set equality, which also asserts the known example. Lean to source: nothing is added. The broader finiteness question is not encoded."
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/ThetaFunctionSumLowerBound/Statement.lean",
+      "imported_sha256": "3ee9fba85da186dba597b159cf96276bdcae80f06b605c0349b8bbd8fe6a6e60",
+      "statements": [
+        "OpenConjectures.NumberTheory.ThetaFunctionSumLowerBound.prime_arithmetic_parity_sum_exceeds_modulus"
+      ],
+      "upstream_code": [
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/fc100open/Isolated/Arxiv.«2501.03234».conjecture_4_1.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/fc100open/Isolated/Arxiv.«2501.03234».conjecture_4_1.lean",
+          "sha256": "a6865f0b54c8c8a8e59ff5c30395518ee8923f1328ef38cb97595ac9f996f9d9",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2025 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/fc100open/Sources/Arxiv/2501.03234/ArithmeticSumS.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/fc100open/Sources/Arxiv/2501.03234/ArithmeticSumS.lean",
+          "sha256": "c6a9bd7a10f792801d2464f6c7a3c6666d58228fef02fb5d281435a9914f8ff1",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2025 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "67338a157bbb8d87e9a349d662f82a868bda6327",
+          "path": "FormalConjectures/Arxiv/2501.03234/ArithmeticSumS.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/Arxiv/2501.03234/ArithmeticSumS.lean",
+          "sha256": "c6a9bd7a10f792801d2464f6c7a3c6666d58228fef02fb5d281435a9914f8ff1",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2025 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.ThetaFunctionSumLowerBound.prime_arithmetic_parity_sum_exceeds_modulus"
+        ],
+        "sources": [
+          {
+            "citation": "Bruce C. Berndt, Raghavendra N. Bhat, Jeffrey L. Meyer, Likun Xie and Alexandru Zaharescu, arXiv:2501.03234v1, equations 1.1 and 1.2 and Conjecture 4.1.",
+            "url": "https://arxiv.org/abs/2501.03234v1"
+          },
+          {
+            "citation": "Source bibliography: [1] B. C. Berndt, Analytic Eisenstein series, theta-functions, and series relations in the spirit of Ramanujan, J. Reine Angew. Math. 304 (1978), 332–365."
+          },
+          {
+            "citation": "Source bibliography: [2] B. C. Berndt and U. Dieter, Sums involving the greatest integer function and Riemann-Stieltjes integration, J. Reine Angew. Math. 337 (1982), 208–220."
+          },
+          {
+            "citation": "Source bibliography: [3] G. H. Hardy and M. Riesz, The General Theory of Dirichlet’s Series, Stechert-Hafner, New York, 1964."
+          },
+          {
+            "citation": "Source bibliography: [4] A. J. Hildebrand. Introduction to Analytic Number Theory, Math 531 Lecture Notes, Fall 2005. URL: https://api.semanticscholar.org/CorpusID:1155809. Version 2013.01.07 (2006).",
+            "url": "https://api.semanticscholar.org/CorpusID:1155809"
+          },
+          {
+            "citation": "Source bibliography: [5] H. Rademacher, Topics in Analytic Number Theory, Springer-Verlag, New York, 1973."
+          },
+          {
+            "citation": "Source bibliography: [6] H. Rademacher and E. Grosswald, Dedekind Sums, Carus Math. Monograph #16, Math. Assoc. Amer., 1972."
+          },
+          {
+            "citation": "Source bibliography: [7] I. E. Shparlinski, Modular hyperbolas, Jpn. J. Math. 7 (2012), 235-–294."
+          },
+          {
+            "citation": "Source bibliography: [8] E. C. Titchmarsh. The Theory of the Riemann Zeta Function, Clarendon Press, Oxford, 1986."
+          },
+          {
+            "citation": "Source bibliography: [2] B. C. Berndt and U. Dieter, Sums involving the greatest integer function and Riemann–Stieltjes integration, J. Reine Angew. Math. 337 (1982), 208–220."
+          },
+          {
+            "citation": "Source bibliography: [4] J. L. Meyer, Properties of certain integer-valued analogues of Dedekind sums, Acta Arith. 82 (1997), no. 3, 229-–242."
+          },
+          {
+            "citation": "Source bibliography: [5] J. L. Meyer, Three-term relations for some analogues of the Dedekind sum, in Number Theory for the Millennium II, M. A. Bennett, B. C. Berndt, N. Boston, H. G. Diamond, A. J. Hildebrand, and W. Philipp, eds., A K Peters, Ltd., Natick, MA, 2002, pp. 441-–447."
+          },
+          {
+            "citation": "Source bibliography: [6] H. Rademacher, Topics in Analytic Number Theory, Springer-Verlag, New York, 1973."
+          },
+          {
+            "citation": "Source bibliography: [7] H. Rademacher and E. Grosswald, Dedekind Sums, Carus Math. Monograph #16, Math. Assoc. Amer., 1972."
+          },
+          {
+            "citation": "Source bibliography: [8] I. E. Shparlinski, Modular hyperbolas, Jpn. J. Math. 7 (2012), 235-–294."
+          },
+          {
+            "citation": "Source bibliography: [9] E. C. Titchmarsh. The Theory of the Riemann Zeta Function, second ed., Oxford University Press, Oxford, 1986."
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://arxiv.org/abs/2501.03234"
+          },
+          {
+            "citation": "Full original bibliography, credits and source URLs: OpenConjectures/NumberTheory/ThetaFunctionSumLowerBound/SOURCE-CONTEXT.md in this repository."
+          }
+        ],
+        "comparison": "Domain: h and k are natural numbers; sums are integers. Helper arithmeticParitySum h k = Σ_{1≤j<k} (−1)^(j + 1 + ⌊hj/k⌋), equation 1.1, with the floor taken of a nonnegative rational, so it is exact. Helper totalArithmeticParitySum k = Σ_{1≤h<k} S(h,k), equation 1.2. Binders and hypotheses: ∀ k with k prime, k odd and k > 5. Conclusion: k < S(k) in ℤ. Source to Lean: Conjecture 4.1 of this version, S(k) > k for every odd prime k > 5, is represented; the oddness hypothesis is redundant but harmless. Lean to source: empty sums at k = 0, 1 lie outside the target domain. The defining formulas govern, not numerical table entries."
       }
     }
   ]
