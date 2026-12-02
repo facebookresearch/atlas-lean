@@ -164,7 +164,6 @@ theorem_wanted sum_trib_mul_tetra_eq (n : ℕ) :
       ∑ j ∈ Finset.range (n + 1), 2 ^ j *
         (fibStep 3 (n + 1 - j) - fibStep 4 (n - j))
 
-
 /-- **Triple convolution of Pell numbers with two consecutive Fibonacci step sequences.** Write
 $P_k$ for the Pell numbers ($P_0 = 0$, $P_1 = 1$, $P_{k+2} = 2P_{k+1} + P_k$), $F^{(s)}_k$ for
 the Fibonacci $s$-step numbers, and $\sum_{K(3,N)}$ for a sum over all
