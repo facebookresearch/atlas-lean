@@ -25,12 +25,6 @@ open Finset PowerSeries
 
 namespace MetaMathlibExt
 
-private theorem mem_Icc_of_pentagonal_neg_le {n : ℕ} {k : ℤ} (hk : pentagonal (-k) ≤ n) :
-    k ∈ Icc (-(n : ℤ)) n := by
-  have h := PowerSeries.mem_Icc_of_pentagonal_le hk
-  simp only [mem_Icc] at h ⊢
-  omega
-
 private theorem cast_pentagonal_neg (k : ℤ) :
     (pentagonal (-k) : ℤ) = k * (3 * k + 1) / 2 := by
   have h := two_mul_natCast_pentagonal_neg k
@@ -66,7 +60,10 @@ public theorem partition_pentagonal_sum_even (n : ℕ) (hn : 0 < n) :
     rintro ⟨k, rfl⟩
     have hk : pentagonal (-(-k)) ≤ n := by
       simpa only [neg_neg] using Nat.le_of_lt_succ (mem_range.mp hiRange)
-    exact hi ⟨-k, mem_filter.mpr ⟨mem_Icc_of_pentagonal_neg_le hk, hk⟩, by simp⟩
+    refine hi ⟨-k, mem_filter.mpr ⟨?_, hk⟩, by simp⟩
+    have h := PowerSeries.mem_Icc_of_pentagonal_le hk
+    simp only [mem_Icc] at h ⊢
+    omega
   · intro k _
     rw [coeff_pentagonalSeries_pentagonal, Int.coe_negOnePow, Int.cast_pow, Int.cast_neg,
       Int.cast_one, ZMod.neg_one_eq_one_iff.mpr (Or.inr rfl), one_pow, one_mul]
