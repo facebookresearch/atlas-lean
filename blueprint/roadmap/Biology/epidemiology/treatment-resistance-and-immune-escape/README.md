@@ -26,3 +26,4 @@ Transmission and within-host models under treatment and vaccination: competition
 - [Virus and CTL response on multi-epitope networks](virus-and-ctl-response-on-multi-epitope-networks/README.md)
 - [Within-host hepatitis C dynamics with hepatocyte proliferation](within-host-hepatitis-c-dynamics-with-hepatocyte-proliferation/README.md)
 - [Waning and boosting of immune status](waning-and-boosting-of-immune-status/README.md)
+- [Antibiotic treatment games with resistance depletion](antibiotic-treatment-games-with-resistance-depletion/README.md)
