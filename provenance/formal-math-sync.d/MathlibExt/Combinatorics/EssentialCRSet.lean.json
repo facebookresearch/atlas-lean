@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/EssentialCRSet.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "db6fbd802663cc10499386a845c9043cf61c7b28d0c361d781c369a63666dc48", "rationale": "Move the essential CR-set definition and decreasing-sequence statement from WantedExt/Combinatorics/CRSetArithmeticProgressionWanted.lean, preserve their names and docstrings, and prove Theorem 7 by finite Hales–Jewett and the Ramsey-family sequence theorems. Also: Prove the progression theorem for essential CR-sets of positive integers using decreasing sequences."}
+  ]
+}
