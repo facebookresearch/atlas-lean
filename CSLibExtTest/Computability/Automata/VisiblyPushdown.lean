@@ -17,6 +17,28 @@ namespace Cslib.Automata.VisiblyPushdown
 private def testKind (a : Fin 3) : Action :=
   if a = 0 then .call else if a = 1 then .ret else .internal
 
+private def oddLengthDFA : DFA (Fin 3) Bool where
+  step q _ := !q
+  start := false
+  accept := {true}
+
+-- Exercise the converted machine itself: a bottom return, a call, then a local step.
+-- The accepting configuration still has the symbol pushed by the call.
+example : ([1, 0, 2] : List (Fin 3)) ∈ (VPA.ofDFA testKind oddLengthDFA).language := by
+  classical
+  apply VPA.mem_language_iff.mpr
+  refine ⟨false, Finset.mem_singleton_self _, true, ?_, [()], ?_⟩
+  · exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, rfl⟩
+  · exact .stepL (.bottom (by decide) (Finset.mem_singleton_self _))
+      (.stepL (.push (by decide) (Finset.mem_singleton_self _))
+        (.stepL (.internal (by decide) (Finset.mem_singleton_self _)) .refl))
+
+-- The bottom return and the call are both possible, but the DFA ends in its rejecting state.
+example : ([1, 0] : List (Fin 3)) ∉ (VPA.ofDFA testKind oddLengthDFA).language := by
+  rw [VPA.language_ofDFA]
+  change ¬(oddLengthDFA.eval [1, 0] = true)
+  decide +kernel
+
 private def testVPA : VPA testKind Bool Unit where
   finiteAlphabet := inferInstance
   finiteStates := inferInstance
@@ -38,13 +60,13 @@ private theorem takeLocal : testVPA.Step (true, [()]) 2 (true, [()]) :=
 
 -- Two bottom returns leave the marker usable. The final state accepts with one symbol above it.
 example : ([1, 1, 0, 2] : List (Fin 3)) ∈ testVPA.language :=
-  ⟨false, by decide +kernel, true, by decide +kernel, [()],
-    .cons readBottom (.cons readBottom (.cons pushUnit (.cons takeLocal (.nil _))))⟩
+  VPA.mem_language_iff.mpr ⟨false, by decide +kernel, true, by decide +kernel, [()],
+    .stepL readBottom (.stepL readBottom (.stepL pushUnit (.stepL takeLocal .refl)))⟩
 
 example : ([1, 1, 0, 2] : List (Fin 3)) ∈ testVPA.toPDA.accepts := by
   rw [VPA.toPDA_accepts]
-  exact ⟨false, by decide +kernel, true, by decide +kernel, [()],
-    .cons readBottom (.cons readBottom (.cons pushUnit (.cons takeLocal (.nil _))))⟩
+  exact VPA.mem_language_iff.mpr ⟨false, by decide +kernel, true, by decide +kernel, [()],
+    .stepL readBottom (.stepL readBottom (.stepL pushUnit (.stepL takeLocal .refl)))⟩
 
 -- Although the push table is nonempty at letter 2, a local letter may not take that transition.
 example : ¬testVPA.Step (false, []) 2 (true, [()]) := by
@@ -60,15 +82,16 @@ example : ¬testVPA.Step (true, [()]) 1 (true, []) := by
 
 -- The call leaves an ordinary symbol, so the bottom table cannot accept the remaining return.
 private theorem rejectReturnAboveBottom : ([0, 1] : List (Fin 3)) ∉ testVPA.language := by
+  rw [VPA.mem_language_iff]
   rintro ⟨q, hq, r, hr, s, h⟩
   have hq' : q = false := by simpa [testVPA] using hq
   subst q
   cases h with
-  | cons h₁ h₂ =>
+  | stepL h₁ h₂ =>
     cases h₁ with
     | push _ _ =>
       cases h₂ with
-      | cons h₃ _ =>
+      | stepL h₃ _ =>
         cases h₃ with
         | pop _ ht => simp [testVPA] at ht
         | push hk _ => exact (by decide : testKind 1 ≠ .call) hk
