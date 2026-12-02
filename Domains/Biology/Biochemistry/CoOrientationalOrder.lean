@@ -45,10 +45,10 @@ changes, swapping and rotation, and its normalization, follow.
 ## Main results
 
 * `orientational_and_co_orientational_order_parameters`: the matrix form of the mean order tensor,
-  `OOP = √(⟨cos 2φᵢ⟩² + ⟨sin 2φᵢ⟩²)`, its range, alignment and isotropy cases, directors, and
-  invariance under sign changes and rotations; and for `COOP`, the relative angles, its closed
-  form, its expression through a director, its invariance under sign changes, swapping and
-  rotations, and its normalization.
+  `OOP = √(⟨cos 2φᵢ⟩² + ⟨sin 2φᵢ⟩²)`, its range, the alignment case and an evenly spread
+  example, directors, and invariance under sign changes and rotations; and for `COOP`, the
+  relative angles, its closed form, its expression through a director, its invariance under sign
+  changes, swapping and rotations, and its normalization.
 
 ## References
 

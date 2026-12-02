@@ -34,7 +34,7 @@ example : orientationalOrderParameter ![0, π / 4] = √(1 / 2) := by
   simp [Fin.sum_univ_two, show 2 * (π / 4) = π / 2 by ring]
   norm_num
 
-/-- Three evenly spread fibers are isotropic: `OOP = 0`. -/
+/-- Three evenly spread fibers have `OOP = 0`. -/
 example (φ₀ : ℝ) :
     orientationalOrderParameter (fun i : Fin 3 ↦ φ₀ + (i : ℕ) * π / 3) = 0 :=
   orientationalOrderParameter_evenlySpaced (by norm_num) φ₀
