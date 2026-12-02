@@ -38,20 +38,21 @@ its recurrence-risk ratio, `logAdditiveRecurrenceRatio k₀ k₁ k₂ p β`, whi
 
 ## Main results
 
-* `familialRelativeRisk_explained_logAdditive`: for first-degree relatives, `k₁ + 2 · k₂ = 1`
-  (a parent and child, `k = (0, 1, 0)`, or full siblings, `k = (1/4, 1/2, 1/4)`), and finitely
-  many independent loci `i` with allele frequencies `p_i ∈ [0, 1]` and risks
-  `c_i · e^(β_i · g) ≤ 1` with `c_i > 0`:
+* `familialRelativeRisk_explained_logAdditive`: for nonnegative `k₀`, `k₁`, `k₂` with
+  `k₀ + k₁ + k₂ = 1` and `k₁ + 2 · k₂ = 1` (first-degree relatives: a parent and child,
+  `k = (0, 1, 0)`, or full siblings, `k = (1/4, 1/2, 1/4)`), and finitely many independent loci
+  `i` with allele frequencies `p_i ∈ [0, 1]` and risks `c_i · e^(β_i · g) ≤ 1` with `c_i > 0`:
   1. the familial relative risk of the loci together is the product `∏ᵢ λ_i` of the locus ratios
      (by `recurrenceRatio_pi`), so that the log familial relative risks add;
   2. each locus has `ln λ_i = p_i · (1 - p_i) · β_i² + O(β_i³)` as `β_i → 0`;
-  3. for estimates `β̂_i` with mean `β_i` and variance `τ_i²` (standard error `τ_i`), all on one
-     probability space, `β̂_i² - τ_i²` has mean `β_i²`;
+  3. for square-integrable estimates `β̂_i` with mean `β_i` and variance `τ_i²` (standard error
+     `τ_i`), all on one probability space, `β̂_i² - τ_i²` has mean `β_i²`;
   4. for every real `λ`, the estimate `λ_g = (∑ᵢ p_i · (1 - p_i) · (β̂_i² - τ_i²)) / ln λ` of
      the proportion of a familial relative risk `λ` that the loci explain has mean
-     `(∑ᵢ p_i · (1 - p_i) · β_i²) / ln λ`.
-* `isPairLaw_ibdPairLaw`: `ibdPairLaw k₀ k₁ k₂ p` is the law of a relative pair whose members
-  both have the law `hweProb p`.
+     `(∑ᵢ p_i · (1 - p_i) · β_i²) / ln λ` (both are `0` when `ln λ = 0`, as `x / 0 = 0`).
+* `isPairLaw_ibdPairLaw`: for `0 ≤ p ≤ 1` and nonnegative `k₀`, `k₁`, `k₂` with
+  `k₀ + k₁ + k₂ = 1`, `ibdPairLaw k₀ k₁ k₂ p` is a probability law on pairs whose marginals are
+  both `hweProb p`.
 * `isBigO_log_logAdditiveRecurrenceRatio`: part 2 for every real `p`, given only
   `k₀ + k₁ + k₂ = 1` and `k₁ + 2 · k₂ = 1`.
 
@@ -106,9 +107,10 @@ ratio `λ = recurrenceRatio π J f` of a biallelic locus whose counted allele ha
 the Hardy–Weinberg genotype law `π = hweProb p`, the genotype law `J = ibdPairLaw k₀ k₁ k₂ p` of
 two relatives sharing `0`, `1` or `2` alleles identical by descent with probabilities `k₀`, `k₁`,
 `k₂`, and risk `f(g) = e^(β · g)` for `g` counted alleles. When `1 - p + p · e^β ≠ 0`, as when
-`0 ≤ p ≤ 1`, a risk `c · e^(β · g)` with `c ≠ 0`, such as a penetrance with values in `[0, 1]`, has
-the same ratio (`recurrenceRatio_hweProb_ibdPairLaw_exp`), and the ratio is `k₀ + k₁ · r + k₂ · r²`
-with `r = (1 - p + p · (e^β)²) / (1 - p + p · e^β)²` (`logAdditiveRecurrenceRatio_eq`). -/
+`0 ≤ p ≤ 1`, a risk `c · e^(β · g)` with `c ≠ 0` has the same ratio
+(`recurrenceRatio_hweProb_ibdPairLaw_exp`), so a penetrance `c · e^(β · g)` with `c > 0` and
+values at most `1` has it too, and the ratio is `k₀ + k₁ · r + k₂ · r²` with
+`r = (1 - p + p · (e^β)²) / (1 - p + p · e^β)²` (`logAdditiveRecurrenceRatio_eq`). -/
 noncomputable def logAdditiveRecurrenceRatio (k₀ k₁ k₂ p β : ℝ) : ℝ :=
   recurrenceRatio (hweProb p) (ibdPairLaw k₀ k₁ k₂ p) fun g => Real.exp (β * (g : ℕ))
 
