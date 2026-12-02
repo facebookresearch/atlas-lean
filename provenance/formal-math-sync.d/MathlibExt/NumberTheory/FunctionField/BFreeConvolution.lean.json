@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/FunctionField/BFreeConvolution.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "eb60fb04b907558a63f0609483d36729266c087b2396a67178eaec281bd378ab", "rationale": "Move the B-free predicate and the convolution identity from WantedExt/NumberTheory/BFreeDirichletConvolutionFqTWanted.lean, preserving their names, statements and citations, and prove the identity from Jaber and Lalín, INTEGERS 26 (2026), Article A80, Lemma 5. Also: Prove the degree-weighted Möbius divisor sum (Lemma 7) by reindexing squarefree divisors and marking a prime factor. Also: Expose the existing divisor lemma so the consolidated tests can compute the original convolution examples without unfolding imported definitions, and normalize separators around the new proof. Also: Use the existing divisor lemma through the public import of its defining module."}
+  ]
+}

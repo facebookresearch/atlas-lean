@@ -1,12 +1,15 @@
 # Set of ε-optimal points
 
-Let $\mathcal X$ be a set and let $f \colon \mathcal X \to \mathbb{R}$ attain its maximum $f^*$: $f(x) \le f^*$ for
-every $x \in \mathcal X$, and $f^* = f(x^*)$ for some $x^* \in \mathcal X$. For $\varepsilon > 0$, the set of
-*$\varepsilon$-optimal points* of $f$ is
+Let $\mathcal X$ be a set and $f \colon \mathcal X \to \mathbb{R}$ a function, and let $f^*$ be the supremum in
+$\mathbb{R}$ of the values of $f$: their least upper bound when $\mathcal X$ is nonempty and $f$ is bounded above, and
+$0$ by convention otherwise. For a real number $\varepsilon$, the set of *$\varepsilon$-optimal points* of $f$ is
 
 $$
 \mathcal X_\varepsilon = \{x \in \mathcal X : f(x) \ge f^* - \varepsilon\}.
 $$
+
+The sources take a function that attains its maximum, $f^* = f(x^*)$ for some $x^* \in \mathcal X$, and
+$\varepsilon > 0$, a special case.
 
 ## Sources
 

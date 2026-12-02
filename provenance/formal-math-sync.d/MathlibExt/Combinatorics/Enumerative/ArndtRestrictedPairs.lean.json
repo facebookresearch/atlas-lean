@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/ArndtRestrictedPairs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9b51d6f118a93d02a4a64fcbd3a10f0db826fb129b1502f2b364e326b1ef552a", "rationale": "Moved the generating function, its coefficient formula, and the pair decomposition from WantedExt/Combinatorics/Enumerative/ArndtCompositionsWanted.lean when the pair decomposition was proved. The definition, statements and previously revised docstrings are unchanged; their editorial backport (Atlas wiki audit, #976) is still pending. Also: Prove the three-part bound enumeration of Nadji, Ahmia, Checa, and Ramírez, Theorem 2, using the restricted generating function, and preserve the existing re-export. Also: Keep the positivity lemma in the count definition’s owning module and preserve the wanted shim’s two separators."}
-  ]
-}

@@ -23,31 +23,11 @@ public import MathlibExt.NumberTheory.InitialRepetitionsC8TwoPowParity
 public import MathlibExt.NumberTheory.InitialRepetitionsQuadraticNonresidues
 public import MathlibExt.NumberTheory.SquaresModTwoPow
 public import MathlibExt.NumberTheory.GreeneSellersInitialRepetitionsCardNotIsSquareTwelveMulAddOneEightMulAddOne
+public import MathlibExt.Combinatorics.Enumerative.Partition.Counting
 
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Andrews' theorem on partitions with initial repetitions.** Let $k \ge 1$ and $n \ge 0$ be
-integers. Say that a partition has initial $k$-repetitions if, whenever a part $j$ appears at
-least $k$ times, every integer $i$ with $1 \le i < j$ appears at least $k$ times. Then the number
-of partitions of $n$ with initial $k$-repetitions equals the number of partitions of $n$ into parts
-not divisible by $2k$, and this number equals the number of partitions of $n$ in which no part
-appears more than $2k - 1$ times.
-
-Source: John Greene and James A. Sellers, *Extending Recent Parity Results of Nyirenda and
-Mugwangwavari for Partitions with Initial Repetitions*, INTEGERS 25 (2025), Article A32,
-Theorem 1 (`integers-2025-A32-thm-1`), quoting Andrews. -/
-public theorem_wanted card_initialRepetitions_eq_card_not_dvd_eq_card_count_le (n k : ℕ)
-    (hk : 1 ≤ k) :
-    ((Finset.univ : Finset (Nat.Partition n)).filter fun p =>
-        ∀ j ∈ p.parts, k ≤ p.parts.count j → ∀ i ∈ Finset.Ico 1 j, k ≤ p.parts.count i).card =
-      ((Finset.univ : Finset (Nat.Partition n)).filter fun p =>
-        ∀ a ∈ p.parts, ¬ 2 * k ∣ a).card ∧
-    ((Finset.univ : Finset (Nat.Partition n)).filter fun p =>
-        ∀ a ∈ p.parts, ¬ 2 * k ∣ a).card =
-      ((Finset.univ : Finset (Nat.Partition n)).filter fun p =>
-        ∀ a ∈ p.parts, p.parts.count a ≤ 2 * k - 1).card
 
 /-- **The partition function $c_2$ of Nyirenda and Mugwangwavari.** For an integer $n \ge 0$,
 $c_2(n)$ is the number of partitions of $n$ for which there is an integer $j$ with

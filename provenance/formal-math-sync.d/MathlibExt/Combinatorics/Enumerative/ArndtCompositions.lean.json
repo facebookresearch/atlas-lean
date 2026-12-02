@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/ArndtCompositions.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "210a04389e50437ce155d7f35272bff531e0fb9b6aa5232e5cf8bc6a927b5371", "rationale": "Moved the Arndt composition count and its sample values from WantedExt/Combinatorics/Enumerative/ArndtCompositionsWanted.lean, and the asymptotic for a fixed number of parts from WantedExt/Combinatorics/Enumerative/ArndtCompositionsGeneratingFunctionsWanted.lean, when the asymptotic was proved, preserving their names, statements and docstrings. Also: Restate docstrings to match the Lean statements (Atlas wiki audit, #976) Also: Prove the total generating function and Fibonacci count (Corollary 2) from the zero-shift recurrence, preserving the wanted statement and docstring. Also: Keep the positivity lemma in the count definition’s owning module and preserve the wanted shim’s two separators."}
-  ]
-}

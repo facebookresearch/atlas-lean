@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
 public import Mathlib.Basic.Real.Basic
+import Mathlib.Tactic.FieldSimp
 
 /-!
 # Lucas-polytopic numbers
@@ -24,6 +25,8 @@ This file formalizes the definitions in Orozco López,
   Journal of Integer Sequences 28 (2025), Article 25.5.6, pp. 1–19, §2 (Lucas factorials).
 * The factorial successor law was previously `factorial_succ` in
   `MathlibExt.NumberTheory.LucasnomialSum` and `MathlibExt.NumberTheory.LucasTetrahedralRecurrence`.
+* The column-two formula was previously `lucasnomial_succ_two` in
+  `MathlibExt.NumberTheory.LucasnomialSum`.
 -/
 
 @[expose] public section
@@ -81,6 +84,11 @@ theorem lucasBracket_zero_one (P : LucasParameters) :
     lucasBracket P 0 = 0 ∧ lucasBracket P 1 = 1 :=
   ⟨(lucasBracketAux_recurrence P.s P.t).1, (lucasBracketAux_recurrence P.s P.t).2.1⟩
 
+/-- **Lucas bracket recurrence.** For nondegenerate Lucas parameters $(s,t)$ and every natural
+number $n$, $\{n+2\}_{s,t}=s\{n+1\}_{s,t}+t\{n\}_{s,t}$. -/
+theorem lucasBracket_add_two (P : LucasParameters) (n : ℕ) :
+    lucasBracket P (n + 2) = P.s * lucasBracket P (n + 1) + P.t * lucasBracket P n := rfl
+
 theorem lucasBracket_ne_zero (P : LucasParameters) {n : ℕ} (hn : n ≠ 0) :
     lucasBracket P n ≠ 0 :=
   P.bracket_ne_zero n hn
@@ -129,6 +137,23 @@ theorem lucasnomial_of_le (P : LucasParameters) {n k : ℕ} (h : k ≤ n) :
 theorem lucasnomial_eq_zero_of_lt (P : LucasParameters) {n k : ℕ} (h : n < k) :
     lucasnomial P n k = 0 := by
   simp [lucasnomial, Nat.not_le.mpr h]
+
+/-- **Lucasnomial coefficients in column two.** For nondegenerate Lucas parameters
+$(s,t)$ and every natural number $n$, the coefficient $\binom{n+1}{2}_{s,t}$ is
+$\{n+1\}_{s,t}\{n\}_{s,t}/\{2\}_{s,t}$. -/
+theorem lucasnomial_succ_two (P : LucasParameters) (n : ℕ) :
+    lucasnomial P (n + 1) 2 = lucasBracket P (n + 1) * lucasBracket P n / lucasBracket P 2 := by
+  cases n with
+  | zero =>
+    rw [lucasnomial_eq_zero_of_lt P (by decide : 1 < 2), (lucasBracket_zero_one P).1,
+      mul_zero, zero_div]
+  | succ n =>
+    have hf : lucasFactorial P 2 = lucasBracket P 2 := by
+      rw [lucasFactorial_succ P 1, lucasFactorial_succ P 0, lucasFactorial_zero,
+        (lucasBracket_zero_one P).2, mul_one, one_mul]
+    rw [lucasnomial_of_le P (by omega : 2 ≤ n + 1 + 1), show n + 1 + 1 - 2 = n by omega,
+      lucasFactorial_succ P (n + 1), lucasFactorial_succ P n, hf]
+    field_simp [lucasFactorial_ne_zero P n, lucasBracket_ne_zero P (by decide : 2 ≠ 0)]
 
 /-- **Simplicial Lucas-polytopic numbers.** For nondegenerate Lucas parameters $(s, t)$ and
 natural numbers $n$ and $d$, the $n$-th simplicial $d$-Lucas-polytopic number is the
