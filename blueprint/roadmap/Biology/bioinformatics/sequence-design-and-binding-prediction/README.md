@@ -11,3 +11,5 @@ Models that score, predict or select biological sequences for experiments and va
 - [Sequence and structure models](sequence-and-structure-models/README.md)
 - [Dead-end elimination for protein design](dead-end-elimination-for-protein-design/README.md)
 - [DNA origami scaffold routing](dna-origami-scaffold-routing/README.md)
+- [Generic string kernel for peptides](generic-string-kernel-for-peptides/README.md)
+- [Multi-target RNA sequence design](multi-target-rna-sequence-design/README.md)
