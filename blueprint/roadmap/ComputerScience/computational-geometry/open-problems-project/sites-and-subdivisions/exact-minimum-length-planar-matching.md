@@ -4,6 +4,8 @@
 
 ## Depends on
 
+- [Matching in a bipartite graph](../../../graph-algorithms/spanning-trees-flows-matchings/maximum-bipartite-matching/is-matching.md)
+
 A perfect matching pairs every site exactly once; its cost is the sum over pairs.
 
 ## Proof depends on

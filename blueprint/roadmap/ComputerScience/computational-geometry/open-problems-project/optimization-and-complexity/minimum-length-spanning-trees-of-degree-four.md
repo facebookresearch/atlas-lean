@@ -7,6 +7,8 @@
 ## Depends on
 
 - [Spanning tree within an edge set](../../../../GraphTheory/paths-cycles-connectivity/hamiltonian-cycles/is-spanning-tree-in.md)
+- [Minimum spanning tree of a vertex list](../../../approximation-algorithms/double-tree-approximation-for-metric-tsp/is-min-spanning.md)
+- [NP-complete problems are NP-hard](../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/canonical-machine-complexity/np-hard.md)
 
 ## Proof depends on
 
@@ -14,7 +16,7 @@ The question does not assume an answer.
 
 ## Expansion
 
-Fix the degree cap at four and optimize total Euclidean length; merely asking for an unconstrained minimum spanning tree is weaker.
+Fix the degree cap at four and optimize total Euclidean length.
 
 ## Sources
 

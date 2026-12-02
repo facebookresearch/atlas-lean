@@ -2,11 +2,11 @@
 
 **Question as posed (TOPP 24).** Given a polygonal curve with $n$ vertices, a tolerance $\varepsilon$, and a fixed error criterion, find the fewest original vertices (endpoints included) whose induced polygonal curve approximates the input within $\varepsilon$. Can this be done in time nearly linear in $n$?
 
-Related Atlas material: [Fréchet distance of curves](../../curve-similarity/frechet-distance-of-curves.md).
-
 ## Depends on
 
-An input polyline, a subsequence of its vertices and a prescribed approximation criterion.
+- [Polygonal curve (the definition preceding the Fréchet metric)](../../curve-similarity/frechet-distance-of-curves.md)
+
+The candidate must retain a subsequence of the given vertices. The error criterion is a parameter, not necessarily the Fréchet distance.
 
 ## Proof depends on
 

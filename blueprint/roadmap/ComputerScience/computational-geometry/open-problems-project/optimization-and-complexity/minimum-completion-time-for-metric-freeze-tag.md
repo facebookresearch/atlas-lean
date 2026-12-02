@@ -4,6 +4,10 @@
 
 ## Depends on
 
+- [Metric cost function](../../../approximation-algorithms/double-tree-approximation-for-metric-tsp/is-metric-cost.md)
+- [NP-complete problems are NP-hard](../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/canonical-machine-complexity/np-hard.md)
+- [Approximation algorithms and approximation ratios](../../../approximation-algorithms/approximation-algorithms-and-approximation-ratios.md)
+
 A metric supplies travel times, and an activation schedule records the first visit to each site.
 
 ## Proof depends on

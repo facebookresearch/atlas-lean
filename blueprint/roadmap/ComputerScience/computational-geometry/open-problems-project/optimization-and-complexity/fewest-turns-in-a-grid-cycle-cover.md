@@ -6,6 +6,8 @@
 
 ## Depends on
 
+- [NP-complete problems are NP-hard](../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/canonical-machine-complexity/np-hard.md)
+
 The unit grid graph, closed routes covering its vertices and the costs of quarter-turns and reversals.
 
 ## Proof depends on

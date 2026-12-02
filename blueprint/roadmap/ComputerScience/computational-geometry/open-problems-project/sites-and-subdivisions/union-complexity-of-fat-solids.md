@@ -1,6 +1,6 @@
 # Union complexity of fat solids
 
-**Question as posed (TOPP 4).** An object in $\mathbb{R}^3$ is fat if the ratio of its circumradius to its inradius is at most a fixed constant. What is the worst-case combinatorial complexity of the boundary of the union of $n$ such objects, as a function of $n$? Which bounds follow for specified classes of objects of constant description complexity?
+**Question as posed (TOPP 4).** Fix a constant $\kappa\ge1$, the same for every object and every $n$. Call a bounded set in $\mathbb{R}^3$ with nonempty interior *$\kappa$-fat* if the ratio of its circumradius to its inradius is at most $\kappa$. TOPP asks for the complexity of the boundary of the union of $n$ fat objects. In the usual bounded-description setting, fix the object family as well as $\kappa$: for example, each object is described by a bounded number of polynomial inequalities of bounded degree, with both bounds independent of $n$. What is the worst-case number of boundary faces of all dimensions as $n$ grows?
 
 ## Depends on
 
@@ -13,8 +13,9 @@ The question does not assume an answer.
 
 ## Expansion
 
-Specify a family of bounded description complexity as well as a uniform fatness constant. Fatness alone does not bound the number of facets of even one object.
+State the object family and its description bounds in each specialization. Do not quantify a bound in terms of the object count alone while allowing the individual descriptions to grow without limit.
 
 ## Sources
 
 - [The Open Problems Project, problem 4](https://topp.openproblem.net/p4).
+- [State of the union (of geometric objects)](https://doi.org/10.1090/conm/453/08794), for the combinatorial complexity of a union.

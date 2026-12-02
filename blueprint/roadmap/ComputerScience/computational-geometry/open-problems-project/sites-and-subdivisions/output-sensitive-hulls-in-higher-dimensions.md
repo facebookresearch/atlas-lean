@@ -2,11 +2,14 @@
 
 **Question as posed (TOPP 15).** For $n$ points in $\mathbb{R}^d$ with $d$ fixed, what is the optimal time to compute their convex hull, as a function of $n$ and the number $f$ of hull facets (the output size)?
 
-Related Atlas material: [Convex hull of a finite planar point set](../../convex-hull-algorithms/convex-hull-of-a-finite-planar-point-set.md).
+The [planar output-sensitive hull algorithm](../../convex-hull-algorithms/chan-s-output-sensitive-convex-hull-algorithm.md) is a lower-dimensional comparison.
 
 ## Depends on
 
-The convex hull of affine points in dimension $d$ and its facets.
+- [Convex polytope in Euclidean space](../../../../Geometry/discrete-geometry/part-01/platonic-solids-and-regular-polytopes/convex-polytope.md)
+- [Faces of a convex polytope](../../../../Geometry/discrete-geometry/part-01/platonic-solids-and-regular-polytopes/is-face.md)
+
+The output size here counts facets of the hull.
 
 ## Proof depends on
 

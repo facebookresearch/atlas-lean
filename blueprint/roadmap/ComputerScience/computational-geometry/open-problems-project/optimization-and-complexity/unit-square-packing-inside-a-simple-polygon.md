@@ -7,6 +7,7 @@
 ## Depends on
 
 - [Simple polygons](../../polygons-and-triangulations/simple-polygons.md)
+- [NP-complete problems are NP-hard](../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/canonical-machine-complexity/np-hard.md)
 
 ## Proof depends on
 

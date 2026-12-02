@@ -4,6 +4,8 @@
 
 ## Depends on
 
+- [Graph with a Hamiltonian cycle](../../../../GraphTheory/paths-cycles-connectivity/hamiltonian-cycles/has-hamiltonian-cycle.md)
+
 The induced square-lattice graph, its lattice complement and its shortest-path metric.
 
 ## Proof depends on

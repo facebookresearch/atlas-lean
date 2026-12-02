@@ -4,6 +4,8 @@
 
 ## Depends on
 
+- [The complexity class NP](../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/np.md)
+
 The two side lengths of each rectangle and the two allowed axis-aligned orientations.
 
 ## Proof depends on
@@ -12,7 +14,7 @@ The question does not assume an answer.
 
 ## Expansion
 
-Include the encoding of the requested copy count and dimensions: listing all placed rectangles need not be a polynomial-size certificate for succinct inputs.
+Specify the encoding of the copy count and the side lengths. For the membership-in-NP question raised by TOPP, measure the size of a proposed packing certificate against that encoded input length.
 
 ## Sources
 
