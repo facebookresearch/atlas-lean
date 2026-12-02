@@ -45,7 +45,8 @@ three boundary points.
 ## References
 
 * David M. Mount, [*CMSC 754: Computational Geometry*][mount2020], University of Maryland,
-  Spring 2020, Lecture 21, the claim on the points of the minimum enclosing disk's boundary.
+  Spring 2020, Lecture 21, p. 136, the claim on the points of `S` on the boundary of the minimum
+  enclosing disk.
 
 [mount2020]: https://www.cs.umd.edu/class/spring2020/cmsc754/Lects/cmsc754-spring2020-lects.pdf
 -/
@@ -63,8 +64,9 @@ namespace EnclosingDisk
 
 variable {S : Finset Plane} {B : EnclosingDisk}
 
--- Moving the centre by `ε • u` keeps a point of `S` strictly inside the disk for small `ε > 0`,
--- when `u` points into the open half-plane of every boundary point.
+-- When every point of `S` on the boundary circle lies in the open half-plane
+-- `0 < ⟪x - B.center, u⟫`, moving the centre by `ε • u` leaves each point of `S` strictly
+-- inside the disk for all small `ε > 0`.
 private theorem eventually_dist_lt (hB : B.Feasible S ∅) {u : Plane}
     (hu : ∀ t ∈ S, dist t B.center = B.radius → 0 < ⟪t - B.center, u⟫) {s : Plane}
     (hs : s ∈ S) : ∀ᶠ ε in 𝓝[>] (0 : ℝ), dist s (B.center + ε • u) < B.radius := by
@@ -171,6 +173,9 @@ private theorem norm_toComplex (v : Plane) : ‖(⟨v 0, v 1⟩ : ℂ)‖ = ‖v
     EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_two]
   ring
 
+-- If the arc from `p` to the next point `q` of `S` on the boundary circle had angle `α > π`, every
+-- such point would lie within an angle less than `π / 2` of the direction `φ` that bisects the
+-- complementary arc from `q` to `p`, hence in the open half-plane that `φ` points into.
 private theorem arc_le_pi (hB : B.IsMinimum S ∅) (hS : 2 ≤ S.card) {p q : Plane}
     (hnext : ∀ t ∈ S, dist t B.center = B.radius → t ≠ p →
       toIcoMod two_pi_pos 0 (Complex.arg ⟨(q - B.center) 0, (q - B.center) 1⟩ -
@@ -227,14 +232,16 @@ either exactly two points of `S` lie on the boundary circle of `B` and they are 
 opposite, the centre of `B` being their midpoint, or at least three points of `S` lie on it and they
 divide the circle into arcs of angle at most `π`.
 
-The angle of the arc from a boundary point `p` counterclockwise to another one `q` is
-`toIcoMod two_pi_pos 0 (arg (q - c) - arg (p - c))`, in `[0, 2π)`, where `c` is the centre of `B`
-and `arg v` is the argument of the complex number with the coordinates of the vector `v`. The arcs
-are those from each boundary point `p` to the next one `q`: no boundary point other than `p` has a
-smaller angle from `p`.
+The arcs are measured counterclockwise at the centre `c` of `B`: for points `p` and `q` of `S` on
+the boundary circle, the arc from `p` to `q` has angle
+`toIcoMod two_pi_pos 0 (arg (q - c) - arg (p - c))`, in `[0, 2π)`, where `arg v` is the argument of
+the complex number with the coordinates of the vector `v`. The arcs that these points cut the
+circle into run from each of them, `p`, to the next one, `q ≠ p`: no point of `S` on the circle
+other than `p` has a smaller angle from `p`.
 
 Source: D. M. Mount, *CMSC 754: Computational Geometry*, lecture notes, University of Maryland,
-Spring 2020, Lecture 21, the claim on the points of the minimum enclosing disk's boundary. -/
+Spring 2020, Lecture 21, p. 136, the claim on the points of `S` on the boundary of the minimum
+enclosing disk. -/
 theorem IsMinimum.boundary_structure (hS : 2 ≤ S.card)
     (_hS4 : ∀ s ⊆ S, s.card = 4 → ¬ Concyclic (s : Set Plane)) (hB : B.IsMinimum S ∅) :
     let T := {x ∈ S | dist x B.center = B.radius}
