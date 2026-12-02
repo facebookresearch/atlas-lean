@@ -315,8 +315,6 @@ public theorem knuth_poly_gammaBinom_mul_pow (n : ℕ) (v : ℝ) (hv : -1 < v) (
     rw [← evenMoment_eq t ht k]
     ring
 
-namespace KnuthGammaBernstein
-
 /-- **One-parameter extension of the alternating sum of $\binom{n}{k} 2^{n-2k} \binom{2k}{k}$.**
 Write $\binom{u}{w} = \Gamma(u+1)/(\Gamma(w+1)\,\Gamma(u-w+1))$ for the generalized binomial
 coefficient of complex numbers $u$ and $w$. For every natural number $n$ and every real
@@ -346,8 +344,6 @@ public theorem sum_neg_one_pow_choose_two_pow_gammaBinom (n : ℕ) (v : ℝ)
   rw [hpow, Nat.mul_comm 2 k, pow_mul, pow_two]
   have hnz : (2 : ℂ) ^ k ≠ 0 := pow_ne_zero _ (by norm_num)
   field_simp [hnz]
-
-end KnuthGammaBernstein
 
 /-- **Even-index binomial sum with inverse generalized binomial coefficients.**
 Write $\binom{u}{w} = \Gamma(u+1)/(\Gamma(w+1)\Gamma(u-w+1))$ for the generalized binomial
