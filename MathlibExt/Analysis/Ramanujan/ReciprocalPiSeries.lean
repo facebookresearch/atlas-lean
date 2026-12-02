@@ -18,8 +18,8 @@ import Mathlib.Tactic.Ring
 # The coefficients in Ramanujan's 1103 series
 
 Ramanujan, *Modular equations and approximations to π* (1914), equation (44).
-The rising-factorial identity is Lemma 2.15 of Ern and Wangsa,
-*A Proof of Ramanujan's Classic π Formula*, https://arxiv.org/abs/2411.15803.
+The rising-factorial identity is Lemma 2.15 of Thang Pang Ern and Devandhira Wijaya Wangsa,
+*A Proof of Ramanujan's Classic π Formula*, https://arxiv.org/abs/2411.15803v4.
 -/
 
 namespace MathlibExt.Analysis.Ramanujan
@@ -48,12 +48,19 @@ public theorem quarter_pochhammer_product (n : ℕ) :
     field_simp
     ring
 
-/-- The unscaled factorial summand in Ramanujan's formula (44). -/
+/-- For $n\ge 0$, the unscaled term in Ramanujan's formula (44) is
+$t_n=(4n)!(1103+26390n)/((n!)^4\,396^{4n})$. -/
 @[expose] public noncomputable def ramanujan1103Term (n : ℕ) : ℝ :=
   (4 * n).factorial * (1103 + 26390 * (n : ℝ)) /
     ((n.factorial : ℝ) ^ 4 * 396 ^ (4 * n))
 
-/-- Replace the factorials in a single summand by their hypergeometric coefficients. -/
+/-- The unscaled term $t_n$ in Ramanujan's formula (44) has the hypergeometric form
+
+$$
+t_n=\frac{(1/4)_n(1/2)_n(3/4)_n}{(n!)^3}\,\frac{1103+26390n}{99^{4n}}.
+$$
+
+Here $(a)_n$ is the rising factorial, with $(a)_0=1$. -/
 public theorem ramanujan1103Term_eq_pochhammer (n : ℕ) :
     ramanujan1103Term n =
       ((ascPochhammer ℝ n).eval (1 / 4) * (ascPochhammer ℝ n).eval (1 / 2) *
@@ -76,7 +83,8 @@ private lemma pochhammer_le_factorial (n : ℕ) {x : ℝ} (hx : 0 < x) (hx' : x 
       mul_comm (n + 1 : ℝ)]
     exact mul_le_mul ih (by linarith) (by positivity) (by positivity)
 
-/-- A uniform majorant for the positive terms, retaining the convergence rate `99⁻⁴`. -/
+/-- For each $n\ge 0$, the unscaled term $t_n$ of Ramanujan's 1103 series satisfies
+$|t_n|\le (1103+26390n)(99^{-4})^n$. -/
 public theorem ramanujan1103Term_norm_le (n : ℕ) :
     ‖ramanujan1103Term n‖ ≤ (1103 + 26390 * (n : ℝ)) * ((1 : ℝ) / 99 ^ 4) ^ n := by
   let P (x : ℝ) := (ascPochhammer ℝ n).eval x
@@ -93,7 +101,8 @@ public theorem ramanujan1103Term_norm_le (n : ℕ) :
   calc _ ≤ 1 * (1103 + 26390 * (n : ℝ)) / 99 ^ (4 * n) := by gcongr
     _ = _ := by ring
 
-/-- Ramanujan's factorial series converges absolutely, independently of identifying its value. -/
+/-- The unscaled series with terms $t_n=(4n)!(1103+26390n)/((n!)^4\,396^{4n})$
+converges absolutely. This convergence result does not identify the sum. -/
 public theorem summable_ramanujan1103Term : Summable ramanujan1103Term := by
   let r : ℝ := 1 / 99 ^ 4
   have hr : ‖r‖ < 1 := by norm_num [r, Real.norm_eq_abs]
@@ -102,8 +111,16 @@ public theorem summable_ramanujan1103Term : Summable ramanujan1103Term := by
   refine Summable.of_norm_bounded (h₀.add h₁) fun n => ?_
   simpa [r, add_mul, mul_assoc] using ramanujan1103Term_norm_le n
 
-/-- The error after keeping terms with indices below `N`. The bound is for the sum itself;
-no identification of that sum with a multiple of `π⁻¹` is assumed. -/
+/-- Let $t_n$ be the unscaled term of Ramanujan's 1103 series and $r=99^{-4}$.
+After the first $N$ terms, the unscaled tail satisfies
+
+$$
+\left|\sum_{n=N}^{\infty}t_n\right|\le
+r^N\left(\frac{1103+26390N}{1-r}+\frac{26390r}{(1-r)^2}\right).
+$$
+
+Multiplying this bound by $2\sqrt{2}/9801$ bounds the tail of the scaled series;
+no identification of its sum with $1/\pi$ is assumed. -/
 public theorem ramanujan1103_tail_bound (N : ℕ) :
     let r : ℝ := 1 / 99 ^ 4
     ‖(∑' n : ℕ, ramanujan1103Term (n + N))‖ ≤
