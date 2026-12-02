@@ -50,9 +50,9 @@ finite list of rules this is `Cslib.Decidability.Rewriting.Step` (`step_setOf_me
 * S. Bhatia, A. Egri-Nagy, S. Serdoz, C. E. Praeger, V. Gebhardt and A. Francis, *A
   path-deformation framework for determining weighted genome rearrangement distance*,
   arXiv:2008.05560 (2020), Section 5.
-* R. V. Book and F. Otto, *String-Rewriting Systems*, Springer, 1993, Chapter 2 (critical pairs
-  of string rewriting systems, including those of a left side inside another, and Knuth–Bendix
-  completion).
+* R. V. Book and F. Otto, *String-Rewriting Systems*, Springer, 1993, chapter "String-Rewriting
+  Systems", pp. 35–64 (critical pairs, including those of a left side inside another, and
+  Knuth–Bendix completion).
 * F. Baader and T. Nipkow, *Term Rewriting and All That*, Cambridge University Press, 1998,
   Lemma 2.7.2 (Newman's lemma, from CSLib).
 -/
@@ -140,7 +140,8 @@ Either a nonempty word `a` is a suffix of a left side `x a` and a prefix of a le
 with rules `(x a, r₁)` and `(a y, r₂)`, and the pair is `(r₁ y, x r₂)`; or a left side `l` of a
 rule `(l, r₂)` occurs in the left side of a rule `(x l y, r₁)`, and the pair is
 `(r₁, x r₂ y)`. The first kind is Bhatia et al.'s Definition 5.5 (arXiv:2008.05560); Book and
-Otto, *String-Rewriting Systems* (Springer, 1993), Chapter 2, take both kinds. -/
+Otto, *String-Rewriting Systems* (Springer, 1993), chapter "String-Rewriting Systems", take both
+kinds. -/
 inductive CriticalPair (R : Set (List α × List α)) : List α → List α → Prop
   | overlap {x a y r₁ r₂ : List α} : (x ++ a, r₁) ∈ R → (a ++ y, r₂) ∈ R → a ≠ [] →
       CriticalPair R (r₁ ++ y) (x ++ r₂)
