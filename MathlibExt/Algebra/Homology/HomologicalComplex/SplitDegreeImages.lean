@@ -45,7 +45,9 @@ is canonically isomorphic to ker πᵢ, identifying boundaries inside the cycles
 def incomingImageKernelIso :
     Abelian.image (K.d (c.prev i) i) ≅ kernel (K.homologyπ i) := by
   let hker := (boundariesCyclesHomologySequence_shortExact K (c.prev i) i rfl).fIsKernel
-  exact hker.conePointUniqueUpToIso (kernelIsKernel (K.homologyπ i))
+  exact IsLimit.conePointUniqueUpToIso
+    (t := KernelFork.ofι (kernel.ι (K.homologyπ i)) (kernel.condition (K.homologyπ i)))
+    hker (kernelIsKernel (K.homologyπ i))
 
 /--
 Let K be a complex of shape c in an abelian category C and fix i. Write Zᵢ,Hᵢ for cycles and
@@ -56,9 +58,11 @@ homology, jᵢ:Zᵢ→Kᵢ, πᵢ:Zᵢ→Hᵢ, Bᵢ=im(d_prev(i),i) and Iᵢ=im(
 theorem incomingImageKernelIso_hom_ι :
     (incomingImageKernelIso K i).hom ≫ kernel.ι (K.homologyπ i) =
       boundaryCyclesMap K (c.prev i) i := by
-  exact IsLimit.conePointUniqueUpToIso_hom_comp
+  have h := IsLimit.conePointUniqueUpToIso_hom_comp
+    (t := KernelFork.ofι (kernel.ι (K.homologyπ i)) (kernel.condition (K.homologyπ i)))
     (boundariesCyclesHomologySequence_shortExact K (c.prev i) i rfl).fIsKernel
     (kernelIsKernel (K.homologyπ i)) WalkingParallelPair.zero
+  simpa only [incomingImageKernelIso, KernelFork.ι_ofι] using h
 
 /--
 Let K be a complex of shape c in an abelian category C and fix i. Write Zᵢ,Hᵢ for cycles and
