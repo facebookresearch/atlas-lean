@@ -50,8 +50,7 @@ Ceccherini-Silberstein and Coornaert, without the countability or finite-alphabe
 def IsCellularAutomaton (τ : X.carrier → Y.carrier) : Prop :=
   ∃ S : Finset G, IsMemorySet τ S
 
-/-- **Build a memory set from a local rule.** A total rule that computes `τ` at each position
-from the corresponding translated `S`-pattern makes `S` a memory set of `τ`. -/
+/- Introduces the opaque memory-set predicate from a concrete rule. -/
 theorem isMemorySet_of_localRule {τ : X.carrier → Y.carrier} {S : Finset G}
     (μ : (S → A) → B) (hμ : ∀ x g, (τ x).val g = μ (fun s => mulShift g x.val s)) :
     IsMemorySet τ S :=
@@ -66,8 +65,7 @@ theorem isMemorySet_of_indexed_localRule {ι : Type*} {τ : X.carrier → Y.carr
     (hμ : ∀ x g, (τ x).val g = μ (fun i => x.val (g * (u i).val))) : IsMemorySet τ S :=
   isMemorySet_of_localRule (fun q => μ (q ∘ u)) hμ
 
-/-- **A map with finite memory is a cellular automaton.** A witness that `S` is a memory set
-of a map between subshifts suffices. -/
+/- Introduces the opaque cellular-automaton predicate from a memory-set witness. -/
 theorem IsMemorySet.isCellularAutomaton {τ : X.carrier → Y.carrier} {S : Finset G}
     (h : IsMemorySet τ S) : IsCellularAutomaton τ :=
   ⟨S, h⟩
