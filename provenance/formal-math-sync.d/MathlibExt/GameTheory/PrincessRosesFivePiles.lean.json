@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GameTheory/PrincessRosesFivePiles.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e860756340884a32bd8e4417d4dfed728626ddccd9c7d6c984e6e2b24e01b7c3", "rationale": "Move and prove Lim’s five-pile Princess and the Roses parity theorem from WantedExt/GameTheory/PrincessAndRosesWanted.lean, preserving the statement and docstring."}
+  ]
+}
