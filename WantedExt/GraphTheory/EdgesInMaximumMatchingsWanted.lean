@@ -22,8 +22,9 @@ Let `M` be a maximum matching of a finite simple graph `G`. An edge `e` of `G`
 belongs to some but not every maximum matching if and only if it lies on a
 positive even-length simple path starting at an `M`-free vertex, or on an
 even-length simple cycle, with edges alternating in and out of `M` in either case.
-Only the starting vertex of the path must be free. For a cycle, the chain appends
-the first edge to check alternation across the last and first edges as well.
+No freeness assumption is imposed on the final vertex of the path: the first edge is
+outside `M`, and the positive even length makes the last edge an edge of `M`. For a cycle,
+appending the first edge checks alternation across the last and first edges as well.
 
 Source: J.-C. Régin,
 [A filtering algorithm for constraints of difference in CSPs](https://cdn.aaai.org/AAAI/1994/AAAI94-055.pdf),
