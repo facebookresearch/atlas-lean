@@ -148,7 +148,7 @@ end shiftedPadovan_infinite_not_isSumOfTwoPrimePowers
 open shiftedPadovan_infinite_not_isSumOfTwoPrimePowers in
 /-- **Residues on the Van der Laan progression.** For every natural $t$, the shifted Padovan term
 at index $45752 + 967206240t$ is odd and is $4384979$ modulo $5592405$. -/
-public theorem shiftedPadovan_progression_modEq (t : ℕ) :
+public theorem shiftedPadovanSequence_progression_modEq (t : ℕ) :
     shiftedPadovanSequence (45752 + t * 967206240) ≡ 1 [MOD 2] ∧
     shiftedPadovanSequence (45752 + t * 967206240) ≡ 4384979 [MOD 5592405] :=
   ⟨progression_modEq t 2 7 1 (by decide) (by decide) (by decide) (by decide),
@@ -161,8 +161,8 @@ zero. -/
 public theorem not_isSumOfTwoPrimePowers_of_padovan_residues {n : ℕ}
     (h2 : n ≡ 1 [MOD 2]) (hmod : n ≡ 4384979 [MOD 5592405]) :
     ¬ IsSumOfTwoPrimePowers (n : ℤ) := by
-  rintro ⟨p, q, a, b, hp, hq, he⟩
-  have heq : n = p ^ a + q ^ b := by exact_mod_cast he
+  intro h
+  obtain ⟨p, q, a, b, hp, hq, heq⟩ := h.exists_nat_eq_add_pow
   subst n
   rcases hp.eq_two_or_odd with rfl | hoddP
   · exact exclude_two_pow hq hmod
@@ -196,7 +196,7 @@ public theorem shiftedPadovan_infinite_not_isSumOfTwoPrimePowers :
   · intro t s h
     exact Nat.mul_right_cancel (by decide) (Nat.add_left_cancel h)
   · intro t
-    obtain ⟨h2, hmod⟩ := shiftedPadovan_progression_modEq t
+    obtain ⟨h2, hmod⟩ := shiftedPadovanSequence_progression_modEq t
     exact not_isSumOfTwoPrimePowers_of_padovan_residues h2 hmod
 
 /-- Infinitely many Van der Laan numbers are not a sum of two prime powers; in fact
@@ -215,7 +215,7 @@ public theorem vanDerLaan_not_isSumOfTwoPrimePowers_of_modEq :
   refine ⟨shiftedPadovan_infinite_not_isSumOfTwoPrimePowers, 45752, ?_⟩
   intro k hk hclass
   obtain ⟨t, rfl⟩ := (Nat.modEq_iff_exists_eq_add hk).mp hclass.symm
-  obtain ⟨h2, hmod⟩ := shiftedPadovan_progression_modEq t
+  obtain ⟨h2, hmod⟩ := shiftedPadovanSequence_progression_modEq t
   rw [Nat.mul_comm 967206240 t]
   exact not_isSumOfTwoPrimePowers_of_padovan_residues h2 hmod
 

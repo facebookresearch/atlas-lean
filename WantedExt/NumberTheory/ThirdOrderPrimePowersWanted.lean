@@ -41,7 +41,6 @@ of Integer Sequences 29 (2026), Article 26.2.3, Theorem 2
 public theorem_wanted tribonacci_infinite_not_isSumOfTwoPrimePowers :
     Set.Infinite {k : ℕ | ¬ IsSumOfTwoPrimePowers (tribonacci k : ℤ)}
 
-
 /-- Infinitely many Narayana's cows numbers (NC numbers) are not a sum of two prime powers;
 in fact `N_k` is not one for every sufficiently large `k ≡ 137042 (mod 718391520)`. The paper
 defines `N_0 = 0`, `N_1 = N_2 = 1`, `N_k = N_{k-1} + N_{k-3}`, which is the repository's

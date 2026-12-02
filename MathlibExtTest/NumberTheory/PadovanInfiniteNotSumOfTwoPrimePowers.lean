@@ -23,7 +23,7 @@ example (N : ℕ) :
 -- compute its residue modulo twice the odd modulus and apply the residue obstruction.
 example : shiftedPadovanSequence 45752 % 11184810 = 4384979 ∧
     ¬ IsSumOfTwoPrimePowers (shiftedPadovanSequence 45752 : ℤ) := by
-  obtain ⟨h2, hodd⟩ := shiftedPadovan_progression_modEq 0
+  obtain ⟨h2, hodd⟩ := shiftedPadovanSequence_progression_modEq 0
   simp only [zero_mul, add_zero] at h2 hodd
   have hres : shiftedPadovanSequence 45752 ≡ 4384979 [MOD 11184810] :=
     (Nat.modEq_and_modEq_iff_modEq_mul (by decide : Nat.Coprime 2 5592405)).mp
