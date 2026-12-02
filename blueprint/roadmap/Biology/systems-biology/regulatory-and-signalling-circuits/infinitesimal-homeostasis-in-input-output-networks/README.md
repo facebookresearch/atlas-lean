@@ -8,3 +8,4 @@ Infinitesimal homeostasis is the vanishing of the derivative of an output variab
 - [Core equivalence classes of three-node homeostasis networks](core-equivalence-classes-of-three-node-homeostasis-networks.md)
 - [Core reduction and homeostasis types of input-output networks](core-reduction-and-homeostasis-types-of-input-output-networks.md)
 - [Homeostasis matrix and the GRN–PRN correspondence](homeostasis-matrix-and-the-grn-prn-correspondence.md)
+- [Glucose–insulin regulation with the β-cell cycle](glucose-insulin-regulation-with-beta-cell-cycle/README.md)

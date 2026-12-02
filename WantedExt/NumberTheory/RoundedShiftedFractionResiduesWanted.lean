@@ -14,7 +14,9 @@ public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 public import MathlibExt.NumberTheory.AlternatingReciprocalIntegral
 public import MathlibExt.NumberTheory.AlternatingSumFloorDiv
 public import MathlibExt.NumberTheory.CeilQuotientOddCount
+public import MathlibExt.NumberTheory.DicksonTwoSquareDivisors
 public import MathlibExt.NumberTheory.DivisorCountBound
+public import MathlibExt.NumberTheory.DivisorSummatoryAsymptotic
 public import MathlibExt.NumberTheory.FloorDivisionCounts
 public import MathlibExt.NumberTheory.FloorQuotientDivisorSummatory
 public import MathlibExt.NumberTheory.FloorQuotientOddCount
@@ -63,20 +65,6 @@ public theorem shiftedFloorResidueCount_modulus_one (n : ℕ) (α ν : ℝ)
   unfold shiftedFloorResidueCount
   rw [Finset.filter_true_of_mem (fun k _ => by simp [Int.ModEq])]
   simp
-
-/-- **Dirichlet's asymptotic for the divisor summatory function.** Let $\tau(m)$ be the number of
-positive divisors of $m$, let $D(x) = \sum_{1 \le m \le x} \tau(m)$ for real $x$, and let
-$\gamma$ be the Euler–Mascheroni constant. There is a real constant $C$ such that
-$|D(x) - (x \log x + (2\gamma - 1)\, x)| \le C \sqrt{x}$ for every real $x \ge 1$.
-
-Source: Nicholas Dent and Caleb M. Shor, *On Residues of Rounded Shifted
-Fractions with a Common Numerator*, Journal of Integer Sequences 27 (2024),
-Article 24.2.5, Theorem 6 (`jis-2024-24.2.5-thm-6`). -/
-public theorem_wanted divisor_summatory_asymptotic :
-    ∃ C : ℝ, ∀ x : ℝ, 1 ≤ x →
-      |(∑ m ∈ Finset.Icc 1 ⌊x⌋₊, (m.divisors.card : ℝ)) -
-          (x * Real.log x + (2 * Real.eulerMascheroniConstant - 1) * x)| ≤
-        C * Real.sqrt x
 
 /-- **Asymptotics of the floor parity count.** Let $\mathcal{F}_n$ be the number of integers $k$
 with $1 \le k \le n$ for which $\lfloor n/k \rfloor$ is odd. There is a real constant $C$ such
@@ -323,21 +311,6 @@ public theorem_wanted card_hexagonal_lattice_disc_eq (n : ℕ) :
       1 + 6 * shiftedFloorResidueCount n 0 0 1 3 ∧
     shiftedFloorResidueCount n 0 0 1 3 =
       ((Finset.Icc 1 n).filter (fun k => n / k % 3 = 1)).card
-
-/-- **Dickson's divisor formula for $x^2 + 2y^2$.** For every integer $n \ge 1$, the number of
-pairs $(x, y) \in \mathbb{Z}^2$ with $x^2 + 2y^2 = n$ equals
-$2\,(d_1(n) + d_3(n) - d_5(n) - d_7(n))$, where $d_r(n)$ denotes the number of positive divisors
-$d$ of $n$ with $d \equiv r \pmod 8$.
-
-Source: Nicholas Dent and Caleb M. Shor, *On Residues of Rounded Shifted
-Fractions with a Common Numerator*, Journal of Integer Sequences 27 (2024),
-Article 24.2.5, Proposition 48 (`jis-2024-24.2.5-prop-48`). -/
-public theorem_wanted card_sq_add_two_mul_sq_eq (n : ℕ) (hn : 0 < n) :
-    (Nat.card {p : ℤ × ℤ // p.1 ^ 2 + 2 * p.2 ^ 2 = n} : ℤ) =
-      2 * (((n.divisors.filter (fun d : ℕ => d % 8 = 1)).card : ℤ) +
-        (n.divisors.filter (fun d : ℕ => d % 8 = 3)).card -
-        (n.divisors.filter (fun d : ℕ => d % 8 = 5)).card -
-        (n.divisors.filter (fun d : ℕ => d % 8 = 7)).card)
 
 /-- **Lattice points in the ellipse $x^2 + 2y^2 \le n$.** For a natural number $n$, let $F(n)$ be
 the number of pairs $(x, y) \in \mathbb{Z}^2$ with $x^2 + 2y^2 \le n$, and let

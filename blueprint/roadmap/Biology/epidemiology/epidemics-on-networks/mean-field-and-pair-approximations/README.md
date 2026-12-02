@@ -10,3 +10,7 @@ Approximations of network epidemics by mean-field and moment-closure equations: 
 - [Message-passing bounds for network SIR epidemics](message-passing-bounds-for-network-sir-epidemics/README.md)
 - [Multi-stage pairwise SIR model on networks](multi-stage-pairwise-sir-on-networks/README.md)
 - [Pairwise epidemic models on clustered networks](pairwise-epidemic-models-on-clustered-networks/README.md)
+- [N-intertwined mean-field approximation](n-intertwined-mean-field-approximation/README.md)
+- [Stationary concentration of pairwise interaction network models](stationary-concentration-of-pairwise-interaction-network-models/README.md)
+- [Heterogeneous mean-field epidemics on networks](heterogeneous-mean-field-epidemics-on-networks/README.md)
+- [Pairwise SIRS model on regular networks](pairwise-sirs-model-on-regular-networks/README.md)
