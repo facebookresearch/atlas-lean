@@ -58,10 +58,6 @@ private theorem order_add_eq_left_of_lt (x y : LaurentSeries K) (hx : x ≠ 0)
   rw [hadd, ← hxTop] at h
   exact WithTop.coe_eq_coe.mp h
 
-private theorem polyToLaurentInv_ne_zero (T : Polynomial K) (hT : T ≠ 0) :
-    polyToLaurentInv T ≠ 0 :=
-  fun h ↦ hT (polyToLaurentInv_injective (h.trans polyToLaurentInv_zero.symm))
-
 private theorem convDen_succ_ne_zero (α : LaurentSeries K) (hα : LaurentIsIrrational α)
     (n : ℕ) : laurentConvDen α (n + 1) ≠ 0 := by
   have h3 := (laurentConvergent_properties α hα).2.2.1
