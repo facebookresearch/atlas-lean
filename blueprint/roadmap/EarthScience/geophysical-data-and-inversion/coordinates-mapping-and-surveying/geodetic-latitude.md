@@ -31,5 +31,5 @@ None.
 
 ## Sources
 
-- J. P. Snyder, [*Map Projections: A Working Manual*, USGS Professional Paper 1395 (1987)](https://pubs.usgs.gov/pp/1395/report.pdf), §2 “Longitude and latitude,” p. 8, for the latitude range and north/south convention; §3 “The datum and the Earth as an ellipsoid,” pp. 11–19, especially “Auxiliary latitudes,” p. 13, for geodetic latitude as the angle made by the ellipsoid normal with the equatorial plane. The formula writes that signed normal angle using the principal inverse sine.
+- J. P. Snyder, [*Map Projections: A Working Manual*, USGS Professional Paper 1395 (1987)](https://pubs.usgs.gov/pp/1395/report.pdf), §2 “Longitude and latitude,” pp. 8–10, for the latitude range and north/south convention; §3 “The datum and the Earth as an ellipsoid,” pp. 11–19, especially “Auxiliary latitudes,” p. 13, for geodetic latitude as the angle made by the ellipsoid normal with the equatorial plane. The formula writes that signed normal angle using the principal inverse sine.
 - Penn State GEOG 160, [§2.4 “The Nearly Spherical Earth”](https://courses.ems.psu.edu/geog160/node/1915), especially §2.4.1, for the reference-ellipsoid context.
