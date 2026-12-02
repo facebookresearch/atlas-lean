@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.NumberTheory.DucciSequence
+import Mathlib.Dynamics.PeriodicPts.Defs
 import Mathlib.Tactic.FinCases
 
 open MathlibExt.NumberTheory.DucciWanted
@@ -196,3 +197,71 @@ example : ducciMaxLength 6 2 = 2 := by
     (by intro i j hij; exact ((Subsingleton.elim i j).not_lt hij).elim)
     (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
   simpa [Finset.univ_unique, ducciMaxLength_two_two] using h
+
+-- A small evaluator for the six-coordinate example, validated against the public equations.
+private def sixOrbit (m : ℕ) : ℕ → Fin 6 → ZMod m
+  | 0 => ![0, 0, 0, 0, 0, 1]
+  | r + 1 =>
+    let x := sixOrbit m r
+    ![x 0 + x 1, x 1 + x 2, x 2 + x 3, x 3 + x 4, x 4 + x 5, x 5 + x 0]
+
+private theorem ducci_iterate_eq_sixOrbit (m r : ℕ) :
+    (ducciMap m 6)^[r] (ducciBasic m 6) = sixOrbit m r := by
+  induction r with
+  | zero =>
+    rw [Function.iterate_zero_apply]
+    funext i
+    fin_cases i <;> rw [ducciBasic_apply] <;> rfl
+  | succ r ih =>
+    rw [Function.iterate_succ_apply', ih]
+    funext i
+    fin_cases i <;> rw [ducciMap_apply] <;> rfl
+
+-- If time r+1 has period six but time r does not, no time up through r is periodic:
+-- on periodic points with a common positive period, the next step is injective.
+private theorem ducciMaxLength_eq_of_sixOrbit {m r : ℕ} [NeZero m]
+    (hreturn : sixOrbit m (r + 1 + 6) = sixOrbit m (r + 1))
+    (hprev : sixOrbit m (r + 6) ≠ sixOrbit m r) : ducciMaxLength m 6 = r + 1 := by
+  rw [← ducci_iterate_eq_sixOrbit, ← ducci_iterate_eq_sixOrbit] at hreturn hprev
+  refine ducciMaxLength_eq_of_first_return (by decide : 1 ≤ 6) hreturn ?_
+  intro a b hb h
+  by_contra! hlt
+  have har : a ≤ r := by omega
+  rw [Nat.add_comm a b, Function.iterate_add_apply] at h
+  have hp : Function.IsPeriodicPt (ducciMap m 6) b
+      ((ducciMap m 6)^[a] (ducciBasic m 6)) := h
+  have hr := hp.apply_iterate (r - a)
+  rw [← Function.iterate_add_apply, Nat.sub_add_cancel har] at hr
+  let f := ducciMap m 6
+  let u := ducciBasic m 6
+  have hafter : f^[r + 1 + 6] u = f (f^[6] (f^[r] u)) := by
+    rw [Nat.add_right_comm r 1 6, Function.iterate_succ_apply', Nat.add_comm r 6,
+      Function.iterate_add_apply]
+  have hnext : f^[r + 1] u = f (f^[r] u) := Function.iterate_succ_apply' f r u
+  have heq := hafter.symm.trans (hreturn.trans hnext)
+  rw [Nat.add_comm r 6, Function.iterate_add_apply] at hprev
+  exact hprev ((hr.apply_iterate 6).eq_of_apply_eq_same hr (by omega) heq)
+
+-- Direct computations: each modulus returns after six steps from its indicated time,
+-- but six steps do not return to the preceding state. Neither the minimum nor the sum
+-- of the two prime-coordinate lengths equals the full length.
+private theorem ducciMaxLength_two_six : ducciMaxLength 2 6 = 2 :=
+  ducciMaxLength_eq_of_sixOrbit (r := 1) (by decide) (by decide)
+
+private theorem ducciMaxLength_three_six : ducciMaxLength 3 6 = 3 :=
+  ducciMaxLength_eq_of_sixOrbit (r := 2) (by decide) (by decide)
+
+example : ducciMaxLength 6 6 = 3 :=
+  ducciMaxLength_eq_of_sixOrbit (r := 2) (by decide) (by decide)
+
+-- The public formula gives the same answer for these two distinct prime factors.
+example : ducciMaxLength 6 6 = 3 := by
+  have h := ducciMaxLength_eq_sup 6 6 2 1 1 (by decide) (by decide)
+    ![2, 3] (fun _ => 1) (fun _ => 1) (by decide)
+    (by intro i j; fin_cases i <;> fin_cases j <;> decide)
+    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+  have huniv : (Finset.univ : Finset (Fin 2)) = {0, 1} := by decide
+  rw [huniv, Finset.sup_insert, Finset.sup_singleton] at h
+  change ducciMaxLength 6 6 = max (ducciMaxLength 2 6) (ducciMaxLength 3 6) at h
+  rw [ducciMaxLength_two_six, ducciMaxLength_three_six] at h
+  exact h
