@@ -10,3 +10,4 @@ Models that score, predict or select biological sequences for experiments and va
 - [$\ell$-gram profile vectors for DNA storage](gram-profile-vectors-for-dna-storage/README.md)
 - [Sequence and structure models](sequence-and-structure-models/README.md)
 - [Dead-end elimination for protein design](dead-end-elimination-for-protein-design/README.md)
+- [DNA origami scaffold routing](dna-origami-scaffold-routing/README.md)

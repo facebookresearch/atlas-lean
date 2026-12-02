@@ -4,3 +4,4 @@ Genome rearrangement by double cut and join operations that also redistribute in
 
 - [wDCJ distance formula and its complexity](wdcj-distance-formula-and-its-complexity.md)
 - [Equilibrium of random wDCJ evolution and expected unbalanced cycles](equilibrium-of-random-wdcj-evolution-and-expected-unbalanced-cycles.md)
+- [Weighted genome rearrangement distance](weighted-genome-rearrangement-distance/README.md)

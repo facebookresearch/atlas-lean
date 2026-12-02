@@ -21,3 +21,5 @@ Trees described by their splits, clusters, triplets and quartets: compatibility 
 - [Quartet-based species tree branch lengths](quartet-based-species-tree-branch-lengths/README.md)
 - [Robinson–Foulds supertrees](robinson-foulds-supertrees/README.md)
 - [Robinson–Foulds supertrees from multi-labeled gene trees](robinson-foulds-supertrees-from-multi-labeled-gene-trees/README.md)
+- [Bayesian triplet and quartet species tree inference](bayesian-triplet-and-quartet-species-tree-inference/README.md)
+- [Common refinement of rooted trees](common-refinement-of-rooted-trees/README.md)
