@@ -32,8 +32,10 @@ is the mixture `(P *ᵥ w) i = ∑ j, P i j * w j`.
 
 ## Main definitions
 
-* `likelihood P ca cr w`: the source's likelihood `L(w)`, the product over sites of the
-  multinomial probabilities of the latent assignments compatible with the observed counts.
+* `likelihood P ca cr w`: the source's likelihood `L(w)`, the product over sites of the sums of the
+  multinomial weights of the latent assignments compatible with the observed counts. For `P` with
+  entries in `[0, 1]` and `w ∈ S`, these weights are the multinomial probabilities of the
+  assignments.
 * `logLikelihood P ca cr w`: the log-likelihood
   `ℓ(w) = ∑ i, (ca i * log ((P *ᵥ w) i) + cr i * log (1 - (P *ᵥ w) i))` of the source's Lemma 1.
 * `effectiveDomain P ca cr`: the `w ∈ S` with `(P *ᵥ w) i > 0` at every site with `ca i > 0` and
@@ -42,7 +44,7 @@ is the mixture `(P *ᵥ w) i = ∑ j, P i j * w j`.
 
 ## Main results
 
-* `likelihood_eq_prod`: on the hyperplane `∑ j, w j = 1`, summing the multinomial law over the
+* `likelihood_eq_prod`: on the hyperplane `∑ j, w j = 1`, summing the multinomial weights of the
   latent assignments gives
   `L(w) = ∏ i, choose (ca i + cr i) (ca i) * (P *ᵥ w) i ^ ca i * (1 - (P *ᵥ w) i) ^ cr i`.
 * `concaveOn_logLikelihood_and_mle`: **the statement of the page.** For a signature matrix with
@@ -64,17 +66,17 @@ the points of `S` where some site has `ca i > 0` and `(P *ᵥ w) i = 0`, or `cr 
 a site with `ca i > 0`, or some `P i j = 1` at a site with `cr i > 0`: the vertex `j` of `S` is
 one. There the junk values of `ℓ` can break its concavity on `S` (the tests give an example).
 The concavity is therefore stated on the effective domain `D`, where the source's computation of
-the Hessian applies, and on all of `S` as log-concavity of the likelihood, which is what the
-concavity of the log-likelihood on `S` means once `log 0 = -∞`. With every `P i j ∈ (0, 1)`,
-`D = S`.
+the Hessian applies, and, for `P` with entries in `[0, 1]`, on all of `S` as log-concavity of the
+likelihood, which is what the concavity of the log-likelihood on `S` means once `log 0 = -∞`. With
+every `P i j ∈ (0, 1)`, `D = S`.
 
 The source's likelihood maximization is the convex program of maximizing the concave `ℓ` over
 `S`; here the maximum-likelihood compositions are the maximizers of `L` on the compact set `S`,
-which exist when `v > 0` and, when `D` is nonempty, are the maximizers of `ℓ` on `D`. When `D` is
-empty the likelihood vanishes on all of `S`, so every composition maximizes it and uniqueness
-fails even when `P` has full column rank (the tests give an example); uniqueness is stated for a
-nonempty `D`. Strict concavity on `D` needs only the rows of `P` at the sites with reads,
-`ca i + cr i > 0`, to have full column rank.
+which exist when `v > 0` and, for `P` with entries in `[0, 1]` and `D` nonempty, are the maximizers
+of `ℓ` on `D`. For `P` with entries in `[0, 1]` and `D` empty, the likelihood vanishes on all of
+`S`, so every composition maximizes it and uniqueness fails even when `P` has full column rank
+(the tests give an example); uniqueness is stated for a nonempty `D`. Strict concavity on `D`
+needs only the rows of `P` at the sites with reads, `ca i + cr i > 0`, to have full column rank.
 
 The simplex is ATLAS's `MathlibExt.Analysis.Convex.ConstrainedOptimization.simplex`, with its
 convexity and compactness, as Mathlib's `stdSimplex` is deprecated; the binomial law is Mathlib's
@@ -124,9 +126,9 @@ noncomputable def logLikelihood (P : Matrix (Fin s) (Fin v) ℝ) (ca cr : Fin s 
     (w : Fin v → ℝ) : ℝ :=
   ∑ i, ((ca i : ℝ) * log ((P *ᵥ w) i) + (cr i : ℝ) * log (1 - (P *ᵥ w) i))
 
--- The effective domain: the proportions in the simplex at which every term of the
--- log-likelihood is finite, the alternate-allele probability being positive at every site with
--- alternate reads and below one at every site with reference reads.
+-- The effective domain: the proportions in the simplex at which every logarithm of `ℓ` that a
+-- positive count multiplies has a positive argument, the alternate-allele probability being
+-- positive at every site with alternate reads and below one at every site with reference reads.
 def effectiveDomain (P : Matrix (Fin s) (Fin v) ℝ) (ca cr : Fin s → ℕ) : Set (Fin v → ℝ) :=
   {w | w ∈ simplex v ∧ ∀ i, (0 < ca i → 0 < (P *ᵥ w) i) ∧ (0 < cr i → (P *ᵥ w) i < 1)}
 
@@ -158,7 +160,7 @@ private lemma sum_one_sub_mul (P : Matrix (Fin s) (Fin v) ℝ) {w : Fin v → �
   simp only [sub_mul, one_mul, Finset.sum_sub_distrib, hw]
   rfl
 
--- Summing the multinomial law over the latent assignments (the source's proof of Lemma 1): on
+-- Summing the multinomial weights of the latent assignments (the source's proof of Lemma 1): on
 -- the hyperplane `∑ j, w j = 1`, the likelihood is the product over the sites of
 -- `choose (ca i + cr i) (ca i) * p ^ ca i * (1 - p) ^ cr i` with `p = (P *ᵥ w) i`.
 theorem likelihood_eq_prod (P : Matrix (Fin s) (Fin v) ℝ) (ca cr : Fin s → ℕ) {w : Fin v → ℝ}
@@ -200,7 +202,8 @@ theorem likelihood_eq_prod (P : Matrix (Fin s) (Fin v) ℝ) (ca cr : Fin s → �
 
 /-! ### The likelihood on the simplex -/
 
--- On the simplex, every alternate-allele mixture lies in `[0, 1]`.
+-- For a signature matrix with entries in `[0, 1]`, every alternate-allele mixture at a point of
+-- the simplex lies in `[0, 1]`.
 private lemma mulVec_mem_Icc {P : Matrix (Fin s) (Fin v) ℝ} (hP : ∀ i j, P i j ∈ Icc (0 : ℝ) 1)
     {w : Fin v → ℝ} (hw : w ∈ simplex v) (i : Fin s) : (P *ᵥ w) i ∈ Icc (0 : ℝ) 1 := by
   have h : (P *ᵥ w) i = ∑ j, P i j * w j := rfl
@@ -210,7 +213,7 @@ private lemma mulVec_mem_Icc {P : Matrix (Fin s) (Fin v) ℝ} (hP : ∀ i j, P i
         Finset.sum_le_sum fun j _ => mul_le_of_le_one_left (hw.1 j) (hP i j).2
     _ = 1 := hw.2
 
--- The likelihood is nonnegative on the simplex.
+-- For a signature matrix with entries in `[0, 1]`, the likelihood is nonnegative on the simplex.
 lemma likelihood_nonneg {P : Matrix (Fin s) (Fin v) ℝ} (hP : ∀ i j, P i j ∈ Icc (0 : ℝ) 1)
     (ca cr : Fin s → ℕ) {w : Fin v → ℝ} (hw : w ∈ simplex v) : 0 ≤ likelihood P ca cr w := by
   rw [likelihood_eq_prod P ca cr hw.2]
@@ -241,7 +244,8 @@ lemma likelihood_pos {P : Matrix (Fin s) (Fin v) ℝ} {ca cr : Fin s → ℕ} {w
   rw [likelihood_eq_prod P ca cr hw.1.2]
   exact Finset.prod_pos fun i _ => factor_pos hw i
 
--- The likelihood vanishes on the simplex outside the effective domain.
+-- For a signature matrix with entries in `[0, 1]`, the likelihood vanishes on the simplex outside
+-- the effective domain.
 lemma likelihood_eq_zero {P : Matrix (Fin s) (Fin v) ℝ} (hP : ∀ i j, P i j ∈ Icc (0 : ℝ) 1)
     {ca cr : Fin s → ℕ} {w : Fin v → ℝ} (hw : w ∈ simplex v)
     (hwD : w ∉ effectiveDomain P ca cr) : likelihood P ca cr w = 0 := by
@@ -413,8 +417,8 @@ theorem effectiveDomain_eq_simplex {P : Matrix (Fin s) (Fin v) ℝ}
     rw [sum_one_sub_mul P hw.2] at h
     linarith
 
--- The likelihood is log-concave on the simplex: the log-likelihood, read with `log 0 = -∞`, is
--- concave on the whole simplex.
+-- For a signature matrix with entries in `[0, 1]`, the likelihood is log-concave on the simplex:
+-- the log-likelihood, read with `log 0 = -∞`, is concave on the whole simplex.
 theorem likelihood_rpow_mul_rpow_le {P : Matrix (Fin s) (Fin v) ℝ}
     (hP : ∀ i j, P i j ∈ Icc (0 : ℝ) 1) (ca cr : Fin s → ℕ) {x y : Fin v → ℝ}
     (hx : x ∈ simplex v) (hy : y ∈ simplex v) {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
@@ -460,7 +464,8 @@ theorem continuous_likelihood (P : Matrix (Fin s) (Fin v) ℝ) (ca cr : Fin s �
   unfold likelihood
   fun_prop
 
--- Moving from a point of the simplex towards a point of the effective domain enters it.
+-- For a signature matrix with entries in `[0, 1]`, moving from a point of the simplex towards a
+-- point of the effective domain enters the effective domain.
 private lemma combo_mem_effectiveDomain {P : Matrix (Fin s) (Fin v) ℝ}
     (hP : ∀ i j, P i j ∈ Icc (0 : ℝ) 1) {ca cr : Fin s → ℕ} {w d : Fin v → ℝ}
     (hw : w ∈ simplex v) (hd : d ∈ effectiveDomain P ca cr) {a b : ℝ} (ha : 0 ≤ a)
@@ -475,8 +480,8 @@ private lemma combo_mem_effectiveDomain {P : Matrix (Fin s) (Fin v) ℝ}
             (mul_lt_mul_of_pos_left ((hd.2 i).2 h) hb)
       _ = 1 := by linarith
 
--- When the effective domain is nonempty, the maximizers of the likelihood on the simplex are the
--- maximizers of `ℓ` on the effective domain.
+-- For a signature matrix with entries in `[0, 1]` and a nonempty effective domain, the maximizers
+-- of the likelihood on the simplex are the maximizers of `ℓ` on the effective domain.
 theorem isMaxOn_likelihood_iff {P : Matrix (Fin s) (Fin v) ℝ}
     (hP : ∀ i j, P i j ∈ Icc (0 : ℝ) 1) {ca cr : Fin s → ℕ}
     (hD : (effectiveDomain P ca cr).Nonempty) (w : Fin v → ℝ) :
@@ -504,7 +509,8 @@ theorem isMaxOn_likelihood_iff {P : Matrix (Fin s) (Fin v) ℝ}
     · rw [likelihood_eq_zero hP hx hxD]
       exact (likelihood_pos hwD).le
 
--- Every local maximizer of the likelihood on the simplex is a global maximizer.
+-- For a signature matrix with entries in `[0, 1]`, every local maximizer of the likelihood on the
+-- simplex is a global maximizer.
 theorem isMaxOn_of_isLocalMaxOn_likelihood {P : Matrix (Fin s) (Fin v) ℝ}
     (hP : ∀ i j, P i j ∈ Icc (0 : ℝ) 1) {ca cr : Fin s → ℕ} {w : Fin v → ℝ}
     (hw : w ∈ simplex v) (hloc : IsLocalMaxOn (likelihood P ca cr) (simplex v) w) :
@@ -539,8 +545,8 @@ theorem isMaxOn_of_isLocalMaxOn_likelihood {P : Matrix (Fin s) (Fin v) ℝ}
   · refine isMaxOn_iff.2 fun x hx => ?_
     rw [likelihood_eq_zero hP hx fun h => hD ⟨x, h⟩, likelihood_eq_zero hP hw fun h => hD ⟨w, h⟩]
 
--- When the effective domain is nonempty and `ℓ` is strictly concave on it, the likelihood has
--- exactly one maximizer on the simplex.
+-- For a signature matrix with entries in `[0, 1]`, a nonempty effective domain and `ℓ` strictly
+-- concave on it, the likelihood has exactly one maximizer on the simplex.
 theorem existsUnique_isMaxOn_likelihood {P : Matrix (Fin s) (Fin v) ℝ}
     (hP : ∀ i j, P i j ∈ Icc (0 : ℝ) 1) {ca cr : Fin s → ℕ}
     (hD : (effectiveDomain P ca cr).Nonempty)
@@ -554,8 +560,8 @@ theorem existsUnique_isMaxOn_likelihood {P : Matrix (Fin s) (Fin v) ℝ}
   have h2 := (isMaxOn_likelihood_iff hP hD y).1 hy
   exact hstrict.eq_of_isMaxOn h2.2 h1.2 h2.1 h1.1
 
--- On the simplex, the likelihood is the probability of the counts under independent binomial
--- sampling of the reads at each site.
+-- For a signature matrix with entries in `[0, 1]`, the likelihood at a point of the simplex is the
+-- probability of the counts under independent binomial sampling of the reads at each site.
 theorem likelihood_eq_prod_binomial {P : Matrix (Fin s) (Fin v) ℝ}
     (hP : ∀ i j, P i j ∈ Icc (0 : ℝ) 1) (ca cr : Fin s → ℕ) {w : Fin v → ℝ}
     (hw : w ∈ simplex v) :
@@ -568,7 +574,7 @@ theorem likelihood_eq_prod_binomial {P : Matrix (Fin s) (Fin v) ℝ}
 
 /-! ### The statement of the page -/
 
-/-- **Concave likelihood for variant proportions in pooled viral sequencing** (Valieris et al.).
+/-- **Concave log-likelihood for variant proportions in pooled viral sequencing.**
 Let `P` be an `s × v` signature matrix with entries in `[0, 1]`, `ca i` and `cr i` the alternate
 and reference read counts at site `i`, `S = simplex v` the simplex of proportions `w`
 (`w j ≥ 0`, `∑ j, w j = 1`), `L = likelihood P ca cr`, `ℓ = logLikelihood P ca cr` and
