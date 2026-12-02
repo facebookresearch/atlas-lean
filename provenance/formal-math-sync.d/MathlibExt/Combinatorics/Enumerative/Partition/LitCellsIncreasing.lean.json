@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/Partition/LitCellsIncreasing.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e425e3fcc4b0054b47f4ce9fc499e4f4476ee0da2d851a3e7f09ff54cad7a696", "rationale": "Moved from WantedExt/Combinatorics/Enumerative/Partition/LitCellsPartitionsWanted.lean when the lit-cell generating function was proved. The moved declarations retain their names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/Enumerative/Partition/LitCellsPartitionsWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Move the lit-node statistic and prove its generating function by reusing the total-parts coefficient formula and conjugation. Also: Move the proved one-part lit-node lemma verbatim next to the corresponding lit-cell lemma, and name the shared conjugation lemma in the module references. Also: Extract the first-row width identity from the conjugation argument as rowLen_zero_eq_sup_parts."}
+  ]
+}

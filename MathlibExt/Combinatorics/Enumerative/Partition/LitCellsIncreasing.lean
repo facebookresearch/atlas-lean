@@ -9,9 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Combinatorics.Enumerative.Partition.Basic
+public import Mathlib.Combinatorics.Enumerative.Partition.YoungDiagram
 public import Mathlib.RingTheory.PowerSeries.Inverse
 public import Mathlib.RingTheory.PowerSeries.PiTopology
-import Mathlib.Combinatorics.Enumerative.Partition.YoungDiagram
 import Mathlib.Tactic.LinearCombination
 import MathlibExt.Combinatorics.Enumerative.Partition.Counting
 
@@ -77,6 +77,25 @@ public theorem litNodesIncreasing_indiscrete {n : ℕ} (hn : n ≠ 0) :
     litNodesIncreasing (Nat.Partition.indiscrete n) = n := by
   simp [litNodesIncreasing, hn]
 
+/-- **First row length equals the largest part.** For any partition of a natural number,
+including the empty partition, the length of row zero of its Young diagram is the supremum
+of its parts. -/
+public theorem rowLen_zero_eq_sup_parts {n : ℕ} (p : Nat.Partition n) :
+    (YoungDiagram.ofPartition p).rowLen 0 = p.parts.sup := by
+  let μ := YoungDiagram.ofPartition p
+  have hparts : (μ.rowLens : Multiset ℕ) = p.parts := by simp [μ]
+  rw [← hparts]
+  apply le_antisymm
+  · by_cases h : 0 < μ.rowLen 0
+    · apply Multiset.le_sup
+      have hcol := YoungDiagram.mem_iff_lt_colLen.mp (YoungDiagram.mem_iff_lt_rowLen.mpr h)
+      exact List.mem_map.mpr ⟨0, List.mem_range.mpr hcol, rfl⟩
+    · exact (Nat.eq_zero_of_not_pos h).le.trans (Nat.zero_le _)
+  · apply Multiset.sup_le.mpr
+    intro b hb
+    obtain ⟨i, _, rfl⟩ := List.mem_map.mp (show b ∈ μ.rowLens from hb)
+    exact μ.rowLen_anti 0 i (Nat.zero_le i)
+
 namespace litCellsIncreasing_generatingFunction
 
 open Finset PowerSeries.WithPiTopology
@@ -86,20 +105,9 @@ private abbrev P : ℤ⟦X⟧ := mk fun n => (Fintype.card (Nat.Partition n) : �
 -- Transposing the diagram exchanges the largest part and the number of parts.
 private theorem card_conjugate {n : ℕ} (p : Nat.Partition n) :
     p.conjugate.parts.card = p.parts.sup := by
-  let μ := YoungDiagram.ofPartition p
-  have hparts : (μ.rowLens : Multiset ℕ) = p.parts := by simp [μ]
-  change ((μ.transpose.rowLens : Multiset ℕ).card) = _
-  rw [Multiset.coe_card, YoungDiagram.length_rowLens, YoungDiagram.colLen_transpose, ← hparts]
-  apply le_antisymm
-  · by_cases h : 0 < μ.rowLen 0
-    · apply Multiset.le_sup
-      have hcol := YoungDiagram.mem_iff_lt_colLen.mp (YoungDiagram.mem_iff_lt_rowLen.mpr h)
-      exact List.mem_map.mpr ⟨0, List.mem_range.mpr hcol, rfl⟩
-    · omega
-  · apply Multiset.sup_le.mpr
-    intro b hb
-    obtain ⟨i, _, rfl⟩ := List.mem_map.mp (show b ∈ μ.rowLens from hb)
-    exact μ.rowLen_anti 0 i (Nat.zero_le i)
+  change (((YoungDiagram.ofPartition p).transpose.rowLens : Multiset ℕ).card) = _
+  rw [Multiset.coe_card, YoungDiagram.length_rowLens, YoungDiagram.colLen_transpose,
+    rowLen_zero_eq_sup_parts]
 
 -- Removing a rectangle of k rows of length v shifts the generating function by k*v.
 private theorem coeff_shift (n v k : ℕ) (hv : 0 < v) :

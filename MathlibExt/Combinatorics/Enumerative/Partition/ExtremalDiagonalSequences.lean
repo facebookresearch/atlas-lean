@@ -16,6 +16,7 @@ import Mathlib.Combinatorics.Enumerative.Partition.Glaisher
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.Range
 import Mathlib.Tactic.Ring
+import MathlibExt.Combinatorics.Enumerative.Partition.LitCellsIncreasing
 
 /-!
 # Diagonal sequences of the maximal and minimal partitions
@@ -76,7 +77,8 @@ particular it is constant on each diagonal class.
   Theorem 7.B.5 (https://doi.org/10.1007/978-0-387-68276-1).
 * Michael Neubauer and Harmony Vargas, *Diagonal Sequences of Integer Partitions*, INTEGERS 25
   (2025), Article A60, pp. 1–17, Proposition 3 (p. 6). The proof here uses the row-end count
-  `rowEnds_eq_sum_replicate` and the crossing lemma `mem_of_le_of_le` in this module.
+  `rowEnds_eq_sum_replicate` and the crossing lemma `mem_of_le_of_le` in this module, and
+  `rowLen_zero_eq_sup_parts` in `MathlibExt.Combinatorics.Enumerative.Partition.LitCellsIncreasing`.
 * The row-end construction reuses `rowEnds_bijOn` in this module,
   `MathlibExt.Combinatorics.Enumerative.Partition.ExtremalDiagonalSequences`, and follows the
   fixed-suffix step of `card_diagonalClass_filter_eq_ncard_freeWords` here.
@@ -1505,24 +1507,7 @@ public theorem sup_parts_mem_diagonalFirstPartSet {n : ℕ} (p : Nat.Partition n
   let μ := YoungDiagram.ofPartition p
   let a := p.parts.sup
   let L := q + ∑ i ∈ Icc 1 q, s i
-  have htop : μ.rowLen 0 = a := by
-    apply le_antisymm
-    · by_cases hz : μ.rowLen 0 = 0
-      · simp [hz]
-      · have hi : 0 < μ.rowLens.length := length_rowLens.symm ▸
-          mem_iff_lt_colLen.mp (mem_iff_lt_rowLen.mpr (Nat.pos_of_ne_zero hz) : (0, 0) ∈ μ)
-        have hm : μ.rowLen 0 ∈ μ.rowLens := by
-          rw [← get_rowLens (h := hi)]
-          exact List.getElem_mem hi
-        apply Multiset.le_sup
-        rw [← coe_rowLens p]
-        exact Multiset.mem_coe.mpr hm
-    · apply Multiset.sup_le.mpr
-      intro x hx
-      rw [← coe_rowLens p, Multiset.mem_coe] at hx
-      obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hx
-      rw [get_rowLens]
-      exact μ.rowLen_anti 0 i (Nat.zero_le i)
+  have htop : μ.rowLen 0 = a := rowLen_zero_eq_sup_parts p
   have hfull (j : ℕ) (hj : j ∈ Icc 1 q) : diagonalSequence p.parts j = j := by
     obtain ⟨hjpos, hjq⟩ := mem_Icc.mp hj
     have h := (le_normalForm q s j j hjpos).mpr ⟨le_rfl, hjq, hjq.trans (Nat.le_add_right ..)⟩
