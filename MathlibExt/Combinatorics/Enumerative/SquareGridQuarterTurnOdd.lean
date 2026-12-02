@@ -48,6 +48,13 @@ Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylind
 @[expose] public def cellR3 (n : ℕ) (c : ZMod n × ZMod n) : ZMod n × ZMod n :=
   (c.2, -1 - c.1)
 
+/- Coordinate equations for using the two cell maps without unfolding them. -/
+public theorem cellR_apply (n : ℕ) (c : ZMod n × ZMod n) :
+    cellR n c = (-1 - c.2, c.1) := rfl
+
+public theorem cellR3_apply (n : ℕ) (c : ZMod n × ZMod n) :
+    cellR3 n c = (c.2, -1 - c.1) := rfl
+
 /-- **Transport of fixed tilings.** A bijection intertwining two cell maps induces a bijection
 of the tilings fixed by those cell maps with the same tile permutation. -/
 public def fixedTilingsCongr {A B T : Type*} (e : A ≃ B) (f : A → A) (g : B → B)
