@@ -15,6 +15,7 @@ public import Mathlib.Probability.Independence.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import MathlibExt.GameTheory.StrategicGame
+public import MathlibExt.Probability.Statistics.ExactTests.MultinomialTotals
 import Mathlib.Analysis.MeanInequalities
 import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
@@ -1808,12 +1809,13 @@ open Finset
 * **`k` environments.** Let `o` be a `k × k` fitness matrix, phenotype `j` having fitness `o i j`
   in environment `i`, with `0 ≤ o i j`, `o i j < o i i` for `j ≠ i` and `1 < o i i`, and let the
   environments `X t` be measurable and independent with `P(X t = i) = p i`, for a point `p` of
-  the simplex. Write `ō_i(f) = ∑ j, o i j * f j` and `W_n(f) = ∏_{t < n} ō_{X t}(f)`, the
-  lineage size. Then for every strategy `f` of the simplex: `W_n(f) = ∏ i, ō_i(f) ^ H_i`, with
-  `H_i` the number of generations `t < n` with `X t = i`; almost surely `W_n(f) ^ (1 / n)` tends
-  to the growth rate `G(f) = ∏ i, ō_i(f) ^ p i`; a Kelly strategy, maximizing `G` over the
-  simplex, exists; and `f` maximizes `G` exactly when `G(f) > 0` and `f` maximizes `E[log W_1]`
-  among the strategies of positive growth rate.
+  the simplex. Write `ō_i(f) = ∑ j, o i j * f j`, `W_n(f) = ∏_{t < n} ō_{X t}(f)`, the lineage
+  size, and `H_i` for the number of generations `t < n` with `X t = i`. Then for every `n` the
+  count vector `H = (H_i)` has under `P` the multinomial law with `n` trials and cell
+  probabilities `p`; for every strategy `f` of the simplex, `W_n(f) = ∏ i, ō_i(f) ^ H_i`, and
+  almost surely `W_n(f) ^ (1 / n)` tends to the growth rate `G(f) = ∏ i, ō_i(f) ^ p i`; a Kelly
+  strategy, maximizing `G` over the simplex, exists; and `f` maximizes `G` exactly when
+  `G(f) > 0` and `f` maximizes `E[log W_1]` among the strategies of positive growth rate.
 * **Two environments.** Index the environments and the phenotypes `1, 2` by `0, 1`, and let
   `0 ≤ o i j`, `o₀₁ < o₀₀`, `o₁₀ < o₁₁`, `1 < o₀₀` and `1 < o₁₁`. For `p ∈ [0, 1]`, the
   probability of environment `0`, the strategies maximizing `G = growthRate o ![p, 1 - p]` over
@@ -1855,6 +1857,8 @@ theorem kelly_bet_hedging_unique_competitive_equilibrium {Ω : Type*} [Measurabl
       (∀ t, Measurable (X t)) → iIndepFun X P → (∀ t i, P.real {ω | X t ω = i} = p.weights i) →
       (∀ (f : StdSimplex ℝ (Fin k)) (n : ℕ) (ω : Ω), lineageSize o f.weights (X · ω) n =
           ∏ i, (o *ᵥ f.weights) i ^ #{t ∈ range n | X t ω = i}) ∧
+      (∀ n : ℕ, HasLaw (fun ω i => #{t ∈ range n | X t ω = i})
+        (multinomial n p.weights (fun i => p.weights_nonneg i) p.total_of_fintype).toMeasure P) ∧
       (∀ f : StdSimplex ℝ (Fin k), ∀ᵐ ω ∂P,
         Tendsto (fun n : ℕ => lineageSize o f.weights (X · ω) n ^ (1 / (n : ℝ))) atTop
           (𝓝 (growthRate o p.weights f.weights))) ∧
@@ -1933,6 +1937,8 @@ theorem kelly_bet_hedging_unique_competitive_equilibrium {Ω : Type*} [Measurabl
   · intro k o p X ho hlt hone hX hind hlaw
     have hdiag : ∀ i, 0 < o i i := fun i => zero_lt_one.trans (hone i)
     refine ⟨fun f n ω => lineageSize_eq_prod_pow o f.weights _ n,
+      fun n => MathlibExt.Probability.Statistics.ExactTests.hasLaw_counts_multinomial hX hind hlaw
+        (fun i => p.weights_nonneg i) p.total_of_fintype n,
       fun f => tendsto_lineageSize_rpow_ae ho (fun j => f.weights_nonneg j) hX hind hlaw,
       exists_forall_growthRate_le o p, fun f => forall_growthRate_le_iff ho hdiag hX hlaw f⟩
   · intro o ho h0 h1 _ _
