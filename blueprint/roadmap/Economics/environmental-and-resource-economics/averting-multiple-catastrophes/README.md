@@ -11,6 +11,8 @@ Willingness to pay for averting several catastrophes is not additive, but in uti
 - [Which catastrophes to avert: benefits add, costs multiply](which-catastrophes-to-avert.md)
 - [Utility-based benefits of averting catastrophes add up](benefits-of-averting-catastrophes-add.md)
 - [Rules for choosing which catastrophes to avert](rules-for-choosing-which-catastrophes-to-avert.md): pruning and comparison rules, and a single catastrophe at high risk aversion
+- [With logarithmic utility, catastrophes can be averted one at a time](with-log-utility-catastrophes-can-be-averted-separately.md): the separable case
+- [Willingness to pay to make a catastrophe less likely](willingness-to-pay-to-make-a-catastrophe-less-likely.md): partial alleviation
 - [Multiple-catastrophe consumption model and willingness to pay](multiple-catastrophe-model-and-willingness-to-pay.md)
 
 ## Sources
