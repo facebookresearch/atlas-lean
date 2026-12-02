@@ -49,8 +49,8 @@ example : IsCollision mod4 (0, 4) :=
 /-- The collision finder for `mod4` over `five` wins with probability `1`. -/
 theorem collAdvantage_finder_mod4 (m₀ : Fin 5) :
     collAdvantage ⟨PMF.pure (), fun _ => mod4⟩ (finder mod4 five m₀) = 1 :=
-  (search_spec five (by decide)).2.2.1 Finset.univ mod4 (fun _ => Finset.mem_univ _)
-    (by simp [five]) m₀
+  ((search_spec five (by decide)).2.2.1 Finset.univ mod4 (fun _ => Finset.mem_univ _)
+    (by simp [five])).2 m₀
 
 /-! ### Two-bit digests -/
 
@@ -62,7 +62,7 @@ example : (search five).run twoBits = some (0, 4) := by decide
 /-- `2 ^ 2 + 1 = 5` distinct messages suffice for two-bit digests. -/
 theorem collAdvantage_finder_twoBits (m₀ : Fin 5) :
     collAdvantage ⟨PMF.pure (), fun _ => twoBits⟩ (finder twoBits five m₀) = 1 :=
-  (search_spec (T := BitVec 2) five (by decide)).2.2.2 2 twoBits rfl m₀
+  ((search_spec (T := BitVec 2) five (by decide)).2.2.2 2 twoBits rfl).2 m₀
 
 /-! ### The counting hypothesis is needed -/
 

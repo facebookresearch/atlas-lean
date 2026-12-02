@@ -33,7 +33,8 @@ found, or the non-collision `(m₀, m₀)` when the search fails.
 * for every `f : M → T`, every pair the search returns is a collision of `f`
   (`Framework.IsCollision`);
 * if `f : M → T` takes values in a finite set `D` with `|D| < s`, the search finds a collision with
-  probability `1`: for every `m₀`, `finder f ms m₀` has collision advantage `1`;
+  probability `1`: it does not fail, and for every `m₀`, `finder f ms m₀` has collision advantage
+  `1`;
 * for `ℓ`-bit digests, `f : M → BitVec ℓ`, `2 ^ ℓ + 1` distinct messages suffice.
 
 The third clause is the pigeonhole principle (`Finset.exists_ne_map_eq_of_card_lt_of_maps_to`)
@@ -204,28 +205,32 @@ none. Then:
 * for every `f : M → T`, every pair the search returns is a collision of `f`, two distinct
   messages with equal digests (`IsCollision`);
 * if `f : M → T` takes values in a finite set `D` with `|D| < s`, the search finds a collision
-  with probability `1`: for every `m₀ : M`, the collision finder `finder f ms m₀`, which runs the
-  search against `f` and outputs the pair found, or the non-collision `(m₀, m₀)` if the search
-  fails, wins the collision game `collGame` of `f`, as a hash family with a single key, with
-  probability `1`;
-* for `ℓ`-bit digests, `2 ^ ℓ + 1` distinct messages suffice: if `s = 2 ^ ℓ + 1`, then for every
-  `f : M → BitVec ℓ` and every `m₀ : M`, the collision finder `finder f ms m₀` wins with
-  probability `1`.
+  with probability `1`: it does not fail, and for every `m₀ : M` the collision finder
+  `finder f ms m₀`, which runs the search against `f` and outputs the pair found, or the
+  non-collision `(m₀, m₀)` if the search fails, wins the collision game `collGame` of `f`, as a
+  hash family with a single key, with probability `1`;
+* for `ℓ`-bit digests, `2 ^ ℓ + 1` distinct messages suffice: if `s = 2 ^ ℓ + 1`, the same holds
+  for every `f : M → BitVec ℓ`.
 
 Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6, 2023,
 Section 8.3. -/
 theorem search_spec (ms : List M) (hms : ms.Nodup) :
     (∀ f : M → T, (search ms).queries f = ms) ∧
     (∀ (f : M → T) (p : M × M), (search ms).run f = some p → IsCollision f p) ∧
-    (∀ (D : Finset T) (f : M → T), (∀ m, f m ∈ D) → D.card < ms.length → ∀ m₀ : M,
-      collAdvantage ⟨PMF.pure (), fun _ => f⟩ (finder f ms m₀) = 1) ∧
-    (∀ (ℓ : ℕ) (f : M → BitVec ℓ), ms.length = 2 ^ ℓ + 1 → ∀ m₀ : M,
-      collAdvantage ⟨PMF.pure (), fun _ => f⟩ (finder f ms m₀) = 1) := by
+    (∀ (D : Finset T) (f : M → T), (∀ m, f m ∈ D) → D.card < ms.length →
+      ((search ms).run f).isSome ∧
+        ∀ m₀ : M, collAdvantage ⟨PMF.pure (), fun _ => f⟩ (finder f ms m₀) = 1) ∧
+    (∀ (ℓ : ℕ) (f : M → BitVec ℓ), ms.length = 2 ^ ℓ + 1 →
+      ((search ms).run f).isSome ∧
+        ∀ m₀ : M, collAdvantage ⟨PMF.pure (), fun _ => f⟩ (finder f ms m₀) = 1) := by
   refine ⟨queries_search ms, fun _ _ => isCollision_of_run_search,
-    fun _ _ hD hs => collAdvantage_finder hms hD hs, fun ℓ f hs => ?_⟩
-  refine collAdvantage_finder hms (D := Finset.univ) (fun _ => Finset.mem_univ _) ?_
-  rw [Finset.card_univ, ← FinEnum.card_eq_fintypeCard, FinEnum.card_bitVec, hs]
-  exact Nat.lt_succ_self _
+    fun _ _ hD hs => ⟨isSome_run_search hms hD hs, collAdvantage_finder hms hD hs⟩,
+    fun ℓ f hs => ?_⟩
+  have hcard : (Finset.univ : Finset (BitVec ℓ)).card < ms.length := by
+    rw [Finset.card_univ, ← FinEnum.card_eq_fintypeCard, FinEnum.card_bitVec, hs]
+    exact Nat.lt_succ_self _
+  exact ⟨isSome_run_search hms (fun _ => Finset.mem_univ _) hcard,
+    collAdvantage_finder hms (fun _ => Finset.mem_univ _) hcard⟩
 
 end Search
 
