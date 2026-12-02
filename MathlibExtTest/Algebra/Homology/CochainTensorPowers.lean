@@ -50,6 +50,103 @@ private abbrev K : CochainComplex (ModuleCat ℤ) ℤ :=
       simp
     · simp [h])
 
+
+namespace BinaryOnly
+
+local instance binaryTensors : ∀ X Y : GradedObject ℤ (ModuleCat ℤ),
+    GradedObject.HasTensor X Y := by
+  intro X Y
+  dsimp only [GradedObject.HasTensor, GradedObject.HasMap]
+  intro i
+  infer_instance
+
+private abbrev Z : ModuleCat ℤ := ModuleCat.of ℤ ℤ
+private abbrev I : CochainComplex (ModuleCat ℤ) ℤ :=
+  HomologicalComplex.tensorUnit (ModuleCat ℤ) (ComplexShape.up ℤ)
+private abbrev P1 := (CochainComplex.binaryTensorPower (R := ℤ) 1).obj K
+private abbrev unitCoordinate : I.X 0 ≅ Z :=
+  HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0 Z
+private def double : K ⟶ K := (2 : ℤ) • 𝟙 K
+
+private def componentDetector : I.X 0 ⊗ K.X 0 ⟶ Z :=
+  (unitCoordinate.hom ⊗ₘ ModuleCat.ofHom (LinearMap.fst ℤ ℤ ℤ)) ≫ (λ_ Z).hom
+
+private def selectedDetector (p q : ℤ) : I.X p ⊗ K.X q ⟶ Z :=
+  if hp : p = 0 then
+    if hq : q = 0 then
+      eqToHom (congrArg₂ (fun i j => I.X i ⊗ K.X j) hp hq) ≫ componentDetector
+    else 0
+  else 0
+
+private def detector : P1.X 0 ⟶ Z :=
+  HomologicalComplex.mapBifunctorDesc (K₁ := I) (K₂ := K)
+    (F := curriedTensor (ModuleCat ℤ)) (c := ComplexShape.up ℤ)
+    (fun p q _ => selectedDetector p q)
+
+private def input : P1.X 0 :=
+  (HomologicalComplex.ιTensorObj I K 0 0 0 rfl).hom
+    (unitCoordinate.inv.hom 1 ⊗ₜ[ℤ] ((1, 0) : ℤ × ℤ))
+
+private lemma componentDetector_value (x : ℤ × ℤ) :
+    componentDetector.hom (unitCoordinate.inv.hom 1 ⊗ₜ[ℤ] x) = x.1 := by
+  change (TensorProduct.lid ℤ ℤ)
+    (TensorProduct.map unitCoordinate.hom.hom (LinearMap.fst ℤ ℤ ℤ)
+      (unitCoordinate.inv.hom 1 ⊗ₜ[ℤ] x)) = x.1
+  have hc : unitCoordinate.hom.hom (unitCoordinate.inv.hom (1 : ℤ)) = 1 :=
+    ModuleCat.hom_inv_apply unitCoordinate 1
+  erw [TensorProduct.map_tmul, hc]
+  simpa only [one_smul] using (TensorProduct.lid_tmul (R := ℤ) (M := ℤ) x.1 (1 : ℤ))
+
+private lemma detector_ι : HomologicalComplex.ιTensorObj I K 0 0 0 rfl ≫ detector =
+    componentDetector := by
+  dsimp only [detector]
+  rw [HomologicalComplex.ι_mapBifunctorDesc]
+  simp only [selectedDetector, dif_pos rfl, eqToHom_refl, Category.id_comp]
+
+private lemma detector_point (x : ℤ × ℤ) :
+    detector.hom ((HomologicalComplex.ιTensorObj I K 0 0 0 rfl).hom
+      (unitCoordinate.inv.hom 1 ⊗ₜ[ℤ] x)) = x.1 := by
+  have h := LinearMap.congr_fun (congrArg ModuleCat.Hom.hom detector_ι)
+    (unitCoordinate.inv.hom 1 ⊗ₜ[ℤ] x)
+  change detector.hom ((HomologicalComplex.ιTensorObj I K 0 0 0 rfl).hom
+    (unitCoordinate.inv.hom 1 ⊗ₜ[ℤ] x)) =
+      componentDetector.hom (unitCoordinate.inv.hom 1 ⊗ₜ[ℤ] x) at h
+  exact h.trans (componentDetector_value x)
+
+private lemma map_one : (CochainComplex.binaryTensorPower (R := ℤ) 1).map double =
+    HomologicalComplex.tensorHom (𝟙 I) double :=
+  CochainComplex.binaryTensorPower_map_succ double 0
+
+private lemma double_value : (double.f 0).hom ((1, 0) : ℤ × ℤ) = (2, 0) := by
+  change (2 : ℤ) • ((1, 0) : ℤ × ℤ) = (2, 0)
+  norm_num
+
+private lemma binary_double_value : detector.hom
+    ((((CochainComplex.binaryTensorPower (R := ℤ) 1).map double).f 0).hom input) = 2 := by
+  have hv :
+      ((((CochainComplex.binaryTensorPower (R := ℤ) 1).map double).f 0).hom input) =
+        (HomologicalComplex.ιTensorObj I K 0 0 0 rfl).hom
+          (unitCoordinate.inv.hom 1 ⊗ₜ[ℤ] ((2, 0) : ℤ × ℤ)) := by
+    rw [map_one]
+    have h := HomologicalComplex.ι_tensorHom_apply (𝟙 I) double 0 0 0 rfl
+      (unitCoordinate.inv.hom (1 : ℤ)) ((1, 0) : ℤ × ℤ)
+    change ((HomologicalComplex.tensorHom (𝟙 I) double).f 0).hom input =
+      (HomologicalComplex.ιTensorObj I K 0 0 0 rfl).hom
+        (unitCoordinate.inv.hom 1 ⊗ₜ[ℤ] (double.f 0).hom ((1, 0) : ℤ × ℤ)) at h
+    erw [double_value] at h
+    exact h
+  exact (congrArg detector.hom hv).trans (detector_point (2, 0))
+
+example : detector.hom input = 1 ∧ detector.hom
+    ((((CochainComplex.binaryTensorPower (R := ℤ) 1).map double).f 0).hom input) = 2 ∧
+    detector.hom
+      ((((CochainComplex.binaryTensorPower (R := ℤ) 1).map double).f 0).hom input) ≠ 1 := by
+  refine ⟨detector_point (1, 0), binary_double_value, ?_⟩
+  rw [binary_double_value]
+  norm_num
+
+end BinaryOnly
+
 private instance (X Y Z : GradedObject ℤ (ModuleCat ℤ)) :
     GradedObject.HasGoodTensor₁₂Tensor X Y Z := by
   intro i j
@@ -181,5 +278,55 @@ example : degreeTwoDetector ((K ⊗ K).d 1 2 oddInput) = -1 := by
     LinearMap.neg_apply, pure_product, oddInput] using! hv
 
 example : (-1 : ℤ) ≠ 1 := by norm_num
+
+
+private def evenInput : (K ⊗ K).X 2 :=
+  (HomologicalComplex.ιTensorObj K K 2 0 2 (by norm_num)).hom (a ⊗ₜ[ℤ] a)
+
+private def degreeThreeDetector : (K ⊗ K).X 3 ⟶ ModuleCat.of ℤ ℤ :=
+  HomologicalComplex.mapBifunctorDesc (K₁ := K) (K₂ := K)
+    (F := curriedTensor (ModuleCat ℤ)) (c := ComplexShape.up ℤ)
+    (fun p q _ => if p = 2 ∧ q = 1 then productDetector else 0)
+
+private lemma K_d_two_three : K.d 2 3 = 0 := by
+  change CochainComplex.of.d (fun _ : ℤ => V)
+    (fun i => if i = 0 then nilpotent else 0) 2 (2 + 1) = 0
+  rw [CochainComplex.of_d]
+  rfl
+
+private lemma degreeThreeDetector_ι :
+    HomologicalComplex.ιTensorObj K K 2 1 3 (by norm_num) ≫ degreeThreeDetector =
+      productDetector := by
+  dsimp only [degreeThreeDetector]
+  rw [HomologicalComplex.ι_mapBifunctorDesc]
+  rfl
+
+private lemma evenDifferential :
+    HomologicalComplex.ιTensorObj K K 2 0 2 (by norm_num) ≫ (K ⊗ K).d 2 3 =
+      (𝟙 V ⊗ₘ nilpotent) ≫ HomologicalComplex.ιTensorObj K K 2 1 3 (by norm_num) := by
+  have h := HomologicalComplex.ι_tensorObj_d K K 2 0 2 (by norm_num)
+  have h23 : K.d 2 (2 + 1) = 0 := K_d_two_three
+  have h01 : K.d 0 (0 + 1) = nilpotent := K_d_zero_one
+  have hs : (2 : ℤ).negOnePow = (1 : ℤˣ) := by decide
+  erw [h23, h01] at h
+  simp only [CategoryTheory.Functor.map_zero, NatTrans.app_zero, zero_comp, zero_add,
+    hs, Units.smul_def, Units.val_one, one_smul] at h
+  simpa only [MonoidalCategory.id_tensorHom] using! h
+
+private lemma even_value : degreeThreeDetector ((K ⊗ K).d 2 3 evenInput) = 1 := by
+  have h : (HomologicalComplex.ιTensorObj K K 2 0 2 (by norm_num) ≫
+      (K ⊗ K).d 2 3) ≫ degreeThreeDetector =
+        (𝟙 V ⊗ₘ nilpotent) ≫ productDetector := by
+    erw [evenDifferential]
+    simp only [Category.assoc, degreeThreeDetector_ι]
+  have hv := congrArg
+    (fun f : MonoidalCategory.tensorObj V V ⟶ ModuleCat.of ℤ ℤ => f.hom (a ⊗ₜ[ℤ] a)) h
+  simpa only [ModuleCat.hom_comp, LinearMap.comp_apply, pure_product, evenInput] using! hv
+
+example : degreeThreeDetector ((K ⊗ K).d 2 3 evenInput) = 1 ∧
+    degreeThreeDetector ((K ⊗ K).d 2 3 evenInput) ≠ -1 := by
+  refine ⟨even_value, ?_⟩
+  rw [even_value]
+  norm_num
 
 end MathlibExtTest.CochainTensorPowers

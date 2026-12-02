@@ -138,4 +138,216 @@ example : classOne + 0 = classOne := add_zero classOne
 
 example : (1 : HomogeneousLocalization A S) • classOne = classOne := one_smul _ _
 
+
+private abbrev shiftedRegular := (GradedModuleCat.shift (𝒜 := A) 2).obj regular
+
+private lemma shifted_x1_mem : x1 ∈ shiftedRegular.grade (-1) := by
+  change x1 ∈ GradedModuleCat.gradedRingObjectGrade (𝒜 := A) 1
+  rw [GradedModuleCat.gradedRingObject_grade_of_nonneg 1 (by decide)]
+  exact MvPolynomial.isHomogeneous_X (R := ℚ) 1
+
+private lemma shifted_product_mem : x0 * x1 ∈ shiftedRegular.grade 0 := by
+  change x0 * x1 ∈ GradedModuleCat.gradedRingObjectGrade (𝒜 := A) 2
+  rw [GradedModuleCat.gradedRingObject_grade_of_nonneg 2 (by decide)]
+  exact SetLike.mul_mem_graded
+    (MvPolynomial.isHomogeneous_X (R := ℚ) 0)
+    (MvPolynomial.isHomogeneous_X (R := ℚ) 1)
+
+private def shiftedPieces : ⨁ i : ℤ, shiftedRegular.grade i :=
+  letI : DirectSum.Decomposition shiftedRegular.grade := shiftedRegular.decomposition
+  DirectSum.decompose shiftedRegular.grade (x1 + x0 * x1)
+
+private lemma shiftedPieces_value : shiftedPieces =
+    DirectSum.of _ (-1) ⟨x1, shifted_x1_mem⟩ +
+      DirectSum.of _ 0 ⟨x0 * x1, shifted_product_mem⟩ := by
+  letI : DirectSum.Decomposition shiftedRegular.grade := shiftedRegular.decomposition
+  change DirectSum.decompose shiftedRegular.grade (x1 + x0 * x1) = _
+  rw [DirectSum.decompose_add,
+    DirectSum.decompose_of_mem (ℳ := shiftedRegular.grade) shifted_x1_mem,
+    DirectSum.decompose_of_mem (ℳ := shiftedRegular.grade) shifted_product_mem]
+
+private lemma shifted_minus_one_value : (shiftedPieces (-1) : R) = x1 := by
+  rw [shiftedPieces_value]
+  simp [DirectSum.add_apply, DirectSum.of_eq_of_ne]
+
+private lemma shifted_zero_value : (shiftedPieces 0 : R) = x0 * x1 := by
+  rw [shiftedPieces_value]
+  simp [DirectSum.add_apply, DirectSum.of_eq_of_ne]
+
+example : shiftedPieces =
+    DirectSum.of _ (-1) ⟨x1, shifted_x1_mem⟩ +
+      DirectSum.of _ 0 ⟨x0 * x1, shifted_product_mem⟩ := shiftedPieces_value
+
+example : (shiftedPieces (-1) : R) = x1 ∧ (shiftedPieces 0 : R) = x0 * x1 ∧
+    (shiftedPieces (-1) : R) ≠ 0 ∧ (shiftedPieces 0 : R) ≠ 0 := by
+  refine ⟨shifted_minus_one_value, shifted_zero_value, ?_, ?_⟩
+  · rw [shifted_minus_one_value]
+    exact MvPolynomial.X_ne_zero 1
+  · rw [shifted_zero_value]
+    exact mul_ne_zero (MvPolynomial.X_ne_zero 0) (MvPolynomial.X_ne_zero 1)
+
+namespace ZeroDivisorLocalization
+
+private abbrev P := ℚ × ℚ
+private def zeroGrade (n : ℕ) : AddSubgroup P := if n = 0 then ⊤ else ⊥
+
+private def toZeroGrade : P →+ zeroGrade 0 where
+  toFun x := ⟨x, by simp [zeroGrade]⟩
+  map_zero' := rfl
+  map_add' _ _ := rfl
+
+private def zeroDecompose : P →+ ⨁ n : ℕ, zeroGrade n :=
+  (DirectSum.of (fun n => zeroGrade n) 0).comp toZeroGrade
+
+private instance zeroGradeRing : GradedRing zeroGrade where
+  one_mem := by simp [zeroGrade]
+  mul_mem := by
+    intro i j x y hx hy
+    by_cases hi : i = 0
+    · subst i
+      by_cases hj : j = 0
+      · subst j
+        simp [zeroGrade]
+      · have hy0 : y = 0 :=
+          (AddSubgroup.mem_bot).mp (by simpa only [zeroGrade, if_neg hj] using hy)
+        rw [hy0, mul_zero]
+        exact (zeroGrade (0 + j)).zero_mem
+    · have hx0 : x = 0 :=
+        (AddSubgroup.mem_bot).mp (by simpa only [zeroGrade, if_neg hi] using hx)
+      rw [hx0, zero_mul]
+      exact (zeroGrade (i + j)).zero_mem
+  decompose' := zeroDecompose
+  left_inv := by
+    intro x
+    change DirectSum.coeAddMonoidHom zeroGrade (DirectSum.of _ 0 (toZeroGrade x)) = x
+    exact DirectSum.coeAddMonoidHom_of zeroGrade 0 (toZeroGrade x)
+  right_inv := by
+    intro x
+    change zeroDecompose (DirectSum.coeAddMonoidHom zeroGrade x) = x
+    refine DirectSum.induction_on x ?_ ?_ ?_
+    · simp only [map_zero]
+    · intro n v
+      rw [DirectSum.coeAddMonoidHom_of]
+      by_cases hn : n = 0
+      · subst n
+        change DirectSum.of _ 0 (toZeroGrade (v : P)) = DirectSum.of _ 0 v
+        exact congrArg (DirectSum.of (fun n => zeroGrade n) 0)
+          (show toZeroGrade (v : P) = v by
+            apply Subtype.ext
+            rfl)
+      · have hv0 : (v : P) = 0 :=
+          (AddSubgroup.mem_bot).mp (by simpa only [zeroGrade, if_neg hn] using v.property)
+        have hv : v = 0 := Subtype.ext hv0
+        rw [hv]
+        simp only [ZeroMemClass.coe_zero, map_zero]
+    · intro x y hx hy
+      simp only [map_add, hx, hy]
+
+private abbrev e : P := (1, 0)
+private abbrev denominators : Submonoid P := Submonoid.powers e
+private abbrev zeroRegular := GradedModuleCat.gradedRingObject (𝒜 := zeroGrade)
+private abbrev Q := HomogeneousLocalizationModule (𝒜 := zeroGrade) zeroRegular denominators
+
+private def unitFraction : HomogeneousFraction (𝒜 := zeroGrade) zeroRegular denominators where
+  deg := 0
+  m := 1
+  m_mem := by
+    change (1 : P) ∈ GradedModuleCat.gradedRingObjectGrade (𝒜 := zeroGrade) 0
+    simp [GradedModuleCat.gradedRingObjectGrade, zeroGrade]
+  s := 1
+  s_mem := by simp [zeroGrade]
+  s_in_S := denominators.one_mem
+
+private def idempotentFraction :
+    HomogeneousFraction (𝒜 := zeroGrade) zeroRegular denominators where
+  deg := 0
+  m := e
+  m_mem := by
+    change e ∈ GradedModuleCat.gradedRingObjectGrade (𝒜 := zeroGrade) 0
+    simp [GradedModuleCat.gradedRingObjectGrade, zeroGrade]
+  s := 1
+  s_mem := by simp [zeroGrade]
+  s_in_S := denominators.one_mem
+
+private abbrev unitClass : Q := HomogeneousLocalizationModule.mk unitFraction
+private abbrev idempotentClass : Q := HomogeneousLocalizationModule.mk idempotentFraction
+
+private lemma denominator_first (s : P) (hs : s ∈ denominators) : s.1 = 1 := by
+  obtain ⟨n, rfl⟩ := hs
+  simp [e]
+
+private def firstCoordinate : Q → ℚ :=
+  Quotient.lift (fun c : HomogeneousFraction (𝒜 := zeroGrade) zeroRegular denominators =>
+    (c.m : P).1) (by
+      intro a b hab
+      obtain ⟨t, ht, hz⟩ := hab
+      have ht1 := denominator_first t ht
+      have ha1 := denominator_first a.s a.s_in_S
+      have hb1 := denominator_first b.s b.s_in_S
+      have h := congrArg (fun z : P => z.1) hz
+      change t.1 * (b.s.1 * (a.m : P).1 - a.s.1 * (b.m : P).1) = 0 at h
+      have hsub : (a.m : P).1 - (b.m : P).1 = 0 := by
+        simpa only [ht1, ha1, hb1, one_mul] using h
+      exact sub_eq_zero.mp hsub)
+
+private lemma coordinate_unit : firstCoordinate unitClass = 1 := rfl
+private lemma coordinate_idempotent : firstCoordinate idempotentClass = 1 := rfl
+private lemma coordinate_zero : firstCoordinate 0 = 0 := rfl
+
+private lemma unitClass_ne_zero : unitClass ≠ 0 := by
+  intro hz
+  have h := congrArg firstCoordinate hz
+  rw [coordinate_unit, coordinate_zero] at h
+  exact one_ne_zero h
+
+private lemma weak_classes_equal : unitClass = idempotentClass := by
+  apply Quotient.sound
+  refine ⟨e, Submonoid.mem_powers e, ?_⟩
+  change e * ((1 : P) * 1 - (1 : P) * e) = 0
+  norm_num [e]
+
+private def double : HomStruct (𝒜 := zeroGrade) zeroRegular zeroRegular :=
+  ⟨(LinearMap.id : P →ₗ[P] P) + LinearMap.id, by
+    intro i x hx
+    change x + x ∈ zeroRegular.grade i
+    exact (zeroRegular.grade i).add_mem hx hx⟩
+
+private lemma mapped_unit_value : firstCoordinate
+    (HomogeneousLocalizationModule.map double denominators unitClass) = 2 := by
+  change (((1 : P) + 1).1 : ℚ) = 2
+  norm_num
+
+private lemma mapped_idempotent_value : firstCoordinate
+    (HomogeneousLocalizationModule.map double denominators idempotentClass) = 2 := by
+  change ((e + e).1 : ℚ) = 2
+  norm_num [e]
+
+example : (1 : P) - e ≠ 0 ∧ e * ((1 : P) - e) = 0 ∧ e ∈ denominators := by
+  refine ⟨?_, ?_, Submonoid.mem_powers e⟩
+  · intro hz
+    have h := congrArg (fun z : P => z.2) hz
+    norm_num [e] at h
+  · norm_num [e]
+
+example : unitFraction ≠ idempotentFraction ∧ unitClass = idempotentClass ∧
+    firstCoordinate unitClass = 1 ∧ unitClass ≠ 0 := by
+  refine ⟨?_, weak_classes_equal, coordinate_unit, unitClass_ne_zero⟩
+  intro hz
+  have h := congrArg (fun c => (c.m : P).2) hz
+  norm_num [unitFraction, idempotentFraction, e] at h
+
+example : HomogeneousLocalizationModule.map double denominators unitClass =
+    HomogeneousLocalizationModule.map double denominators idempotentClass ∧
+    firstCoordinate (HomogeneousLocalizationModule.map double denominators unitClass) = 2 ∧
+    firstCoordinate (HomogeneousLocalizationModule.map double denominators idempotentClass) = 2 ∧
+    HomogeneousLocalizationModule.map double denominators unitClass ≠ 0 := by
+  refine ⟨congrArg (HomogeneousLocalizationModule.map double denominators)
+    weak_classes_equal, mapped_unit_value, mapped_idempotent_value, ?_⟩
+  intro hz
+  have h := congrArg firstCoordinate hz
+  rw [mapped_unit_value, coordinate_zero] at h
+  norm_num at h
+
+end ZeroDivisorLocalization
+
 end MathlibExtTest.GradedModules
