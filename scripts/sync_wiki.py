@@ -2363,13 +2363,16 @@ def retired_addresses() -> set[str]:
 
 
 def missing_named_folders(taxonomy: dict) -> list[str]:
-    """generate_wiki.missing_folders for the folders *taxonomy*'s placements name: a folder page on the disk that the
-    checkout tracks, as the batch reads it from Git (a folder page Git ignores is none); outside a checkout, the
-    disk alone."""
+    """generate_wiki.missing_folders for the folders *taxonomy*'s placements name: a folder page on the disk, a regular
+    file, that the checkout tracks, as the batch reads it from Git (a folder page Git ignores is none); in a revision's
+    tree written out for a check, or outside a checkout, the disk alone."""
     def has_folder_page(folder: str) -> bool:
         page = wiki.ROADMAP / folder / "README.md"
-        if not page.is_file():
+        if not page.is_file() or page.is_symlink():
             return False
+        if not wiki.ROADMAP.is_relative_to(wiki.ROOT):
+            # A revision's tree written out for a check (sync_output): every file in it is the revision's.
+            return True
         try:
             return bool(git("ls-files", "--", page.relative_to(wiki.ROOT).as_posix()).strip())
         except GitError:
