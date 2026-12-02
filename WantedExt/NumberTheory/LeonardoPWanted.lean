@@ -72,22 +72,6 @@ theorem_wanted seqAZ_eq_sum_fibonacciP (p j m : ℕ) (hp : 1 ≤ p)
     seqAZ p ((m * p + j : ℕ) : ℤ) =
       ∑ i ∈ Finset.range (m + 1), (MetaMathlibExt.fibonacciP p (i * p + j) : ℤ)
 
-
-/-- **Recurrence for the sequence $B_p$.** For natural numbers $p \ge 2$ and $n \ge 1$, the
-auxiliary sequence $B_p$ satisfies $B_p(n) = B_p(n-1) + B_p(n-p-1) + \varepsilon$, where
-$\varepsilon = 1$ if $n \equiv 1 \pmod p$, $\varepsilon = -1$ if $n \equiv 2 \pmod p$, and
-$\varepsilon = 0$ otherwise. For $p = 2$ this means $\varepsilon = 1$ for odd $n$ and
-$\varepsilon = -1$ for even $n$.
-
-Source: "On Generalized Leonardo `p`-Numbers", Journal
-of Integer Sequences 27 (2024), Article 24.4.6,
-Proposition 7. -/
-theorem_wanted seqBZ_recurrence (p n : ℕ) (hp : 2 ≤ p)
-    (hn : 1 ≤ n) :
-    seqBZ p (n : ℤ) =
-      seqBZ p ((n : ℤ) - 1) + seqBZ p ((n : ℤ) - p - 1) +
-        (if n % p = 1 % p then 1 else if n % p = 2 % p then -1 else 0)
-
 /-- **Relation between the sequences $A_p$ and $B_p$.** For natural numbers $p \ge 2$ and $n$,
 the auxiliary sequences $A_p$ and $B_p$ satisfy $A_p(n) = B_p(n+1) - 1$ if $p$ divides $n$, and
 $A_p(n) = B_p(n+1)$ otherwise.

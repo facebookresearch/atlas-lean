@@ -23,3 +23,6 @@ Estimation from epidemiological and diagnostic data: contact matrices stratified
 - [Dynamic group testing for epidemic control](dynamic-group-testing-for-epidemic-control/README.md)
 - [Nested-pool group testing](nested-pool-group-testing/README.md)
 - [Epidemic inference and surveillance](epidemic-inference-and-surveillance/README.md)
+- [Epidemic growth under parameter uncertainty](epidemic-growth-under-parameter-uncertainty/README.md)
+- [Structural identifiability of within-host viral models](structural-identifiability-of-within-host-viral-models/README.md)
+- [Epidemic inference on dynamic networks](epidemic-inference-on-dynamic-networks/README.md)

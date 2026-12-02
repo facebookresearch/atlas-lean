@@ -20,13 +20,14 @@ public import MathlibExt.Combinatorics.Enumerative.CatalanGrowthAreaDist
 For $1 \le i \le j$, we solve the first-letter recurrence for words over $\{1,\dots,j\}$
 with unit-bounded rises that start at $i$ and end at $j$. Instead of using determinants,
 we verify the proposed numerators by a telescoping sum and use uniqueness coefficient by
-coefficient.
+coefficient. For $j \ge 1$, summing over the first letter gives the area generating function
+for all such words ending at $j$.
 
 ## References
 
 * Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According to
-  Capacity*, INTEGERS 25 (2025), Article A5, pp. 1–36, Lemma 3, pp. 6–7, equations (4), (5),
-  and (7). https://math.colgate.edu/~integers/z5/z5.pdf
+  Capacity*, INTEGERS 25 (2025), Article A5, pp. 1–36, Lemma 3, pp. 6–7, equations (4)–(7).
+  https://math.colgate.edu/~integers/z5/z5.pdf
 -/
 
 namespace MetaMathlibExt
@@ -161,23 +162,6 @@ private theorem areaNumerator_rec {j i : ℕ} (hi : 1 ≤ i) (hij : i ≤ j) :
 private noncomputable def growthSeries (j i : ℕ) : AreaSeries :=
   PowerSeries.mk (fun n => catalanGrowthAreaDist n j i)
 
-private theorem areaDist_length_zero (j i : ℕ) : catalanGrowthAreaDist 0 j i = 0 := by
-  simp [catalanGrowthAreaDist, catalanGrowthWords, wordsEndingIn, areaDist]
-
-private theorem areaDist_first_gt {n j i : ℕ} (hji : j < i) : catalanGrowthAreaDist n j i = 0 := by
-  cases n with
-  | zero => exact areaDist_length_zero j i
-  | succ n =>
-    rw [catalanGrowthAreaDist]
-    have hempty : ((catalanGrowthWords (n + 1) j).filter
-        (fun w => ∀ s : Fin (n + 1), s.val = 0 → w s = i)) = ∅ := by
-      apply Finset.eq_empty_iff_forall_notMem.mpr
-      intro w hw
-      simp only [catalanGrowthWords, wordsEndingIn, mem_filter, Fintype.mem_piFinset] at hw
-      have hmi := (mem_Icc.mp (hw.1.1.1 0)).2
-      exact (not_le_of_gt hji) (hw.2 0 rfl ▸ hmi)
-    rw [hempty, areaDist, sum_empty]
-
 private theorem growthSeries_rec {j i : ℕ} (hi : 1 ≤ i) (hij : i ≤ j) :
     growthSeries j i = riseWeight i * ((if j = i then 1 else 0) +
       ∑ h ∈ Icc 1 (min j (i + 1)), growthSeries j h) := by
@@ -185,21 +169,23 @@ private theorem growthSeries_rec {j i : ℕ} (hi : 1 ≤ i) (hij : i ≤ j) :
   intro n
   cases n with
   | zero =>
-    simp [growthSeries, areaDist_length_zero, riseWeight, PowerSeries.coeff_zero_eq_constantCoeff]
+    simp [growthSeries, catalanGrowthAreaDist_length_zero, riseWeight,
+      PowerSeries.coeff_zero_eq_constantCoeff]
   | succ n =>
     rw [coeff_succ_riseWeight_mul]
     simp only [growthSeries, PowerSeries.coeff_mk, map_add, map_sum,
       apply_ite (PowerSeries.coeff n), PowerSeries.coeff_one, map_zero]
     cases n with
     | zero =>
-      simpa [areaDist_length_zero] using (catalanGrowthAreaDist_succ 2 j i le_rfl hi hij).2
+      simpa [catalanGrowthAreaDist_length_zero] using
+        (catalanGrowthAreaDist_succ 2 j i le_rfl hi hij).2
     | succ n =>
       have hcut : (∑ h ∈ Icc 1 (min j (i + 1)), catalanGrowthAreaDist (n + 1) j h) =
           ∑ h ∈ Icc 1 (i + 1), catalanGrowthAreaDist (n + 1) j h := by
         refine Finset.sum_subset (Icc_subset_Icc le_rfl (min_le_right ..)) ?_
         intro h hh hnmem
         simp only [mem_Icc] at hh hnmem
-        exact areaDist_first_gt (by omega)
+        exact catalanGrowthAreaDist_first_gt (by omega)
       rw [hcut]
       simpa using (catalanGrowthAreaDist_succ (n + 2) j i (by omega) hi hij).1
 
@@ -264,5 +250,37 @@ public theorem catalanGrowthAreaDist_genFun (j i : ℕ) (hi : 1 ≤ i) (hij : i 
     growthSeries j i = (growthSeries j i * catalanGrowthDen j) *
         PowerSeries.invOfUnit (catalanGrowthDen j) 1 := by rw [mul_assoc, hinv, mul_one]
     _ = _ := by rw [hnumerator, areaNumerator, tailWeight, show j + 1 - i = j - i + 1 by omega]
+
+/-- **Area generating function of words with unit-bounded rises ending in their maximum.** For
+natural numbers $n$ and $j$, let $\mathcal{C}_{n,j}$ be the set of words $w = w_1 \cdots w_n$ with
+letters in $\{1, \dots, j\}$, each letter at most one more than the letter before it, and last
+letter $j$, and let $c(n, j; q) \in \mathbb{Z}[q]$ be the sum of $q^{w_1 + \cdots + w_n}$ over
+$w \in \mathcal{C}_{n,j}$. Let the formal power series $d_k(x; q)$ in $x$ over $\mathbb{Z}[q]$ be
+defined by $d_0 = 1$, $d_1 = 1 - xq$, $d_2 = 1 - xq - xq^2$ and
+$d_k = (1 - xq^k)\, d_{k-1} - x^2 q^{2k-1} d_{k-3}$ for $k \ge 3$. For every natural number
+$j \ge 1$, in formal power series in $x$ over $\mathbb{Z}[q]$,
+$$\sum_{n \ge 0} c(n, j; q)\, x^n =
+\frac{1}{d_j(x; q)} \sum_{i=1}^{j} x^{j-i+1} q^{\binom{j+1}{2} - \binom{i}{2}} d_{i-1}(x; q).$$
+
+Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
+to Capacity*, INTEGERS 25 (2025), Article A5, Lemma 3 (`integers-2025-A5-lem-3`). -/
+public theorem catalanGrowthWords_areaDist_genFun (j : ℕ) (hj : 1 ≤ j) :
+    PowerSeries.mk (fun n => areaDist (catalanGrowthWords n j)) =
+      PowerSeries.invOfUnit (catalanGrowthDen j) 1 *
+        ∑ i ∈ Finset.Icc 1 j,
+          PowerSeries.C (X ^ ((j + 1).choose 2 - i.choose 2)) * PowerSeries.X ^ (j - i + 1) *
+            catalanGrowthDen (i - 1) := by
+  obtain ⟨a, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hj)
+  calc
+    _ = ∑ i ∈ Finset.Icc 1 (a + 1), growthSeries (a + 1) i := by
+      apply PowerSeries.ext
+      intro n
+      simpa only [growthSeries, PowerSeries.coeff_mk, map_sum] using
+        areaDist_catalanGrowthWords_eq_sum n (a + 1)
+    _ = _ := by
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun i hi => ?_
+      obtain ⟨hi, hij⟩ := Finset.mem_Icc.mp hi
+      rw [growthSeries, catalanGrowthAreaDist_genFun (a + 1) i hi hij, mul_comm]
 
 end MetaMathlibExt
