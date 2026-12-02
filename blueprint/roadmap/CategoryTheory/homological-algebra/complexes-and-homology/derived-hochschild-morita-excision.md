@@ -124,3 +124,4 @@ homology sequence, including maps of ideals and of ambient algebras.
 - Georg Tamme, [*Excision in algebraic K-theory revisited*](https://doi.org/10.1112/S0010437X18007236), Compositio Mathematica, 2018; [author preprint](https://arxiv.org/abs/1703.03331), on Tor-unitality and localizing invariants.
 - Mariusz Wodzicki, [*Excision in cyclic homology and in rational algebraic K-theory*](https://doi.org/10.2307/1971518), Annals of Mathematics, 1989, for the nonunital bar-acyclicity branch.
 - Charles A. Weibel, *An Introduction to Homological Algebra*, Cambridge University Press, 1994, [book](https://doi.org/10.1017/CBO9781139644136), “Hochschild and Cyclic Homology”.
+- Markus Land and Georg Tamme, [*On the K-theory of pullbacks*](https://doi.org/10.4007/annals.2019.190.3.4), Annals of Mathematics, 2019; [open preprint](https://arxiv.org/abs/1808.05559), for localizing invariants of linear categories, including relative Hochschild homology.
