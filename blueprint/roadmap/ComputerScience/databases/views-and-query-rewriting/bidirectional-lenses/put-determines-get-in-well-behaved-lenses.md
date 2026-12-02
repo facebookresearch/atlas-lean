@@ -24,7 +24,7 @@ The weaker properties do not suffice alone: $\mathit{put}\,(x, y)\,v = (v, x)$ i
 
 ## Proof depends on
 
-None.
+- [Well-behaved and very well-behaved lenses](well-behaved-and-very-well-behaved-lenses.md)
 
 ## Expansion
 

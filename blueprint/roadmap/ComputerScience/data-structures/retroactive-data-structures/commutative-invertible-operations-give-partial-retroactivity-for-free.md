@@ -18,7 +18,7 @@ These results give partial retroactivity only. Full retroactivity can be strictl
 
 ## Proof depends on
 
-None.
+- [Partially and fully retroactive data structures](partially-and-fully-retroactive-data-structures.md)
 
 ## Sources
 

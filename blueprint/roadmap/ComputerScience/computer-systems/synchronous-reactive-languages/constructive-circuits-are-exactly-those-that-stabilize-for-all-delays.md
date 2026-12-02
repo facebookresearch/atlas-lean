@@ -16,7 +16,7 @@ For circuits with registers, constructiveness for every input and reachable stat
 
 ## Proof depends on
 
-None.
+- [Constructive circuits versus logical correctness](constructive-boolean-circuits-and-logical-correctness.md)
 
 ## Expansion
 

@@ -20,6 +20,7 @@ For comparison, a sorted list of the points processes up to $\binom{n}{2}$ event
 
 - [Lower envelopes of functions are Davenport–Schinzel sequences](../../computational-geometry/davenport-schinzel-sequences/lower-envelopes-of-functions-are-davenport-schinzel-sequences.md)
 - [Davenport–Schinzel lengths of order one and two](../../computational-geometry/davenport-schinzel-sequences/davenport-schinzel-lengths-of-order-one-and-two.md)
+- [Kinetic data structures: certificates, events and performance criteria](kinetic-data-structure-certificates-and-performance-criteria.md)
 
 ## Expansion
 

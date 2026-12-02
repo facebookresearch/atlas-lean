@@ -25,7 +25,7 @@ The classes of well-behaved and very well-behaved lenses, as laws on total funct
 
 ## Proof depends on
 
-None.
+- [Well-behaved and very well-behaved lenses](well-behaved-and-very-well-behaved-lenses.md)
 
 ## Expansion
 
