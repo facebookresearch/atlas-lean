@@ -10,7 +10,7 @@ Then $h_{Z,k}$ maps $\omega_1$ onto $\omega_2$ if and only if $(Z, k) = (E, r_2/
 
 In the Euclidean plane the spheres are circles, and for circles with distinct centers and distinct radii this says that two circles are homothetic in two ways, about the external and internal centers of similitude, which divide the line of centers externally and internally in the ratio of the radii (Johnson, §25, pp. 18–19).
 
-Moreover, every line tangent to both $\omega_1$ and $\omega_2$ passes through $E$ or through $I$.
+Moreover, when $V$ has dimension $2$ and $r_1 \ne r_2$, every line tangent to both $\omega_1$ and $\omega_2$ passes through $E$ or through $I$.
 
 $E$ and $I$ are the external and internal centers of similitude: they divide $O_1 O_2$ externally and internally in the ratio $r_1 : r_2$. When $r_1 = r_2$ only $I$, the midpoint of $O_1 O_2$, remains, and the common external tangents are parallel to $O_1 O_2$. That a homothety maps a circle onto a circle is Mathlib's [`Metric.image_homothety_sphere`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Affine/AddTorsor.lean#L168 "Metric.image_homothety_sphere").
 
