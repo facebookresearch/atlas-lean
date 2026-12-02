@@ -93,15 +93,71 @@ example (b : Bool) :
 /- The transformation for two-bit IVs is computable in polynomial time. -/
 example : IsPolyTime (maskBody 2) := (randomIVStream_malleable 2 (PMF.pure true) toyKs).2.1
 
-/- With no IV and the all-zero keystream, the scheme sends `m` to `m`; no family of such schemes
-is polynomial-query CCA secure. -/
+/- With no IV and the all-zero keystream, the scheme sends `m` to `m`. -/
 private def zeroKs (_ : Unit) (_ : List.Vector Bool 0) (ℓ : ℕ) : List.Vector Bool ℓ :=
   List.Vector.replicate ℓ false
 
 example : ivStreamEnc zeroKs () ⟨[], rfl⟩ [true, false, true] = [true, false, true] := by decide
 
-example : ¬ PolyQueryCCASecure (fun _ => randomIVStream 0 (PMF.pure ()) zeroKs) (fun _ => Unit) :=
-  not_polyQueryCCASecure_randomIVStream (K := fun _ => Unit) (fun _ => 0) (fun _ => PMF.pure ())
-    (fun _ => zeroKs) _
+/- Over bit strings of any length, the experiment does not restrict the challenge lengths: the
+adversary that makes no query, challenges with `[]` and `[true]` and reads the length of the
+challenge ciphertext wins with probability `1`. -/
+private noncomputable def lengthTest : CCAAdversary (List Bool) (List Bool) Unit where
+  coins := PMF.pure ()
+  run _ := .pure (([], [true]), fun c => .pure (decide (2 < c.length)))
+
+example : lengthTest.QueryBounded 0 := fun _ _ => trivial
+
+private theorem ccaExp_lengthTest (b : Bool) : ccaExp toy lengthTest b = PMF.pure b := by
+  cases b <;> simp [ccaExp, lengthTest, toy, randomIVStream, PMF.bind_map, Function.comp_def,
+    length_ivStreamEnc]
+
+example : ccaAdvantage toy lengthTest = 1 / 2 := by
+  rw [ccaAdvantage_eq, ccaExp_lengthTest, ccaExp_lengthTest]
+  norm_num [advantage]
+
+/- The scheme on one-bit messages: every ciphertext has three bits, so the length test learns
+nothing, while the bit-flip adversary still wins. -/
+private noncomputable def toyFixed := randomIVStreamFixed 2 1 (PMF.pure true) toyKs
+
+private def bit (x : Bool) : List.Vector Bool 1 := ⟨[x], rfl⟩
+
+example : toyFixed.Correct := correct_randomIVStreamFixed toyKs 1 (PMF.pure true)
+
+example : toyFixed.dec true (ivStreamEnc toyKs true iv₀ [true]) = some (bit true) := by decide
+
+-- A ciphertext whose body does not have one bit decrypts to nothing.
+example : toyFixed.dec true (ivStreamEnc toyKs true iv₀ [true, true]) = none := by decide
+
+private noncomputable def lengthTestFixed : CCAAdversary (List.Vector Bool 1) (List Bool) Unit where
+  coins := PMF.pure ()
+  run _ := .pure ((bit false, bit true), fun c => .pure (decide (2 < c.length)))
+
+private theorem ccaExp_lengthTestFixed (b : Bool) :
+    ccaExp toyFixed lengthTestFixed b = PMF.pure true := by
+  cases b <;> simp [ccaExp, lengthTestFixed, toyFixed, randomIVStreamFixed, randomIVStream,
+    PMF.bind_map, Function.comp_def, length_ivStreamEnc, bit]
+
+example : ccaAdvantage toyFixed lengthTestFixed = 0 := by
+  rw [ccaAdvantage_eq, ccaExp_lengthTestFixed, ccaExp_lengthTestFixed]
+  simp [advantage]
+
+example : (bitFlipAdversaryFixed 2 1 (bit false) (bit true) (PMF.pure ())).QueryBounded 1 :=
+  queryBounded_bitFlipAdversaryFixed 2 1 _ _ _
+
+example (b : Bool) :
+    ccaExp toyFixed (bitFlipAdversaryFixed 2 1 (bit false) (bit true) (PMF.pure ())) b =
+      PMF.pure b :=
+  ccaExp_bitFlipAdversaryFixed toyKs (PMF.pure true) (by decide) _ b
+
+example : ccaAdvantage toyFixed (bitFlipAdversaryFixed 2 1 (bit false) (bit true) (PMF.pure ())) =
+    1 / 2 :=
+  ccaAdvantage_bitFlipAdversaryFixed toyKs (PMF.pure true) (by decide) _
+
+/- The family of toy schemes on `(s + 1)`-bit messages is not polynomial-query CCA secure. -/
+example : ¬ PolyQueryCCASecure (fun s => randomIVStreamFixed 2 (s + 1) (PMF.pure true) toyKs)
+    (fun _ => Unit) :=
+  not_polyQueryCCASecure_randomIVStreamFixed (K := fun _ => Bool) (fun _ => 2) (fun s => s + 1)
+    (fun _ => Nat.succ_pos _) (fun _ => PMF.pure true) (fun _ => toyKs) _
 
 end Cslib.Crypto.ModesTests
