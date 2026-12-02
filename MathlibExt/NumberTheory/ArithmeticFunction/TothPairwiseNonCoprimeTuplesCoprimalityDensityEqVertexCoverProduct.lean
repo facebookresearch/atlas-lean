@@ -129,7 +129,7 @@ public theorem coprimalityDensity_eq_vertex_cover_product {k : ℕ} (hk : 2 ≤ 
       ∏' p : Nat.Primes, ∑ L ∈ J.powerset.filter (fun L => ∀ e ∈ E, ¬ (e.1 ∈ L ∧ e.2 ∈ L)),
         (1 / ((p : ℕ) : ℝ)) ^ L.card * (1 - 1 / ((p : ℕ) : ℝ)) ^
           ((J \ L).card + ((univ.filter fun i => ∃ l ∈ L, (l, i) ∈ E ∨ (i, l) ∈ E) \ J).card) := by
-  rw [coprimalityDensity_eq_independent_subset_product E hE]
+  rw [coprimalityDensity_eq_independent_subset_product E]
   apply tprod_congr
   intro p
   let x := 1 / ((p : ℕ) : ℝ)
@@ -140,6 +140,8 @@ public theorem coprimalityDensity_eq_vertex_cover_product {k : ℕ} (hk : 2 ≤ 
   rw [card_union_of_disjoint]
   exact disjoint_left.mpr fun i hi hi' => (mem_sdiff.mp hi').2 (mem_sdiff.mp hi).1
 
+-- The argument uses distinct endpoints, not the ambient lower bound on `k`.
+set_option linter.unusedVariables false in
 /-- **Absolute convergence of the vertex-cover Euler product.** Let $k \ge 2$, let $E$ be a set of
 pairs $(a, b)$ with $1 \le a < b \le k$, let $G$ be the graph on $\{1, \dots, k\}$ with edge set
 $E$, and let $J$ be a vertex cover of $G$, that is, every edge of $E$ has an endpoint in $J$. For
@@ -165,8 +167,6 @@ public theorem coprimality_euler_factor_summable {k : ℕ} (hk : 2 ≤ k)
           (∏ l ∈ L, ((p : ℕ) : ℂ) ^ (-s l)) *
             ∏ i ∈ (J \ L) ∪ ((univ.filter fun i => ∃ l ∈ L, (l, i) ∈ E ∨ (i, l) ∈ E) \ J),
               (1 - ((p : ℕ) : ℂ) ^ (-s i))) - 1‖ := by
-  -- The argument uses distinct endpoints, not the ambient lower bound on `k`.
-  refine (fun (_ : 2 ≤ k) => ?_) hk
   classical
   let V (F : Finset (Fin k × Fin k)) := univ.filter fun i => ∃ e ∈ F, e.1 = i ∨ e.2 = i
   let term (F : Finset (Fin k × Fin k)) (p : Nat.Primes) : ℂ :=

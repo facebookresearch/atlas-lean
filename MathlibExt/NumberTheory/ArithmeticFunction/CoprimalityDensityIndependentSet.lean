@@ -32,9 +32,7 @@ namespace MetaMathlibExt
 
 namespace CoprimalityDensityIndependentSet
 
-/-- **Weights with prescribed vertices.** Over a finite type, sum the weight of each subset,
-using `z i` on the subset and `1 - z i` on its complement. If the subset must contain `A`
-and avoid a disjoint set `B`, the sum is the product of the weights prescribed on `A` and `B`. -/
+-- Sum the subset weights with `A` included and `B` excluded, where `A` and `B` are disjoint.
 public lemma sum_weight_with_prescribed_vertices {ι R : Type*} [Fintype ι] [DecidableEq ι]
     [CommRing R] (A B : Finset ι) (hAB : Disjoint A B) (z : ι → R) :
     (∑ S ∈ univ.filter (fun S : Finset ι => A ⊆ S ∧ Disjoint S B),
@@ -133,6 +131,19 @@ private lemma sum_independent_by_card {k : ℕ} (E : Finset (Fin k × Fin k)) (x
 
 end CoprimalityDensityIndependentSet
 
+-- Hu's formula before collecting independent subsets of the same size.
+public theorem coprimalityDensity_eq_independent_subset_product {k : ℕ}
+    (E : Finset (Fin k × Fin k)) :
+    coprimalityDensity E =
+      ∏' p : Nat.Primes,
+        ∑ S ∈ univ.filter (fun S : Finset (Fin k) => ∀ e ∈ E, ¬ (e.1 ∈ S ∧ e.2 ∈ S)),
+          (1 / ((p : ℕ) : ℝ)) ^ S.card * (1 - 1 / ((p : ℕ) : ℝ)) ^ (k - S.card) := by
+  rw [coprimalityDensity_eq_edge_subset_product]
+  apply tprod_congr
+  intro p
+  simpa only [one_div_pow, mul_one_div] using
+    CoprimalityDensityIndependentSet.sum_edges_eq_sum_independent E (1 / ((p : ℕ) : ℝ))
+
 -- The factor identity holds for every finite set of ordered pairs.
 set_option linter.unusedVariables false in
 /-- **Hu's independent-set formula for the coprimality density.** Let $k$ be a natural number, let
@@ -153,25 +164,9 @@ public theorem coprimalityDensity_eq_independent_set_product {k : ℕ}
         ((univ.filter fun S : Finset (Fin k) =>
             S.card = m ∧ ∀ e ∈ E, ¬ (e.1 ∈ S ∧ e.2 ∈ S)).card : ℝ) /
           ((p : ℕ) : ℝ) ^ m * (1 - 1 / ((p : ℕ) : ℝ)) ^ (k - m) := by
-  rw [coprimalityDensity_eq_edge_subset_product]
+  rw [coprimalityDensity_eq_independent_subset_product E]
   apply tprod_congr
   intro p
-  have h := (CoprimalityDensityIndependentSet.sum_edges_eq_sum_independent E
-    (1 / ((p : ℕ) : ℝ))).trans
-    (CoprimalityDensityIndependentSet.sum_independent_by_card E (1 / ((p : ℕ) : ℝ)))
-  simpa only [one_div_pow, mul_one_div] using h
-
--- Hu's formula before collecting independent subsets of the same size.
-public theorem coprimalityDensity_eq_independent_subset_product {k : ℕ}
-    (E : Finset (Fin k × Fin k)) (hE : ∀ e ∈ E, e.1 < e.2) :
-    coprimalityDensity E =
-      ∏' p : Nat.Primes,
-        ∑ S ∈ univ.filter (fun S : Finset (Fin k) => ∀ e ∈ E, ¬ (e.1 ∈ S ∧ e.2 ∈ S)),
-          (1 / ((p : ℕ) : ℝ)) ^ S.card * (1 - 1 / ((p : ℕ) : ℝ)) ^ (k - S.card) := by
-  rw [coprimalityDensity_eq_independent_set_product E hE]
-  apply tprod_congr
-  intro p
-  symm
   simpa only [one_div_pow, mul_one_div] using
     CoprimalityDensityIndependentSet.sum_independent_by_card E (1 / ((p : ℕ) : ℝ))
 
