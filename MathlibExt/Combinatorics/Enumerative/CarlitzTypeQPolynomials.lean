@@ -282,6 +282,13 @@ Carlitz q-Bernoulli Numbers and Polynomials*, INTEGERS 26 (2026), Article A85, S
 public theorem qBracket_one {q : ℝ} (hq : q ≠ 1) : qBracket q 1 = 1 := by
   rw [qBracket, Real.rpow_one, div_self (sub_ne_zero.mpr hq)]
 
+/-- **The $q$-bracket of a difference.** For a positive real base $q \ne 1$, the bracket of
+$x-y$ is the difference of $q^x$ and $q^y$, divided by $q^y(q-1)$. -/
+public theorem qBracket_sub {q : ℝ} (hq0 : 0 < q) (hq1 : q ≠ 1) (x y : ℝ) :
+    qBracket q (x - y) = (q ^ x - q ^ y) / (q ^ y * (q - 1)) := by
+  rw [qBracket, Real.rpow_sub hq0]
+  field_simp [ne_of_gt (Real.rpow_pos_of_pos hq0 y), sub_ne_zero.mpr hq1]
+
 /-- For real $q > 0$, the powers $[x]_q^n$ of the $q$-analogue $[x]_q = (q^x-1)/(q-1)$
 form a Carlitz-type sequence with constant associated sequence $1$, by the binomial theorem
 for $(q^x-1)^n$. At $q=1$ the quotient defining $[x]_q$ is taken to be zero. -/
