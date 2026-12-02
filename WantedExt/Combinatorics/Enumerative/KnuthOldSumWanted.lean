@@ -24,6 +24,7 @@ public import MathlibExt.Combinatorics.Enumerative.CentralBinomialBernstein
 public import MathlibExt.Combinatorics.Enumerative.CosinePowerIntegral
 public import MathlibExt.Combinatorics.Enumerative.KnuthAlternatingBinomialPowers
 public import MathlibExt.Combinatorics.Enumerative.KnuthGammaBernstein
+public import MathlibExt.Combinatorics.Enumerative.KnuthBinomialTransformEven
 public import MathlibExt.Combinatorics.Enumerative.KnuthGammaSimonsTwoParameter
 public import MathlibExt.Combinatorics.Enumerative.OddCatalanBinomialSum
 public import MathlibExt.Combinatorics.Enumerative.ParityWeightedBinomialSum
@@ -290,37 +291,6 @@ public theorem_wanted sum_two_param_gammaBinom_of_binomial_poly_identity (s n m 
         (-1) ^ q k * g k / 2 ^ (2 * q k) * gammaBinom u (u / 2) *
           gammaBinom (2 * q k + v) ((2 * q k + v) / 2) *
           (gammaBinom ((2 * q k + u + v) / 2) (u / 2))⁻¹
-
-/-- **Central binomial transform of a polynomial identity, even exponents at even indices.**
-Let $s, n, m, r$ be natural numbers, $f, g : \mathbb{N} \to \mathbb{C}$ and
-$p, q : \mathbb{N} \to \mathbb{N}$ such that
-$\sum_{k=s}^{n} f(k) (1+t)^{p(k)} = \sum_{k=m}^{r} g(k) t^{q(k)}$ for every complex $t$.
-Suppose that $q(2j)$ is even whenever $m \le 2j \le r$ and $q(2j+1)$ is odd whenever
-$m \le 2j+1 \le r$. Then for every complex $v$ with $\operatorname{Re} v > -1$,
-
-$$
-\sum_{k=s}^{n} \frac{f(k)}{2^{p(k)}} \binom{2p(k)+v}{(2p(k)+v)/2} \binom{p(k)+v}{v/2}^{-1}
-= \sum_{k=\lfloor (m+1)/2 \rfloor}^{\lfloor r/2 \rfloor} \frac{g(2k)}{2^{q(2k)}}
-\binom{q(2k)}{q(2k)/2} \binom{(q(2k)+v)/2}{v/2}^{-1},
-$$
-
-where $\binom{a}{b} = \Gamma(a+1)/(\Gamma(b+1)\Gamma(a-b+1))$ is the generalized binomial
-coefficient of complex numbers $a, b$.
-
-Source: Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related
-Sums*, INTEGERS 26 (2026), Article A19, Theorem 11, part 1 (`integers-2026-A19-thm-11`). -/
-public theorem_wanted sum_gammaBinom_of_binomial_poly_identity_q_even (s n m r : ℕ)
-    (f g : ℕ → ℂ) (p q : ℕ → ℕ)
-    (hP : ∀ t : ℂ, ∑ k ∈ Icc s n, f k * (1 + t) ^ p k = ∑ k ∈ Icc m r, g k * t ^ q k)
-    (hq_even : ∀ j, 2 * j ∈ Icc m r → Even (q (2 * j)))
-    (hq_odd : ∀ j, 2 * j + 1 ∈ Icc m r → Odd (q (2 * j + 1)))
-    (v : ℂ) (hv : -1 < v.re) :
-    ∑ k ∈ Icc s n,
-        f k / 2 ^ p k * gammaBinom (2 * p k + v) ((2 * p k + v) / 2) *
-          (gammaBinom (p k + v) (v / 2))⁻¹ =
-      ∑ k ∈ Icc ((m + 1) / 2) (r / 2),
-        g (2 * k) / 2 ^ q (2 * k) * gammaBinom (q (2 * k)) ((q (2 * k) : ℂ) / 2) *
-          (gammaBinom ((q (2 * k) + v) / 2) (v / 2))⁻¹
 
 /-- **Central binomial sums from a polynomial identity: right exponents odd at even indices.**
 Write $\binom{u}{w} = \Gamma(u+1)/(\Gamma(w+1)\Gamma(u-w+1))$ for the generalized binomial

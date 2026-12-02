@@ -45,13 +45,13 @@ positive integer outside the values $m + \sum_{i=1}^m i^k$ for $m \ge 1$.
   Theorem 2.
 * Chai Wah Wu, *Algorithms for Complementary Sequences*, INTEGERS 25 (2025), Article A95,
   Section 2.2.1, Theorem 4, Equation (3) (pp. 8–9). Wu uses Corollary 2; the proof here uses
-  the gap-counting lemma `nthNonValue_pyramidal_two_case_le_eight.nthNonValue_of_gap`.
+  the gap-counting lemma `nthNonValue_of_gap`.
 * Chai Wah Wu, *Algorithms for Complementary Sequences*, INTEGERS 25 (2025), Article A95,
   Section 2.2.2, Theorem 7, Equation (5) (p. 10). Wu applies Corollary 2 (p. 7); the proof here
   uses the same square-root and gap-counting strategy as this module's `nthNonValue_polygonal`.
 * Chai Wah Wu, *Algorithms for Complementary Sequences*, INTEGERS 25 (2025), Article A95,
   Section 2.2.5, Theorem 11 (p. 13, third equivalent form). The proof here uses discrete
-  power bounds and this module's `nthNonValue_pyramidal_two_case_le_eight.nthNonValue_of_gap`.
+  power bounds and this module's `nthNonValue_of_gap`.
 * J. Lambek and L. Moser, *Inverse and Complementary Sequences of Natural Numbers*,
   The American Mathematical Monthly 61 (1954), pp. 454–458. Wu credits this paper for the
   iteration method and its two-step bound.
@@ -120,12 +120,10 @@ public theorem nthNonValue_sq_two : nthNonValue (fun m => m ^ 2) 2 = 3 := by
   rw [hc] at this
   simpa [nthNonValue] using this
 
-namespace nthNonValue_pyramidal_two_case_le_eight
-
-open Finset
-
-/-- Between two successive values of `f`, the number of skipped positive integers is known. -/
-private theorem nthNonValue_of_gap {f : ℕ → ℕ} (hf : StrictMono f) (h0 : f 0 = 0)
+open Finset in
+/-- **The non-value in a known gap.** If `f` is strictly increasing with `f 0 = 0` and `n + t`
+lies strictly between `f t` and `f (t + 1)`, then `n + t` is the `n`-th non-value of `f`. -/
+public theorem nthNonValue_of_gap {f : ℕ → ℕ} (hf : StrictMono f) (h0 : f 0 = 0)
     {n t : ℕ} (hlo : f t < n + t) (hhi : n + t < f (t + 1)) :
     nthNonValue f n = n + t := by
   classical
@@ -157,6 +155,10 @@ private theorem nthNonValue_of_gap {f : ℕ → ℕ} (hf : StrictMono f) (h0 : f
     omega
   change Nat.nth p (n - 1) = n + t
   rw [← hcount, Nat.nth_count hmem]
+
+namespace nthNonValue_pyramidal_two_case_le_eight
+
+open Finset
 
 private def pyramidal (k j : ℕ) : ℕ :=
   j * (j + 1) * ((k - 2) * j + 5 - k) / 6
