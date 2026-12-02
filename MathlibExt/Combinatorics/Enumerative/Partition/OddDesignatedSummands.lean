@@ -35,7 +35,8 @@ series of counts at `2n` and `2n + 1`.
   Acta Arithmetica 105 (2002), no. 1, pp. 51–66, Theorem 21, the original dissection.
 * M. D. Hirschhorn, *The Power of q, a Personal Journey*, Developments in Mathematics 49,
   Springer (2017), Equation (30.12.3), the reciprocal dissection used here as
-  `one_div_f1_f3_two_dissection` from `SignedEulerProduct`.
+- The initial-count calculation was previously in
+  `MathlibExtTest.Combinatorics.Enumerative.Partition.OddDesignatedSummands`.
 -/
 
 open PowerSeries
@@ -105,6 +106,56 @@ theorem oddDesignatedSummandsCount_zero : oddDesignatedSummandsCount 0 = 1 := by
     constantCoeff_qEulerProduct (by norm_num : 1 ≤ 6), one_pow, one_mul] at h
   simpa using h
 
+-- Solve the first three coefficient equations of the cleared generating function.
+private theorem oddDesignatedSummandsCount_initial_values :
+    oddDesignatedSummandsCount 1 = 1 ∧ oddDesignatedSummandsCount 2 = 2 ∧
+      oddDesignatedSummandsCount 3 = 4 := by
+  have hc : coeff 0 (pentagonalSeries ℤ) = 1 := by
+    rw [← qEulerProduct_one, coeff_zero_eq_constantCoeff, constantCoeff_qEulerProduct (by decide)]
+  have h₁ := congrArg (coeff 1) oddDesignatedSummandsCount_generatingFunction
+  have h₂ := congrArg (coeff 2) oddDesignatedSummandsCount_generatingFunction
+  have h₃ := congrArg (coeff 3) oddDesignatedSummandsCount_generatingFunction
+  norm_num [pow_two, coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk,
+    Finset.sum_range_succ, qEulerProduct_eq_expand, coeff_expand, hc, coeff_pentagonalSeries_one,
+    coeff_pentagonalSeries_two, coeff_pentagonalSeries_three, oddDesignatedSummandsCount_zero]
+    at h₁ h₂ h₃
+  exact ⟨by omega, by omega, by omega⟩
+
+/-- **Odd designated-summand partitions of one.** There is one such partition, with its
+single part designated. -/
+theorem oddDesignatedSummandsCount_one : oddDesignatedSummandsCount 1 = 1 :=
+  oddDesignatedSummandsCount_initial_values.1
+
+/-- **Odd designated-summand partitions of two.** The two occurrences of the part $1$
+give two choices of designated summand. -/
+theorem oddDesignatedSummandsCount_two : oddDesignatedSummandsCount 2 = 2 :=
+  oddDesignatedSummandsCount_initial_values.2.1
+
+/-- **Odd designated-summand partitions of three.** There is one choice for the partition
+$(3)$ and three for $(1,1,1)$, giving four in total. -/
+theorem oddDesignatedSummandsCount_three : oddDesignatedSummandsCount 3 = 4 :=
+  oddDesignatedSummandsCount_initial_values.2.2
+
+/-- **Substitution in an Euler product.** For positive indices $a$ and $b$, replacing $q$
+by $q^a$ in $f_b$ gives $f_{ab}$. -/
+theorem expand_qEulerProduct (a b : ℕ) (ha : a ≠ 0) (hb : b ≠ 0) :
+    expand a ha (𝔣 b) = 𝔣 (a * b) := by
+  rw [qEulerProduct_eq_expand b hb, qEulerProduct_eq_expand (a * b) (Nat.mul_ne_zero ha hb),
+    expand_mul]
+
+/-- **Fourth powers of Euler products modulo four.** For $k \ge 1$ and any natural $m$,
+the reductions of $f_k^{4m}$ and $f_{2k}^{2m}$ to power series over $\mathbb Z/4\mathbb Z$ agree. -/
+theorem map_qEulerProduct_pow_mul_four_zmod_four (k m : ℕ) (hk : 0 < k) :
+    map (Int.castRingHom (ZMod 4)) (𝔣 k) ^ (4 * m) =
+      map (Int.castRingHom (ZMod 4)) (𝔣 (2 * k)) ^ (2 * m) := by
+  rcases Nat.eq_zero_or_pos m with rfl | hm
+  · simp
+  ext n
+  simp only [← map_pow, coeff_map, Int.coe_castRingHom]
+  apply (ZMod.intCast_eq_intCast_iff _ _ 4).mpr
+  simpa [mul_comm k] using qEulerProduct_iterated_primePower_congruence 2 2 k 1 m
+    Nat.prime_two hk (by decide) hm (by decide) n
+
 local notation "σ" => expand 2 two_ne_zero
 
 /-- **The 2-dissection of the generating function of $\mathrm{PD}_2$.** Write $\mathrm{PD}_2(m)$ for
@@ -137,13 +188,10 @@ theorem oddDesignatedSummandsCount_two_dissection :
   have hunit (k : ℕ) (hk : 0 < k) : IsUnit (𝔣 k) := by
     rw [PowerSeries.isUnit_iff_constantCoeff, constantCoeff_qEulerProduct hk]
     exact isUnit_one
-  have hexpand (k : ℕ) : σ (𝔣 (k + 1)) = 𝔣 (2 * (k + 1)) := by
-    rw [qEulerProduct_eq_expand (k + 1) (by omega),
-      qEulerProduct_eq_expand (2 * (k + 1)) (by omega), expand_mul]
   -- Multiply the reciprocal dissection by the generating function, clearing denominators.
   have hscaled : σ (A * B) * G = σ (C * B) + X * σ (D * A) := by
     dsimp only [A, B, C, D]
-    simp only [map_mul, map_pow, hexpand, Nat.reduceAdd, Nat.reduceMul]
+    simp (disch := decide) only [map_mul, map_pow, expand_qEulerProduct, Nat.reduceMul]
     apply ((hunit 4 (by decide)).mul ((hunit 6 (by decide)).pow 2)).mul_right_cancel
     have hg : 𝔣 1 * 𝔣 3 * 𝔣 12 * G = 𝔣 4 * 𝔣 6 ^ 2 :=
       oddDesignatedSummandsCount_generatingFunction
@@ -205,18 +253,9 @@ private lemma expand_continuous {R : Type*} [CommRing R] [TopologicalSpace R]
   · simpa [coeff_expand, h] using (WithPiTopology.continuous_coeff R (n / k)).tendsto f
   · simpa [coeff_expand, h] using (tendsto_const_nhds (x := (0 : R)) (f := nhds f))
 
-private lemma expand_F (k : ℕ) (hk : k ≠ 0) : expand k hk (F 1) = F k := by
-  rw [F, ← map_expand, qEulerProduct_one]
-  congr 1
-  have h := (WithPiTopology.hasProd_one_sub_X_pow ℤ).map (expand k hk) (expand_continuous k hk)
-  simpa [qEulerProduct, Function.comp_def, pow_mul] using h.tprod_eq.symm
-
-private lemma fourth {k : ℕ} (hk : 0 < k) : F k ^ 4 = F (k * 2) ^ 2 := by
-  ext n
-  simp only [F, ← map_pow, coeff_map, Int.coe_castRingHom]
-  apply (ZMod.intCast_eq_intCast_iff _ _ 4).mpr
-  simpa using qEulerProduct_iterated_primePower_congruence 2 2 k 1 1
-    Nat.prime_two hk (by decide) (by decide) (by decide) n
+private lemma expand_F (a b : ℕ) (ha : a ≠ 0) (hb : b ≠ 0) :
+    expand a ha (F b) = F (a * b) := by
+  rw [F, ← map_expand, expand_qEulerProduct a b ha hb]
 
 private lemma unit_F {k : ℕ} (hk : 0 < k) : IsUnit (F k) := by
   apply IsUnit.map red
@@ -274,7 +313,7 @@ private lemma tri_sum_one : HasSum (fun z : ℤ ↦ (X : S) ^ tri z) (F 1 ^ 3) :
 
 private lemma tri_sum (k : ℕ) (hk : k ≠ 0) :
     HasSum (fun z : ℤ ↦ (X : S) ^ (k * tri z)) (F k ^ 3) := by
-  simpa [Function.comp_def, pow_mul, expand_F] using
+  simpa [Function.comp_def, pow_mul, expand_F k 1 hk one_ne_zero] using
     tri_sum_one.map (expand k hk) (expand_continuous k hk)
 
 private def sq (z : ℤ) := (z * z).toNat
@@ -501,11 +540,7 @@ private lemma theta_two_mul : theta 2 * F 4 = F 2 ^ 2 := by
     theta 2 * F 4 * F 4 ^ 2 = theta 2 * F 4 ^ 3 := by ring
     _ = F 2 ^ 3 * F 2 ^ 3 := (square_identity 2 (by decide)).symm
     _ = F 2 ^ 2 * F 2 ^ 4 := by ring
-    _ = _ := by rw [fourth (by decide : 0 < 2)]
-
-private lemma expand_F_mul (a b : ℕ) (ha : a ≠ 0) (hb : b ≠ 0) :
-    expand a ha (F b) = F (a * b) := by
-  rw [← expand_F b hb, ← expand_mul, expand_F]
+    _ = _ := by rw [map_qEulerProduct_pow_mul_four_zmod_four 2 1 (by decide)]
 
 private lemma expand_theta : expand 2 two_ne_zero (theta 3) = theta 6 := by
   have h := (theta_sum (by decide : 0 < 3)).map (expand 2 two_ne_zero)
@@ -527,7 +562,8 @@ private lemma odd_part : ∃ E : S,
     apply ((unit_F (by decide : 0 < 6)).pow 2).mul_right_cancel
     calc
       F 2 ^ 2 * F 12 * P * F 6 ^ 2 = F 1 ^ 4 * F 12 * P * F 3 ^ 4 := by
-        rw [fourth (by decide : 0 < 1), fourth (by decide : 0 < 3)]
+        rw [map_qEulerProduct_pow_mul_four_zmod_four 1 1 (by decide),
+          map_qEulerProduct_pow_mul_four_zmod_four 3 1 (by decide)]
       _ = (F 1 * F 3 * F 12 * P) * (F 1 ^ 3 * F 3 ^ 3) := by ring
       _ = _ := by rw [hg]; ring
   let D : Sˣ := (((unit_F (by decide : 0 < 1)).pow 2).mul (unit_F (by decide : 0 < 6))).unit
@@ -536,10 +572,11 @@ private lemma odd_part : ∃ E : S,
     have h := congrArg (expand 2 two_ne_zero) D.inv_mul
     rw [map_mul, map_one] at h
     have hval : (D : S) = F 1 ^ 2 * F 6 := IsUnit.unit_spec _
-    rwa [hval, map_mul, map_pow, expand_F, expand_F_mul 2 6 two_ne_zero (by decide)] at h
+    rwa [hval, map_mul, map_pow, expand_F 2 1 two_ne_zero one_ne_zero,
+      expand_F 2 6 two_ne_zero (by decide)] at h
   apply (((unit_F (by decide : 0 < 2)).pow 2).mul (unit_F (by decide : 0 < 12))).mul_right_cancel
   change P * _ = _
-  rw [map_mul, map_mul, map_pow, expand_theta, expand_F_mul 2 2 two_ne_zero two_ne_zero]
+  rw [map_mul, map_mul, map_pow, expand_theta, expand_F 2 2 two_ne_zero two_ne_zero]
   change P * _ = (theta 6 * F 4 ^ 4 * _ + X * F 12 ^ 2) * _
   calc
     P * (F 2 ^ 2 * F 12) = F 4 * (F 1 ^ 3 * F 3 ^ 3) := by simpa [mul_comm P] using hscale
@@ -551,8 +588,10 @@ private lemma coeff_vanish (m : ℕ) (hm : ¬ 2 ∣ m + 1) (hm' : ¬ 12 ∣ m) :
   obtain ⟨E, hE⟩ := odd_part
   apply (ZMod.intCast_eq_intCast_iff _ _ 4).mp
   have h := congrArg (coeff (m + 1)) hE
+  have hF : expand 12 (by decide) (F 1) = F 12 := by
+    simpa only [mul_one] using expand_F 12 1 (by decide) one_ne_zero
   rw [map_add, coeff_expand_of_not_dvd _ _ _ hm, zero_add, ← pow_one (X : S),
-    coeff_X_pow_mul, ← expand_F 12 (by decide), ← map_pow, coeff_expand_of_not_dvd _ _ _ hm'] at h
+    coeff_X_pow_mul, ← hF, ← map_pow, coeff_expand_of_not_dvd _ _ _ hm'] at h
   simpa [red, oddDesignatedSummandsCount] using h
 
 end oddDesignatedSummandsCount_odd_args_mod_four
