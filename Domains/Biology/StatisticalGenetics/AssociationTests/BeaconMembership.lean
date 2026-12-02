@@ -62,9 +62,9 @@ let `S_n` be the number of yes answers among the first `n`.
   `δ < D_N / D_{N-1}`, the count test with threshold `(t_α - n * B) / C` (Eqs. (A10)–(A14)) and
   the binomial law of the count under `H₀`.
 * M. M. A. Aziz, R. Ghasemi, M. Waliullah and N. Mohammed, *Aftermath of Bustamante attack on
-  genomic beacon service*, BMC Med. Genomics 10 (Suppl. 2) (2017), 43, Eqs. (1)–(4) and (6): the
-  same likelihoods, statistic and count threshold, and the normal approximation of the threshold
-  at `α = 0.05`, with `1.65` for `z_{0.95}`.
+  genomic beacon service*, BMC Med. Genomics 10 (Suppl. 2) (2017), 43: the likelihoods, the
+  statistic and the count threshold, restated in Eqs. (1)–(4), and the normal approximation of
+  the threshold at `α = 0.05`, with `1.65` for `z_{0.95}`, in Eq. (6) and the display after it.
 -/
 
 @[expose] public section
@@ -468,9 +468,9 @@ The likelihoods, the statistic $n B + C \sum_i x_i$, $C < 0$ when $\delta D_{N-1
 count test with threshold $(t - n B) / C$ and the binomial law of the count under $H_0$ are those
 of S. S. Shringarpure and C. D. Bustamante, Am. J. Hum. Genet. 97 (2015), 631–646, Material and
 Methods and Appendix A (the threshold in Eqs. (A10)–(A14)). M. M. A. Aziz, R. Ghasemi,
-M. Waliullah and N. Mohammed, BMC Med. Genomics 10 (Suppl. 2) (2017), 43, restate them in
-Eqs. (1)–(4), and give the normal threshold at $\alpha = 0.05$, with $1.65$ for $z_{0.95}$, in
-Eq. (6). -/
+M. Waliullah and N. Mohammed, BMC Med. Genomics 10 (Suppl. 2) (2017), 43, restate the
+likelihoods, the statistic and the count threshold in Eqs. (1)–(4), and give the normal threshold
+at $\alpha = 0.05$, with $1.65$ for $z_{0.95}$, in Eq. (6) and the display after it. -/
 theorem likelihoodRatioTest_reduces_to_yes_count {P₀ P₁ : Measure Ω} [IsProbabilityMeasure P₀]
     [IsProbabilityMeasure P₁] {X : ℕ → Ω → ℝ} (hX : ∀ i, Measurable (X i))
     (h01 : ∀ i ω, X i ω = 0 ∨ X i ω = 1) (D : ℕ → ℝ) (N : ℕ) (δ : ℝ)
