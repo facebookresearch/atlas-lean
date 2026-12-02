@@ -14,7 +14,8 @@ public import Mathlib.GroupTheory.Congruence.Hom
 # Monoid of queue actions
 
 `QueueActionMonoid.run` is the right action of words in the write and read letters on
-`Option (List α)`. Here `some []` is the empty queue and `none` is absorbing failure.
+`Option (List α)`. The letter `Sum.inl a` writes `a` at the rear, and `Sum.inr a` reads
+`a` from the front. Here `some []` is the empty queue and `none` is absorbing failure.
 `QueueActionMonoid.Agree` compares words on all successful inputs, and
 `QueueActionMonoid.ofWord` projects a word to its class in `QueueActionMonoid`.
 -/
@@ -27,7 +28,10 @@ namespace QueueActionMonoid
 
 variable {α : Type u} [DecidableEq α]
 
-/- Execute a word left to right, with `Sum.inl` for writes and `Sum.inr` for reads. -/
+/-- Execute a word from left to right on an optional queue. `Sum.inl a` appends `a`
+at the rear; `Sum.inr a` removes `a` from the front if it matches. Reading an empty queue
+or a different front letter returns `none`, which all subsequent letters leave unchanged.
+`some []` denotes a successful empty queue, distinct from `none`. -/
 def run (q : Option (List α)) (w : FreeMonoid (α ⊕ α)) : Option (List α) :=
   w.toList.foldl (fun state letter =>
     match state with
@@ -94,8 +98,9 @@ def actionCon : Con (FreeMonoid (α ⊕ α)) where
 end QueueActionMonoid
 
 /-- The monoid of FIFO queue actions on `α` is the quotient of the free monoid on `α ⊕ α`
-by agreement on every input list. A write appends at the rear. A read removes a matching
-front letter or enters an absorbing failure state. Words act from left to right.
+by agreement on every input list. The letter `Sum.inl a` writes `a` at the rear, and
+`Sum.inr a` reads `a` from the front: it removes the matching letter or enters an absorbing
+failure state. Words act from left to right.
 
 A read and a write of distinct letters commute in the quotient. With the same letter,
 the empty queue distinguishes the two orders: writing first succeeds and reading first fails.
