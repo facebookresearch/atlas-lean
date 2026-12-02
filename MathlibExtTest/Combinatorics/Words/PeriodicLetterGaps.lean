@@ -23,8 +23,15 @@ private theorem alternating_false_iff (i : ℕ) : alternating i = false ↔ i % 
   omega
 
 private theorem alternating_infinite : BothLettersInfinite alternating := by
-  rw [bothLettersInfinite_iff]
-  constructor
+  apply bothLettersInfinite_iff.mpr
+  intro α
+  cases α
+  · refine (Set.infinite_range_of_injective (f := fun n : ℕ => 2 * n + 1) ?_).mono ?_
+    · intro a b h
+      change 2 * a + 1 = 2 * b + 1 at h
+      omega
+    · rintro _ ⟨n, rfl⟩
+      exact (alternating_false_iff (2 * n + 1)).mpr (by omega)
   · refine (Set.infinite_range_of_injective (f := fun n : ℕ => 2 * n) ?_).mono ?_
     · intro a b h
       change 2 * a = 2 * b at h
@@ -32,18 +39,12 @@ private theorem alternating_infinite : BothLettersInfinite alternating := by
     · rintro _ ⟨n, rfl⟩
       change alternating (2 * n) = true
       simp [alternating]
-  · refine (Set.infinite_range_of_injective (f := fun n : ℕ => 2 * n + 1) ?_).mono ?_
-    · intro a b h
-      change 2 * a + 1 = 2 * b + 1 at h
-      omega
-    · rintro _ ⟨n, rfl⟩
-      exact (alternating_false_iff (2 * n + 1)).mpr (by omega)
 
 -- The increasing enumeration `2*k+1` contains all and only the false positions.
 private theorem alternating_false_position (k : ℕ) :
     letterPosition alternating false (k + 1) = 2 * k + 1 := by
-  have hinf := (bothLettersInfinite_iff.mp alternating_infinite).2
-  rw [letterPosition_eq_nth, Nat.add_sub_cancel]
+  have hinf := bothLettersInfinite_iff.mp alternating_infinite false
+  rw [letterPosition_succ]
   symm
   apply Nat.eq_nth_of_strictMonoOn_of_mapsTo_of_surjOn (fun n => 2 * n + 1)
   · intro i hi

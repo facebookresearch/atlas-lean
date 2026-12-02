@@ -83,6 +83,16 @@ def lucasNumber : ℕ → ℕ
   | 1 => 1
   | n + 2 => lucasNumber (n + 1) + lucasNumber n
 
+/- The defining value of the Lucas numbers at zero. -/
+theorem lucasNumber_zero : lucasNumber 0 = 2 := rfl
+
+/- The defining value of the Lucas numbers at one. -/
+theorem lucasNumber_one : lucasNumber 1 = 1 := rfl
+
+/- The defining recurrence of the Lucas numbers. -/
+theorem lucasNumber_add_two (n : ℕ) :
+    lucasNumber (n + 2) = lucasNumber (n + 1) + lucasNumber n := rfl
+
 /-- **Lucas numbers from neighboring Fibonacci numbers.** For every natural number $m$,
 $L_{m+1} = F_m + F_{m+2}$, with $L_0 = 2$, $L_1 = 1$, $F_0 = 0$, and $F_1 = 1$. -/
 theorem lucasNumber_add_one_eq_fib_add_fib (m : ℕ) :
@@ -121,6 +131,12 @@ $U_{n+2} = P U_{n+1} - Q U_n$. -/
 theorem lucasU_add_two (params : LucasSequenceParams) (n : ℕ) :
     lucasU params (n + 2) =
       params.p * lucasU params (n + 1) - params.q * lucasU params n := rfl
+
+/-- **Initial zero of the Lucas sequence.** For any parameters, $U_0=0$. -/
+theorem lucasU_zero (params : LucasSequenceParams) : lucasU params 0 = 0 := rfl
+
+/-- **Initial one of the Lucas sequence.** For any parameters, $U_1=1$. -/
+theorem lucasU_one (params : LucasSequenceParams) : lucasU params 1 = 1 := rfl
 
 /-- **Cassini's identity for Lucas sequences.** For Lucas sequence parameters $(P, Q)$ and every
 natural number $n$, the Lucas sequence $U = U(P, Q)$ satisfies

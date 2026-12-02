@@ -51,21 +51,22 @@ private theorem letterCount_pos (hper : Function.Periodic w q) (hq : 0 < q)
 private theorem letterPosition_add_count (hper : Function.Periodic w q)
     (hα : {i | w i = α}.Infinite) {n : ℕ} (hn : 1 ≤ n) :
     letterPosition w α (n + letterCount w α q) = letterPosition w α n + q := by
+  obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
   let p := fun i => w i = α
-  let j := Nat.nth p (n - 1)
+  let j := Nat.nth p n
   -- `j` is the n-th occurrence, so exactly n - 1 occurrences precede it.
   have hj : p j := Nat.nth_mem_of_infinite hα _
-  have hjcount : Nat.count p j = n - 1 := Nat.count_nth_of_infinite hα _
+  have hjcount : Nat.count p j = n := Nat.count_nth_of_infinite hα _
   have hshift : (fun i => p (q + i)) = p := by
     funext i
     simp only [p, Nat.add_comm q i, hper i]
   have hj' : p (q + j) := congrFun hshift j ▸ hj
   have hqcount : Nat.count p q = letterCount w α q := (letterCount_eq_count w α q).symm
-  have hcount : Nat.count p (q + j) = n + letterCount w α q - 1 := by
+  have hcount : Nat.count p (q + j) = n + letterCount w α q := by
     simp only [Nat.count_add, hshift, hjcount, hqcount]
-    omega
-  simp only [letterPosition_eq_nth]
-  change Nat.nth p (n + letterCount w α q - 1) = j + q
+    exact Nat.add_comm _ _
+  rw [Nat.add_right_comm n 1, letterPosition_succ, letterPosition_succ]
+  change Nat.nth p (n + letterCount w α q) = j + q
   rw [← hcount, Nat.nth_count hj', Nat.add_comm]
 
 private theorem letterPosition_add_mul_count (hper : Function.Periodic w q)
@@ -87,23 +88,25 @@ private theorem diff_period_of_period (hw : BothLettersInfinite w)
   let b := letterCount w false q
   let L := Nat.lcm a b
   change 0 < L ∧ _
-  refine ⟨Nat.lcm_pos (letterCount_pos hper hq hw.1) (letterCount_pos hper hq hw.2), ?_⟩
+  have hinf := bothLettersInfinite_iff.mp hw
+  refine ⟨Nat.lcm_pos (letterCount_pos hper hq (hinf true))
+    (letterCount_pos hper hq (hinf false)), ?_⟩
   obtain ⟨ka, ha⟩ := Nat.dvd_lcm_left a b
   obtain ⟨kb, hb⟩ := Nat.dvd_lcm_right a b
   have ashift (n : ℕ) (hn : 1 ≤ n) :
       letterPosition w true (n + L) = letterPosition w true n + q * ka := by
     rw [show L = a * ka from ha]
-    exact letterPosition_add_mul_count hper hw.1 hn ka
+    exact letterPosition_add_mul_count hper (hinf true) hn ka
   have bshift (n : ℕ) (hn : 1 ≤ n) :
       letterPosition w false (n + L) = letterPosition w false n + q * kb := by
     rw [show L = b * kb from hb]
-    exact letterPosition_add_mul_count hper hw.2 hn kb
+    exact letterPosition_add_mul_count hper (hinf false) hn kb
   intro n hn
   have hn' : 1 ≤ n + 1 := by omega
   change relativePosition w (n + L + 1) - relativePosition w (n + L) =
     relativePosition w (n + 1) - relativePosition w n
   rw [show n + L + 1 = n + 1 + L by ac_rfl]
-  simp only [relativePosition, ashift n hn, bshift n hn, ashift (n + 1) hn',
+  simp only [relativePosition_eq_sub, ashift n hn, bshift n hn, ashift (n + 1) hn',
     bshift (n + 1) hn', Int.natCast_add]
   omega
 
@@ -144,8 +147,9 @@ private theorem periodic_of_false_gaps {v : ℕ → Bool} {q : ℕ} (hq : 0 < q)
   have hP₀ : P 0 = 0 := Nat.nth_zero_of_zero h₀
   have hm : StrictMono P := Nat.nth_strictMono hv
   have hgap (k : ℕ) : P (k + q + 1) - P (k + q) = P (k + 1) - P k := by
-    simpa only [letterPosition_eq_nth, P, p, Nat.add_sub_cancel, Nat.add_right_comm k 1 q]
-      using h (k + 1) (Nat.le_add_left 1 k)
+    have hg := h (k + 1) (Nat.le_add_left 1 k)
+    rw [Nat.add_right_comm k 1 q] at hg
+    simpa only [letterPosition_succ, P, p] using hg
   have hshift (k : ℕ) : P (k + q) = P k + P q := by
     induction k with
     | zero => simp only [Nat.zero_add, hP₀]
@@ -230,8 +234,8 @@ public theorem letterPosition_diff_periodic_iff_deleteFirst_periodic {w : ℕ �
   let m := letterPosition w false 1
   let p : ℕ → Prop := fun i => w i = false
   let v : ℕ → Bool := fun i => w (i + m)
-  have hp := (bothLettersInfinite_iff.mp hw).2
-  have hm : m = Nat.nth p 0 := by simp only [m, letterPosition_eq_nth, Nat.sub_self, p]
+  have hp := bothLettersInfinite_iff.mp hw false
+  have hm : m = Nat.nth p 0 := letterPosition_succ w false 0
   have hmin {i : ℕ} (hi : p i) : m ≤ i := by
     rw [hm, ← Nat.nth_count hi]
     exact Nat.nth_monotone hp (Nat.zero_le _)
@@ -248,21 +252,26 @@ public theorem letterPosition_diff_periodic_iff_deleteFirst_periodic {w : ℕ �
   have h₀ : v 0 = false := by
     simp only [v, Nat.zero_add, hm]
     exact Nat.nth_mem_of_infinite hp 0
-  have hpos (n : ℕ) : letterPosition v false n + m = letterPosition w false n := by
-    simp only [letterPosition_eq_nth]
+  have hpos (n : ℕ) (hn : 1 ≤ n) :
+      letterPosition v false n + m = letterPosition w false n := by
+    obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
+    simp only [letterPosition_succ]
     exact Nat.nth_comp_of_strictMono (p := p) (f := fun i => i + m)
       (fun _ _ h => Nat.add_lt_add_right h m) (fun _ hi => hcover hi) (fun hf => (hp hf).elim)
-  have hgap (a b : ℕ) : letterPosition w false a - letterPosition w false b =
-      letterPosition v false a - letterPosition v false b := by
-    rw [← hpos a, ← hpos b, Nat.add_sub_add_right]
+  have hgap (a b : ℕ) (ha : 1 ≤ a) (hb : 1 ≤ b) :
+      letterPosition w false a - letterPosition w false b =
+        letterPosition v false a - letterPosition v false b := by
+    rw [← hpos a ha, ← hpos b hb, Nat.add_sub_add_right]
   change _ ↔ ∃ q, 0 < q ∧ Function.Periodic ((fun v => deleteFirst v true)^[m] w) q
   rw [htrim]
-  simp only [hgap]
   constructor
   · rintro ⟨q, hq, h⟩
-    exact periodic_of_false_gaps hq hv h₀ h
+    apply periodic_of_false_gaps hq hv h₀
+    intro n hn
+    simpa (disch := omega) only [hgap] using h n hn
   · rintro ⟨q, hq, h⟩
     refine ⟨letterCount v false q, letterCount_pos h hq hv, fun n hn => ?_⟩
+    simp (disch := omega) only [hgap]
     rw [Nat.add_right_comm n (letterCount v false q) 1,
       letterPosition_add_count h hv (by omega : 1 ≤ n + 1),
       letterPosition_add_count h hv hn, Nat.add_sub_add_right]
