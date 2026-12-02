@@ -16,7 +16,7 @@ import Mathlib.Tactic.Ring
 import MathlibExt.NumberTheory.Recurrences.LucasBinetFormula
 import MathlibExt.NumberTheory.Recurrences.LucasCompanionSquare
 import MathlibExt.NumberTheory.Recurrences.LucasSequenceAddition
-import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityIsLucasFrobeniusPseudoprimeOfIsEulerLucasPseudoprime
+import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityStrongOddRank
 
 /-!
 # Binet-type identities for k-Jacobsthal numbers
