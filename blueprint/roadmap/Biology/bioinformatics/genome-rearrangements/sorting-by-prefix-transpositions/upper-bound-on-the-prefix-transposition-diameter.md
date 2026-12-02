@@ -16,4 +16,4 @@ Let $(m,m+1,\dots,n-1)$ be the longest suffix of $\pi$ that is a run of consecut
 
 ## Sources
 
-- Z. Dias and J. Meidanis, *Sorting by prefix transpositions*, in: String Processing and Information Retrieval (SPIRE 2002), Lecture Notes in Computer Science 2476, Springer (2002) 65–76. <https://doi.org/10.1007/3-540-45735-6_7> The upper bound $n-1$ on the prefix transposition distance.
+- Z. Dias and J. Meidanis, *Sorting by prefix transpositions*, in: String Processing and Information Retrieval (SPIRE 2002), Lecture Notes in Computer Science 2476, Springer (2002) 65–76. [doi:10.1007/3-540-45735-6_7](https://doi.org/10.1007/3-540-45735-6_7) Read in the [authors' copy](https://www.ic.unicamp.br/~zanoni/tese/Sorting_by_Prefix_Transpositions.pdf): Section 4, Theorem 4 ($n/2 \le D(n) \le n-1$); Section 4.1, Table 1 (the distance of the reverse permutation, $n-1$ for $2 \le n \le 7$ and $6$ for $n = 8$), and the exhaustive search of Section 4.1, which confirms $D(n) = n - \lfloor n/4 \rfloor$ for $4 \le n \le 11$.

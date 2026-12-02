@@ -115,3 +115,4 @@
 - [Well-formed instances of PARTIAL ORDER DIMENSION OF HEIGHT-ONE ORDERS FOR FIXED K](well-formed-5-2.md)
 - [Well-formed instances of METRIC DIMENSION](well-formed-6.md)
 - [Well-formed instances of PARTIAL ORDER DIMENSION](well-formed-7.md)
+- [ALL-K-SIMPLICIAL GRAPH RECOGNITION belongs to NP for every fixed `K ≥ 3` to SAT reduces to METRIC DIMENSION](part-01/README.md)
