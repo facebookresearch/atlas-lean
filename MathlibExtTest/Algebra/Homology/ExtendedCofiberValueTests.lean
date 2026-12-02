@@ -38,7 +38,8 @@ private abbrev e := ComplexShape.embeddingDownNat
 private def zeroMap : K ⟶ K := 0
 private abbrev extendedMap := HomologicalComplex.extendMap zeroMap e
 private abbrev comparison := HomologicalComplex.homotopyCofiber.extendIso zeroMap e
-private abbrev targetCoordinate := (K.extendXIso e (i := 0) rfl)
+private abbrev targetCoordinate : (K.extend e).X 0 ≅ A :=
+  K.extendXIso e (i := 0) rfl
 private abbrev cofiberCoordinate := ((homotopyCofiber zeroMap).extendXIso e (i := 0) rfl)
 
 private def rawPointMap : A ⟶ (homotopyCofiber extendedMap).X 0 :=
@@ -51,8 +52,11 @@ private lemma comparison_on_target :
     (inr extendedMap).f 0 ≫ comparison.hom.f 0 =
       targetCoordinate.hom ≫ (inr zeroMap).f 0 ≫ cofiberCoordinate.inv := by
   have h := congrArg (fun f => f.f (0 : ℤ)) (inr_extendIso_hom zeroMap e)
-  rw [HomologicalComplex.comp_f, HomologicalComplex.extendMap_f (inr zeroMap) e rfl] at h
-  exact h
+  rw [HomologicalComplex.comp_f] at h
+  have hm : (HomologicalComplex.extendMap (inr zeroMap) e).f (0 : ℤ) =
+      targetCoordinate.hom ≫ (inr zeroMap).f 0 ≫ cofiberCoordinate.inv :=
+    HomologicalComplex.extendMap_f (inr zeroMap) e (i := 0) (i' := 0) rfl
+  exact h.trans hm
 
 private lemma rawPointMap_coordinate :
     rawPointMap ≫ comparison.hom.f 0 ≫ detector = 𝟙 A := by
@@ -64,9 +68,10 @@ private lemma rawPointMap_coordinate :
     _ = targetCoordinate.inv ≫
         (targetCoordinate.hom ≫ (inr zeroMap).f 0 ≫ cofiberCoordinate.inv) ≫
           cofiberCoordinate.hom ≫ sndX zeroMap 0 :=
-      congrArg (fun f => targetCoordinate.inv ≫ f ≫
+      congrArg (fun f : (K.extend e).X 0 ⟶ ((homotopyCofiber zeroMap).extend e).X 0 =>
+        targetCoordinate.inv ≫ f ≫
         cofiberCoordinate.hom ≫ sndX zeroMap 0) comparison_on_target
-    _ = 𝟙 A := by
+    _ = (𝟙 A : A ⟶ A) := by
       simp only [Category.assoc, Iso.inv_hom_id_assoc, inr_f, inrX_sndX]
 
 example : detector.hom ((comparison.hom.f 0).hom (rawPointMap.hom (3 : ℤ))) = 3 :=
@@ -77,6 +82,7 @@ example : (comparison.hom.f 0).hom (rawPointMap.hom (3 : ℤ)) ≠ 0 := by
   have hc := ConcreteCategory.congr_hom rawPointMap_coordinate (3 : ℤ)
   change detector.hom ((comparison.hom.f 0).hom (rawPointMap.hom (3 : ℤ))) = 3 at hc
   rw [h, map_zero] at hc
+  change (0 : ℤ) = (3 : ℤ) at hc
   omega
 
 private def predecessorNat (j : ℕ) : ∃ i, (ComplexShape.down ℕ).Rel i j := ⟨j + 1, rfl⟩
@@ -104,6 +110,10 @@ private def negation : zeroDifferential ≅ zeroDifferential where
   hom_inv_id := by simp
   inv_hom_id := by simp
 
+private lemma negation_f_zero : negation.hom.f 0 = -(𝟙 A : A ⟶ A) := by
+  change (-𝟙 zeroDifferential).f 0 = _
+  simp only [HomologicalComplex.neg_f_apply, HomologicalComplex.id_f]
+
 private def coneSquareHomotopy : Homotopy
     ((0 : zeroDifferential ⟶ zeroDifferential) ≫ negation.hom)
     (negation.hom ≫ (0 : zeroDifferential ⟶ zeroDifferential)) :=
@@ -118,15 +128,20 @@ private abbrev coneMap := CochainComplex.mappingCone.mapOfHomotopy coneSquareHom
 private abbrev coneInclusion := (CochainComplex.mappingCone.inr zeroArrow).f 0
 private abbrev coneDetector := (CochainComplex.mappingCone.snd zeroArrow).v 0 0 rfl
 
-example : coneDetector.hom ((coneMap.f 0).hom (coneInclusion.hom (3 : ℤ))) = -3 := by
+example : coneDetector.hom ((coneMap.f 0).hom (coneInclusion.hom (3 : ℤ))) = (-3 : ℤ) := by
   have h := congrArg (fun f => f.f (0 : ℤ))
     (CochainComplex.mappingCone.triangleMapOfHomotopy_comm₂ coneSquareHomotopy)
   rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f] at h
   have hc := congrArg (fun f => f ≫ coneDetector) h
   simp only [Category.assoc, CochainComplex.mappingCone.inr_f_snd_v, Category.comp_id] at hc
   have hv := ConcreteCategory.congr_hom hc (3 : ℤ)
-  exact hv
+  change coneDetector.hom ((coneMap.f 0).hom (coneInclusion.hom (3 : ℤ))) =
+    (negation.hom.f 0).hom (3 : ℤ) at hv
+  simpa only [negation_f_zero, ModuleCat.hom_neg, ModuleCat.hom_id,
+    LinearMap.neg_apply, LinearMap.id_apply] using hv
 
-example : (negation.hom.f 0).hom (3 : ℤ) = -3 := rfl
+example : (negation.hom.f 0).hom (3 : ℤ) = (-3 : ℤ) := by
+  simp only [negation_f_zero, ModuleCat.hom_neg, ModuleCat.hom_id,
+    LinearMap.neg_apply, LinearMap.id_apply]
 
 end MathlibExtTest.ExtendedCofiberValue

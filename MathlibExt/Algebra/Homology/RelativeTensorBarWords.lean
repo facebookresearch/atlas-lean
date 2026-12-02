@@ -328,7 +328,8 @@ theorem powerPure_two (X : ModuleCat.{u} k) (a : Fin 2 → R) (x : X) :
     powerPure k R 2 X a x = a 0 ⊗ₜ[k] (a 1 ⊗ₜ[k] x) := by
   have h := powerPure_succ k R 1 X a x
   change powerPure k R 2 X a x = a 0 ⊗ₜ[k] powerPure k R 1 X (Fin.tail a) x at h
-  simpa only [powerPure_one, Fin.tail] using h
+  have hi : Fin.succ (0 : Fin 1) = (1 : Fin 2) := by decide
+  simpa only [powerPure_one, Fin.tail, hi] using h
 
 /-- Tensor-monad multiplication applies the algebra multiplication in the order r,s. -/
 theorem tensorMonad_mu_tmul (X : ModuleCat.{u} k) (r s : R) (x : X) :
@@ -354,9 +355,12 @@ theorem barPure_d_one (M : ModuleCat.{u} Rᵐᵒᵖ) (N : ModuleCat.{u} R)
     (leftUnderlying k R N) (rightAction k R M) (rightAction_one k R M)
     (rightAction_assoc k R M)).map (SimplexCategory.δ (1 : Fin 3)).op).app
       (Discrete.mk PUnit.unit)).hom (barPure k R M N 2 x a y) = _
-  rw [Monad.monoidalBar_dInterior (rightUnderlying k R M) (ringUnderlying k R)
+  have hface := Monad.monoidalBar_dInterior (rightUnderlying k R M) (ringUnderlying k R)
     (leftUnderlying k R N) (rightAction k R M) (rightAction_one k R M)
-    (rightAction_assoc k R M) 1 (0 : Fin 1)]
+    (rightAction_assoc k R M) 1 (0 : Fin 1) (Discrete.mk PUnit.unit)
+  have hi : (0 : Fin 1).succ.castSucc = (1 : Fin 3) := by decide
+  rw [hi] at hface
+  rw [hface]
   simp only [barPure_val, powerPure_two, powerPure_one]
   change (𝟙 (rightUnderlying k R M) ⊗ₘ
     (Monad.tensorMonad (ringUnderlying k R)).μ.app (leftUnderlying k R N)).hom
