@@ -12,53 +12,21 @@ public import CSLibExt.Bioinformatics.Alignment.GotohTable
 public import CSLibExt.Bioinformatics.Alignment.SmithWaterman
 
 /-!
-# Position-weighted complementarity of a microRNA duplex
+# Local affine alignment on position-annotated sequences
 
-Both input strands are written 5′ to 3′. Reverse the target for antiparallel pairing, but do
-not complement it: the substitution matrix itself scores complementarity. Number the *whole*
-microRNA from one before taking any local alignment. Only paired residues are weighted;
-opening or extending a gap is independent of the position.
-
-We compute the exact affine-gap optimum. This is the mathematical score, not a reproduction of
-miRanda 1.0's shortcut for gap extension. The reporting stage takes measured or calculated energy
-and aligned orthologous-site observations as inputs; it does not predict either from the score.
-
-Source: B. John, A. J. Enright, A. Aravin, T. Tuschl, C. Sander and D. S. Marks,
-“Human MicroRNA Targets”, PLoS Biology 2(11) (2004), e363, Materials and Methods,
-“miRNA target prediction”. https://doi.org/10.1371/journal.pbio.0020363
+A substitution function on an arbitrary alphabet may read position labels carried by its inputs.
+Gap scores do not depend on these labels: a run of length `k ≥ 1` contributes `o + (k - 1) * e`.
+`localTable` maximizes the global Gotoh score over contiguous interval pairs. `tableMax` computes
+that same optimum using one suffix table with three continuation states and a stop at each cell.
+Both maxima are attained; neither optimality theorem assumes nonpositive gap scores.
 -/
 
 @[expose] public section
 
-namespace CSLibExt.Bioinformatics.Regulatory.MiRNADuplexScore
+namespace Cslib.Bioinformatics.SequenceAlignment.PositionWeightedLocal
 
 open Cslib.Algorithms.Lean
 open Cslib.Bioinformatics.Alignment
-
-/-- The four RNA bases. -/
-inductive Base where
-  | A | C | G | U
-  deriving DecidableEq, Repr
-
-/-- Watson–Crick pairs score five, G:U wobble pairs two, and all other pairs minus three. -/
-def pairScore : Base → Base → ℤ
-  | .A, .U | .U, .A | .C, .G | .G, .C => 5
-  | .G, .U | .U, .G => 2
-  | _, _ => -3
-
-/-- Weight two at one-based positions one through eleven; weight one elsewhere.
-Position zero is unused by the strand indexing. -/
-def positionWeight (p : ℕ) : ℤ := if 1 ≤ p ∧ p ≤ 11 then 2 else 1
-
-/-- Position-dependent score. Only the microRNA coordinate (first argument) is consulted. -/
-def weightedPair (w : ℕ → ℤ) (a b : Base × ℕ) : ℤ := w a.2 * pairScore a.1 b.1
-
-/-- For a Watson–Crick pair, moving its contribution from a distal to a proximal position
-strictly increases it. This compares contributions, not necessarily reoptimized site scores. -/
-theorem proximal_match_gt_distal {a b : Base} (hab : pairScore a b = 5)
-    {p q : ℕ} (hp : 1 ≤ p ∧ p ≤ 11) (hq : 11 < q) :
-    weightedPair positionWeight (a, q) (b, 0) < weightedPair positionWeight (a, p) (b, 0) := by
-  simp [weightedPair, positionWeight, hp, not_le.mpr hq, hab]
 
 /-- Local affine dynamic program on annotated strands: run the three-state Gotoh recurrence on
 pairs of contiguous intervals, then maximize. This compositional table reuses the verified
@@ -120,7 +88,9 @@ private theorem gotohTab_map {α β : Type*} (f : α → β) (σ : β → β →
   simp only [Gotoh.gotohTab_eq_gotohScore, gotohScore, gotohContNone, List.length_map]
   exact gotohAux_map f σ o e _ _ _ _
 
-private theorem localTable_map {α β : Type*} (f : α → β) (σ : β → β → ℤ) (o e : ℤ)
+/-- Relabeling both sequences by `f` before alignment is equivalent to scoring a pair `a, b`
+by `σ (f a) (f b)`; the gap scores `o, e` are unchanged. -/
+theorem localTable_map {α β : Type*} (f : α → β) (σ : β → β → ℤ) (o e : ℤ)
     (xs ys : List α) : localTable (fun a b => σ (f a) (f b)) o e xs ys =
       localTable σ o e (xs.map f) (ys.map f) := by
   simp [localTable, infixPairs, prefixPairs, List.product, List.map_inits, List.map_tails,
@@ -136,13 +106,12 @@ private theorem affine_uniform_aux {α : Type*} (σ : α → α → ℤ) (k o e 
     obtain ⟨a, b⟩ := col
     cases a <;> cases b <;> simp [affineScoreAux, ih, gapCost, mul_add] <;> ring
 
-/-- With fixed affine penalties, a uniform weight multiplies exactly the paired contribution;
-the gap contribution is added once. For a gapless alignment this is ordinary linear scaling. -/
-theorem affineScore_uniform (k o e : ℤ) (A : Alignment (Base × ℕ)) :
-    affineScore (weightedPair (fun _ => k)) o e A =
-      k * affineScore (fun a b => pairScore a.1 b.1) 0 0 A +
-        affineScore (fun _ _ => 0) o e A :=
-  affine_uniform_aux _ _ _ _ _ _
+/-- For a fixed alignment `A` and any integer `k`, scaling all substitution scores by `k`
+gives `k` times the score with zero gap costs plus the gap-only score with costs `o, e`. -/
+theorem affineScore_scale_pairs {α : Type*} (σ : α → α → ℤ) (k o e : ℤ) (A : Alignment α) :
+    affineScore (fun a b => k * σ a b) o e A =
+      k * affineScore σ 0 0 A + affineScore (fun _ _ => 0) o e A :=
+  affine_uniform_aux ..
 
 private theorem gotohAux_scale {α : Type*} (σ : α → α → ℤ) (o e k : ℤ) (hk : 0 ≤ k)
     (n : ℕ) (xs ys : List α) (s : GapState) :
@@ -170,15 +139,13 @@ private theorem replace_pair_aux {α : Type*} (σ : α → α → ℤ) (o e : �
     obtain ⟨x, y⟩ := col
     cases x <;> cases y <;> simp [affineScoreAux, ih]
 
-/-- Improving a paired column in an otherwise fixed duplex trace changes the whole affine score
-by precisely its one-based weight times the unweighted improvement. The gap runs do not change. -/
-theorem replace_pair_delta (w : ℕ → ℤ) (o e : ℤ) (a b c : Base × ℕ)
-    (pre post : Alignment (Base × ℕ)) :
-    affineScore (weightedPair w) o e (pre ++ (some a, some b) :: post) -
-      affineScore (weightedPair w) o e (pre ++ (some a, some c) :: post) =
-        w a.2 * (pairScore a.1 b.1 - pairScore a.1 c.1) := by
-  rw [affineScore, affineScore, replace_pair_aux]
-  exact (mul_sub ..).symm
+/-- In a fixed trace, replacing the second letter `c` of a paired column by `b` changes the
+score by `σ a b - σ a c`, independently of adjacent gap runs and the gap scores. -/
+theorem affineScore_replace_pair {α : Type*} (σ : α → α → ℤ) (o e : ℤ) (a b c : α)
+    (pre post : Alignment α) :
+    affineScore σ o e (pre ++ (some a, some b) :: post) -
+      affineScore σ o e (pre ++ (some a, some c) :: post) = σ a b - σ a c :=
+  replace_pair_aux ..
 
 /-- A continuation value is attainable when valid columns consume prefixes of both remaining
 strands. Stopping immediately is allowed in every previous gap state. -/
@@ -412,249 +379,20 @@ theorem tableMax_eq_localTable {α : Type*} (σ : α → α → ℤ) (o e : ℤ)
     tableMax σ o e xs ys = localTable σ o e xs ys :=
   (tableMax_isGreatest ..).unique (localTable_isGreatest ..)
 
-/-- Optimal complementarity for two strands written 5′ to 3′. Annotation precedes slicing,
-so neither an internal start nor a gap restarts the position count. -/
-def siteScore (w : ℕ → ℤ) (o e : ℤ) (m target : List Base) : ℤ :=
-  tableMax (weightedPair w) o e (m.zipIdx 1) (target.reverse.zipIdx 1)
-
-/-- The exact local score with the first-eleven profile and the published fixed gap costs. -/
-def duplexScore : List Base → List Base → ℤ := siteScore positionWeight (-8) (-2)
-
-/-- Unit weights erase the position labels: the local score is the maximum of ordinary
-unweighted Gotoh table values over intervals on the antiparallel strands. -/
-theorem siteScore_one (o e : ℤ) (m target : List Base) :
-    siteScore (fun _ => 1) o e m target = localTable pairScore o e m target.reverse := by
-  have h : weightedPair (fun _ => 1) = fun a b => pairScore a.1 b.1 := by
-    funext a b
-    simp [weightedPair]
-  simpa [siteScore, tableMax_eq_localTable, h, List.zipIdx_map_fst] using
-    localTable_map Prod.fst pairScore o e (m.zipIdx 1) (target.reverse.zipIdx 1)
-
-/-- With unit weights and equal nonpositive gap costs this is the Smith–Waterman table on
-unannotated bases. Without equal gap costs the appropriate specialization is affine Gotoh. -/
-theorem siteScore_one_linear (g : ℤ) (hg : g ≤ 0) (m target : List Base) :
-    siteScore (fun _ => 1) g g m target = SmithWaterman.swTab pairScore g m target.reverse := by
-  rw [siteScore_one, SmithWaterman.swTab_eq_localScore _ _ hg]
-  simp only [localTable, localScore, Gotoh.gotohTab_eq_nwScore _ _ _ g rfl rfl]
-
-/-- Uniform rescaling of the entire score, including both gap costs, commutes with local
-optimization for a nonnegative factor (also for zero). -/
-theorem siteScore_scale (w : ℕ → ℤ) (k o e : ℤ) (hk : 0 ≤ k) (m target : List Base) :
-    siteScore (fun p => k * w p) (k * o) (k * e) m target = k * siteScore w o e m target := by
-  have h : weightedPair (fun p => k * w p) = fun a b => k * weightedPair w a b := by
-    funext a b
-    exact mul_assoc ..
-  simp only [siteScore, tableMax_eq_localTable, localTable]
+/-- For any integer `k ≥ 0`, multiplying both substitution scores and gap scores by `k`
+multiplies their optimal local alignment score by `k`. -/
+theorem tableMax_scale {α : Type*} (σ : α → α → ℤ) (k o e : ℤ) (hk : 0 ≤ k) (xs ys : List α) :
+    tableMax (fun a b => k * σ a b) (k * o) (k * e) xs ys = k * tableMax σ o e xs ys := by
+  simp only [tableMax_eq_localTable, localTable]
   rw [← listMax_scale _ hk]
-  simp only [h, List.map_map, Function.comp_def, Gotoh.gotohTab_eq_gotohScore, gotohScore,
+  simp only [List.map_map, Function.comp_def, Gotoh.gotohTab_eq_gotohScore, gotohScore,
     gotohContNone, gotohAux_scale _ _ _ _ hk]
 
-/-- A better pair at any positively weighted position strictly improves a fixed trace, even in
-the presence of gap runs on either side. It need not improve an optimum attained elsewhere. -/
-theorem replace_pair_strict (w : ℕ → ℤ) (o e : ℤ) (a b c : Base × ℕ)
-    (hw : 0 < w a.2) (hbc : pairScore a.1 c.1 < pairScore a.1 b.1)
-    (pre post : Alignment (Base × ℕ)) :
-    affineScore (weightedPair w) o e (pre ++ (some a, some c) :: post) <
-      affineScore (weightedPair w) o e (pre ++ (some a, some b) :: post) := by
-  apply sub_pos.mp
-  rw [replace_pair_delta]
-  exact mul_pos hw (sub_pos.mpr hbc)
+/-- For equal gap opening and extension scores `g ≤ 0`, maximizing the affine Gotoh score over
+interval pairs equals the ordinary linear-gap Smith–Waterman table on the same sequences. -/
+theorem localTable_eq_swTab {α : Type*} (σ : α → α → ℤ) (g : ℤ) (hg : g ≤ 0) (xs ys : List α) :
+    localTable σ g g xs ys = SmithWaterman.swTab σ g xs ys := by
+  rw [SmithWaterman.swTab_eq_localScore _ _ hg]
+  simp only [localTable, localScore, Gotoh.gotohTab_eq_nwScore _ _ _ g rfl rfl]
 
-/-- With fixed physical inputs, the site score is achieved, and upper-bounds every affine trace
-on an infix of the numbered microRNA and an infix of the antiparallel target. -/
-theorem siteScore_isGreatest (w : ℕ → ℤ) (o e : ℤ) (m target : List Base) :
-    IsGreatest {z | ∃ A, IsLocalAlignment A (m.zipIdx 1) (target.reverse.zipIdx 1) ∧
-      affineScore (weightedPair w) o e A = z} (siteScore w o e m target) :=
-  tableMax_isGreatest ..
-
-/-! ## Filtering and reporting scored sites -/
-
-/-- The species pairs for which John et al. give identity thresholds. -/
-inductive Comparison where
-  | humanMouse | humanRat | zebrafishFugu
-  deriving DecidableEq, Repr
-
-/-- Evidence for a counterpart of this same miRNA site. The two positions refer to columns in
-aligned UTRs (not the transcript positions used for reporting). Counts use the supplied site
-alignment; `orthologousUTRs` records whether the UTRs belong to orthologous genes. -/
-structure SiteComparison where
-  /-- The reference and counterpart species being compared. -/
-  species : Comparison
-  /-- Whether the two aligned UTRs belong to orthologous genes. -/
-  orthologousUTRs : Bool
-  /-- Position of the reference hit in the aligned UTR coordinates. -/
-  referenceColumn : ℕ
-  /-- Position of the counterpart hit in the same aligned coordinate system. -/
-  counterpartColumn : ℕ
-  /-- Number of identical residues in the site comparison. -/
-  identical : ℕ
-  /-- Number of residues compared, the denominator of the sequence identity. -/
-  compared : ℕ
-  /-- Complementarity score of the match in the counterpart genome. -/
-  counterpartScore : ℤ
-  /-- Formation energy of that same counterpart duplex, in kcal/mol. -/
-  counterpartEnergy : ℚ
-  deriving DecidableEq, Repr
-
-/-- The raw site-score and formation-energy gates, before conservation. Energy is supplied in
-kcal/mol as an exact rational; both published inequalities are strict. -/
-def candidateSite (score : ℤ) (energy : ℚ) : Bool := decide (90 < score ∧ energy < -17)
-
-/-- Only a site that passes the candidate thresholds in the counterpart genome can witness
-conservation. It must be orthologous, within ten aligned residues, and meet the inclusive
-identity threshold: 90 percent for human–mouse or human–rat, 70 percent for zebrafish–fugu.
-Empty or inconsistent identity counts do not witness conservation. -/
-def conserved (v : SiteComparison) : Bool :=
-  let pct := match v.species with
-    | .humanMouse | .humanRat => 90
-    | .zebrafishFugu => 70
-  candidateSite v.counterpartScore v.counterpartEnergy && v.orthologousUTRs &&
-    decide (v.referenceColumn ≤ v.counterpartColumn + 10 ∧
-      v.counterpartColumn ≤ v.referenceColumn + 10 ∧ 0 < v.compared ∧ v.identical ≤ v.compared ∧
-      pct * v.compared ≤ 100 * v.identical)
-
-/-- One scored reference-transcript hit with its formation energy and counterpart observations.
-`position` is a nucleotide coordinate on `transcript`; unlike `referenceColumn`, it is local to
-that transcript rather than to a cross-species alignment. -/
-structure Hit (Transcript MiRNA : Type*) where
-  /-- The reference transcript on which this hit occurs. -/
-  transcript : Transcript
-  /-- The microRNA paired at this site. -/
-  mirna : MiRNA
-  /-- Nucleotide position of the site on the reference transcript. -/
-  position : ℕ
-  /-- Complementarity score for the site, for example `duplexScore` on its duplex. -/
-  score : ℤ
-  /-- Free energy of formation of the aligned duplex, in kcal/mol. -/
-  energy : ℚ
-  /-- Site observations for the same or homologous miRNA in the comparison species. -/
-  counterparts : List SiteComparison
-  deriving DecidableEq, Repr
-
-variable {T M : Type*}
-
-/-- A predicted hit passes both candidate thresholds and has at least one conserved counterpart.
-In particular, human–mouse and human–rat evidence are alternatives, not joint requirements. -/
-def retained (h : Hit T M) : Bool := candidateSite h.score h.energy && h.counterparts.any conserved
-
-/-- The complete filter, with no ranking or suppression yet. -/
-theorem retained_iff (h : Hit T M) : retained h = true ↔
-    90 < h.score ∧ h.energy < -17 ∧ ∃ v ∈ h.counterparts, conserved v = true := by
-  simp [retained, candidateSite, List.any_eq_true, and_assoc]
-
-/-- Rank by decreasing score, then increasing energy. Equal score and energy give equal rank. -/
-def ranksBefore (a b : Hit T M) : Bool :=
-  decide (b.score < a.score ∨ (a.score = b.score ∧ a.energy ≤ b.energy))
-
-private theorem ranks_trans (a b c : Hit T M) : ranksBefore a b → ranksBefore b c →
-    ranksBefore a c := by
-  simp only [ranksBefore, decide_eq_true_eq]
-  rintro (h | ⟨h, he⟩) (k | ⟨k, ke⟩)
-  · exact Or.inl (k.trans h)
-  · exact Or.inl (k ▸ h)
-  · exact Or.inl (h ▸ k)
-  · exact Or.inr ⟨h.trans k, he.trans ke⟩
-
-private theorem ranks_total (a b : Hit T M) : (ranksBefore a b || ranksBefore b a) = true := by
-  simp only [ranksBefore, Bool.or_eq_true, decide_eq_true_eq]
-  rcases lt_trichotomy a.score b.score with h | h | h
-  · exact Or.inr (Or.inl h)
-  · rcases le_total a.energy b.energy with he | he
-    · exact Or.inl (Or.inr ⟨h, he⟩)
-    · exact Or.inr (Or.inr ⟨h.symm, he⟩)
-  · exact Or.inl (Or.inl h)
-
-/-- Retained hits in descending score order, using lower energy to break score ties. -/
-def rankedHits (hits : List (Hit T M)) : List (Hit T M) :=
-  (hits.filter retained).mergeSort ranksBefore
-
-/-- Ranking orders the retained hits by both keys. -/
-theorem rankedHits_ordered (hits : List (Hit T M)) : (rankedHits hits).Pairwise
-    (fun a b => ranksBefore a b = true) := List.pairwise_mergeSort ranks_trans ranks_total _
-
-/-- No hit is introduced or lost at the ranking stage except those rejected by the filter. -/
-theorem mem_rankedHits {h : Hit T M} {hits : List (Hit T M)} :
-    h ∈ rankedHits hits ↔ h ∈ hits ∧ retained h = true := by
-  rw [rankedHits, List.mem_mergeSort, List.mem_filter]
-
-/-- Competing hits come from different miRNAs on the same transcript at the same position or
-within 25 nucleotides, inclusive. This is a distance between sites, not an interval overlap. -/
-def competes [DecidableEq T] [DecidableEq M] (a b : Hit T M) : Bool :=
-  decide (a.transcript = b.transcript ∧ a.mirna ≠ b.mirna ∧
-    a.position ≤ b.position + 25 ∧ b.position ≤ a.position + 25)
-
-variable [DecidableEq T] [DecidableEq M]
-
-/-- Scan a ranked list. Keep its first hit, remove the hits competing with it, and repeat on the
-remaining list. Thus suppression is by a reported hit, not by a transitive proximity cluster. -/
-def suppressNearby : List (Hit T M) → List (Hit T M)
-  | [] => []
-  | h :: hs => h :: suppressNearby (hs.filter fun t => !competes h t)
-termination_by hs => hs.length
-decreasing_by
-  apply Nat.lt_succ_of_le
-  simpa using List.length_filter_le (fun t : {t // t ∈ hs} => !competes h t.val) hs.attach
-
-private theorem suppress_sublist (l : List (Hit T M)) : (suppressNearby l).Sublist l := by
-  cases l with
-  | nil => rw [suppressNearby]
-  | cons h hs =>
-    rw [suppressNearby]
-    exact ((suppress_sublist _).trans List.filter_sublist).cons_cons h
-termination_by l.length
-decreasing_by exact Nat.lt_succ_of_le (List.length_filter_le ..)
-
-private theorem suppress_separated (l : List (Hit T M)) :
-    (suppressNearby l).Pairwise (fun a b => competes a b = false) := by
-  cases l with
-  | nil => rw [suppressNearby]; exact .nil
-  | cons h hs =>
-    rw [suppressNearby, List.pairwise_cons]
-    refine ⟨fun x hx => ?_, suppress_separated _⟩
-    have hm := (suppress_sublist _).subset hx
-    simpa using (List.mem_filter.mp hm).2
-termination_by l.length
-decreasing_by exact Nat.lt_succ_of_le (List.length_filter_le ..)
-
-private theorem suppress_covers {h : Hit T M} (l : List (Hit T M))
-    (hl : l.Pairwise (fun a b => ranksBefore a b = true)) (hh : h ∈ l) :
-    h ∈ suppressNearby l ∨
-    ∃ w ∈ suppressNearby l, competes w h = true ∧ ranksBefore w h = true := by
-  cases heq : l with
-  | nil => simp [heq] at hh
-  | cons x xs =>
-    rw [heq] at hh hl
-    rw [suppressNearby]
-    rcases List.mem_cons.mp hh with rfl | hm
-    · exact Or.inl List.mem_cons_self
-    · obtain ⟨hx, hxs⟩ := List.pairwise_cons.mp hl
-      by_cases hc : competes x h = true
-      · exact Or.inr ⟨x, List.mem_cons_self, hc, hx h hm⟩
-      · have hmem : h ∈ xs.filter (fun t => !competes x t) := by simp [hm, hc]
-        rcases suppress_covers _ (hxs.sublist List.filter_sublist) hmem with hp | ⟨w, hw, hc', hr⟩
-        · exact Or.inl (List.mem_cons_of_mem _ hp)
-        · exact Or.inr ⟨w, List.mem_cons_of_mem _ hw, hc', hr⟩
-termination_by l.length
-decreasing_by rw [heq]; exact Nat.lt_succ_of_le (List.length_filter_le ..)
-
-/-- Report retained sites in rank order, suppressing competing hits within 25 nucleotides of
-an already reported hit. The paper does not specify what to do with equal ranks or overlapping
-neighborhoods; here ties keep input order and only retained winners suppress other hits. -/
-def reportHits (hits : List (Hit T M)) : List (Hit T M) := suppressNearby (rankedHits hits)
-
-/-- Every reported hit is retained, and reporting preserves the two-key ranking. -/
-theorem reportHits_sublist (hits : List (Hit T M)) : (reportHits hits).Sublist (rankedHits hits) :=
-  suppress_sublist _
-
-/-- Two reported hits cannot compete. -/
-theorem reportHits_separated (hits : List (Hit T M)) :
-    (reportHits hits).Pairwise (fun a b => competes a b = false) := suppress_separated _
-
-/-- Every retained input hit is reported or directly suppressed by a reported, at-least-as-good
-competitor. A rejected hit or a hit that was itself suppressed cannot suppress another. -/
-theorem reportHits_covers {h : Hit T M} {hits : List (Hit T M)} (hm : h ∈ hits)
-    (hr : retained h = true) : h ∈ reportHits hits ∨
-    ∃ w ∈ reportHits hits, competes w h = true ∧ ranksBefore w h = true :=
-  suppress_covers _ (rankedHits_ordered _) (mem_rankedHits.mpr ⟨hm, hr⟩)
-
-end CSLibExt.Bioinformatics.Regulatory.MiRNADuplexScore
+end Cslib.Bioinformatics.SequenceAlignment.PositionWeightedLocal

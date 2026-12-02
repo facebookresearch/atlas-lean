@@ -8,15 +8,15 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import CSLibExt.Bioinformatics.Regulatory.MiRNADuplexScore
+import Domains.Biology.Omics.MiRNADuplexScore
 
 /-! # Regression tests for position-weighted antiparallel duplex scoring -/
 
-open CSLibExt.Bioinformatics.Regulatory.MiRNADuplexScore
+open Domains.Biology.Omics.MiRNADuplexScore
 open Base
 open Cslib.Algorithms.Lean
 
-namespace CSLibExtTest.Bioinformatics.Regulatory.MiRNADuplexScore
+namespace DomainsTest.Biology.Omics.MiRNADuplexScore
 
 -- Every ordered pair, including both wobble orientations and the ten mismatches.
 private theorem pair_matrix : ([A, C, G, U].map fun a => [A, C, G, U].map (pairScore a)) =
@@ -63,7 +63,7 @@ private def obs (s : Comparison) (i j matched total : ℕ) (orth : Bool := true)
   ⟨s, orth, i, j, matched, total, 95, -18⟩
 
 private def scored (id pos : ℕ) (s : ℤ) (g : ℚ) : Hit ℕ ℕ :=
-  ⟨0, id, pos, s, g, [obs .humanRat 100 110 9 10]⟩
+  ⟨.human, 0, id, pos, s, g, [obs .humanRat 100 110 9 10]⟩
 
 -- Fractional energy just below the cutoff passes. Equality on either axis fails, independently.
 private theorem candidate_thresholds : candidateSite 91 (-171/10) = true ∧
@@ -105,6 +105,20 @@ private theorem counterpart_thresholds :
       retained { h with counterparts := [mouse] } = true ∧
       retained { h with counterparts := [lowScore, mouse] } = true := by decide +kernel
 
+-- All three species comparisons must belong to the reference. Wrong-reference evidence fails
+-- even at perfect identity. A matching but subthreshold observation cannot borrow from it.
+private theorem reference_specific :
+    let h := scored 1 40 95 (-18)
+    let fish := obs .zebrafishFugu 40 50 7 10
+    let mouse := obs .humanMouse 50 40 9 10
+    let rat := obs .humanRat 40 40 9 10
+    let keep := fun ref obs => retained { h with reference := ref, counterparts := obs }
+    keep .human [fish] = false ∧ keep .human [{ fish with identical := 10 }] = false ∧
+    keep .zebrafish [mouse, rat] = false ∧ keep .zebrafish [fish] = true ∧
+    keep .human [mouse] = true ∧ keep .human [rat] = true ∧
+    keep .human [fish, { rat with identical := 8 }] = false ∧
+    keep .zebrafish [mouse, { fish with identical := 6 }] = false := by decide +kernel
+
 -- Use public sorting equations for kernel computation; the generic merge sort is opaque.
 private theorem sort_three {α : Type*} (le : α → α → Bool) (a b c : α) :
     [a, b, c].mergeSort le = ([a, b].mergeSort le).merge [c] le := by
@@ -136,6 +150,15 @@ private theorem reporting_identity :
     (reportHits [a, { b with transcript := 1 }]).length = 2 ∧
     (reportHits [a, { a with position := 51 }]).length = 2 := by cbv
 
+-- Transcript identifiers can be reused across reference genomes. Even an exact positional
+-- collision of different microRNAs then denotes two distinct sites, both reportable.
+private theorem separate_references :
+    let a := scored 1 50 100 (-20)
+    let b := { scored 2 50 100 (-21) with
+      reference := .zebrafish
+      counterparts := [obs .zebrafishFugu 50 50 7 10] }
+    (reportHits [a, b]).map Hit.mirna = [2, 1] := by cbv
+
 -- A discarded middle hit cannot suppress a distant one, and a high-scoring hit with no
 -- conserved counterpart cannot win. This is not transitive clustering by proximity.
 private theorem reporting_chain :
@@ -143,4 +166,33 @@ private theorem reporting_chain :
       scored 3 50 95 (-20), scored 1 0 110 (-20)]
     (reportHits hits).map Hit.mirna = [1, 3] := by cbv
 
-end CSLibExtTest.Bioinformatics.Regulatory.MiRNADuplexScore
+-- A correctly scored, conserved singleton satisfies the full contract. Reporting nothing fails
+-- coverage, and no report can justify a recorded score higher than the true alignment optimum.
+private theorem headline_nonvacuous :
+    let m := List.replicate 11 A
+    let t := List.replicate 11 U
+    let h := scored 1 40 110 (-18)
+    let bad := { h with score := 111 }
+    PositionWeightedComplementarity [h] (fun _ => m) (fun _ => t) (reportHits [h]) ∧
+      ¬ PositionWeightedComplementarity [h] (fun _ => m) (fun _ => t) [] ∧
+      ¬ PositionWeightedComplementarity [bad] (fun _ => m) (fun _ => t) [bad] := by
+  dsimp only
+  let m := List.replicate 11 A
+  let t := List.replicate 11 U
+  let h := scored 1 40 110 (-18)
+  let bad := { h with score := 111 }
+  refine ⟨(reportHits_spec [h] (fun _ => m) (fun _ => t) ?_).1, ?_, ?_⟩
+  · intro x hx
+    rcases List.mem_singleton.mp hx with rfl
+    exact perfect_proximal.symm
+  · intro spec
+    have hr : retained h = true := by decide +kernel
+    have hc := (spec.1 h List.mem_cons_self).2.2 hr
+    simp only [List.not_mem_nil, false_and, exists_false, or_self] at hc
+  · intro spec
+    have optimum := (spec.1 bad List.mem_cons_self).1
+    have he : bad.score = duplexScore m t := optimum.unique (siteScore_isGreatest ..)
+    rw [show duplexScore m t = 110 from perfect_proximal] at he
+    exact (by decide : (111 : ℤ) ≠ 110) he
+
+end DomainsTest.Biology.Omics.MiRNADuplexScore
