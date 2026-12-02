@@ -1,0 +1,62 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Domains.Biology.StatisticalGenetics.RareVariantInference.GenomicControlInflationFactor
+
+@[expose] public section
+
+open MeasureTheory ProbabilityTheory MathlibExt.Probability.Statistics
+  MathlibExt.Biology.StatisticalGenetics.RareVariantInference.GenomicControl
+
+namespace DomainsTest.Biology.StatisticalGenetics.RareVariantInference.GenomicControlInflationFactor
+
+/-- One marker, whose score is the identity on `ℝ` under `𝒩(0, 2)`: `λ = 2`. -/
+noncomputable def G2 : CommonInflationModel (gaussianReal 0 2) Unit where
+  lam := 2
+  lam_ne_zero := two_ne_zero
+  score := fun _ => id
+  hasLaw_score := fun _ => HasLaw.id
+
+/-- With one null marker the estimate is its statistic divided by `m₁ = (Φ⁻¹(3/4))²`. -/
+example (x : ℝ) :
+    G2.gcInflationFactor 0 {()} x = x ^ 2 / cdfQuantile (gaussianReal 0 1) (3 / 4) ^ 2 := by
+  simp [CommonInflationModel.gcInflationFactor, medianRatio, Multiset.midpointMedian_eq_sorted,
+    G2]
+
+/-- A signal enters through the z-score: the statistic is `(Z + μ)²`. -/
+example (x : ℝ) :
+    G2.gcInflationFactor (fun _ _ => 1) {()} x =
+      (x + 1) ^ 2 / cdfQuantile (gaussianReal 0 1) (3 / 4) ^ 2 := by
+  simp [CommonInflationModel.gcInflationFactor, medianRatio, Multiset.midpointMedian_eq_sorted,
+    G2]
+
+/-- With no markers the estimate is `0`. -/
+example (x : ℝ) : G2.gcInflationFactor 0 ∅ x = 0 := by
+  simp [CommonInflationModel.gcInflationFactor, medianRatio, Multiset.midpointMedian_eq_sorted]
+
+/-- With one null marker the estimate is almost surely positive. -/
+example : ∀ᵐ x ∂(gaussianReal 0 2), 0 < G2.gcInflationFactor 0 {()} x :=
+  G2.ae_gcInflationFactor_pos ⟨(), Finset.mem_singleton_self ()⟩ fun _ _ => rfl
+
+/-- The null law of `x²` under `𝒩(0, 2)` has median `2 m₁`, and no other. -/
+example (m : ℝ) :
+    IsMedian ((gaussianReal 0 2).map fun x => x ^ 2) m ↔
+      m = 2 * cdfQuantile (gaussianReal 0 1) (3 / 4) ^ 2 := by
+  simpa [G2] using (G2.hasLaw_sq_and_isMedian_iff () m).2
+
+/-- Scaling every statistic by `3` scales the estimate by `3`. -/
+example (s : Finset ℕ) (T : ℕ → ℝ) : medianRatio s (fun k => 3 * T k) = 3 * medianRatio s T :=
+  medianRatio_const_mul s T (by norm_num)
+
+/-- With one study, the inverse-variance statistic is the study's own `β² / v`. -/
+example (b v : ℝ) (hv : v ≠ 0) : ivwStat ![v] ![b] = b ^ 2 / v := by
+  simp [ivwStat, MetaAnalysis.inverseVarianceWeights, hv]
+
+end DomainsTest.Biology.StatisticalGenetics.RareVariantInference.GenomicControlInflationFactor
