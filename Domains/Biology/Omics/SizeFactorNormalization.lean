@@ -155,7 +155,8 @@ def retainedGenes (C : Fin n → Fin g → ℕ) : Finset (Fin g) :=
   `K > 0` and `depth i > 0`; `K = 10⁶` gives counts per million and `K = medianDepth` the
   median-depth convention;
 * `medianDepth`, the sample median of the depths (`sampleMedian`, the upper of the two middle
-  values when `n` is even, where R's `median` and NumPy's `median` average them);
+  values when `n` is even, where R's `median` and NumPy's `median` average them, and `0` when
+  there is no cell);
 * `retainedGenes`, the set `G = {j | ∀ i, C i j < 0.05 * depth i}` of the genes that carry less
   than `5%` of the counts of every cell, and `retainedDepth i = ∑ j ∈ G, C i j`;
 * `filteredSizeFactor K i = retainedDepth i / K`, the high-count filtered variant, meant for
@@ -165,7 +166,8 @@ def retainedGenes (C : Fin n → Fin g → ℕ) : Finset (Fin g) :=
   factors `s` that minimize `∑ S ∈ P, (∑ i ∈ S, s i / t i - f S) ^ 2`, where `f S` is the sample
   median over the genes `j` of `(∑ i ∈ S, C i j / t i) / ((∑ i, C i j / t i) / n)`, with the
   `sampleMedian` convention of `medianDepth` (the upper middle value when `g` is even, where R
-  and NumPy average the two middle values);
+  and NumPy average the two middle values); a gene whose adjusted counts `C i j / t i` sum to `0`
+  gets the ratio `0` and still counts in the median;
 * `logTransform x i j = log (x i j + 1)`, the entrywise log transform.
 
 Lean's `x / 0 = 0` makes every entry total; the conditions above are those the source requires
@@ -363,8 +365,8 @@ the genes are differentially expressed.** Let `θ i` be the cell-specific biases
 adjustment factors, and `μ i j` the expected number of transcripts of gene `j` in cell `i`, so
 that `θ i * μ i j` is the expected count. Suppose that
 
-* no gene is silent in every cell, `∃ i, 0 < μ i j` (systematic zeros are removed before
-  normalization);
+* no gene is silent in every cell, `∃ i, 0 < μ i j` (such systematic zeros are removed before
+  normalization: Lun, Bach and Marioni (2016), "The origin of zero counts in scRNA-seq data");
 * fewer than half of the `g` genes are differentially expressed between cells,
   `2 * #{j | ∃ i i', μ i j ≠ μ i' j} < g`;
 * the pools `P` determine a vector from its pool sums: `∑ i ∈ S, a i = 0` for every `S ∈ P`
@@ -374,8 +376,12 @@ Then `poolFits`, the pooling-based estimator of `sizeFactorNormalization` (whose
 `pooledSizeFactors t P` is `poolFits` of the counts), applied to the expected counts has exactly
 one least-squares fit, `fun i => θ i / c` with `c = (∑ k, θ k / t k) / n`: it recovers the biases
 up to one common factor `1 / c`, which is positive when the biases are and there is a cell. The
-model and the estimator are those of Lun, Bach and Marioni (2016), "Summation and deconvolution
-with linear equations" (their equation (1)) and "Clustering to weaken the non-DE assumption". -/
+expected counts follow the model of Lun, Bach and Marioni (2016), "Summation and deconvolution
+with linear equations", and the condition on differential expression is that of their
+"Clustering to weaken the non-DE assumption". `poolFits` solves the system of their equation (1)
+by unweighted least squares over the pools `P`, without the low-weight equation for each single
+cell ("Constructing the linear system by selecting cell pools") and the non-negativity constraint
+("Obtaining sensible least-squares solutions") of their method. -/
 theorem poolFits_expected {θ t : Fin n → ℝ} (ht : ∀ i, 0 < t i) {μ : Fin n → Fin g → ℝ}
     (hμ : ∀ j, ∃ i, 0 < μ i j)
     (hDE : 2 * (univ.filter fun j : Fin g => ∃ i i', μ i j ≠ μ i' j).card < g)

@@ -330,8 +330,9 @@ theorem not_exists_variance_log_one_add_poissonMeasure_eq_const :
 /-! ### Skewness -/
 
 /-- The skewness of a real random variable `X` under `μ`: its third central moment
-`centralMoment X 3 μ = E (X - E X)³` divided by the cube `√(Var X)³` of its standard deviation,
-which makes it `0` when the variance is `0`. -/
+`centralMoment X 3 μ = E (X - E X)³` divided by the cube `√(Var X)³` of its standard deviation.
+It is `0` when the variance is `0`, as Mathlib's variance is for an almost everywhere strongly
+measurable `X` outside `L²` under a finite measure. -/
 noncomputable def skewness (X : Ω → ℝ) (μ : Measure Ω) : ℝ :=
   centralMoment X 3 μ / √(Var[X; μ]) ^ 3
 
@@ -698,8 +699,7 @@ variance of `X` is `0`. Equality can hold, as for every two-point distribution;
 `skewness_log_one_add_lt` gives strict inequality for every `X` that does not take at most two
 values almost surely. Van Zwet (1964), Theorem 2.2.1, shows that a convex, non-decreasing,
 non-constant transformation does not decrease the standardized odd central moments; this is its
-third-moment case for the convex increasing `φ y = exp y - 1`, as `X = φ (log (1 + X))`, proved
-here directly for every nonnegative `X` in `L³`, discrete counts included. -/
+third-moment case for the convex increasing `φ y = exp y - 1`, as `X = φ (log (1 + X))`. -/
 theorem skewness_log_one_add_le [IsProbabilityMeasure P] {X : Ω → ℝ} (hX : MemLp X 3 P)
     (h0 : ∀ᵐ ω ∂P, 0 ≤ X ω) :
     skewness (fun ω => Real.log (1 + X ω)) P ≤ skewness X P := by

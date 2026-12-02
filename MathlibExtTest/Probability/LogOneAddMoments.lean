@@ -91,3 +91,59 @@ example : skewness (fun i : Fin 3 => Real.log (1 + ((i : ℕ) : ℝ))) die <
   simp only [Fin.isValue, Fin.val_zero, Fin.val_one, Fin.val_two, Nat.cast_zero,
     Nat.cast_one, Nat.cast_ofNat] at h0 h1 h2
   rcases h0 with h0 | h0 <;> rcases h1 with h1 | h1 <;> rcases h2 with h2 | h2 <;> linarith
+
+/-! ### Skewness: an asymmetric two-point law, where the comparison is an equality -/
+
+-- A Bernoulli law of parameter `1 / 4` on `Bool`, with `X` the indicator of `true` as above.
+private noncomputable def bern : Measure Bool :=
+  (3 / 4 : ℝ≥0∞) • Measure.dirac false + (1 / 4 : ℝ≥0∞) • Measure.dirac true
+
+private lemma integral_bern (f : Bool → ℝ) : ∫ b, f b ∂bern = (3 * f false + f true) / 4 := by
+  have h1 : Integrable f ((3 / 4 : ℝ≥0∞) • Measure.dirac false) :=
+    (integrable_dirac eNorm_lt_top).smul_measure (ENNReal.div_ne_top (by norm_num) (by norm_num))
+  have h2 : Integrable f ((1 / 4 : ℝ≥0∞) • Measure.dirac true) :=
+    (integrable_dirac eNorm_lt_top).smul_measure (by simp)
+  rw [bern, integral_add_measure h1 h2, integral_smul_measure, integral_smul_measure,
+    integral_dirac, integral_dirac]
+  simp only [ENNReal.toReal_div, ENNReal.toReal_ofNat, ENNReal.toReal_one, smul_eq_mul]
+  ring
+
+private lemma variance_bern (f : Bool → ℝ) :
+    Var[f; bern] = (3 * (f false - (3 * f false + f true) / 4) ^ 2 +
+      (f true - (3 * f false + f true) / 4) ^ 2) / 4 := by
+  rw [variance_eq_integral (measurable_of_countable f).aemeasurable, integral_bern,
+    integral_bern]
+
+-- Skewness does not change when the variable is multiplied by a positive constant.
+private lemma skewness_const_mul {Ω : Type*} {_ : MeasurableSpace Ω} (μ : Measure Ω)
+    (Y : Ω → ℝ) {c : ℝ} (hc : 0 < c) :
+    skewness (fun ω => c * Y ω) μ = skewness Y μ := by
+  simp only [skewness, centralMoment, Pi.sub_apply, Pi.pow_apply, integral_const_mul]
+  rw [show (fun ω => (c * Y ω - c * ∫ x, Y x ∂μ) ^ 3) =
+      fun ω => c ^ 3 * (Y ω - ∫ x, Y x ∂μ) ^ 3 by
+    funext ω
+    ring]
+  rw [integral_const_mul, variance_const_mul, Real.sqrt_mul (sq_nonneg c), Real.sqrt_sq hc.le,
+    mul_pow, mul_div_mul_left _ _ (pow_ne_zero 3 hc.ne')]
+
+-- The skewness of a Bernoulli variable of parameter `1 / 4` is `2 / √3`.
+private lemma skewness_X_bern : skewness X bern = 2 / √3 := by
+  simp only [skewness, centralMoment, Pi.sub_apply, Pi.pow_apply, integral_bern, variance_bern,
+    X]
+  norm_num
+  rw [show √(16 : ℝ) = 4 by
+    rw [show (16 : ℝ) = 4 ^ 2 by norm_num]
+    exact Real.sqrt_sq (by norm_num)]
+  have hr : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  have hr0 : 0 < √3 := Real.sqrt_pos.mpr (by norm_num)
+  field_simp
+  nlinarith [hr]
+
+example : skewness X bern = 2 / √3 := skewness_X_bern
+
+-- `log (1 + X) = log 2 * X`, so its skewness is also `2 / √3`: the two skewnesses are equal.
+example : skewness (fun b => Real.log (1 + X b)) bern = 2 / √3 := by
+  have hX : (fun b => Real.log (1 + X b)) = fun b => Real.log 2 * X b := by
+    funext b
+    cases b <;> norm_num [X]
+  rw [hX, skewness_const_mul bern X (Real.log_pos (by norm_num)), skewness_X_bern]
