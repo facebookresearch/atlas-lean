@@ -106,7 +106,6 @@ public theorem_wanted stirling_second_lucky_odd (n : ℕ) (w : Fin (2 * n) → �
     (hw : IsStirlingPermutation n w) (x : ℕ) (hx : x ∈ stirlingLuckySet w)
     (hx2 : ((stirlingLuckySet w).filter (· < x)).card = 1) (hxn : n < x) : Odd x
 
-
 /-- **Admissible lucky sets with two elements.** Let $n$, $h$ and $i$ be natural numbers with
 $h < i \le 2n$. The set $\{h, i\}$ is an $n$-admissible lucky set if and only if $h = 1$ and
 either $i > n$ and $i$ is odd, or $i \le n$.
