@@ -96,7 +96,7 @@ example : (boundedSubsetSums 1 1 ({0, 2, 5} : Finset ℤ)).card = 4 := by
   rw [boundedSubsetSums_one_eq_union_offDiag _ _ (by decide)]
   decide
 
--- With β = 0 the full set is allowed; adjoining zero still adds no new sum.
+-- With β = 0 the full subset {0, 1} is allowed, but its sum is already given by the singleton {1}.
 example : (boundedSubsetSums 1 0 ({0, 1} : Finset ℤ)).card = 2 := by
   rw [boundedSubsetSums_one_eq_union_offDiag _ _ (by decide)]
   decide

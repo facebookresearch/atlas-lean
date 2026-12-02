@@ -48,8 +48,9 @@ def generalizedHFoldSumset {G : Type*} [AddCommMonoid G] [DecidableEq G] {k : �
     fun s => ∑ i, s i • a i
 
 /-- **Enumerating generalized sumsets by bounded coefficients.** For a tuple `a` in an
-additive commutative monoid, the generalized `h`-fold sumset is the image of all tuples
-of finite indices `s i : Fin (r i + 1)` whose coefficients sum to `h`. -/
+additive commutative monoid, fix a sum length `h` and capacities `r i`. The sumset consists of
+the values `∑ i, (s i).val • a i` as `s i : Fin (r i + 1)` ranges over tuples with
+`∑ i, (s i).val = h`. -/
 public theorem generalizedHFoldSumset_eq_image_coefficients {G : Type*} [AddCommMonoid G]
     [DecidableEq G] {k : ℕ} (a : Fin k → G) (r : Fin k → ℕ) (h : ℕ) :
     generalizedHFoldSumset a r h =
