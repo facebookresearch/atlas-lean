@@ -24,8 +24,8 @@ with $m = n = t$. The formulation permits any integer $k$ and uses no negative i
 ## References
 
 * Kantaphon Kuhapatanakul, *Note on the Generalized Leonardo Numbers*, The Fibonacci Quarterly
-  62 (2024), no. 3, 201–207, pp. 201–202, Definition 2.1 and (2.1), and p. 203, Theorem 2.3
-  (2.9) and the specialization (2.12) of Theorem 2.5.
+  62 (2024), no. 3, 201–207, pp. 201–202, Definition 2.1 and (2.1); Theorem 2.3, (2.9), p. 203;
+  and (2.12), p. 204, the specialization of Theorem 2.5.
   <https://www.fq.math.ca/Papers/62-3/kuhapatanakul05292024.pdf>
 * `MathlibExt.NumberTheory.GenLeonardoGenLeonardoBinomialAlternating` previously proved
   the dual recurrence in shifted form in `genLeonardoCompanion_add_rec`.
@@ -62,16 +62,11 @@ theorem genLeonardoCompanion_rec (k : ℤ) (n : ℕ) :
     rw [hs (n + 2), hs (n + 1), hs n, genLeonardo_rec k (n + 2), genLeonardo_rec k n]
     ring
 
-private theorem genLeonardo_zero_from_rec (k : ℤ) : genLeonardo k 0 = 1 := by
-  have h := genLeonardo_rec k 0
-  change genLeonardo k 2 = genLeonardo k 1 + genLeonardo k 0 + k at h
-  linear_combination genLeonardo_two k - h - genLeonardo_one k
-
 -- Both sides obey the dual recurrence and have the same first two terms.
 private theorem genLeonardoCompanion_eq_two_mul_sub (k : ℤ) : ∀ i : ℕ,
     genLeonardoCompanion k i = 2 * genLeonardo k (i + 1) - genLeonardo k i - k
   | 0 => by
-    rw [genLeonardoCompanion_zero, genLeonardo_one, genLeonardo_zero_from_rec]
+    rw [genLeonardoCompanion_zero, genLeonardo_one, genLeonardo_zero]
     ring
   | 1 => by
     rw [genLeonardoCompanion_one, genLeonardo_two, genLeonardo_one]
@@ -95,7 +90,7 @@ public theorem genLeonardo_cross (k : ℤ) (n : ℕ) (hn : 1 ≤ n) :
   -- The shift by n gives a sum of squares of the two consecutive shifted terms.
   have h := genLeonardo_shift k n n n hn le_rfl (by omega)
   rw [show n + n - n - 1 = n - 1 by omega, Nat.sub_self, show n + n = 2 * n by omega,
-    genLeonardo_zero_from_rec, zero_add, pow_one] at h
+    genLeonardo_zero, zero_add, pow_one] at h
   obtain ⟨i, rfl⟩ : ∃ i, n = i + 1 := ⟨n - 1, by omega⟩
   rw [Nat.add_sub_cancel] at h ⊢
   rw [genLeonardoCompanion_eq_two_mul_sub k (i + 2), genLeonardoCompanion_eq_two_mul_sub k i,
