@@ -44,3 +44,20 @@
 - [Simulation-based composite likelihood of the site frequency spectrum](simulation-based-sfs-composite-likelihood.md)
 - [Truncated site frequency spectrum](truncated-site-frequency-spectrum/README.md)
 - [Hypergeometric projection of the site-frequency spectrum](spectrum-subsampling-operator.md)
+
+## Simulation-based composite likelihood of the site frequency spectrum
+
+- [Tree Length sfs Length](tree-length-sfs-length.md)
+- [Pooled Fraction eq ratio of means](pooled-fraction-eq-ratio-of-means.md)
+- [Sum expected length ratios](sum-expected-length-ratios.md)
+- [Pooled Fraction nonneg](pooled-fraction-nonneg.md)
+- [Sum pooled Fraction](sum-pooled-fraction.md)
+- [Pooled Fraction of zero length](pooled-fraction-of-zero-length.md)
+- [Poisson Mixture zero](poisson-mixture-zero.md)
+- [Mean No Mutation eq mean poisson zero](mean-no-mutation-eq-mean-poisson-zero.md)
+- [Mean No Mutation mem Ioc](mean-no-mutation-mem-ioc.md)
+- [Exp mean le mean No Mutation](exp-mean-le-mean-no-mutation.md)
+- [Cell Mass nonneg](cell-mass-nonneg.md)
+- [Sum cell Mass](sum-cell-mass.md)
+- [Has Deriv At cell Mass zero](has-deriv-at-cell-mass-zero.md)
+- [Composite Likelihood factorization](composite-likelihood-factorization.md)

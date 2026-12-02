@@ -14,6 +14,7 @@
 - [Mass of a configuration on a finite index set is its product weight](real-singleton-eq-config-weight.md)
 - [Bernoulli product measure of an event on a finite index set](finite-real-prob-eq-prob.md)
 - [Configuration patched from one configuration on a finite set and another off it](extend-off.md)
+- [Pointwise evaluation of `extendOff`](extend-off-apply.md)
 - [Events depending on finitely many coordinates are cylinders](eq-cylinder-restrict-image.md)
 - [Bernoulli product measure of a cylinder event](bernoulli-product-measure-cylinder.md)
 - [Bernoulli product measure of a cylinder event, real-valued form](real-prob-cylinder.md)
