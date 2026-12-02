@@ -39940,6 +39940,7 @@
 "Cslib.MachineLearning.OptimisticOptimization.HierarchicalPartition": "65c086de8b758f6b",
 "Cslib.MachineLearning.OptimisticOptimization.HierarchicalPartition.BoundsDiameters": "26a2ed9c22acfb35",
 "Cslib.MachineLearning.OptimisticOptimization.HierarchicalPartition.IsDOORun": "05cf8ed07f097a23",
+"Cslib.MachineLearning.OptimisticOptimization.HierarchicalPartition.IsDOORun.exists_isLeast_and_loss_le": "c54dedc1ffca8e02",
 "Cslib.MachineLearning.OptimisticOptimization.HierarchicalPartition.IsSOORun": "b790b937408f82e5",
 "Cslib.MachineLearning.OptimisticOptimization.HierarchicalPartition.IsSOORun.exists_lt_mem_cell_and_le_fst": "a90feecac6363478",
 "Cslib.MachineLearning.OptimisticOptimization.HierarchicalPartition.WellShaped": "3d54088950bd6b7b",
