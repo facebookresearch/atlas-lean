@@ -66,6 +66,8 @@ public import MathlibExt.Combinatorics.Enumerative.NColorCompositions
 public import MathlibExt.Combinatorics.Enumerative.TribonacciAlternateTail
 public import MathlibExt.Combinatorics.Enumerative.NColorCompositionAllowedRecurrence
 public import MathlibExt.Combinatorics.Enumerative.NColorCompositionAllowedTernary
+public import MathlibExt.Combinatorics.Enumerative.NColorCompositionAllowedTwoType
+public import MathlibExt.Combinatorics.Enumerative.NColorCompositionAllowedModThree
 
 set_option autoImplicit false
 
@@ -114,19 +116,6 @@ $n$ in which no part has color $b$ or $b+1$, and sends every $n < 0$ to $0$. -/
 noncomputable def ccoProhibitedZ (b : ℕ) (n : ℤ) : ℤ :=
   if 0 ≤ n then (ccoProhibited b n.toNat : ℤ) else 0
 
-/-- **Compositions with two types of part 1 and no equal adjacent 1s.** For a natural
-number $n$, $C^*_{1,2}(n)$ is the set of compositions of $n$ whose parts are $1_1$, $1_2$
-(two types of part of size $1$) and $2$, such that no two adjacent parts are parts $1$ of
-the same type.
-
-A composition is encoded as a list over the symbols $0$, $1$, $2$, where $0$ and $1$ stand
-for $1_1$ and $1_2$ and the symbol $2$ stands for the part $2$. -/
-def TwoTypeComp (n : ℕ) : Type :=
-  { l : List (Fin 3) //
-    (l.map (fun s => if s.val < 2 then 1 else 2)).sum = n ∧
-      l.IsChain (fun x y => 2 ≤ x.val ∨ 2 ≤ y.val ∨ x ≠ y) }
-
-
 /-- **Double-sum formula for n-color compositions with two consecutive colors.** Let $b \ge 1$
 and $n \ge 1$ be natural numbers, and let $\operatorname{cco}_{b,b+1}(n)$ be the number of
 $n$-color compositions of $n$ in which every part has color $b$ or $b+1$. Then
@@ -146,31 +135,6 @@ theorem_wanted ccoAllowed_eq_sum (b n : ℕ) (hb : 1 ≤ b) (hn : 1 ≤ n) :
             Nat.choose (i + m - 1) (m - 1) *
               Nat.choose m (n - b * m - i)
           else 0
-
-/-- **n-color compositions with colors 2, 3 and compositions with parts not divisible by 3.** For
-every natural number $n \ge 1$, there is a bijection between $\mathrm{CCo}_{2,3}(n+1)$, the
-$n$-color compositions of $n+1$ using only the colors $2$ and $3$, and the compositions of $n$ all
-of whose parts are congruent to $1$ or $2$ modulo $3$.
-
-Source: Brian Hopkins and Hua Wang, "Allowing or Prohibiting
-Two Consecutive Colors in `n`-Color Compositions",
-Theorem 4. -/
-theorem_wanted nonempty_equiv_colorCompAllowed_two_composition_mod_three
-    (n : ℕ) (hn : 1 ≤ n) :
-    Nonempty (ColorCompAllowed 2 (n + 1) ≃
-      { c : Composition n // ∀ k ∈ c.blocks, k % 3 = 1 ∨ k % 3 = 2 })
-
-/-- **n-color compositions with colors 2, 3 and compositions with two kinds of 1.** For every
-natural number $n$, there is a bijection between $\mathrm{CCo}_{2,3}(n+2)$, the $n$-color
-compositions of $n+2$ using only the colors $2$ and $3$, and the compositions of $n$ whose parts
-are $2$ or one of two types of part $1$, with no two adjacent parts $1$ of the same type.
-
-Source: Brian Hopkins and Hua Wang, "Allowing or Prohibiting
-Two Consecutive Colors in `n`-Color Compositions",
-Theorem 5. -/
-theorem_wanted nonempty_equiv_colorCompAllowed_two_twoTypeComp
-    (n : ℕ) :
-    Nonempty (ColorCompAllowed 2 (n + 2) ≃ TwoTypeComp n)
 
 /-- **Fibonacci identity for n-color compositions with colors 3 and 4.** For a natural number
 $m$, let $\operatorname{cco}_{3,4}(m)$ be the number of $n$-color compositions of $m$ in which
