@@ -48,3 +48,14 @@ example : sampleColor (-0) = sampleColor 0 := by
   have : Fact (Nat.Prime 7) := ⟨by decide⟩
   exact color_neg_eq_of_rainbowFree_powDiff 7 2 sampleColor sampleColor_surjective
     sampleColor_rainbowFree_even 0
+
+-- The entire fiber of the color of zero is a singleton, for both exponents.
+example (a : ZMod 7) : sampleColor a = sampleColor 0 ↔ a = 0 := by
+  have : Fact (Nat.Prime 7) := ⟨by decide⟩
+  exact ⟨eq_zero_of_color_eq_color_zero_of_rainbowFree_powDiff 7 2 sampleColor
+    sampleColor_surjective sampleColor_rainbowFree_even a, fun h => h.symm ▸ rfl⟩
+
+example (a : ZMod 7) (ha : sampleColor a = sampleColor 0) : a = 0 := by
+  have : Fact (Nat.Prime 7) := ⟨by decide⟩
+  exact eq_zero_of_color_eq_color_zero_of_rainbowFree_powDiff 7 1 sampleColor
+    sampleColor_surjective sampleColor_rainbowFree_odd a ha
