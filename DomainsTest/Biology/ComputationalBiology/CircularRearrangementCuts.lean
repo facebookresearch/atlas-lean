@@ -18,9 +18,9 @@ import Mathlib.Tactic.NormNum
 open Domains.Biology.ComputationalBiology.CircularRearrangementCuts Finset
 
 /-! Example 4.3 of the source: inverting positions `2, 3, 4` of `5` cuts after positions `1`
-and `4`; positions are `0`-indexed here. -/
+and `4`. -/
 
-example : cuts (inversion (1 : ZMod 5) 3 (by norm_num)).1 = {0, 3} := by decide
+example : cuts (inversion (2 : ZMod 5) 3 (by norm_num)).1 = {1, 4} := by decide
 
 /-! Exchanging the first two regions of three cuts all three junctions. -/
 
