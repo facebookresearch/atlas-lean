@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/SolvableLERFBaumslagSolitarKourovka16Problem2.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "955fa2e2fb0077ae9507cfc2a28541b47995807dae725a1d783042f162416f77", "rationale": "Moved from WantedExt/GroupTheory/SolvableLERFBaumslagSolitarKourovka16Problem2Wanted.lean when the wanted statement was proved, preserving the declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/SolvableLERFBaumslagSolitarKourovka16Problem2Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Reuse the shared Baumslag–Solitar relator for every natural parameter, including zero."}
+  ]
+}

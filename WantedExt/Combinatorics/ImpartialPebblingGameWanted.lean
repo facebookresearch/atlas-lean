@@ -17,6 +17,7 @@ public import MathlibExt.GameTheory.PebblingCompleteThreeLargePile
 public import MathlibExt.GameTheory.PebblingCompleteThreeEmptyPile
 public import MathlibExt.GameTheory.PebblingCompleteTwo
 public import MathlibExt.GameTheory.PebblingCompleteThreeOneThreshold
+public import MathlibExt.GameTheory.PebblingCompleteFourOneThreshold
 
 /-!
 # Impartial two-player `(k+1:k)`-pebbling games on `K_3` and `C_4`
@@ -44,16 +45,6 @@ open SpragueGrundy
 /-! ### Theorem 1 (Fiorini, Lind, Woldar, and Wong), quoted -/
 
 
-/-- **All-N threshold of $(2:1)$-pebbling on $K_4$.** The least number $m$ such that every
-$(2:1)$-pebbling game on the complete graph $K_4$ with $m$ pebbles in total is an N-game, written
-$m^{(2:1)}(K_4)$, exists and equals $23$.
-
-Source: Barker, DeStefano, Fiorini, Gohn, Miller, Roeder, and Wong, *Generalized Impartial
-Two-player Pebbling Games on `K_3` and `C_4`*, Journal of Integer Sequences 27 (2024),
-Article 24.5.8, Theorem 1(c), quoting Fiorini, Lind, Woldar, and Wong (2021). -/
-public theorem_wanted isLeast_pebblingAllNTotals_completeFour_one :
-    IsLeast (pebblingAllNTotals (⊤ : SimpleGraph (Fin 4)) 1) 23
-
 /-- **All-N threshold of $(2:1)$-pebbling on $K_n$ for odd $n$.** For every odd $n \ge 5$, the
 least number $m$ such that every $(2:1)$-pebbling game on the complete graph $K_n$ with $m$
 pebbles in total is an N-game, written $m^{(2:1)}(K_n)$, exists and equals $n + 2$.
@@ -75,16 +66,6 @@ public theorem_wanted isLeast_pebblingAllNTotals_complete_even (n : ℕ) (hn : 6
     (heven : Even n) : IsLeast (pebblingAllNTotals (⊤ : SimpleGraph (Fin n)) 1) (n + 7)
 
 /-! ### `(k+1:k)`-pebbling on `K_3` -/
-
-/-- **All-N threshold of $(k+1:k)$-pebbling on $K_3$.** For every positive integer $k$, the least
-number $m$ such that every $(k+1:k)$-pebbling game on the complete graph $K_3$ with $m$ pebbles in
-total is an N-game, written $m^{(k+1:k)}(K_3)$, exists and equals $6k + 1$.
-
-Source: Barker, DeStefano, Fiorini, Gohn, Miller, Roeder, and Wong, *Generalized Impartial
-Two-player Pebbling Games on `K_3` and `C_4`*, Journal of Integer Sequences 27 (2024),
-Article 24.5.8, Theorem 2. -/
-public theorem_wanted isLeast_pebblingAllNTotals_completeThree (k : ℕ) (hk : 0 < k) :
-    IsLeast (pebblingAllNTotals (⊤ : SimpleGraph (Fin 3)) k) (6 * k + 1)
 
 /-! ### `(2:1)`-pebbling on `C_4` -/
 

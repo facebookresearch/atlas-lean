@@ -8,7 +8,7 @@ Let $A_1, A_2, \dots$ and $B_1, B_2, \dots$ be letters from a finite or countabl
 
 ## Proof depends on
 
-- [Azuma's inequality](../../../Probability/concentration-inequalities/azuma-inequality.md)
+- [Azuma's inequality](../../../Probability/concentration-inequalities/azuma-s-inequality/azuma-inequality.md)
 - [Functions of disjoint blocks of independent random variables](../../../Probability/foundations/independent-events-and-random-variables/pi-systems-and-independence/independent-disjoint-blocks-functions.md): failure probabilities of local scores on disjoint blocks multiply (Arratia and Waterman 1994, p. 207)
 - [Kingman's subadditive ergodic theorem (nonnegative case)](../../../Dynamics/ergodic-theory/kingman-s-subadditive-ergodic-theorem/kingman-subadditive.md): applied to $n - S_n$ in the positive phase (Lemma 3, p. 209)
 
