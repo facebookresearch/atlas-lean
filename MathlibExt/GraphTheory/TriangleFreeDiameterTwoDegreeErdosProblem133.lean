@@ -29,22 +29,39 @@ if two vertices share a coordinate, flip it and choose a block avoiding both of 
 the other coordinate. Two nonadjacent vertices sharing neither coordinate have a common
 neighbour by taking one matched coordinate from each endpoint.
 Each neighbourhood is the union of two strips meeting in one vertex, giving order
-`(2 * k)^2` and degree `4 * k - 3`. For the first question, fill the gaps between successive
-square orders by adding at most one independent twin per base vertex. The lower bound counts
+`(2 * k)^2` and degree `4 * k - 3`. Adding at most one independent twin per base vertex
+covers the orders from `4 * k ^ 2` through `8 * k ^ 2` for `2 ≤ k`. The intervals for
+successive `k` overlap starting at `k = 3`, covering every order `n ≥ 36`. The `k = 2`
+interval ends at `32`, so it does not cover orders `33` through `35`. The lower bound counts
 the vertices reachable from a fixed vertex in at most two steps.
+
+The first question is expressed as two-sided bounds for every sufficiently large order instead
+of defining the extremal function `f`. The edge-or-common-neighbour condition on distinct
+vertices expresses diameter at most two. For a triangle-free graph on `n ≥ 3` vertices it
+expresses diameter exactly two: the graph is not complete, so some pair is not adjacent.
 
 ## References
 
 - P. Erdős, *Some old and new problems in various branches of combinatorics*,
-  Discrete Math. 165–166 (1997), 227–231.
+  Discrete Math. 165–166 (1997), 227–231. https://doi.org/10.1016/S0012-365X(96)00173-2
 - T. F. Bloom, *Erdős Problems*, Problem #133, https://www.erdosproblems.com/133.
-- For earlier work on the degree bound, see D. Hanson and K. Seyffarth,
-  *k-saturated graphs of prescribed maximum degree*, Congr. Numer. (1984), Zbl 0544.05039,
-  and Z. Füredi and Á. Seress, *Maximal triangle-free graphs with restrictions on the degrees*,
-  J. Graph Theory 18 (1994), 11–24.
-- The square-order mathematical construction is recorded in `Erdos133.lean`, section
-  “The fixed-point-free involution construction”, in `plby/lean-proofs` at commit
-  `8822f7ddef30fadbd92e1c6ab4ed897af356af5e`.
+- UnsolvedMath record UM-30006734 (`EP-133`), dataset `ulamai/UnsolvedMath` v1.8.0.
+  https://huggingface.co/datasets/ulamai/UnsolvedMath/tree/d371ee917ac9647fbb06cd6fc529deec6f3dda82
+- Compare Formal Conjectures, `FormalConjectures/ErdosProblems/133.lean`,
+  `Erdos133.erdos_133.variants.isTheta`, which states the order of growth using `f` and
+  `G.diam = 2`. No code from Formal Conjectures is imported.
+  https://github.com/google-deepmind/formal-conjectures/blob/c6ed9003eae3683c41ecf9834e6c5f5d44d1b48d/FormalConjectures/ErdosProblems/133.lean
+- D. Hanson and K. Seyffarth, *k-saturated graphs of prescribed maximum degree*,
+  Proc. 13th Manitoba Conf. on Numerical Mathematics and Computing (Winnipeg, 1983),
+  Congr. Numer. 42 (1984), MR 753499, Zbl 0544.05039. https://zbmath.org/3865320
+- Z. Füredi and Á. Seress, *Maximal triangle-free graphs with restrictions on the degrees*,
+  J. Graph Theory 18 (1994), 11–24. https://doi.org/10.1002/jgt.3190180103
+- The square-order construction and the first-question proof follow the mathematical arguments
+  in `plby/lean-proofs` at commit `8822f7ddef30fadbd92e1c6ab4ed897af356af5e`:
+  “The fixed-point-free involution construction” for the base graph, “The Moore lower bound”
+  for the two-step count, and “A controlled vertex duplication” and
+  “An upper-bound model at every sufficiently large order” for the upper bound.
+  The duplication is expressed here by reduction modulo the base order rather than a sum type.
   https://github.com/plby/lean-proofs/blob/8822f7ddef30fadbd92e1c6ab4ed897af356af5e/src/latest/ErdosProblems/Erdos133.lean
 -/
 
@@ -230,9 +247,10 @@ private theorem card_twinProjection_le {n m : ℕ} (hm : 0 < m) (hnm : n ≤ 2 *
       exact Finset.mem_product.mpr ⟨h hv, Finset.mem_univ _⟩
     _ = 2 * t.card := by simp [Finset.card_product, Nat.mul_comm]
 
-/-- **The Boolean flip construction at nonsquare orders.** Adding at most one independent twin
-per base vertex gives a triangle-free graph of diameter at most two at every order between
-`4 * k ^ 2` and `8 * k ^ 2`, with maximum degree at most `2 * (4 * k - 3)`. -/
+/-- **The Boolean flip construction with independent twins.** For `2 ≤ k` and
+`4 * k ^ 2 ≤ n ≤ 8 * k ^ 2`, adding at most one independent twin per base vertex gives a
+triangle-free graph on `n` vertices of diameter at most two and maximum degree at most
+`2 * (4 * k - 3)`. -/
 public theorem exists_flipGrid_with_twins {k n : ℕ} (hk : 2 ≤ k)
     (hlo : 4 * k ^ 2 ≤ n) (hhi : n ≤ 8 * k ^ 2) :
     ∃ G : SimpleGraph (Fin n), G.CliqueFree 3 ∧
@@ -384,8 +402,15 @@ def triangleFreeDiameterTwoDegreeOrderSqrt : Prop :=
 end
 
 /-- **The least maximum degree is of order `√n` (Erdős Problem 133, first question).**
-For every `n ≥ 36`, the lower bound is `√n / 2` and the twin construction gives the upper
-bound `4 * √n`. This is an order-of-growth result, not a claim about the leading constant. -/
+There exist `c, C > 0` such that `c * √n ≤ f(n) ≤ C * √n` for every sufficiently large
+order `n`. The proof takes `c = 1 / 2`, `C = 4`, and `36` as the threshold.
+
+Source: T. F. Bloom, *Erdős Problems*, Problem #133, first question,
+https://www.erdosproblems.com/133, following Erdős's 1997 paper. Bloom records the Moore
+bound `n ≤ d ^ 2 + 1` for maximum degree `d`, which gives `f(n) ≥ (1 - o(1)) * √n`, and
+attributes sharper upper estimates to Hanson–Seyffarth (`√2 + o(1)` times `√n`) and
+Füredi–Seress (`2 / √3 + o(1)` times `√n`). The pinned `plby/lean-proofs` formalization
+cited above proves `√n - 1 ≤ f(n) ≤ 4 * √n` for `n ≥ 64` in `erdos133_two_sided`. -/
 public theorem triangleFreeDiameterTwoDegreeOrderSqrt_holds :
     triangleFreeDiameterTwoDegreeOrderSqrt := by
   classical
