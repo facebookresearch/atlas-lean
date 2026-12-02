@@ -293,16 +293,13 @@ private theorem canonicalLucasSplitting_code_add_six (m : ℕ) :
   simp only [code, canonicalLucasSplitting_add_six m, List.map_append, List.map_map,
     Function.comp_def]
 
-private theorem iterate_kappa_append (n : ℕ) (u v : List ℕ) :
-    κ^[n] (u ++ v) = κ^[n] u ++ κ^[n] v := by
-  induction n with
-  | zero => rfl
-  | succ n ih => simp only [Function.iterate_succ_apply', ih, List.flatMap_append]
-
 -- Include the preceding odd interval, so all three words advance together.
 private theorem canonicalLucasSplitting_code (n : ℕ) :
     code (2 * n + 3) = κ^[n] [3] ∧ code (2 * n + 4) = κ^[n] [4] ∧
     code (2 * n + 5) = κ^[n] [5] := by
+  have hκ : Function.Semiconj₂ κ List.append List.append := by
+    intro u v
+    exact List.flatMap_append
   induction n with
   | zero =>
     simp only [code, Nat.mul_zero, Nat.zero_add,
@@ -312,17 +309,18 @@ private theorem canonicalLucasSplitting_code (n : ℕ) :
     exact ⟨rfl, rfl, rfl⟩
   | succ n ih =>
     obtain ⟨h₃, h₄, h₅⟩ := ih
+    have happ (u v : List ℕ) : κ^[n] (u ++ v) = κ^[n] u ++ κ^[n] v := hκ.iterate n u v
     refine ⟨?_, ?_, ?_⟩
     · rw [show 2 * (n + 1) + 3 = 2 * n + 5 by omega, h₅,
         Function.iterate_succ_apply, show κ [3] = [5] by decide]
     · rw [show 2 * (n + 1) + 4 = 2 * n + 6 by omega, canonicalLucasSplitting_code_add_six,
         h₄, h₃, Function.iterate_succ_apply,
-        show κ [4] = [4] ++ [3] ++ [4] by decide, iterate_kappa_append, iterate_kappa_append]
+        show κ [4] = [4] ++ [3] ++ [4] by decide, happ _ _, happ _ _]
     · rw [show 2 * (n + 1) + 5 = (2 * n + 1) + 6 by omega,
         canonicalLucasSplitting_code_add_six,
         show 2 * n + 1 + 4 = 2 * n + 5 by omega, show 2 * n + 1 + 3 = 2 * n + 4 by omega,
         h₅, h₄, Function.iterate_succ_apply, show κ [5] = [5] ++ [4] ++ [5] by decide,
-        iterate_kappa_append, iterate_kappa_append]
+        happ _ _, happ _ _]
 
 /-- **Dekking's Theorem 4: the coding of the canonical splittings of Lucas intervals.** Write
 $\Lambda_m = [\ell_m, h_m]$ for the Lucas interval with left end $\ell_m$ and right end $h_m$. For
