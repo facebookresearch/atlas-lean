@@ -1161,7 +1161,7 @@ example : shear ≠ 𝟙 K := by
   rw [shear_middle] at hf
   have hid : (𝟙 K : K ⟶ K).f 1 ((0, (1, 0)) : K.X 1) = ((0, (1, 0)) : K.X 1) := rfl
   have hc := congrArg Prod.fst (hf.trans hid)
-  have hc' : (1 : ℚ) = 0 := by exact hc
+  have hc' : (1 : ℚ) = 0 := by simpa only [zero_add] using hc
   exact one_ne_zero hc'
 
 example : identityShearHomotopy.hom 1 2 ((3, (7, 11)) : K.X 1) = (-7 : ℚ) := by
