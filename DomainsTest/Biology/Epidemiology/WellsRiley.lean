@@ -28,7 +28,7 @@ namespace DomainsTest.Biology.Epidemiology.WellsRiley
 
 /-! ### The room: `V = 2`, `Q = 1`, one infector emitting `q = 3` -/
 
--- A room that starts clean, `C τ = 3 - 3 e^{-τ/2}`, solves `V C' = I q - Q C`.
+-- A room that starts clean, `C τ = 3 - 3 * exp (-(τ / 2))`, solves `V * C' = I * q - Q * C`.
 private theorem clean_room_hasDerivAt (τ : ℝ) :
     HasDerivAt (fun τ : ℝ => 3 - 3 * Real.exp (-(τ / 2)))
       ((((1 : ℕ) : ℝ) * 3 - 1 * (3 - 3 * Real.exp (-(τ / 2)))) / 2) τ := by
@@ -37,8 +37,8 @@ private theorem clean_room_hasDerivAt (τ : ℝ) :
   push_cast
   ring
 
--- The clean room relaxes to the steady state `I q / Q = 3` on the time scale `V / Q = 2`, and is
--- not at it: the clauses on solutions apply to a solution that is not constant.
+-- The clean room relaxes to the steady state `I * q / Q = 3` on the time scale `V / Q = 2`, and
+-- is not at it: the clauses on solutions apply to a solution that is not constant.
 example :
     (∀ τ : ℝ, 0 ≤ τ → 3 - 3 * Real.exp (-(τ / 2)) = 3 + (0 - 3) * Real.exp (-(τ / 2))) ∧
       Tendsto (fun τ : ℝ => 3 - 3 * Real.exp (-(τ / 2))) atTop (𝓝 3) := by
@@ -59,8 +59,8 @@ example :
   have := (h 0).1 h0
   norm_num at this
 
-/-! ### Infection: `I = 2`, `q = 3`, `Q = 6`, `p = 1/2`, `t = 4`, so that `I q / Q = 1` and the
-dose is `I q p t / Q = 2` -/
+/-! ### Infection: `I = 2`, `q = 3`, `Q = 6`, `p = 1 / 2`, `t = 4`, so that `I * q / Q = 1` and
+the dose is `I * q * p * t / Q = 2` -/
 
 -- The constant steady state `1` solves the balance (with `V = 1`).
 private theorem steady_hasDerivAt (τ : ℝ) (_ : 0 ≤ τ) :
@@ -76,7 +76,7 @@ private theorem dose_toNNReal :
   rw [intervalIntegral.integral_const, smul_eq_mul]
   norm_num
 
--- The dose is `I q p t / Q = 2`.
+-- The dose is `I * q * p * t / Q = 2`.
 example : ∫ τ in (0 : ℝ)..4, 1 / 2 * (fun _ : ℝ => (1 : ℝ)) τ = 2 := by
   have h := ((wells_riley_equation (V := 1) (Q := 6) (q := 3) (p := 1 / 2) (t := 4) 2 one_pos
     (by norm_num) three_pos (by norm_num) (by norm_num)).2.1 _ steady_hasDerivAt).2.2
@@ -85,7 +85,7 @@ example : ∫ τ in (0 : ℝ)..4, 1 / 2 * (fun _ : ℝ => (1 : ℝ)) τ = 2 := b
   norm_num
 
 -- Three susceptibles who all inhale the same `Po(2)` count, a fully dependent law: the expected
--- number of new cases is still `3 (1 - e^{-2})`.
+-- number of new cases is still `3 * (1 - exp (-2))`.
 example :
     ∫ N, (#{i | 1 ≤ N i} : ℝ) ∂((poissonMeasure 2).map fun n (_ : Fin 3) => n) =
       3 * (1 - Real.exp (-2)) := by
@@ -104,7 +104,7 @@ example :
   norm_num
 
 -- Three independent susceptibles, the coordinates of `Po(2)³`: each inhales two quanta on
--- average and is infected with probability `1 - e^{-2}`.
+-- average and is infected with probability `1 - exp (-2)`.
 example :
     (∀ i : Fin 3, ∫ N, (N i : ℝ) ∂(Measure.pi fun _ : Fin 3 => poissonMeasure 2) = 2) ∧
       (∀ i : Fin 3, (Measure.pi fun _ : Fin 3 => poissonMeasure 2).real {N | 1 ≤ N i} =
@@ -130,15 +130,15 @@ example :
 
 /-! ### The quantum -/
 
--- One quantum on average infects with probability `1 - e^{-1}`.
+-- One quantum on average infects with probability `1 - exp (-1)`.
 example : (poissonMeasure 1).real {n | 1 ≤ n} = 1 - Real.exp (-1) :=
   (wells_riley_equation (V := 1) (Q := 1) (q := 1) (p := 1) (t := 1) 0 one_pos one_pos one_pos
     one_pos one_pos).2.2.1
 
 /-! ### Ventilation -/
 
--- With `I q p t = 12` and the target `P* = 1 - e^{-1}`, the bound is `Q ≥ 12`: `Q = 12` meets
--- the target and `Q = 6` does not.
+-- With `I * q * p * t = 12` and the target `P* = 1 - exp (-1)`, the bound is `Q ≥ 12`: `Q = 12`
+-- meets the target and `Q = 6` does not.
 example :
     1 - Real.exp (-(((2 : ℕ) : ℝ) * 3 * (1 / 2) * 4 / 12)) ≤ 1 - Real.exp (-1) ∧
       ¬ 1 - Real.exp (-(((2 : ℕ) : ℝ) * 3 * (1 / 2) * 4 / 6)) ≤ 1 - Real.exp (-1) := by
