@@ -55,7 +55,10 @@ For every natural number `n`, including zero, the number of diagonal sequences o
 parts. Each diagonal class has exactly one partition into distinct parts: with `L` a bound on
 the nonzero diagonal indices, reserve one copy of each end diagonal from the least through `L`
 for the zero rows, and sort the remaining ends in descending order. For `n = 0` the prefix is
-empty and the same construction applies.
+empty and the same construction applies. In a class with a prescribed diagonal normal form,
+any partition other than the maximal one has two adjacent equal parts. By transposition, any
+partition other than the minimal one has a gap of at least two between successive lengths,
+allowing the zero row just after the last part.
 
 For two partitions of the same size, conjugation reverses the order of their prefix sums.
 The row and column prefixes count cells in two strips sharing a rectangle.
@@ -85,6 +88,10 @@ particular it is constant on each diagonal class.
 * The distinct/odd equality uses Euler's partition theorem,
   `Nat.Partition.card_odds_eq_card_distincts` in Mathlib's
   `Mathlib.Combinatorics.Enumerative.Partition.Glaisher`.
+* Michael Neubauer and Harmony Vargas, *Diagonal Sequences of Integer Partitions*, INTEGERS 25
+  (2025), Article A60, pp. 1–17, Corollary 4 (p. 5), using the distinct-parts representative
+  of Proposition 1 and its conjugate from Proposition 2 (pp. 4–5). The size comparison groups
+  cells by diagonal as in `sum_sq_eq_diagonal_weight` below, here without weights.
 * The staircase sum uses the same reduction to `Finset.sum_range_id` as `staircase_sum` in
   `MathlibExt.Combinatorics.Enumerative.Partition.OverpartitionMexSum`.
 -/
@@ -1977,6 +1984,152 @@ public theorem sort_conjugateParts_eq_rowLens_transpose {n : ℕ} (p : Nat.Parti
     rw [Multiset.sort_eq] at h
     simpa only [Nat.succ_le_iff, ofPartition] using h
   rw [← hshape, rowLens_ofRowLens_eq_self hpos]
+
+-- A diagram is the disjoint union of its diagonals, so their lengths determine its size.
+private theorem size_eq_of_diagonalSequence_eq {n m : ℕ} (p : Nat.Partition n)
+    (r : Nat.Partition m) (h : diagonalSequence p.parts = diagonalSequence r.parts) : n = m := by
+  let index (c : ℕ × ℕ) := c.1 + c.2
+  let D := (ofPartition p).cells.image index ∪ (ofPartition r).cells.image index
+  have hsize {a : ℕ} (u : Nat.Partition a)
+      (hu : ((ofPartition u).cells : Set (ℕ × ℕ)).MapsTo index D) :
+      a = ∑ k ∈ D, diagonalSequence u.parts (k + 1) := by
+    calc
+      a = (ofPartition u).cells.card := (card_ofPartition u).symm
+      _ = _ := by
+        rw [card_eq_sum_card_fiberwise hu]
+        refine sum_congr rfl fun k _ => ?_
+        rw [diagonalSequence_succ_eq_card]
+        congr 1
+        ext c
+        simp only [mem_filter, YoungDiagram.mem_cells, mem_antidiagonal, index, and_comm]
+  rw [hsize p (fun _ hc => mem_union_left _ (mem_image_of_mem _ hc)),
+    hsize r (fun _ hc => mem_union_right _ (mem_image_of_mem _ hc)), h]
+
+-- The descending blocks have decreasing heights, even when some blocks are empty.
+private theorem sortedGE_blocks (q : ℕ) (s : ℕ → ℕ) : (blocks q s).SortedGE := by
+  apply List.sortedGE_iff_pairwise.mpr
+  induction q with
+  | zero => simp [blocks]
+  | succ q ih =>
+    rw [blocks_succ, List.pairwise_append]
+    refine ⟨List.pairwise_replicate.mpr (Or.inr le_rfl), ih, ?_⟩
+    intro x hx y hy
+    rw [List.eq_of_mem_replicate hx]
+    rw [blocks, List.mem_flatMap] at hy
+    obtain ⟨j, hj, hy⟩ := hy
+    rw [List.eq_of_mem_replicate hy]
+    have := List.mem_range.mp (List.mem_reverse.mp hj)
+    omega
+
+-- The list of sorted parts, padded with zeros, gives the length of every row.
+private theorem rowLen_eq_getD_sort_parts {n : ℕ} (p : Nat.Partition n) (i : ℕ) :
+    (ofPartition p).rowLen i = (p.parts.sort (· ≥ ·)).getD i 0 :=
+  rowLen_ofRowLens_getD _ i
+
+/-- **Repeated parts and large gaps in a diagonal class.** Let $q \ge 0$ and
+$s_1, \dots, s_q \ge 0$ be natural numbers, write $v^{(m)}$ for $m$ copies of $v$, and let
+$\bar\alpha$ and $\underline\alpha$ be the partitions with parts
+$\bar\alpha_i = q - i + 1 + s_i + s_{i+1} + \dots + s_q$ for $1 \le i \le q$ and
+$\underline\alpha = (q^{(s_q + 1)}, (q-1)^{(s_{q-1} + 1)}, \dots, 1^{(s_1 + 1)})$. Let $\alpha$
+be a partition of $n$ with parts $\alpha_1 \ge \dots \ge \alpha_t$, set $\alpha_{t+1} = 0$, and
+suppose that the diagonal sequence of $\alpha$, indexed from $0$, is
+$(0, 1, 2, \dots, q, q^{(s_q)}, \dots, 1^{(s_1)}, 0, 0, \dots)$. If $\alpha \ne \bar\alpha$, then
+$\alpha_i = \alpha_{i+1}$ for some $i$ with $1 \le i < t$. If $\alpha \ne \underline\alpha$, then
+$\alpha_i - \alpha_{i+1} \ge 2$ for some $i$ with $1 \le i \le t$.
+
+Source: Michael Neubauer and Harmony Vargas, *Diagonal Sequences of Integer Partitions*,
+INTEGERS 25 (2025), Article A60, Corollary 4. -/
+public theorem exists_eq_succ_of_ne_diagonalMaxPartition {n : ℕ} (p : Nat.Partition n)
+    (q : ℕ) (s : ℕ → ℕ)
+    (hd : diagonalSequence p.parts = diagonalOfList (diagonalNormalForm q s)) :
+    (p.parts.sort (· ≥ ·) ≠ diagonalMaxPartition q s →
+      ∃ i, i + 1 < p.parts.card ∧
+        (p.parts.sort (· ≥ ·)).getD i 0 = (p.parts.sort (· ≥ ·)).getD (i + 1) 0) ∧
+    (p.parts.sort (· ≥ ·) ≠ diagonalMinPartition q s →
+      ∃ i, i < p.parts.card ∧
+        (p.parts.sort (· ≥ ·)).getD (i + 1) 0 + 1 < (p.parts.sort (· ≥ ·)).getD i 0) := by
+  let rows := diagonalMaxPartition q s
+  have hpos : ∀ x ∈ rows, 0 < x := diagonalMaxPartition_pos q s
+  have hsorted : rows.SortedGT := diagonalMaxPartition_sortedGT q s
+  let β := Nat.Partition.ofMultiset (rows : Multiset ℕ)
+  have hβ : β.parts = (rows : Multiset ℕ) := by
+    rw [Nat.Partition.ofMultiset_parts]
+    exact Multiset.filter_eq_self.mpr fun x hx => (hpos x hx).ne'
+  have hdβ : diagonalSequence β.parts = diagonalOfList (diagonalNormalForm q s) := by
+    rw [hβ]
+    exact diagonal_max q s
+  -- The explicit descending representative is in the same class, including at size zero.
+  have hmax {r : Nat.Partition n}
+      (hr : diagonalSequence r.parts = diagonalOfList (diagonalNormalForm q s))
+      (hn : r.parts.Nodup) : r.parts.sort (· ≥ ·) = rows := by
+    have hsize := size_eq_of_diagonalSequence_eq r β (hr.trans hdβ.symm)
+    let γ : Nat.Partition n := ⟨β.parts, β.parts_pos, β.parts_sum.trans hsize.symm⟩
+    have hγ : γ ∈ diagonalClass r := mem_diagonalClass_iff.mpr (hdβ.trans hr.symm)
+    have hnγ : γ.parts.Nodup := by
+      change β.parts.Nodup
+      rw [hβ, Multiset.coe_nodup]
+      exact (List.sortedGT_iff_nodup_and_sortedGE.mp hsorted).1
+    obtain ⟨u, _, hu⟩ := existsUnique_distinct_in_diagonalClass r
+    have he : r = γ := (hu r ⟨mem_diagonalClass_self r, hn⟩).trans (hu γ ⟨hγ, hnγ⟩).symm
+    rw [he, show γ.parts = β.parts from rfl, hβ]
+    exact List.mergeSort_eq_self _ (hsorted.pairwise.imp fun h => h.le)
+  have hrepeat {r : Nat.Partition n}
+      (hr : diagonalSequence r.parts = diagonalOfList (diagonalNormalForm q s))
+      (hne : r.parts.sort (· ≥ ·) ≠ rows) : ∃ i, i + 1 < r.parts.card ∧
+        (r.parts.sort (· ≥ ·)).getD i 0 = (r.parts.sort (· ≥ ·)).getD (i + 1) 0 := by
+    by_contra! h
+    apply hne (hmax hr ?_)
+    have hs := (Multiset.pairwise_sort r.parts (· ≥ ·)).sortedGE
+    have hgt : (r.parts.sort (· ≥ ·)).SortedGT := by
+      refine List.sortedGT_iff_isChain.mpr (List.isChain_iff_getElem.mpr fun i hi => ?_)
+      have hi' : i + 1 < r.parts.card := by simpa using hi
+      have hle := List.isChain_iff_getElem.mp hs.isChain i hi
+      have hne' := h i hi'
+      rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ hi] at hne'
+      exact lt_of_le_of_ne hle hne'.symm
+    have hn : (↑(r.parts.sort (· ≥ ·)) : Multiset ℕ).Nodup :=
+      Multiset.coe_nodup.mpr (List.sortedGT_iff_nodup_and_sortedGE.mp hgt).1
+    rwa [Multiset.sort_eq] at hn
+  refine ⟨hrepeat hd, ?_⟩
+  intro hne
+  have hshape (r : Nat.Partition n) : ofPartition r.conjugate = (ofPartition r).transpose :=
+    ofPartition_toPartition _
+  have hconj (r : Nat.Partition n) : r.conjugate.parts = conjugateParts r.parts := by
+    rw [← coe_rowLens r.conjugate, hshape, ← sort_conjugateParts_eq_rowLens_transpose,
+      Multiset.sort_eq]
+  have hd' : diagonalSequence p.conjugate.parts = diagonalOfList (diagonalNormalForm q s) := by
+    rw [hconj, ← diagonal_conjugate, hd]
+  have hne' : p.conjugate.parts.sort (· ≥ ·) ≠ rows := by
+    intro he
+    apply hne
+    have hp' : p.conjugate.parts = (rows : Multiset ℕ) := by
+      rw [← Multiset.sort_eq p.conjugate.parts (· ≥ ·), he]
+    rw [← Nat.Partition.conjugate_conjugate p, hconj, hp', conjugateParts_diagonalMaxPartition]
+    exact List.mergeSort_eq_self _ (sortedGE_blocks q (fun k => s k + 1)).pairwise
+  obtain ⟨j, hj, he⟩ := hrepeat hd' hne'
+  rw [← rowLen_eq_getD_sort_parts, ← rowLen_eq_getD_sort_parts, hshape,
+    rowLen_transpose, rowLen_transpose] at he
+  let μ := ofPartition p
+  have hjpos : 0 < μ.colLen (j + 1) := by
+    have hcell : (j + 1, 0) ∈ μ.transpose := mem_iff_lt_colLen.mpr (by
+      rw [← hshape, colLen_zero_eq_card_parts]
+      exact hj)
+    simpa only [rowLen_transpose] using mem_iff_lt_rowLen.mp hcell
+  obtain ⟨i, hi⟩ := Nat.exists_eq_succ_of_ne_zero hjpos.ne'
+  have hright : (i, j + 1) ∈ μ := mem_iff_lt_colLen.mpr (by omega)
+  have hbelow : (i + 1, j) ∉ μ := by
+    rw [mem_iff_lt_colLen]
+    change μ.colLen j = μ.colLen (j + 1) at he
+    omega
+  have hle := mem_iff_lt_rowLen.mp hright
+  have hge := Nat.le_of_not_gt (fun h => hbelow (mem_iff_lt_rowLen.mpr h))
+  have hmem : (i, 0) ∈ μ := μ.up_left_mem le_rfl (Nat.zero_le _) hright
+  refine ⟨i, ?_, ?_⟩
+  · simpa only [μ, colLen_zero_eq_card_parts] using mem_iff_lt_colLen.mp hmem
+  · rw [← rowLen_eq_getD_sort_parts, ← rowLen_eq_getD_sort_parts]
+    change j + 1 < μ.rowLen i at hle
+    change μ.rowLen (i + 1) ≤ j at hge
+    exact (Nat.add_le_add_right hge 1).trans_lt hle
 
 /-- **Majorization of equal-total lists by all prefixes.** If two lists of natural numbers have
 the same sum, majorization is equivalent to comparison of all prefix sums: a prefix that
