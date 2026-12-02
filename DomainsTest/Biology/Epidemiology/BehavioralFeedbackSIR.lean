@@ -83,7 +83,8 @@ example : ∃ x y z : ℝ → ℝ, IsSolution (fun _ => (2 : ℝ)) 0 1 x y z ∧
 example : ∃ x y z : ℝ → ℝ, IsSolution (fun x => 1 + x) 1 1 x y z ∧ x 0 = 1 / 2 ∧
     y 0 = 1 / 4 ∧ z 0 = 1 / 4 :=
   (invariant_of_motion_and_peak (b := fun x => 1 + x) (a := 1) (γ := 1) one_pos zero_le_one
-    (fun x hx => by linarith [hx.1]) ((differentiable_const 1).add differentiable_id).differentiableOn
+    (fun x hx => by linarith [hx.1])
+    ((differentiable_const 1).add differentiable_id).differentiableOn
     (fun x _ y _ hxy => by linarith)).2.2.1 _ _ _
     (by norm_num) (by norm_num) (by norm_num) (by norm_num)
 
