@@ -39,16 +39,10 @@ def positiveTailMapFunctorIso :
       positiveTailFunctor C ⋙ F.mapHomologicalComplex (ComplexShape.down ℕ) :=
   NatIso.ofComponents (fun K =>
     HomologicalComplex.Hom.isoOfComponents (fun n => Iso.refl (F.obj (K.X (n + 1)))) (by
-      intro i j hij
-      have hi : j + 1 = i := hij
-      subst i
-      change 𝟙 _ ≫
-        ((F.mapHomologicalComplex (ComplexShape.down ℕ)).obj (positiveTail K)).d (j + 1) j =
-        (positiveTail ((F.mapHomologicalComplex (ComplexShape.down ℕ)).obj K)).d (j + 1) j ≫ 𝟙 _
-      rw [Category.id_comp, Category.comp_id, positiveTail_d_succ]
-      change F.map ((positiveTail K).d (j + 1) j) = F.map (K.d (j + 2) (j + 1))
-      rw [positiveTail_d_succ]
-      rfl)) (by
+      intro i j _
+      change (𝟙 (F.obj (K.X (i + 1)))) ≫ F.map (K.d (i + 1) (j + 1)) =
+        F.map (K.d (i + 1) (j + 1)) ≫ (𝟙 (F.obj (K.X (j + 1))))
+      rw [Category.id_comp, Category.comp_id])) (by
         intro K L f
         apply HomologicalComplex.Hom.ext
         funext n

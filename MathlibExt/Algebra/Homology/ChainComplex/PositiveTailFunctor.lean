@@ -10,7 +10,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.Homology.HomologicalComplexLimits
-public import MathlibExt.Algebra.Homology.ChainComplex.PositiveTail
+public import MathlibExt.Algebra.Homology.Embedding.PositiveNatHomology
 public import MathlibExt.Algebra.Homology.HomologicalComplexRescaling
 
 /-!
@@ -39,10 +39,10 @@ variable (C : Type uC) [Category.{vC} C] [HasZeroMorphisms C]
 complex K to the complex with degree-n term K_{n+1} and differential d_K,n+2,n+1, and sends a
 chain map f to its components f_{n+1}. -/
 def positiveTailFunctor : ChainComplex C ℕ ⥤ ChainComplex C ℕ where
-  obj K := positiveTail K
-  map f := positiveTailMap f
-  map_id K := positiveTailMap_id K
-  map_comp f g := positiveTailMap_comp f g
+  obj K := K.restriction kernelTailEmbedding
+  map f := HomologicalComplex.restrictionMap f kernelTailEmbedding
+  map_id K := HomologicalComplex.restrictionMap_id K kernelTailEmbedding
+  map_comp f g := HomologicalComplex.restrictionMap_comp f g kernelTailEmbedding
 
 /-- Let C be a category with zero morphisms, J a category, and assume that C has J-shaped colimits.
 Then the positive-tail functor on natural-number-indexed chain complexes preserves J-shaped
