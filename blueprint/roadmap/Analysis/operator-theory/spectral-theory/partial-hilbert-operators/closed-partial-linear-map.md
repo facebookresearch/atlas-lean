@@ -12,4 +12,4 @@ is closed in the product topology. The domain need not be dense. For Hilbert spa
 
 ## Sources
 
-- Pinned Mathlib: [closedness of a partial linear map](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/Module/LinearPMap.lean#L59).
+- Pinned Mathlib: [closedness of a partial linear map](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/Module/LinearPMap.lean#L59 "LinearPMap.IsClosed").

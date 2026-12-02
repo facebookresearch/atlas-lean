@@ -27,4 +27,4 @@ The natural composition of $A$ and $B$ has domain $\{x\in D(B):Bx\in D(A)\}$. It
 
 - Michael Reed and Barry Simon, *Methods of Modern Mathematical Physics I: Functional Analysis*, revised and enlarged edition, Academic Press, 1980.
 - John B. Conway, *A Course in Functional Analysis*, second edition, Springer, 1990.
-- G. Teschl, *Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*, §§2.2 and 3.1, Theorem 3.1 (operator and spectral definitions).
+- G. Teschl, [*Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe.pdf), Graduate Studies in Mathematics 99, AMS, 2009, §§2.2 and 3.1, Theorem 3.1 (operator and spectral definitions).

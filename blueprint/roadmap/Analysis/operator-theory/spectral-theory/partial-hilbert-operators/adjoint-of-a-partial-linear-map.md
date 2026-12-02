@@ -14,4 +14,4 @@ For a partial operator $A$ on the complete space $E$, self-adjointness means $A^
 
 ## Sources
 
-- Pinned Mathlib: [partial adjoint](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/InnerProductSpace/LinearPMap.lean#L150), with its domain and non-dense-domain value; [self-adjointness](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/InnerProductSpace/LinearPMap.lean#L233).
+- Pinned Mathlib: [partial adjoint](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/InnerProductSpace/LinearPMap.lean#L150 "LinearPMap.adjoint"), with its domain and non-dense-domain value; [self-adjointness](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/InnerProductSpace/LinearPMap.lean#L233 "LinearPMap.isSelfAdjoint_def").

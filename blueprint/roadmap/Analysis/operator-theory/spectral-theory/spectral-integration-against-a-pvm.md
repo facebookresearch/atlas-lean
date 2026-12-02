@@ -26,4 +26,5 @@ Let $g_n=g\,1_{\{|g|\le n\}}$. On $D_g$ define $g(P)y$ as the norm limit of $g_n
 
 - Michael Reed and Barry Simon, *Methods of Modern Mathematical Physics I: Functional Analysis*, revised and enlarged edition, Academic Press, 1980.
 - John B. Conway, *A Course in Functional Analysis*, second edition, Springer, 1990.
-- G. Teschl, *Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*, §§2.2 and 3.1, Theorem 3.1 (spectral integration).
+- G. Teschl, [*Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe.pdf), Graduate Studies in Mathematics 99, AMS, 2009, §§2.2 and 3.1, Theorem 3.1 (spectral integration).
+- C. Remling, *Functional Analysis* lecture notes, Chapter 10, Theorem 10.3 (the bounded integral as a star homomorphism) and identity (10.3), $\|\Psi(f)x\|^2=\int|f|^2\,d\mu_{x,x}$ (the square-integrability norm identity used for the unbounded integral).
