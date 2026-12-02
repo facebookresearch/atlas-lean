@@ -30,19 +30,19 @@ optimal scenario in canonical order, fusions, then block-interchanges, then fiss
 numbers of events of each kind in every optimal scenario.
 
 The proof follows C. L. Lu, Y. L. Huang, T. C. Wang and H.-T. Chiu, *Analysis of circular genome
-rearrangement by fusions, fissions and block-interchanges*, BMC Bioinformatics 7 (2006), 295
-(Lemmas 1, 2, 5 and 7, Theorem 1 and Algorithm Sorting-by-ffbi), with two changes. Fusions and
-fissions are counted from below through the number `ω` of classes of the join of the two
-chromosome partitions, which drops by at most one at a fusion and does not drop otherwise, instead
-of through the connected components one at a time. The algorithm runs over the whole genome at
-once rather than one component at a time: fusions inside cycles of `β * α⁻¹` until every
-chromosome of `β` lies in one of the current genome `α'`, the same from `β` towards `α'`, read
-backwards as fissions, and block-interchanges between the two resulting genomes, which have the
-same chromosomes. Each block-interchange is the split along two consecutive genes of a cycle of
-`β * α⁻¹` followed by a join inside a cycle of the new quotient, as in the algorithm of Y. C. Lin,
-C. L. Lu, H.-Y. Chang and C. Y. Tang, *An efficient algorithm for sorting by block-interchanges and
-its application to the evolution of Vibrio species*, Journal of Computational Biology 12 (2005),
-102–112. Pairs of genes are looked up in a list `genes` of all genes.
+rearrangement by fusions, fissions and block-interchanges*, BMC Bioinformatics 7 (2006), 295 (Lemmas
+1, 2, 5 and 7, Algorithm Sorting-by-ffbi and the proof of Theorem 1), with two changes. Fusions and
+fissions are counted from below through the number `ω` of classes of the join of the two chromosome
+partitions, which drops by at most one at a fusion and does not drop otherwise, instead of through
+the connected components one at a time. The algorithm runs over the whole genome at once rather than
+one component at a time: fusions inside cycles of `β * α⁻¹` until every chromosome of `β` lies in
+one of the current genome `α'`, the same from `β` towards `α'`, read backwards as fissions, and
+block-interchanges between the two resulting genomes, which have the same chromosomes. Each
+block-interchange is the split along two consecutive genes of a cycle of `β * α⁻¹` followed by a
+join inside a cycle of the new quotient, as in the algorithm of Y. C. Lin, C. L. Lu, H.-Y. Chang and
+C. Y. Tang, *An efficient algorithm for sorting by block-interchanges and its application to the
+evolution of Vibrio species*, Journal of Computational Biology 12 (2005), 102–112. Pairs of genes
+are looked up in a list `genes` of all genes.
 -/
 
 @[expose] public section

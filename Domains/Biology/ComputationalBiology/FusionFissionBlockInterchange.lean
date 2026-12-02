@@ -91,8 +91,9 @@ part of this statement.
 Source: C. L. Lu, Y. L. Huang, T. C. Wang and H.-T. Chiu, *Analysis of circular genome
 rearrangement by fusions, fissions and block-interchanges*, BMC Bioinformatics 7 (2006), 295:
 Lemma 1 (item 2), Lemma 2 (item 3), Lemmas 3 and 4 (item 4), Lemma 7 (item 5, stated there for an
-optimal scenario in canonical order), Theorem 1 (item 6) and Algorithm Sorting-by-ffbi, of which
-`canonicalScenario` is a variant (item 7).
+optimal scenario in canonical order), Algorithm Sorting-by-ffbi, Steps 2.2 and 4, which output
+`d(α, I)` as a sum over the connected components, with the proof of Theorem 1 (item 6), and that
+algorithm, of which `canonicalScenario` is a variant (item 7).
 The description of fusions and fissions by 2-cycles (item 1), which the source takes from
 J. Meidanis and Z. Dias, and that of block-interchanges as two 2-cycles, which it takes from
 Y. C. Lin, C. L. Lu, H.-Y. Chang and C. Y. Tang, are in its Methods. -/
