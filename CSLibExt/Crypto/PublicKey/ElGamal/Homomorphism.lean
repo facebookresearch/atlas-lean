@@ -207,7 +207,12 @@ encrypted under a public key $u$ as $(g^\beta, u^\beta m)$ with $\beta$ uniform 
 and a ciphertext $(c_1, c_2)$ decrypts with $x$ to $c_2 (c_1^x)^{-1}$, never rejecting. Its
 evaluator, given a public key, a circuit and one ciphertext for each input wire, ignores the
 public key, draws no coins and returns the value of the circuit on the ciphertexts, where the
-symbol acts on $G \times G$ as the componentwise product. -/
+symbol acts on $G \times G$ as the componentwise product.
+
+Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6 (2023),
+Exercise 11.5 (p. 459), for the scheme and its multiplicative homomorphism; C. Gentry,
+*A Fully Homomorphic Encryption Scheme*, Stanford University, 2009, §2.1 (p. 27), for the
+evaluation algorithm. -/
 noncomputable def homomorphicScheme (g : G) (groupCode : Encoding G Bool)
     (keyCode : Encoding (ZMod q) Bool) (cipherCode : Encoding (G × G) Bool) :
     Scheme (homomorphicSpaces groupCode keyCode cipherCode) where
