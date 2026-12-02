@@ -32,6 +32,7 @@
 - [Integration Subcritical](integration-subcritical/README.md)
 - [Integration Subcritical Assembly](integration-subcritical-assembly/README.md)
 - [Kesten Crossing Decay](kesten-crossing-decay/README.md)
+- [Lipschitz Integrands](lipschitz-integrands/README.md)
 - [Mediation Formula](mediation-formula/README.md)
 - [Monotonic](monotonic/README.md)
 - [Outermost Contour](outermost-contour/README.md)
