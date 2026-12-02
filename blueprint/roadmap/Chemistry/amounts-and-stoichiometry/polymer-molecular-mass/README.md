@@ -1,6 +1,6 @@
 # Polymer molar-mass averages
 
-For a finite, nonempty population of chains with positive molar masses in one common unit, number weighting and mass weighting define two averages that need not coincide. Their ratio is the dispersity; empty classes are allowed but the total chain count is positive.
+For a finite, nonempty population of chains with positive molar masses in one common unit, number weighting and mass weighting define two averages that need not coincide. The dispersity is the weight-average molar mass divided by the number-average molar mass, $D=M_w/M_n$; empty classes are allowed but the total chain count is positive.
 
 ## Idea
 

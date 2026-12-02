@@ -1,6 +1,6 @@
 # Homogeneous nucleation barrier
 
-For a spherical nucleus in a homogeneous host at fixed temperature and pressure, with constant positive isotropic interfacial energy and a constant negative bulk free-energy change per volume, the capillarity model has a unique energy maximum at a positive radius. Strain and compositional-depletion terms are omitted.
+For a spherical nucleus in a homogeneous host at fixed temperature and pressure, with constant positive isotropic interfacial energy $\gamma>0$ and a constant negative bulk free-energy change per volume $\Delta G_v<0$, the capillarity model has a unique maximum on $r\ge0$, at the critical radius $r^*=-2\gamma/\Delta G_v$, where the barrier is $W^*=16\pi\gamma^3/(3\Delta G_v^2)$. Strain and compositional-depletion terms are omitted.
 
 ## Idea
 
