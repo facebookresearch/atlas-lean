@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import CSLibExt.Bioinformatics.SequenceAlignment.PositionWeightedLocal
+public import CSLibExt.Bioinformatics.Alignment.PositionWeightedLocal
 
 /-!
 # Position-weighted complementarity of a microRNA duplex
@@ -34,7 +34,7 @@ namespace Domains.Biology.Omics.MiRNADuplexScore
 
 open Cslib.Algorithms.Lean
 open Cslib.Bioinformatics.Alignment
-open Cslib.Bioinformatics.SequenceAlignment.PositionWeightedLocal
+open Cslib.Bioinformatics.Alignment.PositionWeightedLocal
 
 /-- The four RNA bases. -/
 inductive Base where
@@ -184,8 +184,9 @@ def candidateSite (score : ℤ) (energy : ℚ) : Bool := decide (90 < score ∧ 
 
 /-- A counterpart for the same or homologous microRNA must pass `S > 90` and `ΔG < -17`
 kcal/mol in its own genome, come from an orthologous UTR, and lie within `±10` residues in
-aligned UTR coordinates. With `0 < compared` and `identical ≤ compared`, identity must be
-`≥ 90%` for human–mouse or human–rat and `≥ 70%` for zebrafish–fugu. -/
+aligned UTR coordinates. The counts must satisfy `0 < compared` and `identical ≤ compared`.
+Of the compared residues, at least 90% must be identical for human–mouse or human–rat, and
+at least 70% for zebrafish–fugu. -/
 def conserved (v : SiteComparison) : Bool :=
   let pct := match v.species with
     | .humanMouse | .humanRat => 90
@@ -352,19 +353,21 @@ theorem reportHits_covers {h : Hit T M} {hits : List (Hit T M)} (hm : h ∈ hits
 5′-end position `p` contributes its pair score (`+5` Watson–Crick, `+2` G:U, `-3` mismatch)
 with `2×` weight at `1 ≤ p ≤ 11` and `1×` elsewhere. A gap run of length `k ≥ 1` contributes
 `-8 - 2 * (k - 1)`; `S` is the attained maximum of `affineScore` on local alignments against
-the reversed target. A hit is a candidate when `S > 90` and `ΔG < -17` kcal/mol. It is retained
-only with a candidate in orthologous aligned UTRs within `±10` residues and site identity
-`≥ 90%` (human with mouse or rat) or `≥ 70%` (zebrafish with fugu).
+the reversed target. A hit is retained if and only if `S > 90`, `ΔG < -17` kcal/mol, and at least
+one of its counterpart observations is conserved and has the hit's own reference species. That
+same counterpart must pass both thresholds in its own genome, lie within `±10` residues in
+aligned orthologous UTRs, and meet the site identity threshold: `≥ 90%` for human with mouse or
+rat, or `≥ 70%` for zebrafish with fugu.
 
-The report preserves decreasing score, then increasing energy order. Different microRNAs on the
-same reference transcript compete within `≤ 25` nt. Every omitted retained hit has a reported
-competitor ranked at least as highly. We use stable ties and greedy suppression by reported
-winners; the paper does not decide between conventions for overlapping neighborhoods.
+The report is a sublist of the retained hits ranked by decreasing score, then increasing energy.
+No two reported hits compete: competition requires the same reference species and transcript,
+different microRNAs, and a distance of at most 25 nt. Every omitted retained hit has a reported
+competitor ranked at least as highly. The predicate leaves open which competitor survives an exact
+tie or an overlap between neighborhoods. Only `reportHits` fixes these choices: it breaks exact
+ties by input order and greedily suppresses competitors of each reported winner.
 
-This predicate specifies optimality, the retention rule, and the ordering, separation and
-coverage of a supplied report. `reportHits_spec` proves it for the greedy report when each
-input score is computed from the given strands. Formation energy and aligned counterpart
-observations are inputs. -/
+`reportHits_spec` proves the predicate for this report when each input score is computed from the
+given strands. Formation energy and aligned counterpart observations are inputs. -/
 def PositionWeightedComplementarity (hits : List (Hit T M)) (strand : M → List Base)
     (segment : Hit T M → List Base) (reported : List (Hit T M)) : Prop :=
   (∀ h ∈ hits,
