@@ -3558,6 +3558,102 @@
       }
     },
     {
+      "path": "OpenConjectures/NumberTheory/OeisA115257/Statement.lean",
+      "imported_sha256": "d5ce1c6d3bce49e0835c9cb04ce6df0e65fa6584d7b906c29557c1a3abc97697",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA115257.centralBinomialPIrreducible",
+        "OpenConjectures.NumberTheory.OeisA115257.centralBinomialQIrreducible"
+      ],
+      "upstream_code": [
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "62f56e8e4dab933a720f649721875c478b0ecf1c",
+          "path": "FormalConjectures/OEIS/115257.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/OEIS/115257.lean",
+          "sha256": "571f1deeb4caa4980f5760b8a7eeea7927853e9b320c255e3b1e5ca5aae17473",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA115257.centralBinomialPIrreducible",
+          "OpenConjectures.NumberTheory.OeisA115257.centralBinomialQIrreducible"
+        ],
+        "sources": [
+          {
+            "citation": "OEIS A115257: complete sequence definition and mathematical comments, with the source index conventions.",
+            "url": "https://oeis.org/A115257"
+          },
+          {
+            "citation": "OEIS A115257, %C line 11.",
+            "url": "https://oeis.org/A115257"
+          },
+          {
+            "citation": "OEIS A115257, %C line 12.",
+            "url": "https://oeis.org/A115257"
+          },
+          {
+            "citation": "OEIS A115257, %C line 13.",
+            "url": "https://oeis.org/A115257"
+          },
+          {
+            "citation": "OEIS A115257, %O line 33.",
+            "url": "https://oeis.org/A115257"
+          },
+          {
+            "citation": "Preserved mathematical-source citation: oeis.org/A115257."
+          },
+          {
+            "citation": "OEIS source contributor credit: Alexander Adamchuk.",
+            "url": "https://oeis.org/A115257"
+          },
+          {
+            "citation": "OEIS source contributor credit: Zhi-Wei Sun.",
+            "url": "https://oeis.org/A115257"
+          },
+          {
+            "citation": "OEIS source contributor credit: Vaclav Kotesovec.",
+            "url": "https://oeis.org/A115257"
+          },
+          {
+            "citation": "OEIS source contributor credit: Emanuele Munarini.",
+            "url": "https://oeis.org/A115257"
+          },
+          {
+            "citation": "OEIS source contributor credit: Mark van Hoeij.",
+            "url": "https://oeis.org/A115257"
+          },
+          {
+            "citation": "OEIS source contributor credit: Harvey P. Dale.",
+            "url": "https://oeis.org/A115257"
+          },
+          {
+            "citation": "OEIS source contributor credit: Michel Marcus.",
+            "url": "https://oeis.org/A115257"
+          },
+          {
+            "citation": "OEIS source contributor credit: Paul Barry.",
+            "url": "https://oeis.org/A115257"
+          },
+          {
+            "citation": "Preserved current source-file mathematical attribution: Zhi-Wei Sun (2013); sequence: Paul Barry."
+          },
+          {
+            "citation": "Vincenzo Librandi, Table of n, a(n) for n = 0..200 (OEIS A115257 bibliography line 14.) Original OEIS href: /A115257/b115257.txt.",
+            "url": "https://oeis.org/A115257/b115257.txt"
+          },
+          {
+            "citation": "DLMF Digital Library of Mathematical Functions, Elliptic Integrals, NIST, 2016. (OEIS A115257 bibliography line 15.) Original URL: http://dlmf.nist.gov/19.2#E4"
+          }
+        ],
+        "comparison": "For n>=1, the P family sums squared central binomial coefficients times X^k through degree n. The Q family divides each coefficient by k+1 in the rationals. Two closed irreducibility propositions record the two source assertions separately; they are neither a disjunction nor equivalent variants. The index-zero unit is excluded."
+      }
+    },
+    {
       "path": "OpenConjectures/NumberTheory/OeisA119563/Statement.lean",
       "imported_sha256": "efc4a51038efe70409f016d060f9f241474d5296c4d4e9677112df2ddfefaee3",
       "statements": [
