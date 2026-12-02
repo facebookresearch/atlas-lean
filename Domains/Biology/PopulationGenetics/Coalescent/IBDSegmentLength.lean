@@ -10,7 +10,6 @@ module
 
 public import Domains.Biology.PopulationGenetics.Coalescent.Kingman
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
-public import Mathlib.MeasureTheory.Group.Convolution
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Probability.ConditionalProbability
 public import Mathlib.Probability.Distributions.Exponential
@@ -22,6 +21,7 @@ import Domains.Biology.PopulationGenetics.Coalescent.RecentEffectiveSizeIBD
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import MathlibExt.Probability.Distributions.Gamma
 import MathlibExt.Probability.Distributions.GammaLIntegral
+import MathlibExt.Probability.Process.PoissonProcess
 
 /-!
 # IBD segment length distribution in a constant-size population
@@ -49,7 +49,8 @@ of rate `t / 50` per cM (`spanningLengthKernel`). In Lean: `HasLaw t (expMeasure
   first recombination on either side are independent and exponential of rate `t / 50` per cM
   (the kernel `recombinationDistanceKernel ×ₖ recombinationDistanceKernel`), then given `t` their
   sum `D₁ + D₂` has the Erlang-2 law of rate `t / 50`
-  (`hasCondDistrib_add_of_recombinationDistance`).
+  (`hasCondDistrib_add_of_recombinationDistance`, by the Erlang convolution
+  `PoissonProcess.erlang_conv`).
 * **Length spanning a site.** `L` has the law `spanningLengthLaw N_e`, the mixture over `t` of the
   Erlang-2 laws (`hasLaw_spanningLengthLaw`). It has the density
   `p(l) = 100 * N_e ^ 2 * l / (50 + l * N_e) ^ 3` on `l ≥ 0`, and `0` on `l < 0`
@@ -180,46 +181,6 @@ instance : IsMarkovKernel spanningLengthKernel :=
 
 /-! ### Two exponential distances make an Erlang-2 length -/
 
--- The convolution integrand of two exponential densities of rate `r > 0`.
-private lemma exponentialPDF_mul_exponentialPDF {r : ℝ} (hr : 0 < r) (x y : ℝ) :
-    gammaPDF 1 r y * gammaPDF 1 r (-y + x) =
-      (Icc 0 x).indicator (fun _ => ENNReal.ofReal (r ^ 2 * Real.exp (-(r * x)))) y := by
-  change exponentialPDF r y * exponentialPDF r (-y + x) = _
-  rw [exponentialPDF_eq, exponentialPDF_eq]
-  by_cases hy : 0 ≤ y
-  · by_cases hxy : y ≤ x
-    · rw [ite_eq_left hy, ite_eq_left (show 0 ≤ -y + x by linarith),
-        indicator_of_mem (show y ∈ Icc 0 x from ⟨hy, hxy⟩), ← ENNReal.ofReal_mul (by positivity),
-        mul_mul_mul_comm, ← Real.exp_add, ← sq,
-        show -(r * y) + -(r * (-y + x)) = -(r * x) by ring]
-    · rw [ite_eq_right (show ¬0 ≤ -y + x by linarith), ENNReal.ofReal_zero, mul_zero,
-        indicator_of_notMem (fun h => hxy (mem_Icc.1 h).2)]
-  · rw [ite_eq_right hy, ENNReal.ofReal_zero, zero_mul,
-      indicator_of_notMem (fun h => hy (mem_Icc.1 h).1)]
-
--- The shape-2 gamma density.
-private lemma gammaPDF_two_of_nonneg {r x : ℝ} (hx : 0 ≤ x) :
-    gammaPDF 2 r x = ENNReal.ofReal (r ^ 2 * x * Real.exp (-(r * x))) := by
-  have hG : Real.Gamma 2 = 1 := by
-    rw [show (2 : ℝ) = 1 + 1 by norm_num, Real.Gamma_add_one one_ne_zero, Real.Gamma_one, mul_one]
-  rw [gammaPDF_of_nonneg hx, hG, div_one, show (2 : ℝ) - 1 = 1 by norm_num, Real.rpow_one,
-    Real.rpow_two]
-
--- The sum of two independent exponential distances of rate `r > 0` is Erlang-2 of rate `r`.
-private lemma expMeasure_conv_expMeasure {r : ℝ} (hr : 0 < r) :
-    expMeasure r ∗ expMeasure r = gammaMeasure 2 r := by
-  unfold expMeasure gammaMeasure
-  rw [conv_withDensity_eq_lconvolution (measurable_gammaPDF 1 r) (measurable_gammaPDF 1 r)]
-  refine withDensity_congr_ae (Filter.Eventually.of_forall fun x => ?_)
-  simp only [lconvolution, exponentialPDF_mul_exponentialPDF hr x]
-  rw [lintegral_indicator measurableSet_Icc, setLIntegral_const]
-  rcases lt_or_ge x 0 with hx | hx
-  · rw [Icc_eq_empty_of_lt hx, measure_empty, mul_zero, gammaPDF_of_neg hx]
-  · rw [Real.volume_Icc, sub_zero, ← ENNReal.ofReal_mul (by positivity),
-      gammaPDF_two_of_nonneg hx]
-    congr 1
-    ring
-
 -- Given `t`, two independent exponential distances of rate `t / 50` add up to an Erlang-2
 -- length of rate `t / 50`.
 theorem map_add_prod_recombinationDistanceKernel :
@@ -230,7 +191,10 @@ theorem map_add_prod_recombinationDistanceKernel :
     Kernel.prod_apply]
   rcases lt_or_ge 0 t with ht | ht
   · rw [recombinationDistanceKernel_apply_of_pos ht, spanningLengthKernel_apply_of_pos ht]
-    exact expMeasure_conv_expMeasure (by positivity)
+    -- the Erlang convolution `Γ(1, r) ∗ Exp(r) = Γ(2, r)`, with `Γ(1, r) = Exp(r)`
+    have h := PoissonProcess.erlang_conv 0 (t / 50) (by positivity)
+    norm_num at h
+    exact h
   · rw [recombinationDistanceKernel_apply_of_nonpos ht, spanningLengthKernel_apply_of_nonpos ht,
       Measure.dirac_prod_dirac, Measure.map_dirac, add_zero]
 
@@ -313,6 +277,14 @@ theorem hasLaw_spanningLengthLaw_of_kingmanTimes {Ω : Type*} {mΩ : MeasurableS
     (hL : HasCondDistrib L (fun ω => Ne * K.T 2 ω) spanningLengthKernel P) :
     HasLaw L (spanningLengthLaw Ne) P :=
   hasLaw_spanningLengthLaw hNe (RecentEffectiveSizeIBD.hasLaw_mul_T_two K hNe) hL
+
+-- The shape-2 gamma density.
+private lemma gammaPDF_two_of_nonneg {r x : ℝ} (hx : 0 ≤ x) :
+    gammaPDF 2 r x = ENNReal.ofReal (r ^ 2 * x * Real.exp (-(r * x))) := by
+  have hG : Real.Gamma 2 = 1 := by
+    rw [show (2 : ℝ) = 1 + 1 by norm_num, Real.Gamma_add_one one_ne_zero, Real.Gamma_one, mul_one]
+  rw [gammaPDF_of_nonneg hx, hG, div_one, show (2 : ℝ) - 1 = 1 by norm_num, Real.rpow_one,
+    Real.rpow_two]
 
 -- The joint density of the time and the spanning length, integrated over the time.
 private lemma lintegral_exponentialPDF_mul_gammaPDF_two {Ne : ℝ} (hNe : 0 < Ne) (l : ℝ) :
