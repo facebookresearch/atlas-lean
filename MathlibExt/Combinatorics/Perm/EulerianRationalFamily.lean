@@ -17,8 +17,9 @@ public import MathlibExt.Algebra.Polynomial.NatInterpolation
 # Rational Eulerian convolution and block actions
 
 The family `Λ_n(a) = ∑_(i=0)^n a^i ε_(n,i)` in `ℚ[S_n]` satisfies `Λ_n(a)Λ_n(b)=Λ_n(ab)`. For
-`a≠0`, its inverse is `Λ_n(a⁻¹)`. On the supported Eulerian element `ε_(n,i)`, multiplication
-by `Λ_n(a)` has eigenvalue `a^i`.
+`a≠0`, its inverse is `Λ_n(a⁻¹)`. The projector relation
+`Λ_n(a) ε_(n,i) = a^i ε_(n,i)` also applies when the projector is zero. An eigenvalue
+interpretation requires a nonzero projector image.
 
 Embedding the two block permutation groups gives `Λ_(p+q)(a) Sh_(p,q) = Sh_(p,q) (Λ_p(a)^L
 Λ_q(a)^R)`, where `Sh_(p,q)` is the sum of shuffle permutations weighted by their signs.
