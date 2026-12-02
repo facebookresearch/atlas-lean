@@ -15,9 +15,34 @@ import Mathlib.Analysis.Calculus.ContDiff.Operations
 /-!
 # The Chandrasekhar limit in the purely ultra-relativistic white-dwarf model
 
-The mass derived by Chandrasekhar in [the 1931 paper](https://doi.org/10.1086/143324)
-is independent of central density for this equation of state. The convergence of masses
-for the full cold-electron equation of state is a different assertion.
+Every ideal equilibrium of fixed composition has the same mass, whatever its central density.
+
+## i. Overview
+
+The normalized density shape is the regular index-three Lane–Emden profile, not an input to
+this theorem. Rescaling that profile constructs a hydrostatic star for each central density;
+conversely, any free-surface equilibrium with that density has the same radius, density and
+pressure on its stellar interior. Here every mass equals the limiting mass exactly. Convergence
+for the full cold-electron equation of state is a distinct assertion.
+
+## ii. Key results
+
+- `exists_freeSurface` constructs a free-surface star of prescribed positive central density.
+- `chandrasekhar_limit` identifies its density profile, radius, and exact density-independent mass,
+  and proves uniqueness on the physical interior.
+
+## iii. Table of contents
+
+- A. Existence at prescribed central density
+- B. The mass formula and classification of equilibria
+
+## iv. References
+
+- S. Chandrasekhar, [*The Maximum Mass of Ideal White Dwarfs*](https://doi.org/10.1086/143324),
+  *The Astrophysical Journal* 74 (1931), 81–82.
+- O. R. Pols, *Stellar Structure and Evolution* (2011), Eqs. (3.37), (4.21)–(4.22) and Table 4.1.
+
+## A. Existence at prescribed central density
 -/
 
 @[expose] public section
@@ -28,18 +53,18 @@ open PhyslibExt.Astrophysics.WhiteDwarf LaneEmden3
 
 namespace PhyslibExt.Astrophysics.WhiteDwarf
 
-/-- Existence in the free-surface formulation: the pressure has limit zero and is C¹
-at the regular center as well as throughout the interior. -/
+/-- For every `K, G, ρc > 0` there is a free-surface equilibrium of some radius `R > 0`
+with `ρ(0) = ρc`, C¹ pressure on `[0,R)`, and `P(r) → 0` as `r → R⁻`. -/
 theorem exists_freeSurface {K G ρc : ℝ} (hK : 0 < K) (hG : 0 < G) (hρ : 0 < ρc) :
     ∃ (R : ℝ) (ρ P : ℝ → ℝ), FreeSurfaceModel K G R ρ P ∧ ρ 0 = ρc := by
-  obtain ⟨θ, z, hz, _, hC⟩ := exists_smooth_indexThree_profile
+  obtain ⟨θ, z, hz, _, hC⟩ := exists_c1_indexThree_profile
   obtain ⟨h, h0⟩ := isHydrostaticStar_of_regularProfile hz hK hG hρ
   let a := lengthScale K G ρc
   let R := a * z
   let ρ := fun r => ρc * θ (r / a) ^ 3
   let P := fun r => K * ρc ^ (4 / 3 : ℝ) * θ (r / a) ^ 4
   change IsHydrostaticStar K G R ρ P at h
-  have ha : 0 < a := by dsimp [a, lengthScale]; positivity
+  have ha : 0 < a := lengthScale_pos hK hG hρ
   have hmap : MapsTo (fun r => r / a) (Icc 0 R) (Icc 0 z) := by
     intro r hr
     refine ⟨div_nonneg hr.1 ha.le, (div_le_iff₀ ha).mpr ?_⟩
@@ -54,32 +79,41 @@ theorem exists_freeSurface {K G ρc : ℝ} (hK : 0 < K) (hG : 0 < G) (hρ : 0 < 
     hsm.mono Ico_subset_Icc_self, hPR ▸ hlim, fun x hx => h.eos x (Ico_subset_Icc_self hx),
     h.hydro⟩, h0⟩
 
-/-- **Chandrasekhar mass for a cold, purely ultra-relativistic white dwarf.**
-For fixed positive constants there
-is one equilibrium for every positive central density (uniqueness on the stellar interior).
-All have the same surface mass; the `n = 3` Lane–Emden surface and flux are independent
-of the density and composition. `H` denotes `ℏ c` and `m` denotes `μₑ mᵤ`. -/
+/-! ## B. The mass formula and classification of equilibria -/
+
+/-- **Chandrasekhar mass for a cold, purely ultra-relativistic ideal white dwarf.**
+Let `H = ℏc`, `m = μₑmᵤ` and `G` be positive. For every central density `ρc > 0`
+there is a unique free-surface equilibrium (density and pressure agree on its interior).
+Its density is `ρ(r) = ρc θ(r/α)³` and its radius is `R = αz`, with
+`α = √(K/(πG)) ρc^(-1/3)` for the electron pressure coefficient `K`.
+The regular index-three Lane–Emden profile `θ`, its first zero `z`, and its positive
+one-sided surface flux `ω = -z² θ′(z⁻)` are universal. Its mass is exactly
+`M = √(3π)/2 · ω · (H/G)^(3/2) / m²`, independent of `ρc`. -/
 theorem chandrasekhar_limit :
-    ∃ z ω : ℝ, 0 < z ∧ 0 < ω ∧
-      (∃ θ : ℝ → ℝ, IsRegularProfile θ z ∧ IsSol z θ ∧
-        ω = -(z ^ 2 * derivWithin θ (Icc 0 z) z)) ∧
+    ∃ (θ : ℝ → ℝ) (z ω : ℝ), 0 < z ∧ 0 < ω ∧ IsRegularProfile θ z ∧ IsSol z θ ∧
+      ω = -(z ^ 2 * derivWithin θ (Icc 0 z) z) ∧
       ∀ {H G m ρc : ℝ}, 0 < H → 0 < G → 0 < m → 0 < ρc →
         ∃ (R : ℝ) (ρ P : ℝ → ℝ), FreeSurfaceModel (electronPressureCoeff H m) G R ρ P ∧
           ρ 0 = ρc ∧ R = lengthScale (electronPressureCoeff H m) G ρc * z ∧
+          EqOn ρ (fun r => ρc * θ (r / lengthScale (electronPressureCoeff H m) G ρc) ^ 3)
+            (Ico 0 R) ∧
           mass ρ R = √(3 * π) / 2 * ω * (H / G) ^ (3 / 2 : ℝ) / m ^ 2 ∧
           ∀ {S : ℝ} {σ Q : ℝ → ℝ}, FreeSurfaceModel (electronPressureCoeff H m) G S σ Q →
             σ 0 = ρc → S = R ∧ EqOn σ ρ (Ico 0 R) ∧ EqOn Q P (Ico 0 R) ∧
               mass σ S = mass ρ R := by
-  obtain ⟨z, ω, hz, hω, hp, hall⟩ := hydrostatic_chandrasekharMass
-  refine ⟨z, ω, hz, hω, hp, ?_⟩
+  obtain ⟨z, ω, hz, hω, ⟨θ, hθ, hsol, hflux⟩, hall⟩ := hydrostatic_chandrasekharMass
+  refine ⟨θ, z, ω, hz, hω, hθ, hsol, hflux, ?_⟩
   intro H G m ρc hH hG hm hρ
-  have hK : 0 < electronPressureCoeff H m := by unfold electronPressureCoeff; positivity
+  have hK : 0 < electronPressureCoeff H m := electronPressureCoeff_pos hH hm
   obtain ⟨R, ρ, P, h, h0⟩ := exists_freeSurface hK hG hρ
   have h0' : Function.update ρ R 0 0 = ρc := (Function.update_of_ne h.R_pos.ne _ _).trans h0
   obtain ⟨hR, hM⟩ := hall hH hm h.close
   rw [h0'] at hR
   rw [mass_update_surface] at hM
-  refine ⟨R, ρ, P, h, h0, hR, hM, ?_⟩
+  have hdensity := (classify hθ hρ h.close h0').2
+  refine ⟨R, ρ, P, h, h0, hR, ?_, hM, ?_⟩
+  · intro r hr
+    simpa only [Function.update_of_ne hr.2.ne] using hdensity (Ico_subset_Icc_self hr)
   intro S σ Q k k0
   have k0' : Function.update σ S 0 0 = ρc := (Function.update_of_ne k.R_pos.ne _ _).trans k0
   obtain ⟨e, eρ, eP⟩ := k.close.unique h.close (k0'.trans h0'.symm)

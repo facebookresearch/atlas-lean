@@ -14,13 +14,30 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 /-!
 # Equation of state of the ultra-relativistic electron gas
 
-Electrons have spin 1/2 and two spin states. Integrating the kinetic pressure of the cold,
-ultra-relativistic electron gas up to its Fermi momentum gives the index-three equation of state
-`P = PhyslibExt.Astrophysics.WhiteDwarf.electronPressureCoeff (ℏ c) m * ρ ^ (4/3)`.
+The pressure of a fully degenerate, ultra-relativistic ideal electron gas scales as `ρ^(4/3)`.
 
-## Main results
+## i. Overview
 
-* `PhyslibExt.Astrophysics.WhiteDwarf.ultraRelativisticPressure`
+Each momentum state has two electron spin states. At zero temperature all states up to the
+Fermi momentum are occupied. In the ultra-relativistic approximation the speed in the pressure
+integral is `c`, so the integral reduces to integrating `p³` up to that momentum.
+
+## ii. Key results
+
+- `PhyslibExt.Astrophysics.WhiteDwarf.ultraRelativisticPressure` evaluates the integral at
+  `pF = ℏ (3π²ρ/m)^(1/3)` and identifies the pressure coefficient, with `m = μₑ mᵤ`.
+
+## iii. Table of contents
+
+- A. Pressure from the Fermi momentum
+
+## iv. References
+
+- O. R. Pols, *Stellar Structure and Evolution* (2011), Eqs. (3.36)–(3.37).
+- S. Chandrasekhar, [*The Maximum Mass of Ideal White Dwarfs*](https://doi.org/10.1086/143324)
+  (1931), Eqs. (2)–(4).
+
+## A. Pressure from the Fermi momentum
 -/
 
 @[expose] public section

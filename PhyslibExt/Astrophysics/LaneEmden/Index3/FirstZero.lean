@@ -12,38 +12,49 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 /-!
-# Index-three Lane–Emden equation: no solution stays positive on `(0, ∞)`
+# The first zero of the index-three Lane–Emden equation
 
-Mass form of the index-three Lane–Emden equation `(r² θ')' = - r² θ³`:
-with `m r = - r² θ' r` the system is
+Every solution of `θ'' + (2/r) θ' + θ³ = 0` that starts positive at the centre has a
+finite first zero.
 
-* `θ' = - m / r²`,
-* `m' = r² θ³`.
+## i. Overview
 
-## Main results
+With the mass variable `m r = -r² θ' r` the equation becomes the first-order system
 
-* `LaneEmden3.no_global_positive`: no pair `(θ, m)` solves this system on all of `(0, ∞)`
-  with `θ > 0` there. Nothing is assumed at `r = 0`.
-* `LaneEmden3.exists_nonpos`: the same statement for the second-order equation
-  `θ'' + (2/r) θ' + θ³ = 0`.
-* `LaneEmden3.exists_first_zero`: a solution that is continuous at `0` from the right with
-  `θ 0 > 0` has a finite first zero.
+  `θ' = -m / r²`,   `m' = r² θ³`.
 
-## Proof outline
+No solution of this system stays positive on all of `(0, ∞)`; nothing is assumed at
+`r = 0`. The argument is elementary and uses no integrals:
 
-The argument is elementary and integral-free.
-1. `m` is monotone on `(0, ∞)` (`m' ≥ 0`).
-2. If `m ≤ 0` everywhere, `θ` is nondecreasing, so `m' ≥ θ(1)³ > 0` on `[1, ∞)`
-   and `m` becomes positive: contradiction.
-3. Otherwise `m r₀ > 0`. For `r ≥ r₀`, `s ↦ θ s - m r / s` is antitone on
-   `[r, 2r]`, which with `θ (2r) > 0` gives `m r ≤ 2 r θ r`, hence
-   `m' ≥ m³ / (8 r)`.
-4. `F r = (m r ^ 2)⁻¹ + log r / 4` is antitone on `[r₀, ∞)`, but
-   `F r > log r / 4 → ∞`: contradiction.
+1. `m` is monotone on `(0, ∞)`, since `m' ≥ 0`.
+2. If `m ≤ 0` everywhere, `θ` is nondecreasing, so `m' ≥ θ(1)³ > 0` on `[1, ∞)` and `m`
+   becomes positive, a contradiction.
+3. Otherwise `m r₀ > 0`. For `r ≥ r₀` the map `s ↦ θ s - m r / s` is antitone on
+   `[r, 2r]`; with `θ (2r) > 0` this gives `m r ≤ 2 r θ r`, hence `m' ≥ m³ / (8 r)`.
+4. `F r = (m r ^ 2)⁻¹ + log r / 4` is then antitone on `[r₀, ∞)`, while
+   `F r > log r / 4 → ∞`, a contradiction.
 
-These statements are conditional on a solution; existence is proved in
-`PhyslibExt.Astrophysics.LaneEmden.Index3.Volterra` (near the centre) and
-`PhyslibExt.Astrophysics.LaneEmden.Index3.Continuation` (away from it).
+With the intermediate value theorem this gives the first zero of a solution that is
+continuous at the centre with `θ 0 > 0`.
+
+## ii. Key results
+
+- `LaneEmden3.exists_first_zero` : a solution on `(0, ∞)`, right-continuous at `0` with
+  `θ 0 > 0`, has a first zero `ξ > 0` and is positive on `[0, ξ)`.
+
+## iii. Table of contents
+
+- A. The mass form: no positive solution on `(0, ∞)`
+- B. The second-order form and the first zero
+
+## iv. References
+
+- S. Chandrasekhar, *An Introduction to the Study of Stellar Structure*, University of
+  Chicago Press (1939), Chapter IV: polytropes of index `n < 5` have a finite radius.
+- O. R. Pols, *Stellar Structure and Evolution*, lecture notes, Utrecht University
+  (2011), §4.1: the first zero of the Lane–Emden function is the stellar surface.
+
+The statement is classical; the proof above is written for this library.
 -/
 
 @[expose] public section
@@ -52,8 +63,15 @@ open Real Set
 
 namespace LaneEmden3
 
-/-- Core theorem: no positive solution of the index-3 mass system on `(0, ∞)`. -/
-theorem no_global_positive (θ m : ℝ → ℝ)
+/-!
+
+## A. The mass form: no positive solution on `(0, ∞)`
+
+-/
+
+/-- No pair `(θ, m)` with `θ' = -m / r²`, `m' = r² θ³` and `θ > 0` on all of `(0, ∞)`
+exists. -/
+lemma no_global_positive (θ m : ℝ → ℝ)
     (hθ : ∀ r, 0 < r → HasDerivAt θ (-(m r) / r ^ 2) r)
     (hm : ∀ r, 0 < r → HasDerivAt m (r ^ 2 * θ r ^ 3) r)
     (hpos : ∀ r, 0 < r → 0 < θ r) : False := by
@@ -200,9 +218,15 @@ theorem no_global_positive (θ m : ℝ → ℝ)
     have := neg_abs_le (m 1)
     nlinarith
 
-/-- Second-order form: a solution of `θ'' + (2/r) θ' + θ³ = 0` on `(0, ∞)` must take
-a nonpositive value somewhere in `(0, ∞)`. -/
-theorem exists_nonpos (θ θ' θ'' : ℝ → ℝ)
+/-!
+
+## B. The second-order form and the first zero
+
+-/
+
+/-- A solution of `θ'' + (2/r) θ' + θ³ = 0` on `(0, ∞)` takes a nonpositive value
+somewhere in `(0, ∞)`. -/
+lemma exists_nonpos (θ θ' θ'' : ℝ → ℝ)
     (h1 : ∀ r, 0 < r → HasDerivAt θ (θ' r) r)
     (h2 : ∀ r, 0 < r → HasDerivAt θ' (θ'' r) r)
     (hode : ∀ r, 0 < r → θ'' r + 2 / r * θ' r + θ r ^ 3 = 0) :
@@ -223,8 +247,9 @@ theorem exists_nonpos (θ θ' θ'' : ℝ → ℝ)
     ring
   · exact hcon
 
-/-- Finite first zero: a solution of `θ'' + (2/r) θ' + θ³ = 0` on `(0, ∞)` that is
-right-continuous at `0` with `θ 0 > 0` has a first zero `ξ > 0`, positive on `[0, ξ)`. -/
+/-- **Finite first zero.** A solution of `θ'' + (2/r) θ' + θ³ = 0` on `(0, ∞)` that is
+right-continuous at `0` with `θ 0 > 0` has a first zero `ξ > 0`: `θ ξ = 0` and `θ > 0`
+on `[0, ξ)`. -/
 theorem exists_first_zero (θ θ' θ'' : ℝ → ℝ)
     (h1 : ∀ r, 0 < r → HasDerivAt θ (θ' r) r)
     (h2 : ∀ r, 0 < r → HasDerivAt θ' (θ'' r) r)

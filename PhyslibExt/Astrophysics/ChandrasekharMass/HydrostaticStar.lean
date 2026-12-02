@@ -17,29 +17,48 @@ import Mathlib.Analysis.Calculus.Deriv.MeanValue
 /-!
 # From hydrostatic equilibrium to the Lane–Emden Volterra equation
 
-Any Newtonian hydrostatic sphere with the ultra-relativistic degenerate equation of
-state `P = K ρ^(4/3)` has normalized density `θ(x) = (ρ(a x)/ρc)^(1/3)` solving
-`θ(x) = 1 - ∫₀ˣ s (1 - s/x) θ(s)^3 ds` on `[0, R/a]`, with
+Every Newtonian hydrostatic `P = K ρ^(4/3)` star has a normalized density that solves the
+index-three Lane–Emden Volterra equation, and is determined by its central density.
+
+## i. Overview
+
+A Newtonian hydrostatic sphere of radius `R` with the ultra-relativistic degenerate
+equation of state `P = K ρ^(4/3)` (`PhyslibExt.Astrophysics.WhiteDwarf.IsHydrostaticStar`)
+has normalized density `θ(x) = (ρ(a x)/ρc)^(1/3)` solving
+`θ(x) = 1 - ∫₀ˣ s (1 - s/x) θ(s)³ ds` on `[0, R/a]`, with
 `a = PhyslibExt.Astrophysics.WhiteDwarf.lengthScale K G ρc = √(K/(π G)) ρc^(-1/3)`.
 This is the converse of the mass formula: it excludes hydrostatic stars other than the
 Lane–Emden profile.
 
-## Main results
-
-* `PhyslibExt.Astrophysics.WhiteDwarf.IsHydrostaticStar`: the hydrostatic sphere.
-* `PhyslibExt.Astrophysics.WhiteDwarf.IsHydrostaticStar.volterra`,
-  `PhyslibExt.Astrophysics.WhiteDwarf.IsHydrostaticStar.isSol`: its normalized density
-  solves the Volterra equation.
-* `PhyslibExt.Astrophysics.WhiteDwarf.IsHydrostaticStar.unique`: two such stars with the
-  same constants and central density have the same radius, density and pressure.
-
-## Proof outline
-
 The specific enthalpy `h = 4 K ρ^(1/3)` satisfies `dP = ρ dh`, so the hydrostatic
 equation becomes `h' = -G m / r²`. No differentiability of `ρ` is assumed; it is derived
-from that of `P` where `ρ > 0`. The mass term is integrated in closed form without
-Fubini: `F(r) = ∫₀ʳ t ρ (1 - t/r) dt` satisfies `F' = m / (4π r²)`. Uniqueness is
+from that of `P` where `ρ > 0`. The mass term is integrated in closed form without Fubini:
+`F(r) = ∫₀ʳ t ρ (1 - t/r) dt` satisfies `F' = m / (4π r²)`. Uniqueness is
 `LaneEmden3.sol_unique`.
+
+## ii. Key results
+
+- `PhyslibExt.Astrophysics.WhiteDwarf.IsHydrostaticStar` : the hydrostatic sphere.
+- `PhyslibExt.Astrophysics.WhiteDwarf.integrated_hydrostatic` : integrated hydrostatic
+  equilibrium in the physical radius.
+- `PhyslibExt.Astrophysics.WhiteDwarf.IsHydrostaticStar.volterra` and
+  `PhyslibExt.Astrophysics.WhiteDwarf.IsHydrostaticStar.isSol` : the normalized density
+  solves the Volterra equation.
+- `PhyslibExt.Astrophysics.WhiteDwarf.IsHydrostaticStar.unique` : two such stars with the
+  same constants and central density have the same radius, density and pressure.
+
+## iii. Table of contents
+
+- A. Hydrostatic stars
+- B. Reduction to an integral equation
+- C. Basic properties of a hydrostatic star
+- D. The normalized Volterra equation
+- E. Uniqueness through the first zero
+
+## iv. References
+
+- O. R. Pols, *Stellar Structure and Evolution* (2011), §4.1 and equation (3.37).
+- S. Chandrasekhar, *An Introduction to the Study of Stellar Structure* (1939), Chapter IV.
 -/
 
 @[expose] public section
@@ -48,39 +67,52 @@ open Set Real intervalIntegral MeasureTheory Filter Topology
 
 namespace PhyslibExt.Astrophysics.WhiteDwarf
 
-/-- Mass enclosed in radius `r`: `m(r) = ∫₀ʳ 4π s² ρ(s) ds`. -/
-noncomputable def mass (ρ : ℝ → ℝ) (r : ℝ) : ℝ := ∫ s in (0 : ℝ)..r, 4 * π * s ^ 2 * ρ s
+/-! ## A. Hydrostatic stars -/
 
-/-- A Newtonian hydrostatic sphere of radius `R` with the ultra-relativistic
-degenerate equation of state `P = K ρ^(4/3)`: continuous density, positive at the
-center and in the interior, zero at the surface, `P` differentiable in the open
-interior with `P' = -G m ρ / r²` there. (No regularity of `P` at the center or
-the surface is required; see `IsHydrostaticStar.of_contDiffOn` for the `C¹`
-form.) -/
+/-- A Newtonian hydrostatic sphere of radius `R` with the ultra-relativistic degenerate
+equation of state `P = K ρ^(4/3)`. The density is continuous on `[0, R]`, positive on
+`[0, R)` (center and interior) and zero at the surface; the pressure is differentiable on
+the open interior `(0, R)` with `P' = -G m ρ / r²` there, where `m` is
+`PhyslibExt.Astrophysics.WhiteDwarf.mass`. No regularity of `P` at the center or at the
+surface is required; `IsHydrostaticStar.of_contDiffOn` accepts the `C¹` form. -/
 structure IsHydrostaticStar (K G R : ℝ) (ρ P : ℝ → ℝ) : Prop where
+  /-- The pressure coefficient is positive. -/
   K_pos : 0 < K
+  /-- Newton's constant is positive. -/
   G_pos : 0 < G
+  /-- The radius is positive. -/
   R_pos : 0 < R
+  /-- The density is continuous on `[0, R]`. -/
   ρ_cont : ContinuousOn ρ (Icc 0 R)
+  /-- The density is positive at the center and in the interior. -/
   ρ_pos : ∀ r ∈ Ico 0 R, 0 < ρ r
+  /-- The density vanishes at the surface. -/
   ρ_surface : ρ R = 0
+  /-- The equation of state `P = K ρ^(4/3)`. -/
   eos : ∀ r ∈ Icc 0 R, P r = K * ρ r ^ ((4 : ℝ) / 3)
+  /-- The pressure is differentiable in the open interior. -/
   P_diff : DifferentiableOn ℝ P (Ioo 0 R)
+  /-- Hydrostatic equilibrium `P' = -G m ρ / r²` in the open interior. -/
   hydro : ∀ r ∈ Ioo 0 R, deriv P r = -G * mass ρ r * ρ r / r ^ 2
 
-/-- Normalized density `θ(x) = (ρ(a x)/ρc)^(1/3)`. -/
+/-- Normalized density `θ(x) = (ρ(a x)/ρc)^(1/3)` of a density `ρ`, with length scale `a`
+and central density `ρc`. The physical domain is `0 < a`, `0 < ρc` and `0 ≤ ρ` on the
+star; elsewhere the value is Mathlib's totalized real power. -/
 noncomputable def theta (ρ : ℝ → ℝ) (a ρc : ℝ) (x : ℝ) : ℝ := (ρ (a * x) / ρc) ^ ((1 : ℝ) / 3)
 
-/-! ### Physical → ODE reduction -/
+/-! ## B. Reduction to an integral equation -/
 
 section Reduction
 
 variable {K G R : ℝ} {ρ P : ℝ → ℝ}
 
-/-- Enthalpy form of hydrostatic equilibrium: `u = ρ^(1/3)` (so `h = 4 K u`)
-satisfies `u' = -G m / (4 K r²)` wherever `0 < ρ`, using only that `P` is
-differentiable with the hydrostatic derivative. -/
-theorem cbrt_density_hasDerivAt (hK : 0 < K)
+/-- Enthalpy form of hydrostatic equilibrium at an interior point. Assume `0 < K`, the
+equation of state `P = K ρ^(4/3)` on `[0, R]`, `0 ≤ ρ` on `[0, R]`, `0 < ρ(r)` at the
+interior point `r ∈ (0, R)`, and the hydrostatic derivative `P'(r) = -G m(r) ρ(r) / r²`.
+Then `u = ρ^(1/3)` (the specific enthalpy is `h = 4 K u`) has derivative
+`u'(r) = -G m(r) / (4 K r²)`. No differentiability of `ρ` is assumed: near `r`,
+`ρ^(1/3) = (P/K)^(1/4)`. -/
+lemma cbrt_density_hasDerivAt (hK : 0 < K)
     (heos : ∀ r ∈ Icc 0 R, P r = K * ρ r ^ ((4 : ℝ) / 3))
     (hnn : ∀ r ∈ Icc 0 R, 0 ≤ ρ r)
     {r : ℝ} (hr : r ∈ Ioo 0 R) (hρr : 0 < ρ r)
@@ -103,9 +135,11 @@ theorem cbrt_density_hasDerivAt (hK : 0 < K)
   rw [rpow_neg_one]
   field_simp
 
-/-- Closed-form mass/flux integral: with `A = ∫₀ʳ t ρ`, `B = ∫₀ʳ t² ρ`,
-`F(r) = A(r) - B(r)/r` has derivative `B(r)/r²`. -/
-theorem flux_hasDerivAt (hρc : ContinuousOn ρ (Icc 0 R)) {r : ℝ} (hr : r ∈ Ioo 0 R) :
+/-- Closed-form flux integral. Let `ρ` be continuous on `[0, R]`, and set
+`A(y) = ∫₀^y t ρ(t) dt`, `B(y) = ∫₀^y t² ρ(t) dt` and `F(y) = A(y) - B(y)/y`, which is
+`∫₀^y t ρ(t) (1 - t/y) dt`. At every interior radius `r ∈ (0, R)`, `F` has derivative
+`B(r)/r²`, and `B = m / (4π)`. -/
+lemma flux_hasDerivAt (hρc : ContinuousOn ρ (Icc 0 R)) {r : ℝ} (hr : r ∈ Ioo 0 R) :
     HasDerivAt (fun y => (∫ t in (0 : ℝ)..y, t * ρ t) - (∫ t in (0 : ℝ)..y, t ^ 2 * ρ t) / y)
       ((∫ t in (0 : ℝ)..r, t ^ 2 * ρ t) / r ^ 2) r := by
   have hr0 : r ≠ 0 := hr.1.ne'
@@ -125,15 +159,10 @@ theorem flux_hasDerivAt (hρc : ContinuousOn ρ (Icc 0 R)) {r : ℝ} (hr : r ∈
   field_simp
   ring
 
-/-- The mass is `4π ∫₀ʳ t² ρ`. -/
-theorem mass_eq (r : ℝ) : mass ρ r = 4 * π * ∫ t in (0 : ℝ)..r, t ^ 2 * ρ t := by
-  unfold mass
-  rw [← intervalIntegral.integral_const_mul]
-  congr 1; funext t; ring
-
-/-- Continuity of the flux integral on `[0, R]`, including the center where
-`B(r)/r → 0` is squeezed by `0 ≤ B(r)/r ≤ A(r)`. -/
-theorem flux_continuousOn (hρc : ContinuousOn ρ (Icc 0 R))
+/-- Continuity of the flux integral. For `0 ≤ R` and `ρ` continuous and nonnegative on
+`[0, R]`, `F(y) = A(y) - B(y)/y` is continuous on `[0, R]`. At the center, where
+`B(0)/0 = 0` in Lean, this follows from `0 ≤ B(y)/y ≤ A(y)`. -/
+lemma flux_continuousOn (hρc : ContinuousOn ρ (Icc 0 R))
     (hnn : ∀ r ∈ Icc 0 R, 0 ≤ ρ r) (hR : 0 ≤ R) :
     ContinuousOn
       (fun y => (∫ t in (0 : ℝ)..y, t * ρ t) - (∫ t in (0 : ℝ)..y, t ^ 2 * ρ t) / y)
@@ -182,12 +211,12 @@ theorem flux_continuousOn (hρc : ContinuousOn ρ (Icc 0 R))
         exact mul_le_mul_of_nonneg_right ht.2 (mul_nonneg ht.1 h)
   · exact (hB x hx).div continuousWithinAt_id hpos.ne'
 
-/-- Integrated hydrostatic equilibrium in physical radius:
-`ρ(r)^(1/3) = ρ(0)^(1/3) - (π G / K) ∫₀ʳ t ρ(t) (1 - t/r) dt` on `[0, R]`.
-Hypotheses are the minimal ones used: continuity and nonnegativity of `ρ` on
-`[0, R]`, positivity in the open interior, the EOS, and the pointwise
-hydrostatic derivative of `P` in the open interior. -/
-theorem integrated_hydrostatic (hK : 0 < K)
+/-- Integrated hydrostatic equilibrium in the physical radius:
+`ρ(r)^(1/3) = ρ(0)^(1/3) - (π G / K) ∫₀ʳ t ρ(t) (1 - t/r) dt` for every `r ∈ [0, R]`.
+The hypotheses are `0 < K`; `ρ` continuous and nonnegative on `[0, R]`; `ρ > 0` on
+`(0, R)`; the equation of state on `[0, R]`; and the hydrostatic derivative of `P` at
+every point of `(0, R)`. No endpoint derivative of `ρ` or `P` is required. -/
+lemma integrated_hydrostatic (hK : 0 < K)
     (hρc : ContinuousOn ρ (Icc 0 R)) (hnn : ∀ r ∈ Icc 0 R, 0 ≤ ρ r)
     (hpos : ∀ r ∈ Ioo 0 R, 0 < ρ r)
     (heos : ∀ r ∈ Icc 0 R, P r = K * ρ r ^ ((4 : ℝ) / 3))
@@ -239,32 +268,35 @@ theorem integrated_hydrostatic (hK : 0 < K)
 
 end Reduction
 
-/-! ### Normalized Volterra equation for every hydrostatic star -/
+/-! ## C. Basic properties of a hydrostatic star -/
 
 namespace IsHydrostaticStar
 
 variable {K G R : ℝ} {ρ P : ℝ → ℝ}
 
-theorem nonneg (h : IsHydrostaticStar K G R ρ P) : ∀ r ∈ Icc 0 R, 0 ≤ ρ r := by
+/-- The density of a hydrostatic star is nonnegative on `[0, R]`. -/
+lemma nonneg (h : IsHydrostaticStar K G R ρ P) : ∀ r ∈ Icc 0 R, 0 ≤ ρ r := by
   intro r hr
   rcases eq_or_lt_of_le hr.2 with e | lt
   · rw [e, h.ρ_surface]
   · exact (h.ρ_pos r ⟨hr.1, lt⟩).le
 
-theorem center_pos (h : IsHydrostaticStar K G R ρ P) : 0 < ρ 0 :=
+/-- The central density of a hydrostatic star is positive. -/
+lemma center_pos (h : IsHydrostaticStar K G R ρ P) : 0 < ρ 0 :=
   h.ρ_pos 0 ⟨le_rfl, h.R_pos⟩
 
 /-- Interior differentiability plus the hydrostatic formula for `deriv P` gives the
 pointwise derivative. -/
-theorem hasDerivAt_P (h : IsHydrostaticStar K G R ρ P) :
+lemma hasDerivAt_P (h : IsHydrostaticStar K G R ρ P) :
     ∀ r ∈ Ioo 0 R, HasDerivAt P (-G * mass ρ r * ρ r / r ^ 2) r := by
   intro r hr
   have hd : DifferentiableAt ℝ P r := h.P_diff.differentiableAt (isOpen_Ioo.mem_nhds hr)
   rw [← h.hydro r hr]
   exact hd.hasDerivAt
 
-/-- The `C¹`-up-to-the-boundary form of the hypotheses implies the structure. -/
-theorem of_contDiffOn (hK : 0 < K) (hG : 0 < G) (hR : 0 < R)
+/-- The hypotheses with `P` of class `C¹` on the closed interval `[0, R]` imply the
+structure. -/
+lemma of_contDiffOn (hK : 0 < K) (hG : 0 < G) (hR : 0 < R)
     (hρc : ContinuousOn ρ (Icc 0 R)) (hpos : ∀ r ∈ Ico 0 R, 0 < ρ r) (hsurf : ρ R = 0)
     (heos : ∀ r ∈ Icc 0 R, P r = K * ρ r ^ ((4 : ℝ) / 3))
     (hC1 : ContDiffOn ℝ 1 P (Icc 0 R))
@@ -273,7 +305,8 @@ theorem of_contDiffOn (hK : 0 < K) (hG : 0 < G) (hR : 0 < R)
   ⟨hK, hG, hR, hρc, hpos, hsurf, heos,
     (hC1.differentiableOn one_ne_zero).mono Ioo_subset_Icc_self, hydro⟩
 
-theorem integrated (h : IsHydrostaticStar K G R ρ P) :
+/-- Integrated hydrostatic equilibrium (`integrated_hydrostatic`) for a hydrostatic star. -/
+lemma integrated (h : IsHydrostaticStar K G R ρ P) :
     ∀ r ∈ Icc 0 R, ρ r ^ ((1 : ℝ) / 3) =
       ρ 0 ^ ((1 : ℝ) / 3) - π * G / K * ∫ t in (0 : ℝ)..r, t * ρ t * (1 - t / r) :=
   integrated_hydrostatic h.K_pos h.ρ_cont h.nonneg (fun r hr => h.ρ_pos r ⟨hr.1.le, hr.2⟩)
@@ -281,13 +314,13 @@ theorem integrated (h : IsHydrostaticStar K G R ρ P) :
 
 end IsHydrostaticStar
 
-theorem lengthScale_pos {K G ρc : ℝ} (hK : 0 < K) (hG : 0 < G) (hc : 0 < ρc) :
-    0 < lengthScale K G ρc :=
-  mul_pos (Real.sqrt_pos.mpr (div_pos hK (mul_pos pi_pos hG))) (rpow_pos_of_pos hc _)
+/-! ## D. The normalized Volterra equation -/
 
-/-- **Converse bridge.** Every Newtonian hydrostatic `P = K ρ^(4/3)` sphere has
-normalized density `θ(x) = (ρ(a x)/ρc)^(1/3)`, `a = sqrt(K/(π G)) ρc^(-1/3)`,
-solving the normalized Lane–Emden Volterra equation on `[0, R/a]`. -/
+/-- **Hydrostatic stars are index-three Lane–Emden profiles** (Chandrasekhar 1939,
+Chapter IV). Every Newtonian hydrostatic `P = K ρ^(4/3)` sphere of radius `R` and central
+density `ρc` has normalized density `θ(x) = (ρ(a x)/ρc)^(1/3)`, with
+`a = √(K/(π G)) ρc^(-1/3)`, solving the normalized Lane–Emden Volterra equation
+`θ(x) = 1 - ∫₀ˣ s (1 - s/x) θ(s)³ ds` on `[0, R/a]`. -/
 theorem IsHydrostaticStar.volterra {K G R : ℝ} {ρ P : ℝ → ℝ}
     (h : IsHydrostaticStar K G R ρ P) :
     ∀ x ∈ Icc 0 (R / lengthScale K G (ρ 0)),
@@ -350,13 +383,12 @@ theorem IsHydrostaticStar.volterra {K G R : ℝ} {ρ P : ℝ → ℝ}
   rw [key]
   field_simp
 
-/-! ### Uniqueness through the first zero -/
-
 namespace IsHydrostaticStar
 
 variable {K G R : ℝ} {ρ P : ℝ → ℝ}
 
-theorem theta_continuousOn (h : IsHydrostaticStar K G R ρ P) :
+/-- The normalized density of a hydrostatic star is continuous on `[0, R/a]`. -/
+lemma theta_continuousOn (h : IsHydrostaticStar K G R ρ P) :
     ContinuousOn (theta ρ (lengthScale K G (ρ 0)) (ρ 0)) (Icc 0 (R / lengthScale K G (ρ 0))) := by
   have hapos := lengthScale_pos h.K_pos h.G_pos h.center_pos
   generalize lengthScale K G (ρ 0) = a at hapos ⊢
@@ -371,11 +403,20 @@ theorem theta_continuousOn (h : IsHydrostaticStar K G R ρ P) :
 
 /-- The normalized density of a hydrostatic star is a regular-centre solution of the
 index-three Lane–Emden Volterra equation through its surface. -/
-theorem isSol (h : IsHydrostaticStar K G R ρ P) :
+lemma isSol (h : IsHydrostaticStar K G R ρ P) :
     LaneEmden3.IsSol (R / lengthScale K G (ρ 0)) (theta ρ (lengthScale K G (ρ 0)) (ρ 0)) :=
   ⟨h.theta_continuousOn, fun x hx => h.volterra x hx⟩
 
-theorem unique_of_le {R₁ R₂ : ℝ} {ρ₁ ρ₂ P₁ P₂ : ℝ → ℝ}
+end IsHydrostaticStar
+
+/-! ## E. Uniqueness through the first zero -/
+
+namespace IsHydrostaticStar
+
+variable {K G R : ℝ} {ρ P : ℝ → ℝ}
+
+/-- Uniqueness when the first star is not larger: same radius and same density. -/
+lemma unique_of_le {R₁ R₂ : ℝ} {ρ₁ ρ₂ P₁ P₂ : ℝ → ℝ}
     (h₁ : IsHydrostaticStar K G R₁ ρ₁ P₁) (h₂ : IsHydrostaticStar K G R₂ ρ₂ P₂)
     (hc : ρ₁ 0 = ρ₂ 0) (hle : R₁ ≤ R₂) :
     R₁ = R₂ ∧ EqOn ρ₁ ρ₂ (Icc 0 R₁) := by
@@ -419,9 +460,10 @@ theorem unique_of_le {R₁ R₂ : ℝ} {ρ₁ ρ₂ P₁ P₂ : ℝ → ℝ}
   norm_num at e3
   exact (div_left_inj₀ hρc.ne').mp e3
 
-/-- **Uniqueness.** Two hydrostatic `P = K ρ^(4/3)` stars (same `K`, i.e. same
-composition, and same `G`) with the same positive central density have the same
-radius (first zero) and agree, in density and pressure, on all of `[0, R]`. -/
+/-- **Uniqueness of the hydrostatic star with given central density.** Two hydrostatic
+`P = K ρ^(4/3)` stars with the same `K` (the same composition), the same `G` and the same
+central density have the same radius (the first zero of the density) and the same density
+and pressure on `[0, R]`. -/
 theorem unique {R₁ R₂ : ℝ} {ρ₁ ρ₂ P₁ P₂ : ℝ → ℝ}
     (h₁ : IsHydrostaticStar K G R₁ ρ₁ P₁) (h₂ : IsHydrostaticStar K G R₂ ρ₂ P₂)
     (hc : ρ₁ 0 = ρ₂ 0) :
@@ -436,26 +478,6 @@ theorem unique {R₁ R₂ : ℝ} {ρ₁ ρ₂ P₁ P₂ : ℝ → ℝ}
   rw [h₁.eos r hr, h₂.eos r (hR ▸ hr), hρ hr]
 
 end IsHydrostaticStar
-
-/-- The "surface limit extended continuously by 0" variant: a density continuous
-on `[0, R)` with `ρ → 0` as `r → R⁻` becomes continuous on `[0, R]` once its
-surface value is set to `0`. -/
-theorem continuousOn_update_surface {ρ : ℝ → ℝ} {R : ℝ} (hR : 0 ≤ R)
-    (hc : ContinuousOn ρ (Ico 0 R)) (hlim : Tendsto ρ (𝓝[<] R) (𝓝 0)) :
-    ContinuousOn (Function.update ρ R 0) (Icc 0 R) := by
-  have hagree : EqOn (Function.update ρ R 0) ρ (Ico 0 R) := by
-    intro y hy
-    exact Function.update_of_ne hy.2.ne _ _
-  rw [← insert_right_Ico hR]
-  intro x hx
-  rcases eq_or_ne x R with rfl | hne
-  · apply continuousWithinAt_insert_self.mpr
-    change Tendsto _ _ _
-    rw [Function.update_self]
-    exact (hlim.mono_left (nhdsWithin_mono _ fun y (hy : y ∈ Ico 0 x) => (hy.2 : y < x))).congr'
-      (eventually_nhdsWithin_of_forall fun y hy => (hagree hy).symm)
-  · have hx' : x ∈ Ico 0 R := (mem_insert_iff.mp hx).resolve_left hne
-    exact continuousWithinAt_insert.mpr ((hc x hx').congr (fun y hy => hagree hy) (hagree hx'))
 
 end PhyslibExt.Astrophysics.WhiteDwarf
 

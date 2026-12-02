@@ -12,27 +12,47 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Analysis.ODE.ExistUnique
 
 /-!
-# Index-three Lane–Emden equation: global continuation from any positive radius
+# Global continuation of the index-three Lane–Emden equation
 
-For the classical index-three Lane–Emden equation in first-order form
+Away from the centre, every initial value of the index-three Lane–Emden equation has a
+solution on the whole half-line.
 
-* `θ' = v`,
-* `v' = -(2 / r) v - θ³`,
+## i. Overview
 
-`LaneEmden3Cont.global_continuation` proves: for every `r₀ > 0` and every data `(θ₀, v₀)`
-there are `θ v : ℝ → ℝ` with `θ r₀ = θ₀`, `v r₀ = v₀`, solving the system on `[r₀, ∞)`
-(two-sided derivatives for `r > r₀`, right derivatives for `r ≥ r₀`), with the
-damped energy `v²/2 + θ⁴/4` never above its value at `r₀`.
+For `r ≥ r₀ > 0` the equation `θ'' + (2/r) θ' + θ³ = 0` is the first-order system
 
-## Proof outline
+  `θ' = v`,   `v' = -(2/r) v - θ³`,
 
-* Truncated field `G t (θ, v) = (c v, -(2 / max t r₀) c v - (c θ)³)` with `c` the clamp
-  to `[-B, B]` and `B = E₀ + 2`. It is globally Lipschitz in the state, bounded and
-  continuous in `t`.
-* Picard–Lindelöf (`IsPicardLindelof.exists_eq_forall_mem_Icc_hasDerivWithinAt₀`) on each
-  `[r₀, r₀ + n + 1]`; Grönwall uniqueness (`ODE_solution_unique`) glues the pieces.
-* A barrier argument (`image_le_of_deriv_right_lt_deriv_boundary'`) on the energy keeps
-  the glued truncated solution strictly inside the box where `G` is the true field.
+whose coefficients are regular. Along a solution the energy `E = v²/2 + θ⁴/4` satisfies
+`E' = -(2/r) v² ≤ 0`, so `θ` and `v` stay in the box `|θ|, |v| ≤ B` with `B = E(r₀) + 2`.
+The proof truncates the field outside this box, solves the truncated system by
+Picard–Lindelöf on each `[r₀, r₀ + n + 1]`, glues the pieces by Grönwall uniqueness, and
+shows by a barrier argument on `E` that the glued solution never leaves the box, where the
+truncated field is the true one.
+
+## ii. Key results
+
+- `LaneEmden3Cont.global_continuation` : for every `r₀ > 0` and data `(θ₀, v₀)` there is a
+  solution on `[r₀, ∞)` with `θ r₀ = θ₀`, `v r₀ = v₀`, two-sided derivatives for `r > r₀`,
+  right derivatives for `r ≥ r₀`, and `v²/2 + θ⁴/4` never above its value at `r₀`.
+
+## iii. Table of contents
+
+- A. The truncated vector field
+- B. Solutions of the truncated system on bounded intervals
+- C. The energy
+- D. Global continuation
+
+## iv. References
+
+- S. Chandrasekhar, *An Introduction to the Study of Stellar Structure*, University of
+  Chicago Press (1939), Chapter IV: the Lane–Emden equation.
+- O. R. Pols, *Stellar Structure and Evolution*, lecture notes, Utrecht University
+  (2011), §4.1: polytropic models and the Lane–Emden equation.
+
+The equation is taken from these sources; the continuation argument is written for this
+library with Mathlib's `IsPicardLindelof.exists_eq_forall_mem_Icc_hasDerivWithinAt₀`,
+`ODE_solution_unique` and `image_le_of_deriv_right_lt_deriv_boundary'`.
 -/
 
 @[expose] public section
@@ -41,6 +61,12 @@ open Set Metric Filter Topology
 open scoped NNReal
 
 namespace LaneEmden3Cont
+
+/-!
+
+## A. The truncated vector field
+
+-/
 
 /-- Clamp to `[-B, B]`. -/
 private noncomputable def clamp (B y : ℝ) : ℝ := max (-B) (min y B)
@@ -65,18 +91,6 @@ private lemma clamp_of_abs_le {B y : ℝ} (h : |y| ≤ B) : clamp B y = y := by
   rw [abs_le] at h
   rw [min_eq_left h.2, max_eq_right h.1]
 
-private lemma cube_lip {B a b : ℝ} (ha : |a| ≤ B) (hb : |b| ≤ B) :
-    |a ^ 3 - b ^ 3| ≤ 3 * B ^ 2 * |a - b| := by
-  have hB : 0 ≤ B := le_trans (abs_nonneg a) ha
-  rw [show a ^ 3 - b ^ 3 = (a - b) * (a ^ 2 + a * b + b ^ 2) by ring, abs_mul, mul_comm]
-  apply mul_le_mul_of_nonneg_right _ (abs_nonneg _)
-  have ha2 : a ^ 2 ≤ B ^ 2 := by rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) ha 2
-  have hb2 : b ^ 2 ≤ B ^ 2 := by rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) hb 2
-  have hab : |a * b| ≤ B ^ 2 := by
-    rw [abs_mul, sq]; exact mul_le_mul ha hb (abs_nonneg _) hB
-  rw [abs_le] at hab ⊢
-  constructor <;> nlinarith [sq_nonneg (a + b)]
-
 /-- The truncated vector field. -/
 private noncomputable def G (r₀ B t : ℝ) (x : ℝ × ℝ) : ℝ × ℝ :=
   (clamp B x.2, -(2 / max t r₀) * clamp B x.2 - clamp B x.1 ^ 3)
@@ -99,7 +113,17 @@ private lemma G_lip {r₀ B : ℝ} (hr₀ : 0 < r₀) (hB : 0 ≤ B) (t : ℝ) :
   have hc1 : |clamp B x.1 - clamp B y.1| ≤ |x.1 - y.1| := by
     have := (clamp_lip B).dist_le_mul x.1 y.1
     simpa [Real.dist_eq] using this
-  have hcube := cube_lip (clamp_abs_le hB x.1) (clamp_abs_le hB y.1)
+  have hcube : |clamp B x.1 ^ 3 - clamp B y.1 ^ 3| ≤ 3 * B ^ 2 * |clamp B x.1 - clamp B y.1| := by
+    calc |clamp B x.1 ^ 3 - clamp B y.1 ^ 3|
+        ≤ |clamp B x.1 - clamp B y.1| * (3 : ℕ) * max |clamp B x.1| |clamp B y.1| ^ (3 - 1) :=
+          abs_pow_sub_pow_le _ _ 3
+      _ ≤ |clamp B x.1 - clamp B y.1| * 3 * B ^ 2 := by
+          norm_num
+          exact mul_le_mul_of_nonneg_left
+            (pow_le_pow_left₀ (le_max_of_le_left (abs_nonneg _))
+              (max_le (clamp_abs_le hB x.1) (clamp_abs_le hB y.1)) 2)
+            (mul_nonneg (abs_nonneg _) (by norm_num))
+      _ = 3 * B ^ 2 * |clamp B x.1 - clamp B y.1| := by ring
   have hm : r₀ ≤ max t r₀ := le_max_right _ _
   have hm0 : 0 < max t r₀ := lt_of_lt_of_le hr₀ hm
   have h2m : 2 / max t r₀ ≤ 2 / r₀ := div_le_div_of_nonneg_left (by norm_num) hr₀ hm
@@ -153,6 +177,12 @@ private lemma G_cont {r₀ B : ℝ} (hr₀ : 0 < r₀) (x : ℝ × ℝ) : Contin
   exact continuous_const.div (continuous_id.max continuous_const)
     (fun t => (lt_of_lt_of_le hr₀ (le_max_right t r₀)).ne')
 
+/-!
+
+## B. Solutions of the truncated system on bounded intervals
+
+-/
+
 /-- Picard–Lindelöf on `[r₀, T]` for the truncated field. -/
 private lemma exists_sol {r₀ B : ℝ} (hr₀ : 0 < r₀) (hB : 0 ≤ B) (x₀ : ℝ × ℝ) (T : ℝ) (hT : r₀ ≤ T) :
     ∃ α : ℝ → ℝ × ℝ, α r₀ = x₀ ∧
@@ -193,7 +223,13 @@ private lemma hd_snd' {X : ℝ → ℝ × ℝ} {X' : ℝ × ℝ} {t : ℝ}
   have := (ContinuousLinearMap.snd ℝ ℝ ℝ).hasFDerivAt.comp_hasDerivAt t h
   exact this
 
-/-- Energy. -/
+/-!
+
+## C. The energy
+
+-/
+
+/-- The energy `v²/2 + θ⁴/4` of a state `(θ, v)`. -/
 private noncomputable def En (p : ℝ × ℝ) : ℝ := p.2 ^ 2 / 2 + p.1 ^ 4 / 4
 
 private lemma En_nonneg (p : ℝ × ℝ) : 0 ≤ En p := by unfold En; positivity
@@ -210,7 +246,16 @@ private lemma box_of_En {B : ℝ} (hB : 0 ≤ B) {p : ℝ × ℝ}
     rwa [abs_of_nonneg (sq_nonneg _)] at this
   exact ⟨(abs_lt_of_sq_lt_sq hθ2 hB).le, (abs_lt_of_sq_lt_sq hv hB).le⟩
 
-/-- **Global continuation for the index-3 Lane–Emden equation from any `r₀ > 0`.** -/
+/-!
+
+## D. Global continuation
+
+-/
+
+/-- **Global continuation.** For every `r₀ > 0` and data `(θ₀, v₀)` there are
+`θ v : ℝ → ℝ` with `θ r₀ = θ₀` and `v r₀ = v₀` such that `θ' = v` and
+`v' = -(2/r) v - θ³` hold with right derivatives for `r ≥ r₀` and two-sided derivatives
+for `r > r₀`, and `v r ^ 2 / 2 + θ r ^ 4 / 4 ≤ v₀ ^ 2 / 2 + θ₀ ^ 4 / 4` for `r ≥ r₀`. -/
 theorem global_continuation (r₀ θ₀ v₀ : ℝ) (hr₀ : 0 < r₀) :
     ∃ θ v : ℝ → ℝ, θ r₀ = θ₀ ∧ v r₀ = v₀ ∧
       (∀ r, r₀ ≤ r → HasDerivWithinAt θ (v r) (Ici r) r ∧

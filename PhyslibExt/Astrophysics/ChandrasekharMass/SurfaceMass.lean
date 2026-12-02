@@ -12,7 +12,36 @@ public import PhyslibExt.Astrophysics.ChandrasekharMass.HydrostaticStar
 public import PhyslibExt.Astrophysics.ChandrasekharMass.Universal
 
 /-!
-# Mass and radius of every physical index-three equilibrium
+# Mass and radius of every hydrostatic index-three star
+
+Every Newtonian hydrostatic star with the ultra-relativistic electron equation of state has
+the Lane–Emden radius and the Chandrasekhar mass.
+
+## i. Overview
+
+For a hydrostatic star (`PhyslibExt.Astrophysics.WhiteDwarf.IsHydrostaticStar`) with
+`K = PhyslibExt.Astrophysics.WhiteDwarf.electronPressureCoeff ℏc m` and central density
+`ρc`, the normalized density solves the index-three Volterra equation up to its first zero.
+So the star is the unique regular profile, rescaled by
+`a = PhyslibExt.Astrophysics.WhiteDwarf.lengthScale K G ρc`: its radius is `R = a z` and its
+mass is `M = (√(3π)/2) ω (ℏc/G)^(3/2) / m²`, where `z` is the first zero and
+`ω = -z² θ'(z)` the surface flux. The mass does not depend on `ρc`.
+
+## ii. Key results
+
+- `PhyslibExt.Astrophysics.WhiteDwarf.hydrostatic_chandrasekharMass` : radius and mass of
+  every hydrostatic star.
+
+## iii. Table of contents
+
+- A. Radius and mass of a hydrostatic star
+
+## iv. References
+
+- O. R. Pols, *Stellar Structure and Evolution* (2011), §4.1 and equations (3.37), (4.21).
+- S. Chandrasekhar, *The maximum mass of ideal white dwarfs*, Astrophys. J. 74 (1931) 81,
+  <https://doi.org/10.1086/143324>.
+- S. Chandrasekhar, *An Introduction to the Study of Stellar Structure* (1939), Chapter IV.
 -/
 
 @[expose] public section
@@ -23,9 +52,16 @@ open PhyslibExt.Astrophysics.WhiteDwarf LaneEmden3
 
 namespace PhyslibExt.Astrophysics.WhiteDwarf
 
-/-- Every physical hydrostatic sphere has the same Lane–Emden surface and the same
-mass at fixed composition. The only stellar inputs are the equilibrium equations,
-central and surface conditions, and the ultra-relativistic equation of state. -/
+/-! ## A. Radius and mass of a hydrostatic star -/
+
+/-- **Chandrasekhar mass of every hydrostatic star** (Chandrasekhar 1931). There are a
+first zero `z > 0` and a surface flux `ω = -z² θ'(z) > 0` of the regular index-three
+profile `θ`, a solution of the Volterra equation, such that every hydrostatic star with
+the ultra-relativistic electron coefficient `K = electronPressureCoeff ℏc m` (with `ℏc` and
+the mass per electron `m` positive) has radius `R = lengthScale K G ρ(0) * z` and mass
+`M = (√(3π)/2) ω (ℏc/G)^(3/2) / m²`. The stellar inputs are the equilibrium equations,
+the central and surface conditions, and the equation of state; the mass does not depend on
+the central density. -/
 theorem hydrostatic_chandrasekharMass :
     ∃ z ω : ℝ, 0 < z ∧ 0 < ω ∧
       (∃ θ : ℝ → ℝ, IsRegularProfile θ z ∧ IsSol z θ ∧
@@ -56,18 +92,14 @@ theorem hydrostatic_chandrasekharMass :
   refine ⟨?_, ?_⟩
   · change R = a * z
     rw [← hbz, hR]
-  · have eqm : mass ρ R = enclosedMass η a (ρ 0) b := by
-      unfold mass enclosedMass
-      rw [hR]
-      apply intervalIntegral.integral_congr
+  · have hEq : EqOn ρ (fun s => ρ 0 * η (s / a) ^ 3) (Icc 0 R) := by
       intro r hr
       dsimp only [η, theta]
-      have hr' : r ∈ Icc 0 R := by simpa only [uIcc_of_le h.R_pos.le] using hr
-      rw [mul_div_cancel₀ r ha.ne', ← Real.rpow_mul_natCast (div_nonneg (h.nonneg r hr')
+      rw [mul_div_cancel₀ r ha.ne', ← Real.rpow_mul_natCast (div_nonneg (h.nonneg r hr)
         h.center_pos.le)]
-      norm_num [h.center_pos.ne']
-      left
+      norm_num
       field_simp [h.center_pos.ne']
+    have eqm : mass ρ R = enclosedMass η a (ρ 0) b := mass_eq_enclosedMass ha.ne' h.R_pos.le hEq
     exact eqm.trans (hmass hH h.G_pos hme h.center_pos)
 
 end PhyslibExt.Astrophysics.WhiteDwarf

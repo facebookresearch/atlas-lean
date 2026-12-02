@@ -14,6 +14,36 @@ public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-!
 # Consequences for truncated stars, high central densities and the Fermi gas
+
+A full index-three polytrope loses mass when truncated and shrinks as its central density grows.
+
+## i. Overview
+
+Cutting the star strictly before its first zero leaves a shell with positive mass and
+a positive pressure at the cut. For a full equilibrium at fixed composition, by contrast,
+the surface is at a fixed dimensionless radius: its physical radius scales as `ρc^(-1/3)`.
+The last section obtains the pressure law from the spin degeneracy and charge neutrality.
+
+## ii. Key results
+
+- `FreeSurfaceModel.truncation`: positive pressure and strictly smaller mass at every interior cut.
+- `freeSurface_radius_tendsto_zero`: radii of physical equilibria tend to zero as `ρc → ∞`.
+- `electron_pressure_of_neutrality`: the spin-degenerate state count fixes the upper limit
+  of the kinetic pressure integral and gives `P = Kρ^(4/3)`.
+
+## iii. Table of contents
+
+- A. Truncation and the high-density radius
+- B. Charge neutrality and the Fermi pressure
+
+## iv. References
+
+- O. R. Pols, *Stellar Structure and Evolution* (2011), Eqs. (3.36)–(3.37), (4.11)–(4.12),
+  and (4.21)–(4.22).
+- S. Chandrasekhar, [*The Maximum Mass of Ideal White Dwarfs*](https://doi.org/10.1086/143324)
+  (1931), for the limiting equation of state and mass.
+
+## A. Truncation and the high-density radius
 -/
 
 @[expose] public section
@@ -26,7 +56,7 @@ namespace PhyslibExt.Astrophysics.WhiteDwarf
 
 /-- Truncating a free-surface equilibrium strictly inside its surface removes a
 positive shell of mass; the pressure at the cut is strictly positive. -/
-theorem FreeSurfaceModel.truncation {K G R : ℝ} {ρ P : ℝ → ℝ} (h : FreeSurfaceModel K G R ρ P)
+lemma FreeSurfaceModel.truncation {K G R : ℝ} {ρ P : ℝ → ℝ} (h : FreeSurfaceModel K G R ρ P)
     {b : ℝ} (hb : b ∈ Ico 0 R) : 0 < P b ∧ mass ρ b < mass ρ R := by
   refine ⟨h.eos b hb ▸ mul_pos h.K_pos (Real.rpow_pos_of_pos (h.density_pos b hb) _), ?_⟩
   let f := fun r : ℝ => 4 * π * r ^ 2 * Function.update ρ R 0 r
@@ -62,9 +92,11 @@ theorem freeSurface_radius_tendsto_zero {H G m : ℝ} (hH : 0 < H) (hm : 0 < m)
   rw [Function.update_of_ne h.R_pos.ne, hc x hx] at he
   exact he.symm
 
+/-! ## B. Charge neutrality and the Fermi pressure -/
+
 /-- Spin degeneracy two gives the number-density integral `pF³ / (3π²ℏ³)`.
 Together with charge neutrality this fixes the Fermi momentum used in the pressure law. -/
-theorem electron_number_density {ℏ : ℝ} (hℏ : 0 < ℏ) (pF : ℝ) :
+lemma electron_number_density {ℏ : ℝ} (hℏ : 0 < ℏ) (pF : ℝ) :
     (8 * π / (2 * π * ℏ) ^ 3) * (∫ p in (0 : ℝ)..pF, p ^ 2) = pF ^ 3 / (3 * π ^ 2 * ℏ ^ 3) := by
   rw [integral_pow]
   norm_num
