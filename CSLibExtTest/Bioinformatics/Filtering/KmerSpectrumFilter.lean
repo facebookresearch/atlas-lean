@@ -26,10 +26,11 @@ difference is positive; Lemma 1 attained by `ACGT` against `TTACCTTT`, which hol
 distance `1` while `ACGT` and `TTACCTTT` are at edit distance `5`; the filter discarding
 `ACGTACGT` against `TTTTTTTT` at `d = 1`, and against `TTTTTTTT` and `GGGGGGGG` at once through
 the sum of their spectra, and not discarding `AC` against `CA` at `d = 0` with `k = 1` although
-they are at edit distance `2`. For `k = 0` the bounds fail: `A` and the empty
-string are at edit distance `1` while their `0`-mer spectra differ by `1`, and `A` is a substring
-of `A`, at edit distance `1` from `AA`, while `pos` of the difference of the `0`-mer spectra of
-`AA` and `A` is `1 > 0 · 1`. Closed checks: the theorems instantiated on these strings.
+they are at edit distance `2`. For `k = 0` the bounds fail: `A` and the empty string are at edit
+distance `1` while their `0`-mer spectra differ by `1`, and `A` is a substring of `A`, at edit
+distance `1` from `AA`, while `pos` of the difference of the `0`-mer spectra of `AA` and `A` is
+`1 > 0 · 1`. Closed checks: the theorems, and three clauses of `semiGlobal_spectrum_bound`,
+instantiated on these strings.
 -/
 
 @[expose] public section
