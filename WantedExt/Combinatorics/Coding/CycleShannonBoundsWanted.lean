@@ -43,13 +43,6 @@ namespace MathlibExt.Combinatorics.Coding.CycleShannonBoundsWanted
 
 open MathlibExt.Combinatorics.Coding.CycleGraphCode
 
-/-- **Vesel–Žerovnik lower bound for the capacity of the 7-cycle.** The Shannon capacity of the
-$7$-cycle is at least $108^{1/4}$.
-
-Source: Vesel--Žerovnik (2002), exact rate row; no unprinted code is supplied. -/
-theorem_wanted veselZerovnik2002LowerBound :
-  ENNReal.rpow 108 ((4 : ℝ)⁻¹) ≤ shannonCapacityCycle 7
-
 /-- **Itty–Rosin–Carstensen–Reichman lower bound for the capacity of the 7-cycle.** The Shannon
 capacity of the $7$-cycle is at least $134753^{1/10}$, as an inequality in $[0, \infty]$.
 
@@ -346,13 +339,5 @@ Source: BPZ, arXiv:2607.29681, exact nineteen-cycle root rate. -/
 theorem_wanted bpz2026CycleNineteenLowerBound :
   ENNReal.rpow (bpzC19Pi4096.code.toNat : ENNReal) ((16384 : ℝ)⁻¹) ≤ shannonCapacityCycle 19
 
-/-- **Buys–Polak–Zuiddam lower bound for the capacity of the 23-cycle.** Let $c$ be the code
-coordinate of BPZ's final twenty-three-cycle profile after nine squarings, and let
-$M = \max(c, 0)$. Then $M^{1/2048}$ is at most the Shannon capacity of the $23$-cycle, as an
-inequality in $[0, \infty]$.
-
-Source: BPZ, arXiv:2607.29681, exact twenty-three-cycle root rate. -/
-theorem_wanted bpz2026CycleTwentyThreeLowerBound :
-  ENNReal.rpow (bpzC23Pi512.code.toNat : ENNReal) ((2048 : ℝ)⁻¹) ≤ shannonCapacityCycle 23
 
 end MathlibExt.Combinatorics.Coding.CycleShannonBoundsWanted

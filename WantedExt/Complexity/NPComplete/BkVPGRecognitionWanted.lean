@@ -17,6 +17,7 @@ sausages, noodles, and waffles on a grill", WG 2012, Lecture Notes in Computer S
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -58,11 +59,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: the vertex count `n` (vertices `0, …, n - 1`) and the edge list. -/
@@ -72,7 +71,8 @@ abbrev BkVPGInstance := ℕ × List (ℕ × ℕ)
 def Graph (i : BkVPGInstance) : SimpleGraph (Fin i.1) :=
   Cslib.Complexity.Karp.edgeGraph i.1 i.2
 
-/-- Two grid points are neighbours on the grid: they differ by `1` in exactly one coordinate. -/
+/-- Two grid points of `ℕ × ℕ` are neighbours on the grid: they differ by `1` in one coordinate
+and agree in the other. -/
 def GridAdj (p q : ℕ × ℕ) : Prop :=
   (p.1 = q.1 ∧ (p.2 + 1 = q.2 ∨ q.2 + 1 = p.2)) ∨ (p.2 = q.2 ∧ (p.1 + 1 = q.1 ∨ q.1 + 1 = p.1))
 
@@ -106,12 +106,17 @@ noncomputable def bkVPGRecognitionDec (k : ℕ) :
   | some i => decide (WellFormed i ∧ IsBkVPG k (Graph i))
   | none => false
 
-/-- **RECOGNITION OF B_k-VPG graphs is NP-complete for every fixed `k`.** Source: Chaplick,
-Jelínek, Kratochvíl and Vyskočil (2012). -/
-public theorem_wanted bkVPGRecognition_npComplete (k : ℕ) :
-    bkVPGRecognitionDec k ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (bkVPGRecognitionDec k)
+/-- **RECOGNITION OF B_k-VPG graphs belongs to NP for every fixed `k`.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted bkVPGRecognition_mem_NP (k : ℕ) :
+    bkVPGRecognitionDec k ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to RECOGNITION OF B_k-VPG graphs for every fixed `k`.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Chaplick, Jelínek, Kratochvíl and Vyskočil (2012). -/
+public theorem_wanted satDec_polyManyOneRed_bkVPGRecognition (k : ℕ) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (bkVPGRecognitionDec k)
 
 end MetaMathlibExt.Complexity.NPComplete.BkVPGRecognition
