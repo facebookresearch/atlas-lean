@@ -486,29 +486,6 @@ public theorem_wanted sum_gammaBinom_of_poly_identity (s n m r : ℕ) (f g : ℕ
         g (2 * k) / 2 ^ (2 * k) * ((2 * k).choose k : ℂ) *
           (gammaBinom ((2 * k + v) / 2) (v / 2))⁻¹
 
-/-- **Alternating companion of a generalized-binomial sum from a polynomial identity in $1+t$.**
-Write $\binom{u}{w} = \Gamma(u+1)/(\Gamma(w+1)\,\Gamma(u-w+1))$ for the generalized binomial
-coefficient of complex numbers $u$ and $w$. Let $s, n, m, r$ be natural numbers and let
-$f, g \colon \mathbb{N} \to \mathbb{C}$ satisfy
-$$\sum_{k=s}^{n} f(k)\,(1+t)^k = \sum_{k=m}^{r} g(k)\, t^k \quad \text{for all } t \in \mathbb{C}.$$
-Then for every real number $v > -1$,
-$$\sum_{k=m}^{r} g(k)\, \frac{(-1)^k}{2^k} \binom{2k+v}{(2k+v)/2} \binom{k+v}{v/2}^{-1}
-= \sum_{k=\lfloor (s+1)/2 \rfloor}^{\lfloor n/2 \rfloor} \frac{f(2k)}{2^{2k}} \binom{2k}{k}
-\binom{(2k+v)/2}{v/2}^{-1}.$$
-
-Source: Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related
-Sums*, INTEGERS 26 (2026), Article A19, Corollary 3 (`integers-2026-A19-cor-3`). -/
-public theorem_wanted sum_neg_one_pow_gammaBinom_of_poly_identity (s n m r : ℕ)
-    (f g : ℕ → ℂ)
-    (hP : ∀ t : ℂ, ∑ k ∈ Icc s n, f k * (1 + t) ^ k = ∑ k ∈ Icc m r, g k * t ^ k)
-    (v : ℝ) (hv : -1 < v) :
-    ∑ k ∈ Icc m r,
-        g k * (-1) ^ k / 2 ^ k * gammaBinom (2 * k + v) ((2 * k + v) / 2) *
-          (gammaBinom (k + v) (v / 2))⁻¹ =
-      ∑ k ∈ Icc ((s + 1) / 2) (n / 2),
-        f (2 * k) / 2 ^ (2 * k) * ((2 * k).choose k : ℂ) *
-          (gammaBinom ((2 * k + v) / 2) (v / 2))⁻¹
-
 /-! ## Polynomial identities -/
 
 /-- **Polynomial identity for reciprocal generalized binomial coefficients.** For every natural
@@ -600,26 +577,6 @@ public theorem_wanted sum_neg_one_pow_choose_inv_gammaBinom (n : ℕ) (u v : ℂ
     (hu : -1 < u.re) (hv : -1 < v.re) :
     ∑ k ∈ range (n + 1), (-1) ^ k * (n.choose k : ℂ) * (gammaBinom (k + u + v + 1) (u + 1))⁻¹ =
       (u + 1) / (v + 1) * (gammaBinom (n + u + v + 1) (v + 1))⁻¹
-
-/-- **One-parameter extension of the alternating sum of $\binom{n}{k} 2^{n-2k} \binom{2k}{k}$.**
-Write $\binom{u}{w} = \Gamma(u+1)/(\Gamma(w+1)\,\Gamma(u-w+1))$ for the generalized binomial
-coefficient of complex numbers $u$ and $w$. For every natural number $n$ and every real
-number $v > -1$, the following identity holds in $\mathbb{C}$:
-$$\sum_{k=0}^{n} (-1)^k \binom{n}{k} \frac{2^n}{2^{2k}} \binom{2k+v}{(2k+v)/2}
-\binom{k+v}{v/2}^{-1}
-= \sum_{k=0}^{\lfloor n/2 \rfloor} \binom{n}{2k} \frac{1}{2^{2k}} \binom{2k}{k}
-\binom{(2k+v)/2}{k}^{-1}.$$
-
-Source: Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related
-Sums*, INTEGERS 26 (2026), Article A19, Theorem 17 (`integers-2026-A19-thm-17`). -/
-public theorem_wanted sum_neg_one_pow_choose_two_pow_gammaBinom (n : ℕ) (v : ℝ)
-    (hv : -1 < v) :
-    ∑ k ∈ range (n + 1),
-        (-1) ^ k * (n.choose k : ℂ) * 2 ^ n / 2 ^ (2 * k) *
-          gammaBinom (2 * k + v) ((2 * k + v) / 2) * (gammaBinom (k + v) (v / 2))⁻¹ =
-      ∑ k ∈ range (n / 2 + 1),
-        (n.choose (2 * k) : ℂ) / 2 ^ (2 * k) * ((2 * k).choose k : ℂ) *
-          (gammaBinom ((2 * k + v) / 2) k)⁻¹
 
 /-- **Binomial transform of generalized central binomial ratios.**
 Write $\binom{u}{w} = \Gamma(u+1)/(\Gamma(w+1)\Gamma(u-w+1))$ for the generalized binomial

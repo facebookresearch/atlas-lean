@@ -29,7 +29,8 @@ Stirling numbers of the second kind.
 
 * Daniele Parisse, *On Hypersequences of an Arbitrary Sequence and Their Weighted Sums*,
   INTEGERS 24 (2024), Article A70, pp. 1–31, Theorem 8, Equation (3.5), and Theorem 9
-  (p. 13), Equations (3.7) and (3.8). The proof uses Propositions 1, 3, and 4, in particular
+  (p. 13), Equations (3.7) and (3.8), with Corollary 3 (p. 13) the case $r = 0$. The proof of
+  Theorem 9 uses Propositions 1, 3, and 4, in particular
   Equations (3.10), (3.23), and (3.33).
 * Khristo N. Boyadzhiev, *Close Encounters with the Stirling Numbers of the Second Kind*,
   Mathematics Magazine 85 (2012), no. 4, pp. 252–266, p. 254 (the expansion in Proposition 1).
@@ -157,5 +158,28 @@ public theorem sum_pow_mul_hypersequence_eq (a : ℕ → ℂ) (ℓ n r : ℕ) :
       refine sum_congr rfl fun m _ => ?_
       dsimp only [f, A, y]
       ac_rfl
+
+/-- **Power-weighted sums of a sequence via its hypersequences.** Let $a$ be a sequence of complex
+numbers, let $a^{(r)}_n$ denote its hypersequence of generation $r$, let
+$p_{\ell,m}(x, y) = \sum_{i=0}^{m} (-1)^i \binom{m}{i} (ix + y)^\ell$ be the alternating binomial
+power sum, and let $S(j, m)$ denote the Stirling numbers of the second kind. Then for all
+natural numbers $\ell$ and $n$, with the convention $0^0 = 1$,
+$$\sum_{k=0}^{n} k^\ell a_k = \sum_{m=0}^{\ell} p_{\ell,m}(1, n + 1)\, a^{(m+1)}_n$$
+and
+$$\sum_{k=0}^{n} k^\ell a_k = \sum_{j=0}^{\ell} \binom{\ell}{j}
+\Bigl(\sum_{m=0}^{j} (-1)^m\, m!\, S(j, m)\, a^{(m+1)}_n\Bigr) (n + 1)^{\ell-j}.$$
+
+This is the case $r = 0$ of the corresponding identity for $\sum_{k=0}^{n} k^\ell a^{(r)}_k$.
+
+Source: Daniele Parisse, *On Hypersequences of an Arbitrary Sequence and Their Weighted Sums*,
+INTEGERS 24 (2024), Article A70, Corollary 3 (`integers-2024-A70-cor-3`). -/
+public theorem sum_pow_mul_eq (a : ℕ → ℂ) (ℓ n : ℕ) :
+    ∑ k ∈ range (n + 1), (k : ℂ) ^ ℓ * a k =
+        ∑ m ∈ range (ℓ + 1), alternatingBinomialPowerSum ℓ m 1 (n + 1) * hypersequence a (m + 1) n ∧
+      ∑ k ∈ range (n + 1), (k : ℂ) ^ ℓ * a k =
+        ∑ j ∈ range (ℓ + 1), (ℓ.choose j : ℂ) *
+          (∑ m ∈ range (j + 1), (-1) ^ m * (m.factorial : ℂ) * (Nat.stirlingSecond j m : ℂ) *
+            hypersequence a (m + 1) n) * ((n : ℂ) + 1) ^ (ℓ - j) := by
+  simpa only [hypersequence_zero, Nat.zero_add] using sum_pow_mul_hypersequence_eq a ℓ n 0
 
 end MetaMathlibExt

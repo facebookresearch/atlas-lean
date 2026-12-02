@@ -15,3 +15,4 @@
 - [Compacted de Bruijn graph and unitigs](compacted-de-bruijn-graph-and-unitigs.md)
 - [Compacted de Bruijn graphs of complete genomes](compacted-de-bruijn-graphs-of-complete-genomes/README.md)
 - [Variable-order de Bruijn graphs](variable-order-de-bruijn-graphs/README.md)
+- [Strings with the same q-gram composition](qgram/README.md)
