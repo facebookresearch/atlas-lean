@@ -32,11 +32,11 @@ open scoped TensorProduct
 
 namespace TensorCochainTwistingSignedValueTests
 
-private abbrev zRing : Ring ℤ := (inferInstanceAs (CommRing ℤ)).toRing
+private abbrev zRing : Ring ℤ := (inferInstance : CommRing ℤ).toRing
 private abbrev zCommSemiring : CommSemiring ℤ :=
-  (inferInstanceAs (CommRing ℤ)).toCommSemiring
+  (inferInstance : CommRing ℤ).toCommSemiring
 private abbrev zSemiring : Semiring ℤ :=
-  (inferInstanceAs (CommRing ℤ)).toCommSemiring.toSemiring
+  (inferInstance : CommRing ℤ).toCommSemiring.toSemiring
 attribute [local instance] zRing zCommSemiring zSemiring
 
 private abbrev V := ModuleCat.of ℤ ℤ
