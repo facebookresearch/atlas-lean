@@ -110,6 +110,21 @@ Are Prime Powers*, INTEGERS 26 (2026), Article A91, Section 2. -/
 public def genMarkovTree (k : ℕ) (w : List Bool) : ℕ × ℕ × ℕ :=
   wideGenMarkovTree k (false :: w)
 
+/-- **Root of the wide generalized Markov tree.** For any natural number $k$, the empty path
+in $\mathrm{WMT}(k)$ gives $(1,1,1)$. -/
+public theorem wideGenMarkovTree_nil (k : ℕ) : wideGenMarkovTree k [] = (1, 1, 1) := rfl
+
+/-- **Both first branches give the generalized Markov tree.** For every natural number $k$,
+first direction $d$ and continuation $w$, the vertex of $\mathrm{WMT}(k)$ at $d$ followed by $w$
+is the vertex of $MT(k)$ at $w$. -/
+public theorem wideGenMarkovTree_cons (k : ℕ) (d : Bool) (w : List Bool) :
+    wideGenMarkovTree k (d :: w) = genMarkovTree k w := by
+  cases d with
+  | false => rfl
+  | true =>
+    simp only [genMarkovTree, wideGenMarkovTree, List.foldl_cons, genMarkovVieta_true,
+      genMarkovVieta_false]
+
 /-- **Children in the wide generalized Markov tree are Vieta jumpings.** For every natural
 number $k$, every path $w$ and every direction $d$ (left or right), the vertex of the wide
 $k$-generalized Markov tree $\mathrm{WMT}(k)$ at the path $w$ followed by one step in direction

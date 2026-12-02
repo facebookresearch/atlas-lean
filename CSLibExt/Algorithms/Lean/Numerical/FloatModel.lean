@@ -51,7 +51,7 @@ private theorem roundedMantissa_eq_rne {x : Rat} {em : ExtendedMantissa}
       by_contra hn
       exact hnot ⟨by linarith, hn⟩
     rw [hh, ite_eq_right (lt_irrefl _), ite_eq_right (lt_irrefl _)]
-    simp only [Int.even_coe_nat, Nat.even_iff]
+    simp only [Int.even_natCast, Nat.even_iff]
     split_ifs with he
     · simp [he]
     · have he' : m % 2 = 1 := by omega
@@ -266,7 +266,11 @@ private theorem round_normal (s : Sign) (m : Nat) (e : Int) (hm : 0 < m)
   rw [hs] at h
   simpa only [UnpackedFloat.round, dm, t] using h
 
-private theorem normalize_normal (m : Int) (e : Int) (zs : Sign)
+/-- **Rational value of binary64 normalization.** If the absolute value of $m2^e$ lies
+between $2^{-1022}$ and $(2^{53}-1)2^{971}$, inclusive, normalizing the signed integer
+mantissa `m` at exponent `e` and packing the result gives a finite binary64 value
+representing `fl 53` of $m2^e$. The bounds exclude zero, so any zero sign `zs` works. -/
+public theorem toRat?_pack_normalize (m : Int) (e : Int) (zs : Sign)
     (hlo : (2 : Rat) ^ (-1022 : Int) ≤ |(m : Rat) * 2 ^ e|)
     (hhi : |(m : Rat) * 2 ^ e| ≤ (2 ^ 53 - 1) * (2 : Rat) ^ (971 : Int)) :
     (Float.Model.pack (normalize Format.binary64 m e zs)).toRat? =
@@ -336,7 +340,7 @@ public theorem _root_.Float.Model.toRat?_add (a b : Float.Model) (x y : Rat)
       rw [Int.cast_add, add_mul,
         decreaseExponent_signed_value s₁ m₁ e₁ t (min_le_left _ _),
         decreaseExponent_signed_value s₂ m₂ e₂ t (min_le_right _ _)]
-    have h := normalize_normal M t .positive (by rwa [hv]) (by rwa [hv])
+    have h := toRat?_pack_normalize M t .positive (by rwa [hv]) (by rwa [hv])
     rw [hv] at h
     simpa only [Float.Model.add, ha, hb, UnpackedFloat.add, M, t] using h
 

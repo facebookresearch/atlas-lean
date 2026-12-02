@@ -11,6 +11,7 @@ Let $\tau_0$ be the cutoff indicated below. In this restricted word RAM, for eac
 ## Proof depends on
 
 - [Phased algorithms giving the saving](entropy-saving-for-thin-hints.md)
+- [Phased hinted lower-bound predicates fail below $\varepsilon_*$](hinted-lower-bound-refutations-entropy-threshold.md)
 
 ## Proof outline
 

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Additive/PerfectCoverCoordinateOrders.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9b3f3571cd66dc67d3037ba25132d2e89e22005b39ccfb0fd1a04b47801b0410", "rationale": "Move and prove the second-coordinate order result (Greene and Higgins, Corollary 14), preserving its public name, statement and docstring. The moved docstring retains ATLAS-side edits pending backport. Also: Move and prove Greene–Higgins Corollary 13 alongside the coordinate-order result, keeping its public name, statement and docstring."}
+  ]
+}

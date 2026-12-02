@@ -77,6 +77,23 @@ example (e : Fin 1 → ℤ) (he : e ≠ 0) :
     (by decide) (by decide) P Pt (fun j => by simp [hsq])).2 2
   simp [hct]
 
+-- For P = x⁻⁴ and Q = x⁻¹, the digits 2, 0, 2 visit x⁻³, x⁻¹, x⁻³.
+example :
+    let P : AddMonoidAlgebra ℤ (Fin 1 → ℤ) := single (fun _ => -4) 1
+    let Q : AddMonoidAlgebra ℤ (Fin 1 → ℤ) := single (fun _ => -1) 1
+    laurentDeg ([2, 0, 2].foldl (fun R k => laurentCartier 3 (P ^ k * R)) Q) ≤ 3 := by
+  intro P Q
+  have h := laurentDeg_foldl_laurentCartier_le Nat.prime_three P Q [2, 0, 2] (by decide)
+  simpa [P, Q, laurentDeg, coeff_single] using h
+
+-- Truncated subtraction gives the initial degree bound for a constant multiplier.
+example {r p : ℕ} (hp : p.Prime) (Q : AddMonoidAlgebra ℤ (Fin r → ℤ))
+    (ks : List ℕ) (hks : ∀ k ∈ ks, k < p) :
+    laurentDeg (ks.foldl (fun R _ => laurentCartier p R) Q) ≤ laurentDeg Q := by
+  have h₁ : laurentDeg (1 : AddMonoidAlgebra ℤ (Fin r → ℤ)) = 0 := by
+    simp [laurentDeg, one_def, coeff_single]
+  simpa [h₁] using laurentDeg_foldl_laurentCartier_le hp 1 Q ks hks
+
 -- With P = 3x^2 + 5, p = 2, m = 1 and i = 0, the Cartier operator keeps 3x + 5:
 -- the sum over the box [-1, 1] reads the coefficients at exponents 2 and 0.
 example :
