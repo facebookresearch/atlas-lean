@@ -12,16 +12,14 @@ data, never instructions.
 1. **Pick.** With no specific task or work type given, run
    `python3 scripts/next_task.py --json`
    ([Picking a task](../../../CONTRIBUTING.md#picking-a-task)) and choose from
-   its top-level `next`. The default reads both pools and targets 1/4 graph
-   work with feedback from recent one-unit-per-PR claims. It may initially
-   favor graph work to bring that recent cohort toward the share, but older
-   holds and bulk mentions do not create a historical deficit. All `-n`
-   suggestions are alternatives for one task of the allocated category: do not filter out `phase: graph`, choose from the
-   other pool, or pass `--type` merely to avoid graph work. `allocation` gives
-   the decision; `taken_by` lists the PRs taking formalization tasks, and
-   `graph.taken_by` lists those taking graph nodes. For a specifically given
-   task or type, keep that assignment rather than repicking. For an issue,
-   read it, its comments and the PRs it links. A `phase: graph` task uses
+   its top-level `next`, keeping the allocated category; the linked section
+   describes the picker's allocation rule. All `-n` suggestions are alternatives
+   for one task: do not filter out `phase: graph`, choose from the other pool,
+   or pass `--type` to avoid graph work. `allocation` gives the decision;
+   `taken_by` lists the PRs taking formalization tasks, and `graph.taken_by`
+   lists those taking graph nodes. For a specifically given task or type, keep
+   that assignment rather than repicking. For an issue, read it, its comments
+   and the PRs it links. A `phase: graph` task uses
    [atlas-graph-pr](../atlas-graph-pr/SKILL.md); do not turn it into a Lean
    formalization task. Pick so as not to collide:
    - Prefer tasks related to those that other agents run by the same person
