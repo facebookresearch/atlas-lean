@@ -23,17 +23,12 @@ example :
   · intro m hm
     exact (hm m.eq_empty).elim
 
-private theorem strictAnti_fin_one (f : Fin 1 → ℕ+) : StrictAnti f := by
-  intro i j hij
-  rw [Subsingleton.elim i j] at hij
-  exact (lt_irrefl j hij).elim
-
 -- Independently evaluate the depth-one sum by subtracting the even terms of the Basel series.
 private theorem strict_one :
     ∑' m : StrictDecreasingTuple 1, ∏ j, ((2 * ((m.toFun j : ℕ) : ℝ) - 1) ^ 2)⁻¹ =
       Real.pi ^ 2 / 8 := by
   let e : ℕ ≃ StrictDecreasingTuple 1 :=
-    { toFun := fun n => StrictDecreasingTuple.ofFun (fun _ => n.succPNat) (strictAnti_fin_one _)
+    { toFun := fun n => StrictDecreasingTuple.ofFun (fun _ => n.succPNat) (Subsingleton.strictAnti _)
       invFun := fun m => (m.toFun 0).natPred
       left_inv := fun n => by simp
       right_inv := fun m => StrictDecreasingTuple.ext_toFun (funext fun j => by
@@ -54,7 +49,8 @@ private theorem strict_one :
   refine tsum_congr fun n => ?_
   rw [Fin.prod_univ_one]
   have hn : (e n).toFun 0 = n.succPNat := by
-    change (StrictDecreasingTuple.ofFun (fun _ => n.succPNat) (strictAnti_fin_one _)).toFun 0 = _
+    change (StrictDecreasingTuple.ofFun (fun _ => n.succPNat)
+      (Subsingleton.strictAnti _)).toFun 0 = _
     rw [StrictDecreasingTuple.toFun_ofFun]
   rw [hn]
   simp only [f, Nat.succPNat_coe, Nat.cast_succ, Nat.cast_mul, one_div]
@@ -91,7 +87,7 @@ example :
       Real.pi ^ 2 / 8 := by
   let e : StrictDecreasingTuple 1 ≃ WeaklyDecreasingTuple 1 :=
     { toFun := fun m => WeaklyDecreasingTuple.ofFun m.toFun m.strictAnti_toFun.antitone
-      invFun := fun m => StrictDecreasingTuple.ofFun m.toFun (strictAnti_fin_one _)
+      invFun := fun m => StrictDecreasingTuple.ofFun m.toFun (Subsingleton.strictAnti _)
       left_inv := fun m => StrictDecreasingTuple.ext_toFun (by simp)
       right_inv := fun m => WeaklyDecreasingTuple.ext_toFun (by simp) }
   rw [← e.tsum_eq]
