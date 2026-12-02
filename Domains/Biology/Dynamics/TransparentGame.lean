@@ -110,7 +110,7 @@ def game (R S T P p₁ p₂ : ℝ) : StrategicGame (Fin 2) fun _ => Strategy whe
 of player types, where type `i` uses the strategy `σ i` and a player of type `i` sees the
 choice of a partner of type `j` with probability `v i j` (Unakafov et al. 2020, one-shot
 transparent Prisoner's Dilemma with unequal reaction times): `E(σ i, σ j)` with `p₁ = v i j`
-and `p₂ = v j i`. -/
+and `p₂ = v j i`. It is an expected payoff when `v i j, v j i ≥ 0` and `v i j + v j i ≤ 1`. -/
 def typePayoff {ι : Type*} (R S T P : ℝ) (σ : ι → Strategy) (v : ι → ι → ℝ) (i j : ι) : ℝ :=
   expectedPayoff R S T P (v i j) (v j i) (σ i) (σ j)
 

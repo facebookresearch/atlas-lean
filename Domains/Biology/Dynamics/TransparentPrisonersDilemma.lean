@@ -35,10 +35,10 @@ cooperators see the defectors' choice with a probability above the bound of cond
 Proposition 3 of the source says that `(1; 0; 0)` and `(0; x; 0)` coexist when condition (2)
 holds and condition (3) does not, and that they are bistable when condition (3) holds and
 condition (2) does not. By the source's own Definition 2 these two cases are the other way
-round: when condition (2) holds strictly and condition (3) does not, each strategy earns
-strictly more against itself than the other one does, so the two are bistable; when condition
-(3) holds strictly and condition (2) does not, they coexist. `nash_equilibria_and_invasion`
-states the relations that follow from Definition 2.
+round: when condition (2) holds strictly and condition (3) does not, against each of the two
+strategies that strategy itself earns strictly more than the other one, so the two are
+bistable; when condition (3) holds strictly and condition (2) does not, they coexist.
+`nash_equilibria_and_invasion` states the relations that follow from Definition 2.
 
 ## References
 
