@@ -80,3 +80,23 @@ example : ∃ S ⊆ ({0, 1, 4, 5} : Finset ℕ), 0 < S.card ∧ S ≠ {0, 1, 4, 
 
 -- The corollary proves the named proposition without restating its body.
 example : sidonSubsetBeyondSqrt := sidonSubsetBeyondSqrt_holds
+
+-- The set {0, 1, 3} itself is a Sidon witness, and its cardinality beats the power threshold.
+example : ∃ S ⊆ ({0, 1, 3} : Finset ℕ), (S : Set ℕ).IsSidon ∧
+    (3 : ℝ) ^ ((1 : ℝ) / 2 + 1 / 12) < S.card := by
+  refine ⟨{0, 1, 3}, Subset.rfl, Set.isSidon_iff.mpr ?_, ?_⟩
+  · intro a ha b hb c hc d hd he
+    simp only [Finset.mem_coe, mem_insert, mem_singleton] at ha hb hc hd
+    omega
+  · have hcard : ({0, 1, 3} : Finset ℕ).card = 3 := by decide
+    calc
+      _ < (3 : ℝ) ^ (1 : ℝ) := Real.rpow_lt_rpow_of_exponent_lt (by norm_num) (by norm_num)
+      _ = _ := by simp [hcard]
+
+-- At n = 17^12 and k = 2, the explicit lower bound strictly exceeds n^(7/12).
+example : ((17 : ℝ) ^ (12 : ℕ)) ^ ((1 : ℝ) / 2 + 1 / 12) <
+    ((17 : ℝ) ^ (12 : ℕ)) ^ ((2 : ℝ) / 3) / (8 * 2) := by
+  rw [← Real.rpow_natCast_mul (by positivity), ← Real.rpow_natCast_mul (by positivity)]
+  norm_num [Real.rpow_natCast]
+
+example : sidonSubsetPowerGain := sidonSubsetPowerGain_holds

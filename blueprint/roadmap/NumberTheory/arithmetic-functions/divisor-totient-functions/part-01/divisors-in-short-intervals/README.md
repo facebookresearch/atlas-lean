@@ -38,4 +38,4 @@
 - [Erdős Problem 692 (unimodality of the density of integers with one divisor in an interval)](exactly-one-divisor-density-unimodal.md)
 - [Cambie's monotonicity of the density for n = 1, as a statement](exactly-one-divisor-density-antitone-at.md)
 - [The density of integers with one divisor in an interval need not be unimodal](exactly-one-divisor-density-unimodal-ref.md)
-- [Density of integers with exactly one divisor in (1, m) is non-increasing](exactly-one-divisor-density-antitone-at-2.md)
+- [Density of integers with exactly one divisor in (1, m) is non-increasing for m ≥ 3](exactly-one-divisor-density-antitone-at-2.md)

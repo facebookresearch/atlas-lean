@@ -1,6 +1,6 @@
 # For κ > 0, all positive complex-balanced c give the same class law
 
-Let `N` be a [chemical reaction network](../../../Dynamics/smooth-dynamics/reaction-network.md) with
+Let `N` be a [chemical reaction network](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md) with
 finite species set `S` and finite reaction set `ρ`, and let `κ_r > 0` be rate constants. If
 `c, d ∈ ℝ^S` are positive (`c_s > 0` and `d_s > 0` for every `s`) and both
 [complex balanced](../../../Biology/systems-biology/reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/is-complex-balanced.md)
@@ -9,7 +9,7 @@ the [compatibility class](compat-class.md) `Γ` of `x₀`: `π_d(· | Γ) = π_c
 the law does not depend on which positive complex-balanced equilibrium is used. By
 [Horn and Jackson](../../../Biology/systems-biology/reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/positive-equilibria-eq.md),
 `log d - log c` is orthogonal to the
-[stoichiometric subspace](../../../Dynamics/smooth-dynamics/stoichiometric-subspace.md), and the
+[stoichiometric subspace](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/stoichiometric-subspace.md), and the
 [orthogonal case](conditioned-law-compat-class-eq-of-ortho.md) applies.
 
 Positive rate constants are needed. For the single reaction `A → B` with rate constant `0`, every

@@ -31,7 +31,7 @@ A good expansion adds pages for:
 
 ## Depends on
 
-- [Learning with errors](../../hardness-assumptions/learning-with-errors.md)
+- [Search LWE advantage](../../hardness-assumptions/lwe-search-advantage.md)
 
 ## Proof depends on
 
