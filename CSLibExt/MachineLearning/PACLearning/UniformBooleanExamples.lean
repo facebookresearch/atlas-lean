@@ -28,7 +28,7 @@ equivalent to CSLib's PAC predicate for the realizable uniform family.
 * Ryan O'Donnell, *Analysis of Boolean Functions*, Cambridge University Press, 2014, §3.4.
 -/
 
-public section
+@[expose] public section
 
 namespace Cslib.MachineLearning.PACLearning
 
@@ -70,7 +70,9 @@ private theorem isProbabilityMeasure_uniform_univ {X : Type*} [Fintype X] [Nonem
   exact ENNReal.div_self (by exact_mod_cast (Fintype.card_ne_zero : Fintype.card X ≠ 0))
     (ENNReal.natCast_ne_top _)
 
-/-- **Counting uniform prediction errors.** Divide the number of disagreements by `2 ^ n`. -/
+/-- **Counting uniform prediction errors.** Under the uniform measure on the cube `Fin n → Bool`,
+the true error of a hypothesis `h` against a target `f` is the number of inputs `x` with
+`h x ≠ f x`, divided by `2 ^ n`. -/
 theorem uniformError_eq_count (f h : (Fin n → Bool) → Bool) :
     trueError cubeLaw f h = ({x | h x ≠ f x}.ncard : ℝ≥0∞) / (2 : ℝ≥0∞) ^ n := by
   simp [trueError, uniform_finset_univ_apply]
@@ -83,8 +85,11 @@ private theorem pi_uniform_univ (m n : ℕ) :
   intro s
   simp [Measure.pi_singleton, Measure.uniformOfFinset_apply_singleton, ← ENNReal.inv_pow]
 
-/-- **Counting failed samples.** Each ordered input sample has the same mass, namely
-`1 / (2 ^ n) ^ m`. The bound is on the fraction of samples with error strictly above `ε`. -/
+/-- **Counting failed samples.** `LearnsUniformExamples A C ε δ` holds exactly when, for every
+target `f ∈ C`, the following count, divided by `(2 ^ n) ^ m`, is at most `δ`: the number of
+input samples `s : Fin m → Fin n → Bool` for which the learner, given the labelled sample
+`(s j, f (s j))`, returns a hypothesis whose true error under the uniform measure is strictly
+above `ε`. Each of the `(2 ^ n) ^ m` ordered samples has the same mass. -/
 theorem learnsUniformExamples_iff_count (A : Learner (Fin n → Bool) Bool m)
     (C : ConceptClass (Fin n → Bool) Bool) (ε δ : ℝ≥0) :
     LearnsUniformExamples A C ε δ ↔
