@@ -50,7 +50,8 @@ without the smoothness of the remainder coefficients in `x`.
 
 * J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Theorem C.15 (Taylor's theorem),
   first-order case; its second-order case is used in the proof of Proposition 3.2.
-* Adapted from a Lean formalization by Tsutomu Okano (toskua).
+* Adapted from Lean code by co-author Tsutomu Okano (toskua), his original work, which is not
+  publicly available.
 -/
 
 @[expose] public section
@@ -65,8 +66,8 @@ variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- The average of the derivative of `f : E → F` (for real normed spaces `E` and `F`) along the
 segment from `a` to `x`, that is, the Bochner integral `∫ t in 0..1, fderiv ℝ f (a + t • (x - a))`
-of continuous linear maps `E →L[ℝ] F`. Being a Bochner integral, it is `0` when `F` is not
-complete or when the integrand is not integrable. -/
+of continuous linear maps `E →L[ℝ] F`. Being a Bochner integral, it is `0` when the integrand is
+not integrable. -/
 def segmentAverageFDeriv (f : E → F) (a x : E) : E →L[ℝ] F :=
   ∫ t in (0 : ℝ)..1, fderiv ℝ f (a + t • (x - a))
 

@@ -1,13 +1,17 @@
 # Divided differences
 
-Let $x_0, \dots, x_n$ be distinct real numbers and $f$ a real function defined at them. For $0 \le j \le n$ let $Q_j$ be the polynomial of degree at most $j$ that interpolates $f$ at $x_0, \dots, x_j$, that is $Q_j(x_i) = f(x_i)$ for $i \le j$; it exists, for instance as the [Lagrange interpolant](../../approximation-theory/lagrange-interpolation/eval-interpolant.md), and is unique, since a nonzero polynomial of degree at most $j$ has at most $j$ zeros. The *$j$-th order divided difference* $f[x_0, \dots, x_j]$ is the coefficient of $x^j$ in $Q_j$. In particular $f[x_0] = f(x_0)$ and $f[x_0, x_1] = \bigl(f(x_1) - f(x_0)\bigr)/(x_1 - x_0)$.
+Let $n \ge 0$, let $x_0, \dots, x_n$ be distinct real numbers and let $f \colon \mathbb{R} \to \mathbb{R}$ be any function. For $0 \le j \le n$ let
 
-Equivalently, $f[x_0, \dots, x_j]$ is the coefficient $a_j$ in Newton's form $Q_n(x) = a_0 + a_1(x - x_0) + \cdots + a_n (x - x_0)\cdots(x - x_{n-1})$ of the interpolating polynomial.
+$$Q_j(x) = \sum_{i=0}^{j} f(x_i) \prod_{0 \le k \le j,\ k \ne i} \frac{x - x_k}{x_i - x_k}$$
 
-## Depends on
+be the Lagrange interpolant of $f$ at $x_0, \dots, x_j$. The *$j$-th order divided difference* $f[x_0, \dots, x_j]$ is the coefficient of $x^j$ in $Q_j$.
 
-- [Lagrange interpolant](../../approximation-theory/lagrange-interpolation/eval-interpolant.md)
+## Remarks
+
+- **Coefficient of $x^j$ in any interpolant.** If $Q$ is a real polynomial of degree at most $j$ with $Q(x_i) = f(x_i)$ for $0 \le i \le j$, then $f[x_0, \dots, x_j]$ is the coefficient of $x^j$ in $Q$: $Q_j$ is such a polynomial, and two of them agree, since their difference has degree at most $j$ and $j + 1$ zeros. Levy reads $f[x_0, \dots, x_n]$ as the coefficient of $x^n$ in the interpolating polynomial $Q_n$ in the proof of Lemma 3.7 (Section 3.6, p. 29); see also Section 3.5, item 3 and (3.22), p. 27.
+- **Newton form.** For every real $t$, the value at $t$ of the [Lagrange interpolant](../../approximation-theory/lagrange-interpolation/eval-interpolant.md) of $f$ at $x_0, \dots, x_n$ is $Q_n(t) = \sum_{j=0}^{n} f[x_0, \dots, x_j] \prod_{i<j} (t - x_i)$, the product being $1$ for $j = 0$: the divided differences are the coefficients of [Newton's form](newton-form-of-the-interpolating-polynomial.md) of the interpolating polynomial. Levy defines the divided differences as these coefficients, $a_0 = f(x_0)$ and $a_j = \bigl(f(x_j) - Q_{j-1}(x_j)\bigr) / \prod_{k<j} (x_j - x_k)$ for $1 \le j \le n$ (Section 3.3, (3.6)–(3.7), p. 22; Section 3.6, (3.23)–(3.24), p. 28).
+- **First values.** $f[x_0] = f(x_0)$ and, when $n \ge 1$, $f[x_0, x_1] = \bigl(f(x_1) - f(x_0)\bigr)/(x_1 - x_0)$ (Levy, Section 3.3, p. 22).
 
 ## Sources
 
-- D. Levy, *Introduction to Numerical Analysis*, lecture notes, Department of Mathematics, University of Maryland, version of 4 January 2021, Section 3.3 (Newton's form), Section 3.5, item 3 and (3.22), and Section 3.6, definition (3.23). <https://www.math.umd.edu/~dlevy/resources/notes.pdf>
+- D. Levy, *Introduction to Numerical Analysis*, lecture notes, Department of Mathematics, University of Maryland, version of 4 January 2021, Section 3.3, (3.6)–(3.7), p. 22 (Newton's form); Section 3.5, item 3 and (3.22), p. 27; Section 3.6, definition (3.23) and (3.24), p. 28, and the proof of Lemma 3.7, p. 29. <https://www.math.umd.edu/~dlevy/resources/notes.pdf>

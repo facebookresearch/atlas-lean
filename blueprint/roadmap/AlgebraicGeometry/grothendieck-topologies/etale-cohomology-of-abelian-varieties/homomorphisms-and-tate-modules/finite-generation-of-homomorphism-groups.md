@@ -39,7 +39,7 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Proof depends on
 
-- [Poincaré's complete reducibility theorem](../../../abelian-varieties/gaudron-r-mond-isogeny-estimate/poincare-reducibility.md),
+- [Poincaré's complete reducibility theorem](../../../abelian-varieties/gaudron-r-mond-isogeny-estimate/complete-reducibility/poincare-reducibility.md),
   for the isogenies with products of simple abelian varieties
 - [A homomorphism from a simple abelian variety with infinite kernel is zero](homomorphisms-from-simple-abelian-varieties.md),
   for the nonzero endomorphisms of a simple abelian variety as isogenies (its item 2)
