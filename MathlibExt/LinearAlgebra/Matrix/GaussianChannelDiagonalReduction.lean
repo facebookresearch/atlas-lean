@@ -285,7 +285,8 @@ theorem trace_diagonalizedCovariance {m n : Type*} [Fintype m] [Fintype n] [Deci
     simp only [powerAllocation, rotatedCovariance, Matrix.trace, Matrix.diag]
   exact hsum.trans (hsum2.trans hVK)
 
-/-- Replacing the rotated covariance by its diagonal cannot reduce `det (R + H K Hᵀ) / det R`. -/
+/-- For `R` positive definite and `K` positive semidefinite, replacing the rotated covariance by
+its diagonal cannot reduce `det (R + H K Hᵀ) / det R`. -/
 theorem detRatio_le_detRatio_diagonalizedCovariance {m n : Type*} [Fintype m] [Fintype n]
     [DecidableEq m] [DecidableEq n] (H : Matrix m n ℝ) {R : Matrix m m ℝ} (hR : R.PosDef)
     {K : Matrix n n ℝ} (hK : K.PosSemidef) :
@@ -299,7 +300,9 @@ theorem detRatio_le_detRatio_diagonalizedCovariance {m n : Type*} [Fintype m] [F
   rw [heq2]
   exact hle
 
-/-- For the diagonalized covariance the ratio is `∏ i, (1 + λ_i p_i)`. -/
+/-- For `R` positive definite and `K` positive semidefinite, the determinant ratio
+`det (R + H K' Hᵀ) / det R` of the diagonalized covariance `K'` is `∏ i, (1 + λ_i p_i)`, with `λ_i`
+the eigenvalues of `Hᵀ R⁻¹ H` and `p_i` the diagonal entries of the rotated covariance. -/
 theorem detRatio_diagonalizedCovariance_eq_prod {m n : Type*} [Fintype m] [Fintype n]
     [DecidableEq m] [DecidableEq n] (H : Matrix m n ℝ) {R : Matrix m m ℝ} (hR : R.PosDef)
     {K : Matrix n n ℝ} (hK : K.PosSemidef) :
@@ -327,8 +330,8 @@ theorem gaussianChannel_diagonalReduction {m n : Type*} [Fintype m] [Fintype n]
 
 /-! ### Basis-generic form -/
 
-/-- For any orthogonal `V` and real `λ` with `Hᵀ R⁻¹ H = V diag(λ) Vᵀ` and PSD `K`,
-`det (R + H K Hᵀ) / det R ≤ ∏ i, (1 + λ_i (Vᵀ K V)_{ii})`. -/
+/-- For `R` positive definite, `K` positive semidefinite, and any orthogonal `V` and real `λ`
+with `Hᵀ R⁻¹ H = V diag(λ) Vᵀ`, `det (R + H K Hᵀ) / det R ≤ ∏ i, (1 + λ_i (Vᵀ K V)_{ii})`. -/
 theorem detRatio_le_prod_of_orthogonal_diagonalization {m n : Type*} [Fintype m] [Fintype n]
     [DecidableEq m] [DecidableEq n] (H : Matrix m n ℝ) {R : Matrix m m ℝ} (hR : R.PosDef)
     {K : Matrix n n ℝ} (hK : K.PosSemidef) (V : Matrix n n ℝ) (lam : n → ℝ)
@@ -336,8 +339,8 @@ theorem detRatio_le_prod_of_orthogonal_diagonalization {m n : Type*} [Fintype m]
     detRatio H R K ≤ ∏ i, (1 + lam i * (Vᵀ * K * V) i i) := by
   exact detRatio_le_prod_aux H hR hK V lam hV hG
 
-/-- For any orthogonal `V` and real `λ` with `Hᵀ R⁻¹ H = V diag(λ) Vᵀ` and any `p`,
-`det (R + H (V diag(p) Vᵀ) Hᵀ) / det R = ∏ i, (1 + λ_i p_i)`. -/
+/-- For `R` positive definite, any orthogonal `V` and real `λ` with `Hᵀ R⁻¹ H = V diag(λ) Vᵀ`,
+and any `p`, `det (R + H (V diag(p) Vᵀ) Hᵀ) / det R = ∏ i, (1 + λ_i p_i)`. -/
 theorem detRatio_eq_prod_of_orthogonal_diagonalization {m n : Type*} [Fintype m] [Fintype n]
     [DecidableEq m] [DecidableEq n] (H : Matrix m n ℝ) {R : Matrix m m ℝ} (hR : R.PosDef)
     (V : Matrix n n ℝ) (lam p : n → ℝ) (hV : Vᵀ * V = 1)
@@ -347,7 +350,8 @@ theorem detRatio_eq_prod_of_orthogonal_diagonalization {m n : Type*} [Fintype m]
 
 /-! ### Validation cases -/
 
-/-- All channel eigenvalues zero give determinant ratio one, for every PSD input covariance. -/
+/-- For `R` positive definite, all channel eigenvalues zero give determinant ratio one, for every
+PSD input covariance. -/
 theorem detRatio_eq_one_of_channelEigenvalues_eq_zero {m n : Type*} [Fintype m] [Fintype n]
     [DecidableEq m] [DecidableEq n] (H : Matrix m n ℝ) {R : Matrix m m ℝ} (hR : R.PosDef)
     {K : Matrix n n ℝ} (hK : K.PosSemidef) (h0 : ∀ i, channelEigenvalues H hR i = 0) :

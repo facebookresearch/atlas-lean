@@ -1,4 +1,4 @@
-# The Ehrhart volume inequality
+# Ehrhart volume inequality
 
 - [Lattice-normalized volume and barycenter](lattice-normalized-volume-and-barycenter.md)
 - [The centered dilation of the standard simplex](centered-simplex.md)
