@@ -6810,6 +6810,77 @@
       }
     },
     {
+      "path": "OpenConjectures/NumberTheory/OeisA275150/Statement.lean",
+      "imported_sha256": "41a8ebfef163f8761f4807b7563e7c42171346776fcfa5664c516f509aaf9235",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA275150.ternaryPowerFormInfinitelyManyOmissions"
+      ],
+      "upstream_code": [
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Isolated/oeis_a275150_conjecture_2_sun.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_a275150_conjecture_2_sun.lean",
+          "sha256": "ef0a845483961ace78950149684b214e223d444b818bda980237835e29523909",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Sources/275150_545c62d7.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/275150_545c62d7.lean",
+          "sha256": "ff2dfc6a6ab5011756fbfc31fb2a18bb009a50a0b575e6f4488b45242904cb45",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "67338a157bbb8d87e9a349d662f82a868bda6327",
+          "path": "FormalConjectures/OEIS/Auto/275150_545c62d7.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/275150_545c62d7.lean",
+          "sha256": "ff2dfc6a6ab5011756fbfc31fb2a18bb009a50a0b575e6f4488b45242904cb45",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA275150.ternaryPowerFormInfinitelyManyOmissions"
+        ],
+        "sources": [
+          {
+            "citation": "Zhi-Wei Sun, OEIS A275150, archived revision 17, selected conjecture comments and sequence definition.",
+            "url": "https://oeis.org/A275150"
+          },
+          {
+            "citation": "Zhi-Wei Sun, Table of n, a(n) for n = 0..10000; original href: /A275150/b275150.txt",
+            "url": "https://oeis.org/A275150/b275150.txt"
+          },
+          {
+            "citation": "G. Doyle and K. S. Williams, A positive-definite ternary quadratic form does not represent all positive integers, Integers 17 (2017), #A41, 19pp (electronic).; original href: http://math.colgate.edu/~integers/r41/r41.Abstract.html; http://math.colgate.edu/~integers/r41/r41.Abstract.html"
+          },
+          {
+            "citation": "Zhi-Wei Sun, New conjectures on representations of integers (I), Nanjing Univ. J. Math. Biquarterly 34(2017), no. 2, 97-120.; original href: http://maths.nju.edu.cn/~zwsun/179b.pdf; http://maths.nju.edu.cn/~zwsun/179b.pdf"
+          },
+          {
+            "citation": "Sequence authorship recorded by OEIS: _Zhi-Wei Sun_, Jul 17 2016"
+          }
+        ],
+        "comparison": "All coefficients positive and all three exponents>1. Omitted set consists of positive n:PNat, with witnesses natural. Infinite, not merely nonempty. Zero is outside omitted-value domain. Coefficients/exponents chosen universally before omitted set. Final closed declarations: OpenConjectures.NumberTheory.OeisA275150.ternaryPowerFormInfinitelyManyOmissions. Supporting definitions implement no additional custom helper surface."
+      },
+      "historical_labels": {
+        "source_status": "Archived source-status qualification: no resolution recorded in the archived OEIS record (fetched 2026-12-01) or in arXiv:2608.11941; treat as open (qualified historical status)"
+      }
+    },
+    {
       "path": "OpenConjectures/NumberTheory/OeisA275298/Statement.lean",
       "imported_sha256": "4472a0eec6fc9b90ef3d69def1bcbeb8d66a4118f83fb505a6a818aa3cf55669",
       "statements": [
