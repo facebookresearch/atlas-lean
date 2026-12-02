@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 public import CSLibExt.Algorithms.Lean.DynamicProgramming.KnuthYao.QuadrangleInequality
 public import CSLibExt.Algorithms.Lean.DynamicProgramming.OptimalBST.Correctness
+public import CSLibExt.Algorithms.Lean.DynamicProgramming.OptimalBST.SearchCostRecursion
 public meta import CSLibExt.Algorithms.Lean.DynamicProgramming.KnuthYao.QuadrangleInequality
 public meta import CSLibExt.Algorithms.Lean.DynamicProgramming.OptimalBST.Basic
 public meta import Cslib.Algorithms.Lean.TimeM
@@ -47,6 +48,7 @@ open Cslib.Algorithms.Lean.KnuthYao
 #check @knuthWeight
 #check @weightedSearchCost
 #check @intervalCost_knuthWeight_minimal
+#check @OptimalBST.expectedSearchCost_eq_of_recursion
 
 namespace Cslib.Algorithms.Lean.KnuthYao.Tests
 
@@ -183,6 +185,16 @@ private def verifyInstance (name : String) (n : ℕ) (p q : ℕ → ℚ) : IO Un
   require (trees.length == catalan.getD n 0) s!"{name}: number of binary search trees"
   let costs := trees.map (weightedSearchCost p q)
   require (listMin costs == intervalCost w 0 n) s!"{name}: c(0, n) is the minimum cost"
+  -- The expected search cost of the optimal binary search tree module, which charges
+  -- `depth + 1` for each gap, is the weighted search cost plus the total gap weight.
+  let keys : Vector ℚ n := Vector.ofFn fun k => p (k.val + 1)
+  let gaps : Vector ℚ (n + 1) := Vector.ofFn fun g => q g.val
+  let gapWeight := ((List.range (n + 1)).map q).sum
+  for tree in trees do
+    if h : inorder tree = List.finRange n then
+      require (OptimalBST.expectedSearchCost n keys gaps tree h ==
+          weightedSearchCost p q tree + gapWeight)
+        s!"{name}: expected search cost against the weighted search cost"
   -- The recurrence and its largest optimal roots on every interval.
   for b in List.range (n + 1) do
     for a in List.range b do
