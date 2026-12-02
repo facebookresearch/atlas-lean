@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Combinatorics.Enumerative.GridCylinderTorusTilings
+public import MathlibExt.Combinatorics.Enumerative.SquareGridQuarterTurnOdd
 
 /-!
 # Tilings fixed by the inverse quarter-turn of an even square grid
@@ -33,16 +33,6 @@ namespace MathlibExt.Combinatorics.Enumerative.SquareGridInverseQuarterTurn
 open MetaMathlibExt
 
 @[expose] public section
-
-/-- **Cell map of the three-quarter turn r³.** For a natural number $n$, the three-quarter turn
-$r^3$ acts on the pairs $(x, y) \in \mathbb{Z}/n\mathbb{Z} \times \mathbb{Z}/n\mathbb{Z}$ (for
-$n \ge 1$, the cells of the $n \times n$ grid) by $(x, y) \mapsto (y, -1 - x)$, that is,
-$(x, y) \mapsto (y, n - 1 - x)$ modulo $n$.
-
-Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylinder, and Torus*,
-        Journal of Integer Sequences 27 (2024), Article 24.6.1, Setting. -/
-public def cellR3 (n : ℕ) (c : ZMod n × ZMod n) : ZMod n × ZMod n :=
-  (c.2, -1 - c.1)
 
 /-- **Coordinates of the inverse quarter-turn.** The first coordinate is the old second
 coordinate, and the second is the reflection of the old first coordinate modulo `n`. -/
