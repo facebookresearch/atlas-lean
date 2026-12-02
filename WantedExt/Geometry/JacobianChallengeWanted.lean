@@ -36,6 +36,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib
+public import MathlibExt.Geometry.Manifold.RiemannSurface.Degree
 public import MathlibExt.Geometry.Manifold.RiemannSurfaceGenus
 
 @[expose] public section
@@ -50,13 +51,13 @@ Kevin Buzzard's "Jacobian Challenge" v0.3, posted to leanprover Zulip
 The original source uses anonymous instances; here every `instance` is
 named explicitly so the eval-problem pipeline can address it.
 
-The genus is supplied by `RiemannSurface.genus`.
+The genus is supplied by `RiemannSurface.genus`, and the degree of a holomorphic map between
+compact Riemann surfaces (`0` if the map is constant, otherwise the usual degree) by
+`RiemannSurface.degree`.
 
 ## Main missing definitions
 * `Jacobian` -- the Jacobian of a compact Riemann surface
 * `Jacobian.ofCurve` -- the Abel-Jacobi map from a compact Riemann surface to its Jacobian
-* `ContMDiff.degree` -- the degree of a holomorphic map between compact Riemann surfaces.
-    Equal to 0 if the map is constant, otherwise equal to the usual degree.
 * `Jacobian.pushforward` -- the pushforward map on Jacobians induced by a holomorphic map between
   compact Riemann surfaces.
 * `Jacobian.pullback` -- the pullback map on Jacobians induced by a holomorphic map between
@@ -301,23 +302,11 @@ public theorem_wanted pullback_comp_apply (f : X → Y)
     ∀ P : ❰Jacobian❱ Z,
       ❰pullback❱ (g.comp f) (hg.comp hf) P = ❰pullback❱ f hf (❰pullback❱ g hg P)
 
-/-- **Degree of a holomorphic map.** Let $X$ and $Y$ be compact Riemann surfaces, that is,
-compact connected Hausdorff spaces with a complex-analytic atlas modelled on $\mathbb{C}$. Every
-holomorphic map $f : X \to Y$ has a degree, which is a natural number.
-
-The intended value is $0$ when $f$ is constant and the usual degree of $f$ otherwise.
-
-Source:
-https://leanprover.zulipchat.com/#narrow/stream/583336-Autoformalization/topic/Jacobian%20challenge
-Via leanprover/lean-eval@38361be, problem `jacobian_challenge_diffgeo`. -/
-public def_wanted degree (f : X → Y)
-    (hf : ContMDiff (modelWithCornersSelf ℂ ℂ) (modelWithCornersSelf ℂ ℂ) ω f) : ℕ  -- 0 for constant case
-
 /-- **Pushforward of a pullback is multiplication by the degree.** Let $X$ and $Y$ be compact
 Riemann surfaces, that is, compact, connected, Hausdorff complex-analytic manifolds of dimension
 one, and write $J(Y)$ for the Jacobian of $Y$, an abelian group. For every holomorphic map
 $f : X \to Y$ and every $P \in J(Y)$, the pushforward along $f$ of the pullback of $P$ along $f$
-is $\deg(f) \cdot P$, where the degree $\deg(f)$ is a natural number:
+is $\deg(f) \cdot P$, where $\deg(f)$ is the degree of $f$ (`RiemannSurface.degree`):
 $f_*(f^*(P)) = \deg(f) \cdot P$.
 
 Source:
@@ -325,7 +314,7 @@ https://leanprover.zulipchat.com/#narrow/stream/583336-Autoformalization/topic/J
 Via leanprover/lean-eval@38361be, problem `jacobian_challenge_diffgeo`. -/
 public theorem_wanted pushforward_pullback (f : X → Y)
     (hf : ContMDiff (modelWithCornersSelf ℂ ℂ) (modelWithCornersSelf ℂ ℂ) ω f) :
-    ∀ P : ❰Jacobian❱ Y, ❰pushforward❱ f hf (❰pullback❱ f hf P) = (❰degree❱ f hf) • P
+    ∀ P : ❰Jacobian❱ Y, ❰pushforward❱ f hf (❰pullback❱ f hf P) = (RiemannSurface.degree f hf) • P
 
 end Jacobian
 
