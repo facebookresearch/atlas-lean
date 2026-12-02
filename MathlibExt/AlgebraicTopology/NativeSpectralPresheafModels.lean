@@ -66,11 +66,13 @@ def mapComponent {E F : RawPresheaf C} (f : E ⟶ F) (c : C) : value C E c ⟶ v
 
 /-- All component function spectra are retained, in every native spectrum level. -/
 def componentFunctions (E F : RawPresheaf C) : C → SymmetricSpectrum :=
-  fun c => (Mod.internalHom (value C E c)).obj (value C F c)
+  fun c => (Mod.internalHomFromSource (value C E c)).obj (value C F c)
 
 /-- Each source Hom spectrum imposes its full homogeneous action relation. -/
 def actionFunctions (E F : RawPresheaf C) : C × C → SymmetricSpectrum :=
-  fun cd => (Mod.internalHom (value C E cd.2 ⊗ (cd.1 ⟶[SymmetricSpectrum] cd.2))).obj (value C F cd.1)
+  fun cd =>
+    (Mod.internalHomFromSource (value C E cd.2 ⊗ (cd.1 ⟶[SymmetricSpectrum] cd.2))).obj
+      (value C F cd.1)
 
 /-- The first relation precomposes a component function by the original source-module action. -/
 def relationLeft (E F : RawPresheaf C) (c d : C) :

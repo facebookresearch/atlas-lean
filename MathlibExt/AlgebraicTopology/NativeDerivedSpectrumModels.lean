@@ -64,7 +64,7 @@ structure SpectrumReplacements (S : SpectrumInfinitySource) where
 /-- The derived function spectrum retains the actual full native internal Hom. -/
 def derivedFunctionSpectrum {S : SpectrumInfinitySource}
     (R : SpectrumReplacements S) (E F : SymmetricSpectrum) : SymmetricSpectrum :=
-  (Mod.internalHom (R.cofibrant.obj E)).obj (R.fibrant.obj F)
+  (Mod.internalHomFromSource (R.cofibrant.obj E)).obj (R.fibrant.obj F)
 
 /-- Its degree-zero space is the actual native function-spectrum level. -/
 def derivedMappingSpace {S : SpectrumInfinitySource}
@@ -78,7 +78,7 @@ abbrev circleSpectrum : SymmetricSpectrum :=
 /-- Derived loops are the native function-spectrum right adjoint on a fibrant target. -/
 def derivedLoopFunctor {S : SpectrumInfinitySource}
     (R : SpectrumReplacements S) : SymmetricSpectrum ⥤ SymmetricSpectrum :=
-  R.fibrant ⋙ Mod.internalHom circleSpectrum
+  R.fibrant ⋙ Mod.internalHomFromSource circleSpectrum
 
 /-- All iterated derived loops use that same native functor. -/
 def derivedLoopPower {S : SpectrumInfinitySource}
