@@ -106,11 +106,8 @@ of a finite type, each with at most `w` elements. If `F` has more than
 `(128 r (⌊log₂ w⌋ + 1)) ^ w` members, then `F` contains a sunflower with `r` petals: a subfamily
 `S ⊆ F` with `|S| = r` whose pairwise intersections are all equal.
 
-The proof passes to a spread link (Alweiss, Lovett, Wu and Zhang, *Improved bounds for the
-sunflower lemma*, Annals of Math. 194 (2021), §1.2) and finds `r` disjoint petals in it with
-`SetFamily.exists_pairwiseDisjoint_of_isRelSpread`. The bound has the form of Bell, Chueluecha
-and Warnke, *Note on sunflowers*, Discrete Math. 344 (2021), Theorem 1, for families of sets of
-size at most `w`. -/
+The bound has the form of T. Bell, S. Chueluecha and L. Warnke, *Note on sunflowers*, Discrete
+Math. 344 (2021), Theorem 1, which concerns sets of size exactly `w`. -/
 public theorem exists_isDeltaSystem_of_log_pow_lt_card (r w : ℕ) (F : Finset (Finset α))
     (hF : ∀ A ∈ F, #A ≤ w) (hcard : (128 * r * (Nat.log 2 w + 1)) ^ w < #F) :
     ∃ S ⊆ F, #S = r ∧ IsDeltaSystem S := by
