@@ -33,11 +33,11 @@ private abbrev MC := ModuleCat.{0} ℤ
 private abbrev Z : MC := ModuleCat.of ℤ ℤ
 private abbrev c := ComplexShape.up ℕ
 
-private def K : CochainComplex MC ℕ :=
+private abbrev K : CochainComplex MC ℕ :=
   CochainComplex.of (fun _ => Z) (fun _ => 0) (fun _ => by simp)
 
 private lemma K_d (i j : ℕ) : K.d i j = 0 := by
-  simpa [K, CochainComplex.of.d] using (rfl : (0 : Z ⟶ Z) = 0)
+  simp [K, CochainComplex.of.d]
 
 private def twice : Z ⟶ Z := ModuleCat.ofHom ((2 : ℤ) • (LinearMap.id : ℤ →ₗ[ℤ] ℤ))
 
@@ -69,7 +69,7 @@ private def generatorMap (n : ℕ) : S n ⟶ K where
   comm' i j _ := by simp [S_d, K_d]
 
 private lemma generatorMap_self (n : ℕ) : (generatorMap n).f n = (singleIso n).hom := by
-  simpa [generatorMap] using (Category.id_comp (singleIso n).hom)
+  simp [generatorMap]
 
 private def singleCycleLift (n : ℕ) : Z ⟶ (S n).cycles n :=
   (S n).liftCycles (singleIso n).inv (c.next n) rfl (by simp [S_d])
@@ -77,7 +77,7 @@ private def singleCycleLift (n : ℕ) : Z ⟶ (S n).cycles n :=
 private def cycleLift (n : ℕ) : Z ⟶ K.cycles n :=
   K.liftCycles (𝟙 Z) (c.next n) rfl (by
     simpa only [K_d] using
-      (CategoryTheory.comp_zero (𝟙 Z) : (𝟙 Z) ≫ (0 : Z ⟶ Z) = 0))
+      (CategoryTheory.Limits.comp_zero (f := 𝟙 Z) : (𝟙 Z) ≫ (0 : Z ⟶ Z) = 0))
 
 private def singleClass (n : ℕ) (r : ℤ) : (S n).homology n :=
   ((singleCycleLift n) ≫ (S n).homologyπ n).hom r
@@ -95,7 +95,7 @@ private lemma singleCycleLift_i (n : ℕ) :
 private lemma cycleLift_i (n : ℕ) : cycleLift n ≫ K.iCycles n = 𝟙 Z := by
   exact K.liftCycles_i (𝟙 Z) (c.next n) rfl (by
     simpa only [K_d] using
-      (CategoryTheory.comp_zero (𝟙 Z) : (𝟙 Z) ≫ (0 : Z ⟶ Z) = 0))
+      (CategoryTheory.Limits.comp_zero (f := 𝟙 Z) : (𝟙 Z) ≫ (0 : Z ⟶ Z) = 0))
 
 private lemma homologyπ_decoder (n : ℕ) : K.homologyπ n ≫ decoder n = K.iCycles n := by
   have h := K.isoHomologyπ_hom_inv_id (c.prev n) n rfl (K_d _ _)
@@ -151,7 +151,7 @@ private lemma generatorZero_killed : generatorMap 0 ≫ positiveDegrees = 0 := b
     have hg : (generatorMap 0).f i = 0 := by
       simpa [generatorMap, hi] using (rfl : (0 : (S 0).X i ⟶ K.X i) = 0)
     exact (congrArg (fun f : (S 0).X i ⟶ K.X i => f ≫ positiveDegrees.f i) hg).trans
-      (CategoryTheory.zero_comp (positiveDegrees.f i))
+      (CategoryTheory.Limits.zero_comp (f := positiveDegrees.f i))
 
 private def kernelClassOne : (kernel degreeTwo).homology 1 :=
   (HomologicalComplex.homologyMap
@@ -187,7 +187,7 @@ private lemma degreeTwo_kernel_component_zero : (kernel.ι degreeTwo).f 2 = 0 :=
   apply (cancel_mono (degreeTwo.f 2)).1
   have h := HomologicalComplex.congr_hom (kernel.condition degreeTwo) 2
   simpa only [HomologicalComplex.comp_f, HomologicalComplex.zero_f,
-    CategoryTheory.zero_comp] using h
+    CategoryTheory.Limits.zero_comp] using h
 
 private lemma degreeTwo_kernel_subsingleton : Subsingleton ((kernel degreeTwo).X 2) := by
   refine ⟨fun x y => (ModuleCat.mono_iff_injective ((kernel.ι degreeTwo).f 2)).1
@@ -325,33 +325,41 @@ private lemma comparison_hom_zero :
     comparison.hom.f 0 = inFirst ≫ ambientBaseIso.hom ≫ second := by
   change iK.f 0 ≫ f.f 0 ≫ pL.f 0 = _
   rw [iK_zero, f_zero, pL_zero]
+  rfl
 
 private lemma comparison_inv_zero :
     comparison.inv.f 0 = inSecond ≫ ambientBaseIso.inv ≫ first := by
   change iL.f 0 ≫ g.f 0 ≫ pK.f 0 = _
   rw [iL_zero, g_zero, pK_zero]
+  rfl
 
 /-- The ambient comparison exchanges the axes and changes the sign of a nonzero integer. -/
 example : (f.f 0).hom (3, 0) = (0, -3) ∧ (g.f 0).hom (0, 3) = (-3, 0) := by
   constructor
-  · simpa only [f_zero] using
-      (rfl : ambientBaseIso.hom.hom ((3 : ℤ), (0 : ℤ)) = ((0 : ℤ), (-3 : ℤ)))
-  · simpa only [g_zero] using
-      (rfl : ambientBaseIso.inv.hom ((0 : ℤ), (3 : ℤ)) = ((-3 : ℤ), (0 : ℤ)))
+  · exact (ConcreteCategory.congr_hom f_zero ((3 : ℤ), (0 : ℤ))).trans
+      (show ambientBaseIso.hom.hom ((3 : ℤ), (0 : ℤ)) = ((0 : ℤ), (-3 : ℤ)) from rfl)
+  · exact (ConcreteCategory.congr_hom g_zero ((0 : ℤ), (3 : ℤ))).trans
+      (show ambientBaseIso.inv.hom ((0 : ℤ), (3 : ℤ)) = ((-3 : ℤ), (0 : ℤ)) from rfl)
 
 /-- The forward direct-summand map has the independently expected negative value. -/
 example : (comparison.hom.f 0).hom (3 : ℤ) = (-3 : ℤ) := by
-  simpa only [comparison_hom_zero] using
-    (rfl : (inFirst ≫ ambientBaseIso.hom ≫ second).hom (3 : ℤ) = (-3 : ℤ))
+  exact (ConcreteCategory.congr_hom comparison_hom_zero (3 : ℤ)).trans
+    (show (inFirst ≫ ambientBaseIso.hom ≫ second).hom (3 : ℤ) = (-3 : ℤ) from rfl)
 
 /-- The inverse also has negative value, and their actual composite recovers the input. -/
 example : (comparison.inv.f 0).hom (3 : ℤ) = (-3 : ℤ) ∧
     ((comparison.hom ≫ comparison.inv).f 0).hom (3 : ℤ) = (3 : ℤ) := by
   constructor
-  · simpa only [comparison_inv_zero] using
-      (rfl : (inSecond ≫ ambientBaseIso.inv ≫ first).hom (3 : ℤ) = (-3 : ℤ))
-  · simpa only [HomologicalComplex.comp_f, comparison_hom_zero, comparison_inv_zero] using
-      (rfl : ((inFirst ≫ ambientBaseIso.hom ≫ second) ≫
-        (inSecond ≫ ambientBaseIso.inv ≫ first)).hom (3 : ℤ) = (3 : ℤ))
+  · exact (ConcreteCategory.congr_hom comparison_inv_zero (3 : ℤ)).trans
+      (show (inSecond ≫ ambientBaseIso.inv ≫ first).hom (3 : ℤ) = (-3 : ℤ) from rfl)
+  · have hcomp : (comparison.hom ≫ comparison.inv).f 0 =
+        (inFirst ≫ ambientBaseIso.hom ≫ second) ≫
+          (inSecond ≫ ambientBaseIso.inv ≫ first) :=
+      (HomologicalComplex.comp_f comparison.hom comparison.inv 0).trans
+        (congrArg₂ (fun (f g : summand.X 0 ⟶ summand.X 0) => f ≫ g)
+          comparison_hom_zero comparison_inv_zero)
+    exact (ConcreteCategory.congr_hom hcomp (3 : ℤ)).trans
+      (show ((inFirst ≫ ambientBaseIso.hom ≫ second) ≫
+        (inSecond ≫ ambientBaseIso.inv ≫ first)).hom (3 : ℤ) = (3 : ℤ) from rfl)
 
 end MathlibExtTest.SplitImageComparison
