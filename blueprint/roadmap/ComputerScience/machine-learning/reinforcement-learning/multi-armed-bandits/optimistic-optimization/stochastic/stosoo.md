@@ -1,8 +1,9 @@
 # Stochastic simultaneous optimistic optimization (StoSOO)
 
-Let $(X_{h,i}, x_{h,i})$ be a [hierarchical partition](../hierarchical-partition.md) of a measurable space
-$\mathcal X$ with branching factor $K$, and let the function to optimize be observed through
-[noisy evaluations](noisy-evaluations.md) with rewards in $[0, 1]$. StoSOO has four parameters: the number $k \ge 1$
+Let $(X_{h,i}, x_{h,i})$ be a [hierarchical partition](../hierarchical-partition.md) of a set $\mathcal X$ with
+branching factor $K$, and fix a reward sequence $(y_j)_{j \ge 0}$ in $[0, 1]$: the evaluation number $j + 1$ receives
+the reward $y_j$. In the sources, the rewards come from [noisy evaluations](noisy-evaluations.md) of the function to
+optimize at the evaluated points, one way to supply them. StoSOO has four parameters: the number $k \ge 1$
 of evaluations of a point before its node is expanded, the maximal depth $H \ge 0$, the budget $n$ (the number of
 evaluations) and a confidence level $\delta \in (0, 1)$; it is also given a fixed rule to break ties, such as the
 lexicographically smallest node $(h, i)$ (smallest depth, then smallest index). Let $P_H$ be the finite set of the
@@ -35,6 +36,16 @@ $\hat\mu_{h,j}$ is the largest among the expanded nodes. All choices follow the 
 of its evaluations, a *run* of StoSOO is a sequence of evaluations and expansions that follows these rules, makes $n$
 evaluations and returns a point.
 
+The rule to break ties chooses a node in each nonempty finite set of nodes. The count $T_{h,i}$ is the number of
+evaluations made at nodes whose center is $x_{h,i}$, and $\hat\mu_{h,i}$ the average of their rewards. A run is read as
+a sequence of steps: each step is the start of a sweep or one depth $h$ of a sweep, and the state after $j$ steps
+consists of the tree, the position in the current sweep, $v_{\max}$ and the list of the nodes whose centers have been
+evaluated, in order. The run ends with the step that makes the evaluation $n$. It consists of the list of the
+evaluations and expansions of its steps, in order, and of the returned point $x(n)$, the center of the expanded node of
+largest average that the rule to break ties chooses; the final tree is required to have an expanded node, which
+follows from $k + 1 \le n$, as the root, the only leaf until it is expanded, is evaluated at most $k$ times before its
+expansion. Depths and indices are counted from $0$, as in the hierarchical partition.
+
 This is the algorithm of the monograph's Figure 4.8 with the constant depth function $h_{\max}(t) = H$, the parameter
 $\eta = n\delta/k$, for which its b-values (4.3), $\hat\mu + (\log(n^2/\eta)/(2T))^{1/2}$, are those above, and a
 budget in the range above; the range of depths of a sweep is the bound of its loop, fixed when the sweep starts.
@@ -52,16 +63,3 @@ expands a node, and returns the node of largest average among the expanded nodes
 - M. Valko, A. Carpentier and R. Munos, *Stochastic simultaneous optimistic optimization*, Proceedings of the 30th
   International Conference on Machine Learning (ICML 2013), PMLR 28, <https://proceedings.mlr.press/v28/valko13.html>,
   Section 3.2, equation (4) and Algorithm 1, where StoSOO was introduced.
-
-## Depends on
-
-- [Hierarchical partition](../hierarchical-partition.md)
-- [Exploration trees](../exploration-trees.md)
-- [Expanded nodes of an exploration tree](../expanded-nodes.md)
-- [Depth of a finite set of nodes](../depth-of-a-finite-set-of-nodes.md)
-- [An exploration tree is finite](../exploration-trees-are-finite.md)
-- [Noisy evaluations](noisy-evaluations.md)
-- [Cardinality of a finite set](../../../../../../SetTheory/finite-sets/cardinality-of-finite-sets/card.md)
-- [Sum over a finite set](../../../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum.md)
-- [Real power of a real number](../../../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
-- [Real logarithm](../../../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)

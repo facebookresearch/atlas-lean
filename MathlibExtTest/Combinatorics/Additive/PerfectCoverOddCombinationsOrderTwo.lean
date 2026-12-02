@@ -31,3 +31,25 @@ example : ∃! h : ZMod 4, h ∈ oddCombinations {2} ∧ addOrderOf h = 2 := by
 example : ¬ ∃! h : ZMod 4, h ∈ oddCombinations ∅ ∧ addOrderOf h = 2 :=
   not_existsUnique_addOrderOf_two_mem_oddCombinations (n := 2) (ZMod.card 4)
     isPerfectCover_zmod_four.1 (Finset.empty_subset _) (by simp)
+
+private def coverFourTwo : Finset (ZMod (2 ^ 2) × ZMod (2 ^ 1)) :=
+  {(1, 0), (2, 0), (0, 1)}
+
+private theorem coverFourTwo_perfect : IsPerfectCover coverFourTwo := by
+  decide +kernel
+
+-- The subset-sum multiplicity at a mixed coordinate is exactly one.
+example : coverCount (fun x : coverFourTwo => (x : ZMod (2 ^ 2) × ZMod (2 ^ 1))) (3, 1) = 1 := by
+  decide +kernel
+
+example : ∃ x ∈ coverFourTwo, addOrderOf x = 2 :=
+  exists_addOrderOf_eq_two_of_isPerfectCover (m := 2) (n := 1) (by decide) coverFourTwo_perfect
+
+-- A trivial first factor is included; the product itself must be nontrivial.
+private def coverCyclicFour : Finset (ZMod (2 ^ 0) × ZMod (2 ^ 2)) := {(0, 1), (0, 2)}
+
+private theorem coverCyclicFour_perfect : IsPerfectCover coverCyclicFour := by
+  decide +kernel
+
+example : ∃ x ∈ coverCyclicFour, addOrderOf x = 2 :=
+  exists_addOrderOf_eq_two_of_isPerfectCover (m := 0) (n := 2) (by decide) coverCyclicFour_perfect
