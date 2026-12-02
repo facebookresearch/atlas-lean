@@ -37,6 +37,10 @@ For last digit `p - 1`, reflection replaces `m` by `p - 2 - m` in the zero crite
 
 namespace MetaMathlibExt
 
+-- Coefficients of T_n, T_{n+1}, T_{n+2} in the scaled Motzkin relation.
+private def motzkinCarryWeight (a b : ℤ) (i : ℕ) : ℤ :=
+  if i = 0 then 4 * a ^ 2 - b ^ 2 else if i = 1 then 2 * b else -1
+
 /-- **Zeros of generalized Motzkin numbers with last digit $p - 2$.** Let $a, b$ be integers and
 let $p > 2$ be a prime with $a \not\equiv 0 \pmod p$ and $b^2 - 4a^2 \not\equiv 0 \pmod p$. Write
 $T_r = T^{(a,b)}_r$ for the generalized central trinomial coefficients and suppose that
@@ -65,11 +69,9 @@ public theorem generalizedMotzkin_zero_digit_prime_minus_two
   let B : ZMod p := b
   let T (r : ℕ) : ZMod p := centralTrinomial a b r
   let D : ZMod p := 4 * A ^ 2 - B ^ 2
-  let c (i : ℕ) : ℤ := if i = 0 then 4 * a ^ 2 - b ^ 2 else if i = 1 then 2 * b else -1
   have ha' : A ≠ 0 := by
     simpa only [A, ← ZMod.intCast_eq_intCast_iff, Int.cast_zero] using ha
-  have h₂ : (2 : ZMod p) ≠ 0 := fun h =>
-    (not_le_of_gt hp2) (Nat.le_of_dvd (by decide) ((ZMod.natCast_eq_zero_iff 2 p).mp h))
+  have h₂ : (2 : ZMod p) ≠ 0 := Ring.two_ne_zero (by rw [ZMod.ringChar_zmod_n]; omega)
   have hscale : 2 * A ^ 2 ≠ 0 := mul_ne_zero h₂ (pow_ne_zero _ ha')
   have hq : T q ≠ 0 := by
     simpa only [T, ← ZMod.intCast_eq_intCast_iff, Int.cast_zero] using
@@ -90,10 +92,10 @@ public theorem generalizedMotzkin_zero_digit_prime_minus_two
         (centralTrinomial a b m * centralTrinomial a b (p - 1) ^ k *
           ((4 * a ^ 2 - b ^ 2) * centralTrinomial a b (p - 2) +
             2 * b * centralTrinomial a b (p - 1)) - centralTrinomial a b (m + 1)) [ZMOD p] := by
-    have h := centralTrinomial_two_shift_digit_decomposition a b c
+    have h := centralTrinomial_two_shift_digit_decomposition a b (motzkinCarryWeight a b)
       p q m k (p - 2) n hp hp2 hm (by omega) hn
     have hgap : p - (p - 2) = 2 := by omega
-    simpa [c, hgap, Finset.sum_range_succ, hstep, sub_eq_add_neg] using h
+    simpa [motzkinCarryWeight, hgap, Finset.sum_range_succ, hstep, sub_eq_add_neg] using h
   rw [← generalizedMotzkin_centralTrinomial_relation, ← ZMod.intCast_eq_intCast_iff] at hcarry
   push_cast at hcarry
   change 2 * A ^ 2 * (generalizedMotzkin a b n : ZMod p) =
@@ -157,11 +159,9 @@ public theorem generalizedMotzkin_zero_digit_prime_minus_one
   let D : ZMod p := B ^ 2 - 4 * A ^ 2
   let T (r : ℕ) : ZMod p := centralTrinomial a b r
   let u := T (p - 1) ^ (k + 1)
-  let c (i : ℕ) : ℤ := if i = 0 then 4 * a ^ 2 - b ^ 2 else if i = 1 then 2 * b else -1
   have ha' : A ≠ 0 := by
     simpa only [A, ← ZMod.intCast_eq_intCast_iff, Int.cast_zero] using ha
-  have h₂ : (2 : ZMod p) ≠ 0 := fun he =>
-    (not_le_of_gt hp2) (Nat.le_of_dvd (by decide) ((ZMod.natCast_eq_zero_iff 2 p).mp he))
+  have h₂ : (2 : ZMod p) ≠ 0 := Ring.two_ne_zero (by rw [ZMod.ringChar_zmod_n]; omega)
   have hD : D ≠ 0 := by
     simpa only [D, A, B, ← ZMod.intCast_eq_intCast_iff, Int.cast_zero, Int.cast_sub,
       Int.cast_mul, Int.cast_pow, Int.cast_ofNat] using hdisc
@@ -174,11 +174,11 @@ public theorem generalizedMotzkin_zero_digit_prime_minus_one
         (centralTrinomial a b m * centralTrinomial a b (p - 1) ^ k *
           ((4 * a ^ 2 - b ^ 2) * centralTrinomial a b (p - 1)) +
           centralTrinomial a b (m + 1) * (2 * b - b)) [ZMOD p] := by
-    have hd := centralTrinomial_two_shift_digit_decomposition a b c
+    have hd := centralTrinomial_two_shift_digit_decomposition a b (motzkinCarryWeight a b)
       p q m k (p - 1) n hp hp2 hm (by omega) hn
     have hgap : p - (p - 1) = 1 := by omega
     rw [generalizedMotzkin_centralTrinomial_relation]
-    simpa [c, hgap, Finset.sum_range_succ, sub_eq_add_neg] using hd
+    simpa [motzkinCarryWeight, hgap, Finset.sum_range_succ, sub_eq_add_neg] using hd
   rw [← ZMod.intCast_eq_intCast_iff] at hcarry
   push_cast at hcarry
   have hscaled : 2 * A ^ 2 * (generalizedMotzkin a b n : ZMod p) =

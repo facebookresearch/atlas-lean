@@ -15,7 +15,7 @@ import Mathlib.Algebra.BigOperators.ModEq
 # Carry decomposition for shifted sums of Laurent constant terms
 
 Split the shifts at the first carry out of the last base-`p` digit. Below the split,
-use the digit-product law without a carry. Above it, the carry increments `m`, replaces
+use the digit-append law without a carry. Above it, the carry increments `m`, replaces
 its trailing block of `p - 1` digits by zeros, and leaves a new last digit.
 
 ## References
@@ -30,31 +30,11 @@ namespace MetaMathlibExt
 
 open LaurentPolynomial
 
--- A digit-product law supplies the appending congruence for any sequence normalized at zero.
-private theorem append_digit_of_digit_product {p : ℕ} (hp : p.Prime) (a : ℕ → ℤ)
-    (a_zero : a 0 = 1) (digits : ∀ v, a v ≡ ((p.digits v).map a).prod [ZMOD p])
-    (u d : ℕ) (hd : d < p) : a (u * p + d) ≡ a u * a d [ZMOD p] := by
-  by_cases hz : u * p + d = 0
-  · have hu : u = 0 := (Nat.mul_eq_zero.mp (by omega : u * p = 0)).resolve_right hp.ne_zero
-    have hd' : d = 0 := by omega
-    simp [hu, hd', a_zero]
-  have hdiv : (u * p + d) / p = u := by
-    rw [Nat.mul_comm u p, Nat.mul_add_div hp.pos, Nat.div_eq_of_lt hd, Nat.add_zero]
-  have hmod : (u * p + d) % p = d := by
-    rw [Nat.mul_add_mod_self_right, Nat.mod_eq_of_lt hd]
-  have h := digits (u * p + d)
-  rw [Nat.digits_eq_cons_digits_div hp.one_lt hz, hdiv, hmod, List.map_cons, List.prod_cons,
-    mul_comm (a d)] at h
-  exact h.trans ((digits u).symm.mul_right _)
-
-private theorem linearCombination_digit_decomposition_of_digit_product
+private theorem linearCombination_digit_decomposition_of_append_digit
     (a : ℕ → ℤ) (a_zero : a 0 = 1) (c : ℕ → ℤ) (h p q m k n₀ n : ℕ)
     (hp : p.Prime) (hph : h < p) (hm : m < p - 1) (hn₀ : n₀ < p)
     (hn : n = ((q * p + m) * p ^ k + (p ^ k - 1)) * p + n₀)
-    (digits : ∀ v, a v ≡ ((p.digits v).map a).prod [ZMOD p])
-    (hlow : let C := min h (p - n₀ - 1)
-      (∑ i ∈ Finset.range (C + 1), c i * a (n + i)) ≡
-        a q * a m * a (p - 1) ^ k * (∑ i ∈ Finset.range (C + 1), c i * a (n₀ + i)) [ZMOD p]) :
+    (digit : ∀ u d, d < p → a (u * p + d) ≡ a u * a d [ZMOD p]) :
     let b := fun r : ℕ => ∑ i ∈ Finset.range (h + 1), c i * a (r + i)
     let C := min h (p - n₀ - 1)
     b n ≡ a q *
@@ -64,7 +44,9 @@ private theorem linearCombination_digit_decomposition_of_digit_product
           (∑ i ∈ Finset.Icc (p - n₀) h, c i * a (i - (p - n₀))))
       [ZMOD p] := by
   intro b C
-  have digit := append_digit_of_digit_product hp a a_zero digits
+  have hCp : C ≤ p - n₀ - 1 := min_le_right ..
+  have hlow := (linearCombination_no_carry_of_append_digit c C p q m k n₀ n
+    hp (by omega) (by omega) hn digit).1
   let highDigits (j : ℕ) := (q * p + m) * p ^ j + (p ^ j - 1)
   have hdisj : Disjoint (Finset.range (C + 1)) (Finset.Icc (p - n₀) h) := by
     rw [Finset.disjoint_left]
@@ -112,7 +94,6 @@ private theorem linearCombination_digit_decomposition_of_digit_product
     simpa only [mul_left_comm] using hterm.mul_left (c i)
   dsimp only [b]
   rw [← hunion, Finset.sum_union hdisj]
-  change _ ≡ _ [ZMOD p] at hlow
   simpa only [C, mul_add, mul_assoc] using hlow.add hcarry
 
 /-- **Digit decomposition of shifted sums of constant terms modulo a prime.** Let $\alpha, \beta,
@@ -129,7 +110,7 @@ where the last sum is empty when $h < p - n_0$.
 Source: Nadav Kohen, *Density and Symmetry in the Generalized Motzkin Numbers Modulo p*,
 INTEGERS 26 (2026), Article A22, Lemma 1. -/
 public theorem constantTermLinearCombination_digit_decomposition
-    (α β γ : ℤ) (hdegree : α ≠ 0 ∨ γ ≠ 0) (c : ℕ → ℤ)
+    (α β γ : ℤ) (_hdegree : α ≠ 0 ∨ γ ≠ 0) (c : ℕ → ℤ)
     (h p q m k n₀ n : ℕ) (hp : p.Prime) (hph : h < p)
     (hm : m < p) (hn₀ : n₀ < p) (hmne : m ≠ p - 1)
     (hn : n = ((q * p + m) * p ^ k + (p ^ k - 1)) * p + n₀) :
@@ -142,16 +123,12 @@ public theorem constantTermLinearCombination_digit_decomposition
         a (m + 1) *
           (∑ i ∈ Finset.Icc (p - n₀) h, c i * a (i - (p - n₀))))
       [ZMOD p] := by
+  -- The retained degree condition is not needed by the digit-append law.
   intro a b C
   have hzero : a 0 = 1 := by
     simp only [a, pow_zero, AddMonoidAlgebra.coeff_one_zero]
-  have hCp : C ≤ p - n₀ - 1 := min_le_right ..
-  have hCh : C ≤ h := min_le_left ..
-  have hlow := (constantTermLinearCombination_small_last_digit α β γ hdegree c
-    C p q m k n₀ n hp (hCh.trans_lt hph) hm hn₀ hmne (by omega) hn).1
-  exact linearCombination_digit_decomposition_of_digit_product a hzero c h p q m k n₀ n
-    hp hph (by omega) hn₀ hn (fun v => (constantTerm_linearLaurent_pow_digits α β γ 0 0 p v hp).1)
-    hlow
+  exact linearCombination_digit_decomposition_of_append_digit a hzero c h p q m k n₀ n
+    hp hph (by omega) hn₀ hn (linearLaurent_append_digit α β γ hp)
 
 /-- **Two-shift carry formula for central trinomial coefficients.** For integers $a$ and $b$,
 let $T_r$ be the generalized central trinomial coefficient with parameters $a,b$. Let $p>2$ be
@@ -181,12 +158,7 @@ public theorem centralTrinomial_two_shift_digit_decomposition
     have hs : 2 < s := by dsimp only [s]; omega
     rw [Finset.Icc_eq_empty_of_lt hs, Finset.sum_empty, ite_eq_right h₁, ite_eq_right h₂]
   rw [← hcarry]
-  have digits (v : ℕ) : T v ≡ ((p.digits v).map T).prod [ZMOD p] :=
-    (constantTerm_linearLaurent_pow_digits a b a a b p v hp).2
-  let C := min 2 (s - 1)
-  have hCp : C ≤ p - d - 1 := min_le_right ..
-  exact linearCombination_digit_decomposition_of_digit_product T hzero c 2 p q m k d n
-    hp hp2 hm hd hn digits (linearCombination_no_carry_of_append_digit c C p q m k d n
-      hp (by omega) (by omega) hn (append_digit_of_digit_product hp T hzero digits)).1
+  exact linearCombination_digit_decomposition_of_append_digit T hzero c 2 p q m k d n
+    hp hp2 hm hd hn (centralTrinomial_append_digit a b hp)
 
 end MetaMathlibExt
