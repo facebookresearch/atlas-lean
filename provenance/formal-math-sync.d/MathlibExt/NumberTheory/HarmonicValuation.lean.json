@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/HarmonicValuation.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b29e5b8ea006bcb6e6ab96b73908b4537cb99f0aa91fb8f5240c94dd64078a72", "rationale": "Moved harmonicElemSymm, its existing small-value lemma, and the proved Stirling-number identity and valuation bound from WantedExt/NumberTheory/HarmonicValuationWanted.lean, retaining their public names and docstrings. Also: Reuse the existing finite-product valuation theorem from FibonacciPrimitivePart instead of a second proof. Also: Import the shared p-adic valuation lemma without a Fibonacci dependency, document the truncated reciprocal interval, and identify the first elementary symmetric sum with a harmonic difference. Also: Prove Corollary 3 by choosing a witness with an odd Stirling numerator and computing the factorial valuation."}
+  ]
+}
