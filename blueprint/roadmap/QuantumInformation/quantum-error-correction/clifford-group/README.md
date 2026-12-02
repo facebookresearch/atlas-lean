@@ -30,3 +30,37 @@ a universal set.
 
 - D. Gottesman, *Stabilizer codes and quantum error correction*, PhD thesis, California Institute of Technology (1997), arXiv:quant-ph/9705052, Sections 5.3–5.8.
 - D. Gottesman, *An introduction to quantum error correction and fault-tolerant quantum computation*, Proceedings of Symposia in Applied Mathematics 68 (2010), arXiv:0904.2557, Sections 3.5 and 4.5.
+
+- [Controlled NOT with control `c` and target `t`](cnot-at.md)
+
+- [CNOT is unitary](cnot-at-mem-unitary-group.md)
+
+- [Hadamard gate on qubit `j`](hadamard-at.md)
+
+- [`H` is unitary](hadamard-at-mem-unitary-group.md)
+
+- [Phase gate on qubit `j`](phase-at.md)
+
+- [`S` is unitary](phase-at-mem-unitary-group.md)
+
+- [Conjugation by `CNOT_{c,t}` in binary coordinates](conj-cnot.md)
+
+- [Conjugation by `H_j` in binary coordinates](conj-hadamard.md)
+
+- [Conjugation by `S_j` in binary coordinates](conj-phase.md)
+
+- [Conjugation rule for CNOT](to-matrix-conj-cnot.md)
+
+- [Conjugation rule for `H`](to-matrix-conj-hadamard.md)
+
+- [Conjugation rule for `S`](to-matrix-conj-phase.md)
+
+- [Updating a tableau](map.md)
+
+- [Gates act on stabilizer states through their tableaux](state-space-map.md)
+
+- [Tableau update for CNOT](state-space-map-conj-cnot.md)
+
+- [Tableau update for `H`](state-space-map-conj-hadamard.md)
+
+- [Tableau update for `S`](state-space-map-conj-phase.md)
