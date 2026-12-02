@@ -49,24 +49,36 @@ genotypes through the environment they provide. Substituting the scores gives
   `(δ + 2/3 * ηm, ηp - 1/3 * ηm)`. When `h = 0`, every slope vector is a minimizer with that
   intercept;
 * if a parent's two haplotype scores are measurable, independent and identically distributed,
-  and a measurable indicator independent of them chooses which of the two haplotypes is
-  transmitted whole, as one segregating unit (a single locus, or a haplotype without
-  recombination), with any transmission probability, then the transmitted and non-transmitted
-  scores are independent, and each has the law of either haplotype score.
+  and a measurable indicator, independent of the pair of haplotype scores, chooses which of the
+  two haplotypes is transmitted whole, as one segregating unit (a single locus, or a haplotype
+  without recombination), with any transmission probability, then the transmitted and
+  non-transmitted scores are independent, and each has the law of either haplotype score.
 
 The regressions use `isMinOn_population_least_squares_multiple_iff` and
 `isMinOn_population_least_squares_multiple_iff_of_posDef`.
 
 ## References
 
+* A. Kong, G. Thorleifsson, M. L. Frigge et al., *The nature of nurture: Effects of parental
+  genotypes*, Science 359 (2018), 424–428, abstract: the term genetic nurture, for effects of
+  a parent's non-transmitted alleles on the child through their effects on the parents and other
+  relatives, and the comparison of the polygenic scores of the transmitted and the
+  non-transmitted alleles.
+* T. C. Bates, B. S. Maher, S. E. Medland et al., *The Nature of Nurture: Using a Virtual-Parent
+  Design to Test Parenting Effects on Children's Educational Attainment in Genotyped Families*,
+  Twin Research and Human Genetics 21 (2018), 73–83, title and abstract: the name
+  virtual-parent design, and the use of the random transmission of half of a parent's genome to
+  form independent scores of the transmitted alleles and of the non-transmitted alleles.
 * B. Wang, J. R. Baldwin, T. Schoeler et al., *Robust genetic nurture effects on education: a
   systematic review and meta-analysis based on 38,654 families across 8 cohorts*, The American
   Journal of Human Genetics 108 (2021), 1780–1791: Introduction (the virtual-parent and
   statistical-control designs), Subjects and methods (the eligible designs, and the direct
   genetic effect as the difference of the transmitted and non-transmitted coefficients or as the
   offspring coefficient under statistical control) and Table 3, note b (partial and full
-  statistical control). The coefficients of partial statistical control are computed here; they
-  are not taken from that source.
+  statistical control).
+
+The coefficients of partial statistical control are computed here; they are not taken from these
+sources.
 -/
 
 public section
@@ -223,9 +235,9 @@ private theorem isMinOn_of_linear_model {k : ℕ} {Y ε : Ω → ℝ} {X : Fin k
 /-! ### Transmitted and non-transmitted haplotypes under random segregation -/
 
 /-- Under random mating, a parent's two haplotype scores are independent and identically
-distributed. If an indicator independent of them chooses which haplotype is transmitted, whole,
-as one segregating unit, the transmitted and non-transmitted scores are independent, each with
-the law of either haplotype score. -/
+distributed. If an indicator independent of the pair of haplotype scores chooses which haplotype
+is transmitted, whole, as one segregating unit, the transmitted and non-transmitted scores are
+independent, each with the law of either haplotype score. -/
 private theorem indepFun_transmitted_nontransmitted {T N X₁ X₂ : Ω → ℝ} {S : Ω → Bool}
     (hT : ∀ ω, T ω = if S ω then X₁ ω else X₂ ω) (hN : ∀ ω, N ω = if S ω then X₂ ω else X₁ ω)
     (hX₁ : Measurable X₁) (hX₂ : Measurable X₂) (hS : Measurable S)
@@ -339,16 +351,26 @@ space, and `E` denotes expectation. A least-squares fit of `Y` on predictors `X`
    `(δ + 2/3 * ηm, ηp - 1/3 * ηm)`.
 5. Let a parent's two haplotype scores `X₁` and `X₂` be measurable, independent and identically
    distributed (random mating, no population structure), and let a measurable indicator `S`,
-   independent of `(X₁, X₂)`, choose which haplotype is transmitted, whole, as one segregating
-   unit (random Mendelian segregation of a single locus, or of a haplotype without
+   independent of the pair `(X₁, X₂)`, choose which haplotype is transmitted, whole, as one
+   segregating unit (random Mendelian segregation of a single locus, or of a haplotype without
    recombination, with any transmission probability): the transmitted score `T` is `X₁` and the
    non-transmitted score `N` is `X₂` where `S` is true, and the other way round where it is
    false. Then `T` and `N` are independent, and each has the law of `X₁`.
 
-The two designs, and the direct genetic effect as the difference of the transmitted and
-non-transmitted coefficients or as the offspring coefficient under statistical control, are those
-of the source; the coefficients of partial statistical control are computed here, not taken from
-it.
+The term genetic nurture and the comparison of the polygenic scores of transmitted and
+non-transmitted alleles are from Kong et al. (2018). The name virtual-parent design, and the use
+of random transmission to form independent scores of the transmitted and non-transmitted alleles,
+are from Bates et al. (2018). The two designs, and the direct genetic effect as the difference of
+the transmitted and non-transmitted coefficients or as the offspring coefficient under statistical
+control, are as reviewed by Wang et al. (2021). The coefficients of partial statistical control
+are computed here, not taken from these sources.
+
+Source: A. Kong, G. Thorleifsson, M. L. Frigge et al., *The nature of nurture: Effects of parental
+genotypes*, Science 359 (2018), 424–428, abstract.
+
+Source: T. C. Bates, B. S. Maher, S. E. Medland et al., *The Nature of Nurture: Using a
+Virtual-Parent Design to Test Parenting Effects on Children's Educational Attainment in Genotyped
+Families*, Twin Research and Human Genetics 21 (2018), 73–83, title and abstract.
 
 Source: B. Wang, J. R. Baldwin, T. Schoeler et al., *Robust genetic nurture effects on education:
 a systematic review and meta-analysis based on 38,654 families across 8 cohorts*, The American
