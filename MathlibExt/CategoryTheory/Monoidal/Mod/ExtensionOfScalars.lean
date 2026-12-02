@@ -66,7 +66,8 @@ theorem rightAction_assoc : (B ◁ μ[A]) ≫ rightAction p =
       rw [tensorHom_def, Category.assoc, whisker_exchange_assoc]
 
 omit [IsMonHom p] [MonObj A] in
-/-- The left sphere action commutes with the right scalar action through the associator. -/
+/-- Multiplication by the target monoid `B` commutes with its right scalar action through the
+associator. This middle equation does not require `p` to preserve the monoid operations. -/
 @[reassoc]
 theorem rightAction_middle : (μ[B] ▷ A) ≫ rightAction p =
     (α_ B B A).hom ≫ (B ◁ rightAction p) ≫ μ[B] := by
