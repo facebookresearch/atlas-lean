@@ -11,7 +11,7 @@ module
 import Mathlib.NumberTheory.ZetaValues
 import MathlibExt.NumberTheory.MultipleZeta.OddSquareStrictSums
 
-/-! # Tests for strictly nested sums of reciprocal odd squares -/
+/-! # Tests for nested sums of reciprocal odd squares -/
 
 open MetaMathlibExt MultipleZeta
 
@@ -24,7 +24,7 @@ example :
     exact (hm m.eq_empty).elim
 
 -- Independently evaluate the depth-one sum by subtracting the even terms of the Basel series.
-example :
+private theorem strict_one :
     ∑' m : StrictDecreasingTuple 1, ∏ j, ((2 * ((m.1 j : ℕ) : ℝ) - 1) ^ 2)⁻¹ =
       Real.pi ^ 2 / 8 := by
   let e : ℕ ≃ StrictDecreasingTuple 1 :=
@@ -71,3 +71,41 @@ example :
   rw [tsum_strictDecreasing_prod_inv_odd_sq_eq]
   norm_num [Nat.factorial]
   ring
+
+-- The weak empty tuple also contributes exactly one term.
+example :
+    ∑' m : WeaklyDecreasingTuple 0, ∏ j, ((2 * ((m.1 j : ℕ) : ℝ) - 1) ^ 2)⁻¹ = 1 := by
+  rw [tsum_eq_single WeaklyDecreasingTuple.empty]
+  · simp
+  · intro m hm
+    exact (hm m.eq_empty).elim
+
+-- At depth one, reindex by the strict tuples, whose sum was computed from Basel above.
+example :
+    ∑' m : WeaklyDecreasingTuple 1, ∏ j, ((2 * ((m.1 j : ℕ) : ℝ) - 1) ^ 2)⁻¹ =
+      Real.pi ^ 2 / 8 := by
+  let e : StrictDecreasingTuple 1 ≃ WeaklyDecreasingTuple 1 :=
+    { toFun := fun m => ⟨m.1, m.2.antitone⟩
+      invFun := fun m => ⟨m.1, fun i j hij => by
+        rw [Subsingleton.elim i j] at hij
+        exact (lt_irrefl j hij).elim⟩
+      left_inv := fun m => Subtype.ext rfl
+      right_inv := fun m => Subtype.ext rfl }
+  rw [← e.tsum_eq]
+  exact strict_one
+
+-- Weak tuples retain repeated indices: (3, 3) contributes 1/(25 · 25).
+example :
+    ∃ m : WeaklyDecreasingTuple 2, m.1 0 = 3 ∧ m.1 1 = 3 ∧
+      (∏ j, ((2 * ((m.1 j : ℕ) : ℝ) - 1) ^ 2)⁻¹) = (1 : ℝ) / 625 := by
+  let m : WeaklyDecreasingTuple 2 := ⟨fun _ => 3, antitone_const⟩
+  refine ⟨m, rfl, rfl, ?_⟩
+  rw [Fin.prod_univ_two]
+  change ((2 * (3 : ℝ) - 1) ^ 2)⁻¹ * ((2 * (3 : ℝ) - 1) ^ 2)⁻¹ = _
+  norm_num
+
+-- A client at depth two uses the fourth derivative of secant, with the factorial 4!.
+example :
+    ∑' m : WeaklyDecreasingTuple 2, ∏ j, ((2 * ((m.1 j : ℕ) : ℝ) - 1) ^ 2)⁻¹ =
+      (Real.pi / 2) ^ 4 * iteratedDeriv 4 (fun x => (Real.cos x)⁻¹) 0 / 24 := by
+  simpa [Nat.factorial] using tsum_weaklyDecreasing_prod_inv_odd_sq_eq 2
