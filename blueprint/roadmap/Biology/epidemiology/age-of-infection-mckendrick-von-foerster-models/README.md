@@ -11,3 +11,4 @@ Epidemic models in which infected individuals are structured by the time since t
 - [Time-since-vaccination structured epidemic models](time-since-vaccination-structured-epidemic-models/README.md)
 - [SIRS model structured by continuous immune status](sirs-model-structured-by-continuous-immune-status/README.md)
 - [Class-age-structured epidemic models](class-age-structured-epidemic-models/README.md)
+- [Logistic delay epidemic model](logistic-delay-epidemic-model/README.md)
