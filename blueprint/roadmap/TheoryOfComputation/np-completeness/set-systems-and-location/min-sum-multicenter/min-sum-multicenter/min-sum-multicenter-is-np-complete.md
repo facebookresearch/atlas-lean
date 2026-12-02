@@ -20,4 +20,5 @@ The proof has two independent parts: [MIN-SUM MULTICENTER belongs to NP](min-sum
 
 ## Sources
 
-- Garey and Johnson (1979), [ND51]; Kariv and Hakimi (1979).
+- M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of NP-Completeness*, W. H. Freeman (1979), problem [ND51] MIN-SUM MULTICENTER.
+- O. Kariv and S. L. Hakimi, "An algorithmic approach to network location problems. II: The p-medians", SIAM Journal on Applied Mathematics 37 (1979), 539-560, doi:10.1137/0137041.

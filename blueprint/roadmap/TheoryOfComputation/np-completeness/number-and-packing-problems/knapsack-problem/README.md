@@ -8,7 +8,6 @@
 - [CONTINUOUS MULTIPLE CHOICE KNAPSACK](continuous-multiple-choice-knapsack/README.md)
 - [CONTINUOUS MULTIPLE CHOICE KNAPSACK with blocks of at most two elements](continuous-multiple-choice-knapsack-with-blocks/README.md)
 - [INTEGER K-CHOICE KNAPSACK](integer-k-choice-knapsack/README.md)
-- [INTEGER KNAPSACK with `s(u) = v(u)`](integer-knapsack-with-s-u-v-u/README.md)
 - [INTEGER M-DIMENSIONAL KNAPSACK for every fixed `m ≥ 1`](integer-m-dimensional-knapsack-for-every-fixed-m/README.md)
 - [PARTIALLY ORDERED KNAPSACK](partially-ordered-knapsack/README.md)
 - [PARTIALLY ORDERED KNAPSACK with `s(u) = v(u)`](partially-ordered-knapsack-with-s-u-v-u/README.md)

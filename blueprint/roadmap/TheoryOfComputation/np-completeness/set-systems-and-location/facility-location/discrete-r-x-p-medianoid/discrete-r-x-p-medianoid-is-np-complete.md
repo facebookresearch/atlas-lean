@@ -20,4 +20,5 @@ The proof has two independent parts: [DISCRETE (r|X_p)-MEDIANOID belongs to NP](
 
 ## Sources
 
-- Hakimi (1983); Lazar and Tamir (2013).
+- S. L. Hakimi, "On locating new facilities in a competitive environment", European Journal of Operational Research 12 (1983), 29-35, doi:10.1016/0377-2217(83)90180-7.
+- A. Lazar and A. Tamir, "Improved algorithms for some competitive location centroid problems on paths, trees and graphs", Algorithmica 66 (2013), 615-640, doi:10.1007/s00453-012-9655-1.

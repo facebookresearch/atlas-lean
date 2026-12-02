@@ -20,4 +20,5 @@ The proof has two independent parts: [HITTING SET with subsets of size at most 2
 
 ## Sources
 
-- Garey and Johnson (1979), [SP8], comment; Karp (1972), VERTEX COVER.
+- M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of NP-Completeness*, W. H. Freeman (1979), problem [SP8] HITTING SET, p. 222, comment: "Remains NP-complete even if |c| ≤ 2 for all c ∈ C".
+- R. M. Karp, "Reducibility among combinatorial problems", in Complexity of Computer Computations (R. E. Miller and J. W. Thatcher, eds.), Plenum Press (1972), 85-103, doi:10.1007/978-1-4684-2001-2_9 (VERTEX COVER).

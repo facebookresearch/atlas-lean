@@ -39,7 +39,9 @@ private lemma padicValNat_centralBinom_two (n : ℕ) :
     digits_two_two_mul_sum n
   omega
 
-private lemma catalan_ne_zero (n : ℕ) : catalan n ≠ 0 := by
+/-- **Catalan numbers are nonzero.** At every natural index `n`, the Catalan number `catalan n`
+is nonzero, since multiplying it by `n + 1` yields the positive central binomial coefficient. -/
+lemma catalan_ne_zero (n : ℕ) : catalan n ≠ 0 := by
   have h := succ_mul_catalan_eq_centralBinom n
   have hpos : 0 < n.centralBinom := Nat.centralBinom_pos n
   intro hz

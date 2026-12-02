@@ -20,4 +20,5 @@ The proof has two independent parts: [MULTI-ITEM CAPACITATED LOT SIZING WITH SET
 
 ## Sources
 
-- Trigeiro, Thomas and McClain (1989); Fragkos, Degraeve and De Reyck (2016).
+- W. W. Trigeiro, L. J. Thomas and J. O. McClain, "Capacitated lot sizing with setup times", Management Science 35 (1989), 353-366, doi:10.1287/mnsc.35.3.353, p. 359.
+- I. Fragkos, Z. Degraeve and B. De Reyck, "A horizon decomposition approach for the capacitated lot-sizing problem with setup times", INFORMS Journal on Computing 28 (2016), 465-482, doi:10.1287/ijoc.2016.0691, Sections 3 and 6.5.1.

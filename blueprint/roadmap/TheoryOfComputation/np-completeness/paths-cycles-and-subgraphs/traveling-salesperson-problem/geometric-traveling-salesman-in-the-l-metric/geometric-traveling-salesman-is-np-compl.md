@@ -1,6 +1,6 @@
 # GEOMETRIC TRAVELING SALESMAN is NP-complete in the `L∞` metric
 
-The decision problem [GEOMETRIC TRAVELING SALESMAN](geometric-traveling-salesman-linfinity-d.md) belongs to NP, and every decision problem in NP reduces to it by a polynomial-time many-one reduction.
+The decision problem [GEOMETRIC TRAVELING SALESMAN](geometric-traveling-salesman-linfinity-d.md) in the $L_\infty$ metric belongs to NP, and every decision problem in NP reduces to it by a polynomial-time many-one reduction.
 
 Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
 
@@ -20,4 +20,5 @@ The proof has two independent parts: [GEOMETRIC TRAVELING SALESMAN belongs to NP
 
 ## Sources
 
-- Garey and Johnson (1979), [ND23], comment; Garey, Graham, and Johnson (1976).
+- M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of NP-Completeness*, W. H. Freeman (1979), problem [ND23] GEOMETRIC TRAVELING SALESMAN, comment.
+- M. R. Garey, R. L. Graham and D. S. Johnson, "Some NP-complete geometric problems", Proceedings of the 8th Annual ACM Symposium on Theory of Computing (STOC 1976), 10-22, doi:10.1145/800113.803626 (the `L₁` case).

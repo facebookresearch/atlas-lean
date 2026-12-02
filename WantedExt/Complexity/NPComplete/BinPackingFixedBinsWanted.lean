@@ -27,7 +27,7 @@ public import CSLibExt.Computability.Complexity.Karp.Partition
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.BinPackingWanted
+public import CSLibExt.Complexity.NPComplete.BinPackingFixedBinsDefs
 
 @[expose] public section
 
@@ -57,25 +57,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from PARTITION (`MetaMathlibExt.Complexity.NPComplete.Partition.partitionDec`).
 -/
-
-/-- An instance: the item sizes and the bin capacity `B`. -/
-abbrev BinPackingFixedBinsInstance := List ℕ × ℕ
-
-/-- The BIN PACKING instance with the fixed number `K` of bins appended. -/
-def withBins (i : BinPackingFixedBinsInstance) (K : ℕ) : BinPacking.BinPackingInstance :=
-  (i.1, i.2, K)
-
-/-- Well-formedness of an instance: every item size is positive, and `B` is positive. -/
-def WellFormed (i : BinPackingFixedBinsInstance) : Prop :=
-  (∀ s ∈ i.1, 0 < s) ∧ 0 < i.2
-
-open Classical in
-/-- BIN PACKING with the number of bins fixed to `K`, as a decision problem over bitstrings. -/
-noncomputable def binPackingFixedBinsDec (K : ℕ) :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := BinPackingFixedBinsInstance) x with
-  | some i => decide (WellFormed i ∧ BinPacking.BinPackingFeasible (withBins i K))
-  | none => false
 
 /-- **BIN PACKING belongs to NP for every fixed number `K ≥ 2` of bins.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/

@@ -89,10 +89,10 @@ duplicate edges in either orientation, no self-loops, endpoints in range). -/
 def WellFormed (i : CocomparabilityIntervalDimensionRecognitionInstance) : Prop :=
   i.2.Nodup ∧ ∀ e ∈ i.2, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2
 
-/-- The order `r` on `Fin n` has interval dimension at most `d`: there are `k ≤ d` interval
-orders (in the `j`-th one, element `v` has the closed real interval `[l j v, h j v]`, and `u`
-precedes `v` when `h j u < l j v`) such that `r u v` holds if and only if `u` precedes `v` in
-each of them. -/
+/-- A relation `r` on `{0, …, n - 1}` (`Fin n`) has interval dimension at most `d` when there are
+`k ≤ d` interval orders (in the `j`-th one, element `v` has the closed real interval
+`[l j v, h j v]`, and `u` precedes `v` when `h j u < l j v`) such that `r u v` holds if and only
+if `u` precedes `v` in each of them. -/
 def HasIntervalDimensionAtMost {n : ℕ} (r : Fin n → Fin n → Prop) (d : ℕ) : Prop :=
   ∃ k ≤ d, ∃ l h : Fin k → Fin n → ℝ, (∀ j v, l j v ≤ h j v) ∧
     ∀ u v : Fin n, r u v ↔ ∀ j : Fin k, h j u < l j v
@@ -122,13 +122,15 @@ noncomputable def cocomparabilityIntervalDimensionRecognitionDec (d : ℕ) :
   | some i => decide (WellFormed i ∧ CocomparabilityIntervalDimensionRecognitionFeasible d i)
   | none => false
 
-/-- **RECOGNITION OF CO-COMPARABILITY GRAPHS OF POSETS OF INTERVAL DIMENSION d belongs to NP.** A
-yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+/-- **RECOGNITION OF CO-COMPARABILITY GRAPHS OF POSETS OF INTERVAL DIMENSION AT MOST `d` belongs
+to NP for every fixed `d ≥ 3`.** A yes-instance has a polynomially bounded certificate checkable in
+polynomial time. -/
 public theorem_wanted cocomparabilityIntervalDimensionRecognition_mem_NP (d : ℕ) (_hd : 3 ≤ d) :
     cocomparabilityIntervalDimensionRecognitionDec d ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to RECOGNITION OF CO-COMPARABILITY GRAPHS OF POSETS OF INTERVAL DIMENSION d.**
-The reduction is polynomial-time and preserves the decision on every bit string.
+/-- **SAT reduces to RECOGNITION OF CO-COMPARABILITY GRAPHS OF POSETS OF INTERVAL DIMENSION AT
+MOST `d` for every fixed `d ≥ 3`.** The reduction is polynomial-time and preserves the decision on
+every bit string.
 
 For the underlying NP-hardness result: Yannakakis (1982); Habib, Kelly and Möhring (1991);
 Bodlaender, Kloks, Kratsch and Müller (1998); ISGCI gc_905. -/

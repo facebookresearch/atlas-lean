@@ -20,4 +20,5 @@ The proof has two independent parts: [CONTINUOUS MULTIPLE CHOICE KNAPSACK with b
 
 ## Sources
 
-- Garey and Johnson (1979), [MP11], comment; Ibaraki (1980).
+- M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of NP-Completeness*, W. H. Freeman (1979), problem [MP11] CONTINUOUS MULTIPLE CHOICE KNAPSACK, comment (p. 247): "Solvable in pseudo-polynomial time, but remains NP-complete even if `|Uᵢ| ≤ 2`, `1 ≤ i ≤ m`" (reference of the entry: [Ibaraki, 1978]; transformation from PARTITION).
+- T. Ibaraki, "Approximate algorithms for the multiple-choice continuous knapsack problems", Journal of the Operations Research Society of Japan 23 (1980), 28-63, doi:10.15807/jorsj.23.28.
