@@ -19,10 +19,6 @@ order $r$ is the rational number $H_n^{(r)} = \sum_{k=1}^{n} 1/k^r$. -/
 def higherHarmonic (n r : Nat) : Rat :=
   ∑ k ∈ Finset.Icc 1 n, (1 : Rat) / ((k : Rat) ^ r)
 
-/- The defining finite sum for `higherHarmonic`. -/
-theorem higherHarmonic_eq_sum (n r : ℕ) :
-    higherHarmonic n r = ∑ k ∈ Finset.Icc 1 n, (1 : ℚ) / (k : ℚ) ^ r := rfl
-
 theorem higherHarmonic_zero (r : Nat) : higherHarmonic 0 r = 0 := by
   unfold higherHarmonic
   simp

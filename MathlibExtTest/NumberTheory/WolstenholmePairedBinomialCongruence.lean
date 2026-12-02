@@ -32,14 +32,14 @@ private lemma pairedRemainder_value :
   change ((Int.negOnePow 10 • Ring.choose ((32 : ℕ) : ℤ) 10 : ℤ) : ℚ) *
     ((Int.negOnePow 10 • Ring.choose ((21 : ℕ) : ℤ) 10 : ℤ) : ℚ) - _ = _
   simp only [Ring.choose_natCast, Nat.choose_eq_descFactorial_div_factorial,
-    higherHarmonic_eq_sum]
+    higherHarmonic.eq_1]
   decide +kernel
 
 private lemma inverseRemainder_value :
     inverseRemainder = -(11 : ℚ) ^ 7 * 223251197407969 / 169335509091840000 := by
   unfold inverseRemainder
-  rw [Nat.choose_eq_descFactorial_div_factorial, higherHarmonic_eq_sum 10 2,
-    higherHarmonic_eq_sum 10 4]
+  rw [Nat.choose_eq_descFactorial_div_factorial, higherHarmonic.eq_1 10 2,
+    higherHarmonic.eq_1 10 4]
   decide +kernel
 
 -- At the least admissible prime, both errors are nonzero for α = -2.
@@ -63,7 +63,7 @@ private def harmonicRemainders : ℚ × ℚ × ℚ :=
 
 private lemma harmonicRemainders_value : harmonicRemainders =
     ((11 : ℚ) ^ 7 * 227 / 6300, (11 : ℚ) ^ 6 * 126593 / 317520, (11 : ℚ) ^ 5 * 2759 / 630) := by
-  simp only [harmonicRemainders, higherHarmonic_eq_sum, Nat.choose_eq_descFactorial_div_factorial]
+  simp only [harmonicRemainders, higherHarmonic.eq_1, Nat.choose_eq_descFactorial_div_factorial]
   decide +kernel
 
 example : 7 ≤ padicValRat 11 harmonicRemainders.1 ∧
