@@ -9,9 +9,18 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSum
-public import MathlibExt.Combinatorics.Additive.ConsecutiveZeroSum
+import MathlibExt.Combinatorics.Additive.ConsecutiveZeroSum
 
-open scoped BigOperators
+/-!
+# Consecutive square-weighted zero sums modulo even powers of two
+
+Corollary 14 reduces the bound to unit-square weights modulo four. There the ordinary consecutive
+zero-sum theorem supplies a block, and the weight one is a unit square at every index.
+
+## References
+
+* Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Theorem 15.
+-/
 
 namespace MetaMathlibExt
 
