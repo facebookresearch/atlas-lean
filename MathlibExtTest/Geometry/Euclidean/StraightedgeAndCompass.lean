@@ -112,13 +112,19 @@ private theorem tangent_inter : vertical ∩ sphere (pt 0 0) 1 = {pt 1 0} := by
     change (1 : ℝ) = 1 ∧ (1 : ℝ) ^ 2 + 0 ^ 2 = 1
     norm_num
 
--- Drawing the same complete line twice cannot satisfy the finite-intersection premise.
-example : ¬ (horizontal ∩ horizontal).Finite := by
-  rw [inter_self]
+private theorem horizontal_infinite : horizontal.Infinite := by
   have hi := AffineMap.lineMap_injective ℝ (pt_ne_fst (y := 0) (v := 0) (by norm_num : (0:ℝ) ≠ 2))
-  exact ((infinite_range_of_injective hi).mono (by
+  exact (infinite_range_of_injective hi).mono (by
     rintro _ ⟨t, rfl⟩
-    exact AffineMap.lineMap_mem_affineSpan_pair t _ _)).not_finite
+    exact AffineMap.lineMap_mem_affineSpan_pair t _ _)
+
+-- The midpoint is on the only drawn line and is not a seed point. The construction's actual
+-- mark guard rejects it. Mere membership in the intersection of the line with itself would not.
+example : pt 1 0 ∈ horizontal ∧ pt 1 0 ∉ ({pt 0 0, pt 2 0} : Set Plane) ∧
+    ¬ Markable {horizontal} (pt 1 0) := by
+  refine ⟨(mem_horizontal _).2 rfl, ?_, ?_⟩
+  · simp [pt_ne_fst (by norm_num : (1 : ℝ) ≠ 0), pt_ne_fst (by norm_num : (1 : ℝ) ≠ 2)]
+  · exact fun h ↦ horizontal_infinite.not_finite (markable_singleton_iff.mp h).1
 
 private def unitSeed : Finset Plane := by
   classical
