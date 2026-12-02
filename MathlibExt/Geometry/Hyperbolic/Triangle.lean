@@ -64,8 +64,9 @@ variable {n : ℕ}
 
 /-! ### Angles at the base point -/
 
-/-- The unit tangent at the base point `(1, 0)` towards the point with space coordinates `u` is the
-purely spatial vector `(0, u / ‖u‖)`. -/
+/-- For `u ≠ 0`, the unit tangent at the base point `(1, 0)` towards the point with space
+coordinates `u` is the purely spatial vector `(0, u / ‖u‖)`. For `u = 0` that point is the base
+point itself, and both sides are `0` (`unitTangent x x = 0`, and `‖0‖⁻¹ • 0 = 0`). -/
 theorem unitTangent_origin_ofSpace (u : EuclideanSpace ℝ (Fin n)) :
     unitTangent (origin n) (ofSpace u) = (0, ‖u‖⁻¹ • u) := by
   have hd : Real.sinh (dist (origin n) (ofSpace u)) = ‖u‖ := by

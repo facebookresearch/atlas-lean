@@ -10,8 +10,8 @@ module
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Data.Nat.Fib.Basic
 public import Mathlib.NumberTheory.Bernoulli
+public import Mathlib.NumberTheory.Real.GoldenRatio
 import Mathlib.Data.Nat.Choose.Cast
-import Mathlib.NumberTheory.Real.GoldenRatio
 import Mathlib.Tactic.LinearCombination
 
 /-!
@@ -62,6 +62,10 @@ noncomputable def fibAlpha : ℝ := (1 + Real.sqrt 5) / 2
 /-- **The conjugate golden ratio $\beta$.** The real number $\beta = (1 - \sqrt{5})/2$, the
 conjugate of the golden ratio $(1 + \sqrt{5})/2$. -/
 noncomputable def fibBeta : ℝ := (1 - Real.sqrt 5) / 2
+
+/-- **Identification with the golden conjugate.** The Fibonacci constant $\beta$ agrees with
+Mathlib's `Real.goldenConj`. -/
+theorem fibBeta_eq_goldenConj : fibBeta = Real.goldenConj := rfl
 
 open PowerSeries Finset
 open scoped goldenRatio
