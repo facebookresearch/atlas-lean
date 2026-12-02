@@ -12,7 +12,9 @@ public import Mathlib.Data.Nat.Choose.Basic
 public import MathlibExt.NumberTheory.BinomialModTwoRunLength
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Nat.Choose.Lucas
+import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
+import MathlibExt.NumberTheory.RunLengthTransformLinearRecurrence
 
 /-!
 # Binomial parity sums for the doubled positive integers and the period `(1, 1, 0)`
@@ -26,13 +28,14 @@ $n+3k$ and $6k$ from the least significant end. At a zero digit the remaining co
 through the initial carry state, so each run contributes independently. For all natural `n`,
 the analogous sum for $\binom{8k-2n}{n+k}\binom{n}{k}$ has run weights `1, 1, 0` repeating.
 Here a negative top entry contributes zero; the signed carry recurrence reduces to three
-states with a cyclic update on a one digit and a reset on a zero digit.
+states with a cyclic update on a one digit and a reset on a zero digit. Their matrices
+agree with the public linear representation for a run length transform.
 
 ## References
 
 * Narad Rampersad and Max Wiebe, *Sums of Products of Binomial Coefficients Mod 2 and
   2-Regular Sequences*, INTEGERS 24 (2024), Article A73, pp. 1–17, Definition 1,
-  Section 2 (equations (3)–(4)), Theorem 8 (p. 9), and Theorem 15 (p. 12).
+  Section 2 (equations (3)–(4)), Theorem 1 (p. 5), Theorem 8 (p. 9), and Theorem 15 (p. 12).
   https://math.colgate.edu/~integers/y73/y73.pdf
 * Édouard Lucas, *Théorie des fonctions numériques simplement périodiques*,
   American Journal of Mathematics 1 (1878), pp. 184–196, 197–240, 289–321.
@@ -286,40 +289,73 @@ private theorem periodicCounts_step (n a : ℕ) (ha : a < 2) :
   · simp only [periodicCounts, signedParityCount_step n _ _ 1 (by decide)]
     norm_num [h01, h11]
 
+-- The input column after c low-order ones consists of the next three run weights.
+private def periodThreeWeight (i : ℕ) : ℤ := if i % 3 = 2 then 0 else 1
+
+private def periodThreeColumn (c : ℕ) (i : Fin 3) : ℤ := periodThreeWeight (c + i)
+
+private def periodThreeCoeffs (i : Fin 3) : ℤ := if (i : ℕ) = 2 then 1 else 0
+
+private theorem periodThreeWeight_recurrence (m : ℕ) (hm : 2 ≤ m) :
+    periodThreeWeight (m + 1) = ∑ i : Fin 3, periodThreeCoeffs i * periodThreeWeight (m - i) := by
+  rw [Fin.sum_univ_three]
+  norm_num [periodThreeCoeffs, periodThreeWeight, show (m + 1) % 3 = (m - 2) % 3 by omega]
+
+open Matrix in
+private def periodThreeMatrix (b : ℕ) : Matrix (Fin 3) (Fin 3) ℤ :=
+  if b = 0 then Matrix.of fun i j => if j = 0 then periodThreeWeight i else 0
+  else Matrix.of fun i j =>
+    if (i : ℕ) < 2 then (if (j : ℕ) = i + 1 then 1 else 0) else periodThreeCoeffs (Fin.rev j)
+
+open Matrix in
+private theorem periodThreeMatrix_zero (c : ℕ) :
+    periodThreeMatrix 0 *ᵥ periodThreeColumn c = periodThreeWeight c • periodThreeColumn 0 := by
+  funext i
+  simp [periodThreeMatrix, periodThreeColumn, mulVec_apply_eq_sum, mul_comm]
+
+open Matrix in
+private theorem periodThreeMatrix_one (c : ℕ) :
+    periodThreeMatrix 1 *ᵥ periodThreeColumn c = periodThreeColumn (c + 1) := by
+  funext i
+  have hc : (c + 1 + 2) % 3 = c % 3 := by omega
+  fin_cases i <;> norm_num [periodThreeMatrix, periodThreeColumn, mulVec_apply_eq_sum,
+    Fin.sum_univ_three, periodThreeCoeffs, Fin.rev, periodThreeWeight, hc, Nat.add_assoc]
+
 -- Completing c low-order ones selects the c mod 3 rotation of the initial state.
-private def periodicOutput (n c : ℕ) : ℕ :=
+private def periodicOutput (n c : ℕ) : ℤ :=
   if c % 3 = 0 then (periodicCounts n).1
   else if c % 3 = 1 then (periodicCounts n).2.1 else (periodicCounts n).2.2
 
-private theorem periodicOutput_eq_runs (n c : ℕ) :
-    periodicOutput n c = ((bitRunLengths (Nat.digits 2 n) c).map
-      (fun i => if i % 3 = 2 then (0 : ℕ) else 1)).prod := by
+open Matrix in
+-- Peel the low bit at the right end of the matrix product. The three shifted
+-- input columns represent the three possibilities for the run already in progress.
+private theorem periodicOutput_eq_linearRep (n c : ℕ) :
+    periodicOutput n c = Pi.single 0 1 ⬝ᵥ
+      (((Nat.digits 2 n).reverse.map periodThreeMatrix).prod *ᵥ periodThreeColumn c) := by
+  simp only [single_one_dotProduct]
   induction n using Nat.strong_induction_on generalizing c with
   | ind n ih =>
     have hc : c % 3 = 0 ∨ c % 3 = 1 ∨ c % 3 = 2 := by omega
     by_cases hn : n = 0
     · subst n
       have hzero : periodicCounts 0 = (1, 1, 0) := by decide
-      by_cases h : c = 0
-      · simp [h, hzero, periodicOutput, bitRunLengths]
-      · rcases hc with hc | hc | hc <;> simp [h, hc, hzero, periodicOutput, bitRunLengths]
+      rcases hc with hc | hc | hc <;>
+        simp [hc, hzero, periodicOutput, periodThreeColumn, periodThreeWeight]
     let a := n % 2
     let m := n / 2
     have ha : a < 2 := Nat.mod_lt _ (by decide)
     have hm : m < n := Nat.div_lt_self (by omega) (by decide)
     have hd : Nat.digits 2 n = a :: Nat.digits 2 m := Nat.digits_def' (by decide) (by omega)
     rw [hd, ← show 2 * m + a = n by omega, periodicOutput, periodicCounts_step m a ha]
-    by_cases h : a = 1
-    · simp only [bitRunLengths, h, ite_true, ← ih m hm (c + 1)]
-      simp only [periodicOutput]
+    simp only [List.reverse_cons, List.map_append, List.map_cons, List.map_nil,
+      List.prod_append, List.prod_cons, List.prod_nil, mul_one, ← mulVec_mulVec]
+    rcases (show a = 0 ∨ a = 1 by omega) with h | h
+    · rw [h, periodThreeMatrix_zero, mulVec_smul]
+      simp only [Pi.smul_apply, smul_eq_mul, ← ih m hm 0]
+      rcases hc with hc | hc | hc <;> norm_num [hc, periodicOutput, periodThreeWeight]
+    · rw [h, periodThreeMatrix_one, ← ih m hm (c + 1)]
       have hc' : (c + 1) % 3 = (c % 3 + 1) % 3 := by omega
-      rcases hc with hc | hc | hc <;> norm_num [hc', hc]
-    · simp only [bitRunLengths, h, ite_false]
-      by_cases hc₀ : c = 0
-      · simp [hc₀, ← ih m hm 0, periodicOutput]
-      · simp only [hc₀, ite_false, List.map_cons, List.prod_cons, ← ih m hm 0]
-        simp only [periodicOutput]
-        rcases hc with hc | hc | hc <;> norm_num [hc]
+      rcases hc with hc | hc | hc <;> norm_num [hc, hc', periodicOutput]
 
 /-- **Rampersad–Wiebe Theorem 15.** Let $T$ be the run length transform of the periodic sequence
 $S$ with $S(i) = 0$ if $i \equiv 2 \pmod 3$ and $S(i) = 1$ otherwise, i.e. of
@@ -349,13 +385,15 @@ public theorem runLengthTransform_choose_eight_mul_sub_period_three (n : ℕ) :
       have hbottom : 0 < n + k := by omega
       simp [htop, Nat.choose_eq_zero_of_lt hbottom]
     · rfl
-  have hrun : signedParityCount n 0 0 = ((bitRunLengths (Nat.digits 2 n) 0).map
-      (fun i => if i % 3 = 2 then (0 : ℕ) else 1)).prod := by
-    simpa [periodicOutput, periodicCounts] using periodicOutput_eq_runs n 0
-  rw [hsum, hrun, Nat.cast_list_prod, List.map_map, runLengthTransform, binaryRunLengths]
-  congr 1
-  apply List.map_congr_left
-  intro i _
-  by_cases hi : i % 3 = 2 <;> simp [hi]
+  change _ = runLengthTransform periodThreeWeight n
+  rw [hsum, runLengthTransform_linearRecurrence_eq_linearRep 2 periodThreeCoeffs periodThreeWeight
+    (by decide) periodThreeWeight_recurrence n]
+  have h := periodicOutput_eq_linearRep n 0
+  unfold periodThreeMatrix at h
+  have hcolumn : periodThreeColumn 0 = fun i : Fin 3 => periodThreeWeight i := by
+    funext i
+    simp [periodThreeColumn]
+  rw [hcolumn] at h
+  simpa only [periodicOutput, periodicCounts, Nat.zero_mod, ite_true] using h
 
 end MetaMathlibExt
