@@ -22,17 +22,19 @@ the coefficients at `w`. It depends on the chosen representatives, but only away
 every polynomial identity among finitely many polynomials over `𝒪ₙ` holds for their
 specializations at all `w` near `0`.
 
-We prove this for products, compositions, the combinations `∑ᵢ tⁱ Rᵢ` with `t ∈ ℕ`, and resultants
-(`holomorphicGerms.eventually_analyticRep_resultant`); we show that the representative of the germ
-`Q(z₁)` is, near the origin, `(z₁, w) ↦ (specAt Q w)(z₁)`; and we bound the roots of the
-specializations of a Weierstrass polynomial: they tend to `0` with `w`.
+We prove this for products, compositions, the combinations `∑_{i<m} tⁱ Rᵢ` with `t ∈ ℕ`, and
+resultants taken with formal degrees (`holomorphicGerms.eventually_analyticRep_resultant`); we
+show that the representative of the germ `Q(z₁)` is, near the origin, `(z₁, w) ↦ (specAt Q w)(z₁)`;
+and we bound the roots of the specializations of a Weierstrass polynomial: they tend to `0` with
+`w`.
 
 The **fibre lemma** (`holomorphicGerms.exists_fiber_point`) is the geometric input of the analytic
-Nullstellensatz. Let `P` be a Weierstrass polynomial of degree `k`, `R₁, …, Rₘ` polynomials,
-and `J` an ideal of `𝒪ₙ` containing the resultants of `P` with the combinations
-`∑ᵢ tⁱ Rᵢ`, `t ∈ ℕ`. Then for every small `w ∈ Z(J)` there is a small root `ξ` of `P_w` at which
-all the `Rᵢ,w` vanish. Otherwise a combination with `t` avoiding finitely many values would have
-no root in common with `P_w`, so its resultant with `P_w` would not vanish at `w`.
+Nullstellensatz. Let `P` be a Weierstrass polynomial of degree `k`, `R₀, …, R_{m-1}` polynomials
+of degree at most `N`, and `J` an ideal of `𝒪ₙ` containing the resultants, taken with formal
+degrees `k` and `N`, of `P` with the combinations `∑_{i<m} tⁱ Rᵢ`, `t ∈ ℕ`. Then for every small
+`w ∈ Z(J)` there is a small root `ξ` of `P_w` at which all the `Rᵢ,w` vanish. Otherwise a
+combination with `t` avoiding finitely many values would have no root in common with `P_w`, so its
+resultant with `P_w` would not vanish at `w`.
 
 ## Main declarations
 
@@ -66,6 +68,8 @@ nonzero coefficients of `Q`. -/
 def liftPoly (Q : Polynomial (holomorphicGerms n)) : Polynomial ((Fin n → ℂ) → ℂ) :=
   Q.sum fun j a => C (analyticRep a) * X ^ j
 
+/-- The coefficient of `liftPoly Q` in degree `j` is the chosen representative of the coefficient
+of `Q` if that coefficient is nonzero, and `0` otherwise. -/
 theorem coeff_liftPoly (Q : Polynomial (holomorphicGerms n)) (j : ℕ) :
     (liftPoly Q).coeff j = if j ∈ Q.support then analyticRep (Q.coeff j) else 0 := by
   classical
@@ -73,11 +77,14 @@ theorem coeff_liftPoly (Q : Polynomial (holomorphicGerms n)) (j : ℕ) :
   simp only [coeff_C_mul_X_pow]
   rw [Finset.sum_ite_eq]
 
+/-- The degree of `liftPoly Q` is at most the degree of `Q`. -/
 theorem natDegree_liftPoly_le (Q : Polynomial (holomorphicGerms n)) :
     (liftPoly Q).natDegree ≤ Q.natDegree := by
   refine natDegree_le_iff_coeff_eq_zero.2 fun j hj => ?_
   rw [coeff_liftPoly, ite_eq_right fun h => absurd (le_natDegree_of_mem_supp j h) (not_le.2 hj)]
 
+/-- Taking germs at the origin of the coefficients of `liftPoly Q` gives back `Q`, as a polynomial
+over the germs of functions at the origin. -/
 theorem map_coeRingHom_liftPoly (Q : Polynomial (holomorphicGerms n)) :
     (liftPoly Q).map (Germ.coeRingHom (𝓝 (0 : Fin n → ℂ))) =
       Q.map (holomorphicGerms n).subtype := by
@@ -92,11 +99,14 @@ theorem map_coeRingHom_liftPoly (Q : Polynomial (holomorphicGerms n)) :
 def specAt (Q : Polynomial (holomorphicGerms n)) (w : Fin n → ℂ) : Polynomial ℂ :=
   (liftPoly Q).map (Pi.evalRingHom (fun _ : Fin n → ℂ => ℂ) w)
 
+/-- The coefficient of `specAt Q w` in degree `j` is the coefficient of `liftPoly Q` in degree `j`
+evaluated at `w`. -/
 theorem coeff_specAt (Q : Polynomial (holomorphicGerms n)) (w : Fin n → ℂ) (j : ℕ) :
     (specAt Q w).coeff j = (liftPoly Q).coeff j w := by
   rw [specAt, coeff_map]
   rfl
 
+/-- The degree of the specialization `specAt Q w` is at most the degree of `Q`, for every `w`. -/
 theorem natDegree_specAt_le (Q : Polynomial (holomorphicGerms n)) (w : Fin n → ℂ) :
     (specAt Q w).natDegree ≤ Q.natDegree :=
   natDegree_map_le.trans (natDegree_liftPoly_le Q)
@@ -120,12 +130,16 @@ theorem eventually_map_eval_eq {F G : Polynomial ((Fin n → ℂ) → ℂ)}
   · simp only [Finset.mem_union, mem_support_iff, not_or, not_not] at hj
     rw [hj.1, hj.2]
 
+/-- A polynomial over functions whose image over germs at the origin is `Q` has, at all points near
+the origin, the same specialization as `Q`. -/
 theorem eventually_map_eval_eq_specAt {F : Polynomial ((Fin n → ℂ) → ℂ)}
     {Q : Polynomial (holomorphicGerms n)}
     (h : F.map (Germ.coeRingHom (𝓝 (0 : Fin n → ℂ))) = Q.map (holomorphicGerms n).subtype) :
     ∀ᶠ w in 𝓝 (0 : Fin n → ℂ), F.map (Pi.evalRingHom _ w) = specAt Q w :=
   eventually_map_eval_eq (h.trans (map_coeRingHom_liftPoly Q).symm)
 
+/-- Near the origin, the specialization of a product is the product of the specializations:
+`specAt (A * B) w = specAt A w * specAt B w`. -/
 theorem eventually_specAt_mul (A B : Polynomial (holomorphicGerms n)) :
     ∀ᶠ w in 𝓝 (0 : Fin n → ℂ), specAt (A * B) w = specAt A w * specAt B w := by
   filter_upwards [eventually_map_eval_eq_specAt (F := liftPoly A * liftPoly B) (Q := A * B)
@@ -134,6 +148,8 @@ theorem eventually_specAt_mul (A B : Polynomial (holomorphicGerms n)) :
   rw [← hw, Polynomial.map_mul]
   rfl
 
+/-- Near the origin, the specialization of a composition is the composition of the
+specializations: `specAt (A.comp B) w = (specAt A w).comp (specAt B w)`. -/
 theorem eventually_specAt_comp (A B : Polynomial (holomorphicGerms n)) :
     ∀ᶠ w in 𝓝 (0 : Fin n → ℂ), specAt (A.comp B) w = (specAt A w).comp (specAt B w) := by
   filter_upwards [eventually_map_eval_eq_specAt (F := (liftPoly A).comp (liftPoly B))
@@ -142,7 +158,8 @@ theorem eventually_specAt_comp (A B : Polynomial (holomorphicGerms n)) :
   rw [← hw, map_comp]
   rfl
 
-/-- Specialization of the combination `∑ᵢ tⁱ Rᵢ` with a natural number `t`. -/
+/-- Near the origin, the specialization of the combination `∑_{i<m} tⁱ Rᵢ`, for a natural number
+`t`, is `∑_{i<m} tⁱ (specAt Rᵢ w)`. -/
 theorem eventually_specAt_comb {m : ℕ} (R : Fin m → Polynomial (holomorphicGerms n)) (t : ℕ) :
     ∀ᶠ w in 𝓝 (0 : Fin n → ℂ),
       specAt (∑ i : Fin m, C ((t : holomorphicGerms n) ^ (i : ℕ)) * R i) w =
@@ -202,7 +219,8 @@ theorem eventually_analyticRep_polyEmbed (Q : Polynomial (holomorphicGerms n)) :
 
 /-! ### Roots of specialized Weierstrass polynomials -/
 
-/-- The leading coefficient of the specializations of a Weierstrass polynomial is eventually `1`. -/
+/-- Near the origin, the specializations of a Weierstrass polynomial of degree `k` are monic of
+degree `k`. -/
 theorem eventually_specAt_monic {P : Polynomial (holomorphicGerms n)} {k : ℕ}
     (hP : IsWeierstrassPolynomial P k) :
     ∀ᶠ w in 𝓝 (0 : Fin n → ℂ), (specAt P w).Monic ∧ (specAt P w).natDegree = k := by
@@ -307,11 +325,11 @@ private theorem sum_C_mul_X_pow_ne_zero {m : ℕ} {a : Fin m → ℂ} {i : Fin m
     (fun h => absurd (Finset.mem_univ i) h), ite_eq_left rfl] at h1
   exact hi h1
 
-/-- **Fibre lemma.** Let `P` be a Weierstrass polynomial of degree `k`, let `R₁, …, Rₘ` be
-polynomials of degree `≤ N` over `𝒪ₙ`, and let `J` be an ideal of `𝒪ₙ` containing the resultants
-of `P` with all the combinations `∑ᵢ tⁱ Rᵢ`, `t ∈ ℕ`. Then for every `ε > 0` and every `w`
-close to the origin in the zero set of `J`, the specialization `P_w` has a root `ξ` with `‖ξ‖ < ε`
-at which every `Rᵢ,w` vanishes. -/
+/-- **Fibre lemma.** Let `P` be a Weierstrass polynomial of degree `k`, let `R₀, …, R_{m-1}` be
+polynomials of degree `≤ N` over `𝒪ₙ`, and let `J` be an ideal of `𝒪ₙ` containing the resultants,
+taken with formal degrees `k` and `N`, of `P` with all the combinations `∑_{i<m} tⁱ Rᵢ`, `t ∈ ℕ`.
+Then for every `ε > 0` and every `w` close to the origin in the zero set of `J`, the specialization
+`P_w` has a root `ξ` with `‖ξ‖ < ε` at which every `Rᵢ,w` vanishes. -/
 theorem exists_fiber_point {P : Polynomial (holomorphicGerms n)} {k : ℕ}
     (hP : IsWeierstrassPolynomial P k) {m : ℕ} (R : Fin m → Polynomial (holomorphicGerms n))
     {N : ℕ} (hN : ∀ i, (R i).natDegree ≤ N) {J : Ideal (holomorphicGerms n)}

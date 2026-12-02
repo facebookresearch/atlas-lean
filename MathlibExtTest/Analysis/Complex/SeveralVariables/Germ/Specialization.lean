@@ -37,7 +37,8 @@ example {n : ℕ} (A B : Polynomial (holomorphicGerms n)) :
       (specAt A w).resultant (specAt B w) A.natDegree B.natDegree :=
   eventually_analyticRep_resultant A B _ _
 
-/-! The roots of the specializations of `z₁² + a(w)`, with `a(0) = 0`, tend to `0`. -/
+/-! The roots of the specializations of `z₁² + a(w)`, with `a(0) = 0`, are eventually smaller than
+`1 / 2`. -/
 
 example {n : ℕ} {a : holomorphicGerms n} (ha : evalAtZero a = 0) :
     ∀ᶠ w in 𝓝 (0 : Fin n → ℂ), ∀ ξ : ℂ,
