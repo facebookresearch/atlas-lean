@@ -25,7 +25,42 @@ import MathlibExt.Probability.Distributions.Uniform
 /-!
 # Kelly bet-hedging as the unique competitive equilibrium
 
-WORK IN PROGRESS
+A lineage meets i.i.d. environments `X₁, X₂, …` and randomizes the phenotypes of its offspring
+with a distribution `f`; phenotype `j` has fitness `o i j` in environment `i`. Its size after `n`
+generations is `W_n(f) = ∏_{t < n} ō_{X_t}(f)`, with `ō_i(f) = ∑ j, o i j * f j`, and
+`W_n(f) ^ (1 / n)` tends almost surely to the growth rate `G(f) = ∏ i, ō_i(f) ^ p i`. A Kelly
+strategy maximizes `G`; with two environments it is given by the Kelly fraction. Two lineages
+with strategies `f` and `g`, meeting the same environments, compete with fairly randomized initial
+sizes `W₀` and `V₀`, independent and uniform on `[0, L]`: the payoff of `f` against `g` is
+`M_n(f, g) = P(V₀ W_n(g) < W₀ W_n(f))`. At every horizon `n ≥ 1` the Kelly fraction is the
+unique Nash equilibrium, and a strict one; it remains so for independent environments that are
+not identically distributed, with the Kelly fraction of the mean environment probability over the
+horizon.
+
+## Main definitions
+
+* `lineageSize`, `growthRate`: the lineage size `W_n(f)` and the growth rate `G(f)`.
+* `kellyFraction`: the Kelly fraction of the two-environment model.
+* `competitivePayoff`, `competitiveGame`: the payoff `M_n(f, g)` and the game it defines.
+
+## Main statement
+
+* `kelly_betHedging_unique_competitive_equilibrium`.
+
+## Implementation notes
+
+The proof is the competitive optimality argument of Bell and Cover: the Kuhn–Tucker conditions of
+the Kelly fraction give `E[W_n(f) / W_n(f*)] ≤ 1`, and a uniform initial size on `[0, L]` gives
+`P(r W₀ > V₀) ≤ r / 2`, strictly for `r > 1`, so that `M_n(f, f*) ≤ 1 / 2`. The uniform law must
+start at `0`: on `[1, 2]`, for instance, the bound fails near `r = 1`. At the horizon `n = 0`
+every payoff is `1 / 2`.
+
+## References
+
+* O. Tal and T. D. Tran, "Adaptive bet-hedging revisited: considerations of risk and time
+  horizon", Bulletin of Mathematical Biology 82 (2020), Article 50.
+* R. M. Bell and T. M. Cover, "Competitive optimality of logarithmic investment", Mathematics of
+  Operations Research 5 (1980), 161–166.
 -/
 
 @[expose] public section
@@ -43,17 +78,31 @@ open Finset
 
 variable {k : ℕ}
 
-/-- **Lineage size in the Kelly bet-hedging model.** -/
+/-- **Lineage size in the Kelly bet-hedging model.** In an environment sequence `x`, where
+generation `t` meets environment `x t`, a lineage of initial size `1` whose individuals take
+phenotype `j` with probability `f j` has size `W_n(f) = ∏_{t < n} ō_{x t}(f)` after `n`
+generations. Here phenotype `j` has fitness `o i j` in environment `i`, and
+`ō_i(f) = ∑ j, o i j * f j`, the entry `i` of `o *ᵥ f`, is the mean fitness in environment `i`.
+
+Source: O. Tal and T. D. Tran, "Adaptive bet-hedging revisited: considerations of risk and time
+horizon", Bulletin of Mathematical Biology 82 (2020), Article 50, Eq. (2). -/
 noncomputable def lineageSize (o : Matrix (Fin k) (Fin k) ℝ) (f : Fin k → ℝ) (x : ℕ → Fin k)
     (n : ℕ) : ℝ :=
   ∏ t ∈ range n, (o *ᵥ f) (x t)
 
-/-- **Growth rate in the Kelly bet-hedging model.** -/
+/-- **Growth rate in the Kelly bet-hedging model.** For environment probabilities `p` and a
+phenotype distribution `f`, the growth rate is the product of real powers
+`G(f) = ∏ i, ō_i(f) ^ p i`, where `ō_i(f) = ∑ j, o i j * f j` is the mean fitness in
+environment `i`. For a nonnegative fitness matrix, a nonnegative `f` and independent environments
+with law `p`, it is the almost sure limit of `W_n(f) ^ (1 / n)`, where `W_n` is the lineage size.
+
+Source: O. Tal and T. D. Tran, "Adaptive bet-hedging revisited: considerations of risk and time
+horizon", Bulletin of Mathematical Biology 82 (2020), Article 50, Appendix A. -/
 noncomputable def growthRate (o : Matrix (Fin k) (Fin k) ℝ) (p f : Fin k → ℝ) : ℝ :=
   ∏ i, (o *ᵥ f) i ^ p i
 
-/-- The lineage size is `∏ i, ō_i(f) ^ H_i`, where `H_i` counts the generations with
-environment `i`. -/
+-- The lineage size is `∏ i, ō_i(f) ^ H_i`, where `H_i` counts the generations with
+-- environment `i`.
 theorem lineageSize_eq_prod_pow (o : Matrix (Fin k) (Fin k) ℝ) (f : Fin k → ℝ) (x : ℕ → Fin k)
     (n : ℕ) : lineageSize o f x n = ∏ i, (o *ᵥ f) i ^ #{t ∈ range n | x t = i} := by
   unfold lineageSize
@@ -80,7 +129,7 @@ open Finset
 
 variable {k : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
 
-/-- Environment frequencies converge almost surely to the environment probabilities. -/
+-- Environment frequencies converge almost surely to the environment probabilities.
 private lemma tendsto_freq_ae {X : ℕ → Ω → Fin k} (hX : ∀ t, Measurable (X t))
     (hind : iIndepFun X P) {p : Fin k → ℝ} (hlaw : ∀ t i, P.real {ω | X t ω = i} = p i)
     (i : Fin k) :
@@ -124,8 +173,8 @@ private lemma ae_forall_ne_of_prob_zero {X : ℕ → Ω → Fin k} {i : Fin k}
   rw [ae_iff]
   simpa using h
 
-/-- For i.i.d. environments, `W_n(f) ^ (1 / n)` converges almost surely to the growth rate
-`G(f) = ∏ i, ō_i(f) ^ p_i`. -/
+-- For i.i.d. environments, `W_n(f) ^ (1 / n)` converges almost surely to the growth rate
+-- `G(f) = ∏ i, ō_i(f) ^ p_i`.
 theorem tendsto_lineageSize_rpow_ae {o : Matrix (Fin k) (Fin k) ℝ} (ho : ∀ i j, 0 ≤ o i j)
     {f : Fin k → ℝ} (hf : ∀ j, 0 ≤ f j) {X : ℕ → Ω → Fin k} (hX : ∀ t, Measurable (X t))
     (hind : iIndepFun X P) {p : Fin k → ℝ} (hlaw : ∀ t i, P.real {ω | X t ω = i} = p i) :
@@ -183,7 +232,7 @@ theorem continuous_growthRate (o : Matrix (Fin k) (Fin k) ℝ) {p : Fin k → �
   simp only [Matrix.mulVec, dotProduct]
   exact continuous_finsetSum _ fun j _ => continuous_const.mul (continuous_apply j)
 
-/-- A Kelly strategy, a maximizer of the growth rate over the simplex, exists. -/
+-- A Kelly strategy, a maximizer of the growth rate over the simplex, exists.
 theorem exists_forall_growthRate_le (o : Matrix (Fin k) (Fin k) ℝ) (p : StdSimplex ℝ (Fin k)) :
     ∃ f : StdSimplex ℝ (Fin k), ∀ g : StdSimplex ℝ (Fin k),
       growthRate o p.weights g.weights ≤ growthRate o p.weights f.weights := by
@@ -220,7 +269,7 @@ theorem log_growthRate {o : Matrix (Fin k) (Fin k) ℝ} (ho : ∀ i j, 0 ≤ o i
     simp [hp]
   · exact Real.log_rpow (lt_of_le_of_ne (mulVec_nonneg ho hf i) (Ne.symm hc)) _
 
-/-- Proportional betting `f = p` has a positive growth rate. -/
+-- Proportional betting `f = p` has a positive growth rate.
 theorem growthRate_self_pos {o : Matrix (Fin k) (Fin k) ℝ} (ho : ∀ i j, 0 ≤ o i j)
     (hdiag : ∀ i, 0 < o i i) {p : Fin k → ℝ} (hp : ∀ i, 0 ≤ p i) : 0 < growthRate o p p := by
   unfold growthRate
@@ -242,8 +291,8 @@ theorem integral_log_lineageSize_one {X : ℕ → Ω → Fin k} (hX : ∀ t, Mea
   rw [integral_comp_eq_sum (hX 0) (fun i => Real.log ((o *ᵥ f) i))]
   simp only [hlaw]
 
-/-- A strategy maximizes the growth rate exactly when its growth rate is positive and it
-maximizes the expected logarithm `E[log W₁]` among the strategies of positive growth rate. -/
+-- A strategy maximizes the growth rate exactly when its growth rate is positive and it
+-- maximizes the expected logarithm `E[log W₁]` among the strategies of positive growth rate.
 theorem forall_growthRate_le_iff {o : Matrix (Fin k) (Fin k) ℝ} (ho : ∀ i j, 0 ≤ o i j)
     (hdiag : ∀ i, 0 < o i i) {X : ℕ → Ω → Fin k} (hX : ∀ t, Measurable (X t))
     {p : StdSimplex ℝ (Fin k)} (hlaw : ∀ t i, P.real {ω | X t ω = i} = p.weights i)
@@ -286,12 +335,21 @@ open Finset
 noncomputable def kellyLinear (o : Matrix (Fin 2) (Fin 2) ℝ) (p : ℝ) : ℝ :=
   (1 - p) * o 0 1 / (o 0 1 - o 0 0) + p * o 1 1 / (o 1 1 - o 1 0)
 
-/-- **Kelly fraction of the two-environment bet-hedging model.** -/
+/-- **Kelly fraction of the two-environment bet-hedging model.** With two environments and two
+phenotypes, indexed `0` and `1`, a fitness matrix `o` and the probability `p` of environment `0`,
+the Kelly fraction is `f_Kelly(p) = max 0 (min 1 ℓ(p))`, where
+`ℓ(p) = (1 - p) o₀₁ / (o₀₁ - o₀₀) + p o₁₁ / (o₁₁ - o₁₀)` is `kellyLinear o p`. When
+`0 ≤ o i j`, `o₀₁ < o₀₀`, `o₁₀ < o₁₁` and `p ∈ [0, 1]`, it is the probability of phenotype `0`
+under the Kelly strategy: the unique `f ∈ [0, 1]` maximizing the growth rate
+`growthRate o ![p, 1 - p] ![f, 1 - f]`.
+
+Source: O. Tal and T. D. Tran, "Adaptive bet-hedging revisited: considerations of risk and time
+horizon", Bulletin of Mathematical Biology 82 (2020), Article 50, Appendix A. -/
 noncomputable def kellyFraction (o : Matrix (Fin 2) (Fin 2) ℝ) (p : ℝ) : ℝ :=
   max 0 (min 1 (kellyLinear o p))
 
 
-/-- `ℓ(p)` in the coordinates `u = o₁₂`, `v = o₂₁`, `a = o₁₁ - o₁₂`, `b = o₂₂ - o₂₁`. -/
+-- `ℓ(p)` in the coordinates `u = o₁₂`, `v = o₂₁`, `a = o₁₁ - o₁₂`, `b = o₂₂ - o₂₁`.
 private noncomputable def lin (u v a b p : ℝ) : ℝ := p * (v + b) / b - (1 - p) * u / a
 
 private noncomputable def clampK (u v a b p : ℝ) : ℝ := max 0 (min 1 (lin u v a b p))
@@ -319,7 +377,7 @@ private lemma lin_one (hb : 0 < b) (hv : 0 ≤ v) : 1 ≤ lin u v a b 1 := by
   unfold lin; simp only [one_mul, sub_self, zero_mul, zero_div, sub_zero]
   rw [le_div_iff₀ hb]; linarith
 
-/-- The value of the first mean fitness at an interior Kelly fraction. -/
+-- The value of the first mean fitness at an interior Kelly fraction.
 private lemma fit0_lin (ha : 0 < a) (hb : 0 < b) :
     u + a * lin u v a b p = p * (a * (v + b) + b * u) / b := by
   unfold lin; field_simp; ring
@@ -328,8 +386,9 @@ private lemma fit1_lin (ha : 0 < a) (hb : 0 < b) :
     v + b - b * lin u v a b p = (1 - p) * (a * (v + b) + b * u) / a := by
   unfold lin; field_simp; ring
 
-/-- Kuhn–Tucker inequality for the clamped Kelly fraction. -/
-private lemma ratio_le (hu : 0 ≤ u) (hv : 0 ≤ v) (ha : 0 < a) (hb : 0 < b) (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
+-- Kuhn–Tucker inequality for the clamped Kelly fraction.
+private lemma ratio_le (hu : 0 ≤ u) (hv : 0 ≤ v) (ha : 0 < a) (hb : 0 < b) (hp0 : 0 ≤ p)
+    (hp1 : p ≤ 1)
     (hf0 : 0 ≤ f) (hf1 : f ≤ 1) :
     p * (u + a * f) / (u + a * clampK u v a b p) +
       (1 - p) * (v + b - b * f) / (v + b - b * clampK u v a b p) ≤ 1 := by
@@ -433,7 +492,7 @@ private lemma fit1_pos (hu : 0 ≤ u) (hv : 0 ≤ v) (ha : 0 < a) (hb : 0 < b) (
       exact max_lt one_pos ((min_le_right _ _).trans_lt hl)
     nlinarith
 
-/-- The Kuhn–Tucker inequality is an equality for every `f` exactly in the bet-hedging region. -/
+-- The Kuhn–Tucker inequality is an equality for every `f` exactly in the bet-hedging region.
 private lemma ratio_eq_one_iff (hu : 0 ≤ u) (hv : 0 ≤ v) (ha : 0 < a) (hb : 0 < b) (hp0 : 0 ≤ p)
     (hp1 : p ≤ 1) :
     (∀ f ∈ Set.Icc (0 : ℝ) 1, p * (u + a * f) / (u + a * clampK u v a b p) +
@@ -511,7 +570,7 @@ private lemma ratio_eq_one_iff (hu : 0 ≤ u) (hv : 0 ≤ v) (ha : 0 < a) (hb : 
     field_simp
     ring
 
-/-- The clamped Kelly fraction is the unique maximizer of the two-environment growth rate. -/
+-- The clamped Kelly fraction is the unique maximizer of the two-environment growth rate.
 private lemma rpow_le_clampK (hu : 0 ≤ u) (hv : 0 ≤ v) (ha : 0 < a) (hb : 0 < b) (hp0 : 0 ≤ p)
     (hp1 : p ≤ 1) (hf0 : 0 ≤ f) (hf1 : f ≤ 1) :
     (u + a * f) ^ p * (v + b - b * f) ^ (1 - p) ≤
@@ -597,12 +656,12 @@ private lemma kellyFraction_eq_clampK (o : Matrix (Fin 2) (Fin 2) ℝ) (p : ℝ)
     kellyFraction o p = clampK (o 0 1) (o 1 0) (o 0 0 - o 0 1) (o 1 1 - o 1 0) p := by
   rw [kellyFraction, clampK, kellyLinear_eq_lin]
 
-theorem mulVec_two_zero (o : Matrix (Fin 2) (Fin 2) ℝ) (f : ℝ) :
+private theorem mulVec_two_zero (o : Matrix (Fin 2) (Fin 2) ℝ) (f : ℝ) :
     (o *ᵥ ![f, 1 - f]) 0 = o 0 1 + (o 0 0 - o 0 1) * f := by
   simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
   ring
 
-theorem mulVec_two_one (o : Matrix (Fin 2) (Fin 2) ℝ) (f : ℝ) :
+private theorem mulVec_two_one (o : Matrix (Fin 2) (Fin 2) ℝ) (f : ℝ) :
     (o *ᵥ ![f, 1 - f]) 1 = o 1 0 + (o 1 1 - o 1 0) - (o 1 1 - o 1 0) * f := by
   simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
   ring
@@ -617,21 +676,21 @@ theorem kellyFraction_mem_Icc (o : Matrix (Fin 2) (Fin 2) ℝ) (p : ℝ) :
   rw [kellyFraction_eq_clampK]
   exact clampK_mem _ _ _ _ _
 
-theorem kelly_mulVec_zero_pos {o : Matrix (Fin 2) (Fin 2) ℝ} (ho : ∀ i j, 0 ≤ o i j)
+theorem mulVec_kellyFraction_zero_pos {o : Matrix (Fin 2) (Fin 2) ℝ} (ho : ∀ i j, 0 ≤ o i j)
     (h0 : o 0 1 < o 0 0) (h1 : o 1 0 < o 1 1) {p : ℝ} (hp : 0 < p) :
     0 < (o *ᵥ ![kellyFraction o p, 1 - kellyFraction o p]) 0 := by
   rw [mulVec_two_zero, kellyFraction_eq_clampK]
   exact fit0_pos (ho 0 1) (ho 1 0) (sub_pos.mpr h0) (sub_pos.mpr h1) hp
 
-theorem kelly_mulVec_one_pos {o : Matrix (Fin 2) (Fin 2) ℝ} (ho : ∀ i j, 0 ≤ o i j)
+theorem mulVec_kellyFraction_one_pos {o : Matrix (Fin 2) (Fin 2) ℝ} (ho : ∀ i j, 0 ≤ o i j)
     (h0 : o 0 1 < o 0 0) (h1 : o 1 0 < o 1 1) {p : ℝ} (hp : p < 1) :
     0 < (o *ᵥ ![kellyFraction o p, 1 - kellyFraction o p]) 1 := by
   rw [mulVec_two_one, kellyFraction_eq_clampK]
   exact fit1_pos (ho 0 1) (ho 1 0) (sub_pos.mpr h0) (sub_pos.mpr h1) hp
 
-/-- The Kuhn–Tucker inequality of the Kelly fraction: `p ō₁(f) / ō₁(f*) + (1 - p) ō₂(f) / ō₂(f*)
-≤ 1` for every `f ∈ [0, 1]`, where `f*` is the Kelly fraction. -/
-theorem kelly_ratio_le {o : Matrix (Fin 2) (Fin 2) ℝ} (ho : ∀ i j, 0 ≤ o i j)
+-- The Kuhn–Tucker inequality of the Kelly fraction: `p ō₁(f) / ō₁(f*) + (1 - p) ō₂(f) / ō₂(f*)
+-- ≤ 1` for every `f ∈ [0, 1]`, where `f*` is the Kelly fraction.
+theorem kellyFraction_ratio_le {o : Matrix (Fin 2) (Fin 2) ℝ} (ho : ∀ i j, 0 ≤ o i j)
     (h0 : o 0 1 < o 0 0) (h1 : o 1 0 < o 1 1) {p f : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
     (hf0 : 0 ≤ f) (hf1 : f ≤ 1) :
     p * ((o *ᵥ ![f, 1 - f]) 0 / (o *ᵥ ![kellyFraction o p, 1 - kellyFraction o p]) 0) +
@@ -641,17 +700,19 @@ theorem kelly_ratio_le {o : Matrix (Fin 2) (Fin 2) ℝ} (ho : ∀ i j, 0 ≤ o i
     ← mul_div_assoc, ← mul_div_assoc]
   exact ratio_le (ho 0 1) (ho 1 0) (sub_pos.mpr h0) (sub_pos.mpr h1) hp0 hp1 hf0 hf1
 
-theorem eq_of_mulVec_two_zero_eq {o : Matrix (Fin 2) (Fin 2) ℝ} (h0 : o 0 1 < o 0 0) {f g : ℝ}
+private theorem eq_of_mulVec_two_zero_eq {o : Matrix (Fin 2) (Fin 2) ℝ} (h0 : o 0 1 < o 0 0)
+    {f g : ℝ}
     (h : (o *ᵥ ![f, 1 - f]) 0 = (o *ᵥ ![g, 1 - g]) 0) : f = g := by
   rw [mulVec_two_zero, mulVec_two_zero] at h
   exact mul_left_cancel₀ (sub_pos.mpr h0).ne' (by linarith)
 
-theorem eq_of_mulVec_two_one_eq {o : Matrix (Fin 2) (Fin 2) ℝ} (h1 : o 1 0 < o 1 1) {f g : ℝ}
+private theorem eq_of_mulVec_two_one_eq {o : Matrix (Fin 2) (Fin 2) ℝ} (h1 : o 1 0 < o 1 1)
+    {f g : ℝ}
     (h : (o *ᵥ ![f, 1 - f]) 1 = (o *ᵥ ![g, 1 - g]) 1) : f = g := by
   rw [mulVec_two_one, mulVec_two_one] at h
   exact mul_left_cancel₀ (sub_pos.mpr h1).ne' (by linarith)
 
-theorem mulVec_two_nonneg {o : Matrix (Fin 2) (Fin 2) ℝ} (ho : ∀ i j, 0 ≤ o i j) {f : ℝ}
+private theorem mulVec_two_nonneg {o : Matrix (Fin 2) (Fin 2) ℝ} (ho : ∀ i j, 0 ≤ o i j) {f : ℝ}
     (hf0 : 0 ≤ f) (hf1 : f ≤ 1) (i : Fin 2) : 0 ≤ (o *ᵥ ![f, 1 - f]) i :=
   mulVec_nonneg ho (fun j => by fin_cases j <;> simp [hf0, hf1]) i
 
@@ -666,8 +727,8 @@ theorem kellyLinear_sub (o : Matrix (Fin 2) (Fin 2) ℝ) (h0 : o 0 1 < o 0 0) (h
   field_simp
   ring
 
-/-- The linear expression of the Kelly fraction is strictly increasing in the probability of the
-first environment. -/
+-- The linear expression of the Kelly fraction is strictly increasing in the probability of the
+-- first environment.
 theorem kellyLinear_strictMono {o : Matrix (Fin 2) (Fin 2) ℝ} (ho : ∀ i j, 0 ≤ o i j)
     (h0 : o 0 1 < o 0 0) (h1 : o 1 0 < o 1 1) : StrictMono (kellyLinear o) := by
   intro p p' hpp'
@@ -694,7 +755,8 @@ theorem kellyFraction_eq_one {o : Matrix (Fin 2) (Fin 2) ℝ} (ho : ∀ i j, 0 �
   exact max_eq_right zero_le_one
 
 theorem kellyFraction_eq_kellyLinear {o : Matrix (Fin 2) (Fin 2) ℝ} (ho : ∀ i j, 0 ≤ o i j)
-    (h0 : o 0 1 < o 0 0) (h1 : o 1 0 < o 1 1) {pMinus pPlus p : ℝ} (hlMinus : kellyLinear o pMinus = 0)
+    (h0 : o 0 1 < o 0 0) (h1 : o 1 0 < o 1 1) {pMinus pPlus p : ℝ}
+    (hlMinus : kellyLinear o pMinus = 0)
     (hlPlus : kellyLinear o pPlus = 1) (hp : p ∈ Set.Icc pMinus pPlus) :
     kellyFraction o p = kellyLinear o p := by
   have hMinus := (kellyLinear_strictMono ho h0 h1).monotone hp.1
@@ -703,9 +765,9 @@ theorem kellyFraction_eq_kellyLinear {o : Matrix (Fin 2) (Fin 2) ℝ} (ho : ∀ 
   rw [min_eq_right (hPlus.trans hlPlus.le)]
   exact max_eq_right (hlMinus.symm.le.trans hMinus)
 
-/-- The Kuhn–Tucker inequality is an equality for every strategy exactly when `0 < p < 1` and the
-linear expression lies in `[0, 1]`. -/
-theorem kelly_ratio_eq_one_iff {o : Matrix (Fin 2) (Fin 2) ℝ} (ho : ∀ i j, 0 ≤ o i j)
+-- The Kuhn–Tucker inequality is an equality for every strategy exactly when `0 < p < 1` and the
+-- linear expression lies in `[0, 1]`.
+theorem kellyFraction_ratio_eq_one_iff {o : Matrix (Fin 2) (Fin 2) ℝ} (ho : ∀ i j, 0 ≤ o i j)
     (h0 : o 0 1 < o 0 0) (h1 : o 1 0 < o 1 1) {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
     (∀ f ∈ Set.Icc (0 : ℝ) 1,
       p * ((o *ᵥ ![f, 1 - f]) 0 / (o *ᵥ ![kellyFraction o p, 1 - kellyFraction o p]) 0) +
@@ -716,8 +778,8 @@ theorem kelly_ratio_eq_one_iff {o : Matrix (Fin 2) (Fin 2) ℝ} (ho : ∀ i j, 0
     ← mul_div_assoc]
   exact ratio_eq_one_iff (ho 0 1) (ho 1 0) (sub_pos.mpr h0) (sub_pos.mpr h1) hp0 hp1
 
-/-- The Kelly fraction is the unique maximizer of the two-environment growth rate over `[0, 1]`. -/
-theorem growthRate_two_le_kelly {o : Matrix (Fin 2) (Fin 2) ℝ} (ho : ∀ i j, 0 ≤ o i j)
+-- The Kelly fraction is the unique maximizer of the two-environment growth rate over `[0, 1]`.
+theorem growthRate_two_le_kellyFraction {o : Matrix (Fin 2) (Fin 2) ℝ} (ho : ∀ i j, 0 ≤ o i j)
     (h0 : o 0 1 < o 0 0) (h1 : o 1 0 < o 1 1) {p f : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
     (hf0 : 0 ≤ f) (hf1 : f ≤ 1) :
     growthRate o ![p, 1 - p] ![f, 1 - f] ≤
@@ -737,8 +799,8 @@ private lemma weights_two (g : StdSimplex ℝ (Fin 2)) :
   · simp only [Fin.mk_one, Fin.isValue, Matrix.cons_val_one, Matrix.cons_val_fin_one]
     linarith
 
-/-- For two environments with `P(X = 0) = p`, the Kelly strategies, the maximizers of the growth
-rate over the simplex, are exactly the strategies whose first coordinate is the Kelly fraction. -/
+-- For two environments with `P(X = 0) = p`, the Kelly strategies, the maximizers of the growth
+-- rate over the simplex, are exactly the strategies whose first coordinate is the Kelly fraction.
 theorem forall_growthRate_two_le_iff {o : Matrix (Fin 2) (Fin 2) ℝ} (ho : ∀ i j, 0 ≤ o i j)
     (h0 : o 0 1 < o 0 0) (h1 : o 1 0 < o 1 1) {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
     (f : StdSimplex ℝ (Fin 2)) :
@@ -756,11 +818,12 @@ theorem forall_growthRate_two_le_iff {o : Matrix (Fin 2) (Fin 2) ℝ} (ho : ∀ 
   · intro hmax
     have hle := hmax κ
     rw [weights_two κ, weights_two f, hκ0] at hle
-    have hge := (growthRate_two_le_kelly ho h0 h1 hp0 hp1 (hmem f).1 (hmem f).2).1
-    exact (growthRate_two_le_kelly ho h0 h1 hp0 hp1 (hmem f).1 (hmem f).2).2 (le_antisymm hge hle)
+    have hge := (growthRate_two_le_kellyFraction ho h0 h1 hp0 hp1 (hmem f).1 (hmem f).2).1
+    exact (growthRate_two_le_kellyFraction ho h0 h1 hp0 hp1 (hmem f).1 (hmem f).2).2
+      (le_antisymm hge hle)
   · intro hf g
     rw [weights_two g, weights_two f, hf]
-    exact (growthRate_two_le_kelly ho h0 h1 hp0 hp1 (hmem g).1 (hmem g).2).1
+    exact (growthRate_two_le_kellyFraction ho h0 h1 hp0 hp1 (hmem g).1 (hmem g).2).1
 
 end TwoEnvironments
 
@@ -775,7 +838,7 @@ open Set
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
   {W₀ V₀ : Ω → ℝ} {L : ℝ}
 
-/-- The uniform law on `[0, L]`. -/
+-- The uniform law on `[0, L]`.
 local notation "U" L => ProbabilityTheory.cond (volume : Measure ℝ) (Icc (0 : ℝ) L)
 
 private lemma volume_Icc_zero (L : ℝ) : volume (Icc (0 : ℝ) L) = ENNReal.ofReal L := by
@@ -796,7 +859,7 @@ private lemma unif_singleton (x : ℝ) : (U L) {x} = 0 := by
     measure_mono_null inter_subset_right (Real.volume_singleton)
   rw [this, mul_zero]
 
-/-- Joint law of two independent uniform initial sizes. -/
+-- Joint law of two independent uniform initial sizes.
 private lemma map_pair (hW : pdf.IsUniform W₀ (Icc 0 L) P) (hV : pdf.IsUniform V₀ (Icc 0 L) P)
     (hWV : IndepFun W₀ V₀ P) :
     P.map (fun ω => (W₀ ω, V₀ ω)) = (U L).prod (U L) := by
@@ -840,8 +903,8 @@ private lemma integral_id_unif (hL : 0 < L) : ∫ x, x ∂(U L) = L / 2 := by
   have := pdf.IsUniform.integral_of_Icc hL (pdf.IsUniform.cond (μ := volume) (s := Icc 0 L))
   simpa using this
 
-/-- A uniform initial size beats a uniform opponent scaled by `b / a` with probability at most
-`a / (2 b)`, strictly so when `a > b`. -/
+-- A uniform initial size beats a uniform opponent scaled by `b / a` with probability at most
+-- `a / (2 b)`, strictly so when `a > b`.
 private lemma prob_lt_le (hW : pdf.IsUniform W₀ (Icc 0 L) P) (hV : pdf.IsUniform V₀ (Icc 0 L) P)
     (hWV : IndepFun W₀ V₀ P) (hWm : Measurable W₀) (hVm : Measurable V₀) (hL : 0 < L)
     {a b : ℝ} (ha : 0 ≤ a) (hb : 0 < b) :
@@ -1039,12 +1102,26 @@ open Finset
 
 variable {k : ℕ} {Ω : Type*} [MeasurableSpace Ω]
 
-/-- **Competitive payoff of two bet-hedging lineages.** -/
+/-- **Competitive payoff of two bet-hedging lineages.** For a probability measure `P`, an
+environment sequence `X` and initial sizes `W₀` and `V₀`, the payoff
+`M_n(f, g) = P(V₀ W_n(g) < W₀ W_n(f))` is the probability that, after `n` generations of the same
+environments, the lineage with strategy `f` and initial size `W₀` outnumbers the lineage with
+strategy `g` and initial size `V₀`, where `W_n` is the lineage size.
+
+Source: O. Tal and T. D. Tran, "Adaptive bet-hedging revisited: considerations of risk and time
+horizon", Bulletin of Mathematical Biology 82 (2020), Article 50, Appendix I (Proposition 3). -/
 noncomputable def competitivePayoff (P : Measure Ω) (o : Matrix (Fin k) (Fin k) ℝ)
     (X : ℕ → Ω → Fin k) (W₀ V₀ : Ω → ℝ) (n : ℕ) (f g : Fin k → ℝ) : ℝ :=
   P.real {ω | V₀ ω * lineageSize o g (X · ω) n < W₀ ω * lineageSize o f (X · ω) n}
 
-/-- **Competitive bet-hedging game between two lineages.** -/
+/-- **Competitive bet-hedging game between two lineages.** In the two-environment model, each of
+two lineages chooses the probability `f ∈ [0, 1]` of phenotype `0`, that is the strategy
+`![f, 1 - f]`, and receives its competitive payoff against the other at horizon `n`: player `0`
+receives `M_n(σ 0, σ 1)` and player `1` receives `M_n(σ 1, σ 0)`, where `M_n` is the competitive
+payoff.
+
+Source: O. Tal and T. D. Tran, "Adaptive bet-hedging revisited: considerations of risk and time
+horizon", Bulletin of Mathematical Biology 82 (2020), Article 50, Appendix I. -/
 noncomputable def competitiveGame (P : Measure Ω) (o : Matrix (Fin 2) (Fin 2) ℝ)
     (X : ℕ → Ω → Fin 2) (W₀ V₀ : Ω → ℝ) (n : ℕ) :
     MathlibExt.GameTheory.StrategicGame (Fin 2) (fun _ => Set.Icc (0 : ℝ) 1) where
@@ -1091,8 +1168,8 @@ private lemma prob_path {X : ℕ → Ω → Fin k} (hind : iIndepFun X P) (n : �
   rw [measureReal_def, hset, h, ENNReal.toReal_prod]
   rfl
 
-/-- The payoff is an average over the environment paths of the probability that one fairly
-randomized initial size beats the other. -/
+-- The payoff is an average over the environment paths of the probability that one fairly
+-- randomized initial size beats the other.
 private lemma payoff_eq_sum {X : ℕ → Ω → Fin k} (hX : ∀ t, Measurable (X t))
     {W₀ V₀ : Ω → ℝ} (hWm : Measurable W₀) (hVm : Measurable V₀)
     (hWVX : IndepFun (fun ω => (W₀ ω, V₀ ω)) (fun ω t => X t ω) P)
@@ -1208,8 +1285,8 @@ private lemma envWeight_pos_of_pathWeight_pos {q : ℕ → ℝ} (hq01 : ∀ t, 0
     · linarith [(hq01 t).2]
   exact lt_of_le_of_ne hnn (Ne.symm hne)
 
-/-- AM–GM: nonnegative numbers with mean at most `1` have product at most `1`, with equality only
-when they all equal `1`. -/
+-- AM–GM: nonnegative numbers with mean at most `1` have product at most `1`, with equality only
+-- when they all equal `1`.
 private lemma prod_le_one_of_mean {n : ℕ} (hn : 0 < n) {S : Fin n → ℝ} (hS : ∀ t, 0 ≤ S t)
     (hmean : ∑ t, (1 / (n : ℝ)) * S t ≤ 1) :
     ∏ t, S t ≤ 1 ∧ (∏ t, S t = 1 → ∀ t, S t = 1) := by
@@ -1234,7 +1311,8 @@ private lemma prod_le_one_of_mean {n : ℕ} (hn : 0 < n) {S : Fin n → ℝ} (hS
   have hall := (Real.geom_mean_eq_arith_mean_weighted_iff_of_pos univ (fun _ => 1 / (n : ℝ)) S
     (fun _ _ => by positivity) hw (fun t _ => hS t)).mp heqmean
   have hconst : ∑ s, (1 / (n : ℝ)) * S s = S t := by
-    rw [Finset.sum_congr rfl fun s _ => by rw [hall s (mem_univ s) t (mem_univ t)], ← Finset.sum_mul,
+    rw [Finset.sum_congr rfl fun s _ => by rw [hall s (mem_univ s) t (mem_univ t)],
+      ← Finset.sum_mul,
       hw, one_mul]
   rw [← hconst, hmean1]
 
@@ -1279,7 +1357,7 @@ private lemma payoff_eq_pathSum {o : Matrix (Fin 2) (Fin 2) ℝ} {X : ℕ → Ω
   rw [prob_path hind, Finset.prod_congr rfl (fun (t : Fin n) _ => prob_env hX hq (t : ℕ) (x t))]
   rfl
 
-/-- The payoffs of two strategies against each other sum to at most `1`. -/
+-- The payoffs of two strategies against each other sum to at most `1`.
 private lemma payoff_add_le {o : Matrix (Fin 2) (Fin 2) ℝ} {X : ℕ → Ω → Fin 2}
     (hX : ∀ t, Measurable (X t)) (hind : iIndepFun X P) {q : ℕ → ℝ}
     (hq : ∀ t, P.real {ω | X t ω = 0} = q t) {W₀ V₀ : Ω → ℝ} {L : ℝ}
@@ -1302,9 +1380,9 @@ private lemma payoff_add_le {o : Matrix (Fin 2) (Fin 2) ℝ} {X : ℕ → Ω →
         exact mul_le_of_le_one_right (hπ0 x) (psi_add_le' hW hV hWV hWm hVm _ _)
     _ = 1 := sum_pathWeight q n
 
-/-- The competitive game for independent environments, with `P(X_t = 0) = q t`: against the
-Kelly fraction `f*` of the mean `q̄` over the horizon, every other strategy has payoff below
-`1 / 2`, and the payoffs of two strategies sum to at most `1`. -/
+-- The competitive game for independent environments, with `P(X_t = 0) = q t`: against the
+-- Kelly fraction `f*` of the mean `q̄` over the horizon, every other strategy has payoff below
+-- `1 / 2`, and the payoffs of two strategies sum to at most `1`.
 private lemma competition_core {o : Matrix (Fin 2) (Fin 2) ℝ} (ho : ∀ i j, 0 ≤ o i j)
     (h0 : o 0 1 < o 0 0) (h1 : o 1 0 < o 1 1) {X : ℕ → Ω → Fin 2} (hX : ∀ t, Measurable (X t))
     (hind : iIndepFun X P) {q : ℕ → ℝ} (hq : ∀ t, P.real {ω | X t ω = 0} = q t)
@@ -1331,11 +1409,11 @@ private lemma competition_core {o : Matrix (Fin 2) (Fin 2) ℝ} (ho : ∀ i j, 0
   have hc0 : (∃ t : Fin n, 0 < q t) → 0 < (o *ᵥ ![fK, 1 - fK]) 0 := by
     rintro ⟨t, ht⟩
     rw [hfK]
-    exact kelly_mulVec_zero_pos ho h0 h1 (mean_pos hq01 t.isLt ht)
+    exact mulVec_kellyFraction_zero_pos ho h0 h1 (mean_pos hq01 t.isLt ht)
   have hc1 : (∃ t : Fin n, q t < 1) → 0 < (o *ᵥ ![fK, 1 - fK]) 1 := by
     rintro ⟨t, ht⟩
     rw [hfK]
-    exact kelly_mulVec_one_pos ho h0 h1 (mean_lt_one hq01 t.isLt ht)
+    exact mulVec_kellyFraction_one_pos ho h0 h1 (mean_lt_one hq01 t.isLt ht)
   have hKpos : ∀ x : Fin n → Fin 2, 0 < pathWeight q x → 0 < pathSize o fK x := by
     intro x hx
     refine Finset.prod_pos fun t _ => ?_
@@ -1398,7 +1476,7 @@ private lemma competition_core {o : Matrix (Fin 2) (Fin 2) ℝ} (ho : ∀ i j, 0
         nsmul_eq_mul, mul_one, Fin.sum_univ_eq_sum_range (fun t => q t) n]
       field_simp
     rw [hsumS]
-    have := kelly_ratio_le ho h0 h1 hqb0 hqb1 hf.1 hf.2
+    have := kellyFraction_ratio_le ho h0 h1 hqb0 hqb1 hf.1 hf.2
     rw [← hfK] at this
     exact this
   obtain ⟨hprod_le, hprod_eq⟩ := prod_le_one_of_mean hn hS0 hmean
@@ -1517,8 +1595,8 @@ private lemma competition_core {o : Matrix (Fin 2) (Fin 2) ℝ} (ho : ∀ i j, 0
       simp only [hS, ← hqt, zero_mul, sub_zero, one_mul, zero_add] at hSt
       exact eq_of_mulVec_two_one_eq h1 ((div_eq_one_iff_eq hc.ne').mp hSt)
 
-/-- For independent environments, the Kelly fraction of the mean environment probability over the
-horizon is the unique Nash equilibrium of the competitive game. -/
+-- For independent environments, the Kelly fraction of the mean environment probability over the
+-- horizon is the unique Nash equilibrium of the competitive game.
 private lemma isNash_iff_core {o : Matrix (Fin 2) (Fin 2) ℝ} (ho : ∀ i j, 0 ≤ o i j)
     (h0 : o 0 1 < o 0 0) (h1 : o 1 0 < o 1 1) {X : ℕ → Ω → Fin 2} (hX : ∀ t, Measurable (X t))
     (hind : iIndepFun X P) {q : ℕ → ℝ} (hq : ∀ t, P.real {ω | X t ω = 0} = q t)
@@ -1571,8 +1649,8 @@ private lemma isNash_iff_core {o : Matrix (Fin 2) (Fin 2) ℝ} (ho : ∀ i j, 0 
     · rw [h 0, h 1, hself]
       exact hle g hg
 
-/-- `E[W_n(f) / W_n(f*)] = (p α₁ + (1 - p) α₂) ^ n` for i.i.d. environments, where
-`αᵢ = ōᵢ(f) / ōᵢ(f*)`. -/
+-- `E[W_n(f) / W_n(f*)] = (p α₁ + (1 - p) α₂) ^ n` for i.i.d. environments, where
+-- `αᵢ = ōᵢ(f) / ōᵢ(f*)`.
 private lemma integral_ratio_eq {o : Matrix (Fin 2) (Fin 2) ℝ} {X : ℕ → Ω → Fin 2}
     (hX : ∀ t, Measurable (X t)) (hind : iIndepFun X P) {p : ℝ}
     (hp : ∀ t, P.real {ω | X t ω = 0} = p) (n : ℕ) (f g : ℝ) :
@@ -1597,8 +1675,8 @@ private lemma integral_ratio_eq {o : Matrix (Fin 2) (Fin 2) ℝ} {X : ℕ → Ω
   simp only [hpath]
   rw [sum_pathWeight_mul_prod (fun _ => p) n α, Fin.prod_const]
 
-/-- Without fair randomization, the payoff is an average over environment paths of the indicator
-that one lineage outgrows the other. -/
+-- Without fair randomization, the payoff is an average over environment paths of the indicator
+-- that one lineage outgrows the other.
 private lemma prob_lt_eq_pathSum {o : Matrix (Fin 2) (Fin 2) ℝ} {X : ℕ → Ω → Fin 2}
     (hX : ∀ t, Measurable (X t)) (hind : iIndepFun X P) {q : ℕ → ℝ}
     (hq : ∀ t, P.real {ω | X t ω = 0} = q t) (n : ℕ) (f g : ℝ) :
@@ -1646,10 +1724,10 @@ private lemma sum_fin_two (F : (Fin 2 → Fin 2) → ℝ) :
   ring_nf
   rfl
 
-/-- Without fair randomization, the best response need not be the Kelly fraction, and it depends
-on the opponent and on the horizon: for `o = diag(2, 2)` and `p = 3 / 5`, the Kelly fraction
-`3 / 5` is a best response against `1 / 2` at horizon `1` and against `9 / 10` at horizon `2`, but
-not against `9 / 10` at horizon `1`, where `f = 1` does better. -/
+-- Without fair randomization, the best response need not be the Kelly fraction, and it depends
+-- on the opponent and on the horizon: for `o = diag(2, 2)` and `p = 3 / 5`, the Kelly fraction
+-- `3 / 5` is a best response against `1 / 2` at horizon `1` and against `9 / 10` at horizon
+-- `2`, but not against `9 / 10` at horizon `1`, where `f = 1` does better.
 private lemma without_randomization {X : ℕ → Ω → Fin 2} (hX : ∀ t, Measurable (X t))
     (hind : iIndepFun X P) (hq : ∀ t, P.real {ω | X t ω = 0} = 3 / 5) :
     kellyFraction !![2, 0; 0, 2] (3 / 5) = 3 / 5 ∧
@@ -1689,7 +1767,8 @@ private lemma without_randomization {X : ℕ → Ω → Fin 2} (hX : ∀ t, Meas
           lineageSize !![2, 0; 0, 2] ![f, 1 - f] (X · ω) 2} =
         9 / 25 * (if 2 * g * (2 * g) < 2 * f * (2 * f) then 1 else 0) +
           12 / 25 * (if 2 * g * (2 * (1 - g)) < 2 * f * (2 * (1 - f)) then 1 else 0) +
-          4 / 25 * (if 2 * (1 - g) * (2 * (1 - g)) < 2 * (1 - f) * (2 * (1 - f)) then 1 else 0) := by
+          4 / 25 *
+            (if 2 * (1 - g) * (2 * (1 - g)) < 2 * (1 - f) * (2 * (1 - f)) then 1 else 0) := by
     intro f g
     rw [prob_lt_eq_pathSum hX hind hq, sum_fin_two]
     simp [pathWeight, pathSize, envWeight, Fin.prod_univ_two, mul_comm]
@@ -1718,52 +1797,49 @@ open Finset
 
 /-- **Kelly bet-hedging as the unique competitive equilibrium.** Let `P` be a probability measure.
 
-* **`k` environments.** Let `o` be a `k × k` fitness matrix (phenotype `j` has fitness `o i j` in
-  environment `i`) with `0 ≤ o i j`, `o i j < o i i` for `j ≠ i` and `1 < o i i`, and let the
-  environments `X t` be independent with `P(X t = i) = p i` for a point `p` of the simplex. Write
-  `ō i(f) = ∑ j, o i j * f j` and `W_n(f) = ∏_{t < n} ō (X t)(f)` (`lineageSize`). Then for every
-  strategy `f` of the simplex: `W_n(f) = ∏ i, ō i(f) ^ H_i` with `H_i` the number of
-  generations `t < n` with `X t = i`; almost surely `W_n(f) ^ (1 / n)` tends to the growth rate
-  `G(f) = ∏ i, ō i(f) ^ p i` (`growthRate`); a Kelly strategy, maximizing `G` over the simplex,
-  exists; and `f` maximizes `G` exactly when `G(f) > 0` and `f` maximizes `E[log W_1]` among
-  the strategies of positive growth rate.
+* **`k` environments.** Let `o` be a `k × k` fitness matrix, phenotype `j` having fitness `o i j`
+  in environment `i`, with `0 ≤ o i j`, `o i j < o i i` for `j ≠ i` and `1 < o i i`, and let the
+  environments `X t` be measurable and independent with `P(X t = i) = p i`, for a point `p` of
+  the simplex. Write `ō_i(f) = ∑ j, o i j * f j` and `W_n(f) = ∏_{t < n} ō_{X t}(f)`, the
+  lineage size. Then for every strategy `f` of the simplex: `W_n(f) = ∏ i, ō_i(f) ^ H_i`, with
+  `H_i` the number of generations `t < n` with `X t = i`; almost surely `W_n(f) ^ (1 / n)` tends
+  to the growth rate `G(f) = ∏ i, ō_i(f) ^ p i`; a Kelly strategy, maximizing `G` over the
+  simplex, exists; and `f` maximizes `G` exactly when `G(f) > 0` and `f` maximizes `E[log W_1]`
+  among the strategies of positive growth rate.
 * **Two environments.** Index the environments and the phenotypes `1, 2` by `0, 1`, and let
-  `0 ≤ o i j`, `o 0 1 < o 0 0`, `o 1 0 < o 1 1`, `1 < o 0 0` and `1 < o 1 1`. For
-  `p ∈ [0, 1]`, the probability of the first environment, the strategies maximizing
-  `G = growthRate o ![p, 1 - p]` over the simplex are exactly those whose first coordinate is the
-  Kelly fraction `f_Kelly(p)` (`kellyFraction`). With
-  `ℓ(p) = (1 - p) o₀₁ / (o₀₁ - o₀₀) + p o₁₁ / (o₁₁ - o₁₀)` (`kellyLinear`), if `ℓ(p₋) = 0` and
-  `ℓ(p₊) = 1`, then `f_Kelly(p) = ℓ(p)` for `p ∈ [p₋, p₊]`, `f_Kelly(p) = 0` for `p ≤ p₋` and
-  `f_Kelly(p) = 1` for `p ≥ p₊`.
-* **The competitive game.** Let the environments be independent with `P(X t = 0) = p`, and let the
-  initial sizes `W₀` and `V₀` be measurable, independent, uniform on `[0, L]` for some `L > 0`, and
-  independent of the environment sequence. Write `f* = f_Kelly(p)` and
-  `M_n(f, g) = P(V₀ W_n(g) < W₀ W_n(f))` (`competitivePayoff`), strategies `f ∈ [0, 1]` standing
-  for `![f, 1 - f]`. Then for every horizon `n`: `E[W_n(f) / W_n(f*)] ≤ 1` for every `f ∈ [0, 1]`;
-  `M_n(f, g) + M_n(g, f) ≤ 1` for all real `f` and `g`; and if `n ≥ 1`, the expectation
+  `0 ≤ o i j`, `o₀₁ < o₀₀`, `o₁₀ < o₁₁`, `1 < o₀₀` and `1 < o₁₁`. For `p ∈ [0, 1]`, the
+  probability of environment `0`, the strategies maximizing `G = growthRate o ![p, 1 - p]` over
+  the simplex are exactly those whose coordinate `0` is the Kelly fraction `f_Kelly(p)`. With
+  `ℓ(p) = (1 - p) o₀₁ / (o₀₁ - o₀₀) + p o₁₁ / (o₁₁ - o₁₀)`, if `ℓ(p₋) = 0` and `ℓ(p₊) = 1`, then
+  `f_Kelly(p) = ℓ(p)` for `p ∈ [p₋, p₊]`, `f_Kelly(p) = 0` for `p ≤ p₋` and `f_Kelly(p) = 1` for
+  `p ≥ p₊`.
+* **The competitive game.** Let the environments also be measurable and independent with
+  `P(X t = 0) = p`, and let the initial sizes `W₀` and `V₀` be measurable, independent, uniform on
+  `[0, L]` for some `L > 0`, and jointly independent of the environment sequence. Write
+  `f* = f_Kelly(p)` and `M_n(f, g) = P(V₀ W_n(g) < W₀ W_n(f))`, the competitive payoff, a number
+  `f` standing for the strategy `![f, 1 - f]`. Then for every horizon `n`:
+  `E[W_n(f) / W_n(f*)] ≤ 1` for every `f ∈ [0, 1]`, and `M_n(f, g) + M_n(g, f) ≤ 1` for all real
+  `f` and `g`. If moreover `n ≥ 1`, then: for `ℓ(p₋) = 0` and `ℓ(p₊) = 1`, the expectation
   `E[W_n(f) / W_n(f*)]` equals `1` for every `f ∈ [0, 1]` exactly when `0 < p < 1` and
-  `p₋ ≤ p ≤ p₊` (for `ℓ(p₋) = 0` and `ℓ(p₊) = 1`), `M_n(f*, f*) = 1 / 2 > M_n(f, f*)` for every
-  `f ∈ [0, 1]` with `f ≠ f*`, and the Nash equilibria of the game (`competitiveGame`) are exactly
-  the profile in which both lineages play `f*`.
-* **Independent, not identically distributed environments.** If instead `P(X t = 0) = q t`,
-  then for every horizon `n ≥ 1`, with `f*` the Kelly fraction of the mean
-  `(∑_{t < n} q t) / n`, again `M_n(f*, f*) = 1 / 2 > M_n(f, f*)` for every `f ∈ [0, 1]` with
-  `f ≠ f*`, and both lineages playing `f*` is the unique Nash equilibrium.
-* **Without fair randomization.** The best response for the payoff `P(W_n(g) < W_n(f))` need not
-  be the Kelly fraction and depends on `g` and `n`: for `o = !![2, 0; 0, 2]` and independent
-  environments with `P(X t = 0) = 3 / 5`, the Kelly fraction is `3 / 5`; against `g = 9 / 10` at
-  horizon `1` the strategy `1` does better than `3 / 5`; and `3 / 5` is a best response among the
-  strategies `f ∈ [0, 1]` against `g = 1 / 2` at horizon `1` and against `g = 9 / 10` at
-  horizon `2`.
+  `p₋ ≤ p ≤ p₊`; `M_n(f*, f*) = 1 / 2` and `M_n(f, f*) < 1 / 2` for every `f ∈ [0, 1]` with
+  `f ≠ f*`; and a profile of the competitive game is a Nash equilibrium exactly when both lineages
+  play `f*`.
+* **Independent, not identically distributed environments.** If instead `P(X t = 0) = q t`, then
+  for every horizon `n ≥ 1`, with `f*` the Kelly fraction of the mean `(∑_{t < n} q t) / n`,
+  again `M_n(f*, f*) = 1 / 2`, `M_n(f, f*) < 1 / 2` for every `f ∈ [0, 1]` with `f ≠ f*`, and a
+  profile is a Nash equilibrium exactly when both lineages play `f*`.
+* **Without fair randomization.** For the payoff `P(W_n(g) < W_n(f))` the best response need not
+  be the Kelly fraction, and it depends on `g` and `n`: for the fitness matrix `o = diag(2, 2)`
+  and measurable independent environments with `P(X t = 0) = 3 / 5`, the Kelly fraction is
+  `3 / 5`; against `g = 9 / 10` at horizon `1` the strategy `1` does strictly better than `3 / 5`;
+  and `3 / 5` does at least as well as every `f ∈ [0, 1]` against `g = 1 / 2` at horizon `1` and
+  against `g = 9 / 10` at horizon `2`.
 
 Source: O. Tal and T. D. Tran, "Adaptive bet-hedging revisited: considerations of risk and time
 horizon", Bulletin of Mathematical Biology 82 (2020), Article 50, Eqs. (2)–(5), Appendix A,
-Appendices G–I (Propositions 1–4) and Appendix M. The equality case of the first claim of the
-game holds on the closed interval `[p₋, p₊]`, as the proof of Proposition 2 gives, except at the
-deterministic environments `p ∈ {0, 1}`; the uniform law on `[0, L]` makes
-`P(r W₀ > V₀) ≤ r / 2`, as the competitive optimality argument of R. M. Bell and T. M. Cover
-("Competitive optimality of logarithmic investment", Mathematics of Operations Research 5 (1980)
-161–166) needs. -/
+Appendices G–I (Propositions 1–4) and Appendix M; the argument is the competitive optimality
+argument of R. M. Bell and T. M. Cover, "Competitive optimality of logarithmic investment",
+Mathematics of Operations Research 5 (1980), 161–166. -/
 theorem kelly_betHedging_unique_competitive_equilibrium {Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) [IsProbabilityMeasure P] :
     (∀ (k : ℕ) (o : Matrix (Fin k) (Fin k) ℝ) (p : StdSimplex ℝ (Fin k)) (X : ℕ → Ω → Fin k),
@@ -1872,7 +1948,7 @@ theorem kelly_betHedging_unique_competitive_equilibrium {Ω : Type*} [Measurable
         (by first | exact hf.2 | exact hK.2) _
     refine ⟨fun f hf => ?_, payoff_add_le hX hind hp hW hV hWm hVm hWV hWVX n, fun hn => ?_⟩
     · rw [integral_ratio_eq hX hind hp n f (kellyFraction o p)]
-      exact pow_le_one₀ (hS0 f hf) (kelly_ratio_le ho h0 h1 hp01.1 hp01.2 hf.1 hf.2)
+      exact pow_le_one₀ (hS0 f hf) (kellyFraction_ratio_le ho h0 h1 hp01.1 hp01.2 hf.1 hf.2)
     · obtain ⟨hself, hltK, -, -⟩ := competition_core ho h0 h1 hX hind (q := fun _ => p) hp hL hW
         hV hWm hVm hWV hWVX hn (kellyFraction o p) (by rw [hmean hn])
       refine ⟨fun pMinus pPlus hlm hlp => ?_, hself, hltK, fun σ =>
@@ -1888,7 +1964,7 @@ theorem kelly_betHedging_unique_competitive_equilibrium {Ω : Type*} [Measurable
             (1 - p) * ((o *ᵥ ![f, 1 - f]) 1 /
               (o *ᵥ ![kellyFraction o p, 1 - kellyFraction o p]) 1) = 1) from
         forall₂_congr fun f hf => pow_eq_one_iff_of_nonneg (hS0 f hf) hn.ne',
-        kelly_ratio_eq_one_iff ho h0 h1 hp01.1 hp01.2, ← hlm, ← hlp,
+        kellyFraction_ratio_eq_one_iff ho h0 h1 hp01.1 hp01.2, ← hlm, ← hlp,
         (kellyLinear_strictMono ho h0 h1).le_iff_le, (kellyLinear_strictMono ho h0 h1).le_iff_le]
   · intro o q X W₀ V₀ L ho h0 h1 _ _ hX hind hq hL hWm hVm hW hV hWV hWVX n hn fK
     obtain ⟨hself, hltK, -, -⟩ := competition_core ho h0 h1 hX hind hq hL hW hV hWm hVm hWV hWVX
