@@ -143,20 +143,5 @@ theorem_wanted card_dec_lucky_spot_eq_sum (n : ℕ) (j : Fin n) :
           Nat.choose (n - i + j.val) j.val *
           Nat.choose (n - j.val + i - 2) (i - 1)
 
-/-- **Expected number of lucky cars in weakly decreasing parking functions.** For $n \ge 1$, the
-sum of the numbers of lucky cars over all weakly decreasing parking functions $f$ of length $n$
-(those with $f(0) \ge f(1) \ge \dots \ge f(n-1)$), divided by the Catalan number $C_n$, equals
-$\frac{n+1}{2}$.
-
-There are $C_n$ weakly decreasing parking functions of length $n$, so this is the expected number
-of lucky cars, which equals the expected number of lucky spots.
-
-Source: Steve Butler et al., "Lucky Cars and Lucky Spots in
-Parking Functions", Theorem 25. -/
-theorem_wanted expected_lucky_dec (n : ℕ) (hn : 1 ≤ n) :
-    ((∑ f ∈ Finset.univ.filter (fun f : Fin n → Fin n =>
-        IsParkingFunction n f ∧ Antitone f),
-      (luckyCount f : ℚ)) / (catalan n : ℚ)) =
-      ((n : ℚ) + 1) / 2
 
 end MathlibExt.Combinatorics.Enumerative.LuckyCarsWanted

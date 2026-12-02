@@ -13,6 +13,7 @@ public import MathlibExt.Combinatorics.Enumerative.Partition.ExtremalDiagonalSeq
 public import MathlibExt.Combinatorics.Enumerative.Partition.VnArrangementCountConsecutive
 public import Mathlib.Data.Nat.Choose.Multinomial
 public import Mathlib.Data.Int.Interval
+public import MathlibExt.Combinatorics.Enumerative.Partition.DiagonalMaxPartitionSpec
 
 /-!
 # Diagonal sequences of integer partitions
@@ -32,20 +33,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- **Increments of the diagonal sequence.** Let $\alpha$ be a partition of $n$ with diagonal
-sequence $(d_k)_{k \ge 0}$, where $d_0 = 0$, and let $k \ge 0$. Then $d_{k+1} \le d_k + 1$, with
-equality if and only if $d_j = j$ for every $j$ with $1 \le j \le k + 1$. Moreover, if
-$d_{k+1} \le d_k$, then $d_{k+2} \le d_{k+1}$.
-
-Source: Michael Neubauer and Harmony Vargas, *Diagonal Sequences of Integer Partitions*,
-INTEGERS 25 (2025), Article A60, Lemma 1. -/
-public theorem_wanted diagonalSequence_succ_le_and_antitone {n : ℕ} (p : Nat.Partition n)
-    (k : ℕ) :
-    (diagonalSequence p.parts (k + 1) ≤ diagonalSequence p.parts k + 1 ∧
-      (diagonalSequence p.parts (k + 1) = diagonalSequence p.parts k + 1 ↔
-        ∀ j ∈ Finset.Icc 1 (k + 1), diagonalSequence p.parts j = j)) ∧
-    (diagonalSequence p.parts (k + 1) ≤ diagonalSequence p.parts k →
-      diagonalSequence p.parts (k + 2) ≤ diagonalSequence p.parts (k + 1))
 
 /-- **Existence and uniqueness of the diagonal normal form.** Write $v^{(m)}$ for $m$ copies of
 $v$. For every partition $\alpha$ of $n \ge 1$ there are an integer $q > 0$ and natural numbers
@@ -66,25 +53,6 @@ public theorem_wanted exists_unique_diagonalNormalForm {n : ℕ} (hn : 0 < n)
         diagonalSequence p.parts = diagonalOfList (diagonalNormalForm q' s') →
         q' = q ∧ ∀ k ∈ Finset.Icc 1 q, s' k = s k
 
-/-- **The maximal partition has the prescribed diagonal normal form.** Let $q > 0$ and let
-$s_1, \dots, s_q$ be natural numbers with $q(q+1)/2 + \sum_{k=1}^{q} k s_k = n$, and let
-$\bar\alpha = (\bar\alpha_1, \dots, \bar\alpha_q)$ with
-$\bar\alpha_i = q - i + 1 + \sum_{k=i}^{q} s_k$. Then the entries of $\bar\alpha$ are positive,
-sum to $n$ and are strictly decreasing; the diagonal sequence of $\bar\alpha$ is
-$(1, 2, \dots, q, q^{(s_q)}, (q-1)^{(s_{q-1})}, \dots, 1^{(s_1)})$ followed by zeros, where
-$v^{(m)}$ denotes $m$ copies of $v$; $s_i = \bar\alpha_i - \bar\alpha_{i+1} - 1$ for
-$1 \le i < q$; and $s_q = \bar\alpha_q - 1$.
-
-Source: Michael Neubauer and Harmony Vargas, *Diagonal Sequences of Integer Partitions*,
-INTEGERS 25 (2025), Article A60, Proposition 1. -/
-public theorem_wanted diagonalMaxPartition_spec (n q : ℕ) (hq : 0 < q) (s : ℕ → ℕ)
-    (hn : q * (q + 1) / 2 + ∑ k ∈ Finset.Icc 1 q, k * s k = n) :
-    ((diagonalMaxPartition q s).sum = n ∧ ∀ x ∈ diagonalMaxPartition q s, 0 < x) ∧
-    (diagonalMaxPartition q s).SortedGT ∧
-    diagonalSequence ↑(diagonalMaxPartition q s) = diagonalOfList (diagonalNormalForm q s) ∧
-    (∀ i ∈ Finset.Ico 1 q, s i =
-      (diagonalMaxPartition q s).getD (i - 1) 0 - (diagonalMaxPartition q s).getD i 0 - 1) ∧
-    s q = (diagonalMaxPartition q s).getD (q - 1) 0 - 1
 
 /-- **Repeated parts and large gaps in a diagonal class.** Let $q \ge 0$ and
 $s_1, \dots, s_q \ge 0$ be natural numbers, write $v^{(m)}$ for $m$ copies of $v$, and let
@@ -142,19 +110,6 @@ public theorem_wanted sum_sq_add_sum_sq_conjugate_eq {n : ℕ} (p : Nat.Partitio
         (β.parts.map (· ^ 2)).sum + ((conjugateParts β.parts).map (· ^ 2)).sum =
           (p.parts.map (· ^ 2)).sum + ((conjugateParts p.parts).map (· ^ 2)).sum
 
-/-- **Conjugation reverses majorization.** For partitions $\alpha$ and $\beta$ of $n$, with parts
-listed in decreasing order, $\alpha$ majorizes $\beta$ if and only if the conjugate partition
-$\beta^*$ majorizes the conjugate partition $\alpha^*$, again with parts listed in decreasing
-order.
-
-This is Theorem 7.B.5 of Marshall, Olkin and Arnold, as quoted in the source.
-
-Source: Michael Neubauer and Harmony Vargas, *Diagonal Sequences of Integer Partitions*,
-INTEGERS 25 (2025), Article A60, proof of Proposition 5 (citing [4], Theorem 7.B.5). -/
-public theorem_wanted partitionMajorizes_iff_conjugate {n : ℕ} (α β : Nat.Partition n) :
-    PartitionMajorizes (α.parts.sort (· ≥ ·)) (β.parts.sort (· ≥ ·)) ↔
-      PartitionMajorizes ((conjugateParts β.parts).sort (· ≥ ·))
-        ((conjugateParts α.parts).sort (· ≥ ·))
 
 /-- **The diagonal class lies between the maximal and minimal partitions in majorization.** Let
 $p$ be a partition of $n$, let $q$ be a natural number and $s = (s_k)$ a sequence of natural
