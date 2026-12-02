@@ -9,13 +9,14 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Bioinformatics.Assembly.BidirectedDeBruijn
-public import MathlibExt.NumberTheory.ModInverseSwitching
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
-public import Mathlib.Data.List.SplitBy
 public import Mathlib.Data.Nat.Digits.Defs
 public import Mathlib.Data.Set.Card
+public import Mathlib.InformationTheory.Hamming
+import MathlibExt.NumberTheory.ModInverseSwitching
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Data.List.SplitBy
 import Mathlib.Data.Nat.Prime.Basic
 
 /-!
@@ -267,7 +268,7 @@ theorem xor_lt_four_pow {k x y : ℕ} (hx : x < 4 ^ k) (hy : y < 4 ^ k) : x ^^^ 
 theorem affineHashInv_lt {k a' b : ℕ} (hb : b < 4 ^ k) (y : ℕ) : affineHashInv k a' b y < 4 ^ k :=
   rotHalves_lt (xor_lt_four_pow (Nat.mod_lt _ (by positivity)) hb)
 
-theorem mul_mod_cancel {k a a' z : ℕ} (ha' : a * a' ≡ 1 [MOD 4 ^ k]) (hz : z < 4 ^ k) :
+theorem mul_mod_four_pow_cancel {k a a' z : ℕ} (ha' : a * a' ≡ 1 [MOD 4 ^ k]) (hz : z < 4 ^ k) :
     a' * (a * z % 4 ^ k) % 4 ^ k = z := by
   have h : a * a' * z ≡ 1 * z [MOD 4 ^ k] := ha'.mul_right z
   rw [Nat.mul_mod, Nat.mod_mod, ← Nat.mul_mod]
@@ -277,8 +278,8 @@ theorem mul_mod_cancel {k a a' z : ℕ} (ha' : a * a' ≡ 1 [MOD 4 ^ k]) (hz : z
 theorem affineHashInv_affineHash {k a a' b x : ℕ} (ha' : a * a' ≡ 1 [MOD 4 ^ k])
     (hb : b < 4 ^ k) (hx : x < 4 ^ k) : affineHashInv k a' b (affineHash k a b x) = x := by
   unfold affineHashInv affineHash
-  rw [mul_mod_cancel ha' (xor_lt_four_pow (rotHalves_lt hx) hb), Nat.xor_assoc, Nat.xor_self,
-    Nat.xor_zero, rotHalves_rotHalves hx]
+  rw [mul_mod_four_pow_cancel ha' (xor_lt_four_pow (rotHalves_lt hx) hb), Nat.xor_assoc,
+    Nat.xor_self, Nat.xor_zero, rotHalves_rotHalves hx]
 
 theorem affineHash_affineHashInv {k a a' b y : ℕ} (ha' : a * a' ≡ 1 [MOD 4 ^ k])
     (hb : b < 4 ^ k) (hy : y < 4 ^ k) : affineHash k a b (affineHashInv k a' b y) = y := by
@@ -383,7 +384,7 @@ theorem lt_two_pow_ceil_logb {h c : ℕ} (hc : c ≤ h) :
 /-! ### Hamming distance one -/
 
 -- `u` and `v` are at Hamming distance `1`: they have the same length and exactly one position
--- where their letters differ.
+-- where their letters differ (`hammingOne_iff_hammingDist` restates this with `hammingDist`).
 def HammingOne {α : Type*} [DecidableEq α] (u v : List α) : Prop :=
   u.length = v.length ∧ (u.zip v).countP (fun q => q.1 != q.2) = 1
 
@@ -451,6 +452,23 @@ theorem hammingOne_iff {u v : List α} :
     induction p with
     | nil => simp [hab, countP_zip_self]
     | cons c p ih => simpa [List.countP_cons] using ih
+
+theorem countP_zip_eq_hammingDist :
+    ∀ {u v : List α} (h : u.length = v.length),
+      (u.zip v).countP (fun q => q.1 != q.2) = hammingDist u.get (v.get ∘ Fin.cast h)
+  | [], [], _ => by simp [hammingDist]
+  | a :: u, b :: v, h => by
+      have h' : u.length = v.length := by simpa using h
+      rw [List.zip_cons_cons, List.countP_cons, countP_zip_eq_hammingDist h', hammingDist,
+        hammingDist, Finset.card_filter, Finset.card_filter]
+      erw [Fin.sum_univ_succ (n := u.length)]
+      by_cases hab : a = b <;> simp [hab, Fin.val_succ, add_comm]
+
+-- Hamming distance one in Mathlib's sense of the number of positions where the letters differ.
+theorem hammingOne_iff_hammingDist {u v : List α} (h : u.length = v.length) :
+    HammingOne u v ↔ hammingDist u.get (v.get ∘ Fin.cast h) = 1 := by
+  rw [HammingOne, countP_zip_eq_hammingDist h]
+  exact ⟨fun hh => hh.2, fun hh => ⟨h, hh⟩⟩
 
 theorem hammingOne_append_left {p u v : List α} :
     HammingOne (p ++ u) (p ++ v) ↔ HammingOne u v := by
