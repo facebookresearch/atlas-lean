@@ -22,6 +22,7 @@ Continuous-time processes with continuous paths or independent increments: the c
 - [Capacity-two chordal Loewner trace and Hausdorff gauge](capacity-two-sle-trace.md)
 - [Yamada–Watanabe approximating functions](yamada-watanabe-approximating-functions/README.md)
 - [One-dimensional diffusions](one-dimensional-diffusions/README.md)
+- [Affine and polynomial processes](affine-and-polynomial-processes/README.md)
 
 ## Related topics
 
