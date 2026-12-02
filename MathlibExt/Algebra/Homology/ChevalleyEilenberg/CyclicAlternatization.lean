@@ -11,7 +11,6 @@ module
 
 public import MathlibExt.Algebra.Homology.Hochschild.Matrix.ConnesTrace
 public import MathlibExt.Algebra.Homology.ChevalleyEilenberg.Canonical
-public import MathlibExt.Algebra.Homology.ChainComplex.PositiveTail
 public import MathlibExt.Algebra.Homology.HomologicalComplexRescaling
 public import Mathlib.GroupTheory.Perm.Fin
 public import MathlibExt.GroupTheory.Perm.CyclicFirstCoordinate
