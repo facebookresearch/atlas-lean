@@ -72,6 +72,17 @@ one, and people and agents follow the same steps:
    those, including those an older pull request names, in its title, branch or
    code, by the end of a declaration's name that no other task shares, and the
    tasks of pull requests merged into `main` since `tasks.json` was computed.
+   It also skips a statement whose page links no declaration yet when a Lean
+   pull request merged into `main` earlier names it on its `Graph:` line: one
+   that adds Lean to one of the libraries and changes no graph file but the
+   annotation files of `blueprint/links/`, and, if it changes one, names it on
+   its `Tasks:` line too. The picker takes that as the pull request having taken
+   the task, and the page as waiting for the graph to link it
+   ([Graph-sync batches](docs/BLUEPRINT.md#graph-sync-batches)). This check is
+   best effort: it finds such pull requests with GitHub's search, so only with a
+   token, and only for the statements it is about to print. Its counts of taken
+   and free tasks leave it out; `--json` lists the statements it skips under
+   `waiting`, as `taken_by`, with how many it looked up as `looked_up`.
 3. Open a draft pull request early, with the task's article id in its body, so
    that others see the task is taken. Mark it ready for review when it is done,
    or close it if you stop.

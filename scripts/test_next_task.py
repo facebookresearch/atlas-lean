@@ -22,6 +22,7 @@ from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ci_scope  # noqa: E402
 import next_task  # noqa: E402
 
 REPO = "facebookresearch/atlas-lean"
@@ -68,13 +69,18 @@ TASKS = {"schema": "autoform-work/v2", "open_statements": False, "source_revisio
 
 
 def pull(number: int, title: str = "", body: str | None = "", branch: str = "topic", merged_at: str | None = None,
-         updated_at: str = "2026-11-21T00:00:00Z", base: str = "main", html: str | None = None) -> dict:
+         updated_at: str = "2026-11-21T00:00:00Z", base: str = "main", html: str | None = None,
+         edited_at: str | None = None, files: tuple[str, ...] = ()) -> dict:
     """A pull request as the API lists it with next_task.RENDERED: *html* is its body as GitHub renders it, by default
-    a paragraph of text, which holds no code."""
+    a paragraph of text, which holds no code; *edited_at* is when its description was last edited, if ever, and
+    *files* the files it changes: a path, to which it adds a line, or a path, the lines it adds and how it changes
+    it."""
     if html is None and body:
         html = f"<p>{escape(body)}</p>"
     return {"number": number, "title": title, "body": body, "body_html": html, "head": {"ref": branch},
-            "base": {"ref": base}, "merged_at": merged_at, "updated_at": updated_at}
+            "base": {"ref": base}, "merged_at": merged_at, "updated_at": updated_at, "edited_at": edited_at,
+            "files": [{"path": file, "additions": 1, "changeType": "MODIFIED"} if isinstance(file, str) else
+                      dict(zip(("path", "additions", "changeType"), file)) for file in files]}
 
 
 def inline(body: str) -> str:
@@ -123,6 +129,9 @@ class Site:
         self.asked: list[list[int]] = []
         self.listings: list[str | None] = []
         self.open_listings: list[str | None] = []
+        # The article ids each search by article id names, in order, and the further pages of files read.
+        self.id_searches: list[list[str]] = []
+        self.file_pages: list[tuple[int, str]] = []
 
     @classmethod
     def pull_page(cls, rows: list[dict], more: bool, cursor: str | None) -> bytes:
@@ -146,6 +155,10 @@ class Site:
             sent = json.loads(data)
             if "pullRequests(states: [OPEN]" in sent["query"]:
                 return self.open_listing(sent)
+            if "search(query: $q, type: ISSUE" in sent["query"]:
+                return self.id_search(sent)
+            if "pullRequest(number: $number)" in sent["query"]:
+                return self.file_listing(sent)
             return self.listing(sent) if "pullRequests(states: [MERGED]" in sent["query"] else self.graphql_answer(sent)
         if url.startswith(next_task.API):
             self.media.append(media)
@@ -166,6 +179,29 @@ class Site:
         self.searched.append((terms[4], len(found), page))
         return {"total_count": len(found), "incomplete_results": False,
                 "items": [{"number": number} for number in found[(page - 1) * 100:page * 100]]}
+
+    def id_search(self, sent: dict) -> bytes:
+        """GitHub's search of the pull requests merged into main that name some of the article ids of its query, as
+        GraphQL answers it: those of *merged* whose title, body or branch name holds one, a page after a cursor at a
+        time. A query is checked to be one GitHub takes: at most 256 characters and five operators."""
+        query, after = sent["variables"]["q"], sent["variables"]["after"]
+        terms = query.split()
+        assert terms[:4] == [f"repo:{REPO}", "is:pr", "is:merged", "base:main"], query
+        ids = terms[4::2]
+        assert terms[5::2] == ["OR"] * (len(ids) - 1), query
+        assert len(query) <= 256 and len(ids) <= 6 and all(re.fullmatch(r"af_[0-9a-f]{24}", id_) for id_ in ids), query
+        if after is None:
+            self.id_searches.append(ids)
+        found = [row for _, row in sorted(self.merged.items())
+                 if row["base"]["ref"] == "main" and row["merged_at"]
+                 and any(id_ in "\n".join(part or "" for part in (row["title"], row["body"], row["head"]["ref"]))
+                         .lower() for id_ in ids)]
+        at = int(after or 0)
+        page = found[at:at + 100]
+        return json.dumps({"data": {"search": {
+            "issueCount": len(found),
+            "pageInfo": {"endCursor": str(at + len(page)), "hasNextPage": at + 100 < len(found)},
+            "nodes": [self.graphql(row) for row in page]}}}).encode()
 
     def listing(self, sent: dict) -> bytes:
         variables, query = sent["variables"], sent["query"]
@@ -199,7 +235,22 @@ class Site:
     @staticmethod
     def graphql(row: dict) -> dict:
         return {"number": row["number"], "title": row["title"], "body": row["body"], "bodyHTML": row["body_html"],
-                "headRefName": row["head"]["ref"], "baseRefName": row["base"]["ref"], "mergedAt": row["merged_at"]}
+                "headRefName": row["head"]["ref"], "baseRefName": row["base"]["ref"], "mergedAt": row["merged_at"],
+                "lastEditedAt": row.get("edited_at"), "files": Site.files(row, 0)}
+
+    @staticmethod
+    def files(row: dict, at: int) -> dict:
+        """A page of the files of the pull request *row*, 100 from the *at*th, after a cursor that is that number."""
+        files = row.get("files", [])
+        return {"totalCount": len(files), "nodes": files[at:at + 100],
+                "pageInfo": {"endCursor": str(at + 100), "hasNextPage": at + 100 < len(files)}}
+
+    def file_listing(self, sent: dict) -> bytes:
+        variables = sent["variables"]
+        assert (variables["owner"], variables["name"]) == ("facebookresearch", "atlas-lean")
+        self.file_pages.append((variables["number"], variables["files"]))
+        return json.dumps({"data": {"repository": {"pullRequest": {
+            "files": self.files(self.merged[variables["number"]], int(variables["files"]))}}}}).encode()
 
 
 def updated(row: dict, when: str) -> dict:
@@ -246,6 +297,8 @@ class Picking(unittest.TestCase):
         self.assertEqual(site.open_listings, [None])
         self.assertEqual(site.listings, [None])
         self.assertEqual(site.asked, [[4]])
+        # Its statement's page links a declaration, so no merged pull request's `Graph:` line is looked up.
+        self.assertEqual(site.id_searches, [])
 
     def test_the_text_lists_the_next_n_with_what_takes_them(self) -> None:
         code, out, _ = run(Site(), "-n", "2", env=TOKEN)
@@ -1318,6 +1371,353 @@ class Selecting(unittest.TestCase):
         self.assertIn("expand: Node Biology/population-genetics/selection", out)
         code, out, _ = areas("-n", "1")
         self.assertNotIn("Selected", out)
+
+
+def paragraphs(text: str) -> str:
+    """A description of plain lines as GitHub renders it: paragraphs at blank lines, their lines joined by <br>."""
+    parts = [part for part in text.split("\n\n") if part.strip()]
+    return "\n".join('<p dir="auto">' + "<br>\n".join(escape(line.strip(), quote=False) for line in part.split("\n"))
+                     + "</p>" for part in parts)
+
+
+def statement(number: int) -> dict:
+    """A statement still to write, as tasks.json lists one: it has no Lean declaration yet."""
+    return {**item(number, "statement", f"Ext.s{number}"), "lean_targets": []}
+
+
+def article(number: int) -> str:
+    return f"af_{number:024x}"
+
+
+def stating_pull(number: int, line: str, merged_at: str = "2026-11-19T00:00:00Z", **fields) -> dict:
+    """A pull request merged into main before the list's commit that changes a Lean module and its test, and whose
+    description has *line* as a paragraph of its own, between two others, as GitHub renders it unless *fields* gives
+    another rendering or other files."""
+    text = f"Summary.\n\n{line}\n\nValidation."
+    fields.setdefault("files", ("Domains/Algebra/T.lean", "DomainsTest/Algebra/T.lean"))
+    return pull(number, body=text, merged_at=merged_at, html=fields.pop("html", None) or paragraphs(text), **fields)
+
+
+# Four statements still to write and a proof, with no open pull request and none merged since the list's commit.
+UNLINKED = {**TASKS, "items": [statement(11), statement(12), statement(13), statement(14), item(15, "proof", "Ext.p")]}
+
+
+class MergedGraphLines(unittest.TestCase):
+    """A statement that a merged pull request's `Graph:` line names, when that pull request added Lean to one of the
+    libraries, waits for the graph to link its page: the picker skips it."""
+
+    def picked(self, merged: dict, *args: str, tasks: dict = UNLINKED) -> tuple[dict, Site]:
+        site = Site(tasks=tasks, open_pages=([],), merged=merged)
+        code, out, err = run(site, "--json", *args, env=TOKEN)
+        self.assertEqual((code, err), (0, ""))
+        return json.loads(out), site
+
+    def waiting(self, result: dict) -> dict[str, list[int]]:
+        return {row["node_id"]: row["pull_requests"] for row in result["waiting"]["taken_by"]}
+
+    def test_a_statement_a_lean_pull_requests_graph_line_names_is_skipped(self) -> None:
+        # With `new` or without it: some pull requests that state their page leave it out.
+        for line in (f"Graph: {article(11)} new", f"Graph: {article(11)}, new", f"Graph: {article(11)}"):
+            with self.subTest(line=line):
+                result, site = self.picked({40: stating_pull(40, line)}, "-n", "2")
+                self.assertEqual([task["node_id"] for task in result["next"]], ["Algebra/t12", "Algebra/t13"])
+                self.assertEqual(self.waiting(result), {"Algebra/t11": [40]})
+                self.assertEqual(result["waiting"]["looked_up"], 3)
+                # The counts are those of the pull requests that take tasks, whatever is looked up.
+                self.assertEqual((result["ready"], result["taken"], result["free"], result["taken_by"]), (5, 0, 5, []))
+                # The next two are looked up, then one more for the one skipped.
+                self.assertEqual(site.id_searches, [[article(11), article(12)], [article(13)]])
+
+    def test_every_pull_request_that_names_it_is_given(self) -> None:
+        merged = {40: stating_pull(40, f"Graph: {article(11)} new"),
+                  41: stating_pull(41, f"Graph: {article(11)}, {article(12)} new", merged_at="2026-11-18T00:00:00Z")}
+        result, _ = self.picked(merged, "-n", "1")
+        self.assertEqual(self.waiting(result), {"Algebra/t11": [40, 41], "Algebra/t12": [41]})
+        self.assertEqual([task["node_id"] for task in result["next"]], ["Algebra/t13"])
+
+    def test_a_graph_line_counts_only_as_the_graph_sync_batch_reads_it(self) -> None:
+        id_ = article(11)
+        kept = {
+            "in a list": stating_pull(40, "", html=f'<ul dir="auto">\n<li>Graph: {id_} new</li>\n</ul>'),
+            "in a quotation": stating_pull(40, "", html=f'<blockquote>\n<p dir="auto">Graph: {id_} new</p>\n'
+                                                       '</blockquote>'),
+            "in code": stating_pull(40, "", html=f"<pre><code>Graph: {id_} new\n</code></pre>"),
+            "with emphasis": stating_pull(40, "", html=f'<p dir="auto"><em>Graph: {id_} new</em></p>'),
+            "with code on the line": stating_pull(40, "", html=f'<p dir="auto">Graph: <code>{id_}</code> new</p>'),
+            "after other text": stating_pull(40, f"See Graph: {id_} new"),
+            "in another case": stating_pull(40, f"graph: {id_} new"),
+            "an upper-case id": stating_pull(40, f"Graph: {id_.upper()} new"),
+            "an id longer by a digit": stating_pull(40, f"Graph: {id_}0 new"),
+            "in prose only": stating_pull(40, f"Graph: new\n\nIt states {id_}."),
+            "edited after its merge": stating_pull(40, f"Graph: {id_} new", edited_at="2026-11-19T00:00:01Z"),
+            "merged into another branch": stating_pull(40, f"Graph: {id_} new", base="next"),
+            # The search finds an id only as the Markdown writes it, not as an entity GitHub decodes.
+            "an id the Markdown writes as an entity": stating_pull(
+                40, f"Graph: {id_.replace('_', '&#95;')} new", html=paragraphs(f"Summary.\n\nGraph: {id_} new")),
+        }
+        for why, merged in kept.items():
+            with self.subTest(why=why):
+                result, _ = self.picked({40: merged}, "-n", "1")
+                self.assertEqual(self.waiting(result), {})
+                self.assertEqual([task["node_id"] for task in result["next"]], ["Algebra/t11"])
+        # Edited before its merge, it counts.
+        result, _ = self.picked({40: stating_pull(40, f"Graph: {id_} new", edited_at="2026-11-18T23:59:59Z")}, "-n",
+                                "1")
+        self.assertEqual(self.waiting(result), {"Algebra/t11": [40]})
+
+    def test_only_a_lean_pull_request_that_adds_lean_to_a_library_counts(self) -> None:
+        line = f"Graph: {article(11)} new"
+        kept = {
+            # A graph pull request that fixes the page's text adds no declaration that states it.
+            "the page only": ("blueprint/roadmap/Algebra/t11.md",),
+            "a test only": ("DomainsTest/Algebra/Existing.lean",),
+            "Lean outside the libraries": ("v1/Algebra/T.lean", "Atlas/T.lean", "MathlibExt.lean"),
+            "a deletion": (("Domains/Algebra/Old.lean", 0, "DELETED"),),
+            "removed lines only": (("Domains/Algebra/T.lean", 0, "MODIFIED"),),
+            # A graph pull request may change Lean, such as the docstrings of the declarations it links.
+            "Lean, links and pages": ("Domains/Analysis/A.lean", "blueprint/links/Analysis.jsonl",
+                                      "blueprint/roadmap/Analysis/a.md"),
+            "Lean and the taxonomy": ("Domains/Algebra/T.lean", "scripts/taxonomy.json"),
+            "Lean and a move fragment": ("Domains/Algebra/T.lean", "scripts/card-moves.d/move.jsonl"),
+            "Lean and a file below the annotation files": ("Domains/Algebra/T.lean", "blueprint/links/old/A.jsonl"),
+            # GraphQL gives no renamed file's old path, which may be a graph file.
+            "Lean and a renamed file": ("Domains/Algebra/T.lean", ("docs/a.md", 0, "RENAMED")),
+        }
+        for why, files in kept.items():
+            with self.subTest(why=why):
+                result, _ = self.picked({40: stating_pull(40, line, files=files)}, "-n", "1")
+                self.assertEqual(self.waiting(result), {})
+        for library in next_task.LIBRARIES:
+            with self.subTest(library=library):
+                result, _ = self.picked({40: stating_pull(40, line, files=(f"{library}/Algebra/T.lean",))}, "-n", "1")
+                self.assertEqual(self.waiting(result), {"Algebra/t11": [40]})
+        result, _ = self.picked({40: stating_pull(40, line, files=(("Domains/Algebra/New.lean", 3, "RENAMED"),))},
+                                "-n", "1")
+        self.assertEqual(self.waiting(result), {"Algebra/t11": [40]})
+        # A Lean pull request points the links to the declarations it moves at their successors, and stays one; as a
+        # graph pull request may change annotations too, it takes a task only if its `Tasks:` line names it as well.
+        repairs = ("MathlibExt/Geometry/New.lean", "blueprint/links/Geometry.jsonl",
+                   ("MathlibExt/Geometry/Old.lean", 2, "MODIFIED"), "provenance/formal-math-sync.d/A.json")
+        claims = {f"Tasks: {article(11)}\n{line}": {"Algebra/t11": [40]}, line: {},
+                  f"Tasks: {article(12)}\n{line}": {}}
+        for text, waiting in claims.items():
+            with self.subTest(text=text):
+                result, _ = self.picked({40: stating_pull(40, text, files=repairs)}, "-n", "1")
+                self.assertEqual(self.waiting(result), waiting)
+        # A `Tasks:` line counts as a `Graph:` line does: not as code.
+        text = f"Summary.\n\n{line}\n\n`Tasks: {article(11)}`"
+        shown = paragraphs(f"Summary.\n\n{line}") + f'\n<p dir="auto"><code>Tasks: {article(11)}</code></p>'
+        result, _ = self.picked({40: pull(40, body=text, merged_at="2026-11-19T00:00:00Z", html=shown, files=repairs)},
+                                "-n", "1")
+        self.assertEqual(self.waiting(result), {})
+        # Without annotations, the `Graph:` line is enough.
+        result, _ = self.picked({40: stating_pull(40, line, files=repairs[:1] + repairs[2:])}, "-n", "1")
+        self.assertEqual(self.waiting(result), {"Algebra/t11": [40]})
+        # Every file is read, past the first 100, as a graph file may come last.
+        many = tuple(f"docs/p{n:03}.md" for n in range(250))
+        for files, waiting in ((("Domains/A.lean",) + many, {"Algebra/t11": [40]}),
+                               (many + ("Domains/A.lean",), {"Algebra/t11": [40]}),
+                               (("Domains/A.lean",) + many + ("blueprint/b.md",), {})):
+            result, site = self.picked({40: stating_pull(40, line, files=files)}, "-n", "1")
+            self.assertEqual(self.waiting(result), waiting)
+            self.assertEqual(site.file_pages, [(40, "100"), (40, "200")])
+        # A graph file on the first page ends the reading.
+        _, site = self.picked({40: stating_pull(40, line, files=("blueprint/b.md", "Domains/A.lean") + many)}, "-n",
+                              "1")
+        self.assertEqual(site.file_pages, [])
+
+    def test_the_graph_files_are_those_of_ci_scope(self) -> None:
+        for path in ("blueprint/roadmap/a.md", "blueprint/links/A.jsonl", "scripts/taxonomy.json",
+                     "scripts/wiki-sync.json", "scripts/card-moves.jsonl", "scripts/mathgraph-map.jsonl",
+                     "scripts/card-moves.d/a.jsonl", "scripts/card-moves.d/README.md", "scripts/card-moves.d/a/b.jsonl",
+                     "scripts/next_task.py", "Domains/A.lean", "docs/BLUEPRINT.md", "blueprint", "provenance/a.csv"):
+            with self.subTest(path=path):
+                self.assertEqual(next_task.graph_file(path), ci_scope.graph(path))
+
+    def test_files_it_cannot_read_stop_it(self) -> None:
+        class Missing(Site):
+            # GitHub's schema lets a pull request's files be null.
+            @staticmethod
+            def graphql(row: dict) -> dict:
+                return {**Site.graphql(row), "files": None}
+
+        site = Missing(tasks=UNLINKED, open_pages=([],), merged={40: stating_pull(40, f"Graph: {article(11)}")})
+        code, out, err = run(site, "--json", "-n", "1", env=TOKEN)
+        self.assertEqual((code, out), (1, ""))
+        self.assertIn("did not list the files of a merged pull request", err)
+
+    def test_files_it_cannot_trust_stop_it(self) -> None:
+        class Odd(Site):
+            # The first page of files, as the search gives it, and the next pages, by cursor.
+            def __init__(self, first: dict, later: dict, **fields) -> None:
+                super().__init__(**fields)
+                self.first, self.later = first, later
+
+            def graphql(self, row: dict) -> dict:
+                return {**Site.graphql(row), "files": self.first}
+
+            def file_listing(self, sent: dict) -> bytes:
+                return json.dumps({"data": {"repository": {"pullRequest": {
+                    "files": self.later[sent["variables"]["files"]]}}}}).encode()
+
+        def page(total: int, paths: list[str], more: bool, cursor: str | None = "1", change: object = "ADDED") -> dict:
+            return {"totalCount": total, "pageInfo": {"endCursor": cursor, "hasNextPage": more},
+                    "nodes": [{"path": path, "additions": 1, "changeType": change} for path in paths]}
+
+        cases = {
+            "a next page with an empty cursor": (page(2, ["a.md"], True, ""), {}),
+            "a next page with no cursor": (page(2, ["a.md"], True, None), {}),
+            "a next page with no file": (page(2, ["a.md"], True), {"1": page(2, [], False)}),
+            "a file with no change type": (page(1, ["Domains/A.lean"], False, change=None), {}),
+            "fewer files than it counts": (page(2, ["a.md"], False), {}),
+            "fewer files than it counts, after a next page": (page(3, ["a.md"], True), {"1": page(3, ["b.md"], False)}),
+            "a count that changes": (page(2, ["a.md"], True), {"1": page(3, ["b.md"], False)}),
+            "a cursor met twice": (page(3, ["a.md"], True), {"1": page(3, ["b.md"], True)}),
+        }
+        for why, (first, later) in cases.items():
+            with self.subTest(why=why):
+                site = Odd(first, later, tasks=UNLINKED, open_pages=([],),
+                           merged={40: stating_pull(40, f"Graph: {article(11)}")})
+                code, out, err = run(site, "--json", "-n", "1", env=TOKEN)
+                self.assertEqual((code, out), (1, ""))
+                self.assertTrue(err.startswith("error: GitHub's GraphQL API"), err)
+        # Read whole, with no Lean added, the pull request leaves the statement free; with Lean on a next page, not.
+        for later, waiting in (({"1": page(2, ["b.md"], False)}, {}),
+                               ({"1": page(2, ["Domains/B.lean"], False)}, {"Algebra/t11": [40]})):
+            site = Odd(page(2, ["a.md"], True), later, tasks=UNLINKED, open_pages=([],),
+                       merged={40: stating_pull(40, f"Graph: {article(11)}")})
+            code, out, _ = run(site, "--json", "-n", "1", env=TOKEN)
+            self.assertEqual(code, 0)
+            self.assertEqual(self.waiting(json.loads(out)), waiting)
+
+    def test_a_linked_statement_is_not_looked_up(self) -> None:
+        # A statement whose page links a def_wanted still to implement is no page the graph has still to link.
+        linked = item(12, "statement", "WantedExt.Algebra.thing")
+        tasks = {**TASKS, "items": [statement(11), linked, statement(13)]}
+        merged = {40: stating_pull(40, f"Graph: {article(11)}, {article(12)} new")}
+        result, site = self.picked(merged, "-n", "2", tasks=tasks)
+        self.assertEqual(self.waiting(result), {"Algebra/t11": [40]})
+        self.assertEqual([task["node_id"] for task in result["next"]], ["Algebra/t12", "Algebra/t13"])
+        self.assertEqual(site.id_searches, [[article(11)], [article(13)]])
+        self.assertEqual(result["waiting"]["looked_up"], 2)
+
+    def test_an_id_counts_as_its_markdown_writes_it(self) -> None:
+        shown = paragraphs(f"Summary.\n\nGraph: {article(11)} new")
+        row = {"merged_at": "2026-11-19T00:00:00Z", "edited_at": None, "base": {"ref": "main"}, "body_html": shown}
+        self.assertEqual(next_task.stated({**row, "body": f"Graph: {article(11)} new"}), {article(11)})
+        self.assertEqual(next_task.stated({**row, "body": f"Graph: {article(11).replace('_', '&#95;')} new"}), set())
+        self.assertEqual(next_task.stated({**row, "body": None}), set())
+
+    def test_a_proof_is_not_looked_up(self) -> None:
+        tasks = {**TASKS, "items": [item(15, "proof", "Ext.p"), item(16, "proof", "Ext.q")]}
+        result, site = self.picked({40: stating_pull(40, f"Graph: {article(15)} new")}, "-n", "1", tasks=tasks)
+        self.assertEqual([task["node_id"] for task in result["next"]], ["Algebra/t15"])
+        self.assertEqual((site.id_searches, result["waiting"]), ([], {"looked_up": 0, "taken_by": []}))
+
+    def test_a_search_names_as_many_ids_as_github_takes_and_only_as_many_as_needed(self) -> None:
+        tasks = {**TASKS, "items": [statement(number) for number in range(20, 34)]}
+        _, site = self.picked({}, "-n", "8", tasks=tasks)
+        self.assertEqual(site.id_searches, [[article(number) for number in range(20, 26)],
+                                            [article(26), article(27)]])
+        _, site = self.picked({}, "-n", "1", tasks=tasks)
+        self.assertEqual(site.id_searches, [[article(20)]])
+        # A longer query names fewer ids, and one that would be too long for a single id stops the script.
+        prefix = "repo:" + "o" * 60 + "/" + "n" * 60 + " is:pr is:merged base:main"
+        groups = next_task.search_groups(prefix, [article(number) for number in range(20, 26)])
+        self.assertEqual([len(group) for group in groups], [3, 3])
+        self.assertTrue(all(len(f"{prefix} {' OR '.join(group)}") <= 256 for group in groups))
+        with self.assertRaises(next_task.Failure):
+            next_task.search_groups("x" * 240, [article(20)])
+
+    def test_every_page_the_search_finds_is_read(self) -> None:
+        # 150 merged pull requests mention the id in prose; the 151st names it on its `Graph:` line.
+        merged = {100 + n: pull(100 + n, body=f"Related: {article(11)}", merged_at="2026-11-19T00:00:00Z")
+                  for n in range(150)}
+        merged[300] = stating_pull(300, f"Graph: {article(11)} new")
+        result, _ = self.picked(merged, "-n", "1")
+        self.assertEqual(self.waiting(result), {"Algebra/t11": [300]})
+
+    def test_a_search_it_cannot_trust_stops_it(self) -> None:
+        class Broken(Site):
+            def __init__(self, pages: list[dict], **fields) -> None:
+                super().__init__(**fields)
+                self.pages_given = pages
+
+            def id_search(self, sent):
+                at = int(sent["variables"]["after"] or 0)
+                return json.dumps(self.pages_given[at]).encode()
+
+        def page(count: int, numbers: list[int], more: bool, cursor: str | None = "1") -> dict:
+            nodes = [Site.graphql(pull(number, merged_at="2026-11-19T00:00:00Z")) for number in numbers]
+            return {"data": {"search": {"issueCount": count, "pageInfo": {"endCursor": cursor, "hasNextPage": more},
+                                        "nodes": nodes}}}
+
+        cases = {
+            "an error": [{"errors": [{"message": "boom"}]}],
+            "fewer than it counts": [page(2, [1], False)],
+            "more than it counts": [page(1, [1, 2], False)],
+            "a next page with no cursor": [page(0, [], True, None)],
+            "a next page after no row": [page(3, [], True)],
+            "a row without its number": [{"data": {"search": {"issueCount": 1, "pageInfo": {
+                "endCursor": None, "hasNextPage": False}, "nodes": [{"title": "no number"}]}}}],
+            "no search": [{"data": {"search": None}}],
+            # The count falls from 102 to 101 between the pages, and the rows still match the last count.
+            "a count that changes": [page(102, list(range(1, 101)), True), page(101, [101], False)],
+            "a row listed twice": [page(101, list(range(1, 101)), True), page(101, [100], False)],
+        }
+        for why, pages in cases.items():
+            with self.subTest(why=why):
+                code, out, err = run(Broken(pages, tasks=UNLINKED, open_pages=([],), merged={}), "--json",
+                                     env=TOKEN)
+                self.assertEqual((code, out), (1, ""))
+                self.assertTrue(err.startswith("error: GitHub's"), err)
+
+    def test_the_text_says_how_many_it_skipped(self) -> None:
+        site = Site(tasks=UNLINKED, open_pages=([],), merged={40: stating_pull(40, f"Graph: {article(11)} new")})
+        code, out, _ = run(site, "-n", "1", env=TOKEN)
+        self.assertEqual(code, 0)
+        self.assertIn("5 ready tasks at cccccccccccc; pull requests take 0 of them, so 5 are free.\nSkipped 1 of the 2 "
+                      "free statements it looked up: a pull request merged into main names each on its `Graph:` "
+                      "line, and tasks.json links no declaration to its page.", out)
+        self.assertIn("statement: Task 12", out)
+        self.assertNotIn("Task 11\n", out)
+
+    def test_the_counts_do_not_depend_on_the_selection_or_on_n(self) -> None:
+        merged = {40: stating_pull(40, f"Graph: {article(11)} new")}
+        counts = set()
+        for args in ((), ("-n", "1"), ("-n", "9"), ("--type", "proof"), ("--type", "statement"),
+                     ("--domain", "Other"), ("--domain", "Algebra")):
+            with self.subTest(args=args):
+                result, _ = self.picked(merged, *args)
+                counts.add((result["ready"], result["taken"], result["free"], json.dumps(result["taken_by"])))
+        self.assertEqual(counts, {(5, 0, 5, "[]")})
+        result, _ = self.picked(merged, "--type", "statement", "-n", "1")
+        self.assertEqual(result["selection"], {"domains": [], "type": "statement", "ready": 4, "taken": 0, "free": 4})
+        self.assertEqual([task["node_id"] for task in result["next"]], ["Algebra/t12"])
+        result, site = self.picked(merged, "--type", "proof")
+        self.assertEqual((site.id_searches, result["waiting"]["looked_up"]), ([], 0))
+        _, site = self.picked(merged, "--domain", "Other")
+        self.assertEqual(site.id_searches, [])
+
+    def test_without_a_token_no_graph_line_is_read(self) -> None:
+        plain = {key: value for key, value in UNLINKED.items() if key not in ("commit", "commit_date")}
+        site = Site(tasks=plain, open_pages=([],), merged={40: stating_pull(40, f"Graph: {article(11)} new")})
+        code, out, _ = run(site, "-n", "1")
+        self.assertEqual(code, 0)
+        self.assertEqual([url for url, _ in site.read], [next_task.TASKS, OPEN + "1"])
+        self.assertIn("statement: Task 11", out)
+        self.assertIn("Without a token, the `Graph:` lines of merged pull requests are not read.", out)
+        # With a token and no commit date, they are.
+        code, out, _ = run(Site(tasks=plain, open_pages=([],), merged={40: stating_pull(40, f"Graph: {article(11)}")}),
+                           "--json", "-n", "1", env=TOKEN)
+        self.assertEqual(json.loads(out)["waiting"]["taken_by"], [{"node_id": "Algebra/t11", "pull_requests": [40]}])
+
+    def test_the_lines_github_shows_as_plain_text(self) -> None:
+        shown = ('<p dir="auto">Graph: af_x new<br>\nPlace: A/B -&gt; C/d</p>\n<p dir="auto">Graph:   none  </p>\n'
+                 '<p dir="auto">Graph:</p>')
+        self.assertEqual(next_task.graph_lines(shown), ["af_x new", "none", ""])
+        self.assertEqual(next_task.graph_lines(None), [])
+        self.assertEqual(next_task.graph_lines('<p dir="auto">Text<br>\n<a href="x">Graph: af_x new</a></p>'), [])
 
 
 class Abbreviations(unittest.TestCase):

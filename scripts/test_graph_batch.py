@@ -19,9 +19,11 @@ from unittest.mock import patch
 
 if __package__:
     from . import graph_batch as batch
+    from . import next_task
     from . import sync_wiki as sync
 else:
     import graph_batch as batch
+    import next_task
     import sync_wiki as sync
 
 SCRIPTS = Path(__file__).resolve().parent
@@ -308,6 +310,53 @@ class PlaceLines(unittest.TestCase):
             with self.subTest(hidden=hidden):
                 self.assertEqual(batch.visible_lines(hidden + '\n<p dir="auto">Place: MathlibExt/A/G -&gt; '
                                                      'Algebra/rings</p>'), ["MathlibExt/A/G -> Algebra/rings"])
+
+    def test_next_task_reads_the_graph_lines_the_batch_reads(self) -> None:
+        # next_task.py, which runs with the standard library only, keeps its own copy of VisibleLines to skip the
+        # statements that a merged pull request's `Graph:` line names: both read the same lines.
+        line = '<p dir="auto">Graph: af_000000000000000000000001 new</p>'
+        samples = [rendered("Summary.\n\nGraph: af_000000000000000000000001, new\nPlace: A/B -> C/d\n\nTasks: x"),
+                   '<p dir="auto">Graph: new<br>\nGraph:   af_000000000000000000000002  </p>\n<p dir="auto">Graph:</p>',
+                   '<p dir="auto">Graph: a<br/>Graph: b<br>Graph: c</p>', "", "<p>Graph: x</p></p><p>Graph: y</p>",
+                   '<table><tr><td><p>Graph: x</p></td></tr></table>', '<h2>Graph: x</h2>',
+                   '<p dir="auto">Graph: x <img src="i.png"> y</p>', '<p dir="auto"><img src="i.png"><br>Graph: x</p>']
+        for hidden in ('<div class="highlight"><pre>Graph: x</pre></div>', '<pre><code>Graph: x\n</code></pre>',
+                       '<ul dir="auto">\n<li>Graph: x</li>\n</ul>',
+                       '<blockquote>\n<p dir="auto">Graph: x</p>\n</blockquote>',
+                       '<details><summary>More</summary>\n<p dir="auto">Graph: x</p>\n</details>',
+                       '<p dir="auto">Graph: <code>x</code></p>', '<p dir="auto">Graph: x <em>now</em></p>',
+                       '<p dir="auto"><em>Note<br>\nGraph: x</em></p>', '<p dir="auto">Text Graph: x</p>',
+                       '<p dir="auto">graph: x</p>'):
+            samples += [hidden, hidden + "\n" + line, line + "\n" + hidden]
+        for sample in samples:
+            with self.subTest(sample=sample):
+                self.assertEqual(next_task.graph_lines(sample), batch.visible_lines(sample, batch.GRAPH))
+        self.assertEqual(next_task.graph_lines(samples[0]), ["af_000000000000000000000001, new"])
+
+    def test_next_task_takes_the_article_ids_the_batch_takes(self) -> None:
+        # For each merged pull request, the ids its `Graph:` lines claim, for graph_claims and for next_task.stated.
+        a, b = "af_00000000000000000000000a", "af_00000000000000000000000b"
+        plain = {1: f"Graph: {a} new", 2: f"Graph: {a}, {b}", 3: "Graph: new", 4: f"Graph: {a.upper()} new",
+                 5: f"Summary.\n\nGraph: {a}\nPlace: A/B -> C/d\n\nGraph: {b} new", 6: f"Text Graph: {a}",
+                 7: f"Graph: {a}0 new", 8: f"Graph: {a}"}
+        cases = {number: (text, rendered(text), number == 8) for number, text in plain.items()}
+        cases[9] = (f"- Graph: {a} new\n", f'<ul dir="auto">\n<li>Graph: {a} new</li>\n</ul>', False)
+        cases[10] = (f"`Graph: {b}`\n", f'<p dir="auto"><code>Graph: {b}</code></p>', False)
+        bodies = {number: batch.body(text, edited, html) for number, (text, html, edited) in cases.items()}
+        with patch.object(batch, "merged_pull_requests", lambda base, head: [(number, "c" * 40) for number in bodies]):
+            claims, _ = batch.graph_claims("base", "head", bodies)
+        for number, (text, html, edited) in cases.items():
+            with self.subTest(number=number):
+                row = {"merged_at": "2026-11-26T10:00:00Z", "edited_at": "2026-11-26T11:00:00Z" if edited else None,
+                       "base": {"ref": "main"}, "body": text, "body_html": html}
+                self.assertEqual(next_task.stated(row), {article for article, numbers in claims.items()
+                                                         if number in numbers})
+        self.assertEqual(claims, {a: [1, 2, 5], b: [2, 5]})
+
+    def test_next_task_reads_the_libraries_whose_declarations_get_pages(self) -> None:
+        self.assertEqual(set(next_task.LIBRARIES), set(batch.wiki.LIBRARIES))
+        # And the annotation files that a Lean pull request may change.
+        self.assertEqual(next_task.LINKS_FILE.pattern, sync.LINKS_FILE.pattern)
 
     def test_a_module_a_field_and_maybe_a_topic(self) -> None:
         self.assertEqual(batch.parse_place("MathlibExt/Algebra/Rings -> Algebra/groups"),
