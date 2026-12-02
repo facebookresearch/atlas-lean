@@ -34,6 +34,9 @@ with the stated sum and product, including coincident roots.
   Journal of Integer Sequences 28 (2025), Article 25.5.6, pp. 1–19, Theorem 2 (p. 6)
   and Theorem 3 (pp. 7–8); Theorem 9 (p. 13) is the generating function.
   <https://cs.uwaterloo.ca/journals/JIS/VOL28/Orozco/oroz2.pdf>
+* R. B. Corcino, *On p, q-binomial coefficients*, INTEGERS 8 (2008), Article A29.
+  Orozco López credits Corcino for the weighted Pascal recurrences in equations (1) and (2)
+  on p. 4.
 -/
 
 namespace MetaMathlibExt

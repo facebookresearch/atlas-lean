@@ -162,8 +162,7 @@ $n = d = 0$. -/
 noncomputable def lucasPolytopicNumber (P : LucasParameters) (n d : ℕ) : ℝ :=
   lucasnomial P (n + d - 1) d
 
-/-- **Successor index for Lucas-polytopic numbers.** For nondegenerate Lucas parameters, the
-$(n+1)$-st simplicial $d$-Lucas-polytopic number is the Lucasnomial coefficient at $(n+d,d)$. -/
+-- At a successor index, the subtraction in the defining Lucasnomial index cancels.
 theorem lucasPolytopicNumber_succ (P : LucasParameters) (n d : ℕ) :
     lucasPolytopicNumber P (n + 1) d = lucasnomial P (n + d) d := by
   rw [lucasPolytopicNumber, show n + 1 + d - 1 = n + d by omega]
