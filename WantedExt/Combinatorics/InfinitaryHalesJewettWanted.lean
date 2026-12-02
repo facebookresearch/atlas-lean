@@ -8,12 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Batteries.Util.ProofWanted
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import Mathlib.Algebra.Free
-public import Mathlib.Basic.Finite.Defs
-public import Mathlib.Data.Finset.Defs
-public import Mathlib.Data.List.OfFn
 public import MathlibExt.Combinatorics.InfinitaryHalesJewett
 public import MathlibExt.Combinatorics.InfinitaryHalesJewettCentral
 
@@ -39,47 +33,9 @@ with `w_i` evaluated over `A_i` shifts to one indexed from `0` with `w_i` evalua
 semigroup are written as left folds `List.foldl (· * ·) x₀ [x₁, …, x_l]`. The largeness
 notions (piecewise syndetic sets, `J`-sets, central sets, `C`-sets) are the reusable
 definitions of `MathlibExt.Combinatorics.SemigroupLargeness`.
+
+Theorem 1.2 (Furstenberg and Katznelson, and independently Carlson) and Theorem 1.8
+(Karagiannis) are proved as `infinitary_halesJewett` and
+`infinitary_halesJewett_increasing_alphabets` in
+`MathlibExt.Combinatorics.InfinitaryHalesJewettCentral`, which this module imports.
 -/
-
-namespace MetaMathlibExt
-
-@[expose] public section
-
-/-- **Infinitary Hales–Jewett theorem.** Let $A$ be a finite alphabet, and color the finite words
-over $A$ with finitely many colors. A variable word over $A$ is a finite word over $A \cup \{v\}$,
-for a variable $v \notin A$, in which $v$ occurs, and $w(a)$ is the word obtained from $w$ by
-replacing every occurrence of $v$ by the letter $a$. Then there are a sequence $w_0, w_1, \dots$ of
-variable words over $A$ and a color $k$ such that the word
-$w_{m_1}(a_1) w_{m_2}(a_2) \cdots w_{m_l}(a_l)$ has color $k$ for all $l \ge 1$, all
-$m_1 < m_2 < \cdots < m_l$ in $\mathbb{N}$ and all $a_1, \dots, a_l \in A$.
-
-Source: Aninda Chakraborty and Sayan Goswami, *An Analogue to the Infinitary Hales–Jewett
-Theorem*, INTEGERS 24 (2024), Article A74, Theorem 1.2 (Bergelson, Blass and Hindman). -/
-public theorem_wanted infinitary_halesJewett {A κ : Type*} [Finite A] [Finite κ]
-    (c : List A → κ) :
-    ∃ (w : ℕ → List (Option A)) (k : κ), (∀ n, none ∈ w n) ∧
-      ∀ (l : ℕ) (m : Fin l → ℕ) (a : Fin l → A), 1 ≤ l → StrictMono m →
-        c (List.ofFn fun i => (w (m i)).map fun o => o.getD (a i)).flatten = k
-
-/-- **Karagiannis's infinitary Hales–Jewett theorem for increasing alphabets.** Let $X$ be a set,
-let $A_0 \subseteq A_1 \subseteq \cdots$ be finite subsets of $X$ with union $A$, and color the
-finite words over $X$ with finitely many colors. A variable word over $A$ is a finite word over
-$A \cup \{v\}$, for a variable $v \notin X$, in which $v$ occurs, and $w(a)$ is the word obtained
-from $w$ by replacing every occurrence of $v$ by the letter $a$. Then there are a sequence
-$w_0, w_1, \dots$ of variable words over $A$ and a color $k$ such that the word
-$w_{m_1}(a_1) w_{m_2}(a_2) \cdots w_{m_l}(a_l)$ has color $k$ for all $l \ge 1$, all
-$m_1 < m_2 < \cdots < m_l$ in $\mathbb{N}$ and all $a_i \in A_{m_i}$, $i = 1, \dots, l$.
-
-Source: Aninda Chakraborty and Sayan Goswami, *An Analogue to the Infinitary Hales–Jewett
-Theorem*, INTEGERS 24 (2024), Article A74, Theorem 1.8 (Karagiannis). -/
-public theorem_wanted infinitary_halesJewett_increasing_alphabets {α κ : Type*} [Finite κ]
-    (A : ℕ → Finset α) (hA : Monotone A) (c : List α → κ) :
-    ∃ (w : ℕ → List (Option α)) (k : κ),
-      (∀ n, none ∈ w n ∧ ∀ x : α, some x ∈ w n → ∃ i, x ∈ A i) ∧
-      ∀ (l : ℕ) (m : Fin l → ℕ) (a : Fin l → α), 1 ≤ l → StrictMono m →
-        (∀ i, a i ∈ A (m i)) →
-        c (List.ofFn fun i => (w (m i)).map fun o => o.getD (a i)).flatten = k
-
-end
-
-end MetaMathlibExt
