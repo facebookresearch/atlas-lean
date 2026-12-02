@@ -1,4 +1,4 @@
-# Bounded spectral integrals and simple-function approximations
+# Integral
 
 - [Bounded sesquilinear form of a spectral integral](spectral-integral-form.md)
 - [Bounded operator integral of a measurable function](spectral-integral.md)

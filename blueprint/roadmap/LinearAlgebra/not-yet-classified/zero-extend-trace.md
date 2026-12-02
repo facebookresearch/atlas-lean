@@ -1,4 +1,5 @@
-# Trace of a top-left zero extension
+# Trace
 
-Let A be an additive commutative monoid, r≤s and B:Matrix(Fin r,Fin r,A). Then
-trace(zeroExtend h B)=trace(B), with trace the finite diagonal sum.
+For an additive commutative monoid A, natural numbers r≤s and B:Matrix(Fin r,Fin r,A),
+trace(zeroExtend(B))=trace(B). The added diagonal entries are zero, and the equality includes
+the empty source matrix r=0.

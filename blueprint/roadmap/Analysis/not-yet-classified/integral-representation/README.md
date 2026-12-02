@@ -1,4 +1,4 @@
-# The unital star representation of bounded spectral integration
+# Integral Representation
 
 - [Adjoint preservation by spectral integration](spectral-integral-star.md)
 - [Product preservation by spectral integration](spectral-integral-mul.md)

@@ -14,6 +14,7 @@ public import MathlibExt.Combinatorics.Enumerative.ClassicalMeteredParkingFuncti
 public import MathlibExt.Combinatorics.Enumerative.LongMeteredParkingFunctions
 public import MathlibExt.Combinatorics.Enumerative.MeteredParkingDiagonalChoose
 public import MathlibExt.Combinatorics.Enumerative.MeteredParkingFunctions
+public import MathlibExt.Combinatorics.Enumerative.MeteredParkingOneVacancy
 public import MathlibExt.Combinatorics.Enumerative.MeteredParkingLowerBound
 public import MathlibExt.Combinatorics.Enumerative.OneMeteredLuckyLaces
 public import MathlibExt.Combinatorics.Enumerative.OneMeteredParkingFunctions
@@ -71,25 +72,6 @@ public theorem_wanted meteredParkingCount_sub_two {m n : ℕ} (hm : 2 < m) (hmn 
               ∑ j ∈ Finset.Ico (n + 2 - m) k,
                 (j * k - (j + 1).choose 2) * (m + k - 2 - n).choose (k - 1 - j) * (n + 1 - m) *
                   j ^ (j + m - 2 - n) * (k - j) ^ (k - j - 2))
-
-/-- **Metered parking functions with one spot fewer than cars.** Let $m \ge 2$ be a natural
-number. The number $\mathrm{mpf}_{m,m-1}(m-2)$ of $(m-2)$-metered $(m, m-1)$-parking functions
-equals the sum, over all parking functions $f$ of length $m - 1$, of $f(0) + 1$ (the preferred
-spot of the first car, with spots numbered from $1$), and it also equals
-$$\sum_{i=1}^{m-1} \sum_{s=0}^{m-1-i} \binom{m-2}{s}\, i\, (s+1)^{s-1} (m-s-1)^{m-s-3}.$$
-The only negative exponents occur at $s = 0$ and $s = m - 2$, where the base is $1$, so the
-formula is the same with exponents truncated at $0$.
-
-Source: Spencer Daugherty, Pamela E. Harris, Ian Klein, and Matt McClinton, *Metered Parking
-Functions*, INTEGERS 25 (2025), Article A73, Corollary 7 (`integers-2025-A73-cor-7`). -/
-public theorem_wanted meteredParkingCount_sub_two_pred (k : ℕ) :
-    meteredParkingCount k (k + 2) (k + 1) =
-        ∑ f ∈ Finset.univ.filter (fun f : Fin (k + 1) → Fin (k + 1) => IsParkingFunction (k + 1) f),
-          ((f 0 : ℕ) + 1) ∧
-      meteredParkingCount k (k + 2) (k + 1) =
-        ∑ i ∈ Finset.Icc 1 (k + 1), ∑ s ∈ Finset.range (k + 2 - i),
-          k.choose s * i * (s + 1) ^ (s - 1) * (k + 1 - s) ^ (k - 1 - s)
-
 
 /-- **Characterization of $(m-2)$-metered parking functions.** Let $2 < m \le n + 1$,
 $f : \{0, \dots, m-1\} \to \{0, \dots, n-1\}$, $1 \le k \le n$ and $j \in \mathbb{N}$. Write

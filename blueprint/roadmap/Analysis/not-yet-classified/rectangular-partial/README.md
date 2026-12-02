@@ -1,9 +1,9 @@
-# Densely defined operators with right coefficient actions
+# Rectangular Partial
 
-## Right C-star modules
+## CStar Module
 
-- [Densely defined right-linear partial operator](densely-defined-right-partial-operator.md)
+- [Dense partial map intertwining two right actions](densely-defined-right-partial-operator.md)
 
-## Densely defined right-linear partial operators
+## Densely Defined Right Partial Operator
 
-- [Extensionality of dense right-linear operators](ext.md)
+- [Ext](ext.md)

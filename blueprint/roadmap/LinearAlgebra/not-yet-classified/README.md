@@ -3,12 +3,18 @@
 Topics added since this subject's fields were last revised.
 
 - [Basic](basic/README.md)
+- [Basic Compat](basic-compat/README.md)
 - [Block Diagonal](block-diagonal/README.md)
 - [Cyclic Graded Linear Map](cyclic-graded-linear-map/README.md)
 - [Cyclic Locally Nilpotent](cyclic-locally-nilpotent/README.md)
+- [Derivation](derivation/README.md)
+- [Derivation Pure](derivation-pure/README.md)
 - [Exterior Power Semilinear](exterior-power-semilinear/README.md)
 - [Finite Support](finite-support/README.md)
 - [Finite Trace Determination](finite-trace-determination/README.md)
+- [Head Antisymmetrization](head-antisymmetrization/README.md)
+- [Ideal Hom](ideal-hom/README.md)
+- [Kernel Cokernel Map](kernel-cokernel-map/README.md)
 - [Localized Lattices](localized-lattices/README.md)
 - [Reindex](reindex/README.md)
 - [Ring](ring/README.md)
@@ -19,10 +25,14 @@ Topics added since this subject's fields were last revised.
 - [Plastic Work](plastic-work/README.md)
 - [Exactness of dual maps](exact-dual-map-of-exact.md)
 - [Common eigenvector of commuting endomorphisms](exists-common-eigenvector-of-commute.md)
-- [Ground-linear Hom cancellation of an algebra factor](algebra-tensor-hom-equiv.md)
+- [Trace](zero-extend-trace.md)
+- [Eigenvectors of a family of operators with distinct eigenvalue systems](exists-eq-of-sum.md)
+- [Algebra Tensor Hom](algebra-tensor-hom-equiv.md)
+
+## Additional APIs
+
 - [Integral balancing cancels a scalar-extended free factor](balanced-integral-cancellation/README.md)
 - [Bijectivity of the third map in a right-exact base-change diagram](base-change-right-exact-bijective.md)
-- [Tensor–Hom adjunctions for additive monoids and groups](basic-compat/README.md)
 - [Rectangular block unipotents and their ordered products](block-unipotent/README.md)
 - [Kronecker blow-ups and amplification of subspaces](blowup/README.md)
 - [Full-degree minimal polynomial is the left-multiplication characteristic polynomial](charpoly-lmul-eq-minpoly-of-nat-degree-e.md)
@@ -105,6 +115,5 @@ Topics added since this subject's fields were last revised.
 - [Unitary conjugation of finite complex matrices](unitary-conjugation/README.md)
 - [Finite Whitehead block factorization](whitehead/README.md)
 - [The second Wong sequence and shrunk subspaces](wong/README.md)
-- [Trace of a top-left zero extension](zero-extend-trace.md)
 - [Factor maps commute with the residue tensor equivalence](zmod-restrict-int-equiv-naturality.md)
 - [Residue-ring tensors and integer tensors](zmod-restrict/README.md)
