@@ -6,7 +6,9 @@ Let $V$ be a verifier circuit acting on a witness register $\mathsf{W}$ and an a
 
 By Jordan's lemma the two projections $\Delta$ and $\Pi$ decompose the space into invariant subspaces of dimension at most two, in each of which they are rank-one projections at angle $\theta_j$ with $\cos^2 \theta_j = p_j$, spanned by $|\psi_j\rangle|0^m\rangle$ and its image under $\Pi$. Inside one block, alternating measurements form a two-state Markov chain whose transitions repeat the last outcome with probability $p_j$ independently. Expanding $|w\rangle$ in the eigenbasis of $Q$ gives the mixture.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [QMA for promise problems](../../local-hamiltonian-problem/qmapromise.md)
 
