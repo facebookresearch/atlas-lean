@@ -45,4 +45,34 @@ example : ¬ basePDigit 2 (towerTau 2 1 * 1) 0 < basePDigit 2 (towerTau 2 1 * 1)
 example : higherANumberDelta 2 1 1 ≠ 1 :=
   mt (higherANumberDelta_eq_one_iff 2 1 (by decide) (i := 1) (by decide)).mpr (by decide +kernel)
 
+-- For τ = 3/2, the nonintegral long reflection sends 1 to 9 and reverses the digit order.
+example : higherANumberDelta 5 4 9 = 0 := by
+  have h := (higherANumberDelta_reflection 5 4 (by decide)).1 1 (by decide +kernel)
+    (by decide) (by decide +kernel)
+  rw [show tauDen 5 4 * 5 - 1 = 9 by decide +kernel, higherANumberDelta_five_four.1] at h
+  omega
+
+-- The long reflection of 2 is 8. Both scaled values are integral.
+example : higherANumberDelta 5 4 2 = 0 ∧ higherANumberDelta 5 4 8 = 0 := by
+  have h := (higherANumberDelta_reflection 5 4 (by decide)).2.1 2 (by decide +kernel)
+    (by decide) (by decide +kernel)
+  rwa [show tauDen 5 4 * 5 - 2 = 8 by decide +kernel] at h
+
+-- The short reflection instead sends 1 to 3, with units digits 1 and 4.
+example : higherANumberDelta 5 4 3 = 0 := by
+  have h := (higherANumberDelta_reflection 5 4 (by decide)).2.2.1 1 (by decide)
+    (by decide) (by decide +kernel)
+  change higherANumberDelta 5 4 1 + higherANumberDelta 5 4 3 = 1 at h
+  rw [higherANumberDelta_five_four.1] at h
+  omega
+
+example : higherANumberDelta 5 4 2 = 0 :=
+  (higherANumberDelta_reflection 5 4 (by decide)).2.2.2 2 (by decide) (by decide)
+    (by decide +kernel)
+
+-- At p = 2 and d = 1 there are no nonintegral indices; the long reflection fixes 1.
+example : higherANumberDelta 2 1 1 = 0 :=
+  ((higherANumberDelta_reflection 2 1 (by decide)).2.1 1 (by decide +kernel)
+    (by decide) (by decide +kernel)).1
+
 end MathlibExtTest.NumberTheory.HigherANumbersDeltaDigitCriterion
