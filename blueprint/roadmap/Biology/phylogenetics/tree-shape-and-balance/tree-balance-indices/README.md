@@ -10,3 +10,4 @@ Shape statistics of rooted bifurcating phylogenetic trees that measure how evenl
 - [Axioms of tree balance indices](axioms-of-tree-balance-indices/README.md)
 - [Split-based balance of unrooted trees](split-based-balance-of-unrooted-trees/README.md)
 - [Limit laws of the Yule cophenetic index](limit-laws-of-the-yule-cophenetic-index/README.md)
+- [Variance of leaf depths as a balance index](variance-of-leaf-depths-as-a-balance-index/README.md)

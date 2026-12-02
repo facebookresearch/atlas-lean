@@ -11,6 +11,7 @@ module
 import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.Words.DumontThomasAcceptedWords
 public import MathlibExt.Combinatorics.Words.DumontThomasNumeration
+public import MathlibExt.Combinatorics.Words.DumontThomasRepresentationOrder
 public import MathlibExt.Combinatorics.Words.DumontThomasProperPrefix
 public import MathlibExt.Combinatorics.Words.DumontThomasRepresentationRange
 public import MathlibExt.Combinatorics.Words.DumontThomasRightNumeration
@@ -111,20 +112,6 @@ public theorem_wanted seedAutomaton_dumontThomasRep {A : Type*} (η : A → List
     (p : ℕ) (hu : IsPeriodicPointWithGrowingSeed η u p) (n : ℤ) :
     (∃ w, IsDumontThomasRep η u p n w) ∧
       ∀ w, IsDumontThomasRep η u p n w → seedAutomaton η (u (-1)) (u 0) w = some (u n)
-
-/-- **The Dumont–Thomas representation is increasing.** Let $\eta$ be a substitution and let $u$
-be a two-sided periodic point of $\eta$ with least period $p$ whose seed letters $u_{-1}$ and
-$u_0$ are growing, that is, $|\eta^j(u_{-1})|$ and $|\eta^j(u_0)|$ tend to infinity with $j$.
-Let $n < n'$ be integers, and let $w$ and $w'$ be the Dumont–Thomas complement representations
-$\operatorname{rep}_u(n)$ and $\operatorname{rep}_u(n')$ of $n$ and $n'$ for $\eta$, $u$ and $p$.
-Then $w \prec w'$ in the complement radix order $\prec$.
-
-Source: Sébastien Labbé and Jana Lepšová, *Dumont-Thomas Complement Numeration Systems for
-ℤ*, INTEGERS 24 (2024), Article A112, Proposition 8.2. -/
-public theorem_wanted dumontThomasRep_strictMono {A : Type*} (η : A → List A) (u : ℤ → A)
-    (p : ℕ) (hu : IsPeriodicPointWithGrowingSeed η u p) (n n' : ℤ) (w w' : List ℕ)
-    (hw : IsDumontThomasRep η u p n w) (hw' : IsDumontThomasRep η u p n' w') (h : n < n') :
-    ComplementRadixLT w w'
 
 /-- **Characterization of Dumont–Thomas complement representations.** Let $\eta$ be a
 substitution on an alphabet $A$ and let $u : \mathbb{Z} \to A$ be a two-sided periodic point of
