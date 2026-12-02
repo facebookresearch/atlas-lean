@@ -16,7 +16,7 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 open Filter MetaMathlibExt
 
-example (x : ℝ) : fareyZoom 0 x = 0 := by simp [fareyZoom]
+example (x : ℝ) : fareyZoom 0 x = 0 := fareyZoom_zero x
 
 -- The first two lower approximations of 3/4 are 0 and 1/2.
 example : fareyZoom 2 (3 / 2) = 1 / 2 := by
@@ -31,8 +31,9 @@ example : fareyStaircase 2 (-1 / 2) - fareyStaircase 1 (-1 / 2) = 1 / 4 := by
 -- At 1/3 the first two approximations vanish and the third floor is exactly one.
 example : fareyStaircase 3 (1 / 3) = 1 / 9 := by
   have h₂ : fareyStaircase 2 (1 / 3) = 0 := by
-    rw [fareyStaircase, Finset.sum_Icc_succ_top (by decide)]
-    norm_num
+    have h := (fareyStaircase_sub_eq (n := 2) (by decide) (1 / 3)).1
+    norm_num [fareyStaircase_one] at h
+    exact h
   have h := (fareyStaircase_sub_eq (n := 3) (by decide) (1 / 3)).2
   norm_num [h₂] at h
   linarith
@@ -92,3 +93,18 @@ example (x : ℝ) :
   convert tendsto_dilation_quotient (hasDerivAt_pow 2 x) using 2
   push_cast
   ring
+
+-- At n = 2, zooming one unit above 1/2 crosses one level in each denominator.
+example : fareyZoom 2 (1 + (1 : ℝ) / 2 * 2) - fareyZoom 2 ((1 : ℝ) / 2 * 2) = 3 / 2 := by
+  simp only [fareyZoom_eq_sum (n := 2) (by decide),
+    Finset.sum_Icc_succ_top (a := 1) (b := 1) (by decide)]
+  norm_num
+
+-- At this shift the second logarithm is log 1, leaving just half of log 2.
+example : Tendsto (fun n : ℕ => fareyZoom n (1 + (1 : ℝ) / 2 * n) - fareyZoom n ((1 : ℝ) / 2 * n))
+    atTop (nhds ((Real.log 2) / 2)) := by
+  have h := tendsto_fareyZoom_sub_at_rational (x := 1) (p := 1) (q := 2)
+    (by norm_num) (by decide) (by decide) (by decide)
+  have hset : Finset.Icc 1 ⌊((2 : ℕ) : ℝ) * 1⌋₊ = {1, 2} := by norm_num; decide
+  rw [hset, Finset.sum_pair (by decide : (1 : ℕ) ≠ 2)] at h
+  convert h using 2 <;> norm_num [div_eq_mul_inv, mul_comm]
