@@ -9,7 +9,7 @@ The *flipper game* of radius $r \in \mathbb{N} \cup \{\infty\}$ and width $k \ge
 **Background remarks (not part of the definition).**
 
 - Isolating a vertex $v$ is a $3$-flip: partition the vertices into $\{v\}$, the neighbours of $v$ and the rest, and flip the first two parts. Isolating a set of at most $k$ vertices is a $(k + 2^k)$-flip, so a winning strategy for $k$ cops in the Cops and Robber game of radius $r$ gives the flipper a winning strategy of width $k + 2^k$ in the flipper game of radius $r$.
-- For the complement $\overline{G}$ of $G$, $\mathrm{fw}_r(\overline{G}) = \mathrm{fw}_r(G)$ for every $r \in \mathbb{N} \cup \{\infty\}$, because complementing the set of flipped pairs turns a $k$-flip of $G$ into a $k$-flip of $\overline{G}$.
+- For the complement $\overline{G}$ of $G$, $\mathrm{fw}_r(\overline{G}) = \mathrm{fw}_r(G)$ for every $r \in \mathbb{N} \cup \{\infty\}$. Complementing the set of flipped pairs turns a $k$-flip of $G$ into a $k$-flip of $\overline{G}$, so both games offer the flipper the same graphs. They differ only in $G_0$, the graph in which the runner makes the first move; the flipper can remove this difference by announcing $G$, a $1$-flip of $\overline{G}$, in the first round of the game on $\overline{G}$, after which it plays the game on $G$ shifted by one round, and symmetrically.
 - If $H$ is an induced subgraph of $G$ then $\mathrm{fw}_r(H) \le \mathrm{fw}_r(G)$, so a class has bounded flip-width exactly when its hereditary closure does.
 - The source presents the flip-width parameters as dense analogues of the generalized colouring numbers, and radius-$\infty$ flip-width is functionally equivalent to clique-width, the dense analogue of tree-width.
 
