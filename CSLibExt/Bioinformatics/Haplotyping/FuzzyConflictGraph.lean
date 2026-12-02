@@ -8,14 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Basic.Real.Basic
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Data.Fintype.Powerset
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Data.Finset.SymmDiff
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
+public import Mathlib.InformationTheory.Hamming
 
 /-!
 # Inter-fragment distance and fuzzy conflict graphs
@@ -42,16 +35,18 @@ open Finset
 
 variable {n : ℕ}
 
-/-- For two observed Boolean alleles, return zero for equality and one for inequality.
-If either call is missing, return one half. Two missing calls never enter the fragment sum. -/
+/-- Section 2.2, equation (1): equal calls, including two missing calls, score zero; distinct
+observed alleles score one. Exactly one missing call scores one half. A jointly missing site
+is also excluded from `coveredUnion`, so it contributes nothing to `interFragmentDist`. -/
 noncomputable def alleleDissim : Option Bool → Option Bool → ℝ
   | some a, some b => if a = b then 0 else 1
+  | none, none => 0
   | _, _ => 1 / 2
 
 /-- For any two calls, including missing calls, their dissimilarity lies in `[0,1]`. -/
 theorem alleleDissim_bounds (x y : Option Bool) : 0 ≤ alleleDissim x y ∧ alleleDissim x y ≤ 1 := by
   cases x with
-  | none => norm_num [alleleDissim]
+  | none => cases y <;> norm_num [alleleDissim]
   | some a => cases y with
     | none => norm_num [alleleDissim]
     | some b => by_cases h : a = b <;> simp [alleleDissim, h]
@@ -68,9 +63,14 @@ theorem alleleDissim_comm (x y : Option Bool) : alleleDissim x y = alleleDissim 
 @[simp] theorem alleleDissim_not (a : Bool) : alleleDissim (some a) (some (!a)) = 1 := by
   cases a <;> rfl
 
-/-- If the first call is missing, its dissimilarity to any second call is one half. -/
-@[simp] theorem alleleDissim_none (y : Option Bool) : alleleDissim none y = 1 / 2 := by
-  cases y <;> rfl
+/-- Two missing calls have dissimilarity zero. -/
+@[simp] theorem alleleDissim_none_none : alleleDissim none none = 0 := rfl
+
+/-- A missing call followed by any observed allele has dissimilarity one half. -/
+@[simp] theorem alleleDissim_none_some (a : Bool) : alleleDissim none (some a) = 1 / 2 := rfl
+
+/-- Any observed allele followed by a missing call has dissimilarity one half. -/
+@[simp] theorem alleleDissim_some_none (a : Bool) : alleleDissim (some a) none = 1 / 2 := rfl
 
 variable (f g : Fin n → Option Bool)
 
@@ -125,9 +125,9 @@ theorem interFragmentDist_of_disjoint (hd : ∀ j, ¬ ((f j).isSome ∧ (g j).is
   by_cases h : (coveredUnion f g).card = 0
   · simp [interFragmentDist, h]
   apply dist_eq_const f g _ (Nat.pos_of_ne_zero h)
-  intro j _
-  have hj := hd j
-  cases hf : f j <;> cases hg : g j <;> simp_all [alleleDissim]
+  intro j hj
+  have hn := hd j
+  cases hf : f j <;> cases hg : g j <;> simp_all [coveredUnion, alleleDissim]
 
 /-- If the covered union is nonempty, coverage agrees at every site, and the calls differ
 wherever `f` is observed, then the distance of `f` and `g` is one. -/
@@ -162,46 +162,52 @@ theorem coveredUnion_card_eq :
   cases hf : f j <;> cases hg : g j <;> simp_all [coveredUnion]
   split_ifs <;> simp_all
 
-/-- For rows whose covered union has positive size `T`, twice `T` times their distance is
-twice the number of shared mismatches plus the number of one-sided sites. Matches add zero. -/
-theorem interFragmentDist_decomposition (h : 0 < (coveredUnion f g).card) :
+/-- For any two rows, let `T` be their covered union size (possibly zero). Twice `T` times
+their distance is twice the number of shared mismatches plus the number of one-sided sites. -/
+theorem interFragmentDist_decomposition :
     2 * (interFragmentDist f g * (coveredUnion f g).card) =
       2 * (sharedMismatches f g : ℝ) + oneSidedSites f g := by
-  rw [interFragmentDist, ite_eq_right h.ne', div_mul_cancel₀ _ (Nat.cast_ne_zero.mpr h.ne')]
+  by_cases h : (coveredUnion f g).card = 0
+  · simp [card_eq_zero.mp h, sharedMismatches, oneSidedSites]
+  rw [interFragmentDist, ite_eq_right h, div_mul_cancel₀ _ (Nat.cast_ne_zero.mpr h)]
   simp only [sharedMismatches, oneSidedSites, ← sum_boole, mul_sum, ← sum_add_distrib]
   apply sum_congr rfl
   intro j hj
   cases hf : f j <;> cases hg : g j <;> simp_all [coveredUnion, alleleDissim]
 
-private theorem centered_weight (h : 0 < (coveredUnion f g).card) :
+private theorem centered_weight :
     2 * (interFragmentDist f g * (coveredUnion f g).card) - (coveredUnion f g).card =
       (sharedMismatches f g : ℝ) - sharedMatches f g := by
   have hc : ((coveredUnion f g).card : ℝ) = sharedMismatches f g + (sharedMatches f g : ℝ) +
       oneSidedSites f g := by exact_mod_cast coveredUnion_card_eq f g
-  linarith only [hc, interFragmentDist_decomposition f g h]
+  linarith only [hc, interFragmentDist_decomposition f g]
 
-/-- If the covered union has positive size, the distance is below one half exactly when
+/-- For any two rows, even with empty covered union, the distance is below one half exactly when
 shared mismatches are fewer than shared matches. -/
-theorem interFragmentDist_lt_half_iff (h : 0 < (coveredUnion f g).card) :
+theorem interFragmentDist_lt_half_iff :
     interFragmentDist f g < 1 / 2 ↔ sharedMismatches f g < sharedMatches f g := by
-  have ht : (0 : ℝ) < (coveredUnion f g).card := by exact_mod_cast h
+  by_cases h : (coveredUnion f g).card = 0
+  · simp [interFragmentDist, card_eq_zero.mp h, sharedMismatches, sharedMatches]
+  have ht : (0 : ℝ) < (coveredUnion f g).card := by exact_mod_cast Nat.pos_of_ne_zero h
   rw [← mul_lt_mul_iff_of_pos_right ht, ← Nat.cast_lt (α := ℝ)]
-  constructor <;> intro he <;> linarith only [centered_weight f g h, he]
+  constructor <;> intro he <;> linarith only [centered_weight f g, he]
 
-/-- If the covered union has positive size, the distance exceeds one half exactly when
+/-- For any two rows, even with empty covered union, the distance exceeds one half exactly when
 shared matches are fewer than shared mismatches. -/
-theorem half_lt_interFragmentDist_iff (h : 0 < (coveredUnion f g).card) :
+theorem half_lt_interFragmentDist_iff :
     1 / 2 < interFragmentDist f g ↔ sharedMatches f g < sharedMismatches f g := by
-  have ht : (0 : ℝ) < (coveredUnion f g).card := by exact_mod_cast h
+  by_cases h : (coveredUnion f g).card = 0
+  · simp [interFragmentDist, card_eq_zero.mp h, sharedMismatches, sharedMatches]
+  have ht : (0 : ℝ) < (coveredUnion f g).card := by exact_mod_cast Nat.pos_of_ne_zero h
   rw [← mul_lt_mul_iff_of_pos_right ht, ← Nat.cast_lt (α := ℝ)]
-  constructor <;> intro he <;> linarith only [centered_weight f g h, he]
+  constructor <;> intro he <;> linarith only [centered_weight f g, he]
 
-/-- If the covered union has positive size, the distance equals one half exactly when the
+/-- For any two rows, even with empty covered union, the distance equals one half exactly when the
 numbers of shared matches and shared mismatches agree. -/
-theorem interFragmentDist_eq_half_iff (h : 0 < (coveredUnion f g).card) :
+theorem interFragmentDist_eq_half_iff :
     interFragmentDist f g = 1 / 2 ↔ sharedMatches f g = sharedMismatches f g := by
-  rw [eq_iff_le_not_lt, ← not_lt, interFragmentDist_lt_half_iff f g h,
-    half_lt_interFragmentDist_iff f g h]
+  rw [eq_iff_le_not_lt, ← not_lt, interFragmentDist_lt_half_iff f g,
+    half_lt_interFragmentDist_iff f g]
   omega
 
 /-- For a row `f` and a fully specified haplotype `h`, count observed sites disagreeing with
@@ -209,85 +215,21 @@ theorem interFragmentDist_eq_half_iff (h : 0 < (coveredUnion f g).card) :
 def coveredHamming (h : Fin n → Bool) : ℕ :=
   ((univ.filter fun j => f j ≠ none).filter fun j => f j ≠ some (h j)).card
 
+/-- For any row `f` and haplotype `h`, the covered Hamming count equals the ordinary Hamming
+distance from the row to `h` after filling every missing call with the corresponding `h j`. -/
+theorem coveredHamming_eq_hammingDist (h : Fin n → Bool) :
+    coveredHamming f h = hammingDist (fun j => (f j).getD (h j)) h := by
+  unfold coveredHamming hammingDist
+  congr 1
+  ext j
+  cases hj : f j <;> simp [hj]
+
 variable {ι : Type*}
 
 /-- For a finite family of rows and any two candidate haplotypes, the MEC objective is the
 sum of the smaller covered Hamming distance in each row. No complementarity is required. -/
 def mecScore [Fintype ι] (X : ι → Fin n → Option Bool) (h₁ h₂ : Fin n → Bool) : ℕ :=
   ∑ i, min (coveredHamming (X i) h₁) (coveredHamming (X i) h₂)
-
-/-- For any real matrix on a finite vertex type, take half the sum over all ordered pairs.
-For symmetric weights with zero diagonal, this counts each undirected edge's weight once. -/
-noncomputable def totalEdgeWeight [Fintype ι] (W : ι → ι → ℝ) : ℝ :=
-  1 / 2 * ∑ i, ∑ k, W i k
-
-/-- For any real matrix on a finite vertex type with decidable equality, take half the sum
-of ordered weights with exactly one endpoint in `S`. For symmetric weights this counts each
-crossing edge once. Neither sign nor diagonal assumptions are needed for the definition. -/
-noncomputable def cutWeight [Fintype ι] [DecidableEq ι] (W : ι → ι → ℝ) (S : Finset ι) : ℝ :=
-  1 / 2 * ∑ i, ∑ k, if (i ∈ S ↔ k ∈ S) then 0 else W i k
-
-open scoped symmDiff
-
-private theorem sum_crossing_term [Fintype ι] [DecidableEq ι] {i k : ι} (hik : i ≠ k) (w : ℝ) :
-    (∑ S : Finset ι, if (i ∈ S ↔ k ∈ S) then 0 else w) = 2 ^ Fintype.card ι / 2 * w := by
-  let F (S : Finset ι) : ℝ := if (i ∈ S ↔ k ∈ S) then 0 else w
-  let flip : Equiv.Perm (Finset ι) :=
-    Function.Involutive.toPerm (fun S => S ∆ {i}) (fun S => symmDiff_symmDiff_cancel_right _ S)
-  have pair (S : Finset ι) : F S + F (flip S) = w := by
-    change F S + F (S ∆ {i}) = w
-    by_cases hi : i ∈ S <;> by_cases hk : k ∈ S <;> simp [F, mem_symmDiff, hi, hk, hik.symm]
-  have hs := sum_congr (s₁ := univ) rfl (fun S _ => pair S)
-  rw [sum_add_distrib, Equiv.sum_comp flip F] at hs
-  simp only [sum_const, card_univ, Fintype.card_finset, nsmul_eq_mul, Nat.cast_pow,
-    Nat.cast_ofNat] at hs
-  change (∑ S, F S) = _
-  linarith only [hs]
-
-/-- On a finite vertex type with decidable equality, if every diagonal weight is zero,
-the average over all vertex subsets is exactly half the total edge weight (section 2.4,
-equation (3)). With the half-ordered-sum convention neither symmetry nor nonnegativity
-is needed for this identity; in particular it holds for a nonnegative undirected graph. -/
-theorem average_cutWeight [Fintype ι] [DecidableEq ι] (W : ι → ι → ℝ) (hd : ∀ i, W i i = 0) :
-    (∑ S : Finset ι, cutWeight W S) / 2 ^ Fintype.card ι = 1 / 2 * totalEdgeWeight W := by
-  have edge (i k : ι) : (∑ S : Finset ι, if (i ∈ S ↔ k ∈ S) then 0 else W i k) =
-      2 ^ Fintype.card ι / 2 * W i k := by
-    by_cases h : i = k
-    · subst k
-      simp [hd]
-    · exact sum_crossing_term h _
-  apply (div_eq_iff (by positivity)).2
-  simp only [cutWeight, totalEdgeWeight, ← mul_sum]
-  rw [sum_comm (f := fun S i => ∑ k, if (i ∈ S ↔ k ∈ S) then 0 else W i k)]
-  simp_rw [sum_comm (f := fun S k => if (_ ∈ S ↔ k ∈ S) then 0 else W _ k), edge]
-  simp only [← mul_sum]
-  linarith
-
-/-- For any real matrix on a finite vertex type with decidable equality and zero diagonal,
-some cut has weight at least half the total. Symmetry and nonnegativity are not needed. -/
-theorem exists_cut_ge_half_total [Fintype ι] [DecidableEq ι] (W : ι → ι → ℝ)
-    (hd : ∀ i, W i i = 0) : ∃ S : Finset ι, 1 / 2 * totalEdgeWeight W ≤ cutWeight W S := by
-  by_contra! h
-  have hs := sum_lt_sum_of_nonempty univ_nonempty (fun S _ => h S)
-  rw [sum_const, card_univ, Fintype.card_finset, nsmul_eq_mul, Nat.cast_pow, Nat.cast_ofNat,
-    mul_comm] at hs
-  exact (average_cutWeight W hd).not_lt ((div_lt_iff₀ (by positivity)).2 hs)
-
-/-- If all entries of a real matrix on finitely many vertices with decidable equality are
-nonnegative, every cut weighs at most the total. No diagonal or symmetry assumption is needed. -/
-theorem cutWeight_le_total [Fintype ι] [DecidableEq ι] (W : ι → ι → ℝ)
-    (hn : ∀ i k, 0 ≤ W i k) (S : Finset ι) : cutWeight W S ≤ totalEdgeWeight W := by
-  apply mul_le_mul_of_nonneg_left _ (by norm_num : (0 : ℝ) ≤ 1 / 2)
-  exact sum_le_sum fun i _ => sum_le_sum fun k _ => by split_ifs <;> simp [hn]
-
-/-- For a nonnegative zero-diagonal matrix on a finite vertex type with decidable equality,
-one cut weighs at least half of *every* cut (hence half the optimum). The same witness works
-for all comparisons; in the symmetric case these are the ordinary undirected cut weights. -/
-theorem exists_cut_ge_half_all [Fintype ι] [DecidableEq ι] (W : ι → ι → ℝ)
-    (hd : ∀ i, W i i = 0) (hn : ∀ i k, 0 ≤ W i k) :
-    ∃ S : Finset ι, ∀ T : Finset ι, 1 / 2 * cutWeight W T ≤ cutWeight W S := by
-  obtain ⟨S, hs⟩ := exists_cut_ge_half_total W hd
-  exact ⟨S, fun T => (mul_le_mul_of_nonneg_left (cutWeight_le_total W hn T) (by norm_num)).trans hs⟩
 
 /-- For any family of rows indexed by a type with decidable equality, the fuzzy graph has
 weight zero on the diagonal and the normalized fragment distance on every distinct pair
@@ -316,21 +258,74 @@ theorem fuzzyWeight_nonneg [DecidableEq ι] (X : ι → Fin n → Option Bool) (
   · exact le_rfl
   · exact (interFragmentDist_bounds _ _).1
 
-/-- For any finite row family with decidable index equality, averaging fuzzy cut weights over
-all vertex subsets gives exactly half the total fuzzy edge weight. -/
-theorem average_fuzzy_cutWeight [Fintype ι] [DecidableEq ι] (X : ι → Fin n → Option Bool) :
-    (∑ S : Finset ι, cutWeight (fuzzyWeight X) S) / 2 ^ Fintype.card ι =
-      1 / 2 * totalEdgeWeight (fuzzyWeight X) :=
-  average_cutWeight _ (fuzzyWeight_self X)
+variable [Fintype ι] [DecidableEq ι] (X : ι → Fin n → Option Bool)
 
-/-- For any finite row family with decidable index equality, there is a single cut of its
-fuzzy graph weighing at least half the total and at least half of every competing cut. -/
-theorem exists_fuzzy_cut [Fintype ι] [DecidableEq ι] (X : ι → Fin n → Option Bool) :
-    ∃ S : Finset ι, 1 / 2 * totalEdgeWeight (fuzzyWeight X) ≤ cutWeight (fuzzyWeight X) S ∧
-      ∀ T : Finset ι, 1 / 2 * cutWeight (fuzzyWeight X) T ≤ cutWeight (fuzzyWeight X) S := by
-  obtain ⟨S, hs⟩ := exists_cut_ge_half_total _ (fuzzyWeight_self X)
-  refine ⟨S, hs, fun T => ?_⟩
-  exact (mul_le_mul_of_nonneg_left (cutWeight_le_total _ (fuzzyWeight_nonneg X) T)
-    (by norm_num)).trans hs
+/-- For a finite row family with decidable index equality, the total edge weight sums each
+unordered pair's distance once: the weight matrix is symmetric and its diagonal is zero. -/
+noncomputable def fuzzyTotalEdgeWeight : ℝ := 1 / 2 * ∑ i, ∑ k, fuzzyWeight X i k
+
+/-- For a finite row family with decidable index equality and a vertex subset `S`, sum the
+weights of the edges with exactly one endpoint in `S`, counting each crossing edge once. -/
+noncomputable def fuzzyCutWeight (S : Finset ι) : ℝ :=
+  1 / 2 * ∑ i, ∑ k, if (i ∈ S ↔ k ∈ S) then 0 else fuzzyWeight X i k
+
+open scoped symmDiff
+
+private theorem sum_crossing_term {i k : ι} (hik : i ≠ k) (w : ℝ) :
+    (∑ S : Finset ι, if (i ∈ S ↔ k ∈ S) then 0 else w) = 2 ^ Fintype.card ι / 2 * w := by
+  let F (S : Finset ι) : ℝ := if (i ∈ S ↔ k ∈ S) then 0 else w
+  let flip : Equiv.Perm (Finset ι) :=
+    Function.Involutive.toPerm (fun S => S ∆ {i}) (fun S => symmDiff_symmDiff_cancel_right _ S)
+  have pair (S : Finset ι) : F S + F (flip S) = w := by
+    change F S + F (S ∆ {i}) = w
+    by_cases hi : i ∈ S <;> by_cases hk : k ∈ S <;> simp [F, mem_symmDiff, hi, hk, hik.symm]
+  have hs := sum_congr (s₁ := univ) rfl (fun S _ => pair S)
+  rw [sum_add_distrib, Equiv.sum_comp flip F] at hs
+  simp only [sum_const, card_univ, Fintype.card_finset, nsmul_eq_mul, Nat.cast_pow,
+    Nat.cast_ofNat] at hs
+  change (∑ S, F S) = _
+  linarith only [hs]
+
+/-- For any finite row family with decidable index equality, the uniform average of the fuzzy
+cut weight over all vertex subsets is half the total fuzzy edge weight (section 2.4, (3)). -/
+theorem average_fuzzyCutWeight :
+    (∑ S : Finset ι, fuzzyCutWeight X S) / 2 ^ Fintype.card ι = fuzzyTotalEdgeWeight X / 2 := by
+  have edge (i k : ι) : (∑ S : Finset ι, if (i ∈ S ↔ k ∈ S) then 0 else fuzzyWeight X i k) =
+      2 ^ Fintype.card ι / 2 * fuzzyWeight X i k := by
+    by_cases h : i = k
+    · subst k
+      simp
+    · exact sum_crossing_term h _
+  apply (div_eq_iff (by positivity)).2
+  simp only [fuzzyCutWeight, fuzzyTotalEdgeWeight, ← mul_sum]
+  rw [sum_comm (f := fun S i => ∑ k, if (i ∈ S ↔ k ∈ S) then 0 else fuzzyWeight X i k)]
+  simp_rw [sum_comm (f := fun S k => if (_ ∈ S ↔ k ∈ S) then 0 else fuzzyWeight X _ k), edge]
+  simp only [← mul_sum]
+  linarith
+
+/-- For any finite row family with decidable index equality and any cut `T`, the uniform
+average over all cuts is at least half the weight of `T`, hence at least half the optimum. -/
+theorem half_fuzzyCutWeight_le_average (T : Finset ι) :
+    fuzzyCutWeight X T / 2 ≤ (∑ S : Finset ι, fuzzyCutWeight X S) / 2 ^ Fintype.card ι := by
+  rw [average_fuzzyCutWeight]
+  apply div_le_div_of_nonneg_right _ (by norm_num)
+  apply mul_le_mul_of_nonneg_left _ (by norm_num : (0 : ℝ) ≤ 1 / 2)
+  exact sum_le_sum fun i _ => sum_le_sum fun k _ => by split_ifs <;> simp [fuzzyWeight_nonneg]
+
+/-- For any finite row family with decidable index equality, one cut of its fuzzy graph
+weighs at least half of the total edge weight and at least half of every competing cut. -/
+theorem exists_fuzzy_cut :
+    ∃ S : Finset ι, fuzzyTotalEdgeWeight X / 2 ≤ fuzzyCutWeight X S ∧
+      ∀ T : Finset ι, fuzzyCutWeight X T / 2 ≤ fuzzyCutWeight X S := by
+  have hav : ∃ S : Finset ι, (∑ T : Finset ι, fuzzyCutWeight X T) / 2 ^ Fintype.card ι ≤
+      fuzzyCutWeight X S := by
+    by_contra! h
+    have hs := sum_lt_sum_of_nonempty univ_nonempty (fun S _ => h S)
+    rw [sum_const, card_univ, Fintype.card_finset, nsmul_eq_mul, Nat.cast_pow, Nat.cast_ofNat,
+      mul_comm, div_mul_cancel₀ _ (by positivity)] at hs
+    exact hs.false
+  obtain ⟨S, hs⟩ := hav
+  exact ⟨S, (average_fuzzyCutWeight X).ge.trans hs,
+    fun T => (half_fuzzyCutWeight_le_average X T).trans hs⟩
 
 end Cslib.Bioinformatics.Haplotyping.FuzzyConflictGraph

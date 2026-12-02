@@ -11,8 +11,6 @@ module
 public import CSLibExt.Bioinformatics.Haplotyping.FuzzyConflictGraph
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
 
 /-!
 # Examples for inter-fragment distance and fuzzy conflict graphs
@@ -27,6 +25,11 @@ use just those three rows, not the entire matrix in the figure.
 namespace Cslib.Bioinformatics.Haplotyping.FuzzyConflictGraph
 
 open Finset
+
+-- Joint absence contributes zero; only one-sided missingness contributes the pivot.
+private theorem missingCalls : alleleDissim none none = 0 ∧
+    alleleDissim none (some true) = 1 / 2 ∧ alleleDissim (some false) none = 1 / 2 := by
+  exact ⟨rfl, rfl, rfl⟩
 
 -- Figure 1: keep the five jointly missing sites, not just the 000, 111 and 010 blocks.
 private def paperSites : Finset (Fin 8) := {2, 3, 4}
@@ -61,41 +64,43 @@ private theorem emptyCoverage :
   apply interFragmentDist_of_disjoint
   decide
 
+-- The equality characterization applies with no nonempty-union hypothesis.
+private theorem emptyPivot : interFragmentDist (fun _ : Fin 0 => none) (fun _ => none) = 1 / 2 :=
+  (interFragmentDist_eq_half_iff _ _).2 (by decide)
+
 -- The row minima against the constant haplotypes are 0, 0, and 1.
 private theorem paperMEC : mecScore rows (fun _ => false) (fun _ => true) = 1 := by decide
 
-private noncomputable abbrev W := fuzzyWeight rows
-
-private theorem edgeTable (i k : Fin 3) : W i k =
+private theorem edgeTable (i k : Fin 3) : fuzzyWeight rows i k =
     (if i = k then 0 else if i ≠ 2 ∧ k ≠ 2 then 1 else if i ≠ 0 ∧ k ≠ 0 then 2 / 3 else 1 / 3) := by
   fin_cases i <;> fin_cases k <;>
-    norm_num [W, fuzzyWeight, paperDistance, rows, paperSites, alleleDissim]
+    norm_num [fuzzyWeight, paperDistance, rows, paperSites, alleleDissim]
 
-private theorem total : totalEdgeWeight W = 2 := by
-  norm_num [totalEdgeWeight, Fin.sum_univ_three, edgeTable]
+private theorem total : fuzzyTotalEdgeWeight rows = 2 := by
+  norm_num [fuzzyTotalEdgeWeight, Fin.sum_univ_three, edgeTable]
 
 -- With all eight vertex subsets equally likely, the mean is 1, half the total edge weight.
-private theorem paperAverage : (∑ S : Finset (Fin 3), cutWeight W S) / 8 =
-    1 / 2 * totalEdgeWeight W ∧ (∑ S : Finset (Fin 3), cutWeight W S) / 8 = 1 := by
-  have hav := average_fuzzy_cutWeight rows
-  change (∑ S : Finset (Fin 3), cutWeight W S) / 2 ^ Fintype.card (Fin 3) =
-    1 / 2 * totalEdgeWeight W at hav
+private theorem paperAverage : (∑ S : Finset (Fin 3), fuzzyCutWeight rows S) / 8 =
+    fuzzyTotalEdgeWeight rows / 2 ∧ (∑ S : Finset (Fin 3), fuzzyCutWeight rows S) / 8 = 1 := by
+  have hav := average_fuzzyCutWeight rows
   norm_num at hav
   exact ⟨hav, by rw [hav, total]; norm_num⟩
 
 -- Separating the 111 row from 000 and 010 attains the optimum, 5/3.
-private theorem best : cutWeight W {1} = 5 / 3 ∧ ∀ T : Finset (Fin 3), cutWeight W T ≤ 5 / 3 := by
+private theorem best : fuzzyCutWeight rows {1} = 5 / 3 ∧
+    ∀ T : Finset (Fin 3), fuzzyCutWeight rows T ≤ 5 / 3 := by
   constructor
-  · norm_num [cutWeight, Fin.sum_univ_three, edgeTable]
+  · norm_num [fuzzyCutWeight, Fin.sum_univ_three, edgeTable]
   · intro T
     by_cases h₀ : (0 : Fin 3) ∈ T <;> by_cases h₁ : (1 : Fin 3) ∈ T <;>
       by_cases h₂ : (2 : Fin 3) ∈ T <;>
-      norm_num [cutWeight, Fin.sum_univ_three, edgeTable, h₀, h₁, h₂]
+      norm_num [fuzzyCutWeight, Fin.sum_univ_three, edgeTable, h₀, h₁, h₂]
 
 -- The nonoptimal cut isolating 010 has weight 1: it beats half of every cut, including OPT.
-private theorem halfApprox : cutWeight W {2} = 1 ∧
-    ∀ T : Finset (Fin 3), 1 / 2 * cutWeight W T ≤ cutWeight W {2} := by
-  have hw : cutWeight W {2} = 1 := by norm_num [cutWeight, Fin.sum_univ_three, edgeTable]
+private theorem halfApprox : fuzzyCutWeight rows {2} = 1 ∧
+    ∀ T : Finset (Fin 3), fuzzyCutWeight rows T / 2 ≤ fuzzyCutWeight rows {2} := by
+  have hw : fuzzyCutWeight rows {2} = 1 := by
+    norm_num [fuzzyCutWeight, Fin.sum_univ_three, edgeTable]
   refine ⟨hw, fun T => ?_⟩
   rw [hw]
   linarith [best.2 T]
