@@ -78,11 +78,12 @@ open Finset
 
 variable {k : ℕ}
 
-/-- **Lineage size in the Kelly bet-hedging model.** In an environment sequence `x`, where
-generation `t` meets environment `x t`, a lineage of initial size `1` whose individuals take
-phenotype `j` with probability `f j` has size `W_n(f) = ∏_{t < n} ō_{x t}(f)` after `n`
-generations. Here phenotype `j` has fitness `o i j` in environment `i`, and
-`ō_i(f) = ∑ j, o i j * f j`, the entry `i` of `o *ᵥ f`, is the mean fitness in environment `i`.
+/-- **Lineage size in the Kelly bet-hedging model.** For a fitness matrix `o`, phenotype `j`
+having fitness `o i j` in environment `i`, a phenotype distribution `f` and an environment
+sequence `x`, generation `t` meeting environment `x t`, the lineage size after `n` generations is
+`W_n(f) = ∏_{t < n} ō_{x t}(f)`: the size of a lineage of initial size `1` whose individuals take
+phenotype `j` with probability `f j`. Here `ō_i(f) = ∑ j, o i j * f j`, the entry `i` of
+`o *ᵥ f`, is the mean fitness in environment `i`.
 
 Source: O. Tal and T. D. Tran, "Adaptive bet-hedging revisited: considerations of risk and time
 horizon", Bulletin of Mathematical Biology 82 (2020), Article 50, Eq. (2). -/
@@ -92,9 +93,8 @@ noncomputable def lineageSize (o : Matrix (Fin k) (Fin k) ℝ) (f : Fin k → �
 
 /-- **Growth rate in the Kelly bet-hedging model.** For environment probabilities `p` and a
 phenotype distribution `f`, the growth rate is the product of real powers
-`G(f) = ∏ i, ō_i(f) ^ p i`, where `ō_i(f) = ∑ j, o i j * f j` is the mean fitness in
-environment `i`. For a nonnegative fitness matrix, a nonnegative `f` and independent environments
-with law `p`, it is the almost sure limit of `W_n(f) ^ (1 / n)`, where `W_n` is the lineage size.
+`G(f) = ∏ i, ō_i(f) ^ p i`, where `ō_i(f) = ∑ j, o i j * f j`, the entry `i` of `o *ᵥ f`, is the
+mean fitness in environment `i`.
 
 Source: O. Tal and T. D. Tran, "Adaptive bet-hedging revisited: considerations of risk and time
 horizon", Bulletin of Mathematical Biology 82 (2020), Article 50, Appendix A. -/
@@ -339,10 +339,8 @@ noncomputable def kellyLinear (o : Matrix (Fin 2) (Fin 2) ℝ) (p : ℝ) : ℝ :
 /-- **Kelly fraction of the two-environment bet-hedging model.** With two environments and two
 phenotypes, indexed `0` and `1`, a fitness matrix `o` and the probability `p` of environment `0`,
 the Kelly fraction is `f_Kelly(p) = max 0 (min 1 ℓ(p))`, where
-`ℓ(p) = (1 - p) o₀₁ / (o₀₁ - o₀₀) + p o₁₁ / (o₁₁ - o₁₀)` is `kellyLinear o p`. When
-`0 ≤ o i j`, `o₀₁ < o₀₀`, `o₁₀ < o₁₁` and `p ∈ [0, 1]`, it is the probability of phenotype `0`
-under the Kelly strategy: the unique `f ∈ [0, 1]` maximizing the growth rate
-`growthRate o ![p, 1 - p] ![f, 1 - f]`.
+`ℓ(p) = (1 - p) o₀₁ / (o₀₁ - o₀₀) + p o₁₁ / (o₁₁ - o₁₀)` is `kellyLinear o p`, with `x / 0 = 0`.
+So `f_Kelly(p)` is `ℓ(p)` when `0 ≤ ℓ(p) ≤ 1`, `0` when `ℓ(p) < 0` and `1` when `ℓ(p) > 1`.
 
 Source: O. Tal and T. D. Tran, "Adaptive bet-hedging revisited: considerations of risk and time
 horizon", Bulletin of Mathematical Biology 82 (2020), Article 50, Appendix A. -/
