@@ -7,3 +7,4 @@ Occupancy itself is the [single-class binding isotherm](../../biochemistry/molec
 - [Operational model of agonism](operational-model-of-agonism.md)
 - [Location and asymptote of the operational model](location-and-asymptote-of-the-operational-model.md)
 - [Furchgott's relation for irreversible receptor inactivation](furchgott-relation-for-irreversible-receptor-inactivation.md)
+- [Target-mediated drug disposition](target-mediated-drug-disposition/README.md)
