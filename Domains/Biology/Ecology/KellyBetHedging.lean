@@ -1597,6 +1597,117 @@ private lemma integral_ratio_eq {o : Matrix (Fin 2) (Fin 2) ℝ} {X : ℕ → Ω
   simp only [hpath]
   rw [sum_pathWeight_mul_prod (fun _ => p) n α, Fin.prod_const]
 
+/-- Without fair randomization, the payoff is an average over environment paths of the indicator
+that one lineage outgrows the other. -/
+private lemma prob_lt_eq_pathSum {o : Matrix (Fin 2) (Fin 2) ℝ} {X : ℕ → Ω → Fin 2}
+    (hX : ∀ t, Measurable (X t)) (hind : iIndepFun X P) {q : ℕ → ℝ}
+    (hq : ∀ t, P.real {ω | X t ω = 0} = q t) (n : ℕ) (f g : ℝ) :
+    P.real {ω | lineageSize o ![g, 1 - g] (X · ω) n < lineageSize o ![f, 1 - f] (X · ω) n} =
+      ∑ x : Fin n → Fin 2, pathWeight q x *
+        (if pathSize o g x < pathSize o f x then 1 else 0) := by
+  set E : Ω → (Fin n → Fin 2) := fun ω t => X t ω with hE_def
+  have hE : Measurable E := measurable_pi_iff.mpr (fun t => hX t)
+  set T : Set (Fin n → Fin 2) := {x | pathSize o g x < pathSize o f x} with hT
+  have hset : {ω | lineageSize o ![g, 1 - g] (X · ω) n < lineageSize o ![f, 1 - f] (X · ω) n} =
+      E ⁻¹' T := by
+    ext ω
+    simp [hE_def, hT, pathSize, lineageSize_eq_fin]
+  rw [hset, ← integral_indicator_one (hE (Set.toFinite T).measurableSet)]
+  have hcomp : (E ⁻¹' T).indicator (1 : Ω → ℝ) =
+      fun ω => (fun x : Fin n → Fin 2 => if pathSize o g x < pathSize o f x then (1 : ℝ) else 0)
+        (E ω) := by
+    ext ω
+    by_cases h : E ω ∈ T
+    · simp only [Set.indicator_of_mem (Set.mem_preimage.mpr h), Pi.one_apply]
+      simp only [hT, Set.mem_ofPred_eq] at h
+      simp [h]
+    · simp only [Set.indicator_of_notMem (fun h' => h (Set.mem_preimage.mp h'))]
+      simp only [hT, Set.mem_ofPred_eq] at h
+      simp [h]
+  rw [hcomp, integral_comp_eq_sum hE]
+  refine Finset.sum_congr rfl fun x _ => ?_
+  congr 1
+  have hset' : {ω | E ω = x} = {ω | ∀ t : Fin n, X t ω = x t} := by
+    ext ω
+    simp [hE_def, funext_iff]
+  rw [hset', prob_path hind]
+  exact Finset.prod_congr rfl fun t _ => prob_env hX hq t (x t)
+
+private lemma sum_fin_one (F : (Fin 1 → Fin 2) → ℝ) :
+    ∑ x : Fin 1 → Fin 2, F x = F ![0] + F ![1] := by
+  rw [← (Equiv.funUnique (Fin 1) (Fin 2)).symm.sum_comp, Fin.sum_univ_two]
+  congr 1 <;> congr 1 <;> ext i <;> fin_cases i <;> rfl
+
+private lemma sum_fin_two (F : (Fin 2 → Fin 2) → ℝ) :
+    ∑ x : Fin 2 → Fin 2, F x = F ![0, 0] + F ![0, 1] + F ![1, 0] + F ![1, 1] := by
+  rw [← (piFinTwoEquiv fun _ => Fin 2).symm.sum_comp, Fintype.sum_prod_type, Fin.sum_univ_two,
+    Fin.sum_univ_two, Fin.sum_univ_two]
+  simp only [piFinTwoEquiv_symm_apply]
+  ring_nf
+  rfl
+
+/-- Without fair randomization, the best response need not be the Kelly fraction, and it depends
+on the opponent and on the horizon: for `o = diag(2, 2)` and `p = 3 / 5`, the Kelly fraction
+`3 / 5` is a best response against `1 / 2` at horizon `1` and against `9 / 10` at horizon `2`, but
+not against `9 / 10` at horizon `1`, where `f = 1` does better. -/
+private lemma without_randomization {X : ℕ → Ω → Fin 2} (hX : ∀ t, Measurable (X t))
+    (hind : iIndepFun X P) (hq : ∀ t, P.real {ω | X t ω = 0} = 3 / 5) :
+    kellyFraction !![2, 0; 0, 2] (3 / 5) = 3 / 5 ∧
+      P.real {ω | lineageSize !![2, 0; 0, 2] ![9 / 10, 1 - 9 / 10] (X · ω) 1 <
+          lineageSize !![2, 0; 0, 2] ![3 / 5, 1 - 3 / 5] (X · ω) 1} <
+        P.real {ω | lineageSize !![2, 0; 0, 2] ![9 / 10, 1 - 9 / 10] (X · ω) 1 <
+          lineageSize !![2, 0; 0, 2] ![1, 1 - 1] (X · ω) 1} ∧
+      (∀ f ∈ Set.Icc (0 : ℝ) 1,
+        P.real {ω | lineageSize !![2, 0; 0, 2] ![1 / 2, 1 - 1 / 2] (X · ω) 1 <
+            lineageSize !![2, 0; 0, 2] ![f, 1 - f] (X · ω) 1} ≤
+          P.real {ω | lineageSize !![2, 0; 0, 2] ![1 / 2, 1 - 1 / 2] (X · ω) 1 <
+            lineageSize !![2, 0; 0, 2] ![3 / 5, 1 - 3 / 5] (X · ω) 1}) ∧
+      (∀ f ∈ Set.Icc (0 : ℝ) 1,
+        P.real {ω | lineageSize !![2, 0; 0, 2] ![9 / 10, 1 - 9 / 10] (X · ω) 2 <
+            lineageSize !![2, 0; 0, 2] ![f, 1 - f] (X · ω) 2} ≤
+          P.real {ω | lineageSize !![2, 0; 0, 2] ![9 / 10, 1 - 9 / 10] (X · ω) 2 <
+            lineageSize !![2, 0; 0, 2] ![3 / 5, 1 - 3 / 5] (X · ω) 2}) := by
+  have hm0 : ∀ f : ℝ, (!![(2 : ℝ), 0; 0, 2] *ᵥ ![f, 1 - f]) 0 = 2 * f := fun f => by
+    rw [mulVec_two_zero]
+    simp
+  have hm1 : ∀ f : ℝ, (!![(2 : ℝ), 0; 0, 2] *ᵥ ![f, 1 - f]) 1 = 2 * (1 - f) := fun f => by
+    rw [mulVec_two_one]
+    simp only [Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_one, Matrix.cons_val_zero,
+      Matrix.empty_val', Matrix.cons_val_fin_one]
+    ring
+  have hU1 : ∀ f g : ℝ,
+      P.real {ω | lineageSize !![2, 0; 0, 2] ![g, 1 - g] (X · ω) 1 <
+          lineageSize !![2, 0; 0, 2] ![f, 1 - f] (X · ω) 1} =
+        3 / 5 * (if 2 * g < 2 * f then 1 else 0) +
+          2 / 5 * (if 2 * (1 - g) < 2 * (1 - f) then 1 else 0) := by
+    intro f g
+    rw [prob_lt_eq_pathSum hX hind hq, sum_fin_one]
+    simp [pathWeight, pathSize, envWeight, hm0, hm1]
+    norm_num
+  have hU2 : ∀ f g : ℝ,
+      P.real {ω | lineageSize !![2, 0; 0, 2] ![g, 1 - g] (X · ω) 2 <
+          lineageSize !![2, 0; 0, 2] ![f, 1 - f] (X · ω) 2} =
+        9 / 25 * (if 2 * g * (2 * g) < 2 * f * (2 * f) then 1 else 0) +
+          12 / 25 * (if 2 * g * (2 * (1 - g)) < 2 * f * (2 * (1 - f)) then 1 else 0) +
+          4 / 25 * (if 2 * (1 - g) * (2 * (1 - g)) < 2 * (1 - f) * (2 * (1 - f)) then 1 else 0) := by
+    intro f g
+    rw [prob_lt_eq_pathSum hX hind hq, sum_fin_two]
+    simp [pathWeight, pathSize, envWeight, Fin.prod_univ_two, mul_comm]
+    split_ifs <;> norm_num
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · simp [kellyFraction, kellyLinear]
+    norm_num
+  · rw [hU1, hU1]
+    norm_num
+  · intro f hf
+    rw [hU1, hU1]
+    norm_num
+    split_ifs <;> linarith
+  · intro f hf
+    rw [hU2, hU2]
+    norm_num
+    split_ifs with h1 h2 h3 <;> nlinarith [hf.1, hf.2]
+
 end CompetitionTwo
 
 end Domains.Biology.Ecology.KellyBetHedging
