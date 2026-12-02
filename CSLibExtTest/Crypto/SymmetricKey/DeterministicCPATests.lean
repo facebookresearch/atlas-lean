@@ -19,16 +19,17 @@ import Mathlib.Tactic.NormNum
   `SymmEncScheme.ofEncScheme`) is correct and deterministic, and its ciphertexts are `n`-bit
   strings. Both cases of `deterministic_not_cpaSecure` apply to it, with `n₀ = 0`: for every
   `n > 0` the re-encryption adversary wins the CPA game with probability `1` and has
-  distinguishing advantage `1`, and the one-time pad family is not CPA secure. It is perfectly
-  secret, so adversaries that make no query have advantage `0` against it
-  (`PerfectSecrecyEavTests`); the re-encryption adversary makes one query.
+  distinguishing advantage `1`, and its guessing advantage is not negligible, so the one-time pad
+  family is not `PolyQueryCPASecure`. The one-time pad is perfectly secret, so adversaries that
+  make no query have advantage `0` against it (`PerfectSecrecyEavTests`); the re-encryption
+  adversary makes one query.
 * **The case `n = 0`.** With one message, `0⁰ = 1⁰`, and the adversary has advantage `0`.
 * **Correctness is needed.** A scheme that encrypts every message to the same ciphertext is
   deterministic with no ciphertext expansion, but not correct, and the adversary has advantage
   `0` against it.
-* **Determinism is needed for advantage `1`.** For the one-time pad with a fresh random bit
-  appended to each ciphertext, correct but not deterministic, the adversary guesses `1` with
-  probability `1/2` when the challenge bit is `0`, so its distinguishing advantage is `1/2`.
+* **Determinism is needed for advantage `1`.** The one-time pad with a fresh uniform bit
+  appended to every ciphertext is correct, but its encryption of `0ⁿ` is no point mass, and the
+  distinguishing advantage of the adversary against it is `1/2` for `n > 0`.
 -/
 
 namespace Cslib.Crypto.FrameworkTests.DeterministicCPA
