@@ -46,8 +46,7 @@ noncomputable def harmonicExtension (x : ℝ) : ℝ :=
 
 end
 
-/-- **Integral formula for the real harmonic extension.** For every real $x$, $H(x)$ is the
-interval integral of $(t^x-1)/(t-1)$ from $0$ to $1$. -/
+/- The real harmonic extension is defined by this integral. -/
 public theorem harmonicExtension_eq_integral (x : ℝ) :
     harmonicExtension x = ∫ t in (0 : ℝ)..1, (t ^ x - 1) / (t - 1) := rfl
 
