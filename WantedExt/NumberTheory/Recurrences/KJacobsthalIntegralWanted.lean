@@ -91,19 +91,6 @@ public theorem_wanted lucasU_kJacobsthal_even_odd_eq_integral (k n : ℕ) :
             ((k : ℝ) ^ 2 + 4 + k * Δ[k] * x) ^ ((n : ℤ) - 1)
 
 
-/-- **Integral representation of Jacobsthal numbers at multiples.** Let $\ell$ and $n$ be natural
-numbers and let $J_n = U_n(1, -2)$ and $j_n = V_n(1, -2)$ be the Jacobsthal and
-Jacobsthal–Lucas numbers (the case $k = 1$). Then
-$$J_{\ell n} = \frac{n J_\ell}{2^n} \int_{-1}^{1} (j_\ell + 3 J_\ell x)^{n-1} \, dx.$$
-Here $n - 1$ is an integer exponent, so for $n = 0$ the power is a reciprocal.
-
-Source: Weerayuth Nilsrakoo and Achariya Nilsrakoo, *An Integral Representation of k-Jacobsthal and
-k-Jacobsthal-Lucas Numbers*, INTEGERS 25 (2025), Article A74,
-Corollary 1 (`integers-2025-A74-cor-1`). -/
-public theorem_wanted jacobsthal_mul_eq_integral (ℓ n : ℕ) :
-    (lucasU (kJacobsthalParams 1) (ℓ * n) : ℝ) =
-      n * J[1, ℓ] / 2 ^ n * ∫ x in (-1 : ℝ)..1, (jL[1, ℓ] + 3 * J[1, ℓ] * x) ^ ((n : ℤ) - 1)
-
 /-- **Integral representation of the Jacobsthal-Lucas numbers at multiples of an index.** Let
 $J_m = U_m(1, -2)$ be the Jacobsthal numbers and $j_m = V_m(1, -2)$ the Jacobsthal-Lucas numbers
 ($j_0 = 2$, $j_1 = 1$, $j_{m+2} = j_{m+1} + 2j_m$). For all natural numbers $\ell$ and $n$, in
