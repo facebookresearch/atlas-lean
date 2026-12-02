@@ -184,23 +184,6 @@ public theorem isInducedGenSecondMarkovSolution_root (k : ℕ) :
   refine ⟨by positivity, by positivity, by positivity, by ring, ⟨1, by ring⟩, ⟨1, by ring⟩,
     ⟨1, by ring⟩⟩
 
-/-- **Vertices of the second generalized Markov tree.** For a natural number $k$, let $SMT(k)$
-be the tree obtained from the $k$-generalized Markov tree $MT(k)$ by replacing each vertex
-$(a, b, c)$ with the integer triple $((3 + 3k)a - k, (3 + 3k)b - k, (3 + 3k)c - k)$. Every vertex
-of $SMT(k)$ is an induced solution of the $k$-generalized second Markov equation, and for every
-induced solution $(a, b, c)$ with $a < b$ and $c < b$ there is exactly one path $w$ such that the
-vertex of $SMT(k)$ at $w$ is $(a, b, c)$.
-
-Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
-Are Prime Powers*, INTEGERS 26 (2026), Article A91, Corollary 2.8. -/
-public theorem_wanted genSecondMarkovTree_induced_and_once (k : ℕ) :
-    (∀ w, IsInducedGenSecondMarkovSolution k ((3 + 3 * k) * ((genMarkovTree k w).1 : ℤ) - k)
-      ((3 + 3 * k) * ((genMarkovTree k w).2.1 : ℤ) - k)
-      ((3 + 3 * k) * ((genMarkovTree k w).2.2 : ℤ) - k)) ∧
-    ∀ a b c, IsInducedGenSecondMarkovSolution k a b c → a < b → c < b →
-      ∃! w, ((3 + 3 * k) * ((genMarkovTree k w).1 : ℤ) - k,
-        (3 + 3 * k) * ((genMarkovTree k w).2.1 : ℤ) - k,
-        (3 + 3 * k) * ((genMarkovTree k w).2.2 : ℤ) - k) = (a, b, c)
 
 /-- **The matrix $S$ vanishes for $k = 0$.** For $k = 0$, the matrix $S$ of the generalized
 Cohn triple relation is the zero $2 \times 2$ matrix, so the relation $Q = PR - S$ reduces to
