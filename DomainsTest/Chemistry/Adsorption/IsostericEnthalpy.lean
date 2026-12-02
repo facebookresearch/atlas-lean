@@ -29,19 +29,25 @@ private theorem exponential_at_three :
 private theorem scaled_heat_at_three : isostericHeat 2 (fun t => 1000 * t) 3 = 6 := by
   calc
     isostericHeat 2 (fun t => 1000 * t) 3 = isostericHeat 2 id 3 :=
-      isostericHeat_const_mul (p := id) (by norm_num) (by norm_num) (by norm_num [id])
+      isostericHeat_const_mul 2 (p := id) (by norm_num) (by norm_num) (by norm_num [id])
         differentiableAt_id
     _ = 6 := by
-      rw [isostericHeat_eq_pressure_deriv (p := id) (by norm_num) (by norm_num [id])
+      rw [isostericHeat_eq_pressure_deriv 2 (p := id) (by norm_num) (by norm_num [id])
         (hasDerivAt_id _)]
       norm_num
 
 -- Directly from the two measurements, without invoking either van 't Hoff theorem.
 private theorem two_isotherms :
     secantIsostericEnthalpy 2 2 6 (3 * Real.exp (-3)) (3 * Real.exp (-1)) = -12 := by
-  rw [secantIsostericEnthalpy_const_mul (by norm_num : (0 : ℝ) < 3) (Real.exp_pos _)
+  rw [secantIsostericEnthalpy_const_mul 2 2 6 (by norm_num : (0 : ℝ) < 3) (Real.exp_pos _)
     (Real.exp_pos _)]
   norm_num [secantIsostericEnthalpy, Real.log_exp]
+
+-- Reversing those measurements preserves the enthalpy; the heat has the opposite sign.
+private theorem reversed_secant_heat :
+    secantIsostericHeat 2 6 2 (3 * Real.exp (-1)) (3 * Real.exp (-3)) = 12 := by
+  rw [secantIsostericHeat, secantIsostericEnthalpy_swap, two_isotherms]
+  norm_num
 
 -- Reading the same isotherms from high temperature to low also recovers the signed enthalpy.
 private theorem reversed_isotherms :
