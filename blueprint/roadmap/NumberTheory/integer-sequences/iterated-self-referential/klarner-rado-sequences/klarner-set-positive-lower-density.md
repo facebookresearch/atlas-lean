@@ -6,4 +6,4 @@ This page records the statement as a proposition. Its refutation: [The Klarner s
 
 ## Sources
 
-- T. F. Bloom, Erdős Problems, Problem #1134, https://www.erdosproblems.com/1134.
+- T. F. Bloom, Erdős Problems, Problem #1134, https://www.erdosproblems.com/1134 (last edited 9 January 2026; accessed 2026-11-29).
