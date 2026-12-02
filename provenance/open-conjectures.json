@@ -2198,6 +2198,157 @@
       }
     },
     {
+      "path": "OpenConjectures/NumberTheory/OeisA087207/Statement.lean",
+      "imported_sha256": "dc443561893621f16f62fe966a76e955bdd85a734a32615e86221f5b6bb098d3",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA087207.primeFactorIterationTerminates"
+      ],
+      "upstream_code": [
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "62f56e8e4dab933a720f649721875c478b0ecf1c",
+          "path": "FormalConjectures/OEIS/87207.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/OEIS/87207.lean",
+          "sha256": "94ca52646ee9e072381ffd6c1b50d150c5958099b8ef493fc2bb200f52f0f269",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA087207.primeFactorIterationTerminates"
+        ],
+        "sources": [
+          {
+            "citation": "OEIS A087207: complete sequence definition and mathematical comments, with the source index conventions.",
+            "url": "https://oeis.org/A087207"
+          },
+          {
+            "citation": "OEIS A087207, %C line 11.",
+            "url": "https://oeis.org/A087207"
+          },
+          {
+            "citation": "OEIS A087207, %C line 12.",
+            "url": "https://oeis.org/A087207"
+          },
+          {
+            "citation": "OEIS A087207, %C line 13.",
+            "url": "https://oeis.org/A087207"
+          },
+          {
+            "citation": "OEIS A087207, %C line 14.",
+            "url": "https://oeis.org/A087207"
+          },
+          {
+            "citation": "OEIS A087207, %C line 15.",
+            "url": "https://oeis.org/A087207"
+          },
+          {
+            "citation": "OEIS A087207, %C line 16.",
+            "url": "https://oeis.org/A087207"
+          },
+          {
+            "citation": "OEIS A087207, %C line 17.",
+            "url": "https://oeis.org/A087207"
+          },
+          {
+            "citation": "OEIS A087207, %C line 18.",
+            "url": "https://oeis.org/A087207"
+          },
+          {
+            "citation": "OEIS A087207, %C line 19.",
+            "url": "https://oeis.org/A087207"
+          },
+          {
+            "citation": "OEIS A087207, %O line 81.",
+            "url": "https://oeis.org/A087207"
+          },
+          {
+            "citation": "Preserved mathematical-source citation: oeis.org/A087207."
+          },
+          {
+            "citation": "OEIS source contributor credit: Antti Karttunen.",
+            "url": "https://oeis.org/A087207"
+          },
+          {
+            "citation": "OEIS source contributor credit: Gus Wiseman.",
+            "url": "https://oeis.org/A087207"
+          },
+          {
+            "citation": "OEIS source contributor credit: T. D. Noe.",
+            "url": "https://oeis.org/A087207"
+          },
+          {
+            "citation": "OEIS source contributor credit: Vladeta Jovovic.",
+            "url": "https://oeis.org/A087207"
+          },
+          {
+            "citation": "OEIS source contributor credit: Naohiro Nomoto.",
+            "url": "https://oeis.org/A087207"
+          },
+          {
+            "citation": "OEIS source contributor credit: Reinhard Zumkeller.",
+            "url": "https://oeis.org/A087207"
+          },
+          {
+            "citation": "OEIS source contributor credit: Peter Munn.",
+            "url": "https://oeis.org/A087207"
+          },
+          {
+            "citation": "OEIS source contributor credit: Michel Marcus.",
+            "url": "https://oeis.org/A087207"
+          },
+          {
+            "citation": "OEIS source contributor credit: M. F. Hasler.",
+            "url": "https://oeis.org/A087207"
+          },
+          {
+            "citation": "OEIS source contributor credit: Indranil Ghosh.",
+            "url": "https://oeis.org/A087207"
+          },
+          {
+            "citation": "OEIS source contributor credit: Don Reble.",
+            "url": "https://oeis.org/A087207"
+          },
+          {
+            "citation": "OEIS source contributor credit: Ray Chandler.",
+            "url": "https://oeis.org/A087207"
+          },
+          {
+            "citation": "OEIS source contributor credit: Franklin T. Adams-Watters.",
+            "url": "https://oeis.org/A087207"
+          },
+          {
+            "citation": "OEIS source contributor credit: Jean-François Alcover.",
+            "url": "https://oeis.org/A087207"
+          },
+          {
+            "citation": "OEIS source contributor credit: Mitch Cervinka.",
+            "url": "https://oeis.org/A087207"
+          },
+          {
+            "citation": "Preserved current source-file mathematical attribution: Antti Karttunen (2017); sequence: Mitch Cervinka."
+          },
+          {
+            "citation": "N. J. A. Sloane, Table of n, a(n) for n = 1..10000 [First 1000 terms from _T. D. Noe_] (OEIS A087207 bibliography line 20.) Original OEIS href: /A087207/b087207.txt.",
+            "url": "https://oeis.org/A087207/b087207.txt"
+          },
+          {
+            "citation": "Index entries for sequences related to binary expansion of n (OEIS A087207 bibliography line 21.) Original OEIS href: /index/Bi#binary.",
+            "url": "https://oeis.org/index/Bi#binary"
+          },
+          {
+            "citation": "Index entries for sequences computed from indices in prime factorization (OEIS A087207 bibliography line 22.) Original OEIS href: /index/Pri#prime_indices.",
+            "url": "https://oeis.org/index/Pri#prime_indices"
+          }
+        ],
+        "comparison": "The map sums 2^(pi(p)-1) over distinct prime divisors of n, using factorization support and canonical prime counting. The target asks that iteration from every natural start reaches zero in some number of steps. The zero start is included with its zeroth iterate; this agrees with the positive-start source formulation."
+      }
+    },
+    {
       "path": "OpenConjectures/NumberTheory/OeisA087571/Statement.lean",
       "imported_sha256": "74e4256b65b887cc74d115547e3108426377f040186fa605247eaddfc8a9a5b8",
       "statements": [
@@ -2333,6 +2484,97 @@
           }
         ],
         "comparison": "The count includes twin primes p and p+2 only when the complete pair lies strictly between n^2 and (n+1)^2. The universal claim starts at n>122 and requires a positive count. The upper endpoint applies to p+2 as well as p; the threshold is unchanged."
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/OeisA096535/Statement.lean",
+      "imported_sha256": "207fb867a2ed9dbc1f7943133de84d3ea49b8e91d7353a78e2f1b756e3dcda4c",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA096535.allValuesRecur"
+      ],
+      "upstream_code": [
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "62f56e8e4dab933a720f649721875c478b0ecf1c",
+          "path": "FormalConjectures/OEIS/96535.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/OEIS/96535.lean",
+          "sha256": "117cf368986629adac835479a8f8614937a0d6b6facb05830aef5a033320ea1e",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA096535.allValuesRecur"
+        ],
+        "sources": [
+          {
+            "citation": "OEIS A096535: complete sequence definition and mathematical comments, with the source index conventions.",
+            "url": "https://oeis.org/A096535"
+          },
+          {
+            "citation": "OEIS A096535, %C line 11.",
+            "url": "https://oeis.org/A096535"
+          },
+          {
+            "citation": "OEIS A096535, %C line 12.",
+            "url": "https://oeis.org/A096535"
+          },
+          {
+            "citation": "OEIS A096535, %C line 13.",
+            "url": "https://oeis.org/A096535"
+          },
+          {
+            "citation": "OEIS A096535, %C line 14.",
+            "url": "https://oeis.org/A096535"
+          },
+          {
+            "citation": "OEIS A096535, %C line 15.",
+            "url": "https://oeis.org/A096535"
+          },
+          {
+            "citation": "OEIS A096535, %O line 27.",
+            "url": "https://oeis.org/A096535"
+          },
+          {
+            "citation": "Preserved mathematical-source citation: oeis.org/A096535."
+          },
+          {
+            "citation": "OEIS source contributor credit: Leroy Quet.",
+            "url": "https://oeis.org/A096535"
+          },
+          {
+            "citation": "OEIS source contributor credit: Klaus Brockhaus.",
+            "url": "https://oeis.org/A096535"
+          },
+          {
+            "citation": "OEIS source contributor credit: Reinhard Zumkeller.",
+            "url": "https://oeis.org/A096535"
+          },
+          {
+            "citation": "OEIS source contributor credit: Harvey P. Dale.",
+            "url": "https://oeis.org/A096535"
+          },
+          {
+            "citation": "OEIS source contributor credit: Franklin T. Adams-Watters.",
+            "url": "https://oeis.org/A096535"
+          },
+          {
+            "citation": "OEIS source contributor credit: Robert G. Wilson v.",
+            "url": "https://oeis.org/A096535"
+          },
+          {
+            "citation": "Preserved current source-file mathematical attribution: Klaus Brockhaus (2006); suggested by Leroy Quet; sequence: Franklin T. Adams-Watters."
+          },
+          {
+            "citation": "T. D. Noe, Table of n, a(n) for n = 0..10000 (OEIS A096535 bibliography line 16.) Original OEIS href: /A096535/b096535.txt.",
+            "url": "https://oeis.org/A096535/b096535.txt"
+          }
+        ],
+        "comparison": "The natural recurrence starts with1,1 and takes the preceding two-term sum modulo the current index. The retained assertion is that each natural value appears beyond every index bound: forall k,N there is i>N with a(i)=k. Other source assertions about this recurrence are not targets of this file."
       }
     },
     {
@@ -2623,6 +2865,101 @@
           }
         ],
         "comparison": "A valid base is greater than1 and its indicated power has no zero decimal digit. The target is the possible nonexistence case at exponent40. The source reports that existence at this exponent is unknown; no nonexistence result or conjectured affirmative answer is asserted."
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/OeisA105210/Statement.lean",
+      "imported_sha256": "3178f267bef70d2aed804677c744a57d75814aeb3af872e64fe79cba527dd60d",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA105210.fiveOrbitsDisjoint"
+      ],
+      "upstream_code": [
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "62f56e8e4dab933a720f649721875c478b0ecf1c",
+          "path": "FormalConjectures/OEIS/105210.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/OEIS/105210.lean",
+          "sha256": "1708e5dfd61239ac47adf28609584d923d58c66e41ad73c432e0d1a8c5c046fb",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA105210.fiveOrbitsDisjoint"
+        ],
+        "sources": [
+          {
+            "citation": "OEIS A105210: complete sequence definition and mathematical comments, with the source index conventions.",
+            "url": "https://oeis.org/A105210"
+          },
+          {
+            "citation": "OEIS A105210, %C line 11.",
+            "url": "https://oeis.org/A105210"
+          },
+          {
+            "citation": "OEIS A105210, %C line 12.",
+            "url": "https://oeis.org/A105210"
+          },
+          {
+            "citation": "OEIS A105210, %O line 29.",
+            "url": "https://oeis.org/A105210"
+          },
+          {
+            "citation": "Preserved mathematical-source citation: oeis.org/A105210."
+          },
+          {
+            "citation": "OEIS source contributor credit: Emeric Deutsch.",
+            "url": "https://oeis.org/A105210"
+          },
+          {
+            "citation": "OEIS source contributor credit: Reinhard Zumkeller.",
+            "url": "https://oeis.org/A105210"
+          },
+          {
+            "citation": "OEIS source contributor credit: R. K. Guy.",
+            "url": "https://oeis.org/A105210"
+          },
+          {
+            "citation": "OEIS source contributor credit: Robert G. Wilson v.",
+            "url": "https://oeis.org/A105210"
+          },
+          {
+            "citation": "OEIS source contributor credit: Harvey P. Dale.",
+            "url": "https://oeis.org/A105210"
+          },
+          {
+            "citation": "OEIS source contributor credit: C. W. Trigg.",
+            "url": "https://oeis.org/A105210"
+          },
+          {
+            "citation": "OEIS source contributor credit: C. C. Oursler.",
+            "url": "https://oeis.org/A105210"
+          },
+          {
+            "citation": "OEIS source contributor credit: R. Cormier.",
+            "url": "https://oeis.org/A105210"
+          },
+          {
+            "citation": "OEIS source contributor credit: J. L. Selfridge.",
+            "url": "https://oeis.org/A105210"
+          },
+          {
+            "citation": "Preserved current source-file mathematical attribution: R. K. Guy (2005), reporting R. Cormier and J. L. Selfridge; calculations also attributed to C. W. Trigg and C. C. Oursler. Mathematical Magazine 48 (1975), 301; Doug Engel, Problem 886, Mathematical Magazine 48 (1975), 57-58."
+          },
+          {
+            "citation": "T. D. Noe, Table of n, a(n) for n = 1..2000 (OEIS A105210 bibliography line 13.) Original OEIS href: /A105210/b105210.txt.",
+            "url": "https://oeis.org/A105210/b105210.txt"
+          },
+          {
+            "citation": "Doug Engel, Problem 886, Math. Mag., 48 (1975), 57-58. (OEIS A105210 bibliography line 14.)",
+            "url": "https://www.jstor.org/stable/2689298"
+          }
+        ],
+        "comparison": "The map adds1 and the distinct prime divisors strictly smaller than the input. The five one-based starts are1,393,412,668,932. Only positive-index orbit values enter each sequence set, excluding the common zero sentinel. For distinct chosen starts, intersection of the two value sets is empty, exactly the no-merging assertion."
       }
     },
     {
@@ -3287,6 +3624,67 @@
           }
         ],
         "comparison": "The sequence is the integer difference between ternary and binary digit sums, preserving negative values. The target asks that every integer value occurs at infinitely many natural indices. It is an affirmative representation of the source recurrence question, with no answer supplied."
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/OeisA182510/Statement.lean",
+      "imported_sha256": "9bffa33e7249c9f662d9867b280a0de0fb6b19ed51cd361dab41717949dc6bf9",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA182510.exactlyEightZeros",
+        "OpenConjectures.NumberTheory.OeisA182510.positiveTermsEventuallyPredominate"
+      ],
+      "upstream_code": [
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "62f56e8e4dab933a720f649721875c478b0ecf1c",
+          "path": "FormalConjectures/OEIS/182510.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/OEIS/182510.lean",
+          "sha256": "e180debcbd9fc844debc5a64e5d95369d727e8eaaaf2cc9ad9411527fc33c145",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA182510.exactlyEightZeros",
+          "OpenConjectures.NumberTheory.OeisA182510.positiveTermsEventuallyPredominate"
+        ],
+        "sources": [
+          {
+            "citation": "OEIS A182510: complete sequence definition and mathematical comments, with the source index conventions.",
+            "url": "https://oeis.org/A182510"
+          },
+          {
+            "citation": "OEIS A182510, %C line 11.",
+            "url": "https://oeis.org/A182510"
+          },
+          {
+            "citation": "OEIS A182510, %O line 25.",
+            "url": "https://oeis.org/A182510"
+          },
+          {
+            "citation": "Preserved mathematical-source citation: oeis.org/A182510."
+          },
+          {
+            "citation": "OEIS source contributor credit: Charles R Greathouse IV.",
+            "url": "https://oeis.org/A182510"
+          },
+          {
+            "citation": "OEIS source contributor credit: Alex Ratushnyak.",
+            "url": "https://oeis.org/A182510"
+          },
+          {
+            "citation": "Preserved current source-file mathematical attribution: Alex Ratushnyak (2012)."
+          },
+          {
+            "citation": "Charles R Greathouse IV, Table of n, a(n) for n = 0..10000 (OEIS A182510 bibliography line 12.) Original OEIS href: /A182510/b182510.txt.",
+            "url": "https://oeis.org/A182510/b182510.txt"
+          }
+        ],
+        "comparison": "The signed integer recurrence starts at0,1 and uses integer XOR with the current index before subtracting the older term. One target specifies exactly eight zero indices; the other uses eventual strict predominance of positive over negative terms in finite prefixes. This preserves the stated prefix-count interpretation without assuming densities exist."
       }
     },
     {
