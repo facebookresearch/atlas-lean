@@ -20,4 +20,4 @@ The proof has two independent parts: [MODULARITY MAXIMIZATION belongs to NP](mod
 
 ## Sources
 
-- Brandes, Delling, Gaertler, Görke, Hoefer, Nikoloski and Wagner (2008), Theorem 3.
+- U. Brandes, D. Delling, M. Gaertler, R. Görke, M. Hoefer, Z. Nikoloski and D. Wagner, "On modularity clustering", IEEE Transactions on Knowledge and Data Engineering 20(2) (2008), 172-188, doi:10.1109/TKDE.2007.190689 (arXiv:physics/0608255: Problem 1 (Modularity) and Theorem 3, "Modularity is strongly NP-complete", by a transformation from 3-PARTITION).

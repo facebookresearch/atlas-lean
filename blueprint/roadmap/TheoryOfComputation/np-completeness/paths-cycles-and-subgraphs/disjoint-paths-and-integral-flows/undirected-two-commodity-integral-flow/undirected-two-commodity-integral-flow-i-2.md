@@ -20,4 +20,5 @@ The proof has two independent parts: [UNDIRECTED TWO-COMMODITY INTEGRAL FLOW bel
 
 ## Sources
 
-- Garey and Johnson (1979), [ND39]; Even, Itai, and Shamir (1976).
+- M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of NP-Completeness*, W. H. Freeman (1979), problem [ND39] UNDIRECTED TWO-COMMODITY INTEGRAL FLOW.
+- S. Even, A. Itai, and A. Shamir, "On the complexity of timetable and multicommodity flow problems", SIAM Journal on Computing 5 (1976), 691-703, doi:10.1137/0205048.

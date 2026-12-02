@@ -20,4 +20,5 @@ The proof has two independent parts: [PARALLEL PROCESSOR TOTAL FLOW TIME belongs
 
 ## Sources
 
-- Crescenzi and Kann, MINIMUM PARALLEL PROCESSOR TOTAL FLOW TIME; Lenstra, Rinnooy Kan and Brucker (1977) for `m = 1`.
+- P. Crescenzi and V. Kann (eds.), *A compendium of NP optimization problems* (web edition, 2000), problem MINIMUM PARALLEL PROCESSOR TOTAL FLOW TIME (decision version).
+- J. K. Lenstra, A. H. G. Rinnooy Kan and P. Brucker, "Complexity of machine scheduling problems", Annals of Discrete Mathematics 1 (1977), 343-362, doi:10.1016/S0167-5060(08)70743-X (the case `m = 1`, `1|rⱼ|∑ Cⱼ`, is strongly NP-hard).

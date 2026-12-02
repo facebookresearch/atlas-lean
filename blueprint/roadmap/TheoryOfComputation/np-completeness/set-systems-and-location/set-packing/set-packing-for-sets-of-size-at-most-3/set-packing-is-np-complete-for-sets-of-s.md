@@ -1,6 +1,6 @@
 # SET PACKING is NP-complete for sets of size at most 3
 
-The decision problem [SET PACKING](set-packing-set-size-at-most-three-dec.md) belongs to NP, and every decision problem in NP reduces to it by a polynomial-time many-one reduction.
+The decision problem [SET PACKING](set-packing-set-size-at-most-three-dec.md), restricted to collections whose sets all have at most 3 elements, belongs to NP, and every decision problem in NP reduces to it by a polynomial-time many-one reduction.
 
 Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
 
@@ -20,4 +20,5 @@ The proof has two independent parts: [SET PACKING belongs to NP for sets of size
 
 ## Sources
 
-- Garey and Johnson (1979), [SP3]; Karp (1972).
+- M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of NP-Completeness*, W. H. Freeman (1979), p. 221, problem [SP3] SET PACKING (comment: remains NP-complete even if all `c ∈ C` have `|c| ≤ 3`).
+- R. M. Karp, "Reducibility among combinatorial problems", in *Complexity of Computer Computations*, Plenum Press (1972), 85-103, doi:10.1007/978-1-4684-2001-2_9.

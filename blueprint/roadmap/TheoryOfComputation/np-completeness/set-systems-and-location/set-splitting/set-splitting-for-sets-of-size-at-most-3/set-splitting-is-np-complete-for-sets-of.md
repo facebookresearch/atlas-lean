@@ -1,6 +1,6 @@
 # SET SPLITTING is NP-complete for sets of size at most 3
 
-The decision problem [SET SPLITTING](set-splitting-set-size-at-most-three-dec.md) belongs to NP, and every decision problem in NP reduces to it by a polynomial-time many-one reduction.
+The decision problem [SET SPLITTING](set-splitting-set-size-at-most-three-dec.md), restricted to collections whose sets all have at most 3 elements, belongs to NP, and every decision problem in NP reduces to it by a polynomial-time many-one reduction.
 
 Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
 
@@ -20,4 +20,5 @@ The proof has two independent parts: [SET SPLITTING belongs to NP for sets of si
 
 ## Sources
 
-- Garey and Johnson (1979), [SP4]; Lovász (1973).
+- M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of NP-Completeness*, W. H. Freeman (1979), p. 221, problem [SP4] SET SPLITTING (comment: remains NP-complete even if all `c ∈ C` have `|c| ≤ 3`).
+- L. Lovász, "Coverings and colorings of hypergraphs", in *Proceedings of the Fourth Southeastern Conference on Combinatorics, Graph Theory, and Computing*, Utilitas Mathematica (1973), 3-12.

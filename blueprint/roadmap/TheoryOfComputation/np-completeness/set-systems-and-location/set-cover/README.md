@@ -14,6 +14,3 @@
 - [MINIMUM COVER with sets of size at most 3 is NP-complete](minimum-cover-set-size-at-most-three-np.md)
 - [HITTING SET](hitting-set/README.md)
 - [HITTING SET with subsets of size at most 2](hitting-set-with-subsets-of-size-at-most-2/README.md)
-- [RECTILINEAR PICTURE COMPRESSION](rectilinear-picture-compression/README.md)
-- [SET BASIS](set-basis/README.md)
-- [SET BASIS with sets of size at most 3](set-basis-with-sets-of-size-at-most-3/README.md)

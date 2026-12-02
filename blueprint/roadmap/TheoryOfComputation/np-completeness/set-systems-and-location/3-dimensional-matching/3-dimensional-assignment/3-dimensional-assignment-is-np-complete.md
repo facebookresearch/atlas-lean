@@ -20,4 +20,6 @@ The proof has two independent parts: [3-DIMENSIONAL ASSIGNMENT belongs to NP](th
 
 ## Sources
 
-- Crescenzi and Kann, MINIMUM 3-DIMENSIONAL ASSIGNMENT; Crama and Spieksma (1992); Karp (1972).
+- P. Crescenzi and V. Kann (eds.), *A compendium of NP optimization problems* (web edition, 2000), entry MINIMUM 3-DIMENSIONAL ASSIGNMENT (weighted version of 3-DIMENSIONAL MATCHING).
+- Y. Crama and F. C. R. Spieksma, "Approximation algorithms for three-dimensional assignment problems with triangle inequalities", European Journal of Operational Research 60 (1992), 273-279, doi:10.1016/0377-2217(92)90078-N.
+- R. M. Karp, "Reducibility among combinatorial problems", Complexity of Computer Computations, Plenum Press (1972), 85-103, doi:10.1007/978-1-4684-2001-2_9 (3-DIMENSIONAL MATCHING).

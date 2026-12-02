@@ -20,4 +20,5 @@ The proof has two independent parts: [PARTIALLY ORDERED KNAPSACK belongs to NP](
 
 ## Sources
 
-- Garey and Johnson (1979), [MP12]; Johnson and Niemi (1983).
+- M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of NP-Completeness*, W. H. Freeman (1979), problem [MP12] PARTIALLY ORDERED KNAPSACK.
+- D. S. Johnson and K. A. Niemi, "On knapsacks, partitions, and a new dynamic programming technique for trees", Mathematics of Operations Research 8 (1983), 1-14, doi:10.1287/moor.8.1.1.

@@ -1,4 +1,4 @@
-# SAT reduces to TENSOR RANK over the prime field `ZMod p` , for every prime `p`
+# SAT reduces to TENSOR RANK over the prime field `ZMod p`, for every prime `p`
 
 The
 reduction is polynomial-time and preserves the decision on every bit string.

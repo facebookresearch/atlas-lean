@@ -20,4 +20,4 @@ The proof has two independent parts: [MINIMUM SUM OF `α`-TH POWERS belongs to N
 
 ## Sources
 
-- Garey and Johnson (1979), [SP19], comment.
+- M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of NP-Completeness*, W. H. Freeman (1979), problem [SP19] MINIMUM SUM OF SQUARES, p. 225, comment: NP-completeness is preserved if the exponent `2` is replaced by any fixed rational `α > 1` (stated here for the integer exponents `α ≥ 2`).

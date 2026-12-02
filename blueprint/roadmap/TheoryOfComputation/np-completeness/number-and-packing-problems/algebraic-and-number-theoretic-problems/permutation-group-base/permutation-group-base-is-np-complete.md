@@ -20,4 +20,5 @@ The proof has two independent parts: [PERMUTATION GROUP BASE belongs to NP](perm
 
 ## Sources
 
-- Blaha (1992); Crescenzi and Kann, compendium.
+- K. D. Blaha, "Minimum bases for permutation groups: the greedy approximation", Journal of Algorithms 13 (1992), 297-306, doi:10.1016/0196-6774(92)90020-D.
+- P. Crescenzi and V. Kann (eds.), *A compendium of NP optimization problems* (web edition, 2000), problem MINIMUM PERMUTATION GROUP BASE (section Miscellaneous).

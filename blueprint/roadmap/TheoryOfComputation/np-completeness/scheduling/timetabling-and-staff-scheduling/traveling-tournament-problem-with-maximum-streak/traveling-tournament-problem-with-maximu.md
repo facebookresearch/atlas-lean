@@ -1,8 +1,6 @@
 # TRAVELING TOURNAMENT PROBLEM with maximum streak 3 is NP-complete
 
-NP-hardness: Thielen
-and Westphal (2011). Membership in NP: the schedule is a certificate of polynomial size, checked in
-polynomial time (Chatterjee (2021), Lemma 2.2, for TTP-k).
+The decision problem [TRAVELING TOURNAMENT PROBLEM with maximum streak 3](traveling-tournament-three-dec.md) belongs to NP, and every decision problem in NP reduces to it by a polynomial-time many-one reduction. An instance gives an even number $n$ of teams, an $n \times n$ matrix $D$ of distances between their home venues (symmetric, zero diagonal, triangle inequality) and an integer $K$; the question is whether there is a double round robin schedule (every two teams play twice, once at each of their venues, and each team plays one match per round) in which no team plays more than 3 consecutive home or more than 3 consecutive away matches and no team plays the same opponent in two consecutive rounds, with total travel distance at most $K$.
 
 Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
 
@@ -19,3 +17,8 @@ The proof has two independent parts: [TRAVELING TOURNAMENT PROBLEM with maximum 
 - [3SAT reduces to TRAVELING TOURNAMENT PROBLEM with maximum streak 3](sat3-dec-poly-many-one-red-traveling-tou.md)
 - [3SAT is NP-complete](../../../satisfiability/3-satisfiability/sat3-dec-np-complete.md)
 - [NP-hardness transfers along reductions](../../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+
+## Sources
+
+- C. Thielen and S. Westphal, "Complexity of the traveling tournament problem", Theoretical Computer Science 412(4-5) (2011), 345-351, doi:10.1016/j.tcs.2010.10.001.
+- decision version (TTP-k) as restated in D. Chatterjee, "Complexity of traveling tournament problem with trip length more than three", arXiv:2110.02300 (2021), Definition 1.1.

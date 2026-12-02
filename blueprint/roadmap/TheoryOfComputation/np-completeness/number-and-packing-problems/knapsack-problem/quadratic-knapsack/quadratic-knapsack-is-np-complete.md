@@ -20,4 +20,5 @@ The proof has two independent parts: [QUADRATIC KNAPSACK belongs to NP](quadrati
 
 ## Sources
 
-- Gallo, Hammer and Simeone (1980); Galli, Martello and Toth (2025).
+- G. Gallo, P. L. Hammer and B. Simeone, "Quadratic knapsack problems", Mathematical Programming Study 12 (1980), 132-149, doi:10.1007/BFb0120892.
+- L. Galli, S. Martello and P. Toth, "The quadratic knapsack problem", European Journal of Operational Research 326 (2025), 1-12, doi:10.1016/j.ejor.2024.12.032 (Section 2).

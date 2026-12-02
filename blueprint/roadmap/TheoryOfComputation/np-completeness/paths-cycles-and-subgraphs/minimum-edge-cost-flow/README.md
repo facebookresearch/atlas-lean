@@ -15,4 +15,3 @@
 - [MINIMUM EDGE-COST FLOW belongs to NP](minimum-edge-cost-flow-mem-np.md)
 - [SAT reduces to MINIMUM EDGE-COST FLOW](sat-dec-poly-many-one-red-minimum-edge-c-2.md)
 - [MINIMUM EDGE-COST FLOW is NP-complete](minimum-edge-cost-flow-np-complete.md)
-- [MINIMUM QUADRATIC-COST FLOW](minimum-quadratic-cost-flow/README.md)

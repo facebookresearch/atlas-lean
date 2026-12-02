@@ -20,4 +20,5 @@ The proof has two independent parts: [SATISFIABILITY OF QUADRATIC EQUATIONS OVER
 
 ## Sources
 
-- Crescenzi and Kann, MAXIMUM SATISFIABILITY OF QUADRATIC EQUATIONS OVER GF[Q]; Håstad, Phillips and Safra (1993), Theorem 4.2.
+- P. Crescenzi and V. Kann (eds.), *A compendium of NP optimization problems* (web edition, 2000), problem MAXIMUM SATISFIABILITY OF QUADRATIC EQUATIONS OVER GF[Q] (decision version).
+- J. Håstad, S. Phillips and S. Safra, "A well-characterized approximation problem", Information Processing Letters 47 (1993), 301-305, doi:10.1016/0020-0190(93)90076-L, Theorem 4.2 (for every fixed prime `p`, deciding whether all equations of an instance can be satisfied simultaneously is NP-complete).

@@ -78,13 +78,15 @@ noncomputable def partialOrderDimensionHeightOneDec (K : ℕ) :
       PartialOrderDimension.PartialOrderDimensionFeasible (M, K))
   | none => false
 
-/-- **PARTIAL ORDER DIMENSION for height-one orders (fixed K >= 4) belongs to NP.** A yes-instance
-has a polynomially bounded certificate checkable in polynomial time. -/
+/-- **PARTIAL ORDER DIMENSION for height-one orders (fixed K >= 4) belongs to NP.** For every fixed
+`K ≥ 4`, the question is whether a partial order of height one has dimension at most `K`. A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
 public theorem_wanted partialOrderDimensionHeightOne_mem_NP (K : ℕ) (_hK : 4 ≤ K) :
     partialOrderDimensionHeightOneDec K ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to PARTIAL ORDER DIMENSION for height-one orders (fixed K >= 4).** The reduction
-is polynomial-time and preserves the decision on every bit string.
+/-- **SAT reduces to PARTIAL ORDER DIMENSION for height-one orders (fixed K >= 4).** For every fixed
+`K ≥ 4`, the question is whether a partial order of height one has dimension at most `K`. The
+reduction is polynomial-time and preserves the decision on every bit string.
 
 For the underlying NP-hardness result: Yannakakis (1982); Felsner, Mustaţă and Pergel (2017). -/
 public theorem_wanted satDec_polyManyOneRed_partialOrderDimensionHeightOne (K : ℕ) (_hK : 4 ≤ K) :

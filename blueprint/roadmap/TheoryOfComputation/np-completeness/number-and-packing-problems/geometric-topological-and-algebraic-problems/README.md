@@ -71,6 +71,6 @@
 - [Tensor over $\mathbb{Z}/p$](tensor.md)
 - [Feasible instances of TENSOR RANK OVER GF(p)](tensor-rank-prime-field-feasible.md)
 - [TENSOR RANK OVER GF(p) as a decision problem](tensor-rank-prime-field-dec.md)
-- [SAT reduces to TENSOR RANK over the prime field `ZMod p` , for every prime `p`](sat-dec-poly-many-one-red-tensor-rank-pr.md)
+- [SAT reduces to TENSOR RANK over the prime field `ZMod p`, for every prime `p`](sat-dec-poly-many-one-red-tensor-rank-pr.md)
 - [TENSOR RANK over the prime field `ZMod p` belongs to NP, for every prime `p`](tensor-rank-prime-field-mem-np.md)
 - [TENSOR RANK OVER GF(p) is NP-complete](tensor-rank-prime-field-np-complete.md)

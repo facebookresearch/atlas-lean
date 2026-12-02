@@ -20,4 +20,4 @@ The proof has two independent parts: [RAINBOW CONNECTION NUMBER AT MOST 2 belong
 
 ## Sources
 
-- Chakraborty, Fischer, Matsliah, and Yuster (2011).
+- S. Chakraborty, E. Fischer, A. Matsliah, and R. Yuster, "Hardness and algorithms for rainbow connection", Journal of Combinatorial Optimization 21(3) (2011), 330-347, doi:10.1007/s10878-009-9250-9.
