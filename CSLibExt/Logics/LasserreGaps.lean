@@ -81,15 +81,19 @@ theorem Affine.shift_vertexMoments (a : Affine n) (J I : Vertex n) :
   · simp [Affine.shift, Affine.value, vertexMoments, Finset.insert_subset_iff, h]
   · simp [Affine.shift, vertexMoments, Finset.insert_subset_iff, h]
 
-/-- With a nonempty family of constraints, the ordinary matrix uses `t+1` while each
-localizing matrix uses `t` (Definition 1). The full vector is harmless at level `n−1`. -/
+/-- The normalized moment and localizing matrices from Definition 1. With a nonempty family
+of constraints the ordinary matrix uses `t+1`; with no constraints it uses `t`. A full
+moment vector is a convenient representation; the matrices see only their truncated entries. -/
 def ConstrainedFeasible (t : ℕ) (g : Fin m → Affine n) (y : Moments n) : Prop :=
   y ∅ = 1 ∧ (momentMatrix (t + if m = 0 then 0 else 1) y).PosSemidef ∧
     ∀ j, (momentMatrix t ((g j).shift y)).PosSemidef
 
-/-- A feasible integral vertex and a Lasserre solution strictly below every integral feasible
-objective value. All constraints are affine, and the objective `f` is affine too. -/
+/-- A feasible integral vertex and a strict improvement at a level where the affine objective
+uses only available moments. In Definition 1 the moment cutoff is `2(t+d)`, with `d = 0` for
+an empty constraint family and `d = 1` otherwise. Thus a nonzero slope may use its singleton
+moment except when both the level and the number of constraints are zero. -/
 def LinearGap (t : ℕ) (f : Affine n) (g : Fin m → Affine n) : Prop :=
+  (t = 0 → m = 0 → ∀ i, f.slope i = 0) ∧
   (∃ I, ∀ j, 0 ≤ (g j).value I) ∧ ∃ y, ConstrainedFeasible t g y ∧
     ∀ I, (∀ j, 0 ≤ (g j).value I) → f.shift y ∅ < f.value I
 
