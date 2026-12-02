@@ -101,7 +101,6 @@ public theorem_wanted coeff_diag_trinomial_product_eq_franel (n : ℕ) :
         (1 - X 0 + X 1 + X 2) ^ n).coeff (Finsupp.equivFunOnFinite.symm fun _ => n)) =
       (-1) ^ n * ∑ k ∈ Finset.range (n + 1), ((n.choose k : ℤ)) ^ 3
 
-
 /-- **Zakharov's conjecture on regions cut by cevians.** Let $A$, $B$, $C$ be affinely independent
 points of $\mathbb{R}^2$ and $T$ the triangle they span; a cevian is a segment joining a vertex
 of $T$ to a point of the open side opposite it. The regions cut out by cevians
