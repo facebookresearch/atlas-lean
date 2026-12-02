@@ -9,13 +9,14 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.StatisticalGenetics.AllelicFoldChange
+import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.NormNum
 
 /-! Tests for the allelic fold change: its values at concrete haplotype contributions, the additive
 model with `c = 3` and `k = 4` (expected expressions `6`, `15` and `24`, allelic fold change `2`),
 the change of sign when the alleles are exchanged, the affine dependence of log₂ expression on the
-genotype for `k = 1` and its failure for `k = 4`, and the values of `Real.logb` it takes outside
-the model. -/
+genotype for `k = 1`, its failure for `k = 4`, an affine log₂ expression at `k = 0` showing that the
+hypothesis `k > 0` is needed, and the values of `Real.logb` it takes outside the model. -/
 
 namespace DomainsTest.Biology.StatisticalGenetics.AllelicFoldChange
 
@@ -83,6 +84,18 @@ example : ∃ α β : ℝ, ∀ g : ℕ, g ≤ 2 →
     Real.logb 2 ((2 - (g : ℝ)) * 3 + g * 1 * 3) = α + β * g :=
   (affine_and_logb_affine_iff (c := 3) (k := 1) (by norm_num) (by norm_num)
     (e := fun g : ℕ => (2 - (g : ℝ)) * 3 + g * 1 * 3) (fun _ _ => rfl)).2.2 rfl
+
+/-- The hypothesis `k > 0` of `affine_and_logb_affine_iff` is needed: with `k = 0` and `c = 2` the
+expected expressions are `4`, `2` and `0`, whose values `2`, `1` and `0` under `Real.logb 2` (with
+`Real.logb 2 0 = 0`) are affine in the genotype, although `k ≠ 1`. -/
+example : ∃ α β : ℝ, ∀ g : ℕ, g ≤ 2 →
+    Real.logb 2 ((2 - (g : ℝ)) * 2 + g * 0 * 2) = α + β * g := by
+  have h2 : Real.logb 2 2 = 1 := Real.logb_self_eq_one (by norm_num)
+  have h4 : Real.logb 2 4 = 2 := by
+    rw [show (4 : ℝ) = 2 ^ (2 : ℕ) by norm_num, Real.logb_pow, h2]
+    norm_num
+  refine ⟨2, -1, fun g hg => ?_⟩
+  interval_cases g <;> norm_num [h2, h4]
 
 /-! ### Values outside the model -/
 
