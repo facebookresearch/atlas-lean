@@ -10,12 +10,11 @@ module
 
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
 public import Mathlib.NumberTheory.Real.Irrational
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.NumberTheory.LSeries.Dirichlet
 import Mathlib.NumberTheory.LSeries.HurwitzZetaValues
 import Mathlib.RingTheory.Algebraic.Integral
 import Mathlib.Tactic.Ring
-import MathlibExt.NumberTheory.Lindemann
+import MathlibExt.NumberTheory.PiTranscendence
 
 /-!
 # Transcendence of positive even zeta values
@@ -24,19 +23,6 @@ Euler's formula expresses each positive even zeta value as a nonzero rational mu
 of a power of `Real.pi`. The transcendence of `Real.pi` follows from Hermite–Lindemann
 and `Complex.exp_pi_mul_I`.
 -/
-
-private theorem transcendental_complex_pi : Transcendental ℚ (Real.pi : ℂ) := by
-  intro hpi
-  have hnegOne : IsAlgebraic ℚ (-1 : ℂ) := (isAlgebraic_one (R := ℚ) (A := ℂ)).neg
-  have hI : IsAlgebraic ℚ Complex.I := by
-    apply IsAlgebraic.of_pow (n := 2) (by decide)
-    rw [Complex.I_sq]
-    exact hnegOne
-  have hne : (Real.pi : ℂ) * Complex.I ≠ 0 :=
-    mul_ne_zero (by exact_mod_cast Real.pi_ne_zero) Complex.I_ne_zero
-  have hexp := MathlibExt.NumberTheory.LindemannWanted.hermite_lindemann _ hne (hpi.mul hI)
-  rw [Complex.exp_pi_mul_I] at hexp
-  exact hexp hnegOne
 
 private theorem exists_riemannZeta_two_mul_nat_eq_rat_mul_pi_pow {m : ℕ} (hm : 0 < m) :
     ∃ c : ℚ, riemannZeta (2 * (m : ℂ)) = (c : ℂ) * (Real.pi : ℂ) ^ (2 * m) := by
@@ -49,33 +35,31 @@ private theorem exists_riemannZeta_two_mul_nat_eq_rat_mul_pi_pow {m : ℕ} (hm :
 
 public section
 
-/-- At a positive even integer, the complex Riemann zeta value is the image of its real part. -/
-theorem ofReal_re_riemannZeta_two_mul_nat {m : ℕ} (hm : 0 < m) :
-    ((riemannZeta (2 * (m : ℂ))).re : ℂ) = riemannZeta (2 * (m : ℂ)) := by
-  obtain ⟨c, hc⟩ := exists_riemannZeta_two_mul_nat_eq_rat_mul_pi_pow hm
-  have hreal : riemannZeta (2 * (m : ℂ)) =
-      Complex.ofReal ((c : ℝ) * Real.pi ^ (2 * m)) := by
-    have hcast : Complex.ofReal (c : ℝ) = (c : ℂ) := map_ratCast Complex.ofRealHom c
-    rw [hc, Complex.ofReal_mul, Complex.ofReal_pow, hcast]
-  rw [hreal, Complex.ofReal_re]
+/-- For every positive natural number `m`, the real part of the Riemann zeta value at `2 * m`
+is transcendental over `ℚ`. Euler's even zeta formula and Lindemann's transcendence of `π`
+give this conclusion.
 
-/-- For every positive natural number `m`, the real Riemann zeta value at `2 * m` is
-transcendental over `ℚ`.
-
-See Fischler, Sprang and Zudilin,
+F. Lindemann, [*Ueber die Zahl π*](https://doi.org/10.1007/BF01446522),
+*Mathematische Annalen* 20 (1882), 213–225. See also Fischler, Sprang and Zudilin,
 [*Many odd zeta values are irrational*](https://doi.org/10.1112/S0010437X1900722X),
-*Compositio Mathematica* 155 (2019), 938–952, introduction, p. 938. The proof here uses
-Euler's formula and Hermite–Lindemann, not the paper's arguments about odd values. -/
+*Compositio Mathematica* 155 (2019), 938–952, introduction, p. 938. -/
 theorem transcendental_riemannZeta_two_mul_nat {m : ℕ} (hm : 0 < m) :
     Transcendental ℚ (riemannZeta (2 * (m : ℂ))).re := by
+  have hpos : 1 < (2 * (m : ℝ)) := by
+    exact_mod_cast (show 1 < 2 * m by omega)
+  have harg : ((2 * (m : ℝ) : ℝ) : ℂ) = 2 * (m : ℂ) := by
+    rw [Complex.ofReal_mul, Complex.ofReal_ofNat, Complex.ofReal_natCast]
+  have hgt : 1 < (2 * (m : ℂ)).re := by
+    rw [← harg, Complex.ofReal_re]
+    exact hpos
+  have him : (riemannZeta (2 * (m : ℂ))).im = 0 := by
+    rw [← harg]
+    exact riemannZeta_im_eq_zero_of_one_lt hpos
+  have hreal := Complex.conj_eq_iff_re.mp (Complex.conj_eq_iff_im.mpr him)
   refine (transcendental_algebraMap_iff (R := ℚ) (algebraMap ℝ ℂ).injective).mp ?_
   change Transcendental ℚ ((riemannZeta (2 * (m : ℂ))).re : ℂ)
-  rw [ofReal_re_riemannZeta_two_mul_nat hm]
+  rw [hreal]
   obtain ⟨c, hformula⟩ := exists_riemannZeta_two_mul_nat_eq_rat_mul_pi_pow hm
-  have hgt : 1 < (2 * (m : ℂ)).re := by
-    rw [← Nat.cast_two, ← Nat.cast_mul, ← Complex.ofReal_natCast, Complex.ofReal_re,
-      ← Nat.cast_one, Nat.cast_lt]
-    omega
   have hc : (c : ℂ) ≠ 0 := by
     intro hc
     exact riemannZeta_ne_zero_of_one_lt_re hgt (by rw [hformula, hc, zero_mul])
@@ -83,15 +67,11 @@ theorem transcendental_riemannZeta_two_mul_nat {m : ℕ} (hm : 0 < m) :
   rw [hformula] at h
   have hpow : IsAlgebraic ℚ ((Real.pi : ℂ) ^ (2 * m)) :=
     IsAlgebraic.of_mul (mem_nonZeroDivisors_of_ne_zero hc) (isAlgebraic_ratCast ℚ c) h
-  exact transcendental_complex_pi (hpow.of_pow (by omega))
+  have hpi : Transcendental ℚ (Real.pi : ℂ) :=
+    (transcendental_algebraMap_iff (R := ℚ) (algebraMap ℝ ℂ).injective).mpr transcendental_pi
+  exact hpi (hpow.of_pow (by omega))
 
 /-- The real Riemann zeta value at every positive even integer is irrational. -/
 theorem irrational_riemannZeta_two_mul_nat {m : ℕ} (hm : 0 < m) :
     Irrational (riemannZeta (2 * (m : ℂ))).re :=
   (transcendental_riemannZeta_two_mul_nat hm).irrational
-
-/-- No nonzero rational polynomial vanishes at the real Riemann zeta value at a positive
-even integer. -/
-theorem aeval_riemannZeta_two_mul_nat_ne_zero {m : ℕ} (hm : 0 < m) {p : Polynomial ℚ}
-    (hp : p ≠ 0) : Polynomial.aeval (riemannZeta (2 * (m : ℂ))).re p ≠ 0 :=
-  fun h ↦ hp (transcendental_iff.mp (transcendental_riemannZeta_two_mul_nat hm) p h)
