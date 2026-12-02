@@ -14,6 +14,22 @@ In an atomic congestion game each player is a unit of traffic. With affine delay
 
 - [Price of anarchy in singleton congestion games](price-of-anarchy-in-singleton-congestion-games/README.md)
 
+## Coarse correlated equilibria and tightness of the price of anarchy 5/2
+
+- [Tight Game](tight-game.md)
+
+## Fair connection games
+
+- [Is Feasible used Edges](is-feasible-used-edges.md)
+- [Exists used Edges subset](exists-used-edges-subset.md)
+- [Network Cost eq subnetwork Cost](network-cost-eq-subnetwork-cost.md)
+- [Exists feasible cost le iff](exists-feasible-cost-le-iff.md)
+
+## Smoothness of polynomial congestion games
+
+- [Smooth Mu](smooth-mu.md)
+- [Smooth Lambda](smooth-lambda.md)
+
 ## Related topics
 
 - [Potential games](../potential-games/README.md): congestion games and Rosenthal's theorem, which give the equilibria.

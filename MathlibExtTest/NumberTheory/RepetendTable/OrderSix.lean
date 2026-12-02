@@ -36,3 +36,23 @@ example : let b : ZMod 49 := 19
 example : orderOf (2 : ZMod 9) = 6 := by
   rw [orderOf_eq_iff (by decide : 0 < 6)]
   decide
+
+-- The order-six rows use bases 3 and 5 at both moduli. Compute both columns from the digits.
+example :
+    let B := (Finset.Ico 1 7).filter fun b => Nat.Coprime b 7 ∧ orderOf (b : ZMod 7) = 6
+    (B.val.map fun b => b ^ (0 + 1) / 7 % b) = ({0, 0} : Multiset ℕ) ∧
+    (B.val.map fun b => b ^ (5 + 1) / 7 % b) = ({2, 2} : Multiset ℕ) := by
+  simp only [orderOf_eq_iff (by decide : 0 < 6)]
+  decide
+
+example :
+    let B := (Finset.Ico 1 14).filter fun b => Nat.Coprime b 14 ∧ orderOf (b : ZMod 14) = 6
+    (B.val.map fun b => b ^ (0 + 1) / 14 % b) = ({0, 0} : Multiset ℕ) ∧
+    (B.val.map fun b => b ^ (5 + 1) / 14 % b) = ({1, 1} : Multiset ℕ) := by
+  simp only [orderOf_eq_iff (by decide : 0 < 6)]
+  decide
+
+example :
+    let B := (Finset.Ico 1 14).filter fun b => Nat.Coprime b 14 ∧ orderOf (b : ZMod 14) = 6
+    (B.val.map fun b => b ^ (0 + 1) / 14 % b) ≠ B.val.map (fun b => b ^ (5 + 1) / 14 % b) :=
+  repetend_column_zero_ne_five 7 1 2 (by decide) (by decide) (by decide) (Or.inr rfl)
