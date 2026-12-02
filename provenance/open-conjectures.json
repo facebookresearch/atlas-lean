@@ -4084,6 +4084,117 @@
       }
     },
     {
+      "path": "OpenConjectures/NumberTheory/OeisA11545GalperinInterval/Statement.lean",
+      "imported_sha256": "f6ba9651e20179e6edc35966d214d22b9cb649adda5585763790eb50192313e6",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA11545GalperinInterval.galperinIntervalsIntegerFree"
+      ],
+      "upstream_code": [
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "62f56e8e4dab933a720f649721875c478b0ecf1c",
+          "path": "FormalConjectures/OEIS/11545.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/OEIS/11545.lean",
+          "sha256": "318e525299c2a64ce556128009826ef4ce019e204498055696c9f84c615aa34b",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA11545GalperinInterval.galperinIntervalsIntegerFree"
+        ],
+        "sources": [
+          {
+            "citation": "OEIS A011545: complete sequence definition and mathematical comments, with the source index conventions.",
+            "url": "https://oeis.org/A011545"
+          },
+          {
+            "citation": "OEIS A011545, %C line 11.",
+            "url": "https://oeis.org/A011545"
+          },
+          {
+            "citation": "OEIS A011545, %C line 12.",
+            "url": "https://oeis.org/A011545"
+          },
+          {
+            "citation": "OEIS A011545, %O line 28.",
+            "url": "https://oeis.org/A011545"
+          },
+          {
+            "citation": "Preserved mathematical-source citation: https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/OEIS/11545.lean.",
+            "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/OEIS/11545.lean"
+          },
+          {
+            "citation": "Preserved mathematical-source citation: https://oeis.org/A011545.",
+            "url": "https://oeis.org/A011545"
+          },
+          {
+            "citation": "OEIS source contributor credit: Richard Holmes.",
+            "url": "https://oeis.org/A011545"
+          },
+          {
+            "citation": "OEIS source contributor credit: Jianing Song.",
+            "url": "https://oeis.org/A011545"
+          },
+          {
+            "citation": "OEIS source contributor credit: Paolo Xausa.",
+            "url": "https://oeis.org/A011545"
+          },
+          {
+            "citation": "OEIS source contributor credit: M. F. Hasler.",
+            "url": "https://oeis.org/A011545"
+          },
+          {
+            "citation": "OEIS source contributor credit: N. J. A. Sloane.",
+            "url": "https://oeis.org/A011545"
+          },
+          {
+            "citation": "OEIS source contributor credit: Peter Luschny.",
+            "url": "https://oeis.org/A011545"
+          },
+          {
+            "citation": "OEIS source contributor credit: Wolfgang Haken.",
+            "url": "https://oeis.org/A011545"
+          },
+          {
+            "citation": "Preserved current source-file mathematical attribution: Wolfgang Haken (1977), reported by Paolo Xausa (2023); sequence: N. J. A. Sloane. Collision interpretation: Richard Holmes (2021), clarified by Jianing Song (2025)."
+          },
+          {
+            "citation": "Martin Gardner, Fractal Music, Hypercards and More: Mathematical Recreations from Scientific American Magazine, W. H. Freemand and Company, New York, NY, 1992, pp. 274-275. (OEIS A011545 bibliography line 13.)"
+          },
+          {
+            "citation": "Paolo Xausa, Table of n, a(n) for n = 0..100 (OEIS A011545 bibliography line 14.) Original OEIS href: /A011545/b011545.txt.",
+            "url": "https://oeis.org/A011545/b011545.txt"
+          },
+          {
+            "citation": "G. Galperin, Playing pool with π (the number π from a billiard point of view), Regular and Chaotic Dynamics, 8 (2003), 375-394. (OEIS A011545 bibliography line 15.)",
+            "url": "https://www.maths.tcd.ie/~lebed/Galperin.%20Playing%20pool%20with%20pi.pdf"
+          },
+          {
+            "citation": "Wolfgang Haken, An attempt to understand the four color problem, in Journal of Graph Theory, Vol. 1, Issue 3, 1977, pp. 193-206. (OEIS A011545 bibliography line 16.)",
+            "url": "https://doi.org/10.1002/jgt.3190010304"
+          },
+          {
+            "citation": "Grant Sanderson, Why do colliding blocks compute pi?, a 3Blue1Brown YouTube video, Jan 20 2019. (OEIS A011545 bibliography line 17.)",
+            "url": "https://youtu.be/jsYwFizhncE"
+          },
+          {
+            "citation": "Grant Sanderson, Why colliding blocks compute pi, 3Blue1Brown video (2025). (OEIS A011545 bibliography line 18.)",
+            "url": "https://www.youtube.com/watch?v=6dTyOl1fmDo"
+          },
+          {
+            "citation": "Eric Weisstein's World of Mathematics, Galperin's Billiards. (OEIS A011545 bibliography line 19.)",
+            "url": "https://mathworld.wolfram.com/GalperinsBilliards.html"
+          }
+        ],
+        "comparison": "For each natural n, the scale is exactly10^n. No integer k may lie strictly between pi*10^n and pi/arctan(1/10^n). Both endpoints remain open and n=0 is included. This interval question is distinct from nonsquareness of decimal prefixes and does not quantify over arbitrary scales."
+      }
+    },
+    {
       "path": "OpenConjectures/NumberTheory/OeisA119563/Statement.lean",
       "imported_sha256": "efc4a51038efe70409f016d060f9f241474d5296c4d4e9677112df2ddfefaee3",
       "statements": [
