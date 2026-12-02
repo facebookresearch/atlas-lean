@@ -11,6 +11,7 @@ module
 public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Order.Interval.Finset.Nat
+import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
@@ -75,24 +76,6 @@ private theorem comparison_hasDerivAt (m n k : ℕ) {x : ℝ} (hx : 1 < log x) (
   · simp only [weight, correction, Pi.mul_apply, id_eq, Nat.cast_add, Nat.cast_one,
       pow_succ x m, inv_eq_one_div]
     field_simp [hx0.ne', hlog.ne', hll.ne', hm.ne']
-
-private theorem tendsto_log_ratio {ι : Type*} {l : Filter ι} {f g : ι → ℝ}
-    (hf : Tendsto f l atTop) (hg : Tendsto g l atTop)
-    (h : Tendsto (fun i => f i / g i) l (𝓝 1)) :
-    Tendsto (fun i => log (f i) / log (g i)) l (𝓝 1) := by
-  have hd : Tendsto (fun i => log (f i / g i)) l (𝓝 0) := by
-    have h' : Tendsto (fun i => log (f i / g i)) l (𝓝 (log 1)) :=
-      (continuousAt_log one_ne_zero).tendsto.comp h
-    rwa [log_one] at h'
-  have hi := tendsto_inv_atTop_zero.comp (tendsto_log_atTop.comp hg)
-  have h1 := tendsto_const_nhds (x := (1 : ℝ)) |>.add (hd.mul hi)
-  simp only [zero_mul, add_zero] at h1
-  refine h1.congr' ?_
-  filter_upwards [hf.eventually_gt_atTop 0, hg.eventually_gt_atTop 1] with i hfi hgi
-  dsimp only [Function.comp_apply]
-  rw [log_div hfi.ne' (zero_lt_one.trans hgi).ne', ← div_eq_mul_inv, sub_div,
-    div_self (log_pos hgi).ne']
-  ring
 
 private theorem tendsto_comparison (m n k : ℕ) : Tendsto (comparison m n k) atTop atTop := by
   have hlo : ∀ᶠ x : ℝ in atTop, 1 < log x := tendsto_log_atTop.eventually_gt_atTop 1
@@ -176,8 +159,12 @@ private theorem power_log_sum (m n k : ℕ) :
           linarith [(ht i).1]
     · filter_upwards [hat.eventually_gt_atTop 0] with i hi
       exact (div_le_one hi).mpr (ht i).2.le
-  have hl := tendsto_log_ratio htt hat htr
-  have hll := tendsto_log_ratio (tendsto_log_atTop.comp htt) (tendsto_log_atTop.comp hat) hl
+  have hequiv : t ~[atTop] (fun i => a (i + 1)) := isEquivalent_of_tendsto_one htr
+  have hlog := hequiv.log hat
+  have hatlog := tendsto_log_atTop.comp hat
+  have hl := (isEquivalent_iff_tendsto_one (hatlog.eventually_ne_atTop 0)).mp hlog
+  have hll := (isEquivalent_iff_tendsto_one
+    ((tendsto_log_atTop.comp hatlog).eventually_ne_atTop 0)).mp (hlog.log hatlog)
   have hw : Tendsto (fun i => W (t i) / W (a (i + 1))) atTop (𝓝 1) := by
     have h := ((htr.pow m).mul (hl.pow n)).div (hll.pow k) (by simp)
     simp only [one_pow, mul_one, div_one] at h
