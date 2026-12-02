@@ -34,9 +34,9 @@ block is one tree of its depth-first forest.
 
 ## Proof
 
-The first search gives the finishing-time lemma (T. H. Cormen, C. E. Leiserson, R. L. Rivest and
-C. Stein, *Introduction to Algorithms*, 3rd ed. (2009), Lemma 22.14): if `v` is reachable from
-`u`, some vertex strongly connected to `u` finishes no earlier than `v`
+The first search gives a form of the finishing-time lemma (T. H. Cormen, C. E. Leiserson,
+R. L. Rivest and C. Stein, *Introduction to Algorithms*, 3rd ed. (2009), Lemma 22.14): if `v` is
+reachable from `u`, some vertex strongly connected to `u` finishes no earlier than `v`
 (`KosarajuInternal.exists_postorder_idxOf_le_of_reachable`). It follows from the interval nesting
 of depth-first search (`dfsAll_treeAncestor_iff`) and its numbering properties
 (`IsDFSNumbering`). In the second search, a root that precedes a forest root in the root list is
@@ -458,7 +458,7 @@ section FirstPass
 variable (graph : DirectedAdjacency V)
 
 /- If `G` has an edge from `u` to `y`, every vertex strongly connected to `y` finishes in the
-whole-graph search no later than some vertex strongly connected to `u` (T. H. Cormen,
+whole-graph search no later than some vertex strongly connected to `u` (a form of T. H. Cormen,
 C. E. Leiserson, R. L. Rivest and C. Stein, *Introduction to Algorithms*, 3rd ed. (2009),
 Lemma 22.14). -/
 theorem exists_postorder_idxOf_le_of_edge {u y : V} (huy : graph.Edge u y) {v : V}
@@ -828,9 +828,10 @@ of its tree in discovery order. Let $C_0, \dots, C_{k-1}$ be the blocks returned
   of $C_i$ to a vertex of $C_j$, then $i \le j$.
 
 Source: M. Sharir, "A strong-connectivity algorithm and its applications in data flow
-analysis", *Computers & Mathematics with Applications* 7(1) (1981), 67–72; T. H. Cormen,
-C. E. Leiserson, R. L. Rivest and C. Stein, *Introduction to Algorithms*, 3rd ed., MIT Press
-(2009), Section 22.5. -/
+analysis", *Computers & Mathematics with Applications* 7(1) (1981), 67–72.
+
+Source: T. H. Cormen, C. E. Leiserson, R. L. Rivest and C. Stein, *Introduction to Algorithms*,
+3rd ed., MIT Press (2009), Section 22.5. -/
 theorem kosarajuSCCs_correct (graph : DirectedAdjacency V) :
     IsSCCPartition graph (kosarajuSCCs graph) ∧
       CondensationAcyclic graph (kosarajuSCCs graph) ∧
