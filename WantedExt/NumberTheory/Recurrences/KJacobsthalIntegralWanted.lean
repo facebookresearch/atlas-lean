@@ -91,7 +91,6 @@ public theorem_wanted lucasU_kJacobsthal_even_odd_eq_integral (k n : ℕ) :
             ((k : ℝ) ^ 2 + 4 + k * Δ[k] * x) ^ ((n : ℤ) - 1)
 
 
-
 /-- **Integral representation of Jacobsthal numbers at multiples.** Let $\ell$ and $n$ be natural
 numbers and let $J_n = U_n(1, -2)$ and $j_n = V_n(1, -2)$ be the Jacobsthal and
 Jacobsthal–Lucas numbers (the case $k = 1$). Then
