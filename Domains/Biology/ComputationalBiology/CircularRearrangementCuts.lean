@@ -1399,4 +1399,182 @@ lemma card_cuts_interchange (s : ZMod n) {x p y : ℕ} {fx fy : Bool} (h : x + p
       rw [Finset.card_insert_of_notMem (by simp; omega),
         Finset.card_insert_of_notMem (by simp; omega), Finset.card_pair (by omega)]
 
+
+lemma mem_cuts_interchange_of_four (s : ZMod n) {x p y : ℕ} {fx fy : Bool} (h : x + p + y ≤ n)
+    (hx : 0 < x) (hy : 0 < y) (hxy : x + y < n) (h4 : ¬(p = 0 ∨ x + p + y = n)) (z : ZMod n) :
+    z ∈ cuts (segPerm s x p y fx fy h).1 ↔
+      (z - s).val = n - 1 ∨ (z - s).val = x - 1 ∨ (z - s).val = x + p - 1 ∨
+        (z - s).val = x + p + y - 1 := by
+  have e1 : ¬(x + p + y = n ∧ fx = true ∧ fy = true) := fun hh => h4 (Or.inr hh.1)
+  have e2 : ¬(p = 0 ∧ fx = true ∧ fy = true) := fun hh => h4 (Or.inl hh.1)
+  rw [mem_cuts_segPerm, mem_cuts_swapPerm_interchange h hx hy hxy]
+  simp only [e1, e2, not_false_eq_true, and_true]
+  have : 0 < p := by omega
+  have : x + p + y < n := by omega
+  simp only [*, and_true]
+
+lemma interchange_params_eq (s : ZMod n) {x p y x' p' y' : ℕ} {fx fy : Bool}
+    (h : x + p + y ≤ n) (h' : x' + p' + y' ≤ n) (hx : 0 < x) (hy : 0 < y) (hxy : x + y < n)
+    (hx' : 0 < x') (hy' : 0 < y') (hxy' : x' + y' < n) (h4 : ¬(p = 0 ∨ x + p + y = n))
+    (h4' : ¬(p' = 0 ∨ x' + p' + y' = n))
+    (he : cuts (segPerm s x p y fx fy h).1 = cuts (segPerm s x' p' y' fx fy h').1) :
+    x = x' ∧ p = p' ∧ y = y' := by
+  have key : ∀ m < n, (m = n - 1 ∨ m = x - 1 ∨ m = x + p - 1 ∨ m = x + p + y - 1 ↔
+      m = n - 1 ∨ m = x' - 1 ∨ m = x' + p' - 1 ∨ m = x' + p' + y' - 1) := fun m hm => by
+    have := congrArg (fun T => s + (m : ZMod n) ∈ T) he
+    simp only [eq_iff_iff, mem_cuts_interchange_of_four s h hx hy hxy h4,
+      mem_cuts_interchange_of_four s h' hx' hy' hxy' h4', add_sub_cancel_left,
+      ZMod.val_cast_of_lt hm] at this
+    exact this
+  have o1 : 0 < p ∧ x + p + y < n := by omega
+  have o2 : 0 < p' ∧ x' + p' + y' < n := by omega
+  have d1 := (key (x - 1) (by omega)).1 (Or.inr (Or.inl rfl))
+  have d4 := (key (x' - 1) (by omega)).2 (Or.inr (Or.inl rfl))
+  have ex : x = x' := by clear key; omega
+  subst ex
+  have d2 := (key (x + p - 1) (by omega)).1 (Or.inr (Or.inr (Or.inl rfl)))
+  have d5 := (key (x + p' - 1) (by omega)).2 (Or.inr (Or.inr (Or.inl rfl)))
+  have ep : p = p' := by clear key; omega
+  subst ep
+  have d3 := (key (x + p + y - 1) (by omega)).1 (Or.inr (Or.inr (Or.inr rfl)))
+  have d6 := (key (x + p + y' - 1) (by omega)).2 (Or.inr (Or.inr (Or.inr rfl)))
+  have ey : y = y' := by clear key; omega
+  exact ⟨rfl, rfl, ey⟩
+
+-- The two-cut block interchanges are inversions of the union of the two segments.
+lemma genome_interchange_eq_inversion_left (s : ZMod n) {x y : ℕ} (h : x + 0 + y ≤ n)
+    (hx : 0 < x) (hy : 0 < y) (hxy : x + y < n) :
+    (Quotient.mk _ (segPerm s x 0 y true true h) : Genome n) =
+      Quotient.mk _ (inversion s (x + y) hxy.le) := by
+  refine genome_eq_of_genomeCuts_eq ?_ ?_
+  · change cuts (segPerm s x 0 y true true h).1 = cuts (inversion s (x + y) hxy.le).1
+    rw [cuts_inversion s hxy.le (by omega) hxy]
+    ext z
+    rw [mem_cuts_segPerm, mem_cuts_swapPerm_interchange h hx hy hxy, Finset.mem_insert,
+      Finset.mem_singleton, ← sub_val_eq_iff (by omega), sub_eq_add_neg s,
+      ← natCast_pred_eq_neg_one, ← sub_val_eq_iff (by omega)]
+    generalize (z - s).val = v
+    simp only [and_true, not_true_eq_false, and_false, false_or, lt_irrefl]
+    constructor <;> intro hv <;> omega
+  · change allCut (cuts (segPerm s x 0 y true true h).1).card = 1
+    rw [card_cuts_interchange s h hx hy hxy, if_pos (Or.inl rfl), if_pos ⟨rfl, rfl⟩, allCut_two]
+
+lemma genome_interchange_eq_inversion_right (s : ZMod n) {x p y : ℕ} (h : x + p + y ≤ n)
+    (hx : 0 < x) (hy : 0 < y) (hxy : x + y < n) (hq : x + p + y = n) :
+    (Quotient.mk _ (segPerm s x p y true true h) : Genome n) =
+      Quotient.mk _ (inversion (s + ((x + p : ℕ) : ZMod n)) (y + x) (by omega)) := by
+  refine genome_eq_of_genomeCuts_eq ?_ ?_
+  · change cuts (segPerm s x p y true true h).1 =
+      cuts (inversion (s + ((x + p : ℕ) : ZMod n)) (y + x) (by omega)).1
+    rw [cuts_inversion _ (by omega) (by omega) (by omega)]
+    have e1 : s + ((x + p : ℕ) : ZMod n) - 1 = s + ((x + p - 1 : ℕ) : ZMod n) := by
+      rw [Nat.cast_sub (by omega), Nat.cast_one]; ring
+    have e2 : s + ((x + p : ℕ) : ZMod n) + ((y + x - 1 : ℕ) : ZMod n) =
+        s + ((x - 1 : ℕ) : ZMod n) := by
+      have : ((x + p : ℕ) : ZMod n) + ((y + x - 1 : ℕ) : ZMod n) =
+          ((x - 1 : ℕ) : ZMod n) + (n : ZMod n) := by
+        rw [← Nat.cast_add, ← Nat.cast_add]; congr 1; omega
+      rw [add_assoc, this, ZMod.natCast_self, add_zero]
+    rw [e1, e2]
+    ext z
+    rw [mem_cuts_segPerm, mem_cuts_swapPerm_interchange h hx hy hxy, Finset.mem_insert,
+      Finset.mem_singleton, ← sub_val_eq_iff (by omega), ← sub_val_eq_iff (by omega)]
+    generalize (z - s).val = v
+    simp only [hq, and_true, not_true_eq_false, and_false, false_or, lt_irrefl, or_false]
+    have hp : 0 < p := by omega
+    constructor
+    · rintro (⟨h1, -⟩ | ⟨h1, -⟩)
+      · exact Or.inr h1
+      · exact Or.inl h1
+    · rintro (h1 | h1)
+      · exact Or.inr ⟨h1, hp⟩
+      · exact Or.inl ⟨h1, by omega⟩
+  · change allCut (cuts (segPerm s x p y true true h).1).card = 1
+    rw [card_cuts_interchange s h hx hy hxy, if_pos (Or.inr hq), if_pos ⟨rfl, rfl⟩, allCut_two]
+
+-- Not every rearrangement with four cuts is a block interchange.
+theorem exists_four_cuts_not_blockInterchange (hn : 4 ≤ n) :
+    ∃ α : hyperoctahedral n, (cuts α.1).card = 4 ∧ ¬ IsBlockInterchange α := by
+  classical
+  set S : Finset (ZMod n) := (range 4).image fun m : ℕ => (m : ZMod n) with hSdef
+  have hS : S.card = 4 := by
+    rw [Finset.card_image_of_injOn, Finset.card_range]
+    intro a ha b hb hab
+    have := congrArg ZMod.val hab
+    simp only [Finset.coe_range, Set.mem_Iio] at ha hb
+    rwa [ZMod.val_cast_of_lt (by omega), ZMod.val_cast_of_lt (by omega)] at this
+  set F := univ.filter fun q : Genome n => genomeCuts q = S
+  have hF : F.card = 25 := by
+    have := genomeCount_eq_allCut n S
+    rw [hS, allCut_four, genomeCount, Nat.card_eq_fintype_card, Fintype.card_subtype] at this
+    exact this
+  -- the block interchanges with cut set `S`, by their parameters
+  set g : ZMod n × ℕ × ℕ × ℕ × Bool × Bool → Genome n := fun t =>
+    if ht : t.2.1 + t.2.2.1 + t.2.2.2.1 ≤ n then
+      Quotient.mk _ (segPerm t.1 t.2.1 t.2.2.1 t.2.2.2.1 t.2.2.2.2.1 t.2.2.2.2.2 ht)
+    else Quotient.mk _ 1
+  set P := (univ ×ˢ range (n + 1) ×ˢ range (n + 1) ×ˢ range (n + 1) ×ˢ univ ×ˢ univ).filter
+    fun t : ZMod n × ℕ × ℕ × ℕ × Bool × Bool =>
+      ∃ ht : t.2.1 + t.2.2.1 + t.2.2.2.1 ≤ n, 0 < t.2.1 ∧ 0 < t.2.2.2.1 ∧
+        t.2.1 + t.2.2.2.1 < n ∧
+          cuts (segPerm t.1 t.2.1 t.2.2.1 t.2.2.2.1 t.2.2.2.2.1 t.2.2.2.2.2 ht).1 = S
+  have hP : P.card ≤ 16 := by
+    have : (S ×ˢ (univ : Finset Bool) ×ˢ (univ : Finset Bool)).card = 16 := by
+      rw [Finset.card_product, Finset.card_product, hS]; rfl
+    rw [← this]
+    refine Finset.card_le_card_of_injOn (fun t => (t.1 - 1, t.2.2.2.2.1, t.2.2.2.2.2)) ?_ ?_
+    · rintro ⟨s, x, p, y, fx, fy⟩ ht
+      obtain ⟨-, ⟨hh, hx, hy, hxy, hc⟩⟩ := Finset.mem_filter.1 (Finset.mem_coe.1 ht)
+      have h4 : ¬(p = 0 ∨ x + p + y = n) := by
+        intro h0
+        have := card_cuts_interchange s hh hx hy hxy (fx := fx) (fy := fy)
+        rw [hc, hS, if_pos h0] at this
+        split_ifs at this <;> omega
+      simp only [Finset.coe_product, Set.mem_prod, Finset.mem_coe, Finset.mem_univ, and_true]
+      rw [← hc, mem_cuts_interchange_of_four s hh hx hy hxy h4, sub_sub_cancel_left,
+        show (-1 : ZMod n) = ((n - 1 : ℕ) : ZMod n) from natCast_pred_eq_neg_one.symm,
+        ZMod.val_cast_of_lt (by omega)]
+      exact Or.inl rfl
+    · rintro ⟨s, x, p, y, fx, fy⟩ ht ⟨s', x', p', y', fx', fy'⟩ ht' he
+      simp only [Prod.mk.injEq, sub_left_inj] at he
+      obtain ⟨rfl, rfl, rfl⟩ := he
+      obtain ⟨-, ⟨hh, hx, hy, hxy, hc⟩⟩ := Finset.mem_filter.1 (Finset.mem_coe.1 ht)
+      obtain ⟨-, ⟨hh', hx', hy', hxy', hc'⟩⟩ := Finset.mem_filter.1 (Finset.mem_coe.1 ht')
+      have h4 : ∀ {x p y : ℕ} (hh : x + p + y ≤ n), 0 < x → 0 < y → x + y < n →
+          cuts (segPerm s x p y fx fy hh).1 = S → ¬(p = 0 ∨ x + p + y = n) := by
+        intro x p y hh hx hy hxy hc h0
+        have := card_cuts_interchange s hh hx hy hxy (fx := fx) (fy := fy)
+        rw [hc, hS, if_pos h0] at this
+        split_ifs at this <;> omega
+      obtain ⟨rfl, rfl, rfl⟩ := interchange_params_eq s hh hh' hx hy hxy hx' hy' hxy'
+        (h4 hh hx hy hxy hc) (h4 hh' hx' hy' hxy' hc') (hc.trans hc'.symm)
+      rfl
+  set B := F.filter fun q => ∃ α : hyperoctahedral n, q = Quotient.mk _ α ∧ IsBlockInterchange α
+  have hB : B ⊆ P.image g := by
+    intro q hq
+    obtain ⟨hqF, α, rfl, s, x, p, y, fx, fy, hh, hx, hy, hxy, he⟩ := Finset.mem_filter.1 hq
+    rw [Finset.mem_image]
+    refine ⟨(s, x, p, y, fx, fy), ?_, ?_⟩
+    · refine Finset.mem_filter.2 ⟨?_, hh, hx, hy, hxy, ?_⟩
+      · simp only [Finset.mem_product, Finset.mem_univ, Finset.mem_range, true_and, and_true]
+        omega
+      · have := (Finset.mem_filter.1 hqF).2
+        rw [he] at this
+        exact this
+    · simp only [g, dif_pos hh]
+      exact he.symm
+  have hBc : B.card < F.card := by
+    have := (Finset.card_le_card hB).trans (Finset.card_image_le.trans hP)
+    omega
+  obtain ⟨q, hqF, hqB⟩ : ∃ q ∈ F, q ∉ B := by
+    by_contra hc
+    push_neg at hc
+    have : F ⊆ B := fun q hq => hc q hq
+    exact absurd (Finset.card_le_card this) (by omega)
+  obtain ⟨α, rfl⟩ := Quotient.exists_rep q
+  refine ⟨α, ?_, fun hα => hqB (Finset.mem_filter.2 ⟨hqF, α, rfl, hα⟩)⟩
+  have := (Finset.mem_filter.1 hqF).2
+  change cuts α.1 = S at this
+  rw [this, hS]
+
 end Domains.Biology.ComputationalBiology.CircularRearrangementCuts
