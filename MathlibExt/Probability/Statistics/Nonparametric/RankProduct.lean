@@ -12,7 +12,6 @@ public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.BigOperators.Intervals
 public import Mathlib.Algebra.Order.Interval.Finset.SuccPred
 public import Mathlib.Analysis.SumIntegralComparisons
-public import Mathlib.Data.Fin.Tuple.Finset
 public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.Probability.HasLaw
 public import Mathlib.Probability.Independence.Basic
@@ -21,7 +20,7 @@ public import Mathlib.Probability.UniformOn
 /-!
 # Null distribution of the rank product and its integral bounds
 
-Rank each of `n` molecules in each of `k` experiments. Under the null hypothesis the ranks
+Rank each of `n ≥ 1` molecules in each of `k` experiments. Under the null hypothesis the ranks
 `R i`, `i : Fin k`, are independent and uniform on `{1, …, n}`, and the rank product is
 `R 0 * R 1 * ⋯ * R (k - 1)`. The count
 
