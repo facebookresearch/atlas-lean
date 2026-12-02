@@ -22,10 +22,10 @@ For positive exponents, elementary congruences and a factorization over the natu
 -/
 
 namespace MetaMathlibExt
-namespace PrimePairSquare
+namespace prime_pair_pow_sub_pow_eq_sq_iff
 
 -- At each squaring, the exact power of two in the real deviation increases by one.
-private theorem doubleLift (v : GaussianInt) (hv : Odd v.re) (s : ℕ) :
+private theorem exists_odd_re_of_pow_two_pow (v : GaussianInt) (hv : Odd v.re) (s : ℕ) :
     ∃ w : GaussianInt, Odd w.re ∧
       (1 + 4 * v) ^ (2 ^ s) = 1 + (4 * (2 : GaussianInt) ^ s) * w := by
   induction s with
@@ -39,7 +39,7 @@ private theorem doubleLift (v : GaussianInt) (hv : Odd v.re) (s : ℕ) :
       ring
 
 -- An odd number of factors preserves the odd real coefficient of the deviation.
-private theorem oddLift (d : ℤ) (w : GaussianInt) (hw : Odd w.re) (t : ℕ) :
+private theorem exists_re_emod_two_of_pow (d : ℤ) (w : GaussianInt) (hw : Odd w.re) (t : ℕ) :
     ∃ v : GaussianInt, v.re % 2 = (t : ℤ) % 2 ∧
       (1 + (2 * (d : GaussianInt)) * w) ^ t = 1 + (2 * (d : GaussianInt)) * v := by
   induction t with
@@ -54,7 +54,7 @@ private theorem oddLift (d : ℤ) (w : GaussianInt) (hw : Odd w.re) (t : ℕ) :
     · rw [pow_succ, he]
       ring
 
-private theorem GaussianExponent (a : ℤ) (ha : Odd a) (k : ℕ)
+private theorem eq_zero_of_re_pow_eq_one_or_neg_one (a : ℤ) (ha : Odd a) (k : ℕ)
     (h : ((⟨1, 2 * a⟩ : GaussianInt) ^ (2 * k + 1)).re = 1 ∨
       ((⟨1, 2 * a⟩ : GaussianInt) ^ (2 * k + 1)).re = -1) : k = 0 := by
   by_contra hk
@@ -64,8 +64,8 @@ private theorem GaussianExponent (a : ℤ) (ha : Odd a) (k : ℕ)
   have hs : b ^ 2 = 1 + 4 * v := by
     ext <;> simp [b, v, sq, Zsqrtd.re_mul, Zsqrtd.im_mul] <;> ring
   have hv : Odd v.re := (ha.pow.neg : Odd (-(a ^ 2)))
-  obtain ⟨w, hw, he⟩ := doubleLift v hv s
-  obtain ⟨u, hu, he'⟩ := oddLift (2 * (2 : ℤ) ^ s) w hw t
+  obtain ⟨w, hw, he⟩ := exists_odd_re_of_pow_two_pow v hv s
+  obtain ⟨u, hu, he'⟩ := exists_re_emod_two_of_pow (2 * (2 : ℤ) ^ s) w hw t
   have ht' : (t : ℤ) % 2 = 1 := by obtain ⟨j, rfl⟩ := ht; push_cast; omega
   rw [ht'] at hu
   have hbr : (b ^ (2 * (2 ^ s * t) + 1)).re =
@@ -99,7 +99,7 @@ private theorem re_dvd_odd_pow (g : GaussianInt) (k : ℕ) : g.re ∣ (g ^ (2 * 
     simp only [Zsqrtd.re_mul, Zsqrtd.im_mul, hj]
     ring
 
-private theorem gaussianRoot {q z x : ℕ} (hq : Odd q) (hx : Odd x)
+private theorem exists_pow_eq_and_norm_eq {q z x : ℕ} (hq : Odd q) (hx : Odd x)
     (h : q ^ x = 1 + z ^ 2) : ∃ g : GaussianInt,
       g ^ x = (⟨1, (z : ℤ)⟩ : GaussianInt) ∧ g.norm = (q : ℤ) := by
   let u : GaussianInt := ⟨1, z⟩
@@ -141,7 +141,7 @@ private theorem gaussianRoot {q z x : ℕ} (hq : Odd q) (hx : Odd x)
   exact (pow_left_inj₀ (GaussianInt.norm_nonneg _) (by positivity) hx0).mp hnorm
 
 -- The norm is five modulo eight, so the even coordinate is twice an odd integer.
-private theorem halfOdd {A : ℤ} (h : (A ^ 2) % 8 = 4) : ∃ a : ℤ, Odd a ∧ A = 2 * a := by
+private theorem exists_odd_half {A : ℤ} (h : (A ^ 2) % 8 = 4) : ∃ a : ℤ, Odd a ∧ A = 2 * a := by
   have he : (A % 8) ^ 2 % 8 = 4 := by simpa [sq, Int.mul_emod] using h
   have hrem : 0 ≤ A % 8 := Int.emod_nonneg _ (by decide)
   have hlt : A % 8 < 8 := Int.emod_lt_of_pos _ (by decide)
@@ -150,7 +150,7 @@ private theorem halfOdd {A : ℤ} (h : (A ^ 2) % 8 = 4) : ∃ a : ℤ, Odd a ∧
     interval_cases r <;> norm_num at *
   exact ⟨A / 2, ⟨A / 4, by omega⟩, by omega⟩
 
-private theorem zeroSecond {q x z : ℕ} (hq8 : q % 8 = 5) (hx : x ≠ 0)
+private theorem eq_one_of_pow_eq_one_add_sq {q x z : ℕ} (hq8 : q % 8 = 5) (hx : x ≠ 0)
     (h : q ^ x = 1 + z ^ 2) : x = 1 := by
   rcases Nat.even_or_odd x with ⟨m, rfl⟩ | ho
   · have hsq : (q ^ m) ^ 2 = 1 + z ^ 2 := by simpa [pow_add, sq] using h
@@ -165,7 +165,7 @@ private theorem zeroSecond {q x z : ℕ} (hq8 : q % 8 = 5) (hx : x ≠ 0)
     simp [hz0] at h
     omega
   · have hqo : Odd q := ⟨q / 2, by omega⟩
-    obtain ⟨g, hg, hnorm⟩ := gaussianRoot hqo ho h
+    obtain ⟨g, hg, hnorm⟩ := exists_pow_eq_and_norm_eq hqo ho h
     obtain ⟨k, rfl⟩ := ho
     have h₁ : (g ^ (2 * k + 1)).re = 1 := congrArg Zsqrtd.re hg
     have hd := re_dvd_odd_pow g k
@@ -177,17 +177,17 @@ private theorem zeroSecond {q x z : ℕ} (hq8 : q % 8 = 5) (hx : x ≠ 0)
       rw [hrs] at he
       have hi : g.im ^ 2 = (q : ℤ) - 1 := by nlinarith only [he]
       rw [hi]; omega
-    obtain ⟨a, ha, him'⟩ := halfOdd him
+    obtain ⟨a, ha, him'⟩ := exists_odd_half him
     suffices k = 0 by omega
     rcases hu with hr | hr
-    · apply GaussianExponent a ha k (Or.inl ?_)
+    · apply eq_zero_of_re_pow_eq_one_or_neg_one a ha k (Or.inl ?_)
       rwa [show (⟨1, 2 * a⟩ : GaussianInt) = g by ext <;> simp [hr, him']]
-    · apply GaussianExponent (-a) ha.neg k (Or.inr ?_)
+    · apply eq_zero_of_re_pow_eq_one_or_neg_one (-a) ha.neg k (Or.inr ?_)
       rw [show (⟨1, 2 * -a⟩ : GaussianInt) = -g by ext <;> simp [hr, him'],
         (show Odd (2 * k + 1) from ⟨k, rfl⟩).neg_pow, Zsqrtd.re_neg, h₁]
 
 -- If 25 divides 2·5^m, then y is 10 modulo 20, so 1181 divides 3^y+1.
-private theorem fiveExponent {m y : ℕ} (hm : m ≠ 0) (h : 2 * 5 ^ m = 3 ^ y + 1) : m = 1 := by
+private theorem five_exp_eq_one {m y : ℕ} (hm : m ≠ 0) (h : 2 * 5 ^ m = 3 ^ y + 1) : m = 1 := by
   by_contra hne
   have hm' : 2 ≤ m := by omega
   have hd : 25 ∣ 2 * 5 ^ m := dvd_mul_of_dvd_right (pow_dvd_pow 5 hm') 2
@@ -211,7 +211,7 @@ private theorem fiveExponent {m y : ℕ} (hm : m ≠ 0) (h : 2 * 5 ^ m = 3 ^ y +
     (by decide : Nat.Coprime 1181 2).mul_right ((by decide : Nat.Coprime 1181 5).pow_right m)
   exact (by decide : (1181 : ℕ) ≠ 1) (hc.eq_one_of_dvd hd')
 
-private theorem factors {p q m y z : ℕ} (hp : p.Prime) (hq : q.Prime) (hne : p ≠ q)
+private theorem sub_eq_one_and_double_eq {p q m y z : ℕ} (hp : p.Prime) (hq : q.Prime) (hne : p ≠ q)
     (hp3 : 2 < p) (hm : m ≠ 0) (h : (q ^ m) ^ 2 = p ^ y + z ^ 2) :
     q ^ m - z = 1 ∧ 2 * q ^ m = p ^ y + 1 := by
   let b := q ^ m
@@ -238,7 +238,7 @@ private theorem factors {p q m y z : ℕ} (hp : p.Prime) (hq : q.Prime) (hne : p
   rw [hsmall, one_mul] at hf
   exact ⟨hsmall, by change 2 * b = _; omega⟩
 
-private theorem positive {p q x y z : ℕ} (hp : p.Prime) (hq : q.Prime) (hp4 : p % 4 = 3)
+private theorem sol_eq_3_2_2_4 {p q x y z : ℕ} (hp : p.Prime) (hq : q.Prime) (hp4 : p % 4 = 3)
     (hqdef : q = 2 * p - 1) (hx : x ≠ 0) (hy : y ≠ 0) (h : q ^ x = p ^ y + z ^ 2) :
     (p, x, y, z) = (3, 2, 2, 4) := by
   have := Fact.mk hp
@@ -250,7 +250,7 @@ private theorem positive {p q x y z : ℕ} (hp : p.Prime) (hq : q.Prime) (hp4 : 
       hqp, ho.neg_one_pow] at hm
     exact (ZMod.exists_sq_eq_neg_one_iff.mp ⟨_, hm.trans (pow_two _)⟩) hp4
   obtain ⟨m, rfl⟩ := he
-  have hfac := factors hp hq (by omega) (by omega) (m := m) (by omega)
+  have hfac := sub_eq_one_and_double_eq hp hq (by omega) (by omega) (m := m) (by omega)
     (show (q ^ m) ^ 2 = _ by simpa only [pow_two, pow_add] using h)
   have hmod := congrArg (Nat.cast : ℕ → ZMod p) hfac.2
   simp only [Nat.cast_add, Nat.cast_pow, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_one,
@@ -265,7 +265,7 @@ private theorem positive {p q x y z : ℕ} (hp : p.Prime) (hq : q.Prime) (hp4 : 
       exact ((Nat.dvd_prime Nat.prime_three).mp hd).resolve_left hp.ne_one
   subst p
   obtain rfl : q = 5 := hqdef
-  obtain rfl : m = 1 := fiveExponent (by omega) hfac.2
+  obtain rfl : m = 1 := five_exp_eq_one (by omega) hfac.2
   obtain ⟨hs, ht⟩ := hfac
   norm_num at hs ht
   have hy' : 3 ^ y = (3 : ℕ) ^ 2 := by omega
@@ -273,7 +273,7 @@ private theorem positive {p q x y z : ℕ} (hp : p.Prime) (hq : q.Prime) (hp4 : 
   have hz : z = 4 := by omega
   simp [hz]
 
-end PrimePairSquare
+end prime_pair_pow_sub_pow_eq_sq_iff
 
 /-- **Squares of the form $(2p - 1)^x - p^y$ for prime pairs.** Let $p$ be a prime with
 $p \equiv 3 \pmod 4$ such that $2p - 1$ is prime. Then non-negative integers $x$, $y$ and $z$
@@ -310,7 +310,7 @@ public theorem prime_pair_pow_sub_pow_eq_sq_iff {p : ℕ} (hp : p.Prime) (hq : (
     · subst y
       rw [pow_zero] at h
       have hq8 : q % 8 = 5 := by dsimp [q]; omega
-      obtain rfl : x = 1 := PrimePairSquare.zeroSecond hq8 hx h
+      obtain rfl : x = 1 := prime_pair_pow_sub_pow_eq_sq_iff.eq_one_of_pow_eq_one_add_sq hq8 hx h
       rw [pow_one] at h
       have hsq : z ^ 2 % 4 = 0 := by omega
       have heven : z % 2 = 0 := by
@@ -325,7 +325,7 @@ public theorem prime_pair_pow_sub_pow_eq_sq_iff {p : ℕ} (hp : p.Prime) (hq : (
       have hd : q + 1 = 2 * p := by dsimp [q]; omega
       rw [ht] at h
       nlinarith only [h, hd]
-    · exact Or.inr (Or.inl (PrimePairSquare.positive hp hq hp4 rfl hx hy h))
+    · exact Or.inr (Or.inl (prime_pair_pow_sub_pow_eq_sq_iff.sol_eq_3_2_2_4 hp hq hp4 rfl hx hy h))
   · simp only [Prod.mk.injEq]
     rintro (⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩ | ⟨t, rfl, rfl, rfl, rfl⟩)
     · norm_num
