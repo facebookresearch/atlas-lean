@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.ReducedComplexities
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Order.Interval.Set.Nat
 
 /-!
@@ -30,13 +29,12 @@ corresponding change indicator in the original sequence.
 
 * John M. Campbell, James D. Currie, and Narad Rampersad,
   [Reduced Complexities for Sequences Over Finite Alphabets](https://math.colgate.edu/~integers/aa34/aa34.pdf),
-  INTEGERS 26 (2026), Article A34, pp. 1–15, Lemmas 1–3 and Theorem 1 (§2.1, pp. 4–7).
+  INTEGERS 26 (2026), Article A34, pp. 1–15, Lemmas 2–3 and Theorem 1 (§2.1, pp. 4–8).
 -/
 
 namespace MathlibExt.Combinatorics.ReducedComplexitiesWanted
 
 open MetaMathlibExt InfiniteWord
-open scoped BigOperators
 
 -- The second half of a block of length 2^(k+1) complements its first half.
 private theorem thueMorse_shift (k i : ℕ) (hi : i < 2 ^ k) :
@@ -181,47 +179,25 @@ private theorem changes_range {n lo hi : ℕ} (h : ChangeBounds n lo hi) :
   have := ne i
   omega
 
-private theorem changes_eq_sum (n i : ℕ) : changes n i =
-    ∑ j ∈ Finset.range n, if thueMorse (i + j) = thueMorse (i + j + 1) then 0 else 1 := by
-  induction n with
-  | zero => simp [changes]
-  | succ n ih => rw [changes_snoc, Finset.sum_range_succ, ih, edge]
-
-/-- **Reduced Thue–Morse complexity from adjacent changes.** For length $n+1$ with $n$ a natural
-number, the reduced factor complexity is twice the number of distinct change counts among
-factors of that length. The two choices for the first bit occur with every attainable count. -/
-public theorem rhoRed_thueMorse_eq_twice_ncard (n : ℕ) :
-    rhoRed thueMorse (n + 1) = 2 * (Set.range fun i : ℕ =>
-      ∑ j ∈ Finset.range n, if thueMorse (i + j) = thueMorse (i + j + 1) then 0 else 1).ncard := by
-  rw [← funext (changes_eq_sum n)]
+private theorem rhoRed_of_bounds {n lo hi : ℕ} (h : ChangeBounds n lo hi) :
+    rhoRed thueMorse (n + 1) = 2 * (hi + 1 - lo) := by
   let encode (p : Bool × ℕ) := alternatingWord p.1 p.2
   have words : (fun v => redWord (List.ofFn v)) '' factorSet thueMorse (n + 1) =
-      encode '' (Set.univ ×ˢ Set.range (changes n)) := by
+      encode '' (Set.univ ×ˢ Set.Icc lo hi) := by
     apply Set.Subset.antisymm
     · rintro _ ⟨v, ⟨i, rfl⟩, rfl⟩
-      exact ⟨(thueMorse i, changes n i), ⟨Set.mem_univ _, Set.mem_range_self i⟩,
-        (redWord_factor n i).symm⟩
-    · rintro _ ⟨⟨b, a⟩, ⟨_, ⟨i, hi⟩⟩, rfl⟩
+      exact ⟨(thueMorse i, changes n i), ⟨Set.mem_univ _, h.bounds i⟩, (redWord_factor n i).symm⟩
+    · rintro _ ⟨⟨b, a⟩, ⟨_, ha⟩, rfl⟩
+      obtain ⟨i, hi⟩ : a ∈ Set.range (changes n) := changes_range h ▸ ha
       obtain ⟨j, hj, hj'⟩ := exists_start n i b
       refine ⟨factor thueMorse (n + 1) j, ⟨j, rfl⟩, ?_⟩
       exact (redWord_factor n j).trans (by simp [encode, hj, hj', hi])
   rw [rhoRed, words, Set.ncard_image_of_injective _ alternatingWord_injective, Set.ncard_prod]
   simp
 
-private theorem rhoRed_of_bounds {n lo hi : ℕ} (h : ChangeBounds n lo hi) :
-    rhoRed thueMorse (n + 1) = 2 * (hi + 1 - lo) := by
-  rw [rhoRed_thueMorse_eq_twice_ncard, ← funext (changes_eq_sum n), changes_range h]
-  simp
-
-/-- **Changes at even Thue–Morse indices.** For every natural number $i$, the adjacent bits at
-indices $2i$ and $2i+1$ contribute one change. -/
-public theorem thueMorse_change_double (i : ℕ) :
-    (if thueMorse (2 * i) = thueMorse (2 * i + 1) then (0 : ℕ) else 1) = 1 := by
-  rw [thueMorse_double, thueMorse_double_add_one]
+private theorem edge_double (i : ℕ) : edge (2 * i) = 1 := by
+  rw [edge, thueMorse_double, thueMorse_double_add_one]
   cases thueMorse i <;> rfl
-
-private theorem edge_double (i : ℕ) : edge (2 * i) = 1 :=
-  thueMorse_change_double i
 
 private theorem edge_double_add_one (i : ℕ) : edge (2 * i + 1) = 1 - edge i := by
   simp only [edge, thueMorse_double_add_one, show 2 * i + 1 + 1 = 2 * (i + 1) by omega,
@@ -328,6 +304,16 @@ private theorem extrema_of_bounds {n lo hi : ℕ} (h : ChangeBounds n lo hi) :
   rw [minAlt, maxAlt, counts]
   exact ⟨csInf_Icc hlohi, csSup_Icc hlohi⟩
 
+/-- **Reduced Thue–Morse complexity from alternation extrema.** For every natural number $n$,
+the reduced factor complexity at length $n+1$ is $2(M_{n+1}-m_{n+1}+1)$, where $m_{n+1}$
+and $M_{n+1}$ are the minimum and maximum numbers of alternations among factors of that
+length. Every count in the interval occurs with both starting bits. -/
+public theorem rhoRed_thueMorse_eq_maxAlt_sub_minAlt (n : ℕ) :
+    rhoRed thueMorse (n + 1) = 2 * (maxAlt (n + 1) + 1 - minAlt (n + 1)) := by
+  obtain ⟨lo, hi, h⟩ := exists_changeBounds n
+  obtain ⟨hmin, hmax⟩ := extrema_of_bounds h
+  rw [rhoRed_of_bounds h, hmin, hmax]
+
 -- Each pair of edges contributes one mandatory change and the complement of an old edge.
 -- State the counts additively so that no subtraction of an edge count is needed.
 private theorem changes_two_mul (n i : ℕ) :
@@ -375,7 +361,10 @@ public theorem rhoRed_thueMorse_odd (n : ℕ) (hn : Odd n) :
   subst n
   rw [show (2 * m + 1 + 1) / 2 = m + 1 by omega]
   obtain ⟨lo, hi, h⟩ := exists_changeBounds m
-  rw [rhoRed_of_bounds (bounds_two_mul h), rhoRed_of_bounds h]
+  obtain ⟨hmin, hmax⟩ := extrema_of_bounds h
+  obtain ⟨hmin', hmax'⟩ := extrema_of_bounds (bounds_two_mul h)
+  rw [rhoRed_thueMorse_eq_maxAlt_sub_minAlt (2 * m), rhoRed_thueMorse_eq_maxAlt_sub_minAlt m,
+    hmin, hmax, hmin', hmax']
   obtain ⟨i, hi'⟩ := h.reachesHi
   have := (changes_two_mul m i).1
   have := h.bounds i
