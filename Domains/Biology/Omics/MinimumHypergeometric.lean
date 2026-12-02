@@ -44,8 +44,8 @@ visits a rejecting point.
 * `avoidingPathCount_zero_zero`, `avoidingPathCount_of_neg_or_lt`, `avoidingPathCount_of_mem` and
   `avoidingPathCount_succ`: `Π_R(0, 0) = 1`; `Π_R(n, b) = 0` when `b < 0`, `b > n` or `(n, b)` is
   rejecting; and `Π_R(n + 1, b) = Π_R(n, b) + Π_R(n, b - 1)` when `(n + 1, b)` is not rejecting.
-* `mHGScore_exact_pValue`: these statements together, under the source's hypotheses `N ≥ 1`,
-  `B ≤ N` and `p ∈ [0, 1]`.
+* `mHGScore_exact_pValue`: the identity and the recursion together, under the source's hypotheses
+  `N ≥ 1`, `B ≤ N` and `p ∈ [0, 1]`.
 
 ## References
 
@@ -319,8 +319,9 @@ theorem measureReal_mHGScore_le (hB : B ≤ N) (p : ℝ) :
   simp
 
 /-- **Exact p-value of the minimum hypergeometric score.** Let `N ≥ 1` and `B ≤ N`, let `λ` be
-uniform on the label vectors `Λ = {λ : Fin N → Bool | ∑ i, λ i = B}`, and let `p ∈ [0, 1]`. Let
-`R = R(p)` be the set of grid points `(n, b) ∈ ℕ × ℕ` with `1 ≤ n < N` and `HGT(b; N, B, n) ≤ p`,
+uniform on the set `Λ` of label vectors `Fin N → Bool` with exactly `B` ones, and let
+`p ∈ [0, 1]`. Let `R = R(p)` be the set of grid points `(n, b) ∈ ℕ × ℕ` with `1 ≤ n < N` and
+`HGT(b; N, B, n) ≤ p`,
 and let `Π_R(n, b)`, for `n : ℕ` and `b : ℤ`, be the number of monotone lattice paths from
 `(0, 0)` to `(n, b)`, with steps `(1, 0)` and `(1, 1)`, that visit no point of `R`. Then
 `P(mHG(λ) ≤ p) = 1 - Π_R(N, B) / C(N, B)`, and `Π_R(0, 0) = 1`; `Π_R(n, b) = 0` if `b < 0`,
