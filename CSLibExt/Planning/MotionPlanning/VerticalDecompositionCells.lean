@@ -3967,4 +3967,73 @@ theorem startPair_straddle_or_incident {W : Workspace}
     ⟨he₁₀, he₂₀, h₁₂, hltL, hconsecL, hfreeL⟩
   exact hnomerge a' hslab ((a' + a) / 2) ha'₀ hx₀a ⟨hcL, hcrit⟩
 
+/-- Two consecutive-free pairs sharing the lower edge at a vertex-free
+abscissa share the upper edge. -/
+theorem consecFreeAt_upper_unique {W : Workspace} {x : ℝ}
+    (hv : ∀ v ∈ W.allVertices, v 0 ≠ x)
+    {f e₂ e₂' : plane × plane}
+    (h : ConsecFreeAt W f e₂ x) (h' : ConsecFreeAt W f e₂' x) :
+    e₂ = e₂' := by
+  obtain ⟨y, hy1, hy2⟩ := exists_between (lt_min h.2.2.2.1 h'.2.2.2.1)
+  exact (consecFreeAt_pair_unique hv h h' hy1
+    (lt_of_lt_of_le hy2 (min_le_left _ _)) hy1
+    (lt_of_lt_of_le hy2 (min_le_right _ _))).2
+
+/-- Two consecutive-free pairs sharing the upper edge at a vertex-free
+abscissa share the lower edge. -/
+theorem consecFreeAt_lower_unique {W : Workspace} {x : ℝ}
+    (hv : ∀ v ∈ W.allVertices, v 0 ≠ x)
+    {e₁ e₁' g : plane × plane}
+    (h : ConsecFreeAt W e₁ g x) (h' : ConsecFreeAt W e₁' g x) :
+    e₁ = e₁' := by
+  obtain ⟨y, hy1, hy2⟩ := exists_between (max_lt h.2.2.2.1 h'.2.2.2.1)
+  exact (consecFreeAt_pair_unique hv h h'
+    (lt_of_le_of_lt (le_max_left _ _) hy1) hy2
+    (lt_of_le_of_lt (le_max_right _ _) hy1) hy2).1
+
+/-- Two maximal face strips from the same left abscissa straddling a
+common height share both edges. -/
+theorem eq_of_isFaceTrap_straddle {W : Workspace}
+    {e₁ e₂ e₁' e₂' : plane × plane} {a b b' : ℝ} {v : plane}
+    (h : IsFaceTrap W e₁ e₂ a b) (h' : IsFaceTrap W e₁' e₂' a b')
+    (hlo : edgeY e₁ a < v 1) (hhi : v 1 < edgeY e₂ a)
+    (hlo' : edgeY e₁' a < v 1) (hhi' : v 1 < edgeY e₂' a) :
+    e₁ = e₁' ∧ e₂ = e₂' := by
+  have hab : a < b := h.2.1.2.2.1
+  have hab' : a < b' := h'.2.1.2.2.1
+  have hall : ∀ᶠ t in nhdsWithin a (Ioi a), a < t ∧ t < b ∧ t < b' ∧
+      edgeY e₁ t < v 1 ∧ v 1 < edgeY e₂ t ∧ edgeY e₁' t < v 1 ∧
+      v 1 < edgeY e₂' t := by
+    have hev : ∀ᶠ t in nhds a, t < b ∧ t < b' ∧ edgeY e₁ t < v 1 ∧
+        v 1 < edgeY e₂ t ∧ edgeY e₁' t < v 1 ∧ v 1 < edgeY e₂' t :=
+      (Filter.Eventually.and (Iio_mem_nhds hab)
+        (Filter.Eventually.and (Iio_mem_nhds hab')
+        ((Filter.Tendsto.eventually_lt_const hlo
+          (continuous_edgeY e₁).continuousAt).and
+        ((Filter.Tendsto.eventually_const_lt hhi
+          (continuous_edgeY e₂).continuousAt).and
+        ((Filter.Tendsto.eventually_lt_const hlo'
+          (continuous_edgeY e₁').continuousAt).and
+        (Filter.Tendsto.eventually_const_lt hhi'
+          (continuous_edgeY e₂').continuousAt))))))
+    have hev' : ∀ᶠ t in nhdsWithin a (Ioi a),
+        (t < b ∧ t < b' ∧ edgeY e₁ t < v 1 ∧ v 1 < edgeY e₂ t ∧
+          edgeY e₁' t < v 1 ∧ v 1 < edgeY e₂' t) ∧ a < t :=
+      (hev.filter_mono nhdsWithin_le_nhds).and self_mem_nhdsWithin
+    filter_upwards [hev'] with t ht
+    exact ⟨ht.2, ht.1.1, ht.1.2.1, ht.1.2.2.1, ht.1.2.2.2.1,
+      ht.1.2.2.2.2.1, ht.1.2.2.2.2.2⟩
+  obtain ⟨t, hat, htb, htb', ht1, ht2, ht3, ht4⟩ := hall.exists
+  have hp0 : ((!₂[t, v 1] : plane)) 0 = t := rfl
+  have hp1 : ((!₂[t, v 1] : plane)) 1 = v 1 := rfl
+  have hmem : (!₂[t, v 1] : plane) ∈ (faceTrapOf W e₁ e₂ a b h).carrier := by
+    rw [mem_faceTrapOf_carrier, hp0, hp1]
+    exact ⟨hat, htb, ht1, ht2⟩
+  have hmem' : (!₂[t, v 1] : plane) ∈
+      (faceTrapOf W e₁' e₂' a b' h').carrier := by
+    rw [mem_faceTrapOf_carrier, hp0, hp1]
+    exact ⟨hat, htb', ht3, ht4⟩
+  obtain ⟨he1, he2, -, -⟩ := eq_of_mem_faceTrap_carriers h h' hmem hmem'
+  exact ⟨he1, he2⟩
+
 end Cslib.Planning.MotionPlanning.VerticalDecomposition
