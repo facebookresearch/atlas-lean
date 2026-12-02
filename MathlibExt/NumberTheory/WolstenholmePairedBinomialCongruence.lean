@@ -460,7 +460,7 @@ public theorem ringChoose_mul_prime_sub_one_mul_congr (p : ℕ) (α : ℤ) (hp :
       Rat.cast_inv, Rat.cast_natCast, B]
 
 -- Match the closed harmonic ranges to the half-open ranges in the pairing lemmas.
-private lemma pairingIntervals {p : ℕ} (hp : Odd p) :
+private lemma pairing_intervals {p : ℕ} (hp : Odd p) :
     Icc 1 (p - 1) = Ico 1 p ∧ Ico 1 ((p - 1) / 2 + 1) = Icc 1 (p / 2) := by
   obtain ⟨k, hk⟩ := hp
   constructor
@@ -499,7 +499,7 @@ private lemma toZMod_invPair_powerSum (p : ℕ) [hp : Fact p.Prime] (hp11 : 11 �
     simp only [f, Nat.cast_sub (by omega : j ≤ p), ZMod.natCast_self, zero_sub, inv_neg,
       pow_mul _ 2, neg_sq]
   have hpodd := hp.out.odd_of_ne_two (by omega : p ≠ 2)
-  obtain ⟨hIco, hhalf⟩ := pairingIntervals hpodd
+  obtain ⟨hIco, hhalf⟩ := pairing_intervals hpodd
   rw [hIco, sum_Ico_pair p hpodd f, hhalf] at hfull
   have htwo : (2 : ZMod p) * (∑ j ∈ Icc 1 (p / 2), f j) = 0 := by
     rw [mul_sum]
@@ -541,7 +541,7 @@ private lemma choose_mul_prime_eq_paired_prod (p t : ℕ) [hp : Fact p.Prime] (h
   have hcast := congrArg (fun q : ℚ => (q : ℚ_[p])) hchoose
   push_cast at hcast
   have hpodd := hp.out.odd_of_ne_two (by omega : p ≠ 2)
-  obtain ⟨hIco, hhalf⟩ := pairingIntervals hpodd
+  obtain ⟨hIco, hhalf⟩ := pairing_intervals hpodd
   rw [hcast, hIco, prod_Ico_pair p hpodd, hhalf, ← prod_coe_sort]
   congr 1
   apply prod_congr rfl
@@ -609,7 +609,7 @@ private lemma harmonicLift_pair (p : ℕ) [hp : Fact p.Prime] (hp11 : 11 ≤ p) 
   let f : HalfIndex p → ℤ_[p] := fun j => invPair j.val
   let E (k : ℕ) := (univ.val.map f).esymm k
   have hpodd := hp.out.odd_of_ne_two (by omega : p ≠ 2)
-  obtain ⟨hIco, hhalf⟩ := pairingIntervals hpodd
+  obtain ⟨hIco, hhalf⟩ := pairing_intervals hpodd
   have hE : E 1 = ∑ j, f j := esymm_one_eq_sum f
   have h₁ : harmonicLift p 1 = (p : ℤ_[p]) * E 1 := by
     rw [harmonicLift, hE, mul_sum]
