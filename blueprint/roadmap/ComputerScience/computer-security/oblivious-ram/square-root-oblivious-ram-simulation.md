@@ -12,7 +12,7 @@ Let a RAM use $m$ memory words, known in advance, and treat every virtual access
 
 Obliviousness: steps 1 and 3 and the shelter scans have fixed access patterns; in step 2 the epoch touches each element of permuted memory at most once, and when the tags are distinct, for every sequence of $\sqrt m$ virtual accesses the locations reached are uniformly distributed over the $\sqrt m$-subsets of $\{1, \dots, n\}$, the distribution being induced by $\pi$, while the other probes of each binary search are determined by the location it reaches.
 
-Cost: steps 1 and 3 take $O(m \log^2 m)$ actual accesses each, the number of comparators of Batcher's network on $n$ words; each virtual access in step 2 takes $2\sqrt m + \log_2(m + \sqrt m) = O(\sqrt m)$ accesses. Over an epoch of $\sqrt m$ virtual accesses this is an amortized overhead of $O(\sqrt m \log^2 m)$. The source takes $\varepsilon = 2^{-k}$, where $k$ is the word-length parameter of the RAM.
+Cost: steps 1 and 3 take $O(m \log^2 m)$ actual accesses each, the number of comparators of Batcher's network on $n$ words; each virtual access in step 2 takes $2\sqrt m + \log_2(m + \sqrt m) = O(\sqrt m)$ accesses. Over an epoch of $\sqrt m$ virtual accesses this is an amortized overhead of $O(\sqrt m \log^2 m)$. The source takes $\varepsilon = 2^{-2k}$, where $k$ is the parameter of the simulated RAM, whose memory has $2^k$ words.
 
 The hierarchical construction of the same paper improves the overhead to $O((\log t)^3)$ for simulating $t$ steps.
 
@@ -28,11 +28,11 @@ The hierarchical construction of the same paper improves the overhead to $O((\lo
 
 ## Expansion
 
-- Padding: sorting n = m + sqrt(m) tagged words with Batcher's network on 2^k wires, 2^(k-1) < n <= 2^k, padded with dummy entries, uses O(n log^2 n) comparators and a fixed comparison sequence.
+- Padding: sorting n = m + sqrt(m) tagged words with Batcher's network on 2^p wires, where p is the least integer with n <= 2^p (so 2^(p-1) < n <= 2^p), padded with dummy entries, uses O(n log^2 n) comparators and a fixed comparison sequence.
 - Random permutation by tags: distinct uniform tags from {1, ..., n^2/epsilon} induce a uniformly random permutation, and the probability of a collision among n tags is at most epsilon.
 - Uniformity lemma: when tags are distinct, the sqrt(m) permuted-memory locations reached in an epoch are distinct and uniformly distributed over sqrt(m)-subsets for every virtual access sequence, and each binary search is determined by the location it reaches.
 
 ## Sources
 
-- [O. Goldreich and R. Ostrovsky, "Software protection and simulation on oblivious RAMs", *Journal of the ACM* 43(3):431–473, 1996](https://doi.org/10.1145/233551.233553): Section 4 (the "square root" solution): Section 4.1 (memory layout $m + 2\sqrt m$, epochs, shelter, dummy words, Steps (1)–(3)), Section 4.2 (random permutation by oracle tags from $\{1, \dots, n^2/\varepsilon\}$ with collision probability $\varepsilon = 2^{-k}$; Batcher's network; binary search by tag) and Section 4.3 (obliviousness and the $O(\sqrt m \log^2 m)$ amortized overhead); Section 5, Theorem 3 (hierarchical $O((\log t)^3)$ overhead)
+- [O. Goldreich and R. Ostrovsky, "Software protection and simulation on oblivious RAMs", *Journal of the ACM* 43(3):431–473, 1996](https://doi.org/10.1145/233551.233553): Section 4 (the "square root" solution): Section 4.1 (memory layout $m + 2\sqrt m$, epochs, shelter, dummy words, Steps (1)–(3)), Section 4.2 (random permutation by oracle tags from $\{1, \dots, n^2/\varepsilon\}$ with collision probability $\varepsilon$, taken as $\varepsilon = 2^{-2k}$ for the application; Batcher's network; binary search by tag) and Section 4.3 (obliviousness and the $O(\sqrt m \log^2 m)$ amortized overhead); Section 5, Theorem 3 (hierarchical $O((\log t)^3)$ overhead)
 - [O. Goldreich and R. Ostrovsky, "Software protection and simulation on oblivious RAMs", *Journal of the ACM* 43(3):431–473, 1996, authors' copy — readable copy](https://web.cs.ucla.edu/~rafail/PUBLIC/09JACM.pdf)
