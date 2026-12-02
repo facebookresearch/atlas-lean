@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.Combinatorics.Enumerative.OneDescentPermutations
 public import Domains.Biology.ComputationalBiology.BoundedWidthDuplicationRandomLossModel
 import Mathlib.Tactic.IntervalCases
 
@@ -26,7 +27,7 @@ with one descent that neither start with their smallest entry nor end with their
 
 namespace Domains.Biology.ComputationalBiology.BoundedWidthDuplicationRandomLoss
 
-open MetaMathlibExt
+open MetaMathlibExt MetaMathlibExt.MinimalDescentPermutations
 open MathlibExt.Combinatorics.Enumerative.OddFibonacciWanted (HasPattern)
 open Domains.Biology.ComputationalBiology.WholeGenomeDuplicationRandomLoss
 
@@ -55,128 +56,11 @@ theorem isMinimalWithDescents_iff_widthObtainable_top {m : ℕ} (p : ℕ) (β : 
   simp only [widthObtainable_top_iff]
   exact isMinimalWithDescents_iff_not_obtainable p β
 
-/-! ### Two descents -/
-
--- The patterns `321`, `3142` and `2143`, with values from `0`.
-def perm321 : Equiv.Perm (Fin 3) :=
-  ⟨![2, 1, 0], ![2, 1, 0], by decide, by decide⟩
-
-def perm3142 : Equiv.Perm (Fin 4) :=
-  ⟨![2, 0, 3, 1], ![1, 3, 0, 2], by decide, by decide⟩
-
-def perm2143 : Equiv.Perm (Fin 4) :=
-  ⟨![1, 0, 3, 2], ![1, 0, 3, 2], by decide, by decide⟩
-
-theorem permDescents_perm321 : permDescents perm321 = 2 := by decide
-
-theorem permDescents_perm3142 : permDescents perm3142 = 2 := by decide
-
-theorem permDescents_perm2143 : permDescents perm2143 = 2 := by decide
-
--- The minimal permutations with two descents are `321`, `3142` and `2143`.
-theorem hasPattern_of_isMinimalWithDescents_two {m : ℕ} {β : Equiv.Perm (Fin m)}
-    (hβ : IsMinimalWithDescents 2 β) :
-    HasPattern β perm321 ∨ HasPattern β perm3142 ∨ HasPattern β perm2143 := by
-  have hb := hβ.bounds (by norm_num)
-  rw [isMinimalWithDescents_iff_eraseIdx] at hβ
-  obtain ⟨h1, h2⟩ := hb
-  interval_cases m
-  · revert β
-    decide +kernel
-  · revert β
-    decide +kernel
-
--- A permutation with at least two descents contains `321`, `3142` or `2143`.
-theorem hasPattern_of_two_le_permDescents {n : ℕ} {σ : Equiv.Perm (Fin n)}
-    (h : 2 ≤ permDescents σ) :
-    HasPattern σ perm321 ∨ HasPattern σ perm3142 ∨ HasPattern σ perm2143 := by
-  obtain ⟨m, β, hβ, hσβ⟩ := exists_isMinimalWithDescents_hasPattern (d := 2) (by norm_num) σ h
-  rcases hasPattern_of_isMinimalWithDescents_two hβ with h' | h' | h'
-  · exact Or.inl (hasPattern_trans hσβ h')
-  · exact Or.inr (Or.inl (hasPattern_trans hσβ h'))
-  · exact Or.inr (Or.inr (hasPattern_trans hσβ h'))
-
 theorem not_exists_widthObtainable_one_of_two_le {K : ℕ∞} {m : ℕ} {β : Equiv.Perm (Fin m)}
     (h : 2 ≤ permDescents β) : ¬ ∃ k ≤ 1, WidthObtainable K m k (List.ofFn β) := by
   rintro ⟨k, hk, ho⟩
   have := (obtainable_iff β).1 ho.obtainable
   have : 2 ^ k ≤ 2 ^ 1 := Nat.pow_le_pow_right (by decide) hk
-  omega
-
-
-/-! ### Splits of the identity -/
-
--- The one-line notation of one whole-genome step from the identity: the genes `x` with `keep x`,
--- in increasing order, then the other genes, in increasing order.
-def splitList (N : ℕ) (keep : Fin N → Bool) : List (Fin N) :=
-  (List.finRange N).filter keep ++ (List.finRange N).filter fun x => !keep x
-
-theorem splitList_perm {N : ℕ} (keep : Fin N → Bool) :
-    (splitList N keep).Perm (List.finRange N) :=
-  List.filter_append_perm _ _
-
-theorem splitList_nodup {N : ℕ} (keep : Fin N → Bool) : (splitList N keep).Nodup :=
-  (splitList_perm keep).nodup_iff.2 (List.nodup_finRange N)
-
-theorem length_splitList {N : ℕ} (keep : Fin N → Bool) : (splitList N keep).length = N := by
-  rw [(splitList_perm keep).length_eq, List.length_finRange]
-
--- The permutation whose one-line notation is `splitList N keep`.
-noncomputable def splitPerm (N : ℕ) (keep : Fin N → Bool) : Equiv.Perm (Fin N) :=
-  permOfList (splitList N keep) (length_splitList keep) (splitList_nodup keep)
-
-theorem ofFn_splitPerm {N : ℕ} (keep : Fin N → Bool) :
-    List.ofFn (splitPerm N keep) = splitList N keep :=
-  ofFn_permOfList _ _ _
-
--- A split of the identity that moves `0` to the second part and the largest gene to the first part
--- has one descent and neither starts with `0` nor ends with the largest gene.
-theorem splitPerm_excluded {K : ℕ} {keep : Fin (K + 1) → Bool} (h0 : keep 0 = false)
-    (hl : keep (Fin.last K) = true) :
-    permDescents (splitPerm (K + 1) keep) = 1 ∧ splitPerm (K + 1) keep 0 ≠ 0 ∧
-      splitPerm (K + 1) keep (Fin.last K) ≠ Fin.last K := by
-  set F := (List.finRange (K + 1)).filter keep with hFdef
-  set G := (List.finRange (K + 1)).filter (fun x => !keep x) with hGdef
-  have hofFn : List.ofFn (splitPerm (K + 1) keep) = F ++ G := ofFn_splitPerm keep
-  have hlen : F.length + G.length = K + 1 := by
-    rw [← List.length_append, ← hofFn, List.length_ofFn]
-  have hF : Fin.last K ∈ F := List.mem_filter.2 ⟨List.mem_finRange _, hl⟩
-  have hG : (0 : Fin (K + 1)) ∈ G := List.mem_filter.2 ⟨List.mem_finRange _, by simp [h0]⟩
-  have hFpos : 0 < F.length := List.length_pos_of_mem hF
-  have hGpos : 0 < G.length := List.length_pos_of_mem hG
-  have hfirst : splitPerm (K + 1) keep 0 ≠ 0 := by
-    intro h
-    have h1 : (List.ofFn (splitPerm (K + 1) keep))[0]'(by simp) = 0 := by simpa using h
-    simp only [hofFn] at h1
-    rw [List.getElem_append_left hFpos] at h1
-    have hm := (List.mem_filter.1 (h1 ▸ List.getElem_mem hFpos)).2
-    rw [h0] at hm
-    exact absurd hm (by decide)
-  have hlast : splitPerm (K + 1) keep (Fin.last K) ≠ Fin.last K := by
-    intro h
-    have h1 : (List.ofFn (splitPerm (K + 1) keep))[K]'(by simp) = Fin.last K := by
-      rw [List.getElem_ofFn]
-      exact h
-    simp only [hofFn] at h1
-    rw [List.getElem_append_right (by omega)] at h1
-    have hm := (List.mem_filter.1 (h1 ▸ List.getElem_mem (l := G) (by omega))).2
-    rw [hl] at hm
-    exact absurd hm (by decide)
-  refine ⟨?_, hfirst, hlast⟩
-  rw [permDescents_eq_listDescents, hofFn, listDescents_append, listDescents_filter_finRange,
-    listDescents_filter_finRange]
-  have hle := descentIndicator_le_one F.getLast? G.head?
-  have hne : descentIndicator F.getLast? G.head? ≠ 0 := by
-    intro h0'
-    have hz : listDescents (F ++ G) = 0 := by
-      rw [listDescents_append, listDescents_filter_finRange, listDescents_filter_finRange, h0']
-    have heq := eq_finRange_of_isChain (splitList_perm keep) ((listDescents_eq_zero_iff _).1 hz)
-    apply hfirst
-    have h1 : (List.ofFn (splitPerm (K + 1) keep))[0]'(by simp) =
-        (List.finRange (K + 1))[0]'(by simp) := by
-      simp only [hofFn]
-      exact List.getElem_of_eq heq _
-    simpa using h1
   omega
 
 /-! ### One step -/
@@ -222,15 +106,6 @@ theorem not_exists_widthObtainable_one_of_excluded {K : ℕ} {δ : Equiv.Perm (F
       simp only [List.nil_append, List.getLast?_append, hb, Option.some_or,
         Option.some.injEq] at flast hlast
       exact hl (hlast.symm.trans flast)
-
-
--- A permutation with at most one descent is one whole-genome step from the identity.
-theorem exists_keep_of_permDescents_le_one {n : ℕ} {σ : Equiv.Perm (Fin n)}
-    (h : permDescents σ ≤ 1) : ∃ keep : Fin n → Bool, List.ofFn σ = splitList n keep := by
-  obtain ⟨g, hg, keep, hk⟩ := (obtainable_iff (k := 1) σ).2 (by omega)
-  have hg' : g = List.finRange n := hg
-  subst hg'
-  exact ⟨keep, hk⟩
 
 -- A split of the identity that keeps every gene below `l` in the first part and moves every gene
 -- above `r` to the second part is one step of width at most `r + 1 - l`.
@@ -337,7 +212,7 @@ theorem exists_widthObtainable_one_or_hasPattern {K : ℕ} (hK : 1 ≤ K) {n : �
       set keep' : Fin (K + 1) → Bool := fun i => keep (f i)
       have hk0 : keep' 0 = false := by simp [keep', hf0, hl]
       have hkK : keep' (Fin.last K) = true := by simp [keep', hfK, hr]
-      obtain ⟨hd, h0, hK'⟩ := splitPerm_excluded hk0 hkK
+      obtain ⟨hd, h0, hK'⟩ := splitPerm_oneDescent_ends_moved hk0 hkK
       refine ⟨splitPerm (K + 1) keep', hd, h0, hK', hasPattern_of_filter_eq_map hf ?_⟩
       rw [hσ, ofFn_splitPerm, splitList, splitList, List.filter_append, List.map_append,
         List.filter_filter, List.filter_filter]
@@ -389,142 +264,5 @@ theorem exists_widthObtainable_one_iff {K : ℕ} (hK : 1 ≤ K) {n : ℕ} (σ : 
     rcases exists_widthObtainable_one_or_hasPattern hK hd with h | ⟨δ, hδ, h0, hl, hpat⟩
     · exact h
     · exact absurd hpat (h4 δ hδ h0 hl)
-
-
-/-! ### The number of excluded permutations of `K + 1` entries -/
-
--- In a split of the identity that moves `0` to the second part, the genes before `0` are the
--- kept ones.
-theorem splitPerm_symm_lt_symm_zero_iff {K : ℕ} {keep : Fin (K + 1) → Bool} (h0 : keep 0 = false)
-    (x : Fin (K + 1)) :
-    (splitPerm (K + 1) keep).symm x < (splitPerm (K + 1) keep).symm 0 ↔ keep x = true := by
-  set δ := splitPerm (K + 1) keep
-  set F := (List.finRange (K + 1)).filter keep
-  set G := (List.finRange (K + 1)).filter (fun x => !keep x)
-  have hofFn : List.ofFn δ = F ++ G := ofFn_splitPerm keep
-  have hlen : F.length + G.length = K + 1 := by
-    rw [← List.length_append, ← hofFn, List.length_ofFn]
-  have happ : ∀ (i : ℕ) (hi : i < K + 1),
-      δ ⟨i, hi⟩ = (F ++ G)[i]'(by rw [List.length_append]; omega) := by
-    intro i hi
-    have := List.getElem_ofFn (f := δ) (i := i) (by simpa using hi)
-    simp only [hofFn] at this
-    exact this.symm
-  have hG0 : G = 0 :: (List.map Fin.succ (List.finRange K)).filter (fun x => !keep x) := by
-    simp only [G, List.finRange_succ, List.filter_cons, h0, Bool.not_false, ite_true]
-  have hpos0 : (δ.symm 0 : ℕ) = F.length := by
-    have hlt : F.length < K + 1 := by
-      have : 0 < G.length := by rw [hG0]; simp
-      omega
-    have h1 : δ ⟨F.length, hlt⟩ = 0 := by
-      rw [happ, List.getElem_append_right (le_refl _)]
-      simp [hG0]
-    rw [← h1, Equiv.symm_apply_apply]
-  rw [Fin.lt_def, hpos0]
-  constructor
-  · intro hx
-    by_contra hk
-    have hxG : x ∈ G := List.mem_filter.2 ⟨List.mem_finRange _, by simpa using hk⟩
-    obtain ⟨j, hj, hGj⟩ := List.mem_iff_getElem.1 hxG
-    have h1 : δ ⟨F.length + j, by omega⟩ = x := by
-      rw [happ, List.getElem_append_right (by omega)]
-      simpa using hGj
-    rw [← h1, Equiv.symm_apply_apply] at hx
-    simp at hx
-  · intro hk
-    have hxF : x ∈ F := List.mem_filter.2 ⟨List.mem_finRange _, hk⟩
-    obtain ⟨j, hj, hFj⟩ := List.mem_iff_getElem.1 hxF
-    have h1 : δ ⟨j, by omega⟩ = x := by
-      rw [happ, List.getElem_append_left hj]
-      exact hFj
-    rw [← h1, Equiv.symm_apply_apply]
-    exact hj
-
--- Every permutation of `D` is a split of the identity that moves `0` and keeps `K`.
-theorem exists_keep_of_excluded {K : ℕ} {δ : Equiv.Perm (Fin (K + 1))} (hd : permDescents δ = 1)
-    (h0 : δ 0 ≠ 0) (hl : δ (Fin.last K) ≠ Fin.last K) :
-    ∃ keep : Fin (K + 1) → Bool, keep 0 = false ∧ keep (Fin.last K) = true ∧
-      δ = splitPerm (K + 1) keep := by
-  obtain ⟨keep, hk⟩ := exists_keep_of_permDescents_le_one (σ := δ) (by omega)
-  have hδ : δ = splitPerm (K + 1) keep :=
-    Equiv.ext (congrFun (List.ofFn_injective (hk.trans (ofFn_splitPerm keep).symm)))
-  refine ⟨keep, ?_, ?_, hδ⟩
-  · by_contra hk0
-    simp only [Bool.not_eq_false] at hk0
-    apply h0
-    have hhead : (List.ofFn δ).head? = some (δ 0) := by simp [List.ofFn_succ]
-    rw [hk, splitList, List.finRange_succ, List.filter_cons, hk0] at hhead
-    simpa using hhead.symm
-  · by_contra hkK
-    simp only [Bool.not_eq_true] at hkK
-    apply hl
-    have hlast : (List.ofFn δ).getLast? = some (δ (Fin.last K)) := by
-      rw [List.ofFn_succ', List.concat_eq_append, List.getLast?_append]
-      simp
-    rw [hk, splitList, List.getLast?_append, List.finRange_succ_last, List.filter_append] at hlast
-    simp [hkK] at hlast
-    exact hlast.symm
-
-theorem card_filter_not_mem_zero_mem_last {K : ℕ} (hK : 1 ≤ K) :
-    (Finset.univ.filter fun S : Finset (Fin (K + 1)) => 0 ∉ S ∧ Fin.last K ∈ S).card =
-      2 ^ (K - 1) := by
-  have hne : (0 : Fin (K + 1)) ≠ Fin.last K := by
-    intro h
-    have := congrArg Fin.val h
-    simp at this
-    omega
-  set M := (Finset.univ.erase (0 : Fin (K + 1))).erase (Fin.last K)
-  have hM : M.card = K - 1 := by
-    rw [Finset.card_erase_of_mem (Finset.mem_erase.2 ⟨hne.symm, Finset.mem_univ _⟩),
-      Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, Fintype.card_fin]
-    omega
-  rw [← hM, ← Finset.card_powerset]
-  refine Finset.card_bij' (fun S _ => S.erase (Fin.last K)) (fun T _ => insert (Fin.last K) T)
-    ?_ ?_ ?_ ?_
-  · intro S hS
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hS
-    refine Finset.mem_powerset.2 fun x hx => ?_
-    obtain ⟨hxl, hxS⟩ := Finset.mem_erase.1 hx
-    exact Finset.mem_erase.2 ⟨hxl, Finset.mem_erase.2 ⟨fun h => hS.1 (h ▸ hxS), Finset.mem_univ _⟩⟩
-  · intro T hT
-    have hT' := Finset.mem_powerset.1 hT
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert, true_or,
-      and_true]
-    rintro (h | h)
-    · exact hne h
-    · exact (Finset.mem_erase.1 (Finset.mem_erase.1 (hT' h)).2).1 rfl
-  · intro S hS
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hS
-    exact Finset.insert_erase hS.2
-  · intro T hT
-    have hT' := Finset.mem_powerset.1 hT
-    exact Finset.erase_insert fun h => (Finset.mem_erase.1 (hT' h)).1 rfl
-
--- There are `2 ^ (K - 1)` permutations of `K + 1` entries with one descent that neither start with
--- `0` nor end with `K`.
-theorem card_excluded {K : ℕ} (hK : 1 ≤ K) :
-    (Finset.univ.filter fun δ : Equiv.Perm (Fin (K + 1)) =>
-      permDescents δ = 1 ∧ δ 0 ≠ 0 ∧ δ (Fin.last K) ≠ Fin.last K).card = 2 ^ (K - 1) := by
-  classical
-  rw [← card_filter_not_mem_zero_mem_last hK]
-  refine Finset.card_bij' (fun δ _ => Finset.univ.filter fun x => δ.symm x < δ.symm 0)
-    (fun S _ => splitPerm (K + 1) fun x => decide (x ∈ S)) ?_ ?_ ?_ ?_
-  · intro δ hδ
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hδ ⊢
-    obtain ⟨keep, hk0, hkK, rfl⟩ := exists_keep_of_excluded hδ.1 hδ.2.1 hδ.2.2
-    exact ⟨lt_irrefl _, (splitPerm_symm_lt_symm_zero_iff hk0 _).2 hkK⟩
-  · intro S hS
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hS ⊢
-    exact splitPerm_excluded (by simpa using hS.1) (by simpa using hS.2)
-  · intro δ hδ
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hδ
-    obtain ⟨keep, hk0, hkK, rfl⟩ := exists_keep_of_excluded hδ.1 hδ.2.1 hδ.2.2
-    congr 1
-    funext x
-    simp [splitPerm_symm_lt_symm_zero_iff hk0]
-  · intro S hS
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hS
-    ext x
-    simp [splitPerm_symm_lt_symm_zero_iff (keep := fun x => decide (x ∈ S)) (by simpa using hS.1)]
 
 end Domains.Biology.ComputationalBiology.BoundedWidthDuplicationRandomLoss

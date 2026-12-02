@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Data.Fin.Rev
+public import Mathlib.Data.List.NodupEquivFin
 public import MathlibExt.Combinatorics.Enumerative.MinimalDescentPermutationsBasis
 public import MathlibExt.Combinatorics.Enumerative.PermutationInversions
 
@@ -34,8 +35,7 @@ open MathlibExt.Combinatorics.Enumerative.OddFibonacciWanted (HasPattern)
 
 theorem ofFn_perm_finRange {n : ℕ} (σ : Equiv.Perm (Fin n)) :
     (List.ofFn σ).Perm (List.finRange n) :=
-  (List.perm_ext_iff_of_nodup (List.nodup_ofFn.2 σ.injective) (List.nodup_finRange n)).2
-    fun x => by simp [List.mem_ofFn, σ.surjective x]
+  List.ofFn_eq_map ▸ σ.map_finRange_perm
 
 -- A sorted list that lists every element of `Fin N` once is `List.finRange N`.
 theorem eq_finRange_of_isChain {N : ℕ} {l : List (Fin N)} (hp : l.Perm (List.finRange N))
@@ -58,18 +58,16 @@ theorem filter_mem_range_finRange {m n : ℕ} (f : Fin m → Fin n) (hf : Strict
     ((List.nodup_finRange m).map hf.injective)).2 fun x => ?_
   simp [Set.mem_range]
 
+-- The permutation of `Fin N` whose one-line notation is `l`, a list of the elements of `Fin N`.
+def permOfList {N : ℕ} (l : List (Fin N)) (hp : l.Perm (List.finRange N)) : Equiv.Perm (Fin N) :=
+  (finCongr (hp.length_eq.trans List.length_finRange)).symm.trans
+    ((hp.nodup_iff.2 (List.nodup_finRange N)).getEquivOfForallMemList l
+      fun x => hp.mem_iff.2 (List.mem_finRange x))
 
--- The permutation of `Fin N` whose one-line notation is the list `l`.
-noncomputable def permOfList {N : ℕ} (l : List (Fin N)) (hl : l.length = N) (hnd : l.Nodup) :
-    Equiv.Perm (Fin N) :=
-  Equiv.ofBijective (fun i => l.get (Fin.cast hl.symm i))
-    (Finite.injective_iff_bijective.1 fun _ _ h =>
-      Fin.cast_injective _ ((List.Nodup.get_inj_iff hnd).1 h))
-
-theorem ofFn_permOfList {N : ℕ} (l : List (Fin N)) (hl : l.length = N) (hnd : l.Nodup) :
-    List.ofFn (permOfList l hl hnd) = l := by
-  refine List.ext_getElem (by simp [hl]) fun i h₁ h₂ => ?_
-  simp [permOfList]
+theorem ofFn_permOfList {N : ℕ} (l : List (Fin N)) (hp : l.Perm (List.finRange N)) :
+    List.ofFn (permOfList l hp) = l := by
+  refine List.ext_getElem (by simp [hp.length_eq]) fun i h₁ h₂ => ?_
+  simp [permOfList, List.Nodup.getEquivOfForallMemList]
 
 -- A filter of the one-line notation of `σ` that lists the range of a strictly increasing `f` as
 -- `f` maps the one-line notation of `π` is an occurrence of `π` in `σ`.
