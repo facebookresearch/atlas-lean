@@ -114,7 +114,6 @@ public theorem_wanted reflection_image_and_relativePosition :
       ∀ w w' : ℕ → Bool, BothLettersInfinite w → BothLettersInfinite w' →
         ((fun i => !w i) = w' ↔ ∀ n, 1 ≤ n → relativePosition w n = -relativePosition w' n)
 
-
 /-- **Prepending an equilibrious word is undone by deletion.** Let $u$ be a finite word in the
 letters $a$ and $b$ of length $2k$. Then $u$ is equilibrious, that is, $a$ and $b$ occur equally
 often in $u$, if and only if $D^k(uw) = w$ for every infinite binary word $w$ in which both
