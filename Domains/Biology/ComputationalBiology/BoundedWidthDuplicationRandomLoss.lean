@@ -46,7 +46,7 @@ theorem card_oneStepBasis {K : ℕ} (hK : 1 ≤ K) :
       (Finset.univ.filter fun δ : Equiv.Perm (Fin (K + 1)) =>
         permDescents δ = 1 ∧ δ 0 ≠ 0 ∧ δ (Fin.last K) ≠ Fin.last K).map
           (Function.Embedding.sigmaMk (K + 1))).card = 3 + 2 ^ (K - 1) := by
-  rw [Finset.card_union_of_disjoint, Finset.card_map, card_mem hK]
+  rw [Finset.card_union_of_disjoint, Finset.card_map, card_excluded hK]
   · rfl
   · rw [Finset.disjoint_left]
     intro x hx hx'

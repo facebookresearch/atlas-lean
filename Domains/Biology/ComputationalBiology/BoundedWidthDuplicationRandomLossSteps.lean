@@ -23,13 +23,13 @@ of `n` entries from the identity, for `2 ≤ K`.
   inversions, and the permutations of `Fin n` have `n (n - 1) / 4` inversions on average, so on
   average at least `n (n - 1) / K ^ 2` steps are needed. A step of width at most `K` is a
   whole-genome step, so `⌈log₂ (des σ + 1)⌉` steps are needed to obtain `σ`; a permutation and its
-  complement have `n - 1` descents together, so on average at least `log₂ ((n + 1) / 2) / 2` steps
-  are needed.
+  complement have `n - 1` descents together, so on average at least `⌈log₂ (⌊n / 2⌋ + 1)⌉ / 2`
+  steps are needed.
 * **Upper bound** (Proposition 20). With blocks of `m = ⌊K / 2⌋` positions, a scenario moves the
   genes of the first block of `σ` to the front by sweeping windows of width `2 m` from the right,
   each step carrying them `m` positions to the left, then arranges them by whole-genome steps inside
-  the block, and does the same with the remaining genes. This takes at most `(⌈n / m⌉) ^ 2 +
-  ⌈n / m⌉ ⌈log₂ m⌉` steps.
+  the block, and does the same with the remaining genes. This takes at most
+  `(⌊n / m⌋ + 1) (⌊n / m⌋ + 1 + ⌈log₂ m⌉)` steps.
 -/
 
 @[expose] public section
@@ -41,66 +41,13 @@ open MathlibExt.Combinatorics.Enumerative.OddFibonacciWanted (HasPattern)
 open Domains.Biology.ComputationalBiology.WholeGenomeDuplicationRandomLoss
 open Excluded
 
+-- The least number of steps of width at most `K` that give `σ` from the identity.
+noncomputable def widthDistance (K : ℕ∞) {n : ℕ} (σ : Equiv.Perm (Fin n)) : ℕ :=
+  sInf {k | WidthObtainable K n k (List.ofFn σ)}
+
 namespace Steps
 
-/-! ### Inversions of lists -/
-
--- The number of inversions of a list: pairs of entries, the larger one first.
-def listInv : List ℕ → ℕ
-  | [] => 0
-  | x :: l => (l.filter fun y => decide (y < x)).length + listInv l
-
--- The number of pairs of an entry of `l₁` and a smaller entry of `l₂`.
-def cross (l₁ l₂ : List ℕ) : ℕ := (l₁.map fun x => (l₂.filter fun y => decide (y < x)).length).sum
-
-theorem listInv_append (l₁ l₂ : List ℕ) :
-    listInv (l₁ ++ l₂) = listInv l₁ + listInv l₂ + cross l₁ l₂ := by
-  induction l₁ with
-  | nil => simp [listInv, cross]
-  | cons x l₁ ih =>
-    simp only [List.cons_append, listInv, ih, cross, List.map_cons, List.sum_cons,
-      List.filter_append, List.length_append]
-    ring
-
-theorem cross_le (l₁ l₂ : List ℕ) : cross l₁ l₂ ≤ l₁.length * l₂.length := by
-  induction l₁ with
-  | nil => simp [cross]
-  | cons x l₁ ih =>
-    simp only [cross, List.map_cons, List.sum_cons, List.length_cons] at ih ⊢
-    have := List.length_filter_le (fun y => decide (y < x)) l₂
-    nlinarith
-
-theorem cross_perm_left {l₁ l₁' : List ℕ} (h : l₁.Perm l₁') (l₂ : List ℕ) :
-    cross l₁ l₂ = cross l₁' l₂ :=
-  (h.map _).sum_eq
-
-theorem cross_perm_right (l₁ : List ℕ) {l₂ l₂' : List ℕ} (h : l₂.Perm l₂') :
-    cross l₁ l₂ = cross l₁ l₂' :=
-  congrArg List.sum (List.map_congr_left fun _ _ => (h.filter _).length_eq)
-
-theorem listInv_filter_add_le (l : List ℕ) (p : ℕ → Bool) :
-    listInv (l.filter p) + listInv (l.filter fun x => !p x) ≤ listInv l := by
-  induction l with
-  | nil => simp [listInv]
-  | cons x l ih =>
-    have hsub : ∀ q : ℕ → Bool, ((l.filter q).filter fun y => decide (y < x)).length ≤
-        (l.filter fun y => decide (y < x)).length := by
-      intro q
-      calc ((l.filter q).filter fun y => decide (y < x)).length
-          = ((l.filter fun y => decide (y < x)).filter q).length := by
-            rw [List.filter_filter, List.filter_filter]
-            congr 1
-            exact List.filter_congr fun y _ => Bool.and_comm _ _
-        _ ≤ _ := List.length_filter_le _ _
-    have h1 := hsub p
-    have h2 := hsub fun y => !p y
-    cases hp : p x
-    · simp only [List.filter_cons, hp, Bool.not_false, ite_true, Bool.false_eq_true, ite_false,
-        listInv]
-      omega
-    · simp only [List.filter_cons, hp, Bool.not_true, ite_true, Bool.false_eq_true, ite_false,
-        listInv]
-      omega
+/-! ### Inversions created by a step -/
 
 -- A step of width `w` creates at most `w ^ 2 / 4` inversions.
 theorem four_mul_listInv_step (A W B : List ℕ) (keep : ℕ → Bool) :
@@ -116,10 +63,10 @@ theorem four_mul_listInv_step (A W B : List ℕ) (keep : ℕ → Bool) :
   have e3 := listInv_append (A ++ W) B
   have e4 := listInv_append A W
   have e5 := listInv_append Wk Wn
-  have c1 := cross_perm_right A hS
-  have c2 := cross_perm_left (hS.append_left A) B
+  have c1 := listCrossInv_perm_right A hS
+  have c2 := listCrossInv_perm_left (hS.append_left A) B
   have hf := listInv_filter_add_le W keep
-  have hc := cross_le Wk Wn
+  have hc := listCrossInv_le Wk Wn
   have hsq : 4 * (Wk.length * Wn.length) ≤ W.length ^ 2 := by
     rw [← hlen]
     nlinarith [sq_nonneg ((Wk.length : ℤ) - Wn.length)]
@@ -140,39 +87,9 @@ theorem four_mul_listInv_le_of_reach {K : ℕ} :
     have : W.length ^ 2 ≤ K ^ 2 := Nat.pow_le_pow_left hw' 2
     nlinarith
 
-theorem listInv_eq_zero_of_pairwise {l : List ℕ} (h : l.Pairwise (· < ·)) : listInv l = 0 := by
-  induction l with
-  | nil => rfl
-  | cons x l ih =>
-    rw [List.pairwise_cons] at h
-    simp only [listInv, ih h.2, add_zero, List.length_eq_zero_iff, List.filter_eq_nil_iff,
-      decide_eq_true_eq, not_lt]
-    exact fun y hy => (h.1 y hy).le
-
-theorem length_filter_ofFn {n : ℕ} (f : Fin n → ℕ) (p : ℕ → Bool) :
-    ((List.ofFn f).filter p).length = (Finset.univ.filter fun j => p (f j) = true).card := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [List.ofFn_succ, List.filter_cons, Fin.card_filter_univ_succ', ← ih]
-    split_ifs <;> simp_all [add_comm]
-
--- The inversions of the one-line notation of a map are its pairs `i < j` with `f j < f i`.
-theorem listInv_ofFn {n : ℕ} (f : Fin n → ℕ) :
-    listInv (List.ofFn f) =
-      (Finset.univ.filter fun q : Fin n × Fin n => q.1 < q.2 ∧ f q.2 < f q.1).card := by
-  induction n with
-  | zero => simp [listInv]
-  | succ n ih =>
-    rw [List.ofFn_succ, listInv, ih, length_filter_ofFn]
-    simp only [Finset.card_filter, Fintype.sum_prod_type, Fin.sum_univ_succ, Fin.succ_pos,
-      Fin.not_lt_zero, false_and, true_and, ite_false, zero_add,
-      Fin.succ_lt_succ_iff, decide_eq_true_eq]
-
 theorem listInv_vals {n : ℕ} (σ : Equiv.Perm (Fin n)) :
-    listInv (vals σ) = permInversionCount σ := by
-  rw [vals, List.map_ofFn, listInv_ofFn, permInversionCount, permInversions]
-  congr 1
+    listInv (vals σ) = permInversionCount σ :=
+  listInv_map_val_ofFn σ
 
 -- A permutation obtainable in `k` steps of width at most `K` has at most `k K ^ 2 / 4` inversions.
 theorem four_mul_permInversionCount_le {K n k : ℕ} {σ : Equiv.Perm (Fin n)}
@@ -186,36 +103,6 @@ theorem four_mul_permInversionCount_le {K n k : ℕ} {σ : Equiv.Perm (Fin n)}
 theorem clog_le_of_widthObtainable {K : ℕ∞} {n k : ℕ} {σ : Equiv.Perm (Fin n)}
     (h : WidthObtainable K n k (List.ofFn σ)) : Nat.clog 2 (permDescents σ + 1) ≤ k :=
   Nat.clog_le_of_le_pow ((obtainable_iff σ).1 h.obtainable)
-
--- A permutation and its complement have `n - 1` descents together.
-theorem permDescents_add_permDescents_revPerm_mul {n : ℕ} (σ : Equiv.Perm (Fin n)) :
-    permDescents σ + permDescents ((Fin.revPerm : Equiv.Perm (Fin n)) * σ) = n - 1 := by
-  unfold permDescents
-  rw [← Finset.card_union_of_disjoint]
-  · have : (Finset.univ.filter fun i : Fin n => ∃ h : i.val + 1 < n, σ ⟨i.val + 1, h⟩ < σ i) ∪
-        (Finset.univ.filter fun i : Fin n =>
-          ∃ h : i.val + 1 < n, ((Fin.revPerm : Equiv.Perm (Fin n)) * σ) ⟨i.val + 1, h⟩ <
-            ((Fin.revPerm : Equiv.Perm (Fin n)) * σ) i) =
-        Finset.univ.filter fun i : Fin n => (i : ℕ) < n - 1 := by
-      ext i
-      simp only [Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and,
-        Equiv.Perm.mul_apply, Fin.revPerm_apply, Fin.rev_lt_rev]
-      constructor
-      · rintro (⟨h, -⟩ | ⟨h, -⟩) <;> omega
-      · intro hi
-        have h : i.val + 1 < n := by omega
-        have hne : σ ⟨i.val + 1, h⟩ ≠ σ i := fun e => by
-          have := congrArg Fin.val (σ.injective e)
-          simp at this
-        rcases lt_or_gt_of_ne hne with h' | h'
-        · exact Or.inl ⟨h, h'⟩
-        · exact Or.inr ⟨h, h'⟩
-    rw [this, Fin.card_filter_val_lt]
-    omega
-  · rw [Finset.disjoint_filter]
-    rintro i - ⟨h, h₁⟩ ⟨h', h₂⟩
-    simp only [Equiv.Perm.mul_apply, Fin.revPerm_apply, Fin.rev_lt_rev] at h₂
-    exact lt_asymm h₁ h₂
 
 /-! ### A scenario that moves blocks to the front -/
 
@@ -379,10 +266,6 @@ theorem exists_widthObtainable_le {K n : ℕ} (hK : 2 ≤ K) (σ : Equiv.Perm (F
     (List.nodup_finRange n) (ofFn_perm_finRange σ)
 
 /-! ### The least number of steps -/
-
--- The least number of steps of width at most `K` that give `σ` from the identity.
-noncomputable def widthDistance (K : ℕ∞) {n : ℕ} (σ : Equiv.Perm (Fin n)) : ℕ :=
-  sInf {k | WidthObtainable K n k (List.ofFn σ)}
 
 theorem isLeast_widthDistance {K n : ℕ} (hK : 2 ≤ K) (σ : Equiv.Perm (Fin n)) :
     IsLeast {k | WidthObtainable K n k (List.ofFn σ)} (widthDistance K σ) := by

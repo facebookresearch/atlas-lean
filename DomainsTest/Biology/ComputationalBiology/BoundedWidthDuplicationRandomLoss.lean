@@ -41,7 +41,7 @@ example : WidthObtainable ⊤ 4 1 [0, 2, 1, 3] :=
 def perm120 : Equiv.Perm (Fin 3) := ⟨![1, 2, 0], ![2, 0, 1], by decide, by decide⟩
 
 example : ¬ ∃ k ≤ 1, WidthObtainable 2 3 k (List.ofFn perm120) :=
-  not_exists_widthObtainable_one_of_mem (by decide) (by decide)
+  not_exists_widthObtainable_one_of_excluded (by decide) (by decide)
 
 example : ∃ k ≤ 1, WidthObtainable 3 3 k (List.ofFn perm120) :=
   ⟨1, le_rfl, List.finRange 3, rfl, [], [0, 1, 2], [], fun x => x ≠ 0, by decide, by simp,
@@ -60,7 +60,7 @@ example : (Finset.univ.filter fun δ : Equiv.Perm (Fin 3) =>
 -- `11` excluded patterns in all.
 example : (Finset.univ.filter fun δ : Equiv.Perm (Fin 5) =>
     permDescents δ = 1 ∧ δ 0 ≠ 0 ∧ δ (Fin.last 4) ≠ Fin.last 4).card = 8 :=
-  card_mem (K := 4) (by norm_num)
+  card_excluded (K := 4) (by norm_num)
 
 example : (({⟨3, perm321⟩, ⟨4, perm3142⟩, ⟨4, perm2143⟩} : Finset (Σ m, Equiv.Perm (Fin m))) ∪
     (Finset.univ.filter fun δ : Equiv.Perm (Fin 5) =>
@@ -75,6 +75,3 @@ example : Excluded.insertFixed 1 [1, 0] = [2, 1, 0] := by decide
 
 -- Position `2` of `1 0 2 4 3` is separating, position `3` is not.
 example : Excluded.IsSep [1, 0, 2, 4, 3] 2 ∧ ¬ Excluded.IsSep [1, 0, 2, 4, 3] 3 := by decide
-
--- `2 0 1` has two inversions.
-example : Steps.listInv [2, 0, 1] = 2 := by decide
