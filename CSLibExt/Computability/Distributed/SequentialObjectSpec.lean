@@ -86,8 +86,7 @@ def SequentialObjectSpec.ofMachine (machine : LTS State (Op × Arg × Ret)) (ini
     obtain ⟨_, hpre, _⟩ := hrun.split
     exact LTS.traces_in hpre
 
-/-- **Legality in the trace language.** The legal sequences of a machine specification are
-exactly the finite traces of the underlying labelled transition system from its initial state. -/
+-- The defining equation lets clients use `LTS.traces` without unfolding `ofMachine`.
 theorem SequentialObjectSpec.ofMachine_legal_iff_mem_traces
     (machine : LTS State (Op × Arg × Ret)) (initial : State) (xs : List (Op × Arg × Ret)) :
     (ofMachine machine initial).legal xs ↔ xs ∈ machine.traces initial := Iff.rfl
