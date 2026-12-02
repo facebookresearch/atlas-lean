@@ -85,7 +85,7 @@ example : totalMultiplicity (BagRelation.join (0 : BagRelation ℕ L) rightBag) 
   simp [keyCounts, BagRelation.project]
 
 -- One fixed sign draw: the two rows at key 0 add and the row at key 1 subtracts.
-example : amsSketch (keyCounts leftHasKey leftBag)
+example : amsSketch leftHasKey leftBag
     (fun k (_ : Unit) => if k = 1 then -1 else 1) () = 1 := by
   rw [amsSketch, leftHistogram, Finsupp.sum_add_index']
   · norm_num [Finsupp.sum_single_index]
