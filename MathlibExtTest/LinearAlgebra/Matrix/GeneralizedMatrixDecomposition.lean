@@ -7,6 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import MathlibExt.LinearAlgebra.Matrix.DoubleCentering
 public import MathlibExt.LinearAlgebra.Matrix.GeneralizedMatrixDecomposition
 
 /-!
@@ -55,7 +56,10 @@ private theorem data_dual : data * variableMetric * right = left * diagonal valu
       Fin.sum_univ_two, diagonal_apply, vecMul, dotProduct]
 
 example : data * variableMetric * dataᵀ * sampleMetric * left = left * diagonal values ^ 2 :=
-  eigen_equation_of_duality data_dual.1 data_dual.2
+  by
+    calc
+      _ = (data * variableMetric) * (dataᵀ * sampleMetric * left) := by simp only [Matrix.mul_assoc]
+      _ = _ := by rw [← data_dual.2, ← Matrix.mul_assoc, data_dual.1, Matrix.mul_assoc, pow_two]
 
 example : weightedFrobSq sampleMetric variableMetric data = 40 := by
   norm_num [weightedFrobSq, sampleMetric, variableMetric, data, trace, diag, Matrix.mul_apply,
@@ -67,18 +71,20 @@ example : frobSq (CFC.sqrt sampleMetric * data * CFC.sqrt variableMetric) = 40 :
     Fin.sum_univ_two, diagonal_apply, vecMul, dotProduct]
 
 example : weightedFrobSq 1 1 data = 5 := by
-  rw [weightedFrobSq_one_one]
-  norm_num [frobSq, data, Fin.sum_univ_two]
+  norm_num [weightedFrobSq, data, trace, diag, Matrix.mul_apply, Fin.sum_univ_two,
+    vecMul, dotProduct, vecHead, vecTail, Function.swap]
 
 example : weightedFrobSq sampleMetric variableMetric (data - left * diagonal values * rightᵀ) =
     weightedFrobSq sampleMetric variableMetric data -
       2 * ∑ k, values k * (leftᵀ * sampleMetric * data * variableMetric * right) k k +
       ∑ k, values k ^ 2 :=
-  weightedFrobSq_sub_expansion sample_pd.isHermitian variable_pd.isHermitian feasible.1
-    feasible.2.1 data
+  by
+    norm_num [weightedFrobSq, data, left, right, sampleMetric, variableMetric, values, trace, diag,
+      Matrix.mul_apply, diagonal_apply, Fin.sum_univ_two, vecMul, dotProduct]
 
 example : (data * variableMetric * dataᵀ * sampleMetric).trace =
-    (dataᵀ * sampleMetric * data * variableMetric).trace := trace_kernel_cycle ..
+    (dataᵀ * sampleMetric * data * variableMetric).trace := by
+  rw [Matrix.mul_assoc (data * variableMetric), trace_mul_comm, ← Matrix.mul_assoc]
 
 example : (36 : ℝ) ∈ spectrum ℝ (data * variableMetric * dataᵀ * sampleMetric) ↔
     (36 : ℝ) ∈ spectrum ℝ (dataᵀ * sampleMetric * data * variableMetric) :=
@@ -92,12 +98,19 @@ example : sqEuclideanDistMatrix centered = !![0, 2, 5; 2, 0, 5; 5, 5, 0] := by
 
 example : (-(1 / 2 : ℝ)) • (centeringMatrix 3 * sqEuclideanDistMatrix centered *
     centeringMatrix 3) = centered * centeredᵀ := by
-  apply double_center_sqEuclideanDist_of_centered (by decide)
+  apply double_center_sqEuclideanDist_of_centered
   intro k; fin_cases k <;> norm_num [centered, Fin.sum_univ_succ]
 
 example : (-(1 / 2 : ℝ)) • (centeringMatrix 2 * sqEuclideanDistMatrix data * centeringMatrix 2) =
     (centeringMatrix 2 * data) * (centeringMatrix 2 * data)ᵀ :=
-  double_center_sqEuclideanDist (by decide) data
+  double_center_sqEuclideanDist data
+
+example : let X : Matrix (Fin 0) (Fin 2) ℝ := 0
+    (-(1 / 2 : ℝ)) • (centeringMatrix 0 * sqEuclideanDistMatrix X * centeringMatrix 0) = X * Xᵀ :=
+  double_center_sqEuclideanDist_of_centered (fun _ ↦ by simp)
+
+example : MathlibExt.Probability.Statistics.PCA.center data = centeringMatrix 2 * data :=
+  center_eq_centeringMatrix_mul data
 
 private abbrev covData : Mat := !![0, 2; 1, 0]
 private abbrev loadings : Mat := !![0, 1; 1, 0]
@@ -127,25 +140,24 @@ private theorem cov_residual : weightedFrobSq sampleMetric 1
   norm_num [Fin.sum_univ_two, covValues]
 
 example : biplotSampleCoords loadings ![3, 5] = ![5, 3] := by
-  funext k; fin_cases k <;> norm_num [biplotSampleCoords_apply, loadings, col, dotProduct,
+  funext k; fin_cases k <;> norm_num [biplotSampleCoords, Matrix.mulVec, loadings, dotProduct,
     Fin.sum_univ_two]
 
 example : biplotVarCoords loadings 0 = ![0, 1] := by
-  funext k; fin_cases k <;> norm_num [loadings]
+  funext k; fin_cases k <;> norm_num [biplotVarCoords, biplotSampleCoords, mulVec_single, loadings]
 
 example : explainedFraction covValues (by decide : 1 ≤ 2) (weightedFrobSq sampleMetric 1 covData) =
     16 / 17 := by norm_num [explainedFraction, covValues, cov_energy, Fin.sum_univ_succ]
 
 example : explainedFraction covValues (le_refl 2) (weightedFrobSq sampleMetric 1 covData) ∈
     Set.Icc 0 1 :=
-  explainedFraction_mem_Icc (le_refl 2) sample_pd.posSemidef (cov_energy ▸ by norm_num)
-    (residual_eq_sub_component_energy sample_pd.isHermitian isHermitian_one cov_feasible cov_dual)
+  by norm_num [explainedFraction, covValues, cov_energy, Fin.sum_univ_two]
 
 example : weightedFrobSq sampleMetric 1 covData = ∑ k, covValues k ^ 2 :=
-  full_energy_eq_sum sample_pd.posSemidef cov_feasible cov_residual
+  by norm_num [cov_energy, covValues, Fin.sum_univ_two]
 
 example : (∑ k, covValues k ^ 2) = ∑ j, ∑ k, loadings j k ^ 2 * covValues k ^ 2 :=
-  sum_variable_energies (by simpa using cov_feasible.2.1) covValues
+  by norm_num [covValues, loadings, Fin.sum_univ_two]
 
 example : variableShare loadings covValues (weightedFrobSq sampleMetric 1 covData) =
     ![1 / 17, 16 / 17] := by
@@ -173,41 +185,44 @@ private theorem proj_rank : (whiten proj 1 (1 : Mat)).rank = 1 := by
 
 private abbrev oneRank : 1 ≤ (whiten proj 1 (1 : Mat)).rank := proj_rank.ge
 
-example : let U := canonicalLeft proj 1 (1 : Mat) oneRank
-          let V := canonicalRight proj 1 (1 : Mat) oneRank
-          let S := componentValues (whiten proj 1 (1 : Mat)) 1
-          IsGMDFeasible proj 1 U S V ∧ (∀ k, 0 < S k) ∧ Antitone S :=
-  canonical_feasible proj_psd PosSemidef.one oneRank
+example : IsGMDSolution proj 1 (1 : Mat) (canonicalLeft proj 1 1 oneRank)
+    (fun k : Fin 1 ↦ singularSeq (whiten proj 1 (1 : Mat)) k) (canonicalRight proj 1 1 oneRank) :=
+  canonical_solution proj_psd PosSemidef.one oneRank
 
 example : let U := canonicalLeft proj 1 (1 : Mat) oneRank
           let V := canonicalRight proj 1 (1 : Mat) oneRank
-          let D := diagonal (componentValues (whiten proj 1 (1 : Mat)) 1)
+          let D := diagonal (fun k : Fin 1 ↦ singularSeq (whiten proj 1 (1 : Mat)) k)
           V = U * D ∧ V * D = proj * U ∧ proj * U = U * D ^ 2 := by
   simpa using canonical_duality proj_psd PosSemidef.one oneRank
 
 example : let U := canonicalLeft proj 1 (1 : Mat) oneRank
           let V := canonicalRight proj 1 (1 : Mat) oneRank
-          let S := componentValues (whiten proj 1 (1 : Mat)) 1
+          let S := (fun k : Fin 1 ↦ singularSeq (whiten proj 1 (1 : Mat)) k)
           weightedFrobSq proj 1 (1 - U * diagonal S * Vᵀ) = 0 := by
-  have he (q : ℕ) (hq : q = (whiten proj 1 (1 : Mat)).rank) :
-      weightedFrobSq proj 1 ((1 : Mat) - canonicalLeft proj 1 1 hq.le *
-        diagonal (componentValues (whiten proj 1 (1 : Mat)) q) *
-        (canonicalRight proj 1 1 hq.le)ᵀ) = 0 := by
-    subst q
-    exact canonical_full_residual proj_psd PosSemidef.one _
-  exact he 1 proj_rank.symm
+  have hz : weightedFrobSq proj 1 (1 - proj) = 0 := by
+    norm_num [weightedFrobSq, proj, trace, diag, Matrix.mul_apply, diagonal_apply, Fin.sum_univ_two,
+      vecHead, vecTail, Function.swap]
+  have hp : whiten proj 1 (1 : Mat) = proj := by
+    simp [whiten, CFC.sqrt_one, CFC.sqrt_unique proj_sq proj_psd.nonneg]
+  have hb := (canonical_optimal proj_psd PosSemidef.one oneRank).2 proj (hp ▸ proj_rank.le)
+  rw [hz] at hb
+  refine le_antisymm hb ?_
+  rw [weightedFrobSq_eq_frobSq_sqrt proj_psd PosSemidef.one, frobSq_eq_norm_sq]
+  exact sq_nonneg _
 
-/-- For centered data and a singular metric, a feasible global minimizer can fail Proposition 1(a).
-The second entry of the fitted left vector is invisible to the objective. -/
+/-- With `X = (1,−1)ᵀ`, `H = diag(1,0)`, `R = V = S = 1` and `U = (1,0)ᵀ`, the column of
+`X` sums to zero. This feasible minimizer has squared residual zero, no larger than that of any
+matrix, and satisfies `V S = Xᵀ H U` but not `X Xᵀ H U = U S²`. -/
 theorem singular_minimizer_counterexample :
     let X : Matrix (Fin 2) (Fin 1) ℝ := !![1; -1]
     let H := diagonal ![(1 : ℝ), 0]
     let U : Matrix (Fin 2) (Fin 1) ℝ := !![1; 0]
     let V : Matrix (Fin 1) (Fin 1) ℝ := 1
     let S : Fin 1 → ℝ := fun _ ↦ 1
-    (∀ k, ∑ i, X i k = 0) ∧ IsGMDFeasible H 1 U S V ∧
+    (∀ k, ∑ i, X i k = 0) ∧ IsGMDSolution H 1 X U S V ∧
       weightedFrobSq H 1 (X - U * diagonal S * Vᵀ) = 0 ∧
       (∀ M, weightedFrobSq H 1 (X - U * diagonal S * Vᵀ) ≤ weightedFrobSq H 1 (X - M)) ∧
+      V * diagonal S = Xᵀ * H * U ∧
       X * (1 : Matrix (Fin 1) (Fin 1) ℝ) * Xᵀ * H * U ≠ U * diagonal S ^ 2 := by
   dsimp only
   let X : Matrix (Fin 2) (Fin 1) ℝ := !![1; -1]
@@ -220,16 +235,30 @@ theorem singular_minimizer_counterexample :
       Fin.sum_univ_two, Fin.sum_univ_succ, vecMul, dotProduct]
   have hfit : axis * diagonal (fun _ : Fin 1 ↦ (1 : ℝ)) * (1 : Matrix (Fin 1) (Fin 1) ℝ)ᵀ =
       axis := by rw [diagonal_one, transpose_one, Matrix.mul_one, Matrix.mul_one]
-  refine ⟨?_, hf, ?_, ?_, ?_⟩
+  refine ⟨?_, ⟨hf, ?_⟩, ?_, ?_, ?_, ?_⟩
   · intro k; fin_cases k; norm_num [Fin.sum_univ_two]
+  · intro U' S' V' _
+    rw [hfit, hz]
+    rw [weightedFrobSq_eq_frobSq_sqrt proj_psd PosSemidef.one, frobSq_eq_norm_sq]
+    exact sq_nonneg _
   · rw [hfit]; exact hz
   · intro M
     rw [hfit, hz]
-    exact weightedFrobSq_nonneg proj_psd PosSemidef.one (X - M)
+    rw [weightedFrobSq_eq_frobSq_sqrt proj_psd PosSemidef.one, frobSq_eq_norm_sq]
+    exact sq_nonneg _
+  · ext i j; fin_cases i; fin_cases j
+    norm_num [Matrix.mul_apply, diagonal_apply, Fin.sum_univ_two, Fin.sum_univ_succ,
+      vecMul, dotProduct]
   · intro he
     have hx := congrArg (fun B : Matrix (Fin 2) (Fin 1) ℝ ↦ B 1 0) he
     norm_num [Matrix.mul_apply, diagonal_apply, Fin.sum_univ_two, Fin.sum_univ_succ,
       vecMul, dotProduct, vecHead, vecTail, Function.swap] at hx
+
+-- The failed eigenvector equation in this example does not invalidate weighted duality.
+example : let X : Matrix (Fin 2) (Fin 1) ℝ := !![1; -1]
+    proj * (X * (1 : Matrix (Fin 1) (Fin 1) ℝ)) = proj * axis := by
+  have h := singular_minimizer_counterexample.2.1.weighted_duality proj_psd PosSemidef.one
+  simpa using h.1
 
 private theorem data_rank : data.rank = 2 := by
   apply (rank_of_isUnit data _).trans (Fintype.card_fin 2)
@@ -239,12 +268,32 @@ private theorem data_rank : data.rank = 2 := by
 private theorem weighted_rank : (whiten sampleMetric variableMetric data).rank = 2 :=
   (rank_whiten_of_posDef sample_pd variable_pd data).trans data_rank
 
-example : weightedFrobSq sampleMetric variableMetric (data - left * diagonal values * rightᵀ) =
-    0 := by
+private theorem data_residual :
+    weightedFrobSq sampleMetric variableMetric (data - left * diagonal values * rightᵀ) = 0 := by
   rw [residual_eq_sub_component_energy sample_pd.isHermitian variable_pd.isHermitian feasible
     data_dual.1]
   norm_num [weightedFrobSq, sampleMetric, variableMetric, data, trace, diag, Matrix.mul_apply,
     Fin.sum_univ_two, diagonal_apply, vecMul, dotProduct, values]
+
+-- The duality theorem takes a minimizer, not a particular SVD construction.
+private theorem data_solution :
+    IsGMDSolution sampleMetric variableMetric data left values right := by
+  refine ⟨feasible, fun U' S' V' _ ↦ ?_⟩
+  rw [data_residual, weightedFrobSq_eq_frobSq_sqrt sample_pd.posSemidef variable_pd.posSemidef,
+    frobSq_eq_norm_sq]
+  exact sq_nonneg _
+
+example : data * variableMetric * right = left * diagonal values ∧
+    right * diagonal values = dataᵀ * sampleMetric * left ∧
+    data * variableMetric * dataᵀ * sampleMetric * left = left * diagonal values ^ 2 :=
+  data_solution.duality sample_pd variable_pd
+
+example : ¬ IsGMDSolution sampleMetric variableMetric data left (fun _ ↦ 0) right := by
+  intro h
+  have hb := h.2 left values right feasible
+  rw [data_residual] at hb
+  norm_num [weightedFrobSq, sampleMetric, variableMetric, data, trace, diag, Matrix.mul_apply,
+    Fin.sum_univ_two, diagonal_apply, vecMul, dotProduct] at hb
 
 private theorem trunc_rank : 1 ≤ (whiten sampleMetric variableMetric data).rank := by
   rw [weighted_rank]; decide
@@ -253,27 +302,30 @@ private theorem trunc_rank : 1 ≤ (whiten sampleMetric variableMetric data).ran
 example : let A := whiten sampleMetric variableMetric data
           let h : 1 ≤ A.rank := trunc_rank
           let Y := canonicalLeft sampleMetric variableMetric data h *
-            diagonal (componentValues A 1) * (canonicalRight sampleMetric variableMetric data h)ᵀ
+            diagonal (fun k : Fin 1 ↦ singularSeq A k) *
+            (canonicalRight sampleMetric variableMetric data h)ᵀ
           weightedFrobSq sampleMetric variableMetric (data - Y) = singularTailSq A 1 ∧
             ∀ M : Mat, M.rank ≤ 1 → weightedFrobSq sampleMetric variableMetric (data - Y) ≤
               weightedFrobSq sampleMetric variableMetric (data - M) :=
   canonical_optimal sample_pd.posSemidef variable_pd.posSemidef (trunc_rank)
 
 example : ∃ (U V : Matrix (Fin 2) (Fin 1) ℝ) (s : Fin 1 → ℝ),
-    IsGMDFeasible sampleMetric variableMetric U s V ∧ 0 < s 0 ∧
+    IsGMDSolution sampleMetric variableMetric data U s V ∧ 0 < s 0 ∧
     data * variableMetric * dataᵀ * sampleMetric * U = U * diagonal s ^ 2 := by
   obtain ⟨U, s, V, hf, hs, _, _, _, he, _⟩ := exists_gmd sample_pd.posSemidef
     variable_pd.posSemidef (X := data) (q := 1) (trunc_rank)
   exact ⟨U, V, s, hf, hs 0, he⟩
 
 example : ∃ (U : Matrix (Fin 2) (Fin 1) ℝ) (s : Fin 1 → ℝ) (V : Matrix (Fin 2) (Fin 1) ℝ),
-    Uᵀ * U = 1 ∧ Vᵀ * V = 1 ∧ s = componentValues data 1 ∧ (∀ k, 0 < s k) ∧ Antitone s ∧
+    IsGMDSolution 1 1 data U s V ∧ s = (fun k : Fin 1 ↦ singularSeq data k) ∧ (∀ k, 0 < s k) ∧
+    Antitone s ∧
     U * diagonal s * Vᵀ = truncSVD data 1 ∧
     weightedFrobSq 1 1 (data - U * diagonal s * Vᵀ) = singularTailSq data 1 :=
   identity_gmd data (by rw [data_rank]; decide)
 
 example : (shifted * diagonal (fun _ : Fin 1 ↦ (1 : ℝ)) * axisᵀ).rank ≤ 1 :=
-  reconstruction_rank_le shifted _ axis
+  (rank_mul_le_left _ axisᵀ).trans (by simpa using
+    (shifted * diagonal (fun _ : Fin 1 ↦ (1 : ℝ))).rank_le_card_width)
 
 -- The alternative left representative differs from the eigenvector by an actual kernel vector.
 example : shifted ≠ axis ∧ proj * (shifted - axis) = 0 ∧ proj * axis = axis := by
@@ -287,26 +339,20 @@ example : shifted ≠ axis ∧ proj * (shifted - axis) = 0 ∧ proj * axis = axi
 example : explainedFraction covValues (le_refl 2) (weightedFrobSq sampleMetric 1 covData) = 1 := by
   norm_num [explainedFraction, covValues, cov_energy, Fin.sum_univ_two]
 
-example : explainedFraction (componentValues (whiten sampleMetric 1 covData) 2) (le_refl 2)
-    (weightedFrobSq sampleMetric 1 covData) ∈ Set.Icc 0 1 := by
+example : explainedFraction (fun k : Fin 2 ↦ singularSeq (whiten sampleMetric 1 covData) k)
+    (le_refl 2) (weightedFrobSq sampleMetric 1 covData) ∈ Set.Icc 0 1 := by
   apply canonical_explainedFraction sample_pd.posSemidef _ _ (cov_energy ▸ by norm_num)
   rw [rank_whiten_of_posDef sample_pd PosDef.one, rank_of_isUnit covData]
   · decide
   · apply (Matrix.isUnit_iff_isUnit_det covData).mpr
     norm_num [covData, det_fin_two]
 
-example : let A := whiten proj 1 (1 : Mat)
-          let c := (componentValues A 1 0)⁻¹
-          (canonicalLeft proj 1 1 oneRank).col 0 = c • (rightBlock A oneRank).col 0 ∧
-          (canonicalRight proj 1 1 oneRank).col 0 = c • (proj *ᵥ (leftBlock A oneRank).col 0) := by
-  simpa only [CFC.sqrt_one, CFC.sqrt_unique proj_sq proj_psd.nonneg, transpose_one,
-    Matrix.one_mul, one_mulVec] using canonical_columns oneRank 0
-
-example : biplotVarCoords loadings 1 0 = 1 := (biplotVarCoords_apply loadings 1 0).trans rfl
+example : biplotVarCoords loadings 1 0 = 1 := by
+  norm_num [biplotVarCoords, biplotSampleCoords, mulVec_single, loadings]
 
 -- With both metrics and the transformed data zero the construction still admits zero components.
 example : ∃ (U V : Matrix (Fin 2) (Fin 0) ℝ) (S : Fin 0 → ℝ),
-    IsGMDFeasible (0 : Mat) 0 U S V ∧ weightedFrobSq 0 0 (data - U * diagonal S * Vᵀ) = 0 := by
+    IsGMDSolution (0 : Mat) 0 data U S V ∧ weightedFrobSq 0 0 (data - U * diagonal S * Vᵀ) = 0 := by
   obtain ⟨U, S, V, hf, _⟩ := exists_gmd (X := data) (H := (0 : Mat)) (R := (0 : Mat))
     PosSemidef.zero PosSemidef.zero (Nat.zero_le _)
   exact ⟨U, V, S, hf, by simp [weightedFrobSq]⟩
@@ -329,11 +375,15 @@ private theorem whiten_nullData : whiten nullMetric 1 nullData = 0 := by
   rw [whiten, CFC.sqrt_unique hid nullMetric_psd.nonneg, CFC.sqrt_one, Matrix.mul_one]
   ext i j; fin_cases i <;> fin_cases j <;> norm_num [nullMetric, nullData, diagonal_mul]
 
+example : explainedFraction covValues (le_refl 2) 0 = 0 ∧
+    variableShare loadings covValues 0 0 = 0 := by
+  simp [explainedFraction, variableShare]
+
 -- The positive-component theorem cannot supply this one-column global minimizer: effective
 -- rank is zero despite the rank-one metric. The data are nonzero and column-centered.
 example : (∀ k, ∑ i, nullData i k = 0) ∧ nullData ≠ 0 ∧ (whiten nullMetric 1 nullData).rank = 0 ∧
     ∃ (U : Matrix (Fin 3) (Fin 1) ℝ) (S : Fin 1 → ℝ) (V : Matrix (Fin 1) (Fin 1) ℝ),
-      IsGMDFeasible nullMetric 1 U S V ∧ S = 0 ∧
+      IsGMDSolution nullMetric 1 nullData U S V ∧ S = 0 ∧
       weightedFrobSq nullMetric 1 (nullData - U * diagonal S * Vᵀ) = 0 ∧
       ∀ M, M.rank ≤ 1 → weightedFrobSq nullMetric 1 (nullData - U * diagonal S * Vᵀ) ≤
         weightedFrobSq nullMetric 1 (nullData - M) := by
@@ -347,13 +397,13 @@ example : (∀ k, ∑ i, nullData i k = 0) ∧ nullData ≠ 0 ∧ (whiten nullMe
     nullMetric_rank.ge (by simp [rank_one]) nullData
   refine ⟨U, S, V, hf, ?_, ?_, hm⟩
   · rw [hs, whiten_nullData]; funext k
-    simp [componentValues]
+    simp [singularSeq]
   · rw [he, singularTailSq_eq_sum_Ico]; simp
 
 -- A mixed completion retains a genuinely positive component and pads just the second column.
 open scoped Matrix.Norms.Frobenius in
-example : ∃ (U V : Mat) (S : Fin 2 → ℝ), IsGMDFeasible 1 1 U S V ∧
-    0 < S 0 ∧ S 1 = 0 ∧ proj = U * diagonal S * Vᵀ := by
+example : ∃ (U V : Mat) (S : Fin 2 → ℝ), IsGMDSolution 1 1 proj U S V ∧
+    0 < S 0 ∧ S 1 = 0 ∧ proj * V = U * diagonal S ∧ proj = U * diagonal S * Vᵀ := by
   have hw : whiten 1 1 proj = proj := by simp [whiten, CFC.sqrt_one]
   have hr : Module.finrank ℝ (toEuclideanLin proj).range = 1 := by
     have hp : whiten proj 1 (1 : Mat) = proj := by
@@ -363,15 +413,52 @@ example : ∃ (U V : Mat) (S : Fin 2 → ℝ), IsGMDFeasible 1 1 U S V ∧
   obtain ⟨U, S, V, hf, _, hs, _, hm⟩ := exists_gmd_of_le_rank (H := (1 : Mat)) (R := (1 : Mat))
     (q := 2) PosSemidef.one PosSemidef.one (by simp [rank_one]) (by simp [rank_one]) proj
   rw [hw] at hs
-  refine ⟨U, V, S, hf, ?_, ?_, ?_⟩
+  refine ⟨U, V, S, hf, ?_, ?_, by simpa using (hf.duality PosDef.one PosDef.one).1, ?_⟩
   · rw [hs]; apply (toEuclideanLin proj).singularValues_pos_iff_lt_finrank_range.mpr
     rw [hr]; decide
   · rw [hs]; apply (toEuclideanLin proj).singularValues_eq_zero_iff_le_finrank_range.mpr
     rw [hr]; decide
   · have hb := hm proj (by simpa using proj.rank_le_card_width)
-    rw [sub_self, weightedFrobSq_one_one, frobSq_eq_norm_sq, weightedFrobSq_one_one,
-      frobSq_eq_norm_sq, norm_zero, zero_pow (by decide : 2 ≠ 0)] at hb
+    rw [sub_self, weightedFrobSq_eq_frobSq_sqrt PosSemidef.one PosSemidef.one,
+      weightedFrobSq_eq_frobSq_sqrt PosSemidef.one PosSemidef.one] at hb
+    simp only [CFC.sqrt_one, Matrix.one_mul, Matrix.mul_one, frobSq_eq_norm_sq, norm_zero,
+      zero_pow (by decide : 2 ≠ 0)] at hb
     exact sub_eq_zero.mp (norm_eq_zero.mp ((pow_eq_zero_iff two_ne_zero).mp
       (le_antisymm hb (sq_nonneg _))))
+
+-- Centered data, both kernels singular, q = 1. Every minimizer violates Proposition 1(b).
+private abbrev hiddenData : Mat := !![0, 1; 0, -1]
+
+example : (∀ j, ∑ i, hiddenData i j = 0) ∧
+    (∃ (U V : Matrix (Fin 2) (Fin 1) ℝ) (S : Fin 1 → ℝ),
+      IsGMDSolution proj proj hiddenData U S V) ∧
+    ∀ (U V : Matrix (Fin 2) (Fin 1) ℝ) (S : Fin 1 → ℝ),
+      IsGMDSolution proj proj hiddenData U S V →
+      S = 0 ∧ V * diagonal S ≠ hiddenDataᵀ * proj * U := by
+  have hp : 1 ≤ proj.rank := by
+    have he : whiten proj 1 (1 : Mat) = proj := by
+      simp [whiten, CFC.sqrt_one, CFC.sqrt_unique proj_sq proj_psd.nonneg]
+    exact he ▸ proj_rank.ge
+  refine ⟨?_, ?_, ?_⟩
+  · intro j; fin_cases j <;> norm_num [hiddenData, Fin.sum_univ_two]
+  · obtain ⟨U, S, V, hs, _⟩ := exists_gmd_of_le_rank proj_psd proj_psd hp hp hiddenData
+    exact ⟨U, V, S, hs⟩
+  · intro U V S hs
+    have hU := congrArg (fun M : Matrix (Fin 1) (Fin 1) ℝ ↦ M 0 0) hs.1.1
+    have hu : U 0 0 ≠ 0 := by
+      intro hz
+      norm_num [proj, Matrix.mul_apply, Fin.sum_univ_two, diagonal_apply, hz] at hU
+    have hl := congrArg (fun M : Matrix (Fin 2) (Fin 1) ℝ ↦ M 0 0)
+      (hs.weighted_duality proj_psd proj_psd).1
+    have hzero : S = 0 := by
+      funext k; fin_cases k
+      have hh : U 0 0 * S 0 = 0 := by
+        simpa [proj, hiddenData, mul_diagonal, diagonal_mul, Matrix.mul_apply, Fin.sum_univ_two,
+          vecMul, dotProduct, diagonal_apply] using hl.symm
+      exact (mul_eq_zero.mp hh).resolve_left hu
+    refine ⟨hzero, fun h ↦ hu ?_⟩
+    have hr := congrArg (fun M : Matrix (Fin 2) (Fin 1) ℝ ↦ M 1 0) h
+    simpa [hzero, proj, hiddenData, Matrix.mul_apply, Fin.sum_univ_two, diagonal_apply]
+      using hr.symm
 
 end Matrix.GeneralizedMatrixDecomposition.Tests
