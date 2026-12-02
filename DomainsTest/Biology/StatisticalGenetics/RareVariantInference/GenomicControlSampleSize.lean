@@ -24,8 +24,8 @@ namespace DomainsTest.Biology.StatisticalGenetics.GenomicControlSampleSize
 /-! ### Two sample sizes with the same quantities per individual
 
 On the eight-point space `μ8` of the genomic-control tests, with its mean-zero orthogonal sign
-vectors `hrow`: `h² = 9/25` and one marker, with the effect `(3/5) × row 4` and the noise of
-individual `i` equal to `(4/5) × row i`, at `N = 2` and at `N = 4`. -/
+vectors `hrow`: `h² = 9/25` and one marker, with the effect `(3/5) * hrow 4` and the noise
+`(4/5) * hrow i` of individual `i`, at `N = 2` and at `N = 4`. -/
 
 /-- `N = 2` individuals, `M = 1` marker, `h² = 9/25`. -/
 noncomputable def Dsmall : Model μ8 2 1 where
@@ -125,7 +125,7 @@ example : lambdaGC Dlarge Xlarge 1 ![1, 0, 1, 0] = 77 / 25 := by
 
 /-! ### No polygenic signal: no condition on `ℓ̄ / M` -/
 
-/-- `N = 2` individuals, `M = 1` marker, `h² = 0`, unit-variance noise from rows `0` and `1`. -/
+/-- `N = 2` individuals, `M = 1` marker, `h² = 0`, unit-variance noise `hrow 0` and `hrow 1`. -/
 noncomputable def Esmall : Model μ8 2 1 where
   h2 := 0
   beta := fun _ _ => 0
@@ -154,7 +154,8 @@ example : meanLDScore Xsmall / (1 : ℕ) ≠ meanLDScore X0 / (2 : ℕ) := by
 
 /-- **Holds with `h² = 0`, whatever `ℓ̄ / M`.** `Esmall` (`N = 2`) and `D0` (`N = 4`) share `h² = 0`
 and the stratification term `a = 1/16` (`s = 1`, with the axes `(1/2, 0)` and `(1, 0, 0, 0)`),
-though not `ℓ̄ / M`; here `λ_GC = 1 + N / 16` is `9/8` and `5/4 = (4 / 2) * (9/8 - 1) + 1`. -/
+though not `ℓ̄ / M`; here `λ_GC = 1 + N / 16` is `9/8` at `N = 2` and
+`5/4 = (4 / 2) * (9/8 - 1) + 1` at `N = 4`. -/
 example : lambdaGC D0 X0 1 ![1, 0, 0, 0] =
     (4 : ℕ) / (2 : ℕ) * (lambdaGC Esmall Xsmall 1 ![1 / 2, 0] - 1) + 1 :=
   (lambdaGC_sub_eq_div_mul_lambdaGC_sub Esmall Xsmall two_ne_zero one_ne_zero
@@ -165,8 +166,8 @@ example : lambdaGC D0 X0 1 ![1, 0, 0, 0] =
 
 /-! ### With polygenic signal the condition on `ℓ̄ / M` cannot be dropped -/
 
-/-- `N = 2` individuals, `M = 2` markers, `h² = 8/9`: effects `(2/3) × rows 4, 5` and noise
-`(1/3) × rows 0, 1`, so `𝔼[β²] = 4/9 = h² / M` and `𝔼[ε²] = 1/9 = 1 - h²`. -/
+/-- `N = 2` individuals, `M = 2` markers, `h² = 8/9`: effects `(2/3) * hrow (k + 4)` and noise
+`(1/3) * hrow i`, so `𝔼[β²] = 4/9 = h² / M` and `𝔼[ε²] = 1/9 = 1 - h²`. -/
 noncomputable def Fsmall : Model μ8 2 2 where
   h2 := 8 / 9
   beta := fun k ω => 2 / 3 * hrow ⟨k + 4, by omega⟩ ω
@@ -189,8 +190,8 @@ theorem Fsmall_hβ : ∀ k, ∫ ω, Fsmall.beta k ω ∂μ8 = 0 := fun k => by
 theorem Fsmall_hε : ∀ i, ∫ ω, Fsmall.eps i ω ∂μ8 = 0 := fun i => by
   fin_cases i <;> norm_num [Fsmall, integral_μ8, hrow]
 
-/-- `N = 4` individuals, `M = 2` markers, `h² = 8/9`: effects `(2/3) × rows 4, 5` and noise
-`(1/3) × rows 0–3`. -/
+/-- `N = 4` individuals, `M = 2` markers, `h² = 8/9`: effects `(2/3) * hrow (k + 4)` and noise
+`(1/3) * hrow i`. -/
 noncomputable def Flarge : Model μ8 4 2 where
   h2 := 8 / 9
   beta := fun k ω => 2 / 3 * hrow ⟨k + 4, by omega⟩ ω
