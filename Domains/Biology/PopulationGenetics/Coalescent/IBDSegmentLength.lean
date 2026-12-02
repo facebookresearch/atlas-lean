@@ -52,7 +52,8 @@ of rate `t / 50` per cM (`spanningLengthKernel`). In Lean: `HasLaw t (expMeasure
   (`hasCondDistrib_add_of_recombinationDistance`, by the Erlang convolution
   `PoissonProcess.erlang_conv`).
 * **Length spanning a site.** `L` has the law `spanningLengthLaw N_e`, the mixture over `t` of the
-  Erlang-2 laws (`hasLaw_spanningLengthLaw`). It has the density
+  Erlang-2 laws (`hasLaw_spanningLengthLaw`), a probability law
+  (`isProbabilityMeasure_spanningLengthLaw`). It has the density
   `p(l) = 100 * N_e ^ 2 * l / (50 + l * N_e) ^ 3` on `l ≥ 0`, and `0` on `l < 0`
   (`spanningLengthLaw_eq_withDensity`). For `0 ≤ u ≤ v`, `P(L ∈ [u, v]) = ∫_u^v p(l) dl`, which is
   `100 * N_e ^ 2 * (v - u) * (25 * (u + v) + u * v * N_e)` divided by
@@ -69,10 +70,11 @@ of rate `t / 50` per cM (`spanningLengthKernel`). In Lean: `HasLaw t (expMeasure
 * **Length of a segment.** A site falls in a segment with probability proportional to the
   segment's length, so the segment length law `segmentLengthLaw N_e` is defined as the spanning
   law size-biased by `l⁻¹`, normalized by `∫ x⁻¹ d(spanningLengthLaw N_e)(x) = N_e / 50`
-  (`integral_inv_spanningLengthLaw`). Conversely, its length-biased version, of density
-  `l / ∫ x d(segmentLengthLaw N_e)(x)` with respect to it, is the spanning law, and no other
-  probability law `ν` with `ν (-∞, 0] = 0` has this property (`withDensity_segmentLengthLaw`,
-  `eq_segmentLengthLaw_of_withDensity_eq`). It has the density
+  (`integral_inv_spanningLengthLaw`); it is a probability law with no mass on `(-∞, 0]`
+  (`isProbabilityMeasure_segmentLengthLaw`, `segmentLengthLaw_Iic_zero`). Conversely, its
+  length-biased version, of density `l / ∫ x d(segmentLengthLaw N_e)(x)` with respect to it, is
+  the spanning law, and no other probability law `ν` with `ν (-∞, 0] = 0` has this property
+  (`withDensity_segmentLengthLaw`, `eq_segmentLengthLaw_of_withDensity_eq`). It has the density
   `2 * 50 ^ 2 * N_e / (50 + l * N_e) ^ 3` on `l ≥ 0`, and `0` on `l < 0`
   (`segmentLengthLaw_eq_withDensity`), and mean `50 / N_e` (`integral_id_segmentLengthLaw`). For
   `0 ≤ u ≤ v`, `P(s ∈ [u, v]) = 50 ^ 2 * ((50 + N_e * u) ^ (-2) - (50 + N_e * v) ^ (-2))`
@@ -278,14 +280,6 @@ theorem hasLaw_spanningLengthLaw_of_kingmanTimes {Ω : Type*} {mΩ : MeasurableS
     HasLaw L (spanningLengthLaw Ne) P :=
   hasLaw_spanningLengthLaw hNe (RecentEffectiveSizeIBD.hasLaw_mul_T_two K hNe) hL
 
--- The shape-2 gamma density.
-private lemma gammaPDF_two_of_nonneg {r x : ℝ} (hx : 0 ≤ x) :
-    gammaPDF 2 r x = ENNReal.ofReal (r ^ 2 * x * Real.exp (-(r * x))) := by
-  have hG : Real.Gamma 2 = 1 := by
-    rw [show (2 : ℝ) = 1 + 1 by norm_num, Real.Gamma_add_one one_ne_zero, Real.Gamma_one, mul_one]
-  rw [gammaPDF_of_nonneg hx, hG, div_one, show (2 : ℝ) - 1 = 1 by norm_num, Real.rpow_one,
-    Real.rpow_two]
-
 -- The joint density of the time and the spanning length, integrated over the time.
 private lemma lintegral_exponentialPDF_mul_gammaPDF_two {Ne : ℝ} (hNe : 0 < Ne) (l : ℝ) :
     ∫⁻ t, gammaPDF 1 Ne⁻¹ t * gammaPDF 2 (t / 50) l =
@@ -299,8 +293,11 @@ private lemma lintegral_exponentialPDF_mul_gammaPDF_two {Ne : ℝ} (hNe : 0 < Ne
       ENNReal.ofReal (l / (2500 * Ne)) *
         ENNReal.ofReal (if 0 < t then t ^ ((3 : ℝ) - 1) * Real.exp (-(c * t)) else 0) := by
     intro t
+    -- the shape-2 gamma density, the case `n = 1` of `PoissonProcess.erlang_pdf`
+    have h2 := PoissonProcess.erlang_pdf 1 (t / 50) l hl
+    norm_num at h2
     change exponentialPDF Ne⁻¹ t * _ = _
-    rw [exponentialPDF_eq, gammaPDF_two_of_nonneg hl]
+    rw [exponentialPDF_eq, h2]
     rcases lt_trichotomy t 0 with ht | rfl | ht
     · rw [ite_eq_right (not_le.2 ht), ite_eq_right (not_lt.2 ht.le)]
       simp
@@ -316,10 +313,7 @@ private lemma lintegral_exponentialPDF_mul_gammaPDF_two {Ne : ℝ} (hNe : 0 < Ne
       field_simp
       ring
   simp_rw [hpt]
-  have hG3 : Real.Gamma 3 = 2 := by
-    rw [show (3 : ℝ) = 2 + 1 by norm_num, Real.Gamma_add_one two_ne_zero,
-      show (2 : ℝ) = 1 + 1 by norm_num, Real.Gamma_add_one one_ne_zero, Real.Gamma_one]
-    norm_num
+  have hG3 : Real.Gamma 3 = 2 := by simp [Real.Gamma_ofNat_eq_factorial]
   rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
     lintegral_rpow_mul_exp_neg_mul_Ioi (by norm_num) hc0, ← ENNReal.ofReal_mul (by positivity),
     hG3, show (3 : ℝ) = ((3 : ℕ) : ℝ) by norm_num, Real.rpow_natCast, hc]
@@ -465,8 +459,7 @@ theorem integral_fraction_eq_spanningLengthLaw {Ω : Type*} {mΩ : MeasurableSpa
 haploid genomes from a population of constant haploid size `N_e`: the spanning segment length law
 `spanningLengthLaw N_e` size-biased by `l⁻¹`, that is the measure of density
 `max (l⁻¹ / c) 0` with respect to it, where `c = ∫ x⁻¹ d(spanningLengthLaw N_e)(x)` and
-`0⁻¹ = 0`. A site falls in a segment with probability proportional to the segment's length, and
-this size-biasing removes that factor (Palamara et al. 2012, equation (10)). -/
+`0⁻¹ = 0` (Palamara et al. 2012, equation (10)). -/
 def segmentLengthLaw (Ne : ℝ) : Measure ℝ :=
   (spanningLengthLaw Ne).withDensity fun l =>
     ENNReal.ofReal (l⁻¹ / ∫ x, x⁻¹ ∂spanningLengthLaw Ne)
@@ -575,6 +568,26 @@ theorem segmentLengthLaw_real_Ici {Ne u : ℝ} (hNe : 0 < Ne) (hu : 0 ≤ u) :
   rw [segmentLengthLaw_eq_withDensity hNe,
     withDensity_real_Ici (by fun_prop) (fun l hl => segmentFormula_nonneg hNe hl) hu,
     integral_Ioi_segmentDensity hNe hu]
+
+-- The segment length law gives no mass to `l ≤ 0`.
+theorem segmentLengthLaw_Iic_zero {Ne : ℝ} (hNe : 0 < Ne) : segmentLengthLaw Ne (Iic 0) = 0 := by
+  rw [segmentLengthLaw_eq_withDensity hNe, withDensity_apply _ measurableSet_Iic,
+    Measure.restrict_congr_set Iio_ae_eq_Iic.symm,
+    setLIntegral_congr_fun measurableSet_Iio fun l (hl : l < 0) => by
+      rw [ite_eq_right (not_le.2 hl), ENNReal.ofReal_zero],
+    lintegral_zero]
+
+theorem isProbabilityMeasure_segmentLengthLaw {Ne : ℝ} (hNe : 0 < Ne) :
+    IsProbabilityMeasure (segmentLengthLaw Ne) := by
+  have hIci : segmentLengthLaw Ne (Ici 0) = 1 := by
+    have h := segmentLengthLaw_real_Ici hNe le_rfl
+    norm_num at h
+    rwa [measureReal_def, ENNReal.toReal_eq_one_iff] at h
+  have hIio : segmentLengthLaw Ne (Iio 0) = 0 :=
+    measure_mono_null Iio_subset_Iic_self (segmentLengthLaw_Iic_zero hNe)
+  constructor
+  rw [← Iio_union_Ici (a := (0 : ℝ)), measure_union (Iio_disjoint_Ici le_rfl) measurableSet_Ici,
+    hIio, hIci, zero_add]
 
 -- On a set of nonnegative lengths, the first moment of the segment law is `50 / N_e` times the
 -- spanning law of that set.
@@ -819,8 +832,8 @@ rate `t / 50` per cM (`spanningLengthKernel`): `HasLaw t (expMeasure N_e⁻¹) P
   first recombination on either side are independent and exponential of rate `t / 50`
   (`recombinationDistanceKernel ×ₖ recombinationDistanceKernel`), then given `t`, `D₁ + D₂` has
   the Erlang-2 law of rate `t / 50`.
-* *Length spanning a site:* `L` has the law `spanningLengthLaw N_e`, which has the density
-  `p(l) = 100 * N_e ^ 2 * l / (50 + l * N_e) ^ 3` on `l ≥ 0`, and `0` on `l < 0`. For
+* *Length spanning a site:* `L` has the law `spanningLengthLaw N_e`, a probability law with the
+  density `p(l) = 100 * N_e ^ 2 * l / (50 + l * N_e) ^ 3` on `l ≥ 0`, and `0` on `l < 0`. For
   `0 ≤ u ≤ v`, `P(L ∈ [u, v]) = ∫_u^v p(l) dl`, which is
   `100 * N_e ^ 2 * (v - u) * (25 * (u + v) + u * v * N_e)` divided by
   `(50 + u * N_e) ^ 2 * (50 + v * N_e) ^ 2`; for `0 ≤ u`, `P(L ≥ u) = ∫_u^∞ p(l) dl`, which is
@@ -831,11 +844,13 @@ rate `t / 50` per cM (`spanningLengthKernel`): `HasLaw t (expMeasure N_e⁻¹) P
   `[u, v]` equals the formula above for `P(L ∈ [u, v])` when `0 ≤ u ≤ v`, and the expected
   fraction with length in `[u, ∞)` is `100 * (25 + N_e * u) / (50 + N_e * u) ^ 2` when `0 ≤ u`.
 * *Length of a segment:* the segment length law `segmentLengthLaw N_e`, the spanning law
-  size-biased by `l⁻¹`, has the density `2 * 50 ^ 2 * N_e / (50 + l * N_e) ^ 3` on `l ≥ 0`, and
-  `0` on `l < 0`. Its length-biased version, of density `l / ∫ x d(segmentLengthLaw N_e)(x)` with
-  respect to it, is `spanningLengthLaw N_e`, and no other probability law `ν` with
-  `ν (-∞, 0] = 0` has a length-biased version (of density `l / ∫ x dν(x)`) equal to
-  `spanningLengthLaw N_e`. Its mean is `50 / N_e`. For `0 ≤ u ≤ v`,
+  size-biased by `l⁻¹`, is a probability law with no mass on `(-∞, 0]`, and has the density
+  `2 * 50 ^ 2 * N_e / (50 + l * N_e) ^ 3` on `l ≥ 0`, and `0` on `l < 0`. Its length-biased
+  version, of density `l / ∫ x d(segmentLengthLaw N_e)(x)` with respect to it, is
+  `spanningLengthLaw N_e`, which expresses that a site falls in a segment with probability
+  proportional to the segment's length. No other probability law `ν` with `ν (-∞, 0] = 0` has a
+  length-biased version (of density `l / ∫ x dν(x)`) equal to `spanningLengthLaw N_e`. Its mean
+  is `50 / N_e`. For `0 ≤ u ≤ v`,
   `P(s ∈ [u, v]) = 50 ^ 2 * ((50 + N_e * u) ^ (-2) - (50 + N_e * v) ^ (-2))`; for `0 ≤ u < v`,
   `E[s | s ∈ [u, v]] = (50 * v + 2 * u * (25 + N_e * v)) / (100 + N_e * (u + v))`; and for
   `0 ≤ u`, `E[s | s ≥ u] = 50 / N_e + 2 * u`.
@@ -852,6 +867,7 @@ theorem ibdSegmentLength_constantSize {Ne : ℝ} (hNe : 0 < Ne) :
     ((∀ {Ω : Type u} [MeasurableSpace Ω] (P : Measure Ω) (t L : Ω → ℝ),
       HasLaw t (expMeasure Ne⁻¹) P → HasCondDistrib L t spanningLengthKernel P →
       HasLaw L (spanningLengthLaw Ne) P) ∧
+    IsProbabilityMeasure (spanningLengthLaw Ne) ∧
     spanningLengthLaw Ne = volume.withDensity (fun l =>
       ENNReal.ofReal (if 0 ≤ l then 100 * Ne ^ 2 * l / (50 + l * Ne) ^ 3 else 0)) ∧
     (∀ u v : ℝ, 0 ≤ u → u ≤ v →
@@ -876,7 +892,8 @@ theorem ibdSegmentLength_constantSize {Ne : ℝ} (hNe : 0 < Ne) :
       ∀ u : ℝ, 0 ≤ u →
         ∫ ω, (Γ.card : ℝ)⁻¹ * ∑ γ ∈ Γ, (Ici u).indicator 1 (L γ ω) ∂P =
           100 * (25 + Ne * u) / (50 + Ne * u) ^ 2) ∧
-    (segmentLengthLaw Ne = volume.withDensity (fun l =>
+    (IsProbabilityMeasure (segmentLengthLaw Ne) ∧ segmentLengthLaw Ne (Iic 0) = 0 ∧
+    segmentLengthLaw Ne = volume.withDensity (fun l =>
       ENNReal.ofReal (if 0 ≤ l then 2 * 50 ^ 2 * Ne / (50 + l * Ne) ^ 3 else 0)) ∧
     (segmentLengthLaw Ne).withDensity
         (fun l => ENNReal.ofReal (l / ∫ x, x ∂segmentLengthLaw Ne)) = spanningLengthLaw Ne ∧
@@ -903,12 +920,13 @@ theorem ibdSegmentLength_constantSize {Ne : ℝ} (hNe : 0 < Ne) :
   have := isProbabilityMeasure_expMeasure (inv_pos.2 hNe)
   refine ⟨@fun Ω _ P t D₁ D₂ ht hD => ?_,
     ⟨@fun Ω _ P t L ht hL => hasLaw_spanningLengthLaw hNe ht hL,
-      spanningLengthLaw_eq_withDensity hNe,
+      isProbabilityMeasure_spanningLengthLaw hNe, spanningLengthLaw_eq_withDensity hNe,
       fun u v hu huv => ⟨spanningLengthLaw_real_Icc hNe hu huv,
         integral_spanningDensity hNe hu (hu.trans huv)⟩,
       fun u hu => ⟨spanningLengthLaw_real_Ici hNe hu, integral_Ioi_spanningDensity hNe hu⟩⟩,
     @fun Ω _ P ι Γ t L hΓ h => ⟨fun u v hu huv => ?_, fun u hu => ?_⟩,
-    ⟨segmentLengthLaw_eq_withDensity hNe, withDensity_segmentLengthLaw hNe,
+    ⟨isProbabilityMeasure_segmentLengthLaw hNe, segmentLengthLaw_Iic_zero hNe,
+      segmentLengthLaw_eq_withDensity hNe, withDensity_segmentLengthLaw hNe,
       fun ν _ hν h => eq_segmentLengthLaw_of_withDensity_eq hNe hν h,
       integral_id_segmentLengthLaw hNe,
       fun u v hu huv => segmentLengthLaw_real_Icc hNe hu huv,
