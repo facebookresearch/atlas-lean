@@ -86,12 +86,25 @@ for a coefficient star representation; nondegeneracy is not required.
 Paragraph 14.4.2 gives the sum grading. The creation-operator and adjoint
 formulas appear at the beginning of §18.3.
 
-The full countability law remains a construction lemma in the
-Expansion: if both input modules are countably generated, their
-completed interior tensor product is countably generated. No
-nondegeneracy or sigma-unitality hypothesis is added. A settling
-source for this separate law is still needed; it is not a clause of
-the planned tensor statement.
+The [completed interior tensor](../roadmap/Analysis/not-yet-classified/completion/completed-tensor.md),
+its [C-star module structure](../roadmap/Analysis/not-yet-classified/completion/completed-cstar-module.md),
+[pure-vector balance](../roadmap/Analysis/not-yet-classified/completion/completed-pure-balance.md)
+and [dense span](../roadmap/Analysis/not-yet-classified/completion/completed-pure-dense-span.md)
+are reused for this scope. The [completed grading](../roadmap/Analysis/not-yet-classified/grading/completed-grading.md)
+and its [pure-vector formula](../roadmap/Analysis/not-yet-classified/grading/completed-grading-generator-pure.md),
+and the [creation operator](../roadmap/Analysis/not-yet-classified/creation/completed-creation.md)
+with its [adjoint formula](../roadmap/Analysis/not-yet-classified/creation/completed-creation-adjoint-pure.md),
+retain the same nonunital and possibly degenerate coefficient representations.
+
+For subsequent module constructions, full countability preservation for
+the interior tensor product of two complete countably generated graded
+right Hilbert modules is a separate source-identification target. The
+coefficient algebras remain independent, graded and possibly nonunital;
+the representation remains an arbitrary graded nonunital star
+representation, possibly degenerate. The tensor has its original
+Gram-completion norm. No separability, sigma-unitality, fullness, nonzero
+or nondegeneracy assumption is added. A settling source for this full
+separate target is still needed.
 
 ## Stabilization scope
 

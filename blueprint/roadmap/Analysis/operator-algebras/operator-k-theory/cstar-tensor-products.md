@@ -60,14 +60,20 @@ separability, nuclearity, a unit, or a finite-dimensional representation.
 
 - [Nonunital C-star algebras](../cstar-foundations/cstar-algebra.md).
 - [Explicit C-star gradings](../../not-yet-classified/grading/cstar-grading.md).
-- [Graded interior tensor construction](graded-interior-tensor-product.md).
+- [Completed interior tensor product](../../not-yet-classified/completion/completed-tensor.md).
+- [Completed tensor grading](../../not-yet-classified/grading/completed-grading.md).
 - [C-star seminorms](../../not-yet-classified/seminorm/cstar-seminorm.md).
+- [Signed algebraic tensor carrier](../../not-yet-classified/algebraic-operations/algebraic-tensor-product.md).
+- [Finite-matrix zero-padding homomorphism](../../not-yet-classified/padding/zero-extend-star-alg-hom.md).
 
 ## Proof depends on
 
 - [Gelfand–Naimark representation](../cstar-foundations/c-star-algebra-gelfand-naimark.md).
 - [Coefficient inclusion into a unitization](unitization-coefficient-inclusion.md).
 - [Completion in a C-star seminorm](../../not-yet-classified/seminorm-non-unital-completion/non-unital-completion.md).
+- [Koszul product sign for homogeneous tensors](../../not-yet-classified/algebraic-operations/tmul-mul-tmul-of-mem.md).
+- [Star of a homogeneous elementary tensor](../../not-yet-classified/algebraic-operations/star-tmul-of-mem.md).
+- [Isometry of finite-matrix zero-padding](../../not-yet-classified/padding/zero-extend-star-alg-hom-isometry.md).
 
 ## Expansion
 

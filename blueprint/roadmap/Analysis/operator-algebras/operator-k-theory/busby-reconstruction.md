@@ -58,12 +58,14 @@ zero ideal.
 - [Closed C-star pullback](../../not-yet-classified/pullback/pullback-2.md).
 - [Equivalences of C-star extensions](../../not-yet-classified/basic/equiv.md).
 - [Strong equivalences of C-star extensions](../../not-yet-classified/basic/is-strong.md).
+- [Ambient-algebra multiplier action](../../not-yet-classified/outer/multiplier-extension.md).
 
 ## Proof depends on
 
 - [Exactness of its two maps](../../not-yet-classified/basic/exact.md).
 - [Universal pullback lift](../../not-yet-classified/pullback/lift.md).
 - [Exact extension from an exact pair](../../not-yet-classified/basic/of-exact.md).
+- [Uniqueness of the ambient multiplier extension](../../not-yet-classified/outer/multiplier-extension-unique.md).
 
 ## Sources
 
