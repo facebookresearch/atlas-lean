@@ -163,7 +163,7 @@ def HasPrefixPartition (f : Cube n ≃ₜ Cube n) : Prop :=
     ∀ i, PrefixRule f (x i) (a i) (b i)
 
 /-- A finite partition by prefix rules is equivalent to a prefix rule at every point. -/
-theorem hasPrefixPartition_iff (f : Cube n ≃ₜ Cube n) :
+private theorem hasPrefixPartition_iff (f : Cube n ≃ₜ Cube n) :
     HasPrefixPartition f ↔ ∀ x, ∃ a b, PrefixRule f x a b := by
   classical
   constructor
