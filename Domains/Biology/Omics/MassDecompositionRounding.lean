@@ -50,8 +50,8 @@ are exactly the decompositions of `[l, u]`.
   decompositions of `[l, u]`;
 * that the upper bound is attained, by `k` copies of a mass of maximal relative rounding error;
 * that the naive interval `[⌈b l⌉, ⌈b u⌉]` holds between `(u - l) b` and `(u - l) b + 2`
-  integers, and that the correction adds `⌊b u + Δ u⌋ - ⌈b u⌉` of them, a number in
-  `(Δ u - 2, Δ u]`;
+  integers, and that the corrected interval `[⌈b l⌉, ⌊b u + Δ u⌋]` holds `⌊b u + Δ u⌋ - ⌈b u⌉`
+  integers more, a number in `(Δ u - 2, Δ u]`;
 * the example of the elements CHNOPS with `b = 10⁵`: `Δ = Δ_H ≈ 0.4929`, and `492` integers more
   at `u = 1000`.
 
@@ -98,7 +98,7 @@ noncomputable instance (a : Fin n → ℝ) (l u : ℝ) : DecidablePred (IsDecomp
 
 /-- **Relative rounding errors of blown-up element masses.** For a blow-up factor `b` and element
 masses `a : Fin n → ℝ`, mass `j` is rounded up to the integer `⌈b a_j⌉`, and its relative rounding
-error is `Δ_j = (⌈b a_j⌉ - b a_j) / a_j`.
+error is `Δ_j = (⌈b a_j⌉ - b a_j) / a_j`, with Lean's convention `x / 0 = 0` for a zero mass.
 
 Source: S. Böcker, M. C. Letzel, Zs. Lipták, A. Pervukhin, "SIRIUS: decomposing isotope patterns
 for metabolite identification", Bioinformatics 25 (2009) 218–224, Section 3.1. -/
@@ -107,7 +107,8 @@ noncomputable def relRoundingError (b : ℝ) (a : Fin n → ℝ) (j : Fin n) : �
 
 /-- **Maximal relative rounding error of blown-up element masses.** For a blow-up factor `b` and
 element masses `a : Fin n → ℝ`, `Δ = ⨆ j, Δ_j` is the supremum, in `ℝ`, of the relative rounding
-errors `Δ_j = relRoundingError b a j` of the masses.
+errors `Δ_j = relRoundingError b a j` of the masses, with Mathlib's convention that the supremum of
+no reals (`n = 0`) is `0`.
 
 Source: S. Böcker, M. C. Letzel, Zs. Lipták, A. Pervukhin, "SIRIUS: decomposing isotope patterns
 for metabolite identification", Bioinformatics 25 (2009) 218–224, Section 3.1, which takes the
@@ -141,7 +142,7 @@ lemma ceil_eq_add_relRoundingError_mul (j : Fin n) (h : a j ≠ 0) :
 lemma relRoundingError_nonneg (j : Fin n) (h : 0 < a j) : 0 ≤ relRoundingError b a j :=
   div_nonneg (sub_nonneg.2 (Int.le_ceil _)) h.le
 
-lemma relRoundingError_lt (j : Fin n) (h : 0 < a j) : relRoundingError b a j < 1 / a j :=
+lemma relRoundingError_lt_one_div (j : Fin n) (h : 0 < a j) : relRoundingError b a j < 1 / a j :=
   div_lt_div_of_pos_right (by linarith [Int.ceil_lt_add_one (b * a j)]) h
 
 lemma relRoundingError_le_maxRelRoundingError (j : Fin n) :
@@ -260,16 +261,17 @@ lemma maxRelRoundingError_chnopsMass :
 /-- **Rounding-corrected integer decomposition of real-valued masses.** Let `a : Fin n → ℝ` be
 positive element masses, in any order, `b > 0` a blow-up factor and `[l, u]` a mass interval with
 `0 < l ≤ u`. Write `Δ_j = relRoundingError b a j = (⌈b a_j⌉ - b a_j) / a_j` for the relative
-rounding errors and `Δ = maxRelRoundingError b a` for their maximum. Then:
+rounding errors and `Δ = maxRelRoundingError b a = ⨆ j, Δ_j` for their supremum. Then:
 
 * every rounded mass `⌈b a_j⌉` is a positive integer, and `0 ≤ Δ_j < 1 / a_j`;
 * every decomposition `c` of `[l, u]` (`IsDecomposition a l u c`) satisfies
   `⌈b l⌉ ≤ ∑ j, ⌈b a_j⌉ c_j ≤ ⌊b u + Δ u⌋`;
 * for every integer `m`, the finite set `intDecompositions (fun j => ⌈b a_j⌉) m` of the vectors
-  `c : Fin n → ℕ` with entries at most `max m 0` and `∑ j, ⌈b a_j⌉ c_j = m` holds every vector
-  with `∑ j, ⌈b a_j⌉ c_j = m`; taking these sets for all integers `m` with
-  `⌈b l⌉ ≤ m ≤ ⌊b u + Δ u⌋` and keeping the vectors `c` with `l ≤ ∑ j, a_j c_j ≤ u` gives exactly
-  the decompositions of `[l, u]`;
+  `c : Fin n → ℕ` with entries at most `max m 0` and `∑ j, ⌈b a_j⌉ c_j = m` contains every
+  `c : Fin n → ℕ` with `∑ j, ⌈b a_j⌉ c_j = m`, so it is the set of integer decompositions of `m`
+  over the rounded masses; taking these sets for all integers `m` with `⌈b l⌉ ≤ m ≤ ⌊b u + Δ u⌋`
+  and keeping the vectors `c` with `l ≤ ∑ j, a_j c_j ≤ u` gives exactly the decompositions of
+  `[l, u]`;
 * the upper bound is attained: if `n ≥ 1`, some mass `a_j` has `Δ_j = Δ`, and for every `k : ℕ`
   and every `l' ≤ k a_j` the vector `c = k e_j` (`Pi.single j k`) is a decomposition of
   `[l', k a_j]` with `∑ i, ⌈b a_i⌉ c_i = b u' + Δ u' = ⌊b u' + Δ u'⌋` for `u' = k a_j`;
@@ -323,7 +325,7 @@ theorem roundingCorrectedDecomposition_spec {a : Fin n → ℝ} (ha : ∀ j, 0 <
           #(Icc ⌈(10 ^ 5 : ℝ) * l'⌉ ⌈(10 ^ 5 : ℝ) * 1000⌉) = 492) := by
   have hΔ0 : 0 ≤ maxRelRoundingError b a := maxRelRoundingError_nonneg ha
   have ha' : ∀ j, 0 < ⌈b * a j⌉ := fun j => Int.ceil_pos.2 (mul_pos hb (ha j))
-  refine ⟨fun j => ⟨ha' j, relRoundingError_nonneg j (ha j), relRoundingError_lt j (ha j)⟩,
+  refine ⟨fun j => ⟨ha' j, relRoundingError_nonneg j (ha j), relRoundingError_lt_one_div j (ha j)⟩,
     fun c hc => ⟨ceil_mul_le_sum_ceil hb.le hc, sum_ceil_le_floor ha hb.le hc⟩,
     fun m c => mem_intDecompositions ha', fun c => ?_, fun hn => ?_, ?_, ?_, ?_⟩
   · -- Enumerating and filtering returns exactly the decompositions.
