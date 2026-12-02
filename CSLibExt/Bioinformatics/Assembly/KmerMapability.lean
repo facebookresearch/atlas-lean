@@ -41,40 +41,37 @@ variable {α ι : Type*}
 /-- Over an alphabet with decidable equality, the exact positions of `s` in one string `g`
 are all offsets `p ≤ g.length` where `MatchAt s g p` holds, including overlapping matches. -/
 def exactPositions [DecidableEq α] (s g : List α) : Finset ℕ :=
-  letI (p : ℕ) : Decidable (MatchAt s g p) :=
-    inferInstanceAs (Decidable (p ≤ g.length ∧ s <+: g.drop p))
-  (Finset.range (g.length + 1)).filter (MatchAt s g)
+  (Finset.range (g.length + 1)).filter fun p => s <+: g.drop p
 
 /-- For any two lists over an alphabet with decidable equality, `p` is an exact position of `s`
 in `g` if and only if `s` matches `g` at `p` in the shared string-matching semantics. -/
 @[simp] theorem mem_exactPositions [DecidableEq α] {s g : List α} {p : ℕ} :
     p ∈ exactPositions s g ↔ MatchAt s g p := by
-  simp only [exactPositions, Finset.mem_filter, Finset.mem_range, Nat.lt_succ_iff]
-  exact ⟨And.right, fun h => ⟨h.1, h⟩⟩
+  simp only [exactPositions, Finset.mem_filter, Finset.mem_range, Nat.lt_succ_iff, matchAt_iff]
 
-/-- For a finite index type with decidable equality and position sets `P j`, the indexed
-positions are the pairs `(j,p)` with `p ∈ P j`. Equal offsets on different strings stay distinct. -/
-def indexedPositions [Fintype ι] [DecidableEq ι] (P : ι → Finset ℕ) : Finset (ι × ℕ) :=
-  Finset.univ.biUnion fun j => (P j).image (j, ·)
+/-- For a finite index type and position sets `P j`, the indexed positions are the pairs `(j,p)`
+with `p ∈ P j`. The sigma construction distinguishes indices without comparing them. -/
+def indexedPositions [Fintype ι] (P : ι → Finset ℕ) : Finset (ι × ℕ) :=
+  (Finset.univ.sigma P).map (Equiv.sigmaEquivProd ι ℕ).toEmbedding
 
-private theorem mem_indexedPositions [Fintype ι] [DecidableEq ι] {P : ι → Finset ℕ}
+private theorem mem_indexedPositions [Fintype ι] {P : ι → Finset ℕ}
     {j : ι} {p : ℕ} : (j, p) ∈ indexedPositions P ↔ p ∈ P j := by
-  simp [indexedPositions]
+  simp [indexedPositions, Finset.mem_map_equiv]
 
-variable [Fintype ι] [DecidableEq ι] [DecidableEq α]
+variable [Fintype ι] [DecidableEq α]
 
-/-- For a finite indexed genome `G` with decidable index and letter equality, the exact
+/-- For a finite indexed genome `G` with decidable letter equality, the exact
 occurrences of `s` are all pairs `(j,p)` at which `s` matches string `G j`. -/
 def exactOccurrences (s : List α) (G : ι → List α) : Finset (ι × ℕ) :=
   indexedPositions fun j => exactPositions s (G j)
 
-/-- In any finite indexed genome with decidable index and letter equality, `(j,p)` belongs to
+/-- In any finite indexed genome with decidable letter equality, `(j,p)` belongs to
 the exact occurrences of `s` if and only if `MatchAt s (G j) p`. -/
 @[simp] theorem mem_exactOccurrences {s : List α} {G : ι → List α} {j : ι} {p : ℕ} :
     (j, p) ∈ exactOccurrences s G ↔ MatchAt s (G j) p := by
   rw [exactOccurrences, mem_indexedPositions, mem_exactPositions]
 
-/-- For a finite indexed genome with decidable index and letter equality, exact mapability is
+/-- For a finite indexed genome with decidable letter equality, exact mapability is
 the number of matching pairs `(j,p)`, counted once each (Definition 1 at zero mismatches). -/
 def exactMapability (s : List α) (G : ι → List α) : ℕ := (exactOccurrences s G).card
 
@@ -117,21 +114,21 @@ radius `m` if and only if it passes the same-length, at-most-`m` mismatch test. 
     t ∈ hammingBall s m ↔ withinMismatches s t m = true := by
   simp only [hammingBall, Finset.mem_image, Hamming.mem_ball, within_iff]
 
-/-- For a finite indexed genome with decidable index and letter equality, the `m`-tolerant
+/-- For a finite indexed genome with decidable letter equality, the `m`-tolerant
 occurrences of `s` are exactly the pairs `(j,p)`, `p ≤ (G j).length`, whose window of length
 `s.length` is full and differs from `s` in at most `m` letters. -/
 def mismatchOccurrences (s : List α) (G : ι → List α) (m : ℕ) : Finset (ι × ℕ) :=
   indexedPositions fun j => (Finset.range ((G j).length + 1)).filter fun p =>
     withinMismatches s (((G j).drop p).take s.length) m
 
-/-- For a finite indexed genome with decidable index and letter equality, `(j,p)` is a tolerant
+/-- For a finite indexed genome with decidable letter equality, `(j,p)` is a tolerant
 occurrence iff `p ≤ (G j).length` and its window passes the full-length `m`-mismatch test. -/
 theorem mem_mismatchOccurrences {s : List α} {G : ι → List α} {m : ℕ} {j : ι} {p : ℕ} :
     (j, p) ∈ mismatchOccurrences s G m ↔
       p ≤ (G j).length ∧ withinMismatches s (((G j).drop p).take s.length) m = true := by
   simp [mismatchOccurrences, mem_indexedPositions]
 
-/-- For any finite indexed genome with decidable index and letter equality, `mapability s G m`
+/-- For any finite indexed genome with decidable letter equality, `mapability s G m`
 counts the full-length genomic windows within `m` mismatches of `s`, with position multiplicity. -/
 def mapability (s : List α) (G : ι → List α) (m : ℕ) : ℕ := (mismatchOccurrences s G m).card
 
@@ -145,7 +142,7 @@ private theorem within_zero {s t : List α} : withinMismatches s t 0 = true ↔ 
     exact ⟨_, rfl, List.ofFn_get _⟩
 
 /-- At tolerance zero, for every query `s` and finite indexed genome `G` with decidable letter
-and index equality, the mismatch-tolerant count equals the exact positional count. -/
+equality, the mismatch-tolerant count equals the exact positional count. -/
 @[simp] theorem mapability_zero (s : List α) (G : ι → List α) :
     mapability s G 0 = exactMapability s G := by
   apply congrArg Finset.card
@@ -153,9 +150,9 @@ and index equality, the mismatch-tolerant count equals the exact positional coun
   simp only [mem_mismatchOccurrences, within_zero, mem_exactOccurrences, matchAt_iff,
     List.prefix_iff_eq_take]
 
-/-- Over a finite alphabet with decidable equality, for every word `s`, finite indexed genome `G`
-with decidable index equality, and tolerance `m`, the tolerant count equals the sum of the exact
-counts of all words in the radius-`m` Hamming ball about `s` (Definition 1). -/
+/-- Over a finite alphabet with decidable equality, for every word `s`, finite indexed genome `G`,
+and tolerance `m`, the tolerant count equals the sum of the exact counts of all words in the
+radius-`m` Hamming ball about `s` (Definition 1). -/
 theorem mapability_eq_sum_exactMapability [Fintype α] (s : List α) (G : ι → List α) (m : ℕ) :
     mapability s G m = ∑ t ∈ hammingBall s m, exactMapability t G := by
   let window (x : ι × ℕ) := ((G x.1).drop x.2).take s.length
@@ -176,7 +173,7 @@ theorem mapability_eq_sum_exactMapability [Fintype α] (s : List α) (G : ι →
   · rintro ⟨hp, he⟩
     exact ⟨⟨hp, he ▸ htol⟩, he.symm⟩
 
-/-- For every finite indexed genome with decidable index and letter equality, query `s` and
+/-- For every finite indexed genome with decidable letter equality, query `s` and
 natural tolerances `m' ≤ m`, the count at `m'` is at most the count at `m` (Lemma 2, including
 equality of tolerances). -/
 theorem mapability_mono {m' m : ℕ} (hm : m' ≤ m) (s : List α) (G : ι → List α) :
@@ -187,19 +184,19 @@ theorem mapability_mono {m' m : ℕ} (hm : m' ≤ m) (s : List α) (G : ι → L
   obtain ⟨f, hf, he⟩ := within_iff.mp ht
   exact mem_mismatchOccurrences.mpr ⟨hp, within_iff.mpr ⟨f, hf.trans hm, he⟩⟩
 
-/-- For a finite indexed genome with decidable index and letter equality, the `k`-mapability map
+/-- For a finite indexed genome with decidable letter equality, the `k`-mapability map
 of `s` at tolerance `m` lists the counts of its full `k`-letter windows in start order (Definition
 2 for `1 ≤ k ≤ s.length`). It is empty for `k > s.length`; `k = 0` lists all boundary windows. -/
 def mapabilityMap (s : List α) (G : ι → List α) (k m : ℕ) : List ℕ :=
   (DeBruijn.kmers k s).map fun t => mapability t G m
 
-/-- For any finite indexed genome with decidable index and letter equality and any natural
+/-- For any finite indexed genome with decidable letter equality and any natural
 `k,m`, the map has `s.length + 1 - k` entries (natural subtraction). -/
 @[simp] theorem length_mapabilityMap (s : List α) (G : ι → List α) (k m : ℕ) :
     (mapabilityMap s G k m).length = s.length + 1 - k := by
   simp [mapabilityMap, DeBruijn.kmers]
 
-/-- For any finite indexed genome with decidable index and letter equality, if `i < |s| + 1 - k`,
+/-- For any finite indexed genome with decidable letter equality, if `i < |s| + 1 - k`,
 entry `i` of the `k`-map at tolerance `m` equals the mapability of `(s.drop i).take k` at `m`. -/
 theorem getElem_mapabilityMap (s : List α) (G : ι → List α) (k m i : ℕ)
     (hi : i < s.length + 1 - k) :
@@ -239,8 +236,8 @@ private theorem shift_subset {s t : List α} {a : ℕ} (ha : MatchAt t s a) (G :
   obtain ⟨q, hs, rfl⟩ := mem_shift.mp hp
   exact mem_exactOccurrences.mpr (compose_match ha hs)
 
-/-- If `t` matches `s` at some offset, then in every finite indexed genome with decidable index
-and letter equality `s` has at most as many exact occurrences as `t` (Lemma 1). This holds for
+/-- If `t` matches `s` at some offset, then in every finite indexed genome with decidable letter
+equality `s` has at most as many exact occurrences as `t` (Lemma 1). This holds for
 nonempty `t` and also for the empty word under the boundary convention. -/
 theorem exactMapability_le_of_substring {s t : List α} (h : ∃ a, MatchAt t s a)
     (G : ι → List α) : exactMapability s G ≤ exactMapability t G := by
@@ -248,7 +245,7 @@ theorem exactMapability_le_of_substring {s t : List α} (h : ∃ a, MatchAt t s 
   simpa only [exactMapability, Finset.card_map] using Finset.card_le_card (shift_subset ha G)
 
 /-- If `t` matches `s` at the fixed offset `a`, then in any finite indexed genome with decidable
-index and letter equality the exact counts agree iff each match of `t` at `(j,p)` is the match
+letter equality the exact counts agree iff each match of `t` at `(j,p)` is the match
 at offset `a` of some copy of `s` starting at `(j,q)`, i.e. `q + a = p`. No uniqueness or
 nonemptiness assumption is needed for this fixed-offset characterization. -/
 theorem exactMapability_eq_iff_fixedOffset {s t : List α} {a : ℕ} (ha : MatchAt t s a)
@@ -276,7 +273,7 @@ private theorem match_inside {s t g : List α} {p q : ℕ} (hs : MatchAt s g q)
   exact ⟨by omega, List.prefix_of_prefix_length_le ht.2 hdrop (by rw [List.length_drop]; omega)⟩
 
 /-- If `t` matches `s` at exactly one offset, then in every finite indexed genome with decidable
-index and letter equality their exact counts agree iff every matching interval for `t` lies
+letter equality their exact counts agree iff every matching interval for `t` lies
 inside a matching interval for `s` on the same string (Lemma 1 with the uniqueness condition).
 Containment means both endpoints are included in the indicated order, not merely that the two
 intervals overlap. The statement includes nonempty `t` and also applies to empty intervals. -/
@@ -298,7 +295,7 @@ theorem exactMapability_eq_iff_contained {s t : List α} (h : ∃! a, MatchAt t 
     have he := hu (p - q) (match_inside hq hp hstart hend)
     exact ⟨q, hq, by omega⟩
 
-/-- If `s` is a prefix of `r`, in every finite indexed genome with decidable index and letter
+/-- If `s` is a prefix of `r`, in every finite indexed genome with decidable letter
 equality their exact counts agree iff every match of `s` extends to a match of `r` at the same
 position on the same string. This applies to nonempty prefixes without requiring that the prefix
 occur only once in the read; it also holds for the empty prefix under the boundary convention. -/
@@ -308,16 +305,21 @@ theorem unambiguous_extension_iff {s r : List α} (h : s <+: r) (G : ι → List
   rw [eq_comm (a := exactMapability s G)]
   simpa using exactMapability_eq_iff_fixedOffset hz G
 
-/-- If `s` is a prefix of `r`, then in every finite indexed genome with decidable index and letter
+/-- If `s` is a prefix of `r`, then in every finite indexed genome with decidable letter
 equality, the exact count of `s` minus that of `r` equals the number of matching positions of
 `s` that are not matching positions of `r`. This needs neither nonemptiness nor uniqueness. -/
 theorem extension_surplus {s r : List α} (h : s <+: r) (G : ι → List α) :
     exactMapability s G - exactMapability r G =
-      ((exactOccurrences s G).filter fun x => x ∉ exactOccurrences r G).card := by
-  rw [← Finset.sdiff_eq_filter]
-  apply (Finset.card_sdiff_of_subset _).symm
-  rintro ⟨j, p⟩ hp
-  have hr := mem_exactOccurrences.mp hp
-  exact mem_exactOccurrences.mpr ⟨hr.1, h.trans hr.2⟩
+      ((exactOccurrences s G).filter fun x => x.2 ∉ exactPositions r (G x.1)).card := by
+  classical
+  have sub : exactOccurrences r G ⊆ exactOccurrences s G := by
+    rintro ⟨j, p⟩ hp
+    have hr := mem_exactOccurrences.mp hp
+    exact mem_exactOccurrences.mpr ⟨hr.1, h.trans hr.2⟩
+  rw [exactMapability, exactMapability, ← Finset.card_sdiff_of_subset sub, Finset.sdiff_eq_filter]
+  apply congrArg Finset.card
+  apply Finset.filter_congr
+  rintro ⟨j, p⟩ _
+  simp
 
 end Cslib.Bioinformatics.Assembly.KmerMapability
