@@ -69,21 +69,21 @@ example : (betaMeasure 1 2).real (Iic (1/2)) = 3/4 := by
   norm_num
 
 -- The binomial draw followed by a conditional ratio has the correct law on a non-CDF event.
-example : ((binomial 2 ⟨1 - 1/2, by norm_num, by norm_num⟩).bind conditionalFractionLaw).real
-    {1} = 1/4 := by
+example : ((binomial 2 ⟨1 - 1/2, by norm_num, by norm_num⟩).bind
+    (conditionalFractionLaw (1/2))).real {1} = 1/4 := by
   have hd : (1/2 : ℝ) ∈ Icc 0 1 := by constructor <;> norm_num
-  rw [binomial_bind_conditionalFractionLaw 2 hd, fractionLaw_atom 2 hd.1]
+  rw [binomial_bind_conditionalFractionLaw 2 hd (by norm_num), fractionLaw_atom 2 hd.1]
   norm_num
 
 -- At zero deaths both competitors survive, so the complete two-stage measure reduces to Beta.
-example : (binomial 2 ⟨1 - 0, by norm_num, by norm_num⟩).bind conditionalFractionLaw =
+example : (binomial 2 ⟨1 - 0, by norm_num, by norm_num⟩).bind (conditionalFractionLaw 1) =
     betaMeasure 1 2 := by
   have h0 : (0 : ℝ) ∈ Icc 0 1 := ⟨le_rfl, zero_le_one⟩
-  rw [binomial_bind_conditionalFractionLaw 2 h0]
+  rw [binomial_bind_conditionalFractionLaw 2 h0 zero_lt_one]
   simpa using fractionLaw_pure_birth_eq_beta (i := 2) (by decide)
 
 -- With zero surviving competitors the conditional measure is exactly the atom, on every event.
-example : conditionalFractionLaw 0 = Measure.dirac 1 := by simp [conditionalFractionLaw]
+example (r : ℝ) : conditionalFractionLaw r 0 = Measure.dirac 1 := by simp [conditionalFractionLaw]
 
 -- No competitors gives fixation even at zero death rate (the zero exponent is intentional).
 example : (fractionLaw 0 0).real {1} = 1 := by simp [fractionLaw_atom _ le_rfl]
@@ -93,5 +93,21 @@ example : density 3 (1/2) (1/2) = density 4 (1/2) (1/2) := by norm_num [density]
 
 example : Tendsto (fun t ↦ MathlibExt.Probability.LinearBirthDeath.extinctionProb 2 1 t ^ 2)
     atTop (𝓝 (1/4 : ℝ)) := by
-  convert (extinction_limit (b := 2) (d := 1) (by norm_num) (by norm_num) 2).2 using 2
+  convert tendsto_extinctionProb_pow (b := 2) (d := 1) (by norm_num) (by norm_num) 2 using 2
   norm_num
+
+example {b d : ℝ} (hd : 0 ≤ d) (hdb : d < b) : d / b ∈ Ico 0 1 :=
+  death_div_birth_mem_Ico hd hdb
+
+-- Two competing lineages at birth rate 4 and death rate 1: extinction probability 1/4 but
+-- exponential rate 3/4. Test both stages of the sampler, not only its closed-form law.
+example : let μ := (binomial 2 ⟨3/4, by norm_num, by norm_num⟩).bind (conditionalFractionLaw (3/4))
+    (∫ x, x ∂expMeasure (3/4)) = 4/3 ∧ conditionalFractionLaw (3/4) 2 = betaMeasure 1 2 ∧
+    μ.real (Iic (1/2)) = 39/64 ∧ μ.real {1} = 1/16 ∧ (∫ x, x ∂μ) = 7/16 := by
+  have h := eventual_passenger_fraction (b := 4) (d := 1) (z := 2)
+    (by norm_num) (by norm_num) (by decide)
+  obtain ⟨_, he, _, hβ, _, _, hc, ha, _, _, _, hm, _⟩ := h
+  specialize hβ 2 (by decide)
+  specialize hc (1/2) (by constructor <;> norm_num)
+  norm_num at he hβ hc ha hm ⊢
+  exact ⟨he, hβ, hc, ha, hm⟩

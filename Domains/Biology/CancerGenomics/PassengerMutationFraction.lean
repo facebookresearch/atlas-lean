@@ -11,15 +11,17 @@ module
 public import MathlibExt.Probability.BranchingProcess.LinearBirthDeath
 public import MathlibExt.Probability.Distributions.ExponentialRatio
 public import Mathlib.Probability.Distributions.Binomial
+import MathlibExt.Probability.Distributions.ExponentialMoments
 
 /-!
 # Eventual fraction of a neutral passenger mutation
 
-Condition on survival of the mutant founder. Each of the `z` other lineages survives with
-probability `1 - δ`. The large-time model replaces the sizes of the surviving lineages by
-independent exponential scales times a common growth factor. The distributional identities
-below are exact for this approximation, not finite-time identities for a branching process.
-The common exponential mean `b / (b - d)` cancels from the fraction.
+A cell divides at rate `b` and dies at rate `d`, with `0 ≤ d < b`. Condition on survival of the
+neutral mutant founder, and let `z` count the other cells present when it arose. Each of these
+`z` independent lineages dies out with probability `δ = d/b`. In the large-time approximation,
+each surviving lineage has size `exp((b-d)t) V`, with independent exponential scales of rate
+`(b-d)/b` and mean `b/(b-d)`. The growth factor cancels in the mutant fraction. The following
+laws are exact for this approximation, not finite-time identities for the birth–death process.
 
 Source: Ivana Bozic, Jeffrey M. Gerold, and Martin A. Nowak, “Quantifying Clonal and Subclonal
 Passenger Mutations in Cancer Evolution”, PLoS Computational Biology 12(2) (2016), e1004731,
@@ -34,7 +36,9 @@ open scoped ENNReal
 
 namespace Domains.Biology.CancerGenomics.PassengerMutationFraction
 
-/-- Probability that exactly `i` of the `z` non-mutant lineages survive (equation (8)). -/
+/-- For natural counts `z,i` and real `δ`, set `wᵢ = C(z,i)(1-δ)^i δ^(z-i)` (zero for `i > z`).
+For `0 ≤ δ ≤ 1` this is the probability that exactly `i` of `z` independent lineages survive when
+each dies out with probability `δ` (Eq. (8)). -/
 noncomputable def survivorWeight (z : ℕ) (δ : ℝ) (i : ℕ) : ℝ :=
   z.choose i * (1 - δ) ^ i * δ ^ (z - i)
 
@@ -47,8 +51,8 @@ private lemma weight_pgf (z : ℕ) (δ s : ℝ) :
   unfold survivorWeight
   ring
 
-/-- Summing the conditional Beta CDFs over positive survivor counts gives the interior CDF
-(equations (11)–(12)). The polynomial identity needs no restrictions on either real argument. -/
+/-- For every natural `z` and real `δ, α`, the binomial weights `wᵢ = C(z,i)(1-δ)^i δ^(z-i)`
+satisfy `∑_{i=1}^z wᵢ [1-(1-α)^i] = 1-[1-α(1-δ)]^z` (Eqs. (11)–(12)). -/
 theorem binomial_cdf_identity (z : ℕ) (δ α : ℝ) :
     ∑ i ∈ Finset.Ico 1 (z + 1), survivorWeight z δ i * (1 - (1 - α) ^ i) =
       1 - (1 - α * (1 - δ)) ^ z := by
@@ -61,7 +65,8 @@ theorem binomial_cdf_identity (z : ℕ) (δ α : ℝ) :
   congr 2
   ring
 
-/-- The binomial weights are nonnegative and normalized, including the zero-survivor event. -/
+/-- For any natural `z` and `0 ≤ δ ≤ 1`, the weights `wᵢ = C(z,i)(1-δ)^i δ^(z-i)` are nonnegative
+for every natural `i` and satisfy `∑_{i=0}^z wᵢ = 1`. -/
 theorem survivorWeight_probability (z : ℕ) {δ : ℝ} (hδ : δ ∈ Icc 0 1) :
     (∀ i, 0 ≤ survivorWeight z δ i) ∧
       ∑ i ∈ Finset.range (z + 1), survivorWeight z δ i = 1 := by
@@ -71,21 +76,25 @@ theorem survivorWeight_probability (z : ℕ) {δ : ℝ} (hδ : δ ∈ Icc 0 1) :
       (pow_nonneg hδ.1 _)
   · simpa using weight_pgf z δ 1
 
-/-- Fixation is the zero-survivor component of the binomial mixture. -/
+/-- For every natural `z` and real `δ`, the zero-survivor weight is `w₀ = δ^z`. For `0 ≤ δ ≤ 1` it
+is the probability that all `z` competitors die out. -/
 @[simp] theorem survivorWeight_zero (z : ℕ) (δ : ℝ) : survivorWeight z δ 0 = δ ^ z := by
   simp [survivorWeight]
 
-/-- The death–birth ratio is admissible, and the probability that all `z` other lineages
-are extinct by time `t` tends to their fixation weight. -/
-theorem extinction_limit {b d : ℝ} (hd : 0 ≤ d) (hdb : d < b) (z : ℕ) :
-    d / b ∈ Ico 0 1 ∧ Tendsto
-      (fun t ↦ MathlibExt.Probability.LinearBirthDeath.extinctionProb b d t ^ z)
-      atTop (𝓝 (survivorWeight z (d / b) 0)) := by
-  have hb := hd.trans_lt hdb
-  exact ⟨⟨div_nonneg hd hb.le, (div_lt_one hb).mpr hdb⟩, by
-    simpa using (MathlibExt.Probability.LinearBirthDeath.tendsto_extinctionProb_of_lt hd hdb).pow z⟩
+/-- If the per-cell birth and death rates satisfy `0 ≤ d < b`, then `0 ≤ d/b < 1`. -/
+lemma death_div_birth_mem_Ico {b d : ℝ} (hd : 0 ≤ d) (hdb : d < b) : d / b ∈ Ico 0 1 :=
+  ⟨div_nonneg hd (hd.trans hdb.le), (div_lt_one (hd.trans_lt hdb)).mpr hdb⟩
 
-/-- Density of the continuous part, on the open unit interval (equation (14)). -/
+/-- For `0 ≤ d < b` and any `z : ℕ`, the probability `extinctionProb b d t ^ z` that all `z`
+independent lineages are extinct by time `t` tends to `(d/b)^z` as `t → ∞`. -/
+theorem tendsto_extinctionProb_pow {b d : ℝ} (hd : 0 ≤ d) (hdb : d < b) (z : ℕ) :
+    Tendsto (fun t ↦ MathlibExt.Probability.LinearBirthDeath.extinctionProb b d t ^ z)
+      atTop (𝓝 ((d / b) ^ z)) :=
+  (MathlibExt.Probability.LinearBirthDeath.tendsto_extinctionProb_of_lt hd hdb).pow z
+
+/-- For any natural `z` and real `δ, α`, set `f_z(α) = z(1-δ)[1-α(1-δ)]^(z-1)`, with natural
+subtraction in the exponent. For `0 ≤ δ ≤ 1` this is the Lebesgue density of non-fixed fractions
+on `0 < α < 1` (Eq. (14)). -/
 noncomputable def density (z : ℕ) (δ α : ℝ) : ℝ :=
   z * (1 - δ) * (1 - α * (1 - δ)) ^ (z - 1)
 
@@ -110,12 +119,14 @@ private lemma integral_density (z : ℕ) (δ a : ℝ) :
   simpa using intervalIntegral.integral_eq_sub_of_hasDerivAt (a := 0) (b := a)
     (fun x _ ↦ hasDerivAt_poly z δ x) ((continuous_density z δ).intervalIntegrable ..)
 
-/-- Absolutely continuous subprobability measure of non-fixed fractions. -/
+/-- For any natural `z` and real `δ`, weight Lebesgue measure on `(0,1]` by `max(f_z(x),0)`, where
+`f_z(x) = z(1-δ)[1-x(1-δ)]^(z-1)`. For `0 ≤ δ ≤ 1` its mass is `1-δ^z`. -/
 noncomputable def continuousPart (z : ℕ) (δ : ℝ) : Measure ℝ :=
   (volume.restrict (Ioc (0 : ℝ) 1)).withDensity (fun x ↦ ENNReal.ofReal (density z δ x))
 
-/-- Law of the eventual fraction in the large-time model. Its continuous part uses Lebesgue
-measure; the zero-survivor component is a point measure at one. -/
+/-- For any natural `z` and real `δ`, add a point mass of weight `max(δ^z,0)` at one to Lebesgue
+measure on `(0,1]` with density `max(z(1-δ)[1-x(1-δ)]^(z-1),0)`. For `0 ≤ δ ≤ 1` this is the
+probability law of the surviving founder’s fraction in the large-time model. -/
 noncomputable def fractionLaw (z : ℕ) (δ : ℝ) : Measure ℝ :=
   continuousPart z δ + ENNReal.ofReal (survivorWeight z δ 0) • Measure.dirac 1
 
@@ -129,11 +140,13 @@ private lemma lintegral_density (z : ℕ) {δ a : ℝ} (hδ : δ ∈ Icc 0 1) (h
   filter_upwards [ae_restrict_mem (μ := volume) (measurableSet_Ioc (a := 0) (b := a))] with x hx
   exact density_nonneg z hδ ⟨hx.1.le, hx.2.trans ha.2⟩
 
-/-- The subclonal density integrates to the missing mass after accounting for fixation. -/
+/-- For every natural `z` and real `δ`, `∫₀¹ f_z(x) dx = 1-δ^z` for the polynomial
+`f_z(x) = z(1-δ)[1-x(1-δ)]^(z-1)`. For `0 ≤ δ ≤ 1` this is the mass outside fixation. -/
 theorem integral_density_unit (z : ℕ) (δ : ℝ) : ∫ x in 0..1, density z δ x = 1 - δ ^ z := by
   simpa using integral_density z δ 1
 
-/-- The continuous part and the fixation atom together have total mass one. -/
+/-- For any natural `z` and `0 ≤ δ ≤ 1`, `fractionLaw z δ` has total mass `1`: the continuous mass
+`1-δ^z` and the atom `δ^z` at one sum to one. -/
 theorem isProbabilityMeasure_fractionLaw (z : ℕ) {δ : ℝ} (hδ : δ ∈ Icc 0 1) :
     IsProbabilityMeasure (fractionLaw z δ) := by
   constructor
@@ -147,7 +160,8 @@ theorem isProbabilityMeasure_fractionLaw (z : ℕ) {δ : ℝ} (hδ : δ ∈ Icc 
   rw [← ENNReal.ofReal_add (sub_nonneg.mpr hpow) (pow_nonneg hδ.1 _)]
   simp
 
-/-- The CDF below the fixation point (including the lower endpoint). -/
+/-- For any natural `z`, `0 ≤ δ ≤ 1` and `0 ≤ α < 1`, the eventual fraction has CDF
+`P(x ≤ α) = 1-[1-α(1-δ)]^z` (Eq. (12)). -/
 theorem fractionLaw_cdf (z : ℕ) {δ α : ℝ} (hδ : δ ∈ Icc 0 1) (hα : α ∈ Ico 0 1) :
     (fractionLaw z δ).real (Iic α) = 1 - (1 - α * (1 - δ)) ^ z := by
   have hprod := mul_le_mul_of_nonneg_right hα.2.le (sub_nonneg.mpr hδ.2)
@@ -161,27 +175,31 @@ theorem fractionLaw_cdf (z : ℕ) {δ α : ℝ} (hδ : δ ∈ Icc 0 1) (hα : α
     measurableSet_Iic, Iic_inter_Ioc_of_le hα.2.le, lintegral_density z hδ ⟨hα.1, hα.2.le⟩,
     ENNReal.toReal_ofReal (sub_nonneg.mpr hpow)]
 
-/-- The singleton probability at one is exactly the zero-survivor weight. -/
+/-- For any natural `z` and real `δ ≥ 0`, `fractionLaw z δ` gives the singleton `{1}` mass `δ^z`.
+For `δ ≤ 1` this is the fixation probability. -/
 theorem fractionLaw_atom (z : ℕ) {δ : ℝ} (hδ : 0 ≤ δ) :
     (fractionLaw z δ).real {1} = δ ^ z := by
   have hn : continuousPart z δ {1} = 0 :=
     withDensity_absolutelyContinuous _ _ (by simp)
   simp [measureReal_def, fractionLaw, hn, ENNReal.toReal_ofReal (pow_nonneg hδ z)]
 
-/-- Strict survival tail, including the fixation event. The formula does not extend to `α = 1`. -/
+/-- For any natural `z`, `0 ≤ δ ≤ 1` and `0 ≤ α < 1`, the strict upper tail is
+`P(x > α) = [1-α(1-δ)]^z`, including fixation at one. -/
 theorem fractionLaw_tail (z : ℕ) {δ α : ℝ} (hδ : δ ∈ Icc 0 1) (hα : α ∈ Ico 0 1) :
     (fractionLaw z δ).real (Ioi α) = (1 - α * (1 - δ)) ^ z := by
   let := isProbabilityMeasure_fractionLaw z hδ
   rw [← compl_Iic, probReal_compl_eq_one_sub measurableSet_Iic, fractionLaw_cdf z hδ hα,
     sub_sub_cancel]
 
-/-- Differentiating the actual interior CDF recovers the continuous density. -/
+/-- For any natural `z`, `0 ≤ δ ≤ 1` and `0 < α < 1`, the CDF `P(x ≤ α)` has derivative
+`f_z(α) = z(1-δ)[1-α(1-δ)]^(z-1)` (Eqs. (13)–(14)). -/
 theorem hasDerivAt_fractionLaw_cdf (z : ℕ) {δ α : ℝ} (hδ : δ ∈ Icc 0 1) (hα : α ∈ Ioo 0 1) :
     HasDerivAt (fun t ↦ (fractionLaw z δ).real (Iic t)) (density z δ α) α := by
   apply (hasDerivAt_poly z δ α).congr_of_eventuallyEq
   filter_upwards [Ioo_mem_nhds hα.1 hα.2] with t ht using fractionLaw_cdf z hδ ⟨ht.1.le, ht.2⟩
 
-/-- First moment as the fixation probability plus the moment of the continuous part. -/
+/-- For any natural `z` and `0 ≤ δ ≤ 1`, `E[x] = δ^z + ∫₀¹ α f_z(α) dα`, where `δ^z` is the atom
+at one and `f_z(α) = z(1-δ)[1-α(1-δ)]^(z-1)` (Eq. (15)). -/
 theorem expectation_eq_atom_add_integral (z : ℕ) {δ : ℝ} (hδ : δ ∈ Icc 0 1) :
     ∫ x, x ∂fractionLaw z δ = δ ^ z + ∫ x in 0..1, x * density z δ x := by
   let g (x : ℝ) := ENNReal.ofReal (density z δ x)
@@ -201,8 +219,8 @@ theorem expectation_eq_atom_add_integral (z : ℕ) {δ : ℝ} (hδ : δ ∈ Icc 
   exact (integral_withDensity_eq_integral_toReal_smul hm (ae_of_all _ hf) _).trans
     (setIntegral_congr_fun measurableSet_Ioc he)
 
-/-- Integral of the polynomial survival tail. Its value at the single endpoint `1` has no
-influence on this Lebesgue integral. -/
+/-- For any natural `z` and real `δ < 1`, `∫₀¹ [1-x(1-δ)]^z dx = (1-δ^(z+1))/((1-δ)(z+1))`. For
+`0 ≤ δ < 1` the integrand equals the strict upper tail on `[0,1)`. -/
 theorem integral_survival (z : ℕ) {δ : ℝ} (hδ : δ < 1) :
     ∫ x in (0 : ℝ)..1, (1 - x * (1 - δ)) ^ z =
       (1 - δ ^ (z + 1)) / ((1 - δ) * (z + 1)) := by
@@ -216,7 +234,8 @@ theorem integral_survival (z : ℕ) {δ : ℝ} (hδ : δ < 1) :
   simpa using intervalIntegral.integral_eq_sub_of_hasDerivAt (a := 0) (b := 1) (fun x _ ↦ hd x)
     ((by fun_prop : Continuous (fun x : ℝ ↦ (1 - x * (1 - δ)) ^ z)).intervalIntegrable ..)
 
-/-- Exact expectation in the large-time model (equation (15)), including the fixation atom. -/
+/-- For any natural `z` and `0 ≤ δ < 1`, the mean of `fractionLaw z δ`, including the fixation
+atom, is `E[x] = (1-δ^(z+1))/((1-δ)(z+1))` (Eq. (15)). -/
 theorem expectation_fractionLaw (z : ℕ) {δ : ℝ} (hδ : δ ∈ Ico 0 1) :
     ∫ x, x ∂fractionLaw z δ = (1 - δ ^ (z + 1)) / ((1 - δ) * (z + 1)) := by
   rw [expectation_eq_atom_add_integral z ⟨hδ.1, hδ.2.le⟩, ← integral_survival z hδ.2]
@@ -233,11 +252,13 @@ private lemma base_mem {α δ : ℝ} (ha : α ∈ Ioo 0 1) (hd : δ ∈ Ico 0 1)
   have h := mul_lt_mul_of_pos_right ha.2 (sub_pos.mpr hd.2)
   exact ⟨by linarith [hd.1], sub_lt_self _ (mul_pos ha.1 (sub_pos.mpr hd.2))⟩
 
-/-- Likelihood (interior density) extended from positive integer counts to real counts. -/
+/-- For real `δ, α, t`, set `L(t) = (1-δ)t[1-α(1-δ)]^(t-1)` with real exponent. For `0 ≤ δ < 1`,
+`0 < α < 1` and `t > 0`, this is the positive-real relaxation of the interior likelihood. -/
 noncomputable def likelihood (δ α t : ℝ) : ℝ :=
   (1 - δ) * t * (1 - α * (1 - δ)) ^ (t - 1)
 
-/-- The real relaxation agrees with the density at every admissible integer count. -/
+/-- For all real `δ, α` and natural `z ≥ 1`, `likelihood δ α z = density z δ α`, namely
+`z(1-δ)[1-α(1-δ)]^(z-1)`. -/
 theorem likelihood_nat (δ α : ℝ) {z : ℕ} (hz : 1 ≤ z) : likelihood δ α z = density z δ α := by
   rw [likelihood, density, ← Nat.cast_one (R := ℝ), ← Nat.cast_sub hz, Real.rpow_natCast]
   ring
@@ -257,8 +278,9 @@ private lemma likelihood_shape_le {q : ℝ} (hq : q ∈ Ioo 0 1) {t : ℝ} (ht :
   have he : m * Real.log q = -1 := div_mul_cancel₀ _ hl.ne
   linarith
 
-/-- Equation (16) maximizes the likelihood over positive *real* counts. It is not in general
-an integer maximizer, and can even be below one. -/
+/-- For `0 ≤ δ < 1` and `0 < α < 1`, the likelihood `L(t) = (1-δ)t q^(t-1)`, where `q = 1-α(1-δ)`,
+is maximized over positive real counts `t` at `-1/log q` (Eq. (16)). This optimizer need not be an
+integer or even at least one. -/
 theorem maximum_likelihood {δ α : ℝ} (hd : δ ∈ Ico 0 1) (ha : α ∈ Ioo 0 1) :
     IsMaxOn (likelihood δ α) (Ioi 0) (-1 / Real.log (1 - α * (1 - δ))) := by
   apply isMaxOn_iff.mpr
@@ -266,8 +288,9 @@ theorem maximum_likelihood {δ α : ℝ} (hd : δ ∈ Ico 0 1) (ha : α ∈ Ioo 
   simpa only [likelihood, mul_assoc] using mul_le_mul_of_nonneg_left
     (likelihood_shape_le (base_mem ha hd) ht) (sub_nonneg.mpr hd.2.le)
 
-/-- Equation (17): maximizing the likelihood times the geometric prior `v (1-v)^(t-1)`
-on the same real relaxation. -/
+/-- For `0 ≤ δ < 1`, `0 < α < 1` and `0 < v < 1`, the likelihood times the geometric prior,
+`v(1-v)^(t-1) L(t)`, is maximized over real `t > 0` at `-1/(log(1-v) + log(1-α(1-δ)))` (Eq.
+(17)). -/
 theorem maximum_a_posteriori {δ α v : ℝ} (hd : δ ∈ Ico 0 1) (ha : α ∈ Ioo 0 1)
     (hv : v ∈ Ioo 0 1) : IsMaxOn (fun t : ℝ ↦ v * (1 - v) ^ (t - 1) * likelihood δ α t)
       (Ioi 0) (-1 / (Real.log (1 - v) + Real.log (1 - α * (1 - δ)))) := by
@@ -288,7 +311,8 @@ theorem maximum_a_posteriori {δ α v : ℝ} (hd : δ ∈ Ico 0 1) (ha : α ∈ 
   exact mul_le_mul_of_nonneg_left (likelihood_shape_le hprod ht)
     (mul_nonneg hv.1.le (sub_nonneg.mpr hd.2.le))
 
-/-- The small-prior-parameter approximation is a limit, not an equality at positive `v`. -/
+/-- For `0 ≤ δ < 1` and `0 < α < 1`, put `q = 1-α(1-δ)`. As the real parameter `v → 0`,
+`-1/(log(1-v) + log q) → -1/log q`: the real MAP estimate tends to the ML estimate (Eq. (17)). -/
 theorem tendsto_map_to_ml {δ α : ℝ} (hd : δ ∈ Ico 0 1) (ha : α ∈ Ioo 0 1) :
     Tendsto (fun v : ℝ ↦ -1 / (Real.log (1 - v) + Real.log (1 - α * (1 - δ)))) (𝓝 0)
       (𝓝 (-1 / Real.log (1 - α * (1 - δ)))) := by
@@ -298,7 +322,8 @@ theorem tendsto_map_to_ml {δ α : ℝ} (hd : δ ∈ Ico 0 1) (ha : α ∈ Ioo 0
     fun_prop (disch := simp [hl])
   simpa using hc.tendsto
 
-/-- At a fixed observed frequency the inferred real count increases with the death–birth ratio. -/
+/-- For each fixed `0 < α < 1`, the real ML estimate `-1/log(1-α(1-δ))` is strictly increasing in
+`δ` on `[0,1)`. -/
 theorem strictMonoOn_ml {α : ℝ} (ha : α ∈ Ioo 0 1) :
     StrictMonoOn (fun δ : ℝ ↦ -1 / Real.log (1 - α * (1 - δ))) (Ico 0 1) := by
   intro d hd e he hde
@@ -309,13 +334,15 @@ theorem strictMonoOn_ml {α : ℝ} (ha : α ∈ Ioo 0 1) :
   simpa only [div_neg, neg_div] using one_div_lt_one_div_of_lt
     (neg_pos.mpr (Real.log_neg hr.1 hr.2)) (neg_lt_neg hlt)
 
-/-- With no extinction, the fraction measure itself is Mathlib's `Beta(1,i)`, for `i ≥ 1`. -/
+/-- With `δ = 0` and a natural number `i ≥ 1` of competitors, `fractionLaw i 0 = Beta(1,i)` as
+measures on the real line. -/
 theorem fractionLaw_pure_birth_eq_beta {i : ℕ} (hi : 0 < i) :
     fractionLaw i 0 = betaMeasure 1 i := by
   rw [betaMeasure_one_nat_eq_withDensity hi]
   simp [fractionLaw, continuousPart, density, hi.ne']
 
-/-- All of the modeled mass lies at or below one. In particular the CDF really is one at one. -/
+/-- For any natural `z` and `0 ≤ δ ≤ 1`, `P(x ≤ 1) = 1` under `fractionLaw z δ`, including the
+fixation atom. -/
 theorem fractionLaw_Iic_one (z : ℕ) {δ : ℝ} (hδ : δ ∈ Icc 0 1) :
     (fractionLaw z δ).real (Iic 1) = 1 := by
   let := isProbabilityMeasure_fractionLaw z hδ
@@ -326,21 +353,24 @@ theorem fractionLaw_Iic_one (z : ℕ) {δ : ℝ} (hδ : δ ∈ Icc 0 1) :
   rw [← compl_Ioi, probReal_compl_eq_one_sub measurableSet_Ioi, measureReal_def, h]
   simp
 
-/-- The interior CDF is the mixture over surviving competitors; `i = 0` contributes only at one. -/
+/-- For any natural `z`, `0 ≤ δ ≤ 1` and `0 ≤ α < 1`, the mixture CDF is
+`P(x ≤ α) = ∑_{i=1}^z C(z,i)(1-δ)^i δ^(z-i)[1-(1-α)^i]`. The zero-survivor term is absent below
+one (Eq. (11)). -/
 theorem fractionLaw_cdf_eq_binomial (z : ℕ) {δ α : ℝ} (hd : δ ∈ Icc 0 1) (ha : α ∈ Ico 0 1) :
     (fractionLaw z δ).real (Iic α) = ∑ i ∈ Finset.Ico 1 (z + 1),
       survivorWeight z δ i * (1 - (1 - α) ^ i) := by
   rw [fractionLaw_cdf z hd ha, binomial_cdf_identity]
 
-/-- The weight in equation (8) is a singleton probability of the standard binomial measure. -/
+/-- For all natural `z,i` and `0 ≤ δ ≤ 1`, `Binomial(z,1-δ)` gives `{i}` probability
+`C(z,i)(1-δ)^i δ^(z-i)`, zero when `i > z` (Eq. (8)). -/
 theorem binomial_survivorWeight (z i : ℕ) {δ : ℝ} (hd : δ ∈ Icc 0 1) :
     (binomial z ⟨1 - δ, sub_nonneg.mpr hd.2, sub_le_self _ hd.1⟩).real {i} =
       survivorWeight z δ i := by
   rw [binomial_real_singleton]
   simp [survivorWeight]
 
-/-- Equations (9)–(10), conditional on the stated rescaled lineage limits. The common growth
-factor cancels; the assertion does not postulate convergence of an underlying Markov chain. -/
+/-- For real `b,d,v,s` and functions `X,Y : ℝ → ℝ`, if `X(t)/exp((b-d)t) → v` and
+`Y(t)/exp((b-d)t) → s` as `t → ∞`, with `v+s ≠ 0`, then `X(t)/(X(t)+Y(t)) → v/(v+s)`. -/
 theorem tendsto_fraction_of_rescaled {b d v s : ℝ} {X Y : ℝ → ℝ}
     (hx : Tendsto (fun t ↦ X t / Real.exp ((b - d) * t)) atTop (𝓝 v))
     (hy : Tendsto (fun t ↦ Y t / Real.exp ((b - d) * t)) atTop (𝓝 s)) (h : v + s ≠ 0) :
@@ -350,7 +380,7 @@ theorem tendsto_fraction_of_rescaled {b d v s : ℝ} {X Y : ℝ → ℝ}
   dsimp
   rw [← add_div, div_div_div_cancel_right₀ (Real.exp_ne_zero _)]
 
-/-- In the absence of deaths the mean is the symmetric founder share `1/(z+1)`. -/
+/-- For any natural `z` and no deaths (`δ = 0`), the mean of `fractionLaw z 0` is `1/(z+1)`. -/
 theorem expectation_pure_birth (z : ℕ) : ∫ x, x ∂fractionLaw z 0 = 1 / (z + 1) := by
   simpa using expectation_fractionLaw z (show (0 : ℝ) ∈ Ico 0 1 from ⟨le_rfl, zero_lt_one⟩)
 
@@ -361,7 +391,8 @@ private lemma expectation_eq_geom (z : ℕ) {δ : ℝ} (hd : δ ∈ Ico 0 1) :
   field_simp [sub_ne_zero.mpr hd.2.ne, sub_ne_zero.mpr hd.2.ne']
   ring
 
-/-- With at least one competitor the expected fraction strictly increases with extinction. -/
+/-- For natural `z ≥ 1`, `δ ↦ E[x]` under `fractionLaw z δ` is strictly increasing on `[0,1)`,
+where `E[x] = (1-δ^(z+1))/((1-δ)(z+1))`. -/
 theorem strictMonoOn_expectation {z : ℕ} (hz : 0 < z) :
     StrictMonoOn (fun δ ↦ ∫ x, x ∂fractionLaw z δ) (Ico (0 : ℝ) 1) := by
   intro a ha b hb hab
@@ -371,7 +402,8 @@ theorem strictMonoOn_expectation {z : ℕ} (hz : 0 < z) :
   apply Finset.sum_lt_sum (fun k _ ↦ pow_le_pow_left₀ ha.1 hab.le k)
   exact ⟨1, Finset.mem_range.mpr (by omega), by simpa using hab⟩
 
-/-- In the high-death limit the expected fraction tends to one, rather than `1/(z+1)`. -/
+/-- For each natural `z`, the mean of `fractionLaw z δ` tends to one as `δ → 1` within `[0,1)`:
+`lim_{δ→1⁻} (1-δ^(z+1))/((1-δ)(z+1)) = 1`. -/
 theorem tendsto_expectation_one (z : ℕ) :
     Tendsto (fun δ ↦ ∫ x, x ∂fractionLaw z δ) (𝓝[Ico (0 : ℝ) 1] 1) (𝓝 1) := by
   apply tendsto_nhdsWithin_congr (fun _ h ↦ (expectation_eq_geom z h).symm)
@@ -381,8 +413,8 @@ theorem tendsto_expectation_one (z : ℕ) :
   simpa [hz] using (hc.continuousAt (x := 1)).tendsto.mono_left
     (nhdsWithin_le_nhds (s := Ico (0 : ℝ) 1))
 
-/-- For an integer count the consecutive-likelihood comparison, rather than rounding a
-stationary point, determines whether adding one more cell improves the fit. -/
+/-- For `0 ≤ δ < 1`, `0 < α < 1` and natural `z ≥ 1`, `f_{z+1}(α) ≤ f_z(α)` if and only if
+`(z+1)[1-α(1-δ)] ≤ z`. -/
 theorem density_succ_le_iff {δ α : ℝ} (hd : δ ∈ Ico 0 1) (ha : α ∈ Ioo 0 1)
     {z : ℕ} (hz : 0 < z) : density (z + 1) δ α ≤ density z δ α ↔
       (z + 1 : ℝ) * (1 - α * (1 - δ)) ≤ z := by
@@ -394,29 +426,29 @@ theorem density_succ_le_iff {δ α : ℝ} (hd : δ ∈ Ico 0 1) (ha : α ∈ Ioo
   rw [← mul_le_mul_iff_left₀ h (b := (n + 1 + 1 : ℝ) * (1 - α * (1 - δ))) (c := n + 1)]
   constructor <;> intro H <;> linarith only [H]
 
-/-- Draw the eventual share conditional on the number of surviving competitors. No competitors
-means fixation. Otherwise take the pushforward of independent exponential coordinates by their
-normalized first coordinate; this definition does not use the density of `fractionLaw`. -/
-noncomputable def conditionalFractionLaw (i : ℕ) : Measure ℝ :=
+/-- For `i = 0` the conditional fraction is the point mass at one. For `i ≥ 1` it is the
+pushforward of the `(i+1)`-fold product of `expMeasure r` by `v ↦ v₀/(v₀ + ⋯ + vᵢ)`. For `r > 0`
+this samples the share of a surviving founder among `i` surviving competitors. -/
+noncomputable def conditionalFractionLaw (r : ℝ) (i : ℕ) : Measure ℝ :=
   if i = 0 then Measure.dirac 1 else
-    (Measure.pi fun _ : Fin (i + 1) ↦ expMeasure 1).map
+    (Measure.pi fun _ : Fin (i + 1) ↦ expMeasure r).map
       (fun v ↦ v 0 / (v 0 + ∑ j : Fin i, v j.succ))
 
-/-- With a positive number of competitors the exponential sampling step is exactly Beta. -/
-theorem conditionalFractionLaw_eq_beta {i : ℕ} (hi : 0 < i) :
-    conditionalFractionLaw i = betaMeasure 1 i := by
-  let := isProbabilityMeasure_expMeasure (r := 1) zero_lt_one
+/-- For every common rate `r > 0` and `i ≥ 1` surviving competitors, the conditional law of
+`V₀/(V₀ + ⋯ + Vᵢ)` for independent `Exp(r)` scales is `Beta(1,i)` (Eq. (10)). -/
+theorem conditionalFractionLaw_eq_beta {r : ℝ} (hr : 0 < r) {i : ℕ} (hi : 0 < i) :
+    conditionalFractionLaw r i = betaMeasure 1 i := by
+  let := isProbabilityMeasure_expMeasure hr
   rw [conditionalFractionLaw, ite_eq_right hi.ne']
-  exact (hasLaw_exponential_ratio hi (V := fun j (v : Fin (i + 1) → ℝ) ↦ v j)
-    (fun j ↦ measurable_pi_apply j)
-    (fun j ↦ (measurePreserving_eval (fun _ : Fin (i + 1) ↦ expMeasure 1) j).hasLaw)
+  exact (hasLaw_exponential_ratio hr hi (V := fun j (v : Fin (i + 1) → ℝ) ↦ v j)
+    (fun j ↦ (measurePreserving_eval (fun _ : Fin (i + 1) ↦ expMeasure r) j).hasLaw)
     (iIndepFun_pi (X := fun _ ↦ id) (fun _ ↦ aemeasurable_id))).map_eq
 
-private lemma conditionalFractionLaw_eq_pure_birth (i : ℕ) :
-    conditionalFractionLaw i = fractionLaw i 0 := by
+private lemma conditionalFractionLaw_eq_pure_birth {r : ℝ} (hr : 0 < r) (i : ℕ) :
+    conditionalFractionLaw r i = fractionLaw i 0 := by
   rcases i with _ | n
   · simp [conditionalFractionLaw, fractionLaw, continuousPart, density]
-  · exact (conditionalFractionLaw_eq_beta n.succ_pos).trans
+  · exact (conditionalFractionLaw_eq_beta hr n.succ_pos).trans
       (fractionLaw_pure_birth_eq_beta n.succ_pos).symm
 
 private lemma real_Iic_all (z : ℕ) {δ : ℝ} (hd : δ ∈ Icc 0 1) (a : ℝ) :
@@ -430,18 +462,18 @@ private lemma real_Iic_all (z : ℕ) {δ : ℝ} (hd : δ ∈ Icc 0 1) (a : ℝ) 
   · exact le_antisymm measureReal_le_one ((fractionLaw_Iic_one z hd).symm.trans_le
       (measureReal_mono (Iic_subset_Iic.mpr (le_of_not_gt h'))))
 
-/-- The law of the two-stage large-time model: mixing the actual conditional exponential-ratio
-laws by binomial survivor probabilities gives `fractionLaw`, as measures on all Borel sets.
-The zero-survivor component is a point mass at one, not a `Beta(1,0)` distribution. -/
-theorem fractionLaw_eq_survivor_mixture (z : ℕ) {δ : ℝ} (hd : δ ∈ Icc 0 1) :
+/-- For any natural `z`, `0 ≤ δ ≤ 1` and `r > 0`, `fractionLaw z δ = ∑_{i=0}^z P(I=i) Kᵣ(i)` as
+measures, where `I ~ Binomial(z,1-δ)`, `Kᵣ(0)` is the point mass at one, and `Kᵣ(i)` for `i ≥ 1`
+is the normalized first share of `i+1` independent `Exp(r)` variables. -/
+theorem fractionLaw_eq_survivor_mixture (z : ℕ) {δ r : ℝ} (hd : δ ∈ Icc 0 1) (hr : 0 < r) :
     fractionLaw z δ = ∑ i ∈ Finset.range (z + 1),
       (binomial z ⟨1 - δ, sub_nonneg.mpr hd.2, sub_le_self _ hd.1⟩) {i} •
-        conditionalFractionLaw i := by
+        conditionalFractionLaw r i := by
   let p : Set.Icc (0 : ℝ) 1 := ⟨1 - δ, sub_nonneg.mpr hd.2, sub_le_self _ hd.1⟩
   let := isProbabilityMeasure_fractionLaw z hd
   have h0 : (0 : ℝ) ∈ Icc 0 1 := ⟨le_rfl, zero_le_one⟩
   let _ (i : ℕ) := isProbabilityMeasure_fractionLaw i h0
-  simp_rw [conditionalFractionLaw_eq_pure_birth]
+  simp_rw [conditionalFractionLaw_eq_pure_birth hr]
   apply Measure.ext_of_Iic
   intro a
   have hf (i : ℕ) : (binomial z p) {i} * fractionLaw i 0 (Iic a) ≠ ⊤ :=
@@ -461,12 +493,13 @@ theorem fractionLaw_eq_survivor_mixture (z : ℕ) {δ : ℝ} (hd : δ ∈ Icc 0 
     simpa using H.symm
   · simpa using (survivorWeight_probability z hd).2.symm
 
-/-- Draw the survivor count first, then draw from its conditional law. This is the measure-bind
-form of the finite-mixture identity, with the count sampled by Mathlib's binomial measure. -/
-theorem binomial_bind_conditionalFractionLaw (z : ℕ) {δ : ℝ} (hd : δ ∈ Icc 0 1) :
-    (binomial z ⟨1 - δ, sub_nonneg.mpr hd.2, sub_le_self _ hd.1⟩).bind conditionalFractionLaw =
+/-- For any natural `z`, `0 ≤ δ ≤ 1` and `r > 0`,
+`Binomial(z,1-δ).bind (conditionalFractionLaw r) = fractionLaw z δ`: first sample the survivor
+count, then the fraction at that count. -/
+theorem binomial_bind_conditionalFractionLaw (z : ℕ) {δ r : ℝ} (hd : δ ∈ Icc 0 1) (hr : 0 < r) :
+    (binomial z ⟨1 - δ, sub_nonneg.mpr hd.2, sub_le_self _ hd.1⟩).bind (conditionalFractionLaw r) =
       fractionLaw z δ := by
-  rw [fractionLaw_eq_survivor_mixture z hd]
+  rw [fractionLaw_eq_survivor_mixture z hd hr]
   ext1 s hs
   rw [Measure.bind_apply hs Measurable.of_discrete.aemeasurable]
   conv_lhs => rw [binomial_eq_sum_dirac, lintegral_finsetSum_measure]
@@ -476,5 +509,59 @@ theorem binomial_bind_conditionalFractionLaw (z : ℕ) {δ : ℝ} (hd : δ ∈ I
   apply Finset.sum_congr rfl
   intro i _
   simp [lintegral_smul_measure, smul_apply, binomial_singleton]
+
+/-- In the large-time model of a surviving neutral founder, let `0 ≤ d < b`, `δ = d/b` and
+`z ≥ 1`. Draw `i ~ Binomial(z,1-δ)`; at `i = 0` set `x = 1`, otherwise take the founder’s share
+among `i+1` independent exponentials of rate `(b-d)/b` and mean `b/(b-d)`. Given `i ≥ 1`, this
+share has law `Beta(1,i)`; the full mixture is `fractionLaw z δ`. The probability all `z`
+competitors are extinct by time `t` tends to `δ^z = P(x=1)`. For `0 ≤ α < 1` the CDF is
+`∑_{i=1}^z C(z,i)(1-δ)^i δ^(z-i)[1-(1-α)^i] = 1-q^z`, where `q = 1-α(1-δ)`; the CDF at one is one.
+On `0 < α < 1` its density is `f_z(α) = z(1-δ)q^(z-1)`. The mean is
+`δ^z + ∫₀¹ α f_z(α) dα = (1-δ^(z+1))/((1-δ)(z+1))`, strictly increasing from `1/(z+1)` at no
+deaths to a limit of one as `δ → 1⁻`. For `0 < α < 1` the positive-real ML estimate is `-1/log q`,
+strictly increasing in `δ`. With geometric prior `v(1-v)^(t-1)`, `0 < v < 1`, the positive-real
+MAP estimate is `-1/(log(1-v)+log q)`, tending to the ML estimate as `v → 0` (Eqs. (8)–(17)). -/
+theorem eventual_passenger_fraction {b d : ℝ} (hd : 0 ≤ d) (hdb : d < b) {z : ℕ} (hz : 1 ≤ z) :
+    let δ := d / b
+    let p : Icc (0 : ℝ) 1 := ⟨1 - δ, sub_nonneg.mpr (death_div_birth_mem_Ico hd hdb).2.le,
+      sub_le_self _ (death_div_birth_mem_Ico hd hdb).1⟩
+    let μ := (binomial z p).bind (conditionalFractionLaw ((b - d) / b))
+    μ = fractionLaw z δ ∧
+    (∫ x, x ∂expMeasure ((b - d) / b)) = b / (b - d) ∧
+    conditionalFractionLaw ((b - d) / b) 0 = Measure.dirac 1 ∧
+    (∀ i : ℕ, 0 < i → conditionalFractionLaw ((b - d) / b) i = betaMeasure 1 i) ∧
+    Tendsto (fun t ↦ MathlibExt.Probability.LinearBirthDeath.extinctionProb b d t ^ z)
+      atTop (𝓝 (δ ^ z)) ∧
+    (∀ α ∈ Ico (0 : ℝ) 1, μ.real (Iic α) = ∑ i ∈ Finset.Ico 1 (z + 1),
+      survivorWeight z δ i * (1 - (1 - α) ^ i)) ∧
+    (∀ α ∈ Ico (0 : ℝ) 1, μ.real (Iic α) = 1 - (1 - α * (1 - δ)) ^ z) ∧
+    μ.real {1} = δ ^ z ∧ μ.real (Iic 1) = 1 ∧
+    (∀ α ∈ Ioo (0 : ℝ) 1, HasDerivAt (fun t ↦ μ.real (Iic t))
+      (z * (1 - δ) * (1 - α * (1 - δ)) ^ (z - 1)) α) ∧
+    (∫ x, x ∂μ) = δ ^ z + ∫ x in 0..1, x * density z δ x ∧
+    (∫ x, x ∂μ) = (1 - δ ^ (z + 1)) / ((1 - δ) * (z + 1)) ∧
+    (∫ x, x ∂fractionLaw z 0) = 1 / (z + 1) ∧
+    StrictMonoOn (fun e ↦ ∫ x, x ∂fractionLaw z e) (Ico (0 : ℝ) 1) ∧
+    Tendsto (fun e ↦ ∫ x, x ∂fractionLaw z e) (𝓝[Ico (0 : ℝ) 1] 1) (𝓝 1) ∧
+    ∀ α ∈ Ioo (0 : ℝ) 1, let q := 1 - α * (1 - δ)
+      IsMaxOn (likelihood δ α) (Ioi 0) (-1 / Real.log q) ∧
+      StrictMonoOn (fun e : ℝ ↦ -1 / Real.log (1 - α * (1 - e))) (Ico 0 1) ∧
+      (∀ v ∈ Ioo (0 : ℝ) 1, IsMaxOn (fun t : ℝ ↦ v * (1 - v) ^ (t - 1) * likelihood δ α t)
+        (Ioi 0) (-1 / (Real.log (1 - v) + Real.log q))) ∧
+      Tendsto (fun v : ℝ ↦ -1 / (Real.log (1 - v) + Real.log q)) (𝓝 0) (𝓝 (-1 / Real.log q)) := by
+  have hδ := death_div_birth_mem_Ico hd hdb
+  have hc : d / b ∈ Icc 0 1 := ⟨hδ.1, hδ.2.le⟩
+  have hr := div_pos (sub_pos.mpr hdb) (hd.trans_lt hdb)
+  dsimp only
+  rw [binomial_bind_conditionalFractionLaw z hc hr]
+  have hmean : (∫ x, x ∂expMeasure ((b - d) / b)) = b / (b - d) := by
+    rw [integral_id_expMeasure hr, inv_div]
+  exact ⟨rfl, hmean, by simp [conditionalFractionLaw], fun _ ↦ conditionalFractionLaw_eq_beta hr,
+    tendsto_extinctionProb_pow hd hdb z, fun _ ↦ fractionLaw_cdf_eq_binomial z hc,
+    fun _ ↦ fractionLaw_cdf z hc, fractionLaw_atom z hδ.1, fractionLaw_Iic_one z hc,
+    fun _ ↦ hasDerivAt_fractionLaw_cdf z hc, expectation_eq_atom_add_integral z hc,
+    expectation_fractionLaw z hδ, expectation_pure_birth z, strictMonoOn_expectation hz,
+    tendsto_expectation_one z, fun _ ha ↦ ⟨maximum_likelihood hδ ha, strictMonoOn_ml ha,
+      fun _ ↦ maximum_a_posteriori hδ ha, tendsto_map_to_ml hδ ha⟩⟩
 
 end Domains.Biology.CancerGenomics.PassengerMutationFraction
