@@ -10,6 +10,12 @@ $$
 n(x) = \frac{n_m\,C\,x}{(1-x)\,(1-x+Cx)} .
 $$
 
+## Remarks
+
+These consequences of the model are derived in the Expansion. The linear form is the report's Eqn (4) and
+BEaTmap's Eq. (2), which BEaTmap obtains from its Eq. (1), the rational form; neither source states the other
+consequences.
+
 On $0 < x < 1$ this is equivalent to the linear BET form
 
 $$
