@@ -45,6 +45,28 @@ example (y : Fin 2 → Bool) : parity.eval y = xor (y 0) (y 1) := by
     fin_cases i <;> cases h₀ : y 0 <;> cases h₁ : y 1 <;>
       simp [trace, parity, bitState, h₀, h₁] <;> decide
 
+private def accepts01 : ReadOnceBranchingProgram 2 2 where
+  layerSize := fun _ => 2
+  width_le := fun _ => le_rfl
+  start := 1
+  next := fun i state b => bitState ((state == 1) && (b == (i == 1)))
+  accepts := fun state => state == 1
+
+-- Reading 01 preserves the matching-prefix state through both transitions.
+example : accepts01.eval (fun i => i == 1) = true := by
+  refine (accepts01.eval_eq_accepts_of_trace _ (fun _ => (1 : Fin 2)) rfl ?_).trans ?_
+  · intro i
+    fin_cases i <;> rfl
+  · rfl
+
+-- Reading 10 loses the match at the first transition and cannot recover it.
+example : accepts01.eval (fun i => i == 0) = false := by
+  refine (accepts01.eval_eq_accepts_of_trace _
+    (fun i : Fin 3 => (if i = 0 then 1 else 0 : Fin 2)) rfl ?_).trans ?_
+  · intro i
+    fin_cases i <;> rfl
+  · rfl
+
 private def firstBit : ReadOnceBranchingProgram (2 ^ 1) 1 where
   layerSize := fun _ => 2
   width_le := fun _ => le_rfl
