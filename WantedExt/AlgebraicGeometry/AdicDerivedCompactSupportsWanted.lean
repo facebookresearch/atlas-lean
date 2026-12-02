@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.AlgebraicGeometry.AdicModuleSectionsPushforward
 public import MathlibExt.AlgebraicGeometry.AdicDerivedCompactSupports
 public import MathlibExt.AlgebraicGeometry.AdicDerivedCompactSupportsModuleInjectives
 
@@ -60,11 +61,6 @@ changes. -/
 public def_wanted ringedRefinementPasting (E : Type) [CommRing E] [TopologicalSpace E]
     [IsTopologicalRing E] {X S : Scheme} {f : X ⟶ S} {c d : Compactification f}
     (r : Refinement c d) : RingedRefinementPasting E r
-
-/-- Global sections of a direct image are global sections. -/
-public def_wanted sectionsPushforwardNormalization (E : Type) [CommRing E] [TopologicalSpace E]
-    [IsTopologicalRing E] {X Y : Scheme} (p : X ⟶ Y) [ModuleInjectives E] :
-    SectionsPushforwardNormalization E p
 
 /-- Derived global sections of a derived direct image. -/
 public def_wanted sectionsDerivedNormalization (E : Type) [CommRing E] [TopologicalSpace E]
