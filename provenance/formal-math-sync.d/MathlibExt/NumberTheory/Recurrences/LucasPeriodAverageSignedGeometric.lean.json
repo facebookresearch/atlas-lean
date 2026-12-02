@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Recurrences/LucasPeriodAverageSignedGeometric.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b644644f9b0bf57f26651481a74ebe673938595aecc8030d1917f3270179420f", "rationale": "Proves `lucasUPeriod_of_p_eq_neg_q_sub_one`, preserving its statement and docstring from `WantedExt/NumberTheory/Recurrences/LucasPeriodAverageWanted.lean`."}
+  ]
+}
