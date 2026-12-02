@@ -22,6 +22,9 @@ public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSum
 public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSumFivePower
 public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSumTwoPower
 public import MathlibExt.Combinatorics.Additive.UnitSquareConsecutiveTwentyFive
+public import MathlibExt.Combinatorics.Additive.SquareWeightedDavenportOddPrimePower
+public import MathlibExt.Combinatorics.Additive.SquareWeightedDavenportOddSquareLowerBound
+public import MathlibExt.NumberTheory.UnitSquareThreeSumset
 
 namespace MetaMathlibExt
 
@@ -40,29 +43,6 @@ Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, 
 Sequences 27 (2024), Article 24.6.6, Introduction. -/
 public def unitSet (n : ℕ) : Set (ZMod n) := {x | IsUnit x}
 
-/-- **Representatives of a set of residues.** Let $n$ be a natural number and $A$ a subset of
-$\mathbb{Z}_n$. The representatives of $A$ form the finite set of natural numbers $a$ with
-$0 \le a < n$ whose residue modulo $n$ lies in $A$.
-
-A natural number $a$ acts on $\mathbb{Z}_n$ by $x \mapsto a x$. For $n \ge 1$ every residue has
-exactly one representative below $n$, so the weighted Davenport constant of $\mathbb{Z}_n$ with
-the representatives of $A$ as weights is the paper's $D_A$.
-
-Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-Sequences 27 (2024), Article 24.6.6, Introduction. -/
-public noncomputable def zmodWeightReps {n : ℕ} (A : Set (ZMod n)) : Finset ℕ :=
-  open Classical in (Finset.range n).filter fun a => (a : ZMod n) ∈ A
-
-/-- **Membership in the weight representatives.** Let $A \subseteq \mathbb{Z}/n\mathbb{Z}$.
-A natural number $a$ lies in the set of weight representatives of $A$ if and only if $a < n$ and
-the residue of $a$ modulo $n$ lies in $A$.
-
-Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-Sequences 27 (2024), Article 24.6.6, Introduction. -/
-public theorem mem_zmodWeightReps {n : ℕ} {A : Set (ZMod n)} {a : ℕ} :
-    a ∈ zmodWeightReps A ↔ a < n ∧ (a : ZMod n) ∈ A := by
-  classical
-  simp [zmodWeightReps]
 
 /-- **Weighted zero-sum subsequences are monotone in the weight set.** Let
 $A \subseteq B \subseteq \mathbb{Z}/n\mathbb{Z}$ and let $S$ be a finite sequence in
@@ -97,79 +77,6 @@ public theorem zeroSingleton_hasWeightedZeroSum (n : ℕ) (hn : 2 ≤ n) :
     omega
   · simp
 
-/-- **Decomposition of the nonzero squares modulo a prime power.** Let $p$ be a prime, let
-$r \ge 1$, and let $l = \lfloor (r - 1)/2 \rfloor$. Write $S(p^r)$ for the set of nonzero squares
-in $\mathbb{Z}_{p^r}$, $U(p^r)^2$ for the set of squares of units in $\mathbb{Z}_{p^r}$, and
-$p^{2k} U(p^r)^2 = \{p^{2k} x : x \in U(p^r)^2\}$. Then
-$$S(p^r) = \bigcup_{k=0}^{l} p^{2k} U(p^r)^2,$$
-and the sets $p^{2k} U(p^r)^2$ for $k = 0, \dots, l$ are pairwise disjoint.
-
-Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-Sequences 27 (2024), Article 24.6.6, Lemma 4. -/
-public theorem_wanted squareSet_primePower_decomposition (p r : ℕ) (hp : p.Prime) (hr : 0 < r) :
-    let l := (r - 1) / 2
-    let pieces : Fin (l + 1) → Set (ZMod (p ^ r)) := fun k =>
-      ((p : ZMod (p ^ r)) ^ (2 * (k : ℕ))) • unitSquareSet (p ^ r)
-    squareSet (p ^ r) = ⋃ k, pieces k ∧ Set.PairwiseDisjoint Set.univ pieces
-
-/-- **Three-term sequences without square-weighted zero-sum subsequences.** Let $p$ be a prime and
-$r$ a nonzero even natural number, and write $S(m)$ for the set of nonzero squares in
-$\mathbb{Z}/m\mathbb{Z}$. Let $z_1, z_2$ be units of $\mathbb{Z}/p^2\mathbb{Z}$ whose reduction
-$(z_1 \bmod p, z_2 \bmod p)$ is not an $S(p)$-weighted zero-sum sequence. Let $T = (x_1, x_2, y_1)$
-be a sequence in $\mathbb{Z}/p^r\mathbb{Z}$ whose reduction modulo $p^2$ is $(z_1, z_2, p)$. Then
-$T$ has no $S(p^r)$-weighted zero-sum subsequence.
-
-The paper states the lemma for sequences of units modulo $p^r$, which no $y_1$ reducing to the
-nonunit $p$ can be; following the paper's proof and its application in Theorem 12, the sequence is
-taken in $\mathbb{Z}/p^r\mathbb{Z}$. Then $x_1, x_2$ are automatically units, since $z_1, z_2$ are.
-
-Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-Sequences 27 (2024), Article 24.6.6, Lemma 11. -/
-public theorem_wanted no_squareWeightedSubseq_pair_and_prime_of_reduction (p r : ℕ)
-    (hp : p.Prime) (hr0 : r ≠ 0) (hrEven : Even r) (z : Fin 2 → ZMod (p ^ 2))
-    (hz : ∀ i, IsUnit (z i))
-    (hzred : ¬HasWeightedZeroSum (squareSet p) (fun i => (ZMod.cast (z i) : ZMod p)))
-    (S : Fin 3 → ZMod (p ^ r))
-    (hS : ∀ i, (ZMod.cast (S i) : ZMod (p ^ 2)) = ![z 0, z 1, (p : ZMod (p ^ 2))] i) :
-    ¬HasWeightedZeroSumSubseq (squareSet (p ^ r)) S
-
-/-- **Square-weighted Davenport constant of even squares is at least four.** Let $n \ge 2$ be an
-even perfect square. Write $S(n)$ for the set of nonzero squares in
-$\mathbb{Z}_n = \mathbb{Z}/n\mathbb{Z}$ and $D_{S(n)} \in \mathbb{N} \cup \{\infty\}$ for the
-weighted Davenport constant of $\mathbb{Z}_n$ with weight set $S(n)$, a weight acting by
-multiplication. Then $D_{S(n)} \ge 4$.
-
-Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-Sequences 27 (2024), Article 24.6.6, Theorem 12. -/
-public theorem_wanted weightedDavenport_squareSet_evenSquare_lowerBound (n : ℕ)
-    (hn : 2 ≤ n) (heven : Even n) (hsquare : IsSquare n) :
-    4 ≤ weightedDavenport (zmodWeightReps (squareSet n)) (ZMod n)
-
-/-- **Square-weighted constants modulo $p^r$, for $p \ge 2$ and nonzero even $r$, are at most
-unit-square constants modulo $p^2$.** Let $p \ge 2$ be a natural number and let $r$ be a nonzero
-even natural number. Write $S(p^r)$ for the set of nonzero squares in $\mathbb{Z}_{p^r}$ and
-$U(p^2)^2$ for the set of squares of units in $\mathbb{Z}_{p^2}$. For a weight set
-$A \subseteq \mathbb{Z}_m$, write $D_A(\mathbb{Z}_m)$ for the $A$-weighted Davenport constant of
-$\mathbb{Z}_m$, where $A$ acts through its representatives in $\{0, \dots, m - 1\}$ and the value
-lies in $\mathbb{N} \cup \{\infty\}$, and write $C_A$ for the least positive length $k$ such that
-every sequence of length $k$ in $\mathbb{Z}_m$ has a non-empty consecutive $A$-weighted zero-sum
-subsequence, or $0$ if there is no such length. Then
-$D_{S(p^r)}(\mathbb{Z}_{p^r}) \le D_{U(p^2)^2}(\mathbb{Z}_{p^2})$ and
-$C_{S(p^r)} \le C_{U(p^2)^2}$, the first constant in each inequality taken in $\mathbb{Z}_{p^r}$
-and the second in $\mathbb{Z}_{p^2}$.
-
-The paper says $p$ positive; $p = 1$ is excluded (the paper assumes throughout that the modulus is
-at least $2$), since then $S(1)$ is empty, so $D_{S(1)}(\mathbb{Z}_1) = \infty$, while
-$D_{U(1)^2}(\mathbb{Z}_1) = 1$.
-
-Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-Sequences 27 (2024), Article 24.6.6, Corollary 14. -/
-public theorem_wanted squareSet_constants_le_unitSquares_modSquare (p r : ℕ)
-    (hp : 2 ≤ p) (hr0 : r ≠ 0) (hrEven : Even r) :
-    weightedDavenport (zmodWeightReps (squareSet (p ^ r))) (ZMod (p ^ r)) ≤
-        weightedDavenport (zmodWeightReps (unitSquareSet (p ^ 2))) (ZMod (p ^ 2)) ∧
-      weightedConsecutiveConstant (p ^ r) (squareSet (p ^ r)) ≤
-        weightedConsecutiveConstant (p ^ 2) (unitSquareSet (p ^ 2))
 
 /-- **Consecutive square-weighted constant of an even power of two is at most four.** For every
 even natural number $r \ne 0$, the consecutive $S(2^r)$-weighted zero-sum constant satisfies
@@ -218,17 +125,6 @@ public theorem_wanted no_squareWeightedSubseq_pair_of_reduction (p r : ℕ)
     (hred : ¬HasWeightedZeroSumSubseq (squareSet p)
       (fun i => (ZMod.cast (S i) : ZMod p))) :
     ¬HasWeightedZeroSumSubseq (squareSet (p ^ r)) S
-
-/-- **The square-weighted Davenport constant of an odd modulus is at least three.** Let $n \ge 2$
-be odd, let $S(n)$ be the set of nonzero squares in $\mathbb{Z}_n$, and let $A$ be the set of
-integers $a$ with $0 \le a < n$ whose residue modulo $n$ lies in $S(n)$. Then the $A$-weighted
-Davenport constant $D_{S(n)}$ of $\mathbb{Z}_n$ is at least $3$.
-
-Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-Sequences 27 (2024), Article 24.6.6, Theorem 19. -/
-public theorem_wanted weightedDavenport_squareSet_odd_lowerBound (n : ℕ)
-    (hn : 2 ≤ n) (hnOdd : Odd n) :
-    3 ≤ weightedDavenport (zmodWeightReps (squareSet n)) (ZMod n)
 
 /-- **Square-weighted Davenport constant for an even 2-adic valuation of at least two.** Let
 $n \ge 2$ be a natural number whose exponent $v_2(n)$ of $2$ is even and at least $2$. Write
@@ -315,57 +211,6 @@ public theorem_wanted no_squareWeightedSubseq_fourTerm_pattern (p r : ℕ)
       (fun i : Fin 2 => (ZMod.cast (![w₁, w₂] i) : ZMod p))) :
     ¬HasWeightedZeroSumSubseq (squareSet (p ^ r))
       ![u * w₁, u * w₂, (p : ZMod (p ^ r)) * w₁, (p : ZMod (p ^ r)) * w₂]
-
-/-- **The square-weighted Davenport constant of an odd square is at least five.** Let $n \ge 2$
-be an odd perfect square, let $S(n)$ be the set of nonzero squares in $\mathbb{Z}_n$, and let $A$
-be the set of integers $a$ with $0 \le a < n$ whose residue modulo $n$ lies in $S(n)$. Then the
-$A$-weighted Davenport constant $D_{S(n)}$ of $\mathbb{Z}_n$ is at least $5$.
-
-Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-Sequences 27 (2024), Article 24.6.6, Theorem 26. -/
-public theorem_wanted weightedDavenport_squareSet_oddSquare_lowerBound (n : ℕ)
-    (hn : 2 ≤ n) (hnOdd : Odd n) (hsquare : IsSquare n) :
-    5 ≤ weightedDavenport (zmodWeightReps (squareSet n)) (ZMod n)
-
-/-- **Three unit-square cosets sum to every residue modulo an odd prime power.** Let $p$ be an
-odd prime, let $r \ge 1$, and let $A = U(p^r)^2$ be the set of squares of units of
-$\mathbb{Z}/p^r\mathbb{Z}$; for $y \in \mathbb{Z}/p^r\mathbb{Z}$ write $Ay = \{ay : a \in A\}$.
-For all units $y_1, y_2, y_3$ of $\mathbb{Z}/p^r\mathbb{Z}$, every element of
-$\mathbb{Z}/p^r\mathbb{Z}$ is a sum $x_1 + x_2 + x_3$ with $x_1 \in Ay_1$,
-$x_2 \in Ay_2 \cup \{0\}$ and $x_3 \in Ay_3 \cup \{0\}$.
-
-Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-Sequences 27 (2024), Article 24.6.6, Lemma 27. -/
-public theorem_wanted three_unitSquare_cosets_cover (p r : ℕ) (hp : p.Prime)
-    (hpOdd : Odd p) (hr : 0 < r) (y₁ y₂ y₃ : ZMod (p ^ r))
-    (hy₁ : IsUnit y₁) (hy₂ : IsUnit y₂) (hy₃ : IsUnit y₃) :
-    unitSquareSet (p ^ r) * {y₁} +
-      (unitSquareSet (p ^ r) * {y₂} ∪ {0} + (unitSquareSet (p ^ r) * {y₃} ∪ {0})) =
-        Set.univ
-
-/-- **The square-weighted Davenport constant of an even power of an odd prime is at most five.**
-Let $p$ be an odd prime, let $r$ be a nonzero even natural number, let $S(p^r)$ be the set of
-nonzero squares in $\mathbb{Z}_{p^r}$, and let $A$ be the set of integers $a$ with $0 \le a < p^r$
-whose residue modulo $p^r$ lies in $S(p^r)$. Then the $A$-weighted Davenport constant
-$D_{S(p^r)}$ of $\mathbb{Z}_{p^r}$ is at most $5$.
-
-Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-Sequences 27 (2024), Article 24.6.6, Theorem 28. -/
-public theorem_wanted weightedDavenport_squareSet_oddPrimePower_le_five (p r : ℕ)
-    (hp : p.Prime) (hpOdd : Odd p) (hr0 : r ≠ 0) (hrEven : Even r) :
-    weightedDavenport (zmodWeightReps (squareSet (p ^ r))) (ZMod (p ^ r)) ≤ 5
-
-/-- **The square-weighted Davenport constant of an odd square is five.** Let $n \ge 2$ be an odd
-perfect square, let $S(n)$ be the set of nonzero squares in $\mathbb{Z}_n$, and let $A$ be the set
-of integers $a$ with $0 \le a < n$ whose residue modulo $n$ lies in $S(n)$. Then the $A$-weighted
-Davenport constant $D_{S(n)}$ of $\mathbb{Z}_n$ equals $5$.
-
-Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-Sequences 27 (2024), Article 24.6.6, Corollary 29. -/
-public theorem_wanted weightedDavenport_squareSet_oddSquare (n : ℕ) (hn : 2 ≤ n)
-    (hnOdd : Odd n) (hsquare : IsSquare n) :
-    weightedDavenport (zmodWeightReps (squareSet n)) (ZMod n) = 5
-
 
 /-- **Consecutive square-weighted constant of an odd square is at most nine.** For every odd
 natural number $n \ge 2$ that is a perfect square, the consecutive $S(n)$-weighted zero-sum

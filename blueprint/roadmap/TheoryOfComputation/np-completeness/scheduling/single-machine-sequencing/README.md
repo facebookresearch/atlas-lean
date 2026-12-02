@@ -116,3 +116,6 @@
 - [OUT-TREE TIME LAGS, MAXIMUM LATENESS (1|outtree(l); pᵢ = 1|L_max) as a decision problem](out-tree-time-lag-lateness-dec.md)
 - [`1|outtree(l); pᵢ = 1|L_max` is NP-complete](out-tree-time-lag-lateness-np-complete.md)
 - [Instance data of single-machine sequencing problems](instance-data/README.md)
+- [SINGLE-MACHINE MAKESPAN with chains, time lags and unit processing times belongs to NP to SAT reduces to EQUAL-PROCESSING-TIME WEIGHTED TARDINESS WITH RELEASE DATES (`1|p_i=p;r_i|Σw_iT_i`)](part-01/README.md)
+- [PRECEDENCE CONSTRAINED SEQUENCING WITH DELAYS belongs to NP to SAT reduces to SEQUENCING TO MINIMIZE TARDY TASKS for unit lengths and chains](part-02/README.md)
+- [SEQUENCING TO MINIMIZE TARDY TASKS WITH RELEASE TIMES belongs to NP to SAT reduces to SEQUENCING TO MINIMIZE WEIGHTED TARDINESS](part-03/README.md)

@@ -1,4 +1,4 @@
-# Bounds for Jacobsthal’s function
+# Jacobsthal bounds
 
 Uniform intervals containing an integer coprime to a given modulus.
 

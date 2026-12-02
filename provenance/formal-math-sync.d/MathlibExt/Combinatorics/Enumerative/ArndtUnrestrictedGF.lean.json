@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/ArndtUnrestrictedGF.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fc0d4e55904cfe9472ab89727d5ec1a59279e412eb4f2d6543c71d35fb88c6ae", "rationale": "Move and prove arndtGF_univ_mul from WantedExt/Combinatorics/Enumerative/ArndtCompositionsWanted.lean, preserving its statement and cited docstring."}
+  ]
+}

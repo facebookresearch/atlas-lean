@@ -9,6 +9,10 @@ $$
 \exp(\exp(k/600))\le v(k)\le1+k^{2^{k-1}}.
 $$
 
+## Depends on
+
+- [The least denominator missing from exact-length expansions](least-missing-denominator.md)
+
 ## Proof depends on
 
 - [Subcritical double-exponential bound](subcritical-lower-bound-for-the-least-missing-denominator.md)

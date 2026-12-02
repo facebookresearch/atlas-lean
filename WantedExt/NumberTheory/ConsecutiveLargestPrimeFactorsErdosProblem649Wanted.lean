@@ -37,9 +37,8 @@ claim for all sufficiently large distinct primes, whose refutation answers every
 matches `erdos_649`; no code imported).
 -/
 
-/-- Erdős Problem 649 with the weakest amendment discussed on the problem page: for all
-sufficiently large distinct primes `p, q` there is an integer `n` with `P(n) = p` and
-`P(n + 1) = q`. -/
+/-- Erdős Problem 649 with the weakest amendment discussed on the problem page: for all sufficiently
+large distinct primes `p, q` there is a natural number `n` with `P(n) = p` and `P(n + 1) = q`. -/
 def consecutiveLargestPrimeFactorsLargePrimes : Prop :=
   ∃ N : ℕ, ∀ p q : ℕ, p.Prime → q.Prime → N ≤ p → N ≤ q → p ≠ q →
     ∃ n : ℕ, n.primeFactors.sup id = p ∧ (n + 1).primeFactors.sup id = q

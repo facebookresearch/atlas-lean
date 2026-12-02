@@ -359,14 +359,12 @@ end MathlibExt.NumberTheory.ExactlyOneDivisorDensity
 namespace MathlibExt.NumberTheory.ExactlyOneDivisorDensityErdosProblem692Wanted
 
 /--
-Resolved true: Cambie's Theorem 1: the sequence `δ₁(1, m)` (the density of integers with exactly one
-divisor in `{2, …, m - 1}`) is non-increasing in `m`, hence unimodal; this is the one case in which
-Erdős's question has a positive answer. Source: T. F. Bloom, Erdős Problems, Problem #692,
-https://www.erdosproblems.com/692 (status DISPROVED (LEAN)); resolution: S. Cambie, Resolution of
-Erdős' problems about unimodularity, arXiv:2501.10333 (2025), Section 1: δ₁(3, 6) = 7/20, δ₁(3, 7) =
-1/3, δ₁(3, 8) = 38/105, so (δ₁(3, m))_{m ≥ 5} is not unimodal (computer check: not unimodal for 2 ≤
-n ≤ 20); Theorem 1: δ₁(1, m) is non-increasing in m; Theorem 3: (δ₁(n, m))_{m ≥ n+2} has ω(exp(n^c))
-local maxima, https://arxiv.org/abs/2501.10333.
+For every natural number `m ≥ 3`, `δ₁(1, m + 1) ≤ δ₁(1, m)`. This proves Cambie's `n = 1` case of
+the first question in Erdős Problem 692.
+
+Source: T. F. Bloom, Erdős Problems, Problem #692, https://www.erdosproblems.com/692 (status
+DISPROVED (LEAN)); resolution: S. Cambie, Resolution of Erdős' problems about unimodularity,
+arXiv:2501.10333 (2025), Theorem 1, https://arxiv.org/abs/2501.10333.
 -/
 public theorem exactlyOneDivisorDensityAntitoneAtOne_holds :
     exactlyOneDivisorDensityAntitoneAtOne := by
