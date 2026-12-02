@@ -15,7 +15,3 @@ $$
 - R. Munos, *From Bandits to Monte-Carlo Tree Search: The Optimistic Principle Applied to Optimization and Planning*,
   Foundations and Trends in Machine Learning 7(1), 2014, 1–129 (HAL hal-00747575v5,
   <https://hal.science/hal-00747575v5>), Section 3.3 and Figure 3.6.
-
-## Depends on
-
-- [Hierarchical partition](../hierarchical-partition.md)
