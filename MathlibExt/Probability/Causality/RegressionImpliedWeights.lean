@@ -420,7 +420,7 @@ private theorem uriRSS_eq (Y : ι → ℝ) (θ : ℝ × (κ → ℝ) × ℝ) :
     uriRSS S X Y θ = ∑ i, (Y i - fitted S X θ i) ^ 2 := rfl
 
 -- The group mean of the outcomes.
-noncomputable def groupY (T : Finset ι) (Y : ι → ℝ) : ℝ :=
+noncomputable def outcomeMean (T : Finset ι) (Y : ι → ℝ) : ℝ :=
   (#T : ℝ)⁻¹ * ∑ i ∈ T, Y i
 
 -- The slope `(S_t + S_c)⁻¹ * ∑ᵢ Y i • (X i - X̄_{g(i)})` of the explicit least squares fit, where
@@ -432,42 +432,45 @@ private noncomputable def fitSlope (S : Finset ι) (X : ι → κ → ℝ) (Y : 
 -- The explicit least squares fit: the within-group slope and the group intercepts.
 private noncomputable def fitCoef (S : Finset ι) (X : ι → κ → ℝ) (Y : ι → ℝ) :
     ℝ × (κ → ℝ) × ℝ :=
-  (groupY Sᶜ Y - fitSlope S X Y ⬝ᵥ covariateMean Sᶜ X, fitSlope S X Y,
-    groupY S Y - groupY Sᶜ Y - fitSlope S X Y ⬝ᵥ (covariateMean S X - covariateMean Sᶜ X))
+  (outcomeMean Sᶜ Y - fitSlope S X Y ⬝ᵥ covariateMean Sᶜ X, fitSlope S X Y,
+    outcomeMean S Y - outcomeMean Sᶜ Y - fitSlope S X Y ⬝ᵥ (covariateMean S X - covariateMean Sᶜ X))
 
 -- The residual of the explicit fit at a treated unit.
 private theorem res_fitCoef_of_mem (Y : ι → ℝ) {i : ι} (hi : i ∈ S) :
     Y i - fitted S X (fitCoef S X Y) i =
-      Y i - groupY S Y - fitSlope S X Y ⬝ᵥ (X i - covariateMean S X) := by
+      Y i - outcomeMean S Y - fitSlope S X Y ⬝ᵥ (X i - covariateMean S X) := by
   simp only [fitted, fitCoef, ite_eq_left hi, dotProduct_sub]
   ring
 
 -- The residual of the explicit fit at a control unit.
 private theorem res_fitCoef_of_notMem (Y : ι → ℝ) {i : ι} (hi : i ∉ S) :
     Y i - fitted S X (fitCoef S X Y) i =
-      Y i - groupY Sᶜ Y - fitSlope S X Y ⬝ᵥ (X i - covariateMean Sᶜ X) := by
+      Y i - outcomeMean Sᶜ Y - fitSlope S X Y ⬝ᵥ (X i - covariateMean Sᶜ X) := by
   simp only [fitted, fitCoef, ite_eq_right hi, dotProduct_sub]
   ring
 
 omit [Fintype ι] [DecidableEq ι] [DecidableEq κ] in
 -- Residuals from a group's outcome and covariate means sum to zero over the group.
-theorem sum_groupRes {T : Finset ι} (hT : T.Nonempty) (Y : ι → ℝ) (b : κ → ℝ) :
-    ∑ i ∈ T, (Y i - groupY T Y - b ⬝ᵥ (X i - covariateMean T X)) = 0 := by
+theorem sum_sub_outcomeMean_sub_dotProduct_sub_covariateMean {T : Finset ι} (hT : T.Nonempty)
+    (Y : ι → ℝ) (b : κ → ℝ) :
+    ∑ i ∈ T, (Y i - outcomeMean T Y - b ⬝ᵥ (X i - covariateMean T X)) = 0 := by
   rw [sum_sub_distrib, sum_sub_distrib, ← dotProduct_sum, sum_sub_covariateMean, dotProduct_zero,
-    sub_zero, sum_const, nsmul_eq_mul, groupY, ← mul_assoc,
+    sub_zero, sum_const, nsmul_eq_mul, outcomeMean, ← mul_assoc,
     mul_inv_cancel₀ (Nat.cast_ne_zero.2 hT.card_pos.ne'), one_mul, sub_self]
 
 omit [Fintype ι] [DecidableEq ι] [DecidableEq κ] in
 -- Their covariate-weighted sum over the group.
-theorem sum_groupRes_smul {T : Finset ι} (hT : T.Nonempty) (Y : ι → ℝ) (b : κ → ℝ) :
-    ∑ i ∈ T, (Y i - groupY T Y - b ⬝ᵥ (X i - covariateMean T X)) • X i =
+theorem sum_sub_outcomeMean_sub_dotProduct_sub_covariateMean_smul {T : Finset ι}
+    (hT : T.Nonempty) (Y : ι → ℝ) (b : κ → ℝ) :
+    ∑ i ∈ T, (Y i - outcomeMean T Y - b ⬝ᵥ (X i - covariateMean T X)) • X i =
       ∑ i ∈ T, Y i • (X i - covariateMean T X) - covariateScatter T X *ᵥ b := by
-  have h1 : ∀ i, (Y i - groupY T Y - b ⬝ᵥ (X i - covariateMean T X)) • X i =
-      (Y i - groupY T Y - b ⬝ᵥ (X i - covariateMean T X)) • (X i - covariateMean T X) +
-        (Y i - groupY T Y - b ⬝ᵥ (X i - covariateMean T X)) • covariateMean T X :=
+  have h1 : ∀ i, (Y i - outcomeMean T Y - b ⬝ᵥ (X i - covariateMean T X)) • X i =
+      (Y i - outcomeMean T Y - b ⬝ᵥ (X i - covariateMean T X)) • (X i - covariateMean T X) +
+        (Y i - outcomeMean T Y - b ⬝ᵥ (X i - covariateMean T X)) • covariateMean T X :=
     fun i => by rw [← smul_add, sub_add_cancel]
-  rw [sum_congr rfl fun i _ => h1 i, sum_add_distrib, ← sum_smul, sum_groupRes X hT, zero_smul,
-    add_zero, covariateScatter_mulVec]
+  rw [sum_congr rfl fun i _ => h1 i, sum_add_distrib, ← sum_smul,
+    sum_sub_outcomeMean_sub_dotProduct_sub_covariateMean X hT, zero_smul, add_zero,
+    covariateScatter_mulVec]
   simp only [sub_smul, sum_sub_distrib]
   rw [← smul_sum, sum_sub_covariateMean, smul_zero, sub_zero]
   congr 1
@@ -482,20 +485,21 @@ private theorem normal_fitCoef (hS : S.Nonempty) (hSc : Sᶜ.Nonempty)
   have hA' := (isUnit_iff_isUnit_det _).1 hA
   have h3 : ∑ i ∈ S, (Y i - fitted S X (fitCoef S X Y) i) = 0 := by
     rw [sum_congr rfl fun i hi => res_fitCoef_of_mem X Y hi]
-    exact sum_groupRes X hS Y _
+    exact sum_sub_outcomeMean_sub_dotProduct_sub_covariateMean X hS Y _
   have h3c : ∑ i ∈ Sᶜ, (Y i - fitted S X (fitCoef S X Y) i) = 0 := by
     rw [sum_congr rfl fun i hi => res_fitCoef_of_notMem X Y (mem_compl.1 hi)]
-    exact sum_groupRes X hSc Y _
+    exact sum_sub_outcomeMean_sub_dotProduct_sub_covariateMean X hSc Y _
   refine ⟨by rw [← sum_add_sum_compl S, h3, h3c, add_zero], ?_, h3⟩
   have hS2 : ∑ i ∈ S, (Y i - fitted S X (fitCoef S X Y) i) • X i =
-      ∑ i ∈ S, (Y i - groupY S Y - fitSlope S X Y ⬝ᵥ (X i - covariateMean S X)) • X i :=
+      ∑ i ∈ S, (Y i - outcomeMean S Y - fitSlope S X Y ⬝ᵥ (X i - covariateMean S X)) • X i :=
     sum_congr rfl fun i hi => by rw [res_fitCoef_of_mem X Y hi]
   have hC2 : ∑ i ∈ Sᶜ, (Y i - fitted S X (fitCoef S X Y) i) • X i =
-      ∑ i ∈ Sᶜ, (Y i - groupY Sᶜ Y - fitSlope S X Y ⬝ᵥ (X i - covariateMean Sᶜ X)) • X i :=
+      ∑ i ∈ Sᶜ, (Y i - outcomeMean Sᶜ Y - fitSlope S X Y ⬝ᵥ (X i - covariateMean Sᶜ X)) • X i :=
     sum_congr rfl fun i hi => by rw [res_fitCoef_of_notMem X Y (mem_compl.1 hi)]
-  rw [← sum_add_sum_compl S, hS2, hC2, sum_groupRes_smul X hS, sum_groupRes_smul X hSc,
-    sub_add_sub_comm, ← add_mulVec, fitSlope, mulVec_mulVec, mul_nonsing_inv _ hA', one_mulVec,
-    sub_self]
+  rw [← sum_add_sum_compl S, hS2, hC2,
+    sum_sub_outcomeMean_sub_dotProduct_sub_covariateMean_smul X hS,
+    sum_sub_outcomeMean_sub_dotProduct_sub_covariateMean_smul X hSc, sub_add_sub_comm,
+    ← add_mulVec, fitSlope, mulVec_mulVec, mul_nonsing_inv _ hA', one_mulVec, sub_self]
 
 -- Pythagoras: from a solution of the normal equations, the residual sum of squares grows by the
 -- squared change of the fitted values.
