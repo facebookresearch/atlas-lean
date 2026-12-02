@@ -13,7 +13,6 @@ public import MathlibExt.NumberTheory.TrinomialCoefficient
 import Mathlib.Algebra.Ring.GeomSum
 import Mathlib.Data.Int.ModEq
 import Mathlib.RingTheory.RootsOfUnity.Complex
-import Mathlib.Tactic.ComputeDegree
 import MathlibExt.Combinatorics.Enumerative.TrinomialEvenGenerating
 
 /-!
@@ -107,20 +106,12 @@ private theorem re_phase_trinomial (θ : ℝ) (n x : ℕ) :
   simp only [phase, exp_mul_I, ← ofReal_cos, ← ofReal_sin, add_re, ofReal_re, mul_re,
     I_re, I_im, ofReal_im, mul_zero, zero_mul, sub_zero, add_zero]
 
-private theorem trinomialCoefficient_vanishes (n l : ℕ) (hl : 2 * n < l) :
-    trinomialCoefficient n l = 0 := by
-  change ((1 + X + X ^ 2 : ℕ[X]) ^ n).coeff l = 0
-  apply coeff_eq_zero_of_natDegree_lt
-  refine lt_of_le_of_lt ?_ hl
-  rw [Nat.mul_comm]
-  compute_degree
-
 -- The weighted evaluation expands into one filter value for each coefficient.
 private theorem weighted_trinomial_evaluation (n x : ℕ) (u : ℂ) (hu : u ≠ 0) :
     u ^ (-(x : ℤ)) * (1 + u + u ^ 2) ^ n =
       ∑ l ∈ range (2 * n + 1), (trinomialCoefficient n l : ℂ) * u ^ ((l : ℤ) - x) := by
   rw [eval_trinomial_row, show 2 * (n + 1) = (2 * n + 1) + 1 by omega, sum_range_succ,
-    trinomialCoefficient_vanishes _ _ (by omega), Nat.cast_zero, zero_mul, add_zero, mul_sum]
+    trinomialCoefficient_zero_of_bound _ _ (by omega), Nat.cast_zero, zero_mul, add_zero, mul_sum]
   refine sum_congr rfl fun l _ => ?_
   rw [sub_eq_add_neg, zpow_add₀ hu, zpow_natCast]
   ring
@@ -179,7 +170,7 @@ private theorem sum_filtered_trinomial (n x b : ℕ) (hxb : x < b) :
       have hlarge : 2 * n < x + b * k := by
         by_contra! hle
         exact hk (mem_filter.mpr ⟨hkRange, by omega⟩)
-      rw [trinomialCoefficient_vanishes _ _ hlarge]
+      rw [trinomialCoefficient_zero_of_bound _ _ hlarge]
       simp
 
 /-- **Alternating sums of trinomial coefficients in an arithmetic progression.** Write

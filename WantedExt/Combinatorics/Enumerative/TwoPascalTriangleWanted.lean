@@ -79,7 +79,6 @@ public theorem_wanted sum_trinomialCoefficient_arith_prog (n x b : ℕ) (hxb : x
       z ^ n * (1 / b) * ∑ j ∈ Finset.Icc 1 b,
         w ^ ((j : ℤ) * ((n : ℤ) - x)) * (1 + z * w ^ j + (z * w ^ j)⁻¹) ^ n
 
-
 /-- **Weighted diagonal sums of trinomial coefficients by coefficient extraction.** Write
 $\binom{n}{k}_2$ for the trinomial coefficient, the coefficient of $t^k$ in $(1+t+t^2)^n$,
 $[t^m]\,g$ for the coefficient of $t^m$ in a power series $g$, and $f_k = [t^k]\,f$. For every
