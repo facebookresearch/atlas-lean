@@ -29,25 +29,12 @@ private theorem trueFalseFalse_starts : [true, false, false] ∈ startsTrue :=
 private theorem trueFalseFalse_ends : [true, false, false] ∈ endsFalse :=
   _root_.Language.mem_mul.mpr ⟨[true, false], trivial, [false], rfl, rfl⟩
 
-private theorem mem_containsTrueFalse_iff {w : List Bool} :
-    w ∈ containsTrueFalse ↔ [true, false] <:+: w := by
-  constructor
-  · intro hw
-    obtain ⟨p, hp, b, _, he⟩ := _root_.Language.mem_mul.mp hw
-    obtain ⟨a, _, x, hx, hx'⟩ := _root_.Language.mem_mul.mp hp
-    obtain rfl := (_root_.Language.mem_singleton _ _).mp hx
-    subst p
-    exact ⟨a, b, he⟩
-  · rintro ⟨a, b, hab⟩
-    refine _root_.Language.mem_mul.mpr ⟨a ++ [true, false], ?_, b, trivial, hab⟩
-    exact _root_.Language.mem_mul.mpr ⟨a, trivial, [true, false], rfl, rfl⟩
-
 example : [false, true, false, true] ∈ containsTrueFalse :=
-  mem_containsTrueFalse_iff.mpr (List.infix_append [false] [true, false] [true])
+  mem_infix_generator.mpr (List.infix_append [false] [true, false] [true])
 
 example : [false, true] ∉ containsTrueFalse := by
   intro h
-  have hEq := (mem_containsTrueFalse_iff.mp h).eq_of_length rfl
+  have hEq := (mem_infix_generator.mp h).eq_of_length rfl
   contradiction
 
 private def positiveExample : Language Bool := startsTrue ⊓ endsFalse ⊔ exactlyFalse
@@ -101,7 +88,7 @@ example : ∃ n : ℕ, 0 < n ∧ ∀ u v : List Bool,
 private theorem containsTrueFalse_width_two (u v : List Bool) (hfactor : ∀ x : List Bool,
     x.length = 2 → (x <:+: u ↔ x <:+: v)) :
     u ∈ containsTrueFalse ↔ v ∈ containsTrueFalse :=
-  mem_containsTrueFalse_iff.trans ((hfactor [true, false] rfl).trans mem_containsTrueFalse_iff.symm)
+  mem_infix_generator.trans ((hfactor [true, false] rfl).trans mem_infix_generator.symm)
 
 -- Repeating a third or fourth `true` adds no new width-two factor or shorter boundary.
 example (x : List Bool) (hx : x.length < 2) :
