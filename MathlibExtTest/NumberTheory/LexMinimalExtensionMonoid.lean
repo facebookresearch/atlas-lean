@@ -8,10 +8,29 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import MathlibExt.NumberTheory.BinomidIndexAdd
 import MathlibExt.NumberTheory.BinomidPartialSum
 import MathlibExt.NumberTheory.LexMinimalExtensionMonoid
 
 open MetaMathlibExt
+
+private theorem one_mem_lexMinimalAtoms :
+    (fun _ : ℕ => 1) ∈ {η | IsAtomicBinomidIndex η ∧ IsLexMinimalExtension η} := by
+  refine ⟨isAtomicBinomidIndex_one, isLexMinimalExtension_iff_exists_pos.mpr ⟨1, Nat.one_pos, ?_⟩⟩
+  simpa using isLexMinimalExtensionOf_of_sum_period (isBinomidIndex_const 1)
+    (p := 1) (N := 0) Nat.one_pos (by simp)
+
+-- Two copies of the constant-one atom generate the constant-two extension.
+example : (fun _ : ℕ => 2) ∈
+    AddSubmonoid.closure {η | IsAtomicBinomidIndex η ∧ IsLexMinimalExtension η} := by
+  have h := AddSubmonoid.subset_closure one_mem_lexMinimalAtoms
+  exact add_mem h h
+
+-- Any basis of the monoid must contain the constant-one sequence.
+example (B : Set (ℕ → ℕ)) (hB : IsAddMonoidBasis {η | IsLexMinimalExtension η} B) :
+    (fun _ : ℕ => 1) ∈ B := by
+  rw [(isAddMonoidBasis_lexMinimalExtensions_iff B).mp hB]
+  exact one_mem_lexMinimalAtoms
 
 /-- An empty prefix forces the first summand to equal its zero competitor. -/
 example {η₁ η₂ : ℕ → ℕ} (h : IsLexMinimalExtensionOf (η₁ + η₂) 0)

@@ -92,6 +92,21 @@ public theorem IsLexMinimalExtensionOf.isBinomidIndex {η : ℕ → ℕ} {m : �
     (hη : IsLexMinimalExtensionOf η m) : IsBinomidIndex η :=
   hη.1
 
+/-- **A finite prefix determines its lex-minimal extension.** If two sequences of
+nonnegative integers are lex-minimal extensions of their first `m` entries and agree
+on those entries, then they are equal. -/
+public theorem IsLexMinimalExtensionOf.eq_of_prefix_eq {η γ : ℕ → ℕ} {m : ℕ}
+    (hη : IsLexMinimalExtensionOf η m) (hγ : IsLexMinimalExtensionOf γ m)
+    (hprefix : ∀ i < m, η i = γ i) : η = γ := by
+  rcases hη.2 γ hγ.isBinomidIndex (fun i hi => (hprefix i hi).symm) with h | ⟨i, hi, hlt⟩
+  · exact h
+  rcases hγ.2 η hη.isBinomidIndex hprefix with h | ⟨j, hj, hgt⟩
+  · exact h.symm
+  rcases lt_trichotomy i j with h | rfl | h
+  · exact (hlt.ne (hj i h).symm).elim
+  · exact (lt_asymm hlt hgt).elim
+  · exact (hgt.ne (hi j h).symm).elim
+
 /-- **Lex-minimal extensions.** A sequence $e = (e_1, e_2, \dots)$ of nonnegative integers is a
 lex-minimal extension when, for some $m \ge 0$, it is the lex-minimal extension of
 $(e_1, \dots, e_m)$. The set of all lex-minimal extensions is denoted $L$.
@@ -123,6 +138,21 @@ public theorem isLexMinimalExtensionOf_zero (m : ℕ) :
     funext i
     push Not at h
     simp [h i]
+
+/-- **A lex-minimal extension has a nonempty determining prefix.** A sequence of
+nonnegative integers is a lex-minimal extension exactly when it is the lex-minimal
+extension of its first `m` entries for some `m > 0`. The empty prefix determines only zero,
+which is also the lex-minimal extension of its first entry. -/
+public theorem isLexMinimalExtension_iff_exists_pos {η : ℕ → ℕ} :
+    IsLexMinimalExtension η ↔ ∃ m : ℕ, 0 < m ∧ IsLexMinimalExtensionOf η m := by
+  constructor
+  · rintro ⟨m, hm⟩
+    obtain rfl | hpos := Nat.eq_zero_or_pos m
+    · have heq := hm.eq_of_prefix_eq (isLexMinimalExtensionOf_zero 0) (by simp)
+      exact ⟨1, Nat.one_pos, heq.symm ▸ isLexMinimalExtensionOf_zero 1⟩
+    · exact ⟨m, hpos, hm⟩
+  · rintro ⟨m, _, hm⟩
+    exact ⟨m, hm⟩
 
 /-- **The lex-minimal extension is computed greedily.** Let $m \ge 1$ and let
 $f = (f_1, f_2, \dots)$ be a sequence of nonnegative integers whose first $m$ entries form a
