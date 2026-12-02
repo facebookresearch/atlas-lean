@@ -23,8 +23,8 @@ it is a line; any two distinct common points determine that line.
 
 ## References
 
-* R. A. Johnson, *Modern Geometry: An Elementary Treatise on Geometry of the Triangle and the
-  Circle*, Houghton Mifflin, 1929, §45, pp. 31–32.
+* R. A. Johnson, *Modern Geometry: An Elementary Treatise on the Geometry of the Triangle and
+  the Circle*, Houghton Mifflin, 1929, §45, pp. 31–32.
 * K. S. Kedlaya, [*Geometry Unbound*](https://kskedlaya.org/geometryunbound/gu-060118.pdf), §6.2.
 -/
 
@@ -37,7 +37,8 @@ namespace EuclideanGeometry.Sphere
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- The point on the line of centers at parameter `(d² + r₁² - r₂²) / (2 d²)` from the
-first center to the second, where `d` is the distance between the centers. -/
+first center to the second, where `d` is the distance between distinct centers. When the centers
+coincide the definition returns their common center. -/
 noncomputable def radicalAxisPoint (s t : Sphere E) : E :=
   AffineMap.lineMap s.center t.center
     ((‖t.center - s.center‖ ^ 2 + s.radius ^ 2 - t.radius ^ 2) /
@@ -72,8 +73,8 @@ theorem radicalAxisPoint_mem_line (s t : Sphere E) :
     radicalAxisPoint s t ∈ line[ℝ, s.center, t.center] :=
   AffineMap.lineMap_mem_affineSpan_pair _ _ _
 
-/-- The difference of powers is twice the inner product of the displacement from the
-axis point with the vector from the first center to the second. -/
+/-- For spheres with distinct centers, the difference of powers is twice the inner product
+of the displacement from the axis point with the vector from the first center to the second. -/
 theorem power_sub_power_eq_two_inner (s t : Sphere E) (hc : s.center ≠ t.center) (x : E) :
     s.power x - t.power x =
       2 * ⟪x - radicalAxisPoint s t, t.center - s.center⟫_ℝ := by
