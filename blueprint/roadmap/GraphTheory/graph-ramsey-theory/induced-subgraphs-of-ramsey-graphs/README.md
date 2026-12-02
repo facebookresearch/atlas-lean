@@ -10,3 +10,5 @@
 - [Resolution of Erdős Problem 88](ramsey-graph-induced-edge-counts-holds.md)
 - [Erdős Problem 1031 (regular induced subgraphs)](ramsey-graph-large-regular-induced.md)
 - [Resolution of Erdős Problem 1031](ramsey-graph-large-regular-induced-holds.md)
+- [Erdős Problem 61 (Erdős–Hajnal conjecture)](erdos-hajnal-large-homogeneous-sets.md)
+- [Erdős Problem 82 (large regular induced subgraphs)](regular-induced-subgraphs-beyond-logarithmic-size.md)

@@ -10,6 +10,7 @@
 - [Ordinal partition relation](partition-rel.md)
 - [Erdős Problem 118 for ordinals](partition-ordinal-triangle-implies-cliqu.md)
 - [Erdős Problem 118 fails for ordinals](partition-ordinal-triangle-implies-cliqu-2.md)
+- [Erdős Problem 70 (triple partition relation for the real line)](real-line-triple-partition-relation.md)
 
 ## Related topics
 

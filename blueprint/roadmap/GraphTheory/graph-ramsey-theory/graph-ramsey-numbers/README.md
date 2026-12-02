@@ -30,6 +30,8 @@
 - [Upper bound for R(3, t) (Ajtai–Komlós–Szemerédi, Shearer)](graph-ramsey-three-upper.md)
 - [Kim's triangle-free graphs with small independence number](exists-clique-free-three-indep-num-le.md)
 - [Chromatic number of Kim's triangle-free graphs](exists-clique-free-three-chromatic-numbe.md)
+- [Erdős Problem 77 (limit of the k-th root of diagonal Ramsey numbers)](limit-of-diagonal-ramsey-roots.md)
+- [Erdős Problem 87 (Ramsey numbers of graphs of given chromatic number)](ramsey-numbers-at-fixed-chromatic-number.md)
 
 ## Related topics
 
