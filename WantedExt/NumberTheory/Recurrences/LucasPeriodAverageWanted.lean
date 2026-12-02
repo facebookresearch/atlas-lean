@@ -29,6 +29,7 @@ public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasUSumDvd
 public import MathlibExt.NumberTheory.Recurrences.LucasDoublingDivisibility
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageTwoAdicSums
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageThree
+public import MathlibExt.NumberTheory.Recurrences.LucasPeriodPowersOfTwo
 
 /-!
 # Period lengths modulo `n` and averages of second-order recurrences
@@ -330,21 +331,6 @@ public theorem_wanted not_dvd_lucasU_sum_of_gcd (params : LucasSequenceParams)
     (hnd : IsNondegenerateLucasPair params.p params.q) (hd : 1 < Int.gcd params.p params.q) (n : ℕ)
     (hn0 : 0 < n) (hn : 1 < Nat.gcd n (Int.gcd params.p params.q)) :
     ¬ (n : ℤ) ∣ ∑ i ∈ Finset.Icc 1 n, lucasU params i
-
-/-- **Lucas sums and powers of two for even $P$ and odd $Q$.** Let $U$ be the Lucas sequence
-$U_0 = 0$, $U_1 = 1$, $U_{j+2} = P U_{j+1} - Q U_j$ with $(P, Q)$ nondegenerate, $P$ even and
-$Q$ odd, and let $S$ be the set of positive integers $m$ coprime to $Q$ such that the period of
-$U$ modulo $m$ divides $m$. If $n \equiv 2 \pmod 4$, then $U_1 + \cdots + U_n$ is odd and not
-divisible by $n$. For every $k \ge 0$, $2^k$ is the least element of $S$ divisible by $2^k$.
-
-Source: Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Average of Terms of
-Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, Theorem 2.14
-(`integers-2024-A36-thm-2-14`). -/
-public theorem_wanted lucasU_sum_odd_of_even_p (params : LucasSequenceParams)
-    (hnd : IsNondegenerateLucasPair params.p params.q) (hp : Even params.p) (hq : Odd params.q) :
-    (∀ n, n % 4 = 2 → Odd (∑ i ∈ Finset.Icc 1 n, lucasU params i) ∧
-      ¬ (n : ℤ) ∣ ∑ i ∈ Finset.Icc 1 n, lucasU params i) ∧
-    ∀ k, IsLeast {x | 2 ^ k ∣ x ∧ x ∈ lucasPeriodSet params} (2 ^ k)
 
 /-- **Powers of two when $P \equiv 2$ and $-Q \equiv 1 \pmod 4$.** Let $P$ and $Q \ne 0$ be
 integers forming a nondegenerate Lucas pair with $P \equiv 2 \pmod 4$ and $-Q \equiv 1 \pmod 4$,
