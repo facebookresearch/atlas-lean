@@ -8,7 +8,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Data.Nat.Choose.Central
-public import MathlibExt.Analysis.Ramanujan.HalfParameterPiSeries
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.Topology.Algebra.InfiniteSum.Defs
+import MathlibExt.Analysis.Ramanujan.HalfParameterPiSeries
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
@@ -19,14 +21,13 @@ namespace MathlibExt.Analysis.Ramanujan
 open HalfParameter Finset
 
 private theorem half_mul_four_pow (n : ℕ) :
-    ph (1 / 2) n * 4 ^ n = (n.centralBinom : ℝ) * n.factorial := by
+    (ascPochhammer ℝ n).eval (1 / 2) * 4 ^ n = (n.centralBinom : ℝ) * n.factorial := by
   induction n with
-  | zero => simp [ph]
+  | zero => simp
   | succ n ih =>
     have hc : ((n + 1 : ℕ) : ℝ) * ((n + 1).centralBinom : ℝ) =
         2 * (2 * n + 1) * (n.centralBinom : ℝ) := by exact_mod_cast Nat.succ_mul_centralBinom_succ n
-    rw [show ph (1 / 2) (n + 1) = ph (1 / 2) n * (1 / 2 + n) by simp [ph, prod_range_succ],
-      pow_succ, Nat.factorial_succ]
+    rw [ascPochhammer_succ_eval, pow_succ, Nat.factorial_succ]
     push_cast at hc ⊢
     linear_combination 2 * (2 * n + 1) * ih - n.factorial * hc
 

@@ -25,4 +25,12 @@ example : (6 * 1 + 1 : ℝ) * ((1 : ℕ).centralBinom : ℝ) ^ 3 / 256 = 7 / 32 
 example : (-1 : ℝ) * (6 * 1 + 1) * ((1 : ℕ).centralBinom : ℝ) ^ 3 / 512 = -(7 / 64) := by
   norm_num [Nat.centralBinom, Nat.choose]
 
+example : ¬ HasSum (fun n : ℕ => (6 * n + 1 : ℝ) * (n.centralBinom : ℝ) ^ 3 / 256 ^ n)
+    (5 / Real.pi) := by
+  intro h
+  have := h.unique hasSum_centralBinom_cube_div_256
+  have := Real.pi_pos
+  field_simp at *
+  norm_num at *
+
 end MathlibExtTest.Analysis.Ramanujan
