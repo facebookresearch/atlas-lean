@@ -64,15 +64,17 @@ example :
   simp [hk0] at h
   exact hR.1 h
 
-/-- With exponents `0`, distinct primitive words have equal powers. -/
-example : (List.replicate 0 [0]).flatten = (List.replicate 0 ([1] : List ℕ)).flatten ∧
+/-- With exponents `0`, the distinct primitive words `0` and `1` have equal powers. -/
+example : IsPrimitiveWord ([0] : List ℕ) ∧ IsPrimitiveWord ([1] : List ℕ) ∧
+    (List.replicate 0 [0]).flatten = (List.replicate 0 ([1] : List ℕ)).flatten ∧
     ([0] : List ℕ) ≠ [1] :=
-  ⟨rfl, by decide⟩
+  ⟨isPrimitiveWord_zero, isPrimitiveWord_one, rfl, by decide⟩
 
-/-- Without primitivity, `(00)^1 = 0^2` with distinct bases and exponents. -/
-example : (List.replicate 1 [0, 0]).flatten = (List.replicate 2 ([0] : List ℕ)).flatten ∧
-    ([0, 0] : List ℕ) ≠ [0] :=
-  ⟨rfl, by decide⟩
+/-- Without the primitivity of `00`, `(00)^1 = 0^2` with distinct bases and exponents. -/
+example : ¬IsPrimitiveWord ([0, 0] : List ℕ) ∧ IsPrimitiveWord ([0] : List ℕ) ∧
+    (List.replicate 1 [0, 0]).flatten = (List.replicate 2 ([0] : List ℕ)).flatten ∧
+    ([0, 0] : List ℕ) ≠ [0] ∧ 1 ≠ 2 :=
+  ⟨not_isPrimitiveWord_zero_zero, isPrimitiveWord_zero, rfl, by decide, by decide⟩
 
 /--
 info: 'MetaMathlibExt.exists_isPrimitiveWord_and_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
