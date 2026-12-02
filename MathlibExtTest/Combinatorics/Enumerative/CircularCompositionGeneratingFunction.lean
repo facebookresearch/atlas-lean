@@ -57,7 +57,8 @@ open PowerSeries
 -- The empty tuple contributes 1 in residue zero, even if no positive parts are allowed.
 example :
     coeff 0 (PowerSeries.mk (fun n => (compositionCountMod (setMultiplicity ∅) 2 0 n : ℚ))) =
-      coeff 0 (partSeries (setMultiplicity ∅) ^ 0 * (1 - partSeries (setMultiplicity ∅) ^ 2)⁻¹) := by
+      coeff 0 (partSeries (setMultiplicity ∅) ^ 0 *
+        (1 - partSeries (setMultiplicity ∅) ^ 2)⁻¹) := by
   trans (1 : ℚ)
   · rw [coeff_mk]
     exact_mod_cast (show compositionCountMod (setMultiplicity ∅) 2 0 0 = 1 by
@@ -71,7 +72,8 @@ example :
 -- on the rational side the coefficient comes from the first nonconstant term of (1-X²)⁻¹.
 example :
     coeff 3 (PowerSeries.mk (fun n => (compositionCountMod (setMultiplicity {1}) 2 1 n : ℚ))) =
-      coeff 3 (partSeries (setMultiplicity {1}) ^ 1 * (1 - partSeries (setMultiplicity {1}) ^ 2)⁻¹) := by
+      coeff 3 (partSeries (setMultiplicity {1}) ^ 1 *
+        (1 - partSeries (setMultiplicity {1}) ^ 2)⁻¹) := by
   trans (1 : ℚ)
   · rw [coeff_mk]
     exact_mod_cast (show compositionCountMod (setMultiplicity {1}) 2 1 3 = 1 by

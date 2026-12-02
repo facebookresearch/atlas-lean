@@ -348,8 +348,7 @@ private theorem circularCount_conv (μ : ℕ → ℕ) {m q : ℕ} (hq : q < m) (
 
 -- Linear coefficient bridge: finitely supported exponents, positive tuples, and compositions.
 
-/-- **Coefficients of the part series.** The constant coefficient is zero; at every positive
-degree `d`, the coefficient is the multiplicity of the part `d`. -/
+-- Coefficients of the part series, obtained from its defining `PowerSeries.mk`.
 public theorem coeff_partSeries (μ : ℕ → ℕ) (d : ℕ) :
     PowerSeries.coeff d (partSeries μ) = if d = 0 then 0 else (μ d : ℚ) := by
   simp [partSeries]
