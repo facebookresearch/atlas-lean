@@ -5,7 +5,9 @@ Actions of monoids and groups on sets in general: orbits, stabilizers and the or
 - [Stabilizer of a point under a group action](stabilizer-group-action.md)
 - [The orbits of a group action partition the set acted on](orbits-partition.md)
 - [Action of a monoid or a group on a set](group-action.md)
+- [Orbit of a point under a group action](orbit.md)
 - [An orbit is in bijection with the cosets of the stabilizer](orbit-in-bijection-with-cosets-of-stabilizer.md)
+- [Transitive action](transitive-action.md)
 - [A group action is a homomorphism to the symmetric group](action-as-homomorphism-to-symmetric-group.md)
 - [The kernel of the action on cosets is the normal core](kernel-of-action-on-cosets-is-normal-core.md)
 

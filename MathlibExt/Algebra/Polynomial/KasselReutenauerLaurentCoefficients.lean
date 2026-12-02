@@ -21,7 +21,8 @@ import Mathlib.Tactic.LinearCombination
 For `n ≥ 1`, the absolute coefficient sum of the Laurent polynomial `Cₙ(q) / qⁿ` is four times
 the number of odd divisors of `n`. We obtain a weighted sum of Chebyshev partial sums by
 cancelling the even-divisor endpoints of the divisor-count formula. Each odd divisor then
-contributes two signed pairs of monomials, with disjoint support between the pairs.
+contributes two signed pairs of monomials, with disjoint support between the pairs. For $n\ge 1$,
+splitting those divisors by the sign of $r_n(d)$ gives a difference of sums of the $F_k$.
 Consequently, for `n ≥ 1`, the Kassel–Reutenauer polynomial equals the `(n - 1)`st Chebyshev
 partial sum exactly when `n` is a power of two: that partial sum accounts for just the contribution
 of the divisor `1`.
@@ -29,10 +30,11 @@ of the divisor `1`.
 ## References
 
 * Christian Kassel and Christophe Reutenauer, *Pairs of Intertwined Integer Sequences*,
-  Journal of Integer Sequences 29 (2026), Article 26.4.4, pp. 1–25, Lemma 14, Theorem 16,
+  Journal of Integer Sequences 29 (2026), Article 26.4.4, pp. 1–25, Lemma 14, Theorem 16 (p. 14),
   Corollary 17 (the power-of-two criterion, numbered Corollary 4.5 in the preprint), Lemma 22,
   Theorem 23, Corollary 24, and Lemma 26. We derive the odd-divisor formula directly from the
   divisor counts, then use the exponent uniqueness argument of Lemma 22.
+  https://cs.uwaterloo.ca/journals/JIS/VOL29/Kassel/kas20.pdf
 * Christian Kassel and Christophe Reutenauer, *Complete determination of the zeta function of the
   Hilbert scheme of n points on a two-dimensional torus*, The Ramanujan Journal 46 (2018),
   pp. 633–655, Theorem 1.3 (divisor counts) and Lemma 3.5(ii) (exponent uniqueness).
@@ -231,6 +233,36 @@ private theorem kasselReutenauerPoly_eq_odd_prefixes (n : ℕ) (hn : 1 ≤ n) :
   rw [hodd _ (Finset.mem_filter.mp hd).2]
   simp only [divisorEndpoint, before]
   ring_nf
+
+/-- **Odd-divisor formula for the Kassel–Reutenauer polynomials.** Let $n \ge 1$, and for each
+odd divisor $d$ of $n$ put $r_n(d) = n/d - (d+1)/2$, an integer. Then the Kassel–Reutenauer
+polynomial $\bar P_n$ satisfies
+$$
+\bar P_n(X) = \sum_{d \mid n,\ d \text{ odd},\ r_n(d) \ge 0} F_{r_n(d)}(X) -
+\sum_{d \mid n,\ d \text{ odd},\ r_n(d) < 0} F_{-r_n(d)-1}(X),
+$$
+where $F_r(X) = 1 + \sum_{k=1}^{r} \bar T_k(X)$ is the partial sum of the monic Chebyshev
+polynomials $\bar T_k$.
+
+Source: C. Kassel and C. Reutenauer, *Pairs of Intertwined Integer Sequences*,
+Journal of Integer Sequences 29 (2026), Article 26.4.4, Theorem 16 (p. 14)
+(`jis-2026-26.4.4-thm-16`). -/
+public theorem kasselReutenauerPoly_eq_oddDivisor_sum (n : ℕ) (hn : 1 ≤ n) :
+    kasselReutenauerPoly n =
+      ∑ d ∈ (Nat.divisors n).filter (fun d => Odd d ∧ 0 ≤ ((n / d : ℕ) : ℤ) - ((d + 1) / 2 : ℕ)),
+          chebyshevCPartialSum (((n / d : ℕ) : ℤ) - ((d + 1) / 2 : ℕ)).toNat -
+        ∑ d ∈ (Nat.divisors n).filter (fun d => Odd d ∧ ((n / d : ℕ) : ℤ) - ((d + 1) / 2 : ℕ) < 0),
+          chebyshevCPartialSum (-(((n / d : ℕ) : ℤ) - ((d + 1) / 2 : ℕ)) - 1).toNat := by
+  classical
+  have hsign (r : ℤ) : 0 ≤ -r - 1 ↔ r < 0 := by omega
+  rw [kasselReutenauerPoly_eq_odd_prefixes n hn, Finset.sum_sub_distrib]
+  simp only [divisorEndpoint, Int.natCast_ediv, Int.natCast_add, Nat.cast_one, Nat.cast_ofNat]
+  congr 1
+  · rw [← Finset.filter_filter, Finset.sum_filter (s := n.divisors.filter Odd)]
+    exact Finset.sum_congr rfl fun _ _ => rfl
+  · rw [← Finset.filter_filter, Finset.sum_filter (s := n.divisors.filter Odd)]
+    refine Finset.sum_congr rfl fun _ _ => ?_
+    simp only [chebyshevPrefix, hsign]
 
 private noncomputable def monomialPair (a : ℤ) : LaurentPolynomial ℤ := T a + T (-a)
 
