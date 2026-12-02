@@ -78,9 +78,9 @@ duplicate edges in either orientation, no self-loops, endpoints in range). -/
 def WellFormed (i : AllKSimplicialRecognitionInstance) : Prop :=
   i.2.Nodup ∧ ∀ e ∈ i.2, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2
 
-/-- `G` is all-`k`-simplicial: for every vertex `v`, the neighborhood of `v` is partitioned into
-at most `k` cliques, given by a labeling `c` of the neighbors of `v` with `k` labels in which any
-two distinct neighbors with the same label are adjacent. -/
+/-- A graph `G` on `Fin n` is all-`k`-simplicial: for every vertex `v`, the neighborhood of `v`
+can be partitioned into at most `k` cliques, given by a labeling `c` of the neighbors of `v` with
+`k` labels in which any two distinct neighbors with the same label are adjacent. -/
 def IsAllKSimplicial {n : ℕ} (k : ℕ) (G : SimpleGraph (Fin n)) : Prop :=
   ∀ v : Fin n, ∃ c : {a : Fin n // G.Adj v a} → Fin k, ∀ a b : {a : Fin n // G.Adj v a},
     a ≠ b → c a = c b → G.Adj a b
