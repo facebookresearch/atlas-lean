@@ -965,20 +965,44 @@ private abbrev homThreeResidue (i : Fin 2) :
 private lemma threeFirst_zsmul : threeFirst = (3 : ℤ) • firstCoordinate := by
   simp only [threeFirst, thirdId, Preadditive.comp_zsmul, Category.comp_id]
 
+private abbrev homThreePreviousOne (z : HomThree.X (-1)) : V 1 ⟶ V 1 := by
+  change PThree.X (-1) ⟶ QThree.X (1 + (-1))
+  exact homThreePi (-1) z 1
+
+private abbrev homThreePreviousZero (z : HomThree.X (-1)) : V 2 ⟶ V 1 := by
+  change PThree.X (-(0 : ℤ)) ⟶ QThree.X (0 + (-1))
+  exact homThreePi (-1) z 0
+
 private lemma homThree_d_coordinate (z : HomThree.X (-1)) :
     homThreePi 0 ((HomThree.d (-1) 0).hom z) 0 =
-      (3 : ℤ) • (firstCoordinate ≫ (homThreePi (-1) z 1 : V 1 ⟶ V 1) +
-        (homThreePi (-1) z 0 : V 2 ⟶ V 1)) := by
-  have h := homCochainComplex_d_v PThree QThree (-1) 0 (by omega) z 0 0 (by omega)
-  change (((HomThree.d (-1) 0).hom z).v 0 0 (by omega)) =
-    (PThree.d 0 (-1) : V 2 ⟶ V 1) ≫ (z.v 1 0 (by omega) : V 1 ⟶ V 1) +
-      (0 : ℤ).negOnePow • ((z.v 0 (-1) (by omega) : V 2 ⟶ V 1) ≫
-        (QThree.d (-1) 0 : V 1 ⟶ V 1)) at h
+      (3 : ℤ) • (firstCoordinate ≫ homThreePreviousOne z + homThreePreviousZero z) := by
+  let pD : V 2 ⟶ V 1 := by
+    change PThree.X 0 ⟶ PThree.X (-1)
+    exact PThree.d 0 (-1)
+  let qD : V 1 ⟶ V 1 := by
+    change QThree.X (-1) ⟶ QThree.X 0
+    exact QThree.d (-1) 0
+  have hpD : pD = threeFirst := by
+    change PThree.d 0 (-1) = threeFirst
+    exact pThree_d_zero_neg_one
+  have hqD : qD = thirdId := by
+    change QThree.d (-1) 0 = thirdId
+    exact qThree_d_neg_one_zero
+  have h := heq_of_eq
+    (homCochainComplex_d_v PThree QThree (-1) 0 (by omega) z 0 0 (by omega))
+  change HEq (((HomThree.d (-1) 0).hom z).v 0 0 (by omega))
+    (pD ≫ homThreePreviousOne z +
+      (0 : ℤ).negOnePow • (homThreePreviousZero z ≫ qD)) at h
   have hs : (0 : ℤ).negOnePow = 1 := by decide
-  rw [pThree_d_zero_neg_one, qThree_d_neg_one_zero, hs, one_smul,
+  rw [hpD, hqD, hs, one_smul,
     threeFirst_zsmul, thirdId, Preadditive.zsmul_comp, Preadditive.comp_zsmul,
     Category.comp_id] at h
-  simpa only [homThreePi, homCochainPiEquiv_apply, zsmul_add] using h
+  have hsum := smul_add (3 : ℤ) (firstCoordinate ≫ homThreePreviousOne z)
+    (homThreePreviousZero z)
+  have hh := h.trans (heq_of_eq hsum.symm)
+  change HEq (homThreePi 0 ((HomThree.d (-1) 0).hom z) 0)
+    ((3 : ℤ) • (firstCoordinate ≫ homThreePreviousOne z + homThreePreviousZero z)) at hh
+  exact eq_of_heq hh
 
 private lemma homThree_d_residue (i : Fin 2) :
     HomThree.d (-1) 0 ≫ homThreeResidue i = 0 := by
@@ -1059,14 +1083,16 @@ private abbrev secondBoundaryThree : HomThree.X (-1) :=
 private lemma firstBoundaryThree_d :
     (HomThree.d (-1) 0).hom firstBoundaryThree = (3 : ℤ) • firstCochainThree := by
   apply homThreeDegreeZero_ext
-  simp only [homThree_d_coordinate, map_zsmul, AddEquiv.apply_symm_apply,
+  simp only [homThree_d_coordinate, homThreePreviousOne, homThreePreviousZero,
+    map_zsmul, AddEquiv.apply_symm_apply,
     firstBoundaryThreeFamily, firstCochainThreeFamily, dite_eq_left,
     dite_eq_right (by decide : (0 : ℤ) ≠ 1), Category.comp_id, add_zero, Pi.smul_apply]
 
 private lemma secondBoundaryThree_d :
     (HomThree.d (-1) 0).hom secondBoundaryThree = (3 : ℤ) • secondCochainThree := by
   apply homThreeDegreeZero_ext
-  simp only [homThree_d_coordinate, map_zsmul, AddEquiv.apply_symm_apply,
+  simp only [homThree_d_coordinate, homThreePreviousOne, homThreePreviousZero,
+    map_zsmul, AddEquiv.apply_symm_apply,
     secondBoundaryThreeFamily, secondCochainThreeFamily, dite_eq_left,
     dite_eq_right (by decide : (1 : ℤ) ≠ 0), Limits.comp_zero, zero_add, Pi.smul_apply]
 
@@ -1594,6 +1620,8 @@ private lemma secondInjectionThree_first : secondInjectionThree ≫ firstCoordin
     firstCoordinate, secondInjectionThree, ModuleCat.hom_zero, LinearMap.zero_apply,
     Pi.zero_apply]
   norm_num
+  change (0 : ℤ) = (0 : Fin 1 → ℤ) i
+  exact (Pi.zero_apply i).symm
 
 private lemma secondInjectionThree_cycle : secondInjectionThree ≫ PThree.d 0 (-1) = 0 := by
   rw [pThree_d_zero_neg_one]
@@ -1749,7 +1777,9 @@ private lemma positiveYonedaThree_nonzero : positiveYonedaThree ≠ 0 := by
   exact (by decide : (0 : ZMod 3) ≠ 1) (hd.symm.trans firstClassThree_decode_zero)
 
 private lemma positiveYonedaThree_order : (3 : ℤ) • positiveYonedaThree = 0 := by
-  apply (AddCommGrpCat.mono_iff_injective UCTThreeF).mp inferInstance
+  apply (AddCommGrpCat.mono_iff_injective UCTThreeF).mp (by
+    change Mono UCTThree.f
+    infer_instance)
   change UCTThreeF.hom ((3 : ℤ) • positiveYonedaThree) = UCTThreeF.hom 0
   have hl : UCTThreeF.hom positiveYonedaThree = ULift.up firstClassThree :=
     positiveYonedaThree_left
