@@ -4,7 +4,9 @@
 
 ## Depends on
 
-A sampled surface, a specified sampling-density condition and homeomorphism.
+- [Homeomorphism](../../../../Topology/topological-spaces/homeomorphism.md)
+
+A sampled surface and a specified sampling-density condition.
 
 ## Proof depends on
 
@@ -12,7 +14,7 @@ The question does not assume an answer.
 
 ## Expansion
 
-Specify the sampling condition near edges and corners and the class of surfaces. Small distance to the samples alone is not a homeomorphism guarantee.
+Specify the sampling condition near edges and corners and the class of surfaces.
 
 ## Sources
 

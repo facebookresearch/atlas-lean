@@ -7,6 +7,7 @@
 ## Depends on
 
 - [Simple polygons](../../polygons-and-triangulations/simple-polygons.md)
+- [Diagonals and triangulations of a simple polygon](../../polygons-and-triangulations/diagonals-and-triangulations-of-a-simple-polygon.md)
 
 ## Proof depends on
 
