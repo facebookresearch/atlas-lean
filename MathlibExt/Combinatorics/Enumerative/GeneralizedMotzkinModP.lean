@@ -61,72 +61,97 @@ coefficients in the statements that use this polynomial. -/
 @[expose] public noncomputable def linearLaurent (α β γ : ℤ) : LaurentPolynomial ℤ :=
   C α * T (-1) + C β + C γ * T 1
 
-/-- **Constant coefficient of the linear Laurent polynomial.** The coefficients at
-exponents `-1` and `1` do not contribute to the constant coefficient. -/
-public theorem linearLaurent_coeff_zero (α β γ : ℤ) :
-    (linearLaurent α β γ).coeff 0 = β := by
-  rw [linearLaurent, ← single_eq_C_mul_T, ← single_eq_C_mul_T, ← single_eq_C]
-  simp only [AddMonoidAlgebra.coeff_add, Finsupp.add_apply, AddMonoidAlgebra.coeff_single,
-    Finsupp.single_apply]
-  norm_num
+open Polynomial in
+-- In the middle coefficient, a power from the expanded factor has index divisible by p.
+-- The other factor has degree at most 2*d, so its index must be d.
+private theorem middleCoeff_append_digit {p : ℕ} (hp : p.Prime)
+    (P : (ZMod p)[X]) (hP : P.natDegree ≤ 2) (u d : ℕ) (hd : d < p) :
+    (P ^ (u * p + d)).coeff (u * p + d) = (P ^ u).coeff u * (P ^ d).coeff d := by
+  let : Fact p.Prime := ⟨hp⟩
+  have hdeg : (P ^ d).natDegree ≤ 2 * d := by
+    simpa only [Nat.mul_comm] using natDegree_pow_le_of_le d hP
+  rw [pow_add, pow_mul, ← ZMod.expand_card, mul_comm (expand (ZMod p) p (P ^ u)), coeff_mul]
+  rw [Finset.sum_eq_single_of_mem (d, u * p) (Finset.mem_antidiagonal.mpr (Nat.add_comm ..))]
+  · rw [coeff_expand_mul hp.pos, mul_comm]
+  · rintro ⟨i, j⟩ hij hne
+    have hij' := Finset.mem_antidiagonal.mp hij
+    by_cases hi : 2 * d < i
+    · rw [coeff_eq_zero_of_natDegree_lt (hdeg.trans_lt hi), zero_mul]
+    by_cases hj : p ∣ j
+    · have he := congrArg (· % p) hij'
+      rw [Nat.add_mod, Nat.mod_eq_zero_of_dvd hj, Nat.add_zero, Nat.mod_mod,
+        Nat.mul_add_mod_self_right, Nat.mod_eq_of_lt hd] at he
+      have hid : i = d := by
+        by_cases hip : i < p
+        · rwa [Nat.mod_eq_of_lt hip] at he
+        · rw [Nat.mod_eq_sub_mod (by omega : p ≤ i), Nat.mod_eq_of_lt (by omega)] at he
+          omega
+      exact (hne (Prod.ext hid (by omega))).elim
+    · rw [coeff_expand hp.pos, ite_eq_right hj, mul_zero]
 
-namespace constantTermLinearCombination_small_last_digit
+open Polynomial in
+private theorem weightedQuadratic_natDegree_le {p : ℕ} (α β γ : ZMod p) :
+    (Polynomial.C γ * X ^ 2 + Polynomial.C β * X + Polynomial.C α).natDegree ≤ 2 := by
+  have h₁ : (Polynomial.C γ * X ^ 2).natDegree ≤ 2 := natDegree_C_mul_X_pow_le γ 2
+  have h₂ : (Polynomial.C β * X).natDegree ≤ 1 := by
+    simpa only [pow_one] using natDegree_C_mul_X_pow_le β 1
+  exact natDegree_add_le_of_degree_le (natDegree_add_le_of_degree_le h₁ (h₂.trans (by decide)))
+    (by rw [natDegree_C]; decide)
 
-/-- Each multiplication by the trinomial moves an exponent by at most one. -/
-private theorem coeff_pow_eq_zero (α β γ : ℤ) (r : ℕ) (j : ℤ) (hj : r < j.natAbs) :
-    (linearLaurent α β γ ^ r).coeff j = 0 := by
-  induction r generalizing j with
-  | zero =>
-    have hj' : j ≠ 0 := Int.natAbs_pos.mp hj
-    change (Finsupp.single (0 : ℤ) (1 : ℤ)) j = 0
-    exact Finsupp.single_eq_of_ne hj'
-  | succ r ih =>
-    rw [pow_succ]
-    nth_rw 2 [linearLaurent]
-    rw [← single_eq_C_mul_T α (-1), ← single_eq_C_mul_T γ 1, ← single_eq_C β]
-    simp only [mul_add, AddMonoidAlgebra.coeff_add,
-      Finsupp.add_apply, AddMonoidAlgebra.coeff_mul_single_apply]
-    rw [ih _ (by omega), ih _ (by omega), ih _ (by omega)]
-    simp
-
-/-- In characteristic `p`, only the constant monomial of `f` can contribute when the
-exponents of `g` have absolute value less than `p`. -/
-private theorem coeff_zero_pow_prime_mul {p : ℕ} [Fact p.Prime]
-    (f g : LaurentPolynomial (ZMod p)) (hg : ∀ j : ℤ, p ≤ j.natAbs → g.coeff j = 0) :
-    (f ^ p * g).coeff 0 = f.coeff 0 * g.coeff 0 := by
-  let : CharP (LaurentPolynomial (ZMod p)) p :=
-    charP_of_injective_ringHom (f := C) AddMonoidAlgebra.single_right_injective p
-  induction f using LaurentPolynomial.induction_on' with
-  | add f₁ f₂ h₁ h₂ =>
-    simp only [add_pow_char, add_mul, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, h₁, h₂]
-  | C_mul_T j v =>
-    rw [← single_eq_C_mul_T, AddMonoidAlgebra.single_pow,
-      AddMonoidAlgebra.coeff_single_mul_apply, ZMod.pow_card, nsmul_eq_mul, add_zero]
-    by_cases hj : j = 0
-    · simp [hj]
-    · rw [hg _ (by
-        simpa only [Int.natAbs_neg, Int.natAbs_mul, Int.natAbs_natCast] using
-          Nat.le_mul_of_pos_right p (Int.natAbs_pos.mpr hj))]
-      simp only [AddMonoidAlgebra.coeff_single, Finsupp.single_apply, ite_eq_right hj, mul_zero,
-        zero_mul]
-
-/-- Appending one digit to the exponent multiplies the constant term by its digit factor. -/
-private theorem append_digit (α β γ : ℤ) {p : ℕ} (hp : p.Prime) (u d : ℕ) (hd : d < p) :
+private theorem linearLaurent_append_digit (α β γ : ℤ) {p : ℕ} (hp : p.Prime)
+    (u d : ℕ) (hd : d < p) :
     let f := linearLaurent α β γ
     (f ^ (u * p + d)).coeff 0 ≡ (f ^ u).coeff 0 * (f ^ d).coeff 0 [ZMOD p] := by
-  intro f
-  let : Fact p.Prime := ⟨hp⟩
-  let reduce := AddMonoidAlgebra.mapRingHom ℤ (Int.castRingHom (ZMod p))
+  dsimp only
   rw [← ZMod.intCast_eq_intCast_iff, Int.cast_mul]
-  change (reduce (f ^ (u * p + d))).coeff 0 =
-    (reduce (f ^ u)).coeff 0 * (reduce (f ^ d)).coeff 0
-  rw [pow_add, pow_mul, map_mul, map_pow]
-  apply coeff_zero_pow_prime_mul
-  intro j hj
-  change ((f ^ d).coeff j : ZMod p) = 0
-  rw [coeff_pow_eq_zero _ _ _ _ _ (hd.trans_le hj), Int.cast_zero]
+  simp only [linearLaurent, cast_linearLaurentForm_pow_coeff_zero]
+  exact middleCoeff_append_digit hp _ (weightedQuadratic_natDegree_le (α : ZMod p) β γ) u d hd
 
-end constantTermLinearCombination_small_last_digit
+private theorem centralTrinomial_append_digit (a b : ℤ) {p : ℕ} (hp : p.Prime)
+    (u d : ℕ) (hd : d < p) :
+    centralTrinomial a b (u * p + d) ≡
+      centralTrinomial a b u * centralTrinomial a b d [ZMOD p] := by
+  rw [← ZMod.intCast_eq_intCast_iff, Int.cast_mul]
+  simp only [centralTrinomial_cast_eq_coeff]
+  exact middleCoeff_append_digit hp _ (weightedQuadratic_natDegree_le (a : ZMod p) b a) u d hd
+
+/-- **Digit decomposition without a carry for shifted sums.** Let `a` be an integer sequence
+whose values multiply modulo the prime `p` when a base-`p` digit is appended. Form `n` by
+appending `m < p`, a block of `k` digits `p - 1`, and a last digit `d` to `q`. If `d + h < p`,
+then the sum with weights `c` over the shifts from `0` through `h` is congruent to the same sum
+at `d` times the prefix factor. The factor is the value at `(n - d) / p`, or equivalently
+`a q * a m * a (p - 1) ^ k` modulo `p`. -/
+public theorem linearCombination_no_carry_of_append_digit {a : ℕ → ℤ}
+    (c : ℕ → ℤ) (h p q m k n₀ n : ℕ) (hp : p.Prime) (hm : m < p) (hsmall : n₀ + h < p)
+    (hn : n = ((q * p + m) * p ^ k + (p ^ k - 1)) * p + n₀)
+    (digit : ∀ u d, d < p → a (u * p + d) ≡ a u * a d [ZMOD p]) :
+    let b := fun r : ℕ => ∑ i ∈ Finset.range (h + 1), c i * a (r + i)
+    (b n ≡ a q * a m * a (p - 1) ^ k * b n₀ [ZMOD p]) ∧
+      (b n ≡ a ((n - n₀) / p) * b n₀ [ZMOD p]) := by
+  intro b
+  let highDigits (j : ℕ) := (q * p + m) * p ^ j + (p ^ j - 1)
+  have hHighDigits (j : ℕ) : a (highDigits j) ≡ a q * a m * a (p - 1) ^ j [ZMOD p] := by
+    induction j with
+    | zero => simpa [highDigits] using digit q m hm
+    | succ j ih =>
+      have hpow := Nat.sub_add_cancel (Nat.one_le_pow j p hp.pos)
+      have hmul := congrArg (· * p) hpow
+      simp only [Nat.add_mul, Nat.one_mul] at hmul
+      have hs : highDigits (j + 1) = highDigits j * p + (p - 1) := by
+        simp only [highDigits, pow_succ, Nat.add_mul, Nat.mul_assoc]
+        omega
+      rw [hs, pow_succ, ← mul_assoc]
+      exact (digit _ _ (Nat.sub_lt hp.pos Nat.one_pos)).trans (ih.mul_right _)
+  have hshift : b n ≡ a (highDigits k) * b n₀ [ZMOD p] := by
+    dsimp only [b]
+    rw [Finset.mul_sum]
+    apply Int.ModEq.sum
+    intro i hi
+    have hi' := Finset.mem_range.mp hi
+    rw [show n + i = highDigits k * p + (n₀ + i) by rw [hn, Nat.add_assoc]]
+    simpa only [mul_left_comm] using (digit (highDigits k) (n₀ + i) (by omega)).mul_left (c i)
+  refine ⟨hshift.trans ((hHighDigits k).mul_right _), ?_⟩
+  simpa only [hn, Nat.add_sub_cancel, Nat.mul_div_cancel _ hp.pos, highDigits] using hshift
 
 set_option linter.unusedVariables false in
 /-- **Digit formula for shifted sums of constant terms, small last digit.** Let $\alpha$, $\beta$,
@@ -155,74 +180,8 @@ public theorem constantTermLinearCombination_small_last_digit
     (b n ≡ a q * a m * a (p - 1) ^ k *
         (∑ i ∈ Finset.range (h + 1), c i * a (n₀ + i)) [ZMOD p]) ∧
       (b n ≡ a ((n - n₀) / p) * b n₀ [ZMOD p]) := by
-  intro a b
-  let highDigits (j : ℕ) := (q * p + m) * p ^ j + (p ^ j - 1)
-  have digit (u d : ℕ) (hd : d < p) : a (u * p + d) ≡ a u * a d [ZMOD p] :=
-    constantTermLinearCombination_small_last_digit.append_digit α β γ hp u d hd
-  have hHighDigits (j : ℕ) : a (highDigits j) ≡ a q * a m * a (p - 1) ^ j [ZMOD p] := by
-    induction j with
-    | zero => simpa [highDigits] using digit q m hm
-    | succ j ih =>
-      have hpow := Nat.sub_add_cancel (Nat.one_le_pow j p hp.pos)
-      have hmul := congrArg (· * p) hpow
-      simp only [Nat.add_mul, Nat.one_mul] at hmul
-      have hs : highDigits (j + 1) = highDigits j * p + (p - 1) := by
-        simp only [highDigits, pow_succ, Nat.add_mul, Nat.mul_assoc]
-        omega
-      rw [hs, pow_succ, ← mul_assoc]
-      exact (digit _ _ (Nat.sub_lt hp.pos Nat.one_pos)).trans (ih.mul_right _)
-  have hshift : b n ≡ a (highDigits k) * b n₀ [ZMOD p] := by
-    dsimp only [b]
-    rw [Finset.mul_sum]
-    apply Int.ModEq.sum
-    intro i hi
-    have hi' := Finset.mem_range.mp hi
-    rw [show n + i = highDigits k * p + (n₀ + i) by rw [hn, Nat.add_assoc]]
-    simpa only [mul_left_comm] using (digit (highDigits k) (n₀ + i) (by omega)).mul_left (c i)
-  refine ⟨hshift.trans ((hHighDigits k).mul_right _), ?_⟩
-  simpa only [hn, Nat.add_sub_cancel, Nat.mul_div_cancel _ hp.pos, highDigits] using hshift
-
-open Polynomial in
--- In the middle coefficient, a power from the expanded factor has index divisible by p.
--- The other factor has degree at most 2*d, so its index must be d.
-private theorem centralTrinomial_append_digit (a b : ℤ) {p : ℕ} (hp : p.Prime)
-    (u d : ℕ) (hd : d < p) :
-    centralTrinomial a b (u * p + d) ≡
-      centralTrinomial a b u * centralTrinomial a b d [ZMOD p] := by
-  let : Fact p.Prime := ⟨hp⟩
-  let P : (ZMod p)[X] :=
-    Polynomial.C (a : ZMod p) * X ^ 2 + Polynomial.C (b : ZMod p) * X + Polynomial.C (a : ZMod p)
-  have hdeg : (P ^ d).natDegree ≤ 2 * d := by
-    rw [Nat.mul_comm]
-    apply natDegree_pow_le_of_le
-    dsimp only [P]
-    have h₁ : (Polynomial.C (a : ZMod p) * X ^ 2).natDegree ≤ 2 :=
-      (natDegree_C_mul_le _ _).trans (by simp)
-    have h₂ : (Polynomial.C (b : ZMod p) * X).natDegree ≤ 2 :=
-      (natDegree_C_mul_le _ _).trans (by simp)
-    exact natDegree_add_le_of_degree_le (natDegree_add_le_of_degree_le h₁ h₂)
-      (by rw [natDegree_C]; decide)
-  rw [← ZMod.intCast_eq_intCast_iff, Int.cast_mul]
-  simp only [centralTrinomial_cast_eq_coeff]
-  change (P ^ (u * p + d)).coeff (u * p + d) = (P ^ u).coeff u * (P ^ d).coeff d
-  rw [pow_add, pow_mul, ← ZMod.expand_card, mul_comm (expand (ZMod p) p (P ^ u)), coeff_mul]
-  rw [Finset.sum_eq_single_of_mem (d, u * p) (Finset.mem_antidiagonal.mpr (Nat.add_comm ..))]
-  · rw [coeff_expand_mul hp.pos, mul_comm]
-  · rintro ⟨i, j⟩ hij hne
-    have hij' := Finset.mem_antidiagonal.mp hij
-    by_cases hi : 2 * d < i
-    · rw [coeff_eq_zero_of_natDegree_lt (hdeg.trans_lt hi), zero_mul]
-    by_cases hj : p ∣ j
-    · have he := congrArg (· % p) hij'
-      rw [Nat.add_mod, Nat.mod_eq_zero_of_dvd hj, Nat.add_zero, Nat.mod_mod,
-        Nat.mul_add_mod_self_right, Nat.mod_eq_of_lt hd] at he
-      have hid : i = d := by
-        by_cases hip : i < p
-        · rwa [Nat.mod_eq_of_lt hip] at he
-        · rw [Nat.mod_eq_sub_mod (by omega : p ≤ i), Nat.mod_eq_of_lt (by omega)] at he
-          omega
-      exact (hne (Prod.ext hid (by omega))).elim
-    · rw [coeff_expand hp.pos, ite_eq_right hj, mul_zero]
+  exact linearCombination_no_carry_of_append_digit (a := fun r => (linearLaurent α β γ ^ r).coeff 0)
+    c h p q m k n₀ n hp hm (by omega) hn (linearLaurent_append_digit α β γ hp)
 
 -- Repeatedly detach the least significant digit, starting from the empty product at zero.
 private theorem digit_product_of_append_digit {p : ℕ} (hp : p.Prime) {a : ℕ → ℤ}
@@ -261,7 +220,7 @@ public theorem constantTerm_linearLaurent_pow_digits (α β γ a b : ℤ) (p n :
         ((Nat.digits p n).map fun d => centralTrinomial a b d).prod [ZMOD p] := by
   exact ⟨digit_product_of_append_digit hp (a := fun i => (linearLaurent α β γ ^ i).coeff 0)
       (by rw [pow_zero, AddMonoidAlgebra.coeff_one_zero])
-      (constantTermLinearCombination_small_last_digit.append_digit α β γ hp) n,
+      (linearLaurent_append_digit α β γ hp) n,
     digit_product_of_append_digit hp (centralTrinomial_zero a b)
       (centralTrinomial_append_digit a b hp) n⟩
 
