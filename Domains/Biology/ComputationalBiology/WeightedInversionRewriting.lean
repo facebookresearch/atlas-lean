@@ -66,9 +66,15 @@ def ltrProduct (S : Finset (Equiv.Perm (Fin n))) (w : List S) : Equiv.Perm (Fin 
 
 /-- **Weighted length in a weighted inversion system.** For a finite set `S` of rearrangements
 of `n` positions and weights `ω : S → ℝ`, the weighted length of a rearrangement `g` is the
-infimum (`sInf` in `ℝ`, so `0` when no word over `S` has product `g`) of the total weights
-`ω s₁ + ⋯ + ω sₜ` of the words `s₁ ⋯ sₜ` over `S` whose product, composed from left to right,
-is `g` (Bhatia et al., arXiv:2008.05560, Definition 2.1). -/
+infimum of the total weights `ω s₁ + ⋯ + ω sₜ` of the words `s₁ ⋯ sₜ` over `S` whose product,
+composed from left to right, is `g`. The infimum is `sInf` in `ℝ`: it is `0` when no word over `S`
+has product `g`, or when the total weights of such words are unbounded below, as they are when
+some weight is negative.
+
+Source: S. Bhatia, A. Egri-Nagy, S. Serdoz, C. E. Praeger, V. Gebhardt and A. Francis, "A
+path-deformation framework for determining weighted genome rearrangement distance",
+arXiv:2008.05560 (2020), Definition 2.1, for positive
+weights. -/
 noncomputable def weightedLength (S : Finset (Equiv.Perm (Fin n))) (ω : S → ℝ)
     (g : Equiv.Perm (Fin n)) : ℝ :=
   sInf {x | ∃ w : List S, ltrProduct S w = g ∧ (w.map ω).sum = x}
@@ -76,8 +82,14 @@ noncomputable def weightedLength (S : Finset (Equiv.Perm (Fin n))) (ω : S → �
 /-- **Weighted rearrangement distance in a weighted inversion system.** For a finite set `S` of
 rearrangements of `n` positions with weights `ω : S → ℝ`, the weighted distance between genomes
 `π₁` and `π₂` is the weighted length of `π₂ π₁⁻¹` composed from left to right, that is of
-`π₁⁻¹ * π₂` in Mathlib's convention for `Equiv.Perm` (Bhatia et al., arXiv:2008.05560,
-Section 2). -/
+`π₁⁻¹ * π₂` in Mathlib's convention for `Equiv.Perm`. Through the weighted length it is `0` when
+no word over `S` has that product, or when the total weights of such words are unbounded below,
+as they are when some weight is negative.
+
+Source: S. Bhatia, A. Egri-Nagy, S. Serdoz, C. E. Praeger, V. Gebhardt and A. Francis, "A
+path-deformation framework for determining weighted genome rearrangement distance",
+arXiv:2008.05560 (2020), Section 2, where the distance
+between genomes `π₁` and `π₂` is the length of `π₂ π₁⁻¹`, and Definition 2.1. -/
 noncomputable def weightedDistance (S : Finset (Equiv.Perm (Fin n))) (ω : S → ℝ)
     (π₁ π₂ : Equiv.Perm (Fin n)) : ℝ :=
   weightedLength S ω (π₁⁻¹ * π₂)
@@ -129,11 +141,17 @@ by total weight, and words of equal weight by `prec` at the first position where
    it is irreducible gives a word with that product and least total weight, the weighted
    distance from `π₁` to `π₂`.
 
-Bhatia et al., arXiv:2008.05560, Definition 2.1 and Section 5 (Definitions 5.1–5.5,
-Proposition 5.4, Theorem 5.6), with two corrections. Their Definition 5.5 omits the critical
-pairs of a left side lying strictly inside another, with letters on both sides, without which
-their Theorem 5.6 fails. And the relators of a group presentation are completed together with
-`s s⁻¹ = 1` for each letter `s`, so that the relations present `G` as a monoid on `S`. -/
+Source: S. Bhatia, A. Egri-Nagy, S. Serdoz, C. E. Praeger, V. Gebhardt and A. Francis, "A
+path-deformation framework for determining weighted genome rearrangement distance",
+arXiv:2008.05560 (2020), Definition 2.1 and Section 5
+(Definitions 5.1–5.5, Proposition 5.4, Theorem 5.6), which the statement here corrects in two
+points: their Definition 5.5 omits the critical pairs of a left side lying strictly inside
+another, with letters on both sides, without which their Theorem 5.6 fails; and the relators of
+a group presentation are completed together with `s s⁻¹ = 1` for each letter `s`, so that the
+relations present `G` as a monoid on `S`.
+
+Source: R. V. Book and F. Otto, *String-Rewriting Systems*, Springer, 1993, §2.3 "Testing for
+Local Confluence", pp. 50–52, and §2.4 "The Knuth–Bendix Completion Procedure", pp. 52–57. -/
 theorem confluent_rewriting_computes_weighted_inversion_distance
     (S : Finset (Equiv.Perm (Fin n))) (hS : ∀ s ∈ S, s⁻¹ ∈ S) (ω : S → ℝ) (hω : ∀ s, 0 < ω s)
     (prec : S → S → Prop) [IsStrictTotalOrder S prec] :
