@@ -11,6 +11,7 @@ module
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.Data.Finset.Card
 import Mathlib.Algebra.CharP.Lemmas
+import Mathlib.Data.Nat.Periodic
 import Mathlib.LinearAlgebra.Matrix.CharP
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
@@ -35,7 +36,7 @@ to the sequence of first differences and shows that the difference is nonzero at
   Section 1 and Theorem 1.2 (p. 3). https://math.colgate.edu/~integers/z1/z1.pdf
 * R. T. Bumby, *A distribution property for linear recurrences of the second order*,
   Proceedings of the American Mathematical Society 50 (1975), 101–106, as cited in Theorem 1.2.
-  https://doi.org/10.1090/S0002-9939-1975-0384740-7
+  https://doi.org/10.1090/S0002-9939-1975-0369240-X
 * `MathlibExt.NumberTheory.Recurrences.IrregularRecurrenceDivisibility`,
   `dvd_all_or_not_dvd_all_of_not_isRegularMod` (Somer and Křížek, Lemma 2.2 (vi), p. 5).
 -/
@@ -101,29 +102,20 @@ public theorem isUniformlyDistributedMod_iff {w : ℕ → ℤ} {m : ℕ} :
       ∀ x : ℤ, m * residueCount w m (recurrencePeriodMod w m) x = recurrencePeriodMod w m :=
   Iff.rfl
 
-/-- **Least positive period modulo `m`.** If `w` has a positive period modulo `m`, then
-`recurrencePeriodMod w m` is itself a positive period, and is at most every positive period. -/
+-- Use the least-period characterization without unfolding the definition.
 public theorem recurrencePeriodMod_isLeast {w : ℕ → ℤ} {m : ℕ}
     (h : ∃ ℓ, 0 < ℓ ∧ ∀ n, w (n + ℓ) ≡ w n [ZMOD m]) :
     IsLeast {ℓ | 0 < ℓ ∧ ∀ n, w (n + ℓ) ≡ w n [ZMOD m]} (recurrencePeriodMod w m) :=
   ⟨Nat.sInf_mem h, fun _ hℓ => Nat.sInf_le hℓ⟩
 
-private theorem period_multiple {w : ℕ → ℤ} {m ℓ : ℕ}
-    (h : ∀ n, w (n + ℓ) ≡ w n [ZMOD m]) (k n : ℕ) : w (n + ℓ * k) ≡ w n [ZMOD m] := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [Nat.mul_succ, ← Nat.add_assoc]
-    exact (h _).trans ih
-
-private theorem leastPeriod_dvd {w : ℕ → ℤ} {m ℓ c : ℕ}
+private theorem least_period_dvd {w : ℕ → ℤ} {m ℓ c : ℕ}
     (hℓ : IsLeast {k | 0 < k ∧ ∀ n, w (n + k) ≡ w n [ZMOD m]} ℓ)
     (hc : ∀ n, w (n + c) ≡ w n [ZMOD m]) : ℓ ∣ c := by
   apply Nat.dvd_of_mod_eq_zero
   by_contra hne
-  have hrem (n : ℕ) : w (n + c % ℓ) ≡ w n [ZMOD m] := by
-    apply (period_multiple hℓ.1.2 (c / ℓ) (n + c % ℓ)).symm.trans
-    simpa only [Nat.add_assoc, Nat.mod_add_div] using hc n
+  have hper : Function.Periodic (fun n => w n % (m : ℤ)) ℓ := hℓ.1.2
+  have hrem (n : ℕ) : w (n + c % ℓ) ≡ w n [ZMOD m] :=
+    ((hper.const_add n).map_mod_nat c).trans (hc n)
   exact (Nat.not_le_of_lt (Nat.mod_lt c hℓ.1.1)) (hℓ.2 ⟨Nat.pos_of_ne_zero hne, hrem⟩)
 
 private theorem exists_modEq_of_uniform {w : ℕ → ℤ} {m : ℕ}
@@ -147,7 +139,6 @@ private theorem nilpotent_fin_two {F : Type*} [Field F] {J : Matrix (Fin 2) (Fin
   · simpa [hchar] using J.aeval_self_charpoly
   · have h := congrArg (fun P : Polynomial F => P.coeff 0) hchar
     simpa [Matrix.charpoly_fin_two, Polynomial.coeff_sub, Polynomial.coeff_X_pow] using h
-
 
 /-- **Theorem 1.2** (Bumby). Let `p` be prime and `w(a, b)` uniformly distributed modulo `p`
 (`p ∤ b`) with `λ_w(p) = p E`. If `c` is a multiple of `E` with `gcd(c, p) = 1`, then for every
@@ -179,15 +170,15 @@ public theorem bumby_uniformlyDistributed_arithmeticProgression
     have h' : p ∣ Nat.gcd c p := Nat.dvd_gcd h dvd_rfl
     exact (Nat.not_dvd_of_pos_of_lt Nat.one_pos hp') (hcp ▸ h')
   have hcPeriod : ¬ ∀ n, w (n + c) ≡ w n [ZMOD p] :=
-    fun h => hpc (hpL.trans (leastPeriod_dvd hleast h))
-  have hpcPeriod := period_multiple hleast.1.2
+    fun h => hpc (hpL.trans (least_period_dvd hleast h))
+  have hper : Function.Periodic (fun n => w n % (p : ℤ)) L := hleast.1.2
   have hLpc : L ∣ c * p := by
     rw [hLp, Nat.mul_comm c p]
     exact Nat.mul_dvd_mul_left p hc
   obtain ⟨k, hk⟩ := hLpc
   have hperiod (n : ℕ) : w (n + c * p) ≡ w n [ZMOD p] := by
-    rw [hk]
-    exact hpcPeriod k n
+    rw [hk, Nat.mul_comm L k]
+    exact hper.nat_mul k n
   -- The columns are two consecutive states of the recurrence.
   let u (n : ℕ) : ZMod p := w n
   let T : Matrix (Fin 2) (Fin 2) (ZMod p) := !![0, 1; (b : ZMod p), (a : ZMod p)]
