@@ -13,6 +13,8 @@ public import Mathlib.Data.Int.ModEq
 public import Mathlib.Data.Set.Finite.Basic
 public import Mathlib.Topology.MetricSpace.Isometry
 public import MathlibExt.NumberTheory.ConsecutiveSquares
+public import MathlibExt.NumberTheory.ConsecutiveSquaresPlane
+public import MathlibExt.NumberTheory.ConsecutiveSquaresSoCSNotFinitePlanes
 
 namespace MetaMathlibExt
 
@@ -32,22 +34,6 @@ public theorem_wanted soCS_pell_param_pos_nonsquare (a b c : ℤ)
     0 < 3 * (b - c) ^ 2 * (12 * (b - a) ^ 2 * (c - b) ^ 2 - (a - 2 * b + c) ^ 4) ∧
     ¬ IsSquare (3 * (b - c) ^ 2 * (12 * (b - a) ^ 2 * (c - b) ^ 2 - (a - 2 * b + c) ^ 4))
 
-/-- **Infinite families of solutions in a plane.** Let $(a, b, c)$ be a solution of the sum of
-consecutive squares problem. Then there are infinitely many distinct integer triples $(x, y, z)$
-satisfying the sum of consecutive squares equation
-$2\,y(y+1)(2y+1) = x(x+1)(2x+1) + z(z+1)(2z+1)$, with no order or sign condition, such that
-$(b - c)x + (c - a)y + (a - b)z = 0$ and $z - x \equiv c - a \pmod 2$.
-
-Source: Anderson, Woodall and Zaharescu, *Arithmetic Polygons and Sums of
-Consecutive Squares*, INTEGERS 26 (2026), Article A1, Proposition 1
-(`integers-2026-A1-prop-1`). -/
-public theorem_wanted soCS_infinite_family_plane (a b c : ℤ)
-    (h : IsSoCSSolution a b c) :
-    ∃ f : ℕ → ℤ × ℤ × ℤ, Function.Injective f ∧
-      ∀ n, SoCSEq (f n).1 (f n).2.1 (f n).2.2 ∧
-        (b - c) * (f n).1 + (c - a) * (f n).2.1 + (a - b) * (f n).2.2 = 0 ∧
-        (f n).2.2 - (f n).1 ≡ c - a [ZMOD 2]
-
 /-- **Solutions with odd span $c - a$.** For every odd integer $N \ge 3$ there is a solution
 $(a, b, c)$ of the sum of consecutive squares problem with $c - a = N$, together with infinitely
 many distinct solutions $(x, y, z)$ of that problem with $z - x$ odd, all lying in the plane
@@ -66,30 +52,6 @@ public theorem_wanted soCS_odd_span (N : ℤ) (hN : Odd N) (h3 : 3 ≤ N) :
       ∀ n, IsSoCSSolution (f n).1 (f n).2.1 (f n).2.2 ∧
         Odd ((f n).2.2 - (f n).1) ∧
         (b - c) * (f n).1 + (c - a) * (f n).2.1 + (a - b) * (f n).2.2 = 0
-
-/-- **Infinitely many solutions with $c - a$ even.** There are infinitely many solutions
-$(a, b, c)$ of the sum of consecutive squares problem with $c - a$ even.
-
-Source: Anderson, Woodall and Zaharescu, *Arithmetic Polygons and Sums of
-Consecutive Squares*, INTEGERS 26 (2026), Article A1, Theorem 3
-(`integers-2026-A1-thm-3`). -/
-public theorem_wanted soCS_even_span_infinite :
-    {t : ℤ × ℤ × ℤ | IsSoCSSolution t.1 t.2.1 t.2.2 ∧ Even (t.2.2 - t.1)}.Infinite
-
-/-- **No finitely many planes contain all solutions.** Let $S$ be a finite set of affine planes
-$ux + vy + wz = t$ in $\mathbb{R}^3$, with $u, v, w, t$ real and $(u, v, w) \ne (0, 0, 0)$. Then
-some solution $(a, b, c)$ of the sum of consecutive squares problem lies on none of the planes in
-$S$, that is, $ua + vb + wc \ne t$ for every plane in $S$.
-
-Source: Anderson, Woodall and Zaharescu, *Arithmetic Polygons and Sums of
-Consecutive Squares*, INTEGERS 26 (2026), Article A1, Corollary 2
-(`integers-2026-A1-cor-2`); the proof text appended to the extracted
-statement is not part of the claim. -/
-public theorem_wanted soCS_not_finite_planes
-    (S : Finset (ℝ × ℝ × ℝ × ℝ))
-    (hS : ∀ p ∈ S, (p.1, p.2.1, p.2.2.1) ≠ 0) :
-    ∃ a b c : ℤ, IsSoCSSolution a b c ∧
-      ∀ p ∈ S, p.1 * (a : ℝ) + p.2.1 * (b : ℝ) + p.2.2.1 * (c : ℝ) ≠ p.2.2.2
 
 /-- Arithmetic polygons with side lengths `a + 1, …, a + N` exist exactly when
 the SoCS Problem has a solution `(a, b, a + N)` (the correspondence sends a

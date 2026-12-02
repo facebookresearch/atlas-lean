@@ -128,8 +128,9 @@ theorem klDiv_gaussianReal_zero_variance (m₁ m₂ : ℝ) (v₂ : ℝ≥0) (hv�
   rw [Measure.dirac_apply_of_mem (Set.mem_singleton m₁)] at h1
   exact one_ne_zero h1
 
-/-- Boundary, zero first variance: the density formula does not extend to `v₁ = 0`; the finite
-closed form differs from the divergence there, so the positivity hypothesis cannot be dropped. -/
+/-- Boundary, zero first variance: for a positive second variance `v₂`, the density formula does
+not extend to `v₁ = 0`: the finite closed form differs from the divergence there, so the closed
+form needs `0 < v₁`. -/
 theorem klDiv_gaussianReal_zero_variance_ne (m₁ m₂ : ℝ) (v₂ : ℝ≥0) (hv₂ : 0 < v₂) :
     klDiv (gaussianReal m₁ 0) (gaussianReal m₂ v₂) ≠
       ENNReal.ofReal (scalarGaussianKLReal m₁ m₂ 0 v₂) := by

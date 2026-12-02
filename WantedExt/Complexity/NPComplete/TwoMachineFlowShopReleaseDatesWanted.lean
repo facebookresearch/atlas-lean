@@ -19,6 +19,7 @@ results for scheduling problems" (minimal NP-hard `F2|r_i|C_max`).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -52,11 +53,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: the parent instance `(m, task lengths per job, D)` and the release dates. -/
@@ -89,12 +88,17 @@ noncomputable def twoMachineFlowShopReleaseDatesDec :
   | some i => decide (WellFormed i ∧ TwoMachineFlowShopReleaseDatesFeasible i)
   | none => false
 
-/-- **TWO-MACHINE FLOW SHOP WITH RELEASE DATES (F2|r_j|C_max) is NP-complete.**
-Source: Lenstra, Rinnooy Kan and Brucker (1977). -/
-public theorem_wanted twoMachineFlowShopReleaseDates_npComplete :
-    twoMachineFlowShopReleaseDatesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L twoMachineFlowShopReleaseDatesDec
+/-- **TWO-MACHINE FLOW SHOP WITH RELEASE DATES (F2|r_j|C_max) belongs to NP.** A yes-instance has
+a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted twoMachineFlowShopReleaseDates_mem_NP :
+    twoMachineFlowShopReleaseDatesDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to TWO-MACHINE FLOW SHOP WITH RELEASE DATES (F2|r_j|C_max).** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Lenstra, Rinnooy Kan and Brucker (1977). -/
+public theorem_wanted satDec_polyManyOneRed_twoMachineFlowShopReleaseDates :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec twoMachineFlowShopReleaseDatesDec
 
 end MetaMathlibExt.Complexity.NPComplete.TwoMachineFlowShopReleaseDates
