@@ -7,6 +7,9 @@ LICENSE file in the root directory of this source tree.
 -/
 
 
+/-
+Author: @toskua
+-/
 module
 
 public import MathlibExt.AlgebraicTopology.SimplicialObject.EilenbergZilber.Shuffle

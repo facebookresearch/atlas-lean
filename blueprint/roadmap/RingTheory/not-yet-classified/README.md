@@ -60,6 +60,7 @@ Topics added since this subject's fields were last revised.
 - [Proartinian Compact](proartinian-compact/README.md)
 - [Projective Hilbert Growth](projective-hilbert-growth/README.md)
 - [Repn Functor](repn-functor/README.md)
+- [Quasiregular](quasiregular/README.md)
 - [Resolution Cotangent](resolution-cotangent/README.md)
 - [Semiperfect Crystalline Period Rings](semiperfect-crystalline-period-rings/README.md)
 - [Semiperfect Crystalline Residues](semiperfect-crystalline-residues/README.md)
