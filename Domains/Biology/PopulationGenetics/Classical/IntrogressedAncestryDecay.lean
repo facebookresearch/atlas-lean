@@ -35,9 +35,11 @@ Fubini's theorem from `exp (-(s * m)) = 1 - ∫ t in 0..m, s * exp (-(s * t))`.
 * `expected_frequency`: for `T ≥ 0` the expectation is
   $f_0\bigl(e^{-rLT}e^{-sT} + \int_0^T rL\,e^{-rLt}e^{-st}\,dt\bigr)$, which equals
   $f_0\,(rL + s\,e^{-T(rL+s)})/(rL + s)$, and it tends to $f_0\,rL/(rL + s)$ as $T \to \infty$.
-  If instead the part $(f_N - f_H) f_0$ of the initial frequency starts linked and the rest is
-  free, then for all real $f_N$ and $f_H$ the expectation is
-  $f_0\bigl(1 - f_N + f_H + (f_N - f_H)(rL + s\,e^{-T(rL+s)})/(rL + s)\bigr)$.
+  In a linear model chosen so that the source's formula for a segregating deleterious allele
+  holds exactly, in which the part $(f_N - f_H) f_0$ of the initial frequency starts linked and the
+  rest is free, the expectation is
+  $f_0\bigl(1 - f_N + f_H + (f_N - f_H)(rL + s\,e^{-T(rL+s)})/(rL + s)\bigr)$ for all real
+  $f_N$ and $f_H$.
 
 ## References
 
@@ -163,21 +165,30 @@ $f_a(T)$ satisfies
 $$f_a(T) = f_a(0)\left(e^{-rLT}e^{-sT} + \int_0^T rL\,e^{-rLt}e^{-st}\,dt\right)
 = f_a(0)\,\frac{rL + s\,e^{-T(rL+s)}}{rL + s},$$
 
-and $f_a(T) \to f_a(0)\,rL/(rL + s)$ as $T \to \infty$.
+and $f_a(T) \to f_a(0)\,rL/(rL + s)$ as $T \to \infty$. Harris and Nielsen, *The genetic cost of
+Neanderthal introgression*, Genetics 203 (2016), 881–891, give these two expressions (Equations
+1–2) and read their terms as this expectation over the time the donor haplotype stays intact (the
+paragraph after them).
 
 If instead the deleterious allele has frequency $f_N$ in the donor and $f_H$ in the recipient
-before admixture, let the part $(f_N - f_H)\,f_a(0)$ of the initial frequency start linked and
-decay as above, $f_N - f_H$ being the excess frequency of the deleterious allele on donor over
-recipient haplotypes, and let the rest stay constant, so that the frequency after $T$ generations
-is $f_a(0)(1 - f_N + f_H) + (f_N - f_H)\,f_a(0)\,e^{-s\min(\tau, T)}$. For all real $f_N$ and
-$f_H$, its expectation is
+before admixture, Harris and Nielsen give the formula below without a derivation. In the linear
+model used here, chosen so that the formula holds exactly, the part $(f_N - f_H)\,f_a(0)$ of the
+initial frequency starts linked and decays as above and the rest stays constant, so that the
+frequency after $T$ generations is
+$f_a(0)(1 - f_N + f_H) + (f_N - f_H)\,f_a(0)\,e^{-s\min(\tau, T)}$; the linked part is negative
+when $f_H > f_N$ and $f_a(0) > 0$. For all real $f_N$ and $f_H$, its expectation is
 
 $$f_a(0)\left(1 - f_N + f_H + (f_N - f_H)\,\frac{rL + s\,e^{-T(rL+s)}}{rL + s}\right).$$
 
-Harris and Nielsen, *The genetic cost of Neanderthal introgression*, Genetics 203 (2016), 881–891,
-give the two expressions for $f_a(T)$ (Equations 1–2), read their terms as this expectation over
-the time the donor haplotype stays intact (the paragraph after them), and give the formula for a
-segregating deleterious allele without derivation. -/
+The formula is not exact in a per-copy reading, in which each introgressed copy of $a$ carries the
+deleterious allele with probability $f_N$ and each recipient copy with probability $f_H$, every
+copy that carries it is reduced by the factor $e^{-s\min(\tau, T)}$ with a breaking time of its
+own, independent of which allele it carries, and the frequency of $a$ is measured relative to the
+recipient copies. With $h = s\,(1 - e^{-T(rL+s)})/(rL + s)$, the expected factors of an
+introgressed and of a recipient copy are then $1 - f_N h$ and $1 - f_H h$, and the frequency of $a$
+is $f_a(0)\,(1 - f_N h)/(1 - f_H h)$. The formula exceeds this by
+$f_a(0)\,f_H(f_N - f_H)\,h^2/(1 - f_H h)$: unless $f_H = 0$ or $f_H = f_N$, the two agree only to
+first order in $h$. -/
 theorem expected_frequency {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     [IsProbabilityMeasure P] {r L s : ℝ} (hs : 0 < s) (f₀ : ℝ) {τ : Ω → ℝ≥0∞}
     (hτ : Measurable τ)
