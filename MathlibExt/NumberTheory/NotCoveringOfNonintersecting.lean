@@ -77,6 +77,24 @@ Article A52, Section 1. -/
 def IsNonIntersecting (n : ℕ) : Prop :=
   ∃ a : ℕ → ℤ, IsCDCongruenceSetOf n a
 
+/-- **Non-intersection from disjoint classes.** If the classes assigned to distinct
+nontrivial divisors of `n` have no common integer, then `n` is non-intersecting. -/
+theorem isNonIntersecting_of_disjoint {n : ℕ} (a : ℕ → ℤ)
+    (h : ∀ ⦃d e⦄, d ∈ n.divisors → e ∈ n.divisors → 1 < d → 1 < e → d ≠ e →
+      ∀ ⦃x : ℤ⦄, x ≡ a d [ZMOD (d : ℤ)] → ¬ x ≡ a e [ZMOD (e : ℤ)]) :
+    IsNonIntersecting n := by
+  refine ⟨a, fun d hd e he hd₁ he₁ hne ⟨x, hxd, hxe⟩ => ?_⟩
+  exact (h hd he hd₁ he₁ hne hxd hxe).elim
+
+/-- **Disjoint classes at noncoprime moduli.** In a CD congruence set, an integer in the
+class of a nontrivial divisor `d` cannot also be in the class of a distinct nontrivial
+divisor `e` if `d` and `e` are not coprime. -/
+theorem IsCDCongruenceSetOf.not_modEq_of_not_coprime {n d e : ℕ} {a : ℕ → ℤ}
+    (ha : IsCDCongruenceSetOf n a) (hd : d ∈ n.divisors) (he : e ∈ n.divisors)
+    (hd₁ : 1 < d) (he₁ : 1 < e) (hne : d ≠ e) (hcop : ¬ Nat.Coprime d e)
+    {x : ℤ} (hxd : x ≡ a d [ZMOD (d : ℤ)]) : ¬ x ≡ a e [ZMOD (e : ℤ)] :=
+  fun hxe => hcop (ha d hd e he hd₁ he₁ hne ⟨x, hxd, hxe⟩)
+
 /-- Characteristic example: a prime is
 non-intersecting (its only divisor `d > 1` is itself).
 

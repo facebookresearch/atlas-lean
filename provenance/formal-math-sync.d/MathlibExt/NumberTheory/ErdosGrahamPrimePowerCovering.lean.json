@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/NumberTheory/ErdosGrahamPrimePowerCovering.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "516adffe23bec0cd1cf5d14290b31743ed314ed6aed8474ea89cc87f39ed0e90", "rationale": "Move and prove Adenwalla Proposition 4.1 in the prime-power covering namespace."}
+    {"path": "MathlibExt/NumberTheory/ErdosGrahamPrimePowerCovering.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "20ce87c818f25d62ced845b4625ccfc766b1402562a20c4a1dc0a34a62210c18", "rationale": "Move and prove Adenwalla Proposition 4.1 from WantedExt/NumberTheory/ErdosGrahamCoveringWanted.lean, keeping its original qualified name, statement and docstring."}
   ]
 }
