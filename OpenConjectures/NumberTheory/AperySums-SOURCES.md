@@ -1,0 +1,301 @@
+<!-- Copyright (c) Meta Platforms, Inc. and affiliates. All rights reserved. -->
+# Mathematical provider references
+
+The two finite binomial sums supply the Apéry sequences. Bibliography, contributors and links are retained as metadata; source formulas and program text are not reproduced as prose or credits.
+
+OEIS Foundation: https://oeis.org/A005258
+Archived revision 312. Sequence creator credit: _N. J. A. Sloane_.
+
+Recorded contributors:
+
+- Alper Ferudun: formula[2]
+- Bradley Klee: formula[17]
+- Chai Wah Wu: program[15]
+- Gheorghe Coserea: comment[4], formula[10]
+- Harvey P. Dale: mathematica[2]
+- Jason Kimberley: comment[2], formula[5]
+- Jean-François Alcover: mathematica[0]
+- Mark van Hoeij: formula[3]
+- Matthijs Coster: comment[0], formula[1]
+- Michael Somos: formula[6], formula[7], program[3]
+- Muniru A Asiru: program[5], program[6]
+- N. J. A. Sloane: author[0]
+- Paul D. Hanna: comment[1]
+- Peter Bala: formula[2], formula[9], formula[11], formula[15], formula[24]
+- Peter Luschny: formula[8], formula[16], maple[3]
+- Reinhard Zumkeller: program[2]
+- Roberto Blanco Gómez: formula[24]
+- Vaclav Kotesovec: formula[4]
+- Vincenzo Librandi: program[7]
+- Vladeta Jovovic: formula[0], mathematica[0]
+- Zerinvary Lajos: maple[0]
+- Zhi-Wei Sun: comment[3]
+
+Bibliographic metadata:
+
+- Matthijs Coster, Over 6 families van krommen [On 6 families of curves], Master's Thesis (unpublished), Aug 26 1983.
+- S. Melczer, An Invitation to Analytic Combinatorics, 2021; p. 129.
+- N. J. A. Sloane and Simon Plouffe, The Encyclopedia of Integer Sequences, Academic Press, 1995 (includes this sequence).
+- Simon Plouffe, Table of n, a(n) for n = 0..954
+- B. Adamczewski, J. P. Bell, and E. Delaygue, Algebraic independence of G-functions and congruences "a la Lucas", arXiv preprint arXiv:1603.04187 [math.NT], 2016.
+- Roger Apéry, Irrationalité de zeta(2) et zeta(3), in Journées Arith. de Luminy. Colloque International du Centre National de la Recherche Scientifique (CNRS) held at the Centre Universitaire de Luminy, Luminy, Jun 20-24, 1978. Astérisque, 61 (1979), 11-13.
+- Roger Apéry, Sur certaines séries entières arithmétiques, Groupe de travail d'analyse ultramétrique, 9 no. 1 (1981-1982), Exp. No. 16, 2 p.
+- Thomas Baruchel and C. Elsner, On error sums formed by rational approximations with split denominators, arXiv preprint arXiv:1602.06445 [math.NT], 2016.
+- Arnaud Beauville, Les familles stables de courbes sur P_1 admettant quatre fibres singulières, Comptes Rendus, Académie Sciences Paris, no. 294, May 24 1982, page 657.
+- F. Beukers, Another congruence for the Apéry numbers, J. Number Theory 25 (1987), no. 2, 201-210.
+- Roberto Blanco Gómez, A proof of a conjecture of P. Bala on the squares of the Apéry numbers for zeta(2), Zenodo, 2026. Explicit telescoping certificates and independent verification code.
+- Roberto Blanco Gómez, Apéry numbers at mp^r: a proof of two conjectures of Z.-H. Sun, Zenodo, 2026.
+- Roberto Blanco Gómez, Beukers' congruence modulo p^3: a proof of a conjecture of Z.-H. Sun, Zenodo, 2026.
+- Roberto Blanco Gómez, Beukers' congruence modulo p^4, Zenodo, 2026.
+- Roberto Blanco Gómez, Beukers' congruence modulo p^5, Zenodo, 2026.
+- Roberto Blanco Gómez, Z.-H. Sun's conjectures on Apéry numbers at mp^r: the shifted cases and the prime 5, Zenodo, 2026.
+- A. Bostan, S. Boukraa, J.-M. Maillard, and J.-A. Weil, Diagonals of rational functions and selected differential Galois groups, arXiv preprint arXiv:1507.03227 [math-ph], 2015.
+- Francis Brown, Irrationality proofs for zeta values, moduli spaces and dinner parties, arXiv:1412.6508 [math.NT], 2014.
+- Shaun Cooper, Sporadic sequences, modular forms and new series for 1/pi, Ramanujan J. (2012).
+- Shaun Cooper, Apéry-like sequences defined by four-term recurrence relations, arXiv:2302.00757 [math.NT], 2023.
+- M. Coster, Email, Nov 1990
+- E. Delaygue, Arithmetic properties of Apéry-like numbers, arXiv preprint arXiv:1310.4131 [math.NT], 2013-2015.
+- E. Deutsch and B. E. Sagan, Congruences for Catalan and Motzkin numbers and related sequences, J. Number Theory 117 (2006), 191-215.
+- C. Elsner, On recurrence formulas for sums involving binomial coefficients, Fib. Q., 43,1 (2005), 31-45.
+- C. Elsner, On prime-detecting sequences from Apéry's recurrence formulas for zeta(3) and zeta(2), JIS 11 (2008) 08.5.1.
+- Ofir Gorodetsky, New representations for all sporadic Apéry-like sequences, with applications to congruences, arXiv:2102.11839 [math.NT], 2021. See D p. 2.
+- R. K. Guy, Letter to N. J. A. Sloane, Oct 1985
+- S. Herfurtner, Elliptic surfaces with four singular fibres, Mathematische Annalen, 1991. Preprint.
+- Michael D. Hirschhorn, A Connection Between Pi and Phi, Fibonacci Quart. 53 (2015), no. 1, 42-47.
+- Lalit Jain and Pavlos Tzermias, Beukers' integrals and Apéry's recurrences, Journal of Integer Sequences, Vol. 8 (2005), Article 05.1.1.
+- Bradley Klee, Checking Weierstrass data, 2023.
+- Vaclav Kotesovec, Asymptotic of generalized Apéry sequences with powers of binomial coefficients, Nov 04 2012.
+- Ji-Cai Liu, Supercongruences for the (p-1)th Apéry number, arXiv:1803.11442 [math.NT], 2018.
+- Amita Malik and Armin Straub, Divisibility properties of sporadic Apéry-like numbers, Research in Number Theory, 2016, 2:5.
+- R. Mestrovic, Lucas' theorem: its generalizations, extensions and applications (1878--2014), arXiv preprint arXiv:1409.3820 [math.NT], 2014.
+- Peter Paule and Carsten Schneider, Computer proofs of a new family of harmonic number identities, Advances in Applied Mathematics (31), 359-378, (2003).
+- Simon Plouffe, The first 2553 Apéry numbers
+- E. Rowland and R. Yassawi, Automatic congruences for diagonals of rational functions, arXiv preprint arXiv:1310.8635 [math.NT], 2013.
+- V. Strehl, Recurrences and Legendre transform, Séminaire Lotharingien de Combinatoire, B29b (1992), 22 pp.
+- Zhi-Hong Sun, Congruences for Apéry-like numbers, arXiv:1803.10051 [math.NT], 2018.
+- Zhi-Hong Sun, New congruences involving Apéry-like numbers, arXiv:2004.07172 [math.NT], 2020.
+- Zhi-Hong Sun, Congruences for the Apéry numbers modulo p^3, Notes Number Theory Discrete Math. 31 (2025), 646-657; arXiv:2409.06544 [math.NT].
+- Zhi-Hong Sun, Identities and congruences involving orthogonal polynomials and Apéry-like numbers, arXiv:2609.29910 [math.NT], 2026. See p. 3.
+- A. van der Poorten, A proof that Euler missed ... Apéry's proof of the irrationality of zeta(3). An informal report. Math. Intelligencer 1 (1978/79), no 4, 195-203.
+- Eric Weisstein's World of Mathematics, Apéry Number.
+- D. Zagier, Integral solutions of Apéry-like recurrence equations. See line D in sporadic solutions table of page 5.
+- W. Zudilin, Approximations to -, di- and tri-logarithms, arXiv:math/0409023 [math.CA], 2004-2005.
+
+Source links:
+
+- `/A001850/a001850_1.pdf`
+- `/A005258/a005258.pdf`
+- `/A005258/b005258.txt`
+- `/A006077/a006077.pdf`
+- <https://archive.mpim-bonn.mpg.de/id/eprint/860/>
+- <https://arxiv.org/abs/1310.4131>
+- <https://arxiv.org/abs/1310.8635>
+- <https://arxiv.org/abs/1409.3820>
+- <https://arxiv.org/abs/1412.6508>
+- <https://arxiv.org/abs/1507.03227>
+- <https://arxiv.org/abs/1602.06445>
+- <https://arxiv.org/abs/1603.04187>
+- <https://arxiv.org/abs/1803.10051>
+- <https://arxiv.org/abs/1803.11442>
+- <https://arxiv.org/abs/2004.07172>
+- <https://arxiv.org/abs/2102.11839>
+- <https://arxiv.org/abs/2302.00757>
+- <https://arxiv.org/abs/2609.29910>
+- <https://arxiv.org/abs/math.CO/0407326>
+- <https://arxiv.org/abs/math/0409023>
+- <https://cs.uwaterloo.ca/journals/JIS/VOL11/Elsner/elsner7.html>
+- <https://cs.uwaterloo.ca/journals/JIS/VOL8/Tzermias/tzermias5.html>
+- <https://doi.org/10.1007/BF01445211>
+- <https://doi.org/10.1007/s11139-011-9357-3>
+- <https://doi.org/10.1007/s40993-016-0036-8>
+- <https://doi.org/10.1016/0022-314X(87)90025-4>
+- <https://doi.org/10.1016/S0196-8858(03)00016-2>
+- <https://doi.org/10.5281/zenodo.23113395>
+- <https://doi.org/10.5281/zenodo.23463827>
+- <https://doi.org/10.5281/zenodo.23465756>
+- <https://doi.org/10.5281/zenodo.23469306>
+- <https://doi.org/10.5281/zenodo.23484169>
+- <https://doi.org/10.5281/zenodo.23488502>
+- <https://doi.org/10.7546/nntdm.2025.31.3.646-657>
+- <https://gallica.bnf.fr/ark:/12148/bpt6k5543443c/f31.item>
+- <https://mathworld.wolfram.com/AperyNumber.html>
+- <https://oeis.org/wiki/User:Vaclav_Kotesovec>
+- <https://people.mpim-bonn.mpg.de/zagier/files/tex/AperylikeRecEqs/fulltext.pdf>
+- <https://plouffe.fr/OEIS/b005258.txt>
+- <https://web.archive.org/web/20111001125958/http://www.ift.uni.wroc.pl/~mwolf/Poorten_MI_195_0.pdf>
+- <https://www.fq.math.ca/Papers1/43-1/paper43-1-5.pdf>
+- <https://www.fq.math.ca/Papers1/53-1/HirschhornConnection5272014.pdf>
+- <https://www.mat.univie.ac.at/~slc/opapers/s29strehl.html>
+- <https://www.numdam.org/book-part/AST_1979__61__11_0/>
+- <https://www.numdam.org/item?id=GAU_1981-1982__9_1_A9_0>
+
+OEIS Foundation: https://oeis.org/A005259
+Archived revision 357. Sequence creator credit: _Simon Plouffe_, _N. J. A. Sloane_, May 20 1991.
+
+Recorded contributors:
+
+- Amiram Eldar: comment[3]
+- Chai Wah Wu: program[16]
+- Charles R Greathouse IV: program[0]
+- G. A. Edgar: formula[4]
+- Gheorghe Coserea: comment[2], formula[7]
+- Harvey P. Dale: mathematica[2]
+- Jean-François Alcover: mathematica[0]
+- Joerg Arndt: formula[6]
+- Karol A. Penson: formula[1]
+- Marius A. Burtea: program[8]
+- Mark van Hoeij: formula[3]
+- Max Alekseyev: formula[15]
+- Michael B. Porter: example[1]
+- Michael Somos: mathematica[4]
+- Muniru A Asiru: program[7]
+- N. J. A. Sloane: xref[0], author[0]
+- Peter Bala: comment[1], formula[4], formula[8], formula[13], formula[14]
+- Peter Luschny: maple[3]
+- Philippe Deléham: formula[2]
+- Reinhard Zumkeller: program[6]
+- Roberto Blanco Gómez: comment[4], formula[16], formula[17]
+- Simon Plouffe: author[0]
+- Vaclav Kotesovec: formula[5]
+- Zhi-Wei Sun: comment[0], link[53], link[54]
+
+Bibliographic metadata:
+
+- M. J. Coster, Supercongruences, Ph.D. thesis, Univ. Leiden, 1988.
+- Julian Havil, The Irrationals, Princeton University Press, Princeton and Oxford, 2012, pp. 137-153.
+- Wolfram Koepf, Hypergeometric Identities. Ch. 2 in Hypergeometric Summation: An Algorithmic Approach to Summation and Special Function Identities. Braunschweig, Germany: Vieweg, pp. 55, 119 and 146, 1998.
+- Maxim Kontsevich and Don Zagier, Periods, pp. 771-808 of B. Engquist and W. Schmid, editors, Mathematics Unlimited - 2001 and Beyond, 2 vols., Springer-Verlag, 2001.
+- Leonard Lipshitz and Alfred van der Poorten, "Rational functions, diagonals, automata and arithmetic." In Number Theory, Richard A. Mollin, ed., Walter de Gruyter, Berlin (1990), pp. 339-358.
+- N. J. A. Sloane and Simon Plouffe, The Encyclopedia of Integer Sequences, Academic Press, 1995 (includes this sequence).
+- Seiichi Manyama, Table of n, a(n) for n = 0..656 (first 101 terms from T. D. Noe)
+- Boris Adamczewski, Jason P. Bell and Eric Delaygue, Algebraic independence of G-functions and congruences "a la Lucas", arXiv preprint arXiv:1603.04187 [math.NT], 2016.
+- Jean-Paul Allouche, A remark on Apéry's numbers, J. Comput. Appl. Math. 83 (1997), 123-125.
+- Roger Apéry, Irrationalité de zeta(2) et zeta(3), in Journées Arith. de Luminy. Colloque International du Centre National de la Recherche Scientifique (CNRS) held at the Centre Universitaire de Luminy, Luminy, Jun 20-24, 1978. Astérisque 61 (1979), 11-13.
+- Roger Apéry, Sur certaines séries entières arithmétiques, Groupe de travail d'analyse ultramétrique 9(1) (1981-1982), Exp. No. 16, 2 p.
+- Roger Apéry, Interpolation de fractions continues et irrationalité de certaines constantes, Bulletin de la section des sciences du C.T.H.S III (1981), pp. 37-53.
+- Thomas Baruchel and Carsten Elsner, On error sums formed by rational approximations with split denominators, arXiv preprint arXiv:1602.06445 [math.NT], 2016.
+- Frits Beukers, Another congruence for the Apéry numbers, J. Number Theory 25(2) (1987), 201-210.
+- Frits Beukers, Consequences of Apéry's work on zeta(3), in "Zeta(3) irrationnel: les retombées", Rencontres Arithmétiques de Caen, June 2-3, 1995 [Mentions divisibility of a(n) by powers of 5 and powers of 11]
+- Frits Beukers, Some congruences for the Apéry numbers, J. Number Theory 21(2) (1985), 141-155.
+- Roberto Blanco Gómez, Apéry numbers at mp^r: a proof of two conjectures of Z.-H. Sun, Zenodo, 2026.
+- Roberto Blanco Gómez, Cubic sums of Apéry numbers modulo p^6: the first level of a conjecture of Z.-W. Sun, Zenodo, 2026.
+- Roberto Blanco Gómez, Cubic sums of Apéry numbers and a conjecture of Z.-W. Sun: the whole tower from Apéry's recurrence, Zenodo, 2026.
+- Francis Brown, Irrationality proofs for zeta values, moduli spaces and dinner parties, arXiv:1412.6508 [math.NT], 2014.
+- William Y. C. Chen, Qing-Hu Hou and Yan-Ping Mu, A telescoping method for double summations, J. Comp. Appl. Math. 196(2) (2006), 553-566. See Example 4.
+- Shaun Cooper, Apéry-like sequences defined by four-term recurrence relations, arXiv:2302.00757 [math.NT], 2023. See Table 2 p. 7.
+- Matthew Coster, Email, Nov 1990.
+- Eric Delaygue, Arithmetic properties of Apéry-like numbers, arXiv preprint arXiv:1310.4131 [math.NT], 2013.
+- Emeric Deutsch and Bruce E. Sagan, Congruences for Catalan and Motzkin numbers and related sequences, arXiv:math/0407326 [math.CO], 2004.
+- Emeric Deutsch and Bruce E. Sagan, Congruences for Catalan and Motzkin numbers and related sequences, J. Num. Theory 117 (2006), 191-215.
+- Gerald A. Edgar, A formula with Legendre polynomials, Sci. Math. Research posting Mar 21 2005.
+- G. A. Edgar, The Apéry Numbers as a Stieltjes Moment Sequence, arXiv:2005.10733 [math.CA], 2020.
+- Carsten Elsner, On recurrence formulas for sums involving binomial coefficients, Fib. Quart. 43(1) (2005), 31-45.
+- Carsten Elsner, On prime-detecting sequences from Apéry's recurrence formulas for zeta(3) and zeta(2), J. Int. Seq. 11 (2008), Art. 08.5.1.
+- Euclidia, The simple math problem that took 244 years to crack, YouTube video, May 2, 2026.
+- Stéphane Fischler, Irrationalité de valeurs de zeta, arXiv:math/0303066 [math.NT], 2003.
+- Scott Garrabrant and Igor Pak, Counting with irrational tiles, arXiv:1407.8222 [math.CO], 2014.
+- Ira Gessel, Some congruences for Apéry numbers, J. Number Theory 14(3) (1982), 362-368.
+- Ofir Gorodetsky, New representations for all sporadic Apéry-like sequences, with applications to congruences, arXiv:2102.11839 [math.NT], 2021. See gamma p. 3.
+- Victor J. W. Guo and Jiang Zeng, New congruences for sums involving Apéry numbers or central Delannoy numbers, arXiv:1008.2894 [math.NT], 2010-2012; Int. J. Number Theory 8(8) (2012), 2003-2016.
+- Richard K. Guy, Letter to N. J. A. Sloane, Oct 1985.
+- Vaclav Kotesovec, Asymptotic of generalized Apéry sequences with powers of binomial coefficients, Nov 04 2012
+- Antoine Labelle et al., A formula for Apéry numbers, MathOverflow, 2025.
+- Antoine Labelle, On a specialization of Toda eigenfunctions, Selecta Math. 32 (2026), Art. 84.
+- Leonard Lipshitz and Alfred J. van der Poorten, Rational functions, diagonals, automata and arithmetic, in: Richard A. Mollin (ed.), Number theory, Proc. 1st Conf. Canad. Number Theory Ass'n (Banff, Alberta, April 17-27, 1988), de Gruyter, 2016, pp. 339-358; alternative link; Wayback Machine copy.
+- Ji-Cai Liu, Supercongruences for the (p-1)th Apéry number, arXiv:1803.11442 [math.NT], 2018.
+- Amita Malik and Armin Straub, Divisibility properties of sporadic Apéry-like numbers, Res. Number Theory 2 (2016), Art. 5.
+- Math Overflow, A conjectured formula for Apéry numbers
+- Stephen Melczer and Bruno Salvy, Symbolic-Numeric Tools for Analytic Combinatorics in Several Variables, arXiv:1605.00402 [cs.SC], 2016.
+- Romeo Meštrović, Lucas' theorem: its generalizations, extensions and applications (1878--2014), arXiv preprint arXiv:1409.3820 [math.NT], 2014.
+- Robert Osburn and Brundaban Sahu, A supercongruence for generalized Domb numbers, Funct. Approx. Comment. Math. 48(1) (2013), 29-36; alternative link.
+- Eric Rowland and Reem Yassawi, Automatic congruences for diagonals of rational functions, Journal de théorie des nombres de Bordeaux 27(1) (2015), 245-288. See also arXiv preprint, arXiv:1310.8635 [math.NT], 2013-2014.
+- Eric Rowland, Reem Yassawi and Christian Krattenthaler, Lucas congruences for the Apéry numbers modulo p^2, arXiv:2005.04801 [math.NT], 2020.
+- Andrew Strangeway, A Reconstruction Theorem for Quantum Cohomology of Fano Bundles on Projective Space, arXiv preprint arXiv:1302.5089 [math.AG], 2013.
+- Andrew Strangeway, Quantum reconstruction for Fano bundles on projective space, Nagoya Math. J. 218 (2015), 1-28.
+- Armin Straub, Multivariate Apéry numbers and supercongruences of rational functions, Algeb. Number Theory 8(8) (2014), 1985-2008. See also arXiv preprint, arXiv:1401.0854 [math.NT], 2014.
+- Volker Strehl, Recurrences and Legendre transform, Séminaire Lotharingien de Combinatoire, B29b (1992), 22 pp.
+- Volker Strehl, Binomial identities - combinatorial and algorithmic aspects, Disc. Math. 136 (1994), 309-346.
+- Zhi-Hong Sun, Congruences for Apéry-like numbers, arXiv:1803.10051 [math.NT], 2018.
+- Zhi-Hong Sun, New congruences involving Apéry-like numbers, arXiv:2004.07172 [math.NT], 2020.
+- Zhi-Hong Sun, Congruences for the Apéry numbers modulo p^3, arXiv:2409.06544 [math.NT], 2024. See Conjecture 2.4.
+- Zhi-Hong Sun, Identities and congruences involving orthogonal polynomials and Apéry-like numbers, arXiv:2609.29910 [math.NT], 2026. See p. 2.
+- Zhi-Wei Sun, Congruences for Franel numbers, arXiv preprint arXiv:1112.1034 [math.NT], 2011.
+- Zhi-Wei Sun, On sums of Apéry polynomials and related congruences, J. Number Theory 132 (2012), 2673-2699. [_Zhi-Wei Sun_, Mar 21 2013]
+- Zhi-Wei Sun, On sums of Apéry polynomials and related congruences, arXiv:1101.1946 [math.NT], 2011-2014. [_Zhi-Wei Sun_, Mar 21 2013]
+- Zhi-Wei Sun, Open conjectures on congruences, arXiv:0911.5665 [math.NT], 2009-2019; Nanjing Univ. J. Math. Biquarterly 36 (2019), 1-99.
+- Alfred van der Poorten, A proof that Euler missed ..., Math. Intelligencer 1(4) (December 1979), 196-203. See (b_n) after eq. (1.2), and Exercise 3.
+- Chen Wang, Two congruences concerning Apéry numbers, arXiv:1909.08983 [math.NT], 2019.
+- Eric Weisstein's World of Mathematics, Apéry Number.
+- Eric Weisstein's World of Mathematics, Strehl Identities.
+- Eric Weisstein's World of Mathematics, Schmidt's Problem.
+- Ernest X. W. Xia and Olivia X. M. Yao, A Criterion for the Log-Convexity of Combinatorial Sequences, Elect. J. Comb. 20 (2013), Art. P3.
+
+Source links:
+
+- `/A001850/a001850_1.pdf`
+- `/A005258/a005258.pdf`
+- `/A005259/b005259.txt`
+- <https://arxiv.org/abs/0911.5665>
+- <https://arxiv.org/abs/1008.2894>
+- <https://arxiv.org/abs/1101.1946>
+- <https://arxiv.org/abs/1112.1034>
+- <https://arxiv.org/abs/1302.5089>
+- <https://arxiv.org/abs/1310.4131>
+- <https://arxiv.org/abs/1310.8635>
+- <https://arxiv.org/abs/1401.0854>
+- <https://arxiv.org/abs/1407.8222>
+- <https://arxiv.org/abs/1409.3820>
+- <https://arxiv.org/abs/1412.6508>
+- <https://arxiv.org/abs/1602.06445>
+- <https://arxiv.org/abs/1603.04187>
+- <https://arxiv.org/abs/1605.00402>
+- <https://arxiv.org/abs/1803.10051>
+- <https://arxiv.org/abs/1803.11442>
+- <https://arxiv.org/abs/1909.08983>
+- <https://arxiv.org/abs/2004.07172>
+- <https://arxiv.org/abs/2005.04801>
+- <https://arxiv.org/abs/2005.10733>
+- <https://arxiv.org/abs/2102.11839>
+- <https://arxiv.org/abs/2302.00757>
+- <https://arxiv.org/abs/2409.06544>
+- <https://arxiv.org/abs/2609.29910>
+- <https://arxiv.org/abs/math/0303066>
+- <https://arxiv.org/abs/math/0407326>
+- <https://citeseerx.ist.psu.edu/pdf/dfa9976c3141d5a40b1cf14231cbcbc85504b61e>
+- <https://cs.uwaterloo.ca/journals/JIS/VOL11/Elsner/elsner7.html>
+- <https://doi.org/10.1007/s00029-026-01190-6>
+- <https://doi.org/10.1007/s40993-016-0036-8>
+- <https://doi.org/10.1016/0012-365X(94)00118-3>
+- <https://doi.org/10.1016/0022-314X(82)90071-3>
+- <https://doi.org/10.1016/0022-314X(85)90047-2>
+- <https://doi.org/10.1016/0022-314X(87)90025-4>
+- <https://doi.org/10.1016/S0377-0427(97)00074-5>
+- <https://doi.org/10.1016/j.cam.2005.10.010>
+- <https://doi.org/10.1016/j.jnt.2005.06.005>
+- <https://doi.org/10.1016/j.jnt.2012.05.014>
+- <https://doi.org/10.1215/00277630-2817545>
+- <https://doi.org/10.1515/9783110848632-029>
+- <https://doi.org/10.2140/ant.2014.8.1985>
+- <https://doi.org/10.37236/3412>
+- <https://doi.org/10.5281/zenodo.23463827>
+- <https://doi.org/10.5281/zenodo.23509820>
+- <https://doi.org/10.5281/zenodo.23519883>
+- <https://doi.org/10.7169/facm/2013.48.1.3>
+- <https://mathoverflow.net/q/489184>
+- <https://mathoverflow.net/questions/178790/a-conjectured-formula-for-ap%c3%a9ry-numbers>
+- <https://maths.ucd.ie/~osburn/superdomb.pdf>
+- <https://mathworld.wolfram.com/AperyNumber.html>
+- <https://mathworld.wolfram.com/SchmidtsProblem.html>
+- <https://mathworld.wolfram.com/StrehlIdentities.html>
+- <https://mwolf.pracownicy.uksw.edu.pl/Poorten_MI_195_0.pdf>
+- <https://oeis.org/wiki/User:Vaclav_Kotesovec>
+- <https://someclassicalmaths.files.wordpress.com/2011/10/apery-1981-paper.pdf>
+- <https://web.archive.org/web/20040405052230/http://www-centre.mpce.mq.edu.au/alfpapers/a084.pdf>
+- <https://web.archive.org/web/20150911173217/http://mathforum.org/kb/message.jspa?messageID=3704516&tstart=0>
+- <https://www.fq.math.ca/Papers1/43-1/paper43-1-5.pdf>
+- <https://www.mat.univie.ac.at/~slc/opapers/s29strehl.html>
+- <https://www.numdam.org/book-part/AST_1979__61__11_0/>
+- <https://www.numdam.org/item/?id=GAU_1981-1982__9_1_A9_0>
+- <https://www.numdam.org/item/JTNB_2015__27_1_245_0/>
+- <https://www.researchgate.net/profile/F-Beukers/publication/27708775>
+- <https://www.youtube.com/watch?v=4eGnSQR39LE>
