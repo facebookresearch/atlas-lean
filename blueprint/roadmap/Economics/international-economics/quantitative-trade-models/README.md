@@ -16,7 +16,6 @@ The class contains the Armington and Krugman models, Eaton–Kortum, and Melitz 
 - [Integrating the local welfare formula](integrating-the-local-welfare-formula.md)
 - [Closed forms of the price index and trade shares under perfect competition](closed-forms-under-perfect-competition.md)
 - [Closed forms of the price index, trade shares and profits under monopolistic competition](closed-forms-under-monopolistic-competition.md)
-- [Derivative of a cutoff integral](derivative-of-a-cutoff-integral.md)
 - [Local price-index identity along a path of equilibria](local-price-index-identity.md)
 - [Welfare changes from the domestic expenditure share](ex-post-welfare-formula.md)
 - [Gains from trade relative to autarky](gains-from-trade-relative-to-autarky.md)

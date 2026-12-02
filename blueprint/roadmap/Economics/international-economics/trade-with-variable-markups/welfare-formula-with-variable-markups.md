@@ -14,7 +14,7 @@ $$d\ln W_j = -(1 - \eta)\,\frac{d\ln\lambda_{jj}}{\theta}, \qquad \eta = \rho\,\
 
 This page becomes ready once:
 
-- the [derivative of an integral with a moving lower limit](../../../Analysis/real-functions/integration/derivative-of-an-integral-with-a-moving-lower-limit.md) applies to the expenditure integrals over efficiencies $v \ge 1$, with its domination and continuity conditions verified for, or added as labeled hypotheses to, those integrals (proof prerequisite);
+- a result on the derivative of an integral with a moving lower limit applies to the expenditure integrals over efficiencies $v \ge 1$, with its domination and continuity conditions verified for, or added as labeled hypotheses to, those integrals (proof prerequisite);
 - the source's Section 4.1 derivation, equations (19)–(26), is written out: the change in the expenditure function at fixed utility, its decomposition through the Pareto assumption into the domestic share and the average markup elasticity $\rho$, and the cases $\beta \in \{0, 1\}$ (proof obligation).
 
 ## Sources
