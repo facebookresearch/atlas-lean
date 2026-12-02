@@ -93,7 +93,9 @@ public theorem_wanted travelingTournamentThree_mem_NP :
     travelingTournamentThreeDec ∈ Cslib.Complexity.NP
 
 /-- **3SAT reduces to TRAVELING TOURNAMENT PROBLEM with maximum streak 3.** The reduction is
-polynomial-time and preserves the decision on every bit string. -/
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Thielen and Westphal (2011). -/
 public theorem_wanted sat3Dec_polyManyOneRed_travelingTournamentThree :
     Cslib.Complexity.PolyManyOneRed
       Cslib.Complexity.Karp.sat3Dec travelingTournamentThreeDec
