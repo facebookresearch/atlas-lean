@@ -51,12 +51,14 @@ private abbrev ε := (Mod.freeForgetAdjunction A).counit.app M
 
 private lemma counit_value : ε.hom.hom rawWord = (2 : R) := by
   have h := Mod.freeForgetAdjunction_counit_app_hom A M
-  have hv := congrArg (fun f : (F.obj M.X).X ⟶ M.X => f.hom rawWord) h
-  change ε.hom.hom rawWord =
-    (λ_ M.X).hom.hom ((2 : R) ⊗ₜ[R] (1 : R)) at hv
-  exact hv.trans (by
+  have hv := congrArg
+    (fun f : (F.obj M.X).X ⟶ M.X => (f.hom rawWord : R)) h
+  change (ε.hom.hom rawWord : R) =
+    (TensorProduct.lid R R) ((2 : R) ⊗ₜ[R] (1 : R)) at hv
+  have ht : (TensorProduct.lid R R) ((2 : R) ⊗ₜ[R] (1 : R)) = (2 : R) := by
     simpa only [smul_eq_mul, mul_one] using
-      ModuleCat.MonoidalCategory.leftUnitor_hom_apply (M := M.X) (2 : R) (1 : R))
+      TensorProduct.lid_tmul (1 : R) (2 : R)
+  exact hv.trans ht
 
 private def twice : M ⟶ M :=
   Mod.Hom.mk' (ModuleCat.ofHom ((2 : R) • LinearMap.id)) (by
