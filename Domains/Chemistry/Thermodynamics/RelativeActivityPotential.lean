@@ -36,14 +36,14 @@ namespace Domains.Chemistry.Thermodynamics.RelativeActivityPotential
 open MathlibExt.Biology.Biophysics
 
 /-- The molar electrochemical potential `μ₀ + R T log a + z F φ` of a species with integer
-charge `z` and dimensionless activity `a` in a phase at `φ`. Physically `R, T, F, a > 0`;
-the expression is defined for all real inputs, including `a = 0`, where `Real.log 0 = 0`. -/
+charge `z` and dimensionless activity `a` in a phase at `φ`. DeVoe Eq. (10.1.9) gives the
+electrical term `z F φ`. Physically `R, T, F, a > 0`; the definition uses `Real.log 0 = 0`
+and, for `a < 0`, `Real.log a = Real.log |a|`. -/
 noncomputable def electrochemicalPotential (μ₀ R T F : ℝ) (z : ℤ) (φ a : ℝ) : ℝ :=
   MembraneCable.electrochemicalPotential R T z F μ₀ a φ
 
 /-- The dimensionless relative activity `exp ((μ - μ₀ - z F φ) / (R T))` at a prescribed molar
-potential `μ`. In the physical regime `R, T, F > 0` it inverts the potential on `a > 0`.
-It stays positive for all real inputs. At `R T = 0` it is `1` by totalized division. -/
+potential `μ`. When `R * T = 0`, division by zero gives an exponent of zero, so the value is `1`. -/
 noncomputable def relativeActivity (μ μ₀ R T F : ℝ) (z : ℤ) (φ : ℝ) : ℝ :=
   Real.exp ((μ - μ₀ - (z : ℝ) * F * φ) / (R * T))
 
@@ -134,11 +134,11 @@ theorem electrochemicalPotential_sub_samePhase (μ₀ R T F : ℝ) (z : ℤ) (φ
       R * T * Real.log (a₂ / a₁) := by
   simp [electrochemicalPotential_sub μ₀ R T F z φ φ ha₁ ha₂]
 
-/-- For a charged species at positive activities, with common temperature and standard
-chemical potential and physical `R, T, F > 0`, the Galvani balance characterizes equilibrium
-with respect to transfer of this species, not equilibrium of the phases in all respects.
-Algebraically the equivalence holds for any real `R`, `T` and nonzero `F` when `z ≠ 0`:
-the voltage is phase 2 minus phase 1 and the activity ratio is `a₂ / a₁`. -/
+/-- Write `μ(φ, a)` for the electrochemical potential at a common temperature and standard
+chemical potential. If `z ≠ 0`, `F ≠ 0`, `a₁ > 0` and `a₂ > 0`, the Galvani balance is
+`μ(φ₁, a₁) = μ(φ₂, a₂) ↔ φ₂ - φ₁ = -(R * T / ((z : ℝ) * F)) * Real.log (a₂ / a₁)`.
+There is no sign restriction on `R` or `T`. This characterizes equilibrium with respect to
+transfer of this species, not equilibrium of the phases in all respects. -/
 theorem equilibrium_iff_galvani {μ₀ R T F φ₁ φ₂ a₁ a₂ : ℝ} {z : ℤ}
     (hz : z ≠ 0) (hF : F ≠ 0) (ha₁ : 0 < a₁) (ha₂ : 0 < a₂) :
     electrochemicalPotential μ₀ R T F z φ₁ a₁ = electrochemicalPotential μ₀ R T F z φ₂ a₂ ↔
@@ -204,9 +204,9 @@ theorem electrochemicalPotential_mul_activity (μ₀ R T F : ℝ) (z : ℤ) (φ 
 
 open Filter Topology
 
-/-- At standard pressure, solute `i` is *ideal-dilute* on the molality scale when its coefficient
-tends to one as all molalities tend to zero. Its own molality must stay positive; the others
-may be zero but not negative. The physical reference molality `m₀` is positive; the predicate
+/-- At standard pressure, solute `i` is *ideal-dilute* on the molality scale when
+`lim_{m → 0} (a m * m₀ / (m i)) = 1`, where the limit is taken with `m i > 0` and
+`m j ≥ 0` for every `j`. The physical reference molality `m₀` is positive; the predicate
 is defined for any real `m₀` and does not assert that every solution has this limit. -/
 def IsIdealDilute {ι : Type*} (i : ι) (a : (ι → ℝ) → ℝ) (m₀ : ℝ) : Prop :=
   Tendsto (fun m ↦ molalityActivityCoefficient (a m) (m i) m₀)
