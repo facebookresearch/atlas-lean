@@ -45,7 +45,8 @@ count of Lemma 1 to the unit-fraction count yields the result.
   Article A63, pp. 1–9, §1 (rank convention, pp. 1–2), Lemma 1 (p. 2), Corollary 5 (p. 7),
   Corollary 7 (p. 8) with the hypotheses required by Lemma 1, and Corollary 8 (pp. 8–9).
   The rank formula uses the coprime-denominator count from `FareyNumeratorFormula`
-  (Theorem 1) and the upper-half residue count from `FareyNumerator` (Lemma 1).
+  (from the proof of Theorem 1) and the upper-half residue count from `FareyNumerator`
+  (Lemma 1).
 -/
 
 namespace MathlibExt.NumberTheory.FareyNumeratorWanted
