@@ -2,7 +2,7 @@
 
 Two operations that neither write a register the other reads or writes can be run concurrently or in either order without changing the result, even when they read common registers; in a longer program the order may still be forced through intermediate operations, and buffering operands and results, or renaming destinations, removes the write-after-read and write-after-write conditions, leaving only true dependences.
 
-**Theorem (Bernstein's conditions).** In the register-operation model of register conflicts and data hazards, let $b$ and $c$ be two assignment operations (not decisions) that make up a decision-free program segment, or that are consecutive statements of one, with domains $D(b), D(c)$ (the registers they read) and ranges $R(b), R(c)$ (the registers they write), such that
+**Theorem (Bernstein's conditions).** In the register-operation model of register conflicts and data hazards, let $b$ and $c$ be two occurrences of assignment statements (not decisions) that make up a decision-free program segment or are consecutive within it, with domains $D(b), D(c)$ (the registers they read) and ranges $R(b), R(c)$ (the registers they write), such that
 
 $$R(b) \cap D(c) = \varnothing, \qquad R(c) \cap D(b) = \varnothing, \qquad R(b) \cap R(c) = \varnothing .$$
 
