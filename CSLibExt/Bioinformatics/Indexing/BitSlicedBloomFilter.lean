@@ -293,8 +293,8 @@ every $t$. A query with set $Q$ of distinct $k$-mers is reported present in $j$ 
 when every $x \in Q$ is, and by approximate search with fraction $\theta$ when at least
 $\theta |Q|$ of them are.
 
-Let the hash functions be random, given by a map on a probability space $(\Omega, \mu)$, with the
-datasets fixed, and let $0 \le p \le 1$. Let $D$ be the set of datasets $j$ with
+Let the hash functions depend on the outcome $\omega$ of a probability space $(\Omega, \mu)$,
+with the datasets fixed, and let $0 \le p \le 1$. Let $D$ be the set of datasets $j$ with
 $S_j \cap Q = \emptyset$, and for $j \in D$ and $x \in Q$ let $E_{j,x}$ be the event that $x$ is
 reported present in $j$. Assume that every $E_{j,x}$ is measurable with $\mu(E_{j,x}) \le p$, and
 that the family $(E_{j,x})_{(j,x) \in D \times Q}$ is mutually independent. Let $V$ be the number
