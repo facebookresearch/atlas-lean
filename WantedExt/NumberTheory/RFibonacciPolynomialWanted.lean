@@ -51,26 +51,6 @@ public theorem_wanted sum_pow_mul_rFibonacciPolynomial {K : Type*} [Field K] {r 
               m ^ (n + j - r - 1) * rFibonacciPolynomial r x y (n + j - r))
         / (1 - m * x - m ^ (r + 1) * y)
 
-/-- **Alternating sum of $r$-Fibonacci polynomials.** Let $K$ be a field, let $r \ge 1$ be a
-natural number, let $x, y \in K$ with $1 + x + (-1)^r y \ne 0$, and write $U_j$ for the
-$r$-Fibonacci polynomial $U^{(r)}_j(x, y)$. Then for every natural number $n$,
-$$
-\sum_{j=1}^{n} (-1)^{j-1} U_j =
-\frac{1 - (-1)^n U_{n+1} + (-1)^r y \sum_{j=1}^{r} (-1)^{n-r+j-1} U_{n-r+j}}{1 + x + (-1)^r y},
-$$
-where the terms of the inner sum with $n - r + j \le 0$ are zero.
-
-Source: Abbad and Belbachir, *The r-Fibonacci Polynomial and Its Companion
-Sequences Linked with Some Classical Sequences*, INTEGERS 25 (2025),
-Article A38, Corollary 3 (`integers-2025-A38-cor-3`). -/
-public theorem_wanted sum_neg_one_pow_mul_rFibonacciPolynomial {K : Type*} [Field K] {r : ℕ}
-    (hr : 1 ≤ r) (x y : K) (hP : 1 + x + (-1) ^ r * y ≠ 0) (n : ℕ) :
-    ∑ j ∈ Finset.Icc 1 n, (-1) ^ (j - 1) * rFibonacciPolynomial r x y j
-      = (1 - (-1) ^ n * rFibonacciPolynomial r x y (n + 1)
-          + (-1) ^ r * y * ∑ j ∈ Finset.Icc 1 r,
-              (-1) ^ (n + j - r - 1) * rFibonacciPolynomial r x y (n + j - r))
-        / (1 + x + (-1) ^ r * y)
-
 
 /-- **Binet formula for the $r$-Lucas polynomials (distinct zeros).** Let $K$ be a field, let
 $r \ge 1$ and $s$ be natural numbers, and let $x, y \in K$. Suppose that
@@ -198,30 +178,6 @@ public theorem_wanted pqRLucas_eq_mul_add {R : Type*} [CommSemiring R] {r n : �
       = x * pqRFibonacci r x y p q m n
         + (1 + s) * y * pqRFibonacci r x (y * q ^ m) p q m (n - r)
 
-
-/-- **Geometrically weighted sum of $r$-Lucas polynomials.** Let $K$ be a field, let $r \ge 1$ and
-$s$ be natural numbers, let $x, y, m \in K$ with $1 - m x - m^{r+1} y \ne 0$, and write $V_j$ for
-the $r$-Lucas polynomial of type $s$, $V_j = V^{(r,s)}_j(x, y)$. Then for every natural number
-$n \ge r - 1$,
-$$
-\sum_{j=1}^{n} m^j V_j =
-\frac{1 + s m^{r+1} y - m^{n+1} V_{n+1} - m^{r+1} y \sum_{j=1}^{r} m^{n-r+j} V_{n-r+j}}
-{1 - m x - m^{r+1} y} - 1.
-$$
-
-The paper takes $m$ a positive integer (here any element of $K$) and states no range for $n$; for
-$n < r - 1$ the right side involves $V$ at negative indices.
-
-Source: Abbad and Belbachir, *The r-Fibonacci Polynomial and Its Companion
-Sequences Linked with Some Classical Sequences*, INTEGERS 25 (2025),
-Article A38, Theorem 5 (`integers-2025-A38-thm-5`). -/
-public theorem_wanted sum_pow_mul_rLucasPolynomial {K : Type*} [Field K] {r n : ℕ}
-    (hr : 1 ≤ r) (hn : r ≤ n + 1) (s : ℕ) (x y m : K) (hP : 1 - m * x - m ^ (r + 1) * y ≠ 0) :
-    ∑ j ∈ Finset.Icc 1 n, m ^ j * rLucasPolynomial r s x y j
-      = (1 + s * m ^ (r + 1) * y - m ^ (n + 1) * rLucasPolynomial r s x y (n + 1)
-          - m ^ (r + 1) * y * ∑ j ∈ Finset.Icc 1 r,
-              m ^ (n + j - r) * rLucasPolynomial r s x y (n + j - r))
-        / (1 - m * x - m ^ (r + 1) * y) - 1
 
 /-- **Explicit sum for the (-r)-Lucas polynomials, second form.** Let $K$ be a field of
 characteristic zero, $r \ge 2$, $x \in K$ and $y \in K$ nonzero, and write
