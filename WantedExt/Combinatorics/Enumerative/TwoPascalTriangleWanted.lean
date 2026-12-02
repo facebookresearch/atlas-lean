@@ -79,23 +79,6 @@ public theorem_wanted sum_trinomialCoefficient_arith_prog (n x b : ℕ) (hxb : x
       z ^ n * (1 / b) * ∑ j ∈ Finset.Icc 1 b,
         w ^ ((j : ℤ) * ((n : ℤ) - x)) * (1 + z * w ^ j + (z * w ^ j)⁻¹) ^ n
 
-/-- **Weighted diagonal sums of trinomial coefficients by coefficient extraction.** Write
-$\binom{n}{k}_2$ for the trinomial coefficient, the coefficient of $t^k$ in $(1+t+t^2)^n$,
-$[t^m]\,g$ for the coefficient of $t^m$ in a power series $g$, and $f_k = [t^k]\,f$. For every
-integer $n > 0$ and every formal power series $f \in \mathbb{Q}[[t]]$
-$$\sum_{k=0}^{\lfloor 2n/3 \rfloor} \binom{n-k}{k}_2 \frac{n}{n-k} f_k =
-[t^{2n}]\, \frac{(1-t+t^2)^{n-1}(3-4t+2t^2)}{1-t}\,
-f\!\left(\frac{t^3}{(1-t+t^2)(1-t)}\right).$$
-
-Source: Yassine Otmani, *The 2-Pascal Triangle and a Related Riordan Array*, Journal of
-Integer Sequences 28 (2025), Article 25.3.5, Theorem 32 (`jis-2025-25.3.5-thm-32`). -/
-public theorem_wanted sum_trinomialCoefficient_diagonal_weighted (n : ℕ) (hn : 0 < n)
-    (f : PowerSeries ℚ) :
-    ∑ k ∈ Finset.range (2 * n / 3 + 1),
-        (trinomialCoefficient (n - k) k : ℚ) * n / (n - k : ℕ) * coeff k f =
-      coeff (2 * n) ((1 - X + X ^ 2) ^ (n - 1) * (3 - 4 * X + 2 * X ^ 2) * (1 - X)⁻¹ *
-        f.subst (X ^ 3 * ((1 - X + X ^ 2) * (1 - X))⁻¹))
-
 /-- **Trinomial coefficients along lines from a square-root series.** Write
 $\binom{n}{k}_2$ for the trinomial coefficient, the coefficient of $x^k$ in $(1+x+x^2)^n$, and
 $[t^m]\,F$ for the coefficient of $t^m$ in a formal power series $F$ over $\mathbb{Q}$. Let $S$
@@ -158,21 +141,6 @@ public theorem_wanted trinomialCoefficient_eq_coeff_alpha_mul_beta_pow (S Q : Po
     let α := -2 * (2 * Q + X ^ 2 * S - X) * (Q * (3 * X ^ 4 + 2 * X * S - X ^ 2 - 4))⁻¹
     let β := X * (X + S) * (2 * (1 - X ^ 2))⁻¹
     (trinomialCoefficient n k : ℚ) = coeff (2 * n) (α * β ^ k)
-
-/-- **Weighted diagonal sums of trinomial coefficients and the sequence A075115.** Write
-$\binom{n}{k}_2$ for the trinomial coefficient, the coefficient of $x^k$ in $(1+x+x^2)^n$. Let
-$(\lambda_m)$ be the integer sequence with $\lambda_0 = 3$, $\lambda_1 = 2$, $\lambda_2 = 0$ and
-$\lambda_{m+3} = 2\lambda_{m+2} - 2\lambda_{m+1} + 2\lambda_m$ (OEIS A075115). For every natural
-number $n \ge 1$,
-$2^n \sum_{k=0}^{\lfloor 2n/3 \rfloor} \binom{n-k}{k}_2 \frac{n}{n-k} = \lambda_{3n}$.
-
-Source: Yassine Otmani, *The 2-Pascal Triangle and a Related Riordan Array*, Journal of
-Integer Sequences 28 (2025), Article 25.3.5, Corollary 33 (`jis-2025-25.3.5-cor-33`). -/
-public theorem_wanted two_pow_mul_sum_trinomialCoefficient_diagonal_weighted (l : ℕ → ℤ)
-    (hl0 : l 0 = 3) (hl1 : l 1 = 2) (hl2 : l 2 = 0)
-    (hl : ∀ n, l (n + 3) = 2 * l (n + 2) - 2 * l (n + 1) + 2 * l n) (n : ℕ) (hn : 0 < n) :
-    2 ^ n * ∑ k ∈ Finset.range (2 * n / 3 + 1),
-        (trinomialCoefficient (n - k) k : ℚ) * n / (n - k : ℕ) = l (3 * n)
 
 /-- **Power-sum formula for weighted diagonal sums of trinomial coefficients.** Write
 $\binom{n}{k}_2$ for the trinomial coefficient, the coefficient of $t^k$ in $(1+t+t^2)^n$. Let
