@@ -398,8 +398,7 @@ private theorem det_submatrix_mem_orderedMinorIdeal (r : ℕ) (A : Matrix m n R)
         apply Ideal.subset_span
         refine ⟨(Set.powersetCard.ofFinEmbEquiv er,
           Set.powersetCard.ofFinEmbEquiv ec), ?_⟩
-        simpa only [Equiv.symm_apply_apply] using
-          (rfl : (A.submatrix er ec).det = B.det)
+        simp only [Equiv.symm_apply_apply, B]
       have hmatrix : A.submatrix row col = B.submatrix pr pc := by
         ext i j
         change A (row i) (col j) = A (er (pr i)) (ec (pc j))
