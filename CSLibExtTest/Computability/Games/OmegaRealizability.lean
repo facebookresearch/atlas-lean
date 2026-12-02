@@ -15,7 +15,7 @@ namespace Cslib.Games
 
 open Automata
 
--- One input and one output proposition; the same proposition must be true on both tapes.
+-- At every position, the input and output propositions must have the same truth value.
 private def echoSpec : ωLanguage (Set Unit × Set Unit) :=
   .ofSet {w | ∀ n, (w n).2 = (w n).1}
 
@@ -59,6 +59,12 @@ example : OmegaFiniteStateRealizable (⊤ : ωLanguage (Set Empty × Set Empty))
   simp
 
 -- Client: a finite-state witness can be used as an unrestricted witness.
-example : OmegaRealizable echoSpec := echo_mealy.realizable
+example : OmegaRealizable echoSpec := echo_mealy.omegaRealizable
+
+-- Importer regression: the exposed definition accepts a strategy directly, without a helper.
+example : OmegaEarlierInputRealizable (⊤ : ωLanguage (Set Unit × Set Unit)) := by
+  refine ⟨fun _ ↦ ∅, ?_⟩
+  intro x
+  simp
 
 end Cslib.Games

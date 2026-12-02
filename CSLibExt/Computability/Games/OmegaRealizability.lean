@@ -23,11 +23,12 @@ output has no input information. Finite-state realizability uses the existing `M
 * Roderick Bloem, Barbara Jobstmann, Nir Piterman, Amir Pnueli and Yaniv Sa’ar,
   *Synthesis of Reactive(1) Designs*, Journal of Computer and System Sciences 78(3), 911–938
   (2012), §§2.2–2.3.1 (Mealy semantics and realizability).
-* Orna Kupferman and Moshe Y. Vardi, *Synthesizing Distributed Systems*, Proceedings of the
-  16th IEEE Symposium on Logic in Computer Science (2001), §1 (earlier-input convention).
+* Emmanuel Filiot, Naiyong Jin and Jean-François Raskin, *An Antichain Algorithm for LTL
+  Realizability*, CAV 2009, LNCS 5643, 263–277, §2, “LTL Realizability and Synthesis”
+  (output player moves first), <https://inria.hal.science/inria-00489952/document>.
 -/
 
-public section
+@[expose] public section
 
 namespace Cslib.Games
 
@@ -57,8 +58,8 @@ def OmegaFiniteStateRealizable [Finite I] [Finite O] (Φ : ωLanguage (Set I × 
 /-- **Earlier-input realizability of an ω-language.** For finite proposition types $I$ and $O$,
 a specification $\Phi$ over $2^I \times 2^O$ is earlier-input realizable if some function on
 finite input words has all its outcomes in $\Phi$, with output at time $n$ determined by the
-first $n$ inputs only. Its first output is the value on the empty word. See Kupferman and Vardi,
-*Synthesizing Distributed Systems*, §1. -/
+first $n$ inputs only. Its first output is the value on the empty word. See Filiot, Jin and
+Raskin, *An Antichain Algorithm for LTL Realizability*, §2 (Player O moves before Player I). -/
 def OmegaEarlierInputRealizable [Finite I] [Finite O] (Φ : ωLanguage (Set I × Set O)) : Prop :=
   ∃ f : List (Set I) → Set O, ∀ x : ωSequence (Set I),
     x.zip Prod.mk (fun n ↦ f (x.take n)) ∈ Φ
@@ -94,7 +95,7 @@ theorem OmegaEarlierInputRealizable.exists_initial_output (h : OmegaEarlierInput
 
 /-- **Finite-state realizability implies realizability.** Read all but the last input of the
 nonempty prefix to find the current state, and use the last input to choose the output. -/
-theorem OmegaFiniteStateRealizable.realizable (h : OmegaFiniteStateRealizable Φ) :
+theorem OmegaFiniteStateRealizable.omegaRealizable (h : OmegaFiniteStateRealizable Φ) :
     OmegaRealizable Φ := by
   obtain ⟨Q, _, M, hM⟩ := h
   apply OmegaRealizable.of_strategy
@@ -107,7 +108,7 @@ theorem OmegaFiniteStateRealizable.realizable (h : OmegaFiniteStateRealizable Φ
 
 /-- **Earlier-input realizability implies realizability.** Drop the current input from each
 nonempty prefix before evaluating the earlier-input strategy. -/
-theorem OmegaEarlierInputRealizable.realizable (h : OmegaEarlierInputRealizable Φ) :
+theorem OmegaEarlierInputRealizable.omegaRealizable (h : OmegaEarlierInputRealizable Φ) :
     OmegaRealizable Φ := by
   obtain ⟨f, hf⟩ := h
   apply OmegaRealizable.of_strategy (fun xs ↦ f xs.val.dropLast)
