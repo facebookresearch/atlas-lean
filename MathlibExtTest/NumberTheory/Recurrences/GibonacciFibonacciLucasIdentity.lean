@@ -11,6 +11,7 @@ module
 import MathlibExt.NumberTheory.Recurrences.GibonacciFibonacciLucasIdentity
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.NormNum.NatFib
 
 open MetaMathlibExt
 
@@ -33,3 +34,19 @@ example : 5 * fibReal (-1) - (-1 : ℝ) * (fibReal 0 + fibReal (-2)) = 4 := by
   have h := five_fib_mul_gibonacci_sub_lucas_mul
     (fun m => fibReal (m - 1) + fibReal (m + 1)) (fun _ => rfl) fibReal fibReal_recurrence (-1) 0
   norm_num [fibReal] at h ⊢
+
+-- At k = -2 and r = 1 with G = F, both sides evaluate to -1 independently.
+example : fibReal ((-2 : ℤ) + 1 + 1) + fibReal ((-2 : ℤ) + 1 - 1) = -1 := by
+  norm_num [fibReal, Int.fib, Int.even_iff]
+
+example :
+    (fibReal ((-2 : ℤ) - 1) + fibReal ((-2 : ℤ) + 1)) * fibReal (1 + 1) +
+      (fibReal ((-2 : ℤ) - 1 - 1) + fibReal ((-2 : ℤ) - 1 + 1)) * fibReal 1 = -1 := by
+  norm_num [fibReal, Int.fib, Int.even_iff]
+
+example :
+    fibReal ((-2 : ℤ) + 1 + 1) + fibReal ((-2 : ℤ) + 1 - 1) =
+      (fibReal ((-2 : ℤ) - 1) + fibReal ((-2 : ℤ) + 1)) * fibReal (1 + 1) +
+        (fibReal ((-2 : ℤ) - 1 - 1) + fibReal ((-2 : ℤ) - 1 + 1)) * fibReal 1 :=
+  gibonacci_add_gibonacci_eq_lucas_combination
+    (fun m => fibReal (m - 1) + fibReal (m + 1)) (fun _ => rfl) fibReal fibReal_recurrence (-2) 1
