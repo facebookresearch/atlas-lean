@@ -6,6 +6,8 @@ $$V(t) = a\,e^{bt} + c\,e^{dt}, \qquad t \ge 0,$$
 
 and a treatment against which no resistant cells pre-exist corresponds to $c = 0$, $V(t) = a e^{bt}$.
 
+## Remarks
+
 **Nadir and relapse.** $V$ is strictly convex. If $0 < c\,d < a\,|b|$ (resistant cells are present and the tumour initially shrinks), $V$ has a unique minimum at
 
 $$t^* = \frac{1}{d-b}\,\ln\!\frac{a\,|b|}{c\,d} > 0,$$
