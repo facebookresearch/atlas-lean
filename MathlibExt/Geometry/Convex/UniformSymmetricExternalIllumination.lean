@@ -193,4 +193,19 @@ theorem directionalExternalFormulationsEquivalent :
     ⟨illuminatedByExternalPoints_of_coveredByInteriorTranslates hn hK,
       coveredByInteriorTranslates_of_illuminatedByExternalPoints hn hK⟩
 
+/-- **Directional and exterior-point illumination numbers are equal.** For every $n \ge 1$ and
+every convex body $K \subseteq \mathbb{R}^n$, the directional illumination number of $K$ equals
+its exterior-point illumination number. These are the least $q$ such that some $q$ unit vectors,
+respectively some $q$ points outside $K$, illuminate $K$, with the value $\infty$ when no finite
+family does.
+
+Source: Bezdek and Khan, *The Geometry of Homothetic Covering and Illumination*, §1, after
+Figure 2: the same finite counts are admissible in both formulations. -/
+theorem directionalExternalIlluminationNumbersEqual (n : ℕ) (hn : 0 < n)
+    (K : Set (EuclideanSpace ℝ (Fin n))) (hK : IsConvexBody K) :
+    directionalIlluminationNumber K = externalPointIlluminationNumber K := by
+  have hcounts : {q : ℕ | IlluminatedByDirections K q} = {q | IlluminatedByExternalPoints K q} :=
+    Set.ext (directionalExternalFormulationsEquivalent n hn K hK)
+  rw [directionalIlluminationNumber, externalPointIlluminationNumber, hcounts]
+
 end ConvexCovering
