@@ -20,10 +20,11 @@ ISGCI, class "co-bipartite" (gc_486), problem Maximum cut, NP-complete.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.MaxCutWanted
+public import CSLibExt.Complexity.NPComplete.MaxCutDefs
 public import Mathlib.Combinatorics.SimpleGraph.Bipartite
 
 @[expose] public section
@@ -42,7 +43,7 @@ endpoint in `A` and the other in `B`?
 
 This is SIMPLE MAX CUT (MAX CUT with all edge weights one) restricted to co-bipartite graphs,
 which Bodlaender and Jansen prove NP-complete. The instance, the simple-edge-list conditions and
-the question are those of MAXIMUM CUT (`WantedExt.Complexity.NPComplete.MaxCutWanted`, whose
+the question are those of MAXIMUM CUT (`CSLibExt.Complexity.NPComplete.MaxCutDefs`, whose
 question counts edges), reused as in `SimpleMaxCutDegreeThreeWanted`; the restriction adds to
 `WellFormed` that the complement of `Cslib.Complexity.Karp.edgeGraph` is bipartite (Mathlib's
 `SimpleGraph.IsBipartite`, as in `TreewidthCoBipartiteWanted`), i.e. the vertices split into two
@@ -54,11 +55,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- Well-formedness of an instance: a well-formed MAXIMUM CUT instance (a simple edge list on
@@ -81,12 +80,17 @@ noncomputable def simpleMaxCutCoBipartiteDec :
   | some i => decide (WellFormed i ∧ SimpleMaxCutCoBipartiteFeasible i)
   | none => false
 
-/-- **SIMPLE MAX CUT on co-bipartite graphs is NP-complete.** Source: Bodlaender and Jansen
-(2000); ISGCI (gc_486). -/
-public theorem_wanted simpleMaxCutCoBipartite_npComplete :
-    simpleMaxCutCoBipartiteDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L simpleMaxCutCoBipartiteDec
+/-- **SIMPLE MAX CUT on co-bipartite graphs belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted simpleMaxCutCoBipartite_mem_NP :
+    simpleMaxCutCoBipartiteDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to SIMPLE MAX CUT on co-bipartite graphs.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Bodlaender and Jansen (2000); ISGCI (gc_486). -/
+public theorem_wanted satDec_polyManyOneRed_simpleMaxCutCoBipartite :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec simpleMaxCutCoBipartiteDec
 
 end MetaMathlibExt.Complexity.NPComplete.SimpleMaxCutCoBipartite

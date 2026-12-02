@@ -1,0 +1,28 @@
+# Voronoi diagrams
+
+Voronoi diagrams of point sites in the plane: structure, size, Fortune's sweep and the lifting to a paraboloid.
+
+- [Voronoi diagram of a planar point set](voronoi-diagram.md)
+- [Mem voronoi Diagram iff](mem-voronoi-diagram-iff.md)
+- [Nearest-site membership](mem-voronoi-nearest-sites-iff.md)
+- [Voronoi Closed Edge eq closure](voronoi-closed-edge-eq-closure.md)
+- [Vertex membership by incident cells](mem-voronoi-vertices-iff.md)
+- [Edge membership by distances](mem-voronoi-edge-iff.md)
+- [Voronoi cells as intersections of bisector half-planes](voronoi-diagram-eq-i-inter.md)
+- [Convexity of the cells](convex-voronoi-diagram.md)
+- [Closedness of the cells](is-closed-voronoi-diagram.md)
+- [Voronoi cells cover the plane](i-union-voronoi-diagram.md)
+- [Relative openness of Voronoi edges](is-open-voronoi-edge-preimage-perp-bisec.md)
+- [Convexity of Voronoi edges](convex-voronoi-edge.md)
+- [Open Voronoi edges are connected components of the two-site tie locus](connected-component-in-voronoi-nearest-s.md)
+- [Closure of a nonempty Voronoi edge](voronoi-closed-edge-eq-inter.md)
+- [Finite endpoints of an open Voronoi edge are vertices](voronoi-closed-edge-sdiff-subset-vertice.md)
+- [Empty circle property of Voronoi vertices and edges](empty-circle-property-of-voronoi-vertices-and-edges.md)
+- [Unbounded Voronoi cells and the convex hull](unbounded-voronoi-cells-and-the-convex-hull.md)
+- [Complexity of the planar Voronoi diagram](complexity-of-the-planar-voronoi-diagram.md)
+- [Fortune's algorithm](fortune-s-algorithm.md)
+- [Voronoi diagram as a projected upper envelope](voronoi-diagram-as-a-projected-upper-envelope.md)
+- [Nearest-neighbour queries in logarithmic time](nearest-neighbour-queries-in-logarithmic-time.md)
+- [Unbounded Voronoi edges and hull edges](unbounded-voronoi-edges-and-hull-edges.md)
+- [Power diagram](power-diagram.md)
+- [Power diagrams are projections of convex polyhedral surfaces](power-diagrams-are-projections-of-convex-polyhedral-surfaces.md)

@@ -12,6 +12,12 @@ import MathlibExt.Combinatorics.Enumerative.DegenerateHarmonicRiordan
 
 open MetaMathlibExt
 
+private theorem harmonic_one {lam α : ℝ} (hlam : lam ≠ 0) (hα : α ≠ 0) :
+    generalizedDegenerateHarmonic lam α 1 = 1 / α := by
+  rw [generalizedDegenerateHarmonic_succ lam α 0]
+  simp [generalizedDegenerateHarmonic_zero]
+  field_simp
+
 example (lam : ℝ) (hlam : 0 < lam) :
     ∑ k ∈ Finset.range 2,
       (-1 : ℝ) ^ (k + 1) * ((1 : ℕ).choose k : ℝ) * generalizedDegenerateHarmonic lam 1 k = 1 := by
@@ -27,20 +33,21 @@ example :
     Polynomial.smeval_sub, Polynomial.smeval_X, Polynomial.smeval_natCast, smul_eq_mul]
 
 example (α : ℝ) (n : ℕ) : generalizedDegenerateHarmonic 0 α n = 0 := by
-  simp [generalizedDegenerateHarmonic]
+  induction n with
+  | zero => exact generalizedDegenerateHarmonic_zero _ _
+  | succ n ih => simp [generalizedDegenerateHarmonic_succ, ih]
 
 -- At rank zero and index two, only the middle term of the convolution contributes.
 example {lam α : ℝ} (hlam : 0 < lam) (hα : 0 < α) :
     ∑ k ∈ Finset.range 3, degenerateHarmonicRank lam α k 1 = (1 / α) ^ 2 := by
   rw [degenerateHarmonicRank_succ_partial_sum hlam hα 2 0]
-  simp [Finset.sum_range_succ, degenerateHarmonicRank_zero_right, generalizedDegenerateHarmonic,
-    pow_two]
-  field_simp
+  norm_num [Finset.sum_range_succ, degenerateHarmonicRank_zero_right,
+    generalizedDegenerateHarmonic_zero, harmonic_one hlam.ne' hα.ne', pow_two]
 
 -- The shifted weight at rank zero is one, including at the smallest index.
 example {lam α : ℝ} (hlam : 0 < lam) (hα : 0 < α) :
     degenerateHarmonicRank lam α 1 0 = 1 / α := by
-  simpa [generalizedFallingFactorial] using
+  simpa [generalizedFallingFactorial_eq_prod, Finset.prod_range_succ] using
     degenerateHarmonicRank_shifted_exp_weighted_sum hlam hα 0
 
 -- At the next index both ranks contribute, with shifted weights 1 and -1/4.
@@ -48,5 +55,74 @@ example : degenerateHarmonicRank (1 / 2) 2 2 0 - degenerateHarmonicRank (1 / 2) 
     1 / 2 := by
   have h := degenerateHarmonicRank_shifted_exp_weighted_sum
     (show (0 : ℝ) < 1 / 2 by norm_num) (show (0 : ℝ) < 2 by norm_num) 1
-  norm_num [Finset.sum_range_succ, generalizedFallingFactorial, Nat.factorial] at h
+  norm_num [Finset.sum_range_succ, generalizedFallingFactorial_eq_prod, Finset.prod_range_succ,
+    Nat.factorial] at h
   linarith
+
+-- The first two terms of the alternating diagonal give a negative value at this scale.
+private theorem alternating_diagonal_two :
+    generalizedDegenerateHyperharmonic 2 3 1 2 - generalizedDegenerateHyperharmonic 2 3 2 1 =
+      -(1 / 18) := by
+  have h := (degenerateHyperharmonic_alternating_and_binomial_sums
+    (show (0 : ℝ) < 2 by norm_num) (show (0 : ℝ) < 3 by norm_num) 0).2 0
+  have hchoose : Ring.choose (2 : ℝ) 2 = 1 := by
+    simpa using Ring.choose_natCast (R := ℝ) 2 2
+  have h₂ : generalizedDegenerateHarmonic 2 3 2 = 5 / 18 := by
+    rw [generalizedDegenerateHarmonic_succ 2 3 1, hchoose, harmonic_one (by norm_num) (by norm_num)]
+    norm_num
+  norm_num [Finset.sum_range_succ] at h
+  rw [generalizedDegenerateHyperharmonic_one, ← h, h₂,
+    harmonic_one (by norm_num) (by norm_num)]
+  norm_num
+
+example : degenerateDaehee 2 1 = 1 / 2 := by
+  have h := (degenerateHyperharmonic_alternating_and_binomial_sums
+    (show (0 : ℝ) < 2 by norm_num) (show (0 : ℝ) < 3 by norm_num) 1).1
+  norm_num [Finset.sum_range_succ] at h
+  linarith [alternating_diagonal_two]
+
+-- At index two the binomial weights are 1 and r + 1 for every order parameter r.
+example {lam α : ℝ} (hlam : 0 < lam) (hα : 0 < α) (r : ℕ) :
+    generalizedDegenerateHyperharmonic lam α (r + 2) 2 =
+      generalizedDegenerateHarmonic lam α 2 +
+        (r + 1 : ℝ) * generalizedDegenerateHarmonic lam α 1 := by
+  simpa [Finset.sum_range_succ, Nat.add_comm 1 r] using
+    ((degenerateHyperharmonic_alternating_and_binomial_sums hlam hα 1).2 r).symm
+
+-- At λ = 1 and α = 2 the rank-zero values at indices one and two are both 1/2.
+-- The first positive-rank term at index two is (1/2)^2, with unshifted weight -1.
+private theorem harmonic_one_two : generalizedDegenerateHarmonic 1 2 1 = 1 / 2 :=
+  harmonic_one (by norm_num) (by norm_num)
+
+private theorem harmonic_two_two : generalizedDegenerateHarmonic 1 2 2 = 1 / 2 := by
+  have hchoose : Ring.choose (1 : ℝ) 2 = 0 := by
+    simpa using Ring.choose_natCast (R := ℝ) 1 2
+  rw [generalizedDegenerateHarmonic_succ 1 2 1, hchoose, harmonic_one_two]
+  norm_num
+
+private theorem rank_one_two : degenerateHarmonicRank 1 2 2 1 = 1 / 4 := by
+  rw [degenerateHarmonicRank_succ 1 2 2 0]
+  norm_num [Finset.sum_range_succ, degenerateHarmonicTerm_zero,
+    degenerateHarmonicTerm_one (by norm_num : (1 : ℝ) ≠ 0), degenerateHarmonicRank_zero_left,
+    degenerateHarmonicRank_zero_right, generalizedDegenerateHarmonic_zero, harmonic_one_two]
+
+example :
+    (∑ k ∈ Finset.range 1, (-1 : ℝ) ^ k * generalizedFallingFactorial 1 1 k / k.factorial *
+      degenerateHarmonicRank 1 2 1 k) = 1 / 2 ∧
+    generalizedDegenerateHarmonic 1 2 1 - generalizedDegenerateHarmonic 1 2 0 / 2 = 1 / 2 := by
+  constructor <;> norm_num [Finset.sum_range_succ, generalizedFallingFactorial_eq_prod,
+    degenerateHarmonicRank_zero_right, generalizedDegenerateHarmonic_zero, harmonic_one_two]
+
+example :
+    (∑ k ∈ Finset.range 2, (-1 : ℝ) ^ k * generalizedFallingFactorial 1 1 k / k.factorial *
+      degenerateHarmonicRank 1 2 2 k) = 1 / 4 ∧
+    generalizedDegenerateHarmonic 1 2 2 - generalizedDegenerateHarmonic 1 2 1 / 2 = 1 / 4 := by
+  constructor <;> norm_num [Finset.sum_range_succ, generalizedFallingFactorial_eq_prod,
+    Finset.prod_range_succ, rank_one_two, degenerateHarmonicRank_zero_right, harmonic_one_two,
+    harmonic_two_two]
+
+example :
+    ∑ k ∈ Finset.range 2, (-1 : ℝ) ^ k * generalizedFallingFactorial 1 1 k / k.factorial *
+        degenerateHarmonicRank 1 2 2 k =
+      generalizedDegenerateHarmonic 1 2 2 - generalizedDegenerateHarmonic 1 2 1 / 2 :=
+  degenerateHarmonicRank_exp_weighted_sum (by norm_num) (by norm_num) 1

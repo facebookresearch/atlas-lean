@@ -6,6 +6,7 @@
 - [Fermat's little theorem for congruent exponents](pow-eq-pow-of-mod-eq.md)
 - [Positivity of the reduced RSA exponent](one-le-mod.md)
 - [RSA key](key.md)
+- [RSA Attacks and Reductions](rsa-attacks-and-reductions/README.md)
 
 ## Key
 
@@ -30,3 +31,16 @@
 - [Textbook RSA encryption under a public key](encrypt-2.md)
 - [Public part of an RSA key](public-key.md)
 - [Encrypting under the public part of a key](public-key-encrypt.md)
+
+## Fermat factoring of RSA moduli with close primes
+
+- [Decisional composite residuosity](decisional-composite-residuosity/README.md)
+- [Fermat factoring of RSA moduli with close primes](fermat-factoring-close-primes.md)
+
+## An oracle for the RSA half predicate inverts RSA
+
+- [An oracle for the RSA half predicate inverts RSA](half-bit-oracle-inverts-rsa.md)
+
+## Shamir's trick: a common root from coprime exponents
+
+- [Shamir's trick: a common root from coprime exponents](shamir-trick.md)

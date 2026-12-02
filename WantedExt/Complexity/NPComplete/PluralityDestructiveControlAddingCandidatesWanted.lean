@@ -47,9 +47,9 @@ not the unique winner of the plurality election with voters `V` and candidates `
 This is the destructive counterpart of
 `WantedExt.Complexity.NPComplete.PluralityConstructiveControlAddingCandidatesWanted`, with the
 same instance type and well-formedness condition: candidates are `0, …, m - 1`, `C` is given as
-a list, `D` consists of the other candidates, `p ∈ C`, and each voter's list contains every
-candidate exactly once, most preferred first. The election on `C ∪ E` restricts every list to
-`C ∪ E`, and plurality and the unique-winner condition are
+a list, `D` consists of the other candidates, `p ∈ C`, and each voter's list is a permutation of
+`0, …, m - 1` (every candidate exactly once and no other label), most preferred first. The election
+on `C ∪ E` restricts every list to `C ∪ E`, and plurality and the unique-winner condition are
 `PluralityConstructiveControlDeletingCandidates.IsUniquePluralityWinner`: `p` receives strictly
 more first places among the present candidates than every other present candidate. `E = ∅` is
 allowed, so an instance where `p` already is not the unique winner is a yes-instance. Hemaspaandra,

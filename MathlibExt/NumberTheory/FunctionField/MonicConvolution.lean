@@ -18,8 +18,19 @@ public import Mathlib.RingTheory.UniqueFactorizationDomain.Moebius
 /-!
 # Weighted Dirichlet convolution of monic polynomials
 
-This file defines Dirichlet convolution and its partial sums over monic polynomials,
-and proves Camargo's identity for completely multiplicative functions.
+This file defines Dirichlet convolution and its partial sums over monic polynomials.
+It expresses weighted sums as sums of shifted sums and proves Camargo's identity for completely
+multiplicative functions.
+
+## References
+
+* Habib Jaber and Matilde Lalín, *Dirichlet Convolutions and Divisor Problems over B-Free
+  Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, pp. 1–31, Section 3,
+  eq. (3), Lemma 3 (p. 10), Lemma 4, and Theorem 6.
+* André Pierro de Camargo, *Weighted Summation of Dirichlet Convolutions and Applications to
+  Some Divisor Problems over k-Free and B-Free Integers*, INTEGERS 24 (2024), Article A75,
+  pp. 1–16, Lemma 3 (p. 8, the integer analogue cited by Jaber–Lalín) and Lemma 4
+  (the integer identity whose proof is adapted in Jaber–Lalín, Lemma 4).
 -/
 
 open Polynomial UniqueFactorizationMonoid
@@ -124,6 +135,38 @@ public theorem monicConvPartialSum_zero {F : Type*} [Field F] (α β : F[X] → 
     rw [← monic_natDegree_le_zero_iff]
     exact and_congr_right fun _ => ⟨fun h => by omega, fun h => by omega⟩
   rw [monicConvPartialSum, hset, finsum_mem_singleton, monicDirichletConv_one]
+
+/-- **Shifted partial sums of a Dirichlet convolution.** Let $F$ be a field, let
+$\alpha, \beta \colon F[T] \to \mathbb{C}$, let $\alpha * \beta$ be their Dirichlet convolution
+over monic divisors, let $f \in F[T]$ and let $n$ be a natural number. Then
+$S_f[\alpha, \beta](n) = \sum_g (\alpha * \beta)(fg)$, the sum over the monic $g \in F[T]$ with
+$\deg f + \deg g \le n$, where $\deg 0 = 0$. This is the paper's sum over $g$ of degree at most
+$n - \deg f$.
+
+The sum is a finitary sum: it is $0$ when infinitely many of its terms are nonzero, which can
+happen only for infinite $F$.
+
+Source: Habib Jaber and Matilde Lalín, *Dirichlet Convolutions and Divisor Problems over B-Free
+Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, Section 3, eq. (3). -/
+public noncomputable def monicConvShiftedSum {F : Type*} [Field F] (α β : F[X] → ℂ)
+    (f : F[X]) (n : ℕ) : ℂ :=
+  ∑ᶠ g ∈ {g : F[X] | g.Monic ∧ f.natDegree + g.natDegree ≤ n}, monicDirichletConv α β (f * g)
+
+/-- **Shifted partial sums vanish below $\deg f$.** Let $F$ be a field, let
+$\alpha, \beta \colon F[T] \to \mathbb{C}$ and let $f \in F[T]$. For every natural number
+$n < \deg f$, the shifted partial sum of the Dirichlet convolution satisfies
+$S_f[\alpha, \beta](n) = 0$.
+
+Source: Habib Jaber and Matilde Lalín, *Dirichlet Convolutions and Divisor Problems over B-Free
+Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, Section 3, eq. (3). -/
+public theorem monicConvShiftedSum_of_lt {F : Type*} [Field F] (α β : F[X] → ℂ) {f : F[X]}
+    {n : ℕ} (hn : n < f.natDegree) : monicConvShiftedSum α β f n = 0 := by
+  have hset : {g : F[X] | g.Monic ∧ f.natDegree + g.natDegree ≤ n} = ∅ := by
+    ext g
+    simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_and, not_le]
+    intro _
+    omega
+  rw [monicConvShiftedSum, hset, finsum_mem_empty]
 
 /-- **Weighted convolution sum.** Let $F$ be a field, let $\gamma, \alpha, \beta$ be functions from
 $F[T]$ to $\mathbb{C}$, and write $\alpha * \beta$ for the monic Dirichlet convolution of $\alpha$
@@ -522,6 +565,42 @@ private theorem divisor_sum_eq_pairs [Finite F] (α β : F[X] →* ℂ) {f : F[X
       rw [divisor_coefficient hf]
       split <;> simp [w]
 
+-- Restrict the factorization sum to products divisible by f, reindexed as f * g.
+open Classical in
+private theorem shifted_eq_pairs [Finite F] (α β : F[X] → ℂ) {f : F[X]}
+    (hf : f.Monic) (n : ℕ) :
+    monicConvShiftedSum α β f n =
+      ∑ p ∈ (pairs (n : ℤ)).filter (fun p => f ∣ p.1 * p.2), α p.1 * β p.2 := by
+  have hset : {g : F[X] | g.Monic ∧ f.natDegree + g.natDegree ≤ n} =
+      {g : F[X] | g.Monic ∧ (g.natDegree : ℤ) ≤ (n : ℤ) - f.natDegree} := by
+    ext g
+    simp only [Set.mem_ofPred_eq]
+    exact and_congr_right fun _ => by omega
+  rw [monicConvShiftedSum, hset, finsum_mem_eq_finite_toFinset_sum _ (finite_monics _)]
+  change (∑ g ∈ monics ((n : ℤ) - f.natDegree), monicDirichletConv α β (f * g)) = _
+  calc
+    _ = ∑ h ∈ (monics (n : ℤ)).filter (f ∣ ·), monicDirichletConv α β h := by
+      apply Finset.sum_bij (fun g _ => f * g)
+      · intro g hg
+        obtain ⟨hgm, hgd⟩ := mem_monics.mp hg
+        refine Finset.mem_filter.mpr ⟨mem_monics.mpr ⟨hf.mul hgm, ?_⟩, dvd_mul_right f g⟩
+        rw [natDegree_mul hf.ne_zero hgm.ne_zero]
+        omega
+      · exact fun _ _ _ _ h => mul_left_cancel₀ hf.ne_zero h
+      · intro h hh
+        obtain ⟨hh, hdiv⟩ := Finset.mem_filter.mp hh
+        obtain ⟨hhm, hhd⟩ := mem_monics.mp hh
+        have hgm := monic_quotient hf hhm hdiv
+        have hmul := mul_quotient hf hdiv
+        have hdeg := natDegree_mul hf.ne_zero hgm.ne_zero
+        rw [hmul] at hdeg
+        exact ⟨h /ₘ f, mem_monics.mpr ⟨hgm, by omega⟩, hmul⟩
+      · intro g _
+        rfl
+    _ = _ := by
+      simpa only [Finset.sum_filter, ite_mul, one_mul, zero_mul] using
+        sum_conv_eq_pairs α β (fun h => if f ∣ h then 1 else 0) (n : ℤ)
+
 -- Expand the weight by Möbius inversion, then sum in the opposite order.
 open Classical in
 private theorem sum_weighted_pairs [Finite F] (γ α β : F[X] → ℂ) (k : ℤ) :
@@ -554,7 +633,179 @@ private theorem sum_weighted_pairs [Finite F] (γ α β : F[X] → ℂ) (k : ℤ
         simp only [Finset.mem_filter]
         tauto
 
+-- If A and B are a factorization of f * g with d | A and (f / d) * ℓ | B,
+-- cancelling f leaves a factorization of g in which ℓ is a factor.
+private theorem factor_quotient {f g d ℓ a : F[X]} (hf : f.Monic) (hd : d.Monic)
+    (hℓ : ℓ.Monic) (ha : a.Monic) (hdf : d ∣ f) (hafg : a ∣ f * g) (hda : d ∣ a)
+    (hb : (f /ₘ d) * ℓ ∣ (f * g) /ₘ a) :
+    ℓ * (a /ₘ d) * (((f * g) /ₘ a) /ₘ ((f /ₘ d) * ℓ)) = g := by
+  let c := f /ₘ d
+  let b := a /ₘ d
+  let e := ((f * g) /ₘ a) /ₘ (c * ℓ)
+  have he : (c * ℓ) * e = (f * g) /ₘ a := mul_quotient ((monic_quotient hd hf hdf).mul hℓ) hb
+  change ℓ * b * e = g
+  apply mul_left_cancel₀ hf.ne_zero
+  calc
+    f * (ℓ * b * e) = (d * c) * (ℓ * b * e) := by rw [mul_quotient hd hdf]
+    _ = (d * b) * ((c * ℓ) * e) := by ac_rfl
+    _ = f * g := by rw [show d * b = a from mul_quotient hd hda, he, mul_quotient ha hafg]
+
+-- For fixed d and ℓ, the factorization of g / ℓ determines the factorization of f * g:
+-- its first factor b is sent to d * b, and the second factor is multiplied by (f / d) * ℓ.
+open Classical in
+private theorem sum_conv_filter (α β : F[X] →* ℂ) {f g d ℓ : F[X]}
+    (hf : f.Monic) (hg : g.Monic) (hd : d.Monic) (hℓ : ℓ.Monic)
+    (hdf : d ∣ f) (hℓg : ℓ ∣ g) :
+    (α d * β ((f /ₘ d) * ℓ)) * monicDirichletConv α β (g /ₘ ℓ) =
+      ∑ a ∈ (divisors (f * g)).filter (fun a => d ∣ a ∧ (f /ₘ d) * ℓ ∣ (f * g) /ₘ a),
+        α a * β ((f * g) /ₘ a) := by
+  let c := f /ₘ d
+  let q := g /ₘ ℓ
+  have hq : q.Monic := monic_quotient hℓ hg hℓg
+  rw [conv_eq_sum _ _ hq, Finset.mul_sum]
+  have hfactor (b : F[X]) (hm : b.Monic) (hbd : b ∣ q) :
+      (d * b) * ((c * ℓ) * (q /ₘ b)) = f * g := by
+    calc
+      _ = (d * c) * (ℓ * (b * (q /ₘ b))) := by ac_rfl
+      _ = _ := by rw [mul_quotient hm hbd, show d * c = f from mul_quotient hd hdf,
+        show ℓ * q = g from mul_quotient hℓ hℓg]
+  apply Finset.sum_bij (fun b _ => d * b)
+  · intro b hb
+    obtain ⟨hbm, hbd⟩ := (mem_divisors hq.ne_zero).mp hb
+    have h := hfactor b hbm hbd
+    have hq' : (f * g) /ₘ (d * b) = (c * ℓ) * (q /ₘ b) := by
+      rw [← h, mul_divByMonic_cancel_left _ (hd.mul hbm)]
+    exact Finset.mem_filter.mpr ⟨(mem_divisors (hf.mul hg).ne_zero).mpr
+      ⟨hd.mul hbm, ⟨_, h.symm⟩⟩, dvd_mul_right _ _, hq'.symm ▸ dvd_mul_right _ _⟩
+  · exact fun _ _ _ _ h => mul_left_cancel₀ hd.ne_zero h
+  · intro a ha
+    obtain ⟨ha, hda, hcb⟩ := Finset.mem_filter.mp ha
+    obtain ⟨ham, hafg⟩ := (mem_divisors (hf.mul hg).ne_zero).mp ha
+    refine ⟨a /ₘ d, (mem_divisors hq.ne_zero).mpr ⟨monic_quotient hd ham hda, ?_⟩,
+      mul_quotient hd hda⟩
+    refine ⟨((f * g) /ₘ a) /ₘ (c * ℓ), mul_left_cancel₀ hℓ.ne_zero ?_⟩
+    rw [show ℓ * q = g from mul_quotient hℓ hℓg, ← mul_assoc,
+      factor_quotient hf hd hℓ ham hdf hafg hda hcb]
+  · intro b hb
+    obtain ⟨hbm, hbd⟩ := (mem_divisors hq.ne_zero).mp hb
+    have h : (f * g) /ₘ (d * b) = (c * ℓ) * (q /ₘ b) := by
+      rw [← hfactor b hbm hbd, mul_divByMonic_cancel_left _ (hd.mul hbm)]
+    rw [h]
+    simp only [map_mul]
+    ac_rfl
+
 end weightedMonicConvSum_eq_of_completelyMultiplicative
+
+open weightedMonicConvSum_eq_of_completelyMultiplicative in
+/-- **Dirichlet convolution of completely multiplicative functions at a product.** Let $F$ be a
+field and let $\alpha, \beta : F[T] \to \mathbb{C}$ be completely multiplicative, that is,
+monoid homomorphisms from the multiplicative monoid of $F[T]$ to $\mathbb{C}$. Write
+$\gamma = \alpha * \beta$ for their Dirichlet convolution over monic divisors and $\mu$ for the
+Möbius function. Then for all monic $f, g \in F[T]$,
+$$\gamma(fg) = \sum_{\ell} \mu(\ell) \alpha(\ell) \beta(\ell) \gamma(f/\ell) \gamma(g/\ell),$$
+where $\ell$ runs over the monic common divisors of $f$ and $g$.
+
+Every completely multiplicative function on monic polynomials extends to such a homomorphism (send
+nonzero constants to $1$ and $0$ to $0$), and only values at monic polynomials enter.
+
+Source: Habib Jaber and Matilde Lalín, *Dirichlet Convolutions and Divisor Problems over B-Free
+Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, Lemma 2
+(`integers-2026-A80-lem-2`). -/
+public theorem monicDirichletConv_mul_of_completelyMultiplicative {F : Type*} [Field F]
+    (α β : F[X] →* ℂ) {f g : F[X]} (hf : f.Monic) (hg : g.Monic) :
+    monicDirichletConv α β (f * g) =
+      ∑ᶠ ℓ ∈ {ℓ : F[X] | ℓ.Monic ∧ ℓ ∣ f ∧ ℓ ∣ g},
+        (moebius ℓ : ℂ) * α ℓ * β ℓ * monicDirichletConv α β (f /ₘ ℓ) *
+          monicDirichletConv α β (g /ₘ ℓ) := by
+  classical
+  let s := divisors f
+  let t := divisors (f * g)
+  let w (a : F[X]) := α a * β ((f * g) /ₘ a)
+  let P (d ℓ a : F[X]) := d ∣ a ∧ (f /ₘ d) * ℓ ∣ (f * g) /ₘ a
+  let L := s.filter (· ∣ g)
+  have hset : {ℓ : F[X] | ℓ.Monic ∧ ℓ ∣ f ∧ ℓ ∣ g} = ↑L := by
+    ext ℓ
+    simp only [Set.mem_ofPred_eq, L, s, Finset.mem_coe, Finset.mem_filter,
+      mem_divisors hf.ne_zero, and_assoc]
+  have hfinite := L.finite_toSet
+  rw [hset, finsum_mem_eq_finite_toFinset_sum _ hfinite]
+  have hfinset : hfinite.toFinset = L := by ext; simp
+  rw [hfinset]
+  symm
+  calc
+    _ = ∑ ℓ ∈ L, ∑ d ∈ s.filter (ℓ ∣ ·), (moebius ℓ : ℂ) *
+          ∑ a ∈ t.filter (P d ℓ), w a := by
+      apply Finset.sum_congr rfl
+      intro ℓ hℓ
+      obtain ⟨hℓ, hℓg⟩ := Finset.mem_filter.mp hℓ
+      obtain ⟨hℓm, hℓf⟩ := (mem_divisors hf.ne_zero).mp hℓ
+      rw [conv_eq_sum _ _ (monic_quotient hℓm hf hℓf), sum_divisors_mul hℓm hf hℓf,
+        Finset.mul_sum, Finset.sum_mul]
+      apply Finset.sum_congr rfl
+      intro d hd
+      obtain ⟨hd, hℓd⟩ := Finset.mem_filter.mp hd
+      obtain ⟨hdm, hdf⟩ := (mem_divisors hf.ne_zero).mp hd
+      have hquot : f /ₘ ℓ = (d /ₘ ℓ) * (f /ₘ d) := by
+        apply mul_left_cancel₀ hℓm.ne_zero
+        rw [mul_quotient hℓm hℓf, ← mul_assoc, mul_quotient hℓm hℓd, mul_quotient hdm hdf]
+      have hquot' : (f /ₘ ℓ) /ₘ (d /ₘ ℓ) = f /ₘ d := by
+        rw [hquot, mul_divByMonic_cancel_left _ (monic_quotient hℓm hdm hℓd)]
+      change _ = (moebius ℓ : ℂ) * (∑ a ∈ (divisors (f * g)).filter (P d ℓ), w a)
+      rw [← sum_conv_filter α β hf hg hdm hℓm hdf hℓg, hquot', map_mul β (f /ₘ d) ℓ]
+      calc
+        _ = (moebius ℓ : ℂ) * (α ℓ * α (d /ₘ ℓ)) * (β (f /ₘ d) * β ℓ) *
+            monicDirichletConv α β (g /ₘ ℓ) := by ac_rfl
+        _ = _ := by
+          rw [← map_mul α, mul_quotient hℓm hℓd]
+          ac_rfl
+    _ = ∑ d ∈ s, ∑ ℓ ∈ (divisors d).filter (· ∣ g), (moebius ℓ : ℂ) *
+          ∑ a ∈ t.filter (P d ℓ), w a := by
+      apply Finset.sum_comm'
+      intro ℓ d
+      simp only [L, Finset.mem_filter]
+      constructor
+      · rintro ⟨⟨hℓ, hℓg⟩, hd, hℓd⟩
+        have hdm := ((mem_divisors hf.ne_zero).mp hd).1
+        exact ⟨⟨(mem_divisors hdm.ne_zero).mpr ⟨((mem_divisors hf.ne_zero).mp hℓ).1,
+          hℓd⟩, hℓg⟩, hd⟩
+      · rintro ⟨⟨hℓ, hℓg⟩, hd⟩
+        obtain ⟨hdm, hdf⟩ := (mem_divisors hf.ne_zero).mp hd
+        obtain ⟨hℓm, hℓd⟩ := (mem_divisors hdm.ne_zero).mp hℓ
+        exact ⟨⟨(mem_divisors hf.ne_zero).mpr ⟨hℓm, hℓd.trans hdf⟩, hℓg⟩, hd, hℓd⟩
+    _ = ∑ d ∈ s, ∑ ℓ ∈ divisors d, (moebius ℓ : ℂ) *
+          ∑ a ∈ t.filter (P d ℓ), w a := by
+      apply Finset.sum_congr rfl
+      intro d hd
+      obtain ⟨hdm, hdf⟩ := (mem_divisors hf.ne_zero).mp hd
+      apply Finset.sum_filter_of_ne
+      intro ℓ hℓ hn
+      by_contra hℓg
+      have hz : ∑ a ∈ t.filter (P d ℓ), w a = 0 := by
+        apply Finset.sum_eq_zero
+        intro a ha
+        obtain ⟨ha, hda, hcb⟩ := Finset.mem_filter.mp ha
+        obtain ⟨ham, hafg⟩ := (mem_divisors (hf.mul hg).ne_zero).mp ha
+        have hℓm := ((mem_divisors hdm.ne_zero).mp hℓ).1
+        exact (hℓg ⟨_, (factor_quotient hf hdm hℓm ham hdf hafg hda hcb).symm.trans
+          (mul_assoc _ _ _)⟩).elim
+      exact hn (by rw [hz, mul_zero])
+    _ = ∑ d ∈ s, ∑ ℓ ∈ divisors d, ∑ a ∈ t,
+          (if P d ℓ a then (moebius ℓ : ℂ) else 0) * w a := by
+      simp only [Finset.sum_filter, Finset.mul_sum, mul_ite, ite_mul, mul_zero, zero_mul]
+    _ = ∑ a ∈ t, (∑ d ∈ s, ∑ ℓ ∈ divisors d,
+          if P d ℓ a then (moebius ℓ : ℂ) else 0) * w a := by
+      simp_rw [Finset.sum_mul]
+      symm
+      rw [Finset.sum_comm]
+      exact Finset.sum_congr rfl fun d _ => Finset.sum_comm
+    _ = _ := by
+      rw [conv_eq_sum _ _ (hf.mul hg)]
+      apply Finset.sum_congr rfl
+      intro a ha
+      obtain ⟨ham, hafg⟩ := (mem_divisors (hf.mul hg).ne_zero).mp ha
+      dsimp only [P, s]
+      rw [divisor_coefficient hf, mul_quotient ham hafg]
+      simp [w, show f ∣ f * g from dvd_mul_right f g]
 
 open weightedMonicConvSum_eq_of_completelyMultiplicative in
 /-- **Camargo's identity over $F[T]$.** Let $F$ be a finite field and let $\mu$ be the Möbius
@@ -597,5 +848,65 @@ public theorem weightedMonicConvSum_eq_of_completelyMultiplicative {F : Type*} [
   apply Finset.sum_congr rfl
   intro f hf
   rw [divisor_sum_eq_pairs α β (mem_monics.mp hf).1]
+
+open weightedMonicConvSum_eq_of_completelyMultiplicative in
+/-- **Weighted convolution sums as sums of shifted sums.** Let $F$ be a finite field and let
+$\gamma, \alpha, \beta$ be functions from $F[T]$ to $\mathbb{C}$. Write $\alpha * \beta$ for the
+monic Dirichlet convolution, $\mu$ for the Möbius function of $F[T]$, and $\lambda = \gamma * \mu$.
+For a natural number $n$ let $M_{\le n}$ be the set of monic polynomials in $F[T]$ of degree at
+most $n$, let $D(\gamma, \alpha, \beta; n) = \sum_{f \in M_{\le n}} \gamma(f)\,(\alpha * \beta)(f)$
+and, for monic $f$, let
+$S_f(\alpha, \beta; n) = \sum_{g \text{ monic},\ \deg f + \deg g \le n} (\alpha * \beta)(fg)$.
+Then
+$$D(\gamma, \alpha, \beta; n) = \sum_{f \in M_{\le n}} \lambda(f)\, S_f(\alpha, \beta; n).$$
+
+Source: Habib Jaber and Matilde Lalín, *Dirichlet Convolutions and Divisor Problems over B-Free
+Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, Lemma 4
+(`integers-2026-A80-lem-4`). -/
+public theorem weightedMonicConvSum_eq_sum_shifted {F : Type*} [Field F] [Finite F]
+    (γ α β : F[X] → ℂ) (n : ℕ) :
+    weightedMonicConvSum γ α β n =
+      ∑ᶠ f ∈ {f : F[X] | f.Monic ∧ f.natDegree ≤ n},
+        monicDirichletConv γ (fun g => (moebius g : ℂ)) f * monicConvShiftedSum α β f n := by
+  classical
+  have hset : {f : F[X] | f.Monic ∧ f.natDegree ≤ n} =
+      {f : F[X] | f.Monic ∧ (f.natDegree : ℤ) ≤ (n : ℤ)} := by
+    ext f
+    simp
+  rw [weightedMonicConvSum, hset]
+  simp only [finsum_mem_eq_finite_toFinset_sum _ (finite_monics (F := F) (n : ℤ))]
+  change (∑ f ∈ monics (n : ℤ), _) = ∑ f ∈ monics (n : ℤ), _
+  rw [sum_conv_eq_pairs, sum_weighted_pairs]
+  apply Finset.sum_congr rfl
+  intro f hf
+  rw [shifted_eq_pairs α β (mem_monics.mp hf).1 n]
+
+open weightedMonicConvSum_eq_of_completelyMultiplicative in
+/-- **Shifted partial sums for completely multiplicative functions.** Let $F$ be a finite field
+and let $\alpha, \beta \colon F[T] \to \mathbb{C}$ be completely multiplicative, that is, monoid
+homomorphisms from the multiplicative monoid of $F[T]$ to $\mathbb{C}$. Write $\mu$ for the Möbius
+function of $F[T]$. For $f \in F[T]$, a natural number $n$ and an integer $k$, write
+$S_f[\alpha, \beta](n)$ and $D[\alpha, \beta](k)$ for the shifted partial sums and the partial
+sums of the Dirichlet convolution of $\alpha$ and $\beta$ over monic divisors, where
+$D[\alpha, \beta](k) = 0$ for $k < 0$. Then for every monic $f \in F[T]$ and every natural number
+$n$,
+$$S_f[\alpha, \beta](n) = \sum_{d \mid f} \alpha(d)\, \beta(f/d) \sum_{\ell \mid d} \mu(\ell)\,
+\beta(\ell)\, D[\alpha, \beta](n - \deg(f \ell)),$$
+where $d$ runs over the monic divisors of $f$, $\ell$ over the monic divisors of $d$, and
+$n - \deg(f \ell)$ is computed in the integers.
+
+The paper states this for every $f \in F[T]$, monic or not; its proof applies Lemma 2, which needs
+$f$ monic.
+
+Source: Habib Jaber and Matilde Lalín, *Dirichlet Convolutions and Divisor Problems over B-Free
+Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, Lemma 3
+(`integers-2026-A80-lem-3`). -/
+public theorem monicConvShiftedSum_eq_of_completelyMultiplicative {F : Type*} [Field F]
+    [Finite F] (α β : F[X] →* ℂ) {f : F[X]} (hf : f.Monic) (n : ℕ) :
+    monicConvShiftedSum α β f n =
+      ∑ᶠ d ∈ {d : F[X] | d.Monic ∧ d ∣ f}, α d * β (f /ₘ d) *
+        ∑ᶠ ℓ ∈ {ℓ : F[X] | ℓ.Monic ∧ ℓ ∣ d},
+          (moebius ℓ : ℂ) * β ℓ * monicConvPartialSum α β ((n : ℤ) - (f * ℓ).natDegree) :=
+  (shifted_eq_pairs α β hf n).trans (divisor_sum_eq_pairs α β hf n).symm
 
 end MetaMathlibExt
