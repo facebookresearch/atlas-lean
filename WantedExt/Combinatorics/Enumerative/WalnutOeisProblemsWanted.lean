@@ -17,6 +17,7 @@ public import MathlibExt.Combinatorics.Enumerative.AntiTribonacci
 public import MathlibExt.Combinatorics.Enumerative.UpperWythoffUnsumGap
 public import MathlibExt.Combinatorics.Enumerative.UpperWythoffUnsumPalindromeLimit
 public import MathlibExt.Combinatorics.Enumerative.UpperWythoffUnsumPalindrome
+public import MathlibExt.Combinatorics.Enumerative.UpperWythoffUnsumDigitSums
 
 /-!
 # Problems from the OEIS settled with Walnut
@@ -113,20 +114,6 @@ Problems from the OEIS*, Journal of Integer Sequences 28 (2025), Article 25.3.8,
 Lemma 2 (`jis-2025-25.3.8-lem-2`). -/
 public theorem_wanted upperWythoffUnsumWord_sum_add_two_isFib (j : ℕ) :
     ∃ m, (upperWythoffUnsumWord j).sum + 2 = Nat.fib m
-
-/-- **Digit sums of the words between markers.** Let $F_n$ be the Fibonacci numbers, with
-$F_0 = 0$ and $F_1 = 1$. For every $j$ (words counted from zero), the digit sum of the $j$-th
-word between markers of the unsum gap sequence, plus $2$, equals $F_{\lfloor j/2 \rfloor + 5}$.
-
-So the digit sums are $3, 3, 6, 6, 11, \ldots$; adding the preceding marker digit $2$ gives
-$F_5, F_5, F_6, F_6, F_7, \ldots$, which is how the source's Lemma 3 must be read, since the
-bare digit sum of the first word is $3 \ne F_5 = 5$.
-
-Source: Bosma, Bruin, Fokkink, Grube, Reuijl, and Tromp, *Using Walnut to Solve
-Problems from the OEIS*, Journal of Integer Sequences 28 (2025), Article 25.3.8,
-Lemma 3 (`jis-2025-25.3.8-lem-3`). -/
-public theorem_wanted upperWythoffUnsumWord_sum_add_two (j : ℕ) :
-    (upperWythoffUnsumWord j).sum + 2 = Nat.fib (j / 2 + 5)
 
 /-- **A word $3V3$ between markers is followed by a word starting with $3V$.** Let $V$ be a
 finite word of natural numbers, and suppose that the $j$-th word between markers of the unsum
