@@ -2275,6 +2275,180 @@ public theorem partitionMajorizes_iff_conjugate {n : ℕ} (α β : Nat.Partition
   simpa only [transpose_transpose] using
     transpose_prefix_le (ofPartition β).transpose (ofPartition α).transpose hct h
 
+private theorem card_cut_le_of_initial {A B : Finset ℕ} (hc : A.card = B.card)
+    (hb : ∀ {i j : ℕ}, i ≤ j → j ∈ B → i ∈ B) (k : ℕ) :
+    (A.filter (· < k)).card ≤ (B.filter (· < k)).card := by
+  classical
+  by_cases h : ∀ j ∈ B, j < k
+  · have e : B.filter (· < k) = B := by
+      ext j
+      simp only [mem_filter]
+      exact ⟨And.left, fun hj => ⟨hj, h j hj⟩⟩
+    rw [e, ← hc]
+    exact card_le_card (filter_subset _ _)
+  · obtain ⟨j, hj, hjk⟩ : ∃ j ∈ B, k ≤ j := by
+      by_contra! hn
+      exact h hn
+    have e : B.filter (· < k) = range k := by
+      ext i
+      simp only [mem_filter, mem_range]
+      exact ⟨And.right, fun hi => ⟨hb (by omega : i ≤ j) hj, hi⟩⟩
+    rw [e]
+    exact card_le_card fun i hi => mem_range.mpr (mem_filter.mp hi).2
+
+private def diagRows (l : List ℕ) (d : ℕ) : Finset ℕ :=
+  (range (d+1)).filter fun i => d < l.getD i 0 + i
+
+private theorem sum_take_getD (a : List ℕ) (k : ℕ) :
+    (a.take k).sum = ∑ i ∈ range k, a.getD i 0 := by
+  induction a generalizing k with
+  | nil => simp [List.getD]
+  | cons x xs ih =>
+    cases k with
+    | zero => simp
+    | succ k =>
+      rw [Finset.sum_range_succ']
+      simp [ih, List.getD, add_comm]
+
+private theorem sum_cut_diagRows (a : List ℕ) (k T : ℕ)
+    (bound : ∀ i ∈ range k, a.getD i 0 + i ≤ T) :
+    ∑ d ∈ range T, ((diagRows a d).filter (· < k)).card = (a.take k).sum := by
+  classical
+  have per (d : ℕ) : ((diagRows a d).filter (· < k)).card =
+      ∑ i ∈ range k, (if i ≤ d ∧ d < a.getD i 0 + i then 1 else 0) := by
+    have e : (diagRows a d).filter (· < k) =
+        (range k).filter (fun i => i ≤ d ∧ d < a.getD i 0 + i) := by
+      ext i
+      simp only [diagRows, mem_filter, mem_range]
+      omega
+    rw [e, ← Finset.sum_filter]
+    simp
+  simp_rw [per]
+  rw [Finset.sum_comm, sum_take_getD]
+  apply sum_congr rfl
+  intro i hi
+  rw [← Finset.sum_filter]
+  have e : (range T).filter (fun d => i ≤ d ∧ d < a.getD i 0 + i) =
+      Ico i (a.getD i 0 + i) := by
+    ext d
+    simp only [mem_filter, mem_range, mem_Ico]
+    have := bound i hi
+    omega
+  rw [e]
+  simp
+
+private theorem ends_antitone_pos (a : List ℕ) : a.Pairwise (· > ·) →
+    ∀ i j : ℕ, i ≤ j → 0 < a.getD j 0 → a.getD j 0 + j ≤ a.getD i 0 + i := by
+  induction a with
+  | nil => simp [List.getD]
+  | cons x xs ih =>
+    intro hs i j hij hp
+    obtain ⟨hx, hs'⟩ := List.pairwise_cons.mp hs
+    cases j with
+    | zero =>
+      have hi : i = 0 := by omega
+      subst i
+      exact le_rfl
+    | succ j =>
+      have hp' : 0 < xs.getD j 0 := by simpa [List.getD] using hp
+      cases i with
+      | zero =>
+        have h := ih hs' 0 j (Nat.zero_le _) hp'
+        have h0 : xs.getD 0 0 < x := by
+          cases xs with
+          | nil => simp [List.getD] at hp'
+          | cons y ys => simpa [List.getD] using hx y (by simp)
+        simp [List.getD] at h h0 ⊢
+        omega
+      | succ i =>
+        have h := ih hs' i j (by omega) hp'
+        simpa [List.getD, Nat.add_assoc] using Nat.succ_le_succ h
+
+private theorem diagRows_initial {a : List ℕ} (ha : a.SortedGT) (d : ℕ)
+    {i j : ℕ} (hij : i ≤ j) (hj : j ∈ diagRows a d) : i ∈ diagRows a d := by
+  simp only [diagRows, mem_filter, mem_range] at hj ⊢
+  have := ends_antitone_pos a ha.pairwise i j hij (by omega)
+  omega
+
+private theorem diagRows_card {n : ℕ} (p : Nat.Partition n) (d : ℕ) :
+    (diagRows (p.parts.sort (· ≥ ·)) d).card = diagonalSequence p.parts (d+1) := by
+  rw [diagonalSequence_eq]
+  simp only [diagRows, rowLen_eq_getD_sort_parts, Nat.succ_le_iff]
+
+private theorem majorizes_of_diagRows {a b : List ℕ} (ha : a.SortedGT)
+    (h : ∀ d, (diagRows b d).card = (diagRows a d).card) : PartitionMajorizes a b := by
+  intro k _
+  let f (i : ℕ) := max (a.getD i 0 + i) (b.getD i 0 + i)
+  let T := (range k).sup f
+  have hab (i : ℕ) (hi : i ∈ range k) : f i ≤ T := Finset.le_sup hi
+  have hA (i : ℕ) (hi : i ∈ range k) : a.getD i 0 + i ≤ T :=
+    (le_max_left _ _).trans (hab i hi)
+  have hB (i : ℕ) (hi : i ∈ range k) : b.getD i 0 + i ≤ T :=
+    (le_max_right _ _).trans (hab i hi)
+  calc
+    _ = ∑ d ∈ range T, ((diagRows b d).filter (· < k)).card := (sum_cut_diagRows b k T hB).symm
+    _ ≤ ∑ d ∈ range T, ((diagRows a d).filter (· < k)).card :=
+      sum_le_sum fun d _ => card_cut_le_of_initial (h d) (diagRows_initial ha d) k
+    _ = _ := sum_cut_diagRows a k T hA
+
+/-- **The diagonal class lies between the maximal and minimal partitions in majorization.** Let
+$p$ be a partition of $n$, let $q$ be a natural number and $s = (s_k)$ a sequence of natural
+numbers, and suppose that the diagonal sequence of $p$ is $(1, 2, \dots, q, q^{(s_q)},
+(q-1)^{(s_{q-1})}, \dots, 1^{(s_1)})$ followed by zeros, where $v^{(m)}$ denotes $m$ copies of
+$v$. Let $\alpha$ be the parts of $p$ in decreasing order, let
+$\bar\alpha = (\bar\alpha_1, \dots, \bar\alpha_q)$ with
+$\bar\alpha_i = q - i + 1 + \sum_{k=i}^{q} s_k$, and let
+$\underline\alpha = (q^{(s_q + 1)}, (q-1)^{(s_{q-1} + 1)}, \dots, 1^{(s_1 + 1)})$. Then
+$\bar\alpha \succ \alpha$ and $\alpha \succ \underline\alpha$, where for lists $a$ and $b$,
+$a \succ b$ means $b_1 + \dots + b_k \le a_1 + \dots + a_k$ for every $k$ up to the length of
+the shorter list.
+
+Source: Michael Neubauer and Harmony Vargas, *Diagonal Sequences of Integer Partitions*,
+INTEGERS 25 (2025), Article A60, Proposition 5. -/
+public theorem diagonalMaxPartition_majorizes_majorizes_min {n : ℕ}
+    (p : Nat.Partition n) (q : ℕ) (s : ℕ → ℕ)
+    (hd : diagonalSequence p.parts = diagonalOfList (diagonalNormalForm q s)) :
+    PartitionMajorizes (diagonalMaxPartition q s) (p.parts.sort (· ≥ ·)) ∧
+      PartitionMajorizes (p.parts.sort (· ≥ ·)) (diagonalMinPartition q s) := by
+  let rows := diagonalMaxPartition q s
+  have hpos : ∀ x ∈ rows, 0 < x := diagonalMaxPartition_pos q s
+  have hsorted : rows.SortedGT := diagonalMaxPartition_sortedGT q s
+  let β := Nat.Partition.ofMultiset (rows : Multiset ℕ)
+  have hβ : β.parts = (rows : Multiset ℕ) := by
+    rw [Nat.Partition.ofMultiset_parts]
+    exact Multiset.filter_eq_self.mpr fun x hx => (hpos x hx).ne'
+  have hdβ : diagonalSequence β.parts = diagonalOfList (diagonalNormalForm q s) := by
+    rw [hβ]; exact diagonal_max q s
+  have hsize := size_eq_of_diagonalSequence_eq p β (hd.trans hdβ.symm)
+  let γ : Nat.Partition n := ⟨β.parts, β.parts_pos, β.parts_sum.trans hsize.symm⟩
+  have hγ : γ.parts = (rows : Multiset ℕ) := hβ
+  have hdγ : diagonalSequence γ.parts = diagonalOfList (diagonalNormalForm q s) := hdβ
+  have hγsort : γ.parts.sort (· ≥ ·) = rows := by
+    rw [hγ]; exact List.mergeSort_eq_self _ (hsorted.pairwise.imp fun h => h.le)
+  have hmax (r : Nat.Partition n)
+      (hr : diagonalSequence r.parts = diagonalOfList (diagonalNormalForm q s)) :
+      PartitionMajorizes rows (r.parts.sort (· ≥ ·)) := by
+    apply majorizes_of_diagRows hsorted
+    intro d
+    calc
+      _ = diagonalSequence r.parts (d+1) := diagRows_card r d
+      _ = diagonalSequence γ.parts (d+1) := congrFun (hr.trans hdγ.symm) _
+      _ = _ := by simpa only [hγsort] using (diagRows_card γ d).symm
+  have hshape (r : Nat.Partition n) : ofPartition r.conjugate = (ofPartition r).transpose :=
+    ofPartition_toPartition _
+  have hconj (r : Nat.Partition n) : r.conjugate.parts = conjugateParts r.parts := by
+    rw [← coe_rowLens r.conjugate, hshape, ← sort_conjugateParts_eq_rowLens_transpose,
+      Multiset.sort_eq]
+  have hd' : diagonalSequence p.conjugate.parts = diagonalOfList (diagonalNormalForm q s) := by
+    rw [hconj, ← diagonal_conjugate, hd]
+  have hmin : γ.conjugate.parts.sort (· ≥ ·) = diagonalMinPartition q s := by
+    rw [hconj, hγ, conjugateParts_diagonalMaxPartition]
+    exact List.mergeSort_eq_self _ (sortedGE_blocks q (fun k => s k + 1)).pairwise
+  refine ⟨hmax p hd, ?_⟩
+  rw [← hmin, partitionMajorizes_iff_conjugate]
+  rw [← hconj γ.conjugate, Nat.Partition.conjugate_conjugate, hγsort, ← hconj p]
+  exact hmax p.conjugate hd'
+
 end MetaMathlibExt
 
 namespace MathlibExt.Combinatorics.Enumerative.Partition.ExtremalDiagonalSequences
