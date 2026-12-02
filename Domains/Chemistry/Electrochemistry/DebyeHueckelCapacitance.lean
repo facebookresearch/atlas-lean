@@ -18,8 +18,9 @@ import Domains.Biology.Biophysics.MembraneCable
 /-!
 # Debye–Hückel capacitance of a planar diffuse layer
 
-A dilute electrolyte fills `x ≥ 0`, with constant permittivity `ε > 0`, thermal energy
-`kB * T > 0`, elementary charge `e > 0` and bulk number concentrations `ν i * c₀ ≥ 0`.
+A dilute electrolyte fills `x ≥ 0`, with constant permittivity `ε > 0`, Boltzmann constant
+`kB > 0`, absolute temperature `T > 0`, elementary charge `e > 0` and bulk number concentrations
+`ν i * c₀ ≥ 0`.
 The bulk is electroneutral (`∑ i, z i * ν i * c₀ = 0`) but contains charged species
 (`∑ i, (z i)² * ν i * c₀ > 0`). The small-voltage condition `|z i * e * ψD| ≪ kB * T`
 motivates linearization; it is not an exact inequality used in the proofs.
@@ -53,8 +54,8 @@ noncomputable def debyeLength {ι : Type*} [Fintype ι] (ε kB T e c₀ : ℝ)
 `x ≥ 0` and `ℓ > 0`; at `ℓ = 0` the total formula is constant, not a screening profile. -/
 noncomputable def diffusePotential (ψD ℓ x : ℝ) : ℝ := ψD * Real.exp (-x / ℓ)
 
-/-- Electrode charge per unit area `σ = ε ψD / ℓ`, opposite to the diffuse charge. The
-linearized model uses `ε, ℓ > 0`; the total formula gives zero at `ℓ = 0`. -/
+/-- Electrode charge per unit area `σ = ε ψD / ℓ`. For `ℓ > 0` it is opposite to the integrated
+diffuse charge. The linearized electrolyte uses `ε, ℓ > 0`; the total formula is zero at `ℓ = 0`. -/
 noncomputable def surfaceChargeDensity (ε ψD ℓ : ℝ) : ℝ := ε * ψD / ℓ
 
 /-- Differential capacitance per unit area `C_D = ε / ℓ`, independent of voltage in the
@@ -78,8 +79,9 @@ theorem hasDerivAt_diffusePotential (ψD ℓ x : ℝ) :
   have h : HasDerivAt (fun t : ℝ ↦ -t / ℓ) (-1 / ℓ) x := (hasDerivAt_id x).neg.div_const ℓ
   exact (h.exp.const_mul ψD).congr_deriv (by ring)
 
-/-- The second derivative of the potential is `ψ(x) / ℓ²` at every real `x`. For `ℓ > 0`
-this is the linearized Poisson–Boltzmann equation; at zero length both sides are zero. -/
+/-- The second derivative is `ψ(x) / ℓ²` for all real `x`, `ψD` and `ℓ`; at zero length both
+sides vanish. On `x ≥ 0` with `ℓ > 0`, this identity is the electrolyte's Poisson–Boltzmann
+equation in the small-voltage linearization. -/
 theorem hasDerivAt_deriv_diffusePotential (ψD ℓ x : ℝ) :
     HasDerivAt (deriv (diffusePotential ψD ℓ)) (diffusePotential ψD ℓ x / ℓ ^ 2) x := by
   have h : deriv (diffusePotential ψD ℓ) = diffusePotential (-(ψD / ℓ)) ℓ :=
@@ -196,6 +198,32 @@ theorem debye_hueckel_double_layer_capacitance {ψ ψ' ρ : ℝ → ℝ} {ε ψD
          rw [hρ x hx, (h₂ x hx).derivWithin (uniqueDiffOn_Ici 0 x hx), hψ x hx,
            diffuseChargeDensity, (hasDerivAt_deriv_diffusePotential ψD ℓ x).deriv]
        _ = _ := integral_diffuseChargeDensity ε ψD hℓ
+
+/-- **Debye–Hückel capacitance of a dilute, electroneutral electrolyte.** Suppose `ε`, `kB`, `T`
+and `e` are positive. The bulk concentrations `νᵢ c₀` are nonnegative, the bulk charge vanishes,
+and `∑ᵢ zᵢ² νᵢ c₀ > 0`. Then the screening length `ℓ` computed from these species is positive.
+If `ψ(0) = ψD`, `ψ` is bounded and satisfies `ψ'' = ψ / ℓ²` on the half-line (right derivatives
+at zero), and `ρ = -ε ψ''` there, then `ψ(x) = ψD exp(-x / ℓ)`, the integrated diffuse charge
+is `-ε ψD / ℓ`, and its voltage derivative along the bounded profiles is `-ε / ℓ`.
+Nonnegativity and electroneutrality describe the bulk from which the linearized equation is
+obtained; once that equation is assumed, they are not needed to solve it. The small-voltage
+condition motivates the linearization rather than imposing a numerical cutoff. -/
+theorem debye_hueckel_capacitance_of_electrolyte {ι : Type*} [Fintype ι]
+    {ε kB T e c₀ ψD : ℝ} {z : ι → ℤ} {ν : ι → ℝ} {ψ ψ' ρ : ℝ → ℝ}
+    (hε : 0 < ε) (hkB : 0 < kB) (hT : 0 < T) (he : 0 < e)
+    (_hbulk : ∀ i, 0 ≤ ν i * c₀) (_hneutral : ∑ i, (z i : ℝ) * (ν i * c₀) = 0)
+    (hions : 0 < ∑ i, (z i : ℝ) ^ 2 * ν i * c₀)
+    (h₀ : ψ 0 = ψD) (hb : ∃ M, ∀ x, 0 ≤ x → |ψ x| ≤ M)
+    (h₁ : ∀ x ≥ 0, HasDerivWithinAt ψ (ψ' x) (Ici 0) x)
+    (h₂ : ∀ x ≥ 0, HasDerivWithinAt ψ' (ψ x / debyeLength ε kB T e c₀ z ν ^ 2) (Ici 0) x)
+    (hρ : ∀ x ≥ 0, ρ x = -ε * derivWithin ψ' (Ici 0) x) :
+    let ℓ := debyeLength ε kB T e c₀ z ν
+    0 < ℓ ∧ (∀ x ≥ 0, ψ x = diffusePotential ψD ℓ x) ∧
+      (∫ x in Ici 0, ρ x) = -surfaceChargeDensity ε ψD ℓ ∧
+      HasDerivAt (fun v ↦ ∫ x in Ici 0, diffuseChargeDensity ε v ℓ x)
+        (-debyeCapacitance ε ℓ) ψD := by
+  have hℓ := debyeLength_pos hε hkB hT he hions
+  exact ⟨hℓ, debye_hueckel_double_layer_capacitance hℓ h₀ hb h₁ h₂ hρ⟩
 
 section Scaling
 

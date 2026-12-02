@@ -56,6 +56,28 @@ private theorem quadruple_bulk_concentration :
     (Real.sqrt_eq_iff_eq_sq (by norm_num) (by norm_num)).2 (by norm_num)
   norm_num [debyeLength, valence, Fintype.sum_bool, debyeCapacitance, hfour]
 
+-- For the actual bounded 1:1 profile at ψD = 1/100, the species-level theorem gives diffuse
+-- charge -1/25 and voltage derivative -4. Supply Poisson's density using a right derivative.
+private theorem unit_salt_diffuse_layer :
+    let φ := diffusePotential (1 / 100) 2
+    (∫ x in Ici (0 : ℝ), -(8 : ℝ) * derivWithin (deriv φ) (Ici 0) x) = -(1 / 25) ∧
+      HasDerivAt (fun v ↦ ∫ x in Ici 0, diffuseChargeDensity 8 v 2 x) (-4) (1 / 100) := by
+  let φ := diffusePotential (1 / 100) 2
+  have hℓ : debyeLength 8 1 1 1 1 valence (fun _ ↦ 1) = 2 := quadruple_bulk_concentration.1
+  have h := debye_hueckel_capacitance_of_electrolyte
+    (ε := 8) (kB := 1) (T := 1) (e := 1) (c₀ := 1) (z := valence) (ν := fun _ ↦ 1)
+    (ψ := φ) (ψ' := deriv φ) (ρ := fun x ↦ -8 * derivWithin (deriv φ) (Ici 0) x)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (fun _ ↦ by norm_num)
+    (by simpa using salt_is_electroneutral 1) (by norm_num [Fintype.sum_bool, valence])
+    (diffusePotential_zero (1 / 100) 2)
+    ⟨_, fun _ hx ↦ abs_diffusePotential_le _ (by norm_num : 0 < (2 : ℝ)) hx⟩
+    (fun x _ ↦ (hasDerivAt_diffusePotential _ _ x).differentiableAt.hasDerivAt.hasDerivWithinAt)
+    (fun x _ ↦ by rw [hℓ]; exact (hasDerivAt_deriv_diffusePotential _ _ x).hasDerivWithinAt)
+    (fun _ _ ↦ rfl)
+  have hq := h.2.2
+  norm_num [hℓ, surfaceChargeDensity, debyeCapacitance] at hq ⊢
+  exact hq
+
 -- A divalent cation and two monovalent anions give charge-square sum 6, not 2 or 3.
 private theorem asymmetric_salt_length :
     debyeLength 6 2 3 2 1 (fun b : Bool ↦ if b then 2 else -1)
