@@ -49,7 +49,7 @@ example : ¬ ∃ (w : List ℕ) (p q : ℕ),
 /-- A word that commutes with the primitive word `ab` is a power of `ab`. -/
 example {v : List ℕ} (h : [0, 1] ++ v = v ++ [0, 1]) :
     ∃ q, v = (List.replicate q [0, 1]).flatten :=
-  exists_eq_flatten_replicate_of_append_comm_of_isPrimitiveWord
+  exists_eq_flatten_replicate_of_isPrimitiveWord_of_append_comm
     (isPrimitiveWord_replicate_append_singleton (a := 0) (b := 1) (by decide) 1) h
 
 /-- A word that commutes with a letter is a power of that letter. -/
