@@ -18,6 +18,7 @@ with $\operatorname{Ric}$ the Ricci tensor of the [null convergence condition pa
 
 ## Depends on
 
+- [Geodesics and future null geodesic completeness](../lorentzian-geometry-and-causal-structure/geodesics-and-future-null-geodesic-completeness.md)
 - [Null Weingarten map, expansion and shear](null-weingarten-map-expansion-and-shear.md)
 - [Null convergence condition](../lorentzian-geometry-and-causal-structure/null-convergence-condition.md)
 

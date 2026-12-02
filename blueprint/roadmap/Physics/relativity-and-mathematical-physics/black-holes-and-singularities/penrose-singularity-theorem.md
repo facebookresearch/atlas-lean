@@ -6,7 +6,7 @@ Precise statement. Let $(M, g)$ be a smooth, connected, time-oriented Lorentzian
 
 1. $M$ has a non-compact Cauchy hypersurface (so $M$ is globally hyperbolic);
 2. $R_{ab} k^a k^b \ge 0$ for every null vector $k$ (the null convergence condition; under the Einstein equations it is equivalent to the null energy condition $T_{ab} k^a k^b \ge 0$);
-3. $M$ contains a closed trapped surface: a compact spacelike submanifold $S$ of codimension two, without boundary, on which both future-directed null expansions $\theta_{+}$ and $\theta_{-}$ are negative everywhere.
+3. $M$ contains a closed trapped surface: a nonempty compact embedded spacelike submanifold $S$ of codimension two, without boundary, such that the null expansion $\theta_k(q)$ is negative for every $q \in S$ and every future-directed null vector $k$ normal to $S$ at $q$; locally, both future-directed null expansions $\theta_{+}$ and $\theta_{-}$ are negative.
 
 Then some future-directed null geodesic of $M$ is incomplete: it cannot be extended to all values of an affine parameter. More precisely, fix affine parameters on the future-directed null geodesics orthogonal to $S$, vanishing on $S$ and normalized smoothly along $S$: for instance $\lambda \mapsto \exp_q(\lambda k)$ for $k$ in the normalized future null normal bundle $N^{+}S$ (the future-directed null normals with $-g(k, T) = 1$ for a time orientation $T$, a compact two-sheeted covering of $S$, which needs no global choice of the two null normal directions). Define the null expansions $\theta_k$ with these null normals. Since $N^{+}S$ is compact, $\theta_k < -w$ on $N^{+}S$ for some constant $w > 0$, and some future-directed null geodesic orthogonal to $S$ cannot be extended beyond affine parameter $(n-2)/w$.
 
