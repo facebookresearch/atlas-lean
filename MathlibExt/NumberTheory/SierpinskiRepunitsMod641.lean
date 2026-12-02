@@ -38,7 +38,7 @@ paired with the nonzero classes and `-1` modulo `641`, paired with the zero clas
   https://math.colgate.edu/~integers/aa12/aa12.pdf
 * `MathlibExt.NumberTheory.RepintegerCongruences`, `repinteger_eq_sum`, supplies the geometric sum.
 * `MathlibExt.NumberTheory.SierpinskiRieselRepdigitsInfiniteRieselRepunitsModTwoPow64SubOne`
-  supplies `repunit_ge_length`, `two_pow_eq_one_iff_int_dvd` and `two_pow_half_period`.
+  supplies `repunit_ge_length` and `two_pow_half_period`.
   Its `infinite_riesel_repunits_of_primitive_divisors` also uses the dyadic split of the exponent
   and a shift of the length beyond all candidate divisors. The finite check for modulus 641
   follows `isRiesel_of_residues` from the same module.
@@ -371,8 +371,11 @@ public theorem infinite_sierpinski_repunits_of_primitive_divisors (τ : ℕ) (p 
     simpa only [Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat, Nat.cast_one] using hres
   by_cases hnτ : 2 ^ τ ∣ n
   · have hpow : (2 : ZMod q) ^ n = 1 := by
+      have hperiod : (2 : ZMod q) ^ (2 ^ τ) = 1 := by
+        simpa only [Int.cast_sub, Int.cast_pow, Int.cast_ofNat, Int.cast_one, sub_eq_zero] using
+          (ZMod.intCast_zmod_eq_zero_iff_dvd _ q).mpr hq.dvd
       obtain ⟨i, hi⟩ := hnτ
-      rw [hi, pow_mul, two_pow_eq_one_iff_int_dvd.mpr hq.dvd, one_pow]
+      rw [hi, pow_mul, hperiod, one_pow]
     have hNq : (N : ZMod q) = -1 := hqres
     exact finish hq.two_le (le_B (Finset.mem_cons_self _ _)) (by simp [hpow, hNq])
   · obtain ⟨j, m, hm, he⟩ := Nat.exists_eq_two_pow_mul_odd (Nat.ne_of_gt hn)

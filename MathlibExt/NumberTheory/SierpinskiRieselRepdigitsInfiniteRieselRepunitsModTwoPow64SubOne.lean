@@ -458,9 +458,7 @@ private theorem repunit_cast_eq_sum {b t d : ℕ} (hb : 2 ≤ b) :
     (repstring b 1 0 t : ZMod d) = ∑ i ∈ Finset.range t, (b : ZMod d) ^ i := by
   simp only [repunit_eq_sum hb, Nat.cast_sum, Nat.cast_pow]
 
-/-- **Powers of two modulo a divisor of a Mersenne number.** For natural numbers $d$ and $n$,
-$2^n$ is $1$ in `ZMod d` if and only if $d$ divides the integer $2^n - 1$. -/
-public theorem two_pow_eq_one_iff_int_dvd {d n : ℕ} :
+private theorem two_pow_eq_one_iff_int_dvd {d n : ℕ} :
     (2 : ZMod d) ^ n = 1 ↔ (d : ℤ) ∣ (2 : ℤ) ^ n - 1 := by
   rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
   simp only [Int.cast_sub, Int.cast_pow, Int.cast_ofNat, Int.cast_one, sub_eq_zero]
