@@ -13,6 +13,7 @@ public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
 public import Mathlib.Order.Bounds.Defs
 public import MathlibExt.GameTheory.ImpartialPebblingGame
 public import MathlibExt.GameTheory.PebblingCompleteThree
+public import MathlibExt.GameTheory.PebblingCompleteThreeLargePile
 public import MathlibExt.GameTheory.PebblingCompleteThreeEmptyPile
 public import MathlibExt.GameTheory.PebblingCompleteTwo
 public import MathlibExt.GameTheory.PebblingCompleteThreeOneThreshold
@@ -84,21 +85,6 @@ Two-player Pebbling Games on `K_3` and `C_4`*, Journal of Integer Sequences 27 (
 Article 24.5.8, Theorem 2. -/
 public theorem_wanted isLeast_pebblingAllNTotals_completeThree (k : ℕ) (hk : 0 < k) :
     IsLeast (pebblingAllNTotals (⊤ : SimpleGraph (Fin 3)) k) (6 * k + 1)
-
-/-- **Pebbling on the triangle: total 6k-1 with a pile of at least 4k+1.** Let $k$ be a positive
-integer and consider the $(k+1:k)$-pebbling game on the complete graph $K_3$, where a move removes
-$k+1$ pebbles from one vertex and adds $k$ pebbles to another. Every position with $6k - 1$
-pebbles in total in which some pile is at least $4k + 1$, other than the positions whose three
-piles are $4k + 1$, $k - 1$ and $k - 1$ in some order, is an N-position, that is, not a
-P-position.
-
-Source: Barker, DeStefano, Fiorini, Gohn, Miller, Roeder, and Wong, *Generalized Impartial
-Two-player Pebbling Games on `K_3` and `C_4`*, Journal of Integer Sequences 27 (2024),
-Article 24.5.8, Lemma 12. -/
-public theorem_wanted pebbling_completeThree_isN_of_ge_fourKAddOne (k : ℕ) (hk : 0 < k)
-    (a : Fin 3 → ℕ) (hsum : ∑ i, a i = 6 * k - 1) (hbig : ∃ i, 4 * k + 1 ≤ a i)
-    (hne : ∀ σ : Equiv.Perm (Fin 3), a ≠ ![4 * k + 1, k - 1, k - 1] ∘ σ) :
-    ¬ IsP (pebblingGame (⊤ : SimpleGraph (Fin 3)) k) a
 
 /-! ### `(2:1)`-pebbling on `C_4` -/
 
