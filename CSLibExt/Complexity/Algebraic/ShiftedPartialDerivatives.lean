@@ -27,6 +27,11 @@ from the homogeneous subspace containing all the shifted derivatives.
 
 ## References
 
+* Neeraj Kayal, *An exponential lower bound for the sum of powers of bounded degree
+  polynomials*, Electronic Colloquium on Computational Complexity, Report TR12-081 (2012),
+  Definition 3 (Definition 5 in §3 of Revision 1),
+  <https://eccc.weizmann.ac.il/report/2012/081/>, introduces the measure with derivatives of
+  order at most `k` and shifts of degree at most `ℓ`.
 * Ankit Gupta, Pritish Kamath, Neeraj Kayal, and Ramprasad Saptharishi,
   *Approaching the Chasm at Depth Four*, Journal of the ACM 61 (2014), 1–16,
   [doi:10.1145/2629541](https://doi.org/10.1145/2629541). See the notation and
@@ -38,7 +43,7 @@ from the homogeneous subspace containing all the shifted derivatives.
   variant and its homogeneous degree `ℓ + d - k`.
 -/
 
-public section
+@[expose] public section
 
 namespace Cslib.Complexity.Algebraic
 
@@ -49,7 +54,13 @@ variable {F : Type*} [Field F] {n : ℕ}
 local instance : LeftCommutative (fun (i : Fin n) (p : MvPolynomial (Fin n) F) => pderiv i p) :=
   ⟨pderiv_comm⟩
 
-private noncomputable def shiftedPartial (f : MvPolynomial (Fin n) F) {k ℓ : ℕ}
+/-- **Shifted partial derivative.** For a polynomial `f` in `n` variables, this is the family
+indexed by `{a : Fin n →₀ ℕ // a.degree = ℓ} × Sym (Fin n) k`: the pairs `(a, α)` of an exponent
+`a` with `a.degree = ℓ`, so that the monomial `x^a` has degree exactly `ℓ`, and a multiset `α`
+of exactly `k` variables. Its member at `(a, α)` is `x^a * ∂^α f`: the ordinary formal partial
+derivatives `pderiv i` of `f` along the variables `i` of `α`, taken with multiplicity (their
+order does not matter), times the monic monomial `x^a = monomial a 1`. -/
+noncomputable def shiftedPartial (f : MvPolynomial (Fin n) F) {k ℓ : ℕ}
     (p : {a : Fin n →₀ ℕ // a.degree = ℓ} × Sym (Fin n) k) : MvPolynomial (Fin n) F :=
   monomial p.1.val 1 * (p.2 : Multiset (Fin n)).foldr (fun i f => pderiv i f) f
 
@@ -58,6 +69,8 @@ in `n` variables, this is the dimension over `F` of the span of `m * ∂^α f` o
 monomial `m` of degree exactly `ℓ` and every derivative multi-index `α` of order exactly `k`.
 The partials are ordinary formal partials (not Hasse derivatives), including in positive
 characteristic, and order zero leaves `f` unchanged. An empty generator family spans zero.
+Kayal (2012, ECCC TR12-081) introduces the measure with derivatives of order at most `k` and
+shifts of degree at most `ℓ`.
 See the rank diagram in Saptharishi's survey, “Building the complexity measure”, for the
 exact-degree variant of the shifted partials of Gupta, Kamath, Kayal, and Saptharishi. -/
 noncomputable def shiftedPartialsDim (k ℓ : ℕ) (f : MvPolynomial (Fin n) F) : ℕ :=
