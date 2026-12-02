@@ -4,3 +4,13 @@ Epidemics carried by movement between places: metapopulation models with travel 
 
 - [SIS vaccination on random-walk contact networks](sis-vaccination-on-random-walk-contact-networks/README.md)
 - [Metapopulation SEIR on travel networks](metapopulation-seir-on-travel-networks/README.md)
+- [Commuting-phase-structured epidemic models](commuting-phase-structured-epidemic-models/README.md)
+- [Multi-patch SIS models with infection during travel](multi-patch-sis-with-infection-during-travel/README.md)
+- [Metastable coarse-graining of agent-based epidemics](metastable-coarse-graining-of-agent-based-epidemics/README.md)
+- [Networked SEIRS with population flows](networked-seirs-with-population-flows/README.md)
+- [Spatial spread and epidemic data](spatial-spread-and-epidemic-data/README.md)
+- [Epidemic spread through a transportation hub](epidemic-spread-through-a-transportation-hub/README.md)
+- [Residence-tracked metapopulation models](residence-tracked-metapopulation-models/README.md)
+- [Urban–satellite metapopulation SIR model](urban-satellite-metapopulation-sir-model/README.md)
+- [SEAIR epidemics on weighted mobility networks](seair-epidemics-on-weighted-mobility-networks/README.md)
+- [Stochastic SIS patch model with migration](stochastic-sis-patch-model-with-migration/README.md)

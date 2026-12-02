@@ -44,7 +44,8 @@ in `U` with finite index (`Subgroup.exists_pos_forall_finiteIndex_smallDisplacem
 
 * J. G. Ratcliffe, *Foundations of Hyperbolic Manifolds*, Graduate Texts in Mathematics 149,
   Springer, Chapter 12, §12.5 (the Margulis lemma).
-* Adapted from a Lean formalization by Tsutomu Okano (toskua).
+* Adapted from Lean code by co-author Tsutomu Okano (toskua), his original work, which is not
+  publicly available.
 -/
 
 @[expose] public section
@@ -192,9 +193,11 @@ section FiniteIndex
 
 variable [TopologicalSpace G] [IsTopologicalGroup G]
 
-/-- Let `H` and `N` be subgroups of a topological group, and `U` a neighborhood of `1` such that
-`a * b⁻¹ ∈ N` whenever `a, b ∈ H` and `a * b⁻¹ ∈ U`. If every right coset of `N` in `H` meets a
-compact set, then `N` has finite index in `H`. -/
+/-- Let `H` and `N` be subgroups of a topological group (`N` need not be contained in `H`), and `U`
+a neighborhood of `1` such that `a * b⁻¹ ∈ N` whenever `a, b ∈ H` and `a * b⁻¹ ∈ U`. If every right
+coset of `N ∩ H` in `H` meets a compact set `K` (for each `h ∈ H` some `r ∈ H ∩ K` has
+`r * h⁻¹ ∈ N`), then `N ∩ H`, viewed as the subgroup `N.subgroupOf H` of `H`, has finite index in
+`H`. -/
 private theorem finiteIndex_subgroupOf_of_isCompact {H N : Subgroup G} {U : Set G}
     (hU : U ∈ 𝓝 (1 : G)) (hnear : ∀ a ∈ H, ∀ b ∈ H, a * b⁻¹ ∈ U → a * b⁻¹ ∈ N)
     {K : Set G} (hK : IsCompact K) (hrep : ∀ h ∈ H, ∃ r ∈ H, r ∈ K ∧ r * h⁻¹ ∈ N) :
