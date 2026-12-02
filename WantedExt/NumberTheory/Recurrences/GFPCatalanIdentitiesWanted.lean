@@ -40,6 +40,7 @@ public import MathlibExt.Data.Nat.Choose.AlternatingRowSums
 public import MathlibExt.Data.Nat.Choose.AlternatingShiftedSum
 public import MathlibExt.NumberTheory.GeneralizedFibonacciPolynomial
 public import MathlibExt.NumberTheory.Recurrences.EvenBinomialAlternatingSum
+public import MathlibExt.NumberTheory.Recurrences.FibonacciStewartIntegral
 public import MathlibExt.NumberTheory.Recurrences.FloorPowBinomialSum
 public import MathlibExt.NumberTheory.Recurrences.GFPFibCatalan
 public import MathlibExt.NumberTheory.Recurrences.GFPFibSumChoose
@@ -113,18 +114,6 @@ public theorem_wanted gfp_fib_eval_eq_integral (d g : ℤ[X]) (x : ℝ)
     aeval x (generalizedFibonacciPolynomial 0 1 d g n) =
       n / 2 ^ n * ∫ y in (-1 : ℝ)..1,
         (aeval x d + y * Real.sqrt (aeval x d ^ 2 + 4 * aeval x g)) ^ (n - 1)
-
-/-- **Stewart's integral formula for the Fibonacci numbers.** For every integer $n \ge 1$, the
-$n$-th Fibonacci number $F_n$ (with $F_0 = 0$ and $F_1 = 1$) satisfies
-$$F_n = \frac{n}{2^n} \int_{-1}^{1} \left(1 + y\sqrt{5}\right)^{n-1} dy.$$
-
-At $n=1$ the exponent is zero, so the integrand is identically one and the formula gives $F_1=1$.
-
-Source: Maribel Diaz Noguera, Rigoberto Flórez, José L. Ramírez, and Martha Romero Rojas,
-*Catalan Identities for Generalized Fibonacci Polynomials*, The Fibonacci Quarterly 62 (2024),
-Article florez11012023, Corollary 5.1 (`fq-2024-florez11012023-cor-5.1`). -/
-public theorem_wanted fib_eq_integral_one_add_mul_sqrt_five {n : ℕ} (hn : 1 ≤ n) :
-    (Nat.fib n : ℝ) = n / 2 ^ n * ∫ y in (-1 : ℝ)..1, (1 + y * Real.sqrt 5) ^ (n - 1)
 
 /-- **Binomial sum of generalized Fibonacci polynomials as an integral.** Let $d$ and $g$ be
 polynomials with integer coefficients, let $F_m$ be the generalized Fibonacci polynomials with
