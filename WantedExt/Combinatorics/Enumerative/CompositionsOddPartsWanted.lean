@@ -174,27 +174,6 @@ public theorem_wanted cyclicCompositionCountMod_eq_sum_logSeriesMod (A : Set ℕ
             * PowerSeries.coeff (n / k)
                 ((logSeriesMod m s).subst (partSeries (setMultiplicity A)))
 
-/-- Corollary 6 (linear and circular parts): for `A ⊆ ℕ` and `q ∈ {0, 1}`,
-`f^A_{2,q} = f^A/2 + (1/2)(-1)^q/(1 + j^A)` and
-`g^A_{2,q} = g^A/2 + (1/2)(-1)^{q+1} x (d/dx j^A)/(1 + j^A)`, with `f^A = 1/(1 - j^A)` and
-`g^A = x (d/dx j^A)/(1 - j^A)`.
-
-Source: Bowman, *Compositions with an Odd Number of Parts, and Other
-Congruences*, Journal of Integer Sequences 27 (2024), Article 24.3.6,
-Corollary 6 (`jis-2024-24.3.6-cor-6`). -/
-public theorem_wanted compositionCountMod_two_generatingFunctions (A : Set ℕ)
-    [DecidablePred (· ∈ A)] {q : ℕ} (hq : q < 2) :
-    PowerSeries.mk (fun n => (compositionCountMod (setMultiplicity A) 2 q n : ℚ))
-        = (1 / 2 : ℚ) • (1 - partSeries (setMultiplicity A))⁻¹
-          + (1 / 2 : ℚ) • ((-1) ^ q * (1 + partSeries (setMultiplicity A))⁻¹) ∧
-      PowerSeries.mk (fun n => (circularCompositionCountMod (setMultiplicity A) 2 q n : ℚ))
-        = (1 / 2 : ℚ) • (PowerSeries.X * PowerSeries.derivative (R := ℚ)
-            (partSeries (setMultiplicity A))
-              * (1 - partSeries (setMultiplicity A))⁻¹)
-          + (1 / 2 : ℚ) • ((-1) ^ (q + 1) * PowerSeries.X
-              * PowerSeries.derivative (R := ℚ) (partSeries (setMultiplicity A))
-              * (1 + partSeries (setMultiplicity A))⁻¹)
-
 /-- Corollary 6 (cyclic part), coefficient of `xⁿ` in
 `h^A_{2,0} = (1/2)∑_{k ≥ 1} (φ(k)/k) log (1/(1 - j^A(x^k)²))
   + (1/2)∑_{r ≥ 1} (φ(2r)/(2r)) log ((1 + j^A(x^{2r}))/(1 - j^A(x^{2r})))` and
