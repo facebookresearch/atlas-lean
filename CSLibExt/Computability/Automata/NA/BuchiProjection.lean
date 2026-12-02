@@ -46,18 +46,18 @@ open ωAcceptor
 
 /-- **Büchi automata are closed under projection.** Let
 $\pi : A \times \{0,1\}^{n+1} \to A \times \{0,1\}^n$ delete the last component,
-$\pi(a, v) = (a, (v_0, \dots, v_{n-1}))$, where a vector of $\{0,1\}^{n+1}$ is a Boolean tuple
-`Fin (n + 1) → Bool` and $\pi$ is `fun c => (c.1, Fin.init c.2)`, and let $\pi$ act on infinite
-words letter by letter. For every nondeterministic Büchi automaton $\mathcal{A}$ over
+$\pi(a, (v_0, \dots, v_n)) = (a, (v_0, \dots, v_{n-1}))$, where a vector of $\{0,1\}^{n+1}$ is a
+Boolean tuple `Fin (n + 1) → Bool` and $\pi$ is `fun c => (c.1, Fin.init c.2)`, and let $\pi$ act
+on infinite words letter by letter. For every nondeterministic Büchi automaton $\mathcal{A}$ over
 $A \times \{0,1\}^{n+1}$ there is a nondeterministic Büchi automaton $\mathcal{B}$ over
 $A \times \{0,1\}^n$ with the same states, the same start states and the same accepting states as
 $\mathcal{A}$, which on a letter $b$ guesses a letter $c$ with $\pi(c) = b$ and moves as
 $\mathcal{A}$ does on $c$: it has a transition from $s$ to $t$ reading $b$ exactly when
 $\mathcal{A}$ has a transition from $s$ to $t$ reading some letter $c$ with $\pi(c) = b$. The
 language of $\mathcal{B}$ is the image $\pi(L)$ of the language $L$ of $\mathcal{A}$: the
-infinite words $\pi(x_0) \pi(x_1) \pi(x_2) \cdots$ with $x_0 x_1 x_2 \cdots$ in $L$. No
-finiteness is assumed, and as the states are the same, $\mathcal{B}$ has finitely many states
-when $\mathcal{A}$ has.
+infinite words $\pi(x_0) \pi(x_1) \pi(x_2) \cdots$ with $x_0 x_1 x_2 \cdots$ in $L$. Neither
+the alphabet $A$ nor the set of states need be finite; as the states are the same, $\mathcal{B}$
+has finitely many states when $\mathcal{A}$ has.
 
 Source: W. Thomas, "Languages, automata, and logic", Bericht 9607, Universität Kiel, 1996, proof
 of Theorem 3.1, carried over to infinite words in the proof of Theorem 5.9. -/

@@ -18,7 +18,8 @@ The projection deletes the last component, not the first: over `A × {0,1}^2` th
 automaton reads `(a, x)` as the original reads `(a, x, 0)` or `(a, x, 1)`. The guessing automaton
 keeps the states, so ω-regular languages are closed under the projection. On a small automaton
 over `Bool × {0,1}^1` whose bit may be `1` only under the letter `true` and must be `1` infinitely
-often, the projection accepts the constant word `true` and rejects the constant word `false`.
+often, the guessing automaton accepts the constant word `true` and rejects the constant word
+`false`.
 -/
 
 @[expose] public section
@@ -68,32 +69,27 @@ def bitBelowLetter : Buchi Bool (Bool × (Fin 1 → Bool)) where
 /-- The constant word over `Bool × {0,1}^0` with letter `a`. -/
 def constWord (a : Bool) : ωSequence (Bool × (Fin 0 → Bool)) := ⟨fun _ => (a, Fin.elim0)⟩
 
-/-- The projection accepts the constant word `true`: the guessed bit is `1` throughout. -/
+/-- The guessing automaton of `bitBelowLetter` accepts the constant word `true`, guessing the bit
+`1` throughout, and rejects the constant word `false`: under the letter `false` the bit is `0`, so
+the automaton remembers `1` at most at the start. -/
 example : ∃ nb : Buchi Bool (Bool × (Fin 0 → Bool)),
-    (language nb = (language bitBelowLetter).map fun c => (c.1, Fin.init c.2)) ∧
-      constWord true ∈ language nb := by
-  obtain ⟨nb, -, -, -, hnb⟩ := Buchi.exists_buchi_projection bitBelowLetter
-  refine ⟨nb, hnb, ?_⟩
-  rw [hnb]
-  refine ⟨⟨fun _ => (true, ![true])⟩, ⟨⟨fun _ => true⟩, ⟨Set.mem_univ _, fun _ => ?_⟩, ?_⟩, ?_⟩
-  · exact ⟨rfl, fun _ => rfl⟩
-  · exact Frequently.of_forall fun _ => rfl
-  · exact ωSequence.ext fun _ => Prod.ext rfl (funext fun i => i.elim0)
-
-/-- The projection rejects the constant word `false`: under the letter `false` the guessed bit is
-`0`, so the automaton remembers `1` at most at the start. -/
-example : ∃ nb : Buchi Bool (Bool × (Fin 0 → Bool)),
-    (language nb = (language bitBelowLetter).map fun c => (c.1, Fin.init c.2)) ∧
-      constWord false ∉ language nb := by
-  obtain ⟨nb, -, -, -, hnb⟩ := Buchi.exists_buchi_projection bitBelowLetter
-  refine ⟨nb, hnb, ?_⟩
-  rw [hnb]
-  rintro ⟨xs, ⟨ss, ⟨-, htr⟩, hacc⟩, hxs⟩
-  obtain ⟨k, hk, hacc'⟩ := frequently_atTop.mp hacc 1
-  obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le' hk
-  obtain ⟨hss, hbit⟩ := htr j
-  have hletter : (xs j).1 = false := congrArg Prod.fst (congrFun (congrArg ωSequence.get hxs) j)
-  have hone : (xs j).2 0 = true := hss ▸ hacc'
-  exact Bool.false_ne_true (hletter.symm.trans (hbit hone))
+    (∀ s b t, nb.Tr s b t ↔ ∃ c, (c.1, Fin.init c.2) = b ∧ bitBelowLetter.Tr s c t) ∧
+      constWord true ∈ language nb ∧ constWord false ∉ language nb := by
+  obtain ⟨nb, hstart, haccept, hTr, hnb⟩ := Buchi.exists_buchi_projection bitBelowLetter
+  refine ⟨nb, hTr, ?_, ?_⟩
+  · refine Buchi.mem_language_iff.mpr ⟨⟨fun _ => true⟩, ⟨?_, fun _ => ?_⟩, ?_⟩
+    · exact hstart ▸ Set.mem_univ _
+    · exact (hTr _ _ _).mpr ⟨(true, ![true]),
+        Prod.ext rfl (funext fun i => i.elim0), rfl, fun _ => rfl⟩
+    · exact Frequently.of_forall fun _ => haccept ▸ rfl
+  · rw [hnb]
+    rintro ⟨xs, ⟨ss, ⟨-, htr⟩, hacc⟩, hxs⟩
+    obtain ⟨k, hk, hacc'⟩ := frequently_atTop.mp hacc 1
+    obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le' hk
+    obtain ⟨hss, hbit⟩ := htr j
+    have hletter : (xs j).1 = false :=
+      congrArg Prod.fst (congrFun (congrArg ωSequence.get hxs) j)
+    have hone : (xs j).2 0 = true := hss ▸ hacc'
+    exact Bool.false_ne_true (hletter.symm.trans (hbit hone))
 
 end Cslib.BuchiProjectionTests
