@@ -52,6 +52,7 @@ public import MathlibExt.Combinatorics.SimpleGraph.RookGraph
 public import MathlibExt.Combinatorics.SimpleGraph.SnortOppositions
 public import MathlibExt.Combinatorics.SimpleGraph.StrongGridOpposability
 public import MathlibExt.GameTheory.SnortAlmostOppositionStrategy
+public import MathlibExt.GameTheory.SnortBishopGraph
 public import MathlibExt.GameTheory.SnortKnightGraph
 public import MathlibExt.GameTheory.SnortOppositionStrategy
 public import MathlibExt.GraphTheory.SnortOppositionsExistsLargeTreeSnortSecondPlayerWins
@@ -103,20 +104,6 @@ def kingGraph (n m : ℕ) : SimpleGraph (Fin n × Fin m) :=
   SimpleGraph.fromRel fun x y => |(x.1 : ℤ) - y.1| ≤ 1 ∧ |(x.2 : ℤ) - y.2| ≤ 1
 
 instance (n m : ℕ) : DecidableRel (kingGraph n m).Adj := fun x y =>
-  inferInstanceAs (Decidable (x ≠ y ∧ _))
-
-/-- **Bishop's graph.** For natural numbers $n$ and $m$, the bishop's graph on the $n \times m$
-board has as vertices the cells $(i, j)$ with $0 \le i < n$ and $0 \le j < m$, and two distinct
-cells $(i, j)$ and $(i', j')$ are adjacent when they lie on a common diagonal, that is, when
-$|i - i'| = |j - j'|$.
-
-Source: Ashmore, Austin, Davies, Dyer, Kellough, *On Graph Automorphisms
-Related to SNORT*, INTEGERS 26 (2026), Article G2, Section 5 (proof of
-Theorem 10). -/
-def bishopGraph (n m : ℕ) : SimpleGraph (Fin n × Fin m) :=
-  SimpleGraph.fromRel fun x y => |(x.1 : ℤ) - y.1| = |(x.2 : ℤ) - y.2|
-
-instance (n m : ℕ) : DecidableRel (bishopGraph n m).Adj := fun x y =>
   inferInstanceAs (Decidable (x ≠ y ∧ _))
 
 /-- **Queen's graph.** For natural numbers $n$ and $m$, the queen's graph of the $n \times m$
@@ -188,15 +175,6 @@ Source: Ashmore, Austin, Davies, Dyer, Kellough, *On Graph Automorphisms
 Related to SNORT*, INTEGERS 26 (2026), Article G2, Theorem 8. -/
 public theorem_wanted snortFirstPlayerWins_kingGraph (n m : ℕ) (hn : 1 ≤ n) (hm : 1 ≤ m) :
     SnortFirstPlayerWins (kingGraph n m)
-
-/-- **Second player wins Peaceable Bishops exactly when a side is even.** For all natural numbers
-$n \ge 1$ and $m \ge 1$, the second player wins Snort on the bishop's graph of the $n \times m$
-board (the Peaceable Bishops game) if and only if $n$ or $m$ is even.
-
-Source: Ashmore, Austin, Davies, Dyer, Kellough, *On Graph Automorphisms
-Related to SNORT*, INTEGERS 26 (2026), Article G2, Theorem 10. -/
-public theorem_wanted snortSecondPlayerWins_bishopGraph_iff (n m : ℕ) (hn : 1 ≤ n)
-    (hm : 1 ≤ m) : SnortSecondPlayerWins (bishopGraph n m) ↔ Even n ∨ Even m
 
 /-- **First player wins Peaceable Queens on boards with an odd side.** Let $n \ge 1$ and
 $m \ge 1$ be natural numbers such that $n$ or $m$ is odd. Then the first player wins Snort on the
