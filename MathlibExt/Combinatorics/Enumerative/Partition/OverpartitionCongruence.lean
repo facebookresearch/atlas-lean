@@ -2373,6 +2373,13 @@ public def distinctEvenPartsCount (n : ℕ) : ℕ :=
   ((Finset.univ : Finset n.Partition).filter
     fun p => ∀ i ∈ p.parts, Even i → p.parts.count i = 1).card
 
+/-- **The count at zero is one.** The empty partition is the only partition of zero,
+and it has no repeated even part. -/
+public theorem distinctEvenPartsCount_zero : distinctEvenPartsCount 0 = 1 := by
+  rw [distinctEvenPartsCount, Finset.filter_true_of_mem, Finset.card_univ, Fintype.card_unique]
+  intro p _
+  simp [Nat.Partition.partition_zero_parts]
+
 namespace distinctEvenPartsSquareAux
 
 private abbrev eligible {n : ℕ} (p : Nat.Partition n) : Prop :=
