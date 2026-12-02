@@ -410,6 +410,16 @@ This section studies the distances determined by finite point configurations.
                                              "MathlibExt/B": {**other, "to": "Field/g"}}),
                          {("Field/f", "Topic"): "group-basics"})
 
+    def test_a_named_folder_keeps_its_name_and_a_sibling_is_numbered(self):
+        items = {"MathlibExt/Some/Module": [_target(0), _target(1)]}
+        topic = wiki.topic_node("Topic", items, "alpha-entry")
+        page = _target(2)
+        page.slug = "alpha-entry"
+        field = wiki.Container("F", "f", [page, topic])
+        wiki.assign_paths(field, Path("/r/F/f"))
+        self.assertEqual(topic.slug, "alpha-entry")
+        self.assertEqual(page.slug, "alpha-entry-2")
+
     def test_a_named_folder_takes_no_address_a_page_or_the_ledger_holds(self):
         folders = {("Field/f", "Topic"): "home"}
         files = {"Field/f/README.md", "Field/f/part-02/README.md"}

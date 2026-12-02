@@ -179,6 +179,8 @@ class Container:
     navigation: str | None = None
     # One section title per child, for a module page whose source has sections.
     groups: list[str] | None = None
+    # Whether a placement names its folder (topic_folders): assign_paths numbers a sibling, never it.
+    named: bool = False
 
 
 # MkDocs serves a folder's README.md as its index.md, and a case-insensitive disk
@@ -989,6 +991,14 @@ def topic_node(title: str, members: dict[str, list[Target]], folder: str | None 
     a WantedExt statement file joins the development it belongs to.
     """
     slug = folder or slugify(title)
+    node = _topic_node(title, members, slug)
+    if folder and isinstance(node, Container):
+        node.named = True
+    return node
+
+
+def _topic_node(title: str, members: dict[str, list[Target]], slug: str) -> Container | Target:
+    """topic_node, in the folder *slug*."""
     order = list(LIBRARIES)
     keys = sorted(members, key=lambda key: (order.index(key.split("/")[0]), key))
     if all(len(key.split("/")) == len(target.module) for key in keys for target in members[key]):
@@ -1105,6 +1115,11 @@ def assign_paths(node: Container, directory: Path, kept: dict[str, Path] | None 
         before = (kept or {}).get(page_key(child)) if isinstance(child, Target) else None
         if before and before.parent == directory and before.stem not in taken and re.fullmatch(re.escape(child.slug) + r"(?:-\d+)?", before.stem):
             child.slug = before.stem
+            taken.add(child.slug)
+            staying.add(id(child))
+    # A folder a placement names keeps its name (topic_folders): a sibling sharing it is numbered instead.
+    for child in node.children:
+        if isinstance(child, Container) and child.named and child.slug not in taken:
             taken.add(child.slug)
             staying.add(id(child))
     for child in node.children:

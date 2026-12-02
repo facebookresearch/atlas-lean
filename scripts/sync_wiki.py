@@ -2362,6 +2362,16 @@ def retired_addresses() -> set[str]:
     return found
 
 
+def occupied_named_folders(taxonomy: dict, retired: set[str] | None = None) -> list[str]:
+    """generate_wiki.occupied_folders for the folders *taxonomy*'s placements name, on the disk: a page there, ignored
+    by Git or not, or an address the card move ledger records as left (*retired*, retired_addresses by default)."""
+    return wiki.occupied_folders(
+        wiki.topic_folders(taxonomy.get("placements") or {}, taxonomy.get("subjects")),
+        lambda path: (wiki.ROADMAP / path).is_file(),
+        lambda to: [part.relative_to(wiki.ROADMAP).as_posix() for part in parts(wiki.ROADMAP / to)[1:]],
+        retired_addresses() if retired is None else retired)
+
+
 def new_article_id(taken: set[str]) -> str:
     """A fresh article id, `af_` and 24 hex digits, none of `taken`, which it joins. Random, so a page that replaces a
     deleted one never takes its id."""
@@ -2805,14 +2815,12 @@ def apply_declarations(targets: list, index, generated: dict[Path, str] | None =
              if subject_path(a).name == "README.md" and "card" in a.get("extensions", {}).get(OWN, {})}
     retired = retired_addresses()
     # A folder a placement names cannot take an address a page or the ledger holds: the run stops before it writes,
-    # rather than leave that topic's pages in the field.
+    # rather than leave that topic's pages in the field. No new page takes such an address either.
     taxonomy = json.loads(wiki.TAXONOMY.read_text(encoding="utf-8")) if wiki.TAXONOMY.is_file() else {}
-    if occupied := wiki.occupied_folders(
-            wiki.topic_folders(taxonomy.get("placements") or {}, taxonomy.get("subjects")),
-            lambda path: (wiki.ROADMAP / path).is_file(),
-            lambda to: [part.relative_to(wiki.ROADMAP).as_posix() for part in parts(wiki.ROADMAP / to)[1:]],
-            retired):
+    if occupied := occupied_named_folders(taxonomy, retired):
         raise SystemExit("; ".join(occupied))
+    named = {f"{to}/{folder}" for (to, _), folder in
+             wiki.topic_folders(taxonomy.get("placements") or {}, taxonomy.get("subjects")).items()}
 
     def card_above(path: Path) -> Path | None:
         for up in (path, *path.parents):
@@ -2931,7 +2939,8 @@ def apply_declarations(targets: list, index, generated: dict[Path, str] | None =
         name, number = target.slug, 1
         while (name in wiki.RESERVED_SLUGS or (folder / f"{name}.md").exists() or (folder / name).exists()
                or folder / name / "README.md" in created
-               or (folder / name).relative_to(wiki.ROADMAP).as_posix() in retired):
+               or (folder / name).relative_to(wiki.ROADMAP).as_posix() in retired
+               or unparted((folder / name).relative_to(wiki.ROADMAP).as_posix()) in named):
             number += 1
             name = f"{target.slug}-{number}"
         target.path = folder / f"{name}.md"
