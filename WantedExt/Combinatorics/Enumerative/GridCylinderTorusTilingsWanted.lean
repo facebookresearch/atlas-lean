@@ -28,13 +28,13 @@ public import MathlibExt.Combinatorics.Enumerative.GridSecondReflectionTilings
 public import MathlibExt.Combinatorics.Enumerative.SquareGridSecondReflectionEven
 public import MathlibExt.Combinatorics.Enumerative.SquareGridSecondReflectionOdd
 public import MathlibExt.Combinatorics.Enumerative.RectangularTorusHalfTurnEvenEven
+public import MathlibExt.Combinatorics.Enumerative.RectangularTorusReflectionOdd
 public import MathlibExt.Combinatorics.Enumerative.RectangularTorusHalfTurnEvenOdd
 public import MathlibExt.Combinatorics.Enumerative.RectangularTorusHalfTurnOddEven
 public import MathlibExt.Combinatorics.Enumerative.RectangularTorusHalfTurnOddOdd
 public import MathlibExt.Combinatorics.Enumerative.SquareTorusHalfTurnEven
 public import MathlibExt.Combinatorics.Enumerative.SquareGridDiagonalReflections
 public import MathlibExt.Combinatorics.Enumerative.CylinderHalfTurnOdd
-public import MathlibExt.Combinatorics.Enumerative.RectangularTorusReflectionOdd
 
 namespace MetaMathlibExt
 
@@ -299,7 +299,6 @@ public theorem_wanted rectangularTorus_f_even {T : Type*} [Fintype T] [Decidable
         (Fintype.card T ^ (n * m / Nat.lcm 2 c) +
           Fintype.card T ^ ((n - 2) * m / Nat.lcm 2 c) *
             tileFixedCount σ c ^ (2 * m / c))
-
 
 /-- **Fixed points of $r^2 f$ on the rectangular torus, $m$ even.** Let $T$ be a finite set of
 tile designs, $\sigma$ a permutation of $T$ with $\sigma^2 = 1$, $n$ a positive integer and $m$ a
