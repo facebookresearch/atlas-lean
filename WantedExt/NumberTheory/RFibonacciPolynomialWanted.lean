@@ -242,22 +242,6 @@ public theorem_wanted negRLucas_eq_sum' {K : Type*} [Field K] [CharZero K] {r n 
             (↑y⁻¹ : K) ^ ((n - 1 - k) / r) * (-x) ^ (k + 1)
         + if r ∣ n then (r : K) * (↑y⁻¹ : K) ^ (n / r) else 0
 
-/-- **Generating function of the companion sequence $V^{(-r)}$.** Let $A$ be a commutative
-ring, $r \ge 2$ a natural number, $x \in A$ and $y$ a unit of $A$, and let $V^{(-r)}_n(x, y)$
-be the companion sequence of the $(-r)$-Fibonacci polynomials. In the ring $A[[z]]$ of formal
-power series,
-
-$$(1 - y^{-1} z^r + x y^{-1} z^{r+1}) \sum_{n \ge 0} V^{(-r)}_n(x, y) z^n = r + 1 - y^{-1} z^r.$$
-
-Source: Abbad and Belbachir, *The r-Fibonacci Polynomial and Its Companion
-Sequences Linked with Some Classical Sequences*, INTEGERS 25 (2025),
-Article A38, Theorem 8 (`integers-2025-A38-thm-8`). -/
-public theorem_wanted negRLucas_generatingFunction {A : Type*} [CommRing A] {r : ℕ}
-    (hr : 2 ≤ r) (x : A) (y : Aˣ) :
-    (1 - PowerSeries.C (↑y⁻¹ : A) * PowerSeries.X ^ r
-        + PowerSeries.C (x * ↑y⁻¹) * PowerSeries.X ^ (r + 1)) *
-      PowerSeries.mk (fun n => negRLucas r x y n)
-      = PowerSeries.C ((r : A) + 1) - PowerSeries.C (↑y⁻¹ : A) * PowerSeries.X ^ r
 
 /-- **Binet formula for the companion sequence $V^{(-r)}$.** Let $K$ be a field, $r \ge 2$ a
 natural number, $x \in K$ and $y$ a unit of $K$, and let $V^{(-r)}_n(x, y)$ be the companion
