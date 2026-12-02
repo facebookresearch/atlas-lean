@@ -38,12 +38,13 @@ its recurrence-risk ratio, `logAdditiveRecurrenceRatio k₀ k₁ k₂ p β`, whi
 
 ## Main results
 
-* `familialRelativeRisk_explained_logAdditive`: for nonnegative `k₀`, `k₁`, `k₂` with
-  `k₀ + k₁ + k₂ = 1` and `k₁ + 2 · k₂ = 1` (first-degree relatives: a parent and child,
-  `k = (0, 1, 0)`, or full siblings, `k = (1/4, 1/2, 1/4)`), and finitely many independent loci
-  `i` with allele frequencies `p_i ∈ [0, 1]` and risks `c_i · e^(β_i · g) ≤ 1` with `c_i > 0`:
+* `familialRelativeRisk_explained_logAdditive`: for relatives of kinship `1/4`, as first-degree
+  relatives are (a parent and child, `k = (0, 1, 0)`, or full siblings, `k = (1/4, 1/2, 1/4)`),
+  that is, `k₀ + k₁ + k₂ = 1` and `k₁ + 2 · k₂ = 1` with `k₁`, `k₂` nonnegative (so that
+  `k₀ = k₂`), and finitely many independent loci `i` with allele frequencies `p_i ∈ [0, 1]` and
+  risks `c_i · e^(β_i · g) ≤ 1` with `c_i > 0`:
   1. the familial relative risk of the loci together is the product `∏ᵢ λ_i` of the locus ratios
-     (by `recurrenceRatio_pi`);
+     (Risch's product formula, by `recurrenceRatio_pi`);
   2. each locus has `ln λ_i = p_i · (1 - p_i) · β_i² + O(β_i³)` as `β_i → 0`;
   3. for square-integrable estimates `β̂_i` with mean `β_i` and variance `τ_i²` (standard error
      `τ_i`), all on one probability space, `β̂_i² - τ_i²` has mean `β_i²`;
@@ -66,13 +67,19 @@ its recurrence-risk ratio, `logAdditiveRecurrenceRatio k₀ k₁ k₂ p β`, whi
   estimate, `τ_i` its standard error and `λ` the overall familial relative risk;
   <https://doi.org/10.1038/s41586-020-2786-7>.
 * K. Michailidou, S. Lindström, J. Dennis, et al., *Association analysis identifies 65 new
-  breast cancer risk loci*, Nature 551 (2017), 92–94, Methods: the same estimate, which the
-  first reference follows; <https://doi.org/10.1038/nature24284>.
+  breast cancer risk loci*, Nature 551 (2017), 92–94, Methods, "Contribution of Identified
+  Variants to the Familial Relative Risk of Breast Cancer": the same estimate, which the first
+  reference follows, and the frailty scale heritability `h_f² = ∑ᵢ 2 · p_i · (1 - p_i) · β_i²`
+  over all variants, where "`β_i` is the true relative risk conferred by variant `i`, assuming a
+  log-additive model"; <https://doi.org/10.1038/nature24284>.
+* N. Risch, *Linkage strategies for genetically complex traits. I. Multilocus models*,
+  Am. J. Hum. Genet. 46 (1990), 222–228: the recurrence-risk ratio of a multiplicative model is
+  the product of the locus ratios (`recurrenceRatio_pi`).
 
-The sources state only the estimate. The pair law, the locus ratio, its closed form and its
-second-order expansion, and the means of `β̂_i² - τ_i²` and `λ_g`, are derived here. The model
-takes `β_i` as the per-allele log relative risk, which the sources estimate by the per-allele log
-odds ratio.
+Following Michailidou et al.'s `h_f²`, the model takes `β_i` as the per-allele log relative risk,
+which both sources estimate by a per-allele log odds ratio. The pair law, the locus ratio, its
+closed form and its second-order expansion, and the means of `β̂_i² - τ_i²` and `λ_g`, are
+derived here.
 -/
 
 @[expose] public section
@@ -131,16 +138,20 @@ theorem isPairLaw_ibdPairLaw {k₀ k₁ k₂ p : ℝ} (hk₀ : 0 ≤ k₀) (hk�
   refine ⟨hweProb_nonneg hp₀ hp₁, sum_hweProb p, ?_, ?_, ?_⟩
   · intro g h
     have hπ := hweProb_nonneg hp₀ hp₁
-    have hT : 0 ≤ (![![(1 - p) ^ 3, p * (1 - p) ^ 2, 0],
-        ![p * (1 - p) ^ 2, p * (1 - p), p ^ 2 * (1 - p)], ![0, p ^ 2 * (1 - p), p ^ 3]] :
-          Fin 3 → Fin 3 → ℝ) g h := by
+    -- `ibdPairLaw 0 1 0 p` is the law given one shared allele.
+    have hT : 0 ≤ ibdPairLaw 0 1 0 p g h := by
       fin_cases g <;> fin_cases h <;>
-        simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Matrix.cons_val',
-          Matrix.cons_val, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one] <;>
+        simp only [ibdPairLaw, zero_mul, one_mul, zero_add, add_zero, Fin.zero_eta, Fin.mk_one,
+          Fin.reduceFinMk, Fin.isValue, Matrix.cons_val', Matrix.cons_val, Matrix.cons_val_zero,
+          Matrix.cons_val_one, Matrix.cons_val_fin_one] <;>
         positivity
+    have hsplit : ibdPairLaw k₀ k₁ k₂ p g h = k₀ * (hweProb p g * hweProb p h) +
+        k₁ * ibdPairLaw 0 1 0 p g h + k₂ * (if g = h then hweProb p g else 0) := by
+      simp only [ibdPairLaw, zero_mul, one_mul, zero_add, add_zero]
     have hd : 0 ≤ if g = h then hweProb p g else 0 := by
       split_ifs
       exacts [hπ g, le_rfl]
+    rw [hsplit]
     exact add_nonneg (add_nonneg (mul_nonneg hk₀ (mul_nonneg (hπ g) (hπ h))) (mul_nonneg hk₁ hT))
       (mul_nonneg hk₂ hd)
   · intro g
@@ -220,21 +231,6 @@ private theorem ratio_sub_one {p x : ℝ} (hD : 1 - p + p * x ≠ 0) :
 
 /-! ### Second-order expansion of the log locus ratio -/
 
-private theorem isBigO_exp_sub_one : (fun b : ℝ => Real.exp b - 1) =O[𝓝 0] fun b => b := by
-  refine IsBigO.of_bound 2 ?_
-  filter_upwards [Icc_mem_nhds (show (-1 : ℝ) < 0 by norm_num) (show (0 : ℝ) < 1 by norm_num)]
-    with b hb
-  rw [Real.norm_eq_abs, Real.norm_eq_abs]
-  exact Real.abs_exp_sub_one_le (abs_le.mpr hb)
-
-private theorem isBigO_exp_sub_one_sub_self :
-    (fun b : ℝ => Real.exp b - 1 - b) =O[𝓝 0] fun b => b ^ 2 := by
-  refine IsBigO.of_bound 1 ?_
-  filter_upwards [Icc_mem_nhds (show (-1 : ℝ) < 0 by norm_num) (show (0 : ℝ) < 1 by norm_num)]
-    with b hb
-  rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (sq_nonneg b), one_mul]
-  exact Real.abs_exp_sub_one_sub_id_le (abs_le.mpr hb)
-
 private theorem isBigO_log_one_add_sub_self :
     (fun y : ℝ => Real.log (1 + y) - y) =O[𝓝 0] fun y => y ^ 2 := by
   refine IsBigO.of_bound 2 ?_
@@ -263,6 +259,10 @@ theorem isBigO_log_logAdditiveRecurrenceRatio {k₀ k₁ k₂ : ℝ} (hk : k₀ 
   set D : ℝ → ℝ := fun b => 1 - p + p * Real.exp b with hD
   set s : ℝ → ℝ := fun b => p * (1 - p) * (Real.exp b - 1) ^ 2 * (D b)⁻¹ ^ 2 with hs
   set y : ℝ → ℝ := fun b => logAdditiveRecurrenceRatio k₀ k₁ k₂ p b - 1 with hy
+  have he₁ : (fun b : ℝ => Real.exp b - 1) =O[𝓝 0] fun b => b := by
+    simpa using Real.exp_sub_sum_range_isBigO_pow 1
+  have he₂ : (fun b : ℝ => Real.exp b - 1 - b) =O[𝓝 0] fun b => b ^ 2 := by
+    simpa [Finset.sum_range_succ, sub_sub] using Real.exp_sub_sum_range_isBigO_pow 2
   have hDlim : Tendsto D (𝓝 0) (𝓝 1) := by
     have hcont : Continuous D := by fun_prop
     simpa [D] using hcont.tendsto 0
@@ -280,16 +280,16 @@ theorem isBigO_log_logAdditiveRecurrenceRatio {k₀ k₁ k₂ : ℝ} (hk : k₀ 
     linear_combination hk + s b * hfirst
   -- `s = O(b²)` and `s - p · (1 - p) · b² = O(b³)`.
   have hsO : s =O[𝓝 0] fun b => b ^ 2 := by
-    have h := ((isBigO_exp_sub_one.pow 2).mul (hDinv.pow 2)).const_mul_left (p * (1 - p))
+    have h := ((he₁.pow 2).mul (hDinv.pow 2)).const_mul_left (p * (1 - p))
     refine h.congr (fun b => ?_) (fun b => ?_)
     · simp only [s]
       ring
     · simp
   have hgm : (fun b => Real.exp b - 1 - b * D b) =O[𝓝 0] fun b => b ^ 2 := by
     have hbe : (fun b : ℝ => p * (b * (Real.exp b - 1))) =O[𝓝 0] fun b => b ^ 2 :=
-      (((isBigO_refl (fun b : ℝ => b) (𝓝 0)).mul isBigO_exp_sub_one).const_mul_left
+      (((isBigO_refl (fun b : ℝ => b) (𝓝 0)).mul he₁).const_mul_left
         p).congr_right fun b => (sq b).symm
-    have h := isBigO_exp_sub_one_sub_self.sub hbe
+    have h := he₂.sub hbe
     refine h.congr (fun b => ?_) (fun b => ?_)
     · simp only [D]
       ring
@@ -297,7 +297,7 @@ theorem isBigO_log_logAdditiveRecurrenceRatio {k₀ k₁ k₂ : ℝ} (hk : k₀ 
   have hgp : (fun b => Real.exp b - 1 + b * D b) =O[𝓝 0] fun b => b := by
     have hbD : (fun b => b * D b) =O[𝓝 0] fun b => b :=
       ((isBigO_refl (fun b : ℝ => b) (𝓝 0)).mul hDO).congr_right fun b => mul_one b
-    exact isBigO_exp_sub_one.add hbD
+    exact he₁.add hbD
   have hslin : (fun b => s b - p * (1 - p) * b ^ 2) =O[𝓝 0] fun b => b ^ 3 := by
     have h := ((hgm.mul hgp).mul (hDinv.pow 2)).const_mul_left (p * (1 - p))
     refine (h.congr' ?_ (Eventually.of_forall fun b => ?_))
@@ -355,11 +355,12 @@ have counted alleles of frequencies `p_i ∈ [0, 1]`, Hardy–Weinberg genotype 
 and risks `c_i · e^(β_i · g)` for `g` counted alleles, with `c_i > 0` and `c_i · e^(β_i · g) ≤ 1`
 for `g = 0, 1, 2`, so that each counted allele multiplies the risk by `e^(β_i)` (`β_i` is the
 per-allele log relative risk). Let two relatives share `0`, `1` or `2` alleles identical by
-descent at each locus with probabilities `k₀`, `k₁`, `k₂`, nonnegative with `k₀ + k₁ + k₂ = 1`,
-and be first-degree relatives: `k₁ + 2 · k₂ = 1`, as for a parent and child, `k = (0, 1, 0)`, and
-for full siblings, `k = (1/4, 1/2, 1/4)`. Take the loci independent: the multilocus model has
-genotype law `∏ᵢ hweProb (p i) (g_i)`, pair law `∏ᵢ ibdPairLaw k₀ k₁ k₂ (p i) (g_i) (h_i)` and
-risk `∏ᵢ c_i · e^(β_i · g_i)`, log-additive in the loci. Write
+descent at each locus with probabilities `k₀`, `k₁`, `k₂`, where `k₀ + k₁ + k₂ = 1` and `k₁`, `k₂`
+are nonnegative, and let them have kinship `1/4`, `k₁ + 2 · k₂ = 1`, as first-degree relatives
+do: a parent and child, `k = (0, 1, 0)`, or full siblings, `k = (1/4, 1/2, 1/4)` (then
+`k₀ = k₂`). Take the loci independent: the multilocus model has genotype law
+`∏ᵢ hweProb (p i) (g_i)`, pair law `∏ᵢ ibdPairLaw k₀ k₁ k₂ (p i) (g_i) (h_i)` and risk
+`∏ᵢ c_i · e^(β_i · g_i)`, log-additive in the loci. Write
 `λ_i = logAdditiveRecurrenceRatio k₀ k₁ k₂ (p i) (β i)` for the familial relative risk of locus
 `i`. Then:
 1. the familial relative risk of the loci, the recurrence-risk ratio of the multilocus model, is
@@ -374,12 +375,17 @@ risk `∏ᵢ c_i · e^(β_i · g_i)`, log-additive in the loci. Write
    proportion of a familial relative risk `λ` that the loci explain has mean
    `(∑ᵢ p_i · (1 - p_i) · β_i²) / ln λ` (both are `0` when `ln λ = 0`, as `x / 0 = 0`).
 
-Source: E. L. Bao et al., Nature 586 (2020), Methods, "Contribution of variants to overall
-familial relative risk", following K. Michailidou et al., Nature 551 (2017), Methods, state the
-estimate `λ_g` under a log-additive model, with `p_i` the minor allele frequency and `β_i` a log
-odds ratio estimate of standard error `τ_i`; parts 1 to 4 are derived. -/
+Sources: part 1 is the product formula of N. Risch, Am. J. Hum. Genet. 46 (1990), for a
+multiplicative model with independent loci, here by `recurrenceRatio_pi`. E. L. Bao et al.,
+Nature 586 (2020), Methods, "Contribution of variants to overall familial relative risk",
+following K. Michailidou et al., Nature 551 (2017), Methods, state the estimate `λ_g` under a
+log-additive model, with `p_i` the minor allele frequency and `β_i` a log odds ratio estimate of
+standard error `τ_i`; Michailidou et al. also define the frailty scale heritability
+`∑ᵢ 2 · p_i · (1 - p_i) · β_i²`, where "`β_i` is the true relative risk conferred by variant `i`,
+assuming a log-additive model", which is the reading of `β_i` taken here. Parts 2 to 4 are
+derived here. -/
 theorem familialRelativeRisk_explained_logAdditive {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {k₀ k₁ k₂ : ℝ} (hk₀ : 0 ≤ k₀) (hk₁ : 0 ≤ k₁) (hk₂ : 0 ≤ k₂) (hk : k₀ + k₁ + k₂ = 1)
+    {k₀ k₁ k₂ : ℝ} (hk₁ : 0 ≤ k₁) (hk₂ : 0 ≤ k₂) (hk : k₀ + k₁ + k₂ = 1)
     (hfirst : k₁ + 2 * k₂ = 1) {p β c : ι → ℝ} (hp₀ : ∀ i, 0 ≤ p i) (hp₁ : ∀ i, p i ≤ 1)
     (hc : ∀ i, 0 < c i) (hf : ∀ i (g : Fin 3), c i * Real.exp (β i * (g : ℕ)) ≤ 1)
     {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -394,6 +400,7 @@ theorem familialRelativeRisk_explained_logAdditive {ι : Type*} [Fintype ι] [De
     (∀ i, μ[fun ω => βhat i ω ^ 2 - τ i ^ 2] = β i ^ 2) ∧
     μ[fun ω => (∑ i, p i * (1 - p i) * (βhat i ω ^ 2 - τ i ^ 2)) / Real.log lam] =
       (∑ i, p i * (1 - p i) * β i ^ 2) / Real.log lam := by
+  have hk₀ : 0 ≤ k₀ := by linarith
   have hD : ∀ i, 0 < 1 - p i + p i * Real.exp (β i) :=
     fun i => one_sub_add_mul_exp_pos (hp₀ i) (hp₁ i) (β i)
   have hunb : ∀ i, μ[fun ω => βhat i ω ^ 2 - τ i ^ 2] = β i ^ 2 :=

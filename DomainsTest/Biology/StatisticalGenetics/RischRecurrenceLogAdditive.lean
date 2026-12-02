@@ -113,7 +113,7 @@ example (τ : Fin 2 → ℝ) :
   obtain ⟨h1, -, h3, -⟩ := familialRelativeRisk_explained_logAdditive (p := fun _ => 1 / 2)
     (β := fun _ => Real.log 2) (c := fun _ => 1 / 4) (k₀ := 0) (k₁ := 1) (k₂ := 0)
     (μ := twoPoint) (βhat := fun i => twoPointEstimate (Real.log 2) (τ i)) (τ := τ)
-    le_rfl zero_le_one le_rfl (by norm_num) (by norm_num) (fun _ => by norm_num)
+    zero_le_one le_rfl (by norm_num) (by norm_num) (fun _ => by norm_num)
     (fun _ => by norm_num) (fun _ => by norm_num) hf (fun _ => .of_discrete)
     (fun i => twoPointEstimate_mean _ (τ i)) (fun i => twoPointEstimate_variance _ (τ i)) 2
   refine ⟨?_, h3⟩
