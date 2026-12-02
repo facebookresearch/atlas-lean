@@ -4480,6 +4480,83 @@
       }
     },
     {
+      "path": "OpenConjectures/NumberTheory/OeisA120424/Statement.lean",
+      "imported_sha256": "aae037c24064c64db6114805e492ddd8f3fbd7f6d8a45b059b37499202cbb57c",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA120424.evenTermsHalfDensity",
+        "OpenConjectures.NumberTheory.OeisA120424.unitDifferencesInfinite"
+      ],
+      "upstream_code": [
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "62f56e8e4dab933a720f649721875c478b0ecf1c",
+          "path": "FormalConjectures/OEIS/120424.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/OEIS/120424.lean",
+          "sha256": "9212e54bec5a02c3106a1dd8d9c53d9d7ada8aa38dea3b0c4cd997bcc21981ce",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA120424.evenTermsHalfDensity",
+          "OpenConjectures.NumberTheory.OeisA120424.unitDifferencesInfinite"
+        ],
+        "sources": [
+          {
+            "citation": "OEIS A120424: complete sequence definition and mathematical comments, with the source index conventions.",
+            "url": "https://oeis.org/A120424"
+          },
+          {
+            "citation": "OEIS A120424, %C line 11.",
+            "url": "https://oeis.org/A120424"
+          },
+          {
+            "citation": "OEIS A120424, %C line 12.",
+            "url": "https://oeis.org/A120424"
+          },
+          {
+            "citation": "OEIS A120424, %C line 13.",
+            "url": "https://oeis.org/A120424"
+          },
+          {
+            "citation": "OEIS A120424, %O line 23.",
+            "url": "https://oeis.org/A120424"
+          },
+          {
+            "citation": "Preserved mathematical-source citation: oeis.org/A120424."
+          },
+          {
+            "citation": "OEIS source contributor credit: Michael De Vlieger.",
+            "url": "https://oeis.org/A120424"
+          },
+          {
+            "citation": "OEIS source contributor credit: Harvey P. Dale.",
+            "url": "https://oeis.org/A120424"
+          },
+          {
+            "citation": "OEIS source contributor credit: Reed Kelly.",
+            "url": "https://oeis.org/A120424"
+          },
+          {
+            "citation": "Preserved current source-file mathematical attribution: Reed Kelly (2006); Tom Adamczewski, OEIS Open: How many conjectures can language models turn into theorems?, arXiv:2608.11941 (2026), Appendix A, p. 13. The paper refutes simultaneous truth of the two possibilities, not either individually."
+          },
+          {
+            "citation": "Harvey P. Dale, Table of n, a(n) for n = 0..1000 (OEIS A120424 bibliography line 14.) Original OEIS href: /A120424/b120424.txt.",
+            "url": "https://oeis.org/A120424/b120424.txt"
+          },
+          {
+            "citation": "Tom Adamczewski, OEIS Open: How many conjectures can language models turn into theorems?, arXiv:2608.11941 [cs.AI], 2026. See p. 13 (disproof, Appendix A). (OEIS A120424 bibliography line 15.)",
+            "url": "https://arxiv.org/abs/2608.11941"
+          }
+        ],
+        "comparison": "The step halves an even value and leaves an odd one unchanged; the recurrence starts at1,3 and sums the stepped previous terms. Each target retains the source growth condition as Tendsto atTop to atTop, without a monotonicity assumption. The two conclusions are the limiting even-term prefix proportion1/2 and infinitude of adjacent differences of absolute value1. A cited refutation concerns their conjunction; no resolution of either standalone conditional claim is asserted."
+      }
+    },
+    {
       "path": "OpenConjectures/NumberTheory/OeisA179524/Statement.lean",
       "imported_sha256": "8e0c3f1edf34c217296c250753497872c61bf05f864dcc8787b17f9304403bc6",
       "statements": [
