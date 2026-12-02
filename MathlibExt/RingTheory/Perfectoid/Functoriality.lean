@@ -360,6 +360,16 @@ theorem mapRingHom_comp (g : B →+* C) (f : A →+* B) (hg : J.map g ≤ K) (hf
     rw [RingHom.comp_apply, evalₐ_mapRingHom, evalₐ_mapRingHom, evalₐ_mapRingHom, ← ha]
     rfl
 
+/-- For an ideal `I` of a commutative ring `A` and ring endomorphisms `f` and `g` of `A` with
+`I.map f ≤ I` and `I.map g ≤ I`, if `f` and `g` commute (`f.comp g = g.comp f`), then so do the
+endomorphisms of `Â_I` that they induce. -/
+theorem mapRingHom_comp_comm (f g : A →+* A) (hf : I.map f ≤ I) (hg : I.map g ≤ I)
+    (h : f.comp g = g.comp f) :
+    (mapRingHom I I f hf).comp (mapRingHom I I g hg) =
+      (mapRingHom I I g hg).comp (mapRingHom I I f hf) := by
+  rw [← mapRingHom_comp, ← mapRingHom_comp]
+  congr 1
+
 end AdicCompletion
 
 /-! ### `B_dR^+` and `B_dR` -/
