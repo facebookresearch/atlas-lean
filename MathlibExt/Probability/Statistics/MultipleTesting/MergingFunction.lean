@@ -24,6 +24,15 @@ increasing Borel function `F : [0, 1]^K → [0, ∞)` such that `F(U_1, …, U_K
 every family of random variables `U_1, …, U_K` on a common probability space, each uniform on
 `[0, 1]`, with arbitrary dependence. We write `[0, 1]^K` as `Fin K → unitInterval`, with the
 coordinatewise order and the product σ-algebra, and take `F` real-valued with nonnegative values.
+That σ-algebra is the Borel σ-algebra of `[0, 1]^K` (Mathlib's `Pi.borelSpace`), so the measurable
+`F` are the source's Borel functions.
+
+`IsMergingFunction` quantifies over probability spaces in `Type`.
+`IsMergingFunction.isValidPValue_of_hasLaw` gives its last clause on a probability space in every
+universe, so the restriction loses nothing. For an increasing, measurable and nonnegative `F`,
+that clause holds if and only if `mergingSup F ε ≤ ε` for every `ε ∈ (0, 1)`, which is Eq. (5)
+(`isMergingFunction_iff_mergingSup_le`). So for every merging function and every `ε ∈ (0, 1)`,
+`mergingSup F ε ≤ ε`, and precision (`IsPreciseMergingFunction`) asks for equality.
 
 ## Main definitions
 
@@ -73,24 +82,15 @@ variable {K : ℕ}
 
 /-- **p-value merging function** (Vovk and Wang 2020, Section 2). Let $K \in \mathbb{N}$. A
 function $F : [0, 1]^K \to \mathbb{R}$ (here `Fin K → unitInterval`, with the coordinatewise
-order and the product σ-algebra, which is the Borel σ-algebra of $[0, 1]^K$) is a merging
-function if
+order and the product of the Borel σ-algebras of the factors) is a merging function if
 
 * $F$ is increasing: $F(p) \le F(q)$ whenever $p_k \le q_k$ for every $k$;
-* $F$ is Borel measurable;
+* $F$ is measurable;
 * $F(p) \ge 0$ for every $p$, so that $F$ maps $[0, 1]^K$ to $[0, \infty)$;
 * for every probability space $(\Omega, \mathbb{P})$ with $\Omega$ in `Type` and all random
   variables $U_1, \dots, U_K : \Omega \to [0, 1]$, each uniformly distributed on $[0, 1]$ and
   with arbitrary dependence, $F(U_1, \dots, U_K)$ is a p-variable:
-  $\mathbb{P}(F(U_1, \dots, U_K) \le t) \le t$ for every $t \in [0, 1]$ (`IsValidPValue`), which
-  under a probability measure is the same as for every $t \in (0, 1)$
-  (`isValidPValue_iff_forall_mem_Ioo`).
-
-Restricting $\Omega$ to `Type` loses nothing: `IsMergingFunction.isValidPValue_of_hasLaw` gives
-the last condition on probability spaces in every universe. Given the first three conditions, the
-last one holds if and only if, for each $\varepsilon \in (0, 1)$, the supremum of
-$\mathbb{P}(F(U_1, \dots, U_K) \le \varepsilon)$ over all such families is at most
-$\varepsilon$ (Eq. (5); `isMergingFunction_iff_mergingSup_le`). -/
+  $\mathbb{P}(F(U_1, \dots, U_K) \le t) \le t$ for every $t \in [0, 1]$ (`IsValidPValue`). -/
 def IsMergingFunction (F : (Fin K → I) → ℝ) : Prop :=
   Monotone F ∧ Measurable F ∧ (∀ p, 0 ≤ F p) ∧
     ∀ (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
@@ -112,9 +112,7 @@ $F : [0, 1]^K \to \mathbb{R}$ (`IsMergingFunction`) is precise if, for every
 $\varepsilon \in (0, 1)$, the supremum of $\mathbb{P}(F(U_1, \dots, U_K) \le \varepsilon)$
 equals $\varepsilon$, the supremum taken over all probability spaces $(\Omega, \mathbb{P})$ with
 $\Omega$ in `Type` and all random variables $U_1, \dots, U_K : \Omega \to [0, 1]$, each
-uniformly distributed on $[0, 1]$, with arbitrary dependence (`mergingSup F ε = ε`). For every
-merging function this supremum is at most $\varepsilon$, which is Eq. (5)
-(`isMergingFunction_iff_mergingSup_le`). -/
+uniformly distributed on $[0, 1]$, with arbitrary dependence (`mergingSup F ε = ε`). -/
 def IsPreciseMergingFunction (F : (Fin K → I) → ℝ) : Prop :=
   IsMergingFunction F ∧ ∀ ε ∈ Ioo (0 : ℝ) 1, mergingSup F ε = ENNReal.ofReal ε
 
@@ -122,8 +120,8 @@ def IsPreciseMergingFunction (F : (Fin K → I) → ℝ) : Prop :=
 Section 3.2). A family $(F_K)_{K \ge 2}$ of functions $F_K : [0, 1]^K \to \mathbb{R}$ is
 asymptotically precise if $F_K$ is a merging function (`IsMergingFunction`) for every $K \ge 2$
 and, for every $a \in (0, 1)$, the function $a \cdot F_K$ is not a merging function for all large
-enough $K$ (eventually along `Filter.atTop`). The family is indexed by every $K \in \mathbb{N}$;
-its members $F_0$ and $F_1$ play no role. -/
+enough $K$ (eventually along `Filter.atTop`). The family is indexed by every $K \in \mathbb{N}$,
+and the condition involves only its members with $K \ge 2$. -/
 def IsAsymptoticallyPreciseFamily (F : (K : ℕ) → (Fin K → I) → ℝ) : Prop :=
   (∀ K, 2 ≤ K → IsMergingFunction (F K)) ∧
     ∀ a ∈ Ioo (0 : ℝ) 1, ∀ᶠ K in Filter.atTop, ¬IsMergingFunction fun p => a * F K p
