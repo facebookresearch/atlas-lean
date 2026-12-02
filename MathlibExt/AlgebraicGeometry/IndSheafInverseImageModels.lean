@@ -10,6 +10,7 @@ module
 public import MathlibExt.AlgebraicGeometry.IndSheafCoefficientModels
 public import MathlibExt.AlgebraicGeometry.IndSheafDerivedProperImageModels
 public import Mathlib.CategoryTheory.Localization.Predicate
+import MathlibExt.AlgebraicGeometry.IndSheafSourceRequestsActualIndProperImageSource
 
 /-!
 # Actual Ind inverse image and its exact derived localization
@@ -21,10 +22,17 @@ The derived operator is the native localization of this fixed cochain
 action. Its exactness input says exactly which cochain weak maps are
 inverted. No freely selected inverse-image functor occurs.
 
-Source: D'Agnolo--Kashiwara1311.2374v2, Sections2.2 and3.3;
-Kashiwara--Schapira, Ind-sheaves. Native sheaf inverse image and
-localization are Mathlib56a005855ea17e0b0958f73ec801ae140b0a1679
-(Apache2.0; Kim Morrison, Joël Riou and the Mathlib contributors).
+## References
+
+* Masaki Kashiwara and Pierre Schapira, *Ind-sheaves*, Astérisque 271 (2001),
+  §4.3, “Inverse image” (p. 63), defines the inverse image using filtered presentations.
+* Andrea D’Agnolo and Masaki Kashiwara, *Riemann-Hilbert correspondence for holonomic
+  D-modules*, Publications Mathématiques de l’IHÉS 123 (2016), pp. 69–197,
+  §2.2 (pp. 75–78), Definition 3.3.4 and Remark 3.3.5 (p. 90).
+* The Kan extension construction uses `hasPointwiseLeftKanExtension_ind_yoneda` from
+  `MathlibExt.AlgebraicGeometry.IndSheafSourceRequestsActualIndProperImageSource`.
+  Native sheaf inverse image and localization are Mathlib56a005855ea17e0b0958f73ec801ae140b0a1679
+  (Apache2.0; Kim Morrison, Joël Riou and the Mathlib contributors).
 -/
 
 set_option autoImplicit false
@@ -35,6 +43,8 @@ namespace MathlibExt.AlgebraicGeometry.IndSheafInverseImageModels
 
 open _root_.CategoryTheory _root_.CategoryTheory.Limits
 open CompactSupportIndSheaves IndSheafCoefficientModels IndSheafPushforwardModels
+
+section
 
 variable (k : Type) [Field k] {X Y : TopCat.{0}} (f : X ⟶ Y)
   (S : OrdinaryIndSource k X)
@@ -90,5 +100,18 @@ def derivedInverseImageComparison (H : ExactIndInverseImageSource k f S D) :
     DerivedCategory.Q ⋙ derivedIndInverseImage k f S D H ≅
       inverseImageBeforeDeriving k f S D :=
   Localization.fac (inverseImageBeforeDeriving k f S D) H.inverts DerivedCategory.Q
+
+end
+
+open IndSheafKanExtensions
+
+/-- Given the Ind-object property `S : OrdinaryIndSource k X` of the ordinary realization, the
+actual ordinary inverse-image generators `inverseImageGenerators k f S` extend by compact-Yoneda
+Kan extension, for every continuous map `f : X ⟶ Y`. -/
+theorem actual_ind_inverse_image_source (k : Type) [Field k] (X Y : TopCat.{0})
+    (f : X ⟶ Y) (S : OrdinaryIndSource k X) : IndInverseImageSource k f S := by
+  refine ⟨?_⟩
+  have := hasPointwiseLeftKanExtension_ind_yoneda (inverseImageGenerators k f S)
+  infer_instance
 
 end MathlibExt.AlgebraicGeometry.IndSheafInverseImageModels
