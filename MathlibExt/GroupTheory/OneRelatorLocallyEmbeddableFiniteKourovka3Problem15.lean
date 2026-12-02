@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.GroupTheory.PresentedGroup
+public import MathlibExt.GroupTheory.BaumslagSolitarPresentation
 
 import Mathlib.Algebra.Group.Pointwise.Finset.Basic
 import Mathlib.Algebra.Group.Units.Equiv
@@ -102,8 +102,7 @@ encode an orbit index, which is decoded by division by two. -/
 private theorem stable23_symm_apply (x y : ℤ) :
     stable23.symm (x, y) = (2 * (x / 3) + (3 * y + x % 3) % 2, (3 * y + x % 3) / 2) := rfl
 
-local notation "relator" =>
-  (FreeGroup.of (0 : Fin 2) * FreeGroup.of 1 ^ 2 * (FreeGroup.of 0)⁻¹ * (FreeGroup.of 1 ^ 3)⁻¹)
+local notation "relator" => (MetaMathlibExt.BaumslagSolitar.relator 2 3 1 0)
 
 /-- **The Baumslag–Solitar group $\mathrm{BS}(2,3)$.** This is the presented group
 $\langle a,b \mid a b^2 a^{-1} = b^3\rangle$. -/
