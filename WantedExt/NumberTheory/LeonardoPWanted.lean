@@ -51,6 +51,7 @@ public import Mathlib.Data.Matrix.Basic
 public import Mathlib.Order.Interval.Finset.Nat
 public import MathlibExt.NumberTheory.LeonardoPCompanionQPowApply
 public import MathlibExt.NumberTheory.LeonardoPStrideSum
+public import MathlibExt.NumberTheory.LeonardoPFibonacciStrideSum
 
 set_option autoImplicit false
 
@@ -59,18 +60,6 @@ set_option autoImplicit false
 namespace MathlibExt.NumberTheory.LeonardoPWanted
 
 
-
-/-- **The sequence $A_p$ as a sum of Fibonacci $p$-numbers.** For natural numbers $p$, $j$ and $m$
-with $j < p$, the auxiliary sequence $A_p$ and the Fibonacci $p$-numbers $F_p$ satisfy
-$A_p(mp + j) = \sum_{i=0}^{m} F_p(ip + j)$.
-
-Source: "On Generalized Leonardo `p`-Numbers", Journal
-of Integer Sequences 27 (2024), Article 24.4.6,
-Corollary 6. -/
-theorem_wanted seqAZ_eq_sum_fibonacciP (p j m : ℕ) (hp : 1 ≤ p)
-    (hj : j < p) :
-    seqAZ p ((m * p + j : ℕ) : ℤ) =
-      ∑ i ∈ Finset.range (m + 1), (MetaMathlibExt.fibonacciP p (i * p + j) : ℤ)
 
 /-- **Relation between the sequences $A_p$ and $B_p$.** For natural numbers $p \ge 2$ and $n$,
 the auxiliary sequences $A_p$ and $B_p$ satisfy $A_p(n) = B_p(n+1) - 1$ if $p$ divides $n$, and
