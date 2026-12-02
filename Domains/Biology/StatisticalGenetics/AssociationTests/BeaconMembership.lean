@@ -8,10 +8,12 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Probability.DeMoivreLaplace
+public import Mathlib.Probability.Distributions.Gaussian.Real
+public import Mathlib.Probability.Independence.Basic
 public import MathlibExt.Probability.Quantile
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import MathlibExt.Probability.DeMoivreLaplace
 import MathlibExt.Probability.Distributions.BinomialEventCount
 import MathlibExt.Probability.Distributions.GaussianCdf
 import MathlibExt.Probability.Statistics.Resampling.BootstrapQuantile
@@ -23,43 +25,43 @@ A genomic beacon over `N` genomes answers allele-presence queries with yes (`1`)
 adversary queries it at sites where a target genome carries the alternate allele. Under `H₀` (the
 target is not in the beacon) an answer is no with probability `D_N`, the probability that none of
 `N` genomes carries the alternate allele; under `H₁` (the target is in the beacon) it is no with
-probability `δ D_{N-1}`, where `δ` is the probability that the target's allele is missing from the
-beacon copy. The answers are independent across sites.
+probability `δ * D_{N-1}`, where `δ` is the probability that the target's allele is missing from
+the beacon copy. The answers are independent across sites.
 
 ## Main result
 
 `likelihoodRatioTest_reduces_to_yes_count` states the whole result. The answers are measurable
 `{0, 1}`-valued functions `X i` on a measurable space, independent under each of two probability
 measures, `P₀` for `H₀` and `P₁` for `H₁`, with `P₀ (X i = 0) = D_N` and
-`P₁ (X i = 0) = δ D_{N-1}` for every `i`. Let `Λ_n(x)` be the logarithm of the ratio of the
+`P₁ (X i = 0) = δ * D_{N-1}` for every `i`. Let `Λ_n(x)` be the logarithm of the ratio of the
 probabilities, under `P₀` and under `P₁`, that the first `n` answers are `x 0, …, x (n - 1)`, and
 let `S_n` be the number of yes answers among the first `n`.
 
-* If `0 < D_N < 1` and `0 < δ D_{N-1} < 1`, then for all answers `x` in `{0, 1}`,
-  `Λ_n(x) = ∑ᵢ [xᵢ log ((1 - D_N) / (1 - δ D_{N-1})) + (1 - xᵢ) log (D_N / (δ D_{N-1}))]`,
-  which is `n B + C ∑ᵢ xᵢ` with `B = log (D_N / (δ D_{N-1}))` and
-  `C = log (δ D_{N-1} (1 - D_N) / (D_N (1 - δ D_{N-1})))`. The sign of `C` is that of
-  `δ D_{N-1} - D_N`; if `δ D_{N-1} < D_N`, then `C < 0` and `Λ_n(x) < t` exactly when
-  `∑ᵢ xᵢ > (t - n B) / C`.
+* If `0 < D_N < 1` and `0 < δ * D_{N-1} < 1`, then for all answers `x` in `{0, 1}`,
+  `Λ_n(x) = ∑ᵢ (xᵢ * log ((1 - D_N) / (1 - δ * D_{N-1})) + (1 - xᵢ) * log (D_N / (δ * D_{N-1})))`,
+  which is `n * B + C * ∑ᵢ xᵢ` with `B = log (D_N / (δ * D_{N-1}))` and
+  `C = log (δ * D_{N-1} * (1 - D_N) / (D_N * (1 - δ * D_{N-1})))`. The sign of `C` is that of
+  `δ * D_{N-1} - D_N`; if `δ * D_{N-1} < D_N`, then `C < 0` and `Λ_n(x) < t` exactly when
+  `∑ᵢ xᵢ > (t - n * B) / C`.
 * With no condition on `D_N`, `S_n` has the binomial law with parameters `n` and `1 - D_N`
   under `P₀`.
 * For `0 < α < 1`, the upper `α` quantile of the law of `S_n` under `P₀` is the least threshold
   `t` with `P₀ (S_n > t) ≤ α`. If also `0 < D_N < 1`, then, as `n → ∞`, this quantile minus
-  `n (1 - D_N)`, divided by `√(n D_N (1 - D_N))`, tends to the `(1 - α)`-quantile `z_{1-α}` of
-  the standard normal distribution, and the probability under `P₀` that
-  `S_n > n (1 - D_N) + z_{1-α} √(n D_N (1 - D_N))` tends to `α`. Both limits come from the
-  De Moivre–Laplace theorem `ProbabilityTheory.deMoivreLaplace_tendstoInDistribution`.
+  `n * (1 - D_N)`, divided by `√(n * D_N * (1 - D_N))`, tends to the `(1 - α)`-quantile
+  `z_{1-α}` of the standard normal distribution, and the probability under `P₀` that
+  `S_n > n * (1 - D_N) + z_{1-α} * √(n * D_N * (1 - D_N))` tends to `α`. Both limits come from
+  the De Moivre–Laplace theorem `ProbabilityTheory.deMoivreLaplace_tendstoInDistribution`.
 * `1.64 < z_{0.95} < 1.65`, from a Taylor bound on the standard normal density.
 
 ## References
 
 * S. S. Shringarpure and C. D. Bustamante, *Privacy risks from genomic data-sharing beacons*,
   Am. J. Hum. Genet. 97 (2015), 631–646, Material and Methods (LRT, Binomial Test) and
-  Appendix A: the two likelihoods, the statistic `n B + C ∑ᵢ xᵢ`, `C < 0` for
+  Appendix A: the two likelihoods, the statistic `n * B + C * ∑ᵢ xᵢ`, `C < 0` for
   `δ < D_N / D_{N-1}`, the count test and the binomial law of the count under `H₀`.
 * M. M. A. Aziz, R. Ghasemi, M. Waliullah and N. Mohammed, *Aftermath of Bustamante attack on
   genomic beacon service*, BMC Med. Genomics 10 (Suppl. 2) (2017), 43, Eqs. (1)–(4) and (6): the
-  count threshold `(t_α - n B) / C`, and its normal approximation at `α = 0.05`, with
+  count threshold `(t_α - n * B) / C`, and its normal approximation at `α = 0.05`, with
   `z_{0.95}` rounded to `1.65`.
 -/
 
@@ -427,8 +429,8 @@ private lemma cdfQuantile_gaussianReal_ninetyFive :
 
 /-- **Beacon likelihood-ratio test reduces to counting yes answers.** A genomic beacon over $N$
 genomes is queried at sites where a target genome carries the alternate allele. The answers are
-measurable functions $X_0, X_1, \dots$ on $\Omega$ with values in $\{0, 1\}$ (yes $= 1$,
-no $= 0$). Under $H_0$ (the target is not in the beacon) they are independent for a probability
+measurable functions $X_0, X_1, \dots$ on $\Omega$ with values in $\{0, 1\}$ (yes is $1$, no
+is $0$). Under $H_0$ (the target is not in the beacon) they are independent for a probability
 measure $P_0$, with $P_0(X_i = 0) = D_N$ for every $i$; under $H_1$ (the target is in the
 beacon) they are independent for a probability measure $P_1$, with
 $P_1(X_i = 0) = \delta D_{N-1}$ for every $i$. Here $D_m$ stands for the probability that none of
@@ -448,9 +450,9 @@ $S_n = X_0 + \dots + X_{n-1}$, the number of yes answers among the first $n$. Th
    The sign of $C$ is the sign of $\delta D_{N-1} - D_N$. If $\delta D_{N-1} < D_N$, then
    $C < 0$, and for every such $x$ and every real $t$, $\Lambda_n(x) < t$ if and only if
    $\sum_{i < n} x_i > (t - n B) / C$.
-2. For all $n, k \in \mathbb{N}$, $P_0(S_n = k) = \binom{n}{k} (1 - D_N)^k D_N^{n - k}$, which is
-   $0$ for $k > n$ (as $\binom{n}{k} = 0$, the exponent $n - k$ being truncated at $0$): under
-   $H_0$, $S_n$ has the binomial law with parameters $n$ and $1 - D_N$.
+2. For all $n, k \in \mathbb{N}$, $P_0(S_n = k) = \binom{n}{k} (1 - D_N)^k D_N^{n - k}$, where
+   $\binom{n}{k} = 0$ for $k > n$ and $n - k$ is truncated at $0$: under $H_0$, $S_n$ has the
+   binomial law with parameters $n$ and $1 - D_N$.
 3. Let $0 < \alpha < 1$, and let $t'_\alpha(n) = \inf \{t : P_0(S_n \le t) \ge 1 - \alpha\}$ be
    the upper $\alpha$ quantile of the law of $S_n$ under $P_0$. Then
    $P_0(S_n > t'_\alpha(n)) \le \alpha$, and $P_0(S_n > t) > \alpha$ for every
@@ -460,9 +462,12 @@ $S_n = X_0 + \dots + X_{n-1}$, the number of yes answers among the first $n$. Th
    $P_0\bigl(S_n > n (1 - D_N) + z_{1 - \alpha} \sqrt{n D_N (1 - D_N)}\bigr) \to \alpha$.
 4. $1.64 < z_{0.95} < 1.65$.
 
-S. S. Shringarpure and C. D. Bustamante, Am. J. Hum. Genet. 97 (2015), LRT section and
-Appendix A; M. M. A. Aziz, R. Ghasemi, M. Waliullah and N. Mohammed, BMC Med. Genomics 10
-(Suppl. 2) (2017), Eqs. (1)–(4) and (6). -/
+The likelihoods, the statistic $n B + C \sum_i x_i$, $C < 0$ when $\delta D_{N-1} < D_N$, the
+count test and the binomial law of the count under $H_0$ are those of
+S. S. Shringarpure and C. D. Bustamante, Am. J. Hum. Genet. 97 (2015), 631–646, Material and
+Methods and Appendix A; the count threshold $(t - n B) / C$ and the normal threshold at
+$\alpha = 0.05$, with $z_{0.95}$ rounded to $1.65$, are those of M. M. A. Aziz, R. Ghasemi,
+M. Waliullah and N. Mohammed, BMC Med. Genomics 10 (Suppl. 2) (2017), 43, Eqs. (1)–(4) and (6). -/
 theorem likelihoodRatioTest_reduces_to_yes_count {P₀ P₁ : Measure Ω} [IsProbabilityMeasure P₀]
     [IsProbabilityMeasure P₁] {X : ℕ → Ω → ℝ} (hX : ∀ i, Measurable (X i))
     (h01 : ∀ i ω, X i ω = 0 ∨ X i ω = 1) {D : ℕ → ℝ} {N : ℕ} {δ : ℝ}

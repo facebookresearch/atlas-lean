@@ -17,9 +17,9 @@ public import Mathlib.Probability.Independence.InfinitePi
 * A non-vacuity witness: on `ℕ → Bool` with the product of Bernoulli laws, the coordinates give
   measurable, `{0, 1}`-valued, independent answers that are no with any prescribed probability,
   so the hypotheses of `likelihoodRatioTest_reduces_to_yes_count` hold under both hypotheses.
-* A concrete beacon with `D_N = 1/2` and `δ D_{N-1} = 1/4`: there `C = log (1/3) < 0`, three yes
-  answers have log-likelihood ratio `3 log (2/3)`, the test `Λ₃ < t` is the count test with
-  threshold `(t - 3 log 2) / log (1/3)`, two answers contain exactly one yes with probability
+* A concrete beacon with `D_N = 1/2` and `δ * D_{N-1} = 1/4`: there `C = log (1/3) < 0`, three
+  yes answers have log-likelihood ratio `3 * log (2/3)`, the test `Λ₃ < t` is the count test with
+  threshold `(t - 3 * log 2) / log (1/3)`, two answers contain exactly one yes with probability
   `1/2` under `H₀`, the normal threshold at level `1/20` has level tending to `1/20`, the exact
   threshold is the least one of level `1/20`, and `1.64 < z_{0.95} < 1.65`. -/
 
@@ -79,7 +79,7 @@ theorem half_no (i : ℕ) : (answerLaw half).real {ω | answer (ω i) = 0} = 1 /
   simp only [half]
   norm_num
 
-/-- Under `answerLaw threeQuarters` an answer is no with probability `δ D_{N-1} = 1/2 * 1/2`. -/
+/-- Under `answerLaw threeQuarters` an answer is no with probability `δ * D_{N-1} = 1/2 * 1/2`. -/
 theorem threeQuarters_no (i : ℕ) :
     (answerLaw threeQuarters).real {ω | answer (ω i) = 0} = 1 / 2 * (1 / 2) := by
   rw [answerLaw_no threeQuarters i]
@@ -93,14 +93,14 @@ local notation "concrete_main" => @likelihoodRatioTest_reduces_to_yes_count (ℕ
   measurable_answer_apply answer_eq_zero_or_one (fun _ => 1 / 2) 1 (1 / 2)
   (iIndepFun_answer half) half_no (iIndepFun_answer threeQuarters) threeQuarters_no
 
-/-- On the concrete beacon `C = log (1/3)`, and `C < 0`, as `δ D_{N-1} = 1/4 < 1/2 = D_N`. -/
+/-- On the concrete beacon `C = log (1/3)`, and `C < 0`, as `δ * D_{N-1} = 1/4 < 1/2 = D_N`. -/
 example : Real.log (1 / 3 : ℝ) < 0 := by
   have hC := ((concrete_main.1 (by norm_num) (by norm_num)).2.2 (by norm_num)).1
   norm_num at hC
   exact hC
 
-/-- Three yes answers: the log-likelihood ratio is `3 log (2/3)`, both from the sum of the
-per-site terms and from `n B + C ∑ xᵢ = 3 log 2 + 3 log (1/3)`. -/
+/-- Three yes answers: the log-likelihood ratio is `3 * log (2/3)`, both from the sum of the
+per-site terms and from `n * B + C * ∑ xᵢ = 3 * log 2 + log (1/3) * 3`. -/
 example :
     Real.log ((answerLaw half).real {ω | ∀ i < 3, answer (ω i) = 1} /
         (answerLaw threeQuarters).real {ω | ∀ i < 3, answer (ω i) = 1}) = 3 * Real.log (2 / 3) ∧
@@ -113,7 +113,7 @@ example :
   exact h
 
 /-- On the concrete beacon, rejecting when `Λ₃ < t` is rejecting when the number of yes answers
-exceeds `(t - 3 log 2) / log (1/3)`. -/
+exceeds `(t - 3 * log 2) / log (1/3)`. -/
 example (x : ℕ → ℝ) (hx : ∀ i < 3, x i = 0 ∨ x i = 1) (t : ℝ) :
     Real.log ((answerLaw half).real {ω | ∀ i < 3, answer (ω i) = x i} /
         (answerLaw threeQuarters).real {ω | ∀ i < 3, answer (ω i) = x i}) < t ↔
@@ -128,8 +128,8 @@ example : (answerLaw half).real {ω | ∑ i ∈ Finset.range 2, answer (ω i) = 
   norm_num at h
   exact h
 
-/-- At level `1/20`, the test that rejects when `S_n > n/2 + z_{0.95} √(n/4)` has level tending
-to `1/20` on the concrete beacon. -/
+/-- At level `1/20`, the test that rejects when `S_n > n / 2 + z_{0.95} * √(n / 4)` has level
+tending to `1/20` on the concrete beacon. -/
 example : Tendsto (fun n : ℕ => (answerLaw half).real {ω | n * (1 - 1 / 2) +
       cdfQuantile (gaussianReal 0 1) (1 - 1 / 20) * Real.sqrt (n * (1 / 2) * (1 - 1 / 2)) <
         ∑ i ∈ Finset.range n, answer (ω i)}) atTop (𝓝 (1 / 20)) :=
