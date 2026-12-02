@@ -30,6 +30,9 @@ $Q$. Modulus $1$ is excluded from the odd-period doubling clause.
 * Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Average of Terms of
   Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, pp. 1–41,
   Theorem 3.4 and equation (3.2) (p. 34), https://math.colgate.edu/~integers/y36/y36.pdf.
+* The signed closed-form induction adapts the proof of the closed form in
+  `lucasUPeriod_eq_restricted_of_p_eq_q_add_one` from
+  `MathlibExt.NumberTheory.Recurrences.LucasPeriodAverage`.
 -/
 
 namespace MetaMathlibExt

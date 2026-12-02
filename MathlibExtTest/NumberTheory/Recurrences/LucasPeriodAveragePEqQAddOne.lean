@@ -153,7 +153,8 @@ private theorem signedGeometric_period_thirteen : lucasURestrictedPeriod signedG
   have hrle := lucasURestrictedPeriod_le_of_return signedGeometric 13 3 (by decide)
     (by rw [h₃]; decide) (by rw [h₄]; exact ⟨-1, -3, by decide⟩)
   have hrzero : (13 : ℤ) ∣ lucasU signedGeometric (lucasURestrictedPeriod signedGeometric 13) := by
-    simpa only [Nat.zero_add, lucasU_zero, mul_zero, Int.modEq_zero_iff_dvd, Nat.cast_ofNat] using hr 0
+    simpa only [Nat.zero_add, lucasU_zero, mul_zero, Int.modEq_zero_iff_dvd, Nat.cast_ofNat]
+      using hr 0
   have htle := Nat.le_of_dvd (by decide : 0 < 6)
     ((lucasUPeriod_dvd_iff signedGeometric 13 6).mpr (by rw [h₆, h₇]; decide))
   have htzero : lucasU signedGeometric (lucasUPeriod signedGeometric 13) ≡ 0 [ZMOD 13] := by
