@@ -94,10 +94,11 @@ public theorem projectiveOrderTwo_examples :
 
 namespace projective_doubling_minimalPeriod_le_projectiveOrderTwo
 
-/-- For odd $n > 0$, the projective order $\lambda(n)$ of $2$ modulo $n$ is positive and
-$2^{\lambda(n)} \equiv \pm 1 \pmod{n}$: the unit $2$ of the finite ring $\mathbb{Z}/n\mathbb{Z}$
-has finite order, so the set defining $\lambda(n)$ is nonempty. -/
-private theorem projectiveOrderTwo_pos_and_pow {n : ℕ} [NeZero n] (hn : Odd n) :
+end projective_doubling_minimalPeriod_le_projectiveOrderTwo
+
+/-- **Positive projective order in odd bases.** For odd $n > 0$, the projective order $\lambda(n)$
+of $2$ modulo $n$ is positive, and $2^{\lambda(n)} \equiv \pm 1 \pmod{n}$. -/
+public theorem projectiveOrderTwo_pos_and_pow {n : ℕ} [NeZero n] (hn : Odd n) :
     0 < projectiveOrderTwo n ∧
       ((2 : ZMod n) ^ projectiveOrderTwo n = 1 ∨ (2 : ZMod n) ^ projectiveOrderTwo n = -1) := by
   change projectiveOrderTwo n ∈
@@ -108,7 +109,9 @@ private theorem projectiveOrderTwo_pos_and_pow {n : ℕ} [NeZero n] (hn : Odd n)
   refine ⟨k, hk, Or.inl ?_⟩
   simpa [ZMod.coe_unitOfCoprime] using congrArg Units.val hk1
 
-/-- The $k$-th iterate of the doubling map $T \mapsto \{2C : C \in T\}$ is
+namespace projective_doubling_minimalPeriod_le_projectiveOrderTwo
+
+/- The $k$-th iterate of the doubling map $T \mapsto \{2C : C \in T\}$ is
 $T \mapsto \{2^k C : C \in T\}$. -/
 private theorem iterate_doubling (n k : ℕ) (T : Finset (Finset (ZMod n))) :
     (fun T : Finset (Finset (ZMod n)) => T.image fun C => C.image (· * 2))^[k] T =
@@ -144,8 +147,7 @@ public theorem projective_doubling_minimalPeriod_le_projectiveOrderTwo (B : ℕ)
         (fun T : Finset (Finset (ZMod B)) => T.image fun C => C.image (· * 2)) S ≤
         projectiveOrderTwo B := by
   have : NeZero B := ⟨by omega⟩
-  obtain ⟨hpos, hpow⟩ :=
-    projective_doubling_minimalPeriod_le_projectiveOrderTwo.projectiveOrderTwo_pos_and_pow hB
+  obtain ⟨hpos, hpow⟩ := projectiveOrderTwo_pos_and_pow hB
   -- The `λ(B)`-th iterate multiplies each class `{x, -x}` of `S` by `2 ^ λ(B) = ±1`.
   have hper : Function.IsPeriodicPt
       (fun T : Finset (Finset (ZMod B)) => T.image fun C => C.image (· * 2))

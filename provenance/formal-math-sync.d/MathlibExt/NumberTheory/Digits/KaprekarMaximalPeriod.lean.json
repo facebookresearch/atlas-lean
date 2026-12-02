@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Digits/KaprekarMaximalPeriod.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "74843d8817c31128e01fc5e00949415b1ca94a96056074979bb0f5fc0c593bb8", "rationale": "Moved from WantedExt/NumberTheory/Digits/KaprekarOddBasesWanted.lean when the maximal-period statement was proved, preserving the moved names, definitions, statements, and docstrings. Also: Expose the existing state membership and the odd-coordinate restriction on periodic states in odd bases larger than three. Also: Prove Corollary 5 by counting full-period projective pairs and move the wanted declaration here without changing its statement. Expose the base-five fixed point used by the existing maximal-period proof and its regression test."}
+  ]
+}
