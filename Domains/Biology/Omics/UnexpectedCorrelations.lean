@@ -15,7 +15,51 @@ import CSLibExt.MachineLearning.GraphicalModels.LinearSEM
 /-!
 # Unexpected correlations in linear regulatory networks
 
-Draft.
+Yambartsev et al. (2016) model a gene regulatory network as a finite directed acyclic graph with
+a root `o`, the primary regulator, and real edge weights `c_uv`. The expression levels satisfy the
+linear structural equations `M_v = ∑_{u ∈ pa(v)} c_uv M_u + ε_v` for `v ≠ o`, with mutually
+independent noise `ε_v` of mean `0` and variance `σ_v²`, and fixing the law of the root variable
+`M_o` gives an *equilibrium state*. For two states `P` and `Q` and the mean changes
+`Δ_v = E M_v^(P) - E M_v^(Q)`, a pair of genes `v, w` is an *expected link* when
+`Δ_v * Δ_w * cov(M_v^(P), M_w^(P)) > 0` and `Δ_v * Δ_w * cov(M_v^(Q), M_w^(Q)) > 0`, and an
+*unexpected link* otherwise. Their Lemma 1 says that small enough noise leaves no unexpected link
+between genes that depend on the root.
+
+## Encoding
+
+* The vertices are `Fin n`, listed in a topological order, and the weights form a matrix `B`:
+  `B v u` is the weight `c_uv` of the edge `u → v`, and `0` when there is no such edge. So `B` is
+  strictly lower triangular (`B v u = 0` for `v ≤ u`), and the root has no parents (`B o u = 0`).
+* `W u v = ∑ p ∈ increasingPaths u v, pathWeight B p` is the total path coefficient from `u` to
+  `v`: the sum, over the directed paths from `u` to `v`, of the products of their edge weights
+  (`Matrix.pathWeight`, `Matrix.increasingPaths`). The page's `a_v` is `W o v`. By path tracing
+  (`Matrix.inv_one_sub_apply_eq_sum_pathWeight`), `W u v = ((1 - B)⁻¹) v u`.
+* `IsEquilibriumState B o μ e M`: on the probability space `(Ω, μ)`, the expression levels `M`
+  satisfy `M v = ∑ u, B v u * M u + e v` for every `v`, where the exogenous variables `e v` are
+  mutually independent and square-integrable, `e o` is the root variable (`M o = e o`, as `o` has
+  no parents) and `e v`, for `v ≠ o`, is the noise `ε_v`, of mean `0`.
+* Each of the two states lives on a probability space of its own: the claim involves a state only
+  through its means and covariances. Their noise need not have the same law.
+
+## Main results
+
+* `low_noise_no_unexpected_correlations`: the expansion `M_v = a_v M_o + η_v` with its moments,
+  the claim (there is `σ₀ > 0` such that noise variances below `σ₀²` in both states make every
+  pair `v, w` with `a_v * a_w ≠ 0` an expected link), and the factor two of the error estimate in
+  its idealized form.
+
+Its parts are also stated for one state by `IsEquilibriumState.noise_eq`,
+`IsEquilibriumState.indepFun_noise`, `IsEquilibriumState.integral_expression`,
+`IsEquilibriumState.covariance_expression`, `IsEquilibriumState.covariance_noise` and
+`IsEquilibriumState.abs_covariance_noise_le`, and for the error estimate by
+`integral_twice_unexpected_proportion`.
+
+## References
+
+* A. Yambartsev, M. A. Perlin, Y. Kovchegov, N. Shulzhenko, K. L. Mine, X. Dong and A. Morgun,
+  *Unexpected links reflect the noise in networks*, Biology Direct 11 (2016), 52: Eq. (1), the
+  Definition and Lemma 1; Additional file 1, Sections II.1 and II.3.
+* S. Wright, *The method of path coefficients*, Ann. Math. Statist. 5 (1934), 161–215.
 -/
 
 @[expose] public section
@@ -29,14 +73,18 @@ variable {n : ℕ}
 -- An equilibrium state of the linear regulatory network with weight matrix `B` (`B v u` is the
 -- weight `c_uv` of the edge `u → v`, and `0` when there is no such edge) and root `o`, on a
 -- probability space `(Ω, μ)`: expression levels `M` that satisfy the structural equations
--- `M v = ∑ u, B v u * M u + e v` driven by mutually independent, square-integrable exogenous
--- variables `e`, where `e o` is the root variable and `e v`, for `v ≠ o`, is the noise of
+-- `M v = ∑ u, B v u * M u + e v`, driven by mutually independent, square-integrable exogenous
+-- variables `e`, where `e o` is the root variable and `e v`, for `v ≠ o`, is the noise, of
 -- mean `0`.
 structure IsEquilibriumState {Ω : Type*} [MeasurableSpace Ω] (B : Matrix (Fin n) (Fin n) ℝ)
     (o : Fin n) (μ : Measure Ω) (e M : Fin n → Ω → ℝ) : Prop where
+  -- the structural equations, at every vertex and every outcome
   structural : ∀ v ω, M v ω = ∑ u, B v u * M u ω + e v ω
+  -- the root variable and the noise variables are mutually independent
   indep : iIndepFun e μ
+  -- each of them has a finite second moment
   memLp : ∀ v, MemLp (e v) 2 μ
+  -- the noise has mean `0`
   integral_noise : ∀ v, v ≠ o → μ[e v] = 0
 
 section Combination
@@ -279,8 +327,50 @@ theorem integral_twice_unexpected_proportion (L F : Finset ι) (hFL : F ⊆ L) (
 
 end ErrorEstimate
 
-/-- **Low-noise linear regulatory networks have no unexpected correlations** (Yambartsev et al.
-2016, Lemma 1). Draft docstring. -/
+/-- **Low-noise linear regulatory networks have no unexpected correlations.**
+
+Let `B` be the weight matrix of a finite directed acyclic graph on the vertices `Fin n`, listed in
+a topological order: `B v u` is the weight of the edge `u → v`, and `B v u = 0` for `v ≤ u`. Let
+`o` be a root (`B o u = 0` for every `u`), and let `W u v` be the total path coefficient from `u`
+to `v`, the sum over the directed paths from `u` to `v` of the products of their edge weights, so
+that the page's `a_v` is `W o v`. In an equilibrium state (`IsEquilibriumState B o μ e M`) the
+expression levels satisfy `M v = ∑ u, B v u * M u + e v`, where the root variable `e o = M o` and
+the noise variables `e v`, `v ≠ o`, are mutually independent and square-integrable, and the noise
+has mean `0`. For two states `P` and `Q`, write `Δ_v = μP[MP v] - μQ[MQ v]`.
+
+1. In every state, with the noise terms `η v = M v - W o v * M o`:
+   `η v = ∑ u ∈ univ.erase o, W u v * e u` is a linear combination of the noise variables;
+   `η v` is independent of `M o`; `μ[M v] = W o v * μ[M o]`;
+   `cov[M v, M w; μ] = W o v * W o w * Var[M o; μ] + cov[η v, η w; μ]`;
+   `cov[η v, η w; μ] = ∑ u ∈ univ.erase o, W u v * W u w * Var[e u; μ]`; and, whenever
+   `Var[e u; μ] ≤ s` for every `u ≠ o`,
+   `|cov[η v, η w; μ]| ≤ (∑ u ∈ univ.erase o, |W u v| * |W u w|) * s` (for `v = w`, the
+   variance of `η v` is at most a constant, which depends only on the network, times the largest
+   noise variance).
+2. For any two states, `Δ_v = W o v * Δ_o` and, in each state `S`,
+   `Δ_v * Δ_w * cov(M_v^S, M_w^S) = W o v ^ 2 * W o w ^ 2 * Δ_o ^ 2 * Var(M_o^S) +
+   W o v * W o w * Δ_o ^ 2 * cov(η_v^S, η_w^S)`.
+3. For all `sP, sQ > 0` there is `σ₀ > 0` such that, for any two states with
+   `μP[MP o] ≠ μQ[MQ o]`, root variances `Var[MP o; μP] = sP` and `Var[MQ o; μQ] = sQ`, and noise
+   variances below `σ₀ ^ 2` in both states (`Var[eP v; μP] < σ₀ ^ 2` and `Var[eQ v; μQ] < σ₀ ^ 2`
+   for every `v ≠ o`), every pair of vertices `v, w` with `W o v * W o w ≠ 0` is an expected
+   link: `0 < Δ_v * Δ_w * cov[MP v, MP w; μP]` and `0 < Δ_v * Δ_w * cov[MQ v, MQ w; μQ]`. The
+   pair may have `v = w`, or `v = o`, for which `W o o = 1`. The states may be on any probability
+   spaces, and `σ₀` is chosen before them.
+4. For a finite set `L` of links with false links `F ⊆ L`, and measurable events `U ℓ` (the link
+   `ℓ` is unexpected) on a probability space, such that `μ.real (U ℓ) = 0` for every true link
+   `ℓ ∈ L` and `μ.real (U ℓ) = 1 / 2` for every false link: twice the expected proportion of
+   unexpected links, `∫ ω, 2 * (∑ ℓ ∈ L, (U ℓ).indicator 1 ω) / #L ∂μ`, is the proportion
+   `#F / #L` of false links, and the expected number of false links that are not unexpected,
+   `∫ ω, ∑ ℓ ∈ F, (U ℓ)ᶜ.indicator 1 ω ∂μ`, is `#F / 2`.
+
+Source: A. Yambartsev, M. A. Perlin, Y. Kovchegov, N. Shulzhenko, K. L. Mine, X. Dong and
+A. Morgun, *Unexpected links reflect the noise in networks*, Biology Direct 11 (2016), 52. Their
+Eq. (1), Definition and Lemma 1 give the model, the expected links and the claim of part 3, with
+the hypotheses `Δ_o ≠ 0`, positive root variances and `a_v * a_w ≠ 0` left implicit; their
+Additional file 1, Section II.1, proves the lemma from the formulas of parts 1 and 2 (its
+formulas (6), (7), (8) and (10)), and Section II.3 argues for the factor two of part 4, which
+part 4 states under its idealized hypotheses. -/
 theorem low_noise_no_unexpected_correlations {B : Matrix (Fin n) (Fin n) ℝ}
     (hB : ∀ v u, v ≤ u → B v u = 0) {o : Fin n} (ho : ∀ u, B o u = 0)
     {W : Fin n → Fin n → ℝ} (hW : ∀ u v, W u v = ∑ p ∈ increasingPaths u v, pathWeight B p) :
