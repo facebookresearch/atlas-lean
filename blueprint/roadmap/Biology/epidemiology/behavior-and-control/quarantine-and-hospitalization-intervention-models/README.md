@@ -4,3 +4,5 @@
 - [Periodic active screening and elimination thresholds](periodic-active-screening-and-elimination-thresholds/README.md)
 - [Quarantine of imported infections](quarantine-of-imported-infections/README.md)
 - [Digital contact tracing in markovian sir epidemics](digital-contact-tracing-in-markovian-sir-epidemics/README.md)
+- [Control of epidemics](control-of-epidemics/README.md)
+- [Optimal and feedback control of epidemics](optimal-and-feedback-control-of-epidemics/README.md)
