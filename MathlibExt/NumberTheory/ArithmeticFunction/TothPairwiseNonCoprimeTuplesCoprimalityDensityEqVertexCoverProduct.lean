@@ -129,20 +129,10 @@ public theorem coprimalityDensity_eq_vertex_cover_product {k : ℕ} (hk : 2 ≤ 
       ∏' p : Nat.Primes, ∑ L ∈ J.powerset.filter (fun L => ∀ e ∈ E, ¬ (e.1 ∈ L ∧ e.2 ∈ L)),
         (1 / ((p : ℕ) : ℝ)) ^ L.card * (1 - 1 / ((p : ℕ) : ℝ)) ^
           ((J \ L).card + ((univ.filter fun i => ∃ l ∈ L, (l, i) ∈ E ∨ (i, l) ∈ E) \ J).card) := by
-  rw [coprimalityDensity_eq_independent_set_product E hE]
+  rw [coprimalityDensity_eq_independent_subset_product E hE]
   apply tprod_congr
   intro p
   let x := 1 / ((p : ℕ) : ℝ)
-  rw [show (∑ m ∈ range (k + 1),
-      ((univ.filter fun S : Finset (Fin k) =>
-        S.card = m ∧ ∀ e ∈ E, ¬ (e.1 ∈ S ∧ e.2 ∈ S)).card : ℝ) /
-        ((p : ℕ) : ℝ) ^ m * (1 - x) ^ (k - m)) =
-        ∑ m ∈ range (k + 1),
-          ((univ.filter fun S : Finset (Fin k) =>
-            S.card = m ∧ ∀ e ∈ E, ¬ (e.1 ∈ S ∧ e.2 ∈ S)).card : ℝ) *
-            x ^ m * (1 - x) ^ (k - m) by
-      simp only [x, one_div_pow, mul_one_div]]
-  rw [← sum_independent_by_card E x]
   have h := sum_indep_eq_sum_vertex_cover E J hJ (fun _ => x)
   simp only [prod_const, card_sdiff_of_subset (subset_univ _), card_univ, Fintype.card_fin] at h
   rw [h]
@@ -209,7 +199,8 @@ public theorem coprimality_euler_factor_summable {k : ℕ} (hk : 2 ≤ k)
     summable_sum fun F hF => hsum F hF
   refine hbound.of_nonneg_of_le (fun _ => norm_nonneg _) fun p => ?_
   let z (i : Fin k) := ((p : ℕ) : ℂ) ^ (-s i)
-  rw [← sum_indep_eq_sum_vertex_cover E J hJ z, ← sum_edges_eq_sum_independent E z]
+  rw [← sum_indep_eq_sum_vertex_cover E J hJ z,
+    ← sum_edges_eq_sum_independent_weighted E z]
   change ‖(∑ F ∈ E.powerset, term F p) - 1‖ ≤ _
   have hzero : term ∅ p = 1 := by simp [term, V]
   rw [← sum_erase_add _ _ (mem_powerset.mpr (empty_subset E)), hzero, add_sub_cancel_right]
