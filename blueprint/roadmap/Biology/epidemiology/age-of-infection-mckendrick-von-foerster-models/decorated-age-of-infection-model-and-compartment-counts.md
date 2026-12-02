@@ -18,7 +18,7 @@ $$\dot S = -\beta IS, \qquad \dot I = \beta IS - \gamma I, \qquad \dot R = \gamm
 
 ## Depends on
 
-- [Solution of the Kermack–McKendrick SIR system](../kermack-mckendrick-sir-model/is-solution.md)
+- [Solution of the Kermack–McKendrick SIR system](../sir-seir-and-sis-models/kermack-mckendrick-sir-model/is-solution.md)
 
 ## Expansion
 

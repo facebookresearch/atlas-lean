@@ -58,3 +58,16 @@ example {R : Type u} [CommRing R] {S : Type u} [CommRing S] [Algebra R S]
       (ModuleCat.of R (IsLocalRing.ResidueField R))).obj (ModuleCat.of R M))) :
     Module.Flat R M :=
   Module.flat_of_isLocalHom_of_isNoetherianRing_of_finite_of_tor_one_residueField_isZero (S := S) hκ
+
+/-- The fibrewise criterion of flatness for a module: a nonzero finite `S'`-module, flat over `R`
+with closed fibre flat over `S ⧸ 𝔪_R S`, is flat over `S`, and `S` is flat over `R`. -/
+example {R S S' M : Type u} [CommRing R] [CommRing S] [CommRing S'] [Algebra R S] [Algebra S S']
+    [IsLocalRing R] [IsLocalRing S] [IsLocalRing S']
+    [IsLocalHom (algebraMap R S)] [IsLocalHom (algebraMap S S')]
+    [IsNoetherianRing S] [IsNoetherianRing S']
+    [AddCommGroup M] [Module R M] [Module S M] [Module S' M] [IsScalarTower R S M]
+    [IsScalarTower S S' M] [Module.Finite S' M] [Nontrivial M] (hflat : Module.Flat R M)
+    (hfib : Module.Flat (S ⧸ (IsLocalRing.maximalIdeal R).map (algebraMap R S))
+      (M ⧸ ((IsLocalRing.maximalIdeal R).map (algebraMap R S) • ⊤ : Submodule S M))) :
+    Module.Flat R S ∧ Module.Flat S M :=
+  Module.flat_and_flat_of_flat_of_flat_quotient_maximalIdeal_smul S' hflat hfib

@@ -5,3 +5,4 @@
 - [Artin symbols act on the j-invariants of CM lattices](artin-action-on-cm-j-invariants.md)
 - [The j-invariant of a CM lattice generates the Hilbert class field](hilbert-class-field-generated-by-j.md)
 - [Main theorem of complex multiplication for elliptic curves](main-theorem-of-complex-multiplication.md)
+- [Complex conjugation inverts the Galois group of the Hilbert class field](complex-conjugation-on-the-hilbert-class-field.md)
