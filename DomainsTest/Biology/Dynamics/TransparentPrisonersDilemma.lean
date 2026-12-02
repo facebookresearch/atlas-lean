@@ -29,8 +29,8 @@ Dilemma `(T, R, P, S) = (5, 3, 1, 0)` unless said otherwise:
 
 namespace DomainsTest.Biology.Dynamics.TransparentPrisonersDilemma
 
-open MathlibExt.GameTheory Domains.Biology.Dynamics.TransparentGame
-  Domains.Biology.Dynamics.TransparentPrisonersDilemma
+open MathlibExt.GameTheory MathlibExt.GameTheory.EvolutionaryGame
+  Domains.Biology.Dynamics.TransparentGame Domains.Biology.Dynamics.TransparentPrisonersDilemma
 
 /-- The probability `1/3`. -/
 noncomputable def third : unitInterval := ⟨1 / 3, by norm_num, by norm_num⟩
@@ -61,12 +61,11 @@ example : ¬ (game 3 0 5 1 (1 / 2) (1 / 2)).IsNash ![⟨0, half, 0⟩, ⟨0, 0, 
   have := h ⟨1, 0, 0⟩
   norm_num [expectedPayoff, half] at this
 
-/-- The same, read off the main theorem. -/
+/-- The same, read off `game_isNash_iff_exists`. -/
 example : ¬ (game 3 0 5 1 (1 / 2) (1 / 2)).IsNash ![⟨0, half, 0⟩, ⟨0, 0, 0⟩] := by
   intro h
-  obtain ⟨x, y, h0, -, hx, -⟩ :=
-    (((nash_equilibria_and_invasion (R := 3) (S := 0) (T := 5) (P := 1) (by norm_num)
-      (by norm_num) (by norm_num)).1 (1 / 2) (by norm_num) (by norm_num)).2.2.1 _).mp h
+  obtain ⟨x, y, h0, -, hx, -⟩ := (game_isNash_iff_exists (R := 3) (S := 0) (T := 5) (P := 1)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) _).mp h
   simp only [Matrix.cons_val_zero, Strategy.mk.injEq, true_and, and_true] at h0
   subst h0
   norm_num [half] at hx
@@ -95,6 +94,11 @@ example :
     Coexist (expectedPayoff 3 0 5 1 (1 / 2) (1 / 2)) ⟨1, 0, 0⟩ ⟨0, twoFifths, 0⟩ ∧
     ¬ Bistable (expectedPayoff 3 0 5 1 (1 / 2) (1 / 2)) ⟨1, 0, 0⟩ ⟨0, twoFifths, 0⟩ := by
   norm_num [Bistable, Coexist, expectedPayoff, twoFifths]
+
+/-- The first case again, read off `bistable_cooperator_defector_iff`. -/
+example : Bistable (expectedPayoff 3 0 10 1 (1 / 2) (1 / 2)) ⟨1, 0, 0⟩ ⟨0, fifth, 0⟩ :=
+  (bistable_cooperator_defector_iff (R := 3) (S := 0) (T := 10) (P := 1) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) fifth).mpr ⟨by norm_num [fifth], by norm_num [fifth]⟩
 
 /-! ### Unequal reaction times -/
 
