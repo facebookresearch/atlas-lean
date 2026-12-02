@@ -157,15 +157,19 @@ example : contractionFactor uniformWeight alternatingKernel = 1 ∧
     rw [absoluteGap_eq_one_sub, alternating_abs, sub_self]
   exact ⟨alternating_abs, hnorm, hgap, relaxationTime_eq_top_of_gap_eq_zero hgap⟩
 
-/-- A lazy reversible Markov chain has nonnegative absolute spectral gap. -/
-example
-    {S : Type*}
-    [Fintype S]
-    [DecidableEq S]
-    {π : S → ℝ}
-    {P : Matrix S S ℝ}
-    (hπ : ∀ x, 0 ≤ π x)
-    (hP : P ∈ rowStochastic ℝ S)
-    (hrev : ProbabilityTheory.IsDetailedBalance π P) :
-    0 ≤ absoluteGap π (lazyTransition P) :=
-  lazy_absoluteGap_nonneg hπ hP hrev
+/-- The general non-lazy reversible chain has nonnegative absolute spectral gap. -/
+example : 0 ≤ absoluteGap uniformWeight alternatingKernel := by
+  apply absoluteGap_nonneg
+  · norm_num [uniformWeight]
+  · constructor
+    · intro i j
+      fin_cases i <;> fin_cases j <;>
+        norm_num [alternatingKernel, rowStochastic]
+    · ext i
+      fin_cases i <;>
+        norm_num [alternatingKernel, Matrix.mulVec, dotProduct,
+          Fin.sum_univ_two]
+  · -- Detailed balance for the symmetric alternating kernel.
+    intro i j
+    fin_cases i <;> fin_cases j <;>
+      norm_num [uniformWeight, alternatingKernel]
