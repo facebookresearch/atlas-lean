@@ -447,6 +447,20 @@ class TopicFolder(unittest.TestCase):
                 self.assertTrue(check(f"{field}/{cut}/x.md", field, title))
 
 
+class FolderSurvives(unittest.TestCase):
+    def test_a_new_placement_names_its_topic_s_folder(self) -> None:
+        plan = batch.PlacementPlan(added=[batch.Placement("MathlibExt/New", "Field/f", "Topic", "#1", "named-folder"),
+                                          batch.Placement("MathlibExt/Other", "Field/f", "Short", "#2")])
+        self.assertEqual(plan.entries(),
+                         {"MathlibExt/New": {"to": "Field/f", "title": "Topic", "folder": "named-folder"},
+                          "MathlibExt/Other": {"to": "Field/f", "title": "Short"}})
+        text = ('{\n "schema": "atlas-wiki-taxonomy/v1",\n "subjects": {},\n "placements": {\n'
+                '  "MathlibExt/Old": {"to": "Field/f", "title": "Topic", "folder": "named-folder"}\n'
+                ' },\n "mathlib_exclusions": {}\n}\n')
+        edited = json.loads(batch.edit_placements(text, plan.entries(), ["MathlibExt/Old"]))
+        self.assertEqual(batch.wiki.topic_folders(edited["placements"]), {("Field/f", "Topic"): "named-folder"})
+
+
 class Fields(unittest.TestCase):
     def test_fields_and_subfields(self) -> None:
         taxonomy = {"subjects": {"Algebra": {"fields": [{"slug": "groups", "subfields": [{"slug": "finite"}]},

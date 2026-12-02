@@ -388,6 +388,23 @@ This section studies the distances determined by finite point configurations.
                 wiki.topic_folders({"MathlibExt/A": {**base, "folder": folder}})
         with self.assertRaises(SystemExit):
             wiki.topic_folders({"MathlibExt/A": {**base, "folder": "one"}, "MathlibExt/B": {**base, "folder": "two"}})
+        # A name another topic of the field has, or would be numbered to; a subfield's; any, for a topic named as
+        # its field.
+        other = {"to": "Field/f", "title": "Group basics"}
+        for folder in ("group-basics", "group-basics-2"):
+            with self.subTest(folder=folder), self.assertRaises(SystemExit):
+                wiki.topic_folders({"MathlibExt/A": {**base, "folder": folder}, "MathlibExt/B": other})
+        with self.assertRaises(SystemExit):
+            wiki.topic_folders({"MathlibExt/A": {**base, "folder": "x"}, "MathlibExt/B": {**other, "folder": "x"}})
+        subjects = {"Field": {"fields": [{"slug": "f", "title": "Topic",
+                                          "subfields": [{"slug": "sub", "title": "Sub"}]}]}}
+        for spot in ({**base, "folder": "sub"}, {**base, "folder": "elsewhere"}):
+            with self.subTest(spot=spot), self.assertRaises(SystemExit):
+                wiki.topic_folders({"MathlibExt/A": spot}, subjects)
+        # Elsewhere, or in another field, the same name is fine.
+        self.assertEqual(wiki.topic_folders({"MathlibExt/A": {**base, "folder": "group-basics"},
+                                             "MathlibExt/B": {**other, "to": "Field/g"}}),
+                         {("Field/f", "Topic"): "group-basics"})
 
     def test_no_page_takes_the_name_of_its_folder_page(self):
         index, readme = _target(0), _target(1)

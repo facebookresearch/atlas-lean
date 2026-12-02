@@ -1012,7 +1012,8 @@ def home(row: Row, fields: dict, topics: dict, count: Counter, problems: list[st
             return to, f"the folder of the {field_kind(to)} {to}, as topic {title!r} ({key}) would hold this page alone"
         return folder, f"the new folder of topic {title!r} ({key})"
     problems.append(f"{row.where()}: page_dir {row.data['page_dir']} is no existing folder, no field or subfield of "
-                    "scripts/taxonomy.json and no topic folder a placement defines (<to>/<slugify(title)>); no "
+                    "scripts/taxonomy.json and no topic folder a placement defines (<to>/<folder>, its `folder` "
+                    "key, or else <to>/<slugify(title)>); no "
                     "topic folder is made that no placement defines")
     return None
 

@@ -617,6 +617,9 @@ class Placement:
     title: str
     # Where it comes from: a pull request's `Place:` line ("#123") or the module whose declarations it took.
     source: str
+    # The folder its topic's placements name (generate_wiki.topic_folders), which it names too, so that it survives
+    # the placements it joins.
+    folder: str | None = None
 
 
 @dataclass
@@ -633,7 +636,8 @@ class PlacementPlan:
     notes: list[str] = field(default_factory=list)
 
     def entries(self) -> dict[str, dict[str, str]]:
-        return {item.module: {"to": item.to, "title": item.title} for item in self.added}
+        return {item.module: {"to": item.to, "title": item.title, **({"folder": item.folder} if item.folder else {})}
+                for item in self.added}
 
 
 def placement_plan(base: str, head: str, bodies: dict[int, str], indexes=None) -> PlacementPlan:
@@ -765,6 +769,7 @@ def placement_plan(base: str, head: str, bodies: dict[int, str], indexes=None) -
             plan.notes.append(unsure[module])
     named = wiki.topic_folders(placements)
     for module, item in sorted(chosen.items()):
+        item.folder = named.get((item.to, item.title))
         elsewhere = sorted(page for page in pages().get(module, ())
                            if not in_topic(page, item.to, item.title, named.get((item.to, item.title))))
         if module in old_modules and subject_of(module, taxonomy) is None:
