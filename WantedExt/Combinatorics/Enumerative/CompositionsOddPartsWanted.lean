@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-The roots-of-unity partial fraction identity and the first identity of Lemma 9 are proved in
+The roots-of-unity partial fraction identity and both identities of Lemma 9 are proved in
 `MathlibExt.Combinatorics.Enumerative.CompositionsOddParts`, which this module re-exports.
 -/
 
@@ -26,6 +26,7 @@ public import Mathlib.Data.Nat.Totient
 public import Mathlib.RingTheory.PowerSeries.Derivative
 public import Mathlib.RingTheory.PowerSeries.Inverse
 public import Mathlib.RingTheory.PowerSeries.Substitution
+public import MathlibExt.Combinatorics.Enumerative.CircularCompositionGeneratingFunction
 public import MathlibExt.Combinatorics.Enumerative.CompositionIndexSets
 public import MathlibExt.Combinatorics.Enumerative.CompositionsOddParts
 public import MathlibExt.NumberTheory.GeneralizedFibonacciPolynomial
@@ -124,15 +125,6 @@ public theorem cyclicCompositionCountMod_id_one_zero_three :
     cyclicCompositionCountMod id 1 0 3 = 6 := by
   decide
 
-/-- The generating function `j^M(x) = ∑_{n ≥ 1} i(M; n) xⁿ` of the multiplicity sequence of the
-multiset `ℕ_[μ]`, over `ℚ`.
-
-Source: Bowman, *Compositions with an Odd Number of Parts, and Other
-Congruences*, Journal of Integer Sequences 27 (2024), Article 24.3.6,
-Section 2 (`jis-2024-24.3.6-thm-3`). -/
-public noncomputable def partSeries (μ : ℕ → ℕ) : PowerSeries ℚ :=
-  PowerSeries.mk fun a => if a = 0 then 0 else (μ a : ℚ)
-
 /-- The series `L_{m,s}(y) = ∑_{r ≥ 1, r ≡ s (mod m)} yʳ / r` (for any natural `s`; only
 `s % m` matters). For `s = 0` this is the expansion
 `(1/m) log (1/(1 - y^m)) = ∑_{k ≥ 1} y^{km}/(km)`, and for `1 ≤ s ≤ m - 1` the expansion
@@ -164,20 +156,6 @@ public theorem_wanted compositionCountMod_generatingFunction (A : Set ℕ) [Deci
     {m q : ℕ} (hq : q < m) :
     PowerSeries.mk (fun n => (compositionCountMod (setMultiplicity A) m q n : ℚ))
       = partSeries (setMultiplicity A) ^ q * (1 - partSeries (setMultiplicity A) ^ m)⁻¹
-
-/-- Theorem 3 (circular compositions): for `A ⊆ ℕ`, `m ≥ 1` and `0 ≤ q < m`,
-`∑ c(A, m, q; n) xⁿ = x (j^A(x))^e (d/dx j^A(x)) / (1 - (j^A(x))^m)` with `e = m - 1` if `q = 0`
-and `e = q - 1` if `q ≠ 0`.
-
-Source: Bowman, *Compositions with an Odd Number of Parts, and Other
-Congruences*, Journal of Integer Sequences 27 (2024), Article 24.3.6,
-Theorem 3 (`jis-2024-24.3.6-thm-3`). -/
-public theorem_wanted circularCompositionCountMod_generatingFunction (A : Set ℕ)
-    [DecidablePred (· ∈ A)] {m q : ℕ} (hq : q < m) :
-    PowerSeries.mk (fun n => (circularCompositionCountMod (setMultiplicity A) m q n : ℚ))
-      = PowerSeries.X * partSeries (setMultiplicity A) ^ (if q = 0 then m - 1 else q - 1)
-          * PowerSeries.derivative (R := ℚ) (partSeries (setMultiplicity A))
-          * (1 - partSeries (setMultiplicity A) ^ m)⁻¹
 
 /-- Theorem 3 (cyclic compositions), coefficient of `xⁿ` in
 `h^A_{m,q}(x) = ∑_{k ≥ 1} ∑_{0 ≤ s < m, ks ≡ q (mod m)} (φ(k)/k) L_{m,s}(j^A(x^k))`:
@@ -241,37 +219,6 @@ public theorem_wanted cyclicCompositionCountMod_two_eq_sum (A : Set ℕ)
         = (1 / 2 : ℚ) * ∑ k ∈ n.divisors.filter Odd, ((Nat.totient k : ℚ) / k)
             * (2 * PowerSeries.coeff (n / k)
                 ((logSeriesMod 2 1).subst (partSeries (setMultiplicity A))))
-
-/-- Lemma 9 (second identity): for `m > 1`, `0 ≤ q < m` and `n ≥ 1`, `b(ℕ, m, q; n)` equals
-`c(ℕ, m, m - 1; n - 1)` if `q = 0`, `c(ℕ, m, 0; n - 1) + 1` if `q = 1`, and
-`c(ℕ, m, q - 1; n - 1)` otherwise.
-
-Source: Bowman, *Compositions with an Odd Number of Parts, and Other
-Congruences*, Journal of Integer Sequences 27 (2024), Article 24.3.6,
-Lemma 9 (`jis-2024-24.3.6-lem-9`). -/
-public theorem_wanted compositionCountMod_univ_eq_circular_pred {m q n : ℕ} (hm : 1 < m)
-    (hq : q < m) (hn : 0 < n) :
-    compositionCountMod (setMultiplicity Set.univ) m q n
-      = if q = 0 then circularCompositionCountMod (setMultiplicity Set.univ) m (m - 1) (n - 1)
-        else if q = 1 then
-          circularCompositionCountMod (setMultiplicity Set.univ) m 0 (n - 1) + 1
-        else circularCompositionCountMod (setMultiplicity Set.univ) m (q - 1) (n - 1)
-
-/-- Theorem 10 (linear compositions):
-`b(ℕ, m, q; n) = 2^{n-1}/m + (2/m)∑_{k=1}^{⌊(m-1)/2⌋} (2 cos(πk/m))^{n-1} cos(πk(n+1-2q)/m)`
-for `0 ≤ q < m`, under the added hypothesis `n ≥ 2`, or `n ≥ 1` and `m` odd. The paper states
-`n ≥ 1`, but at `n = 1` with `m` even the omitted `k = m/2` term `(2 cos(π/2))⁰ cos(…)` is
-nonzero: for `m = 2, q = 0, n = 1` the right side is `1/2` while `b(ℕ, 2, 0; 1) = 0`.
-
-Source: Bowman, *Compositions with an Odd Number of Parts, and Other
-Congruences*, Journal of Integer Sequences 27 (2024), Article 24.3.6,
-Theorem 10 (`jis-2024-24.3.6-thm-10`). -/
-public theorem_wanted compositionCountMod_univ_eq_cos_sum {m q n : ℕ} (hq : q < m)
-    (hn : 2 ≤ n ∨ (0 < n ∧ Odd m)) :
-    (compositionCountMod (setMultiplicity Set.univ) m q n : ℝ)
-      = 2 ^ (n - 1) / m + 2 / m * ∑ k ∈ Finset.Icc 1 ((m - 1) / 2),
-          (2 * Real.cos (Real.pi * k / m)) ^ (n - 1)
-            * Real.cos (Real.pi * k * ((n : ℝ) + 1 - 2 * q) / m)
 
 /-- Theorem 10 (circular compositions): for `0 ≤ q < m` and `n ≥ 1`,
 `c(ℕ, m, q; n) = -[q = 0] + 2ⁿ/m + (2/m)∑_{k=1}^{⌊(m-1)/2⌋} (2 cos(πk/m))ⁿ cos(πk(n-2q)/m)`.

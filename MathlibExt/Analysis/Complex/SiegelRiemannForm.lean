@@ -54,9 +54,12 @@ private abbrev re' (z : Fin g → ℂ) : Fin g → ℝ := fun i ↦ (z i).re
 /-- The imaginary part `fun i ↦ (z i).im` of a complex vector. -/
 private abbrev im' (z : Fin g → ℂ) : Fin g → ℝ := fun i ↦ (z i).im
 
-private lemma re_form (M : Matrix (Fin g) (Fin g) ℝ) (z w : Fin g → ℂ) :
+-- For a real matrix `M` and `z = u + iv`, `w = s + it` in `ℂ^g`,
+-- `Re(ᵗz M w̄) = ᵗu M s + ᵗv M t`.
+lemma re_dotProduct_map_ofReal_mulVec_star (M : Matrix (Fin g) (Fin g) ℝ) (z w : Fin g → ℂ) :
     (z ⬝ᵥ (M.map Complex.ofReal) *ᵥ star w).re =
-      re' z ⬝ᵥ M *ᵥ re' w + im' z ⬝ᵥ M *ᵥ im' w := by
+      (fun i ↦ (z i).re) ⬝ᵥ M *ᵥ (fun i ↦ (w i).re) +
+        (fun i ↦ (z i).im) ⬝ᵥ M *ᵥ (fun i ↦ (w i).im) := by
   simp only [dotProduct, mulVec, Complex.re_sum, Complex.mul_re, Complex.mul_im,
     map_apply, Complex.ofReal_re, Complex.ofReal_im, Pi.star_apply, Complex.star_def,
     Complex.conj_re, Complex.conj_im, zero_mul, sub_zero, mul_neg, add_zero, neg_zero,
@@ -101,7 +104,7 @@ theorem riemannForm_swap {τ : Matrix (Fin g) (Fin g) ℂ} (hτ : τ ∈ upperHa
   have hM := (hτ.1.map Complex.im).inv
   apply Complex.ext
   · rw [Complex.conj_re]
-    simp only [riemannForm, re_form]
+    simp only [riemannForm, re_dotProduct_map_ofReal_mulVec_star]
     rw [hM.dotProduct_mulVec_comm (x := re' w), hM.dotProduct_mulVec_comm (x := im' w)]
   · rw [Complex.conj_im]
     simp only [riemannForm, im_form]
@@ -130,7 +133,7 @@ theorem riemannForm_pos {τ : Matrix (Fin g) (Fin g) ℂ} (hτ : τ ∈ upperHal
   refine ⟨?_, ?_⟩
   · simp only [riemannForm, im_form]
     rw [hM.dotProduct_mulVec_comm (x := im' z), sub_self]
-  · simp only [riemannForm, re_form]
+  · simp only [riemannForm, re_dotProduct_map_ofReal_mulVec_star]
     by_cases hre : re' z = 0
     · have him : im' z ≠ 0 := by
         intro him

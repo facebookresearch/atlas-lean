@@ -34,6 +34,9 @@ one-based spot `p(i + 1)`.
 For `n ≥ 1`, an admissible lucky set `S` of order `n` yields two admissible lucky sets of
 order `n + 1`: `S` itself and `insert (2 * n + 1) S`.
 
+For a Stirling permutation of order `n ≥ 1`, only car 1 is lucky exactly when, for each
+`2 ≤ x ≤ n`, all of the first `x` preferences are less than `x`.
+
 ## References
 
 * Laura Colmenarejo, Jennifer Elder, Kimberly J. Harry, Dorian Smith, Aleyah Dawkins,
@@ -41,7 +44,8 @@ order `n + 1`: `S` itself and `insert (2 * n + 1) S`.
   *On the Lucky and Displacement Statistics of Stirling Permutations*,
   Journal of Integer Sequences 27 (2024), Article 24.6.7, pp. 1–24. The extension of
   admissible lucky sets follows Theorem 23 (p. 11), and the penultimate-car characterization
-  follows Theorem 31 (p. 13).
+  follows Theorem 31 (p. 13). The characterization of extremely unlucky permutations follows
+  Corollary 11 (p. 7), using the greedy parking rule underlying Lemma 9 (p. 6).
 * The argument for stability of parking spots on the prefix adapts the comparison by skipped
   spots in `ExtremelyLuckyDisplacement.spot_eq_at_high` in this module
   (`MathlibExt.Combinatorics.Enumerative.StirlingLuckyDisplacement`).
@@ -90,6 +94,18 @@ Stirling Permutations*, Journal of Integer Sequences 27 (2024), Article 24.6.7,
 Definition 1.2. -/
 public def stirlingLuckySet {n : ℕ} (w : Fin (2 * n) → ℕ) : Finset ℕ :=
   (Finset.univ.filter fun i => stirlingParkSpot w i = w i).image fun i => i.val + 1
+
+/-- **Lucky car membership.** For a word of length $2n$ and an index $i : \mathrm{Fin}(2n)$,
+car $i+1$ is in the lucky set if and only if it parks in the spot numbered by its letter. -/
+public theorem mem_stirlingLuckySet_iff {n : ℕ} {w : Fin (2 * n) → ℕ} {i : Fin (2 * n)} :
+    i.val + 1 ∈ stirlingLuckySet w ↔ stirlingParkSpot w i = w i := by
+  rw [stirlingLuckySet, Finset.mem_image]
+  constructor
+  · rintro ⟨j, hj, heq⟩
+    obtain rfl : j = i := Fin.ext (Nat.add_right_cancel heq)
+    exact (Finset.mem_filter.mp hj).2
+  · intro hi
+    exact ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hi⟩, rfl⟩
 
 /-- **Displacement of a car.** Let $w = w_1 \cdots w_{2n}$ be a word of natural numbers. Car
 $i$ prefers spot $q_i = ((w_i - 1) \bmod 2n) + 1$, where $w_i - 1$ is truncated at $0$; when
@@ -516,7 +532,9 @@ private theorem skipped_mem {m : ℕ} (l : List (Fin m)) (occ : Finset (Fin m)) 
         · exact Or.inl hq
       · exact Or.inr ⟨j + 1, Nat.succ_lt_succ hj, hq⟩
 
-private theorem spot_injective {n : ℕ} {w : Fin (2 * n) → ℕ} (hw : IsStirlingPermutation n w) :
+/-- **Distinct parking spots for a Stirling permutation.** When a Stirling permutation of
+order $n$ is read as a parking function of length $2n$, its cars park in distinct spots. -/
+public theorem spot_injective {n : ℕ} {w : Fin (2 * n) → ℕ} (hw : IsStirlingPermutation n w) :
     Function.Injective (stirlingParkSpot w) := by
   intro i j h
   apply (Finite.surjective_iff_bijective.mp (stirlingTotalDisplacement_eq.spots_surjective hw)).1
@@ -706,6 +724,111 @@ public theorem stirlingLuckySet_basic (n : ℕ) (hn : 1 ≤ n) (w : Fin (2 * n) 
         exact ExtremelyLuckyDisplacement.spot_injective hw
           ((Finset.mem_filter.mp hi).2.trans (hij.trans (Finset.mem_filter.mp hj).2.symm))
       _ = n := by simp [Nat.card_Icc]
+
+/-- **Characterization of extremely unlucky Stirling permutations.** Let $n \ge 1$ and let $w$
+be a Stirling permutation of order $n$, read as a parking function of length $2n$. Then car $1$
+is the only lucky car of $w$ if and only if for every $x \in \{2, \dots, n\}$ and every
+position $i \le x$, we have $w_i < x$.
+
+The hypothesis $n \ge 1$ is added: the empty word, the only Stirling permutation of order $0$,
+has no lucky cars, while the right-hand side holds vacuously.
+
+Source: L. Colmenarejo et al., *On the Lucky and Displacement Statistics of
+Stirling Permutations*, Journal of Integer Sequences 27 (2024), Article 24.6.7,
+Corollary 11 (p. 7) (`jis-2024-24.6.7-cor-11`). -/
+public theorem stirlingLuckySet_eq_singleton_iff (n : ℕ) (hn : 1 ≤ n)
+    (w : Fin (2 * n) → ℕ) (hw : IsStirlingPermutation n w) :
+    stirlingLuckySet w = {1} ↔
+      ∀ x ∈ Finset.Icc 2 n, ∀ i : Fin (2 * n), i.val + 1 ≤ x → w i < x := by
+  have bounds (i : Fin (2 * n)) := Finset.mem_Icc.mp (hw.letter_mem_Icc i)
+  have le_spot := stirlingTotalDisplacement_eq.pref_le_spot hw.letter_mem_Icc
+  have filled (q : ℕ) (hq : 1 ≤ q) (hq' : q ≤ 2 * n) : ∃ j, stirlingParkSpot w j = q := by
+    let s : Fin (2 * n) := ⟨q - 1, by omega⟩
+    obtain ⟨j, hj⟩ := stirlingTotalDisplacement_eq.spots_surjective hw s
+    refine ⟨j, ?_⟩
+    rw [stirlingParkSpot, hj]
+    have hs : s.val = q - 1 := rfl
+    omega
+  -- When earlier cars occupy exactly the initial block, the next free spot is the larger
+  -- of the current preference and the first spot beyond that block.
+  have step (i : Fin (2 * n)) (earlier : ∀ j < i, stirlingParkSpot w j = j.val + 1) :
+      stirlingParkSpot w i = max (w i) (i.val + 1) := by
+    apply le_antisymm
+    · by_contra! h
+      have hq : max (w i) (i.val + 1) ≤ 2 * n := max_le (by have := bounds i; omega) i.isLt
+      obtain ⟨j, hj⟩ := filled _ ((Nat.succ_le_succ (Nat.zero_le i.val)).trans (le_max_right ..)) hq
+      have hji : j < i := ExtremelyLuckyDisplacement.earlier_of_skipped hw
+        (by rw [hj]; exact le_max_left ..) (by rwa [hj])
+      have hprev := earlier j hji
+      have hjv := Fin.lt_def.mp hji
+      have := le_max_right (w i) (i.val + 1)
+      omega
+    · apply max_le (le_spot i)
+      by_contra! h
+      have hpos : 1 ≤ stirlingParkSpot w i := (bounds i).1.trans (le_spot i)
+      let j : Fin (2 * n) := ⟨stirlingParkSpot w i - 1, by have := i.isLt; omega⟩
+      have hj : j.val = stirlingParkSpot w i - 1 := rfl
+      have hji : j < i := Fin.lt_def.mpr (by omega)
+      apply hji.ne (ExtremelyLuckyDisplacement.spot_injective hw ?_)
+      rw [earlier j hji]
+      omega
+  constructor
+  · intro hl
+    have only_first (i : Fin (2 * n)) (he : stirlingParkSpot w i = w i) : i.val = 0 := by
+      have h : i.val + 1 ∈ stirlingLuckySet w :=
+        Finset.mem_image.mpr ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_univ _, he⟩, rfl⟩
+      rw [hl, Finset.mem_singleton] at h
+      omega
+    obtain ⟨j, hj⟩ := filled 1 le_rfl (by omega)
+    have hwj : w j = 1 := by have := bounds j; have := le_spot j; omega
+    have hj0 := only_first j (hj.trans hwj.symm)
+    have first (i : Fin (2 * n)) (hi : i.val = 0) : w i = 1 :=
+      (Fin.ext (hi.trans hj0.symm) : i = j).symm ▸ hwj
+    have run (i : Fin (2 * n)) : stirlingParkSpot w i = i.val + 1 := by
+      induction i using (wellFounded_lt (α := Fin (2 * n))).induction with
+      | h i ih =>
+        rw [step i ih]
+        apply max_eq_right
+        by_contra! h
+        have he : stirlingParkSpot w i = w i := (step i ih).trans (max_eq_left h.le)
+        have hf := first i (only_first i he)
+        omega
+    intro x hx i hi
+    by_cases hzero : i.val = 0
+    · rw [first i hzero]
+      have := (Finset.mem_Icc.mp hx).1
+      omega
+    · have hle := le_spot i
+      rw [run i] at hle
+      have hne : w i ≠ i.val + 1 := fun he => hzero (only_first i ((run i).trans he.symm))
+      omega
+  · intro hp
+    have small (i : Fin (2 * n)) (hi : i.val ≠ 0) : w i < i.val + 1 := by
+      by_cases hn' : i.val + 1 ≤ n
+      · exact hp _ (Finset.mem_Icc.mpr ⟨by omega, hn'⟩) i le_rfl
+      · exact (bounds i).2.trans_lt (by omega)
+    have run (i : Fin (2 * n)) : stirlingParkSpot w i = i.val + 1 := by
+      induction i using (wellFounded_lt (α := Fin (2 * n))).induction with
+      | h i ih =>
+        rw [step i ih]
+        apply max_eq_right
+        by_cases hi : i.val = 0
+        · by_cases hn' : 2 ≤ n
+          · have := hp 2 (Finset.mem_Icc.mpr ⟨le_rfl, hn'⟩) i (by omega)
+            omega
+          · have := (bounds i).2
+            omega
+        · exact (small i hi).le
+    apply Finset.Subset.antisymm
+    · intro x hx
+      obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hx
+      have he := (Finset.mem_filter.mp hi).2
+      rw [run i] at he
+      have hi0 : i.val = 0 := by
+        by_contra h
+        exact (small i h).ne he.symm
+      exact Finset.mem_singleton.mpr (by omega)
+    · exact Finset.singleton_subset_iff.mpr (stirlingLuckySet_basic n hn w hw).1
 
 /-- **When the penultimate car is lucky.** Let $n \ge 1$ and let $w = w_1 \cdots w_{2n}$ be a
 Stirling permutation of order $n$, read as a parking function of length $2n$. Then car $2n - 1$

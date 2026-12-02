@@ -19,3 +19,8 @@
 - [Life expectancy at birth](life-expectancy.md)
 - [Keyfitz's life-table entropy](keyfitz-entropy.md)
 - [Keyfitz's entropy formula](has-deriv-at-life-expectancy-proportiona.md)
+- [Cushing–Zhou net reproductive number for matrix models](cushing-zhou-net-reproductive-number-theorem-for-matrix-models-1-iff-r.md)
+- [Life expectancy from the fundamental matrix](life-expectancy-from-the-fundamental-matrix-n-i-u-1.md)
+- [Weak ergodicity of age structures under time-varying rates](weak-ergodicity-coale-l-pez-age-structures-forget-initial-conditions-u.md)
+- [Markov chain life-cycle models](markov-chain-life-cycle-models/README.md)
+- [Variance in longevity from absorbing Markov chains](variance-in-longevity-from-absorbing-markov-chains/README.md)

@@ -288,62 +288,8 @@ public theorem_wanted existsUnique_lStar_fundamentalSequence (L : List ℕ) (hL 
           (1 + (L.getD (L.length - 1) 0 : ℝ)) * ω ^ L.length = 0 →
         ∀ m, Q m = ω ^ (m + 1)
 
-/-- **The coefficient function $\inf(\varepsilon)$.** Let $L$ be a list of natural numbers and
-$\varepsilon : \mathbb{N} \to \mathbb{N}$ a coefficient function, with indices starting at $0$.
-If $\varepsilon$ has a last nonzero entry, at index $c$, then $\inf(\varepsilon)$ agrees with
-$\varepsilon$ at the indices $i < c$, equals $\varepsilon_c - 1$ at $c$, and agrees with the
-maximal $L^*$-block starting at index $c + 1$ at the indices $i > c$. Otherwise, that is, when
-$\varepsilon$ has infinite support or is zero, $\inf(\varepsilon) = \varepsilon$.
 
-In the paper's one-based indexing the last nonzero entry sits at index $c + 1$, and
-$\inf(\varepsilon) = \operatorname{res}_{c+1}(\varepsilon) - \beta^{c+1} + \bar\beta^{c+2}$,
-where $\operatorname{res}_{c+1}(\varepsilon)$ keeps the entries of $\varepsilon$ at the indices
-at most $c + 1$, $\beta^{c+1}$ has a single entry $1$ at index $c + 1$ and zeros elsewhere, and
-$\bar\beta^{c+2}$ is the maximal $L^*$-block starting at index $c + 2$ (all in paper indices).
 
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Section 2 (arXiv:2308.12872v1, Section 2.3). -/
-public noncomputable def lStarInf (L : List ℕ) (ε : ℕ → ℕ) : ℕ → ℕ := by
-  classical
-  exact if h : ∃ c, ε c ≠ 0 ∧ ∀ i, c < i → ε i = 0 then
-    fun i => if i < h.choose then ε i else if i = h.choose then ε i - 1
-      else maxLStarBlock L (h.choose + 1) i
-  else ε
-
-/-- **$\inf(\varepsilon) = \varepsilon$ for infinite support.** Let $L$ be a list of natural
-numbers and $\varepsilon : \mathbb{N} \to \mathbb{N}$ a coefficient function with infinitely many
-nonzero entries (for every $c$ there is $i > c$ with $\varepsilon_i \ne 0$). Then
-$\inf(\varepsilon) = \varepsilon$, where $\inf$ is taken with respect to $L$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Section 2 (arXiv:2308.12872v1, Section 2.3). -/
-public theorem lStarInf_of_infinite_support (L : List ℕ) {ε : ℕ → ℕ}
-    (hε : ∀ c, ∃ i, c < i ∧ ε i ≠ 0) : lStarInf L ε = ε := by
-  have h : ¬ ∃ c, ε c ≠ 0 ∧ ∀ i, c < i → ε i = 0 := by
-    rintro ⟨c, -, hc⟩
-    obtain ⟨i, hi, hne⟩ := hε c
-    exact hne (hc i hi)
-  simp [lStarInf, h]
-
-/-- **$\varepsilon$ and $\inf(\varepsilon)$ have the same value.** Let $L$ be a list of natural
-numbers of length at least $2$ with nonzero first entry, let $E^*$ be the set of nonzero
-coefficient functions $\mathbb N \to \mathbb N$ that are sums of finitely or infinitely many
-disjoint proper $L^*$-blocks, and let $Q$ be a strictly decreasing sequence in $(0, 1)$ such that
-$\varepsilon \mapsto \sum_k \varepsilon_k Q_k$ is a bijection from $E^*$ onto $(0, 1)$; indices
-start at $0$. For $\varepsilon \in E^*$ define $\inf(\varepsilon)$ as follows: if $\varepsilon$
-has infinitely many nonzero entries, then $\inf(\varepsilon) = \varepsilon$; otherwise, with $c$
-the largest index such that $\varepsilon_c \ne 0$, $\inf(\varepsilon)$ agrees with $\varepsilon$
-at the indices below $c$, has entry $\varepsilon_c - 1$ at index $c$, and agrees at the indices
-above $c$ with the maximal $L^*$-block starting at index $c + 1$. Then every
-$\varepsilon \in E^*$ satisfies $\sum_k \varepsilon_k Q_k = \sum_k \inf(\varepsilon)_k Q_k$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Lemma 4 (`integers-2025-A25-lem-4`; arXiv:2308.12872v1, Section 2.3). -/
-public theorem_wanted tsum_lStarInf_mul_eq (L : List ℕ) (hL : 2 ≤ L.length)
-    (he : L.getD 0 0 ≠ 0) {Q : ℕ → ℝ} (hQ : StrictAnti Q) (hQ01 : ∀ n, 0 < Q n ∧ Q n < 1)
-    (hbij : Set.BijOn (fun ε : ℕ → ℕ => ∑' k, (ε k : ℝ) * Q k) (lStarCollection L)
-      (Set.Ioo 0 1)) {ε : ℕ → ℕ} (hε : ε ∈ lStarCollection L) :
-    ∑' k, (ε k : ℝ) * Q k = ∑' k, (lStarInf L ε k : ℝ) * Q k
 
 /-- **Nearby expansions share long prefixes.** Let $L$ be a list of natural numbers of length at
 least $2$ with nonzero first entry, let $E^*$ be its $L^*$-collection, and let $Q$ be a strictly
@@ -395,41 +341,6 @@ public theorem_wanted mem_lStarCollection_of_lStarBar_decomposition (L L' : List
     (hμ : maxLStarBlock L b = (fun i => if i < b then 0 else ε i) ∨
       DescLexLT (maxLStarBlock L b) (fun i => if i < b then 0 else ε i)) :
     (fun i => if i < b then 0 else ε i) ∈ lStarCollection L'
-
-/-- **The empty block-sum count.** For every list $L$ of natural numbers, $C_0 = 1$, where $C_n$
-is the number of sums of disjoint proper $L^*$-blocks with support intervals inside $[1, n]$:
-for $n = 0$ the zero function is the only such sum.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Proposition 4 (arXiv:2308.12872v1, Section 4.1, `S_0 = {0}`). -/
-public theorem lStarBlockSumCount_zero (L : List ℕ) : lStarBlockSumCount L 0 = 1 := by
-  have h : {ε : ℕ → ℕ | ∃ I, IsLStarBlockSum L I ε ∧ ∀ p ∈ I, p.2 < 0} = {0} := by
-    ext ε
-    simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff, Nat.not_lt_zero]
-    constructor
-    · rintro ⟨I, h, hI⟩
-      funext i
-      exact h.2.2.2 i (fun p hp _ => hI p hp)
-    · rintro rfl
-      exact ⟨∅, ⟨by simp, by simp, by simp, fun _ _ => rfl⟩, by simp⟩
-  rw [lStarBlockSumCount, h, Set.ncard_singleton]
-
-/-- **Generating function of the $L^\ast$-block-sum counts.** Let $L = (e_1, \dots, e_N)$ be a
-list of natural numbers with $N \ge 2$ and $e_1 \ne 0$. For each $k$ let $C_k$ be the number of
-coefficient functions that are sums of disjoint proper $L^*$-blocks with support intervals inside
-$[1, k]$ (the zero function included), and put
-$f(x) = 1 - \sum_{k=1}^{N-1} e_k x^k - (1 + e_N) x^N$. Then there is a real $r > 0$ such that for
-every real $x$ with $-r < x < r$ the series $\sum_{k \ge 0} C_k x^k$ converges absolutely, with
-sum $(1 - x^N) / f(x)$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Proposition 5 (`integers-2025-A25-prop-5`; arXiv:2308.12872v1, Section 4.1). -/
-public theorem_wanted hasSum_lStarBlockSumCount (L : List ℕ) (hL : 2 ≤ L.length)
-    (he : L.getD 0 0 ≠ 0) :
-    ∃ r : ℝ, 0 < r ∧ ∀ x ∈ Set.Ioo (-r) r,
-      HasSum (fun k => (lStarBlockSumCount L k : ℝ) * x ^ k)
-        ((1 - x ^ L.length) / (1 - ∑ k ∈ Finset.Ico 1 L.length, (L.getD (k - 1) 0 : ℝ) * x ^ k -
-          (1 + (L.getD (L.length - 1) 0 : ℝ)) * x ^ L.length))
 
 /-! ### Sections 3.3-4: the function `δ*` on `(0, 1)`
 
