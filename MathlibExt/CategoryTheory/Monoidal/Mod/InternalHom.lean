@@ -16,12 +16,15 @@ public import Mathlib.CategoryTheory.Monoidal.CommMon_
 public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Equalizers
 
 /-!
-# Internal-Hom equalizers for internal modules
+# Linear-map equalizers with the target scalar action
 
-This file equips ambient internal Homs with their canonical scalar action and
-constructs the module internal Hom as the equalizer of the standard pre- and
-post-action arrows. We work with left modules; commutativity and the ambient
-braiding supply the scalar action on the equalizer.
+The ambient internal Hom into a left module carries the action obtained by
+postcomposition with the target action. The scalar crosses the source using
+`(β_ X A.X).hom`. The equalizer of the pre- and post-action maps has this
+induced target action.
+
+The distinct `internalHomFromSource` construction acts by the source and uses
+`(β_ A M.X).inv`. No equality between these two crossings or actions is assumed.
 -/
 
 @[expose] public section
@@ -191,8 +194,8 @@ noncomputable def internalHomPost (M N : Mod C A.X) :
     ((α_ A.X M.X ((ihom M.X).obj N.X)).hom ≫
       (A.X ◁ (ihom.ev M.X).app N.X) ≫ N.mod.smul)
 
-/-- Every entire source arrow is linear for the auxiliary
-internal-Hom action. This exposes the pre-linearity used by the equalizer. -/
+/-- Precomposition by an ambient map `f : Y ⟶ X` intertwines the auxiliary target actions
+on `[X, N.X]` and `[Y, N.X]`. The ambient objects `X` and `Y` need no module actions. -/
 theorem internalHomAuxiliary_pre_linear (X Y : C) (f : Y ⟶ X) (N : Mod C A.X) :
     (internalHomAuxiliary A X N).mod.smul ≫ (MonoidalClosed.pre f).app N.X =
       (A.X ◁ (MonoidalClosed.pre f).app N.X) ≫
@@ -370,8 +373,8 @@ noncomputable def internalHomEqualizerMap (M : Mod C A.X)
   slice_lhs 2 3 => rw [postSquare]
   simp only [Category.assoc]
 
-/-- The module internal Hom, covariant in the target module. -/
-noncomputable def internalHom (M : Mod C A.X) : Mod C A.X ⥤ Mod C A.X where
+/-- The linear-map equalizer with the target scalar action, covariant in its target module. -/
+noncomputable def internalHomToTarget (M : Mod C A.X) : Mod C A.X ⥤ Mod C A.X where
   obj N := equalizer (internalHomPreLinear A M N) (internalHomPostLinear A M N)
   map g := internalHomEqualizerMap A M g
   map_id N := by
@@ -406,24 +409,24 @@ noncomputable def internalHom (M : Mod C A.X) : Mod C A.X ⥤ Mod C A.X where
     rw [Functor.map_comp, Category.assoc]
 
 /-- Inclusion of the module internal Hom into the ambient internal Hom. -/
-noncomputable def internalHomι (M N : Mod C A.X) :
-    ((internalHom A M).obj N).X ⟶ (ihom M.X).obj N.X :=
+noncomputable def internalHomToTargetι (M N : Mod C A.X) :
+    ((internalHomToTarget A M).obj N).X ⟶ (ihom M.X).obj N.X :=
   (equalizer.ι (internalHomPreLinear A M N)
     (internalHomPostLinear A M N)).hom
 
 set_option linter.unusedSectionVars false in
 /-- The inclusion equalizes the two standard action arrows. -/
-theorem internalHom_condition (M N : Mod C A.X) :
-    internalHomι A M N ≫ internalHomPre A M N =
-      internalHomι A M N ≫ internalHomPost A M N := by
+theorem internalHomToTarget_condition (M N : Mod C A.X) :
+    internalHomToTargetι A M N ≫ internalHomPre A M N =
+      internalHomToTargetι A M N ≫ internalHomPost A M N := by
   have h := congrArg Mod.Hom.hom (equalizer.condition
     (internalHomPreLinear A M N) (internalHomPostLinear A M N))
   exact h
 
 /-- The ambient action fork is a limiting fork. -/
-noncomputable def internalHomIsLimit (M N : Mod C A.X) :
-    IsLimit (Fork.ofι (internalHomι A M N)
-      (internalHom_condition A M N)) := by
+noncomputable def internalHomToTargetIsLimit (M N : Mod C A.X) :
+    IsLimit (Fork.ofι (internalHomToTargetι A M N)
+      (internalHomToTarget_condition A M N)) := by
   have h := isLimitForkMapOfIsLimit (G := Mod.forget (D := C) A.X)
     (equalizer.condition (internalHomPreLinear A M N)
       (internalHomPostLinear A M N))
@@ -434,10 +437,11 @@ noncomputable def internalHomIsLimit (M N : Mod C A.X) :
       (internalHomPreLinear A M N) (internalHomPostLinear A M N))) _)
   exact h
 
-/-- Characteristic equation for postcomposition on the internal Hom. -/
-theorem internalHomMap (M : Mod C A.X) {N N' : Mod C A.X} (g : N ⟶ N') :
-    ((internalHom A M).map g).hom ≫ internalHomι A M N' =
-      internalHomι A M N ≫ (ihom M.X).map g.hom := by
+/-- For a module map `g : N ⟶ N'`, postcomposition followed by the target inclusion equals
+first including into the ambient internal Hom and then postcomposing by `g.hom`. -/
+theorem internalHomToTargetMap (M : Mod C A.X) {N N' : Mod C A.X} (g : N ⟶ N') :
+    ((internalHomToTarget A M).map g).hom ≫ internalHomToTargetι A M N' =
+      internalHomToTargetι A M N ≫ (ihom M.X).map g.hom := by
   change (internalHomEqualizerMap A M g ≫
       equalizer.ι (internalHomPreLinear A M N')
         (internalHomPostLinear A M N')).hom =
@@ -449,10 +453,10 @@ theorem internalHomMap (M : Mod C A.X) {N N' : Mod C A.X} (g : N ⟶ N') :
 /-- The internal-Hom equalizer inclusion is linear into its actual
 unchanged auxiliary module. -/
 @[reassoc]
-theorem internalHomι_smul (M N : Mod C A.X) :
-    ((internalHom A M).obj N).mod.smul ≫ internalHomι A M N =
-      (A.X ◁ internalHomι A M N) ≫ (internalHomAuxiliary A M.X N).mod.smul := by
-  let j : (internalHom A M).obj N ⟶ internalHomAuxiliary A M.X N := equalizer.ι _ _
+theorem internalHomToTargetι_smul (M N : Mod C A.X) :
+    ((internalHomToTarget A M).obj N).mod.smul ≫ internalHomToTargetι A M N =
+      (A.X ◁ internalHomToTargetι A M N) ≫ (internalHomAuxiliary A M.X N).mod.smul := by
+  let j : (internalHomToTarget A M).obj N ⟶ internalHomAuxiliary A M.X N := equalizer.ι _ _
   exact j.isModHom.smul_hom
 
 end Equalizer

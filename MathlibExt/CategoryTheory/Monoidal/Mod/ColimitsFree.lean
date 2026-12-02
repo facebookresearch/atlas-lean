@@ -10,6 +10,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.CategoryTheory.Monad.MonoidalBar
+public import MathlibExt.AlgebraicTopology.SpectraSource.CategoryTheory.Monoidal.Mod.Free.Basic
 public import Mathlib.CategoryTheory.Monad.Limits
 public import Mathlib.CategoryTheory.Monad.Monadicity
 public import Mathlib.CategoryTheory.Presentable.Adjunction
@@ -21,7 +22,7 @@ public import Mathlib.CategoryTheory.Presentable.StrongGenerator
 This file identifies Mathlib's existing category `Mod C A` of internal left
 modules with the Eilenberg--Moore category for the monad `A ⊗ -`.  It uses
 that comparison to create limits, preservation-conditional colimits, and
-reflexive coequalizers, and constructs the free-forgetful adjunction.  It also
+reflexive coequalizers, and reuses the existing free-forgetful adjunction.  It also
 transfers local presentability from the ambient category.
 
 The reflexive coequalizer result is deliberately separate from arbitrary
@@ -285,9 +286,9 @@ theorem hasColimits [HasColimitsOfSize.{w, w} C]
   let _ := forgetCreatesColimits.{w} A
   exact hasColimits_of_hasColimits_createsColimits (Mod.forget A)
 
-/-- The free internal `A`-module functor. -/
+/-- The existing free internal `A`-module functor, under the canonical core name. -/
 @[reducible] noncomputable def free : C ⥤ Mod C A :=
-  (Monad.tensorMonad A).free ⋙ (tensorMonadEquivalence A).inverse
+  MathlibExt.SpectraSource.freeMod A
 
 /-- The underlying object of the free module on `X` is `A ⊗ X`. -/
 theorem free_obj (X : C) : ((free A).obj X).X = A ⊗ X := rfl
@@ -300,16 +301,10 @@ theorem free_map {X Y : C} (f : X ⟶ Y) :
   change (𝟙 (A ⊗ X)) ≫ (A ◁ f) = (A ◁ f) ≫ 𝟙 (A ⊗ Y)
   simp
 
-/-- Free internal `A`-modules are left adjoint to the forgetful functor. -/
+/-- The existing free-module adjunction, forwarded under the core name. No braiding is needed. -/
 @[reducible] noncomputable def freeForgetAdjunction :
-    free A ⊣ Mod.forget A := by
-  let E := tensorMonadEquivalence A
-  let forgetIso : E.functor ⋙ (Monad.tensorMonad A).forget ≅ Mod.forget A :=
-    NatIso.ofComponents (fun M ↦ Iso.refl M.X) (fun f ↦ by
-      change f.hom ≫ 𝟙 _ = 𝟙 _ ≫ f.hom
-      simp)
-  exact ((Monad.adj (Monad.tensorMonad A)).comp E.symm.toAdjunction).ofNatIsoRight
-    forgetIso
+    free A ⊣ Mod.forget A :=
+  MathlibExt.SpectraSource.freeModAdjunction A
 
 private def freeHomEquiv (X : C) (M : Mod C A) :
     (X ⟶ M.X) ≃ ((free A).obj X ⟶ M) :=
@@ -320,87 +315,20 @@ the displayed free-module carrier identification. -/
 theorem freeForgetAdjunction_unit_app (X : C) :
     (freeForgetAdjunction A).unit.app X =
       (λ_ X).inv ≫ (η[A] ▷ X) ≫ eqToHom (free_obj A X).symm := by
-  let E := tensorMonadEquivalence A
-  let T := Monad.tensorMonad A
-  let forgetIso : E.functor ⋙ T.forget ≅ Mod.forget A :=
-    NatIso.ofComponents (fun M ↦ Iso.refl M.X) (fun f ↦ by
-      change f.hom ≫ 𝟙 _ = 𝟙 _ ≫ f.hom
-      simp)
-  have hE : (E.counitInv.app (T.free.obj X)).f =
-      𝟙 (T.free.obj X).A := rfl
-  have hForget : forgetIso.hom.app (E.inverse.obj (T.free.obj X)) =
-      𝟙 (E.inverse.obj (T.free.obj X)).X := rfl
-  change ((((Monad.adj T).comp E.symm.toAdjunction).ofNatIsoRight
-    forgetIso).unit.app X) = _
-  simp only [Functor.id_obj, Functor.comp_obj, Adjunction.ofNatIsoRight_unit,
-    Equivalence.symm_inverse, Equivalence.symm_functor, NatTrans.comp_app,
-    Adjunction.comp_unit_app, Monad.adj_unit,
-    Equivalence.toAdjunction_unit, Equivalence.symm_unit,
-    Functor.whiskerLeft_app, Monad.forget_map]
-  rw [hE, hForget]
-  have hLeft :
-      ((T.η.app X ≫ 𝟙 (T.free.obj X).A) ≫
-          𝟙 (E.inverse.obj (T.free.obj X)).X) ≍ T.η.app X := by
-    exact (heq_of_eq (Category.comp_id _)).trans
-      (heq_of_eq (Category.comp_id _))
-  have hEta : T.η.app X = (λ_ X).inv ≫ (η[A] ▷ X) := by
-    dsimp only [T]
-    exact Monad.tensorMonad_eta_app A X
-  apply eq_of_heq
-  exact (hLeft.trans (heq_of_eq hEta)).trans
-    ((comp_eqToHom_heq
-      ((λ_ X).inv ≫ (η[A] ▷ X)) (free_obj A X).symm).symm.trans
-        (heq_of_eq (Category.assoc (λ_ X).inv (η[A] ▷ X)
-          (eqToHom (free_obj A X).symm))))
+  have hCast : eqToHom (free_obj A X).symm = 𝟙 (A ⊗ X) := by rfl
+  rw [hCast, Category.comp_id]
+  exact MathlibExt.SpectraSource.freeModAdjunction_unit_app A X
 
 /-- The underlying map of the free-forgetful counit is the module action. -/
 theorem freeForgetAdjunction_counit_app_hom (M : Mod C A) :
     ((freeForgetAdjunction A).counit.app M).hom =
       eqToHom (free_obj A M.X) ≫
         ModObj.smul (M := A) (X := M.X) := by
-  let E := tensorMonadEquivalence A
-  let T := Monad.tensorMonad A
-  let forgetIso : E.functor ⋙ T.forget ≅ Mod.forget A :=
-    NatIso.ofComponents (fun M ↦ Iso.refl M.X) (fun f ↦ by
-      change f.hom ≫ 𝟙 _ = 𝟙 _ ≫ f.hom
-      simp)
-  have hForget : forgetIso.inv.app M = 𝟙 M.X := rfl
-  have hFreeMap :
-      (E.inverse.map (T.free.map (forgetIso.inv.app M))).hom =
-        T.map (forgetIso.inv.app M) := rfl
-  have hCounit :
-      (E.inverse.map ((Monad.adj T).counit.app (E.functor.obj M))).hom =
-        ((toTensorMonadAlgebra A).obj M).a := by
-    change
-      ((ofTensorMonadAlgebra A).map
-        ((Monad.adj (Monad.tensorMonad A)).counit.app
-          ((toTensorMonadAlgebra A).obj M))).hom =
-        ((toTensorMonadAlgebra A).obj M).a
-    rw [Monad.adj_counit]
-    rfl
-  have hUnitInv : (E.unitInv.app M).hom = 𝟙 M.X := rfl
-  have hSmul : ((toTensorMonadAlgebra A).obj M).a =
-      ModObj.smul (M := A) (X := M.X) := rfl
-  change (((((Monad.adj T).comp E.symm.toAdjunction).ofNatIsoRight
-    forgetIso).counit.app M).hom) = _
-  simp only [Functor.comp_obj, Functor.id_obj,
-    Adjunction.ofNatIsoRight_counit, Equivalence.symm_inverse,
-    Equivalence.symm_functor, NatTrans.comp_app,
-    Functor.whiskerRight_app, Functor.comp_map, Adjunction.comp_counit_app,
-    Equivalence.toAdjunction_counit, Equivalence.symm_counit,
-    Mod.comp_hom']
-  rw [hFreeMap, hCounit, hUnitInv, hForget]
-  have hAction : T.map (𝟙 M.X) ≫ ((toTensorMonadAlgebra A).obj M).a =
-      ((toTensorMonadAlgebra A).obj M).a := by simp
-  have hLeft :
-      T.map (𝟙 M.X) ≫ ((toTensorMonadAlgebra A).obj M).a ≫ 𝟙 M.X ≍
-        ((toTensorMonadAlgebra A).obj M).a := by
-    rw [Category.comp_id]
-    exact heq_of_eq hAction
-  apply eq_of_heq
-  exact (hLeft.trans (heq_of_eq hSmul)).trans
-    (eqToHom_comp_heq (ModObj.smul (M := A) (X := M.X))
-      (free_obj A M.X)).symm
+  have hCast : eqToHom (free_obj A M.X) = 𝟙 (A ⊗ M.X) := by rfl
+  rw [hCast, Category.id_comp]
+  change ((MathlibExt.SpectraSource.freeModAdjunction A).counit.app M).hom = M.mod.smul
+  simpa only [MathlibExt.SpectraSource.freeModDesc_hom, whiskerLeft_id, Category.id_comp] using
+    congrArg Mod.Hom.hom (MathlibExt.SpectraSource.freeModAdjunction_counit_app A M)
 
 /-- The module morphism adjunct to an underlying map `g` is tensoring `g`
 on the left by `A`, followed by the target module action. -/
