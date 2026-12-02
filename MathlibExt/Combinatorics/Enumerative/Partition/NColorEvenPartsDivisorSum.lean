@@ -16,14 +16,16 @@ import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 
 We count occurrences of a colored part whose size passes a decidable predicate by removing a
 positive number of copies of that part. Grouping by the size removed gives a divisor sum.
-For partitions of `m ≥ 1`, the even-size predicate gives the even-divisor identity; for
-`0 < k < r`, the predicate `d % r = k` gives the identity for parts in a residue class.
+For partitions of `m ≥ 1`, selecting all sizes gives the total-parts identity, and the
+even-size predicate gives the even-divisor identity. For `0 < k < r`, the predicate
+`d % r = k` gives the identity for parts in a residue class.
 
 ## References
 
 * Shruti Sharma and Amandeep Kaur, *Enumerating Parts of n-Color Partitions*,
   [INTEGERS 25 (2025), Article A94](https://math.colgate.edu/~integers/z94/z94.pdf),
-  pp. 1–11, Corollary 3 (p. 6) and Corollary 6 (p. 7; from Theorem 7 on the same page).
+  pp. 1–11, Corollary 1 (p. 5, Eq. (7)), Corollary 3 (p. 6), and
+  Corollary 6 (p. 7; from Theorem 7 on the same page).
   The paper uses generating functions; we give a finite counting proof.
 -/
 
@@ -157,6 +159,24 @@ private lemma sum_selectedParts_eq_sum (P : ℕ → Prop) [DecidablePred P] (m :
       obtain ⟨⟨hc, hcd, _⟩, _⟩ := (mem_coloredPartsUpTo P).mp hp
       exact card_count_ge ⟨hc, hcd⟩ ((Nat.le_div_iff_mul_le (hc.trans hcd)).mp (mem_Icc.mp hq).2)
     _ = _ := sum_by_divisors P m fun k => (nColorPartitions (m - k)).card
+
+/-- **Total number of parts of $n$-color partitions via the divisor sum.** For $r \ge 0$ let
+$C(r)$ be the number of $n$-color partitions of $r$, and let $T_o(r)$ (resp. $T_e(r)$) be the
+total number of parts, counted with multiplicity, over the $n$-color partitions of $r$ having an
+odd (resp. even) number of parts. Then for every $m \ge 1$,
+$$T_o(m) + T_e(m) = \sum_{k=1}^{m} \sigma(k)\, C(m-k),$$
+where $\sigma(k)$ is the sum of the divisors of $k$.
+
+Source: Shruti Sharma and Amandeep Kaur, *Enumerating Parts of n-Color Partitions*,
+INTEGERS 25 (2025), Article A94, Corollary 1 (`integers-2025-A94-cor-1`). -/
+public theorem nColor_totalParts_eq_sum_sigma (m : ℕ) (hm : 1 ≤ m) :
+    (∑ s ∈ (nColorPartitions m).filter (fun s => Odd s.card), s.card) +
+        ∑ s ∈ (nColorPartitions m).filter (fun s => Even s.card), s.card =
+      ∑ k ∈ Finset.Icc 1 m, ArithmeticFunction.sigma 1 k * (nColorPartitions (m - k)).card := by
+  obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le' hm
+  simp only [← Nat.not_odd_iff_even, sum_filter_add_sum_filter_not]
+  simpa only [Multiset.filter_true, filter_true, ArithmeticFunction.sigma_apply, pow_one,
+    sum_mul] using sum_selectedParts_eq_sum (fun _ => True) (n + 1)
 
 /-- **Even divisor sums count the even parts of $n$-color partitions.** For $m \ge 1$, let
 $A_e(m)$ be the total number of parts of even size, counted with multiplicity, over the

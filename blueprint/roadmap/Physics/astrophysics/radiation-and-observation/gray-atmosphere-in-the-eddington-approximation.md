@@ -16,14 +16,6 @@ $$T(\tau)^4 = \frac34\, T_{\mathrm{eff}}^4\Big(\tau + \frac23\Big),$$
 
 so $T(2/3) = T_{\mathrm{eff}}$ and the surface temperature is $T(0) = 2^{-1/4}\, T_{\mathrm{eff}}$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Radiative equilibrium makes $dH/d\tau = 0$. Then $dK/d\tau = H_0$ gives $K = H_0\tau + K(0)$, and the closure gives $J = 3H_0\tau + 3K(0)$; the surface condition fixes $3K(0) = J(0) = 2H_0$. Substitute $S = J$ and $H_0 = \sigma T_{\mathrm{eff}}^4/(4\pi)$. The two-stream field, $I = I_{\mathrm{out}}$ for $\mu > 0$ and $I = I_{\mathrm{in}}$ for $\mu < 0$, has $K = J/3$ exactly and, with $I_{\mathrm{in}} = 0$, $J = I_{\mathrm{out}}/2 = 2H$; for other angular distributions both relations are approximations, and the exact gray solution replaces $\tfrac23$ by the Hopf function $q(\tau)$.
