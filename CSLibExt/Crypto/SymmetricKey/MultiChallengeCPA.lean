@@ -13,11 +13,11 @@ public import CSLibExt.Crypto.SymmetricKey.RepeatedCiphertexts
 /-!
 # Multi-challenge left-or-right CPA security from single-challenge security
 
-Bellare, Desai, Jokipii and Rogaway (Theorem 4 of the full version, "FTG-ATK ⇒ LOR-ATK") show that
-a private-key encryption scheme that is secure against adversaries with one left-or-right challenge
-and an encryption oracle (find-then-guess security) is secure against adversaries making `Q`
-adaptive left-or-right queries, all answered under one bit (left-or-right security), with the
-advantage multiplied by at most `Q`. Their reduction picks an index uniformly, submits the query of
+Bellare, Desai, Jokipii and Rogaway (Theorem 4 of the full version) show that a private-key
+encryption scheme that is secure against adversaries with one left-or-right challenge and an
+encryption oracle (find-then-guess security) is secure against adversaries making `Q` adaptive
+left-or-right queries, all answered under one bit (left-or-right security), with the advantage
+multiplied by at most `Q`. Their reduction picks an index uniformly, submits the query of
 that number as its challenge, and answers the other queries with its encryption oracle. This file
 states the result for the multi-challenge experiment `lrCpaExp` (Boneh and Shoup's Attack Game 5.2),
 its adversaries `LRCPAAdversary` and the hybrid reduction `LRCPAAdversary.toCPA` of
