@@ -47,12 +47,6 @@ open scoped Simplicial
 
 universe u
 
-/-- Construct the literal component-normalized restriction identification for an actual source split retraction. -/
-def_wanted native_restriction_composite_identity (k : Type u) [CommRing k]
-    (A B : DGCat k) (f : A ⟶ B) (g : B ⟶ A) (h : f ≫ g = 𝟙 A)
-    (Rf : RestrictionModel f) (Rg : RestrictionModel g) :
-  RestrictionCompositeIdentity f g h Rf Rg
-
 /-- Construct the full uncurried/projective module carried by this same actual moduli simplex. -/
 def_wanted native_moduli_simplex_module (k : Type u) [CommRing k]
     (T : DGCat k) (F : DGFrame k (oppositeCategory T))
