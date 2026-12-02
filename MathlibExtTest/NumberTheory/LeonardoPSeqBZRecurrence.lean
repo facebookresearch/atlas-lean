@@ -13,8 +13,7 @@ import MathlibExt.NumberTheory.LeonardoPCompanionQPowApply
 namespace MathlibExtTest.NumberTheory.LeonardoPSeqBZRecurrence
 
 open MathlibExt.NumberTheory.LeonardoPWanted (seqBZ seqBZ_of_mem_one_mid
-  seqBZ_of_mem_special seqBZ_of_mem_zero)
-open MathlibExt.NumberTheory.LeonardoPCompanionQPowApply (seqBZ_recurrence)
+  seqBZ_of_mem_special seqBZ_of_mem_zero seqBZ_recurrence)
 
 -- Compute both sides from the initial values at the two residue classes modulo 2.
 example : seqBZ 2 1 = seqBZ 2 (1 - 1) + seqBZ 2 (1 - 2 - 1) +
