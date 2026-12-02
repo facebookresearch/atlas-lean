@@ -39,7 +39,7 @@ private def firstEntry : Representation ℕ where
 
 /-- The two components of a product name can decode to different points. -/
 example : (2, 7) ∈ (firstEntry.prod firstEntry).decode
-    (interleave (fun _ => 2) (fun _ => 7)) := by
+    (Stream'.interleave (fun _ => 2) (fun _ => 7)) := by
   rw [mem_prod_decode_interleave]
   exact ⟨Part.mem_some_iff.mpr rfl, Part.mem_some_iff.mpr rfl⟩
 
@@ -73,7 +73,7 @@ example : Realizes firstEntry firstEntry (PFun.id _) (SetRel.id : SetRel ℕ ℕ
 private def oneNameMap : (ℕ → ℕ) →. (ℕ → ℕ) := PFun.lift fun p =>
   if p 1 = 0 then p else fun _ => 0
 
-/-- Being right on the name whose tail is zero is not enough: the map must work on all names. -/
+/-- Correctness on at least one name of each point is insufficient for realization. -/
 example : (∀ x : ℕ, ∃ p, x ∈ firstEntry.decode p ∧
     ∃ q y, q ∈ oneNameMap p ∧ y ∈ firstEntry.decode q ∧ x ~[(SetRel.id : SetRel ℕ ℕ)] y) ∧
     ¬ Realizes firstEntry firstEntry oneNameMap (SetRel.id : SetRel ℕ ℕ) := by

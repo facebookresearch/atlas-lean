@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Data.PFun
+public import Mathlib.Data.Stream.Init
 
 @[expose] public section
 
@@ -64,7 +65,8 @@ theorem dom_strongComp (f : SetRel α β) (g : SetRel β γ) :
     obtain ⟨z, hyz⟩ := SetRel.mem_core.mp hc hxy
     exact ⟨z, hc, y, hxy, hyz⟩
 
-/-- The product of problems solves both coordinates independently. -/
+/-- For the product of problems `f` and `g`, `(y, w)` answers `(x, z)` exactly when
+`x ~[f] y` and `z ~[g] w`. Equivalently, `(f × g)(x, z) = f(x) × g(z)`. -/
 def problemProd (f : SetRel α β) (g : SetRel γ δ) : SetRel (α × γ) (β × δ) :=
   {p | p.1.1 ~[f] p.2.1 ∧ p.1.2 ~[g] p.2.2}
 
@@ -136,20 +138,9 @@ theorem Realizes.comp {δX : Representation X} {δY : Representation Y} {δZ : R
   obtain ⟨r, z, hr, hz, hyz⟩ := hG hy (SetRel.mem_core.mp hx.2 hxy)
   exact ⟨r, z, Part.mem_bind_iff.mpr ⟨q, hq, hr⟩, hz, hx.2, y, hxy, hyz⟩
 
-/-- Interleave two Baire-space names, placing the first in the even coordinates. -/
-def interleave (p q : Baire) : Baire := fun n => if n % 2 = 0 then p (n / 2) else q (n / 2)
-
-@[simp] theorem interleave_even (p q : Baire) (n : ℕ) : interleave p q (2 * n) = p n := by
-  have h₁ : (2 * n) % 2 = 0 := by omega
-  have h₂ : (2 * n) / 2 = n := by omega
-  simp [interleave, h₁, h₂]
-
-@[simp] theorem interleave_odd (p q : Baire) (n : ℕ) : interleave p q (2 * n + 1) = q n := by
-  have h₁ : (2 * n + 1) % 2 = 1 := by omega
-  have h₂ : (2 * n + 1) / 2 = n := by omega
-  simp [interleave, h₁, h₂]
-
-/-- To decode a product name, decode its even and odd subsequences separately. -/
+/-- The decoder for a product takes a sequence `r` to `(x, y)` exactly when `δX` decodes
+`n ↦ r (2 * n)` to `x` and `δY` decodes `n ↦ r (2 * n + 1)` to `y`. It is defined
+if and only if both coordinate decoders are defined on those subsequences. -/
 def Representation.prod (δX : Representation X) (δY : Representation Y) :
     Representation (X × Y) where
   decode r := (δX.decode fun n => r (2 * n)).bind fun x =>
@@ -158,16 +149,28 @@ def Representation.prod (δX : Representation X) (δY : Representation Y) :
     rintro ⟨x, y⟩
     obtain ⟨p, hp⟩ := δX.surjective x
     obtain ⟨q, hq⟩ := δY.surjective y
-    refine ⟨interleave p q, Part.mem_bind_iff.mpr ⟨x, ?_, Part.mem_map_iff _ |>.mpr ⟨y, ?_, rfl⟩⟩⟩
-    · simpa only [interleave_even] using hp
-    · simpa only [interleave_odd] using hq
+    refine ⟨Stream'.interleave p q, Part.mem_bind_iff.mpr
+      ⟨x, ?_, (Part.mem_map_iff _).mpr ⟨y, ?_, rfl⟩⟩⟩
+    · have he : (fun n => Stream'.interleave p q (2 * n)) = p :=
+        funext fun n => Stream'.get_interleave_left n p q
+      rw [he]
+      exact hp
+    · have ho : (fun n => Stream'.interleave p q (2 * n + 1)) = q :=
+        funext fun n => Stream'.get_interleave_right n p q
+      rw [ho]
+      exact hq
 
-/-- A paired sequence names `(x, y)` exactly when the two coordinate sequences name `x`
-and `y` in their respective representations. -/
+/-- A sequence paired by `Stream'.interleave` names `(x, y)` exactly when the two
+coordinate sequences name `x` and `y` in their respective representations. -/
 @[simp] theorem mem_prod_decode_interleave {δX : Representation X} {δY : Representation Y}
     {p q : Baire} {x : X} {y : Y} :
-    (x, y) ∈ (δX.prod δY).decode (interleave p q) ↔ x ∈ δX.decode p ∧ y ∈ δY.decode q := by
-  simp [Representation.prod, Part.mem_bind_iff, Part.mem_map_iff]
+    (x, y) ∈ (δX.prod δY).decode (Stream'.interleave p q) ↔
+      x ∈ δX.decode p ∧ y ∈ δY.decode q := by
+  have he : (fun n => Stream'.interleave p q (2 * n)) = p :=
+    funext fun n => Stream'.get_interleave_left n p q
+  have ho : (fun n => Stream'.interleave p q (2 * n + 1)) = q :=
+    funext fun n => Stream'.get_interleave_right n p q
+  simp [Representation.prod, he, ho, Part.mem_bind_iff, Part.mem_map_iff]
 
 end Cslib.Weihrauch
 
