@@ -17,7 +17,8 @@ import Mathlib.Tactic.FinCases
 
 * One-bit words: the word scheme encrypts like the bit scheme, and the reduction puts its
   challenge at coordinate `0`.
-* Empty words: every adversary has CPA advantage `0`.
+* Empty words: for a scheme with explicit coins, the summed bound gives every adversary CPA
+  advantage `0`.
 * A scheme that sends the bit in the clear: an adversary on two-bit words that tells the
   all-zero word from the all-one word has advantage `1/2`, so one of the two reductions has
   advantage at least `1/8` against the bit scheme. The bound is not vacuous.
