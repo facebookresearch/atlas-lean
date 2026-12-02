@@ -327,6 +327,89 @@ theorem integral_twice_unexpected_proportion (L F : Finset ι) (hFL : F ⊆ L) (
 
 end ErrorEstimate
 
+section TwoStates
+
+variable {ΩP ΩQ : Type*} [MeasurableSpace ΩP] [MeasurableSpace ΩQ] {μP : Measure ΩP}
+  {μQ : Measure ΩQ} [IsProbabilityMeasure μP] [IsProbabilityMeasure μQ]
+  {B : Matrix (Fin n) (Fin n) ℝ} {o : Fin n} {W : Fin n → Fin n → ℝ}
+  {eP MP ηP : Fin n → ΩP → ℝ} {eQ MQ ηQ : Fin n → ΩQ → ℝ}
+
+-- The mean change of gene `v` between two states is `Δ_v = W o v * Δ_o`.
+theorem IsEquilibriumState.sub_integral_expression (hP : IsEquilibriumState B o μP eP MP)
+    (hQ : IsEquilibriumState B o μQ eQ MQ) (hB : ∀ v u, v ≤ u → B v u = 0)
+    (ho : ∀ u, B o u = 0) (hW : ∀ u v, W u v = ∑ p ∈ increasingPaths u v, pathWeight B p)
+    (v : Fin n) : μP[MP v] - μQ[MQ v] = W o v * (μP[MP o] - μQ[MQ o]) := by
+  rw [hP.integral_expression hB ho hW, hQ.integral_expression hB ho hW]
+  ring
+
+-- `Δ_v * Δ_w * cov(M_v^P, M_w^P) = a_v² a_w² Δ_o² Var(M_o^P) + a_v a_w Δ_o² cov(η_v^P, η_w^P)`.
+theorem IsEquilibriumState.mul_covariance_eq (hP : IsEquilibriumState B o μP eP MP)
+    (hQ : IsEquilibriumState B o μQ eQ MQ) (hB : ∀ v u, v ≤ u → B v u = 0)
+    (ho : ∀ u, B o u = 0) (hW : ∀ u v, W u v = ∑ p ∈ increasingPaths u v, pathWeight B p)
+    (hηP : ∀ v ω, ηP v ω = MP v ω - W o v * MP o ω) (v w : Fin n) :
+    (μP[MP v] - μQ[MQ v]) * (μP[MP w] - μQ[MQ w]) * cov[MP v, MP w; μP] =
+      W o v ^ 2 * W o w ^ 2 * (μP[MP o] - μQ[MQ o]) ^ 2 * Var[MP o; μP] +
+        W o v * W o w * (μP[MP o] - μQ[MQ o]) ^ 2 * cov[ηP v, ηP w; μP] := by
+  rw [hP.sub_integral_expression hQ hB ho hW v, hP.sub_integral_expression hQ hB ho hW w,
+    hP.covariance_expression hB ho hW hηP]
+  ring
+
+-- The same identity with the covariance taken in the second state.
+theorem IsEquilibriumState.mul_covariance_eq' (hQ : IsEquilibriumState B o μQ eQ MQ)
+    (hP : IsEquilibriumState B o μP eP MP) (hB : ∀ v u, v ≤ u → B v u = 0)
+    (ho : ∀ u, B o u = 0) (hW : ∀ u v, W u v = ∑ p ∈ increasingPaths u v, pathWeight B p)
+    (hηQ : ∀ v ω, ηQ v ω = MQ v ω - W o v * MQ o ω) (v w : Fin n) :
+    (μP[MP v] - μQ[MQ v]) * (μP[MP w] - μQ[MQ w]) * cov[MQ v, MQ w; μQ] =
+      W o v ^ 2 * W o w ^ 2 * (μP[MP o] - μQ[MQ o]) ^ 2 * Var[MQ o; μQ] +
+        W o v * W o w * (μP[MP o] - μQ[MQ o]) ^ 2 * cov[ηQ v, ηQ w; μQ] := by
+  rw [hP.sub_integral_expression hQ hB ho hW v, hP.sub_integral_expression hQ hB ho hW w,
+    hQ.covariance_expression hB ho hW hηQ]
+  ring
+
+end TwoStates
+
+-- The claim: for root variances `sP, sQ > 0` there is a noise threshold `σ₀ > 0` below which every
+-- pair of genes with `a_v * a_w ≠ 0` is an expected link. Here `σ₀ ^ 2 = min sP sQ / (L + 1)`,
+-- where `L = ∑ v, ∑ w, (∑ u ≠ o, |W u v| * |W u w|) / |W o v * W o w|`.
+theorem exists_noise_threshold {B : Matrix (Fin n) (Fin n) ℝ} (hB : ∀ v u, v ≤ u → B v u = 0)
+    {o : Fin n} (ho : ∀ u, B o u = 0) {W : Fin n → Fin n → ℝ}
+    (hW : ∀ u v, W u v = ∑ p ∈ increasingPaths u v, pathWeight B p) {sP sQ : ℝ}
+    (hsP : 0 < sP) (hsQ : 0 < sQ) :
+    ∃ σ₀ > 0, ∀ {ΩP ΩQ : Type*} [MeasurableSpace ΩP] [MeasurableSpace ΩQ] {μP : Measure ΩP}
+      {μQ : Measure ΩQ} [IsProbabilityMeasure μP] [IsProbabilityMeasure μQ]
+      {eP MP : Fin n → ΩP → ℝ} {eQ MQ : Fin n → ΩQ → ℝ},
+      IsEquilibriumState B o μP eP MP → IsEquilibriumState B o μQ eQ MQ →
+      μP[MP o] ≠ μQ[MQ o] → Var[MP o; μP] = sP → Var[MQ o; μQ] = sQ →
+      (∀ v, v ≠ o → Var[eP v; μP] < σ₀ ^ 2 ∧ Var[eQ v; μQ] < σ₀ ^ 2) →
+      ∀ v w, W o v * W o w ≠ 0 →
+        0 < (μP[MP v] - μQ[MQ v]) * (μP[MP w] - μQ[MQ w]) * cov[MP v, MP w; μP] ∧
+        0 < (μP[MP v] - μQ[MQ v]) * (μP[MP w] - μQ[MQ w]) * cov[MQ v, MQ w; μQ] := by
+  set K : Fin n → Fin n → ℝ := fun v w => ∑ u ∈ univ.erase o, |W u v| * |W u w|
+  have hKnn : ∀ v w, 0 ≤ K v w / |W o v * W o w| := fun v w =>
+    div_nonneg (Finset.sum_nonneg fun _ _ => by positivity) (abs_nonneg _)
+  set L : ℝ := ∑ v, ∑ w, K v w / |W o v * W o w|
+  have hL : 0 ≤ L := Finset.sum_nonneg fun v _ => Finset.sum_nonneg fun w _ => hKnn v w
+  set s := min sP sQ
+  have hs : 0 < s := lt_min hsP hsQ
+  refine ⟨Real.sqrt (s / (L + 1)), Real.sqrt_pos.mpr (by positivity), ?_⟩
+  intro ΩP ΩQ _ _ μP μQ _ _ eP MP eQ MQ hP hQ hD hVP hVQ hnoise v w hc
+  have hσ : Real.sqrt (s / (L + 1)) ^ 2 = s / (L + 1) := Real.sq_sqrt (by positivity)
+  have hK : K v w ≤ |W o v * W o w| * L := by
+    have hle : K v w / |W o v * W o w| ≤ L :=
+      calc K v w / |W o v * W o w| ≤ ∑ w', K v w' / |W o v * W o w'| :=
+            Finset.single_le_sum (f := fun w' => K v w' / |W o v * W o w'|)
+              (fun w' _ => hKnn v w') (mem_univ w)
+        _ ≤ L := Finset.single_le_sum (f := fun v' => ∑ w', K v' w' / |W o v' * W o w'|)
+              (fun v' _ => Finset.sum_nonneg fun w' _ => hKnn v' w') (mem_univ v)
+    rw [div_le_iff₀ (abs_pos.mpr hc)] at hle
+    linarith
+  have hD' : μP[MP o] - μQ[MQ o] ≠ 0 := sub_ne_zero.mpr hD
+  rw [hP.sub_integral_expression hQ hB ho hW v, hP.sub_integral_expression hQ hB ho hW w]
+  exact ⟨mul_covariance_pos hP hB ho hW hD' hs hL (hVP ▸ min_le_left _ _)
+      (fun u hu => hσ ▸ (hnoise u hu).1.le) hc hK,
+    mul_covariance_pos hQ hB ho hW hD' hs hL (hVQ ▸ min_le_right _ _)
+      (fun u hu => hσ ▸ (hnoise u hu).2.le) hc hK⟩
+
 /-- **Low-noise linear regulatory networks have no unexpected correlations.**
 
 Let `B` be the weight matrix of a finite directed acyclic graph on the vertices `Fin n`, listed in
@@ -419,45 +502,8 @@ theorem low_noise_no_unexpected_correlations {B : Matrix (Fin n) (Fin n) ℝ}
     ?_, ?_, fun L F hFL _ _ _ _ U hU htrue hfalse =>
       integral_twice_unexpected_proportion L F hFL U hU htrue hfalse⟩
   · intro ΩP ΩQ _ _ μP μQ _ _ eP MP ηP eQ MQ ηQ hP hQ hηP hηQ v w
-    have hΔ : ∀ u, μP[MP u] - μQ[MQ u] = W o u * (μP[MP o] - μQ[MQ o]) := fun u => by
-      rw [hP.integral_expression hB ho hW, hQ.integral_expression hB ho hW]
-      ring
-    refine ⟨hΔ v, ?_, ?_⟩
-    · rw [hΔ v, hΔ w, hP.covariance_expression hB ho hW hηP]
-      ring
-    · rw [hΔ v, hΔ w, hQ.covariance_expression hB ho hW hηQ]
-      ring
-  · intro sP sQ hsP hsQ
-    set K : Fin n → Fin n → ℝ := fun v w => ∑ u ∈ univ.erase o, |W u v| * |W u w|
-    have hKnn : ∀ v w, 0 ≤ K v w / |W o v * W o w| := fun v w =>
-      div_nonneg (Finset.sum_nonneg fun _ _ => by positivity) (abs_nonneg _)
-    set L : ℝ := ∑ v, ∑ w, K v w / |W o v * W o w|
-    have hL : 0 ≤ L := Finset.sum_nonneg fun v _ => Finset.sum_nonneg fun w _ => hKnn v w
-    set s := min sP sQ
-    have hs : 0 < s := lt_min hsP hsQ
-    refine ⟨Real.sqrt (s / (L + 1)), Real.sqrt_pos.mpr (by positivity), ?_⟩
-    intro ΩP ΩQ _ _ μP μQ _ _ eP MP eQ MQ hP hQ hD hVP hVQ hnoise v w hc
-    have hσ : Real.sqrt (s / (L + 1)) ^ 2 = s / (L + 1) := Real.sq_sqrt (by positivity)
-    have hK : K v w ≤ |W o v * W o w| * L := by
-      have hle : K v w / |W o v * W o w| ≤ L :=
-        calc K v w / |W o v * W o w| ≤ ∑ w', K v w' / |W o v * W o w'| :=
-              Finset.single_le_sum (f := fun w' => K v w' / |W o v * W o w'|)
-                (fun w' _ => hKnn v w') (mem_univ w)
-          _ ≤ L := Finset.single_le_sum (f := fun v' => ∑ w', K v' w' / |W o v' * W o w'|)
-                (fun v' _ => Finset.sum_nonneg fun w' _ => hKnn v' w') (mem_univ v)
-      rw [div_le_iff₀ (abs_pos.mpr hc)] at hle
-      linarith
-    have hΔ : ∀ u, μP[MP u] - μQ[MQ u] = W o u * (μP[MP o] - μQ[MQ o]) := fun u => by
-      rw [hP.integral_expression hB ho hW, hQ.integral_expression hB ho hW]
-      ring
-    have hD' : μP[MP o] - μQ[MQ o] ≠ 0 := sub_ne_zero.mpr hD
-    rw [hΔ v, hΔ w]
-    exact ⟨mul_covariance_pos hP hB ho hW hD' hs hL (hVP ▸ min_le_left _ _)
-        (fun u hu => hσ ▸ (hnoise u hu).1.le) hc hK,
-      mul_covariance_pos hQ hB ho hW hD' hs hL (hVQ ▸ min_le_right _ _)
-        (fun u hu => hσ ▸ (hnoise u hu).2.le) hc hK⟩
-
-
-
+    exact ⟨hP.sub_integral_expression hQ hB ho hW v, hP.mul_covariance_eq hQ hB ho hW hηP v w,
+      hQ.mul_covariance_eq' hP hB ho hW hηQ v w⟩
+  · exact fun sP sQ hsP hsQ => exists_noise_threshold hB ho hW hsP hsQ
 
 end Domains.Biology.Omics.UnexpectedCorrelations
