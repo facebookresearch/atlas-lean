@@ -15,8 +15,9 @@ import Mathlib.Tactic.Ring
 /-!
 # Finite rho expansion for Padovan–Perrin solutions
 
-Multiplying generating series by 1-k₁Xˢ-k₂Xˢ⁺ᵖ isolates the initial data. The rho series
-is Xˢ⁺ᵖ divided by this unit, yielding the original finite convolution over any commutative ring.
+For positive `s`, the power series `1 − k₁X^s − k₂X^(s+p)` has constant term `1`.
+Multiplying the generating series by this unit isolates the initial data. Dividing
+`X^(s+p)` by it gives the rho series and the finite convolution over any commutative ring.
 Source: Spreafico, Rachidi and Catarino, INTEGERS 24 (2024), Article A49, Theorem 3.
 -/
 

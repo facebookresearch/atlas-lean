@@ -14,7 +14,7 @@ import Mathlib.Tactic.NormNum
 
 open MetaMathlibExt
 
--- Below the recurrence order both the sum and divisibility contribution vanish.
+-- For `1 ≤ n < r`, both the sum and the divisibility contribution vanish.
 example (x : ℚ) (y : ℚˣ) : negRLucas 3 x y 1 = 0 := by
   rw [negRLucas_eq_sum' (by decide) (by decide)]
   norm_num

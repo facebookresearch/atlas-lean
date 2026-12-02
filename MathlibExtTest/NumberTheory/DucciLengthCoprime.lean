@@ -19,6 +19,6 @@ example : ducciMaxLength 5 4 = 1 :=
 example : ducciMaxLength 9 4 = 1 :=
   ducciMaxLength_eq_one_of_coprime 9 4 (by decide) (by decide) (by decide)
 
--- The source excludes modulus1, where the basic tuple is already periodic.
+-- The formal theorem assumes `m ≥ 2`. At modulus 1 the basic tuple is already periodic.
 example : ducciMaxLength 1 4 = 0 := Nat.eq_zero_of_le_zero
   (ducciMaxLength_le (m := 1) (n := 4) (α := 0) (β := 1) (by decide) (by decide +kernel))
