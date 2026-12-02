@@ -32,6 +32,7 @@ with $|a_p| \le 2\sqrt p$, so that $\gamma_p$ and $\gamma'_p$ are complex conjug
 
 - [Euler product and functional equation of a weight-two newform](weight-two-newform-euler-product-and-sign.md), for the Euler product (2.1.1), $|a_p| \le 2\sqrt p$ and $a_p \in \{0, 1, -1\}$ at $p \mid N$
 - [Twists of weight-two newforms by quadratic characters](../quadratic-twist-of-newform.md), for the coefficients $a_n \chi(n)$ of $f \otimes \chi$
+- [Local polynomial factorizations for Goldfeld's condition (C2)](../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/goldfeld-euler-factor-shape.md), for the factorizations of the two local quotients with parameters of absolute value at most $\sqrt p$
 
 ## Sources
 
