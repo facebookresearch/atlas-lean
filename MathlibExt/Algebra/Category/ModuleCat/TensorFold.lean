@@ -117,6 +117,7 @@ theorem isoAt_succ {n : ℕ} {P Q : ModuleCat.{max v w} R} (e : P ≅ Q)
         (eqToIso (congrArg (objAt R Q) (List.ofFn_succ (f := N)))).symm := by
   unfold isoAt
   rw [Functor.BifunctorFold.iso_succ, tensorIso_eq.{u, v, w} R e (h 0)]
+  rfl
 
 /-- For a commutative ring `R`, a prefix isomorphism `e : P ≅ Q` in carrier
 height `max(v,w)`, and ordered coefficient families in `w` with pointwise

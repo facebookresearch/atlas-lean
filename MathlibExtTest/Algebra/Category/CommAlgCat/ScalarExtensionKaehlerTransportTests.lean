@@ -43,6 +43,9 @@ private abbrev A : CommAlgCat.{0} ℤ := CommAlgCat.of ℤ P
 private abbrev B : CommAlgCat.{0} ℚ := CommAlgCat.of ℚ ℚ
 private abbrev restrictedB := (CommAlgCat.restrictScalars f).obj B
 
+local instance restrictedRationalMul : HMul ℚ restrictedB ℚ :=
+  inferInstanceAs (HMul ℚ ℚ ℚ)
+
 private def evaluateTwo : A ⟶ restrictedB where
   hom' :=
     { toRingHom := Polynomial.eval₂RingHom f (2 : ℚ)
@@ -119,7 +122,7 @@ local instance polynomialGroundTower : IsScalarTower ℤ P Q := by
   intro z
   change Polynomial.C (f z) = algebraMap P Q (Polynomial.C z)
   rw [Polynomial.algebraMap_def]
-  exact (Polynomial.map_C _ _).symm
+  exact (Polynomial.map_C (f := f)).symm
 
 local instance : IsScalarTower ℤ P ℤ := by
   apply IsScalarTower.of_algebraMap_eq'
@@ -205,12 +208,22 @@ private lemma square_map_value :
 private lemma scalar_square_value :
     readQ (KaehlerDifferential.coefficientBaseChangeMapOfRingSquareOfAlgebra
       ℤ ℚ P Q ℤ ℚ square rfl inputPoint) = 6 := by
-  rw [KaehlerDifferential.coefficientBaseChangeMapOfRingSquareOfAlgebra_tmul_D]
-  change readQ ((3 * (2 : ℚ)) ⊗ₜ[Q] KaehlerDifferential.D ℚ Q
-    (algebraMap P Q (Polynomial.X : P))) = 6
-  rw [algebraMap_X, readQ_tmul_D]
-  simp only [Polynomial.coeff_X_one, mul_one]
-  norm_num
+  have hmap : KaehlerDifferential.coefficientBaseChangeMapOfRingSquareOfAlgebra
+      ℤ ℚ P Q ℤ ℚ square rfl inputPoint =
+      ((3 : ℚ) * square.coefficient (2 : ℤ)) ⊗ₜ[Q]
+        KaehlerDifferential.D ℚ Q (square.algebra (Polynomial.X : P)) :=
+    KaehlerDifferential.coefficientBaseChangeMapOfRingSquareOfAlgebra_tmul_D
+      ℤ ℚ P Q ℤ ℚ square rfl (3 : ℚ) (2 : ℤ) (Polynomial.X : P)
+  calc
+    _ = readQ (((3 : ℚ) * square.coefficient (2 : ℤ)) ⊗ₜ[Q]
+        KaehlerDifferential.D ℚ Q (square.algebra (Polynomial.X : P))) :=
+      congrArg readQ hmap
+    _ = 6 := by
+      change readQ ((3 * (2 : ℚ)) ⊗ₜ[Q] KaehlerDifferential.D ℚ Q
+        (algebraMap P Q (Polynomial.X : P))) = 6
+      rw [algebraMap_X, readQ_tmul_D]
+      simp only [Polynomial.coeff_X_one, mul_one]
+      norm_num
 
 private lemma raw_scalar_square_value :
     letI : Algebra ℤ ℚ := square.coefficient.toAlgebra
@@ -226,12 +239,21 @@ private lemma raw_scalar_square_value :
 
 private lemma pushout_value :
     readQ (KaehlerDifferential.coefficientPushoutEquiv ℤ ℚ P Q ℤ ℚ inputPoint) = 6 := by
-  rw [KaehlerDifferential.coefficientPushoutEquiv_tmul_D]
-  change readQ ((3 * (2 : ℚ)) ⊗ₜ[Q] KaehlerDifferential.D ℚ Q
-    (algebraMap P Q (Polynomial.X : P))) = 6
-  rw [algebraMap_X, readQ_tmul_D]
-  simp only [Polynomial.coeff_X_one, mul_one]
-  norm_num
+  have hmap : KaehlerDifferential.coefficientPushoutEquiv ℤ ℚ P Q ℤ ℚ inputPoint =
+      ((3 : ℚ) * algebraMap ℤ ℚ (2 : ℤ)) ⊗ₜ[Q]
+        KaehlerDifferential.D ℚ Q (algebraMap P Q (Polynomial.X : P)) :=
+    KaehlerDifferential.coefficientPushoutEquiv_tmul_D
+      ℤ ℚ P Q ℤ ℚ (3 : ℚ) (2 : ℤ) (Polynomial.X : P)
+  calc
+    _ = readQ (((3 : ℚ) * algebraMap ℤ ℚ (2 : ℤ)) ⊗ₜ[Q]
+        KaehlerDifferential.D ℚ Q (algebraMap P Q (Polynomial.X : P))) :=
+      congrArg readQ hmap
+    _ = 6 := by
+      change readQ ((3 * (2 : ℚ)) ⊗ₜ[Q] KaehlerDifferential.D ℚ Q
+        (algebraMap P Q (Polynomial.X : P))) = 6
+      rw [algebraMap_X, readQ_tmul_D]
+      simp only [Polynomial.coeff_X_one, mul_one]
+      norm_num
 
 example : Algebra.IsPushout ℤ ℚ P Q := inferInstance
 
@@ -244,7 +266,9 @@ example : readZ sourcePoint = (2 : ℤ) := by
   change coefficientDerivativeZ.liftKaehlerDifferential.liftBaseChange ℤ
     ((2 : ℤ) ⊗ₜ[P] KaehlerDifferential.D ℤ P (Polynomial.X : P)) = (2 : ℤ)
   rw [LinearMap.liftBaseChange_tmul, Derivation.liftKaehlerDifferential_comp_D]
-  rw [Polynomial.mkDerivation_X]
+  have hX : coefficientDerivativeZ (Polynomial.X : P) = (1 : ℤ) :=
+    Polynomial.mkDerivation_X ℤ (1 : ℤ)
+  rw [hX]
   rfl
 
 example : readQ (KaehlerDifferential.coefficientMapOfRingSquare square sourcePoint) = 2 :=
