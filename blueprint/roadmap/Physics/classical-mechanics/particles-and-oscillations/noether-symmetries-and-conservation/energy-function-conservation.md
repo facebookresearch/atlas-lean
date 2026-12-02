@@ -8,14 +8,6 @@ Setting. $I \subset \mathbb{R}$ is an open interval, $U \subset \mathbb{R}^n$ op
 2. If $\partial_t L = 0$ identically, $h$ is constant along every solution.
 3. For a natural Lagrangian $L = \tfrac12 \dot q^{\mathsf T} G(q)\, \dot q - V(q)$ with $G(q)$ symmetric, $h = \tfrac12 \dot q^{\mathsf T} G(q) \dot q + V(q)$, kinetic plus potential energy.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 By the chain rule, $\frac{d}{dt} L = \partial_t L + \partial_q L \cdot \dot q + \partial_v L \cdot \ddot q$, while $\frac{d}{dt}(\dot q \cdot \partial_v L) = \ddot q \cdot \partial_v L + \dot q \cdot \frac{d}{dt}\partial_v L = \ddot q \cdot \partial_v L + \dot q \cdot \partial_q L$ on solutions; subtracting gives part 1. Part 3 uses Euler's identity $v \cdot \partial_v(\tfrac12 v^{\mathsf T} G v) = v^{\mathsf T} G v$. A time translation $t \mapsto t + s$ moves time, not configurations, so it is not a vector field $\xi$ on $U$ as in the point-symmetry page; it becomes one after adding $t$ as a configuration coordinate with a parametrized action, and its Noether charge is then $-h$. The direct proof above avoids that reformulation. At the linked revision, Physlib proves energy conservation for two specific systems, `energy_conservation_of_equationOfMotion` for the [harmonic oscillator](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/ClassicalMechanics/HarmonicOscillator/Basic.lean#L554) and for the [simple pendulum](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/ClassicalMechanics/Pendulum/SimplePendulum/Basic.lean#L835); this page is the general identity for an arbitrary $C^2$ Lagrangian. Dissipative systems are not Lagrangian in this sense, so their energy loss is not a counterexample.

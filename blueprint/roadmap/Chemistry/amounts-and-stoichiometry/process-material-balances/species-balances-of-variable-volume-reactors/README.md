@@ -10,3 +10,5 @@ nonzero volume it determines $c_i'$. All statements concern a single instant.
 - [The amount balance at an instant holds iff its concentration form does](stock-iff-concentration.md)
 - [At nonzero volume, the balance gives the concentration derivative](concentration-deriv-eq-of-stock.md)
 - [At constant volume $V_0$ with no flows, the balance is $V_0 c_i' = G$](closed-constant-volume.md)
+- [Volume derivative from the mass balance](volume-deriv-eq.md)
+- [Volume balance under the constant-density closure](volume-balance-of-const-density.md)

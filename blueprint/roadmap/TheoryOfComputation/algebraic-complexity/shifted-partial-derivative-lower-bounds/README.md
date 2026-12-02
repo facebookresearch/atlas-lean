@@ -11,3 +11,7 @@
 - [Fournier–Limaye–Malod–Srinivasan: the depth-four chasm is tight](flms-imm-tight-chasm.md)
 - [Uniform characteristic-zero depth-five lower bound for iterated matrix multiplication](imm-characteristic-zero-depth-five-lower-bound.md)
 - [Complex depth-five homogeneous lower bound for iterated matrix multiplication](imm-complex-depth-five-lower-bound.md)
+- [Shifted partial derivative](shifted-partial.md)
+- [Subadditivity of shifted-partials dimension](shifted-partials-dim-add-le.md)
+- [Derivatives above the homogeneous degree vanish](shifted-partials-dim-eq-zero-of-degree-l.md)
+- [Homogeneous upper bound for shifted partials](shifted-partials-dim-le-choose.md)
