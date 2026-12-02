@@ -15,3 +15,8 @@ Controllability, stability and feedback control of biological interaction networ
 - [Gain of entrainment in periodically forced biosynthesis](gain-of-entrainment-in-periodically-forced-biosynthesis/README.md)
 - [Minimal perturbation of asynchronous Boolean networks](minimal-perturbation-of-asynchronous-boolean-networks/README.md)
 - [Single-step control of Boolean networks](single-step-control-of-boolean-networks/README.md)
+- [Contraction and entrainment](contraction-and-entrainment/README.md)
+- [Degree-preserving randomization of signed directed networks](degree-preserving-randomization-of-signed-directed-networks/README.md)
+- [Dynamic network biomarkers of critical transitions](dynamic-network-biomarkers-of-critical-transitions/README.md)
+- [Network topology and drug-induced signaling reactivation](network-topology-and-drug-induced-signaling-reactivation/README.md)
+- [Symmetry and network observability](symmetry-and-network-observability/README.md)

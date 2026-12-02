@@ -8,6 +8,10 @@ Selective inference for single-cell RNA-seq when the same counts are used both t
 - [Empirical Bayes batch-effect adjustment](empirical-bayes-batch-effect-adjustment/README.md)
 - [Surrogate variable analysis](surrogate-variable-analysis/README.md)
 - [Poisson Binomial Split](poisson-binomial-split.md)
+- [Gaussian mixture optimal transport for trajectory inference](gaussian-mixture-optimal-transport-for-trajectory-inference/README.md)
+- [Graph-regularized tensor completion of spatial transcriptomes](graph-regularized-tensor-completion-of-spatial-transcriptomes/README.md)
+- [Pseudobulk differential expression](pseudobulk-differential-expression/README.md)
+- [Single-cell sketching](single-cell-sketching/README.md)
 
 ## Further mathematical reading
 
