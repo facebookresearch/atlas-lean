@@ -51,7 +51,7 @@ example : (Finset.Nat.antidiagonalTuple 3 2).card = 6 := by rw [cartesianShell_c
 example (A r v : ℝ³) : primitiveCartesianGaussian 0 1 1 1 (A + v) (r + v) =
     primitiveCartesianGaussian 0 1 1 1 A r := primitive_translate 0 1 1 1 A r v
 
--- Different exponents, signed coefficients and nontrivial normalizations all matter here.
+-- Here 5 and 7 are test multipliers, not unit-norm factors.
 example : contractedCartesianGaussian 0 0 0 ![1, 2] ![2, -3] ![5, 7] 0 sample =
     10 * Real.exp (-9) - 21 * Real.exp (-18) := by
   norm_num [contractedCartesianGaussian, primitiveCartesianGaussian, Fin.sum_univ_two, sample_sq]

@@ -14,24 +14,26 @@ public import Mathlib.RingTheory.MvPolynomial.Homogeneous
 public import MathlibExt.Analysis.PDE.PoissonDirichlet
 import Mathlib.Analysis.Calculus.FDeriv.Norm
 import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
-import Mathlib.Data.Sym.Card
 import Mathlib.MeasureTheory.Constructions.HaarToSphere
 import MathlibExt.Analysis.Distribution.GaussianSchwartz
+import PhyslibExt.Chemistry.FiniteEnsembles
 
 /-!
 # Contracted Cartesian Gaussian basis functions
 
 One centre and one Cartesian monomial are shared by every term of a contraction.
 The shell degree labels that monomial, not an angular-momentum eigenstate. The physical
-parameters are a nonempty family of primitives with positive exponents. Normalizing an individual
-primitive amounts to choosing a multiplier `N`; the effective coefficient is `d * N`.
+parameters are a nonempty family of primitives with positive exponents. The effective coefficient
+is `d * N`; `N` is a normalization factor only if it gives the primitive unit `L²` norm.
 The definitions also allow empty sums, repeated exponents, and arbitrary real parameters.
 Neither normalization of the contraction nor linear independence is automatic.
 
 For positive exponents the contraction is Schwartz and belongs to `H¹`. A Gaussian envelope
 controls its tails. The Coulomb results apply to Schwartz orbitals at arbitrary centres.
-For spherical orbitals the solid-harmonic condition matters: the `2s` radial factor with
-one power of the radius is not differentiable at zero.
+For spherical orbitals the angular factor may be the restriction of any homogeneous polynomial
+of degree `ℓ`, not only a solid harmonic. If `n - 1 = ℓ + 2*q` for some `q : ℕ` and `ζ > 0`,
+the orbital extends to a Schwartz function. In contrast, the `2s` factor `c * ρ * exp (-ζ*ρ²)`
+with `c ≠ 0` is not differentiable at zero.
 
 Sources: Y. Cao et al., *Quantum Chemistry in the Age of Quantum Computing*,
 [Appendix A, Eqs. (88)–(90)](https://arxiv.org/abs/1812.09976v2);
@@ -56,8 +58,9 @@ def primitiveCartesianGaussian (l m n : ℕ) (α : ℝ) (A r : ℝ³) : ℝ :=
   (r - A) 0 ^ l * (r - A) 1 ^ m * (r - A) 2 ^ n * Real.exp (-α * ‖r - A‖ ^ 2)
 
 /-- A contraction sums `d k * N k` times each primitive of the same centre and angular part.
-`N` supplies the primitive normalization factors (or ones for raw coefficients). The sum is
-defined for all `K` and all real data; physical contractions have `0 < K` and `0 < α k`. -/
+Each `N k` is an arbitrary real multiplier. It normalizes the primitive only when the scaled
+primitive has unit `L²` norm; use `N k = 1` if `d k` is already the effective coefficient.
+The sum is defined for all real data and all `K`; physically `0 < K` and every `α k > 0`. -/
 def contractedCartesianGaussian {K : ℕ} (l m n : ℕ) (α d N : Fin K → ℝ) (A r : ℝ³) : ℝ :=
   ∑ k, d k * N k * primitiveCartesianGaussian l m n (α k) A r
 
@@ -103,13 +106,13 @@ theorem primitive_at_center {l m n : ℕ} (h : 0 < l + m + n) (α : ℝ) (A : �
 theorem primitive_s_pos (α : ℝ) (A r : ℝ³) : 0 < primitiveCartesianGaussian 0 0 0 α A r := by
   simp [primitiveCartesianGaussian, Real.exp_pos]
 
-/-- At every degree `L`, the number of Cartesian angular triples with sum `L` is the
-triangular number `(L + 1) * (L + 2) / 2`, not the spherical multiplicity `2 * L + 1`. -/
+/-- At degree `L`, the number of Cartesian angular triples with sum `L` is the triangular
+number `(L + 1) * (L + 2) / 2`. It agrees with the spherical count `2 * L + 1` for `L = 0, 1`
+and first differs at `L = 2`: six Cartesian functions versus five spherical ones. -/
 theorem cartesianShell_card (L : ℕ) :
     (Finset.Nat.antidiagonalTuple 3 L).card = (L + 1) * (L + 2) / 2 := by
-  rw [← Finset.piAntidiag_univ_fin_eq_antidiagonalTuple, ← Finset.map_sym_eq_piAntidiag,
-    Finset.card_map, Finset.sym_univ, Finset.card_univ, Sym.card_sym_eq_choose, Fintype.card_fin,
-    show 3 + L - 1 = L + 2 by omega, Nat.choose_symm_add, Nat.choose_two_right]
+  rw [Chemistry.FiniteEnsembles.card_antidiagonalTuple 3 L, show 3 + L - 1 = L + 2 by omega,
+    Nat.choose_symm_add, Nat.choose_two_right]
   simp [Nat.mul_comm]
 
 /-- Every contraction of positive degree vanishes at its centre, for any real parameters. -/
@@ -160,8 +163,8 @@ theorem primitive_schwartz (l m n : ℕ) {α : ℝ} (hα : 0 < α) (A : ℝ³) :
   rw [SchwartzMap.smulLeftCLM_apply_apply (angular_temperate l m n A), hg]
   rfl
 
-/-- Each physical primitive admits a positive normalization factor: multiplying by `N` gives
-unit squared `L²` norm on three-space, for every Cartesian angular triple and centre. -/
+/-- When `α > 0`, a positive multiplier `N` gives the primitive unit squared `L²` norm on
+three-space, for every Cartesian angular triple and centre. -/
 theorem primitive_normalization (l m n : ℕ) {α : ℝ} (hα : 0 < α) (A : ℝ³) :
     ∃ N > 0, ∫ r, (N * primitiveCartesianGaussian l m n α A r) ^ 2 = 1 := by
   obtain ⟨g, hg⟩ := primitive_schwartz l m n hα A
@@ -352,12 +355,14 @@ private theorem polynomial_temperate {𝕜 : Type*} [RCLike 𝕜] (P : MvPolynom
     exact hp.mul ((RCLike.ofRealCLM (K := 𝕜)).hasTemperateGrowth.comp
       (EuclideanSpace.proj i : ℝ³ →L[ℝ] ℝ).hasTemperateGrowth)
 
-/-- Let `P` be a real or complex homogeneous polynomial of degree `ℓ`, in particular a solid
-harmonic, and use its restriction to unit directions as the angular factor. If `n-1 = ℓ + 2*q`,
-the spherical orbital with radial factor `N * ρ^(n-1) * exp (-ζ*ρ²)` extends across zero as a
-Schwartz function for `ζ > 0` and real `N`. The angular formula holds off the origin. -/
+/-- Let the angular factor be the restriction to the unit sphere of a real or complex
+homogeneous polynomial `P` of degree `ℓ`. Solid harmonics are a special case; harmonicity is
+not required. If `n - 1 = ℓ + 2*q` for some `q : ℕ`, the radial power minus `ℓ` is a
+nonnegative even integer. For `ζ > 0` and real `N`, the orbital with radial factor
+`N * ρ^(n-1) * exp (-ζ*ρ²)` extends across zero as a Schwartz function. The angular formula
+holds off the origin. -/
 theorem spherical_schwartz_of_solid {𝕜 : Type*} [RCLike 𝕜] (P : MvPolynomial (Fin 3) 𝕜)
-    {ℓ q : ℕ} (hP : P.IsHomogeneous ℓ) (N : ℝ) {ζ : ℝ} (hζ : 0 < ζ) :
+    {ℓ : ℕ} {q : ℕ} (hP : P.IsHomogeneous ℓ) (N : ℝ) {ζ : ℝ} (hζ : 0 < ζ) :
     ∃ f : 𝓢(ℝ³, 𝕜), ∀ r ≠ 0, f r = (N * ‖r‖ ^ (ℓ + 2 * q) * Real.exp (-ζ * ‖r‖ ^ 2)) •
       MvPolynomial.eval (fun i ↦ ((‖r‖⁻¹ * r i : ℝ) : 𝕜)) P := by
   obtain ⟨g, hg⟩ := gaussian_schwartz hζ 0
