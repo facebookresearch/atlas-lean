@@ -245,6 +245,57 @@ example (hr : 0 < r) :
     sub_div, div_self (exp_pos _).ne', ← exp_sub, ← exp_sub]
   ring_nf
 
+-- One exact observation truncated at `2` and no censored one: the probability that it exceeds `3`,
+-- given its selection, is the integral of its likelihood `r * exp (-(r * x)) / exp (-(r * 2))` over
+-- `(3, ∞)`, which is `exp (-r)`.
+example (hr : 0 < r) :
+    (Measure.pi fun _ : Fin 1 ⊕ Fin 0 ↦ expMeasure r)[|{ω | ∀ j, 2 < ω j}]
+        {ω | (fun a ↦ ω (.inl a)) ∈ {v : Fin 1 → ℝ | 3 < v 0} ∧
+          ∀ b, ω (.inr b) ∈ ((![] : Fin 0 → DelayObservation) b).event} =
+      ENNReal.ofReal (exp (-r)) := by
+  have := isProbabilityMeasure_expMeasure hr
+  have h := cond_eq_delayLikelihood (f := fun r ↦ expDensity r) (F := fun r ↦ expCDF r) (θ := r)
+    (μ := expMeasure r) (V := fun j (ω : Fin 1 ⊕ Fin 0 → ℝ) ↦ ω j) (measurable_exponentialPDFReal r)
+    (fun x ↦ exponentialPDFReal_nonneg hr x) rfl (fun _ ↦ rfl) (model hr).1 (model hr).2
+  rw [h.2.2.2.2 (fun _ ↦ 2) ![] (fun b ↦ b.elim0) (fun b ↦ b.elim0) {v | 3 < v 0}
+    (measurableSet_lt measurable_const (measurable_pi_apply 0))]
+  -- The selection of the exact observation is implied by `3 < v 0`.
+  have hsel : {v : Fin 1 → ℝ | 3 < v 0} ∩ {v | ∀ a : Fin 1, (2 : ℝ) < v a} =
+      MeasurableEquiv.funUnique (Fin 1) ℝ ⁻¹' Ioi 3 := by
+    ext v
+    simp only [mem_inter_iff, mem_ofPred_eq, Fin.forall_fin_one, mem_preimage,
+      MeasurableEquiv.funUnique_apply, mem_Ioi]
+    refine ⟨fun h ↦ h.1, fun h ↦ ⟨h, ?_⟩⟩
+    have h3 : (3 : ℝ) < v 0 := h
+    linarith
+  have hlik : ∀ v : Fin 1 → ℝ,
+      delayLikelihood (fun r ↦ expDensity r) (fun r ↦ expCDF r)
+          (Sum.elim (fun a ↦ exact (v a)) ![]) (fun _ ↦ 2) r =
+        expDensity r (MeasurableEquiv.funUnique (Fin 1) ℝ v) / (1 - expCDF r 2) := by
+    intro v
+    rw [delayLikelihood_sum_elim]
+    simp
+  simp_rw [hsel, hlik]
+  refine ((volume_preserving_funUnique (Fin 1) ℝ).setLIntegral_comp_preimage_emb
+    (MeasurableEquiv.funUnique (Fin 1) ℝ).measurableEmbedding
+    (fun x ↦ ENNReal.ofReal (expDensity r x / (1 - expCDF r 2))) (Ioi 3)).trans ?_
+  -- On `ℝ`: the integral of the density over `(3, ∞)` is `P(V > 3) = exp (-(r * 3))`.
+  show ∫⁻ x in Ioi 3, ENNReal.ofReal (expDensity r x / (1 - expCDF r 2)) = _
+  have hpt : (fun x ↦ ENNReal.ofReal (expDensity r x / (1 - expCDF r 2))) =
+      fun x ↦ ENNReal.ofReal (expDensity r x) * ENNReal.ofReal ((1 - expCDF r 2)⁻¹) := by
+    funext x
+    rw [div_eq_mul_inv,
+      ENNReal.ofReal_mul (show 0 ≤ expDensity r x from exponentialPDFReal_nonneg hr x)]
+  rw [hpt, lintegral_mul_const' _ _ ENNReal.ofReal_ne_top]
+  have hIoi : ∫⁻ x in Ioi 3, ENNReal.ofReal (expDensity r x) = ENNReal.ofReal (exp (-(r * 3))) := by
+    have h3 := (cdf (expMeasure r)).measure_Ioi (tendsto_cdf_atTop _) 3
+    rw [measure_cdf, expMeasure, gammaMeasure, withDensity_apply _ measurableSet_Ioi] at h3
+    rw [show (fun x ↦ ENNReal.ofReal (expDensity r x)) = gammaPDF 1 r from rfl, h3]
+    exact congrArg ENNReal.ofReal (one_sub_expCDF hr (by norm_num))
+  rw [hIoi, ← ENNReal.ofReal_mul (exp_pos _).le, one_sub_expCDF hr (by norm_num), ← exp_neg,
+    ← exp_add]
+  ring_nf
+
 /-! ### Gamma delays, the source's family -/
 
 -- The source's delays are gamma with unknown parameters; here `θ = (a, r)`, shape and rate. The
