@@ -26,7 +26,7 @@ where $f_k(2n,0)$ counts $k$-noncrossing perfect matchings. For $k=2$ the inner 
 
 ## Proof depends on
 
-- [Closed form of the Catalan generating function](../../../../Combinatorics/catalan-numbers-lattice-paths/catalan-numbers/catalan-numbers/catalan-generating-function-sqrt.md)
+- [Closed form of the Catalan generating function](../../../../../Combinatorics/catalan-numbers-lattice-paths/catalan-numbers/catalan-numbers/catalan-generating-function-sqrt.md)
 
 ## Sources
 

@@ -24,7 +24,7 @@ Only nucleotides whose pairing status differs contribute to the data term, so $E
 
 ## Depends on
 
-- [RNA secondary structure](../nussinov-algorithm-for-rna-secondary-structure/is-structure.md)
+- [RNA secondary structure](../../nussinov-algorithm-for-rna-secondary-structure/is-structure.md)
 
 ## Sources
 

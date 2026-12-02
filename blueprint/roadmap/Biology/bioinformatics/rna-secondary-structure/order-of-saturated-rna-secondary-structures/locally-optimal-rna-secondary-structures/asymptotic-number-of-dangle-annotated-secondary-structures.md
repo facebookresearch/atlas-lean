@@ -22,7 +22,7 @@ Counting structures equals evaluating the partition function with all energies z
 
 ## Depends on
 
-- [Number of secondary structures is Waterman's number](../mccaskill-partition-function-for-rna-folding/card-structures-eq-waterman-number.md)
+- [Number of secondary structures is Waterman's number](../../mccaskill-partition-function-for-rna-folding/card-structures-eq-waterman-number.md)
 
 ## Sources
 

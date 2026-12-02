@@ -30,7 +30,7 @@ The plane-tree encoding turns the local optimality constraints into local condit
 
 ## Depends on
 
-- [RNA secondary structure](../nussinov-algorithm-for-rna-secondary-structure/is-structure.md)
+- [RNA secondary structure](../../nussinov-algorithm-for-rna-secondary-structure/is-structure.md)
 
 ## Sources
 
