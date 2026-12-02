@@ -16,7 +16,7 @@ import Mathlib.Tactic.Ring
 
 /-! # Regression tests for Baumslag–Solitar groups -/
 
-open BaumslagSolitar
+open MetaMathlibExt MetaMathlibExt.BaumslagSolitar
 
 -- In BS(1,1), the two generators can be sent to the two independent coordinate vectors.
 example : ∃! f : BaumslagSolitar 1 1 →* Multiplicative (ℤ × ℤ),
