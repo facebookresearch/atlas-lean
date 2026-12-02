@@ -6,7 +6,6 @@ The pages below state definitions and results for bicategories, their functors, 
 - [Precomposition between hom-categories](precomposing.md)
 - [Postcomposition between hom-categories](postcomposing.md)
 - [Lax functor between bicategories](lax-functors.md)
-- [Oplax functor between bicategories](oplax-functors.md)
 - [Adjunction in a bicategory](adjunctions.md)
 - [Adjoint equivalence in a bicategory](adjoint-equivalences.md)
 - [Mate equivalence in a bicategory](mates.md)
