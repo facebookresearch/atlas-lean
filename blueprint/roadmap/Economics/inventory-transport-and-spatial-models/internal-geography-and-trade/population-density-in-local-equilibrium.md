@@ -8,7 +8,11 @@ $$n(\ell) = \begin{cases} \dfrac{1-\alpha}{\alpha}\Bigl(\dfrac{1}{a_X(\ell)\,u^*
 
 So density rises with the relative price of the industry the location exports and falls with the national real wage, while the land intensity $\alpha$ acts as congestion.
 
-**Proof sketch (the source's).** Profit maximization gives labor demand per unit of land $n_i(\ell) = \frac{1-\alpha}{\alpha}\bigl(P_i(\ell)/(a_i(\ell)w(\ell))\bigr)^{1/\alpha}$. At a populated location the utility condition binds, $w(\ell) = u^* P_M(\ell)e(p(\ell))$; a location with $p(\ell) > a$ ($< a$) produces only $X$ ($M$), and land and labor market clearing make density equal to the labor demand of the active industry; substituting the wage gives the formula, and at $p(\ell) = a$ the two expressions agree.
+**Proof sketch (the source's).** Profit maximization gives labor demand per unit of land
+
+$$n_i(\ell) = \frac{1-\alpha}{\alpha}\bigl(P_i(\ell)/(a_i(\ell)w(\ell))\bigr)^{1/\alpha}.$$
+
+At a populated location the utility condition binds, $w(\ell) = u^* P_M(\ell)e(p(\ell))$; a location with $p(\ell) > a$ ($< a$) produces only $X$ ($M$), and land and labor market clearing make density equal to the labor demand of the active industry; substituting the wage gives the formula, and at $p(\ell) = a$ the two expressions agree.
 
 ## Depends on
 

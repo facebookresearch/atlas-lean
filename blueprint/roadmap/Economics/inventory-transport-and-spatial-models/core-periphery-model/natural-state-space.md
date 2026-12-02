@@ -21,7 +21,11 @@ $$Y = \frac{\eta + x}{1 + \eta x}, \qquad \eta\Delta^\theta = q\,\frac{\Delta - 
 
 $$\frac{\Delta - \phi}{1 - \phi\Delta} = \frac{\lambda w_1^{1-\sigma}}{(1 - \lambda)w_2^{1-\sigma}} = \eta\,\Bigl(\frac{w_1}{w_2}\Bigr)^{-\sigma}.$$
 
-Since $v_j = w_jG_j^{-\mu}$, $q = (w_1/w_2)^\sigma(\Delta_1/\Delta_2)^{\mu\sigma/(\sigma-1)} = (w_1/w_2)^\sigma\Delta^\theta$. Substituting the wage-ratio identity gives the third equation, and substituting $(w_1/w_2)^\sigma = q\Delta^{-\theta}$ in the display gives the second.
+Since $v_j = w_jG_j^{-\mu}$,
+
+$$q = (w_1/w_2)^\sigma(\Delta_1/\Delta_2)^{\mu\sigma/(\sigma-1)} = (w_1/w_2)^\sigma\Delta^\theta.$$
+
+Substituting the wage-ratio identity gives the third equation, and substituting $(w_1/w_2)^\sigma = q\Delta^{-\theta}$ in the display gives the second.
 
 ## Depends on
 
