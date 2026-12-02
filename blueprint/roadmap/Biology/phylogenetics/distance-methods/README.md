@@ -17,5 +17,6 @@ Tree reconstruction from pairwise distances and its statistical behaviour: neigh
 - [Spanning edge betweenness of minimum spanning trees](spanning-edge-betweenness-of-minimum-spanning-trees/README.md)
 - [Tree reconstruction guarantees and reconciliation](tree-reconstruction-guarantees-and-reconciliation/README.md)
 - [Hyperbolic embeddings of phylogenies](hyperbolic-embeddings-of-phylogenies/README.md)
+- [Min-cut partitioning of phylogenetic trees](min-cut-partitioning-of-phylogenetic-trees/README.md)
 - [Distance estimation from sequence lengths under TKF91](distance-estimation-from-sequence-lengths-under-tkf91/README.md)
 - [Sticky intrinsic means in tree space](sticky-intrinsic-means-in-tree-space/README.md)
