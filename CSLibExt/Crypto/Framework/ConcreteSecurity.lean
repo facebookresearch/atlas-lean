@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Crypto.Framework.Asymptotic
-public import CSLibExt.Crypto.Framework.Monadic
+public import CSLibExt.Crypto.Framework.QueryKindBounded
 
 /-!
 # Concrete security of experiments
@@ -55,8 +55,7 @@ security bound is vacuous. This is the two-experiment form of the resource accou
 Desai, Jokipii, and Rogaway, Section 2, Definition 1. -/
 def ConcretelySecure [DecidableEq K] (G₀ G₁ : A → PMF Bool) (runsWithin : A → ℕ → Prop)
     (code : A → (WithSample Smp P).FreeM X) (kind : P.A → K) (t q : ℕ) (ε : ℝ) : Prop :=
-  ∀ a, runsWithin a t →
-    (∀ k, FreeM.CostBoundedWith (queryCost(kind, k)) (fun _ _ => True) q (code a)) →
+  ∀ a, runsWithin a t → (∀ k, QueryKindBounded kind k q (code a)) →
     advantage (G₀ a) (G₁ a) ≤ ε
 
 variable [DecidableEq K] {G₀ G₁ : A → PMF Bool} {runsWithin : A → ℕ → Prop}
@@ -68,7 +67,7 @@ query cap for at least one oracle kind. -/
 theorem concretelySecure_iff_counterexamples_exceed_budget :
     ConcretelySecure G₀ G₁ runsWithin code kind t q ε ↔
       ∀ a, ε < advantage (G₀ a) (G₁ a) → ¬ runsWithin a t ∨
-        ∃ k, ¬ FreeM.CostBoundedWith (queryCost(kind, k)) (fun _ _ => True) q (code a) := by
+        ∃ k, ¬ QueryKindBounded kind k q (code a) := by
   classical
   constructor
   · intro h a hAdv
@@ -87,8 +86,9 @@ theorem concretelySecure_iff_counterexamples_exceed_budget :
 /-- **One oracle kind, query-only code.** Embedding code without sampling preserves exactly the
 original pathwise query bound: all oracle calls have the single kind `()`. -/
 theorem concrete_one_kind_embed {c : P.FreeM X} {q : ℕ} :
-    FreeM.CostBoundedWith (queryCost((fun _ : P.A => ()), ())) (fun _ _ => True) q
-      (embed (Smp := Smp) c) ↔ FreeM.IsQueryBounded q c := by
+    QueryKindBounded (fun _ : P.A => ()) () q (embed (Smp := Smp) c) ↔
+      FreeM.IsQueryBounded q c := by
+  unfold QueryKindBounded
   have hcost : queryCost((fun _ : P.A => ()), ()) =
       (Sum.isRight : (WithSample Smp P).A → Bool) := by
     funext op
@@ -116,12 +116,9 @@ theorem ConcretelySecure.of_reduction [DecidableEq L]
     {targetCode : B → (WithSample Smp' Q).FreeM Y} {targetKind : Q.A → L}
     {t' q' : ℕ} (hB : ConcretelySecure H₀ H₁ targetTime targetCode targetKind t' q' ε)
     (red : A → B) {f : ℝ → ℝ} (hf : Monotone f)
-    (hresources : ∀ a, runsWithin a t →
-      (∀ k, FreeM.CostBoundedWith (queryCost(kind, k)) (fun _ _ => True) q (code a)) →
-      targetTime (red a) t' ∧ ∀ k, FreeM.CostBoundedWith (queryCost(targetKind, k))
-        (fun _ _ => True) q' (targetCode (red a)))
-    (hadv : ∀ a, runsWithin a t →
-      (∀ k, FreeM.CostBoundedWith (queryCost(kind, k)) (fun _ _ => True) q (code a)) →
+    (hresources : ∀ a, runsWithin a t → (∀ k, QueryKindBounded kind k q (code a)) →
+      targetTime (red a) t' ∧ ∀ k, QueryKindBounded targetKind k q' (targetCode (red a)))
+    (hadv : ∀ a, runsWithin a t → (∀ k, QueryKindBounded kind k q (code a)) →
       advantage (G₀ a) (G₁ a) ≤ f (advantage (H₀ (red a)) (H₁ (red a)))) :
     ConcretelySecure G₀ G₁ runsWithin code kind t q (f ε) :=
   fun a ht hq =>
@@ -144,8 +141,7 @@ theorem ConcretelySecure.asymptoticallySecure
         (pt.eval n) (pq.eval n) (ε n))
     (htime : ∀ a, Admissible a → ∃ pt : Polynomial ℕ, ∀ n, runsWithin n (a n) (pt.eval n))
     (hquery : ∀ a, Admissible a →
-      PolyQueryBounded (fun n q a => ∀ k, FreeM.CostBoundedWith (queryCost(kind n, k))
-        (fun _ _ => True) q (code n a)) a) :
+      PolyQueryBounded (fun n q a => ∀ k, QueryKindBounded (kind n) k q (code n a)) a) :
     AsymptoticallySecure (fun n a => advantage (G₀ n a) (G₁ n a)) Admissible := by
   intro a ha
   obtain ⟨pt, ht⟩ := htime a ha
