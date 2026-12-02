@@ -24,6 +24,7 @@ problem).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -54,11 +55,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- Well-formedness of an instance (an adjacency matrix `M`): the fixed-`K` parent instance is
@@ -79,13 +78,19 @@ noncomputable def partialOrderDimensionHeightOneDec (K : ℕ) :
       PartialOrderDimension.PartialOrderDimensionFeasible (M, K))
   | none => false
 
-/-- **PARTIAL ORDER DIMENSION for height-one orders (fixed K >= 4) is NP-complete.** For every
-fixed `K ≥ 4`, deciding whether a partial order of height one has dimension at most `K` is
-NP-complete. Source: Yannakakis (1982); Felsner, Mustaţă and Pergel (2017). -/
-public theorem_wanted partialOrderDimensionHeightOne_npComplete (K : ℕ) (_hK : 4 ≤ K) :
-    partialOrderDimensionHeightOneDec K ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (partialOrderDimensionHeightOneDec K)
+/-- **PARTIAL ORDER DIMENSION for height-one orders (fixed K >= 4) belongs to NP.** For every fixed
+`K ≥ 4`, the question is whether a partial order of height one has dimension at most `K`. A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted partialOrderDimensionHeightOne_mem_NP (K : ℕ) (_hK : 4 ≤ K) :
+    partialOrderDimensionHeightOneDec K ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PARTIAL ORDER DIMENSION for height-one orders (fixed K >= 4).** For every fixed
+`K ≥ 4`, the question is whether a partial order of height one has dimension at most `K`. The
+reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Yannakakis (1982); Felsner, Mustaţă and Pergel (2017). -/
+public theorem_wanted satDec_polyManyOneRed_partialOrderDimensionHeightOne (K : ℕ) (_hK : 4 ≤ K) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (partialOrderDimensionHeightOneDec K)
 
 end MetaMathlibExt.Complexity.NPComplete.PartialOrderDimensionHeightOne
