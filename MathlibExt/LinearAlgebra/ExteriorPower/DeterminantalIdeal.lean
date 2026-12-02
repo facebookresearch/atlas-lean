@@ -398,7 +398,8 @@ private theorem det_submatrix_mem_orderedMinorIdeal (r : ℕ) (A : Matrix m n R)
         apply Ideal.subset_span
         refine ⟨(Set.powersetCard.ofFinEmbEquiv er,
           Set.powersetCard.ofFinEmbEquiv ec), ?_⟩
-        simp only [Equiv.symm_apply_apply]
+        simpa only [Equiv.symm_apply_apply] using
+          (rfl : (A.submatrix er ec).det = B.det)
       have hmatrix : A.submatrix row col = B.submatrix pr pc := by
         ext i j
         change A (row i) (col j) = A (er (pr i)) (ec (pc j))
@@ -406,10 +407,7 @@ private theorem det_submatrix_mem_orderedMinorIdeal (r : ℕ) (A : Matrix m n R)
       have hdet : (B.submatrix pr pc).det =
           (Equiv.Perm.sign pr : R) * ((Equiv.Perm.sign pc : R) * B.det) := by
         calc
-          (B.submatrix pr pc).det = ((B.submatrix id pc).submatrix pr id).det := by
-            congr 1
-            ext i j
-            rfl
+          (B.submatrix pr pc).det = ((B.submatrix id pc).submatrix pr id).det := rfl
           _ = (Equiv.Perm.sign pr : R) * (B.submatrix id pc).det := Matrix.det_permute pr _
           _ = (Equiv.Perm.sign pr : R) * ((Equiv.Perm.sign pc : R) * B.det) :=
             congrArg (fun x : R => (Equiv.Perm.sign pr : R) * x) (Matrix.det_permute' pc B)
@@ -417,13 +415,13 @@ private theorem det_submatrix_mem_orderedMinorIdeal (r : ℕ) (A : Matrix m n R)
       exact (orderedMinorIdeal r A).mul_mem_left _
         ((orderedMinorIdeal r A).mul_mem_left _ hb)
     · have hdup : ∃ i j, col i = col j ∧ i ≠ j := by
-        simpa only [Function.Injective, not_forall, not_imp] using hc
+        simpa only [Function.Injective, not_forall, not_imp, exists_prop] using hc
       obtain ⟨i, j, hij, hne⟩ := hdup
       have hd : (A.submatrix row col).det = 0 := Matrix.det_zero_of_column_eq hne
         (fun k => congrArg (fun t => A (row k) t) hij)
       exact hd.symm ▸ (orderedMinorIdeal r A).zero_mem
   · have hdup : ∃ i j, row i = row j ∧ i ≠ j := by
-      simpa only [Function.Injective, not_forall, not_imp] using hr
+      simpa only [Function.Injective, not_forall, not_imp, exists_prop] using hr
     obtain ⟨i, j, hij, hne⟩ := hdup
     have hd : (A.submatrix row col).det = 0 := Matrix.det_zero_of_row_eq hne
       (funext fun k => congrArg (fun t => A t (col k)) hij)
