@@ -114,20 +114,6 @@ public theorem distinctEvenParts_distinctOddParts_partsNotTwoModFour_bipartition
       partsNotTwoModFourCount 0 = 1 ∧ distinctPartsBipartitionCount 0 = 1 := by
   decide
 
-/-- **Merca's triangular recurrence for partitions with distinct even parts.** Let
-$\operatorname{ped}(m)$ be the number of partitions of $m$ in which no even part is repeated. For
-every $n \ge 0$, the sum $\sum_{j \ge 0} (-1)^{\lceil j/2 \rceil} \operatorname{ped}(n - j(j+1)/2)$
-over the $j$ with $j(j+1)/2 \le n$ equals $1$ if $n = k(k+1)$ for some integer $k \ge 0$, and $0$
-otherwise.
-
-Source: Deepthi G. and S. Chandankumar, *Linear Relations for Overpartitions into Odd
-Parts*, INTEGERS 26 (2026), Article A60, Theorem 1, quoting M. Merca (via da Silva and Sakai)
-(`integers-2026-A60-thm-1`). -/
-public theorem_wanted distinctEvenParts_triangular_recurrence (n : ℕ) :
-    ∑ j ∈ (Finset.range (n + 1)).filter (fun j => j * (j + 1) / 2 ≤ n),
-        (-1 : ℤ) ^ ((j + 1) / 2) * (distinctEvenPartsCount (n - j * (j + 1) / 2) : ℤ)
-      = if n ∈ (Finset.range (n + 1)).image (fun k => k * (k + 1)) then 1 else 0
-
 /-- **Overpartitions into odd parts from partitions with distinct odd parts.** Let
 $\mathrm{po}(m)$ be the number of overpartitions of $m$ into odd parts and $\mathrm{pod}(m)$
 the number of partitions of $m$ whose odd parts are distinct. For every natural number $n$,
