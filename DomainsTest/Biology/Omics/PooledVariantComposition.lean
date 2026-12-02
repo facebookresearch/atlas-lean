@@ -106,14 +106,17 @@ lemma witness_logLikelihood_centre :
   rw [one_div, Real.log_inv]
   ring
 
-/-- Lemma 1 at `(1/2, 1/2)`: `log (3/32) = 7 * log (1/2) + log 4 + log 3`. -/
-example : log (likelihood witnessP witnessCa witnessCr centre) =
-    logLikelihood witnessP witnessCa witnessCr centre +
-      ∑ i, log ((witnessCa i + witnessCr i).choose (witnessCa i)) := by
+/-- Lemma 1 at `(1/2, 1/2)`: `log (3/32) = 7 * log (1/2) + (log 4 + log 3)`, the constant being
+the logarithms of the binomial coefficients `choose 4 1 = 4` and `choose 3 2 = 3`. -/
+example : log (3 / 32 : ℝ) = 7 * log (1 / 2) + (log 4 + log 3) := by
   have h := concaveOn_logLikelihood_and_mle witnessP witnessP_mem_Icc witnessCa witnessCr
-  refine (h.2.2.1 centre ?_).2
-  rw [witness_effectiveDomain]
-  exact centre_mem_simplex
+  have hD : centre ∈ effectiveDomain witnessP witnessCa witnessCr := by
+    rw [witness_effectiveDomain]
+    exact centre_mem_simplex
+  have h1 := (h.2.2.1 centre hD).2
+  rw [witness_likelihood_centre, witness_logLikelihood_centre] at h1
+  rw [h1]
+  simp [Fin.sum_univ_two, witnessCa, witnessCr]
 
 /-! ### The identity signature: a boundary and a symmetric maximizer -/
 
