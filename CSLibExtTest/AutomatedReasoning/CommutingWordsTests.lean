@@ -15,7 +15,7 @@ import CSLibExt.AutomatedReasoning.CommutingWords
 
 Both directions of `append_comm_iff_exists_flatten_replicate` on concrete words, the cases of
 the empty word, two letters that do not commute, and the consequences for primitive words and
-letters.
+letters. The letters `a` and `b` are written `0` and `1`.
 -/
 
 namespace CommutingWordsTests
@@ -31,7 +31,7 @@ example : ∃ (w : List ℕ) (p q : ℕ),
     [0, 0] = (List.replicate p w).flatten ∧ [0, 0, 0] = (List.replicate q w).flatten :=
   append_comm_iff_exists_flatten_replicate.mp rfl
 
-/-- The empty word commutes with every word, so it is a power of a word that `v` is a power of. -/
+/-- The empty word and any word `v` commute, so both are powers of one word. -/
 example (v : List ℕ) : ∃ (w : List ℕ) (p q : ℕ),
     [] = (List.replicate p w).flatten ∧ v = (List.replicate q w).flatten :=
   append_comm_iff_exists_flatten_replicate.mp (by simp)
