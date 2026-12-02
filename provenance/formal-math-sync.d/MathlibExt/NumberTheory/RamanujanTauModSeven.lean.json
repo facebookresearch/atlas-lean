@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/NumberTheory/RamanujanTauModSeven.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "31b342c6763abb5b1263d708e71ff1ac7384655dd516d43f1b0c10f6d1ec58bf", "rationale": "Move the statement and docstring of `ramanujanTau_succ_modEq_triangular_sum_seven` from WantedExt/NumberTheory/GeneralizedTauRegularPartitionWanted.lean and prove the congruence via Jacobi’s cube identity. Also: Credit the modulo-seventeen proof for the coefficient reindexing and Frobenius expansion."}
+    {"path": "MathlibExt/NumberTheory/RamanujanTauModSeven.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ba8a10acff7cc99246c246f6bd0ea712061109220727b59cc83376cccf4151e9", "rationale": "Move the statement and docstring of `ramanujanTau_succ_modEq_triangular_sum_seven` from WantedExt/NumberTheory/GeneralizedTauRegularPartitionWanted.lean and prove the congruence via Jacobi’s cube identity. Also: Credit the modulo-seventeen proof for the coefficient reindexing and Frobenius expansion. Also: Prove Corollary 8 for positive multiples of seven by showing every contributing triangular weight is divisible by seven."}
   ]
 }

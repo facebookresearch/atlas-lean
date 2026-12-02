@@ -44,6 +44,12 @@ public def IsSelfSimilarCompactSet (K : Set ℝ) (μ : ℕ) (ρ : ℝ) : Prop :=
   1 < ρ ∧ K.Nonempty ∧ IsCompact K ∧ K ⊆ Set.Ici 0 ∧ K.WellFoundedOn (· > ·) ∧
     ρ • derivedSet^[μ] K = K
 
+-- Expose the defining conditions without requiring clients to unfold the predicate.
+public theorem isSelfSimilarCompactSet_iff {K : Set ℝ} {μ : ℕ} {ρ : ℝ} :
+    IsSelfSimilarCompactSet K μ ρ ↔
+      1 < ρ ∧ K.Nonempty ∧ IsCompact K ∧ K ⊆ Set.Ici 0 ∧ K.WellFoundedOn (· > ·) ∧
+        ρ • derivedSet^[μ] K = K := Iff.rfl
+
 /-- **Self-similarity equation.** If $K \subseteq \mathbb{R}$ is a self-similar compact set of
 module $\mu$ and ratio $\rho$, then $\rho K^{(\mu)} = K$, where $K^{(\mu)}$ is the $\mu$-th derived
 set of $K$ (the set of accumulation points, iterated $\mu$ times) and $\rho K^{(\mu)}$ is its
