@@ -60,17 +60,19 @@ open scoped Matrix
 
 namespace MetaMathlibExt
 
-/-- Realizability predicate. -/
+/-- A sequence `u` is realizable when some map `T : X → X` has exactly `u n`
+points fixed by `Tⁿ` for each `n ≥ 1`. -/
 public def IsRealizable (u : ℕ → ℕ) : Prop :=
   ∃ (X : Type) (T : X → X), ∀ n : ℕ, 0 < n →
     ∃ (_ : Finite {x : X // (T^[n]) x = x}),
       Nat.card {x : X // (T^[n]) x = x} = u n
 
-/-- Prime-power part. -/
+/-- The `p`-power part of `u`: `p ^ padicValNat p (u n)`, and `0` where
+`u n = 0`. -/
 public def primePowerPart (u : ℕ → ℕ) (p : ℕ) : ℕ → ℕ :=
   fun n => if u n = 0 then 0 else p ^ padicValNat p (u n)
 
-/-- Local realizability at a prime. -/
+/-- The `p`-power part of `u` is realizable. -/
 public def IsLocallyRealizableAt (u : ℕ → ℕ) (p : ℕ) : Prop :=
   IsRealizable (primePowerPart u p)
 
@@ -1354,7 +1356,8 @@ public theorem isRealizable_of_forall_isLocallyRealizableAt (u : ℕ → ℕ)
     IsRealizable u :=
   lprRealizable_of_forall_prime_local u hu hloc
 
-/-- Lehmer--Pierce sequences are locally realizable at every prime. -/
+/-- Lehmer--Pierce sequences are locally realizable at every prime, for monic
+`f` with `Res(f, Xⁿ − 1) ≠ 0` for all `n ≥ 1`. -/
 public theorem isLocallyRealizableAt_lehmerPierce (f : Polynomial ℤ) (hf : f.Monic)
     (hres : ∀ n : ℕ, 0 < n → Polynomial.resultant f (Polynomial.X ^ n - 1) ≠ 0)
     (p : ℕ) (hp : Nat.Prime p) :
@@ -1362,7 +1365,8 @@ public theorem isLocallyRealizableAt_lehmerPierce (f : Polynomial ℤ) (hf : f.M
       (fun n => Int.natAbs (Polynomial.resultant f (Polynomial.X ^ n - 1))) p :=
   lprLocalRealizable f hf hres p hp
 
-/-- Lehmer--Pierce sequences are realizable. -/
+/-- Lehmer--Pierce sequences are realizable, for monic `f` with
+`Res(f, Xⁿ − 1) ≠ 0` for all `n ≥ 1`. -/
 public theorem isRealizable_lehmerPierce (f : Polynomial ℤ) (hf : f.Monic)
     (hres : ∀ n : ℕ, 0 < n → Polynomial.resultant f (Polynomial.X ^ n - 1) ≠ 0) :
     IsRealizable (fun n => Int.natAbs (Polynomial.resultant f (Polynomial.X ^ n - 1))) :=
@@ -1388,8 +1392,8 @@ public theorem isRealizable_bernoulli_den :
     (fun p hp => lprBernoulliLocal p hp)
 
 /--
-Every Lehmer--Pierce sequence is everywhere locally realizable and hence
-realizable, the Fibonacci sequence is locally realizable at primes congruent
+Every Lehmer--Pierce sequence, for monic `f ∈ ℤ[X]` with `Res(f, Xⁿ − 1) ≠ 0`
+for all `n ≥ 1`, is everywhere locally realizable and hence realizable, the Fibonacci sequence is locally realizable at primes congruent
 to `\pm1` modulo 5, and the denominator sequence of `B_{2n}` is everywhere
 locally realizable and hence realizable.
 
@@ -1401,7 +1405,6 @@ https://cs.uwaterloo.ca/journals/JIS/VOL5/Ward/ward2.tex
 The Lehmer--Pierce term is `|Res(f, X^n - 1)|`; realizability is
 periodic-point counting for an endomorphism.
 
-Proves `Wanted` entry `lehmerPierce_fibonacci_bernoulli_local_realizability`.
 -/
 public theorem lehmerPierce_fibonacci_bernoulli_local_realizability :
     ∀ (f : Polynomial ℤ), f.Monic → 1 ≤ f.natDegree →

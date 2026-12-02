@@ -693,7 +693,6 @@ L. E. J. Brouwer, Beweis der Invarianz der Dimensionenzahl, Math. Ann. 70 (1911)
 10.1007/BF01461154; Munkres, Topology; Hatcher, Alg Top 2B.1; Lean states Euclidean open-subset
 finite-dimensional specialization with nonempty `IsOpen s, t` and `s ≃ₜ t`.
 
-Proves `Wanted` entry `invarianceOfDimension`.
 -/
 public theorem invarianceOfDimension
     {m n : ℕ}
@@ -863,14 +862,14 @@ public theorem invarianceOfDomain_chartedSpace
   exact Filter.mem_of_superset (hVopen.mem_nhds hfxV) hVU
 
 /--
-A continuous injective map between Hausdorff second-countable boundaryless `n`-manifolds of the
-same finite dimension (`finrank ℝ E = finrank ℝ F = n`) is an open map. Source: L. E. J. Brouwer,
+A continuous injective map between Hausdorff second-countable boundaryless
+smooth `n`-manifolds of the same finite dimension (`finrank ℝ E = finrank ℝ F = n`) is an open map.
+Source: L. E. J. Brouwer,
 Beweis der Invarianz des n-dimensionalen Gebiets, Math. Ann. 71 (1911), 305–313, DOI
 10.1007/BF01456846; invariance for manifolds, Hirsch, Differential Topology; J. Lee, Introduction
 to Smooth Manifolds, 2nd ed.; Lean states finite-dimensional boundaryless same-dimension
 specialization.
 
-Proves `Wanted` entry `invarianceOfDomain_manifold`.
 
 Proof: This specializes `invarianceOfDomain_chartedSpace`.
 -/

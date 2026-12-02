@@ -3203,7 +3203,6 @@ Source: H. Seifert 1931 and E. van Kampen 1933; groupoid form Brown, Topology an
 6; Hatcher, Algebraic Topology; nLab Seifert–van Kampen theorem. Lean fundamental-groupoid
 universal-property pushout form.
 
-Proves `Wanted` entry `seifert_vanKampen_fundamentalGroupoid_universalProperty`.
 -/
 public theorem seifert_vanKampen_fundamentalGroupoid_universalProperty
     {X : Type*} [TopologicalSpace X] {U V : Set X}

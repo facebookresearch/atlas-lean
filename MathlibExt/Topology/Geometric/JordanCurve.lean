@@ -2455,7 +2455,6 @@ disjoint union of two open connected sets, one bounded and one unbounded, each w
 `range f`. Source: C. Jordan, Cours d'analyse 1887, Jordan curve theorem; Munkres, Topology 2nd
 ed.; Hatcher, Algebraic Topology, bounded/unbounded components.
 
-Proves `Wanted` entry `jordan_curve_separation`.
 -/
 public theorem jordan_curve_separation
     (f : Metric.sphere (0 : ℂ) 1 → ℂ)

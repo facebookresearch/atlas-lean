@@ -24,9 +24,7 @@ from `F` through which every homomorphism from `F` to an `A`-group factors uniqu
 homomorphism compatible with the exponentiations; it exists and is unique up to
 `A`-isomorphism (Myasnikov, Remeslennikov 1994).
 
-These declarations were relocated unchanged, apart from the namespace, from the statement of the
-Kourovka Notebook Problem 13.39(b) conjecture entry, so that the Kourovka Notebook statements
-that use them share one definition.
+The Kourovka Notebook statements that use these declarations share one definition.
 -/
 
 namespace ExponentialGroup
