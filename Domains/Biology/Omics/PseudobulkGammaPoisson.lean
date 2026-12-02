@@ -55,7 +55,7 @@ surely. Every moment below is derived from this law.
 
 ## Main result
 
-`threeStage_pseudobulk`:
+`threeStageLaw_pseudobulk`:
 
 * `E θ = q`, `Var θ = α * q²`, and given `θ = t > 0` each `λ_c` has mean `t` and variance
   `σ² * t²`;
@@ -173,7 +173,7 @@ lemma cellKernel_apply {σ : ℝ} (hσ : σ ≠ 0) (θ : ℝ) :
   rfl
 
 -- For `θ > 0`, the cell-level kernel at `θ` is the product of the gamma laws with shape `σ⁻²`
--- and scale `θ σ²` (rate `(θ σ²)⁻¹`), as the page states.
+-- and scale `θ σ²` (rate `(θ σ²)⁻¹`), the cell-level law of the source.
 lemma cellKernel_apply_of_pos {σ θ : ℝ} (hσ : σ ≠ 0) (hθ : 0 < θ) :
     cellKernel σ C θ = Measure.pi fun _ : Fin C => gammaMeasure (σ ^ 2)⁻¹ (θ * σ ^ 2)⁻¹ := by
   have h : 0 < (σ ^ 2)⁻¹ := inv_pos.2 (by positivity)
@@ -205,19 +205,19 @@ private lemma integrable_of_abs_le {β : Type*} {_ : MeasurableSpace β} {μ : M
   ⟨hm, HasFiniteIntegral.of_bounded (ae_of_all _ fun x => (Real.norm_eq_abs _).le.trans (h x))⟩
 
 -- The Poisson mean and second moment as lower Lebesgue integrals.
-lemma lintegral_ofReal_poissonMeasure (r : ℝ≥0) :
+private lemma lintegral_ofReal_poissonMeasure (r : ℝ≥0) :
     ∫⁻ n, ENNReal.ofReal n ∂poissonMeasure r = ENNReal.ofReal r := by
   rw [← ofReal_integral_eq_lintegral_ofReal (integrable_natCast_poissonMeasure r)
     (ae_of_all _ fun n => Nat.cast_nonneg n), integral_natCast_poissonMeasure]
 
-lemma lintegral_ofReal_sq_poissonMeasure (r : ℝ≥0) :
+private lemma lintegral_ofReal_sq_poissonMeasure (r : ℝ≥0) :
     ∫⁻ n, ENNReal.ofReal ((n : ℝ) ^ 2) ∂poissonMeasure r = ENNReal.ofReal (r + r ^ 2) := by
   rw [← ofReal_integral_eq_lintegral_ofReal (integrable_natCast_sq_poissonMeasure r)
     (ae_of_all _ fun n => by positivity), integral_natCast_sq_poissonMeasure]
 
 -- Poisson expectations of a function bounded by `B` are `2 B`-Lipschitz in the mean: write
 -- `Po(x + z)` as `Po(x) ∗ Po(z)`; the extra count is nonzero with probability `1 - e^{-z} ≤ z`.
-lemma abs_integral_poissonMeasure_sub_le {f : ℕ → ℝ} {B : ℝ} (hf : ∀ n, |f n| ≤ B)
+private lemma abs_integral_poissonMeasure_sub_le {f : ℕ → ℝ} {B : ℝ} (hf : ∀ n, |f n| ≤ B)
     {x y : ℝ≥0} (hxy : x ≤ y) :
     |∫ n, f n ∂poissonMeasure y - ∫ n, f n ∂poissonMeasure x| ≤ 2 * B * ((y : ℝ) - x) := by
   obtain ⟨z, rfl⟩ : ∃ z, y = x + z := ⟨y - x, (add_tsub_cancel_of_le hxy).symm⟩
@@ -679,7 +679,7 @@ lemma mean_variance_of_hasLaw (hα : 0 < α) (hq : 0 < q) (hσ : σ ≠ 0) {s : 
 /-! ### Many cells -/
 
 -- Under the growth conditions, `C ∑ s_c² / s² → k₂ / k₁²`.
-lemma tendsto_mul_ratio {s : ∀ C : ℕ, Fin C → ℝ} {k₁ k₂ : ℝ} (hk₁ : 0 < k₁)
+private lemma tendsto_mul_ratio {s : ∀ C : ℕ, Fin C → ℝ} {k₁ k₂ : ℝ} (hk₁ : 0 < k₁)
     (h₁ : Tendsto (fun C : ℕ => (∑ c, s C c) / C) atTop (𝓝 k₁))
     (h₂ : Tendsto (fun C : ℕ => (∑ c, s C c ^ 2) / C) atTop (𝓝 k₂)) :
     Tendsto (fun C : ℕ => C * ((∑ c, s C c ^ 2) / (∑ c, s C c) ^ 2)) atTop
@@ -694,7 +694,7 @@ lemma tendsto_mul_ratio {s : ∀ C : ℕ, Fin C → ℝ} {k₁ k₂ : ℝ} (hk�
   · simp [hS]
   · field_simp
 
-lemma tendsto_ratio {s : ∀ C : ℕ, Fin C → ℝ} {k₁ k₂ : ℝ} (hk₁ : 0 < k₁)
+private lemma tendsto_ratio {s : ∀ C : ℕ, Fin C → ℝ} {k₁ k₂ : ℝ} (hk₁ : 0 < k₁)
     (h₁ : Tendsto (fun C : ℕ => (∑ c, s C c) / C) atTop (𝓝 k₁))
     (h₂ : Tendsto (fun C : ℕ => (∑ c, s C c ^ 2) / C) atTop (𝓝 k₂)) :
     Tendsto (fun C : ℕ => (∑ c, s C c ^ 2) / (∑ c, s C c) ^ 2) atTop (𝓝 0) := by
@@ -707,7 +707,7 @@ lemma tendsto_ratio {s : ∀ C : ℕ, Fin C → ℝ} {k₁ k₂ : ℝ} (hk₁ : 
   simp only [Function.comp_apply]
   field_simp
 
-lemma isBigO_ratio {s : ∀ C : ℕ, Fin C → ℝ} {k₁ k₂ : ℝ} (hk₁ : 0 < k₁)
+private lemma isBigO_ratio {s : ∀ C : ℕ, Fin C → ℝ} {k₁ k₂ : ℝ} (hk₁ : 0 < k₁)
     (h₁ : Tendsto (fun C : ℕ => (∑ c, s C c) / C) atTop (𝓝 k₁))
     (h₂ : Tendsto (fun C : ℕ => (∑ c, s C c ^ 2) / C) atTop (𝓝 k₂)) :
     (fun C : ℕ => (∑ c, s C c ^ 2) / (∑ c, s C c) ^ 2) =O[atTop] fun C : ℕ => (C : ℝ)⁻¹ := by
@@ -970,7 +970,7 @@ distributed by `cellKernel σ C θ`, independent gamma with shape `σ⁻²` and 
 
 Thurman, Ratcliff, Chimenti and Pezzulo, Bioinformatics 37 (2021), 3243–3251, Section 2.1 (the
 model) and Section 2.2 (Theorem 1 and its proof). -/
-theorem threeStage_pseudobulk {R : ℕ} {α q : ℝ} (hα : 0 < α) (x β : Fin R → ℝ)
+theorem threeStageLaw_pseudobulk {R : ℕ} {α q : ℝ} (hα : 0 < α) (x β : Fin R → ℝ)
     (hq : q = Real.exp (∑ r, x r * β r)) :
     (∀ {C : ℕ} {σ : ℝ} {s : Fin C → ℝ}, 0 < σ → (∀ c, 0 < s c) →
       ∀ {Ω : Type u} [MeasurableSpace Ω] {P : Measure Ω} {θ : Ω → ℝ} {l : Ω → Fin C → ℝ}

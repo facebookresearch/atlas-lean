@@ -62,12 +62,35 @@ example : countKernel (fun _ : Fin 1 => (1 : ℝ)) (fun _ => -1) =
   funext _
   rw [Real.toNNReal_of_nonpos (by norm_num)]
 
+/-- The mean-one cell factors: a probability law with coordinate mean `1` and variance `σ² = 4`. -/
+example : IsProbabilityMeasure (cellFactorLaw 2 3) :=
+  isProbabilityMeasure_cellFactorLaw two_ne_zero
+
+example : ∫ g, g 0 ∂cellFactorLaw 2 3 = 1 :=
+  integral_eval_cellFactorLaw two_ne_zero 0
+
+example : Var[fun g : Fin 3 → ℝ => g 2; cellFactorLaw 2 3] = 4 := by
+  rw [variance_eval_cellFactorLaw two_ne_zero 2]
+  norm_num
+
+/-- The two-stage kernel `θ ↦ Poisson(S * θ)` at `S = 2`, `θ = 3`, and the two-stage identity: the
+negative binomial law with size `1` and mean `2` is its mixture over `θ ~ subjectLaw 1 1`. -/
+example : subjectPoissonKernel 2 3 = poissonMeasure 6 := by
+  simp only [subjectPoissonKernel, Kernel.comap_apply, poissonMeasureKernel_apply]
+  congr 1
+  norm_num [Real.toNNReal_ofNat]
+
+example : negBinomialMeasure 1 2 = subjectPoissonKernel 2 ∘ₘ subjectLaw 1 1 := by
+  have h := negBinomialMeasure_eq_comp (α := 1) (q := 1) one_pos one_pos (S := 2) zero_le_two
+  norm_num at h
+  exact h
+
 example : IsProbabilityMeasure (threeStageLaw 1 2 1 fun _ : Fin 3 => (1 : ℝ)) :=
   isProbabilityMeasure_threeStageLaw one_pos two_pos one_ne_zero _
 
 /-! ### Non-vacuity of the theorem
 
-The coordinates of the joint law realize the model, so each clause of `threeStage_pseudobulk`
+The coordinates of the joint law realize the model, so each clause of `threeStageLaw_pseudobulk`
 applies to them. With no covariates `q = exp 0 = 1`. -/
 
 /-- The coordinates of `threeStageLaw` follow the model. -/
@@ -81,7 +104,7 @@ variance `2 + (1 + 1 * 2 * 2 / 4) * 2² = 10`. -/
 example :
     ∫ x, ∑ c, (x.2 c : ℝ) ∂threeStageLaw 1 1 1 (fun _ : Fin 2 => (1 : ℝ)) = 2 ∧
       Var[fun x => ∑ c, (x.2 c : ℝ); threeStageLaw 1 1 1 fun _ : Fin 2 => (1 : ℝ)] = 10 := by
-  have h := (threeStage_pseudobulk.{0} (α := 1) (q := 1) one_pos (Fin.elim0 : Fin 0 → ℝ)
+  have h := (threeStageLaw_pseudobulk.{0} (α := 1) (q := 1) one_pos (Fin.elim0 : Fin 0 → ℝ)
     Fin.elim0 (by simp)).1 (C := 2) (σ := 1) (s := fun _ => 1) one_pos (fun _ => one_pos)
     (Ω := (ℝ × (Fin 2 → ℝ)) × (Fin 2 → ℕ)) (θ := fun x => x.1.1) (l := fun x => x.1.2)
     (K := fun x => x.2) HasLaw.id
@@ -106,7 +129,7 @@ example : Tendsto (fun C : ℕ => C * ((∑ _c : Fin C, (1 : ℝ) ^ 2) / (∑ _c
     simp [this]
   have h₁ : Tendsto (fun C : ℕ => (C : ℝ)⁻¹ * ∑ _c : Fin C, (1 : ℝ)) atTop (𝓝 1) := by
     simpa using hev 1 rfl
-  have h := ((threeStage_pseudobulk.{0} (α := 1) (q := 1) one_pos (Fin.elim0 : Fin 0 → ℝ)
+  have h := ((threeStageLaw_pseudobulk.{0} (α := 1) (q := 1) one_pos (Fin.elim0 : Fin 0 → ℝ)
     Fin.elim0 (by simp)).2.1 (s := fun _ _ => 1) (fun _ _ => one_pos) one_pos h₁
     (hev 1 rfl)).2.1
   simpa using h
@@ -116,7 +139,7 @@ factor `1` and `α = q = 1`: the limit has size `1` and mean `2`. -/
 example (f : ℕ →ᵇ ℝ) :
     Tendsto (fun σ => ∫ x, f (∑ c, x.2 c) ∂threeStageLaw 1 1 σ fun _ : Fin 2 => (1 : ℝ))
       (𝓝[>] 0) (𝓝 (∫ n, f n ∂negBinomialMeasure 1 2)) := by
-  have h := (threeStage_pseudobulk.{0} (α := 1) (q := 1) one_pos (Fin.elim0 : Fin 0 → ℝ)
+  have h := (threeStageLaw_pseudobulk.{0} (α := 1) (q := 1) one_pos (Fin.elim0 : Fin 0 → ℝ)
     Fin.elim0 (by simp)).2.2 (C := 2) (s := fun _ => 1) (fun _ => one_pos)
     (Ω := fun _ => (ℝ × (Fin 2 → ℝ)) × (Fin 2 → ℕ))
     (P := fun σ => threeStageLaw 1 1 σ fun _ : Fin 2 => (1 : ℝ))
