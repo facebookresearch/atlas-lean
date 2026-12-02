@@ -35,9 +35,9 @@ three boundary points.
 
 ## Main results
 
-* `EnclosingDisk.isMinimum_iff`: a closed disk containing a nonempty finite set `S` is of minimum
-  radius exactly when every closed half-plane bounded by a line through its centre contains a point
-  of `S` on its boundary circle.
+* `EnclosingDisk.isMinimum_empty_iff`: a closed disk containing a nonempty finite set `S` is of
+  minimum radius exactly when every closed half-plane bounded by a line through its centre contains
+  a point of `S` on its boundary circle.
 * `EnclosingDisk.IsMinimum.boundary_structure`: the claim of the source.
 * `card_filter_dist_eq_le_three`: if no four points of `S` lie on a common circle, at most three
   lie on any circle.
@@ -117,7 +117,10 @@ private theorem isMinimum_of_forall_exists_boundary_inner_nonpos (hB : B.Feasibl
   exact ((pow_le_pow_iff_left₀ B.radius_nonneg dist_nonneg two_ne_zero).mp hsq).trans
     (he.1 t ht)
 
-theorem isMinimum_iff (hS : S.Nonempty) :
+-- A closed disk is of minimum radius among those containing a nonempty finite set `S` exactly when
+-- it contains `S` and every closed half-plane `⟪x - B.center, u⟫ ≤ 0` holds a point of `S` on its
+-- boundary circle.
+theorem isMinimum_empty_iff (hS : S.Nonempty) :
     B.IsMinimum S ∅ ↔ B.Feasible S ∅ ∧
       ∀ u : Plane, ∃ t ∈ S, dist t B.center = B.radius ∧ ⟪t - B.center, u⟫ ≤ 0 :=
   ⟨fun hB => ⟨hB.1, hB.exists_boundary_inner_nonpos hS⟩,
