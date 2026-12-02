@@ -9,3 +9,4 @@
 - [CONSECUTIVE ONES MATRIX AUGMENTATION belongs to NP](consecutive-ones-matrix-augmentation-mem.md)
 - [SAT reduces to CONSECUTIVE ONES MATRIX AUGMENTATION](sat-dec-poly-many-one-red-consecutive-on.md)
 - [CONSECUTIVE ONES MATRIX AUGMENTATION is NP-complete](consecutive-ones-matrix-augmentation-np.md)
+- [CIRCULAR ONES MATRIX AUGMENTATION](circular-ones-matrix-augmentation/README.md)
