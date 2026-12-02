@@ -47,13 +47,14 @@ The formula is defined on all reals by total division; only positive inputs are 
 def planckDensity (h c k ν T : ℝ) : ℝ :=
   (8 * Real.pi * h * ν ^ 3 / c ^ 3) / (Real.exp (h * ν / (k * T)) - 1)
 
-/-- Wien spectral energy density (particle approximation) for positive `h, c, k, ν, T`.
-Its total real extension, including division by zero, carries no such interpretation. -/
+/-- Wien spectral energy density for positive `h, c, k, ν, T`. It approximates the Planck
+density when `x = hν/(kT)` is large (`x ≫ 1`). Only the formula extends to all real inputs. -/
 def wienDensity (h c k ν T : ℝ) : ℝ :=
   (8 * Real.pi * h * ν ^ 3 / c ^ 3) * Real.exp (-(h * ν / (k * T)))
 
-/-- Rayleigh–Jeans spectral energy density (wave approximation) for positive `c, k, ν, T`.
-The expression is total on the reals, without a physical interpretation outside this domain. -/
+/-- Rayleigh–Jeans spectral energy density for positive `c, k, ν, T`. For `h > 0` it
+approximates the Planck density when `x = hν/(kT)` is small (`x ≪ 1`). The formula itself
+is independent of `h` and is defined for all real inputs. -/
 def rayleighJeansDensity (c k ν T : ℝ) : ℝ :=
   8 * Real.pi * ν ^ 2 * k * T / c ^ 3
 
@@ -155,9 +156,11 @@ theorem wave_particle_ratio {h c k ν T : ℝ}
   unfold waveTerm particleTerm planckDensity
   field_simp [Real.pi_ne_zero, hd.ne']
 
-/-- For positive `h, c, k, ν, T`, the ratio is below one exactly on the Wien side, equals
-one at the crossover, and exceeds one exactly on the Rayleigh–Jeans side. These comparisons
-are physical-domain statements, not properties of the total extensions at zero. -/
+/-- For positive `h, c, k, ν, T`, set `x = hν/(kT)`. The particle term exceeds the wave
+term when `x > log 2`; they are equal at `x = log 2`, and the wave term exceeds the particle
+term when `x < log 2`. This compares the physical Planck fluctuation terms, not their total
+extensions at zero. The equality is not an accuracy threshold for the Wien (`x ≫ 1`) or
+Rayleigh–Jeans (`x ≪ 1`) approximation. -/
 theorem fluctuation_crossover {h c k ν T : ℝ}
     (hh : 0 < h) (hc : 0 < c) (hk : 0 < k) (hν : 0 < ν) (hT : 0 < T) :
     let r := waveTerm h c k ν T / particleTerm h c k ν T
@@ -260,20 +263,22 @@ private theorem terms_continuousAt {h c k ν T : ℝ}
   exact ⟨(by fun_prop : ContinuousAt (fun f : ℝ => h * f) ν).mul hp,
     (continuousAt_const.div (by fun_prop) (by dsimp; positivity)).mul (hp.pow 2)⟩
 
-/-- Continuum mean energy of a band `[a,b]` in volume `V`: integrate the spectral density,
-then multiply by `V`. Physical inputs satisfy `h, c, k, T, V > 0` and `0 < a ≤ b`; elsewhere
-this is the total oriented-integral expression, not a statement about a cavity spectrum. -/
+/-- Continuum mean energy in a physical band `0 < a < b` for `h, c, k, T, V > 0`:
+integrate the spectral density and multiply by the volume `V`. When `a = b`, the zero-width
+extension gives zero. The oriented integral is defined on all reals, not as a cavity mode sum. -/
 def bandMean (h c k V a b T : ℝ) : ℝ := V * ∫ f in a..b, planckDensity h c k f T
 
-/-- Continuum variance of the energy in `[a,b]` for independent thermal photon modes in
-volume `V`. For `h, c, k, T, V > 0` and `0 < a ≤ b`, integrate both variance densities;
-the all-real extension by oriented integration has no model interpretation in general. -/
+/-- Continuum energy variance in a physical band `0 < a < b` for `h, c, k, T, V > 0`.
+Independent thermal photon modes motivate integrating the particle and wave variance densities
+and multiplying by `V`. The zero-width extension at `a = b` gives zero; the oriented integral
+is defined on all reals without a physical interpretation in general. -/
 def bandVariance (h c k V a b T : ℝ) : ℝ :=
   V * ∫ f in a..b, particleTerm h c k f T + waveTerm h c k f T
 
-/-- For positive `h, c, k, T, V` and `0 < a ≤ b`, independent continuum modes contribute
-additively: the band variance is the sum of the integrated particle and wave contributions.
-The total expressions also allow other inputs, which do not describe this physical band. -/
+/-- For `h, c, k, T, V > 0` and `0 < a ≤ b`, the variance integral splits by linearity
+into its particle and wave integrals. Independent photon modes motivate the variance model for
+the physical band `0 < a < b`; the proof uses linearity, not probabilistic independence.
+At `a = b` the identity extends to zero width, where the band mean and variance both vanish. -/
 theorem bandVariance_split {h c k V a b T : ℝ}
     (hh : 0 < h) (_hc : 0 < c) (hk : 0 < k) (_hV : 0 < V) (ha : 0 < a) (hab : a ≤ b)
     (hT : 0 < T) :
@@ -318,9 +323,9 @@ private theorem hasDerivAt_bandIntegral {h c k a b T : ℝ}
   intro f hf
   exact (hasDerivAt_planckDensity hh hc hk (ha.trans hf.1) hT).deriv
 
-/-- For positive `h, c, k, V, T` and `0 < a ≤ b`, the continuum band variance is the
-scaled temperature derivative of the band mean. The integral endpoints stay fixed; this is
-not a claim about derivatives at nonphysical inputs to the total expressions. -/
+/-- For `h, c, k, V, T > 0` and fixed `0 < a ≤ b`, the scaled temperature derivative of
+the band mean equals the band variance. The physical band has `0 < a < b`. At `a = b` the
+identity extends to zero width: both the band mean and variance vanish for every temperature. -/
 theorem band_fluctuation {h c k V a b T : ℝ}
     (hh : 0 < h) (hc : 0 < c) (hk : 0 < k) (_hV : 0 < V) (ha : 0 < a) (hab : a ≤ b)
     (hT : 0 < T) :
