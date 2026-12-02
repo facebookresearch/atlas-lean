@@ -8,8 +8,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Chemistry.Kinetics.ButlerVolmer
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
 
 /-!
 # Butler–Volmer regression checks
