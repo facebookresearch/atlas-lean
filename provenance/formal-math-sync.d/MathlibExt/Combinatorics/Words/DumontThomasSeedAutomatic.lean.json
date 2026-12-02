@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Words/DumontThomasSeedAutomatic.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f78bfc0bb3573eaac39ac7e7c71fe625e843f9ae9370288a2756c4fa26731f0b", "rationale": "Move and prove the seed automaton evaluation theorem from DumontThomasNumerationWanted."}
+  ]
+}
