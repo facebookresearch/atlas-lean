@@ -26,12 +26,17 @@ private theorem unit_spectral_order : wienDensity 1 1 1 1 1 < planckDensity 1 1 
   density_bounds zero_lt_one zero_lt_one zero_lt_one zero_lt_one zero_lt_one
 
 -- At h = log 2 and unit frequency and kT, the occupation is exactly one.
+private theorem occupation_at_log_two : occupation (Real.log 2) 1 1 1 = 1 := by
+  norm_num [occupation, Real.exp_log (show (0 : ℝ) < 2 by norm_num)]
+
+-- The particle and wave terms coincide at the same crossover.
 private theorem equal_terms_at_log_two : (Real.log 2 * 1 / (1 * 1) : ℝ) = Real.log 2 ∧
     waveTerm (Real.log 2) 1 1 1 1 = particleTerm (Real.log 2) 1 1 1 1 := by
   have hh : 0 < Real.log 2 := Real.log_pos (by norm_num)
   have hc := (fluctuation_crossover hh zero_lt_one zero_lt_one zero_lt_one zero_lt_one).2.1
   have hp : 0 < particleTerm (Real.log 2) 1 1 1 1 := by
-    simp [particleTerm, planckDensity, Real.exp_log (show (0 : ℝ) < 2 by norm_num)]
+    simp only [particleTerm, planckDensity, one_pow, mul_one, div_one,
+      Real.exp_log (show (0 : ℝ) < 2 by norm_num)]
     positivity
   exact ⟨by simp, (div_eq_one_iff_eq hp.ne').mp (hc.mpr (by simp))⟩
 
@@ -44,7 +49,19 @@ private theorem derivative_at_log_two :
   field_simp [Real.pi_ne_zero]
   ring
 
--- The continuum integral of f² on [1,2] is not its unit-width left-endpoint rectangle.
+-- A zero-width band has neither mean energy nor variance.
+private theorem zero_width_band :
+    bandMean 1 1 1 1 1 1 1 = 0 ∧ bandVariance 1 1 1 1 1 1 1 = 0 := by
+  simp [bandMean, bandVariance]
+
+-- On [1, 2] at unit parameters, the temperature derivative of the mean equals the variance.
+private theorem unit_band_fluctuation :
+    deriv (bandMean 1 1 1 1 1 2) 1 = bandVariance 1 1 1 1 1 2 1 := by
+  simpa only [one_pow, one_mul] using
+    (band_fluctuation (a := 1) (b := 2) zero_lt_one zero_lt_one zero_lt_one zero_lt_one
+      zero_lt_one (by norm_num) zero_lt_one)
+
+-- The continuum integral of the mode density 8πf² on [1, 2] exceeds its left-endpoint rectangle.
 private theorem strict_mode_rectangle : modeDensity 1 1 < ∫ f in (1 : ℝ)..2, modeDensity 1 f := by
   simpa only [one_mul, show (2 : ℝ) - 1 = 1 by norm_num, mul_one] using
     (band_mode_count (c := 1) (V := 1) (a := 1) (b := 2)
