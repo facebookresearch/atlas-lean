@@ -16,14 +16,6 @@ $n > 1$ its slope at $C_e = 0^+$ is infinite, so it does not reduce to Henry's l
 
 Undergraduate level. Freundlich fits accompany Langmuir fits in most liquid-phase uptake studies of metal–organic frameworks, where a better Freundlich fit at high concentration is read as site heterogeneity.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 The law is a fitting model, not derived from a site model; the limiting statements follow from the power function.
