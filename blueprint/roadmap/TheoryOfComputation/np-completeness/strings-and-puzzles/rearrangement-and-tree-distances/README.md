@@ -19,6 +19,8 @@
 - [Well-formed instances of DCJ MEDIAN](well-formed-3.md)
 - [Feasible instances of DCJ MEDIAN](dcjmedian-feasible.md)
 - [DCJ MEDIAN as a decision problem](dcj-median-dec.md)
+- [DCJ MEDIAN for multichromosomal genomes belongs to NP](dcj-median-mem-np.md)
+- [SAT reduces to DCJ MEDIAN for multichromosomal genomes](sat-dec-poly-many-one-red-dcj-median.md)
 - [DCJ MEDIAN is NP-complete](dcj-median-np-complete.md)
 - [Instances of EXEMPLAR BREAKPOINT DISTANCE](exemplar-breakpoint-distance-instance.md)
 - [Opposite signed gene](neg.md)
