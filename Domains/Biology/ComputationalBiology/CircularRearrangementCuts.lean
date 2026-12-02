@@ -175,7 +175,8 @@ lemma mem_cuts {α : Perm (SignedPos n)} {i : ZMod n} :
   simp only [cuts, mem_filter, mem_univ, true_and]
 
 theorem cuts_eq_compl_fix (α : Perm (SignedPos n)) :
-    cuts α = univ.filter fun i => (α⁻¹ * (nextPos n)⁻¹ * α * nextPos n) (i, false) ≠ (i, false) := by
+    cuts α =
+      univ.filter fun i => (α⁻¹ * (nextPos n)⁻¹ * α * nextPos n) (i, false) ≠ (i, false) := by
   ext i
   rw [mem_cuts, mem_filter_univ, Perm.mul_apply, Perm.mul_apply, Perm.mul_apply, ne_eq, ne_eq,
     Perm.inv_eq_iff_eq, Perm.inv_eq_iff_eq]
@@ -217,7 +218,8 @@ lemma dihedralPerm_eq_of_apply_eq {g h : DihedralGroup n} {x : SignedPos n}
 
 omit [NeZero n] in
 lemma dihedralHom_injective : Function.Injective (dihedralHom n) := fun _ _ e =>
-  dihedralPerm_eq_of_apply_eq (x := (0, false)) (congrArg (fun d : hyperoctahedral n => d.1 (0, false)) e)
+  dihedralPerm_eq_of_apply_eq (x := (0, false))
+    (congrArg (fun d : hyperoctahedral n => d.1 (0, false)) e)
 
 omit [NeZero n] in
 theorem card_dihedral : Nat.card (dihedral n) = 2 * n := by
@@ -811,7 +813,8 @@ theorem binomial_inversion (A F : ℕ → ℤ)
     rw [Finset.sum_Ico_eq_sum_range]
     have e : ∀ t ∈ range (k + 1 - i),
         (-1 : ℤ) ^ (k - (i + t)) * (k.choose (i + t) : ℤ) * ((i + t).choose i * A i) =
-          ((k.choose i : ℤ) * A i) * ((1 : ℤ) ^ t * (-1) ^ (k - i - t) * ((k - i).choose t : ℤ)) := by
+          ((k.choose i : ℤ) * A i) *
+            ((1 : ℤ) ^ t * (-1) ^ (k - i - t) * ((k - i).choose t : ℤ)) := by
       intro t _
       have h1 : k.choose (i + t) * (i + t).choose i = k.choose i * (k - i).choose t := by
         rw [Nat.choose_mul (by omega), Nat.add_sub_cancel_left]
@@ -1018,7 +1021,9 @@ lemma bT_Q {x p y v : ℕ} {fx fy : Bool} (h1 : x + p + y ≤ v) :
   simp [bTarget, bSign, show ¬ v < x by omega, show ¬ v < x + p by omega,
     show ¬ v < x + p + y by omega]
 
--- Cuts of a block interchange `X P Y Q ↦ Y' P X' Q`, by offset from its start.
+-- Cuts of a block interchange `X P Y Q ↦ Y' P X' Q`, by offset from its start. Each case ends
+-- with `simp` and arithmetic on what it leaves, which differs between the cases.
+set_option linter.flexible false in
 lemma mem_cuts_swapPerm_interchange {x p y : ℕ} {fx fy : Bool} (h : x + p + y ≤ n)
     (hx : 0 < x) (hy : 0 < y) (hxy : x + y < n) (i : ZMod n) :
     i ∈ cuts (swapPerm x p y fx fy h) ↔
@@ -1503,7 +1508,8 @@ lemma genome_interchange_eq_inversion_left (s : ZMod n) {x y : ℕ} (h : x + 0 +
     simp only [and_true, not_true_eq_false, and_false, false_or, lt_irrefl]
     constructor <;> intro hv <;> omega
   · change allCut (cuts (segPerm s x 0 y true true h).1).card = 1
-    rw [card_cuts_interchange s h hx hy hxy, ite_eq_left (Or.inl rfl), ite_eq_left ⟨rfl, rfl⟩, allCut_two]
+    rw [card_cuts_interchange s h hx hy hxy, ite_eq_left (Or.inl rfl), ite_eq_left ⟨rfl, rfl⟩,
+      allCut_two]
 
 lemma genome_interchange_eq_inversion_right (s : ZMod n) {x p y : ℕ} (h : x + p + y ≤ n)
     (hx : 0 < x) (hy : 0 < y) (hxy : x + y < n) (hq : x + p + y = n) :
@@ -1536,7 +1542,8 @@ lemma genome_interchange_eq_inversion_right (s : ZMod n) {x p y : ℕ} (h : x + 
       · exact Or.inr ⟨h1, hp⟩
       · exact Or.inl ⟨h1, by omega⟩
   · change allCut (cuts (segPerm s x p y true true h).1).card = 1
-    rw [card_cuts_interchange s h hx hy hxy, ite_eq_left (Or.inr hq), ite_eq_left ⟨rfl, rfl⟩, allCut_two]
+    rw [card_cuts_interchange s h hx hy hxy, ite_eq_left (Or.inr hq), ite_eq_left ⟨rfl, rfl⟩,
+      allCut_two]
 
 -- Not every rearrangement with four cuts is a block interchange.
 theorem exists_four_cuts_not_blockInterchange (hn : 4 ≤ n) :
