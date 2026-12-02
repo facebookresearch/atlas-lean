@@ -315,15 +315,16 @@ private def middleDetect : M.homology (-1) ⟶ K.X 0 :=
     zeroIncomingDecode P (-1) (P_d (c.prev (-1)) (-1)) ≫ (shiftX (-1)).hom
 
 private theorem middle_value : middleDetect.hom middleClass = (3 : ZMod 9) := by
-  have hm : middleMap ≫ S.g.f (-1) = q ≫ x₃ := Category.assoc _ _ _
-  have hmap := cycleClass_map S.g (-1) 0 nextMinusOne middleMap middle_closed (1 : K.X 0)
+  let v : M ⟶ P := S.g
+  have hm : middleMap ≫ v.f (-1) = q ≫ x₃ := Category.assoc _ _ _
+  have hmap := cycleClass_map v (-1) 0 nextMinusOne middleMap middle_closed (1 : K.X 0)
   have hv := zeroIncomingDecode_value P (-1) 0 nextMinusOne (P_d (c.prev (-1)) (-1))
-    (middleMap ≫ S.g.f (-1))
+    (middleMap ≫ v.f (-1))
     (by rw [P_d, comp_zero])
     (1 : K.X 0)
   change (shiftX (-1)).hom.hom
     ((zeroIncomingDecode P (-1) (P_d (c.prev (-1)) (-1))).hom
-      ((HomologicalComplex.homologyMap S.g (-1)).hom
+      ((HomologicalComplex.homologyMap v (-1)).hom
         (cycleClass M (-1) 0 nextMinusOne middleMap middle_closed (1 : K.X 0)))) =
       (3 : ZMod 9)
   rw [hmap, hv, hm, x₃_projection]
