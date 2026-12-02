@@ -34,14 +34,14 @@ have the parity of their indices on the summation interval and `-1 < v.re`.
 
 ## References
 
-* I. Gradshteyn and I. Ryzhik, *Table of Integrals, Series, and Products*, 7th edition,
-  Elsevier, 2007, entry 3.621.5 (the beta integral credited in Adegoke's Lemma 1).
 * Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related Sums*,
   INTEGERS 26 (2026), Article A19, pp. 1–24: Corollary 2, equation (16) (p. 7);
   Theorem 11, part 2, equation (38) (p. 13), using Lemma 1 (equations (10) and (11));
   Corollary 3; Theorem 15, equation (50) (p. 17); Theorem 17, first identity (p. 18);
   and Proposition 7, equation (62) (p. 23).
   https://math.colgate.edu/~integers/aa19/aa19.pdf.
+* I. Gradshteyn and I. Ryzhik, *Table of Integrals, Series, and Products*, 7th edition,
+  Elsevier, 2007, entry 3.621.5 (the beta integral credited in Adegoke's Lemma 1).
 -/
 
 namespace MetaMathlibExt
