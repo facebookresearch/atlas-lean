@@ -14,8 +14,6 @@ public meta import CSLibExt.Algorithms.Lean.DynamicProgramming.OptimalBST.Basic
 public meta import Cslib.Algorithms.Lean.TimeM
 public import Mathlib.Algebra.Order.Field.Rat
 public meta import Mathlib.Algebra.Order.Field.Rat
-public import Mathlib.Data.Int.Order.Basic
-public import Mathlib.Tactic.IntervalCases
 
 /-!
 # Tests for the quadrangle inequality and the interval recurrence
@@ -43,7 +41,7 @@ open Cslib.Algorithms.Lean.KnuthYao
 #check @intervalCost_congr
 #check @largestOptimalRoot
 #check @largestOptimalRoot_mem
-#check @largestOptimalRoot_le
+#check @largestOptimalRoot_minimizes
 #check @intervalCost_eq_largestOptimalRoot
 #check @le_largestOptimalRoot
 #check @knuthWeight
