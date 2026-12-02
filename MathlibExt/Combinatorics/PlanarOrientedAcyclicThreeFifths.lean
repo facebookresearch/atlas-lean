@@ -31,6 +31,8 @@ Straight-line planarity is certified by integer determinants on the thirteen edg
 
 namespace MathlibExt.Combinatorics.PlanarOrientedAcyclicThreeFifthsWanted
 
+/-! Source record `OPG-52197`. -/
+
 /-- An oriented graph is loopless and never contains both orientations of one edge. Mathlib's
 `Digraph` is relation-valued, so parallel arcs are absent. -/
 @[expose] public def IsOriented {V : Type} (D : Digraph V) : Prop :=
@@ -192,8 +194,13 @@ private theorem seven_vertex_example : ∃ D : Digraph V, IsOriented D ∧
     decide
   exact ⟨witness, hor, witness_planar, upper, four, four_acyclic, by decide⟩
 
-/-- Knauer, Valicov and Wenger's seven-vertex construction refutes the three-fifths conjecture:
-its largest acyclic induced subset has four vertices, and `5 * 4 < 3 * 7`. -/
+/--
+Resolved false: Knauer, Valicov, and Wenger (arXiv:1504.06726v2) disprove Harutyunyan's 3n/5
+conjecture: oriented planar graphs exist whose maximum acyclic set has size at most
+ceil((n+1)/2). Source: Kolja Knauer, Petru Valicov, and Paul S. Wenger, Planar digraphs without
+large acyclic sets, arXiv:1504.06726v2 (2016), https://arxiv.org/abs/1504.06726v2. Moved from
+`OpenConjectures/Combinatorics/PlanarOrientedAcyclicThreeFifths`.
+-/
 public theorem conjecture_refuted : ¬ conjecture := by
   intro h
   obtain ⟨D, hor, hp, hub, _⟩ := seven_vertex_example
