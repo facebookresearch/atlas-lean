@@ -10,7 +10,6 @@ module
 
 import Batteries.Util.ProofWanted
 import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
-import Mathlib.Data.Nat.Choose.Cast
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 public import Mathlib.Combinatorics.Enumerative.Catalan.Basic
 public import MathlibExt.Analysis.SpecialFunctions.HalfAngleBetaIntegral
@@ -55,27 +54,6 @@ namespace MetaMathlibExt
 @[expose] public section
 
 open Finset
-
-/-- **The generalized binomial coefficient at natural arguments.** For all natural numbers $n$
-and $k$, the generalized binomial coefficient of complex arguments at $(n, k)$, namely
-$\Gamma(n+1)/(\Gamma(k+1)\,\Gamma(n-k+1))$, equals the ordinary binomial coefficient
-$\binom{n}{k}$; in particular it is $0$ when $k > n$.
-
-Source: Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related
-Sums*, INTEGERS 26 (2026), Article A19, Section 2 (definitions of the binomial and the
-generalized binomial coefficients). -/
-public theorem gammaBinom_natCast (n k : ℕ) : gammaBinom n k = n.choose k := by
-  unfold gammaBinom
-  rcases le_or_gt k n with h | h
-  · have e : (n : ℂ) - k + 1 = ((n - k : ℕ) : ℂ) + 1 := by
-      rw [Nat.cast_sub h]
-    rw [e, Complex.Gamma_nat_eq_factorial, Complex.Gamma_nat_eq_factorial,
-      Complex.Gamma_nat_eq_factorial, Nat.cast_choose ℂ h]
-  · obtain ⟨d, rfl⟩ : ∃ d, k = n + d + 1 := ⟨k - n - 1, by omega⟩
-    have e : (n : ℂ) - ((n + d + 1 : ℕ) : ℂ) + 1 = -(d : ℂ) := by
-      push_cast; ring
-    rw [e, Complex.Gamma_neg_nat_eq_zero, mul_zero, div_zero,
-      Nat.choose_eq_zero_of_lt (by omega), Nat.cast_zero]
 
 /-- **The generalized binomial coefficient with lower argument zero.** For every complex number $u$
 with $\operatorname{Re} u > -1$, the generalized binomial coefficient of complex arguments
@@ -466,41 +444,6 @@ public theorem_wanted sum_gammaBinom_of_binomial_poly_identity_q_odd (s n m r : 
         g (2 * k - 1) / 2 ^ q (2 * k - 1) *
           gammaBinom (q (2 * k - 1)) ((q (2 * k - 1) : ℂ) / 2) *
           (gammaBinom ((q (2 * k - 1) + v) / 2) (v / 2))⁻¹
-
-/-- **Central binomial sums from a polynomial identity: left exponents even at even indices.**
-Write $\binom{u}{w} = \Gamma(u+1)/(\Gamma(w+1)\Gamma(u-w+1))$ for the generalized binomial
-coefficient of complex $u$, $w$. Let $s, n, m, r$ be natural numbers, let $f, g$ be
-complex-valued functions and $p, q$ natural-number-valued functions on the natural numbers, and
-suppose that for every complex $t$,
-$$
-\sum_{k=s}^{n} f(k) (1+t)^{p(k)} = \sum_{k=m}^{r} g(k) t^{q(k)}.
-$$
-Suppose also that $p(2j)$ is even whenever $s \le 2j \le n$, and $p(2j+1)$ is odd whenever
-$s \le 2j+1 \le n$. Then for every complex $v$ with $\operatorname{Re} v > -1$,
-$$
-\sum_{k=m}^{r} \frac{(-1)^{q(k)} g(k)}{2^{q(k)}} \binom{2q(k)+v}{(2q(k)+v)/2}
-\binom{q(k)+v}{v/2}^{-1}
-= \sum_{k=\lfloor (s+1)/2 \rfloor}^{\lfloor n/2 \rfloor} \frac{(-1)^{p(2k)} f(2k)}{2^{p(2k)}}
-\binom{p(2k)}{p(2k)/2} \binom{(p(2k)+v)/2}{v/2}^{-1}.
-$$
-
-This is equation (38) of the source.
-
-Source: Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related
-Sums*, INTEGERS 26 (2026), Article A19, Theorem 11, part 2 (`integers-2026-A19-thm-11`). -/
-public theorem_wanted sum_gammaBinom_of_binomial_poly_identity_p_even (s n m r : ℕ)
-    (f g : ℕ → ℂ) (p q : ℕ → ℕ)
-    (hP : ∀ t : ℂ, ∑ k ∈ Icc s n, f k * (1 + t) ^ p k = ∑ k ∈ Icc m r, g k * t ^ q k)
-    (hp_even : ∀ j, 2 * j ∈ Icc s n → Even (p (2 * j)))
-    (hp_odd : ∀ j, 2 * j + 1 ∈ Icc s n → Odd (p (2 * j + 1)))
-    (v : ℂ) (hv : -1 < v.re) :
-    ∑ k ∈ Icc m r,
-        g k * (-1) ^ q k / 2 ^ q k * gammaBinom (2 * q k + v) ((2 * q k + v) / 2) *
-          (gammaBinom (q k + v) (v / 2))⁻¹ =
-      ∑ k ∈ Icc ((s + 1) / 2) (n / 2),
-        (-1) ^ p (2 * k) * f (2 * k) / 2 ^ p (2 * k) *
-          gammaBinom (p (2 * k)) ((p (2 * k) : ℂ) / 2) *
-          (gammaBinom ((p (2 * k) + v) / 2) (v / 2))⁻¹
 
 /-- **Central binomial sums from a polynomial identity: left exponents odd at even indices.**
 Write $\binom{u}{w} = \Gamma(u+1)/(\Gamma(w+1)\Gamma(u-w+1))$ for the generalized binomial
