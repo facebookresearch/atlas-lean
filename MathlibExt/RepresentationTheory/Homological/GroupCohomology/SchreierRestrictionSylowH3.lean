@@ -12,7 +12,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import
-  MathlibExt.RepresentationTheory.Homological.GroupCohomology.SchreierRestrictionCorestrictionH3
+  MathlibExt.RepresentationTheory.Homological.GroupCohomology.SchreierRestrictionCorestrictionH3Canonical
 public import MathlibExt.RepresentationTheory.Homological.GroupCohomology.SchreierRestrictionSylow
 
 /-!
@@ -45,8 +45,7 @@ theorem restrictionH3_injective_sylow_primePower
     Function.Injective
       (map (A := A) (B := Rep.res (Subgroup.subtype (P : Subgroup G)) A)
         (Subgroup.subtype (P : Subgroup G)) (𝟙 _) 3) :=
-  restrictionH3_injective_of_isUnit_index A
-    (default : (P : Subgroup G).RightTransversal)
+  restrictionH3_injective_of_isUnit_index_canonical A
     (sylowIndex_isUnit_zmod_primePower P hd)
 
 /-- Let `G : Type` be a finite group, `p` prime, `d : ℕ` with `0 < d`, `P : Sylow p G`, and `A :
