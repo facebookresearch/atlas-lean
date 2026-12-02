@@ -452,18 +452,21 @@ run_cmd do
       logError m!"{{moduleName}} is not an imported module"
       failed := true
     | some i =>
-      -- The closed propositions compiled into this module: definitions whose type is `Prop`.
+      -- Closed propositions include inductive types (also structures and classes).
       -- Reduce aliases in the stored types, without instantiating their universe parameters.
       let mut found : Array Name := #[]
       for name in env.header.moduleData[i]!.constNames do
         let some info := env.find? name | continue
-        let definition := match info with
-          | .defnInfo _ | .opaqueInfo _ => true
-          | _ => false
         let type ← liftTermElabM do
           Meta.withTransparency .all <| Meta.whnf info.type
-        if definition && type.isProp then
-          found := found.push name
+        if type.isProp then
+          match info with
+          | .defnInfo _ | .opaqueInfo _ =>
+            found := found.push name
+          | .inductInfo _ =>
+            logError m!"{{moduleName}} contains inadmissible closed inductive proposition {{name}}; use a reviewed def : Prop"
+            failed := true
+          | _ => pure ()
       for name in expected do
         unless found.contains name do
           logError m!"{{name}} is not a definition of type Prop in {{moduleName}}"
