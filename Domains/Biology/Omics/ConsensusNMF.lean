@@ -8,13 +8,13 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.Normed.Module.Normalize
 public import CSLibExt.Bioinformatics.MutationalSignatures.ARDNMF
 public import CSLibExt.MachineLearning.Clustering.CentroidPartition
 public import CSLibExt.MachineLearning.Clustering.DistanceDiagnostics
 public import CSLibExt.MachineLearning.Factorization.NMF
 public import MathlibExt.Analysis.Convex.NormalizeWeightsOrZero
+public import MathlibExt.Probability.FiniteProbability
 public import MathlibExt.Probability.Statistics.MidpointMedian
 import CSLibExt.MachineLearning.Regression.NonnegativeLeastSquares
 
@@ -41,22 +41,17 @@ open Cslib.MachineLearning.KMeans (CentroidPartition)
 open Cslib.MachineLearning.NMF (objective)
 open Convexity.StdSimplex (normalizeWeightsOrZero normalizeWeightsOrZero_nonneg
   sum_normalizeWeightsOrZero)
+open MathlibExt.Probability.FiniteProbability (sampleVarUnbiased)
 
-/-- Sample standard deviation for gene `j`: `√(∑ᵢ (Cᵢⱼ − μⱼ)² / (n − 1))`, where `n` is
-its number of cells and `μⱼ = ∑ᵢ Cᵢⱼ / n`. For `n ≤ 1` the value is zero. -/
-def geneSD {I J : Type*} [Fintype I] (C : I → J → ℝ) (j : J) : ℝ :=
-  let μ := (∑ i, C i j) / Fintype.card I
-  Real.sqrt ((∑ i, (C i j - μ) ^ 2) / (Fintype.card I - 1 : ℕ))
-
-/-- For a selected gene `j` with `geneSD C j > 0`, the input to NMF is `Cᵢⱼ / geneSD C j`,
+/-- Divide each count by its gene's positive sample standard deviation (Bessel correction),
 without subtracting the mean or dividing by a cell's total counts. -/
 def scaledCounts {I J : Type*} [Fintype I] (C : I → J → ℝ)
-    (i : I) (j : {j // 0 < geneSD C j}) : ℝ := C i j / geneSD C j.val
+    (i : I) (j : {j // 0 < Real.sqrt (sampleVarUnbiased fun i => C i j)}) : ℝ :=
+  C i j / Real.sqrt (sampleVarUnbiased fun i => C i j)
 
-/-- If every count is nonnegative and the chosen gene has positive sample standard deviation,
-then its scaled count `Cᵢⱼ / geneSD C j` is nonnegative at every cell. -/
+/-- Scaling a nonnegative count by a positive sample standard deviation preserves its sign. -/
 theorem scaledCounts_nonneg {I J : Type*} [Fintype I] {C : I → J → ℝ}
-    (hC : ∀ i j, 0 ≤ C i j) (i : I) (j : {j // 0 < geneSD C j}) :
+    (hC : ∀ i j, 0 ≤ C i j) (i : I) (j : {j // 0 < Real.sqrt (sampleVarUnbiased fun i => C i j)}) :
     0 ≤ scaledCounts C i j := div_nonneg (hC i j) j.property.le
 
 /-- Squared residual `∑ⱼ (xⱼ − ∑ₖ uₖ Gₖⱼ)²` of a cell with expression `x`, usage `u` and
@@ -64,8 +59,7 @@ fixed program spectra `G`. The prediction is one row of the NMF reconstruction `
 def residual {K J : Type*} [Fintype K] [Fintype J] (G : K → J → ℝ) (x : J → ℝ)
     (u : K → ℝ) : ℝ := ∑ j, (x j - recon (fun _ : Unit => u) G () j) ^ 2
 
-private theorem exists_usage {K J : Type*} [Fintype K] [Fintype J] (G : K → J → ℝ)
-    (hG : ∀ k j, 0 ≤ G k j) (x : J → ℝ) :
+private theorem exists_usage {K J : Type*} [Fintype K] [Fintype J] (G : K → J → ℝ) (x : J → ℝ) :
     ∃ u : K → ℝ, 0 ≤ u ∧ IsMinOn (residual G x) (Set.Ici 0) u := by
   let e := (Fintype.equivFin J).symm
   let A : Matrix (Fin (Fintype.card J)) K ℝ := fun i k => G k (e i)
@@ -74,8 +68,7 @@ private theorem exists_usage {K J : Type*} [Fintype K] [Fintype J] (G : K → J 
     rw [Cslib.MachineLearning.LeastSquares.rss_eq_sum, residual, ← e.sum_comp
       (fun j => (x j - recon (fun _ : Unit => u) G () j) ^ 2)]
     simp only [A, Function.comp_apply, Matrix.mulVec, dotProduct, recon, mul_comm]
-  simpa only [same] using Cslib.MachineLearning.LeastSquares.exists_nnls A
-    (fun i k => hG k (e i)) (x ∘ e)
+  simpa only [same] using Cslib.MachineLearning.LeastSquares.exists_nnls A (x ∘ e)
 
 /-- Supplied factors of one replicate on a common `X`: `U,G ≥ 0`, each program row is
 nonzero, and `∑ᵢⱼ (Xᵢⱼ − (UG)ᵢⱼ)² ≤ ε`. This does not certify a seed, solver, or optimum. -/
@@ -156,16 +149,18 @@ def tpm {I M : Type*} [Fintype M] (C : I → M → ℝ) (i : I) (m : M) : ℝ :=
   10 ^ 6 * normalizeWeightsOrZero (C i) m
 
 /-- **Consensus NMF for gene expression programs.** Given finite nonnegative counts, an injection
-of selected positive-SD genes, and `R` replicate factorizations of their uncentered scaled
-counts, stack unit-ℓ₂ spectra and keep rows with mean distance to the `L` nearest other rows
-strictly below `τ`, where `0 < L ≤ R` and `L < R · |K|`. Use the supplied nearest-centroid
-partition of these rows into `|K|` nonempty clusters. Each gene-wise cluster median row must
-have positive mass. Fix its ℓ₁-normalization `P`. Each cell's `Uᵢ ≥ 0` must minimize
-`∑ⱼ (Cᵢⱼ / SDⱼ − ∑ₖ Uᵢₖ Pₖⱼ)²`. Put `Fᵢₖ = Uᵢₖ / ∑ₗ Uᵢₗ` (zero for zero mass). With `F` fixed,
-each raw gene's `Gₘ ≥ 0` must minimize `∑ᵢ (TPMᵢₘ − ∑ₖ Fᵢₖ Gₘₖ)²`, both fits over the
-nonnegative orthant. Replicates and clustering are inputs, not asserted solver outcomes. -/
+of selected positive-SD genes, and `R` supplied replicates of the uncentered scaled counts `X`,
+each replicate `r` carries nonnegative factors `Uᵣ, Gᵣ`, nonzero rows of `Gᵣ`, and a squared
+Frobenius error `‖X − UᵣGᵣ‖²_F ≤ εᵣ`. Stack the unit-ℓ₂ spectra and keep rows with mean distance
+to the `L` nearest other rows strictly below `τ`, where `0 < L ≤ R` and `L < R · |K|`. Use the
+supplied nearest-centroid partition of these rows into `|K|` nonempty clusters. Each gene-wise
+cluster median row must have positive mass. Fix its ℓ₁-normalization `P`. Each cell's `Uᵢ ≥ 0`
+must minimize `∑ⱼ (Cᵢⱼ / SDⱼ − ∑ₖ Uᵢₖ Pₖⱼ)²`. Put `Fᵢₖ = Uᵢₖ / ∑ₗ Uᵢₗ` (zero for zero mass).
+With `F` fixed, each raw gene's `Gₘ ≥ 0` must minimize `∑ᵢ (TPMᵢₘ − ∑ₖ Fᵢₖ Gₘₖ)²`, both fits
+over the nonnegative orthant. Replicates and clustering are inputs, not asserted solver outcomes. -/
 def IsConsensusNMF {I J K M : Type*} [Fintype I] [Fintype J] [Fintype K] [Fintype M]
-    {R : ℕ} (C : I → M → NNReal) (genes : J ↪ {m // 0 < geneSD (fun i g => (C i g : ℝ)) m})
+    {R : ℕ} (C : I → M → NNReal)
+    (genes : J ↪ {m // 0 < Real.sqrt (sampleVarUnbiased fun i => (C i m : ℝ))})
     {ε : Fin R → ℝ} (runs : (r : Fin R) → Replicate (K := K)
       (fun i j => scaledCounts (fun i g => (C i g : ℝ)) i (genes j)) (ε r))
     (L : {n : ℕ // 0 < n ∧ n ≤ R ∧ n < Fintype.card (Fin R × K)}) (τ : ℝ)
@@ -183,7 +178,8 @@ every cluster median has positive mass then both NNLS fits exist. Each fixed pro
 one; usage fractions are nonnegative and sum to one for every cell of positive fitted mass.
 Neither uniqueness nor positive usage for an unexpressed cell is asserted. -/
 theorem exists_consensus_fit {I J K M : Type*} [Fintype I] [Fintype J] [Fintype K] [Fintype M]
-    {R : ℕ} (C : I → M → NNReal) (genes : J ↪ {m // 0 < geneSD (fun i g => (C i g : ℝ)) m})
+    {R : ℕ} (C : I → M → NNReal)
+    (genes : J ↪ {m // 0 < Real.sqrt (sampleVarUnbiased fun i => (C i m : ℝ))})
     {ε : Fin R → ℝ} (runs : (r : Fin R) → Replicate (K := K)
       (fun i j => scaledCounts (fun i g => (C i g : ℝ)) i (genes j)) (ε r))
     (L : {n : ℕ // 0 < n ∧ n ≤ R ∧ n < Fintype.card (Fin R × K)}) (τ : ℝ)
@@ -194,14 +190,12 @@ theorem exists_consensus_fit {I J K M : Type*} [Fintype I] [Fintype J] [Fintype 
       IsConsensusNMF C genes runs L τ A U G ∧ ∀ i, 0 ≤ normalizeWeightsOrZero (U i) ∧
         (0 < ∑ k, U i k → ∑ k, normalizeWeightsOrZero (U i) k = 1) := by
   refine ⟨fun k => sum_normalizeWeightsOrZero (hmass k).ne', ?_⟩
-  have hg (k j) : 0 ≤ programs A k j := normalizeWeightsOrZero_nonneg
-    (consensus_nonneg A (stacked_nonneg (fun r => (runs r).spectra_nonneg)) k) j
-  choose U hU hm using fun i => exists_usage (programs A) hg
+  choose U hU hm using fun i => exists_usage (programs A)
     (fun j => scaledCounts (fun i g => (C i g : ℝ)) i (genes j))
-  have hf (k i) : 0 ≤ normalizeWeightsOrZero (U i) k := normalizeWeightsOrZero_nonneg (hU i) k
-  choose G hG hn using fun m => exists_usage _ hf (fun i => tpm (fun i g => (C i g : ℝ)) i m)
+  choose G hG hn using fun m => exists_usage (fun k i => normalizeWeightsOrZero (U i) k)
+    (fun i => tpm (fun i g => (C i g : ℝ)) i m)
   exact ⟨U, G, ⟨hmass, fun i => ⟨hU i, hm i⟩, fun m => ⟨hG m, hn m⟩⟩,
-    fun i => ⟨fun k => hf k i, fun h => sum_normalizeWeightsOrZero h.ne'⟩⟩
+    fun i => ⟨normalizeWeightsOrZero_nonneg (hU i), fun h => sum_normalizeWeightsOrZero h.ne'⟩⟩
 
 /-- At a candidate rank, cluster *all* normalized replicate spectra without filtering; assume
 positive median mass per cluster and an NNLS usage `U` for the fixed consensus `P`. Return

@@ -38,4 +38,17 @@ example (z : ℝ) (hz : 0 ≤ z) :
     exact sq_nonneg _
 
 example : ∃ u : Fin 2 → ℝ, 0 ≤ u ∧ IsMinOn (rss (fun (_ : Fin 1) _ => 0) 1) (Set.Ici 0) u :=
-  exists_nnls _ (fun _ _ => le_rfl) _
+  exists_nnls _ _
+
+-- Opposite columns admit unbounded cancelling coefficients. An NNLS fit still attains zero error.
+example : let A := Matrix.of fun (_ : Fin 1) (k : Fin 2) => if k = 0 then (1 : ℝ) else -1
+    let y := fun _ : Fin 1 => (-3 : ℝ)
+    ∃ u : Fin 2 → ℝ, 0 ≤ u ∧ IsMinOn (rss A y) (Set.Ici 0) u ∧ rss A y u = 0 := by
+  intro A y
+  obtain ⟨u, hu, hmin⟩ := exists_nnls A y
+  let v (k : Fin 2) : ℝ := if k = 0 then 0 else 3
+  have hv : 0 ≤ v := fun k => by simp [v, apply_ite]
+  have hz : rss A y v = 0 := by
+    norm_num [rss_eq_sum, A, y, v, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+  exact ⟨u, hu, hmin, le_antisymm ((hmin hv).trans_eq hz)
+    (by rw [rss_eq_sum]; exact Finset.sum_nonneg fun _ _ => sq_nonneg _)⟩

@@ -20,18 +20,26 @@ open Cslib.MachineLearning.KMeans (CentroidPartition)
 open Cslib.MachineLearning.NMF (objective)
 open Cslib.MachineLearning.Clustering (meanSilhouette)
 open Convexity.StdSimplex (normalizeWeightsOrZero_eq_div)
+open MathlibExt.Probability.FiniteProbability
+  (sampleVarUnbiased sampleVarUnbiased_eq_sum_div sampleMean_eq_sum_div)
 
 private def counts (i : Fin 3) (_ : Unit) : ℝ := 2 * i.val
 
-private theorem sd_counts : geneSD counts () = 2 := by
-  norm_num [geneSD, counts, Fin.sum_univ_three, Real.sqrt_eq_iff_eq_sq]
+private theorem sd_counts : Real.sqrt (sampleVarUnbiased fun i => counts i ()) = 2 := by
+  norm_num [sampleVarUnbiased_eq_sum_div, sampleMean_eq_sum_div, counts, Fin.sum_univ_three,
+    Real.sqrt_eq_iff_eq_sq]
 
 -- The input [0,2,4] has sample SD 2; scaling is not centering.
 example : scaledCounts counts 2 ⟨(), sd_counts ▸ by norm_num⟩ = 2 := by
-  norm_num [scaledCounts, sd_counts, counts]
+  change counts 2 () / Real.sqrt (sampleVarUnbiased fun i => counts i ()) = 2
+  rw [sd_counts]
+  norm_num [counts]
 
-example : ¬ ∃ j : Unit, 0 < geneSD (fun (_ : Fin 3) (_ : Unit) => 7) j := by
-  norm_num [geneSD, Fin.sum_univ_three]
+-- Constant genes cannot be selected, including with zero or one observation.
+example {I : Type*} [Fintype I] (a : ℝ) : ¬ 0 < Real.sqrt (sampleVarUnbiased fun _ : I => a) := by
+  by_cases h : Fintype.card I = 0
+  · simp [sampleVarUnbiased_eq_sum_div, h]
+  · simp [sampleVarUnbiased_eq_sum_div, sampleMean_eq_sum_div, h]
 
 private def profile (_ : Unit) (k j : Fin 2) : ℝ :=
   if k = 0 then (if j = 0 then 3 else 4) else (if j = 0 then 1 else 0)
@@ -168,14 +176,14 @@ private def raw (i : Fin 3) (_ : Unit) : NNReal := 2 * i.val
 private theorem raw_eq (i : Fin 3) (m : Unit) : (raw i m : ℝ) = counts i m := by
   simp [raw, counts]
 
-private def selected : Unit ↪ {m // 0 < geneSD (fun i g => (raw i g : ℝ)) m} where
+private def selected : Unit ↪ {m // 0 < Real.sqrt (sampleVarUnbiased fun i => (raw i m : ℝ))} where
   toFun m := ⟨m, by cases m; simp only [raw_eq]; rw [sd_counts]; norm_num⟩
   inj' := fun _ _ h => congrArg Subtype.val h
 
 private theorem scaled_raw (i : Fin 3) (j : Unit) :
     scaledCounts (fun i g => (raw i g : ℝ)) i (selected j) = i.val := by
   cases j
-  change (raw i () : ℝ) / geneSD (fun i g => (raw i g : ℝ)) () = i.val
+  change (raw i () : ℝ) / Real.sqrt (sampleVarUnbiased fun i => (raw i () : ℝ)) = i.val
   simp only [raw_eq, sd_counts]
   unfold counts
   ring
