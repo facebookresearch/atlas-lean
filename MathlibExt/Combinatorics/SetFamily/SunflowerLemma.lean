@@ -48,9 +48,9 @@ variable {α : Type*} [DecidableEq α]
 /-- **Δ-system (sunflower).** A finite family `S` of finite sets is a Δ-system, or sunflower,
 when all pairwise intersections of distinct members are equal to one set `Y`, the kernel:
 `A ∩ B = Y` for all distinct `A, B ∈ S`. The members are the petals. Erdős and Rado called such
-families Δ-systems. (`WantedExt` has a `Set`-valued notion with a prescribed number of petals,
-`Set.IsSunflower` in `MathlibExt.Combinatorics.ImprovedBoundsSunflowerLemmaWanted`, which
-proved libraries cannot import.) -/
+families Δ-systems. (A `Set`-valued notion with a prescribed number of petals is
+`Set.IsSunflower` in `MathlibExt.Combinatorics.ImprovedBoundsSunflowerLemmaWanted`, defined in
+`MathlibExt/Combinatorics/SetFamily/ImprovedBoundsSunflowerLemma.lean`.) -/
 def IsDeltaSystem (S : Finset (Finset α)) : Prop :=
   ∃ Y : Finset α, ∀ A ∈ S, ∀ B ∈ S, A ≠ B → A ∩ B = Y
 
