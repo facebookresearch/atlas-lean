@@ -158,9 +158,12 @@ private theorem determinant (n : ℕ) :
     simp only [laurentConvNum, laurentConvDen]
     ring
 
-/-- **Successive Laurent convergent denominators.** For an irrational input, both denominators
-are nonzero and the next denominator's order drops by the negative order of the next partial
-quotient. -/
+/-- **Successive Laurent convergent denominators.** Let $K$ be a field and let
+$\alpha \in K((x^{-1}))$ be irrational, with partial quotients $b_0, b_1, \dots$ and convergents
+$P_n / Q_n$, indexed as in the source: $P_{-1} = 1$, $Q_{-1} = 0$, $P_0 = b_0$, $Q_0 = 1$.
+Let $v$ be the Laurent series order. For each $n \ge 0$, $Q_n \ne 0$, $Q_{n+1} \ne 0$,
+$v(Q_{n+1}) < v(Q_n)$, and $v(Q_{n+1}) = v(b_{n+1}) + v(Q_n)$. In Lean,
+$Q_n$ is `laurentConvDen α (n + 1)` and $b_{n+1}$ is `laurentPartialQuotient α (n + 1)`. -/
 public theorem denominator_step (hα : LaurentIsIrrational α) (n : ℕ) :
     Q (n + 1) ≠ 0 ∧ Q (n + 2) ≠ 0 ∧ (Q (n + 2)).order < (Q (n + 1)).order ∧
       (Q (n + 2)).order = (b (n + 1)).order + (Q (n + 1)).order := by
@@ -214,9 +217,13 @@ private theorem residual_step (hα : LaurentIsIrrational α) (n : ℕ) :
         ring
       _ = _ := by rw [hprev]; ring
 
-/-- **Order of a Laurent convergent residual.** For an irrational Laurent series, the residual
-at each convergent index is nonzero and its order is minus the order of the next denominator.
-Index zero is included, with residual `-1` and next denominator `1`. -/
+/-- **Order of a Laurent convergent residual.** Let $K$ be a field and let
+$\alpha \in K((x^{-1}))$ be irrational, with partial quotients $b_0, b_1, \dots$ and convergents
+$P_n / Q_n$, indexed as in the source: $P_{-1} = 1$, $Q_{-1} = 0$, $P_0 = b_0$, $Q_0 = 1$.
+Let $v$ be the Laurent series order. For each $n \ge -1$, $Q_n \alpha - P_n \ne 0$ and
+$v(Q_n \alpha - P_n) = -v(Q_{n+1})$. At $n=-1$ this reads $v(-1)=0=-v(Q_0)$.
+The residual at Lean index `k` is `laurentConvDen α k * α - laurentConvNum α k`, corresponding
+to $n=k-1$ in the source. -/
 public theorem residual_order (hα : LaurentIsIrrational α) (n : ℕ) :
     (Q n * α - P n) ≠ 0 ∧ (Q n * α - P n).order = -(Q (n + 1)).order := by
   change E n ≠ 0 ∧ (E n).order = _
@@ -234,6 +241,53 @@ public theorem residual_order (hα : LaurentIsIrrational α) (n : ℕ) :
     omega
 
 end LaurentConvergent
+
+/-- **Laurent convergent numerators are polynomial.** Every shifted
+convergent numerator of a Laurent series belongs to the image of the polynomial embedding. -/
+public theorem exists_polyToLaurentInv_eq_laurentConvNum (α : LaurentSeries K) (n : ℕ) :
+    ∃ P : Polynomial K, polyToLaurentInv P = laurentConvNum α n := by
+  have h2 : ∀ n : ℕ, (∃ P : Polynomial K, polyToLaurentInv P = laurentConvNum α n) ∧
+      (∃ P : Polynomial K, polyToLaurentInv P = laurentConvNum α (n + 1)) := by
+    intro n
+    induction n with
+    | zero =>
+      constructor
+      · exact ⟨1, by rw [polyToLaurentInv_one, (laurentConv_zero α).1]⟩
+      · obtain ⟨B, hB⟩ := LaurentConvergent.exists_polyPart α
+        exact ⟨B, by rw [(laurentConv_one α).1, (laurentPartialQuotient_zero α).1]; exact hB⟩
+    | succ n ih =>
+      obtain ⟨⟨P0, hP0⟩, ⟨P1, hP1⟩⟩ := ih
+      constructor
+      · exact ⟨P1, hP1⟩
+      · obtain ⟨B, hB⟩ :=
+          LaurentConvergent.exists_polyPart (laurentCompleteQuotient α (n + 1))
+        refine ⟨B * P1 + P0, ?_⟩
+        rw [polyToLaurentInv_add, polyToLaurentInv_mul, hB, hP1, hP0,
+          (laurentConv_succ_succ α n).1, laurentPartialQuotient_eq_polyPart]
+  exact (h2 n).1
+
+/-- **Laurent convergent denominators are polynomial.** Every shifted
+convergent denominator of a Laurent series belongs to the image of the polynomial embedding. -/
+public theorem exists_polyToLaurentInv_eq_laurentConvDen (α : LaurentSeries K) (n : ℕ) :
+    ∃ Q : Polynomial K, polyToLaurentInv Q = laurentConvDen α n := by
+  have h2 : ∀ n : ℕ, (∃ Q : Polynomial K, polyToLaurentInv Q = laurentConvDen α n) ∧
+      (∃ Q : Polynomial K, polyToLaurentInv Q = laurentConvDen α (n + 1)) := by
+    intro n
+    induction n with
+    | zero =>
+      constructor
+      · exact ⟨0, by rw [polyToLaurentInv_zero, (laurentConv_zero α).2]⟩
+      · exact ⟨1, by rw [polyToLaurentInv_one, (laurentConv_one α).2]⟩
+    | succ n ih =>
+      obtain ⟨⟨Q0, hQ0⟩, ⟨Q1, hQ1⟩⟩ := ih
+      constructor
+      · exact ⟨Q1, hQ1⟩
+      · obtain ⟨B, hB⟩ :=
+          LaurentConvergent.exists_polyPart (laurentCompleteQuotient α (n + 1))
+        refine ⟨B * Q1 + Q0, ?_⟩
+        rw [polyToLaurentInv_add, polyToLaurentInv_mul, hB, hQ1, hQ0,
+          (laurentConv_succ_succ α n).2, laurentPartialQuotient_eq_polyPart]
+  exact (h2 n).1
 
 open LaurentConvergent HahnSeries in
 /-- **Basic properties of the convergents of a Laurent series.** Let $K$ be a field and let

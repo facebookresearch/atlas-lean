@@ -8,8 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import
-  MathlibExt.NumberTheory.LaurentSeriesBoundedPartialQuotientsLaurentMobiusOrderIdentities
+public import MathlibExt.NumberTheory.LaurentSeriesConvergentProperties
 
 /-!
 # Close rational approximations to Laurent series
@@ -83,10 +82,10 @@ private theorem close_convergent_coefficients (α : LaurentSeries K)
       (d = 0 → (laurentPartialQuotient α (n + 1)).order =
         (Q.natDegree : ℤ) - (polyToLaurentInv Q * α - polyToLaurentInv P).order) := by
   obtain ⟨n, hlow, hhigh⟩ := exists_laurentConvDen_order_bracket α hα Q.natDegree
-  obtain ⟨U, hU⟩ := convNum_in_image α (n + 1)
-  obtain ⟨V, hV⟩ := convDen_in_image α (n + 1)
-  obtain ⟨U₀, hU₀⟩ := convNum_in_image α n
-  obtain ⟨V₀, hV₀⟩ := convDen_in_image α n
+  obtain ⟨U, hU⟩ := exists_polyToLaurentInv_eq_laurentConvNum α (n + 1)
+  obtain ⟨V, hV⟩ := exists_polyToLaurentInv_eq_laurentConvDen α (n + 1)
+  obtain ⟨U₀, hU₀⟩ := exists_polyToLaurentInv_eq_laurentConvNum α n
+  obtain ⟨V₀, hV₀⟩ := exists_polyToLaurentInv_eq_laurentConvDen α n
   obtain ⟨hVne, _, hdrop, hstep⟩ := LaurentConvergent.denominator_step α hα n
   have hV0 : V ≠ 0 := by
     intro hz
@@ -108,7 +107,7 @@ private theorem close_convergent_coefficients (α : LaurentSeries K)
   let E := polyToLaurentInv Q * α - polyToLaurentInv P
   let F := laurentConvDen α (n + 1) * α - laurentConvNum α (n + 1)
   let D := U * Q - V * P
-  have hE : E ≠ 0 := sub_ne_zero.mpr (hα.mul_ne P Q hQ)
+  have hE : E ≠ 0 := sub_ne_zero.mpr (hα P Q hQ)
   obtain ⟨hF, hFo⟩ := LaurentConvergent.residual_order α hα (n + 1)
   have hQe : polyToLaurentInv Q ≠ 0 := by
     intro he
