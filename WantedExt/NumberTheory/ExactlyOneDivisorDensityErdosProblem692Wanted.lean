@@ -16,15 +16,10 @@ thereafter)? For fixed `n`, where does `δ₁(n, m)` achieve its maximum?
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Data.Set.Card
 public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
 public import MathlibExt.NumberTheory.ExactlyOneDivisorDensity
-
-@[expose] public section
-
-namespace MathlibExt.NumberTheory.ExactlyOneDivisorDensityErdosProblem692Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #692, https://www.erdosproblems.com/692 (status
@@ -33,10 +28,11 @@ DISPROVED (LEAN)). UnsolvedMath record UM-30006981 (`EP-692`), dataset ulamai/Un
 `(n, m)` is the open interval `{n + 1, …, m - 1}`. `δ₁(n, m)` is the natural density, the limit
 (`Filter.limUnder`) of the proportion of `x < N` in the set, which exists because the set is
 periodic on the positive integers modulo `lcm(n + 1, …, m - 1)`. Unimodal on `m ≥ n + 2` means
-weakly increasing up to some index and weakly decreasing from it on. The first question is stated
-for every `n ≥ 1` and refuted. Cambie's positive case `n = 1` is proved in
-`MathlibExt.NumberTheory.ExactlyOneDivisorDensity` as `exactlyOneDivisorDensityAntitoneAtOne_holds`
-and re-exported here; the location of the maximum (second question) is not formalized.
--/
+weakly increasing up to some index and weakly decreasing from it on.
 
-end MathlibExt.NumberTheory.ExactlyOneDivisorDensityErdosProblem692Wanted
+The first question, `exactlyOneDivisorDensityUnimodal` (with `UnimodalFrom`), is refuted by
+`exactlyOneDivisorDensityUnimodal_refuted`, using Cambie's counterexample at `n = 3`.
+Cambie's positive case `n = 1` is `exactlyOneDivisorDensityAntitoneAtOne_holds`. All are defined or
+proved in `MathlibExt.NumberTheory.ExactlyOneDivisorDensity` and re-exported here.
+The location of the maximum (the second question) is not formalized here.
+-/
