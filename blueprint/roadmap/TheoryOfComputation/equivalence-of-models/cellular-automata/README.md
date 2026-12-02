@@ -42,3 +42,21 @@ The group conventions specialize to the lattice model below.
 - [Whether a periodic configuration has a preimage under the Game of Life is Π⁰₁-complete](whether-a-periodic-configuration-has-a-preimage.md)
 - [Cellular automata on finite graphs](cellular-automata-on-finite-graphs/README.md)
 - [Dynamical properties of cellular automata](dynamical-properties-of-cellular-automata/README.md)
+
+- [Cellular Automaton](cellular-automaton.md)
+
+- [Is Bijective](is-bijective.md)
+
+- [Is Injective](is-injective.md)
+
+- [Is Nilpotent](is-nilpotent.md)
+
+- [Is Reversible](is-reversible.md)
+
+- [Is Surjective](is-surjective.md)
+
+- [Global Trans](global-trans.md)
+
+- [Shift](shift.md)
+
+- [Configuration](configuration.md)
