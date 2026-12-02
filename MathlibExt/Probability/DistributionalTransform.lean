@@ -170,9 +170,8 @@ private theorem measure_distribTransform_lt (m : Measure ℝ) [IsProbabilityMeas
     field_simp
     ring
 
-/-- The distributional transform of the identity: for a probability measure `m` on `ℝ`, the map
-`(x, θ) ↦ distribTransform m x θ` sends `m.prod volume` on `ℝ × [0, 1]` to the uniform law
-`volume.restrict (Icc 0 1)`. -/
+-- The law-level form: for a probability measure `m` on `ℝ`, `(x, θ) ↦ distribTransform m x θ`
+-- maps `m.prod volume` on `ℝ × [0, 1]` to the uniform law `volume.restrict (Icc 0 1)`.
 theorem map_distribTransform_prod (m : Measure ℝ) [IsProbabilityMeasure m] :
     (m.prod (volume : Measure I)).map (fun q => distribTransform m q.1 q.2) =
       volume.restrict (Icc (0 : ℝ) 1) := by
