@@ -8,21 +8,19 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.LinearAlgebra.Matrix.Hadamard
-public import Mathlib.Algebra.Group.Fin.Basic
+public import MathlibExt.LinearAlgebra.Matrix.PermutedHadamardProduct
 
 /-!
-# Matrix multiplication by permuted entrywise products
+# A packed schedule for square matrix multiplication
 
-For positive `d`, read a `d × d` matrix as one row-major vector of `d * d` slots.
-Two shears align the inner indices of the factors. Cyclic shifts then select the `d`
-terms of every dot product in parallel. No commutativity of the entries is needed for
-this identity. The displacement of a slot is its source minus its destination, modulo
-`d * d`; distinct displacements are the occupied cyclic diagonals of the permutation.
-For `d ≥ 2` the two shears occupy `2*d-1` and `d` diagonals, and each nonzero column
-and row shift occupies two and one respectively. The packed algorithm shares the shears
-and has linear gate count, with two mask levels and one slot-product level. Its decoding
-theorem assumes exact slot operations; it does not model the error of an approximate scheme.
+For positive `d`, pack a `d × d` matrix into `d * d` slots in row-major order. The schedule
+implements `Matrix.PermutedHadamardProduct.mul_eq_sum_hadamard` using rotations, masks,
+additions and slotwise products. The displacement of a slot is its source minus its destination
+modulo `d * d`; the distinct displacements are the occupied cyclic diagonals of a permutation.
+The two initial shears occupy `2*d-1` and `d` diagonals. Each nonzero column shift occupies two
+diagonals, and each row shift occupies one. Sharing the two shears gives a linear gate count.
+For `d ≥ 2` the schedule has two mask levels and one slot-product level; for `d = 1` its depth
+is `(1, 1)`. Decoding assumes exact slot operations, not an error bound for an approximate scheme.
 
 Source: X. Jiang, M. Kim, K. Lauter and Y. Song, *Secure Outsourced Matrix Computation
 and Application to Neural Networks*, CCS 2018, §3.1, Eq. (2), and §3.3, Algorithm 2,
@@ -33,114 +31,13 @@ and Application to Neural Networks*, CCS 2018, §3.1, Eq. (2), and §3.3, Algori
 
 namespace Cslib.Crypto.PPML.HomomorphicSquareMatrixProduct
 
+open Matrix.PermutedHadamardProduct
+
 variable {d : ℕ} [NeZero d] {R : Type*} [Semiring R]
-
-/-- For positive `d`, the source of output position `(i,j)` under the row shear is `(i,i+j)`.
-Both indices are taken modulo `d`. -/
-def sigmaIndex : Equiv.Perm (Fin d × Fin d) := (Equiv.refl _).prodShear Equiv.addLeft
-
-/-- For positive `d`, the column shear reads `(i+j,j)` at `(i,j)`, modulo `d`. -/
-def tauIndex : Equiv.Perm (Fin d × Fin d) :=
-  (Equiv.prodComm _ _).trans (((Equiv.refl _).prodShear Equiv.addRight).trans (Equiv.prodComm _ _))
-
-/-- For positive `d`, shift the column read at each position by `k` modulo `d`. -/
-def phiIndex (k : Fin d) : Equiv.Perm (Fin d × Fin d) :=
-  (Equiv.refl _).prodCongr (Equiv.addRight k)
-
-/-- For positive `d`, shift the row read at each position by `k` modulo `d`. -/
-def psiIndex (k : Fin d) : Equiv.Perm (Fin d × Fin d) :=
-  (Equiv.addRight k).prodCongr (Equiv.refl _)
-
-/-- Pulling a square matrix over a semiring back along a permutation of its positions is a
-linear equivalence. Its inverse reads along the inverse permutation. -/
-def permuteMatrix (p : Equiv.Perm (Fin d × Fin d)) :
-    Matrix (Fin d) (Fin d) R ≃ₗ[R] Matrix (Fin d) (Fin d) R where
-  toFun A := Matrix.of fun i j => A (p (i, j)).1 (p (i, j)).2
-  invFun A := Matrix.of fun i j => A (p.symm (i, j)).1 (p.symm (i, j)).2
-  left_inv A := by ext i j; simp
-  right_inv A := by ext i j; simp
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
-
-/-- On `d × d` matrices over a semiring, `d > 0`, the linear bijection `σ` reads `A i (i+j)`. -/
-def sigmaPerm := permuteMatrix (R := R) (sigmaIndex (d := d))
-
-/-- On `d × d` matrices over a semiring, `d > 0`, the linear bijection `τ` reads `A (i+j) j`. -/
-def tauPerm := permuteMatrix (R := R) (tauIndex (d := d))
-
-/-- On `d × d` matrices over a semiring, `d > 0`, `φ` is the linear bijection reading `A i (j+1)`.
--/
-def phiShift := permuteMatrix (R := R) (phiIndex (1 : Fin d))
-
-/-- On `d × d` matrices over a semiring, `d > 0`, `ψ` is the linear bijection reading `A (i+1) j`.
--/
-def psiShift := permuteMatrix (R := R) (psiIndex (1 : Fin d))
 
 open scoped Fin.NatCast
 
 local notation "Sq" => Matrix (Fin d) (Fin d) R
-
-/-- For `d > 0` and a matrix over a semiring, `σ` adds the row index to the column. -/
-@[simp] theorem sigmaPerm_apply (A : Sq) (i j : Fin d) : sigmaPerm A i j = A i (i + j) := rfl
-
-/-- For `d > 0` and a matrix over a semiring, `τ` adds the column index to the row. -/
-@[simp] theorem tauPerm_apply (A : Sq) (i j : Fin d) : tauPerm A i j = A (i + j) j := rfl
-
-/-- For `d > 0` and a matrix over a semiring, `φ` reads the next column cyclically. -/
-@[simp] theorem phiShift_apply (A : Sq) (i j : Fin d) : phiShift A i j = A i (j + 1) := rfl
-
-/-- For `d > 0` and a matrix over a semiring, `ψ` reads the next row cyclically. -/
-@[simp] theorem psiShift_apply (A : Sq) (i j : Fin d) : psiShift A i j = A (i + 1) j := rfl
-
-/-- For positive `d`, iterating `φ` on a matrix over a semiring reads `k` columns ahead. -/
-@[simp] theorem phiShift_iterate_apply (k : ℕ) (A : Sq) (i j : Fin d) :
-    (phiShift^[k] A) i j = A i (j + (k : Fin d)) := by
-  induction k generalizing A with
-  | zero => simp
-  | succ k ih => simp [Function.iterate_succ_apply, ih, add_assoc]
-
-/-- For positive `d`, iterating `ψ` on a matrix over a semiring reads `k` rows ahead. -/
-@[simp] theorem psiShift_iterate_apply (k : ℕ) (A : Sq) (i j : Fin d) :
-    (psiShift^[k] A) i j = A (i + (k : Fin d)) j := by
-  induction k generalizing A with
-  | zero => simp
-  | succ k ih => simp [Function.iterate_succ_apply, ih, add_assoc]
-
-/-- On `d × d` matrices over a semiring with `d > 0`, `d` column shifts give the identity. -/
-theorem phiShift_period : (phiShift (R := R) (d := d))^[d] = id := by
-  funext A i j
-  simp
-
-/-- On `d × d` matrices over a semiring with `d > 0`, `d` row shifts give the identity. -/
-theorem psiShift_period : (psiShift (R := R) (d := d))^[d] = id := by
-  funext A i j
-  simp
-
-/-- For matrices over a semiring and positive `d`, entry `(i,j)` of term `k` uses the common
-inner index `i+j+k` modulo `d`, with the factor from `A` on the left. -/
-theorem summand_apply (k : ℕ) (A B : Sq) (i j : Fin d) :
-    ((phiShift^[k] (sigmaPerm A)).hadamard (psiShift^[k] (tauPerm B))) i j =
-      A i (i + j + (k : Fin d)) * B (i + j + (k : Fin d)) j := by
-  simp [Matrix.hadamard_apply, add_assoc, add_comm, add_left_comm]
-
-/-- For positive `d` and square matrices over a semiring, ordinary multiplication is the sum of
-`d` entrywise products of permuted inputs (Jiang–Kim–Lauter–Song, Eq. (2)). -/
-theorem mul_eq_sum_hadamard (A B : Sq) : A * B = ∑ k : Fin d,
-    (phiShift^[k.val] (sigmaPerm A)).hadamard (psiShift^[k.val] (tauPerm B)) := by
-  ext i j
-  simp only [Matrix.mul_apply, Matrix.sum_apply, summand_apply, Fin.cast_val_eq_self]
-  exact (Equiv.sum_comp (Equiv.addLeft (i + j)) (fun m => A i m * B m j)).symm
-
-/-- For positive `d` over a commutative semiring, the `k`-th shifted Hadamard product is linear
-in each input separately. Applying this bilinear map computes that very summand. -/
-def summandBilinear {S : Type*} [CommSemiring S] (k : ℕ) :
-    Matrix (Fin d) (Fin d) S →ₗ[S] Matrix (Fin d) (Fin d) S →ₗ[S] Matrix (Fin d) (Fin d) S where
-  toFun A :=
-    { toFun := fun B => (phiShift^[k] (sigmaPerm A)).hadamard (psiShift^[k] (tauPerm B))
-      map_add' := by intros; ext; simp [mul_add]
-      map_smul' := by intros; ext; simp [mul_left_comm] }
-  map_add' := by intros; ext; simp [add_mul]
-  map_smul' := by intros; ext; simp [mul_assoc]
 
 /-- Packing a square matrix by rows reads position `(i,j)` at slot `d*i+j`, using the standard
 product equivalence on `Fin`. No operations on the entries are needed. -/
@@ -159,20 +56,6 @@ theorem rowMajor_permuteMatrix (p : Equiv.Perm (Fin d × Fin d)) (A : Sq) (s : F
     rowMajor (permuteMatrix p A) s = rowMajor A (finProdFinEquiv.permCongr p s) := by
   simp only [rowMajor, Equiv.permCongr_apply, Equiv.symm_apply_apply]
   rfl
-
-/-- For `d > 0`, the `k`-fold column shift on matrices over a semiring pulls back by the
-position permutation adding `k` to the column. -/
-theorem phiShift_iterate_eq_permuteMatrix (k : ℕ) (A : Sq) :
-    phiShift^[k] A = permuteMatrix (phiIndex (k : Fin d)) A := by
-  ext i j
-  exact phiShift_iterate_apply k A i j
-
-/-- For `d > 0`, the `k`-fold row shift on matrices over a semiring pulls back by the
-position permutation adding `k` to the row. -/
-theorem psiShift_iterate_eq_permuteMatrix (k : ℕ) (A : Sq) :
-    psiShift^[k] A = permuteMatrix (psiIndex (k : Fin d)) A := by
-  ext i j
-  exact psiShift_iterate_apply k A i j
 
 /-- Cyclic diagonals occupied by a row-major position permutation: take the difference of
 source and output slots in `Fin (d*d)` and keep its least nonnegative representative. -/
@@ -230,67 +113,82 @@ private theorem sigma_offset (i j : Fin d) :
   rw [add_comm i j]
   exact horizontal i j i
 
-/-- For `d ≥ 2`, the row shear occupies exactly `2*d-1` cyclic diagonals: the nonnegative
-shifts `0,…,d-1` and the negative shifts `1-d,…,-1` modulo `d*d`. -/
-theorem card_diagonalOffsets_sigma (hd : 2 ≤ d) :
-    (diagonalOffsets (sigmaIndex (d := d))).card = 2 * d - 1 := by
-  have hdd := Nat.mul_le_mul_left d hd
-  rw [Nat.mul_two] at hdd
-  have offsets : diagonalOffsets (sigmaIndex (d := d)) =
-      Finset.range d ∪ Finset.Ico (d * d + 1 - d) (d * d) := by
-    ext a
-    simp only [mem_offsets, sigma_offset, Finset.mem_union, Finset.mem_range, Finset.mem_Ico]
-    constructor
-    · rintro ⟨i, j, rfl⟩
+/-- For positive `d`, the row shear occupies the offsets `0,…,d-1` and the wrapped offsets
+`d*d+1-d,…,d*d-1`. For `d = 1` the second interval is empty and the set is `{0}`. -/
+theorem diagonalOffsets_sigma : diagonalOffsets (sigmaIndex (d := d)) =
+    Finset.range d ∪ Finset.Ico (d * d + 1 - d) (d * d) := by
+  have hdd := Nat.le_mul_self d
+  ext a
+  simp only [mem_offsets, sigma_offset, Finset.mem_union, Finset.mem_range, Finset.mem_Ico]
+  constructor
+  · rintro ⟨i, j, rfl⟩
+    split <;> omega
+  · rintro (h | ⟨lo, hi⟩)
+    · refine ⟨⟨a, h⟩, 0, ?_⟩
+      simp [Nat.not_le_of_lt h]
+    · let i : Fin d := ⟨a + d - d * d, by omega⟩
+      refine ⟨i, ⟨d - i.val, by dsimp [i]; omega⟩, ?_⟩
+      dsimp [i]
       split <;> omega
-    · rintro (h | ⟨lo, hi⟩)
-      · refine ⟨⟨a, h⟩, 0, ?_⟩
-        simp [Nat.not_le_of_lt h]
-      · let i : Fin d := ⟨a + d - d * d, by omega⟩
-        refine ⟨i, ⟨d - i.val, by dsimp [i]; omega⟩, ?_⟩
-        dsimp [i]
-        split <;> omega
-  rw [offsets, Finset.card_union_of_disjoint, Finset.card_range, Nat.card_Ico]
+
+/-- For positive `d`, the two disjoint ranges in `diagonalOffsets_sigma` contain `2*d-1`
+cyclic diagonals in total. -/
+theorem card_diagonalOffsets_sigma : (diagonalOffsets (sigmaIndex (d := d))).card = 2 * d - 1 := by
+  have hd := NeZero.pos d
+  have hdd := Nat.le_mul_self d
+  have hsep := Nat.mul_le_mul_left (d - 1) hd
+  simp only [Nat.mul_one, Nat.sub_mul, Nat.one_mul] at hsep
+  rw [diagonalOffsets_sigma, Finset.card_union_of_disjoint, Finset.card_range, Nat.card_Ico]
   · omega
   · apply Finset.disjoint_left.mpr
     simp only [Finset.mem_range, Finset.mem_Ico]
     omega
 
-/-- For positive `d`, the column shear occupies `d` cyclic diagonals, one per column. -/
+/-- For positive `d`, the column shear occupies exactly the multiples `d*j` for `0 ≤ j < d`. -/
+theorem diagonalOffsets_tau : diagonalOffsets (tauIndex (d := d)) =
+    Finset.univ.image (fun j : Fin d => d * j.val) := by
+  ext a
+  simp only [mem_offsets, Finset.mem_image, Finset.mem_univ, true_and]
+  constructor
+  · rintro ⟨i, j, rfl⟩
+    exact ⟨j, (vertical i j j).symm⟩
+  · rintro ⟨j, rfl⟩
+    exact ⟨0, j, vertical 0 j j⟩
+
+/-- For positive `d`, the multiples in `diagonalOffsets_tau` give `d` distinct diagonals. -/
 theorem card_diagonalOffsets_tau : (diagonalOffsets (tauIndex (d := d))).card = d := by
-  have offsets : diagonalOffsets (tauIndex (d := d)) =
-      Finset.univ.image (fun j : Fin d => d * j.val) := by
-    ext a
-    simp only [mem_offsets, Finset.mem_image, Finset.mem_univ, true_and]
-    constructor
-    · rintro ⟨i, j, rfl⟩
-      exact ⟨j, (vertical i j j).symm⟩
-    · rintro ⟨j, rfl⟩
-      exact ⟨0, j, vertical 0 j j⟩
-  rw [offsets, Finset.card_image_of_injective, Finset.card_univ, Fintype.card_fin]
+  rw [diagonalOffsets_tau, Finset.card_image_of_injective, Finset.card_univ, Fintype.card_fin]
   exact fun _ _ h => Fin.ext (Nat.eq_of_mul_eq_mul_left (NeZero.pos d) h)
 
-/-- For `0 < k < d`, shifting columns by `k` occupies two cyclic diagonals, for the parts
-of each row before and after wraparound. -/
-theorem card_diagonalOffsets_phi (k : Fin d) (hk : 0 < k.val) :
-    (diagonalOffsets (phiIndex k)).card = 2 := by
-  have hdd := Nat.mul_le_mul_left d (show 2 ≤ d by omega)
-  rw [Nat.mul_two] at hdd
-  have offsets : diagonalOffsets (phiIndex k) = {k.val, d * d + k.val - d} := by
-    ext a
-    simp only [mem_offsets, Finset.mem_insert, Finset.mem_singleton]
-    change (∃ i j : Fin d, (finProdFinEquiv (i, j + k) - finProdFinEquiv (i, j)).val = a) ↔ _
-    simp only [horizontal]
+/-- For positive `d`, shifting columns by `k` occupies just `{0}` when `k = 0`.
+Otherwise its offsets are `k` before wraparound and `d*d+k-d` after wraparound. -/
+theorem diagonalOffsets_phi (k : Fin d) : diagonalOffsets (phiIndex k) =
+    if k = 0 then {0} else {k.val, d * d + k.val - d} := by
+  ext a
+  rw [mem_offsets]
+  change (∃ i j : Fin d, (finProdFinEquiv (i, j + k) - finProdFinEquiv (i, j)).val = a) ↔ _
+  simp only [horizontal]
+  split_ifs with hk
+  · subst k
+    simp [fun j : Fin d => Nat.not_le_of_lt j.isLt, eq_comm]
+  · have hk' : 0 < k.val := Fin.pos_iff_ne_zero.mpr hk
+    simp only [Finset.mem_insert, Finset.mem_singleton]
     constructor
     · rintro ⟨i, j, rfl⟩
       split <;> simp
     · rintro (rfl | rfl)
       · exact ⟨0, 0, by simp [Nat.not_le_of_lt k.isLt]⟩
       · exact ⟨0, ⟨d - k.val, by omega⟩, by dsimp; split <;> omega⟩
-  rw [offsets, Finset.card_pair (by omega)]
 
-/-- For positive `d`, shifting rows by `k` is the single row-major rotation by `d*k`,
-including the identity rotation when `k = 0`. -/
+/-- For `0 < k < d`, the two offsets in `diagonalOffsets_phi` are distinct. -/
+theorem card_diagonalOffsets_phi (k : Fin d) (hk : 0 < k.val) :
+    (diagonalOffsets (phiIndex k)).card = 2 := by
+  have hdd := Nat.mul_le_mul_left d (show 2 ≤ d by omega)
+  rw [Nat.mul_two] at hdd
+  rw [diagonalOffsets_phi, ite_eq_right (Fin.pos_iff_ne_zero.mp hk), Finset.card_pair (by omega)]
+
+/-- For positive `d`, shifting rows by `k` occupies exactly the singleton `{d*k}`.
+Unlike the column shift in `diagonalOffsets_phi`, it never needs a second offset. -/
 theorem diagonalOffsets_psi (k : Fin d) : diagonalOffsets (psiIndex k) = {d * k.val} := by
   ext a
   simp only [mem_offsets, Finset.mem_singleton]
@@ -325,20 +223,21 @@ theorem rowMajor_psiIndex (k : Fin d) (A : Sq) (s : Fin (d * d)) :
   rw [← vertical i j k, Fin.cast_val_eq_self, add_sub_cancel]
   rfl
 
-/-- For `d ≥ 2`, count one rotation for every occupied diagonal of the two initial shears and
+/-- For positive `d`, count one rotation for every occupied diagonal of the two initial shears and
 of both shifts for `0 < k < d`. Even charging for the identity rotation, the total is `6*d-4`.
 The two shears are computed once and shared by all `d` entrywise products. -/
-theorem diagonal_rotation_count (hd : 2 ≤ d) :
+theorem diagonal_rotation_count :
     (diagonalOffsets (sigmaIndex (d := d))).card + (diagonalOffsets (tauIndex (d := d))).card +
       ∑ k ∈ (Finset.univ.erase (0 : Fin d)),
         ((diagonalOffsets (phiIndex k)).card + (diagonalOffsets (psiIndex k)).card) =
       6 * d - 4 := by
-  rw [card_diagonalOffsets_sigma hd, card_diagonalOffsets_tau,
+  have hd := NeZero.pos d
+  rw [card_diagonalOffsets_sigma, card_diagonalOffsets_tau,
     Finset.sum_const_nat (m := 3) (fun k hk => ?_), Finset.card_erase_of_mem (Finset.mem_univ _),
     Finset.card_univ, Fintype.card_fin]
   · omega
   · have h : k ≠ 0 := (Finset.mem_erase.mp hk).1
-    rw [card_diagonalOffsets_phi k (by by_contra! hn; apply h; apply Fin.ext; simpa using hn),
+    rw [card_diagonalOffsets_phi k (Fin.pos_iff_ne_zero.mpr h),
       diagonalOffsets_psi, Finset.card_singleton]
 
 /-- Gates for a packed square product in `d*d` slots. `rotate a` reads `a` slots ahead,
@@ -437,11 +336,12 @@ private theorem permutation_cost (p : Equiv.Perm (Fin d × Fin d)) (x : Schedule
       (diagonalOffsets p).card * (x.gateCount + 2) + ((diagonalOffsets p).card - 1) := by
   simp [Schedule.permute, Schedule.gateCount, Nat.add_assoc]
 
-/-- For `d ≥ 2`, the very schedule evaluated by `PackedOps.product` costs `17*d-12` primitive
-gates, charging identity rotations and binary additions. Both shears are shared. This is a
-linear upper bound when identity rotations are skipped, not a statement of optimality. -/
-theorem product_gate_count (hd : 2 ≤ d) : (productSchedule (d := d)).gateCount = 17 * d - 12 := by
-  simp only [productSchedule, Schedule.gateCount, permutation_cost, card_diagonalOffsets_sigma hd,
+/-- For positive `d`, the schedule evaluated by `PackedOps.product` costs `17*d-12` primitive
+gates, charging identity rotations and binary additions. Both initial shears are shared.
+This is not an optimality claim. -/
+theorem product_gate_count : (productSchedule (d := d)).gateCount = 17 * d - 12 := by
+  have hd := NeZero.pos d
+  simp only [productSchedule, Schedule.gateCount, permutation_cost, card_diagonalOffsets_sigma,
     card_diagonalOffsets_tau, Finset.card_univ, Fintype.card_fin]
   rw [← Finset.add_sum_erase _ _ (Finset.mem_univ (0 : Fin d)),
     Finset.sum_const_nat (m := 7) (fun k hk => ?_), Finset.card_erase_of_mem (Finset.mem_univ _),
@@ -449,8 +349,8 @@ theorem product_gate_count (hd : 2 ≤ d) : (productSchedule (d := d)).gateCount
   · simp only [ite_true, Schedule.gateCount]
     omega
   · have h : k ≠ 0 := (Finset.mem_erase.mp hk).1
-    have hk' : 0 < k.val := by by_contra! hn; apply h; apply Fin.ext; simpa using hn
-    simp [h, Schedule.gateCount, permutation_cost, card_diagonalOffsets_phi k hk']
+    simp [h, Schedule.gateCount, permutation_cost,
+      card_diagonalOffsets_phi k (Fin.pos_iff_ne_zero.mpr h)]
 
 /-- Exact slot semantics of the four packed gates in `d*d` slots over a semiring for `d > 0`.
 These are hypotheses on a decoder, not a construction of an encryption scheme or a bound
@@ -511,7 +411,7 @@ private theorem depth_permute (p : Equiv.Perm (Fin d × Fin d)) (x : ℕ × ℕ)
   exact Finset.sup_const (Finset.univ_nonempty.image _) _
 
 /-- For `d ≥ 2`, Algorithm 2 on two inputs of depth zero has constant-multiplication depth
-two and ciphertext-multiplication depth one. This counts the gates of the packed algorithm,
+two and ciphertext-multiplication depth one. This measures depth in the packed gate model,
 not bit complexity, rescaling, noise growth, or security of a particular encryption scheme. -/
 theorem product_depth (hd : 2 ≤ d) : (depthGates d).product (0, 0) (0, 0) = (2, 1) := by
   simp only [eval_product, depth_permute]
