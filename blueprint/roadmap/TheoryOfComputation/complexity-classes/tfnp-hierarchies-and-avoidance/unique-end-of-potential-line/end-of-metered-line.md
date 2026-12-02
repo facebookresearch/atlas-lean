@@ -8,7 +8,9 @@
 
 The intended behaviour is $V(x)=i$ iff $x=S^{i-1}(0^n)$, i.e. $V$ is an odometer for the line from $0^n$; since this cannot be verified, every witnessed deviation is accepted as a solution, making the problem syntactically total.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [END-OF-THE-LINE is total](../../../completeness-other-classes/ppad-and-the-end-of-the-line-problem/exists-solution.md)
 - [The END-OF-THE-LINE graph](../../../completeness-other-classes/ppad-and-the-end-of-the-line-problem/adj.md)
