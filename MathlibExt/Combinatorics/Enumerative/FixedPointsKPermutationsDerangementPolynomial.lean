@@ -62,8 +62,8 @@ private theorem card_fixedPoints_eq_one_iff {m : ℕ} (σ : Equiv.Perm (Fin m)) 
   · rintro ⟨q, hq, h⟩
     exact ⟨⟨q, hq⟩, fun y => Subtype.ext (h y.1 y.2)⟩
 
-/-- **Derangements with exactly `k` cycles.** The count at zero fixed points equals the size of
-  the set of permutations of `Fin n` with `k` cycles that move every point. -/
+/- The count at zero fixed points equals the size of the set of permutations of `Fin n`
+with `k` cycles that move every point. -/
 public theorem kPermFixedPointCount_zero_eq_card_filter (n k : ℕ) :
     kPermFixedPointCount n k 0 = (Finset.univ.filter fun σ : Equiv.Perm (Fin n) =>
       cycleQuotientCount σ = k ∧ ∀ x, σ x ≠ x).card := by
