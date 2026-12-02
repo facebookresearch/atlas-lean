@@ -60,6 +60,7 @@ private lemma evaluateTwo_X : evaluateTwo.hom (Polynomial.X : P) = (2 : ℚ) :=
 private lemma independent_nonunit_value :
     (3 : ℚ) * (evaluateTwo.hom (Polynomial.X : P) : ℚ) = 6 := by
   rw [evaluateTwo_X]
+  change (3 : ℚ) * (2 : ℚ) = (6 : ℚ)
   norm_num
 
 private abbrev actualAdjunct : (CommAlgCat.extendScalars.{0, 0, 0} f).obj A ⟶ B :=
@@ -83,7 +84,9 @@ example :
     letI : Algebra ℤ ℚ := f.toAlgebra
     actualAdjunct.hom ((1 : ℚ) ⊗ₜ[ℤ] (Polynomial.X : P)) = 2 := by
   letI : Algebra ℤ ℚ := f.toAlgebra
-  rw [actualAdjunct_tmul, evaluateTwo_X, one_mul]
+  rw [actualAdjunct_tmul, evaluateTwo_X]
+  change (1 : ℚ) * (2 : ℚ) = (2 : ℚ)
+  norm_num
 
 example :
     letI : Algebra ℤ ℚ := f.toAlgebra
@@ -98,6 +101,7 @@ example :
       actualAdjunct.hom ((3 : ℚ) ⊗ₜ[ℤ] (Polynomial.X : P)) ≠ 3 := by
   letI : Algebra ℤ ℚ := f.toAlgebra
   rw [actualAdjunct_tmul, evaluateTwo_X]
+  change (3 : ℚ) * (2 : ℚ) ≠ (0 : ℚ) ∧ (3 : ℚ) * (2 : ℚ) ≠ (3 : ℚ)
   norm_num
 
 end AdjunctionValue
