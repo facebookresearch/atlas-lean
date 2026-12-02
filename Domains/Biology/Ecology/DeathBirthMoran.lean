@@ -52,8 +52,9 @@ probability `ρ_dB` of a single mutant placed at a uniformly random vertex.
   most `Q / (1 + Q)`, where `Q = ∑_x q(v, x)` and `q(v, x)` is the probability that `v` fills the
   vacancy at `x` when `x` dies: the mutant is lost if `v` dies before it reproduces.
 * `fixationProb_le_averageOutDegree`: **Lemma 1 of Tkadlec, Pavlogiannis, Chatterjee and Nowak**.
-  On a strongly connected structure with no self-loops, `ρ_dB ≤ d r / (d r + d + r - 1)` for every
-  `r > 1`; the bound tends to `d / (d + 1)` as `r → ∞`, and `ρ_dB ≤ d / (d + 1) < 1`.
+  For an irreducible weight matrix (strongly connected through paths of positive length) with no
+  self-loops, `ρ_dB ≤ d r / (d r + d + r - 1)` for every `r > 1`; the bound tends to `d / (d + 1)`
+  as `r → ∞`, and `ρ_dB ≤ d / (d + 1) < 1`.
 
 ## Implementation notes
 
