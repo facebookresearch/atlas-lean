@@ -29,26 +29,30 @@ In the physical regime `0 < k`, `d_D ≠ d_A`, this cost is positive. The curves
 `-ΔG = λ` (where it vanishes at `d_D`), and increases thereafter. These are statements about
 free energies; no rate law is assumed.
 
-## Reference
+Source:
 
-- A. Tokmakoff, *Time-Dependent Quantum Mechanics and Spectroscopy*, §19.4,
-  “Marcus Theory for Electron Transfer”, Eqs. 19.4.2–19.4.6 (Chemistry LibreTexts).
+- R. A. Marcus, “On the Theory of Oxidation-Reduction Reactions Involving Electron Transfer. I”,
+  *J. Chem. Phys.* 24 (1956), 966–978. https://doi.org/10.1063/1.1742723
+- R. A. Marcus, “Electron transfer reactions in chemistry: Theory and experiment” (Nobel lecture),
+  *Rev. Mod. Phys.* 65 (1993), 599–610, Eq. (5b). https://doi.org/10.1103/RevModPhys.65.599
+- A. Tokmakoff, *Time-Dependent Quantum Mechanics and Spectroscopy*, Chemistry LibreTexts,
+  2025e edition, §19.4, “Marcus Theory for Electron Transfer”, Eqs. 19.4.2–19.4.5.
 -/
 
 @[expose] public section
 
 namespace Domains.Chemistry.Kinetics.MarcusTwoParabola
 
-/-- The donor free energy is `k * (q - d_D) ^ 2 / 2` for all real inputs. It models a harmonic
-well centered at `d_D` when `0 < k`; separation from the acceptor is not needed here. -/
+/-- The donor free energy is `k * (q - d_D) ^ 2 / 2`, defined for all real values of the
+curvature `k`, donor center `d_D`, and solvent coordinate `q`. -/
 noncomputable def donorFreeEnergy (k d_D q : ℝ) : ℝ := (1 / 2) * k * (q - d_D) ^ 2
 
-/-- The acceptor free energy is `k * (q - d_A) ^ 2 / 2 + ΔG` for all real inputs. When `0 < k`
-it models a harmonic well with minimum `ΔG` at `d_A`, independently of the donor position. -/
+/-- The acceptor free energy is `k * (q - d_A) ^ 2 / 2 + ΔG`, defined for all real values of
+the curvature `k`, acceptor center `d_A`, energy offset `ΔG`, and solvent coordinate `q`. -/
 noncomputable def acceptorFreeEnergy (k d_A ΔG q : ℝ) : ℝ := (1 / 2) * k * (q - d_A) ^ 2 + ΔG
 
-/-- The reorganization energy `λ` is `k * (d_D - d_A) ^ 2 / 2` for arbitrary real parameters.
-It is a positive energy cost in the physical regime `0 < k` and `d_D ≠ d_A`. -/
+/-- The reorganization energy `λ` is `k * (d_D - d_A) ^ 2 / 2`, defined for all real values
+of the curvature `k`, donor center `d_D`, and acceptor center `d_A`. -/
 noncomputable def reorgEnergy (k d_D d_A : ℝ) : ℝ := (1 / 2) * k * (d_D - d_A) ^ 2
 
 /-- For any real `d_D` and `q`, if `0 < k`, the donor energy is at least zero, with equality
@@ -73,16 +77,12 @@ theorem acceptorFreeEnergy_translate (k d_D d_A ΔG q : ℝ) :
   unfold acceptorFreeEnergy donorFreeEnergy
   ring1
 
-/-- For all real parameters, the acceptor energy at `d_D` minus its value at `d_A` equals `λ`.
-The polynomial identity needs no hypotheses; it is a positive cost above the acceptor minimum
-when `0 < k` and `d_D ≠ d_A`. -/
+/-- For all real parameters, the acceptor energy at `d_D` minus its value at `d_A` equals `λ`. -/
 theorem acceptorFreeEnergy_sub_at_centers (k d_D d_A ΔG : ℝ) :
     acceptorFreeEnergy k d_A ΔG d_D - acceptorFreeEnergy k d_A ΔG d_A = reorgEnergy k d_D d_A := by
   simp [acceptorFreeEnergy, reorgEnergy]
 
-/-- For all real parameters, the donor energy at `d_A` minus its value at `d_D` also equals `λ`.
-The polynomial identity needs no hypotheses; it is a positive cost above the donor minimum
-when `0 < k` and `d_D ≠ d_A`. -/
+/-- For all real parameters, the donor energy at `d_A` minus its value at `d_D` equals `λ`. -/
 theorem donorFreeEnergy_sub_at_centers (k d_D d_A : ℝ) :
     donorFreeEnergy k d_D d_A - donorFreeEnergy k d_D d_D = reorgEnergy k d_D d_A := by
   unfold donorFreeEnergy reorgEnergy
@@ -94,9 +94,9 @@ theorem reorgEnergy_pos {k d_D d_A : ℝ} (hk : 0 < k) (hd : d_D ≠ d_A) :
     0 < reorgEnergy k d_D d_A :=
   mul_pos (mul_pos (one_div_pos.mpr zero_lt_two) hk) (sq_pos_of_ne_zero (sub_ne_zero.mpr hd))
 
-/-- The total real expression `(d_D + d_A) / 2 + ΔG / (k * (d_A - d_D))` gives the unique
-crossing coordinate when `0 < k` and `d_D ≠ d_A`. At a zero denominator its value uses Lean's
-total division and does not assert that there is a unique crossing. -/
+/-- For real curvature `k`, centers `d_D`, `d_A`, and energy offset `ΔG`, the crossing coordinate
+is defined as `(d_D + d_A) / 2 + ΔG / (k * (d_A - d_D))`. When `k = 0` or `d_D = d_A`,
+the second term uses Lean's convention `x / 0 = 0`. -/
 noncomputable def crossingCoord (k d_D d_A ΔG : ℝ) : ℝ :=
   (d_D + d_A) / 2 + ΔG / (k * (d_A - d_D))
 
@@ -128,9 +128,8 @@ theorem crossingCoord_eq_midpoint_add {k d_D d_A : ℝ} (hk : 0 < k) (hd : d_D �
   field_simp [sub_ne_zero.mpr hd.symm, sub_ne_zero.mpr hd, hk.ne']
   ring1
 
-/-- The activation energy is the donor energy at `crossingCoord` minus that at `d_D`. This is
-a total real expression; it is the barrier above the donor minimum at the unique crossing only
-in the model with `0 < k` and `d_D ≠ d_A`. -/
+/-- For real curvature `k`, centers `d_D`, `d_A`, and energy offset `ΔG`, the activation free
+energy is `donorFreeEnergy k d_D (crossingCoord k d_D d_A ΔG) - donorFreeEnergy k d_D d_D`. -/
 noncomputable def activationFreeEnergy (k d_D d_A ΔG : ℝ) : ℝ :=
   donorFreeEnergy k d_D (crossingCoord k d_D d_A ΔG) - donorFreeEnergy k d_D d_D
 
@@ -209,5 +208,15 @@ theorem activationFreeEnergy_inverted {k d_D d_A D₁ D₂ : ℝ} (hk : 0 < k) (
   rw [← neg_sq (_ - D₁), ← neg_sq (_ - D₂), neg_sub, neg_sub]
   exact (sq_lt_sq₀ (sub_nonneg.mpr hi) (sub_nonneg.mpr (hi.trans h₁₂.le))).2
     (sub_lt_sub_right h₁₂ _)
+
+/-- As a function of driving force `D = -ΔG`, the barrier strictly decreases on `D ≤ λ`. -/
+theorem activationFreeEnergy_strictAntiOn {k d_D d_A : ℝ} (hk : 0 < k) (hd : d_D ≠ d_A) :
+    StrictAntiOn (fun D ↦ activationFreeEnergy k d_D d_A (-D)) (Set.Iic (reorgEnergy k d_D d_A)) :=
+  fun _ _ _ h₂ h₁₂ ↦ activationFreeEnergy_normal hk hd h₁₂ h₂
+
+/-- As a function of driving force `D = -ΔG`, the barrier strictly increases on `λ ≤ D`. -/
+theorem activationFreeEnergy_strictMonoOn {k d_D d_A : ℝ} (hk : 0 < k) (hd : d_D ≠ d_A) :
+    StrictMonoOn (fun D ↦ activationFreeEnergy k d_D d_A (-D)) (Set.Ici (reorgEnergy k d_D d_A)) :=
+  fun _ h₁ _ _ h₁₂ ↦ activationFreeEnergy_inverted hk hd h₁ h₁₂
 
 end Domains.Chemistry.Kinetics.MarcusTwoParabola
