@@ -2,7 +2,7 @@
 
 Kozen's natural axiom system for the modal μ-calculus is complete, and the proof goes through disjunctive normal form.
 
-Kozen's system consists of the axioms and rules of the minimal multimodal logic $\mathsf{K}$, the fixpoint axiom $\varphi(\mu X.\varphi(X)) \to \mu X.\varphi(X)$, and the [Park induction](../mu-induction.md) rule: from $\varphi(\psi) \to \psi$ infer $\mu X.\varphi(X) \to \psi$. The dual axiom $\nu X.\varphi(X) \to \varphi(\nu X.\varphi(X))$ and the dual rule for greatest fixpoints are derivable.
+Kozen's system consists of the axioms and rules of the minimal multimodal logic $\mathsf{K}$, the fixpoint axiom $\varphi(\mu X.\varphi(X)) \to \mu X.\varphi(X)$, and Park's fixpoint induction rule: from $\varphi(\psi) \to \psi$ infer $\mu X.\varphi(X) \to \psi$, whose soundness is [Park induction](../mu-induction.md). Their duals for greatest fixpoints are the axiom $\nu X.\varphi(X) \to \varphi(\nu X.\varphi(X))$ and the rule: from $\psi \to \varphi(\psi)$ infer $\psi \to \nu X.\varphi(X)$.
 
 **Theorem (Walukiewicz).** Kozen's axiomatization is complete for the modal μ-calculus: every valid formula is provable.
 
@@ -14,7 +14,6 @@ Valid principles such as $\mu X.\mu Y.\varphi(X, Y) \leftrightarrow \mu X.\varph
 
 - [Formulas of the modal μ-calculus](../mu-formula.md)
 - [Satisfaction in the modal μ-calculus](../sat.md)
-- [Park induction](../mu-induction.md)
 
 ## Proof depends on
 
@@ -22,11 +21,10 @@ Valid principles such as $\mu X.\mu Y.\varphi(X, Y) \leftrightarrow \mu X.\varph
 - [Satisfiability of disjunctive μ-calculus formulas reduces to fixpoint-free formulas](satisfiability-of-disjunctive-mu-formulas-is-linear.md)
 - [Formulas of the modal μ-calculus](../mu-formula.md)
 - [Satisfaction in the modal μ-calculus](../sat.md)
-- [Park induction](../mu-induction.md)
 
 ## Expansion
 
-Needs a page stating Kozen's proof system formally (multimodal $\mathsf{K}$ plus the fixpoint axiom and rule) and, for the proof, the provable equivalence of every formula with its normal form and the model construction for consistent normal-form formulas; the primary journal article (Information and Computation 157, 2000) could not be opened and is cited through the handbook chapter.
+Needs a page stating Kozen's proof system formally (multimodal $\mathsf{K}$ plus the fixpoint axiom and rule) and, for the proof, the provable equivalence of every formula with its normal form and the model construction for consistent normal-form formulas.
 
 ## Sources
 
