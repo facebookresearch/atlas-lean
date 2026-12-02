@@ -82,25 +82,6 @@ theorem basePDelay_inv_self (p : ℕ) [Fact p.Prime] : basePDelay p (p : ℚ)⁻
   simp [basePDelay, padicValRat.inv]
 
 
-/-- **The denominator $\tau_D$.** For natural numbers $p$ and $d$, $\tau_D$ is the denominator in
-lowest terms of the rational number $\tau = (p + 1)/d$ (when $d = 0$, $\tau$ is taken to be $0$,
-so $\tau_D = 1$).
-
-Source: Booher, Hsieh, Rivera, Tran, Upton, and Wu, *Higher a-Numbers in `ℤ_p`-Towers via
-Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
-Notation 2 (`τ_D`). -/
-def tauDen (p d : ℕ) : ℕ := (towerTau p d).den
-
-/-- **$\tau_D = 1$ when $d = 1$.** For every natural number $p$, the denominator $\tau_D$ of
-$\tau = (p + 1)/d$ in lowest terms equals $1$ when $d = 1$.
-
-Source: Booher, Hsieh, Rivera, Tran, Upton, and Wu, *Higher a-Numbers in `ℤ_p`-Towers via
-Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
-Notation 2 (`τ_D = 1` when `d = 1`). -/
-theorem tauDen_one (p : ℕ) : tauDen p 1 = 1 := by
-  simp only [tauDen, towerTau, Nat.cast_one, div_one]
-  exact_mod_cast Rat.den_natCast (p + 1)
-
 /-- **The variant $\delta_0$ of the rounding indicator.** For natural numbers $p$, $d$ and $i$, with
 $\delta$ the rounding indicator for $p$ and $d$, the value $\delta_0(i)$ is $0$ if $p \mid i$, and
 $\delta(i)$ otherwise.
@@ -181,26 +162,6 @@ Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
 Lemma 9 (`F_0 = 0`). -/
 theorem deltaZeroSumCorrection_zero (p d e : ℕ) : deltaZeroSumCorrection p d 0 e = 0 := by
   simp [deltaZeroSumCorrection]
-
-/-- **Reflection symmetry of the rounding indicator.** Let $p$ be a prime, let $d$ be a natural
-number dividing $p - 1$, let $\tau_D$ be the denominator of $(p + 1)/d$ in lowest terms, and let
-$\delta$ be the rounding indicator for $p$ and $d$. For every natural number $i < \tau_D p$ with
-$p \nmid i$: (i) if $\tau_D \nmid i$, then $\delta(i) + \delta(\tau_D p - i) = 1$; (ii) if
-$\tau_D \mid i$, then $\delta(i) = \delta(\tau_D p - i) = 0$. For every natural number $j < d$
-with $p \nmid j$: (iii) if $\tau_D \nmid j$, then $\delta(j) + \delta(d - j) = 1$; (iv) if
-$\tau_D \mid j$, then $\delta(j) = 0$.
-
-Source: Jeremy Booher, Jack Hsieh, Rakesh Rivera, Vincent Tran, James Upton, and Carol Wu,
-*Higher a-Numbers in `ℤ_p`-Towers via Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
-Proposition 1 (`integers-2026-A78-prop-1`). -/
-public theorem_wanted higherANumberDelta_reflection (p d : ℕ) [Fact p.Prime] (hd : d ∣ p - 1) :
-    (∀ i < tauDen p d * p, ¬ p ∣ i → ¬ tauDen p d ∣ i →
-        higherANumberDelta p d i + higherANumberDelta p d (tauDen p d * p - i) = 1) ∧
-      (∀ i < tauDen p d * p, ¬ p ∣ i → tauDen p d ∣ i →
-        higherANumberDelta p d i = 0 ∧ higherANumberDelta p d (tauDen p d * p - i) = 0) ∧
-      (∀ j < d, ¬ p ∣ j → ¬ tauDen p d ∣ j →
-        higherANumberDelta p d j + higherANumberDelta p d (d - j) = 1) ∧
-      (∀ j < d, ¬ p ∣ j → tauDen p d ∣ j → higherANumberDelta p d j = 0)
 
 /-- **Periodicity and reflection of $\delta$ and $\delta_0$.** Let $p$ be a prime and $d$ a divisor
 of $p - 1$, let $\tau_D$ be the denominator of $\tau = (p + 1)/d$ in lowest terms, let $\delta$ be
