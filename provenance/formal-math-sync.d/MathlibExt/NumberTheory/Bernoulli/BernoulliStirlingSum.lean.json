@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/NumberTheory/Bernoulli/BernoulliStirlingSum.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3363f1d597ddfabd5966e0937f0e32a30fe70c4452541391b8f152f068286aec", "rationale": "Move the Bernoulli number formula from WantedExt/NumberTheory/BernoulliSecondKindWanted.lean into MathlibExt when proving it, preserving its name, statement and docstring. Also: Move the proved unshifted Stirling convolution without changing its statement or public name. Also: Reuse the public coefficient formula from StirlingHarmonic rather than proving it again."}
+    {"path": "MathlibExt/NumberTheory/Bernoulli/BernoulliStirlingSum.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6c6c7bed30df654f622ff278bcafd418605c651d3df3d48708bb1effe0f379cc", "rationale": "Move the Bernoulli number formula from WantedExt/NumberTheory/BernoulliSecondKindWanted.lean into MathlibExt when proving it, preserving its name, statement and docstring. Also: Move the proved unshifted Stirling convolution without changing its statement or public name. Also: Reuse the public coefficient formula from StirlingHarmonic rather than proving it again. Also: Apply the proved shifted Stirling convolution directly to obtain the Bernoulli term, and credit the earlier sources."}
   ]
 }
