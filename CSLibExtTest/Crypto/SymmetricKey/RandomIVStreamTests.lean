@@ -1,0 +1,104 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import CSLibExt.Crypto.SymmetricKey.RandomIVStream
+
+/-! # Regression tests for random-IV stream encryption and its malleability -/
+
+namespace Cslib.Crypto.ModesTests
+
+open Cslib.Crypto.Framework Cslib.Crypto.Modes MetaMathlibExt.ComplexityTheory
+
+/- A toy keystream for one-bit keys and two-bit IVs: bit `i` is the key XOR bit `i mod 2` of the
+IV. Its keystream for a length is a prefix of its keystream for any longer length. -/
+private def toyKs (k : Bool) (iv : List.Vector Bool 2) (ℓ : ℕ) : List.Vector Bool ℓ :=
+  List.Vector.ofFn fun i => k ^^ iv.get ⟨i.val % 2, Nat.mod_lt _ (by decide)⟩
+
+private def iv₀ : List.Vector Bool 2 := ⟨[true, false], rfl⟩
+
+private noncomputable def toy := randomIVStream 2 (PMF.pure true) toyKs
+
+/- The keystream is `[false, true, false]`, so the ciphertext of `[true, true, false]` is the IV
+followed by `[true, false, false]`. -/
+example : ivStreamEnc toyKs true iv₀ [true, true, false] = [true, false, true, false, false] := by
+  decide
+
+/- Masking the body with a longer mask: the last bit of the mask is ignored, and the result is the
+encryption of `[true, true, false] ⊕ [true, false, true] = [false, true, true]` with the same IV. -/
+example : maskBody 2 (ivStreamEnc toyKs true iv₀ [true, true, false], [true, false, true, true]) =
+    ivStreamEnc toyKs true iv₀ [false, true, true] := by
+  decide
+
+example : toy.dec true
+    (maskBody 2 (ivStreamEnc toyKs true iv₀ [true, true, false], [true, false, true, true])) =
+      some [false, true, true] := by
+  decide
+
+/- Decryption fails on a ciphertext shorter than the IV, and recovers the empty message from the IV
+alone. -/
+example : toy.dec true [true] = none := by decide
+
+example : toy.dec true [true, false] = some [] := by decide
+
+example : toy.Correct := correct_randomIVStream toyKs (PMF.pure true)
+
+example : ivStreamEnc toyKs true iv₀ [true] ∈ (toy.enc true [true]).support :=
+  ivStreamEnc_mem_support toyKs (PMF.pure true) true iv₀ [true]
+
+/- The mask must be at least as long as the message. For a keystream whose keystream for one
+length is no prefix of its keystream for a longer one, a one-bit mask on a two-bit message gives
+neither the encryption of `m ⊕ Δ` nor a ciphertext that decrypts to it. -/
+private def lengthKs (_ : Bool) (_ : List.Vector Bool 2) (ℓ : ℕ) : List.Vector Bool ℓ :=
+  List.Vector.replicate ℓ (ℓ == 2)
+
+example : maskBody 2 (ivStreamEnc lengthKs true iv₀ [false, false], [false]) ≠
+    ivStreamEnc lengthKs true iv₀ (List.zipWith xor [false, false] [false]) := by
+  decide
+
+example : (randomIVStream 2 (PMF.pure true) lengthKs).dec true
+    (maskBody 2 (ivStreamEnc lengthKs true iv₀ [false, false], [false])) ≠
+      some (List.zipWith xor [false, false] [false]) := by
+  decide
+
+/- The adversary's decryption query differs from the challenge ciphertext. -/
+example : maskBody 2 (ivStreamEnc toyKs true iv₀ [true], flipFirst [true].length) ≠
+    ivStreamEnc toyKs true iv₀ [true] := by
+  decide
+
+/- On the toy scheme, the one-query adversary with the challenge messages `[false]` and `[true]`
+wins the CCA experiment with probability `1`. -/
+example : (bitFlipAdversary 2 [false] [true] (PMF.pure ())).QueryBounded 1 :=
+  ((randomIVStream_malleable 2 (PMF.pure true) toyKs).2.2 [false] [true] rfl (by decide)).1
+
+example : ccaGame toy (bitFlipAdversary 2 [false] [true] (PMF.pure ())) = PMF.pure true :=
+  ((randomIVStream_malleable 2 (PMF.pure true) toyKs).2.2 [false] [true] rfl (by decide)).2.1
+
+example : ccaAdvantage toy (bitFlipAdversary 2 [false, true] [true, true] (PMF.pure ())) = 1 / 2 :=
+  ((randomIVStream_malleable 2 (PMF.pure true) toyKs).2.2 [false, true] [true, true] rfl
+    (by decide)).2.2
+
+/- The guess of the adversary in each world of the experiment is the challenge bit. -/
+example (b : Bool) :
+    ccaExp toy (bitFlipAdversary 2 [false] [true] (PMF.pure ())) b = PMF.pure b :=
+  ccaExp_bitFlipAdversary (m₀ := [false]) (m₁ := [true]) toyKs (PMF.pure true) rfl (by decide)
+    _ b
+
+/- The transformation is computable in polynomial time for every IV length. -/
+example : IsPolyTime (maskBody 2) := (randomIVStream_malleable 2 (PMF.pure true) toyKs).2.1
+
+/- With no IV and the all-zero keystream, the scheme sends `m` to `m`; no family of such schemes
+is polynomial-query CCA secure. -/
+example : ¬ PolyQueryCCASecure
+    (fun s => randomIVStream s (PMF.pure ()) fun _ _ ℓ => List.Vector.replicate ℓ false)
+    (fun _ => Unit) :=
+  not_polyQueryCCASecure_randomIVStream (K := fun _ => Unit) id (fun _ => PMF.pure ())
+    (fun _ _ _ ℓ => List.Vector.replicate ℓ false) _
+
+end Cslib.Crypto.ModesTests
