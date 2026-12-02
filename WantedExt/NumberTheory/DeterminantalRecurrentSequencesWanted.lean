@@ -35,30 +35,6 @@ open PowerSeries
 the compositions of `n` of the product of `a` over the parts, which is the same number. -/
 
 
-/-- **Generating function of Toeplitz–Hessenberg determinants with entries $(bk + c)d^k$.** Let
-$R$ be a commutative ring and $a, b, c, d \in R$. Put $t_0 = a$ and $t_k = (bk + c) d^k$ for
-$k \ge 1$, and for $n \ge 1$ let $u_n$ be the determinant of the $n \times n$ matrix whose
-$(i, j)$ entry is $t_{i-j+1}$ if $j \le i + 1$ and $0$ otherwise. Then the formal power series
-$u(x) = \sum_{n \ge 1} u_n x^n$ over $R$ satisfies
-$$u(x) \bigl(1 + d(2a - b - c) x + a d^2 (a - c) x^2\bigr) = d x (b + c + a c d x).$$
-Since the second factor on the left has constant term $1$, this says
-$u(x) = dx(b + c + acdx)/(1 + d(2a - b - c)x + ad^2(a - c)x^2)$.
-
-Source: Taras Goy and Mark Shattuck, *Determinantal Representations of Some Classical
-Recurrent Sequences*, INTEGERS 25 (2025), Article A97, Lemma 3. -/
-public theorem_wanted toeplitzHessenberg_det_linear_mul_pow_generatingFunction
-    {R : Type*} [CommRing R] (a b c d : R) :
-    PowerSeries.mk (fun n => if n = 0 then 0 else
-        Matrix.det (fun i j : Fin n =>
-          if (j : ℕ) ≤ (i : ℕ) + 1 then
-            (if (i : ℕ) + 1 - (j : ℕ) = 0 then a
-              else (b * (((i : ℕ) + 1 - (j : ℕ) : ℕ) : R) + c) * d ^ ((i : ℕ) + 1 - (j : ℕ)))
-          else 0)) *
-      (1 + PowerSeries.C (d * (2 * a - b - c)) * X +
-        PowerSeries.C (a * d ^ 2 * (a - c)) * X ^ 2) =
-    PowerSeries.C d * X * (PowerSeries.C (b + c) + PowerSeries.C (a * c * d) * X)
-
-
 /-- **A composition sum with weights $(c_i + 1) 2^{c_i - 2}$ in terms of Fibonacci and Lucas
 numbers.** Let $F_k$ be the Fibonacci numbers and $L_k$ the Lucas numbers. For every $n \ge 1$,
 the sum of $\prod_{i=1}^{r} (c_i + 1) 2^{c_i - 2}$ over all compositions $(c_1, \dots, c_r)$ of
