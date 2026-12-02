@@ -10,3 +10,5 @@ Chemotactic search and reaction enhancement, kinetic alignment models, bistable 
 - [Reaction enhancement by chemotaxis](reaction-enhancement-by-chemotaxis/README.md)
 - [Wavetrains of generalized predator–prey reaction–diffusion systems](wavetrains-of-generalized-predator-prey-reaction-diffusion/README.md)
 - [Velocity correlations in animal swarms](velocity-correlations-in-animal-swarms/README.md)
+- [Chemotaxis systems: analysis and inverse problems](part-01/README.md)
+- [Kinetic and transport models of cell motion](part-02/README.md)

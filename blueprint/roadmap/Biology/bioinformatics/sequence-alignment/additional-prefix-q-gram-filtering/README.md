@@ -4,3 +4,5 @@ Candidate generation for all-mapper read alignment with an inverted index of gen
 
 - [Two-of-(k+2) non-overlapping q-gram filter](two-of-k-plus-2-non-overlapping-q-gram-filter.md)
 - [Maximal exact matches](maximal-exact-matches/README.md)
+- [Block pigeonhole filters for edit-distance search](block-pigeonhole-filters-for-edit-distance-search/README.md)
+- [Maximal exact match seeding](maximal-exact-match-seeding/README.md)

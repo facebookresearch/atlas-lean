@@ -77,23 +77,6 @@ namespace MathlibExt.NumberTheory.FiniteSumsFibLucasWanted
 
 open MetaMathlibExt
 
-/-- **Powers of the golden ratio from Euler and Lucas numbers.** Let $\alpha = (1 + \sqrt{5})/2$,
-let $L_n$ be the Lucas numbers, and let $E_k$ be the Euler (secant) numbers, given by
-$2/(e^t + e^{-t}) = \sum_{k \ge 0} E_k t^k / k!$. For every natural number $m$,
-$$\sum_{n=0}^{m} \sum_{k=0}^{n} \left(\frac{\sqrt{5}}{2}\right)^{k+m-n} \binom{n}{k}
-\binom{m}{n} E_k L_{n-k} = 2\alpha^m.$$
-
-Source: Fatima Zohra Bensaci, Rachid Boumahdi, and Laala
-Khaldi, "Finite Sums Involving Fibonacci and Lucas Numbers",
-Corollary 8. -/
-theorem_wanted sum_eulerSec_lucas_eq_two_fibAlpha_pow (m : ℕ) :
-    ∑ n ∈ Finset.range (m + 1), ∑ k ∈ Finset.range (n + 1),
-        ((Real.sqrt 5) / 2) ^ (k + m - n) *
-          (Nat.choose n k : ℝ) * (Nat.choose m n : ℝ) *
-          (eulerSecNumber k : ℝ) * (lucasNumber (n - k) : ℝ) =
-      2 * fibAlpha ^ m
-
-
 /-- **A vanishing sum of the corrected Genocchi–Lucas coefficients.** Let
 $\beta = (1 - \sqrt{5})/2$, let $G_k$ be the Genocchi numbers and $L_n$ the Lucas numbers, and for
 each natural number $n$ let
