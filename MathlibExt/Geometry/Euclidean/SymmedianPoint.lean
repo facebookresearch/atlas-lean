@@ -8,9 +8,11 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.InnerProductSpace.Projection.Reflection
+public import Mathlib.Analysis.Normed.Affine.Isometry
 public import Mathlib.Analysis.Normed.Module.Normalize
-public import Mathlib.LinearAlgebra.AffineSpace.AffineSubspace.Basic
+public import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
 public import Mathlib.Topology.MetricSpace.HausdorffDistance
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.FieldSimp
@@ -217,7 +219,7 @@ strictly positive. The point has weights proportional to `a ^ 2, b ^ 2, c ^ 2`.
 Moreover `K` lies on each symmedian: at a vertex `P` with other vertices `Q, R`, the displacement
 `K - P` is a real multiple of the reflection of `(Q - P) + (R - P)` (twice the median
 displacement) in the line spanned by the sum of the two unit side directions at `P`. -/
-lemma symmedian_point (A B C : ℂ) (harea : (conj (B - A) * (C - A)).im ≠ 0) :
+private lemma symmedian_point_complex (A B C : ℂ) (harea : (conj (B - A) * (C - A)).im ≠ 0) :
     let a := ‖C - B‖
     let b := ‖A - C‖
     let c := ‖B - A‖
@@ -315,3 +317,151 @@ lemma symmedian_point (A B C : ℂ) (harea : (conj (B - A) * (C - A)).im ≠ 0) 
     exact he.trans (symmedian_displacement (by rwa [(cross_cycle A B C).2]) hS.ne')
 
 end Complex
+
+namespace EuclideanGeometry
+
+variable {V P : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [MetricSpace P]
+  [NormedAddTorsor V P]
+
+private lemma complex_area_ne_zero {A B C : ℂ} (h : AffineIndependent ℝ ![A, B, C]) :
+    (conj (B - A) * (C - A)).im ≠ 0 := by
+  intro harea
+  have hne := h.injective.ne (show (1 : Fin 3) ≠ 0 by decide)
+  have hBA : B - A ≠ 0 := sub_ne_zero.mpr (by simpa using hne)
+  let u := B - A
+  let v := C - A
+  have hd : u.re * v.im - u.im * v.re = 0 := by
+    change (conj u * v).im = 0 at harea
+    simp only [Complex.mul_im, Complex.conj_re, Complex.conj_im] at harea
+    linarith
+  have hm : ∃ t : ℝ, v = t • u := by
+    by_cases hu : u.re = 0
+    · have hi : u.im ≠ 0 := fun e ↦ hBA (Complex.ext hu e)
+      have hv : v.re = 0 := by
+        rw [hu, zero_mul, zero_sub, neg_eq_zero, mul_eq_zero] at hd
+        exact hd.resolve_left hi
+      refine ⟨v.im / u.im, Complex.ext ?_ ?_⟩
+      · simp [hu, hv]
+      · simp [div_mul_cancel₀ _ hi]
+    · refine ⟨v.re / u.re, Complex.ext ?_ ?_⟩
+      · simp [div_mul_cancel₀ _ hu]
+      · rw [Complex.smul_im, smul_eq_mul]
+        field_simp
+        linarith [hd]
+  apply (affineIndependent_iff_not_collinear_set.mp h)
+  rw [collinear_iff_of_mem (by simp : A ∈ ({A, B, C} : Set ℂ))]
+  obtain ⟨t, ht⟩ := hm
+  refine ⟨u, fun p hp ↦ ?_⟩
+  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hp
+  rcases hp with rfl | rfl | rfl
+  · exact ⟨0, by simp⟩
+  · exact ⟨1, by simp [u]⟩
+  · exact ⟨t, by rw [← ht]; simp [v]⟩
+
+private lemma infDist_line_map (e : P ≃ᵃⁱ[ℝ] ℂ) (X Y Z : P) :
+    Metric.infDist (e X) (affineSpan ℝ ({e Y, e Z} : Set ℂ) : Set ℂ) =
+      Metric.infDist X (affineSpan ℝ ({Y, Z} : Set P) : Set P) := by
+  let g : P →ᵃ[ℝ] ℂ := e.toAffineEquiv.toAffineMap
+  have hg : (g : P → ℂ) = e := rfl
+  have hs : e '' (affineSpan ℝ ({Y, Z} : Set P) : Set P) =
+      (affineSpan ℝ ({e Y, e Z} : Set ℂ) : Set ℂ) := by
+    rw [← hg, ← AffineSubspace.coe_map, AffineSubspace.map_span]
+    simp
+  rw [← hs]
+  exact Metric.infDist_image e.isometry
+
+private lemma map_reflected_median (f : V ≃ₗᵢ[ℝ] ℂ) (u v : V) :
+    f ((Submodule.reflection (ℝ ∙ (NormedSpace.normalize u + NormedSpace.normalize v))) (u + v)) =
+      (Submodule.reflection (ℝ ∙ (NormedSpace.normalize (f u) + NormedSpace.normalize (f v))))
+        (f u + f v) := by
+  have hn (x : V) : f (NormedSpace.normalize x) = NormedSpace.normalize (f x) := by
+    simp [NormedSpace.normalize]
+  have hdir : f (NormedSpace.normalize u + NormedSpace.normalize v) =
+      NormedSpace.normalize (f u) + NormedSpace.normalize (f v) := by rw [map_add, hn, hn]
+  simp only [Submodule.reflection_singleton_apply, two_nsmul, map_sub, map_add, map_smul]
+  rw [← hdir, f.inner_map_map, f.inner_map_map, f.norm_map, map_add]
+
+/-- **The symmedian point and its side distances.** In a two-dimensional real Euclidean affine
+space, let `A, B, C` be affinely independent, with side lengths `a = dist C B`, `b = dist A C`,
+and `c = dist B A`. There is exactly one interior point `K` whose distances to the affine lines
+`BC, CA, AB`, divided by `a, b, c` respectively, are equal. Here interior means the three
+barycentric weights are strictly positive. The point has weights proportional to `a², b², c²`.
+
+Moreover `K` lies on each symmedian: at a vertex `X` with other vertices `Y, Z`, the displacement
+from `X` to `K` is a real multiple of the reflection of twice the median displacement in the
+line spanned by the sum of the two unit side directions at `X`. -/
+lemma symmedian_point (hdim : Module.finrank ℝ V = 2) (A B C : P)
+    (hABC : AffineIndependent ℝ ![A, B, C]) :
+    let a := dist C B
+    let b := dist A C
+    let c := dist B A
+    let S := a ^ 2 + b ^ 2 + c ^ 2
+    let inside : P → Prop := fun X ↦ ∃ r s : ℝ, 0 < r ∧ 0 < s ∧ 0 < 1 - r - s ∧
+      X = (r • (B -ᵥ A) + s • (C -ᵥ A)) +ᵥ A
+    let ratios : P → Prop := fun X ↦
+      let dA := Metric.infDist X (affineSpan ℝ ({B, C} : Set P) : Set P) / a
+      let dB := Metric.infDist X (affineSpan ℝ ({C, A} : Set P) : Set P) / b
+      let dC := Metric.infDist X (affineSpan ℝ ({A, B} : Set P) : Set P) / c
+      dA = dB ∧ dB = dC
+    let onSymmedian : P → P → P → P → Prop := fun K X Y Z ↦
+      ∃ t : ℝ, K -ᵥ X = t • (Submodule.reflection
+        (ℝ ∙ (NormedSpace.normalize (Y -ᵥ X) + NormedSpace.normalize (Z -ᵥ X))))
+        ((Y -ᵥ X) + (Z -ᵥ X))
+    ∃ K : P, K = ((b ^ 2 / S) • (B -ᵥ A) + (c ^ 2 / S) • (C -ᵥ A)) +ᵥ A ∧
+      inside K ∧ ratios K ∧ (∀ X, inside X → ratios X → X = K) ∧
+      onSymmedian K A B C ∧ onSymmedian K B C A ∧ onSymmedian K C A B := by
+  let instFD : FiniteDimensional ℝ V := FiniteDimensional.of_finrank_pos (by omega)
+  let f : V ≃ₗᵢ[ℝ] ℂ :=
+    (stdOrthonormalBasis ℝ V).equiv Complex.orthonormalBasisOneI (finCongr hdim)
+  let e : P ≃ᵃⁱ[ℝ] ℂ := (AffineIsometryEquiv.vaddConst ℝ A).symm.trans f.toAffineIsometryEquiv
+  have hI : AffineIndependent ℝ ![e A, e B, e C] := by
+    have hMap : (e.toAffineEquiv.toAffineMap : P → ℂ) ∘ ![A, B, C] = ![e A, e B, e C] := by
+      ext i
+      fin_cases i <;> rfl
+    rw [← hMap]
+    exact hABC.map' e.toAffineEquiv.toAffineMap e.injective
+  have hnorm (X Y : P) : ‖e X - e Y‖ = dist X Y := by
+    rw [← dist_eq_norm, e.isometry.dist_eq]
+  have hcoords (r s : ℝ) :
+      e ((r • (B -ᵥ A) + s • (C -ᵥ A)) +ᵥ A) = e A + r • (e B - e A) + s • (e C - e A) := by
+    rw [e.map_vadd, map_add, map_smul, map_smul, e.map_vsub, e.map_vsub]
+    change r • (e B - e A) + s • (e C - e A) + e A = _
+    abel
+  have hreflect (X Y Z : P) :
+      e.linearIsometryEquiv ((Submodule.reflection
+        (ℝ ∙ (NormedSpace.normalize (Y -ᵥ X) + NormedSpace.normalize (Z -ᵥ X))))
+        ((Y -ᵥ X) + (Z -ᵥ X))) = (Submodule.reflection
+        (ℝ ∙ (NormedSpace.normalize (e Y - e X) + NormedSpace.normalize (e Z - e X))))
+        ((e Y - e X) + (e Z - e X)) := by
+    simpa only [AffineIsometryEquiv.map_vsub, vsub_eq_sub] using
+      map_reflected_median e.linearIsometryEquiv (Y -ᵥ X) (Z -ᵥ X)
+  obtain ⟨k, hk, ⟨r, s, hr, hs, hrs, hks⟩, hRat, hUniq, hA, hB, hC⟩ :=
+    Complex.symmedian_point_complex (e A) (e B) (e C) (complex_area_ne_zero hI)
+  dsimp only at hk hRat hUniq hA hB hC
+  simp only [hnorm] at hk
+  let K := e.symm k
+  have heK : e K = k := e.apply_symm_apply k
+  have hline (X Y Z : P) := infDist_line_map e X Y Z
+  have hsymmetric (X Y Z : P) (hz : ∃ t : ℝ, k - e X = t • (Submodule.reflection
+      (ℝ ∙ (NormedSpace.normalize (e Y - e X) + NormedSpace.normalize (e Z - e X))))
+      ((e Y - e X) + (e Z - e X))) :
+      ∃ t : ℝ, K -ᵥ X = t • (Submodule.reflection
+        (ℝ ∙ (NormedSpace.normalize (Y -ᵥ X) + NormedSpace.normalize (Z -ᵥ X))))
+        ((Y -ᵥ X) + (Z -ᵥ X)) := by
+    obtain ⟨t, ht⟩ := hz
+    refine ⟨t, e.linearIsometryEquiv.injective ?_⟩
+    rw [e.map_vsub, heK, map_smul, hreflect]
+    exact ht
+  refine ⟨K, ?_, ⟨r, s, hr, hs, hrs, ?_⟩, ?_, ?_, hsymmetric A B C hA,
+    hsymmetric B C A hB, hsymmetric C A B hC⟩
+  · exact e.injective (heK.trans (hk.trans (hcoords _ _).symm))
+  · exact e.injective (heK.trans (hks.trans (hcoords _ _).symm))
+  · rw [← heK] at hRat
+    simpa only [hline, hnorm] using hRat
+  · rintro X ⟨r', s', hr', hs', hrs', hX⟩ hR
+    apply e.injective
+    rw [heK]
+    exact hUniq (e X) ⟨r', s', hr', hs', hrs', (congrArg e hX).trans (hcoords _ _)⟩
+      (by simpa only [hline, hnorm] using hR)
+
+end EuclideanGeometry
