@@ -20,8 +20,8 @@ public import Mathlib.Probability.Kernel.WithDensity
 import Domains.Biology.PopulationGenetics.Coalescent.RecentEffectiveSizeIBD
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import MathlibExt.Probability.Distributions.Gamma
+import MathlibExt.Probability.Distributions.GammaConvolution
 import MathlibExt.Probability.Distributions.GammaLIntegral
-import MathlibExt.Probability.Process.PoissonProcess
 
 /-!
 # IBD segment length distribution in a constant-size population
@@ -50,7 +50,7 @@ of rate `t / 50` per cM (`spanningLengthKernel`). In Lean: `HasLaw t (expMeasure
   (the kernel `recombinationDistanceKernel ×ₖ recombinationDistanceKernel`), then given `t` their
   sum `D₁ + D₂` has the Erlang-2 law of rate `t / 50`
   (`hasCondDistrib_add_of_recombinationDistance`, by the Erlang convolution
-  `PoissonProcess.erlang_conv`).
+  `gammaMeasure_natCast_add_one_conv_expMeasure`).
 * **Length spanning a site.** `L` has the law `spanningLengthLaw N_e`, the mixture over `t` of the
   Erlang-2 laws (`hasLaw_spanningLengthLaw`), a probability law
   (`isProbabilityMeasure_spanningLengthLaw`). It has the density
@@ -194,7 +194,7 @@ theorem map_add_prod_recombinationDistanceKernel :
   rcases lt_or_ge 0 t with ht | ht
   · rw [recombinationDistanceKernel_apply_of_pos ht, spanningLengthKernel_apply_of_pos ht]
     -- the Erlang convolution `Γ(1, r) ∗ Exp(r) = Γ(2, r)`, with `Γ(1, r) = Exp(r)`
-    have h := PoissonProcess.erlang_conv 0 (t / 50) (by positivity)
+    have h := gammaMeasure_natCast_add_one_conv_expMeasure 0 (show 0 < t / 50 by positivity)
     norm_num at h
     exact h
   · rw [recombinationDistanceKernel_apply_of_nonpos ht, spanningLengthKernel_apply_of_nonpos ht,
@@ -293,8 +293,8 @@ private lemma lintegral_exponentialPDF_mul_gammaPDF_two {Ne : ℝ} (hNe : 0 < Ne
       ENNReal.ofReal (l / (2500 * Ne)) *
         ENNReal.ofReal (if 0 < t then t ^ ((3 : ℝ) - 1) * Real.exp (-(c * t)) else 0) := by
     intro t
-    -- the shape-2 gamma density, the case `n = 1` of `PoissonProcess.erlang_pdf`
-    have h2 := PoissonProcess.erlang_pdf 1 (t / 50) l hl
+    -- the shape-2 gamma density, the case `n = 1` of `gammaPDF_natCast_add_one_of_nonneg`
+    have h2 := gammaPDF_natCast_add_one_of_nonneg 1 (t / 50) hl
     norm_num at h2
     change exponentialPDF Ne⁻¹ t * _ = _
     rw [exponentialPDF_eq, h2]
