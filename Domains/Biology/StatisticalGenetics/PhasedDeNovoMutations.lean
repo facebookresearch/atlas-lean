@@ -24,15 +24,16 @@ independently with the same probability `p`, whatever its origin. Then the phase
 maternal counts `Y_P` and `Y_M` are independent Poisson counts with means `p * λ_P` and
 `p * λ_M`, and given their total `Y_P + Y_M = n`, for every `n` of nonzero probability, the phased
 paternal count is binomial with `n` trials and success probability `r = λ_P / (λ_P + λ_M)`, the
-expected paternal share of the proband's de novo mutations, which does not involve `p`.
+expected paternal share of the proband's de novo mutations, which does not involve `p`. The share
+`r` is the library fraction `libraryFraction λ_P λ_M` of the exact conditional Poisson test, the
+same formula: given their total, two independent Poisson counts split binomially in the ratio of
+their means.
 
-## Main definitions
+## Main definition
 
 * `phasingLaw λ p`: the joint law of a Poisson count `X ~ Po(λ)` of de novo mutations of one
   parental origin and the number `Y` of them that are phased, each independently with
   probability `p`: given `X = n`, `Y ~ Bin(n, p)`.
-* `paternalShare λ_P λ_M`: the expected paternal share `r = λ_P / (λ_P + λ_M)` of de novo
-  mutations, as an element of `[0, 1]` (`0` when `λ_P + λ_M = 0`).
 
 ## Main result
 
@@ -41,8 +42,8 @@ expected paternal share of the proband's de novo mutations, which does not invol
   `phasingLaw λ_P p` and `phasingLaw λ_M p`, and let `Y_P` and `Y_M` be measurable. Then `Y_P` and
   `Y_M` are independent with laws `Po(p * λ_P)` and `Po(p * λ_M)`; for every `n` with
   `μ(Y_P + Y_M = n) ≠ 0`, the law of `Y_P` given `Y_P + Y_M = n` is `Bin(n, r)` with
-  `r = paternalShare λ_P λ_M`; and if `p > 0` and `λ_P + λ_M > 0`, then `μ(Y_P + Y_M = n) ≠ 0` for
-  every `n`.
+  `r = libraryFraction λ_P λ_M = λ_P / (λ_P + λ_M)` (`0` when `λ_P + λ_M = 0`); and if `p > 0` and
+  `λ_P + λ_M > 0`, then `μ(Y_P + Y_M = n) ≠ 0` for every `n`.
 
 ## Other results
 
@@ -62,10 +63,11 @@ pairs exactly these laws and this independence.
 
 The thinning step is `ProbabilityTheory.poissonBinomialSplit_eq_prod`, and the conditioning step
 is `MathlibExt.Probability.Statistics.GLM.CountData.hasLaw_cond_binomial_libraryFraction`, whose
-nuisance rate is here the phasing probability `p`. Rates are in `ℝ≥0` and `p` is in the unit
-interval, so no sign hypotheses are needed. When `λ_P + λ_M = 0`, both phased counts vanish almost
-surely, only the total `n = 0` has nonzero probability, and `Bin(0, r)` is the point mass at `0`
-for every `r`.
+nuisance rate is here the phasing probability `p` and whose library sizes are here the rates `λ_P`
+and `λ_M`, so that its library fraction is the paternal share `r`. Rates are in `ℝ≥0` and `p` is in
+the unit interval, so no sign hypotheses are needed. When `λ_P + λ_M = 0`, both phased counts
+vanish almost surely, only the total `n = 0` has nonzero probability, and `Bin(0, r)` is the point
+mass at `0` for every `r`.
 
 ## References
 
@@ -97,11 +99,14 @@ Parental Age on the Male Mutation Bias". -/
 noncomputable def phasingLaw (lam : ℝ≥0) (p : I) : Measure (ℕ × ℕ) :=
   (poissonMeasure lam).compProd (Kernel.ofFunOfCountable fun n => binomial n p)
 
+-- The binomial kernel `n ↦ Bin(n, p)` is a Markov kernel.
+private instance isMarkovKernel_binomial (p : I) :
+    IsMarkovKernel (Kernel.ofFunOfCountable fun n : ℕ => binomial n p) :=
+  ⟨fun n => inferInstanceAs (IsProbabilityMeasure (binomial n p))⟩
+
 -- `phasingLaw λ p` is a probability measure.
 instance isProbabilityMeasure_phasingLaw (lam : ℝ≥0) (p : I) :
     IsProbabilityMeasure (phasingLaw lam p) := by
-  have : IsMarkovKernel (Kernel.ofFunOfCountable fun n : ℕ => binomial n p) :=
-    ⟨fun n => inferInstanceAs (IsProbabilityMeasure (binomial n p))⟩
   unfold phasingLaw
   infer_instance
 
@@ -113,28 +118,10 @@ theorem map_phasingLaw_eq_poissonBinomialSplit (lam : ℝ≥0) (p : I) :
 -- The mass of `phasingLaw λ p` at `(n, k)` is `P(X = n) * P(Y = k | X = n)`.
 theorem phasingLaw_singleton (lam : ℝ≥0) (p : I) (n k : ℕ) :
     phasingLaw lam p {(n, k)} = poissonMeasure lam {n} * binomial n p {k} := by
-  have : IsMarkovKernel (Kernel.ofFunOfCountable fun n : ℕ => binomial n p) :=
-    ⟨fun n => inferInstanceAs (IsProbabilityMeasure (binomial n p))⟩
   rw [phasingLaw, ← Set.singleton_prod_singleton,
     Measure.compProd_apply_prod (measurableSet_singleton n) (measurableSet_singleton k),
     lintegral_singleton, mul_comm]
   rfl
-
-/-- **Expected paternal share of de novo mutations.** For expected numbers `λ_P` and `λ_M`
-(`lamP`, `lamM`) in `ℝ≥0` of paternal and maternal de novo mutations of a proband, the expected
-share `r = λ_P / (λ_P + λ_M)` of its de novo mutations that are paternal, as an element of
-`[0, 1]`. It is `0` when `λ_P + λ_M = 0`, by Lean's convention `x / 0 = 0`. It is defined as the
-library fraction `libraryFraction λ_P λ_M` of the exact conditional Poisson test, which is the
-same formula.
-
-Source: Gao et al. (2019), Materials and Methods, "Test for an Effect of Parental Age on the Male
-Mutation Bias" (`r_i`). -/
-noncomputable def paternalShare (lamP lamM : ℝ≥0) : I :=
-  libraryFraction lamP lamM
-
-@[simp]
-theorem coe_paternalShare (lamP lamM : ℝ≥0) :
-    (paternalShare lamP lamM : ℝ) = lamP / (lamP + lamM) := rfl
 
 -- The phased count of `phasingLaw λ p` has law `Po(p * λ)` (Poisson thinning): the first marginal
 -- of Poisson count splitting, the law of the phased and the unphased counts.
@@ -159,9 +146,10 @@ origin. Let `Y_P` and `Y_M` be measurable. Then:
 
 * `Y_P` and `Y_M` are independent, with laws `Po(p * λ_P)` and `Po(p * λ_M)`;
 * for every `n : ℕ` with `μ(Y_P + Y_M = n) ≠ 0`, under `μ` conditioned on `Y_P + Y_M = n`, `Y_P`
-  has law `Bin(n, r)`, where `r = paternalShare λ_P λ_M = λ_P / (λ_P + λ_M)` does not involve
-  `p` (when `λ_P + λ_M = 0`, so that `r = 0`, both phased counts vanish almost surely, the only
-  such `n` is `0`, and `Bin(0, r)` is the point mass at `0`);
+  has law `Bin(n, r)`, where `r = libraryFraction λ_P λ_M = λ_P / (λ_P + λ_M)`, the expected
+  paternal share of the proband's de novo mutations (the source's `r_i`), does not involve `p`
+  (when `λ_P + λ_M = 0`, so that `r = 0` by Lean's convention `x / 0 = 0`, both phased counts
+  vanish almost surely, the only such `n` is `0`, and `Bin(0, r)` is the point mass at `0`);
 * if `p > 0` and `λ_P + λ_M > 0`, then `μ(Y_P + Y_M = n) ≠ 0` for every `n : ℕ`.
 
 The source states the model, the first item (by the thinning property of Poisson processes) and
@@ -176,7 +164,7 @@ theorem phased_counts_poisson_cond_binomial {Ω : Type*} [MeasurableSpace Ω] {�
       HasLaw YP (poissonMeasure (unitInterval.toNNReal p * lamP)) μ ∧
       HasLaw YM (poissonMeasure (unitInterval.toNNReal p * lamM)) μ ∧
       (∀ n : ℕ, μ {ω | YP ω + YM ω = n} ≠ 0 →
-        HasLaw YP (binomial n (paternalShare lamP lamM)) (μ[|{ω | YP ω + YM ω = n}])) ∧
+        HasLaw YP (binomial n (libraryFraction lamP lamM)) (μ[|{ω | YP ω + YM ω = n}])) ∧
       (0 < p → 0 < lamP + lamM → ∀ n : ℕ, μ {ω | YP ω + YM ω = n} ≠ 0) := by
   have hind : IndepFun YP YM μ := hPM.comp measurable_snd measurable_snd
   have hlaw {X Y : Ω → ℕ} {lam : ℝ≥0} (h : HasLaw (fun ω => (X ω, Y ω)) (phasingLaw lam p) μ) :
