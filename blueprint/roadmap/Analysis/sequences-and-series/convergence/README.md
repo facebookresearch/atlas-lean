@@ -4,6 +4,7 @@ Convergence tests (root test, rearrangement theorem, Stolz–Cesàro), normal an
 
 - [Alternating harmonic series](alternating-harmonic-series/README.md)
 - [Averaged Cauchy products of convergent sequences](averaged-cauchy-products-of-convergent-sequences/README.md)
+- [Averaging recursions with divergent gains](averaging-recursions-with-divergent-gains/README.md)
 - [Certified discounted-truncation examples](certified-discounted-truncation-examples/README.md)
 - [Discounted geometric sums](discounted-geometric-sums/README.md)
 - [Laurent resummation of eventual recurrences](laurent-resummation-of-eventual-recurrences/README.md)
