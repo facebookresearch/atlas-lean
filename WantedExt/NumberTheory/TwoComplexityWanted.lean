@@ -42,6 +42,7 @@ public import MathlibExt.NumberTheory.TwoComplexityComplexityLEqAddTwoOfForm
 public import MathlibExt.NumberTheory.TwoComplexityComplexityLPowAddPow
 public import MathlibExt.NumberTheory.TwoComplexityLogbTwoBounds
 public import MathlibExt.NumberTheory.TwoComplexityTenPowFive
+public import MathlibExt.NumberTheory.TwoComplexityBinaryExclusions
 
 set_option autoImplicit false
 
@@ -76,30 +77,6 @@ theorem_wanted complexityL_eq_add_two_iff (m n : ℕ)
     (hm : 3 ≤ m) (h2n : 2 ∣ n) (hn1 : 2 ^ m < n)
     (hn2 : n ≤ 2 ^ (m + 1)) :
     complexityL 2 n = m + 2 ↔ twoComplexityAddTwoForm m n
-
-/-- **Lower bound for the 2-complexity of even sums of five or more distinct powers of two.**
-Write $\|n\|_2$ for the 2-complexity of $n$. Let $n \ge 1$ be an even natural number and let $S$
-be a finite set of natural numbers with at least five elements such that $n = \sum_{e \in S} 2^e$.
-Then $\log_2 n + 2 \le \|n\|_2$, where $\log_2$ is the real base-2 logarithm.
-
-This is a particular case of Corollary 4 of the source.
-
-Source: Pengcheng Zhang, "The 2-Complexity of Even Positive
-Integers", Corollary 4. -/
-theorem_wanted logb_two_add_two_le_of_five_powers (n : ℕ)
-    (s : Finset ℕ) (h2n : 2 ∣ n) (hn : 1 ≤ n)
-    (hs : n = ∑ e ∈ s, 2 ^ e) (hcard : 5 ≤ s.card) :
-    Real.logb 2 n + 2 ≤ (complexityL 2 n : ℝ)
-
-/-- **The 2-complexity of $2^m \cdot 6^r$ for $1 \le r \le 7$.** Write $\|n\|_2$ for the
-$2$-complexity of $n$. For all natural numbers $m$ and $r$ with $1 \le r \le 7$, one has
-$\|2^m \cdot 6^r\|_2 = m + 3r$.
-
-Source: Pengcheng Zhang, "The 2-Complexity of Even Positive
-Integers", Proposition 5 and Theorem 2. -/
-theorem_wanted complexityL_two_pow_mul_six_pow_eq (m r : ℕ)
-    (hr1 : 1 ≤ r) (hr2 : r ≤ 7) :
-    complexityL 2 (2 ^ m * 6 ^ r) = m + 3 * r
 
 /-- **Bounds for the 2-complexity of $2^m \cdot 6^r$ when $8 \le r \le 9$.** Write $\|n\|_2$ for
 the $2$-complexity of $n$. For all natural numbers $m$ and $r$ with $8 \le r \le 9$, one has
