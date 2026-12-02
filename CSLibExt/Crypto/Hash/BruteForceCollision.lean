@@ -21,10 +21,10 @@ messages in `M`. The brute-force collision search `search ms` is an oracle algor
 `m₁, …, mₛ`, in this order, and then returns the pair `(mᵢ, mⱼ)` with `i < j`, `f mᵢ = f mⱼ` and
 `mᵢ ≠ mⱼ` of least `i` and then least `j`, or fails (`none`) when there is none. For distinct
 messages the condition `mᵢ ≠ mⱼ` always holds, so the search returns the first pair of messages
-with equal digests, if there is one. `finder f ms m₀` is the search as a collision finder in the collision game
-`Framework.collGame` of `f`, taken as a hash family with a single key, which is Boneh and Shoup's
-Attack Game 8.1 for a keyless hash function: it runs the search against `f` and outputs the pair
-found, or the non-collision `(m₀, m₀)` when the search fails.
+with equal digests, if there is one. `finder f ms m₀` is the search as a collision finder in the
+collision game `Framework.collGame` of `f`, taken as a hash family with a single key, which is
+Boneh and Shoup's Attack Game 8.1 for a keyless hash function: it runs the search against `f` and
+outputs the pair found, or the non-collision `(m₀, m₀)` when the search fails.
 
 `search_spec` (Boneh and Shoup, Section 8.3): if the messages `m₁, …, mₛ` are distinct, then
 
