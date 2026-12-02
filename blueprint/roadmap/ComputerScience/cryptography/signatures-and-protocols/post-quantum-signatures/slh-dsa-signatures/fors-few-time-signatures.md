@@ -1,0 +1,21 @@
+# FORS few-time signatures
+
+FORS (forest of random subsets) is the few-time signature scheme of SLH-DSA that signs a $k \cdot a$-bit message digest. Its parameters are $n$, $k \ge 1$ and $a \ge 1$, with $t = 2^a$ and $k \cdot 2^a \le 2^{32}$, so that every tree index below fits the 4-byte tree-index word of an address. It uses the tweakable hashes $\mathbf{F}$, $\mathbf{H}$ and $\mathbf{T}_k$ and the secret-key function $\mathrm{PRF}$ on $n$-byte blocks, and fixes an address $\mathrm{ADRS}$ of type FORS_TREE with layer address $0$, a tree address $0\le\tau<2^{96}$ and a key-pair address $0\le\kappa<2^{32}$ (with $\tau<2^{64}$ for the SHA2 compressed address); write $\mathrm{ADRS}[z, i]$ for this address with tree height $z$ and tree index $i$. Addresses are passed by value; Section 4.2 of the source allows passing them by value or by reference.
+
+- **Secret values** (fors_skGen, Algorithm 14). For $0 \le j < k t$, $sk_j = \mathrm{PRF}(\mathrm{PK.seed}, \mathrm{SK.seed}, \mathrm{ADRS}^{\mathrm{prf}}_j)$, where $\mathrm{ADRS}^{\mathrm{prf}}_j$ has type FORS_PRF, the same layer, tree and key-pair addresses, tree height $0$ and tree index $j$.
+- **Nodes** (fors_node, Algorithm 15). For $z \le a$ and $i < k \cdot 2^{a-z}$,
+  $N(i, 0) = \mathbf{F}(\mathrm{PK.seed}, \mathrm{ADRS}[0, i], sk_i)$ and $N(i, z) = \mathbf{H}(\mathrm{PK.seed}, \mathrm{ADRS}[z, i], N(2i, z-1) \Vert N(2i+1, z-1))$ for $z \ge 1$. Tree indices are counted across all $k$ trees: tree $i < k$ has leaves $N(i \cdot 2^a + u, 0)$ for $u < t$ and root $N(i, a)$.
+- **Public key.** $\mathrm{PK}_{\mathrm{FORS}} = \mathbf{T}_k(\mathrm{PK.seed}, \mathrm{ADRS}^{\mathrm{roots}}, N(0, a) \Vert \cdots \Vert N(k-1, a))$, where $\mathrm{ADRS}^{\mathrm{roots}}$ has type FORS_ROOTS, the same layer, tree and key-pair addresses, and its last two words zero.
+- **Indices** (base_2b, Algorithm 4). For a byte string $md$ of at least $\lceil k a / 8 \rceil$ bytes, $\mathit{indices}[i]$, for $i < k$, is the integer whose binary digits, most significant first, are bits $i a, \dots, (i+1) a - 1$ of $md$, where the bytes of $md$ are read in order and each byte most significant bit first.
+- **Signing** (fors_sign, Algorithm 16). For $i = 0, \dots, k-1$ output $sk_{i \cdot 2^a + \mathit{indices}[i]}$ followed by the authentication path $\mathrm{AUTH}_i[j] = N\big(i \cdot 2^{a-j} + (\lfloor \mathit{indices}[i] / 2^j \rfloor \oplus 1),\ j\big)$ for $j = 0, \dots, a-1$, where $\oplus 1$ flips the lowest bit. The signature has $k (a + 1) n$ bytes.
+- **Public-key reconstruction** (fors_pkFromSig, Algorithm 17). Given a $k(a+1)n$-byte string read as blocks $\sigma_i \Vert \mathrm{AUTH}_i[0] \Vert \cdots \Vert \mathrm{AUTH}_i[a-1]$ of $n$-byte strings, for each $i < k$ set $\iota_0 = i \cdot 2^a + \mathit{indices}[i]$ and $\nu_0 = \mathbf{F}(\mathrm{PK.seed}, \mathrm{ADRS}[0, \iota_0], \sigma_i)$; for $j = 0, \dots, a-1$, if $\lfloor \mathit{indices}[i] / 2^j \rfloor$ is even set $\iota_{j+1} = \iota_j / 2$ and $\nu_{j+1} = \mathbf{H}(\mathrm{PK.seed}, \mathrm{ADRS}[j+1, \iota_{j+1}], \nu_j \Vert \mathrm{AUTH}_i[j])$, and otherwise set $\iota_{j+1} = (\iota_j - 1)/2$ and $\nu_{j+1} = \mathbf{H}(\mathrm{PK.seed}, \mathrm{ADRS}[j+1, \iota_{j+1}], \mathrm{AUTH}_i[j] \Vert \nu_j)$. The candidate key is $\mathbf{T}_k(\mathrm{PK.seed}, \mathrm{ADRS}^{\mathrm{roots}}, \nu^{(0)}_a \Vert \cdots \Vert \nu^{(k-1)}_a)$, where $\nu^{(i)}_a$ is the final node of tree $i$.
+
+In SLH-DSA, $\tau$ and $\kappa$ are the indices of the bottom-layer XMSS tree and of the WOTS+ key in it that sign the FORS key. Unlike WOTS+, a FORS key may sign several digests; the source describes its security as degrading gradually with the number of signatures, and no security statement is made here.
+
+## Depends on
+
+- [SLH-DSA addresses and tweakable hash calls](slh-dsa-addresses-and-hash-calls.md)
+
+## Sources
+
+- National Institute of Standards and Technology, "Stateless Hash-Based Digital Signature Standard", Federal Information Processing Standards Publication 205, 2024, doi:10.6028/NIST.FIPS.205, <https://doi.org/10.6028/NIST.FIPS.205>: Section 4.2 (FORS_TREE, FORS_ROOTS and FORS_PRF addresses), Section 4.4 (Algorithm 4), Section 8 (Algorithms 14–17), Section 11.2 (compressed addresses).
