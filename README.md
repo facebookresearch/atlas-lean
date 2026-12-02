@@ -52,13 +52,19 @@ existing A022030 proof reused there, and the absolutely-maximally-entangled-stat
 development in `PhyslibExt`, with their tests and source-statement comparisons.
 
 The remaining `Atlas/` developments and the archived `v1/` release are not part
-of this root build; `Atlas/CDISProbability/` and `v1/` keep their own build
-configuration. The remaining developments' destinations or archival
-dispositions are tracked in
+of this root build; `v1/` keeps its own build configuration. The remaining
+developments' destinations or archival dispositions are tracked in
 [#5408](https://github.com/facebookresearch/atlas-lean/issues/5408) and the
 [remaining-Atlas record](docs/provenance/remaining-atlas.md); that issue stays
 open until every remaining directory is accounted for and `Atlas/` is retired
 as a development directory.
+
+The former `Atlas/CDISProbability/` development is retired: its
+[migration record](docs/provenance/cdis-probability-migration.md) gives the
+destination of each of its files and declarations and links the development as
+archived at a fixed revision, and the
+[CDIS probability reading guide](docs/teaching/cdis-probability.md) maps the
+course it formalized to the libraries.
 
 ## Dependency explorer
 

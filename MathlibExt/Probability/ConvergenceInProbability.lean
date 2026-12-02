@@ -40,6 +40,16 @@ converging to `Y` almost everywhere.
 - `tendstoInMeasure_of_integral_eq_of_evariance`: Chebyshev consistency, random
   variables with a common mean `θ` and variances tending to `0` converge in
   probability to `θ`.
+- `MeasureTheory.TendstoInMeasure.continuous_comp`: the continuous mapping
+  theorem for convergence in probability, proved with Mathlib's subsequence
+  characterization `exists_seq_tendstoInMeasure_atTop_iff`. It is adapted from
+  `CDIS.tendstoInMeasure_comp_continuous` in the archived
+  `Atlas/CDISProbability/Code/ChapterIV/Continuity.lean` at revision
+  `58bec24aac8a`, a formalization of Probabilités IV, "Continuité", of the Mines
+  Paris course CDIS by
+  S. Boisgérault, T. Romary, E. Chautru and P. Bernard
+  (<https://github.com/boisgera/CDIS> at commit `afa15a2`; course titles
+  CC BY-NC-SA 4.0); see `docs/provenance/cdis-probability-migration.md`.
 -/
 
 /-- **Convergence in measure in the textbook ε-formulation.** Let $\mu$ be a measure on a
@@ -137,5 +147,25 @@ theorem tendstoInMeasure_of_integral_eq_of_evariance {Ω : Type*} {m : Measurabl
     (fun _ => zero_le) hbound
 
 end MathlibExt.Probability.ConvergenceInProbability
+
+namespace MeasureTheory
+
+/-- **Continuous mapping theorem for convergence in measure.** Let $\mu$ be a finite measure on a
+measurable space $\Omega$, let $E$ and $F$ be pseudo-extended-metric spaces, let $f : E \to F$ be
+continuous, and let $X_n, Y : \Omega \to E$ ($n \in \mathbb{N}$) be functions with every $X_n$
+almost everywhere strongly measurable. If $X_n$ converges to $Y$ in $\mu$-measure (in probability,
+when $\mu$ is a probability measure), then $f \circ X_n$ converges to $f \circ Y$ in
+$\mu$-measure. -/
+theorem TendstoInMeasure.continuous_comp {Ω E F : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω}
+    [IsFiniteMeasure μ] [PseudoEMetricSpace E] [PseudoEMetricSpace F] {f : E → F}
+    (hf : Continuous f) {X : ℕ → Ω → E} {Y : Ω → E} (hX : ∀ n, AEStronglyMeasurable (X n) μ)
+    (h : TendstoInMeasure μ X atTop Y) :
+    TendstoInMeasure μ (fun n ω ↦ f (X n ω)) atTop (fun ω ↦ f (Y ω)) := by
+  rw [exists_seq_tendstoInMeasure_atTop_iff fun n ↦ hf.comp_aestronglyMeasurable (hX n)]
+  intro ns hns
+  obtain ⟨ns', hns', hae⟩ := (exists_seq_tendstoInMeasure_atTop_iff hX).1 h ns hns
+  exact ⟨ns', hns', hae.mono fun _ hω ↦ (hf.tendsto _).comp hω⟩
+
+end MeasureTheory
 
 end

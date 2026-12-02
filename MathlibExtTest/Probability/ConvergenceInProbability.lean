@@ -116,4 +116,30 @@ example {Ω : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMe
 #print axioms tendstoInMeasure_of_integral_eq_of_evariance
 #print axioms MathlibExt.Probability.ConvergenceInProbability.convergence_in_probability_iff_subsequential_ae_convergence
 
+/-- The continuous mapping theorem in probability, for the absolute value of real variables. -/
+example {Ω : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
+    {X : ℕ → Ω → ℝ} {Y : Ω → ℝ} (hX : ∀ n, AEStronglyMeasurable (X n) μ)
+    (h : TendstoInMeasure μ X atTop Y) :
+    TendstoInMeasure μ (fun n ω ↦ |X n ω|) atTop fun ω ↦ |Y ω| :=
+  h.continuous_comp continuous_abs hX
+
+/-- A use with a random vector: if `X n → Y` in probability in `ℝ × ℝ`, then the sums of the
+coordinates converge in probability. -/
+example {Ω : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
+    {X : ℕ → Ω → ℝ × ℝ} {Y : Ω → ℝ × ℝ} (hX : ∀ n, AEStronglyMeasurable (X n) μ)
+    (h : TendstoInMeasure μ X atTop Y) :
+    TendstoInMeasure μ (fun n ω ↦ (X n ω).1 + (X n ω).2) atTop fun ω ↦ (Y ω).1 + (Y ω).2 :=
+  h.continuous_comp (continuous_fst.add continuous_snd) hX
+
+/-- A concrete case: the constants `1 / (n + 1)` tend to `0`, so their exponentials tend to `1`
+in probability. -/
+example {Ω : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ] :
+    TendstoInMeasure μ (fun (n : ℕ) (_ : Ω) ↦ Real.exp (1 / (n + 1))) atTop fun _ ↦ 1 := by
+  have h : TendstoInMeasure μ (fun (n : ℕ) (_ : Ω) ↦ (1 : ℝ) / (n + 1)) atTop fun _ ↦ 0 :=
+    tendstoInMeasure_of_tendsto_ae (fun _ ↦ aestronglyMeasurable_const)
+      (Filter.Eventually.of_forall fun _ ↦ tendsto_one_div_add_atTop_nhds_zero_nat)
+  simpa using h.continuous_comp Real.continuous_exp fun _ ↦ aestronglyMeasurable_const
+
+#print axioms MeasureTheory.TendstoInMeasure.continuous_comp
+
 end MathlibExtTest.Probability.ConvergenceInProbability
