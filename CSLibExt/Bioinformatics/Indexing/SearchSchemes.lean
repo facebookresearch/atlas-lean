@@ -210,7 +210,7 @@ theorem exists_matchAt_of_hammingLE_take_drop [DecidableEq α] {k : ℕ}
     (hj : j + (pattern parts).length ≤ T.length)
     (h : HammingLE k ((T.drop j).take (pattern parts).length) (pattern parts)) :
     ∃ i, MatchAt (parts i) T (j + partStart parts i) := by
-  obtain ⟨i, hi, hle, hpre⟩ := exists_matchAt_of_hammingLE (ys := List.ofFn parts) (by simp) h
+  obtain ⟨i, hi, -, hpre⟩ := exists_matchAt_of_hammingLE (ys := List.ofFn parts) (by simp) h
   rw [List.length_ofFn] at hi
   refine ⟨⟨i, hi⟩, ?_, ?_⟩
   · have := partStart_add_length_le parts ⟨i, hi⟩
@@ -460,7 +460,8 @@ $T$ at which the rotation of $T\bot$ in row $r$ of the sorted rotation matrix st
 Hence every occurrence with at most $k$ errors is found by matching each part exactly with
 backward search and extending each exact hit approximately to the whole pattern, for edit
 distance with one piece of text for each other part and at most $k$ errors in all; and for edit
-distance every such extension is an occurrence. An empty part occurs at every position.
+distance every such extension is an occurrence. An empty part occurs at every position
+$q \le |T|$.
 
 Source: L. Renders, K. Marchal, J. Fostier, "Dynamic partitioning of search patterns for
 approximate pattern matching using search schemes", iScience 24(7) (2021) 102687, Introduction. -/
