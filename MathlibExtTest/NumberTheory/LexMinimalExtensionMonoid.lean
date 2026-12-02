@@ -35,32 +35,30 @@ example (B : Set (ℕ → ℕ)) (hB : IsAddMonoidBasis {η | IsLexMinimalExtensi
 /-- An empty prefix forces the first summand to equal its zero competitor. -/
 example {η₁ η₂ : ℕ → ℕ} (h : IsLexMinimalExtensionOf (η₁ + η₂) 0)
     (h₁ : IsBinomidIndex η₁) (h₂ : IsBinomidIndex η₂) : η₁ = 0 := by
-  have hmin := (h.of_add h₁ h₂).1
-  rcases hmin.2 _ (isBinomidIndex_const 0) (by simp) with heq | ⟨j, _, hj⟩
-  · exact heq
-  · exact (Nat.not_lt_zero _ hj).elim
+  exact (h.of_add h₁ h₂).1.eq_of_prefix_eq (isLexMinimalExtensionOf_zero 0) (by simp)
 
-/-- The sequence 0, 1, 2, … can be replaced by zero after its first entry. -/
+/-- The sequence 0, 1, 2, … agrees with zero on its first entry but differs on its second. -/
 example {η : ℕ → ℕ} (hη : IsBinomidIndex η) :
     ¬ IsLexMinimalExtensionOf (η + fun i => i) 1 := by
   intro h
-  have hmin := (h.of_add hη (isBinomidIndex_of_monotone monotone_id)).2
-  rcases hmin.2 _ (isBinomidIndex_const 0) (by simp) with heq | ⟨j, _, hj⟩
-  · exact Nat.one_ne_zero (congrFun heq 1)
-  · exact Nat.not_lt_zero _ hj
+  have heq := (h.of_add hη (isBinomidIndex_of_monotone monotone_id)).2.eq_of_prefix_eq
+    (isLexMinimalExtensionOf_zero 1) (by simp)
+  exact Nat.one_ne_zero (congrFun heq 1)
 
 /-- There are no maximizing positive indices in an empty prefix. -/
 example (η : ℕ → ℕ) : maxAverageIndices η 0 = ∅ := by
-  simp [maxAverageIndices]
+  classical
+  simp [maxAverageIndices_eq_filter]
 
 /-- For the prefix `0, 2`, an odd length cannot attain its maximal average of one. -/
 example {η : ℕ → ℕ} (hη : IsLexMinimalExtensionOf η 2) (h₀ : η 0 = 0) (h₁ : η 1 = 2)
     (k : ℕ) : binomidAverage η (2 * k + 1) ≠ 1 := by
+  classical
   have h₂ : binomidAverage η 2 = 1 := by
-    norm_num [binomidAverage, Finset.sum_range_succ, h₀, h₁]
+    norm_num [binomidAverage_eq, Finset.sum_range_succ, h₀, h₁]
   have hJ : maxAverageIndices η 2 = {2} := by
     have hI : Finset.Icc 1 2 = ({1, 2} : Finset ℕ) := by decide
-    norm_num [maxAverageIndices, hI, Finset.filter_insert, Finset.filter_singleton,
+    norm_num [maxAverageIndices_eq_filter, hI, Finset.filter_insert, Finset.filter_singleton,
       binomidAverage_one, h₀, h₂]
   intro heq
   have hd := hη.gcd_maxAverageIndices_dvd (i := 2 * k + 1) (by omega)
@@ -77,10 +75,11 @@ Its lex-minimal extension has least eventual period two, although two is not a m
 example {η : ℕ → ℕ} (hη : IsLexMinimalExtensionOf η 6)
     (hpre : ∀ i < 6, η i = if i = 3 then 4 else if i = 5 then 2 else 0) :
     IsLeast {q : ℕ | 0 < q ∧ ∃ N, ∀ i, N ≤ i → η (i + q) = η i} 2 := by
+  classical
   have hI : Finset.Icc 1 6 = ({1, 2, 3, 4, 5, 6} : Finset ℕ) := by decide
   have hJ : maxAverageIndices η 6 = {4, 6} := by
-    norm_num [maxAverageIndices, hI, Finset.filter_insert, Finset.filter_singleton,
-      binomidAverage, Finset.sum_range_succ, hpre]
+    norm_num [maxAverageIndices_eq_filter, hI, Finset.filter_insert, Finset.filter_singleton,
+      binomidAverage_eq, Finset.sum_range_succ, hpre]
   simpa [hJ, show gcd (4 : ℕ) 6 = 2 by decide] using
     hη.isLeast_period_gcd_maxAverageIndices (by decide)
 
@@ -90,9 +89,10 @@ example : ¬ IsAddMonoidBasis ({0} : Set ℕ) {0} :=
 
 /-- The constant two sequence splits into two nonzero constant one sequences. -/
 example : ¬ IsAtomicBinomidIndex (fun _ => 2) := by
-  intro h
-  rcases h.2.2 _ _ (isBinomidIndex_const 1) (isBinomidIndex_const 1) rfl with hz | hz <;>
-    exact Nat.one_ne_zero (congrFun hz 0)
+  have hone : (fun _ : ℕ => 1) ≠ 0 := fun h => Nat.one_ne_zero (congrFun h 0)
+  have htwo : (fun _ : ℕ => 2) ≠ 0 := fun h => (by decide : (2 : ℕ) ≠ 0) (congrFun h 0)
+  exact (not_isAtomicBinomidIndex_iff_exists_add (isBinomidIndex_const 2) htwo).2
+    ⟨_, _, isBinomidIndex_const 1, isBinomidIndex_const 1, rfl, hone, hone⟩
 
 /-- In the zero submonoid the empty sum generates everything and the only basis is empty. -/
 example {ι : Type*} (B : Set (ι → ℕ)) :
@@ -191,3 +191,19 @@ example : ∃ n : ℕ → ℕ, n 1 = 3 := by
   obtain ⟨n, hw, _⟩ := (isLexMinimalExtensionOf_zero 1).exists_knapsack
     (c := 3) (by decide) (by decide)
   exact ⟨n, by simpa using hw⟩
+
+-- For the constant-two sequence, choose the split 2 + (i - 2) at every late index.
+-- The prefix sums are twice their lengths, independently of the path theorem.
+example : ∃ π : ℕ → ℕ, ∀ i, 2 < i → i ≤ 5 → 1 ≤ π i ∧ π i < i ∧
+    ∑ _ ∈ Finset.range i, (2 : ℕ) =
+      (∑ _ ∈ Finset.range (π i), (2 : ℕ)) + ∑ _ ∈ Finset.range (i - π i), (2 : ℕ) := by
+  refine ⟨fun _ => 2, fun i hi _ => ?_⟩
+  simp
+  omega
+
+-- With a one-entry prefix, the first proper split of the zero sequence is forced.
+example : ∃ π : ℕ → ℕ, π 2 = 1 ∧ 1 ≤ π 3 ∧ π 3 < 3 := by
+  obtain ⟨π, hπ⟩ := (isLexMinimalExtensionOf_zero 1).exists_path le_rfl 3
+  obtain ⟨h₂lo, h₂hi, _⟩ := hπ 2 (by decide) (by decide)
+  obtain ⟨h₃lo, h₃hi, _⟩ := hπ 3 (by decide) le_rfl
+  exact ⟨π, by omega, h₃lo, h₃hi⟩

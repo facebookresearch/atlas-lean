@@ -30,7 +30,9 @@ sum on a fixed determining prefix.
 
 For a lex-minimal extension of a prefix of length $m \ge 1$ and a capacity $c \ge 1$, the $c$-th
 partial sum is the optimal unbounded knapsack value, attained at total weight $c$, with the
-first $m$ partial sums as values and their lengths as weights.
+first $m$ partial sums as values and their lengths as weights. For the lex-minimal extension
+of any prefix of length $k \ge 1$, the same tight splits give a path on every interval $(k,l]$,
+with $l$ arbitrary.
 
 For a sequence of nonnegative integers whose first $k ≥ 1$ entries have superadditive partial
 sums, lexicographic minimality among binomid extensions is equivalent to superadditivity and
@@ -41,7 +43,8 @@ attainment at a positive split at every length $r > k$.
 * Jonathan Caalim and Yu-ichi Tanaka, *Generalized Binomial Coefficients and the Monoid of
   Lexicographically Minimal Extensions*, INTEGERS 26 (2026), Article A113, pp. 1–14.
   The partial-sum criterion is Proposition 1(2) (p. 3); the knapsack result is Proposition 2
-  (pp. 4–5). For the basis result (Proposition 5, first claim, p. 11), we use the
+  (pp. 4–5), and the tight-split path is Lemma 4 (p. 12). For the basis result
+  (Proposition 5, first claim, p. 11), we use the
   fixed-prefix summand property (Proposition 3, pp. 9–10) and the atom-basis criterion
   (Proposition 4, p. 11).
 * Jonathan Caalim and Yu-ichi Tanaka, *Lexicographically Minimal Extension of a Finite Binomid
@@ -61,7 +64,7 @@ Source: Caalim and Tanaka, *Generalized Binomial Coefficients and the Monoid
 of Lexicographically Minimal Extensions*, INTEGERS 26 (2026), Article A113,
 Section 2. -/
 public theorem binomidAverage_one (η : ℕ → ℕ) : binomidAverage η 1 = η 0 := by
-  simp [binomidAverage]
+  simp [binomidAverage_eq]
 
 /-- **Indices of maximal average.** For a sequence $\eta = (e_1, e_2, \dots)$ of nonnegative
 integers and $m \ge 0$, let $A_i = (e_1 + \dots + e_i)/i$ be the average of the first $i$
@@ -78,6 +81,13 @@ public noncomputable def maxAverageIndices (η : ℕ → ℕ) (m : ℕ) : Finset
   (Finset.Icc 1 m).filter fun i =>
     ∀ j ∈ Finset.Icc 1 m, binomidAverage η j ≤ binomidAverage η i
 
+open scoped Classical in
+/- Compute the maximal-average indices by filtering the interval of prefix lengths. -/
+public theorem maxAverageIndices_eq_filter (η : ℕ → ℕ) (m : ℕ) :
+    maxAverageIndices η m = (Finset.Icc 1 m).filter (fun i =>
+      ∀ j ∈ Finset.Icc 1 m, binomidAverage η j ≤ binomidAverage η i) :=
+  rfl
+
 /-- **Maximal-average indices for $m = 1$.** Let $\eta = (e_1, e_2, \dots)$ be a sequence of
 nonnegative integers and $A_i = (e_1 + \dots + e_i)/i$. For $m = 1$, the set of indices
 $1 \le i \le m$ at which $A_i$ is maximal among $A_1, \dots, A_m$ is $\{1\}$.
@@ -86,7 +96,8 @@ Source: Caalim and Tanaka, *Generalized Binomial Coefficients and the Monoid
 of Lexicographically Minimal Extensions*, INTEGERS 26 (2026), Article A113,
 Section 3. -/
 public theorem maxAverageIndices_one (η : ℕ → ℕ) : maxAverageIndices η 1 = {1} := by
-  simp [maxAverageIndices]
+  classical
+  simp [maxAverageIndices_eq_filter]
 
 namespace IsLexMinimalExtensionOf
 
@@ -147,6 +158,39 @@ private theorem exists_tight_split {η : ℕ → ℕ} {m r : ℕ}
     · exact (hearly j h).not_gt hlt
     · exact (not_lt_of_gt hdrop) hlt
     · exact (hj n h).not_gt hdrop
+
+end IsLexMinimalExtensionOf
+
+/-- **Late partial sums of a lex-minimal extension split.** Let $k \ge 1$, let
+$\eta = (e_1, e_2, \dots)$ be the lex-minimal extension of its first $k$ entries, and write
+$S_i = e_1 + \dots + e_i$. Then for every $l$ there is a map
+$\pi \colon \mathbb{N} \to \mathbb{N}$
+such that $1 \le \pi(i) < i$ and $S_i = S_{\pi(i)} + S_{i - \pi(i)}$ for every $i$ with
+$k < i \le l$.
+
+The paper takes the specific bound $l = l(k)$ from its proof of the preceding lemma; the
+statement here holds for every $l$.
+
+Source: Caalim and Tanaka, *Generalized Binomial Coefficients and the Monoid
+of Lexicographically Minimal Extensions*, INTEGERS 26 (2026), Article A113,
+Lemma 4 (`integers-2026-A113-lem-4`). -/
+public theorem IsLexMinimalExtensionOf.exists_path {η : ℕ → ℕ} {k : ℕ}
+    (hη : IsLexMinimalExtensionOf η k) (hk : 1 ≤ k) (l : ℕ) :
+    ∃ π : ℕ → ℕ, ∀ i, k < i → i ≤ l → 1 ≤ π i ∧ π i < i ∧
+      ∑ t ∈ Finset.range i, η t
+        = ∑ t ∈ Finset.range (π i), η t + ∑ t ∈ Finset.range (i - π i), η t := by
+  classical
+  let S := IsLexMinimalExtensionOf.prefixSum η
+  have hsplit (i : ℕ) (hi : k < i) :
+      ∃ a : ℕ, 1 ≤ a ∧ a < i ∧ S i = S a + S (i - a) := by
+    obtain ⟨a, b, ha, hb, hab, heq⟩ := hη.exists_tight_split hk hi
+    have hsub : i - a = b := by omega
+    exact ⟨a, ha, by omega, by simpa only [hsub] using heq.symm⟩
+  choose a ha using hsplit
+  refine ⟨fun i => if hi : k < i then a i hi else 0, fun i hi _ => ?_⟩
+  simpa only [dite_eq_left hi] using ha i hi
+
+namespace IsLexMinimalExtensionOf
 
 /-- **Partial sums of a lex-minimal extension solve a knapsack problem.** Let $m \ge 1$, let
 $\eta = (e_1, e_2, \dots)$ be the lex-minimal extension of its first $m$ entries, and write
@@ -593,6 +637,16 @@ public def IsAtomicBinomidIndex (η : ℕ → ℕ) : Prop :=
     ∀ η₁ η₂ : ℕ → ℕ, IsBinomidIndex η₁ → IsBinomidIndex η₂ → η = η₁ + η₂ →
       η₁ = 0 ∨ η₂ = 0
 
+/-- **Non-atomic binomid indices split.** A nonzero binomid index fails to be atomic exactly
+when it is a sum of two nonzero binomid indices. -/
+public theorem not_isAtomicBinomidIndex_iff_exists_add {η : ℕ → ℕ}
+    (hη : IsBinomidIndex η) (hzero : η ≠ 0) :
+    ¬ IsAtomicBinomidIndex η ↔ ∃ y z : ℕ → ℕ,
+      IsBinomidIndex y ∧ IsBinomidIndex z ∧ η = y + z ∧ y ≠ 0 ∧ z ≠ 0 := by
+  rw [IsAtomicBinomidIndex, and_iff_right hη, and_iff_right hzero]
+  push Not
+  rfl
+
 /-- **The constant sequence $1$ is atomic.** The constant sequence $(1, 1, 1, \dots)$ is a
 nonzero atomic binomid index: it is a nonzero binomid index that is not the sum of two nonzero
 binomid indices.
@@ -675,9 +729,8 @@ private theorem IsLexMinimalExtensionOf.mem_closure_lexMinimalAtoms {η : ℕ �
     by_cases hatom : IsAtomicBinomidIndex η
     · apply AddSubmonoid.subset_closure
       exact ⟨hatom, isLexMinimalExtension_iff_exists_pos.mpr ⟨k, hk, hη⟩⟩
-    rw [IsAtomicBinomidIndex, and_iff_right hη.isBinomidIndex, and_iff_right hzero] at hatom
-    push Not at hatom
-    obtain ⟨y, z, hy, hz, rfl, hy₀, hz₀⟩ := hatom
+    obtain ⟨y, z, hy, hz, rfl, hy₀, hz₀⟩ :=
+      (not_isAtomicBinomidIndex_iff_exists_add hη.isBinomidIndex hzero).mp hatom
     obtain ⟨hy', hz'⟩ := hη.of_add hy hz
     have hadd : S y + S z = n := by
       simpa only [S, Pi.add_apply, Finset.sum_add_distrib] using hS
