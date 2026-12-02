@@ -13,3 +13,6 @@
 - [Real-time growth rate of network epidemics with general infectivity](real-time-growth-rate-of-network-epidemics-with-general-infectivity/README.md)
 - [Metapopulation and mobility models](metapopulation-and-mobility-models/README.md)
 - [Spreading processes on networks](spreading-processes-on-networks/README.md)
+- [Degree-structured next-generation matrix on networks](degree-structured-next-generation-matrix-on-networks.md)
+- [Final size of SIR epidemics on regular tree-like networks](final-size-of-sir-epidemics-on-regular-tree-like-networks.md)
+- [Stochastic, network, spatial, airborne and vector-borne transmission](stochastic-network-spatial-and-vector-models/README.md)
