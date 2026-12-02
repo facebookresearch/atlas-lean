@@ -51,19 +51,6 @@ public theorem_wanted sum_count_eq_sum_card_parts_count_ge (n k : ℕ) (hk : 1 �
     ∑ p : Nat.Partition n, p.parts.count k =
       ∑ p : Nat.Partition n, (p.parts.toFinset.filter fun i => k ≤ p.parts.count i).card
 
-/-- **Total number of parts of $n$-color partitions via the divisor sum.** For $r \ge 0$ let
-$C(r)$ be the number of $n$-color partitions of $r$, and let $T_o(r)$ (resp. $T_e(r)$) be the
-total number of parts, counted with multiplicity, over the $n$-color partitions of $r$ having an
-odd (resp. even) number of parts. Then for every $m \ge 1$,
-$$T_o(m) + T_e(m) = \sum_{k=1}^{m} \sigma(k)\, C(m-k),$$
-where $\sigma(k)$ is the sum of the divisors of $k$.
-
-Source: Shruti Sharma and Amandeep Kaur, *Enumerating Parts of n-Color Partitions*,
-INTEGERS 25 (2025), Article A94, Corollary 1 (`integers-2025-A94-cor-1`). -/
-public theorem_wanted nColor_totalParts_eq_sum_sigma (m : ℕ) (hm : 1 ≤ m) :
-    (∑ s ∈ (nColorPartitions m).filter (fun s => Odd s.card), s.card) +
-        ∑ s ∈ (nColorPartitions m).filter (fun s => Even s.card), s.card =
-      ∑ k ∈ Finset.Icc 1 m, ArithmeticFunction.sigma 1 k * (nColorPartitions (m - k)).card
 
 /-- **Odd-divisor sum via the total number of parts of $n$-color partitions.** For $r \ge 0$
 let $T_o(r)$ (resp. $T_e(r)$) be the total number of parts, counted with multiplicity, over the

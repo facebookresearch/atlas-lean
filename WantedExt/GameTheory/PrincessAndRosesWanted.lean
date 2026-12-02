@@ -16,6 +16,7 @@ public import Mathlib.Algebra.Ring.Parity
 public import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.FinCases
 public import MathlibExt.GameTheory.PrincessRosesThreePiles
+public import MathlibExt.GameTheory.PrincessRosesFivePiles
 
 /-!
 # Sprague–Grundy values for Friedman's 4-pile Princess and the Roses paper
@@ -100,35 +101,6 @@ public theorem zero_zero_mem_princessRoses_moves_one_one :
   refine mem_slowANimMoves_one_two.mpr ⟨0, 1, by decide, by decide, by decide, ?_⟩
   funext l
   fin_cases l <;> rfl
-
-/-- **Lim's theorem on five-pile P&R.** Let $a \ge b \ge c \ge d \ge e$ be natural numbers. The
-Princess and the Roses position $(a, b, c, d, e)$ is a P-position if and only if the parities of
-$a, b, c, d, e$ are, in this order, (even, even, even, even, even), (odd, odd, odd, even, even),
-(even, odd, odd, odd, odd) or (odd, even, even, odd, odd).
-
-Positions with fewer piles are the cases with trailing zero piles.
-
-Source: Zev Friedman, *Sprague-Grundy Values for 4-Pile Princess and the Roses*,
-INTEGERS 26 (2026), Article G4, Theorem 7 (`integers-2026-G4-thm-7`). -/
-public theorem_wanted princessRoses_five_piles_isP_iff (a b c d e : ℕ) (hab : b ≤ a)
-    (hbc : c ≤ b) (hcd : d ≤ c) (hde : e ≤ d) :
-    IsP (princessRoses ![a, b, c, d, e]) (princessRoses ![a, b, c, d, e]).start ↔
-      (Even a ∧ Even b ∧ Even c ∧ Even d ∧ Even e) ∨
-        (Odd a ∧ Odd b ∧ Odd c ∧ Even d ∧ Even e) ∨
-        (Even a ∧ Odd b ∧ Odd c ∧ Odd d ∧ Odd e) ∨
-        (Odd a ∧ Even b ∧ Even c ∧ Odd d ∧ Odd e)
-
-
-/-- **Adding to the three largest piles of four-pile P&R.** For natural numbers
-$a \ge b \ge c \ge d$ and every natural number $n$, the Princess and the Roses positions
-$(a, b, c, d)$ and $(a + n, b + n, c + n, d)$ are equivalent; that is, they have the same
-Sprague–Grundy value.
-
-Source: Zev Friedman, *Sprague-Grundy Values for 4-Pile Princess and the Roses*,
-INTEGERS 26 (2026), Article G4, Lemma 9 (`integers-2026-G4-lem-9`). -/
-public theorem_wanted princessRoses_four_piles_equiv_add_three_largest (a b c d n : ℕ)
-    (hab : b ≤ a) (hbc : c ≤ b) (hcd : d ≤ c) :
-    Equiv (princessRoses ![a, b, c, d]) (princessRoses ![a + n, b + n, c + n, d])
 
 /-! ### Simplified P&R -/
 

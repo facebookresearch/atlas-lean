@@ -62,3 +62,4 @@
 - [One row of the Needleman–Wunsch table](next-row-eq.md)
 - [The last row of the Needleman–Wunsch table](nw-rows-eq.md)
 - [The table computes the optimal global alignment score](nw-tab-eq-nw-score.md)
+- [Coding sequence alignment with frameshifts](coding-sequence-alignment-with-frameshifts/README.md)
