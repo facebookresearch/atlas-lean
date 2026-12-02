@@ -13,3 +13,4 @@ Bisimulations between Kripke models and the modal formulas they preserve, van Be
 - [Bisimilar worlds are modally equivalent](satisfies-iff-2.md)
 - [Weak Hennessy–Milner logic](weak-hennessy-milner-logic/README.md)
 - [Van Benthem's characterization theorem](van-benthem-characterisation.md)
+- [Coalgebraic semantics](coalgebraic-semantics/README.md)
