@@ -16,8 +16,10 @@ import Mathlib.Tactic.NormNum
 
 The unit disk is the minimum enclosing disk of two antipodal points (first case), of the vertices of
 a right triangle inscribed in it, whose hypotenuse is a diameter, and of an equilateral triangle
-inscribed in it (second case). For the right triangle, the arc between the ends of the hypotenuse
-has angle exactly `π`, so the bound of the second case is attained. -/
+inscribed in it (second case). For the right triangle, the theorem bounds the arc between the ends
+of the hypotenuse by `π`, and that arc has angle exactly `π`, so the bound is attained. For the
+equilateral triangle, the count under the general-position hypothesis gives three boundary
+points. -/
 
 namespace Cslib.Algorithms.Lean.Geometry
 
@@ -65,7 +67,7 @@ private theorem isMinimum_of_antipodal {S : Finset Plane}
     (hS : ∀ s ∈ S, dist s unitDisk.center ≤ unitDisk.radius) {x y : ℝ}
     (hxy : x ^ 2 + y ^ 2 = 1) (h₁ : point x y ∈ S) (h₂ : point (-x) (-y) ∈ S) :
     unitDisk.IsMinimum S ∅ := by
-  refine (EnclosingDisk.isMinimum_empty_iff ⟨_, h₁⟩).2 ⟨⟨hS, by simp⟩, fun u => ?_⟩
+  refine (EnclosingDisk.isMinimum_iff_halfplanes ⟨_, h₁⟩).2 ⟨⟨hS, by simp⟩, fun u => ?_⟩
   rcases le_total (x * u 0 + y * u 1) 0 with h | h
   · exact ⟨_, h₁, dist_center hxy, by rw [inner_point]; exact h⟩
   · refine ⟨_, h₂, dist_center (by rw [neg_sq, neg_sq]; exact hxy), ?_⟩
@@ -105,24 +107,32 @@ private theorem rightTriangle_isMinimum : unitDisk.IsMinimum rightTriangle ∅ :
   simp only [rightTriangle, mem_insert, mem_singleton] at hs
   rcases hs with rfl | rfl | rfl <;> exact dist_center_le (by norm_num)
 
-/-- The vertices of a right triangle lie on the boundary circle of their minimum enclosing disk,
-and the arc between the ends of the hypotenuse is one of the arcs they cut, of angle exactly `π`:
-the theorem applies with its bound attained. -/
+/-- The vertices of a right triangle lie on the boundary circle of their minimum enclosing disk, so
+the theorem is in its second case. It bounds by `π` the arc from one end of the hypotenuse,
+`(-1, 0)`, to the next vertex counterclockwise, the other end `(1, 0)`. That arc crosses the jump of
+`Complex.arg` at `π` and has angle exactly `π`, so the bound is attained. -/
 example :
-    let T := {x ∈ rightTriangle | dist x unitDisk.center = unitDisk.radius}
     let arc (p q : Plane) : ℝ := toIcoMod two_pi_pos 0
       (Complex.arg ⟨(q - unitDisk.center) 0, (q - unitDisk.center) 1⟩ -
         Complex.arg ⟨(p - unitDisk.center) 0, (p - unitDisk.center) 1⟩)
-    3 ≤ #T ∧ point (-1) 0 ∈ T ∧ point 1 0 ∈ T ∧
-      (∀ t ∈ T, t ≠ point (-1) 0 → arc (point (-1) 0) (point 1 0) ≤ arc (point (-1) 0) t) ∧
-      arc (point (-1) 0) (point 1 0) = π := by
-  intro T arc
+    arc (point (-1) 0) (point 1 0) ≤ π ∧ arc (point (-1) 0) (point 1 0) = π := by
+  intro arc
   have hmem {x y : ℝ} (h : point x y ∈ rightTriangle) (hxy : x ^ 2 + y ^ 2 = 1) :
-      point x y ∈ T :=
+      point x y ∈ {x ∈ rightTriangle | dist x unitDisk.center = unitDisk.radius} :=
     mem_filter.mpr ⟨h, dist_center hxy⟩
-  have h₁ : point 1 0 ∈ T := hmem (by simp [rightTriangle]) (by norm_num)
-  have h₂ : point (-1) 0 ∈ T := hmem (by simp [rightTriangle]) (by norm_num)
-  have h₃ : point 0 1 ∈ T := hmem (by simp [rightTriangle]) (by norm_num)
+  have h₁ := hmem (x := 1) (y := 0) (by simp [rightTriangle]) (by norm_num)
+  have h₂ := hmem (x := -1) (y := 0) (by simp [rightTriangle]) (by norm_num)
+  have h₃ := hmem (x := 0) (y := 1) (by simp [rightTriangle]) (by norm_num)
+  have hne₁ : point 1 0 ≠ point (-1) 0 := point_ne (Or.inl (by norm_num))
+  have hne₂ : point 1 0 ≠ point 0 1 := point_ne (Or.inl (by norm_num))
+  have hne₃ : point (-1) 0 ≠ point 0 1 := point_ne (Or.inl (by norm_num))
+  have hcard : #rightTriangle = 3 := by
+    rw [rightTriangle, card_insert_of_notMem (by simp [hne₁, hne₂]), card_pair hne₃]
+  -- All three vertices lie on the boundary circle.
+  have h3 : 3 ≤ #{x ∈ rightTriangle | dist x unitDisk.center = unitDisk.radius} := by
+    refine hcard ▸ card_le_card fun x hx => ?_
+    simp only [rightTriangle, mem_insert, mem_singleton] at hx
+    rcases hx with rfl | rfl | rfl <;> assumption
   have hone : (⟨1, 0⟩ : ℂ) = 1 := Complex.ext (by simp) (by simp)
   have hneg : (⟨-1, 0⟩ : ℂ) = -1 := Complex.ext (by simp) (by simp)
   have hI : (⟨0, 1⟩ : ℂ) = Complex.I := Complex.ext (by simp) (by simp)
@@ -134,21 +144,21 @@ example :
     refine (toIcoMod_eq_iff two_pi_pos).2 ⟨⟨by positivity, by linarith [pi_pos]⟩, -1, ?_⟩
     simp only [Int.reduceNeg, neg_smul, one_smul]
     ring
-  refine ⟨?_, h₂, h₁, fun t ht htp => ?_, harc⟩
-  · have hT : ({point 1 0, point (-1) 0, point 0 1} : Finset Plane) ⊆ T := by
-      intro x hx
-      simp only [mem_insert, mem_singleton] at hx
-      rcases hx with rfl | rfl | rfl <;> assumption
-    refine le_trans ?_ (card_le_card hT)
-    rw [card_insert_of_notMem, card_pair (point_ne (Or.inl (by norm_num)))]
-    simp only [mem_insert, mem_singleton, not_or]
-    exact ⟨point_ne (Or.inl (by norm_num)), point_ne (Or.inl (by norm_num))⟩
-  · have ht' := (mem_filter.mp ht).1
+  rcases rightTriangle_isMinimum.boundary_structure (by omega)
+      (fun s hs h4 => by have := card_le_card hs; omega) with ⟨p, q, -, hT, -⟩ | ⟨-, h⟩
+  · -- Three boundary points are not two.
+    rw [hT] at h3
+    have := card_le_two (a := p) (b := q)
+    omega
+  · -- `(1, 0)` is the next vertex after `(-1, 0)`: the third vertex is at angle `3π / 2`.
+    refine ⟨h _ h₂ _ h₁ hne₁ fun t ht htp => ?_, harc⟩
+    have ht' := (mem_filter.mp ht).1
     simp only [rightTriangle, mem_insert, mem_singleton] at ht'
     rcases ht' with rfl | rfl | rfl
     · exact le_rfl
     · exact absurd rfl htp
-    · rw [harc, harc']
+    · change arc _ _ ≤ arc _ _
+      rw [harc, harc']
       linarith [pi_pos]
 
 /-! ### An equilateral triangle -/
@@ -160,15 +170,29 @@ private theorem sqrt_three_sq : (√3 / 2) ^ 2 = 3 / 4 := by
   rw [div_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)]
   norm_num
 
+private theorem equilateral_on_circle :
+    ∀ s ∈ equilateral, dist s unitDisk.center = unitDisk.radius := by
+  intro s hs
+  simp only [equilateral, mem_insert, mem_singleton] at hs
+  rcases hs with rfl | rfl | rfl
+  · exact dist_center (by norm_num)
+  · exact dist_center (by rw [sqrt_three_sq]; norm_num)
+  · exact dist_center (by rw [neg_sq, sqrt_three_sq]; norm_num)
+
+private theorem equilateral_boundary :
+    {x ∈ equilateral | dist x unitDisk.center = unitDisk.radius} = equilateral :=
+  filter_true_of_mem equilateral_on_circle
+
+private theorem equilateral_card : #equilateral = 3 := by
+  have hne₁ : point 1 0 ≠ point (-1 / 2) (√3 / 2) := point_ne (Or.inl (by norm_num))
+  have hne₂ : point 1 0 ≠ point (-1 / 2) (-(√3 / 2)) := point_ne (Or.inl (by norm_num))
+  have hne₃ : point (-1 / 2) (√3 / 2) ≠ point (-1 / 2) (-(√3 / 2)) :=
+    point_ne (Or.inr (by have := Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 3); linarith))
+  rw [equilateral, card_insert_of_notMem (by simp [hne₁, hne₂]), card_pair hne₃]
+
 private theorem equilateral_isMinimum : unitDisk.IsMinimum equilateral ∅ := by
-  have hS : ∀ s ∈ equilateral, dist s unitDisk.center = unitDisk.radius := by
-    intro s hs
-    simp only [equilateral, mem_insert, mem_singleton] at hs
-    rcases hs with rfl | rfl | rfl
-    · exact dist_center (by norm_num)
-    · exact dist_center (by rw [sqrt_three_sq]; norm_num)
-    · exact dist_center (by rw [neg_sq, sqrt_three_sq]; norm_num)
-  refine (EnclosingDisk.isMinimum_empty_iff ⟨point 1 0, by simp [equilateral]⟩).2
+  have hS := equilateral_on_circle
+  refine (EnclosingDisk.isMinimum_iff_halfplanes ⟨point 1 0, by simp [equilateral]⟩).2
     ⟨⟨fun s hs => (hS s hs).le, by simp⟩, fun u => ?_⟩
   -- The three vertices sum to the centre, so their inner products with `u` sum to zero.
   by_cases h₁ : u 0 ≤ 0
@@ -192,25 +216,24 @@ example :
       (Complex.arg ⟨(q - unitDisk.center) 0, (q - unitDisk.center) 1⟩ -
         Complex.arg ⟨(p - unitDisk.center) 0, (p - unitDisk.center) 1⟩)
     ∀ p ∈ T, ∀ q ∈ T, q ≠ p → (∀ t ∈ T, t ≠ p → arc p q ≤ arc p t) → arc p q ≤ π := by
-  have hne₁ : point 1 0 ≠ point (-1 / 2) (√3 / 2) := point_ne (Or.inl (by norm_num))
-  have hne₂ : point 1 0 ≠ point (-1 / 2) (-(√3 / 2)) := point_ne (Or.inl (by norm_num))
-  have hne₃ : point (-1 / 2) (√3 / 2) ≠ point (-1 / 2) (-(√3 / 2)) :=
-    point_ne (Or.inr (by have := Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 3); linarith))
-  have hcard : #equilateral = 3 := by
-    rw [equilateral, card_insert_of_notMem (by simp [hne₁, hne₂]), card_pair hne₃]
+  have hcard := equilateral_card
   rcases equilateral_isMinimum.boundary_structure (by omega)
       (fun s hs h4 => by have := card_le_card hs; omega) with ⟨p, q, -, hT, -⟩ | ⟨-, h⟩
-  · -- All three vertices lie on the boundary circle, so the boundary has three points, not two.
-    have hall : {x ∈ equilateral | dist x unitDisk.center = unitDisk.radius} = equilateral :=
-      filter_true_of_mem fun s hs => (equilateral_isMinimum.1.1 s hs).antisymm ?_
-    · have h2 := card_le_two (a := p) (b := q)
-      rw [← hT, hall, hcard] at h2
-      omega
-    · simp only [equilateral, mem_insert, mem_singleton] at hs
-      rcases hs with rfl | rfl | rfl
-      · exact (dist_center (by norm_num)).ge
-      · exact (dist_center (by rw [sqrt_three_sq]; norm_num)).ge
-      · exact (dist_center (by rw [neg_sq, sqrt_three_sq]; norm_num)).ge
+  · -- The boundary has the three vertices, not two points.
+    have h2 := card_le_two (a := p) (b := q)
+    rw [← hT, equilateral_boundary, hcard] at h2
+    omega
+  · exact h
+
+/-- No four of the three vertices of an equilateral triangle lie on a common circle, vacuously, so
+the boundary circle of their minimum enclosing disk carries exactly two or exactly three of them;
+since all three lie on it, it carries three. -/
+example : #{x ∈ equilateral | dist x unitDisk.center = unitDisk.radius} = 3 := by
+  have hcard := equilateral_card
+  rcases equilateral_isMinimum.card_boundary_eq_two_or_three (by omega)
+      (fun s hs h4 => by have := card_le_card hs; omega) with h | h
+  · rw [equilateral_boundary, hcard] at h
+    omega
   · exact h
 
 end Cslib.Algorithms.Lean.Geometry

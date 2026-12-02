@@ -29,18 +29,19 @@ from a boundary point to the next one counterclockwise is measured at the centre
 from the arguments (`Complex.arg`) of the two points relative to the centre, a vector of the plane
 being read as the complex number with the same two coordinates.
 
-The source assumes that no four points of `S` lie on a common circle; the proof does not use this
-hypothesis. With it, at most three points of `S` lie on any circle, so the second case has exactly
-three boundary points.
+The source assumes that no four points of `S` lie on a common circle; the proof of the dichotomy
+does not use this hypothesis. With it, at most three points of `S` lie on any circle, so the
+boundary circle of `B` carries exactly two points of `S` (the first case) or exactly three (the
+second case).
 
 ## Main results
 
-* `EnclosingDisk.isMinimum_empty_iff`: a closed disk containing a nonempty finite set `S` is of
+* `EnclosingDisk.isMinimum_iff_halfplanes`: a closed disk containing a nonempty finite set `S` is of
   minimum radius exactly when every closed half-plane bounded by a line through its centre contains
   a point of `S` on its boundary circle.
 * `EnclosingDisk.IsMinimum.boundary_structure`: the claim of the source.
-* `card_filter_dist_eq_le_three`: if no four points of `S` lie on a common circle, at most three
-  lie on any circle.
+* `EnclosingDisk.IsMinimum.card_boundary_eq_two_or_three`: if moreover no four points of `S` lie on
+  a common circle, exactly two or exactly three of them lie on the boundary circle of `B`.
 
 ## References
 
@@ -120,7 +121,7 @@ private theorem isMinimum_of_forall_exists_boundary_inner_nonpos (hB : B.Feasibl
 -- A closed disk is of minimum radius among those containing a nonempty finite set `S` exactly when
 -- it contains `S` and every closed half-plane `⟪x - B.center, u⟫ ≤ 0` holds a point of `S` on its
 -- boundary circle.
-theorem isMinimum_empty_iff (hS : S.Nonempty) :
+theorem isMinimum_iff_halfplanes (hS : S.Nonempty) :
     B.IsMinimum S ∅ ↔ B.Feasible S ∅ ∧
       ∀ u : Plane, ∃ t ∈ S, dist t B.center = B.radius ∧ ⟪t - B.center, u⟫ ≤ 0 :=
   ⟨fun hB => ⟨hB.1, hB.exists_boundary_inner_nonpos hS⟩,
@@ -261,9 +262,8 @@ theorem IsMinimum.boundary_structure (hS : 2 ≤ S.card)
   · exact Or.inr ⟨h, fun p _ q _ _ hnext =>
       arc_le_pi hB hS fun t ht htr htp => hnext t (mem_filter.mpr ⟨ht, htr⟩) htp⟩
 
-end EnclosingDisk
-
-theorem card_filter_dist_eq_le_three {S : Finset Plane}
+-- No four points of `S` on a common circle: at most three lie on any circle.
+private theorem card_filter_dist_eq_le_three
     (hS4 : ∀ s ⊆ S, s.card = 4 → ¬ Concyclic (s : Set Plane)) (c : Plane) (r : ℝ) :
     #{x ∈ S | dist x c = r} ≤ 3 := by
   by_contra! h
@@ -271,5 +271,17 @@ theorem card_filter_dist_eq_le_three {S : Finset Plane}
   exact hS4 s (hsT.trans (filter_subset _ _)) hs
     ⟨⟨c, r, fun x hx => (mem_filter.mp (hsT hx)).2⟩,
       coplanar_of_finrank_eq_two _ finrank_euclideanSpace_fin⟩
+
+-- With the general-position hypothesis, the boundary circle carries exactly two points of `S`,
+-- as in the first case of `boundary_structure`, or exactly three, as in its second case.
+theorem IsMinimum.card_boundary_eq_two_or_three (hS : 2 ≤ S.card)
+    (hS4 : ∀ s ⊆ S, s.card = 4 → ¬ Concyclic (s : Set Plane)) (hB : B.IsMinimum S ∅) :
+    #{x ∈ S | dist x B.center = B.radius} = 2 ∨ #{x ∈ S | dist x B.center = B.radius} = 3 := by
+  have h3 := card_filter_dist_eq_le_three hS4 B.center B.radius
+  rcases hB.boundary_structure hS hS4 with ⟨p, q, hpq, hT, -⟩ | ⟨h, -⟩
+  · exact Or.inl (hT ▸ card_pair hpq)
+  · exact Or.inr (by omega)
+
+end EnclosingDisk
 
 end Cslib.Algorithms.Lean.Geometry
