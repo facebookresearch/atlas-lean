@@ -9,11 +9,14 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.Polynomial.Coeff
+public import Mathlib.Combinatorics.Enumerative.Composition
 public import Mathlib.Data.Finset.Card
 public import Mathlib.Data.Finset.Image
 public import Mathlib.Data.Finset.Powerset
 public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.RingTheory.PowerSeries.Basic
+public import Mathlib.SetTheory.Cardinal.Finite
+import Mathlib.Algebra.Group.Pointwise.Finset.Basic
 import Mathlib.Algebra.Polynomial.Eval.Defs
 import Mathlib.Data.Finset.Preimage
 import Mathlib.Tactic.LinearCombination
@@ -32,11 +35,17 @@ For differences 1 and 5, recording only the future positions blocked by those bi
 reachable states and a corresponding system of linear equations. The same blocked-position
 recurrence gives eighteen reachable states for forbidden differences 1 and 6.
 
+When $p < q < 2p$, we also count subsets of the first $n$ positive positions that
+avoid the differences in $\{1,\dots,q\} \setminus \{p\}$. A maximal run of $j+1$
+positions at gap $p$ becomes a part of size $q+1+jp$; unoccupied cells outside
+these parts become unit parts. The resulting compositions have size $n+q$.
+
 ## References
 
 - Michael A. Allen, *Connections Between Combinations Without Specified Separations and
   Strongly Restricted Permutations, Compositions, and Bit Strings*, Journal of Integer
-  Sequences 28 (2025), Article 25.3.7, pp. 1–27; Theorem 1, Corollary 7, and Propositions 9–11.
+  Sequences 28 (2025), Article 25.3.7, pp. 1–27; Theorem 1, Corollary 7, Propositions 9–11,
+  and Theorem 19 with Figure 8 (p. 18).
 - Michael A. Allen, *Combinations without specified separations*, Communications in
   Combinatorics and Optimization 11(2) (2026), pp. 695–711, Section 2, Theorems 1 and 2.
 - The proof for differences 1 and 6 adapts `OneFive.transfer_elimination` and
@@ -434,6 +443,15 @@ public theorem restrictedCombinationCount_eq_restrictedOverlapTilingCount
   exact_mod_cast h.symm
 
 end
+
+/-- **Computing the total number of restricted combinations.** For a finite set `Q` of natural
+numbers and a natural number `n`, `restrictedCombinationTotal Q n` is the cardinality of the
+family of subsets of `{1, …, n}` in which no two distinct elements differ by an element of `Q`. -/
+public theorem restrictedCombinationTotal_eq_card_filter (Q : Finset ℕ) (n : ℕ) :
+    restrictedCombinationTotal Q n =
+      ((Finset.Icc 1 n).powerset.filter (fun s => ∀ a ∈ s, ∀ b ∈ s, a < b → b - a ∉ Q)).card := by
+  unfold restrictedCombinationTotal
+  simpa using sum_restrictedCombinationCount_mul Q n (fun _ => (1 : ℕ))
 
 namespace RestrictedTransfer
 
@@ -1056,5 +1074,380 @@ public theorem restrictedCombinationTotal_one_six_genFun :
     (series_eq_of_blocked (Q := Q) (B := {1, 4}) (B₀ := {3}) (by decide) (by decide))
     (series_eq_of_blocked (Q := Q) (B := {1, 3}) (B₀ := {2}) (by decide) (by decide))
     (series_eq_of_blocked (Q := Q) (B := {1, 3, 5}) (B₀ := {2, 4}) (by decide) (by decide))
+
+namespace GapComposition
+
+open Finset
+open scoped Pointwise
+
+-- Positions are one-based; a selected position must leave room for its final `q` cells.
+private def Valid (p q m : ℕ) (s : Finset ℕ) : Prop :=
+  (∀ x ∈ s, 0 < x ∧ x + q ≤ m) ∧
+    ∀ a ∈ s, ∀ b ∈ s, a < b → b - a = p ∨ q < b - a
+
+private def Part (p q b : ℕ) : Prop := b = 1 ∨ ∃ j : ℕ, b = q + 1 + j * p
+
+private def run (p j : ℕ) : Finset ℕ :=
+  (range (j + 1)).image fun i => 1 + i * p
+
+private theorem mem_run {p j x : ℕ} : x ∈ run p j ↔ ∃ i ≤ j, x = 1 + i * p := by
+  simp only [run, mem_image, mem_range, Nat.lt_succ_iff, eq_comm]
+
+private def hits (p q b : ℕ) : Finset ℕ :=
+  if b = 1 then ∅ else run p ((b - (q + 1)) / p)
+
+private theorem hits_one (p q : ℕ) : hits p q 1 = ∅ := by simp [hits]
+
+private theorem hits_run {p q j : ℕ} (hp : 0 < p) (hq : 0 < q) :
+    hits p q (q + 1 + j * p) = run p j := by
+  rw [hits, ite_eq_right (by omega), Nat.add_sub_cancel_left, Nat.mul_div_cancel _ hp]
+
+private theorem run_valid {p q j : ℕ} (hqp : q < 2 * p) :
+    Valid p q (q + 1 + j * p) (run p j) := by
+  constructor
+  · intro x hx
+    obtain ⟨i, hi, rfl⟩ := mem_run.mp hx
+    have hmul := Nat.mul_le_mul_right p hi
+    omega
+  · intro a ha b hb hab
+    obtain ⟨i, _, rfl⟩ := mem_run.mp ha
+    obtain ⟨k, _, rfl⟩ := mem_run.mp hb
+    have hik : i < k := by
+      by_contra! h
+      have hmul := Nat.mul_le_mul_right p h
+      omega
+    rcases eq_or_lt_of_le (Nat.succ_le_of_lt hik) with h | h
+    · subst k
+      left
+      rw [Nat.succ_mul]
+      omega
+    · right
+      have hmul := Nat.mul_le_mul_right p (show i + 2 ≤ k by omega)
+      rw [Nat.add_mul] at hmul
+      omega
+
+private def suffix (b : ℕ) (s : Finset ℕ) : Finset ℕ :=
+  (s.filter (b < ·)).image (· - b)
+
+private theorem mem_suffix {b x : ℕ} {s : Finset ℕ} :
+    x ∈ suffix b s ↔ 0 < x ∧ b + x ∈ s := by
+  simp only [suffix, mem_image, mem_filter]
+  constructor
+  · rintro ⟨y, ⟨hy, hyb⟩, rfl⟩
+    exact ⟨by omega, by rwa [Nat.add_sub_of_le (by omega)]⟩
+  · rintro ⟨hx, hm⟩
+    exact ⟨b + x, ⟨hm, by omega⟩, by omega⟩
+
+private theorem valid_suffix {p q m b : ℕ} {s : Finset ℕ} (hs : Valid p q m s) :
+    Valid p q (m - b) (suffix b s) := by
+  constructor
+  · intro x hx
+    obtain ⟨hpos, hx⟩ := mem_suffix.mp hx
+    have h := (hs.1 _ hx).2
+    exact ⟨hpos, by omega⟩
+  · intro x hx y hy hxy
+    have h := hs.2 _ (mem_suffix.mp hx).2 _ (mem_suffix.mp hy).2 (by omega)
+    simpa only [Nat.add_sub_add_left] using h
+
+private theorem valid_append {p q b m : ℕ} {s t : Finset ℕ}
+    (hs : Valid p q b s) (ht : Valid p q m t) : Valid p q (b + m) (s ∪ (({b} : Finset ℕ) + t)) := by
+  constructor
+  · intro x hx
+    rcases mem_union.mp hx with hx | hx
+    · obtain ⟨hp, hb⟩ := hs.1 _ hx
+      exact ⟨hp, by omega⟩
+    · simp only [mem_add, mem_singleton, exists_eq_left] at hx
+      obtain ⟨y, hy, rfl⟩ := hx
+      obtain ⟨hp, hb⟩ := ht.1 _ hy
+      exact ⟨by omega, by omega⟩
+  · intro x hx y hy hxy
+    rcases mem_union.mp hx with hx | hx <;> rcases mem_union.mp hy with hy | hy
+    · exact hs.2 _ hx _ hy hxy
+    · simp only [mem_add, mem_singleton, exists_eq_left] at hy
+      obtain ⟨z, hz, rfl⟩ := hy
+      have h := (hs.1 _ hx).2
+      have h' := (ht.1 _ hz).1
+      exact Or.inr (by omega)
+    · simp only [mem_add, mem_singleton, exists_eq_left] at hx
+      obtain ⟨z, hz, rfl⟩ := hx
+      have h := (hs.1 _ hy).2
+      omega
+    · simp only [mem_add, mem_singleton, exists_eq_left] at hx
+      obtain ⟨a, ha, rfl⟩ := hx
+      simp only [mem_add, mem_singleton, exists_eq_left] at hy
+      obtain ⟨c, hc, rfl⟩ := hy
+      simpa only [Nat.add_sub_add_left] using ht.2 a ha c hc (by omega)
+
+private def decode (p q : ℕ) : List ℕ → Finset ℕ
+  | [] => ∅
+  | b :: l => hits p q b ∪ (({b} : Finset ℕ) + (decode p q l))
+
+private theorem decode_valid {p q : ℕ} (hp : 0 < p) (hq : 0 < q) (hqp : q < 2 * p)
+    (l : List ℕ) (hl : ∀ b ∈ l, Part p q b) : Valid p q l.sum (decode p q l) := by
+  induction l with
+  | nil => simp [Valid, decode]
+  | cons b l ih =>
+    rw [decode, List.sum_cons]
+    refine valid_append ?_ (ih fun a ha => hl a (List.mem_cons_of_mem _ ha))
+    rcases hl b List.mem_cons_self with rfl | ⟨j, rfl⟩
+    · simp [hits_one, Valid]
+    · rw [hits_run hp hq]
+      exact run_valid hqp
+
+private theorem suffix_union_shift {p q b m : ℕ} {s t : Finset ℕ}
+    (hs : Valid p q b s) (ht : Valid p q m t) : suffix b (s ∪ (({b} : Finset ℕ) + t)) = t := by
+  ext x
+  rw [mem_suffix, mem_union]
+  constructor
+  · rintro ⟨hx, hm | hm⟩
+    · have h := (hs.1 _ hm).2
+      omega
+    · simp only [mem_add, mem_singleton, exists_eq_left] at hm
+      obtain ⟨y, hy, he⟩ := hm
+      rwa [show x = y by omega]
+  · intro hx
+    exact ⟨(ht.1 _ hx).1, Or.inr (mem_add.mpr ⟨b, mem_singleton_self _, x, hx, rfl⟩)⟩
+
+private theorem one_notMem_shift {p q b m : ℕ} {s : Finset ℕ} (hb : 0 < b)
+    (hs : Valid p q m s) : 1 ∉ (({b} : Finset ℕ) + s) := by
+  intro h
+  simp only [mem_add, mem_singleton, exists_eq_left] at h
+  obtain ⟨y, hy, he⟩ := h
+  have hh := (hs.1 _ hy).1
+  omega
+
+-- At a common left boundary the first part is determined by the positions: `1` observes no
+-- position there, and two distinct run lengths disagree at the first missing step of size `p`.
+private theorem first_part_unique {p q b c m m' : ℕ} (hp : 0 < p) (hpq : p < q)
+    {s t : Finset ℕ} (hb : Part p q b) (hc : Part p q c)
+    (hs : Valid p q m s) (ht : Valid p q m' t)
+    (he : hits p q b ∪ (({b} : Finset ℕ) + s) = hits p q c ∪ (({c} : Finset ℕ) + t)) : b = c := by
+  have hq : 0 < q := by omega
+  have unitNot (u : Finset ℕ) (hm : ∃ m, Valid p q m u) :
+      1 ∉ hits p q 1 ∪ (({1} : Finset ℕ) + u) := by
+    obtain ⟨m, hu⟩ := hm
+    simpa only [hits_one, empty_union] using one_notMem_shift (by decide : 0 < 1) hu
+  have runYes (u : Finset ℕ) (j : ℕ) :
+      1 ∈ hits p q (q + 1 + j * p) ∪ (({q + 1 + j * p} : Finset ℕ) + u) :=
+    mem_union_left _ (by rw [hits_run hp hq]; exact mem_run.mpr ⟨0, by omega, by simp⟩)
+  have different {i j : ℕ} (hij : i < j) {u v : Finset ℕ} {n : ℕ} (hu : Valid p q n u) :
+      hits p q (q + 1 + i * p) ∪ (({q + 1 + i * p} : Finset ℕ) + u) ≠
+        hits p q (q + 1 + j * p) ∪ (({q + 1 + j * p} : Finset ℕ) + v) := by
+    intro he
+    have hm : 1 + (i + 1) * p ∈ run p j := mem_run.mpr ⟨i + 1, by omega, rfl⟩
+    rw [hits_run hp hq, hits_run hp hq] at he
+    have hx := mem_union.mp (he ▸ (mem_union_left (({q + 1 + j * p} : Finset ℕ) + v) hm) :
+      1 + (i + 1) * p ∈ run p i ∪ (({q + 1 + i * p} : Finset ℕ) + u))
+    rcases hx with hx | hx
+    · obtain ⟨k, hk, hkp⟩ := mem_run.mp hx
+      have hmul := Nat.mul_le_mul_right p hk
+      rw [Nat.add_mul] at hkp
+      omega
+    · simp only [mem_add, mem_singleton, exists_eq_left] at hx
+      obtain ⟨y, hy, hey⟩ := hx
+      have hy₀ := (hu.1 _ hy).1
+      rw [Nat.add_mul] at hey
+      omega
+  rcases hb with rfl | ⟨i, rfl⟩ <;> rcases hc with rfl | ⟨j, rfl⟩
+  · rfl
+  · exact (unitNot s ⟨m, hs⟩ (he.symm ▸ runYes t j)).elim
+  · exact (unitNot t ⟨m', ht⟩ (he ▸ runYes s i)).elim
+  · rcases lt_trichotomy i j with hij | rfl | hji
+    · exact (different hij hs he).elim
+    · rfl
+    · exact (different hji ht he.symm).elim
+
+private theorem decode_inj {p q : ℕ} (hp : 0 < p) (hpq : p < q) (hqp : q < 2 * p)
+    (l l' : List ℕ) (hl : ∀ b ∈ l, Part p q b) (hl' : ∀ b ∈ l', Part p q b)
+    (hsum : l.sum = l'.sum) (he : decode p q l = decode p q l') : l = l' := by
+  induction l generalizing l' with
+  | nil =>
+    cases l' with
+    | nil => rfl
+    | cons b l' =>
+      have hb := hl' b List.mem_cons_self
+      simp only [List.sum_nil, List.sum_cons] at hsum
+      rcases hb with rfl | ⟨j, rfl⟩ <;> omega
+  | cons b l ih =>
+    cases l' with
+    | nil =>
+      have hb := hl b List.mem_cons_self
+      simp only [List.sum_nil, List.sum_cons] at hsum
+      rcases hb with rfl | ⟨j, rfl⟩ <;> omega
+    | cons c l' =>
+      have hn : 0 < q := by omega
+      have htl := fun x hx => hl x (List.mem_cons_of_mem _ hx)
+      have htl' := fun x hx => hl' x (List.mem_cons_of_mem _ hx)
+      have hv := decode_valid hp hn hqp l htl
+      have hv' := decode_valid hp hn hqp l' htl'
+      simp only [decode] at he
+      have hbc := first_part_unique hp hpq (hl b List.mem_cons_self) (hl' c List.mem_cons_self)
+        hv hv' he
+      subst c
+      have hh : Valid p q b (hits p q b) := by
+        rcases hl b List.mem_cons_self with rfl | ⟨i, rfl⟩
+        · simp [hits_one, Valid]
+        · rw [hits_run hp hn]
+          exact run_valid hqp
+      have he' := congrArg (suffix b) he
+      rw [suffix_union_shift hh hv, suffix_union_shift hh hv'] at he'
+      simp only [List.sum_cons, Nat.add_right_inj] at hsum
+      rw [ih l' htl htl' hsum he']
+
+-- Find the first missing multiple. The pairwise condition excludes all off-grid positions
+-- until the end of the run and its final `q` cells.
+private theorem run_prefix {p q m : ℕ} (hp : 0 < p) (hpq : p < q)
+    {s : Finset ℕ} (hs : Valid p q m s) (h₁ : 1 ∈ s) :
+    ∃ j : ℕ, run p j ⊆ s ∧ (∀ x ∈ s, x ∈ run p j ∨ q + 1 + j * p < x) ∧
+      q + 1 + j * p ≤ m := by
+  have hex : ∃ i : ℕ, 1 + (i + 1) * p ∉ s := by
+    refine ⟨m, ?_⟩
+    intro hm
+    have h := (hs.1 _ hm).2
+    have hmul : m + 1 ≤ (m + 1) * p := Nat.le_mul_of_pos_right _ hp
+    omega
+  let j := Nat.find hex
+  have hnone : 1 + (j + 1) * p ∉ s := Nat.find_spec hex
+  have hsub : run p j ⊆ s := by
+    intro x hx
+    obtain ⟨i, hi, rfl⟩ := mem_run.mp hx
+    cases i with
+    | zero => simpa only [Nat.zero_mul, add_zero] using h₁
+    | succ i => exact not_not.mp (Nat.find_min hex (show i < j by omega))
+  have hj : 1 + j * p ∈ s := hsub (mem_run.mpr ⟨j, le_rfl, rfl⟩)
+  refine ⟨j, hsub, ?_, by have := (hs.1 _ hj).2; omega⟩
+  intro x hx
+  by_cases hbig : 1 + j * p < x
+  · right
+    rcases hs.2 _ hj _ hx hbig with hg | hg
+    · have he : x = 1 + (j + 1) * p := by rw [Nat.add_mul]; omega
+      exact (hnone (he ▸ hx)).elim
+    · omega
+  · left
+    let i := (x - 1) / p
+    have hxpos := (hs.1 _ hx).1
+    have hd : i * p + (x - 1) % p = x - 1 := Nat.div_add_mod' _ _
+    have hmod : (x - 1) % p < p := Nat.mod_lt _ hp
+    have hi : i ≤ j := Nat.le_of_mul_le_mul_right (by omega) hp
+    have hmm : 1 + i * p ∈ s := hsub (mem_run.mpr ⟨i, hi, rfl⟩)
+    refine mem_run.mpr ⟨i, hi, ?_⟩
+    by_contra hne
+    rcases hs.2 _ hmm _ hx (by omega) with hg | hg <;> omega
+
+private theorem split_at {b : ℕ} {s t : Finset ℕ} (hsub : t ⊆ s) (hcover : ∀ x ∈ s, x ∈ t ∨ b < x) :
+    t ∪ (({b} : Finset ℕ) + (suffix b s)) = s := by
+  ext x
+  simp only [mem_union, mem_add, mem_singleton, exists_eq_left]
+  constructor
+  · rintro (hx | ⟨y, hy, rfl⟩)
+    · exact hsub hx
+    · exact (mem_suffix.mp hy).2
+  · intro hx
+    rcases hcover x hx with hx | hx'
+    · exact Or.inl hx
+    · exact Or.inr ⟨x - b, mem_suffix.mpr ⟨by omega, by rwa [show b + (x - b) = x by omega]⟩,
+        by omega⟩
+
+private theorem decode_surj {p q : ℕ} (hp : 0 < p) (hpq : p < q) (m : ℕ) (s : Finset ℕ)
+    (hs : Valid p q m s) : ∃ l : List ℕ, l.sum = m ∧ (∀ b ∈ l, Part p q b) ∧ decode p q l = s := by
+  induction m using Nat.strong_induction_on generalizing s with
+  | ind m ih =>
+    by_cases hm : m = 0
+    · refine ⟨[], hm.symm, by simp, ?_⟩
+      symm
+      exact eq_empty_iff_forall_notMem.mpr fun x hx => by have hh := hs.1 x hx; omega
+    have hpart : ∃ b, 0 < b ∧ b ≤ m ∧ Part p q b ∧ hits p q b ⊆ s ∧
+        (∀ x ∈ s, x ∈ hits p q b ∨ b < x) := by
+      by_cases h : 1 ∈ s
+      · obtain ⟨j, hj, hc, hb⟩ := run_prefix hp hpq hs h
+        refine ⟨q + 1 + j * p, by omega, hb, Or.inr ⟨j, rfl⟩, ?_⟩
+        rw [hits_run hp (by omega)]
+        exact ⟨hj, hc⟩
+      · refine ⟨1, by decide, by omega, Or.inl rfl, ?_, fun x hx => Or.inr ?_⟩
+        · simp [hits_one]
+        · have hh := (hs.1 _ hx).1
+          by_contra! hc
+          exact h (show x = 1 by omega ▸ hx)
+    obtain ⟨b, hb, hbm, hallow, hsub, hcover⟩ := hpart
+    obtain ⟨l, hl, hparts, he⟩ := ih (m - b) (by omega) (suffix b s) (valid_suffix hs)
+    refine ⟨b :: l, by rw [List.sum_cons, hl]; omega, ?_, ?_⟩
+    · intro x hx
+      rcases List.mem_cons.mp hx with rfl | hx
+      · exact hallow
+      · exact hparts _ hx
+    · rw [decode, he]
+      exact split_at hsub hcover
+
+private theorem part_iff (p q b : ℕ) :
+    Part p q b ↔ b = 1 ∨ (q + 1 ≤ b ∧ p ∣ b - (q + 1)) := by
+  unfold Part
+  apply or_congr_right
+  constructor
+  · rintro ⟨j, rfl⟩
+    exact ⟨by omega, ⟨j, by rw [Nat.add_sub_cancel_left, mul_comm]⟩⟩
+  · rintro ⟨hle, j, hj⟩
+    refine ⟨j, ?_⟩
+    rw [mul_comm p j] at hj
+    omega
+
+private noncomputable def compositionEquiv {p q : ℕ} (hpq : p < q) (hqp : q < 2 * p) (m : ℕ) :
+    {c : Composition m // ∀ b ∈ c.blocks, b = 1 ∨ (q + 1 ≤ b ∧ p ∣ b - (q + 1))} ≃
+      {s : Finset ℕ // Valid p q m s} := by
+  have hp : 0 < p := by omega
+  have hq : 0 < q := by omega
+  have allowed (c : {c : Composition m // ∀ b ∈ c.blocks,
+      b = 1 ∨ (q + 1 ≤ b ∧ p ∣ b - (q + 1))}) (b : ℕ) (hb : b ∈ c.val.blocks) : Part p q b :=
+    (part_iff p q b).mpr (c.property b hb)
+  refine Equiv.ofBijective (fun c => ⟨decode p q c.val.blocks, ?_⟩) ?_
+  · simpa only [Composition.blocks_sum] using decode_valid hp hq hqp c.val.blocks (allowed c)
+  · constructor
+    · intro c d h
+      apply Subtype.ext
+      apply Composition.ext
+      exact decode_inj hp hpq hqp c.val.blocks d.val.blocks (allowed c) (allowed d)
+        (c.val.blocks_sum.trans d.val.blocks_sum.symm) (congrArg Subtype.val h)
+    · intro s
+      obtain ⟨l, hsum, hparts, hs⟩ := decode_surj hp hpq m s.val s.property
+      have hpos {b : ℕ} (hb : b ∈ l) : 0 < b := by
+        rcases hparts b hb with rfl | ⟨j, rfl⟩ <;> omega
+      exact ⟨⟨⟨l, hpos, hsum⟩, fun b hb => (part_iff p q b).mp (hparts b hb)⟩, Subtype.ext hs⟩
+
+private theorem mem_card_filter_iff_valid (p q n : ℕ) (s : Finset ℕ) :
+    s ∈ (Icc 1 n).powerset.filter
+      (fun t => ∀ a ∈ t, ∀ b ∈ t, a < b → b - a ∉ (Icc 1 q).erase p) ↔
+      Valid p q (n + q) s := by
+  have hg (a b : ℕ) (h : a < b) : b - a ∉ (Icc 1 q).erase p ↔ b - a = p ∨ q < b - a := by
+    simp only [mem_erase, mem_Icc]
+    omega
+  simp only [mem_filter, mem_powerset, Valid]
+  constructor
+  · rintro ⟨hs, h⟩
+    refine ⟨fun x hx => ?_, fun a ha b hb hab => (hg a b hab).mp (h a ha b hb hab)⟩
+    obtain ⟨_, _⟩ := mem_Icc.mp (hs hx)
+    omega
+  · rintro ⟨hs, h⟩
+    refine ⟨fun x hx => mem_Icc.mpr ?_, fun a ha b hb hab => (hg a b hab).mpr (h a ha b hb hab)⟩
+    obtain ⟨_, _⟩ := hs x hx
+    omega
+
+end GapComposition
+
+/-- **Combinations avoiding an interval of differences with one value removed.** Let $p$, $q$
+and $n$ be natural numbers with $p < q < 2p$, let $Q = \{1, \dots, q\} \setminus \{p\}$, and let
+$S^Q_n$ be the number of subsets of $\{1, \dots, n\}$ in which no two elements differ by an
+element of $Q$. Then $S^Q_n$ is the number of compositions of $n + q$ in which every part is
+either $1$ or of the form $q + 1 + jp$ for some integer $j \ge 0$.
+
+Source: Michael A. Allen, *Connections Between Combinations Without Specified Separations and
+Strongly Restricted Permutations, Compositions, and Bit Strings*, Journal of Integer
+Sequences 28 (2025), Article 25.3.7, Theorem 19. -/
+public theorem restrictedCombinationTotal_Icc_erase_eq_card_compositions
+    (p q n : ℕ) (hpq : p < q) (hqp : q < 2 * p) :
+    restrictedCombinationTotal ((Finset.Icc 1 q).erase p) n =
+      Nat.card {c : Composition (n + q) //
+        ∀ b ∈ c.blocks, b = 1 ∨ (q + 1 ≤ b ∧ p ∣ b - (q + 1))} := by
+  rw [restrictedCombinationTotal_eq_card_filter, ← Nat.subtype_card _
+    (GapComposition.mem_card_filter_iff_valid p q n)]
+  exact Nat.card_congr (GapComposition.compositionEquiv hpq hqp (n + q)).symm
 
 end MetaMathlibExt

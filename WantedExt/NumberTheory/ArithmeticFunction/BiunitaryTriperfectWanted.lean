@@ -71,23 +71,6 @@ Journal of Integer Sequences 28 (2025), Article 25.4.5, Lemma 2 (`jis-2025-25.4.
 public theorem_wanted two_pow_card_primeFactors_sub_one_dvd_sigmaBiunitary_of_even (n : ℕ)
     (hn : 0 < n) (he : Even n) : 2 ^ (n.primeFactors.card - 1) ∣ sigmaBiunitary n
 
-/-- **Prime factors of the biunitary divisor sum of a power of $3$.** Let $f$, $t$ and $\eta$ be
-natural numbers with $\eta \in \{0, 1\}$ and $f = 2t - 1 - \eta$, suppose $f \ge 5$, and write
-$\sigma^{**}$ for the biunitary divisor sum. Then at least one of the following holds:
-(A) $\eta = 0$ and $\sigma^{**}(3^f)$ has a prime factor $p$ with $5 < p \le (3^t - 1)/2$;
-(B) $5 \mid \sigma^{**}(3^f)$, and $f \equiv 2 \pmod 4$ or $f \in \{7, 8\}$;
-(C) $\sigma^{**}(3^f)$ has a prime factor $p$ with $p > 5$ and $p^2 \le (3^{t - \eta} - 1)/2$;
-(D) $4 \mid t$, $\eta = 1$, and $(3^{t-1} - 1)/2$ is prime.
-
-Source: Tomohiro Yamada, *Determining all Biunitary Triperfect Numbers of a Certain Form*,
-Journal of Integer Sequences 28 (2025), Article 25.4.5, Lemma 6 (`jis-2025-25.4.5-lem-6`). -/
-public theorem_wanted sigmaBiunitary_three_pow_cases (f t η : ℕ) (hη : η ≤ 1)
-    (hft : f + 1 + η = 2 * t) (hf : 5 ≤ f) :
-    (η = 0 ∧ ∃ p, p.Prime ∧ p ∣ sigmaBiunitary (3 ^ f) ∧ 5 < p ∧ p ≤ (3 ^ t - 1) / 2) ∨
-      (5 ∣ sigmaBiunitary (3 ^ f) ∧ (f % 4 = 2 ∨ f = 7 ∨ f = 8)) ∨
-      (∃ p, p.Prime ∧ p ∣ sigmaBiunitary (3 ^ f) ∧ 5 < p ∧ p ^ 2 ≤ (3 ^ (t - η) - 1) / 2) ∨
-      (4 ∣ t ∧ η = 1 ∧ ((3 ^ (t - 1) - 1) / 2).Prime)
-
 /-- **Prime factors of the biunitary divisor sum of a power of $2$.** Let $e$, $s$ and $\delta$
 be natural numbers with $\delta \in \{0, 1\}$ and $e = 2s - 1 - \delta$, suppose $e \ge 6$ and
 $e \notin \{8, 12\}$, and write $\sigma^{**}$ for the biunitary divisor sum. Then at least one of

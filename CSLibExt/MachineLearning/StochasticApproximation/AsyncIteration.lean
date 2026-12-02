@@ -74,6 +74,26 @@ theorem weightedMaxNorm_le {v : ι → ℝ} (hv : ∀ i, 0 < v i) {x : ι → �
   unfold weightedMaxNorm
   exact Real.iSup_le (fun i => (div_le_iff₀' (hv i)).mpr (h i)) hr
 
+/-- **Unit weights give the supremum norm.** The weighted maximum norm with all weights
+$1$ is the supremum norm on a finite type $\iota$.
+
+Source: Tsitsiklis (1994), Section 2, after eq. (6) ("in the special case where all
+components of $v$ are equal to $1$, $\|\cdot\|_v$ is the same as the maximum norm"). -/
+theorem weightedMaxNorm_one_eq_norm {ι : Type*} [Fintype ι] (x : ι → ℝ) :
+    weightedMaxNorm (fun _ => 1) x = ‖x‖ := by
+  apply le_antisymm
+  · refine weightedMaxNorm_le (fun _ => zero_lt_one) ?_ ?_
+    · exact norm_nonneg _
+    · intro i
+      show |x i| ≤ 1 * ‖x‖
+      rw [one_mul, ← Real.norm_eq_abs]
+      exact norm_le_pi_norm x i
+  · rw [pi_norm_le_iff_of_nonneg (weightedMaxNorm_nonneg (fun _ => zero_lt_one) x)]
+    intro i
+    rw [Real.norm_eq_abs]
+    have h := div_le_weightedMaxNorm (fun _ => 1) x i
+    simpa using h
+
 private theorem sa_s1_eval_measurable {Ω ι : Type*} {m0 : MeasurableSpace Ω}
     (ℱ : Filtration ℕ m0) (x : ℕ → Ω → ι → ℝ) (τ : Ω → ℕ) (j : ι) (t : ℕ)
     (hx : ∀ s ≤ t, Measurable[ℱ t] fun ω => x s ω j)

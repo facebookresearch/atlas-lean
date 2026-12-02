@@ -38,6 +38,10 @@ from $g_l$.
 A **level-$\rho$ credible set** for the multiple regression model is a subset $S \subseteq \{1, \dots, p\}$
 having posterior probability at least $\rho$ of containing at least one variable with nonzero regression coefficient.
 
+## Depends on
+
+- [Multinomial distribution](../../../Probability/distributions/discrete/multinomial-distribution/multinomial.md)
+
 ## Sources
 
 - G. Wang, A. Sarkar, P. Carbonetto, and M. Stephens, "A Simple New Approach to Variable Selection in Regression, with Application to Genetic Fine Mapping", Journal of the Royal Statistical Society Series B 82 (2020), 1273–1300, <https://doi.org/10.1111/rssb.12388> (PMC10201948).
