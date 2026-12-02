@@ -515,6 +515,81 @@ private theorem card_kBoxPaths_rat_succ {k N : ℕ} (hk : 1 ≤ k) :
     ring
   rw [hcoeff, hF, hcast]
 
+/-! ### Extracting exactly one return count -/
+
+-- Keep the coefficients of a fixed power of the marking variable, as a series in size.
+private noncomputable def markerSlice (j : ℕ) (F : PowerSeries (Polynomial ℚ)) : PowerSeries ℚ :=
+  PowerSeries.mk fun n => (coeff n F).coeff j
+
+private theorem markerSlice_add (j : ℕ) (F H : PowerSeries (Polynomial ℚ)) :
+    markerSlice j (F + H) = markerSlice j F + markerSlice j H := by
+  ext n
+  simp [markerSlice]
+
+private theorem markerSlice_map_zero (A : PowerSeries ℚ) :
+    markerSlice 0 (PowerSeries.map Polynomial.C A) = A := by
+  ext n
+  simp [markerSlice, coeff_map]
+
+private theorem markerSlice_map_succ (A : PowerSeries ℚ) (j : ℕ) :
+    markerSlice (j + 1) (PowerSeries.map Polynomial.C A) = 0 := by
+  ext n
+  simp [markerSlice, coeff_map]
+
+private theorem markerSlice_map_mul (j : ℕ) (A : PowerSeries ℚ)
+    (F : PowerSeries (Polynomial ℚ)) :
+    markerSlice j (PowerSeries.map Polynomial.C A * F) = A * markerSlice j F := by
+  ext n
+  simp only [markerSlice, coeff_mk, coeff_mul, coeff_map, Polynomial.finsetSum_coeff,
+    Polynomial.coeff_C_mul]
+
+private theorem markerSlice_t_zero (F : PowerSeries (Polynomial ℚ)) :
+    markerSlice 0 (PowerSeries.C (Polynomial.X : Polynomial ℚ) * F) = 0 := by
+  ext n
+  simp [markerSlice, coeff_C_mul]
+
+private theorem markerSlice_t_succ (j : ℕ) (F : PowerSeries (Polynomial ℚ)) :
+    markerSlice (j + 1) (PowerSeries.C (Polynomial.X : Polynomial ℚ) * F) = markerSlice j F := by
+  ext n
+  simp only [markerSlice, coeff_mk, coeff_C_mul, Polynomial.coeff_X_mul]
+
+private theorem returnGF_step {k : ℕ} (hk : 1 ≤ k) :
+    returnGF k = PowerSeries.C (Polynomial.X : Polynomial ℚ) *
+      (PowerSeries.map Polynomial.C (PowerSeries.X * dyckGF (k + 1) ^ k) +
+        PowerSeries.map Polynomial.C (PowerSeries.X * dyckGF (k + 1) ^ (k + 1)) * returnGF k) := by
+  have h := returnGF_eq hk
+  rw [sub_mul, one_mul] at h
+  simp only [map_mul, map_pow, PowerSeries.map_X]
+  linear_combination h
+
+-- The coefficient recurrence obtained by multiplying by the marker t is triangular in j.
+private theorem markerSlice_returnGF_succ {k : ℕ} (hk : 1 ≤ k) (r : ℕ) :
+    markerSlice (r + 1) (returnGF k) =
+      PowerSeries.X ^ (r + 1) * dyckGF (k + 1) ^ (r * (k + 1) + k) := by
+  induction r with
+  | zero =>
+    rw [returnGF_step hk, markerSlice_t_succ, markerSlice_add, markerSlice_map_mul,
+      markerSlice_map_zero]
+    have h0 : markerSlice 0 (returnGF k) = 0 := by rw [returnGF_step hk, markerSlice_t_zero]
+    simp [h0]
+  | succ r ih =>
+    rw [returnGF_step hk, markerSlice_t_succ, markerSlice_add, markerSlice_map_mul,
+      markerSlice_map_succ, zero_add, ih]
+    rw [show (r + 1) * (k + 1) + k = (k + 1) + (r * (k + 1) + k) by ring, pow_add]
+    rw [show r + 1 + 1 = 1 + (r + 1) by omega, pow_add, pow_one]
+    ring
+
+private theorem coeff_markerSlice_returnGF (k n j : ℕ) (hn : n ≠ 0) :
+    coeff n (markerSlice j (returnGF k)) =
+      (((kBoxPaths k n).filter fun w => skewReturns w = j).card : ℚ) := by
+  rw [markerSlice, coeff_mk, coeff_returnGF, ite_eq_right hn, Polynomial.finsetSum_coeff]
+  calc
+    _ = ∑ w ∈ kBoxPaths k n, if skewReturns w = j then (1 : ℚ) else 0 := by
+      apply Finset.sum_congr rfl
+      intro w _
+      simp [Polynomial.coeff_X_pow, eq_comm]
+    _ = _ := by simp
+
 end kBoxPaths_returns_mean_variance
 
 open kBoxPaths_returns_mean_variance PowerSeries
@@ -762,5 +837,74 @@ public theorem kBoxPaths_returns_mean_variance {k n : ℕ} (hk : 1 ≤ k) (hn : 
     push_cast
     field_simp
     ring
+
+/-- **Number of $k$-box paths with $j$ returns.** Let $k \ge 1$ and $1 \le j \le n$, and let
+$r_{k,n,j}$ be the number of $k$-box paths of size $n$ with exactly $j$ returns. Then
+$$
+((k+2)n - j - 1) \, r_{k,n,j} = (j(k+1) - 1) \binom{(k+2)n - j - 1}{n - j},
+$$
+and if moreover $j < n$, then
+$$
+(n - j) \, r_{k,n,j} = (j(k+1) - 1) \binom{(k+2)n - j - 2}{n - j - 1}.
+$$
+
+Source: Zhang and Zhuang, *A Subfamily of Skew Dyck Paths Related to `k`-ary
+Trees*, Journal of Integer Sequences 27 (2024), Article 24.2.4, Theorem 9
+(`jis-2024-24.2.4-thm-9`). -/
+public theorem card_kBoxPaths_returns {k n j : ℕ} (hk : 1 ≤ k) (hj : 1 ≤ j)
+    (hjn : j ≤ n) :
+    ((k + 2) * n - j - 1) * ((kBoxPaths k n).filter fun w => skewReturns w = j).card =
+        (j * (k + 1) - 1) * ((k + 2) * n - j - 1).choose (n - j) ∧
+      (j < n → (n - j) * ((kBoxPaths k n).filter fun w => skewReturns w = j).card =
+        (j * (k + 1) - 1) * ((k + 2) * n - j - 2).choose (n - j - 1)) := by
+  let N := n - j
+  let m := j * (k + 1) - 1
+  let d := (k + 2) * n - j - 1
+  let c := ((kBoxPaths k n).filter fun w => skewReturns w = j).card
+  have hm0 : 0 < m := by
+    have h := Nat.mul_le_mul_right (k + 1) hj
+    dsimp [m]
+    omega
+  have hn0 : n ≠ 0 := by omega
+  have hj' : j - 1 + 1 = j := by omega
+  have hm : (j - 1) * (k + 1) + k = m := by
+    have h : j * (k + 1) = (j - 1) * (k + 1) + (k + 1) := calc
+      _ = (j - 1 + 1) * (k + 1) := congrArg (· * (k + 1)) hj'.symm
+      _ = _ := by rw [Nat.add_mul, one_mul]
+    dsimp [m]
+    omega
+  have hsplit : (k + 2) * n = (k + 2) * N + (j * (k + 1) + j) := by
+    rw [show j * (k + 1) + j = (k + 2) * j by ring, ← Nat.mul_add]
+    rw [show N + j = n by dsimp [N]; omega]
+  have hd : (k + 2) * N + m = d := by
+    have h := Nat.mul_le_mul_right (k + 1) hj
+    dsimp [m, d]
+    omega
+  have hdpos : 0 < d := by rw [← hd]; positivity
+  have hdQ : (d : ℚ) ≠ 0 := by exact_mod_cast hdpos.ne'
+  have hcast : ((k : ℚ) + 2) * (N : ℚ) + (m : ℚ) = (d : ℚ) := by exact_mod_cast hd
+  have hcoeff := markerSlice_returnGF_succ hk (j - 1)
+  rw [hj', hm] at hcoeff
+  have hRaney := coeff_dyckGF_pow (k := k) (m := m) (N := N) hk hm0
+  rw [hd, hcast] at hRaney
+  have hRat : (c : ℚ) = (m : ℚ) / (d : ℚ) * (d.choose N : ℚ) := by
+    rw [← coeff_markerSlice_returnGF k n j hn0, hcoeff, coeff_X_pow_mul', ite_eq_left hjn]
+    exact hRaney
+  rw [div_mul_eq_mul_div] at hRat
+  have hcount : d * c = m * d.choose N := by
+    rw [mul_comm d]
+    exact_mod_cast (eq_div_iff hdQ).mp hRat
+  refine ⟨hcount, ?_⟩
+  intro hjn'
+  have hN : 0 < N := by dsimp [N]; omega
+  change N * c = m * ((k + 2) * n - j - 2).choose (N - 1)
+  have hsub : (k + 2) * n - j - 2 = d - 1 := by dsimp [d]; omega
+  rw [hsub]
+  have hc := Nat.add_one_mul_choose_eq (d - 1) (N - 1)
+  rw [show d - 1 + 1 = d by omega, show N - 1 + 1 = N by omega] at hc
+  apply mul_left_cancel₀ hdpos.ne'
+  calc
+    _ = m * (d.choose N * N) := by rw [← mul_left_comm N d c, hcount]; ring
+    _ = _ := by rw [← hc]; ring
 
 end MetaMathlibExt

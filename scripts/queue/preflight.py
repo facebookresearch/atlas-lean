@@ -45,15 +45,15 @@ merged. Each removal restarts every build behind it. The checks, in order:
 4. Freshness: the checkout log of the CI run behind the head's `build` names the main commit it
    merged the head into. That commit must contain the newest main commit to change lean-toolchain,
    lake-manifest.json or lakefile.toml. No queued pull request ahead may change those files, and the
-   run must be less than --max-age-hours old (6 by default). Otherwise, merge main into the branch
-   and wait for CI and Codex.
+   run must be less than --max-age-hours old (6 by default). Otherwise, merge main into the branch,
+   wait for CI, and request a new `@codex` review.
 5. Conflicts: main, then the head of every queued pull request in queue order, then this one,
    merged with `git merge-tree --write-tree` the way the queue builds its merge groups. A queued
    pull request that conflicts with the entries ahead of it is left out, as the queue removes it.
    But it stays if the entries it conflicts with leave first, and the entries behind then merge on
    top. So this one must also merge with the queue without each combination of those entries'
-   blockers. The check fails for a left-out entry that no such queue keeps, and for more than 5
-   left-out entries.
+   blockers. The check fails for a left-out entry that no such queue keeps, and when the search for
+   those blockers, or the distinct queues without them (at most 31), would exceed its bound.
 6. Duplicate declarations: the public names that merging this pull request adds to, or moves
    into, a file of MathlibExt, CSLibExt, PhyslibExt, Domains or WantedExt.
    - Such a name counts when the merged tree also declares it in a file that main changed since the
@@ -146,7 +146,6 @@ import datetime as dt
 import fnmatch
 import hashlib
 import http.client
-import itertools
 import json
 import math
 import os
@@ -187,7 +186,12 @@ RULES_TTL = 600  # seconds that main's rules are kept between runs, except befor
 DEFAULT_MAX_FILES = 50
 MAX_QUEUE_PAGES = 5  # of 100 entries
 MAX_MAIN_CHANGES = 3000
-MAX_LEFT_OUT = 5  # queued entries left out for a conflict whose alternatives are explored
+MAX_ALTERNATIVES = 31  # distinct queues without the blockers of left-out entries that are explored
+# The merges (cached ones too) that the blocker searches of left-out entries may make together. It is checked before
+# each search, so the last search may pass it by up to its own merges: at most 13 per entry ahead, plus one. Five
+# searches in a queue of 500 entries stay within it, so every queue that leaves out 5 entries or fewer is searched in
+# full, as before this bound replaced that limit.
+MAX_ADMISSION_MERGES = 40000
 MAX_BLOB_BYTES = 8 << 20  # the largest Lean file in the libraries is about 0.4 MB
 # What a simulated merge downloads for git alone to merge, which preflight never reads: graph data files
 # that both sides change, such as a 9.3 MB scripts/wiki-sync.json or a links file, are larger than what it
@@ -221,7 +225,7 @@ HEAVY_MODULES = (
     "PhyslibExt/CondensedMatter/IsingModel/Sharpness/ClusterLowerBound",
     "MathlibExt/NumberTheory/Digits/HappySixMin",
 )
-REFRESH = "merge main into the branch, push, and wait for CI and Codex"
+REFRESH = "merge main into the branch, push, wait for CI, and request a new `@codex` review"
 
 
 class Failure(Exception):
@@ -758,13 +762,15 @@ def workflow_jobs(git: "Git", commit: str) -> tuple[dict[str, set[str]], set[str
 _SYNC_ROOTS = ("MathlibExt", "MathlibExtTest", "CSLibExt", "CSLibExtTest", "WantedExt")  # ROOTS of check_formal_math_sync.py
 DATA = ("scripts/taxonomy.json", "scripts/wiki-sync.json", "scripts/mathgraph-map.jsonl", "scripts/card-moves.jsonl",
         "scripts/card-moves.d/*.jsonl", "provenance/formal-math-sync.json",
-        *(f"provenance/formal-math-sync.d/{root}{shard}" for root in _SYNC_ROOTS for shard in (".json", "/*.json")),
+        *(f"provenance/formal-math-sync.d/{root}{shard}" for root in _SYNC_ROOTS
+          for shard in (".json", "/*.json", "/**/*.lean.json")),
         "provenance/**/files-*.jsonl", "provenance/**/environment.json", "provenance/**/source/**/*.txt",
         "blueprint/links/*.jsonl", "NOTICE", "LICENSE")
 """The content that the checks read, by path (`*` within a directory, `**` across any): the topic
 taxonomy, the wiki map, the mathgraph map, the card-move ledger and its fragments, the sync records and
-their shards (`<library>.json` for a library's root modules, `<library>/<directory>.json` below), a
-migration's file records, environment and kept source texts, the blueprint's links, and the attribution
+their shards (`<library>.json` for a library's root modules, `<library>/<directory>.json` below) and
+module files (`<library>/<module path>.lean.json`, one record each), a migration's file records,
+environment and kept source texts, the blueprint's links, and the attribution
 notice and licence. Proofs, graph changes and migrations edit them, and main changes some of them with
 almost every merge. The blueprint's area map (atlas.json) and task priorities are settings that scripts
 read, not records: code. Documentation (`.md`) and Lean modules
@@ -1129,6 +1135,7 @@ class Git:
         self.size_oracle = None  # oids -> their sizes, from the remote, before downloading (see prefetch)
         self.admitted: dict[str, int] = {}  # the blobs this run has downloaded, or is about to, and their sizes
         self.cache = Cache()  # in memory unless main() gives it a file
+        self.merges = 0  # the merges asked for, cached ones too: the work that bounds a search
         self.version: str | None = None  # git's own, which a merge's result depends on
         self.config_id: str | None = None  # the clone's configuration, likewise
         # The trees it merges come from pull requests: their .gitattributes may name a merge driver.
@@ -1208,6 +1215,7 @@ class Git:
     def merge_tree(self, ours: str, theirs: str) -> dict:
         """Merge `theirs` into `ours` as GitHub would, with the .gitattributes of `ours` (a bare clone has
         none of its own), so that `-merge` or `merge=binary` count; no merge driver is configured."""
+        self.merges += 1
         if self.attr_source is None:  # --attr-source needs git 2.41
             self.attr_source = self.run("--attr-source=" + EMPTY_TREE, "version", check=False).returncode == 0
         if self.attr_source:
@@ -2713,8 +2721,11 @@ def _admit(git: Git, main: str, entries: list[dict], entry: dict, limit: int = 3
     onto main (renames included) or changes a .gitattributes, or that shares history with it that main
     does not have (any of their best merge bases is outside main), can let it merge. With none, it is removed. Otherwise, for each such entry that alone lets it merge, the
     other entries that make it conflict again on top of that one are its blockers; the queue without
-    them must then keep it. Fixes that need two entries together are not searched: None."""
+    them must then keep it. Fixes that need two entries together are not searched: None.
+
+    Only the entries up to `entry` are merged: those behind it cannot change whether it merges."""
     ahead = [e for e in entries if e["position"] < entry["position"]]
+    entries = ahead + [entry]
     with_main = git.merge_tree(main, entry["head"])
     if not with_main["clean"]:
         conflicted, fixers = set(with_main["files"]), []
@@ -2756,16 +2767,34 @@ def _admit(git: Git, main: str, entries: list[dict], entry: dict, limit: int = 3
     return None
 
 
+def blocker_unions(sets: list[frozenset], limit: int) -> list[frozenset] | None:
+    """Every distinct union of one or more of the distinct `sets`, each where it first appears in
+    itertools.combinations by size; None when there are more than `limit`. The unions are built one
+    set at a time from those so far, so a union that several combinations give counts once, and the
+    work stays within len(sets) * (limit + 1) unions however many combinations there are."""
+    first: dict[frozenset, tuple[int, ...]] = {}  # each union, and the first combination that gives it
+    for index, added in enumerate(sets):
+        made = [(added, (index,))] + [(union | added, combination + (index,)) for union, combination in first.items()]
+        for union, combination in made:
+            if union not in first or (len(combination), combination) < (len(first[union]), first[union]):
+                first[union] = combination
+        if len(first) > limit:
+            return None
+    return sorted(first, key=lambda union: (len(first[union]), first[union]))
+
+
 def simulate(git: Git, main: str, entries: list[dict], head: str, changes: dict[str, list]) -> dict:
     """Merge main, every queued head in order, then `head`, as the queue builds merge groups.
 
     An entry that conflicts with the entries ahead of it is left out, as the queue removes it. But it
     stays if the entries it conflicts with (its blockers, found one at a time by `_admit`) leave
     first, and the entries behind it then merge on top of it. So `head` is also merged onto the queue
-    without each union of the left-out entries' blocker sets (at most 31, with MAX_LEFT_OUT entries).
-    A left-out entry that no explored queue keeps, or more than MAX_LEFT_OUT of them, cannot be
-    checked. Every entry whose own changes touch
-    the pins counts, merged or not."""
+    without each distinct union of the left-out entries' blocker sets. A left-out entry that no
+    explored queue keeps cannot be checked, nor can any when the blocker searches would take more
+    than MAX_ADMISSION_MERGES merges or the unions number more than MAX_ALTERNATIVES (the searches
+    stop as soon as they do): the count of left-out entries is then `unexplored`, and
+    `unexplored_why` says which bound. Every entry whose own changes touch the pins counts, merged
+    or not."""
     # An entry changes the pins if its own diff does, if a simulated merge of it does, or, when it
     # merges nowhere, if its diff from any of its best merge bases with main does.
     pin_files: dict[int, set] = {e["number"]: {path for _, _, path in changes[e["head"]]} & set(PIN_FILES)
@@ -2807,11 +2836,15 @@ def simulate(git: Git, main: str, entries: list[dict], head: str, changes: dict[
             before = {"base": partial, "tree": attempt["tree"], "entries": before["entries"] + [f"#{record['number']}"]}
         candidate["partial"] = before
     result["candidate"] = candidate
-    if len(queue["skipped"]) > MAX_LEFT_OUT:
-        candidate["unexplored"] = len(queue["skipped"])
-        return finish()
     blockers: dict[int, frozenset] = {}
+    leaves: list[frozenset] = []  # the unions of the blocker sets so far: any of them may leave first
+    searched = git.merges
     for record, entry in queue["skipped"]:
+        if git.merges - searched >= MAX_ADMISSION_MERGES:
+            candidate["unexplored"] = len(queue["skipped"])
+            candidate["unexplored_why"] = ("searching for the entries they conflict with reached the "
+                                           f"{MAX_ADMISSION_MERGES} merges that preflight makes for it")
+            return finish()
         admitted = _admit(git, main, entries, entry)
         if admitted == "removed":
             continue  # it merges with no run of main and the entries ahead: the queue removes it
@@ -2820,13 +2853,13 @@ def simulate(git: Git, main: str, entries: list[dict], head: str, changes: dict[
                                                unadmitted=True))
         else:
             blockers[entry["number"]] = admitted[0]
-    distinct = list(dict.fromkeys(blockers.values()))
-    leaves: list[frozenset] = []  # every union of the blocker sets: any of them may leave first
-    for size in range(1, len(distinct) + 1):
-        for combination in itertools.combinations(distinct, size):
-            union = frozenset().union(*combination)
-            if union not in leaves:
-                leaves.append(union)
+            unions = blocker_unions(list(dict.fromkeys(blockers.values())), MAX_ALTERNATIVES)
+            if unions is None:  # more blocker sets only add unions: the rest need no search
+                candidate["unexplored"] = len(queue["skipped"])
+                candidate["unexplored_why"] = (f"the entries they conflict with may leave in more than the "
+                                               f"{MAX_ALTERNATIVES} combinations that preflight explores")
+                return finish()
+            leaves = unions
     positions = {e["number"]: e["position"] for e in entries}
     seen: set[tuple] = set()  # the alternative merges recorded
     for leave in leaves:
@@ -3567,7 +3600,7 @@ def evaluate(facts: dict, now: dt.datetime, max_age_hours: float = DEFAULT_MAX_A
         check("state", False, "it is a draft", "mark it ready for review when it is done")
     elif facts["mergeable"] is False:
         check("state", False, f"GitHub finds a conflict with main ({facts['mergeable_state']})",
-              "merge main into the branch, resolve the conflicts, push, and wait for CI and Codex")
+              "merge main into the branch, resolve the conflicts, push, wait for CI, and request a new `@codex` review")
     elif facts["mergeable"] is None:
         local = "" if not simulation else \
             f" (a local merge with main is {'clean' if simulation['main']['clean'] else 'in conflict'})"
@@ -3607,11 +3640,13 @@ def evaluate(facts: dict, now: dt.datetime, max_age_hours: float = DEFAULT_MAX_A
         check("codex", True, f"Codex approved {short(head)} at {codex['submitted_at']}{how}")
     elif codex and codex["state"] == "CHANGES_REQUESTED":
         check("codex", False, f"Codex requested changes on {short(head)}",
-              "fix Codex's findings, push, and wait for CI and Codex")
+              "fix Codex's findings, push, wait for CI, and comment `@codex` in the pull request's "
+              "conversation for a new review")
     else:
         older = f"; its latest formal review is of {short(latest['commit'])}" if latest else ""
-        step = ("wait for Codex's review of the head, which follows a push within minutes; if none comes, "
-                "comment `@codex` on the pull request")
+        step = ("comment `@codex` in the pull request's conversation to request a formal review of the head; "
+                "automatic reviews are disabled while the review budget is out. A missing verdict alone is not "
+                "a blanket merge blocker under the temporary review rule in CONTRIBUTING.md (How PRs merge)")
         if facts.get("fork"):
             step = ("ask a maintainer: Codex reviews a fork's pull request formally only for the authors and "
                     "head owners that codex.yml trusts, and an advisory review does not count")
@@ -3624,7 +3659,8 @@ def evaluate(facts: dict, now: dt.datetime, max_age_hours: float = DEFAULT_MAX_A
     unknown = [c for c in required if c.get("provenance") == "unknown" or c["status"] == "unknown"]
     pending = [c for c in required if c["status"] not in ("completed", "unknown")]
     untied = (None if facts.get("fork") else  # the fork check says what to do
-              "re-run those checks on this pull request (or merge main, push, and wait for CI and Codex), then "
+              "re-run those checks on this pull request (or merge main, push, wait for CI, and request a new "
+              "`@codex` review), then "
               "run preflight again")
     if not wanted("checks"):
         pass
@@ -3636,7 +3672,7 @@ def evaluate(facts: dict, now: dt.datetime, max_age_hours: float = DEFAULT_MAX_A
             fix = "wait for the required checks; advisory checks such as Blueprint Pages need no waiting"
         if failed:
             details.append(f"failed on {short(head)}: " + ", ".join(f"{c['name']} ({c['conclusion']})" for c in failed))
-            fix = "read the failing step, fix it, push, and wait for CI and Codex"
+            fix = "read the failing step, fix it, push, wait for CI, and request a new `@codex` review"
             if all(c["conclusion"] in ("cancelled", "stale", "startup_failure") for c in failed):
                 fix = "re-run the cancelled workflow; if it fails again, " + fix
             details.insert(0, details.pop())  # the known failure first
@@ -3749,22 +3785,22 @@ def evaluate(facts: dict, now: dt.datetime, max_age_hours: float = DEFAULT_MAX_A
         numbers = " and ".join(f"#{n}" for n in facts["contains_queued"])
         check("conflicts", False, f"it contains the commits of {numbers}, which the queue holds, so the queue would "
               "remove it (invalid merge commit)", f"wait for {numbers} to land, then merge main into the branch, "
-              "push, and wait for CI and Codex")
+              "push, wait for CI, and request a new `@codex` review")
     elif not simulation["main"]["clean"]:
         check("conflicts", False, "conflicts with main", "merge main into the branch, resolve the conflicts, "
-              "push, and wait for CI and Codex", simulation["main"]["files"][:10])
+              "push, wait for CI, and request a new `@codex` review", simulation["main"]["files"][:10])
     elif not candidate["clean"] and candidate["conflicts_with"]:
         other = candidate["conflicts_with"]
         check("conflicts", False, f"merges cleanly with main but conflicts with #{other['number']}, queued at "
               f"position {other['position']}", f"wait for #{other['number']} to land, then merge main, "
-              "resolve the conflicts, push, and wait for CI and Codex", other["files"][:10])
+              "resolve the conflicts, push, wait for CI, and request a new `@codex` review", other["files"][:10])
     elif not candidate["clean"]:
         check("conflicts", False, "conflicts with the queued pull requests taken together",
               "wait for the queue to drain, then merge main, resolve the conflicts, and push",
               candidate["files"][:10])
     elif candidate.get("unexplored"):
         check("conflicts", False, f"{candidate['unexplored']} queued pull requests conflict with entries ahead of "
-              f"them, more than the {MAX_LEFT_OUT} whose alternatives preflight explores",
+              "them, and " + (candidate.get("unexplored_why") or "preflight did not explore every queue that keeps them"),
               "wait until the queue has removed them, then run preflight again")
     elif candidate.get("uncertain") and candidate["uncertain"][0].get("unadmitted"):
         other = candidate["uncertain"][0]
@@ -3799,19 +3835,19 @@ def evaluate(facts: dict, now: dt.datetime, max_age_hours: float = DEFAULT_MAX_A
         if d.get("instance"):
             items.append(f"{d['name']} ({d['path']}:{d['line']}) may get the same generated name as one that "
                          f"{where} adds in {d['other_path']}:{d['other_line']}")
-            step = step or ("give the instance an explicit name (`instance instName : ...`), push, and wait for "
-                            "CI and Codex")
+            step = step or ("give the instance an explicit name (`instance instName : ...`), push, wait for CI, "
+                            "and request a new `@codex` review")
         else:
             items.append(f"{d['name']} ({d['path']}:{d['line']}) is also declared on {where} in "
                          f"{d['other_path']}:{d['other_line']}")
             step = step or (f"{REFRESH}; import main's declaration instead of declaring the name again"
                             if d["source"] == "main" else
                             f"wait for {d['source']} to land, then merge main, import its declaration instead of "
-                            "declaring the name again, push, and wait for CI and Codex")
+                            "declaring the name again, push, wait for CI, and request a new `@codex` review")
     if unavailable:
         conflicting = not (simulation.get("main") or {}).get("clean", True)
         items.append(f"not checked: {unavailable}" + (", since it conflicts with main" if conflicting else ""))
-        step = step or ("merge main, resolve the conflicts, push, and wait for CI and Codex" if conflicting
+        step = step or ("merge main, resolve the conflicts, push, wait for CI, and request a new `@codex` review" if conflicting
                         else "run preflight again")
     # Conflicting with a queued entry, it read only the merge onto the entries ahead of that one: what that entry
     # and the entries behind it add was not compared, and they meet it if that entry leaves first.
@@ -3821,8 +3857,8 @@ def evaluate(facts: dict, now: dt.datetime, max_age_hours: float = DEFAULT_MAX_A
         items.append(f"not compared with #{other['number']} and the entries queued behind it, since it conflicts "
                      f"with #{other['number']} (see conflicts)" if other else
                      "not compared with the whole queue, which it conflicts with (see conflicts)")
-        step = step or (f"wait for #{other['number']} to land, then merge main, resolve the conflicts, push, and "
-                        "wait for CI and Codex" if other else
+        step = step or (f"wait for #{other['number']} to land, then merge main, resolve the conflicts, push, "
+                        "wait for CI, and request a new `@codex` review" if other else
                         "wait for the queue to drain, then merge main, resolve the conflicts, and push")
     if duplicates.get("incomplete"):
         items.append(f"not compared with main: {duplicates['incomplete']}")

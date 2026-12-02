@@ -10,11 +10,30 @@ module
 
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.Data.Nat.Choose.Basic
+public import MathlibExt.Combinatorics.Enumerative.AlternatingBinomialPowerSumStirling
 public import MathlibExt.Combinatorics.Enumerative.Hypersequence
+import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Data.Nat.Choose.Sum
+import MathlibExt.Combinatorics.Enumerative.AlternatingBinomialPowerSmallCases
 import MathlibExt.Combinatorics.Enumerative.HypersequenceAbelSummation
 
-/-! # Recurrence for power-weighted sums of hypersequences -/
+/-!
+# Recurrence and closed forms for power-weighted sums of hypersequences
+
+For a complex sequence, a natural generation $r$, a natural cutoff $n$, and a natural
+power $\ell$ (with $0^0 = 1$), the weighted sum satisfies a recurrence in the power.
+Its coefficients can be written either as alternating binomial power sums or using
+Stirling numbers of the second kind.
+
+## References
+
+* Daniele Parisse, *On Hypersequences of an Arbitrary Sequence and Their Weighted Sums*,
+  INTEGERS 24 (2024), Article A70, pp. 1–31, Theorem 8, Equation (3.5), and Theorem 9
+  (p. 13), Equations (3.7) and (3.8). The proof uses Propositions 1, 3, and 4, in particular
+  Equations (3.10), (3.23), and (3.33).
+* Khristo N. Boyadzhiev, *Close Encounters with the Stirling Numbers of the Second Kind*,
+  Mathematics Magazine 85 (2012), no. 4, pp. 252–266, p. 254 (the expansion in Proposition 1).
+-/
 
 namespace MetaMathlibExt
 
@@ -62,5 +81,81 @@ public theorem sum_pow_mul_hypersequence_recurrence (a : ℕ → ℂ) (ℓ r n :
       exact sum_congr rfl fun j _ => by
         rw [mul_sum]
         exact sum_congr rfl fun k _ => by ac_rfl
+
+/-- **Power-weighted sums of hypersequences.** Let $a$ be a sequence of complex numbers, let
+$a^{(r)}_n$ denote its hypersequence of generation $r$, let
+$p_{\ell,m}(x, y) = \sum_{i=0}^{m} (-1)^i \binom{m}{i} (ix + y)^\ell$ be the alternating binomial
+power sum, and let $S(j, m)$ denote the Stirling numbers of the second kind. Then for all
+natural numbers $\ell$, $n$ and $r$, with the convention $0^0 = 1$,
+$$\sum_{k=0}^{n} k^\ell a^{(r)}_k = \sum_{m=0}^{\ell} p_{\ell,m}(1, n + 1)\, a^{(r+m+1)}_n$$
+and
+$$\sum_{k=0}^{n} k^\ell a^{(r)}_k = \sum_{j=0}^{\ell} \binom{\ell}{j}
+\Bigl(\sum_{m=0}^{j} (-1)^m\, m!\, S(j, m)\, a^{(r+m+1)}_n\Bigr) (n + 1)^{\ell-j}.$$
+
+Source: Daniele Parisse, *On Hypersequences of an Arbitrary Sequence and Their Weighted Sums*,
+INTEGERS 24 (2024), Article A70, Theorem 9, Equations (3.7) and (3.8)
+(`integers-2024-A70-thm-9`). -/
+public theorem sum_pow_mul_hypersequence_eq (a : ℕ → ℂ) (ℓ n r : ℕ) :
+    ∑ k ∈ range (n + 1), (k : ℂ) ^ ℓ * hypersequence a r k =
+        ∑ m ∈ range (ℓ + 1),
+          alternatingBinomialPowerSum ℓ m 1 (n + 1) * hypersequence a (r + m + 1) n ∧
+      ∑ k ∈ range (n + 1), (k : ℂ) ^ ℓ * hypersequence a r k =
+        ∑ j ∈ range (ℓ + 1), (ℓ.choose j : ℂ) *
+          (∑ m ∈ range (j + 1), (-1) ^ m * (m.factorial : ℂ) * (Nat.stirlingSecond j m : ℂ) *
+            hypersequence a (r + m + 1) n) * ((n : ℂ) + 1) ^ (ℓ - j) := by
+  have hmain (d s : ℕ) :
+      ∑ k ∈ range (n + 1), (k : ℂ) ^ d * hypersequence a s k =
+        ∑ m ∈ range (d + 1),
+          alternatingBinomialPowerSum d m 1 (n + 1) * hypersequence a (s + m + 1) n := by
+    let y : ℂ := (n : ℂ) + 1
+    let c (j m : ℕ) := alternatingBinomialPowerSum j m 1 y
+    change _ = ∑ m ∈ range (d + 1), c d m * hypersequence a (s + m + 1) n
+    induction d using Nat.strong_induction_on generalizing s with
+    | ind d ih =>
+      let A (m : ℕ) := hypersequence a (s + m + 1) n
+      let f (m j : ℕ) : ℂ := (d.choose j : ℂ) * c j m * A (m + 1)
+      have hc₀ : c d 0 = y ^ d := (alternatingBinomialPowerSum_small_cases 1 y d 0).1
+      have hc (m : ℕ) : c d (m + 1) = -∑ j ∈ Ico m d, (d.choose j : ℂ) * c j m := by
+        simpa only [c, one_pow, mul_one] using
+          (alternatingBinomialPowerSum_recurrences 1 y d m).2.2.1
+      -- Group the lower-degree terms by hypersequence generation.
+      calc
+        _ = y ^ d * A 0 - ∑ j ∈ range d, ∑ m ∈ range (j + 1), f m j := by
+          rw [sum_pow_mul_hypersequence_recurrence]
+          congr 1
+          refine sum_congr rfl fun j hj => ?_
+          rw [ih j (mem_range.mp hj) (s + 1), mul_sum]
+          refine sum_congr rfl fun m _ => ?_
+          simp only [f, c, y, A, mul_assoc, Nat.add_right_comm s 1 m, ← Nat.add_assoc]
+        _ = y ^ d * A 0 - ∑ m ∈ range d, ∑ j ∈ Ico m d, f m j := by
+          congr 1
+          symm
+          simpa only [Nat.Ico_zero_eq_range] using sum_Ico_Ico_comm 0 d f
+        _ = c d 0 * A 0 + ∑ m ∈ range d, c d (m + 1) * A (m + 1) := by
+          rw [← hc₀, sub_eq_add_neg, ← sum_neg_distrib]
+          congr 1
+          refine sum_congr rfl fun m _ => ?_
+          rw [hc, neg_mul, sum_mul]
+        _ = _ := by rw [sum_range_succ']; exact add_comm _ _
+  refine ⟨hmain ℓ r, (hmain ℓ r).trans ?_⟩
+  let y : ℂ := (n : ℂ) + 1
+  let A (m : ℕ) := hypersequence a (r + m + 1) n
+  let f (m j : ℕ) : ℂ := (ℓ.choose j : ℂ) * (-1) ^ m * (m.factorial : ℂ) *
+    (Nat.stirlingSecond j m : ℂ) * y ^ (ℓ - j) * A m
+  -- Expand the coefficients by Stirling numbers, then interchange the triangular indices.
+  calc
+    _ = ∑ m ∈ range (ℓ + 1), ∑ j ∈ Ico m (ℓ + 1), f m j := by
+      refine sum_congr rfl fun m _ => ?_
+      rw [(alternatingBinomialPowerSum_eq_sum_stirlingSecond 1 y ℓ m).1, sum_mul,
+        Ico_add_one_right_eq_Icc]
+      simp only [one_pow, mul_one, f, A]
+    _ = ∑ j ∈ range (ℓ + 1), ∑ m ∈ range (j + 1), f m j := by
+      simpa only [Nat.Ico_zero_eq_range] using sum_Ico_Ico_comm 0 (ℓ + 1) f
+    _ = _ := by
+      refine sum_congr rfl fun j _ => ?_
+      rw [mul_sum, sum_mul]
+      refine sum_congr rfl fun m _ => ?_
+      dsimp only [f, A, y]
+      ac_rfl
 
 end MetaMathlibExt
