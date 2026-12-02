@@ -86,14 +86,16 @@ example : stationary.word 1 = none :=
   (stationary.word_eq_none_iff 1).mpr (fun k => by simp [stationary_iterates])
 
 -- A letter-to-letter coding changes a present symbol, but does not fill absent positions.
-example : stationary.codedWord (fun b => if b then (7 : ℕ) else 2) 0 = some 7 := by
+example : (stationary.word 0).map (fun b => if b then (7 : ℕ) else 2) = some 7 := by
   have hi : 0 < (stationary.iterate 0).length := by simp only [stationary_iterates]; decide
-  rw [stationary.codedWord_eq_getElem _ hi]
+  rw [stationary.word_eq_getElem hi]
   simp only [stationary_iterates]
   rfl
 
-example : stationary.codedWord (fun _ => 7) 1 = none :=
-  (stationary.codedWord_eq_none_iff _ 1).mpr (fun k => by simp [stationary_iterates])
+example : (stationary.word 1).map (fun _ => 7) = none := by
+  have h := (stationary.word_eq_none_iff 1).mpr (fun k => by simp [stationary_iterates])
+  rw [h]
+  rfl
 
 private def alternate (i : Fin 2) : Language.Hom Bool Bool :=
   if i = 0 then Language.Hom.lift (fun a => [a]) else grow
