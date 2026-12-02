@@ -10265,6 +10265,425 @@
       }
     },
     {
+      "path": "OpenConjectures/NumberTheory/OeisA364173/Statement.lean",
+      "imported_sha256": "2eed73fb1cdf3f6f3e5c9b21c0b1d06685754f57d51375f9e0c06c2c20b89eaf",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA364173.nine_two_three_halves_integral_supercongruence"
+      ],
+      "upstream_code": [
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Isolated/oeis_364173_conjecture_0.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_364173_conjecture_0.lean",
+          "sha256": "ffb4605fc712ce096ec38242565099e4babb4ea7a61ddd5b31eb474feec3a2d5",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Sources/364173_c75abb92.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/364173_c75abb92.lean",
+          "sha256": "1a67e926b2d1c124cc94b74468b89851b7bf0b0167b62d34cb547fd9d6d94a89",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "67338a157bbb8d87e9a349d662f82a868bda6327",
+          "path": "FormalConjectures/OEIS/Auto/364173_c75abb92.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/364173_c75abb92.lean",
+          "sha256": "1a67e926b2d1c124cc94b74468b89851b7bf0b0167b62d34cb547fd9d6d94a89",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA364173.nine_two_three_halves_integral_supercongruence"
+        ],
+        "sources": [
+          {
+            "citation": "OEIS Foundation, A364173, archived revision 15. Sequence creator credit: _Peter Bala_, Jul 13 2023.",
+            "url": "https://oeis.org/A364173"
+          },
+          {
+            "citation": "A364173: Michael De Vlieger, recorded contributions at comment[3].",
+            "url": "https://oeis.org/A364173"
+          },
+          {
+            "citation": "A364173: Peter Bala, recorded contributions at author[0].",
+            "url": "https://oeis.org/A364173"
+          },
+          {
+            "citation": "Tom Adamczewski, OEIS Open: How many conjectures can language models turn into theorems?, arXiv:2608.11941 [cs.AI], 2026. See p. 9 (proof, Appendix A)."
+          },
+          {
+            "citation": "Jonathan W. Bober, Factorial ratios, hypergeometric series, and a family of step functions, arXiv:0709.1977 [math.NT], 2007. See also J. London Math. Soc. 79(2) (2009), 422-444.."
+          },
+          {
+            "citation": "A364173, source reference: https://arxiv.org/abs/0709.1977.",
+            "url": "https://arxiv.org/abs/0709.1977"
+          },
+          {
+            "citation": "A364173, source reference: https://arxiv.org/abs/2608.11941.",
+            "url": "https://arxiv.org/abs/2608.11941"
+          },
+          {
+            "citation": "A364173, source reference: https://doi.org/10.1112/jlms/jdn078.",
+            "url": "https://doi.org/10.1112/jlms/jdn078"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/0709.1977",
+            "url": "https://arxiv.org/abs/0709.1977"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/2608.11941",
+            "url": "https://arxiv.org/abs/2608.11941"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.1112/jlms/jdn078",
+            "url": "https://doi.org/10.1112/jlms/jdn078"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_364173_conjecture_0.lean",
+            "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_364173_conjecture_0.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/364173_c75abb92.lean",
+            "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/364173_c75abb92.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/364173_c75abb92.lean",
+            "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/364173_c75abb92.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://oeis.org/A364173",
+            "url": "https://oeis.org/A364173"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://www.apache.org/licenses/LICENSE-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        ],
+        "comparison": "nine_two_three_halves_integral_supercongruence: For primes p at least 5 and positive n and r, both exact rational ratios at n*p^r and n*p^(r-1) are integral, and their integer values are congruent modulo p^(3r). Integrality is retained in the unproved bundle. Closed mathematical clause: ∀ p n r : ℕ, p.Prime → 5 ≤ p → 1 ≤ n → 1 ≤ r →\n    let x := nineTwoThreeHalvesFactorialRatio (n * p ^ r)\n    let y := nineTwoThreeHalvesFactorialRatio (n * p ^ (r - 1))\n    x.den = 1 ∧ y.den = 1 ∧ Int.ModEq (p ^ (3 * r)) x.num y.num. Source location A364173, revision 15, comment[2]. Definitions and domains follow the cited mathematical sources; all closed targets are unproved statements, not assumptions or proofs. No conjecture proof is supplied by this source comparison. Source integrality remains conjectural. The paper reports a congruence proof under integrality; that unverified conditional report does not verify this integrality-and-congruence bundle."
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/OeisA364175/Statement.lean",
+      "imported_sha256": "8b11d93f255e24d45897ba24ce839d74868337d65220446aaff18e24fccd0221",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA364175.six_two_thirds_integral_supercongruence"
+      ],
+      "upstream_code": [
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Isolated/oeis_364175_conjecture_0.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_364175_conjecture_0.lean",
+          "sha256": "4014c4a50b8146c29386fee474e0de12062727d72c181fe3ca2304e53cab2490",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Sources/364175_1518df7a.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/364175_1518df7a.lean",
+          "sha256": "cdc0993dfaaf6830d6e88df014ea62471a1fb37229d924d157c983a3af1d21e9",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "67338a157bbb8d87e9a349d662f82a868bda6327",
+          "path": "FormalConjectures/OEIS/Auto/364175_1518df7a.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/364175_1518df7a.lean",
+          "sha256": "cdc0993dfaaf6830d6e88df014ea62471a1fb37229d924d157c983a3af1d21e9",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA364175.six_two_thirds_integral_supercongruence"
+        ],
+        "sources": [
+          {
+            "citation": "OEIS Foundation, A364175, archived revision 16. Sequence creator credit: _Peter Bala_, Jul 13 2023.",
+            "url": "https://oeis.org/A364175"
+          },
+          {
+            "citation": "A364175: David Radcliffe, recorded contributions at comment[3].",
+            "url": "https://oeis.org/A364175"
+          },
+          {
+            "citation": "A364175: Peter Bala, recorded contributions at formula[2], author[0].",
+            "url": "https://oeis.org/A364175"
+          },
+          {
+            "citation": "J. W. Bober, Factorial ratios, hypergeometric series, and a family of step functions, arXiv:0709.1977 [math.NT], 2007; J. London Math. Soc., 79, Issue 2, (2009), 422-444."
+          },
+          {
+            "citation": "David Radcliffe, Integrality of a Ratio of Fractional Factorials"
+          },
+          {
+            "citation": "A364175, source reference: /A364175/a364175.pdf (archived relative href, relative to https://oeis.org)."
+          },
+          {
+            "citation": "A364175, source reference: https://arxiv.org/abs/0709.1977.",
+            "url": "https://arxiv.org/abs/0709.1977"
+          },
+          {
+            "citation": "Public mathematical or code source reference: /A364175/a364175.pdf"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/0709.1977",
+            "url": "https://arxiv.org/abs/0709.1977"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_364175_conjecture_0.lean",
+            "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_364175_conjecture_0.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/364175_1518df7a.lean",
+            "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/364175_1518df7a.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/364175_1518df7a.lean",
+            "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/364175_1518df7a.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://oeis.org/A364175",
+            "url": "https://oeis.org/A364175"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://www.apache.org/licenses/LICENSE-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        ],
+        "comparison": "six_two_thirds_integral_supercongruence: For primes p at least 5 and positive n and r, both exact rational ratios at n*p^r and n*p^(r-1) are integral, and their integer values are congruent modulo p^(3r). Integrality is retained in the unproved bundle. Closed mathematical clause: ∀ p n r : ℕ, p.Prime → 5 ≤ p → 1 ≤ n → 1 ≤ r →\n    let x := sixTwoThirdsFactorialRatio (n * p ^ r)\n    let y := sixTwoThirdsFactorialRatio (n * p ^ (r - 1))\n    x.den = 1 ∧ y.den = 1 ∧ Int.ModEq (p ^ (3 * r)) x.num y.num. Source location A364175, revision 16, comment[2]. Definitions and domains follow the cited mathematical sources; all closed targets are unproved statements, not assumptions or proofs. No conjecture proof is supplied by this source comparison. Archived revision16comment3 reports David Radcliffe integrality resolution and links a proof; no independent proof verification is claimed. The retained bundle also includes the congruence from comment2, unproved in this record."
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/OeisA364176/Statement.lean",
+      "imported_sha256": "e7158c296953bde3666546105d1a761928f557499e5897177b4aaa0a09d6e1d9",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA364176.fifteen_five_halves_integral_supercongruence"
+      ],
+      "upstream_code": [
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Isolated/oeis_364176_conjecture_0.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_364176_conjecture_0.lean",
+          "sha256": "617952c6ac1f4b0a8d276240c52b5de653a05cdf4f250f9a9f65805b8f7340f5",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Sources/364176_39733d73.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/364176_39733d73.lean",
+          "sha256": "095291f09c69287b6d693f1634667fa9893d2f065e2a381eb7ec70de77a33b67",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "67338a157bbb8d87e9a349d662f82a868bda6327",
+          "path": "FormalConjectures/OEIS/Auto/364176_39733d73.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/364176_39733d73.lean",
+          "sha256": "095291f09c69287b6d693f1634667fa9893d2f065e2a381eb7ec70de77a33b67",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA364176.fifteen_five_halves_integral_supercongruence"
+        ],
+        "sources": [
+          {
+            "citation": "OEIS Foundation, A364176, archived revision 16. Sequence creator credit: _Peter Bala_, Jul 13 2023.",
+            "url": "https://oeis.org/A364176"
+          },
+          {
+            "citation": "A364176: Michael De Vlieger, recorded contributions at comment[3].",
+            "url": "https://oeis.org/A364176"
+          },
+          {
+            "citation": "A364176: Peter Bala, recorded contributions at author[0].",
+            "url": "https://oeis.org/A364176"
+          },
+          {
+            "citation": "Tom Adamczewski, OEIS Open: How many conjectures can language models turn into theorems?, arXiv:2608.11941 [cs.AI], 2026. See p. 10 (proof, Appendix A)."
+          },
+          {
+            "citation": "Jonathan W. Bober, Factorial ratios, hypergeometric series, and a family of step functions, arXiv:0709.1977 [math.NT], 2007. See also J. London Math. Soc. 79(2) (2009), 422-444."
+          },
+          {
+            "citation": "A364176, source reference: https://arxiv.org/abs/0709.1977.",
+            "url": "https://arxiv.org/abs/0709.1977"
+          },
+          {
+            "citation": "A364176, source reference: https://arxiv.org/abs/2608.11941.",
+            "url": "https://arxiv.org/abs/2608.11941"
+          },
+          {
+            "citation": "A364176, source reference: https://doi.org/10.1112/jlms/jdn078.",
+            "url": "https://doi.org/10.1112/jlms/jdn078"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/0709.1977",
+            "url": "https://arxiv.org/abs/0709.1977"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/2608.11941",
+            "url": "https://arxiv.org/abs/2608.11941"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.1112/jlms/jdn078",
+            "url": "https://doi.org/10.1112/jlms/jdn078"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_364176_conjecture_0.lean",
+            "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_364176_conjecture_0.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/364176_39733d73.lean",
+            "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/364176_39733d73.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/364176_39733d73.lean",
+            "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/364176_39733d73.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://oeis.org/A364176",
+            "url": "https://oeis.org/A364176"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://www.apache.org/licenses/LICENSE-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        ],
+        "comparison": "fifteen_five_halves_integral_supercongruence: For primes p at least 5 and positive n and r, both exact rational ratios at n*p^r and n*p^(r-1) are integral, and their integer values are congruent modulo p^(3r). Integrality is retained in the unproved bundle. Closed mathematical clause: ∀ p n r : ℕ, p.Prime → 5 ≤ p → 1 ≤ n → 1 ≤ r →\n    let x := fifteenFiveHalvesFactorialRatio (n * p ^ r)\n    let y := fifteenFiveHalvesFactorialRatio (n * p ^ (r - 1))\n    x.den = 1 ∧ y.den = 1 ∧ Int.ModEq (p ^ (3 * r)) x.num y.num. Source location A364176, revision 16, comment[2]. Definitions and domains follow the cited mathematical sources; all closed targets are unproved statements, not assumptions or proofs. No conjecture proof is supplied by this source comparison. Source integrality remains conjectural. The paper reports a congruence proof under integrality; that unverified conditional report does not verify this integrality-and-congruence bundle."
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/OeisA364178/Statement.lean",
+      "imported_sha256": "5c1edf056ff5deb64555ded0a86c64b4d6390cb0f06a3c9772c62f0bd446a6ef",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA364178.ten_three_half_integral_supercongruence"
+      ],
+      "upstream_code": [
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Isolated/oeis_364178_conjecture_0.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_364178_conjecture_0.lean",
+          "sha256": "20e6b57606ab6fad59655532ac4f519ee1e67a7ff348c40cc3adf5d26527e9ef",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Sources/364178_4c681d65.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/364178_4c681d65.lean",
+          "sha256": "a860ab7864fc19d174302364ffe5ba6fb8b94b6364dc86412bdc6c2db7753d37",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "67338a157bbb8d87e9a349d662f82a868bda6327",
+          "path": "FormalConjectures/OEIS/Auto/364178_4c681d65.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/364178_4c681d65.lean",
+          "sha256": "a860ab7864fc19d174302364ffe5ba6fb8b94b6364dc86412bdc6c2db7753d37",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA364178.ten_three_half_integral_supercongruence"
+        ],
+        "sources": [
+          {
+            "citation": "OEIS Foundation, A364178, archived revision 15. Sequence creator credit: _Peter Bala_, Jul 13 2023.",
+            "url": "https://oeis.org/A364178"
+          },
+          {
+            "citation": "A364178: Peter Bala, recorded contributions at author[0].",
+            "url": "https://oeis.org/A364178"
+          },
+          {
+            "citation": "J. W. Bober, Factorial ratios, hypergeometric series, and a family of step functions, arXiv:0709.1977 [math.NT], 2007; J. London Math. Soc., 79, Issue 2, (2009), 422-444."
+          },
+          {
+            "citation": "A364178, source reference: https://arxiv.org/abs/0709.1977.",
+            "url": "https://arxiv.org/abs/0709.1977"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/0709.1977",
+            "url": "https://arxiv.org/abs/0709.1977"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_364178_conjecture_0.lean",
+            "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_364178_conjecture_0.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/364178_4c681d65.lean",
+            "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/364178_4c681d65.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/364178_4c681d65.lean",
+            "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/364178_4c681d65.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://oeis.org/A364178",
+            "url": "https://oeis.org/A364178"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://www.apache.org/licenses/LICENSE-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        ],
+        "comparison": "ten_three_half_integral_supercongruence: For primes p at least 5 and positive n and r, both exact rational ratios at n*p^r and n*p^(r-1) are integral, and their integer values are congruent modulo p^(3r). Integrality is retained in the unproved bundle. Closed mathematical clause: ∀ p n r : ℕ, p.Prime → 5 ≤ p → 1 ≤ n → 1 ≤ r →\n    let x := tenThreeHalfFactorialRatio (n * p ^ r)\n    let y := tenThreeHalfFactorialRatio (n * p ^ (r - 1))\n    x.den = 1 ∧ y.den = 1 ∧ Int.ModEq (p ^ (3 * r)) x.num y.num. Source location A364178, revision 15, comment[2]. Definitions and domains follow the cited mathematical sources; all closed targets are unproved statements, not assumptions or proofs. No conjecture proof is supplied by this source comparison. Archived revision15comments1and2 describe integrality and congruence conjectures. No conditional-proof attribution or independent proof verification is claimed."
+      }
+    },
+    {
       "path": "OpenConjectures/NumberTheory/OeisA374605/Statement.lean",
       "imported_sha256": "18fbf8738c3e4a4fc4f20fd2deb0bfb5da9dfebbfab837a553b2d31970c158cb",
       "statements": [
