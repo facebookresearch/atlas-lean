@@ -17,6 +17,7 @@ public import Mathlib.Data.Fintype.Pi
 public import Mathlib.GroupTheory.SpecificGroups.Dihedral
 public import Mathlib.SetTheory.Cardinal.Finite
 public import MathlibExt.Combinatorics.Enumerative.CylinderHalfTurnEven
+public import MathlibExt.Combinatorics.Enumerative.CylinderHalfTurnEvenWidth
 public import MathlibExt.Combinatorics.Enumerative.CylinderReflectionTilings
 public import MathlibExt.Combinatorics.Enumerative.CylinderSecondReflectionEven
 public import MathlibExt.Combinatorics.Enumerative.GridReflectionTilings
@@ -244,24 +245,6 @@ public theorem_wanted squareGrid_r3_odd {T : Type*} [Fintype T] [DecidableEq T]
 -- `MathlibExt.Combinatorics.Enumerative.GridCylinderTorusTilings`, which this module imports.
 
 -- `cylinder_r2_m_even` is proved in `MathlibExt.Combinatorics.Enumerative.CylinderHalfTurnEven`.
-
-/-- **Cylinder fixed-tiling count for the half-turn when $m$ is odd and $n$ is even.** Let $T$ be
-a finite set of tile designs, let $n, m \ge 1$ with $m$ odd and $n$ even, and let $\sigma$ be a
-permutation of $T$ with $\sigma^2 = 1$. Let $r^2$ be the cell map
-$(x, y) \mapsto (-1 - x, -1 - y)$ of $\mathbb{Z}/n \times \mathbb{Z}/m$, and let $t$ be the
-number of designs fixed by $\sigma$. Then twice the cylinder shift sum of $r^2$ and $\sigma$
-equals $n \left(|T|^{nm/2} + |T|^{(nm - 2)/2}\, t^2\right)$.
-
-The identity is stated after multiplying by $2$, so that it involves no fractions.
-
-Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylinder, and Torus*,
-        Journal of Integer Sequences 27 (2024), Article 24.6.1, Theorem 29. -/
-public theorem_wanted cylinder_r2_m_odd_n_even {T : Type*} [Fintype T] [DecidableEq T]
-    (n m : ℕ) [NeZero n] [NeZero m] (σ : Equiv.Perm T) (hσ : σ ^ 2 = 1)
-    (hm : Odd m) (hn : Even n) :
-    2 * cylinderShiftSum n m (cellR2 n m) σ =
-      n * (Fintype.card T ^ (n * m / 2) +
-        Fintype.card T ^ ((n * m - 2) / 2) * tileFixedCount σ 1 ^ 2)
 
 
 -- The even-height second reflection is proved in `CylinderSecondReflectionEven`.
