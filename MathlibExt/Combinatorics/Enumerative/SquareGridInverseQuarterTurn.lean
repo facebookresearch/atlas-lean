@@ -71,9 +71,12 @@ public theorem squareGrid_r3_even {T : Type*} [Fintype T] [DecidableEq T]
         simpa [cellR3_apply] using (congrArg (fun t => σ t) hc).symm
   rw [fixedTilingCount_eq_card_filter, ← Fintype.card_subtype,
     Fintype.card_congr (reverse.trans (quarterTurnTilingsEquiv k σ⁻¹ hσinv)),
-    Fintype.card_fun, Fintype.card_prod, Fintype.card_fin]
+    Fintype.card_fun]
   congr 1
-  rw [mul_pow, show (2 : ℕ) ^ 2 = 4 by decide, Nat.mul_div_cancel_left _ (by decide : 0 < 4), sq]
+  have hcells : Fintype.card (Fin k × Fin k) * 4 = (2 * k) ^ 2 := by
+    simpa only [Fintype.card_prod, Fintype.card_fin, ZMod.card, sq] using
+      Fintype.card_congr (quarterTurnCellEquiv k)
+  omega
 
 end
 

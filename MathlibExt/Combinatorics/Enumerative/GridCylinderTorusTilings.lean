@@ -155,8 +155,13 @@ private theorem quadrantCell_step (k : ℕ) (p : Fin k × Fin k) (i : Fin 4) :
       quadrantCell k (p, i + 1) := by
   fin_cases i <;> simp [quadrantCell, sub_sub_cancel]
 
-private theorem quadrantCell_bijective (k : ℕ) [NeZero (2 * k)] :
-    Function.Bijective (quadrantCell k) := by
+/-- **Cell coordinates by quadrant and quarter-turn phase.** For `2 * k > 0`, this equivalence
+sends a lower-left quadrant cell `(x, y) : Fin k × Fin k` and a phase `i : Fin 4` to the cell
+obtained by applying `(x, y) ↦ (-1 - y, x)` exactly `i.val` times to the embedded cell
+in `ZMod (2 * k) × ZMod (2 * k)`. -/
+public noncomputable def quarterTurnCellEquiv (k : ℕ) [NeZero (2 * k)] :
+    ((Fin k × Fin k) × Fin 4) ≃ (ZMod (2 * k) × ZMod (2 * k)) := by
+  refine Equiv.ofBijective (quadrantCell k) ?_
   have hval (a : Fin k) : ((a.val : ℕ) : ZMod (2 * k)).val = a.val :=
     ZMod.val_natCast_of_lt (by have := a.isLt; omega)
   have hlo (a : Fin k) : a.val % (2 * k) < k := by
@@ -213,8 +218,7 @@ public noncomputable def quarterTurnTilingsEquiv {T : Type*} (k : ℕ) [NeZero (
     (σ : Equiv.Perm T) (hσ : σ ^ 4 = 1) :
     {F : ZMod (2 * k) × ZMod (2 * k) → T // ∀ c, F (-1 - c.2, c.1) = σ (F c)} ≃
       ((Fin k × Fin k) → T) := by
-  let e : ((Fin k × Fin k) × Fin 4) ≃ (ZMod (2 * k) × ZMod (2 * k)) :=
-    Equiv.ofBijective (quadrantCell k) (quadrantCell_bijective k)
+  let e := quarterTurnCellEquiv k
   have hstep (p : Fin k × Fin k) (i : Fin 4) :
       (-1 - (e (p, i)).2, (e (p, i)).1) = e (p, i + 1) := quadrantCell_step k p i
   let paint (t : T) (i : Fin 4) := (σ ^ i.val) t
