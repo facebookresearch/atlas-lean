@@ -19,6 +19,7 @@ public import MathlibExt.Combinatorics.Enumerative.CatalanWordsCapacity
 public import MathlibExt.Combinatorics.Enumerative.SmoothPlateauAreaDist
 public import MathlibExt.NumberTheory.TrinomialCoefficient
 public import MathlibExt.Combinatorics.Enumerative.RestrictedSmoothWordCount
+public import MathlibExt.Combinatorics.Enumerative.RestrictedSmoothCapacityZero
 public import MathlibExt.Combinatorics.Enumerative.CatalanGrowthAreaGenFun
 
 namespace MetaMathlibExt
@@ -47,17 +48,6 @@ Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Wor
 to Capacity*, INTEGERS 25 (2025), Article A5, Section 3, definition of `s(n, i; q)`. -/
 public noncomputable def smoothMaxEndCapacityDist (n i : ℕ) : ℤ[X] :=
   capacityDist (wordsBoundedBy (wordsEndingIn (smoothWords n) i) i)
-
-/-- **Capacity distribution of restricted smooth words with a given last letter.** For natural
-numbers $n$ and $i$, $r^*(n, i; q)$ is the polynomial $\sum_w q^{\mathrm{cap}(w)}$ in
-$\mathbb{Z}[q]$, where $w$ ranges over the restricted smooth words of length $n$ (smooth words
-with no two adjacent letters equal to $1$) whose last letter is $i$, and $\mathrm{cap}(w)$ is the
-capacity of $w$.
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Section 4, definition of `r*(n, i; q)`. -/
-public noncomputable def restrictedSmoothCapacityDist (n i : ℕ) : ℤ[X] :=
-  capacityDist (wordsEndingIn (restrictedSmoothWords n) i)
 
 /-- **Capacity distribution of restricted smooth words ending in their largest letter.** For
 natural numbers $n$ and $i$, $s^*(n, i; q)$ is the polynomial $\sum_w q^{\mathrm{cap}(w)}$ in
@@ -223,19 +213,6 @@ to Capacity*, INTEGERS 25 (2025), Article A5, Corollary 3 (`integers-2025-A5-cor
 public theorem_wanted catalanWordsEndingIn_genFun (i : ℕ) (hi : 1 ≤ i) :
     PowerSeries.mk (fun n => ((wordsEndingIn (catalanWords n) i).card : ℤ)) =
       PowerSeries.X ^ i * PowerSeries.mk (fun n => (catalan n : ℤ)) ^ i
-
-/-- **Maximum capacity of Catalan words.** For every natural number $m$, the degree of the capacity
-distribution $\sum_{w \in \mathcal{A}_n} q^{\operatorname{cap}(w)}$ of the set $\mathcal{A}_n$ of
-Catalan words of length $n$, that is, the largest capacity of a Catalan word of length $n$, is
-$3\binom{m}{2}$ for $n = 3m$, $m(3m-1)/2$ for $n = 3m + 1$ and $m(3m+1)/2$ for $n = 3m + 2$. The
-case $m = 0$ is included.
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Theorem 2 (`integers-2025-A5-thm-2`). -/
-public theorem_wanted catalanWords_capacity_natDegree (m : ℕ) :
-    (capacityDist (catalanWords (3 * m))).natDegree = 3 * m.choose 2 ∧
-      (capacityDist (catalanWords (3 * m + 1))).natDegree = m * (3 * m - 1) / 2 ∧
-        (capacityDist (catalanWords (3 * m + 2))).natDegree = m * (3 * m + 1) / 2
 
 /-- **Number of Catalan words of maximum capacity.** For every $n \ge 4$, let $\mathcal{A}_n$ be
 the set of Catalan words of length $n$. The leading coefficient of the capacity distribution
@@ -505,19 +482,6 @@ public theorem_wanted restrictedSmoothWords_capacity_leadingCoeff (m p : ℕ) (h
       if m = 0 then ([0, 1, 1, 3, 1, 5, 2, 1].getD p 0 : ℤ)
       else if p = 0 ∨ p = 3 then (m : ℤ) + 1 else if p = 5 then (m : ℤ) + 3
       else if p = 6 then (m : ℤ) + 2 else 1
-
-/-- **Zero-capacity restricted smooth words with a given last letter.** For natural numbers $n$
-and $i$ with $3 \le i \le n$, let $r^*(n, i; q)$ be the capacity distribution of the restricted
-smooth words of length $n$ ending in $i$. Its value at $q = 0$, which is the number of such words
-of capacity $0$, is
-$$r^*(n, i; 0) = \sum_{j=i-3}^{n-3} \binom{n-3}{j}.$$
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Theorem 10 (`integers-2025-A5-thm-10`). -/
-public theorem_wanted restrictedSmoothCapacityDist_eval_zero (n i : ℕ) (hi : 3 ≤ i)
-    (hin : i ≤ n) :
-    (restrictedSmoothCapacityDist n i).eval 0 =
-      ∑ j ∈ Finset.Icc (i - 3) (n - 3), ((n - 3).choose j : ℤ)
 
 /-- **Zero-capacity restricted smooth words.** For $n \ge 1$ and a letter $i$, let $r^{\ast}(n, i)$
 be the number of restricted smooth words of length $n$ ending in $i$ that have capacity $0$, and
