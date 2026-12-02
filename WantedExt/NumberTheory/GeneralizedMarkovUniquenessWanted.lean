@@ -278,15 +278,6 @@ public theorem_wanted genCohnTree_isGenCohnTriple (k : ℕ) (ℓ : ℤ) (w : Lis
     IsGenCohnTriple k (genCohnTree k ℓ w).1 (genCohnTree k ℓ w).2.1 (genCohnTree k ℓ w).2.2
       (genMarkovTree k w).1 (genMarkovTree k w).2.1 (genMarkovTree k w).2.2
 
-/-- **Middle matrices of the generalized Cohn tree are distinct.** For every natural number $k$
-and every integer $\ell$, vertices of the $k$-generalized Cohn tree $\mathrm{GCT}(k, \ell)$ at
-different paths have different middle matrices.
-
-Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
-Are Prime Powers*, INTEGERS 26 (2026), Article A91, Corollary 3.16. -/
-public theorem_wanted genCohnTree_snd_injective (k : ℕ) (ℓ : ℤ) :
-    Function.Injective fun w => (genCohnTree k ℓ w).2.1
-
 /-- **Farey triples.** Write a pair $(a, b)$ of natural numbers as the fraction $a/b$, so that
 $1/0$ is allowed. Three such fractions $(a/b, c/d, e/f)$ form a Farey triple if
 $\gcd(a, b) = \gcd(c, d) = \gcd(e, f) = 1$ and
