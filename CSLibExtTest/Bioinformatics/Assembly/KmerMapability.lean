@@ -18,6 +18,13 @@ namespace Cslib.Bioinformatics.Assembly.KmerMapability
 
 open Cslib.Algorithms.Lean.StringMatching
 
+-- Neither the positional counts nor the extension criterion need decidable equality on indices.
+private theorem arbitrary_index {ι : Type*} [Fintype ι] (genome : ι → List (Fin 4)) :
+    mapability [0, 1] genome 0 = exactMapability [0, 1] genome ∧
+      (exactMapability [0] genome = exactMapability [0, 1] genome ↔
+        ∀ j p, MatchAt [0] (genome j) p → MatchAt [0, 1] (genome j) p) :=
+  ⟨mapability_zero _ _, unambiguous_extension_iff (by decide) genome⟩
+
 -- Encode A, C, G, T by 0, 1, 2, 3 in a finite four-letter alphabet.
 private abbrev Base := Fin 4
 private abbrev A : Base := 0
