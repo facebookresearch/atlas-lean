@@ -60,11 +60,6 @@ coefficients in the statements that use this polynomial. -/
 @[expose] public noncomputable def linearLaurent (α β γ : ℤ) : LaurentPolynomial ℤ :=
   C α * T (-1) + C β + C γ * T 1
 
-/- Specialize the defining constant-term formula to equal off-center coefficients. -/
-public theorem centralTrinomial_eq_linearLaurent (a b : ℤ) (n : ℕ) :
-    centralTrinomial a b n = (linearLaurent a b a ^ n).coeff 0 :=
-  centralTrinomial_eq_const a b n
-
 /-- **Constant coefficient of the linear Laurent polynomial.** The coefficients at
 exponents `-1` and `1` do not contribute to the constant coefficient. -/
 public theorem linearLaurent_coeff_zero (α β γ : ℤ) :
