@@ -179,7 +179,8 @@ example : ¬ ((∀ i ∈ S₀, uriWeight S₀ X₀ i = 1 / (#S₀ : ℝ)) ∧
 /-! A balanced design: covariates `0, 2` in both groups, so `X̄_t = X̄_c = 1` and
 `S_t = S_c = 2`, and every weight is `1/2`. -/
 
-private noncomputable def X₁ : Fin 4 → Fin 1 → ℝ := ![fun _ => 0, fun _ => 2, fun _ => 0, fun _ => 2]
+private noncomputable def X₁ : Fin 4 → Fin 1 → ℝ :=
+  ![fun _ => 0, fun _ => 2, fun _ => 0, fun _ => 2]
 
 private theorem covariateMean_X₁ : covariateMean S₀ X₁ = fun _ => 1 := by
   ext j
