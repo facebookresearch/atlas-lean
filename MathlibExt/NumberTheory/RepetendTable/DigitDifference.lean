@@ -167,9 +167,7 @@ public theorem repetend_digit_sub_mem_zero_n (p i j B d e : ℕ) (f : ℤ) (hp :
   have he' : e ≡ k * p ^ j [MOD 6 * p ^ j] := by
     apply Int.natCast_modEq_iff.1
     simpa only [Nat.cast_mul, Nat.cast_ofNat, Nat.cast_pow] using he.trans hk.symm
-  have pow_congr {u v : ℕ} (h : u ≡ v [MOD 6 * p ^ j]) :
-      (B : ZMod n) ^ u = (B : ZMod n) ^ v := by
-    rw [← pow_mod_orderOf (B : ZMod n) u, ← pow_mod_orderOf (B : ZMod n) v, hB, h]
+  have hperiod : (B : ZMod n) ^ (6 * p ^ j) = 1 := hB ▸ pow_orderOf_eq_one (B : ZMod n)
   have hA : orderOf ((B : ZMod n) ^ (p ^ j)) = 6 := by
     rw [orderOf_pow_of_dvd hQ.ne' (by rw [hB]; exact dvd_mul_left _ _), hB,
       Nat.mul_comm 6, Nat.mul_div_cancel_left _ hQ]
@@ -180,9 +178,9 @@ public theorem repetend_digit_sub_mem_zero_n (p i j B d e : ℕ) (f : ℤ) (hp :
       rcases hf with rfl | rfl <;> decide
     dsimp [A]
     rw [mul_comm k, pow_mul, hcop.orderOf_pow, hA]
-  have heD : (B : ZMod n) ^ e = A := pow_congr he'
+  have heD : (B : ZMod n) ^ e = A := pow_eq_pow_of_modEq he' hperiod
   have hdD : (B : ZMod n) ^ d = A ^ 2 := by
-    rw [pow_congr hd', show 2 * k * p ^ j = (k * p ^ j) * 2 by ring, pow_mul]
+    rw [pow_eq_pow_of_modEq hd' hperiod, show 2 * k * p ^ j = (k * p ^ j) * 2 by ring, pow_mul]
   have hrel : (B : ZMod n) ^ e = (B : ZMod n) ^ d + 1 := by
     rw [heD, hdD]
     linear_combination sub_sq_eq_one_of_orderOf_six hp hpgt hi hA'
