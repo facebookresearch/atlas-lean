@@ -194,6 +194,7 @@ private lemma scale_comp_scale (n m : ℤ) : scale n ≫ scale m = scale (n * m)
 private lemma scale_f_zero (n : ℤ) : (scale n).f 0 = n • 𝟙 Z := by
   change (HomologicalComplex.eval C (.down ℤ) 0).map (n • 𝟙 I) = n • 𝟙 Z
   rw [CategoryTheory.Functor.map_zsmul, CategoryTheory.Functor.map_id]
+  rfl
 
 private lemma scale_zero_apply (n x : ℤ) : ((scale n).f 0).hom x = n * x := by
   have h := congrArg (fun f : Z ⟶ Z => f.hom x) (scale_f_zero n)
@@ -213,26 +214,28 @@ private abbrev supported (n : ℤ) : (underCokernelNonnegativeProperty I).FullSu
 
 private def leg2 : supported 2 ⟶ supported 6 :=
   ObjectProperty.homMk (Under.homMk (scale 3) (by
+    change scale 2 ≫ scale 3 = scale 6
     simpa only [show (2 : ℤ) * 3 = 6 from by decide] using scale_comp_scale 2 3))
 
 private def leg3 : supported 3 ⟶ supported 6 :=
   ObjectProperty.homMk (Under.homMk (scale 2) (by
+    change scale 3 ≫ scale 2 = scale 6
     simpa only [show (3 : ℤ) * 2 = 6 from by decide] using scale_comp_scale 3 2))
 
 private def underDesc {T : Under I} (f : (supported 2).obj ⟶ T)
     (g : (supported 3).obj ⟶ T) : (supported 6).obj ⟶ T :=
-  Under.homMk (f.right - g.right) (by
-    have hf : (2 : ℤ) • f.right = T.hom :=
-      (scale_comp 2 f.right).symm.trans (Under.w f)
-    have hg : (3 : ℤ) • g.right = T.hom :=
-      (scale_comp 3 g.right).symm.trans (Under.w g)
-    have h6f : (6 : ℤ) • f.right = (3 : ℤ) • T.hom := by
+  Under.homMk ((f.right : I ⟶ T.right) - (g.right : I ⟶ T.right)) (by
+    have hf : (2 : ℤ) • (f.right : I ⟶ T.right) = T.hom :=
+      (scale_comp 2 (f.right : I ⟶ T.right)).symm.trans (Under.w f)
+    have hg : (3 : ℤ) • (g.right : I ⟶ T.right) = T.hom :=
+      (scale_comp 3 (g.right : I ⟶ T.right)).symm.trans (Under.w g)
+    have h6f : (6 : ℤ) • (f.right : I ⟶ T.right) = (3 : ℤ) • T.hom := by
       simpa only [smul_smul, show (3 : ℤ) * 2 = 6 from by decide] using
         congrArg (fun z => (3 : ℤ) • z) hf
-    have h6g : (6 : ℤ) • g.right = (2 : ℤ) • T.hom := by
+    have h6g : (6 : ℤ) • (g.right : I ⟶ T.right) = (2 : ℤ) • T.hom := by
       simpa only [smul_smul, show (2 : ℤ) * 3 = 6 from by decide] using
         congrArg (fun z => (2 : ℤ) • z) hg
-    change scale 6 ≫ (f.right - g.right) = T.hom
+    change scale 6 ≫ ((f.right : I ⟶ T.right) - (g.right : I ⟶ T.right)) = T.hom
     simp only [Preadditive.comp_sub, scale_comp]
     rw [h6f, h6g]
     abel)
@@ -240,10 +243,10 @@ private def underDesc {T : Under I} (f : (supported 2).obj ⟶ T)
 private lemma leg2_desc {T : Under I} (f : (supported 2).obj ⟶ T)
     (g : (supported 3).obj ⟶ T) : leg2.hom ≫ underDesc f g = f := by
   apply Under.UnderMorphism.ext
-  change scale 3 ≫ (f.right - g.right) = f.right
-  have h : (3 : ℤ) • g.right = (2 : ℤ) • f.right :=
-    ((scale_comp 3 g.right).symm.trans (Under.w g)).trans
-      ((scale_comp 2 f.right).symm.trans (Under.w f)).symm
+  change scale 3 ≫ ((f.right : I ⟶ T.right) - (g.right : I ⟶ T.right)) = (f.right : I ⟶ T.right)
+  have h : (3 : ℤ) • (g.right : I ⟶ T.right) = (2 : ℤ) • (f.right : I ⟶ T.right) :=
+    ((scale_comp 3 (g.right : I ⟶ T.right)).symm.trans (Under.w g)).trans
+      ((scale_comp 2 (f.right : I ⟶ T.right)).symm.trans (Under.w f)).symm
   simp only [Preadditive.comp_sub, scale_comp]
   rw [h]
   abel
@@ -251,10 +254,10 @@ private lemma leg2_desc {T : Under I} (f : (supported 2).obj ⟶ T)
 private lemma leg3_desc {T : Under I} (f : (supported 2).obj ⟶ T)
     (g : (supported 3).obj ⟶ T) : leg3.hom ≫ underDesc f g = g := by
   apply Under.UnderMorphism.ext
-  change scale 2 ≫ (f.right - g.right) = g.right
-  have h : (2 : ℤ) • f.right = (3 : ℤ) • g.right :=
-    ((scale_comp 2 f.right).symm.trans (Under.w f)).trans
-      ((scale_comp 3 g.right).symm.trans (Under.w g)).symm
+  change scale 2 ≫ ((f.right : I ⟶ T.right) - (g.right : I ⟶ T.right)) = (g.right : I ⟶ T.right)
+  have h : (2 : ℤ) • (f.right : I ⟶ T.right) = (3 : ℤ) • (g.right : I ⟶ T.right) :=
+    ((scale_comp 2 (f.right : I ⟶ T.right)).symm.trans (Under.w f)).trans
+      ((scale_comp 3 (g.right : I ⟶ T.right)).symm.trans (Under.w g)).symm
   simp only [Preadditive.comp_sub, scale_comp]
   rw [h]
   abel
@@ -263,15 +266,16 @@ private lemma underDesc_unique {T : Under I} (f : (supported 2).obj ⟶ T)
     (g : (supported 3).obj ⟶ T) (m : (supported 6).obj ⟶ T)
     (h2 : leg2.hom ≫ m = f) (h3 : leg3.hom ≫ m = g) : m = underDesc f g := by
   apply Under.UnderMorphism.ext
-  change m.right = f.right - g.right
+  change (m.right : I ⟶ T.right) = (f.right : I ⟶ T.right) - (g.right : I ⟶ T.right)
   have hf := congrArg (fun z : (supported 2).obj ⟶ T => z.right) h2
   have hg := congrArg (fun z : (supported 3).obj ⟶ T => z.right) h3
-  change scale 3 ≫ m.right = f.right at hf
-  change scale 2 ≫ m.right = g.right at hg
+  change scale 3 ≫ (m.right : I ⟶ T.right) = (f.right : I ⟶ T.right) at hf
+  change scale 2 ≫ (m.right : I ⟶ T.right) = (g.right : I ⟶ T.right) at hg
   rw [scale_comp] at hf hg
   calc
-    m.right = (3 : ℤ) • m.right - (2 : ℤ) • m.right := by abel
-    _ = f.right - g.right := by rw [hf, hg]
+    (m.right : I ⟶ T.right) =
+        (3 : ℤ) • (m.right : I ⟶ T.right) - (2 : ℤ) • (m.right : I ⟶ T.right) := by abel
+    _ = (f.right : I ⟶ T.right) - (g.right : I ⟶ T.right) := by rw [hf, hg]
 
 private abbrev D := pair (supported 2) (supported 3)
 private abbrev inclusion := (underCokernelNonnegativeProperty I).ι
@@ -345,13 +349,15 @@ private def intToSix : Z ⟶ N6 := ModuleCat.ofHom
 
 private def modSix : I ⟶ sixComplex where
   f i := if h : i = 0 then by subst i; exact intToSix else 0
-  comm' i j _ := by simp only [I, sixComplex, CategoryTheory.comp_zero, CategoryTheory.zero_comp]
+  comm' i j _ := by
+    simp only [I, sixComplex, CategoryTheory.Limits.comp_zero, CategoryTheory.Limits.zero_comp]
 
 private lemma scale_six_mod : scale 6 ≫ modSix = 0 := by
   apply HomologicalComplex.hom_ext
   intro i
   by_cases hi : i = 0
   · subst i
+    change ((scale 6).f 0 : Z ⟶ Z) ≫ intToSix = (0 : Z ⟶ N6)
     apply ModuleCat.hom_ext
     apply LinearMap.ext
     intro x
@@ -373,20 +379,44 @@ private abbrev quotientLeg3 := (reducedCocone.ι.app ⟨WalkingPair.right⟩).f 
 private lemma leg2_projection :
     cokernel.π (scale 2) ≫ reducedCocone.ι.app ⟨WalkingPair.left⟩ ≫ detectorArrow =
       scale 3 ≫ modSix := by
-  have hπ :
-      cokernel.π (scale 2) ≫ reducedCocone.ι.app ⟨WalkingPair.left⟩ =
-        rootCocone.ι.app (WithInitial.of ⟨WalkingPair.left⟩) ≫ cokernel.π alpha :=
+  let leg : cokernel (scale 2) ⟶ cokernel alpha :=
+    reducedCocone.ι.app ⟨WalkingPair.left⟩
+  let rootLeg : I ⟶ I := rootCocone.ι.app (WithInitial.of ⟨WalkingPair.left⟩)
+  let reader : cokernel alpha ⟶ sixComplex := detectorArrow
+  have hπ : cokernel.π (scale 2) ≫ leg = rootLeg ≫ cokernel.π alpha :=
     rootAdjoinedUnderCokernelCocone_π I rootColimit ⟨WalkingPair.left⟩
-  rw [← Category.assoc, hπ, Category.assoc, cokernel.π_desc, root_leg2]
+  have hreader : cokernel.π alpha ≫ reader = modSix :=
+    cokernel.π_desc alpha modSix (by rw [alpha_eq_scale]; exact scale_six_mod)
+  have hroot : rootLeg = scale 3 := root_leg2
+  change cokernel.π (scale 2) ≫ leg ≫ reader = scale 3 ≫ modSix
+  calc
+    _ = (cokernel.π (scale 2) ≫ leg) ≫ reader := (Category.assoc _ _ _).symm
+    _ = (rootLeg ≫ cokernel.π alpha) ≫ reader :=
+      congrArg (fun f : I ⟶ cokernel alpha => f ≫ reader) hπ
+    _ = rootLeg ≫ (cokernel.π alpha ≫ reader) := Category.assoc _ _ _
+    _ = rootLeg ≫ modSix := congrArg (fun f : I ⟶ sixComplex => rootLeg ≫ f) hreader
+    _ = scale 3 ≫ modSix := congrArg (fun f : I ⟶ I => f ≫ modSix) hroot
 
 private lemma leg3_projection :
     cokernel.π (scale 3) ≫ reducedCocone.ι.app ⟨WalkingPair.right⟩ ≫ detectorArrow =
       scale 2 ≫ modSix := by
-  have hπ :
-      cokernel.π (scale 3) ≫ reducedCocone.ι.app ⟨WalkingPair.right⟩ =
-        rootCocone.ι.app (WithInitial.of ⟨WalkingPair.right⟩) ≫ cokernel.π alpha :=
+  let leg : cokernel (scale 3) ⟶ cokernel alpha :=
+    reducedCocone.ι.app ⟨WalkingPair.right⟩
+  let rootLeg : I ⟶ I := rootCocone.ι.app (WithInitial.of ⟨WalkingPair.right⟩)
+  let reader : cokernel alpha ⟶ sixComplex := detectorArrow
+  have hπ : cokernel.π (scale 3) ≫ leg = rootLeg ≫ cokernel.π alpha :=
     rootAdjoinedUnderCokernelCocone_π I rootColimit ⟨WalkingPair.right⟩
-  rw [← Category.assoc, hπ, Category.assoc, cokernel.π_desc, root_leg3]
+  have hreader : cokernel.π alpha ≫ reader = modSix :=
+    cokernel.π_desc alpha modSix (by rw [alpha_eq_scale]; exact scale_six_mod)
+  have hroot : rootLeg = scale 2 := root_leg3
+  change cokernel.π (scale 3) ≫ leg ≫ reader = scale 2 ≫ modSix
+  calc
+    _ = (cokernel.π (scale 3) ≫ leg) ≫ reader := (Category.assoc _ _ _).symm
+    _ = (rootLeg ≫ cokernel.π alpha) ≫ reader :=
+      congrArg (fun f : I ⟶ cokernel alpha => f ≫ reader) hπ
+    _ = rootLeg ≫ (cokernel.π alpha ≫ reader) := Category.assoc _ _ _
+    _ = rootLeg ≫ modSix := congrArg (fun f : I ⟶ sixComplex => rootLeg ≫ f) hreader
+    _ = scale 2 ≫ modSix := congrArg (fun f : I ⟶ I => f ≫ modSix) hroot
 
 private lemma quotient2_value : detector.hom (quotientLeg2.hom quotient2) = (3 : ZMod 6) := by
   have h := congrArg (fun f : I ⟶ sixComplex => (f.f 0).hom (1 : ℤ)) leg2_projection
