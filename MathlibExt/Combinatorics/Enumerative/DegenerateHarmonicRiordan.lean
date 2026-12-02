@@ -24,15 +24,17 @@ degenerate harmonic numbers. At `α = 1`, Pascal's identity expresses the partia
 in terms of a single binomial coefficient. The Chu–Vandermonde identity then evaluates its
 alternating binomial transform. A differential equation for the generating series of the harmonic
 terms gives the shifted alternating exponential sum for every positive scale parameter.
+For positive `λ` and `α`, a finite convolution then recovers the unshifted alternating sum.
 The partial-sum recursion gives alternating and binomial sums of hyperharmonic numbers.
 Taking a finite difference of the binomial convolution gives the formula of Theorem 6 for
 `λ, α > 0` and natural numbers `r ≤ n`.
 
 ## References
 
-* Ömer Duran, Neşe Ömür and Sibel Koparal, *Generalized Degenerate Harmonic Numbers and Their
-  Applications with Riordan Arrays*, INTEGERS 24 (2024), Article A41, §1 and Theorems 1–6;
-  the binomial formula is Theorem 6 (p. 8), whose proof uses equation (17).
+* Ömer Duran, Neşe Ömür and Sibel Koparal, *Generalized Degenerate Harmonic Numbers and
+  Their Applications with Riordan Arrays*, INTEGERS 24 (2024), Article A41, Section 1 and
+  Theorems 1–6. The unshifted sum is Theorem 3 (p. 7), and its proof here uses Theorem 5
+  (pp. 7–8). The binomial formula is Theorem 6 (p. 8), whose proof uses equation (17).
   https://math.colgate.edu/~integers/y41/y41.pdf
 -/
 
@@ -394,6 +396,31 @@ theorem degenerateHarmonic_alternating_binomial_sum {lam : ℝ} (hlam : 0 < lam)
       refine Finset.sum_congr rfl fun k hk => ?_
       rw [Ring.choose_natCast, Nat.choose_symm (Finset.mem_range_succ_iff.mp hk)]
 
+private lemma coeff_mul_mk_one (f : PowerSeries ℝ) (m : ℕ) :
+    PowerSeries.coeff m (f * PowerSeries.mk 1) =
+      ∑ k ∈ Finset.range (m + 1), PowerSeries.coeff k f := by
+  simp [PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
+
+private lemma degenerateHarmonicRank_eq_coeff (lam α : ℝ) (m r : ℕ) :
+    degenerateHarmonicRank lam α m r =
+      PowerSeries.coeff m ((PowerSeries.mk (degenerateHarmonicTerm lam α)) ^ (r + 1) *
+        PowerSeries.mk 1) := (coeff_mul_mk_one _ _).symm
+
+/-- **Convolution for generalized degenerate harmonic numbers at successor rank.** For any real
+`lam` and `α` and natural `m` and `r`, the rank `r + 1` number at index `m` is the convolution
+of the harmonic-term sequence and the rank `r` sequence at index `m`. -/
+theorem degenerateHarmonicRank_succ (lam α : ℝ) (m r : ℕ) :
+    degenerateHarmonicRank lam α m (r + 1) =
+      ∑ i ∈ Finset.range (m + 1),
+        degenerateHarmonicTerm lam α i * degenerateHarmonicRank lam α (m - i) r := by
+  let L := PowerSeries.mk (degenerateHarmonicTerm lam α)
+  have rank (j s : ℕ) : degenerateHarmonicRank lam α j s =
+      PowerSeries.coeff j (L ^ (s + 1) * PowerSeries.mk 1) :=
+    degenerateHarmonicRank_eq_coeff lam α j s
+  rw [rank, pow_succ' L (r + 1), mul_assoc, PowerSeries.coeff_mul,
+    Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
+  simp only [← rank, L, PowerSeries.coeff_mk]
+
 set_option linter.unusedVariables false in
 /-- **Partial sums of degenerate harmonic numbers of rank as a convolution.** Let $\lambda > 0$
 and $\alpha > 0$ be real and let $n$ and $r$ be natural numbers. Write $H_\lambda(k, r, \alpha)$
@@ -413,10 +440,10 @@ theorem degenerateHarmonicRank_succ_partial_sum {lam α : ℝ}
   let L := PowerSeries.mk (degenerateHarmonicTerm lam α)
   let G : PowerSeries ℝ := PowerSeries.mk fun _ => 1
   have partialSum (f : PowerSeries ℝ) (m : ℕ) :
-      PowerSeries.coeff m (f * G) = ∑ k ∈ Finset.range (m + 1), PowerSeries.coeff k f := by
-    simp [PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, G]
+      PowerSeries.coeff m (f * G) = ∑ k ∈ Finset.range (m + 1), PowerSeries.coeff k f :=
+    coeff_mul_mk_one f m
   have rank (m s : ℕ) : degenerateHarmonicRank lam α m s =
-      PowerSeries.coeff m (L ^ (s + 1) * G) := (partialSum _ _).symm
+      PowerSeries.coeff m (L ^ (s + 1) * G) := degenerateHarmonicRank_eq_coeff lam α m s
   have product : (L ^ (r + 1) * G) * (L * G) = (L ^ (r + 1 + 1) * G) * G := by
     rw [pow_succ L (r + 1)]
     ac_rfl
@@ -613,6 +640,85 @@ theorem degenerateHyperharmonic_alternating_and_binomial_sums {lam α : ℝ}
       Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, coeff_mk] at h
     rw [← h]
     exact Finset.sum_congr rfl fun k _ => by rw [Nat.add_comm k r]
+
+open degenerateHarmonicRank_shifted_exp_weighted_sum in
+/-- **Alternating degenerate exponential sum of degenerate harmonic numbers of rank.** Let
+$\lambda > 0$ and $\alpha > 0$ be real and let $n$ be a natural number. Write
+$(1)_{k,\lambda} = 1 \cdot (1 - \lambda) \cdots (1 - (k-1)\lambda)$ for the generalized falling
+factorial (so $(1)_{0,\lambda} = 1$), $H_\lambda(m, r, \alpha)$ for the generalized degenerate
+harmonic numbers of rank $r$, and $H_{m,\lambda}(\alpha)$ for the generalized degenerate harmonic
+numbers. Then
+$$\sum_{k=0}^{n} (-1)^k \frac{(1)_{k,\lambda}}{k!} H_\lambda(n+1, k, \alpha) =
+H_{n+1,\lambda}(\alpha) - \frac{H_{n,\lambda}(\alpha)}{\alpha}.$$
+
+Source: Ömer Duran, Neşe Ömür and Sibel Koparal, *Generalized Degenerate Harmonic Numbers and
+Their Applications with Riordan Arrays*, INTEGERS 24 (2024), Article A41, Theorem 3
+(`integers-2024-A41-thm-3`). -/
+theorem degenerateHarmonicRank_exp_weighted_sum {lam α : ℝ}
+    (hlam : 0 < lam) (hα : 0 < α) (n : ℕ) :
+    ∑ k ∈ Finset.range (n + 1),
+        (-1 : ℝ) ^ k * generalizedFallingFactorial 1 lam k / k.factorial *
+          degenerateHarmonicRank lam α (n + 1) k =
+      generalizedDegenerateHarmonic lam α (n + 1) - generalizedDegenerateHarmonic lam α n / α := by
+  let T := degenerateHarmonicTerm lam α
+  let L := PowerSeries.mk T
+  have hL : PowerSeries.constantCoeff L = 0 := by
+    simp [L, T, degenerateHarmonicTerm_zero]
+  have rank_zero {m k : ℕ} (hm : m ≤ k) : degenerateHarmonicRank lam α m k = 0 := by
+    rw [degenerateHarmonicRank]
+    refine Finset.sum_eq_zero fun i hi => ?_
+    have hi' := Finset.mem_range_succ_iff.mp hi
+    exact PowerSeries.nat_le_order_iff.mp
+      (PowerSeries.le_order_pow_of_constantCoeff_eq_zero (k + 1) hL) i (by omega)
+  have shifted (m : ℕ) (hm : m ≤ n) :
+      ∑ k ∈ Finset.range n, weight lam k * degenerateHarmonicRank lam α m k =
+        if m = 0 then 0 else 1 / α := by
+    cases m with
+    | zero => simp [degenerateHarmonicRank_zero_left]
+    | succ m =>
+      rw [ite_eq_right (Nat.succ_ne_zero m), ← degenerateHarmonicRank_shifted_exp_weighted_sum
+        hlam hα m]
+      symm
+      refine Finset.sum_subset (Finset.range_mono hm) fun k _ hk => ?_
+      have hmk : m + 1 ≤ k := Nat.le_of_not_gt fun h => hk (Finset.mem_range.mpr h)
+      rw [rank_zero hmk, mul_zero]
+  -- Multiplying by the harmonic-term series raises the rank by one. After taking the finite
+  -- convolution, only the positive indices of the shifted sum contribute.
+  have tail : (∑ k ∈ Finset.range n, weight lam k * degenerateHarmonicRank lam α (n + 1) (k + 1)) =
+      generalizedDegenerateHarmonic lam α n / α := by
+    calc
+      _ = ∑ i ∈ Finset.range (n + 1 + 1), T i *
+          ∑ k ∈ Finset.range n, weight lam k * degenerateHarmonicRank lam α (n + 1 - i) k := by
+        simp_rw [degenerateHarmonicRank_succ, Finset.mul_sum]
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun k _ => ?_
+        exact mul_left_comm _ _ _
+      _ = ∑ i ∈ Finset.range (n + 1), T i / α := by
+        rw [Finset.sum_range_succ]
+        simp only [Nat.sub_self, degenerateHarmonicRank_zero_left, mul_zero,
+          Finset.sum_const_zero, add_zero]
+        refine Finset.sum_congr rfl fun i hi => ?_
+        by_cases hi₀ : i = 0
+        · subst i
+          simp [T, degenerateHarmonicTerm_zero]
+        · have hi' := Finset.mem_range.mp hi
+          rw [shifted (n + 1 - i) (by omega), ite_eq_right (by omega : n + 1 - i ≠ 0)]
+          simp [div_eq_mul_inv]
+      _ = _ := by
+        simp_rw [div_eq_mul_inv]
+        rw [← Finset.sum_mul, ← degenerateHarmonicRank_zero_right]
+        simp [degenerateHarmonicRank, T]
+  calc
+    _ = (∑ k ∈ Finset.range n,
+        -(weight lam k * degenerateHarmonicRank lam α (n + 1) (k + 1))) +
+          generalizedDegenerateHarmonic lam α (n + 1) := by
+      rw [Finset.sum_range_succ']
+      congr 1
+      · refine Finset.sum_congr rfl fun k _ => ?_
+        simp only [weight, pow_succ (-1 : ℝ) k]
+        ring
+      · simp [generalizedFallingFactorial_eq_prod, degenerateHarmonicRank_zero_right]
+    _ = _ := by rw [Finset.sum_neg_distrib, tail]; ring
 
 /-- **A binomial sum equal to a degenerate hyperharmonic number.** Let $\lambda > 0$ and
 $\alpha > 0$ be real numbers and let $r \le n$ be natural numbers. Write
