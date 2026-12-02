@@ -10,7 +10,6 @@
 - [Score S1 as its value at a normal-equation solution minus a quadratic](score-s1-eq-sub.md)
 - [Solutions of the normal equations maximize the score S1](score-s1-le-of-normal-eq.md)
 - [Uniqueness of the generalized least-squares maximizer](eq-of-score-s1-eq.md)
-- [Invertibility of the generalized least-squares Gram matrix](is-unit-det-gram.md)
 - [Closed-form solution of the qpGraph normal equations](normal-eq-gls.md)
 - [Maximizer of the score S1 over nonnegative edge lengths](is-constrained-maximizer.md)
 - [A constrained maximizer exists for every positive definite covariance](exists-is-constrained-maximizer.md)
