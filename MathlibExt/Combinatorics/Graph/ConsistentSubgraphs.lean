@@ -17,9 +17,9 @@ import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 /-!
 # Counting consistent subgraphs
 
-An edge points from a parent to a child. A consistent induced subgraph is specified by its
-vertex set: it contains every parent of each of its vertices. Deleting vertices restricts
-both endpoints of the edge relation; deleted vertices are not retained as isolated vertices.
+An edge points from a parent to a child. A vertex set is consistent (satisfies the *true-path
+rule*) if and only if it contains every parent of each of its vertices. We count the induced
+subgraphs specified by these sets. Deleting a vertex also deletes every edge incident to it.
 
 ## Reference
 
@@ -82,7 +82,7 @@ variable [Fintype V]
 noncomputable def consistentSubgraphs : Finset (Finset V) := subgraphsOn G univ
 
 variable {G} in
-/-- Membership in the full family is exactly the true-path rule. -/
+/-- A vertex set belongs to `consistentSubgraphs G` if and only if it is consistent in `G`. -/
 @[simp] theorem mem_consistentSubgraphs {S : Finset V} :
     S ∈ consistentSubgraphs G ↔ IsConsistent G S := by
   simp [consistentSubgraphs, mem_subgraphsOn, IsConsistent]
@@ -116,7 +116,8 @@ variable {G} in
 @[simp] theorem mem_extendedDescendants {u x : V} :
     x ∈ extendedDescendants G u ↔ ReflTransGen G.Adj u x := by classical simp [extendedDescendants]
 
-/-- Complement reverses the true-path rule when every edge is reversed. -/
+/-- A vertex set is consistent in `G` if and only if its complement is consistent in the
+reversed digraph. -/
 theorem isConsistent_iff_reverse_compl [DecidableEq V] (S : Finset V) :
     IsConsistent G S ↔ IsConsistent (reverse G) Sᶜ := by
   simp only [IsConsistent, reverse, mem_compl]
@@ -163,7 +164,9 @@ theorem card_omitting (u : V) :
     exact ⟨fun v hv x e ↦ h v hv x (fun p ↦ hn v hv (p.tail e)) e,
       fun hu ↦ hn u hu .refl⟩
 
-/-- Including the pivot forces its ancestors and leaves the complement free (Lemma 4.2). -/
+/-- A consistent set containing `u` contains all of `extendedAncestors G u`. Removing these
+vertices gives a bijection with the consistent sets of the digraph induced on their complement
+(Lemma 4.2). -/
 theorem card_containing (u : V) :
     ((consistentSubgraphs G).filter (u ∈ ·)).card = cdagOn G (extendedAncestors G u)ᶜ := by
   classical
@@ -223,7 +226,9 @@ theorem card_delete_ancestors_le {u p q : V} (hloop : ¬ G.Adj u u) (hp : G.Adj 
   rw [card_compl]
   omega
 
-/-- At a multi-parent pivot in a DAG the two branch sizes are at most `n - 1` and `n - 3`. -/
+/-- In a finite acyclic digraph on `n = Fintype.card V` vertices, let `u` have at least two
+parents. Deleting its extended descendants leaves at most `n - 1` vertices; deleting its
+extended ancestors leaves at most `n - 3`. -/
 theorem pivot_size_drop [DecidableRel G.Adj] (hw : G.IsAcyclic) (u : V)
     (hm : 2 ≤ (G.parentsOf u).card) :
     (extendedDescendants G u)ᶜ.card ≤ Fintype.card V - 1 ∧
@@ -235,7 +240,8 @@ theorem pivot_size_drop [DecidableRel G.Adj] (hw : G.IsAcyclic) (u : V)
 
 end Pivot
 
-/-- Every subset of roots is consistent, giving a lower bound even for cyclic graphs. -/
+/-- There are at least `2 ^ G.roots.card` consistent subgraphs: every subset of roots is
+consistent, even when the digraph has cycles. -/
 theorem two_pow_card_roots_le [DecidableRel G.Adj] : 2 ^ G.roots.card ≤ cdag G := by
   classical
   rw [← card_powerset]
@@ -256,7 +262,8 @@ theorem cdag_le_two_pow_card : cdag G ≤ 2 ^ Fintype.card V := by
   rw [← card_univ, ← card_powerset]
   exact card_le_card fun S _ ↦ mem_powerset.mpr (subset_univ S)
 
-/-- In a discrete graph every vertex subset is consistent. -/
+/-- The edgeless digraph on `V` has `cdag (⊥ : Digraph V) = 2 ^ Fintype.card V`: every vertex
+subset is consistent. -/
 theorem cdag_discrete : cdag (⊥ : Digraph V) = 2 ^ Fintype.card V := by
   classical
   simp [cdag, consistentSubgraphs, subgraphsOn]
@@ -281,7 +288,8 @@ private theorem chain_reach {n : ℕ} {i j : Fin n} (h : i.val ≤ j.val) :
     let t : Fin n := ⟨i.val + k, by omega⟩
     exact (ih (j := t) (by dsimp [t]; omega) rfl).tail (by dsimp [chain, t]; omega)
 
-/-- The consistent sets of a directed chain are its `n + 1` initial segments. -/
+/-- The directed chain on `n` vertices has `cdag (chain n) = n + 1` consistent subgraphs, one
+for each initial segment, including the empty segment. -/
 theorem cdag_chain (n : ℕ) : cdag (chain n) = n + 1 := by
   classical
   let seg (k : ℕ) := univ.filter fun i : Fin n ↦ i.val < k
@@ -312,7 +320,7 @@ theorem cdag_chain (n : ℕ) : cdag (chain n) = n + 1 := by
       let i : Fin n := ⟨k, by omega⟩
       exact le_sup (f := fun j : Fin n ↦ j.val + 1) (mem_seg.mpr (Nat.lt_succ_self i.val))
 
-/-- The empty and the full vertex sets both satisfy the true-path rule. -/
+/-- Both the empty vertex set and the full vertex set are consistent in `G`. -/
 theorem empty_univ_consistent : IsConsistent G ∅ ∧ IsConsistent G univ := by
   simp [IsConsistent]
 
@@ -401,7 +409,8 @@ private theorem desc_closed (r : V) (x : V) (hx : x ∈ extendedDescendants G r)
     (y : V) (e : G.Adj x y) : y ∈ extendedDescendants G r :=
   mem_extendedDescendants.mpr ((mem_extendedDescendants.mp hx).tail e)
 
-/-- Distinct roots of a graph with at most one parent have disjoint descendant sets. -/
+/-- In a digraph in which every vertex has at most one parent (`Relator.LeftUnique G.Adj`),
+the extended descendant sets of distinct roots are disjoint. -/
 theorem root_subtrees_disjoint [DecidableRel G.Adj] (hp : Relator.LeftUnique G.Adj) {r s : V}
     (hr : r ∈ roots G) (hs : s ∈ roots G) (hne : r ≠ s) :
     Disjoint (extendedDescendants G r) (extendedDescendants G s) := by
@@ -432,7 +441,8 @@ theorem root_subtrees_cover [DecidableEq V] [DecidableRel G.Adj] (hw : G.IsAcycl
 /-- The subtree count at `v` is the count induced on `v` and all its descendants. -/
 noncomputable def subtreeCount (v : V) : ℕ := cdagOn G (extendedDescendants G v)
 
-/-- A forest factors over its roots, including the empty forest (empty product). -/
+/-- In a finite acyclic digraph in which every vertex has at most one parent, the count is the
+product of the subtree counts over all roots. For the empty digraph this is the empty product. -/
 theorem cdag_forest [DecidableRel G.Adj] (hw : G.IsAcyclic) (hp : Relator.LeftUnique G.Adj) :
     cdag G = ∏ r ∈ roots G, subtreeCount G r := by
   classical
@@ -519,8 +529,9 @@ private theorem subtree_split [DecidableEq V] (hw : G.IsAcyclic) (v : V) :
   rw [hempty, card_singleton, hfull, add_comm] at hsum
   exact hsum.symm
 
-/-- In a forest, choosing the root of a subtree leaves independent choices at its children;
-not choosing it contributes exactly the empty set (Algorithm 1). -/
+/-- In a finite acyclic digraph in which every vertex has at most one parent, a consistent set
+of the subtree at `v` either omits `v` and is empty, or contains `v` and chooses a consistent
+set independently in each child's subtree (Algorithm 1). -/
 theorem subtreeCount_eq_one_add_prod [DecidableRel G.Adj] (hw : G.IsAcyclic)
     (hp : Relator.LeftUnique G.Adj) (v : V) :
     subtreeCount G v = 1 + ∏ w ∈ G.childrenOf v, subtreeCount G w := by
@@ -545,8 +556,9 @@ theorem cdag_of_isRootedTree [DecidableRel G.Adj] {r : V} (h : G.IsRootedTree r)
   change cdagOn G univ = _
   simpa only [subtreeCount, cover] using subtreeCount_eq_one_add_prod G h.1 hp r
 
-/-- If no outside vertex enters a strict descendant, the strict descendants form a branching
-component. Its count multiplies only the branch that includes the pivot (Equation 3). -/
+/-- In an acyclic digraph, suppose no edge from outside `extendedDescendants G v` enters a
+strict descendant of `v`. The strict descendants then form a branching component whose count
+multiplies only the branch that includes `v` (Equation 3). -/
 theorem cdag_branching [DecidableEq V] (hw : G.IsAcyclic) (v : V)
     (hinge : ∀ x ∉ extendedDescendants G v, ∀ y ∈ (extendedDescendants G v).erase v, ¬ G.Adj x y) :
     cdag G = cdagOn G (extendedDescendants G v)ᶜ +
