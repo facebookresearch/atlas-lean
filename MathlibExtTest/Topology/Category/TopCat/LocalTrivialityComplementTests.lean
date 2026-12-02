@@ -17,6 +17,7 @@ import MathlibExt.Topology.Category.TopCat.Colimits.FiniteClosedColimit
 import MathlibExt.Topology.Category.TopCat.DeltaGeneratedOpen
 import MathlibExt.Topology.Category.TopCat.ProdPushoutSymm
 import Mathlib.Topology.Convenient.GeneratedBy
+import Mathlib.CategoryTheory.Types.Basic
 
 /-!
 # A two-point collapse and a product bundle over its nonempty complement
@@ -29,7 +30,7 @@ second point supports an actual product bundle with a two-point fiber and a fibe
 
 noncomputable section
 
-open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
+open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory Topology
 
 namespace MathlibExtTest.TopCatTwoPointProductBundle
 
@@ -136,7 +137,10 @@ def productOverSubset (S : Set Two) :
       intro z
       apply Prod.ext
       · exact ConcreteCategory.congr_hom hap z
-      · exact congrArg Prod.snd (ConcreteCategory.congr_hom hab z)
+      · have hv : ((a ≫ (TopCat.subspaceIncl S ⊗ₘ 𝟙 Two)) z : Two × Two) =
+            (b ≫ (TopCat.subspaceIncl S ⊗ₘ 𝟙 Two)) z :=
+          ConcreteCategory.congr_hom hab z
+        exact congrArg (fun x : Two × Two => x.2) hv
     · intro Z a b hab
       refine ⟨CartesianMonoidalCategory.lift b
         (a ≫ CartesianMonoidalCategory.snd Two Two), ?_, ?_⟩
@@ -178,10 +182,25 @@ def reverseBundle :=
 lemma transportedBundle_fiber :
     transportedBundle.trivial.r =
       transportedBundle.t ≫ CartesianMonoidalCategory.snd Two Two := by
-  unfold transportedBundle
-  rw [TopCat.trivialBundleWithFiberOverPushoutComplement_fiber,
-    TopCat.trivialBundleWithFiberOverPushoutComplement_map]
-  rw [Category.comp_id, Category.assoc, ← complementBundle_fiber]
+  let f : transportedBundle.E' ⟶ complementBundle.E' :=
+    Limits.pullback.fst complementBundle.p'
+      (TopCat.pushoutComplementBaseIso collapseSquare collapse_closed_range).inv
+  have hf : transportedBundle.trivial.r = f ≫ complementBundle.trivial.r :=
+    TopCat.trivialBundleWithFiberOverPushoutComplement_fiber collapseSquare
+      collapse_closed_range productIdentitySquare complementBundle
+  have hm : transportedBundle.t = f ≫ complementBundle.t := by
+    have h := TopCat.trivialBundleWithFiberOverPushoutComplement_map collapseSquare
+      collapse_closed_range productIdentitySquare complementBundle
+    exact h.trans (Category.comp_id (f ≫ complementBundle.t))
+  calc
+    transportedBundle.trivial.r = f ≫ complementBundle.trivial.r := hf
+    _ = f ≫ (complementBundle.t ≫ CartesianMonoidalCategory.snd Two Two) :=
+      congrArg (fun q : complementBundle.E' ⟶ Two => f ≫ q) complementBundle_fiber
+    _ = (f ≫ complementBundle.t) ≫ CartesianMonoidalCategory.snd Two Two :=
+      (Category.assoc _ _ _).symm
+    _ = transportedBundle.t ≫ CartesianMonoidalCategory.snd Two Two :=
+      congrArg (fun q : transportedBundle.E' ⟶ Two ⊗ Two =>
+        q ≫ CartesianMonoidalCategory.snd Two Two) hm.symm
 
 /-- Restriction is sampled through its actual canonical pullback data laws. -/
 def restrictedBundle :=
@@ -283,11 +302,11 @@ example : transportedBundle.t (transportedPoint PUnit.unit) = (true, true) :=
   ConcreteCategory.congr_hom transportedPoint_ambient PUnit.unit
 
 example : transportedBundle.trivial.r (transportedPoint PUnit.unit) = true := by
-  rw [transportedBundle_fiber]
-  change CartesianMonoidalCategory.snd Two Two
-    (transportedBundle.t (transportedPoint PUnit.unit)) = true
-  rw [ConcreteCategory.congr_hom transportedPoint_ambient PUnit.unit]
-  rfl
+  have hp : transportedBundle.t (transportedPoint PUnit.unit) = ((true, true) : Two × Two) :=
+    ConcreteCategory.congr_hom transportedPoint_ambient PUnit.unit
+  have hf := congrArg (fun q : transportedBundle.E' ⟶ Two =>
+    q (transportedPoint PUnit.unit)) transportedBundle_fiber
+  exact hf.trans (congrArg (fun x : Two × Two => x.2) hp)
 
 example : transportedBundle.p' (transportedPoint PUnit.unit) = complementPoint :=
   ConcreteCategory.congr_hom transportedPoint_base PUnit.unit
@@ -313,7 +332,7 @@ example : (Sum.elim collapse (𝟙 Two) : Two ⊕ Two → Two) (Sum.inl true) = 
 private def fixedLeftSquare : IsPushout
     (prod.map (𝟙 Two) (𝟙 Two)) (prod.map (𝟙 Two) collapse)
     (prod.map (𝟙 Two) collapse) (prod.map (𝟙 Two) (𝟙 Two)) := by
-  have h_id : prod.map (𝟙 Two) (𝟙 Two) = 𝟙 (Two ⊗ Two) := by
+  have h_id : prod.map (𝟙 Two) (𝟙 Two) = 𝟙 (Two ⨯ Two) := by
     apply prod.hom_ext <;> simp
   rw [h_id]
   exact IsPushout.of_id_fst
@@ -328,14 +347,16 @@ private def singletonCofan : Cofan (fun _ : Bool => Point) :=
   Cofan.mk Two (fun b => TopCat.const b)
 
 private def singletonTypeColimit : IsColimit ((forget TopCat).mapCocone singletonCofan) where
-  desc s b := s.ι.app ⟨b⟩ PUnit.unit
+  desc s := TypeCat.ofHom (fun b : Bool => s.ι.app ⟨b⟩ PUnit.unit)
   fac s j := by
-    funext x
+    apply ConcreteCategory.hom_ext
+    intro x
     cases x
     rfl
   uniq s m hm := by
-    funext b
-    exact congrFun (hm ⟨b⟩) PUnit.unit
+    apply ConcreteCategory.hom_ext
+    intro b
+    exact ConcreteCategory.congr_hom (hm ⟨b⟩) PUnit.unit
 
 private lemma singletonLegClosed (j : Discrete Bool) :
     IsClosedEmbedding (singletonCofan.ι.app j : Point → Two) := by
@@ -418,7 +439,8 @@ private instance flippedRestrictionIso : IsIso flippedRestriction := by
 
 example : IsIso flippedRestriction := flippedRestrictionIso
 
-example : flippedRestriction ⟨false, by change (true : Two) ∈ Complement;
+example : flippedRestriction ⟨false, by
+    change (true : Two) ∈ Complement
     exact true_mem_complement⟩ = complementPoint := by
   apply Subtype.ext
   rfl
@@ -429,8 +451,14 @@ private def nativeProductTrivialization : Bundle.Trivialization Two productProje
   toOpenPartialHomeomorph := OpenPartialHomeomorph.refl (Two × Two)
   baseSet := Set.univ
   open_baseSet := isOpen_univ
-  source_eq := by simp
-  target_eq := by simp
+  source_eq := by
+    change (Set.univ : Set (Two × Two)) = productProjection ⁻¹' Set.univ
+    ext x
+    exact ⟨fun _ => Set.mem_univ _, fun _ => Set.mem_univ _⟩
+  target_eq := by
+    change (Set.univ : Set (Two × Two)) = Set.univ ×ˢ Set.univ
+    ext x
+    exact ⟨fun _ => ⟨Set.mem_univ _, Set.mem_univ _⟩, fun _ => Set.mem_univ _⟩
   proj_toFun := by intros; rfl
 
 example : TopCat.IsLocallyTrivialAt productProjection Two (true : Two) :=
