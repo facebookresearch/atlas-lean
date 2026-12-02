@@ -12,6 +12,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 public import Mathlib.Analysis.SpecialFunctions.Log.PosLog
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Domains.Biology.Epidemiology.SIRExistence
+import MathlibExt.Analysis.PerronKernel
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
 
@@ -913,19 +914,6 @@ private lemma IsImportSolution.eq_explicit (h : IsImportSolution lam γ ν S I)
     (fun t ht => importInfected_pos ha hD hν hS0 hI0 ht) hS0 hI0
     fun T hpos => h.eq_explicit_of_pos ha hb hD hν hS0 hI0 hpos
 
-private lemma integral_exp_neg_mul {a : ℝ} (ha : a ≠ 0) (t : ℝ) :
-    ∫ s in (0 : ℝ)..t, exp (-a * s) = (1 - exp (-a * t)) / a := by
-  have hd : ∀ s ∈ uIcc 0 t, HasDerivAt (fun u => -exp (-a * u) / a) (exp (-a * s)) s := by
-    intro s _
-    have h1 : HasDerivAt (fun u => -exp (-a * u) / a) (-(exp (-a * s) * (-a * 1)) / a) s :=
-      (((hasDerivAt_id s).const_mul (-a)).exp.neg).div_const a
-    convert h1 using 1
-    field_simp
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd ((by fun_prop : Continuous fun s =>
-    exp (-a * s)).intervalIntegrable 0 t)]
-  simp only [mul_zero, exp_zero]
-  ring
-
 -- The variation-of-constants form of the infectives: one convolution integral against `S`.
 private lemma IsImportSolution.infected_eq_conv (h : IsImportSolution lam γ ν S I)
     (ha : lam - γ + ν ≠ 0) (hb : lam - γ ≠ 0) (hD : I 0 * (lam - γ + ν) + S 0 * ν ≠ 0)
@@ -969,7 +957,8 @@ private lemma IsImportSolution.infected_eq_conv (h : IsImportSolution lam γ ν 
           rw [hexp]
           ring
   rw [intervalIntegral.integral_congr hint, intervalIntegral.integral_const_mul,
-    integral_exp_neg_mul ha, (hexpl t ht).2, importInfected, importSusceptible, importRatio]
+    PerronKernel.integral_exp_mul (neg_ne_zero.2 ha), mul_zero, exp_zero, (hexpl t ht).2,
+    importInfected, importSusceptible, importRatio]
   have he1 : exp (-(lam + ν) * t) = exp (-γ * t) * exp (-(lam - γ + ν) * t) := by
     rw [← exp_add]
     ring_nf
@@ -991,7 +980,7 @@ infection rate `λ` (written `lam`) and removal rate `γ`, some solution has `S(
 `I(0) = I₀`, and every such solution satisfies:
 
 * `S(t) > 0` and `I(t) > 0` for all `t ≥ 0`;
-* for every rate `β`, the removed sub-compartment `R' = β I` with `R(0) = 0` (derivatives at
+* for every real `β`, the removed sub-compartment `R' = β I` with `R(0) = 0` (derivatives at
   every `t ≥ 0`) has a solution, and every solution is the quadrature `R(t) = β ∫₀ᵗ I(s) ds`
   for all `t ≥ 0`;
 * an outbreak occurs, `I'(0) > 0`, iff `λ / γ > 1 + I₀ / S₀`;
@@ -1005,8 +994,8 @@ infection rate `λ` (written `lam`) and removal rate `γ`, some solution has `S(
 * if `λ < γ`, then `I'(t) < 0` for all `t ≥ 0`: the infectives decrease strictly from the start,
   so they peak at `T_max = 0`.
 
-For continuous time-dependent rates `λ(t)` and `γ(t)`, some solution has these initial values,
-and every such solution satisfies, for all `t ≥ 0`,
+For continuous time-dependent rates `λ(t)` and `γ(t)` (written `lamt` and `γt`), some solution
+has these initial values, and every such solution satisfies, for all `t ≥ 0`,
 `I(t) = I₀ exp (∫₀ᵗ (λ(s) C e^{-∫₀ˢ (λ - γ)} / (1 + C e^{-∫₀ˢ (λ - γ)}) - γ(s)) ds)`. If moreover
 `λ(t) ≥ 0` and `γ(t) > 0` for all `t ≥ 0`, every time `T_max ≥ 0` at which `I` attains its
 maximum over `t ≥ 0` solves `∫₀^{T_max} (λ - γ) dt = (log z)⁺` with
