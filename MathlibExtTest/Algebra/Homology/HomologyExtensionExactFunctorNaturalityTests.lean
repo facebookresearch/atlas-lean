@@ -540,9 +540,14 @@ private lemma lowerIncoming : M.d (-1) 0 ≫ lowerProjection = 0 := by
 
 private lemma lowerBoundary :
     (M.sc 0).toCycles ≫ (M.iCycles 0 ≫ lowerProjection) = 0 := by
-  change M.toCycles (-1) 0 ≫ (M.iCycles 0 ≫ lowerProjection) = 0
-  rw [← Category.assoc, HomologicalComplex.toCycles_i]
-  exact lowerIncoming
+  change (M.sc 0).toCycles ≫ ((M.sc 0).iCycles ≫ lowerProjection) = 0
+  rw [← Category.assoc, CategoryTheory.ShortComplex.toCycles_i]
+  change M.d (c.prev 0) 0 ≫ lowerProjection = 0
+  have hp : c.prev (0 : ℤ) = (-1 : ℤ) := by
+    change (ComplexShape.up ℤ).prev 0 = -1
+    rw [CochainComplex.prev]
+    rfl
+  simpa only [hp] using lowerIncoming
 
 private def lowerDecoder : M.homology 0 ⟶ N3 :=
   (M.sc 0).descHomology (M.iCycles 0 ≫ lowerProjection) lowerBoundary
@@ -597,9 +602,11 @@ private def sourceCokernelReader : (cokernel δ₀ : C) ⟶ N3 := E₀.f ≫ low
 private lemma sourceCokernelValue : sourceCokernelReader.hom rawCokernelClass = 1 := by
   have hπ : cokernel.π δ₀ ≫ sourceCokernelReader =
       HomologicalComplex.homologyMap S.f 0 ≫ lowerDecoder := by
-    rw [sourceCokernelReader, ← Category.assoc]
-    exact congrArg (fun z => z ≫ lowerDecoder)
-      (hS.homologyExtensionSequence_π_f (-1) 0 1 rfl rfl)
+    have he : cokernel.π δ₀ ≫ E₀.f = HomologicalComplex.homologyMap S.f 0 :=
+      hS.homologyExtensionSequence_π_f (-1) 0 1
+        (show c.Rel (-1) 0 from rfl) (show c.Rel 0 1 from rfl)
+    exact (Category.assoc (cokernel.π δ₀) E₀.f lowerDecoder).symm.trans
+      (congrArg (fun z => z ≫ lowerDecoder) he)
   have h : rawUnitCycles ≫ K.homologyπ 0 ≫ cokernel.π δ₀ ≫
       sourceCokernelReader = reduceThree := by
     rw [hπ]
@@ -609,9 +616,11 @@ private lemma sourceCokernelValue : sourceCokernelReader.hom rawCokernelClass = 
   exact hv.trans (by change (ZMod.castHom (by decide : 3 ∣ 9) (ZMod 3)) 1 = 1; exact map_one _)
 
 private abbrev hSG := hS.map_of_exact (G.mapHomologicalComplex c)
-private abbrev EG₀ := hSG.homologyExtensionSequence (-1) 0 1 rfl rfl
-private abbrev eC := connectingCokernelMapFunctorIso hS G (-1) 0 rfl
-private abbrev eE₀ := homologyExtensionMapFunctorIso hS G (-1) 0 1 rfl rfl
+private abbrev EG₀ := hSG.homologyExtensionSequence (-1) 0 1
+  (show c.Rel (-1) 0 from rfl) (show c.Rel 0 1 from rfl)
+private abbrev eC := connectingCokernelMapFunctorIso hS G (-1) 0 (show c.Rel (-1) 0 from rfl)
+private abbrev eE₀ := homologyExtensionMapFunctorIso hS G (-1) 0 1
+  (show c.Rel (-1) 0 from rfl) (show c.Rel 0 1 from rfl)
 private abbrev eM₀ := (HomologicalComplex.mapHomologyFunctorIso 0 G).app M
 private def liftedCokernelClass : G.obj (cokernel δ₀) := ULift.up rawCokernelClass
 private def targetCokernelReader : EG₀.X₁ ⟶ G.obj N3 :=
@@ -636,7 +645,8 @@ private lemma cokernelComparisonValue :
     ULift.up (sourceCokernelReader.hom rawCokernelClass) at h
   exact h.trans (congrArg (ULift.up : ZMod 3 → ULift.{2} (ZMod 3)) sourceCokernelValue)
 
-private abbrev extensionAtMinusOne := hS.homologyExtensionSequence (-2) (-1) 0 rfl rfl
+private abbrev extensionAtMinusOne := hS.homologyExtensionSequence (-2) (-1) 0
+  (show c.Rel (-2) (-1) from rfl) (show c.Rel (-1) 0 from rfl)
 private def rawKernelClass : (kernel δ₀ : C) := extensionAtMinusOne.g.hom middleClass
 private def sourcePReader : P.homology (-1) ⟶ K.X 0 :=
   zeroIncomingDecode P (-1) (P_d (c.prev (-1)) (-1)) ≫ (shiftX (-1)).hom
@@ -644,18 +654,20 @@ private def sourceKernelReader : (kernel δ₀ : C) ⟶ K.X 0 := kernel.ι δ₀
 
 private lemma sourceKernelValue : sourceKernelReader.hom rawKernelClass = (3 : ZMod 9) := by
   have h : extensionAtMinusOne.g ≫ sourceKernelReader = middleDetect := by
-    rw [sourceKernelReader, ← Category.assoc]
-    change (extensionAtMinusOne.g ≫ kernel.ι δ₀) ≫ sourcePReader =
-      HomologicalComplex.homologyMap S.g (-1) ≫ sourcePReader
-    exact congrArg (fun z => z ≫ sourcePReader)
-      (hS.homologyExtensionSequence_g_ι (-2) (-1) 0 rfl rfl)
+    have he : extensionAtMinusOne.g ≫ kernel.ι δ₀ =
+        HomologicalComplex.homologyMap S.g (-1) :=
+      hS.homologyExtensionSequence_g_ι (-2) (-1) 0
+        (show c.Rel (-2) (-1) from rfl) (show c.Rel (-1) 0 from rfl)
+    exact (Category.assoc extensionAtMinusOne.g (kernel.ι δ₀) sourcePReader).symm.trans
+      (congrArg (fun z => z ≫ sourcePReader) he)
   have hv := ConcreteCategory.congr_hom h middleClass
   change sourceKernelReader.hom rawKernelClass = middleDetect.hom middleClass at hv
   exact hv.trans middle_value
 
-private abbrev δG₀ := hSG.δ (-1) 0 rfl
-private abbrev eK := connectingKernelMapFunctorIso hS G (-1) 0 rfl
-private abbrev extensionComparisonAtMinusOne := homologyExtensionMapFunctorIso hS G (-2) (-1) 0 rfl rfl
+private abbrev δG₀ := hSG.δ (-1) 0 (show c.Rel (-1) 0 from rfl)
+private abbrev eK := connectingKernelMapFunctorIso hS G (-1) 0 (show c.Rel (-1) 0 from rfl)
+private abbrev extensionComparisonAtMinusOne := homologyExtensionMapFunctorIso hS G (-2) (-1) 0
+  (show c.Rel (-2) (-1) from rfl) (show c.Rel (-1) 0 from rfl)
 private abbrev shiftHomologyComparisonAtMinusOne := (HomologicalComplex.mapHomologyFunctorIso (-1) G).app P
 private def liftedKernelClass : G.obj (kernel δ₀) := ULift.up rawKernelClass
 private def targetKernelReader : (kernel δG₀ : D) ⟶ G.obj (K.X 0) :=
@@ -663,7 +675,7 @@ private def targetKernelReader : (kernel δG₀ : D) ⟶ G.obj (K.X 0) :=
 
 private lemma kernelReaderComparison :
     eK.hom ≫ targetKernelReader = G.map sourceKernelReader := by
-  have hs := connectingKernelMapFunctorIso_hom_ι hS G (-1) 0 rfl
+  have hs := connectingKernelMapFunctorIso_hom_ι hS G (-1) 0 (show c.Rel (-1) 0 from rfl)
   change eK.hom ≫ kernel.ι δG₀ = G.map (kernel.ι δ₀) ≫ shiftHomologyComparisonAtMinusOne.inv at hs
   change eK.hom ≫ (kernel.ι δG₀ ≫ shiftHomologyComparisonAtMinusOne.hom ≫ G.map sourcePReader) =
     G.map (kernel.ι δ₀ ≫ sourcePReader)
@@ -683,8 +695,11 @@ example :
     targetCokernelReader.hom (eE₀.hom.τ₁.hom liftedCokernelClass) = ULift.up (1 : ZMod 3) ∧
     rawCokernelClass ≠ 0 ∧ eC.hom.hom liftedCokernelClass ≠ 0 := by
   refine ⟨cokernelComparisonValue, ?_, ?_, ?_⟩
-  · rw [homologyExtensionMapFunctorIso_hom_τ₁]
-    exact cokernelComparisonValue
+  · have he : eE₀.hom.τ₁ = eC.hom :=
+      homologyExtensionMapFunctorIso_hom_τ₁ hS G (-1) 0 1
+        (show c.Rel (-1) 0 from rfl) (show c.Rel 0 1 from rfl)
+    exact (congrArg (fun z : G.obj (cokernel δ₀) ⟶ EG₀.X₁ =>
+      targetCokernelReader.hom (z.hom liftedCokernelClass)) he).trans cokernelComparisonValue
   · intro hz
     have h := sourceCokernelValue
     rw [hz, map_zero] at h
