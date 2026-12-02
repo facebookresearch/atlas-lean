@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import Mathlib.Tactic.IntervalCases
 import MathlibExt.NumberTheory.Recurrences.ThreeTermHofstadterSevenCycle
 
 open MetaMathlibExt
@@ -39,44 +40,94 @@ example (x : ℤ) :
     (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
     [x] rfl 1 6 (by decide) (by decide) (by decide)
 
--- For N = 72, the first three cycle entries at indices 139–141 are 207, 146, and 70
--- (Fox, Table 2). At index 142, the recurrence uses indices 72, -4, and -65.
--- Only those four positive-index entries matter; zeros fill the unread middle block.
-example :
-    let xs : Array ℤ :=
-      (((List.range 72).map fun i : ℕ => (i : ℤ) + 1) ++ List.replicate 66 0 ++
-        [207, 146, 70]).toArray
-    threeTermHofstadterNext true xs = some 72 := by
-  dsimp only
-  let front : List ℤ := ((List.range 72).map fun i : ℕ => (i : ℤ) + 1) ++ List.replicate 66 0
-  let xs := (front ++ [207, 146, 70]).toArray
-  change threeTermHofstadterNext true xs = some 72
-  have hf : front.length = 138 := by simp [front]
-  have hs : xs.size = 141 := by simp [xs, hf]
-  have lookup (j : ℤ) (hj : 0 < j) : threeTermHofstadterLookup true xs j =
-      (front ++ [207, 146, 70])[(j - 1).toNat]? := by
-    rw [threeTermHofstadterLookup_of_pos _ _ hj]
-    exact List.getElem?_toArray
-  rw [threeTermHofstadterNext_eq _ _ (b₁ := 70) (b₂ := 146) (b₃ := 207)]
-  · have h72 : threeTermHofstadterLookup true xs 72 = some 72 := by
-      rw [lookup _ (by decide)]
-      change (front ++ [207, 146, 70])[71]? = some 72
-      rw [List.getElem?_append_left (by rw [hf]; decide)]
-      unfold front
-      rw [List.getElem?_append_left (by simp)]
-      simp
-    have hz₁ := threeTermHofstadterLookup_true_of_nonpos xs (j := -4) (by decide)
-    have hz₂ := threeTermHofstadterLookup_true_of_nonpos xs (j := -65) (by decide)
-    rw [hs]
-    change (threeTermHofstadterLookup true xs 72).bind (fun v₁ =>
-      (threeTermHofstadterLookup true xs (-4)).bind (fun v₂ =>
-        (threeTermHofstadterLookup true xs (-65)).map (fun v₃ => v₁ + v₂ + v₃))) = some 72
-    rw [h72, hz₁, hz₂]
-    rfl
-  all_goals
-    rw [hs, lookup _ (by decide)]
-    rw [List.getElem?_append_right (by rw [hf]; decide), hf]
-    decide
+-- A concrete trace from the actual linear seed, checked one transition at a time.
+-- The final seven entries should be the full block ending at 2 * 74 + 2.
+private def seed74 : List ℤ := (List.range 74).map fun i : ℕ => (i : ℤ) + 1
+
+private def trace74 : List ℤ :=
+  [6, 75, 76, 77, 9, 78, 79, 80, 12, 81, 82, 83, 15, 84, 85, 17,
+    87, 18, 87, 89, 90, 22, 21, 159, 153, 9, 18, 168, 171, 83, 22, 104,
+    109, 87, 27, 36, 111, 158, 78, 39, 112, 118, 82, 42, 114, 121, 16, 113,
+    121, 101, 40, 113, 55, 172, 90, 46, 123, 134, 25, 38, 58, 347, 162, 78,
+    61, 71, 211, 150, 72, 72, 146, 148, 7, 213, 151, 72]
+
+private def tracePrefix74 (d : ℕ) : Array ℤ := (seed74 ++ trace74.take d).toArray
+
+private theorem size_tracePrefix74 {d : ℕ} (hd : d ≤ 76) :
+    (tracePrefix74 d).size = 74 + d := by
+  simp [tracePrefix74, show seed74.length = 74 by simp [seed74],
+    show trace74.length = 76 from rfl, Nat.min_eq_left hd]
+
+private def readTrace (xs : List ℤ) (j : ℤ) : Option ℤ :=
+  if j ≤ 0 then some 0 else xs[(j - 1).toNat]?
+
+private theorem lookup_eq_readTrace (xs : List ℤ) (j : ℤ) :
+    threeTermHofstadterLookup true xs.toArray j = readTrace xs j := by
+  by_cases hj : j ≤ 0
+  · rw [threeTermHofstadterLookup_true_of_nonpos _ hj]
+    simp [readTrace, hj]
+  · rw [threeTermHofstadterLookup_of_pos _ _ (by omega), List.getElem?_toArray]
+    simp [readTrace, hj]
+
+private def prevTrace (xs : List ℤ) (i : ℕ) : ℤ := xs[xs.length - i]?.getD 0
+
+private def stepTrace (xs : List ℤ) : Option ℤ :=
+  let n : ℤ := xs.length + 1
+  (readTrace xs (n - prevTrace xs 1)).bind fun a =>
+  (readTrace xs (n - prevTrace xs 2)).bind fun b =>
+  (readTrace xs (n - prevTrace xs 3)).map fun c => a + b + c
+
+private theorem next_eq_stepTrace (xs : List ℤ) (hxs : 3 ≤ xs.length) :
+    threeTermHofstadterNext true xs.toArray = stepTrace xs := by
+  have prev (i : ℕ) (hi : 1 ≤ i) (hi' : i ≤ 3) :
+      threeTermHofstadterLookup true xs.toArray ((xs.toArray.size : ℤ) + 1 - i) =
+        some (prevTrace xs i) := by
+    rw [lookup_eq_readTrace, List.size_toArray]
+    have hpos : ¬ ((xs.length : ℤ) + 1 - i ≤ 0) := by omega
+    have hidx : ((xs.length : ℤ) + 1 - i - 1).toNat = xs.length - i := by omega
+    simp only [readTrace, hpos, ite_false, hidx, prevTrace]
+    rw [getElem?_pos xs _ (by omega), Option.getD_some]
+  rw [threeTermHofstadterNext_eq _ _ (prev 1 (by decide) (by decide))
+    (prev 2 (by decide) (by decide)) (prev 3 (by decide) (by decide))]
+  simp only [lookup_eq_readTrace, List.size_toArray, stepTrace]
+
+set_option maxRecDepth 2048 in
+private theorem step_trace74 {d : ℕ} (hd : d < 76) :
+    stepTrace (seed74 ++ trace74.take d) = some (trace74[d]?.getD 0) := by
+  -- Only the numerical list computation is decided, with no ATLAS definition in it.
+  interval_cases d <;> decide
+
+example (r : Fin 7) :
+    threeTermHofstadterTerm true ((List.range 74).map fun i : ℕ => (i : ℤ) + 1) (144 + r.val) =
+      some ([72, 146, 148, 7, 213, 151, 72].getD r.val 0 : ℤ) := by
+  have hseed : seed74.length = 74 := by simp [seed74]
+  have htrace : trace74.length = 76 := rfl
+  apply threeTermHofstadterTerm_of_invariant (P := fun xs => ∃ d ≤ 76, xs = tracePrefix74 d)
+  · exact ⟨0, by decide, rfl⟩
+  · rintro xs ⟨d, hd, rfl⟩ hx
+    have hs := size_tracePrefix74 hd
+    have hr := r.isLt
+    have hlt : d < 76 := by omega
+    refine ⟨trace74[d]?.getD 0, ?_, d + 1, by omega, ?_⟩
+    · unfold tracePrefix74
+      rw [next_eq_stepTrace _ (by simp [hseed]; omega), step_trace74 hlt]
+    · have hbound : d < trace74.length := by omega
+      simp only [tracePrefix74, getElem?_pos trace74 d hbound, Option.getD_some]
+      rw [List.push_toArray, List.append_assoc, ← List.take_succ_eq_append_getElem hbound]
+  · rintro xs ⟨d, hd, rfl⟩ hx
+    have hs := size_tracePrefix74 hd
+    have hr := r.isLt
+    have hread : 70 + r.val ≤ d := by
+      -- The extension is read at zero-based offset 69 + r.
+      omega
+    rw [tracePrefix74, lookup_eq_readTrace]
+    have hpos : ¬ ((↑(144 + r.val) : ℤ) ≤ 0) := by omega
+    have hidx : ((↑(144 + r.val) : ℤ) - 1).toNat = 74 + (69 + r.val) := by omega
+    simp only [readTrace, hpos, ite_false, hidx]
+    rw [List.getElem?_append_right (by simp [hseed]), hseed,
+      Nat.add_sub_cancel_left, List.getElem?_take]
+    simp only [show 69 + r.val < d by omega, ite_true]
+    interval_cases (r.val) <;> decide
 
 -- In this residue class N = 72 has the inclusive endpoint 2N - 2 = 142.
 example : threeTermHofstadterTerm true ((List.range 72).map fun i : ℕ => (i : ℤ) + 1) 142 =
