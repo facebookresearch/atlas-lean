@@ -45,9 +45,8 @@ with `Y i > 0`. The counts are independent, and `d i` has the Poisson law of mea
 * `directlyStandardizedRate_poisson`: the ASR is the weighted sum of the age-specific rates; it is
   an unbiased estimator of `∑ i, w i * r i`, the crude rate of the standard population under the
   rates `r`; its variance is `∑ i, w i ^ 2 * r i / Y i`, which the plug-in variance estimator
-  estimates without bias; two populations with the same age-specific rates have the same
-  expected ASR, whatever their person-years, and the expected ASR is monotone in the age-specific
-  rates.
+  estimates without bias; two populations with the same true age-specific rates have the same
+  expected ASR, whatever their person-years, and the expected ASR is monotone in the true rates.
 
 Only the variance uses the independence of the counts, so the counts of the second population
 in the comparisons need not be independent.
@@ -157,10 +156,10 @@ private lemma integral_varianceEstimate {w : ι → ℝ} {Y r : ι → ℝ≥0} 
 /-- **The direct age-standardized incidence rate under independent Poisson counts.** Let `ι` be a
 finite type of age groups and `w i ≥ 0`, with `∑ i, w i = 1`, the age distribution of a standard
 population. In a study population, let `Y i > 0` be the person-years at risk and `r i ≥ 0` the
-incidence rate of age group `i`, and, on a probability space `(Ω, P)`, let the numbers of incident
-cases `d i`, with values in `ℕ`, be independent, `d i` having the Poisson law of mean `r i * Y i`.
-The directly age-standardized rate is the directly standardized rate of the age-specific rates
-`d i / Y i` under the standard sizes `w i`, the random variable
+true incidence rate of age group `i`, and, on a probability space `(Ω, P)`, let the numbers of
+incident cases `d i`, with values in `ℕ`, be independent, `d i` having the Poisson law of mean
+`r i * Y i`. The directly age-standardized rate is the directly standardized rate of the
+age-specific rates `d i / Y i` under the standard sizes `w i`, the random variable
 `ASR = directlyStandardizedRate w (fun i => d i / Y i)`. Write `E[X] = ∫ X ∂P` and `Var(X)` for
 the expectation and the variance under `P`. Then:
 
@@ -170,14 +169,13 @@ the expectation and the variance under `P`. Then:
 * `Var(ASR) = ∑ i, w i ^ 2 * r i / Y i`;
 * the plug-in variance estimator `∑ i, w i ^ 2 * d i / Y i ^ 2` has expectation `Var(ASR)`: it is
   an unbiased estimator of the variance;
-* let a second population have person-years `Y' i > 0` and incidence rates `r' i ≥ 0`, and, on a
-  probability space `(Ω', P')` with `Ω'` in the universe of `Ω`, numbers of cases `d' i` with
-  values in `ℕ`, `d' i` having the Poisson law of mean `r' i * Y' i` (they need not be
-  independent), and let
-  `ASR' = directlyStandardizedRate w (fun i => d' i / Y' i)` be its rate standardized to the same
-  standard. If `r' = r`, then `E[ASR'] = E[ASR]` (the expectation of `ASR'` under `P'`), whatever
-  the person-years `Y` and `Y'`, that is, whatever the age structures of the two populations; if
-  `r i ≤ r' i` for every `i`, then `E[ASR] ≤ E[ASR']`.
+* let a second population have person-years `Y' i > 0` and true incidence rates `r' i ≥ 0`, and,
+  on a probability space `(Ω', P')` with `Ω'` in the universe of `Ω`, numbers of cases `d' i`
+  with values in `ℕ`, `d' i` having the Poisson law of mean `r' i * Y' i` (they need not be
+  independent), and let `ASR' = directlyStandardizedRate w (fun i => d' i / Y' i)` be its rate
+  standardized to the same standard. If `r' = r`, then `E[ASR'] = E[ASR]` (the expectation of
+  `ASR'` under `P'`), whatever the person-years `Y` and `Y'`, that is, whatever the age
+  structures of the two populations; if `r i ≤ r' i` for every `i`, then `E[ASR] ≤ E[ASR']`.
 
 The standardized rate is that of E. Steliarova-Foucher, M. Colombet, L. A. G. Ries et al., The
 Lancet Oncology 18 (2017), 719–731, "Statistical analysis": the weighted average of the
