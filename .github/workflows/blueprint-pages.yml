@@ -703,10 +703,10 @@ jobs:
           retention-days: 14
 
       # The nodes still to expand (docs/BLUEPRINT.md, Nodes still to expand), from the index the render wrote, with
-      # tasks.json's commit and date, so that `next_task.py --graph` can check that both come from one build
-      # (CONTRIBUTING.md, Picking a task). A failure leaves no graph-tasks.json, which only `--graph` needs.
+      # tasks.json's commit and date, so that the task picker's default/all and graph modes can check that both
+      # come from one build (CONTRIBUTING.md, Picking a task). This required input blocks publication on failure,
+      # leaving the last consistent tasks.json/graph-tasks.json pair live.
       - name: List the nodes still to expand
-        continue-on-error: true
         run: |
           set -euo pipefail
           jq --compact-output --slurpfile tasks build/tasks.json \

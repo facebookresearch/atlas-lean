@@ -68,13 +68,14 @@ TASKS = {"schema": "autoform-work/v2", "open_statements": False, "source_revisio
 
 
 def pull(number: int, title: str = "", body: str | None = "", branch: str = "topic", merged_at: str | None = None,
-         updated_at: str = "2026-11-21T00:00:00Z", base: str = "main", html: str | None = None) -> dict:
+         updated_at: str = "2026-11-21T00:00:00Z", base: str = "main", html: str | None = None,
+         created_at: str = "2026-11-21T00:00:00Z") -> dict:
     """A pull request as the API lists it with next_task.RENDERED: *html* is its body as GitHub renders it, by default
     a paragraph of text, which holds no code."""
     if html is None and body:
         html = f"<p>{escape(body)}</p>"
     return {"number": number, "title": title, "body": body, "body_html": html, "head": {"ref": branch},
-            "base": {"ref": base}, "merged_at": merged_at, "updated_at": updated_at}
+            "base": {"ref": base}, "merged_at": merged_at, "updated_at": updated_at, "created_at": created_at}
 
 
 def inline(body: str) -> str:
@@ -110,7 +111,11 @@ class Site:
 
     def __init__(self, tasks: dict | None = None, open_pages=(OPEN_PULLS,), merged: dict | None = None, unindexed=(),
                  moves: dict | None = None) -> None:
-        self.pages = {next_task.TASKS: json.dumps(tasks or TASKS).encode()}
+        served = tasks or TASKS
+        self.pages = {next_task.TASKS: json.dumps(served).encode(), next_task.GRAPH_TASKS: json.dumps({
+            "schema": next_task.GRAPH_SCHEMA, "commit": served.get("commit"),
+            "commit_date": served.get("commit_date"), "nodes": [],
+        }).encode()}
         self.open_pages = open_pages
         for number, rows in enumerate(open_pages, 1):
             self.pages[f"{OPEN}{number}"] = json.dumps(rows).encode()
@@ -199,7 +204,8 @@ class Site:
     @staticmethod
     def graphql(row: dict) -> dict:
         return {"number": row["number"], "title": row["title"], "body": row["body"], "bodyHTML": row["body_html"],
-                "headRefName": row["head"]["ref"], "baseRefName": row["base"]["ref"], "mergedAt": row["merged_at"]}
+                "headRefName": row["head"]["ref"], "baseRefName": row["base"]["ref"],
+                "createdAt": row["created_at"], "mergedAt": row["merged_at"]}
 
 
 def updated(row: dict, when: str) -> dict:
@@ -240,7 +246,8 @@ class Picking(unittest.TestCase):
         self.assertEqual((result["commit"], result["autoform_ref"]), ("c" * 40, "a" * 40))
         # Read open PRs, the recent merged tail, the merge search, and then the matching merged PR.
         read = [(SEARCH if url.startswith(SEARCH) else url, token) for url, token in site.read]
-        self.assertEqual(read, [(next_task.TASKS, None), (next_task.GRAPHQL, "secret"), (next_task.GRAPHQL, "secret"),
+        self.assertEqual(read, [(next_task.TASKS, None), (next_task.GRAPH_TASKS, None),
+                                (next_task.GRAPHQL, "secret"), (next_task.GRAPHQL, "secret"),
                                 (SEARCH, "secret"), (next_task.GRAPHQL, "secret")])
         self.assertEqual(site.media, [None])
         self.assertEqual(site.open_listings, [None])
@@ -510,7 +517,7 @@ class Picking(unittest.TestCase):
     def test_a_list_without_a_commit_date_is_checked_against_open_pull_requests_only(self) -> None:
         plain = {key: value for key, value in TASKS.items() if key not in ("commit", "commit_date", "autoform_ref")}
         site = Site(tasks=plain)
-        code, out, _ = run(site)
+        code, out, _ = run(site, "--type", "formalization")
         self.assertEqual(code, 0)
         self.assertEqual([url for url, _ in site.read], [next_task.TASKS, OPEN + "1"])
         self.assertIn("records no commit date, so pull requests merged since it was computed are not read", out)
@@ -547,9 +554,6 @@ class Picking(unittest.TestCase):
                 path = Path(folder) / f"twice{number}.json"
                 path.write_text(json.dumps({**TASKS, "items": [*ITEMS[1:], {**ITEMS[0], **change}]}))
                 cases.append((path, f"gives two tasks one {key}"))
-            empty = Path(folder) / "empty.json"
-            empty.write_text(json.dumps({**TASKS, "items": []}))
-            cases.append((empty, "lists no task"))
             for number, commit in enumerate((1, ["c" * 40])):
                 path = Path(folder) / f"commit{number}.json"
                 path.write_text(json.dumps({**TASKS, "commit": commit}))
@@ -822,6 +826,9 @@ class Requests(unittest.TestCase):
             sent.append(request)
             if request.full_url == next_task.TASKS:
                 body = TASKS
+            elif request.full_url == next_task.GRAPH_TASKS:
+                body = {"schema": next_task.GRAPH_SCHEMA, "commit": TASKS["commit"],
+                        "commit_date": TASKS["commit_date"], "nodes": []}
             elif request.full_url.startswith(SEARCH):
                 body = {"total_count": 0, "incomplete_results": False, "items": []}
             elif request.full_url == next_task.GRAPHQL:
@@ -839,12 +846,14 @@ class Requests(unittest.TestCase):
     def test_the_token_goes_to_the_github_api_only(self) -> None:
         sent = self.requests({"GH_TOKEN": "secret"})
         self.assertEqual([request.full_url.partition("?")[0] + "?" for request in sent],
-                         [next_task.TASKS + "?", next_task.GRAPHQL + "?", next_task.GRAPHQL + "?", SEARCH])
-        self.assertIsNone(sent[0].get_header("Authorization"))
-        for request in sent[1:]:
+                         [next_task.TASKS + "?", next_task.GRAPH_TASKS + "?", next_task.GRAPHQL + "?",
+                          next_task.GRAPHQL + "?", SEARCH])
+        for request in sent[:2]:
+            self.assertIsNone(request.get_header("Authorization"))
+        for request in sent[2:]:
             self.assertEqual(request.get_header("Authorization"), "Bearer secret")
-        self.assertEqual([request.get_header("Accept") for request in sent[1:]], ["application/vnd.github+json"] * 3)
-        self.assertEqual(self.requests({"GITHUB_TOKEN": "other"})[1].get_header("Authorization"), "Bearer other")
+        self.assertEqual([request.get_header("Accept") for request in sent[2:]], ["application/vnd.github+json"] * 3)
+        self.assertEqual(self.requests({"GITHUB_TOKEN": "other"})[2].get_header("Authorization"), "Bearer other")
 
     def test_merged_pull_requests_are_asked_of_graphql_with_the_token(self) -> None:
         sent = []
@@ -853,6 +862,9 @@ class Requests(unittest.TestCase):
             sent.append(request)
             if request.full_url == next_task.TASKS:
                 body = TASKS
+            elif request.full_url == next_task.GRAPH_TASKS:
+                body = {"schema": next_task.GRAPH_SCHEMA, "commit": TASKS["commit"],
+                        "commit_date": TASKS["commit_date"], "nodes": []}
             elif request.full_url == next_task.GRAPHQL and b"pullRequests(states" in request.data:
                 body = {"data": {"repository": {"pullRequests": {
                     "pageInfo": {"endCursor": None, "hasNextPage": False}, "nodes": []}}}}
@@ -879,7 +891,8 @@ class Requests(unittest.TestCase):
         # Nor is anything read past the open pull requests, as those merged since the list's commit need one.
         sent = self.requests({}, code=1)
         self.assertTrue(all(request.get_header("Authorization") is None for request in sent))
-        self.assertEqual([request.full_url for request in sent], [next_task.TASKS, OPEN + "1"])
+        self.assertEqual([request.full_url for request in sent],
+                         [next_task.TASKS, next_task.GRAPH_TASKS, OPEN + "1"])
 
     def test_a_used_up_limit_says_how_to_go_on(self) -> None:
         headers = Message()
@@ -941,14 +954,14 @@ def node(node_id: str, page: object = "") -> dict:
 GRAPH = {"schema": "atlas-graph-tasks/v1", "commit": TASKS["commit"], "commit_date": TASKS["commit_date"], "nodes": [
     node("Algebra/groups/sylow"),                  # its page's path is in an open pull request's body
     node("Algebra/groups/sylow-applications"),     # a longer id than the one a pull request gives
-    node("Algebra/t1"),                            # its id is an open pull request's branch
+    node("Algebra/expansion-t1"),                  # its id is an open pull request's branch
     node("Algebra/t10"),
     node("Combinatorics/ramsey", page=7),          # a page that is not a text gives no link
     node("Combinatorics/turan", page="http://[x"),  # nor does one that is no address
 ]}
 GRAPH_PULLS = [
     pull(20, "Expand the Sylow theorems", "Expands `blueprint/roadmap/Algebra/groups/sylow.md` into its parts."),
-    pull(21, "Graph work", "", branch="expand/Algebra/t1"),
+    pull(21, "Graph work", "", branch="expand/Algebra/expansion-t1"),
 ]
 
 
@@ -959,14 +972,20 @@ def graph_site(graph: dict | None = None, **kwargs) -> Site:
 
 
 class Graph(unittest.TestCase):
+    def test_load_graph_accepts_the_metadata_only_publication_descriptor(self) -> None:
+        descriptor = {"commit": TASKS["commit"], "commit_date": TASKS["commit_date"]}
+        with mock.patch.object(next_task, "request", lambda url: json.dumps(GRAPH).encode()):
+            result = next_task.load_graph(descriptor)
+        self.assertEqual([row["node_id"] for row in result], [row["node_id"] for row in GRAPH["nodes"]])
+
     def test_a_pull_request_takes_the_node_it_names_and_no_other(self) -> None:
-        code, out, err = run(graph_site(open_pages=(OPEN_PULLS + GRAPH_PULLS,)), "--json", "--graph", "-n", "10",
+        code, out, err = run(graph_site(open_pages=(OPEN_PULLS + GRAPH_PULLS,)), "--json", "--type", "graph", "-n", "10",
                              env=TOKEN)
         self.assertEqual((code, err), (0, ""))
         result = json.loads(out)
         graph = result["graph"]
         self.assertEqual(graph["taken_by"], [{"node_id": "Algebra/groups/sylow", "pull_requests": [20]},
-                                             {"node_id": "Algebra/t1", "pull_requests": [21]}])
+                                             {"node_id": "Algebra/expansion-t1", "pull_requests": [21]}])
         self.assertEqual([item["node_id"] for item in graph["next"]],
                          ["Algebra/groups/sylow-applications", "Algebra/t10", "Combinatorics/ramsey",
                           "Combinatorics/turan"])
@@ -977,10 +996,10 @@ class Graph(unittest.TestCase):
             "page": "https://facebookresearch.github.io/atlas-lean/roadmap/Algebra/groups/index.html",
             "priority": 1})
         self.assertEqual([graph["next"][2]["page"], graph["next"][3]["page"]], [None, None])
-        # The ready tasks are listed as without --graph.
-        self.assertEqual({key: value for key, value in result.items() if key != "graph"},
-                         json.loads(run(Site(open_pages=(OPEN_PULLS + GRAPH_PULLS,)), "--json", "-n", "10",
-                                        env=TOKEN)[1]))
+        # Graph work is dispatched through the same top-level field as formalization.
+        self.assertEqual([row["node_id"] for row in result["next"]], [row["node_id"] for row in graph["next"]])
+        self.assertTrue(all(row["phase"] == "graph" and row["claim_target"] == row["node_id"]
+                            for row in result["next"]))
 
     def test_an_expansion_merged_since_the_lists_commit_takes_its_node(self) -> None:
         merged = {**MERGED_PULLS, 22: pull(22, body="Expands Combinatorics/ramsey.", merged_at="2026-11-20T13:00:00Z"),
@@ -1034,20 +1053,21 @@ class Graph(unittest.TestCase):
             code, out, err = run(graph_site(), "--json", "--graph", "-n", "10", "--priorities", str(path), env=TOKEN)
         self.assertEqual((code, err), (0, ""))
         self.assertEqual([item["node_id"] for item in json.loads(out)["graph"]["next"]],
-                         ["Combinatorics/ramsey", "Combinatorics/turan", "Algebra/t1", "Algebra/t10",
+                         ["Combinatorics/ramsey", "Combinatorics/turan", "Algebra/expansion-t1", "Algebra/t10",
                           "Algebra/groups/sylow", "Algebra/groups/sylow-applications"])
 
-    def test_without_graph_the_graph_is_neither_read_nor_matched(self) -> None:
+    def test_default_reads_and_matches_the_graph(self) -> None:
         site = graph_site()
-        with mock.patch.object(next_task, "graph_taken") as matcher:
+        with mock.patch.object(next_task, "graph_taken", wraps=next_task.graph_taken) as matcher:
             code, out, _ = run(site, "--json", env=TOKEN)
         self.assertEqual(code, 0)
-        self.assertNotIn("graph", json.loads(out))
-        self.assertNotIn(next_task.GRAPH_TASKS, [url for url, _ in site.read])
-        matcher.assert_not_called()
+        self.assertIn("graph", json.loads(out))
+        self.assertIn(next_task.GRAPH_TASKS, [url for url, _ in site.read])
+        self.assertTrue(all(row["phase"] == "graph" for row in json.loads(out)["next"]))
+        matcher.assert_called_once()
 
     def test_the_text_lists_the_nodes_to_expand(self) -> None:
-        code, out, err = run(graph_site(open_pages=(OPEN_PULLS + GRAPH_PULLS,)), "--graph", "-n", "1", env=TOKEN)
+        code, out, err = run(graph_site(open_pages=(OPEN_PULLS + GRAPH_PULLS,)), "--type", "graph", "-n", "1", env=TOKEN)
         self.assertEqual((code, err), (0, ""))
         self.assertIn("6 nodes to expand; pull requests take 2 of them, so 4 are free.", out)
         self.assertIn("expand: Node Algebra/groups/sylow-applications", out)
@@ -1090,8 +1110,7 @@ AREA_GRAPH_PULLS = [pull(53, "Graph work", "", branch="expand/Biology/epidemiolo
 
 def areas(*args: str) -> tuple[int, dict | str, str]:
     """next_task.py run with *args* on AREA_TASKS, AREA_PULLS and AREA_GRAPH_PULLS, with its JSON read back when it
-    printed JSON. The site serves AREA_GRAPH too, but only arguments that list the graph (--graph, --type graph or
-    all) read it."""
+    printed JSON. The default/all and graph modes also read AREA_GRAPH."""
     site = Site(tasks=AREA_TASKS, open_pages=(AREA_PULLS + AREA_GRAPH_PULLS,), merged={})
     site.pages[next_task.GRAPH_TASKS] = json.dumps(AREA_GRAPH).encode()
     code, out, err = run(site, *args, env=TOKEN)
@@ -1116,7 +1135,8 @@ def refused(site: Site, *args: str) -> tuple[object, str]:
 
 class Selecting(unittest.TestCase):
     def test_an_end_two_areas_share_stays_ambiguous_when_only_one_is_selected(self) -> None:
-        for args in (("--domain", "Biology"), ("--domain", "Chemistry"), ("--type", "statement"),
+        for args in (("--domain", "Biology", "--type", "formalization"),
+                     ("--domain", "Chemistry", "--type", "formalization"), ("--type", "statement"),
                      ("--type", "proof"), ("--domain", "Biology", "--type", "statement")):
             code, result, err = areas("--json", "-n", "20", *args)
             self.assertEqual((code, err), (0, ""), args)
@@ -1134,7 +1154,7 @@ class Selecting(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertNotIn("Biology/population-genetics/drift", ids(result["next"]))
         self.assertIn({"node_id": "Biology/population-genetics/drift", "pull_requests": [52]}, result["taken_by"])
-        self.assertEqual(result["selection"], {"domains": ["Biology/population-genetics"], "type": "formalization",
+        self.assertEqual(result["selection"], {"domains": ["Biology/population-genetics"], "type": "all",
                                                "ready": 3, "taken": 1, "free": 2})
 
     def test_the_selection_is_made_before_the_first_n_are_taken(self) -> None:
@@ -1170,13 +1190,13 @@ class Selecting(unittest.TestCase):
         }
         for domains, expected in cases.items():
             args = [part for name in domains for part in ("--domain", name)]
-            code, result, err = areas("--json", "-n", "20", *args)
+            code, result, err = areas("--json", "-n", "20", "--type", "formalization", *args)
             self.assertEqual((code, err), (0, ""), domains)
             self.assertEqual(ids(result["next"]), expected, domains)
             self.assertEqual(result["selection"]["domains"], list(domains))
             self.assertEqual(result["selection"]["free"], len(expected), domains)
         # A domain given twice, in any case, is one domain, as first written.
-        code, result, _ = areas("--json", "--domain", "Chemistry", "--domain", "chemistry", "--domain", "CHEMISTRY")
+        code, result, _ = areas("--json", "--type", "formalization", "--domain", "Chemistry", "--domain", "chemistry", "--domain", "CHEMISTRY")
         self.assertEqual(result["selection"]["domains"], ["Chemistry"])
         self.assertEqual(ids(result["next"]), ["Chemistry/kinetics/fixation"])
 
@@ -1230,10 +1250,12 @@ class Selecting(unittest.TestCase):
         self.assertEqual(result["selection"], {"domains": ["Biology"], "type": "proof", "ready": 3, "taken": 1,
                                                "free": 2})
 
-    def test_type_graph_prints_only_the_nodes_and_type_all_both(self) -> None:
+    def test_type_graph_uses_dispatch_and_all_allocates_one_category(self) -> None:
         code, result, err = areas("--json", "-n", "20", "--type", "graph", "--domain", "Biology")
         self.assertEqual((code, err), (0, ""))
-        self.assertEqual((result["next"], result["priority"]), ([], {}))
+        self.assertEqual(ids(result["next"]), ["Biology/population-genetics/selection"])
+        self.assertTrue(all(row["phase"] == "graph" for row in result["next"]))
+        self.assertEqual(result["priority"], {"Biology/population-genetics/selection": 1})
         self.assertEqual(result["selection"], {"domains": ["Biology"], "type": "graph", "ready": 0, "taken": 0,
                                                "free": 0})
         graph = result["graph"]
@@ -1241,23 +1263,24 @@ class Selecting(unittest.TestCase):
         self.assertEqual(graph["selection"], {"to_expand": 2, "taken": 1, "free": 1})
         self.assertEqual((graph["to_expand"], graph["taken"], graph["free"]), (4, 1, 3))
         self.assertEqual(graph["taken_by"], [{"node_id": "Biology/epidemiology/sir", "pull_requests": [53]}])
-        # all is --graph, with the selection: N tasks and N nodes.
+        # all and the compatibility spelling --graph select one category, not N from each pool.
         code, every, _ = areas("--json", "-n", "2", "--type", "all")
         code, legacy, _ = areas("--json", "-n", "2", "--graph")
         self.assertEqual(every.pop("selection"), {"domains": [], "type": "all", "ready": 10, "taken": 1, "free": 9})
         self.assertEqual(every["graph"].pop("selection"), {"to_expand": 4, "taken": 1, "free": 3})
         self.assertEqual(every, legacy)
-        self.assertEqual((len(legacy["next"]), len(legacy["graph"]["next"])), (2, 2))
+        self.assertEqual((len(legacy["next"]), len(legacy["graph"]["next"])), (2, 0))
+        self.assertEqual(legacy["allocation"]["next_type"], "formalization")
         self.assertEqual(areas("--json", "-n", "2", "--graph", "--type", "all")[1], areas("--json", "-n", "2",
                                                                                          "--type", "all")[1])
-        # --domain with --graph keeps both kinds, as all.
+        # Domain-local counts can choose graph work even when the global allocation chooses formalization.
         code, result, _ = areas("--json", "--graph", "--domain", "Chemistry")
         self.assertEqual(result["selection"]["type"], "all")
         self.assertEqual((ids(result["next"]), ids(result["graph"]["next"])),
-                         (["Chemistry/kinetics/fixation"], ["Chemistry/kinetics/rates"]))
+                         (["Chemistry/kinetics/rates"], ["Chemistry/kinetics/rates"]))
 
     def test_graph_with_another_type_is_refused_before_anything_is_read(self) -> None:
-        for kind in ("statement", "proof", "graph"):
+        for kind in ("statement", "proof", "formalization", "graph"):
             site = graph_site()
             code, err = refused(site, "--graph", "--type", kind)
             self.assertEqual(code, 2)
@@ -1337,6 +1360,200 @@ class Abbreviations(unittest.TestCase):
                     spellings = [[option[:end], *value]] + ([[f"{option[:end]}={value[0]}"]] if value else [])
                     for spelling in spellings:
                         self.assertEqual(run(graph_site(), "--json", *spelling, env=TOKEN), expected, spelling)
+
+
+class Allocation(unittest.TestCase):
+    def site(self, pulls=(), items=None, nodes=None) -> Site:
+        tasks = dict(TASKS, items=[item(101 + n, "statement", f"Allocation.f{n}") for n in range(12)]
+                     if items is None else items)
+        graph = dict(GRAPH, nodes=[node(f"GraphWork/g{n}") for n in range(5)] if nodes is None else nodes)
+        return graph_site(graph, tasks=tasks, open_pages=(list(pulls),), merged={})
+
+    def test_default_returns_graph_work_in_the_same_dispatch_field_without_a_flag(self) -> None:
+        for count in (1, 5, 20):
+            code, out, err = run(self.site(), "--json", "-n", str(count), env=TOKEN)
+            self.assertEqual((code, err), (0, ""))
+            result = json.loads(out)
+            self.assertEqual(result["allocation"]["graph_share"], {"numerator": 1, "denominator": 4})
+            self.assertEqual(result["allocation"]["next_type"], "graph")
+            self.assertTrue(result["next"])
+            self.assertTrue(all(row["phase"] == "graph" for row in result["next"]))
+            self.assertEqual([row["claim_target"] for row in result["next"]], ids(result["next"]))
+            self.assertEqual(ids(result["next"]), ids(result["graph"]["next"]))
+            self.assertLessEqual(len(result["next"]), count)
+
+    def test_sequential_claims_give_one_graph_task_per_four_for_any_count_and_alternative(self) -> None:
+        for count in (1, 5, 20):
+            pulls, kinds = [], []
+            for step in range(16):
+                code, out, err = run(self.site(pulls), "--json", "-n", str(count), env=TOKEN)
+                self.assertEqual((code, err), (0, ""))
+                result = json.loads(out)
+                selected = result["next"][-1]  # Choosing another suggestion must not dodge the category.
+                kind = "graph" if selected["phase"] == "graph" else "formalization"
+                self.assertEqual(kind, result["allocation"]["next_type"])
+                self.assertTrue(all((row["phase"] == "graph") == (kind == "graph") for row in result["next"]))
+                if kind == "formalization":
+                    self.assertEqual(result["graph"]["next"], [])
+                kinds.append(kind)
+                pulls.append(pull(300 + step, body=f"Claim: {selected['claim_target']}"))
+                if (step + 1) % 4 == 0:
+                    self.assertEqual(4 * kinds.count("graph"), step + 1)
+            self.assertEqual(kinds, ["graph", "formalization", "formalization", "formalization"] * 4)
+
+    def test_repeated_reads_do_not_reset_or_advance_the_allocation(self) -> None:
+        site = self.site([pull(400, body="GraphWork/g0")])
+        reports = [json.loads(run(site, "--json", env=TOKEN)[1]) for _ in range(3)]
+        self.assertEqual(reports[0], reports[1])
+        self.assertEqual(reports[1], reports[2])
+        self.assertEqual(reports[0]["allocation"]["next_type"], "formalization")
+
+    def test_one_unit_per_recent_claiming_pr_caps_bulk_mentions_and_repeated_rows(self) -> None:
+        tasks = [item(501 + n, "statement", f"Allocation.a{n}") for n in range(5)]
+        body = " ".join(row["article_id"] for row in tasks[:3])
+        one = pull(500, body=body)
+        result = json.loads(run(self.site([one, one], items=tasks), "--json", env=TOKEN)[1])
+        self.assertEqual(result["allocation"]["recent_work_prs"], 1)
+        self.assertEqual(result["allocation"]["recent_work"], {"formalization": 1, "graph": 0})
+        self.assertEqual(result["allocation"]["next_type"], "graph")
+        pulls = [one, pull(501, body=tasks[0]["article_id"]),
+                 pull(502, body="GraphWork/g0 GraphWork/g1"), pull(503, body="GraphWork/g1")]
+        result = json.loads(run(self.site(pulls, items=tasks), "--json", env=TOKEN)[1])
+        self.assertEqual(result["allocation"]["recent_work_prs"], 4)
+        self.assertEqual(result["allocation"]["recent_work"], {"formalization": 2, "graph": 2})
+        self.assertEqual(result["allocation"]["next_type"], "formalization")
+
+    def test_mixed_expansion_claim_counts_once_as_graph_work(self) -> None:
+        task = item(901, "statement", "Allocation.related")
+        p = pull(902, body=f"Nodes: GraphWork/g0\nTasks: {task['article_id']}")
+        result = json.loads(run(self.site([p], items=[task, item(903, "statement", "Allocation.free")]),
+                                "--json", env=TOKEN)[1])
+        self.assertEqual(result["allocation"]["recent_work"], {"formalization": 0, "graph": 1})
+        self.assertEqual(result["allocation"]["recent_work_prs"], 1)
+
+    def test_cursor_is_scoped_to_domains_after_matching_every_task(self) -> None:
+        _, local, _ = areas("--json", "--domain", "Biology/population-genetics")
+        self.assertEqual(local["allocation"]["recent_work_prs"], 1)
+        self.assertEqual(local["allocation"]["recent_work"], {"formalization": 1, "graph": 0})
+        self.assertEqual(local["allocation"]["next_type"], "graph")
+        _, wider, _ = areas("--json", "--domain", "Biology")
+        self.assertEqual(wider["allocation"]["recent_work_prs"], 2)
+        self.assertEqual(wider["allocation"]["next_type"], "formalization")
+        _, fresh, _ = areas("--json", "--domain", "Chemistry")
+        self.assertEqual(fresh["allocation"]["recent_work_prs"], 0)
+        self.assertEqual(fresh["allocation"]["next_type"], "graph")
+
+    def test_recent_cycle_does_not_rebalance_historical_or_bulk_claims(self) -> None:
+        tasks = [item(1001 + n, "statement", f"Allocation.bulk{n}") for n in range(1000)]
+        body = " ".join(row["article_id"] for row in tasks[:900])
+        old = pull(700, body=body, created_at="2026-11-19T00:00:00Z")
+        result = json.loads(run(self.site([old], items=tasks), "--json", env=TOKEN)[1])
+        self.assertEqual(result["allocation"]["recent_work_prs"], 0)
+        recent = pull(701, body=body)
+        result = json.loads(run(self.site([recent], items=tasks), "--json", env=TOKEN)[1])
+        self.assertEqual(result["allocation"]["recent_work_prs"], 1)
+        self.assertEqual(result["allocation"]["recent_work"], {"formalization": 1, "graph": 0})
+        self.assertEqual(result["allocation"]["next_type"], "graph")
+        result = json.loads(run(self.site([recent, pull(702, body="GraphWork/g0")], items=tasks),
+                                "--json", env=TOKEN)[1])
+        self.assertEqual(result["allocation"]["next_type"], "formalization")
+        self.assertEqual(next_task.allocate(30, 0, True, True)["next_type"], "graph")
+        self.assertEqual(next_task.allocate(30, 11, True, True)["next_type"], "formalization")
+        with self.assertRaises(ValueError):
+            next_task.allocate(-1, 0, True, True)
+
+    def test_feedback_prevents_synchronized_workers_locking_one_category(self) -> None:
+        for batch in (2, 4, 6, 8):
+            formal = graph = 0
+            for _ in range(40):
+                choice = next_task.allocate(formal, graph, True, True)["next_type"]
+                if choice == "graph":
+                    graph += batch
+                else:
+                    formal += batch
+            self.assertEqual(graph * 4, formal + graph)
+            self.assertGreater(formal, 0)
+        # An out-of-turn formalization claim cannot consume a graph turn forever.
+        self.assertEqual(next_task.allocate(1, 0, True, True)["next_type"], "graph")
+
+    def test_valid_empty_selected_pools_are_explicit_fallbacks_or_no_work(self) -> None:
+        result = json.loads(run(self.site(nodes=[]), "--json", env=TOKEN)[1])
+        self.assertEqual(result["allocation"]["next_type"], "formalization")
+        self.assertEqual(result["allocation"]["reason"], "graph_pool_empty")
+        result = json.loads(run(self.site([pull(600, body="GraphWork/g0")]), "--json",
+                                "--domain", "GraphWork", env=TOKEN)[1])
+        self.assertEqual(result["allocation"]["next_type"], "graph")
+        self.assertEqual(result["allocation"]["reason"], "formalization_pool_empty")
+        result = json.loads(run(self.site(), "--json", "--domain", "Nowhere", env=TOKEN)[1])
+        self.assertEqual(result["next"], [])
+        self.assertEqual(result["allocation"]["next_type"], None)
+        self.assertEqual(result["allocation"]["reason"], "no_free_tasks")
+
+    def test_empty_input_task_list_is_still_refused(self) -> None:
+        for args in ((), ("--type", "formalization"), ("--type", "statement")):
+            code, out, err = run(self.site(items=[]), "--json", *args, env=TOKEN)
+            self.assertEqual((code, out), (1, ""))
+            self.assertIn("lists no task", err)
+
+    def test_bad_or_missing_graph_data_is_not_a_silent_formalization_fallback(self) -> None:
+        for graph in ({}, dict(GRAPH, commit="d" * 40), dict(GRAPH, commit_date="bad")):
+            site = self.site(); site.pages[next_task.GRAPH_TASKS] = json.dumps(graph).encode()
+            code, out, err = run(site, "--json", env=TOKEN)
+            self.assertEqual((code, out), (1, ""))
+            self.assertTrue(err)
+            self.assertEqual(site.open_listings, [])
+        site = self.site(); del site.pages[next_task.GRAPH_TASKS]
+        self.assertEqual(run(site, "--json", env=TOKEN)[:2], (1, ""))
+
+    def test_a_node_cannot_be_in_both_work_pools(self) -> None:
+        site = self.site(nodes=[node("Algebra/t101")])
+        code, out, err = run(site, "--json", env=TOKEN)
+        self.assertEqual((code, out), (1, ""))
+        self.assertIn("both work pools", err)
+
+    def test_deploy_mismatch_is_reported_before_cross_pool_overlap(self) -> None:
+        site = self.site(nodes=[node("Algebra/t101")])
+        graph = json.loads(site.pages[next_task.GRAPH_TASKS])
+        graph["commit"] = "d" * 40
+        site.pages[next_task.GRAPH_TASKS] = json.dumps(graph).encode()
+        code, out, err = run(site, "--json", env=TOKEN)
+        self.assertEqual((code, out), (1, ""))
+        self.assertIn("site may be deploying", err)
+        self.assertNotIn("both work pools", err)
+
+    def test_missing_claim_creation_date_cannot_silently_reset_the_cursor(self) -> None:
+        site = self.site([pull(800, body="GraphWork/g0", created_at=None)])
+        code, out, err = run(site, "--json", env=TOKEN)
+        self.assertEqual((code, out), (1, ""))
+        self.assertIn("valid created_at", err)
+
+    def test_explicit_formalization_mode_keeps_the_old_pool_and_skips_graph(self) -> None:
+        site = self.site(); site.pages[next_task.GRAPH_TASKS] = b"broken"
+        code, out, err = run(site, "--json", "--type", "formalization", env=TOKEN)
+        self.assertEqual((code, err), (0, ""))
+        result = json.loads(out)
+        self.assertNotIn("allocation", result)
+        self.assertNotIn("graph", result)
+        self.assertTrue(all(row["phase"] != "graph" for row in result["next"]))
+        self.assertNotIn(next_task.GRAPH_TASKS, [url for url, _ in site.read])
+
+    def test_formalization_dispatch_uses_the_validated_article_id_as_claim_target(self) -> None:
+        task = dict(item(701, "statement", "Allocation.canonical"), claim_target="not-the-article-id")
+        result = json.loads(run(self.site(items=[task], nodes=[]), "--json", env=TOKEN)[1])
+        self.assertEqual(result["next"][0]["claim_target"], task["article_id"])
+        missing = {key: value for key, value in task.items() if key != "claim_target"}
+        result = json.loads(run(self.site(items=[missing], nodes=[]), "--json", env=TOKEN)[1])
+        self.assertEqual(result["next"][0]["claim_target"], task["article_id"])
+
+    def test_other_repositories_keep_formalization_only_default(self) -> None:
+        site = self.site()
+        with mock.patch.object(next_task, "pull_requests", return_value=[]):
+            code, out, err = run(site, "--json", "--repo", "someone/fork", env=TOKEN)
+        self.assertEqual((code, err), (0, ""))
+        result = json.loads(out)
+        self.assertNotIn("graph", result)
+        self.assertNotIn("allocation", result)
+        self.assertNotIn(next_task.GRAPH_TASKS, [url for url, _ in site.read])
 
 
 if __name__ == "__main__":

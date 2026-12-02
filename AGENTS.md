@@ -14,6 +14,8 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) and [REVIEWING.md](REVIEWING.md) before 
 | [atlas-orchestrate-fleet](.agents/skills/atlas-orchestrate-fleet/SKILL.md) | Running a fleet of agents across machines, with one manager per machine |
 | [atlas-manage-machine](.agents/skills/atlas-manage-machine/SKILL.md) | Managing the agents on one machine of a fleet |
 
+An author with no specifically assigned task or work type runs `python3 scripts/next_task.py --json` and chooses from its top-level `next`, keeping the category the picker allocates. The default targets 1/4 graph work with feedback from a recent one-unit-per-PR cohort; older holds and bulk task mentions do not create a historical deficit. Claim one task from the returned alternatives. Do not discard `phase: graph` rows or use `--type` to skip a graph turn. Use each row's `claim_target` and route graph work to `atlas-graph-pr`; a task already assigned or claimed is not repicked when the allocation changes.
+
 An author picks work related to that of other agents run by the same person, and away from work other people have claimed, claims it with a draft PR, marks the PR ready once it should pass review, and queues it once it has every approval it needs. A reviewer that is free promptly claims the review of a ready PR with a comment on it. Each then stays with that PR until it merges or closes, woken by its GitHub notifications; a reviewer works on nothing else meanwhile.
 
 Read the relevant file directly if your agent does not discover repository skills. If a source-review issue conflicts with the graph rules, follow the rules and call out the discrepancy in the PR.
