@@ -31,7 +31,8 @@ private lemma fig1Word_length : fig1Word.length = 80 := by decide
 
 private def fig1 : Fin 80 → Fin 4 := fun k => fig1Word.get (k.cast fig1Word_length.symm)
 
--- The CD matrix of period `5`, with rows `A, C, G, T`: the matrix of Fig. 1.
+-- The CD matrix of period `5`, with rows `A, C, G, T`: the matrix of Fig. 1, which lists its rows
+-- in the order `G, C, A, T`.
 private lemma cdMatrix_fig1 :
     cdMatrix fig1 5 =
       ![![11, 3, 0, 3, 2], ![2, 1, 13, 3, 4], ![3, 1, 2, 7, 10], ![0, 11, 1, 3, 0]] := by
