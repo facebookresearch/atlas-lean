@@ -9,7 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Topology.ArithmeticalSelfSimilarCompactSet
-import MathlibExt.Topology.ArithmeticalSelfSimilarCompactSetIsArithmeticalCompactSetDerivedSetIterate
+import
+  MathlibExt.Topology.ArithmeticalSelfSimilarCompactSetIsArithmeticalCompactSetDerivedSetIterate
 import MathlibExt.Topology.ArithmeticalSelfSimilarCompactSetUnionLayers
 import Mathlib.SetTheory.Ordinal.Arithmetic
 import Mathlib.Topology.Order.MonotoneConvergence
