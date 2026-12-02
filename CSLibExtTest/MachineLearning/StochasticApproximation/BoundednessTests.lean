@@ -14,7 +14,7 @@ public import CSLibExt.MachineLearning.StochasticApproximation.Boundedness
 # Tests for almost-sure boundedness of asynchronous stochastic approximation
 
 * `tB2_no_growth_weights`: the counterexample model's map admits no growth
-  weights with `β < 1`, derived by applying `ae_bounded_of_growth` to its
+  weights with `0 ≤ β < 1`, derived by applying `ae_bounded_of_growth` to its
   components; any drift between the counterexample's hypothesis forms and
   Theorem 1's fails to elaborate here;
 * `tB5a_exists_ge`, `tB5b_le`, `tB5c_boxRadius_two`: the deterministic

@@ -26,10 +26,13 @@ The proof combines `ae_scaledIterate` with two deterministic facts about the box
 running maximum `M` is unbounded, every time is followed by a start `t₀` with `M(t₀) ≤ G(t₀)`
 (eq. (14) at the growth times of `G`), and once `G` stops changing, eq. (13) bounds `M`.
 
-`exists_isAsyncIteration_not_ae_bounded` shows that Assumption 6 cannot be dropped, even though
-its inequality holds with `β = 1`: translation by one in every coordinate, without noise or
-delays and with the steps `1 / (t + 1)`, meets Assumption 1 and every other hypothesis, and its
-iterates are the harmonic partial sums. This example is not in the source.
+`exists_isAsyncIteration_not_ae_bounded` shows that Assumption 6 cannot be dropped: there exist
+an iteration map, steps, noise, delays and iterates satisfying the update, Assumption 1 and every
+other hypothesis, whose map meets the inequality of Assumption 6 with `β = 1` for every positive
+weight vector but with no positive weights, `β < 1` and `D`, and whose iterates are not almost
+surely bounded. The proof's witness is translation by one in every coordinate, without noise or
+delays and with the steps `1 / (t + 1)`; that example is not in the source, and it is not recorded
+in the statement.
 
 ## References
 
@@ -89,8 +92,9 @@ variable {m0 : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ] {
   [Finite ι] {F : (ι → ℝ) → ι → ℝ} {α w : ι → ℕ → Ω → ℝ} {τ : ι → ι → ℕ → Ω → ℕ}
   {x : ℕ → Ω → ι → ℝ} {v : ι → ℝ} {β D A B C : ℝ}
 
-/-- **Bounded running maximum** (Tsitsiklis 1994, proof of Theorem 1, p. 192). Under the
-hypotheses of `ae_bounded_of_growth`, almost surely the running weighted maximum
+/-- **Bounded running maximum** (Tsitsiklis 1994, proof of Theorem 1, p. 192). On a probability
+space with a filtration `ℱ` indexed by `ℕ`, under the hypotheses of `ae_bounded_of_growth`, almost
+surely the running weighted maximum
 `M(t) = max_{s ≤ t} ‖x(s)‖_v` (eq. (12)) is bounded above. -/
 theorem ae_bddAbove_runMax
     (hx : IsAsyncIteration F α w τ x) (hτ_le : ∀ i j t ω, τ i j t ω ≤ t)
@@ -124,8 +128,9 @@ theorem ae_bddAbove_runMax
     obtain ⟨t, rfl⟩ := hy
     exact le_one_add_mul_boxRadius_of_forall_eq hG₀ hε hfreeze t
 
-/-- **Tsitsiklis (1994), Theorem 1.** For finitely many coordinates, let `x` follow the
-asynchronous update with nonfuture reads, with `x 0`, `α`, `τ` and `w` measurable as in
+/-- **Tsitsiklis (1994), Theorem 1.** On a probability space with a filtration `ℱ` indexed by
+`ℕ`, for finitely many coordinates, let `x` follow the asynchronous update with nonfuture reads,
+with `x 0`, `α`, `τ` and `w` measurable as in
 Assumption 2(a)-(c), noise satisfying Assumption 2(d)-(e) in the form `IsCenteredNoise` with the
 envelope `A + B * M₁(t) ^ 2`, steps in `[0, 1]`, Assumption 3 (divergent step sums, every
 squared-step partial sum at most the deterministic `C`), Assumption 6 (positive weights `v`,
@@ -260,12 +265,13 @@ private theorem sa_b_centered_of_zero {m0 : MeasurableSpace Ω} (μ : Measure Ω
     rw [h1, h2, MeasureTheory.condLExp_zero]
 
 /-- **Assumption 6 cannot be dropped.** On every filtered probability space and for every finite
-nonempty index type, translation by one (`F y = y + 1` in every coordinate), zero noise, no
-delays (`τ = t`), the steps `α t = 1 / (t + 1)` and the iterates `x t = ∑ s < t, 1 / (s + 1)`
-satisfy the update, Assumption 1 and every hypothesis of `ae_bounded_of_growth` other than
-Assumption 6 (with `A = B = 0` and `C = 2`). The inequality of Assumption 6 holds with `β = 1`
-for every positive weight vector, no positive weights, `β < 1` and `D` satisfy it, and the
-iterates are not almost surely bounded. This example is not in the source. -/
+nonempty index type, there exist an iteration map, steps, noise, delays and iterates that satisfy
+the update, Assumption 1 and every hypothesis of `ae_bounded_of_growth` other than Assumption 6
+(with `A = B = 0` and `C = 2`), whose map meets the inequality of Assumption 6 with `β = 1` for
+every positive weight vector but with no positive weights, `β < 1` and `D`, and whose iterates are
+not almost surely bounded. The proof's witness is translation by one in every coordinate, zero
+noise, no delays and the steps `1 / (t + 1)`, whose iterates are the harmonic partial sums; that
+witness is not recorded in the statement, and the example is not in the source. -/
 theorem exists_isAsyncIteration_not_ae_bounded {m0 : MeasurableSpace Ω} (μ : Measure Ω)
     [IsProbabilityMeasure μ] (ℱ : Filtration ℕ m0) [Finite ι] [Nonempty ι] :
     ∃ (F : (ι → ℝ) → ι → ℝ) (α w : ι → ℕ → Ω → ℝ) (τ : ι → ι → ℕ → Ω → ℕ)
