@@ -38,13 +38,13 @@ example : IsDenseUnder suffixClosure startsTrue :=
 example : IsDenseUnder infixClosure startsTrue :=
   isDenseUnder_iff.mpr fun w => mem_infixClosure_iff.mpr ⟨[true], [], by simpa using prepend_true w⟩
 
-example : ¬ IsDenseUnder prefixClosure startsTrue := by
+example : ¬ IsDenseUnder (fun L => rightQuotientLang L ⊤) startsTrue := by
   intro h
-  obtain ⟨w, hw⟩ := mem_prefixClosure_iff.mp (isDenseUnder_iff.mp h [false])
+  obtain ⟨w, _, hw⟩ := mem_rightQuotientLang.mp (isDenseUnder_iff.mp h [false])
   exact not_startsTrue w hw
 
-example : IsDenseUnder prefixClosure endsTrue :=
-  isDenseUnder_iff.mpr fun w => mem_prefixClosure_iff.mpr ⟨[true], append_true w⟩
+example : IsDenseUnder (fun L => rightQuotientLang L ⊤) endsTrue :=
+  isDenseUnder_iff.mpr fun w => mem_rightQuotientLang.mpr ⟨[true], trivial, append_true w⟩
 
 example : ¬ IsDenseUnder id endsTrue := by
   intro h
@@ -61,8 +61,8 @@ example : ¬ IsDenseUnder infixClosure (⊥ : Language Empty) := by
   obtain ⟨_, _, hmem⟩ := mem_infixClosure_iff.mp (isDenseUnder_iff.mp h [])
   exact hmem
 
-example : ([] : List Bool) ∈ prefixClosure ({[true]} : Language Bool) :=
-  mem_prefixClosure_iff.mpr ⟨[true], rfl⟩
+example : ([] : List Bool) ∈ rightQuotientLang ({[true]} : Language Bool) ⊤ :=
+  mem_rightQuotientLang_top_iff_prefix.mpr ⟨[true], rfl, List.nil_prefix⟩
 
 example : ([] : List Bool) ∈ suffixClosure ({[true]} : Language Bool) :=
   mem_suffixClosure_iff.mpr ⟨[true], rfl⟩
