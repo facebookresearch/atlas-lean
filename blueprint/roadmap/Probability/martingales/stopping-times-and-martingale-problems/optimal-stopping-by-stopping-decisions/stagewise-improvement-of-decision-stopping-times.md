@@ -1,6 +1,6 @@
 # Stage-wise improvement of stopping times built from decisions
 
-In the setting of [stopping times built from stopping decisions](decision-stopping-times.md), assume (M) and let
+In the setting of [stopping times built from stopping decisions](decision-stopping-times.md), let
 $n \in \{0, 1, \dots, N - 1\}$ and let
 
 $$
@@ -29,7 +29,7 @@ a version of $E[g(\tau_{n+1}, X_{\tau_{n+1}}) \mid X_n]$.
 - [Conditional expectation](../../../foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
 - [The conditional expectation has the integrals of the function over the conditioning σ-field](../../../foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/set-integral-cond-exp.md)
 
-Put $G = g(\tau_{n+1}, X_{\tau_{n+1}})$. Since $\tau_{n+1}$ is determined by $X_{n+1}, \dots, X_N$, $G = \Phi(X_{n+1}, \dots, X_N)$ for a measurable $\Phi$, and $G$ is integrable because $|G| \le \sum_{m=n+1}^{N}|g(m, X_m)|$. Its conditional expectation given $\sigma(X_n)$ has a $\sigma(X_n)$-measurable real version; as $\mathbb{R}$ is a nonempty standard Borel space and $\sigma(X_n)$ is the $\sigma$-algebra pulled back along $X_n$, the Doob–Dynkin lemma gives a measurable $h_n$ with that version equal to $h_n(X_n)$, and by (M) $h_n(X_n)$ is also a version of $E[G \mid \mathcal F_n]$. Hence $E[G\mathbf 1_B] = E[h_n(X_n)\mathbf 1_B]$ for every $B \in \mathcal F_n$.
+Put $G = g(\tau_{n+1}, X_{\tau_{n+1}})$. Since $\tau_{n+1}$ is determined by $X_{n+1}, \dots, X_N$, $G = \Phi(X_{n+1}, \dots, X_N)$ for a measurable $\Phi$, and $G$ is integrable because $|G| \le \sum_{m=n+1}^{N}|g(m, X_m)|$. Its conditional expectation given $\sigma(X_n)$ has a $\sigma(X_n)$-measurable real version; as $\mathbb{R}$ is a nonempty standard Borel space and $\sigma(X_n)$ is the $\sigma$-algebra pulled back along $X_n$, the Doob–Dynkin lemma gives a measurable $h_n$ with that version equal to $h_n(X_n)$, and by the Markov property of $X$, in the form Becker, Cheridito and Jentzen use in the proof of their Theorem 1 (p. 4), $h_n(X_n)$ is also a version of $E[G \mid \mathcal F_n]$. Hence $E[G\mathbf 1_B] = E[h_n(X_n)\mathbf 1_B]$ for every $B \in \mathcal F_n$.
 
 Let $f_n = \mathbf 1_{\{g(n, \cdot) \ge h_n\}}$, measurable, and $A = \{f_n(X_n) = 1\} \in \mathcal F_n$. Then $\tau_n = n$ on $A$ and $\tau_n = \tau_{n+1}$ off $A$, so
 $E\,g(\tau_n, X_{\tau_n}) = E[g(n, X_n)\mathbf 1_A] + E[h_n(X_n)\mathbf 1_{A^c}] = E\max(g(n, X_n), h_n(X_n)) = E\,G + E\bigl(g(n, X_n) - h_n(X_n)\bigr)^{+}$.
@@ -40,4 +40,4 @@ Taking the supremum over $\tau \in \mathcal T_n$ gives $V_n \le E\,g(\tau_n, X_{
 
 ## Sources
 
-- S. Becker, P. Cheridito and A. Jentzen, "Deep optimal stopping", *Journal of Machine Learning Research* 20(74):1–25, 2019, <https://jmlr.org/papers/v20/18-232.html>, Theorem 1 and its proof (the Doob–Dynkin lemma gives $h_n$; the Markov property, used there in the form (M), makes $h_n(X_n)$ a version of the conditional expectation given $\mathcal F_n$; the comparison with an arbitrary $\tau \in \mathcal T_n$ uses $\tilde\tau = \tau_{n+1}\mathbb 1_{\{\tau = n\}} + \tau\mathbb 1_{\{\tau \ne n\}} \in \mathcal T_{n+1}$).
+- S. Becker, P. Cheridito and A. Jentzen, "Deep optimal stopping", *Journal of Machine Learning Research* 20(74):1–25, 2019, <https://jmlr.org/papers/v20/18-232.html>, Theorem 1 and its proof (the Doob–Dynkin lemma gives $h_n$; the Markov property makes $h_n(X_n)$ a version of the conditional expectation given $\mathcal F_n$; the comparison with an arbitrary $\tau \in \mathcal T_n$ uses $\tilde\tau = \tau_{n+1}\mathbb 1_{\{\tau = n\}} + \tau\mathbb 1_{\{\tau \ne n\}} \in \mathcal T_{n+1}$).

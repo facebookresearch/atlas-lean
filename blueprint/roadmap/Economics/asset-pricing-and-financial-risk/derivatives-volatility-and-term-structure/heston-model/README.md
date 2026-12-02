@@ -2,7 +2,7 @@
 
 The Heston model describes a log-price $X$ with stochastic variance $Y$ following a square-root (Cox–Ingersoll–Ross)
 diffusion: $dX_t = -\frac12Y_t\,dt + \sqrt{Y_t}\,dW_t$ and $dY_t = \kappa(\theta - Y_t)\,dt + \sigma\sqrt{Y_t}\,dZ_t$ with
-$d\langle W, Z\rangle_t = \rho\,dt$, with $\kappa, \theta, \sigma > 0$, $|\rho| < 1$, $Y_0 > 0$ and zero interest rates. The card also
+$d\langle W, Z\rangle_t = \rho\,dt$, with $\kappa, \theta, \sigma > 0$, $|\rho| < 1$, $\kappa > \rho\sigma$, $Y_0 > 0$ and zero interest rates and dividends. The card also
 defines the explicit function $\Lambda$ and its Legendre transform $\Lambda^*$, which Forde, Jacquier and Lee use as the limiting cumulant
 generating function in their small-time analysis.
 

@@ -1,8 +1,8 @@
 # Affine and polynomial processes
 
 Markov processes whose transforms or moments are explicit: affine processes, whose characteristic functions are
-exponential-affine in the initial state, and polynomial processes, whose semigroups map polynomials of each degree to
-polynomials of the same degree.
+exponential-affine in the initial state, and polynomial processes, whose semigroups map the polynomials of degree at most $k$
+into themselves for each $k$.
 
 - [Regular affine processes](regular-affine-processes/README.md)
 - [Affine processes on positive semidefinite matrices](affine-processes-on-positive-semidefinite-matrices/README.md)

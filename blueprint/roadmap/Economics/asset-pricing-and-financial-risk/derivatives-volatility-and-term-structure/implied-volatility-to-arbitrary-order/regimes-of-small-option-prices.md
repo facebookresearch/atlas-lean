@@ -18,9 +18,6 @@ asymptotic statements refer to $\theta \to \infty$, and $a = O(b)$ means $\limsu
   $\max(0, \log(1/k)) = o(L_-)$;
 - *Case $(+)$* if $C_+(k, V) \to 0$, that is $L_+ := \log(1/C_+(k, V)) \to \infty$.
 
-Case $(-)$ covers large strikes at a fixed expiry and fixed strikes at short expiries; Case $(+)$ covers fixed strikes at long
-expiries.
-
 ## Depends on
 
 - [Implied total variance](../implied-total-variance/implied-total-variance.md)

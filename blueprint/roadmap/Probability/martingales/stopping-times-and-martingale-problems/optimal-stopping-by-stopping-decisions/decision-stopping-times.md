@@ -2,11 +2,7 @@
 
 Let $N$ and $d$ be positive integers and $X = (X_n)_{n=0}^{N}$ an $\mathbb{R}^d$-valued discrete-time Markov process on a
 probability space $(\Omega, \mathcal F, P)$, with $\mathcal F_n = \sigma(X_0, \dots, X_n)$: for every $n < N$ and bounded Borel $f$,
-$E[f(X_{n+1}) \mid \mathcal F_n] = E[f(X_{n+1}) \mid X_n]$ almost surely. The theorems of this card also use the following
-additional assumption on $X$, which is not derived here from the Markov property above:
-
-**Assumption (M).** For every $n < N$ and every measurable $\Phi : (\mathbb{R}^d)^{N-n} \to \mathbb{R}$ with $E|\Phi(X_{n+1}, \dots, X_N)| < \infty$,
-$E[\Phi(X_{n+1}, \dots, X_N) \mid \mathcal F_n] = E[\Phi(X_{n+1}, \dots, X_N) \mid \sigma(X_n)]$ almost surely.
+$E[f(X_{n+1}) \mid \mathcal F_n] = E[f(X_{n+1}) \mid X_n]$ almost surely.
 
 An *$X$-stopping time* is a random variable $\tau : \Omega \to \{0, 1, \dots, N\}$ with $\{\tau = n\} \in \mathcal F_n$ for every $n$; for
 $0 \le n \le N$ let $\mathcal T_n$ be the set of $X$-stopping times with $n \le \tau \le N$. With the index set $\{0, \dots, N\}$ and the
@@ -38,4 +34,4 @@ None. That $\tau_n$ is a stopping time in $\mathcal T_n$ is immediate from the f
 
 ## Sources
 
-- S. Becker, P. Cheridito and A. Jentzen, "Deep optimal stopping", *Journal of Machine Learning Research* 20(74):1–25, 2019, <https://jmlr.org/papers/v20/18-232.html>, Section 2: the set-up, problem (1), the integrability condition (2), the auxiliary problems (4), the representation (5) with its footnote on the empty product, and the statement that (5) defines a stopping time in $\mathcal T_n$. The source assumes that $X$ is a Markov process and, in the proof of its Theorem 1, uses it in the form (M) (conditioning an integrable function of the future path on $\mathcal F_n$ reduces to conditioning on $X_n$). This page states (M) as a separate assumption instead of deriving it from the one-step Markov property.
+- S. Becker, P. Cheridito and A. Jentzen, "Deep optimal stopping", *Journal of Machine Learning Research* 20(74):1–25, 2019, <https://jmlr.org/papers/v20/18-232.html>, Section 2: the set-up, problem (1), the integrability condition (2), the auxiliary problems (4), the representation (5) with its footnote on the empty product, and the statement that (5) defines a stopping time in $\mathcal T_n$. The source assumes that $X$ is a Markov process; in the proof of its Theorem 1 (p. 4) it uses the Markov property in the form that an integrable measurable function of $X_{n+1}, \dots, X_N$ has the same conditional expectation given $\mathcal F_n$ as given $X_n$.

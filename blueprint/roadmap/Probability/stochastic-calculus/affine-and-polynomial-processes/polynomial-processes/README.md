@@ -1,7 +1,8 @@
 # Polynomial processes
 
-A time-homogeneous Markov process on a closed set $S \subseteq \mathbb{R}^n$ is $m$-polynomial if its semigroup maps polynomials of
-degree at most $k$ to polynomials of degree at most $k$, for every $k \le m$, continuously in time at $0$; it is polynomial if this
+A time-homogeneous Markov process on a closed set $S \subseteq \mathbb{R}^n$, possibly killed, is $m$-polynomial if, for every $k \le m$, its
+semigroup is finite on the absolute values of polynomials of degree at most $k$ and maps those polynomials to polynomials of degree at
+most $k$, continuously in time at $0$; it is polynomial if this
 holds for every $m$. Such processes are studied through their extended generator, the operator that compensates $f(X_t)$ into a
 local martingale.
 

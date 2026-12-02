@@ -1,6 +1,6 @@
 # An optimal stopping time made of stopping decisions
 
-In the setting of [stopping times built from stopping decisions](decision-stopping-times.md), assume (M). Then there are measurable
+In the setting of [stopping times built from stopping decisions](decision-stopping-times.md), there are measurable
 functions $f_0, f_1, \dots, f_N : \mathbb{R}^d \to \{0, 1\}$ with $f_N \equiv 1$ such that for every $n \in \{0, \dots, N\}$
 the stopping time $\tau_n = \sum_{m=n}^{N} m\,f_m(X_m)\prod_{j=n}^{m-1}(1 - f_j(X_j))$ is optimal in $\mathcal T_n$:
 $E\,g(\tau_n, X_{\tau_n}) = V_n$. In particular
@@ -20,7 +20,7 @@ point $x_0$, then $f_0$ enters only through the value $f_0(x_0) \in \{0, 1\}$.
 
 - [Stage-wise improvement of stopping times built from decisions](stagewise-improvement-of-decision-stopping-times.md)
 
-Backward induction. With $f_N \equiv 1$, $\tau_N = N$ is the only element of $\mathcal T_N$, so $E\,g(\tau_N, X_{\tau_N}) = V_N$. If $f_{n+1}, \dots, f_N$ are chosen with $E\,g(\tau_m, X_{\tau_m}) = V_m$ for $m > n$, the stage-wise improvement (under (M)) gives $f_n$ with $E\,g(\tau_n, X_{\tau_n}) \ge V_n - (V_{n+1} - V_{n+1}) = V_n$, and $E\,g(\tau_n, X_{\tau_n}) \le V_n$ because $\tau_n \in \mathcal T_n$; choosing $f_n$ leaves $\tau_m$, $m > n$, unchanged. The formula for $\tau$ is $\tau_0$ with the $m = 0$ term vanishing.
+Backward induction. With $f_N \equiv 1$, $\tau_N = N$ is the only element of $\mathcal T_N$, so $E\,g(\tau_N, X_{\tau_N}) = V_N$. If $f_{n+1}, \dots, f_N$ are chosen with $E\,g(\tau_m, X_{\tau_m}) = V_m$ for $m > n$, the stage-wise improvement gives $f_n$ with $E\,g(\tau_n, X_{\tau_n}) \ge V_n - (V_{n+1} - V_{n+1}) = V_n$, and $E\,g(\tau_n, X_{\tau_n}) \le V_n$ because $\tau_n \in \mathcal T_n$; choosing $f_n$ leaves $\tau_m$, $m > n$, unchanged. The formula for $\tau$ is $\tau_0$ with the $m = 0$ term vanishing.
 
 ## Sources
 

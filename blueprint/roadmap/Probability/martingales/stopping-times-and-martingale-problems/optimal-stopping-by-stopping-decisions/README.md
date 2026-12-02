@@ -1,18 +1,17 @@
 # Optimal stopping by sequences of stopping decisions
 
-This card is about discrete time with a finite horizon $N$. Let $X_0, \dots, X_N$ be a Markov process in $\mathbb{R}^d$ that also satisfies Assumption (M) of the definition page
-(conditioning an integrable function of the future path on the past reduces to conditioning on the present state), and let
-$g(n, X_n)$ be an integrable reward. Under (M), a stopping time built from measurable 0-1 decision functions $f_{n+1}, \dots, f_N$ of
-the current state can be extended by one more decision function $f_n$ so that the loss against the optimal value $V_n$ is no larger
-than the loss of the given stopping time against $V_{n+1}$; by backward induction, an optimal stopping time is a sequence of such
-decisions.
+This card is about discrete time with a finite horizon $N$. Let $X_0, \dots, X_N$ be a Markov process in $\mathbb{R}^d$ with respect to its
+natural filtration, let $g(n, X_n)$ be an integrable reward, and let $V_n$ be the supremum of $E\,g(\tau, X_\tau)$ over the stopping times $\tau$
+with $n \le \tau \le N$. A stopping time built from measurable 0-1 decision functions $f_{n+1}, \dots, f_N$ of the current state can be
+extended by one more decision function $f_n$ so that the loss against $V_n$ is no larger than the loss of the given stopping time against
+$V_{n+1}$; by backward induction, an optimal stopping time is a sequence of such decisions.
 
 ## Idea
 
-Under (M), the conditional expected reward of continuing with the decisions already chosen for later dates is a function of the
+By the Markov property, the conditional expected reward of continuing with the decisions already chosen for later dates is a function of the
 current state, so the decision at each date compares two functions of the current state. Becker, Cheridito and Jentzen represent each
 0-1 decision by a neural network and train the networks backward from the last date; the theorems on this card show that restricting
-to stopping times of this form loses nothing under (M).
+to stopping times of this form loses nothing.
 
 ## Statements
 

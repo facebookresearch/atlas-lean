@@ -1,7 +1,8 @@
 # Lognormal stochastic volatility model
 
-In the lognormal stochastic volatility model the forward price and its volatility follow $dF_t = \sigma_tF_t\,dW_t$ and
-$d\sigma_t = \alpha\sigma_t\,dZ_t$ with $Z = \rho W + \sqrt{1 - \rho^2}\,B$: the volatility is a geometric Brownian motion
+In the lognormal stochastic volatility model, driven by a standard two-dimensional Brownian motion $(W, B)$, the forward price and its
+volatility follow $dF_t = \sigma_tF_t\,dW_t$ and $d\sigma_t = \alpha\sigma_t\,dZ_t$ with $Z = \rho W + \sqrt{1 - \rho^2}\,B$, where $\alpha > 0$,
+$\rho \in [-1, 1]$ and the initial values $F_0$ and $\sigma_0$ are positive: the volatility is a geometric Brownian motion
 correlated with the price, made precise by explicit stochastic exponentials. For every correlation the forward price is a
 positive integrable supermartingale.
 

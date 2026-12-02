@@ -1,7 +1,7 @@
 # Nearly unstable Hawkes processes
 
-A Hawkes process is a counting process whose intensity is a baseline rate plus a sum of kernel contributions from its past
-jumps, $\lambda_t = \mu + \int_0^t\varphi(t - s)\,dN_s$. When the kernel's mass $\|\varphi\|_1$ tends to $1$ the process is called nearly
+A Hawkes process is a counting process $N$ with $N_0 = 0$ whose intensity is a baseline rate $\mu > 0$ plus a sum of kernel
+contributions from its past jumps, $\lambda_t = \mu + \int_0^t\varphi(t - s)\,dN_s$, for a measurable kernel $\varphi \ge 0$ with $\|\varphi\|_1 < \infty$. When the kernel's mass $\|\varphi\|_1$ tends to $1$ the process is called nearly
 unstable. This card defines Hawkes processes and the heavy-tailed nearly unstable sequences, with kernel tails of order
 $x^{-1-\alpha}$, $\alpha \in (0, 1)$, together with their rescaled counting and intensity processes.
 
@@ -13,8 +13,8 @@ sequences on this card; Jaisson and Rosenbaum study the limits of the rescaled p
 
 ## Statements
 
-- [Hawkes process](hawkes-process.md)
 - [Nearly unstable heavy-tailed Hawkes sequence](nearly-unstable-heavy-tailed-hawkes-sequence.md)
+- [Hawkes process](hawkes-process.md)
 
 ## Sources
 

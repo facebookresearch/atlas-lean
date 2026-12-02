@@ -1,4 +1,4 @@
-# Mimicking Itô processes
+# Updating functions and path-dependent SDEs
 
 An updating function $\Phi$ turns an initial state $e$ in a Polish space $E$ and a continuous path $x$ started at $0$ into a
 continuous path in $E$, nonanticipatively and with a pathwise Markov property: the future of $\Phi(e, x)$ after time $t$ depends

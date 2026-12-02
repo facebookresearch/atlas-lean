@@ -1,9 +1,12 @@
 # Polynomial diffusions
 
-For a diffusion $dX_t = b(X_t)\,dt + \sigma(X_t)\,dW_t$ on a state space $E \subseteq \mathbb{R}^d$ whose drift is affine and whose
-diffusion matrix $a = \sigma\sigma^{\top}$ is quadratic in the state, the generator $\mathcal G f = \frac12\mathrm{Tr}(a\nabla^2f) + b^{\top}\nabla f$ maps
-polynomials of each degree on $E$ to polynomials of the same degree. A second-order operator does so for every degree as soon
-as it does so for degrees one and two, which happens exactly when its coefficients are quadratic and affine on $E$.
+Let $E \subseteq \mathbb{R}^d$ be a state space, $a$ a map into the symmetric $d \times d$ matrices whose entries are polynomials of degree at most $2$, $b$ a vector field
+whose entries are polynomials of degree at most $1$, and $\mathcal G f = \frac12\mathrm{Tr}(a\nabla^2f) + b^{\top}\nabla f$. If $\mathcal G$ is well defined on the polynomials on $E$, that is,
+$\mathcal G f = 0$ on $E$ for every polynomial $f$ that vanishes on $E$, then $\mathcal G$ maps the polynomials on $E$ of degree at most $n$ into
+themselves for every $n$, and a polynomial diffusion on $E$ is an $E$-valued solution of $dX_t = b(X_t)\,dt + \sigma(X_t)\,dW_t$ with
+$\sigma\sigma^{\top} = a$ on $E$. For a second-order operator that is well defined on the polynomials on $E$, mapping the polynomials of degree
+at most $n$ into themselves for every $n$ is equivalent to doing so for $n = 1$ and $n = 2$, and to its coefficients
+restricted to $E$ being polynomials of degree at most $2$ (second-order part) and at most $1$ (first-order part).
 
 ## Idea
 
