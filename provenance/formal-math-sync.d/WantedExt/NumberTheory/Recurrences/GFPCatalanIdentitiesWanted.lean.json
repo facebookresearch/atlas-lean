@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/NumberTheory/Recurrences/GFPCatalanIdentitiesWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "cc690fbedb74515dc0661cf69857861a320e67b016312e5194e9720c59d80f99", "rationale": "Document the boundary case of the existing Stewart integral statement.", "upstream_sha256": "b491968d47747c4e6d6cfdebed0a4e338c59f5559ea926bc61f71e575873f6c5"}
+    {"path": "WantedExt/NumberTheory/Recurrences/GFPCatalanIdentitiesWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8be9487a4960698f63354cd343576b63b7309e1752440dfddf4ff5fffe69ea80", "rationale": "Document the boundary case of the existing Stewart integral statement. Move that statement and its boundary-case documentation to the proved FibonacciStewartIntegral module and publicly re-export it here; the other wanted statements are unchanged.", "upstream_sha256": "b491968d47747c4e6d6cfdebed0a4e338c59f5559ea926bc61f71e575873f6c5"}
   ]
 }
