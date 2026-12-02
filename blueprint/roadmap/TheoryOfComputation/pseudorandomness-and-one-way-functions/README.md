@@ -29,3 +29,5 @@ Complexity-theoretic foundations of cryptography and derandomization: one-way fu
   foundations: pseudorandom functions, semantically secure encryption (Goldwasser–Micali) and
   zero-knowledge proofs.
 - [Derandomization](derandomization/README.md)
+
+- [Real sample entropy](real-sample-entropy/README.md)
