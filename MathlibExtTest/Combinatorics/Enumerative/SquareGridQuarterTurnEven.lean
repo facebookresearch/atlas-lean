@@ -20,7 +20,9 @@ private theorem r01 : cellR 2 (0, 1) = (0, 0) := by rw [cellR_apply]; decide
 
 -- The four listed cells exhaust the board; the edge equations force a fixed
 -- two-color assignment to be constant. Both constant assignments work.
-example : Fintype.card {F : ZMod 2 × ZMod 2 → Bool // ∀ c, F (cellR 2 c) = F c} = 2 := by
+example : fixedTilingCount (cellR 2) (1 : Equiv.Perm Bool) = 2 := by
+  rw [fixedTilingCount_eq_card_filter, ← Fintype.card_subtype]
+  change Fintype.card {F : ZMod 2 × ZMod 2 → Bool // ∀ c, F (cellR 2 c) = F c} = 2
   let e : {F : ZMod 2 × ZMod 2 → Bool // ∀ c, F (cellR 2 c) = F c} ≃ Bool :=
     { toFun := fun F => F.val (0, 0)
       invFun := fun b => ⟨fun _ => b, fun _ => rfl⟩
