@@ -12,33 +12,43 @@ import MathlibExt.GroupTheory.GraphFreeAction
 import Mathlib.Algebra.Group.TypeTags.Finite
 import Mathlib.Data.ZMod.Basic
 
-open MetaMathlibExt
+open MetaMathlibExt CerednikDrinfeld.Mumford
 
 private abbrev C2 := Multiplicative (ZMod 2)
 private abbrev tau : C2 := Multiplicative.ofAdd 1
+
+local instance {V : Type*} [MulAction C2 V] : GraphAction C2 (⊥ : SimpleGraph V) where
+  smul_adj := by simp
+
+local instance : GraphAction C2 (⊤ : SimpleGraph C2) where
+  smul_adj g {_ _} h := by simpa using h
 
 -- In the regular action, the nonidentity translation swaps the two vertices.
 example : ∀ v : C2, tau • v ≠ v := by decide
 
 private theorem tau_swaps : tau • (1 : C2) = tau ∧ tau • tau = 1 := by decide
 
-example : Sym2.map (tau • ·) s((1 : C2), tau) = s((1 : C2), tau) := by
-  rw [Sym2.map_mk, Sym2.eq_iff]
-  exact Or.inr tau_swaps
+private def edge01 : (⊤ : SimpleGraph C2).Dart :=
+  ⟨(1, tau), by simp [show (1 : C2) ≠ tau by decide]⟩
+
+private theorem tau_reverses : tau • edge01 = edge01.symm := by
+  apply SimpleGraph.Dart.ext
+  refine Prod.ext ?_ ?_
+  · simpa only [smul_dart_fst, SimpleGraph.Dart.fst_symm, edge01] using tau_swaps.1
+  · rw [smul_dart_snd]
+    exact tau_swaps.2
+
+example : (tau • edge01).edge = edge01.edge := by rw [tau_reverses, SimpleGraph.Dart.edge_symm]
 
 -- The edgeless graph imposes no additional constraint on this free vertex action.
 example : IsFreeGraphAction C2 (⊥ : SimpleGraph C2) := by
-  apply isFreeGraphAction_iff.mpr
-  exact ⟨by simp, inferInstance, by simp⟩
+  refine isFreeGraphAction_iff.mpr ⟨inferInstance, fun _ d => ?_⟩
+  exact ((SimpleGraph.bot_adj _ _).mp d.adj).elim
 
--- The action preserves the one-edge graph, but its unordered edge is fixed by `tau`.
-example : ∀ g u v : C2, (⊤ : SimpleGraph C2).Adj (g • u) (g • v) ↔ (⊤ : SimpleGraph C2).Adj u v := by
-  simp
-
+-- The same action on the one-edge graph fails freeness because it reverses the dart.
 example : ¬ IsFreeGraphAction C2 (⊤ : SimpleGraph C2) := by
   intro h
-  have hAdj : (⊤ : SimpleGraph C2).Adj 1 tau := by simp [show (1 : C2) ≠ tau by decide]
-  exact (isFreeGraphAction_iff.mp h).2.2 tau hAdj tau_swaps.1 tau_swaps.2
+  exact (isFreeGraphAction_iff.mp h).2 tau edge01 tau_reverses
 
 section
 
@@ -50,29 +60,13 @@ local instance : MulAction C2 PUnit where
 -- Even an edgeless graph cannot be free when a nonidentity element fixes a vertex.
 example : ¬ IsFreeGraphAction C2 (⊥ : SimpleGraph PUnit) := by
   intro h
-  have := (isFreeGraphAction_iff.mp h).2.1
+  have := (isFreeGraphAction_iff.mp h).1
   exact (by decide : tau ≠ (1 : C2)) (IsCancelSMul.eq_one_of_smul (g := tau) (x := PUnit.unit) rfl)
 
 end
 
-private abbrev C4 := Multiplicative (ZMod 4)
-private abbrev step4 : C4 := Multiplicative.ofAdd 1
-private abbrev shift4 : C4 := Multiplicative.ofAdd 2
-private def singleEdge4 : SimpleGraph C4 := SimpleGraph.fromEdgeSet {s(1, step4)}
-
--- Translation by 2 sends the edge {0,1} to the non-edge {2,3}.
-example : ¬ IsFreeGraphAction C4 singleEdge4 := by
-  have hEdge : singleEdge4.Adj 1 step4 := by
-    simp [singleEdge4, SimpleGraph.fromEdgeSet_adj, show (1 : C4) ≠ step4 by decide]
-  have hNonedge : ¬ singleEdge4.Adj (shift4 • 1) (shift4 • step4) := by
-    simp only [singleEdge4, SimpleGraph.fromEdgeSet_adj, Set.mem_singleton_iff, Sym2.eq_iff]
-    decide
-  intro h
-  exact hNonedge (((isFreeGraphAction_iff.mp h).1 shift4 1 step4).mpr hEdge)
-
 -- With no vertices, even a nontrivial group acts freely on the empty graph.
 example [MulAction C2 Empty] : IsFreeGraphAction C2 (⊥ : SimpleGraph Empty) := by
-  apply isFreeGraphAction_iff.mpr
-  refine ⟨fun _ u => u.elim, isCancelSMul_iff_stabilizer_eq_bot.mpr fun u => u.elim, ?_⟩
-  intro _ u
-  exact u.elim
+  refine isFreeGraphAction_iff.mpr ⟨isCancelSMul_iff_stabilizer_eq_bot.mpr fun u => u.elim, ?_⟩
+  intro _ d
+  exact d.fst.elim
