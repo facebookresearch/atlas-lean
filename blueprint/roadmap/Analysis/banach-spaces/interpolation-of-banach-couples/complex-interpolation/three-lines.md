@@ -17,7 +17,10 @@ scalar maximum principle to continuous linear functionals yields the vector-valu
 
 ## Sources
 
-- Jöran Bergh and Jörgen Löfström, *Interpolation Spaces: An Introduction*, for the scalar
+- Jöran Bergh and Jörgen Löfström, *Interpolation Spaces: An Introduction*, Springer-Verlag,
+  1976, [Some Classical Theorems](https://link.springer.com/chapter/10.1007/978-3-642-66451-9_1),
+  for the scalar
   three-lines inequality.
 - The mathlib Community, [*mathlib4*](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Hadamard.lean),
   for the normed-complex-space form, including boundary points and incomplete targets.
+- [Edition and statement-source evidence](../../../../../sources/classical-functional-analysis-source-evidence.md).

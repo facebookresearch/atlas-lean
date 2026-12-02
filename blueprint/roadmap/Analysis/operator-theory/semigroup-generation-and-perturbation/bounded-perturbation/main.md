@@ -25,7 +25,7 @@ The time-simplex factor $t^n/n!$ controls the series and its original-norm growt
 
 ## Depends on
 
-- [Semigroups, generators and growth bounds](../hille-yosida/main.md)
+- [Hille–Yosida generation with an exponential growth bound](../hille-yosida/main.md)
 
 ## Proof depends on
 
