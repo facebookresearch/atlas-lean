@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.GeneralizedHofstadterOrderHofLEqAddHofCount
+import MathlibExt.NumberTheory.GeneralizedHofstadterOrderHofLIterateBasic
 import Mathlib.Data.Nat.Find
 
 /-!
@@ -17,6 +18,9 @@ import Mathlib.Data.Nat.Find
 For `k ≥ 1` and every natural number `j`, the `j`th iterates of `hofstadterF k` and
 `hofL k` form a Galois connection, with `hofstadterF k` iterated `j` times as the left
 adjoint. Composing the left adjoint with the right adjoint gives the identity.
+
+For each `k ≥ 1` and `j ≤ k`, the Galois connection also gives the shifted
+comparison $F_{k+1}^{j+1}(n) \le F_k^j(n)$ for every natural number $n$.
 
 For one iterate, we identify `hofL k m` as the predecessor of the first index at which
 `hofstadterF k` exceeds `m`. This uses the recurrence for `hofstadterF` and the formula
@@ -35,6 +39,11 @@ at the images of $n$ under these iterates. In clause (d), as in the contrapositi
 clause (c), the evaluation is at $F_k^j(n)$, not at $F_{k'}^{j'}(n)$.
 
 ## References
+
+* The shifted comparison is Theorem 7.5 (p. 20) of the article below. It uses
+  Proposition 7.1 (p. 18) and Theorem 7.2, equation (7.3) (p. 19), via
+  `hofL_iterate_le_iff_hofstadterF_iterate_le` and `hofstadter_image_length_succ_comparison`.
+  The paper's Rocq development records the result as `Thm_7_5` in `Article1.v`.
 
 * Pierre Letouzey, Shuo Li, and Wolfgang Steiner, *Pointwise Order of Generalized Hofstadter
   Functions G, H, and Beyond*, Journal of Integer Sequences 29 (2026), Article 26.3.3,
@@ -215,5 +224,35 @@ theorem hofstadterF_iterate_le_succ {k : ℕ} (hk : 1 ≤ k) (j : ℕ) :
     (hofL_iterate_succ_le hk j)
 
 end
+
+/-- **Shifted order of iterates of consecutive Hofstadter functions.** Let $F_k$ denote the
+generalized Hofstadter functions and write $f^j$ for the $j$-fold iterate of a function $f$. For
+every $k \ge 1$, every $j$ with $0 \le j \le k$ and every natural number $n$,
+$F_{k+1}^{j+1}(n) \le F_k^j(n)$.
+
+Source: Pierre Letouzey, Shuo Li, and Wolfgang Steiner, *Pointwise Order of Generalized
+Hofstadter Functions G, H, and Beyond*, Journal of Integer Sequences 29 (2026), Article 26.3.3,
+Theorem 7.5 (p. 20) (`jis-2026-26.3.3-thm-23`). -/
+public theorem hofstadterF_iterate_succ_le_iterate {k j : ℕ} (hk : 1 ≤ k) (hj : j ≤ k) :
+    (hofstadterF (k + 1))^[j + 1] ≤ (hofstadterF k)^[j] := by
+  have hk' := hk.trans (Nat.le_succ k)
+  apply (hofL_iterate_le_iff_hofstadterF_iterate_le hk hk' j (j + 1)).1.mp
+  intro n
+  rcases eq_or_lt_of_le hk with rfl | hk₂
+  · have hL₂ (m : ℕ) : hofL 2 m = m + hofstadterF 2 m := by
+      simpa only [show (2 : ℕ) - 1 = 1 by decide, Function.iterate_one] using
+        (hofL_eq_add_hofCount (by decide : 1 ≤ 2) m).2
+    rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hj with rfl | rfl
+    · rw [Function.iterate_zero_apply, Function.iterate_one, hL₂]
+      exact Nat.le_add_right _ _
+    · simp only [Function.iterate_one] at *
+      have hL₁ : hofL 1 n = n + n := (hofL_eq_add_hofCount le_rfl n).2
+      have hinv : hofstadterF 2 (hofL 2 n) = n := by
+        simpa only [Function.iterate_one] using (hofstadterF_hofL_galoisInsertion hk' 1).2 n
+      rw [Function.iterate_succ_apply, Function.iterate_one, hL₁, hL₂ (hofL 2 n), hinv, hL₂ n]
+      omega
+  · rcases n with _ | n
+    · rw [(hofL_iterate_basic hk j).2.1, (hofL_iterate_basic hk' (j + 1)).2.1]
+    · exact ((hofstadter_image_length_succ_comparison hk₂ (n + 1)).2 j hj (Nat.succ_pos n)).le
 
 end MetaMathlibExt
