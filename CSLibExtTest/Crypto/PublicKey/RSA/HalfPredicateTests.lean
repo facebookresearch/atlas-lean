@@ -94,7 +94,7 @@ def key35 : Key where
   hed_p := by decide
   hed_q := by decide
 
-/-- The modulus of `key35` is odd and at most `2 ^ 6`. -/
+/-- The modulus `35` of `key35` is odd. -/
 theorem odd_key35 : Odd key35.n := ⟨17, rfl⟩
 
 /-- An oracle for the half predicate under `key35`: decrypt and compare with `35 / 2`. -/
@@ -121,11 +121,12 @@ example (w : ZMod key35.n) :
     halfOracle35 (2⁻¹ ^ key35.e * key35.encrypt w) = decide (w.val % 2 = 1) :=
   (halfBit_oracle_inverts_rsa.2.2.2.1 key35 halfOracle35 odd_key35).2 halfOracle35_encrypt w
 
-/-- Oracles for every public key that decrypt with the exponent `5` of `key35` and output the half
-predicate, or the least significant bit, of the result. -/
+/-- An oracle for every public key that decrypts with the exponent `5` of `key35` and outputs the
+half predicate of the result. -/
 def halfOracle (pk : PubKey) (c : ZMod pk.n) : Bool := decide (pk.n < 2 * (c ^ key35.d).val)
 
-/-- See `halfOracle`. -/
+/-- An oracle for every public key that decrypts with the exponent `5` of `key35` and outputs the
+least significant bit of the result. -/
 def lsbOracle (pk : PubKey) (c : ZMod pk.n) : Bool := decide ((c ^ key35.d).val % 2 = 1)
 
 /-- The only key of positive probability under `PMF.pure key35` is `key35`. -/
