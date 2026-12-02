@@ -3023,6 +3023,107 @@
         ],
         "comparison": "Two closed propositions over ℤ[X]. second_cuboid_polynomial_irreducible: for natural a, b, coprime, positive and distinct (the source's p ≠ q, cast to ℤ), secondCuboidPolynomial a b is irreducible. Its coefficients are formula 5.13 with (p, q) = (a, b) term by term: degrees 10, 8, 6, 4, 2 and the constant −q^10 p^10. third_cuboid_polynomial_irreducible: for integers a, b, c > 0 with joint gcd 1 and none of the exclusions a = b, b = c, c = a, bc = a², ac = b², thirdCuboidPolynomial a b c is irreducible. Its coefficients are formula 5.1 with c the source's u; the source's case a = b = u is covered by a = b. Source to Lean: both conjectures, their domains, coprimality and exclusion lists are represented exactly. Lean to source: nothing is added. The first cuboid conjecture is established and excluded."
       }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/TwoFivePerfectNonexistence/Statement.lean",
+      "imported_sha256": "e92f19cf66a440ec49aefc2ad0b329089ac5bb40596737489c921bcdcec39fec",
+      "statements": [
+        "OpenConjectures.NumberTheory.TwoFivePerfectNonexistence.no_positive_two_five_perfect_number"
+      ],
+      "upstream_code": [
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/fc100open/Isolated/Superperfect.twoFivePerfect.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/fc100open/Isolated/Superperfect.twoFivePerfect.lean",
+          "sha256": "52ad8178332631be50cdb352a0d575dd5ee371f70c50ab005a48347f5726663e",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2025 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/fc100open/Sources/Wikipedia/Superperfectnumbers.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/fc100open/Sources/Wikipedia/Superperfectnumbers.lean",
+          "sha256": "af789299cc3100d63c6f1c09b4510556de6bfd877a01b36f9158a43d1beb0a9c",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2025 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "67338a157bbb8d87e9a349d662f82a868bda6327",
+          "path": "FormalConjectures/Wikipedia/Superperfectnumbers.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/Wikipedia/Superperfectnumbers.lean",
+          "sha256": "af789299cc3100d63c6f1c09b4510556de6bfd877a01b36f9158a43d1beb0a9c",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2025 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.TwoFivePerfectNonexistence.no_positive_two_five_perfect_number"
+        ],
+        "sources": [
+          {
+            "citation": "Wikipedia, List of unsolved problems in mathematics, revision 1389111916, Number theory, General: do any (2, 5)-perfect numbers exist?",
+            "url": "https://en.wikipedia.org/w/index.php?oldid=1389111916"
+          },
+          {
+            "citation": "OEIS A272930: least k with σ(σ(k)) = nk; its 22 January 2019 comment records that Franklin T. Adams-Watters had earlier conjectured a nonzero value for every positive n before restating this as a question.",
+            "url": "https://oeis.org/A272930"
+          },
+          {
+            "citation": "OEIS A098223: no quotient 5 appears below 5·10^11.",
+            "url": "https://oeis.org/A098223"
+          },
+          {
+            "citation": "OEIS A019278: definition of (m,k)-perfect numbers, σ^m(j) = kj.",
+            "url": "https://oeis.org/A019278"
+          },
+          {
+            "citation": "Source bibliography: Superperfect number; archived Wikipedia revision 1365374288; 2026-07-22T00:33:33Z"
+          },
+          {
+            "citation": "Source bibliography: urlname: SuperperfectNumber; title: Superperfect Number"
+          },
+          {
+            "citation": "Source bibliography: first1: G. L.; last1: Cohen; first2: H. J. J.; last2: te Riele; title: Iterating the sum-of-divisors function; journal: Experimental Mathematics; volume: 5; issue: 2; year: 1996; pages: 93–100; zbl: 0866.11003; doi: 10.1080/10586458.1996.10504580; s2cid: 28197771; url: https://ir.cwi.nl/pub/10355",
+            "url": "https://ir.cwi.nl/pub/10355"
+          },
+          {
+            "citation": "Source bibliography: last: Guy; first: Richard K.; author-link: Richard K. Guy; title: Unsolved problems in number theory; publisher: Springer-Verlag; edition: 3rd; year: 2004; isbn: 978-0-387-20860-2; zbl: 1058.11001; at: B9"
+          },
+          {
+            "citation": "Source bibliography: editor1-last: Sándor; editor1-first: József; editor2-last: Mitrinović; editor2-first: Dragoslav S.; editor3-last: Crstici; editor3-first: Borislav; title: Handbook of number theory I; location: Dordrecht; publisher: Springer-Verlag; year: 2006; isbn: 1-4020-4215-9; zbl: 1151.11300"
+          },
+          {
+            "citation": "Source bibliography: zbl: 0165.36001; last: Suryanarayana; first: D.; title: Super perfect numbers; journal: Elem. Math.; volume: 24; pages: 16–17; year: 1969"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://en.wikipedia.org/w/index.php?oldid=1365374288"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#General"
+          },
+          {
+            "citation": "Source URL listed in the source bibliography.",
+            "url": "https://en.wikipedia.org/wiki/Superperfect_number#Generalizations"
+          },
+          {
+            "citation": "Full original bibliography, credits and source URLs: OpenConjectures/NumberTheory/TwoFivePerfectNonexistence/SOURCE-CONTEXT.md in this repository."
+          }
+        ],
+        "comparison": "Domain: positive natural numbers n, from the source definition of (m,k)-perfection. Helper: divisorSumIterateEqualsMultiple n m k is σ₁ iterated m times at n equal to k·n (Mathlib ArithmeticFunction.sigma 1); it is total at 0, so the target adds 0 < n explicitly. Conclusion: there is no n > 0 with σ(σ(n)) = 5n. Source to Lean: the source poses a neutral existence question; the target selects its negative answer. It does not represent a nonexistence consensus, and no answer is asserted. Adams-Watters's earlier conjecture favors existence, and the A098223 search bound is evidence only. Lean to source: nothing beyond the positivity guard is added."
+      }
     }
   ]
 }
