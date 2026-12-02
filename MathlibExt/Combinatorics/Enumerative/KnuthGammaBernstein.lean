@@ -40,6 +40,8 @@ have the parity of their indices on the summation interval and `-1 < v.re`.
   Corollary 3; Theorem 15, equation (50) (p. 17); Theorem 17, first identity (p. 18);
   and Proposition 7, equation (62) (p. 23).
   https://math.colgate.edu/~integers/aa19/aa19.pdf.
+  For real $v > -1$, the alternating identity of Corollary 3 (p. 15) is the case
+  `p = q = id` of equation (38).
 * I. Gradshteyn and I. Ryzhik, *Table of Integrals, Series, and Products*, 7th edition,
   Elsevier, 2007, entry 3.621.5 (the beta integral credited in Adegoke's Lemma 1).
 * Adegoke, Theorem 17, second identity (p. 19): evaluating equation (44) at $x = 2$
@@ -566,5 +568,36 @@ public theorem sum_gammaBinom_of_binomial_poly_identity_p_even (s n m r : ℕ)
       rw [show ((2 * j : ℕ) : ℂ) / 2 = j by push_cast; ring,
         show (2 * t) / 2 = t by ring, gammaBinom_natCast, hsymm]
       ring
+
+/-- **Alternating companion of a generalized-binomial sum from a polynomial identity in $1+t$.**
+Write $\binom{u}{w} = \Gamma(u+1)/(\Gamma(w+1)\,\Gamma(u-w+1))$ for the generalized binomial
+coefficient of complex numbers $u$ and $w$. Let $s, n, m, r$ be natural numbers and let
+$f, g \colon \mathbb{N} \to \mathbb{C}$ satisfy
+$$\sum_{k=s}^{n} f(k)\,(1+t)^k = \sum_{k=m}^{r} g(k)\, t^k \quad \text{for all } t \in \mathbb{C}.$$
+Then for every real number $v > -1$,
+$$\sum_{k=m}^{r} g(k)\, \frac{(-1)^k}{2^k} \binom{2k+v}{(2k+v)/2} \binom{k+v}{v/2}^{-1}
+= \sum_{k=\lfloor (s+1)/2 \rfloor}^{\lfloor n/2 \rfloor} \frac{f(2k)}{2^{2k}} \binom{2k}{k}
+\binom{(2k+v)/2}{v/2}^{-1}.$$
+
+Source: Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related
+Sums*, INTEGERS 26 (2026), Article A19, Corollary 3 (`integers-2026-A19-cor-3`). -/
+public theorem sum_neg_one_pow_gammaBinom_of_poly_identity (s n m r : ℕ)
+    (f g : ℕ → ℂ)
+    (hP : ∀ t : ℂ, ∑ k ∈ Icc s n, f k * (1 + t) ^ k = ∑ k ∈ Icc m r, g k * t ^ k)
+    (v : ℝ) (hv : -1 < v) :
+    ∑ k ∈ Icc m r,
+        g k * (-1) ^ k / 2 ^ k * gammaBinom (2 * k + v) ((2 * k + v) / 2) *
+          (gammaBinom (k + v) (v / 2))⁻¹ =
+      ∑ k ∈ Icc ((s + 1) / 2) (n / 2),
+        f (2 * k) / 2 ^ (2 * k) * ((2 * k).choose k : ℂ) *
+          (gammaBinom ((2 * k + v) / 2) (v / 2))⁻¹ := by
+  have h := sum_gammaBinom_of_binomial_poly_identity_p_even s n m r f g id id hP
+    (fun j _ ↦ even_two_mul j) (fun j _ ↦ odd_two_mul_add_one j) v (by simpa using hv)
+  refine h.trans (sum_congr rfl fun k _ ↦ ?_)
+  dsimp only [id]
+  rw [(even_two_mul k).neg_one_pow, show ((2 * k : ℕ) : ℂ) / 2 = k by push_cast; ring,
+    gammaBinom_natCast]
+  push_cast
+  ring
 
 end MetaMathlibExt
