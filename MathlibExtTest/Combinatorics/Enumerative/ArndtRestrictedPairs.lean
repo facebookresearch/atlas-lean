@@ -57,7 +57,7 @@ private theorem coeff_with_pairs (S : ℕ → Prop) [DecidablePred S] (hS : ¬ S
 
 private theorem count_of_coeff {S : ℕ → Prop} [DecidablePred S] {n k c : ℕ}
     (h : (coeff n (arndtGF S)).coeff k = (c : ℤ)) : arndtCompositionCount S n k = c := by
-  rw [RestrictedArndt.coeff_coeff_arndtGF] at h
+  rw [coeff_coeff_arndtGF] at h
   exact_mod_cast h
 
 -- The sparse set admits (3,1) and its paired repetitions, despite excluding the weight 4.

@@ -168,19 +168,6 @@ private lemma count_eq_zero_of_lt {n k : ℕ} (h : n < k) : arndtCompositionCoun
   simp [hs] at hk
   omega
 
-/-- **Weight and length coefficients of the Arndt generating function.** For any set of allowed
-parts `S` and any natural indices `n` and `k`, the coefficient of `x^n y^k` is the number of
-Arndt compositions of weight `n` and length `k` with parts in `S`. This holds also when `n < k`,
-in which case positivity of the parts makes the count zero. -/
-lemma coeff_coeff_arndtGF (n k : ℕ) :
-    (PowerSeries.coeff n (arndtGF S)).coeff k = (arndtCompositionCount S n k : ℤ) := by
-  rw [coeff_arndtGF, Polynomial.finsetSum_coeff]
-  simp only [Polynomial.coeff_natCast_mul, Polynomial.coeff_X_pow, mul_ite, mul_one, mul_zero,
-    sum_ite_eq, mem_range]
-  split_ifs with h
-  · rfl
-  · rw [count_eq_zero_of_lt S (by omega), Nat.cast_zero]
-
 private lemma count_zero (n : ℕ) : arndtCompositionCount S n 0 = if n = 0 then 1 else 0 := by
   cases n <;> simp [arndtCompositionCount]
 
@@ -192,6 +179,20 @@ private lemma count_one (hS : ¬ S 0) (n : ℕ) :
       filter_singleton, apply_ite Finset.card]
 
 end RestrictedArndt
+
+open Finset in
+/-- **Weight and length coefficients of the Arndt generating function.** For any set of allowed
+parts `S` and any natural indices `n` and `k`, the coefficient of `x^n y^k` is the number of
+Arndt compositions of weight `n` and length `k` with parts in `S`. This holds also when `n < k`,
+in which case positivity of the parts makes the count zero. -/
+lemma coeff_coeff_arndtGF (S : ℕ → Prop) [DecidablePred S] (n k : ℕ) :
+    (PowerSeries.coeff n (arndtGF S)).coeff k = (arndtCompositionCount S n k : ℤ) := by
+  rw [coeff_arndtGF, Polynomial.finsetSum_coeff]
+  simp only [Polynomial.coeff_natCast_mul, Polynomial.coeff_X_pow, mul_ite, mul_one, mul_zero,
+    sum_ite_eq, mem_range]
+  split_ifs with h
+  · rfl
+  · rw [RestrictedArndt.count_eq_zero_of_lt S (by omega), Nat.cast_zero]
 
 /-- **Pair decomposition of the Arndt generating function.** Let $S$ be a set of positive
 integers and let $A_S(x, y)$ be the generating function of Arndt compositions with parts in $S$:
@@ -226,7 +227,7 @@ theorem arndtGF_mul_one_sub_pairs (S : ℕ → Prop) [DecidablePred S]
   apply Finsupp.ext
   intro k
   simp only [Polynomial.coeff_add, Polynomial.coeff_X_pow_mul', Polynomial.finsetSum_coeff,
-    Q, PowerSeries.coeff_mk, Polynomial.coeff_natCast_mul, RestrictedArndt.coeff_coeff_arndtGF]
+    Q, PowerSeries.coeff_mk, Polynomial.coeff_natCast_mul, coeff_coeff_arndtGF]
   by_cases h : S n <;> by_cases hn : n = 0 <;> rcases k with _ | _ | k <;>
     simp_all [RestrictedArndt.count_zero, RestrictedArndt.count_one S hS,
       RestrictedArndt.count_pair, Polynomial.coeff_one, Polynomial.coeff_X]
