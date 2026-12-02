@@ -37,10 +37,12 @@ holds `y = ȳ` until `x` reaches `x̄` and costs `(1 / (γ ȳ)) ∫_{x̄}^{h(x(0
 
 ## Main results
 
-* `IsControlledSolution.of_mem_safeRegion`: from `D⁻_ȳ`, a closed-loop solution applies no control and stays
-  in `D⁻_ȳ`.
-* `IsControlledSolution.of_mem_unsafeRegion`: from `D⁺_ȳ`, a closed-loop solution stays below the capacity,
-  holds `y = ȳ` until `x` reaches `x̄`, and costs `(1 / (γ ȳ)) ∫_{x̄}^{h} ρ(x, ȳ) dx`.
+* `IsControlledSolution.of_mem_safeRegion`: from `D⁻_ȳ`, a closed-loop solution applies no
+  control and stays in `D⁻_ȳ`.
+* `IsControlledSolution.of_mem_unsafeRegion`: from `D⁺_ȳ`, a closed-loop solution stays below
+  the capacity and holds `y = ȳ` until `x` reaches `x̄`.
+* `IsControlledSolution.integral_of_mem_unsafeRegion`: from `D⁺_ȳ`, its cost is
+  `(1 / (γ ȳ)) ∫_{x̄}^{h(x(0), y(0))} ρ(x, ȳ) dx`.
 * `exists_isControlledSolution`: from every state of `D_ȳ` there is a closed-loop solution.
 -/
 
@@ -60,8 +62,9 @@ def IsControlledSolution (b : ℝ → ℝ) (a γ : ℝ) (u x y : ℝ → ℝ) : 
     HasDerivWithinAt x (-((1 - u t) * (b (x t) / (1 + a * y t)) * x t * y t)) (Ici t) t ∧
     HasDerivWithinAt y ((1 - u t) * (b (x t) / (1 + a * y t)) * x t * y t - γ * y t) (Ici t) t
 
-/-- **Feedback policy under a capacity.** `μ(x, y) = ρ(x, ȳ)` if `y = ȳ` and `x̄ < x`, and
-`μ(x, y) = 0` otherwise, where `ρ = rho b a γ` and `x̄ = susceptibleAtThreshold b a γ ybar`. -/
+/-- **Feedback policy under a capacity.** For a capacity `ȳ` (the argument `ybar`),
+`μ(x, y) = ρ(x, ȳ)` if `y = ȳ` and `x̄ < x`, and `μ(x, y) = 0` otherwise, where `ρ = rho b a γ`
+and `x̄ = susceptibleAtThreshold b a γ ybar`. -/
 noncomputable def capacityFeedback (b : ℝ → ℝ) (a γ ybar x y : ℝ) : ℝ :=
   if y = ybar ∧ susceptibleAtThreshold b a γ ybar < x then rho b a γ x ybar else 0
 

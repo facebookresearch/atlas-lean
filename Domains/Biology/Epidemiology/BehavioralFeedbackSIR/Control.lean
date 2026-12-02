@@ -48,28 +48,30 @@ open scoped Topology
 
 namespace Domains.Biology.Epidemiology.BehavioralFeedbackSIR
 
-/-- **States below the capacity.** `D_ȳ`, the pairs `(x, y)` of susceptible and infected
-fractions with `0 ≤ x`, `0 ≤ y`, `x + y ≤ 1` and `y ≤ ȳ`. -/
+/-- **States below the capacity.** For a capacity `ȳ` (the argument `ybar`), `D_ȳ` is the set of
+pairs `(x, y)` of susceptible and infected fractions with `0 ≤ x`, `0 ≤ y`, `x + y ≤ 1` and
+`y ≤ ȳ`. -/
 def capacityRegion (ybar : ℝ) : Set (ℝ × ℝ) :=
   {p | 0 ≤ p.1 ∧ 0 ≤ p.2 ∧ p.1 + p.2 ≤ 1 ∧ p.2 ≤ ybar}
 
-/-- **States whose uncontrolled solution stays below the capacity.** `D⁻_ȳ`, the states
-`(x, y)` of `capacityRegion ȳ` with `R(x, y) ≤ 1`, `y = 0`, or `ψ(x, y) ≤ ψ(x̄, ȳ)`, where
-`R = reproductionNumber b a γ`, `ψ = invariant b a γ` and `x̄ = susceptibleAtThreshold b a γ ȳ`. -/
+/-- **States whose uncontrolled solution stays below the capacity.** For a capacity `ȳ` (the
+argument `ybar`), `D⁻_ȳ` is the set of states `(x, y)` of `capacityRegion ybar` with
+`R(x, y) ≤ 1`, `y = 0`, or `ψ(x, y) ≤ ψ(x̄, ȳ)`, where `R = reproductionNumber b a γ`,
+`ψ = invariant b a γ` and `x̄ = susceptibleAtThreshold b a γ ybar`. -/
 def safeRegion (b : ℝ → ℝ) (a γ ybar : ℝ) : Set (ℝ × ℝ) :=
   {p | p ∈ capacityRegion ybar ∧ (reproductionNumber b a γ p.1 p.2 ≤ 1 ∨ p.2 = 0 ∨
     invariant b a γ p.1 p.2 ≤ invariant b a γ (susceptibleAtThreshold b a γ ybar) ybar)}
 
-/-- **States whose uncontrolled solution exceeds the capacity.**
-`D⁺_ȳ = capacityRegion ȳ \ safeRegion b a γ ȳ`. -/
+/-- **States whose uncontrolled solution exceeds the capacity.** For a capacity `ȳ` (the argument
+`ybar`), `D⁺_ȳ = capacityRegion ybar \ safeRegion b a γ ybar`. -/
 def unsafeRegion (b : ℝ → ℝ) (a γ ybar : ℝ) : Set (ℝ × ℝ) :=
   capacityRegion ybar \ safeRegion b a γ ybar
 
-/-- **Susceptible fraction at which the capacity is reached.** For a state `(x, y)`, the point
-`h(x, y)` of `(x̄, 1 - ȳ]` with `ψ(h(x, y), ȳ) = ψ(x, y)`, where `ψ = invariant b a γ` and
-`x̄ = susceptibleAtThreshold b a γ ȳ`: the value at `ψ(x, y)` of `Function.invFunOn` of
-`ψ(·, ȳ)` on `(x̄, 1 - ȳ]` (an arbitrary point of `(x̄, 1 - ȳ]`, or of `ℝ` if that interval is
-empty, when no such point exists). -/
+/-- **Susceptible fraction at which the capacity is reached.** For a capacity `ȳ` (the argument
+`ybar`) and a state `(x, y)`, `h(x, y)` is the value at `ψ(x, y)` of `Function.invFunOn` of
+`ψ(·, ȳ)` on `(x̄, 1 - ȳ]`, where `ψ = invariant b a γ` and
+`x̄ = susceptibleAtThreshold b a γ ybar`: a point `h` of `(x̄, 1 - ȳ]` with `ψ(h, ȳ) = ψ(x, y)`
+whenever one exists (an unspecified real number otherwise). -/
 noncomputable def susceptibleAtCapacity (b : ℝ → ℝ) (a γ ybar x y : ℝ) : ℝ :=
   Function.invFunOn (fun s => invariant b a γ s ybar)
     (Ioc (susceptibleAtThreshold b a γ ybar) (1 - ybar)) (invariant b a γ x y)

@@ -52,19 +52,19 @@ variable {b : ℝ → ℝ} {a γ : ℝ}
 
 /-! ### The profile `y = Y(x)` of a level set of `ψ` -/
 
-/-- The integral term `∫₁ˣ e^{-g(s)} (-1 + γ / (s b(s))) ds` of `ψ`. -/
+-- The integral term `∫₁ˣ e^{-g(s)} (-1 + γ / (s b(s))) ds` of `ψ`.
 private noncomputable def invariantIntegral (b : ℝ → ℝ) (a γ x : ℝ) : ℝ :=
   ∫ s in (1 : ℝ)..x, exp (-integratingExponent b a γ s) * (-1 + γ / (s * b s))
 
-/-- The level set `ψ(x, y) = c` as a graph `y = Y(x)`. -/
+-- The level set `ψ(x, y) = c` as a graph `y = Y(x)`.
 private noncomputable def profile (b : ℝ → ℝ) (a γ c x : ℝ) : ℝ :=
   exp (integratingExponent b a γ x) * (c + invariantIntegral b a γ x)
 
-/-- The speed `H(x) = x b(x) Y(x) / (1 + a Y(x))` of the susceptible fraction on the level set. -/
+-- The speed `H(x) = x b(x) Y(x) / (1 + a Y(x))` of the susceptible fraction on the level set.
 private noncomputable def speed (b : ℝ → ℝ) (a γ c x : ℝ) : ℝ :=
   x * b x * profile b a γ c x / (1 + a * profile b a γ c x)
 
-/-- The time `T(x) = ∫ₓ^{x₀} 1 / H` that the susceptible fraction needs to go from `x₀` to `x`. -/
+-- The time `T(x) = ∫ₓ^{x₀} 1 / H` that the susceptible fraction needs to go from `x₀` to `x`.
 private noncomputable def travelTime (b : ℝ → ℝ) (a γ c x₀ x : ℝ) : ℝ :=
   ∫ s in x..x₀, (speed b a γ c s)⁻¹
 
