@@ -15,7 +15,7 @@ import Mathlib.GroupTheory.QuotientGroup.Basic
 
 /-! # Regression tests for Dehn presentations -/
 
-open PresentedGroup
+open MetaMathlibExt PresentedGroup
 
 local notation "rels(" u "," v ")" =>
   Set.range (fun j ↦ FreeGroup.mk (u j) * (FreeGroup.mk (v j))⁻¹)

@@ -26,7 +26,9 @@ relators in the free group. The Dehn condition tests the rules on all nonempty w
 
 @[expose] public section
 
-namespace PresentedGroup
+namespace MetaMathlibExt
+
+open PresentedGroup
 
 variable {S ι : Type*}
 
@@ -66,4 +68,4 @@ theorem isDehnPresentation_iff [Finite S] [Finite ι] {u v : ι → List (S × B
     by_contra! hnone
     exact hc w hw hnone h1
 
-end PresentedGroup
+end MetaMathlibExt
