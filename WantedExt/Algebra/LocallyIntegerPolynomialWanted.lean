@@ -47,34 +47,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- **Intersection of two arithmetic progressions of natural numbers.** Let $a_1, a_2, d_1, d_2$
-be natural numbers with $d_1, d_2 > 0$, where $\mathbb{N} = \{0, 1, 2, \dots\}$, and let
-$P_i = \{a_i + d_i n : n \in \mathbb{N}\}$ for $i = 1, 2$. Then $P_1 \cap P_2$ is nonempty if
-and only if $\gcd(d_1, d_2)$ divides the integer $a_1 - a_2$, and if $P_1 \cap P_2$ is nonempty,
-then $P_1 \cap P_2 = \{a_3 + \operatorname{lcm}(d_1, d_2)\, n : n \in \mathbb{N}\}$ for some
-$a_3 \in \mathbb{N}$.
-
-Source: Alexander Borisov, *Locally Integer Polynomial Functions*, INTEGERS 25 (2025),
-Article A41, Lemma 8 (`integers-2025-A41-lem-8`). -/
-public theorem_wanted natProgression_inter (a₁ a₂ d₁ d₂ : ℕ) (hd₁ : 0 < d₁) (hd₂ : 0 < d₂) :
-    (({x | ∃ n : ℕ, x = a₁ + d₁ * n} ∩ {x | ∃ n : ℕ, x = a₂ + d₂ * n} : Set ℕ).Nonempty ↔
-      ((Nat.gcd d₁ d₂ : ℕ) : ℤ) ∣ (a₁ : ℤ) - a₂) ∧
-    (({x | ∃ n : ℕ, x = a₁ + d₁ * n} ∩ {x | ∃ n : ℕ, x = a₂ + d₂ * n} : Set ℕ).Nonempty →
-      ∃ a₃ : ℕ, ({x | ∃ n : ℕ, x = a₁ + d₁ * n} ∩ {x | ∃ n : ℕ, x = a₂ + d₂ * n} : Set ℕ) =
-        {x | ∃ n : ℕ, x = a₃ + Nat.lcm d₁ d₂ * n})
-
-
-/-- **A LIP function bounded by $C|x|^d$ infinitely often is a polynomial.** Let
-$U \subseteq \mathbb{Z}$, let $C$ be a real number and $d \ge 0$ an integer, and let
-$f \in \mathrm{LIP}(U)$. If $|f(x)| \le C|x|^d$ for infinitely many $x \in U$, then there is a
-polynomial $p \in \mathbb{Z}[x]$ with $f(x) = p(x)$ for all $x \in U$.
-
-Source: Alexander Borisov, *Locally Integer Polynomial Functions*, INTEGERS 25 (2025),
-Article A41, Theorem 3 (`integers-2025-A41-thm-3`). -/
-public theorem_wanted mem_range_polynomialToLIP_of_bound {U : Set ℤ} (C : ℝ) (d : ℕ)
-    (f : lipSubring U)
-    (h : {x : U | |(((f : U → ℤ) x : ℤ) : ℝ)| ≤ C * |((x : ℤ) : ℝ)| ^ d}.Infinite) :
-    f ∈ (polynomialToLIP U).range
 
 /-- **Prime integer polynomials stay prime in LIP(U).** Let $U \subseteq \mathbb{Z}$ be infinite
 and let $p$ be a prime element of $\mathbb{Z}[x]$ (a prime of $\mathbb{Z}$, or an irreducible
