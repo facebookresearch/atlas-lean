@@ -18,7 +18,13 @@ so, for fixed $X$ and $\beta_0$, the degree sequence is a [sufficient statistic]
     $$
 
 which does not depend on $A_0$.
-3. For four distinct agents $i, j, k, l$ let $S_{ij,kl} = D_{ij} D_{kl} (1 - D_{ik})(1 - D_{jl}) - (1 - D_{ij})(1 - D_{kl}) D_{ik} D_{jl}$ and $\tilde W_{ij,kl} = W_{ij} + W_{kl} - (W_{ik} + W_{jl})$. Then
+3. For four distinct agents $i, j, k, l$ let
+
+    $$
+    S_{ij,kl} = D_{ij} D_{kl} (1 - D_{ik})(1 - D_{jl}) - (1 - D_{ij})(1 - D_{kl}) D_{ik} D_{jl}
+    $$
+
+    and $\tilde W_{ij,kl} = W_{ij} + W_{kl} - (W_{ik} + W_{jl})$. Then
 
     $$
     \Pr\bigl(S_{ij,kl} = 1 \mid X, A_0, S_{ij,kl} \in \{-1, 1\}\bigr) = \frac{\exp(\tilde W_{ij,kl}'\beta_0)}{1 + \exp(\tilde W_{ij,kl}'\beta_0)},
