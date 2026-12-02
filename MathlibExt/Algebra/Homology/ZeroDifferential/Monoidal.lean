@@ -151,18 +151,14 @@ theorem ofGradedFunctor_mu_f (X Y : GradedObject I V) (i : I) :
   have hδ : (Functor.OplaxMonoidal.δ (degrees V c)
       (E.inverse.obj X) (E.inverse.obj Y)) i = 𝟙 ((X ⊗ Y) i) :=
     degrees_delta_apply (E.inverse.obj X) (E.inverse.obj Y) i
+  have hcomp : (Functor.LaxMonoidal.μ (fromGraded V c) X Y).hom.f i ≫
+      𝟙 ((X ⊗ Y) i) = 𝟙 ((X ⊗ Y) i) :=
+    hμi.trans ((congrArg₂
+      (fun (f g : (X ⊗ Y) i ⟶ (X ⊗ Y) i) => f ≫ g) hδ hId).trans
+        (Category.id_comp _))
   have hi : (Functor.LaxMonoidal.μ (fromGraded V c) X Y).hom.f i =
-      𝟙 ((X ⊗ Y) i) := by
-    calc
-      (Functor.LaxMonoidal.μ (fromGraded V c) X Y).hom.f i =
-          (Functor.LaxMonoidal.μ (fromGraded V c) X Y).hom.f i ≫ 𝟙 ((X ⊗ Y) i) :=
-        (Category.comp_id _).symm
-      _ = (Functor.OplaxMonoidal.δ (degrees V c)
-          (E.inverse.obj X) (E.inverse.obj Y)) i ≫
-            (GradedObject.Monoidal.tensorHom (𝟙 X) (𝟙 Y)) i := hμi
-      _ = 𝟙 ((X ⊗ Y) i) ≫ 𝟙 ((X ⊗ Y) i) :=
-        congrArg₂ (fun (f g : (X ⊗ Y) i ⟶ (X ⊗ Y) i) => f ≫ g) hδ hId
-      _ = 𝟙 ((X ⊗ Y) i) := Category.id_comp _
+      𝟙 ((X ⊗ Y) i) :=
+    (Category.comp_id _).symm.trans hcomp
   change (𝟙 _ ≫ (Functor.LaxMonoidal.μ (fromGraded V c) X Y).hom.f i) = 𝟙 _
   rw [Category.id_comp]
   exact hi
