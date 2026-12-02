@@ -16,8 +16,9 @@ public import Mathlib.Topology.UnitInterval
 /-!
 # Stochastic simultaneous optimistic optimization (StoSOO)
 
-StoSOO optimizes a function observed through noisy evaluations with rewards in `[0, 1]`, on a
-space `X` with a hierarchical partition (`HierarchicalPartition`) of branching factor `K`. It has
+StoSOO optimizes a function from rewards in `[0, 1]`, one for each evaluation (in the sources,
+noisy evaluations of the function at the evaluated points), on a space `X` with a hierarchical
+partition (`HierarchicalPartition`) of branching factor `K`. It has
 four parameters: the number `k` of evaluations of a point before its node is expanded, the maximal
 depth `H`, the budget `n` and a confidence level `δ`, and it is given a rule to break ties. It keeps
 an exploration tree `T` (`IsExplorationTree`) and evaluates only centers of its nodes. The count of
@@ -330,14 +331,15 @@ noncomputable def actions (P : HierarchicalPartition X K) (k H : ℕ) (τ : TieR
   (List.range L).filterMap fun j ↦ (step P k H τ b (state P k H τ b j)).2
 
 /-- **Stochastic simultaneous optimistic optimization (StoSOO).** Let `(X_{h,i}, x_{h,i})` be a
-hierarchical partition (`HierarchicalPartition`) of a set `𝒳` with branching factor `K`, and let
-the function to optimize be observed through noisy evaluations with rewards in `[0, 1]`. StoSOO
-has four parameters: the number `k ≥ 1` of evaluations of a point before its node is expanded, the
-maximal depth `H ≥ 0`, the budget `n` (the number of evaluations) and a confidence level
-`δ ∈ (0, 1)`; it is also given a fixed rule to break ties, such as the lexicographically smallest
-node `(h, i)` (smallest depth, then smallest index). Let `P_H` be the finite set of the centers
-`x_{h,i}` of the nodes of depth `h ≤ H`, and `m_H = |P_H|` its cardinality. The budget satisfies
-`k + 1 ≤ n ≤ k m_H`.
+hierarchical partition (`HierarchicalPartition`) of a set `𝒳` with branching factor `K`, and fix a
+reward sequence `(y_j)_{j ≥ 0}` in `[0, 1]`: the evaluation number `j + 1` receives the reward
+`y_j`. In the sources, the rewards come from noisy evaluations of the function to optimize at the
+evaluated points, one way to supply them. StoSOO has four parameters: the number `k ≥ 1` of
+evaluations of a point before its node is expanded, the maximal depth `H ≥ 0`, the budget `n` (the
+number of evaluations) and a confidence level `δ ∈ (0, 1)`; it is also given a fixed rule to break
+ties, such as the lexicographically smallest node `(h, i)` (smallest depth, then smallest index).
+Let `P_H` be the finite set of the centers `x_{h,i}` of the nodes of depth `h ≤ H`, and
+`m_H = |P_H|` its cardinality. The budget satisfies `k + 1 ≤ n ≤ k m_H`.
 
 StoSOO keeps an exploration tree (`IsExplorationTree`) `T` and evaluates only centers of its
 nodes. For a node `(h, i)`, let `T_{h,i}` be the number of evaluations made so far at the point
