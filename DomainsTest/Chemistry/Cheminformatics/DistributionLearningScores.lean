@@ -54,10 +54,18 @@ private theorem enlarged_reference : noveltyFraction {"C", "N"} valid.toFinset =
     noveltyFraction {"C", "N"} valid.toFinset < noveltyFraction ref valid.toFinset := by
   decide +kernel
 
--- With quota two the three experiments stop at different draws and have different scores.
-private theorem three_stopping_rules : validityScore 2 parse ["O", "?", "C"] = some (1 / 2) ∧
-    uniquenessScore 2 parse ["O", "?", "C"] = some 1 ∧
-    noveltyScore 2 parse {"O", "C"} ["O", "?", "C"] = some 0 := by decide +kernel
+private def draws := ["?", "O", "?", "[OH2]", "C", "N"]
+
+-- Quota three is reached after three raw draws, five draws for three valid parses, and six
+-- draws for three distinct molecules. Extending the observation must not rescore uniqueness.
+private theorem three_stopping_rules : validityScore 3 parse (draws.take 2) = none ∧
+    validityScore 3 parse (draws.take 3) = some (1 / 3) ∧
+    uniquenessScore 3 parse (draws.take 4) = none ∧
+    uniquenessScore 3 parse (draws.take 5) = some (2 / 3) ∧
+    noveltyScore 3 parse ref (draws.take 5) = none ∧
+    noveltyScore 3 parse ref (draws.take 6) = some (2 / 3) ∧
+    uniquenessScore 3 parse draws = some (2 / 3) ∧
+    uniquenessFraction (draws.filterMap parse) = 3 / 4 := by decide +kernel
 
 -- Stop at the second distinct identity, not at the last occurrence of the first identity.
 private theorem first_occurrence : noveltyScore 2 parse {"C"} ["O", "N", "C", "[OH2]"] = some 1 ∧
@@ -95,5 +103,26 @@ private theorem empty_and_zero_quota : validityScore 0 parse batch = none ∧
     uniquenessScore 0 parse batch = none ∧ noveltyScore 0 parse ref batch = none ∧
     validityFraction parse [] = 0 ∧ uniquenessFraction ([] : List String) = 0 ∧
     noveltyFraction ref ∅ = 0 := by decide +kernel
+
+-- The coordinates of two fair coins give four outcomes and need no infinite stream of draws.
+open MeasureTheory ProbabilityTheory in
+private theorem two_fair_coins :
+    let fair : Measure (Fin 2) := (2 : ENNReal)⁻¹ • Measure.count
+    (2 : ENNReal)⁻¹ ≤ Measure.pi (fun _ : Fin 2 ↦ fair) {ω : Fin 2 → Fin 2 |
+      ∃ q < (1 : ℚ), uniquenessScore 2 some (List.ofFn ω) = some q} := by
+  intro fair
+  let _ : IsProbabilityMeasure fair := ⟨by
+    simp [fair, Measure.count_univ, smul_eq_mul, ENNReal.inv_mul_cancel]⟩
+  let P : Fin 2 → Measure (Fin 2) := fun _ ↦ fair
+  let X (i : Fin 2) (ω : Fin 2 → Fin 2) := ω i
+  have hX (i : Fin 2) : Measurable (X i) := measurable_pi_apply i
+  have hi : iIndepFun X (Measure.pi P) := iIndepFun_pi (μ := P) (X := fun _ ↦ id)
+    (fun _ ↦ measurable_id.aemeasurable)
+  have hu (i m : Fin 2) : Measure.pi P (X i ⁻¹' {m}) = (Fintype.card (Fin 2) : ENNReal)⁻¹ := by
+    calc Measure.pi P (X i ⁻¹' {m}) = P i {m} := (measurePreserving_eval P i).measure_preimage
+            (measurableSet_singleton m).nullMeasurableSet
+         _ = _ := by simp [P, fair, smul_eq_mul]
+  simpa only [Fintype.card_fin, Nat.cast_ofNat, X, P] using
+    prob_uniquenessScore_lt_one_uniform (N := 2) (by decide) hX hi hu
 
 end Domains.Chemistry.Cheminformatics.DistributionLearningScores

@@ -95,53 +95,55 @@ theorem uniquenessFraction_bounds [DecidableEq β] (ms : List β) :
 theorem noveltyFraction_bounds [DecidableEq β] (T U : Finset β) :
     noveltyFraction T U ∈ Set.Icc 0 1 := ratio_bounds (Finset.card_le_card Finset.sdiff_subset)
 
-/-- Validity vanishes exactly when no sampled string parses, including the empty batch. -/
+/-- The batch validity fraction is zero iff no sampled string parses, including the empty batch. -/
 theorem validityFraction_eq_zero_iff (parse : α → Option β) (xs : List α) :
     validityFraction parse xs = 0 ↔ ∀ x ∈ xs, parse x = none := by
   change ((_ : ℕ) : ℚ) / _ = 0 ↔ _
   rw [ratio_zero (List.length_filterMap_le _ _), List.length_eq_zero_iff, List.filterMap_eq_nil_iff]
 
-/-- In a nonempty batch, validity is one exactly when every draw parses to a molecule. -/
+/-- In a nonempty batch, the validity fraction is one iff every draw parses to a molecule. -/
 theorem validityFraction_eq_one_iff (parse : α → Option β) {xs : List α} (h : 0 < xs.length) :
     validityFraction parse xs = 1 ↔ ∀ x ∈ xs, (parse x).isSome := by
   rw [validityFraction, ratio_one h, List.length_filterMap_eq_countP, List.countP_eq_length_filter,
     List.length_filter_eq_length_iff]
 
-/-- Uniqueness is zero exactly on an empty list of valid parses. This is a totalized value,
-not an endpoint attainable by a completed positive-quota uniqueness run. -/
+/-- The batch uniqueness fraction is zero iff the list of valid parses is empty. This totalized
+value is not a score attainable by a completed positive-quota uniqueness run. -/
 theorem uniquenessFraction_eq_zero_iff [DecidableEq β] (ms : List β) :
     uniquenessFraction ms = 0 ↔ ms = [] := by
   rw [uniquenessFraction, ratio_zero ms.toFinset_card_le, Finset.card_eq_zero,
     List.toFinset_eq_empty_iff]
 
-/-- On a nonempty list of valid parses, uniqueness is one iff no canonical molecule repeats. -/
+/-- On a nonempty list of valid parses, the uniqueness fraction is one iff no molecule repeats
+after canonicalization. -/
 theorem uniquenessFraction_eq_one_iff [DecidableEq β] {ms : List β} (h : 0 < ms.length) :
     uniquenessFraction ms = 1 ↔ ms.Nodup := by
   rw [uniquenessFraction, ratio_one h]
   exact Multiset.toFinset_card_eq_card_iff_nodup (m := (ms : Multiset β))
 
-/-- On a nonempty list of valid parses, uniqueness is at least the reciprocal of its length. -/
+/-- For `n > 0` valid parses, the batch uniqueness fraction is at least `1/n`. -/
 theorem one_div_le_uniquenessFraction [DecidableEq β] {ms : List β} (h : 0 < ms.length) :
     1 / (ms.length : ℚ) ≤ uniquenessFraction ms := by
   obtain ⟨m, hm⟩ := List.exists_mem_of_ne_nil ms (List.length_pos_iff.mp h)
   have hc := Finset.one_le_card.mpr ⟨m, List.mem_toFinset.mpr hm⟩
   exact div_le_div_of_nonneg_right (by exact_mod_cast hc) (Nat.cast_nonneg _)
 
-/-- Novelty is zero exactly when the reference contains every sampled molecule; this includes
-an empty sample set by totalization. -/
+/-- The batch novelty fraction is zero iff the benchmark reference contains every sampled
+molecule. This includes an empty sample set by totalization. -/
 theorem noveltyFraction_eq_zero_iff [DecidableEq β] (T U : Finset β) :
     noveltyFraction T U = 0 ↔ U ⊆ T := by
   rw [noveltyFraction, ratio_zero (Finset.card_le_card Finset.sdiff_subset), Finset.card_eq_zero,
     Finset.sdiff_eq_empty_iff_subset]
 
-/-- For a nonempty sample set, novelty is one iff it is disjoint from the reference library. -/
+/-- For a nonempty sample set, the novelty fraction is one iff the sample set is disjoint from
+the benchmark reference library. -/
 theorem noveltyFraction_eq_one_iff [DecidableEq β] (T : Finset β) {U : Finset β} (h : U.Nonempty) :
     noveltyFraction T U = 1 ↔ Disjoint U T := by
   rw [noveltyFraction, ratio_one h.card_pos, ← Finset.sdiff_eq_self_iff_disjoint]
   exact ⟨fun hc ↦ Finset.eq_of_subset_of_card_le Finset.sdiff_subset hc.ge, congrArg Finset.card⟩
 
-/-- On one batch with a successful parse, validity times uniqueness counts distinct valid
-molecules per original draw. The two factors use the same batch, not separate benchmark runs. -/
+/-- For one batch with a successful parse, its validity fraction times its uniqueness fraction
+counts distinct valid molecules per original draw. This does not multiply separate run scores. -/
 theorem validity_mul_uniqueness [DecidableEq β] (parse : α → Option β) {xs : List α}
     (h : 0 < (xs.filterMap parse).length) :
     validityFraction parse xs * uniquenessFraction (xs.filterMap parse) =
@@ -172,7 +174,8 @@ theorem fractions_perm [DecidableEq β] (parse : α → Option β) (T : Finset �
   simp only [validityFraction, uniquenessFraction, hp.length_eq, h.length_eq,
     List.toFinset_eq_of_perm _ _ hp, and_self]
 
-/-- Enlarging the reference library cannot increase novelty on any fixed sample set. -/
+/-- Enlarging the benchmark reference library cannot increase the novelty fraction of a fixed
+finite sample set, even if the sample set is empty. -/
 theorem noveltyFraction_antitone [DecidableEq β] (U : Finset β) :
     Antitone (fun T ↦ noveltyFraction T U) := by
   intro T T' h
@@ -366,8 +369,9 @@ private theorem enough_valid (parse : α → Option β) {x : ℕ → α}
     refine ⟨i + 1, ?_⟩
     simpa [List.range_succ, hm] using Nat.succ_le_succ (hk.trans hle)
 
-/-- With independent measurable string draws of constant positive validity probability, every
-positive uniqueness quota is reached after finitely many draws almost surely. No cap is imposed. -/
+/-- If the valid-input set is measurable and independent measurable draws each land in it with
+the same positive probability `p`, every positive uniqueness quota is reached in finite time almost
+surely on the underlying probability space. There is no attempt cap. -/
 theorem ae_uniquenessScore_completes [MeasurableSpace α] [DecidableEq β] {X : ℕ → Ω → α}
     (hX : ∀ i, Measurable (X i)) (hi : iIndepFun X μ) (parse : α → Option β)
     (hs : MeasurableSet {x | (parse x).isSome}) {p : ENNReal} (hp : 0 < p)
@@ -403,16 +407,17 @@ theorem ae_noveltyScore_completes [MeasurableSpace α] [DecidableEq β] {X : ℕ
 
 omit [IsProbabilityMeasure μ]
 
-/-- For independent draws with uniform marginals on a nonempty finite reference library, any
-two different draw indices give the same molecule with probability `1 / M`, where `M` is the
-library size. Here `β` is the library itself, so every draw is a valid reference molecule. -/
-theorem prob_repeat_uniform [Fintype β] [Nonempty β] [MeasurableSpace β]
-    [MeasurableSingletonClass β] {X : ℕ → Ω → β} (hX : ∀ i, Measurable (X i)) (hi : iIndepFun X μ)
-    (hu : ∀ i (m : β), μ (X i ⁻¹' {m}) = (Fintype.card β : ENNReal)⁻¹)
-    {i j : ℕ} (hij : i ≠ j) : μ {ω | X i ω = X j ω} = (Fintype.card β : ENNReal)⁻¹ := by
+/-- Two independent measurable draws from a nonempty finite library with measurable singletons
+agree with probability `1/M` if every singleton has probability `1/M` under both draws, where
+`M` is the library size. -/
+private theorem prob_repeat_uniform [Fintype β] [Nonempty β] [MeasurableSpace β]
+    [MeasurableSingletonClass β] {X Y : Ω → β} (hX : Measurable X) (hY : Measurable Y)
+    (hi : X ⟂ᵢ[μ] Y) (huX : ∀ m : β, μ (X ⁻¹' {m}) = (Fintype.card β : ENNReal)⁻¹)
+    (huY : ∀ m : β, μ (Y ⁻¹' {m}) = (Fintype.card β : ENNReal)⁻¹) :
+    μ {ω | X ω = Y ω} = (Fintype.card β : ENNReal)⁻¹ := by
   classical
-  let A (m : β) := (X i ⁻¹' {m}) ∩ (X j ⁻¹' {m})
-  have hU : {ω | X i ω = X j ω} = ⋃ m, A m := by
+  let A (m : β) := (X ⁻¹' {m}) ∩ (Y ⁻¹' {m})
+  have hU : {ω | X ω = Y ω} = ⋃ m, A m := by
     ext ω
     simp only [A, mem_ofPred_eq, mem_iUnion, mem_inter_iff, mem_preimage, mem_singleton_iff]
     exact ⟨fun h ↦ ⟨_, rfl, h.symm⟩, fun ⟨_, h, h'⟩ ↦ h.trans h'.symm⟩
@@ -420,29 +425,33 @@ theorem prob_repeat_uniform [Fintype β] [Nonempty β] [MeasurableSpace β]
     intro a b hab
     exact Set.disjoint_left.mpr fun _ ha hb ↦ hab (ha.1.symm.trans hb.1)
   have hm (m : β) : MeasurableSet (A m) :=
-    (hX i (measurableSet_singleton m)).inter (hX j (measurableSet_singleton m))
+    (hX (measurableSet_singleton m)).inter (hY (measurableSet_singleton m))
   have he (m : β) : μ (A m) = (Fintype.card β : ENNReal)⁻¹ * (Fintype.card β : ENNReal)⁻¹ := by
     dsimp only [A]
-    rw [(hi.indepFun hij).measure_inter_preimage_eq_mul _ _ (measurableSet_singleton _)
-      (measurableSet_singleton _), hu, hu]
+    rw [hi.measure_inter_preimage_eq_mul _ _ (measurableSet_singleton _)
+      (measurableSet_singleton _), huX, huY]
   rw [hU, measure_iUnion hd hm, tsum_fintype]
   simp only [he, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, ← mul_assoc,
     ENNReal.mul_inv_cancel (Nat.cast_ne_zero.mpr Fintype.card_ne_zero) (ENNReal.natCast_ne_top _),
     one_mul]
 
-/-- In `N ≥ 2` independent uniform draws from a nonempty finite library of valid canonical
-molecules, uniqueness falls below one with probability at least `1/M`. The first two draws alone
-can cause a collision. The bound also holds when the library is smaller than `N`. -/
+/-- Suppose `N ≥ 2` independent measurable draws take values in a nonempty finite reference
+library of `M` valid canonical molecules with measurable singletons. If each draw gives every
+singleton probability `1/M`, the completed uniqueness score is below one with probability at
+least `1/M`. Only these `N` draws are needed, and `M ≥ N` is not required. -/
 theorem prob_uniquenessScore_lt_one_uniform [Fintype β] [Nonempty β] [DecidableEq β]
-    [MeasurableSpace β] [MeasurableSingletonClass β] {X : ℕ → Ω → β} (hX : ∀ i, Measurable (X i))
-    (hi : iIndepFun X μ) (hu : ∀ i (m : β), μ (X i ⁻¹' {m}) = (Fintype.card β : ENNReal)⁻¹)
-    {N : ℕ} (hN : 2 ≤ N) : (Fintype.card β : ENNReal)⁻¹ ≤
-      μ {ω | ∃ q < (1 : ℚ),
-        uniquenessScore N some ((List.range N).map fun i ↦ X i ω) = some q} := by
-  rw [← prob_repeat_uniform hX hi hu (Nat.zero_ne_one)]
+    [MeasurableSpace β] [MeasurableSingletonClass β] {N : ℕ} (hN : 2 ≤ N) {X : Fin N → Ω → β}
+    (hX : ∀ i, Measurable (X i)) (hi : iIndepFun X μ)
+    (hu : ∀ i (m : β), μ (X i ⁻¹' {m}) = (Fintype.card β : ENNReal)⁻¹) :
+    (Fintype.card β : ENNReal)⁻¹ ≤
+      μ {ω | ∃ q < (1 : ℚ), uniquenessScore N some (List.ofFn fun i ↦ X i ω) = some q} := by
+  let i : Fin N := ⟨0, by omega⟩
+  let j : Fin N := ⟨1, by omega⟩
+  have hij : i ≠ j := Fin.ne_of_val_ne Nat.zero_ne_one
+  rw [← prob_repeat_uniform (hX i) (hX j) (hi.indepFun hij) (hu i) (hu j)]
   apply measure_mono
   intro ω heq
-  let ms := (List.range N).map fun i ↦ X i ω
+  let ms := List.ofFn fun k ↦ X k ω
   have hl : ms.length = N := by simp [ms]
   have hlen : 0 < ms.length := by omega
   have hdup : ¬ms.Nodup := by
