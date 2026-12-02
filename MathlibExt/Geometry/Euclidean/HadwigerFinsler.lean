@@ -23,6 +23,8 @@ There is no restriction on the dimension of the ambient space.
 
 ## References
 
+* P. Finsler and H. Hadwiger, *Einige Relationen im Dreieck*, Commentarii Mathematici
+  Helvetici 10 (1937), 316–326, doi:10.1007/BF01214300, the source of the inequality.
 * D. Ş. Marinescu, M. Monea, M. Opincariu and M. Stroe, *Note on Hadwiger–Finsler's
   inequalities*, Journal of Mathematical Inequalities 6 (2012), no. 1, 57–64,
   the lower bound in (1), its proof in §3, and Remark 2 (p. 61).
@@ -38,10 +40,11 @@ variable {V P : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
 /-- **Hadwiger–Finsler inequality.** For a nondegenerate triangle in any real Euclidean affine
 space, write `a`, `b`, `c` for the side lengths, `Δ` for the intrinsic area, and `Q` for
 $(a-b)^2+(b-c)^2+(c-a)^2$. Then $Q+4\sqrt{3}\,\Delta \le a^2+b^2+c^2$, or equivalently
-$4\sqrt{3}\,\Delta \le 2(ab+bc+ca)-(a^2+b^2+c^2)$. Equality holds exactly when $a=b=c$.
+$4\sqrt{3}\,\Delta \le 2(ab+bc+ca)-(a^2+b^2+c^2)$. Equality holds in the first inequality
+exactly when $a=b=c$.
 
-This is the lower bound in (1) of Marinescu, Monea, Opincariu and Stroe, with equality as in
-Remark 2. -/
+The inequality is due to Finsler and Hadwiger (1937). The proof follows §3 of Marinescu, Monea,
+Opincariu and Stroe, where it is the lower bound in (1), with equality as in their Remark 2. -/
 theorem hadwiger_finsler_inequality (t : Affine.Triangle ℝ P) :
     let a := dist (t.points 1) (t.points 2)
     let b := dist (t.points 2) (t.points 0)
