@@ -33,6 +33,10 @@ leaves a word of the same kind; the deleted letters stand in blocks immediately 
 letters `a + 1`, so the word is recovered from the shorter word and the sizes of the blocks.
 When the number of parts is the staircase height, the zero rows form a fixed suffix, and
 removing it leaves an arrangement with one fewer copy of each letter and no prescribed ending.
+For a partition with the prescribed diagonal normal form, the largest part (zero for the empty
+partition) is the staircase height or the last index of a positive-height block. If the top row
+ends after the staircase, the row-end word must visit that endpoint again after reaching the
+staircase height, forcing a strict drop in the diagonal sequence there.
 
 For a diagonal normal form of staircase height `q ≥ 1` with arbitrary natural multiplicities
 `s₁, …, s_q` after the staircase, capping each at two preserves the size of the diagonal class.
@@ -73,6 +77,12 @@ particular it is constant on each diagonal class.
   Albert W. Marshall, Ingram Olkin, and Barry C. Arnold, *Inequalities: Theory of Majorization
   and Its Applications*, 2nd ed., Springer Series in Statistics, Springer, New York, 2011,
   Theorem 7.B.5 (https://doi.org/10.1007/978-0-387-68276-1).
+* Michael Neubauer and Harmony Vargas, *Diagonal Sequences of Integer Partitions*, INTEGERS 25
+  (2025), Article A60, pp. 1–17, Proposition 3 (p. 6). The proof here uses the row-end count
+  `rowEnds_eq_sum_replicate` and the crossing lemma `mem_of_le_of_le` in this module. The private
+  `rowLen_zero_eq_sup_parts` here adapts the argument in
+  `litCellsIncreasing_generatingFunction.card_conjugate` from
+  `MathlibExt.Combinatorics.Enumerative.Partition.LitCellsIncreasing`.
 * The row-end construction reuses `rowEnds_bijOn` in this module,
   `MathlibExt.Combinatorics.Enumerative.Partition.ExtremalDiagonalSequences`, and follows the
   fixed-suffix step of `card_diagonalClass_filter_eq_ncard_freeWords` here.
@@ -1203,6 +1213,23 @@ private theorem colLen_zero_eq_card_parts {n : ℕ} (β : Nat.Partition n) :
     (ofPartition β).colLen 0 = β.parts.card := by
   rw [← length_rowLens, ← coe_rowLens, Multiset.coe_card]
 
+-- The first row is longest, with length zero for the empty diagram.
+private theorem rowLen_zero_eq_sup_parts {n : ℕ} (p : Nat.Partition n) :
+    (ofPartition p).rowLen 0 = p.parts.sup := by
+  let μ := ofPartition p
+  rw [← coe_rowLens p]
+  change μ.rowLen 0 = (μ.rowLens : Multiset ℕ).sup
+  apply le_antisymm
+  · by_cases h : 0 < μ.rowLen 0
+    · apply Multiset.le_sup
+      have hcol := mem_iff_lt_colLen.mp (mem_iff_lt_rowLen.mpr h)
+      exact List.mem_map.mpr ⟨0, List.mem_range.mpr hcol, rfl⟩
+    · exact (Nat.eq_zero_of_not_pos h).le.trans (Nat.zero_le _)
+  · apply Multiset.sup_le.mpr
+    intro b hb
+    obtain ⟨i, _, rfl⟩ := List.mem_map.mp (show b ∈ μ.rowLens from hb)
+    exact μ.rowLen_anti 0 i (Nat.zero_le i)
+
 private theorem le_card_parts_of_staircase {n : ℕ} {β : Nat.Partition n} {q : ℕ}
     (hq : ∀ j ∈ Icc 1 q, diagonalSequence β.parts j = j) : q ≤ β.parts.card := by
   by_contra! h
@@ -1486,6 +1513,105 @@ private theorem existsUnique_distinct_in_diagonalClass {n : ℕ} (p : Nat.Partit
   rw [← hsplit, he, hends]
 
 end card_diagonalClass_eq_prod_choose
+
+open Finset YoungDiagram diagonalSequence_max_eq_min_and_multiset
+  card_diagonalClass_eq_prod_choose in
+/-- **The largest part of a partition with given diagonal sequence.** Let $\alpha$ be a partition
+of $n$, let $q$ and $s_1, s_2, \dots$ be natural numbers, and suppose the diagonal sequence of
+$\alpha$ is $(1, 2, \dots, q, q^{(s_q)}, (q-1)^{(s_{q-1})}, \dots, 1^{(s_1)})$ followed by zeros,
+where $v^{(m)}$ denotes $m$ copies of $v$. Then the largest part of $\alpha$ (taken to be $0$ if
+$\alpha$ has no parts) lies in the set
+$A_1 = \{q + \sum_{i=j}^{q} s_i : 1 \le j \le q + 1\}$, that is,
+$A_1 = \{q, q + s_q, q + s_q + s_{q-1}, \dots, q + s_q + \dots + s_1\}$.
+
+Source: Michael Neubauer and Harmony Vargas, *Diagonal Sequences of Integer Partitions*,
+INTEGERS 25 (2025), Article A60, Proposition 3. -/
+public theorem sup_parts_mem_diagonalFirstPartSet {n : ℕ} (p : Nat.Partition n) (q : ℕ)
+    (s : ℕ → ℕ) (hd : diagonalSequence p.parts = diagonalOfList (diagonalNormalForm q s)) :
+    p.parts.sup ∈ (Finset.Icc 1 (q + 1)).image fun j => q + ∑ i ∈ Finset.Icc j q, s i := by
+  let μ := YoungDiagram.ofPartition p
+  let a := p.parts.sup
+  let L := q + ∑ i ∈ Icc 1 q, s i
+  have htop : μ.rowLen 0 = a := rowLen_zero_eq_sup_parts p
+  have hfull (j : ℕ) (hj : j ∈ Icc 1 q) : diagonalSequence p.parts j = j := by
+    obtain ⟨hjpos, hjq⟩ := mem_Icc.mp hj
+    have h := (le_normalForm q s j j hjpos).mpr ⟨le_rfl, hjq, hjq.trans (Nat.le_add_right ..)⟩
+    rw [← hd] at h
+    rw [diagonalSequence_eq]
+    exact le_antisymm ((card_filter_le _ _).trans_eq (card_range j))
+      (h.trans_eq (diagonalSequence_eq p j))
+  have hzero : diagonalSequence p.parts (L + 1) = 0 := by
+    rw [hd]
+    by_contra! h
+    exact (Nat.not_succ_le_self L) ((le_normalForm q s 1 (L + 1) (by decide)).mp
+      (Nat.pos_of_ne_zero h)).2.2
+  have haL : a ≤ L := by
+    have h := add_le_of_diagonalSequence hzero (Nat.zero_le L)
+    simpa only [Nat.add_zero, ← htop] using h
+  have hqa : q ≤ a := by
+    cases q with
+    | zero => exact Nat.zero_le _
+    | succ q =>
+      have h := hfull (q + 1) (mem_Icc.mpr ⟨Nat.succ_pos _, le_rfl⟩)
+      rw [diagonalSequence_eq] at h
+      simpa only [μ, htop, Nat.add_zero] using
+        filter_card_eq (h.trans (card_range _).symm) 0 (mem_range.mpr (Nat.succ_pos q))
+  change a ∈ (Icc 1 (q + 1)).image _
+  by_cases haq : a = q
+  · exact mem_image.mpr ⟨q + 1, mem_Icc.mpr ⟨Nat.succ_pos _, le_rfl⟩, by simp [haq]⟩
+  have hqpos : 0 < q := by
+    by_contra! h
+    have hq : q = 0 := by omega
+    have hL : L = 0 := by simp [L, hq]
+    omega
+  have hnotfull : diagonalSequence p.parts (q + 1) ≠ q + 1 := by
+    rw [hd]
+    intro he
+    have h := (le_normalForm q s (q + 1) (q + 1) (Nat.succ_pos q)).mp he.ge
+    omega
+  have hLpos : 0 < diagonalSequence p.parts L := by
+    rw [hd]
+    exact (le_normalForm q s 1 L (by decide)).mpr ⟨by omega, hqpos, le_rfl⟩
+  have hcount (m : ℕ) (hm : m ∈ Icc q L) : (rowEnds p L : Multiset ℕ).count m =
+      diagonalSequence p.parts m - diagonalSequence p.parts (m + 1) + 1 := by
+    rw [rowEnds_eq_sum_replicate p q L hfull hnotfull hLpos.ne' hzero, Multiset.count_sum',
+      sum_eq_single m (fun j _ hj => by rw [Multiset.count_replicate, ite_eq_right hj])
+        (fun h => absurd hm h), Multiset.count_replicate_self]
+  have hqmem : q ∈ rowEnds p L := by
+    rw [← Multiset.mem_coe, ← Multiset.count_pos, hcount q (mem_Icc.mpr ⟨le_rfl, by omega⟩)]
+    exact Nat.succ_pos _
+  let tail := (rowEnds p L).drop 1
+  have hsplit : rowEnds p L = a :: tail := by
+    have hi : 0 < (rowEnds p L).length := by rw [length_rowEnds]; exact Nat.succ_pos _
+    simpa only [List.drop_zero, getElem_rowEnds, ← htop, Nat.add_zero, μ, tail] using
+      List.drop_eq_getElem_cons hi
+  have hqtail : q ∈ tail := by
+    rw [hsplit, List.mem_cons] at hqmem
+    exact hqmem.resolve_left (Ne.symm haq)
+  have hchain : (a :: tail).IsChain (fun x y => y ≤ x + 1) := hsplit ▸ vn_rowEnds p L
+  have hlast : tail.getLast? = some L := by
+    rw [← getLast?_cons_of_ne_nil (y := a) (List.ne_nil_of_mem hqtail), ← hsplit,
+      getLast?_rowEnds, rowLen_eq_zero_of_diagonalSequence hzero le_rfl, Nat.zero_add]
+  -- After the first endpoint the word reaches q, then crosses a again on the way to L.
+  have hatail : a ∈ tail := mem_of_le_of_le (List.isChain_cons.mp hchain).2 hqtail hlast hqa haL
+  have htwice : 2 ≤ (rowEnds p L : Multiset ℕ).count a := by
+    rw [hsplit]
+    change 2 ≤ (a ::ₘ (tail : Multiset ℕ)).count a
+    rw [Multiset.count_cons_self]
+    exact Nat.succ_le_succ (Multiset.count_pos.mpr (Multiset.mem_coe.mpr hatail))
+  rw [hcount a (mem_Icc.mpr ⟨hqa, haL⟩)] at htwice
+  let h := diagonalSequence p.parts a
+  have hdrop : diagonalSequence p.parts (a + 1) < h := by dsimp [h]; omega
+  have hb := (le_normalForm q s h a (Nat.zero_lt_of_lt hdrop)).mp (by rw [← hd])
+  have hbound : a = q + ∑ j ∈ Icc h q, s j := by
+    apply le_antisymm hb.2.2
+    by_contra! hlt
+    apply (not_le_of_gt hdrop)
+    rw [hd]
+    exact (le_normalForm q s h (a + 1) (Nat.zero_lt_of_lt hdrop)).mpr
+      ⟨by omega, hb.2.1, by omega⟩
+  exact mem_image.mpr ⟨h, mem_Icc.mpr ⟨Nat.zero_lt_of_lt hdrop, hb.2.1.trans (Nat.le_succ q)⟩,
+    hbound.symm⟩
 
 open card_diagonalClass_eq_prod_choose in
 /-- **Counting diagonal sequences.** For every natural number $n$, including $n = 0$, the number
