@@ -209,7 +209,7 @@ theorem strictMonoOn_peakMap (ha : 0 ≤ a) (hγ : 0 < γ) (hb_pos : ∀ x ∈ I
   have hpart2 := invariant_sub_invariant (b := b) (a := a) (γ := γ) x₂ y₁ y₂
   have : 0 < (y₂ - y₁) * exp (-integratingExponent b a γ x₂) :=
     mul_pos (sub_pos.2 hlt) (exp_pos _)
-  show invariant b a γ x₁ y₁ < invariant b a γ x₂ y₂
+  change invariant b a γ x₁ y₁ < invariant b a γ x₂ y₂
   linarith
 
 /-! ### Unimodality of the infected fraction -/
