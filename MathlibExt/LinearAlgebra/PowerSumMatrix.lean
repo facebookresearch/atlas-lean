@@ -227,8 +227,9 @@ public theorem trace_pow_two (M : Matrix (Fin 2) (Fin 2) ℝ)
     refine h.trans (congrArg (_ * ·) (sum_congr rfl fun r _ ↦ ?_))
     rw [show 2 * m + 1 - r - 1 = 2 * m - r by omega]
 
--- Normalize the diagonal entries to have sum one; only powers of the determinant remain.
-private theorem reflected_pow_add (x : ℝ) (k : ℕ) (hk : 1 ≤ k) :
+/-- Expand the sum of the positive `k`-th powers of `x` and `1 - x` in powers of their product.
+This is the Girard–Waring identity for two numbers whose sum is one. -/
+public theorem pow_add_one_sub_pow_eq_sum (x : ℝ) (k : ℕ) (hk : 1 ≤ k) :
     x ^ k + (1 - x) ^ k = (k : ℝ) * ∑ r ∈ range (k / 2 + 1),
       (-1 : ℝ) ^ r / ((k - r : ℕ) : ℝ) * ((k - r).choose r : ℝ) *
         (x ^ r * (1 - x) ^ r) := by
@@ -286,7 +287,8 @@ public theorem sum_pow_eq_W_formula (n k : ℕ) (hk : 1 ≤ k) :
     (∑ i ∈ Icc 1 n, x i ^ k) + (∑ i ∈ Icc 1 n, x i ^ k) =
         ∑ i ∈ Icc 1 n, (x i ^ k + (1 - x i) ^ k) := by rw [sum_add_distrib, hreflect]
     _ = ∑ i ∈ Icc 1 n, (k : ℝ) * ∑ r ∈ range (k / 2 + 1),
-        c r * (x i ^ r * (1 - x i) ^ r) := sum_congr rfl fun i _ ↦ reflected_pow_add (x i) k hk
+        c r * (x i ^ r * (1 - x i) ^ r) :=
+      sum_congr rfl fun i _ ↦ pow_add_one_sub_pow_eq_sum (x i) k hk
     _ = (k : ℝ) * ∑ r ∈ range (k / 2 + 1), c r * ∑ i ∈ Icc 1 n, x i ^ r * (1 - x i) ^ r := by
       rw [← mul_sum, sum_comm]
       simp only [mul_sum]
