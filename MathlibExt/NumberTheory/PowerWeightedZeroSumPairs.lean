@@ -13,52 +13,25 @@ public import Mathlib.Data.ZMod.Basic
 import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.GroupTheory.SpecificGroups.Cyclic
 
-/-! # Zero-sum-free pairs for power weights in a prime field -/
+/-!
+# Zero-sum-free pairs for power weights in a prime field
+
+When `p ≡ 1 (mod k)` and `k ≥ 2`, the `k`-th powers form a subgroup of index `k` in the
+units modulo the prime `p`. A unit outside this subgroup gives two distinct cosets.
+The criterion `pair_no_weightedZeroSum_iff` then gives a pair with no weighted zero sum.
+
+Source: Santanu Mondal, Krishnendu Paul and Shameek Paul, *On Unit-Weighted Zero-Sum
+Constants of ℤₙ*, INTEGERS 24 (2024), Article A38, Lemma 7.6 and Corollary 7.8.
+-/
 
 namespace MetaMathlibExt
 
 set_option quotPrecheck false in
+/-- The set of positive `k` such that every length-`k` sequence in `M` has an `A`-weighted
+zero-sum subsequence; `D_A(M)` is its least element. -/
 local notation "davenportSet" R:max M:max A:max => {k : ℕ | 0 < k ∧ ∀ x : Fin k → M,
   ∃ I : Finset (Fin k), I.Nonempty ∧
     ∃ a : Fin k → R, (∀ i ∈ I, a i ∈ A) ∧ ∑ i ∈ I, a i • x i = 0}
-
-private theorem exists_nonpower {k p : ℕ} (hk : 2 ≤ k) (hp : p.Prime)
-    (hpk : p % k = 1) : ∃ g : (ZMod p)ˣ, ¬ ∃ u : (ZMod p)ˣ, u ^ k = g := by
-  classical
-  let : Fact p.Prime := ⟨hp⟩
-  have hcard := ZMod.card_units p
-  have hp₂ := hp.two_le
-  have hprod : k * (p / k) = p - 1 := by
-    have h := Nat.mod_add_div p k
-    rw [hpk] at h
-    omega
-  have hc : 0 < p / k := by
-    apply Nat.pos_of_ne_zero
-    intro hz
-    rw [hz, Nat.mul_zero] at hprod
-    omega
-  have hlt : p / k < p - 1 := by
-    have h := Nat.mul_le_mul_right (p / k) hk
-    omega
-  obtain ⟨g, hg⟩ : ∃ g : (ZMod p)ˣ, orderOf g = p - 1 := by
-    have H := IsCyclic.card_orderOf_eq_totient (α := (ZMod p)ˣ)
-      (d := p - 1) (by simpa only [hcard] using dvd_refl (p - 1))
-    have hn : 0 < (Finset.univ.filter
-        (fun g : (ZMod p)ˣ => orderOf g = p - 1)).card := by
-      rw [H]
-      have hp₁ : 0 < p - 1 := by omega
-      exact Nat.totient_pos.mpr hp₁
-    obtain ⟨g, hmem⟩ := Finset.card_pos.mp hn
-    exact ⟨g, (Finset.mem_filter.mp hmem).2⟩
-  have hnotpow : ¬ ∃ u : (ZMod p)ˣ, u ^ k = g := by
-    rintro ⟨u, rfl⟩
-    have hkill : (u ^ k) ^ (p / k) = 1 := by
-      rw [← pow_mul, hprod, ← hcard]
-      exact pow_card_eq_one
-    have hd : orderOf (u ^ k) ∣ p / k := orderOf_dvd_of_pow_eq_one hkill
-    rw [hg] at hd
-    exact (Nat.not_le_of_lt hlt) (Nat.le_of_dvd hc hd)
-  exact ⟨g, hnotpow⟩
 
 /-- **Weighted zero-sum free pairs for $k$-th power weights modulo a prime.** Let $k \ge 2$, let
 $p$ be a prime with $p \equiv 1 \pmod k$, and let $U(p)^k = \{u^k : u \in \mathbb{Z}_p^\times\}$.
@@ -77,21 +50,25 @@ public theorem davenport_unit_pow_ge_three {k p : ℕ} (hk : 2 ≤ k) (hp : p.Pr
     2 ∉ davenportSet (ZMod p) (ZMod p) {x : ZMod p | ∃ u : ZMod p, IsUnit u ∧ x = u ^ k} := by
   classical
   let : Fact p.Prime := ⟨hp⟩
-  obtain ⟨g, hnotpow⟩ := exists_nonpower hk hp hpk
-  let A : Subgroup (ZMod p)ˣ :=
-    { carrier := {v | ∃ u : (ZMod p)ˣ, u ^ k = v}
-      one_mem' := ⟨1, one_pow k⟩
-      mul_mem' := by
-        rintro a b ⟨u, rfl⟩ ⟨v, rfl⟩
-        exact ⟨u * v, by simp [mul_pow]⟩
-      inv_mem' := by
-        rintro a ⟨u, rfl⟩
-        exact ⟨u⁻¹, by simp⟩ }
+  let A := (powMonoidHom k : (ZMod p)ˣ →* (ZMod p)ˣ).range
+  have hdvd : k ∣ p - 1 := by
+    refine ⟨p / k, ?_⟩
+    have h := Nat.mod_add_div p k
+    rw [hpk] at h
+    omega
+  have hindex : A.index = k := by
+    change (powMonoidHom k : (ZMod p)ˣ →* (ZMod p)ˣ).range.index = k
+    rw [IsCyclic.index_powMonoidHom_range, Nat.card_units, Nat.card_zmod, Nat.gcd_eq_right hdvd]
+  obtain ⟨g, hg⟩ : ∃ g : (ZMod p)ˣ, g ∉ A := by
+    apply not_forall.mp
+    intro hall
+    have htop : A = ⊤ := top_unique fun x _ => hall x
+    have := Subgroup.index_eq_one.mpr htop
+    omega
   have hq : (QuotientGroup.mk (1 : (ZMod p)ˣ) : (ZMod p)ˣ ⧸ A) ≠
       QuotientGroup.mk g := by
     intro he
-    apply hnotpow
-    change g ∈ A
+    apply hg
     rw [QuotientGroup.eq] at he
     simpa using he
   let s : ZMod p := -(g : ZMod p)
