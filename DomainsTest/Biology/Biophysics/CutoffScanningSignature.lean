@@ -11,7 +11,13 @@ module
 import Domains.Biology.Biophysics.CutoffScanningSignature
 import Mathlib.Tactic.NormNum.RealSqrt
 
-/-! # Tests for the cutoff-scanning distance signature -/
+/-!
+# Tests for the cutoff-scanning distance signature
+
+On a 3–4–5 triangle, the four cutoffs `2, 3, 4, 5` give `0, 1, 2, 3` edges. The radius-`3`
+site around atom `0` excludes the mixed edge at cutoff `4`. The full signature reads that bin as
+`0`, the hydrophobic residue-count change as `-1`, and the supplied pH as `15 / 2`.
+-/
 
 namespace DomainsTest.Biology.Biophysics.CutoffScanningSignature
 
@@ -93,12 +99,12 @@ example : (contactGraph (shift ∘ pos) (4 : ℕ)).edgeFinset.card = 2 := by
 
 private def wtLabel : Fin 3 → Pharmacophore := ![.hydrophobic, .hydrophobic, .hydrogenDonor]
 private def mutLabel : Fin 2 → Pharmacophore := ![.hydrogenDonor, .positive]
-private def wtSideChain : {s : Finset (Fin 3) // s ⊆ residue.val} := ⟨{0}, by decide⟩
-private def mutSideChain : Finset (Fin 2) := {0, 1}
+private def wtAtoms : {s : Finset (Fin 3) // s ⊆ residue.val} := ⟨residue.val, fun _ h ↦ h⟩
+private def mutAtoms : Finset (Fin 2) := {0, 1}
 
 -- Raw histograms remain available independently of a particular site.
-private def wt := sideChainCounts ({0, 1, 2} : Finset (Fin 3)) wtLabel
-private def mt := sideChainCounts mutSideChain mutLabel
+private def wt := residueCounts ({0, 1, 2} : Finset (Fin 3)) wtLabel
+private def mt := residueCounts mutAtoms mutLabel
 
 -- No truncation of losses, and the donor count does not change.
 example : pharmacophoreChange wt mt .hydrophobic = -2 ∧ pharmacophoreChange wt mt .positive = 1 ∧
@@ -134,8 +140,8 @@ example : classPairCount pos singleClass (5 : ℕ) s((), ()) = 3 := by
 
 -- The third atom participates in a mixed edge at cutoff 4 on the full triangle. The site
 -- centred on atom 0 with radius 3 excludes it: all surviving atoms have the polar label.
-example : siteSignature grid pos residue 3 label wtSideChain mutSideChain wtLabel mutLabel
-    (.inl (1, s(.polar, .hydrophobic))) = 0 := by
+private theorem site_mixed_bin : siteSignature grid pos residue 3 label wtAtoms mutAtoms
+    wtLabel mutLabel (.inl (1, s(.polar, .hydrophobic))) = 0 := by
   unfold siteSignature
   rw [radius_three]
   change (classPairCount (fun a : ({0, 1} : Finset (Fin 3)) ↦ pos a) (fun a ↦ label a.val)
@@ -151,18 +157,36 @@ example : siteSignature grid pos residue 3 label wtSideChain mutSideChain wtLabe
     | _ x y => simp [hlabel]
   simp [hpair]
 
+-- Both polar atoms survive at radius 3, and their separation equals the first sampled cutoff.
+private theorem site_polar_bin : siteSignature grid pos residue 3 label wtAtoms mutAtoms
+    wtLabel mutLabel (.inl (0, s(.polar, .polar))) = 1 := by
+  unfold siteSignature
+  rw [radius_three]
+  let E := ↥({0, 1} : Finset (Fin 3))
+  let G : SimpleGraph E := SimpleGraph.fromRel fun a b ↦ lengths a.val b.val ≤ 3
+  have hg : contactGraph (fun a : E ↦ pos a) (grid.cutoff 0) = G := by
+    ext a b
+    have hsymm : lengths b.val a.val = lengths a.val b.val := by
+      exact (show ∀ x y, lengths y x = lengths x y by decide) a.val b.val
+    simp [G, grid, CutoffGrid.cutoff, dist_pos, SimpleGraph.fromRel_adj, hsymm]
+  change (classPairCount (fun a : E ↦ pos a) (fun a ↦ label a.val) (grid.cutoff 0)
+    s(.polar, .polar) : ℤ) = 1
+  unfold classPairCount
+  rw [SimpleGraph.edgeFinset_inj.mpr hg]
+  decide
+
 -- Atom 1 is in the site but not in the residue: it cannot add a second hydrophobic loss.
 -- The mutant labels give a donor gain and a positive gain without any mutant coordinates.
-example : let v := siteSignature grid pos residue 3 label wtSideChain mutSideChain wtLabel mutLabel
+example : let v := siteSignature grid pos residue 3 label wtAtoms mutAtoms wtLabel mutLabel
     v (.inr .hydrophobic) = -1 ∧ v (.inr .hydrogenDonor) = 1 ∧ v (.inr .positive) = 1 := by
   decide
 
 example : ¬ ({0, 1} : Finset (Fin 3)) ⊆ residue.val := by decide
 
 example :
-    siteSignature grid (shift ∘ pos) residue 3 label wtSideChain mutSideChain wtLabel mutLabel =
-      siteSignature grid pos residue 3 label wtSideChain mutSideChain wtLabel mutLabel :=
-  siteSignature_affineIsometry grid pos residue 3 label wtSideChain mutSideChain wtLabel mutLabel
+    siteSignature grid (shift ∘ pos) residue 3 label wtAtoms mutAtoms wtLabel mutLabel =
+      siteSignature grid pos residue 3 label wtAtoms mutAtoms wtLabel mutLabel :=
+  siteSignature_affineIsometry grid pos residue 3 label wtAtoms mutAtoms wtLabel mutLabel
     shift.toAffineIsometry
 
 -- Distinct identities at coincident positions make a contact at zero; an atom with itself doesn't.
@@ -176,7 +200,29 @@ example : Fintype.card (SignatureIndex 3 Polarity Pharmacophore ⊕ ↥measured)
   rw [card_withMeasurements]
   decide
 
-example : appendMeasurements (signature grid pos label wt mt) measured (fun _ ↦ (7 : ℝ))
-    (.inr ⟨.pH, by simp [measured]⟩) = 7 := rfl
+-- Read all three blocks of the same vector. The polar contact is on the cutoff boundary; the
+-- mixed contact lies outside the site. The residue loses one hydrophobic atom. pH is fractional.
+example : let v := mutationSignature grid pos residue 3 label wtAtoms mutAtoms wtLabel mutLabel
+            measured (fun _ ↦ 15 / 2)
+    v (.inl (.inl (0, s(.polar, .polar)))) = 1 ∧ v (.inl (.inl (1, s(.polar, .hydrophobic)))) = 0 ∧
+    v (.inl (.inr .hydrophobic)) = -1 ∧ v (.inr ⟨.pH, by simp [measured]⟩) = 15 / 2 := by
+  refine ⟨?_, ?_, ?_, rfl⟩
+  · change ((siteSignature grid pos residue 3 label wtAtoms mutAtoms wtLabel mutLabel
+        (.inl (0, s(.polar, .polar))) : ℤ) : ℝ) = 1
+    exact_mod_cast site_polar_bin
+  · change ((siteSignature grid pos residue 3 label wtAtoms mutAtoms wtLabel mutLabel
+        (.inl (1, s(.polar, .hydrophobic))) : ℤ) : ℝ) = 0
+    exact_mod_cast site_mixed_bin
+  · change ((pharmacophoreChange (residueCounts wtAtoms.val wtLabel)
+        (residueCounts mutAtoms mutLabel) .hydrophobic : ℤ) : ℝ) = -1
+    exact_mod_cast (show pharmacophoreChange (residueCounts wtAtoms.val wtLabel)
+      (residueCounts mutAtoms mutLabel) .hydrophobic = -1 by decide)
+
+example : mutationSignature grid (shift ∘ pos) residue 3 label wtAtoms mutAtoms wtLabel mutLabel
+      measured (fun _ ↦ 15 / 2) =
+    mutationSignature grid pos residue 3 label wtAtoms mutAtoms wtLabel mutLabel
+      measured (fun _ ↦ 15 / 2) :=
+  mutationSignature_affineIsometry grid pos residue 3 label wtAtoms mutAtoms wtLabel mutLabel
+    measured (fun _ ↦ 15 / 2) shift.toAffineIsometry
 
 end DomainsTest.Biology.Biophysics.CutoffScanningSignature
