@@ -52,8 +52,8 @@ merged. Each removal restarts every build behind it. The checks, in order:
    pull request that conflicts with the entries ahead of it is left out, as the queue removes it.
    But it stays if the entries it conflicts with leave first, and the entries behind then merge on
    top. So this one must also merge with the queue without each combination of those entries'
-   blockers. The check fails for a left-out entry that no such queue keeps, and for more than 5
-   left-out entries.
+   blockers. The check fails for a left-out entry that no such queue keeps, and when the search for
+   those blockers, or the distinct queues without them (at most 31), would exceed its bound.
 6. Duplicate declarations: the public names that merging this pull request adds to, or moves
    into, a file of MathlibExt, CSLibExt, PhyslibExt, Domains or WantedExt.
    - Such a name counts when the merged tree also declares it in a file that main changed since the
@@ -146,7 +146,6 @@ import datetime as dt
 import fnmatch
 import hashlib
 import http.client
-import itertools
 import json
 import math
 import os
@@ -187,7 +186,12 @@ RULES_TTL = 600  # seconds that main's rules are kept between runs, except befor
 DEFAULT_MAX_FILES = 50
 MAX_QUEUE_PAGES = 5  # of 100 entries
 MAX_MAIN_CHANGES = 3000
-MAX_LEFT_OUT = 5  # queued entries left out for a conflict whose alternatives are explored
+MAX_ALTERNATIVES = 31  # distinct queues without the blockers of left-out entries that are explored
+# The merges (cached ones too) that the blocker searches of left-out entries may make together. It is checked before
+# each search, so the last search may pass it by up to its own merges: at most 13 per entry ahead, plus one. Five
+# searches in a queue of 500 entries stay within it, so every queue that leaves out 5 entries or fewer is searched in
+# full, as before this bound replaced that limit.
+MAX_ADMISSION_MERGES = 40000
 MAX_BLOB_BYTES = 8 << 20  # the largest Lean file in the libraries is about 0.4 MB
 # What a simulated merge downloads for git alone to merge, which preflight never reads: graph data files
 # that both sides change, such as a 9.3 MB scripts/wiki-sync.json or a links file, are larger than what it
@@ -758,13 +762,15 @@ def workflow_jobs(git: "Git", commit: str) -> tuple[dict[str, set[str]], set[str
 _SYNC_ROOTS = ("MathlibExt", "MathlibExtTest", "CSLibExt", "CSLibExtTest", "WantedExt")  # ROOTS of check_formal_math_sync.py
 DATA = ("scripts/taxonomy.json", "scripts/wiki-sync.json", "scripts/mathgraph-map.jsonl", "scripts/card-moves.jsonl",
         "scripts/card-moves.d/*.jsonl", "provenance/formal-math-sync.json",
-        *(f"provenance/formal-math-sync.d/{root}{shard}" for root in _SYNC_ROOTS for shard in (".json", "/*.json")),
+        *(f"provenance/formal-math-sync.d/{root}{shard}" for root in _SYNC_ROOTS
+          for shard in (".json", "/*.json", "/**/*.lean.json")),
         "provenance/**/files-*.jsonl", "provenance/**/environment.json", "provenance/**/source/**/*.txt",
         "blueprint/links/*.jsonl", "NOTICE", "LICENSE")
 """The content that the checks read, by path (`*` within a directory, `**` across any): the topic
 taxonomy, the wiki map, the mathgraph map, the card-move ledger and its fragments, the sync records and
-their shards (`<library>.json` for a library's root modules, `<library>/<directory>.json` below), a
-migration's file records, environment and kept source texts, the blueprint's links, and the attribution
+their shards (`<library>.json` for a library's root modules, `<library>/<directory>.json` below) and
+module files (`<library>/<module path>.lean.json`, one record each), a migration's file records,
+environment and kept source texts, the blueprint's links, and the attribution
 notice and licence. Proofs, graph changes and migrations edit them, and main changes some of them with
 almost every merge. The blueprint's area map (atlas.json) and task priorities are settings that scripts
 read, not records: code. Documentation (`.md`) and Lean modules
@@ -1129,6 +1135,7 @@ class Git:
         self.size_oracle = None  # oids -> their sizes, from the remote, before downloading (see prefetch)
         self.admitted: dict[str, int] = {}  # the blobs this run has downloaded, or is about to, and their sizes
         self.cache = Cache()  # in memory unless main() gives it a file
+        self.merges = 0  # the merges asked for, cached ones too: the work that bounds a search
         self.version: str | None = None  # git's own, which a merge's result depends on
         self.config_id: str | None = None  # the clone's configuration, likewise
         # The trees it merges come from pull requests: their .gitattributes may name a merge driver.
@@ -1208,6 +1215,7 @@ class Git:
     def merge_tree(self, ours: str, theirs: str) -> dict:
         """Merge `theirs` into `ours` as GitHub would, with the .gitattributes of `ours` (a bare clone has
         none of its own), so that `-merge` or `merge=binary` count; no merge driver is configured."""
+        self.merges += 1
         if self.attr_source is None:  # --attr-source needs git 2.41
             self.attr_source = self.run("--attr-source=" + EMPTY_TREE, "version", check=False).returncode == 0
         if self.attr_source:
@@ -2713,8 +2721,11 @@ def _admit(git: Git, main: str, entries: list[dict], entry: dict, limit: int = 3
     onto main (renames included) or changes a .gitattributes, or that shares history with it that main
     does not have (any of their best merge bases is outside main), can let it merge. With none, it is removed. Otherwise, for each such entry that alone lets it merge, the
     other entries that make it conflict again on top of that one are its blockers; the queue without
-    them must then keep it. Fixes that need two entries together are not searched: None."""
+    them must then keep it. Fixes that need two entries together are not searched: None.
+
+    Only the entries up to `entry` are merged: those behind it cannot change whether it merges."""
     ahead = [e for e in entries if e["position"] < entry["position"]]
+    entries = ahead + [entry]
     with_main = git.merge_tree(main, entry["head"])
     if not with_main["clean"]:
         conflicted, fixers = set(with_main["files"]), []
@@ -2756,16 +2767,34 @@ def _admit(git: Git, main: str, entries: list[dict], entry: dict, limit: int = 3
     return None
 
 
+def blocker_unions(sets: list[frozenset], limit: int) -> list[frozenset] | None:
+    """Every distinct union of one or more of the distinct `sets`, each where it first appears in
+    itertools.combinations by size; None when there are more than `limit`. The unions are built one
+    set at a time from those so far, so a union that several combinations give counts once, and the
+    work stays within len(sets) * (limit + 1) unions however many combinations there are."""
+    first: dict[frozenset, tuple[int, ...]] = {}  # each union, and the first combination that gives it
+    for index, added in enumerate(sets):
+        made = [(added, (index,))] + [(union | added, combination + (index,)) for union, combination in first.items()]
+        for union, combination in made:
+            if union not in first or (len(combination), combination) < (len(first[union]), first[union]):
+                first[union] = combination
+        if len(first) > limit:
+            return None
+    return sorted(first, key=lambda union: (len(first[union]), first[union]))
+
+
 def simulate(git: Git, main: str, entries: list[dict], head: str, changes: dict[str, list]) -> dict:
     """Merge main, every queued head in order, then `head`, as the queue builds merge groups.
 
     An entry that conflicts with the entries ahead of it is left out, as the queue removes it. But it
     stays if the entries it conflicts with (its blockers, found one at a time by `_admit`) leave
     first, and the entries behind it then merge on top of it. So `head` is also merged onto the queue
-    without each union of the left-out entries' blocker sets (at most 31, with MAX_LEFT_OUT entries).
-    A left-out entry that no explored queue keeps, or more than MAX_LEFT_OUT of them, cannot be
-    checked. Every entry whose own changes touch
-    the pins counts, merged or not."""
+    without each distinct union of the left-out entries' blocker sets. A left-out entry that no
+    explored queue keeps cannot be checked, nor can any when the blocker searches would take more
+    than MAX_ADMISSION_MERGES merges or the unions number more than MAX_ALTERNATIVES (the searches
+    stop as soon as they do): the count of left-out entries is then `unexplored`, and
+    `unexplored_why` says which bound. Every entry whose own changes touch the pins counts, merged
+    or not."""
     # An entry changes the pins if its own diff does, if a simulated merge of it does, or, when it
     # merges nowhere, if its diff from any of its best merge bases with main does.
     pin_files: dict[int, set] = {e["number"]: {path for _, _, path in changes[e["head"]]} & set(PIN_FILES)
@@ -2807,11 +2836,15 @@ def simulate(git: Git, main: str, entries: list[dict], head: str, changes: dict[
             before = {"base": partial, "tree": attempt["tree"], "entries": before["entries"] + [f"#{record['number']}"]}
         candidate["partial"] = before
     result["candidate"] = candidate
-    if len(queue["skipped"]) > MAX_LEFT_OUT:
-        candidate["unexplored"] = len(queue["skipped"])
-        return finish()
     blockers: dict[int, frozenset] = {}
+    leaves: list[frozenset] = []  # the unions of the blocker sets so far: any of them may leave first
+    searched = git.merges
     for record, entry in queue["skipped"]:
+        if git.merges - searched >= MAX_ADMISSION_MERGES:
+            candidate["unexplored"] = len(queue["skipped"])
+            candidate["unexplored_why"] = ("searching for the entries they conflict with reached the "
+                                           f"{MAX_ADMISSION_MERGES} merges that preflight makes for it")
+            return finish()
         admitted = _admit(git, main, entries, entry)
         if admitted == "removed":
             continue  # it merges with no run of main and the entries ahead: the queue removes it
@@ -2820,13 +2853,13 @@ def simulate(git: Git, main: str, entries: list[dict], head: str, changes: dict[
                                                unadmitted=True))
         else:
             blockers[entry["number"]] = admitted[0]
-    distinct = list(dict.fromkeys(blockers.values()))
-    leaves: list[frozenset] = []  # every union of the blocker sets: any of them may leave first
-    for size in range(1, len(distinct) + 1):
-        for combination in itertools.combinations(distinct, size):
-            union = frozenset().union(*combination)
-            if union not in leaves:
-                leaves.append(union)
+            unions = blocker_unions(list(dict.fromkeys(blockers.values())), MAX_ALTERNATIVES)
+            if unions is None:  # more blocker sets only add unions: the rest need no search
+                candidate["unexplored"] = len(queue["skipped"])
+                candidate["unexplored_why"] = (f"the entries they conflict with may leave in more than the "
+                                               f"{MAX_ALTERNATIVES} combinations that preflight explores")
+                return finish()
+            leaves = unions
     positions = {e["number"]: e["position"] for e in entries}
     seen: set[tuple] = set()  # the alternative merges recorded
     for leave in leaves:
@@ -3767,7 +3800,7 @@ def evaluate(facts: dict, now: dt.datetime, max_age_hours: float = DEFAULT_MAX_A
               candidate["files"][:10])
     elif candidate.get("unexplored"):
         check("conflicts", False, f"{candidate['unexplored']} queued pull requests conflict with entries ahead of "
-              f"them, more than the {MAX_LEFT_OUT} whose alternatives preflight explores",
+              "them, and " + (candidate.get("unexplored_why") or "preflight did not explore every queue that keeps them"),
               "wait until the queue has removed them, then run preflight again")
     elif candidate.get("uncertain") and candidate["uncertain"][0].get("unadmitted"):
         other = candidate["uncertain"][0]
