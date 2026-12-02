@@ -66,13 +66,13 @@ genomes are then the genomes with equality, and scenarios through them are built
 time (`exists_chain`). The count reads each chord diagram along its cycle (`card_chordDiagramOn`)
 and uses the count of noncrossing perfect matchings, `NoncrossingPartition.card_ncMatching`.
 
-In this model a DCJ that cuts two adjacencies on different cycles of `X ∪ B` merges those cycles
-(`numCycles_dcj_le_of_not_reachable`), so every DCJ of an optimal scenario from `A` to `B` acts
-within one cycle of the current genome and `B`, hence within one `AB`-cycle, and every optimal
-scenario is an independent component scenario (`isICSIntermediate_iff_mem_optimal`). The
-restriction matters for genomes with linear chromosomes, where a DCJ acting on an `AA`-path and a
-`BB`-path of the adjacency graph can be optimal (Braga and Stoye; not formalized here); Feijão
-leaves such scenarios out.
+In this model a DCJ applied to a genome `X` that cuts two adjacencies on different cycles of `X ∪ B`
+does not raise the number of cycles (`numCycles_dcj_le_of_not_reachable`), so every DCJ of an
+optimal scenario from `A` to `B` acts within one cycle of the current genome and `B`, hence within
+one `AB`-cycle, and every optimal scenario is an independent component scenario
+(`isICSIntermediate_iff_mem_optimal`). The restriction matters for genomes with linear chromosomes,
+where a DCJ acting on an `AA`-path and a `BB`-path of the adjacency graph can be optimal (Braga and
+Stoye; not formalized here); Feijão leaves such scenarios out.
 
 The circular breakpoint graph is taken as given here; adding its telomere vertices to genomes
 with linear chromosomes, and the DCJ distance formula of Bergeron, Mixtacki and Stoye for such
@@ -186,10 +186,9 @@ def NoncrossingChords (A B M : V → V) : Prop :=
     (delGraph A B fun u => u = x ∨ u = M x).Reachable y (M y)
 
 /-- **Non-crossing chord diagram on a cycle of the circular breakpoint graph.** For a connected
-component `K` of the breakpoint graph of `A` and `B` (a cycle, for genomes covering all vertices),
-the involution `N` of the vertices pairs up the vertices of `K` among themselves, fixes every other
-vertex, and its chords do not cross (`NoncrossingChords`): a perfect non-crossing chord diagram on
-`K`.
+component `K` of the breakpoint graph of `A` and `B`, the involution `N` of the vertices pairs up
+the vertices of `K` among themselves, fixes every other vertex, and its chords do not cross
+(`NoncrossingChords`): a perfect non-crossing chord diagram on `K`.
 
 Source: P. Feijão, BMC Bioinformatics 16 (Suppl. 14) (2015) S3, Intermediate genomes,
 Counting intermediate genomes (non-crossing chords of a cycle). -/
