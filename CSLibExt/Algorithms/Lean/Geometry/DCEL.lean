@@ -42,31 +42,46 @@ namespace Cslib.Algorithms.Lean.Geometry
 
 namespace DoublyConnectedEdgeList
 
-/-- A vertex record stores coordinates and an index of a half-edge leaving the vertex. -/
+/-- A vertex record stores coordinates and an outgoing half-edge index. In a valid list,
+the indexed half-edge starts at this vertex. -/
 structure Vertex (𝕜 : Type*) (nHalfEdges : Nat) where
+  /-- The Cartesian coordinates of this vertex. -/
   point : 𝕜 × 𝕜
+  /-- The index of a half-edge whose origin is this vertex, in a valid list. -/
   outgoing : Fin nHalfEdges
 
-/-- A directed half-edge record. The twin gives the destination through its own origin. -/
+/-- The indices stored for a directed half-edge. In a valid list, the twin's origin gives
+this half-edge's destination. -/
 structure HalfEdge (nVertices nHalfEdges nFaces : Nat) where
+  /-- The index of the starting vertex. -/
   origin : Fin nVertices
+  /-- The index of the half-edge in the opposite direction along the same edge. -/
   twin : Fin nHalfEdges
+  /-- The index of the face to the left of this directed half-edge. -/
   left : Fin nFaces
+  /-- The next half-edge in this face-boundary walk. -/
   next : Fin nHalfEdges
+  /-- The preceding half-edge in this face-boundary walk. -/
   previous : Fin nHalfEdges
 
-/-- One representative per boundary walk; the unbounded face has no outer representative. -/
+/-- The optional outer and listed inner representatives of a face. In a valid list there is
+one representative per boundary walk, and the unbounded face has no outer representative. -/
 structure Face (nHalfEdges : Nat) where
+  /-- A half-edge on the outer boundary, or `none` when there is no outer boundary. -/
   outer : Option (Fin nHalfEdges)
+  /-- One representative half-edge for each inner boundary walk. -/
   inner : List (Fin nHalfEdges)
 
 end DoublyConnectedEdgeList
 
-/-- The finite vertex, directed half-edge, and face tables of a doubly-connected edge list.
+/-- The finite vertex, directed half-edge, and face tables of a doubly-connected edge list (DCEL).
 `IsValid` states when these tables represent a planar subdivision. -/
 structure DoublyConnectedEdgeList (𝕜 : Type*) (nVertices nHalfEdges nFaces : Nat) where
+  /-- Vertex records indexed by `Fin nVertices`. -/
   vertices : Vector (DoublyConnectedEdgeList.Vertex 𝕜 nHalfEdges) nVertices
+  /-- Directed half-edge records indexed by `Fin nHalfEdges`. -/
   halfEdges : Vector (DoublyConnectedEdgeList.HalfEdge nVertices nHalfEdges nFaces) nHalfEdges
+  /-- Face records indexed by `Fin nFaces`. -/
   faces : Vector (DoublyConnectedEdgeList.Face nHalfEdges) nFaces
 
 namespace DoublyConnectedEdgeList
@@ -99,9 +114,11 @@ def boundaryRoots (f : Fin nf) : List (Fin nh) := d.faces[f].outer.toList ++ d.f
 /-- A boundary can reach a half-edge by following the `next` field some number of times. -/
 def ReachesOnBoundary (root e : Fin nh) : Prop := ∃ k : Nat, (d.next^[k]) root = e
 
-/-- The pointer invariants: opposite twin pairs, consecutive half-edges with the same left face,
-and exactly one stored representative for each boundary walk, counted by its position in the
-face record. The outgoing field rules out isolated vertices. -/
+/-- The pointer invariants of a DCEL. The twin is a fixed-point-free involution. The `next` and
+`previous` pointers are mutual inverses, and `next` starts at the current destination and has the
+same left face. Each vertex's stored outgoing half-edge starts at that vertex. Each representative
+stored by a face has that face on its left. Every half-edge is reachable by iterating `next` from
+exactly one of its left face's representatives, counted by position in the face record. -/
 structure IsCombinatorial : Prop where
   twin_involutive : Involutive d.twin
   twin_ne : ∀ e, d.twin e ≠ e
@@ -120,9 +137,10 @@ theorem destination_twin (h : d.IsCombinatorial) (e : Fin nh) :
     d.destination (d.twin e) = d.origin e :=
   congrArg d.origin (h.twin_involutive e)
 
-/-- Follow `next` until the first return to `start`, listing `start` once. The number of half-edges
-bounds the traversal even on malformed tables; `none` signifies no return within that bound.
-Each visited half-edge incurs one lookup, and reversing the collected list takes a linear pass. -/
+/-- Starting at `start`, follow `next` for at most the total number of half-edges in the table.
+Return the list in traversal order, excluding the repeated `start`, on the first return to
+`start`. If the traversal exhausts its fuel without returning, return `none`. The bound
+also applies to malformed tables. -/
 def walkBoundary (start : Fin nh) : Option (List (Fin nh)) :=
   let rec visit : Nat → Fin nh → List (Fin nh) → Option (List (Fin nh))
     | 0, _, _ => none
@@ -150,9 +168,9 @@ def edgeSegment (e : Fin nh) : Set (ℝ × ℝ) := segment ℝ (r.startPoint e) 
 /-- The point set occupied by the drawing, with each undirected edge covered by both halves. -/
 def drawing : Set (ℝ × ℝ) := ⋃ e : Fin nh, r.edgeSegment e
 
-/-- Injective vertex locations, positive-length edges, and no intersections except at common
-endpoints of distinct undirected edges. Together with `IsCombinatorial.outgoing_origin`, this
-also excludes any vertex in an edge interior. -/
+/-- Injective vertex coordinates, distinct origin and destination indices for every half-edge,
+and the following intersection rule: for distinct half-edges that are not twins, the intersection
+of their closed segments is contained in the intersection of their endpoint sets. -/
 def IsStraightLineGraph : Prop :=
   Injective (fun v : Fin nv => r.vertices[v].point) ∧
   (∀ e, r.origin e ≠ r.destination e) ∧
@@ -163,8 +181,10 @@ def IsStraightLineGraph : Prop :=
 /-- A direction vector along a half-edge, from origin to destination. -/
 def vector (e : Fin nh) : ℝ × ℝ := r.endPoint e - r.startPoint e
 
-/-- Four sectors in one clockwise turn measured from the nonzero reference ray `a`. The starting
-ray is last: it is selected only after a full turn. The intermediate axis is the opposite ray. -/
+/-- The sector of `b` measured clockwise from `a`. The value is `0` if `cross a b < 0`,
+`2` if `0 < cross a b`, `1` if the cross product is zero and the dot product is negative,
+and `3` otherwise. For nonzero rays the last case places the starting ray after a full turn;
+it also covers zero vectors, which are not rays. -/
 noncomputable def clockwiseSector (a b : ℝ × ℝ) : Nat :=
   if cross a b < 0 then 0
   else if 0 < cross a b then 2
@@ -177,14 +197,13 @@ def ClockwiseBefore (a b c : ℝ × ℝ) : Prop :=
   clockwiseSector a b < clockwiseSector a c ∨
     clockwiseSector a b = clockwiseSector a c ∧ cross b c < 0
 
-/-- The next outgoing ray is the first encountered clockwise from the incoming half-edge's twin.
-At a degree-one vertex it is that twin, after a full turn. -/
+/-- For each half-edge `e` and each `f ≠ next e` starting at the destination of `e`, the
+`next e` direction precedes the `f` direction in the clockwise order from `twin e`. -/
 def FollowsRotation : Prop :=
   ∀ e f : Fin nh, r.origin f = r.destination e → f ≠ r.next e →
     ClockwiseBefore (r.vector (r.twin e)) (r.vector (r.next e)) (r.vector f)
 
-/-- Twice the signed area by the shoelace sum over the directed boundary. Traversing a bridge in
-both directions contributes zero. -/
+/-- The sum of `cross (startPoint e) (endPoint e)` over the directed half-edges `e` in `es`. -/
 noncomputable def signedAreaTwice (es : List (Fin nh)) : ℝ :=
   (es.map fun e => cross (r.startPoint e) (r.endPoint e)).sum
 
@@ -195,11 +214,11 @@ noncomputable def leftOfMidpoint (e : Fin nh) (t : ℝ) : ℝ × ℝ :=
   let v := r.vector e
   ((a.1 + b.1) / 2 - t * v.2, (a.2 + b.2) / 2 + t * v.1)
 
-/-- A geometric realization of the stored face indices by the components of the complement.
-The left label of a half-edge is tested at sufficiently small positive displacements from an
-interior point. There is one unbounded face and only bounded faces have outer representatives.
-The outer boundary goes counterclockwise; inner walks go clockwise or have zero signed area
-when they merely go around a tree. -/
+/-- Face indices are in bijection with the connected components of the drawing's complement.
+For each half-edge, sufficiently small positive left displacements from its midpoint lie in
+the region named by its left label. Exactly one region is unbounded. A face has an outer
+representative exactly when its region is bounded. Its outer walk, if present, has positive
+signed area, and every inner walk has nonpositive signed area. -/
 def FacesRealized : Prop :=
   ∃ region : Fin nf → Set (ℝ × ℝ),
     Injective region ∧
@@ -214,9 +233,10 @@ def FacesRealized : Prop :=
       (∀ e ∈ r.faces[f].inner,
         ∃ es, r.walkBoundary e = some es ∧ r.signedAreaTwice es ≤ 0)
 
-/-- Valid DCEL records encode the faces of a planar straight-line graph without isolated vertices.
-The combinatorial and geometric requirements together fix the boundary walks and left-face labels,
-without requiring the graph to be connected or simple-polygon boundaries. -/
+/-- A valid DCEL satisfies four predicates: the combinatorial pointer invariants, the geometric
+conditions on a straight-line drawing, the clockwise successor rule, and the realization of its
+face records by connected components of the complement. This condition does not prescribe a
+numbering of the faces or require the graph to be connected. -/
 def IsValid : Prop :=
   r.IsCombinatorial ∧ r.IsStraightLineGraph ∧ r.FollowsRotation ∧ r.FacesRealized
 
