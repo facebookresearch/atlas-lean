@@ -14,8 +14,10 @@ public import MathlibExt.Geometry.Euclidean.Crystallographic.Normalization
 # Tests for the normalization of lattices and crystallographic groups
 
 These examples check, in the plane, the maps scaling the orthogonal complement of a subspace: they
-fix the subspace, scale its orthogonal complement, compose multiplicatively and change norms by at
-most the factor. They also apply the normalization of discrete lattices preserved by isometries
+fix the subspace, scale its orthogonal complement, compose multiplicatively, change norms by at
+most the factor and are inverted by the inverse factor. They compute the span of the unit vectors
+of the standard lattice of the plane, check the conjugation of affine isometries by a linear
+automorphism on translations, and apply the normalization of discrete lattices spanning the space
 and of crystallographic groups.
 -/
 
@@ -49,7 +51,45 @@ example (U : Submodule ℝ E²) {t : ℝ} (ht₀ : 0 ≤ t) (ht₁ : t ≤ 1) (x
   have := U.norm_orthogonalScaling_mono ht₀ ht₁ x
   rwa [Submodule.orthogonalScaling_one] at this
 
+-- For `t ≠ 0`, the inverse of the scaling by `t` is the scaling by `t⁻¹`.
+example (U : Submodule ℝ E²) {t : ℝ} (ht : t ≠ 0) (x : E²) :
+    (U.orthogonalScalingEquiv ht).symm x = U.orthogonalScaling t⁻¹ x :=
+  rfl
+
+-- A unit vector of a lattice lies in the span of its unit vectors.
+example (L : Submodule ℤ E²) {v : E²} (hv : v ∈ L) (hv1 : ‖v‖ = 1) : v ∈ unitSpan L :=
+  subset_span ⟨hv, hv1⟩
+
+-- The unit vectors of the standard lattice of the plane span the plane.
+example : unitSpan (span ℤ (Set.range (EuclideanSpace.basisFun (Fin 2) ℝ))) = ⊤ := by
+  refine eq_top_iff.2 ?_
+  rw [← (EuclideanSpace.basisFun (Fin 2) ℝ).toBasis.span_eq]
+  refine span_le.2 ?_
+  rintro _ ⟨i, rfl⟩
+  refine subset_span ⟨subset_span ⟨i, ?_⟩, ?_⟩
+  · simp
+  · simp
+
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+
+-- Conjugating by a linear automorphism `T` sends the translation by `v` to the translation by
+-- `T v`, keeps linear parts, and conjugating by the identity changes nothing.
+example (T : E ≃ₗ[ℝ] E) (v : E) : conjLinear T (constVAdd ℝ E v) = constVAdd ℝ E (T v) :=
+  conjLinear_constVAdd T v
+
+example (T : E ≃ₗ[ℝ] E) (f : E ≃ᵃⁱ[ℝ] E) :
+    (conjLinear T f).linearIsometryEquiv = f.linearIsometryEquiv :=
+  linearIsometryEquiv_conjLinear T f
+
+example (f : E ≃ᵃⁱ[ℝ] E) : conjLinear (LinearEquiv.refl ℝ E) f = f := by
+  ext x
+  rw [conjLinear_apply, LinearEquiv.refl_apply, ← apply_eq_add]
+
+-- `conjLinearHom` sends a translation of `Γ` by `v` to the translation by `T v`.
+example (Γ : Subgroup (E ≃ᵃⁱ[ℝ] E)) (T : E ≃ₗ[ℝ] E)
+    (hT : ∀ A ∈ pointGroup Γ, ∀ x, T (A x) = A (T x)) (v : E) (hv : constVAdd ℝ E v ∈ Γ) :
+    conjLinearHom T hT ⟨constVAdd ℝ E v, hv⟩ = constVAdd ℝ E (T v) :=
+  conjLinear_constVAdd T v
 
 -- Normalization of a discrete lattice preserved by a set of linear isometries.
 example (L : Submodule ℤ E) [DiscreteTopology L] (P : Set (E ≃ₗᵢ[ℝ] E))

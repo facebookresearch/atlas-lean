@@ -14,34 +14,36 @@ public import MathlibExt.Geometry.Euclidean.Crystallographic.FullScaleLattice
 /-!
 # Normalizing lattices preserved by groups of isometries
 
-Let `L` be a lattice in a finite-dimensional real inner product space `E`, and `P` a set of linear
-isometries of `E` preserving `L`. This file proves that some linear automorphism `T` of `E`
-commuting with every element of `P` sends `L` to a full-scale lattice containing a basis of `E`
-made of unit vectors (`Submodule.IsFullScale.exists_linearEquiv_normalized`).
+Let `L` be a discrete `ℤ`-submodule spanning a finite-dimensional real inner product space `E`, and
+`P` a set of linear isometries of `E` mapping `L` into itself. This file proves that some linear
+automorphism `T` of `E` commuting with every element of `P` sends `L` to a full-scale lattice
+containing a basis of `E` made of unit vectors
+(`Submodule.exists_linearEquiv_normalized_of_discreteTopology`; for full-scale `L`,
+`Submodule.IsFullScale.exists_linearEquiv_normalized`).
 
 * `Submodule.orthogonalScaling U t`: the linear map that is the identity on a subspace `U` and
-  multiplication by `t` on its orthogonal complement. It commutes with every linear isometry
-  preserving `U` (`Submodule.orthogonalScaling_map_comm`).
-* `Submodule.IsFullScale.unitSpan L`: the span of the vectors of norm `1` of `L`. It is preserved
-  by every linear isometry preserving `L`.
-* `Submodule.IsFullScale.exists_orthogonalScaling`: if `L` is full-scale and its unit vectors do
-  not span `E`, then scaling the orthogonal complement of their span by some `t ∈ (0, 1]` keeps the
-  lattice full-scale and produces a unit vector outside that span. In the proof, `t` is the least
-  factor keeping the lattice full-scale. It is positive because, by a packing argument, some
-  lattice vector outside the span has orthogonal projection onto the span of norm less than `1`
+  multiplication by `t` on its orthogonal complement. It commutes with every linear isometry `A`
+  mapping `U` onto itself (`U.map A = U`; `Submodule.orthogonalScaling_map_comm`).
+* `Submodule.unitSpan L`: the span of the vectors of norm `1` of `L`. It is mapped onto itself by
+  every linear isometry mapping `L` into itself (`Submodule.map_unitSpan`).
+* `Submodule.IsFullScale.exists_orthogonalScaling`: if `L` is full-scale and spans `E` but its unit
+  vectors do not span `E`, then scaling the orthogonal complement of their span by some `t ∈ (0, 1]`
+  keeps the lattice full-scale and produces a unit vector outside that span. In the proof, `t` is
+  the least factor keeping the lattice full-scale. It is positive because, by a packing argument,
+  some lattice vector outside the span has orthogonal projection onto the span of norm less than `1`
   (`Submodule.IsFullScale.exists_norm_starProjection_lt_one`).
 * Rescaling `L` to make it full-scale and iterating this step at most `dim E` times gives
-  the normalization (`Submodule.IsFullScale.exists_linearEquiv_normalized_of_discreteTopology`).
-* `AffineIsometryEquiv.IsCrystallographic.exists_normalized`: hence every crystallographic group
-  is isomorphic to one whose translation lattice is full-scale and contains a basis of `E` made of
-  unit vectors. The isomorphism sends `f` to `AffineIsometryEquiv.conjLinear T f`, which has the
-  linear part of `f` and the translation part `T (f 0)`; it is `T ∘ f ∘ T⁻¹` because `T` commutes
-  with the point group.
+  the normalization (`Submodule.exists_linearEquiv_normalized_of_discreteTopology`).
+* `AffineIsometryEquiv.IsCrystallographic.exists_normalized`: hence every crystallographic group is
+  isomorphic to one whose translation lattice is full-scale and contains a basis of `E` made of unit
+  vectors. The isomorphism sends `f` to `AffineIsometryEquiv.conjLinear T f`, which has the linear
+  part of `f` and the translation part `T (f 0)`; it is `T ∘ f ∘ T⁻¹` because `T` commutes with the
+  point group (`AffineIsometryEquiv.conjLinear_apply_apply`).
 
 ## References
 
 * J. G. Ratcliffe, *Foundations of Hyperbolic Manifolds*, Graduate Texts in Mathematics 149,
-  Springer, Chapter 7, §7.4 (normalization of crystallographic groups).
+  3rd ed., Springer, 2019, Chapter 7, §7.5 (normalization of crystallographic groups).
 * Adapted from Lean code by co-author Tsutomu Okano (toskua), his original work, which is not
   publicly available.
 -/
@@ -153,7 +155,8 @@ theorem orthogonalScalingEquiv_apply {t : ℝ} (ht : t ≠ 0) (x : E) :
     U.orthogonalScalingEquiv ht x = U.orthogonalScaling t x :=
   rfl
 
-/-- `U.orthogonalScaling t` commutes with every linear isometry preserving `U`. -/
+/-- `U.orthogonalScaling t` commutes with every linear isometry `A` mapping `U` onto itself
+(`U.map A = U`). -/
 theorem orthogonalScaling_map_comm (A : E ≃ₗᵢ[ℝ] E)
     (hA : U.map (A.toLinearEquiv : E →ₗ[ℝ] E) = U) (t : ℝ) (x : E) :
     U.orthogonalScaling t (A x) = A (U.orthogonalScaling t x) := by
@@ -168,6 +171,42 @@ end OrthogonalScaling
 end Submodule
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+
+namespace Submodule
+
+/-! ### Unit vectors of lattices -/
+
+variable {L : Submodule ℤ E}
+
+/-- The span of the vectors of norm `1` of `L`. -/
+def unitSpan (L : Submodule ℤ E) : Submodule ℝ E :=
+  Submodule.span ℝ {v | v ∈ L ∧ ‖v‖ = 1}
+
+/-- A linear isometry mapping `L` into itself maps the span of the unit vectors of `L` onto
+itself. -/
+theorem map_unitSpan (A : E ≃ₗᵢ[ℝ] E) (hA : ∀ v ∈ L, A v ∈ L) :
+    (unitSpan L).map (A.toLinearEquiv : E →ₗ[ℝ] E) = unitSpan L := by
+  have hle : (unitSpan L).map (A.toLinearEquiv : E →ₗ[ℝ] E) ≤ unitSpan L := by
+    rw [unitSpan, Submodule.map_span_le]
+    rintro v ⟨hv, hv1⟩
+    exact Submodule.subset_span ⟨hA v hv, by simpa using hv1⟩
+  exact Submodule.eq_of_le_of_finrank_eq hle (LinearEquiv.finrank_map_eq _ _)
+
+/-- If the unit vectors of `L` span `E`, some of them form a basis of `E`. -/
+theorem exists_basis_of_unitSpan_eq_top (h : unitSpan L = ⊤) :
+    ∃ u : Basis (Fin (finrank ℝ E)) ℝ E, ∀ i, u i ∈ L ∧ ‖u i‖ = 1 := by
+  obtain ⟨s, hsS, hss, hli⟩ := exists_linearIndependent ℝ {v | v ∈ L ∧ ‖v‖ = 1}
+  let b := Basis.mk hli (by rw [Subtype.range_coe, hss]; exact h.ge)
+  have : Finite s := hli.finite
+  have := Fintype.ofFinite s
+  let u := b.reindex (Fintype.equivFinOfCardEq (finrank_eq_card_basis b).symm)
+  refine ⟨u, fun i ↦ ?_⟩
+  have hmem : u i ∈ s := by
+    simp only [u, Basis.reindex_apply, b, Basis.mk_apply]
+    exact Subtype.mem _
+  exact hsS hmem
+
+end Submodule
 
 namespace Submodule.IsFullScale
 
@@ -185,19 +224,6 @@ theorem finite_setOf_norm_le (hL : L.IsFullScale) (R : ℝ) :
     rw [dist_eq_norm]
     exact hL _ (L.sub_mem (hts hx).1 (hts hy).1) (sub_ne_zero.2 hxy)
   omega
-
-/-- The span of the vectors of norm `1` of `L`. -/
-def unitSpan (L : Submodule ℤ E) : Submodule ℝ E :=
-  Submodule.span ℝ {v | v ∈ L ∧ ‖v‖ = 1}
-
-/-- A linear isometry preserving `L` preserves the span of its unit vectors. -/
-theorem map_unitSpan (A : E ≃ₗᵢ[ℝ] E) (hA : ∀ v ∈ L, A v ∈ L) :
-    (unitSpan L).map (A.toLinearEquiv : E →ₗ[ℝ] E) = unitSpan L := by
-  have hle : (unitSpan L).map (A.toLinearEquiv : E →ₗ[ℝ] E) ≤ unitSpan L := by
-    rw [unitSpan, Submodule.map_span_le]
-    rintro v ⟨hv, hv1⟩
-    exact Submodule.subset_span ⟨hA v hv, by simpa using hv1⟩
-  exact Submodule.eq_of_le_of_finrank_eq hle (LinearEquiv.finrank_map_eq _ _)
 
 /-- If the unit vectors of a full-scale lattice spanning `E` do not span `E`, some lattice vector
 outside their span has orthogonal projection onto it of norm less than `1`. -/
@@ -367,23 +393,10 @@ theorem exists_orthogonalScaling (hL : L.IsFullScale) (hspan : Submodule.span �
 
 /-! ### Normalization -/
 
-/-- If the unit vectors of `L` span `E`, some of them form a basis of `E`. -/
-theorem exists_basis_of_unitSpan_eq_top (h : unitSpan L = ⊤) :
-    ∃ u : Basis (Fin (finrank ℝ E)) ℝ E, ∀ i, u i ∈ L ∧ ‖u i‖ = 1 := by
-  obtain ⟨s, hsS, hss, hli⟩ := exists_linearIndependent ℝ {v | v ∈ L ∧ ‖v‖ = 1}
-  let b := Basis.mk hli (by rw [Subtype.range_coe, hss]; exact h.ge)
-  have : Finite s := hli.finite
-  have := Fintype.ofFinite s
-  let u := b.reindex (Fintype.equivFinOfCardEq (finrank_eq_card_basis b).symm)
-  refine ⟨u, fun i ↦ ?_⟩
-  have hmem : u i ∈ s := by
-    simp only [u, Basis.reindex_apply, b, Basis.mk_apply]
-    exact Subtype.mem _
-  exact hsS hmem
-
-/-- **Normalization of lattices.** Let `L` be a full-scale lattice spanning `E`, preserved by a set
-`P` of linear isometries. Some linear automorphism `T` of `E` commuting with every element of `P`
-sends `L` to a full-scale lattice containing a basis of `E` made of unit vectors. -/
+/-- **Normalization of lattices.** Let `L` be a full-scale lattice spanning `E`, mapped into itself
+by every element of a set `P` of linear isometries. Some linear automorphism `T` of `E` commuting
+with every element of `P` sends `L` to a full-scale lattice containing a basis of `E` made of unit
+vectors. -/
 theorem exists_linearEquiv_normalized (P : Set (E ≃ₗᵢ[ℝ] E)) (hP : ∀ A ∈ P, ∀ v ∈ L, A v ∈ L)
     (hL : L.IsFullScale) (hspan : Submodule.span ℝ (L : Set E) = ⊤) :
     ∃ T : E ≃ₗ[ℝ] E, (∀ A ∈ P, ∀ x, T (A x) = A (T x)) ∧ (∀ v ∈ L, v ≠ 0 → 1 ≤ ‖T v‖) ∧
@@ -450,10 +463,14 @@ theorem exists_linearEquiv_normalized (P : Set (E ≃ₗᵢ[ℝ] E)) (hP : ∀ A
     · obtain ⟨⟨_, ⟨y, hy, rfl⟩, hyu⟩, hu1⟩ := hu i
       exact ⟨⟨y, hy, hyu⟩, hu1⟩
 
-/-- **Normalization of discrete lattices.** Let `L` be a discrete `ℤ`-submodule spanning `E`,
-preserved by a set `P` of linear isometries. Some linear automorphism `T` of `E` commuting with
-every element of `P` sends `L` to a full-scale lattice containing a basis of `E` made of unit
-vectors. -/
+end Submodule.IsFullScale
+
+namespace Submodule
+
+/-- **Normalization of discrete lattices.** Let `L` be a discrete `ℤ`-submodule spanning `E`, mapped
+into itself by every element of a set `P` of linear isometries. Some linear automorphism `T` of `E`
+commuting with every element of `P` sends `L` to a full-scale lattice containing a basis of `E` made
+of unit vectors. -/
 theorem exists_linearEquiv_normalized_of_discreteTopology {L : Submodule ℤ E} [DiscreteTopology L]
     (P : Set (E ≃ₗᵢ[ℝ] E)) (hP : ∀ A ∈ P, ∀ v ∈ L, A v ∈ L)
     (hspan : Submodule.span ℝ (L : Set E) = ⊤) :
@@ -489,7 +506,7 @@ theorem exists_linearEquiv_normalized_of_discreteTopology {L : Submodule ℤ E} 
       exact Iff.rfl
     rw [h, show (⇑D : E → E) = ⇑(D : E →ₗ[ℝ] E) from rfl, Submodule.span_image, hspan,
       Submodule.map_top, LinearEquiv.range]
-  obtain ⟨T, hTcomm, hTL, u, hu⟩ := exists_linearEquiv_normalized P hP₁ hL₁ hspan₁
+  obtain ⟨T, hTcomm, hTL, u, hu⟩ := IsFullScale.exists_linearEquiv_normalized P hP₁ hL₁ hspan₁
   refine ⟨D.trans T, fun A hA x ↦ ?_, fun w hw hw0 ↦ ?_, u, fun i ↦ ?_⟩
   · rw [LinearEquiv.trans_apply, LinearEquiv.trans_apply,
       show D (A x) = A (D x) by rw [hD, hD, map_smul], hTcomm A hA]
@@ -497,7 +514,7 @@ theorem exists_linearEquiv_normalized_of_discreteTopology {L : Submodule ℤ E} 
   · obtain ⟨⟨_, ⟨y, hy, rfl⟩, hyu⟩, hu1⟩ := hu i
     exact ⟨⟨y, hy, hyu⟩, hu1⟩
 
-end Submodule.IsFullScale
+end Submodule
 
 /-! ### Normalized crystallographic groups -/
 
@@ -506,7 +523,8 @@ namespace AffineIsometryEquiv
 variable {Γ : Subgroup (E ≃ᵃⁱ[ℝ] E)}
 
 /-- The affine isometry with the linear part of `f` and translation part `T (f 0)`. For a linear
-automorphism `T` commuting with the linear part of `f`, it is `T ∘ f ∘ T⁻¹`. -/
+automorphism `T` commuting with the linear part of `f`, it is `T ∘ f ∘ T⁻¹`
+(`AffineIsometryEquiv.conjLinear_apply_apply`). -/
 def conjLinear (T : E ≃ₗ[ℝ] E) (f : E ≃ᵃⁱ[ℝ] E) : E ≃ᵃⁱ[ℝ] E :=
   f.linearIsometryEquiv.toAffineIsometryEquiv.trans (constVAdd ℝ E (T (f 0)))
 
@@ -524,6 +542,13 @@ theorem linearIsometryEquiv_conjLinear (T : E ≃ₗ[ℝ] E) (f : E ≃ᵃⁱ[�
   exact (add_left_cancel h).symm
 
 omit [FiniteDimensional ℝ E] in
+/-- `conjLinear T` sends the translation by `v` to the translation by `T v`. -/
+theorem conjLinear_constVAdd (T : E ≃ₗ[ℝ] E) (v : E) :
+    conjLinear T (constVAdd ℝ E v) = constVAdd ℝ E (T v) := by
+  ext x
+  simp [conjLinear_apply]
+
+omit [FiniteDimensional ℝ E] in
 /-- If `T` commutes with the linear part of `f`, then `conjLinear T f ∘ T = T ∘ f`. -/
 theorem conjLinear_apply_apply (T : E ≃ₗ[ℝ] E) (f : E ≃ᵃⁱ[ℝ] E)
     (hT : ∀ x, T (f.linearIsometryEquiv x) = f.linearIsometryEquiv (T x)) (y : E) :
@@ -531,7 +556,8 @@ theorem conjLinear_apply_apply (T : E ≃ₗ[ℝ] E) (f : E ≃ᵃⁱ[ℝ] E)
   rw [conjLinear_apply, ← hT, apply_eq_add f y, map_add]
 
 /-- Conjugation by a linear automorphism `T` commuting with the point group of `Γ`, as a
-homomorphism from `Γ`. -/
+homomorphism from `Γ`: it sends `f` to `conjLinear T f`, which is `T ∘ f ∘ T⁻¹`
+(`AffineIsometryEquiv.conjLinear_apply_apply`). -/
 def conjLinearHom (T : E ≃ₗ[ℝ] E)
     (hT : ∀ A ∈ pointGroup Γ, ∀ x, T (A x) = A (T x)) : Γ →* E ≃ᵃⁱ[ℝ] E :=
   MonoidHom.mk' (fun f ↦ conjLinear T f) fun f g ↦ by
@@ -579,7 +605,7 @@ theorem IsCrystallographic.exists_normalized (hΓ : IsCrystallographic Γ) :
     rw [mem_translationLattice, ← mul_constVAdd_mul_inv]
     exact Γ.mul_mem (Γ.mul_mem hf hv) (Γ.inv_mem hf)
   obtain ⟨T, hT, hTL, u, hu⟩ :=
-    Submodule.IsFullScale.exists_linearEquiv_normalized_of_discreteTopology
+    Submodule.exists_linearEquiv_normalized_of_discreteTopology
       (pointGroup Γ : Set (E ≃ₗᵢ[ℝ] E)) hP hΓ.span_translationLattice
   set φ := conjLinearHom (Γ := Γ) T hT
   have hφ := conjLinearHom_injective (Γ := Γ) T hT
@@ -600,9 +626,7 @@ theorem IsCrystallographic.exists_normalized (hΓ : IsCrystallographic Γ) :
         simpa [conjLinear_apply] using this
     · rintro ⟨w, hw, rfl⟩
       refine ⟨⟨constVAdd ℝ E w, hw⟩, ?_⟩
-      change conjLinear T (constVAdd ℝ E w) = constVAdd ℝ E (T w)
-      ext x
-      simp [conjLinear_apply]
+      exact conjLinear_constVAdd T w
   have hspan' : Submodule.span ℝ (translationLattice Γ' : Set E) = ⊤ := by
     have h : (translationLattice Γ' : Set E) = T '' (translationLattice Γ : Set E) := by
       ext v
