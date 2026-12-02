@@ -6,7 +6,9 @@ Let $G$ be a graph with treewidth at most $k$ (it has a tree decomposition whose
 
 Orient each edge $tt'$ of the decomposition tree towards the side containing more than $|W|/2$ vertices of $W$ outside the bags' intersection (if any side does). Some node $t$ has no outgoing edge; removing its bag $B_t$ leaves components each contained in the subtree beyond one neighbour of $t$, and each such side carries at most $|W|/2$ vertices of $W$ by the choice of $t$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Tree-decomposition](../../../../GraphTheory/planar-graphs-and-minors/tree-width/tree-decomposition.md)
 - [TREEWIDTH as a decision problem](../../../np-completeness/graph-coloring-and-partitioning/treewidth/treewidth-dec.md)
