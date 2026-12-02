@@ -1,6 +1,7 @@
 # The Fricke sign of a newform of squarefree level
 
 Let $f=\sum a_nq^n$ be a normalized newform of weight $2$ and squarefree level $N$, and let $\varepsilon\in\{-1,1\}$ be the sign with $W_Nf=-\varepsilon f$, where $(W_Nf)(\tau)=N^{-1}\tau^{-2}f(-1/(N\tau))$. Then
+
 $$\varepsilon=-\prod_{p\mid N}(-a_p).$$
 
 The proof has three steps.
