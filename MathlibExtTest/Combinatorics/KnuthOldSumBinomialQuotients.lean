@@ -43,8 +43,6 @@ namespace MetaMathlibExt
 
 open Finset
 
-private theorem zero_one : Icc (0 : ℕ) 1 = range 2 := by decide
-
 -- For the identity (1 + t)^1 = t^0 + t^1 at u = 2, v = 1, both sums are -1/3.
 -- The right-hand constant term uses binom(4, 2), not binom(3, 2).
 example :
@@ -72,14 +70,14 @@ example :
   have hP (t : ℂ) :
       ∑ k ∈ Icc (0 : ℕ) 0, (fun _ : ℕ => (1 : ℂ)) k * (1 + t) ^ ((fun _ : ℕ => 1) k) =
         ∑ k ∈ Icc (0 : ℕ) 1, (fun _ : ℕ => (1 : ℂ)) k * t ^ id k := by
-    simp [zero_one, sum_range_succ]
+    simp [← Nat.range_succ_eq_Icc_zero, sum_range_succ]
   have h := sum_neg_one_pow_inv_gammaBinom_of_binomial_poly_identity 0 0 0 1
     (fun _ => 1) (fun _ => 1) (fun _ => 1) id hP 2 1
     (by norm_num) (by norm_num) (by
       intro k hk
       have hk' : k ≤ 1 := (mem_Icc.mp hk).2
       interval_cases k <;> norm_num)
-  norm_num [zero_one] at h ⊢
+  norm_num [← Nat.range_succ_eq_Icc_zero] at h ⊢
   exact h
 
 end MetaMathlibExt
