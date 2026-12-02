@@ -132,4 +132,44 @@ public theorem constantTermLinearCombination_digit_decomposition
   rw [← hunion, Finset.sum_union hdisj]
   simpa only [mul_add, mul_assoc] using hlow.add hcarry
 
+-- Keep the symmetric specialization of the defining constant term local to this proof.
+private theorem centralTrinomial_eq_linearLaurent (a b : ℤ) (n : ℕ) :
+    centralTrinomial a b n = (linearLaurent a b a ^ n).coeff 0 := rfl
+
+/-- **Two-shift carry formula for central trinomial coefficients.** For integers $a\ne0$ and $b$,
+let $T_r$ be the generalized central trinomial coefficient with parameters $a,b$. Let $p>2$ be
+prime and let $n$ be obtained by appending the base-$p$ digit $m<p-1$, then $k$ digits equal to
+$p-1$, then $d<p$ to $q$. The shifted sum $\sum_{i=0}^2 c_i T_{n+i}$ splits at the first carry
+out of $d$. With $s=p-d$, the carried factor is $c_1+b c_2$ if $s=1$, $c_2$ if $s=2$, and zero
+otherwise. This is the symmetric, two-shift case of Kohen's Lemma 1 (pp. 9–10), with the carried
+factor evaluated at digits $0$ and $1$. -/
+public theorem centralTrinomial_two_shift_digit_decomposition
+    (a b : ℤ) (ha : a ≠ 0) (c : ℕ → ℤ) (p q m k d n : ℕ) (hp : p.Prime) (hp2 : 2 < p)
+    (hm : m < p - 1) (hd : d < p)
+    (hn : n = ((q * p + m) * p ^ k + (p ^ k - 1)) * p + d) :
+    let T := centralTrinomial a b
+    let s := p - d
+    (∑ i ∈ Finset.range 3, c i * T (n + i)) ≡
+      T q * (T m * T (p - 1) ^ k * (∑ i ∈ Finset.range (min 2 (s - 1) + 1), c i * T (d + i)) +
+        T (m + 1) * (if s = 1 then c 1 + c 2 * b else if s = 2 then c 2 else 0)) [ZMOD p] := by
+  intro T s
+  have hzero : T 0 = 1 := by
+    dsimp only [T]
+    rw [centralTrinomial_eq_linearLaurent, pow_zero, AddMonoidAlgebra.coeff_one_zero]
+  have hone : T 1 = b := by
+    dsimp only [T]
+    rw [centralTrinomial_eq_linearLaurent, pow_one, linearLaurent_coeff_zero]
+  have hcarry : (∑ i ∈ Finset.Icc s 2, c i * T (i - s)) =
+      (if s = 1 then c 1 + c 2 * b else if s = 2 then c 2 else 0) := by
+    by_cases h₁ : s = 1
+    · simp [h₁, show Finset.Icc (1 : ℕ) 2 = {1, 2} by decide, hzero, hone]
+    by_cases h₂ : s = 2
+    · simp [h₂, hzero]
+    have hs : 2 < s := by dsimp only [s]; omega
+    rw [Finset.Icc_eq_empty_of_lt hs, Finset.sum_empty, ite_eq_right h₁, ite_eq_right h₂]
+  rw [← hcarry]
+  simpa only [← centralTrinomial_eq_linearLaurent, T, s] using
+    constantTermLinearCombination_digit_decomposition a b a (.inl ha) c 2 p q m k d n
+      hp hp2 (by omega) hd (by omega) hn
+
 end MetaMathlibExt

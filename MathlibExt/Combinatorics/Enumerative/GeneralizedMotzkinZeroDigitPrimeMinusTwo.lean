@@ -94,21 +94,10 @@ public theorem generalizedMotzkin_zero_digit_prime_minus_two
       intro h
       subst a
       exact ha (Int.ModEq.refl _)
-    have h := constantTermLinearCombination_digit_decomposition a b a (.inl ha0) c
-      2 p q m k (p - 2) n hp hp2 (by omega) (by omega) (by omega) hn
-    simp only [← centralTrinomial_eq_linearLaurent] at h
-    change (∑ i ∈ Finset.range 3, c i * centralTrinomial a b (n + i)) ≡
-      centralTrinomial a b q *
-        (centralTrinomial a b m * centralTrinomial a b (p - 1) ^ k *
-          (∑ i ∈ Finset.range (min 2 (p - (p - 2) - 1) + 1),
-            c i * centralTrinomial a b (p - 2 + i)) +
-          centralTrinomial a b (m + 1) *
-            (∑ i ∈ Finset.Icc (p - (p - 2)) 2, c i * centralTrinomial a b (i - (p - (p - 2)))))
-        [ZMOD p] at h
+    have h := centralTrinomial_two_shift_digit_decomposition a b ha0 c
+      p q m k (p - 2) n hp hp2 hm (by omega) hn
     have hgap : p - (p - 2) = 2 := by omega
-    have hzero : centralTrinomial a b 0 = 1 := by
-      rw [centralTrinomial_eq_linearLaurent, pow_zero, AddMonoidAlgebra.coeff_one_zero]
-    simpa [c, hgap, Finset.sum_range_succ, hstep, hzero, sub_eq_add_neg] using h
+    simpa [c, hgap, Finset.sum_range_succ, hstep, sub_eq_add_neg] using h
   rw [← generalizedMotzkin_centralTrinomial_relation, ← ZMod.intCast_eq_intCast_iff] at hcarry
   push_cast at hcarry
   change 2 * A ^ 2 * (generalizedMotzkin a b n : ZMod p) =
@@ -193,17 +182,11 @@ public theorem generalizedMotzkin_zero_digit_prime_minus_one
       intro ha₀
       subst a
       exact ha (Int.ModEq.refl 0)
-    have hd := constantTermLinearCombination_digit_decomposition a b a (.inl ha₀) c
-      2 p q m k (p - 1) n hp hp2 (by omega) (by omega) (by omega) hn
+    have hd := centralTrinomial_two_shift_digit_decomposition a b ha₀ c
+      p q m k (p - 1) n hp hp2 hm (by omega) hn
     have hgap : p - (p - 1) = 1 := by omega
-    have hIcc : Finset.Icc (1 : ℕ) 2 = {1, 2} := by decide
-    have hT₀ : centralTrinomial a b 0 = 1 := by
-      rw [centralTrinomial_eq_linearLaurent, pow_zero, AddMonoidAlgebra.coeff_one_zero]
-    have hT₁ : centralTrinomial a b 1 = b := by
-      rw [centralTrinomial_eq_linearLaurent, pow_one, linearLaurent_coeff_zero]
     rw [generalizedMotzkin_centralTrinomial_relation]
-    simpa [← centralTrinomial_eq_linearLaurent, c, hgap, hIcc, Finset.sum_range_succ,
-      hT₀, hT₁, sub_eq_add_neg] using hd
+    simpa [c, hgap, Finset.sum_range_succ, sub_eq_add_neg] using hd
   rw [← ZMod.intCast_eq_intCast_iff] at hcarry
   push_cast at hcarry
   have hscaled : 2 * A ^ 2 * (generalizedMotzkin a b n : ZMod p) =
