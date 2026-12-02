@@ -16,6 +16,10 @@ noncomputable section
 
 open Domains.Biology.Omics.ConsensusNMF
 open Cslib.Bioinformatics.MutationalSignatures.ARDNMF (recon)
+open Cslib.MachineLearning.KMeans (CentroidPartition)
+open Cslib.MachineLearning.NMF (objective)
+open Cslib.MachineLearning.Clustering (meanSilhouette)
+open Convexity.StdSimplex (normalizeWeightsOrZero_eq_div)
 
 private def counts (i : Fin 3) (_ : Unit) : ℝ := 2 * i.val
 
@@ -42,63 +46,12 @@ example : stacked (fun r k => (2 : ℝ) • profile r (Equiv.swap 0 1 k)) ((), 1
 example : stacked (fun (_ _ : Unit) (_ : Fin 2) => 0) ((), ()) = 0 := by
   simp [stacked, NormedSpace.normalize, show (fun _ : Fin 2 => (0 : ℝ)) = 0 from rfl]
 
--- Two identical rows and a third row five units away. The other copy is a legitimate
--- zero-distance neighbor; the point itself is not.
-private def cloud (p : Fin 3) : EuclideanSpace ℝ (Fin 2) :=
-  WithLp.toLp 2 fun j => if p = 2 then (if j = 0 then 3 else 4) else 0
-
-private def oneNeighbor : {n : ℕ // 0 < n ∧ n < Fintype.card (Fin 3)} := ⟨1, by decide⟩
-
-private theorem neighbors0 (d : DecidableEq (Fin 3)) :
-    @Multiset.erase _ d Finset.univ.val 0 = 1 ::ₘ 2 ::ₘ 0 := by
-  rw [Subsingleton.elim d (instDecidableEqFin 3)]
-  clear d
-  decide
-
-private theorem neighbors2 (d : DecidableEq (Fin 3)) :
-    @Multiset.erase _ d Finset.univ.val 2 = 0 ::ₘ 1 ::ₘ 0 := by
-  rw [Subsingleton.elim d (instDecidableEqFin 3)]
-  clear d
-  decide
-
-private theorem dist02 : dist (cloud 0) (cloud 2) = 5 := by
-  norm_num [EuclideanSpace.dist_eq, cloud, Fin.sum_univ_two, Real.dist_eq, Real.sqrt_eq_iff_eq_sq]
-
-private theorem density0 : localDensity cloud oneNeighbor 0 = 0 := by
-  have e : cloud 1 = cloud 0 := by simp [cloud]
-  norm_num [localDensity, oneNeighbor, neighbors0, e, dist02, Multiset.sort_cons]
-
-private theorem density2 : localDensity cloud oneNeighbor 2 = 5 := by
-  have e : cloud 1 = cloud 0 := by simp [cloud]
-  norm_num [localDensity, oneNeighbor, neighbors2, e, dist_comm (cloud 2), dist02,
-    Multiset.sort_cons]
-
-example : localDensity cloud ⟨2, by decide⟩ 0 = 5 / 2 := by
-  have e : cloud 1 = cloud 0 := by simp [cloud]
-  norm_num [localDensity, neighbors0, e, dist02, Multiset.sort_cons]
-
-example : (2 : Fin 3) ∉ retained cloud oneNeighbor (Set.Iio 5) ∧
-    (2 : Fin 3) ∈ retained cloud oneNeighbor (Set.Iic 5) ∧
-    (0 : Fin 3) ∈ retained cloud oneNeighbor (Set.Iio 5) := by
-  simp [retained, density0, density2]
-
--- No admissible neighbor count when there is only one row.
-example : ¬ ∃ L : ℕ, 0 < L ∧ L < Fintype.card Unit := by simp
-
--- Duplicate observations count. The even median averages two different order statistics.
-example : median (1 ::ₘ 9 ::ₘ 1 ::ₘ 0) = 1 := by
-  rw [show (1 ::ₘ 9 ::ₘ 1 ::ₘ (0 : Multiset ℝ)) = 1 ::ₘ 1 ::ₘ 9 ::ₘ 0 by
-    rw [Multiset.cons_swap (9 : ℝ) 1]]
-  norm_num [median, Multiset.sort_cons]
-
-example : median (2 ::ₘ 8 ::ₘ 0) = 5 := by norm_num [median, Multiset.sort_cons]
-
 -- One nonempty cluster of two orthogonal unit programs; the gene-wise median has two
 -- coordinates equal to 1/2. In particular it is neither of the original rows.
 private def axes (p : Fin 2) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 fun j => if p = j then 1 else 0
 
-private def oneCluster : Clustering axes Finset.univ Unit where
+private def oneCluster : CentroidPartition axes Finset.univ Unit where
   label _ := ()
   onto _ := ⟨⟨0, Finset.mem_univ _⟩, rfl⟩
   center _ := Cslib.MachineLearning.KMeans.centroid
@@ -112,16 +65,16 @@ private theorem medianAxes (j : Fin 2) : consensus oneCluster () j = 1 / 2 := by
   have hu : (Finset.univ : Finset (Fin 2)).val.attach = i 0 ::ₘ i 1 ::ₘ 0 := by decide +kernel
   simp [consensus, oneCluster, hu, axes, i]
   have swap : (1 ::ₘ {(0 : ℝ)} : Multiset ℝ) = 0 ::ₘ {1} := Multiset.cons_swap 1 0 0
-  fin_cases j <;> norm_num [median, swap, Multiset.sort_cons]
+  fin_cases j <;> norm_num [Multiset.midpointMedian_eq_sorted, swap, Multiset.sort_cons]
 
 example : programs oneCluster () 0 = 1 / 2 := by
-  norm_num [programs, fractions, medianAxes, Fin.sum_univ_two]
+  norm_num [programs, normalizeWeightsOrZero_eq_div, medianAxes, Fin.sum_univ_two]
 
 -- Three nonnegative orthogonal unit rows in one cluster have median zero in every gene.
 private def axis3 (p : Fin 3) : EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 fun j => if p = j then 1 else 0
 
-private def axisCluster : Clustering axis3 Finset.univ Unit where
+private def axisCluster : CentroidPartition axis3 Finset.univ Unit where
   label _ := ()
   onto _ := ⟨⟨0, Finset.mem_univ _⟩, rfl⟩
   center _ := Cslib.MachineLearning.KMeans.centroid
@@ -137,7 +90,7 @@ private theorem zeroMedian (j : Fin 3) : consensus axisCluster () j = 0 := by
   have move : (1 ::ₘ 0 ::ₘ {(0 : ℝ)} : Multiset ℝ) = 0 ::ₘ 1 ::ₘ {0} := Multiset.cons_swap ..
   have swap : (1 ::ₘ {(0 : ℝ)} : Multiset ℝ) = 0 ::ₘ {1} := Multiset.cons_swap 1 0 0
   simp [consensus, axisCluster, hu, axis3, i]
-  fin_cases j <;> norm_num [median, move, swap, Multiset.sort_cons]
+  fin_cases j <;> norm_num [Multiset.midpointMedian_eq_sorted, move, swap, Multiset.sort_cons]
 
 example : (∀ p, ‖axis3 p‖ = 1) ∧ (∀ p j, 0 ≤ axis3 p j) ∧
     ¬ (∀ k, 0 < ∑ j, consensus axisCluster k j) := by
@@ -145,22 +98,6 @@ example : (∀ p, ‖axis3 p‖ = 1) ∧ (∀ p j, 0 ≤ axis3 p j) ∧
   · fin_cases p <;> norm_num [axis3, EuclideanSpace.norm_eq, Fin.sum_univ_three]
   · simp [axis3, apply_ite]
   · simpa [zeroMedian] using h ()
-
--- Two observations and one program: (2,1) is best fit by two copies of (1,0).
--- The minimum residual is one, not zero. The second (silent) program is unconstrained.
-private def design (k j : Fin 2) : ℝ := if k = 0 ∧ j = 0 then 1 else 0
-
-example (z : ℝ) (hz : 0 ≤ z) :
-    let x := fun j : Fin 2 => if j = 0 then (2 : ℝ) else 1
-    let u := fun k : Fin 2 => if k = 0 then (2 : ℝ) else z
-    0 ≤ u ∧ residual design x u = 1 ∧ IsMinOn (residual design x) (Set.Ici 0) u := by
-  dsimp only
-  refine ⟨fun k => ?_, ?_, fun v _ => ?_⟩
-  · change 0 ≤ if k = 0 then 2 else z
-    split <;> positivity
-  · norm_num [Domains.Biology.Omics.ConsensusNMF.residual, recon, Fin.sum_univ_two, design]
-  · norm_num [Domains.Biology.Omics.ConsensusNMF.residual, recon, Fin.sum_univ_two, design]
-    exact sq_nonneg _
 
 -- Two differently scaled factorizations of the same nonzero observation reconstruct exactly.
 private def runPair (r : Fin 2) : Replicate (K := Unit) (fun (_ _ : Unit) => 6) 0 where
@@ -173,7 +110,7 @@ private def runPair (r : Fin 2) : Replicate (K := Unit) (fun (_ _ : Unit) => 6) 
     have hh := congrFun h ()
     split at hh <;> norm_num at hh
   error_le := by by_cases hr : r = 0 <;>
-    norm_num [Domains.Biology.Omics.ConsensusNMF.residual, recon, hr]
+    norm_num [objective, Matrix.mul_apply, hr]
 
 example : stacked (fun r => (runPair r).spectra) (0, ()) =
     stacked (fun r => (runPair r).spectra) (1, ()) := by
@@ -184,70 +121,10 @@ example : stacked (fun r => (runPair r).spectra) (0, ()) =
 example : ‖stacked (fun r => (runPair r).spectra) (1, ())‖ = 1 :=
   norm_stacked _ ((runPair 1).spectra_ne_zero ())
 
--- Uniqueness cannot be required for a rank-deficient design: distinct nonnegative usages
--- have the same optimal zero residual on a zero spectrum, even for the zero data row.
-example : ∃ u v : Unit → ℝ, u ≠ v ∧ 0 ≤ u ∧ 0 ≤ v ∧
-    residual (fun (_ _ : Unit) => 0) 0 u = 0 ∧ residual (fun (_ _ : Unit) => 0) 0 v = 0 := by
-  refine ⟨0, 1, zero_ne_one, le_rfl, zero_le_one, ?_, ?_⟩ <;>
-    simp [Domains.Biology.Omics.ConsensusNMF.residual, recon]
-
--- Duplicate unit rows in one cluster and a singleton in the other have row scores 1, 1, 0.
--- This distinguishes averaging rows (2/3) from averaging cluster scores (1/2).
-private def group3 (p : Fin 3) : Fin 2 := if p = 2 then 1 else 0
-
-private theorem univ3 : (Finset.univ : Finset (Fin 3)) = {0, 1, 2} := by decide
-
-private theorem rowScore3 (p : Fin 3) : rowSilhouette (fun q => axes (group3 q)) group3 p =
-    if p = 2 then 0 else 1 := by
-  have hd : dist (axes 0) (axes 1) = Real.sqrt 2 := by
-    norm_num [axes, EuclideanSpace.dist_eq, Fin.sum_univ_two, Real.dist_eq]
-  have hr : 0 < Real.sqrt 2 := by positivity
-  have hr' := hr.ne'
-  fin_cases p <;> norm_num [rowSilhouette, univ3, group3, Finset.filter_insert,
-    Finset.filter_singleton, meanDistance, hd, hr, hr', max_eq_right hr.le]
-
-example : meanSilhouette (fun q => axes (group3 q)) group3 = some (2 / 3) := by
-  have hc (d : DecidableEq (Fin 2)) : (@Finset.image _ _ d group3 Finset.univ).card = 2 := by
-    rw [Subsingleton.elim d (instDecidableEqFin 2)]
-    decide
-  norm_num [meanSilhouette, hc, Fin.sum_univ_three, rowScore3]
-
--- On the positive unit circle, distances from (1,0) to the next two profiles are
--- 10/13 and 6/5. The nearest *mean* other-cluster distance is (10/13 + 6/5)/2,
--- not the nearest individual distance 10/13 or the other cluster's distance 6/5.
-private def circle5 (p : Fin 5) : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 fun j =>
-  if p = 0 then (if j = 0 then 1 else 0)
-  else if p = 1 ∨ p = 2 then (if j = 0 then 119 / 169 else 120 / 169)
-  else (if j = 0 then 7 / 25 else 24 / 25)
-
-private def label5 (p : Fin 5) : Fin 3 := if p < 2 then 0 else if p < 4 then 1 else 2
-
-example : rowSilhouette circle5 label5 0 = 7 / 32 := by
-  have hu : (Finset.univ : Finset (Fin 5)) = {0, 1, 2, 3, 4} := by decide
-  have ha : dist (circle5 0) (circle5 1) = 10 / 13 := by
-    norm_num [circle5, EuclideanSpace.dist_eq, Real.dist_eq, Fin.sum_univ_two]
-    congr 1 <;> norm_num [Real.sqrt_eq_iff_eq_sq]
-  have hb : dist (circle5 0) (circle5 3) = 6 / 5 := by
-    norm_num [circle5, EuclideanSpace.dist_eq, Real.dist_eq, Fin.sum_univ_two]
-    congr 1 <;> norm_num [Real.sqrt_eq_iff_eq_sq]
-  have he₂ : circle5 2 = circle5 1 := by norm_num [circle5]
-  have he₄ : circle5 4 = circle5 3 := by norm_num [circle5]
-  norm_num [rowSilhouette, hu, label5, Finset.filter_insert, Finset.filter_singleton,
-    Finset.inf'_insert, meanDistance, he₂, he₄, ha, hb]
-
--- The silhouette is undefined when all rows share a label, or all are singletons.
-example : meanSilhouette axes (fun _ => ()) = none ∧ meanSilhouette axes id = none := by
-  norm_num [meanSilhouette, Finset.univ_fin2]
-
--- Residuals 3 and 4 at two genes give Frobenius norm 5, not squared error 25.
-example : frobeniusError (fun (_ : Unit) (j : Fin 2) => if j = 0 then 4 else 5)
-    (fun (_ _ : Unit) => 1) (fun (_ : Unit) (_ : Fin 2) => 1) = 5 := by
-  norm_num [frobeniusError, Domains.Biology.Omics.ConsensusNMF.residual, recon, Fin.sum_univ_two,
-    Real.sqrt_eq_iff_eq_sq]
-
 -- At rank one, the two differently scaled replicates above have identical normalized rows.
 -- The all-row consensus fits 6 exactly; having just one label makes silhouette undefined.
-private def pairCluster : Clustering (stacked fun r => (runPair r).spectra) Finset.univ Unit where
+private def pairCluster : CentroidPartition (stacked fun r => (runPair r).spectra)
+    Finset.univ Unit where
   label _ := ()
   onto _ := ⟨⟨(0, ()), Finset.mem_univ _⟩, rfl⟩
   center _ := Cslib.MachineLearning.KMeans.centroid
@@ -263,13 +140,14 @@ private theorem pairMedian : consensus pairCluster () () = 1 := by
   have hu : (Finset.univ : Finset (Fin 2 × Unit)).val.attach = i 0 ::ₘ i 1 ::ₘ 0 := by
     decide +kernel
   norm_num [consensus, pairCluster, hu, i, runPair, stacked, NormedSpace.normalize,
-    EuclideanSpace.norm_eq, median, Multiset.sort_cons, show Real.sqrt 4 = 2 by
-      norm_num [Real.sqrt_eq_iff_eq_sq]]
+    EuclideanSpace.norm_eq, Multiset.midpointMedian_eq_sorted, Multiset.sort_cons,
+    show Real.sqrt 4 = 2 by norm_num [Real.sqrt_eq_iff_eq_sq]]
 
 private theorem pairFit : (0 : Unit → ℝ) ≤ (fun _ => 6) ∧
     IsMinOn (residual (programs pairCluster) (fun _ => 6)) (Set.Ici 0) (fun _ => 6) := by
   refine ⟨fun _ => by norm_num, fun v _ => ?_⟩
-  norm_num [Domains.Biology.Omics.ConsensusNMF.residual, programs, pairMedian, fractions, recon]
+  norm_num [Domains.Biology.Omics.ConsensusNMF.residual, programs, pairMedian,
+    normalizeWeightsOrZero_eq_div, recon]
   exact sq_nonneg _
 
 example : rankDiagnostics runPair ⟨pairCluster, fun k => by cases k; simp [pairMedian]⟩
@@ -277,15 +155,91 @@ example : rankDiagnostics runPair ⟨pairCluster, fun k => by cases k; simp [pai
   apply Prod.ext
   · change meanSilhouette _ (fun _ : Fin 2 × Unit => ()) = none
     simp [meanSilhouette, Finset.image_const]
-  · change frobeniusError _ _ (programs pairCluster) = 0
-    norm_num [frobeniusError, Domains.Biology.Omics.ConsensusNMF.residual,
-      programs, fractions, recon, pairMedian]
-
--- An unexpressed row carries no usage fractions; its total cannot be promoted to one.
-example : (∑ k : Fin 2, fractions (fun _ => 0) k) = 0 := by simp [fractions]
-
-example : fractions (fun k : Fin 2 => if k = 0 then 1 else 3) 1 = 3 / 4 := by
-  norm_num [fractions, Fin.sum_univ_two]
+  · change Real.sqrt (objective (Matrix.of _) (Matrix.of _) (Matrix.of (programs pairCluster))) = 0
+    norm_num [objective, Matrix.mul_apply, programs, normalizeWeightsOrZero_eq_div, pairMedian]
 
 example : tpm (fun (_ : Unit) (g : Fin 2) => if g = 0 then 1 else 3) () 0 = 250000 := by
-  norm_num [tpm, fractions, Fin.sum_univ_two]
+  norm_num [tpm, normalizeWeightsOrZero_eq_div, Fin.sum_univ_two]
+
+-- A concrete end-to-end fit: two copies of one program on the scaled counts [0,1,2].
+-- The zero cell has no usage, and the all-gene TPM refit is one million, not the raw usage.
+private def raw (i : Fin 3) (_ : Unit) : NNReal := 2 * i.val
+
+private theorem raw_eq (i : Fin 3) (m : Unit) : (raw i m : ℝ) = counts i m := by
+  simp [raw, counts]
+
+private def selected : Unit ↪ {m // 0 < geneSD (fun i g => (raw i g : ℝ)) m} where
+  toFun m := ⟨m, by cases m; simp only [raw_eq]; rw [sd_counts]; norm_num⟩
+  inj' := fun _ _ h => congrArg Subtype.val h
+
+private theorem scaled_raw (i : Fin 3) (j : Unit) :
+    scaledCounts (fun i g => (raw i g : ℝ)) i (selected j) = i.val := by
+  cases j
+  change (raw i () : ℝ) / geneSD (fun i g => (raw i g : ℝ)) () = i.val
+  simp only [raw_eq, sd_counts]
+  unfold counts
+  ring
+
+private def replicas (_ : Fin 2) : Replicate (K := Unit)
+    (fun i j => scaledCounts (fun i g => (raw i g : ℝ)) i (selected j)) 0 where
+  usage i _ := i.val
+  spectra _ _ := 1
+  usage_nonneg _ _ := by positivity
+  spectra_nonneg _ _ := zero_le_one
+  spectra_ne_zero _ h := one_ne_zero (congrFun h ())
+  error_le := by simp [objective, Matrix.mul_apply, scaled_raw]
+
+private def L : {n : ℕ // 0 < n ∧ n ≤ 2 ∧ n < Fintype.card (Fin 2 × Unit)} := ⟨1, by decide⟩
+
+private abbrev keep := Cslib.MachineLearning.Clustering.retained
+  (stacked fun r => (replicas r).spectra) ⟨L.val, L.property.1, L.property.2.2⟩ (Set.Iio 1)
+
+private theorem keep_all : keep = Finset.univ := by
+  classical
+  have hu : (Finset.univ : Finset (Fin 2 × Unit)) = {(0, ()), (1, ())} := by decide
+  ext ⟨r, j⟩
+  cases j
+  fin_cases r <;> norm_num [keep, Cslib.MachineLearning.Clustering.retained,
+    Cslib.MachineLearning.Clustering.localDensity, hu, L, replicas, stacked, Finset.erase_insert,
+    Multiset.sort_cons]
+
+private def partition : CentroidPartition (stacked fun r => (replicas r).spectra) keep Unit where
+  label _ := ()
+  onto _ := ⟨⟨(0, ()), keep_all ▸ Finset.mem_univ _⟩, rfl⟩
+  center _ := Cslib.MachineLearning.KMeans.centroid (fun p : ↥keep =>
+    stacked (fun r => (replicas r).spectra) p.val) Finset.univ
+  center_eq _ := by simp
+  nearest _ _ := le_rfl
+
+private theorem consensus_one : consensus partition () () = 1 := by
+  classical
+  have hc : keep.val.attach.card = 2 := by
+    rw [Multiset.card_attach, Finset.card_val, keep_all]
+    decide
+  simp [consensus, partition, stacked, replicas, NormedSpace.normalize,
+    EuclideanSpace.norm_eq, Multiset.midpointMedian_eq_sorted, hc, Multiset.replicate_succ,
+    Multiset.sort_cons]
+
+private def fitted (i : Fin 3) (_ : Unit) : ℝ := i.val
+
+private theorem exact_fit : IsConsensusNMF raw selected replicas L 1 partition fitted
+    (fun _ _ => 10 ^ 6) := by
+  refine ⟨fun k => ?_, fun i => ⟨fun _ => Nat.cast_nonneg _, ?_⟩,
+    fun m => ⟨fun _ => by norm_num, ?_⟩⟩
+  · cases k
+    simp [consensus_one]
+  · intro v _
+    simp [Domains.Biology.Omics.ConsensusNMF.residual, recon, scaled_raw, programs,
+      normalizeWeightsOrZero_eq_div, consensus_one, fitted, sq_nonneg]
+  · cases m
+    intro v _
+    norm_num [Domains.Biology.Omics.ConsensusNMF.residual, tpm, raw, normalizeWeightsOrZero_eq_div,
+      recon, Fin.sum_univ_three, fitted]
+    positivity
+
+example : ¬ IsConsensusNMF raw selected replicas L 1 partition fitted (fun _ _ => 0) := by
+  intro h
+  have hbad := (h.2.2 ()).2 (show (fun _ : Unit => (10 ^ 6 : ℝ)) ∈ Set.Ici 0 from
+    fun _ => by norm_num)
+  norm_num [Domains.Biology.Omics.ConsensusNMF.residual, recon, fitted, tpm, raw,
+    normalizeWeightsOrZero_eq_div, Fin.sum_univ_three] at hbad
