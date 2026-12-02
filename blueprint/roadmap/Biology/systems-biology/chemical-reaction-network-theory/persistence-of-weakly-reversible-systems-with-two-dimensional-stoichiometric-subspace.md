@@ -4,16 +4,16 @@ This node covers the following result. A $\kappa$-variable mass-action system on
 
 ## Depends on
 
-- [Chemical reaction network](../../../Dynamics/smooth-dynamics/reaction-network.md)
-- [Weakly reversible reaction network](../../../Dynamics/smooth-dynamics/is-weakly-reversible.md)
-- [Stoichiometric subspace](../../../Dynamics/smooth-dynamics/stoichiometric-subspace.md)
+- [Chemical reaction network](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md)
+- [Weakly reversible reaction network](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/is-weakly-reversible.md)
+- [Stoichiometric subspace](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/stoichiometric-subspace.md)
 
 ## Expansion
 
 A good expansion replaces this node by planned pages beside it, each citing the source below:
 
-1. $\kappa$-variable mass-action systems for a [chemical reaction network](../../../Dynamics/smooth-dynamics/reaction-network.md), with a piecewise differentiable rate-constant function taking values in $(\eta, 1/\eta)$.
-2. [Weak reversibility](../../../Dynamics/smooth-dynamics/is-weakly-reversible.md), the [stoichiometric subspace](../../../Dynamics/smooth-dynamics/stoichiometric-subspace.md) and its dimension.
+1. $\kappa$-variable mass-action systems for a [chemical reaction network](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md), with a piecewise differentiable rate-constant function taking values in $(\eta, 1/\eta)$.
+2. [Weak reversibility](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/is-weakly-reversible.md), the [stoichiometric subspace](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/stoichiometric-subspace.md) and its dimension.
 3. Persistence of a bounded trajectory with positive initial condition, and the statement for two-dimensional stoichiometric subspaces.
 
 Nothing beyond the statement above is claimed here.

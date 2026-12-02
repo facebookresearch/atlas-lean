@@ -8,13 +8,12 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import Mathlib.Data.Fintype.Pi
-public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Data.Nat.ModEq
+public import MathlibExt.Combinatorics.Enumerative.Partition.FrobeniusPartitions
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Ring.Parity
 import Mathlib.Topology.Instances.ZMod
+import Mathlib.Combinatorics.Enumerative.Pentagonal.PowerSeries
 import Mathlib.RingTheory.PowerSeries.Expand
 import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
 import Mathlib.Algebra.BigOperators.Fin
@@ -25,11 +24,21 @@ import MathlibExt.NumberTheory.ModularForms.JacobiTheta.RamanujanProduct
 /-!
 # Parity of Frobenius partitions with four repetitions
 
-This module defines `frobeniusPartitionRepCount` and proves that the number of generalized
-Frobenius partitions of `4n + 3` with at most four repetitions in each row is even.
+For natural numbers `n`, the number of generalized Frobenius partitions of `4n + 3` with at
+most four repetitions of any integer in each row is even. The number of generalized Frobenius
+partitions of `4n + 1` with the same repetition bound is odd exactly when `n` is five times
+a generalized pentagonal number.
 
-Source: Bipul Kumar Sarmah and Satyajit Gayan, *Congruences for F-partitions with 4
-Repetitions*, INTEGERS 25 (2025), Article A17, Theorem 2.
+## References
+
+* Bipul Kumar Sarmah and Satyajit Gayan, *Congruences for F-partitions with 4 Repetitions*,
+  INTEGERS 25 (2025), Article A17, pp. 1–17, Theorems 2 and 4 and Lemma 4 (Eq. (15)).
+* M. S. Mahadeva Naika, B. Hemanthkumar, and H. S. Sumanth Bharadwaj, *Color Partition
+  Identities Arising from Ramanujan’s Theta-Functions*, Acta Math. Vietnam. 41 (2016), pp. 633–660,
+  the source of the dissection in Lemma 4.
+* Leonhard Euler, *Evolutio producti infiniti $(1-x)(1-x^2)(1-x^3)(1-x^4)(1-x^5)(1-x^6)$
+  etc. in seriem simplicem*, Acta Academiae Scientiarum Imperialis Petropolitanae,
+  vol. 1780, part I (1783), pp. 47–55 (the pentagonal number theorem).
 -/
 
 open PowerSeries
@@ -39,25 +48,6 @@ namespace MetaMathlibExt
 @[expose] public section
 
 local notation "𝔣" => qEulerProduct
-
-/-- **Frobenius partitions with at most $k$ repetitions.** For natural numbers $k$ and $n$,
-$\varphi_k(n)$ is the number of generalized Frobenius partitions of $n$ in which each integer
-appears at most $k$ times in each row. Concretely, $\varphi_k(n)$ is the number of pairs of
-functions $m_1, m_2 \colon \{0, 1, \dots, n\} \to \{0, 1, \dots, k\}$ with
-$\sum_i m_1(i) = \sum_i m_2(i)$ and $\sum_i (i + 1)\, m_1(i) + \sum_i i\, m_2(i) = n$.
-
-Here a generalized Frobenius partition of $n$ is a two-rowed array of nonnegative integers with
-$r$ columns, both rows nonincreasing, whose entries sum to $n - r$; its entries are at most $n$,
-and $m_1(i)$, $m_2(i)$ count how often $i$ appears in the top and bottom rows.
-
-Source: Bipul Kumar Sarmah and Satyajit Gayan, *Congruences for F-partitions with 4
-Repetitions*, INTEGERS 25 (2025), Article A17, Section 1 (definition of `φ_k(n)`, after
-Andrews). -/
-public def frobeniusPartitionRepCount (k n : ℕ) : ℕ :=
-  ((Finset.univ : Finset ((Fin (n + 1) → Fin (k + 1)) × (Fin (n + 1) → Fin (k + 1)))).filter
-    fun p => ∑ i : Fin (n + 1), (p.1 i : ℕ) = ∑ i : Fin (n + 1), (p.2 i : ℕ) ∧
-      ∑ i : Fin (n + 1), (p.1 i : ℕ) * ((i : ℕ) + 1) +
-        ∑ i : Fin (n + 1), (p.2 i : ℕ) * (i : ℕ) = n).card
 
 private abbrev Pair (k N : ℕ) :=
   (Fin (N + 1) → Fin (k + 1)) × (Fin (N + 1) → Fin (k + 1))
@@ -84,10 +74,20 @@ private lemma even_card_of_swap {α : Type*} (σ : α → α)
     (fun x _ => σ x) (fun _ _ => by decide) (fun x hx _ => hfree x hx) hmem hinv
   simpa using h
 
+private lemma diag_weight {k N : ℕ} (m : Fin (N + 1) → Fin (k + 1)) :
+    ∑ i : Fin (N + 1), (m i : ℕ) * ((i : ℕ) + 1) +
+        ∑ i : Fin (N + 1), (m i : ℕ) * (i : ℕ) =
+      ∑ i : Fin (N + 1), (m i : ℕ) * (2 * (i : ℕ) + 1) := by
+  rw [← Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [← mul_add]
+  congr 1
+  omega
+
 private def diagSet (k N : ℕ) : Finset (Fin (N + 1) → Fin (k + 1)) :=
   Finset.univ.filter fun m =>
-    ∑ i : Fin (N + 1), (m i : ℕ) * ((i : ℕ) + 1) +
-      ∑ i : Fin (N + 1), (m i : ℕ) * (i : ℕ) = N
+    ∑ i : Fin (N + 1), (m i : ℕ) * (2 * (i : ℕ) + 1) = N
 
 private lemma card_filter_swap_eq_diag (k N : ℕ) :
     ((frobSet k N).filter (fun p => p.swap = p)).card = (diagSet k N).card := by
@@ -99,36 +99,52 @@ private lemma card_filter_swap_eq_diag (k N : ℕ) :
     constructor
     · rintro ⟨⟨_, hwt⟩, hba, hab⟩
       refine ⟨b, ?_, hba, rfl⟩
-      simpa only [hab] using hwt
+      simpa only [hab, diag_weight] using hwt
     · rintro ⟨m, hWm, hma, hmb⟩
       subst a b
-      exact ⟨⟨rfl, hWm⟩, rfl, rfl⟩
+      exact ⟨⟨rfl, by rwa [diag_weight]⟩, rfl, rfl⟩
   rw [hset]
   exact Finset.card_image_of_injective _ fun _ _ h => congrArg Prod.fst h
 
+/- Swapping the rows pairs off arrays with unequal rows. A fixed column `(i, i)`
+contributes `2i + 1`, so modulo two only the bounded odd-part count remains. -/
+private lemma frobeniusPartitionRepCount_mod_two (k n : ℕ) :
+    frobeniusPartitionRepCount k n ≡
+      (diagSet k n).card [MOD 2] := by
+  change (frobSet k n).card % 2 = (diagSet k n).card % 2
+  have hsplit := Finset.card_filter_add_card_filter_not (s := frobSet k n)
+    (fun p => p.swap = p)
+  have hfree : Even (((frobSet k n).filter (fun p => ¬ p.swap = p))).card := by
+    apply even_card_of_swap Prod.swap
+    · intro x hx
+      rw [Finset.mem_filter] at hx ⊢
+      refine ⟨swap_mem hx.1, ?_⟩
+      simpa only [Prod.swap_swap, ne_eq, eq_comm] using hx.2
+    · intro x _
+      exact Prod.swap_swap x
+    · intro x hx
+      exact (Finset.mem_filter.mp hx).2
+  rw [card_filter_swap_eq_diag] at hsplit
+  obtain ⟨b, hb⟩ := hfree
+  omega
+
+private def diagonalCount (n : ℕ) : ℕ :=
+  (diagSet 4 n).card
+
 private noncomputable def diagonalSeries : (ZMod 2)⟦X⟧ :=
-  PowerSeries.mk fun N => ((diagSet 4 N).card : ZMod 2)
+  PowerSeries.mk fun n => (diagonalCount n : ZMod 2)
 
 private noncomputable def boundedFactor (i : ℕ) : (ZMod 2)⟦X⟧ :=
   ∑ j : Fin 5, X ^ ((j : ℕ) * (2 * i + 1))
 
-private lemma diag_weight (N : ℕ) (m : Fin (N + 1) → Fin 5) :
-    ∑ i : Fin (N + 1), (m i : ℕ) * ((i : ℕ) + 1) +
-        ∑ i : Fin (N + 1), (m i : ℕ) * (i : ℕ) =
-      ∑ i : Fin (N + 1), (m i : ℕ) * (2 * (i : ℕ) + 1) := by
-  rw [← Finset.sum_add_distrib]
-  apply Finset.sum_congr rfl
-  intro i _
-  ring
-
 private lemma coeff_bounded_product (N : ℕ) :
-    (∏ i ∈ Finset.range (N + 1), boundedFactor i).coeff N = ((diagSet 4 N).card : ZMod 2) := by
+    (∏ i ∈ Finset.range (N + 1), boundedFactor i).coeff N = (diagonalCount N : ZMod 2) := by
   rw [← Fin.prod_univ_eq_prod_range]
   simp only [boundedFactor]
   rw [Fintype.prod_sum]
   simp_rw [Finset.prod_pow_eq_pow_sum]
   simp only [map_sum, coeff_X_pow]
-  simp only [diagSet, diag_weight, Finset.sum_boole]
+  simp only [diagonalCount, diagSet, Finset.sum_boole]
   simp only [eq_comm]
 
 private lemma boundedFactor_tail (i : ℕ) :
@@ -353,16 +369,17 @@ private lemma coeff_square_odd (f : (ZMod 2)⟦X⟧) (n : ℕ) : (f ^ 2).coeff (
   rw [← expand_two f, coeff_expand_of_not_dvd]
   omega
 
+private lemma expand_four (f : (ZMod 2)⟦X⟧) : expand 4 (by decide) f = f ^ 4 := by
+  change expand (2 * 2) (by decide) f = f ^ 4
+  rw [expand_mul 2 (by decide) 2 (by decide), expand_two, expand_two, ← pow_mul]
+
 private lemma coeff_fourth_two (f : (ZMod 2)⟦X⟧) (n : ℕ) : (f ^ 4).coeff (4 * n + 2) = 0 := by
-  have h : expand 4 (by decide) f = f ^ 4 := by
-    change expand (2 * 2) (by decide) f = f ^ 4
-    rw [expand_mul 2 (by decide) 2 (by decide), expand_two, expand_two, ← pow_mul]
-  rw [← h, coeff_expand_of_not_dvd]
+  rw [← expand_four, coeff_expand_of_not_dvd]
   omega
 
-private lemma even_diag_card (n : ℕ) : Even ((diagSet 4 (4 * n + 3)).card) := by
+private lemma even_diag_card (n : ℕ) : Even (diagonalCount (4 * n + 3)) := by
   apply ZMod.natCast_eq_zero_iff_even.mp
-  rw [← coeff_mk (4 * n + 3) (fun N => ((diagSet 4 N).card : ZMod 2))]
+  rw [← coeff_mk (4 * n + 3) (fun N => (diagonalCount N : ZMod 2))]
   change diagonalSeries.coeff (4 * n + 3) = 0
   rw [diagonalSeries_dissection, map_add]
   have hsq := coeff_square_odd (eulerModTwo 1 ^ 3 * oddEulerModTwo 5) (2 * n + 1)
@@ -384,23 +401,80 @@ Source: Bipul Kumar Sarmah and Satyajit Gayan, *Congruences for F-partitions wit
 Repetitions*, INTEGERS 25 (2025), Article A17, Theorem 2 (`integers-2025-A17-thm-2`). -/
 public theorem frobeniusPartitionRepCount_four_four_mul_add_three_mod_two (n : ℕ) :
     frobeniusPartitionRepCount 4 (4 * n + 3) ≡ 0 [MOD 2] := by
-  change (frobSet 4 (4 * n + 3)).card % 2 = 0 % 2
-  have hsplit := Finset.card_filter_add_card_filter_not (s := frobSet 4 (4 * n + 3))
-    (fun p => p.swap = p)
-  have hfree : Even (((frobSet 4 (4 * n + 3)).filter (fun p => ¬ p.swap = p))).card := by
-    apply even_card_of_swap Prod.swap
-    · intro x hx
-      rw [Finset.mem_filter] at hx ⊢
-      refine ⟨swap_mem hx.1, ?_⟩
-      simpa only [Prod.swap_swap, ne_eq, eq_comm] using hx.2
-    · intro x _
-      exact Prod.swap_swap x
-    · intro x hx
-      exact (Finset.mem_filter.mp hx).2
-  rw [card_filter_swap_eq_diag] at hsplit
-  obtain ⟨a, ha⟩ := even_diag_card n
-  obtain ⟨b, hb⟩ := hfree
-  omega
+  exact (frobeniusPartitionRepCount_mod_two 4 (4 * n + 3)).trans
+    (Nat.modEq_zero_iff_dvd.mpr (even_iff_two_dvd.mp (even_diag_card n)))
+
+private lemma coeff_diagonalSeries_four_mul_add_one (n : ℕ) :
+    diagonalSeries.coeff (4 * n + 1) = (eulerModTwo 5).coeff n := by
+  have hsq : ((eulerModTwo 1 ^ 3 * oddEulerModTwo 5) ^ 2).coeff (4 * n + 1) = 0 := by
+    rw [show 4 * n + 1 = 2 * (2 * n) + 1 by omega, coeff_square_odd]
+  calc
+    diagonalSeries.coeff (4 * n + 1) = (X * eulerModTwo 5 ^ 4).coeff (4 * n + 1) := by
+      rw [diagonalSeries_dissection, map_add, hsq, zero_add]
+    _ = (eulerModTwo 5 ^ 4).coeff (4 * n) := by
+      simpa only [pow_one] using coeff_X_pow_mul (eulerModTwo 5 ^ 4) 1 (4 * n)
+    _ = (eulerModTwo 5).coeff n := by rw [← expand_four, coeff_expand_mul]
+
+open scoped PowerSeries.WithPiTopology in
+private lemma coeff_eulerModTwo_five_eq_one_iff (n : ℕ) :
+    (eulerModTwo 5).coeff n = 1 ↔ n ∈ Set.range (fun k : ℤ => 5 * pentagonal k) := by
+  have h5 : (5 : ℕ) ≠ 0 := by decide
+  have hcont : Continuous (expand 5 h5 : (ZMod 2)⟦X⟧ → (ZMod 2)⟦X⟧) := by
+    rw [continuous_iff_continuousAt]
+    intro f
+    rw [ContinuousAt, WithPiTopology.tendsto_iff_coeff_tendsto]
+    intro d
+    by_cases hd : 5 ∣ d
+    · simpa only [coeff_expand, ite_eq_left hd] using
+        (WithPiTopology.continuous_coeff (ZMod 2) (d / 5)).tendsto f
+    · simp only [coeff_expand, ite_eq_right hd, tendsto_const_nhds]
+  have hp := (WithPiTopology.hasProd_one_sub_X_pow (ZMod 2)).map (expand 5 h5) hcont
+  have he : eulerModTwo 5 = expand 5 h5 (pentagonalSeries (ZMod 2)) := by
+    apply (hasProd_eulerModTwo 5 h5).unique
+    exact hp.congr_fun fun i => by simp [Function.comp_apply, pow_mul]
+  rw [he]
+  by_cases hn : n ∈ Set.range (fun k : ℤ => 5 * pentagonal k)
+  · obtain ⟨k, rfl⟩ := hn
+    have hsign : (-1 : ZMod 2) = 1 := by decide
+    rw [coeff_expand_mul, coeff_pentagonalSeries_pentagonal, Int.coe_negOnePow, hsign, one_pow]
+    exact ⟨fun _ => ⟨k, rfl⟩, fun _ => rfl⟩
+  · have hz : (expand 5 h5 (pentagonalSeries (ZMod 2))).coeff n = 0 := by
+      rw [coeff_expand]
+      split_ifs with hd
+      · apply coeff_pentagonalSeries_eq_zero
+        rintro ⟨k, hk⟩
+        exact hn ⟨k, by simpa only [hk] using Nat.mul_div_cancel' hd⟩
+      · rfl
+    simp [hz, hn]
+
+/-- **Parity of $\varphi_4(4n+1)$.** Let $\varphi_4(n)$ be the number of generalized Frobenius
+partitions of $n$ in which each integer appears at most $4$ times in each row. For every natural
+number $n$, $\varphi_4(4n + 1)$ is odd if and only if $2n = 5k(3k + 1)$ for some integer $k$,
+that is, $n = 5k(3k \pm 1)/2$ for some integer $k$.
+
+Source: Bipul Kumar Sarmah and Satyajit Gayan, *Congruences for F-partitions with 4
+Repetitions*, INTEGERS 25 (2025), Article A17, Theorem 4 (`integers-2025-A17-thm-4`). -/
+public theorem frobeniusPartitionRepCount_four_four_mul_add_one_mod_two (n : ℕ) :
+    frobeniusPartitionRepCount 4 (4 * n + 1) % 2 = 1 ↔
+      ∃ k : ℤ, 2 * (n : ℤ) = 5 * k * (3 * k + 1) := by
+  have hpar : frobeniusPartitionRepCount 4 (4 * n + 1) % 2 = diagonalCount (4 * n + 1) % 2 :=
+    frobeniusPartitionRepCount_mod_two 4 (4 * n + 1)
+  rw [hpar, ← Nat.odd_iff, ← ZMod.natCast_eq_one_iff_odd,
+    ← coeff_mk (4 * n + 1) (fun d => (diagonalCount d : ZMod 2))]
+  change diagonalSeries.coeff (4 * n + 1) = 1 ↔ _
+  rw [coeff_diagonalSeries_four_mul_add_one, coeff_eulerModTwo_five_eq_one_iff]
+  change (∃ k : ℤ, 5 * pentagonal k = n) ↔ _
+  constructor
+  · rintro ⟨k, rfl⟩
+    refine ⟨-k, ?_⟩
+    push_cast
+    have hk := two_mul_natCast_pentagonal_neg (-k)
+    rw [neg_neg] at hk
+    linear_combination 5 * hk
+  · rintro ⟨k, hk⟩
+    refine ⟨-k, Nat.cast_injective (R := ℤ) ?_⟩
+    push_cast
+    nlinarith only [two_mul_natCast_pentagonal_neg k, hk]
 
 end
 

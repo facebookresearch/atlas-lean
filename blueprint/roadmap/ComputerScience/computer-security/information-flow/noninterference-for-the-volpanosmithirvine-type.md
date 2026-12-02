@@ -18,5 +18,5 @@ usual special case.
 
 ## Sources
 
-- D. Volpano, C. Irvine and G. Smith, "A sound type system for secure flow analysis", *Journal of Computer Security* 4(2–3):167–187, 1996, copy at <https://people.cs.ksu.edu/~tamtoft/890/10Fall/Vol+Smi+Irv:JCS-1996.pdf>: Section 3.1 (the secure flow types over a partially ordered $SC$), Section 4 (Figures 2–3, Lemmas 4.1–4.2) and Theorem 6.8 (type soundness).
+- D. Volpano, C. Irvine and G. Smith, "A sound type system for secure flow analysis", *Journal of Computer Security* 4(2–3):167–187, 1996, <https://doi.org/10.3233/JCS-1996-42-304>: Section 3.1 (the secure flow types over a partially ordered $SC$), Section 4 (Figures 2–3, Lemmas 4.1–4.2) and Theorem 6.8 (type soundness).
 - A. Sabelfeld and A. C. Myers, "Language-based information-flow security", *IEEE Journal on Selected Areas in Communications* 21(1):5–19, 2003, <https://www.cs.cornell.edu/andru/papers/jsac/sm-jsac03.pdf>: Section III (noninterference condition and the security type system).
