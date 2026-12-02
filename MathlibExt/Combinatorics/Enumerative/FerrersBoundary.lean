@@ -16,10 +16,11 @@ import Mathlib.Tactic.Ring
 /-!
 # Boundary ranks of a Ferrers diagram
 
-For a weakly increasing sequence `c` in an `n` by `n` square, let `a l` count
-the columns of height at most `l`. Horizontal and vertical boundary steps
-have equal multisets of edge ranks. The proof sums a discrete difference
-over the cells, first by columns and then by rows.
+For the weakly increasing column heights `c` of a Ferrers diagram in an `n` by `n`
+square, let `a l` count the columns of height at most `l`. The horizontal step at column
+`i < n` has integer edge rank `i - c i`. The vertical step at level `l < n` has rank
+`a l - l - 1`. The two collections of ranks are equal as multisets. The proof sums a
+discrete difference over the cells, first by columns and then by rows.
 -/
 
 namespace MetaMathlibExt
@@ -28,7 +29,7 @@ namespace MetaMathlibExt
 
 open Finset
 
-/-- The number of columns whose height is at most `l`. -/
+/-- The number of indices `i < n` whose column height `c i` is at most `l`. -/
 def ferrersPrefixCount (n : ℕ) (c : ℕ → ℕ) (l : ℕ) : ℕ :=
   ((range n).filter fun i => c i ≤ l).card
 
@@ -102,8 +103,9 @@ private theorem interval_telescope (f : ℤ → ℤ) (p a n : ℕ) (ha : a ≤ n
   rw [sum_Ico_eq_sub _ ha, up_telescope, up_telescope]
   ring
 
-/-- Summing a function of the horizontal edge ranks equals summing it over
-the vertical edge ranks of a square Ferrers diagram. -/
+/-- For weakly increasing column heights `c i ≤ n`, sum an integer-valued function on the
+horizontal ranks `i - c i` or the vertical ranks `a l - l - 1` to get the same value.
+Here `a l` counts columns of height at most `l`, and both indices range over `0 ≤ i, l < n`. -/
 theorem ferrersBoundary_sum (n : ℕ) (c : ℕ → ℕ)
     (hc : ∀ i j, i ≤ j → j < n → c i ≤ c j)
     (hbound : ∀ i < n, c i ≤ n) (f : ℤ → ℤ) :
@@ -150,7 +152,9 @@ theorem ferrersBoundary_sum (n : ℕ) (c : ℕ → ℕ)
   rw [hcol, hrow, hbase] at hswitch
   omega
 
-/-- Horizontal and vertical edge-rank fibers have the same cardinalities. -/
+/-- For weakly increasing column heights `c i ≤ n`, each integer `z` occurs equally often as a
+horizontal rank `i - c i` and a vertical rank `a l - l - 1`. Here `a l` counts columns of
+height at most `l`, and both indices range over `0 ≤ i, l < n`. -/
 theorem ferrersBoundary_fiber_card (n : ℕ) (c : ℕ → ℕ)
     (hc : ∀ i j, i ≤ j → j < n → c i ≤ c j)
     (hbound : ∀ i < n, c i ≤ n) (z : ℤ) :
@@ -160,8 +164,10 @@ theorem ferrersBoundary_fiber_card (n : ℕ) (c : ℕ → ℕ)
   simp only [sum_boole] at he
   exact_mod_cast he
 
-/-- The products of arbitrary functions of the two edge-rank lists agree.
-This is the raw-factor identity underlying Ferrers transposition. -/
+/-- For weakly increasing column heights `c i ≤ n`, an arbitrary function into a commutative
+monoid gives the same product over the horizontal ranks `i - c i` and the vertical ranks
+`a l - l - 1`. Here `a l` counts columns of height at most `l`, and both indices range over
+`0 ≤ i, l < n`. -/
 theorem ferrersBoundary_prod {M : Type*} [CommMonoid M] (n : ℕ) (c : ℕ → ℕ)
     (hc : ∀ i j, i ≤ j → j < n → c i ≤ c j)
     (hbound : ∀ i < n, c i ≤ n) (f : ℤ → M) :
@@ -191,11 +197,12 @@ theorem ferrersBoundary_prod {M : Type*} [CommMonoid M] (n : ℕ) (c : ℕ → �
   intro z hz
   rw [ferrersBoundary_fiber_card n c hc hbound z]
 
-/-- Last columns of nonempty zones below the top boundary of the square. -/
+/-- Horizontal corners are the indices `i < n` of height `c i < n` that end a run of equal
+heights. Such a column ends the board or precedes a column of a different height. -/
 def ferrersLastCorners (n : ℕ) (c : ℕ → ℕ) : Finset ℕ :=
   (range n).filter fun i => c i < n ∧ (i + 1 = n ∨ c (i + 1) ≠ c i)
 
-/-- Levels below the top boundary that occur as column heights. -/
+/-- Vertical corners are the levels `l < n` attained as a height `c i` for some `i < n`. -/
 def ferrersOccupiedLevels (n : ℕ) (c : ℕ → ℕ) : Finset ℕ :=
   (range n).filter fun l => l ∈ (range n).image c
 
@@ -257,8 +264,9 @@ private theorem corner_bijective (n : ℕ) (c : ℕ → ℕ)
         omega
     exact ⟨j, mem_filter.mpr ⟨mem_range.mpr hj, hje ▸ hl, hjlast⟩, hje⟩
 
-/-- The last column of a zone and its matching vertical step have the same
-integer edge rank. -/
+/-- For weakly increasing column heights, let column `i < n` end a run of equal heights at
+`l = c i < n`. Its horizontal rank `i - c i` equals the vertical rank `a l - l - 1` at
+level `l`, where `a l` counts the columns of height at most `l`. -/
 theorem ferrersBoundary_corner_rank (n : ℕ) (c : ℕ → ℕ)
     (hc : ∀ i j, i ≤ j → j < n → c i ≤ c j) (i : ℕ)
     (hi : i ∈ ferrersLastCorners n c) :
@@ -302,8 +310,11 @@ private theorem prod_of_fiber_card {M : Type*} [CommMonoid M] (s t : Finset ℕ)
   rw [hH, hV]
   exact prod_congr rfl fun z hz => by rw [hcard z]
 
-/-- Matching corner factors can be replaced arbitrarily while preserving the
-boundary product identity. No cancellation or nonzero assumption is needed. -/
+/-- For weakly increasing column heights `c i ≤ n`, the products of `f (i - c i)` over
+columns and `f (a l - l - 1)` over levels agree, where `a l` counts columns of height at most
+`l`. The indices satisfy `0 ≤ i, l < n`. At each attained height `l < n`, pair the last column
+of height `l` with the vertical step at level `l`. Replacing both factors in each pair by
+`g l` gives equal products in any commutative monoid. -/
 theorem ferrersBoundary_modified_prod {M : Type*} [CommMonoid M] (n : ℕ) (c : ℕ → ℕ)
     (hc : ∀ i j, i ≤ j → j < n → c i ≤ c j)
     (hbound : ∀ i < n, c i ≤ n) (f : ℤ → M) (g : ℕ → M) :

@@ -12,7 +12,6 @@ import MathlibExt.Probability.Statistics.WilcoxonSignOrbit
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
-open WantedExt.Probability.Statistics.WilcoxonSignedRankWanted
 open MathlibExt.Probability.Statistics.Measurement
 open MathlibExt.Probability.Statistics.WilcoxonSignOrbit
 
@@ -25,6 +24,11 @@ example : signedRankStatistic (![-3, 2, -1] : Fin 3 → ℝ) = 2 := by
 -- The empty sample has zero statistic.
 example : signedRankStatistic (fun i : Fin 0 => Fin.elim0 i) = 0 := by
   simp [signedRankStatistic]
+
+-- The chosen coordinates determine the signs even for a mixed-sign sample.
+example : signedMagnitude (![-3, 2, -1] : Fin 3 → ℝ) {0, 2} = ![3, -2, 1] := by
+  funext i
+  fin_cases i <;> norm_num [signedMagnitude]
 
 -- There are two sign choices giving the middle subset sum, even though the
 -- original signs are mixed and the magnitude ranks occur in reverse order.

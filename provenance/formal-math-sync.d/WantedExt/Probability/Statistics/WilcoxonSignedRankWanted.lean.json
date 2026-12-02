@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Probability/Statistics/WilcoxonSignedRankWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7f9c2e8b7f235e897772bbcd624c6ae12069b68367f07d8fe7662edc372acd5f", "rationale": "Move the unchanged proved exact symmetric-continuous signed-rank null law and its unchanged signed-rank statistic definition to the proved library and publicly re-export their existing names; the Gaussian specialization remains deferred."}
-  ]
-}

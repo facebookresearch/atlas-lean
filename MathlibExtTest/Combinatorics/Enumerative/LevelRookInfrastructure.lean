@@ -64,6 +64,19 @@ example : weightedFileNumber 2 [1, 1] 2 = -1 ∧ levelRookNumber 2 [1, 1] 2 = 0 
 example : levelRookPolynomial 2 [1, 1] 1 = 1 ∧ levelRookZoneProduct 2 [1, 1] 1 = 1 := by
   decide
 
+-- The prefix includes the completed lower zone and the first column of the final zone.
+example : levelRookZonePrefix 2 [0, 1, 3, 3] 5 = 60 := by
+  decide
+
+private def cornerBoardHeight (i : ℕ) : ℕ := ([0, 0, 2, 4] : List ℕ).getD i 0
+
+-- The height-zero run ends at index 1. The column of height 4 is on the top boundary.
+example : ferrersLastCorners 4 cornerBoardHeight = ({1, 2} : Finset ℕ) := by
+  decide
+
+example : ferrersOccupiedLevels 4 cornerBoardHeight = ({0, 2} : Finset ℕ) := by
+  decide
+
 -- Occupying an incomplete top level excludes its remainder, rather than m rows.
 example : (levelRookAvailableRows 2 {(0, 2)} 3).card = 2 := by
   decide

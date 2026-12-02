@@ -20,7 +20,7 @@ This exact finite-sample identity connects the group projector with the
 uniform-permutation fourth moments.
 
 Source: W. H. Kruskal, *A nonparametric test for the several sample problem*,
-Ann. Math. Statist. 23 (1952), equations (6.2)–(6.5).
+Ann. Math. Statist. 23 (1952), p. 526 (the centered rank-sum formula).
 -/
 
 @[expose] public section
@@ -29,8 +29,10 @@ namespace MathlibExt.Probability.Statistics.KruskalWallis
 
 open WantedExt.Probability.Statistics.KruskalWallisWanted
 
-/-- The Kruskal–Wallis statistic is the scaled quadratic form of the group
-projector applied to the centered ranks. -/
+/-- For `N > 0` observations assigned by `g` to nonempty groups, the Kruskal–Wallis
+statistic is `(12 / (N * (N + 1))) * ∑ i, ∑ j, P_g i j * z_i * z_j`,
+where `P_g` is the group rank projector and `z_i = σ i + 1 - (N + 1) / 2`
+is the centered rank at position `i` for the ranking permutation `σ`. -/
 theorem kruskalWallis_eq_projector_quadraticForm {C N : ℕ} (g : Fin N → Fin C)
     (hN : 0 < N) (hn : ∀ c, 0 < sampleSize g c) (σ : Equiv.Perm (Fin N)) :
     kruskalWallis g σ = 12 / ((N : ℝ) * (N + 1)) *

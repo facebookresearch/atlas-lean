@@ -186,9 +186,9 @@ private theorem canonicalBlock_stable {m : ℕ} {b : List ℕ} {F₀ F : Finset 
   rw [canonicalBlock_eq hfile (filePlacementBlock_chosen hF₀ hF hl)]
   exact filePlacementBlock_eq_of_mem hF
 
-/-- On a singleton board, the weights of all non-rook file placements of a
-fixed size cancel. This passes from cancellation on individual Barrese blocks
-to cancellation over their partition. -/
+/-- For `m ≥ 2` on an m-level singleton board, the weights of all file placements of a fixed
+size `k` that fail the m-level rook condition sum to zero. This follows by summing the
+cancellation identity over the Barrese blocks in their partition. -/
 theorem sum_nonrook_filePlacementWeight (m : ℕ) (hm : 2 ≤ m) (b : List ℕ)
     (hb : IsSingletonBoard m b) (k : ℕ) :
     ∑ F ∈ (filePlacements b).filter

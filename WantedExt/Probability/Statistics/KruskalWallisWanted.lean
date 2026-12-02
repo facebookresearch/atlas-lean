@@ -83,4 +83,16 @@ public theorem_wanted tendsto_kruskalWallis_chiSquare (hC : 2 ≤ C) (Nm : ℕ �
     Tendsto (fun m => KruskalWallis.permAverage (fun σ => f (kruskalWallis (g m) σ))) atTop
       (𝓝 (∫ x, f x ∂(chiSquareMeasure (C - 1))))
 
+/-- The distribution-free law, now proved in the Kruskal–Wallis library. -/
+@[deprecated MathlibExt.Probability.Statistics.KruskalWallis.kruskalWallis_distributionFree
+  (since := "2026-12-02")]
+alias kruskalWallis_distributionFree :=
+  MathlibExt.Probability.Statistics.KruskalWallis.kruskalWallis_distributionFree
+
+/-- The null mean and variance, now proved in the Kruskal–Wallis library. -/
+@[deprecated MathlibExt.Probability.Statistics.KruskalWallis.kruskalWallis_mean_variance
+  (since := "2026-12-02")]
+alias kruskalWallis_mean_variance :=
+  MathlibExt.Probability.Statistics.KruskalWallis.kruskalWallis_mean_variance
+
 end WantedExt.Probability.Statistics.KruskalWallisWanted
