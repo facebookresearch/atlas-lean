@@ -38,10 +38,6 @@ namespace Domains.Biology.Ecology.HamiltonForceOfSelection
 open Finset Real
 open Domains.Biology.Ecology.HamiltonFecunditySensitivity
 
-/-- **Hamilton's survival indicator** at age `a`: `(∑_{x=a+1}^N e^{-rx} l_x m_x) / T`. -/
-noncomputable def survivalIndicator (N : ℕ) (p m : ℕ → ℝ) (r : ℝ) (a : ℕ) : ℝ :=
-  (∑ x ∈ Icc (a + 1) N, exp (-(r * x)) * survivorship p x * m x) / generationTime N p m r
-
 /-- **One-step decomposition of the survival indicator.** At age `a`, if `a + 1 ≤ N`,
 add the normalized discounted fecundity at age `a + 1` to the indicator at that age.
 If `a + 1 > N`, the tail is empty and the indicator is zero. -/
