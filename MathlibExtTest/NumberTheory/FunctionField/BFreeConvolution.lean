@@ -28,11 +28,9 @@ private theorem exponents_ne_zero (p : ℚ[X]) : exponents p ≠ 0 := by
 
 private theorem eq_one_or_eq_of_monic_dvd_irreducible {r p : ℚ[X]}
     (hr : r.Monic) (hp : p.Monic) (hi : Irreducible p) (hd : r ∣ p) : r = 1 ∨ r = p := by
-  obtain ⟨s, h⟩ := hd
-  rcases hi.isUnit_or_isUnit h with hu | hu
+  rcases hi.dvd_iff.mp hd with hu | hassoc
   · exact Or.inl (hr.isUnit_iff.mp hu)
-  · have hsm := hr.of_mul_monic_left (h ▸ hp)
-    exact Or.inr (by simpa [hsm.isUnit_iff.mp hu] using h.symm)
+  · exact Or.inr (Polynomial.eq_of_monic_of_associated hr hp hassoc.symm)
 
 -- The unit has only one monic preimage, whose Möbius value is 1.
 example : ∑ᶠ r ∈ {r : ℚ[X] | r.Monic ∧ kappaPow exponents r = 1}, (moebius r : ℂ) = 1 := by
