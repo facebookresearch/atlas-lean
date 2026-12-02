@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Combinatorics.Enumerative.Partition.Basic
+public import Mathlib.Combinatorics.Enumerative.Pentagonal.Basic
 public import Mathlib.Data.Int.Interval
 import Mathlib.Data.ZMod.Basic
 import MathlibExt.Combinatorics.Enumerative.PentagonalNumber
@@ -24,7 +25,9 @@ open Finset PowerSeries
 
 namespace MetaMathlibExt
 
-private theorem mem_Icc_of_pentagonal_neg_le {n : ℕ} {k : ℤ} (hk : pentagonal (-k) ≤ n) :
+/-- **Range of a pentagonal index.** If $k(3k+1)/2 \le n$ for an integer $k$ and a natural
+number $n$, then $-n \le k \le n$. -/
+public theorem mem_Icc_of_pentagonal_neg_le {n : ℕ} {k : ℤ} (hk : pentagonal (-k) ≤ n) :
     k ∈ Icc (-(n : ℤ)) n := by
   rw [mem_Icc]
   have hcast : (pentagonal (-k) : ℤ) ≤ n := by exact_mod_cast hk
@@ -36,7 +39,9 @@ private theorem mem_Icc_of_pentagonal_neg_le {n : ℕ} {k : ℤ} (hk : pentagona
   · have h' : 0 ≤ 3 * k - 1 := by omega
     exact ⟨by omega, by nlinarith [mul_nonneg h.le h']⟩
 
-private theorem cast_pentagonal_neg (k : ℤ) :
+/-- **Integer formula for a negated pentagonal index.** The generalized pentagonal number at
+index $-k$, viewed as an integer, is $k(3k+1)/2$. -/
+public theorem cast_pentagonal_neg (k : ℤ) :
     (pentagonal (-k) : ℤ) = k * (3 * k + 1) / 2 := by
   rw [natCast_pentagonal]
   congr 1
