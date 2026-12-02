@@ -228,7 +228,6 @@ theorem_wanted compProdSum_pell_fib_trib (n : ℕ) :
         ∑ j ∈ Finset.range (n + 1),
           (MetaMathlibExt.pellNumber j : ℤ) * fibStep 3 (n - j)
 
-
 /-- **Triple convolution of two consecutive Fibonacci step sequences with a third.** Write
 $F^{(s)}_k$ for the Fibonacci $s$-step numbers, and write $\sum_{K(3,N)}$ for a sum over all
 $(k_1, k_2, k_3) \in \mathbb{N}^3$ with $k_1 + k_2 + k_3 = N$. For all natural numbers $m \ge 1$,
