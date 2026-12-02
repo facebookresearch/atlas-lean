@@ -33,3 +33,11 @@ positional determinacy are in [parity games](../parity-games/README.md).
 
 - [Zielonka's recursive parity game solver](zielonka-solve.md)
 - [Correctness of Zielonka's recursive solver](zielonka-solver-wanted.md)
+
+## Parity Records
+
+- [Checking an i-sequence by interval maxima](is-isequence-iff-interval-sup.md)
+- [Characterization of the record threshold](record-top-eq-iff.md)
+- [Recognizing the initial record](eq-initial-iff.md)
+- [Computing the updated entries from the eligible indices](update-entry-of-eligible.md)
+- [When an update declares a win](declared-win-update-iff.md)
