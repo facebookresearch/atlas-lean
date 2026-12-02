@@ -8,126 +8,16 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Batteries.Util.ProofWanted
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
-public import Mathlib.NumberTheory.LSeries.RiemannZeta
 public import MathlibExt.NumberTheory.ZetaStrideSeries
-public import MathlibExt.NumberTheory.ZetaStrideSeriesDirichletEta
 public import MathlibExt.NumberTheory.ZetaStrideSeriesDigammaHalf
+public import MathlibExt.NumberTheory.ZetaStrideSeriesDigammaLambda
+public import MathlibExt.NumberTheory.ZetaStrideSeriesDirichletEta
 public import MathlibExt.NumberTheory.ZetaStrideSeriesTendstoStrideAlternatingSumRiemannZeta
 
-namespace MetaMathlibExt
+/-!
+# Stride series for zeta and eta values (forwarding module)
 
-open Filter Topology
-
-@[expose] public section
-
-/-- **Digamma series for the signed stride sum.** Let $q \ge 1$ and $t \ge 1$ be integers, let
-$a$ be a real number with $-1 \le a < 1$, let $T_{q,t}$ denote the signed stride sum and $\psi$
-the digamma function. As $N \to \infty$, the partial sums
-$$
-\sum_{n=1}^{N} (-1)^{n+1} \frac{2n + q}{(n + a + 1)(n - a - 1 + q)} \, T_{q,t}(n)
-$$
-converge to
-$$
-\frac{1}{2q} \sum_{n=1}^{\infty} \frac{(-1)^{n+1}}{n^t}
-\left[\psi\left(\frac{n+a+1+q}{2q}\right) - \psi\left(\frac{n+a+1}{2q}\right)\right] +
-\frac{1}{2q} \sum_{n=1}^{\infty} \frac{(-1)^{n+1}}{n^t}
-\left[\psi\left(\frac{n-a-1+2q}{2q}\right) - \psi\left(\frac{n-a-1+q}{2q}\right)\right].
-$$
-
-The first series converges only conditionally, while the two digamma series converge
-absolutely.
-
-Source: Anthony Sofo and Junesang Choi, *New Series Representations for the Riemann Zeta
-Function and Its Associated Functions*, INTEGERS 24 (2024), Article A45, Theorem 2,
-equation (24). -/
-public theorem_wanted tendsto_strideSignedSum_digamma (q t : ℕ) (hq : 0 < q) (ht : 0 < t)
-    (a : ℝ) (ha : -1 ≤ a) (ha' : a < 1) :
-    Tendsto (fun N : ℕ => ((∑ n ∈ Finset.range N,
-        (-1 : ℝ) ^ n * (2 * ((n : ℝ) + 1) + q) /
-          (((n : ℝ) + 1 + a + 1) * ((n : ℝ) + 1 - a - 1 + q)) *
-            strideSignedSum q t (n + 1) : ℝ) : ℂ))
-      atTop (𝓝 ((∑' n : ℕ, (-1 : ℂ) ^ n / ((n : ℂ) + 1) ^ t *
-          (Complex.digamma (((n : ℂ) + 1 + a + 1 + q) / (2 * q)) -
-            Complex.digamma (((n : ℂ) + 1 + a + 1) / (2 * q)))) / (2 * q) +
-        (∑' n : ℕ, (-1 : ℂ) ^ n / ((n : ℂ) + 1) ^ t *
-          (Complex.digamma (((n : ℂ) + 1 - a - 1 + 2 * q) / (2 * q)) -
-            Complex.digamma (((n : ℂ) + 1 - a - 1 + q) / (2 * q)))) / (2 * q)))
-
-/-- **Digamma identity for stride sums over odd indices.** Let $q, t \ge 1$ be integers, let
-$a$ be a real number with $-1 \le a < 1$, let $S_{q,t}(n)$ denote the alternating stride sum and
-$T_{q,t}(n)$ the signed stride sum, and let $\psi$ be the digamma function. Then the partial sums
-$$\sum_{n=1}^{N} \frac{2n+q}{2(n+a+1)(n-a-1+q)} \bigl(S_{q,t}(n) + (-1)^{n+1} T_{q,t}(n)\bigr)$$
-converge, as $N \to \infty$, to
-$$\frac{1}{2q} \sum_{n \ge 1} \frac{1}{(2n-1)^t}
-\Bigl[\psi\Bigl(\frac{2n+a+q}{2q}\Bigr) - \psi\Bigl(\frac{2n+a}{2q}\Bigr)\Bigr] +
-\frac{1}{2q} \sum_{n \ge 1} \frac{1}{(2n-1)^t}
-\Bigl[\psi\Bigl(\frac{2n-a-2+2q}{2q}\Bigr) - \psi\Bigl(\frac{2n-a-2+q}{2q}\Bigr)\Bigr].$$
-
-Deviation: the paper prints the factor $2$ where this statement has $1/2$; as printed the
-series sums to four times this limit (for $q = t = 1$ and $a = -1$: $4\lambda(2) \approx 4.935$
-against $\lambda(2) = \pi^2/8 \approx 1.234$, where $\lambda(s) = \sum_{n \ge 0} (2n+1)^{-s}$
-is the Dirichlet lambda function). With $1/2$ the identity checks numerically for several
-$(a, q, t)$, and at $a = -1$ it is the stride series for $\lambda(t+1)$, half the sum of the
-paper's series (9) for $\zeta(t+1)$ and (25) for $\eta(t+1)$.
-
-Source: Anthony Sofo and Junesang Choi, *New Series Representations for the Riemann Zeta
-Function and Its Associated Functions*, INTEGERS 24 (2024), Article A45, Theorem 3,
-equation (27) (`integers-2024-A45-thm-3`). -/
-public theorem_wanted tendsto_strideSums_digamma_odd (q t : ℕ) (hq : 0 < q) (ht : 0 < t)
-    (a : ℝ) (ha : -1 ≤ a) (ha' : a < 1) :
-    Tendsto (fun N : ℕ => ((∑ n ∈ Finset.range N,
-        (2 * ((n : ℝ) + 1) + q) /
-          (2 * (((n : ℝ) + 1 + a + 1) * ((n : ℝ) + 1 - a - 1 + q))) *
-            (strideAlternatingSum q t (n + 1) + (-1 : ℝ) ^ n * strideSignedSum q t (n + 1)) :
-          ℝ) : ℂ))
-      atTop (𝓝 ((∑' n : ℕ, 1 / (2 * ((n : ℂ) + 1) - 1) ^ t *
-          (Complex.digamma ((2 * ((n : ℂ) + 1) + a + q) / (2 * q)) -
-            Complex.digamma ((2 * ((n : ℂ) + 1) + a) / (2 * q)))) / (2 * q) +
-        (∑' n : ℕ, 1 / (2 * ((n : ℂ) + 1) - 1) ^ t *
-          (Complex.digamma ((2 * ((n : ℂ) + 1) - a - 2 + 2 * q) / (2 * q)) -
-            Complex.digamma ((2 * ((n : ℂ) + 1) - a - 2 + q) / (2 * q)))) / (2 * q)))
-
-/-- **Stride series for the Dirichlet lambda function.** Let $q, t \ge 1$ be integers, and let
-$S_{q,t}(n)$ denote the alternating stride sum and $T_{q,t}(n)$ the signed stride sum. Then the
-partial sums
-$$\sum_{n=1}^{N} \frac{2n+q}{2n(n+q)} \bigl(S_{q,t}(n) + (-1)^{n+1} T_{q,t}(n)\bigr)$$
-converge, as $N \to \infty$, to $\lambda(t+1)$, where $\lambda(s) = \sum_{n \ge 0} (2n+1)^{-s}$ is
-the Dirichlet lambda function. The series is half the sum of the paper's series (9) for
-$\zeta(t+1)$ and (25) for $\eta(t+1)$.
-
-Deviation: the paper prints the factor $2$ where this statement has $1/2$; as printed the
-series sums to $4\lambda(t+1)$ (for $q = t = 1$: about $4.935$ against
-$\lambda(2) = \pi^2/8 \approx 1.234$).
-
-Source: Anthony Sofo and Junesang Choi, *New Series Representations for the Riemann Zeta
-Function and Its Associated Functions*, INTEGERS 24 (2024), Article A45, Theorem 3,
-equation (28) (`integers-2024-A45-thm-3`). -/
-public theorem_wanted tendsto_strideSums_dirichletLambda (q t : ℕ) (hq : 0 < q)
-    (ht : 0 < t) :
-    Tendsto (fun N : ℕ => ∑ n ∈ Finset.range N,
-        (2 * ((n : ℝ) + 1) + q) / (2 * (((n : ℝ) + 1) * ((n : ℝ) + 1 + q))) *
-          (strideAlternatingSum q t (n + 1) + (-1 : ℝ) ^ n * strideSignedSum q t (n + 1)))
-      atTop (𝓝 (∑' n : ℕ, 1 / (2 * (n : ℝ) + 1) ^ (t + 1)))
-
-/-- **Higher-power stride series for the Dirichlet eta function.** Let $q, t \ge 1$ be integers,
-let $p \ge 0$ be an even integer, and let $T_{q,t}(n)$ denote the signed stride sum. Then the
-partial sums
-$$\sum_{n=1}^{N} (-1)^{n+1} \frac{n^{p+1} + (n+q)^{p+1}}{(n(n+q))^{p+1}} T_{q,t}(n)$$
-converge, as $N \to \infty$, to $\eta(p+t+1)$, where $\eta(s) = \sum_{n \ge 1} (-1)^{n+1} n^{-s}$
-is the Dirichlet eta function.
-
-Source: Anthony Sofo and Junesang Choi, *New Series Representations for the Riemann Zeta
-Function and Its Associated Functions*, INTEGERS 24 (2024), Article A45, Theorem 5,
-equation (40). -/
-public theorem_wanted tendsto_strideSignedSum_dirichletEta_add (q t p : ℕ) (hq : 0 < q)
-    (ht : 0 < t) (hp : Even p) :
-    Tendsto (fun N : ℕ => ∑ n ∈ Finset.range N,
-        (-1 : ℝ) ^ n * (((n : ℝ) + 1) ^ (p + 1) + ((n : ℝ) + 1 + q) ^ (p + 1)) /
-          (((n : ℝ) + 1) * ((n : ℝ) + 1 + q)) ^ (p + 1) * strideSignedSum q t (n + 1))
-      atTop (𝓝 (∑' n : ℕ, (-1 : ℝ) ^ n / ((n : ℝ) + 1) ^ (p + t + 1)))
-
-end
-
-end MetaMathlibExt
+All `theorem_wanted` declarations originally stated here have been proved and moved to the
+corresponding `MathlibExt.NumberTheory.ZetaStrideSeries*` modules. This module publicly re-exports
+them to preserve the import path.
+-/

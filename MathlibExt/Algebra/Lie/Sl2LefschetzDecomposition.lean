@@ -40,7 +40,10 @@ We prove:
   (`Module.End.IsLefschetzPair.pow_apply_eq_zero_iff_of_mem_lefschetzPrimitive`);
 * **hard Lefschetz**: `L ^ m` maps `grade k` bijectively onto `grade (k + 2 m)` when `k + m = n`
   (`Module.End.IsLefschetzPair.bijOn_pow`), so `grade k` and `grade (2 n - k)` have the same
-  `finrank` (`Module.End.IsLefschetzPair.finrank_grade_eq`).
+  `finrank` (`Module.End.IsLefschetzPair.finrank_grade_eq`);
+* the **primitive criterion**: in every degree `k`, with `m = max(0, n - k + 1)` (the subtraction
+  taken in `ℤ`), a vector `x ∈ grade k` is primitive if and only if `L ^ m x = 0`
+  (`Module.End.IsLefschetzPair.mem_lefschetzPrimitive_iff_pow_apply_eq_zero`).
 
 No finiteness assumption on `A` is needed, and neither the equality of the dimensions in degrees
 `k` and `2 n - k` nor the vanishing of a power of `L` on each primitive vector is assumed: both are
@@ -53,7 +56,8 @@ argument to the pair `(Λ, L)` with the reversed grading, on `2 n - k` (for `k �
 
 * D. Huybrechts, *Complex Geometry: An Introduction*, Universitext, Springer (2005), Section 1.2,
   Proposition 1.2.30 (the Lefschetz decomposition, here for an abstract graded pair).
-* Adapted from a Lean formalization by Tsutomu Okano (toskua).
+* Adapted from Lean code by co-author Tsutomu Okano (toskua), his original work, which is not
+  publicly available.
 -/
 
 @[expose] public section
@@ -200,6 +204,42 @@ theorem pow_apply_pow_add_apply (h : IsLefschetzPair L Λ grade n) {j : ℤ} {p 
     congr 1
     push_cast
     ring
+
+/-- For a Lefschetz pair `L`, `Λ` for `grade` and `x ∈ grade k`,
+`Λ (L ^ (j + 1) x) = L ^ (j + 1) (Λ x) + ((j + 1) (n - k - j)) • L ^ j x`. -/
+private theorem apply_pow_succ_apply_of_mem (h : IsLefschetzPair L Λ grade n) {k : ℤ} {x : A}
+    (hx : x ∈ grade k) (j : ℕ) :
+    Λ ((L ^ (j + 1)) x) =
+      (L ^ (j + 1)) (Λ x) + ((((j : ℤ) + 1) * (n - k - j) : ℤ) : K) • (L ^ j) x := by
+  induction j with
+  | zero =>
+    have key := h.sub_apply_eq hx
+    rw [zero_add, pow_one, pow_zero, one_apply_eq_self]
+    calc Λ (L x) = L (Λ x) - ((k - n : ℤ) : K) • x := by rw [← key]; abel
+      _ = _ := by
+          rw [sub_eq_add_neg, ← neg_smul]
+          congr 2
+          push_cast
+          ring
+  | succ j ih =>
+    have key := h.sub_apply_eq (h.pow_apply_mem hx (j + 1))
+    rw [show (L ^ (j + 1 + 1)) x = L ((L ^ (j + 1)) x) by
+      rw [pow_succ' L (j + 1), mul_apply_eq_comp]]
+    have e1 : L ((L ^ (j + 1)) (Λ x)) = (L ^ (j + 1 + 1)) (Λ x) := by
+      rw [pow_succ' L (j + 1), mul_apply_eq_comp]
+    have e2 : L ((L ^ j) x) = (L ^ (j + 1)) x := by rw [pow_succ' L j, mul_apply_eq_comp]
+    calc Λ (L ((L ^ (j + 1)) x))
+        = L (Λ ((L ^ (j + 1)) x)) -
+            ((k + 2 * ((j + 1 : ℕ) : ℤ) - n : ℤ) : K) • (L ^ (j + 1)) x := by
+          rw [← key]; abel
+      _ = (L ^ (j + 1 + 1)) (Λ x) + ((((j : ℤ) + 1) * (n - k - j) : ℤ) : K) • (L ^ (j + 1)) x -
+            ((k + 2 * ((j + 1 : ℕ) : ℤ) - n : ℤ) : K) • (L ^ (j + 1)) x := by
+          rw [ih, map_add, map_smul, e1, e2]
+      _ = _ := by
+          rw [add_sub_assoc, ← sub_smul]
+          congr 2
+          push_cast
+          ring
 
 variable [CharZero K]
 
@@ -467,6 +507,33 @@ theorem bijOn_pow (h : IsLefschetzPair L Λ grade n) {k : ℤ} {m : ℕ}
         rwa [show k + 2 * (m : ℤ) - 2 * r + 2 * ((r - m : ℕ) : ℤ) = k by push_cast [hrm]; ring]
           at this
       · rw [← mul_apply_eq_comp, ← pow_add, Nat.add_sub_cancel' hrm]
+
+/-- **Primitive vectors are those killed by `L ^ m`, `m = max(0, n - k + 1)`.** For a Lefschetz pair
+`L`, `Λ` of length `2 n` for `grade` over a field `K` of characteristic zero and `x ∈ grade k`
+(`k : ℤ`), `x` is primitive (`Λ x = 0`) if and only if `L ^ m x = 0`, where
+`m = (n - k + 1).toNat = max(0, n - k + 1)`, the subtraction taken in `ℤ`. For `k ≤ n` this is
+`L ^ (n - k + 1) x = 0`; for `k > n` the exponent is `0`, so `L ^ m` is the identity and both
+sides say `x = 0`. -/
+theorem mem_lefschetzPrimitive_iff_pow_apply_eq_zero (h : IsLefschetzPair L Λ grade n)
+    {k : ℤ} {x : A} (hx : x ∈ grade k) :
+    x ∈ lefschetzPrimitive Λ grade k ↔ (L ^ (n - k + 1).toNat) x = 0 := by
+  rcases lt_or_ge (n : ℤ) k with hk | hk
+  · rw [show (n - k + 1).toNat = 0 by omega, pow_zero, one_apply_eq_self]
+    exact ⟨fun hp => h.eq_zero_of_mem_lefschetzPrimitive_of_lt hp hk,
+      fun h0 => h0 ▸ Submodule.zero_mem _⟩
+  refine ⟨fun hp => h.pow_apply_eq_zero_of_mem_lefschetzPrimitive hp (by omega),
+    fun h0 => ⟨hx, ?_⟩⟩
+  -- With `m = n - k`, `Λ` commutes with `L ^ (m + 1)` on `grade k`, so `L ^ (m + 2)` kills
+  -- `Λ x ∈ grade (k - 2)`; by hard Lefschetz it is injective there.
+  set m := (n - k).toNat with hm
+  rw [show (n - k + 1).toNat = m + 1 by omega] at h0
+  have hcomm := h.apply_pow_succ_apply_of_mem hx m
+  rw [h0, map_zero, show ((n : ℤ) - k - m) = 0 by omega, mul_zero, Int.cast_zero, zero_smul,
+    add_zero] at hcomm
+  have hb := h.bijOn_pow (k := k - 2) (m := m + 2) (by omega)
+  refine hb.injOn (h.apply_mem_of_mem' hx) (Submodule.zero_mem _) ?_
+  rw [map_zero, show m + 2 = (m + 1) + 1 by ring, pow_succ', mul_apply_eq_comp, ← hcomm,
+    map_zero]
 
 /-- For a Lefschetz pair `L`, `Λ` for `grade` over a field `K` of characteristic zero and `k ≤ n`,
 the submodules `grade k` and `grade (2 n - k)` have the same `finrank`. -/
