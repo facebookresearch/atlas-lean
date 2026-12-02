@@ -10,6 +10,8 @@
 - [Debye](debye.md)
 - [Reduced Charge](reduced-charge.md)
 - [Charge Ratio](charge-ratio.md)
+- [Reduced charge in SI parameters](reduced-charge-eq-div-sqrt.md)
+- [Reciprocity of reduced charge and charge ratio](reduced-charge-mul-charge-ratio.md)
 - [Reduction to the dimensionless equation](reduced-equation-iff-debye.md)
 - [The printed branch for positive charge](g-eq-printed-of-pos.md)
 - [The corrected branch for negative charge](g-eq-corrected-of-neg.md)

@@ -2,7 +2,7 @@
 
 An idealized survey observation consists of a slope distance, a zenith angle and an azimuth relative to a declared north direction. In a fixed Euclidean east–north–up frame these determine a target offset; a horizontal distance in this model is not automatically a map-grid or ellipsoidal distance.
 
-Let $O$ be the instrument center and $(\mathbf e_E,\mathbf e_N,\mathbf e_U)$ a fixed right-handed orthonormal frame. Up is the chosen local vertical; north is a chosen horizontal reference, and east completes the frame. The frame and [reference-surface conventions](reference-surfaces-and-datums.md) are part of the model.
+Let $O$ be the instrument center and $(\mathbf e_E,\mathbf e_N,\mathbf e_U)$ a fixed right-handed orthonormal frame. Up is the chosen local vertical; north is a chosen horizontal reference, and east completes the frame. For field interpretation, see the [reference-surface and datum context](README.md#datums-and-coordinate-reference-systems).
 
 For slope distance $s>0$, zenith angle $0<z<\pi$ measured from up, and azimuth $0\leq\alpha<2\pi$ measured clockwise from north when viewed from above, define the target offset by
 
@@ -47,7 +47,7 @@ This is a local straight-line model. Instrument calibration, atmospheric refract
 
 ## Depends on
 
-- [Reference surfaces and latitude conventions](reference-surfaces-and-datums.md)
+None.
 
 ## Proof depends on
 

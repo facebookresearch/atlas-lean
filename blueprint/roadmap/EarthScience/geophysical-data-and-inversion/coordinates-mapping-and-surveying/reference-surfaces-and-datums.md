@@ -1,38 +1,35 @@
-# Reference surfaces and latitude conventions
+# Geodetic latitude on an ellipsoid of revolution
 
-Use a right-handed Cartesian frame centered on the reference surface, with $z$ toward the north pole and longitude measured eastward from a chosen prime meridian. Lengths use one common unit. Angles in formulas are radians.
-
-For $R>0$ the reference sphere is $S_R=\{p\in\mathbb R^3:\|p\|=R\}$. Its latitude–longitude parametrization is
+Let $a\geq b>0$, and let $p=(x,y,z)$ satisfy
 
 $$
-P(\phi,\lambda)=R(\cos\phi\cos\lambda,\cos\phi\sin\lambda,\sin\phi),
-\qquad -\pi/2\leq\phi\leq\pi/2.
+\frac{x^2+y^2}{a^2}+\frac{z^2}{b^2}=1.
 $$
 
-The [spherical coordinate norm identity](../spherical-point-norm-sq.md) verifies that these points lie on $S_R$. Longitude is periodic modulo $2\pi$ and undefined at a pole; select real representatives in one open interval of length $2\pi$ for a longitude chart away from the poles.
+The Cartesian axes are centered on this reference ellipsoid, with positive $z$ toward the north pole. Write $n=(x/a^2,y/a^2,z/b^2)$ for its outward normal direction at $p$; the surface equation implies $n\neq0$.
 
-For $a\geq b>0$ the reference ellipsoid of revolution is
+**Definition.** The geodetic latitude of $p$ is the real-valued function
 
 $$
-E_{a,b}=\left\{(x,y,z):\frac{x^2+y^2}{a^2}+\frac{z^2}{b^2}=1\right\},
-\qquad f=\frac{a-b}{a},\qquad e^2=\frac{a^2-b^2}{a^2}.
+\phi_{a,b}(p)=\arcsin\!\left(\frac{n_z}{\|n\|}\right)
+=\arcsin\!\left(\frac{z/b^2}{\sqrt{x^2/a^4+y^2/a^4+z^2/b^4}}\right),
 $$
 
-Here $f$ is flattening and $e$ is the nonnegative first eccentricity. The sphere is the case $a=b$. For a point on the ellipsoid, **geocentric latitude** is the angle of its position vector above the equatorial plane; **geodetic latitude** is the angle of the outward normal above that plane. A vector in the normal direction is $(x/a^2,y/a^2,z/b^2)$. On the sphere the two directions, hence the two latitudes, agree; in general they do not. This definition concerns points on the reference surface, not a height-dependent conversion algorithm.
+where $\arcsin:[-1,1]\to[-\pi/2,\pi/2]$ is its principal branch and the angle is in radians. Since $|n_z|\leq\|n\|$, the argument is in its domain. This is the signed angle of the outward normal above the equatorial plane: positive for $z>0$, negative for $z<0$, and zero for $z=0$. The north and south poles have latitudes $\pi/2$ and $-\pi/2$, respectively.
 
-## Model scope
+## Scope
 
-The sphere is an approximation to the Earth, while identities within that model are exact. Replacing $R$ by an ellipsoid's semimajor axis does not turn a spherical projection into an ellipsoidal one. For the interpretation of field coordinates, see the reading route's [datum and coordinate-system context](README.md#datums-and-coordinate-reference-systems).
+The input is a point **on** the reference ellipsoid. The definition is not a height-dependent coordinate-conversion algorithm or a datum transformation. The reading route compares it with [geocentric latitude and the spherical model](README.md#reference-surfaces-and-latitudes).
 
 ## Depends on
 
-- [Spherical coordinate norm identity](../spherical-point-norm-sq.md)
+None.
 
 ## Proof depends on
 
-- [Spherical coordinate norm identity](../spherical-point-norm-sq.md)
+None.
 
 ## Sources
 
-- J. P. Snyder, [*Map Projections: A Working Manual*, USGS Professional Paper 1395 (1987)](https://pubs.usgs.gov/pp/1395/report.pdf), §2 “Longitude and latitude,” p. 8; §3 “The datum and the Earth as an ellipsoid,” pp. 11–19, including “Auxiliary latitudes,” p. 13.
-- Penn State GEOG 160, [§2.2 “The Need for Coordinate Systems”](https://courses.ems.psu.edu/geog160/node/1914), and [§2.4 “The Nearly Spherical Earth”](https://courses.ems.psu.edu/geog160/node/1915), especially §§2.4.1–2.4.2.
+- J. P. Snyder, [*Map Projections: A Working Manual*, USGS Professional Paper 1395 (1987)](https://pubs.usgs.gov/pp/1395/report.pdf), §2 “Longitude and latitude,” p. 8, for the latitude range and north/south convention; §3 “The datum and the Earth as an ellipsoid,” pp. 11–19, especially “Auxiliary latitudes,” p. 13, for geodetic latitude as the angle made by the ellipsoid normal with the equatorial plane. The formula writes that signed normal angle using the principal inverse sine.
+- Penn State GEOG 160, [§2.4 “The Nearly Spherical Earth”](https://courses.ems.psu.edu/geog160/node/1915), especially §2.4.1, for the reference-ellipsoid context.
