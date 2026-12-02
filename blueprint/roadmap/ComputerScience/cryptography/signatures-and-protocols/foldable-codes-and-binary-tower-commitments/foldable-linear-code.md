@@ -6,7 +6,19 @@ $$
 G_{i+1}=\begin{pmatrix}G_i & G_i\\ G_iT_i & G_iT'_i\end{pmatrix}.
 $$
 
+## Remarks
+
+These consequences of the definition are derived in the Expansion.
+
 Thus a message $(m_0,m_1)$ of length $k_{i+1}$ encodes to $(m_0G_i+m_1G_iT_i,\;m_0G_i+m_1G_iT'_i)$, and from any two coordinates $j$, $j+n_i$ of a codeword of $C_{i+1}$ one recovers the $j$-th coordinates of $m_0G_i$ and $m_1G_i$.
+
+## Expansion
+
+Write a message of length $k_{i+1}$ as $(m_0,m_1)$ with $m_0,m_1\in\mathbb{F}^{k_i}$. Multiplying it by the block
+matrix gives $(m_0,m_1)G_{i+1}=(m_0G_i+m_1G_iT_i,\;m_0G_i+m_1G_iT'_i)$. Write $u=m_0G_i$ and $v=m_1G_i$, and $t_j$,
+$t'_j$ for the $j$-th diagonal entries of $T_i$, $T'_i$. As these matrices are diagonal, the coordinates $j$ and
+$j+n_i$ of the codeword are $a=u_j+v_jt_j$ and $b=u_j+v_jt'_j$. The diagonal matrix $T_i-T'_i$ is invertible, so
+$t_j\ne t'_j$, and then $v_j=(a-b)/(t_j-t'_j)$ and $u_j=a-v_jt_j$.
 
 ## Sources
 
