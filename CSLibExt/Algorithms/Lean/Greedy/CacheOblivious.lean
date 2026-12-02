@@ -22,9 +22,10 @@ inputs of one size (for example, by taking a worst case) is left to the caller.
 
 The trace instruments the existing canonical RAM: instructions receive no free input
 preprocessor and each instruction touches at most two data words. The input is supplied
-already resident in consecutive data words. Instruction fetches and accumulator accesses
-are not sent to the data cache. The model counts unit-cost RAM instructions, not bit costs
-or the running time of the Lean interpreter.
+already resident, with the length at address zero followed by the payload. Reading the
+length is a data-word access and the instruction that reads it counts toward work.
+Instruction fetches and accumulator accesses are not sent to the data cache. The model
+counts unit-cost RAM instructions, not bit costs or the running time of the Lean interpreter.
 
 ## References
 
@@ -93,14 +94,16 @@ private def traceFrom (p : List RAMInstr) : ℕ → RAMState → Option (List RA
     | some instr => List.cons (instructionWords s instr) <$> traceFrom p fuel (ramStep p s)
 
 /-- **Completed RAM step trace.** Execute the selected program for at most `fuel` unit-cost
-instructions, from the canonical layout: the input list is already in consecutive data words
-starting at address zero, all other words and the accumulator are zero, and the PC is zero.
-When the PC is out of range, execution has halted. Each dispatched instruction, including
+instructions. The input is already resident: word `0` holds the input length, and words
+`1` through that length hold the payload in order. Other data words, the accumulator, and
+the PC initially hold zero. Initial placement is not an instruction. Reading the length
+uses a data-word access, and its instruction counts toward work just like any other.
+An out-of-range PC means the execution has halted. Each dispatched instruction, including
 `halt`, contributes one entry (possibly with no addresses). If the budget expires before
 halting, return `none`. An empty program returns the empty trace even with budget zero. -/
 def CacheAlgorithm.trace (algorithm : CacheAlgorithm) (C : Config) (input : List ℕ)
     (fuel : ℕ) : Option (List RAMStepAccesses) :=
-  traceFrom (algorithm.program C) fuel (ramInit input)
+  traceFrom (algorithm.program C) fuel (ramInit (input.length :: input))
 
 /- Selecting an aware program and running it is the same as running that fixed program. -/
 theorem CacheAlgorithm.trace_aware (tune : Config → List RAMInstr) (C : Config)
@@ -155,14 +158,16 @@ theorem CacheAlgorithm.trace_oblivious_loads (ops : List (Option ℕ)) (C : Conf
     (oblivious (ops.map (fun a => .load (a.elim (.imm 0) .dir)))).trace C input fuel =
       if ops.length ≤ fuel then some (ops.map (fun a => ⟨a.toList, by cases a <;> simp⟩))
       else none := by
-  simpa only [trace, program, List.nil_append] using traceFrom_loads ops [] (ramInit input) rfl fuel
+  simpa only [trace, program, List.nil_append] using
+    traceFrom_loads ops [] (ramInit (input.length :: input)) rfl fuel
 
 /-- **An indirect store accesses two words.** A program consisting of one indirect store
-reads the address word `a`, then writes the target held there. From the canonical input layout
-that target is `input.getD a 0`. The program halts after this single instruction. -/
+reads the address word `a`, then writes the target held there. In the length-prefixed input
+layout the target is the `a`th word of `input.length :: input` (indexing from zero), or zero
+if `a` is out of bounds. The program halts after this single instruction. -/
 theorem CacheAlgorithm.trace_oblivious_indirect_store (C : Config) (input : List ℕ) (a : ℕ) :
     (oblivious [.store (.ind a)]).trace C input 1 =
-      some [⟨[a, input.getD a 0], by simp⟩] := by
+      some [⟨[a, (input.length :: input).getD a 0], by simp⟩] := by
   simp [trace, program, traceFrom, ramInit, instructionWords, ramDestIndex, ramStep]
 
 /-- **Work and cache complexity of a completed execution.** Given a cache configuration and
