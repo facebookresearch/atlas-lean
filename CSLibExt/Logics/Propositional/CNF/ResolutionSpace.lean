@@ -157,11 +157,15 @@ def configurations : Configuration → List Command → List Configuration
   | M, c :: cs => M :: configurations (c.perform M) cs
 
 /-- The use-once check, with `U` the clauses already used in their current stay in memory.
-Each inference must use only unused premises. Explicit erasure permits a later use after
-reintroduction; keeping a premise in memory does not. -/
+Each inference must use two distinct unused premises, since both parent slots count as uses.
+Explicit erasure permits a later use after reintroduction; keeping a premise in memory does not. -/
 def treeLikeFrom : Configuration → List Command → Bool
   | _, [] => true
-  | U, c :: cs => decide (Disjoint c.premises U) && treeLikeFrom (c.markUsed U) cs
+  | U, c :: cs =>
+    let distinct := match c with
+      | .resolve _ C D => decide (C ≠ D)
+      | _ => true
+    distinct && decide (Disjoint c.premises U) && treeLikeFrom (c.markUsed U) cs
 
 /-- A refutation runs from empty memory and ends with the empty clause in memory. -/
 structure Refutation (F : List Clause) where
