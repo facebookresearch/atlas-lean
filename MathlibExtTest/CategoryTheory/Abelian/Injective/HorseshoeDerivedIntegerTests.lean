@@ -125,19 +125,22 @@ private abbrev Q : C := ModuleCat.of ℤ (ZMod 3)
 private def timesThree : Z ⟶ Z := ModuleCat.ofHom
   { toFun := fun x => 3 * x
     map_add' := by intro x y; ring
-    map_smul' := by intro a x; simp only [smul_eq_mul]; ring }
+    map_smul' := by intro a x; simp only [smul_eq_mul, RingHom.id_apply]; ring }
 
 private def quotientThree : Z ⟶ Q :=
   ModuleCat.ofHom (Int.castAddHom (ZMod 3)).toIntLinearMap
 
 private def S : ShortComplex C := ShortComplex.mk timesThree quotientThree (by
   apply ModuleCat.hom_ext
-  ext x
+  apply LinearMap.ext
+  intro x
   change ((3 * x : ℤ) : ZMod 3) = 0
-  simp)
+  rw [Int.cast_mul, Int.cast_ofNat]
+  have h3 : (3 : ZMod 3) = 0 := ZMod.natCast_self 3
+  rw [h3, zero_mul])
 
 private theorem short_exact : S.ShortExact := by
-  refine ⟨?_, ?_, ?_⟩
+  refine { exact := ?_, mono_f := ?_, epi_g := ?_ }
   · apply (ShortComplex.moduleCat_exact_iff S).2
     intro x hx
     have hcast : (x : ZMod 3) = 0 := hx
@@ -153,13 +156,14 @@ private theorem hom_to_integer_zero (f : Q ⟶ Z) : f = 0 := by
   apply ModuleCat.hom_ext
   ext x
   have hx : (3 : ℤ) • x = 0 := by
-    change (3 : ZMod 3) * x = 0
-    simp
+    rw [zsmul_eq_mul, Int.cast_ofNat]
+    have h3 : (3 : ZMod 3) = 0 := ZMod.natCast_self 3
+    rw [h3, zero_mul]
   have hf := f.hom.map_smul (3 : ℤ) x
   rw [hx, f.hom.map_zero] at hf
-  change 0 = 3 * f.hom x at hf
-  change f.hom x = 0
-  omega
+  have hm : (3 : ℤ) * (f.hom x : ℤ) = 0 := by
+    simpa only [RingHom.id_apply, smul_eq_mul] using hf.symm
+  exact (mul_eq_zero.mp hm).resolve_left (by decide : (3 : ℤ) ≠ 0)
 
 private theorem quotient_identity_nonzero : (𝟙 Q : Q ⟶ Q) ≠ 0 := by
   intro h
@@ -170,10 +174,9 @@ private theorem quotient_identity_nonzero : (𝟙 Q : Q ⟶ Q) ≠ 0 := by
 private theorem nonsplit : ¬ Nonempty S.Splitting := by
   rintro ⟨split⟩
   have hs : split.s = 0 := hom_to_integer_zero split.s
-  have hid : (𝟙 Q : Q ⟶ Q) = 0 := by
-    calc
-      (𝟙 Q : Q ⟶ Q) = split.s ≫ S.g := split.s_g.symm
-      _ = 0 := by rw [hs]; exact zero_comp
+  have hc : (split.s : Q ⟶ Z) ≫ (quotientThree : Z ⟶ Q) = 0 :=
+    (congrArg (fun g : Q ⟶ Z => g ≫ quotientThree) hs).trans zero_comp
+  have hid : (𝟙 Q : Q ⟶ Q) = 0 := split.s_g.symm.trans hc
   exact quotient_identity_nonzero hid
 
 private abbrev F : C ⥤ AddCommGrpCat.{0} :=
