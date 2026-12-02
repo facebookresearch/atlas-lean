@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Chemistry.Physisorption.ModifiedKelvinEquation
-import Mathlib.Tactic.NormNum
 
 /-!
 # Checks for the modified Kelvin equation

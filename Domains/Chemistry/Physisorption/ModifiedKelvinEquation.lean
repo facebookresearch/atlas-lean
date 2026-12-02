@@ -13,9 +13,13 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 # Modified Kelvin equation for cylindrical pores
 
 Equation (7) estimates the equilibrium condensation pressure using the prescribed meniscus
-curvature `2 / (rₚ - t_c)`. The film thickness `t_c` satisfies `0 ≤ t_c < rₚ` in the model;
-the algebraic results need only a positive effective radius `rₚ - t_c`. The film is an input
-here: if it is supplied by a pressure-dependent thickness curve, the equation is implicit.
+curvature `2 / (rₚ - t_c)`. The formulas are defined for all real inputs. Their physical regime
+has `0 < γ`, `0 < Vₘ`, `0 < R`, `0 < T`, and a film of thickness `0 ≤ t_c < rₚ`. Converting a
+relative pressure to an absolute pressure also assumes a positive saturation pressure `0 < p₀`.
+
+The pressure bounds, comparisons, and recovery of the radius need only `0 < rₚ - t_c` of the
+geometric assumptions, not `0 ≤ t_c`. The film thickness is an input here; if it comes from a
+pressure-dependent thickness curve, the equation is implicit in the pressure.
 
 ## Reference
 
@@ -43,8 +47,10 @@ noncomputable def kelvinRelPressure (γ Vₘ R T rₚ t_c : ℝ) : ℝ :=
 noncomputable def kelvinPressure (γ Vₘ R T p₀ rₚ t_c : ℝ) : ℝ :=
   p₀ * kelvinRelPressure γ Vₘ R T rₚ t_c
 
-/-- For arbitrary real inputs, the effective-radius formula is `-(2γVₘ) / (RT log(relP))`.
-Its physical inverse domain is `0 < relP < 1`. -/
+/-- For all real inputs, the effective-radius formula is `-(2γVₘ) / (RT log(relP))`. If
+`0 < γ`, `0 < Vₘ`, `0 < R`, `0 < T`, and `0 < relP < 1`, it gives a positive effective radius.
+For a physical film with `0 ≤ t_c < rₚ`, applying it to the model ratio recovers `rₚ - t_c`,
+not the bare radius `rₚ`. Converting the ratio to absolute pressure uses `0 < p₀`. -/
 noncomputable def kelvinEffectiveRadius (γ Vₘ R T relP : ℝ) : ℝ :=
   -(2 * γ * Vₘ) / (R * T * Real.log relP)
 
@@ -96,20 +102,17 @@ theorem kelvinRelPressure_four_three_lt_three_one {γ Vₘ R T : ℝ} (hγ : 0 <
     kelvinRelPressure γ Vₘ R T 4 3 < kelvinRelPressure γ Vₘ R T 3 1 :=
   kelvinRelPressure_lt_of_effectiveRadius_lt hγ hV hR hT (by norm_num) (by norm_num)
 
--- The same reciprocal map is used to recover the radius and to recover the log-pressure.
-private theorem scale_div_involutive {a b x : ℝ} (ha : a ≠ 0) (hb : b ≠ 0) (hx : x ≠ 0) :
-    a / (b * (a / (b * x))) = x := by
-  field_simp
-
 /-- If `0 < γ`, `0 < Vₘ`, `0 < R`, `0 < T`, and `t_c < rₚ`, applying the effective-radius
 formula to the model relative pressure gives `rₚ - t_c`. -/
 theorem kelvinEffectiveRadius_kelvinRelPressure {γ Vₘ R T rₚ t_c : ℝ} (hγ : 0 < γ)
     (hV : 0 < Vₘ) (hR : 0 < R) (hT : 0 < T) (hr : t_c < rₚ) :
     kelvinEffectiveRadius γ Vₘ R T (kelvinRelPressure γ Vₘ R T rₚ t_c) = rₚ - t_c := by
+  have hneg := kelvinLogRelPressure_neg hγ hV hR hT hr
+  unfold kelvinLogRelPressure at hneg
+  rw [← div_div] at hneg
   unfold kelvinEffectiveRadius kelvinRelPressure kelvinLogRelPressure
-  rw [Real.log_exp]
-  exact scale_div_involutive (neg_ne_zero.mpr (mul_pos (mul_pos zero_lt_two hγ) hV).ne')
-    (mul_pos hR hT).ne' (sub_pos.mpr hr).ne'
+  simp only [Real.log_exp, ← div_div _ (R * T)]
+  exact div_div_cancel₀ (div_ne_zero_iff.mp hneg.ne).1
 
 /-- If `0 < γ`, `0 < Vₘ`, `0 < R`, `0 < T`, and `t_c < rₚ`, the pore radius `rₚ` equals
 `t_c` plus the effective radius recovered from the model relative pressure. -/
@@ -132,10 +135,10 @@ returns exactly `relP`. -/
 theorem kelvinRelPressure_add_kelvinEffectiveRadius {γ Vₘ R T relP : ℝ} (t_c : ℝ)
     (hγ : 0 < γ) (hV : 0 < Vₘ) (hR : 0 < R) (hT : 0 < T) (hp : relP ∈ Set.Ioo 0 1) :
     kelvinRelPressure γ Vₘ R T (t_c + kelvinEffectiveRadius γ Vₘ R T relP) t_c = relP := by
+  have hc : -(2 * γ * Vₘ) / (R * T) ≠ 0 :=
+    div_ne_zero (neg_ne_zero.mpr (mul_pos (mul_pos zero_lt_two hγ) hV).ne') (mul_pos hR hT).ne'
   unfold kelvinRelPressure kelvinLogRelPressure kelvinEffectiveRadius
-  rw [add_sub_cancel_left, scale_div_involutive
-    (neg_ne_zero.mpr (mul_pos (mul_pos zero_lt_two hγ) hV).ne') (mul_pos hR hT).ne'
-    (Real.log_neg hp.1 hp.2).ne, Real.exp_log hp.1]
+  simp only [add_sub_cancel_left, ← div_div _ (R * T), div_div_cancel₀ hc, Real.exp_log hp.1]
 
 /-- For any fixed real `γ`, `Vₘ`, `R`, `T`, and `t_c`, set `rₚ = t_c + x`. As the effective
 radius `x` tends to `+∞`, the model relative pressure tends to `1`. -/
