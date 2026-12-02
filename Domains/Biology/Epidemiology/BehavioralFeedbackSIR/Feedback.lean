@@ -214,6 +214,43 @@ theorem hasDerivWithinAt_glue {f g F G : ℝ → ℝ} {s₁ : ℝ} (hs₁ : 0 �
     simp [hk, not_le.2 (mem_Ioi.1 hr)]
 
 
+-- Gluing right derivatives at `s₁`.
+theorem hasDerivWithinAt_Ici_glue {f g F G : ℝ → ℝ} {s₁ t : ℝ}
+    (hf : ∀ t ∈ Ico 0 s₁, HasDerivWithinAt f (F t) (Ici t) t)
+    (hg : ∀ t, 0 ≤ t → HasDerivWithinAt g (G t) (Ici t) t) (ht : 0 ≤ t) :
+    HasDerivWithinAt (fun t => if t < s₁ then f t else g (t - s₁))
+      (if t < s₁ then F t else G (t - s₁)) (Ici t) t := by
+  by_cases hts : t < s₁
+  · simp only [hts, ite_true]
+    refine (hf t ⟨ht, hts⟩).congr_of_eventuallyEq ?_ (by simp [hts])
+    filter_upwards [mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds hts)] with r hr
+    simp [mem_Iio.1 hr]
+  · simp only [hts, ite_false]
+    push Not at hts
+    have hh : HasDerivWithinAt (fun t => t - s₁) 1 (Ici t) t :=
+      ((hasDerivAt_id t).sub_const s₁).hasDerivWithinAt
+    have hc := (hg (t - s₁) (sub_nonneg.2 hts)).comp t hh fun r hr => by
+      simpa using (mem_Ici.1 hr)
+    rw [mul_one] at hc
+    refine hc.congr_of_mem (fun r hr => ?_) (mem_Ici.2 le_rfl)
+    simp [not_lt.2 (hts.trans (mem_Ici.1 hr))]
+
+theorem continuousOn_Ici_glue {f g : ℝ → ℝ} {s₁ : ℝ} (hs₁ : 0 ≤ s₁)
+    (hf : ContinuousOn f (Icc 0 s₁)) (hg : ContinuousOn g (Ici 0)) (h0 : f s₁ = g 0) :
+    ContinuousOn (fun t => if t < s₁ then f t else g (t - s₁)) (Ici 0) := by
+  have h1 : ContinuousOn (fun t => if t < s₁ then f t else g (t - s₁)) (Icc 0 s₁) :=
+    hf.congr fun t ht => by
+      rcases eq_or_lt_of_le ht.2 with he | hlt
+      · simp [he, h0]
+      · simp [hlt]
+  have h2 : ContinuousOn (fun t => if t < s₁ then f t else g (t - s₁)) (Ici s₁) := by
+    have : ContinuousOn (fun t => g (t - s₁)) (Ici s₁) :=
+      hg.comp (continuous_sub_right s₁).continuousOn fun t ht => by
+        simpa using (mem_Ici.1 ht)
+    exact this.congr fun t ht => by simp [not_lt.2 (mem_Ici.1 ht)]
+  have := h1.union_of_isClosed h2 isClosed_Icc isClosed_Ici
+  rwa [Icc_union_Ici_eq_Ici hs₁] at this
+
 /-! ### Uncontrolled stretches -/
 
 theorem continuousOn_field {x y : ℝ → ℝ} {S : Set ℝ} (ha : 0 ≤ a) (hb : ContinuousOn b (Icc 0 1))
@@ -1033,5 +1070,166 @@ theorem integral_of_mem_unsafeRegion (h : IsControlledSolution b a γ
 end ClosedLoop
 
 end IsControlledSolution
+
+
+/-! ### Existence of closed-loop solutions -/
+
+theorem exists_isControlledSolution (ha : 0 ≤ a) (hγ : 0 < γ)
+    (hb_pos : ∀ x ∈ Icc (0 : ℝ) 1, 0 < b x) (hb_diff : DifferentiableOn ℝ b (Icc 0 1))
+    (hb_mono : MonotoneOn b (Icc 0 1)) (hybar : ybar ∈ Ioo (0 : ℝ) 1)
+    (hR : 1 < reproductionNumber b a γ (1 - ybar) ybar) {x₀ y₀ : ℝ}
+    (h0 : (x₀, y₀) ∈ capacityRegion ybar) :
+    ∃ x y : ℝ → ℝ, IsControlledSolution b a γ
+      (fun t => capacityFeedback b a γ ybar (x t) (y t)) x y ∧ x 0 = x₀ ∧ y 0 = y₀ := by
+  obtain ⟨hx₀, hy₀, hsum, hyb₀⟩ := h0
+  simp only at hx₀ hy₀ hsum hyb₀
+  obtain ⟨X, Y, Z, hsol, hX0, hY0, hZ0⟩ := exists_isSolution hγ ha hb_pos hb_diff hb_mono
+    hx₀ hy₀ (by linarith : 0 ≤ 1 - x₀ - y₀) (by ring)
+  have hsum' : X 0 + Y 0 + Z 0 = 1 := by rw [hX0, hY0, hZ0]; ring
+  obtain ⟨-, -, ⟨hxbarpos, hxbarlt⟩, -, hRbar⟩ :=
+    threshold_spec ha hγ hb_pos hb_diff hb_mono hybar hR
+  set xbar := susceptibleAtThreshold b a γ ybar with hxbardef
+  have hG1 : 0 < 1 + a * ybar := by have := hybar.1; positivity
+  by_cases hsafe : (x₀, y₀) ∈ safeRegion b a γ ybar
+  · -- From `D⁻_ȳ`, the uncontrolled solution never reaches `y = ȳ` with `x > x̄`.
+    have h0' : (X 0, Y 0) ∈ safeRegion b a γ ybar := by rw [hX0, hY0]; exact hsafe
+    have hu : ∀ t, 0 ≤ t → capacityFeedback b a γ ybar (X t) (Y t) = 0 := fun t ht => by
+      have hmem := (hsol.mem_safeRegion ha hγ hb_pos hb_diff hb_mono hybar hR hsum' h0' ht).1
+      by_cases hyt : Y t = ybar
+      · refine IsControlledSolution.capacityFeedback_of_le (not_lt.1 fun hxt => ?_)
+        rw [hyt] at hmem
+        exact IsControlledSolution.not_mem_safeRegion ha hγ hb_pos hb_diff hb_mono hybar hR hxt
+          (hsol t ht).1.2 hmem
+      · exact IsControlledSolution.capacityFeedback_of_ne hyt
+    refine ⟨X, Y, ⟨hsol.continuousOn_susceptible, hsol.continuousOn_infected, fun t ht =>
+      ⟨(hsol t ht).1, ?_, ?_⟩⟩, hX0, hY0⟩
+    · exact (((hsol t ht).2.1).mono (Ici_subset_Ici.2 ht)).congr_deriv
+        (by simp only [hu t ht]; ring)
+    · exact (((hsol t ht).2.2.1).mono (Ici_subset_Ici.2 ht)).congr_deriv
+        (by simp only [hu t ht]; ring)
+  -- From `D⁺_ȳ`: uncontrolled up to `ȳ`, then along `y = ȳ`, then uncontrolled from `(x̄, ȳ)`.
+  have hunsafe : (X 0, Y 0) ∈ unsafeRegion b a γ ybar := by
+    rw [hX0, hY0]
+    exact ⟨⟨hx₀, hy₀, hsum, hyb₀⟩, hsafe⟩
+  obtain ⟨ts, hts0, hYts, hYlt, hXts, hcapmem⟩ :=
+    hsol.firstHit ha hγ hb_pos hb_diff hb_mono hybar hR hsum' hunsafe
+  set hcap := susceptibleAtCapacity b a γ ybar (X 0) (Y 0) with hcapdef
+  obtain ⟨X₂, Y₂, Z₂, hsol₂, hX₂0, hY₂0, -⟩ := exists_isSolution hγ ha hb_pos hb_diff hb_mono
+    hxbarpos.le hybar.1.le (by linarith : 0 ≤ 1 - xbar - ybar) (by ring)
+  have hb := continuousOn_rate hb_diff
+  have hX₂le : ∀ t, 0 ≤ t → X₂ t ≤ xbar := fun t ht => hX₂0 ▸
+    hsol₂.antitoneOn_susceptible ha hb_pos hb (by rw [hY₂0]; exact hybar.1.le)
+      (mem_Ici.2 le_rfl) (mem_Ici.2 ht) ht
+  have hγyb : 0 < γ * ybar := mul_pos hγ hybar.1
+  set L := (hcap - xbar) / (γ * ybar) with hLdef
+  have hL : 0 < L := div_pos (sub_pos.2 hcapmem.1) hγyb
+  have hγL : γ * ybar * L = hcap - xbar := by rw [hLdef]; exact mul_div_cancel₀ _ hγyb.ne'
+  set x₁ : ℝ → ℝ := fun τ => if τ < L then hcap - γ * ybar * τ else X₂ (τ - L) with hx₁def
+  set y₁ : ℝ → ℝ := fun τ => if τ < L then ybar else Y₂ (τ - L) with hy₁def
+  set x : ℝ → ℝ := fun t => if t < ts then X t else x₁ (t - ts) with hxdef
+  set y : ℝ → ℝ := fun t => if t < ts then Y t else y₁ (t - ts) with hydef
+  -- Continuity.
+  have hx₁0 : x₁ 0 = hcap := by simp [hx₁def, hL]
+  have hy₁0 : y₁ 0 = ybar := by simp [hy₁def, hL]
+  have hx₁c : ContinuousOn x₁ (Ici 0) := continuousOn_Ici_glue hL.le (by fun_prop)
+    hsol₂.continuousOn_susceptible (by rw [hγL, hX₂0]; ring)
+  have hy₁c : ContinuousOn y₁ (Ici 0) := continuousOn_Ici_glue hL.le continuousOn_const
+    hsol₂.continuousOn_infected hY₂0.symm
+  have hxc : ContinuousOn x (Ici 0) := continuousOn_Ici_glue hts0
+    (hsol.continuousOn_susceptible.mono Icc_subset_Ici_self) hx₁c (by rw [hx₁0, hXts])
+  have hyc : ContinuousOn y (Ici 0) := continuousOn_Ici_glue hts0
+    (hsol.continuousOn_infected.mono Icc_subset_Ici_self) hy₁c (by rw [hy₁0, hYts])
+  -- Right derivatives of the pieces.
+  have hx₁d : ∀ τ, 0 ≤ τ → HasDerivWithinAt x₁
+      (if τ < L then -(γ * ybar) else -(b (X₂ (τ - L)) / (1 + a * Y₂ (τ - L)) *
+        X₂ (τ - L) * Y₂ (τ - L))) (Ici τ) τ := fun τ hτ =>
+    hasDerivWithinAt_Ici_glue (F := fun _ => -(γ * ybar)) (fun r _ => by
+        simpa using ((hasDerivAt_id' r).const_mul (γ * ybar)).const_sub hcap
+          |>.hasDerivWithinAt (s := Ici r))
+      (fun r hr => ((hsol₂ r hr).2.1).mono (Ici_subset_Ici.2 hr)) hτ
+  have hy₁d : ∀ τ, 0 ≤ τ → HasDerivWithinAt y₁
+      (if τ < L then 0 else b (X₂ (τ - L)) / (1 + a * Y₂ (τ - L)) * X₂ (τ - L) * Y₂ (τ - L) -
+        γ * Y₂ (τ - L)) (Ici τ) τ := fun τ hτ =>
+    hasDerivWithinAt_Ici_glue (F := fun _ => 0) (fun r _ => hasDerivWithinAt_const r _ _)
+      (fun r hr => ((hsol₂ r hr).2.2.1).mono (Ici_subset_Ici.2 hr)) hτ
+  have hxd : ∀ t, 0 ≤ t → HasDerivWithinAt x
+      (if t < ts then -(b (X t) / (1 + a * Y t) * X t * Y t) else
+        (if t - ts < L then -(γ * ybar) else -(b (X₂ (t - ts - L)) / (1 + a * Y₂ (t - ts - L)) *
+          X₂ (t - ts - L) * Y₂ (t - ts - L)))) (Ici t) t := fun t ht =>
+    hasDerivWithinAt_Ici_glue (fun r hr => ((hsol r hr.1).2.1).mono (Ici_subset_Ici.2 hr.1))
+      hx₁d ht
+  have hyd : ∀ t, 0 ≤ t → HasDerivWithinAt y
+      (if t < ts then b (X t) / (1 + a * Y t) * X t * Y t - γ * Y t else
+        (if t - ts < L then 0 else b (X₂ (t - ts - L)) / (1 + a * Y₂ (t - ts - L)) *
+          X₂ (t - ts - L) * Y₂ (t - ts - L) - γ * Y₂ (t - ts - L))) (Ici t) t := fun t ht =>
+    hasDerivWithinAt_Ici_glue (fun r hr => ((hsol r hr.1).2.2.1).mono (Ici_subset_Ici.2 hr.1))
+      hy₁d ht
+  refine ⟨x, y, ⟨hxc, hyc, fun t ht => ?_⟩, ?_, ?_⟩
+  · by_cases hts : t < ts
+    · -- Before the capacity is reached: no control.
+      have hxt : x t = X t := by simp [hxdef, hts]
+      have hyt : y t = Y t := by simp [hydef, hts]
+      have hu : capacityFeedback b a γ ybar (x t) (y t) = 0 := by
+        rw [hyt]
+        exact IsControlledSolution.capacityFeedback_of_ne (hYlt t ⟨ht, hts⟩).ne
+      refine ⟨hxt ▸ (hsol t ht).1, ?_, ?_⟩
+      · refine (hxd t ht).congr_deriv ?_
+        simp only [hts, ite_true]
+        rw [hu, hxt, hyt]
+        ring
+      · refine (hyd t ht).congr_deriv ?_
+        simp only [hts, ite_true]
+        rw [hu, hxt, hyt]
+        ring
+    push Not at hts
+    by_cases hL' : t - ts < L
+    · -- On `y = ȳ`: the policy holds the infected fraction at the capacity.
+      have hxt : x t = hcap - γ * ybar * (t - ts) := by
+        simp [hxdef, hx₁def, not_lt.2 hts, hL']
+      have hyt : y t = ybar := by simp [hydef, hy₁def, not_lt.2 hts, hL']
+      have hlt : γ * ybar * (t - ts) < γ * ybar * L := mul_lt_mul_of_pos_left hL' hγyb
+      have hge : 0 ≤ γ * ybar * (t - ts) := mul_nonneg hγyb.le (sub_nonneg.2 hts)
+      have hxgt : xbar < x t := by rw [hxt]; linarith
+      have hxle : x t ≤ hcap := by rw [hxt]; linarith
+      have hxI : x t ∈ Icc (0 : ℝ) 1 :=
+        ⟨hxbarpos.le.trans hxgt.le, hxle.trans (hcapmem.2.trans (by linarith [hybar.1]))⟩
+      have hxb : 0 < x t * b (x t) := mul_pos (hxbarpos.trans hxgt) (hb_pos _ hxI)
+      have hu : capacityFeedback b a γ ybar (x t) (y t) = rho b a γ (x t) ybar := by
+        simp only [capacityFeedback, hyt, true_and]
+        exact ite_eq_left_iff.2 fun hc => absurd hxgt hc
+      refine ⟨hxI, ?_, ?_⟩
+      · refine (hxd t ht).congr_deriv ?_
+        simp only [not_lt.2 hts, ite_false, hL', ite_true]
+        rw [hu, hyt, one_sub_rho_mul hxb hG1]
+      · refine (hyd t ht).congr_deriv ?_
+        simp only [not_lt.2 hts, ite_false, hL', ite_true]
+        rw [hu, hyt, one_sub_rho_mul hxb hG1, sub_self]
+    · -- After `x` reaches `x̄`: no control.
+      push Not at hL'
+      have hτ : 0 ≤ t - ts - L := by linarith
+      have hxt : x t = X₂ (t - ts - L) := by
+        simp [hxdef, hx₁def, not_lt.2 hts, not_lt.2 hL']
+      have hyt : y t = Y₂ (t - ts - L) := by
+        simp [hydef, hy₁def, not_lt.2 hts, not_lt.2 hL']
+      have hu : capacityFeedback b a γ ybar (x t) (y t) = 0 := by
+        rw [hxt]
+        exact IsControlledSolution.capacityFeedback_of_le (hX₂le _ hτ)
+      refine ⟨hxt ▸ (hsol₂ _ hτ).1, ?_, ?_⟩
+      · refine (hxd t ht).congr_deriv ?_
+        simp only [not_lt.2 hts, ite_false, not_lt.2 hL']
+        rw [hu, hxt, hyt]
+        ring
+      · refine (hyd t ht).congr_deriv ?_
+        simp only [not_lt.2 hts, ite_false, not_lt.2 hL']
+        rw [hu, hxt, hyt]
+        ring
+  · rcases eq_or_lt_of_le hts0 with he | hpos
+    · simp only [hxdef, ← he, lt_irrefl, ite_false, sub_zero, hx₁0]
+      rw [← hX0, ← hXts, he]
+    · simp [hxdef, hpos, hX0]
+  · rcases eq_or_lt_of_le hts0 with he | hpos
+    · simp only [hydef, ← he, lt_irrefl, ite_false, sub_zero, hy₁0]
+      rw [← hY0, ← hYts, he]
+    · simp [hydef, hpos, hY0]
 
 end Domains.Biology.Epidemiology.BehavioralFeedbackSIR
