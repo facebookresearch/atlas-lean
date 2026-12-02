@@ -2558,7 +2558,7 @@ public noncomputable def _root_.MetaMathlibExt.triangularNumberSeries : ℤ⟦X�
   PowerSeries.mk fun n =>
     if n ∈ (Finset.range (n + 1)).image (fun k => k * (k + 1) / 2) then 1 else 0
 
-/- The coefficient formula uses the explicit triangular number at each index. -/
+-- The coefficient formula uses the explicit triangular number at each index.
 public theorem _root_.MetaMathlibExt.coeff_triangularNumberSeries (n : ℕ) :
     triangularNumberSeries.coeff n =
       if n ∈ (Finset.range (n + 1)).image (fun k => k * (k + 1) / 2) then 1 else 0 :=
