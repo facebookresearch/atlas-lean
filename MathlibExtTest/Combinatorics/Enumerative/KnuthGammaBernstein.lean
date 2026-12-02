@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
+import Mathlib.Data.Nat.Choose.Cast
 import MathlibExt.Combinatorics.Enumerative.KnuthGammaBernstein
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -88,6 +89,41 @@ example (x : ℂ) :
     at h
   exact h
 
+section WeightedAlternating
+
+-- At n = 2 and v = 0 the signed terms are 4, -4 and 3/2.
+example :
+    (∑ k ∈ range (2 + 1), (-1 : ℂ) ^ k * ((2 : ℕ).choose k : ℂ) * 2 ^ 2 / 2 ^ (2 * k) *
+        gammaBinom (2 * k + (0 : ℝ)) ((2 * k + (0 : ℝ)) / 2) *
+        (gammaBinom (k + (0 : ℝ)) ((0 : ℝ) / 2))⁻¹) = 3 / 2 := by
+  have h₀ : gammaBinom 0 0 = 1 := by simpa using gammaBinom_natCast 0 0
+  have h₁ : gammaBinom 1 0 = 1 := by simpa using gammaBinom_natCast 1 0
+  have h₂ : gammaBinom 2 0 = 1 := by simpa using gammaBinom_natCast 2 0
+  have h₂₁ : gammaBinom 2 1 = 2 := by simpa using gammaBinom_natCast 2 1
+  have h₄₂ : gammaBinom 4 2 = 6 := by
+    have h := gammaBinom_natCast 4 2
+    rw [Nat.cast_choose ℂ (by decide : (2 : ℕ) ≤ 4)] at h
+    norm_num [Nat.factorial] at h
+    exact h
+  norm_num [sum_range_succ, Nat.choose, h₀, h₁, h₂, h₂₁, h₄₂]
+
+-- On the even side the terms are 1 and 1/2.
+example :
+    (∑ k ∈ range (2 / 2 + 1), ((2 : ℕ).choose (2 * k) : ℂ) / 2 ^ (2 * k) *
+      ((2 * k).choose k : ℂ) * (gammaBinom ((2 * k + (0 : ℝ)) / 2) k)⁻¹) = 3 / 2 := by
+  have h₀ : gammaBinom 0 0 = 1 := by simpa using gammaBinom_natCast 0 0
+  have h₁ : gammaBinom 1 1 = 1 := by simpa using gammaBinom_natCast 1 1
+  norm_num [sum_range_succ, Nat.choose, h₀, h₁]
+
+-- The two sums have just their constant terms at n = 0.
+example : gammaBinom 0 0 * (gammaBinom 0 0)⁻¹ = 1 ∧ (gammaBinom 0 0)⁻¹ = 1 := by
+  have h₀ : gammaBinom 0 0 = 1 := by simpa using gammaBinom_natCast 0 0
+  simp [h₀]
+
+example := sum_neg_one_pow_choose_two_pow_gammaBinom 2 0 (by norm_num)
+
+end WeightedAlternating
+
 private noncomputable def evenSumLhs (n : ℕ) (v : ℝ) : ℂ :=
   ∑ k ∈ range (n / 2 + 1),
     (n.choose (2 * k) : ℂ) / 2 ^ (2 * k) * ((2 * k).choose k : ℂ) *
@@ -107,3 +143,91 @@ example : evenSumLhs 2 0 = 3 / 2 ∧ evenSumRhs 2 0 = 3 / 2 := by
 
 example : evenSumLhs 2 0 = evenSumRhs 2 0 :=
   sum_choose_two_mul_inv_gammaBinom 2 0 (by norm_num)
+
+private noncomputable def alternatingAtZero (g : ℕ → ℂ) (r : ℕ) : ℂ :=
+  ∑ k ∈ Icc 0 r, g k * (-1) ^ k / 2 ^ k * gammaBinom (2 * k) (2 * k / 2) *
+    (gammaBinom k 0)⁻¹
+
+private noncomputable def evenAtZero (s n : ℕ) : ℂ :=
+  ∑ k ∈ Icc ((s + 1) / 2) (n / 2),
+    (1 : ℂ) / 2 ^ (2 * k) * ((2 * k).choose k : ℂ) * (gammaBinom (2 * k / 2) 0)⁻¹
+
+-- In degree one, 1+t has weights 1 and −1 on the alternating side and no even exponent.
+example : alternatingAtZero (fun _ ↦ 1) 1 = 0 ∧ evenAtZero 1 1 = 0 := by
+  have hl : Icc 0 1 = ({0, 1} : Finset ℕ) := by decide
+  have hr : Icc ((1 + 1) / 2) (1 / 2) = (∅ : Finset ℕ) := by decide
+  have h₀ := gammaBinom_at_zero 0 (by norm_num)
+  have h₁ := gammaBinom_at_zero 1 (by norm_num)
+  have h₂ := gammaBinom_at_one 2 (by norm_num)
+  constructor
+  · rw [alternatingAtZero, hl, sum_insert (by decide), sum_singleton]
+    norm_num [h₀, h₁, h₂]
+  · simp only [evenAtZero, hr, sum_empty]
+
+-- In degree two, (1+t)^2 gives weights 1, −2, and 3/2, while only exponent 2 survives.
+example : alternatingAtZero (fun k ↦ ((2 : ℕ).choose k : ℂ)) 2 = 1 / 2 ∧
+    evenAtZero 2 2 = 1 / 2 := by
+  have hl : Icc 0 2 = ({0, 1, 2} : Finset ℕ) := by decide
+  have hr : Icc ((2 + 1) / 2) (2 / 2) = ({1} : Finset ℕ) := by decide
+  have h₀ := gammaBinom_at_zero 0 (by norm_num)
+  have h₁ := gammaBinom_at_zero 1 (by norm_num)
+  have h₂ := gammaBinom_at_one 2 (by norm_num)
+  have h₃ := gammaBinom_at_zero 2 (by norm_num)
+  have h₄ : gammaBinom 4 2 = 6 := by
+    rw [← inv_inv (gammaBinom 4 2), inv_gammaBinom, inv_div]
+    norm_num [Nat.factorial]
+  constructor
+  · rw [alternatingAtZero, hl, sum_insert (by decide), sum_insert (by decide), sum_singleton]
+    norm_num [h₀, h₁, h₂, h₃, h₄]
+  · rw [evenAtZero, hr, sum_singleton]
+    norm_num [h₁]
+
+example : alternatingAtZero (fun k ↦ ((2 : ℕ).choose k : ℂ)) 2 = evenAtZero 2 2 := by
+  have hp (t : ℂ) : (∑ k ∈ Icc 2 2, (1 : ℂ) * (1 + t) ^ k) =
+      ∑ k ∈ Icc 0 2, ((2 : ℕ).choose k : ℂ) * t ^ k := by
+    rw [show Icc 2 2 = ({2} : Finset ℕ) by decide,
+      show Icc 0 2 = ({0, 1, 2} : Finset ℕ) by decide,
+      sum_singleton, sum_insert (by decide), sum_insert (by decide), sum_singleton]
+    norm_num
+    ring
+  simpa only [alternatingAtZero, evenAtZero, Complex.ofReal_zero, add_zero, zero_div] using
+    sum_neg_one_pow_gammaBinom_of_poly_identity 2 2 0 2 (fun _ ↦ 1)
+      (fun k ↦ ((2 : ℕ).choose k : ℂ)) hp 0 (by norm_num)
+
+private noncomputable def shiftedKnuthSum (m n : ℕ) (v : ℝ) : ℂ :=
+  ∑ k ∈ range (n + 1),
+    (-1 : ℂ) ^ k * (n.choose k : ℂ) / 2 ^ (k + m) *
+      gammaBinom (2 * k + 2 * m + v) ((2 * k + 2 * m + v) / 2) *
+      (gammaBinom (k + m + v) (v / 2))⁻¹
+
+-- With n = 0 the even branch includes both endpoints k = 0 and k = 1.
+example : shiftedKnuthSum 2 0 0 = 3 / 2 := by
+  unfold shiftedKnuthSum
+  rw [knuth_old_sum_gammaBinom_shift 2 0 0 (by norm_num), ite_eq_left (by decide : Even (0 : ℕ))]
+  norm_num [sum_range_succ, gammaBinom, Nat.choose, Nat.factorial]
+
+-- With m = 0 and n odd the surviving interval is empty, even when v is nonzero.
+example (v : ℝ) (hv : -1 < v) : shiftedKnuthSum 0 1 v = 0 := by
+  unfold shiftedKnuthSum
+  rw [knuth_old_sum_gammaBinom_shift 0 1 v hv, ite_eq_right (by decide : ¬ Even (1 : ℕ)),
+    show Icc 1 (((0 : ℕ) + 1) / 2) = ∅ by decide, sum_empty, neg_zero]
+
+-- The global minus sign is visible already in the first nonempty odd branch.
+example : shiftedKnuthSum 1 1 0 = -(1 / 2) := by
+  unfold shiftedKnuthSum
+  rw [knuth_old_sum_gammaBinom_shift 1 1 0 (by norm_num), ite_eq_right (by decide : ¬ Even (1 : ℕ)),
+    show Icc 1 (((1 : ℕ) + 1) / 2) = {1} by decide, sum_singleton]
+  norm_num [gammaBinom, Nat.factorial]
+
+-- The two retained odd indices are 1 and 3, giving degrees 4 and 6.
+example : shiftedKnuthSum 3 3 0 = -(23 / 16) := by
+  unfold shiftedKnuthSum
+  rw [knuth_old_sum_gammaBinom_shift 3 3 0 (by norm_num), ite_eq_right (by decide : ¬ Even (3 : ℕ)),
+    show Icc 1 (((3 : ℕ) + 1) / 2) = {1, 2} by decide]
+  norm_num [gammaBinom, Nat.choose, Nat.factorial]
+
+-- A nonzero parameter changes both weights in the even branch.
+example : shiftedKnuthSum 2 2 2 = 3 / 8 := by
+  unfold shiftedKnuthSum
+  rw [knuth_old_sum_gammaBinom_shift 2 2 2 (by norm_num), ite_eq_left (by decide : Even (2 : ℕ))]
+  norm_num [sum_range_succ, gammaBinom, Nat.choose, Nat.factorial]

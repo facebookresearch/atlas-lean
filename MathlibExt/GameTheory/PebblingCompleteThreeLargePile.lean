@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Order.Bounds.Defs
 public import MathlibExt.GameTheory.PebblingCompleteThree
 import Mathlib.Data.Fin.Tuple.Sort
 import Mathlib.Tactic.FinCases
@@ -23,12 +24,18 @@ middle pile already has at most `k` pebbles, it suffices to track the boosted pi
 In both cases, a move that does not require a reverse reply is covered by the bounded-pile
 winning criterion.
 
+The all-N threshold for positive `k` is `6 * k + 1`. The unique P-shape at `6 * k - 1`
+constrains the predecessors at the next two totals. Balanced even positions and the
+large-source echo invariant supply P-positions below the threshold.
+
 ## References
 
 * Barker, DeStefano, Fiorini, Gohn, Miller, Roeder, and Wong,
   [*Generalized Impartial Two-player Pebbling Games on K₃ and C₄*](https://cs.uwaterloo.ca/journals/JIS/VOL27/Wong/wong43.pdf),
   Journal of Integer Sequences 27 (2024), Article 24.5.8, Lemma 12, pp. 6–8.
-  The reply bounds use Lemma 9 (p. 6).
+  The reply bounds use Lemma 9 (p. 6). The threshold argument follows Theorem 2
+  (p. 3; proof on p. 8), using the even-total and echo results from Lemmas 6 and 8
+  and the small-largest-pile criterion in Corollary 10.
 -/
 
 namespace MetaMathlibExt
@@ -284,5 +291,209 @@ public theorem pebbling_completeThree_isN_of_ge_fourKAddOne (k : ℕ) (hk : 0 < 
       (by omega) hzy hy (by omega) σ
   · exact pebbling_completeThree_isP_highMiddle k 1 (x - (k + 1)) y (z + k) hk
       (by omega) (by omega) (by omega) σ
+
+-- Recover the predecessor's counts in the coordinates of an arbitrary labelling.
+private theorem predecessor_counts {k : ℕ} {a b : Fin 3 → ℕ} {i j : Fin 3}
+    (σ : Equiv.Perm (Fin 3)) (hij : i ≠ j) (hi : k + 1 ≤ a (σ.symm i))
+    (h : pebblingStep k a (σ.symm i) (σ.symm j) = b) (v : Fin 3) :
+    a (σ.symm v) = if v = j then b (σ.symm v) - k
+      else if v = i then b (σ.symm v) + (k + 1) else b (σ.symm v) := by
+  have hv := congrFun h (σ.symm v)
+  rw [pebblingStep_apply] at hv
+  simp only [σ.symm.injective.eq_iff] at hv
+  by_cases hj : v = j
+  · subst v
+    simp only [ite_true] at hv ⊢
+    omega
+  by_cases hvi : v = i
+  · subst v
+    simp only [hij, ite_false, ite_true] at hv ⊢
+    omega
+  simp only [hj, hvi, ite_false] at hv ⊢
+  exact hv
+
+-- At total 6k-1 the two winning criteria leave just the exceptional P-shape.
+private theorem shape_of_isP_total_sixKSubOne (k : ℕ) (hk : 0 < k) (b : Fin 3 → ℕ)
+    (hb : ∑ v, b v = 6 * k - 1) (hp : IsP (pebblingGame (⊤ : SimpleGraph (Fin 3)) k) b) :
+    ∃ σ : Equiv.Perm (Fin 3), b = ![4 * k + 1, k - 1, k - 1] ∘ σ := by
+  by_cases hbig : ∃ v, 4 * k + 1 ≤ b v
+  · by_contra! hn
+    exact pebbling_completeThree_isN_of_ge_fourKAddOne k hk b hb hbig hn hp
+  · exact False.elim (pebbling_completeThree_isN_of_le_fourK k hk b hb
+      (fun v => by
+        by_contra! hv
+        exact hbig ⟨v, by omega⟩) hp)
+
+-- A winning position at total 6k must be a predecessor of that exceptional position.
+private theorem shape_of_isN_total_sixK (k : ℕ) (hk : 0 < k) (a : Fin 3 → ℕ)
+    (ha : ∑ v, a v = 6 * k) (hn : ¬ IsP (pebblingGame (⊤ : SimpleGraph (Fin 3)) k) a) :
+    ∃ σ : Equiv.Perm (Fin 3), a = ![3 * k + 1, 2 * k, k - 1] ∘ σ := by
+  classical
+  let G := pebblingGame (⊤ : SimpleGraph (Fin 3)) k
+  obtain ⟨b, hb⟩ := not_forall.mp (fun h => hn ((isP_iff G a).2 h))
+  have hlegal : b ∈ G.moves a := by
+    by_contra h
+    exact hb (fun hb' => (h hb').elim)
+  have hp : IsP G b := by
+    by_contra h
+    exact hb (fun _ => h)
+  obtain ⟨i, j, hne, hi, hstep⟩ := (mem_pebblingMoves _ _ _ _).mp hlegal
+  have ht := sum_pebblingStep_add_one k a hne.ne hi
+  rw [hstep, ha] at ht
+  obtain ⟨σ, rfl⟩ := shape_of_isP_total_sixKSubOne k hk b (by omega) hp
+  obtain ⟨i, rfl⟩ := σ.symm.surjective i
+  obtain ⟨j, rfl⟩ := σ.symm.surjective j
+  have hij := σ.symm.injective.ne_iff.mp hne.ne
+  have hrecv : k ≤ ![4 * k + 1, k - 1, k - 1] j := by
+    have h := congrFun hstep (σ.symm j)
+    simp [pebblingStep_apply] at h
+    omega
+  have hj : j = 0 := by fin_cases j <;> simp at hrecv ⊢ <;> omega
+  subst j
+  have counts := predecessor_counts σ hij hi hstep
+  fin_cases i <;> simp at hij
+  · exact ⟨σ, by
+      funext v
+      obtain ⟨v, rfl⟩ := σ.symm.surjective v
+      have h := counts v
+      fin_cases v <;> simp at h ⊢ <;> omega⟩
+  · exact ⟨σ.trans (Equiv.swap 1 2), by
+      funext v
+      obtain ⟨v, rfl⟩ := σ.symm.surjective v
+      have h := counts v
+      fin_cases v <;> simp [Equiv.swap_apply_def] at h ⊢ <;> omega⟩
+
+-- There are four legal inverse moves from (3k+1, 2k, k-1). Each predecessor also
+-- has a move to a different shape at 6k, and hence cannot itself be a P-position.
+private theorem isN_total_sixKAddOne (k : ℕ) (hk : 0 < k) (a : Fin 3 → ℕ)
+    (ha : ∑ v, a v = 6 * k + 1) : ¬ IsP (pebblingGame (⊤ : SimpleGraph (Fin 3)) k) a := by
+  intro hp
+  have hp' := (isP_iff _ _).mp hp
+  have donor : ∃ i, k + 1 ≤ a i := by
+    by_contra! h
+    have h₀ := h (0 : Fin 3)
+    have h₁ := h (1 : Fin 3)
+    have h₂ := h (2 : Fin 3)
+    rw [Fin.sum_univ_three] at ha
+    omega
+  obtain ⟨i, hi⟩ := donor
+  have chooseReceiver : ∀ i : Fin 3, ∃ j, i ≠ j := by decide
+  obtain ⟨j, hne⟩ := chooseReceiver i
+  let b := pebblingStep k a i j
+  have hb : b ∈ pebblingMoves (⊤ : SimpleGraph (Fin 3)) k a :=
+    (mem_pebblingMoves _ _ _ _).mpr ⟨i, j, hne, hi, rfl⟩
+  have hsum : ∑ v, b v = 6 * k := by
+    have h := sum_pebblingStep_add_one k a hne hi
+    change (∑ v, b v) + 1 = _ at h
+    omega
+  obtain ⟨σ, hshape⟩ := shape_of_isN_total_sixK k hk b hsum (hp' b hb)
+  obtain ⟨i, rfl⟩ := σ.symm.surjective i
+  obtain ⟨j, rfl⟩ := σ.symm.surjective j
+  have hij := σ.symm.injective.ne_iff.mp hne
+  have hstep : pebblingStep k a (σ.symm i) (σ.symm j) = ![3 * k + 1, 2 * k, k - 1] ∘ σ :=
+    hshape
+  have hrecv : k ≤ ![3 * k + 1, 2 * k, k - 1] j := by
+    have h := congrFun hstep (σ.symm j)
+    simp [pebblingStep_apply] at h
+    omega
+  have h0 := predecessor_counts σ hij hi hstep 0
+  have h1 := predecessor_counts σ hij hi hstep 1
+  have h2 := predecessor_counts σ hij hi hstep 2
+  clear hstep hi hb hshape hsum b hne
+  -- The exceptional N-shape contains a pile of size k-1. A legal move leaving
+  -- all three piles at least k therefore refutes hp.
+  have finish (s t : Fin 3) (hst : s ≠ t) (hs : k + 1 ≤ a (σ.symm s))
+      (hmin : ∀ v, k ≤ pebblingStep k a (σ.symm s) (σ.symm t) (σ.symm v)) : False := by
+    let c := pebblingStep k a (σ.symm s) (σ.symm t)
+    have hst' := σ.symm.injective.ne hst
+    have hc : c ∈ pebblingMoves (⊤ : SimpleGraph (Fin 3)) k a :=
+      (mem_pebblingMoves _ _ _ _).mpr ⟨_, _, hst', hs, rfl⟩
+    have ht := sum_pebblingStep_add_one k a hst' hs
+    change (∑ v, c v) + 1 = _ at ht
+    obtain ⟨τ, hτ⟩ := shape_of_isN_total_sixK k hk c (by omega) (hp' c hc)
+    obtain ⟨v, hv⟩ := σ.symm.surjective (τ.symm 2)
+    have hv' := hmin v
+    change k ≤ c (σ.symm v) at hv'
+    rw [hv, hτ] at hv'
+    simp at hv'
+    omega
+  fin_cases i <;> fin_cases j <;> simp at hij hrecv h0 h1 h2 <;> try omega
+  · -- (4k+2, k, k-1) goes to (3k+1, k, 2k-1).
+    apply finish 0 2 (by decide) (by omega)
+    intro v
+    fin_cases v <;> simp [pebblingStep_apply, σ.symm.injective.eq_iff, h0, h1, h2] <;> omega
+  · -- (2k+1, 3k+1, k-1) goes to (k, 3k+1, 2k-1).
+    apply finish 0 2 (by decide) (by omega)
+    intro v
+    fin_cases v <;> simp [pebblingStep_apply, σ.symm.injective.eq_iff, h0, h1, h2] <;> omega
+  · -- (2k+1, 2k, 2k) goes to (k, 3k, 2k).
+    apply finish 0 1 (by decide) (by omega)
+    intro v
+    fin_cases v <;> simp [pebblingStep_apply, σ.symm.injective.eq_iff, h0, h1, h2] <;> omega
+  · -- (3k+1, k, 2k) goes to (2k, k, 3k).
+    apply finish 0 2 (by decide) (by omega)
+    intro v
+    fin_cases v <;> simp [pebblingStep_apply, σ.symm.injective.eq_iff, h0, h1, h2] <;> omega
+
+private theorem exists_isP_of_le_sixK (k : ℕ) (hk : 0 < k) (m : ℕ) (hm : m ≤ 6 * k) :
+    ∃ a : Fin 3 → ℕ, (∑ v, a v) = m ∧ IsP (pebblingGame (⊤ : SimpleGraph (Fin 3)) k) a := by
+  by_cases hEven : m % 2 = 0
+  · let t := m / 2
+    have hmt : m = 2 * t := by dsimp [t]; omega
+    let a : Fin 3 → ℕ := ![t, t, 0]
+    have hsum : ∑ v, a v = m := by simp [Fin.sum_univ_three, a]; omega
+    have hcap : ∀ v, a v ≤ t := by intro v; fin_cases v <;> simp [a]
+    refine ⟨a, hsum, ?_⟩
+    by_cases ht : t ≤ k
+    · exact pebblingGame_isP_of_forall_le _ _ _ fun v => (hcap v).trans ht
+    · exact pebbling_completeThree_isP_of_le k (3 * k - t) hk (by omega) a (by omega)
+        fun v => (hcap v).trans (by omega)
+  · by_cases hsmall : m ≤ 3 * k
+    · -- Distribute at most k pebbles to each of the three piles.
+      let a : Fin 3 → ℕ := ![min m k, min (m - k) k, m - 2 * k]
+      refine ⟨a, ?_, pebblingGame_isP_of_forall_le _ _ _ ?_⟩
+      · simp [Fin.sum_univ_three, a]
+        omega
+      · intro v
+        fin_cases v
+        · exact min_le_right _ _
+        · exact min_le_right _ _
+        · change m - 2 * k ≤ k
+          omega
+    · -- Write the odd total as 2k+3+2(u+v), with both receivers below k.
+      let t := (m - (2 * k + 3)) / 2
+      have ht : m = 2 * k + 3 + 2 * t := by dsimp [t]; omega
+      let u := min t (k - 1)
+      let v := t - u
+      have hu : u < k := by dsimp [u]; omega
+      have hv : v < k := by dsimp [v, u]; omega
+      let a : Fin 3 → ℕ := ![2 * k + 3 + t, u, v]
+      have hsum : ∑ i, a i = m := by simp [a, Fin.sum_univ_three, v]; omega
+      refine ⟨a, hsum, pebbling_completeThree_isP_of_large_source k hk 0 a ?_ ?_⟩
+      · intro i hi
+        fin_cases i
+        · exact (hi rfl).elim
+        · exact hu
+        · exact hv
+      · simp only [hsum]
+        change m + (2 * k + 3) = 2 * (2 * k + 3 + t)
+        omega
+
+/-- **All-N threshold of $(k+1:k)$-pebbling on $K_3$.** For every positive integer $k$, the least
+number $m$ such that every $(k+1:k)$-pebbling game on the complete graph $K_3$ with $m$ pebbles in
+total is an N-game, written $m^{(k+1:k)}(K_3)$, exists and equals $6k + 1$.
+
+Source: Barker, DeStefano, Fiorini, Gohn, Miller, Roeder, and Wong, *Generalized Impartial
+Two-player Pebbling Games on `K_3` and `C_4`*, Journal of Integer Sequences 27 (2024),
+Article 24.5.8, Theorem 2. -/
+public theorem isLeast_pebblingAllNTotals_completeThree (k : ℕ) (hk : 0 < k) :
+    IsLeast (pebblingAllNTotals (⊤ : SimpleGraph (Fin 3)) k) (6 * k + 1) := by
+  constructor
+  · intro a ha
+    exact isN_total_sixKAddOne k hk a ha
+  · intro m hm
+    by_contra! h
+    obtain ⟨a, hsum, hp⟩ := exists_isP_of_le_sixK k hk m (by omega)
+    exact hm a hsum hp
 
 end MetaMathlibExt

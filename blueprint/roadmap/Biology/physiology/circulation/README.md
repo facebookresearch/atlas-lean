@@ -11,3 +11,4 @@ ventricular filling to stroke volume within physiological limits, is presented a
 - [Vessel resistance under Poiseuille's law scales as the inverse fourth power of the radius](vessel-resistance-under-poiseuille-s-law.md)
 - [Pressure difference across a narrowing for an ideal fluid](bernoulli-pressure-difference-across-a-narrowing.md)
 - [Frank–Starling mechanism](frank-starling-mechanism.md)
+- [Mathematical hemodynamics](mathematical-hemodynamics/README.md): reduced flow models, fluid–structure coupling, microvascular networks, membrane energies and Bayesian calibration.
