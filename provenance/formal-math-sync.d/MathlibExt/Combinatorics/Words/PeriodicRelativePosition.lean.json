@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Words/PeriodicRelativePosition.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "53e15db9417dde83d7ca8b08022fff359d6f6ab884b2287e3afe64f7d5f943ea", "rationale": "Prove the statement of Corollary 17 moved from WantedExt/Combinatorics/RelativePositionBinaryWordsWanted.lean, keeping its qualified name, statement, and docstring. Also: Prove Lemma 16 by relating the period of the word to shifts in the two occurrence sequences."}
+  ]
+}
