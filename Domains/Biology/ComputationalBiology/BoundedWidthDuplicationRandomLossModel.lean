@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Data.ENat.Basic
+public import MathlibExt.Combinatorics.Enumerative.PermutationOneLineNotation
 public import Domains.Biology.ComputationalBiology.WholeGenomeDuplicationRandomLoss
 
 /-!
@@ -216,16 +217,6 @@ theorem WidthObtainable.obtainable {K : ℕ∞} {n k : ℕ} {h : List (Fin n)}
   widthObtainable_top_iff.1 (Reach.mono le_top ho)
 
 /-! ### Closure under patterns -/
-
--- Filtering the identity by the range of a strictly increasing map lists that range in order.
-theorem filter_mem_range_finRange {m n : ℕ} (f : Fin m → Fin n) (hf : StrictMono f) :
-    (List.finRange n).filter (fun x => decide (x ∈ Set.range f)) = (List.finRange m).map f := by
-  refine List.Perm.eq_of_pairwise (le := (· < ·)) (fun a b _ _ h₁ h₂ => absurd h₁ (asymm h₂))
-    ((List.pairwise_lt_finRange n).filter _)
-    ((List.pairwise_map.2 ((List.pairwise_lt_finRange m).imp fun h => hf h))) ?_
-  refine (List.perm_ext_iff_of_nodup ((List.nodup_finRange n).filter _)
-    ((List.nodup_finRange m).map hf.injective)).2 fun x => ?_
-  simp [Set.mem_range]
 
 theorem exists_widthObtainable_of_hasPattern {K : ℕ∞} {n m p : ℕ} {σ : Equiv.Perm (Fin n)}
     {π : Equiv.Perm (Fin m)} (hσ : ∃ k ≤ p, WidthObtainable K n k (List.ofFn σ))

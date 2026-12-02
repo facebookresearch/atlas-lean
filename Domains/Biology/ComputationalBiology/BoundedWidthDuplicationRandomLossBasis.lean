@@ -531,11 +531,6 @@ def vals {n : ℕ} (σ : Equiv.Perm (Fin n)) : List ℕ := (List.ofFn σ).map Fi
 theorem map_val_finRange (n : ℕ) : (List.finRange n).map Fin.val = List.range n :=
   List.ext_getElem (by simp) fun i _ _ => by simp
 
-theorem ofFn_perm_finRange {n : ℕ} (σ : Equiv.Perm (Fin n)) :
-    (List.ofFn σ).Perm (List.finRange n) :=
-  (List.perm_ext_iff_of_nodup (List.nodup_ofFn.2 σ.injective) (List.nodup_finRange n)).2
-    fun x => by simp [List.mem_ofFn, σ.surjective x]
-
 theorem vals_perm {n : ℕ} (σ : Equiv.Perm (Fin n)) : (vals σ).Perm (List.range n) := by
   rw [vals, ← map_val_finRange]
   exact (ofFn_perm_finRange σ).map _
