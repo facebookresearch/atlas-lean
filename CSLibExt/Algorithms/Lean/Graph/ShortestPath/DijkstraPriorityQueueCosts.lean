@@ -16,9 +16,11 @@ public import CSLibExt.Algorithms.Lean.Graph.DirectedAdjacency
 
 This is the repeated-insertion adjacency-list client from Cormen, Leiserson, Rivest and Stein,
 *Introduction to Algorithms*, 3rd ed., §24.3, pp. 658–659 and 661–662. It counts calls to an
-indexed queue, not the primitive work inside those calls. Unlike the dense Dijkstra model, the
-client never scans all vertices to find a minimum. The existing binary indexed minimum queue
-provides one executable instance, but neither the call counts nor their prices are tied to it.
+indexed queue, not the primitive work inside those calls. The scan count is the number of
+adjacency-list entries inspected, including repeated entries, loops, and entries of unreachable
+vertices whose infinite keys are extracted. Unlike the dense Dijkstra model, the client never
+scans all vertices to find a minimum. The existing binary indexed minimum queue provides one
+executable instance, but neither the call counts nor their prices are tied to it.
 -/
 
 set_option autoImplicit false
