@@ -4,7 +4,7 @@ Let $X$ be a finite set with $n$ elements. A split $\{A, B\}$ is compatible with
 
 ## Depends on
 
-- [Split Metric](../../../not-yet-classified/split-decomposition/split-metric.md)
+- [Split Metric](split-decomposition/split-metric.md)
 
 ## Proof depends on
 
