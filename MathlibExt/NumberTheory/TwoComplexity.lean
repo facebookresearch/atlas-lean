@@ -124,7 +124,7 @@ def twoComplexityAddTwoForm (m n : ℕ) : Prop :=
 /-- **The three-power exceptional form.** A sum of three distinct positive powers of two,
 with exponents $1 \le b < a < m$, is one of Zhang's exceptional forms at index $m$
 (Corollary 3(a)). -/
-theorem twoComplexityAddTwoForm_of_sum_three_powers {m a b : ℕ}
+theorem twoComplexityAddTwoForm_two_pow_add_two_pow_add_two_pow {m a b : ℕ}
     (ha : a < m) (hb : b < a) (hpos : 1 ≤ b) :
     twoComplexityAddTwoForm m (2 ^ m + 2 ^ a + 2 ^ b) :=
   Or.inl ⟨a, b, ha, hb, hpos, rfl⟩

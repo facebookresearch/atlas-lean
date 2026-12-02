@@ -21,13 +21,11 @@ from `k` copies of `l`, and `complexityL l n` is the least
 such `k` (`0` when `n` is not obtainable, e.g. `l ∤ n`).
 Logarithms are real (`Real.logb`). The extracted statements
 flatten superscripts (`2m` for `2^m`, `lm` for `l^m`,
-`6r` for `6^r`, `105` for `10^5`); the readings used here
+`6r` for `6^r`); the readings used here
 were all verified by exhaustive BFS over expressions with
 at most 14 copies of `2` (values up to `2^14`), 9 copies of
 `3`, and 8 copies of `4`, which confirms every statement
-below on that grid (for Theorem 2, the grid reaches
-`2^m * 6^r` with `m + 3r ≤ 14` and `2^m * 10^r` with
-`m + 4r ≤ 14`).
+below on that grid.
 -/
 module
 

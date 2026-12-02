@@ -106,7 +106,7 @@ public theorem complexityL_two_pow_mul_ten_pow_eq (m r : ℕ)
         show (10 : ℕ) ^ 2 = 2 ^ 6 + 2 ^ 5 + 2 ^ 2 by decide]
     have hform : twoComplexityAddTwoForm (m + 6) (2 ^ m * 10 ^ 2) := by
       rw [hn]
-      exact twoComplexityAddTwoForm_of_sum_three_powers (by omega) (by omega) (by omega)
+      exact twoComplexityAddTwoForm_two_pow_add_two_pow_add_two_pow (by omega) (by omega) (by omega)
     simpa only [← Nat.add_assoc] using
       complexityL_eq_add_two_of_form (m + 6) _ (by omega) heven hlo hhi hform
   · exact le_antisymm (complexityL_two_pow_mul_ten_pow_le m 3 (by decide))
