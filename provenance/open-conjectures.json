@@ -322,6 +322,41 @@
           },
           {
             "citation": "Preserved upstream bibliography: - [A000224](https://oeis.org/A000224)"
+          },
+          {
+            "citation": "T. D. Noe, Table of n, a(n) for n = 1..10000 (OEIS A000224 bibliography; this relative href resolves at https://oeis.org.) Original OEIS href: /A000224/b000224.txt.",
+            "url": "https://oeis.org/A000224/b000224.txt"
+          },
+          {
+            "citation": "Imanuel Chen and Michael Z. Spivey, Integral Generalized Binomial Coefficients of Multiplicative Functions, Preprint 2015; Summer Research Paper 238, Univ. Puget. (OEIS A000224 bibliography.) Original URL: http://soundideas.pugetsound.edu/summer_research/238"
+          },
+          {
+            "citation": "Steven R. Finch and Pascal Sebah, Squares and Cubes Modulo n, arXiv:math/0604465 [math.NT], 2006-2016. (OEIS A000224 bibliography.)",
+            "url": "https://arxiv.org/abs/math/0604465"
+          },
+          {
+            "citation": "Shuguang Li, On the number of elements with maximal order in the multiplicative group modulo n, Acta Arithm. 86 (2) (1998) 113, see proof of theorem 2.1. (OEIS A000224 bibliography.) Original URL: http://pldml.icm.edu.pl/pldml/element/bwmeta1.element.bwnjournal-article-aav86i2p113bwm"
+          },
+          {
+            "citation": "Param Parekh, Paavan Parekh, Sourav Deb, and Manish K. Gupta, On the Classification of Weierstrass Elliptic Curves over Z_n, arXiv:2310.11768 [cs.CR], 2023. See p. 6. (OEIS A000224 bibliography.)",
+            "url": "https://arxiv.org/abs/2310.11768"
+          },
+          {
+            "citation": "E. J. F. Primrose, The number of quadratic residues mod m, Math. Gaz. v. 61 (1977) n. 415, 60-61. (OEIS A000224 bibliography.)",
+            "url": "https://doi.org/10.2307/3617445"
+          },
+          {
+            "citation": "Walter D. Stangl, Counting Squares in Z_n, Math. Mag. 69 (1996) 285-289. (OEIS A000224 bibliography.)",
+            "url": "https://www.jstor.org/stable/2690536"
+          },
+          {
+            "citation": "OEIS A000224 comment attribution metadata: _Charles R Greathouse IV_, Oct 28 2022"
+          },
+          {
+            "citation": "OEIS A000224 comment attribution metadata: _Thomas Ordowski_, Apr 13 2025"
+          },
+          {
+            "citation": "OEIS A000224 comment attribution metadata: _Michel Marcus_, Apr 13 2025"
           }
         ],
         "comparison": "The natural number a(n) counts distinct square residues modulo n, including zero. The claim quantifies over precisely n>1 and equates odd primality with n^2 congruent to 1 modulo a(n)*(a(n)-1). The excluded n=1 fails the unguarded condition. The statement follows the OEIS comment dated April 13, 2025; the inherited June 8, 2017 credit is preserved as upstream attribution, not the date of that comment. Finite checks are examples, not a proof or an exhaustive present-day status determination."
@@ -377,6 +412,16 @@
           {
             "citation": "OEIS A108866, archived sequence definition and conjectural comments; entry credits: _N. J. A. Sloane_, Jul 12 2005",
             "url": "https://oeis.org/A108866"
+          },
+          {
+            "citation": "A. M. Robert, A Course in p-adic Analysis, Springer, 2000; see p. 278. (OEIS A108866 bibliography.)"
+          },
+          {
+            "citation": "Harvey P. Dale, Table of n, a(n) for n = 0..1000 [a(0) = 0 adapted by _Georg Fischer_, Mar 07 2020] (OEIS A108866 bibliography; this relative href resolves at https://oeis.org.) Original OEIS href: /A108866/b108866.txt.",
+            "url": "https://oeis.org/A108866/b108866.txt"
+          },
+          {
+            "citation": "OEIS A108866 comment attribution metadata: _Thomas Ordowski_, Mar 02 2020"
           }
         ],
         "comparison": "For each natural n>3, the rational expression is -2/n plus the sum of 2^k/k over 1<=k<=n. Rat.num takes the reduced integer numerator, and the integer congruence modulo n^2 is equivalent to primality of n. The range index i represents k=i+1. The value assigned at n=0 is a totalized extension outside the claim, not an extra source case. The source is Thomas Ordowski's March 2, 2020 OEIS comment. The statement is not assumed or proved."
@@ -424,6 +469,14 @@
           },
           {
             "citation": "Preserved upstream bibliography: - [A179524](https://oeis.org/A179524) - Z.-W. Sun, \"Open Conjectures on Congruences\", arXiv preprint   [arXiv:0911.5665](https://arxiv.org/abs/0911.5665) [math.NT], 2009-2011."
+          },
+          {
+            "citation": "Zhi-Wei Sun, Open Conjectures on Congruences, preprint, arXiv:0911.5665 [math.NT], 2009-2011. (OEIS A179524 bibliography.)",
+            "url": "https://arxiv.org/abs/0911.5665"
+          },
+          {
+            "citation": "Zhi-Wei Sun, On Apery numbers and generalized central trinomial coefficients, preprint, arXiv:1006.2776 [math.NT], 2010-2011. (OEIS A179524 bibliography.)",
+            "url": "https://arxiv.org/abs/1006.2776"
           }
         ],
         "comparison": "The integer sequence is the finite sum of (-4)^k*choose(n,k)^2*choose(n-k,k)^2 over 0<=k<=n. Five separate closed targets retain all clauses: for primes p congruent to 1 or 9 modulo 20 and p=x^2+5*y^2, the sum over k<p is congruent to 4*x^2-2*p modulo p^2; for residues 3 or 7 and 2*p=x^2+5*y^2 it is congruent to 2*x^2-2*p; for residues 11,13,17,19 it is congruent to zero. Representation variables x,y are integers. For each natural n>=1 the weighted sum over k<n with weight 20*k+17 is divisible by n. For each odd prime p that weighted sum is congruent to p*(10*(−1/p)+7) modulo p^2, with Legendre-symbol denominator p. The source notation w_k in the weighted sums is read as this entry's a(k), supported by its context and independently checked finite examples. Those examples do not prove the universal targets."
@@ -469,6 +522,14 @@
           },
           {
             "citation": "Preserved upstream bibliography: - [A179537](https://oeis.org/A179537) - Z.-W. Sun, \"Open Conjectures on Congruences\", arXiv preprint   [arXiv:0911.5665](https://arxiv.org/abs/0911.5665) [math.NT], 2009-2011."
+          },
+          {
+            "citation": "Zhi-Wei Sun, Open Conjectures on Congruences, preprint, arXiv:0911.5665 [math.NT], 2009-2011. (OEIS A179537 bibliography.)",
+            "url": "https://arxiv.org/abs/0911.5665"
+          },
+          {
+            "citation": "Zhi-Wei Sun, On Apery numbers and generalized central trinomial coefficients, preprint, arXiv:1006.2776 [math.NT], 2010-2011. (OEIS A179537 bibliography.)",
+            "url": "https://arxiv.org/abs/1006.2776"
           }
         ],
         "comparison": "The integer binomial sum uses (-16)^k. Four closed targets retain the split-prime, inert-prime, positive-n divisibility, and weighted prime-congruence clauses. The alternating sum over k<p is congruent to 4*x^2-2*p modulo p^2 when (p/7)=1 and p=x^2+7*y^2 with integer x,y; it is congruent to zero when (p/7)=-1. The positive-n divisibility and prime congruence use weight (42*k+37)*(-1)^k. The last right side is p*(21*(p/7)+16). legendreSym 7 p denotes (p/7), with denominator 7, and the last clause includes all primes, including p=7. No extra exclusion at 7 is inserted. The archived OEIS clauses supply the claim; finite examples are not a general proof."
@@ -530,6 +591,20 @@
           {
             "citation": "Zhi-Wei Sun, arXiv:1211.1588, linked bibliography in the OEIS entry; source comparison here is to the archived OEIS clauses.",
             "url": "https://arxiv.org/abs/1211.1588"
+          },
+          {
+            "citation": "Zhi-Wei Sun, Table of n, a(n) for n = 0..100 (OEIS A190969 bibliography; this relative href resolves at https://oeis.org.) Original OEIS href: /A190969/b190969.txt.",
+            "url": "https://oeis.org/A190969/b190969.txt"
+          },
+          {
+            "citation": "Zhi-Wei Sun, Conjectures involving primes and quadratic forms, arXiv:1211.1588 [math.NT], 2012-2017. (OEIS A190969 bibliography.)",
+            "url": "https://arxiv.org/abs/1211.1588"
+          },
+          {
+            "citation": "OEIS A190969 comment attribution metadata: _Zhi-Wei Sun_, Mar 13 2013"
+          },
+          {
+            "citation": "OEIS A190969 comment attribution metadata: _Alexander R. Povolotsky_, Mar 13 2013"
           }
         ],
         "comparison": "The integer recurrence starts a(0)=0, a(1)=1 and a(n+2)=5*a(n+1)-8*a(n). The finite sum over 0<=k<p uses a(4*k)*choose(2*k,k)^3/(-4096)^k. It is represented in ZMod(p^e); the proved denominator_isUnit lemma establishes the invertibility required to interpret the inverse as rational reduction for odd primes. The p^2 congruence and the stronger p^3 congruence for p modulo 7 in {1,2,4} are separate closed targets. Recurrence values, modulus strength and residue restrictions are checked independently. No conjecture is used as a proof."
