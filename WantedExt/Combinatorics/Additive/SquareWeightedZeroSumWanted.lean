@@ -236,7 +236,6 @@ public theorem_wanted no_squareWeightedSubseq_fourTerm_pattern (p r : ℕ)
       ![u * w₁, u * w₂, (p : ZMod (p ^ r)) * w₁, (p : ZMod (p ^ r)) * w₂]
 
 
-
 /-- **The square-weighted Davenport constant of an odd square is five.** Let $n \ge 2$ be an odd
 perfect square, let $S(n)$ be the set of nonzero squares in $\mathbb{Z}_n$, and let $A$ be the set
 of integers $a$ with $0 \le a < n$ whose residue modulo $n$ lies in $S(n)$. Then the $A$-weighted
