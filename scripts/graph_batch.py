@@ -2094,6 +2094,10 @@ def make(options) -> int:
     plan = placement_plan(base, head, bodies, indexes)
     taxonomy = wiki.ROOT / TAXONOMY_PATH
     text = edit_placements(taxonomy.read_text(encoding="utf-8"), *plan.edits())
+    # The folders the placements name, against the checkout's own files too (an ignored page included), as the sync
+    # will read them, before anything is written.
+    if occupied := sync.occupied_named_folders(json.loads(text)):
+        raise BatchError("; ".join(occupied))
     # The planned pages the merged pull requests' `Graph:` lines name, linked before the sync, which then gives their
     # declarations no second page; and the releases, checked before anything is written.
     links = release_plan(link_plan(base, head, bodies, json.loads(text), indexes), options.release, base, head)

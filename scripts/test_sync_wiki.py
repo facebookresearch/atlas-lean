@@ -1991,6 +1991,28 @@ class Declarations(Vault):
         self.assertEqual(sorted(report["added"]), ["Ext.gone -> Algebra/groups/gone-2.md",
                                                    "Ext.orders -> Algebra/groups/orders-2.md"])
 
+    def test_a_new_page_takes_no_address_a_placement_names_for_its_topic(self) -> None:
+        # A topic not yet in a folder of its own will take `alpha-entry/`: no page takes that address before it.
+        self.page("Algebra/groups/README.md", "# Groups\n\n- [Old](old.md)\n")
+        self.page("Algebra/groups/old.md", "# Old\n\nText.\n")
+        self.annotate([self.about("Algebra/groups/old.md", id="af_000000000000000000000001",
+                                  object=[{"location": {"declaration": "Ext.old"}}])])
+        taxonomy = self.tmp / "taxonomy.json"
+        taxonomy.write_text(json.dumps({"placements": {
+            "MathlibExt/Other": {"to": "Algebra/groups", "title": "Alpha", "folder": "alpha-entry"}}}))
+        with patch.object(wiki, "TAXONOMY", taxonomy):
+            report = sync.apply_declarations(
+                [declaration("Ext.old", "old", "Old", "Text."),
+                 declaration("Ext.alpha", "alpha-entry", "Alpha entry", "A.")],
+                SimpleNamespace(declarations={"Ext.old": None, "Ext.alpha": None}))
+            self.assertEqual(report["added"], ["Ext.alpha -> Algebra/groups/alpha-entry-2.md"])
+            # A page at that address, even one Git ignores, stops the run before it writes.
+            self.page("Algebra/groups/alpha-entry.md", "# Alpha entry\n\nA.\n")
+            self.assertEqual(len(sync.occupied_named_folders(json.loads(taxonomy.read_text()), set())), 1)
+            with self.assertRaises(SystemExit):
+                sync.apply_declarations([declaration("Ext.old", "old", "Old", "Text.")],
+                                        SimpleNamespace(declarations={"Ext.old": None}))
+
     def test_a_new_page_takes_no_address_a_retired_statement_had(self) -> None:
         # An expansion retired the statement page Algebra/groups/gone, whose address keeps leading to what replaced it
         # (docs/cards.md#move-ledger): a new declaration's page takes another name.
