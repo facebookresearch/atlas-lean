@@ -1674,6 +1674,36 @@ class Batches(unittest.TestCase):
         result = self.tool("verify")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
+    def test_new_pages_of_a_topic_go_in_the_folder_its_placements_name(self) -> None:
+        taxonomy = json.loads((self.root / "scripts/taxonomy.json").read_text())
+        taxonomy["placements"]["MathlibExt/Algebra/Groups"]["folder"] = "editor-home"
+        groups = self.root / "blueprint/roadmap/Algebra/groups/README.md"
+
+        def name_the_folder() -> None:
+            self.write("blueprint/roadmap/Algebra/groups/editor-home/README.md", "# Editor home\n")
+            groups.write_text(groups.read_text() + "- [Editor home](editor-home/README.md)\n")
+            self.write("scripts/taxonomy.json", self.taxonomy_text(taxonomy))
+            self.write(".gitignore", "__pycache__/\n.scratch/\n")
+        named = self.merge(1, name_the_folder, "Graph: none\n")
+        lagrange = self.root / "blueprint/roadmap/Algebra/groups/group-basics/lagrange.md"
+        self.merge(2, lambda: (self.cosets(), lagrange.write_text(lagrange.read_text() + "\nA remark.\n")),
+                   "Graph: none\n")
+        # A pull request's check reads the named folder in its base's own tree, wherever the scratch folder is.
+        scratch = self.root / ".scratch"
+        scratch.mkdir()
+        command = [sys.executable, "scripts/sync_wiki.py", "declarations", "--check", "--base", named]
+        checks = [subprocess.run(command, cwd=self.root, capture_output=True, text=True,
+                                 env={**os.environ, "TMPDIR": str(where)}) for where in (scratch, self.root.parent)]
+        self.assertNotIn("names the folder 'editor-home'", checks[0].stdout + checks[0].stderr)
+        self.assertEqual(checks[0].returncode, checks[1].returncode, checks[0].stdout + checks[0].stderr)
+        # The module's first page stays where it is; its new one goes in the named folder.
+        result = self.tool("make", "--base", self.base, env={**os.environ, "TMPDIR": str(scratch)})
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertTrue((self.root / "blueprint/roadmap/Algebra/groups/editor-home/cosets.md").is_file())
+        self.assertTrue((self.root / "blueprint/roadmap/Algebra/groups/group-basics/lagrange.md").is_file())
+        result = self.tool("verify")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
     def test_a_placement_keeps_a_modules_pages_together(self) -> None:
         self.lean_only_merges()
         self.assertEqual(self.tool("make", "--base", self.base).returncode, 0)

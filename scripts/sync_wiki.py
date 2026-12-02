@@ -2370,8 +2370,9 @@ def missing_named_folders(taxonomy: dict) -> list[str]:
         page = wiki.ROADMAP / folder / "README.md"
         if not page.is_file() or page.is_symlink():
             return False
-        if not wiki.ROADMAP.is_relative_to(wiki.ROOT):
-            # A revision's tree written out for a check (sync_output): every file in it is the revision's.
+        if wiki.ROADMAP != wiki.ROOT / "blueprint" / "roadmap":
+            # A revision's tree written out for a check (sync_output, relocated), wherever it is: every file in it is
+            # the revision's.
             return True
         try:
             return bool(git("ls-files", "--", page.relative_to(wiki.ROOT).as_posix()).strip())
@@ -2827,6 +2828,13 @@ def apply_declarations(targets: list, index, generated: dict[Path, str] | None =
     taxonomy = json.loads(wiki.TAXONOMY.read_text(encoding="utf-8")) if wiki.TAXONOMY.is_file() else {}
     if missing_named := missing_named_folders(taxonomy):
         raise SystemExit("; ".join(missing_named))
+    named = wiki.topic_folders(taxonomy.get("placements") or {}, taxonomy.get("subjects"))
+
+    def named_home(module: tuple[str, ...]) -> Path | None:
+        """The folder a placement names for the module's topic, which holds every new page of the topic."""
+        placed = wiki.placement(module, taxonomy.get("placements") or {})
+        folder = named.get((placed[1]["to"], placed[1]["title"])) if placed else None
+        return wiki.ROADMAP / placed[1]["to"] / folder if folder else None
 
     def card_above(path: Path) -> Path | None:
         for up in (path, *path.parents):
@@ -2911,7 +2919,11 @@ def apply_declarations(targets: list, index, generated: dict[Path, str] | None =
         # topic's parts with others' stays beside its own; else on the generated path as the wiki's folders keep it
         # (see kept_layout). A folder with no page of its own takes the folder pages generate_wiki lays out on the way
         # to it; without them, the deepest folder on the way that has one.
-        if folders[target.module]:
+        if (home := named_home(target.module)) is not None:
+            # In the folder its topic's placements name, which exists (missing_named_folders), wherever the module's
+            # other pages are.
+            folder, laid_out = home, {}
+        elif folders[target.module]:
             base, laid_out = folders[target.module].most_common(1)[0][0], {}
             while PART.fullmatch(base.name):
                 base = base.parent
