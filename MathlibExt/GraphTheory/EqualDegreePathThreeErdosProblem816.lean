@@ -386,15 +386,17 @@ private theorem repeated_peak {V : Type*} [Fintype V] (G : SimpleGraph V) {u v :
     have he' := Nat.mul_le_mul_left x (show x-1 ≤ d by omega)
     nlinarith [congrArg (fun j => j*d) hsize]
 
-/-- Erdős Problem 816 (Erdős and Hajnal), in the range `n ≥ 600` of the resolution: every graph on
-`2n + 1` vertices with at least `n² + n + 1` edges has two vertices of equal degree joined by a path
-of length `3`. -/
+/-- Erdős Problem 816 in the range proved by Chen and Ma: for every `n ≥ 600`, every simple graph
+on `2n + 1` vertices with at least `n² + n + 1` edges has two distinct vertices of equal degree
+joined by a simple path of length exactly three. -/
 @[expose] public def equalDegreePathThree : Prop :=
   ∀ n : ℕ, 600 ≤ n → ∀ G : SimpleGraph (Fin (2 * n + 1)), n ^ 2 + n + 1 ≤ G.edgeSet.ncard →
     HasEqualDegreePathThree G
 
-/-- The three-edge path theorem of Chen and Ma: at the strict edge threshold, two different
-vertices of equal degree are joined by a simple path of length three. -/
+/-- Consequence of Chen and Ma's Theorem 2: for every `n ≥ 600`, every simple graph on `2n + 1`
+vertices with at least `n² + n + 1` edges has two distinct vertices of equal degree joined by a
+simple path of length exactly three. Liu and Zeng's Theorem 1.3 extends the extremal classification
+to `n ≥ 2`; the statement here uses Chen and Ma's range. -/
 public theorem equalDegreePathThree_holds : equalDegreePathThree := by
   classical
   intro n hn G hE
