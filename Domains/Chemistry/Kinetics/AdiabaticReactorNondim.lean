@@ -86,14 +86,21 @@ noncomputable def a (p : Parameters) : ℝ := Real.log (p.k₀ / p.D)
 /-- The dimensionless activation energy `b = Ea/(R Tin)`. -/
 noncomputable def b (p : Parameters) : ℝ := p.Ea / (p.R * p.Tin)
 
-/-- The adiabatic temperature rise at full conversion, in units of feed temperature. -/
+/-- The adiabatic temperature rise at full conversion, in units of feed temperature:
+`β = -ΔH * Cin / (ρCp * Tin)`. -/
 noncomputable def β (p : Parameters) : ℝ := -p.ΔH * p.Cin / (p.ρCp * p.Tin)
 
-/-- The feed-temperature Damköhler number `Da = k(Tin)/D`, not the bare ratio `k₀/D`. -/
+/-- The feed-temperature Damköhler number `Da = k₀ * exp(-Ea / (R * Tin)) / D`. -/
 noncomputable def Da (p : Parameters) : ℝ := arrheniusRateConstant p.k₀ (p.Ea / p.R) p.Tin / p.D
 
-/-- The existing stirred-tank field with no cooling, in concentration and absolute temperature.
-The expression is total on real states; the Arrhenius model is interpreted only for `T > 0`. -/
+/-- The concentration and temperature rates in the adiabatic tank are
+```
+(D * (Cin - C) - k₀ * exp(-Ea / (R * T)) * C,
+ D * (Tin - T) + (-ΔH / ρCp) * k₀ * exp(-Ea / (R * T)) * C).
+```
+Only `T > 0` is physical. At `T = 0`, total division gives `1 / 0 = 0`, so `exp 0 = 1`
+and the rate constant is `k₀`. The field there is
+`(D * (Cin - C) - k₀ * C, D * Tin + (-ΔH / ρCp) * k₀ * C)`. -/
 noncomputable def field (p : Parameters) (C T : ℝ) : ℝ × ℝ :=
   cstrField p.D (-p.ΔH / p.ρCp) 0 p.Cin p.Tin 0 (arrheniusRateConstant p.k₀ (p.Ea / p.R)) (C, T)
 
@@ -101,8 +108,8 @@ end Parameters
 
 private lemma dilution_pos (p : Parameters) : 0 < p.D := div_pos p.Q_pos p.V_pos
 
-/-- For physical parameters the activation energy and feed Damköhler number are positive,
-and the adiabatic rise is nonnegative (it may vanish). -/
+/-- For physical parameters, the dimensionless activation energy `b = Ea / (R * Tin)` and the
+feed Damköhler number `Da` are positive. The adiabatic temperature rise `β` is nonnegative. -/
 theorem parameter_signs (p : Parameters) : 0 < p.b ∧ 0 ≤ p.β ∧ 0 < p.Da :=
   ⟨div_pos p.Ea_pos (mul_pos p.R_pos p.Tin_pos),
     div_nonneg (mul_nonneg (neg_nonneg.mpr p.ΔH_nonpos) p.Cin_pos.le)
@@ -152,11 +159,15 @@ private lemma rescale_deriv_iff {f : ℝ → ℝ} {v D m t : ℝ} {I : Set ℝ}
     simpa only [Function.comp_def, hinv, mul_div_cancel₀ _ hm, mul_one, mul_left_comm,
       mul_comm, mul_assoc] using h
 
-/-- With physical reactor data, a path has positive temperature and solves the dimensional
-balances within a time set `I` iff its feed-scaled coordinates solve the dimensionless balances
-with positive temperature within the image `D I`, where `τ = D t`. At an included endpoint of a
-nondegenerate interval the derivative is one-sided. On a singleton the within-derivative condition
-allows any derivative value; the temperature must still be positive. -/
+/-- A path with `T > 0` on `I` solves the dimensional balances
+`C' = D * (Cin - C) - k₀ * exp(-Ea / (R * T)) * C` and
+`T' = D * (Tin - T) + (-ΔH / ρCp) * k₀ * exp(-Ea / (R * T)) * C`
+iff its scaled path has `θ > 0` and solves `c' = 1 - c - exp(a - b / θ) * c` and
+`θ' = 1 - θ + β * exp(a - b / θ) * c` on the image of `I` under `τ = D t`.
+Here `c = C/Cin` and `θ = T/Tin`; the scaled derivatives are with respect to `τ`.
+At an included endpoint of a nondegenerate interval the derivative is one-sided. On a singleton
+the within-derivative condition allows any derivative value; the temperature must still be
+positive. -/
 theorem nondimensionalization (p : Parameters) (C T : ℝ → ℝ) (I : Set ℝ) :
     let J := (fun t ↦ p.D * t) '' I
     let c := fun τ ↦ C (τ / p.D) / p.Cin
@@ -185,8 +196,8 @@ theorem nondimensionalization (p : Parameters) (C T : ℝ → ℝ) (I : Set ℝ)
       (rescale_deriv_iff hD p.Cin_pos.ne').mpr hh.2.1,
       (rescale_deriv_iff hD p.Tin_pos.ne').mpr hh.2.2⟩
 
-/-- For positive feed scales, the initial time remains zero, and physical initial data are
-exactly `0 ≤ c(0) ≤ 1` and `0 < θ(0)` in rescaled time and feed units. -/
+/-- For positive feed scales, `0 ≤ C(0) ≤ Cin` with `0 < T(0)` holds iff
+`0 ≤ c(0) ≤ 1` and `0 < θ(0)` in rescaled time and feed units. -/
 theorem initial_data_iff (p : Parameters) (C T : ℝ → ℝ) :
     (C 0 ∈ Set.Icc 0 p.Cin ∧ 0 < T 0) ↔
       C (0 / p.D) / p.Cin ∈ Set.Icc 0 1 ∧ 0 < T (0 / p.D) / p.Tin := by
@@ -201,10 +212,13 @@ theorem equilibrium_iff (p : Parameters) (C T : ℝ) :
   rw [Prod.ext_iff, (field_components p C T).1, (field_components p C T).2]
   simp [IsSteadyState, (dilution_pos p).ne', p.Cin_pos.ne', p.Tin_pos.ne']
 
-/-- For physical reactor data, the change `τ = D t`, `c = C/Cin`, `θ = T/Tin` preserves and
-reflects three conditions: solving both balances with positive temperature on corresponding time
-sets; being a positive-temperature equilibrium; and having initial concentration between zero
-and the feed concentration (between zero and one in scaled units) and positive temperature. -/
+/-- Under `τ = D t`, `c = C/Cin` and `θ = T/Tin`, the positive-temperature solutions of
+`C' = D * (Cin - C) - k₀ * exp(-Ea / (R * T)) * C` and
+`T' = D * (Tin - T) + (-ΔH / ρCp) * k₀ * exp(-Ea / (R * T)) * C` on `I`
+correspond exactly to the positive-temperature solutions of `c' = 1 - c - exp(a - b / θ) * c` and
+`θ' = 1 - θ + β * exp(a - b / θ) * c` on the scaled time set. The same scaling identifies
+positive-temperature equilibria and takes the initial conditions `0 ≤ C(0) ≤ Cin`, `0 < T(0)`
+to `0 ≤ c(0) ≤ 1`, `0 < θ(0)` and back. -/
 theorem nondimensionalization_correspondences (p : Parameters) (C T : ℝ → ℝ) (I : Set ℝ) :
     let J := (fun t ↦ p.D * t) '' I
     let c := fun τ ↦ C (τ / p.D) / p.Cin
@@ -219,9 +233,9 @@ theorem nondimensionalization_correspondences (p : Parameters) (C T : ℝ → �
   refine ⟨nondimensionalization p C T I, fun Cₛ Tₛ ↦ ?_, initial_data_iff p C T⟩
   exact and_congr (div_pos_iff_of_pos_right p.Tin_pos).symm (equilibrium_iff p Cₛ Tₛ)
 
-/-- The conversion residual for a physical parameter set, evaluated on the adiabatic line
-`θ = 1 + β x`: reaction consumption minus conversion exported by the flow. The expression
-is total on the reals; `0 ≤ x ≤ 1` lies in its physical positive-temperature domain. -/
+/-- The conversion residual on the adiabatic line `θ = 1 + β * x` is
+`exp(a - b / (1 + β * x)) * (1 - x) - x`. At `1 + β * x = 0`, the quotient `b / 0` is zero
+by the convention `x / 0 = 0` for real division. -/
 noncomputable def conversionResidual (p : Parameters) (x : ℝ) : ℝ :=
   Real.exp (p.a - p.b / (1 + p.β * x)) * (1 - x) - x
 
@@ -274,8 +288,8 @@ theorem conversionResidual_eq_damkohler (p : Parameters) {x : ℝ} (hx : x ∈ S
   field_simp [hθ.ne']
   ring
 
-/-- With a positive feed Damköhler number, every real root of the conversion residual lies
-strictly between zero and one. Positivity of the Arrhenius factor excludes both endpoints. -/
+/-- For every physical parameter set, every real root of `conversionResidual` lies strictly
+in `(0, 1)`. -/
 theorem conversion_mem_Ioo (p : Parameters) {x : ℝ} (hx : conversionResidual p x = 0) :
     x ∈ Set.Ioo 0 1 := by
   let k := Real.exp (p.a - p.b / (1 + p.β * x))

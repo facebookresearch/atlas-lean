@@ -47,6 +47,10 @@ private noncomputable def tank : Parameters where
 private lemma scales : tank.D = 2 ∧ tank.a = 1 ∧ tank.b = 2 ∧ tank.β = 2 := by
   norm_num [Parameters.a, Parameters.D, Parameters.b, Parameters.β, tank, Real.log_exp]
 
+example : tank.Da = Real.exp (-1) := by
+  rw [show tank.Da = _ from scaled_rate tank tank.Tin]
+  norm_num [tank.Tin_pos.ne', scales.2.1, scales.2.2.1]
+
 private lemma dimensional_check : tank.field 2 6 = 0 := by
   have hk : arrheniusRateConstant tank.k₀ (tank.Ea / tank.R) 6 = 2 := by
     norm_num [arrheniusRateConstant, tank, Real.exp_neg, mul_assoc, (Real.exp_pos _).ne']
@@ -92,9 +96,14 @@ example : tank.field 2 5 ≠ 0 := by
 private noncomputable def neutral : Parameters :=
   { tank with Ea := 6, Ea_pos := by norm_num, ΔH := 0, ΔH_nonpos := le_rfl }
 
+example : ∃! x : ℝ, conversionResidual neutral x = 0 := by
+  apply unique_conversion_of_small_heat_feedback
+  norm_num [Parameters.β, neutral, tank]
+
 private noncomputable def pathC (t : ℝ) : ℝ := 2 + 2 * Real.exp (-(4 * t))
 
-private lemma neutral_field (t : ℝ) : neutral.field (pathC t) 3 = (-8 * Real.exp (-(4 * t)), 0) := by
+private lemma neutral_field (t : ℝ) :
+    neutral.field (pathC t) 3 = (-8 * Real.exp (-(4 * t)), 0) := by
   have hk : arrheniusRateConstant neutral.k₀ (neutral.Ea / neutral.R) 3 = 2 := by
     norm_num [arrheniusRateConstant, neutral, tank, Real.exp_neg, mul_assoc, (Real.exp_pos _).ne']
   rw [Parameters.field, cstrField, hk]
