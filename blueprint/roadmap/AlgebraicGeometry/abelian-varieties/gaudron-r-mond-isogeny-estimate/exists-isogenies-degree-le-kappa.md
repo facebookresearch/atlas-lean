@@ -20,7 +20,7 @@ the target.
 - [Field of definition of the endomorphisms of a product of isogenous abelian
   varieties](silverberg-field-of-definition.md), for the field $k_1$ of that reduction
 - [Raynaud's estimate for the Faltings height under
-  isogeny](../stable-faltings-height/raynaud-isogeny-height-estimate.md), item 1, for $h_F(A') \le
+  isogeny](../stable-faltings-height/raynaud-isogeny-estimate/isogeny-height-estimate.md), item 1, for $h_F(A') \le
   h_F(A) + \frac{1}{2} \log Q$ when $Q$ bounds the degree of an isogeny $A \to A'$, and the same
   bound for $h_F(A'')$ and $h_F(A''')$ (Lemme 9.4, pp. 2100–2101), which removes these heights from
   $P$; with the elementary Lemme 8.5 (p. 2096), the resulting inequality for $M$ gives $\kappa(A)$
