@@ -242,22 +242,6 @@ public theorem_wanted cyclicCompositionCountMod_two_eq_sum (A : Set ℕ)
             * (2 * PowerSeries.coeff (n / k)
                 ((logSeriesMod 2 1).subst (partSeries (setMultiplicity A))))
 
-/-- Theorem 10 (linear compositions):
-`b(ℕ, m, q; n) = 2^{n-1}/m + (2/m)∑_{k=1}^{⌊(m-1)/2⌋} (2 cos(πk/m))^{n-1} cos(πk(n+1-2q)/m)`
-for `0 ≤ q < m`, under the added hypothesis `n ≥ 2`, or `n ≥ 1` and `m` odd. The paper states
-`n ≥ 1`, but at `n = 1` with `m` even the omitted `k = m/2` term `(2 cos(π/2))⁰ cos(…)` is
-nonzero: for `m = 2, q = 0, n = 1` the right side is `1/2` while `b(ℕ, 2, 0; 1) = 0`.
-
-Source: Bowman, *Compositions with an Odd Number of Parts, and Other
-Congruences*, Journal of Integer Sequences 27 (2024), Article 24.3.6,
-Theorem 10 (`jis-2024-24.3.6-thm-10`). -/
-public theorem_wanted compositionCountMod_univ_eq_cos_sum {m q n : ℕ} (hq : q < m)
-    (hn : 2 ≤ n ∨ (0 < n ∧ Odd m)) :
-    (compositionCountMod (setMultiplicity Set.univ) m q n : ℝ)
-      = 2 ^ (n - 1) / m + 2 / m * ∑ k ∈ Finset.Icc 1 ((m - 1) / 2),
-          (2 * Real.cos (Real.pi * k / m)) ^ (n - 1)
-            * Real.cos (Real.pi * k * ((n : ℝ) + 1 - 2 * q) / m)
-
 /-- Theorem 10 (circular compositions): for `0 ≤ q < m` and `n ≥ 1`,
 `c(ℕ, m, q; n) = -[q = 0] + 2ⁿ/m + (2/m)∑_{k=1}^{⌊(m-1)/2⌋} (2 cos(πk/m))ⁿ cos(πk(n-2q)/m)`.
 

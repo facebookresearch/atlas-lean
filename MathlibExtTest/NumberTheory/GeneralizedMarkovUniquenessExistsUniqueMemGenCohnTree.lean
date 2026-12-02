@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 import MathlibExt.NumberTheory.GeneralizedMarkovTreeComputation
 import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessExistsUniqueMemGenCohnTree
@@ -16,10 +17,103 @@ namespace MathlibExtTest.NumberTheory.GeneralizedMarkovUniquenessExistsUniqueMem
 
 open MetaMathlibExt
 
+private theorem classical_correction : genCohnS 0 = 0 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> norm_num [genCohnS_apply]
+
+private theorem classical_root : genCohnTree 0 1 [] =
+    (!![(1 : ℤ), 1; 1, 2], !![3, 2; 4, 3], !![2, 1; 1, 1]) := by
+  rw [genCohnTree_foldl, classical_correction]
+  decide
+
+private theorem root_triple :
+    IsGenCohnTriple 0 !![(1 : ℤ), 1; 1, 2] !![3, 2; 4, 3] !![2, 1; 1, 1] 1 2 1 := by
+  simpa only [classical_root] using genCohnTree_nil_isGenCohnTriple 0 1
+
+example : ∃! p : ℤ × List Bool,
+    genCohnTree 0 p.1 p.2 = (!![(1 : ℤ), 1; 1, 2], !![3, 2; 4, 3], !![2, 1; 1, 1]) :=
+  IsGenCohnTriple.existsUnique_mem_genCohnTree root_triple (by decide) (by decide)
+
+example (ℓ : ℤ) (w : List Bool)
+    (h : genCohnTree 0 ℓ w = (!![(1 : ℤ), 1; 1, 2], !![3, 2; 4, 3], !![2, 1; 1, 1])) :
+    (ℓ, w) = (1, []) := by
+  obtain ⟨_, _, hu⟩ :=
+    IsGenCohnTriple.existsUnique_mem_genCohnTree root_triple (by decide) (by decide)
+  exact (hu (ℓ, w) h).trans (hu (1, []) classical_root).symm
+
+private theorem classical_left : genCohnTree 0 1 [false] =
+    (!![(1 : ℤ), 1; 1, 2], !![7, 5; 11, 8], !![3, 2; 4, 3]) := by
+  rw [genCohnTree_foldl, List.foldl_cons, List.foldl_nil, genCohnStep_false, classical_correction]
+  decide
+
+private theorem classical_right : genCohnTree 0 1 [true] =
+    (!![(3 : ℤ), 2; 4, 3], !![8, 5; 11, 7], !![2, 1; 1, 1]) := by
+  rw [genCohnTree_foldl, List.foldl_cons, List.foldl_nil, genCohnStep_true, classical_correction]
+  decide
+
 private def upperRightEntries
     (T : Matrix (Fin 2) (Fin 2) ℤ × Matrix (Fin 2) (Fin 2) ℤ × Matrix (Fin 2) (Fin 2) ℤ) :
     ℤ × ℤ × ℤ :=
   (T.1 0 1, T.2.1 0 1, T.2.2 0 1)
+
+-- The root and its two children have upper-right entries (1,2,1), (1,5,2) and (2,5,1).
+example : upperRightEntries (genCohnTree 0 1 []) = (1, 2, 1) := by rw [classical_root]; decide
+example : upperRightEntries (genCohnTree 0 1 [false]) = (1, 5, 2) := by rw [classical_left]; decide
+example : upperRightEntries (genCohnTree 0 1 [true]) = (2, 5, 1) := by rw [classical_right]; decide
+
+-- The children have the same upper-right entry, but different middle matrices. Their indices
+-- are 7/5 and 8/5; the root has index 3/2. This checks both sides of the interval split.
+example :
+    (let index (w : List Bool) : ℚ :=
+      let M := (genCohnTree 0 1 w).2.1
+      (M 0 0 : ℚ) / (M 0 1 : ℚ)
+     index [false] = 7 / 5 ∧ index [] = 3 / 2 ∧ index [true] = 8 / 5) := by
+  dsimp only
+  rw [classical_left, classical_root, classical_right]
+  norm_num
+
+example (w : List Bool) (h : (genCohnTree 0 1 w).2.1 = !![7, 5; 11, 8]) : w = [false] :=
+  genCohnTree_snd_injective 0 1 (h.trans (congrArg (fun T => T.2.1) classical_left).symm)
+
+-- Compute the matrix and numerical moves independently on the asymmetric triple $(1,5,2)$.
+private theorem left_step_calculation :
+    upperRightEntries (genCohnStep 0 false (genCohnTree 0 1 [false])) = (1, 13, 5) ∧
+      genMarkovVieta 0 false (1, 5, 2) = (1, 13, 5) := by
+  rw [classical_left, genCohnStep_false, classical_correction, genMarkovVieta_false]
+  decide
+
+private theorem right_step_calculation :
+    upperRightEntries (genCohnStep 0 true (genCohnTree 0 1 [false])) = (5, 29, 2) ∧
+      genMarkovVieta 0 true (1, 5, 2) = (5, 29, 2) := by
+  rw [classical_left, genCohnStep_true, classical_correction, genMarkovVieta_true]
+  decide
+
+-- A client needs only the numerical triple to get a matrix lift.
+example : ∃ P Q R w, IsGenCohnTriple 0 P Q R 1 1 1 ∧
+    (let T := genCohnPath 0 (P, Q, R) w
+     IsGenCohnTriple 0 T.1 T.2.1 T.2.2 1 1 1) :=
+  cohnTriple_reachable.1 1 1 1 (isGenMarkovTriple_one_one_one 0) le_rfl le_rfl
+
+-- Lift the numerical triple, then use both Vieta directions on the certified endpoint.
+example : ∃ P Q R w, IsGenCohnTriple 0 P Q R 1 1 1 ∧
+    (let T := genCohnPath 0 (P, Q, R) w
+     IsGenCohnTriple 0 T.1 T.2.1 T.2.2 1 5 2 ∧
+       upperRightEntries (genCohnStep 0 false T) = (1, 13, 5) ∧
+       upperRightEntries (genCohnStep 0 true T) = (5, 29, 2)) := by
+  have hMarkov : IsGenMarkovTriple 0 1 5 2 := by norm_num [isGenMarkovTriple_iff]
+  obtain ⟨P, Q, R, w, hRoot, hLift⟩ := cohnTriple_reachable.1 1 5 2 hMarkov (by decide) (by decide)
+  let T := genCohnPath 0 (P, Q, R) w
+  have hEntries (d : Bool) :
+      upperRightEntries (genCohnStep 0 d T) =
+        (↑(genMarkovVieta 0 d (1, 5, 2)).1, ↑(genMarkovVieta 0 d (1, 5, 2)).2.1,
+          ↑(genMarkovVieta 0 d (1, 5, 2)).2.2) := by
+    obtain ⟨h₁, h₂, h₃⟩ := cohnTriple_reachable.2 T.1 T.2.1 T.2.2 1 5 2 d hLift
+    exact Prod.ext h₁ (Prod.ext h₂ h₃)
+  refine ⟨P, Q, R, w, hRoot, hLift, ?_, ?_⟩
+  · rw [hEntries false, left_step_calculation.2]
+    decide
+  · rw [hEntries true, right_step_calculation.2]
+    decide
 
 private theorem cohn_at_path {k : ℕ} (ℓ : ℤ) {w : List Bool} {a b c : ℕ}
     (hw : wideGenMarkovTree k w = (a, b, c)) :
@@ -58,82 +152,5 @@ example : ∃ ℓ w, wideGenCohnTree 1 ℓ w = wideGenCohnTree 1 0 [] :=
 
 example : ∃ ℓ w, wideGenCohnTree 1 ℓ w = wideGenCohnTree 1 0 [false] :=
   (cohn_at_path 0 (markov_first_left 1)).mem_wideGenCohnTree (by decide) (by decide)
-
-private theorem root_triple :
-    IsGenCohnTriple 0 (wideGenCohnTree 0 1 [false]).1 (wideGenCohnTree 0 1 [false]).2.1
-      (wideGenCohnTree 0 1 [false]).2.2 1 2 1 :=
-  cohn_at_path 1 (markov_first_left 0)
-
-example : ∃! p : ℤ × List Bool, genCohnTree 0 p.1 p.2 = wideGenCohnTree 0 1 [false] :=
-  root_triple.existsUnique_mem_genCohnTree (by decide) (by decide)
-
-example (ℓ : ℤ) (w : List Bool) (h : genCohnTree 0 ℓ w = wideGenCohnTree 0 1 [false]) :
-    (ℓ, w) = (1, []) := by
-  obtain ⟨_, _, hu⟩ := root_triple.existsUnique_mem_genCohnTree (by decide) (by decide)
-  exact (hu (ℓ, w) h).trans (hu (1, []) (genCohnTree_eq_wideGenCohnTree 0 1 [])).symm
-
-private theorem markov_left_left : wideGenMarkovTree 0 [false, false] = (1, 5, 2) := by
-  change wideGenMarkovTree 0 ([false] ++ [false]) = _
-  rw [wideGenMarkovTree_append_singleton, markov_first_left, genMarkovVieta_false]
-  decide
-
-private theorem markov_left_right : wideGenMarkovTree 0 [false, true] = (2, 5, 1) := by
-  change wideGenMarkovTree 0 ([false] ++ [true]) = _
-  rw [wideGenMarkovTree_append_singleton, markov_first_left, genMarkovVieta_true]
-  decide
-
-example : upperRightEntries (wideGenCohnTree 0 1 [false, false]) = (1, 5, 2) :=
-  cohn_entries_at_path 1 markov_left_left
-
-example : upperRightEntries (wideGenCohnTree 0 1 [false, true]) = (2, 5, 1) :=
-  cohn_entries_at_path 1 markov_left_right
-
--- Compute both directions at the asymmetric triple (1,5,2) without the reachability theorem.
-private theorem left_step_calculation :
-    upperRightEntries (genCohnStep 0 false (wideGenCohnTree 0 1 [false, false])) =
-      (1, 13, 5) ∧ genMarkovVieta 0 false (1, 5, 2) = (1, 13, 5) := by
-  have hv : genMarkovVieta 0 false (1, 5, 2) = (1, 13, 5) := by
-    rw [genMarkovVieta_false]
-    decide
-  refine ⟨?_, hv⟩
-  rw [← wideGenCohnTree_append_singleton]
-  exact cohn_entries_at_path 1 (by rw [wideGenMarkovTree_append_singleton, markov_left_left, hv])
-
-private theorem right_step_calculation :
-    upperRightEntries (genCohnStep 0 true (wideGenCohnTree 0 1 [false, false])) =
-      (5, 29, 2) ∧ genMarkovVieta 0 true (1, 5, 2) = (5, 29, 2) := by
-  have hv : genMarkovVieta 0 true (1, 5, 2) = (5, 29, 2) := by
-    rw [genMarkovVieta_true]
-    decide
-  refine ⟨?_, hv⟩
-  rw [← wideGenCohnTree_append_singleton]
-  exact cohn_entries_at_path 1 (by rw [wideGenMarkovTree_append_singleton, markov_left_left, hv])
-
--- A client needs only the numerical triple to get a matrix lift.
-example : ∃ P Q R w, IsGenCohnTriple 0 P Q R 1 1 1 ∧
-    (let T := genCohnPath 0 (P, Q, R) w
-     IsGenCohnTriple 0 T.1 T.2.1 T.2.2 1 1 1) :=
-  cohnTriple_reachable.1 1 1 1 (isGenMarkovTriple_one_one_one 0) le_rfl le_rfl
-
--- Lift the numerical triple, then use both Vieta directions on the certified endpoint.
-example : ∃ P Q R w, IsGenCohnTriple 0 P Q R 1 1 1 ∧
-    (let T := genCohnPath 0 (P, Q, R) w
-     IsGenCohnTriple 0 T.1 T.2.1 T.2.2 1 5 2 ∧
-       upperRightEntries (genCohnStep 0 false T) = (1, 13, 5) ∧
-       upperRightEntries (genCohnStep 0 true T) = (5, 29, 2)) := by
-  have hMarkov : IsGenMarkovTriple 0 1 5 2 := by norm_num [isGenMarkovTriple_iff]
-  obtain ⟨P, Q, R, w, hRoot, hLift⟩ := cohnTriple_reachable.1 1 5 2 hMarkov (by decide) (by decide)
-  let T := genCohnPath 0 (P, Q, R) w
-  have hEntries (d : Bool) :
-      upperRightEntries (genCohnStep 0 d T) =
-        (↑(genMarkovVieta 0 d (1, 5, 2)).1, ↑(genMarkovVieta 0 d (1, 5, 2)).2.1,
-          ↑(genMarkovVieta 0 d (1, 5, 2)).2.2) := by
-    obtain ⟨h₁, h₂, h₃⟩ := cohnTriple_reachable.2 T.1 T.2.1 T.2.2 1 5 2 d hLift
-    exact Prod.ext h₁ (Prod.ext h₂ h₃)
-  refine ⟨P, Q, R, w, hRoot, hLift, ?_, ?_⟩
-  · rw [hEntries false, left_step_calculation.2]
-    decide
-  · rw [hEntries true, right_step_calculation.2]
-    decide
 
 end MathlibExtTest.NumberTheory.GeneralizedMarkovUniquenessExistsUniqueMemGenCohnTree
