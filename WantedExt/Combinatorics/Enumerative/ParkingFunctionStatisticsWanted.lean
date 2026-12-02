@@ -254,6 +254,10 @@ Then the ascent-to-descent rearrangement $\nu$ maps the set of rearrangements $x
 $\mathrm{Asc}(x) = I$ bijectively onto the set of rearrangements $x$ of $y$ with
 $\mathrm{Des}(x) = I$.
 
+The rearrangement is an injective self-map of the full finite set of rearrangements of $y$,
+so it is surjective there. The ascent–descent identity then restricts this bijection to the
+specified fibers, including when they are empty.
+
 Source: Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
 Alex Moon, John O. Museus and Eric Redmon, *On Some Discrete Statistics of Parking
 Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6,
