@@ -43,7 +43,7 @@ reached from `{r}` along words are finitely many, so they are the states of an a
 * `RegularExpression.finite_range_foldl_biUnion_pder`: starting from `{r}` and replacing a set
   `R` by the union of the partial derivatives of its elements, letter by letter along a word,
   reaches only finitely many sets. Every set reached lies in one finite set, built by structural
-  recursion on `r` as in Antimirov's proof.
+  recursion on `r`.
 * `RegularExpression.pder_automaton_accepts_and_finite`: the automaton with regular expressions
   as states, start state `r`, a transition from `s` to each `t ∈ s.pder a` on `a`, and accepting
   states the `s` with `s.matchEpsilon`, accepts `r.matches'` and reaches finitely many states;
