@@ -2,6 +2,8 @@
 
 - [Well-formed MINIMUM EDGE-COST FLOW with capacities 2 and prices 0/1 instances](well-formed.md)
 - [The decision problem MINIMUM EDGE-COST FLOW with capacities 2 and prices 0/1](minimum-edge-cost-flow-two-zero-one-dec.md)
+- [MINIMUM EDGE-COST FLOW belongs to NP with capacities `2` and prices `0`/`1`](minimum-edge-cost-flow-two-zero-one-mem.md)
+- [SAT reduces to MINIMUM EDGE-COST FLOW with capacities `2` and prices `0`/`1`](sat-dec-poly-many-one-red-minimum-edge-c.md)
 - [MINIMUM EDGE-COST FLOW with capacities 2 and prices 0/1 is NP-complete](minimum-edge-cost-flow-two-zero-one-np-c.md)
 - [Instances of MINIMUM EDGE-COST FLOW](minimum-edge-cost-flow-instance.md)
 - [Arcs](arcs.md)
@@ -10,4 +12,6 @@
 - [Well-formed MINIMUM EDGE-COST FLOW instances](well-formed-2.md)
 - [Feasible MINIMUM EDGE-COST FLOW instances](minimum-edge-cost-flow-feasible.md)
 - [The decision problem MINIMUM EDGE-COST FLOW](minimum-edge-cost-flow-dec.md)
+- [MINIMUM EDGE-COST FLOW belongs to NP](minimum-edge-cost-flow-mem-np.md)
+- [SAT reduces to MINIMUM EDGE-COST FLOW](sat-dec-poly-many-one-red-minimum-edge-c-2.md)
 - [MINIMUM EDGE-COST FLOW is NP-complete](minimum-edge-cost-flow-np-complete.md)

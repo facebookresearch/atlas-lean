@@ -44,7 +44,8 @@ real Banach space. Using the maximal integral curves `maximalMIntegralCurve v p`
 
 * J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Springer, 2013: Theorem 9.12 (openness
   of the flow domain and continuity of the flow), Theorem 9.16, Corollary 9.17 and Lemma 9.19.
-* Adapted from a Lean formalization by Tsutomu Okano (toskua).
+* Adapted from Lean code by co-author Tsutomu Okano (toskua), his original work, which is not
+  publicly available.
 -/
 
 @[expose] public section
@@ -199,7 +200,7 @@ private lemma exists_mem_nhds_subset_maximalMFlowDomain
       hUc.mono interior_subset⟩
   have h0 : (0 : ℝ) ∈ J ∩ A := by
     obtain ⟨W, hW, ε, hε, hsub, hcont⟩ := exists_mem_nhds_Ioo_prod_subset_maximalMFlowDomain hv p
-    exact ⟨zero_mem_maximalMIntegralCurveDomain (hv p),
+    exact ⟨zero_mem_maximalMIntegralCurveDomain_of_contMDiffAt (hv p),
       Ioo (-ε) ε ×ˢ W, prod_mem_nhds (Ioo_mem_nhds (neg_lt_zero.mpr hε) hε) hW, hsub, hcont⟩
   have hclosed : closure A ∩ J ⊆ A := by
     rintro s ⟨hsA, hsJ⟩

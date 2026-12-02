@@ -29,3 +29,10 @@ example : truncatedLogResultantProduct 2 = 1 := by
 -- In degree three the derivative's roots form a nonreal conjugate pair.
 example : 0 < truncatedLogResultantProduct 3 :=
   truncatedLogResultantProduct_pos (hn := by decide)
+
+-- The two branches of the nonsquare criterion apply in degrees four and three.
+example : ¬ IsSquare (truncatedLogPolynomial 4).discr :=
+  not_isSquare_discr_truncatedLog_of_mod_four (by decide) (Or.inl rfl)
+
+example : ¬ IsSquare (truncatedLogPolynomial 3).discr :=
+  not_isSquare_discr_truncatedLog_of_mod_four (by decide) (Or.inr (Or.inr rfl))
