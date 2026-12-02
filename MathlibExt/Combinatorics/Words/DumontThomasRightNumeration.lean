@@ -19,8 +19,8 @@ For a non-erasing substitution and a right-infinite fixed point with growing see
 prefix of length $n \ge 1$ has a unique $a$-admissible expansion with nonempty top word. The
 fixed-point hypothesis says that the image of each finite prefix is again a prefix. This
 formulation works for arbitrary alphabets, beyond the finite alphabets in the source.
-For a substitution and $p \ge 1$, a proper prefix of the $p$-fold image of a letter has a
-unique admissible expansion through depth $p-1$, determined by the prefix's length.
+For a substitution $\eta$, a letter $x$ and $p \ge 1$, a proper prefix of $\eta^p(x)$ has a
+unique $x$-admissible expansion through depth $p-1$, determined by the prefix's length.
 
 The periodic version (Theorem 4.1) groups the expansion into blocks of one substitution period.
 It uses the same finite-prefix decomposition and weighted-length uniqueness, and the admissible
