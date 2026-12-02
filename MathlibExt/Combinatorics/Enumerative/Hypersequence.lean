@@ -35,6 +35,11 @@ public def hypersequence {R : Type*} [AddCommMonoid R] (a : ℕ → R) : ℕ →
   | 0, n => a n
   | r + 1, n => ∑ k ∈ range (n + 1), hypersequence a r k
 
+/-- **Generation zero of a hypersequence.** For any sequence in an additive commutative
+monoid, its generation-zero value at $n$ is the original sequence value at $n$. -/
+public theorem hypersequence_zero {R : Type*} [AddCommMonoid R] (a : ℕ → R) (n : ℕ) :
+    hypersequence a 0 n = a n := rfl
+
 /-- **Each hypersequence generation sums the previous one.** Let $(a_n)$ be a sequence in an
 additive commutative monoid and let $a^{(r)}_n$ denote its hypersequence of generation $r$. For
 all natural numbers $r$ and $n$, $a^{(r+1)}_n = \sum_{k=0}^{n} a^{(r)}_k$.
