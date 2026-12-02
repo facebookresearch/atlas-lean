@@ -13,8 +13,15 @@ import Mathlib.Tactic.Ring
 
 /-! # Candido-type identities for gibonacci sequences
 
-The recurrence expresses the third value of each sequence in terms of its preceding two,
-reducing both identities to polynomial identities in the initial pairs.
+For real-valued sequences on the integers satisfying the Fibonacci recurrence, each identity
+reduces to a polynomial identity in pairs of consecutive values. The identity in Proposition 7
+uses the recurrence both forwards and backwards from such a pair.
+
+## References
+
+* Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of Integer Sequences
+  27 (2024), Article 24.6.2, Proposition 7 (p. 19), and Propositions 37 (equation (139)) and 38
+  (p. 41), https://cs.uwaterloo.ca/journals/JIS/VOL27/Adegoke/adegoke12.pdf.
 -/
 
 namespace MetaMathlibExt
@@ -69,6 +76,38 @@ public theorem gibonacci_candido_four_sequence
         (G k * N t + G (k + 1) * N (t + 1) + G (k + 2) * N (t + 2)) *
           (H r * M s + H (r + 1) * M (s + 1) + H (r + 2) * M (s + 2)) := by
   rw [hG k, hH r, hM s, hN t]
+  ring
+
+/-- **Quartic gibonacci identity from Candido's identity.** Let $G : \mathbb{Z} \to \mathbb{R}$ be
+a gibonacci sequence, that is, $G_{j+2} = G_{j+1} + G_j$ for every integer $j$. Then for every
+integer $k$,
+
+$$
+G_k^2 \bigl(G_{k+1} (G_{k+2} + G_k) + G_{k+2} (G_{k+3} + G_{k+1}) -
+G_k (G_{k+1} + G_{k-1})\bigr) +
+G_{k+1}^2 \bigl(G_k (G_{k+1} + G_{k-1}) + G_{k+2} (G_{k+3} + G_{k+1}) -
+G_{k+1} (G_{k+2} + G_k)\bigr) +
+G_{k+2}^2 \bigl(G_k (G_{k+1} + G_{k-1}) + G_{k+1} (G_{k+2} + G_k) -
+G_{k+2} (G_{k+3} + G_{k+1})\bigr) = 0.
+$$
+
+Source: Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of
+Integer Sequences 27 (2024), Article 24.6.2, Proposition 7
+(`jis-2024-24.6.2-prop-7`). -/
+public theorem gibonacci_candido_derivative_identity
+    (G : ℤ → ℝ) (hG : ∀ j : ℤ, G (j + 2) = G (j + 1) + G j) (k : ℤ) :
+    G k ^ 2 * (G (k + 1) * (G (k + 2) + G k) + G (k + 2) * (G (k + 3) + G (k + 1)) -
+          G k * (G (k + 1) + G (k - 1))) +
+        G (k + 1) ^ 2 * (G k * (G (k + 1) + G (k - 1)) +
+          G (k + 2) * (G (k + 3) + G (k + 1)) - G (k + 1) * (G (k + 2) + G k)) +
+        G (k + 2) ^ 2 * (G k * (G (k + 1) + G (k - 1)) +
+          G (k + 1) * (G (k + 2) + G k) - G (k + 2) * (G (k + 3) + G (k + 1))) = 0 := by
+  have hprev := hG (k - 1)
+  rw [show k - 1 + 2 = k + 1 by omega, show k - 1 + 1 = k by omega] at hprev
+  have hsub : G (k - 1) = G (k + 1) - G k := by rw [hprev, add_sub_cancel_left]
+  have hnext := hG (k + 1)
+  rw [show k + 1 + 2 = k + 3 by omega, show k + 1 + 1 = k + 2 by omega] at hnext
+  rw [hsub, hnext, hG k]
   ring
 
 end MetaMathlibExt

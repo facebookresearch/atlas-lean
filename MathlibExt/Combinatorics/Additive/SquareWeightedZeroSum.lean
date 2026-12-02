@@ -151,6 +151,11 @@ Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, 
 Sequences 27 (2024), Article 24.6.6, Introduction. -/
 public def unitSquareSet (n : ℕ) : Set (ZMod n) := {x | ∃ u, IsUnit u ∧ x = u ^ 2}
 
+/-- **Membership in the unit-square weights.** For a natural number $n$ and $x$ modulo $n$,
+$x \in U(n)^2$ if and only if $x = u^2$ for some unit $u$ modulo $n$. -/
+public theorem mem_unitSquareSet_iff {n : ℕ} {x : ZMod n} :
+    x ∈ unitSquareSet n ↔ ∃ u : ZMod n, IsUnit u ∧ x = u ^ 2 := Iff.rfl
+
 /-- **Weighted zero-sum sequences.** Let $A \subseteq \mathbb{Z}/n\mathbb{Z}$ and let
 $S = (x_1, \dots, x_k)$ be a sequence in $\mathbb{Z}/n\mathbb{Z}$. Then $S$ is an $A$-weighted
 zero-sum sequence if there are weights $a_1, \dots, a_k \in A$ with
@@ -660,11 +665,6 @@ public theorem weightedConsecutiveConstant_squareSet_le_primePower (n p r : ℕ)
   exact mem_weightedConsecutiveDefiningSet.mpr
     ⟨hk, fun S => hasConsecutiveWeightedZeroSumSubseq_of_primePower_reduction
       hn hp hpn hval (hforce (fun i => ZMod.cast (S i)))⟩
-
-/-- **Membership in the unit squares.** A residue belongs to $U(n)^2$ if and only if it
-is the square of a unit modulo $n$. -/
-public theorem mem_unitSquareSet_iff {n : ℕ} {x : ZMod n} :
-    x ∈ unitSquareSet n ↔ ∃ u : ZMod n, IsUnit u ∧ x = u ^ 2 := Iff.rfl
 
 /-- **Modular subsequences and the representative weights.** For $n \ne 0$, a list in
 $\mathbb{Z}/n\mathbb{Z}$ has a nonempty $A$-weighted zero-sum subsequence if and only if
