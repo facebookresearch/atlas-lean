@@ -13,6 +13,7 @@ import MathlibExt.Topology.Algebra.Group.ProfiniteCosetSectionNormal
 import MathlibExt.Topology.Algebra.Order.RealOpenUnitInterval
 import MathlibExt.Algebra.Ring.GeneratingTuples
 import Mathlib.Data.ZMod.Basic
+import Mathlib.Basic.Complex.Basic
 
 /-!
 # Finite profinite sections and topological boundary witnesses
