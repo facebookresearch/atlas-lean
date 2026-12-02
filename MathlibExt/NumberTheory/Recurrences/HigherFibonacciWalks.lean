@@ -47,6 +47,17 @@ def weightedHigherFibMomentSum (F : ℤ → ℚ) (_m : ℕ) (N l : ℤ)
     ∑ k ∈ Finset.range (N.toNat + 1),
       (k : ℚ) * q ^ (k : ℤ) * F ((k : ℤ) + l)
 
+/-- **First moment as a sum of `n` terms.** At integer upper limit `n - 1`, the first moment
+is a sum over `Finset.range n` with natural powers of `q`, including the empty case `n = 0`. -/
+theorem weightedHigherFibMomentSum_range (F : ℤ → ℚ) (m n : ℕ) (l : ℤ) (q : ℚ) :
+    weightedHigherFibMomentSum F m ((n : ℤ) - 1) l q =
+      ∑ k ∈ Finset.range n, (k : ℚ) * q ^ k * F ((k : ℤ) + l) := by
+  cases n with
+  | zero => simp [weightedHigherFibMomentSum]
+  | succ k =>
+    rw [show (↑(k + 1) : ℤ) - 1 = (k : ℤ) by omega]
+    simp [weightedHigherFibMomentSum, zpow_natCast]
+
 /-- **Shifted self-convolution.** For a sequence $F : \mathbb{Z} \to \mathbb{Q}$ and natural
 numbers $m$ and $n$, the shifted self-convolution is
 $w_n^{(m)} = \sum_{j=0}^{n} F_{j+m-1} F_{n-j+m-1}$, with the indices computed in the integers. -/

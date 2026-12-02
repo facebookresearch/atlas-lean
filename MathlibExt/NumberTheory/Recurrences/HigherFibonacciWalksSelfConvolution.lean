@@ -279,22 +279,6 @@ theorem higherFib_selfConvolution_eq_weighted_sums
   have hfactor : a ^ ((p : ℤ) - 1) / b ^ (p : ℤ) = r ^ p / a := by
     rw [zpow_sub₀ ha, zpow_one, zpow_natCast, zpow_natCast, show r = a / b from rfl, div_pow]
     ring
-  have hs (l : ℤ) :
-      weightedHigherFibSum F m ((p : ℤ) - 1) l q =
-        ∑ k ∈ Finset.range p, q ^ k * F ((k : ℤ) + l) := by
-    cases p with
-    | zero => norm_num [weightedHigherFibSum]
-    | succ k =>
-      rw [show (↑(k + 1) : ℤ) - 1 = (k : ℤ) by omega]
-      simp [weightedHigherFibSum, zpow_natCast]
-  have hs₂ (l : ℤ) :
-      weightedHigherFibMomentSum F m ((p : ℤ) - 1) l q =
-        ∑ k ∈ Finset.range p, (k : ℚ) * q ^ k * F ((k : ℤ) + l) := by
-    cases p with
-    | zero => norm_num [weightedHigherFibMomentSum]
-    | succ k =>
-      rw [show (↑(k + 1) : ℤ) - 1 = (k : ℤ) by omega]
-      simp [weightedHigherFibMomentSum, zpow_natCast]
   rw [hshift, hp, hp']
   change w p = r ^ (p : ℤ) + (a ^ ((p : ℤ) - 1) / b ^ (p : ℤ)) * _
   change _ = _ + _ * (((m : ℚ) + 2) * weightedHigherFibSum F m ((p : ℤ) - 1) (m : ℤ) q +
@@ -303,7 +287,8 @@ theorem higherFib_selfConvolution_eq_weighted_sums
     weightedHigherFibMomentSum F m ((p : ℤ) - 1) ((m : ℤ) - 1) q)
   rw [zpow_natCast, hfactor, hform]
   congr 2
-  simp only [hs, hs₂, Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
+  simp only [weightedHigherFibSum_range, weightedHigherFibMomentSum_range, Finset.mul_sum,
+    ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
   apply Finset.sum_congr rfl
   intro k _
   rw [show (k : ℤ) + ((m : ℤ) - 1) = (k : ℤ) + (m : ℤ) - 1 by ring]
