@@ -10,7 +10,7 @@ module
 
 public import CSLibExt.Algorithms.Lean.DynamicProgramming.EditDistance.Algorithm
 public import CSLibExt.Bioinformatics.Filtering.CircularFragmentFilter
-public import CSLibExt.Bioinformatics.Indexing.BWT
+public import CSLibExt.Bioinformatics.Indexing.SuffixArrayBWT
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Order.Interval.Finset.Fin
 public import Mathlib.Order.Interval.Set.OrdConnected
@@ -27,9 +27,11 @@ part `Pᵢ` starts at position `partStart parts i = |P₀ ⋯ P_{i-1}|` of `P`.
 
 The *pigeonhole principle*: when `P` is split into `k + 1` parts, every occurrence with at most
 `k` errors matches some part exactly, at the position where that part lies in the occurrence. So
-all occurrences are found by matching each part exactly with FM-index backward search
-(`backwardSearch`) and extending each exact hit approximately to the whole pattern, which for edit
-distance means cutting the occurrence into one piece per part with at most `k` errors in all.
+all occurrences are found by matching each part exactly with the FM index of `T`, which reports
+the positions `SuffixArrayBWT.occurrences T Pᵢ` (the suffix-array entries of the row interval
+that `backwardSearch` returns), and extending each exact hit approximately to the whole pattern,
+which for edit distance means cutting the occurrence into one piece per part with at most `k`
+errors in all.
 
 *Search schemes* refine this strategy for a bidirectional index. A search `(π, L, U)` over `p`
 parts (`Search`) matches the parts in the order `π 0, π 1, …, π (p - 1)`, the parts matched so far
@@ -43,8 +45,8 @@ parts is accepted by one of its searches.
 ## Main results
 
 * `pigeonhole_principle`: the pigeonhole principle and the filter it gives, for Hamming and for
-  edit distance, with the exact matching done by backward search on the Burrows–Wheeler transform
-  of `T`; for edit distance the filter finds exactly the occurrences.
+  edit distance, each exact hit being a position that the FM index of `T` reports for its part;
+  for edit distance the filter finds exactly the occurrences.
 * `IsSearchScheme.lossless`: a search scheme for `k` errors is lossless. For each occurrence with
   at most `k` errors, some search of the scheme accepts the distribution of its errors over the
   parts: the mismatches of each part for Hamming distance, and for edit distance (with `p ≥ 1`
@@ -53,8 +55,6 @@ parts is accepted by one of its searches.
   `(213, 001, 012)` form a search scheme for `2` errors over `3` parts.
 * `isSearchScheme_range_pigeonholeSearch`: the pigeonhole strategy is the search scheme of the
   `k + 1` searches over `k + 1` parts that each start with one part matched exactly.
-* `exists_row_iff_matchAt`: backward search for a word returns a row interval holding a row whose
-  rotation starts at position `q` exactly when the word occurs in the text at `q`.
 
 ## Implementation notes
 
@@ -65,9 +65,10 @@ the Hamming distance (`hammingLE_take_drop_iff`). For edit distance the pieces o
 come from cutting an optimal edit script along the parts (`exists_pieces_of_editDistance`).
 
 The source matches the parts with a bidirectional FM index, which extends a match by one letter on
-either side in constant time. That index is not modelled: the exact match of a part is the
-backward search of `CSLibExt.Bioinformatics.Indexing.BWT`, the approximate extensions and the
-distributions of errors are stated on the text itself, and no running time is claimed.
+either side in constant time. That index is not modelled: the exact matches of a part are the
+positions that the FM index of `CSLibExt.Bioinformatics.Indexing.SuffixArrayBWT` reports
+(`mem_occurrences_iff`), the approximate extensions and the distributions of errors are stated on
+the text itself, and no running time is claimed.
 
 ## References
 
@@ -85,7 +86,7 @@ namespace Cslib.Bioinformatics.Indexing.SearchSchemes
 
 open Finset
 open Cslib.Algorithms.Lean Cslib.Algorithms.Lean.StringMatching
-open Cslib.Bioinformatics.Indexing.BWT Cslib.Bioinformatics.Filtering.CircularFragmentFilter
+open Cslib.Bioinformatics.Filtering.CircularFragmentFilter
 
 variable {α : Type*}
 
@@ -223,60 +224,12 @@ theorem exists_matchAt_of_hammingLE_take_drop [DecidableEq α] {k : ℕ}
 
 /-! ### Edit scripts -/
 
-private theorem cost_append (σ τ : EditScript α) :
-    EditScript.cost (σ ++ τ) = σ.cost + τ.cost := by
-  induction σ with
-  | nil => simp [EditScript.cost]
-  | cons s σ ih => simp [EditScript.cost, ih, Nat.add_assoc]
-
 private theorem cost_flatten_ofFn {p : ℕ} (σs : Fin p → EditScript α) :
     EditScript.cost (List.ofFn σs).flatten = ∑ i, (σs i).cost := by
   induction p with
   | zero => simp [EditScript.cost]
   | succ p ih =>
-    rw [List.ofFn_succ, List.flatten_cons, cost_append, ih, Fin.sum_univ_succ]
-
--- Scripts run one after the other on consecutive inputs.
-private theorem apply?_append [BEq α] {σ τ : EditScript α} {x y u v : List α}
-    (hσ : σ.apply? x = some u) (hτ : τ.apply? y = some v) :
-    (σ ++ τ).apply? (x ++ y) = some (u ++ v) := by
-  induction σ generalizing x u with
-  | nil =>
-    cases x with
-    | nil =>
-      simp only [EditScript.apply?, Option.some.injEq] at hσ
-      subst hσ
-      simpa using hτ
-    | cons c x => simp [EditScript.apply?] at hσ
-  | cons s σ ih =>
-    cases s with
-    | keep a =>
-      cases x with
-      | nil => simp [EditScript.apply?] at hσ
-      | cons c x =>
-        simp only [EditScript.apply?] at hσ
-        split_ifs at hσ with hac
-        obtain ⟨w, hw, rfl⟩ := Option.map_eq_some_iff.1 hσ
-        simp [EditScript.apply?, hac, ih hw]
-    | delete a =>
-      cases x with
-      | nil => simp [EditScript.apply?] at hσ
-      | cons c x =>
-        simp only [EditScript.apply?] at hσ
-        split_ifs at hσ with hac
-        simp [EditScript.apply?, hac, ih hσ]
-    | insert a =>
-      simp only [EditScript.apply?] at hσ
-      obtain ⟨w, hw, rfl⟩ := Option.map_eq_some_iff.1 hσ
-      simp [EditScript.apply?, ih hw]
-    | substitute a b =>
-      cases x with
-      | nil => simp [EditScript.apply?] at hσ
-      | cons c x =>
-        simp only [EditScript.apply?] at hσ
-        split_ifs at hσ with hac
-        obtain ⟨w, hw, rfl⟩ := Option.map_eq_some_iff.1 hσ
-        simp [EditScript.apply?, hac, ih hw]
+    rw [List.ofFn_succ, List.flatten_cons, EditScript.cost_append, ih, Fin.sum_univ_succ]
 
 -- A script run on consecutive inputs splits into scripts run on each of them.
 private theorem exists_split [BEq α] {σ : EditScript α} {x y w : List α}
@@ -347,10 +300,10 @@ private theorem exists_pieces [BEq α] :
 theorem editDistance_append_le [BEq α] [LawfulBEq α] (x₁ x₂ y₁ y₂ : List α) :
     (editDistance (x₁ ++ x₂) (y₁ ++ y₂)).ret.distance ≤
       (editDistance x₁ y₁).ret.distance + (editDistance x₂ y₂).ret.distance := by
-  have h := apply?_append (editDistance_script_applies x₁ y₁) (editDistance_script_applies x₂ y₂)
+  have h := (editDistance_script_applies x₁ y₁).append (editDistance_script_applies x₂ y₂)
   calc _ ≤ ((editDistance x₁ y₁).ret.script ++ (editDistance x₂ y₂).ret.script).cost :=
         editDistance_minimal _ _ _ h
-    _ = _ := by rw [cost_append, editDistance_script_cost, editDistance_script_cost]
+    _ = _ := by rw [EditScript.cost_append, editDistance_script_cost, editDistance_script_cost]
 
 -- The edit distance between two patterns is at most the sum of the distances of their parts.
 theorem editDistance_pattern_le [BEq α] [LawfulBEq α] :
@@ -393,75 +346,29 @@ theorem exists_exact_part_of_editDistance_le [BEq α] [LawfulBEq α] {k : ℕ}
   rw [← hpi]
   exact matchAt_of_pattern_eq_extract pieces hab hb hw i
 
-/-! ### Exact matching with backward search -/
-
-private theorem length_sortedRotations' [LinearOrder α] (t : List α) :
-    (sortedRotations t).length = t.length + 1 := by
-  simp [sortedRotations, List.length_mergeSort]
-
-private theorem mem_sortedRotations [LinearOrder α] {t : List α} {i : ℕ} :
-    i ∈ sortedRotations t ↔ i ≤ t.length := by
-  rw [sortedRotations, (List.mergeSort_perm _ _).mem_iff, List.mem_range, Nat.lt_succ_iff]
-
--- A word is a prefix of the rotation of `t ⊥` from position `q ≤ |t|` exactly when it occurs in
--- `t` at `q`.
-private theorem map_coe_prefix_rotate_iff (t P : List α) {q : ℕ} (hq : q ≤ t.length) :
-    P.map (↑) <+: (withSentinel t).rotate q ↔ P <+: t.drop q := by
-  rw [List.rotate_eq_drop_append_take (by simp [withSentinel]; omega), withSentinel,
-    List.drop_append_of_le_length (by simpa using hq), ← List.map_drop, List.append_assoc,
-    List.singleton_append]
-  exact map_coe_prefix_append_bot_cons_iff P (t.drop q) _
-
--- Backward search for `P` on the transform of `T` returns an interval of rows one of which holds
--- the rotation from position `q` of `T`, exactly when `P` occurs in `T` at `q`.
-theorem exists_row_iff_matchAt [LinearOrder α] (T P : List α) (q : ℕ) :
-    (∃ r, (backwardSearch (bwt T) P).1 ≤ r ∧ r < (backwardSearch (bwt T) P).2 ∧
-      (sortedRotations T).getD r 0 = q) ↔ MatchAt P T q := by
-  constructor
-  · rintro ⟨r, h₁, h₂, rfl⟩
-    have hr : r < T.length + 1 := by
-      have := (backwardSearch_bounds (bwt T) P).2
-      rw [length_bwt] at this
-      omega
-    have hr' : r < (sortedRotations T).length := by rwa [length_sortedRotations']
-    have hq : (sortedRotations T).getD r 0 ≤ T.length := by
-      rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hr', Option.getD_some]
-      exact mem_sortedRotations.1 (List.getElem_mem hr')
-    exact ⟨hq, (map_coe_prefix_rotate_iff T P hq).1 ((backwardSearch_spec T P r hr).1 ⟨h₁, h₂⟩)⟩
-  · rintro ⟨hq, hP⟩
-    obtain ⟨r, hr', hrq⟩ := List.getElem_of_mem (mem_sortedRotations.2 hq)
-    have hr : r < T.length + 1 := by rwa [length_sortedRotations'] at hr'
-    have hd : (sortedRotations T).getD r 0 = q := by
-      rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hr', Option.getD_some, hrq]
-    have hspec := (backwardSearch_spec T P r hr).2
-    rw [hd] at hspec
-    obtain ⟨h₁, h₂⟩ := hspec ((map_coe_prefix_rotate_iff T P hq).2 hP)
-    exact ⟨r, h₁, h₂, hd⟩
-
 /-! ### The pigeonhole principle -/
 
 /-- **Pigeonhole principle for approximate pattern matching.** Let $T$ be a text over a linearly
 ordered alphabet, $k$ a natural number and $P = P_0 P_1 \cdots P_k$ a pattern split into $k + 1$
 consecutive, possibly empty, parts, part $P_i$ starting at position $s_i = |P_0 \cdots P_{i-1}|$
-of $P$. Write $\mathrm{BS}(P_i)$ for the row interval $[sp, ep)$ that FM-index backward search for
-$P_i$ returns on the Burrows–Wheeler transform of $T$, and $\mathrm{SA}[r]$ for the position of
-$T$ at which the rotation of $T\bot$ in row $r$ of the sorted rotation matrix starts.
+of $P$. Write $\mathrm{occ}(P_i)$ for the positions of $T$ that the FM index of $T$ reports for
+$P_i$: the entries $\mathrm{SA}[sp], \dots, \mathrm{SA}[ep - 1]$ of the suffix array of $T$ with a
+sentinel appended, for the row interval $[sp, ep)$ that FM-index backward search for $P_i$
+returns on the Burrows–Wheeler transform of $T$.
 
 * Hamming distance: if $j + |P| \le |T|$ and $P$ differs from the factor $T[j, j + |P|)$ in at
   most $k$ positions, then some part $P_i$ occurs exactly in $T$ at the position $j + s_i$ where
-  it lies in that occurrence, and $\mathrm{BS}(P_i)$ holds a row $r$ with
-  $\mathrm{SA}[r] = j + s_i$.
+  it lies in that occurrence, and $j + s_i \in \mathrm{occ}(P_i)$.
 * Edit distance: if $a \le b \le |T|$, the factor $T[a, b)$ is at edit distance at most $k$ from
   $P$ if and only if there are an index $i$ and pieces $W_0, \dots, W_k$ such that
   $T[a, b) = W_0 W_1 \cdots W_k$, $W_i = P_i$, $\sum_l d(P_l, W_l) \le k$ for the edit distance
   $d$, the part $P_i$ occurs exactly in $T$ at the position $q = a + |W_0 \cdots W_{i-1}|$, and
-  $\mathrm{BS}(P_i)$ holds a row $r$ with $\mathrm{SA}[r] = q$.
+  $q \in \mathrm{occ}(P_i)$.
 
-Hence every occurrence with at most $k$ errors is found by matching each part exactly with
-backward search and extending each exact hit approximately to the whole pattern, for edit
-distance with one piece of text for each other part and at most $k$ errors in all; and for edit
-distance every such extension is an occurrence. An empty part occurs at every position
-$q \le |T|$.
+Hence every occurrence with at most $k$ errors is found by matching each part exactly with the
+FM index and extending each exact hit approximately to the whole pattern, for edit distance with
+one piece of text for each other part and at most $k$ errors in all; and for edit distance every
+such extension is an occurrence. An empty part occurs at every position $q \le |T|$.
 
 Source: L. Renders, K. Marchal, J. Fostier, "Dynamic partitioning of search patterns for
 approximate pattern matching using search schemes", iScience 24(7) (2021) 102687, Introduction. -/
@@ -470,24 +377,21 @@ theorem pigeonhole_principle [LinearOrder α] (k : ℕ) (parts : Fin (k + 1) →
     (∀ j, j + (pattern parts).length ≤ T.length →
       HammingLE k ((T.drop j).take (pattern parts).length) (pattern parts) →
       ∃ i, MatchAt (parts i) T (j + partStart parts i) ∧
-        ∃ r, (backwardSearch (bwt T) (parts i)).1 ≤ r ∧
-          r < (backwardSearch (bwt T) (parts i)).2 ∧
-          (sortedRotations T).getD r 0 = j + partStart parts i) ∧
+        j + partStart parts i ∈ SuffixArrayBWT.occurrences T (parts i)) ∧
     ∀ a b, a ≤ b → b ≤ T.length →
       ((editDistance (pattern parts) (T.extract a b)).ret.distance ≤ k ↔
         ∃ i, ∃ pieces : Fin (k + 1) → List α, pattern pieces = T.extract a b ∧
           pieces i = parts i ∧ ∑ l, (editDistance (parts l) (pieces l)).ret.distance ≤ k ∧
           MatchAt (parts i) T (a + partStart pieces i) ∧
-          ∃ r, (backwardSearch (bwt T) (parts i)).1 ≤ r ∧
-            r < (backwardSearch (bwt T) (parts i)).2 ∧
-            (sortedRotations T).getD r 0 = a + partStart pieces i) := by
+          a + partStart pieces i ∈ SuffixArrayBWT.occurrences T (parts i)) := by
   refine ⟨fun j hj h => ?_, fun a b hab hb => ⟨fun h => ?_, ?_⟩⟩
   · obtain ⟨i, hi⟩ := exists_matchAt_of_hammingLE_take_drop parts hj h
-    exact ⟨i, hi, (exists_row_iff_matchAt T (parts i) _).2 hi⟩
+    exact ⟨i, hi, (SuffixArrayBWT.mem_occurrences_iff T _ _).2 ((matchAt_iff _ _ _).1 hi)⟩
   · obtain ⟨i, pieces, hw, hi, hsum, hmatch⟩ :=
       exists_exact_part_of_editDistance_le parts hab hb h
-    exact ⟨i, pieces, hw, hi, hsum, hmatch, (exists_row_iff_matchAt T (parts i) _).2 hmatch⟩
-  · rintro ⟨i, pieces, hw, -, hsum, -, -⟩
+    exact ⟨i, pieces, hw, hi, hsum, hmatch,
+      (SuffixArrayBWT.mem_occurrences_iff T _ _).2 ((matchAt_iff _ _ _).1 hmatch)⟩
+  · rintro ⟨i, pieces, hw, -, hsum, -⟩
     rw [← hw]
     exact (editDistance_pattern_le parts pieces).trans hsum
 
@@ -585,8 +489,9 @@ $P_i$ starting at position $s_i = |P_0 \cdots P_{i-1}|$ of $P$.
   that some search of $\mathcal{S}$ accepts the distribution $e_i = d(P_i, W_i)$, $d$ the edit
   distance.
 
-So every occurrence with at most $k$ errors is reached by some search of the scheme, which
-matches the parts in its order within its bounds on the cumulative number of errors.
+So the errors of every occurrence with at most $k$ errors fall within the bounds of some search
+of the scheme: with the parts taken in that search's order, the cumulative number of errors after
+each step lies between the search's lower and upper bounds for that step.
 
 Source: L. Renders, K. Marchal, J. Fostier, "Dynamic partitioning of search patterns for
 approximate pattern matching using search schemes", iScience 24(7) (2021) 102687, Introduction. -/
