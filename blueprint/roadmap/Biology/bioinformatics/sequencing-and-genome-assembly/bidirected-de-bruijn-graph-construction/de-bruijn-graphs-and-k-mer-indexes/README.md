@@ -9,7 +9,6 @@
 - [De Bruijn hashing for bisulfite read alignment](de-bruijn-hashing-for-bisulfite-read-alignment/README.md)
 - [Decycling-set-based minimizer orders](decycling-set-based-minimizer-orders/README.md)
 - [Distinguishing flanking k-mers](distinguishing-flanking-k-mers/README.md)
-- [Eulertigs: minimum spectrum-preserving string sets](eulertigs-minimum-spectrum-preserving-string-sets/README.md)
 - [Information limits of shotgun assembly](information-limits-of-shotgun-assembly/README.md)
 - [Information requirements of noisy-read assembly](information-requirements-of-noisy-read-assembly/README.md)
 - [Irreducible suffix–prefix matches](irreducible-suffix-prefix-matches/README.md)

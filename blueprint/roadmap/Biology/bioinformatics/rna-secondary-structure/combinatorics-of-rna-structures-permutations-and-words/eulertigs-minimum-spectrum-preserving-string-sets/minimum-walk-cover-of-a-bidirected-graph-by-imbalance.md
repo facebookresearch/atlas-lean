@@ -11,8 +11,8 @@
 
 ## Proof depends on
 
-- [Euler circuit criterion for directed multigraphs](../../../../../../ComputerScience/graph-algorithms/traversal-and-connectivity/hierholzer-s-algorithm-for-euler-circuits/exists-is-euler-circuit-iff.md)
-- [Hierholzer's algorithm finds Euler circuits in directed multigraphs](../../../../../../ComputerScience/graph-algorithms/traversal-and-connectivity/hierholzer-s-algorithm-for-euler-circuits/hierholzer-is-euler-circuit.md)
+- [Euler circuit criterion for directed multigraphs](../../../../../ComputerScience/graph-algorithms/traversal-and-connectivity/hierholzer-s-algorithm-for-euler-circuits/exists-is-euler-circuit-iff.md)
+- [Hierholzer's algorithm finds Euler circuits in directed multigraphs](../../../../../ComputerScience/graph-algorithms/traversal-and-connectivity/hierholzer-s-algorithm-for-euler-circuits/hierholzer-is-euler-circuit.md)
 
 ## Expansion
 
