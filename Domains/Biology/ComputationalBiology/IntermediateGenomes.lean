@@ -260,7 +260,7 @@ theorem numCycles_dcj_le (hX : Function.Involutive X) (hY : Function.Involutive 
   have c1 := ConnectedComponent.card_le_card_of_le hle
   rw [StatMech.Lattice.card_components_sup_edge_of_reachable _ _ _ h3] at c1
   have c2 := card_le_card_sup_edge_add_one G' p (X p)
-  show Nat.card G'.ConnectedComponent ≤ Nat.card G.ConnectedComponent + 1
+  change Nat.card G'.ConnectedComponent ≤ Nat.card G.ConnectedComponent + 1
   omega
 
 -- If `{p, X p}` is an adjacency of `X` but not of `Y`, the DCJ on `Y` that creates it (cutting
@@ -364,7 +364,7 @@ theorem numCycles_dcj_split (hX : Function.Involutive X) (hY : Function.Involuti
   have c1 := StatMech.Lattice.card_components_sup_edge_of_reachable G _ _ hr1
   rw [heq, StatMech.Lattice.card_components_sup_edge_of_reachable _ _ _ hr2] at c1
   have c2 := StatMech.Lattice.card_components_sup_edge_of_not_reachable G' _ _ hnr
-  show Nat.card G'.ConnectedComponent = Nat.card G.ConnectedComponent + 1
+  change Nat.card G'.ConnectedComponent = Nat.card G.ConnectedComponent + 1
   omega
 
 omit [DecidableEq V] in
@@ -697,7 +697,8 @@ theorem exists_walk_of_reachable [Finite V] (hA : Function.Involutive A)
 
 omit [DecidableEq V] in
 -- A path along the walk avoiding the deleted vertices.
-theorem delGraph_reachable_walk (hAf : ∀ v, A v ≠ v) (hBf : ∀ v, B v ≠ v) {W : V → Prop} {a b : ℕ} (hab : a ≤ b)
+theorem delGraph_reachable_walk (hAf : ∀ v, A v ≠ v) (hBf : ∀ v, B v ≠ v) {W : V → Prop}
+    {a b : ℕ} (hab : a ≤ b)
     (hW : ∀ i, a ≤ i → i ≤ b → ¬ W (walk A B v i)) :
     (delGraph A B W).Reachable (walk A B v a) (walk A B v b) := by
   induction b, hab using Nat.le_induction with
@@ -1298,6 +1299,7 @@ end Small
 
 /-! ### The cycle inequality -/
 
+omit [DecidableEq V] in
 -- For a genome `M` covering all vertices whose adjacencies lie within cycles of `A ∪ B`,
 -- `c(A, M) + c(M, B) ≤ n + c(A, B)` (with `2n = |V|`), with equality exactly when the chords
 -- of `M` do not cross (Feijão 2015, Lemmas 2 and 3). The proof contracts a chord of `M` that is
@@ -1310,6 +1312,7 @@ theorem cycle_inequality [Finite V] : ∀ (m : ℕ) (A B M : V → V), Function.
     2 * (numCycles A M + numCycles M B) ≤ Nat.card V + 2 * numCycles A B ∧
       (2 * (numCycles A M + numCycles M B) = Nat.card V + 2 * numCycles A B ↔
         NoncrossingChords A B M) := by
+  classical
   intro m
   induction m using Nat.strong_induction_on with
   | _ m ih =>
@@ -1437,7 +1440,8 @@ theorem chain_split {α : Type*} {R : α → α → Prop} {M Y : α} :
 
 omit [DecidableEq V] in
 -- Two chains, from `X` to `M` and from `M` to `Y`, join into one.
-theorem chain_join {α : Type*} {R : α → α → Prop} {M : α} (l₂ : List α) (hc₂ : (M :: l₂).IsChain R) :
+theorem chain_join {α : Type*} {R : α → α → Prop} {M : α} (l₂ : List α)
+    (hc₂ : (M :: l₂).IsChain R) :
     ∀ (l₁ : List α) (X : α), (X :: l₁).IsChain R → (X :: l₁).getLast? = some M →
       (X :: (l₁ ++ l₂)).IsChain R ∧ (X :: (l₁ ++ l₂)).getLast? = (M :: l₂).getLast? := by
   intro l₁
@@ -1533,15 +1537,18 @@ section Position
 
 variable {A B : V → V} {v : V}
 
+omit [DecidableEq V] in
 open Classical in
 -- The position of `u` on the walk from `v`.
 noncomputable def pos (A B : V → V) (v u : V) : ℕ :=
   if h : ∃ k < 2 * halfLen A B v, walk A B v k = u then Nat.find h else 0
 
+omit [DecidableEq V] in
 -- A chord diagram read in positions along the walk from `v`.
 noncomputable def toPositions (A B : V → V) (v : V) (N : V → V) : ℕ → ℕ := fun i =>
   if i < 2 * halfLen A B v then pos A B v (N (walk A B v i)) else i
 
+omit [DecidableEq V] in
 open Classical in
 -- A matching of positions drawn on the cycle through `v`.
 noncomputable def ofPositions (A B : V → V) (v : V) (f : ℕ → ℕ) : V → V := fun u =>
@@ -1561,10 +1568,12 @@ theorem pos_walk [Finite V] (hA : Function.Involutive A) (hAf : ∀ v, A v ≠ v
   obtain ⟨h1, h2⟩ := pos_spec (v := v) hA hB (reachable_walk hAf hBf k)
   exact walk_injOn hA hAf hB hBf h1 hk h2
 
+omit [DecidableEq V] in
 -- The cycle through `v` has `2 halfLen A B v` vertices.
 theorem card_supp [Finite V] (hA : Function.Involutive A) (hAf : ∀ v, A v ≠ v)
     (hB : Function.Involutive B) (hBf : ∀ v, B v ≠ v) :
     Nat.card ((breakpointGraph A B).connectedComponentMk v).supp = 2 * halfLen A B v := by
+  classical
   rw [← Nat.card_fin (2 * halfLen A B v)]
   refine Nat.card_congr
     { toFun := fun u => ⟨pos A B v u, (pos_spec hA hB ((ConnectedComponent.mem_supp_iff _ _).1
@@ -1754,11 +1763,13 @@ theorem isChordDiagramOn_of_isNCMatching [Finite V] (hA : Function.Involutive A)
       rw [hf.invol b hyb] at this
       exact this
 
+omit [DecidableEq V] in
 -- The non-crossing chord diagrams on the cycle through `v` are counted by `C_{halfLen}`.
 theorem card_chordDiagramOn [Finite V] (hA : Function.Involutive A) (hAf : ∀ v, A v ≠ v)
     (hB : Function.Involutive B) (hBf : ∀ v, B v ≠ v) (v : V) :
     Nat.card {N // IsChordDiagramOn A B ((breakpointGraph A B).connectedComponentMk v) N} =
       catalan (halfLen A B v) := by
+  classical
   set G := breakpointGraph A B
   have hK : ∀ u, G.connectedComponentMk u = G.connectedComponentMk v ↔ G.Reachable v u :=
     fun u => by rw [ConnectedComponent.eq]; exact ⟨fun h => h.symm, fun h => h.symm⟩
@@ -1874,13 +1885,16 @@ theorem card_isICSIntermediate [Fintype V] (hA : Function.Involutive A) (hAf : �
       exact ⟨hM, (isICSIntermediate_iff hA hAf hB hBf hM).1 h⟩
     · rintro ⟨hM, h⟩
       exact (isICSIntermediate_iff hA hAf hB hBf hM).2 h
-  let e2 : {M // P M} ≃ ∀ K : (breakpointGraph A B).ConnectedComponent, {N // IsChordDiagramOn A B K N} :=
-    { toFun := fun M K => ⟨fun u => if (breakpointGraph A B).connectedComponentMk u = K then M.1 u else u, by
+  let e2 : {M // P M} ≃
+      ∀ K : (breakpointGraph A B).ConnectedComponent, {N // IsChordDiagramOn A B K N} :=
+    { toFun := fun M K =>
+      ⟨fun u => if (breakpointGraph A B).connectedComponentMk u = K then M.1 u else u, by
         have hinv : Function.Involutive M.1 := M.2.1
         have hMf : ∀ v, M.1 v ≠ v := M.2.2.1
         have hin : ∀ v, (breakpointGraph A B).Reachable v (M.1 v) := M.2.2.2.1
         have hNC : NoncrossingChords A B M.1 := M.2.2.2.2
-        have hcomp : ∀ u, (breakpointGraph A B).connectedComponentMk (M.1 u) = (breakpointGraph A B).connectedComponentMk u :=
+        have hcomp : ∀ u, (breakpointGraph A B).connectedComponentMk (M.1 u) =
+            (breakpointGraph A B).connectedComponentMk u :=
           fun u => ConnectedComponent.eq.2 (hin u).symm
         refine ⟨fun u => ?_, fun u hu => ?_, fun u hu => ?_, ?_⟩
         · by_cases hu : (breakpointGraph A B).connectedComponentMk u = K
@@ -1899,16 +1913,19 @@ theorem card_isICSIntermediate [Fintype V] (hA : Function.Involutive A) (hAf : �
           exact hNC x y (hMf x) (hMf y) hyx hyMx hxy⟩
       invFun := fun Ns => ⟨fun u => (Ns ((breakpointGraph A B).connectedComponentMk u)).1 u, by
         have hon : ∀ u, (Ns ((breakpointGraph A B).connectedComponentMk u)).1 u ≠ u ∧
-            (breakpointGraph A B).connectedComponentMk ((Ns ((breakpointGraph A B).connectedComponentMk u)).1 u) =
+            (breakpointGraph A B).connectedComponentMk
+              ((Ns ((breakpointGraph A B).connectedComponentMk u)).1 u) =
               (breakpointGraph A B).connectedComponentMk u := fun u => (Ns _).2.2.1 u rfl
         refine ⟨fun u => ?_, fun u => (hon u).1, fun u => ?_, ?_⟩
-        · have h1 := congrArg (fun K => (Ns K).1 ((Ns ((breakpointGraph A B).connectedComponentMk u)).1 u)) (hon u).2
+        · have h1 := congrArg
+            (fun K => (Ns K).1 ((Ns ((breakpointGraph A B).connectedComponentMk u)).1 u)) (hon u).2
           beta_reduce
           rw [h1]
           exact (Ns _).2.1 u
         · exact (ConnectedComponent.eq.1 (hon u).2).symm
         · intro x y hx hy hyx hyMx hxy
-          have hxy' : (breakpointGraph A B).connectedComponentMk y = (breakpointGraph A B).connectedComponentMk x :=
+          have hxy' : (breakpointGraph A B).connectedComponentMk y =
+              (breakpointGraph A B).connectedComponentMk x :=
             ConnectedComponent.eq.2 hxy.symm
           beta_reduce at hx hy hyMx ⊢
           rw [hxy'] at hy ⊢
