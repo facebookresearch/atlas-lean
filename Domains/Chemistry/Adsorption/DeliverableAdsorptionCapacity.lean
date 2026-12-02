@@ -13,14 +13,17 @@ public import Mathlib.Analysis.Real.Sqrt
 /-!
 # Deliverable adsorption capacity
 
-A store charged at `(p_max, T₁)` and discharged to `(p_min, T₂)` delivers
-`q p_max T₁ - q p_min T₂`. Physical operation has `0 ≤ p_min < p_max` and positive absolute
-temperatures; `q` must denote total uptake at both endpoints or excess uptake at both. The
-same-temperature difference is the isothermal capacity. Both formulas are defined on all reals.
+Let `q p T` be the equilibrium uptake at pressure `p` and temperature `T`. A store charged at
+`(p_max, T₁)` and discharged to `(p_min, T₂)` delivers `q p_max T₁ - q p_min T₂`. Physical
+operation has `0 ≤ p_min < p_max` and positive absolute temperatures; `q` must denote total
+uptake at both endpoints or excess uptake at both. The same-temperature difference is the
+isothermal capacity. Both formulas are defined on all reals.
 
-On `0 ≤ p_min ≤ p_max`, a nondecreasing isotherm gives nonnegative capacity; a strictly
-increasing one gives positive capacity if `p_min < p_max`. Capacity increases weakly with
-charging pressure and decreases weakly with discharge pressure on the nonnegative half-line.
+At fixed `T`, if the isotherm `p ↦ q p T` is nondecreasing on `[0, ∞)`, isothermal capacity is
+nonnegative for `0 ≤ p_min ≤ p_max`. Under that same hypothesis, raising the charging pressure
+cannot decrease capacity, and raising the discharge pressure cannot increase it, when the varied
+pressure is nonnegative and the other endpoint is held fixed. If instead the isotherm is strictly
+increasing on `[0, ∞)` and `0 ≤ p_min < p_max`, isothermal capacity is strictly positive.
 Nonnegative residual uptake bounds capacity by charged uptake, strictly for a positive residual.
 Swing differences add across any intermediate state. If heating at discharge reduces the residual
 uptake, the heated swing delivers at least as much as the isothermal one.
@@ -38,14 +41,16 @@ Source: L. Zhang et al., [*Fundamentals of hydrogen storage in nanoporous materi
 namespace Domains.Chemistry.Adsorption.DeliverableAdsorptionCapacity
 
 /-- The temperature-pressure swing delivers `q p_max T₁ - q p_min T₂`. This difference is defined
-for all real inputs. Its physical interpretation requires `0 ≤ p_min < p_max`, `0 < T₁`, `0 < T₂`,
-and the same uptake convention (total or excess) at charge and discharge. -/
+for all real inputs. In a physical swing, `q p T` is the equilibrium uptake at pressure `p` and
+absolute temperature `T`, with `0 ≤ p_min < p_max`, `0 < T₁`, and `0 < T₂`. Both endpoints use
+the same uptake convention: total at both or excess at both. -/
 noncomputable def swingDeliverableCapacity (q : ℝ → ℝ → ℝ) (p_max T₁ p_min T₂ : ℝ) : ℝ :=
   q p_max T₁ - q p_min T₂
 
-/-- At a common temperature `T`, the swing difference is `q p_max T - q p_min T`. It is a total
-real formula; a physical isothermal discharge requires `0 ≤ p_min < p_max`, `0 < T`, and either
-total uptake at both pressures or excess uptake at both. -/
+/-- At a common temperature `T`, isothermal capacity is `q p_max T - q p_min T` for all real
+inputs. In a physical discharge, `q p T` is the equilibrium uptake at pressure `p` and absolute
+temperature `T`, with `0 ≤ p_min < p_max` and `0 < T`. Both pressure readings must use total
+uptake or both must use excess uptake. -/
 noncomputable def isothermalDeliverableCapacity (q : ℝ → ℝ → ℝ) (p_max p_min T : ℝ) : ℝ :=
   swingDeliverableCapacity q p_max T p_min T
 
