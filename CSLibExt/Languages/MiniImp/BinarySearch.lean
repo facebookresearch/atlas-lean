@@ -48,8 +48,8 @@ def body (xs : Array Nat) (key : Nat) : Stmt :=
         (.assign "lo" (.add (.var "mid") (.lit 1)))
         (.assign "hi" (.var "mid"))))
 
-/-- Bounds plus a simulation equation. The equation is established at entry,
-not assumed. -/
+/-- Bounds plus a simulation equation. The equation is established at entry
+(`invariant_initial`), not assumed. -/
 def invariant (xs : Array Nat) (key : Nat) (s : State) : Prop :=
   ∃ (hlohi : s "lo" ≤ s "hi") (hhi : s "hi" ≤ xs.size),
     (lowerBound.loop xs key (s "lo") (s "hi") hlohi hhi).ret =
@@ -132,8 +132,8 @@ private theorem step_reference (xs : Array Nat) (key : Nat) (s : State)
     simp only [stepState, ite_eq_right hc']
     simp [State.update, mid]
 
-/-- The concrete body VC both checks the read and preserves the simulation
-invariant. -/
+/-- In a state satisfying the invariant and the loop guard `lo < hi`, the concrete body VC
+holds: it both checks the read and preserves the simulation invariant. -/
 theorem body_vc (xs : Array Nat) (key : Nat) (s : State)
     (hI : invariant xs key s) (hb : beval guard s) :
     wp (body xs key) (invariant xs key) s := by
@@ -251,8 +251,8 @@ theorem run_eq_lowerBound (xs : Array Nat) (key : Nat) :
   simp only [run, ht, Option.map_some]
   exact congrArg some (bigStep_eq_lowerBound (exec_sound ht))
 
-/-- The executable demo always succeeds and satisfies the sorted lower-bound
-contract. -/
+/-- For an array sorted in nondecreasing order, the executable demo always succeeds and
+satisfies the sorted lower-bound contract. -/
 theorem total_correct (xs : Array Nat) (key : Nat) (s : State)
     (hs : xs.Pairwise (fun a b => a ≤ b)) :
     ∃ t, exec (xs.size + 7) (program xs key) s = some t ∧
@@ -262,7 +262,8 @@ theorem total_correct (xs : Array Nat) (key : Nat) (s : State)
   obtain ⟨t, ht⟩ := program_exec_success xs key s
   exact ⟨t, ht, exec_sound ht, bigStep_spec hs (exec_sound ht)⟩
 
-/-- Actual body transitions preserve the established ghost invariant. -/
+/-- When the loop guard `lo < hi` holds, actual body transitions preserve the established ghost
+invariant. -/
 theorem body_preserves {xs : Array Nat} {key : Nat} {s t : State}
     (hI : invariant xs key s) (hb : beval guard s)
     (h : BigStep (body xs key) s t) : invariant xs key t :=
@@ -349,17 +350,17 @@ theorem program_reads_eq_time (xs : Array Nat) (key fuel : Nat) (s : State)
       show xs.size + 5 ≤ fuel - 3 + 1 by omega)
   simpa [u, State.update, lowerBound] using h
 
-/-- The actual read count is logarithmic, by the canonical cost theorem.
-This bound does not require sorted input. -/
+/-- With fuel at least `xs.size + 7`, the actual read count is logarithmic, by the canonical
+cost theorem. This bound does not require sorted input. -/
 theorem program_reads_le (xs : Array Nat) (key fuel : Nat) (s : State)
     (hbudget : xs.size + 7 ≤ fuel) :
     (execReads fuel (program xs key) s).time ≤ Nat.clog 2 (xs.size + 1) := by
   rw [program_reads_eq_time xs key fuel s hbudget]
   exact lowerBound_time_le xs key
 
-/-- A replayable composition of execution, operational read adequacy, exact
-canonical cost, logarithmic bound, generated VC, Hoare triple and sorted
-result specification. `ReadSteps.erase` also supplies the original BigStep
+/-- For an array sorted in nondecreasing order, a replayable composition of execution,
+operational read adequacy, exact canonical cost, logarithmic bound, generated VC, Hoare triple
+and sorted result specification. `ReadSteps.erase` also supplies the original BigStep
 with bounds-certified reads. Fuel depends only on the input size. -/
 theorem verified_read_cost (xs : Array Nat) (key : Nat) (s : State)
     (hs : xs.Pairwise (fun a b => a ≤ b)) :

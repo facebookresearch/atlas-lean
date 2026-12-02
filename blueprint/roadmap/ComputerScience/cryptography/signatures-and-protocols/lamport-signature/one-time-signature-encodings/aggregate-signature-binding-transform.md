@@ -9,7 +9,7 @@ An aggregate valid for two distinct pairs carries one appended digest equal to t
 ## Depends on
 
 - [Signature scheme](../../../security-games/generic-security-games/sig-scheme.md)
-- [Collision resistance and target collision resistance](../../../hash-functions/collision-resistance-and-target-collision-resistance.md)
+- [Collision resistance](../../../security-games/collision-resistant-and-target-collision-resista/collision-resistant.md)
 
 ## Sources
 
