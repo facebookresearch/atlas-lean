@@ -66,12 +66,23 @@ variable {R : Type u}
 
 /-! ### Conditions on functions on intervals -/
 
--- The quadrangle inequality for `f` on the intervals `0 ≤ i ≤ j ≤ n`.
+/-- **The quadrangle inequality.** Let $R$ be a type with an addition and a relation $\le$, and
+let $n$ be a natural number. A function $f$ on the intervals $0 \le i \le j \le n$, given as a
+function $f : \mathbb{N} \to \mathbb{N} \to R$ of which only the values $f(i, j)$ with
+$i \le j \le n$ are used, satisfies the quadrangle inequality if
+$$f(i, j) + f(i', j') \le f(i, j') + f(i', j)$$
+whenever $i \le i' \le j \le j' \le n$. Source: F. F. Yao, "Efficient Dynamic Programming Using
+Quadrangle Inequalities", STOC 1980. -/
 @[expose] public def QuadrangleInequality [Add R] [LE R] (n : ℕ) (f : ℕ → ℕ → R) : Prop :=
   ∀ ⦃i i' j j' : ℕ⦄, i ≤ i' → i' ≤ j → j ≤ j' → j' ≤ n →
     f i j + f i' j' ≤ f i j' + f i' j
 
--- Monotonicity of `f` on the intervals `0 ≤ i ≤ j ≤ n`, ordered by inclusion.
+/-- **Monotonicity on intervals.** Let $R$ be a type with a relation $\le$, and let $n$ be a
+natural number. A function $f$ on the intervals $0 \le i \le j \le n$, given as a function
+$f : \mathbb{N} \to \mathbb{N} \to R$ of which only the values $f(i, j)$ with $i \le j \le n$ are
+used, is monotone on intervals if $f(i', j) \le f(i, j')$ whenever $[i', j] \subseteq [i, j']$ for
+intervals $[i', j]$ and $[i, j']$ of $[0, n]$, that is, whenever $i \le i' \le j \le j' \le n$.
+Source: F. F. Yao, "Efficient Dynamic Programming Using Quadrangle Inequalities", STOC 1980. -/
 @[expose] public def MonotoneOnIntervals [LE R] (n : ℕ) (f : ℕ → ℕ → R) : Prop :=
   ∀ ⦃i i' j j' : ℕ⦄, i ≤ i' → i' ≤ j → j ≤ j' → j' ≤ n → f i' j ≤ f i j'
 
@@ -149,8 +160,14 @@ end Recurrence
 
 /-! ### The largest optimal root -/
 
--- For `i < j`, the largest `k` with `i < k ≤ j` minimizing
--- `intervalCost w i (k - 1) + intervalCost w k j` over `i < k ≤ j`.
+/-- **The largest optimal root.** Let $R$ be a linearly ordered type with an addition and a zero,
+let $w : \mathbb{N} \to \mathbb{N} \to R$, and let $c$ be the interval recurrence with weight $w$:
+$c(i, i) = 0$ and $c(i, j) = w(i, j) + \min_{i < k \le j} \big(c(i, k - 1) + c(k, j)\big)$ for
+$i < j$. For $i < j$, the largest optimal root $K(i, j)$ is the largest minimizing root: the
+largest $k$ with $i < k \le j$ such that
+$$c(i, k - 1) + c(k, j) \le c(i, k' - 1) + c(k', j)$$
+for every $k'$ with $i < k' \le j$. It is defined only for $i < j$. Source: F. F. Yao, "Efficient
+Dynamic Programming Using Quadrangle Inequalities", STOC 1980. -/
 public def largestOptimalRoot [Add R] [Zero R] [LinearOrder R] (w : ℕ → ℕ → R) (i j : ℕ)
     (h : i < j) : ℕ :=
   ((Finset.Ioc i j).filter fun k => ∀ k' ∈ Finset.Ioc i j,
@@ -176,7 +193,7 @@ public theorem largestOptimalRoot_mem (w : ℕ → ℕ → R) {i j : ℕ} (h : i
     largestOptimalRoot w i j h ∈ Finset.Ioc i j :=
   (Finset.mem_filter.mp (largestOptimalRoot_mem_filter w h)).1
 
-public theorem largestOptimalRoot_le (w : ℕ → ℕ → R) {i j : ℕ} (h : i < j) {k : ℕ}
+public theorem largestOptimalRoot_minimizes (w : ℕ → ℕ → R) {i j : ℕ} (h : i < j) {k : ℕ}
     (hk : k ∈ Finset.Ioc i j) :
     intervalCost w i (largestOptimalRoot w i j h - 1) +
         intervalCost w (largestOptimalRoot w i j h) j ≤
@@ -189,7 +206,7 @@ public theorem intervalCost_eq_largestOptimalRoot (w : ℕ → ℕ → R) {i j :
   rw [intervalCost_of_lt w h]
   congr 1
   exact le_antisymm (Finset.inf'_le _ (largestOptimalRoot_mem w h))
-    (Finset.le_inf' _ _ fun k hk => largestOptimalRoot_le w h hk)
+    (Finset.le_inf' _ _ fun k hk => largestOptimalRoot_minimizes w h hk)
 
 public theorem le_largestOptimalRoot (w : ℕ → ℕ → R) {i j : ℕ} (h : i < j) {k : ℕ}
     (hk : k ∈ Finset.Ioc i j)
@@ -202,7 +219,13 @@ end Root
 
 /-! ### Knuth's weight and the weighted search cost -/
 
--- Knuth's weight: `knuthWeight p q i j = ∑_{i < k ≤ j} p k + ∑_{i ≤ g ≤ j} q g`.
+/-- **Knuth's weight.** Let $R$ be an additive commutative monoid and let
+$p, q : \mathbb{N} \to R$, the key weights $p_k$ and the gap weights $q_g$. Knuth's weight is the
+function on pairs of natural numbers
+$$w(i, j) = \sum_{i < k \le j} p_k + \sum_{i \le g \le j} q_g,$$
+both sums being empty, so $w(i, j) = 0$, when $j < i$. Sources: D. E. Knuth, "Optimum Binary
+Search Trees", Acta Informatica 1 (1971); F. F. Yao, "Efficient Dynamic Programming Using
+Quadrangle Inequalities", STOC 1980. -/
 @[expose] public def knuthWeight [AddCommMonoid R] (p q : ℕ → R) (i j : ℕ) : R :=
   ∑ k ∈ Finset.Ioc i j, p k + ∑ g ∈ Finset.Icc i j, q g
 
@@ -225,8 +248,18 @@ end Root
       gapSearchCost q (depth + 1) first left +
         gapSearchCost q (depth + 1) (first + left.numLeaves) right
 
--- Knuth's weighted search cost of a binary tree whose nodes are labelled by `Fin n`, the node
--- labelled `k` holding the key `k + 1`.
+/-- **Weighted search cost of a binary search tree.** Let $R$ be an additive commutative monoid,
+let $n$ be a natural number, and let $p, q : \mathbb{N} \to R$. Let $T$ be a binary tree whose
+nodes are labelled by elements of $\{0, \dots, n - 1\}$, the node labelled $k$ standing for the
+key $k + 1$. With the root at depth $0$, the weighted search cost of $T$ is
+$$\sum_{v} (d_v + 1)\, p_{k_v + 1} + \sum_{g} \ell_g\, q_g,$$
+where $v$ runs over the nodes of $T$, $k_v$ is the label of $v$ and $d_v$ its depth, $\ell_g$ is
+the depth of the $g$-th empty subtree of $T$ from the left (counting from $0$), and $m\, x$ is
+the $m$-fold sum of $x$ in $R$. When the inorder traversal of $T$ is $0, 1, \dots, n - 1$, so that
+$T$ is a binary search tree on the keys $1, \dots, n$ with $n + 1$ empty subtrees, this is
+$\sum_{k=1}^{n} (d_k + 1)\, p_k + \sum_{g=0}^{n} \ell_g\, q_g$, where $d_k$ is the depth of the
+key $k$. Sources: D. E. Knuth, "Optimum Binary Search Trees", Acta Informatica 1 (1971);
+F. F. Yao, "Efficient Dynamic Programming Using Quadrangle Inequalities", STOC 1980. -/
 @[expose] public def weightedSearchCost [AddCommMonoid R] {n : ℕ} (p q : ℕ → R)
     (tree : BinaryTree (Fin n)) : R :=
   keySearchCost p 0 tree + gapSearchCost q 0 0 tree
@@ -393,7 +426,9 @@ end Table
 tree.** Let $R$ be a linearly ordered cancellative additive commutative monoid, let $n$ be a
 natural number, and let $p, q : \mathbb{N} \to R$, of which only the key weights
 $p_1, \dots, p_n$ and the gap weights $q_0, \dots, q_n$ are used. Let $c$ be the interval
-recurrence with Knuth's weight $w(i, j) = \sum_{i < k \le j} p_k + \sum_{i \le g \le j} q_g$.
+recurrence with Knuth's weight $w(i, j) = \sum_{i < k \le j} p_k + \sum_{i \le g \le j} q_g$:
+$c(i, i) = 0$ and $c(i, j) = w(i, j) + \min_{i < k \le j} \big(c(i, k - 1) + c(k, j)\big)$ for
+$i < j$.
 Consider the binary trees whose nodes are labelled by $0, \dots, n - 1$ and whose inorder
 traversal is $0, 1, \dots, n - 1$: binary search trees on the keys $1, \dots, n$, the node
 labelled $k - 1$ holding the key $k$. Such a tree has $n + 1$ empty subtrees. With the root at
