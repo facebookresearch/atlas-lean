@@ -20,6 +20,12 @@ import Mathlib.Topology.Algebra.GroupWithZero
 
 For a quasi-arithmetical compact set, `isQuasiArithmeticalCompactSet_layer_index` shows that
 the exponent of a ratio power and the layer of the corresponding fraction determine an invariant.
+
+## References
+
+* J. Arias de Reyna, *Arithmetical Self-Similar Compact Sets*, INTEGERS 24 (2024), Article A21,
+  pp. 1–22, Definition 1 (p. 3) and Propositions 2, 5 and 6 (pp. 3, 5–6).
+  https://doi.org/10.5281/zenodo.10680405
 -/
 
 namespace MetaMathlibExt
@@ -43,6 +49,11 @@ Source: J. Arias de Reyna, *Arithmetical Self-Similar Compact Sets*, INTEGERS 24
 public def IsSelfSimilarCompactSet (K : Set ℝ) (μ : ℕ) (ρ : ℝ) : Prop :=
   1 < ρ ∧ K.Nonempty ∧ IsCompact K ∧ K ⊆ Set.Ici 0 ∧ K.WellFoundedOn (· > ·) ∧
     ρ • derivedSet^[μ] K = K
+
+/-- **Positivity of the ratio.** The ratio of a self-similar compact set is positive. -/
+public theorem IsSelfSimilarCompactSet.ratio_pos {K : Set ℝ} {μ : ℕ} {ρ : ℝ}
+    (hK : IsSelfSimilarCompactSet K μ ρ) : 0 < ρ :=
+  zero_lt_one.trans hK.1
 
 /-- **Self-similarity equation.** If $K \subseteq \mathbb{R}$ is a self-similar compact set of
 module $\mu$ and ratio $\rho$, then $\rho K^{(\mu)} = K$, where $K^{(\mu)}$ is the $\mu$-th derived
