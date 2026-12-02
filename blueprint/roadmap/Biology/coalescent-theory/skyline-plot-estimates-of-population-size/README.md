@@ -1,4 +1,5 @@
 # Skyline plot estimates of population size
+- [Skygrid multilocus coalescent model](skygrid-multilocus-coalescent-model.md)
 
 ## The skyline estimator
 
@@ -28,3 +29,5 @@
 - [Gaussian process inference of population size trajectories](gaussian-process-inference-of-population-size-trajectories/README.md)
 - [IBD-based estimation of recent effective population size](ibd-based-estimation-of-recent-effective-size/README.md)
 - [Forward-backward coalescent with competitive interactions](forward-backward-coalescent-with-competitive-interactions/README.md)
+- [Classical, generalized and heterochronous skyline estimates](grouped-skyline-and-bayesian-skyline.md)
+- [Smoothed skyline models: skyride and skygrid](smoothed-skyline-skyride-skygrid.md)

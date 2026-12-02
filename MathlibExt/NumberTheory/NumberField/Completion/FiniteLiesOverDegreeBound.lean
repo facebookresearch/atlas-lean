@@ -48,7 +48,7 @@ Source-to-API map:
   `adicCompletionMap v w`).
 * The Lean proof uses
   `w.denseRange_algebraMap L` for density of the global field in its
-  completion, and `Submodule.closed_of_finiteDimensional` for closedness
+  completion, and `Submodule.isClosed_of_finiteDimensional` for closedness
   of the range of the tensor-product lift.
 * The dense-range plus closed finite-dimensional range argument establishing
   surjectivity of that lift adapts the construction used by the pinned Mathlib
@@ -97,7 +97,7 @@ theorem finrank_adicCompletion_le :
     exact ⟨1 ⊗ₜ l, by simp [Φ, Algebra.algHom]⟩
   have h_surjective : Function.Surjective Φ := by
     rw [← Set.range_eq_univ, ← Φ.coe_range,
-      ← Φ.range.closed_of_finiteDimensional.closure_eq]
+      ← Φ.range.isClosed_of_finiteDimensional.closure_eq]
     exact h_dense.closure_range
   calc
     Module.finrank (v.adicCompletion K) (w.adicCompletion L) ≤
