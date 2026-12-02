@@ -12201,6 +12201,7 @@
   "Domains/Chemistry/MineralProcessing/TwoProductFormula": {"to": "Chemistry/amounts-and-stoichiometry", "title": "Mineral-processing balances"},
   "Domains/Chemistry/ParticleBalances/AggregationBreakage": {"to": "Chemistry/chemical-kinetics", "title": "Particle population balances"},
   "Domains/Chemistry/ParticleBalances/SizeIndependentGrowth": {"to": "Chemistry/chemical-kinetics", "title": "Particle population balances"},
+  "Domains/Chemistry/ParticleBalances/TwoPivot": {"to": "Chemistry/chemical-kinetics", "title": "Particle population balances"},
   "Domains/Chemistry/ProcessBalances/MixerSplitter": {"to": "Chemistry/amounts-and-stoichiometry", "title": "Process material balances"},
   "Domains/Chemistry/ProcessBalances/ProductionSequence": {"to": "Chemistry/amounts-and-stoichiometry", "title": "Process material balances"},
   "Domains/Chemistry/ProcessBalances/SpeciesBalanceScaling": {"to": "Chemistry/amounts-and-stoichiometry", "title": "Process material balances"},
