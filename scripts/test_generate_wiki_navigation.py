@@ -410,6 +410,19 @@ This section studies the distances determined by finite point configurations.
                                              "MathlibExt/B": {**other, "to": "Field/g"}}),
                          {("Field/f", "Topic"): "group-basics"})
 
+    def test_a_named_folder_takes_no_address_a_page_or_the_ledger_holds(self):
+        folders = {("Field/f", "Topic"): "home"}
+        files = {"Field/f/README.md", "Field/f/part-02/README.md"}
+
+        def parts(to):
+            return ["Field/f/part-02"] if to == "Field/f" else []
+        self.assertEqual(wiki.occupied_folders(folders, files.__contains__, parts), [])
+        for occupied, retired in (({"Field/f/home.md"}, set()), ({"Field/f/part-02/home.md"}, set()),
+                                  (set(), {"Field/f/home"}), (set(), {"Field/f/part-02/home"})):
+            with self.subTest(occupied=occupied, retired=retired):
+                found = wiki.occupied_folders(folders, (files | occupied).__contains__, parts, retired)
+                self.assertEqual(len(found), 1)
+
     def test_no_page_takes_the_name_of_its_folder_page(self):
         index, readme = _target(0), _target(1)
         index.slug, readme.slug = "index", "readme"
