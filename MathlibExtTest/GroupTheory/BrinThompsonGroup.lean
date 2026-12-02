@@ -61,7 +61,7 @@ example : flip true 2 ∈ group 2 := by
     simp
 
 -- A homeomorphism that complements the entire tail is not a prefix replacement in rank one.
-example : flip false 1 ∉ ThompsonV := by
+example : flip false 1 ∉ thompsonV := by
   intro hf
   let z : Cube 1 := fun _ _ ↦ false
   obtain ⟨a, b, h⟩ := mem_group_iff.mp hf z
