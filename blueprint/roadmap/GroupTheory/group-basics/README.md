@@ -20,4 +20,5 @@ Group axioms and homomorphisms, subgroups and their lattice, cosets and index, n
 - [Congruence modulo an element of an additive commutative monoid](congruence-modulo.md)
 - [Homomorphisms and the isomorphism theorems](homomorphisms-and-isomorphism-theorems/README.md)
 - [Cosets, index and normality](cosets-index-and-normality/README.md)
+- [Cyclic groups](cyclic-groups/README.md)
 - [Direct products and standard examples](products-and-standard-examples/README.md)
