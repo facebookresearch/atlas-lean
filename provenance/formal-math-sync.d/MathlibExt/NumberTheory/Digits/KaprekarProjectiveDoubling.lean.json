@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/Digits/KaprekarProjectiveDoubling.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "59125091458757dd90795d2a01f66005331dd1fd377431a464f267a84ffbf188", "rationale": "Moved from WantedExt/NumberTheory/Digits/KaprekarOddBasesWanted.lean when its wanted statement projective_doubling_minimalPeriod_le_projectiveOrderTwo was proved: same names, statements and docstrings for projectiveOrderTwo, projectiveOrderTwo_eq_of, projectiveOrderTwo_examples and projective_doubling_minimalPeriod_le_projectiveOrderTwo, now with the proof. Also: the moved docstrings keep the restatement of the Atlas wiki audit (#983), whose backport is still pending as for the wanted file. Also: Make the existing positivity and power specification of projective order public so the maximal-cycle count can reuse it. Also: Extract the existing least-exponent bound as a public lemma used by the characterization and the maximal-period proofs."}
-  ]
-}

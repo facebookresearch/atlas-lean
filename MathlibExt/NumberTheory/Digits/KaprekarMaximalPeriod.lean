@@ -29,7 +29,7 @@ distances between the projective classes of their two coordinates.
 * Evan Chen, Ken Ono, Richard E. Schwartz, and Dinesh Thakur, *Four-Digit Kaprekar Dynamics in
   Odd Bases*, Journal of Integer Sequences 29 (2026), Article 26.4.7, pp. 1–21,
   Theorem 1 (the eventual odd-coordinate states), Corollary 3 (the maximal period),
-and Corollary 5 and §5.2 (the maximal-cycle count, pp. 5 and 18).
+  and Corollary 5 and §5.2 (the maximal-cycle count, pp. 5 and 18).
 -/
 
 namespace MetaMathlibExt
@@ -344,7 +344,7 @@ private theorem classAt_injective {B q : ℕ} [NeZero q] (h2 : IsUnit (2 : ZMod 
   · exact heq
   · exact (hnot hgt (ZMod.val_lt i) h.symm).elim
 
-private theorem classAt_succ {B q : ℕ} [NeZero B] [NeZero q] (hB : Odd B)
+private theorem classAt_succ {B q : ℕ} [NeZero q] (hB : Odd B)
     (hq : projectiveOrderTwo B = q) (i : ZMod q) :
     (classAt B q i).image (· * 2) = classAt B q (i + 1) := by
   have hadd : i + 1 = ((i.val + 1 : ℕ) : ZMod q) := by simp
