@@ -30,7 +30,7 @@ elements, and the value zero at zero.
 
 public section
 
-namespace IsPrincipalIdealRing
+namespace MathlibExt.RingTheory
 
 open UniqueFactorizationMonoid
 
@@ -39,7 +39,7 @@ if there is a function `f : R → ℕ` that vanishes exactly at zero and, for ev
 with `b ∤ a`, admits coefficients `l` and `m` with `0 < f (l * a - m * b) < f b`.
 No division step is required when either argument is zero or when `b ∣ a`.
 See Lemmermeyer, *The Euclidean algorithm in algebraic number fields*, Proposition 2.4. -/
-theorem iff_exists_dedekindHasseNorm (R : Type*) [CommRing R] [IsDomain R] :
+theorem isPrincipalIdealRing_iff_exists_dedekindHasseNorm (R : Type*) [CommRing R] [IsDomain R] :
     IsPrincipalIdealRing R ↔ ∃ f : R → ℕ, (∀ a, f a = 0 ↔ a = 0) ∧
       ∀ a b, a ≠ 0 → b ≠ 0 → ¬ b ∣ a →
         ∃ l m, 0 < f (l * a - m * b) ∧ f (l * a - m * b) < f b := by
@@ -95,4 +95,4 @@ theorem iff_exists_dedekindHasseNorm (R : Type*) [CommRing R] [IsDomain R] :
     exact le_antisymm (fun _ ha => Ideal.mem_span_singleton.mpr (hdiv _ ha))
       (Ideal.span_le.mpr (by simpa using hbI))
 
-end IsPrincipalIdealRing
+end MathlibExt.RingTheory
