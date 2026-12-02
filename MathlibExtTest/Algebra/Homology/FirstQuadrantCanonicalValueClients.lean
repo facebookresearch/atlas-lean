@@ -339,6 +339,31 @@ private theorem zeroStep_exact : zeroStep.ShortExact := by
     inferInstance inferInstance
 
 private abbrev compositionTriangle := CochainComplex.mappingConeCompTriangle zeroStep.f S.f
+private def triangleDelta : (F.shift (-1 : ℤ)).obj
+    ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj cone) ⟶
+    (F.shift (0 : ℤ)).obj ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj S.X₁) :=
+  F.homologySequenceδ (CochainComplex.mappingCone.triangleh S.f) (-1) 0 (by decide)
+private def compositionDelta : (F.shift (-1 : ℤ)).obj
+    ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj cone) ⟶
+    (F.shift (0 : ℤ)).obj ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj
+      (CochainComplex.mappingCone zeroStep.f)) :=
+  F.homologySequenceδ
+    ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).mapTriangle.obj compositionTriangle)
+    (-1) 0 (by decide)
+private def zeroStepInr : S.X₁ ⟶ CochainComplex.mappingCone zeroStep.f :=
+  CochainComplex.mappingCone.inr zeroStep.f
+private def zeroStepDesc : CochainComplex.mappingCone zeroStep.f ⟶ S.X₁ :=
+  CochainComplex.mappingCone.descShortComplex zeroStep
+private def mappedZeroStepInr : (F.shift (0 : ℤ)).obj
+    ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj S.X₁) ⟶
+    (F.shift (0 : ℤ)).obj ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj
+      (CochainComplex.mappingCone zeroStep.f)) :=
+  (F.shift (0 : ℤ)).map ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map zeroStepInr)
+private def mappedZeroStepDesc : (F.shift (0 : ℤ)).obj
+    ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj
+      (CochainComplex.mappingCone zeroStep.f)) ⟶
+    (F.shift (0 : ℤ)).obj ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj S.X₁) :=
+  (F.shift (0 : ℤ)).map ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map zeroStepDesc)
 private def triangleToComposition :
     CochainComplex.mappingCone.triangle S.f ⟶ compositionTriangle where
   hom₁ := CochainComplex.mappingCone.inr zeroStep.f
@@ -353,6 +378,7 @@ private def triangleToComposition :
     funext n
     simp only [HomologicalComplex.comp_f, CochainComplex.mappingCone.map,
       CochainComplex.mappingCone.inr_f_desc_f]
+    rfl
   comm₂ := by
     change CochainComplex.mappingCone.inr S.f ≫ 𝟙 cone =
       CochainComplex.mappingCone.inr (zeroStep.f ≫ S.f) ≫
@@ -380,60 +406,54 @@ private theorem composition_boundary_value : triangleInput ≫
     F.homologySequenceδ
       ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).mapTriangle.obj compositionTriangle)
       (-1) 0 (by decide) ≫ compositionRecover = 𝟙 Q := by
-  have h := F.homologySequenceδ_naturality
-    ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).mapTriangle.map triangleToComposition)
-    (-1) 0 (by decide)
-  change (F.shift (-1 : ℤ)).map
-      ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map (𝟙 cone)) ≫
-      F.homologySequenceδ
-        ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).mapTriangle.obj
-          compositionTriangle) (-1) 0 (by decide) =
-    F.homologySequenceδ (CochainComplex.mappingCone.triangleh S.f) (-1) 0 (by decide) ≫
-      (F.shift (0 : ℤ)).map ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map
-        (CochainComplex.mappingCone.inr zeroStep.f)) at h
-  have ht : F.homologySequenceδ
-      ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).mapTriangle.obj compositionTriangle)
-      (-1) 0 (by decide) =
-    F.homologySequenceδ (CochainComplex.mappingCone.triangleh S.f) (-1) 0 (by decide) ≫
-      (F.shift (0 : ℤ)).map ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map
-        (CochainComplex.mappingCone.inr zeroStep.f)) := by
-    dsimp only [compositionTriangle, CochainComplex.mappingConeCompTriangle,
-      CategoryTheory.Functor.mapTriangle_obj, CategoryTheory.Pretriangulated.Triangle.mk,
-      CochainComplex.mappingCone.triangle_obj₁,
-      CochainComplex.mappingCone.triangle_obj₃] at h ⊢
-    simpa only [CategoryTheory.Functor.map_id, Category.id_comp] using h
-  have hdesc : CochainComplex.mappingCone.inr zeroStep.f ≫
-      CochainComplex.mappingCone.descShortComplex zeroStep = 𝟙 S.X₁ := by
-    ext n
+  let QF := HomotopyCategory.quotient C (ComplexShape.up ℤ)
+  have hn : (F.shift (-1 : ℤ)).map (QF.map (𝟙 cone)) ≫ compositionDelta =
+      triangleDelta ≫ mappedZeroStepInr :=
+    F.homologySequenceδ_naturality (QF.mapTriangle.map triangleToComposition)
+      (-1) 0 (by decide)
+  have hid : (F.shift (-1 : ℤ)).map (QF.map (𝟙 cone)) =
+      𝟙 ((F.shift (-1 : ℤ)).obj (QF.obj cone)) := by
+    calc
+      _ = (F.shift (-1 : ℤ)).map (𝟙 (QF.obj cone)) :=
+        congrArg ((F.shift (-1 : ℤ)).map) (QF.map_id cone)
+      _ = _ := (F.shift (-1 : ℤ)).map_id (QF.obj cone)
+  have hδ : compositionDelta = triangleDelta ≫ mappedZeroStepInr := by
+    calc
+      _ = 𝟙 _ ≫ compositionDelta := (Category.id_comp compositionDelta).symm
+      _ = (F.shift (-1 : ℤ)).map (QF.map (𝟙 cone)) ≫ compositionDelta :=
+        congrArg (fun f => f ≫ compositionDelta) hid.symm
+      _ = _ := hn
+  have hdesc : zeroStepInr ≫ zeroStepDesc = 𝟙 S.X₁ := by
+    apply HomologicalComplex.Hom.ext
+    funext n
     change (CochainComplex.mappingCone.inr zeroStep.f).f n ≫
-      (CochainComplex.mappingCone.descShortComplex zeroStep).f n = (𝟙 S.X₁).f n
+      (CochainComplex.mappingCone.descShortComplex zeroStep).f n = 𝟙 (S.X₁.X n)
     simp only [CochainComplex.mappingCone.descShortComplex,
       CochainComplex.mappingCone.inr_f_desc_f, zeroStep, HomologicalComplex.id_f]
-  have hmap : (F.shift (0 : ℤ)).map
-      ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map
-        (CochainComplex.mappingCone.inr zeroStep.f)) ≫
-      (F.shift (0 : ℤ)).map ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map
-        (CochainComplex.mappingCone.descShortComplex zeroStep)) =
-      𝟙 ((F.shift (0 : ℤ)).obj
-        ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj S.X₁)) := by
-    simpa only [CategoryTheory.Functor.map_comp, CategoryTheory.Functor.map_id] using
-      congrArg ((F.shift (0 : ℤ)).map)
-        (congrArg ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map) hdesc)
+  have hQ : QF.map zeroStepInr ≫ QF.map zeroStepDesc = 𝟙 (QF.obj S.X₁) := by
+    calc
+      _ = QF.map (zeroStepInr ≫ zeroStepDesc) := (QF.map_comp _ _).symm
+      _ = QF.map (𝟙 S.X₁) := congrArg QF.map hdesc
+      _ = _ := QF.map_id S.X₁
+  have hmap : mappedZeroStepInr ≫ mappedZeroStepDesc =
+      𝟙 ((F.shift (0 : ℤ)).obj (QF.obj S.X₁)) := by
+    calc
+      _ = (F.shift (0 : ℤ)).map (QF.map zeroStepInr ≫ QF.map zeroStepDesc) :=
+        ((F.shift (0 : ℤ)).map_comp _ _).symm
+      _ = (F.shift (0 : ℤ)).map (𝟙 (QF.obj S.X₁)) :=
+        congrArg ((F.shift (0 : ℤ)).map) hQ
+      _ = _ := (F.shift (0 : ℤ)).map_id (QF.obj S.X₁)
+  change triangleInput ≫ compositionDelta ≫ compositionRecover = 𝟙 Q
+  have hrec : compositionRecover = mappedZeroStepDesc ≫ triangleRecover := rfl
   calc
-    _ = triangleInput ≫
-        F.homologySequenceδ (CochainComplex.mappingCone.triangleh S.f) (-1) 0 (by decide) ≫
-        ((F.shift (0 : ℤ)).map ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map
-          (CochainComplex.mappingCone.inr zeroStep.f)) ≫
-        (F.shift (0 : ℤ)).map ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map
-          (CochainComplex.mappingCone.descShortComplex zeroStep))) ≫ triangleRecover := by
-      erw [ht, compositionRecover]
-      dsimp only [compositionTriangle, CochainComplex.mappingConeCompTriangle,
-        CategoryTheory.Pretriangulated.Triangle.mk, CategoryTheory.Functor.mapTriangle_obj,
-        CochainComplex.mappingCone.triangle_obj₁, zeroStep]
+    _ = triangleInput ≫ (triangleDelta ≫ mappedZeroStepInr) ≫
+        (mappedZeroStepDesc ≫ triangleRecover) := by rw [hδ, hrec]
+    _ = triangleInput ≫ triangleDelta ≫
+        (mappedZeroStepInr ≫ mappedZeroStepDesc) ≫ triangleRecover := by
       simp only [Category.assoc]
-    _ = triangleInput ≫
-        F.homologySequenceδ (CochainComplex.mappingCone.triangleh S.f) (-1) 0 (by decide) ≫
-        triangleRecover := by rw [hmap, Category.id_comp]
+    _ = triangleInput ≫ triangleDelta ≫ triangleRecover := by
+      simpa only [Category.id_comp, Category.assoc] using
+        congrArg (fun f => triangleInput ≫ triangleDelta ≫ f ≫ triangleRecover) hmap
     _ = 𝟙 Q := triangle_boundary_value
 
 example : triangleInput ≫
@@ -493,6 +513,32 @@ private def targetConeIso : CochainComplex.mappingCone completedF ≅
   (HomotopyCategory.composableArrowsFunctor C).mapIso
     (ComposableArrows.δlastFunctor.mapIso diagramIso)
 
+private def completedDelta : (F.shift (-1 : ℤ)).obj
+    ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj
+      (CochainComplex.mappingCone completedG)) ⟶
+    (F.shift (0 : ℤ)).obj ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj
+      (CochainComplex.mappingCone completedF)) :=
+  B.partialTotalSpectralObject.δ fIndex gIndex (-1) 0 (by decide)
+private def shiftedSourceHom : (F.shift (-1 : ℤ)).obj
+    ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj
+      (CochainComplex.mappingCone completedG)) ⟶
+    (F.shift (-1 : ℤ)).obj ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj cone) :=
+  (F.shift (-1 : ℤ)).map
+    ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map sourceConeIso.hom)
+private def shiftedSourceInv : (F.shift (-1 : ℤ)).obj
+    ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj cone) ⟶
+    (F.shift (-1 : ℤ)).obj ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj
+      (CochainComplex.mappingCone completedG)) :=
+  (F.shift (-1 : ℤ)).map
+    ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map sourceConeIso.inv)
+private def shiftedTargetHom : (F.shift (0 : ℤ)).obj
+    ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj
+      (CochainComplex.mappingCone completedF)) ⟶
+    (F.shift (0 : ℤ)).obj ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj
+      (CochainComplex.mappingCone zeroStep.f)) :=
+  (F.shift (0 : ℤ)).map
+    ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map targetConeIso.hom)
+
 private theorem completedTriangle_naturality :
     (F.shift (-1)).map ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map
         sourceConeIso.hom) ≫
@@ -502,37 +548,60 @@ private theorem completedTriangle_naturality :
       B.partialTotalSpectralObject.δ fIndex gIndex (-1) 0 (by decide) ≫
         (F.shift (0 : ℤ)).map ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map
           targetConeIso.hom) := by
-  have h := CochainComplex.mappingConeCompTriangle_mor₃_naturality
-    completedF completedG zeroStep.f S.f diagramIso.hom
-  change sourceConeIso.hom ≫ compositionTriangle.mor₃ =
-    (CochainComplex.mappingConeCompTriangle completedF completedG).mor₃ ≫
-      targetConeIso.hom⟦1⟧' at h
   let QF := HomotopyCategory.quotient C (ComplexShape.up ℤ)
-  have hh : QF.map sourceConeIso.hom ≫ ShiftedHom.map compositionTriangle.mor₃ QF =
-      ShiftedHom.map (CochainComplex.mappingConeCompTriangle completedF completedG).mor₃ QF ≫
-        (QF.map targetConeIso.hom)⟦1⟧' := by
-    have hm := congrArg
-      (fun f => QF.map f ≫ (QF.commShiftIso (1 : ℤ)).hom.app
-        (CochainComplex.mappingCone zeroStep.f)) h
-    have hshift : QF.map (targetConeIso.hom⟦(1 : ℤ)⟧') ≫
-        (QF.commShiftIso (1 : ℤ)).hom.app (CochainComplex.mappingCone zeroStep.f) =
-        (QF.commShiftIso (1 : ℤ)).hom.app (CochainComplex.mappingCone completedF) ≫
+  let c : cone ⟶ (CochainComplex.mappingCone zeroStep.f)⟦(1 : ℤ)⟧ :=
+    compositionTriangle.mor₃
+  let k : CochainComplex.mappingCone completedG ⟶
+      (CochainComplex.mappingCone completedF)⟦(1 : ℤ)⟧ :=
+    (CochainComplex.mappingConeCompTriangle completedF completedG).mor₃
+  have hraw : sourceConeIso.hom ≫ c = k ≫ targetConeIso.hom⟦(1 : ℤ)⟧' :=
+    CochainComplex.mappingConeCompTriangle_mor₃_naturality
+      completedF completedG zeroStep.f S.f diagramIso.hom
+  have hshift : QF.map (targetConeIso.hom⟦(1 : ℤ)⟧') ≫
+      (QF.commShiftIso (1 : ℤ)).hom.app (CochainComplex.mappingCone zeroStep.f) =
+      (QF.commShiftIso (1 : ℤ)).hom.app (CochainComplex.mappingCone completedF) ≫
+        (QF.map targetConeIso.hom)⟦(1 : ℤ)⟧' :=
+    QF.commShiftIso_hom_naturality targetConeIso.hom (1 : ℤ)
+  have hm : QF.map sourceConeIso.hom ≫ ShiftedHom.map c QF =
+      ShiftedHom.map k QF ≫ (QF.map targetConeIso.hom)⟦(1 : ℤ)⟧' := by
+    calc
+      _ = QF.map (sourceConeIso.hom ≫ c) ≫
+          (QF.commShiftIso (1 : ℤ)).hom.app (CochainComplex.mappingCone zeroStep.f) := by
+        rw [ShiftedHom.map, QF.map_comp]
+        simp only [Category.assoc]
+      _ = QF.map (k ≫ targetConeIso.hom⟦(1 : ℤ)⟧') ≫
+          (QF.commShiftIso (1 : ℤ)).hom.app (CochainComplex.mappingCone zeroStep.f) :=
+        congrArg (fun f => QF.map f ≫ (QF.commShiftIso (1 : ℤ)).hom.app
+          (CochainComplex.mappingCone zeroStep.f)) hraw
+      _ = QF.map k ≫ QF.map (targetConeIso.hom⟦(1 : ℤ)⟧') ≫
+          (QF.commShiftIso (1 : ℤ)).hom.app (CochainComplex.mappingCone zeroStep.f) := by
+        rw [QF.map_comp]
+        simp only [Category.assoc]
+      _ = QF.map k ≫ (QF.commShiftIso (1 : ℤ)).hom.app
+          (CochainComplex.mappingCone completedF) ≫
           (QF.map targetConeIso.hom)⟦(1 : ℤ)⟧' :=
-      CategoryTheory.Functor.commShiftIso_hom_naturality QF targetConeIso.hom (1 : ℤ)
-    simp only [ShiftedHom.map, CochainComplex.mappingConeCompTriangle_obj₁] at ⊢
-    dsimp only [compositionTriangle, CochainComplex.mappingConeCompTriangle,
-      CategoryTheory.Pretriangulated.Triangle.mk] at hm ⊢
-    simpa only [CategoryTheory.Functor.map_comp, Category.assoc, hshift] using hm
-  rw [horizontalCompleteFiltrationSpectralObject_δ]
-  change (F.shift (-1 : ℤ)).map (QF.map sourceConeIso.hom) ≫
-      F.shiftMap (ShiftedHom.map compositionTriangle.mor₃ QF) (-1) 0 (by decide) =
-    F.shiftMap (ShiftedHom.map
-      (CochainComplex.mappingConeCompTriangle completedF completedG).mor₃ QF)
-      (-1) 0 (by decide) ≫ (F.shift (0 : ℤ)).map (QF.map targetConeIso.hom)
-  dsimp only [compositionTriangle, CochainComplex.mappingConeCompTriangle,
-    CategoryTheory.Pretriangulated.Triangle.mk] at hh ⊢
-  erw [← F.shiftMap_comp', ← F.shiftMap_comp]
-  exact congrArg (fun f => F.shiftMap f (-1) 0 (by decide)) hh
+        congrArg (fun f => QF.map k ≫ f) hshift
+      _ = _ := by simp only [ShiftedHom.map, Category.assoc]
+  have hc : compositionDelta = F.shiftMap (ShiftedHom.map c QF) (-1) 0 (by decide) := rfl
+  have hk : completedDelta = F.shiftMap (ShiftedHom.map k QF) (-1) 0 (by decide) := by
+    calc
+      _ = F.homologySequenceδ
+          (QF.mapTriangle.obj (CochainComplex.mappingConeCompTriangle completedF completedG))
+          (-1) 0 (by decide) :=
+        horizontalCompleteFiltrationSpectralObject_δ B fIndex gIndex (-1) 0 (by decide)
+      _ = _ := rfl
+  change shiftedSourceHom ≫ compositionDelta = completedDelta ≫ shiftedTargetHom
+  rw [hc, hk]
+  calc
+    _ = F.shiftMap (QF.map sourceConeIso.hom ≫ ShiftedHom.map c QF)
+        (-1) 0 (by decide) :=
+      (F.shiftMap_comp' (QF.map sourceConeIso.hom) (ShiftedHom.map c QF)
+        (-1) 0 (by decide)).symm
+    _ = F.shiftMap (ShiftedHom.map k QF ≫ (QF.map targetConeIso.hom)⟦(1 : ℤ)⟧')
+        (-1) 0 (by decide) :=
+      congrArg (fun f => F.shiftMap f (-1) 0 (by decide)) hm
+    _ = _ := F.shiftMap_comp (ShiftedHom.map k QF) (QF.map targetConeIso.hom)
+      (-1) 0 (by decide)
 
 private def completedInput : Q ⟶ ((B.partialTotalSpectralObject.H (-1)).obj
     (ComposableArrows.mk₁ gIndex)) :=
@@ -546,29 +615,37 @@ private def completedRecover : ((B.partialTotalSpectralObject.H 0).obj
 private theorem completed_boundary_value : completedInput ≫
     B.partialTotalSpectralObject.δ fIndex gIndex (-1) 0 (by decide) ≫
       completedRecover = 𝟙 Q := by
-  have hn := congrArg
-    (fun f => triangleInput ≫ (F.shift (-1 : ℤ)).map
-      ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map sourceConeIso.inv) ≫
-        f ≫ compositionRecover) completedTriangle_naturality.symm
+  let QF := HomotopyCategory.quotient C (ComplexShape.up ℤ)
+  have hn : shiftedSourceHom ≫ compositionDelta = completedDelta ≫ shiftedTargetHom :=
+    completedTriangle_naturality
+  have hQ : QF.map sourceConeIso.inv ≫ QF.map sourceConeIso.hom = 𝟙 (QF.obj cone) := by
+    calc
+      _ = QF.map (sourceConeIso.inv ≫ sourceConeIso.hom) := (QF.map_comp _ _).symm
+      _ = QF.map (𝟙 cone) := congrArg QF.map sourceConeIso.inv_hom_id
+      _ = _ := QF.map_id cone
+  have hcancel : shiftedSourceInv ≫ shiftedSourceHom =
+      𝟙 ((F.shift (-1 : ℤ)).obj (QF.obj cone)) := by
+    calc
+      _ = (F.shift (-1 : ℤ)).map
+          (QF.map sourceConeIso.inv ≫ QF.map sourceConeIso.hom) :=
+        ((F.shift (-1 : ℤ)).map_comp _ _).symm
+      _ = (F.shift (-1 : ℤ)).map (𝟙 (QF.obj cone)) :=
+        congrArg ((F.shift (-1 : ℤ)).map) hQ
+      _ = _ := (F.shift (-1 : ℤ)).map_id (QF.obj cone)
+  change triangleInput ≫ shiftedSourceInv ≫ completedDelta ≫ shiftedTargetHom ≫
+    compositionRecover = 𝟙 Q
   calc
-    _ = triangleInput ≫ (F.shift (-1 : ℤ)).map
-        ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map sourceConeIso.inv) ≫
-        (B.partialTotalSpectralObject.δ fIndex gIndex (-1) 0 (by decide) ≫
-        (F.shift (0 : ℤ)).map ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map
-          targetConeIso.hom)) ≫ compositionRecover := by
-      erw [completedInput, completedRecover]
+    _ = triangleInput ≫ shiftedSourceInv ≫
+        (completedDelta ≫ shiftedTargetHom) ≫ compositionRecover := by
       simp only [Category.assoc]
-    _ = triangleInput ≫ (F.shift (-1 : ℤ)).map
-        ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map sourceConeIso.inv) ≫
-        ((F.shift (-1 : ℤ)).map ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map
-          sourceConeIso.hom) ≫ F.homologySequenceδ
-        ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).mapTriangle.obj compositionTriangle)
-          (-1) 0 (by decide)) ≫ compositionRecover := hn
-    _ = triangleInput ≫ F.homologySequenceδ
-        ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).mapTriangle.obj compositionTriangle)
-        (-1) 0 (by decide) ≫ compositionRecover := by
-      simp only [Category.assoc, ← CategoryTheory.Functor.map_comp_assoc,
-        Iso.inv_hom_id, CategoryTheory.Functor.map_id, Category.id_comp]
+    _ = triangleInput ≫ shiftedSourceInv ≫
+        (shiftedSourceHom ≫ compositionDelta) ≫ compositionRecover :=
+      congrArg (fun f => triangleInput ≫ shiftedSourceInv ≫ f ≫ compositionRecover) hn.symm
+    _ = triangleInput ≫ (shiftedSourceInv ≫ shiftedSourceHom) ≫ compositionDelta ≫
+        compositionRecover := by simp only [Category.assoc]
+    _ = triangleInput ≫ compositionDelta ≫ compositionRecover := by
+      simpa only [Category.id_comp, Category.assoc] using
+        congrArg (fun f => triangleInput ≫ f ≫ compositionDelta ≫ compositionRecover) hcancel
     _ = 𝟙 Q := composition_boundary_value
 
 example : completedInput ≫ B.partialTotalSpectralObject.δ fIndex gIndex (-1) 0 (by decide) ≫
@@ -755,6 +832,8 @@ private lemma totalChart_coordinate :
     CategoryTheory.GradedObject.ιMapObj, CategoryTheory.GradedObject.mapObjFun,
     firstQuadrantTotalXIso, Sigma.whiskerEquiv]
   erw [Sigma.ι_comp_map'_assoc]
+  dsimp only [finiteOneDetector]
+  rw [Sigma.ι_desc]
   change (eqToIso (rfl : Q = Q)).inv ≫ 𝟙 Q = 𝟙 Q
   rfl
 
