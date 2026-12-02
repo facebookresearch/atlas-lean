@@ -18,10 +18,10 @@ import Mathlib.Tactic.Ring
 /-!
 # Shoup's modular multiplication with a precomputed quotient
 
-Let `β` be the word base and `p` a modulus with `2 * p < β`, that is, `p < β / 2`. To multiply
-many word-size inputs `T < β` by one fixed residue `W` with `0 < W < p` modulo `p`, Shoup's method
-precomputes the word `W' = ⌊W * β / p⌋`. The high word `Q = ⌊W' * T / β⌋` of the product `W' * T`
-then estimates the quotient of `W * T` by `p` so closely that the remainder candidate
+Let `β` be the word base and `p` a modulus with `2 * p < β`, that is, less than half of `β`. To
+multiply many word-size inputs `T < β` by one fixed residue `W` with `0 < W < p` modulo `p`, Shoup's
+method precomputes the word `W' = ⌊W * β / p⌋`. The high word `Q = ⌊W' * T / β⌋` of the product
+`W' * T` then estimates the quotient of `W * T` by `p` so closely that the remainder candidate
 `W * T - Q * p` lies in `[0, 2 * p)`. As `2 * p < β`, it is less than `β`, so it can be computed
 from the low words of `W * T` and `Q * p` alone, and one conditional subtraction of `p` turns it
 into `W * T mod p`. The input `T` may be any word, not only a residue reduced modulo `p`.

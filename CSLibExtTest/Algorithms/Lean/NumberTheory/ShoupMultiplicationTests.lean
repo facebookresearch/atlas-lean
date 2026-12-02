@@ -16,7 +16,8 @@ import Mathlib.Tactic.NormNum
 
 `quotient_estimate` is applied to a fixed modulus `p` and factor `W` with their precomputed word
 `W'`, for every input word `T`, reduced modulo `p` or not: once in a toy word base `β = 16`, and
-once in the word base `β = 2⁶⁴` with a modulus close to the bound `β / 2`.
+once in the word base `β = 2⁶⁴` with the modulus `p = 2⁶³ - 25`, close to the largest modulus that
+`2 * p < β` allows.
 -/
 
 set_option autoImplicit false
