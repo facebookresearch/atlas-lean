@@ -18,8 +18,11 @@ import Mathlib.Topology.Algebra.GroupWithZero
 
 The `n`-th derived set of an arithmetical compact set is arithmetical.
 
-Source: J. Arias de Reyna, *Arithmetical Self-Similar Compact Sets*, INTEGERS 24
-(2024), Article A21, Proposition 7.
+## References
+
+* J. Arias de Reyna, *Arithmetical Self-Similar Compact Sets*, INTEGERS 24 (2024), Article A21,
+  pp. 1–22, Proposition 2 (layer scaling, p. 3) and Proposition 7 (p. 6).
+  https://doi.org/10.5281/zenodo.10680405
 -/
 
 namespace MetaMathlibExt
@@ -586,8 +589,10 @@ private theorem mem_layer_mul_pow {K : Set ℝ} {μ : ℕ} {ρ : ℝ}
     rw [hpow]
     exact (layer_mem_smul_iff hK v _).mpr h1
 
-private theorem layer_image_mul_pow {K : Set ℝ} {μ : ℕ} {ρ : ℝ}
-    (hK : IsSelfSimilarCompactSet K μ ρ) (v j : ℕ) :
+/-- **Scaling self-similar layers.** If `K` is self-similar with module `μ` and ratio `ρ`,
+multiplication by `ρ ^ j` takes its layer of index `v + j * μ` onto its layer of index `v`. -/
+public theorem _root_.MetaMathlibExt.IsSelfSimilarCompactSet.layer_image_mul_pow
+    {K : Set ℝ} {μ : ℕ} {ρ : ℝ} (hK : IsSelfSimilarCompactSet K μ ρ) (v j : ℕ) :
     (fun y => ρ ^ j * y) '' selfSimilarLayer K (v + j * μ) = selfSimilarLayer K v := by
   ext x
   constructor
@@ -653,7 +658,7 @@ private theorem shiftEnum_onto {K : Set ℝ} {μ ρ : ℕ}
       omega
     have hw : v + n * μ - n + n = v + n * μ := Nat.sub_add_cancel hle
     rw [efun, himg, htK (v + n * μ - n), layer_shift n (v + n * μ - n), hw]
-    exact layer_image_mul_pow hKq.isSelfSimilarCompactSet v n
+    exact hKq.isSelfSimilarCompactSet.layer_image_mul_pow v n
 
 private theorem gaugeSet_eq {K : Set ℝ} {μ ρ : ℕ}
     (hKq : IsQuasiArithmeticalCompactSet K μ ρ) (n : ℕ) {m k : ℕ} (hm0 : m ≠ 0) :

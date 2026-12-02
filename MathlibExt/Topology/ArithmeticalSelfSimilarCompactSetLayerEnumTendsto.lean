@@ -9,6 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Topology.ArithmeticalSelfSimilarCompactSet
+import
+  MathlibExt.Topology.ArithmeticalSelfSimilarCompactSetIsArithmeticalCompactSetDerivedSetIterate
+import MathlibExt.Topology.ArithmeticalSelfSimilarCompactSetUnionLayers
 import Mathlib.SetTheory.Ordinal.Arithmetic
 import Mathlib.Topology.Order.MonotoneConvergence
 
@@ -19,6 +22,18 @@ The block infima of the enumeration of one layer form the enumeration of the
 next layer: `isSelfSimilarCompactSet_layer_enum_tendsto` shows that, for a
 self-similar compact set, the values of a layer enumeration along a block
 $\omega \alpha + n$ tend to the corresponding point of the next layer.
+
+For a self-similar compact set of module $\mu$ and ratio $\rho$ admitting strictly decreasing
+enumerations of all layers by the ordinals below $\omega^\omega$, those enumerations force
+$\mu > 0$. For each such ordinal $\alpha$, the block $\omega \alpha + n$ in layer $\mu-1$ tends
+to the corresponding point of layer zero divided by $\rho$. To identify the limit, scale the
+enumeration of layer $\mu$ and use uniqueness of decreasing enumerations of a fixed range.
+
+## References
+
+* J. Arias de Reyna, *Arithmetical Self-Similar Compact Sets*, INTEGERS 24 (2024), Article A21,
+  pp. 1–22, Proposition 2 (proof of (2), p. 3) and Proposition 4 (last displayed limit, pp. 4–5).
+  https://doi.org/10.5281/zenodo.10680405
 -/
 
 namespace MetaMathlibExt
@@ -815,4 +830,61 @@ public theorem isSelfSimilarCompactSet_layer_enum_tendsto {K : Set ℝ} {μ : �
     simpa using h3
   rw [← hEq]
   exact block_tendsto hK (ht u) (htK u) hα
+
+open isSelfSimilarCompactSet_layer_enum_tendsto in
+/-- **Limits across the last layer of a self-similar compact set.** Let $K$ be a self-similar
+compact set of module $\mu$ and ratio $\rho$, with layers $T_u = K^{(u)} \setminus K^{(u+1)}$
+for $u \ge 0$, where $K^{(u)}$ is the $u$-th derived set of $K$. Suppose that for every $u$,
+$\alpha \mapsto T_u[\alpha]$ is a strictly decreasing map from the ordinals $\alpha < \omega^\omega$
+onto $T_u$. Then for every ordinal $\alpha < \omega^\omega$,
+$T_{\mu-1}[\omega \alpha + n] \to T_0[\alpha] / \rho$ as $n \to \infty$ through the natural numbers
+(ordinal arithmetic in the index).
+
+These hypotheses force $\mu \ge 1$, so $\mu - 1$ is a genuine index.
+
+Source: J. Arias de Reyna, *Arithmetical Self-Similar Compact Sets*, INTEGERS 24
+(2024), Article A21, Proposition 4. -/
+public theorem isSelfSimilarCompactSet_layer_enum_tendsto_last {K : Set ℝ} {μ : ℕ}
+    {ρ : ℝ} (hK : IsSelfSimilarCompactSet K μ ρ) {t : ℕ → Ordinal.{0} → ℝ}
+    (ht : ∀ u, StrictAntiOn (t u) (Set.Iio (ω ^ ω)))
+    (htK : ∀ u, t u '' Set.Iio (ω ^ ω) = selfSimilarLayer K u)
+    {α : Ordinal.{0}} (hα : α < ω ^ ω) :
+    Tendsto (fun n : ℕ => t (μ - 1) (ω * α + n)) atTop (𝓝 (t 0 α / ρ)) := by
+  have hμ : 0 < μ := by
+    by_contra! hμ
+    have hK0 : K = {0} := by
+      simpa [Nat.eq_zero_of_le_zero hμ] using isSelfSimilarCompactSet_eq_union_layers hK
+    have hzero (β : Ordinal.{0}) (hβ : β < ω ^ ω) : t 0 β = 0 := by
+      have hm : t 0 β ∈ selfSimilarLayer K 0 := by
+        rw [← htK 0]
+        exact mem_image_of_mem _ hβ
+      rw [selfSimilarLayer_zero, hK0] at hm
+      exact mem_singleton_iff.mp hm.1
+    have h0 := zero_lt_omega_pow_omega
+    have h1 := one_lt_omega0.trans_le omega_le_omega_pow_omega
+    have hlt := ht 0 h0 h1 zero_lt_one
+    rw [hzero 0 h0, hzero 1 h1] at hlt
+    exact lt_irrefl _ hlt
+  have hρ := zero_lt_one.trans (isSelfSimilarCompactSet_iff.mp hK).1
+  have hscale : (fun x => ρ * x) '' selfSimilarLayer K μ = selfSimilarLayer K 0 := by
+    simpa only [pow_one, one_mul, zero_add] using hK.layer_image_mul_pow 0 1
+  have himage : (fun a => ρ * t μ a) '' Set.Iio (ω ^ ω) = t 0 '' Set.Iio (ω ^ ω) := by
+    rw [← image_image, htK μ, hscale, htK 0]
+  let A : Set.Iio (ω ^ ω : Ordinal.{0}) → ℝᵒᵈ := fun a => OrderDual.toDual (ρ * t μ a)
+  let B : Set.Iio (ω ^ ω : Ordinal.{0}) → ℝᵒᵈ := fun a => OrderDual.toDual (t 0 a)
+  have hA : StrictMono A := by
+    intro a b hab
+    change ρ * t μ b < ρ * t μ a
+    exact mul_lt_mul_of_pos_left (ht μ a.2 b.2 hab) hρ
+  have hB : StrictMono B := fun a b hab => ht 0 a.2 b.2 hab
+  have hrange : Set.range A = Set.range B := by
+    have h := congrArg (Set.image OrderDual.toDual) himage
+    rw [image_image, image_image] at h
+    simpa only [image_eq_range, A, B] using h
+  have heq : ρ * t μ α = t 0 α :=
+    congrArg OrderDual.ofDual (congrFun ((hA.range_inj_of_wellFoundedLT hB).mp hrange) ⟨α, hα⟩)
+  have hvalue : t μ α = t 0 α / ρ := (eq_div_iff hρ.ne').mpr (by simpa [mul_comm] using heq)
+  simpa only [Nat.sub_add_cancel (Nat.succ_le_of_lt hμ), hvalue] using
+    isSelfSimilarCompactSet_layer_enum_tendsto hK ht htK (μ - 1) hα
+
 end MetaMathlibExt
