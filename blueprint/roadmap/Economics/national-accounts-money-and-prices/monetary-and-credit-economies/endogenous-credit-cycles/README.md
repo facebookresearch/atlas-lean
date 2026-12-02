@@ -18,6 +18,7 @@ monitoring-to-temptation ratio $\pi/\lambda$ is large.
 
 - [Two-period cycles of the debt limit](two-period-credit-cycles.md)
 - [Credit cycles with power utilities](credit-cycles-with-power-utilities.md)
+- [Sunspot cycles of the debt limit](sunspot-credit-cycles.md)
 - [Credit economy with limited commitment](credit-economy-with-limited-commitment.md) — the model and the debt-limit dynamics
 
 ## Sources
