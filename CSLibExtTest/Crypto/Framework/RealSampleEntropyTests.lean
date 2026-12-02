@@ -47,22 +47,70 @@ private theorem sample_mean : (∑ x, realSampleEntropy obs x) / Fintype.card (F
   rw [Fin.sum_univ_three, sample_zero, sample_one, sample_two]
   norm_num
 
--- Independently check the conditional probability in the doubleton fiber: the joint
--- mass at 1 is 1/3 and the mass of the observed output is 2/3.
-example :
-    let u := PMF.uniformFintype (Fin 3)
-    ((u.map fun i ↦ (obs i, i)) (false, 1)).toReal / ((u.map obs) false).toReal = 1 / 2 := by
-  dsimp only
-  rw [PMF.toReal_map_apply_of_fintype, PMF.toReal_map_apply_of_fintype]
-  have ho (i : Fin 3) : obs i = false ↔ i ≠ 0 := by decide +revert
-  have hj (i : Fin 3) : (obs i, i) = (false, 1) ↔ i = 1 := by decide +revert
-  norm_num [Fin.sum_univ_three, ho, hj, PMF.uniformFintype_apply, ENNReal.toReal_inv]
+-- Compute ordinary Shannon entropy through the public cross-entropy API. This proof does not
+-- reduce either entropy definition and does not use the real-sample-entropy identity.
+private theorem entropy_sum {α : Type*} [Fintype α] (p : PMF α) (hp : ∀ a, p a ≠ 0) :
+    InformationTheory.shannonEntropy p = ∑ a, (-(Real.logb 2 (p a).toReal)) * (p a).toReal := by
+  let : MeasurableSpace α := ⊤
+  let : MeasurableSingletonClass α := ⟨fun _ ↦ MeasurableSpace.measurableSet_top⟩
+  have h := InformationTheory.crossEntropy_eq_shannonEntropy_add_klDiv p p
+  rw [InformationTheory.klDiv_self, ENNReal.zero_div, add_zero,
+    ← InformationTheory.lintegral_surprisal, MeasureTheory.lintegral_fintype] at h
+  simp_rw [PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _),
+    InformationTheory.surprisal_of_ne_zero (hp _)] at h
+  have ht := congrArg ENNReal.toReal h
+  rw [ENNReal.toReal_ofReal (InformationTheory.shannonEntropy_nonneg _),
+    ENNReal.toReal_sum (fun a _ ↦ ENNReal.mul_ne_top ENNReal.ofReal_ne_top (p.apply_ne_top a))] at ht
+  refine ht.symm.trans (Finset.sum_congr rfl fun a _ ↦ ?_)
+  rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal]
+  exact neg_nonneg.mpr (Real.logb_nonpos one_lt_two ENNReal.toReal_nonneg
+    (by simpa using ENNReal.toReal_mono ENNReal.one_ne_top (p.coe_le_one a)))
 
--- Public client: the joint law of (obs X, X) has two thirds of a bit of conditional entropy.
-example :
+private noncomputable def u : PMF (Fin 3) := PMF.uniformFintype _
+
+private theorem uniform_mass (i : Fin 3) : (u i).toReal = (1 : ℝ) / 3 := by
+  norm_num [u, PMF.uniformFintype_apply, ENNReal.toReal_inv]
+
+private theorem observed_mass (b : Bool) : ((u.map obs) b).toReal =
+    if b then (1 : ℝ) / 3 else 2 / 3 := by
+  rw [PMF.toReal_map_apply_of_fintype]
+  have ho (i : Fin 3) : obs i = false ↔ i ≠ 0 := by decide +revert
+  have ht (i : Fin 3) : obs i = true ↔ i = 0 := by decide +revert
+  cases b <;> norm_num [Fin.sum_univ_three, uniform_mass, ho, ht]
+
+-- Independent calculation: H(F(X), X) = H(X), and the first marginal has masses 1/3, 2/3.
+-- The chain rule gives H(X | F(X)) by subtracting the two Shannon entropies.
+private theorem conditional_two_thirds :
     letI : Fintype (Set.range obs) := Fintype.ofFinite _
     InformationTheory.finiteConditionalEntropy
       ((PMF.uniformFintype (Fin 3)).map fun x ↦ (Set.rangeFactorization obs x, x)) = 2 / 3 := by
-  rw [← mean_realSampleEntropy_eq_conditionalEntropy, sample_mean]
+  let : Fintype (Set.range obs) := Fintype.ofFinite _
+  let g : Fin 3 → Set.range obs × Fin 3 := fun i ↦ (Set.rangeFactorization obs i, i)
+  let p := u.map g
+  change InformationTheory.finiteConditionalEntropy p = 2 / 3
+  have hgraph : Function.Injective g := fun _ _ h ↦ congrArg Prod.snd h
+  have hmap : (p.map Prod.fst).map Subtype.val = u.map obs := by rw [PMF.map_comp, PMF.map_comp]; rfl
+  have hobs := InformationTheory.shannonEntropy_map_of_injective (p.map Prod.fst)
+    Subtype.val Subtype.val_injective
+  rw [hmap] at hobs
+  have hc := InformationTheory.shannonEntropy_eq_add_finiteConditionalEntropy p
+  rw [InformationTheory.shannonEntropy_map_of_injective _ g hgraph, ← hobs] at hc
+  have hu : ∀ a, u a ≠ 0 := fun a ha ↦ by have h := uniform_mass a; norm_num [ha] at h
+  have hv : ∀ a, (u.map obs) a ≠ 0 := fun a ha ↦ by
+    have h := observed_mass a
+    cases a <;> norm_num [ha] at h
+  rw [entropy_sum u hu, entropy_sum _ hv] at hc
+  simp only [Fin.sum_univ_three, Fintype.sum_bool, uniform_mass, observed_mass,
+    Bool.false_eq_true, ite_false, ite_true] at hc
+  have hlog : Real.logb 2 ((2 : ℝ) / 3) = 1 + Real.logb 2 (1 / 3) := by
+    rw [show (2 : ℝ) / 3 = 2 * (1 / 3) by ring,
+      Real.logb_mul (by norm_num) (by norm_num), Real.logb_self_eq_one one_lt_two]
+  rw [hlog] at hc
+  linarith
+
+-- Compare the independently evaluated sides using the public identity.
+example : (∑ x, realSampleEntropy obs x) / Fintype.card (Fin 3) = 2 / 3 := by
+  rw [mean_realSampleEntropy_eq_conditionalEntropy]
+  exact conditional_two_thirds
 
 end Cslib.Crypto.Framework
