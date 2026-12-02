@@ -14,7 +14,7 @@ A real grass field matches the reference only approximately. An observed actual 
 
 ## Scope
 
-FAO selects its Penman–Monteith method to determine this reference rate from weather data. This exposition explains the physical reference without specifying that calculation algorithm or claiming that an arbitrary estimator is exact. The [standard-crop model](standard-crop-evapotranspiration.md) and [dual-coefficient adjusted-ET model](reference-and-actual-evapotranspiration.md) each define their own mathematical function of a supplied reference-ET input; neither requires a particular weather-to-ET estimator.
+FAO selects its Penman–Monteith method to determine this reference rate from weather data. This exposition explains the physical reference without specifying that calculation algorithm or claiming that an arbitrary estimator is exact. The [standard-crop model](standard-crop-evapotranspiration.md) and [dual-coefficient adjusted-ET model](dual-coefficient-adjusted-evapotranspiration.md) each define their own mathematical function of a supplied reference-ET input; neither requires a particular weather-to-ET estimator.
 
 ## Depends on
 
