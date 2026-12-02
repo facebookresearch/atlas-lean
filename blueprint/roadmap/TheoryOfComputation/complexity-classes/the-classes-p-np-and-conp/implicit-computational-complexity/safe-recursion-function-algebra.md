@@ -30,14 +30,6 @@ for $i = 0, 1$.
 
 In safe composition the normal arguments of $h$ are filled only by the functions $g_1, \dots, g_m$, which have no safe arguments, so a safe argument never reaches a normal position. In safe recursion the recursive value $f(z, \tilde x; \tilde y)$ enters $h_i$ in a safe position. Hence a value computed by recursion can never drive a further recursion. This is what keeps the class inside polynomial time. On safe arguments the initial functions change the length of the binary representation by at most an additive constant.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - [S. Bellantoni and S. Cook, *A new recursion-theoretic characterization of the polytime functions*, author-posted copy (14 pages, TeX output dated 28 August 1992)](https://www.cs.toronto.edu/~sacook/homepage/ptime.pdf): Section 2, “The class B”, initial functions i–v and the schemes vi (predicative recursion on notation) and vii (safe composition), with the remarks after them on safe positions (pp. 3–4 of that copy); Theorem 3.3 and Theorem 4.2 for the characterization of the polynomial-time functions (pp. 7 and 9). Published in Comput. Complexity 2 (1992) 97–110, [doi:10.1007/BF01201998](https://doi.org/10.1007/BF01201998); section, item and theorem numbers were checked in the author-posted copy, and its page numbers are those of that copy, not of the journal. The copy defines the predecessor by $p(;0) = 0$ and $p(;2a+i) = a$ for $i \in \{0,1\}$, which is $\lfloor x/2 \rfloor$, and writes safe composition with vectors, $f(\tilde x; \tilde a) = h(\tilde r(\tilde x;); \tilde t(\tilde x; \tilde a))$.
