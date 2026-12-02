@@ -13,10 +13,10 @@ import Domains.Biology.Omics.PooledVariantComposition
 /-! Tests for the variant composition of pooled viral samples.
 
 * A witness for the whole statement: two variants and two sites, with every entry of the
-  signature matrix in `(0, 1)` and positive counts. The effective domain is the simplex, the rows
-  of `P` have full column rank, so the maximum-likelihood composition exists and is unique; the
-  likelihood at `(1/2, 1/2)` is `3/32`, and its logarithm is `ℓ` plus the log binomial
-  coefficients.
+  signature matrix in `(0, 1)` and positive counts. The effective domain is the simplex, so `ℓ` is
+  concave on the whole simplex, and the rows of `P` have full column rank, so the
+  maximum-likelihood composition exists and is unique; the likelihood at `(1/2, 1/2)` is `3/32`,
+  and its logarithm is `ℓ` plus the log binomial coefficients.
 * With `P` the identity and one read of each allele at each site, the likelihood vanishes at the
   vertices of the simplex, which lie outside the effective domain, and the unique
   maximum-likelihood composition is `(1/2, 1/2)`, by symmetry.
@@ -29,6 +29,8 @@ import Domains.Biology.Omics.PooledVariantComposition
 open Matrix Real Set
 open MathlibExt.Analysis.Convex.ConstrainedOptimization
 open Domains.Biology.Omics.PooledVariantComposition
+
+namespace PooledVariantCompositionTest
 
 /-! ### A witness for the whole statement -/
 
@@ -73,6 +75,11 @@ lemma witness_rank : ∀ u : Fin 2 → ℝ,
     cons_val_one, empty_val', cons_val_fin_one, Matrix.cons_val_one] at h0 h1
   funext j
   fin_cases j <;> simp <;> linarith
+
+/-- As the effective domain of the witness is the simplex, `ℓ` is concave on the whole simplex. -/
+example : ConcaveOn ℝ (simplex 2) (logLikelihood witnessP witnessCa witnessCr) :=
+  witness_effectiveDomain ▸
+    (concaveOn_logLikelihood_and_mle witnessP witnessP_mem_Icc witnessCa witnessCr).2.2.2.1
 
 /-- The witness has exactly one maximum-likelihood composition. -/
 example :
@@ -265,3 +272,5 @@ example :
   have h2 := huniq ![0, 1] ⟨hy, hmax _ hy⟩
   have := congrFun (h1.trans h2.symm) 0
   simp [vertex] at this
+
+end PooledVariantCompositionTest
