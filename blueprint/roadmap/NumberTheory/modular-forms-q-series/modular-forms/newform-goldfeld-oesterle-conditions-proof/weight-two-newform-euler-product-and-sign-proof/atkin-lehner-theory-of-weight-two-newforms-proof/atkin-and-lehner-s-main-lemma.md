@@ -3,7 +3,9 @@
 Let $N \ge 1$, $k \in \mathbb{Z}$ and $f = \sum_{n \ge 1} a_n q^n \in S_k(\Gamma_0(N))$, and suppose
 $a_n = 0$ for every $n$ coprime to $N$. Then, for each prime $p \mid N$, there is
 $g_p \in S_k(\Gamma_0(N/p))$ with
+
 $$f = \sum_{p \mid N \text{ prime}} g_p \mid_k \begin{pmatrix} p & 0 \\ 0 & 1 \end{pmatrix}.$$
+
 In particular, $f$ is old.
 
 Carlton's proof (§2, proof of Theorem 1) runs as follows.
