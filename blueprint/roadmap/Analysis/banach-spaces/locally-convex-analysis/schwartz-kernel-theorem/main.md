@@ -26,11 +26,10 @@ nuclearity supplies the topology needed for the correspondence.
 ## Depends on
 
 - [Projective tensor products](../projective-tensor-products/main.md)
-- [Nuclear spaces and tensor comparison](../nuclear-spaces/main.md)
 
 ## Proof depends on
 
-The required construction steps are recorded in the expansion below.
+- [Nuclear spaces and tensor comparison](../nuclear-spaces/main.md)
 
 ## Expansion
 
