@@ -852,7 +852,7 @@ theorem leftCoaction_epsilon_zero (n : ℕ) (a : A) :
 
 /-- Naturality of comultiplication insertion along a left coaction.
 
-Applying a power of the left coaction commutes with the insertion maps at `L(a)` and
+Applying a power of `G` to the left coaction commutes with the insertion maps at `L(a)` and
 `G(L(a))`. -/
 theorem leftCoaction_delta_naturality (n : ℕ) (k : Fin n) (a : A) :
     (comonadPow G n).map (L.coaction.app a) ≫
@@ -863,8 +863,8 @@ theorem leftCoaction_delta_naturality (n : ℕ) (k : Fin n) (a : A) :
 
 /-- Naturality of counit insertion along a left coaction.
 
-Applying a power of the left coaction commutes with the counit contraction maps at `L(a)` and
-`G(L(a))`. -/
+Applying a power of `G` to the left coaction commutes with the counit contraction maps at
+`L(a)` and `G(L(a))`. -/
 theorem leftCoaction_epsilon_naturality (n : ℕ) (i : Fin (n + 1)) (a : A) :
     (comonadPow G (n + 1)).map (L.coaction.app a) ≫
       epsilonAtPos G n i (G.toFunctor.obj (L.functor.obj a)) =
