@@ -18,7 +18,7 @@ For a single-letter input alphabet, compare two erasures, a first-symbol mismatc
 and a pair with images of different lengths that agrees along the whole stream.
 -/
 
-open Cslib.Decidability.Post
+open Cslib Cslib.Decidability.Post
 
 private def erase : FreeMonoid Unit →* FreeMonoid Bool := FreeMonoid.lift fun _ ↦ 1
 
@@ -34,7 +34,7 @@ private def oneLetter : FreeMonoid Unit →* FreeMonoid Bool :=
 example : ¬InfinitePCP zeroLetter oneLetter := by
   rw [infinitePCP_iff_forall_prefix]
   rintro ⟨ω, hω⟩
-  have h := hω [()] fun _ ↦ Subsingleton.elim _ _
+  have h := hω (ω.take 1) fun i ↦ by simp
   simp [zeroLetter, oneLetter] at h
 
 private def oneCopy : FreeMonoid Unit →* FreeMonoid Unit :=
@@ -59,7 +59,7 @@ private theorem unary_images (u : List Unit) :
       rfl
 
 example : InfinitePCP oneCopy twoCopies := by
-  refine (infinitePCP_iff_forall_prefix _ _).2 ⟨fun _ ↦ (), fun u _ ↦ Or.inl ?_⟩
+  refine (infinitePCP_iff_forall_prefix _ _).2 ⟨ωSequence.const (), fun u _ ↦ Or.inl ?_⟩
   rw [(unary_images u).1, (unary_images u).2]
   exact ⟨List.replicate u.length (), by simp [two_mul]⟩
 
@@ -76,14 +76,15 @@ example : ¬PCP [([()], [(), ()])] := by
   exact hu (List.length_eq_zero_iff.mp (by omega))
 
 -- The initial true is not repeated; the suffix from position one repeats false.
-example : IsUltimatelyPeriodic (fun n : ℕ ↦ n == 0) := by
+example : IsUltimatelyPeriodic (ωSequence.mk fun n ↦ n == 0) := by
   apply (isUltimatelyPeriodic_iff _).2
   exact ⟨1, 1, by decide, fun n ↦ by simp⟩
 
-example : ¬IsUltimatelyPeriodic (fun n : ℕ ↦ n) := by
+example : ¬IsUltimatelyPeriodic (ωSequence.mk id) := by
   rw [isUltimatelyPeriodic_iff]
   rintro ⟨m, p, hp, h⟩
-  have := h 0
+  have h0 := h 0
+  simp only [ωSequence.get_fun, id_eq] at h0
   omega
 
 example (h g : FreeMonoid Empty →* FreeMonoid Unit) : ¬InfinitePCP h g := by
