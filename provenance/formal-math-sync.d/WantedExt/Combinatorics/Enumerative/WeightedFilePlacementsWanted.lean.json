@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Combinatorics/Enumerative/WeightedFilePlacementsWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a17f9974a8fa1f9b14fb6809df64855f116ace1dd49a09ab3ba5a819d94c96cb", "rationale": "Move the proved general level-number factorization to MathlibExt with the original name, statement and docstring; identify raw Ferrers boundary-rank fibers, match corrected zone corners, and use the exact level-cell count.", "upstream_sha256": "1e684b544b2428e5f177c1d4135503fcc2ddfa1fa0d5930c3e10a138fd37475d"}
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/WeightedFilePlacements.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "af79d33d919ac6b245677af41564658a27f2793bfa2d17c6cf26e9834aef9d2c", "rationale": "Expose the existing proved file-placement append sum through a documented public wrapper for level-rook recurrence infrastructure; the original counting proof is unchanged."}
+  ]
+}

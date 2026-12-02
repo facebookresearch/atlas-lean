@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Probability/Statistics/KruskalWallisWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2ecc2f24cffd4fd6881e93a57a30e337feeba8a3d3872104ac445681ffd5f801", "rationale": "Move the unchanged proved Kruskal-Wallis distribution-free law and null mean-and-variance theorem to proved modules and publicly re-export their existing names; the remaining chi-square limit stays deferred."}
+  ]
+}

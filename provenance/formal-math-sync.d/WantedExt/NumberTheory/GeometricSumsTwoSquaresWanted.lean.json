@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/GeometricSumsTwoSquaresWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4f2508f679b3d487ad0ea9699d7c888c6c3435d552828fc32a941aa0758d0d62", "rationale": "Move the proved explicit prime and prime-power cyclotomic two-square identities, the general index divisible by four theorem, and the base-prime alternating prime-power sum theorem to MathlibExt and publicly re-export them, preserving declaration names, statements and docstrings. Move phi4pX1 and phi4pY1 with their exact definitions and exposed bodies. Keep the remaining three-quadratic-forms theorem wanted.", "upstream_sha256": "c5f741efe0992d0c14dd25ad8a7d598f1e95af4deac3e3e763b64fe472a1e433"}
+  ]
+}

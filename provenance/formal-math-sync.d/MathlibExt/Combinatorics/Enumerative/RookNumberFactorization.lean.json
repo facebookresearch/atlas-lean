@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/RookNumberFactorization.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0d4f6e6e99fdc3e8cea1996cbf9600ad8a65481afa2dab96e509eb4c76040a29", "rationale": "Prove singleton-board level-rook factorization and weighted-file equality by partitioning non-rook placements into cancellation blocks; re-export the completed declarations and expose the existing m=1 weighted-count lemma."}
+  ]
+}
