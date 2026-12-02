@@ -102,18 +102,6 @@ public theorem_wanted consecutive_prod_ge {R M N : Type*} [Ring R] [AddCommGroup
     (h : IsLeast (consecutiveSet R (M × N) A) c) :
     cM * cN ≤ c
 
-/-- **Zero-sum subsequences of length $m$ in $\mathbb{Z}_2^a$.** Let $a$ and $m$ be natural numbers
-with $m$ even and $2^a \le m$, and write $\mathbb{Z}_2 = \mathbb{Z}/2\mathbb{Z}$. Every sequence
-$(x_1, \dots, x_{m+a})$ of length $m + a$ in $\mathbb{Z}_2^a$ has a zero-sum subsequence of length
-$m$: there is a set $I$ of exactly $m$ indices with $\sum_{i \in I} x_i = 0$.
-
-Source: Santanu Mondal, Krishnendu Paul and Shameek Paul, *On Unit-Weighted Zero-Sum Constants
-of `ℤ_n`*, INTEGERS 24 (2024), Article A38, Theorem 5.2 (`integers-2024-A38-thm-5-2`). -/
-public theorem_wanted exists_zeroSum_card_zmod_two_pow {a m : ℕ} (hme : Even m) (hm : 2 ^ a ≤ m)
-    (x : Fin (m + a) → Fin a → ZMod 2) :
-    ∃ I : Finset (Fin (m + a)), I.card = m ∧ ∑ i ∈ I, x i = 0
-
-
 /-- **Unit-weighted zero sums of even length in $\mathbb{Z}_n$.** Let $n \ge 1$, let $\Omega(n)$ be
 the number of prime factors of $n$ counted with multiplicity, and let $m$ be even with
 $2^{\Omega(n)} \le m$. Then every sequence $x_1, \dots, x_{m + \Omega(n)}$ in
@@ -137,18 +125,6 @@ of `ℤ_n`*, INTEGERS 24 (2024), Article A38, Corollary 5.7 (`integers-2024-A38-
 public theorem_wanted exists_weight_mem_subspace {a m : ℕ} (hme : Even m) (hm : 2 ^ a ≤ m)
     (W : Submodule (ZMod 2) (Fin (m + a) → ZMod 2)) (hW : Module.finrank (ZMod 2) W = m) :
     ∃ v ∈ W, (Finset.univ.filter fun j => v j = 1).card = m
-
-/-- **Largest subspaces of $\mathbb{Z}_2^{m+a}$ with no vector of weight $m$.** Let $a$ and $m$ be
-natural numbers with $m$ even and $2^a \le m$, and write $\mathbb{Z}_2 = \mathbb{Z}/2\mathbb{Z}$.
-The largest dimension of a subspace of $\mathbb{Z}_2^{m+a}$ containing no vector with exactly $m$
-coordinates equal to $1$ is $m - 1$.
-
-Source: Santanu Mondal, Krishnendu Paul and Shameek Paul, *On Unit-Weighted Zero-Sum Constants
-of `ℤ_n`*, INTEGERS 24 (2024), Article A38, Corollary 5.9 (`integers-2024-A38-cor-5-9`). -/
-public theorem_wanted max_finrank_avoiding_weight {a m : ℕ} (hme : Even m) (hm : 2 ^ a ≤ m) :
-    IsGreatest {d : ℕ | ∃ W : Submodule (ZMod 2) (Fin (m + a) → ZMod 2),
-      Module.finrank (ZMod 2) W = d ∧
-        ∀ v ∈ W, (Finset.univ.filter fun j => v j = 1).card ≠ m} (m - 1)
 
 /-- **Unit-weighted Erdős–Ginzburg–Ziv constant of $\mathbb{Z}_n$ for even $n$.** Let $n$ be a
 positive even integer, let $U(n)$ be the set of units of $\mathbb{Z}_n = \mathbb{Z}/n\mathbb{Z}$,
