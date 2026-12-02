@@ -56,6 +56,12 @@ the old target into the small local exceptional set. The number of guaranteed ru
 the dyadic depth, which suffices for the qualitative statement. This follows the red / blue
 strategy described in the [Erdős Problems discussion](https://www.erdosproblems.com/forum/thread/358),
 not the quantitative estimate in Tao's construction.
+
+## References
+
+Terence Tao's February 2026 construction, Theorem 1.1, establishes the stronger logarithmic
+lower bound; that rate is not part of the theorem proved in this module. See
+<https://terrytao.wordpress.com/wp-content/uploads/2026/02/erdos-358-2.pdf>.
 -/
 
 /-! ## From value intervals to the public representation count -/
@@ -3057,15 +3063,7 @@ def conjecture : Prop :=
 /-- **Interval sums with unbounded representation counts (Erdős Problem 358).** There is a
 strictly increasing sequence $a_0 < a_1 < a_2 < \cdots$ of positive integers such that the
 number $f(n)$ of pairs $(u, v)$ of natural numbers with $u \le v$ and
-$a_u + a_{u+1} + \cdots + a_v = n$ tends to infinity as $n \to \infty$.
-
-Resolved true: Resolved by Tao's February 2026 construction of a set A of positive integers with
-f(n) >> log n for all large n, hence f(n) -> infinity (Erdos Problems record 358, [Ta26]).
-Source: Terence Tao, construction of a set A of positive integers with f(n) >> log n for Erdos
-Problem 358, February 2026,
-https://terrytao.wordpress.com/wp-content/uploads/2026/02/erdos-358-2.pdf. Moved from
-`OpenConjectures/NumberTheory/ErdosProblem358IntervalSums`.
--/
+$a_u + a_{u+1} + \cdots + a_v = n$ tends to infinity as $n \to \infty$. -/
 theorem conjecture_holds : conjecture := by
   exact EP358.finite_selection_solution
 

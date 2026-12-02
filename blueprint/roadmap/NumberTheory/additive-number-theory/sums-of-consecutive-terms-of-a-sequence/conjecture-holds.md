@@ -5,8 +5,10 @@ strictly increasing sequence $a_0 < a_1 < a_2 < \cdots$ of positive integers suc
 number $f(n)$ of pairs $(u, v)$ of natural numbers with $u \le v$ and
 $a_u + a_{u+1} + \cdots + a_v = n$ tends to infinity as $n \to \infty$.
 
-Tao (2026) constructed a set $A$ of positive integers with $f(n) \gg \log n$ for all large $n$,
-which gives $f(n) \to \infty$.
+## Remarks
+
+Tao (2026, Theorem 1.1) proved the stronger bound $f(n) \gg \log n$ for all large $n$ in his
+construction. The statement above claims only that the representation count tends to infinity.
 
 ## Sources
 
