@@ -18261,6 +18261,7 @@
   "MathlibExt/NumberTheory/ModularForms/HeckeOperatorLevelN": {"to": "NumberTheory/modular-forms-q-series/modular-forms", "title": "Hecke operators"},
   "MathlibExt/NumberTheory/ModularForms/HeckeTpGamma0": {"to": "NumberTheory/modular-forms-q-series", "title": "Hecke operators"},
   "MathlibExt/NumberTheory/ModularForms/HeckeTpGamma1": {"to": "NumberTheory/modular-forms-q-series/modular-forms", "title": "Hecke operators"},
+  "MathlibExt/NumberTheory/ModularForms/HeckeTpNebentypusCuspForms": {"to": "NumberTheory/modular-forms-q-series/modular-forms", "title": "Hecke operators"},
   "MathlibExt/NumberTheory/ModularForms/HeckeTypeStableCoefficients": {"to": "NumberTheory/modular-forms-q-series/modular-forms", "title": "Hecke operators"},
   "MathlibExt/NumberTheory/ModularForms/HyperbolicStripIntegral": {"to": "NumberTheory/modular-forms-q-series/modular-forms", "title": "Fourier expansions of modular forms"},
   "MathlibExt/NumberTheory/ModularForms/JacobiTheta/JacobiCubeEulerProduct": {"to": "NumberTheory/modular-forms-q-series/theta-q-series-partitions", "title": "Jacobi's identity for the cube of Euler's function"},

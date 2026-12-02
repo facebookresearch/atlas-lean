@@ -46,7 +46,6 @@ Topics added since this subject's fields were last revised.
 - [Galois representations attached to weight-one eigenforms (Deligne–Serre)](exists-galois-rep-trace-det-frob-of-weig.md)
 - [Integrability of the Weyl intertwining integrand](weyl-intertwining-integrand-integrable-o.md)
 - [Semilocal Coinduced](semilocal-coinduced/README.md)
-- [The Hecke operator `T_p` on cusp forms with character](has-nebentypus-hecke-t-and-q-coeff.md)
 - [The Petersson pairing is a Hermitian sesquilinear form](petersson-sesquilinear.md)
 - [The Hecke operator `T_p` preserves type `(k, ε)`](hecke-tgamma1.md)
 - [The double coset operator on modular forms as a sum over right cosets](coe-double-coset-map-eq-sum.md)
