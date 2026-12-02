@@ -17,6 +17,7 @@ Evolutionary game theory of cooperation: direct and indirect reciprocity, memory
 - [Evolution of homophilic interaction preferences](evolution-of-homophilic-interaction-preferences/README.md)
 - [Snowdrift game coexistence](snowdrift-game-coexistence/README.md)
 - [Evolution of cooperation](evolution-of-cooperation/README.md)
+- [Replicator dynamics with strategy-dependent delays](replicator-dynamics-with-strategy-dependent-delays/README.md)
 - [Best responses among memory-one strategies](best-responses-among-memory-one-strategies/README.md)
 - [Equilibrium instability in the repeated prisoner's dilemma](equilibrium-instability-in-the-repeated-prisoners-dilemma/README.md)
 - [Event-based replicator dynamics with background fitness](event-based-replicator-dynamics-with-background-fitness/README.md)
