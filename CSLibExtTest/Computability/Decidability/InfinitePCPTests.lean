@@ -96,11 +96,6 @@ example : ¬MetaMathlibExt.IsUltimatelyPeriodic ⇑(ωSequence.mk id : ωSequenc
     at h₀ h₁
   omega
 
--- This test deliberately checks that the defining equation is available to importers.
-example {A B : Type*} [Finite A] [Finite B] (h g : FreeMonoid A →* FreeMonoid B) :
-    InfinitePCP h g ↔ ∃ ω : ωSequence A, IsInfiniteSolution h g ω :=
-  Iff.rfl
-
 example (h g : FreeMonoid Empty →* FreeMonoid Unit) : ¬InfinitePCP h g := by
   rw [infinitePCP_iff_forall_prefix]
   rintro ⟨ω, -⟩

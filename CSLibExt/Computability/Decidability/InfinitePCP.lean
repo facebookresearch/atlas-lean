@@ -18,7 +18,9 @@ public import Mathlib.Algebra.FreeMonoid.Basic
 For a pair of morphisms between free monoids on finite alphabets, an infinite solution
 is a stream whose every finite prefix has comparable images. The morphisms can erase
 letters; comparability does not require either output to grow without bound. We relate
-finite solutions in the same morphism model to the list-of-dominoes PCP.
+finite solutions in the same morphism model to the list-of-dominoes PCP. The size of an
+instance is the cardinality of the domain alphabet, counting one domino for each letter
+even if the images coincide.
 
 Ultimate periodicity is not a condition on solutions. For a stream `ω` it is expressed as
 `MetaMathlibExt.IsUltimatelyPeriodic ⇑ω`. The form $u v^\omega$ with nonempty $v$ is
@@ -47,8 +49,7 @@ def IsInfiniteSolution (h g : FreeMonoid A →* FreeMonoid B) (ω : ωSequence A
     (h u).toList <+: (g u).toList ∨ (g u).toList <+: (h u).toList
 
 /-- **The infinite Post correspondence problem.** Given morphisms `h, g : A* → B*`
-on finite alphabets, the instance has answer yes if it has an infinite solution. Its
-size is the cardinality of `A`, counting a domino for each letter even if images coincide.
+on finite alphabets, the instance has answer yes if it has an infinite solution.
 The alphabets may be empty, and erasing letters is allowed. See Halava and Harju, §1,
 pp. 551–552. -/
 def InfinitePCP [Finite A] [Finite B] (h g : FreeMonoid A →* FreeMonoid B) : Prop :=
