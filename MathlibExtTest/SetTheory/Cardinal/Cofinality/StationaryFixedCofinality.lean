@@ -32,7 +32,8 @@ example : IsStationary {b : Iio omegaTwo | (b : Ordinal).cof = ℵ₀} ∧
   exact ⟨Ordinal.isStationary_setOfPred_cof_eq Cardinal.isRegular_aleph0
       (Cardinal.aleph0_lt_aleph_one.trans h1),
     Ordinal.isStationary_setOfPred_cof_eq Cardinal.isRegular_aleph_one h1,
-    Ordinal.disjoint_setOfPred_cof_eq Cardinal.aleph0_lt_aleph_one.ne⟩
+    pairwise_disjoint_fiber (fun b : Iio omegaTwo => (b : Ordinal).cof)
+      Cardinal.aleph0_lt_aleph_one.ne⟩
 
 /-- The result also applies to an ordinal sum, without replacing the ambient order by a cardinal. -/
 example : IsStationary {b : Iio ((ℵ₁ : Cardinal.{0}).ord + (ℵ₁ : Cardinal.{0}).ord) |
