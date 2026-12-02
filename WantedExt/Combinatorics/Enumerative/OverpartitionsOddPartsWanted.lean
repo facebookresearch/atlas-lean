@@ -71,20 +71,6 @@ public theorem_wanted overpartitionOdd_triangular_recurrence (n : ℕ) :
         (-1 : ℤ) ^ ((k + 1) / 2) * (overpartitionOddPartsCount (n - k * (k + 1) / 2) : ℤ)
       = if n ∈ (Finset.range (n + 1)).image (fun m => m * (m + 1) / 2) then 1 else 0
 
-/-- **Overpartitions into odd parts from partitions and pentagonal numbers.** Let
-$\mathrm{po}(m)$ be the number of overpartitions of $m$ into odd parts and $p(m)$ the number
-of partitions of $m$. For every natural number $n$,
-$\mathrm{po}(n) = \sum_k (-1)^{\lceil k/2 \rceil} p(n - k(3k+1)/2)$, the sum running over
-the integers $k$ with $k(3k+1)/2 \le n$.
-
-Source: Deepthi G. and S. Chandankumar, *Linear Relations for Overpartitions into Odd
-Parts*, INTEGERS 26 (2026), Article A60, Theorem 7 (`integers-2026-A60-thm-7`). -/
-public theorem_wanted overpartitionOdd_eq_sum_partition_pentagonal (n : ℕ) :
-    (overpartitionOddPartsCount n : ℤ)
-      = ∑ k ∈ (Finset.Icc (-(n : ℤ)) n).filter (fun k : ℤ => k * (3 * k + 1) / 2 ≤ (n : ℤ)),
-          (-1 : ℤ) ^ ((k + 1) / 2).natAbs
-            * (Fintype.card (Nat.Partition (n - (k * (3 * k + 1) / 2).toNat)) : ℤ)
-
 /-- **Bipartitions into distinct parts.** Let $\operatorname{pd}(m)$ be the number of partitions
 of $m$ into distinct parts. For a natural number $n$, $q(n)$ is the number of ordered pairs of
 partitions into distinct parts whose sizes add up to $n$, that is,
