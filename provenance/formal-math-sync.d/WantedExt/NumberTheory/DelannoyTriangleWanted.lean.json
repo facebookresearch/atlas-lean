@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/NumberTheory/DelannoyTriangleWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2b0b5a280ea5a1c3c8af0fcd8e52772d0d069b9c8d92e9fd89956ceb6d556a63", "rationale": "Document the zero-discriminant case of the central trinomial congruence.", "upstream_sha256": "3753dad4c900beafa4cf1b6faba911351133dcad6fd129e0b9c91c67f067584c"}
+    {"path": "WantedExt/NumberTheory/DelannoyTriangleWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a309a2513b2a1505f26dc87cd9f07bfef0438b718e58766416dd3ef5f6c6d0ee", "rationale": "Move the proved central trinomial congruence to MathlibExt and publicly re-export it with its original qualified name, statement, and docstring.", "upstream_sha256": "3753dad4c900beafa4cf1b6faba911351133dcad6fd129e0b9c91c67f067584c"}
   ]
 }
