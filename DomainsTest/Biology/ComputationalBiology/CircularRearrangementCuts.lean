@@ -70,8 +70,9 @@ example : (univ.filter fun e : (ZMod 4 → Bool) × Equiv.Perm (ZMod 4) =>
 
 /-! The formula against the source's Table 4: `1, 0, 1, 4, 25, 208, 2121, 25828`. -/
 
-example : a 0 = 1 ∧ a 1 = 0 ∧ a 2 = 1 ∧ a 3 = 4 ∧ a 4 = 25 ∧ a 5 = 208 ∧ a 6 = 2121 ∧
-    a 7 = 25828 := by
+example : pureOptCount 0 = 1 ∧ pureOptCount 1 = 0 ∧ pureOptCount 2 = 1 ∧ pureOptCount 3 = 4 ∧
+    pureOptCount 4 = 25 ∧ pureOptCount 5 = 208 ∧ pureOptCount 6 = 2121 ∧
+    pureOptCount 7 = 25828 := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> decide
 
 /-! The row `n = 7` of the source's Table 3, from the theorem. -/

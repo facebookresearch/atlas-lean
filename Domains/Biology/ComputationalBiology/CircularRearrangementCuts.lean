@@ -828,7 +828,7 @@ theorem binomial_inversion (A F : ℕ → ℤ)
     simp [zero_pow (by omega : k - i ≠ 0)]
 
 -- The alternating sum `a(k)` of the source's Proposition 4.7 (OEIS A061714).
-def a (k : ℕ) : ℤ :=
+def pureOptCount (k : ℕ) : ℤ :=
   (-1) ^ k + ∑ i ∈ range k, (-1) ^ (k - 1 + i) * (k.choose (i + 1) : ℤ) * (i.factorial : ℤ) * 2 ^ i
 
 -- The number of cosets of `H_k`, `(k - 1)! 2^(k - 1)`, with value `1` at `0`.
@@ -837,9 +837,9 @@ def cosetTotal : ℕ → ℤ
   | i + 1 => (i.factorial : ℤ) * 2 ^ i
 
 omit [NeZero n] in
-lemma a_eq_sum (k : ℕ) :
-    a k = ∑ j ∈ range (k + 1), (-1) ^ (k - j) * (k.choose j : ℤ) * cosetTotal j := by
-  rw [Finset.sum_range_succ', a, add_comm]
+lemma pureOptCount_eq_sum (k : ℕ) :
+    pureOptCount k = ∑ j ∈ range (k + 1), (-1) ^ (k - j) * (k.choose j : ℤ) * cosetTotal j := by
+  rw [Finset.sum_range_succ', pureOptCount, add_comm]
   simp only [cosetTotal, Nat.choose_zero_right, Nat.sub_zero, Nat.cast_one, mul_one]
   congr 1
   refine Finset.sum_congr rfl fun i hi => ?_
@@ -851,8 +851,8 @@ lemma a_eq_sum (k : ℕ) :
   ring
 
 omit [NeZero n] in
-theorem allCut_eq_a (k : ℕ) : (allCut k : ℤ) = a k := by
-  rw [a_eq_sum]
+theorem allCut_eq_pureOptCount (k : ℕ) : (allCut k : ℤ) = pureOptCount k := by
+  rw [pureOptCount_eq_sum]
   refine binomial_inversion (fun j => (allCut j : ℤ)) cosetTotal (fun k => ?_) k
   cases k with
   | zero => simp [allCut, cosetTotal]
@@ -869,9 +869,9 @@ theorem allCut_eq_a (k : ℕ) : (allCut k : ℤ) = a k := by
 
 -- The number of cosets whose cut set has `k` elements.
 theorem card_genome_cuts_card (k : ℕ) :
-    (Nat.card {q : Genome n // (genomeCuts q).card = k} : ℤ) = n.choose k * a k := by
+    (Nat.card {q : Genome n // (genomeCuts q).card = k} : ℤ) = n.choose k * pureOptCount k := by
   classical
-  rw [← allCut_eq_a]
+  rw [← allCut_eq_pureOptCount]
   have h : Nat.card {q : Genome n // (genomeCuts q).card = k} =
       ∑ S ∈ (univ : Finset (ZMod n)).powersetCard k, genomeCount n S := by
     rw [Nat.card_eq_fintype_card, Fintype.card_subtype,
@@ -1142,20 +1142,20 @@ lemma genome_eq_of_genomeCuts_eq {q q' : Genome n} (h : genomeCuts q = genomeCut
 
 omit [NeZero n] in
 lemma allCut_two : allCut 2 = 1 := by
-  have := allCut_eq_a 2
-  norm_num [a, Finset.sum_range_succ] at this
+  have := allCut_eq_pureOptCount 2
+  norm_num [pureOptCount, Finset.sum_range_succ] at this
   exact_mod_cast this
 
 omit [NeZero n] in
 lemma allCut_three : allCut 3 = 4 := by
-  have := allCut_eq_a 3
-  norm_num [a, Finset.sum_range_succ] at this
+  have := allCut_eq_pureOptCount 3
+  norm_num [pureOptCount, Finset.sum_range_succ] at this
   exact_mod_cast this
 
 omit [NeZero n] in
 lemma allCut_four : allCut 4 = 25 := by
-  have := allCut_eq_a 4
-  norm_num [a, Finset.sum_range_succ, Nat.choose_succ_succ, Nat.factorial] at this
+  have := allCut_eq_pureOptCount 4
+  norm_num [pureOptCount, Finset.sum_range_succ, Nat.choose_succ_succ, Nat.factorial] at this
   exact_mod_cast this
 
 -- Signed inversions are exactly the rearrangements with two cuts.
@@ -1701,10 +1701,10 @@ theorem number_of_kCut_rearrangements :
   · intro k _ _
     exact card_genome_cuts_card k
   · intro k
-    have := allCut_eq_a (k + 1)
+    have := allCut_eq_pureOptCount (k + 1)
     rw [allCut] at this
     rw [genomeCount] at this
-    rw [this, a]
+    rw [this, pureOptCount]
     simp only [Nat.add_sub_cancel]
   · exact allCut_two
   · exact allCut_three
