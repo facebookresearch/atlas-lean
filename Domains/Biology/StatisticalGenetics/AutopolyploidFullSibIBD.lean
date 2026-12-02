@@ -17,7 +17,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Set
 /-!
 # Genotype classes and IBD relationship matrix of an autopolyploid full-sib family
 
-At one locus, two parents of ploidy `m` carry `2 m` distinctly labelled homologous copies: copy
+At one locus, two parents of ploidy `m` carry `2 * m` distinctly labelled homologous copies: copy
 `a : Fin m` of the first parent is `Sum.inl a`, and copy `b : Fin m` of the second is `Sum.inr b`.
 Random bivalent pairing without double reduction is modelled as follows: each parent transmits a
 gamete made of `m / 2` of its `m` copies, every such set with equal probability, independently of
@@ -35,7 +35,7 @@ For even `m ≥ 2`, `genotypeClasses_and_ibdRelationshipMatrix` proves:
    entries in `{0, 1 / m, …, 1}`, and is positive semidefinite, as `1 / m` times the Gram matrix
    of the indicators of the copies in the genotype classes;
 3. for a real matrix `Z` indexed by individuals and genotype classes, the IBD relationship
-   matrix `G = Z Π Zᵀ` (`ibdRelationshipMatrix`) has entries
+   matrix `G = Z * Π * Zᵀ` (`ibdRelationshipMatrix`) has entries
    `G i i' = ∑ j, ∑ j', Z i j * Z i' j' * Π j j'` and is positive semidefinite; if every row of
    `Z` is a probability vector, the entries of `G` lie in `[0, 1]`, and `G i i = 1` exactly when
    row `Z i` gives one genotype class probability `1`; and if the genotypes of individuals `i`
@@ -53,7 +53,7 @@ with copies of `i` itself: that fraction is `1`, while for a probability vector 
 * `genotypeLaw`: the law of the genotype of an offspring of the cross.
 * `genotypeClasses`: the `m.choose (m / 2) ^ 2` genotypes the cross can produce.
 * `sharedCopyMatrix`: the matrix `Π` of the fractions of copies two genotype classes share.
-* `ibdRelationshipMatrix`: the IBD relationship matrix `G = Z Π Zᵀ`.
+* `ibdRelationshipMatrix`: the IBD relationship matrix `G = Z * Π * Zᵀ`.
 
 ## Main results
 
@@ -67,7 +67,7 @@ with copies of `i` itself: that fraction is `1`, while for a probability vector 
   hexaploid sweetpotato full-sib population*, Genetics **215** (2020), 579–595,
   doi:10.1534/genetics.120.303080. Section "QTL mapping analyses" counts the gametes and the
   genotypes of the cross; its subsection "REMIM model and hypothesis testing" defines `Π` and
-  `G = Z Π Zᵀ`, gives the formula for the entries of `G` and says that they range from `0`
+  `G = Z * Π * Zᵀ`, gives the formula for the entries of `G` and says that they range from `0`
   to `1`.
 -/
 
@@ -87,15 +87,16 @@ theorem powersetCard_half_nonempty (m : ℕ) :
     ((univ : Finset (Fin m)).powersetCard (m / 2)).Nonempty :=
   powersetCard_nonempty.2 (by simpa using Nat.div_le_self m 2)
 
-/-- **Genotype law of an autopolyploid full-sib family.** Two parents of ploidy `m` carry `2 m`
+/-- **Genotype law of an autopolyploid full-sib family.** Two parents of ploidy `m` carry `2 * m`
 distinctly labelled copies of a locus, `Sum.inl a` for copy `a : Fin m` of the first parent and
 `Sum.inr b` for copy `b` of the second. Each parent transmits a gamete chosen uniformly among the
 sets of `m / 2` of its `m` copies, independently of the other parent, and `genotypeLaw m` is the
 law of the offspring genotype `s.disjSum t`, the set of the copies in the two gametes `s`
 and `t`. -/
 noncomputable def genotypeLaw (m : ℕ) : PMF (Finset (Fin m ⊕ Fin m)) :=
-  (PMF.uniformFinset _ (powersetCard_half_nonempty m)).bind fun s ↦
-    (PMF.uniformFinset _ (powersetCard_half_nonempty m)).map fun t ↦ s.disjSum t
+  (PMF.uniformFinset (univ.powersetCard (m / 2)) (powersetCard_half_nonempty m)).bind fun s ↦
+    (PMF.uniformFinset (univ.powersetCard (m / 2)) (powersetCard_half_nonempty m)).map fun t ↦
+      s.disjSum t
 
 /-- **Genotype classes of an autopolyploid full-sib family.** For ploidy `m`, the sets
 `s.disjSum t` of labelled copies in which `s` is a set of `m / 2` of the first parent's `m`
@@ -149,7 +150,8 @@ theorem genotypeLaw_apply (G : Finset (Fin m ⊕ Fin m)) :
 
 -- The copies an offspring receives from the first parent form a uniform gamete.
 theorem genotypeLaw_map_toLeft :
-    (genotypeLaw m).map Finset.toLeft = PMF.uniformFinset _ (powersetCard_half_nonempty m) := by
+    (genotypeLaw m).map Finset.toLeft =
+      PMF.uniformFinset (univ.powersetCard (m / 2)) (powersetCard_half_nonempty m) := by
   rw [genotypeLaw, PMF.map_bind]
   simp_rw [PMF.map_comp, Function.comp_def, toLeft_disjSum]
   have h (a : Finset (Fin m)) (p : PMF (Finset (Fin m))) : p.map (fun _ ↦ a) = PMF.pure a :=
@@ -159,7 +161,8 @@ theorem genotypeLaw_map_toLeft :
 
 -- The copies an offspring receives from the second parent form a uniform gamete.
 theorem genotypeLaw_map_toRight :
-    (genotypeLaw m).map Finset.toRight = PMF.uniformFinset _ (powersetCard_half_nonempty m) := by
+    (genotypeLaw m).map Finset.toRight =
+      PMF.uniformFinset (univ.powersetCard (m / 2)) (powersetCard_half_nonempty m) := by
   rw [genotypeLaw, PMF.map_bind]
   simp_rw [PMF.map_comp, Function.comp_def, toRight_disjSum]
   have h (p : PMF (Finset (Fin m))) : p.map (fun t ↦ t) = p := PMF.map_id p
@@ -167,7 +170,7 @@ theorem genotypeLaw_map_toRight :
   exact PMF.bind_const _ _
 
 theorem uniformFinset_powersetCard_half_apply (s : Finset (Fin m)) :
-    PMF.uniformFinset _ (powersetCard_half_nonempty m) s =
+    PMF.uniformFinset (univ.powersetCard (m / 2)) (powersetCard_half_nonempty m) s =
       if s.card = m / 2 then ((m.choose (m / 2) : ℕ) : ℝ≥0∞)⁻¹ else 0 := by
   simp [PMF.uniformFinset_apply, mem_powersetCard, card_powersetCard]
 
@@ -252,11 +255,11 @@ theorem sharedCopyMatrix_lt_one (hm : Even m) (hm0 : m ≠ 0) {j j' : genotypeCl
   rw [sharedCopyMatrix_apply, div_lt_one (by positivity)]
   exact_mod_cast hlt
 
-/-! ### The IBD relationship matrix `G = Z Π Zᵀ` -/
+/-! ### The IBD relationship matrix `G = Z * Π * Zᵀ` -/
 
 /-- **IBD relationship matrix of an autopolyploid full-sib family** (da Silva Pereira et al.
 2020, "REMIM model and hypothesis testing"). For a real matrix `Z` indexed by individuals and by
-the genotype classes for ploidy `m`, the matrix `G = Z Π Zᵀ`, with `Π` the shared-copy matrix.
+the genotype classes for ploidy `m`, the matrix `G = Z * Π * Zᵀ`, with `Π` the shared-copy matrix.
 In the application `Z i j` is the probability, given the genetic map, that individual `i` has
 genotype `j` at a putative QTL. -/
 noncomputable def ibdRelationshipMatrix {ι : Type*} (Z : Matrix ι (genotypeClasses m) ℝ) :
@@ -274,29 +277,29 @@ theorem posSemidef_ibdRelationshipMatrix {ι : Type*} (Z : Matrix ι (genotypeCl
   simpa [ibdRelationshipMatrix, conjTranspose_eq_transpose_of_trivial] using
     (posSemidef_sharedCopyMatrix m).mul_mul_conjTranspose_same Z
 
-theorem ibdRelationshipMatrix_mem_Icc {ι : Type*} {Z : Matrix ι (genotypeClasses m) ℝ}
-    (hZ0 : ∀ i j, 0 ≤ Z i j) (hZ1 : ∀ i, ∑ j, Z i j = 1) (i i' : ι) :
-    ibdRelationshipMatrix Z i i' ∈ Set.Icc 0 1 := by
+theorem ibdRelationshipMatrix_mem_Icc {ι : Type*} {Z : Matrix ι (genotypeClasses m) ℝ} {i i' : ι}
+    (hi0 : ∀ j, 0 ≤ Z i j) (hi1 : ∑ j, Z i j = 1) (hi'0 : ∀ j, 0 ≤ Z i' j)
+    (hi'1 : ∑ j, Z i' j = 1) : ibdRelationshipMatrix Z i i' ∈ Set.Icc 0 1 := by
   rw [ibdRelationshipMatrix_apply]
   constructor
   · exact sum_nonneg fun j _ ↦ sum_nonneg fun j' _ ↦
-      mul_nonneg (mul_nonneg (hZ0 _ _) (hZ0 _ _)) (sharedCopyMatrix_nonneg _ _)
+      mul_nonneg (mul_nonneg (hi0 _) (hi'0 _)) (sharedCopyMatrix_nonneg _ _)
   · calc ∑ j, ∑ j', Z i j * Z i' j' * sharedCopyMatrix m j j'
         ≤ ∑ j, ∑ j', Z i j * Z i' j' :=
           sum_le_sum fun j _ ↦ sum_le_sum fun j' _ ↦
-            mul_le_of_le_one_right (mul_nonneg (hZ0 _ _) (hZ0 _ _)) (sharedCopyMatrix_le_one _ _)
-      _ = 1 := by rw [← sum_mul_sum, hZ1, hZ1, one_mul]
+            mul_le_of_le_one_right (mul_nonneg (hi0 _) (hi'0 _)) (sharedCopyMatrix_le_one _ _)
+      _ = 1 := by rw [← sum_mul_sum, hi1, hi'1, one_mul]
 
 -- A diagonal entry of `G` is `1` exactly when the row of `Z` is a point mass.
 theorem ibdRelationshipMatrix_self_eq_one_iff (hm : Even m) (hm0 : m ≠ 0) {ι : Type*}
-    {Z : Matrix ι (genotypeClasses m) ℝ} (hZ0 : ∀ i j, 0 ≤ Z i j) (hZ1 : ∀ i, ∑ j, Z i j = 1)
-    (i : ι) : ibdRelationshipMatrix Z i i = 1 ↔ ∃ j, Z i j = 1 := by
+    {Z : Matrix ι (genotypeClasses m) ℝ} {i : ι} (hi0 : ∀ j, 0 ≤ Z i j) (hi1 : ∑ j, Z i j = 1) :
+    ibdRelationshipMatrix Z i i = 1 ↔ ∃ j, Z i j = 1 := by
   constructor
   · intro h
     have hnn (j j' : genotypeClasses m) : 0 ≤ Z i j * Z i j' * (1 - sharedCopyMatrix m j j') :=
-      mul_nonneg (mul_nonneg (hZ0 _ _) (hZ0 _ _)) (sub_nonneg.2 (sharedCopyMatrix_le_one _ _))
+      mul_nonneg (mul_nonneg (hi0 _) (hi0 _)) (sub_nonneg.2 (sharedCopyMatrix_le_one _ _))
     have hsum : ∑ j, ∑ j', Z i j * Z i j' * (1 - sharedCopyMatrix m j j') = 0 := by
-      have h1 : ∑ j, ∑ j', Z i j * Z i j' = 1 := by rw [← sum_mul_sum, hZ1, one_mul]
+      have h1 : ∑ j, ∑ j', Z i j * Z i j' = 1 := by rw [← sum_mul_sum, hi1, one_mul]
       simp only [mul_sub, mul_one, sum_sub_distrib, h1, ← ibdRelationshipMatrix_apply, h,
         sub_self]
     have hterm (j j' : genotypeClasses m) :
@@ -308,7 +311,7 @@ theorem ibdRelationshipMatrix_self_eq_one_iff (hm : Even m) (hm0 : m ≠ 0) {ι 
       by_contra hcon
       simp only [mem_univ, true_and, not_exists, not_lt] at hcon
       have : ∑ j, Z i j ≤ 0 := sum_nonpos fun j _ ↦ hcon j
-      linarith [hZ1 i]
+      linarith [hi1]
     have hzero (j : genotypeClasses m) (hj : j ≠ j₀) : Z i j = 0 := by
       have hpos : 0 < 1 - sharedCopyMatrix m j₀ j :=
         sub_pos.2 (sharedCopyMatrix_lt_one hm hm0 (Ne.symm hj))
@@ -318,13 +321,13 @@ theorem ibdRelationshipMatrix_self_eq_one_iff (hm : Even m) (hm0 : m ≠ 0) {ι 
         · exact h''
       · linarith
     refine ⟨j₀, ?_⟩
-    rw [← hZ1 i, sum_eq_single j₀ (fun j _ hj ↦ hzero j hj) (by simp)]
+    rw [← hi1, sum_eq_single j₀ (fun j _ hj ↦ hzero j hj) (by simp)]
   · rintro ⟨j₀, hj₀⟩
     have hzero (j : genotypeClasses m) (hj : j ≠ j₀) : Z i j = 0 := by
-      have h1 := hZ1 i
+      have h1 := hi1
       rw [← add_sum_erase _ _ (mem_univ j₀), hj₀] at h1
       have h0 : ∑ x ∈ univ.erase j₀, Z i x = 0 := by linarith
-      exact (sum_eq_zero_iff_of_nonneg fun x _ ↦ hZ0 i x).1 h0 j (mem_erase.2 ⟨hj, mem_univ _⟩)
+      exact (sum_eq_zero_iff_of_nonneg fun x _ ↦ hi0 x).1 h0 j (mem_erase.2 ⟨hj, mem_univ _⟩)
     rw [ibdRelationshipMatrix_apply, sum_eq_single j₀ (fun j _ hj ↦ by simp [hzero j hj])
       (by simp), sum_eq_single j₀ (fun j _ hj ↦ by simp [hzero j hj]) (by simp), hj₀,
       sharedCopyMatrix_self hm hm0]
@@ -379,7 +382,7 @@ an offspring, the set of copies it receives, has law `genotypeLaw m`. Then:
    semidefinite, and `Π j j' = (1_j ⬝ᵥ 1_j') / m` for the `0`–`1` indicators `1_j` of the copies
    in the genotype classes `j`;
 3. for every real matrix `Z` indexed by individuals `i` and genotype classes `j`, the IBD
-   relationship matrix `G = Z Π Zᵀ` (`ibdRelationshipMatrix Z`) has
+   relationship matrix `G = Z * Π * Zᵀ` (`ibdRelationshipMatrix Z`) has
    `G i i' = ∑ j, ∑ j', Z i j * Z i' j' * Π j j'` and is positive semidefinite; if the entries
    of `Z` are nonnegative and every row of `Z` sums to `1`, then every entry of `G` lies in
    `[0, 1]`, and `G i i = 1` exactly when `Z i j = 1` for some `j`; and for random genotypes `J`
@@ -431,8 +434,8 @@ theorem genotypeClasses_and_ibdRelationshipMatrix (hm : Even m) (hm2 : 2 ≤ m) 
     ⟨sharedCopyMatrix_self hm hm0, exists_sharedCopyMatrix_eq, posSemidef_sharedCopyMatrix m,
       sharedCopyMatrix_eq_dotProduct⟩,
     fun Z ↦ ⟨ibdRelationshipMatrix_apply Z, posSemidef_ibdRelationshipMatrix Z,
-      fun hZ0 hZ1 ↦ ⟨ibdRelationshipMatrix_mem_Icc hZ0 hZ1,
-        ibdRelationshipMatrix_self_eq_one_iff hm hm0 hZ0 hZ1⟩,
+      fun hZ0 hZ1 ↦ ⟨fun i i' ↦ ibdRelationshipMatrix_mem_Icc (hZ0 i) (hZ1 i) (hZ0 i') (hZ1 i'),
+        fun i ↦ ibdRelationshipMatrix_self_eq_one_iff hm hm0 (hZ0 i) (hZ1 i)⟩,
       fun μ _ i i' J J' hJ hJ' hind hlaw hlaw' ↦
         integral_card_inter_div_eq_ibdRelationshipMatrix Z hJ hJ' hind hlaw hlaw'⟩⟩
   · rw [genotypeLaw_map_toLeft, uniformFinset_powersetCard_half_apply]
