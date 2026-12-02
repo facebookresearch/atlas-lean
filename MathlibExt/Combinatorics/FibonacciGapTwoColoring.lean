@@ -25,7 +25,7 @@ Five such steps cannot fit inside one half-interval.
 ## References
 
 * Oscar Quester, *On Some Properties of Accessible Sets*, INTEGERS 25 (2025), Article A64,
-  Proposition 1 (coloring claim), pp. 9–10. The proof here uses a different scale.
+  Proposition 1, pp. 9–10. The coloring proof here uses a different scale.
 * Sohail Farhangi and Jarosław Grytczuk, *Distance Graphs and Arithmetic Progressions*,
   INTEGERS 21A (2021), Article A11, pp. 1–6, Theorem 2 (the distance-to-coloring argument).
 * Bernard Host, Bryna Kra, and Alejandro Maass, *Variations on topological recurrence*,
@@ -155,5 +155,17 @@ public theorem fibonacci_two_coloring_avoids_six_term_AP :
   rw [drift, Fin.val_last, Nat.cast_ofNat, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 5)]
     at hwidth
   linarith only [hwidth, hs]
+
+/-- **The positive Fibonacci set is not 2-large.** Let $F_n$ denote the $n$-th Fibonacci number,
+with $F_0 = 0$ and $F_1 = 1$. The positive Fibonacci set
+$\{F_n : n \ge 2\} = \{1, 2, 3, 5, 8, \dots\}$ is not $2$-large.
+
+Source: Oscar Quester, *On Some Properties of Accessible Sets*, INTEGERS 25 (2025), Article A64,
+        Proposition 1 (consequence). -/
+public theorem fibonacci_not_two_large :
+    ¬ IsRLarge 2 positiveFibonacciSet := by
+  intro hlarge
+  obtain ⟨c, hc⟩ := fibonacci_two_coloring_avoids_six_term_AP
+  exact hc (((isRLarge_iff _ _).mp hlarge).2.2 c 6 (by decide))
 
 end MetaMathlibExt
