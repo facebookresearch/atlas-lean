@@ -32,6 +32,7 @@ public import MathlibExt.Combinatorics.Enumerative.RectangularTorusHalfTurnEvenO
 public import MathlibExt.Combinatorics.Enumerative.RectangularTorusHalfTurnOddEven
 public import MathlibExt.Combinatorics.Enumerative.SquareGridDiagonalReflections
 public import MathlibExt.Combinatorics.Enumerative.CylinderHalfTurnOdd
+public import MathlibExt.Combinatorics.Enumerative.CylinderBurnside
 
 namespace MetaMathlibExt
 
@@ -599,66 +600,6 @@ public theorem_wanted squareTorus_r3f {T : Type*} [Fintype T] [DecidableEq T]
           Nat.totient d * Fintype.card T ^ (n ^ 2 / (2 * d)))
 
 
-/-- **Action of the rectangle group on grid cells.** Let $n, m \in \mathbb{N}$ and consider the
-pairs in $\mathbb{Z}/n\mathbb{Z} \times \mathbb{Z}/m\mathbb{Z}$ (for $n, m \ge 1$, the cells of the
-$n \times m$ grid). Write the elements of the dihedral group of order $8$ as rotations $r_i$ and
-reflections $sr_i$ for $i \in \mathbb{Z}/4\mathbb{Z}$. Each element acts on these pairs as follows:
-$r_0$ by the identity, $r_i$ with $i \ne 0$ by the half-turn $(x, y) \mapsto (-1 - x, -1 - y)$,
-$sr_0$ by the reflection $(x, y) \mapsto (-1 - x, y)$, and $sr_i$ with $i \ne 0$ by the reflection
-$(x, y) \mapsto (x, -1 - y)$.
-
-The paper's rectangle group $D_4 = \langle r^2, f \rangle$ is the subgroup
-$\{r_0, r_2, sr_0, sr_2\}$, with $f = sr_0$, $r^2 = r_2$ and $r^2 f = sr_2$. On this subgroup the
-assignment of cell maps is a homomorphism into maps under composition; the values at $r_1$, $r_3$,
-$sr_1$ and $sr_3$ are never used.
-
-Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylinder, and Torus*,
-        Journal of Integer Sequences 27 (2024), Article 24.6.1, Definitions 1.4.1 and 1.4.2 (the
-        dihedral action on cells). -/
-public def rectCellAction (n m : ℕ) : DihedralGroup 4 → ZMod n × ZMod m → ZMod n × ZMod m
-  | .r i => if i = 0 then id else cellR2 n m
-  | .sr i => if i = 0 then cellF n m else cellR2F n m
-
-/-- **Rectangle-group cell action of the identity.** Let $n, m \in \mathbb{N}$, and let $r_i$
-($i \in \mathbb{Z}/4\mathbb{Z}$) denote the rotations of the dihedral group of order $8$. Under the
-rectangle-group action on $\mathbb{Z}/n\mathbb{Z} \times \mathbb{Z}/m\mathbb{Z}$ (for $n, m \ge 1$,
-the cells of the $n \times m$ grid), the identity element $r_0$ acts as the identity map.
-
-Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylinder, and Torus*,
-        Journal of Integer Sequences 27 (2024), Article 24.6.1, Definition 1.4.1. -/
-public theorem rectCellAction_r_zero (n m : ℕ) : rectCellAction n m (.r 0) = id := rfl
-
-/-- **Rectangle-group cell action of the half-turn.** Let $n, m \in \mathbb{N}$, and let $r_i$
-($i \in \mathbb{Z}/4\mathbb{Z}$) denote the rotations of the dihedral group of order $8$. Under the
-rectangle-group action on $\mathbb{Z}/n\mathbb{Z} \times \mathbb{Z}/m\mathbb{Z}$ (for $n, m \ge 1$,
-the cells of the $n \times m$ grid), $r_2$ acts as the half-turn $(x, y) \mapsto (-1 - x, -1 - y)$.
-
-Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylinder, and Torus*,
-        Journal of Integer Sequences 27 (2024), Article 24.6.1, Definition 1.4.1. -/
-public theorem rectCellAction_r_two (n m : ℕ) : rectCellAction n m (.r 2) = cellR2 n m := by
-  simp [rectCellAction, show (2 : ZMod 4) ≠ 0 by decide]
-
-/-- **Rectangle-group cell action of the reflection f.** Let $n, m \in \mathbb{N}$, and let $sr_i$
-($i \in \mathbb{Z}/4\mathbb{Z}$) denote the reflections of the dihedral group of order $8$. Under
-the rectangle-group action on $\mathbb{Z}/n\mathbb{Z} \times \mathbb{Z}/m\mathbb{Z}$ (for
-$n, m \ge 1$, the cells of the $n \times m$ grid), $sr_0$ (the paper's $f$) acts as the reflection
-$(x, y) \mapsto (-1 - x, y)$.
-
-Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylinder, and Torus*,
-        Journal of Integer Sequences 27 (2024), Article 24.6.1, Definition 1.4.1. -/
-public theorem rectCellAction_sr_zero (n m : ℕ) : rectCellAction n m (.sr 0) = cellF n m := rfl
-
-/-- **Rectangle-group cell action of the reflection r²f.** Let $n, m \in \mathbb{N}$, and let
-$sr_i$ ($i \in \mathbb{Z}/4\mathbb{Z}$) denote the reflections of the dihedral group of order $8$.
-Under the rectangle-group action on $\mathbb{Z}/n\mathbb{Z} \times \mathbb{Z}/m\mathbb{Z}$ (for
-$n, m \ge 1$, the cells of the $n \times m$ grid), $sr_2$ (the paper's $r^2 f$) acts as the
-reflection $(x, y) \mapsto (x, -1 - y)$.
-
-Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylinder, and Torus*,
-        Journal of Integer Sequences 27 (2024), Article 24.6.1, Definition 1.4.1. -/
-public theorem rectCellAction_sr_two (n m : ℕ) : rectCellAction n m (.sr 2) = cellR2F n m := by
-  simp [rectCellAction, show (2 : ZMod 4) ≠ 0 by decide]
-
 /-- **The dihedral action on the cells of the square grid.** For a natural number $n$, let $r$ and
 $f$ be the maps of $(\mathbb{Z}/n\mathbb{Z})^2$ (for $n \ge 1$, the cells of the $n \times n$ grid)
 given by $r(x, y) = (-1 - y, x)$ (the quarter-turn) and $f(x, y) = (-1 - x, y)$ (the
@@ -695,33 +636,6 @@ Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylind
         Journal of Integer Sequences 27 (2024), Article 24.6.1, Definition 1.4.2. -/
 public theorem squareCellAction_sr_zero (n : ℕ) : squareCellAction n (.sr 0) = cellF n n := rfl
 
-/-- **Burnside count of cylinder tilings under rectangle symmetries.** Let $T$ be a finite set of
-tile designs, let $n, m \ge 1$, and let $R$ be a subgroup of the dihedral group
-$\langle r, f \rangle$ of order $8$ that is contained in the rectangle group
-$\lbrace 1, r^2, f, r^2 f \rbrace$ and acts on $T$. For $g \in R$ let $\phi_g$ be its cell map on
-$\mathbb{Z}/n\mathbb{Z} \times \mathbb{Z}/m\mathbb{Z}$: $\phi_1(x, y) = (x, y)$,
-$\phi_{r^2}(x, y) = (-1 - x, -1 - y)$, $\phi_f(x, y) = (-1 - x, y)$ and
-$\phi_{r^2 f}(x, y) = (x, -1 - y)$. Consider the equivalence relation on tilings
-$F : \mathbb{Z}/n\mathbb{Z} \times \mathbb{Z}/m\mathbb{Z} \to T$ generated by relating $F$ to $F'$
-whenever there are $a \in \mathbb{Z}/n\mathbb{Z}$ and $g \in R$ with
-$F'(x, y) = g^{-1} \cdot F(\phi_g(x + a, y))$ for every cell $(x, y)$. For $g \in R$ let $N_g$ be
-the sum over $a \in \mathbb{Z}/n\mathbb{Z}$ of the number of tilings $F$ with
-$F(\phi_g(x + a, y)) = g \cdot F(x, y)$ for every cell $(x, y)$. Then the number of equivalence
-classes is $\frac{1}{n|R|} \sum_{g \in R} N_g$.
-
-As in the paper, the tile designs form an $R$-set: only the subgroup $R$ acts on $T$.
-
-Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylinder, and Torus*,
-        Journal of Integer Sequences 27 (2024), Article 24.6.1, Theorem 32
-        (`jis-2024-24.6.1-thm-32`). -/
-public theorem_wanted cylinder_distinctTilings_burnside {T : Type*} [Fintype T] [DecidableEq T]
-    (n m : ℕ) [NeZero n] [NeZero m]
-    (R : Subgroup (DihedralGroup 4)) [DecidablePred (· ∈ R)] [MulAction R T]
-    (hR : ∀ g ∈ R, g = .r 0 ∨ g = .r 2 ∨ g = .sr 0 ∨ g = .sr 2) :
-    (Nat.card (Quot fun F F' : ZMod n × ZMod m → T =>
-        ∃ a : ZMod n, ∃ g : R, ∀ c, F' c = g⁻¹ • F (rectCellAction n m g (c.1 + a, c.2))) : ℚ) =
-      1 / (n * Nat.card R) * ∑ g : R,
-        (cylinderShiftSum n m (rectCellAction n m g) (MulAction.toPerm g : Equiv.Perm T) : ℚ)
 
 /-- **Burnside count of torus tilings under the rectangle group.** Let $T$ be a finite set of tile
 designs and let $n, m \ge 1$. Let $R$ be a subgroup of the dihedral group of order $8$, whose
