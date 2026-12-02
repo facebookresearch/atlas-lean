@@ -19,6 +19,7 @@ For a continuous $f:C\to C$ with $f(C)\subseteq K$, the composite $P\circ f$ is 
 - [Schauder–Tychonoff fixed-point theorem](schauder-tychonoff.md): on a compact convex domain, approximate fixed points in every neighbourhood of zero give an exact fixed point.
 - [Schauder's compact-image fixed-point theorem](schauder-compact-image.md): on a closed convex domain in a Banach space, relative compactness of the image supplies an invariant compact convex domain.
 
-## Source
+## Sources
 
 - S. Cobzaș, [“Fixed point theorems in locally convex spaces—the Schauder mapping method”](https://doi.org/10.1155/FPTA/2006/57950), *Fixed Point Theory and Applications* (2006), Article 57950, Proposition 1.1(c), Corollary 1.2, Lemma 2.1 and Theorem 2.3.
+- The [Tau Ceti transfer-operator roadmap, §3.1](https://github.com/TauCetiProject/TauCetiRoadmap/tree/8cc2f79f60ebc394160c214a3d0abd16c3c0aff9/TauCetiRoadmap/ProbabilisticAndMetricNumberTheoryPartII) describes finite-dimensional approximation as a route to the Schauder–Tychonoff theorem.
