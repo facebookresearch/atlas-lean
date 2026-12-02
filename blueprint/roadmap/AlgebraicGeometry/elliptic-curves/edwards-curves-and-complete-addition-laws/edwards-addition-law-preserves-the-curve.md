@@ -13,6 +13,7 @@ satisfy $ax_3^2+y_3^2=1+dx_3^2y_3^2$.
 ## Depends on
 
 - [Twisted Edwards curve](twisted-edwards-curve.md)
+- [Twisted Edwards addition law](twisted-edwards-addition-law.md)
 
 ## Proof depends on
 

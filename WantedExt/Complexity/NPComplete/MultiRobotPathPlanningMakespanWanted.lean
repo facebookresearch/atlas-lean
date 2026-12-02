@@ -17,6 +17,7 @@ Proceedings of the Twenty-Fourth AAAI Conference on Artificial Intelligence (AAA
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -54,11 +55,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: the number of vertices `n`, the edge list, the robots as (start, goal) vertex
@@ -121,12 +120,18 @@ noncomputable def multiRobotPathPlanningMakespanDec :
   | some i => decide (WellFormed i ∧ MultiRobotPathPlanningMakespanFeasible i)
   | none => false
 
-/-- **MULTI-ROBOT PATH PLANNING with bounded makespan is NP-complete.** Source: Surynek (2010),
-Theorem 1 and the membership argument that follows it. -/
-public theorem_wanted multiRobotPathPlanningMakespan_npComplete :
-    multiRobotPathPlanningMakespanDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L multiRobotPathPlanningMakespanDec
+/-- **MULTI-ROBOT PATH PLANNING with bounded makespan belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted multiRobotPathPlanningMakespan_mem_NP :
+    multiRobotPathPlanningMakespanDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MULTI-ROBOT PATH PLANNING with bounded makespan.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Surynek (2010), Theorem 1 and the membership argument that
+follows it. -/
+public theorem_wanted satDec_polyManyOneRed_multiRobotPathPlanningMakespan :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec multiRobotPathPlanningMakespanDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultiRobotPathPlanningMakespan

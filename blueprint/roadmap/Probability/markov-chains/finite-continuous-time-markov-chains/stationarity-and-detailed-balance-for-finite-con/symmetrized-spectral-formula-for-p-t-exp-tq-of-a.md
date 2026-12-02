@@ -24,7 +24,7 @@ For $\alpha=0$ all four eigenvalues are zero.
 
 ## Background
 
-- [GTR rate matrices](../../../../Biology/phylogenetics/time-reversible-nucleotide-substitution-models/is-rate-matrix-gtr-rate.md)
+- [GTR rate matrices](../../../../Biology/phylogenetics/substitution-models/time-reversible-nucleotide-substitution-models/is-rate-matrix-gtr-rate.md)
 
 ## Expansion
 

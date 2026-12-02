@@ -1,5 +1,7 @@
 # Weierstrass curves
 
+Weierstrass equations, their changes of variables and points, including the tangent line of a Weierstrass curve over the dual numbers.
+
 - [Coordinate map of a Weierstrass variable change](map-affine-coordinates.md)
 - [Variable changes act bijectively on affine coordinates](affine-coordinates-equiv.md)
 - [Variable changes transform the Weierstrass equation](equation-map-affine-coordinates-iff.md)
@@ -9,6 +11,7 @@
 - [Variable changes transform nonsingular points](nonsingular-map-affine-coordinates-iff.md)
 - [Variable changes give additive equivalences of points](variable-change-add-equiv.md)
 - [The ideal of a point on a Weierstrass curve is nonzero](xyideal-ne-bot.md)
+- [Point ideals on a Weierstrass curve determine the point](xyideal-eq-xyideal-iff.md)
 - [The Weierstrass polynomial after a variable change](eval-eval-polynomial-variable-change.md)
 - [The partial derivatives of the Weierstrass polynomial after a variable change](eval-eval-partials-variable-change.md)
 - [The partial derivatives of a nonsingular Weierstrass polynomial generate the unit ideal](exists-mul-add-mul-eq-one-of-ne-zero.md)
@@ -36,3 +39,4 @@
 - [Singular points of Weierstrass cubics, part 1, over `F̄`](map-nonsingular-iff-ne-zero.md)
 - [Singular points of Weierstrass cubics, part 2, over `F̄`](exists-unique-is-singular-point-map.md)
 - [Singular points of Weierstrass cubics](singular-points-of-weierstrass-cubic.md)
+- [Tangent line of a Weierstrass curve over the dual numbers](exists-ne-zero-forall-equation-dual-numb.md)

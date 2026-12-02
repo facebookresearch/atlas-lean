@@ -80,7 +80,7 @@ section Measurability
 
 /- Reading a stack at a position and an arm is measurable in the stack, the position and the
 arm. -/
-private theorem measurable_stack_apply :
+theorem measurable_stack_apply :
     Measurable (fun p : (ℕ → Fin k → ℝ) × (ℕ × Fin k) ↦ p.1 p.2.1 p.2.2) :=
   measurable_from_prod_countable_left fun q ↦
     (measurable_pi_apply q.2).comp (measurable_pi_apply q.1)
@@ -96,7 +96,7 @@ private theorem measurable_stack_next (t : ℕ) :
 
 /- The step of round `t + 1`: the stacks are kept, and the chosen arm and the next unused entry
 of its stack are appended to the history. -/
-private theorem measurable_step (t : ℕ) :
+theorem measurable_step (t : ℕ) :
     Measurable (fun p : ((ℕ → Fin k → ℝ) × History k t) × Fin k ↦
       (p.1.1, (Fin.snoc p.1.2 (p.2, p.1.1 (pullCount p.2 p.1.2) p.2) : History k (t + 1)))) :=
   measurable_fst.fst.prodMk ((History.measurable_snoc t).comp
@@ -107,19 +107,17 @@ end Measurability
 variable (ν : StochasticBandit k) (π : Policy k)
 
 /-- **Reward-stack model of a stochastic bandit.** Fix a stochastic `k`-armed bandit
-`ν = (P_1, …, P_k)`, a policy `π = (π_t)` and a horizon `n`. Every arm `i` has a stack of rewards
-`X_{1,i}, X_{2,i}, …`, and the random variables `X_{s,i}` (`s ≥ 1`, `1 ≤ i ≤ k`) are mutually
-independent with `X_{s,i} ~ P_i`. At round `t`, given the stacks and the history
-`(A_1, X_1, …, A_{t-1}, X_{t-1})`, the arm `A_t` is drawn from
-`π_t(· | A_1, X_1, …, A_{t-1}, X_{t-1})`, so that it depends on the stacks only through the
-history, and the reward is `X_t = X_{T_{A_t}(t), A_t}`, the next unused entry of the chosen arm's
+`ν = (P_1, …, P_k)`, a policy `π = (π_t)` and a horizon `n`. Every arm `i` has an infinite stack
+of rewards `X_{1,i}, X_{2,i}, …`, and the stacks `(X_{s,i})_{s ≥ 1, 1 ≤ i ≤ k}` are drawn from the
+product law `⨂_{s ≥ 1} ⨂_{i=1}^k P_i`. The rounds are then played in turn: at round `t`, the arm
+`A_t` is drawn from `π_t(· | A_1, X_1, …, A_{t-1}, X_{t-1})`, which reads the history and not the
+stacks, and the reward is `X_t = X_{T_{A_t}(t), A_t}`, the next unused entry of the chosen arm's
 stack, where `T_i(t)` is the number of rounds among `1, …, t` in which arm `i` is chosen.
 `rewardStackLaw ν π n` is the joint law of the stacks and of the history
-`(A_1, X_1, …, A_n, X_n)`; for `n = 0` it is the law of the stacks with the empty history. Only
-the first `n` entries of each stack are read in `n` rounds. In the source, the stacks hold `n`
-entries and each arm `A_t` is a measurable function of `(A_1, X_1, …, A_{t-1}, X_{t-1})`: that
-model is the case of a policy whose kernels are point masses, with each stack cut to its first `n`
-entries. In Lean, positions, arms and rounds are counted from `0`: a stack is
+`(A_1, X_1, …, A_n, X_n)`; for `n = 0` it is the law of the stacks with the empty history. The
+source uses stacks of `n` entries and arms that are measurable functions of the history; here the
+stacks are infinite, so that the same stacks serve every horizon, and the arms are drawn from the
+policy's kernels. In Lean, positions, arms and rounds are counted from `0`: a stack is
 `x : ℕ → Fin k → ℝ`, whose entry `x s a` is `X_{s+1, a+1}`, the coordinate `t : Fin n` of the
 history holds round `t + 1`, `π.kernel t` is `π_{t+1}`, and the reward of round `t + 1`, after a
 history `h` of `t` rounds in which the chosen arm `a` was pulled `pullCount a h` times, is

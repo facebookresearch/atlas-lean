@@ -23,7 +23,9 @@ open scoped Topology
 
 namespace ProbabilityTheory
 
-private theorem survival_eq_one_sub_cdf (μ : Measure ℝ) [IsProbabilityMeasure μ] (t : ℝ) :
+/-- **Strict survival probability.** For a probability measure `μ` on `ℝ` and every real
+threshold `t`, the mass of $(t,\infty)$ as a real number is $1-F_\mu(t)$. -/
+public theorem survival_eq_one_sub_cdf (μ : Measure ℝ) [IsProbabilityMeasure μ] (t : ℝ) :
     μ.real (Ioi t) = 1 - cdf μ t := by
   rw [← compl_Iic, measureReal_compl measurableSet_Iic, probReal_univ, cdf_eq_real]
 
