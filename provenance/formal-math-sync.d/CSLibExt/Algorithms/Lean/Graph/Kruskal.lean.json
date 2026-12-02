@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "CSLibExt/Algorithms/Lean/Graph/Kruskal.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "632ce0437dab19a0f607c58285be3304f16c99dbb24f1da84631857411107c65", "rationale": "Preserve the existing mathematical docstring corrections and expose Kruskal threshold connectivity and its simple-graph interpretation for the bottleneck path proof.", "upstream_sha256": "b4929f15450ec870c4e29f4a38f371daeea5a1428ac7fd75ec441b4ea6f7811c"}
+    {"path": "CSLibExt/Algorithms/Lean/Graph/Kruskal.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "65d601d16f5cfdde809933572e77bdd322cf391f0183a7f397fa4dbbf97b6c31", "rationale": "Preserve the mathematical docstring corrections and expose threshold connectivity of Kruskal’s simple graph, with self-loops omitted from the order condition.", "upstream_sha256": "b4929f15450ec870c4e29f4a38f371daeea5a1428ac7fd75ec441b4ea6f7811c"}
   ]
 }

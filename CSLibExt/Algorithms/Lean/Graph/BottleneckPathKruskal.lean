@@ -25,9 +25,10 @@ import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
 
 Compare the input edge ranks, accepting an edge precisely when it joins two components.
 After the scan, run one breadth-first traversal of the selected forest and follow the saved
-parents. If the integer ranks preserve strict comparisons of the original real weights,
-the returned path minimizes the largest original edge weight. The endpoints can be in a
-component of a disconnected graph.
+parents. If the integer ranks of nonloop edges preserve strict comparisons of their original
+real weights, the returned path minimizes the largest original edge weight. Self-loops are
+ignored and their ranks impose no conditions. The endpoints can be in a component of a
+disconnected graph.
 
 Here $m$ denotes the number of validated edges, including parallel occurrences. The work bounds
 separately charge comparisons in the sort, the operations of the union-find scan and the events of
@@ -70,37 +71,39 @@ private theorem edgeListGraph_filter_weight {n : Nat} {G : SimpleGraph (Fin n)}
     exact ⟨hne, e, List.mem_filter.mpr ⟨he, decide_eq_true (hpair ▸ hw)⟩, ends⟩
 
 open Cslib.Algorithms.Lean.MinimumSpanningTree in
-/-- Kruskal preserves reachability at every real threshold when its integer weights
-strictly preserve all strict comparisons of the original real weights. -/
+/-- Kruskal preserves reachability at every real threshold when the integer ranks of
+nonloop edges strictly preserve all strict comparisons of their real weights. -/
 public theorem kruskal_reachable_weightAtMost_iff {n : Nat} (g : Graph n)
     (w : (edgeListGraph (validEdges g)).edgeSet → ℝ)
-    (refines : ∀ a ∈ validEdges g, ∀ b ∈ validEdges g,
-      edgeWeight w s(a.source, a.target) < edgeWeight w s(b.source, b.target) →
-        a.weight < b.weight)
+    (refines : ∀ a ∈ validEdges g, a.source ≠ a.target →
+      ∀ b ∈ validEdges g, b.source ≠ b.target →
+        edgeWeight w s(a.source, a.target) < edgeWeight w s(b.source, b.target) →
+          a.weight < b.weight)
     (u v : Fin n) (r : ℝ) :
     (weightAtMost (edgeListGraph (kruskal g)) w r).Reachable u v ↔
       (weightAtMost (edgeListGraph (validEdges g)) w r).Reachable u v := by
   rw [← edgeListGraph_filter_weight, ← edgeListGraph_filter_weight,
     ← connected_iff_reachable_edgeListGraph, ← connected_iff_reachable_edgeListGraph]
-  apply kruskal_connected_filter_iff
-  intro a ha b hb hab hPb
+  apply kruskal_connected_filter_nonloops_iff
+  intro a ha hna b hb hnb hab hPb
   have hweights : a.weight ≤ b.weight := by
     obtain h | h := hab
     · exact Nat.le_of_lt h
     · exact Nat.le_of_eq h.1
   apply decide_eq_true
   apply le_trans _ (of_decide_eq_true hPb)
-  exact le_of_not_gt (fun h => not_lt_of_ge hweights (refines b hb a ha h))
+  exact le_of_not_gt (fun h => not_lt_of_ge hweights (refines b hb hnb a ha hna h))
 
 open Cslib.Algorithms.Lean.MinimumSpanningTree in
-/-- A path in the simple graph of Kruskal's selected edges minimizes the maximum
-original edge weight, provided the integer keys preserve strict weight comparisons.
+/-- A path in the simple graph of Kruskal's selected edges minimizes the maximum original
+edge weight, provided integer keys preserve strict weight comparisons between nonloop edges.
 The original graph need not be connected. -/
 public theorem walkBottleneck_kruskal {n : Nat} (g : Graph n)
     (w : (edgeListGraph (validEdges g)).edgeSet → ℝ)
-    (refines : ∀ a ∈ validEdges g, ∀ b ∈ validEdges g,
-      edgeWeight w s(a.source, a.target) < edgeWeight w s(b.source, b.target) →
-        a.weight < b.weight)
+    (refines : ∀ a ∈ validEdges g, a.source ≠ a.target →
+      ∀ b ∈ validEdges g, b.source ≠ b.target →
+        edgeWeight w s(a.source, a.target) < edgeWeight w s(b.source, b.target) →
+          a.weight < b.weight)
     {u v : Fin n} {p : (edgeListGraph (kruskal g)).Walk u v} (hp : p.IsPath)
     (q : (edgeListGraph (validEdges g)).Walk u v) :
     walkBottleneck w p ≤ walkBottleneck w q := by
@@ -568,12 +571,13 @@ public theorem rankedKruskalPath_eq_none_iff {n : Nat} (g : Graph n) (u v : Fin 
 
 open BreadthFirstSearch Cslib.Algorithms.Lean.MinimumSpanningTree in
 /-- The traversal of the ranked forest returns a simple path minimizing the largest original
-weight, when the input integer ranks preserve every strict weight comparison. -/
+weight, when the input integer ranks preserve strict weight comparisons between nonloop edges. -/
 public theorem rankedKruskalPath_spec {n : Nat} (g : Graph n)
     (w : (edgeListGraph (validEdges g)).edgeSet → ℝ)
-    (refines : ∀ a ∈ validEdges g, ∀ b ∈ validEdges g,
-      edgeWeight w s(a.source, a.target) < edgeWeight w s(b.source, b.target) →
-        a.weight < b.weight)
+    (refines : ∀ a ∈ validEdges g, a.source ≠ a.target →
+      ∀ b ∈ validEdges g, b.source ≠ b.target →
+        edgeWeight w s(a.source, a.target) < edgeWeight w s(b.source, b.target) →
+          a.weight < b.weight)
     (u v : Fin n) {path : List (Fin n)} (h : (rankedKruskalPath g u v).ret = some path) :
     ∃ p : (edgeListGraph (kruskal g)).Walk u v, p.IsPath ∧ p.support = path ∧
       ∀ q : (edgeListGraph (validEdges g)).Walk u v, walkBottleneck w p ≤ walkBottleneck w q := by

@@ -31,3 +31,31 @@ private def separated : Graph 5 :=
 private def withInvalid : Graph 3 := ⟨[⟨0, 7, 0⟩, ⟨0, 0, 0⟩, ⟨0, 1, 1⟩, ⟨1, 2, 2⟩]⟩
 
 #guard (rankedKruskalPath withInvalid 0 2).ret == some [0, 1, 2]
+
+open Cslib.Algorithms.Lean.MinimumSpanningTree
+
+-- There is no real weight to assign to the loop in the simple graph.
+private def withLoop : Graph 2 := ⟨[⟨0, 0, 0⟩, ⟨0, 1, 1⟩]⟩
+
+private noncomputable def negativeWeight : (edgeListGraph (validEdges withLoop)).edgeSet → ℝ :=
+  fun _ => -1
+
+#guard (rankedKruskalPath withLoop 0 1).ret == some [0, 1]
+
+private theorem negativeWeight_refines : ∀ a ∈ validEdges withLoop, a.source ≠ a.target →
+    ∀ b ∈ validEdges withLoop, b.source ≠ b.target →
+      edgeWeight negativeWeight s(a.source, a.target) <
+        edgeWeight negativeWeight s(b.source, b.target) → a.weight < b.weight := by
+  have hv : validEdges withLoop = [⟨0, 0, 0, 0⟩, ⟨1, 0, 1, 1⟩] := by decide
+  intro a ha hna b hb hnb hlt
+  simp only [hv, List.mem_cons, List.not_mem_nil, or_false] at ha hb
+  rcases ha with rfl | rfl
+  · exact (hna rfl).elim
+  rcases hb with rfl | rfl
+  · exact (hnb rfl).elim
+  · exact (lt_irrefl _ hlt).elim
+
+example (r : ℝ) :
+    (weightAtMost (edgeListGraph (kruskal withLoop)) negativeWeight r).Reachable 0 1 ↔
+      (weightAtMost (edgeListGraph (validEdges withLoop)) negativeWeight r).Reachable 0 1 :=
+  kruskal_reachable_weightAtMost_iff withLoop negativeWeight negativeWeight_refines 0 1 r

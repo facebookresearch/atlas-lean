@@ -1065,4 +1065,82 @@ public theorem kruskal_noLoop {n : Nat} (g : Graph n) {e : WeightedEdge n}
   rw [h]
   exact connectedRev_refl _ _
 
+private def nonLoop {n : Nat} (e : WeightedEdge n) : Bool := decide (e.source ≠ e.target)
+
+private theorem scan_filter_nonLoop {n : Nat} (s : State n) (edges : List (WeightedEdge n)) :
+    scan s (edges.filter nonLoop) = scan s edges := by
+  induction edges generalizing s with
+  | nil => rfl
+  | cons e es ih =>
+    by_cases h : e.source = e.target
+    · have drop : ¬nonLoop e := by simp [nonLoop, h]
+      have step : s.step e = s := by
+        unfold State.step
+        have he : Equivalent s.forest e.source e.target := by rw [h]; rfl
+        exact ite_eq_left he
+      rw [List.filter_cons_of_neg drop, scan, step, ih]
+    · have keep : nonLoop e := by simp [nonLoop, h]
+      rw [List.filter_cons_of_pos keep, scan, scan, ih]
+
+private theorem edgeListGraph_filter_nonLoop {n : Nat} (edges : List (WeightedEdge n)) :
+    edgeListGraph (edges.filter nonLoop) = edgeListGraph edges := by
+  ext u v
+  change (_ ∧ ∃ e, _ ∧ _) ↔ (_ ∧ ∃ e, _ ∧ _)
+  constructor
+  · rintro ⟨hne, e, he, huv⟩
+    exact ⟨hne, e, (List.mem_filter.mp he).1, huv⟩
+  · rintro ⟨hne, e, he, huv⟩
+    have h : e.source ≠ e.target := by
+      rcases huv with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+      · exact hne
+      · exact hne.symm
+    exact ⟨hne, e, List.mem_filter.mpr ⟨he, by simp [nonLoop, h]⟩, huv⟩
+
+/-- Kruskal preserves threshold connectivity when the predicate is downward closed on
+nonloop valid edges. Its value on self-loops is immaterial. -/
+public theorem kruskal_connected_filter_nonloops_iff {n : Nat} (g : Graph n)
+    (P : WeightedEdge n → Bool)
+    (down : ∀ a ∈ validEdges g, a.source ≠ a.target →
+      ∀ b ∈ validEdges g, b.source ≠ b.target → KeyLE a.key b.key → P b → P a)
+    (u v : Fin n) :
+    Connected ((kruskal g).filter P) u v ↔ Connected ((validEdges g).filter P) u v := by
+  let state : State n := ⟨initialForest n, []⟩
+  let ordered := (orderedEdges g).filter nonLoop
+  have sorted : ordered.Pairwise fun a b => KeyLE a.key b.key :=
+    (pairwise_sortEdges (validEdges g)).filter nonLoop
+  have hdown : ordered.Pairwise fun a b => P b → P a := by
+    apply List.Pairwise.imp_of_mem _ sorted
+    intro a b ha hb hab hp
+    obtain ⟨ha, hna⟩ := List.mem_filter.mp ha
+    obtain ⟨hb, hnb⟩ := List.mem_filter.mp hb
+    exact down a ((mem_sortEdges_iff _ _).mp ha) (by simpa [nonLoop] using hna)
+      b ((mem_sortEdges_iff _ _).mp hb) (by simpa [nonLoop] using hnb) hab hp
+  have hw : (scan state (orderedEdges g)).chosenRev.filter P =
+      (scan state (ordered.filter P)).chosenRev := by
+    rw [← scan_filter_nonLoop state (orderedEdges g), scan_filter_downward P state ordered hdown]
+    apply List.filter_eq_self.mpr
+    obtain ⟨picked, hsub, hchosen⟩ := scan_decompose state (ordered.filter P)
+    intro e he
+    rw [hchosen] at he
+    exact (List.mem_filter.mp (hsub.mem (by simpa [state] using he))).2
+  constructor
+  · apply connectedRev_mono
+    intro e he
+    obtain ⟨hs, hp⟩ := List.mem_filter.mp (List.mem_reverse.mp he)
+    exact List.mem_reverse.mpr (List.mem_filter.mpr ⟨kruskal_edge_mem_valid g hs, hp⟩)
+  · intro hc
+    have hc' : Connected (((validEdges g).filter P).filter nonLoop) u v := by
+      rw [connected_iff_reachable_edgeListGraph, edgeListGraph_filter_nonLoop]
+      exact (connected_iff_reachable_edgeListGraph _ _ _).mp hc
+    change ConnectedRev (((scan state (orderedEdges g)).chosenRev.reverse.filter P).reverse) u v
+    rw [List.filter_reverse, List.reverse_reverse, hw]
+    apply connectedRev_le (((validEdges g).filter P).filter nonLoop).reverse _
+      (connectedRev_equivalence _) _ hc'
+    intro e he
+    obtain ⟨he, hn⟩ := List.mem_filter.mp (List.mem_reverse.mp he)
+    obtain ⟨he, hp⟩ := List.mem_filter.mp he
+    have ho : e ∈ orderedEdges g := (mem_sortEdges_iff _ _).mpr he
+    exact scan_connects_processed (initial_invariant n) (ordered.filter P) e
+      (List.mem_filter.mpr ⟨List.mem_filter.mpr ⟨ho, hn⟩, hp⟩)
+
 end Cslib.Algorithms.Lean.Kruskal

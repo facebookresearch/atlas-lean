@@ -20,7 +20,7 @@ edge weight along the path. Edge weights are real and need not be distinct or no
 ## Reference
 
 * S. Har-Peled, *Geometric Approximation Algorithms*, Chapter 33, Definition 33.1.4
-  and Claim 33.1.5, <https://sarielhp.org/book/chapters/frechet.pdf>.
+  and Claim 33.1.5 and its proof, <https://sarielhp.org/book/chapters/frechet.pdf>.
 -/
 
 public section
@@ -163,7 +163,7 @@ private theorem weightAtMost_le (H : SimpleGraph V) (w : G.edgeSet → ℝ) (r :
 
 /-- **A minimum spanning tree preserves threshold reachability.** Retaining only edges of
 weight at most `r` gives the same reachable vertex pairs in the minimum spanning tree as in
-the original graph. In particular, a path below a given weight threshold can be found in
+the original graph. In particular, a path with all edge weights at most `r` can be found in
 one graph exactly when it can be found in the other. -/
 theorem reachable_weightAtMost_iff [Finite V] {w : G.edgeSet → ℝ}
     (hmin : IsMinimumSpanningTree w T) (s t : V) (r : ℝ) :
