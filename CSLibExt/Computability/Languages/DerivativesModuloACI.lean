@@ -523,8 +523,8 @@ derivatives of $s$ by words. Then:
 * for every regular expression $s$, $L(r) = L(s)$ if and only if
   $\mathrm{matchEpsilon}(\partial_w r) = \mathrm{matchEpsilon}(\partial_w s)$ for every word $w$
   of length less than $|D(r)| \cdot |D(s)|$, the product of the numbers of states of the
-  automata of $r$ and of $s$ above. Over a finite alphabet these are finitely many words, so that
-  comparing the two automata on them decides whether $L(r) = L(s)$.
+  automata of $r$ and of $s$ above. Over a finite alphabet these words are finitely many, so
+  deciding whether $L(r) = L(s)$ reduces to comparing the two automata on finitely many words.
 
 Source: T. Nipkow and D. Traytel, "Unified decision procedures for regular expression
 equivalence", Interactive Theorem Proving (ITP 2014), Lecture Notes in Computer Science 8558,
