@@ -36,9 +36,9 @@ namespace CStarAlgebra.UniformTrace
 
 variable (A : Type*) [NonUnitalCStarAlgebra A] [PartialOrder A]
 
-/-- The normalized finite traces: positive continuous complex-linear functionals of operator norm
-one that take the same value on `ab` and `ba`. -/
-abbrev NormalizedTrace :=
+/-- The normalized finite traces: complex-linear functionals of operator norm one that are
+positive for a C*-compatible order and take the same value on `ab` and `ba`. -/
+abbrev NormalizedTrace [StarOrderedRing A] :=
   {f : A →P[ℂ] ℂ // ‖f.toContinuousLinearMap‖ = 1 ∧ ∀ a b : A, f (a * b) = f (b * a)}
 
 variable {A} [StarOrderedRing A]
@@ -89,7 +89,7 @@ private theorem twoNorm_add_le (a b : D) : twoNorm τ (a + b) ≤ twoNorm τ a +
   rw [map_add]
   exact (norm_add_le _ _).trans (add_le_add (gns_le_twoNorm τ i a) (gns_le_twoNorm τ i b))
 
-omit [StarOrderedRing D] [Nonempty I] in
+omit [Nonempty I] in
 private theorem twoNorm_star (a : D) : twoNorm τ (star a) = twoNorm τ a := by
   simp only [twoNorm, star_star, (τ _).2.2 a (star a)]
 
@@ -332,8 +332,9 @@ images of the original algebra are tested, against all sequences of extended nor
     [StarOrderedRing A] [Nonempty (NormalizedTrace A)] (ω : FreeUltrafilter) : Prop :=
   SplitsOn (unitizedTrace (A := A)) ω (Set.range (Unitization.inr : A → Unitization ℂ A))
 
-/-- Compactness of normalized traces for the weak-star topology of the original algebra. -/
-def HasCompactTraceSpace (A : Type*) [NonUnitalCStarAlgebra A] [PartialOrder A] : Prop :=
+/-- Compactness of the C*-positive normalized traces in the original algebra's weak-star dual. -/
+def HasCompactTraceSpace (A : Type*) [NonUnitalCStarAlgebra A] [PartialOrder A]
+    [StarOrderedRing A] : Prop :=
   IsCompact (Set.range fun t : NormalizedTrace A ↦ StrongDual.toWeakDual t.1.toContinuousLinearMap)
 
 end CStarAlgebra.UniformTrace

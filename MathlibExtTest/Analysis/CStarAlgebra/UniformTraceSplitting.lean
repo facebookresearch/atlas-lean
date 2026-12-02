@@ -128,3 +128,29 @@ example (ω : FreeUltrafilter) : ¬ SplitsOn scalarFamily ω Set.univ := by
   change t (p 0) = _ at heq
   rw [heq] at hid
   norm_num at hid
+
+@[instance_reducible] private def equalityOrder : PartialOrder ℂ where
+  le := (· = ·)
+  lt := fun a b ↦ a = b ∧ ¬ b = a
+  le_refl := Eq.refl
+  le_trans := fun _ _ _ ↦ Eq.trans
+  le_antisymm := fun _ _ h _ ↦ h
+
+-- Equality is an order, but it cannot make the nonzero star-square 1 positive.
+example : ¬ @StarOrderedRing ℂ _ equalityOrder _ := by
+  intro h
+  let _ : PartialOrder ℂ := equalityOrder
+  let _ : StarOrderedRing ℂ := h
+  have h01 : (0 : ℂ) ≤ 1 := by simpa only [star_one, one_mul] using star_mul_self_nonneg (1 : ℂ)
+  exact zero_ne_one (show (0 : ℂ) = 1 from h01)
+
+-- Neither public API may silently interpret monotonicity for the equality order as positivity.
+example : True := by
+  let _ : PartialOrder ℂ := equalityOrder
+  fail_if_success let _ := NormalizedTrace ℂ
+  trivial
+
+example : True := by
+  let _ : PartialOrder ℂ := equalityOrder
+  fail_if_success let _ := HasCompactTraceSpace ℂ
+  trivial
