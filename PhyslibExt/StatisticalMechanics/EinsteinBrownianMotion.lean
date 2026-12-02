@@ -9,10 +9,9 @@ module
 
 public import Physlib.StatisticalMechanics.BoltzmannConstant
 public import Mathlib.Probability.Distributions.Gaussian.Real
+public import MathlibExt.Analysis.PDE.HeatKernel
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
 # Einstein's Brownian displacement law
@@ -26,7 +25,8 @@ when the drag coefficient and density gradient are nonzero. Stokes drag is an ex
 constitutive assumption.
 The positive-time displacement density is connected to Mathlib's Gaussian probability measure;
 its second moment is an actual integral, rather than a definition of variance.
-The zero-time law is a Dirac measure, with no Lebesgue density.
+The zero-time law is a Dirac measure, with no Lebesgue density. The diffusion-equation proof
+uses `MathlibExt.Analysis.PDE.HeatKernel` through the time rescaling `s ↦ D * s`.
 
 All scalar quantities are numerical values in one fixed, consistent choice of units.
 The paper writes the Boltzmann constant as `R/N`, the gas constant per molecule.
@@ -45,7 +45,8 @@ It makes no claim about inertial Langevin dynamics or the stationary velocity pr
 - `integral_displacementDensity`: normalization of the explicit density
 - `mean_sq_displacement` and `integral_sq_mul_displacementDensity`: the second moment
 - `rms_displacement` and `rms_displacement_stokes`: root-mean-square displacement
-- `displacementDensity_heatEquation`: direct diffusion-equation verification
+- `displacementDensity_eq_heatKernel`: agreement with the canonical heat kernel
+- `displacementDensity_heatEquation`: the diffusion equation by time rescaling
 
 ## iii. Table of contents
 
@@ -53,7 +54,7 @@ It makes no claim about inertial Langevin dynamics or the stationary velocity pr
 - B. The explicit displacement density
 - C. Second moment and root-mean-square displacement
 - D. Zero-time and zero-diffusivity boundaries
-- E. Direct heat-equation verification
+- E. Diffusion equation from the heat kernel
 
 ## iv. References
 
@@ -65,17 +66,18 @@ Molecular-Kinetic Theory of Heat*, Annalen der Physik 17 (1905), 549–560, §§
 @[expose] public section
 
 open MeasureTheory ProbabilityTheory
-open scoped NNReal
+open scoped NNReal Topology
+open MathlibExt.Analysis.PDE.HeatKernel
 
 namespace EinsteinBrownianMotion
 
 /-! ## A. Equilibrium and transport -/
 
-/-- Einstein's relation follows from osmotic equilibrium (equation 18) and vanishing total
-particle flux (equation 23, with the Stokes drag `6πkP` replaced by general linear drag `ζ`).
-Assumes a nonzero drag coefficient `ζ` and a nonzero density gradient `g`. Here `ρ` is number
-density and `F` is force per particle. The nonzero gradient is needed for cancellation:
-uniform density does not identify the diffusion coefficient. -/
+/-- Assume osmotic balance `ρ * F = kB * T * g` and zero net flux `ρ * F / ζ = D * g`,
+with `ζ ≠ 0` and `g ≠ 0`. Then `D = kB * T / ζ`. Here `ρ` is number density, `F` force per
+particle, `g` the local density gradient, and `ζ` linear drag. The balances are equations 18
+and 23, with the Stokes drag `6πkP` in equation 23 generalized to `ζ`. The nonzero gradient
+permits cancellation; uniform density does not determine `D`. -/
 theorem einsteinRelation (kB : BoltzmannConstant) (T ρ F g D ζ : ℝ)
     (hζ : ζ ≠ 0) (hg : g ≠ 0)
     (hosmotic : -F * ρ + (kB : ℝ) * T * g = 0)
@@ -86,21 +88,21 @@ theorem einsteinRelation (kB : BoltzmannConstant) (T ρ F g D ζ : ℝ)
   have hdrag : ρ * F = D * g * ζ := (div_eq_iff hζ).mp (sub_eq_zero.mp hflux)
   nlinarith [hforce, hdrag]
 
-/-- The equilibrium derivation with an actual spatial number-density function. Assumes osmotic
-equilibrium and zero net particle flux, evaluated at `x`, with nonzero drag coefficient `ζ` and
-nonzero spatial derivative `deriv ρ x`. The flux balance generalizes equation 23 by replacing
-Stokes drag `6πkP` with `ζ`. The nonzero derivative excludes uniform density and rules out Lean's
-zero default for a nonexistent derivative. -/
+/-- At a spatial point `x`, assume `ρ(x) * F = kB * T * ρ'(x)` and
+`ρ(x) * F / ζ = D * ρ'(x)`, with `ζ ≠ 0` and `ρ'(x) ≠ 0`. Then `D = kB * T / ζ`.
+The derivative is `deriv ρ x`; its nonzero value excludes uniform density and Lean's zero
+default for a nonexistent derivative. The balances are equations 18 and 23, with the Stokes
+drag `6πkP` in equation 23 generalized to `ζ`. -/
 theorem einsteinRelation_of_density (kB : BoltzmannConstant) (T : ℝ) (ρ : ℝ → ℝ)
     (x F D ζ : ℝ) (hζ : ζ ≠ 0) (hgradient : deriv ρ x ≠ 0)
     (hosmotic : -F * ρ x + (kB : ℝ) * T * deriv ρ x = 0)
     (hflux : ρ x * F / ζ - D * deriv ρ x = 0) : D = (kB : ℝ) * T / ζ := by
   exact einsteinRelation kB T (ρ x) F (deriv ρ x) D ζ hζ hgradient hosmotic hflux
 
-/-- Given osmotic equilibrium and zero net particle flux, with nonzero drag coefficient `ζ`
-and nonzero density gradient `g`, substitution of the constitutive Stokes drag law
-`ζ = 6πηa` gives the sphere formula (equation 24). This theorem assumes that drag law;
-it does not derive it from fluid mechanics. -/
+/-- Assume `ρ * F = kB * T * g`, `ρ * F / ζ = D * g`, `ζ ≠ 0`, `g ≠ 0`, and the Stokes
+drag law `ζ = 6πηa`. Then `D = kB * T / (6πηa)`, the sphere formula of equation 24.
+Here `η` is fluid viscosity and `a` sphere radius in consistent units. The constitutive drag
+law is assumed, not derived from fluid mechanics. -/
 theorem stokesEinsteinRelation (kB : BoltzmannConstant) (T ρ F g D ζ η a : ℝ)
     (hζ : ζ ≠ 0) (hg : g ≠ 0)
     (hosmotic : -F * ρ + (kB : ℝ) * T * g = 0)
@@ -111,15 +113,17 @@ theorem stokesEinsteinRelation (kB : BoltzmannConstant) (T ρ F g D ζ η a : �
 
 /-! ## B. The explicit displacement density -/
 
-/-- The normalized density of equation 36, in combined-root form. It is a probability density
-only for `D > 0` and `t > 0`. For nonpositive time or zero diffusivity its totalized value is
-zero, whereas at the physical zero boundaries the
-probability law is a Dirac measure. -/
+/-- The normalized one-dimensional displacement density of equation 36 is
+`displacementDensity D t x = exp (-x² / (4Dt)) / sqrt (4πDt)` for `D > 0`, `t > 0`.
+Here `D` is nonnegative and `t` is real, allowing time differentiation. Lean's totalized
+formula is zero when `D = 0` or `t ≤ 0`; at those values it is not a probability density. -/
 noncomputable def displacementDensity (D : ℝ≥0) (t x : ℝ) : ℝ :=
   Real.exp (-x ^ 2 / (4 * (D : ℝ) * t)) / Real.sqrt (4 * Real.pi * D * t)
 
-/-- The explicit displacement density is the canonical Gaussian density with variance `2Dt`.
-This identity is algebraic; normalization and moment calculations are proved separately. -/
+/-- For nonnegative `D` and `t`,
+`displacementDensity D t x = gaussianPDFReal 0 (2 * D * t) x`: the explicit density has the
+canonical Gaussian formula with mean zero and variance parameter `2Dt`. At a zero boundary
+both functions are zero; normalization and moment calculations are separate results. -/
 lemma displacementDensity_eq_gaussianPDFReal (D t : ℝ≥0) (x : ℝ) :
     displacementDensity D t x = gaussianPDFReal 0 (2 * D * t) x := by
   unfold displacementDensity gaussianPDFReal
@@ -128,8 +132,10 @@ lemma displacementDensity_eq_gaussianPDFReal (D t : ℝ≥0) (x : ℝ) :
     show 2 * (2 * (D : ℝ) * t) = 4 * D * t by ring]
   rw [div_eq_mul_inv, mul_comm]
 
-/-- The combined-root density agrees with the split-root expression in equation 36 after
-normalizing the number of particles to one. -/
+/-- For nonnegative `D` and real `t`, the combined-root expression equals the paper's
+split-root formula with particle count one:
+`displacementDensity D t x = exp (-x²/(4Dt)) / (sqrt (4πD) * sqrt t)` (equation 36).
+Both sides are totalized to zero for `D = 0` or `t ≤ 0`. -/
 lemma displacementDensity_paper_formula (D : ℝ≥0) (t x : ℝ) :
     displacementDensity D t x =
       1 / Real.sqrt (4 * Real.pi * D) *
@@ -139,29 +145,35 @@ lemma displacementDensity_paper_formula (D : ℝ≥0) (t x : ℝ) :
   simp only [div_eq_mul_inv, mul_inv, one_mul]
   ring
 
-/-- The explicit displacement density is nonnegative, including its zero boundaries. -/
+/-- For nonnegative diffusivity `D`, nonnegative time `t`, and every real `x`,
+`0 ≤ displacementDensity D t x`, including the zero-diffusivity and zero-time boundaries. -/
 lemma displacementDensity_nonneg (D t : ℝ≥0) (x : ℝ) :
     0 ≤ displacementDensity D t x := by
   rw [displacementDensity_eq_gaussianPDFReal]
   exact gaussianPDFReal_nonneg 0 (2 * D * t) x
 
-/-- The explicit displacement density is Lebesgue integrable. At a zero boundary it is
-integrable as the zero function, but does not normalize to a probability density. -/
+/-- For nonnegative `D` and `t`, `x ↦ displacementDensity D t x` is Lebesgue integrable:
+its absolute value has finite integral. At either zero boundary the function is zero,
+so integrability there does not assert normalization to one. -/
 lemma integrable_displacementDensity (D t : ℝ≥0) :
     Integrable (displacementDensity D t) := by
   rw [show displacementDensity D t = gaussianPDFReal 0 (2 * D * t) from
     funext (displacementDensity_eq_gaussianPDFReal D t)]
   exact integrable_gaussianPDFReal 0 (2 * D * t)
 
-/-- At positive diffusivity and time, the explicit density integrates to one (equation 36). -/
+/-- For `D > 0` and `t > 0`, `∫ x, displacementDensity D t x = 1` with respect to Lebesgue
+measure. This is the unit-mass condition in equation 35, with particle count `n = 1`,
+for the density formula of equation 36. -/
 theorem integral_displacementDensity (D t : ℝ≥0) (hD : 0 < D) (ht : 0 < t) :
     ∫ x, displacementDensity D t x = 1 := by
   simp_rw [displacementDensity_eq_gaussianPDFReal]
   exact integral_gaussianPDFReal_eq_one 0
     (mul_ne_zero (mul_ne_zero two_ne_zero hD.ne') ht.ne')
 
-/-- At strictly positive diffusivity and time, the Gaussian displacement law has the paper's
-explicit density with respect to Lebesgue measure. At zero time or zero diffusivity the law
+/-- For `D > 0` and `t > 0`,
+`gaussianReal 0 (2 * D * t) = volume.withDensity (fun x => ofReal (displacementDensity D t x))`,
+where `ofReal` takes values in the extended nonnegative reals. Thus the Gaussian law has
+Lebesgue density `exp (-x²/(4Dt))/sqrt (4πDt)`. At zero time or zero diffusivity the law
 instead has a point mass at the origin. -/
 lemma displacementLaw_eq_withDensity (D t : ℝ≥0) (hD : 0 < D) (ht : 0 < t) :
     gaussianReal 0 (2 * D * t) =
@@ -174,22 +186,24 @@ lemma displacementLaw_eq_withDensity (D t : ℝ≥0) (hD : 0 < D) (ht : 0 < t) :
 
 /-! ## C. Second moment and root-mean-square displacement -/
 
-/-- The square of displacement is integrable under its Gaussian probability law, at positive
-time and at the Dirac boundaries alike. -/
+/-- For nonnegative `D` and `t`, the squared displacement `x ↦ x²` is integrable under
+`gaussianReal 0 (2 * D * t)`, so its absolute second moment is finite. This includes both
+Dirac boundaries `D = 0` and `t = 0`. -/
 lemma integrable_sq_displacement (D t : ℝ≥0) :
     Integrable (fun x : ℝ => x ^ 2) (gaussianReal 0 (2 * D * t)) := by
   exact (memLp_id_gaussianReal (μ := 0) (v := 2 * D * t) 2).integrable_sq
 
-/-- The actual expected squared displacement is `2Dt` (equation 37), including zero time.
-The proof uses Mathlib's calculated Gaussian variance and its calculated zero mean. -/
+/-- For nonnegative `D` and `t`, the actual second moment is
+`∫ x, x² ∂gaussianReal 0 (2 * D * t) = 2Dt` (equation 37), including both zero boundaries.
+The proof uses Mathlib's calculated Gaussian variance and calculated zero mean. -/
 theorem mean_sq_displacement (D t : ℝ≥0) :
     ∫ x : ℝ, x ^ 2 ∂gaussianReal 0 (2 * D * t) = 2 * (D : ℝ) * t := by
   have h := variance_fun_id_gaussianReal (μ := 0) (v := 2 * D * t)
   rw [variance_eq_integral measurable_id'.aemeasurable, integral_id_gaussianReal] at h
   simpa only [sub_zero, NNReal.coe_mul, NNReal.coe_ofNat] using h
 
-/-- The density-weighted squared displacement is Lebesgue integrable for positive `D` and `t`.
-This prevents a totalized nonintegrable integral from masquerading as a moment calculation. -/
+/-- For `D > 0` and `t > 0`, `x ↦ x² * displacementDensity D t x` is Lebesgue integrable,
+so the density-weighted squared displacement has a finite absolute integral. -/
 lemma integrable_sq_mul_displacementDensity (D t : ℝ≥0) (hD : 0 < D) (ht : 0 < t) :
     Integrable (fun x : ℝ => x ^ 2 * displacementDensity D t x) := by
   have h := integrable_sq_displacement D t
@@ -201,9 +215,9 @@ lemma integrable_sq_mul_displacementDensity (D t : ℝ≥0) (hD : 0 < D) (ht : 0
     (ae_of_all volume (fun _ => ENNReal.ofReal_lt_top))).mp h
   simpa [ENNReal.toReal_ofReal, displacementDensity_nonneg, smul_eq_mul, mul_comm] using hw
 
-/-- For strictly positive diffusivity and time, integration against the paper's explicit
-density gives the actual second moment `2Dt`. This is a Lebesgue integral of `x²` times the
-normalized density in equation 36. -/
+/-- For `D > 0` and `t > 0`,
+`∫ x, x² * displacementDensity D t x = 2Dt` with respect to Lebesgue measure.
+This calculates the second moment in equation 37 from the normalized density of equation 36. -/
 theorem integral_sq_mul_displacementDensity (D t : ℝ≥0) (hD : 0 < D) (ht : 0 < t) :
     ∫ x : ℝ, x ^ 2 * displacementDensity D t x = 2 * (D : ℝ) * t := by
   have h := integral_gaussianReal_eq_integral_smul (μ := 0) (v := 2 * D * t)
@@ -219,18 +233,18 @@ theorem integral_sq_mul_displacementDensity (D t : ℝ≥0) (hD : 0 < D) (ht : 0
         rw [displacementDensity_eq_gaussianPDFReal, mul_comm])
     _ = 2 * (D : ℝ) * t := h.symm
 
-/-- The root-mean-square displacement is the square root of the actual second moment,
-namely `sqrt (2Dt)` (equations 37 and 39), including zero time. -/
+/-- For nonnegative `D` and `t`, the root-mean-square displacement is
+`sqrt (∫ x, x² ∂gaussianReal 0 (2 * D * t)) = sqrt (2Dt)` (equations 37 and 39).
+This is the square root of the actual second moment and includes both zero boundaries. -/
 theorem rms_displacement (D t : ℝ≥0) :
     Real.sqrt (∫ x : ℝ, x ^ 2 ∂gaussianReal 0 (2 * D * t)) =
       Real.sqrt (2 * (D : ℝ) * t) := by
   rw [mean_sq_displacement]
 
-/-- Eliminating the equilibrium diffusion coefficient gives the sphere's RMS formula
-in equation 40. Assumes osmotic equilibrium and zero net particle flux, with nonzero drag
-coefficient `ζ` and nonzero density gradient `g`, and the Stokes drag law `ζ = 6πηa`.
-Diffusivity and time are nonnegative. The quantity under the square root is the actual
-second-moment integral of the Gaussian displacement law. -/
+/-- Assume `ρ * F = kB * T * g`, `ρ * F / ζ = D * g`, `ζ ≠ 0`, `g ≠ 0`, and Stokes drag
+`ζ = 6πηa`, with nonnegative `D` and `t`. Then the actual root-mean-square displacement is
+`sqrt (∫ x, x² ∂gaussianReal 0 (2 * D * t)) = sqrt t * sqrt (kB * T / (3πηa))` (equation 40).
+Here `η` is fluid viscosity and `a` sphere radius in consistent units. -/
 theorem rms_displacement_stokes (kB : BoltzmannConstant) (T ρ F g ζ η a : ℝ) (D t : ℝ≥0)
     (hζ : ζ ≠ 0) (hg : g ≠ 0)
     (hosmotic : -F * ρ + (kB : ℝ) * T * g = 0)
@@ -249,99 +263,66 @@ theorem rms_displacement_stokes (kB : BoltzmannConstant) (T ρ F g ζ η a : ℝ
 
 /-! ## D. Zero-time and zero-diffusivity boundaries -/
 
-/-- At time zero the entire displacement probability is concentrated at the origin.
-The point-source initial condition is a measure, not a Lebesgue density. -/
+/-- For nonnegative `D`, `gaussianReal 0 (2 * D * 0) = Measure.dirac 0`:
+all zero-time displacement probability is concentrated at the origin. The point-source
+initial condition of equation 35 is a measure and has no Lebesgue density. -/
 lemma displacementLaw_zero_time (D : ℝ≥0) :
     gaussianReal 0 (2 * D * 0) = Measure.dirac 0 := by
   simp
 
-/-- Zero diffusivity also leaves the displacement concentrated at the origin. -/
+/-- For nonnegative `t`, `gaussianReal 0 (2 * 0 * t) = Measure.dirac 0`:
+zero diffusivity leaves all displacement probability concentrated at the origin. -/
 lemma displacementLaw_zero_diffusivity (t : ℝ≥0) :
     gaussianReal 0 (2 * 0 * t) = Measure.dirac 0 := by
   simp
 
-/-- The totalized formula at zero time is zero; it is not the density of the Dirac law. -/
+/-- For nonnegative `D` and every real `x`, `displacementDensity D 0 x = 0`.
+This totalized zero-time formula is not a density for the Dirac probability law. -/
 lemma displacementDensity_zero_time (D : ℝ≥0) (x : ℝ) :
     displacementDensity D 0 x = 0 := by
   simp [displacementDensity]
 
-/-- The totalized formula at zero diffusivity is zero, not a probability density. -/
+/-- For nonnegative `t` and every real `x`, `displacementDensity 0 t x = 0`.
+This totalized zero-diffusivity formula is not a probability density. -/
 lemma displacementDensity_zero_diffusivity (t : ℝ≥0) (x : ℝ) :
     displacementDensity 0 t x = 0 := by
   simp [displacementDensity]
 
-/-! ## E. Direct heat-equation verification -/
+/-- For `D > 0` and real `t > 0`,
+`displacementDensity D t x = heatKernel ℝ (D * t) x = exp (-x²/(4Dt))/sqrt (4πDt)`.
+This identifies Einstein's normalized formula with the canonical one-dimensional heat
+kernel at rescaled time `D * t`. It makes no claim about the heat kernel at negative time. -/
+lemma displacementDensity_eq_heatKernel (D : ℝ≥0) (t x : ℝ) (hD : 0 < D) (ht : 0 < t) :
+    displacementDensity D t x = heatKernel ℝ ((D : ℝ) * t) x := by
+  unfold displacementDensity heatKernel
+  simp only [Module.finrank_self, Nat.cast_one, Real.norm_eq_abs, sq_abs]
+  rw [show -(1 : ℝ) / 2 = -(1 / 2 : ℝ) by ring,
+    Real.rpow_neg (show 0 ≤ 4 * Real.pi * ((D : ℝ) * t) by positivity),
+    ← Real.sqrt_eq_rpow]
+  simp only [mul_assoc]
+  rw [div_eq_mul_inv, mul_comm]
 
-private lemma hasDerivAt_density_space (D : ℝ≥0) (t x : ℝ) (hD : 0 < D) (ht : 0 < t) :
-    HasDerivAt (displacementDensity D t)
-      (-x / (2 * (D : ℝ) * t) * displacementDensity D t x) x := by
-  have h := ((((hasDerivAt_id x).pow 2).neg.div_const (4 * (D : ℝ) * t)).exp).div_const
-    (Real.sqrt (4 * Real.pi * D * t))
-  have hd : (D : ℝ) ≠ 0 := (NNReal.coe_pos.mpr hD).ne'
-  have hq : Real.sqrt (4 * Real.pi * D * t) ≠ 0 :=
-    (Real.sqrt_pos.2 (mul_pos (mul_pos (mul_pos (by norm_num) Real.pi_pos)
-      (NNReal.coe_pos.mpr hD)) ht)).ne'
-  convert h using 1 <;> try rfl
-  dsimp [displacementDensity, Pi.pow_apply, Pi.neg_apply]
-  field_simp
-  ring
+/-! ## E. Diffusion equation from the heat kernel -/
 
-private lemma hasDerivAt_deriv_density_space (D : ℝ≥0) (t x : ℝ)
-    (hD : 0 < D) (ht : 0 < t) :
-    HasDerivAt (deriv (displacementDensity D t))
-      ((x ^ 2 / (4 * (D : ℝ) ^ 2 * t ^ 2) - 1 / (2 * (D : ℝ) * t)) *
-        displacementDensity D t x) x := by
-  have heq : deriv (displacementDensity D t) =
-      fun y => -y / (2 * (D : ℝ) * t) * displacementDensity D t y :=
-    funext (fun y => (hasDerivAt_density_space D t y hD ht).deriv)
-  rw [heq]
-  have h := ((hasDerivAt_id x).neg.div_const (2 * (D : ℝ) * t)).mul
-    (hasDerivAt_density_space D t x hD ht)
-  have hd : (D : ℝ) ≠ 0 := (NNReal.coe_pos.mpr hD).ne'
-  have ht' : t ≠ 0 := ht.ne'
-  convert h using 1 <;> try rfl
-  dsimp
-  field_simp
-  ring
-
-private lemma hasDerivAt_density_time (D : ℝ≥0) (t x : ℝ) (hD : 0 < D) (ht : 0 < t) :
-    HasDerivAt (fun s : ℝ => displacementDensity D s x)
-      ((x ^ 2 / (4 * (D : ℝ) * t ^ 2) - 1 / (2 * t)) *
-        displacementDensity D t x) t := by
-  have hd : (D : ℝ) ≠ 0 := (NNReal.coe_pos.mpr hD).ne'
-  have ht' : t ≠ 0 := ht.ne'
-  have hq : Real.sqrt t ≠ 0 := (Real.sqrt_pos.2 ht).ne'
-  have ha : Real.sqrt (4 * Real.pi * D) ≠ 0 :=
-    (Real.sqrt_pos.2 (mul_pos (mul_pos (by norm_num) Real.pi_pos)
-      (NNReal.coe_pos.mpr hD))).ne'
-  have hden : 4 * (D : ℝ) * t ≠ 0 := mul_ne_zero (mul_ne_zero (by norm_num) hd) ht'
-  have he := ((hasDerivAt_const t (-x ^ 2)).div
-    ((hasDerivAt_id t).const_mul (4 * (D : ℝ))) hden).exp
-  have h := (he.const_mul (1 / Real.sqrt (4 * Real.pi * D))).div
-    (Real.hasDerivAt_sqrt ht') hq
-  rw [show (fun s : ℝ => displacementDensity D s x) =
-    (fun s => 1 / Real.sqrt (4 * Real.pi * D) *
-      Real.exp (-x ^ 2 / (4 * (D : ℝ) * s)) / Real.sqrt s) from
-        funext (fun s => displacementDensity_paper_formula D s x)]
-  rw [displacementDensity_paper_formula]
-  convert h using 1 <;> try rfl
-  dsimp
-  field_simp
-  rw [Real.sq_sqrt ht.le]
-  ring
-
-/-- At strictly positive diffusivity `D` and time `t`, the explicit density solves the
-diffusion equation (equation 34). The proof establishes both time and twice-space derivatives
-before comparing them; it does not assert uniqueness or derive a continuum limit from
-discrete displacements. -/
+/-- For `D > 0` and real `t > 0`, the explicit density `f(x,t) = displacementDensity D t x`
+satisfies `∂t f = D * ∂x² f` (equation 34), with the spatial side represented by
+`D * deriv (deriv (displacementDensity D t)) x`. The proof reuses the canonical heat kernel's
+heat equation along the time rescaling `s ↦ D * s`. It asserts neither uniqueness nor a
+continuum limit from discrete displacements. -/
 theorem displacementDensity_heatEquation (D : ℝ≥0) (t x : ℝ)
     (hD : 0 < D) (ht : 0 < t) :
     deriv (fun s : ℝ => displacementDensity D s x) t =
       (D : ℝ) * deriv (deriv (displacementDensity D t)) x := by
-  rw [(hasDerivAt_density_time D t x hD ht).deriv,
-    (hasDerivAt_deriv_density_space D t x hD ht).deriv]
-  have hd : (D : ℝ) ≠ 0 := (NNReal.coe_pos.mpr hD).ne'
-  have ht' : t ≠ 0 := ht.ne'
-  field_simp
+  have htime : (fun s : ℝ => displacementDensity D s x) =ᶠ[𝓝 t]
+      (fun s => heatKernel ℝ ((D : ℝ) * s) x) := by
+    filter_upwards [isOpen_Ioi.mem_nhds ht] with s hs
+    exact displacementDensity_eq_heatKernel D s x hD hs
+  have hspace : displacementDensity D t = heatKernel ℝ ((D : ℝ) * t) :=
+    funext (fun y => displacementDensity_eq_heatKernel D t y hD ht)
+  have h := (heatKernel_hasDerivAt_time_eq_laplacian
+    (mul_pos (NNReal.coe_pos.mpr hD) ht) x).comp t ((hasDerivAt_id t).const_mul (D : ℝ))
+  rw [htime.deriv_eq, hspace]
+  simpa only [Function.comp_def, InnerProductSpace.laplacian_eq_iteratedDeriv_real,
+    iteratedDeriv_succ, iteratedDeriv_one, iteratedDeriv_zero, mul_one, mul_comm] using h.deriv
 
 end EinsteinBrownianMotion
