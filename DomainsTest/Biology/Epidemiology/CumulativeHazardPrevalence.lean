@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.Epidemiology.CumulativeHazardPrevalence
+import MathlibExt.Probability.Reliability.HazardRate
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
@@ -125,8 +126,8 @@ infection time built from an exponential clock, and a person who surely is alive
 
 example : ∃ τ : ℝ → ℝ, Measurable τ ∧ (expMeasure 1).real {E | τ E ≤ 1} = 1 - Real.exp (-1) := by
   have := isProbabilityMeasure_expMeasure (r := 1) one_pos
-  obtain ⟨τ, hτ, hhaz⟩ := exists_infectionTime (hazard := fun _ => 1) (fun _ => zero_le_one)
-    (locallyIntegrable_const 1) (b := 1 - 1) (T := 1) (by norm_num)
+  obtain ⟨τ, hτ, hhaz⟩ := exists_measurable_hazard (hazard := fun _ => 1) (b := 1 - 1) (T := 1)
+    (by norm_num) (fun _ _ => zero_le_one) intervalIntegrable_const
   refine ⟨τ, hτ, ?_⟩
   have h := (prob_infected (D := fun _ => (2 : ℝ)) hτ measurable_const
     (indepFun_const_right τ 2) (locallyIntegrable_const 1) (a := 1) (T := 1) zero_le_one hhaz
