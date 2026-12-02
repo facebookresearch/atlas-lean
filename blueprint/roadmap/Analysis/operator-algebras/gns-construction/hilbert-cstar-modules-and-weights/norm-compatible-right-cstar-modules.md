@@ -1,15 +1,23 @@
 # C-star modules with a specified norm
 
-Let $A$ be a nonunital star semiring with a complex module structure,
+Let $A$ be a not necessarily unital star semiring with a complex module structure,
 partial order and a specified norm. Let $E$ be a complex module with a specified
 norm and a scalar operation $A\times E\to E$. The class $\mathrm{CStarModule}(A,E)$
 supplies an $A$-valued pairing $\langle x,y\rangle_A$ satisfying additivity and
 complex linearity in $y$, $\langle x,a\mathbin\bullet y\rangle_A=a\langle x,y\rangle_A$,
 $\langle x,y\rangle_A^*=\langle y,x\rangle_A$, nonnegative diagonal, and
 $\langle x,x\rangle_A=0$ exactly when $x=0$.
-Its norm axiom is $\|x\|=\sqrt{\|\langle x,x\rangle_A\|}$. When the star operation
-on $A$ is compatible with complex scalars, conjugate linearity in $x$ follows
-from star symmetry and complex linearity in $y$.
+Its norm axiom is $\|x\|=\sqrt{\|\langle x,x\rangle_A\|}$.
+
+## Remarks
+
+When $A$ is a nonunital star ring and its star operation is compatible with
+complex scalars (`StarModule ℂ A`), conjugate linearity in the first variable
+follows from star symmetry and complex linearity in the second:
+$\langle z\mathbin\bullet x,y\rangle_A=\overline z\mathbin\bullet\langle x,y\rangle_A$.
+This is the separate Mathlib lemma
+[CStarModule.inner_smul_left_complex](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/CStarAlgebra/Module/Defs.lean#L91-L112),
+not an additional class axiom.
 
 ## Right-module case and completeness
 
