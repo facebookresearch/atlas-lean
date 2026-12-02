@@ -13,7 +13,7 @@ import CSLibExt.Bioinformatics.Motifs.StructuredMotifSupport
 /-!
 # Checks for structured motif support
 
-The EXMOTIF quorum example concerns the support of a suffix of an individual motif matching a
+The EXMOTIF example bounds the weighted support of a suffix of an individual motif matching a
 template. The gap products do not depend on which fixed-length component words instantiate it.
 In particular the sharp integral consequences of the displayed ratio are ceilings, not floors.
 -/
@@ -28,6 +28,13 @@ private def gt : StructuredMotif Char :=
   cons (.letter 'G') ⟨(1, 3), by decide⟩ (.single (.letter 'T'))
 
 private def oneSeq (s : String) : Unit → List Char := fun _ => s.toList
+
+-- At a nonzero offset the full word fits in the first text, but is truncated in the second.
+open Cslib.Algorithms.Lean.StringMatching in
+example : MatchAt [false, true] [true, false, true] 1 ∧
+    ¬ MatchAt [false, true] [true, false] 1 := by
+  simp only [← Component.matchesAt_exact_iff_matchAt [false, true] (by decide)]
+  decide
 
 -- A concrete motif accepts tuple literals without a type annotation on either coordinate.
 example : occurrencesSeq (cons (.letter false) ⟨(0, 0), by decide⟩ (.single (.letter true)))
