@@ -8,13 +8,19 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Computability.Complexity.DensestKSubgraph
+import CSLibExt.Computability.Complexity.DensestKSubgraph.Internal.Hardness.Correct
+import CSLibExt.Computability.Complexity.DensestKSubgraph.Internal.Hardness.Reduction
 import CSLibExt.Computability.Complexity.DensestKSubgraph.Internal.Verifier.Canonical
+import CSLibExt.Computability.Complexity.Karp.Clique
+meta import CSLibExt.Computability.Complexity.DensestKSubgraph.Internal.Hardness.Correct
+meta import CSLibExt.Computability.Complexity.DensestKSubgraph.Internal.Hardness.Reduction
 meta import CSLibExt.Computability.Complexity.DensestKSubgraph.Internal.Verifier.Machine
 meta import CSLibExt.Computability.Complexity.DensestKSubgraph.Internal.Verifier.Canonical
+meta import CSLibExt.Computability.Complexity.Karp.Clique
 meta import MathlibExt.Computability.Complexity
 meta import Mathlib.Computability.Encoding
 
-/-! # Execute the actual marked verifier on acceptance and rejection cases -/
+/-! # Execute the marked verifier and the CLIQUE converter -/
 
 open Turing MetaMathlibExt BitstringEncoding
 open MetaMathlibExt.Complexity.NPComplete.DensestKSubgraph
@@ -71,3 +77,37 @@ private def runInstance (i : DensestKSubgraphInstance) (w : List Bool) : Option 
 
 example : densestKSubgraphDec (bitEncode ((2 ^ 40, [], 2 ^ 40, 0) : DensestKSubgraphInstance)) =
     true := (densestKSubgraphDec_iff_marks _).mpr ⟨[], Nat.zero_le _, by decide⟩
+
+/- Execute the converter through its halt, and read its actual output tape. -/
+namespace CliqueConverterTests
+
+open Cslib.Complexity.Karp (encodeKG)
+open CliqueCorrect (cliqueToDensest)
+
+private def outputWithin : ℕ → TM2.Cfg CliqueReduction.Γ CliqueReduction.Lab Bool →
+    Option (List Bool)
+  | 0, _ => none
+  | fuel + 1, c =>
+    match c.l with
+    | none => some (c.stk (.code .O))
+    | some _ => (TM2.step CliqueReduction.prog c).bind (outputWithin fuel)
+
+private def runConverter (x : List Bool) : Option (List Bool) :=
+  outputWithin 20000 ⟨some (.prep .rk), false, CliqueReduction.init x⟩
+
+-- Pair bits for n = 3 correspond to (0,2), (0,1), (1,2), in that order.
+private def uneven : List Bool := encodeKG 2 3 [false, true, true]
+
+#guard runConverter uneven ==
+  some (bitEncode ((3, [(0, 1), (1, 2)], 2, 1) : DensestKSubgraphInstance))
+#guard runConverter uneven == some (cliqueToDensest uneven)
+
+-- A short adjacency list, an overlong one, and a missing header all halt with empty output.
+private def rejects (x : List Bool) : Bool :=
+  runConverter x == some [] && runConverter x == some (cliqueToDensest x)
+
+#guard rejects (encodeKG 2 3 [false, true])
+#guard rejects (encodeKG 2 3 [false, true, true, false])
+#guard rejects []
+
+end CliqueConverterTests
