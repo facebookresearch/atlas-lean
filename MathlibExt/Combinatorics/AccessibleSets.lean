@@ -45,6 +45,18 @@ public def IsMonochromatic {r k : ℕ} (c : ℕ+ → Fin r)
     (x : Fin k → ℕ+) : Prop :=
   ∀ i j, c (x i) = c (x j)
 
+/-- **Equal colors in a monochromatic sequence.** Any two indices of a monochromatic sequence
+of positive integers have the same color. -/
+public theorem IsMonochromatic.color_eq {r k : ℕ} {c : ℕ+ → Fin r} {x : Fin k → ℕ+}
+    (h : IsMonochromatic c x) (i j : Fin k) : c (x i) = c (x j) :=
+  h i j
+
+/-- **A common color makes a sequence monochromatic.** If each term of a sequence of
+positive integers has a specified color `a`, then the sequence is monochromatic. -/
+public theorem IsMonochromatic.of_color_eq {r k : ℕ} {c : ℕ+ → Fin r} {x : Fin k → ℕ+}
+    {a : Fin r} (ha : ∀ i, c (x i) = a) : IsMonochromatic c x :=
+  fun i j => (ha i).trans (ha j).symm
+
 /-- **Arithmetic progressions with gap in $D$.** Let $D$ be a set of natural numbers and $k$ a
 natural number. A sequence $x_0, \dots, x_{k-1}$ of positive integers is a $k$-term arithmetic
 progression with gap in $D$ if there are a positive integer $a$ and an element $d \in D$ such

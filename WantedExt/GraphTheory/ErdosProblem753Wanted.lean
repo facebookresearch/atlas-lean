@@ -19,6 +19,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Order.Filter.Basic
 public import Batteries.Util.ProofWanted
+public import MathlibExt.Combinatorics.SimpleGraph.AlonComplementaryListColoring
 
 @[expose] public section
 
@@ -33,9 +34,6 @@ MathlibExt's; the list chromatic number is its `sInf`. Status: resolved false
 (Alon [Al92]): Alon's `(n log n)^{1/2}` upper bound disproves the
 `n^{1/2+c}` lower bound. -/
 
-/-- The list chromatic number: least list-colorable `k`. -/
-noncomputable def listChromaticNumber {V : Type*} (G : SimpleGraph V) : ℕ :=
-  sInf {k : ℕ | G.IsListColorable k}
 
 /-- An `n^{1/2+c}` lower bound holds (disproved). -/
 def lowerBoundClaim : Prop :=
@@ -46,11 +44,6 @@ def lowerBoundClaim : Prop :=
 /-- Its disproof (companion). -/
 def disprovedLowerBound : Prop := ¬ lowerBoundClaim
 
-/-- Alon's `(n log n)^{1/2}` upper bound (established). -/
-def alonUpperBound : Prop :=
-  ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, 2 ≤ n → ∃ G : SimpleGraph (Fin n),
-    (listChromaticNumber G : ℝ) + (listChromaticNumber Gᶜ : ℝ) ≤
-      C * ((n : ℝ) * log (n : ℝ)) ^ ((1 : ℝ) / 2)
 
 /--
 Resolved false: Answered negatively per erdosproblems.com/753 (DISPROVED (LEAN)): Alon [Al92]
@@ -64,16 +57,5 @@ erdosproblems.com/753, https://www.erdosproblems.com/753. Moved from
 -/
 public theorem_wanted lowerBoundClaim_refuted : ¬ lowerBoundClaim
 
-/--
-Resolved false: Answered negatively per erdosproblems.com/753 (DISPROVED (LEAN)): Alon [Al92]
-proved that for every n some n-vertex graph G has χ_L(G) + χ_L(G^c) ≪ (n log n)^(1/2), so no c >
-0 gives the n^(1/2+c) lower bound. The registered lowerBoundClaim is refuted; the companion
-target alonUpperBound records Alon's bound, which holds. This target holds: Alon's theorem as
-recorded on erdosproblems.com/753 ([Al92]): for every n there is an n-vertex graph with χ_L(G) +
-χ_L(G^c) at most an absolute constant times (n log n)^{1/2}. Source: Alon [Al92], per
-erdosproblems.com/753, https://www.erdosproblems.com/753. Moved from
-`OpenConjectures/GraphTheory/ErdosProblem753`.
--/
-public theorem_wanted alonUpperBound_holds : alonUpperBound
 
 end MathlibExt.GraphTheory.ErdosProblem753Wanted

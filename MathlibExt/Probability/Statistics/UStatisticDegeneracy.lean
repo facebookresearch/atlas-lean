@@ -20,7 +20,9 @@ open scoped ENNReal
 
 namespace ProbabilityTheory
 
-/-- `ζ₁ = 0` iff the first Hoeffding projection is a.s. constant. -/
+/-- For a probability measure `μ`, `1 ≤ m` and a symmetric kernel `h` of `m` arguments that is
+square-integrable under the product measure, `ζ₁ = 0` iff the first Hoeffding projection is
+a.s. constant. -/
 theorem zeta1_eq_zero_iff {α : Type*} [MeasurableSpace α]
     (μ : Measure α) [IsProbabilityMeasure μ] {m : ℕ} (hm : 1 ≤ m)
     {h : (Fin m → α) → ℝ} (hsymm : ∀ (σ : Equiv.Perm (Fin m)) y, h (y ∘ σ) = h y)
@@ -40,8 +42,9 @@ theorem zeta1_eq_zero_iff {α : Type*} [MeasurableSpace α]
     rw [variance_congr hae', variance_eq_integral aemeasurable_const]
     simp
 
-/-- Degenerate kernels have `n Var(U_n) → 0`, derived in-proof from the
-imported variance asymptotics. -/
+/-- For a probability measure `μ`, `1 ≤ m` and a symmetric kernel `h` of `m` arguments that is
+square-integrable under the product measure, a degenerate kernel (`ζ₁ = 0`) has
+`n Var(U_n) → 0`, derived in-proof from the imported variance asymptotics. -/
 theorem variance_degenerate_rate {α : Type*} [MeasurableSpace α]
     (μ : Measure α) [IsProbabilityMeasure μ] {m : ℕ} (hm : 1 ≤ m)
     {h : (Fin m → α) → ℝ} (hsymm : ∀ (σ : Equiv.Perm (Fin m)) y, h (y ∘ σ) = h y)

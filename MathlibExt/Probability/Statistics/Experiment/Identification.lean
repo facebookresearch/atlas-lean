@@ -31,11 +31,10 @@ variable {ι : Type*}
 variable [Fintype ι]
 
 set_option linter.unusedDecidableInType false in
-/-- Design-based ATE identification: under complete randomization with both arms
-nonempty, the observation law over fixed potential-outcome schedules identifies
-the ATE in the `IsIdentifiedBy` sense. The law equality premise determines the
-per-unit outcome means, hence the ATE. The ATE here is byte-identical to the
-estimand targeted by `integral_diffInMeans_completeRandomization`. -/
+/-- Design-based ATE identification: for a finite unit type `ι` with the discrete σ-algebra,
+under complete randomization with both arms nonempty (`1 ≤ n₁` and `n₁ + 1 ≤ card ι`), the
+observation law over fixed potential-outcome schedules identifies
+the ATE in the `IsIdentifiedBy` sense. -/
 theorem ate_isIdentifiedBy_completeRandomization {ι : Type*} [Fintype ι] [DecidableEq ι]
     [MeasurableSpace ι] [DiscreteMeasurableSpace ι]
     {n₁ : ℕ} (h₁ : 1 ≤ n₁) (h₀ : n₁ + 1 ≤ Fintype.card ι) :
