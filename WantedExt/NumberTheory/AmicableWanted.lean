@@ -35,7 +35,8 @@ set_option autoImplicit false
 
 namespace MathlibExt.NumberTheory.AmicableWanted
 
-/-- **Theorem 4**: if `gcd(a, N_i) = 1` for all `i` and
+/-- **Theorem 4**: if `a`, all `N_i` and all `α_i` are
+positive, `gcd(a, N_i) = 1` for all `i` and
 `σ(a)/a = (α₁N₁ + ⋯ + α_kN_k)/σ(N_i)` for every `i`, then
 `aN₁, …, aN_k` satisfy the multiamicable equations
 `σ(aN_j) = α₁aN₁ + ⋯ + α_kaN_k` for every `j` (the paper's

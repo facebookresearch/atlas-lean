@@ -85,7 +85,13 @@ noncomputable def productPoly (F : List (List MonomialTerm)) : MvPolynomial ℕ 
 
 /-- An instance: the number `n` of variables (and players), the product polynomials
 `F₀, ..., Fₙ₋₁` as lists of factors, and the range-sets `M₀, ..., Mₙ₋₁` as lists of integers
-`(positive part, negative part)`. -/
+`(positive part, negative part)`. The raw type is any such triple: the two lists may have any
+lengths (`payoffPoly` reads a missing polynomial as the empty product `1`, and `rangeSet` a
+missing range-set as empty), a monomial may name a variable `≥ n`, and a range-set may be empty
+or name an integer more than once (different pairs can name the same integer); `WellFormed` asks
+for exactly `n` polynomials and `n` range-sets and every variable below `n`. It does not ask for
+nonempty range-sets: an empty `Mᵢ` leaves no strategy profile, so the instance is a
+no-instance. -/
 abbrev EquilibriumPointInstance := ℕ × List (List (List MonomialTerm)) × List (List (ℕ × ℕ))
 
 /-- The payoff polynomial `Fᵢ`. -/
