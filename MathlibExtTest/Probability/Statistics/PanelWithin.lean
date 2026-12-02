@@ -56,7 +56,7 @@ attempted for those.
 namespace MathlibExtTest.Probability.Statistics.PanelWithin
 
 open MeasureTheory ProbabilityTheory Topology Filter Matrix
-open MathlibExt.Probability.Statistics.PanelWithin
+open MathlibExt.Probability.Statistics.PanelWithin hiding centering
 open MathlibExt.Probability.Statistics.WithinEstimator (groupDummy dummy_mulVec_apply)
 open scoped ENNReal
 

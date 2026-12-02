@@ -19,6 +19,7 @@ import Mathlib.Analysis.Matrix.Normed
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Algebra.Ring.GeomSum
+import MathlibExt.Analysis.SpectralRadiusSummableReal
 
 /-!
 # Hurwitz matrices and nonsingular M-matrices
@@ -38,6 +39,9 @@ takes the supremum over the quasispectrum, which adds `0` and so changes nothing
 * `Matrix.isUnit_one_sub_of_spectralRadius_lt_one`, `Matrix.inv_one_sub_nonneg`: if `K` has
   spectral radius `< 1`, then `1 - K` is invertible, and if moreover `K` is entrywise
   nonnegative, so is `(1 - K)⁻¹` (Neumann series; `Kⁿ → 0` by Gelfand's formula).
+* `Matrix.hasSum_pow_of_spectralRadius_lt_one`: if `K` has spectral radius `< 1`, the Neumann
+  series `∑ n, Kⁿ` converges to `(1 - K)⁻¹`, whose summability is
+  `summable_pow_apply_of_spectralRadius_map_lt_one`.
 * `Matrix.le_spectralRadius_of_smul_le_mulVec`: the Collatz–Wielandt lower bound: if
   `K ≥ 0`, `z ≥ 0`, `z ≠ 0` and `r z ≤ K z` with `r ≥ 0`, then `r ≤ ρ(K)`.
 * `Matrix.spectrum_smul_one`, `Matrix.isHurwitz_smul_one`, `Matrix.isNonsingularMMatrix_smul_one`:
@@ -216,6 +220,29 @@ theorem inv_one_sub_nonneg {K : Matrix ι ι ℝ} (hK0 : ∀ i j, 0 ≤ K i j)
   refine ge_of_tendsto hij (Eventually.of_forall fun N => ?_)
   simp only [S, Matrix.sum_apply]
   exact Finset.sum_nonneg fun k _ => pow_apply_nonneg hK0 k i j
+
+/-- **Neumann series under a spectral radius below one.** If the real matrix `K` has spectral
+radius `< 1`, the series `∑ n, Kⁿ` converges to `(1 - K)⁻¹`. The series is summable by
+`summable_pow_apply_of_spectralRadius_map_lt_one`: by Gelfand's formula, for any `r` between the
+spectral radius and `1`, the entries of `Kⁿ` are eventually at most `rⁿ` in absolute value. Its
+partial sums `(1 - K)⁻¹ (1 - K ^ N)` then tend to `(1 - K)⁻¹`. -/
+theorem hasSum_pow_of_spectralRadius_lt_one {K : Matrix ι ι ℝ}
+    (hK : spectralRadius ℂ (K.map (algebraMap ℝ ℂ)) < 1) :
+    HasSum (fun n : ℕ => K ^ n) (1 - K)⁻¹ := by
+  have hsum : Summable fun n : ℕ => K ^ n :=
+    Pi.summable.2 fun i => Pi.summable.2 fun j =>
+      summable_pow_apply_of_spectralRadius_map_lt_one K hK i j
+  have hdet : IsUnit (1 - K).det :=
+    (Matrix.isUnit_iff_isUnit_det _).1 (isUnit_one_sub_of_spectralRadius_lt_one hK)
+  have hS : ∀ N, ∑ k ∈ Finset.range N, K ^ k = (1 - K)⁻¹ * (1 - K ^ N) := fun N => by
+    rw [← mul_neg_geom_sum, ← Matrix.mul_assoc, Matrix.nonsing_inv_mul _ hdet, Matrix.one_mul]
+  have hlim : Tendsto (fun N => ∑ k ∈ Finset.range N, K ^ k) atTop (𝓝 ((1 - K)⁻¹)) := by
+    have h : Tendsto (fun N : ℕ => (1 - K)⁻¹ * (1 - K ^ N)) atTop (𝓝 ((1 - K)⁻¹ * (1 - 0))) :=
+      tendsto_const_nhds.mul (tendsto_const_nhds.sub hsum.tendsto_atTop_zero)
+    rw [sub_zero, Matrix.mul_one] at h
+    simpa only [hS] using h
+  rw [← tendsto_nhds_unique hsum.hasSum.tendsto_sum_nat hlim]
+  exact hsum.hasSum
 
 omit [DecidableEq ι] in
 /-- **Collatz–Wielandt lower bound.** If `K ≥ 0` entrywise, `z ≥ 0`, `z ≠ 0` and
