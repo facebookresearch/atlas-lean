@@ -133,7 +133,8 @@ def effectiveDomain (P : Matrix (Fin s) (Fin v) ℝ) (ca cr : Fin s → ℕ) : S
 /-! ### The likelihood in closed form -/
 
 -- The multinomial coefficient of the `2 * v` cells splits into the binomial coefficient of the
--- alternate and reference totals and the multinomial coefficients of each.
+-- alternate and reference totals and the multinomial coefficients of each (the `Finset` form of
+-- Mathlib's `Multiset.multinomial_add`).
 private lemma multinomial_sumElim (za zr : Fin v → ℕ) :
     Nat.multinomial univ (Sum.elim za zr) =
       (∑ j, za j + ∑ j, zr j).choose (∑ j, za j) * Nat.multinomial univ za *
@@ -158,7 +159,8 @@ private lemma sum_one_sub_mul (P : Matrix (Fin s) (Fin v) ℝ) {w : Fin v → �
   rfl
 
 -- Summing the multinomial law over the latent assignments (the source's proof of Lemma 1): on
--- the hyperplane `∑ j, w j = 1`, the likelihood is a product of binomial probabilities.
+-- the hyperplane `∑ j, w j = 1`, the likelihood is the product over the sites of
+-- `choose (ca i + cr i) (ca i) * p ^ ca i * (1 - p) ^ cr i` with `p = (P *ᵥ w) i`.
 theorem likelihood_eq_prod (P : Matrix (Fin s) (Fin v) ℝ) (ca cr : Fin s → ℕ) {w : Fin v → ℝ}
     (hw : ∑ j, w j = 1) :
     likelihood P ca cr w =
@@ -552,7 +554,8 @@ theorem existsUnique_isMaxOn_likelihood {P : Matrix (Fin s) (Fin v) ℝ}
   have h2 := (isMaxOn_likelihood_iff hP hD y).1 hy
   exact hstrict.eq_of_isMaxOn h2.2 h1.2 h2.1 h1.1
 
--- The likelihood is the probability of the counts under independent binomial sampling.
+-- On the simplex, the likelihood is the probability of the counts under independent binomial
+-- sampling of the reads at each site.
 theorem likelihood_eq_prod_binomial {P : Matrix (Fin s) (Fin v) ℝ}
     (hP : ∀ i j, P i j ∈ Icc (0 : ℝ) 1) (ca cr : Fin s → ℕ) {w : Fin v → ℝ}
     (hw : w ∈ simplex v) :
