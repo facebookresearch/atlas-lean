@@ -15,8 +15,8 @@ of opposite arcs), as used by Seymour's second neighbourhood conjecture and its
 variants. The sizes are `Set.ncard`, so they need no finiteness instance and are
 `0` on infinite sets.
 
-Extracted unchanged from the Seymour second-neighbourhood entry of
-`OpenConjectures`. They live in their own namespace because
+The definitions here are shared with the Seymour second-neighbourhood statements.
+They live in their own namespace because
 `MathlibExt.Combinatorics.SimpleGraph.AlonTarsi` already defines a `Finset`-based
 `Digraph.outDegree`.
 -/
@@ -42,11 +42,11 @@ def outNeighborhood {V : Type*} (G : Digraph V) (v : V) : Set V :=
 def secondOutNeighborhood {V : Type*} (G : Digraph V) (v : V) : Set V :=
   {w | (∃ u : V, G.Adj v u ∧ G.Adj u w) ∧ w ≠ v ∧ ¬G.Adj v w}
 
-/-- The number of out-neighbours of `v`. -/
+/-- The number of out-neighbours of `v` (0 when infinite). -/
 noncomputable def outDegree {V : Type*} (G : Digraph V) (v : V) : ℕ :=
   (outNeighborhood G v).ncard
 
-/-- The number of second out-neighbours of `v`. -/
+/-- The number of second out-neighbours of `v` (0 when infinite). -/
 noncomputable def secondOutDegree {V : Type*} (G : Digraph V) (v : V) : ℕ :=
   (secondOutNeighborhood G v).ncard
 

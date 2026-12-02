@@ -11,6 +11,7 @@ module
 public import Mathlib.GroupTheory.Finiteness
 public import Mathlib.GroupTheory.OrderOfElement
 public import Mathlib.GroupTheory.Subgroup.Centralizer
+import MathlibExt.GroupTheory.GroupClassesShared
 
 @[expose] public section
 
@@ -21,10 +22,8 @@ A group is *locally finite* when each of its finitely generated subgroups is fin
 *involution* is an element of order exactly two, and an element has *even order* when its order
 is finite and even. Periodic (torsion) groups are Mathlib's `IsMulTorsion`.
 
-These predicates and their basic lemmas were relocated unchanged, apart from the namespace, from
-the Kourovka Notebook Problem 21.96 source formulation registered with the
-`PeriodicCentralizerLocalFiniteness` conjecture entry, so that the Kourovka Notebook statements
-that use them share one definition.
+The predicates here are shared with the Kourovka Notebook statements that use them, so that
+they share one definition.
 -/
 
 namespace Group
@@ -39,21 +38,22 @@ def IsInvolution {G : Type u} [Group G] (g : G) : Prop :=
 def HasEvenOrder {G : Type u} [Group G] (g : G) : Prop :=
   IsOfFinOrder g ∧ Even (orderOf g)
 
-/-- A group is locally finite when each of its finitely generated subgroups is finite. -/
+/-- A group is locally finite when the closure of every finite subset is finite. -/
 def IsLocallyFinite (G : Type u) [Group G] : Prop :=
-  ∀ H : Subgroup G, H.FG → Finite H
+  MathlibExt.GroupTheory.GroupClassesShared.IsLocallyFinite G
 
 /-- Local finiteness pulls back along an injective group homomorphism. -/
 theorem IsLocallyFinite.of_injective
     {G : Type u} {K : Type v} [Group G] [Group K]
     (hG : IsLocallyFinite G) (f : K →* G) (hf : Function.Injective f) :
     IsLocallyFinite K := by
-  intro H hH
-  have hmap : (H.map f).FG := by
-    rw [Subgroup.fg_iff_submonoid_fg, Subgroup.map_toSubmonoid]
-    exact ((Subgroup.fg_iff_submonoid_fg H).mp hH).map f
-  let : Finite (H.map f) := hG (H.map f) hmap
-  exact Finite.of_equiv (H.map f) (H.equivMapOfInjective f hf).symm
+  show ∀ s : Finset K, Finite (Subgroup.closure (s : Set K))
+  intro s
+  let : Finite (Subgroup.map f (Subgroup.closure (s : Set K))) := by
+    have h := hG (s.image f)
+    rwa [Finset.coe_image, ← Subgroup.map_closure] at h
+  exact Finite.of_equiv (Subgroup.map f (Subgroup.closure (s : Set K)))
+    ((Subgroup.closure (s : Set K)).equivMapOfInjective f hf).symm
 
 /-- Every involution has finite even order. -/
 theorem IsInvolution.hasEvenOrder

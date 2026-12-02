@@ -25,9 +25,7 @@ infimum of word lengths over `S ∪ S⁻¹`) satisfies Gromov's four-point hyper
 through `Group.Generators`; the two are classically equivalent, but no equivalence is proved
 here, so statements that use this encoding keep it.
 
-This predicate was relocated unchanged, apart from the namespace, from the statement of the
-word-hyperbolic residual finiteness conjecture entry (M. Bestvina, *Questions in Geometric Group
-Theory*, Question 1.15), so that the statements that use it share one definition.
+The statements that use this predicate share one definition.
 -/
 
 namespace Group

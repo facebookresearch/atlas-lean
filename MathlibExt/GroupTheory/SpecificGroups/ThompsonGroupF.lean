@@ -11,6 +11,7 @@ module
 public import Mathlib.Algebra.Group.Subgroup.Basic
 public import Mathlib.GroupTheory.FreeGroup.Basic
 public import Mathlib.GroupTheory.QuotientGroup.Basic
+import MathlibExt.GroupTheory.ThompsonGroupHowson
 
 @[expose] public section
 
@@ -23,9 +24,7 @@ the normal closure of the two relators of the Cannon–Floyd–Parry finite pres
 (J. W. Cannon, W. J. Floyd, W. R. Parry, *Introductory notes on Richard Thompson's groups*,
 Enseign. Math. 42 (1996)).
 
-These declarations were relocated unchanged, apart from the namespace, from the statement of the
-Thompson group `F` amenability conjecture entry, so that the statements that use this
-presentation share one definition.
+The statements that use this presentation share one definition.
 -/
 
 namespace CannonFloydParry
@@ -50,6 +49,6 @@ def relator₂ : FreeGroup (Fin 2) :=
 /-- Thompson's group `F`, via the Cannon–Floyd–Parry finite presentation
 `F = ⟨A, B | [AB⁻¹, A⁻¹BA], [AB⁻¹, A⁻²BA²]⟩`. -/
 abbrev ThompsonGroupF : Type :=
-  FreeGroup (Fin 2) ⧸ Subgroup.normalClosure {relator₁, relator₂}
+  MathlibExt.GroupTheory.ThompsonGroupHowsonKourovka19Problem40Wanted.ThompsonF
 
 end CannonFloydParry

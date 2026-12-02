@@ -393,7 +393,6 @@ point in that set. Source: J. Schauder, Studia Math. 2 (1930) 171-180; Leray-Sch
 Schauder-Tychonoff extension; textbook Granas-Dugundji, 2003, I.4; Lean states nonempty compact
 convex in real normed space with `ContinuousOn` and `MapsTo`.
 
-Proves `Wanted` entry `schauder_fixedPoint`.
 -/
 theorem schauder_fixedPoint
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]

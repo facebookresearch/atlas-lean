@@ -1765,7 +1765,6 @@ Phil. Soc. 21 (1922) and A. Weil, L'arithmétique sur les courbes algébriques, 
 specialization via `WeierstrassCurve` while general theorem is for abelian varieties over number
 fields.
 
-Proves `Wanted` entry `mordellWeil`.
 
 Proof: Complete 2-descent over the splitting field of the 2-torsion cubic, followed by Mathlib's
 height descent lemma; see Silverman, AEC, Ch. VIII.

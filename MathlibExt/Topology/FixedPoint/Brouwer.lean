@@ -122,7 +122,6 @@ sphere pointwise. Source: L. E. J. Brouwer, no-retraction theorem, equivalent to
 fixed-point, Math. Ann. 71 (1911); Lee, Introduction to Smooth Manifolds; Lean states continuous
 no-retraction specialization for `closedBall → sphere`.
 
-Proves `Wanted` entry `noRetraction_closedBall_onto_sphere`.
 -/
 theorem noRetraction_closedBall_onto_sphere
     {n : ℕ} :
@@ -399,7 +398,6 @@ Every continuous self-map of the closed unit ball in `ℝ^n` has a fixed point. 
 Brouwer, Math. Ann. 71 (1911) fixed-point theorem; Munkres, Topology; Hatcher, Algebraic Topology;
 Lean states closed-ball `EuclideanSpace ℝ (Fin n)` specialization via `closedBall (0) 1`.
 
-Proves `Wanted` entry `brouwer_fixedPoint_closedBall`.
 -/
 theorem brouwer_fixedPoint_closedBall
     {n : ℕ}

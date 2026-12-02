@@ -16,9 +16,8 @@ incident edges, at most one transverse crossing per nonincident edge pair and no
 triple interior point, and `crossingNumber G` is the least crossing count over
 good drawings. This is not the rectilinear crossing number.
 
-Extracted unchanged from the Harary–Hill crossing-number entry of
-`OpenConjectures`, which uses it together with the Albertson, pair-crossing,
-hypercube (Erdős–Guy) and Zarankiewicz entries.
+The definitions here are shared with the Harary–Hill crossing-number statements and the
+Albertson, pair-crossing, hypercube (Erdős–Guy) and Zarankiewicz entries.
 -/
 module
 
