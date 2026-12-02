@@ -88,6 +88,25 @@ example : shiftedPartialsDim 1 1 (X 0 : MvPolynomial (Fin 2) ℚ) ≤
     (2 + 1 + 1 - 1 - 1).choose (2 - 1) :=
   shiftedPartialsDim_le_choose (isHomogeneous_X ℚ 0) 1 1
 
+-- Independently compute the zero span for order two on `X₀`: the first partial is `1`,
+-- so the second partial vanishes before any degree-one shift is applied.
+example : shiftedPartialsDim 2 1 (X 0 : MvPolynomial (Fin 1) ℚ) = 0 := by
+  rw [shiftedPartialsDim_eq_finrank_span_lists]
+  rw [show Submodule.span ℚ _ = ⊥ from by
+    apply le_antisymm (Submodule.span_le.mpr ?_) bot_le
+    rintro _ ⟨a, l, _, hl, rfl⟩
+    cases l with
+    | nil => simp at hl
+    | cons i tail =>
+      have htail : tail.length = 1 := by simpa using hl
+      obtain ⟨j, rfl⟩ := List.length_eq_one_iff.mp htail
+      have hj : j = 0 := Subsingleton.elim ..
+      subst j
+      change _ ∈ (⊥ : Submodule ℚ (MvPolynomial (Fin 1) ℚ))
+      simp only [List.foldr_cons, List.foldr_nil, pderiv_X_self, pderiv_one,
+        mul_zero, Submodule.zero_mem]]
+  exact finrank_bot _ _
+
 -- Client check at a homogeneous input and a derivative order above its degree.
 example : shiftedPartialsDim 2 1 (X 0 : MvPolynomial (Fin 1) ℚ) = 0 :=
   shiftedPartialsDim_eq_zero_of_degree_lt (isHomogeneous_X ℚ 0) (by decide) 1
