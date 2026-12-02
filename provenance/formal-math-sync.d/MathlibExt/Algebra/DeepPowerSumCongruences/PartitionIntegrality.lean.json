@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/DeepPowerSumCongruences/PartitionIntegrality.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "dc7caf3ca9963efcbbe4050d82b0bd58d6d57d6556a229e5f7d871448e71cd42", "rationale": "Move and prove Proposition 36 from WantedExt/Algebra/DeepPowerSumCongruencesWanted.lean with its name, statement, docstring and source preserved."}
+  ]
+}
