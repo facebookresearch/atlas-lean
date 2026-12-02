@@ -82,11 +82,16 @@ for a finite nonempty family of autosomes with lengths `l k > 0`, total length `
   (∑ k, (8 * exp (-(4 * l k)) + exp (-(8 * l k)))) / (512 * L ^ 2)`;
 * the genome-wide IBD and IBD2 proportions have covariance `Var[π_g]`, so their correlation is
   the ratio of their standard deviations;
-* the numerical values of Visscher et al. for `n = 22` and `L = 35`.
+* for `n = 22` and `L = 35`, bounds that give the numerical values Visscher et al. report:
+  `0.354`, `0.039`, an IBD2 variance larger by about 30 %, and the correlation `0.89`.
 
-Where the source writes `≈`, replacing each `haldane (2 * l k)` and `haldane (4 * l k)` by its
-limit `1 / 2`, the theorem gives the exact remainder; the numerical values are stated as bounds
-on the source's approximate expressions.
+Visscher et al. approximate the genome-wide variances in two steps: they replace each
+`haldane (2 * l k)` and `haldane (4 * l k)` by its limit `1 / 2`, which for `n = 22` gives
+`1 / (16 * L) - 22 / (64 * L ^ 2)` and `5 / (64 * L) - 99 / (256 * L ^ 2)`, and they round both
+coefficients `22 / 64 = 11 / 32` and `99 / 256` of `1 / L ^ 2` to `1 / 3`, which gives
+`1 / (16 * L) - 1 / (3 * L ^ 2)` and `5 / (64 * L) - 1 / (3 * L ^ 2)`. The theorem keeps the
+exact remainders of the first step, and states the numerical values as bounds on the expressions
+that the first step gives.
 
 ## References
 
@@ -108,7 +113,7 @@ open MathlibExt.Biology.PopulationGenetics.Linkage (haldane)
 open WantedExt.Biology.StatisticalGenetics.LanderGreenWanted (InheritanceVector transition
   uniformPrior transition_kronecker_stochastic)
 
-namespace MathlibExt.Biology.StatisticalGenetics.FullSibIBD
+namespace Domains.Biology.StatisticalGenetics.FullSibIBD
 
 variable {Ω ι : Type*} {mΩ : MeasurableSpace Ω}
 
@@ -814,10 +819,12 @@ Then:
   (∑ k, (8 * exp (-(4 * l k)) + exp (-(8 * l k)))) / (512 * L ^ 2)`, and this variance is
   greater than `5 / (64 * L) - 9 * n / (512 * L ^ 2)` and at most `5 / (64 * L)`;
 * the values of the lower bounds `5 / (64 * L) - 9 * n / (512 * L ^ 2)` and
-  `1 / (16 * L) - n / (64 * L ^ 2)` for `n = 22` and `L = 35`, which are Visscher et al.'s
-  approximations of the two genome-wide variances, `5 / (64 * 35) - 99 / (256 * 35 ^ 2)` for the
-  IBD2 proportion and `1 / (16 * 35) - 22 / (64 * 35 ^ 2)` for the IBD proportion, have ratio
-  between `1.27` and `1.28` (Visscher et al. report the IBD2 variance as larger by about 30 %);
+  `1 / (16 * L) - n / (64 * L ^ 2)` for `n = 22` and `L = 35`, which are the expressions that
+  replacing each `haldane (2 * l k)` and `haldane (4 * l k)` by `1 / 2` gives,
+  `5 / (64 * 35) - 99 / (256 * 35 ^ 2)` for the IBD2 proportion and
+  `1 / (16 * 35) - 22 / (64 * 35 ^ 2)` for the IBD proportion, have ratio between `1.27` and
+  `1.28`; Visscher et al. further round the coefficients `22 / 64` and `99 / 256` to `1 / 3`,
+  which gives a ratio of about `1.29`, and report the IBD2 variance as larger by about 30 %;
 * the genome-wide IBD and IBD2 proportions have covariance `Var[π_g]`, so their correlation,
   the covariance divided by the product of the standard deviations, equals the ratio of the
   standard deviation of `π_g` to that of the genome-wide IBD2 proportion; the square root of the
@@ -825,9 +832,10 @@ Then:
   the ratio of the first-order standard deviations `√(1 / (16 * L))` and `√(5 / (64 * L))` that
   Visscher et al. use.
 
-Visscher et al. state these formulas with `≈` where `haldane (2 * l k)` and `haldane (4 * l k)`
-are replaced by `1 / 2`; here the remainders are exact and the numerical values are bounds on
-the approximate expressions. -/
+Visscher et al. state the genome-wide variances with `≈`, after replacing each
+`haldane (2 * l k)` and `haldane (4 * l k)` by `1 / 2` and then the coefficients `22 / 64` and
+`99 / 256` by `1 / 3`; here the remainders of the first replacement are exact, and the numerical
+values are bounds on the expressions that it gives. -/
 theorem variance_ibd_sharing [IsProbabilityMeasure μ] [Fintype ι] [Nonempty ι]
     (hl : ∀ k, 0 < l k) :
     (∀ k, ∀ x ∈ Icc 0 (l k),
@@ -989,4 +997,4 @@ theorem variance_ibd_sharing [IsProbabilityMeasure μ] [Fintype ι] [Nonempty ι
 
 end FullSibHaldaneModel
 
-end MathlibExt.Biology.StatisticalGenetics.FullSibIBD
+end Domains.Biology.StatisticalGenetics.FullSibIBD

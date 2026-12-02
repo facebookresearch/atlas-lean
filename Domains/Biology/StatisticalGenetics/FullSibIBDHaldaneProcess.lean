@@ -61,7 +61,7 @@ open WantedExt.Biology.StatisticalGenetics.LanderGreenWanted (InheritanceVector 
   uniformPrior transition_kronecker_stochastic)
 open scoped NNReal ENNReal
 
-namespace MathlibExt.Biology.StatisticalGenetics.FullSibIBD
+namespace Domains.Biology.StatisticalGenetics.FullSibIBD
 
 namespace HaldaneProcess
 
@@ -353,7 +353,7 @@ instance (ι : Type*) [Fintype ι] : IsProbabilityMeasure (haldaneSibMeasure ι)
   unfold haldaneSibMeasure
   infer_instance
 
-end MathlibExt.Biology.StatisticalGenetics.FullSibIBD
+end Domains.Biology.StatisticalGenetics.FullSibIBD
 
 end
 
@@ -361,7 +361,7 @@ end
 
 public section
 
-namespace MathlibExt.Biology.StatisticalGenetics.FullSibIBD
+namespace Domains.Biology.StatisticalGenetics.FullSibIBD
 
 open MeasureTheory ProbabilityTheory HaldaneProcess
 
@@ -386,6 +386,6 @@ noncomputable def haldaneSibModel (ι : Type*) [Fintype ι] (l : ι → ℝ) :
     have h := pair_ne (ι := ι) hkk hx.1 hy.1 v w
     exact h
 
-end MathlibExt.Biology.StatisticalGenetics.FullSibIBD
+end Domains.Biology.StatisticalGenetics.FullSibIBD
 
 end

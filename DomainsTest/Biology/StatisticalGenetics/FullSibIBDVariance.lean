@@ -19,7 +19,7 @@ the IBD proportion takes the values `0`, `1 / 2` and `1`.
 
 namespace DomainsTest.Biology.StatisticalGenetics.FullSibIBDVariance
 
-open MeasureTheory ProbabilityTheory MathlibExt.Biology.StatisticalGenetics.FullSibIBD
+open MeasureTheory ProbabilityTheory Domains.Biology.StatisticalGenetics.FullSibIBD
 
 /-- The IBD proportion is `0`, `1 / 2` or `1`. -/
 example {Ω ι : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {l : ι → ℝ}
