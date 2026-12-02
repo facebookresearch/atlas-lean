@@ -41,10 +41,10 @@ reference population with sizes `S a`.
 
 For the comorbidity adjustment, the health states of all causes form the type `Σ k, σ k`: the state
 `⟨k, s⟩` is severity level `s` of cause `k`, with weight `w k s`. An individual of the stratum
-carries a random finite set `C ω` of health states, where `ω` follows a probability measure `μ`; in
-the source the states are drawn independently across causes from their stratum-specific
-prevalences, so that the individual carries `⟨k, s⟩` with probability `P k s / N`. For weights
-`w : ι → ℝ` of any type of states `ι`:
+carries a random finite set `C ω` of health states, where `ω` follows a probability measure `μ`
+under which the individual carries `⟨k, s⟩` with probability `P k s / N`, its prevalence over `N`.
+The source simulates the health states of each stratum at the severity level, assuming
+independence. For weights `w : ι → ℝ` of any type of states `ι`:
 
 * the combined disability of a finite set `C` of states is
   `combinedDisability w C = 1 - ∏ i ∈ C, (1 - w i)`, which is `0` for the empty set;
@@ -118,8 +118,8 @@ with disability in the stratum are
 `yld P w = ∑ s, P s * w s`,
 
 the prevalence at each severity level multiplied by its disability weight and summed over the
-levels. The definition reads the formula for all real `P` and `w`; prevalences are nonnegative and
-weights lie in `[0, 1]`.
+levels. The definition reads the formula for all real `P` and `w`; in the model, prevalences are
+nonnegative and weights lie in `[0, 1]`.
 
 GBD 2021 Osteoarthritis Collaborators, The Lancet Rheumatology 5 (2023), e508–e522, Methods, and
 appendix, pp 7–8. -/
@@ -169,7 +169,7 @@ variable {ι : Type*} {w : ι → ℝ} {C D : Finset ι}
 -- The combined disability `1 - ∏ i ∈ C, (1 - w i)` of a finite set `C` of co-occurring health
 -- states with disability weights `w`: disabilities compose on the remaining-health scale. It is
 -- left without a docstring on purpose, so that `yld` is the one documented definition of this
--- file, the one that states the model.
+-- file.
 @[nolint docBlame]
 def combinedDisability (w : ι → ℝ) (C : Finset ι) : ℝ :=
   1 - ∏ i ∈ C, (1 - w i)
@@ -321,9 +321,11 @@ empty set. Then
   weight in `C` is positive; for the weights `1`, `1 / 2` and `1 / 2`, say,
   `combinedDisability w C = 1 = min 1 2`.
 
-The combined disability is the rule by which the comorbidity adjustment of GBD 2021
-Osteoarthritis Collaborators, The Lancet Rheumatology 5 (2023), e508–e522, Methods, and appendix,
-pp 7–8, combines the disability weights of co-occurring health states. -/
+The rule composes disabilities on the remaining-health scale: a state of weight `w` leaves the
+fraction `1 - w` of full health. GBD 2021 Osteoarthritis Collaborators, The Lancet Rheumatology 5
+(2023), e508–e522, adjust their YLDs for comorbidity by simulating the co-occurring health states
+(Methods) and reducing the YLDs of each co-occurring condition proportionally (appendix,
+pp 7–8). -/
 theorem combinedDisability_bounds (hw : ∀ i ∈ C, w i ∈ Set.Icc (0 : ℝ) 1) :
     0 ≤ combinedDisability w C ∧ (∀ i ∈ C, w i ≤ combinedDisability w C) ∧
       combinedDisability w C ≤ min 1 (∑ i ∈ C, w i) ∧
@@ -394,9 +396,10 @@ set of health states with disability weights `w i ∈ [0, 1]`, with combined dis
 * when every weight in `C` is `0`, the combined disability and every share are `0`, so the
   convention `x / 0 = 0` loses nothing.
 
-The apportionment is that of the comorbidity adjustment of GBD 2021 Osteoarthritis
-Collaborators, The Lancet Rheumatology 5 (2023), e508–e522, Methods, and appendix, pp 7–8, which
-reduces the YLDs of each co-occurring condition in proportion. -/
+Every weight in `C` is scaled by the same factor `combinedDisability w C / ∑ j ∈ C, w j`: the
+proportional reduction of the YLDs of each co-occurring condition in the comorbidity adjustment of
+GBD 2021 Osteoarthritis Collaborators, The Lancet Rheumatology 5 (2023), e508–e522, Methods, and
+appendix, pp 7–8. -/
 theorem apportionedDisability_bounds (hw : ∀ i ∈ C, w i ∈ Set.Icc (0 : ℝ) 1) :
     (∀ i ∈ C, 0 ≤ apportionedDisability w C i ∧ apportionedDisability w C i ≤ w i) ∧
       ∑ i ∈ C, apportionedDisability w C i = combinedDisability w C ∧
@@ -425,16 +428,16 @@ noncomputable def comorbidityAdjustedYLD (μ : Measure Ω) (N : ℝ) (C : Ω →
     (w : (k : κ) → σ k → ℝ) (k : κ) : ℝ :=
   N * ∫ ω, ∑ i ∈ C ω with i.1 = k, apportionedDisability (fun i => w i.1 i.2) (C ω) i ∂μ
 
-theorem measurable_comp_finset {α : Type*} [Finite α] {C : Ω → Finset α} (hC : Measurable C)
+private theorem measurable_comp_finset {α : Type*} [Finite α] {C : Ω → Finset α} (hC : Measurable C)
     (g : Finset α → ℝ) : Measurable fun ω => g (C ω) :=
   Measurable.of_discrete.comp hC
 
-theorem integrable_comp_finset {α : Type*} [Finite α] {μ : Measure Ω} [IsFiniteMeasure μ]
+private theorem integrable_comp_finset {α : Type*} [Finite α] {μ : Measure Ω} [IsFiniteMeasure μ]
     {C : Ω → Finset α} (hC : Measurable C) (g : Finset α → ℝ) :
     Integrable (fun ω => g (C ω)) μ :=
   (Integrable.of_finite (μ := μ.map C) (f := g)).comp_measurable hC
 
-theorem integral_sum_filter_fst [Finite κ] {μ : Measure Ω} [IsFiniteMeasure μ]
+private theorem integral_sum_filter_fst [Finite κ] {μ : Measure Ω} [IsFiniteMeasure μ]
     {C : Ω → Finset (Σ k, σ k)}
     (hC : Measurable C) (v : (Σ k, σ k) → ℝ) (k : κ) :
     ∫ ω, ∑ i ∈ C ω with i.1 = k, v i ∂μ =
@@ -480,9 +483,9 @@ If each health state `⟨k, s⟩` of cause `k` has probability `P k s / N`, its 
   `w' i > 0` is the only state of `C ω` with positive weight.
 
 No independence is needed: this holds for every joint law of the health states with these
-probabilities for the states of cause `k`, among them the independent draws across causes of GBD
-2021 Osteoarthritis Collaborators, The Lancet Rheumatology 5 (2023), e508–e522, Methods
-(comorbidity-adjusted YLDs), and appendix, pp 7–8. -/
+probabilities for the states of cause `k`, among them the independent draws with which GBD 2021
+Osteoarthritis Collaborators, The Lancet Rheumatology 5 (2023), e508–e522, simulate the health
+states to compute comorbidity-adjusted YLDs (Methods; appendix, pp 7–8). -/
 theorem comorbidityAdjustedYLD_le_yld [Finite κ] {μ : Measure Ω} [IsProbabilityMeasure μ]
     {C : Ω → Finset (Σ k, σ k)} (hC : Measurable C) {w : (k : κ) → σ k → ℝ}
     (hw : ∀ k s, w k s ∈ Set.Icc (0 : ℝ) 1) {N : ℝ} (hN : 0 < N) {P : (k : κ) → σ k → ℝ}
@@ -515,7 +518,7 @@ theorem comorbidityAdjustedYLD_le_yld [Finite κ] {μ : Measure Ω} [IsProbabili
   rw [eq_comm]
   exact apportionedDisability_eq_self_iff (fun j _ => hv j) hi
 
-theorem prod_one_sub_eq_one_sub_sum {α : Type*} {D : Finset α} (v : α → ℝ) (hD : #D ≤ 1) :
+private theorem prod_one_sub_eq_one_sub_sum {α : Type*} {D : Finset α} (v : α → ℝ) (hD : #D ≤ 1) :
     ∏ i ∈ D, (1 - v i) = 1 - ∑ i ∈ D, v i := by
   rcases D.eq_empty_or_nonempty with rfl | ⟨a, ha⟩
   · simp
@@ -543,10 +546,11 @@ cause `k`,
 * the comorbidity-adjusted YLDs of all causes sum to `N` times it:
   `∑ k, comorbidityAdjustedYLD μ N C w k = N * (1 - ∏ k, (1 - yld (P k) (w k) / N))`.
 
-Taking each state as a cause of its own gives independent draws of all the states. These are
-elementary consequences of the model, which the source does not state; the model is the
-independent draws across causes of GBD 2021 Osteoarthritis Collaborators, The Lancet
-Rheumatology 5 (2023), e508–e522, Methods (comorbidity-adjusted YLDs), and appendix, pp 7–8. -/
+With one severity level per cause, the parts are the presences of the single states, drawn
+independently. GBD 2021 Osteoarthritis Collaborators, The Lancet Rheumatology 5 (2023), e508–e522,
+simulate the health states assuming independence to compute comorbidity-adjusted YLDs (Methods;
+appendix, pp 7–8); these two identities are elementary consequences of that model, which the
+source does not state. -/
 theorem integral_combinedDisability_of_iIndepFun [Fintype κ] {μ : Measure Ω}
     [IsProbabilityMeasure μ]
     {C : Ω → Finset (Σ k, σ k)} (hC : Measurable C) {w : (k : κ) → σ k → ℝ}
@@ -557,7 +561,7 @@ theorem integral_combinedDisability_of_iIndepFun [Fintype κ] {μ : Measure Ω}
     ∫ ω, combinedDisability (fun i => w i.1 i.2) (C ω) ∂μ =
         1 - ∏ k, (1 - yld (P k) (w k) / N) ∧
       ∑ k, comorbidityAdjustedYLD μ N C w k = N * (1 - ∏ k, (1 - yld (P k) (w k) / N)) := by
-  set F : Finset (Σ k, σ k) → ℝ := fun D => ∏ i ∈ D, (1 - w i.1 i.2) with hF
+  set F : Finset (Σ k, σ k) → ℝ := fun D => ∏ i ∈ D, (1 - w i.1 i.2)
   have hcause : ∀ k, ∫ ω, F {i ∈ C ω | i.1 = k} ∂μ = 1 - yld (P k) (w k) / N := by
     intro k
     have hae : (fun ω => F {i ∈ C ω | i.1 = k}) =ᵐ[μ]
