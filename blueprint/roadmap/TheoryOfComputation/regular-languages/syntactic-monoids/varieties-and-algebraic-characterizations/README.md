@@ -26,3 +26,7 @@ Schützenberger's theorem that star-free languages have aperiodic syntactic mono
 - [Semidirect and wreath products of transformation semigroups](wreath-products-of-transformation-semigroups.md)
 - [Krohn–Rhodes decomposition theorem](krohn-rhodes-decomposition-theorem.md)
 - [Eilenberg varieties, pseudovarieties, and Schützenberger's theorem](eilenberg-varieties-pseudovarieties-and-sch-tzen/README.md)
+- [Separates](separates.md)
+- [Separating Cards](separating-cards.md)
+- [Profinite Dist](profinite-dist.md)
+- [Profinite Word](profinite-word.md)
