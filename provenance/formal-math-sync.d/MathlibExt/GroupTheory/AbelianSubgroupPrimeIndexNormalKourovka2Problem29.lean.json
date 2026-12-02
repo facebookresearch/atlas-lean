@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/AbelianSubgroupPrimeIndexNormalKourovka2Problem29.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a839593fbf85a79c56363bbf17a88aaa7c78a28061142ce2ab7a7012906f0da9", "rationale": "Move the predicate and statement from WantedExt/GroupTheory/AbelianSubgroupPrimeIndexNormalKourovka2Problem29Wanted.lean and prove the refutation using the Bergman–Isaacs wreath product."}
+  ]
+}
