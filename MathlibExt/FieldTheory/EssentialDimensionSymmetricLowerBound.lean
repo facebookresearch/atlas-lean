@@ -448,4 +448,29 @@ public theorem buhlerReichsteinDuncanLowerBound_wanted :
   intro n
   exact lowerBound_of_descent (fun _ _ h ↦ descent_rank_bound h)
 
+/-- **Lower bound for the asymptotic essential-dimension ratio.** Write
+$\operatorname{ed}(S_n)$ for the essential dimension of the symmetric group $S_n$ over
+$\mathbb{C}$ in the general-polynomial sense: the least transcendence degree over $\mathbb{C}$
+of a subfield $F_0$ of the coefficient field $\mathbb{C}(a_1, \dots, a_n)$ of the general
+polynomial of degree $n$ over which that polynomial descends up to Tschirnhaus transformation.
+Then $\limsup_{n \to \infty} \operatorname{ed}(S_n)/n \ge 1/2$.
+
+Source: catalogue lower row for `C₇₉`, from the `⌊n/2⌋` lower
+bound: `1/2 ≤ C₇₉`. -/
+public theorem essDimRatioLowerBound_wanted :
+    (1 / 2 : ℝ) ≤ essDimRatio := by
+  unfold essDimRatio
+  apply Filter.le_limsup_of_frequently_le
+  · refine Filter.frequently_atTop.mpr fun N => ⟨2 * (N + 1), by omega, ?_⟩
+    have h : N + 1 ≤ edSn (2 * (N + 1)) := by
+      simpa using buhlerReichsteinDuncanLowerBound_wanted (2 * (N + 1))
+    apply (le_div_iff₀ (by positivity)).2
+    calc
+      _ = ((N + 1 : ℕ) : ℝ) := by push_cast; ring
+      _ ≤ _ := by exact_mod_cast h
+  · apply Filter.isBoundedUnder_of_eventually_le (a := (1 : ℝ))
+    refine Filter.eventually_atTop.mpr ⟨1, fun n hn => ?_⟩
+    rw [div_le_one (by exact_mod_cast hn : (0 : ℝ) < n)]
+    exact_mod_cast edSn_le n
+
 end MathlibExt.FieldTheory.EssentialDimensionSymmetricWanted

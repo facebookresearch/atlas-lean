@@ -1,4 +1,6 @@
 # FitzHugh–Nagumo model
+- [Deterministic noise in Nagumo nerve-fibre models](deterministic-noise-in-nagumo-nerve-fibre-models/README.md)
+- [GnRH pulse and surge generator](gnrh-pulse-and-surge-generator/README.md)
 
 ## The model
 

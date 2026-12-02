@@ -4,3 +4,4 @@ Discrete-time SIS epidemics on an arbitrary contact graph, modelled exactly as $
 
 - [Exact discrete-time network SIS chain and its mean-field fixed point](exact-discrete-time-network-sis-chain-and-its-mean-field-fixed-point.md)
 - [SI and Bass spreading on networks](si-and-bass-spreading-on-networks/README.md)
+- [Discrete-time approximation of Markovian contagion](discrete-time-approximation-of-markovian-contagion/README.md)
