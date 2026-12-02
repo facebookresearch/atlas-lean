@@ -103,4 +103,17 @@ example : coeff 12
   simp only [coeff_mul, fibStepGF, coeff_mk]
   decide +kernel
 
+-- At the left endpoint the six-term Fibonacci window sums to 12.
+example : ∑ k ∈ Finset.range 6, fibStep 2 k = 12 := by
+  have h := sum_fibStep_window 2 0 (by decide)
+  rw [show (∑ k ∈ Finset.range (2 * 2 + 2), fibStep 2 (0 + k)) =
+    (∑ k ∈ Finset.range 6, fibStep 2 k) from rfl] at h
+  rw [h]
+  decide
+
+-- A shifted window of eight tribonacci terms sums to 176.
+example : ∑ k ∈ Finset.range 8, fibStep 3 (2 + k) = 176 := by
+  rw [show (8 : ℕ) = 2 * 3 + 2 from rfl, sum_fibStep_window 3 2 (by decide)]
+  decide
+
 end MathlibExt.Combinatorics.Enumerative.FibStepConvolutionWanted
