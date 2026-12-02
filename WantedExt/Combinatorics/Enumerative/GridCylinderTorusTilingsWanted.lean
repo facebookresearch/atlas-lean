@@ -39,7 +39,9 @@ public import MathlibExt.Combinatorics.Enumerative.SquareGridDiagonalReflections
 public import MathlibExt.Combinatorics.Enumerative.CylinderHalfTurnOdd
 public import MathlibExt.Combinatorics.Enumerative.SquareTorusHalfTurnOdd
 public import MathlibExt.Combinatorics.Enumerative.SquareTorusReflectionOdd
+public import MathlibExt.Combinatorics.Enumerative.SquareTorusDiagonalReflections
 public import MathlibExt.Combinatorics.Enumerative.CylinderBurnside
+public import MathlibExt.Combinatorics.Enumerative.SquareTorusQuarterTurnEven
 
 namespace MetaMathlibExt
 
@@ -346,23 +348,6 @@ public theorem_wanted squareTorus_r_odd {T : Type*} [Fintype T] [DecidableEq T]
     torusShiftSum n n (cellR n) σ =
       n ^ 2 * Fintype.card T ^ ((n ^ 2 - 1) / 4) * tileFixedCount σ 1
 
-/-- **Square-torus fixed points of the rotation $r$, even $n$.** Let $n$ be an even positive
-integer, let $T$ be a finite set of tile designs, and let $\sigma$ be a permutation of $T$ with
-$\sigma^4 = 1$. For $k \ge 1$ let $t_k$ be the number of designs in $T$ fixed by $\sigma^k$. Let
-$r$ be the cell map $(x, y) \mapsto (-1-y, x)$ of $(\mathbb{Z}/n\mathbb{Z})^2$, and let $S$ be the
-sum, over all shifts $v \in (\mathbb{Z}/n\mathbb{Z})^2$, of the number of tilings
-$F : (\mathbb{Z}/n\mathbb{Z})^2 \to T$ with $F(r(c + v)) = \sigma(F(c))$ for every cell $c$. Then
-$$2S = n^2 \left( |T|^{n^2/4} + |T|^{(n^2-4)/4} \, t_1^2 \, t_2 \right).$$
-
-Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylinder, and Torus*,
-        Journal of Integer Sequences 27 (2024), Article 24.6.1, Theorem 39. -/
-public theorem_wanted squareTorus_r_even {T : Type*} [Fintype T] [DecidableEq T]
-    (n : ℕ) [NeZero n] (σ : Equiv.Perm T) (hσ : σ ^ 4 = 1) (hn : Even n) :
-    2 * torusShiftSum n n (cellR n) σ =
-      n ^ 2 * (Fintype.card T ^ (n ^ 2 / 4) +
-        Fintype.card T ^ ((n ^ 2 - 4) / 4) *
-          tileFixedCount σ 1 ^ 2 * tileFixedCount σ 2)
-
 /-- **Fixed tilings of the odd square torus under a three-quarter turn.** Let $n$ be an odd
 positive integer, $T$ a finite set of tile designs and $\sigma$ a permutation of $T$ with
 $\sigma^4 = 1$, and write $t_1$ for the number of designs $d \in T$ with $\sigma(d) = d$. Let $S$
@@ -397,50 +382,8 @@ public theorem_wanted squareTorus_r3_even {T : Type*} [Fintype T] [DecidableEq T
         Fintype.card T ^ ((n ^ 2 - 4) / 4) *
           tileFixedCount σ 1 ^ 2 * tileFixedCount σ 2)
 
-/-- **Fixed tilings of the square torus under the diagonal reflection.** Let $n$ be a positive
-integer, $T$ a finite set of tile designs and $\sigma$ a permutation of $T$ with $\sigma^2 = 1$;
-write $t_1$ for the number of designs $d \in T$ with $\sigma(d) = d$, and let $\varphi$ be Euler's
-totient function. Let $S$ be the torus shift sum of the cell map $g(x, y) = (y, x)$ of $rf$ on
-$(\mathbb{Z}/n\mathbb{Z})^2$, that is, the sum over all shifts
-$(a, b) \in (\mathbb{Z}/n\mathbb{Z})^2$ of the number of tilings
-$F : (\mathbb{Z}/n\mathbb{Z})^2 \to T$ with $F(g(c + (a, b))) = \sigma(F(c))$ for every cell $c$.
-Then $S = n \left(\sum_{d \mid n,\ d \text{ odd}} \varphi(d) \, |T|^{(n^2-n)/(2d)} \, t_1^{n/d} +
-\sum_{d \mid n,\ d \text{ even}} \varphi(d) \, |T|^{n^2/(2d)}\right)$.
-
-The paper writes this as a single divisor sum with a summand depending on the parity of $d$.
-
-Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylinder, and Torus*,
-        Journal of Integer Sequences 27 (2024), Article 24.6.1, Theorem 40. -/
-public theorem_wanted squareTorus_rf {T : Type*} [Fintype T] [DecidableEq T]
-    (n : ℕ) [NeZero n] (σ : Equiv.Perm T) (hσ : σ ^ 2 = 1) :
-    torusShiftSum n n (cellRF n) σ = n *
-      ((∑ d ∈ n.divisors.filter Odd,
-          Nat.totient d * Fintype.card T ^ ((n ^ 2 - n) / (2 * d)) *
-            tileFixedCount σ 1 ^ (n / d)) +
-        ∑ d ∈ n.divisors.filter Even,
-          Nat.totient d * Fintype.card T ^ (n ^ 2 / (2 * d)))
-
-/-- **Fixed tilings of the square torus under the anti-diagonal reflection.** Let $n$ be a
-positive integer, $T$ a finite set of tile designs and $\sigma$ a permutation of $T$ with
-$\sigma^2 = 1$; write $t_1$ for the number of designs $d \in T$ with $\sigma(d) = d$, and let
-$\varphi$ be Euler's totient function. Let $S$ be the torus shift sum of the cell map
-$g(x, y) = (-1-y, -1-x)$ of $r^3 f$ on $(\mathbb{Z}/n\mathbb{Z})^2$, that is, the sum over all
-shifts $(a, b) \in (\mathbb{Z}/n\mathbb{Z})^2$ of the number of tilings
-$F : (\mathbb{Z}/n\mathbb{Z})^2 \to T$ with $F(g(c + (a, b))) = \sigma(F(c))$ for every cell $c$.
-Then $S = n \left(\sum_{d \mid n,\ d \text{ odd}} \varphi(d) \, |T|^{(n^2-n)/(2d)} \, t_1^{n/d} +
-\sum_{d \mid n,\ d \text{ even}} \varphi(d) \, |T|^{n^2/(2d)}\right)$.
-
-Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylinder, and Torus*,
-        Journal of Integer Sequences 27 (2024), Article 24.6.1, Theorem 40. -/
-public theorem_wanted squareTorus_r3f {T : Type*} [Fintype T] [DecidableEq T]
-    (n : ℕ) [NeZero n] (σ : Equiv.Perm T) (hσ : σ ^ 2 = 1) :
-    torusShiftSum n n (cellR3F n) σ = n *
-      ((∑ d ∈ n.divisors.filter Odd,
-          Nat.totient d * Fintype.card T ^ ((n ^ 2 - n) / (2 * d)) *
-            tileFixedCount σ 1 ^ (n / d)) +
-        ∑ d ∈ n.divisors.filter Even,
-          Nat.totient d * Fintype.card T ^ (n ^ 2 / (2 * d)))
-
+-- Both square-torus diagonal reflection counts are proved in
+-- `MathlibExt.Combinatorics.Enumerative.SquareTorusDiagonalReflections`.
 
 /-- **The dihedral action on the cells of the square grid.** For a natural number $n$, let $r$ and
 $f$ be the maps of $(\mathbb{Z}/n\mathbb{Z})^2$ (for $n \ge 1$, the cells of the $n \times n$ grid)
