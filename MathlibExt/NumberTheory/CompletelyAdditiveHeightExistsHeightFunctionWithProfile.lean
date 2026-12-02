@@ -19,6 +19,9 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Order.ConditionallyCompleteLattice.Basic
 import Mathlib.Data.Set.Finite.Lattice
 import Mathlib.Order.Bounds.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 
 /-!
 # Realizing a prescribed profile
@@ -28,13 +31,23 @@ positive index lies in a unique block between successive partial sums. Transport
 the block index along the prime enumeration gives, via the canonical sequential
 realization, a height function with exactly `π k` primes at each height `k ≥ 1`.
 
-Statements from Hartosh Singh Bal, *Completely Additive Height Functions: Profile
-Laws, Matula Bounds, and Inverse Growth*, INTEGERS 26 (2026), Article A116.
+If the cumulative profile is asymptotic to $C k^\alpha$ with $C, \alpha > 0$, the same
+block boundaries give the asymptotic of its inverse. The argument uses only the
+nondecreasing cumulative profile; it also allows plateaus at arbitrarily large heights.
+
+## References
+
+- Hartosh Singh Bal, *Completely Additive Height Functions: Profile Laws, Matula Bounds,
+  and Inverse Growth*, INTEGERS 26 (2026), Article A116, pp. 1–45, Proposition 2 and
+  Lemma 4 (p. 36). https://math.colgate.edu/~integers/aa116/aa116.pdf
 -/
 
 namespace MetaMathlibExt
 
 @[expose] public section
+
+open Filter
+open scoped Topology
 
 private theorem profilePartialSum_zero (π : ℕ → ℕ) : profilePartialSum π 0 = 0 := by
   simp [profilePartialSum]
@@ -179,8 +192,7 @@ public theorem nthPrimeOne_count (p : ℕ) (hp : p.Prime) :
 
 private theorem canonicalSeqHeight_nthPrimeOne (π : ℕ → ℕ) (i : ℕ) (hi : 1 ≤ i) :
     canonicalSeqHeight π (nthPrimeOne i) = seqHeightIndex π i := by
-  unfold canonicalSeqHeight
-  rw [additiveOfPrimeValues_prime _ (nthPrimeOne_prime i), count_nthPrimeOne i hi]
+  rw [canonicalSeqHeight_apply_prime π (nthPrimeOne_prime i), count_nthPrimeOne i hi]
 
 private theorem prime_level_eq (π : ℕ → ℕ) (k : ℕ) :
     {p : ℕ | p.Prime ∧ canonicalSeqHeight π p = k} =
@@ -241,6 +253,108 @@ public theorem exists_heightFunction_with_profile (π : ℕ → ℕ)
     exact prime_level_finite π hπ n hn
   · intro k hk
     exact prime_level_ncard π hπ k hk
+
+/-- **Inverting a polynomial profile.** Let $\pi : \mathbb{N} \to \mathbb{N}$ be a sequence with
+cumulative profile $\Pi_k = \sum_{j=1}^{k} \pi_j$, let $k(i)$ be its block index (the least $k$
+with $i \le \Pi_k$, and $0$ if there is none), let $H_{\mathrm{seq}}$ be its canonical sequential
+realization, and write $p_i$ for the $i$-th prime, indexed from one. Let $C > 0$ and $\alpha > 0$
+be real numbers with $\Pi_k \sim C k^\alpha$ as $k \to \infty$. Then $k(i) \sim (i/C)^{1/\alpha}$
+as $i \to \infty$, and $H_{\mathrm{seq}}(p_i) = k(i)$ for every $i \ge 1$.
+
+The paper also assumes that $\Pi_k$ is eventually strictly increasing; that hypothesis is dropped
+here, since $\Pi$ is nondecreasing, which suffices.
+
+Source: Hartosh Singh Bal, *Completely Additive Height Functions: Profile Laws, Matula Bounds,
+and Inverse Growth*, INTEGERS 26 (2026), Article A116, Lemma 4 (`integers-2026-A116-lem-4`). -/
+public theorem seqHeightIndex_isEquivalent {π : ℕ → ℕ} {C α : ℝ} (hC : 0 < C)
+    (hα : 0 < α)
+    (hcum : Asymptotics.IsEquivalent atTop (fun k : ℕ => (profilePartialSum π k : ℝ))
+      (fun k : ℕ => C * (k : ℝ) ^ α)) :
+    Asymptotics.IsEquivalent atTop (fun i : ℕ => (seqHeightIndex π i : ℝ))
+        (fun i : ℕ => ((i : ℝ) / C) ^ (1 / α)) ∧
+      ∀ i, 1 ≤ i → canonicalSeqHeight π (nthPrimeOne i) = seqHeightIndex π i := by
+  refine ⟨?_, canonicalSeqHeight_nthPrimeOne π⟩
+  let K : ℕ → ℕ := seqHeightIndex π
+  let S : ℕ → ℝ := fun k => profilePartialSum π k
+  let A : ℕ → ℝ := fun k => C * (k : ℝ) ^ α
+  have hcast : Tendsto (fun k : ℕ => (k : ℝ)) atTop atTop := tendsto_natCast_atTop_atTop
+  have hA : Tendsto A atTop atTop :=
+    Tendsto.const_mul_atTop hC ((tendsto_rpow_atTop hα).comp hcast)
+  have hS : Tendsto S atTop atTop := hcum.symm.tendsto_atTop hA
+  have hπ : {k : ℕ | 1 ≤ k ∧ π k ≠ 0}.Infinite := by
+    by_contra h
+    obtain ⟨B, hB⟩ := (Set.not_infinite.mp h).bddAbove
+    have hzero (k : ℕ) (hk : B < k) : π k = 0 := by
+      by_contra hk'
+      exact (not_le_of_gt hk) (hB (show k ∈ {j : ℕ | 1 ≤ j ∧ π j ≠ 0} from
+        ⟨by omega, hk'⟩))
+    have hflat (j : ℕ) : profilePartialSum π (B + j) = profilePartialSum π B := by
+      induction j with
+      | zero => simp
+      | succ j ih =>
+        rw [Nat.add_succ, profilePartialSum_succ, hzero _ (by omega), add_zero, ih]
+    obtain ⟨N, hN⟩ := (eventually_atTop.mp (hS.eventually (eventually_gt_atTop (S B))))
+    have hgt := hN (B + N) (by omega)
+    exact (lt_irrefl (S B)) (by simpa only [S, hflat] using hgt)
+  have hK : Tendsto K atTop atTop := by
+    refine tendsto_atTop.2 fun b => ?_
+    filter_upwards [eventually_gt_atTop (profilePartialSum π b)] with i hi
+    by_contra! h
+    exact (not_le_of_gt hi) ((seqHeightIndex_mem π hπ i).trans
+      (profilePartialSum_mono π (le_of_lt h)))
+  have hpred : Tendsto (fun k : ℕ => k - 1) atTop atTop := by
+    refine tendsto_atTop.2 fun b => ?_
+    filter_upwards [eventually_ge_atTop (b + 1)] with k hk
+    omega
+  have hpos : ∀ᶠ k : ℕ in atTop, 0 < A k := by
+    filter_upwards [eventually_gt_atTop (0 : ℕ)] with k hk
+    exact mul_pos hC (Real.rpow_pos_of_pos (Nat.cast_pos.mpr hk) _)
+  have hratio : Tendsto (fun k => S k / A k) atTop (𝓝 1) :=
+    (Asymptotics.isEquivalent_iff_tendsto_one (hpos.mono fun _ hk => hk.ne')).mp hcum
+  have hbase : Tendsto (fun k : ℕ => ((k - 1 : ℕ) : ℝ) / (k : ℝ)) atTop (𝓝 1) := by
+    have hinv : Tendsto (fun k : ℕ => (1 : ℝ) / (k : ℝ)) atTop (𝓝 0) :=
+      (tendsto_inv_atTop_zero.comp hcast).congr fun k => (one_div _).symm
+    have h := tendsto_const_nhds (x := (1 : ℝ)) |>.sub hinv
+    rw [sub_zero] at h
+    refine h.congr' ?_
+    filter_upwards [eventually_ge_atTop (1 : ℕ)] with k hk
+    rw [Nat.cast_sub hk, Nat.cast_one, sub_div, div_self (by exact_mod_cast (by omega : k ≠ 0))]
+  have hratioA : Tendsto (fun k : ℕ => A (k - 1) / A k) atTop (𝓝 1) := by
+    have h := (Real.continuousAt_rpow_const 1 α (Or.inl one_ne_zero)).tendsto.comp hbase
+    simp only [Real.one_rpow] at h
+    refine h.congr fun k => ?_
+    dsimp [A]
+    rw [mul_div_mul_left _ _ hC.ne', Real.div_rpow (Nat.cast_nonneg _) (Nat.cast_nonneg _)]
+  have hlower : Tendsto (fun k : ℕ => S (k - 1) / A k) atTop (𝓝 1) := by
+    have h := (hratio.comp hpred).mul hratioA
+    rw [mul_one] at h
+    refine h.congr' ?_
+    filter_upwards [eventually_ge_atTop (2 : ℕ)] with k hk
+    have hden : A (k - 1) ≠ 0 :=
+      (mul_pos hC (Real.rpow_pos_of_pos (Nat.cast_pos.mpr (by omega)) _)).ne'
+    dsimp only [Function.comp_apply]
+    rw [div_mul_div_comm, mul_comm (S (k - 1)), mul_div_mul_left _ _ hden]
+  have hsqueeze : Tendsto (fun i : ℕ => (i : ℝ) / A (K i)) atTop (𝓝 1) := by
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' (hlower.comp hK) (hratio.comp hK) ?_ ?_
+    · filter_upwards [hK.eventually hpos, eventually_ge_atTop (1 : ℕ)] with i hi hi'
+      have hlt : K i - 1 < K i := Nat.sub_lt (seqHeightIndex_ge_one π hπ i hi') Nat.one_pos
+      exact div_le_div_of_nonneg_right
+        (by dsimp only [S]; exact_mod_cast (seqHeightIndex_min π i _ hlt).le) hi.le
+    · filter_upwards [hK.eventually hpos] with i hi
+      exact div_le_div_of_nonneg_right
+        (by dsimp only [S]; exact_mod_cast seqHeightIndex_mem π hπ i) hi.le
+  have hinv := hsqueeze.inv₀ one_ne_zero
+  rw [inv_one] at hinv
+  have hroot := (Real.continuousAt_rpow_const 1 (1 / α) (Or.inl one_ne_zero)).tendsto.comp hinv
+  rw [Real.one_rpow] at hroot
+  apply Asymptotics.isEquivalent_of_tendsto_one
+  refine hroot.congr' ?_
+  filter_upwards with i
+  dsimp only [A, Function.comp_apply, Pi.div_apply]
+  rw [inv_div, mul_comm C, ← div_div_eq_mul_div,
+    Real.div_rpow (Real.rpow_nonneg (Nat.cast_nonneg _) _)
+      (div_nonneg (Nat.cast_nonneg _) hC.le), ← Real.rpow_mul (Nat.cast_nonneg _)]
+  rw [mul_one_div_cancel hα.ne', Real.rpow_one]
 
 end
 
