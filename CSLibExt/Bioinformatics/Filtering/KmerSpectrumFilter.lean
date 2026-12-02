@@ -8,10 +8,12 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import CSLibExt.Algorithms.Lean.DynamicProgramming.EditDistance.Metric
+public import CSLibExt.Algorithms.Lean.DynamicProgramming.EditDistance.Algorithm
 public import CSLibExt.Bioinformatics.Assembly.DeBruijn
-public import CSLibExt.Bioinformatics.Filtering.QGramLemma
+public import Mathlib.Algebra.BigOperators.Pi
 public import Mathlib.Data.Fintype.Pi
+import CSLibExt.Algorithms.Lean.DynamicProgramming.EditDistance.Metric
+import CSLibExt.Bioinformatics.Filtering.QGramLemma
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.Order.Sub.Basic
 import Mathlib.Data.List.Infix
@@ -67,7 +69,8 @@ words of length `k`.
 
 `pos (spectrum k s₁ - spectrum k s₂)` is the number of windows of `s₁`, counted with
 multiplicity, that the windows of `s₂` do not account for: the size of the multiset difference
-of the two multisets of windows. An optimal edit script from `s₁` to `s₂`
+of the two multisets of windows (`pos_spectrum_sub_eq_card`, and `neg_spectrum_sub_eq_neg_card`
+for `neg`). An optimal edit script from `s₁` to `s₂`
 (`editDistance_script_applies`) passes through intermediate strings, each obtained from the
 previous one by one unit-cost step. A substitution is a Hamming-distance-one change, and the
 `q`-gram lemma (`QGramLemma.sub_add_one_le_card_qGram_eq_add_mul`) shows that it spoils at most
@@ -423,21 +426,25 @@ theorem neg_spectrum [Fintype α] [DecidableEq α] (k : ℕ) (s : List α) :
     neg (spectrum k s) = 0 :=
   sum_eq_zero fun w _ => by simp [spectrum]
 
+-- Observation 1, the bound on `pos`.
 theorem pos_spectrum_sub_le [Fintype α] [DecidableEq α] {k : ℕ} (hk : 0 < k) (s₁ s₂ : List α) :
     pos (spectrum k s₁ - spectrum k s₂) ≤ k * (editDistance s₁ s₂).ret.distance := by
   rw [pos_spectrum_sub_eq_card]
   exact_mod_cast card_kmers_sub_le_editDistance hk s₁ s₂
 
+-- Observation 1, the bound on `neg`.
 theorem le_neg_spectrum_sub [Fintype α] [DecidableEq α] {k : ℕ} (hk : 0 < k) (s₁ s₂ : List α) :
     -(k * (editDistance s₁ s₂).ret.distance : ℤ) ≤ neg (spectrum k s₁ - spectrum k s₂) := by
   rw [neg_spectrum_sub_eq_neg_card, neg_le_neg_iff, editDistance_comm]
   exact_mod_cast card_kmers_sub_le_editDistance hk s₂ s₁
 
+-- Observation 2.
 theorem neg_spectrum_sub_eq_zero_of_isInfix [Fintype α] [DecidableEq α] (k : ℕ) {s₁ s₂ : List α}
     (h : s₁ <:+: s₂) : neg (spectrum k s₂ - spectrum k s₁) = 0 := by
   rw [neg_spectrum_sub_eq_neg_card, tsub_eq_zero_of_le (kmers_le_of_isInfix k h)]
   simp
 
+-- Lemma 1, the semi-global bound.
 theorem pos_spectrum_sub_le_of_isInfix [Fintype α] [DecidableEq α] {k : ℕ} (hk : 0 < k)
     (s₁ : List α) {s₂ sstar : List α} (h : sstar <:+: s₂) :
     pos (spectrum k s₁ - spectrum k s₂) ≤ k * (editDistance s₁ sstar).ret.distance := by
@@ -445,6 +452,7 @@ theorem pos_spectrum_sub_le_of_isInfix [Fintype α] [DecidableEq α] {k : ℕ} (
   have h₁ := Multiset.card_le_card (tsub_le_tsub_left (kmers_le_of_isInfix k h) (𝒦 k s₁))
   exact_mod_cast h₁.trans (card_kmers_sub_le_editDistance hk s₁ sstar)
 
+-- The filter: no substring of `s` is within edit distance `d` of `q`.
 theorem not_exists_isInfix_editDistance_le [Fintype α] [DecidableEq α] {q s : List α} {d : ℕ}
     (h : ∃ k : ℕ, 0 < k ∧ (k * d : ℤ) < pos (spectrum k q - spectrum k s)) :
     ¬∃ sstar, sstar <:+: s ∧ (editDistance q sstar).ret.distance ≤ d := by
