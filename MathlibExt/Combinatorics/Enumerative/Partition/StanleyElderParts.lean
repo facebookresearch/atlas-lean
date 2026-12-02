@@ -251,20 +251,12 @@ Source: Shruti Sharma and Amandeep Kaur, *Enumerating Parts of n-Color Partition
 INTEGERS 25 (2025), Article A94, Corollaries 2, 4, 7, 10, 12 (`σ_odd`). -/
 public def sigmaOdd (k : ℕ) : ℕ := ∑ d ∈ k.divisors.filter Odd, d
 
--- The defining divisor sum for `sigmaOdd`.
-public theorem sigmaOdd_eq_sum (k : ℕ) :
-    sigmaOdd k = ∑ d ∈ k.divisors.filter Odd, d := rfl
-
 /-- **Sum of the even divisors.** For a natural number $k$, $\sigma_{\mathrm{even}}(k)$ is the
 sum of the even divisors of $k$ (so $\sigma_{\mathrm{even}}(0) = 0$).
 
 Source: Shruti Sharma and Amandeep Kaur, *Enumerating Parts of n-Color Partitions*,
 INTEGERS 25 (2025), Article A94, Corollary 3 (`σ_even`). -/
 public def sigmaEven (k : ℕ) : ℕ := ∑ d ∈ k.divisors.filter Even, d
-
--- The defining divisor sum for `sigmaEven`.
-public theorem sigmaEven_eq_sum (k : ℕ) :
-    sigmaEven k = ∑ d ∈ k.divisors.filter Even, d := rfl
 
 /-- **Odd and even divisor sums of 12 and 9.** The sums of the odd and of the even divisors
 of $12$ and $9$ are $\sigma_{\mathrm{odd}}(12) = 1 + 3 = 4$,
