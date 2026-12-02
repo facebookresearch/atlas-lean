@@ -691,20 +691,20 @@ def weakMarks (ℓ : ℕ) (T : List (List (Fin 4) × Origin)) : List (List (Fin 
   (prefixBlocks (ℓ + 1) (sortByCode (bothStrands T))).flatMap (suffixScan ℓ) ++
     (prefixBlocks ℓ (sortByCode (bothStrands T))).flatMap (middleScan ℓ)
 
-/-- **Weak k-mer marking by sorting.** For $\ell \ge 0$ and a list $T$ of entries $(w, o)$, each
-a word $w$ over `Fin 4` with a value $o$ that is host, graft or both: list every entry together
-with the reverse complement of its word carrying the same value, and sort this list by the
-base-4 codes of the words (`kmerCode`). In each maximal run of consecutive entries whose words
-share their $(\ell+1)$-prefix, mark every entry with value host or graft whose word, after its
-first $\ell + 1$ letters, is at Hamming distance 1 from the word of an entry of the run, after
-its first $\ell + 1$ letters, whose value is the other species or both. In each maximal run of
-consecutive entries whose words share their $\ell$-prefix, rewrite each word by moving its
-letter at position $\ell$ (counting from $0$) behind the rest of the word, sort the run by the
-codes of the rewritten words, and in each maximal run of rewritten words sharing their
+/-- **Weak k-mer marking by sorting.** For $\ell \ge 0$ and a list $T$ of entries $(w, o)$, each a
+word $w$ over `Fin 4` with a value $o$ that is host, graft or both: list every entry together with
+the reverse complement of its word carrying the same value, and sort this list by the base-4 codes
+of the words (`kmerCode`). In each maximal run of consecutive entries of the sorted list whose words
+share their $(\ell+1)$-prefix, mark every entry with value host or graft whose word without its
+first $\ell + 1$ letters is at Hamming distance 1 from the word, without its first $\ell + 1$
+letters, of an entry of the run whose value is the other species or both. In each maximal run of
+consecutive entries of the sorted list whose words share their $\ell$-prefix, rewrite each word by
+moving its letter at position $\ell$ (counting from $0$) behind the rest of the word, sort the run
+by the codes of the rewritten words, and in each maximal run of rewritten words sharing their
 $2\ell$-prefix mark every entry with value host or graft whose rewritten word, after its first
-$2\ell$ letters, differs from that of an entry of the run whose value is the other species or
-both. The result lists, in their order in $T$, the entries of $T$ that are marked or whose
-reverse complement carrying the same value is marked.
+$2\ell$ letters, differs from that of an entry of the run whose value is the other species or both.
+The result lists, in their order in $T$, the entries of $T$ that are marked or whose reverse
+complement carrying the same value is marked.
 
 Source: J. Zentgraf and S. Rahmann, "Fast lightweight accurate xenograft sorting", Algorithms for
 Molecular Biology 16 (2021), 2, Methods, "Annotating weak k-mers". -/
