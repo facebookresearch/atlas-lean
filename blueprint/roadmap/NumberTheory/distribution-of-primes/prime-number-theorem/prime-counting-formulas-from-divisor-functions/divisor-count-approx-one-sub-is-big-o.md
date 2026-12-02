@@ -3,12 +3,12 @@
 For a natural number $k$
 let $\tau(k)$ be the number of positive divisors of $k$ and
 
-$$\tilde\tau(k) = \sum_{j=1}^{k} \exp\left(-\frac{\pi^2}{2} k j^3 \sin^2\frac{k\pi}{j}\right).$$
+$$\tilde\tau(k) = \sum_{j=1}^{k} \exp\left(-(\pi/2)^2 k j^3 \sin^2\frac{k\pi}{j}\right).$$
 
 Then $\tilde\tau(k) - \tau(k) = O\left(\frac{1}{e^k - 1}\right)$ as $k \to \infty$.
 
 This is the exponential approximation of the divisor-counting function with
-$A(j, k) = \pi^2 j^2 / 2$.
+$A(j, k) = (\pi/2)^2 j^2$.
 
 ## Sources
 

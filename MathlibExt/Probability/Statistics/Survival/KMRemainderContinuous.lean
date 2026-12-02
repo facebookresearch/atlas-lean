@@ -30,10 +30,11 @@ On its own the identity does not pin down `S`: the integral is a Bochner integra
 for a non-integrable integrand, so `S ≡ 1` with a `Λ` of infinite mass on every interval also
 satisfies it. The representation is a pathwise identity and holds under the Volterra identity
 alone; the mean-bias theorem adds `1/S` integrable on `(0, t]`, `S` nonincreasing and `S(t) > 0`.
-Mathlib has no Lebesgue–Stieltjes product integral (its construction is the unmerged task T77),
-so it enters as an explicit hypothesis. This follows the policy of
-`MathlibExt/Probability/Statistics/ContinuousProductIntegral.lean`, but the hypothesis differs:
-that file assumes a Duhamel-equation predicate (`IsDuhamelProductIntegral`) on the
+Mathlib has no Lebesgue–Stieltjes product integral, and this file does not use the one of
+`MathlibExt.Analysis.StieltjesProductIntegral` (a limit of partition products): the product
+integral enters only through the Volterra identity, as an explicit hypothesis. This follows the
+policy of `MathlibExt/Probability/Statistics/ContinuousProductIntegral.lean`, but the hypothesis
+differs: that file assumes a Duhamel-equation predicate (`IsDuhamelProductIntegral`) on the
 product-integral map, while here one fixed `S` is tied to `Λ` by the Volterra identity.
 
 With `Ŝ` the Kaplan–Meier estimator (`kaplanMeierOne`, the grouped-data
@@ -64,7 +65,7 @@ Gill's indicator `J = 1{Y > 0}`.
   `S(t) = e^{-t}` (`measureReal_Ioi`), and `Λ = hazardMeasure (Exp(1))` is Lebesgue measure on
   `(0, ∞)` (`hazardMeasure_restrict_Ioi`), so the Volterra hypothesis holds (`volterra_hazard`).
   For `t ≥ 1`, `R(t) = 1{T > 1} (e^t - e)` (`kmRemainder_eq_indicator`) is known at time `1`, and
-  `E[R(t) | ℱ₁] = R(t)` (`condExp_kmRemainder`) is not a.e. zero for `t > 1`
+  `E[R(t) | ℱ₁] = 1{T > 1} (e^t - e)` (`condExp_kmRemainder`) is not a.e. zero for `t > 1`
   (`condExp_kmRemainder_ne_zero`), with `ℱ` the history filtration `historyFiltration`. The mean
   bias is `E[Ŝ(t)/S(t)] - 1 = E[R(t)] = e^{t-1} - 1`
   (`integral_kaplanMeierOne_div_sub_one_eq_integral_kmRemainder`, `integral_kmRemainder`), both
@@ -561,8 +562,8 @@ theorem measureReal_Ioi {t : ℝ} (ht : 0 ≤ t) : μ₀.real (Ioi t) = exp (-t)
     cdf_expMeasure_eq one_pos]
   simp [ht]
 
-/-- **The Volterra identity** for `S(t) = e^{-t}` and the hazard measure `Λ = Lebesgue`
-(constant hazard rate `1`): `e^b - e^a = ∫_{(a, b]} e^s ds`. -/
+/-- **The Volterra identity** for `S(t) = e^{-t}` with Lebesgue measure in place of `Λ`: for
+`a ≤ b`, `e^b - e^a = ∫_{(a, b]} e^s ds`. -/
 theorem volterra {a b : ℝ} (hab : a ≤ b) :
     (S₀ b)⁻¹ - (S₀ a)⁻¹ = ∫ s in Ioc a b, (S₀ s)⁻¹ := by
   simp only [S₀, exp_neg, inv_inv]
@@ -592,8 +593,9 @@ theorem hazardMeasure_restrict_Ioi :
 /-- The hazard measure `Λ` of `Exp(1)`. -/
 noncomputable abbrev Λ₀ : Measure ℝ := hazardMeasure μ₀
 
-/-- **The Volterra identity for the true hazard**: `1/S(b) - 1/S(a) = ∫_{(a, b]} dΛ/S` on
-`[0, ∞)`, so `S(t) = e^{-t}` is `∏_{(0, t]} (1 - dΛ)`. -/
+/-- **The Volterra identity for the true hazard**: for `0 ≤ a ≤ b`,
+`1/S(b) - 1/S(a) = ∫_{(a, b]} dΛ/S`, with `S(t) = e^{-t}` and `Λ` the hazard measure of
+`Exp(1)`. -/
 theorem volterra_hazard {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) :
     (S₀ b)⁻¹ - (S₀ a)⁻¹ = ∫ s in Ioc a b, (S₀ s)⁻¹ ∂Λ₀ := by
   have hsub : Ioc a b ⊆ Ioi 0 := fun s hs => ha.trans_lt hs.1
@@ -616,27 +618,29 @@ theorem kmRemainder_eq_indicator {t : ℝ} (ht : 1 ≤ t) :
   · rw [kmRemainder_eq_zero_of_le (not_lt.1 hω)]
     simp [hω]
 
-/-- The remainder is a multiple of the censoring process at time `1`. -/
+/-- For `t ≥ 1`, the remainder is a multiple of the censoring process `Nᶜ` at time `1`:
+`R(t) = (e^t - e) Nᶜ(1)`. -/
 lemma kmRemainder_eq_mul_censoringProcess {t : ℝ} (ht : 1 ≤ t) :
     kmRemainder T₀ C₀ S₀ Λ₀ t = fun ω => (exp t - exp 1) * censoringProcess T₀ C₀ 1 ω := by
   rw [kmRemainder_eq_indicator ht]
   funext ω
   by_cases hω : 1 < ω <;> simp [censoringProcess, hω]
 
-/-- The remainder `R(t)` is known at time `1`: censoring at `1` determines it. -/
+/-- For `t ≥ 1`, the remainder `R(t)` is known at time `1` (strongly measurable for the history
+`ℱ₁`): censoring at `1` determines it. -/
 lemma stronglyMeasurable_kmRemainder {t : ℝ} (ht : 1 ≤ t) :
     StronglyMeasurable[ℱ₀ 1] (kmRemainder T₀ C₀ S₀ Λ₀ t) := by
   rw [kmRemainder_eq_mul_censoringProcess ht]
   exact ((measurable_observedProcess_history (T := T₀) (C := C₀) measurable_id measurable_const
     le_rfl).snd.const_mul _).stronglyMeasurable
 
-/-- The remainder is integrable (it is bounded). -/
+/-- For `t ≥ 1`, the remainder `R(t)` is integrable for the law `Exp(1)` of `T`. -/
 lemma integrable_kmRemainder {t : ℝ} (ht : 1 ≤ t) : Integrable (kmRemainder T₀ C₀ S₀ Λ₀ t) μ₀ := by
   rw [kmRemainder_eq_indicator ht]
   exact (integrable_const _).indicator measurableSet_Ioi
 
-/-- **Conditional expectation given the history at time `1`**:
-`E[R(t) | ℱ₁] = R(t) = 1{T > 1} (e^t - e)`. -/
+/-- **Conditional expectation given the history at time `1`**: for `t ≥ 1`,
+`E[R(t) | ℱ₁] = 1{T > 1} (e^t - e)`. -/
 theorem condExp_kmRemainder {t : ℝ} (ht : 1 ≤ t) :
     μ₀[kmRemainder T₀ C₀ S₀ Λ₀ t | ℱ₀ 1] = (Ioi 1).indicator fun _ => exp t - exp 1 := by
   rw [condExp_of_stronglyMeasurable ((ℱ₀).le 1) (stronglyMeasurable_kmRemainder ht)

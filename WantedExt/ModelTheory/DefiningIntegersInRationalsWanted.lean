@@ -12,6 +12,8 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.MvPolynomial.Eval
 public import Mathlib.Data.Rat.Defs
 public import MathlibExt.Logic.Diophantine
+public import MathlibExt.ModelTheory.DefiningIntegersInRationals
+public import MathlibExt.ModelTheory.PoonenUniversalExistentialDefinition
 
 /-!
 # Defining the integers in the rationals
@@ -20,15 +22,20 @@ Published definitions of `ℤ` inside the field `ℚ` by formulas in the languag
 of decreasing logical complexity.
 
 * Julia Robinson's explicit first-order formula (1949), with the quantifier prefix
-  `∀ A B ((∃ X Y Z …) ∧ ∀ M ((∃ X Y Z …) → (∃ X Y Z …)) → (∃ X Y Z …))`.
+  `∀ A B ((∃ X Y Z …) ∧ ∀ M ((∃ X Y Z …) → (∃ X Y Z …)) → (∃ X Y Z …))`. It is proved, as
+  `mem_range_intCast_iff_robinson`, in `MathlibExt.ModelTheory.DefiningIntegersInRationals`, which
+  this module re-exports.
 * Poonen's universal-existential definition (2009): two universal quantifiers followed by seven
-  existential quantifiers in front of one polynomial equation with integer coefficients.
+  existential quantifiers in front of one polynomial equation with integer coefficients. It is
+  proved, as `exists_forall_two_exists_seven_poonen`, in
+  `MathlibExt.ModelTheory.PoonenUniversalExistentialDefinition`, which this module re-exports.
 * Koenigsmann's universal definition (2016), equivalently: `ℚ ∖ ℤ` is Diophantine over `ℚ`,
   stated both with one explicit polynomial and through `MetaMathlibExt.IsDiophantineSet`.
 
-In the last two statements the formula's single polynomial equation is a polynomial with integer
-coefficients (`MvPolynomial _ ℤ`, the terms of the language of rings), evaluated at rational
-points through `Int.castRingHom ℚ`. Its variables are indexed by a sum type: `Fin 1` for the free
+In Poonen's statement and in Koenigsmann's statement with one explicit polynomial, the
+formula's single polynomial equation is a polynomial with integer coefficients
+(`MvPolynomial _ ℤ`, the terms of the language of rings), evaluated at rational points through
+`Int.castRingHom ℚ`. Its variables are indexed by a sum type: `Fin 1` for the free
 variable `t`, then the bound variables in the order of the quantifier prefix.
 
 ## References
@@ -46,40 +53,6 @@ variable `t`, then the bound variables in the order of the quantifier prefix.
 namespace MathlibExt.ModelTheory.DefiningIntegersInRationalsWanted
 
 open MvPolynomial
-
-/-- **Robinson's definition of `ℤ` in `ℚ`.** A rational number `N` is an integer if and only if
-for all rationals `A` and `B`: if `2 + B Z² = X² + A Y²` has a rational solution `X, Y, Z`, and
-for every rational `M` solvability of `2 + A B M² + B Z² = X² + A Y²` in rationals `X, Y, Z`
-implies solvability of `2 + A B (M + 1)² + B Z² = X² + A Y²`, then
-`2 + A B N² + B Z² = X² + A Y²` has a rational solution `X, Y, Z`.
-
-This is the formula of J. Robinson, "Definability and decision problems in arithmetic",
-J. Symbolic Logic 14 (1949), Theorem 3.1(i), p. 107, transcribed clause by clause; part (ii)
-of that theorem draws the consequence that `ℤ` is first-order definable in the field `ℚ`. -/
-theorem_wanted mem_range_intCast_iff_robinson (N : ℚ) :
-    N ∈ Set.range ((↑) : ℤ → ℚ) ↔
-      ∀ A B : ℚ,
-        ((∃ X Y Z : ℚ, 2 + B * Z ^ 2 = X ^ 2 + A * Y ^ 2) ∧
-            ∀ M : ℚ, (∃ X Y Z : ℚ, 2 + A * B * M ^ 2 + B * Z ^ 2 = X ^ 2 + A * Y ^ 2) →
-              ∃ X Y Z : ℚ, 2 + A * B * (M + 1) ^ 2 + B * Z ^ 2 = X ^ 2 + A * Y ^ 2) →
-          ∃ X Y Z : ℚ, 2 + A * B * N ^ 2 + B * Z ^ 2 = X ^ 2 + A * Y ^ 2
-
-/-- **Poonen's `∀²∃⁷` definition of `ℤ` in `ℚ`.** There is a polynomial `P` with integer
-coefficients in the variables `t, a₁, a₂, x₁, …, x₇` such that a rational number `t` is an
-integer if and only if for all rationals `a₁, a₂` there are rationals `x₁, …, x₇` with
-`P(t, a₁, a₂, x₁, …, x₇) = 0`.
-
-This is B. Poonen, "Characterizing integers among rational numbers with a universal-existential
-formula", Amer. J. Math. 131 (2009), Theorem 4.1: "It is possible to define ℤ in ℚ with a
-Π₂⁺-formula with 2 universal quantifiers followed by 7 existential quantifiers." A Π₂⁺-formula
-is a block of universal quantifiers, then a block of existential quantifiers, in front of an
-atomic formula, which in the language of rings is one polynomial equation; an equation between
-two terms is the vanishing of their difference, a polynomial with integer coefficients. -/
-theorem_wanted exists_forall_two_exists_seven_poonen :
-    ∃ P : MvPolynomial (Fin 1 ⊕ Fin 2 ⊕ Fin 7) ℤ, ∀ t : ℚ,
-      t ∈ Set.range ((↑) : ℤ → ℚ) ↔
-        ∀ a : Fin 2 → ℚ, ∃ x : Fin 7 → ℚ,
-          eval₂ (Int.castRingHom ℚ) (Sum.elim (fun _ => t) (Sum.elim a x)) P = 0
 
 /-- **Koenigsmann: `ℚ ∖ ℤ` is Diophantine over `ℚ`.** There are a positive integer `n` and a
 polynomial `f` with integer coefficients in the variables `t, x₁, …, xₙ` such that a rational

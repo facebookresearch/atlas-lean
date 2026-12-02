@@ -21,12 +21,13 @@ P. Brucker, *Scheduling Algorithms*, Springer, Section 6.4 (the job-shop model).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 public import Mathlib.Data.Finset.Lattice.Fold
-public import WantedExt.Complexity.NPComplete.JobShopSchedulingWanted
+public import CSLibExt.Complexity.NPComplete.JobShopSchedulingDefs
 
 @[expose] public section
 
@@ -47,7 +48,7 @@ exactly when the preceding operation of the same job is completed. QUESTION: is 
 feasible schedule whose total completion time `Σ_i C_i` is at most `K`, where `C_i` is the
 completion time of job `i` (that of its last operation)?
 
-This is the job-shop model of `JobShopSchedulingWanted` (Garey and Johnson's [SS18]), whose
+This is the job-shop model of `JobShopSchedulingDefs` (Garey and Johnson's [SS18]), whose
 task type `JobShopScheduling.Task`, `JobShopScheduling.taskLength`,
 `JobShopScheduling.taskProcessor` and `JobShopScheduling.WellFormed` are reused through
 `toJobShop`, specialized to two machines and unit processing times, with release dates, the
@@ -69,11 +70,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: the jobs (job `i` is the pair of its operation list `O_i1, …, O_in_i`, each
@@ -82,7 +81,7 @@ release date `r_i`) and the bound `K`. -/
 abbrev TwoMachineUnitNoWaitJobShopReleaseTotalCompletionInstance :=
   List (List (ℕ × ℕ) × ℕ) × ℕ
 
-/-- The two-machine job-shop instance of `JobShopSchedulingWanted` with the same jobs (and
+/-- The two-machine job-shop instance of `JobShopSchedulingDefs` with the same jobs (and
 deadline component `1`, which no condition below uses). -/
 abbrev toJobShop (i : TwoMachineUnitNoWaitJobShopReleaseTotalCompletionInstance) :
     JobShopScheduling.JobShopSchedulingInstance :=
@@ -134,13 +133,19 @@ noncomputable def twoMachineUnitNoWaitJobShopReleaseTotalCompletionDec :
       decide (WellFormed i ∧ TwoMachineUnitNoWaitJobShopReleaseTotalCompletionFeasible i)
   | none => false
 
-/-- **`J2|p_ij = 1; r_i; no-wait|ΣC_i` is NP-complete.** Source: Timkovsky (1998); Brucker and
-Knust, *Complexity results for scheduling problems* (strongly NP-hard); membership in NP is the
-certificate argument in the module docstring. -/
-public theorem_wanted twoMachineUnitNoWaitJobShopReleaseTotalCompletion_npComplete :
-    twoMachineUnitNoWaitJobShopReleaseTotalCompletionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L twoMachineUnitNoWaitJobShopReleaseTotalCompletionDec
+/-- **`J2|p_ij = 1; r_i; no-wait|ΣC_i` belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted twoMachineUnitNoWaitJobShopReleaseTotalCompletion_mem_NP :
+    twoMachineUnitNoWaitJobShopReleaseTotalCompletionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to `J2|p_ij = 1; r_i; no-wait|ΣC_i`.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Timkovsky (1998); Brucker and Knust, *Complexity results
+for scheduling problems* (strongly NP-hard); membership in NP is the certificate argument in the
+module docstring. -/
+public theorem_wanted satDec_polyManyOneRed_twoMachineUnitNoWaitJobShopReleaseTotalCompletion :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec twoMachineUnitNoWaitJobShopReleaseTotalCompletionDec
 
 end MetaMathlibExt.Complexity.NPComplete.TwoMachineUnitNoWaitJobShopReleaseTotalCompletion

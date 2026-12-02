@@ -23,7 +23,7 @@ private theorem adjacent_symm {n : ℕ} {p q : Fin n × Fin n} (h : takAdjacent 
   unfold takAdjacent at *
   tauto
 
--- As in `WeightedCrossBound.lean`, contract edges in the road: the only neighbor of c
+-- As in `not_takPenult_of_cut`, contract edges in the road: the only neighbor of c
 -- in the enlarged position can be q. The path relation tests membership only at the
 -- destination, so carry source membership in the induction as well.
 private theorem road_after_cross_reply {n : ℕ} {S : Finset (Fin n × Fin n)}
