@@ -99,7 +99,9 @@ private theorem coefficient_value :
     coefficientMap point = ((3 : ZMod 4), (2 : ZMod 4)) := by
   have h : ((3 : ℤ) • (1 : ZMod 4), (2 : ℤ) • (3 : ZMod 4)) =
       ((3 : ZMod 4), (2 : ZMod 4)) := by decide
-  simpa only [coefficientMap, point] using h
+  change ((3 : ℤ) • (1 : ZMod 4), (2 : ℤ) • (3 : ZMod 4)) =
+    ((3 : ZMod 4), (2 : ZMod 4))
+  exact h
 
 private def rawDecomposition := ProdIdempotent.decompEquiv (R := ℤ) (S := ℤ) (M := M)
 private def categoricalDecomposition := ProdIdempotent.prodDecompositionIso M
@@ -256,12 +258,14 @@ example : coefficientMap ≠ LinearMap.id := by
 example : (ProdIdempotent.map_eSubmodule coefficientMap firstClass : M).1 =
     (3 : ZMod 4) := by
   have h : (3 : ℤ) • (1 : ZMod 4) = (3 : ZMod 4) := by decide
-  simpa only [ProdIdempotent.map_eSubmodule, coefficientMap, firstClass, firstPoint] using h
+  change (3 : ℤ) • (1 : ZMod 4) = (3 : ZMod 4)
+  exact h
 
 example : (ProdIdempotent.map_fSubmodule coefficientMap secondClass : M).2 =
     (2 : ZMod 4) := by
   have h : (2 : ℤ) • (3 : ZMod 4) = (2 : ZMod 4) := by decide
-  simpa only [ProdIdempotent.map_fSubmodule, coefficientMap, secondClass, secondPoint] using h
+  change (2 : ℤ) • (3 : ZMod 4) = (2 : ZMod 4)
+  exact h
 
 example : (ProdIdempotent.eComponentFunctor.map coefficientHom).hom firstClass =
     ProdIdempotent.map_eSubmodule_R coefficientMap firstClass := rfl
