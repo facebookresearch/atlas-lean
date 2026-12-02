@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GraphTheory/TriangleFreeDiameterTwoDegreeErdosProblem133.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "83300a94c62625d100bcafbf87a34adc5bd41aee414fba2eaf1c6b07a72181ec", "rationale": "The second-question predicate and theorem statement come from WantedExt/GraphTheory/TriangleFreeDiameterTwoDegreeErdosProblem133Wanted.lean; prove the refutation by a square-order graph construction."}
+  ]
+}
