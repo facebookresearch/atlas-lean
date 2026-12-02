@@ -41,7 +41,9 @@ with probability `haldane |x - y|`; positions on different autosomes have indepe
 inheritance vectors. Only these two-locus laws are assumed, and every covariance below is
 derived from them: given that the sibs share their paternal allele at `x`, they share it at `y`
 exactly when both paternal meioses recombine between the two loci or neither does, which has
-probability `(1 - r) ^ 2 + r ^ 2` with `r = haldane |x - y|`.
+probability `(1 - r) ^ 2 + r ^ 2` with `r = haldane |x - y|`. `haldaneSibModel`, in
+`Domains.Biology.StatisticalGenetics.FullSibIBDHaldaneProcess`, builds such a process from
+Poisson processes of crossovers, so these assumptions are satisfiable.
 
 ## Main definitions
 
@@ -126,7 +128,8 @@ positions `x ∈ [0, l k]` (no condition is imposed elsewhere, nor when `l k < 0
   `uniformPrior 4 * uniformPrior 4`.
 
 These are the two-locus laws of the model in which crossovers form independent Poisson processes
-of rate `1` per Morgan along each autosome in each meiosis. -/
+of rate `1` per Morgan along each autosome in each meiosis; `haldaneSibModel` builds a process
+with these laws from such Poisson processes. -/
 structure FullSibHaldaneModel (μ : Measure Ω) (l : ι → ℝ) where
   /-- The inheritance vector of the four meioses at position `x` of autosome `k`. -/
   vec : ι → ℝ → Ω → InheritanceVector 4
@@ -216,8 +219,8 @@ private lemma abs_le_sum_abs (f : InheritanceVector 4 → ℝ) (v : InheritanceV
 
 /-! ### The two-locus law as a finite sum -/
 
-/-- The expectation of `g (V x) (V y)` under the Lander–Green two-locus law with recombination
-fraction `θ`. -/
+-- The expectation of `g (V x) (V y)` under the Lander–Green two-locus law with recombination
+-- fraction `θ`.
 private noncomputable def pairExp (θ : ℝ)
     (g : InheritanceVector 4 → InheritanceVector 4 → ℝ) : ℝ :=
   ∑ v, ∑ w, uniformPrior 4 * transition θ v w * g v w
@@ -390,7 +393,7 @@ private lemma cov_vec_vec [IsProbabilityMeasure μ] (k k' : ι) (x y : ℝ)
         (∫ ω, f (M.vec k x ω) ∂μ) * ∫ ω, g (M.vec k' y ω) ∂μ :=
   covariance_eq_sub (M.memLp_comp_vec k x f) (M.memLp_comp_vec k' y g)
 
-/-- The covariance of `f (V x)` and `g (V y)` on one autosome. -/
+-- The covariance of `f (V x)` and `g (V y)` on one autosome.
 private lemma cov_vec_vec_same [IsProbabilityMeasure μ] (k : ι) {x y : ℝ}
     (hx : x ∈ Icc 0 (l k)) (hy : y ∈ Icc 0 (l k)) (f g : InheritanceVector 4 → ℝ) :
     cov[fun ω => f (M.vec k x ω), fun ω => g (M.vec k y ω); μ] =
@@ -399,7 +402,7 @@ private lemma cov_vec_vec_same [IsProbabilityMeasure μ] (k : ι) {x y : ℝ}
   rw [M.cov_vec_vec, M.integral_vec_vec_same k hx hy (fun v w => f v * g w), M.integral_vec k hx,
     M.integral_vec k hy]
 
-/-- The covariance of `f (V x)` and `g (V y)` on two different autosomes. -/
+-- The covariance of `f (V x)` and `g (V y)` on two different autosomes.
 private lemma cov_vec_vec_ne [IsProbabilityMeasure μ] {k k' : ι} (hkk : k ≠ k') {x y : ℝ}
     (hx : x ∈ Icc 0 (l k)) (hy : y ∈ Icc 0 (l k')) (f g : InheritanceVector 4 → ℝ) :
     cov[fun ω => f (M.vec k x ω), fun ω => g (M.vec k' y ω); μ] =
@@ -425,8 +428,8 @@ private lemma exp_neg_four_mul_sq (d : ℝ) : exp (-(4 * d)) ^ 2 = exp (-(8 * d)
   push_cast
   ring
 
-/-- The double integral of a combination of the kernels `exp (-(4 * |x - y|))` and
-`exp (-(8 * |x - y|))` over `(0, L] × (0, L]`. -/
+-- The double integral of a combination of the kernels `exp (-(4 * |x - y|))` and
+-- `exp (-(8 * |x - y|))` over `(0, L] × (0, L]`.
 private lemma integral_Ioc_Ioc_kernel {L : ℝ} (hL : 0 ≤ L) (a b : ℝ) :
     ∫ x in Ioc 0 L, ∫ y in Ioc 0 L,
         (a * exp (-(4 * |x - y|)) + b * exp (-(8 * |x - y|))) =
@@ -481,8 +484,8 @@ private lemma memLp_chromAvg [IsFiniteMeasure μ] (k : ι) (f : InheritanceVecto
         simpa [Real.norm_eq_abs] using abs_le_sum_abs f (M.vec k x ω))
     simpa [Real.norm_eq_abs] using this
 
-/-- The covariance of two chromosome-wide averages is the double integral of the pointwise
-covariance. -/
+-- The covariance of two chromosome-wide averages is the double integral of the pointwise
+-- covariance.
 private lemma cov_chromAvg [IsProbabilityMeasure μ] (k k' : ι) (hk : 0 ≤ l k) (hk' : 0 ≤ l k')
     (f g : InheritanceVector 4 → ℝ) :
     cov[fun ω => (∫ x in (0 : ℝ)..l k, f (M.vec k x ω)) / l k,
@@ -494,9 +497,9 @@ private lemma cov_chromAvg [IsProbabilityMeasure μ] (k k' : ι) (hk : 0 ≤ l k
       (M.measurable_uncurry_comp_vec k' g) (fun x ω => abs_le_sum_abs f _)
       (fun y ω => abs_le_sum_abs g _), div_div, mul_comm (l k') (l k)]
 
-/-- On one autosome of positive length, a pointwise covariance of the form
-`a * exp (-(4 * |x - y|)) + b * exp (-(8 * |x - y|))` integrates to the covariance of the
-chromosome-wide averages. -/
+-- On one autosome of positive length, a pointwise covariance of the form
+-- `a * exp (-(4 * |x - y|)) + b * exp (-(8 * |x - y|))` integrates to the covariance of the
+-- chromosome-wide averages.
 private lemma cov_chromAvg_same [IsProbabilityMeasure μ] (k : ι) (hk : 0 < l k)
     (f g : InheritanceVector 4 → ℝ) (a b : ℝ)
     (hfg : ∀ x ∈ Icc 0 (l k), ∀ y ∈ Icc 0 (l k),
@@ -512,7 +515,7 @@ private lemma cov_chromAvg_same [IsProbabilityMeasure μ] (k : ι) (hk : 0 < l k
   refine setIntegral_congr_fun measurableSet_Ioc fun y hy => ?_
   exact hfg x (Ioc_subset_Icc_self hx) y (Ioc_subset_Icc_self hy)
 
-/-- On two different autosomes, uncorrelated loci give uncorrelated chromosome-wide averages. -/
+-- On two different autosomes, uncorrelated loci give uncorrelated chromosome-wide averages.
 private lemma cov_chromAvg_ne [IsProbabilityMeasure μ] {k k' : ι} (hk : 0 ≤ l k)
     (hk' : 0 ≤ l k') (f g : InheritanceVector 4 → ℝ)
     (hfg : ∀ x ∈ Icc 0 (l k), ∀ y ∈ Icc 0 (l k'),
@@ -529,8 +532,8 @@ private lemma cov_chromAvg_ne [IsProbabilityMeasure μ] {k k' : ι} (hk : 0 ≤ 
 
 /-! ### Genome-wide averages -/
 
-/-- The covariance of two length-weighted genome-wide averages, when chromosome-wide averages of
-different autosomes are uncorrelated. -/
+-- The covariance of two length-weighted genome-wide averages, when chromosome-wide averages of
+-- different autosomes are uncorrelated.
 private lemma cov_genomeAvg [IsProbabilityMeasure μ] [Fintype ι] (hl : ∀ k, 0 ≤ l k)
     (f g : InheritanceVector 4 → ℝ) (c : ι → ℝ)
     (hsame : ∀ k, cov[fun ω => (∫ x in (0 : ℝ)..l k, f (M.vec k x ω)) / l k,
