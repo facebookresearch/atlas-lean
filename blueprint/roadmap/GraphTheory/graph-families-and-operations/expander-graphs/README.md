@@ -37,6 +37,8 @@ Expanders are sparse graphs that behave like random graphs. Two measures appear 
 - [Sparse expanders cannot have non-negative curvature](nonnegatively-curved-expanders-exist-ref.md)
 - [Hitting property of expander walks](hitting-property-of-expander-walks.md)
 - [Chernoff bound for expander walks](chernoff-bound-expander-walk.md)
+- [Is Ramanujan](is-ramanujan.md)
+- [Is Bipartite Ramanujan](is-bipartite-ramanujan.md)
 - [Spectral expanders have logarithmic diameter](logarithmic-diameter.md)
 
 ## Related topics
