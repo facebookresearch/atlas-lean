@@ -161,3 +161,22 @@ example : (5 : ℝ) - 3 = 8 / 2 ^ 2 := by
       ring
     · norm_num
   · exact hN
+
+-- Totalized zero light speed: division sends every observer speed to beta = 0.
+-- This arithmetic value has no physical boost interpretation.
+private lemma gamma_at_zero_light_speed (v : ℝ) :
+    LorentzGroup.γ (v / (0 : ℝ)) = 1 := by
+  simp
+
+-- At and beyond positive light speed, the totalized factor vanishes for either sign of v.
+-- This characterizes the values mentioned in the docstrings, not physical boosts.
+private lemma gamma_at_or_above_light_speed (c v : ℝ) (hc : 0 < c) (hvc : c ≤ |v|) :
+    LorentzGroup.γ (v / c) = 0 := by
+  have hb : 1 ≤ |v / c| := by
+    rw [abs_div, abs_of_pos hc]
+    exact (le_div_iff₀ hc).mpr (by simpa using hvc)
+  have hs : 1 ≤ (v / c) ^ 2 := by
+    by_contra hn
+    exact (not_lt_of_ge hb) ((sq_lt_one_iff_abs_lt_one (v / c)).mp (lt_of_not_ge hn))
+  have hr : 1 - (v / c) ^ 2 ≤ 0 := sub_nonpos.mpr hs
+  simp [LorentzGroup.γ, Real.sqrt_eq_zero_of_nonpos hr]
