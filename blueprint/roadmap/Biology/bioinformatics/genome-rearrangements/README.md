@@ -24,3 +24,6 @@ Distances between genomes under rearrangement operations (signed and unsigned re
 - [Cost-constrained double-cut-and-join scenarios](cost-constrained-double-cut-and-join-scenarios/README.md)
 - [Counting complexity of single-cut genome rearrangement scenarios and medians](counting-complexity-of-single-cut-genome-rearrangement-scenarios-and-medians.md)
 - [Counting single cut-and-join sorting scenarios](counting-single-cut-and-join-sorting-scenarios/README.md)
+- [Maximum likelihood inversion distance from random walks on a rearrangement group](maximum-likelihood-inversion-distance-from-random-walks-on-a-rearrangement-group.md)
+- [Rearrangement actions on circular genomes](rearrangement-actions-on-circular-genomes/README.md)
+- [Chromosome territory proximity from exchange aberrations](chromosome-territory-proximity-from-exchange-aberrations/README.md)

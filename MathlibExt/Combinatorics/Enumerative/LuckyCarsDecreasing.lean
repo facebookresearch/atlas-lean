@@ -9,17 +9,24 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Combinatorics.Enumerative.Catalan.Basic
+public import Mathlib.Order.Interval.Finset.Nat
 public import MathlibExt.Combinatorics.Enumerative.LuckyCars
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Data.Fintype.Sigma
 import Mathlib.Data.List.OfFn
 import Mathlib.Order.Fin.Basic
+import Mathlib.Order.Interval.Finset.Fin
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Ring
 import MathlibExt.Combinatorics.Enumerative.CatalanParity
 import MathlibExt.Combinatorics.Enumerative.DescendingNaplesPaddedDyckWord
 
 /-!
-# Lucky spots in weakly decreasing parking functions
+# Lucky cars and spots in weakly decreasing parking functions
+
+A prescribed lucky car and spot correspond to a peak at a prescribed row and column. The
+prefix before the peak and the reflected suffix after it are independent ballot paths.
 
 For a weakly decreasing parking function of length `n`, a spot `j : Fin n` is lucky exactly
 when it occurs among the preferences. In the corresponding Dyck word, such a column begins with
@@ -32,8 +39,9 @@ the mean $(n+1)/2$ over all weakly decreasing parking functions of length $n$.
 
 * Steve Butler, Kimberly Hadaway, Victoria Lenius, Preston Martens, and Marshall Moats,
   *Lucky Cars and Lucky Spots in Parking Functions*, Journal of Integer Sequences 29 (2026),
-  Article 26.1.1, pp. 1–18, Theorem 24 and the parking-function correspondence in Section 4,
-  and Theorem 25 (pp. 16–17). The proof of Theorem 25 below uses the finite Catalan
+  Article 26.1.1, pp. 1–18, Lemma 22 (p. 14), Corollary 23, equation (4) (p. 15),
+  Theorem 24 and the parking-function correspondence
+  in Section 4, and Theorem 25 (pp. 16–17). The proof of Theorem 25 below uses the finite Catalan
   convolution in place of the generating-function calculation.
 * Richard P. Stanley, *Catalan Numbers*, Cambridge University Press (2015), and Catherine H. Yan,
   *Parking functions*, in *Handbook of Enumerative Combinatorics*, CRC Press (2015), pp. 835–893,
@@ -483,5 +491,444 @@ public theorem expected_lucky_dec (n : ℕ) (hn : 1 ≤ n) :
   apply (div_eq_iff (by exact_mod_cast catalan_ne_zero (m + 1))).2
   rw [div_mul_eq_mul_div, eq_div_iff (by norm_num : (2 : ℚ) ≠ 0), mul_comm _ (2 : ℚ)]
   simpa only [Nat.succ_eq_add_one, Nat.add_sub_cancel] using weighted_catalan_sum m
+
+namespace qDec_eq
+
+private theorem count_bool (w : List Bool) : w.count true + w.count false = w.length := by
+  induction w with
+  | nil => rfl
+  | cons b w ih =>
+    cases b <;> simp <;> omega
+
+-- Relate the function representation of a path to the list used by `BallotPath`.
+private theorem height_ofFn {m : ℕ} (p : Fin m → Bool) (j : ℕ) :
+    latticeHeight p j = (((List.ofFn p).take j).count true : ℤ) -
+      ((List.ofFn p).take j).count false := by
+  induction m generalizing j with
+  | zero => simp [latticeHeight]
+  | succ m ih =>
+    cases j with
+    | zero => simp [latticeHeight]
+    | succ j =>
+      have h : latticeHeight p (j + 1) = (if p 0 then 1 else -1) +
+          latticeHeight (fun i : Fin m => p i.succ) j := by
+        simp [latticeHeight, Fin.sum_univ_succ]
+      rw [h, ih, List.ofFn_succ, List.take_succ_cons]
+      cases p 0 <;> simp <;> omega
+
+private theorem isDyck_iff_ballot {n : ℕ} (p : Fin (2 * n) → Bool) :
+    IsKDyckPath n 0 p ↔ (List.ofFn p).count true = n ∧
+      ∀ m ≤ 2 * n, ((List.ofFn p).take m).count false ≤ ((List.ofFn p).take m).count true := by
+  let w := List.ofFn p
+  change IsKDyckPath n 0 p ↔ w.count true = n ∧
+    ∀ m ≤ 2 * n, (w.take m).count false ≤ (w.take m).count true
+  have hw : w.length = 2 * n := List.length_ofFn
+  have hsum := count_bool w
+  have htotal : latticeHeight p (2 * n) = (w.count true : ℤ) - w.count false := by
+    rw [height_ofFn]
+    change (((w.take (2 * n)).count true : ℤ) - (w.take (2 * n)).count false) = _
+    rw [List.take_of_length_le hw.le]
+  constructor
+  · rintro ⟨hend, hprefix, _⟩
+    rw [htotal] at hend
+    refine ⟨by omega, fun m hm => ?_⟩
+    have h := hprefix m hm
+    rw [height_ofFn] at h
+    change -(0 : ℤ) ≤ ((w.take m).count true : ℤ) - (w.take m).count false at h
+    omega
+  · rintro ⟨hc, hprefix⟩
+    refine ⟨by rw [htotal]; omega, fun m hm => ?_, fun i hi => ?_⟩
+    · rw [height_ofFn]
+      change -(0 : ℤ) ≤ ((w.take m).count true : ℤ) - (w.take m).count false
+      have h := hprefix m hm
+      omega
+    · cases hpi : p i with
+      | false => rfl
+      | true =>
+        exfalso
+        have hin : i.val < w.length := by rw [hw]; exact i.isLt
+        have hget : w[i.val] = true := by simpa only [w, List.getElem_ofFn, Fin.eta] using hpi
+        have hfull : w = w.take i.val ++ [true] := by
+          calc
+            w = w.take (i.val + 1) := (List.take_of_length_le (by omega)).symm
+            _ = w.take i.val ++ [w[i.val]] := List.take_succ_eq_append_getElem hin
+            _ = _ := by rw [hget]
+        have ht : w.count true = (w.take i.val).count true + 1 := by
+          simpa using congrArg (List.count true) hfull
+        have hf : w.count false = (w.take i.val).count false := by
+          simpa using congrArg (List.count false) hfull
+        have hb := hprefix i.val i.isLt.le
+        omega
+
+private def dyckToBallot {n : ℕ} (p : {p : Fin (2 * n) → Bool // IsKDyckPath n 0 p}) :
+    BallotPath n n := by
+  obtain ⟨hcount, hprefix⟩ := (isDyck_iff_ballot p.1).mp p.2
+  exact ⟨List.ofFn p.1, by simp [two_mul], hcount, fun m hm => hprefix m (by simpa using hm)⟩
+
+private noncomputable def dyckBallotEquiv (n : ℕ) :
+    {p : Fin (2 * n) → Bool // IsKDyckPath n 0 p} ≃ BallotPath n n := by
+  refine Equiv.ofBijective dyckToBallot ⟨?_, ?_⟩
+  · intro p q hpq
+    exact Subtype.ext (List.ofFn_injective (congrArg Subtype.val hpq))
+  · rintro ⟨w, hw, hc, hp⟩
+    have hlen : w.length = 2 * n := by omega
+    let p (i : Fin (2 * n)) := w.get (Fin.cast hlen.symm i)
+    have hlist : List.ofFn p = w := by
+      apply List.ext_getElem (by simp [hlen])
+      intro i hi hj
+      rw [List.getElem_ofFn]
+      rfl
+    refine ⟨⟨p, (isDyck_iff_ballot p).mpr ?_⟩, Subtype.ext hlist⟩
+    rw [hlist]
+    exact ⟨hc, fun m hm => hp m (by omega)⟩
+
+private noncomputable def dyckPeakEquiv {n : ℕ} (i j : Fin n) :
+    {p : {p : Fin (2 * n) → Bool // IsKDyckPath n 0 p} //
+      ∃ t u : Fin (2 * n), t.val = i.rev.val + j.val ∧ u.val = t.val + 1 ∧
+        p.1 t = true ∧ p.1 u = false ∧ latticeHeight p.1 t.val = (i.rev.val : ℤ) - j.val} ≃
+    {w : BallotPath n n // (w.val.take (i.rev.val + j.val)).count true = i.rev.val ∧
+      w.val[i.rev.val + j.val]? = some true ∧ w.val[i.rev.val + j.val + 1]? = some false} := by
+  apply (dyckBallotEquiv n).subtypeEquiv
+  intro p
+  let w := List.ofFn p.1
+  change (∃ t u : Fin (2 * n), t.val = i.rev.val + j.val ∧ u.val = t.val + 1 ∧
+    p.1 t = true ∧ p.1 u = false ∧ latticeHeight p.1 t.val = (i.rev.val : ℤ) - j.val) ↔
+    (w.take (i.rev.val + j.val)).count true = i.rev.val ∧
+      w[i.rev.val + j.val]? = some true ∧ w[i.rev.val + j.val + 1]? = some false
+  have wlen : w.length = 2 * n := List.length_ofFn
+  have prefixCount (t : Fin (2 * n)) (ht : t.val = i.rev.val + j.val) :
+      latticeHeight p.1 t.val = (i.rev.val : ℤ) - j.val ↔
+        (w.take t.val).count true = i.rev.val := by
+    have hcard := count_bool (w.take t.val)
+    rw [List.length_take, wlen, min_eq_left t.isLt.le] at hcard
+    rw [height_ofFn]
+    change (((w.take t.val).count true : ℤ) - (w.take t.val).count false = _) ↔ _
+    omega
+  have step (t : Fin (2 * n)) (b : Bool) : w[t.val]? = some b ↔ p.1 t = b := by
+    simp only [w, List.getElem?_ofFn, dite_eq_left t.isLt, Fin.eta, Option.some.injEq]
+  constructor
+  · rintro ⟨t, u, ht, hu, hup, hdown, hh⟩
+    rw [← ht, ← hu]
+    exact ⟨(prefixCount t ht).mp hh, (step t true).mpr hup, (step u false).mpr hdown⟩
+  · rintro ⟨hc, ht, hu⟩
+    let t : Fin (2 * n) := ⟨i.rev.val + j.val, by have := i.rev.isLt; have := j.isLt; omega⟩
+    let u : Fin (2 * n) := ⟨t.val + 1, by have := i.rev.isLt; have := j.isLt; dsimp [t]; omega⟩
+    exact ⟨t, u, rfl, rfl, (step t true).mp ht, (step u false).mp hu, (prefixCount t rfl).mpr hc⟩
+
+private abbrev LuckyAt {n : ℕ} (i j : Fin n) :=
+  {f : Fin n → Fin n // IsParkingFunction n f ∧ Antitone f ∧ f i = j ∧ IsLuckyCar f i}
+
+private def luckyFirstEquiv {n : ℕ} (i j : Fin n) :
+    LuckyAt i j ≃ {f : {f : Fin n → Fin n // IsParkingFunction n f ∧ Antitone f} //
+      f.1 i = j ∧ ∀ k < i, j < f.1 k} where
+  toFun f := ⟨⟨f.1, f.2.1, f.2.2.1⟩, f.2.2.2.1,
+    fun k hk => by
+      have h := (isLuckyCar_iff_lt_before_of_antitone f.2.1 f.2.2.1 i).mp f.2.2.2.2 k hk
+      simpa only [f.2.2.2.1] using h⟩
+  invFun f := ⟨f.1.1, f.1.2.1, f.1.2.2, f.2.1,
+    (isLuckyCar_iff_lt_before_of_antitone f.1.2.1 f.1.2.2 i).mpr fun k hk =>
+      f.2.1.symm ▸ f.2.2 k hk⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
+
+private theorem card_luckyAt_eq_zero {n : ℕ} (i j : Fin n) (h : ¬ i.val + j.val < n) :
+    Nat.card (LuckyAt i j) = 0 := by
+  classical
+  refine Nat.card_eq_zero.mpr (Or.inl ⟨?_⟩)
+  rintro ⟨f, hp, hd, hij, _⟩
+  have hsub : Finset.Iic i ⊆ Finset.univ.filter fun k => j ≤ f k := by
+    intro k hk
+    refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
+    rw [← hij]
+    exact hd (Finset.mem_Iic.mp hk)
+  have hfit := (isParkingFunction_iff_card_filter_ge n f).mp hp j
+  have hcard := (Finset.card_le_card hsub).trans hfit
+  rw [Fin.card_Iic] at hcard
+  have := j.isLt
+  omega
+
+-- Keep the combinatorial count in factored form until the two ballot formulas have been applied.
+private theorem qDec_eq_of_ballot_count (n : ℕ) (i j : Fin n)
+    (hcount : i.val + j.val < n →
+      qDec n i j = Nat.card (BallotPath j.val i.rev.val) * Nat.card (BallotPath i.val j.rev.val)) :
+    (qDec n i j : ℚ) =
+      if i.val + j.val < n then
+        ((n - i.val - j.val : ℚ)) ^ 2 /
+            ((n - i.val) * (n - j.val)) *
+          Nat.choose (n - i.val + j.val - 1) j.val *
+          Nat.choose (n - j.val + i.val - 1) i.val
+      else 0 := by
+  by_cases h : i.val + j.val < n
+  · rw [ite_eq_left h, hcount h, Nat.cast_mul]
+    have hi : i.rev.val + 1 + i.val = n := by
+      simp only [Fin.val_rev]
+      have := i.isLt
+      omega
+    have hj : j.rev.val + 1 + j.val = n := by
+      simp only [Fin.val_rev]
+      have := j.isLt
+      omega
+    have hiQ : (i.rev.val : ℚ) + 1 = (n : ℚ) - i.val := by
+      apply eq_sub_iff_add_eq.mpr
+      exact_mod_cast hi
+    have hjQ : (j.rev.val : ℚ) + 1 = (n : ℚ) - j.val := by
+      apply eq_sub_iff_add_eq.mpr
+      exact_mod_cast hj
+    have hn₁ : (i.rev.val : ℚ) - j.val + 1 = (n : ℚ) - i.val - j.val := by
+      rw [← hiQ]
+      ring
+    have hn₂ : (j.rev.val : ℚ) - i.val + 1 = (n : ℚ) - i.val - j.val := by
+      rw [← sub_right_comm, ← hjQ]
+      ring
+    rw [card_ballotPath _ _ (show j.val ≤ i.rev.val by omega),
+      card_ballotPath _ _ (show i.val ≤ j.rev.val by omega), hn₁, hn₂, hiQ, hjQ,
+      show j.val + i.rev.val = n - i.val + j.val - 1 by omega,
+      show i.val + j.rev.val = n - j.val + i.val - 1 by omega]
+    rw [← hiQ, ← hjQ]
+    have ha : (i.rev.val : ℚ) + 1 ≠ 0 := by positivity
+    have hb : (j.rev.val : ℚ) + 1 ≠ 0 := by positivity
+    field_simp [ha, hb]
+  · rw [ite_eq_right h, qDec_eq_card]
+    change (Nat.card (LuckyAt i j) : ℚ) = 0
+    rw [card_luckyAt_eq_zero i j h, Nat.cast_zero]
+
+-- The defining property of `BallotPath k ℓ`, stated for a word.
+private abbrev IsBallotWord (k ℓ : ℕ) (w : List Bool) : Prop :=
+  w.length = k + ℓ ∧ w.count true = ℓ ∧
+    ∀ m : ℕ, m ≤ w.length → (w.take m).count false ≤ (w.take m).count true
+
+private theorem count_map_not (l : List Bool) (b : Bool) :
+    (l.map not).count b = l.count (!b) := by
+  induction l with
+  | nil => rfl
+  | cons x l ih => cases x <;> cases b <;> simp [ih]
+
+private theorem count_take_add_count_drop (l : List Bool) (k : ℕ) (b : Bool) :
+    (l.take k).count b + (l.drop k).count b = l.count b := by
+  rw [← List.count_append, List.take_append_drop]
+
+-- A prefix of a reversed word with swapped letters reads a suffix of the word, swapped.
+private theorem count_take_reverse_map_not (t : List Bool) (k : ℕ) (b : Bool) :
+    ((t.map not).reverse.take k).count b = (t.drop (t.length - k)).count (!b) := by
+  rw [List.take_reverse, List.count_reverse, List.length_map, ← List.map_drop, count_map_not]
+
+private theorem reverse_map_not_reverse_map_not (s : List Bool) :
+    ((s.map not).reverse.map not).reverse = s := by
+  simp [Function.comp_def]
+
+-- Letters `a` and `b` at positions `k` and `k + 1` split a word around them.
+private theorem eq_take_append_cons_cons {l : List Bool} {k : ℕ} {a b : Bool}
+    (ha : l[k]? = some a) (hb : l[k + 1]? = some b) :
+    l = l.take k ++ a :: b :: l.drop (k + 2) := by
+  obtain ⟨hk, rfl⟩ := List.getElem?_eq_some_iff.mp ha
+  obtain ⟨hk', rfl⟩ := List.getElem?_eq_some_iff.mp hb
+  have h := List.take_append_drop k l
+  rw [List.drop_eq_getElem_cons hk, List.drop_eq_getElem_cons hk'] at h
+  exact h.symm
+
+-- The word before a marked peak is a ballot path.
+private theorem isBallotWord_take {n i j r v : ℕ} (hrow : r + 1 + i = n)
+    (hcol : j + 1 + v = n) {w : List Bool} (hw : IsBallotWord n n w)
+    (hc : (w.take (r + j)).count true = r) : IsBallotWord j r (w.take (r + j)) := by
+  obtain ⟨hlen, -, hb⟩ := hw
+  refine ⟨by rw [List.length_take]; omega, hc, fun m hm => ?_⟩
+  rw [List.length_take] at hm
+  rw [List.take_take, Nat.min_eq_left (by omega)]
+  exact hb m (by omega)
+
+-- After a peak, the rest of a Dyck path, reversed with swapped letters, is a ballot path.
+private theorem isBallotWord_reverse_map_not {n i j r v : ℕ} (hrow : r + 1 + i = n)
+    (hcol : j + 1 + v = n) {p s : List Bool} (hw : IsBallotWord n n (p ++ true :: false :: s))
+    (hp : p.length = r + j) (hc : p.count true = r) :
+    IsBallotWord i v (s.map not).reverse := by
+  obtain ⟨hlen, hct, hb⟩ := hw
+  simp only [List.length_append, List.length_cons, List.count_append, List.count_cons_self,
+    List.count_cons_of_ne Bool.false_ne_true] at hlen hct
+  have hp2 := count_bool p
+  have hs2 := count_bool s
+  refine ⟨?_, ?_, fun m _ => ?_⟩
+  · rw [List.length_reverse, List.length_map]
+    omega
+  · rw [List.count_reverse, count_map_not, Bool.not_true]
+    omega
+  · rw [count_take_reverse_map_not, count_take_reverse_map_not, Bool.not_false, Bool.not_true]
+    have h := hb (p.length + (s.length - m + 2))
+      (by rw [List.length_append, List.length_cons, List.length_cons]; omega)
+    rw [List.take_append, List.take_of_length_le (Nat.le_add_right _ _),
+      Nat.add_sub_cancel_left, List.take_succ_cons, List.take_succ_cons] at h
+    simp only [List.count_append, List.count_cons_self, List.count_cons_of_ne Bool.false_ne_true,
+      List.count_cons_of_ne Bool.false_ne_true.symm] at h
+    have h1 := count_take_add_count_drop s (s.length - m) true
+    have h2 := count_take_add_count_drop s (s.length - m) false
+    omega
+
+-- The same for the rest of a Dyck path with a marked peak, cut out with `drop`.
+private theorem isBallotWord_drop {n i j r v : ℕ} (hrow : r + 1 + i = n)
+    (hcol : j + 1 + v = n) {w : List Bool} (hw : IsBallotWord n n w)
+    (hm : (w.take (r + j)).count true = r ∧ w[r + j]? = some true ∧
+      w[r + j + 1]? = some false) :
+    IsBallotWord i v ((w.drop (r + j + 2)).map not).reverse := by
+  obtain ⟨hc, ht, hf⟩ := hm
+  have hlen := hw.1
+  rw [eq_take_append_cons_cons ht hf] at hw
+  exact isBallotWord_reverse_map_not hrow hcol hw (by rw [List.length_take]; omega) hc
+
+-- Joining two ballot paths at a peak, the second reversed with swapped letters,
+-- gives a Dyck path.
+private theorem isBallotWord_append {n i j r v : ℕ} (hrow : r + 1 + i = n)
+    (hcol : j + 1 + v = n) {p t : List Bool} (hp : IsBallotWord j r p)
+    (ht : IsBallotWord i v t) :
+    IsBallotWord n n (p ++ true :: false :: (t.map not).reverse) := by
+  obtain ⟨hpl, hpc, hpb⟩ := hp
+  obtain ⟨htl, htc, htb⟩ := ht
+  have hp2 := count_bool p
+  have ht2 := count_bool t
+  refine ⟨?_, ?_, fun m _ => ?_⟩
+  · rw [List.length_append, List.length_cons, List.length_cons, List.length_reverse,
+      List.length_map]
+    omega
+  · rw [List.count_append, List.count_cons_self, List.count_cons_of_ne Bool.false_ne_true,
+      List.count_reverse, count_map_not, Bool.not_true]
+    omega
+  · rcases Nat.lt_or_ge p.length m with hlt | hle
+    · obtain ⟨k, rfl⟩ : ∃ k, m = p.length + (k + 1) := ⟨m - p.length - 1, by omega⟩
+      rw [List.take_append, List.take_of_length_le (Nat.le_add_right _ _),
+        Nat.add_sub_cancel_left, List.take_succ_cons]
+      rcases k with _ | k
+      · have h := hpb p.length le_rfl
+        rw [List.take_of_length_le le_rfl] at h
+        rw [List.take_zero, List.count_append, List.count_append, List.count_cons_self,
+          List.count_cons_of_ne Bool.false_ne_true.symm]
+        simp only [List.count_nil]
+        omega
+      · rw [List.take_succ_cons]
+        simp only [List.count_append, List.count_cons_self,
+          List.count_cons_of_ne Bool.false_ne_true, List.count_cons_of_ne Bool.false_ne_true.symm,
+          count_take_reverse_map_not, Bool.not_false, Bool.not_true]
+        have h := htb (t.length - k) (Nat.sub_le _ _)
+        have h1 := count_take_add_count_drop t (t.length - k) true
+        have h2 := count_take_add_count_drop t (t.length - k) false
+        omega
+    · rw [List.take_append_of_le_length hle]
+      exact hpb m hle
+
+-- Joining at a peak marks the peak right after the first word.
+private theorem peak_marks_append {j r : ℕ} {p s : List Bool} (hp : p.length = j + r)
+    (hc : p.count true = r) :
+    ((p ++ true :: false :: s).take (r + j)).count true = r ∧
+      (p ++ true :: false :: s)[r + j]? = some true ∧
+      (p ++ true :: false :: s)[r + j + 1]? = some false := by
+  rw [(by omega : r + j = p.length), List.take_left, List.getElem?_append_right le_rfl,
+    List.getElem?_append_right (Nat.le_add_right _ 1), Nat.sub_self, Nat.add_sub_cancel_left]
+  exact ⟨hc, rfl, rfl⟩
+
+-- Cutting a Dyck path at a peak after `r` up and `j` down steps gives a ballot path to
+-- `(j, r)` and, reading the rest backwards with swapped steps, a ballot path to `(i, v)`.
+private noncomputable def markedPeakEquiv (n i j r v : ℕ) (hrow : r + 1 + i = n)
+    (hcol : j + 1 + v = n) :
+    {w : BallotPath n n // (w.val.take (r + j)).count true = r ∧
+      w.val[r + j]? = some true ∧ w.val[r + j + 1]? = some false} ≃
+      BallotPath j r × BallotPath i v where
+  toFun w := (⟨w.1.1.take (r + j), isBallotWord_take hrow hcol w.1.2 w.2.1⟩,
+    ⟨((w.1.1.drop (r + j + 2)).map not).reverse, isBallotWord_drop hrow hcol w.1.2 w.2⟩)
+  invFun x := ⟨⟨x.1.1 ++ true :: false :: (x.2.1.map not).reverse,
+    isBallotWord_append hrow hcol x.1.2 x.2.2⟩, peak_marks_append x.1.2.1 x.1.2.2.1⟩
+  left_inv := by
+    rintro ⟨⟨w, hw⟩, hc, ht, hf⟩
+    refine Subtype.ext (Subtype.ext ?_)
+    change w.take (r + j) ++ true :: false ::
+      (((w.drop (r + j + 2)).map not).reverse.map not).reverse = w
+    rw [reverse_map_not_reverse_map_not]
+    exact (eq_take_append_cons_cons ht hf).symm
+  right_inv := by
+    rintro ⟨⟨p, hpl, hpc, hpb⟩, ⟨t, htl, htc, htb⟩⟩
+    refine Prod.ext (Subtype.ext ?_) (Subtype.ext ?_)
+    · change (p ++ true :: false :: (t.map not).reverse).take (r + j) = p
+      exact List.take_left' (by omega)
+    · change (((p ++ true :: false :: (t.map not).reverse).drop (r + j + 2)).map not).reverse = t
+      rw [List.drop_append, List.drop_eq_nil_of_le (by omega), List.nil_append,
+        (by omega : r + j + 2 - p.length = 2)]
+      exact reverse_map_not_reverse_map_not t
+
+end qDec_eq
+
+open qDec_eq in
+/-- **Decreasing lucky-car counts (Lemma 22).** Number the cars and spots $0, \dots, n-1$, and let
+$q^{\mathrm{dec}}_n(i, j)$ be the number of weakly decreasing parking functions of length $n$ in
+which car $i$ prefers spot $j$ and is lucky. For all $i, j \in \{0, \dots, n-1\}$, if $i + j < n$
+then
+$$q^{\mathrm{dec}}_n(i, j) = \frac{(n-i-j)^2}{(n-i)(n-j)} \binom{n-i+j-1}{j} \binom{n-j+i-1}{i},$$
+and $q^{\mathrm{dec}}_n(i, j) = 0$ otherwise.
+
+In the one-based indexing of the source the condition reads $i + j \le n + 1$.
+
+Source: Steve Butler et al., "Lucky Cars and Lucky Spots in
+Parking Functions", Lemma 22. -/
+public theorem qDec_eq (n : ℕ) (i j : Fin n) :
+    (qDec n i j : ℚ) =
+      if i.val + j.val < n then
+        ((n - i.val - j.val : ℚ)) ^ 2 /
+            ((n - i.val) * (n - j.val)) *
+          Nat.choose (n - i.val + j.val - 1) j.val *
+          Nat.choose (n - j.val + i.val - 1) i.val
+      else 0 := by
+  apply qDec_eq_of_ballot_count
+  intro _
+  have hrow : i.rev.val + 1 + i.val = n := by
+    rw [Fin.val_rev]
+    have := i.isLt
+    omega
+  have hcol : j.val + 1 + j.rev.val = n := by
+    rw [Fin.val_rev]
+    have := j.isLt
+    omega
+  rw [qDec_eq_card]
+  change Nat.card (LuckyAt i j) = _
+  let e := (luckyFirstEquiv i j).trans ((decreasingParkingFirstPreferenceEquivPeak i j).trans
+    ((dyckPeakEquiv i j).trans (markedPeakEquiv n i.val j.val i.rev.val j.rev.val hrow hcol)))
+  exact (Nat.card_congr e).trans (Nat.card_prod _ _)
+
+/-- **Lucky spots of weakly decreasing parking functions as a sum.** Number the cars and spots
+$0, \dots, n-1$. For cars $i$ and spots $j$, let $q^d_n(i, j)$ be the number of weakly decreasing
+parking functions $f$ of length $n$ (that is, $f(0) \ge f(1) \ge \dots \ge f(n-1)$) with
+$f(i) = j$ in which car $i$ is lucky. Then for every spot $j$,
+$$\sum_{i=0}^{n-1} q^d_n(i, j) = \sum_{i=1}^{n-j} \frac{(n-i-j+1)^2}{(n+1-i)(n-j)}
+\binom{n-i+j}{j} \binom{n-j+i-2}{i-1}.$$
+
+The left side counts the weakly decreasing parking functions in which spot $j$ is lucky, that
+is, taken by a car that prefers it.
+
+Source: Steve Butler et al., "Lucky Cars and Lucky Spots in
+Parking Functions", Corollary 23. -/
+public theorem card_dec_lucky_spot_eq_sum (n : ℕ) (j : Fin n) :
+    (∑ i : Fin n, (qDec n i j : ℚ)) =
+      ∑ i ∈ Finset.Icc 1 (n - j.val),
+        ((n : ℚ) - i - j.val + 1) ^ 2 /
+            ((n + 1 - i) * (n - j.val)) *
+          Nat.choose (n - i + j.val) j.val *
+          Nat.choose (n - j.val + i - 2) (i - 1) := by
+  let term (i : ℕ) : ℚ := if i + j.val < n then
+    (n - i - j.val : ℚ) ^ 2 / ((n - i) * (n - j.val)) *
+      Nat.choose (n - i + j.val - 1) j.val * Nat.choose (n - j.val + i - 1) i
+    else 0
+  calc
+    _ = ∑ i ∈ Finset.range n, term i := by
+      rw [← Fin.sum_univ_eq_sum_range]
+      simp only [qDec_eq, term]
+    _ = ∑ i ∈ Finset.range (n - j.val), term i := by
+      symm
+      apply Finset.sum_subset (Finset.range_mono (Nat.sub_le _ _))
+      intro i _ hi
+      rw [Finset.mem_range] at hi
+      exact ite_eq_right (by omega)
+    _ = _ := by
+      rw [← Finset.Ico_add_one_right_eq_Icc, Finset.sum_Ico_eq_sum_range, Nat.add_sub_cancel]
+      refine Finset.sum_congr rfl fun i hi => ?_
+      have h := Finset.mem_range.mp hi
+      dsimp only [term]
+      rw [ite_eq_left (by omega), show n - (1 + i) + j.val = n - i + j.val - 1 by omega,
+        show n - j.val + (1 + i) - 2 = n - j.val + i - 1 by omega, Nat.add_sub_cancel_left]
+      push_cast
+      ring
 
 end MathlibExt.Combinatorics.Enumerative.LuckyCarsWanted
