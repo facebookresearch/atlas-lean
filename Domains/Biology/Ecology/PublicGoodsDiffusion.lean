@@ -87,25 +87,14 @@ production rate of each cell, `s_i = 1` for a cooperator and `s_i = 0` for a def
 source, and `lam` is the source's diffusion parameter `λ`. The concentrations `ψ : V → ℝ` of the
 public good change at the rate `ψ̇_i = s_i - ψ_i - λ ψ_i + λ ∑_j e_ji ψ_j` (`rate`).
 
-`stationaryState e lam s` is the state at which this rate vanishes at every vertex, that is, the
-solution of the stationary equations `(1 + λ) ψ_i = s_i + λ ∑_j e_ji ψ_j` for all `i`, when they
-have exactly one solution, and `0` otherwise. The definition applies to every real matrix, number
-and state. For nonnegative weights with `∑_j e_ij = 1` at every vertex and `λ ≥ 0`, which include
-the source's setting, the equations have exactly one solution for every state
-(`existsUnique_rate_eq_zero`), as their matrix `(1 + λ) I - λ eᵀ` is strictly diagonally dominant
-by columns.
+`stationaryState e lam s` is the state at which this rate vanishes at every vertex, that is, at
+which the stationary equations `(1 + λ) ψ_i = s_i + λ ∑_j e_ji ψ_j` hold for all `i`, when exactly
+one state does, and `0` otherwise. The definition applies to every real matrix, number and state.
 
-With `ψ = stationaryState e lam (Pi.single i 1)` the stationary state when `i` is the only
-cooperator, the retention fractions of `i` are `φ₀ = ψ_i` (`retentionSelf`), the share of the
-good kept by its producer, and `φ₁ = ∑_j e_ij ψ_j` (`retentionNeighbour`), the edge-weighted
-average share reaching a neighbour of the producer.
-
-The results about these definitions state their hypotheses. The source takes nonnegative weights
-with `e_ii = 0` and `∑_j e_ij = 1` on a graph with bi-transitive symmetry, which makes the weights
-symmetric, `e_ij = e_ji`. The results assume the symmetry of the weights where they use it, and,
-for the independence of `φ₀` and `φ₁` from the producer (`retention_eq_of_transitive`), use in
-place of bi-transitivity the vertex-transitivity it implies: for any two vertices, a permutation of
-the vertices that preserves the weights takes the first to the second.
+The retention fractions of a vertex `i` are read off the stationary state
+`ψ = stationaryState e lam (Pi.single i 1)` of the state in which `i` is the only cooperator:
+`φ₀ = ψ_i` (`retentionSelf`), the share of the good kept by its producer, and `φ₁ = ∑_j e_ij ψ_j`
+(`retentionNeighbour`), the edge-weighted average share reaching a neighbour of the producer.
 
 Source: B. Allen, J. Gore and M. A. Nowak, "Spatial dilemmas of diffusible public goods", eLife 2
 (2013), e01169, Eqs. (1) and (3) and the definitions of `φ₀` and `φ₁`. -/
@@ -595,5 +584,81 @@ theorem decay_rate_eq_zero_iff (hnonneg : ∀ i j, 0 ≤ e i j) (hrow : ∀ i, �
     field_simp
   rw [key, key2]
   constructor <;> intro h <;> linarith
+
+/-- **Public-goods diffusion on a weighted graph: stationary state and retention fractions.**
+Let the weights `e : Matrix V V ℝ` be nonnegative and symmetric, `e_ij = e_ji`, with `e_ii = 0` and
+`∑_j e_ij = 1` at every vertex, let the graph that joins `i` and `j` when `e_ij > 0` be connected,
+and let `N` be the number of vertices. Suppose that for any two vertices `i` and `j` some
+permutation `σ` of the vertices with `e (σ a) (σ b) = e a b` for all `a` and `b` takes `i` to `j`.
+The source assumes bi-transitive symmetry, which makes the weights symmetric and the graph
+vertex-transitive in this sense; the theorem assumes these two consequences of it.
+
+For every `λ > 0` (`lam`) and every state `s : V → ℝ`, with `ψ = stationaryState e λ s`:
+
+* the rate of change of a state `x` vanishes at every vertex exactly when
+  `(1 + λ) x_i = s_i + λ ∑_j e_ji x_j` for all `i`, and these equations hold exactly when `x = ψ`,
+  so that they have exactly one solution, `ψ`;
+* `ψ = ((1 + λ) I - λ eᵀ)⁻¹ s`, and `ψ` is the sum of the series `∑_n λⁿ (1 + λ)⁻ⁿ⁻¹ (eᵀ)ⁿ s`;
+* `∑_i ψ_i = ∑_i s_i`, and if `0 ≤ s_i ≤ 1` for all `i`, as for the source's states with
+  `s_i ∈ {0, 1}`, then `0 ≤ ψ_i ≤ 1` for all `i`;
+* with decay at rate `d ≥ 0`, a state `x` satisfies `s_i - x_i - d x_i - λ x_i + λ ∑_j e_ji x_j = 0`
+  for all `i` exactly when `x = (1 + d)⁻¹ stationaryState e (λ / (1 + d)) s`.
+
+For every `λ > 0` and all vertices `i` and `j`, the retention fractions `φ₀ = retentionSelf e λ i`
+and `φ₁ = retentionNeighbour e λ i` satisfy `(1 + λ) φ₀ = 1 + λ φ₁`, and they take the same values
+at `j` as at `i`.
+
+For every vertex `i`, as `λ → 0` from above, `φ₀ → 1`, `φ₁ → 0` and `stationaryState e λ s → s`
+for every state `s`; as `λ → ∞`, `φ₀ → 1/N`, `φ₁ → 1/N`, and `stationaryState e λ s` tends to the
+constant state `(∑_j s_j) / N` for every state `s`.
+
+Source: B. Allen, J. Gore and M. A. Nowak, "Spatial dilemmas of diffusible public goods", eLife 2
+(2013), e01169: Eq. (1), Eq. (3) with the identity `(1 + λ) φ₀ = 1 + λ φ₁`, the definitions of `φ₀`
+and `φ₁`, the generating-function formula for `ψ`, and "Decay of the public good". -/
+theorem stationaryState_spec [DecidableEq V] (hnonneg : ∀ i j, 0 ≤ e i j) (hsymm : e.IsSymm)
+    (hdiag : ∀ i, e i i = 0) (hrow : ∀ i, ∑ j, e i j = 1)
+    (hconn : (SimpleGraph.fromRel fun i j => 0 < e i j).Connected)
+    (htrans : ∀ i j, ∃ σ : V ≃ V, (∀ a b, e (σ a) (σ b) = e a b) ∧ σ i = j) :
+    (∀ lam : ℝ, 0 < lam → ∀ s : V → ℝ,
+      (∀ x : V → ℝ, rate e lam s x = 0 ↔ ∀ i, (1 + lam) * x i = s i + lam * ∑ j, e j i * x j) ∧
+      (∀ x : V → ℝ, (∀ i, (1 + lam) * x i = s i + lam * ∑ j, e j i * x j) ↔
+        x = stationaryState e lam s) ∧
+      stationaryState e lam s = ((1 + lam) • (1 : Matrix V V ℝ) - lam • eᵀ)⁻¹ *ᵥ s ∧
+      HasSum (fun n : ℕ => (lam ^ n / (1 + lam) ^ (n + 1)) • (eᵀ ^ n *ᵥ s))
+        (stationaryState e lam s) ∧
+      ∑ i, stationaryState e lam s i = ∑ i, s i ∧
+      ((∀ i, 0 ≤ s i ∧ s i ≤ 1) →
+        ∀ i, 0 ≤ stationaryState e lam s i ∧ stationaryState e lam s i ≤ 1) ∧
+      ∀ d : ℝ, 0 ≤ d → ∀ x : V → ℝ,
+        (∀ i, s i - x i - d * x i - lam * x i + lam * ∑ j, e j i * x j = 0) ↔
+          x = (1 + d)⁻¹ • stationaryState e (lam / (1 + d)) s) ∧
+    (∀ lam : ℝ, 0 < lam → ∀ i j : V,
+      (1 + lam) * retentionSelf e lam i = 1 + lam * retentionNeighbour e lam i ∧
+      retentionSelf e lam j = retentionSelf e lam i ∧
+      retentionNeighbour e lam j = retentionNeighbour e lam i) ∧
+    ∀ i : V,
+      Tendsto (fun lam => retentionSelf e lam i) (𝓝[>] 0) (𝓝 1) ∧
+      Tendsto (fun lam => retentionNeighbour e lam i) (𝓝[>] 0) (𝓝 0) ∧
+      (∀ s : V → ℝ, Tendsto (fun lam => stationaryState e lam s) (𝓝[>] 0) (𝓝 s)) ∧
+      Tendsto (fun lam => retentionSelf e lam i) atTop (𝓝 (1 / Fintype.card V)) ∧
+      Tendsto (fun lam => retentionNeighbour e lam i) atTop (𝓝 (1 / Fintype.card V)) ∧
+      ∀ s : V → ℝ, Tendsto (fun lam => stationaryState e lam s) atTop
+        (𝓝 fun _ => (∑ j, s j) / Fintype.card V) := by
+  refine ⟨fun lam hlam s => ⟨fun x => rate_eq_zero_iff, fun x => ?_,
+      stationaryState_eq_inv_mulVec hnonneg hrow hlam.le s,
+      hasSum_stationaryState hnonneg hrow hlam.le s,
+      sum_stationaryState hnonneg hrow hlam.le s,
+      fun hs i => ⟨stationaryState_nonneg hnonneg hrow hlam.le (fun j => (hs j).1) i,
+        stationaryState_le_one hnonneg hsymm hrow hlam.le (fun j => (hs j).2) i⟩,
+      fun d hd x => decay_rate_eq_zero_iff hnonneg hrow hlam.le hd s x⟩,
+    fun lam hlam i j => ?_, fun i => ?_⟩
+  · exact rate_eq_zero_iff.symm.trans (rate_eq_zero_iff_eq_stationaryState hnonneg hrow hlam.le)
+  · obtain ⟨h1, h2⟩ := retention_eq_of_transitive hnonneg hrow hlam.le htrans j i
+    exact ⟨one_add_mul_retentionSelf hnonneg hsymm hrow hlam.le i, h1, h2⟩
+  · obtain ⟨hzero, hzero'⟩ := tendsto_retention_nhdsGT_zero hnonneg hrow i
+    obtain ⟨hinf, hinf'⟩ := tendsto_retention_atTop hnonneg hsymm hrow hconn i
+    rw [hdiag i] at hzero'
+    exact ⟨hzero, hzero', tendsto_stationaryState_nhdsGT_zero hnonneg hrow, hinf, hinf',
+      tendsto_stationaryState_atTop hnonneg hsymm hrow hconn⟩
 
 end Domains.Biology.Ecology.PublicGoodsDiffusion
