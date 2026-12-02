@@ -10,7 +10,7 @@ module
 
 public import Mathlib.NumberTheory.Padics.PadicIntegers
 public import MathlibExt.NumberTheory.OddPartFactorialTwoAdic
-import Mathlib.Algebra.Order.CauSeq.Completion
+import Mathlib.NumberTheory.Padics.RingHoms
 
 /-!
 # A 2-adic limit of normalized odd double factorials
@@ -32,54 +32,28 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
--- Consecutive congruences of increasing precision determine a common 2-adic limit.
+-- Index by precision and repeat the first term until the first constrained precision.
 private theorem exists_limit_of_consecutive_dvd (a : ℕ → ℤ) (d : ℕ) (hd : d ≤ 1)
     (hstep : ∀ e, 3 ≤ e → (2 : ℤ) ^ (e - d) ∣ a e - a (e + 1)) :
     ∃ z : ℤ_[2], ∀ e, 3 ≤ e → (2 : ℤ_[2]) ^ (e - d) ∣ z - (a e : ℤ_[2]) := by
-  have htail (e j : ℕ) (he : 3 ≤ e) (hej : e ≤ j) :
-      (2 : ℤ) ^ (e - d) ∣ a j - a e := by
-    induction j, hej using Nat.le_induction with
-    | base => simp
-    | succ j hj ih =>
-      have h := (pow_dvd_pow (2 : ℤ) (Nat.sub_le_sub_right hj d)).trans
-        (hstep j (he.trans hj))
-      rw [← sub_add_sub_cancel (a (j + 1)) (a j) (a e)]
-      exact dvd_add (dvd_sub_comm.mp h) ih
-  have hclose (e j k : ℕ) (he : 3 ≤ e) (hej : e ≤ j) (hk : k ≤ e - d) :
-      ‖(a j : ℤ_[2]) - (a e : ℤ_[2])‖ ≤ (2 : ℝ) ^ (-(k : ℤ)) := by
-    rw [← Int.cast_sub]
-    simpa only [Nat.cast_ofNat] using
-      (PadicInt.norm_int_le_pow_iff_dvd (p := 2) (n := k)).mpr
-        ((pow_dvd_pow (2 : ℤ) hk).trans (htail e j he hej))
-  let s : ℕ → ℤ_[2] := fun n => (a (n + 3) : ℤ_[2])
-  have hcau : IsCauSeq Norm.norm s := by
-    intro ε hε
-    obtain ⟨K, hK⟩ := PadicInt.exists_pow_neg_lt 2 hε
-    refine ⟨K, fun m hm => lt_of_le_of_lt ?_ (by simpa only [Nat.cast_ofNat] using hK)⟩
-    exact hclose (K + 3) (m + 3) K (by omega) (by omega) (by omega)
-  let f : CauSeq ℤ_[2] Norm.norm := ⟨s, hcau⟩
-  refine ⟨CauSeq.lim f, fun e he => ?_⟩
-  let r : ℝ := (2 : ℝ) ^ (-((e - d : ℕ) : ℤ))
-  have hr : 0 < r := zpow_pos (by norm_num) _
-  obtain ⟨i, hi⟩ := CauSeq.equiv_def₃ (CauSeq.equiv_lim f) hr
-  let j := max i (e - 3)
-  have hnear : ‖CauSeq.lim f - s j‖ ≤ r := by
-    rw [norm_sub_rev]
-    have happ := hi j (le_max_left i (e - 3)) j le_rfl
-    simp only [CauSeq.const_apply] at happ
-    exact le_of_lt happ
-  have hej : e ≤ j + 3 := by
-    have := le_max_right i (e - 3)
-    dsimp [j]
-    omega
-  have hnorm : ‖CauSeq.lim f - (a e : ℤ_[2])‖ ≤ r := by
-    rw [← sub_add_sub_cancel (CauSeq.lim f) (s j) (a e : ℤ_[2])]
-    exact (PadicInt.nonarchimedean _ _).trans
-      (max_le hnear (hclose e (j + 3) (e - d) he hej le_rfl))
-  have hiff := PadicInt.norm_le_pow_iff_mem_span_pow (p := 2)
-    (CauSeq.lim f - (a e : ℤ_[2])) (e - d)
-  simpa only [Ideal.mem_span_singleton, Nat.cast_ofNat] using
-    hiff.mp (by simpa only [Nat.cast_ofNat] using hnorm)
+  let f (i : ℕ) := a (max 3 (i + d))
+  have hf (i : ℕ) : (2 : ℤ) ^ i ∣ f (i + 1) - f i := by
+    by_cases hi : 3 ≤ i + d
+    · have hj : 3 ≤ i + 1 + d := by omega
+      simp only [f, max_eq_right hi, max_eq_right hj]
+      rw [Nat.add_right_comm i 1 d]
+      simpa only [Nat.add_sub_cancel] using dvd_sub_comm.mp (hstep (i + d) hi)
+    · simp [f, max_eq_left (show i + 1 + d ≤ 3 by omega),
+        max_eq_left (show i + d ≤ 3 by omega)]
+  let z := PadicInt.ofIntSeq f (PadicInt.isCauSeq_padicNorm_of_pow_dvd_sub f 2 hf)
+  refine ⟨z, fun e he => ?_⟩
+  have hfe : f (e - d) = a e := by
+    simp only [f, Nat.sub_add_cancel (show d ≤ e by omega), max_eq_right he]
+  have hz : (PadicInt.toZModPow (p := 2) (e - d)) z = (f (e - d) : ZMod (2 ^ (e - d))) :=
+    PadicInt.toZModPow_ofIntSeq_of_pow_dvd_sub f 2 hf (e - d)
+  have hker : z - (a e : ℤ_[2]) ∈ RingHom.ker (PadicInt.toZModPow (p := 2) (e - d)) := by
+    rw [RingHom.mem_ker, map_sub, map_intCast, hz, hfe, sub_self]
+  simpa only [PadicInt.ker_toZModPow, Ideal.mem_span_singleton, Nat.cast_ofNat] using hker
 
 /--
 **A 2-adic limit of normalized odd double factorials.** Write $(2^e - 1)!!$ for the product of
