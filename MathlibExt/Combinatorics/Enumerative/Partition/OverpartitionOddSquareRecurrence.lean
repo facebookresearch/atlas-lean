@@ -16,7 +16,6 @@ import Mathlib.RingTheory.PowerSeries.Expand
 import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
 import MathlibExt.Combinatorics.Enumerative.Partition.OddDistinctsPentagonalRecurrence
 import MathlibExt.Combinatorics.Enumerative.Partition.OverpartitionCongruence
-import MathlibExt.Combinatorics.Enumerative.Partition.PentagonalRecurrenceParity
 import MathlibExt.Combinatorics.Enumerative.PentagonalExpand
 import MathlibExt.Combinatorics.Enumerative.PentagonalNumber
 
@@ -406,6 +405,9 @@ public theorem overpartitionOdd_eq_sum_partition_pentagonal (n : ℕ) :
   let s (i : ℕ) := Finset.Icc (-(i : ℤ)) i
   let e (k : ℤ) := pentagonal (-k)
   let w (k : ℤ) := (-1 : ℤ) ^ ((k + 1) / 2).natAbs
+  have cast_pentagonal_neg (k : ℤ) : (pentagonal (-k) : ℤ) = k * (3 * k + 1) / 2 := by
+    have h := two_mul_natCast_pentagonal_neg k
+    omega
   let P := PowerSeries.mk fun i => (partitionFunction i : ℤ)
   have hP (i : ℕ) : coeff i P = (Fintype.card (Nat.Partition i) : ℤ) := by
     change coeff i (PowerSeries.mk fun m => (partitionFunction m : ℤ)) = _
@@ -431,7 +433,10 @@ public theorem overpartitionOdd_eq_sum_partition_pentagonal (n : ℕ) :
       simp only [s, Finset.mem_Icc] at hk ⊢
       omega
     · intro k _ hk
-      exact ite_eq_right fun he => hk (mem_Icc_of_pentagonal_neg_le he.le)
+      refine ite_eq_right fun he => hk ?_
+      have h := PowerSeries.mem_Icc_of_pentagonal_le (show pentagonal (-k) ≤ i from he.le)
+      simp only [s, Finset.mem_Icc] at h ⊢
+      omega
   simp only [← cast_pentagonal_neg, Int.toNat_natCast, Int.ofNat_le]
   change _ = ∑ k ∈ (s n).filter (fun k => e k ≤ n),
     w k * (Fintype.card (Nat.Partition (n - e k)) : ℤ)
