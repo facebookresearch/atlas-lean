@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/TwoFanIntersections.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "12ec1ffcd5be77ad7bd574736f54404e583dfee99d9daf2085e48476a5c6a865", "rationale": "Move and prove Fried, Theorem 16, from WantedExt/Combinatorics/Enumerative/TenOeisConjecturesWanted.lean, preserving its declaration name and statement and clarifying that axis overlaps need not be bounded."}
+    {"path": "MathlibExt/Combinatorics/Enumerative/TwoFanIntersections.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "89de9082cf63871079d948e2339061e93d684b172e8849b98641eb1b3da5983f", "rationale": "Move and prove Fried, Theorem 16, from WantedExt/Combinatorics/Enumerative/TenOeisConjecturesWanted.lean, preserving its declaration name and statement and clarifying that axis overlaps need not be bounded."}
   ]
 }

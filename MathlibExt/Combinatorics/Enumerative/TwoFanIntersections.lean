@@ -22,9 +22,9 @@ import Mathlib.Tactic.Ring
 /-!
 # Intersections of two fans of rays
 
-For two fans of positive sizes based at `(-1, 0)` and `(1, 0)`, with the first fan
-starting leftward and the second rightward, we count their distinct off-axis
-intersection points together with the two origins. The upper-half-plane count comes
+For two fans of positive sizes based at `(-1, 0)` and `(1, 0)`, each with its rays equally
+spaced in angle, the first fan starting leftward and the second rightward, we count their
+distinct off-axis intersection points together with the two origins. The upper-half-plane count comes
 from a strict angle inequality; reflection supplies the lower-half-plane count.
 
 ## References
