@@ -1579,8 +1579,6 @@
   "WantedExt/Complexity/NPComplete/HornCoreWanted": {"to": "TheoryOfComputation/np-completeness/satisfiability", "title": "Logic problems"},
   "WantedExt/Complexity/NPComplete/InequivalenceProgramsAssignmentsBooleanWanted": {"to": "TheoryOfComputation/np-completeness/strings-and-puzzles", "title": "Grammars and regular expressions"},
   "WantedExt/Complexity/NPComplete/IntegerExpressionMembershipWanted": {"to": "TheoryOfComputation/np-completeness/strings-and-puzzles", "title": "Grammars and regular expressions"},
-  "WantedExt/Complexity/NPComplete/IntegerKChoiceKnapsackWanted": {"to": "TheoryOfComputation/np-completeness/number-and-packing-problems", "title": "Knapsack problem"},
-  "WantedExt/Complexity/NPComplete/IntegerMDimensionalKnapsackWanted": {"to": "TheoryOfComputation/np-completeness/number-and-packing-problems", "title": "Knapsack problem"},
   "WantedExt/Complexity/NPComplete/IntegerProgrammingWanted": {"to": "TheoryOfComputation/np-completeness/number-and-packing-problems", "title": "Linear, integer and quadratic programming"},
   "WantedExt/Complexity/NPComplete/JigsawPuzzleWanted": {"to": "TheoryOfComputation/np-completeness/strings-and-puzzles", "title": "Puzzles"},
   "WantedExt/Complexity/NPComplete/KConstraintSatisfactionWanted": {"to": "TheoryOfComputation/np-completeness/satisfiability", "title": "Constraint satisfaction"},

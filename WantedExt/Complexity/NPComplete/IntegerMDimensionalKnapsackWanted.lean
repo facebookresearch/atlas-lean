@@ -23,7 +23,6 @@ programming", Report 178, Computer Science Laboratory, Princeton University (197
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -56,9 +55,11 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+NP-completeness is stated in the same form as the proved results in
+`CSLibExt.Computability.Complexity.Karp`: membership in
+`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
+reduction from every language in `NP`
+(`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
 /-- An instance: the columns `j = 1, …, n` (each the column `(a_{1,j}, …, a_{m,j})` of `A`
@@ -86,19 +87,13 @@ noncomputable def integerMDimensionalKnapsackDec (m : ℕ) :
   | some i => decide (WellFormed m i ∧ IntegerMDimensionalKnapsackFeasible i)
   | none => false
 
-/-- **INTEGER M-DIMENSIONAL KNAPSACK belongs to NP for every fixed `m ≥ 1`.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted integerMDimensionalKnapsack_mem_NP (m : ℕ) (_hm : 0 < m) :
-    integerMDimensionalKnapsackDec m ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to INTEGER M-DIMENSIONAL KNAPSACK for every fixed `m ≥ 1`.** The reduction is
-polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Crescenzi and Kann, MAXIMUM INTEGER M-DIMENSIONAL KNAPSACK;
-Chandra, Hirschberg and Wong (1976); Garey and Johnson (1979), [MP10] (the case `m = 1`); Lueker
-(1975). -/
-public theorem_wanted satDec_polyManyOneRed_integerMDimensionalKnapsack (m : ℕ) (_hm : 0 < m) :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec (integerMDimensionalKnapsackDec m)
+/-- **INTEGER M-DIMENSIONAL KNAPSACK is NP-complete for every fixed `m ≥ 1`.** Source:
+Crescenzi and Kann, MAXIMUM INTEGER M-DIMENSIONAL KNAPSACK; Chandra, Hirschberg and Wong (1976);
+Garey and Johnson (1979), [MP10] (the case `m = 1`); Lueker (1975). -/
+public theorem_wanted integerMDimensionalKnapsack_npComplete (m : ℕ) (_hm : 0 < m) :
+    integerMDimensionalKnapsackDec m ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L (integerMDimensionalKnapsackDec m)
 
 end MetaMathlibExt.Complexity.NPComplete.IntegerMDimensionalKnapsack

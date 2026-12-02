@@ -26,8 +26,6 @@
 - [MASYU as a decision problem](masyu-dec.md)
 - [Feasible instances of MASYU](masyu-feasible.md)
 - [Instances of MASYU](masyu-instance.md)
-- [MASYU belongs to NP](masyu-mem-np.md)
-- [SAT reduces to MASYU](sat-dec-poly-many-one-red-masyu.md)
 - [MASYU is NP-complete](masyu-np-complete.md)
 - [MOON-OR-SUN as a decision problem](moon-or-sun-dec.md)
 - [Feasible instances of MOON-OR-SUN](moon-or-sun-feasible.md)
