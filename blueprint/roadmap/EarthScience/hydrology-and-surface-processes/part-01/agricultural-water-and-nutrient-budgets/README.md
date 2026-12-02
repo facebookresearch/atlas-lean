@@ -13,7 +13,7 @@ These are teaching links. Only the prerequisites in each definition's dependency
 - [Root-zone water-stress coefficient](root-zone-water-stress-coefficient.md)
 - [Reference evapotranspiration](reference-evapotranspiration.md), an exposition of the reference surface and supplied ET input.
 - [Standard-crop evapotranspiration](standard-crop-evapotranspiration.md)
-- [Water-stress-adjusted evapotranspiration: dual-coefficient model](reference-and-actual-evapotranspiration.md)
+- [Water-stress-adjusted evapotranspiration: dual-coefficient model](dual-coefficient-adjusted-evapotranspiration.md)
 - [Nutrient budget with harvest export](nutrient-budget-with-harvest-export.md)
 - [Empirical yield response to water deficit](empirical-yield-response-to-water.md)
 - [What follows from a week's water budget?](weekly-water-budget-capstone.md), the worked 66 mm capstone, with finite-sum cancellation and the limits of yield inference.

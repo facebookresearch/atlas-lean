@@ -41,7 +41,7 @@ $$
 D_{r,i}=D_{r,i-1}-(P-RO)_i-I_i-CR_i+ET_{c,i}+DP_i.
 $$
 
-Its irrigation is net infiltrated depth; $CR$ is capillary rise and $DP$ is deep percolation. The ET term is the crop water loss, using the stress adjustment where appropriate; it must not be replaced unconditionally by reference ETo or unstressed ETc. The [dual-coefficient ET model](reference-and-actual-evapotranspiration.md), [standard-crop ET](standard-crop-evapotranspiration.md) and [reference ET](reference-evapotranspiration.md) pages distinguish these roles.
+Its irrigation is net infiltrated depth; $CR$ is capillary rise and $DP$ is deep percolation. The ET term is the crop water loss, using the stress adjustment where appropriate; it must not be replaced unconditionally by reference ETo or unstressed ETc. The [dual-coefficient ET model](dual-coefficient-adjusted-evapotranspiration.md), [standard-crop ET](standard-crop-evapotranspiration.md) and [reference ET](reference-evapotranspiration.md) pages distinguish these roles.
 
 For fixed field-capacity reference storage $S_{fc}$ and fixed root-zone depth, use [root-zone depletion](root-zone-water-depletion.md), $D_{r,i}=S_{fc}-S_i$. Cancelling $S_{fc}$ changes the signs: rainfall and irrigation increase storage but decrease depletion. With $CR=0$, $DP=DR$ and the actual ET loss denoted $ET_a$, summing those daily balances gives the weekly ledger above. Weekly depletion falls by 6 mm; its absolute value is unknown until $S_{fc}$ is specified. If the root-zone boundary or reference changes, this cancellation alone is not the balance for the new volume.
 

@@ -19,7 +19,7 @@ The predicted $Y_a$ has the same harvested-mass-per-area units as $Y_m$. This is
 
 ## Meaning of the ET inputs
 
-$E_c$ is not the reference-surface ET total. Actual ET can be observed or estimated; the [dual-coefficient stress model](reference-and-actual-evapotranspiration.md) is one possible estimator, not a required assumption of this response function. FAO writes equation (90) using $ET_{c,\mathrm{adj}}/ET_c$; the ratio of totals here equals the ratio of matching equal-period averages.
+$E_c$ is not the reference-surface ET total. Actual ET can be observed or estimated; the [dual-coefficient stress model](dual-coefficient-adjusted-evapotranspiration.md) is one possible estimator, not a required assumption of this response function. FAO writes equation (90) using $ET_{c,\mathrm{adj}}/ET_c$; the ratio of totals here equals the ratio of matching equal-period averages.
 
 ## Interpretation and limits
 

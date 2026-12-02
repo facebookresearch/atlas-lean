@@ -22,7 +22,7 @@ The factor $K_c$ collects the ways a crop differs from the reference grass: crop
 ## Caveats
 
 - FAO-56 Table 12 lists single crop coefficients for non-stressed, well-managed crops in a subhumid climate (minimum relative humidity about 45%, wind speed at 2 m about 2 m/s). Using those tabulated values elsewhere requires FAO-56's climatic adjustment. That adjustment changes the input $K_c$; it does not change this definition.
-- This definition takes one lumped coefficient. Splitting the coefficient into a basal part and a soil-evaporation part, and reducing it for water stress, is a different function, treated on the [dual-coefficient adjusted evapotranspiration page](reference-and-actual-evapotranspiration.md) and not restated here.
+- This definition takes one lumped coefficient. Splitting the coefficient into a basal part and a soil-evaporation part, and reducing it for water stress, is a different function, treated on the [dual-coefficient adjusted evapotranspiration page](dual-coefficient-adjusted-evapotranspiration.md) and not restated here.
 - The definition does not say how to compute $\mathrm{ET}_o$ from weather data.
 
 ## Depends on
@@ -35,5 +35,6 @@ None.
 
 ## Sources
 
+- R. G. Allen, L. S. Pereira, D. Raes and M. Smith, *Crop Evapotranspiration: Guidelines for Computing Crop Water Requirements*, FAO Irrigation and Drainage Paper 56, 1998, [Chapter 5, “Crop coefficient approach”](https://www.fao.org/4/x0490e/x0490e0a.htm): the four crop characteristics integrated in $K_c$.
 - R. G. Allen, L. S. Pereira, D. Raes and M. Smith, *Crop Evapotranspiration: Guidelines for Computing Crop Water Requirements*, FAO Irrigation and Drainage Paper 56, 1998, [Chapter 6, eq. 58 and Table 12](https://www.fao.org/4/x0490e/x0490e0b.htm).
 - R. G. Allen, L. S. Pereira, D. Raes and M. Smith, *Crop Evapotranspiration: Guidelines for Computing Crop Water Requirements*, FAO Irrigation and Drainage Paper 56, 1998, [Chapter 1, ET concepts (crop evapotranspiration under standard conditions)](https://www.fao.org/4/x0490e/x0490e04.htm).
