@@ -89,7 +89,6 @@ theorem_wanted tendsto_coveredCount_div_of_coprimeDisjoint {t : ℕ}
           S.Nonempty ∧ ∀ i ∈ S, ∀ j ∈ S, i ≠ j → Nat.Coprime (d i) (d j)),
         (-1 : ℝ) ^ (S.card + 1) / ∏ i ∈ S, (d i : ℝ)))
 
-
 /-- **Proposition 4.2**: for distinct primes `p, q` and
 `k ≥ 1`, `q p ^ k` is non-intersecting if and only if
 `k = 1` or `p > 2`, and every CD congruence set of
