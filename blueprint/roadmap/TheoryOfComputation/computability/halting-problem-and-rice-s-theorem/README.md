@@ -8,6 +8,8 @@
 - [Mapping reductions are computed by multi-stack machines](many-one-reducible-iff-exists-tm2.md)
 - [Decidability transfers along mapping reductions](tm2-decidable-of-many-one-reducible.md)
 - [Recognizability transfers along mapping reductions](tm2-recognizable-of-many-one-reducible.md)
+- [m-complete for the recursively enumerable sets](many-one-complete.md)
+- [1-complete for the recursively enumerable sets](one-one-complete.md)
 - [Rice's theorem for partial recursive codes](not-tm2-decidable-of-nontrivial.md)
 - [Rice's theorem for languages](not-tm2-decidable-language.md)
 - [Acceptance by a code](accepts.md)
