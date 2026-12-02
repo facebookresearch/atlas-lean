@@ -55,7 +55,6 @@ public import MathlibExt.GameTheory.SnortAlmostOppositionStrategy
 public import MathlibExt.GameTheory.SnortKnightGraph
 public import MathlibExt.GameTheory.SnortOppositionStrategy
 public import MathlibExt.GraphTheory.SnortOppositionsExistsLargeTreeSnortSecondPlayerWins
-public import MathlibExt.GameTheory.SnortRookGraph
 
 namespace MetaMathlibExt
 
