@@ -94,20 +94,21 @@ theorem finitelyGentlyExplosive_of_consistencyOperator (cons : F → F)
     FinitelyGentlyExplosive entails neg (fun a => {cons a}) :=
   ⟨fun _ => Set.finite_singleton _, h.2⟩
 
-/-- Two consequence relations preserve the same positive fragment if the negation-free
-formulas agree and all consequences with premises and conclusion in that fragment agree. The
-ambient type is a common container for formulas of the two languages. -/
-def PositivelyPreserving (other : Set F → F → Prop) (positive₁ positive₂ : Set F) : Prop :=
-  positive₁ = positive₂ ∧ ∀ Γ ⊆ positive₁, ∀ a ∈ positive₁, entails Γ a ↔ other Γ a
+/-- Two logics positively preserve the same fragment when they agree on consequences in it.
+The embeddings present the common type `P` of negation-free formulas in the respective
+languages. Only positive premises and conclusions are compared. -/
+def PositivelyPreserving {B P : Type*} (base : Set B → B → Prop) (left : P ↪ F)
+    (right : P ↪ B) : Prop :=
+  ∀ (Γ : Set P) (a : P), entails (left '' Γ) (left a) ↔ base (right '' Γ) (right a)
 
 /-- A unary consistency presentation of a C-system over a nonparaconsistent base logic.
-`operators` is the set of unary operations actually expressible in the object language
-(primitive or derived), not the set of all functions on formulas. Positive formulas live in
-one common syntax so that agreeing on them has its literal meaning. -/
-def IsCSystemWithConsistencyOver (base : Set F → F → Prop) (baseNeg : F → F)
-    (operators : Set (F → F)) (positive basePositive : Set F) : Prop :=
+`operators` consists of the unary operations expressible in the object language (primitive or
+ derived). The base's negation and paraconsistency are evaluated on its own type of formulas,
+which need not contain every formula of the extension. -/
+def IsCSystemWithConsistencyOver {B P : Type*} (base : Set B → B → Prop) (baseNeg : B → B)
+    (operators : Set (F → F)) (left : P ↪ F) (right : P ↪ B) : Prop :=
   (∃ cons ∈ operators, IsLFI entails neg (fun a => {cons a})) ∧
-    ¬ Paraconsistent base baseNeg ∧ PositivelyPreserving entails base positive basePositive
+    ¬ Paraconsistent base baseNeg ∧ PositivelyPreserving entails base left right
 
 /-- The derived consistency formula `(a → ⊥) ∨ (¬a → ⊥)` makes contradictions explosive:
 reason by cases on its two implications and use the bottom particle in each case. `casesOr`,
