@@ -23,3 +23,7 @@
 - [Accessibility percolation on trees](accessibility-percolation-on-trees/README.md)
 - [Limit laws for accessible path counts](limit-laws-for-accessible-path-counts/README.md)
 - [Open quasispecies systems](open-quasispecies-systems/README.md)
+
+## Further mathematical reading
+
+- [Mutation input, fixation and substitution rates](molecular-evolution-reading-guide.md)
