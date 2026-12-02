@@ -14,11 +14,11 @@ public import Mathlib.Data.Nat.ModEq
 # The sign of two additive shares from a comparison
 
 For `2 ≤ ℓ`, let `a` be congruent to `a₀ + a₁` modulo `2 ^ ℓ`. Its top bit is the XOR of the
-shares' top bits and the carry from their lower `ℓ - 1` bits. One strict unsigned comparison
-of `2 ^ (ℓ - 1) - 1 - x₀` with `x₁`, where `x₀` and `x₁` are those low parts, gives the
-carry. Given XOR shares of that comparison, the two local outputs reconstruct DReLU: true for
-nonnegative two's-complement values, including zero. This is arithmetic correctness, not a
-construction or a security proof of the comparison protocol.
+shares' top bits and the carry from their lower `ℓ - 1` bits. Write `x_b = lowBits ℓ a_b`.
+One strict comparison gives the carry: `c₀ ⊕ c₁ = [2 ^ (ℓ - 1) - 1 - x₀ < x₁]`, where `c₀`
+and `c₁` are its Boolean shares. Equality gives no carry. The two local outputs reconstruct
+DReLU: true for nonnegative two's-complement values, including zero. This is arithmetic
+correctness, not a construction or a security proof of the comparison protocol.
 
 Source: Rathee et al., *CrypTFlow2: Practical 2-Party Secure Inference*,
 [§3.2, Algorithm 2](https://arxiv.org/abs/2010.06457v1).
@@ -165,9 +165,9 @@ theorem drelu_add {ℓ : ℕ} (hℓ : 2 ≤ ℓ) (a₀ a₁ : ℕ) :
     drelu ℓ (a₀ + a₁) = (true ^^ (msb ℓ a₀ ^^ msb ℓ a₁ ^^ lowCarry ℓ a₀ a₁)) := by
   rw [Bool.true_xor, drelu_eq_not_msb (by omega), msb_add hℓ]
 
-/-- For `ℓ ≥ 2`, suppose `a` is the sum of the shares modulo `2 ^ ℓ`, and `c₀`, `c₁` XOR
-to the comparison of the complemented first low part with the second low part. Then the two
-local outputs (top bit XOR comparison share XOR party index) XOR to DReLU of `a`. -/
+/-- For `ℓ ≥ 2`, let `a` be congruent to `a₀ + a₁` modulo `2 ^ ℓ` and let `x_b = lowBits ℓ a_b`.
+If `c₀ ⊕ c₁ = [2 ^ (ℓ - 1) - 1 - x₀ < x₁]`, the two local outputs `msb ℓ a_b ⊕ c_b ⊕ b`
+XOR to DReLU of `a`. -/
 theorem reconstruct_drelu {ℓ a a₀ a₁ : ℕ} (hℓ : 2 ≤ ℓ) (ha : a ≡ a₀ + a₁ [MOD 2 ^ ℓ])
     {c₀ c₁ : Bool} (hc : (c₀ ^^ c₁) = decide (2 ^ (ℓ - 1) - 1 - lowBits ℓ a₀ < lowBits ℓ a₁)) :
     ((msb ℓ a₀ ^^ c₀ ^^ false) ^^ (msb ℓ a₁ ^^ c₁ ^^ true)) = drelu ℓ a := by
