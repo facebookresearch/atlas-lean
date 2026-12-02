@@ -79,6 +79,9 @@ each $0 \le i \le t$, so that $M$ has $m = b_0 + \dots + b_t$ elements. Then the
 vn-arrangements of $M$, that is, orderings $(v_1, \dots, v_m)$ of $M$ with $v_{j+1} - v_j \le 1$
 for all $j$, is $\prod_{i=0}^{t-1} \binom{b_i + b_{i+1}}{b_i}$.
 
+Zero multiplicities are allowed. When $t = 0$, the multiset has only copies of zero and
+has one arrangement, even when it is empty; the product is then empty and equals $1$.
+
 Source: Michael Neubauer and Harmony Vargas, *Diagonal Sequences of Integer Partitions*,
 INTEGERS 25 (2025), Article A60, Proposition 6. -/
 public theorem_wanted vnArrangementCount_one_eq_prod (t : ℕ) (b : ℕ → ℕ) :
