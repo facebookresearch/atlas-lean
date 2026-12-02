@@ -25,10 +25,7 @@ that entered it one transit time earlier,
 $$H(x_L, t) = H(x_0, t - \tau(t)), \qquad \text{where } \tau(t) \text{ is defined by } \int_{t - \tau(t)}^{t} U(s) \, ds = L,$$
 
 while, as long as $\int_0^t U(s) \, ds < L$, the outlet carries initial data, $H(x_L, t) = H(x_L, 0)$ when the initial
-hematocrit of the vessel is spatially uniform, which this page assumes. The vessel-averaged
-hematocrit $\bar H(t) = L^{-1} \int_{x_0}^{x_L} H(x, t) \, dx$ then satisfies
-
-$$\frac{d \bar H}{d t} = \frac{U(t)}{L} \big[ H(x_0, t) - H(x_L, t) \big].$$
+hematocrit of the vessel is spatially uniform, which this page assumes.
 
 This page states the transport rule only for flows whose direction does not change in time; a vessel in which the
 velocity changes sign is not covered by this page.
@@ -64,6 +61,15 @@ imposed between each inlet and the outlet. The **three-node network model** is t
 pressures, the six flows and the hematocrit in each vessel, with splitting functions $F$ at the node joining vessels 2, 3
 and 5 (ratio $Q_3 / Q_2$) and $F^*$ at the node joining vessels 1, 3 and 4 (ratio $Q_3 / Q_1$), whichever node the flow in
 vessel 3 leaves.
+
+## Remarks
+
+Background from the source, not part of the definition.
+
+The vessel-averaged
+hematocrit $\bar H(t) = L^{-1} \int_{x_0}^{x_L} H(x, t) \, dx$ then satisfies
+
+$$\frac{d \bar H}{d t} = \frac{U(t)}{L} \big[ H(x_0, t) - H(x_L, t) \big].$$
 
 In the source the viscosity is the in vivo law of Pries et al. (1994) and the splitting function is the empirical rule of
 Pries et al. (1989), which sends no red cells into a daughter whose flow fraction is below a skimming threshold. With

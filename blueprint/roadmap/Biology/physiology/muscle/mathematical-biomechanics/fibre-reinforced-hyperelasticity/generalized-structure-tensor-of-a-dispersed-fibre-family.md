@@ -8,22 +8,25 @@ $$\int_0^\pi \rho(\Theta) \sin \Theta \, d\Theta = 2 .$$
 
 The **dispersion parameter** and the **generalized structure tensor** of the family are
 
-$$\kappa = \frac{1}{4} \int_0^\pi \rho(\Theta) \sin^3 \Theta \, d\Theta, \qquad \mathbf{H} = \kappa \mathbf{I} + (1 - 3\kappa) \, \mathbf{a}_0 \otimes \mathbf{a}_0,$$
+$$\kappa = \frac{1}{4} \int_0^\pi \rho(\Theta) \sin^3 \Theta \, d\Theta, \qquad \mathbf{H} = \kappa \mathbf{I} + (1 - 3\kappa) \, \mathbf{a}_0 \otimes \mathbf{a}_0 .$$
 
-and $\mathbf{H} : \mathbf{I} = 1$. The parameter $\kappa$ describes the fibre distribution in an integral sense, its degree of
-anisotropy. Its two limiting cases are:
+## Remarks
 
-- the isotropic distribution, $\rho \equiv 1$, has $\kappa = \tfrac{1}{3}$;
-- in the ideal-alignment limit along $\mathbf{a}_0$, described by the source with a Dirac distribution rather than an
-  integrable density, $\kappa = 0$ and $\mathbf{H} = \mathbf{a}_0 \otimes \mathbf{a}_0$.
+These remarks are background from the source; they are not part of the definition.
 
-A standard example is the transversely isotropic, $\pi$-periodic von Mises distribution with concentration parameter
-$b > 0$, normalized as above:
+- $\mathbf{H} : \mathbf{I} = 1$.
 
-$$\rho(\Theta) \propto \exp\bigl[ b \bigl( \cos(2\Theta) + 1 \bigr) \bigr] .$$
+- The parameter $\kappa$ describes the fibre distribution in an integral sense, its degree of anisotropy. The isotropic
+    distribution, $\rho \equiv 1$, has $\kappa = \tfrac{1}{3}$. In the ideal-alignment limit along $\mathbf{a}_0$, described by the
+    source with a Dirac distribution rather than an integrable density, $\kappa = 0$ and $\mathbf{H} = \mathbf{a}_0 \otimes \mathbf{a}_0$.
 
-As $b \to 0$, $\rho \to 1$, so the isotropic case is the limit $b \to 0$; ideal alignment is the limit $b \to \infty$. For
-this family the dispersion parameter lies in $[0, \tfrac{1}{3}]$.
+- A standard example is the transversely isotropic, $\pi$-periodic von Mises distribution with concentration parameter
+    $b > 0$, normalized as above:
+
+    $$\rho(\Theta) \propto \exp\bigl[ b \bigl( \cos(2\Theta) + 1 \bigr) \bigr] .$$
+
+    As $b \to 0$, $\rho \to 1$, so the isotropic case is the limit $b \to 0$; ideal alignment is the limit $b \to \infty$. For
+    this family the dispersion parameter lies in $[0, \tfrac{1}{3}]$.
 
 ## Depends on
 

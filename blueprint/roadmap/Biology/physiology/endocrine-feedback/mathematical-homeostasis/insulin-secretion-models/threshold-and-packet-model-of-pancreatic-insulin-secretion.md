@@ -10,7 +10,13 @@ and at a firing time $B_n$ jumps to $R_n$ and $J_n$ to $0$, the unit releasing t
 
 $$\mathrm{ISR}(t)=\sum_{n=1}^{N}J_n(t^-)\,\delta_{\text{fire},n}(t),$$
 
-with $\delta_{\text{fire},n}$ a unit impulse at each firing time of unit $n$. If $G(t)\to G_b>0$, then
+with $\delta_{\text{fire},n}$ a unit impulse at each firing time of unit $n$.
+
+## Remarks
+
+Background from the source, not part of the definition.
+
+If $G(t)\to G_b>0$, then
 
 $$D_n(t)\to\frac{\rho_n}{k_n}\,\frac{G_b^{\gamma_n}}{G_b^{\gamma_n}+\Gamma_n^{\gamma_n}}+\bar D_n .$$
 

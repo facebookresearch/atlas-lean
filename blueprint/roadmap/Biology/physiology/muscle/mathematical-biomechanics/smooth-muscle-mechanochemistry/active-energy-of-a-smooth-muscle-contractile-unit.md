@@ -31,6 +31,6 @@ $$\Psi_a = \int P_f \, d\lambda_f = \frac{\mu_a}{2} (n_C + n_D) \bigl( \lambda_f
 
 ## Sources
 
-- S.-I. Murtada, M. Kroon and G. A. Holzapfel, "Modeling the dispersion effects of contractile fibers in smooth muscles", *Journal of the Mechanics and Physics of Solids* 58 (2010), 2065–2082, <https://doi.org/10.1016/j.jmps.2010.09.003>, pp. 2066–2068: Section 3.1, equations (4)–(8), with Figure 3 for the geometry of the unit and the split (3) of the energy into active and passive parts. That section reviews the authors' earlier model of a contractile unit, which this page states; it is background to the paper's own contribution. The positivity conditions are this page's.
+- S.-I. Murtada, M. Kroon and G. A. Holzapfel, "Modeling the dispersion effects of contractile fibers in smooth muscles", *Journal of the Mechanics and Physics of Solids* 58 (2010), 2065–2082, <https://doi.org/10.1016/j.jmps.2010.09.003>, pp. 2066–2068: Section 3.1, equations (4)–(8), with (6) including its factor 2 as printed, with Figure 3 for the geometry of the unit and the split (3) of the energy into active and passive parts. That section reviews the authors' earlier model of a contractile unit, which this page states; it is background to the paper's own contribution. The positivity conditions are this page's.
 
     The model's extension to contractile units dispersed about a mean direction, which is the paper's main topic, and its evolution law for $\overline{u}_{rs}$ are not stated here.

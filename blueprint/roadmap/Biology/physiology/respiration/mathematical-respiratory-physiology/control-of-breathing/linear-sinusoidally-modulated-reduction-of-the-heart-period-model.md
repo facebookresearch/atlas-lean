@@ -9,7 +9,13 @@ $$\frac{dx}{dt} = -S_1 (x - x_0) + b_1 y, \qquad \frac{dy}{dt} = -S_2 (y - y_0) 
 where $x_0 = T_{L0} - S_M/S_1$, $b_1 = c_0$, $y_0 = C_{VN0} + c_2 k_2/S_2 - c_3 \gamma\delta/(4 S_2)$ and
 $b_2 = -c_3\gamma\delta^2/(4 V_c R_s)$, with the constants of the minimal model, $S_1 \ne 0$, $S_2 \ne 0$ and
 $V_c, R_s, \delta > 0$ (page restriction, needed for these expressions to be defined), a real amplitude $d$ and a modulation
-frequency $\omega > 0$. The source notes that $\gamma < 0$ and $b_2 > 0$ for its parameters. The sinusoidal term stands for
+frequency $\omega > 0$.
+
+## Remarks
+
+Background from the source, not part of the definition.
+
+The source notes that $\gamma < 0$ and $b_2 > 0$ for its parameters. The sinusoidal term stands for
 the simplest form of respiratory modulation of the vagal signal, central and peripheral together.
 
 The source's closed-form amplitude of the long-term heart-period oscillation of this system (its Equations (8)–(9)) is

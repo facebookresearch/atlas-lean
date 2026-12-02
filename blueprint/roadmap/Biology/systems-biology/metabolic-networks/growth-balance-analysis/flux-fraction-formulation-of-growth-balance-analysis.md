@@ -4,7 +4,7 @@ Growth balance analysis describes a balanced exponentially growing cell by mass-
 
 **Setting.** A growth balance analysis model is a triple $(M,\tau,\rho)$ with a fixed environment $x$.
 
-- $M$ is a real matrix with rows indexed by internal reactants $i$ and columns by reactions $j$ (transport reactions $s$, enzymatic reactions $e$, and one ribosome reaction $r$). Its rows split into metabolites $m$ and one row $a$ for total protein, with $M^a_j=0$ for $j\ne r$ and $M^a_r>0$. Write $\gamma_j=\sum_iM^i_j$ for the column sums, with $\gamma_r=\gamma_e=0$ for ribosome and enzymatic reactions and $\gamma_s$ possibly nonzero for transport reactions.
+- $M$ is a real matrix with rows indexed by internal reactants $i$ and columns by reactions $j$ (transport reactions $s$, enzymatic reactions $e$, and one ribosome reaction $r$). Its rows split into metabolites $m$ and one row $a$ for total protein, with $M^a_j=0$ for $j\ne r$ and $M^a_r>0$. Write $\gamma_j=\sum_iM^i_j$ for the column sums, with $\gamma_r=\gamma_e=0$ for ribosome and enzymatic reactions and $\gamma_s\ne0$ for every transport reaction $s$ (the source's Eq. (2)).
 - $\tau=(\tau_j)$ are turnover-time functions $\tau_j(c,x)$ of the internal reactant concentrations $c$, each nonzero where defined.
 - $\rho>0$ is the total internal mass concentration.
 

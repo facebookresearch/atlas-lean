@@ -8,14 +8,19 @@ Suppose the material has a preferred (fibre) direction, the unit vector $\mathbf
 
 $$I_1 = \operatorname{tr} \mathbf{C}, \qquad I_2 = \tfrac{1}{2} \bigl[ I_1^2 - \operatorname{tr}(\mathbf{C}^2) \bigr], \qquad I_4 = \mathbf{M} \cdot (\mathbf{C} \mathbf{M}), \qquad I_5 = \mathbf{M} \cdot (\mathbf{C}^2 \mathbf{M}) .$$
 
-With $\mathbf{m} = \mathbf{F} \mathbf{M}$, the invariant $I_4 = \mathbf{m} \cdot \mathbf{m}$ is the square of the stretch in the direction
-$\mathbf{M}$. For two fibre families with reference mean directions $\mathbf{a}_{01}$ and $\mathbf{a}_{02}$, the
+For two fibre families with reference mean directions $\mathbf{a}_{01}$ and $\mathbf{a}_{02}$, the
 corresponding invariants are $I_{4i} = \mathbf{C} : (\mathbf{a}_{0i} \otimes \mathbf{a}_{0i})$, $i = 1, 2$.
 
 The **isochoric (distortional) part** of the deformation is $\overline{\mathbf{F}} = J^{-1/3} \mathbf{F}$, with
 $\det \overline{\mathbf{F}} = 1$. The modified tensor and invariants are
 
 $$\overline{\mathbf{C}} = J^{-2/3} \mathbf{C}, \qquad \overline I_1 = J^{-2/3} I_1, \qquad \overline I_{4i} = J^{-2/3} I_{4i} .$$
+
+## Remarks
+
+These remarks are background from the source; they are not part of the definition.
+
+- With $\mathbf{m} = \mathbf{F} \mathbf{M}$, the invariant $I_4 = \mathbf{m} \cdot \mathbf{m}$ is the square of the stretch in the direction $\mathbf{M}$.
 
 ## Depends on
 

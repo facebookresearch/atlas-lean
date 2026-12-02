@@ -9,14 +9,23 @@ has stiffness
 
 $$E = \frac{dF}{dx} = k \quad \text{(linear springs)}, \qquad \text{or} \qquad E = k + 2b\,|x| \quad \text{(nonlinear springs)},$$
 
-with constants $k > 0$ and $b \ge 0$; in the source $b/k = 10$ and $k$ is $100$ times larger in the airway wall than in the
-parenchyma. Airway contraction is imposed by decreasing the zero-load lengths of the airway-wall springs in small steps
-until a target reduction of airway area is reached, the network being re-equilibrated at each step. The source
-computes the additional stresses caused by contraction as if the initial configuration were unstressed, which, by
-superposition, gives the same normalized stresses and strains as the prestressed network when the springs are linear. For a parenchymal
+with constants $k > 0$ and $b \ge 0$. Airway contraction is imposed by decreasing the zero-load lengths of the airway-wall springs in small steps
+until a target reduction of airway area is reached, the network being re-equilibrated at each step. For a parenchymal
 point at distance $r$ from the airway centroid after contraction, its normalized displacement is $\Delta r / \Delta r_{max}$,
 where $\Delta r$ is its displacement and $\Delta r_{max} \ne 0$ the average displacement of the airway wall, and its
-normalized distance is $r/D$ (the conditions $L > 0$, $0 < D < L$ and $\Delta r_{max} \ne 0$ are page restrictions). The source compares this network with a triangular spring network and a linear elastic continuum of the
+normalized distance is $r/D$ (the conditions $L > 0$, $0 < D < L$ and $\Delta r_{max} \ne 0$ are page restrictions).
+
+## Remarks
+
+Background from the source, not part of the definition.
+
+In the source $b/k = 10$ and $k$ is $100$ times larger in the airway wall than in the parenchyma.
+
+The source
+computes the additional stresses caused by contraction as if the initial configuration were unstressed, which, by
+superposition, gives the same normalized stresses and strains as the prestressed network when the springs are linear.
+
+The source compares this network with a triangular spring network and a linear elastic continuum of the
 same dimensions, for which the normalized radial displacement $X$ as a function of $Y = r/D$ has the form
 $X = A/Y + B\,Y$ with constants $A$ and $B$.
 

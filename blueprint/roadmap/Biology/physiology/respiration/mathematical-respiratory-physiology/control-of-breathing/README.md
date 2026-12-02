@@ -11,5 +11,5 @@ model below, the source reports from simulations and bifurcation analysis that n
 spontaneously from hypoxia (autoresuscitation); these are numerical results of the model.
 
 - [Minimal model of heart period and vagal tone](minimal-model-of-heart-period-and-vagal-tone.md)
-- [Linear sinusoidally modulated reduction of the heart-period model](amplitude-of-the-heart-period-oscillation-in-the-linearized-vagal-model.md)
+- [Linear sinusoidally modulated reduction of the heart-period model](linear-sinusoidally-modulated-reduction-of-the-heart-period-model.md)
 - [Closed-loop model of respiratory rhythm, lung oxygen and chemosensory feedback](closed-loop-model-of-respiratory-rhythm-lung-oxygen-and-chemosensory-feedback.md)

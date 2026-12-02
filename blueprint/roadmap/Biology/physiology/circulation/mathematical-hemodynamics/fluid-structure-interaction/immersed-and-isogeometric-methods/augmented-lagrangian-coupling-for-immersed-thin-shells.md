@@ -31,6 +31,10 @@ $$B_2(w_2, u_2) - F_2(w_2) - \int_{\Gamma_t} w_2 \cdot (\lambda_n n_2) \, d\Gamm
 
 $$\int_{\Gamma_t} \delta \lambda_n \, n_2 \cdot (u_1 - u_2) \, d\Gamma = 0 .$$
 
+## Remarks
+
+Background from the source, not part of the definition.
+
 The multiplier acts as a normal traction that can balance a pressure jump across the shell without large velocity
 differences, while the tangential part of the constraint is enforced by the penalty alone, which lets the flow slip
 on the shell. This is the thin-shell form of an augmented Lagrangian framework in which the kinematic constraint

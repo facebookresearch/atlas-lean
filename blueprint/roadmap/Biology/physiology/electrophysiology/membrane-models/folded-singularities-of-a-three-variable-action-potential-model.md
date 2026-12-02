@@ -4,12 +4,8 @@
 
 $$C_m\frac{dV}{dt} = -G_{Ca}\,d_\infty(V)\,f\,(V - E_{Ca}) - G_K\,x\,(V - E_K) =: h(V, f, x), \qquad \frac{df}{dt} = \frac{f_\infty(V) - f}{\tau_f} =: g_1(V, f, x), \qquad \frac{dx}{dt} = \frac{x_\infty(V) - x}{\tau_x} =: g_2(V, f, x),$$
 
-with $y_\infty(V) = 1/\big(1 + e^{(V - VT_y)/k_y}\big)$ for $y = d, f, x$. The default parameter values are
-$C_m = 1$, $E_{Ca} = 100$, $G_{Ca} = 0.025$, $E_K = -80$, $G_K = 0.04$, $VT_f = -20$, $k_f = 8.6$, $\tau_f = 80$,
-$VT_x = -40$, $k_x = -5$, $\tau_x = 300$, $VT_d = -35$ and $k_d = -6.24$ (units of $\mu$F/cm², mV, mS/cm² and ms).
-Table 1 prints the unit of $k_d$ as "-mV" rather than "mV"; this page records the value $-6.24$ as printed and
-does not resolve the extra sign in the unit. For the model family, this page requires $C_m,\tau_f,\tau_x>0$ and
-$k_d,k_f,k_x\ne0$, so the time derivatives and sigmoid formulas are defined; these are page restrictions satisfied by the default values.
+with $y_\infty(V) = 1/\big(1 + e^{(V - VT_y)/k_y}\big)$ for $y = d, f, x$. For the model family, this page requires $C_m,\tau_f,\tau_x>0$ and
+$k_d,k_f,k_x\ne0$, so the time derivatives and sigmoid formulas are defined; these are page restrictions.
 The source takes this model from earlier work. What this page defines is the source's (1, 2)-fast–slow analysis of
 it, in which $V$ is fast and both $f$ and $x$ are slow.
 
@@ -19,13 +15,12 @@ $C_0 = \{(V, f, x) : h(V, f, x) = 0\}$. The source writes $C_0$ as the graph (it
 
 $$f = f(V, x) = -\frac{G_K\,x\,(V - E_K)}{G_{Ca}\,d_\infty(V)\,(V - E_{Ca})};$$
 
-this page uses the graph with $G_{Ca} > 0$ (met by the default value) and only where $V \ne E_{Ca}$, where the quotient
+this page uses the graph with $G_{Ca} > 0$ and only where $V \ne E_{Ca}$, where the quotient
 is defined (page restrictions).
 
 The attracting part of $C_0$ is where $\partial h/\partial V < 0$ and the repelling part is where
 $\partial h/\partial V > 0$. The fold curves are
-$F = \{h = 0,\ \partial h/\partial V = 0,\ \partial^2 h/\partial V^2 \ne 0\}$. For the default parameters the source finds
-that $C_0$ consists of two attracting sheets and one repelling sheet separated by two fold curves (its Eq. (6)).
+$F = \{h = 0,\ \partial h/\partial V = 0,\ \partial^2 h/\partial V^2 \ne 0\}$.
 
 **Reduced and desingularized systems.** On $C_0$ the slow flow is $0 = h$, $df/dt = g_1$, $dx/dt = g_2$. The
 analysis below uses the chart $\{V \ne E_{Ca}\}$, in which $C_0$ is the graph $f = f(V, x)$ and $(V, x)$ are
@@ -38,8 +33,7 @@ for the rescaling is not adopted here) and obtains the desingularized system
 
 $$\frac{dV}{dt_d} = \frac{\partial h}{\partial f}g_1 + \frac{\partial h}{\partial x}g_2, \qquad \frac{dx}{dt_d} = -\frac{\partial h}{\partial V}g_2 ,$$
 
-defined on the chart, fold curves included. The source states that its flow is equivalent to the slow flow on the attracting
-sheets and reversed on the repelling sheet.
+defined on the chart, fold curves included.
 
 **Folded singularities.** Two types of equilibria considered here in the chart $\{V \ne E_{Ca}\}$ are ordinary
 and folded singularities; no exhaustive classification of degenerate points is asserted. The ordinary singularities,
@@ -49,6 +43,25 @@ is a *folded node*, *folded saddle* or *folded focus* when the eigenvalues $\lam
 the desingularized system at $p_*$ are, respectively, real with $\lambda_1\lambda_2 > 0$, real with
 $\lambda_1\lambda_2 < 0$, or complex conjugates (the source writes $\lambda_1, \lambda_2 \in \mathbb{C}$ with
 $\bar\lambda_1 = \lambda_2$; this page reads the focus case as nonreal, so that the three cases are disjoint).
+
+## Remarks
+
+Background from the source, not part of the definition.
+
+The default parameter values are
+$C_m = 1$, $E_{Ca} = 100$, $G_{Ca} = 0.025$, $E_K = -80$, $G_K = 0.04$, $VT_f = -20$, $k_f = 8.6$, $\tau_f = 80$,
+$VT_x = -40$, $k_x = -5$, $\tau_x = 300$, $VT_d = -35$ and $k_d = -6.24$ (units of $\mu$F/cm², mV, mS/cm² and ms).
+Table 1 prints the unit of $k_d$ as "-mV" rather than "mV"; this page records the value $-6.24$ as printed and
+does not resolve the extra sign in the unit.
+
+The default values satisfy these restrictions, and the default value of $G_{Ca}$ is positive.
+
+
+For the default parameters the source finds
+that $C_0$ consists of two attracting sheets and one repelling sheet separated by two fold curves (its Eq. (6)).
+
+The source states that its flow is equivalent to the slow flow on the attracting
+sheets and reversed on the repelling sheet.
 
 **Findings.** The source finds, by computation for the default parameters, that the desingularized system has a
 folded node. It then explains early afterdepolarizations as mixed-mode oscillations organized by that folded node

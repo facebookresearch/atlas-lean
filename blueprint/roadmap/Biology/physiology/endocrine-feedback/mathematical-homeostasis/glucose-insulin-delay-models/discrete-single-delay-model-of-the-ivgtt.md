@@ -12,6 +12,10 @@ for $t>0$, with the history and initial data
 
 $$G(t)=G_b\ \ (t<0),\qquad G(0)=G_b+G_\Delta,\qquad I(0)=I_b+I_{\Delta G}\,G_\Delta .$$
 
+## Remarks
+
+Background from the source, not part of the definition.
+
 The case $\gamma=0$ is the source's case of a pancreas that does not respond to variations of circulating glucose. The bolus enters through the initial values, as the source describes them: $G_b+G_\Delta$ is the glucose concentration after the injected bolus, and $I_{\Delta G}G_\Delta$ is the immediate first-phase insulin response. The source derives from the steady-state condition at baseline the two relations
 
 $$T_{gh}=K_{xgI}\,I_b\,G_b\,V_g,\qquad T_{igmax}=K_{xi}\,I_b\,V_i\,\frac{1+(G_b/G^*)^{\gamma}}{(G_b/G^*)^{\gamma}} .$$

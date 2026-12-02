@@ -16,10 +16,13 @@ with $\partial_n$ the outward normal derivative. For its solution $v$, the *spat
 $$\bar v = \frac{1}{|\Omega|}\int_\Omega v(x)\,dx .$$
 
 The definition presupposes that the problem has exactly one solution, as the source assumes; this page does not
-prove it. The source studies $v$ and $\bar v$ when the windows are arcs of length $\varepsilon l_j$, with fixed positive
-length scales $l_j$ and $\varepsilon \to 0^+$.
+prove it.
 
 ## Context
+
+The source studies narrow-window asymptotics, including the regime of well-separated windows of length
+$\varepsilon l_j$, with fixed positive length scales $l_j$ and $\varepsilon \to 0^+$. That separation describes an
+asymptotic regime, not an additional restriction on the mixed boundary-value problem defined above.
 
 In the source, $\partial\Omega_a$ is absorbing and $\partial\Omega_r$ reflecting for a Brownian particle with
 diffusion coefficient $D$; $v(x)$ is called its mean first passage time from $x$, and $\bar v$ the average mean first
@@ -42,4 +45,4 @@ identity between its expected hitting time of $\partial\Omega_a$ and $v$.
 
 ## Sources
 
-- S. Pillay, M. J. Ward, A. Peirce and T. Kolokolnikov, "An asymptotic analysis of the mean first passage time for narrow escape problems: Part I: Two-dimensional domains", *Multiscale Modeling & Simulation* 8(3) (2010), 803–835, <https://doi.org/10.1137/090752511>. Published version: Section 1, Eqs. (1.1)–(1.2), journal pages 803–804.
+- S. Pillay, M. J. Ward, A. Peirce and T. Kolokolnikov, "An asymptotic analysis of the mean first passage time for narrow escape problems: Part I: Two-dimensional domains", *Multiscale Modeling & Simulation* 8(3) (2010), 803–835, <https://doi.org/10.1137/090752511>. Published version: Section 1, Eqs. (1.1)–(1.2), journal pages 803–804, including the well-separated-window regime described after (1.1).

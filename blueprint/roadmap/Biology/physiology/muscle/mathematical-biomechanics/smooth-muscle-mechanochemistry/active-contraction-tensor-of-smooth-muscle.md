@@ -15,18 +15,24 @@ active part is
 
 $$\mathbf{F}_a = \lambda_1 \boldsymbol{\Pi}_1 \otimes \boldsymbol{\Pi}^1 + \lambda_2 \boldsymbol{\Pi}_2 \otimes \boldsymbol{\Pi}^2 + \lambda_3 \boldsymbol{\Pi}_3 \otimes \boldsymbol{\Pi}^3, \qquad \lambda_1 = \lambda_2 = \lambda_a .$$
 
-Its determinant is
-
-$$\det \mathbf{F}_a = \frac{(\mathbf{F}_a \boldsymbol{\Pi}_1 \times \mathbf{F}_a \boldsymbol{\Pi}_2) \cdot \mathbf{F}_a \boldsymbol{\Pi}_3}{(\boldsymbol{\Pi}_1 \times \boldsymbol{\Pi}_2) \cdot \boldsymbol{\Pi}_3} = \lambda_1 \lambda_2 \lambda_3 .$$
-
-The tissue is incompressible, $\det \mathbf{F} = \det \mathbf{F}_e = 1$, so the active part also satisfies
-$\det \mathbf{F}_a = 1$. This gives $\lambda_3 = \lambda_a^{-2}$, and
+The tissue is incompressible, $\det \mathbf{F} = \det \mathbf{F}_e = 1$, and the active part also satisfies
+$\det \mathbf{F}_a = 1$, with $\lambda_3 = \lambda_a^{-2}$, so that
 
 $$\mathbf{F}_a = \lambda_a \boldsymbol{\Pi}_1 \otimes \boldsymbol{\Pi}^1 + \lambda_a \boldsymbol{\Pi}_2 \otimes \boldsymbol{\Pi}^2 + \lambda_a^{-2} \boldsymbol{\Pi}_3 \otimes \boldsymbol{\Pi}^3 .$$
 
-Its rate is $\dot{\mathbf{F}}_a = \dfrac{\partial \mathbf{F}_a}{\partial \lambda_a} \dot\lambda_a$, with
+## Remarks
 
-$$\frac{\partial \mathbf{F}_a}{\partial \lambda_a} = \boldsymbol{\Pi}_1 \otimes \boldsymbol{\Pi}^1 + \boldsymbol{\Pi}_2 \otimes \boldsymbol{\Pi}^2 - 2 \lambda_a^{-3} \boldsymbol{\Pi}_3 \otimes \boldsymbol{\Pi}^3 .$$
+These remarks are background from the source; they are not part of the definition.
+
+- The determinant of the active part is
+
+    $$\det \mathbf{F}_a = \frac{(\mathbf{F}_a \boldsymbol{\Pi}_1 \times \mathbf{F}_a \boldsymbol{\Pi}_2) \cdot \mathbf{F}_a \boldsymbol{\Pi}_3}{(\boldsymbol{\Pi}_1 \times \boldsymbol{\Pi}_2) \cdot \boldsymbol{\Pi}_3} = \lambda_1 \lambda_2 \lambda_3 ,$$
+
+    which gives $\lambda_3 = \lambda_a^{-2}$ under $\det \mathbf{F}_a = 1$.
+
+- Its rate is $\dot{\mathbf{F}}_a = \dfrac{\partial \mathbf{F}_a}{\partial \lambda_a} \dot\lambda_a$, with
+
+    $$\frac{\partial \mathbf{F}_a}{\partial \lambda_a} = \boldsymbol{\Pi}_1 \otimes \boldsymbol{\Pi}^1 + \boldsymbol{\Pi}_2 \otimes \boldsymbol{\Pi}^2 - 2 \lambda_a^{-3} \boldsymbol{\Pi}_3 \otimes \boldsymbol{\Pi}^3 .$$
 
 ## Depends on
 

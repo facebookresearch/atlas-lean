@@ -10,7 +10,7 @@ length; the source of that length computes the efficiency numerically for planar
 acini are more efficient. For the alveolated-acinus oxygen model whose blood equation is stated below, the source reports
 from simulations that oxygen partial pressure varies little within a healthy acinus.
 
-- [Per-branch transport equations of oxygen and carbon dioxide in a symmetric lung tree](convection-diffusion-model-of-oxygen-and-carbon-dioxide-transport-in-a-symmetric-lung-tree.md)
+- [Per-branch transport equations of oxygen and carbon dioxide in a symmetric lung tree](per-branch-transport-equations-of-oxygen-and-carbon-dioxide-in-a-symmetric-lung-tree.md)
 - [Stationarity condition for minimal ventilation power at fixed oxygen uptake](stationarity-condition-for-minimal-ventilation-power-at-fixed-oxygen-uptake.md)
-- [Unscreened perimeter length and acinus Péclet number](diffusion-screening-model-of-oxygen-uptake-in-the-acinus.md)
-- [Capillary blood oxygen equation of an alveolated-acinus model](oxygen-transport-and-uptake-model-of-an-alveolated-acinus.md)
+- [Unscreened perimeter length and acinus Péclet number](unscreened-perimeter-length-and-acinus-peclet-number.md)
+- [Capillary blood oxygen equation of an alveolated-acinus model](capillary-blood-oxygen-equation-of-an-alveolated-acinus-model.md)

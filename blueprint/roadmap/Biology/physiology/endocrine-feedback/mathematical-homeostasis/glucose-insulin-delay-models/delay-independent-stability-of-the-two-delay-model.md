@@ -2,7 +2,7 @@
 
 In the two-delay glucose–insulin model, a single inequality between the linearization coefficients at the steady state keeps the steady state stable for all positive values of both delays.
 
-**Setting.** Consider the [two-delay glucose–insulin model](two-delay-glucose-insulin-model.md) under the condition giving the unique positive steady state $(G^*,I^*)$, and let
+**Setting.** Consider the [two-delay glucose–insulin model](two-delay-glucose-insulin-model.md) with $\lim_{x\to\infty}f_3(x)>(G_{in}-M_2+M_5)/m_4$, so that it has a [unique positive steady state](unique-positive-steady-state-of-the-two-delay-model.md) $(G^*,I^*)$, and let
 
 $$A=f_2'(G^*)+f_3'(G^*)f_4(I^*)>0,\quad B=f_3(G^*)f_4'(I^*)>0,\quad C=-f_5'(I^*)>0,\quad D=f_1'(G^*)>0 .$$
 
@@ -23,10 +23,12 @@ The condition does not involve the delays. The source also studies delay-depende
 ## Depends on
 
 - [Two-delay glucose–insulin model](two-delay-glucose-insulin-model.md)
+- [Unique positive steady state of the two-delay glucose–insulin model](unique-positive-steady-state-of-the-two-delay-model.md)
 
 ## Proof depends on
 
 - [Two-delay glucose–insulin model](two-delay-glucose-insulin-model.md)
+- [Unique positive steady state of the two-delay glucose–insulin model](unique-positive-steady-state-of-the-two-delay-model.md)
 
 ## Expansion
 

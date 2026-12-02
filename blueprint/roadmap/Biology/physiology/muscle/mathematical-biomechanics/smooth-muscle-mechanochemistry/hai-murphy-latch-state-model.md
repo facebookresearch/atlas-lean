@@ -11,16 +11,21 @@ Their fractions $n_A, n_B, n_C, n_D \ge 0$, with $n_A + n_B + n_C + n_D = 1$, ev
 
 $$\frac{d}{dt} \begin{pmatrix} n_A \\ n_B \\ n_C \\ n_D \end{pmatrix} = \begin{pmatrix} -k_1 & k_2 & 0 & k_7 \\ k_1 & -(k_2 + k_3) & k_4 & 0 \\ 0 & k_3 & -(k_4 + k_5) & k_6 \\ 0 & 0 & k_5 & -(k_6 + k_7) \end{pmatrix} \begin{pmatrix} n_A \\ n_B \\ n_C \\ n_D \end{pmatrix}$$
 
-with rate constants $k_1, \dots, k_7$. The
-phosphorylation rate $k_1$ is set by the calcium-driven myosin light chain kinase. Phosphorylation of attached heads
-proceeds at the same rate, $k_6 = k_1$, and de-phosphorylation is equally fast in the attached and detached states,
+with rate constants $k_1, \dots, k_7$. Phosphorylation of attached heads
+proceeds at the same rate as that of detached heads, $k_6 = k_1$, and de-phosphorylation is equally fast in the attached and detached states,
 $k_5 = k_2$.
 
-Under these equalities, every steady state satisfies
+## Remarks
+
+These remarks are background from the source; they are not part of the definition.
+
+Under the equalities $k_6 = k_1$ and $k_5 = k_2$, every steady state satisfies
 
 $$k_1 = \frac{k_2 (n_B + n_C)}{n_A + n_D} = \frac{k_2 \, \mathrm{Phos}}{1 - \mathrm{Phos}}, \qquad \mathrm{Phos} = n_B + n_C,$$
 
 whenever $n_A + n_D > 0$. This relates the kinase rate to the measured fraction of phosphorylated myosin.
+
+The phosphorylation rate $k_1$ is set by the calcium-driven myosin light chain kinase.
 
 ## Depends on
 

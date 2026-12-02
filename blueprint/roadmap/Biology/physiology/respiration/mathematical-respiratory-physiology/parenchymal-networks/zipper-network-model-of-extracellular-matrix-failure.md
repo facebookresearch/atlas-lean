@@ -15,7 +15,13 @@ right boundary is displaced in steps, and the top and bottom boundary nodes and 
 the configuration is the one obtained by the source's numerical minimization of $E$ (simulated annealing; not
 necessarily a global minimizer), every spring whose strain exceeds its failure threshold is removed, the
 network being re-equilibrated after removals before the next step (so that breaks can cascade). Stress is the derivative
-of $E$ with respect to the imposed strain. In the source the two spring types have $k = 6$ and $k = 2$ and failure strains
+of $E$ with respect to the imposed strain.
+
+## Remarks
+
+Background from the source, not part of the definition.
+
+In the source the two spring types have $k = 6$ and $k = 2$ and failure strains
 $200\%$ and $0.5\%$, $b = 0.1$, with spring constants first drawn in $1 \pm 0.9$ to make the initial cell sizes
 heterogeneous, and enzymatic digestion is represented by weakening or removing springs of one type.
 

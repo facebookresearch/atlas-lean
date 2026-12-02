@@ -12,9 +12,14 @@ $$Q = b_f E_{11}^2 + b_t \bigl( E_{22}^2 + E_{33}^2 + E_{23}^2 + E_{32}^2 \bigr)
 
 The material is fully incompressible, $J = \det \mathbf{F} = 1$. The **energy-derived stress** of the law is
 $\mathbf{T}_W = \partial W / \partial \mathbf{E}$. The source relates the second Piola–Kirchhoff stress
-$\mathbf{T} = J \mathbf{F}^{-1} \boldsymbol{\sigma} \mathbf{F}^{-\mathrm{T}}$ to the energy by $\mathbf{T} = \partial W / \partial \mathbf{E}$ under this constraint,
-and leaves the method of enforcing the constraint, a Lagrange multiplier or a penalty, to the numerical solver. This page
-states no constraint-reaction term and does not identify $\mathbf{T}_W$ with the full stress of the constrained material.
+$\mathbf{T} = J \mathbf{F}^{-1} \boldsymbol{\sigma} \mathbf{F}^{-\mathrm{T}}$ to the energy by $\mathbf{T} = \partial W / \partial \mathbf{E}$ under this constraint.
+This page states no constraint-reaction term and does not identify $\mathbf{T}_W$ with the full stress of the constrained material.
+
+## Remarks
+
+These remarks are background from the source; they are not part of the definition.
+
+- The source leaves the method of enforcing the constraint, a Lagrange multiplier or a penalty, to the numerical solver.
 
 ## Depends on
 

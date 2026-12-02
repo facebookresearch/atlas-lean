@@ -11,8 +11,6 @@ Cauchy stress is
 
 $$\mathbf{T}^{\mathrm{e}} = \beta_0 \mathbf{I} + \beta_1 \mathbf{B} + \beta_{-1} \mathbf{B}^{-1}, \qquad \beta_0 = \frac{2}{J} \bigl( I_2 W_2 + I_3 W_3 \bigr), \qquad \beta_1 = \frac{2}{J} W_1, \qquad \beta_{-1} = -2 J W_2 .$$
 
-In the undeformed state, $\mathbf{B} = \mathbf{I}$ and $I_1 = I_2 = 3$, $I_3 = 1$.
-
 For an incompressible transversely isotropic material with preferred direction $\mathbf{M}$, the strain energy is a
 function $\Psi(I_1, I_2, I_4, I_5)$ of the four [invariants](strain-invariants-of-a-fibre-reinforced-solid.md) of
 $\mathbf{C} = \mathbf{F}^{\mathrm{T}} \mathbf{F}$ for that direction; in this paragraph $I_1 = \operatorname{tr} \mathbf{C}$ and
@@ -23,6 +21,12 @@ $$\boldsymbol{\sigma} = -p \, \mathbf{I} + 2 \psi_1 \mathbf{B} + 2 \psi_2 \bigl(
 
 where $p$ is a hydrostatic pressure. In the description of an incompressible material the hydrostatic pressure is a
 Lagrange multiplier, which the deformation alone does not determine.
+
+## Remarks
+
+These remarks are background from the source; they are not part of the definition.
+
+- In the undeformed state, $\mathbf{B} = \mathbf{I}$ and $I_1 = I_2 = 3$, $I_3 = 1$.
 
 ## Depends on
 

@@ -9,7 +9,7 @@ the sum of the source's elastic power $A^2 S_0^2 T/(2\pi^2 C)$, with passive exp
 $R A^2 S_0^2/2$. Let $A(T) > 0$ be a
 given differentiable function of the period on an open interval (in the source, the amplitude at which the oxygen flow
 computed with its transport model, compare the
-[per-branch transport equations](convection-diffusion-model-of-oxygen-and-carbon-dioxide-transport-in-a-symmetric-lung-tree.md),
+[per-branch transport equations](per-branch-transport-equations-of-oxygen-and-carbon-dioxide-in-a-symmetric-lung-tree.md),
 equals a prescribed value). Then
 
 $$\frac{d}{dT}\,\mathcal P\bigl(A(T), T\bigr) = A(T)\, R\, S_0^2\; G(T), \qquad G(T) = A'(T)\Bigl(1 + \frac{T}{\pi^2 R C}\Bigr) + \frac{A(T)}{2\pi^2 R C},$$

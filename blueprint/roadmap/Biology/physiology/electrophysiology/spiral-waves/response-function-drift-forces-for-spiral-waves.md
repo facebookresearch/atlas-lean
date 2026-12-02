@@ -11,10 +11,9 @@ co-rotating frame, with polar angle $\theta$, the profile $\mathbf U(\rho, \thet
 $\mathbf f(\mathbf U) - \omega\,\partial_\theta\mathbf U + \mathbf D\nabla^2\mathbf U = \mathbf 0$; the page assumes $\mathbf U$ smooth enough for the
 derivatives below.
 
-**Goldstone modes and response functions.** The linearized operator
-$\mathcal L = \mathbf D\nabla^2 - \omega\,\partial_\theta + \partial_{\mathbf u}\mathbf f(\mathbf U)$ has, as the source
-states, critical eigenvalues $\lambda_n = in\omega$, $n = 0, \pm1$, with real part zero. The corresponding
-eigenfunctions are the Goldstone modes
+**Goldstone modes and response functions.** Define the linearized operator
+$\mathcal L = \mathbf D\nabla^2 - \omega\,\partial_\theta + \partial_{\mathbf u}\mathbf f(\mathbf U)$
+and the Goldstone modes
 $\mathbf V^{(0)} = -\partial_\theta\mathbf U$ and
 $\mathbf V^{(\pm1)} = -\tfrac12 e^{\mp i\theta}(\partial_\rho \mp i\rho^{-1}\partial_\theta)\mathbf U$. The response
 functions $\mathbf W^{(n)}(\rho, \theta)$, $n = 0, \pm1$, whose existence the page assumes, are solutions of
@@ -24,9 +23,7 @@ $\mathcal L^+ = \mathbf D\nabla^2 + \omega\,\partial_\theta + [\partial_{\mathbf
 normalized by $\langle\mathbf W^{(j)}, \mathbf V^{(k)}\rangle = \delta_{j,k}$, where
 $\langle\mathbf w, \mathbf v\rangle = \int_{\mathbb{R}^2}\mathbf w^+(\vec r)\,\mathbf v(\vec r)\,d^2\vec r$. Here $\mathbf w^+=\overline{\mathbf w}^{\mathsf T}$ denotes the conjugate transpose (notation convention). This page assumes that the
 integrals $\langle\mathbf W^{(j)}, \mathbf V^{(k)}\rangle$ here and $\langle\mathbf W^{(n)}, \boldsymbol\alpha_n\rangle$ below
-converge absolutely over $\mathbb{R}^2$. The source motivates this informally by the localization of the response
-functions near the spiral core, which it calls the crucial assumption underpinning the analysis and supports by
-numerical computations.
+converge absolutely over $\mathbb{R}^2$.
 
 **Drift forces.** For a small perturbation $\epsilon\mathbf h(\mathbf u, \vec r, t)$ of the system that is
 $2\pi/\omega$-periodic in $t$, let $\tilde{\mathbf h}(\mathbf U, \rho, \theta, \phi)$ be the perturbation in the
@@ -34,7 +31,17 @@ co-rotating frame with rotational phase $\phi = \omega t - \Phi$, and put
 
 $$\boldsymbol\alpha_n(\rho, \theta; \vec R, \Phi) = \int_0^{2\pi}e^{-in\phi}\,\tilde{\mathbf h}(\mathbf U, \rho, \theta, \phi)\,\frac{d\phi}{2\pi}, \qquad F_n(\vec R, \Phi) = \big\langle\mathbf W^{(n)}(\rho, \theta), \boldsymbol\alpha_n(\rho, \theta; \vec R, \Phi)\big\rangle, \quad n = 0, 1.$$
 
-Here $\vec F_1 = (\operatorname{Re}F_1, \operatorname{Im}F_1)^{\mathsf T}$. The source uses these forces in a leading-order drift law
+Here $\vec F_1 = (\operatorname{Re}F_1, \operatorname{Im}F_1)^{\mathsf T}$.
+
+## Remarks
+
+Background from the source, not part of the definition.
+
+The source states that the Goldstone modes are eigenfunctions of $\mathcal L$ with critical eigenvalues $\lambda_n = in\omega$, $n = 0, \pm1$, with real part zero.
+
+The source motivates the absolute-convergence assumptions informally by the localization of the response functions near the spiral core, which it calls the crucial assumption underpinning the analysis and supports by numerical computations.
+
+The source uses these forces in a leading-order drift law
 for $\dot\Phi$ and for the centre $R = X + iY$, obtained from a formal solvability condition at first order in $\epsilon$
 with the terms of order $\epsilon^2$ dropped; that law is a formal asymptotic prediction and is not stated here. For the
 resonant perturbation $\mathbf h = \mathbf A\cos(\omega t)$ with constant $\mathbf A \in \mathbb{R}^\ell$, the source evaluates

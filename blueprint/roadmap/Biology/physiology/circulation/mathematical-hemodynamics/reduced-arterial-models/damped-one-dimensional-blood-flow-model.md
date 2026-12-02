@@ -17,9 +17,17 @@ with the pressure function, defined for $A \ge 0$,
 
 $$P(A) = P_0 A^{\gamma}, \qquad P_0 = \frac{\beta G_0}{(\beta + 2) \rho A_r^{\beta / 2}}, \qquad \gamma = \frac{\beta}{2} + 1 > 1.$$
 
+The state $A = 0$ is called vacuum; there the flux term $m^2 / A$ and the damping term
+$m / A$ are not defined by these formulas, and the source assigns them no value.
+
+## Remarks
+
+Background from the source, not part of the definition.
+
 This is the source's conservative form (2) of its system (1), whose momentum equation carries the pressure term $\frac{A}{\rho}\, p(A)_x$. The first equation is conservation of mass and the second
-is the balance of axial momentum. The state $A = 0$ is called vacuum; there the flux term $m^2 / A$ and the damping term
-$m / A$ are not defined by these formulas, and the source assigns them no value. For states with $A > 0$ the system
+is the balance of axial momentum.
+
+For states with $A > 0$ the system
 has the characteristic speeds
 
 $$\lambda_{1,2} = \frac{\alpha m}{A} \mp \sqrt{\alpha(\alpha - 1) \frac{m^2}{A^2} + P'(A)}.$$

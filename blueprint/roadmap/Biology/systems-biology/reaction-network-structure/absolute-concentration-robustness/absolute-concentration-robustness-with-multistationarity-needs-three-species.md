@@ -1,4 +1,4 @@
-# Absolute concentration robustness with multistationarity needs three species
+# Three-species lower bound for ACR and nondegenerate multistationarity in at-most-bimolecular networks
 
 An at-most-bimolecular mass-action system that has both absolute concentration robustness and two nondegenerate positive steady states in one compatibility class needs at least three species, three reactant complexes, five complexes and a two-dimensional stoichiometric subspace; without conservation laws it needs more.
 
