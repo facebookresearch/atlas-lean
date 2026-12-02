@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.Polynomial.Laurent
+public import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
@@ -49,6 +50,30 @@ Source: Nadav Kohen, *Density and Symmetry in the Generalized Motzkin Numbers Mo
 INTEGERS 26 (2026), Article A22, Definitions. -/
 @[expose] public noncomputable def generalizedMotzkin (a b : ℤ) (n : ℕ) : ℤ :=
   (trinomialLaurent a b ^ n * (1 - T 2)).coeff 0
+
+/-- **Generalized Motzkin numbers with zero off-center coefficient modulo $p$.** For integers
+$a,b$ and natural numbers $p,n$, if the image of $a$ in `ZMod p` is zero, the image of $M_n$ is
+the $n$th power of the image of $b$. -/
+public theorem cast_motzkin_of_cast_a_eq_zero (a b : ℤ) (p n : ℕ)
+    (ha : (a : ZMod p) = 0) : (generalizedMotzkin a b n : ZMod p) = (b : ZMod p) ^ n := by
+  let reduce := AddMonoidAlgebra.mapRingHom ℤ (Int.castRingHom (ZMod p))
+  have hmap : reduce (trinomialLaurent a b) = C (b : ZMod p) := by
+    unfold trinomialLaurent
+    rw [← single_eq_C_mul_T a (-1), ← single_eq_C_mul_T a 1, ← single_eq_C b]
+    simp only [reduce, map_add, AddMonoidAlgebra.mapRingHom_single]
+    simp only [single_eq_C_mul_T, T_zero, mul_one]
+    change C (a : ZMod p) * T (-1) + C (b : ZMod p) + C (a : ZMod p) * T 1 = _
+    simp [ha]
+  have htwo : reduce (T 2) = (T 2 : LaurentPolynomial (ZMod p)) := by
+    change reduce (AddMonoidAlgebra.single 2 (1 : ℤ)) = AddMonoidAlgebra.single 2 1
+    simp only [reduce, AddMonoidAlgebra.mapRingHom_single, map_one]
+  change (Int.castRingHom (ZMod p)) ((trinomialLaurent a b ^ n * (1 - T 2)).coeff 0) = _
+  rw [← AddMonoidAlgebra.coeff_mapRingHom]
+  change (reduce (trinomialLaurent a b ^ n * (1 - T 2))).coeff 0 = _
+  rw [map_mul, map_pow, hmap, map_sub, map_one, htwo, mul_sub, mul_one,
+    ← (C (R := ZMod p)).map_pow, ← single_eq_C_mul_T,
+    AddMonoidAlgebra.coeff_sub, Finsupp.sub_apply, C_apply, AddMonoidAlgebra.coeff_single]
+  norm_num [Finsupp.single_apply]
 
 namespace generalizedMotzkin_centralTrinomial_relation
 
