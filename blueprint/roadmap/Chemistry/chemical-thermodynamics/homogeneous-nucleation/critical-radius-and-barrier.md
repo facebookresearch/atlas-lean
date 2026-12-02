@@ -1,6 +1,12 @@
 # Critical nucleus radius and homogeneous nucleation barrier
 
-In the spherical capillarity model of homogeneous nucleation, the free energy of forming a nucleus first rises and then falls with radius. It has exactly one maximum on $r\ge 0$, at the critical radius $r^{*}=-2\gamma/\Delta G_v$. The value there is the model nucleation barrier $W^{*}=16\pi\gamma^{3}/(3\Delta G_v^{2})$.
+In the [spherical capillarity model](spherical-capillarity-free-energy.md), at fixed temperature and pressure with a homogeneous host, constant isotropic interfacial energy $\gamma>0$, constant bulk free-energy change per volume $\Delta G_v<0$, and no strain or compositional-depletion corrections, the free energy
+
+$$
+W(r)=\frac{4\pi r^3}{3}\,\Delta G_v+4\pi r^2\gamma,\qquad r\ge0,
+$$
+
+is strictly increasing on $[0,r^{*}]$ and strictly decreasing on $[r^{*},\infty)$, where $r^{*}=-2\gamma/\Delta G_v>0$. It has exactly one maximum on $[0,\infty)$, at $r=r^{*}$, with value $W^{*}=W(r^{*})=16\pi\gamma^3/(3\Delta G_v^2)>0$. This is an energy barrier, not a nucleation rate.
 
 ## Setting
 

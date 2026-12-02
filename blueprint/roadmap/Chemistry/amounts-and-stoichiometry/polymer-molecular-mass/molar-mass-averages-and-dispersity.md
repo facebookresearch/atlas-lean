@@ -1,43 +1,18 @@
 # Number-average and weight-average molar masses and dispersity
 
-For a finite mixture of polymer chain classes, the number-average molar mass, the weight-average molar mass and their ratio, the dispersity, summarize how chain molar masses are spread. The source's "molecular weight" always means molar mass here.
+Let $I$ be a finite index set of polymer chain classes, with natural chain counts $N_i\in\mathbb{N}$, positive total count $\sum_{i\in I}N_i>0$, and positive molar masses $M_i>0$ expressed in one common molar-mass unit. Classes with $N_i=0$ are allowed. Define the **number-average molar mass**, **weight-average molar mass** and **dispersity**, respectively, by
+
+$$
+M_n=\frac{\sum_{i\in I}N_iM_i}{\sum_{i\in I}N_i},
+\qquad M_w=\frac{\sum_{i\in I}N_iM_i^2}{\sum_{i\in I}N_iM_i},
+\qquad D=\frac{M_w}{M_n}.
+$$
+
+The source's "molecular weight" means molar mass here, not force. Both averages have the common molar-mass unit and $D$ is dimensionless.
 
 ## Convention
 
-The source uses the term "molecular weight". Here its molecular-mass averages are expressed as **molar masses**, mass per amount of substance (for example g/mol), by the same fixed Avogadro scaling for every class; no mechanical force is intended. All molar masses $M_i$ are expressed in one common molar-mass unit. A class of $N_i$ chains has mass $N_iM_i/N_A$, where $N_A$ is the Avogadro constant, so the common factor cancels in the mass fractions below. The source calls the ratio defined below the "polydispersity index"; this page calls it the dispersity.
-
-## Definition
-
-Let $I$ be a finite index set of chain classes. For each $i \in I$ let:
-
-- $N_i \in \mathbb{N}$ be the number of chains in class $i$;
-- $M_i > 0$ be the molar mass of a chain in class $i$, in the common molar-mass unit.
-
-Assume the counts are not all zero:
-
-$$
-\sum_{i \in I} N_i > 0.
-$$
-
-Classes with $N_i = 0$ are allowed; they contribute nothing to any of the sums below.
-
-The **number-average molar mass** is
-
-$$
-M_n = \frac{\sum_{i \in I} N_i M_i}{\sum_{i \in I} N_i}.
-$$
-
-The **weight-average molar mass** is
-
-$$
-M_w = \frac{\sum_{i \in I} N_i M_i^2}{\sum_{i \in I} N_i M_i}.
-$$
-
-The **dispersity** is
-
-$$
-D = \frac{M_w}{M_n}.
-$$
+The source uses the term "molecular weight". Here its molecular-mass averages are expressed as **molar masses**, mass per amount of substance (for example g/mol), by the same fixed Avogadro scaling for every class; no mechanical force is intended. All molar masses $M_i$ are expressed in one common molar-mass unit. A class of $N_i$ chains has mass $N_iM_i/N_A$, where $N_A$ is the Avogadro constant, so the common factor cancels in the mass fractions below. The source calls the ratio defined above the "polydispersity index"; this page calls it the dispersity.
 
 ## Well-definedness
 

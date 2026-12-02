@@ -1,28 +1,14 @@
 # Spherical capillarity free energy of a nucleus
 
-The capillarity model gives the free-energy change of forming a spherical nucleus of a new phase inside a homogeneous host. It is a volume term that favours the new phase plus a surface term that opposes it, both written as functions of the nucleus radius.
-
-## Setting and hypotheses
-
-Consider the formation of one nucleus of a new phase inside a homogeneous parent phase. The model assumes all of the following:
-
-- Temperature and pressure are fixed, so both coefficients below are constants.
-- The nucleus is a sphere of radius $r$, with $r \ge 0$. The radius $r = 0$ (no nucleus) is included as the endpoint of the domain.
-- $\Delta G_v$ is the bulk free-energy change per unit volume of new phase formed, and $\Delta G_v < 0$. In other words, the new phase is thermodynamically favoured in bulk at the given temperature and pressure.
-- $\gamma$ is the interfacial free energy per unit area between nucleus and host, and $\gamma > 0$.
-- The interface is isotropic: $\gamma$ does not depend on the orientation of the interface.
-- The host is homogeneous: there are no foreign surfaces, impurities or other preferred sites.
-- No strain-energy term and no compositional-depletion correction is included.
-
-Units: $\Delta G_v$ is an energy per volume, $\gamma$ is an energy per area, $r$ is a length, and $W$ is an energy. Any consistent unit system works.
-
-## Definition
-
-Under the hypotheses above, the **spherical capillarity free energy** of a nucleus is the function $W \colon [0,\infty) \to \mathbb{R}$ given by
+Consider a spherical nucleus of radius $r\ge0$ formed inside a homogeneous host at fixed temperature and pressure. Let the constant bulk free-energy change per unit volume be $\Delta G_v<0$ and the constant isotropic interfacial free energy per unit area be $\gamma>0$. With no strain-energy or compositional-depletion correction, define its **spherical capillarity free energy** $W\colon[0,\infty)\to\mathbb{R}$ by
 
 $$
-W(r) = \frac{4}{3}\pi r^{3}\,\Delta G_v + 4\pi r^{2}\,\gamma, \qquad r \ge 0.
+W(r)=\frac{4}{3}\pi r^3\,\Delta G_v+4\pi r^2\,\gamma,\qquad r\ge0.
 $$
+
+The radius $r=0$ represents no nucleus. The coefficients and radius use consistent units: $\Delta G_v$ is energy per volume, $\gamma$ is energy per area, $r$ is length and $W$ is energy. Homogeneity excludes foreign surfaces, impurities and other preferred nucleation sites; isotropy means $\gamma$ does not depend on interface orientation.
+
+## Interpretation and well-definedness
 
 The first term is the volume $\tfrac{4}{3}\pi r^{3}$ of the sphere times the bulk change per unit volume. It is non-positive for every $r \ge 0$ because $\Delta G_v < 0$. The second term is the area $4\pi r^{2}$ of the sphere times the interfacial free energy per unit area. It is non-negative for every $r \ge 0$ because $\gamma > 0$. At the endpoint, $W(0) = 0$, which is the free-energy change of forming no nucleus at all.
 

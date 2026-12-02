@@ -1,6 +1,6 @@
 # Dispersity is at least one, with equality exactly for a single occupied mass
 
-For any finite molar-mass distribution with natural counts not all zero and positive molar masses, the weight-average molar mass is never below the number-average one. So the dispersity is at least $1$, and it equals $1$ exactly when every occupied class has the same molar mass.
+For any finite molar-mass distribution with natural counts not all zero and positive molar masses in one common unit, let $M_n$, $M_w$ and $D=M_w/M_n$ be the [number-average molar mass, weight-average molar mass and dispersity](molar-mass-averages-and-dispersity.md). Then $M_w\ge M_n$, equivalently $D\ge1$, and $D=1$ if and only if $M_i=M_j$ for every pair of occupied classes ($N_i>0$ and $N_j>0$). Classes with zero count impose no equality condition.
 
 ## Setting
 
