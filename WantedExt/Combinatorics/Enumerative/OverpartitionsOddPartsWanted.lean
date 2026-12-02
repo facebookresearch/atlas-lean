@@ -30,7 +30,8 @@ sums over the `k` whose shifted argument is nonnegative. The paper's `p̄(m)` (o
 `(Nat.Partition.distincts m).card` and `(Nat.Partition.oddDistincts m).card`. Statements of
 Theorems 1-2, 6, 8-14 and Corollaries 1, 3-5 were checked against the arXiv version
 (arXiv:2403.05866v1, numbered Theorems 1.1-1.2 and 3.1-3.9, Corollaries 3.1-3.5).
-Theorem 2 is proved in `MathlibExt.Combinatorics.Enumerative.Partition.OverpartitionCongruence`.
+Theorems 1 and 2 are proved in
+`MathlibExt.Combinatorics.Enumerative.Partition.OverpartitionCongruence`.
 Theorem 5 is proved in
 `MathlibExt.Combinatorics.Enumerative.Partition.OverpartitionOddSquareRecurrence`, and
 Corollary 4 is proved in

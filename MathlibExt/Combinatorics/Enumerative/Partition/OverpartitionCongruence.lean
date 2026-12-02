@@ -42,6 +42,7 @@ import MathlibExt.Analysis.SpecialFunctions.JacobiTripleProduct
 import Mathlib.Logic.Equiv.Nat
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
+import MathlibExt.Combinatorics.Enumerative.Partition.SignedEulerProduct
 import MathlibExt.Combinatorics.Enumerative.Partition.SlaterOrderEighteenThetaRamanujanThetaEtaQuotients
 
 /-!
@@ -55,7 +56,8 @@ for natural numbers `n ≥ 1`.
 
 The square recurrence for partitions with distinct even parts follows by multiplying their
 Euler quotient by the signed square theta series at `X²`. Gauss’s triangular series gives
-the resulting coefficients.
+the resulting coefficients. The triangular recurrence follows by multiplying the same Euler
+quotient by Gauss’s triangular series at `-X`, giving the triangular series at `X²`.
 
 ## References
 
@@ -63,7 +65,7 @@ the resulting coefficients.
   Journal of Integer Sequences **27** (2024), Article 24.1.6, Theorem 9, equation (21)
   (the overpartition product, written here as a quotient of Euler products).
 * Deepthi G. and S. Chandankumar, *Linear Relations for Overpartitions into Odd Parts*,
-  INTEGERS **26** (2026), Article A60, Theorem 2 (Merca’s square recurrence).
+  INTEGERS **26** (2026), Article A60, Theorems 1 and 2 (Merca’s triangular and square recurrences).
 * Liuquan Wang, *Another Proof of a Conjecture by Hirschhorn and Sellers on Overpartitions*,
   Journal of Integer Sequences **17** (2014), Article 14.9.8 (the congruence modulo `5`).
 -/
@@ -2708,85 +2710,22 @@ private theorem coeff_shifted_mul (F : ℤ⟦X⟧) (n : ℕ) :
         intro h
         exact hj (by simpa only [h] using Nat.le_of_lt_succ (Finset.mem_range.mp hi))
 
-
--- Both signs of the Euler product can be compared at the same even truncation.
-private theorem prod_pair_range {M : Type*} [CommMonoid M] (f : ℕ → M) (n : ℕ) :
-    ∏ j ∈ Finset.range (2 * n), f j =
-      ∏ j ∈ Finset.range n, f (2 * j) * f (2 * j + 1) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [show 2 * (n + 1) = (2 * n + 1) + 1 by omega, Finset.prod_range_succ,
-      Finset.prod_range_succ, ih, Finset.prod_range_succ, mul_assoc]
-
 private noncomputable abbrev eulerFour : ℤ⟦X⟧ := expand 4 (by decide) euler
 
-private noncomputable def eulerFactor (d j : ℕ) : ℤ⟦X⟧ := 1 - X ^ (d * (j + 1))
-
-private theorem euler_pair_product (n : ℕ) :
-    ((∏ j ∈ Finset.range (2 * n), rescale (-1 : ℤ) (eulerFactor 1 j)) *
-      (∏ j ∈ Finset.range (2 * n), eulerFactor 1 j)) *
-        (∏ j ∈ Finset.range n, eulerFactor 4 j) =
-    ((∏ j ∈ Finset.range n, eulerFactor 2 j) * (∏ j ∈ Finset.range n, eulerFactor 2 j)) *
-      (∏ j ∈ Finset.range (2 * n), eulerFactor 2 j) := by
-  rw [prod_pair_range (fun j => rescale (-1 : ℤ) (eulerFactor 1 j)),
-    prod_pair_range (eulerFactor 1), prod_pair_range (eulerFactor 2)]
-  simp only [← Finset.prod_mul_distrib]
-  refine Finset.prod_congr rfl fun j _ => ?_
-  have ho : Odd (2 * j + 1) := ⟨j, rfl⟩
-  have he : Even (2 * j + 1 + 1) := ⟨j + 1, by omega⟩
-  simp only [eulerFactor, one_mul, map_sub, map_one, map_pow, rescale_neg_one_X,
-    ho.neg_pow, he.neg_pow]
-  rw [show 2 * (2 * j + 1 + 1) = 4 * (j + 1) by omega,
-    show 2 * j + 1 + 1 = 2 * (j + 1) by omega,
-    show 2 * (2 * j + 1) = (2 * j + 1) * 2 by omega,
-    pow_mul (X : ℤ⟦X⟧) (2 * j + 1) 2]
-  ring
-
-open Filter in
-private theorem rescale_euler_continuous : Continuous (rescale (-1 : ℤ)) := by
-  rw [continuous_iff_continuousAt]
-  intro F
-  rw [ContinuousAt, WithPiTopology.tendsto_iff_coeff_tendsto]
-  intro n
-  simpa only [Function.comp_apply, coeff_rescale] using
-    (((WithPiTopology.continuous_coeff ℤ n).const_mul ((-1 : ℤ) ^ n)).tendsto F)
-
-open Filter in
 private theorem signed_euler_product :
     (rescale (-1 : ℤ) euler * euler) * eulerFour = eulerTwo ^ 3 := by
-  have hE : HasProd (eulerFactor 1) euler := by
-    refine (WithPiTopology.hasProd_one_sub_X_pow ℤ).congr_fun fun j => ?_
-    simp only [eulerFactor, one_mul]
-  have hExpand (d : ℕ) (hd : d ≠ 0) : HasProd (eulerFactor d) (expand d hd euler) := by
-    refine (hE.map _ (continuous_expand hd)).congr_fun fun j => ?_
-    simp only [eulerFactor, one_mul, map_sub, map_one, map_pow, expand_X, pow_mul,
-      Function.comp_apply]
-  have hNeg := hE.map _ rescale_euler_continuous
-  have hTwo := hExpand 2 two_ne_zero
-  have hFour := hExpand 4 (by decide)
-  have hDouble : Tendsto (fun n : ℕ => 2 * n) atTop atTop := by
-    refine tendsto_atTop.2 fun n => eventually_atTop.2 ⟨n, ?_⟩
-    intro m hm
-    change n ≤ 2 * m
-    omega
-  have hl := ((hNeg.tendsto_prod_nat.comp hDouble).mul
-    (hE.tendsto_prod_nat.comp hDouble)).mul hFour.tendsto_prod_nat
-  have hr := (hTwo.tendsto_prod_nat.mul hTwo.tendsto_prod_nat).mul
-    (hTwo.tendsto_prod_nat.comp hDouble)
-  rw [pow_succ, pow_two]
-  exact tendsto_nhds_unique hl
-    (hr.congr' (Eventually.of_forall fun n => (euler_pair_product n).symm))
+  simpa only [qEulerProduct_one, qEulerProduct_eq_expand 2 two_ne_zero,
+    qEulerProduct_eq_expand 4 (by decide)] using rescale_neg_one_qEulerProduct_identity
 
 private noncomputable abbrev signedTriangular : ℤ⟦X⟧ := rescale (-1 : ℤ) triangularSeries
 
 private theorem eulerTwo_ne : eulerTwo ≠ 0 := by
   intro he
-  have h := congrArg (coeff 0) he
-  rw [show (0 : ℕ) = 2 * 0 by rfl, coeff_expand_mul, map_zero] at h
-  rw [show (0 : ℕ) = pentagonal 0 by simp [pentagonal_def], coeff_pentagonalSeries_pentagonal,
-    Int.negOnePow_zero, Units.val_one] at h
-  exact one_ne_zero h
+  have h := constantCoeff_qEulerProduct (k := 2) (by decide)
+  rw [qEulerProduct_eq_expand 2 two_ne_zero] at h
+  change constantCoeff eulerTwo = 1 at h
+  rw [he, map_zero] at h
+  exact zero_ne_one h
 
 private theorem signedTriangular_mul_eulerTwo :
     signedTriangular * eulerTwo = euler * eulerFour := by
@@ -2913,7 +2852,8 @@ over the $j$ with $j(j+1)/2 \le n$ equals $1$ if $n = k(k+1)$ for some integer $
 otherwise.
 
 Source: Deepthi G. and S. Chandankumar, *Linear Relations for Overpartitions into Odd
-Parts*, INTEGERS 26 (2026), Article A60, Theorem 1, quoting M. Merca (via da Silva and Sakai)
+Parts*, INTEGERS 26 (2026), Article A60, Theorem 1, citing M. Merca, *New relations for the number
+of partitions with distinct even parts*, Journal of Number Theory 176 (2017), 1–12
 (`integers-2026-A60-thm-1`). -/
 public theorem distinctEvenParts_triangular_recurrence (n : ℕ) :
     ∑ j ∈ (Finset.range (n + 1)).filter (fun j => j * (j + 1) / 2 ≤ n),
