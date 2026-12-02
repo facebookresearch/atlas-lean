@@ -48,7 +48,7 @@ subtype stays the caller's complement; equality with a preimage is used only in 
 homeomorphism. No injectivity of the pushout legs is required. -/
 noncomputable def pushoutComplementBaseIso (sqBase : IsPushout t l r b)
     (hr : IsClosed (Set.range r.hom)) :
-    TopCat.of ((Set.range l.hom)ᶜ) ≅ TopCat.of ((Set.range r.hom)ᶜ) := by
+    TopCat.of ↥((Set.range l.hom)ᶜ) ≅ TopCat.of ↥((Set.range r.hom)ᶜ) := by
   let h_eq : ⇑b ⁻¹' ((Set.range r.hom)ᶜ) = (Set.range l.hom)ᶜ :=
     preimage_compl_range_of_isPushout sqBase
   let h_home : IsHomeomorph (((Set.range r.hom)ᶜ).restrictPreimage b) :=
@@ -62,7 +62,8 @@ of `b` on the caller's original complement. -/
 theorem pushoutComplementBaseIso_hom (sqBase : IsPushout t l r b)
     (hr : IsClosed (Set.range r.hom)) :
     (pushoutComplementBaseIso sqBase hr).hom =
-      TopCat.subspaceMap b (preimage_compl_range_of_isPushout sqBase).symm.subset := by
+      TopCat.subspaceMap b
+        (fun _ hz => (preimage_compl_range_of_isPushout sqBase).symm.subset hz) := by
   apply TopCat.ext
   intro z
   apply Subtype.ext
@@ -85,11 +86,12 @@ noncomputable def trivialBundleWithFiberOverPushoutComplement
       (TopCat.subspaceIncl ((Set.range r.hom)ᶜ)) := by
   have h_eq : ⇑b ⁻¹' ((Set.range r.hom)ᶜ) = (Set.range l.hom)ᶜ :=
     preimage_compl_range_of_isPushout sqBase
-  let baseIso0 := pushoutComplementBaseIso sqBase hr
+  let baseIso0 : TopCat.of ↥((Set.range l.hom)ᶜ) ≅ TopCat.of ↥((Set.range r.hom)ᶜ) :=
+    pushoutComplementBaseIso sqBase hr
   have h_sub_eq : baseIso0.hom ≫ TopCat.subspaceIncl ((Set.range r.hom)ᶜ) =
       TopCat.subspaceIncl ((Set.range l.hom)ᶜ) ≫ b := by
     rw [pushoutComplementBaseIso_hom]
-    exact TopCat.subspaceMap_comp_subspaceIncl b h_eq.symm.subset
+    exact TopCat.subspaceMap_comp_subspaceIncl b (fun _ hz => h_eq.symm.subset hz)
   let sq_pull : IsPullback (Limits.pullback.fst h_new.p' baseIso0.inv)
       (Limits.pullback.snd h_new.p' baseIso0.inv) h_new.p' baseIso0.inv :=
     IsPullback.of_hasPullback h_new.p' baseIso0.inv

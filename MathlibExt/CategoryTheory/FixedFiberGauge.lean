@@ -147,12 +147,26 @@ theorem productIso_inv (h : TrivialBundleWithFiber F p) :
     h.productIso.inv = BinaryFan.IsLimit.lift h.isLimit
       (CartesianMonoidalCategory.fst B F) (CartesianMonoidalCategory.snd B F) := by
   apply BinaryFan.IsLimit.hom_ext h.isLimit
-  · simpa only [productIso, BinaryFan.mk_fst, BinaryFan.IsLimit.lift_fst] using
-      h.isLimit.conePointUniqueUpToIso_inv_comp
-        (CartesianMonoidalCategory.tensorProductIsBinaryProduct B F) ⟨WalkingPair.left⟩
-  · simpa only [productIso, BinaryFan.mk_snd, BinaryFan.IsLimit.lift_snd] using
-      h.isLimit.conePointUniqueUpToIso_inv_comp
-        (CartesianMonoidalCategory.tensorProductIsBinaryProduct B F) ⟨WalkingPair.right⟩
+  · have hc : h.productIso.inv ≫ p = CartesianMonoidalCategory.fst B F := by
+      simpa only [productIso, BinaryFan.mk_fst] using
+        h.isLimit.conePointUniqueUpToIso_inv_comp
+          (CartesianMonoidalCategory.tensorProductIsBinaryProduct B F) ⟨WalkingPair.left⟩
+    have hl : BinaryFan.IsLimit.lift h.isLimit
+        (CartesianMonoidalCategory.fst B F) (CartesianMonoidalCategory.snd B F) ≫ p =
+          CartesianMonoidalCategory.fst B F := by
+      simpa only [BinaryFan.mk_fst] using BinaryFan.IsLimit.lift_fst h.isLimit
+        (CartesianMonoidalCategory.fst B F) (CartesianMonoidalCategory.snd B F)
+    exact hc.trans hl.symm
+  · have hc : h.productIso.inv ≫ h.r = CartesianMonoidalCategory.snd B F := by
+      simpa only [productIso, BinaryFan.mk_snd] using
+        h.isLimit.conePointUniqueUpToIso_inv_comp
+          (CartesianMonoidalCategory.tensorProductIsBinaryProduct B F) ⟨WalkingPair.right⟩
+    have hl : BinaryFan.IsLimit.lift h.isLimit
+        (CartesianMonoidalCategory.fst B F) (CartesianMonoidalCategory.snd B F) ≫ h.r =
+          CartesianMonoidalCategory.snd B F := by
+      simpa only [BinaryFan.mk_snd] using BinaryFan.IsLimit.lift_snd h.isLimit
+        (CartesianMonoidalCategory.fst B F) (CartesianMonoidalCategory.snd B F)
+    exact hc.trans hl.symm
 
 /-- Let `p : E → B` be a morphism with a fixed-fiber product presentation
 `h` identifying `E` with `B × F` over `B`. A gauge `a` on `B × F` gives a new
