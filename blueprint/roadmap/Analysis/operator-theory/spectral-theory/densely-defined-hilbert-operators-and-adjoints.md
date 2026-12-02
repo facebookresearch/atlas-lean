@@ -21,7 +21,7 @@ Density makes $z$ unique; define $T^*y=z$ on this domain. The adjoint need not h
 - [The adjoint of a partial linear map](partial-hilbert-operators/adjoint-of-a-partial-linear-map.md) gives its full domain and its values for dense and non-dense domains.
 - [Closedness of a partial linear map](partial-hilbert-operators/closed-partial-linear-map.md) is closedness of the graph in the product topology.
 
-The natural composition of $A$ and $B$ has domain $\{x\in D(B):Bx\in D(A)\}$. Its precise counterparts are recorded in this overview's annotation.
+The natural composition of $A$ and $B$ has domain $\{x\in D(B):Bx\in D(A)\}$.
 
 ## Sources
 

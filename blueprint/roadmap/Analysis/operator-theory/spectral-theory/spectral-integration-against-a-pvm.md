@@ -4,13 +4,19 @@ Let $P$ be a projection-valued measure on $(X,\Sigma)$ acting on a complex Hilbe
 
 $$\langle x,g(P)y\rangle=\int_Xg\,d\mu_{x,y}\quad(x,y\in H).$$
 
-The bounded sesquilinear form and Hilbert-space Riesz representation determine this operator uniquely. The resulting map on bounded measurable functions is unital, complex-linear, multiplicative, and sends complex conjugation to the adjoint.
-
 For a measurable real-valued function $g$, put
 
 $$D_g=\{y\in H:\int_X|g|^2\,d\mu_y<\infty\}.$$
 
-Let $g_n=g\,1_{\{|g|\le n\}}$. On $D_g$ define $g(P)y$ as the norm limit of $g_n(P)y$. The square-integrability condition makes these approximants Cauchy. This is the maximal spectral-integral domain. No separability or boundedness of $g$ is imposed in this second construction.
+Let $g_n=g\,1_{\{|g|\le n\}}$. On $D_g$ define $g(P)y$ as the norm limit of $g_n(P)y$. No separability or boundedness of $g$ is imposed in this second construction.
+
+## Remarks
+
+The following existence and calculus properties are background results, not additional clauses of the definition.
+
+The bounded sesquilinear form and Hilbert-space Riesz representation determine this operator uniquely. The resulting map on bounded measurable functions is unital, complex-linear, multiplicative, and sends complex conjugation to the adjoint.
+
+The square-integrability condition makes these approximants Cauchy. This is the maximal spectral-integral domain.
 
 ## Depends on
 

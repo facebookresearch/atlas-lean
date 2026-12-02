@@ -24,7 +24,7 @@ Spectra and spectral theorems: self-adjoint, normal and compact self-adjoint spe
 - [Spectral integration](spectral-integration-against-a-pvm.md)
 - [Separable bounded-normal spectral multiplication](bounded-normal-spectral-multiplication.md)
 - [Separable unbounded spectral multiplication](separable-unbounded-spectral-multiplication.md)
-- [Unbounded self-adjoint spectral theory and trace-class development](unbounded-self-adjoint-and-trace-class-operators.md)
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](unbounded-self-adjoint-and-trace-class-operators.md)
 - [Closed nonnegative form representation](closed-nonnegative-form-representation.md)
 - [Polar decomposition of closed operators](polar-decomposition-of-closed-operators.md)
 - [Trace-class operators](trace-class-operators.md)
