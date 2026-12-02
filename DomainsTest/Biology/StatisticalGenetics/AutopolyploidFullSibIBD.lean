@@ -143,6 +143,17 @@ theorem ibdRelationshipMatrix_Z_zero_zero : ibdRelationshipMatrix Z 0 0 = 11 / 1
     sharedCopyMatrix_six_self, sharedCopyMatrix_six_self]
   norm_num
 
+-- The diagonal entry of an individual whose genotype is known is `1`.
+example : ibdRelationshipMatrix Z 1 1 = 1 := by
+  have hsum : ∑ j, Z 1 j = 1 := by
+    rw [Fintype.sum_eq_single abcghj fun j hj ↦ Z_one_of_ne hj, Z_one_abcghj]
+  refine (ibdRelationshipMatrix_self_eq_one_iff (by decide) (by norm_num) (fun j ↦ ?_) hsum).2
+    ⟨abcghj, Z_one_abcghj⟩
+  by_cases hj : j = abcghj
+  · rw [hj, Z_one_abcghj]
+    norm_num
+  · rw [Z_one_of_ne hj]
+
 /-! ### The expected fraction of shared copies -/
 
 -- A fair coin decides the genotype of individual `0`; individual `1` has genotype `abcghj`.
