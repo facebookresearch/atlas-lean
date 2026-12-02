@@ -55,3 +55,30 @@ example : partitionMinPartCount 2 2 = 1 := by
 example : partitionMinPartCount 4 1 = 5 := by
   rw [partitionMinPartCount_eq_refined_add_one 4 0 (by decide)]
   decide
+
+-- Gaps 1 and 2 are allowed; gaps 1 and 1 are not.
+example : IsStronglySparse {3, 4, 6} := by
+  simpa using (isStronglySparse_scanl_iff 3 (ds := [1, 2]) (by decide)).2 (by decide)
+
+example : ¬IsStronglySparse {3, 4, 5} := by
+  simpa using (isStronglySparse_scanl_iff 3 (ds := [1, 1]) (by decide)).not.2 (by decide)
+
+-- At maximum 1 only {1} is possible, including for ℓ = 0. Its part set is empty.
+example : stronglySparseStrongCount 1 0 = 1 :=
+  stronglySparseStrongCount_eq_one 1 0 (by decide) (by decide)
+
+example : partitionDistinctMinPartCount 0 2 = 1 := by
+  rw [partitionDistinctMinPartCount_eq_card_powerset 0 1]
+  decide
+
+-- The partition 2 + 2 is excluded, but 2 + 3 and 5 are both allowed.
+example : partitionDistinctMinPartCount 4 2 = 1 ∧ partitionDistinctMinPartCount 5 2 = 2 := by
+  rw [partitionDistinctMinPartCount_eq_card_powerset 4 1,
+    partitionDistinctMinPartCount_eq_card_powerset 5 1]
+  decide
+
+-- Client: {6}, the four pairs with minima 2 through 5, and {3, 4, 6}.
+example : stronglySparseStrongCount 6 1 = 6 := by
+  rw [stronglySparseStrongCount_eq_sum 6 1 (by decide)]
+  simp_rw [partitionDistinctMinPartCount_eq_card_powerset]
+  decide
