@@ -297,7 +297,7 @@ public theorem three_unitSquare_cosets_cover (p r : ℕ) (hp : p.Prime)
   have hpr : p ∣ p ^ r := dvd_pow_self p hr.ne'
   let ρ := ZMod.castHom hpr (ZMod p)
   have hp₂ : p ≠ 2 := fun h => (by decide : ¬ Odd 2) (h ▸ hpOdd)
-  obtain ⟨u, v, huv⟩ := exists_scaled_squares_add_eq hp hp₂
+  obtain ⟨u, v, huv⟩ := exists_scaled_squares_add_eq hp₂
     ((hy₂.map ρ).ne_zero) ((hy₃.map ρ).ne_zero) (ρ z - ρ y₁)
   let lift (t : ZMod p) : ZMod (p ^ r) := t.val
   have hρ (t : ZMod p) : ρ (lift t) = t := by simp [ρ, lift]
