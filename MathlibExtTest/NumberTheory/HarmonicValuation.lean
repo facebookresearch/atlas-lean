@@ -168,7 +168,7 @@ example : ((Finset.range 6).filter
 /-- Corollary 2 at `n = 6`: the six valuations sum to `-a(6) = -10`. -/
 example : ∑ m ∈ Finset.range 6, padicValRat 2 (harmonic 6 - harmonic m) =
     -10 := by
-  rw [sum_padicValRat_two_harmonic_sub]
+  rw [sum_padicValRat_two_harmonic_sub, weightedBinaryDigitSum_eq_sum_range (K := 4) (by decide)]
   decide
 
 /-! ### Helper lemmas -/
@@ -201,7 +201,7 @@ example : ((Finset.range 6).filter
   decide
 
 example : ∑ m ∈ Finset.range 6, (Finset.Ioc m 6).sup (padicValNat 2) = 10 := by
-  rw [sum_range_sup_Ioc_padicValNat_two]
+  rw [sum_range_sup_Ioc_padicValNat_two, weightedBinaryDigitSum_eq_sum_range (K := 4) (by decide)]
   decide
 
 example : harmonic 3 < harmonic 4 := harmonic_strictMono (by norm_num)
