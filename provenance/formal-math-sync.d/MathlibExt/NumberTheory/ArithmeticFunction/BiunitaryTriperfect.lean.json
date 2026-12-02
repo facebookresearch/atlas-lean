@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/ArithmeticFunction/BiunitaryTriperfect.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c04b2476dd415bfa7ccc279aacd24b8799948642951e97959f717a564390dc2a", "rationale": "Move and prove the prime factor alternatives for the biunitary divisor sum at powers of three (Yamada, Lemma 6), reusing the prime-power sum and the Bang–Zsigmondy theorem."}
+  ]
+}
