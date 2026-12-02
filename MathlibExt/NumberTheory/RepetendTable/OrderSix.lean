@@ -41,7 +41,7 @@ follow from the cube and square formulas.
   INTEGERS 25 (2025), Article A26, Lemma 16 (p. 24), Lemma 25 (p. 36),
   Lemma 35 (pp. 39–40), and Lemma 37 (p. 40).
   https://math.colgate.edu/~integers/z26/z26.pdf
-* The quadratic identity modulo the prime power uses `sub_sq_eq_one_of_orderOf_six` from
+* The quadratic identity modulo the prime power uses `sub_sq_eq_one_of_orderOf_eq_six` from
   `MathlibExt.NumberTheory.RepetendTable.DigitDifference`.
 -/
 
@@ -210,7 +210,7 @@ public theorem pow_mod_eqs_of_orderOf_eq_six (p k t b₁ : ℕ) (hp : p.Prime) (
     · exact hbq1 (by simp [h])
   let b : ZMod q := b₁
   have hsq : b ^ 2 = b - 1 := by
-    linear_combination -sub_sq_eq_one_of_orderOf_six hp (by omega) hk hbq
+    linear_combination -sub_sq_eq_one_of_orderOf_eq_six hp (by omega) hk hbq
   have hcube : b ^ 3 = -1 := by
     linear_combination (b + 1) * hsq
   let d : ℤ := b₁ - 1 + H
