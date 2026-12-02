@@ -9,10 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Basic.Real.Basic
-public import Mathlib.Data.Finset.Piecewise
 public import Mathlib.Data.Matrix.Mul
-
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
 # Threshold rounding for weighted hypergraph vertex cover
