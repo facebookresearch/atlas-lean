@@ -34,13 +34,34 @@ example : ((Finset.Icc 1 6).filter fun x : ℕ => (x : ℤ) ≡ -1 [ZMOD 2]) = {
 
 example : (((2 : ℝ) ^ 1 - 1) / ((2 : ℝ) ^ 1 * ((2 : ℝ) - 1))) = 1 / 2 := by norm_num
 
+-- Both nontrivial divisors of 4 occur in the example, and their classes never intersect.
+example : (4 : ℕ).divisors.filter (1 < ·) = {2, 4} := by decide
+
+example (x : ℤ) : ¬ (x ≡ 1 [ZMOD 2] ∧ x ≡ 2 [ZMOD 4]) := by
+  rintro ⟨h₁, h₂⟩
+  have h := h₁.symm.trans (h₂.of_dvd (show (2 : ℤ) ∣ 4 by decide))
+  exact (by decide : ¬ (1 ≡ 2 [ZMOD 2])) h
+
+-- One full period contains exactly the three covered positions 1, 2, 3.
+private def coveredModFour : Finset ℕ :=
+  (Finset.Icc 1 4).filter fun x : ℕ => (x : ℤ) ≡ 1 [ZMOD 2] ∨ (x : ℤ) ≡ 2 [ZMOD 4]
+
+example : coveredModFour = {1, 2, 3} := by decide
+
+example : (coveredModFour.card : ℝ) / 4 = 3 / 4 := by
+  have hc : coveredModFour.card = 3 := by decide
+  rw [hc]
+  norm_num
+
+example : ((2 : ℝ) ^ 2 - 1) / ((2 : ℝ) ^ 2 * ((2 : ℝ) - 1)) = 3 / 4 := by norm_num
+
 open scoped Classical in
-example (a : ℕ → ℤ) (ha : IsCDCongruenceSetOf (2 ^ 1) a) :
+example (a : ℕ → ℤ) (ha : IsCDCongruenceSetOf (2 ^ 2) a) :
     Filter.Tendsto
       (fun N : ℕ => (((Finset.Icc 1 N).filter fun x : ℕ =>
-        ∃ d ∈ (2 ^ 1 : ℕ).divisors, 1 < d ∧ (x : ℤ) ≡ a d [ZMOD (d : ℤ)]).card : ℝ) / N)
-      Filter.atTop (𝓝 (1 / 2)) := by
-  have h := (isNonIntersecting_prime_pow_and_density 2 1 Nat.prime_two le_rfl).2 a ha
+        ∃ d ∈ (2 ^ 2 : ℕ).divisors, 1 < d ∧ (x : ℤ) ≡ a d [ZMOD (d : ℤ)]).card : ℝ) / N)
+      Filter.atTop (𝓝 (3 / 4)) := by
+  have h := (isNonIntersecting_prime_pow_and_density 2 2 Nat.prime_two (by decide)).2 a ha
   norm_num at h ⊢
   exact h
 
