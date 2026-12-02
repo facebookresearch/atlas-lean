@@ -1,0 +1,4 @@
+# Identity comp
+
+For objects `x,y` of `E`, cofree composition with the identity family at `x`, after the
+inverse left unitor, is the identity on `homObject q E x y`.
