@@ -18,6 +18,5 @@ The basic reproduction number and how it is computed: next-generation matrices a
 - [Next-generation matrix of epidemic Petri nets](next-generation-matrix-of-epidemic-petri-nets/README.md)
 - [Basic reproduction number in periodic environments](basic-reproduction-number-in-periodic-environments/README.md)
 - [Sensitivity of the reproduction number](sensitivity-of-the-reproduction-number/README.md)
-- [Age structured transmission and contact matrices](age-structured-transmission-and-contact-matrices/README.md)
 - [Malaria model with vector bias](malaria-model-with-vector-bias/README.md)
 - [Malaria transmission with asymptomatic carriers](malaria-transmission-with-asymptomatic-carriers/README.md)

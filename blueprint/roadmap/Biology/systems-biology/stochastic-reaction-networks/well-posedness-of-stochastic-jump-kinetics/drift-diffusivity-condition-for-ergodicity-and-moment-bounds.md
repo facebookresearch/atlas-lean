@@ -19,7 +19,7 @@ DD1 bounds the drift and DD2 the diffusion of the scalar process $\langle v, X(t
 
 ## Depends on
 
-- [Non-explosivity of complex-balanced stochastic reaction networks](non-explosivity-of-complex-balanced-stochastic-reaction-networks.md)
+- [Non-explosivity of complex-balanced stochastic reaction networks](../non-explosivity-of-complex-balanced-stochastic-reaction-networks.md)
 
 ## Expansion
 

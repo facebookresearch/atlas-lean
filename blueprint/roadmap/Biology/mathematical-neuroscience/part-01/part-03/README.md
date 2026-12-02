@@ -9,7 +9,6 @@
 - [Mean-field limits of conductance-based networks](mean-field-limits-of-conductance-based-networks/README.md)
 - [Mean-field limits of random neural networks](mean-field-limits-of-random-neural-networks/README.md)
 - [Neural fields on the sphere](neural-fields-on-the-sphere/README.md)
-- [Neural sampling by spiking networks](neural-sampling-by-spiking-networks/README.md)
 - [Optogenetic control of neural ensembles](optogenetic-control-of-neural-ensembles/README.md)
 - [Readily releasable pool of synaptic vesicles](readily-releasable-pool-of-synaptic-vesicles/README.md)
 - [Synaptic sampling](synaptic-sampling/README.md)
