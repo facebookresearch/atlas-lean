@@ -7,6 +7,6 @@ model relates those diffusivities to airway radii and alveolar size by fitting M
 are empirical approximations with a stated range of validity, not consequences of the diffusion equation.
 
 - [Anisotropic diffusion model of the helium-3 signal in acinar airways](anisotropic-diffusion-model-of-the-helium-3-signal-in-acinar-airways.md)
-- [Closed form and limits of the orientation-averaged helium-3 signal](closed-form-and-limits-of-the-orientation-averaged-helium-3-signal.md)
-- [Fitted model of helium-3 diffusion attenuation in acinar airways](fitted-model-of-helium-3-diffusion-attenuation-in-acinar-airways.md)
+- [Closed form and small-b limit of the orientation-averaged helium-3 signal](closed-form-and-limits-of-the-orientation-averaged-helium-3-signal.md)
+- [Fitted model of helium-3 diffusion attenuation in acinar airways for a given radius-ratio function](fitted-model-of-helium-3-diffusion-attenuation-in-acinar-airways.md)
 - [Small-b apparent diffusion coefficient of the acinar airway model](small-b-apparent-diffusion-coefficient-of-the-acinar-airway-model.md)

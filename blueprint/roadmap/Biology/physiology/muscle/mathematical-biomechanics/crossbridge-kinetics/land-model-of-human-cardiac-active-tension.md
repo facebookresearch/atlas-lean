@@ -9,11 +9,11 @@ relative to resting length. Its states are:
 - the fractions $W$ and $S$ of crossbridges in the pre-powerstroke and post-powerstroke states;
 - the mean distortions $\zeta_w$ and $\zeta_s$ of the crossbridges in those two states.
 
-The supplied inputs are a differentiable stretch $\lambda(t) > 0$ and a calcium concentration
-$[\mathrm{Ca}^{2+}]_i(t) \ge 0$. This page requires $n_{\mathrm{TRPN}}>0$, including when the calcium input is zero. The exponent $n_{\mathrm{Tm}}$ and the rates, coefficients $A_w$, $A_s$,
-$c_w$, $c_s$, $\gamma_w$, $\gamma_s$, $\beta_0$, $\beta_1$ and $T_{\mathrm{ref}}$ are real parameters, and $r_s > 0$. The
-system is considered only where $[\mathrm{Ca}^{2+}]_{T50}(t) > 0$ and $\mathrm{CaTRPN} \in (0, 1]$, so that every power
-below is defined. This page does not state that these sets are invariant under the dynamics.
+On this page the inputs are a differentiable stretch $\lambda(t) > 0$ and a calcium concentration
+$[\mathrm{Ca}^{2+}]_i(t) \ge 0$; the exponent $n_{\mathrm{TRPN}}$ is positive, the exponent $n_{\mathrm{Tm}}$, the rates and the
+coefficients $A_w$, $A_s$, $c_w$, $c_s$, $\gamma_w$, $\gamma_s$, $\beta_0$, $\beta_1$ and $T_{\mathrm{ref}}$ are real parameters,
+and $r_s > 0$; and the system is considered only where $[\mathrm{Ca}^{2+}]_{T50}(t) > 0$ and
+$\mathrm{CaTRPN} \in (0, 1]$.
 
 The unblocked fraction without bound crossbridges is $U = (1 - B) - S - W$. Thin-filament activation follows
 
@@ -39,7 +39,7 @@ The active tension is
 $$T_a = h(\lambda) \, \frac{T_{\mathrm{ref}}}{r_s} \bigl( (\zeta_s + 1) S + \zeta_w W \bigr),$$
 
 where $T_{\mathrm{ref}}$ is the maximal active tension at resting length and $r_s$ is the steady-state duty ratio,
-$S / (U + W + S)$ at a steady state with $U + W + S > 0$. At resting length and with no distortion, $T_a = T_{\mathrm{ref}}$ when $S = r_s$.
+$S / (U + W + S)$ at a steady state with $U + W + S > 0$.
 
 ## Depends on
 
@@ -47,11 +47,11 @@ $S / (U + W + S)$ at a steady state with $U + W + S > 0$. At resting length and 
 
 ## Sources
 
-- S. Land, S. J. Park-Holohan, N. P. Smith, C. G. dos Remedios, J. C. Kentish and S. A. Niederer, "A model of cardiac contraction based on novel measurements of tension development in human cardiomyocytes", *Journal of Molecular and Cellular Cardiology* 106 (2017), 68–83, <https://doi.org/10.1016/j.yjmcc.2017.03.008>. Read in the accepted manuscript in the authors' institutional repository, rendered as page images (manuscript pages 6–10). The page uses Section 3.2:
+- S. Land, S. J. Park-Holohan, N. P. Smith, C. G. dos Remedios, J. C. Kentish and S. A. Niederer, "A model of cardiac contraction based on novel measurements of tension development in human cardiomyocytes", *Journal of Molecular and Cellular Cardiology* 106 (2017), 68–83, <https://doi.org/10.1016/j.yjmcc.2017.03.008>, cited from the authors' accepted manuscript (King's College London Research Portal, peer-reviewed version), whose numbering is used here. The page uses Section 3.2:
     - 3.2.1: equations (9)–(10);
     - 3.2.2: equations (11)–(17) and the duty ratio (20);
-    - 3.2.3: equations (29)–(32) and the remark on $T_a = T_{\mathrm{ref}}$.
+    - 3.2.3: equations (29)–(32), with $T_{\mathrm{ref}}$ the maximal active tension at resting length.
 
     The source caps $\mathrm{CaTRPN}^{-n_{\mathrm{Tm}}/2}$ at 100 for numerical stability; that implementation detail is not part of the model stated here.
 
-    The source also expresses $k_{wu}$, $k_{su}$, $k_b$, $A_w = A_s$, $c_w$ and $c_s$ through $r_s$, $r_w$, $\mathrm{TRPN}_{50}$, $A_{\mathrm{eff}}$ and $\phi$, in (23)–(28). Its formula (25) for $k_b$ writes $\mathrm{CaTRPN}^{n_{\mathrm{Tm}}}$ where a constant is required, and no other passage settles which constant is meant. So this page treats the rate constants as parameters and does not state that parametrization. Fitted parameter values are not stated.
+    This page treats the rate constants as parameters and does not state the source's parametrization (23)–(28) of $k_{wu}$, $k_{su}$, $k_b$, $A_w = A_s$, $c_w$ and $c_s$. Fitted parameter values are not stated.

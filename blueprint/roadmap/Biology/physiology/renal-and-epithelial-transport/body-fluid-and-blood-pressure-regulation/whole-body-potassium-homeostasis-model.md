@@ -1,10 +1,22 @@
-# Whole-body potassium homeostasis model with aldosterone, insulin and gut feedforward control
+# Whole-body potassium homeostasis model with aldosterone feedback, gut feedforward and a prescribed insulin effect
 
 A compartment model of the potassium amounts in the gut and hepatoportal circulation ($M_{\mathrm{gut}}$), plasma
 ($M_{\mathrm{pl}}$), interstitial fluid ($M_{\mathrm{int}}$) and intracellular fluid ($M_{\mathrm{IC}}$), and of the
-normalized aldosterone level $N_{al}$. Concentrations are amounts over the fixed positive volumes, $K_{\mathrm{pl}} = M_{\mathrm{pl}}/V_{\mathrm{pl}}$,
-$K_{\mathrm{int}} = M_{\mathrm{int}}/V_{\mathrm{int}}$ and $K_{\mathrm{IC}} = M_{\mathrm{IC}}/V_{\mathrm{IC}}$. Potassium intake
-$\Phi_{\mathrm{in}}(t)$ is a given input.
+normalized aldosterone level $N_{al}$, driven by a given potassium intake $\Phi_{\mathrm{in}}(t)$ and a given insulin
+factor $\rho_{\mathrm{ins}}(t)$ on the cellular uptake. Concentrations are amounts over fixed volumes,
+$K_{\mathrm{pl}} = M_{\mathrm{pl}}/V_{\mathrm{pl}}$, $K_{\mathrm{int}} = M_{\mathrm{int}}/V_{\mathrm{int}}$ and
+$K_{\mathrm{IC}} = M_{\mathrm{IC}}/V_{\mathrm{IC}}$.
+
+**Inputs and standing hypotheses (page restrictions).**
+- $\Phi_{\mathrm{in}}$ is a given nonnegative piecewise continuous function of $t$, and $\rho_{\mathrm{ins}}$ a given positive
+  piecewise continuous function of $t$.
+- All constants are finite real numbers. The volumes $V_{\mathrm{pl}}, V_{\mathrm{int}}, V_{\mathrm{IC}}$ and $k_{\mathrm{gut}},
+  P_{ECF}, P_{\mathrm{trans}}, V_{\max}, K_m, \Phi_{GFR}, T_{al}, A_{dt}, A_{cdS}, B_{dt}, B_{cdS}$ are positive;
+  $\Phi_{dt}^{eq}, \Phi_{cd}^{eq} \ge 0$; $A_{cd}$ and $A_{\mathrm{in}}$ are real; the reference intake
+  $\Phi_{\mathrm{in}}^{ss} \ge 0$ and, in the cross-talk variants, the baseline $K_{\mathrm{IC}}^{\mathrm{base}}$ are given
+  constants.
+- The state is restricted to $K_{\mathrm{int}} \ge 0$ and $N_{al} \ge 0$, so that the uptake term and the power laws below
+  are defined. No invariance of this state domain is asserted.
 
 **Internal balance.**
 
@@ -15,18 +27,18 @@ $$\frac{dM_{\mathrm{int}}}{dt} = \Phi_{ECF} - \Phi_{EC \to IC} + \Phi_{IC \to EC
 \frac{dM_{\mathrm{IC}}}{dt} = \Phi_{EC \to IC} - \Phi_{IC \to EC},$$
 
 with plasma–interstitial diffusion $\Phi_{ECF} = P_{ECF}(K_{\mathrm{pl}} - K_{\mathrm{int}})$, pump uptake into cells
-$\Phi_{EC \to IC} = \rho_{al}\,\rho_{\mathrm{ins}}\, V_{\max} K_{\mathrm{int}}/(K_m + K_{\mathrm{int}})$, stated on $K_{\mathrm{int}}\ge0$ with $K_m>0$ as page restrictions (no invariance of this state domain is asserted), and leak out of cells
+$\Phi_{EC \to IC} = \rho_{al}\,\rho_{\mathrm{ins}}\, V_{\max} K_{\mathrm{int}}/(K_m + K_{\mathrm{int}})$, and leak out of cells
 $\Phi_{IC \to EC} = P_{\mathrm{trans}}(K_{\mathrm{IC}} - K_{\mathrm{int}})$.
 
-**Renal handling.** The filtered load is $\Phi_{\mathrm{fil}} = \Phi_{GFR}\, K_{\mathrm{pl}}$, with a fixed filtration rate
-$\Phi_{GFR}$. The proximal segment reabsorbs $92\%$ of it, so the macula densa flow is $\Phi_{md} = 0.08\,\Phi_{\mathrm{fil}}$.
-The distal tubule secretes $\Phi_{dt} = \Phi_{dt}^{eq}\, \gamma_{al}\, \gamma_{\mathrm{in}}$, giving outflow
+**Renal handling.** The filtered load is $\Phi_{\mathrm{fil}} = \Phi_{GFR}\, K_{\mathrm{pl}}$. The proximal segment reabsorbs
+$0.92\,\Phi_{\mathrm{fil}}$, and the macula densa flow is $\Phi_{md} = \Phi_{\mathrm{fil}} - 0.92\,\Phi_{\mathrm{fil}}$. The distal
+tubule secretes $\Phi_{dt} = \Phi_{dt}^{eq}\, \gamma_{al}\, \gamma_{\mathrm{in}}$, giving outflow
 $\Phi_{dtK} = \Phi_{md} + \Phi_{dt}$. The collecting duct secretes $\Phi_{cd} = \Phi_{cd}^{eq}\, \lambda_{al}$ and reabsorbs
-$A_{cd}\, \Phi_{dtK}$, so that
+$\Phi_{cdR} = A_{cd}\, \Phi_{dtK}$, so that
 
-$$\Phi_{uK} = \Phi_{dtK} + \Phi_{cd} - A_{cd}\, \Phi_{dtK} .$$
+$$\Phi_{uK} = \Phi_{dtK} + \Phi_{cd} - \Phi_{cdR} .$$
 
-**Controls.** The aldosterone concentration is $C_{al} = 85\,\mathrm{ng/L} \times N_{al}$, with
+**Controls.** The aldosterone concentration (ng/L) is $C_{al} = 85\, N_{al}$, with
 
 $$\frac{dN_{al}}{dt} = \frac{1}{T_{al}}\bigl(N_{als} - N_{al}\bigr), \qquad
 N_{als} = \max\Bigl(0,\ \frac{K_{ECF}/C_{\mathrm{Na}}}{0.00972} - 2\Bigr),$$
@@ -37,18 +49,14 @@ Aldosterone acts through
 $$\rho_{al} = \frac{66.4 + 0.273\, C_{al}}{89.6050}, \qquad \gamma_{al} = A_{dt}\, C_{al}^{B_{dt}}, \qquad
 \lambda_{al} = A_{cdS}\, C_{al}^{B_{cdS}},$$
 
-with $C_{al}$ in ng/L. Here $T_{al} > 0$ (60 min in the source) and $N_{al}(0) \ge 0$, so $N_{al} \ge 0$ for all time, and
-hence $C_{al} \ge 0$ (derived, since $N_{als} \ge 0$). The exponents $B_{dt}, B_{cdS} > 0$ (0.238 and 0.411 in the source)
-make the power laws defined at $C_{al} = 0$; the constants 66.4 and 89.6050 carry units of nmol per mg protein per hour. Insulin $C_{\mathrm{ins}}(t) > 0$
-is a prescribed piecewise linear meal profile, positive where its logarithm is taken; this page also requires $\beta_{\mathrm{ins}}>0$ for its logarithm. Insulin acts on the pump through the sigmoid
+where the constants 66.4 and 89.6050 carry units of nmol per mg protein per hour. The gut feedforward signal is
+$\gamma_{\mathrm{in}} = \max\bigl(1,\ A_{\mathrm{in}}(M_{\mathrm{gut}} - M_{\mathrm{gut}}^{ss}) + 1\bigr)$, with
+$M_{\mathrm{gut}}^{ss} = 0.9\,\Phi_{\mathrm{in}}^{ss}/k_{\mathrm{gut}}$.
 
-$$\rho_{\mathrm{ins}} = \max\Bigl(1,\ \frac{A_{\mathrm{ins}}}{1 + e^{-\alpha_{\mathrm{ins}}(\log(C_{\mathrm{ins}}/1000) - \log \beta_{\mathrm{ins}})}} + B_{\mathrm{ins}}\Bigr) .$$
-
-The gut feedforward signal is $\gamma_{\mathrm{in}} = \max\bigl(1,\ A_{\mathrm{in}}(M_{\mathrm{gut}} - M_{\mathrm{gut}}^{ss}) + 1\bigr)$,
-where $M_{\mathrm{gut}}^{ss} = 0.9\,\Phi_{\mathrm{in}}^{ss}/k_{\mathrm{gut}}$, with $k_{\mathrm{gut}} > 0$, is the gut steady state for constant intake
-$\Phi_{\mathrm{in}}^{ss}$. The variant with muscle–kidney cross talk multiplies one of $\Phi_{dt}$, $\Phi_{cd}$ or the
-collecting-duct reabsorption by $\omega = \max\bigl(0,\ m(K_{\mathrm{IC}} - K_{\mathrm{IC}}^{\mathrm{base}}) + 1\bigr)$, with
-$m = 0.1$, $0.1$ or $-0.1$ respectively.
+**Muscle–kidney cross talk (three variants).** With
+$\omega = \max\bigl(0,\ m(K_{\mathrm{IC}} - K_{\mathrm{IC}}^{\mathrm{base}}) + 1\bigr)$, one of the following replaces the
+corresponding law above: $\Phi_{dt} = \Phi_{dt}^{eq}\gamma_{al}\gamma_{\mathrm{in}}\,\omega$ with $m = 0.1$;
+$\Phi_{cd} = \Phi_{cd}^{eq}\lambda_{al}\,\omega$ with $m = 0.1$; or $\Phi_{cdR} = A_{cd}\Phi_{dtK}\,\omega$ with $m = -0.1$.
 
 ## Depends on
 
@@ -58,20 +66,21 @@ $m = 0.1$, $0.1$ or $-0.1$ respectively.
 
 ## Context
 
-This page was checked clause by clause on 2026-12-01 against the article's original JATS. It uses display equations
-(1)–(31), read as MathML trees, the Materials and methods text and Table 1 (the values of $T_{al}$ and $B$ quoted above): the fixed filtration rate, the 92% proximal
-reabsorption, the definitions of $K_{ECF}$ and $C_{\mathrm{Na}} = 144$ mEq/L, and the choice of $\Phi_{dt}^{eq}$. The
-nonnegativity of $C_{al}$ follows from $N_{als} \ge 0$ (derived). The positivity of $C_{\mathrm{ins}}$ is this page's
-restriction.
+The model is the source's Eqs. (1)–(24) and (27)–(31) with its Materials and methods text and Table 1: the fixed
+filtration rate, the 92% proximal reabsorption, the definitions of $K_{ECF}$ and $C_{\mathrm{Na}} = 144$ mEq/L, and the
+independent intake. The source's Table 1 gives positive values for the constants listed above as positive, including
+$T_{al} = 60$ min, $B_{dt} = 0.238$ and $B_{cdS} = 0.411$, and the source chooses $\Phi_{dt}^{eq}$ so that urinary
+excretion is $0.9\,\Phi_{\mathrm{in}}^{ss}$ at steady state.
 
-The fitted constants are tabulated in the source, and $\Phi_{dt}^{eq}$ is chosen so that urinary excretion is
-$0.9\,\Phi_{\mathrm{in}}^{ss}$ at steady state. Responses to meals, loading and depletion, and the roles of the
-individual controls, are simulation results and are not stated here.
+The insulin factor is an input here. The source's nominal intracellular potassium baseline is
+$K_{\mathrm{IC}}^{\mathrm{base}} = 130$ mEq/L (text after its Eq. (28)). The source models the insulin factor with a meal profile of serum insulin (its Eq. (25)) and a
+sigmoid in $\log(C_{\mathrm{ins}}/1000)$ (its Eq. (26)), but writes $\log$ without stating a base, so that law is not
+stated here. Responses to meals, loading and depletion, and the
+roles of the individual controls, are simulation results and are not stated here.
 
 ## Sources
 
 - M. M. Stadt, J. Leete, S. Devinyak and A. T. Layton, "A mathematical model of potassium homeostasis: effect of
   feedforward and feedback controls", *PLoS Computational Biology* 18(12), e1010607 (2022),
-  <https://doi.org/10.1371/journal.pcbi.1010607>. The page uses the PubMed Central version PMC9812337: original JATS XML
-  retrieved through NCBI E-utilities efetch (logged HTTP 200, matching byte count) (261,094 bytes, sha256
-  414247d5fca2b51a816a75e8c0c490761f11b89ca49195599b14041d39dfff78), Materials and methods, Eqs. (1)–(31).
+  <https://doi.org/10.1371/journal.pcbi.1010607>; edition used: the published article as deposited in PubMed Central,
+  PMC9812337: Materials and methods, Eqs. (1)–(24) and (27)–(31), and Table 1.

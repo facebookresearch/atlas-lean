@@ -8,7 +8,7 @@ Two minimal models are fitted together to an intravenous glucose tolerance test.
 
 $$\dot{CP}_1=-(k_{01}+k_{21})CP_1+k_{12}CP_2+isr(t),\qquad \dot{CP}_2=k_{21}CP_1-k_{12}CP_2,\qquad CP_1(0)=CP_2(0)=0,$$
 
-with transfer rates $k_{01},k_{21},k_{12}>0$ (positivity of these and the other rate constants below is this page's restriction; see Expansion). Secretion is proportional to the releasable insulin $X$ in the $\beta$-cells, which is replenished by a provision $Y$ controlled by glucose above a threshold $h$:
+with transfer rates $k_{01},k_{21},k_{12}>0$ (positivity of these and the other rate constants below is taken here). Secretion is proportional to the releasable insulin $X$ in the $\beta$-cells, which is replenished by a provision $Y$ controlled by glucose above a threshold $h$:
 
 $$isr(t)=mX(t),\qquad \dot X=-mX+Y,\quad X(0)=X_0,\qquad \dot Y=-\alpha\bigl\{Y-\beta[G(t)-h]\bigr\},\quad Y(0)=0,$$
 
@@ -22,9 +22,9 @@ with disappearance rate $n>0$, distribution volume $V_I$ and exogenous input $U$
 
 *Hepatic extraction.* The hepatic extraction profile and its basal value are
 
-$$HE(t)=\frac{ISR(t)-IDR(t)}{ISR(t)}=1-\frac{IDR(t)}{ISR(t)},\qquad HE_b=1-\frac{\Phi_b^{IDR}V_I}{\Phi_bV_C},$$
+$$HE(t)=\frac{ISR(t)-IDR(t)}{ISR(t)}=1-\frac{IDR(t)}{ISR(t)}\quad\text{at times with }ISR(t)>0,\qquad HE_b=1-\frac{\Phi_b^{IDR}V_I}{\Phi_bV_C},$$
 
-where $\Phi_b=k_{01}C_{1b}/G_b$ and $\Phi_b^{IDR}=nI_b/G_b$ are the basal responsivities and $G_b$ is the end-test glucose. The quantities $C_{1b},V_C,V_I,I_b,G_b,\Delta G$ are positive and $X_0\ge0$ (restrictions this page makes; see Expansion). The first- and second-phase responsivities are $\Phi_1=X_0/\Delta G$, with $\Delta G$ the maximum glucose increment, and $\Phi_2=\beta$; $\Phi_1^{IDR}$ and $\Phi_2^{IDR}$ are defined in the same way.
+where $\Phi_b=k_{01}C_{1b}/G_b$ and $\Phi_b^{IDR}=nI_b/G_b$ are the basal responsivities and $G_b$ is the end-test glucose. The quantities $C_{1b},V_C,V_I,I_b,G_b,\Delta G$ are taken positive and $X_0\ge0$. The first- and second-phase responsivities are $\Phi_1=X_0/\Delta G$, with $\Delta G$ the maximum glucose increment, and $\Phi_2=\beta$; $\Phi_1^{IDR}$ and $\Phi_2^{IDR}$ are defined in the same way.
 
 ## Context
 
@@ -40,8 +40,8 @@ None.
 
 ## Expansion
 
-This page is a definition. This page covers only part of the source's model. The source calls $k_{01},k_{21},k_{12}$ transfer rate parameters, $n$ the rate constant of insulin disappearance and $m,\alpha,\beta$ (and their delivery-rate counterparts) secretion parameters, without stating their signs; the positivity used here is this page's restriction, consistent with those roles. The source describes $Y$ as tending to a value proportional to glucose above the threshold, but writes the bracket $[G(t)-h]$ without saying whether it is replaced by $0$ when $G<h$. This page therefore excludes glucose inputs that fall below $h$, rather than choosing a convention for them. Eqs. (10)–(15) were read in the page image, because the PDF's text layer scrambles those displays. The positivity of $C_{1b},V_C,V_I,I_b,G_b,\Delta G$ and $X_0\ge0$ are this page's restrictions, so that every denominator is positive. Under $G\ge h$, $Y$ and $X$ stay non-negative, so $ISR\ge k_{01}C_{1b}V_C>0$ and $HE$ is defined. Because concentrations are measured above basal and glucose returns toward its end-test value, a threshold $h>0$ would make the admitted class exclude the source's own test inputs; the page imposes no sign on $h$, and with $h>0$ its coverage is partial.
+This page is a definition. This page covers only part of the source's model. The source calls $k_{01},k_{21},k_{12}$ transfer rate parameters, $n$ the rate constant of insulin disappearance and $m,\alpha,\beta$ (and their delivery-rate counterparts) secretion parameters, without stating their signs; the positivity used here is taken for those roles. The source describes $Y$ as tending to a value proportional to glucose above the threshold, but writes the bracket $[G(t)-h]$ without saying whether it is replaced by $0$ when $G<h$. This page therefore excludes glucose inputs that fall below $h$, rather than choosing a convention for them. The positivity of $C_{1b},V_C,V_I,I_b,G_b,\Delta G$ is taken so that $HE_b$, $\Phi_b$, $\Phi_b^{IDR}$ and $\Phi_1$ have positive denominators, and $HE(t)$ is defined here only at times with $ISR(t)>0$; the page imposes no sign on $h$.
 
 ## Sources
 
-- G. Toffolo, M. Campioni, R. Basu, R. A. Rizza and C. Cobelli, "A minimal model of insulin secretion and kinetics to assess hepatic insulin extraction", *American Journal of Physiology-Endocrinology and Metabolism* 290(1) (2006) E169–E176, <https://doi.org/10.1152/ajpendo.00473.2004>; published article read in its institutional repository copy at <https://www.research.unipd.it/bitstream/11577/2449548/1/E169.pdf>: Methods, "C-peptide model", Eqs. (1)–(8); "Insulin model", Eqs. (9)–(14); "Hepatic insulin extraction", Eqs. (15)–(17); "Model identification".
+- G. Toffolo, M. Campioni, R. Basu, R. A. Rizza and C. Cobelli, "A minimal model of insulin secretion and kinetics to assess hepatic insulin extraction", *American Journal of Physiology-Endocrinology and Metabolism* 290(1) (2006) E169–E176, <https://doi.org/10.1152/ajpendo.00473.2004>; published version, institutional repository copy at <https://www.research.unipd.it/bitstream/11577/2449548/1/E169.pdf>: Methods, "C-peptide model", Eqs. (1)–(8); "Insulin model", Eqs. (9)–(14); "Hepatic insulin extraction", Eqs. (15)–(17); "Model identification".

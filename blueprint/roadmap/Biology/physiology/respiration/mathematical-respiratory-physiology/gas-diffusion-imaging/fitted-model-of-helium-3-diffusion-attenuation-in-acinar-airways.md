@@ -1,7 +1,7 @@
-# Fitted model of helium-3 diffusion attenuation in acinar airways
+# Fitted model of helium-3 diffusion attenuation in acinar airways for a given radius-ratio function
 
 Acinar airways are modeled as cylinders of outer radius $R$ lined by alveolar sleeves, with inner radius $r$ and
-alveolar size $L$, where $0 < r < R$ and $L > 0$. For a single airway whose axis makes angle $\alpha$ with the diffusion
+alveolar size $L$, where $0 < r < R$ and $L > 0$ (page restriction). For a single airway whose axis makes angle $\alpha$ with the diffusion
 gradient, the diffusion-attenuated signal at diffusion weighting $b \ge 0$ is
 
 $$S(b; \alpha) = S_0 \exp\bigl[-b\, D(\alpha)\bigr], \qquad D(\alpha) = D_L \cos^2\alpha + D_T \sin^2\alpha ,$$
@@ -13,7 +13,7 @@ $S(b; \alpha)$, which for $b > 0$ and $D_{AN} = D_L - D_T > 0$ equals, by the
 
 $$S(b) = S_0\, e^{-b D_T} \left(\frac{\pi}{4 b D_{AN}}\right)^{1/2} \Phi\bigl[(b D_{AN})^{1/2}\bigr],$$
 
-where $\Phi$ is the error function. The **fitted model** prescribes the dependence on $b$ and on the geometry:
+where $\Phi = 1 - \operatorname{erfc}$ is the error function. The **fitted model** prescribes the dependence on $b$ and on the geometry:
 
 $$D_L = D_{L0}\,(1 - \beta_L\, b\, D_{L0}), \qquad D_T = D_{T0}\,(1 + \beta_T\, b\, D_{T0}),$$
 
@@ -21,24 +21,26 @@ $$\frac{D_{L0}}{D_0} = 1 - \left(\frac{R}{L}\right)^{1/2}\Bigl[1 - \exp\bigl(-2.
 
 $$\beta_T = 0.09 \left(\frac{R}{L^{(2)}_{diff}}\right)^{0.1\,(L^{(2)}_{diff}/R)^{3/2}},$$
 
-where $D_0 > 0$ is the free diffusion coefficient of helium-3 in the airspaces, $\Delta > 0$ the diffusion time, and
+where $D_0 > 0$ (page restriction, as is $\Delta > 0$) is the free diffusion coefficient of helium-3 in the airspaces, $\Delta > 0$ the diffusion time, and
 $L^{(1)}_{diff} = (2 D_0 \Delta)^{1/2}$ and $L^{(2)}_{diff} = (4 D_0 \Delta)^{1/2}$ the one- and two-dimensional free-diffusion
-lengths. The coefficient $\beta_L$ has the form $\beta_L = (R/L^{(1)}_{diff})^2\, g(r/R)$ with a fitted function $g$; this
-page does not fix $g$, because the source prints it with two different exponents (see Sources).
+lengths. The coefficient $\beta_L$ is $\beta_L = (R/L^{(1)}_{diff})^2\, g(r/R)$, where $g:(0,1)\to(0,\infty)$ is a given function (page restriction), an
+input of the model stated here: the source fits $g$ to its simulations but prints the fitted expression with two
+different exponents (see Sources), so this page takes $g$ as given.
 
-The relations are fits to Monte Carlo simulations, with an average accuracy of about 1–3% stated by the source within
-the range $R/L^{(1)}_{diff} < 0.7$ and $r/R > 0.4$; outside that range, and as statements about real lungs, they are not
-asserted.
+The source reports an average accuracy of about 1–3% for its own Monte Carlo fit within the range
+$R/L^{(1)}_{diff} < 0.7$ and $r/R > 0.4$. That numerical report concerns the source's fitted $g$, not an arbitrary input
+function in the family defined here, and is not a guarantee about real lungs.
 
 ## Depends on
 
 - [Anisotropic diffusion model of the helium-3 signal in acinar airways](anisotropic-diffusion-model-of-the-helium-3-signal-in-acinar-airways.md),
   the earlier model that this one extends
-- [Closed form and limits of the orientation-averaged helium-3 signal](closed-form-and-limits-of-the-orientation-averaged-helium-3-signal.md),
+- [Closed form and small-b limit of the orientation-averaged helium-3 signal](closed-form-and-limits-of-the-orientation-averaged-helium-3-signal.md),
   for the closed form of the voxel signal
+- [Complementary error function](<../../../../../Analysis/partial-differential-equations/heat-equation/fick-diffusion/erfc.md>), for the error function in the statement
 
 ## Proof depends on
 
 ## Sources
 
-- A. Sukstanskii and D. Yablonskiy, "In vivo lung morphometry with hyperpolarized 3He diffusion MRI: Theoretical background", *Journal of Magnetic Resonance* 190(2) (2008), 200–210, <https://doi.org/10.1016/j.jmr.2007.10.015>; PubMed Central author manuscript, read as the PMC article page with MathML read at <https://pmc.ncbi.nlm.nih.gov/articles/PMC2258216/>, Introduction, Equations (1)–(4) (single-airway signal, orientation-averaged signal with the error function and $D_{AN} = D_L - D_T$, the $b$-dependence (3), the fitted geometric relations (4), the definitions of $L^{(1)}_{diff}$, $L^{(2)}_{diff}$, $R$, $r$, $L$, and the stated accuracy and validity range $R/L^{(1)}_{diff} < 0.7$, $r/R > 0.4$); the Results subsections restate the fits. The coefficient $\beta_L$ is printed as $43.5\,(R/L^{(1)}_{diff})^2 \exp[-4(1 - r/R)^{-1/2}]$ in Equation (4) and in the Results, but its factor is defined there as $g(r/R) = 43.5 \exp[-4(1 - r/R)^{1/2}]$; the sign of the exponent is unsettled by the source, so $g$ is left unspecified. The orientation-averaged formula is the earlier model of the same group, which this paper extends by the fitted relations.
+- A. Sukstanskii and D. Yablonskiy, "In vivo lung morphometry with hyperpolarized 3He diffusion MRI: Theoretical background", *Journal of Magnetic Resonance* 190(2) (2008), 200–210, <https://doi.org/10.1016/j.jmr.2007.10.015>; accepted author manuscript in PubMed Central (<https://pmc.ncbi.nlm.nih.gov/articles/PMC2258216/>); section and equation numbers are those of that manuscript: Introduction, Equations (1)–(4) (single-airway signal, orientation-averaged signal with the error function and $D_{AN} = D_L - D_T$, the $b$-dependence (3), the fitted geometric relations (4), the definitions of $L^{(1)}_{diff}$, $L^{(2)}_{diff}$, $R$, $r$, $L$, and the stated accuracy and validity range $R/L^{(1)}_{diff} < 0.7$, $r/R > 0.4$); the Results subsections restate the fits. The coefficient $\beta_L$ is printed as $43.5\,(R/L^{(1)}_{diff})^2 \exp[-4(1 - r/R)^{-1/2}]$ in Equation (4) and in the Results, but its factor is defined there as $g(r/R) = 43.5 \exp[-4(1 - r/R)^{1/2}]$; the sign of the exponent is unsettled by the source, so $g$ is left unspecified. The orientation-averaged formula is the earlier model of the same group, which this paper extends by the fitted relations.

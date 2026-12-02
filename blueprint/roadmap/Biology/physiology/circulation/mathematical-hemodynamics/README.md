@@ -10,4 +10,4 @@ domain condition or restriction that the source does not state, it labels it as 
 - [Fluid–structure interaction](fluid-structure-interaction/README.md)
 - [Microcirculation](microcirculation/README.md)
 - [Blood-cell mechanics and rheology](blood-cell-mechanics-and-rheology/README.md)
-- [Inverse problems in haemodynamics](inverse-problems-and-reduced-order/README.md)
+- [Inverse problems in hemodynamics](inverse-problems-and-reduced-order/README.md)

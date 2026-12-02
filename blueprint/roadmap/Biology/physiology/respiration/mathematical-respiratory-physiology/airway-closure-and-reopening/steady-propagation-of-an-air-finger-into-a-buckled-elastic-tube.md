@@ -1,4 +1,4 @@
-# Steady propagation of an air finger into a buckled elastic tube
+# Governing equations of steady air-finger propagation into a buckled elastic tube
 
 An inviscid air finger with internal pressure $p_b^*$ advances at constant speed $U$ into an infinitely long elastic tube
 (undeformed midplane radius $R$, wall thickness $h$, Young's modulus $E$, Poisson's ratio $\nu$) filled with a Newtonian
@@ -6,7 +6,7 @@ liquid of viscosity $\mu$; the surface tension $\sigma^*$ of the air–liquid in
 \sigma^* > 0$ and $|\nu| < 1$ (page restriction, needed for the displayed formulas to be defined; not a statement of the source). In the laboratory frame
 the finger advances in the negative $x_3$-direction, and far ahead of the tip the liquid is at rest and the tube is in a
 uniformly buckled state with cross-sectional area $A_\infty^* = 4 R^2 A_\infty$. Lengths are scaled by $R$, velocities by
-$U$ and fluid pressure by $\mu U / R$, and the problem is posed in the frame moving with the tip. In that frame the liquid
+$U$ and fluid pressure by $\mu U / R$, and the equations below are written in the frame moving with the tip. In that frame the liquid
 far ahead of the tip moves with uniform unit axial velocity, $\mathbf u \to \mathbf e_3$ as $\zeta^1 \to -\infty$, so that
 the axial flow rate through every cross-section equals $4A_\infty$.
 
@@ -46,13 +46,12 @@ the deformed midplane, scaled by the bending modulus $K = E\,(h/R)^3 / [12\,(1 -
 $$f_i = P^{(ext)} N_i - \sigma\, Ca\Bigl(p\, N_i - \Bigl(\frac{\partial u_i}{\partial x_j} + \frac{\partial u_j}{\partial x_i}\Bigr) N_j\Bigr),$$
 
 with $\mathbf N$ the inward normal to the deformed midplane, external pressure $P^{(ext)} = P^{(ext)*}/K$ and dimensionless
-surface tension $\sigma = \sigma^*/(RK)$. The problem is governed by $Ca$, $\sigma$ and $A_\infty$ (with $h/R$ and $\nu$
-fixed), and the quantity sought is the bubble pressure $p_b$ as a function of them.
+surface tension $\sigma = \sigma^*/(RK)$. In the source's numerical study, $h/R$ and $\nu$ are fixed, and the bubble pressure
+$p_b$ is computed as a function of $Ca$, $\sigma$ and $A_\infty$.
 
-**Held clause: the far-behind state.** Behind the tip the source imposes its conditions only at a finite truncation of
-the domain (unit axial velocity, traction-free transverse conditions, zero axial gradient of the transverse wall
-displacements, and zero axial wall displacement to remove rigid-body motion); it does not state a condition for the
-infinite domain far behind the tip, so this page states none.
+This page states the governing equations and the far-field state ahead of the tip. The source poses its computations on
+a truncated domain with end conditions behind the tip; those conditions belong to its numerical approximation and are
+not stated here.
 
 ## Depends on
 
@@ -60,4 +59,4 @@ infinite domain far behind the tip, so this page states none.
 
 ## Sources
 
-- A. L. Hazel and M. Heil, "Three-dimensional airway reopening: the steady propagation of a semi-infinite bubble into a buckled elastic tube", *Journal of Fluid Mechanics* 478 (2003), 47–70, <https://doi.org/10.1017/s0022112002003452>; author-deposited copy of the published article (PDF; equations read from rendered pages) read at <https://eprints.maths.manchester.ac.uk/435/1/S0022112002003452a.pdf>, Section 2 (the model: the opening paragraph, "Far ahead of the finger tip, the fluid is at rest and the tube is in a uniformly buckled state, characterized by its cross-sectional area, $A_\infty^*$", and the finger propagating in the negative $x_3$-direction; Equations (1a)–(2c) for the fluid, (3)–(6) for the Kirchhoff–Love shell, (7)–(8) for the coupling; Section 2.3.2, $A_\infty^*/R^2 = 4A_\infty$ and "in the moving frame, the fluid has uniform unit velocity as $\zeta^1 \to -\infty$ and hence the axial flow rate in any cross-section must equal $4A_\infty$"), read from the rendered pages of the PDF. The truncation of the infinite domain and its end conditions (Equations (9a)–(9c) and the conditions far behind the tip) are numerical approximations of the paper and are not part of the problem stated here; the relation between bubble pressure and propagation speed computed by finite elements is a numerical result. The paper describes its contribution as a fully consistent three-dimensional model of airway reopening, extending the earlier work of Heil (2000) and two-dimensional models.
+- A. L. Hazel and M. Heil, "Three-dimensional airway reopening: the steady propagation of a semi-infinite bubble into a buckled elastic tube", *Journal of Fluid Mechanics* 478 (2003), 47–70, <https://doi.org/10.1017/s0022112002003452>; published version (author-deposited PDF, <https://eprints.maths.manchester.ac.uk/435/1/S0022112002003452a.pdf>), Section 2 (the model: the opening paragraph, "Far ahead of the finger tip, the fluid is at rest and the tube is in a uniformly buckled state, characterized by its cross-sectional area, $A_\infty^*$", and the finger propagating in the negative $x_3$-direction; Equations (1a)–(2c) for the fluid, (3)–(6) for the Kirchhoff–Love shell, (7)–(8) for the coupling; Section 2.3.2, $A_\infty^*/R^2 = 4A_\infty$ and "in the moving frame, the fluid has uniform unit velocity as $\zeta^1 \to -\infty$ and hence the axial flow rate in any cross-section must equal $4A_\infty$"). The truncation of the infinite domain and its end conditions (Equations (9a)–(9c) and the conditions far behind the tip) are numerical approximations of the paper and are not part of the problem stated here; the relation between bubble pressure and propagation speed computed by finite elements is a numerical result. The paper describes its contribution as a fully consistent three-dimensional model of airway reopening, extending the earlier work of Heil (2000) and two-dimensional models.

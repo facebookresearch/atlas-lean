@@ -1,6 +1,6 @@
 # Glucose–insulin delay models
 
-Models of the glucose–insulin feedback loop with explicit delays, in insulin secretion, in hepatic glucose production or in the equilibration of infused glucose. The definitions state each model's equations, parameter domains and initial data as their sources give them; results about a model are separate pages that depend on its definition.
+Models of the glucose–insulin feedback loop with explicit delays, in insulin secretion or in hepatic glucose production. The definitions state each model's equations, parameter domains and initial data as their sources give them, with page restrictions labelled; results about a model are separate pages that depend on its definition.
 
 - [Discrete single-delay model of the intravenous glucose tolerance test](discrete-single-delay-model-of-the-ivgtt.md)
 - [Delay-dependent global stability of the single-delay glucose–insulin model](delay-dependent-global-stability-of-the-single-delay-model.md)

@@ -1,5 +1,5 @@
 # Condensates and phase separation
 
-Droplet emulsions with chemical reactions: suppression of Ostwald ripening by first-order reactions.
+Droplet emulsions with chemical reactions: the material-exchange eigenvalue of equal droplets in an effective model with first-order reactions.
 
-- [Suppression of Ostwald ripening by first-order reactions](suppression-of-ostwald-ripening-by-first-order-reactions.md)
+- [Material-exchange eigenvalue of equal droplets with first-order reactions](suppression-of-ostwald-ripening-by-first-order-reactions.md)

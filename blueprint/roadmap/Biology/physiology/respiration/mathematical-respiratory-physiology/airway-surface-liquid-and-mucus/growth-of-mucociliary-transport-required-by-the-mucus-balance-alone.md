@@ -10,7 +10,7 @@ $E_i = B_i = 0$. Then
 $$\delta_{\mu_i}\, v_{\mu_i} = 2^{2/3}\, \delta_{\mu_{i+1}}\, v_{\mu_{i+1}} .$$
 
 Consequently, if this holds in every generation from $i = 1$ to $i = 15$, the mucus transport rate per unit perimeter
-$\delta_\mu v_\mu$ in generation $1$ is $2^{2 \cdot 15/3} = 2^{10}$ times that in generation $16$. The source compares this
+$\delta_\mu v_\mu$ in generation $1$ is $2^{2 \cdot 15/3}$ times that in generation $16$. The source compares this
 factor of about $10^3$ with an estimated factor of about $50$ from reported mucus thicknesses and velocities, and
 concludes that ciliary transport alone cannot balance the mucus volume; that comparison rests on measured data.
 
@@ -23,4 +23,4 @@ concludes that ciliary transport alone cannot balance the mucus volume; that com
 
 ## Sources
 
-- C. Karamaoun, B. Sobac, B. Mauroy, A. Van Muylem and B. Haut, "New insights into the mechanisms controlling the bronchial mucus balance", *PLOS ONE* 13(6) (2018), e0199319, <https://doi.org/10.1371/journal.pone.0199319>; open-access full text of the published article (PubMed Central JATS with MathML) read at <https://pmc.ncbi.nlm.nih.gov/articles/PMC6014679/>, section "Mucus balance in an airway", Equations (2)–(4) (substitution of $R_{E_{i+1}} = 2^{-1/3} R_{E_i}$, after Weibel, and the case $E_i = B_i = 0$ giving $\delta_{\mu_i} v_{\mu_i} = 2^{2/3}\delta_{\mu_{i+1}} v_{\mu_{i+1}} \approx 1.6\, \delta_{\mu_{i+1}} v_{\mu_{i+1}}$; the factor $2^{(2 \times 15)/3} \approx 10^3$ over the bronchial region up to generation 16) and section "Mucociliary transport" (the factor of about 50 from data).
+- C. Karamaoun, B. Sobac, B. Mauroy, A. Van Muylem and B. Haut, "New insights into the mechanisms controlling the bronchial mucus balance", *PLOS ONE* 13(6) (2018), e0199319, <https://doi.org/10.1371/journal.pone.0199319>; published version (open access; PubMed Central <https://pmc.ncbi.nlm.nih.gov/articles/PMC6014679/>), section "Mucus balance in an airway", Equations (2)–(4) (substitution of $R_{E_{i+1}} = 2^{-1/3} R_{E_i}$, after Weibel, and the case $E_i = B_i = 0$ giving $\delta_{\mu_i} v_{\mu_i} = 2^{2/3}\delta_{\mu_{i+1}} v_{\mu_{i+1}} \approx 1.6\, \delta_{\mu_{i+1}} v_{\mu_{i+1}}$; the factor $2^{(2 \times 15)/3} \approx 10^3$ over the bronchial region up to generation 16) and section "Mucociliary transport" (the factor of about 50 from data).

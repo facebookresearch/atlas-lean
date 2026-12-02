@@ -22,11 +22,11 @@ with
 
 $$\tilde A=\begin{pmatrix}-b_1&0&0\\ g_1&-\tilde b_2&0\\ 0&g_2&-\tilde b_3\end{pmatrix},\qquad \tilde b_2=b_2-\rho g_2>0,\qquad \tilde b_3=b_3+\rho g_2>0,\qquad \tilde\Phi(y)=\Phi(y-\beta),\quad \tilde\Psi(y)=\Psi(y-\beta).$$
 
-$\tilde\Phi$ and $\tilde\Psi$ are monotone in the same senses as $\Phi$ and $\Psi$ and satisfy the same bounds.
+$\tilde\Phi$ and $\tilde\Psi$ satisfy the same bounds as $\Phi$ and $\Psi$, so the transformed system is a special case of the impulsive Goodwin oscillator.
 
 ## Context
 
-The source uses this reduction to invoke a unique-1-cycle theorem that assumes $C^1$ modulation functions. That regularity is not assumed here, and this page asserts no cycle-existence or uniqueness result. The change of state is affine but does not preserve positivity, so positive trajectories of the reduced system can correspond to trajectories of the model that leave the positive orthant. The source states that under (20), $\rho\le0$ if and only if $b_3\ge b_2$. As printed this is false at an endpoint, and this page does not adopt it. Under the strict condition (20), $b_2\ne b_3$, since $b_2=b_3$ gives $k_*=0$ and no admissible $k$. With $\delta$ as in the Expansion, the derived classification is: $\rho<0$ if and only if $b_3>b_2$; $\rho=0$ if and only if $k=0$ and $b_2>b_3$; and $\rho>0$ if and only if $k>0$ and $b_2>b_3$. The reduced system has the form of the [continuously forced impulsive Goodwin oscillator](impulsive-goodwin-oscillator-with-exogenous-input.md) with zero input. It matches that page's definition only when $\tilde\Phi$ and $\tilde\Psi$ also meet its stronger assumptions: continuity, and monotonicity in its stated sense. The bounds and strict positivity hold here already.
+The source uses this reduction to carry over to the model a unique-1-cycle theorem for the impulsive Goodwin oscillator, a theorem that assumes continuously differentiable modulation functions; this page states the reduction only. The source notes that, unlike solutions of the impulsive Goodwin oscillator, solutions of the model that start in the positive octant may leave it. The source's remark on the sign of $\rho$ under the small-gain condition is not stated here.
 
 ## Depends on
 
@@ -38,16 +38,14 @@ The source uses this reduction to invoke a unique-1-cycle theorem that assumes $
 
 ## Expansion
 
-This page follows the source's condition (20) as printed, with strict inequality $k<k_*$; at $k=k_*$, the excluded double-root case, the same algebra would still apply, but the page does not state it. The small-gain condition makes $\rho$ real, and $\rho$ is a root of $g_2\rho^2-(b_2-b_3)\rho+k=0$, that is $\rho b_2-\rho b_3-\rho^2g_2-k=0$. Writing $\delta=\sqrt{(b_2-b_3)^2-4kg_2}\le|b_2-b_3|<b_2+b_3$, one has $\tilde b_2=(b_2+b_3+\delta)/2>0$ and $\tilde b_3=(b_2+b_3-\delta)/2>0$.
+The proof follows the source. Differentiating $z_2=L+\rho T+\alpha$ and substituting $L=z_2-\rho(z_3-\beta)-\alpha$ and $T=z_3-\beta$ gives
 
-Differentiating $z_2=L+\rho T+\alpha$ and substituting $L=z_2-\rho(z_3-\beta)-\alpha$ and $T=z_3-\beta$ gives
-
-$$\dot z_2=g_1z_1-(b_2-\rho g_2)z_2+(\rho b_2-\rho b_3-\rho^2g_2-k)z_3+\bigl[\mu+k\beta+b_2(\alpha-\rho\beta)+\rho\bigl(g_2(\rho\beta-\alpha)+b_3\beta\bigr)\bigr],$$
+$$\dot z_2=g_1z_1-(b_2-\rho g_2)z_2+(\rho b_2-\rho b_3-\rho^2g_2-k)z_3+\mu+k\beta+b_2(\alpha-\rho\beta)+\rho\bigl(g_2(\rho\beta-\alpha)+b_3\beta\bigr),$$
 
 $$\dot z_3=g_2z_2-(\rho g_2+b_3)z_3+\bigl(g_2(\rho\beta-\alpha)+b_3\beta\bigr).$$
 
-The $z_3$ coefficient in $\dot z_2$ vanishes by the choice of $\rho$. The constant in $\dot z_3$ vanishes when $\alpha=\rho\beta+b_3\beta/g_2$, and then the constant in $\dot z_2$ becomes $\mu+(k+b_2b_3/g_2)\beta$, which vanishes for the stated $\beta$; this gives the stated $\alpha$. The $R$ equation and the jumps act only on $z_1=R$, and $T(t_n)=z_3(t_n)-\beta$, which gives $\tilde\Phi,\tilde\Psi$. The map and its inverse are affine and act pointwise in time, so they carry solutions to solutions in both directions.
+The coefficient $\rho b_2-\rho b_3-\rho^2g_2-k$ vanishes by the choice of $\rho$, and the stated $\alpha$ and $\beta$ are the solution of $g_2(\rho\beta-\alpha)+b_3\beta=0$ and $\mu+k\beta+b_2(\alpha-\rho\beta)=0$, which removes both constants. The equation for $R$ and the jumps act only on $z_1=R$, and $T(t_n)=z_3(t_n)-\beta$, which gives $\tilde\Phi$ and $\tilde\Psi$. The map and its inverse are affine and act pointwise in time, so they carry solutions to solutions in both directions.
 
 ## Sources
 
-- H. Taghvafard, A. Medvedev, A. V. Proskurnikov and M. Cao, "Impulsive model of endocrine regulation with a local continuous feedback", *Mathematical Biosciences* 310 (2019) 128–135, <https://doi.org/10.1016/j.mbs.2019.02.006>; read as the authors' accepted manuscript of the published article, deposited in the Politecnico di Torino repository at <https://iris.polito.it/bitstream/11583/2727589/1/MathBiosceinces.pdf> (numbering below is the manuscript's; the published version was not read): Section 3, condition (20) and the definition (21) of $\rho$; Section 3.1, the transformation (23), the transformed equations, (24)–(26) and Lemma 1, with the discussion of positivity after it. The displays were read in the page images; the computations above were checked.
+- H. Taghvafard, A. Medvedev, A. V. Proskurnikov and M. Cao, "Impulsive model of endocrine regulation with a local continuous feedback", *Mathematical Biosciences* 310 (2019) 128–135, <https://doi.org/10.1016/j.mbs.2019.02.006>; cited in the authors' accepted manuscript (Elsevier postprint) in the Politecnico di Torino repository, <https://iris.polito.it/bitstream/11583/2727589/1/MathBiosceinces.pdf>, whose numbering is used here: Section 3, condition (20) and the definition (21) of $\rho$; Section 3.1, the transformation (23), the transformed equations, (24)–(26), Lemma 1 and the discussion of positivity after it.

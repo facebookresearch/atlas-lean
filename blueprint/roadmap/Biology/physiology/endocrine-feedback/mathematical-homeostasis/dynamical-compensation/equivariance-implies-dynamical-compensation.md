@@ -28,4 +28,4 @@ Fix $p$ and an input $u$, let $x(t)=\varphi(t,\xi,u,1)$ and $z(t)=\rho_p(x(t))$.
 
 ## Sources
 
-- E. D. Sontag, "Dynamic compensation, parameter identifiability, and equivariances", *PLOS Computational Biology* 13(4) (2017) e1005447, <https://doi.org/10.1371/journal.pcbi.1005447>; open-access published text read at <https://pmc.ncbi.nlm.nih.gov/articles/PMC5398758/>: Results, "Equivariances", Definition 1 (Eqs (5a)–(5c)), Proposition 1 and the following discussion, and Proposition 2 (the converse under irreducibility and analyticity); Methods, "Proof of Proposition 1"; displays read in the article's MathML.
+- E. D. Sontag, "Dynamic compensation, parameter identifiability, and equivariances", *PLOS Computational Biology* 13(4) (2017) e1005447, <https://doi.org/10.1371/journal.pcbi.1005447>; open-access published version: Results, "Equivariances", Definition 1 (Eqs (5a)–(5c)), Proposition 1 and the following discussion, and Proposition 2 (the converse under irreducibility and analyticity); Methods, "Proof of Proposition 1".

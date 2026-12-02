@@ -6,7 +6,7 @@ The entrainment map of a circadian oscillator forced by a 24-hour light–dark c
 
 $$\Pi(x)=\bigl(x+\rho(x)\bigr)\bmod 24,\qquad\text{that is}\qquad \Pi(x)=x+\rho(x)-24k\ \ \text{when}\ \ 24k<x+\rho(x)<24(k+1),\ k=0,1,2,\dots,$$
 
-on the periodic domain $[0,24]$ with $0$ and $24$ identified. Every evaluation of $\Pi$ starts from the same state $u^*$; the iteration $x_{j+1}=\Pi(x_j)$ therefore only approximates the phase of light at successive crossings of $\mathcal P$ by one trajectory, whose later crossings lie near $u^*$ but not at it. If $\Pi$ is differentiable at a fixed point $x_s=\Pi(x_s)$ and $|\Pi'(x_s)|<1$, then $x_s$ is a *stable fixed point* of this approximate map. The source reads such a point as a phase of one-to-one entrainment; an exact correspondence with an entrained trajectory is not asserted for every fixed point of the approximate map.
+on the periodic domain $[0,24]$ with $0$ and $24$ identified. Every evaluation of $\Pi$ starts from the same state $u^*$, so the iteration $x_{j+1}=\Pi(x_j)$ approximates, as the source explains, the phase of light at successive crossings of $\mathcal P$ by one trajectory. A fixed point $x_s=\Pi(x_s)$ at which $\Pi$ is differentiable with $|\Pi'(x_s)|<1$ is a *stable fixed point*; the source reads it as the phase of locking of a one-to-one entrained solution.
 
 ## Context
 
@@ -22,8 +22,8 @@ None.
 
 ## Expansion
 
-This page is a definition. The starting state and the approximate character of the iteration are the source's: "for each $x$, we start with an initial condition that lies on the intersection of $P$ and the LD-entrained solution", and the ensuing trajectory "will lie close to the LD-entrained solution for a finite amount of time" and crosses $P$ "in a neighborhood of the crossing point of the entrained solution". The uniqueness of the crossing point $u^*$, the existence of the return time, and the differentiability of $\Pi$ at $x_s$ are this page's assumptions; the source states continuity of $\rho$ and $\Pi$ only.
+This page is a definition. The starting state and the approximate character of the iteration are the source's: "for each $x$, we start with an initial condition that lies on the intersection of $P$ and the LD-entrained solution", and the ensuing trajectory "will lie close to the LD-entrained solution for a finite amount of time" and crosses $P$ "in a neighborhood of the crossing point of the entrained solution". The uniqueness of the crossing point $u^*$ and the existence of the return time are assumed here; the source states that $\rho$ is continuous and periodic at the endpoints of its domain.
 
 ## Sources
 
-- C. O. Diekman and A. Bose, "Entrainment Maps", *Journal of Biological Rhythms* 31(6) (2016) 598–616, <https://doi.org/10.1177/0748730416662965>; published article read in its PDF at <https://web.njit.edu/~diekman/papers/DiekmanBose_JBR_2016.pdf>: Introduction (iterated maps, Eq. (1)); Materials and Methods, the light stimulus $f(t)$ and its smooth rectangular approximation, "The Entrainment Map $\Pi(x)$" (Poincaré section, the definitions of $x$, $\rho(x)$ and $\Pi(x)=\rho(x)+x\bmod24$ with the cases $k=0,1,2,\dots$, the periodic domain, the stable-fixed-point conditions and their meaning).
+- C. O. Diekman and A. Bose, "Entrainment Maps", *Journal of Biological Rhythms* 31(6) (2016) 598–616, <https://doi.org/10.1177/0748730416662965>; published version, author-hosted copy at <https://web.njit.edu/~diekman/papers/DiekmanBose_JBR_2016.pdf>: Introduction (iterated maps, Eq. (1)); Materials and Methods, the light stimulus $f(t)$ and its smooth rectangular approximation, "The Entrainment Map $\Pi(x)$" (Poincaré section, the definitions of $x$, $\rho(x)$ and $\Pi(x)=\rho(x)+x\bmod24$ with the cases $k=0,1,2,\dots$, the periodic domain, the stable-fixed-point conditions and their meaning).

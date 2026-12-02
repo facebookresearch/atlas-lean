@@ -15,36 +15,31 @@ it, in which $V$ is fast and both $f$ and $x$ are slow.
 
 **Critical manifold and folds.** In the singular limit $C_m \to 0$ the layer problem is
 $dV/d\tau = h(V, f, x)$, $df/d\tau = dx/d\tau = 0$ with $\tau = t/C_m$. Its equilibrium set is the critical manifold
-$C_0 = \{(V, f, x) : h(V, f, x) = 0\}$. Where $V \ne E_{Ca}$ this is the graph
+$C_0 = \{(V, f, x) : h(V, f, x) = 0\}$. The source writes $C_0$ as the graph (its Eq. (11))
 
-$$f = f(V, x) = -\frac{G_K\,x\,(V - E_K)}{G_{Ca}\,d_\infty(V)\,(V - E_{Ca})}.$$
+$$f = f(V, x) = -\frac{G_K\,x\,(V - E_K)}{G_{Ca}\,d_\infty(V)\,(V - E_{Ca})};$$
 
-The source writes this graph without excluding $V = E_{Ca}$; the restriction is added here because the quotient is
-undefined there. Assume $G_{Ca} > 0$, $G_K > 0$ and $E_{Ca} \ne E_K$ (all met by the default values). Since $d_\infty > 0$, the graph
-is then all of $C_0 \cap \{V \ne E_{Ca}\}$. At $V = E_{Ca}$ one has $h = -G_K\,x\,(E_{Ca} - E_K)$, which vanishes
-exactly when $x = 0$. So $C_0$ is the union of the graph and the line $\{V = E_{Ca},\ x = 0\}$ (any $f$), which the
-graph omits.
+this page uses the graph with $G_{Ca} > 0$ (met by the default value) and only where $V \ne E_{Ca}$, where the quotient
+is defined (page restrictions).
 
-The attracting sheets of $C_0$ are where $\partial h/\partial V < 0$ and the repelling sheet is where
+The attracting part of $C_0$ is where $\partial h/\partial V < 0$ and the repelling part is where
 $\partial h/\partial V > 0$. The fold curves are
-$F = \{h = 0,\ \partial h/\partial V = 0,\ \partial^2 h/\partial V^2 \ne 0\}$.
+$F = \{h = 0,\ \partial h/\partial V = 0,\ \partial^2 h/\partial V^2 \ne 0\}$. For the default parameters the source finds
+that $C_0$ consists of two attracting sheets and one repelling sheet separated by two fold curves (its Eq. (6)).
 
 **Reduced and desingularized systems.** On $C_0$ the slow flow is $0 = h$, $df/dt = g_1$, $dx/dt = g_2$. The
 analysis below uses the chart $\{V \ne E_{Ca}\}$, in which $C_0$ is the graph $f = f(V, x)$ and $(V, x)$ are
-coordinates on it; all functions of $(V, f, x)$ are evaluated at $f = f(V, x)$, and the line $\{V = E_{Ca},\ x = 0\}$
-is outside the chart. Differentiating $h = 0$ along solutions, the slow flow in this chart reads
+coordinates on it; all functions of $(V, f, x)$ are evaluated at $f = f(V, x)$. Differentiating $h = 0$ along solutions, the slow flow in this chart reads
 
 $$-\frac{\partial h}{\partial V}\frac{dV}{dt} = \frac{\partial h}{\partial f}g_1 + \frac{\partial h}{\partial x}g_2, \qquad \frac{dx}{dt} = g_2,$$
 
-which determines $dV/dt$ only where $\partial h/\partial V \ne 0$, excluding the fold curves and any more degenerate zeros. There,
-introduce a new time $t_d$ by $dt/dt_d = -\partial h/\partial V$, evaluated along the solution (a state-dependent time
-change, not a constant rescaling). This gives the desingularized system
+which is singular at the fold curves. The source removes this singularity by a rescaling of time (its printed formula
+for the rescaling is not adopted here) and obtains the desingularized system
 
-$$\frac{dV}{dt_d} = \frac{\partial h}{\partial f}g_1 + \frac{\partial h}{\partial x}g_2, \qquad \frac{dx}{dt_d} = -\frac{\partial h}{\partial V}g_2 .$$
+$$\frac{dV}{dt_d} = \frac{\partial h}{\partial f}g_1 + \frac{\partial h}{\partial x}g_2, \qquad \frac{dx}{dt_d} = -\frac{\partial h}{\partial V}g_2 ,$$
 
-Its right-hand side is a smooth vector field on the whole chart, fold curves included; on the folds it is defined by
-this formula (the formal extension used in the source), not by a time change. Away from the folds its orbits are those
-of the slow flow, with the same direction on the attracting sheets and reversed direction on the repelling sheet.
+defined on the chart, fold curves included. The source states that its flow is equivalent to the slow flow on the attracting
+sheets and reversed on the repelling sheet.
 
 **Folded singularities.** Two types of equilibria considered here in the chart $\{V \ne E_{Ca}\}$ are ordinary
 and folded singularities; no exhaustive classification of degenerate points is asserted. The ordinary singularities,
@@ -52,7 +47,8 @@ with $h = g_1 = g_2 = 0$, are equilibria of the full model. The folded singulari
 $\frac{\partial h}{\partial f}g_1 + \frac{\partial h}{\partial x}g_2 = 0$. A folded singularity $p_* = (V_*, x_*)$
 is a *folded node*, *folded saddle* or *folded focus* when the eigenvalues $\lambda_1, \lambda_2$ of the Jacobian of
 the desingularized system at $p_*$ are, respectively, real with $\lambda_1\lambda_2 > 0$, real with
-$\lambda_1\lambda_2 < 0$, or nonreal complex conjugates.
+$\lambda_1\lambda_2 < 0$, or complex conjugates (the source writes $\lambda_1, \lambda_2 \in \mathbb{C}$ with
+$\bar\lambda_1 = \lambda_2$; this page reads the focus case as nonreal, so that the three cases are disjoint).
 
 **Findings.** The source finds, by computation for the default parameters, that the desingularized system has a
 folded node. It then explains early afterdepolarizations as mixed-mode oscillations organized by that folded node
@@ -68,6 +64,8 @@ numerical findings for this model at the stated parameters, not general theorems
 
 - P. Kügler, A. H. Erhardt and M. A. K. Bulelzai, "Early afterdepolarizations in cardiac action potentials as mixed
   mode oscillations due to a folded node singularity", *PLOS ONE* 13(12) (2018), e0209498,
-  <https://doi.org/10.1371/journal.pone.0209498>; published version (publisher PDF), read from rendered page images of that PDF: Eq. (1) on p. 3, the
-  steady-state functions and Table 1 on p. 4, Eqs. (3)–(7) on p. 5, Eqs. (8)–(10) on p. 7, Eq. (11) on p. 8, and the
-  Results section (pp. 7–8) with Fig. 2 (p. 6).
+  <https://doi.org/10.1371/journal.pone.0209498>; published version: Eq. (1) on p. 3, the
+  steady-state functions and Table 1 on p. 4, Eqs. (3)–(7) on p. 5, Eqs. (8)–(10) on p. 7, Eq. (11) on p. 8; the folded
+  node at the default parameters (Table 2) and the global return mechanism on p. 10; the twisted slow manifold
+  (Fig. 3) on pp. 10–11; and the boundaries of the region with early afterdepolarizations, obtained by continuation,
+  on pp. 12–15.

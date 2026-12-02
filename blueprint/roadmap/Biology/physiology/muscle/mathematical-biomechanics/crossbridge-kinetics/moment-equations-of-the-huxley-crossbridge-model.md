@@ -22,9 +22,9 @@ $$M_\lambda'(t) + v(t) \, \lambda \, M_{\lambda - 1}(t) = b_\lambda - \int_{-\in
 
 where for $\lambda = 0$ the term $\lambda M_{\lambda - 1}$ is read as $0$.
 
-The moment equations are exact. For general rates they do not close on finitely many moments, because the last
-integral can depend on more of the distribution than those moments. They do close for some rates: if $f + g$ is a
-constant $c$, the integral is $c M_\lambda$. The force is proportional to $M_1$ and the stiffness to $M_0$.
+No approximation is made in deriving these equations. To evaluate the integral on the right-hand side, a
+distribution-moment approximation makes an assumption about the form of $n(x, t)$. The force is proportional to $M_1$
+and the stiffness to $M_0$.
 
 ## Depends on
 
@@ -32,6 +32,6 @@ constant $c$, the integral is $c M_\lambda$. The force is proportional to $M_1$ 
 
 ## Sources
 
-- G. M. Donovan, "Generalized distribution-moment approximation for kinetic theories of muscular contraction", *Mathematical Biosciences* 329 (2020), 108455, <https://doi.org/10.1016/j.mbs.2020.108455>. Read in the published article PDF on the author's website, rendered as page images (pages 2–4): Section 2.1, equation (1) and the remark that force and stiffness are proportional to the first and zeroth moments; Section 2.2, equations (2)–(4), with the remark that no approximation has been made at that point.
+- G. M. Donovan, "Generalized distribution-moment approximation for kinetic theories of muscular contraction", *Mathematical Biosciences* 329 (2020), 108455, <https://doi.org/10.1016/j.mbs.2020.108455>, p. 2: Section 2.1, equation (1) and the remark that force and stiffness are proportional to the first and zeroth moments; Section 2.2, equations (2)–(4), with the remarks that no approximation has been made at that point and that evaluating the integral requires an assumption about the form of $n$.
 
-    The source integrates by parts without stating decay or integrability conditions; this page states them as hypotheses.
+    The source obtains (4) by integrating by parts; the finiteness, interchange and decay hypotheses above are this page's.

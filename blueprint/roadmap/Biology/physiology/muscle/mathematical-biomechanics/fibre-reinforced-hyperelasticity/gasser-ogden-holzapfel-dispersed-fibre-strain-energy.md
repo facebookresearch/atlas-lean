@@ -28,11 +28,12 @@ contributes to $\mathbf{H}_i$ only when $\overline{\mathbf{C}} : (\mathbf{a}_{0i
 
 ## Sources
 
-- T. C. Gasser, R. W. Ogden and G. A. Holzapfel, "Hyperelastic modelling of arterial layers with distributed collagen fibre orientations", *Journal of the Royal Society Interface* 3 (2006), 15–35, <https://doi.org/10.1098/rsif.2005.0073>. Read in the published article PDF in the authors' institutional repository, rendered as page images (journal pages 24–26): Section 4.2, equations (4.5)–(4.7):
+- T. C. Gasser, R. W. Ogden and G. A. Holzapfel, "Hyperelastic modelling of arterial layers with distributed collagen fibre orientations", *Journal of the Royal Society Interface* 3 (2006), 15–35, <https://doi.org/10.1098/rsif.2005.0073>, Sections 4.1–4.2, pp. 25–26, equations (4.5)–(4.7):
     - the split into groundmatrix and fibre potentials;
     - the neo-Hookean groundmatrix and the fibre potential;
     - $\overline E_i$ and the parameters;
     - the compression assumption on the anisotropic part of $\mathbf{H}_i$;
-    - Remark 4.3, the form in $\overline I_1$ and $\overline I_{4i}$ and the reduction at $\kappa = 0$.
+    - Remark 4.3, the form in $\overline I_1$ and $\overline I_{4i}$ and the reduction at $\kappa = 0$;
+    - Section 4.1, p. 25: $\kappa \in [0, 1/3]$.
 
-    The convexity claims the source makes for this assumption rest on other work and its appendix; they are not stated here.
+    The convexity properties the source discusses for this assumption are not stated here.

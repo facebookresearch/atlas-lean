@@ -8,4 +8,3 @@ simulations are not stated as theorems.
 - [Cell volume and pump–leak models](cell-volume-and-pump-leak/README.md)
 - [Nephron and tubular transport](nephron-and-tubular-transport/README.md)
 - [Tubuloglomerular feedback and autoregulation](tubuloglomerular-feedback-and-autoregulation/README.md)
-- [Urine concentrating mechanism](urine-concentrating-mechanism/README.md)

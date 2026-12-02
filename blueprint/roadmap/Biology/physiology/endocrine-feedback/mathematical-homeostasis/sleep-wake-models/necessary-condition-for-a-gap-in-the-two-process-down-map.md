@@ -1,6 +1,6 @@
-# Necessary condition for a gap in the two-process down map
+# Necessary condition for a tangency in the two-process down map
 
-The down map of the two-process model, which sends the start of sleep to the start of the next wake, can jump where the falling sleep pressure only touches the lower threshold. A tangency of this kind is possible only when the circadian amplitude is large enough relative to the mean lower threshold.
+In the two-process model, the falling sleep pressure can touch the lower threshold without crossing it. Such a tangency is possible only when the circadian amplitude is large enough relative to the mean lower threshold; the source uses tangencies of this kind to locate the gaps of the down map.
 
 **Setting.** Consider the down map $T_d$ of the [circle map of the two-process model](circle-map-of-the-two-process-model.md), with $\chi_s>0$, $a>0$ (needed to divide by $a$) and $a<H_0^-<H_0^+<1-a$, and let
 
@@ -16,7 +16,7 @@ $$a\ge\frac{H_0^-}{\gamma_s}.$$
 
 ## Context
 
-In the source, gaps in the map arise at tangencies of the sleep pressure with the lower threshold, or of the wake pressure with the upper one, which makes this inequality its necessary condition for a gap in $T_d$. At a gap the map is discontinuous, and its periodic orbits can undergo border collisions, which together with saddle-node tongues organize the bifurcation set. The source treats the upper threshold in the same way, and computes the gap's position and size explicitly.
+In the source, following earlier work, gaps in the map arise when the sleep pressure becomes tangent to the lower threshold or the wake pressure to the upper one, and the source gives the inequality above (printed there as its (4.5), with strict inequality) as its necessary condition for gaps in $T_d$; this page states only the tangency condition. At a gap the map is discontinuous, and its periodic orbits can undergo border collisions, which together with saddle-node tongues organize the bifurcation set. The source treats the upper threshold in the same way, and computes the gap's position and size explicitly.
 
 ## Depends on
 
@@ -28,8 +28,8 @@ In the source, gaps in the map arise at tangencies of the sleep pressure with th
 
 ## Expansion
 
-Since $\partial_tH_s=-H_s/\chi_s$, the tangency conditions read $H^+(t_0)e^{(t_0-t_{\tan})/\chi_s}=H_0^-+a\sin(2\pi t_{\tan})$ and $-\chi_s^{-1}H^+(t_0)e^{(t_0-t_{\tan})/\chi_s}=2\pi a\cos(2\pi t_{\tan})$. Substituting the first into the second gives $H_0^-+a\sin(2\pi t_{\tan})+2\pi\chi_sa\cos(2\pi t_{\tan})=0$, which is the displayed equation with $\gamma_s$ and $B$ as defined. It is solvable only if $H_0^-/(a\gamma_s)\le1$, because $H_0^->0$ makes the right-hand side $-H_0^-/(a\gamma_s)$ negative, so of the two bounds $-1\le-H_0^-/(a\gamma_s)\le1$ only the lower one can fail. This is the source's condition (4.5).
+Since $\partial_tH_s=-H_s/\chi_s$, the tangency conditions read $H^+(t_0)e^{(t_0-t_{\tan})/\chi_s}=H_0^-+a\sin(2\pi t_{\tan})$ and $-\chi_s^{-1}H^+(t_0)e^{(t_0-t_{\tan})/\chi_s}=2\pi a\cos(2\pi t_{\tan})$. Substituting the first into the second and rearranging gives the displayed equation, the source's (4.3), with $\gamma_s$ and $B$ as in its (4.4). It requires $-1\le-H_0^-/(a\gamma_s)\le1$; the source notes that one of these inequalities always holds and that the other gives the condition on $a$.
 
 ## Sources
 
-- M. P. BAILEY, G. DERKS and A. C. SKELDON, "Circle maps with gaps: Understanding the dynamics of the two-process model for sleep–wake regulation", *European Journal of Applied Mathematics* 29(5) (2018) 845–868, <https://doi.org/10.1017/s0956792518000190>; published open-access article read in its PDF at <https://doi.org/10.1017/S0956792518000190>: Section 4.1, Eqs. (4.1)–(4.5) and the selection of the tangency from above. The PDF's text layer was checked against the page images for the displays.
+- M. P. BAILEY, G. DERKS and A. C. SKELDON, "Circle maps with gaps: Understanding the dynamics of the two-process model for sleep–wake regulation", *European Journal of Applied Mathematics* 29(5) (2018) 845–868, <https://doi.org/10.1017/s0956792518000190>; open-access published version: Section 4.1, Eqs. (4.1)–(4.5) and the discussion of which tangency gives a gap.

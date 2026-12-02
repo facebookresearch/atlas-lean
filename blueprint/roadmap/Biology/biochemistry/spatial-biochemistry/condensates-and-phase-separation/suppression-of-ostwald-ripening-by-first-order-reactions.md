@@ -1,47 +1,36 @@
-# Suppression of Ostwald ripening by first-order reactions
+# Material-exchange eigenvalue of equal droplets with first-order reactions
 
-The source's reduced theory in Section III treats a binary $A/B$ fluid, with $\phi^A=1-\phi^B$ and $\psi=1$.
-Its free energy is the polynomial double well $f(\phi^B)=(b/2)(\phi^B)^2(1-\phi^B)^2$, not a Flory–Huggins free energy.
-Droplets rich in $B$ exchange material with a background fluid of volume $V_s$. First-order reactions produce $B$
-from $A$ with rate constant $k_f$ and convert it back with rate constant $k_b$. In the large-system limit, the background
-fraction is $\phi_0^B=k_f/(k_f+k_b)$, the stationary solution of the source's background balance (14) without its
-finite-system droplet-flux term. This does not identify the finite-system background fraction with the total average.
+Zwicker, Hyman and Jülicher's effective model of an emulsion with first-order reactions treats a binary $A/B$
+fluid, with $\phi^A=1-\phi^B$ and volume fraction $\psi=1$ of $B$ inside droplets, in a system of volume $V_s>0$.
+Its state is the radii $R_1,\dots,R_N>0$ of $N\ge1$ droplets rich in $B$ and the volume fraction $\phi_0^B$ of $B$
+in the background fluid. Reactions convert $A$ to $B$ with rate constant $k_f>0$ and $B$ to $A$ with rate constant
+$k_b>0$; $D_B>0$ is the diffusivity of $B$, and $\gamma\beta>0$ combines the surface tension $\gamma$ with the
+coefficient $\beta=2/b$ of the source's free energy, so that the volume fraction of $B$ just outside a droplet of
+radius $R$ is taken to be $\phi_+^B(R)=\gamma\beta/R$. The model is the system of ordinary differential equations
 
-As explicit page domains for the displayed formulas, take $k_f,k_b,D_B,\gamma,b,V_s>0$, $\beta=2/b>0$, and positive
-droplet radii. Here $D_B$ is the background diffusivity and $\gamma$ the surface tension; the source gives
-$\gamma\beta=w/6$ for interface width $w$. Its Laplace-pressure approximation is $\phi_+^B\approx\gamma\beta/R$.
-Droplets interact only through the mean background concentration.
+$$\frac{dR_i}{dt}=D_B\left(\frac{\phi_0^B}{R_i}-\frac{\gamma\beta}{R_i^2}\right)-\frac{k_bR_i}{3}\quad(i=1,\dots,N),\qquad
+\frac{d\phi_0^B}{dt}=k_f\bigl(1-\phi_0^B\bigr)-k_b\phi_0^B+\frac{1}{V_s}\sum_{i=1}^N J_i,$$
 
-**Approximate results of the effective model.** For small surface tension and droplets small compared with the
-reaction–diffusion length $[D_B/(k_f+k_b)]^{1/2}$:
+with flux $J_i=4\pi R_iD_B\bigl(\phi_+^B(R_i)-\phi_0^B\bigr)$ of $B$ out of droplet $i$. The source derives these
+equations from a phase-field description for droplets small compared with the length $[D_B/(k_f+k_b)]^{1/2}$ and
+for a total droplet volume small compared with $V_s$; this page takes them as the model and states nothing about
+the phase-field system.
 
-1. For $\phi_0^B\ll1/4$ at fixed $k_f/k_b$, the source reports the saddle-node threshold
+**Theorem (Zwicker, Hyman and Jülicher 2015, Appendix D).** Let $N\ge2$, and let
+$(R_1,\dots,R_N,\phi_0^B)=(\bar R,\dots,\bar R,\bar\phi_0^B)$ with $\bar R>0$ be a stationary point of the model,
+that is, a point at which all $N+1$ right-hand sides vanish. Then the Jacobian of the model at this point has the
+eigenvalue
 
-    $$k_f^c=\frac{4D_B}{(3\gamma\beta)^2}\frac{(\phi_0^B)^4}{1-\phi_0^B}.$$
+$$\lambda=\frac{D_B\gamma\beta}{\bar R^3}-\frac{2k_b}{3}$$
 
-    In the reduced steady-radius equation from its growth law (13),
-    $-(k_b/3)R^3+D_B\phi_0^B R-D_B\gamma\beta=0$, positive roots exist for $k_f\le k_f^c$.
-    At equality the two positive roots coalesce at $R=3\gamma\beta/(2\phi_0^B)$; none exist above the threshold.
-    This equality-case calculation is a consequence derived here from that reduced equation, not a claim about the
-    full phase-field system.
+and every nonzero perturbation that leaves $\phi_0^B$ and $\sum_i R_i$ unchanged, along which the droplets only
+exchange material, is an eigenvector for it; these perturbations form a space of dimension $N-1$. Consequently all
+eigenvalues of this Jacobian have negative real part only if $\lambda<0$. The source's Eq. (19) records that
+$\lambda<0$ when $\bar R>R_{\mathrm{stab}}=(3D_B\gamma\beta/(2k_b))^{1/3}$.
 
-2. For a state of $N\ge2$ equal droplets of radius $\bar R$, the $(N-1)$-fold material-exchange mode at fixed
-    background fraction and total droplet volume has growth rate
-
-    $$\lambda=\frac{D_B\gamma\beta}{\bar R^3}-\frac{2k_b}{3}.$$
-
-    This mode decays exactly when $\lambda<0$, equivalently
-    $\bar R>(3D_B\gamma\beta/(2k_b))^{1/3}$. The source identifies it as the slowest mode of its mean-field model.
-    It does not exist for $N=1$; no single-droplet conclusion is drawn from it.
-
-3. Using the high-density volume estimate $\bar V\approx k_fV_s/((k_f+k_b)N)$, the condition $\lambda<0$ is
-    approximated by $\chi>1$, where
-
-    $$\chi=\frac{V_s}{2\pi D_B\gamma\beta N}\frac{k_fk_b}{k_f+k_b}.$$
-
-The nonreactive comparison uses only the rate formula at $k_b=0$, giving $\lambda>0$ for every positive radius;
-it does not evaluate $k_f/(k_f+k_b)$ at two zero rates. These are formal effective-model predictions, with an
-approximate volume estimate in item 3, not rigorous results about the underlying phase-field equations.
+The formula for $\lambda$ uses stationarity: on those perturbations the Jacobian acts as multiplication by
+$D_B(2\gamma\beta/\bar R^3-\bar\phi_0^B/\bar R^2)-k_b/3$, which the source rewrites as $\lambda$ using the
+vanishing of the radius equation at the stationary point.
 
 ## Depends on
 
@@ -53,14 +42,14 @@ None.
 
 ## Expansion
 
-Further decomposition would state the coarse-grained growth law (13), the coupled droplet/background dynamics of
-Appendix D and their linearization. A controlled approximation of the phase-field system and an error bound for the
-high-density volume estimate are separate prerequisites, not supplied by the formulas above.
+A full expansion states the model above as a definition page and this theorem as a result about it. The source's
+proof linearizes the model at the stationary point, computes its Jacobian (its Eqs. (D1)–(D3)) and lists the
+eigenvalue $\tilde e=J_{ii}$ on the exchange perturbations (its Eq. (D4b)), then rewrites it with the stationary radius equation.
 
 ## Sources
 
 - D. Zwicker, A. A. Hyman and F. Jülicher, "Suppression of Ostwald ripening in active emulsions", *Physical Review E*
-  92 (2015), 012317, <https://doi.org/10.1103/PhysRevE.92.012317>. Author-hosted published version read: Section II,
-  Eqs. (1) and (6), and Section III's binary-fluid specialization, $\psi=1$, Eqs. (13)–(21) and Fig. 3(b);
-  Appendix D, Eqs. (D4a)–(D4b) and the exchange-mode multiplicity. The source states that droplets do not form when
-  $k_f$ exceeds (17); the equality case above follows from its reduced cubic. Typeset pages 3–6 and 12 were checked.
+  92 (2015), 012317, <https://doi.org/10.1103/PhysRevE.92.012317>. Published version: Section II, Eq. (6) (interface
+  volume fraction and $\beta$); Section III, the binary-fluid specialization with $\psi=1$, Eqs. (11) and (13)–(14),
+  and Eqs. (18)–(19); Appendix D, Eqs. (D1)–(D4), the remark on the eigenspace of (D4b) and the statement that
+  a state with several droplets can be stable only if that eigenvalue is negative.

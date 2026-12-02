@@ -30,10 +30,6 @@ Stoichiometric bookkeeping of the central energy pathways and the thermodynamics
 
 - [Net reaction of the urea cycle](net-reaction-of-the-urea-cycle.md)
 
-## Network models and allocation
-
-- [Network mathematics of metabolism](network-mathematics/README.md): reversible rate laws, atom-level moieties, maximum-entropy flux distributions, enzyme allocation, flux-fraction growth models and isotope-labeling balances.
-
 ## Existing foundations to reuse
 
 - [Biochemical thermodynamics at specified pH and pMg](../../../Chemistry/chemical-thermodynamics/biochemical-transformed-thermodynamics/README.md), for apparent equilibrium constants, transformed reaction Gibbs energies and the additivity of coupled reactions.

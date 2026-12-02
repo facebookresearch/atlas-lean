@@ -43,8 +43,9 @@ step of the **reduced-model quasi-Newton iteration** is:
    problem $\tilde R \, \delta d_{\Sigma, k+1} = - R_k$ by GMRES iterates, where the product of $\tilde R$ with a vector $z$ is
    $z - \delta z$, with $\delta z$ the solution of $DK_{k+1}^{n+1} \delta z = \delta f$ and $\delta f$ the reduced fluid
    force of $z$ defined above. At the first inner index whose GMRES residual is below $\varepsilon_{lin}$ times the
-   nonlinear residual, choose any such iterate as $\delta d_{\Sigma,k+1}$; if no index meets the tolerance, this inner
-   step supplies no update and the outer iteration does not proceed.
+   nonlinear residual, take the corresponding iterate as $\delta d_{\Sigma,k+1}$. As conventions of this page, if several
+   iterates meet the condition at that index, choose any of them; if no index meets the tolerance, the inner step
+   supplies no update and the outer iteration does not proceed.
 4. Update $d_{\Sigma, k+1}^{n+1} = d_{\Sigma, k}^{n+1} + \lambda_k \, \delta d_{\Sigma, k+1}$, with $\lambda_k = 1$ unless a line
    search is needed to decrease the residual, and return to step 2.
 
@@ -71,6 +72,6 @@ $DK_{k+1}^{n+1}$, and the line search of step 4. A good expansion states or link
 
 - J.-F. Gerbeau and M. Vidrascu, "A quasi-Newton algorithm based on a reduced model for fluid–structure interaction
   problems in blood flows", *ESAIM: Mathematical Modelling and Numerical Analysis* 37(4) (2003), 631–647,
-  <https://doi.org/10.1051/m2an:2003049>: Section 2.1, problems (1)–(2); Section 3.1, the reduced model (15);
+  <https://doi.org/10.1051/m2an:2003049>; published version: Section 2.1, problems (1)–(2); Section 3.1, the reduced model (15);
   Section 4.1, the steps (17)–(21); Section 4.3 and Section 4.4, the algorithm, steps 1–4 with step 3.1 (i)–(iv),
-  pp. 636–640 (publisher version read).
+  pp. 636–640.

@@ -15,4 +15,3 @@ Published mathematical models of hormonal feedback and metabolic regulation, wit
 - [Pulsatile secretion models](pulsatile-secretion-models/README.md): convolution models of burst-like secretion and deconvolution methods.
 - [Circadian pacemaker models](circadian-pacemaker-models/README.md): phase and macroscopic models of the clock and its entrainment by light.
 - [Sleep–wake models](sleep-wake-models/README.md): homeostatic and circadian control of sleep timing.
-- [Neuroendocrine cell models](neuroendocrine-cell-models/README.md): electrical activity and bursting of hormone-secreting cells.
