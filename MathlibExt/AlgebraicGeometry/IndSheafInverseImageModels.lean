@@ -54,12 +54,6 @@ def inverseImageGenerators : CompactSheaf k Y ⥤ IndSheaf k X :=
   compactAsOrdinary k Y ⋙
     TopCat.Sheaf.pullback (ModuleCat.{0} k) f ⋙ ordinaryToInd k X S
 
-/-- **Compact-generator inverse image.** The generator functor first includes the compactly
-supported sheaf, then pulls it back as an ordinary sheaf, and then embeds it in ind-sheaves. -/
-theorem inverseImageGenerators_eq_comp :
-    inverseImageGenerators k f S = compactAsOrdinary k Y ⋙
-      TopCat.Sheaf.pullback (ModuleCat.{0} k) f ⋙ ordinaryToInd k X S := rfl
-
 /-- Construction input for this exact compact-generator inverse image. -/
 structure IndInverseImageSource : Prop where
   hasKan : (Ind.yoneda (C := CompactSheaf k Y)).HasLeftKanExtension
@@ -87,12 +81,25 @@ theorem indInverseImage_isLeftKanExtension (D : IndInverseImageSource k f S) :
   dsimp only [indInverseImage, inverseImageGeneratorUnit]
   infer_instance
 
-variable [CompactSheafSource k X] [CompactSheafSource k Y]
+variable [CompactSheafSource k X]
 
 /-- Match native cochain zero morphisms with the abelian Ind structure used by Q. -/
 local instance inverseAbelianPreadditive (Z : TopCat.{0}) [CompactSheafSource k Z] :
     Preadditive (IndSheaf k Z) := Abelian.toPreadditive
 
+/-- **Additivity on compact generators.** If the ordinary-to-Ind embedding at the target is
+additive, pullback of compact generators preserves sums of morphisms. Ordinary sheaf pullback
+is additive because it is a left adjoint and thus preserves finite colimits. -/
+theorem inverseImageGenerators_additive (h : (ordinaryToInd k X S).Additive) :
+    (inverseImageGenerators k f S).Additive := by
+  let := h
+  let := compactAsOrdinary_additive k Y
+  have : (TopCat.Sheaf.pullback (ModuleCat.{0} k) f).Additive :=
+    preservesFiniteColimits_le_additiveFunctor _ _ _ inferInstance
+  dsimp only [inverseImageGenerators]
+  infer_instance
+
+variable [CompactSheafSource k Y]
 variable (D : IndInverseImageSource k f S) [(indInverseImage k f S D).Additive]
 attribute [local instance] HasDerivedCategory.standard
 
