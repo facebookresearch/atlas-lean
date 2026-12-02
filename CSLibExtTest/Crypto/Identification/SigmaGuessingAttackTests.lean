@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import CSLibExt.Crypto.Framework.Averaging
 public import CSLibExt.Crypto.Framework.Negligible
 public import CSLibExt.Crypto.Identification.SigmaGuessingAttack
 
@@ -35,7 +36,10 @@ that contains the guessing impersonators is secure against direct attacks.
 the guessing impersonator succeeds exactly when the challenge is its guess, with probability
 `1 / 2 ^ (n * n)`, which is negligible. The class whose only family is that of the guessing
 impersonators is then secure, so the hypotheses of the security clause of
-`guessing_impersonator_succeeds` hold together.
+`guessing_impersonator_succeeds` hold together. So do those of its clause on parallel repetitions:
+against the statement `g` of `ZMod 5`, the guessing impersonator against the `k`-fold repetition
+succeeds exactly when the challenges are its guesses, with probability `1 / 5 ^ k`, which is
+negligible for `k = n * n`.
 -/
 
 @[expose] public section
@@ -347,5 +351,86 @@ example : NegligibleAdv fun n => 1 / (Fintype.card (ZMod (m n)) : ℝ) := by
   exact (guessing_impersonator_succeeds (fun n => Schnorr.sigma (m n) (gT n))
     (fun n => Schnorr.sigmaSimAt (m n) (gT n)) keyGenT fun n => schnorr_hsim (gT_pow n)).2.2.1
     (· = fun n => guessingImpersonator (Schnorr.sigmaSimAt (m n) (gT n))) rfl hsec
+
+/-! ### A family of repetitions in which the security hypothesis holds -/
+
+/-- A game that succeeds with probability `r` for every value drawn succeeds with probability
+`r`. -/
+theorem winProb_bind_eq {α : Type*} (μ : PMF α) (F : α → PMF Bool) {r : ℝ}
+    (h : ∀ a ∈ μ.support, winProb (F a) = r) : winProb (μ.bind F) = r := by
+  rw [winProb_bind]
+  have hterm : ∀ a, (μ a).toReal * winProb (F a) = (μ a).toReal * r := fun a => by
+    by_cases ha : a ∈ μ.support
+    · rw [h a ha]
+    · rw [(PMF.apply_eq_zero_iff μ a).mpr ha, ENNReal.toReal_zero, zero_mul, zero_mul]
+  simp_rw [hterm]
+  rw [tsum_mul_right, ← ENNReal.tsum_toReal_eq fun a => μ.apply_ne_top a, μ.tsum_coe,
+    ENNReal.toReal_one, one_mul]
+
+/-- The statement `g`, with the witness `1`. -/
+abbrev yg : {y : G5 // y ^ 5 = 1} := ⟨g, g_pow⟩
+
+theorem gpow_g (c : ZMod 5) : gpow g c = Multiplicative.ofAdd c := by
+  rw [gpow, g, ← ofAdd_nsmul, nsmul_one, ZMod.natCast_zmod_val]
+
+/-- Against the statement `g`, the guessing impersonator against the `k`-fold repetition succeeds
+exactly when the challenges are its guesses, with probability `1 / 5 ^ k`. -/
+theorem winProb_directAttackGame_parallelRepetition (k : ℕ) :
+    winProb ((P5.parallelRepetition k).directAttackGame (PMF.pure (yg, 1))
+      (guessingImpersonator (parallelRepetitionSim sim5 k))) = 1 / 5 ^ k := by
+  classical
+  rw [directAttackGame, PMF.pure_bind, impersonationAttempt, guessingImpersonator, PMF.bind_bind]
+  refine winProb_bind_eq _ _ fun e₀ _ => ?_
+  rw [PMF.bind_map]
+  refine winProb_bind_eq _ _ fun tz htz => ?_
+  rw [Function.comp_apply, winProb_map_uniform]
+  rw [parallelRepetitionSim, PMF.mem_support_map_iff] at htz
+  obtain ⟨f, hf, rfl⟩ := htz
+  rw [Bitwise.mem_support_piPMF] at hf
+  have hfilter : (univ.filter fun c : Fin k → ZMod 5 =>
+      (P5.parallelRepetition k).verify yg (fun i => (f i).1) c (fun i => (f i).2) = true) =
+      {e₀} := by
+    ext c
+    simp only [mem_filter, mem_univ, true_and, mem_singleton, parallelRepetition,
+      decide_eq_true_eq]
+    constructor
+    · intro hc
+      funext i
+      have hfi := hf i
+      rw [sim5_eq, PMF.mem_support_map_iff] at hfi
+      obtain ⟨s, -, hs⟩ := hfi
+      have := hc i
+      rw [← hs, Schnorr.sigma_verify_eq_true_iff, Schnorr.Accepts, mul_right_inj, inv_inj,
+        gpow_g, gpow_g] at this
+      exact Multiplicative.ofAdd.injective this
+    · rintro rfl i
+      have hfi := hf i
+      rw [sim5_eq, PMF.mem_support_map_iff] at hfi
+      obtain ⟨s, -, hs⟩ := hfi
+      rw [← hs]
+      exact decide_eq_true rfl
+  rw [hfilter, card_singleton, Fintype.card_fun, Fintype.card_fin, ZMod.card]
+  push_cast
+  ring
+
+/-- With `n * n` repetitions against the statement `g`, the guessing impersonators have
+negligible advantage, so the class whose only family is theirs is secure, and the hypotheses of
+the repetition clause of `guessing_impersonator_succeeds` hold together; its conclusion is that
+`1 / 5 ^ (n * n)` is negligible. -/
+example : NegligibleAdv fun n => 1 / (Fintype.card (ZMod 5) : ℝ) ^ (n * n) := by
+  have hsec : AsymptoticallySecure
+      (fun n (A : {y : G5 // y ^ 5 = 1} →
+          PMF ((Fin (n * n) → G5) × ((Fin (n * n) → ZMod 5) → Fin (n * n) → ZMod 5))) =>
+        winProb ((P5.parallelRepetition (n * n)).directAttackGame (PMF.pure (yg, 1)) A))
+      (· = fun n => guessingImpersonator (parallelRepetitionSim sim5 (n * n))) := by
+    rintro A rfl
+    refine negligibleAdv_inv_two_pow.mono fun n => ?_
+    dsimp only
+    rw [winProb_directAttackGame_parallelRepetition]
+    exact one_div_le_one_div_of_le (by positivity)
+      (pow_le_pow_left₀ (by norm_num) (by norm_num) _)
+  exact ((guessing_impersonator_succeeds (fun _ => P5) (fun _ => sim5) (fun _ => PMF.pure (yg, 1))
+    fun _ => schnorr_hsim g_pow).2.2.2 fun n => n * n).2
+    (· = fun n => guessingImpersonator (parallelRepetitionSim sim5 (n * n))) rfl hsec
 
 end Cslib.Crypto.SigmaGuessingAttackTests
