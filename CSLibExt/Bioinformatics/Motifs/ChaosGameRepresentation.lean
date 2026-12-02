@@ -15,9 +15,11 @@ import Mathlib.Tactic.FinCases
 /-!
 # Suffix cells of the chaos game representation
 
-A word is in chronological order. Its last letter supplies the most significant binary digit
-of the forward point; its first letter plays the same role for the backward point. A cut counts
-letters already read, so the empty word has the seed as its point.
+Words are in chronological order. When every seed coordinate lies in `[0, 1)`, the last letter
+supplies the leading binary digit of each forward coordinate, and the first letter supplies it
+for each backward coordinate. Seeds in `[0, 1]` still guarantee closed dyadic cell membership,
+but a point on an upper face need not have the cell's leading digits. A cut counts letters
+already read, so the point of the empty word is its seed.
 
 References: J. S. Almeida and S. Vinga, *Computing distribution of scale independent motifs in
 biological sequences*, Results, equations 1–2, <https://doi.org/10.1186/1748-7188-1-18>;
@@ -177,17 +179,14 @@ theorem backwardCoord_mem_Ico (U : α → Fin D → Bool) {y : Fin D → ℝ}
   rw [backwardCoord_eq_reverse]
   exact forwardCoord_mem_Ico U hy _ j
 
-/-- The `k` consecutive letters starting at zero-based offset `a`. -/
-def window (s : Fin n → α) (a k : ℕ) (h : a + k ≤ n) (r : Fin k) : α :=
-  s ⟨a + r.val, by omega⟩
-
 /-- The forward point at cut `i`, after precisely the first `i` letters. -/
 noncomputable def forwardAt (U : α → Fin D → Bool) (x : Fin D → ℝ) (s : Fin n → α)
-    (i : ℕ) (h : i ≤ n) : Fin D → ℝ := forwardCoord U x (window s 0 i (by omega))
+    (i : ℕ) (h : i ≤ n) : Fin D → ℝ := forwardCoord U x (s ∘ Fin.castLE h)
 
 /-- The backward point at cut `i`, using the letters at offsets `i` through `n - 1`. -/
 noncomputable def backwardAt (U : α → Fin D → Bool) (y : Fin D → ℝ) (s : Fin n → α)
-    (i : ℕ) (h : i ≤ n) : Fin D → ℝ := backwardCoord U y (window s i (n - i) (by omega))
+    (i : ℕ) (h : i ≤ n) : Fin D → ℝ :=
+  backwardCoord U y (s ∘ Fin.castLE (Nat.add_sub_of_le h).le ∘ Fin.natAdd i)
 
 /-- No letter precedes the initial cut, so its forward point is the seed. -/
 @[simp] theorem forwardAt_zero (U : α → Fin D → Bool) (x : Fin D → ℝ) (s : Fin n → α) :
@@ -210,27 +209,28 @@ theorem backwardAt_eq_reverse (U : α → Fin D → Bool) (y : Fin D → ℝ) (s
   funext r
   apply congrArg s
   apply Fin.ext
-  change i + r.rev.val = n - (0 + r.val + 1)
+  change i + r.rev.val = n - (r.val + 1)
   rw [Fin.val_rev]
   omega
 
 /-- Advancing a forward cut by one averages the old point with the next vertex. -/
 theorem forwardAt_succ (U : α → Fin D → Bool) (x : Fin D → ℝ) (s : Fin n → α) (i : Fin n)
     (j : Fin D) : forwardAt U x s (i.val + 1) i.isLt j =
-      q * forwardAt U x s i.val i.isLt.le j + q * bitReal (U (s i) j) := by
-  simp only [forwardAt, forwardCoord, window, Nat.zero_add, Fin.val_last]
-  rfl
+      q * forwardAt U x s i.val i.isLt.le j + q * bitReal (U (s i) j) := rfl
 
 private theorem backward_slice_step (U : α → Fin D → Bool) (y : Fin D → ℝ) (s : Fin n → α)
     (a m : ℕ) (h : a + (m + 1) ≤ n) (j : Fin D) :
-    backwardCoord U y (window s a (m + 1) h) j =
-      q * backwardCoord U y (window s (a + 1) m (by omega)) j +
+    backwardCoord U y (s ∘ Fin.castLE h ∘ Fin.natAdd a) j =
+      q * backwardCoord U y
+        (s ∘ Fin.castLE (show a + 1 + m ≤ n by omega) ∘ Fin.natAdd (a + 1)) j +
         q * bitReal (U (s ⟨a, by omega⟩) j) := by
-  have ht : Fin.tail (window s a (m + 1) h) = window s (a + 1) m (by omega) := by
+  have ht : Fin.tail (s ∘ Fin.castLE h ∘ Fin.natAdd a) =
+      s ∘ Fin.castLE (show a + 1 + m ≤ n by omega) ∘ Fin.natAdd (a + 1) := by
     funext r
     apply congrArg s
     exact Fin.ext (by change a + (r.val + 1) = a + 1 + r.val; omega)
-  simp only [backwardCoord, ht, window, Fin.val_zero, add_zero]
+  simp only [backwardCoord, ht, Function.comp_apply]
+  rfl
 
 /-- Moving a backward cut one letter to the left averages the next point with that letter. -/
 theorem backwardAt_step (U : α → Fin D → Bool) (y : Fin D → ℝ) (s : Fin n → α) (i : Fin n)
@@ -240,7 +240,8 @@ theorem backwardAt_step (U : α → Fin D → Bool) (y : Fin D → ℝ) (s : Fin
   have h := backward_slice_step U y s i.val (n - (i.val + 1)) (by omega) j
   have e : n - i.val = (n - (i.val + 1)) + 1 := by omega
   have hw {l m : ℕ} (el : l = m) (hl : i.val + l ≤ n) (hm : i.val + m ≤ n) :
-      backwardCoord U y (window s i.val l hl) = backwardCoord U y (window s i.val m hm) := by
+      backwardCoord U y (s ∘ Fin.castLE hl ∘ Fin.natAdd i.val) =
+        backwardCoord U y (s ∘ Fin.castLE hm ∘ Fin.natAdd i.val) := by
     subst m
     rfl
   exact (congrFun (hw e (by omega) (by omega)) j).trans h
@@ -248,7 +249,7 @@ theorem backwardAt_step (U : α → Fin D → Bool) (y : Fin D → ℝ) (s : Fin
 /-- Splitting at any cut leaves the forward recurrence on the following window with the cut seed. -/
 theorem forwardAt_window (U : α → Fin D → Bool) (x : Fin D → ℝ) (s : Fin n → α)
     (a k : ℕ) (h : a + k ≤ n) : forwardAt U x s (a + k) h =
-      forwardCoord U (forwardAt U x s a (by omega)) (window s a k h) := by
+      forwardCoord U (forwardAt U x s a (by omega)) (s ∘ Fin.castLE h ∘ Fin.natAdd a) := by
   induction k with
   | zero => rfl
   | succ k ih =>
@@ -261,7 +262,7 @@ theorem forwardAt_window (U : α → Fin D → Bool) (x : Fin D → ℝ) (s : Fi
 /-- The corresponding backward split reads a window from its right endpoint to its left. -/
 theorem backwardAt_window (U : α → Fin D → Bool) (y : Fin D → ℝ) (s : Fin n → α)
     (a k : ℕ) (h : a + k ≤ n) : backwardAt U y s a (by omega) =
-      backwardCoord U (backwardAt U y s (a + k) h) (window s a k h) := by
+      backwardCoord U (backwardAt U y s (a + k) h) (s ∘ Fin.castLE h ∘ Fin.natAdd a) := by
   induction k generalizing a with
   | zero => rfl
   | succ k ih =>
@@ -360,28 +361,30 @@ private theorem word_halfOpen (U : α → Fin D → Bool) {x : Fin D → ℝ}
 /-- At the end of a window the forward point lies in its closed cell, even for endpoint seeds. -/
 theorem forwardAt_mem_closed (U : α → Fin D → Bool) {x : Fin D → ℝ}
     (hx : ∀ j, x j ∈ Set.Icc 0 1) (s : Fin n → α) (a k : ℕ) (h : a + k ≤ n) :
-    forwardAt U x s (a + k) h ∈ cellClosed U (window s a k h) := by
+    forwardAt U x s (a + k) h ∈ cellClosed U (s ∘ Fin.castLE h ∘ Fin.natAdd a) := by
   rw [forwardAt_window]
   exact word_closed U (forwardCoord_mem_Icc U hx _) _
 
 /-- A seed in the half-open cube puts the forward endpoint strictly below every upper face. -/
 theorem forwardAt_mem_halfOpen (U : α → Fin D → Bool) {x : Fin D → ℝ}
     (hx : ∀ j, x j ∈ Set.Ico 0 1) (s : Fin n → α) (a k : ℕ) (h : a + k ≤ n) :
-    forwardAt U x s (a + k) h ∈ cellHalfOpen U (window s a k h) := by
+    forwardAt U x s (a + k) h ∈ cellHalfOpen U (s ∘ Fin.castLE h ∘ Fin.natAdd a) := by
   rw [forwardAt_window]
   exact word_halfOpen U (forwardCoord_mem_Ico U hx _) _
 
 /-- The backward point at a window's start lies in the closed cell of its reversal. -/
 theorem backwardAt_mem_closed (U : α → Fin D → Bool) {y : Fin D → ℝ}
     (hy : ∀ j, y j ∈ Set.Icc 0 1) (s : Fin n → α) (a k : ℕ) (h : a + k ≤ n) :
-    backwardAt U y s a (by omega) ∈ cellClosed U (fun r => window s a k h r.rev) := by
+    backwardAt U y s a (by omega) ∈
+      cellClosed U ((s ∘ Fin.castLE h ∘ Fin.natAdd a) ∘ Fin.rev) := by
   rw [backwardAt_window U y s a k h, backwardCoord_eq_reverse]
   exact word_closed U (backwardCoord_mem_Icc U hy _) _
 
 /-- A half-open seed gives half-open confinement for the backward point at a window's start. -/
 theorem backwardAt_mem_halfOpen (U : α → Fin D → Bool) {y : Fin D → ℝ}
     (hy : ∀ j, y j ∈ Set.Ico 0 1) (s : Fin n → α) (a k : ℕ) (h : a + k ≤ n) :
-    backwardAt U y s a (by omega) ∈ cellHalfOpen U (fun r => window s a k h r.rev) := by
+    backwardAt U y s a (by omega) ∈
+      cellHalfOpen U ((s ∘ Fin.castLE h ∘ Fin.natAdd a) ∘ Fin.rev) := by
   rw [backwardAt_window U y s a k h, backwardCoord_eq_reverse]
   exact word_halfOpen U (backwardCoord_mem_Ico U hy _) _
 
@@ -401,8 +404,11 @@ private theorem floor_of_mem (U : α → Fin D → Bool) {w : Fin k → α} {p :
 theorem forwardAt_floor (U : α → Fin D → Bool) {x : Fin D → ℝ} (hx : ∀ j, x j ∈ Set.Ico 0 1)
     (s : Fin n → α) (a k : ℕ) (h : a + k ≤ n) (j : Fin D) :
     ⌊(2 : ℝ) ^ k * forwardAt U x s (a + k) h j⌋ =
-      ↑(∑ r : Fin k, 2 ^ r.rev.val * (if U (window s a k h r.rev) j then 1 else 0) : ℕ) := by
-  rw [← cellIndex_eq_sum, ← floor_of_mem U (forwardAt_mem_halfOpen U hx s a k h) j]
+      ↑(∑ r : Fin k, 2 ^ r.rev.val *
+        (if U (s ((Fin.natAdd a r.rev).castLE h)) j then 1 else 0) : ℕ) := by
+  have hsum := cellIndex_eq_sum U (s ∘ Fin.castLE h ∘ Fin.natAdd a) j
+  simp only [Function.comp_apply] at hsum
+  rw [← hsum, ← floor_of_mem U (forwardAt_mem_halfOpen U hx s a k h) j]
   exact (Int.natCast_floor_eq_floor (mul_nonneg (by positivity)
     (forwardCoord_mem_Ico U hx _ j).1)).symm
 
@@ -410,7 +416,7 @@ theorem forwardAt_floor (U : α → Fin D → Bool) {x : Fin D → ℝ} (hx : �
 theorem forwardAt_testBit (U : α → Fin D → Bool) {x : Fin D → ℝ} (hx : ∀ j, x j ∈ Set.Ico 0 1)
     (s : Fin n → α) (a k : ℕ) (h : a + k ≤ n) (j : Fin D) (r : Fin k) :
     (⌊(2 : ℝ) ^ k * forwardAt U x s (a + k) h j⌋₊).testBit r.rev.val =
-      U (window s a k h r.rev) j := by
+      U (s ((Fin.natAdd a r.rev).castLE h)) j := by
   rw [floor_of_mem U (forwardAt_mem_halfOpen U hx s a k h) j]
   exact Nat.testBit_ofBits_lt _ _ r.rev.isLt
 
@@ -434,7 +440,8 @@ private theorem distances_of_cell (U : α → Fin D → Bool) {w : Fin k → α}
 independently of either word's earlier letters or closed-cube seed. -/
 theorem forwardAt_dist_of_window_eq {m : ℕ} (U : α → Fin D → Bool) {x y : Fin D → ℝ}
     (hx : ∀ j, x j ∈ Set.Icc 0 1) (hy : ∀ j, y j ∈ Set.Icc 0 1) (s : Fin n → α) (v : Fin m → α)
-    (a b k : ℕ) (ha : a + k ≤ n) (hb : b + k ≤ m) (hw : window s a k ha = window v b k hb) :
+    (a b k : ℕ) (ha : a + k ≤ n) (hb : b + k ≤ m)
+    (hw : s ∘ Fin.castLE ha ∘ Fin.natAdd a = v ∘ Fin.castLE hb ∘ Fin.natAdd b) :
     (∀ j, |forwardAt U x s (a + k) ha j - forwardAt U y v (b + k) hb j| ≤ q ^ k) ∧
       √(∑ j, (forwardAt U x s (a + k) ha j - forwardAt U y v (b + k) hb j) ^ 2) ≤
         q ^ k * √(D : ℝ) := by
@@ -444,7 +451,8 @@ theorem forwardAt_dist_of_window_eq {m : ℕ} (U : α → Fin D → Bool) {x y :
 /-- Equal following windows give coordinate and Euclidean bounds at their backward starts. -/
 theorem backwardAt_dist_of_window_eq {m : ℕ} (U : α → Fin D → Bool) {x y : Fin D → ℝ}
     (hx : ∀ j, x j ∈ Set.Icc 0 1) (hy : ∀ j, y j ∈ Set.Icc 0 1) (s : Fin n → α) (v : Fin m → α)
-    (a b k : ℕ) (ha : a + k ≤ n) (hb : b + k ≤ m) (hw : window s a k ha = window v b k hb) :
+    (a b k : ℕ) (ha : a + k ≤ n) (hb : b + k ≤ m)
+    (hw : s ∘ Fin.castLE ha ∘ Fin.natAdd a = v ∘ Fin.castLE hb ∘ Fin.natAdd b) :
     (∀ j, |backwardAt U x s a (by omega) j - backwardAt U y v b (by omega) j| ≤ q ^ k) ∧
       √(∑ j, (backwardAt U x s a (by omega) j - backwardAt U y v b (by omega) j) ^ 2) ≤
         q ^ k * √(D : ℝ) := by
@@ -497,7 +505,8 @@ theorem iUnion_cellHalfOpen {U : α → Fin D → Bool} (hU : Function.Surjectiv
 /-- At the end of a complete window, cell membership is equivalent to exact word equality. -/
 theorem forwardAt_mem_iff_window_eq {U : α → Fin D → Bool} (hU : Function.Injective U)
     {x : Fin D → ℝ} (hx : ∀ j, x j ∈ Set.Ico 0 1) (s : Fin n → α) (a k : ℕ) (h : a + k ≤ n)
-    (w : Fin k → α) : forwardAt U x s (a + k) h ∈ cellHalfOpen U w ↔ window s a k h = w := by
+    (w : Fin k → α) : forwardAt U x s (a + k) h ∈ cellHalfOpen U w ↔
+      s ∘ Fin.castLE h ∘ Fin.natAdd a = w := by
   have hm := forwardAt_mem_halfOpen U hx s a k h
   exact ⟨fun hw => eq_of_common_cell hU hm hw, fun he => he ▸ hm⟩
 
@@ -508,7 +517,8 @@ theorem cellVisits_eq_factorCount {U : α → Fin D → Bool} (hU : Function.Inj
     {x : Fin D → ℝ} (hx : ∀ j, x j ∈ Set.Ico 0 1) (s : Fin n → α) (w : Fin k → α) (hk : k ≤ n) :
     (Finset.univ.filter (fun a : Fin (n - k + 1) =>
       forwardAt U x s (a.val + k) (by omega) ∈ cellHalfOpen U w)).card =
-    (Finset.univ.filter (fun a : Fin (n - k + 1) => window s a.val k (by omega) = w)).card := by
+    (Finset.univ.filter (fun a : Fin (n - k + 1) =>
+      s ∘ Fin.castLE (show a.val + k ≤ n by omega) ∘ Fin.natAdd a.val = w)).card := by
   classical
   congr 1
   ext a
@@ -524,12 +534,12 @@ theorem forwardAt_unroll (U : α → Fin D → Bool) (x : Fin D → ℝ) (s : Fi
   congr 1
   apply Finset.sum_congr rfl
   intro r _
-  have e : (⟨0 + r.rev.val, by omega⟩ : Fin n) = ⟨i - 1 - r.val, by omega⟩ := by
+  have e : (r.rev.castLE hi : Fin n) = ⟨i - 1 - r.val, by omega⟩ := by
     apply Fin.ext
-    change 0 + r.rev.val = i - 1 - r.val
+    change r.rev.val = i - 1 - r.val
     rw [Fin.val_rev]
     omega
-  rw [window, e]
+  rw [Function.comp_apply, e]
 
 /-- The dyadic coordinate sum at a backward cut starts with the letter at that offset. -/
 theorem backwardAt_unroll (U : α → Fin D → Bool) (y : Fin D → ℝ) (s : Fin n → α)

@@ -31,6 +31,11 @@ private theorem actg_origin : forwardCoord dnaVertex 0 actg = ![3 / 4, 5 / 8] :=
   funext j
   fin_cases j <;> norm_num [forwardCoord, Fin.init, actg, dnaVertex, bitReal, Fin.last]
 
+private theorem actg_backward_center : backwardCoord dnaVertex (fun _ => 1 / 2) actg =
+    ![7 / 32, 11 / 32] := by
+  funext j
+  fin_cases j <;> norm_num [backwardCoord, Fin.tail, actg, dnaVertex, bitReal]
+
 private theorem actg_backward : backwardCoord dnaVertex 0 actg = ![3 / 16, 5 / 16] := by
   funext j
   fin_cases j <;> norm_num [backwardCoord, Fin.tail, actg, dnaVertex, bitReal]
@@ -41,7 +46,8 @@ private noncomputable def boxes (s : Fin 4 → Fin 4) (w : Fin 2 → Fin 4) : �
     forwardAt dnaVertex 0 s (a.val + 2) (by omega) ∈ cellHalfOpen dnaVertex w)).card
 
 private def factors (s : Fin 4 → Fin 4) (w : Fin 2 → Fin 4) : ℕ :=
-  (Finset.univ.filter (fun a : Fin 3 => window s a.val 2 (by omega) = w)).card
+  (Finset.univ.filter (fun a : Fin 3 =>
+    s ∘ Fin.castLE (show a.val + 2 ≤ 4 by omega) ∘ Fin.natAdd a.val = w)).card
 
 private theorem boxes_eq (s : Fin 4 → Fin 4) (w : Fin 2 → Fin 4) : boxes s w = factors s w := by
   classical
@@ -65,19 +71,14 @@ private theorem repeated_ac : boxes ![0, 1, 0, 1] ![0, 1] = 2 := by
 private theorem tg_distance :
     √(∑ j, (forwardCoord dnaVertex 0 actg j - forwardCoord dnaVertex 0 ggtg j) ^ 2) ≤
       (1 / 4) * √(2 : ℝ) := by
-  have hw : window actg 2 2 (by decide) = window ggtg 2 2 (by decide) := by
+  have hw : (fun i : Fin 2 => actg (Fin.natAdd 2 i)) = (fun i => ggtg (Fin.natAdd 2 i)) := by
     funext i
     fin_cases i <;> rfl
   have hh := (forwardAt_dist_of_window_eq dnaVertex (x := 0) (y := 0)
     (fun _ => ⟨le_rfl, zero_le_one⟩) (fun _ => ⟨le_rfl, zero_le_one⟩)
     actg ggtg 2 2 2 (by decide) (by decide) hw).2
   have h0 (s : Fin 4 → Fin 4) : forwardAt dnaVertex 0 s 4 (by decide) =
-      forwardCoord dnaVertex 0 s := by
-    unfold forwardAt
-    congr 1
-    funext i
-    apply congrArg s
-    exact Fin.ext (Nat.zero_add _)
+      forwardCoord dnaVertex 0 s := rfl
   change √(∑ j, (forwardAt dnaVertex 0 actg 4 _ j - forwardAt dnaVertex 0 ggtg 4 _ j) ^ 2) ≤ _ at hh
   norm_num [h0] at hh ⊢
   exact hh
@@ -104,7 +105,7 @@ private theorem ac_mirror :
     backwardAt dnaVertex ![0, 1 / 3] ![0, 1] 1 (by decide) = ![0, 2 / 3] ∧
     forwardAt dnaVertex ![0, 2 / 3] ![0, 1] 1 (by decide) = ![0, 1 / 3] := by
   constructor <;> funext j <;> fin_cases j <;>
-    norm_num [forwardAt, backwardAt, window, forwardCoord, backwardCoord, dnaVertex, bitReal,
-      Fin.last]
+    norm_num [forwardAt, backwardAt, forwardCoord, backwardCoord, dnaVertex, bitReal,
+      Fin.last, Fin.castLE, Fin.natAdd]
 
 end Cslib.Bioinformatics.Motifs.ChaosGameRepresentation
