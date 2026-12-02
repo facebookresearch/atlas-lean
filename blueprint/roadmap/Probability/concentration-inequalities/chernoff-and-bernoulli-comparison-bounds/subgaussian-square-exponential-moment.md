@@ -14,7 +14,7 @@ Write $e^{sy^2} = \mathbb{E}_g[e^{\sqrt{2s}\,y g}]$ for a standard Gaussian $g$ 
 
 ## Proof depends on
 
-- [Conditional Hoeffding lemma](../has-cond-subgaussian-mgf-of-mem-icc-of-c.md)
+- [Conditional Hoeffding lemma](../azuma-s-inequality/has-cond-subgaussian-mgf-of-mem-icc-of-c.md)
 
 ## Sources
 
