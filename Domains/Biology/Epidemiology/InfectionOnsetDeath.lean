@@ -19,7 +19,7 @@ import MathlibExt.Probability.Distributions.Gamma
 The delay model of J. T. Wu, K. Leung, M. Bushman, et al., *Estimating clinical severity of
 COVID-19 from the transmission dynamics in Wuhan, China*, Nature Medicine 26 (2020), 506–510,
 Methods (the incidence rates of infection, onset and death), and the bias of the crude ratio of
-deaths to cases while an epidemic grows, which A. C. Ghani, C. A. Donnelly, D. R. Cox, et al.,
+deaths to cases during an epidemic, which A. C. Ghani, C. A. Donnelly, D. R. Cox, et al.,
 *Methods for estimating the case fatality ratio for a novel, emerging infectious disease*,
 American Journal of Epidemiology 162 (2005), 479–486, describe.
 
@@ -200,17 +200,22 @@ private lemma laplace_gammaPDFReal {k b r : ℝ} (hk : 0 < k) (hb : 0 < b) (hr :
   ring
 
 /-- **Infection–onset–death convolution and the symptomatic case fatality risk.** Let
-$A_{\mathrm{inf}} \ge 0$ be a measurable incidence of infection on $\mathbb{R}$,
+$A_{\mathrm{inf}} \ge 0$ be a Lebesgue measurable incidence of infection on $\mathbb{R}$,
 $P_{\mathrm{sym}} \in (0, 1]$ the probability that an infection becomes symptomatic, and
 $f_{\mathrm{inc}}$ and $f_{\mathrm{od}}$ the probability densities (nonnegative, with integral
 $1$) of the incubation period and of the time from symptom onset to death, both $0$ on
-$(-\infty, 0)$. Let $\mathrm{sCFR} \in [0, 1]$ be the symptomatic case fatality risk, and let
-$A_{\mathrm{on}}(t) = P_{\mathrm{sym}} \int_0^\infty A_{\mathrm{inf}}(t - u)\, f_{\mathrm{inc}}(u)\,
-du$ and $A_{\mathrm{d}}(t) = \mathrm{sCFR} \int_0^\infty A_{\mathrm{on}}(t - u)\,
-f_{\mathrm{od}}(u)\, du$ be the incidences of onset and death, $\Omega(t) = \int_{-\infty}^t
-A_{\mathrm{on}}$ and $D(t) = \int_{-\infty}^t A_{\mathrm{d}}$ the cumulative cases and deaths,
-and $M_{\mathrm{od}}(s) = \int_0^\infty e^{su} f_{\mathrm{od}}(u)\, du$. Integrals are Bochner
-integrals, $0$ when the integrand is not integrable, and ratios are read with $x / 0 = 0$.
+$(-\infty, 0)$. Let $\mathrm{sCFR} \in [0, 1]$ be the symptomatic case fatality risk. The
+incidences of onset and death are
+$A_{\mathrm{on}}(t) = P_{\mathrm{sym}} \int_0^\infty A_{\mathrm{inf}}(t-u) f_{\mathrm{inc}}(u)\, du$
+and
+$A_{\mathrm{d}}(t) = \mathrm{sCFR} \int_0^\infty A_{\mathrm{on}}(t-u) f_{\mathrm{od}}(u)\, du$,
+the cumulative cases and deaths are $\Omega(t) = \int_{-\infty}^t A_{\mathrm{on}}$ and
+$D(t) = \int_{-\infty}^t A_{\mathrm{d}}$, and
+$M_{\mathrm{od}}(s) = \int_0^\infty e^{su} f_{\mathrm{od}}(u)\, du$. These integrals are Bochner
+integrals, which are $0$ when the integrand is not integrable, and ratios are read with
+$x / 0 = 0$. The conditions $\int_{\mathbb{R}} A_{\mathrm{on}} < \infty$ and
+$\int_0^\infty e^{-ru} f_{\mathrm{od}}(u)\, du < \infty$ below are on integrals of nonnegative
+functions, with values in $[0, \infty]$.
 
 1. **Completed epidemic.** If $\int_{\mathbb{R}} A_{\mathrm{on}} < \infty$, then
    $A_{\mathrm{on}}$ and $A_{\mathrm{d}}$ are integrable, and, as $t \to \infty$,
@@ -220,23 +225,26 @@ integrals, $0$ when the integrand is not integrable, and ratios are read with $x
 2. **Exponential growth.** If $A_{\mathrm{on}}(t) = c\, e^{rt}$ for all $t$, with $c > 0$, and
    $\int_0^\infty e^{-ru} f_{\mathrm{od}}(u)\, du < \infty$, then
    $A_{\mathrm{d}}(t) / A_{\mathrm{on}}(t) = \mathrm{sCFR} \cdot M_{\mathrm{od}}(-r)$ for all
-   $t$. If moreover $r > 0$, then $D(t) / \Omega(t) = \mathrm{sCFR} \cdot M_{\mathrm{od}}(-r)$
-   for all $t$, $M_{\mathrm{od}}(-r) < 1$, and
-   $\mathrm{sCFR} \cdot M_{\mathrm{od}}(-r) \le \mathrm{sCFR}$, strictly when
-   $\mathrm{sCFR} > 0$. If $f_{\mathrm{od}}$ is the gamma density with shape $k > 0$ and rate
-   $b > 0$, then $M_{\mathrm{od}}(-r) = (1 + r/b)^{-k}$.
+   $t$. If moreover $r > 0$, then
+   $D(t) / \Omega(t) = \mathrm{sCFR} \cdot M_{\mathrm{od}}(-r)$ for all $t$,
+   $M_{\mathrm{od}}(-r) < 1$, and $\mathrm{sCFR} \cdot M_{\mathrm{od}}(-r) \le \mathrm{sCFR}$,
+   strictly when $\mathrm{sCFR} > 0$. If $f_{\mathrm{od}}$ is the gamma density with shape
+   $k > 0$ and rate $b > 0$, `gammaPDFReal k b`, equal to $b^k u^{k-1} e^{-bu} / \Gamma(k)$ for
+   $u \ge 0$ and to $0$ for $u < 0$, then $M_{\mathrm{od}}(-r) = (1 + r/b)^{-k}$.
 3. **Ascertainment.** Let $\varepsilon \in (0, 1]$, and let $\varepsilon A_{\mathrm{on}}$ and
-   $\varepsilon \Omega$ be the confirmed onsets and cases. Then $1/\varepsilon \ge 1$, and for all
-   $t$, $A_{\mathrm{d}}(t) / (\varepsilon A_{\mathrm{on}}(t)) = \varepsilon^{-1} \cdot
-   A_{\mathrm{d}}(t) / A_{\mathrm{on}}(t)$ and $D(t) / (\varepsilon \Omega(t)) =
-   \varepsilon^{-1} \cdot D(t) / \Omega(t)$. Under the hypotheses of item 2,
-   $A_{\mathrm{d}}(t) / (\varepsilon A_{\mathrm{on}}(t)) = \mathrm{sCFR} \cdot
-   M_{\mathrm{od}}(-r) / \varepsilon$ for all $t$, and, if $r > 0$, $D(t) / (\varepsilon
-   \Omega(t)) = \mathrm{sCFR} \cdot M_{\mathrm{od}}(-r) / \varepsilon$ for all $t$, with
-   $M_{\mathrm{od}}(-r) < 1$.
+   $\varepsilon \Omega$ be the confirmed onsets and cases. Then $1/\varepsilon \ge 1$, and for
+   all $t$ the ratio $A_{\mathrm{d}}(t) / (\varepsilon A_{\mathrm{on}}(t))$ is
+   $\varepsilon^{-1}$ times $A_{\mathrm{d}}(t) / A_{\mathrm{on}}(t)$, and
+   $D(t) / (\varepsilon \Omega(t))$ is $\varepsilon^{-1}$ times $D(t) / \Omega(t)$. Under the
+   hypotheses of item 2, $A_{\mathrm{d}}(t) / (\varepsilon A_{\mathrm{on}}(t))$ is
+   $\mathrm{sCFR} \cdot M_{\mathrm{od}}(-r) / \varepsilon$ for all $t$, and, if $r > 0$, so is
+   $D(t) / (\varepsilon \Omega(t))$, with $M_{\mathrm{od}}(-r) < 1$.
 
-J. T. Wu, K. Leung, M. Bushman, et al., Nature Medicine 26 (2020) 506–510, Methods; A. C. Ghani,
-C. A. Donnelly, D. R. Cox, et al., American Journal of Epidemiology 162 (2005) 479–486. -/
+The model is that of J. T. Wu, K. Leung, M. Bushman, et al., Nature Medicine 26 (2020) 506–510,
+Methods: the incidences of infection, onset and death, confirmed cases observed with
+ascertainment rate $\varepsilon$, and all deaths confirmed. A. C. Ghani, C. A. Donnelly,
+D. R. Cox, et al., American Journal of Epidemiology 162 (2005) 479–486, describe how the ratio of
+deaths to cases underestimates the case fatality ratio during an epidemic. -/
 theorem infection_onset_death_convolution {Ainf fInc fOd Aon Ad Ω D M : ℝ → ℝ} {Psym sCFR : ℝ}
     (hAinf : ∀ t, 0 ≤ Ainf t) (hAinf_meas : AEStronglyMeasurable Ainf) (hPsym : Psym ∈ Ioc 0 1)
     (hInc_nonneg : ∀ u, 0 ≤ fInc u) (hInc_supp : ∀ u < 0, fInc u = 0)
