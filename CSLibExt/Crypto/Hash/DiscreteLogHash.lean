@@ -40,7 +40,7 @@ functions of uniform coins in a finite nonempty type `S`.
   collision for it has `a = a'`, and `solver A` outputs `0`, the discrete logarithm of `1`. Boneh
   and Shoup state an equality (10.2); `solver A` always outputs an exponent, which may be right by
   chance even when `A` finds no collision, so the bound here is an inequality.
-* `collision_resistant_of_dlog` states both, with the asymptotic theorem: for families of
+* `collisionResistant_of_dlog` states both, with the asymptotic theorem: for families of
   commutative groups `G n`, primes `q n`, elements `g n` with `g n ^ q n = 1` and `g n ≠ 1`, and
   finite nonempty coin types `S n`, indexed by the security parameter `n`, if every admissible
   family of discrete-logarithm algorithms with coins in `S n` has negligible advantage in
@@ -301,7 +301,7 @@ then subtracts, inverts and multiplies in $\mathbb{Z}/q_n$.
 
 Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6, 2023,
 Section 10.6.1, Fact 10.3 and Theorem 10.4. -/
-theorem collision_resistant_of_dlog :
+theorem collisionResistant_of_dlog :
     (∀ n (α : ZMod (q n)) (x x' : ZMod (q n) × ZMod (q n)),
       IsCollision ((hashFamily (q n) (g n)).hash (gpow (g n) α)) (x, x') →
         x.2 ≠ x'.2 ∧ α = (x.1 - x'.1) / (x'.2 - x.2)) ∧
