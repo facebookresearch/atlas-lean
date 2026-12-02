@@ -64,7 +64,7 @@ instance horizontalCompleteFilteredTotalToTotal_mono (i : EInt) :
   | top =>
       have hid : homOfLE (show (⊤ : EInt) ≤ ⊤ from le_top) = 𝟙 (⊤ : EInt) :=
         Subsingleton.elim _ _
-      rw [hid, Functor.map_id]
+      rw [hid, CategoryTheory.Functor.map_id]
       infer_instance
   | coe a =>
       by_cases ha : 0 ≤ a
@@ -77,7 +77,13 @@ instance horizontalCompleteFilteredTotalToTotal_mono (i : EInt) :
               K.partialTotalFunctor (K.total (ComplexShape.down ℕ)) K.partialTotalToTotal a
         rw [hmap, CategoryTheory.Functor.nonnegativeIntToTopMap_of_nonneg _ _ _ a ha,
           K.partialTotalToTotal_app]
-        infer_instance
+        have hleft : Mono
+            ((CategoryTheory.Functor.nonnegativeIntObjIso K.partialTotalFunctor a ha).hom) :=
+          inferInstance
+        have hpartial : Mono (K.partialTotalι a.toNat) := K.partialTotalι_mono a.toNat
+        have htop : Mono ((eqToIso K.partialTotalEIntFiltration_obj_top).hom) :=
+          inferInstance
+        exact CategoryTheory.mono_comp' (CategoryTheory.mono_comp' hleft hpartial) htop
       · have hz := CategoryTheory.Functor.isZero_nonnegativeIntObj_of_neg
           K.partialTotalFunctor a (by omega)
         exact hz.mono _
@@ -178,7 +184,8 @@ theorem horizontalCompleteFiltrationSpectralObject_δ
       HomotopyCategory.spectralObjectMappingCone, Functor.mapComposableArrows,
       Functor.mapComposableArrowsObjMk₁Iso, ComposableArrows.isoMk₁,
       ComposableArrows.Precomp.obj, ComposableArrows.Precomp.map,
-      HomotopyCategory.composableArrowsFunctor, CochainComplex.mappingCone.map_id]
+      HomotopyCategory.composableArrowsFunctor, CochainComplex.mappingCone.map_id] <;>
+      exact CategoryTheory.Category.comp_id _
   have hδ' : K.partialTotalHomotopySpectralObject.δ f g =
       ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).mapTriangle.obj
         (CochainComplex.mappingConeCompTriangle
@@ -187,8 +194,11 @@ theorem horizontalCompleteFiltrationSpectralObject_δ
     simpa only [S, G, partialTotalHomotopySpectralObject, partialTotalCochainFiltration,
       horizontalCompleteFiltrationCochainDiagram] using hδ
   dsimp only [partialTotalSpectralObject]
-  rw [Triangulated.SpectralObject.mapHomologicalFunctor_δ]
-  dsimp only [Functor.homologySequenceδ, Triangulated.SpectralObject.triangle]
+  rw [CategoryTheory.Triangulated.SpectralObject.mapHomologicalFunctor_δ
+    (X := K.partialTotalHomotopySpectralObject)
+    (HomotopyCategory.homologyFunctor C (ComplexShape.up ℤ) 0) f g n n' h]
+  dsimp only [CategoryTheory.Functor.homologySequenceδ,
+    CategoryTheory.Triangulated.SpectralObject.triangle]
   rw [hδ']
 
 end HomologicalComplex₂
