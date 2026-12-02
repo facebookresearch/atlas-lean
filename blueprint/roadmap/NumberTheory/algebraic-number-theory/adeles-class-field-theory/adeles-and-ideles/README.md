@@ -1,5 +1,10 @@
 # Adeles and ideles
 
+- [Finite adelic box](finite-adele-box.md)
+- [Lattice of a finite idele](of-finite-idele.md)
+- [Stabilizer of the finite adelic box](finite-idele-stabilizer.md)
+- [Conjugate by a finite idele](conj-by-finite-idele.md)
+- [Diagonal embedding of units](finite-idele-diagonal.md)
 - [Finite residue field of a completed number ring](finite-residue-field.md)
 - [Compactness of the completed ring of integers](is-compact-adic-completion-integers.md)
 - [Fourier integral against an additive character](fourier-integral.md)
