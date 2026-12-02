@@ -3,6 +3,7 @@
 Compact and finite-rank operators, Schauder's theorem, complete continuity, Hilbert–Schmidt operators, Riesz–Schauder theory, Fredholm alternative and index, closed-range theorems.
 
 - [Closed range theorem](closed-range-theorem/README.md)
+- [Compact operators](compact-operators/README.md)
 - [Complete continuity of compact operators](complete-continuity-of-compact-operators/README.md)
 - [Finite-rank approximation of compact operators](finite-rank-approximation-of-compact-operators/README.md)
 - [Fredholm alternative](fredholm-alternative/README.md)

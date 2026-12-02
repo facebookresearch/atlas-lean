@@ -1,0 +1,16 @@
+# Split tori
+
+- [Repr Of Equiv](repr-of-equiv.md)
+- [Via Map Domain](via-map-domain.md)
+- [Basis Of Equiv](basis-of-equiv.md)
+- [Div Mod Equiv](div-mod-equiv.md)
+- [Mul By N](mul-by-n.md)
+- [Basis Mul By N](basis-mul-by-n.md)
+- [Finite mul By N](finite-mul-by-n.md)
+- [Flat mul By N](flat-mul-by-n.md)
+- [Finrank mul By N](finrank-mul-by-n.md)
+- [Comap mul By N surjective](comap-mul-by-n-surjective.md)
+- [Finrank kernel mul By N](finrank-kernel-mul-by-n.md)
+- [Is Finite spec mul By N](is-finite-spec-mul-by-n.md)
+- [Flat spec mul By N](flat-spec-mul-by-n.md)
+- [Surjective spec mul By N](surjective-spec-mul-by-n.md)
