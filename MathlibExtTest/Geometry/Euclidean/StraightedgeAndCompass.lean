@@ -15,7 +15,7 @@ import Mathlib.Tactic.NormNum
 
 /-! # Tests for finite straightedge-and-compass constructions -/
 
-namespace EuclideanGeometry.StraightedgeAndCompass
+namespace MathlibExt.Geometry.Euclidean.StraightedgeAndCompass
 
 open Set Metric
 
@@ -194,4 +194,4 @@ example : pt 1 0 ∈ constructiblePoints lineSeed lineSeed_card := by
 
 end
 
-end EuclideanGeometry.StraightedgeAndCompass
+end MathlibExt.Geometry.Euclidean.StraightedgeAndCompass

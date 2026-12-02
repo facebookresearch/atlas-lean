@@ -40,7 +40,7 @@ public section
 
 open Set
 
-namespace EuclideanGeometry.StraightedgeAndCompass
+namespace MathlibExt.Geometry.Euclidean.StraightedgeAndCompass
 
 private abbrev Plane := EuclideanSpace ℝ (Fin 2)
 
@@ -52,7 +52,7 @@ private structure Configuration where
 private inductive Draw (S : Set Plane) : Set Plane → Prop
   | line {a b : Plane} (ha : a ∈ S) (hb : b ∈ S) (hne : a ≠ b) : Draw S ↑line[ℝ, a, b]
   | circle {a b : Plane} (ha : a ∈ S) (hb : b ∈ S) (hne : a ≠ b) :
-      Draw S (CompassConstruction.through a b : Set Plane)
+      Draw S (EuclideanGeometry.CompassConstruction.through a b : Set Plane)
 
 private inductive Step : Configuration → Configuration → Prop
   | draw {C : Configuration} {L : Set Plane} (h : Draw C.points L) :
@@ -197,4 +197,4 @@ theorem mem_constructiblePoints_of_circle_inter_circle
     p ∈ constructiblePoints S hS :=
   draw_inter (.circle ha hb hab) (.circle hc hd hcd) hf hp
 
-end EuclideanGeometry.StraightedgeAndCompass
+end MathlibExt.Geometry.Euclidean.StraightedgeAndCompass
