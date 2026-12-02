@@ -10,7 +10,6 @@ module
 
 public import MathlibExt.Combinatorics.Enumerative.Partition.StanleyElderParts
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import MathlibExt.Combinatorics.Enumerative.Partition.NColorOddPartsDivisorSum
 
 /-!
 # Divisor sums for selected parts of n-color partitions
@@ -28,8 +27,6 @@ even-size predicate gives the even-divisor identity. For `0 < k < r`, the predic
   pp. 1–11, Corollaries 1 (p. 5, Eq. (7)), 3 and 4 (p. 6), and
   6 (p. 7; from Theorem 7 on the same page).
   The paper uses generating functions; we give a finite counting proof.
-* For Corollary 4, we reuse `sum_by_odd_divisors` from
-  `MathlibExt.Combinatorics.Enumerative.Partition.NColorOddPartsDivisorSum`.
 -/
 
 namespace MetaMathlibExt
@@ -142,10 +139,13 @@ private lemma sum_by_divisors (P : ℕ → Prop) [DecidablePred P] (m : ℕ) (f 
     _ = _ := by
       simp_rw [sum_sigma, sum_const, Nat.card_Icc, Nat.add_sub_cancel, Nat.nsmul_eq_mul]
 
-private lemma sum_selectedParts_eq_sum_removals (P : ℕ → Prop) [DecidablePred P] (m : ℕ) :
+/-- **Divisor sum for selected parts of n-color partitions.** For any decidable predicate `P`
+on sizes and total `m`, the number of occurrences of parts satisfying `P` over the `n`-color
+partitions of `m` is a convolution. The weight of `j` is the sum of its divisors satisfying `P`,
+and the other factor is the number of `n`-color partitions of `m - j`. -/
+public lemma nColor_selectedParts_eq_sum_divisors (P : ℕ → Prop) [DecidablePred P] (m : ℕ) :
     ∑ s ∈ nColorPartitions m, (s.filter fun p => P p.1).card =
-      ∑ p ∈ coloredPartsUpTo P m, ∑ q ∈ Icc 1 (m / p.1),
-        (nColorPartitions (m - q * p.1)).card := by
+      ∑ j ∈ Icc 1 m, ∑ d ∈ j.divisors.filter P, d * (nColorPartitions (m - j)).card := by
   calc
     _ = ∑ s ∈ nColorPartitions m, ∑ p ∈ coloredPartsUpTo P m,
           ∑ q ∈ Icc 1 (m / p.1), if q ≤ s.count p then 1 else 0 := by
@@ -162,16 +162,7 @@ private lemma sum_selectedParts_eq_sum_removals (P : ℕ → Prop) [DecidablePre
       refine sum_congr rfl fun p hp => sum_congr rfl fun q hq => ?_
       obtain ⟨⟨hc, hcd, _⟩, _⟩ := (mem_coloredPartsUpTo P).mp hp
       exact card_count_ge ⟨hc, hcd⟩ ((Nat.le_div_iff_mul_le (hc.trans hcd)).mp (mem_Icc.mp hq).2)
-
-/-- **Divisor sum for selected parts of n-color partitions.** For any decidable predicate `P`
-on sizes and total `m`, the number of occurrences of parts satisfying `P` over the `n`-color
-partitions of `m` is a convolution. The weight of `j` is the sum of its divisors satisfying `P`,
-and the other factor is the number of `n`-color partitions of `m - j`. -/
-public lemma nColor_selectedParts_eq_sum_divisors (P : ℕ → Prop) [DecidablePred P] (m : ℕ) :
-    ∑ s ∈ nColorPartitions m, (s.filter fun p => P p.1).card =
-      ∑ j ∈ Icc 1 m, ∑ d ∈ j.divisors.filter P, d * (nColorPartitions (m - j)).card :=
-  (sum_selectedParts_eq_sum_removals P m).trans
-    (sum_by_divisors P m fun k => (nColorPartitions (m - k)).card)
+    _ = _ := sum_by_divisors P m fun k => (nColorPartitions (m - k)).card
 
 /-- **Total number of parts of $n$-color partitions via the divisor sum.** For $r \ge 0$ let
 $C(r)$ be the number of $n$-color partitions of $r$, and let $T_o(r)$ (resp. $T_e(r)$) be the
@@ -205,7 +196,7 @@ public theorem nColor_evenParts_eq_sum_sigmaEven (m : ℕ) (hm : 1 ≤ m) :
       ∑ k ∈ Finset.Icc 1 m, sigmaEven k * (nColorPartitions (m - k)).card := by
   obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le' hm
   refine (nColor_selectedParts_eq_sum_divisors Even (n + 1)).trans (sum_congr rfl fun j _ => ?_)
-  rw [sigmaEven, Finset.sum_mul]
+  rw [sigmaEven_eq_sum, Finset.sum_mul]
 
 /-- **Parts in a residue class over n-color partitions as a divisor sum.** Let $r$ and $k$ be
 natural numbers with $0 < k < r$. For $i \ge 0$ let $C(k \bmod r, i)$ be the total number of
@@ -245,7 +236,7 @@ public theorem nColor_oddParts_eq_sum_sigmaOdd (m : ℕ) (hm : 1 ≤ m) :
     ∑ s ∈ nColorPartitions m, (s.filter fun p => Odd p.1).card =
       ∑ k ∈ Finset.Icc 1 m, sigmaOdd k * (nColorPartitions (m - k)).card := by
   obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le' hm
-  exact (sum_selectedParts_eq_sum_removals Odd (n + 1)).trans
-    (sum_by_odd_divisors (n + 1) fun k => (nColorPartitions (n + 1 - k)).card)
+  refine (nColor_selectedParts_eq_sum_divisors Odd (n + 1)).trans (sum_congr rfl fun j _ => ?_)
+  rw [sigmaOdd_eq_sum, Finset.sum_mul]
 
 end MetaMathlibExt
