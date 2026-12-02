@@ -56,6 +56,16 @@ complex) frequency `w` and forcing `F`: `-(1/2)(F α² - F̄) - i (w - Ω) α`. 
 noncomputable def ansatzField (Ω : ℝ) (w F α : ℂ) : ℂ :=
   -(1 / 2) * (F * α ^ 2 - (starRingEnd ℂ) F) - I * (w - Ω) * α
 
+end
+
+end WantedExt.Biology.Neuroscience.OttAntonsenWanted
+
+namespace Domains.Biology.Neuroscience.OttAntonsenAnsatz
+
+open WantedExt.Biology.Neuroscience.OttAntonsenWanted
+
+@[expose] public section
+
 /-- **Damping and rotation in the ansatz field.** The frequency contributes a real term
 proportional to `w.im` and a rotation at the real detuning `w.re - Ω`, in addition to the
 forcing term. -/
@@ -164,7 +174,8 @@ private theorem ansatz_norm_lt_one_on_Icc (Ω : ℝ) (w : ℂ) (hw : w.im ≤ 0)
   dsimp [gap] at hgapT
   nlinarith [norm_nonneg (α T)]
 
-/-- **The unit disk is invariant** (Ott and Antonsen 2008, Eq. (9)). Let `K, Λ, Ω` be real, let
+/-- **For continuous `r` and `Im w ≤ 0`, the open unit disk is forward invariant** (Ott and
+Antonsen 2008, Eq. (9)). Let `K, Λ, Ω` be real, let
 `r : ℝ → ℂ` be continuous, and let `w` be a frequency with `Im w ≤ 0` and `‖α₀‖ < 1`. Then the
 ansatz equation `α' = ansatzField Ω w (K r(t) + Λ) α` has a solution `α` on `[0, ∞)` with
 `α 0 = α₀` (derivative within `[0, ∞)` at every `t ≥ 0`, one-sided at `0`), it satisfies
@@ -246,4 +257,4 @@ theorem exists_unique_ansatz_solution (K Λ Ω : ℝ) (r : ℝ → ℂ) (hr : Co
 
 end
 
-end WantedExt.Biology.Neuroscience.OttAntonsenWanted
+end Domains.Biology.Neuroscience.OttAntonsenAnsatz
