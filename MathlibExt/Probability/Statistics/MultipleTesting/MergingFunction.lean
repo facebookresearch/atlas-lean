@@ -48,7 +48,8 @@ product σ-algebra, and take `F` real-valued with nonnegative values.
   a valid p-value.
 * `IsMergingFunction.isValidPValue_comp`: a merging function applied to almost everywhere
   measurable valid p-values with values in `[0, 1]`, on one probability space and with arbitrary
-  dependence, gives a valid p-value.
+  dependence, gives a valid p-value. `IsMergingFunction.isValidPValue_comp_projIcc` does the same
+  for real-valued valid p-values, each replaced by `1` where it exceeds `1`.
 * `isMergingFunction_bonferroni`: for `K ≥ 1`, the Bonferroni function `K · min(p_1, …, p_K)` is
   a merging function.
 
@@ -71,11 +72,11 @@ open scoped unitInterval ENNReal
 
 variable {K : ℕ}
 
-/-- **Validity over the open unit interval.** Let $\mu$ be a probability measure or the zero
-measure. A real random variable $X$ is a valid p-value under $\mu$, that is
-$\mu(X \le t) \le t$ for every $t \in [0, 1]$, if and only if $\mu(X \le \varepsilon) \le
-\varepsilon$ for every $\varepsilon \in (0, 1)$: the defining condition (4) of a p-variable in
-Vovk and Wang (2020). -/
+/-- **Valid p-values: the open unit interval suffices.** Let $\mu$ be a probability measure or
+the zero measure. A real random variable $X$ is a valid p-value under $\mu$, that is
+$\mu(X \le t) \le t$ for every $t \in [0, 1]$, if and only if
+$\mu(X \le \varepsilon) \le \varepsilon$ for every $\varepsilon \in (0, 1)$: the defining
+condition (4) of a p-variable in Vovk and Wang (2020). -/
 theorem isValidPValue_iff_forall_mem_Ioo {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     [IsZeroOrProbabilityMeasure μ] {X : Ω → ℝ} :
     IsValidPValue μ X ↔ ∀ ε ∈ Ioo (0 : ℝ) 1, μ {ω | X ω ≤ ε} ≤ ENNReal.ofReal ε := by
@@ -96,7 +97,8 @@ theorem isValidPValue_iff_forall_mem_Ioo {Ω : Type*} [MeasurableSpace Ω] {μ :
 
 /-- **p-value merging function** (Vovk and Wang 2020, Section 2). Let $K \in \mathbb{N}$. A
 function $F : [0, 1]^K \to \mathbb{R}$ (here `Fin K → unitInterval`, with the coordinatewise
-order and the product σ-algebra) is a merging function if
+order and the product σ-algebra, which is the Borel σ-algebra of $[0, 1]^K$) is a merging
+function if
 
 * $F$ is increasing: $F(p) \le F(q)$ whenever $p_k \le q_k$ for every $k$;
 * $F$ is Borel measurable;
@@ -108,11 +110,11 @@ order and the product σ-algebra) is a merging function if
   under a probability measure is the same as for every $t \in (0, 1)$
   (`isValidPValue_iff_forall_mem_Ioo`).
 
-The restriction to $\Omega$ in `Type` loses nothing: `IsMergingFunction.isValidPValue_of_hasLaw`
-gives the last condition on probability spaces in every universe. Equivalently
-(`isMergingFunction_iff_mergingSup_le`), for each $\varepsilon \in (0, 1)$ the supremum of
+Restricting $\Omega$ to `Type` loses nothing: `IsMergingFunction.isValidPValue_of_hasLaw` gives
+the last condition on probability spaces in every universe. Given the first three conditions, the
+last one holds if and only if, for each $\varepsilon \in (0, 1)$, the supremum of
 $\mathbb{P}(F(U_1, \dots, U_K) \le \varepsilon)$ over all such families is at most
-$\varepsilon$ (Eq. (5)). -/
+$\varepsilon$ (Eq. (5); `isMergingFunction_iff_mergingSup_le`). -/
 def IsMergingFunction (F : (Fin K → I) → ℝ) : Prop :=
   Monotone F ∧ Measurable F ∧ (∀ p, 0 ≤ F p) ∧
     ∀ (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
@@ -141,7 +143,8 @@ def IsAsymptoticallyPreciseFamily (F : (K : ℕ) → (Fin K → I) → ℝ) : Pr
   (∀ K, 2 ≤ K → IsMergingFunction (F K)) ∧
     ∀ a ∈ Ioo (0 : ℝ) 1, ∀ᶠ K in Filter.atTop, ¬IsMergingFunction fun p => a * F K p
 
-/-- **Merging functions through the worst case over dependence** (Vovk and Wang 2020, Eq. (5)).
+/-- **p-value merging functions through the worst case over dependence** (Vovk and Wang 2020,
+Eq. (5)).
 A function $F : [0, 1]^K \to \mathbb{R}$ is a merging function if and only if it is increasing,
 Borel measurable and nonnegative and, for every $\varepsilon \in (0, 1)$,
 $$\sup \mathbb{P}(F(U_1, \dots, U_K) \le \varepsilon) \le \varepsilon,$$
@@ -172,11 +175,9 @@ theorem measurable (hF : IsMergingFunction F) : Measurable F :=
 theorem nonneg (hF : IsMergingFunction F) (p : Fin K → I) : 0 ≤ F p :=
   hF.2.2.1 p
 
-/-- **Merging uniform random variables on any probability space.** Let $F : [0, 1]^K \to
-\mathbb{R}$ be a merging function, and let $U_1, \dots, U_K : \Omega \to [0, 1]$ be random
-variables on a probability space $(\Omega, \mu)$ in any universe, each uniformly distributed on
-$[0, 1]$, with arbitrary dependence. Then $F(U_1, \dots, U_K)$ is a valid p-value:
-$\mu(F(U_1, \dots, U_K) \le t) \le t$ for every $t \in [0, 1]$. -/
+-- The last clause of `IsMergingFunction` on a probability space in any universe: a merging
+-- function of random variables `U k : Ω → [0, 1]`, each uniform on `[0, 1]`, is a valid p-value.
+-- The joint law of the `U k` lives on `Fin K → [0, 1]`, a space in `Type`.
 theorem isValidPValue_of_hasLaw (hF : IsMergingFunction F) {Ω : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} [IsProbabilityMeasure μ] {U : Fin K → Ω → I}
     (hU : ∀ k, HasLaw (fun ω => (U k ω : ℝ)) (volume.restrict (Icc (0 : ℝ) 1)) μ) :
@@ -196,7 +197,8 @@ theorem isValidPValue_of_hasLaw (hF : IsMergingFunction F) {Ω : Type*} [Measura
   rwa [Measure.map_apply_of_aemeasurable hV (measurableSet_le hF.measurable measurable_const)]
     at h
 
-/-- **Merging arbitrarily dependent p-variables** (Vovk and Wang 2020, Section 2). Let
+/-- **p-value merging functions merge arbitrarily dependent p-variables** (Vovk and Wang 2020,
+Section 2). Let
 $F : [0, 1]^K \to \mathbb{R}$ be a merging function and let $P_1, \dots, P_K : \Omega \to
 [0, 1]$ be p-variables on one probability space $(\Omega, \mu)$, with arbitrary dependence: each
 $P_k$ is almost everywhere measurable and $\mu(P_k \le t) \le t$ for every $t \in [0, 1]$. Then
@@ -242,13 +244,32 @@ theorem isValidPValue_comp (hF : IsMergingFunction F) {Ω : Type*} [MeasurableSp
         measure_mono fun q hq => (hF.monotone fun k => hle q k).trans hq.1
     _ ≤ ENNReal.ofReal t := hval t ht
 
+-- Real-valued p-variables: a value above `1` is replaced by `1` before merging (as after Eq. (1)
+-- of Vovk and Wang 2020), through the clamp `projIcc 0 1` to `[0, 1]`, which is the identity on
+-- `[0, 1]`.
+theorem isValidPValue_comp_projIcc (hF : IsMergingFunction F) {Ω : Type*} [MeasurableSpace Ω]
+    {μ : Measure Ω} [IsProbabilityMeasure μ] {P : Fin K → Ω → ℝ}
+    (hPm : ∀ k, AEMeasurable (P k) μ) (hP : ∀ k, IsValidPValue μ (P k)) :
+    IsValidPValue μ fun ω => F fun k => projIcc 0 1 zero_le_one (P k ω) := by
+  refine hF.isValidPValue_comp (fun k => continuous_projIcc.measurable.comp_aemeasurable (hPm k))
+    fun k t ht => ?_
+  rcases ht.2.eq_or_lt with rfl | ht1
+  · simpa using prob_le_one
+  · calc μ {ω | (projIcc 0 1 zero_le_one (P k ω) : ℝ) ≤ t} = μ {ω | P k ω ≤ t} := by
+          congr 1
+          ext ω
+          simp only [mem_ofPred_eq, coe_projIcc, max_le_iff, min_le_iff, ht.1, true_and,
+            not_le.2 ht1, false_or]
+      _ ≤ ENNReal.ofReal t := hP k t ht
+
 end IsMergingFunction
 
-/-- **Bonferroni merging function.** For $K \ge 1$, the function
+/-- **The Bonferroni p-value merging function.** For $K \ge 1$, the function
 $p \mapsto K \cdot \min(p_1, \dots, p_K)$ on $[0, 1]^K$ is a merging function: for random
 variables $U_1, \dots, U_K$, each uniform on $[0, 1]$, with arbitrary dependence,
-$\mathbb{P}(K \cdot \min_k U_k \le t) \le \sum_k \mathbb{P}(U_k \le t / K) = t$ for every
-$t \in [0, 1]$ (Vovk and Wang 2020, Section 2 and Table 1). -/
+$\mathbb{P}(K \cdot \min_k U_k \le t) \le \sum_k \mathbb{P}(U_k \le t / K) = K \cdot (t / K) = t$
+for every $t \in [0, 1]$ (Vovk and Wang 2020, Eq. (1), and the case $r = -\infty$ of their
+Proposition 8). -/
 theorem isMergingFunction_bonferroni (hK : K ≠ 0) :
     IsMergingFunction fun p : Fin K → I => K * ⨅ k, (p k : ℝ) := by
   have : Nonempty (Fin K) := ⟨⟨0, Nat.pos_of_ne_zero hK⟩⟩

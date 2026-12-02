@@ -65,6 +65,19 @@ example {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasur
     IsValidPValue μ fun ω => ((3 : ℕ) : ℝ) * ⨅ k, (P k ω : ℝ) :=
   (isMergingFunction_bonferroni (by norm_num)).isValidPValue_comp hPm hP
 
+/-- Two layers (Vovk and Wang 2020, Section 6.3): the Bonferroni merge of two Bonferroni merges
+of p-variables with values in `[0, 1]`. The inner merges take values in `[0, 2]`, so they are
+replaced by `1` where they exceed `1` before the outer merge. -/
+example {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+    (P : Fin 2 → Fin 2 → Ω → I) (hPm : ∀ i k, AEMeasurable (P i k) μ)
+    (hP : ∀ i k, IsValidPValue μ fun ω => (P i k ω : ℝ)) :
+    IsValidPValue μ fun ω => ((2 : ℕ) : ℝ) *
+      ⨅ i, (projIcc 0 1 zero_le_one (((2 : ℕ) : ℝ) * ⨅ k, (P i k ω : ℝ)) : ℝ) := by
+  have hF := isMergingFunction_bonferroni (K := 2) (by norm_num)
+  exact hF.isValidPValue_comp_projIcc
+    (fun i => hF.measurable.comp_aemeasurable (AEMeasurable.of_eval (hPm i)))
+    fun i => hF.isValidPValue_comp (hPm i) (hP i)
+
 /-- For `K = 1` the identity `p ↦ p_1` is a precise merging function. -/
 example : IsPreciseMergingFunction fun p : Fin 1 → I => (p 0 : ℝ) := by
   have hmerge : IsMergingFunction fun p : Fin 1 → I => (p 0 : ℝ) :=
