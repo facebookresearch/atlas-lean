@@ -33,9 +33,8 @@ namespace MathlibExt.Combinatorics.Enumerative.Avoid3214123PositionZero
 
 open OddFibonacciWanted
 
-private abbrev Perm (n : ℕ) := Equiv.Perm (Fin n)
-private abbrev Avoids {n : ℕ} (σ : Perm n) := ¬ HasPattern σ pat321 ∧ ¬ HasPattern σ pat4123
-private abbrev pivot (m s : ℕ) : Fin (m + 1 + s) := (Fin.last m).castAdd s
+private abbrev Avoids {n : ℕ} (σ : Equiv.Perm (Fin n)) :=
+  ¬ HasPattern σ pat321 ∧ ¬ HasPattern σ pat4123
 private abbrev before {m : ℕ} (s : ℕ) (i : Fin m) : Fin (m + 1 + s) := i.castSucc.castAdd s
 private abbrev after (m : ℕ) {s : ℕ} (i : Fin s) : Fin (m + 1 + s) := i.natAdd (m + 1)
 
@@ -60,7 +59,7 @@ private theorem suffixValue_mono {m s : ℕ} (t : Fin (m + 1)) :
 
 -- The prefix, pivot, and suffix have pairwise disjoint sets of values.
 private noncomputable def assemble {m s : ℕ} [NeZero s] (t : Fin (m + 1))
-    (τ : Perm s) : Perm (m + 1 + s) := by
+    (τ : Equiv.Perm (Fin s)) : Equiv.Perm (Fin (m + 1 + s)) := by
   let f : Fin (m + 1 + s) → Fin (m + 1 + s) :=
     Fin.addCases (Fin.lastCases 0 (prefixValue s t)) (suffixValue t ∘ τ)
   refine Equiv.ofBijective f (Function.Injective.bijective_of_finite ?_)
@@ -102,28 +101,30 @@ private noncomputable def assemble {m s : ℕ} [NeZero s] (t : Fin (m + 1))
   · rw [τ.injective ((suffixValue_mono t).injective h)]
 
 @[simp] private theorem assemble_before {m s : ℕ} [NeZero s] (t : Fin (m + 1))
-    (τ : Perm s) (i : Fin m) :
+    (τ : Equiv.Perm (Fin s)) (i : Fin m) :
     assemble t τ (before s i) = prefixValue s t i := by simp [assemble]
 
-@[simp] private theorem assemble_pivot {m s : ℕ} [NeZero s] (t : Fin (m + 1)) (τ : Perm s) :
-    assemble t τ (pivot m s) = 0 := by simp [assemble]
+@[simp] private theorem assemble_pivot {m s : ℕ} [NeZero s] (t : Fin (m + 1))
+    (τ : Equiv.Perm (Fin s)) :
+    assemble t τ ((Fin.last m).castAdd s) = 0 := by simp [assemble]
 
 @[simp] private theorem assemble_after {m s : ℕ} [NeZero s] (t : Fin (m + 1))
-    (τ : Perm s) (i : Fin s) :
+    (τ : Equiv.Perm (Fin s)) (i : Fin s) :
     assemble t τ (after m i) = suffixValue t (τ i) := by simp [assemble]
 
-private theorem prefix_ascending {m s : ℕ} {σ : Perm (m + 1 + s)} (hσ : Avoids σ)
-    (hz : σ (pivot m s) = 0) {a b : Fin (m + 1 + s)} (hab : a < b) (hb : b < pivot m s) :
-    σ a < σ b := by
+private theorem prefix_ascending {m s : ℕ} {σ : Equiv.Perm (Fin (m + 1 + s))} (hσ : Avoids σ)
+    (hz : σ ((Fin.last m).castAdd s) = 0) {a b : Fin (m + 1 + s)}
+    (hab : a < b) (hb : b < (Fin.last m).castAdd s) : σ a < σ b := by
   have hpos : 0 < σ b := Fin.pos_iff_ne_zero.mpr (hz ▸ σ.injective.ne hb.ne)
   rcases (σ.injective.ne hab.ne).lt_or_gt with h | h
   · exact h
   · exact (hσ.1 ((hasPattern_pat321_iff σ).mpr ⟨a, b, _, hab, hb, hz ▸ hpos, h⟩)).elim
 
-private theorem no_two_smaller {m s : ℕ} {σ : Perm (m + 1 + s)} (hσ : Avoids σ)
-    (hz : σ (pivot m s) = 0) {a b c : Fin (m + 1 + s)} (ha : a < pivot m s)
-    (hb : pivot m s < b) (hbc : b < c) (hba : σ b < σ a) (hca : σ c < σ a) : False := by
-  have hpos : σ (pivot m s) < σ b := by
+private theorem no_two_smaller {m s : ℕ} {σ : Equiv.Perm (Fin (m + 1 + s))} (hσ : Avoids σ)
+    (hz : σ ((Fin.last m).castAdd s) = 0) {a b c : Fin (m + 1 + s)}
+    (ha : a < (Fin.last m).castAdd s) (hb : (Fin.last m).castAdd s < b) (hbc : b < c)
+    (hba : σ b < σ a) (hca : σ c < σ a) : False := by
+  have hpos : σ ((Fin.last m).castAdd s) < σ b := by
     rw [hz]
     exact Fin.pos_iff_ne_zero.mpr (hz ▸ σ.injective.ne hb.ne.symm)
   rcases (σ.injective.ne hbc.ne).lt_or_gt with h | h
@@ -131,19 +132,19 @@ private theorem no_two_smaller {m s : ℕ} {σ : Perm (m + 1 + s)} (hσ : Avoids
   · exact hσ.1 ((hasPattern_pat321_iff σ).mpr ⟨a, b, c, ha.trans hb, hbc, h, hba⟩)
 
 -- Counting all values strictly below a prefix entry gives its value as a natural number.
-private theorem prefix_bound {m s : ℕ} {σ : Perm (m + 1 + s)} (hσ : Avoids σ)
-    (hz : σ (pivot m s) = 0) {a : Fin (m + 1 + s)} (ha : a < pivot m s) :
+private theorem prefix_bound {m s : ℕ} {σ : Equiv.Perm (Fin (m + 1 + s))} (hσ : Avoids σ)
+    (hz : σ ((Fin.last m).castAdd s) = 0) {a : Fin (m + 1 + s)} (ha : a < (Fin.last m).castAdd s) :
     (σ a).val ≤ m + 1 := by
   classical
   let U := (Finset.Iio (σ a)).map σ.symm.toEmbedding
   have hU (i) : i ∈ U ↔ σ i < σ a := by
     simp only [U, Finset.mem_map, Equiv.toEmbedding_apply, Finset.mem_Iio, Equiv.symm_apply_eq]
     exact ⟨fun ⟨_, h, rfl⟩ => h, fun h => ⟨_, h, rfl⟩⟩
-  let P := (Finset.Iic (pivot m s)).erase a
-  let Q := U.filter (pivot m s < ·)
+  let P := (Finset.Iic ((Fin.last m).castAdd s)).erase a
+  let Q := U.filter ((Fin.last m).castAdd s < ·)
   have hsub : U ⊆ P ∪ Q := by
     intro i hi
-    by_cases h : i ≤ pivot m s
+    by_cases h : i ≤ (Fin.last m).castAdd s
     · exact Finset.mem_union_left _ (Finset.mem_erase.mpr
         ⟨fun hEq => ((hU i).mp hi).ne (congrArg σ hEq), Finset.mem_Iic.mpr h⟩)
     · exact Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨hi, lt_of_not_ge h⟩)
@@ -166,15 +167,19 @@ private theorem prefix_bound {m s : ℕ} {σ : Perm (m + 1 + s)} (hσ : Avoids �
     _ ≤ m + 1 := by omega
 
 -- After the pivot the relabeling is strictly increasing, so only mixed patterns need exclusion.
-private theorem avoids_assemble_iff {m s : ℕ} [NeZero s] (t : Fin (m + 1)) (τ : Perm s) :
-    Avoids (assemble t τ) ↔ Avoids τ := by
+private theorem avoids_assemble_iff {m s : ℕ} [NeZero s] (t : Fin (m + 1))
+    (τ : Equiv.Perm (Fin s)) : Avoids (assemble t τ) ↔ Avoids τ := by
   let σ := assemble t τ
   have hv (i j : Fin s) : σ (after m i) < σ (after m j) ↔ τ i < τ j := by
     simp only [σ, assemble_after, (suffixValue_mono t).lt_iff_lt]
   have hpos (i j : Fin s) : after m i < after m j ↔ i < j := by simp [after]
-  have suffix (i : Fin (m + 1 + s)) (hi : pivot m s < i) : ∃ k : Fin s, after m k = i := by
-    exact ⟨⟨i.val - (m + 1), by change m < i.val at hi; omega⟩,
-      Fin.ext (by change m + 1 + (i.val - (m + 1)) = i.val; change m < i.val at hi; omega)⟩
+  have suffix (i : Fin (m + 1 + s)) (hi : (Fin.last m).castAdd s < i) :
+      ∃ k : Fin s, after m k = i := by
+    induction i using Fin.addCases with
+    | left j =>
+      have hj : j.castAdd s ≤ (Fin.last m).castAdd s := Fin.le_last j
+      exact ((not_lt_of_ge hj) hi).elim
+    | right j => exact ⟨j, rfl⟩
   constructor
   · intro h
     change ¬ HasPattern σ pat321 ∧ ¬ HasPattern σ pat4123 at h
@@ -191,14 +196,15 @@ private theorem avoids_assemble_iff {m s : ℕ} [NeZero s] (t : Fin (m + 1)) (τ
     change ¬ HasPattern τ pat321 ∧ ¬ HasPattern τ pat4123 at h
     rw [hasPattern_pat321_iff, hasPattern_pat4123_iff] at h
     obtain ⟨hn₁, hn₂⟩ := h
-    have hbefore (i : Fin (m + 1 + s)) (hi : i < pivot m s) :
+    have hbefore (i : Fin (m + 1 + s)) (hi : i < (Fin.last m).castAdd s) :
         i = before s (i.castLT (show i.val < m from hi)) := rfl
-    have hinc {a b : Fin (m + 1 + s)} (hab : a < b) (hb : b < pivot m s) : σ a < σ b := by
+    have hinc {a b : Fin (m + 1 + s)} (hab : a < b)
+        (hb : b < (Fin.last m).castAdd s) : σ a < σ b := by
       change σ (before s (a.castLT (show a.val < m from hab.trans hb))) <
         σ (before s (b.castLT (show b.val < m from hb)))
       simp only [σ, assemble_before]
       exact prefixValue_mono t hab
-    have hbound (a : Fin (m + 1 + s)) (ha : a < pivot m s) : (σ a).val ≤ m + 1 := by
+    have hbound (a : Fin (m + 1 + s)) (ha : a < (Fin.last m).castAdd s) : (σ a).val ≤ m + 1 := by
       rw [hbefore a ha]
       simp only [σ, assemble_before, prefixValue]
       have := (t.succAbove (a.castLT (show a.val < m from ha))).isLt
@@ -206,12 +212,14 @@ private theorem avoids_assemble_iff {m s : ℕ} [NeZero s] (t : Fin (m + 1)) (τ
     have hsmall {i : Fin s} (hi : (σ (after m i)).val ≤ m + 1) : (τ i).val = 0 := by
       simp only [σ, assemble_after, suffixValue] at hi
       split_ifs at hi <;> omega
-    have hpair {a b c : Fin (m + 1 + s)} (ha : a ≤ pivot m s) (hab : a < b) (hbc : b < c)
-        (hba : σ b < σ a) (hca : σ c < σ a) (hb0 : 0 < σ b) : False := by
-      have hz : σ (pivot m s) = 0 := assemble_pivot t τ
-      have ha' : a < pivot m s := lt_of_le_of_ne ha (by rintro rfl; rw [hz] at hba; omega)
-      have hb : pivot m s < b := by
-        rcases lt_trichotomy b (pivot m s) with hb | rfl | hb
+    have hpair {a b c : Fin (m + 1 + s)} (ha : a ≤ (Fin.last m).castAdd s)
+        (hab : a < b) (hbc : b < c) (hba : σ b < σ a) (hca : σ c < σ a)
+        (hb0 : 0 < σ b) : False := by
+      have hz : σ ((Fin.last m).castAdd s) = 0 := assemble_pivot t τ
+      have ha' : a < (Fin.last m).castAdd s :=
+        lt_of_le_of_ne ha (by rintro rfl; rw [hz] at hba; omega)
+      have hb : (Fin.last m).castAdd s < b := by
+        rcases lt_trichotomy b ((Fin.last m).castAdd s) with hb | rfl | hb
         · exact ((hinc hab hb).asymm hba).elim
         · rw [hz] at hb0
           exact (lt_irrefl _ hb0).elim
@@ -226,7 +234,7 @@ private theorem avoids_assemble_iff {m s : ℕ} [NeZero s] (t : Fin (m + 1)) (τ
     rw [hasPattern_pat321_iff, hasPattern_pat4123_iff]
     constructor
     · rintro ⟨a, b, c, hab, hbc, hcb, hba⟩
-      by_cases ha : pivot m s < a
+      by_cases ha : (Fin.last m).castAdd s < a
       · obtain ⟨i, rfl⟩ := suffix a ha
         obtain ⟨j, rfl⟩ := suffix b (ha.trans hab)
         obtain ⟨k, rfl⟩ := suffix c (ha.trans (hab.trans hbc))
@@ -235,7 +243,7 @@ private theorem avoids_assemble_iff {m s : ℕ} [NeZero s] (t : Fin (m + 1)) (τ
       · exact hpair (le_of_not_gt ha) hab hbc hba (hcb.trans hba)
           (lt_of_le_of_lt (Fin.zero_le _) hcb)
     · rintro ⟨a, b, c, d, hab, hbc, hcd, hbc', hcd', hda⟩
-      by_cases ha : pivot m s < a
+      by_cases ha : (Fin.last m).castAdd s < a
       · obtain ⟨i, rfl⟩ := suffix a ha
         obtain ⟨j, rfl⟩ := suffix b (ha.trans hab)
         obtain ⟨k, rfl⟩ := suffix c (ha.trans (hab.trans hbc))
@@ -246,14 +254,15 @@ private theorem avoids_assemble_iff {m s : ℕ} [NeZero s] (t : Fin (m + 1)) (τ
           (lt_of_le_of_lt (Fin.zero_le _) hbc')
 
 -- Among the first m + 1 positive values, exactly one is missing from the prefix.
-private theorem exists_assemble {m s : ℕ} [NeZero s] {σ : Perm (m + 1 + s)} (hσ : Avoids σ)
-    (hz : σ (pivot m s) = 0) : ∃ (t : Fin (m + 1)) (τ : Perm s), assemble t τ = σ := by
+private theorem exists_assemble {m s : ℕ} [NeZero s] {σ : Equiv.Perm (Fin (m + 1 + s))}
+    (hσ : Avoids σ) (hz : σ ((Fin.last m).castAdd s) = 0) :
+    ∃ (t : Fin (m + 1)) (τ : Equiv.Perm (Fin s)), assemble t τ = σ := by
   classical
   have hs := Nat.pos_of_ne_zero (NeZero.ne s)
   let B := Finset.Icc (⟨1, by omega⟩ : Fin (m + 1 + s)) ⟨m + 1, by omega⟩
   let P := Finset.univ.image (σ ∘ before (m := m) s)
-  have hbefore (i : Fin m) : before s i < pivot m s := i.isLt
-  have hpos {x : Fin (m + 1 + s)} (hx : x ≠ pivot m s) : 0 < (σ x).val := by
+  have hbefore (i : Fin m) : before s i < (Fin.last m).castAdd s := i.isLt
+  have hpos {x : Fin (m + 1 + s)} (hx : x ≠ (Fin.last m).castAdd s) : 0 < (σ x).val := by
     have h := σ.injective.ne hx
     simp only [hz, ne_eq, Fin.ext_iff, Fin.val_zero] at h
     omega
@@ -275,7 +284,7 @@ private theorem exists_assemble {m s : ℕ} [NeZero s] {σ : Perm (m + 1 + s)} (
   obtain ⟨hu1, hum⟩ := Finset.mem_Icc.mp huB
   let t : Fin (m + 1) := ⟨u.val - 1, by change u.val ≤ m + 1 at hum; omega⟩
   have ht : t.val + 1 = u.val := by change 1 ≤ u.val at hu1; dsimp [t]; omega
-  have hpost (i : Fin s) : pivot m s < after m i := by
+  have hpost (i : Fin s) : (Fin.last m).castAdd s < after m i := by
     change m < m + 1 + i.val; omega
   have hlow (i : Fin s) (hi : (σ (after m i)).val ≤ m + 1) : σ (after m i) = u := by
     have hB : σ (after m i) ∈ B := Finset.mem_Icc.mpr ⟨hpos (hpost i).ne', hi⟩
@@ -345,7 +354,7 @@ private theorem exists_assemble {m s : ℕ} [NeZero s] {σ : Perm (m + 1 + s)} (
   | right i => exact (assemble_after t τ i).trans (hf i)
 
 private theorem assemble_injective {m s : ℕ} [NeZero s] :
-    Function.Injective (fun p : Fin (m + 1) × Perm s => assemble p.1 p.2) := by
+    Function.Injective (fun p : Fin (m + 1) × Equiv.Perm (Fin s) => assemble p.1 p.2) := by
   rintro ⟨t, τ⟩ ⟨u, υ⟩ he
   have h (i : Fin s) : suffixValue t (τ i) = suffixValue u (υ i) := by
     simpa using Equiv.congr_fun he (after m i)
@@ -357,20 +366,21 @@ private theorem assemble_injective {m s : ℕ} [NeZero s] :
   exact Prod.ext rfl (Equiv.ext fun i => (suffixValue_mono t).injective (h i))
 
 private abbrev AtZero (m s : ℕ) :=
-  {σ : Perm (m + 1 + s) // ¬ HasPattern σ pat321 ∧ ¬ HasPattern σ pat4123 ∧ σ (pivot m s) = 0}
+  {σ : Equiv.Perm (Fin (m + 1 + s)) //
+    ¬ HasPattern σ pat321 ∧ ¬ HasPattern σ pat4123 ∧ σ ((Fin.last m).castAdd s) = 0}
 
 private noncomputable def positionEquiv (m s : ℕ) (hs : 0 < s) :
-    (Fin (m + 1) × {τ : Perm s // Avoids τ}) ≃ AtZero m s := by
+    (Fin (m + 1) × {τ : Equiv.Perm (Fin s) // Avoids τ}) ≃ AtZero m s := by
   letI : NeZero s := ⟨Nat.ne_of_gt hs⟩
-  let f (p : Fin (m + 1) × {τ : Perm s // Avoids τ}) : AtZero m s :=
+  let f (p : Fin (m + 1) × {τ : Equiv.Perm (Fin s) // Avoids τ}) : AtZero m s :=
     let h := (avoids_assemble_iff p.1 p.2.val).mpr p.2.property
     ⟨assemble p.1 p.2.val, h.1, h.2, assemble_pivot p.1 p.2.val⟩
   refine Equiv.ofBijective f ⟨?_, ?_⟩
   · intro p q h
     have hpq := @assemble_injective m s _ (p.1, p.2.val) (q.1, q.2.val)
       (congrArg Subtype.val h)
-    exact Prod.ext (congrArg (fun z : Fin (m + 1) × Perm s => z.1) hpq)
-      (Subtype.ext (congrArg (fun z : Fin (m + 1) × Perm s => z.2) hpq))
+    exact Prod.ext (congrArg (fun z : Fin (m + 1) × Equiv.Perm (Fin s) => z.1) hpq)
+      (Subtype.ext (congrArg (fun z : Fin (m + 1) × Equiv.Perm (Fin s) => z.2) hpq))
   · rintro ⟨σ, h₁, h₂, hz⟩
     obtain ⟨t, τ, rfl⟩ := exists_assemble ⟨h₁, h₂⟩ hz
     exact ⟨⟨t, τ, (avoids_assemble_iff t τ).mp ⟨h₁, h₂⟩⟩, rfl⟩
