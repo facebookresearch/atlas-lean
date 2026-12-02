@@ -9,7 +9,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Analysis.Ramanujan.ReciprocalPiSeries
-public import Mathlib.Analysis.Real.Pi.Bounds
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 /-!
 # Ramanujan's 1103 series for the reciprocal of π
@@ -24,8 +24,10 @@ namespace MathlibExt.Analysis.Ramanujan
 `(4n)! (1103 + 26390n) / ((n!)⁴ 396^(4n))`, scaled by `2√2/9801`, sums to `1/π`.
 
 Source: S. Ramanujan, *Modular equations and approximations to π*, Quarterly Journal of
-Mathematics 45 (1914), 350–372, equation (44). -/
+Mathematics 45 (1914), 350–372, equation (44).
+
+Source: J. M. Borwein and P. B. Borwein, *Pi and the AGM* (Wiley, 1987), for a proof. -/
 public theorem_wanted hasSum_ramanujan1103_inv_pi :
-    HasSum (fun n : ℕ => (2 * Real.sqrt 2 / 9801) * ramanujan1103Term n) (1 / Real.pi)
+    HasSum (fun n : ℕ => (2 * Real.sqrt 2 / 9801) * ramanujan1103Term n) Real.pi⁻¹
 
 end MathlibExt.Analysis.Ramanujan

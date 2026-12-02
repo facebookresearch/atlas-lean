@@ -32,8 +32,8 @@ private lemma factorial_four_succ (n : ℕ) :
   push_cast
   ring
 
-/-- The three quarter-period rising factorials in Ramanujan's series combine to a single
-factorial quotient: `(1/4)ₙ (1/2)ₙ (3/4)ₙ = (4n)! / (256ⁿ n!)`. -/
+/-- The rising factorials at $1/4$, $1/2$ and $3/4$ combine to a single factorial quotient:
+$(1/4)_n(1/2)_n(3/4)_n=(4n)!/(256^n n!)$. -/
 public theorem quarter_pochhammer_product (n : ℕ) :
     (ascPochhammer ℝ n).eval (1 / 4) * (ascPochhammer ℝ n).eval (1 / 2) *
       (ascPochhammer ℝ n).eval (3 / 4) = (4 * n).factorial / ((256 : ℝ) ^ n * n.factorial) := by
