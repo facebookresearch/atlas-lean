@@ -23,6 +23,7 @@ class `mpt_shop` (shop problems with multiprocessor tasks), Universität Osnabr�
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -74,11 +75,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- A schedule of the unit-time multiprocessor-task job shop: start times `σ` such that two
@@ -110,13 +109,18 @@ noncomputable def unitMultiprocessorTaskJobShopMakespanDec :
   | some i => decide (WellFormed i ∧ UnitMultiprocessorTaskJobShopMakespanFeasible i)
   | none => false
 
-/-- **MULTIPROCESSOR-TASK JOB SHOP `JMPT2|p_ij=1|C_max` is NP-complete.** Source: Brucker (2007),
-Section 11.2; Brucker and Krämer (1995); Brucker and Knust, scheduling classification, class
-`mpt_shop`. -/
-public theorem_wanted unitMultiprocessorTaskJobShopMakespan_npComplete :
-    unitMultiprocessorTaskJobShopMakespanDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L unitMultiprocessorTaskJobShopMakespanDec
+/-- **MULTIPROCESSOR-TASK JOB SHOP `JMPT2|p_ij=1|C_max` belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted unitMultiprocessorTaskJobShopMakespan_mem_NP :
+    unitMultiprocessorTaskJobShopMakespanDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MULTIPROCESSOR-TASK JOB SHOP `JMPT2|p_ij=1|C_max`.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Brucker (2007), Section 11.2; Brucker and Krämer (1995);
+Brucker and Knust, scheduling classification, class `mpt_shop`. -/
+public theorem_wanted satDec_polyManyOneRed_unitMultiprocessorTaskJobShopMakespan :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec unitMultiprocessorTaskJobShopMakespanDec
 
 end MetaMathlibExt.Complexity.NPComplete.UnitMultiprocessorTaskJobShopMakespan

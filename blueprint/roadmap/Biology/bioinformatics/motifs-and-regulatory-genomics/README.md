@@ -10,3 +10,5 @@ Models of transcription-factor binding and gene regulation: position weight matr
 - [Jaccard distance between PWM binding-site models](jaccard-distance-between-pwm-binding-site-models/README.md)
 - [Kinase motif specificity matrices](kinase-motif-specificity-matrices/README.md)
 - [Ranking-and-recovery motif enrichment](ranking-and-recovery-motif-enrichment/README.md)
+- [Structured motif extraction](structured-motif-extraction/README.md)
+- [Chaos game representation](chaos-game-representation/README.md)
