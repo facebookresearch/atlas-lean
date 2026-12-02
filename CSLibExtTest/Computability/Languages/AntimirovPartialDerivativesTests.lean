@@ -22,7 +22,7 @@ partial derivatives split where the Brzozowski derivative keeps one expression, 
 of the concatenation case, the characteristic property and the automaton on concrete words.
 -/
 
-open RegularExpression
+namespace RegularExpression.AntimirovPartialDerivativesTests
 
 /-- The running example `a* · b`. -/
 abbrev exampleExpr : RegularExpression Char := star (char 'a') * char 'b'
@@ -120,18 +120,21 @@ example : (exampleExpr.deriv 'a').matches' = ⨆ s ∈ exampleExpr.pder 'a', s.m
 
 /-- The automaton of `a* · b` accepts `a a b`. -/
 example : ['a', 'a', 'b'] ∈
-    (⟨fun s a ↦ ↑(s.pder a), {exampleExpr}, {s | s.matchEpsilon}⟩ :
+    ({ step := fun s a ↦ ↑(s.pder a), start := {exampleExpr}, accept := {s | s.matchEpsilon} } :
       NFA Char (RegularExpression Char)).accepts := by
   rw [(pder_automaton_accepts_and_finite exampleExpr).1]
   decide
 
 /-- The deterministic automaton of `a* · b` rejects `b a`. -/
 example : ['b', 'a'] ∉
-    (⟨fun s a ↦ ↑(s.pder a), {exampleExpr}, {s | s.matchEpsilon}⟩ :
+    ({ step := fun s a ↦ ↑(s.pder a), start := {exampleExpr}, accept := {s | s.matchEpsilon} } :
       NFA Char (RegularExpression Char)).toDFA.accepts := by
   rw [(pder_automaton_accepts_and_finite exampleExpr).2.2.1]
   decide
 
-example : (Set.range (⟨fun s a ↦ ↑(s.pder a), {exampleExpr}, {s | s.matchEpsilon}⟩ :
-    NFA Char (RegularExpression Char)).toDFA.eval).Finite :=
+example : (Set.range
+    ({ step := fun s a ↦ ↑(s.pder a), start := {exampleExpr}, accept := {s | s.matchEpsilon} } :
+      NFA Char (RegularExpression Char)).toDFA.eval).Finite :=
   (pder_automaton_accepts_and_finite exampleExpr).2.2.2
+
+end RegularExpression.AntimirovPartialDerivativesTests
