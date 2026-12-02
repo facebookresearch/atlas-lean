@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/EqualDegreePathThreeErdosProblem816Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "cec9a20e37b8ee697555af998c3e4fa67bf657b43329f7f3b8a7b1489207cb58", "rationale": "Re-export the predicates and the proved equal-degree three-edge path theorem from MathlibExt under their original names.", "upstream_sha256": "ecdb82d0d388e67a8d4f91ce617a083855de5609bdd18938218769fdba82ea80"}
+  ]
+}
