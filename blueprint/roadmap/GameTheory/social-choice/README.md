@@ -20,6 +20,8 @@ Social choice theory studies rules that aggregate individual preferences into a 
 - [Monotonicity and the Gibbard–Satterthwaite Reduction](monotonicity-and-the-gibbard-satterthwaite-reduction/README.md)
 - [Random Assignment](random-assignment/README.md)
 - [Strategy-Proofness on Single-Peaked Domains](strategy-proofness-on-single-peaked-domains/README.md)
+- [Aggregation theorems: Condorcet winners, impartiality and binary evaluations](aggregation-theorems/README.md)
+- [Bibliography: social choice, voting and fair division, 2001–2026](bibliography-2001-2026-social-choice.md)
 
 ## Related topics
 
