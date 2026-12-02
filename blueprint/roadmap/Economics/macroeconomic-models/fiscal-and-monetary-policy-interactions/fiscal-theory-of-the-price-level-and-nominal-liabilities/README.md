@@ -17,6 +17,7 @@ government debt comes to be issued.
 ## Statements
 
 - [Equilibrium under Ricardian and non-Ricardian policy](equilibrium-under-ricardian-and-non-ricardian-policy.md)
+- [Equilibrium with issued nominal assets](equilibrium-with-issued-nominal-assets.md)
 - [Cash-in-advance economy with an interest-rate peg](cash-in-advance-economy-with-an-interest-rate-peg.md) — the model and policy regimes
 
 ## Sources
