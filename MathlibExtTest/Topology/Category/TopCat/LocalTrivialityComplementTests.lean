@@ -363,9 +363,9 @@ private lemma singletonLegClosed (j : Discrete Bool) :
   apply IsClosedEmbedding.of_continuous_injective_isClosedMap
   · exact (singletonCofan.ι.app j).hom.continuous
   · intro x y _
-    exact Subsingleton.elim x y
+    exact Subsingleton.elim (show PUnit.{1} from x) (show PUnit.{1} from y)
   · intro S _
-    exact isClosed_discrete _
+    exact isClosed_discrete (show Set Bool from (singletonCofan.ι.app j) '' S)
 
 private def singletonTopColimit : IsColimit singletonCofan :=
   TopCat.isColimitOfIsColimitForgetOfIsClosedEmbedding singletonCofan
@@ -383,15 +383,17 @@ private def pointSection : Two ⟶ Two ⊗ Two :=
   CartesianMonoidalCategory.lift (𝟙 Two) (TopCat.const false)
 
 private lemma singletonSectionClosed (j : Discrete Bool) :
-    IsClosedEmbedding (singletonCofan.ι.app j ≫ pointSection : Point → Two ⊗ Two) := by
+    IsClosedEmbedding
+      (singletonCofan.ι.app j ≫ pointSection : Point → (Two ⊗ Two : TopCat.{0})) := by
   apply IsClosedEmbedding.of_continuous_injective_isClosedMap
   · exact (singletonCofan.ι.app j ≫ pointSection).hom.continuous
   · intro x y _
-    exact Subsingleton.elim x y
+    exact Subsingleton.elim (show PUnit.{1} from x) (show PUnit.{1} from y)
   · intro S _
-    exact isClosed_discrete _
+    exact isClosed_discrete
+      (show Set (Bool × Bool) from (singletonCofan.ι.app j ≫ pointSection) '' S)
 
-example : IsClosedEmbedding (pointSection : Two → Two ⊗ Two) := by
+example : IsClosedEmbedding (pointSection : Two → (Two ⊗ Two : TopCat.{0})) := by
   apply TopCat.isClosedEmbedding_of_isColimit singletonCofan pointSection singletonTopColimit
   · intro x y h
     exact congrArg Prod.fst h
@@ -411,7 +413,7 @@ private lemma singletonSumQuotient : IsQuotientMap singletonSum := by
   · exact ⟨Sum.inr PUnit.unit, rfl⟩
 
 private instance : DeltaGeneratedSpace Bool :=
-  singletonSumQuotient.isGeneratedBy
+  singletonSumQuotient.{0, 0}.isGeneratedBy
 
 private instance complementGenerated : DeltaGeneratedSpace Complement :=
   IsOpen.deltaGeneratedSpace complement_open
