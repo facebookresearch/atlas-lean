@@ -102,7 +102,6 @@ public theorem zero_zero_mem_princessRoses_moves_one_one :
   funext l
   fin_cases l <;> rfl
 
-
 /-! ### Simplified P&R -/
 
 /-- **A terminal position of simplified P&R.** In simplified Princess and the Roses, the
