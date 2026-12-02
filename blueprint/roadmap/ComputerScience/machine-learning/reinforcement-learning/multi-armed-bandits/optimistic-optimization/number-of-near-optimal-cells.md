@@ -17,8 +17,8 @@ $$
 |I_h| \le C \delta(h)^{-d}.
 $$
 
-The nodes $(h, i)$ with $i \in I_h$ are those whose b-value $f(x_{h,i}) + \delta(h)$, as
-[DOO](deterministic/doo.md) computes it, is at least $f^*$; the proof of the
+The nodes $(h, i)$ with $i \in I_h$ are those whose [b-value](deterministic/b-value-of-a-node-for-doo.md)
+$f(x_{h,i}) + \delta(h)$ for [DOO](deterministic/doo.md) is at least $f^*$; the proof of the
 [loss of DOO](deterministic/loss-of-doo.md) shows that DOO expands only such nodes.
 
 ## Proof
