@@ -240,14 +240,15 @@ theorem measurable_empMean_entry (j : Fin k) (s : ℕ) :
 centred reward `x ↦ x - μ_i`, where `μ_i` is the mean (`StochasticBandit.mean`) of arm `i`, has a
 sub-Gaussian moment-generating function (`HasSubgaussianMGF`) with parameter `1` under `P_i`. Let
 `μ*` be the largest mean (`StochasticBandit.maxMean`) and `Δ_i = μ* - μ_i` the suboptimality gap of
-arm `i`. For every horizon `n ≥ 1` and every arm `i` with `Δ_i > 0`, the pull count (`pullCount`)
-`T_i(n)` of arm `i` over the first `n` rounds of the policy UCB(δ) (`ucb`) with `δ = 1/n²`
-satisfies `𝔼_{ν,π}[T_i(n)] ≤ 3 + 16 log n / Δ_i²`, where the expectation is taken under the
-canonical bandit model `ℙ_{ν,π}` (`canonicalLaw`) of `ν` and this policy `π`.
+arm `i`. For every horizon `n ≥ 0` and every arm `i` with `Δ_i > 0`, the pull count (`pullCount`)
+`T_i(n)` of arm `i` over the first `n` rounds of the policy UCB(δ) (`ucb`) with `δ = 1/n²`, where
+`1/0 = 0`, satisfies `𝔼_{ν,π}[T_i(n)] ≤ 3 + 16 log n / Δ_i²`, where `log` is the real logarithm and
+the expectation is taken under the canonical bandit model `ℙ_{ν,π}` (`canonicalLaw`) of `ν` and
+this policy `π`.
 
-In Lean, the bound is written `16 log n / Δ_i² + 3`, `log` is `Real.log`, the arms are `Fin k`,
-the source's arm `i` being `i - 1`, and the statement holds for every horizon `n`, as an
-extension: for `n = 0` the pull count is `0`.
+For `n = 0`, `δ = 0`, the pull count over no round is `0` and `log 0 = 0`. The source takes
+`n ≥ 1`, a special case. In Lean, the bound is written `16 log n / Δ_i² + 3`, `log` is `Real.log`,
+and the arms are `Fin k`, the source's arm `i` being `i - 1`.
 
 Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, the proof of Theorem 7.1 (its last
 display), with Corollary 5.5. -/
@@ -421,12 +422,13 @@ theorem sum_filter_gap [NeZero k] :
 centred reward `x ↦ x - μ_i`, where `μ_i` is the mean (`StochasticBandit.mean`) of arm `i`, has a
 sub-Gaussian moment-generating function (`HasSubgaussianMGF`) with parameter `1` under `P_i`. Let
 `μ*` be the largest mean (`StochasticBandit.maxMean`) and `Δ_i = μ* - μ_i` the suboptimality gap of
-arm `i`. For every horizon `n ≥ 1`, the regret (`regret`) `R_n` over `n` rounds of the policy
-UCB(δ) (`ucb`) with `δ = 1/n²` on `ν` satisfies
-`R_n ≤ 3 ∑_{i=1}^k Δ_i + ∑_{i : Δ_i > 0} 16 log n / Δ_i`.
+arm `i`. For every horizon `n ≥ 0`, the regret (`regret`) `R_n` over `n` rounds of the policy
+UCB(δ) (`ucb`) with `δ = 1/n²`, where `1/0 = 0`, on `ν` satisfies
+`R_n ≤ 3 ∑_{i=1}^k Δ_i + ∑_{i : Δ_i > 0} 16 log n / Δ_i`, where `log` is the real logarithm.
 
-In Lean, the arms are `Fin k`, the source's arm `i` being `i - 1`, `log` is `Real.log`, and the
-statement holds for every horizon `n`, as an extension: for `n = 0` the regret is `0`.
+For `n = 0`, `δ = 0`, the regret over no round is `0` and `log 0 = 0`. The source takes `n ≥ 1`, a
+special case. In Lean, the arms are `Fin k`, the source's arm `i` being `i - 1`, and `log` is
+`Real.log`.
 
 Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Theorem 7.1 and its proof. -/
 theorem regret_ucb_le [NeZero k] (hν : ∀ i, HasSubgaussianMGF (fun x ↦ x - ν.mean i) 1 (ν.law i))
@@ -462,13 +464,14 @@ theorem sum_integral_pullCount {n : ℕ} (μ : Measure (History k n)) [IsProbabi
 centred reward `x ↦ x - μ_i`, where `μ_i` is the mean (`StochasticBandit.mean`) of arm `i`, has a
 sub-Gaussian moment-generating function (`HasSubgaussianMGF`) with parameter `1` under `P_i`. Let
 `μ*` be the largest mean (`StochasticBandit.maxMean`) and `Δ_i = μ* - μ_i` the suboptimality gap of
-arm `i`. For every horizon `n ≥ 1`, the regret (`regret`) `R_n` over `n` rounds of the policy
-UCB(δ) (`ucb`) with `δ = 1/n²` on `ν` satisfies
-`R_n ≤ 8 √(n k log n) + 3 ∑_{i=1}^k Δ_i`, where `√` is the real square root.
+arm `i`. For every horizon `n ≥ 0`, the regret (`regret`) `R_n` over `n` rounds of the policy
+UCB(δ) (`ucb`) with `δ = 1/n²`, where `1/0 = 0`, on `ν` satisfies
+`R_n ≤ 8 √(n k log n) + 3 ∑_{i=1}^k Δ_i`, where `log` is the real logarithm and `√` the real square
+root.
 
-In Lean, the arms are `Fin k`, the source's arm `i` being `i - 1`, `log` is `Real.log`, the square
-root is `Real.sqrt`, and the statement holds for every horizon `n`, as an extension: for `n = 0`
-the regret is `0`.
+For `n = 0`, `δ = 0`, the regret over no round is `0` and `log 0 = 0`. The source takes `n ≥ 1`, a
+special case. In Lean, the arms are `Fin k`, the source's arm `i` being `i - 1`, `log` is
+`Real.log` and `√` is `Real.sqrt`.
 
 Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Theorem 7.2 and its proof. -/
 theorem regret_ucb_le_sqrt [NeZero k]
