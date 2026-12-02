@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Mathlib.SetTheory.Ordinal.Topology
 import MathlibExt.Topology.ArithmeticalSelfSimilarCompactSetDerived
 
 namespace MetaMathlibExt.isSelfSimilarCompactSet_derivedSet_enum
@@ -50,25 +49,57 @@ namespace MetaMathlibExt
 
 open Ordinal Order Set
 
--- In the ordinal interval, 0, 1, and ω + 1 are isolated but ω is a limit point.
-example :
-    (0 : Ordinal.{0}) ∉ derivedSet (Iic (ω ^ ω)) ∧
-    (1 : Ordinal.{0}) ∉ derivedSet (Iic (ω ^ ω)) ∧
-    (ω + 1 : Ordinal.{0}) ∉ derivedSet (Iic (ω ^ ω)) ∧
-    (ω : Ordinal.{0}) ∈ derivedSet (Iic (ω ^ ω)) := by
+-- Check membership in the real layer directly using the first two points of the derived set.
+example {K : Set ℝ} {μ : ℕ} {ρ : ℝ} (hK : IsSelfSimilarCompactSet K μ ρ)
+    {f g : Ordinal.{0} → ℝ}
+    (hf : StrictAntiOn f (Iic (ω ^ ω))) (hfK : f '' Iic (ω ^ ω) = K)
+    (hg : StrictAntiOn g (Iic (ω ^ ω))) (hgK : g '' Iic (ω ^ ω) = derivedSet K) :
+    f 0 ∈ selfSimilarLayer K 0 ∧ f 1 ∈ selfSimilarLayer K 0 ∧
+      f (ω + 1) ∈ selfSimilarLayer K 0 ∧ f ω ∉ selfSimilarLayer K 0 := by
   have hω : (ω : Ordinal.{0}) ≤ ω ^ ω :=
     isSelfSimilarCompactSet_derivedSet_enum.omega_le_endpoint
-  refine ⟨fun h => Ordinal.not_isSuccLimit_zero (mem_derivedSet.mp h).isSuccLimit, ?_, ?_, ?_⟩
-  · intro h
-    exact not_isSuccLimit_succ (0 : Ordinal.{0}) (by simpa only [succ_eq_add_one, zero_add] using
-      (mem_derivedSet.mp h).isSuccLimit)
-  · intro h
-    exact not_isSuccLimit_succ ω (by simpa only [succ_eq_add_one] using
-      (mem_derivedSet.mp h).isSuccLimit)
-  · rw [mem_derivedSet, SuccOrder.accPt_principal]
-    refine ⟨isSuccLimit_omega0.not_isMin, fun β hβ => ?_⟩
-    exact ⟨succ β, (isSuccLimit_omega0.succ_lt hβ).le.trans hω,
-      lt_succ β, isSuccLimit_omega0.succ_lt hβ⟩
+  have h₂ : (ω * 2 : Ordinal.{0}) ≤ ω ^ ω := by
+    calc
+      ω * 2 ≤ ω * ω := (isNormal_mul_right omega0_pos).monotone (natCast_lt_omega0 2).le
+      _ = ω ^ (1 + 1 : Ordinal) := by rw [opow_add_one, opow_one]
+      _ ≤ ω ^ ω := by
+        rw [one_add_one_eq_two]
+        exact opow_le_opow_right omega0_pos (natCast_lt_omega0 2).le
+  have hnext : (ω + 1 : Ordinal.{0}) < ω * 2 := by
+    have htwo : (2 : Ordinal.{0}) = succ 1 := by rw [succ_eq_add_one, one_add_one_eq_two]
+    rw [htwo, Ordinal.mul_succ, mul_one]
+    exact add_right_strictMono one_lt_omega0
+  have h₀ : (0 : Ordinal.{0}) ≤ ω ^ ω := zero_le
+  have hgval {β : Ordinal.{0}} (hβ : β ≤ ω ^ ω) : g β = f (ω * (1 + β)) := by
+    simpa only [Nat.cast_one, opow_one] using
+      isSelfSimilarCompactSet_derivedSet_enum hK (n := 1) le_rfl hf hfK hg
+        (by simpa only [Function.iterate_one] using hgK) hβ
+  have hg0 : g 0 = f ω := by simpa only [add_zero, mul_one] using hgval zero_le
+  have h₁ : (1 : Ordinal.{0}) ≤ ω ^ ω := one_lt_omega0.le.trans hω
+  have hg1 : g 1 = f (ω * 2) := by simpa only [one_add_one_eq_two] using hgval h₁
+  have hmem {β : Ordinal.{0}} (hβ : β ≤ ω ^ ω) : f β ∈ K :=
+    hfK ▸ mem_image_of_mem f hβ
+  have hnot_before {β : Ordinal.{0}} (hβ : β < ω) : f β ∉ derivedSet K := by
+    rw [← hgK]
+    rintro ⟨γ, hγ, heq⟩
+    have hle := hg.antitoneOn (mem_Iic.mpr h₀) hγ zero_le
+    rw [heq, hg0] at hle
+    exact (hf (hβ.le.trans hω) hω hβ).not_ge hle
+  have hs : (ω + 1 : Ordinal.{0}) ≤ ω ^ ω := hnext.le.trans h₂
+  have hnot_next : f (ω + 1) ∉ derivedSet K := by
+    rw [← hgK]
+    rintro ⟨γ, hγ, heq⟩
+    by_cases hγ0 : γ = 0
+    · rw [hγ0, hg0] at heq
+      exact (hf hω hs (lt_add_one ω)).ne' heq
+    · have hγ1 : (1 : Ordinal.{0}) ≤ γ := one_le_iff_pos.mpr (pos_iff_ne_zero.mpr hγ0)
+      have hle := hg.antitoneOn (show (1 : Ordinal.{0}) ∈ Iic (ω ^ ω) from h₁) hγ hγ1
+      rw [heq, hg1] at hle
+      exact (hf hs h₂ hnext).not_ge hle
+  have hωmem : f ω ∈ derivedSet K := hgK ▸ ⟨0, mem_Iic.mpr h₀, hg0⟩
+  simp only [selfSimilarLayer_zero, mem_sdiff]
+  exact ⟨⟨hmem h₀, hnot_before omega0_pos⟩, ⟨hmem h₁, hnot_before one_lt_omega0⟩,
+    ⟨hmem hs, hnot_next⟩, fun h => h.2 hωmem⟩
 
 -- The first infinite index skips the limit point, unlike the first two finite indices.
 example {K : Set ℝ} {μ : ℕ} {ρ : ℝ} (hK : IsSelfSimilarCompactSet K μ ρ)
