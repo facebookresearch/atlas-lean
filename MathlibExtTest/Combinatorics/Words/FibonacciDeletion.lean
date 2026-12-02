@@ -34,13 +34,6 @@ private theorem fibWord_six : fibWord 6 =
     exact h.trans (by decide)
   simpa [List.map_map, Function.comp_def] using congrArg (List.map Bool.not) hm
 
-private theorem count_eq_of_agrees {u v : ℕ → Bool} {m : ℕ} {b : Bool}
-    (h : ∀ i < m, u i = v i) :
-    Nat.count (fun i => u i = b) m = Nat.count (fun i => v i = b) m := by
-  rw [Nat.count_eq_card_filter_range, Nat.count_eq_card_filter_range]
-  congr 1
-  exact Finset.filter_congr fun i hi => by rw [h i (Finset.mem_range.mp hi)]
-
 example : relativePosition (deletion^[2] (fun i => !fibInf i)) 1 = 2 ∧
     relativePosition (deletion^[2] (fun i => !fibInf i)) 2 = 4 := by
   let f : ℕ → Bool := fun i => !fibInf i
@@ -57,11 +50,11 @@ example : relativePosition (deletion^[2] (fun i => !fibInf i)) 1 = 2 ∧
   have hu₀ : u 0 = true := hF 2 (by decide)
   have hu₂ : u 2 = false := hF 4 (by decide)
   have hcount : Nat.count (fun i => u i = false) 2 = 0 := by
-    rw [count_eq_of_agrees (v := fun _ => true) (by
+    rw [count_congr (q := fun _ => true = false) (by
       intro i hi
       interval_cases i
-      · exact hu₀
-      · exact hF 3 (by decide))]
+      · rw [hu₀]
+      · rw [show u 1 = true from hF 3 (by decide)])]
     decide
   have hp : letterPosition u false 1 = 2 := by
     have h := Nat.nth_count (p := fun i => u i = false) hu₂
@@ -83,7 +76,7 @@ example : relativePosition (deletion^[2] (fun i => !fibInf i)) 1 = 2 ∧
     split <;> rw [hF _ (by omega)] <;> interval_cases i <;> first | omega | decide
   have hc (b : Bool) (i : ℕ) (hi : i ≤ 6) :
       Nat.count (fun j => w j = b) i = Nat.count (fun j => expected j = b) i :=
-    count_eq_of_agrees fun j hj => hprefix j (by omega)
+    count_congr fun j hj => by rw [hprefix j (by omega)]
   constructor
   · apply relativePosition_succ_eq_sub_of_count (k := 0) (i := 0) (j := 2)
       (hprefix 0 (by decide)) (hprefix 2 (by decide))
