@@ -25,10 +25,11 @@ import MathlibExt.Probability.Distributions.GaussianCdf
 # Normal–exponential convolution: densities and the posterior mean of the signal
 
 The normexp model of microarray background correction (Silver, Ritchie and Smyth, 2009) writes
-the background-subtracted intensity of one channel as `X = B + S`: the residual background `B` is
-Gaussian with mean `μ` and variance `σ ^ 2`, and the signal `S`, independent of `B`, is
-exponential with mean `α` (rate `α⁻¹`). Let `σ > 0` and `α > 0`, write `φ` and `Φ` for the
-standard normal density and distribution function, and `m(x) = x - μ - σ ^ 2 / α`. Then:
+the background-subtracted intensity of one channel as `X = B + S`, for measurable real random
+variables `B` and `S` on a probability space: the residual background `B` is Gaussian with mean
+`μ` and variance `σ ^ 2`, and the signal `S`, independent of `B`, is exponential with mean `α`
+(rate `α⁻¹`). Let `μ` be real, `σ > 0` and `α > 0`, write `φ` and `Φ` for the standard normal
+density and distribution function, and `m(x) = x - μ - σ ^ 2 / α`. Then:
 
 * the law of `(X, S)` has the density
   `(1 / (α * σ)) * exp (-(x - μ) / α + σ ^ 2 / (2 * α ^ 2)) * φ ((s - m(x)) / σ)` at `(x, s)`
@@ -37,8 +38,9 @@ standard normal density and distribution function, and `m(x) = x - μ - σ ^ 2 /
   `(1 / α) * exp (-(x - μ) / α + σ ^ 2 / (2 * α ^ 2)) * Φ (m(x) / σ)`;
 * for almost every real `x`, the conditional distribution of `S` given `X = x` is the Gaussian
   law with mean `m(x)` and variance `σ ^ 2` conditioned on `(0, ∞)`, whose mean is
-  `m(x) + σ * φ (m(x) / σ) / Φ (m(x) / σ)`; this mean is positive at every real `x`, and the
-  conditional expectation of `S` given `X` is almost surely this function of `X`;
+  `g(x) = m(x) + σ * φ (m(x) / σ) / Φ (m(x) / σ)`;
+* the conditional expectation of `S` given `X` is `g(X)` almost surely, and `g(x) > 0` for every
+  real `x`;
 * for every `θ < 1 / α`, the cumulant generating function of `X` at `θ` is
   `μ * θ + σ ^ 2 * θ ^ 2 / 2 - log (1 - α * θ)`.
 
@@ -382,10 +384,10 @@ the standard normal density and distribution function, and `m(x) = x - μ - σ ^
   `(1 / α) * exp (-(x - μ) / α + σ ^ 2 / (2 * α ^ 2)) * Φ (m(x) / σ)`;
 * for almost every real `x`, the conditional distribution of `S` given `X = x` (`condDistrib`)
   is the Gaussian law with mean `m(x)` and variance `σ ^ 2` conditioned on `(0, ∞)`, and its
-  mean is `m(x) + σ * φ (m(x) / σ) / Φ (m(x) / σ)` (`inverseMillsRatio` is `φ / Φ`);
-* the conditional expectation of `S` given `X` is almost surely
-  `m(X) + σ * φ (m(X) / σ) / Φ (m(X) / σ)`;
-* `m(x) + σ * φ (m(x) / σ) / Φ (m(x) / σ) > 0` for every real `x`;
+  mean is `g(x) = m(x) + σ * φ (m(x) / σ) / Φ (m(x) / σ)`, written with
+  `inverseMillsRatio t = φ (t) / Φ (t)`;
+* the conditional expectation of `S` given `X` is `g(X)` almost surely;
+* `g(x) > 0` for every real `x`;
 * for every `θ < 1 / α`, the cumulant generating function of `X` at `θ` is
   `μ * θ + σ ^ 2 * θ ^ 2 / 2 - log (1 - α * θ)`.
 
