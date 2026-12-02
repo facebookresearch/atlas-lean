@@ -8,13 +8,13 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.Probability.MarkovChain.TabloidSpecht
+import MathlibExt.RepresentationTheory.TabloidSpecht
 
 /-! # Tests for the tabloid action, occupied fibers, and all-copy overlap -/
 
 noncomputable section
 
-namespace ProbabilityTheory.TabloidSpecht.Tests
+namespace TabloidSpecht.Tests
 
 private def hook : YoungDiagram := YoungDiagram.ofRowLens [2, 1] (by decide)
 
@@ -127,4 +127,4 @@ example {v : ℕ} (I : Fin 0 → ℂ →ₗᵢ[ℂ] ℂ) (J : Fin v → ℂ →�
     allCopyOverlap I J = 0 := by
   simp [allCopyOverlap]
 
-end ProbabilityTheory.TabloidSpecht.Tests
+end TabloidSpecht.Tests
