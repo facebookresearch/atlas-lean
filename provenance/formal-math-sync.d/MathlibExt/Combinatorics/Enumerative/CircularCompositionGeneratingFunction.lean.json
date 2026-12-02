@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/CircularCompositionGeneratingFunction.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7faad86a60f26c925a26e2c0da1f102fe9e8c06420ab301bcfc4982fe66773f2", "rationale": "Prove and move the Formal-Math-derived circular generating-function statement and move its unchanged part series, preserving the original public API and citation."}
+    {"path": "MathlibExt/Combinatorics/Enumerative/CircularCompositionGeneratingFunction.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "bff108276de7ae4f7db0123eef2eb37fdf6cd0001be357c2eba729374d498895", "rationale": "Prove and move the Formal-Math-derived circular generating-function statement and move its unchanged part series, preserving the original public API and citation. Also: Move the proved compositionCountMod_two_generatingFunctions here from the wanted module, preserving its name, statement and cited docstring. Its proof shares the local linear and circular series coefficient lemmas."}
   ]
 }
