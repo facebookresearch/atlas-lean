@@ -41,21 +41,19 @@ instance : Fact (finrank ℝ R3 = 2 + 1) := ⟨by simp⟩
 /-- The unit sphere of `ℝ³`, a compact smooth surface. -/
 abbrev S2 : Type := Metric.sphere (0 : R3) 1
 
-/-- The inclusion `ℝ³ → ℝ⁴`, `x ↦ (0, x)`, of the space slice `t = 0`. -/
-def jLin : R3 →ₗ[ℝ] F where
-  toFun x := !₂[0, x 0, x 1, x 2]
-  map_add' x y := by ext i; fin_cases i <;> simp
-  map_smul' c x := by ext i; fin_cases i <;> simp
+/-- The inclusion `ℝ³ → ℝ⁴` as the time-zero slice of the time–space splitting. -/
+def j : R3 →L[ℝ] F :=
+  LinearMap.toContinuousLinearMap (splitTimeSpace.symm.toLinearMap.comp (.inr ℝ ℝ R3))
 
-/-- The inclusion `ℝ³ → ℝ⁴` as a continuous linear map. -/
-def j : R3 →L[ℝ] F := LinearMap.toContinuousLinearMap jLin
+private lemma split_j (x : R3) : splitTimeSpace (j x) = (0, x) :=
+  splitTimeSpace.apply_symm_apply (0, x)
 
-lemma j_apply_zero (x : R3) : j x 0 = 0 := by
-  simp [j, jLin]
+lemma j_apply_zero (x : R3) : j x 0 = 0 :=
+  congrArg Prod.fst (split_j x)
 
 lemma η_j (a b : R3) : η (j a) (j b) = ⟪a, b⟫ := by
-  rw [η_apply, j_apply_zero]
-  simp [j, jLin, PiLp.inner_apply, Fin.sum_univ_four, Fin.sum_univ_three]
+  change MathlibExt.Hyperbolic.lorentzForm (splitTimeSpace (j a)) (splitTimeSpace (j b)) = _
+  simp only [split_j, MathlibExt.Hyperbolic.lorentzForm_apply, zero_mul, sub_zero]
 
 lemma η_e₀_j (a : R3) : η e₀ (j a) = 0 := by
   rw [η_e₀_left, j_apply_zero]
