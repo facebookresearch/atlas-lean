@@ -20,3 +20,7 @@ Low-dimensional dynamics covers maps of the interval and circle, continued-fract
 
 - [Ulam's discretization of the transfer operator](ulam-discretization-of-the-transfer-operator.md)
 - [Convergence of Ulam's method for expanding interval maps](convergence-of-ulams-method-for-expanding-interval-maps.md)
+
+## Joint actions on the circle
+
+- [Minimal sets for doubling and tripling on the circle](minimal-sets-for-doubling-and-tripling.md)
