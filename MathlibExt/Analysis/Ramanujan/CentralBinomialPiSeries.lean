@@ -31,7 +31,10 @@ private theorem half_mul_four_pow (n : ℕ) :
     push_cast at hc ⊢
     linear_combination 2 * (2 * n + 1) * ih - n.factorial * hc
 
-/-- Ramanujan's equation (28): the central-binomial series with denominator `256ⁿ` sums to `4/π`. -/
+/-- Ramanujan's equation (28): the series with terms $(6n+1)\binom{2n}{n}^3/256^n$,
+starting at $n=0$, converges to $4/\pi$.
+
+Source: S. Ramanujan, *Modular equations and approximations to π* (1914), equation (28). -/
 public theorem hasSum_centralBinom_cube_div_256 :
     HasSum (fun n : ℕ => (6 * n + 1 : ℝ) * (n.centralBinom : ℝ) ^ 3 / 256 ^ n) (4 / Real.pi) := by
   apply ramanujan_first_pi_series.congr_fun
@@ -43,7 +46,8 @@ public theorem hasSum_centralBinom_cube_div_256 :
   rw [hp, (eq_div_iff (by positivity : (4 : ℝ) ^ n ≠ 0)).2 h]
   field_simp
 
-/-- The alternating companion with denominator `512ⁿ` sums to `2√2/π`. -/
+/-- The alternating companion series with terms $(-1)^n(6n+1)\binom{2n}{n}^3/512^n$,
+starting at $n=0$, converges to $2\sqrt{2}/\pi$. -/
 public theorem hasSum_centralBinom_cube_div_neg512 :
     HasSum (fun n : ℕ => (-1 : ℝ) ^ n * (6 * n + 1) * (n.centralBinom : ℝ) ^ 3 / 512 ^ n)
       (2 * Real.sqrt 2 / Real.pi) := by
