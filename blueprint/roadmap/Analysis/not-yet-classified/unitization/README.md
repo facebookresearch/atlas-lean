@@ -38,3 +38,9 @@
 - [Naturality of the unitization scalar projection](fst-star-alg-hom-comp-star-map.md)
 - [Scalar coordinate under unitization](star-map-fst.md)
 - [Algebra coordinate under unitization](star-map-snd.md)
+
+## Additional APIs
+
+- [Asymptotic family on complex unitizations](unitization.md)
+- [Restriction of unitization to the coefficient algebra](unitization-inr-apply.md)
+- [Normalized unitization preserves the unit](unitization-normalize-one.md)

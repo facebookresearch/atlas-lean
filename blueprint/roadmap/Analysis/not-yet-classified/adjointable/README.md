@@ -34,3 +34,8 @@
 - [Norm adjoint comp self](norm-adjoint-comp-self.md)
 - [Map right smul](map-right-smul.md)
 - [End](end.md)
+
+## Additional APIs
+
+- [Transport of a bounded complex-linear map](continuous-linear-map.md)
+- [Adjointable operator from an adjoint pair](of-ordinary-adjoint-pair.md)
