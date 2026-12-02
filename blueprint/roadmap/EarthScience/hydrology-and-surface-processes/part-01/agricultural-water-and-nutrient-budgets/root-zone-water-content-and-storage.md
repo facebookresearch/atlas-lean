@@ -32,5 +32,5 @@ None.
 
 ## Sources
 
-- FAO, [“Soil and water”](https://www.fao.org/4/R4082E/r4082e03.htm), §§2.3.1–2.3.4 and 2.4: equivalent-depth and volumetric moisture content, saturation, field capacity, wilting point and available water. The storage formula is the fixed-depth volume-to-area conversion illustrated in §2.3.1.
+- Brouwer, C., Goffeau, A. and Heibloem, M. (1985), *Irrigation Water Management: Training Manual No. 1, Introduction to Irrigation*, FAO, provisional edition, [Chapter 2, “Soil and water”](https://www.fao.org/4/R4082E/r4082e03.htm), §§2.3.1–2.3.4 and 2.4: equivalent-depth and volumetric moisture content, saturation, field capacity, wilting point and available water. The storage formula is the fixed-depth volume-to-area conversion illustrated in §2.3.1.
 - Allen, R. G., Pereira, L. S., Raes, D. and Smith, M. (1998), [*Crop Evapotranspiration*, FAO Irrigation and Drainage Paper 56, Chapter 8](https://www.fao.org/4/x0490e/x0490e0e.htm): “Total available water (TAW)”, equation (82), and “Soil water balance”, equation (87), for the root-zone depth/content convention and its depletion interpretation.

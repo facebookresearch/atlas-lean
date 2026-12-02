@@ -4,7 +4,7 @@ Reference evapotranspiration fixes a standardized, adequately watered surface so
 
 For a specified site and day, **reference evapotranspiration** $ET_o$ is the evapotranspiration rate, in mm/day, of FAO-56's hypothetical reference crop with height 0.12 m, fixed bulk surface resistance 70 s/m, and albedo 0.23. The reference resembles an extensive, uniformly high, actively growing green-grass surface that completely shades the ground and has adequate water.
 
-This definition fixes the reference quantity and surface, not a crop-specific water loss. Rates are equivalent water depth per unit horizontal area per day. When $ET_o$ is supplied to the nonnegative-demand crop models in this route, those models additionally restrict the input to $ET_o\ge0$.
+This description fixes the reference surface, not a mathematical function or a crop-specific water loss. Rates are equivalent water depth per unit horizontal area per day. The crop models in this route take a supplied real value $ET_o\ge0$ in mm/day; this exposition explains what that input represents.
 
 ## Interpretation
 
@@ -14,7 +14,7 @@ A real grass field matches the reference only approximately. An observed actual 
 
 ## Scope
 
-FAO selects its Penman–Monteith method to determine this reference rate from weather data. This page defines the referenced physical quantity; it does not specify that calculation algorithm or claim that an arbitrary estimator is exact. The [standard-crop model](standard-crop-evapotranspiration.md) and [dual-coefficient adjusted-ET model](reference-and-actual-evapotranspiration.md) take reference ET as an input.
+FAO selects its Penman–Monteith method to determine this reference rate from weather data. This exposition explains the physical reference without specifying that calculation algorithm or claiming that an arbitrary estimator is exact. The [standard-crop model](standard-crop-evapotranspiration.md) and [dual-coefficient adjusted-ET model](reference-and-actual-evapotranspiration.md) each define their own mathematical function of a supplied reference-ET input; neither requires a particular weather-to-ET estimator.
 
 ## Depends on
 

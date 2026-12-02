@@ -37,4 +37,4 @@ None.
 ## Sources
 
 - [Allen, Pereira, Raes and Smith, *Crop Evapotranspiration: Guidelines for Computing Crop Water Requirements*, FAO Irrigation and Drainage Paper 56, 1998, Chapter 8, eq. 87](https://www.fao.org/4/x0490e/x0490e0e.htm)
-- [FAO, *Soil and water*, sections 2.3.1-2.3.4 and 2.4](https://www.fao.org/4/R4082E/r4082e03.htm)
+- Brouwer, C., Goffeau, A. and Heibloem, M. (1985), *Irrigation Water Management: Training Manual No. 1, Introduction to Irrigation*, FAO, provisional edition, [Chapter 2, “Soil and water”, §§2.3.1–2.3.4 and 2.4](https://www.fao.org/4/R4082E/r4082e03.htm).
