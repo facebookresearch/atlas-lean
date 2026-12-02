@@ -165,9 +165,10 @@ private theorem lucasV_eq_two_mul_lucasU_succ_sub (L : LucasSequenceParams) (n :
   simp only [lucasU, lucasV] at h
   linear_combination -h
 
-/-- Addition formula $2V_{m+n} = V_m V_n + D U_m U_n$ for Lucas sequences, where
-$D = P^2 - 4Q$ is the discriminant. -/
-private theorem two_mul_lucasV_add (L : LucasSequenceParams) (m n : ℕ) :
+/-- **Addition formula for the companion Lucas sequence.** For Lucas parameters $(P,Q)$ with
+$Q\ne 0$ and natural indices $m,n$, one has $2V_{m+n} = V_m V_n + D U_m U_n$, where
+$D = P^2 - 4Q$. -/
+public theorem two_mul_lucasV_add (L : LucasSequenceParams) (m n : ℕ) :
     2 * lucasV L (m + n) =
       lucasV L m * lucasV L n + (L.p ^ 2 - 4 * L.q) * lucasU L m * lucasU L n := by
   induction n using Nat.twoStepInduction with
