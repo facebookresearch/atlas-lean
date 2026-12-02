@@ -129,14 +129,16 @@ private lemma first_prepend :
     M.map (((nerve C).δ (1 : Fin 4) (F.precomp f)).map' (n := 2) 0 1) =
       M.map (f ≫ g) := by
   have hchain := ComposableArrows.nerve_δ_succ_precomp (n := 1) F f (0 : Fin 3)
-  exact congrArg (fun K : ComposableArrows C 2 =>
-    (M.map (K.map' (n := 2) 0 1) : Z ⟶ Z)) hchain
+  have hscalar := congrArg (fun K : ComposableArrows C 2 =>
+    (2 : ℤ) ^ ((K.obj' 1).val - (K.obj' 0).val)) hchain
+  exact congrArg (fun a : ℤ => a • (𝟙 Z)) hscalar
 
 private lemma later_prepend :
     M.map (((nerve C).δ (2 : Fin 4) (F.precomp f)).map' (n := 2) 0 1) = M.map f := by
   have hchain := ComposableArrows.nerve_δ_succ_precomp (n := 1) F f (1 : Fin 3)
-  exact congrArg (fun K : ComposableArrows C 2 =>
-    (M.map (K.map' (n := 2) 0 1) : Z ⟶ Z)) hchain
+  have hscalar := congrArg (fun K : ComposableArrows C 2 =>
+    (2 : ℤ) ^ ((K.obj' 1).val - (K.obj' 0).val)) hchain
+  exact congrArg (fun a : ℤ => a • (𝟙 Z)) hscalar
 
 example : (M.map (((nerve C).δ (1 : Fin 4) (F.precomp f)).map' (n := 2) 0 1)).hom (1 : ℤ) = 4 := by
   calc
@@ -159,7 +161,7 @@ example : coefficientBarι M F ≫ (coefficientBarComplex M).d 2 1 ≫
   let ι : Z ⟶ (coefficientBarComplex M).X 2 := coefficientBarι M F
   exact (congrArg (fun t : (coefficientBarComplex M).X 2 ⟶
       (coefficientBarComplex M).X 0 => ι ≫ t)
-    ((coefficientBarComplex M).d_comp_d 2 1 0)).trans (comp_zero _)
+    ((coefficientBarComplex M).d_comp_d 2 1 0)).trans comp_zero
 
 private abbrev terminalFunctor : C ⥤ C := (Functor.const C).obj (3 : C)
 private def toTerminal : 𝟭 C ⟶ terminalFunctor where
