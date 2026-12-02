@@ -15,9 +15,10 @@ import Mathlib.Tactic.NormNum
 
 /-! # Tests for Brahmagupta's theorem -/
 
+open EuclideanGeometry
 open scoped RealInnerProductSpace
 
-namespace EuclideanGeometry
+namespace MathlibExt.Geometry.Euclidean
 
 noncomputable section
 
@@ -70,4 +71,4 @@ example : ⟪midpoint ℝ (pt (-2) 0) (pt 0 (-4)) -ᵥ pt 0 0, pt 1 0 -ᵥ pt 0 
 
 end
 
-end EuclideanGeometry
+end MathlibExt.Geometry.Euclidean
