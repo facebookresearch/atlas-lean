@@ -2,7 +2,7 @@
 
 In a [quantitative trade model](quantitative-trade-model.md) under perfect competition, fix an importer $j$, and let $c_{ij} = w_i\tau_{ij}\bar t^{1/(1-\sigma)} \in (0, \infty)$. Assume the following.
 
-- *(G)* The unit labor requirements $\alpha_{\cdot j}(\omega) = (\alpha_{1j}(\omega), \dots, \alpha_{nj}(\omega))$ are distributed across goods with a density: the measure of goods with $\alpha_{\cdot j}(\omega)$ in a Borel set $B \subseteq (0, \infty)^n$ is $\bar N\int_Bg_j(\alpha)\,d\alpha$, with $g_j \ge 0$ and $\int g_j = 1$.
+- *(G)* The unit labor requirements $\alpha_{\cdot j}(\omega)$ ${}= (\alpha_{1j}(\omega), \dots, \alpha_{nj}(\omega))$ are distributed across goods with a density: the measure of goods with $\alpha_{\cdot j}(\omega)$ in a Borel set $B \subseteq (0, \infty)^n$ is $\bar N\int_Bg_j(\alpha)\,d\alpha$, with $g_j \ge 0$ and $\int g_j = 1$.
 - *(S, labeled)* The set of goods with $c_{ij}\alpha_{ij}(\omega) = c_{i'j}\alpha_{i'j}(\omega)$ for some $i \ne i'$ has measure zero.
 - Prices are $p_j(\omega) = \min_ic_{ij}\alpha_{ij}(\omega)$.
 

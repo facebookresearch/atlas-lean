@@ -4,12 +4,12 @@ In the [Melitz–Pareto example](melitz-pareto-example.md), assume $\theta > \si
 
 **Theorem.**
 
-1. $X_{ij} = \dfrac{\sigma\theta}{\theta - \sigma + 1}N_i\,\xi_{ij}h_{ij}\Bigl(\dfrac{\alpha^*_{ij}}{\bar\alpha_i}\Bigr)^{\theta}$ and $\Phi_{ij} = kX_{ij}$. Hence
+1. $X_{ij} = \dfrac{\sigma\theta}{\theta - \sigma + 1}N_i\,\xi_{ij}h_{ij}$ $\Bigl(\dfrac{\alpha^*_{ij}}{\bar\alpha_i}\Bigr)^{\theta}$ and $\Phi_{ij} = kX_{ij}$. Hence
 
     $$X_{ij} = \frac{\bar\alpha_i^{-\theta}N_iw_i^{-\theta-\mu(\frac{\theta}{\sigma-1}-1)}\xi_{ij}^{-(\frac{\theta}{\sigma-1}-1)}\tau_{ij}^{-\theta}}{\sum_{i'}\bar\alpha_{i'}^{-\theta}N_{i'}w_{i'}^{-\theta-\mu(\frac{\theta}{\sigma-1}-1)}\xi_{i'j}^{-(\frac{\theta}{\sigma-1}-1)}\tau_{i'j}^{-\theta}}\,Y_j. \tag{23}$$
 
 2. *(R3.)* Holding wages and the $N_i$ fixed, $\partial\ln(X_{ij}/X_{jj})/\partial\ln\tau_{i'j} = -\theta$ if $i' = i \ne j$ and $0$ if $i' \ne i$ ($i, i' \ne j$). So the import demand system is CES with trade elasticity $\varepsilon = -\theta$.
-3. *(R3′.)* If $\mu = 0$, (23) has the form of R3′ with $\varepsilon = -\theta$ and $\chi_{ij} = \bar\alpha_i^{-\theta}\xi_{ij}^{-(\theta/(\sigma-1)-1)}$. If $\mu > 0$, then $\partial\ln(X_{ij}/X_{jj})/\partial\ln w_i = -\theta - \mu(\theta/(\sigma - 1) - 1) \ne \varepsilon$ for $i \ne j$, whereas R3′ would give $\varepsilon$; so R3′ fails.
+3. *(R3′.)* If $\mu = 0$, (23) has the form of R3′ with $\varepsilon = -\theta$ and $\chi_{ij} = \bar\alpha_i^{-\theta}\xi_{ij}^{-(\theta/(\sigma-1)-1)}$. If $\mu > 0$, then $\partial\ln(X_{ij}/X_{jj})/\partial\ln w_i$ ${}= -\theta - \mu(\theta/(\sigma - 1) - 1) \ne \varepsilon$ for $i \ne j$, whereas R3′ would give $\varepsilon$; so R3′ fails.
 4. *(R2.)* $\Pi_i = \dfrac{\sigma - 1}{\sigma\theta}R_i$ for every $i$.
 5. *(R1.)* In every equilibrium, $R_i = Y_i$ for every $i$.
 

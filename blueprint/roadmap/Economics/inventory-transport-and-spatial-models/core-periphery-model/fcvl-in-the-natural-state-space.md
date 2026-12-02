@@ -15,8 +15,11 @@ With $\mu L_U = (1 - \alpha)\sigma + \alpha - \mu$, this reads $\bigl((1 - \alph
 
 (2) By (1), $\lambda w_1 = \eta/(1 + \eta)$, $(1 - \lambda)w_2 = 1/(1 + \eta)$ and $\mu(L_U + 1) = \sigma - \alpha(\sigma - 1) > 0$, so $x_{VL} \in (0, 1)$.
 
-- *First equation of (26).* Multiplying numerator and denominator of $E_1/E_2$ by $2(1 + \eta)$ gives $\bigl(\eta(\sigma + \alpha(\sigma - 1)) + \sigma - \alpha(\sigma - 1)\bigr)/\bigl(\sigma + \alpha(\sigma - 1) + \eta(\sigma - \alpha(\sigma - 1))\bigr) = (\eta + x_{VL})/(1 + \eta x_{VL})$.
-- *Second equation.* The price-index equations give $D_1 - \phi D_2 = (1 - \phi^2)\lambda D_1^\alpha > 0$ and $D_2 - \phi D_1 = (1 - \phi^2)(1 - \lambda)D_2^\alpha > 0$. Hence $\phi < \Delta < 1/\phi$ and $(\Delta - \phi)/(1 - \phi\Delta) = \frac{\lambda}{1 - \lambda}\Delta^\alpha = (\eta/q)\Delta^\alpha$, which is the second equation with $\theta = \alpha$.
+- *First equation of (26).* Multiplying numerator and denominator of $E_1/E_2$ by $2(1 + \eta)$ gives
+
+    $$\bigl(\eta(\sigma + \alpha(\sigma - 1)) + \sigma - \alpha(\sigma - 1)\bigr)/\bigl(\sigma + \alpha(\sigma - 1) + \eta(\sigma - \alpha(\sigma - 1))\bigr) = (\eta + x_{VL})/(1 + \eta x_{VL}).$$
+
+- *Second equation.* The price-index equations give $D_1 - \phi D_2 = (1 - \phi^2)\lambda D_1^\alpha > 0$ and $D_2 - \phi D_1 = (1 - \phi^2)(1 - \lambda)D_2^\alpha > 0$. Hence $\phi < \Delta < 1/\phi$ and $(\Delta - \phi)/(1 - \phi\Delta)$ ${}= \frac{\lambda}{1 - \lambda}\Delta^\alpha = (\eta/q)\Delta^\alpha$, which is the second equation with $\theta = \alpha$.
 - *Third equation.* Dividing the wage equations and multiplying by $D_1/E_2$ gives $q = \Delta^\alpha(Y + \phi\Delta)/(\phi Y + \Delta)$.
 
 ## Depends on

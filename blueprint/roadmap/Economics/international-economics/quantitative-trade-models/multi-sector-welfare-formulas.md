@@ -17,7 +17,7 @@ Extend a [quantitative trade model](quantitative-trade-model.md) to sectors $s =
     - sectoral R1 holds, $w_jL^s_j + \Pi^s_j - w_jN^s_jf^s_j = R^s_j$;
     - $L^s_j > 0$ along the path.
 
-    Then $\hat W_j = \prod_s(\hat\lambda^s_{jj}/\hat L^s_j)^{\eta_s/\varepsilon_s}$.
+    Then $\hat W_j$ ${}= \prod_s(\hat\lambda^s_{jj}/\hat L^s_j)^{\eta_s/\varepsilon_s}$.
 
 **Proof.** Under perfect competition, and under free entry with entry costs paid out of profits, $j$'s income is $Y_j = w_jL_j = L_j$, which is constant. Hence $d\ln W_j = -\sum_s\eta_s\,d\ln P^s_j$.
 

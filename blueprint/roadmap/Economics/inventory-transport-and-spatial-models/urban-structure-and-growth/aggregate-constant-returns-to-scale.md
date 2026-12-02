@@ -4,7 +4,7 @@ In the [Rossi-Hansberg–Wright urban growth model](urban-growth-model.md), fix 
 
 **Theorem.**
 
-1. Industry output is $Y(\mu) = Y_0\,\mu^{-s}$ with $Y_0 = AK^{\beta}H^{\alpha+\gamma}N^{1-\alpha-\beta+\epsilon}u^{1-\alpha-\beta}$, and total commuting costs are $bN^{3/2}\mu^{-1/2}$.
+1. Industry output is $Y(\mu) = Y_0\,\mu^{-s}$ with $Y_0 = AK^{\beta}H^{\alpha+\gamma}N^{1-\alpha-\beta+\epsilon}$ $u^{1-\alpha-\beta}$, and total commuting costs are $bN^{3/2}\mu^{-1/2}$.
 2. Output net of commuting costs, $Y(\mu) - bN^{3/2}\mu^{-1/2}$, has exactly one maximizer $\mu^* > 0$. It satisfies
 
     $$\mu^* = \Bigl[\frac{2s}{b}\frac{Y}{N}\Bigr]^{-2}N, \qquad bN^{3/2}(\mu^*)^{-1/2} = 2sY, \qquad Y = Y(\mu^*),$$

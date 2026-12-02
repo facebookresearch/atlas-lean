@@ -10,8 +10,8 @@ $$D = \frac{D_i}{D_j}, \qquad A = A_i - D A_j, \qquad S = \frac{S_i - S_j}{1 - S
 
 **Theorem.**
 
-1. If $S_i \ge S_j$, then $F_i = T_{D, A, S} F_j$, that is, $F_i(\varphi) = \max\bigl\{0, \bigl(F_j((\varphi - A)/D) - S\bigr)/(1 - S)\bigr\}$ for all $\varphi$.
-2. If $S_i < S_j$, then $F_j = T_{1/D,\, -A/D,\, -S/(1-S)} F_i$, that is, $F_j(\varphi) = \max\Bigl\{0, \dfrac{F_i(D\varphi + A) - \frac{-S}{1-S}}{1 - \frac{-S}{1-S}}\Bigr\}$ for all $\varphi$.
+1. If $S_i \ge S_j$, then $F_i = T_{D, A, S} F_j$, that is, $F_i(\varphi) = \max\bigl\{0$, $\bigl(F_j((\varphi - A)/D) - S\bigr)/(1 - S)\bigr\}$ for all $\varphi$.
+2. If $S_i < S_j$, then $F_j = T_{1/D,\, -A/D,\, -S/(1-S)} F_i$, that is, $F_j(\varphi) = \max\Bigl\{0$, $\dfrac{F_i(D\varphi + A) - \frac{-S}{1-S}}{1 - \frac{-S}{1-S}}\Bigr\}$ for all $\varphi$.
 
 So the relative transformation between two such distributions is again a shift, a dilation and a left truncation, identified without knowing $\tilde F$; only $A$, $D$ and $S$, not the city-level parameters, are recovered.
 

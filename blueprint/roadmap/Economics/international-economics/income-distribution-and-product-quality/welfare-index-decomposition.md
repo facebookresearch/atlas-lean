@@ -14,7 +14,7 @@ the index with which, in the source, the average welfare of consumers with incom
     $$\dot v(y) = \bigl[\theta_L\rho_L(y) + \theta_H\rho_H(y)\bigr]\,S + r_Hr_L\Bigl[\theta_H\frac{\rho_H(y)}{r_H} - \theta_L\frac{\rho_L(y)}{r_L}\Bigr](\dot m_H - \dot m_L).$$
 
 3. *(Autarky, (13).)* If $m_q = n_q$ are the numbers of varieties of an economy with population $N(s) > 0$ (differentiable) and break-even sales $x_q$ satisfying the aggregate demand condition $n_Lx_L + n_Hx_H = N$, and $r_q = n_qx_q/N$, then $S = \dot N$.
-4. *(Trade, (17).)* If $m_q = \tilde n^k_q$ are the effective numbers of country $k$, with fixed population $N^k$ and differentiable $\lambda_q(s) \in (0, 1)$, satisfying $\tilde n^k_Lx_L/(1 + \lambda_L) + \tilde n^k_Hx_H/(1 + \lambda_H) = N^k$, and $r_q = \tilde n^k_qx_q/\bigl((1 + \lambda_q)N^k\bigr)$, then $S = r_H\,\dot{(1 + \lambda_H)} + r_L\,\dot{(1 + \lambda_L)}$.
+4. *(Trade, (17).)* If $m_q = \tilde n^k_q$ are the effective numbers of country $k$, with fixed population $N^k$ and differentiable $\lambda_q(s) \in (0, 1)$, satisfying $\tilde n^k_Lx_L/(1 + \lambda_L) + \tilde n^k_Hx_H/(1 + \lambda_H)$ ${}= N^k$, and $r_q = \tilde n^k_qx_q/\bigl((1 + \lambda_q)N^k\bigr)$, then $S = r_H\,\dot{(1 + \lambda_H)} + r_L\,\dot{(1 + \lambda_L)}$.
 
 **Proof.** (1) $\ln v = \ln\sum_q e^{\theta_q\ln m_q}\phi_q$, so $d\ln v/ds = \sum_q\theta_q\dot m_q\,m_q^{\theta_q}\phi_q/v$.
 

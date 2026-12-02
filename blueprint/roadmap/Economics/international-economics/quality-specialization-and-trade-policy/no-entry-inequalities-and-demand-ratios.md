@@ -12,7 +12,7 @@ Work in the [many-country, many-quality quality trade model](many-country-qualit
 
     $$\frac{G^{k'}_{q'}(\tilde n^{k'})}{G^k_{q'}(\tilde n^k)} \ge 1 \ge \frac{G^{k'}_q(\tilde n^{k'})}{G^k_q(\tilde n^k)}.$$
 
-3. If $k$ and $k'$ both produce $q$ and $q'$, then $G^{k'}_q(\tilde n^{k'})/G^k_q(\tilde n^k) = 1 = G^{k'}_{q'}(\tilde n^{k'})/G^k_{q'}(\tilde n^k)$.
+3. If $k$ and $k'$ both produce $q$ and $q'$, then $G^{k'}_q(\tilde n^{k'})/G^k_q(\tilde n^k) = 1$ ${}= G^{k'}_{q'}(\tilde n^{k'})/G^k_{q'}(\tilde n^k)$.
 
 **Proof.** (1) $S^{k'}_q - S^k_q = (1 - \lambda_q)(d^{k'}_q - d^k_q)$, because the export terms differ only in the countries $k$ and $k'$. Since $S^k_q = x_q \ge S^{k'}_q$ and $\lambda_q < 1$, $d^{k'}_q \le d^k_q$; if $k'$ also produces $q$ then $S^{k'}_q = x_q$ too, and equality holds. (2) By (1), $d^{k'}_q \le d^k_q$ and $d^k_{q'} \le d^{k'}_{q'}$; all these demands are positive. (3) By the equality case of (1) for $q$ and for $q'$.
 

@@ -16,7 +16,7 @@ $$G^{\ell(q)}_q(\tilde n^{\ell(q)}) + \lambda_qG^{\kappa(q)}_q(\tilde n^{\kappa(
 
 1. For each $\lambda \in (0, 1]^2$ there is exactly one single-location configuration for $\kappa$, and $n_Lx_L + n_Hx_H = N^R + N^P$.
 2. The configuration depends continuously on $\lambda \in [1/2, 1]^2$, and at $\lambda = (1, 1)$ it is the [integrated equilibrium](integrated-equilibrium.md) $(\bar n_L, \bar n_H)$.
-3. For $\lambda_q < 1$, the entry condition for $q$ holds if and only if $G^{\ell(q)}_q(\tilde n^{\ell(q)}) < G^{\kappa(q)}_q(\tilde n^{\kappa(q)})$, that is, local demand per variety is lower in the non-producing country.
+3. For $\lambda_q < 1$, the entry condition for $q$ holds if and only if $G^{\ell(q)}_q(\tilde n^{\ell(q)})$ ${}< G^{\kappa(q)}_q(\tilde n^{\kappa(q)})$, that is, local demand per variety is lower in the non-producing country.
 4. *(Existence version of Proposition 4; derived.)* If $\bar d^{\kappa(q)}_q > \bar d^{\ell(q)}_q$ for both $q$, then there is $\delta > 0$ such that for every $\lambda \in (1 - \delta, 1)^2$ the single-location configuration for $\kappa$ is a trade equilibrium for $\kappa$.
 5. Consequently, for all positive trade costs small enough: (i) if $G^R = G^P$ and $N^R > N^P$, the configuration with both qualities produced only in $R$ is a trade equilibrium; (ii) if $N^R = N^P$ and $G^R$ first-order stochastically dominates $G^P$ (as in [national demands at the integrated equilibrium](integrated-demand-comparisons.md)), the configuration with $H$ produced only in $R$ and $L$ only in $P$ is a trade equilibrium.
 
