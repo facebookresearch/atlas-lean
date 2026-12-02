@@ -92,25 +92,29 @@ first: an imported page may only need a missing link
 and other nodes follow [Expanding a node](docs/BLUEPRINT.md#expanding-a-node).
 
 The picker targets 1/4 graph work across claiming PRs, not separately for
-one caller. It counts the **newest 63 claiming PRs**, ordered by creation
-instant and then PR number, created since the inventories' commit date
-within the selected domains. Each PR contributes one unit; an expansion-node
-claim counts as graph work even with related formalization mentions. It
-selects graph when formalization units are at least three times graph units,
-otherwise formalization. Older PRs still hold their tasks, but do not enlarge
-this feedback window. `allocation` reports its limit, counts, cutoff and choice.
+one caller. It replays the claiming PRs created since the inventories' commit
+date within the selected domains, each PR once, in order of creation instant
+and then PR number, as a **bounded feedback balance**. An expansion-node claim
+counts as graph work even with related formalization mentions, and bulk
+mentions in one PR are still one unit. Starting from 0, each formalization PR
+adds 1 and each graph PR subtracts 3, and every update is clamped to
+[-45, 45]; the picker selects graph when the balance is at least 0, otherwise
+formalization. Older PRs still hold their tasks, but do not enter the balance.
+`allocation` reports the balance, its bound, the full counts since the cutoff
+(diagnostics only), the cutoff and the choice.
 
-The lookback leaves room for the next claim in a 64-unit window; an
-inventory's delayed publication cannot grow it past 63 PRs. Starting with
-only formalization claims, the picker switches after 16 visible graph claims
-if no other claims intervene. That is not a maximum streak for
-simultaneous callers or for callers compensating for other formalization-only
-work: claim visibility can lag, and other arrivals change the newest window.
-The same visible counts choose the same category for every `-n` and returned
+Fresh sequential claims go graph, formalization, formalization,
+formalization. After a large all-formalization cohort, the clamp limits the
+catch-up: with immediate visibility and no other arrivals, at most 16 graph
+claims come first, and sequential claims then settle into the same rhythm
+without recurring bursts. That is not a maximum streak for one caller:
+formalization-only arrivals from others, simultaneous callers and claim
+visibility lag can still give a caller consecutive graph turns or a longer run.
+The same visible claims choose the same category for every `-n` and returned
 alternative. This is not an atomic reservation or completed-work ledger;
 simultaneous readers can overshoot and collide, and later feedback corrects
-only the observed mix. Small windows cannot realize exactly 1/4; refreshes and
-closed PRs change them. Existing work is not cancelled or relabeled.
+only the observed mix. Few claims cannot realize exactly 1/4; refreshes and
+closed PRs change the replay. Existing work is not cancelled or relabeled.
 
 Valid empty selected pools permit a reported fallback; an invalid empty input
 task list is still refused. Missing, malformed or mismatched graph data stops

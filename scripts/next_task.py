@@ -41,16 +41,20 @@ The default invocation reads both tasks.json and graph-tasks.json. The latter li
 or mismatched list stops the picker; it is not silently treated as an empty graph pool. A PR takes a graph node
 when its title, body or branch names its node id or page path as a whole word.
 
-Automatic allocation counts the newest 63 claiming PRs created since tasks.json's commit date, within the
-selected domains. Each PR contributes one unit; an expansion claim counts as graph even with related task
-mentions. Older holds still exclude tasks but cannot enlarge this feedback window. With formalization and
-graph counts F and G, select graph when F >= 3*G, otherwise formalization. The lookback leaves room for the
-next claim in a 64-unit window and avoids a quarter-share tie bias for synchronized batches. Publication
-stalls cannot grow the cohort. An all-formalization cohort switches after 16 visible graph claims when no
-other claims intervene; simultaneous readers or other formalization arrivals can still lengthen a streak.
-All N suggestions are alternatives for ONE task of that category, not a mixed menu. JSON puts them in next;
-graph rows have phase "graph" and node-id claim_target, formalization rows their validated article id.
-allocation reports the 1/4 target, window limit, category counts, inventory cutoff and decision.
+Automatic allocation replays the claiming PRs created since tasks.json's commit date, within the selected
+domains, as a bounded chronological feedback balance. Each PR counts once, in order of creation instant and then
+PR number; an expansion claim counts as graph even with related task mentions, and bulk mentions in one PR are
+still one unit. Older holds still exclude tasks but do not enter the balance. Starting from 0, each formalization
+PR adds 1 and each graph PR subtracts 3, and every update is clamped to [-45, 45]; select graph when the balance
+is at least 0, otherwise formalization. Fresh sequential claims go graph, formalization, formalization,
+formalization. After a large all-formalization cohort, the clamp limits the graph catch-up: with immediate
+visibility and no other arrivals, at most 16 graph claims come first, and sequential claims then settle into the
+same one-in-four rhythm without recurring bursts. That is not a maximum streak for one caller: formalization-only
+arrivals from others, simultaneous readers or claims not yet visible can still give a caller consecutive graph
+turns or a longer run of either category. All N suggestions are alternatives for ONE task of that category, not
+a mixed menu. JSON puts them in next; graph rows have phase "graph" and node-id claim_target, formalization rows
+their validated article id. allocation reports the 1/4 target, the feedback balance with its bound and units,
+the full category counts since the cutoff (diagnostics only), the inventory cutoff and the decision.
 
 An empty-but-valid selected pool can fall back to the other, with the reason reported. Both empty gives no
 suggestion. The input task list must still be nonempty, as publication requires. This is a read-only share target,
@@ -748,17 +752,28 @@ def within(node_id: str, domains: list[str]) -> bool:
     return not domains or any(parts[:len(names)] == names for names in (name.casefold().split("/") for name in domains))
 
 
-RECENT_WORK_WINDOW = 63
+# The feedback balance: each formalization claim adds FORMALIZATION_UNIT, each graph claim subtracts GRAPH_UNIT,
+# and every update is clamped to [-FEEDBACK_BOUND, FEEDBACK_BOUND]. 3:1 targets 1/4 graph work.
+FORMALIZATION_UNIT = 1
+GRAPH_UNIT = 3
+FEEDBACK_BOUND = 45
 
 
-def recent_work_counts(pulls: list[dict], formal_prs: set[int], graph_prs: set[int], since: str) -> dict:
-    """The newest 63 claiming PRs since the inventory, one unit per PR.
+def clamped(balance: int) -> int:
+    return max(-FEEDBACK_BOUND, min(FEEDBACK_BOUND, balance))
 
-    Expansion-node claims count as graph even with related task mentions. Older holds still exclude tasks,
-    but cannot enlarge this window; neither can bulk mentions in one PR.
+
+def recent_work(pulls: list[dict], formal_prs: set[int], graph_prs: set[int], since: str) -> dict:
+    """Replay the claiming PRs created since the inventory as a clamped feedback balance, one unit per PR.
+
+    Each PR counts once, in order of creation instant and then PR number. Expansion-node claims count as graph
+    even with related task mentions, and bulk mentions in one PR are still one unit. Older holds still exclude
+    tasks but do not enter the balance. Starting at 0, a formalization PR adds 1 and a graph PR subtracts 3, and
+    EACH update is clamped to [-45, 45]; clamping only the final totals would let an old surplus drive future
+    selections. The full counts since the cutoff are diagnostics only.
     """
     cutoff = moment(since)
-    recent = {}
+    recent: dict[int, tuple[datetime, str]] = {}
     for pull in pulls:
         number = pull["number"]
         if number not in formal_prs and number not in graph_prs:
@@ -769,26 +784,29 @@ def recent_work_counts(pulls: list[dict], formal_prs: set[int], graph_prs: set[i
                 raise ValueError
         except (KeyError, TypeError, ValueError, AttributeError):
             raise Failure("a claiming pull request has no valid created_at for task allocation") from None
-        if created >= cutoff:
+        # A PR listed twice counts once, at its earliest valid creation instant.
+        if number not in recent or created < recent[number][0]:
             recent[number] = (created, "graph" if number in graph_prs else "formalization")
-    newest = sorted(recent, key=lambda number: (recent[number][0], number), reverse=True)[:RECENT_WORK_WINDOW]
-    return {"formalization": sum(recent[number][1] == "formalization" for number in newest),
-            "graph": sum(recent[number][1] == "graph" for number in newest)}
+    recent = {number: row for number, row in recent.items() if row[0] >= cutoff}
+    balance = 0
+    for number in sorted(recent, key=lambda number: (recent[number][0], number)):
+        balance = clamped(balance - GRAPH_UNIT if recent[number][1] == "graph" else balance + FORMALIZATION_UNIT)
+    kinds = [kind for _, kind in recent.values()]
+    return {"balance": balance, "formalization": kinds.count("formalization"), "graph": kinds.count("graph")}
 
 
-def allocate(formalization_count: int, graph_count: int, formalization_free: bool, graph_free: bool) -> dict:
-    """Feedback toward 1/4 graph within the bounded recent, one-unit-per-PR cohort."""
-    if formalization_count < 0 or graph_count < 0:
-        raise ValueError("work counts must be nonnegative")
-    preferred = "graph" if formalization_count >= 3 * graph_count else "formalization"
+def allocate(balance: int, formalization_free: bool, graph_free: bool) -> dict:
+    """Feedback toward 1/4 graph work from the clamped chronological balance: graph when it is at least 0."""
+    if isinstance(balance, bool) or not isinstance(balance, int) or clamped(balance) != balance:
+        raise ValueError(f"the feedback balance must be a whole number in [-{FEEDBACK_BOUND}, {FEEDBACK_BOUND}]")
+    preferred = "graph" if balance >= 0 else "formalization"
     available = {"formalization": formalization_free, "graph": graph_free}
     other = "formalization" if preferred == "graph" else "graph"
     chosen = preferred if available[preferred] else other if available[other] else None
     reason = "share" if chosen == preferred else f"{preferred}_pool_empty" if chosen else "no_free_tasks"
     return {"graph_share": {"numerator": 1, "denominator": 4},
-            "recent_work": {"formalization": formalization_count, "graph": graph_count},
-            "work_window": RECENT_WORK_WINDOW,
-            "recent_work_prs": formalization_count + graph_count,
+            "feedback": {"balance": balance, "bound": FEEDBACK_BOUND, "formalization_unit": FORMALIZATION_UNIT,
+                         "graph_unit": -GRAPH_UNIT},
             "preferred_type": preferred, "next_type": chosen, "reason": reason}
 
 
@@ -866,11 +884,14 @@ def main(argv: list[str] | None = None) -> int:
         formal_prs = {number for item in picked for number in held.get(item["node_id"], [])}
         graph_prs = {number for item in graph_picked for number in graph_held.get(item["node_id"], [])}
         try:
-            counts = recent_work_counts(pulls, formal_prs, graph_prs, tasks["commit_date"])
+            counts = recent_work(pulls, formal_prs, graph_prs, tasks["commit_date"])
         except Failure as failure:
             print(f"error: {shown(failure)}", file=sys.stderr)
             return 1
-        allocation = allocate(counts["formalization"], counts["graph"], bool(picked_free), bool(graph_picked_free))
+        allocation = allocate(counts["balance"], bool(picked_free), bool(graph_picked_free))
+        # Diagnostics: every claiming PR since the cutoff, one unit each; the balance alone decides.
+        allocation["recent_work"] = {"formalization": counts["formalization"], "graph": counts["graph"]}
+        allocation["recent_work_prs"] = counts["formalization"] + counts["graph"]
         allocation["since"] = tasks["commit_date"]
         if allocation["next_type"] != "formalization":
             chosen = []
@@ -924,7 +945,8 @@ def main(argv: list[str] | None = None) -> int:
     if allocation is not None:
         counts = allocation["recent_work"]
         print(f"Allocation targets 1/4 graph work: {counts['formalization']} formalization and {counts['graph']} "
-              f"graph claiming PRs in the newest {RECENT_WORK_WINDOW} since {shown(allocation['since'])}. "
+              f"graph claiming PRs since {shown(allocation['since'])} give a feedback balance of "
+              f"{allocation['feedback']['balance']} (bounded to +/-{FEEDBACK_BOUND}; graph when at least 0). "
               f"Next: {allocation['next_type'] or 'no free work'}.")
         if allocation["reason"].endswith("_pool_empty"):
             print(f"No free {allocation['preferred_type']} work; using {allocation['next_type']} instead.")
