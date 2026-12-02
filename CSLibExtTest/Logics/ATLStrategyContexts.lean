@@ -213,6 +213,18 @@ example : wantsTrue.SatisfiesAt .unrestricted goesTrue 0 Game.Context.empty := b
   simp only [wantsTrue, PathFormula.SatisfiesAt, StateFormula.SatisfiesAt]
   rfl
 
+-- The atom used to translate `top` is false at position zero, but the next state is true.
+example : (PathFormula.ofLTL true (.and .top (.next (.atom true)))).SatisfiesAt
+    .unrestricted goesTrue 0 Game.Context.empty := by
+  simp only [PathFormula.ofLTL, PathFormula.SatisfiesAt, StateFormula.SatisfiesAt, not_or, not_not]
+  exact ⟨fun h => h.1 h.2, rfl⟩
+
+-- On the constant-false continuation the left conjunct is still true, but the next atom fails.
+example : ¬(PathFormula.ofLTL true (.and .top (.next (.atom true)))).SatisfiesAt
+    .unrestricted allOff 0 Game.Context.empty := by
+  simp only [PathFormula.ofLTL, PathFormula.SatisfiesAt, StateFormula.SatisfiesAt, not_or, not_not]
+  exact fun h => Bool.noConfusion h.2
+
 -- A choice made at a repeated state must still receive the history before the choice.
 private def afterRevisit : game.Continuation revisit where
   states := ⟨fun _ => false⟩
