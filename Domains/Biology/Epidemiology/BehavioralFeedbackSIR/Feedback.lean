@@ -125,37 +125,6 @@ private theorem hasDerivWithinAt_Ici_of_Ici {f f' : ℝ → ℝ} {s : ℝ} (hf :
   exact mem_nhdsWithin.2 ⟨Iio (r + 1), isOpen_Iio, by simp, fun q hq => ⟨hq.2, hq.1.le⟩⟩
 
 
--- A curve with right derivative `u' = k u` on `[t₀, T)`, `k` continuous, is `u(t₀) e^{∫ k}`.
-private theorem eq_mul_exp_integral_of_right {u k : ℝ → ℝ} {t₀ T : ℝ}
-    (hk : ContinuousOn k (Icc t₀ T)) (huc : ContinuousOn u (Icc t₀ T))
-    (hu : ∀ t ∈ Ico t₀ T, HasDerivWithinAt u (k t * u t) (Ici t) t) :
-    ∀ t ∈ Icc t₀ T, u t = u t₀ * exp (∫ s in t₀..t, k s) := by
-  intro t ht
-  have hT : t₀ ≤ T := ht.1.trans ht.2
-  set k' : ℝ → ℝ := fun s => k (max t₀ (min T s)) with hk'
-  have hk'c : Continuous k' := hk.comp_continuous (by fun_prop)
-    fun s => ⟨le_max_left _ _, max_le hT (min_le_left _ _)⟩
-  have hk'eq : ∀ s ∈ Icc t₀ T, k' s = k s := fun s hs => by
-    simp only [hk', min_eq_right hs.2, max_eq_right hs.1]
-  set G : ℝ → ℝ := fun t => ∫ s in t₀..t, k' s with hG
-  have hGd : ∀ s, HasDerivAt G (k' s) s := fun s =>
-    (hk'c.integral_hasStrictDerivAt t₀ s).hasDerivAt
-  have hFd : ∀ s ∈ Ico t₀ T,
-      HasDerivWithinAt (fun s => u s * exp (-G s)) 0 (Ici s) s := fun s hs => by
-    have h1 := (hu s hs).mul ((hGd s).neg.exp.hasDerivWithinAt (s := Ici s))
-    convert h1 using 1
-    rw [hk'eq s (Ico_subset_Icc_self hs)]
-    ring
-  have hcont : ContinuousOn (fun s => u s * exp (-G s)) (Icc t₀ T) := fun s hs =>
-    (huc s hs).mul ((hGd s).neg.exp.continuousAt.continuousWithinAt)
-  have hconst := constant_of_has_deriv_right_zero hcont hFd t ht
-  have hG0 : G t₀ = 0 := intervalIntegral.integral_same
-  have hGt : G t = ∫ s in t₀..t, k s := intervalIntegral.integral_congr fun s hs => by
-    rw [uIcc_of_le ht.1] at hs
-    exact hk'eq s ⟨hs.1, hs.2.trans ht.2⟩
-  simp only [hG0, neg_zero, exp_zero, mul_one] at hconst
-  rw [← hGt, ← hconst, mul_assoc, ← exp_add, neg_add_cancel, exp_zero, mul_one]
-
 private theorem hasDerivWithinAt_shift {f : ℝ → ℝ} {f' t₀ s : ℝ}
     (hf : HasDerivWithinAt f f' (Ici t₀) (t₀ + s)) :
     HasDerivWithinAt (fun s => f (t₀ + s)) f' (Ici 0) s := by

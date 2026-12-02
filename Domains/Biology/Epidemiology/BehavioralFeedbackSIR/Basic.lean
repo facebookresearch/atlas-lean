@@ -120,10 +120,11 @@ theorem rho_nonneg_iff {x y : ℝ} (hR : 0 < reproductionNumber b a γ x y) :
 
 /-! ### Linear equations along a curve -/
 
--- A curve with `u' = k u` on `[t₀, T]`, `k` continuous there, is `u(t₀) e^{∫ k}`.
-private theorem eq_mul_exp_integral_of_hasDerivWithinAt {u k : ℝ → ℝ} {t₀ T : ℝ}
-    (hk : ContinuousOn k (Icc t₀ T))
-    (hu : ∀ t ∈ Icc t₀ T, HasDerivWithinAt u (k t * u t) (Ici t₀) t) :
+-- A curve continuous on `[t₀, T]` with right derivative `u' = k u` on `[t₀, T)`, `k` continuous
+-- on `[t₀, T]`, is `u(t₀) e^{∫ k}` on `[t₀, T]`.
+theorem eq_mul_exp_integral_of_right {u k : ℝ → ℝ} {t₀ T : ℝ}
+    (hk : ContinuousOn k (Icc t₀ T)) (huc : ContinuousOn u (Icc t₀ T))
+    (hu : ∀ t ∈ Ico t₀ T, HasDerivWithinAt u (k t * u t) (Ici t) t) :
     ∀ t ∈ Icc t₀ T, u t = u t₀ * exp (∫ s in t₀..t, k s) := by
   intro t ht
   have hT : t₀ ≤ T := ht.1.trans ht.2
@@ -137,16 +138,12 @@ private theorem eq_mul_exp_integral_of_hasDerivWithinAt {u k : ℝ → ℝ} {t�
     (hk'c.integral_hasStrictDerivAt t₀ s).hasDerivAt
   have hFd : ∀ s ∈ Ico t₀ T,
       HasDerivWithinAt (fun s => u s * exp (-G s)) 0 (Ici s) s := fun s hs => by
-    have h1 := ((hu s (Ico_subset_Icc_self hs)).mono (Ici_subset_Ici.2 hs.1)).mul
-      ((hGd s).neg.exp.hasDerivWithinAt (s := Ici s))
+    have h1 := (hu s hs).mul ((hGd s).neg.exp.hasDerivWithinAt (s := Ici s))
     convert h1 using 1
     rw [hk'eq s (Ico_subset_Icc_self hs)]
     ring
-  have hcont : ContinuousOn (fun s => u s * exp (-G s)) (Icc t₀ T) := by
-    intro s hs
-    have h1 : ContinuousWithinAt u (Icc t₀ T) s :=
-      ((hu s hs).continuousWithinAt).mono (fun r hr => hr.1)
-    exact h1.mul ((hGd s).neg.exp.continuousAt.continuousWithinAt)
+  have hcont : ContinuousOn (fun s => u s * exp (-G s)) (Icc t₀ T) := fun s hs =>
+    (huc s hs).mul ((hGd s).neg.exp.continuousAt.continuousWithinAt)
   have hconst := constant_of_has_deriv_right_zero hcont hFd t ht
   have hG0 : G t₀ = 0 := intervalIntegral.integral_same
   have hGt : G t = ∫ s in t₀..t, k s := intervalIntegral.integral_congr fun s hs => by
@@ -341,8 +338,9 @@ theorem infected_nonneg (h : IsSolution b a γ x y z) (hb : ContinuousOn b (Icc 
       (continuousOn_const.add (continuousOn_const.mul (h.continuousOn_infected.mono hsub')))
       fun s hs => ?_).mul (h.continuousOn_susceptible.mono hsub')).sub continuousOn_const
     exact (hsub ⟨hs.1, hs.2.trans (min_le_left _ _)⟩).ne'
-  have hexp := eq_mul_exp_integral_of_hasDerivWithinAt hk (fun s hs =>
-    (((h s (hs₀.1.1.trans hs.1)).2.2.1).mono (Ici_subset_Ici.2 hs₀.1.1)).congr_deriv
+  have hexp := eq_mul_exp_integral_of_right hk
+    (h.continuousOn_infected.mono fun s hs => hs₀.1.1.trans hs.1) (fun s hs =>
+    (((h s (hs₀.1.1.trans hs.1)).2.2.1).mono (Ici_subset_Ici.2 (hs₀.1.1.trans hs.1))).congr_deriv
       (by ring)) T ⟨hs₀T.le, le_rfl⟩
   rw [hys₀, zero_mul] at hexp
   exact (hlt T ⟨hs₀T, min_le_right _ _⟩).ne hexp
@@ -362,8 +360,9 @@ theorem infected_eq_mul_exp (h : IsSolution b a γ x y z) (ha : 0 ≤ a)
         (h.continuousOn_infected.mono Icc_subset_Ici_self))) fun s hs => ?_).mul
       (h.continuousOn_susceptible.mono Icc_subset_Ici_self)).sub continuousOn_const
     exact (h.one_add_mul_infected_pos ha hb hy0 hs.1).ne'
-  exact eq_mul_exp_integral_of_hasDerivWithinAt hk (fun s hs =>
-    ((h s hs.1).2.2.1).congr_deriv (by ring)) t ⟨ht, le_rfl⟩
+  exact eq_mul_exp_integral_of_right hk (h.continuousOn_infected.mono Icc_subset_Ici_self)
+    (fun s hs => (((h s hs.1).2.2.1).mono (Ici_subset_Ici.2 hs.1)).congr_deriv (by ring)) t
+    ⟨ht, le_rfl⟩
 
 theorem susceptible_eq_mul_exp (h : IsSolution b a γ x y z) (ha : 0 ≤ a)
     (hb : ContinuousOn b (Icc 0 1)) (hy0 : 0 ≤ y 0) {t : ℝ} (ht : 0 ≤ t) :
@@ -374,8 +373,9 @@ theorem susceptible_eq_mul_exp (h : IsSolution b a γ x y z) (ha : 0 ≤ a)
         (h.continuousOn_infected.mono Icc_subset_Ici_self))) fun s hs => ?_).mul
       (h.continuousOn_infected.mono Icc_subset_Ici_self)).neg
     exact (h.one_add_mul_infected_pos ha hb hy0 hs.1).ne'
-  exact eq_mul_exp_integral_of_hasDerivWithinAt hk (fun s hs =>
-    ((h s hs.1).2.1).congr_deriv (by ring)) t ⟨ht, le_rfl⟩
+  exact eq_mul_exp_integral_of_right hk (h.continuousOn_susceptible.mono Icc_subset_Ici_self)
+    (fun s hs => (((h s hs.1).2.1).mono (Ici_subset_Ici.2 hs.1)).congr_deriv (by ring)) t
+    ⟨ht, le_rfl⟩
 
 theorem infected_pos (h : IsSolution b a γ x y z) (ha : 0 ≤ a)
     (hb : ContinuousOn b (Icc 0 1)) (hy0 : 0 < y 0) {t : ℝ} (ht : 0 ≤ t) : 0 < y t := by
