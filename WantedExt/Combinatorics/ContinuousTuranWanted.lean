@@ -27,42 +27,15 @@ public import Mathlib.Analysis.Asymptotics.Theta
 public import Mathlib.Computability.Ackermann
 public import MathlibExt.Combinatorics.ContinuousTuranRectangleAlteration
 
+public import MathlibExt.Combinatorics.ContinuousTuranPlanarIncrement
+public import MathlibExt.Combinatorics.ContinuousTuranProjection
+public import MathlibExt.Combinatorics.ContinuousTuranStaircase
+public import MathlibExt.Combinatorics.ContinuousTuranSuperadditivity
+public import MathlibExt.Combinatorics.ContinuousTuran
 namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- **Rotation and reflection invariance of the continuous Turán number.** For every real
-number $n$ and every set $P \subseteq \mathbb{R}^2$, the value $\operatorname{opx}(n, P)$ does
-not change when $P$ is replaced by its image under the rotation by $90^\circ$,
-$(x, y) \mapsto (-y, x)$, under the reflection $(x, y) \mapsto (-x, y)$, or under the
-reflection $(x, y) \mapsto (x, -y)$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Lemma 2.1
-(`integers-2024-A1-lem-2-1`). -/
-public theorem_wanted opx_rotate_reflect (n : ℝ) (P : Set (ℝ × ℝ)) :
-    opx n ((fun p : ℝ × ℝ => (-p.2, p.1)) '' P) = opx n P ∧
-      opx n ((fun p : ℝ × ℝ => (-p.1, p.2)) '' P) = opx n P ∧
-      opx n ((fun p : ℝ × ℝ => (p.1, -p.2)) '' P) = opx n P
-
-/-- **Superadditivity of the continuous Turán number.** For every set $P \subseteq \mathbb{R}^2$
-and all real numbers $m, n > 0$,
-$\operatorname{opx}(m, P) + \operatorname{opx}(n, P) \le \operatorname{opx}(m + n, P)$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Lemma 2.5
-(`integers-2024-A1-lem-2-5`). -/
-public theorem_wanted opx_superadditive (P : Set (ℝ × ℝ)) {m n : ℝ} (hm : 0 < m) (hn : 0 < n) :
-    opx m P + opx n P ≤ opx (m + n) P
-
-/-- **Increment bound for the continuous Turán number.** Let $P \subseteq \mathbb{R}^2$ and let
-$n, \delta$ be real numbers with $n > 0$ and $0 < \delta < n$. Then the continuous Turán number
-$\mathrm{opx}$ satisfies $\mathrm{opx}(n, P) \le \mathrm{opx}(n + \delta, P)$ and
-$\mathrm{opx}(n + \delta, P) < \mathrm{opx}(n, P) + 3 n \delta$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Lemma 2.6
-(`integers-2024-A1-lem-2-6`). -/
-public theorem_wanted opx_add_lt (P : Set (ℝ × ℝ)) {n δ : ℝ} (hn : 0 < n) (hδ : 0 < δ) (hδn : δ < n)
-:
-    opx n P ≤ opx (n + δ) P ∧ opx (n + δ) P < opx n P + 3 * n * δ
 
 /-- **Continuity of the continuous Turán number.** For every $P \subseteq \mathbb{R}^2$, the
 continuous Turán number $\mathrm{opx}(n, P)$ is a continuous function of $n$ on $(0, \infty)$.
@@ -127,34 +100,6 @@ public theorem_wanted opx_dilate_le {P : Set (ℝ × ℝ)} (hP : P.Finite) {c d 
       ((⌈q * d / c⌉ : ℝ) + 1) ^ 2 *
         opx ((⌈(⌈n / c⌉ : ℝ) / ((⌈q * d / c⌉ : ℝ) + 1)⌉ : ℝ) * c) P
 
-/-- **Continuous Turán number of a horizontal segment.** Let $a, b, c, n$ be real numbers with
-$0 \le c \le n$, and let $P = [a, a + c] \times \{b\}$ be the closed horizontal segment of length
-$c$ at height $b$. Then $\operatorname{opx}(n, P) = cn$.
-
-The hypothesis $n \ge c$ is missing from the paper, whose lower-bound construction
-$(0, c) \times (0, n) \subseteq [0, n]^2$ uses it: for $0 < n < c$ no subset of $[0, n]^2$ contains
-$P$, so $\operatorname{opx}(n, P) = n^2 \ne cn$ (for example $c = 2$ and $n = 1$).
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Theorem 4.1
-(`integers-2024-A1-thm-4-1`). -/
-public theorem_wanted opx_horizontal_segment {a b c n : ℝ} (hc : 0 ≤ c) (hcn : c ≤ n) :
-    opx n (Set.Icc a (a + c) ×ˢ {b}) = c * n
-
-/-- **Continuous Turán number of a diagonal segment.** Let $a, b, n$ be real numbers with
-$0 < a \le n$ and $0 < b \le n$, and let $P$ be the closed segment from $(0, 0)$ to $(a, b)$.
-Then the continuous Turán number satisfies $\operatorname{opx}(n, P) = (a + b)n - ab$.
-
-The hypotheses $a \le n$ and $b \le n$ are missing from the paper, whose lower-bound construction
-$(0, a) \times (0, n) \cup (0, n) \times (0, b) \subseteq [0, n]^2$ uses them: for
-$0 < n < \max(a, b)$ no subset of $[0, n]^2$ contains $P$, so $\operatorname{opx}(n, P) = n^2$
-(for example $a = b = 2$ and $n = 1$, where $(a + b)n - ab = 0 \ne 1$).
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Theorem 4.2
-(`integers-2024-A1-thm-4-2`). -/
-public theorem_wanted opx_diagonal_segment {a b n : ℝ} (ha : 0 < a) (hb : 0 < b) (han : a ≤ n) (hbn
-: b ≤ n) :
-    opx n (segment ℝ ((0 : ℝ), (0 : ℝ)) (a, b)) = (a + b) * n - a * b
-
 /-- **Open patterns have quadratic continuous Turán number.** For every nonempty open set
 $P \subseteq \mathbb{R}^2$, $\operatorname{opx}(n, P) = \Theta(n^2)$ as the real number $n$ tends
 to infinity.
@@ -210,20 +155,6 @@ public theorem_wanted opx_equal_sign_isTheta {s c : ℝ} (hs : 0 < s) (hc : 0 < 
     (fun n : ℝ => opx n (Set.Icc 0 s ×ˢ {c, 2 * c})) =Θ[Filter.atTop]
       (fun n : ℝ => s ^ (1 / 2 : ℝ) * n ^ (3 / 2 : ℝ))
 
-/-- **Lower bound on the volume of a staircase region.** Let $t$ be a natural number and let
-$c, n$ be real numbers with $c \ge 0$ and $ct \le n$. Let $X \subseteq \mathbb{R}^t$ be the set of
-points $y = (y_0, \dots, y_{t-1})$ such that $y_i < n - ic$ for every $i$, $y_{i+1} + c < y_i$ for
-every $i < t - 1$, and $y_{t-1} > 0$ if $t \ge 1$. Then the $t$-dimensional Lebesgue measure of
-$X$ is at least $(n/t - c)^t$, where $n/t$ is read as $0$ when $t = 0$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Lemma 4.8
-(`integers-2024-A1-lem-4-8`), the explicit bound. -/
-public theorem_wanted volume_staircase_simplex_ge {t : ℕ} {c n : ℝ} (hc : 0 ≤ c)
-    (hn : c * t ≤ n) :
-    ENNReal.ofReal ((n / t - c) ^ t) ≤
-      MeasureTheory.volume {y : Fin t → ℝ | (∀ i : Fin t, y i < n - (i : ℕ) * c) ∧
-        (∀ i : Fin t, (i : ℕ) + 1 = t → 0 < y i) ∧
-        ∀ i j : Fin t, (j : ℕ) = (i : ℕ) + 1 → y j + c < y i}
 
 /-- **Upper bound for stacked horizontal segments.** Let $t \ge 2$ be a natural number, let
 $s, c > 0$ be real numbers, and let $P_{s,t,c} = [0, s] \times \{c, 2c, \dots, tc\}$ be the union
@@ -555,16 +486,6 @@ Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article 
 public theorem_wanted opxD_continuousOn {d : ℕ} (P : Set (Fin d → ℝ)) :
     ContinuousOn (fun n => opxD d n P) (Set.Ioi 0)
 
-/-- **Projection bound for the d-dimensional continuous Turán number.** Let $d$ be a natural
-number, $n$ a real number and $P \subseteq \mathbb{R}^{d+1}$, and let $\Pr(P)$ be the subset of
-$\mathbb{R}^d$ obtained by dropping the last coordinate of every point of $P$. Writing
-$\mathrm{opx}(n, Q, k)$ for the $k$-dimensional continuous Turán number, we have
-$n \cdot \mathrm{opx}(n, \Pr(P), d) \le \mathrm{opx}(n, P, d + 1)$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Lemma 5.5
-(`integers-2024-A1-lem-5-5`); `Pr(P)` as defined before it. -/
-public theorem_wanted mul_opxD_init_le {d : ℕ} (n : ℝ) (P : Set (Fin (d + 1) → ℝ)) :
-    n * opxD d n (Fin.init '' P) ≤ opxD (d + 1) n P
 
 /-- **Patterns with a constant last coordinate.** Let $P \subseteq \mathbb{R}^{d+1}$ be a set
 whose points all have the same last coordinate, and let $\mathrm{Pr}(P) \subseteq \mathbb{R}^d$ be

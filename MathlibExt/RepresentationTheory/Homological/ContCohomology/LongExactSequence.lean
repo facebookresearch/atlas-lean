@@ -22,14 +22,21 @@ short exact sequence of complexes of `k`-modules
 continuous cohomology, and the long exact sequence
 `⋯ → Hⁱ(X₁) → Hⁱ(X₂) → Hⁱ(X₃) → Hⁱ⁺¹(X₁) → ⋯`.
 
-The names follow Mathlib's `groupCohomology` API:
+The main declarations:
 * `ContinuousCohomology.toModuleCatHomologyIso`: the underlying module of `Hⁿ(G, A)` is the
   homology of the forgotten cochain complex;
 * `ContinuousCohomology.δ`: the connecting map;
 * `ContinuousCohomology.mapShortComplex₁/₂/₃` and their exactness `mapShortComplex₁_exact`, …;
 * `ContinuousCohomology.epi_δ_of_isZero`, `mono_δ_of_isZero`, `isIso_δ_of_isZero`.
 
-The connecting map is a map of underlying modules; `TopModuleCat k` is not abelian.
+Except for `toModuleCatHomologyIso`, this interface mirrors Mathlib's long exact sequence of group
+cohomology (`Mathlib/RepresentationTheory/Homological/GroupCohomology/LongExactSequence.lean`):
+the names and statement shapes of `δ`, `mapShortComplex₁/₂/₃`, their exactness lemmas and
+`epi_δ_of_isZero`, `mono_δ_of_isZero`, `isIso_δ_of_isZero`, and the wording of the comments on
+`δ`, the short complexes and their exactness, follow that file. The definitions and proofs here
+are different: they transport the snake-lemma sequence of the forgotten cochain complexes along
+`toModuleCatHomologyIso`. The connecting map is a map of underlying modules; `TopModuleCat k` is
+not abelian in general.
 -/
 
 @[expose] public section

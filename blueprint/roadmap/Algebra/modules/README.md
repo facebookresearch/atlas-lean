@@ -11,3 +11,7 @@ Modules over rings and semirings: linear maps and equivalences, submodules and t
 - [Baer's criterion for injective modules](baer-criterion.md)
 - [Range of a linear map as a subspace of its target](range-linear-map.md)
 - [Quotient module](quotient-module.md)
+- [First isomorphism theorem for modules](first-isomorphism-theorem-modules.md)
+- [Torsion submodule](torsion-submodule.md)
+- [Structure theorem for finitely generated modules over a principal ideal domain, invariant factor form](structure-theorem-invariant-factor-form.md)
+- [Uniqueness of the rank and the invariant factors over a principal ideal domain](uniqueness-of-invariant-factors.md)
