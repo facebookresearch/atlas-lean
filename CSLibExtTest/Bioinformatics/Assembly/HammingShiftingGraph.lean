@@ -8,8 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import CSLibExt.Bioinformatics.Assembly.HammingShiftingGraph
-import Mathlib.Algebra.BigOperators.Fin
+import CSLibExt.Bioinformatics.Assembly.HammingShiftingGraph
 
 /-!
 # Tests for Hamming-shifting graphs and minimizer detection
@@ -61,7 +60,8 @@ private def disrupted {L : ℕ} (r₁ r₂ : Fin L → Bool) (k : ℕ) : ℕ :=
   hammingDist (fun i : Fin (L + 1 - k) ↦ fun j : Fin k ↦ r₁ ⟨i.val + j.val, by omega⟩)
     (fun i j ↦ r₂ ⟨i.val + j.val, by omega⟩)
 
--- Two differing one-letter windows become just one differing two-letter window.
+-- This refutes the count-order premise `t₁ ≤ t₂` for arbitrary overlaps, not the conditional
+-- probability inequality: here both window lengths have zero undisrupted windows.
 example : disrupted (L := 2) (fun _ ↦ false) (fun _ ↦ true) 1 = 2 ∧
     disrupted (L := 2) (fun _ ↦ false) (fun _ ↦ true) 2 = 1 := by decide
 
@@ -83,7 +83,8 @@ example : multiMinimizerDetectProb (fun _ : Fin 2 ↦ (1 : ℝ)) = 1 := by
 private noncomputable def twoRounds (i : Fin 2) : ℝ := if i = 0 then 1 / 4 else 1 / 2
 
 example : multiMinimizerDetectProb twoRounds = 5 / 8 := by
-  norm_num [multiMinimizerDetectProb, Fin.prod_univ_two, twoRounds]
+  norm_num [multiMinimizerDetectProb, Finset.univ_fin2,
+    Finset.prod_pair (by decide : (0 : Fin 2) ≠ 1), twoRounds]
 
 example : 1 - (1 - twoRounds 0) ^ 2 < multiMinimizerDetectProb twoRounds := by
   apply multiMinimizerDetectProb_strict
@@ -95,7 +96,24 @@ example : 1 - (1 - twoRounds 0) ^ 2 < multiMinimizerDetectProb twoRounds := by
 
 example : 1 - (1 - (1 : ℝ) / 4) ^ 2 <
     multiMinimizerDetectProb (fun i : Fin 2 ↦ if i = 0 then (1 : ℝ) / 4 else 1) := by
-  norm_num [multiMinimizerDetectProb, Fin.prod_univ_two]
+  norm_num [multiMinimizerDetectProb, Finset.univ_fin2,
+    Finset.prod_pair (by decide : (0 : Fin 2) ≠ 1)]
+
+-- A one-round family is automatically independent. Its union is the original event, with any
+-- measurable probability (not just probability zero or one).
+open MeasureTheory ProbabilityTheory in
+example {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (B : Set Ω) (hB : MeasurableSet B) : μ B =
+      ENNReal.ofReal (multiMinimizerDetectProb (fun _ : Fin 1 ↦ (μ B).toReal)) := by
+  have hi : iIndepSet (fun _ : Fin 1 ↦ B) μ :=
+    (iIndepSet_iff_iIndepSets_singleton (fun _ ↦ hB)).2 iIndepSets.of_subsingleton
+  simpa only [Set.iUnion_const] using measure_iUnion_eq_multiMinimizerDetectProb (fun _ ↦ hB) hi
+
+-- The second of two rounds simultaneously maximizes length (3 versus 2) and disruption (2 vs 1).
+example : 1 - (1 - minimizerShareProb 7 3 1 2) ^ 2 ≤
+    multiMinimizerDetectProb (fun i : Fin 2 ↦ minimizerShareProb 7 (2 + i.val) 1 (1 + i.val)) :=
+  multiMinimizerDetectProb_lower_bound_of_max_k (k := fun i : Fin 2 ↦ 2 + i.val)
+    (t := fun i ↦ 1 + i.val) 1 (by decide) (by decide) (by decide) (by decide)
 
 example (p : Fin 20 → ℝ) (hp : ∀ i, p i ∈ Set.Icc 0 1) (j : Fin 20)
     (hj : ∀ i, p j ≤ p i) (h : p j = 3 / 20) : 961 / 1000 < multiMinimizerDetectProb p := by

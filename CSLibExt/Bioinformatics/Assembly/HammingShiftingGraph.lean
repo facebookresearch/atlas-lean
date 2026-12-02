@@ -9,8 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Combinatorics.SimpleGraph.Basic
-public import Mathlib.Data.Int.Interval
 public import Mathlib.InformationTheory.Hamming
+public import Mathlib.Probability.Independence.Basic
 
 /-!
 # Hamming-shifting graphs and multi-minimizer edge detection
@@ -147,9 +147,13 @@ theorem hammingGraph_le_hammingShiftingGraph (d : ℕ) (R : Set (Fin L → α)) 
 edge weight of Liu and Li is `3 * m + o`, not the mismatching distance `m + o`. -/
 def compressionWeight (m o : ℕ) : ℕ := 3 * m + o
 
-/-- For natural `L,k,s,t`, the single-round model of Liu and Li (Hypothesis 1 and Corollary 1)
-is `((L-k+1-(s+t))/(L-k+1))²` in real arithmetic. Its intended domain is `1 ≤ k ≤ L` and
-`s+t ≤ L-k+1`: of the `L-k+1` windows, `s+t` are offset or disrupted. -/
+/-- For natural `L,k,s,t` with `1 ≤ k ≤ L` and `s+t ≤ L-k+1`, Liu and Li's Hypothesis 1 gives
+each of a read's `L-k+1` windows probability `1/(L-k+1)` of being its smallest `k`-mer.
+Corollary 1 models sharing by `((L-k+1-(s+t))/(L-k+1))²`, the square of the fraction of windows
+neither offset nor disrupted. This definition returns that real expression; uniformity in each
+read does not imply the square under one shared random ordering. For example, `{a,b}` and `{a,c}`
+with distinct symbols have the same minimum exactly when `a` is first among all three: under a
+uniform ordering this has probability `1/3`, not `(1/2)²`. -/
 noncomputable def minimizerShareProb (L k s t : ℕ) : ℝ :=
   (((L : ℝ) - k + 1 - (s + t)) / (L - k + 1 : ℝ)) ^ 2
 
@@ -199,6 +203,27 @@ independent and `p i ∈ [0,1]` are their detection probabilities, this models d
 one round (Liu and Li, Proposition 1). Zero rounds give zero. -/
 noncomputable def multiMinimizerDetectProb {n : ℕ} (p : Fin n → ℝ) : ℝ := 1 - ∏ i, (1 - p i)
 
+open MeasureTheory ProbabilityTheory in
+/-- On a probability space with measure `μ`, let `A i` be a measurable detection event for each
+of `n` rounds. If the events are mutually independent, the probability of detection in at least
+one round is `multiMinimizerDetectProb` applied to their real probabilities, converted to `ℝ≥0∞`.
+This includes the empty family (`n = 0`), whose union has probability zero. -/
+theorem measure_iUnion_eq_multiMinimizerDetectProb {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    [IsProbabilityMeasure μ] {n : ℕ} {A : Fin n → Set Ω} (hm : ∀ i, MeasurableSet (A i))
+    (hi : iIndepSet A μ) : μ (⋃ i, A i) =
+      ENNReal.ofReal (multiMinimizerDetectProb (fun i ↦ (μ (A i)).toReal)) := by
+  have hc : μ (⋂ i, (A i)ᶜ) = ∏ i, μ (A i)ᶜ := by
+    apply ((iIndepSet_iff_iIndep _ _).mp hi).iIndepSets'.meas_iInter
+    exact fun i ↦ (MeasurableSpace.measurableSet_generateFrom (Set.mem_singleton _)).compl
+  rw [← Set.compl_iUnion, prob_compl_eq_one_sub (.iUnion hm)] at hc
+  have hr := congrArg ENNReal.toReal hc
+  simp only [ENNReal.toReal_prod, prob_compl_eq_one_sub (hm _),
+    ENNReal.toReal_sub_of_le prob_le_one ENNReal.one_ne_top, ENNReal.toReal_one] at hr
+  rw [← ENNReal.ofReal_toReal (measure_ne_top μ (⋃ i, A i))]
+  congr 1
+  unfold multiMinimizerDetectProb
+  linarith
+
 /-- For probabilities `p i ∈ [0,1]` and a minimum index `j : Fin n` (`p j ≤ p i` for all `i`,
 hence `n > 0` by the existence of `j`), independent-round detection is at least `1-(1-p j)^n`.
 This is the non-strict form of Liu and Li's Proposition 1. -/
@@ -207,6 +232,19 @@ theorem multiMinimizerDetectProb_lower_bound {n : ℕ} (p : Fin n → ℝ) (hp :
   apply sub_le_sub_left
   simpa using Finset.prod_le_prod₀ (s := Finset.univ) (fun i _ ↦ sub_nonneg.mpr (hp i).2)
     (fun i _ ↦ sub_le_sub_left (hj i) 1)
+
+/-- For `n` rounds with common read length `L` and offset `s`, suppose `1 ≤ k i ≤ L` and
+`s+t i ≤ L-k i+1` for every `i`. If `j : Fin n` maximizes both `k` and `t` (so `n > 0`), its
+modeled sharing probability `p j` is a minimum, and the independent-round detection formula
+for `p i = minimizerShareProb L (k i) s (t i)` is at least `1-(1-p j)^n`. -/
+theorem multiMinimizerDetectProb_lower_bound_of_max_k {n L s : ℕ} {k t : Fin n → ℕ} (j : Fin n)
+    (hk : ∀ i, 1 ≤ k i ∧ k i ≤ L) (hb : ∀ i, s + t i ≤ L - k i + 1)
+    (hkmax : ∀ i, k i ≤ k j) (htmax : ∀ i, t i ≤ t j) :
+    1 - (1 - minimizerShareProb L (k j) s (t j)) ^ n ≤
+      multiMinimizerDetectProb (fun i ↦ minimizerShareProb L (k i) s (t i)) := by
+  apply multiMinimizerDetectProb_lower_bound _ (fun i ↦ minimizerShareProb_bounds (hk i) (hb i)) j
+  intro i
+  exact minimizerShareProb_antitone ⟨(hk i).1, hkmax i, (hk j).2⟩ (hb i) (hb j) (htmax i)
 
 /-- For probabilities `p i ∈ [0,1]` and a minimum index `j : Fin n` (so `n > 0` and `p j ≤ p i`
 for every `i`), if some `p i > p j`, independent-round detection is strictly above `1-(1-p j)^n`.
