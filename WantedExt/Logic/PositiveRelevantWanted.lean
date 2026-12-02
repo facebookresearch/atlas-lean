@@ -22,20 +22,17 @@ public section
 
 namespace MathlibExt.Logic.PositiveRelevant
 
-/-- Every formula valid throughout the corresponding class of Routley–Meyer frames is
-Hilbert-derivable. This is the completeness direction, not just correspondence on one frame. -/
-public theorem_wanted complete (L : System) :
+/-- For TWJ⁺, C⁺, T⁺ and R⁺: every formula valid throughout the indicated structural class
+is Hilbert-derivable (§2.2). For TWJ⁺ this is the completeness half of the article's
+soundness-and-completeness statement. No completeness assertion is made here for the
+right-normal subclass used to prove positive E⁺ soundness. -/
+public theorem_wanted complete_of_ne_e (L : System) (hne : L ≠ .e) :
     classLogic.{0} (fun F => F.ForSystem L) ⊆ L.logic
 
 /-- For B⁺, validity on *all* Routley–Meyer frames implies derivability from the basic
 schemes and rules. No TWJ⁺ relational laws are assumed. -/
 public theorem_wanted basic_complete :
     classLogic.{0} (fun _ => True) ⊆ {a | BasicDerives a}
-
-/-- Necessity of the E right-normal condition in Proposition 2.7 for the two-scheme
-positive presentation: in an E⁺-validating frame, each point lies in its product with N. -/
-public theorem_wanted e_rightNormal {K : Type*} (F : Frame K)
-    (h : ∀ a, Derives .e a → F.Valid a) : ∀ x, ∃ n ∈ F.normal, F.rel x n x
 
 /-- The last three extensions in the positive hierarchy each separate theorem sets.
 The non-strict inclusions are `system_inclusions`. -/

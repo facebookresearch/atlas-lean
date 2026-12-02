@@ -143,7 +143,8 @@ private theorem rightNormal_of_assertion (h : F.ValidScheme .assertion) (x : K) 
   exact ⟨n, hn, exchange_of_valid F h hr⟩
 
 /-- Except at the E⁺ stage, validity of the Hilbert theorems forces each of the defining frame
-laws. At the R⁺ stage the right normal witness follows from exchange. -/
+laws. For R⁺ the right normal witness follows from assertion via exchange; positive E⁺ alone
+does not force it. -/
 theorem forSystem_iff_of_ne_e {L : System} (hne : L ≠ .e) :
     F.ForSystem L ↔ ∀ a, Derives L a → F.Valid a := by
   constructor

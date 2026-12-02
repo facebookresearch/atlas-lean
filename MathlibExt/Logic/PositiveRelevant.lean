@@ -14,10 +14,15 @@ public import Mathlib.Data.Set.Basic
 /-!
 # Positive relevant logics and Routley–Meyer frames
 
-The positive language here has no constants, negation or fusion. The Hilbert systems are
-specified syntactically; their frame classes are specified independently by ternary relation
-laws. In a semilattice frame the *derived frame preorder is equality*, not the semilattice
-order. In particular, propositional letters may denote arbitrary subsets of a semilattice.
+The positive language here has no constants, negation or fusion. In §2.1, footnote 2,
+Knudstorp distinguishes the two positive E schemes from `(t → a) → a` in a language with
+Ackermann's constant `t`, interpreted in §2.2 by the normal points. The row labeled “E axiom”
+in Proposition 2.7 does not give a converse for the positive pair on arbitrary frames: with
+`x · y = {y}` and a single normal point on a two-point frame, E⁺ is valid but `x ∈ x · N`
+fails at the nonnormal point.
+
+In a semilattice frame the *derived frame preorder is equality*, not the semilattice order.
+In particular, propositional letters may denote arbitrary subsets of a semilattice.
 
 Source: S. B. Knudstorp, *Undecidability in relevant logic*, §2.1–2.2, in particular
 Definitions 2.1–2.5, Proposition 2.7, Definition 2.8 and Example 2.10
@@ -200,7 +205,8 @@ def Prefix : Prop := ∀ ⦃x y u z w⦄, F.rel x y u → F.rel u z w → ∃ v,
 /-- `(x · y) · z ⊆ y · (x · z)` (suffixing). -/
 def Suffix : Prop := ∀ ⦃x y u z w⦄, F.rel x y u → F.rel u z w → ∃ v, F.rel x z v ∧ F.rel y v w
 
-/-- The independent structural conditions of Proposition 2.7, as needed for each extension. -/
+/-- Structural classes sufficient for soundness. For E⁺ the right normal witness is an extra
+restriction on frames, not a consequence of validating the two positive E schemes. -/
 structure ForSystem (L : System) : Prop where
   syll : F.Syll
   prefixing : F.Prefix
@@ -289,7 +295,8 @@ theorem valid_of_derives {L : System} (h : ∀ s, L.includes s → F.ValidScheme
   | mp _ _ ha hab => exact fun V n hn => (F.valid_imp_iff _ _).1 hab V n (ha V n hn)
   | adj _ _ ha hb => exact fun V n hn => ⟨ha V n hn, hb V n hn⟩
 
-/-- Soundness for each Hilbert system on its corresponding class of frames. -/
+/-- Each Hilbert system is sound on its stated structural class. This direction does not
+require that every frame validating the system belong to that class. -/
 theorem sound {L : System} (h : F.ForSystem L) {a : Formula} (d : Derives L a) : F.Valid a :=
   F.valid_of_derives (F.validScheme_of_forSystem h) d
 
