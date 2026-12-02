@@ -43,7 +43,7 @@ its recurrence-risk ratio, `logAdditiveRecurrenceRatio k₀ k₁ k₂ p β`, whi
   `k = (0, 1, 0)`, or full siblings, `k = (1/4, 1/2, 1/4)`), and finitely many independent loci
   `i` with allele frequencies `p_i ∈ [0, 1]` and risks `c_i · e^(β_i · g) ≤ 1` with `c_i > 0`:
   1. the familial relative risk of the loci together is the product `∏ᵢ λ_i` of the locus ratios
-     (by `recurrenceRatio_pi`), so that the log familial relative risks add;
+     (by `recurrenceRatio_pi`);
   2. each locus has `ln λ_i = p_i · (1 - p_i) · β_i² + O(β_i³)` as `β_i → 0`;
   3. for square-integrable estimates `β̂_i` with mean `β_i` and variance `τ_i²` (standard error
      `τ_i`), all on one probability space, `β̂_i² - τ_i²` has mean `β_i²`;
