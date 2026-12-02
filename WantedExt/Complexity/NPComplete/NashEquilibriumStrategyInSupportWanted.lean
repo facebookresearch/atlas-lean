@@ -67,7 +67,9 @@ abbrev RatCode := (ℕ × ℕ) × ℕ
 noncomputable def ratValue (r : RatCode) : ℝ := ((r.1.1 : ℝ) - r.1.2) / r.2
 
 /-- An instance: the numbers `m₁` and `m₂` of pure strategies, the payoff matrices `R` and `C`
-(each a list of `m₁` rows of `m₂` entries), and the pure strategy `s` of player 1. -/
+(each a list of rows of `RatCode` entries, `m₁` rows of `m₂` entries in a well-formed
+instance), and the number `s`, which is a pure strategy of player 1 (`s < m₁`) in a well-formed
+instance. -/
 abbrev NashEquilibriumStrategyInSupportInstance :=
   ℕ × ℕ × List (List RatCode) × List (List RatCode) × ℕ
 

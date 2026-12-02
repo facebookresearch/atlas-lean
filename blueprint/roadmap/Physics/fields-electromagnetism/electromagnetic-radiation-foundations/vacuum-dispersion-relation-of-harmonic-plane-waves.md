@@ -13,6 +13,8 @@ The names radio, microwave, infrared, visible light and so on are conventional b
 ## Depends on
 
 - [Maxwell's equations in a homogeneous linear medium](../../waves-and-acoustics/rectangular-waveguides/maxwell-equations-in-a-homogeneous-linear-medium.md)
+- [Wavelength λ = 2π/k of a wavenumber k](../../waves-and-acoustics/frequency-wavenumber-and-wavelength/wavelength.md)
+- [Frequency ν = ω/(2π) of an angular frequency ω](../../waves-and-acoustics/frequency-wavenumber-and-wavelength/frequency.md)
 
 ## Proof depends on
 

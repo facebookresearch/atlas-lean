@@ -1,27 +1,35 @@
 # Basic
 
+## CNF
+
+- [Transitivity of resolution derivability](trans.md)
+
+## CDCL
+
+- [Trail Entry](trail-entry.md)
+- [Lit](lit.md)
+- [Literal false on a trail](falsifies.md)
+- [Variable assigned by a trail](assigns.md)
+- [State](state.md)
+- [Initial](initial.md)
+- [Resolution on a literal](resolve-on.md)
+- [Literals of the resolution on a literal](mem-resolve-on.md)
+- [Resolution on a literal preserves derivability](resolution-derivable-resolve-on.md)
+- [Justified propagations on a trail](reasons-valid.md)
+- [Soundness invariant of CDCL](invariant.md)
+- [Justified propagations after dropping newest entries](of-append.md)
+- [Literals false on a longer trail](of-cons.md)
+- [Not satisfies of falsifies](not-satisfies-of-falsifies.md)
+- [A satisfying assignment satisfies a decision-free justified trail](satisfies.md)
+- [The soundness invariant holds at the initial state](invariant-initial.md)
+- [CDCL transitions preserve the soundness invariant](step-2.md)
+- [The soundness invariant is preserved along runs](refl-trans-gen.md)
+- [Reachable states satisfy the soundness invariant](invariant-of-reachable.md)
+- [Clauses of reachable states are resolution-derivable](resolution-derivable-of-reachable.md)
+- [Soundness of CDCL when the empty clause is present](not-cnf-sat-of-reachable-nil-mem.md)
+- [Soundness of CDCL at an empty conflict clause](not-cnf-sat-of-reachable-conflict-nil.md)
+- [Soundness of CDCL at a decision-free conflict](not-cnf-sat-of-reachable-conflict.md)
+
 ## [Trans to Refl Trans Gen](part-01/README.md)
 
 - [Step](part-01/step.md)
-
-## [Args Step to Task](part-06/README.md)
-
-- [Softmax](part-06/softmax.md)
-- [Attention Weights](part-06/attention-weights.md)
-- [Attn](part-06/attn.md)
-- [Attn perm](part-06/attn-perm.md)
-- [Operator](part-06/operator.md)
-- [Task](part-06/task.md)
-
-## [Well Formed to Result Executes iff result Mtr](part-07/README.md)
-
-- [Well Formed](part-07/well-formed-2.md)
-- [Apply](part-07/apply.md)
-- [Result](part-07/result.md)
-- [To LTS](part-07/to-lts.md)
-- [Executes iff mtr](part-07/executes-iff-mtr.md)
-- [To Result LTS](part-07/to-result-lts.md)
-
-## [Valid Plan to Basic](part-08/README.md)
-
-- [Valid Plan](part-08/valid-plan.md)

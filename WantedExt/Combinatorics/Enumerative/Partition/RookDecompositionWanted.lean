@@ -31,6 +31,7 @@ public import MathlibExt.Combinatorics.Enumerative.Partition.RookParityFive
 public import MathlibExt.Combinatorics.Enumerative.Partition.RookParityThree
 public import MathlibExt.Combinatorics.Enumerative.Partition.RookPeriodicity
 public import MathlibExt.Analysis.SpecialFunctions.QPochhammer
+public import MathlibExt.Combinatorics.Enumerative.Partition.RookThreeFormula
 
 namespace MetaMathlibExt
 
@@ -101,29 +102,6 @@ public theorem_wanted maxRookPartitionCount_five_genFun :
         5 * X ^ 7 - 5 * X ^ 8 - 10 * X ^ 9 - 7 * X ^ 10 - 5 * X ^ 11 + 4 * X ^ 13 +
         6 * X ^ 14 + 7 * X ^ 15 + 2 * X ^ 17 - 4 * X ^ 18 - X ^ 19 - X ^ 20 - X ^ 21 +
         X ^ 22 - X ^ 23 + X ^ 24)
-
-/-- **Quasi-polynomial formula for partitions with max-rook number 3.** Let $R_3(n)$ be the number
-of partitions of $n$ with max-rook number $3$. For every natural number $m$ and every
-$a \in \{0, 1, 2\}$ with $3m + a > 9$, $R_3(3m + a)$ equals $6m^2 - 15m + 7$, $6m^2 - 11m + 2$
-or $6m^2 - 7m - 1$ according as $a = 0$, $a = 1$ or $a = 2$.
-
-Source: N. Guru Sharan, *Rook Decomposition of the Partition Function*,
-Journal of Integer Sequences 29 (2026), Article 26.2.6, Theorem 6, first part
-(`jis-2026-26.2.6-thm-6`). -/
-public theorem_wanted maxRookPartitionCount_three_formula (m : ℕ) (a : Fin 3)
-    (h : 9 < 3 * m + (a : ℕ)) :
-    (maxRookPartitionCount 3 (3 * m + (a : ℕ)) : ℤ) =
-      6 * (m : ℤ) ^ 2 + ![-15, -11, -7] a * m + ![7, 2, -1] a
-
-/-- **Asymptotic growth of $R_3(n)$.** Let $R_3(n)$ be the number of partitions of $n$ with
-max-rook number $3$. Then $R_3(n) \sim \frac{2}{3} n^2$ as $n \to \infty$.
-
-Source: N. Guru Sharan, *Rook Decomposition of the Partition Function*,
-Journal of Integer Sequences 29 (2026), Article 26.2.6, Corollary 7
-(`jis-2026-26.2.6-cor-7`). -/
-public theorem_wanted maxRookPartitionCount_three_isEquivalent :
-    Asymptotics.IsEquivalent Filter.atTop (fun n : ℕ => (maxRookPartitionCount 3 n : ℝ))
-      (fun n => 2 / 3 * (n : ℝ) ^ 2)
 
 /-- **Quasi-polynomial formula for partitions with max-rook number 4.** Let $R_4(n)$ be the number
 of partitions of $n$ with max-rook number $4$. For all natural numbers $m$ and $a$ with

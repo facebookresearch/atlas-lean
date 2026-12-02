@@ -13,4 +13,6 @@
 - [Deadlock states](is-deadlock-state.md)
 - [Feasible DEADLOCK EXPOSURE IN PACKET SWITCHING NETWORKS instances](deadlock-exposure-packet-switching-feasi.md)
 - [DEADLOCK EXPOSURE IN PACKET SWITCHING NETWORKS as a decision problem](deadlock-exposure-packet-switching-dec.md)
+- [DEADLOCK EXPOSURE IN PACKET SWITCHING NETWORKS belongs to NP](deadlock-exposure-packet-switching-mem-n.md)
+- [SAT reduces to DEADLOCK EXPOSURE IN PACKET SWITCHING NETWORKS](sat-dec-poly-many-one-red-deadlock-expos.md)
 - [DEADLOCK EXPOSURE IN PACKET SWITCHING NETWORKS is NP-complete](deadlock-exposure-packet-switching-np-co.md)

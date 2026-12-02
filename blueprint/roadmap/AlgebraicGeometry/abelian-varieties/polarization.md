@@ -1,6 +1,6 @@
 # Polarization
 
-Let $A$ be an [abelian variety](abelian-scheme.md) over a field $k$, with
+Let $A$ be an [abelian variety](abelian-schemes/abelian-scheme.md) over a field $k$, with
 [dual abelian variety](dual-abelian-variety.md) $A^\vee$, and let $\bar k$ be an algebraic closure of
 $k$. For an invertible sheaf $L$ on $A$, let $\varphi_L \colon A \to A^\vee$ be the homomorphism
 classified by the Mumford bundle $m^* L \otimes p^* L^{-1} \otimes q^* L^{-1}$ on $A \times A$ (with $m$
@@ -12,7 +12,7 @@ an isogeny, a polarized abelian variety is a pair $(A, \lambda)$, and $\lambda$ 
 it has degree $1$, that is, if it is an isomorphism. This is not quite the same as requiring
 $\lambda = \varphi_L$ for an ample invertible sheaf $L$ on $A$ itself.
 
-For an abelian scheme $A \to S$ with [dual abelian scheme](dual-abelian-scheme.md) $A^t \to S$, a
+For an abelian scheme $A \to S$ with [dual abelian scheme](abelian-schemes/dual-abelian-scheme.md) $A^t \to S$, a
 polarization is an [isogeny](isogenies-of-abelian-schemes.md) $\lambda \colon A \to A^t$ such that
 for every geometric point $s$ of $S$ there is an ample divisor $D$ on the fibre $A_s$ with
 $\lambda_s = \varphi_D$; it is principal if it is an isomorphism. A polarization is symmetric:
@@ -32,16 +32,16 @@ zero on $A_V$.
 ## Depends on
 
 - [Dual abelian variety](dual-abelian-variety.md), for $A^\vee$ and $\varphi_L$
-- [Dual abelian scheme](dual-abelian-scheme.md), for $A^t$, dual homomorphisms and biduality over a
+- [Dual abelian scheme](abelian-schemes/dual-abelian-scheme.md), for $A^t$, dual homomorphisms and biduality over a
   base
 - [Isogenies of abelian schemes](isogenies-of-abelian-schemes.md), for isogenies and their degrees
-- [Abelian scheme](abelian-scheme.md), for abelian schemes
+- [Abelian scheme](abelian-schemes/abelian-scheme.md), for abelian schemes
 
 ## Proof depends on
 
 - [Dual abelian variety](dual-abelian-variety.md), for $\varphi_L = \varphi_L^\vee \circ \kappa_A$
   (item 4), the symmetry of a polarization over a field
-- [Dual abelian scheme](dual-abelian-scheme.md), for the dual homomorphism $\lambda^t$ and the
+- [Dual abelian scheme](abelian-schemes/dual-abelian-scheme.md), for the dual homomorphism $\lambda^t$ and the
   biduality isomorphism $\kappa$ over $S$, which restrict on the fibres to those of the dual abelian
   varieties
 - [Rigidity lemma](rigidity-lemma.md), for the cohomological flatness $(\pi_V)_* \mathcal{O}_{A_V} =

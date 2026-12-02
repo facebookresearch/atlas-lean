@@ -34,6 +34,7 @@ public import MathlibExt.NumberTheory.CompletelyAdditiveHeightIsGreatestPrimeInd
 public import MathlibExt.NumberTheory.CompletelyAdditiveHeightExistsHeightFunctionWithProfile
 public import MathlibExt.NumberTheory.CompletelyAdditiveHeightSumHeightAsymptotic
 public import MathlibExt.NumberTheory.CompletelyAdditiveHeight.ProfileSimplePole
+public import MathlibExt.NumberTheory.CompletelyAdditiveHeightMatulaMin
 
 namespace MetaMathlibExt
 
@@ -53,22 +54,6 @@ and Inverse Growth*, INTEGERS 26 (2026), Article A116, Proposition 5
 public theorem_wanted matula_isGreatest_level {H : ℕ → ℕ} (hH : IsCompletelyAdditiveNat H)
     (hM : ∀ i, 1 ≤ i → H (nthPrimeOne i) = H i + 1) {n : ℕ} (hn : 4 ≤ n) :
     IsGreatest {m : ℕ | 0 < m ∧ H m = n} (matulaMax n)
-
-/-- **Smallest number at a given Matula height.** Write $p_i$ for the $i$-th prime, indexed from
-one ($p_1 = 2$), and let $H$ be a function from the natural numbers to themselves that is
-completely additive on the positive integers and satisfies $H(p_i) = H(i) + 1$ for every $i \ge 1$
-(Matula's height function). Then for every $n > 1$ the smallest positive integer $m$ with
-$H(m) = n$ is $3 \cdot 5^{(n-2)/3}$ if $n \equiv 2 \pmod 3$, $5^{n/3}$ if $n \equiv 0 \pmod 3$, and
-$9 \cdot 5^{(n-4)/3}$ if $n \equiv 1 \pmod 3$.
-
-Source: Hartosh Singh Bal, *Completely Additive Height Functions: Profile Laws, Matula Bounds,
-and Inverse Growth*, INTEGERS 26 (2026), Article A116, Proposition 6
-(`integers-2026-A116-prop-6`). -/
-public theorem_wanted matula_isLeast_level {H : ℕ → ℕ} (hH : IsCompletelyAdditiveNat H)
-    (hM : ∀ i, 1 ≤ i → H (nthPrimeOne i) = H i + 1) {n : ℕ} (hn : 1 < n) :
-    IsLeast {m : ℕ | 0 < m ∧ H m = n}
-      (if n % 3 = 2 then 3 * 5 ^ ((n - 2) / 3)
-        else if n % 3 = 0 then 5 ^ (n / 3) else 9 * 5 ^ ((n - 4) / 3))
 
 /-- **Rosser–Schoenfeld bounds for the $k$-th prime.** Write $p_k$ for the $k$-th prime, indexed
 from one ($p_1 = 2$). There is a natural number $k_0$ such that every $k \ge k_0$ satisfies
@@ -153,26 +138,6 @@ public theorem_wanted heightProfile_identification {H : ℕ → ℕ} (hH : IsHei
       Asymptotics.IsEquivalent atTop
         (fun x : ℝ => (∑ k ∈ Finset.Icc 1 ⌊x⌋₊, {p : ℕ | p.Prime ∧ H p = k}.ncard : ℝ))
         (fun x : ℝ => A / r * x ^ r)
-
-/-- **Inverting a polynomial profile.** Let $\pi : \mathbb{N} \to \mathbb{N}$ be a sequence with
-cumulative profile $\Pi_k = \sum_{j=1}^{k} \pi_j$, let $k(i)$ be its block index (the least $k$
-with $i \le \Pi_k$, and $0$ if there is none), let $H_{\mathrm{seq}}$ be its canonical sequential
-realization, and write $p_i$ for the $i$-th prime, indexed from one. Let $C > 0$ and $\alpha > 0$
-be real numbers with $\Pi_k \sim C k^\alpha$ as $k \to \infty$. Then $k(i) \sim (i/C)^{1/\alpha}$
-as $i \to \infty$, and $H_{\mathrm{seq}}(p_i) = k(i)$ for every $i \ge 1$.
-
-The paper also assumes that $\Pi_k$ is eventually strictly increasing; that hypothesis is dropped
-here, since $\Pi$ is nondecreasing, which suffices.
-
-Source: Hartosh Singh Bal, *Completely Additive Height Functions: Profile Laws, Matula Bounds,
-and Inverse Growth*, INTEGERS 26 (2026), Article A116, Lemma 4 (`integers-2026-A116-lem-4`). -/
-public theorem_wanted seqHeightIndex_isEquivalent {π : ℕ → ℕ} {C α : ℝ} (hC : 0 < C)
-    (hα : 0 < α)
-    (hcum : Asymptotics.IsEquivalent atTop (fun k : ℕ => (profilePartialSum π k : ℝ))
-      (fun k : ℕ => C * (k : ℝ) ^ α)) :
-    Asymptotics.IsEquivalent atTop (fun i : ℕ => (seqHeightIndex π i : ℝ))
-        (fun i : ℕ => ((i : ℝ) / C) ^ (1 / α)) ∧
-      ∀ i, 1 ≤ i → canonicalSeqHeight π (nthPrimeOne i) = seqHeightIndex π i
 
 /-- **A logarithmic-integral sum.** For every real $\beta > 0$,
 $$\sum_{i=2}^{m} \frac{i^{\beta - 1}}{\log i} \sim \frac{m^\beta}{\beta \log m}$$
