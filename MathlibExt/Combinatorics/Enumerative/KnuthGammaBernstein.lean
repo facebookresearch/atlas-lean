@@ -44,6 +44,8 @@ have the parity of their indices on the summation interval and `-1 < v.re`.
   `p = q = id` of equation (38).
 * I. Gradshteyn and I. Ryzhik, *Table of Integrals, Series, and Products*, 7th edition,
   Elsevier, 2007, entry 3.621.5 (the beta integral credited in Adegoke's Lemma 1).
+* Adegoke, Theorem 17, second identity (p. 19): evaluating equation (44) at $x = 2$
+  corresponds to evaluating the Bernstein form (50) at $x = 1/2$ and multiplying by $2^n$.
 -/
 
 namespace MetaMathlibExt
@@ -503,6 +505,36 @@ public theorem sum_choose_two_mul_inv_gammaBinom (n : ℕ) (v : ℝ) (hv : -1 < 
   · intro k hk hkn
     have hlt : k < n := lt_of_le_of_ne (Nat.le_of_lt_succ (mem_range.mp hk)) hkn
     rw [zero_pow (Nat.sub_ne_zero_of_lt hlt), mul_zero]
+
+/-- **Binomial transform of generalized central binomial ratios.**
+Write $\binom{u}{w} = \Gamma(u+1)/(\Gamma(w+1)\Gamma(u-w+1))$ for the generalized binomial
+coefficient of complex $u$, $w$, which for natural $u$, $w$ is the ordinary binomial coefficient.
+For every natural number $n$ and every real $v > -1$,
+$$
+\sum_{k=0}^{n} \binom{n}{k} \frac{1}{2^k} \binom{2k+v}{(2k+v)/2} \binom{k+v}{v/2}^{-1}
+= \sum_{k=0}^{\lfloor n/2 \rfloor} \binom{n}{2k} \frac{2^n}{2^{4k}} \binom{2k}{k}
+\binom{(2k+v)/2}{k}^{-1}.
+$$
+
+Source: Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related
+Sums*, INTEGERS 26 (2026), Article A19, Theorem 17 (`integers-2026-A19-thm-17`). -/
+public theorem sum_choose_two_pow_gammaBinom (n : ℕ) (v : ℝ) (hv : -1 < v) :
+    ∑ k ∈ range (n + 1),
+        (n.choose k : ℂ) / 2 ^ k * gammaBinom (2 * k + v) ((2 * k + v) / 2) *
+          (gammaBinom (k + v) (v / 2))⁻¹ =
+      ∑ k ∈ range (n / 2 + 1),
+        (n.choose (2 * k) : ℂ) * 2 ^ n / 2 ^ (4 * k) * ((2 * k).choose k : ℂ) *
+          (gammaBinom ((2 * k + v) / 2) k)⁻¹ := by
+  have h := congrArg (fun z : ℂ => 2 ^ n * z) (knuth_poly_gammaBinom_mul_pow n v hv (1 / 2))
+  simp only [show (1 : ℂ) - 1 / 2 = 1 / 2 by norm_num, mul_sum] at h
+  refine (sum_congr rfl fun k hk => ?_).trans (h.trans (sum_congr rfl fun k _ => ?_))
+  · have hkn : k ≤ n := Nat.le_of_lt_succ (mem_range.mp hk)
+    rw [mul_assoc _ ((1 / 2 : ℂ) ^ k), ← pow_add, Nat.add_sub_cancel' hkn,
+      mul_left_comm _ _ ((1 / 2 : ℂ) ^ n), ← mul_pow,
+      show (2 : ℂ) * (1 / 2) = 1 by norm_num, one_pow, mul_one]
+  · rw [show 4 * k = 2 * k + 2 * k by omega, pow_add (2 : ℂ), div_pow, one_pow]
+    simp only [div_eq_mul_inv, one_mul, mul_inv_rev]
+    ac_rfl
 
 private noncomputable def simonsCoeff (n k : ℕ) : ℂ := (n.choose k : ℂ) * ((n + k).choose k : ℂ)
 
