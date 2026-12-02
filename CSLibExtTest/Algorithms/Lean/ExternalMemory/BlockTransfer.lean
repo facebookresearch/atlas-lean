@@ -8,7 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import WantedExt.ComputerScience.ExternalMemorySortingWanted
+import CSLibExt.Algorithms.Lean.ExternalMemory.SortingPolicy
+import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
 
 /-! # Controls for the single-disk block-transfer model -/
