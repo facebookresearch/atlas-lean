@@ -133,8 +133,8 @@ def lsbOracle (pk : PubKey) (c : ZMod pk.n) : Bool := decide ((c ^ key35.d).val 
 theorem eq_of_mem_support {key : Key} (h : key ∈ (PMF.pure key35).support) : key = key35 := by
   rwa [PMF.support_pure, Set.mem_singleton_iff] at h
 
-/-- When `key35` is drawn with probability `1`, the adversary built from `halfOracle` wins the
-RSA-inversion experiment with probability `1`, whatever its coins. -/
+/-- When `key35` is drawn with probability `1`, the adversary built from `halfOracle`, with coins in
+`Unit`, wins the RSA-inversion experiment with probability `1`. -/
 example : winProb (rsaGame (PMF.pure key35) (halfAdversary (S := Unit) halfOracle)) = 1 :=
   ((halfBit_oracle_inverts_rsa.2.2.2.2 (PMF.pure key35) halfOracle fun key h => by
       rw [eq_of_mem_support h]; exact odd_key35).1 fun key h w => by
@@ -142,8 +142,9 @@ example : winProb (rsaGame (PMF.pure key35) (halfAdversary (S := Unit) halfOracl
     change decide (key35.n < 2 * ((w ^ key35.e) ^ key35.d).val) = _
     rw [← pow_mul, key35.pow_ed])
 
-/-- When `key35` is drawn with probability `1`, the adversary built from the oracle `lsbOracle`
-for the least significant bit wins the RSA-inversion experiment with probability `1`. -/
+/-- When `key35` is drawn with probability `1`, the adversary built from the oracle `lsbOracle` for
+the least significant bit, with coins in `Bool`, wins the RSA-inversion experiment with
+probability `1`. -/
 example : winProb (rsaGame (PMF.pure key35) (lsbAdversary (S := Bool) lsbOracle)) = 1 :=
   ((halfBit_oracle_inverts_rsa.2.2.2.2 (PMF.pure key35) lsbOracle fun key h => by
       rw [eq_of_mem_support h]; exact odd_key35).2 fun key h w => by
