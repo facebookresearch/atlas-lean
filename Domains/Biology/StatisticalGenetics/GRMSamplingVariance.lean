@@ -278,7 +278,10 @@ are `Binomial(2, p s)`) and whose allele counts `x j s` and `x k s` are independ
    has mean `1` and variance `1`;
 4. if the pairs `(x j s, x k s)` of different SNPs are pairwise independent, the GRM entry
    `grm W j k = (∑ s, W j s * W k s) / M` and the average `(∑ s, Ã j s) / M` both have variance
-   `1 / M` (for `M = 0` both sides are `0`, by the convention `x / 0 = 0`). -/
+   `1 / M` (for `M = 0` both sides are `0`, by the convention `x / 0 = 0`).
+
+Yang et al. give the variances in 1 and 2, the estimator in 3 with its mean and its variance
+(their equation [5]), and the averages in 4 (their equation [6]). -/
 theorem relationship_sampling_variance {N M : ℕ} (D : Fin M → IBDModel μ (Fin N))
     (W : Ω → Matrix (Fin N) (Fin M) ℝ)
     (hW : ∀ ω i s, W ω i s =
