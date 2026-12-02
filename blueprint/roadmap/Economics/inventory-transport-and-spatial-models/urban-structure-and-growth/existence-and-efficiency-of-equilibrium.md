@@ -1,6 +1,10 @@
 # Existence and uniqueness of the efficient allocation in the Rossi-Hansberg–Wright model
 
-In the [Rossi-Hansberg–Wright urban growth model](urban-growth-model.md), suppose $0 < \gamma_j + \epsilon_j < 1/2$ for every industry $j$. Consider the *social planning problem*: choose state-contingent sequences $\{C_{tj}, X_{tj}, N_{tj}, \mu_{tj}, u_{tj}, K_{tj}, H_{tj}\}$, for dates $t = 0, 1, \dots$ and industries $j = 1, \dots, J$, with $\mu_{tj} > 0$ identical specialized cities in industry $j$, to maximize $(1 - \delta)\,\mathbb E_0\bigl[\sum_{t=0}^{\infty}\delta^tN_t\sum_{j=1}^{J}\ln(C_{tj}/N_t)\bigr]$ subject to, for all $t$ and $j$,
+In the [Rossi-Hansberg–Wright urban growth model](urban-growth-model.md), suppose $0 < \gamma_j + \epsilon_j < 1/2$ for every industry $j$. Consider the *social planning problem*: choose state-contingent sequences $\{C_{tj}, X_{tj}, N_{tj}, \mu_{tj}, u_{tj}, K_{tj}, H_{tj}\}$, for dates $t = 0, 1, \dots$ and industries $j = 1, \dots, J$, with $\mu_{tj} > 0$ identical specialized cities in industry $j$, to maximize
+
+$$(1 - \delta)\,\mathbb E_0\bigl[\sum_{t=0}^{\infty}\delta^tN_t\sum_{j=1}^{J}\ln(C_{tj}/N_t)\bigr]$$
+
+subject to, for all $t$ and $j$,
 
 $$C_{tj} + X_{tj} + b\,\mu_{tj}\Bigl(\frac{N_{tj}}{\mu_{tj}}\Bigr)^{3/2} \le A_{tj}\,\mu_{tj}\Bigl(\frac{K_{tj}}{\mu_{tj}}\Bigr)^{\beta_j}\Bigl(\frac{H_{tj}}{\mu_{tj}}\Bigr)^{\alpha_j+\gamma_j}\Bigl(\frac{N_{tj}}{\mu_{tj}}\Bigr)^{1-\alpha_j-\beta_j+\epsilon_j}u_{tj}^{1-\alpha_j-\beta_j},$$
 

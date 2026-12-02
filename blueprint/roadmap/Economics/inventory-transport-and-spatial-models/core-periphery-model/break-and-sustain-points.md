@@ -8,7 +8,11 @@ In [Krugman's core–periphery model](krugman-core-periphery-model.md), with the
 2. *(Break point.)* Suppose $\theta < 1$ (no black hole) and put $\phi^{\mathrm{break}} = x(1 - \theta)/(1 + \theta) \in (0, 1)$. If $\phi > \phi^{\mathrm{break}}$ the symmetric steady state $\lambda = 1/2$ is unstable; if $\phi < \phi^{\mathrm{break}}$ it is stable.
 3. *(The formulas at $\theta = 0$.)* If $\theta = 0$ is substituted in the sustain expression of part 1 and in $\phi^{\mathrm{break}}$, then for $\phi \in (0, 1)$ the sustain inequality holds if and only if $\phi \ge x$, and $\phi^{\mathrm{break}} = x$: both thresholds equal $x$.
 
-**Proof.** (1) At $\lambda = 0$, by the [instantaneous-equilibrium page](instantaneous-equilibrium-exists-uniquely.md), $w_2 = 1$, $G_2 = 1$, $G_1^{1-\sigma} = \phi$ and $w_1^\sigma = (x + \phi^2)/(\phi(1 + x))$. Then $(v_1/v_2)^\sigma = w_1^\sigma(G_1^{1-\sigma})^{\mu\sigma/(\sigma-1)} = \phi^\theta(x + \phi^2)/(\phi(1 + x))$. This is $\le 1$, resp. $< 1$, exactly when $x + \phi^2 \le (1 + x)\phi^{1-\theta}$, resp. $<$.
+**Proof.** (1) At $\lambda = 0$, by the [instantaneous-equilibrium page](instantaneous-equilibrium-exists-uniquely.md), $w_2 = 1$, $G_2 = 1$, $G_1^{1-\sigma} = \phi$ and $w_1^\sigma = (x + \phi^2)/(\phi(1 + x))$. Then
+
+$$(v_1/v_2)^\sigma = w_1^\sigma(G_1^{1-\sigma})^{\mu\sigma/(\sigma-1)} = \phi^\theta(x + \phi^2)/(\phi(1 + x)).$$
+
+This is $\le 1$, resp. $< 1$, exactly when $x + \phi^2 \le (1 + x)\phi^{1-\theta}$, resp. $<$.
 
 (3) $(1 + x)\phi - \phi^2 - x = (1 - \phi)(\phi - x)$, and $x(1 - 0)/(1 + 0) = x$.
 

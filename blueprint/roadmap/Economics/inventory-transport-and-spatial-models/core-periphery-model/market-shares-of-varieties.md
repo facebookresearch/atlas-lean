@@ -9,7 +9,15 @@ $$s_{1|1} = \frac{w_1^{1-\sigma}}{G_1^{1-\sigma}}, \quad s_{1|2} = \frac{\phi w_
 1. $\lambda s_{1|1} + (1 - \lambda)s_{1|2} = 1$ and $\lambda s_{2|1} + (1 - \lambda)s_{2|2} = 1$: the $\lambda$ varieties from region 1 and the $1 - \lambda$ from region 2 exhaust each market.
 2. $s_{1|1}/s_{1|2} = s_{2|1}/s_{2|2} = (w_1/w_2)^{1-\sigma}/\phi$.
 
-**Proof.** (1) The price-index equations say $G_1^{1-\sigma} = \lambda w_1^{1-\sigma} + (1 - \lambda)\phi w_2^{1-\sigma}$ and $G_2^{1-\sigma} = \lambda\phi w_1^{1-\sigma} + (1 - \lambda)w_2^{1-\sigma}$; divide by $G_j^{1-\sigma}$. (2) Divide the definitions.
+**Proof.** (1) The price-index equations say
+
+$$G_1^{1-\sigma} = \lambda w_1^{1-\sigma} + (1 - \lambda)\phi w_2^{1-\sigma}$$
+
+and
+
+$$G_2^{1-\sigma} = \lambda\phi w_1^{1-\sigma} + (1 - \lambda)w_2^{1-\sigma};$$
+
+divide by $G_j^{1-\sigma}$. (2) Divide the definitions.
 
 ## Depends on
 
