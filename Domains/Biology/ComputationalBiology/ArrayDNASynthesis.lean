@@ -111,7 +111,7 @@ noncomputable def synthesisCost (R : Stream' α) (S : List α) : ℕ :=
 theorem synthesisCost_nil (R : Stream' α) : synthesisCost R [] = 0 :=
   Nat.sInf_eq_zero.2 (Or.inl (List.nil_sublist _))
 
-theorem sublist_take_of_le {R : Stream' α} {S : List α} {m m' : ℕ} (h : S <+ R.take m)
+private theorem sublist_take_of_le {R : Stream' α} {S : List α} {m m' : ℕ} (h : S <+ R.take m)
     (hm : m ≤ m') : S <+ R.take m' := by
   refine h.trans ?_
   rw [← Nat.min_eq_right hm, ← Stream'.take_take]
@@ -127,7 +127,7 @@ theorem synthesisCost_eq_of_sublist {R : Stream' α} {S : List α} {m : ℕ}
 -- The greedy earliest embedding: if the first `a` of `R` is at index `t`, then `a :: S` is a
 -- subsequence of the first `m` bases of `R` exactly when `t < m` and `S` is a subsequence of the
 -- bases after index `t` among them.
-theorem cons_sublist_take_iff {R : Stream' α} {a : α} {t : ℕ} (ht : R.get t = a)
+private theorem cons_sublist_take_iff {R : Stream' α} {a : α} {t : ℕ} (ht : R.get t = a)
     (hlt : ∀ i < t, R.get i ≠ a) (S : List α) (m : ℕ) :
     a :: S <+ R.take m ↔ t < m ∧ S <+ (R.drop (t + 1)).take (m - (t + 1)) := by
   induction t generalizing R m with
