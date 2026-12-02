@@ -14,6 +14,20 @@ import Mathlib.Tactic.Ring
 
 namespace MathlibExt.NumberTheory.FiniteSumsFibLucasWanted
 
+-- The definitions are exposed and agree with `√5` and Mathlib's golden ratio and its conjugate.
+example : sqrt5 = Real.sqrt 5 := rfl
+
+example : fibAlpha = Real.goldenRatio := rfl
+
+example : fibBeta = Real.goldenConj := rfl
+
+-- `α - β = √5` and `α β = -1`.
+example : fibAlpha - fibBeta = sqrt5 :=
+  Real.goldenRatio_sub_goldenConj
+
+example : fibAlpha * fibBeta = -1 :=
+  Real.goldenRatio_mul_goldenConj
+
 -- Use the public identification of `β` with Mathlib's golden conjugate.
 example : fibBeta = Real.goldenConj := fibBeta_eq_goldenConj
 
@@ -31,7 +45,7 @@ example (x : ℝ) :
         (Real.sqrt 5) ^ k * (Nat.choose n k : ℝ) * (Nat.choose 1 n : ℝ) * (bernoulli k : ℝ) *
           ((Nat.fib (n - k + 1) : ℝ) / (n - k + 1 : ℕ)) * x ^ (1 - n) =
       x + (1 - Real.sqrt 5) / 2 := by
-  rw [← add_fibBeta_pow_eq_sum 1 x, pow_one, fibBeta_eq_goldenConj, Real.goldenConj]
+  rw [← add_fibBeta_pow_eq_sum 1 x, pow_one, fibBeta]
 
 -- With `s = m` only the term `n = 0` survives, and the double sum is `m!` for every `x`.
 example (m : ℕ) (x : ℝ) :
