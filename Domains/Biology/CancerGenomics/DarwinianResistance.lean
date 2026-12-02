@@ -40,12 +40,13 @@ with the fitness-generating function of a resistant cell with strategy `v`,
 
   `G(v, x) = r_max e^{-g v} (1 - (α_RS x_S + α_RR x_R) / K) - d - m / (k + b v)`.
 
-Where `ẋ_R = 0` with `x_R > 0`, as at an equilibrium, and `u_R ≥ 0`, `G = 0` and the condition
-`∂_v G = 0` is equivalent to `Ξ(u_R) = 0` for an explicit function `Ξ`, which on `[0, ∞)` is
-positive below and negative above the singular resistance level `u_R*`. An interior
-equilibrium has `u_R = u_R*` and, when `D = α_SS α_RR - α_SR α_RS ≠ 0`, explicit population
-sizes; it exists only if `c_S = r_max - d - m / k > 0`, and it is locally exponentially (so
-asymptotically) stable if `D > 0` and a saddle if `D < 0`.
+Let `r_max, K, d, g, b, σ, α_ij > 0`, `k ≥ 1` and `m ≥ 0`. Where `ẋ_R = 0` with `x_R > 0`, as at
+an equilibrium, and `u_R ≥ 0`, `G = 0` and the condition `∂_v G = 0` is equivalent to
+`Ξ(u_R) = 0` for an explicit function `Ξ`, which has the sign of `u_R* - u` at every `u ≥ 0`,
+where `u_R*` is the singular resistance level. An interior equilibrium has `u_R = u_R*` and
+`c_S = r_max - d - m / k > 0`, whatever the sign of `D = α_SS α_RR - α_SR α_RS`; when `D ≠ 0`
+it has explicit population sizes, and it is locally exponentially (so asymptotically) stable
+if `D > 0` and a saddle if `D < 0`.
 
 ## Main definitions and results
 
@@ -131,7 +132,9 @@ equation (3)). The per-capita growth rate of a resistant cell with resistance st
 `G(v, x) = r_max e^{-g v} (1 - (α_RS x_S + α_RR x_R) / K) - d - m / (k + b v)`:
 
 resistance lowers the growth rate through the cost `g` and the drug-induced death rate
-`m / (k + b v)` through the benefit `b`. -/
+`m / (k + b v)` through the benefit `b`. The formula is evaluated at all real parameters and
+arguments; where `K = 0` or `k + b v = 0`, outside the model's range (`K > 0`, `k ≥ 1`, `b > 0`,
+`v ≥ 0`), Lean's convention `x / 0 = 0` applies to the division. -/
 noncomputable def fitness (v xS xR : ℝ) : ℝ :=
   M.rmax * exp (-(M.g * v)) * (1 - (M.αRS * xS + M.αRR * xR) / M.K) - M.d - M.m / (M.k + M.b * v)
 
@@ -141,7 +144,11 @@ The vector field on states `x = (x_S, x_R, u_R)` (`x 0`, `x 1`, `x 2`) of the sy
 `ẋ_S = x_S (r_max (1 - (α_SS x_S + α_SR x_R) / K) - d - m / k)`,
 `ẋ_R = x_R G(u_R, x)`,   `u̇_R = σ ∂_v G(v, x)|_{v = u_R}`,
 
-where `G` is `fitness` and sensitive cells have the strategy `u_S = 0`. -/
+where `G` is `fitness` and sensitive cells have the strategy `u_S = 0`. The field is evaluated
+at all real parameters and states. Outside the model's range (`K > 0`, `k ≥ 1`, `b > 0`,
+`u_R ≥ 0`), Lean's conventions apply: `x / 0 = 0` for the divisions by `K`, `k` and `k + b u_R`,
+and `deriv` is `0` at a point where `G` is not differentiable in `v`, which can only be one with
+`k + b u_R = 0`. -/
 noncomputable def field (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![x 0 * (M.rmax * (1 - (M.αSS * x 0 + M.αSR * x 1) / M.K) - M.d - M.m / M.k),
     x 1 * M.fitness (x 2) (x 0) (x 1),
@@ -150,11 +157,12 @@ noncomputable def field (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
 /-- **Singular resistance level** (Satouri, Rezaei and Staňková 2025, equation (10)). The
 resistance strategy
 
-`u_R*(m) = -k / b + (-m g + √(m² g² + 4 m g d b)) / (2 b d g)`,
+`u_R*(m) = -k / b + (-m g + √(m² g² + 4 m g d b)) / (2 b d g)`.
 
-at which `Ξ(u, m) = -g d - g m / (k + b u) + b m / (k + b u)²` changes sign: for `g, d, b > 0`,
-`k ≥ 1` and `m ≥ 0`, `Ξ(u, m)` has the sign of `u_R*(m) - u` for every `u ≥ 0` (Lemma 1 of the
-source). -/
+For `g, d, b > 0`, `k ≥ 1` and `m ≥ 0`, `Ξ(u, m) = -g d - g m / (k + b u) + b m / (k + b u)²` has
+the sign of `u_R*(m) - u` for every `u ≥ 0` (Lemma 1 of the source). The formula is evaluated at
+all real parameters, with Lean's conventions `x / 0 = 0` and `√x = 0` for `x < 0`, which apply
+only outside that range. -/
 noncomputable def singularLevel : ℝ :=
   -(M.k / M.b) +
     (-(M.m * M.g) + √(M.m ^ 2 * M.g ^ 2 + 4 * M.m * M.g * M.d * M.b)) / (2 * M.b * M.d * M.g)
