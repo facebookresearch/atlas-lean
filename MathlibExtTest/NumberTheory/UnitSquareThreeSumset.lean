@@ -76,3 +76,34 @@ example (z : ZMod (7 ^ 1)) :
   · exact isUnit_one
   · exact (ZMod.isUnit_iff_coprime 2 (7 ^ 1)).mpr (by decide)
   · exact (ZMod.isUnit_iff_coprime 3 (7 ^ 1)).mpr (by decide)
+
+-- The unit terms 1, 2, 4 have sum zero modulo 7, with each weight the square of the unit 1.
+example :
+    (∀ i : Fin 3, IsUnit ((![1, 2, 4] : Fin 3 → ZMod 7) i)) ∧
+      (∀ i : Fin 3, ∃ u : ZMod 7, IsUnit u ∧ u ^ 2 = (![1, 1, 1] : Fin 3 → ZMod 7) i) ∧
+      (∑ i : Fin 3, (![1, 1, 1] : Fin 3 → ZMod 7) i * ![1, 2, 4] i) = 0 := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro i
+    fin_cases i
+    · exact isUnit_one
+    · exact (ZMod.isUnit_iff_coprime 2 7).mpr (by decide)
+    · exact (ZMod.isUnit_iff_coprime 4 7).mpr (by decide)
+  · intro i
+    refine ⟨1, isUnit_one, ?_⟩
+    fin_cases i <;> decide
+  · decide
+
+-- Include a fourth, nonunit term to exercise the extension away from the three chosen indices.
+open Classical in
+example :
+    ∃ a : Fin 4 → ZMod (7 ^ 1), (∀ i, ∃ u : ZMod (7 ^ 1), IsUnit u ∧ u ^ 2 = a i) ∧
+      ∑ i, a i * ![1, 2, 4, 0] i = 0 := by
+  refine unit_square_weighted_zero_sum_prime_power 7 1 4 (by decide) (by decide) ![1, 2, 4, 0] ?_
+  refine (by decide : 3 ≤ ({0, 1, 2} : Finset (Fin 4)).card).trans (Finset.card_le_card ?_)
+  intro i hi
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+  fin_cases i
+  · exact isUnit_one
+  · exact (ZMod.isUnit_iff_coprime 2 (7 ^ 1)).mpr (by decide)
+  · exact (ZMod.isUnit_iff_coprime 4 (7 ^ 1)).mpr (by decide)
+  · exact (by decide : ¬ (3 : Fin 4) ∈ ({0, 1, 2} : Finset (Fin 4))) |>.elim hi

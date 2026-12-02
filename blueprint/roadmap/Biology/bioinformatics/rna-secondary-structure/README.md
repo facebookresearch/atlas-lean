@@ -18,3 +18,4 @@ Dynamic programming over RNA secondary structures: Nussinov base-pair maximizati
 - [Symmetric arc diagrams of RNA structures](symmetric-arc-diagrams-of-rna-structures/README.md)
 - [RNA and protein structure combinatorics](rna-and-protein-structure-combinatorics/README.md)
 - [Combinatorics of RNA structures, permutations and words](combinatorics-of-rna-structures-permutations-and-words/README.md)
+- [Simultaneous alignment and folding of RNAs](simultaneous-alignment-and-folding-of-rnas/README.md)
