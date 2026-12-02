@@ -118,6 +118,8 @@ public theorem_wanted gfp_fib_eval_eq_integral (d g : ℤ[X]) (x : ℝ)
 $n$-th Fibonacci number $F_n$ (with $F_0 = 0$ and $F_1 = 1$) satisfies
 $$F_n = \frac{n}{2^n} \int_{-1}^{1} \left(1 + y\sqrt{5}\right)^{n-1} dy.$$
 
+At $n=1$ the exponent is zero, so the integrand is identically one and the formula gives $F_1=1$.
+
 Source: Maribel Diaz Noguera, Rigoberto Flórez, José L. Ramírez, and Martha Romero Rojas,
 *Catalan Identities for Generalized Fibonacci Polynomials*, The Fibonacci Quarterly 62 (2024),
 Article florez11012023, Corollary 5.1 (`fq-2024-florez11012023-cor-5.1`). -/
