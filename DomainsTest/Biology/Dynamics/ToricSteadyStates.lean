@@ -257,10 +257,20 @@ private theorem product_ker (v : Fin 2 → ℝ) :
     · intro a u _ hu
       simp only [Pi.smul_apply, hu]
 
+-- Isolate the defining equation of Condition 3.1: it has no public introduction lemma.
+private theorem product_condition31
+    (h : ∀ c : Fin 2, (productBasis () : Fin 2 → ℝ) c ≠ 0) :
+    Condition31 productY productRates productBasis (fun _ => ()) := by
+  unfold Condition31
+  rintro ⟨⟩ c
+  exact ⟨fun _ => rfl, fun _ => h c⟩
+
 -- Client: the theorem yields a positive parameter for the independently checked point (2,1/2).
-example (h31 : Condition31 productY productRates productBasis (fun _ => ())) :
-    ∃ t : Unit → ℝ, (∀ w, 0 < t w) ∧
-      (![2, 1 / 2] : Fin 2 → ℝ) = fun s => ∏ w, t w ^ productA w s := by
+example : ∃ t : Unit → ℝ, (∀ w, 0 < t w) ∧
+    (![2, 1 / 2] : Fin 2 → ℝ) = fun s => ∏ w, t w ^ productA w s := by
+  have h31 : Condition31 productY productRates productBasis (fun _ => ()) := by
+    apply product_condition31
+    simp [productBasis_apply]
   have hκ (c c' : Fin 2) : 0 ≤ productRates c c' := by
     fin_cases c <;> fin_cases c' <;> norm_num [productRates]
   have hbase : massActionField productY productRates (fun _ => 1) = 0 := by
