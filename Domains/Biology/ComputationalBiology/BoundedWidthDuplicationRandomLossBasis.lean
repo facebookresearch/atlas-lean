@@ -41,7 +41,7 @@ namespace Domains.Biology.ComputationalBiology.BoundedWidthDuplicationRandomLoss
 open MetaMathlibExt
 open MathlibExt.Combinatorics.Enumerative.OddFibonacciWanted (HasPattern)
 
-namespace Basis
+namespace Excluded
 
 variable {α : Type*}
 
@@ -759,6 +759,6 @@ theorem le_of_minimal {K p N : ℕ} {β : Equiv.Perm (Fin N)}
     have hsq : 0 ≤ P ^ 2 := Nat.zero_le _
     linarith
 
-end Basis
+end Excluded
 
 end Domains.Biology.ComputationalBiology.BoundedWidthDuplicationRandomLoss
