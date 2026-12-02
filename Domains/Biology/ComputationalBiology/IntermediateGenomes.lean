@@ -122,6 +122,17 @@ def NoncrossingChords (A B M : V → V) : Prop :=
   ∀ x y, M x ≠ x → M y ≠ y → y ≠ x → y ≠ M x → (breakpointGraph A B).Reachable x y →
     (delGraph A B fun u => u = x ∨ u = M x).Reachable y (M y)
 
+/-- **Non-crossing chord diagram on a cycle of the circular breakpoint graph.** For the cycle `K`
+of the breakpoint graph of `A` and `B`, the involution `N` of the vertices pairs up the vertices
+of `K` among themselves, fixes every other vertex, and its chords do not cross
+(`NoncrossingChords`): a perfect non-crossing chord diagram on `K`. -/
+def IsChordDiagramOn (A B : V → V) (K : (breakpointGraph A B).ConnectedComponent) (N : V → V) :
+    Prop :=
+  Function.Involutive N ∧
+    (∀ u, (breakpointGraph A B).connectedComponentMk u = K →
+      N u ≠ u ∧ (breakpointGraph A B).connectedComponentMk (N u) = K) ∧
+    (∀ u, (breakpointGraph A B).connectedComponentMk u ≠ K → N u = u) ∧ NoncrossingChords A B N
+
 
 section DCJ
 
@@ -1515,5 +1526,234 @@ theorem isICSIntermediate_iff [Finite V] {A B M : V → V} (hA : Function.Involu
       · exact List.mem_cons.2 (Or.inr (List.mem_append.2 (Or.inl h)))
 
 end Intermediate
+
+/-! ### Positions on a cycle -/
+
+section Position
+
+variable {A B : V → V} {v : V}
+
+open Classical in
+-- The position of `u` on the walk from `v`.
+noncomputable def pos (A B : V → V) (v u : V) : ℕ :=
+  if h : ∃ k < 2 * halfLen A B v, walk A B v k = u then Nat.find h else 0
+
+-- A chord diagram read in positions along the walk from `v`.
+noncomputable def toPositions (A B : V → V) (v : V) (N : V → V) : ℕ → ℕ := fun i =>
+  if i < 2 * halfLen A B v then pos A B v (N (walk A B v i)) else i
+
+open Classical in
+-- A matching of positions drawn on the cycle through `v`.
+noncomputable def ofPositions (A B : V → V) (v : V) (f : ℕ → ℕ) : V → V := fun u =>
+  if (breakpointGraph A B).Reachable v u then walk A B v (f (pos A B v u)) else u
+
+theorem pos_spec [Finite V] (hA : Function.Involutive A) (hB : Function.Involutive B) {u : V}
+    (h : (breakpointGraph A B).Reachable v u) :
+    pos A B v u < 2 * halfLen A B v ∧ walk A B v (pos A B v u) = u := by
+  classical
+  have he := exists_walk_of_reachable hA hB h
+  rw [pos, dite_eq_left he]
+  exact Nat.find_spec he
+
+theorem pos_walk [Finite V] (hA : Function.Involutive A) (hAf : ∀ v, A v ≠ v)
+    (hB : Function.Involutive B) (hBf : ∀ v, B v ≠ v) {k : ℕ} (hk : k < 2 * halfLen A B v) :
+    pos A B v (walk A B v k) = k := by
+  obtain ⟨h1, h2⟩ := pos_spec (v := v) hA hB (reachable_walk hAf hBf k)
+  exact walk_injOn hA hAf hB hBf h1 hk h2
+
+-- The cycle through `v` has `2 halfLen A B v` vertices.
+theorem card_supp [Finite V] (hA : Function.Involutive A) (hAf : ∀ v, A v ≠ v)
+    (hB : Function.Involutive B) (hBf : ∀ v, B v ≠ v) :
+    Nat.card ((breakpointGraph A B).connectedComponentMk v).supp = 2 * halfLen A B v := by
+  rw [← Nat.card_fin (2 * halfLen A B v)]
+  refine Nat.card_congr
+    { toFun := fun u => ⟨pos A B v u, (pos_spec hA hB ((ConnectedComponent.mem_supp_iff _ _).1
+        u.2 |> ConnectedComponent.eq.1 |>.symm)).1⟩
+      invFun := fun k => ⟨walk A B v k, (ConnectedComponent.mem_supp_iff _ _).2
+        (ConnectedComponent.eq.2 (reachable_walk hAf hBf k).symm)⟩
+      left_inv := fun u => Subtype.ext (pos_spec hA hB ((ConnectedComponent.mem_supp_iff _ _).1
+        u.2 |> ConnectedComponent.eq.1 |>.symm)).2
+      right_inv := fun k => Fin.ext (pos_walk hA hAf hB hBf k.2) }
+
+omit [DecidableEq V] in
+theorem reachable_of_same_side [Finite V] (hA : Function.Involutive A) (hAf : ∀ v, A v ≠ v)
+    (hB : Function.Involutive B) (hBf : ∀ v, B v ≠ v) {a b c d : ℕ} (hac : a < c)
+    (hc : c < 2 * halfLen A B v) (hb : b < 2 * halfLen A B v) (hd : d < 2 * halfLen A B v)
+    (hb1 : b ≠ a) (hb2 : b ≠ c) (hd1 : d ≠ a) (hd2 : d ≠ c)
+    (hside : (a < b ∧ b < c) ↔ (a < d ∧ d < c)) :
+    (delGraph A B fun u => u = walk A B v a ∨ u = walk A B v c).Reachable (walk A B v b)
+      (walk A B v d) := by
+  set L := 2 * halfLen A B v
+  -- a path along an interval of positions avoiding `a` and `c`
+  have path : ∀ i j, i ≤ j → j < L → (∀ k, i ≤ k → k ≤ j → k ≠ a ∧ k ≠ c) →
+      (delGraph A B fun u => u = walk A B v a ∨ u = walk A B v c).Reachable (walk A B v i)
+        (walk A B v j) := by
+    intro i j hij hj hk
+    refine delGraph_reachable_walk hAf hBf hij fun k h1 h2 => ?_
+    rintro (h | h)
+    · exact (hk k h1 h2).1 (walk_injOn hA hAf hB hBf (by omega) (by omega) h)
+    · exact (hk k h1 h2).2 (walk_injOn hA hAf hB hBf (by omega) (by omega) h)
+  have main : ∀ b d, b ≤ d → b < L → d < L → b ≠ a → b ≠ c → d ≠ a → d ≠ c →
+      ((a < b ∧ b < c) ↔ (a < d ∧ d < c)) →
+      (delGraph A B fun u => u = walk A B v a ∨ u = walk A B v c).Reachable (walk A B v b)
+        (walk A B v d) := by
+    intro b d hbd hb hd hb1 hb2 hd1 hd2 hside
+    by_cases hin : a < b ∧ b < c
+    · have hin' := hside.1 hin
+      exact path b d hbd hd fun k h1 h2 => ⟨by omega, by omega⟩
+    have hin' : ¬ (a < d ∧ d < c) := fun h => hin (hside.2 h)
+    by_cases hba : b < a
+    · by_cases hda : d < a
+      · exact path b d hbd hd fun k h1 h2 => ⟨by omega, by omega⟩
+      -- around the cycle through the vertex at position `0`
+      have hdc : c < d := by omega
+      have h1 := path 0 b (Nat.zero_le _) hb fun k h1 h2 => ⟨by omega, by omega⟩
+      have h2 := path d (L - 1) (by omega) (by omega) fun k h1 h2 => ⟨by omega, by omega⟩
+      have h3 : (delGraph A B fun u => u = walk A B v a ∨ u = walk A B v c).Adj (walk A B v 0)
+          (walk A B v (L - 1)) := by
+        rw [delGraph_adj hA hB]
+        refine ⟨fun h => ?_, ?_, ?_, Or.inr (B_walk_zero hA hB)⟩
+        · have := walk_injOn hA hAf hB hBf (by omega) (by omega) h; omega
+        · rintro (h | h)
+          · have := walk_injOn hA hAf hB hBf (by omega) (by omega) h; omega
+          · have := walk_injOn hA hAf hB hBf (by omega) (by omega) h; omega
+        · rintro (h | h)
+          · have := walk_injOn hA hAf hB hBf (by omega) (by omega) h; omega
+          · have := walk_injOn hA hAf hB hBf (by omega) (by omega) h; omega
+      exact h1.symm.trans (h3.reachable.trans h2.symm)
+    · exact path b d hbd hd fun k h1 h2 => ⟨by omega, by omega⟩
+  rcases le_total b d with hbd | hdb
+  · exact main b d hbd hb hd hb1 hb2 hd1 hd2 hside
+  · exact (main d b hdb hd hb hd1 hd2 hb1 hb2 hside.symm).symm
+
+-- Reading positions along the walk turns a non-crossing chord diagram on the cycle through `v`
+-- into a noncrossing perfect matching of `{0, …, 2 halfLen - 1}`.
+theorem isNCMatching_of_isChordDiagramOn [Finite V] (hA : Function.Involutive A)
+    (hAf : ∀ v, A v ≠ v) (hB : Function.Involutive B) (hBf : ∀ v, B v ≠ v) {N : V → V}
+    (hN : IsChordDiagramOn A B ((breakpointGraph A B).connectedComponentMk v) N) :
+    NoncrossingPartition.IsNCMatching (2 * halfLen A B v) (toPositions A B v N) := by
+  obtain ⟨hinv, hin, -, hNC⟩ := hN
+  unfold toPositions
+  set L := 2 * halfLen A B v
+  set G := breakpointGraph A B
+  have hK : ∀ u, G.connectedComponentMk u = G.connectedComponentMk v ↔ G.Reachable v u :=
+    fun u => by rw [ConnectedComponent.eq]; exact ⟨fun h => h.symm, fun h => h.symm⟩
+  have hNi : ∀ i, G.Reachable v (N (walk A B v i)) := fun i =>
+    (hK _).1 (hin _ ((hK _).2 (reachable_walk hAf hBf i))).2
+  have hp : ∀ i, pos A B v (N (walk A B v i)) < L ∧
+      walk A B v (pos A B v (N (walk A B v i))) = N (walk A B v i) := fun i =>
+    pos_spec hA hB (hNi i)
+  have hne : ∀ i, N (walk A B v i) ≠ walk A B v i := fun i =>
+    (hin _ ((hK _).2 (reachable_walk hAf hBf i))).1
+  refine ⟨fun i hi => ?_, fun i hi => ?_, fun i hi => ?_, fun a b hab hb => ?_, fun i hi => ?_⟩
+  · simp only [hi, ite_true]; exact (hp i).1
+  · simp only [hi, ite_true]
+    intro h
+    have := (hp i).2
+    rw [h] at this
+    exact hne i this.symm
+  · simp only [hi, ite_true, (hp i).1, (hp i).2]
+    rw [hinv]
+    exact pos_walk hA hAf hB hBf hi
+  · have ha : a < L := by
+      by_contra ha
+      simp only [ha, ite_false] at hb
+      omega
+    simp only [ha, ite_true] at hb ⊢
+    have hbL : b < L := by have := (hp a).1; omega
+    simp only [hbL, ite_true]
+    have hyx : walk A B v b ≠ walk A B v a := fun h => by
+      have := walk_injOn hA hAf hB hBf hbL ha h; omega
+    have hyMx : walk A B v b ≠ N (walk A B v a) := fun h => by
+      rw [← (hp a).2] at h
+      have := walk_injOn hA hAf hB hBf hbL (hp a).1 h; omega
+    have hxy : G.Reachable (walk A B v a) (walk A B v b) :=
+      (reachable_walk hAf hBf a).symm.trans (reachable_walk hAf hBf b)
+    have h := hNC _ _ (hne a) (hne b) hyx hyMx hxy
+    rw [← (hp a).2] at h
+    obtain ⟨j, hj1, hj2, hj3⟩ := mem_arc_of_reachable (a := a)
+      (c := pos A B v (N (walk A B v a))) hA hB h ⟨b, hab, hb, rfl⟩
+    rw [← hj3, pos_walk hA hAf hB hBf (by have := (hp a).1; omega)]
+    exact ⟨hj1, hj2⟩
+  · simp only [show ¬ i < L by omega, ite_false]
+
+-- Conversely a noncrossing perfect matching of the positions is a non-crossing chord diagram on
+-- the cycle through `v`.
+theorem isChordDiagramOn_of_isNCMatching [Finite V] (hA : Function.Involutive A)
+    (hAf : ∀ v, A v ≠ v) (hB : Function.Involutive B) (hBf : ∀ v, B v ≠ v) {f : ℕ → ℕ}
+    (hf : NoncrossingPartition.IsNCMatching (2 * halfLen A B v) f) :
+    IsChordDiagramOn A B ((breakpointGraph A B).connectedComponentMk v) (ofPositions A B v f) := by
+  set L := 2 * halfLen A B v
+  set G := breakpointGraph A B
+  have hK : ∀ u, G.connectedComponentMk u = G.connectedComponentMk v ↔ G.Reachable v u :=
+    fun u => by rw [ConnectedComponent.eq]; exact ⟨fun h => h.symm, fun h => h.symm⟩
+  set N := ofPositions A B v f with hNdef
+  have hNr : ∀ u, G.Reachable v u → N u = walk A B v (f (pos A B v u)) := fun u h => by
+    simp only [hNdef, ofPositions]; exact ite_eq_left h
+  have hNn : ∀ u, ¬ G.Reachable v u → N u = u := fun u h => by
+    simp only [hNdef, ofPositions]; exact ite_eq_right h
+  have hfL : ∀ u, G.Reachable v u → f (pos A B v u) < L := fun u h =>
+    hf.lt _ (pos_spec hA hB h).1
+  have hNw : ∀ u, G.Reachable v u → G.Reachable v (N u) := fun u h => by
+    rw [hNr u h]; exact reachable_walk hAf hBf _
+  have hinv : Function.Involutive N := by
+    intro u
+    by_cases h : G.Reachable v u
+    · rw [hNr _ (hNw u h), hNr u h, pos_walk hA hAf hB hBf (hfL u h),
+        hf.invol _ (pos_spec hA hB h).1, (pos_spec hA hB h).2]
+    · rw [hNn u h, hNn u h]
+  have hNne : ∀ u, G.Reachable v u → N u ≠ u := fun u h hu => by
+    rw [hNr u h] at hu
+    have h2 := (pos_spec hA hB h).2
+    have := walk_injOn hA hAf hB hBf (hfL u h) (pos_spec hA hB h).1 (hu.trans h2.symm)
+    exact hf.ne _ (pos_spec hA hB h).1 this
+  refine ⟨hinv, fun u hu => ⟨hNne u ((hK u).1 hu), (hK _).2 (hNw u ((hK u).1 hu))⟩,
+    fun u hu => hNn u (fun h => hu ((hK u).2 h)), ?_⟩
+  intro x y hx hy hyx hyMx _
+  have hxr : G.Reachable v x := by by_contra h; exact hx (hNn x h)
+  have hyr : G.Reachable v y := by by_contra h; exact hy (hNn y h)
+  obtain ⟨hxa, hxw⟩ := pos_spec hA hB hxr
+  obtain ⟨hyb, hyw⟩ := pos_spec hA hB hyr
+  have hNx := hNr x hxr
+  have hNy := hNr y hyr
+  generalize pos A B v x = a at hxa hxw hNx
+  generalize pos A B v y = b at hyb hyw hNy
+  rw [hNx, hNy]
+  rw [hNx] at hyMx
+  subst hxw hyw
+  have hba : b ≠ a := fun h => hyx (by rw [h])
+  have hba' : b ≠ f a := fun h => hyMx (by rw [h])
+  have hfa : f a ≠ a := hf.ne a hxa
+  have hfb1 : f b ≠ a := fun h => hba' (by rw [← h, hf.invol b hyb])
+  have hfb2 : f b ≠ f a := fun h => hba (by rw [← hf.invol b hyb, h, hf.invol a hxa])
+  have hfaL := hf.lt a hxa
+  have hfbL := hf.lt b hyb
+  rcases Nat.lt_or_gt_of_ne hfa with hlt | hlt
+  · -- `f a < a`
+    have hW : (fun u => u = walk A B v a ∨ u = walk A B v (f a)) =
+        (fun u => u = walk A B v (f a) ∨ u = walk A B v a) := by
+      funext u; rw [or_comm]
+    rw [hW]
+    refine reachable_of_same_side hA hAf hB hBf hlt hxa hyb hfbL hba' hba hfb2 hfb1 ?_
+    have := hf.invol a hxa
+    constructor
+    · rintro ⟨h1, h2⟩
+      have := hf.nested (f a) b h1 (by rwa [hf.invol a hxa])
+      rw [hf.invol a hxa] at this
+      exact this
+    · rintro ⟨h1, h2⟩
+      have := hf.nested (f a) (f b) h1 (by rwa [hf.invol a hxa])
+      rw [hf.invol a hxa, hf.invol b hyb] at this
+      exact this
+  · refine reachable_of_same_side hA hAf hB hBf hlt hfaL hyb hfbL hba hba' hfb1 hfb2 ?_
+    constructor
+    · rintro ⟨h1, h2⟩
+      exact hf.nested a b h1 h2
+    · rintro ⟨h1, h2⟩
+      have := hf.nested a (f b) h1 h2
+      rw [hf.invol b hyb] at this
+      exact this
+
+end Position
 
 end Domains.Biology.ComputationalBiology.IntermediateGenomes
