@@ -112,8 +112,9 @@ private theorem f_three_at {n : ℕ} (hn : n < 11) :
 -- three top letters and four letters greater than 1.
 example : (hofstadterF 3)^[2] 5 = 3 ∧ hofCount 3 (· = 3) 5 = 3 ∧
     (hofstadterF 3)^[1] 5 = 4 ∧ hofCount 3 (1 < ·) 5 = 4 := by
-  simp only [Function.iterate_succ_apply, Function.iterate_zero_apply, f_three_at (by decide : 5 < 11),
-    hofCount_eq_countP, ← take_hofPrefix (n := 8) (by decide : 5 ≤ 8), prefix_eight_three]
+  simp only [Function.iterate_succ_apply, Function.iterate_zero_apply,
+    f_three_at (by decide : 5 < 11), hofCount_eq_countP,
+    ← take_hofPrefix (n := 8) (by decide : 5 ≤ 8), prefix_eight_three]
   refine ⟨?_, by decide, by decide, by decide⟩
   change hofstadterF 3 4 = 3
   rw [f_three_at (by decide : 4 < 11)]

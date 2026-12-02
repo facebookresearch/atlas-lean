@@ -69,7 +69,6 @@ public theorem_wanted hofstadterF_iterate_preimage_eq_Ioc {k : ℕ} (hk : 1 ≤ 
       (∀ m, 1 ≤ m →
         (hofL k)^[j] ((hofstadterF k)^[j] m - 1) < m ∧ m ≤ (hofL k)^[j] ((hofstadterF k)^[j] m))
 
-
 /-- **The letters of $x_k$ from the increments of the iterates of $F_k$.** Let $k \ge 1$, let $F_k$
 be the generalized Hofstadter function with $j$-th iterate $F_k^j$ ($F_k^0$ the identity), and
 let $x_k = x_k[0]\,x_k[1] \cdots$ be the fixed point of the substitution $\tau_k$

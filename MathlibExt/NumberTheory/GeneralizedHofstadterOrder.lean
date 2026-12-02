@@ -487,6 +487,16 @@ theorem hofWord_small_values :
       (List.range 6).map (hofL 2) = [0, 2, 3, 5, 7, 8] := by
   decide
 
+/-- **Iterated substitution before a letter passes the top.** If $a+j \le k$, applying $j$
+iterations of the Hofstadter substitution to the letter $a$ yields the one-letter word $a+j$. -/
+theorem iterate_before_top {k a : ℕ} (j : ℕ) (h : a + j ≤ k) :
+    (hofTauList k)^[j] [a] = [a + j] := by
+  induction j with
+  | zero => rfl
+  | succ j ih =>
+    rw [Function.iterate_succ_apply', ih (by omega)]
+    simp [hofTauList, hofTau, show a + j ≠ k by omega, Nat.add_assoc]
+
 namespace hofCount_one_succ_le
 
 /-- **Iterated substitution distributes over concatenation.** Let $\tau_k$ be the substitution of
@@ -498,16 +508,6 @@ theorem iterate_append (k j : ℕ) (u v : List ℕ) :
   induction j with
   | zero => rfl
   | succ j ih => simp only [Function.iterate_succ_apply', ih, hofTauList, List.flatMap_append]
-
-/-- **Iterated substitution before a letter passes the top.** If $a+j \le k$, applying $j$
-iterations of the Hofstadter substitution to the letter $a$ yields the one-letter word $a+j$. -/
-theorem iterate_before_top {k a : ℕ} (j : ℕ) (h : a + j ≤ k) :
-    (hofTauList k)^[j] [a] = [a + j] := by
-  induction j with
-  | zero => rfl
-  | succ j ih =>
-    rw [Function.iterate_succ_apply', ih (by omega)]
-    simp [hofTauList, hofTau, show a + j ≠ k by omega, Nat.add_assoc]
 
 private theorem iterate_top {k : ℕ} (j : ℕ) (hj : j ≤ k) :
     (hofTauList k)^[j] [k] = k :: List.range' 1 j := by
