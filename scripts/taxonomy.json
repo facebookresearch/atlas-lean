@@ -10941,6 +10941,7 @@
   "MathlibExt/AlgebraicGeometry/AnalyticCurrentsCurrentDifferentialTheory": {"to": "Geometry/complex-and-symplectic-geometry", "title": "Currents on compact complex manifolds"},
   "MathlibExt/AlgebraicGeometry/AnalyticPeriodSourcesConstantInverseImageIso": {"to": "AlgebraicGeometry/nonarchimedean-geometry", "title": "Pro-étale site of an analytic adic space"},
   "MathlibExt/AlgebraicGeometry/BranchIdeal": {"to": "AlgebraicGeometry/schemes-and-morphisms/properties-of-morphisms", "title": "Branch ideal of a specialization"},
+  "MathlibExt/AlgebraicGeometry/CanonicalPolarizationData": {"to": "AlgebraicGeometry/abelian-varieties", "title": "Fake elliptic curves"},
   "MathlibExt/AlgebraicGeometry/CerednikDrinfeld/SpecialFormalFunctor": {"to": "AlgebraicGeometry/abelian-varieties", "title": "Fake elliptic curves"},
   "MathlibExt/AlgebraicGeometry/ChowDatum": {"to": "AlgebraicGeometry/schemes-and-morphisms/properties-of-morphisms", "title": "Chow's lemma"},
   "MathlibExt/AlgebraicGeometry/ClosedImmersionIsIso": {"to": "AlgebraicGeometry/schemes-and-morphisms", "title": "Closed and open immersions"},
