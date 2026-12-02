@@ -14,3 +14,4 @@ The objects of a stochastic $k$-armed bandit and a policy, and the definitions a
 - [Pull count of an arm](pull-count.md)
 - [Regret of a bandit policy](regret.md)
 - [The regret is nonnegative](regret-nonneg.md)
+- [Functions of the history in the reward-stack and canonical bandit models](functions-of-the-history-in-the-reward-stack-and-canonical-bandit-models.md)

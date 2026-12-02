@@ -14,3 +14,4 @@
 - [Efficient](efficient.md)
 - [Ex Post IR](ex-post-ir.md)
 - [Weakly Budget Balanced](weakly-budget-balanced.md)
+- [Bilateral trade impossibility (dominant-strategy form)](bilateral-trade-impossibility.md)

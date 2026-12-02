@@ -109,18 +109,13 @@ public def slowANimGame (n : ℕ) (A : Finset ℕ) : SpragueGrundy.ImpartialGame
   rank_lt := sum_lt_of_mem_slowANimMoves A
   start := fun _ => 0
 
-/-- **Options in Slow$\{1, 2\}$-Nim.** In Slow$A$-Nim with $A = \{1, 2\}$ on $k$ labelled
-stacks (the Princess and the Roses game), a position $q$ is an option of $p$ if and only if
-$q_i \le p_i \le q_i + 1$ for every stack $i$ and
-$\sum_i q_i < \sum_i p_i \le \sum_i q_i + 2$.
-
-Source: Zev Friedman, *Sprague-Grundy Values for 4-Pile Princess and the Roses*,
-INTEGERS 26 (2026), Article G4, Section 2.1 (the move rules). -/
-public theorem mem_slowANimGame_moves_one_two_iff {k : ℕ} {p q : Fin k → ℕ} :
-    q ∈ (slowANimGame k {1, 2}).moves p ↔
+/-- **Membership in the Slow$\{1,2\}$-Nim move set.** For positions `p` and `q` on `k` labelled
+piles, `q` belongs to the finite move set of `p` exactly when each pile decreases by at most one,
+and the total number of objects decreases by one or two. -/
+public theorem mem_slowANimMoves_one_two_iff {k : ℕ} {p q : Fin k → ℕ} :
+    q ∈ slowANimMoves {1, 2} p ↔
       (∀ i, q i ≤ p i ∧ p i ≤ q i + 1) ∧
         (∑ i, q i) < (∑ i, p i) ∧ (∑ i, p i) ≤ (∑ i, q i) + 2 := by
-  change q ∈ slowANimMoves {1, 2} p ↔ _
   simp only [slowANimMoves, Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and,
     Finset.mem_insert, Finset.mem_singleton]
   constructor
@@ -145,6 +140,19 @@ public theorem mem_slowANimGame_moves_one_two_iff {k : ℕ} {p q : Fin k → ℕ
     have hsum := sum_slowANimAfter_add_card p S hpos
     simp only [heq] at hsum
     exact ⟨S, ⟨Finset.card_pos.mp (by omega), by omega, hpos⟩, heq⟩
+
+/-- **Options in Slow$\{1, 2\}$-Nim.** In Slow$A$-Nim with $A = \{1, 2\}$ on $k$ labelled
+stacks (the Princess and the Roses game), a position $q$ is an option of $p$ if and only if
+$q_i \le p_i \le q_i + 1$ for every stack $i$ and
+$\sum_i q_i < \sum_i p_i \le \sum_i q_i + 2$.
+
+Source: Zev Friedman, *Sprague-Grundy Values for 4-Pile Princess and the Roses*,
+INTEGERS 26 (2026), Article G4, Section 2.1 (the move rules). -/
+public theorem mem_slowANimGame_moves_one_two_iff {k : ℕ} {p q : Fin k → ℕ} :
+    q ∈ (slowANimGame k {1, 2}).moves p ↔
+      (∀ i, q i ≤ p i ∧ p i ≤ q i + 1) ∧
+        (∑ i, q i) < (∑ i, p i) ∧ (∑ i, p i) ≤ (∑ i, q i) + 2 :=
+  mem_slowANimMoves_one_two_iff
 
 /-- **The empty position has no options.** For every finite set $A$ of natural numbers, the
 position of Slow$A$-Nim on $n$ stacks in which every stack is empty has no options.
@@ -175,6 +183,29 @@ public theorem slowANim_isP_zero (n : ℕ) (A : Finset ℕ) :
   have h0 : (slowANimGame n A).moves (fun _ => 0) = ∅ := slowANimMoves_zero A
   rw [h0] at hq
   simp at hq
+
+/-- **P-positions of Slow $A$-Nim as vectors of stack heights.** The vector $p$ of $n$ labelled
+stack heights is losing for the next player when it is a P-position of the normal-play game
+with allowed move sizes $A$. -/
+public noncomputable def SlowANimIsP {n : ℕ} (A : Finset ℕ) (p : Fin n → ℕ) : Prop :=
+  SpragueGrundy.IsP (slowANimGame n A) p
+
+/-- **Vector and game outcomes agree.** The P-position predicate on labelled height vectors
+agrees with the Sprague–Grundy outcome of the corresponding Slow $A$-Nim game. -/
+public theorem slowANimIsP_iff {n : ℕ} {A : Finset ℕ} {p : Fin n → ℕ} :
+    SlowANimIsP A p ↔ SpragueGrundy.IsP (slowANimGame n A) p := Iff.rfl
+
+/-- **P-positions via stack inequalities in Slow $\{1,2\}$-Nim.** A height vector $p$ is a
+P-position if and only if every vector $q$ obtained by decreasing one or two positive heights
+by one is not a P-position. The coordinate and total inequalities express these legal moves. -/
+public theorem slowANimIsP_one_two_iff {n : ℕ} (p : Fin n → ℕ) :
+    SlowANimIsP {1, 2} p ↔ ∀ q : Fin n → ℕ,
+      ((∀ i, q i ≤ p i ∧ p i ≤ q i + 1) ∧
+        (∑ i, q i) < (∑ i, p i) ∧ (∑ i, p i) ≤ (∑ i, q i) + 2) →
+      ¬ SlowANimIsP {1, 2} q := by
+  refine (slowANimIsP_iff.trans (SpragueGrundy.isP_iff (slowANimGame n {1, 2}) p)).trans ?_
+  exact forall_congr' fun q => imp_congr mem_slowANimGame_moves_one_two_iff
+    (not_congr (slowANimIsP_iff (p := q)).symm)
 
 /-- **Reduced positions of Slow $A$-Nim.** A position $p$ of Slow $A$-Nim on $n$ stacks is
 reduced when for every stack $i$ there is a terminal position $t$ (one with no options) that is
@@ -256,6 +287,20 @@ Source: Matthieu Dufour and Silvia Heubach, *On the 𝒫-Positions of Some Infin
 Slow`A`-Nim*, INTEGERS 26 (2026), Article G3, Section 1 (characterization of P-positions). -/
 public def IsPPositionSet {α : Type*} (R : α → α → Prop) (P : Set α) : Prop :=
   (∀ x y, x ∈ P → R x y → y ∉ P) ∧ ∀ x, x ∉ P → ∃ y, R x y ∧ y ∈ P
+
+/-- **The outcome kernel of Slow $\{1,2\}$-Nim.** Among height vectors of length $n$, no legal
+move joins two P-positions, and every non-P-position has a move to a P-position. -/
+public theorem slowANimIsP_one_two_isPPositionSet (n : ℕ) :
+    IsPPositionSet (fun (p q : Fin n → ℕ) => q ∈ (slowANimGame n {1, 2}).moves p)
+      {p | SlowANimIsP {1, 2} p} := by
+  refine ⟨fun p q hp hq => (slowANimIsP_one_two_iff p).mp hp q
+    (mem_slowANimGame_moves_one_two_iff.mp hq), ?_⟩
+  intro p hp
+  change ¬ SlowANimIsP {1, 2} p at hp
+  rw [slowANimIsP_one_two_iff] at hp
+  push Not at hp
+  obtain ⟨q, hq, hqp⟩ := hp
+  exact ⟨q, mem_slowANimGame_moves_one_two_iff.mpr hq, hqp⟩
 
 /-- **Uniqueness of the set of P-positions.** Let $R$ be a move relation on a type of positions,
 where $R\,x\,y$ means that $y$ is an option of $x$, and suppose that there is no infinite
