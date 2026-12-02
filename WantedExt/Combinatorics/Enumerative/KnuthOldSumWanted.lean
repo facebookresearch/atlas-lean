@@ -33,6 +33,7 @@ public import MathlibExt.Combinatorics.KnuthEvenBinomialReciprocal
 public import MathlibExt.Analysis.SpecialFunctions.HalfAngleCosineIntegral
 public import MathlibExt.Combinatorics.KnuthOldSumBinomialQuotients
 public import MathlibExt.Combinatorics.Enumerative.KnuthTwoParameterGammaBinomialTransform
+public import MathlibExt.Combinatorics.Enumerative.KnuthReciprocalGammaBinomialTransform
 
 /-!
 # Knuth's old sum, generalizations and related sums
@@ -173,29 +174,6 @@ public theorem_wanted sum_choose_gammaBinom_convolution (n : ℕ) (v : ℝ) (hv 
 
 /-! ## Identities attached to a polynomial identity
 `∑_{k=s}^n f(k) (1+t)^{p(k)} = ∑_{k=m}^r g(k) t^{q(k)}` (equation (28)) -/
-
-/-- **Reciprocal binomial transform of a polynomial identity.** Let $s, n, m, r$ be natural
-numbers, $f, g : \mathbb{N} \to \mathbb{C}$ and $p, q : \mathbb{N} \to \mathbb{N}$ such that
-$\sum_{k=s}^{n} f(k) (1+t)^{p(k)} = \sum_{k=m}^{r} g(k) t^{q(k)}$ for every complex $t$. Then
-for all complex numbers $u, v$ with $\operatorname{Re} u > -1$ and $\operatorname{Re} v > -1$,
-
-$$
-\sum_{k=s}^{n} f(k) \binom{p(k)+u+v+1}{u+1}^{-1}
-= \frac{u+1}{v+1} \sum_{k=m}^{r} (-1)^{q(k)} g(k) \binom{q(k)+u+v+1}{v+1}^{-1},
-$$
-
-where $\binom{a}{b} = \Gamma(a+1)/(\Gamma(b+1)\Gamma(a-b+1))$ is the generalized binomial
-coefficient of complex numbers $a, b$.
-
-Source: Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related
-Sums*, INTEGERS 26 (2026), Article A19, Theorem 7 (`integers-2026-A19-thm-7`). -/
-public theorem_wanted sum_inv_gammaBinom_of_binomial_poly_identity (s n m r : ℕ)
-    (f g : ℕ → ℂ) (p q : ℕ → ℕ)
-    (hP : ∀ t : ℂ, ∑ k ∈ Icc s n, f k * (1 + t) ^ p k = ∑ k ∈ Icc m r, g k * t ^ q k)
-    (u v : ℂ) (hu : -1 < u.re) (hv : -1 < v.re) :
-    ∑ k ∈ Icc s n, f k * (gammaBinom (p k + u + v + 1) (u + 1))⁻¹ =
-      (u + 1) / (v + 1) *
-        ∑ k ∈ Icc m r, (-1) ^ q k * g k * (gammaBinom (q k + u + v + 1) (v + 1))⁻¹
 
 /-- **Shifted central binomial transform of a polynomial identity.** Let $s, n, m, r$ be
 natural numbers, $f, g : \mathbb{N} \to \mathbb{C}$ and $p, q : \mathbb{N} \to \mathbb{N}$
