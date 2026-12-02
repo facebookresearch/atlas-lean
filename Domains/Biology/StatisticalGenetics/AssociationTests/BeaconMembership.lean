@@ -37,7 +37,8 @@ measures, `P₀` for `H₀` and `P₁` for `H₁`, with `P₀ (X i = 0) = D_N` a
 probabilities, under `P₀` and under `P₁`, that the first `n` answers are `x 0, …, x (n - 1)`, and
 let `S_n` be the number of yes answers among the first `n`.
 
-* If `0 < D_N < 1` and `0 < δ * D_{N-1} < 1`, then for all answers `x` in `{0, 1}`,
+* If `0 < D_N < 1` and `0 < δ * D_{N-1} < 1`, then for every `n` and every `x` with
+  `xᵢ ∈ {0, 1}` for `i < n`,
   `Λ_n(x) = ∑ᵢ (xᵢ * log ((1 - D_N) / (1 - δ * D_{N-1})) + (1 - xᵢ) * log (D_N / (δ * D_{N-1})))`,
   which is `n * B + C * ∑ᵢ xᵢ` with `B = log (D_N / (δ * D_{N-1}))` and
   `C = log (δ * D_{N-1} * (1 - D_N) / (D_N * (1 - δ * D_{N-1})))`. The sign of `C` is that of
@@ -58,11 +59,12 @@ let `S_n` be the number of yes answers among the first `n`.
 * S. S. Shringarpure and C. D. Bustamante, *Privacy risks from genomic data-sharing beacons*,
   Am. J. Hum. Genet. 97 (2015), 631–646, Material and Methods (LRT, Binomial Test) and
   Appendix A: the two likelihoods, the statistic `n * B + C * ∑ᵢ xᵢ`, `C < 0` for
-  `δ < D_N / D_{N-1}`, the count test and the binomial law of the count under `H₀`.
+  `δ < D_N / D_{N-1}`, the count test with threshold `(t_α - n * B) / C` (Eqs. (A10)–(A14)) and
+  the binomial law of the count under `H₀`.
 * M. M. A. Aziz, R. Ghasemi, M. Waliullah and N. Mohammed, *Aftermath of Bustamante attack on
   genomic beacon service*, BMC Med. Genomics 10 (Suppl. 2) (2017), 43, Eqs. (1)–(4) and (6): the
-  count threshold `(t_α - n * B) / C`, and its normal approximation at `α = 0.05`, with
-  `z_{0.95}` rounded to `1.65`.
+  same likelihoods, statistic and count threshold, and the normal approximation of the threshold
+  at `α = 0.05`, with `1.65` for `z_{0.95}`.
 -/
 
 @[expose] public section
@@ -463,11 +465,12 @@ $S_n = X_0 + \dots + X_{n-1}$, the number of yes answers among the first $n$. Th
 4. $1.64 < z_{0.95} < 1.65$.
 
 The likelihoods, the statistic $n B + C \sum_i x_i$, $C < 0$ when $\delta D_{N-1} < D_N$, the
-count test and the binomial law of the count under $H_0$ are those of
-S. S. Shringarpure and C. D. Bustamante, Am. J. Hum. Genet. 97 (2015), 631–646, Material and
-Methods and Appendix A; the count threshold $(t - n B) / C$ and the normal threshold at
-$\alpha = 0.05$, with $z_{0.95}$ rounded to $1.65$, are those of M. M. A. Aziz, R. Ghasemi,
-M. Waliullah and N. Mohammed, BMC Med. Genomics 10 (Suppl. 2) (2017), 43, Eqs. (1)–(4) and (6). -/
+count test with threshold $(t - n B) / C$ and the binomial law of the count under $H_0$ are those
+of S. S. Shringarpure and C. D. Bustamante, Am. J. Hum. Genet. 97 (2015), 631–646, Material and
+Methods and Appendix A (the threshold in Eqs. (A10)–(A14)). M. M. A. Aziz, R. Ghasemi,
+M. Waliullah and N. Mohammed, BMC Med. Genomics 10 (Suppl. 2) (2017), 43, restate them in
+Eqs. (1)–(4), and give the normal threshold at $\alpha = 0.05$, with $1.65$ for $z_{0.95}$, in
+Eq. (6). -/
 theorem likelihoodRatioTest_reduces_to_yes_count {P₀ P₁ : Measure Ω} [IsProbabilityMeasure P₀]
     [IsProbabilityMeasure P₁] {X : ℕ → Ω → ℝ} (hX : ∀ i, Measurable (X i))
     (h01 : ∀ i ω, X i ω = 0 ∨ X i ω = 1) (D : ℕ → ℝ) (N : ℕ) (δ : ℝ)
