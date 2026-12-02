@@ -10,7 +10,7 @@ module
 public import CSLibExt.Algorithms.Lean.Online.MatchingLowerBound
 public import Mathlib.Data.Finset.Max
 public import Mathlib.Data.Fintype.Perm
-public import Mathlib.Probability.ProbabilityMassFunction.Constructions
+public import MathlibExt.Probability.ProbabilityMassFunction.Uniform
 
 /-!
 # RANKING for online bipartite matching
@@ -73,22 +73,20 @@ def usedAfter (rank : Equiv.Perm (Fin n)) (history : List (List (Fin n))) : List
     | some v => v :: used
     | none => used) []
 
-/-- The deterministic online matcher for one fixed priority order. -/
+/-- Replay the prior arrivals using this fixed order. Propose the lowest-ranked free neighbor of
+ the current arrival, or `none` if no such neighbor remains. -/
 def matcher (rank : Equiv.Perm (Fin n)) : OnlineMatcher n :=
   ⟨fun history neighbors ↦ pick rank (usedAfter rank history) neighbors⟩
 
 /-- The law of the initial draw: each permutation of the `n` offline vertices has mass `1/n!`,
 including the unique empty permutation when `n = 0`. -/
 noncomputable def rankLaw (n : ℕ) : PMF (Equiv.Perm (Fin n)) :=
-  PMF.ofFintype (fun _ ↦ (n.factorial : ℝ≥0∞)⁻¹) (by
-    simp only [Finset.sum_const, Finset.card_univ, Fintype.card_perm, Fintype.card_fin,
-      nsmul_eq_mul]
-    exact ENNReal.mul_inv_cancel (by exact_mod_cast Nat.factorial_ne_zero n)
-      (ENNReal.natCast_ne_top _))
+  PMF.uniformFintype (Equiv.Perm (Fin n))
 
-/-- The mass of each priority order before the first arrival. -/
+/-- Before any arrivals, each permutation of the `n` offline vertices has probability `1/n!`. -/
 theorem rankLaw_apply (rank : Equiv.Perm (Fin n)) :
-    rankLaw n rank = (n.factorial : ℝ≥0∞)⁻¹ := rfl
+    rankLaw n rank = (n.factorial : ℝ≥0∞)⁻¹ := by
+  simp [rankLaw, Fintype.card_perm]
 
 /-- **RANKING** as a probability distribution on deterministic online matchers, obtained by
 sampling a uniform permutation once and using its matcher for the entire history. -/
