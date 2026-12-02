@@ -188,11 +188,13 @@ private lemma shifted_minus_one_value : shiftedCoordinate (-1) = x1 := by
   change shiftedCarrier (shiftedPieces (-1)).val = x1
   rw [shiftedPieces_value]
   simp [shiftedCarrier, DirectSum.add_apply, DirectSum.of_eq_of_ne]
+  rfl
 
 private lemma shifted_zero_value : shiftedCoordinate 0 = x0 * x1 := by
   change shiftedCarrier (shiftedPieces 0).val = x0 * x1
   rw [shiftedPieces_value]
   simp [shiftedCarrier, DirectSum.add_apply, DirectSum.of_eq_of_ne]
+  rfl
 
 example : shiftedPieces =
     DirectSum.of _ (-1) ⟨x1, shifted_x1_mem⟩ +
