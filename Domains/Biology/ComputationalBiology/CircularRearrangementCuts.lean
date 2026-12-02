@@ -1307,4 +1307,96 @@ lemma transposition_of_cuts (i : ZMod n) {a b : ℕ} (ha : 0 < a) (hab : a < b) 
   · exact ⟨_, _, _, false, true, h1, ha, by omega, by omega, by simp, h⟩
   · exact ⟨_, _, _, true, false, h4, by omega, ha, by omega, by simp, h⟩
 
+
+-- Signed transpositions are exactly the rearrangements with three cuts.
+theorem card_cuts_eq_three_iff (α : hyperoctahedral n) :
+    (cuts α.1).card = 3 ↔ IsSignedTransposition α := by
+  constructor
+  · intro h3
+    obtain ⟨i, j, k, hij, hik, hjk, hS⟩ := Finset.card_eq_three.1 h3
+    have hj : i + ((j - i).val : ZMod n) = j := by rw [ZMod.natCast_zmod_val]; ring
+    have hk : i + ((k - i).val : ZMod n) = k := by rw [ZMod.natCast_zmod_val]; ring
+    have ha : 0 < (j - i).val := by
+      rw [Nat.pos_iff_ne_zero, Ne, ZMod.val_eq_zero, sub_eq_zero]; exact fun h => hij h.symm
+    have hb : 0 < (k - i).val := by
+      rw [Nat.pos_iff_ne_zero, Ne, ZMod.val_eq_zero, sub_eq_zero]; exact fun h => hik h.symm
+    have hab : (j - i).val ≠ (k - i).val := fun h => hjk (by rw [← hj, ← hk, h])
+    rcases Nat.lt_or_gt_of_ne hab with hlt | hlt
+    · exact transposition_of_cuts i ha hlt (ZMod.val_lt _) _ (by
+        change cuts α.1 = _; rw [hS, hj, hk])
+    · exact transposition_of_cuts i hb hlt (ZMod.val_lt _) _ (by
+        change cuts α.1 = _; rw [hS, hj, hk, Finset.pair_comm])
+  · rintro ⟨s, x, y, fx, fy, h, hx, hy, hxy, hf, hq⟩
+    have := congrArg genomeCuts hq
+    change cuts α.1 = cuts (segPerm s x 0 y fx fy h).1 at this
+    rw [this, card_cuts_transposition s h hx hy hxy hf]
+
+/-- A coset is a block interchange if it is the coset of the exchange of two disjoint segments
+`X` and `Y` that leave at least one region out, with or without inverting either. -/
+def IsBlockInterchange (α : hyperoctahedral n) : Prop :=
+  ∃ (s : ZMod n) (x p y : ℕ) (fx fy : Bool) (h : x + p + y ≤ n), 0 < x ∧ 0 < y ∧ x + y < n ∧
+    (Quotient.mk _ α : Genome n) = Quotient.mk _ (segPerm s x p y fx fy h)
+
+lemma card_cuts_segPerm (s : ZMod n) {x p y : ℕ} {fx fy : Bool} (h : x + p + y ≤ n) :
+    (cuts (segPerm s x p y fx fy h).1).card =
+      ((range n).filter fun v : ℕ => ((v : ℕ) : ZMod n) ∈ cuts (swapPerm x p y fx fy h)).card := by
+  have e1 : cuts (segPerm s x p y fx fy h).1 =
+      (cuts (swapPerm x p y fx fy h)).map (Equiv.addLeft s).toEmbedding := by
+    ext i
+    rw [mem_cuts_segPerm, Finset.mem_map_equiv]
+    change _ ↔ -s + i ∈ _
+    rw [neg_add_eq_sub]
+  have e2 : (cuts (swapPerm x p y fx fy h)).map ⟨ZMod.val, ZMod.val_injective n⟩ =
+      (range n).filter fun v : ℕ => ((v : ℕ) : ZMod n) ∈ cuts (swapPerm x p y fx fy h) := by
+    ext v
+    simp only [Finset.mem_map, Function.Embedding.coeFn_mk, Finset.mem_filter, Finset.mem_range]
+    constructor
+    · rintro ⟨z, hz, rfl⟩; exact ⟨z.val_lt, by rwa [ZMod.natCast_zmod_val]⟩
+    · rintro ⟨hv, hz⟩; exact ⟨_, hz, ZMod.val_cast_of_lt hv⟩
+  rw [e1, Finset.card_map, ← e2, Finset.card_map]
+
+lemma card_cuts_interchange (s : ZMod n) {x p y : ℕ} {fx fy : Bool} (h : x + p + y ≤ n)
+    (hx : 0 < x) (hy : 0 < y) (hxy : x + y < n) :
+    (cuts (segPerm s x p y fx fy h).1).card =
+      if p = 0 ∨ x + p + y = n then (if fx = true ∧ fy = true then 2 else 3) else 4 := by
+  rw [card_cuts_segPerm]
+  have key : ∀ v ∈ range n, ((v : ℕ) : ZMod n) ∈ cuts (swapPerm x p y fx fy h) ↔
+      (v = n - 1 ∧ ¬(x + p + y = n ∧ fx = true ∧ fy = true)) ∨
+        (v = x - 1 ∧ ¬(p = 0 ∧ fx = true ∧ fy = true)) ∨ (v = x + p - 1 ∧ 0 < p) ∨
+          (v = x + p + y - 1 ∧ x + p + y < n) := fun v hv => by
+    rw [mem_cuts_swapPerm_interchange h hx hy hxy, ZMod.val_cast_of_lt (Finset.mem_range.1 hv)]
+  rw [Finset.filter_congr key]
+  by_cases hp : p = 0
+  · subst hp
+    have hq : x + 0 + y ≠ n := by omega
+    by_cases hf : fx = true ∧ fy = true
+    · rw [if_pos (Or.inl rfl), if_pos hf,
+        show ((range n).filter fun v => _) = {n - 1, x + y - 1} by
+          ext v; simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_insert,
+            Finset.mem_singleton]; constructor <;> intro hv <;> simp_all <;> omega]
+      rw [Finset.card_pair (by omega)]
+    · rw [if_pos (Or.inl rfl), if_neg hf,
+        show ((range n).filter fun v => _) = {n - 1, x - 1, x + y - 1} by
+          ext v; simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_insert,
+            Finset.mem_singleton]; constructor <;> intro hv <;> simp_all <;> omega]
+      rw [Finset.card_insert_of_notMem (by simp; omega), Finset.card_pair (by omega)]
+  · by_cases hq : x + p + y = n
+    · by_cases hf : fx = true ∧ fy = true
+      · rw [if_pos (Or.inr hq), if_pos hf,
+          show ((range n).filter fun v => _) = {x - 1, x + p - 1} by
+            ext v; simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_insert,
+              Finset.mem_singleton]; constructor <;> intro hv <;> simp_all <;> omega]
+        rw [Finset.card_pair (by omega)]
+      · rw [if_pos (Or.inr hq), if_neg hf,
+          show ((range n).filter fun v => _) = {n - 1, x - 1, x + p - 1} by
+            ext v; simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_insert,
+              Finset.mem_singleton]; constructor <;> intro hv <;> simp_all <;> omega]
+        rw [Finset.card_insert_of_notMem (by simp; omega), Finset.card_pair (by omega)]
+    · rw [if_neg (by omega),
+        show ((range n).filter fun v => _) = {n - 1, x - 1, x + p - 1, x + p + y - 1} by
+          ext v; simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_insert,
+            Finset.mem_singleton]; constructor <;> intro hv <;> simp_all <;> omega]
+      rw [Finset.card_insert_of_notMem (by simp; omega),
+        Finset.card_insert_of_notMem (by simp; omega), Finset.card_pair (by omega)]
+
 end Domains.Biology.ComputationalBiology.CircularRearrangementCuts
