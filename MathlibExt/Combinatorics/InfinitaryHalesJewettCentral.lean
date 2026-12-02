@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Combinatorics.InfinitaryHalesJewett
 import Mathlib.Combinatorics.HalesJewett
+import Mathlib.Topology.Algebra.Semigroup
 import MathlibExt.Combinatorics.PartitionRegularUltrafilter
 
 /-!
@@ -19,13 +20,26 @@ The ultrafilters all of whose members are J-sets form a nonempty two-sided ideal
 central set is a C-set in the same semigroup. The C-set configuration theorem then gives
 the required words.
 
+The same ideal is closed in the space of ultrafilters, so by the Ellis idempotent theorem it
+contains an idempotent ultrafilter, and one color class of every finite coloring is a C-set.
+Applied with one variable, the configuration theorem then gives the infinitary Hales–Jewett
+theorem, due to Carlson and, independently, to Furstenberg and Katznelson (Theorem 2 of
+Karagiannis), and its version for increasing alphabets (Theorem 3 of Karagiannis, who notes
+that it is a consequence of Carlson's Theorem 15).
+
 ## References
 
+* Timothy J. Carlson, *Some unifying principles in Ramsey theory*, Discrete Mathematics 68
+  (1988), 117–169 (the infinitary Hales–Jewett theorem; by Karagiannis, the version for
+  increasing alphabets is a consequence of Theorem 15).
+* Hillel Furstenberg and Yitzhak Katznelson, *Idempotents in compact semigroups and Ramsey
+  theory*, Israel Journal of Mathematics 68 (1989), 257–270 (the infinitary Hales–Jewett
+  theorem).
 * Aninda Chakraborty and Sayan Goswami, *An Analogue to the Infinitary Hales-Jewett Theorem*,
   INTEGERS 24 (2024), Article A74, Theorem 3.5 and Corollary 3.6.
 * Nikolaos Karagiannis, *A combinatorial proof of an infinite version of the Hales-Jewett
-  theorem*, Journal of Combinatorics 4 (2013), 273–291, Theorem 3 (the increasing-alphabet
-  result that Theorem 3.5 extends to central sets).
+  theorem*, Journal of Combinatorics 4 (2013), 273–291, Theorems 2 and 3 (Theorem 3 is the
+  increasing-alphabet result that Theorem 3.5 extends to central sets).
 * Aninda Chakraborty and Sayan Goswami, *Hales–Jewett type configurations in small sets*,
   European Journal of Combinatorics 104 (2022), Article 103539, Theorem 2.3 (the J-set
   configuration used by the C-set result).
@@ -180,12 +194,10 @@ private theorem exists_jSet_ultrafilter (s : S) :
   obtain ⟨m, a, t, ht, ha⟩ := hE F hF
   exact ⟨m, a, t, ht, fun f hf => hsub (ha f hf)⟩
 
-private theorem isCSet_of_central {D : Set S} (hD : IsCentralSet D) : IsCSet D := by
-  classical
-  obtain ⟨p, hp, hmin, hD⟩ := hD
-  let I : Set (Ultrafilter S) := {q | ∀ E ∈ q, IsMulJSet E}
-  have hI : I.Nonempty := exists_jSet_ultrafilter (Ultrafilter.nonempty_of_mem hD).some
-  refine ⟨p, hp, hmin I hI (fun q hq r => ⟨?_, ?_⟩), hD⟩
+-- The ultrafilters all of whose members are J-sets form a two-sided ideal.
+private theorem jSet_ultrafilter_mul_mem {q : Ultrafilter S} (hq : ∀ E ∈ q, IsMulJSet E)
+    (r : Ultrafilter S) : (∀ E ∈ r * q, IsMulJSet E) ∧ ∀ E ∈ q * r, IsMulJSet E := by
+  refine ⟨?_, ?_⟩
   · intro E hE F hF
     change {x | {y | x * y ∈ E} ∈ q} ∈ r at hE
     obtain ⟨x, hx⟩ := Ultrafilter.nonempty_of_mem hE
@@ -212,7 +224,58 @@ private theorem isCSet_of_central {D : Set S} (hD : IsCentralSet D) : IsCSet D :
     have hlast : coeff (Fin.last (m + 1)) = a (Fin.last (m + 1)) * y := Fin.lastCases_last
     simpa only [hcast, hzero, hlast, P, ← mul_assoc] using hy f hf
 
+private theorem isCSet_of_central {D : Set S} (hD : IsCentralSet D) : IsCSet D := by
+  obtain ⟨p, hp, hmin, hD⟩ := hD
+  exact ⟨p, hp, hmin {q | ∀ E ∈ q, IsMulJSet E}
+    (exists_jSet_ultrafilter (Ultrafilter.nonempty_of_mem hD).some)
+    (fun _ hq r => jSet_ultrafilter_mul_mem hq r), hD⟩
+
+-- The J-set ultrafilters form a nonempty closed ideal of `βS`, so by the Ellis idempotent
+-- theorem one of them is idempotent; one color class of a finite coloring belongs to it.
+private theorem exists_isCSet_fiber [Nonempty S] {κ : Type*} [Finite κ] (c : S → κ) :
+    ∃ k, IsCSet {x | c x = k} := by
+  let I : Set (Ultrafilter S) := {q | ∀ E ∈ q, IsMulJSet E}
+  have hclosed : IsClosed I := by
+    rw [← isOpen_compl_iff, isOpen_iff_forall_mem_open]
+    intro q hq
+    simp only [Set.mem_compl_iff, I, Set.mem_ofPred_eq, not_forall] at hq
+    obtain ⟨E, hE, hJ⟩ := hq
+    exact ⟨{r | E ∈ r}, fun r hr hrI => hJ (hrI E hr), ultrafilter_isOpen_basic E, hE⟩
+  obtain ⟨p, hpI, hp⟩ := exists_idempotent_in_compact_subsemigroup
+    Ultrafilter.continuous_mul_left I (exists_jSet_ultrafilter (Classical.arbitrary S))
+    hclosed.isCompact fun q hq r _ => (jSet_ultrafilter_mul_mem hq r).2
+  by_contra! h
+  have hcompl (k : κ) : {x | c x = k}ᶜ ∈ p :=
+    Ultrafilter.compl_mem_iff_notMem.mpr fun hk => h k ⟨p, hp, hpI, hk⟩
+  have hempty : (⋂ k, {x | c x = k}ᶜ) ∈ p := Filter.iInter_mem.mpr hcompl
+  obtain ⟨x, hx⟩ := Ultrafilter.nonempty_of_mem hempty
+  exact Set.mem_iInter.mp hx (c x) rfl
+
 end JIdeal
+
+section Words
+
+variable {α : Type*}
+
+-- The letters of a word of the free semigroup, as a list.
+private def letters (x : FreeSemigroup α) : List α := x.head :: x.tail
+
+private theorem letters_mul (x y : FreeSemigroup α) : letters (x * y) = letters x ++ letters y :=
+  rfl
+
+private theorem letters_map {β : Type*} (f : α → β) (x : FreeSemigroup α) :
+    letters (FreeSemigroup.map f x) = (letters x).map f := by
+  induction x using FreeSemigroup.recOnMul with
+  | ih1 a => rfl
+  | ih2 a x _ hx => rw [map_mul, letters_mul, hx, letters_mul, List.map_append]; rfl
+
+private theorem letters_foldl (xs : List (FreeSemigroup α)) (x : FreeSemigroup α) :
+    letters (xs.foldl (· * ·) x) = letters x ++ (xs.map letters).flatten := by
+  induction xs generalizing x with
+  | nil => simp
+  | cons y ys ih => simp [ih, letters_mul]
+
+end Words
 
 /-- **Infinitary Hales–Jewett configurations in central sets.** Let
 $A_0 \subseteq A_1 \subseteq \cdots$ be finite sets with union $A$, and let $S_0$ be the semigroup
@@ -237,5 +300,86 @@ public theorem exists_variableWords_prod_mem_of_isCentralSet {α : Type*}
         (List.ofFn fun j : Fin l => FreeSemigroup.map (Sum.elim id (a j.succ)) (w (m j.succ))).foldl
           (· * ·) (FreeSemigroup.map (Sum.elim id (a 0)) (w (m 0))) ∈ D :=
   exists_variableWords_prod_mem_of_isCSet A hA hcover n (isCSet_of_central hD)
+
+/-- **Karagiannis's infinitary Hales–Jewett theorem for increasing alphabets.** Let $X$ be a set,
+let $A_0 \subseteq A_1 \subseteq \cdots$ be finite subsets of $X$ with union $A$, and color the
+finite words over $X$ with finitely many colors. A variable word over $A$ is a finite word over
+$A \cup \{v\}$, for a variable $v \notin X$, in which $v$ occurs, and $w(a)$ is the word obtained
+from $w$ by replacing every occurrence of $v$ by the letter $a$. Then there are a sequence
+$w_0, w_1, \dots$ of variable words over $A$ and a color $k$ such that the word
+$w_{m_1}(a_1) w_{m_2}(a_2) \cdots w_{m_l}(a_l)$ has color $k$ for all $l \ge 1$, all
+$m_1 < m_2 < \cdots < m_l$ in $\mathbb{N}$ and all $a_i \in A_{m_i}$, $i = 1, \dots, l$.
+
+Source: Aninda Chakraborty and Sayan Goswami, *An Analogue to the Infinitary Hales–Jewett
+Theorem*, INTEGERS 24 (2024), Article A74, Theorem 1.8 (Karagiannis). -/
+public theorem infinitary_halesJewett_increasing_alphabets {α κ : Type*} [Finite κ]
+    (A : ℕ → Finset α) (hA : Monotone A) (c : List α → κ) :
+    ∃ (w : ℕ → List (Option α)) (k : κ),
+      (∀ n, none ∈ w n ∧ ∀ x : α, some x ∈ w n → ∃ i, x ∈ A i) ∧
+      ∀ (l : ℕ) (m : Fin l → ℕ) (a : Fin l → α), 1 ≤ l → StrictMono m →
+        (∀ i, a i ∈ A (m i)) →
+        c (List.ofFn fun i => (w (m i)).map fun o => o.getD (a i)).flatten = k := by
+  classical
+  -- Work over the alphabet `B` of the letters that occur in some `A i`.
+  let B := {x : α // ∃ i, x ∈ A i}
+  let A' : ℕ → Finset B := fun i => (A i).subtype fun x => ∃ i, x ∈ A i
+  have hA' : Monotone A' := fun i j hij x hx =>
+    Finset.mem_subtype.mpr (hA hij (Finset.mem_subtype.mp hx))
+  have hcover (x : B) : ∃ i, x ∈ A' i :=
+    let ⟨i, hi⟩ := x.2
+    ⟨i, Finset.mem_subtype.mpr hi⟩
+  cases isEmpty_or_nonempty B with
+  | inl hB =>
+    -- No letter is available, so the coloring condition is vacuous.
+    refine ⟨fun _ => [none], c [], fun _ => ⟨List.mem_singleton_self _, by simp⟩, ?_⟩
+    intro l m a hl _ ha
+    exact (hB.false ⟨a ⟨0, hl⟩, m ⟨0, hl⟩, ha _⟩).elim
+  | inr hB =>
+    let c' : FreeSemigroup B → κ := fun x => c ((letters x).map Subtype.val)
+    obtain ⟨k, hk⟩ := exists_isCSet_fiber c'
+    obtain ⟨w', hvars, hmem⟩ := exists_variableWords_prod_mem_of_isCSet A' hA' hcover 1 hk
+    let toWord : B ⊕ Fin 1 → Option α := Sum.elim (fun b => some b.1) fun _ => none
+    refine ⟨fun n => (letters (w' n)).map toWord, k, fun n => ⟨?_, ?_⟩, ?_⟩
+    · exact List.mem_map.mpr ⟨Sum.inr 0, hvars n 0, rfl⟩
+    · intro x hx
+      obtain ⟨y, -, hy⟩ := List.mem_map.mp hx
+      rcases y with b | i
+      · exact (Option.some_injective _ hy) ▸ b.2
+      · exact absurd hy (by simp [toWord])
+    · intro l m a hl hm ha
+      obtain ⟨l, rfl⟩ : ∃ l', l = l' + 1 := ⟨l - 1, by omega⟩
+      let a' : Fin (l + 1) → Fin 1 → B := fun j _ => ⟨a j, m j, ha j⟩
+      have h := hmem l m a' hm fun j _ => Finset.mem_subtype.mpr (ha j)
+      have hword (j : Fin (l + 1)) :
+          (letters (FreeSemigroup.map (Sum.elim id (a' j)) (w' (m j)))).map Subtype.val =
+            ((letters (w' (m j))).map toWord).map fun o => o.getD (a j) := by
+        rw [letters_map, List.map_map, List.map_map]
+        refine List.map_congr_left fun y _ => ?_
+        rcases y with b | i <;> rfl
+      simp only [Set.mem_ofPred_eq, c', letters_foldl, List.map_append, List.map_flatten,
+        List.map_ofFn, Function.comp_def, hword] at h
+      rw [List.ofFn_succ, List.flatten_cons]
+      exact h
+
+/-- **Infinitary Hales–Jewett theorem.** Let $A$ be a finite alphabet, and color the finite words
+over $A$ with finitely many colors. A variable word over $A$ is a finite word over $A \cup \{v\}$,
+for a variable $v \notin A$, in which $v$ occurs, and $w(a)$ is the word obtained from $w$ by
+replacing every occurrence of $v$ by the letter $a$. Then there are a sequence $w_0, w_1, \dots$ of
+variable words over $A$ and a color $k$ such that the word
+$w_{m_1}(a_1) w_{m_2}(a_2) \cdots w_{m_l}(a_l)$ has color $k$ for all $l \ge 1$, all
+$m_1 < m_2 < \cdots < m_l$ in $\mathbb{N}$ and all $a_1, \dots, a_l \in A$.
+
+Source: Aninda Chakraborty and Sayan Goswami, *An Analogue to the Infinitary Hales–Jewett
+Theorem*, INTEGERS 24 (2024), Article A74, Theorem 1.2 (Carlson; Furstenberg and Katznelson). -/
+public theorem infinitary_halesJewett {A κ : Type*} [Finite A] [Finite κ]
+    (c : List A → κ) :
+    ∃ (w : ℕ → List (Option A)) (k : κ), (∀ n, none ∈ w n) ∧
+      ∀ (l : ℕ) (m : Fin l → ℕ) (a : Fin l → A), 1 ≤ l → StrictMono m →
+        c (List.ofFn fun i => (w (m i)).map fun o => o.getD (a i)).flatten = k := by
+  have := Fintype.ofFinite A
+  obtain ⟨w, k, hw, hc⟩ :=
+    infinitary_halesJewett_increasing_alphabets (fun _ => Finset.univ) monotone_const c
+  exact ⟨w, k, fun n => (hw n).1, fun l m a hl hm =>
+    hc l m a hl hm fun _ => Finset.mem_univ _⟩
 
 end MetaMathlibExt

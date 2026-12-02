@@ -69,20 +69,6 @@ public theorem_wanted kJacobsthal_add_formulas (k m n : ℕ) :
         lucasV (kJacobsthalParams k) m * lucasV (kJacobsthalParams k) n +
           ((k : ℤ) ^ 2 + 8) * lucasU (kJacobsthalParams k) m * lucasU (kJacobsthalParams k) n
 
-/-- **Integral representation of k-Jacobsthal numbers at multiples.** Let $k$, $\ell$ and $n$ be
-natural numbers, let $J_{k,n} = U_n(k, -2)$ and $j_{k,n} = V_n(k, -2)$ be the $k$-Jacobsthal and
-$k$-Jacobsthal–Lucas numbers, and let $\Delta_k = \sqrt{k^2 + 8}$. Then
-$$J_{k,\ell n} = \frac{n J_{k,\ell}}{2^n} \int_{-1}^{1}
-(j_{k,\ell} + \Delta_k J_{k,\ell} x)^{n-1} \, dx.$$
-Here $n - 1$ is an integer exponent, so for $n = 0$ the power is a reciprocal.
-
-Source: Weerayuth Nilsrakoo and Achariya Nilsrakoo, *An Integral Representation of k-Jacobsthal and
-k-Jacobsthal-Lucas Numbers*, INTEGERS 25 (2025), Article A74,
-Theorem 1 (`integers-2025-A74-thm-1`). -/
-public theorem_wanted lucasU_kJacobsthal_mul_eq_integral (k ℓ n : ℕ) :
-    (lucasU (kJacobsthalParams k) (ℓ * n) : ℝ) =
-      n * J[k, ℓ] / 2 ^ n *
-        ∫ x in (-1 : ℝ)..1, (jL[k, ℓ] + Δ[k] * J[k, ℓ] * x) ^ ((n : ℤ) - 1)
 
 /-- **Integral representation of even- and odd-indexed k-Jacobsthal numbers.** Let $k$ and $n$
 be natural numbers, let $J_{k,n} = U_n(k, -2)$ be the $k$-Jacobsthal numbers and let
@@ -104,20 +90,6 @@ public theorem_wanted lucasU_kJacobsthal_even_odd_eq_integral (k n : ℕ) :
           (n * (k : ℝ) ^ 2 + k ^ 2 + 4 + k * (n + 1) * Δ[k] * x) *
             ((k : ℝ) ^ 2 + 4 + k * Δ[k] * x) ^ ((n : ℤ) - 1)
 
-/-- **Integral representation of k-Jacobsthal–Lucas numbers at multiples.** Let $k$, $\ell$ and
-$n$ be natural numbers, let $J_{k,n} = U_n(k, -2)$ and $j_{k,n} = V_n(k, -2)$ be the
-$k$-Jacobsthal and $k$-Jacobsthal–Lucas numbers, and let $\Delta_k = \sqrt{k^2 + 8}$. Then
-$$j_{k,\ell n} = \frac{1}{2^n} \int_{-1}^{1} (j_{k,\ell} + (n+1) \Delta_k J_{k,\ell} x)
-(j_{k,\ell} + \Delta_k J_{k,\ell} x)^{n-1} \, dx.$$
-Here $n - 1$ is an integer exponent, so for $n = 0$ the power is a reciprocal.
-
-Source: Weerayuth Nilsrakoo and Achariya Nilsrakoo, *An Integral Representation of k-Jacobsthal and
-k-Jacobsthal-Lucas Numbers*, INTEGERS 25 (2025), Article A74,
-Theorem 3 (`integers-2025-A74-thm-3`). -/
-public theorem_wanted lucasV_kJacobsthal_mul_eq_integral (k ℓ n : ℕ) :
-    (lucasV (kJacobsthalParams k) (ℓ * n) : ℝ) =
-      1 / 2 ^ n * ∫ x in (-1 : ℝ)..1,
-        (jL[k, ℓ] + (n + 1) * Δ[k] * J[k, ℓ] * x) * (jL[k, ℓ] + Δ[k] * J[k, ℓ] * x) ^ ((n : ℤ) - 1)
 
 /-- **Integral representation of even- and odd-indexed k-Jacobsthal–Lucas numbers.** Let $k$ and
 $n$ be natural numbers, let $j_{k,n} = V_n(k, -2)$ be the $k$-Jacobsthal–Lucas numbers and let

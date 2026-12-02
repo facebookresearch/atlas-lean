@@ -11,7 +11,10 @@ module
 public import Mathlib.Analysis.Calculus.FDeriv.Defs
 public import MathlibExt.Analysis.Approximation.ChebyshevSeries
 
+import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Complex.CauchyIntegral
+import Mathlib.Analysis.Complex.RealDeriv
+import Mathlib.Analysis.SpecificLimits.Normed
 
 /-!
 # Chebyshev coefficients of analytic functions
@@ -27,10 +30,21 @@ Trefethen's. The Joukowski map `w ↦ (w + w⁻¹) / 2` sends `e^{iθ}` to `cos 
 into `E_ρ`. This writes `a_k` as `(π i)⁻¹` times the integral of `f((w + w⁻¹) / 2) w^{-k-1}`
 over the unit circle. Cauchy's theorem for an annulus moves the contour to the circle `|w| = s`,
 `1 < s < ρ`, where the integral is at most `2 π M s^{-k}`, and letting `s → ρ` gives the bound.
+
+Under the same hypotheses, for every `n : ℕ` the error of the degree-`n` Chebyshev projection is
+at most `2 M ρ^{-n} / (ρ - 1)` on `[-1, 1]`. The bound is the sum of the geometric majorant for
+terms beyond degree `n`.
+
+## References
+
+* Lloyd N. Trefethen, *Approximation Theory and Approximation Practice*, extended edition,
+  SIAM, 2019, p. 57, Theorems 8.1 and 8.2 (projection bound (8.2)).
+  https://doi.org/10.1137/1.9781611975949.ch8
 -/
 
 open Filter Metric Set Topology
-open scoped Real
+open scoped Real NNReal
+open Polynomial
 
 namespace MathlibExt.Analysis.Approximation.ChebyshevInterpolationWanted
 
@@ -205,5 +219,48 @@ public theorem norm_chebCoeff_le_of_analytic {ρ M : ℝ} (hρ : 1 < ρ) {f : �
     refine ge_of_tendsto hlim ?_
     filter_upwards [Ioo_mem_nhdsLT hρ] with s hs
     exact hbound s hs.1 hs.2
+
+/-- **Convergence of Chebyshev projections for analytic functions** (ATAP Theorem 8.2, first
+bound): under the hypotheses of Theorem 8.1, `|f(x) - f_n(x)| ≤ 2 M ρ^{-n} / (ρ - 1)` on
+`[-1, 1]`. -/
+public theorem norm_sub_chebProj_le_of_analytic {ρ M : ℝ} (hρ : 1 < ρ) {f : ℂ → ℂ}
+    (hf : DifferentiableOn ℂ f (bernsteinEllipse ρ))
+    (hM : ∀ z ∈ bernsteinEllipse ρ, ‖f z‖ ≤ M) (n : ℕ) {x : ℝ} (hx : x ∈ Set.Icc (-1) 1) :
+    ‖f x - chebProj (fun y => f y) n x‖ ≤ 2 * M * (ρ ^ n)⁻¹ / (ρ - 1) := by
+  have hmem : MapsTo (Complex.ofReal : ℝ → ℂ) (Icc (-1) 1) (bernsteinEllipse ρ) := by
+    intro y hy
+    rw [← Real.cos_arccos hy.1 hy.2]
+    exact ofReal_cos_mem hρ _
+  have hopen := isOpen_bernsteinEllipse ρ
+  -- The real restriction is Lipschitz since the complex derivative is continuous on the ellipse.
+  have hder : ContinuousOn (fun y : ℝ ↦ ‖deriv f (y : ℂ)‖₊) (Icc (-1) 1) :=
+    ((hf.deriv hopen).continuousOn.comp Complex.continuous_ofReal.continuousOn hmem).nnNorm
+  obtain ⟨L, hL⟩ := isCompact_Icc.bddAbove_image hder
+  have hLip : LipschitzOnWith L (fun y : ℝ ↦ f y) (Icc (-1) 1) := by
+    refine (convex_Icc (-1 : ℝ) 1).lipschitzOnWith_of_nnNorm_hasDerivWithin_le
+      (f' := fun y : ℝ ↦ deriv f (y : ℂ)) (fun y hy ↦ ?_) (fun y hy ↦ hL (mem_image_of_mem _ hy))
+    exact ((hf.differentiableAt (hopen.mem_nhds (hmem hy))).hasDerivAt.comp_ofReal).hasDerivWithinAt
+  have htail := hasSum_chebCoeff_tail_of_lipschitz hLip n hx
+  have hcoeff := norm_chebCoeff_le_of_analytic hρ hf hM
+  have hρpos : 0 < ρ := zero_lt_one.trans hρ
+  have hgeom := (hasSum_geometric_of_abs_lt_one (r := ρ⁻¹)
+    (by rw [abs_of_pos (inv_pos.mpr hρpos)]; exact inv_lt_one_of_one_lt₀ hρ)).mul_left
+      (2 * M * (ρ ^ (n + 1))⁻¹)
+  calc
+    ‖f x - chebProj (fun y => f y) n x‖ ≤ 2 * M * (ρ ^ (n + 1))⁻¹ * (1 - ρ⁻¹)⁻¹ := by
+      refine htail.norm_le_of_bounded hgeom fun k ↦ ?_
+      have hT : ‖(((Chebyshev.T ℝ (k + (n + 1))).eval x : ℝ) : ℂ)‖ ≤ 1 := by
+        rw [Complex.norm_real, Real.norm_eq_abs, ← Real.cos_arccos hx.1 hx.2, Chebyshev.T_real_cos]
+        exact Real.abs_cos_le_one _
+      rw [norm_mul]
+      calc
+        _ ≤ ‖chebCoeff (fun y : ℝ ↦ f y) (k + (n + 1))‖ := by
+          simpa only [mul_one] using mul_le_mul_of_nonneg_left hT (norm_nonneg _)
+        _ ≤ 2 * M * (ρ ^ (k + (n + 1)))⁻¹ := hcoeff.2 _ (by omega)
+        _ = _ := by rw [pow_add, mul_inv, inv_pow]; ring
+    _ = 2 * M * (ρ ^ n)⁻¹ / (ρ - 1) := by
+      have hfactor : ρ⁻¹ * (1 - ρ⁻¹)⁻¹ = (ρ - 1)⁻¹ := by
+        rw [← mul_inv, mul_sub, mul_one, mul_inv_cancel₀ hρpos.ne']
+      simp only [pow_succ, mul_inv, mul_assoc, hfactor, div_eq_mul_inv]
 
 end MathlibExt.Analysis.Approximation.ChebyshevInterpolationWanted

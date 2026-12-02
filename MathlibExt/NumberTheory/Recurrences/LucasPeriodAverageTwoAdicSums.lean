@@ -20,31 +20,6 @@ import Mathlib.Tactic.Ring
 
 namespace MetaMathlibExt
 
-@[expose] public section
-
-/-- **Moduli divisible by their Lucas period.** For the Lucas sequence $U$ with integer
-parameters $P$ and $Q \ne 0$ ($U_0 = 0$, $U_1 = 1$, $U_{j+2} = P U_{j+1} - Q U_j$), $S(U)$ is
-the set of positive integers $n$ coprime to $Q$ such that the period $\pi_U(n)$ of $U$ modulo
-$n$ divides $n$.
-
-Source: Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Average of Terms of
-Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, Remark 2.2. -/
-def lucasPeriodSet (params : LucasSequenceParams) : Set ℕ :=
-  {n | 0 < n ∧ IsCoprime (n : ℤ) params.q ∧ lucasUPeriod params n ∣ n}
-
-/-- **Average set of a Lucas sequence.** Let $U$ be the Lucas sequence with parameters $P$ and
-$Q \ne 0$, given by $U_0 = 0$, $U_1 = 1$ and $U_{k+2} = P U_{k+1} - Q U_k$, and let $S(U)$ be the
-set of positive integers $n$ coprime to $Q$ such that the period $\pi_U(n)$ of $U$ modulo $n$
-divides $n$. The average set $S'(U)$ is the set of $n \in S(U)$ with $n \mid U_1 + \dots + U_n$,
-that is, those $n \in S(U)$ for which the average $(U_1 + \dots + U_n)/n$ is an integer.
-
-Source: Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Average of Terms of
-Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, Remark 2.2. -/
-def lucasAverageSet (params : LucasSequenceParams) : Set ℕ :=
-  {n | n ∈ lucasPeriodSet params ∧ (n : ℤ) ∣ ∑ i ∈ Finset.Icc 1 n, lucasU params i}
-
-end
-
 namespace LucasTwoAdicSums
 
 private def blockSum (w : ℕ → ℤ) (n : ℕ) : ℤ :=

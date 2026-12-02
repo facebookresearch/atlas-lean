@@ -13,6 +13,7 @@ Each $\tilde x_j$ is orthogonal to the span of its preceding markers. Heritabili
 ## Depends on
 
 - [Genetic relationship matrix entry](grm.md)
+- [GREML covariance matrix $\sigma_g^2 K + \sigma_e^2 I$](../../statistical-genetics/greml-and-haseman-elston-estimation-of-snp-herit/greml-cov.md)
 
 ## Expansion
 

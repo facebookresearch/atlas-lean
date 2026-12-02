@@ -22,6 +22,8 @@ public import MathlibExt.NumberTheory.SierpinskiRepinteger18107
 public import MathlibExt.NumberTheory.SierpinskiRieselRepdigitsInfiniteRieselRepunitsModTwoPow64SubOne
 public import MathlibExt.NumberTheory.SierpinskiRieselRepdigitsInfiniteSierpinskiRepdigits
 public import MathlibExt.NumberTheory.RieselRepinteger18107
+public import MathlibExt.NumberTheory.SierpinskiRepunitsMod641
+public import MathlibExt.NumberTheory.SierpinskiRepstring659
 
 /-!
 # Further results on Sierpiński and Riesel repdigits, repintegers and repstrings
@@ -74,29 +76,8 @@ public theorem_wanted infinite_sierpinski_repunits_of_primitive_divisors (τ : �
           t ≡ 1 [MOD L])) :
     {N : ℕ | ∃ t : ℕ, 1 ≤ t ∧ N = repstring b 1 0 t ∧ IsSierpinskiNumber N}.Infinite
 
-/-- **Infinitely many Sierpiński repunits in bases $b \equiv 1, 147, 265, 378 \pmod{641}$ with
-$b \not\equiv 1 \pmod 5$.** Let $b > 2$ be a natural number with $b \equiv c \pmod{641}$ for some
-$c \in \{1, 147, 265, 378\}$ and $b \not\equiv 1 \pmod 5$. Then there are infinitely many
-Sierpiński numbers among the $b$-repunits $(b^t - 1)/(b - 1)$ with $t \ge 1$.
-
-Source: Bispels, Cohen, Harrington, Lowrance, Pontes, Schaumann and Wong, *On Sierpiński and
-Riesel Repdigits and Repintegers*, INTEGERS 26 (2026), Article A12, Corollary 3.12
-(`integers-2026-A12-cor-3-12`). -/
-public theorem_wanted infinite_sierpinski_repunits_mod_641 {b : ℕ} (hb : 2 < b)
-    (h641 : ∃ c ∈ ({1, 147, 265, 378} : Finset ℕ), b ≡ c [MOD 641]) (h5 : ¬ b ≡ 1 [MOD 5]) :
-    {N : ℕ | ∃ t : ℕ, 1 ≤ t ∧ N = repstring b 1 0 t ∧ IsSierpinskiNumber N}.Infinite
 
 
-/-- **Binary repstrings of 659 that are Sierpiński numbers.** For every natural number $t$ with
-$t \equiv 131 \pmod{2730}$ or $t \equiv 1361 \pmod{2730}$, the binary repstring
-$659_2^{(2;t)} = 659\,(2^{12t} - 1)/(2^{12} - 1)$ is a Sierpiński number. Its binary expansion is
-that of $659$ (ten binary digits) written $t$ times with two zeros between consecutive copies.
-
-Source: Bispels, Cohen, Harrington, Lowrance, Pontes, Schaumann and Wong, *On Sierpiński and
-Riesel Repdigits and Repintegers*, INTEGERS 26 (2026), Article A12, Theorem 4.3
-(`integers-2026-A12-thm-4-3`). -/
-public theorem_wanted isSierpinskiNumber_repstring_659 {t : ℕ}
-    (ht : t ≡ 131 [MOD 2730] ∨ t ≡ 1361 [MOD 2730]) : IsSierpinskiNumber (repstring 2 659 2 t)
 
 /-- **Binary repstrings of 659 that are Riesel numbers.** For every natural number $t$ with
 $t \equiv 1369 \pmod{2730}$ or $t \equiv 2599 \pmod{2730}$, the binary repstring

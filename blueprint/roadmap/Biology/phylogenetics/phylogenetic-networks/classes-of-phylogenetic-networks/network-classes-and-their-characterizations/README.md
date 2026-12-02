@@ -1,0 +1,6 @@
+# Network classes and their characterizations
+
+Characterizations and recognition of classes of networks: labellable, tree-based, tree-child and tree-sibling networks, perfect transfer networks, and the non-essential arcs of tree-child networks.
+
+- [Non essential arcs of tree child networks](non-essential-arcs-of-tree-child-networks/README.md)
+- [Perfect transfer networks](perfect-transfer-networks/README.md)

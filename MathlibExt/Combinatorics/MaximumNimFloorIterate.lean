@@ -20,14 +20,17 @@ Let $G$ be the Grundy number for the rule $x \mapsto \lfloor x/k \rfloor$ and le
 $F(x) = \lfloor (k-1)x/k \rfloor$. If $k=nt+h$ with $t\ge 1$, $1\le h\le n$ and
 $1\le i\le n$, then $G(nk-i)=G(F^t(nk-i))=G(n(k-t)-i)$.
 
-Before step $t$, the pile $n(k-s)-i=nk-(ns+i)$ lies strictly between $(n-1)k$ and $nk$.
-Thus $F$ subtracts exactly $n$ stones from the pile size and preserves its Grundy number.
-At step $t$ the pile can be a multiple of $k$, so the induction stops there.
+For $s<t$, the pile $n(k-s)-i=nk-(ns+i)$ lies strictly between $(n-1)k$ and $nk$.
+Thus $F$ subtracts exactly $n$ stones and preserves the Grundy number at each of these steps.
+After $t$ steps the pile is $(n-1)k+h-i$. At $i=h$ it is a multiple of $k$, so the
+nonmultiple argument cannot take another step there. If $1\le i\le h-1$, the pile is still
+strictly between $(n-1)k$ and $nk$. One more step subtracts $n$ stones and preserves the Grundy
+number, giving $G(nk-i)=G(F^{t+1}(nk-i))=G((n-1)k-(n-h+i))$.
 
 ## References
 
 * Shoei Takahashi, Hikaru Manabe and Ryohei Miyadera, *Maximum Nim and the Josephus Problem*,
-  INTEGERS 24 (2024), Article G5, Lemma 5(ii.2), pp. 5–6, equations (4) and (6)–(8)
+  INTEGERS 24 (2024), Article G5, Lemma 5(ii.2) and (ii.3), pp. 5–7, equations (4)–(11)
   (<https://math.colgate.edu/~integers/yg5/yg5.pdf>).
 -/
 
@@ -45,23 +48,14 @@ private theorem floorStep (k n s i : ℕ) (hk : 2 ≤ k) (hn : 0 < n) (hi : 0 < 
     Nat.mul_sub, Nat.mul_succ]
   omega
 
-/-- **Floor-rule Maximum Nim: t-step Grundy reduction when k = nt + h.** Let $n$, $t$, $h$ be
-natural numbers with $t \ge 1$ and $1 \le h \le n$, and let $k = nt + h$. Write $G(x)$ for the
-Grundy number of a pile of $x$ stones in Maximum Nim with rule function
-$f(y) = \lfloor y/k \rfloor$, let $F(x) = \lfloor (k-1)x/k \rfloor$, and let $F^t$ be the $t$-fold
-iterate of $F$. Then for every natural number $i$ with $1 \le i \le n$,
-$$G(nk - i) = G(F^t(nk - i)) = G(n(k - t) - i).$$
-
-Source: Shoei Takahashi, Hikaru Manabe, Ryohei Miyadera, *Maximum Nim and the Josephus Problem*,
-        INTEGERS 24 (2024), Article G5, Lemma 5(ii.2) (`integers-2024-G5-lem-5`). -/
-public theorem maximumNimGrundy_mul_sub_eq_iterate_F (k n t h i : ℕ)
+-- Keep the pile after the t-th step as well as its Grundy value, so the next step can reuse it.
+private theorem floorOrbit (k n t h i : ℕ)
     (ht : 1 ≤ t) (hh : 1 ≤ h)
     (hdecomp : k = n * t + h) (hhn : h ≤ n) (hi : 1 ≤ i) (hin : i ≤ n) :
     let F := fun x => (k - 1) * x / k
-    maximumNimGrundy (· / k) (n * k - i) =
-        maximumNimGrundy (· / k) (Nat.iterate F t (n * k - i)) ∧
-      maximumNimGrundy (· / k) (Nat.iterate F t (n * k - i)) =
-        maximumNimGrundy (· / k) (n * (k - t) - i) := by
+    Nat.iterate F t (n * k - i) = n * (k - t) - i ∧
+      maximumNimGrundy (· / k) (n * k - i) =
+        maximumNimGrundy (· / k) (Nat.iterate F t (n * k - i)) := by
   intro F
   let G := maximumNimGrundy (· / k)
   have hn : 0 < n := hi.trans hin
@@ -88,7 +82,63 @@ public theorem maximumNimGrundy_mul_sub_eq_iterate_F (k n t h i : ℕ)
       rw [Function.iterate_succ_apply', hpile]
       rw [hpile] at hG
       exact ⟨step s hst, hG.trans (maximumNimGrundy_eq_F_of_not_dvd k _ hk (nonmultiple s hst))⟩
-  obtain ⟨hpile, hG⟩ := orbit t ht le_rfl
-  exact ⟨hG, congrArg G hpile⟩
+  exact orbit t ht le_rfl
+
+/-- **Floor-rule Maximum Nim: t-step Grundy reduction when k = nt + h.** Let $n$, $t$, $h$ be
+natural numbers with $t \ge 1$ and $1 \le h \le n$, and let $k = nt + h$. Write $G(x)$ for the
+Grundy number of a pile of $x$ stones in Maximum Nim with rule function
+$f(y) = \lfloor y/k \rfloor$, let $F(x) = \lfloor (k-1)x/k \rfloor$, and let $F^t$ be the $t$-fold
+iterate of $F$. Then for every natural number $i$ with $1 \le i \le n$,
+$$G(nk - i) = G(F^t(nk - i)) = G(n(k - t) - i).$$
+
+Source: Shoei Takahashi, Hikaru Manabe, Ryohei Miyadera, *Maximum Nim and the Josephus Problem*,
+        INTEGERS 24 (2024), Article G5, Lemma 5(ii.2) (`integers-2024-G5-lem-5`). -/
+public theorem maximumNimGrundy_mul_sub_eq_iterate_F (k n t h i : ℕ)
+    (ht : 1 ≤ t) (hh : 1 ≤ h)
+    (hdecomp : k = n * t + h) (hhn : h ≤ n) (hi : 1 ≤ i) (hin : i ≤ n) :
+    let F := fun x => (k - 1) * x / k
+    maximumNimGrundy (· / k) (n * k - i) =
+        maximumNimGrundy (· / k) (Nat.iterate F t (n * k - i)) ∧
+      maximumNimGrundy (· / k) (Nat.iterate F t (n * k - i)) =
+        maximumNimGrundy (· / k) (n * (k - t) - i) := by
+  intro F
+  obtain ⟨hpile, hG⟩ := floorOrbit k n t h i ht hh hdecomp hhn hi hin
+  exact ⟨hG, congrArg (maximumNimGrundy (· / k)) hpile⟩
+
+/-- **Floor-rule Maximum Nim: (t+1)-step Grundy reduction when k = nt + h.** Let $n$, $t$, $h$ be
+natural numbers with $t \ge 1$ and $1 \le h \le n$, and let $k = nt + h$. Write $G(x)$ for the
+Grundy number of a pile of $x$ stones in Maximum Nim with rule function
+$f(y) = \lfloor y/k \rfloor$, let $F(x) = \lfloor (k-1)x/k \rfloor$, and let $F^{t+1}$ be the
+$(t+1)$-fold iterate of $F$. Then for every natural number $i$ with $1 \le i \le h - 1$,
+$$G(nk - i) = G(F^{t+1}(nk - i)) = G((n - 1)k - (n - h + i)).$$
+
+Source: Shoei Takahashi, Hikaru Manabe, Ryohei Miyadera, *Maximum Nim and the Josephus Problem*,
+        INTEGERS 24 (2024), Article G5, Lemma 5(ii.3) (`integers-2024-G5-lem-5`). -/
+public theorem maximumNimGrundy_mul_sub_eq_succ_iterate_F (k n t h i : ℕ)
+    (ht : 1 ≤ t) (hh : 1 ≤ h)
+    (hdecomp : k = n * t + h) (hhn : h ≤ n) (hi : 1 ≤ i) (hih : i ≤ h - 1) :
+    let F := fun x => (k - 1) * x / k
+    maximumNimGrundy (· / k) (n * k - i) =
+        maximumNimGrundy (· / k) (Nat.iterate F (t + 1) (n * k - i)) ∧
+      maximumNimGrundy (· / k) (Nat.iterate F (t + 1) (n * k - i)) =
+        maximumNimGrundy (· / k) ((n - 1) * k - (n - h + i)) := by
+  intro F
+  let G := maximumNimGrundy (· / k)
+  have hin : i ≤ n := by omega
+  have hk : 2 ≤ k := by
+    have := Nat.le_mul_of_pos_right n ht
+    omega
+  obtain ⟨hpile, hG⟩ := floorOrbit k n t h i ht hh hdecomp hhn hi hin
+  change (Nat.iterate F t (n * k - i) = n * (k - t) - i) at hpile
+  change G (n * k - i) = G (Nat.iterate F t (n * k - i)) at hG
+  rw [hpile] at hG
+  have hnd := maximumNim_not_dvd_mul_sub_of_ne k n t h i ht hh hdecomp hhn hi hin (by omega)
+  have hnext : F (n * (k - t) - i) = (n - 1) * k - (n - h + i) := by
+    change (k - 1) * (n * (k - t) - i) / k = _
+    rw [floorStep k n t i hk (hi.trans hin) hi (by omega) hnd,
+      Nat.mul_sub n k (t + 1), Nat.mul_succ n t, Nat.sub_mul n 1 k, one_mul]
+    omega
+  rw [Function.iterate_succ_apply', hpile]
+  exact ⟨hG.trans (maximumNimGrundy_eq_F_of_not_dvd k _ hk hnd), congrArg G hnext⟩
 
 end MetaMathlibExt

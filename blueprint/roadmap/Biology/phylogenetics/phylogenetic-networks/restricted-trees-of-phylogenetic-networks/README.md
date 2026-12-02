@@ -4,3 +4,4 @@ A rooted acyclic phylogenetic network can be collapsed onto a tree by merging bo
 
 - [Restricted sets and the smallest restricted set of a vertex](restricted-sets-and-the-smallest-restricted-set-of-a-vertex.md)
 - [Restricted tree of a phylogenetic network and its universality](restricted-tree-of-a-phylogenetic-network-and-its-universality.md)
+- [LGT networks and secondary subtrees](lgt-networks-and-secondary-subtrees/README.md)

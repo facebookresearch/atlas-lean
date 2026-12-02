@@ -31,7 +31,8 @@ namespace GPA7b
 - Question: existence of such a 7-tuple.
 -/
 
-/-- Shanks chain of length 7 with `p_{i+1} = 4 * p_i^2 - 17` [GUY-A7b]. -/
+/-- Shanks chain of length 7: seven terms `p_0, …, p_6`, each prime, with `p_{i+1} = 4 * p_i^2 - 17`
+(computed in `ℤ`) [GUY-A7b]. -/
 def IsShanksChainLength7 (p : Fin 7 → ℕ) : Prop :=
   (∀ i, Nat.Prime (p i)) ∧
     ∀ i : Fin 6, (p i.succ : ℤ) = 4 * (p (Fin.castSucc i) : ℤ) ^ 2 - 17
@@ -43,12 +44,12 @@ def ShanksChainLength7Exists : Prop :=
 end GPA7b
 
 /--
-Resolved true: Resolved true: P. Leyland found a Shanks (4,17) chain of length 7 starting at
-176996212597 (seventh term 758 digits) and proved all seven terms prime with Morain's ECPP
-(NMBRTHRY list, 22 Nov 2000; recorded in MathWorld, Shanks Chain). Source: P. Leyland, A Shanks
-(4,17) chain of length 7, NMBRTHRY mailing list, 22 Nov 2000,
-https://listserv.nodak.edu/cgi-bin/wa.exe?A2=NMBRTHRY;696450a6.0011; E. W. Weisstein, Shanks
-Chain, MathWorld, https://mathworld.wolfram.com/ShanksChain.html. Moved from
+Resolved true: P. Leyland found a Shanks (4,17) chain of length 7 starting at 176996212597 (seventh
+term 758 digits) and proved all seven terms prime with Morain's ECPP (NMBRTHRY list, 22 Nov 2000;
+recorded in MathWorld, Shanks Chain). Source: P. Leyland, A Shanks (4,17) chain of length 7,
+NMBRTHRY mailing list, 22 Nov 2000,
+https://listserv.nodak.edu/cgi-bin/wa.exe?A2=NMBRTHRY;696450a6.0011; E. W. Weisstein, Shanks Chain,
+MathWorld, https://mathworld.wolfram.com/ShanksChain.html. Moved from
 `OpenConjectures/NumberTheory/GuyProblemA7b`.
 -/
 public theorem_wanted ShanksChainLength7Exists_holds : GPA7b.ShanksChainLength7Exists
