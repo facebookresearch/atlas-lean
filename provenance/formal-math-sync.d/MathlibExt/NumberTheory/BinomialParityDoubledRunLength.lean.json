@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/BinomialParityDoubledRunLength.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "590dd2be02366a285fa59b593a9f5c5c8e233f98cda1188df843387f41079c22", "rationale": "Move the statement and docstring of Rampersad and Wiebe, Theorem 8, from WantedExt/NumberTheory/BinomialModTwoRunLengthWanted.lean and prove it using Lucas congruences and three carry states. Also: Use the public Mathlib binomial coefficient lemmas directly for the binary digit calculation. Also: Move and prove Rampersad and Wiebe, Theorem 15, by signed Lucas carries and a three-state recurrence."}
+  ]
+}
