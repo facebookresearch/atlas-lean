@@ -50,9 +50,9 @@ finite list of rules this is `Cslib.Decidability.Rewriting.Step` (`step_setOf_me
 * S. Bhatia, A. Egri-Nagy, S. Serdoz, C. E. Praeger, V. Gebhardt and A. Francis, *A
   path-deformation framework for determining weighted genome rearrangement distance*,
   arXiv:2008.05560 (2020), Section 5.
-* R. V. Book and F. Otto, *String-Rewriting Systems*, Springer, 1993, chapter "String-Rewriting
-  Systems", pp. 35–64 (critical pairs, including those of a left side inside another, and
-  Knuth–Bendix completion).
+* R. V. Book and F. Otto, *String-Rewriting Systems*, Springer, 1993, §2.3 "Testing for Local
+  Confluence" (critical pairs, including those of a left side inside another) and §2.4 "The
+  Knuth–Bendix Completion Procedure".
 * F. Baader and T. Nipkow, *Term Rewriting and All That*, Cambridge University Press, 1998,
   Lemma 2.7.2 (Newman's lemma, from CSLib).
 -/
@@ -124,14 +124,6 @@ theorem eqvGen_step_append {u v : List α} (h : EqvGen (Step R) u v) (p q : List
   | symm _ _ _ ih => exact .symm _ _ ih
   | trans _ _ _ _ _ ih₁ ih₂ => exact .trans _ _ _ ih₁ ih₂
 
-theorem eqvGen_of_forall {β : Type*} {r s : β → β → Prop} (h : ∀ a b, r a b → EqvGen s a b)
-    {a b : β} (hab : EqvGen r a b) : EqvGen s a b := by
-  induction hab with
-  | rel _ _ h' => exact h _ _ h'
-  | refl => exact .refl _
-  | symm _ _ _ ih => exact .symm _ _ ih
-  | trans _ _ _ _ _ ih₁ ih₂ => exact .trans _ _ _ ih₁ ih₂
-
 /-! ### Critical pairs -/
 
 /-- **Critical pairs of a string rewriting system.** For a set `R` of rules, a critical pair is
@@ -140,8 +132,7 @@ Either a nonempty word `a` is a suffix of a left side `x a` and a prefix of a le
 with rules `(x a, r₁)` and `(a y, r₂)`, and the pair is `(r₁ y, x r₂)`; or a left side `l` of a
 rule `(l, r₂)` occurs in the left side of a rule `(x l y, r₁)`, and the pair is
 `(r₁, x r₂ y)`. The first kind is Bhatia et al.'s Definition 5.5 (arXiv:2008.05560); Book and
-Otto, *String-Rewriting Systems* (Springer, 1993), chapter "String-Rewriting Systems", take both
-kinds. -/
+Otto, *String-Rewriting Systems* (Springer, 1993), §2.3, take both kinds. -/
 inductive CriticalPair (R : Set (List α × List α)) : List α → List α → Prop
   | overlap {x a y r₁ r₂ : List α} : (x ++ a, r₁) ∈ R → (a ++ y, r₂) ∈ R → a ≠ [] →
       CriticalPair R (r₁ ++ y) (x ++ r₂)
@@ -210,7 +201,7 @@ theorem confluent_iff_criticalPair_join (ht : Terminating (Step R)) :
 
 /-! ### The weighted lexicographic order -/
 
-/-- **Weighted lexicographic order on words of a string rewriting system.** For weights
+/-- **Weighted lexicographic order on words over an alphabet.** For weights
 `ω : α → ℝ` and a relation `r` on letters, with `r a b` read as `a ≻ b`, a word `u` is greater
 than a word `v` when the total weight `Σ ω` of `u` is larger, or when the two total weights are
 equal and `u = x a u'`, `v = x b v'` for a common prefix `x` and letters `a` and `b` with `r a b`
@@ -279,11 +270,6 @@ theorem eq_or_prefix_or_lexTie [Std.Trichotomous r] (u v : List α) :
             ⟨a :: x, u', v', c, d, by rw [h₁]; rfl, by rw [h₂]; rfl, h⟩)))
       · exact Or.inr (Or.inr (Or.inr (Or.inr ⟨[], v, u, b, a, rfl, rfl, hba⟩)))
 
-theorem sum_map_pos (hω : ∀ a, 0 < ω a) {z : List α} (hz : z ≠ []) : 0 < (z.map ω).sum := by
-  obtain ⟨a, z, rfl⟩ := List.exists_cons_of_ne_nil hz
-  have h0 : 0 ≤ (z.map ω).sum := List.sum_nonneg (by simpa using fun b _ => (hω b).le)
-  simpa using add_pos_of_pos_of_nonneg (hω a) h0
-
 -- A word is no lighter than the words below it.
 theorem WeightedLexGT.sum_le {u v : List α} (h : WeightedLexGT ω r u v) :
     (v.map ω).sum ≤ (u.map ω).sum := by
@@ -299,10 +285,10 @@ theorem weightedLexGT_isStrictTotalOrder (hω : ∀ a, 0 < ω a) [IsStrictTotalO
     · exact absurd (Or.inl h) hvu
     · rcases eq_or_prefix_or_lexTie (r := r) u v with h' | ⟨z, hz, rfl⟩ | ⟨z, hz, rfl⟩ | h' | h'
       · exact h'
-      · have := sum_map_pos hω hz
+      · have := List.sum_pos (z.map ω) (by simpa using fun a _ => hω a) (by simpa using hz)
         simp only [List.map_append, List.sum_append] at h
         linarith
-      · have := sum_map_pos hω hz
+      · have := List.sum_pos (z.map ω) (by simpa using fun a _ => hω a) (by simpa using hz)
         simp only [List.map_append, List.sum_append] at h
         linarith
       · exact absurd (Or.inr ⟨h, h'⟩) huv
@@ -417,11 +403,12 @@ theorem eqvGen_step_orient_iff (hω : ∀ a, 0 < ω a) [IsStrictTotalOrder α r]
     EqvGen (Step (orient (WeightedLexGT ω r) E)) u v ↔ EqvGen (Step E) u v := by
   have := weightedLexGT_isStrictTotalOrder hω (r := r)
   constructor
-  · refine eqvGen_of_forall fun a b h => ?_
+  · refine EqvGen.eqvGen_le (r' := EqvGen (Step E)) (fun a b h => ?_) u v
     obtain ⟨x, y, ⟨hE | hE, -⟩⟩ := h
     · exact .rel _ _ (.mk x y hE)
     · exact .symm _ _ (.rel _ _ (.mk x y hE))
-  · refine eqvGen_of_forall fun a b h => ?_
+  · refine EqvGen.eqvGen_le (r' := EqvGen (Step (orient (WeightedLexGT ω r) E)))
+      (fun a b h => ?_) u v
     obtain ⟨x, y, hE⟩ := h
     rename_i l r'
     rcases trichotomous_of (WeightedLexGT ω r) l r' with hlr | rfl | hrl
@@ -442,13 +429,13 @@ theorem KnuthBendixStep.eqvGen_iff {gt : List α → List α → Prop} {R' : Set
     · exact .trans _ _ _ (.symm _ _ hps.to_eqvGen) (.trans _ _ _ hpq hqt.to_eqvGen)
     · exact .trans _ _ _ (.symm _ _ hqs.to_eqvGen) (.trans _ _ _ (.symm _ _ hpq) hpt.to_eqvGen)
   constructor
-  · refine eqvGen_of_forall fun a b hab => ?_
+  · refine EqvGen.eqvGen_le (r' := EqvGen (Step R)) (fun a b hab => ?_) u v
     obtain ⟨x, y, hmem⟩ := hab
     rcases Set.mem_insert_iff.1 hmem with heq | hmem
     · obtain ⟨rfl, rfl⟩ := Prod.mk.inj heq
       exact eqvGen_step_append hst x y
     · exact .rel _ _ (.mk x y hmem)
-  · exact eqvGen_of_forall fun a b hab => .rel _ _ (hab.mono (Set.subset_insert _ _))
+  · exact EqvGen.mono (fun a b hab => hab.mono (Set.subset_insert _ _)) u v
 
 -- When no Knuth–Bendix step applies, every critical pair has a common reduct.
 theorem criticalPair_join_of_forall_not_knuthBendixStep [IsStrictTotalOrder α r]
