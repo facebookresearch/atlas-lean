@@ -178,8 +178,7 @@ private theorem coeff_single_one_subst_fin_two {τ : Type} [DecidableEq τ] (i :
     have key : MvPowerSeries.coeff (Finsupp.single i 1) (a 0 ^ d 0 * a 1 ^ d 1) = 0 := by
       rcases Nat.lt_or_ge (d 0) 2 with h0 | h0
       · rcases Nat.lt_or_ge (d 1) 2 with h1 | h1
-        ·
-          have hd01 : ¬ (d 0 = 1 ∧ d 1 = 0) := by
+        · have hd01 : ¬ (d 0 = 1 ∧ d 1 = 0) := by
             rintro ⟨e0, e1⟩; apply hnot.1; ext s; fin_cases s <;> simp [e0, e1]
           have hd10 : ¬ (d 0 = 0 ∧ d 1 = 1) := by
             rintro ⟨e0, e1⟩; apply hnot.2; ext s; fin_cases s <;> simp [e0, e1]
@@ -532,7 +531,6 @@ theorem FormalGroup.TransportAux.target_eq_of_series_eq
   have hXs : ∀ s : Fin 2, MvPowerSeries.HasSubst (fun _ : Unit => (MvPowerSeries.X s :
       MvPowerSeries (Fin 2) R)) :=
     fun s => (PowerSeries.HasSubst.X s).const
-
   have key : ∀ s : Fin 2,
       MvPowerSeries.subst (fun t : Fin 2 => LawHom.substX t χ) (LawHom.substX s ψ.series) =
           MvPowerSeries.X s := by
@@ -546,7 +544,6 @@ theorem FormalGroup.TransportAux.target_eq_of_series_eq
       ← PowerSeries.subst_def, ← PowerSeries.subst_comp_subst_apply hsQ (PowerSeries.HasSubst.X s),
           hright,
       PowerSeries.subst_X (PowerSeries.HasSubst.X s)]
-
   have ev : ∀ H : FormalGroup R,
       MvPowerSeries.subst (fun t : Fin 2 => LawHom.substX t χ)
         (MvPowerSeries.subst ![LawHom.substX 0 ψ.series, LawHom.substX 1 ψ.series] H.toPowerSeries)
@@ -560,7 +557,6 @@ theorem FormalGroup.TransportAux.target_eq_of_series_eq
   have e1 := ψ.comm
   have e2 := θ.comm
   rw [h, e1] at e2
-
   have := congrArg (MvPowerSeries.subst (fun t : Fin 2 => LawHom.substX t χ)) e2
   rw [ev G, ev G'] at this
   exact FormalGroup.ext this.symm

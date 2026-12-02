@@ -5,6 +5,7 @@ Manifolds with complex, almost complex, symplectic or contact structures, Rieman
 - [Darboux's theorem](darboux-s-theorem/README.md)
 - [Identity and open mapping theorems for holomorphic maps](identity-and-open-mapping-theorems-for-holomorph/README.md)
 - [Liouville–Arnold theorem](liouville-arnold-theorem/README.md)
+- [Action integrals on invariant Lagrangian tori](action-integrals-on-invariant-lagrangian-tori.md)
 - [Newlander–Nirenberg theorem](newlander-nirenberg-theorem/README.md)
 - [Weinstein conjecture](weinstein-conjecture/README.md)
 - [Radó's theorem](rado-riemann-surface.md)
@@ -18,3 +19,4 @@ Manifolds with complex, almost complex, symplectic or contact structures, Rieman
 - [A three-fixed-point Hamiltonian counterexample on a projective quadric](quadric-threefold-arnold-counterexample.md)
 - [Negatively pinched Hartogs domains](negatively-pinched-hartogs-domains/README.md)
 - [Picard-type theorems for hyperplanes](picard-type-theorems-for-hyperplanes/README.md)
+- [The differential of a current is a current](current-differential-theory-2.md)

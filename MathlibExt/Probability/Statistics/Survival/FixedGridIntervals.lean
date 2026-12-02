@@ -277,10 +277,15 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasur
   {W : ℕ → Ω → (Fin k × Fin r) × Fin k}
 
 /-- **Pointwise Wald coverage of the estimand under independent censoring.** For i.i.d. subjects
-with law `indepCauseLaw pTJ pC`, `P(min T C ≥ m) ≠ 0`, and a nondegenerate coordinate `a`, the
-Wald interval with a consistent standard error covers the estimand `target pTJ m a` (the survival
-`P(T > j)` or the cumulative incidence `P(T ≤ j, J = c)`) with probability tending to
-`nominalLevel z`. -/
+`Wᵢ = ((Tᵢ, Jᵢ), Cᵢ)` with law `indepCauseLaw pTJ pC` (`(T, J) ∼ pTJ` independent of the censoring
+time `C ∼ pC`) and `P(min T C ≥ m) ≠ 0`, let `a : Coord k r m` be a coordinate at a grid time
+`j ≤ m`: `a = (none, j)` for the survival `P(T > j)`, or `a = (some c, j)` for the cumulative
+incidence `P(T ≤ j, J = c)` of cause `c`. If its asymptotic variance
+`v_a = asymVar (indepCauseLaw pTJ pC) m a` is positive and the standard errors `se n`, each
+almost everywhere measurable, converge in probability to `√v_a`, then the Wald interval
+`θ̂ₙ(a) ± z · se n / √n`, with `θ̂ₙ(a)` the estimate from the first `n` subjects, covers the
+estimand `target pTJ m a` with probability tending to `nominalLevel z`, the standard normal mass
+of `[-z, z]`. -/
 theorem tendsto_coverage_waldInterval_indepCauseLaw (pTJ : PMF (Fin k × Fin r))
     (pC : PMF (Fin k)) (hind : iIndepFun W P)
     (hlaw : ∀ i, HasLaw (W i) (indepCauseLaw pTJ pC) P) (m : Fin k)
@@ -334,11 +339,12 @@ theorem tendsto_coverage_cumulativeIncidence_waldInterval (pTJ : PMF (Fin k × F
 
 /-- **Simultaneous fixed-grid Wald band for the estimand under independent censoring.** Let the
 observations `W i` be independent, each with law `indepCauseLaw pTJ pC`, let the cause `m` have
-nonzero at-risk mass under that law, and let every coordinate `g i` have `0 < asymVar (g i)`. The
+nonzero at-risk mass under that law, and let every coordinate `g i` of a finite family have
+`0 < asymVar (g i)`. The
 band of `tendsto_coverage_gridBand_estimator`, with almost everywhere measurable standard errors
 converging in probability, covers the estimand `target pTJ m (g i)` at all
-`i` simultaneously with probability tending to `P(∀ i, |Y i| ≤ z √(asymVar (g i)))`, which lies
-between `1 - card ι · (1 - nominalLevel z)` and `nominalLevel z`. -/
+`i` simultaneously with probability tending to `P(∀ i, |Y i| ≤ z √(asymVar (g i)))`, which is at
+least `1 - card ι · (1 - nominalLevel z)` and, for nonempty `ι`, at most `nominalLevel z`. -/
 theorem tendsto_coverage_gridBand_indepCauseLaw (pTJ : PMF (Fin k × Fin r))
     (pC : PMF (Fin k)) (hind : iIndepFun W P)
     (hlaw : ∀ i, HasLaw (W i) (indepCauseLaw pTJ pC) P) (m : Fin k)

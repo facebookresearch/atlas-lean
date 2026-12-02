@@ -10,8 +10,9 @@ module
 
 public import Mathlib.Combinatorics.Enumerative.Stirling
 public import Mathlib.NumberTheory.Bernoulli
+public import Mathlib.NumberTheory.BernoulliPolynomials
 public import Mathlib.NumberTheory.Harmonic.Defs
-import Mathlib.NumberTheory.BernoulliPolynomials
+public import Mathlib.RingTheory.Polynomial.Pochhammer
 import MathlibExt.Combinatorics.Enumerative.StirlingDescPochhammer
 
 /-!
@@ -19,15 +20,40 @@ import MathlibExt.Combinatorics.Enumerative.StirlingDescPochhammer
 
 We prove Kargın and Mutluer's identity for the harmonic-weighted convolution of
 Stirling numbers of both kinds by taking coefficients of a sum of falling factorials.
+
+## References
+
+* Levent Kargın and Merve Mutluer, *A New Expression for the Bernoulli Numbers and Its
+  Applications*, INTEGERS 26 (2026), Article A120, Theorem 1, equation (5).
+* Benjamin Schreyer, *Rigged Horse Numbers and their Modular Periodicity*, Journal of Integer
+  Sequences 28 (2025), Article 25.4.1, Proposition 2. The rational coefficient formula uses the
+  integral expansion `MetaMathlibExt.descPochhammer_eq_sum_signedStirlingFirst` from
+  `MathlibExt.Combinatorics.Enumerative.StirlingDescPochhammer`.
 -/
 
 namespace MetaMathlibExt
 
 open Finset
 
-namespace sum_stirling_harmonic_eq_bernoulli
-
 open Polynomial
+
+/-- **Coefficients of rational falling factorials.** For natural numbers `k` and `j`, the
+coefficient of `X ^ j` in the falling factorial of order `k` is the unsigned Stirling number
+of the first kind multiplied by `(-1) ^ (k - j)`. -/
+public lemma coeff_descPochhammer_rat (k j : ℕ) :
+    (descPochhammer ℚ k).coeff j =
+      (-1 : ℚ) ^ (k - j) * (Nat.stirlingFirst k j : ℚ) := by
+  have hcoeff : (descPochhammer ℤ k).coeff j = signedStirlingFirst k j := by
+    by_cases hj : j ≤ k
+    · rw [descPochhammer_eq_sum_signedStirlingFirst, finsetSum_coeff]
+      simp only [coeff_C_mul, coeff_X_pow, mul_ite, mul_one, mul_zero]
+      simp [hj]
+    · rw [coeff_eq_zero_of_natDegree_lt (by simpa using Nat.lt_of_not_ge hj),
+        signedStirlingFirst_eq_zero_of_lt (Nat.lt_of_not_ge hj)]
+  rw [← descPochhammer_map (Int.castRingHom ℚ), coeff_map, hcoeff]
+  simp [signedStirlingFirst_apply]
+
+namespace sum_stirling_harmonic_eq_bernoulli
 
 private noncomputable def harmonicStirlingPoly (n : ℕ) : ℚ[X] :=
   ∑ k ∈ range (n + 1), C ((Nat.stirlingSecond n k : ℚ) * harmonic k) * descPochhammer ℚ k
@@ -57,14 +83,20 @@ private lemma sum_eval_descPochhammer (k m : ℕ) :
     apply (eq_div_iff (by positivity)).mpr
     ring
 
-private lemma powerSumPoly_eq (n : ℕ) :
-    powerSumPoly n =
+/-- **Power sums in the falling-factorial basis.** For every natural number `n`, the
+polynomial obtained by summing the falling factorials of order `k + 1` with weights
+$S(n,k)/(k+1)$ for $0 \le k \le n$ is $\bigl(B_{n+1}(X)-B_{n+1}\bigr)/(n+1)$ over $\mathbb Q$.
+Here $S(n,k)$ is a Stirling number of the second kind and $B_{n+1}(X)$ is the Bernoulli
+polynomial with constant term $B_{n+1}$. -/
+public lemma _root_.MetaMathlibExt.sum_stirlingSecond_descPochhammer_div (n : ℕ) :
+    (∑ k ∈ range (n + 1), C ((Nat.stirlingSecond n k : ℚ) / ((k : ℚ) + 1)) *
+      descPochhammer ℚ (k + 1)) =
       C (((n : ℚ) + 1)⁻¹) * (Polynomial.bernoulli (n + 1) - C (_root_.bernoulli (n + 1))) := by
   apply Polynomial.eq_of_infinite_eval_eq
   have hinf := Set.infinite_range_of_injective (Nat.cast_injective (R := ℚ))
   refine hinf.mono ?_
   rintro _ ⟨m, rfl⟩
-  simp only [Set.mem_ofPred_eq, powerSumPoly, eval_finsetSum, eval_mul, eval_C, eval_sub]
+  simp only [Set.mem_ofPred_eq, eval_finsetSum, eval_mul, eval_C, eval_sub]
   rw [← Polynomial.sum_range_pow_eq_bernoulli_sub, ← mul_assoc,
     inv_mul_cancel₀ (by positivity), one_mul]
   calc
@@ -113,8 +145,8 @@ private lemma powerSumPoly_coeff (n j : ℕ) (hj : 0 < j) (hjn : j ≤ n) :
   have hden : (n : ℚ) + 1 - j ≠ 0 := by
     rw [← Nat.cast_succ, ← Nat.cast_sub hjn']
     exact_mod_cast (show n + 1 - j ≠ 0 by omega)
-  rw [powerSumPoly_eq, coeff_C_mul, coeff_sub, coeff_C, ite_eq_right hj', sub_zero,
-    Polynomial.coeff_bernoulli, ite_eq_left hjn']
+  rw [powerSumPoly, sum_stirlingSecond_descPochhammer_div, coeff_C_mul, coeff_sub, coeff_C,
+    ite_eq_right hj', sub_zero, Polynomial.coeff_bernoulli, ite_eq_left hjn']
   field_simp
   linear_combination -_root_.bernoulli (n + 1 - j) * hchoose
 
@@ -140,24 +172,11 @@ private lemma harmonicStirlingPoly_coeff (n j : ℕ) (hjn : j < n) :
       rw [show (n : ℚ) + 1 - ((j : ℚ) + 1) = n - j by ring]
       ring
 
-private lemma coeff_descPochhammer (k j : ℕ) :
-    (descPochhammer ℚ k).coeff j =
-      (-1 : ℚ) ^ (k - j) * (Nat.stirlingFirst k j : ℚ) := by
-  have hcoeff : (descPochhammer ℤ k).coeff j = signedStirlingFirst k j := by
-    by_cases hj : j ≤ k
-    · rw [descPochhammer_eq_sum_signedStirlingFirst, finsetSum_coeff]
-      simp only [coeff_C_mul, coeff_X_pow, mul_ite, mul_one, mul_zero]
-      simp [hj]
-    · rw [coeff_eq_zero_of_natDegree_lt (by simpa using Nat.lt_of_not_ge hj),
-        signedStirlingFirst_eq_zero_of_lt (Nat.lt_of_not_ge hj)]
-  rw [← descPochhammer_map (Int.castRingHom ℚ), coeff_map, hcoeff]
-  simp [signedStirlingFirst_apply]
-
 private lemma harmonicStirlingPoly_coeff_eq_sum (n j : ℕ) :
     (harmonicStirlingPoly n).coeff j =
       ∑ k ∈ Icc j n, (-1 : ℚ) ^ (k - j) * (Nat.stirlingSecond n k : ℚ) *
         (Nat.stirlingFirst k j : ℚ) * harmonic k := by
-  simp only [harmonicStirlingPoly, finsetSum_coeff, coeff_C_mul, coeff_descPochhammer]
+  simp only [harmonicStirlingPoly, finsetSum_coeff, coeff_C_mul, coeff_descPochhammer_rat]
   symm
   refine (sum_congr rfl (fun k _ => ?_)).trans (sum_subset ?_ ?_)
   · ring
@@ -195,7 +214,7 @@ public theorem sum_stirling_harmonic_eq_bernoulli (n j : ℕ) (hjn : j < n) :
     (∑ k ∈ Finset.Icc j n,
       (-1 : ℚ) ^ (k - j) * (Nat.stirlingSecond n k : ℚ) *
         (Nat.stirlingFirst k j : ℚ) * harmonic k) =
-      ((n.choose j : ℚ) - 1) * bernoulli (n - j) / (n - j : ℚ) := by
+      ((n.choose j : ℚ) - 1) * _root_.bernoulli (n - j) / (n - j : ℚ) := by
   rw [← sum_stirling_harmonic_eq_bernoulli.harmonicStirlingPoly_coeff_eq_sum,
     sum_stirling_harmonic_eq_bernoulli.harmonicStirlingPoly_coeff n j hjn]
 

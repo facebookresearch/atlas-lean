@@ -1,35 +1,26 @@
 # Coalescent point process of a sample from a critical birth–death tree
 
-Consider a critical birth–death tree (birth and death rates both $1$) founded $Nt$ time units before the present. Each extant individual is sampled independently with probability $p/N$, time is rescaled by $1/N$, and the tree is conditioned on having exactly $n$ sampled individuals. Ordering the sample along the planar tree, the genealogy of the sample is encoded by its **coalescent point process**
+Let $N,t>0$, $0<p<N$, and let $n\ge1$ be an integer. Start a planar critical birth–death tree, with birth and death rates both $1$, at time $Nt$ before observation. Independently retain each extant individual with probability $p/N$, divide all divergence times by $N$, and condition on having exactly $n$ sampled individuals. Write $P^t_n$ for this fixed-origin sampling law.
 
-$$\pi_n = \sum_{k=1}^{n-1} \delta_{(k/n,\, H_k)},$$
+In planar order, let $H_k$ be the rescaled divergence depth between sampled leaves $k$ and $k+1$, for $1\le k\le n-1$. The ordered depth vector encodes the sample genealogy; for $n=1$ it is the empty vector.
 
-where $H_k$ is the divergence time (node depth) between the $k$-th and $(k+1)$-th sampled individuals. Write $P^t_n$ for the law with fixed time of origin $t$, $P^{(\infty)}_n$ for infinite time of origin, and $P^{(i)}_n$, $i \in \{0,1,2,\dots\}$, for a random time of origin with (possibly improper) prior density $g_i(x) = x^{-i}$; $i = 0$ is the uniform prior.
+**Theorem 2.1 (preprint).** Under $P^t_n$, the depths $H_1,\ldots,H_{n-1}$ are mutually independent and identically distributed with density
 
-**Theorem (Achaz–Delaporte–Lambert, Theorem 2.1).** Under $P^t_n$, the node depths $H_1,\dots,H_{n-1}$ are independent and identically distributed with density
+$$x\longmapsto \frac{p}{(1+px)^2}\,\frac{1+pt}{pt}\,\mathbf 1_{(0,t)}(x).$$
 
-$$x \mapsto \frac{p}{(1+px)^2}\cdot\frac{1+pt}{pt}\, \mathbf 1_{(0,t)}(x).$$
+**Remark 2.2 (preprint).** The full joint law of this vector is the joint law of the consecutive divergence depths of a critical birth–death tree with birth and death rates $p$, observed at time $t$, with all extant individuals retained and conditioned on exactly $n$ extant individuals.
 
-So the sample genealogy is the genealogy of a critical birth–death process with rate $p$ conditioned on $n$ extant individuals at time $t$; the scaling $N$ drops out, while $p$ and $t$ both shape branch-length ratios.
+**Consequences of Theorem 2.1 (cf. Remark 2.3).** The joint law is independent of $N$. For a depth coordinate that exists, the relative-depth law $H_k/t$ has the shape determined by $pt$, as seen from the displayed density.
 
-**Proposition (Achaz–Delaporte–Lambert, Proposition 2.4).** Under $P^{(\infty)}_n$, the $H_k$ are i.i.d. with density $p/(1+px)^2$ on $(0,\infty)$.
+The sampled genealogy uses `none` for no sampled leaves and `some H` for an ordered depth list, with sample count `H.length + 1`. The source parameters exclude zero rates and zero rescaling factors. Endpoint uniforms and nonstabilizing noise have the totalized values specified by the construction; list defaults are off the conditioning event.
 
-**Proposition (Achaz–Delaporte–Lambert, Proposition 2.6).** Under $P^{(i)}_n$ with $0 \le i < n$, the law of the tree is the mixture of $P^t_n$ over the time of origin $T_{\mathrm{or}}$ with posterior density
-
-$$h^{(i)}_n(t) = p\, n \binom{n-1}{i} \frac{(pt)^{n-i-1}}{(1+pt)^{n+1}}\, \mathbf 1_{t>0}.$$
-
-**Propositions (moments of coalescence times; Achaz–Delaporte–Lambert, Propositions 2.5 and 2.9).** Let $T_{n,k}$ be the time to the $k$-th most recent common ancestor of the sample, the $k$-th largest of $H_1,\dots,H_{n-1}$. Under $P^{(\infty)}_n$ its $m$-th moment is finite if and only if $m \le k-1$, and then
-
-$$E^{(\infty)}_n\big(T_{n,k}^m\big) = \frac{\binom{n-k+m-1}{m}}{p^m \binom{k-1}{m}}.$$
-
-Under $P^{(i)}_n$ the $m$-th moment is finite if and only if $m \le k+i$; for the uniform prior and $m \le k$,
-
-$$E^{(0)}_n\big(T_{n,k}^m\big) = \frac{\binom{n-k+m-1}{m}}{p^m \binom{k}{m}}.$$
+The [infinite-origin law](node-depth-law-with-infinite-time-of-origin.md), [random-origin posterior law](posterior-law-of-critical-branching-origin.md), and coalescence-time moments have separate articles.
 
 ## Expansion
 
-The genealogy of the whole extant population of a birth–death tree is a coalescent point process with i.i.d. node depths whose tail is the probability that a subtree survives to the present; for the critical process with rate $1$ this tail is $1/(1+x)$. Bernoulli sampling with probability $p/N$ followed by time rescaling by $1/N$ produces again a coalescent point process with tail $1/(1+px)$, and conditioning on $n$ sampled individuals with origin at $t$ truncates the depths to $(0,t)$, which gives the stated density. Mixing over the prior $x^{-i}$ against the likelihood of $n$ samples yields the posterior $h^{(i)}_n$; the order statistics of i.i.d. depths with tail $1/(1+px)$ give the moment formulas, and the heavy tail explains which moments are infinite.
+Independent sampling produces geometric gaps between consecutive sampled labels in the planar population. The source computes the conditional joint distribution of the consecutive sampled depths and identifies it with the fully sampled rate-$p$ genealogy. This is the fixed-origin result stated here.
 
 ## Sources
 
-- G. Achaz, C. Delaporte and A. Lambert, *Sample genealogy and mutational patterns for critical branching populations*, published as "Mutational pattern of a sample from a critical branching population", *Journal of Mathematical Biology* 73 (2016), 627–664, <https://doi.org/10.1007/s00285-015-0964-2>; preprint arXiv:1407.7720, <https://doi.org/10.48550/arXiv.1407.7720>.
+- G. Achaz, C. Delaporte and A. Lambert, *Sample genealogy and mutational patterns for critical branching populations*, arXiv:1407.7720v1, <https://arxiv.org/abs/1407.7720v1>. The numbering used here is that of this preprint.
+- Published article: C. Delaporte, G. Achaz and A. Lambert, *Mutational pattern of a sample from a critical branching population*, *Journal of Mathematical Biology* 73 (2016), 627–664, <https://doi.org/10.1007/s00285-015-0964-2>.
