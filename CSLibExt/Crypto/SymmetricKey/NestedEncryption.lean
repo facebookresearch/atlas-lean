@@ -47,7 +47,8 @@ no encryption query, and Boneh and Shoup's advantage `SSadv[B] = |Pr[W₀] - Pr[
   a reduction can run the encryption algorithm only when its randomness is explicit, as in
   `CSLibExt.Crypto.SymmetricKey.EncryptThenMac`: the reduction and the security statements are
   for schemes with `Enc_k(m) = encR k m ω` for `ω ← ρ`. Every scheme whose encryption algorithm
-  reads a random tape has this form, and a deterministic cipher is the case of a one-point `ρ`.
+  reads a random tape of bounded length has this form, and a deterministic cipher is the case of
+  a one-point `ρ`.
 * `revealedPKE S t d`: the nested cipher with all keys but the `d`-th revealed, as a public-key
   scheme whose public key is the vector of revealed keys, so that semantic security with error `ε`
   (`SemanticallySecure`, Goldreich's Definition 5.2.2 in concrete form) applies to it.
