@@ -34,10 +34,13 @@ semicontinuity and faithfulness of a C-star weight.
 
 - [Extended positive weights](../../../not-yet-classified/weight/weight.md)
 - [Unbounded adjoints, polar decomposition and spectral calculus](../../../operator-theory/spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md)
+- [Positive adjoint squares](../../../not-yet-classified/weight/left-square.md)
+- [Finite square domain](../../../not-yet-classified/weight/finite-square-domain.md)
+- [Finite integration span](../../../not-yet-classified/weight/finite-integration-domain.md)
 
 ## Proof depends on
 
-- [Positive adjoint squares](../../../not-yet-classified/weight/left-square.md)
+No further proof-only prerequisites.
 
 ## Expansion
 

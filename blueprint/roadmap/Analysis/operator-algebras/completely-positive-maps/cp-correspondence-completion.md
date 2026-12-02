@@ -19,12 +19,12 @@ and $E$ are retained. Null and zero cases are included.
 
 - [Completely positive tensor form](cp-induced-module-tensor-form.md)
 - [Right Hilbert C-star modules](../gns-construction/hilbert-cstar-modules-and-weights/norm-compatible-right-cstar-modules.md)
+- [Completion of C-star modules](../../not-yet-classified/completion/completion-cstar-module.md)
+- [Adjointable endomorphism algebra](../../not-yet-classified/adjointable/end.md)
 
 ## Proof depends on
 
-- [Completion of C-star modules](../../not-yet-classified/completion/completion-cstar-module.md)
 - [Adjoint pairs](../../not-yet-classified/of-adjoint-pair.md)
-- [Adjointable endomorphism algebra](../../not-yet-classified/adjointable/end.md)
 
 ## Expansion
 
@@ -34,5 +34,7 @@ to the inputs of the reusable quotient and completion constructions.
 
 ## Sources
 
-- E. C. Lance, *Hilbert C*-Modules: A Toolkit for Operator Algebraists*, Cambridge University Press, 1995.
+- E. C. Lance, *Hilbert C*-Modules: A Toolkit for Operator Algebraists*,
+  Cambridge University Press, 1995, Chapter 5, “The KSGNS construction”,
+  discussion preceding Theorem 5.6 and Theorem 5.6.
 - [Source scope and checked module/modular references](../../../../sources/hilbert-cstar-module-reference-evidence.md)
