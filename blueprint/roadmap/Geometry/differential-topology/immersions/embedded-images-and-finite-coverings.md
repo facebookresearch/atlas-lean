@@ -20,6 +20,22 @@ Put $W=S\cap V$. Each $z\in W$ has at most one preimage in each patch and none o
 
 For instance, $z\mapsto z^2$ from the unit circle into the complex plane covers the unit circle twice, but is neither an embedding of the source nor a covering of the plane. By contrast $t\mapsto(\sin t,\sin 2t)$ on $\mathbb R/(2\pi\mathbb Z)$ is also proper by compactness and is immersive: $\cos t$ and $\cos 2t$ never both vanish. Away from the origin the first coordinate is nonzero, so the second determines $\cos t$ as well. At the origin the two parameters $0$ and $\pi$ have distinct tangent lines. The multiplicity jumps and the crossing is not an embedded curve. Counting connected components of possibly positive-dimensional fibres for a proper constant-rank map, as in ENS E.34(3), is a different problem.
 
+## When a fibre has whole components instead of points
+
+A proper smooth map need not have discrete fibres. Suppose $f:M\to N$ has constant rank $r$ and every nonempty fibre has the same finite number $k$ of connected components. Then $S=f(M)$ is a **closed embedded submanifold of dimension $r$**, and $f:M\to S$ is a submersion. This is [Paulin's E.34(3), p. 42](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/coursENS_geodiff.pdf#page=42). The counting argument for an immersion does not immediately apply: a single component may meet many source charts. We need to know that its nearby slices stay connected.
+
+Fix $y\in S$. In constant-rank coordinates at $x\in f^{-1}(y)$, the image of a small product box is a disc in an embedded $r$-dimensional sheet through $y$. Which sheet is it? Shrinking the box does not change the sheet near $y$: the image of any open neighbourhood of $x$ inside the box contains a relative neighbourhood of $y$ in the disc, since in these coordinates the map is a projection. Two boxes containing the same fibre point therefore give the same *germ*, meaning their sheets agree in some neighbourhood of $y$. The germ is locally constant along the fibre, since one box works for every point in its central slice. Hence it is constant on each connected component $C_i$ of $f^{-1}(y)$. So far, different components could give different sheets $D_i$.
+
+The components $C_1,\ldots,C_k$ are disjoint compact sets: the fibre is compact by properness and its components are closed. Take disjoint open neighbourhoods of them in $M$. Inside the $i$th neighbourhood, cover $C_i$ by finitely many product boxes centred on it, all projecting onto open subsets of its sheet $D_i$. This choice is possible by the germ agreement: use coordinates on $D_i$ and complete the submersion coordinates in the source. Let $U_i$ be their union. Join two boxes when their central slices meet on $C_i$. This finite graph is connected, since a partition into two nonintersecting groups would disconnect $C_i$. For each edge the image of the open overlap contains a relative neighbourhood of $y$ in $D_i$. Intersect those neighbourhoods and the images of the finitely many boxes. For every $z$ in the resulting relative neighbourhood, every box contributes a nonempty connected slice and every edge still joins two slices. Their union $f^{-1}(z)\cap U_i$ is connected. Off $D_i$ there is no slice in $U_i$.
+
+Shrink one **ambient** neighbourhood $V$ of $y$ so that this conclusion holds on each $D_i\cap V$ and $f^{-1}(V)\subseteq\bigcup_i U_i$. The latter is possible because $f$ is closed and the closed complement of the union misses the central fibre. Now for $z\in S\cap V$, the pieces $f^{-1}(z)\cap U_i$ are disjoint and relatively open and closed in its fibre. Each nonempty piece is connected. There must be $k$ of them, so none is empty. Consequently
+
+$$
+S\cap V=D_1\cap V=\cdots=D_k\cap V.
+$$
+
+This is one embedded sheet for the **entire** image near $y$. Its coordinates make the map onto the image submersive, and properness into $N$ gives closedness. The [sketch on p. 55](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/coursENS_geodiff.pdf#page=55) uses precisely this persistence of intersections of slices. The conclusion is not a $k$-sheeted covering of $S$: for $(z,w)\mapsto z^2$ from $S^1\times S^1$ into $\mathbb C$, the image is a circle and each fibre consists of **two circles**, not two points.
+
 ## Expansion
 
 - Distinguish an embedded source patch from a relatively open patch of the full image, using the dense irrational winding.
