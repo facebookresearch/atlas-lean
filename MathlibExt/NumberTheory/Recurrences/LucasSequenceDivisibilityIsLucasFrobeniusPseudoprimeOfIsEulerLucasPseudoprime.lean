@@ -187,8 +187,9 @@ private theorem two_mul_lucasV_add (L : LucasSequenceParams) (m n : ℕ) :
     rw [show m + (n + 2) = m + n + 2 by omega, hVm, hVn, lucasU_add_two L n]
     linear_combination L.p * ih1 - L.q * ih0
 
-/-- Doubling formula $V_{2n} = V_n^2 - 2Q^n$ for Lucas sequences. -/
-private theorem lucasV_two_mul (L : LucasSequenceParams) (n : ℕ) :
+/-- **Doubling a companion Lucas index.** For integers $P,Q$ with $Q \ne 0$ and
+$n \ge 0$, the companion Lucas sequence satisfies $V_{2n} = V_n^2 - 2Q^n$. -/
+public theorem lucasV_two_mul (L : LucasSequenceParams) (n : ℕ) :
     lucasV L (2 * n) = lucasV L n ^ 2 - 2 * L.q ^ n := by
   have h := two_mul_lucasV_add L n n
   rw [show n + n = 2 * n by omega] at h
