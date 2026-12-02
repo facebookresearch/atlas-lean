@@ -124,7 +124,7 @@ private theorem lorentzDiff_continuousOn (ω₀ : ℝ) (Δ : ℝ≥0) (hΔ : 0 <
   unfold lorentzDiff
   exact hdslope.mul (regFactor_continuousOn ω₀ Δ hΔ)
 
-/-- The pole-subtracted integrand is differentiable off the lower pole. -/
+/-- Away from the lower pole, `lorentzDiff` is differentiable in the open lower half-plane. -/
 private theorem lorentzDiff_differentiableAt (ω₀ : ℝ) (Δ : ℝ≥0) (hΔ : 0 < Δ)
     (β : ℂ → ℂ) (hβd : DifferentiableOn ℂ β {w | w.im < 0}) (z : ℂ) (hz : z.im < 0)
     (hne : z ≠ poleLower ω₀ Δ) : DifferentiableAt ℂ (lorentzDiff ω₀ Δ β) z := by
