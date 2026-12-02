@@ -21,7 +21,8 @@ optimality operator acts on action values `Q : S × A → K` by
 
 the conditional mean of the Q-learning update target when the transition rows are stochastic
 (Watkins and Dayan 1992, Section 2, equations (1) and (2); Tsitsiklis 1994, Section 7,
-equation (27)). For stochastic transition rows and `γ ≥ 0` it is monotone, shifts constants, and
+equation (27), stated there in cost form: `c = -r`, with min for max). For stochastic
+transition rows and `γ ≥ 0` it is monotone, shifts constants, and
 satisfies the pointwise Lipschitz estimate `abs_qBellman_sub_le` in any ordered field; the strict
 contraction in the sup metric (`qBellman_contracting`) and the unique fixed point `optimalQ`, the
 optimal action values `Q*`, are over `ℝ` and additionally need `γ < 1`. Its state maxima give the
@@ -65,7 +66,7 @@ itself is defined for arbitrary transition values.
 
 Source: Watkins and Dayan (1992), Section 2, equations (1) and (2); J. N. Tsitsiklis,
 *Asynchronous stochastic approximation and Q-learning*, Machine Learning 16 (1994), Section 7,
-equation (27). -/
+equation (27) (in cost form: $c = -r$, with min for max). -/
 def qBellman (M : MDP S A K) (γ : K) (Q : S × A → K) : S × A → K :=
   fun p => qValue M γ (qMax Q) p.1 p.2
 
@@ -117,10 +118,11 @@ private theorem qf_a_qMax_add_const (Q : S × A → K) (c : K) (s : S) :
     have h2 := add_le_add_left hle c
     rwa [sub_add_cancel] at h2
 
-/-- **Constant shift.** Shifting every action value by $c$ shifts the image by $\gamma c$:
-$T(Q + c\mathbf{1}) = TQ + \gamma c \mathbf{1}$.
+/-- **Constant shift.** For stochastic transition laws, shifting every action value by $c$
+shifts the image by $\gamma c$: $T(Q + c\mathbf{1}) = TQ + \gamma c \mathbf{1}$. For
+$0 \le \gamma \le 1$ this identity implies the shift inequalities of Assumption 4 (d).
 
-Source: Tsitsiklis (1994), Assumption 4 (d) (with equality, for stochastic rows). -/
+Source: Tsitsiklis (1994), Assumption 4 (d). -/
 theorem qBellman_add_const {M : MDP S A K} {γ : K} (hM : M.Stochastic) (Q : S × A → K)
     (c : K) : qBellman M γ (fun p => Q p + c) = fun p => qBellman M γ Q p + γ * c := by
   funext p
@@ -179,121 +181,83 @@ theorem abs_qBellman_sub_le {M : MDP S A K} {γ : K} (hM : M.Stochastic) (hγ : 
 
 /-! ## Real values: contraction, regularity and the fixed point `Q*` -/
 
-/-- **Contraction.** For $0 \le \gamma < 1$ the Q-form operator is a contraction with factor
-$\gamma$ in the supremum metric on $S \times A \to \mathbb{R}$.
+/-- **Contraction.** For stochastic transition laws, real rewards and $0 \le \gamma < 1$, the
+Q-form operator is a contraction with factor $\gamma$ in the supremum metric on
+$S \times A \to \mathbb{R}$.
 
-Source: Tsitsiklis (1994), Section 7; M. L. Puterman, *Markov Decision Processes*,
-Theorem 6.2.3. -/
+Source: Tsitsiklis (1994), Section 7 (in cost form); M. L. Puterman, *Markov Decision
+Processes*, Theorem 6.2.3. -/
 theorem qBellman_contracting {M : MDP S A ℝ} {γ : ℝ} (hM : M.Stochastic) (hγ0 : 0 ≤ γ)
     (hγ1 : γ < 1) : ContractingWith γ.toNNReal (qBellman M γ) := by
-  have hγnn : (γ.toNNReal : ℝ) = γ := Real.coe_toNNReal _ hγ0
   have hK : γ.toNNReal < 1 := by
-    rw [← NNReal.coe_lt_coe, hγnn, NNReal.coe_one]
+    rw [← NNReal.coe_lt_coe, Real.coe_toNNReal _ hγ0, NNReal.coe_one]
     exact hγ1
-  refine ⟨hK, ?_⟩
-  intro Q Q'
-  have hdist : dist (qBellman M γ Q) (qBellman M γ Q') ≤ γ * dist Q Q' := by
-    have hnonneg : 0 ≤ γ * dist Q Q' := mul_nonneg hγ0 dist_nonneg
-    rw [dist_pi_le_iff hnonneg]
-    intro p
-    have hbound : ∀ q : S × A, |Q q - Q' q| ≤ dist Q Q' := by
-      intro q
-      rw [← Real.dist_eq]
-      exact dist_le_pi_dist Q Q' q
-    have hle := abs_qBellman_sub_le hM hγ0 hbound p
-    rw [Real.dist_eq]
-    exact hle
-  rw [edist_dist, edist_dist]
-  have hnn : ENNReal.ofReal (γ.toNNReal : ℝ) = (γ.toNNReal : ENNReal) :=
-    ENNReal.ofReal_coe_nnreal
-  rw [hγnn] at hnn
-  rw [← hnn, ← ENNReal.ofReal_mul hγ0]
-  exact ENNReal.ofReal_le_ofReal hdist
+  refine ⟨hK, LipschitzWith.of_dist_le_mul fun Q Q' => ?_⟩
+  rw [Real.coe_toNNReal _ hγ0, dist_pi_le_iff (mul_nonneg hγ0 dist_nonneg)]
+  intro p
+  rw [Real.dist_eq]
+  have hbound : ∀ q, |Q q - Q' q| ≤ dist Q Q' := fun q => by
+    rw [← Real.dist_eq]
+    exact dist_le_pi_dist _ _ _
+  exact abs_qBellman_sub_le hM hγ0 hbound p
 
 /-- **Continuity.** The Q-form operator on real action values is continuous.
 
 Source: Tsitsiklis (1994), Assumption 4 (b). -/
 theorem continuous_qBellman (M : MDP S A ℝ) (γ : ℝ) : Continuous (qBellman M γ) := by
-  classical
-  have hqmax : ∀ s' : S, Continuous fun Q : S × A → ℝ => qMax Q s' := by
-    intro s'
-    have key : ∀ t : Finset A, ∀ _h : t.Nonempty,
-        Continuous fun Q : S × A → ℝ => t.sup' _h (fun b => Q (s', b)) := by
-      intro t
-      refine Finset.induction_on t ?_ ?_
-      · intro h
-        exact absurd h (Finset.not_nonempty_iff_eq_empty.mpr rfl)
-      · intro a t hat ih h
-        by_cases ht : t.Nonempty
-        · have hsup : (fun Q : S × A → ℝ => (insert a t).sup' h (fun b => Q (s', b)))
-              = fun Q => Q (s', a) ⊔ t.sup' ht (fun b => Q (s', b)) := by
-            funext Q
-            rw [Finset.sup'_insert ht]
-          rw [hsup]
-          exact (continuous_apply _).sup (ih ht)
-        · have hte : t = ∅ := Finset.not_nonempty_iff_eq_empty.mp ht
-          subst hte
-          have hsing : (fun Q : S × A → ℝ =>
-            (insert a (∅ : Finset A)).sup' h (fun b => Q (s', b)))
-              = fun Q => Q (s', a) := by
-            funext Q
-            exact Finset.sup'_singleton _
-          rw [hsing]
-          exact continuous_apply _
-    have h2 := key Finset.univ Finset.univ_nonempty
-    simpa [qMax] using h2
+  have hqmax : ∀ s' : S, Continuous fun Q : S × A → ℝ => qMax Q s' := fun s' =>
+    Continuous.finset_sup'_apply Finset.univ_nonempty (fun b _ => continuous_apply (s', b))
   rw [continuous_pi_iff]
   intro p
   obtain ⟨s, a⟩ := p
-  have hsum : ∀ t : Finset S, Continuous fun Q : S × A → ℝ =>
-      Finset.sum t fun s' => M.prob s a s' * qMax Q s' := by
-    intro t
-    refine Finset.induction_on t ?_ ?_
-    · have hz : (fun Q : S × A → ℝ => Finset.sum ∅ fun s' => M.prob s a s' * qMax Q s')
-          = fun _ => (0 : ℝ) := by
-        funext Q
-        exact Finset.sum_empty
-      rw [hz]
-      exact continuous_const
-    · intro s' t hmem ih
-      simp only [Finset.sum_insert hmem]
-      exact (continuous_const.mul (hqmax s')).add ih
   change Continuous fun Q : S × A → ℝ =>
     M.reward s a + γ * ∑ s', M.prob s a s' * qMax Q s'
-  exact continuous_const.add (continuous_const.mul (hsum Finset.univ))
+  have hterm : ∀ s' : S, Continuous fun Q : S × A → ℝ =>
+      M.prob s a s' * qMax Q s' := fun s' => continuous_const.mul (hqmax s')
+  have hsum : Continuous fun Q : S × A → ℝ =>
+      ∑ s', M.prob s a s' * qMax Q s' :=
+    continuous_finsetSum Finset.univ fun s' _ => hterm s'
+  exact continuous_const.add (continuous_const.mul hsum)
 
 /-- **Measurability.** The Q-form operator on real action values is measurable. -/
 theorem measurable_qBellman (M : MDP S A ℝ) (γ : ℝ) : Measurable (qBellman M γ) := by
   exact (continuous_qBellman M γ).measurable
 
-/-- **Optimal action values.** The unique fixed point $Q^*$ of the Q-form operator, from the
-Banach fixed point theorem.
+/-- **Optimal action values.** For stochastic transition laws, real rewards and
+$0 \le \gamma < 1$, the unique fixed point $Q^*$ of the Q-form operator, from the Banach fixed
+point theorem.
 
 Source: Watkins and Dayan (1992), Section 2 ($Q^* \equiv Q^{\pi^*}$); Tsitsiklis (1994),
-Theorem 4. -/
+Theorem 4 (in cost form: $c = -r$, with min for max). -/
 noncomputable def optimalQ (M : MDP S A ℝ) (γ : ℝ) (hM : M.Stochastic) (hγ0 : 0 ≤ γ)
     (hγ1 : γ < 1) : S × A → ℝ :=
   ContractingWith.fixedPoint _ (qBellman_contracting hM hγ0 hγ1)
 
-/-- **Q-Bellman equation.** The optimal action values are a fixed point: $TQ^* = Q^*$. -/
+/-- **Q-Bellman equation.** For stochastic transition laws, real rewards and
+$0 \le \gamma < 1$, the optimal action values are a fixed point: $TQ^* = Q^*$. -/
 theorem qBellman_optimalQ {M : MDP S A ℝ} {γ : ℝ} (hM : M.Stochastic) (hγ0 : 0 ≤ γ)
     (hγ1 : γ < 1) : qBellman M γ (optimalQ M γ hM hγ0 hγ1) = optimalQ M γ hM hγ0 hγ1 := by
   unfold optimalQ
   exact ContractingWith.fixedPoint_isFixedPt (qBellman_contracting hM hγ0 hγ1)
 
-/-- **Uniqueness.** Every fixed point of the Q-form operator is $Q^*$.
+/-- **Uniqueness.** For stochastic transition laws, real rewards and $0 \le \gamma < 1$,
+every fixed point of the Q-form operator is $Q^*$.
 
-Source: Watkins and Dayan (1992), Section 2 ("the $Q^*$ values are unique"). -/
+Source: Agarwal, Jiang, Kakade and Sun, *Reinforcement Learning: Theory and Algorithms*,
+Theorem 1.8; Munos, Stepleton, Harutyunyan and Bellemare, arXiv:1606.02647, Section 1,
+equation (2) and the sentence after it. -/
 theorem eq_optimalQ_of_qBellman_eq {M : MDP S A ℝ} {γ : ℝ} (hM : M.Stochastic)
     (hγ0 : 0 ≤ γ) (hγ1 : γ < 1) {Q : S × A → ℝ} (h : qBellman M γ Q = Q) :
     Q = optimalQ M γ hM hγ0 hγ1 := by
   unfold optimalQ
   exact ContractingWith.fixedPoint_unique (qBellman_contracting hM hγ0 hγ1) h
 
-/-- **Optimal action values against the optimal values.**
+/-- **Optimal action values against the optimal values.** For stochastic transition laws, real
+rewards and $0 \le \gamma < 1$,
 $Q^*(s, a) = r(s, a) + \gamma \sum_{s'} p(s, a, s') V^*(s')$.
 
-Source: Watkins and Dayan (1992), Section 2; Tsitsiklis (1994), Theorem 4. -/
+Source: Watkins and Dayan (1992), Section 2; Tsitsiklis (1994), Theorem 4 (in cost form:
+$c = -r$, with min for max). -/
 theorem optimalQ_eq_qValue {M : MDP S A ℝ} {γ : ℝ} (hM : M.Stochastic) (hγ0 : 0 ≤ γ)
     (hγ1 : γ < 1) (s : S) (a : A) :
     optimalQ M γ hM hγ0 hγ1 (s, a) = qValue M γ (optimalValue M γ hM hγ0 hγ1) s a := by
@@ -318,7 +282,8 @@ theorem optimalQ_eq_qValue {M : MDP S A ℝ} {γ : ℝ} (hM : M.Stochastic) (hγ
   have hcon := congrFun hQeq (s, a)
   simpa using hcon.symm
 
-/-- **Optimal values from optimal action values.** $\max_b Q^*(s, b) = V^*(s)$.
+/-- **Optimal values from optimal action values.** For stochastic transition laws, real rewards
+and $0 \le \gamma < 1$, $\max_b Q^*(s, b) = V^*(s)$.
 
 Source: Watkins and Dayan (1992), Section 2 ($V^*(x) = \max_a Q^*(x, a)$). -/
 theorem qMax_optimalQ {M : MDP S A ℝ} {γ : ℝ} (hM : M.Stochastic) (hγ0 : 0 ≤ γ)
@@ -331,30 +296,11 @@ theorem qMax_optimalQ {M : MDP S A ℝ} {γ : ℝ} (hM : M.Stochastic) (hγ0 : 0
 
 /-! ## The asynchronous-SA weighted maximum norm with unit weights -/
 
-/-- **Unit weights give the supremum norm.** The weighted maximum norm with all weights
-$1$ is the supremum norm on $\iota \to \mathbb{R}$.
+/-- **Lipschitz form in the unit-weight norm.** For stochastic transition laws and
+$\gamma \ge 0$, the Q-form operator is $\gamma$-Lipschitz in the weighted maximum norm with
+unit weights.
 
-Source: Tsitsiklis (1994), Section 3 ("in the special case where all components of $v$ are
-equal to $1$, $\|\cdot\|_v$ is the same as the maximum norm"). -/
-theorem weightedMaxNorm_one_eq_norm {ι : Type*} [Fintype ι] (x : ι → ℝ) :
-    weightedMaxNorm (fun _ => 1) x = ‖x‖ := by
-  apply le_antisymm
-  · refine weightedMaxNorm_le (fun _ => zero_lt_one) ?_ ?_
-    · exact norm_nonneg _
-    · intro i
-      show |x i| ≤ 1 * ‖x‖
-      rw [one_mul, ← Real.norm_eq_abs]
-      exact norm_le_pi_norm x i
-  · rw [pi_norm_le_iff_of_nonneg (weightedMaxNorm_nonneg (fun _ => zero_lt_one) x)]
-    intro i
-    rw [Real.norm_eq_abs]
-    have h := div_le_weightedMaxNorm (fun _ => 1) x i
-    simpa using h
-
-/-- **Lipschitz form in the unit-weight norm.** The Q-form operator is $\gamma$-Lipschitz in
-the weighted maximum norm with unit weights.
-
-Source: Tsitsiklis (1994), Section 7. -/
+Source: Tsitsiklis (1994), Section 7 (in cost form). -/
 theorem weightedMaxNorm_qBellman_sub_le {M : MDP S A ℝ} {γ : ℝ} (hM : M.Stochastic)
     (hγ0 : 0 ≤ γ) (Q Q' : S × A → ℝ) :
     weightedMaxNorm (fun _ => 1) (qBellman M γ Q - qBellman M γ Q') ≤
@@ -369,8 +315,8 @@ theorem weightedMaxNorm_qBellman_sub_le {M : MDP S A ℝ} {γ : ℝ} (hM : M.Sto
     have hb := abs_qBellman_sub_le hM hγ0 hpt p
     simpa only [Pi.sub_apply, one_mul] using hb
 
-/-- **Contraction toward $Q^*$ in the unit-weight norm.**
-$\|TQ - Q^*\| \le \gamma \|Q - Q^*\|$ with unit weights.
+/-- **Contraction toward $Q^*$ in the unit-weight norm.** For stochastic transition laws, real
+rewards and $0 \le \gamma < 1$, $\|TQ - Q^*\| \le \gamma \|Q - Q^*\|$ with unit weights.
 
 Source: Tsitsiklis (1994), Assumption 5, satisfied for discounted problems by the argument
 of Section 7. -/
@@ -382,8 +328,9 @@ theorem weightedMaxNorm_qBellman_sub_optimalQ_le {M : MDP S A ℝ} {γ : ℝ}
   have hle := weightedMaxNorm_qBellman_sub_le hM hγ0 Q (optimalQ M γ hM hγ0 hγ1)
   rwa [hfix] at hle
 
-/-- **Growth bound in the unit-weight norm.** $\|TQ\| \le \gamma \|Q\| + \|r\|$ with unit
-weights, where $\|r\|$ is the unit-weight norm of the reward function.
+/-- **Growth bound in the unit-weight norm.** For stochastic transition laws and
+$\gamma \ge 0$, $\|TQ\| \le \gamma \|Q\| + \|r\|$ with unit weights, where $\|r\|$ is the
+unit-weight norm of the reward function.
 
 Source: Tsitsiklis (1994), Assumption 6 with $v = 1$. -/
 theorem weightedMaxNorm_qBellman_le {M : MDP S A ℝ} {γ : ℝ} (hM : M.Stochastic)

@@ -23,7 +23,8 @@ Executed fixtures over `ℚ` on the three-state maintenance MDP of the value-ite
 the pinned optimal action values `Q*` solve the Q-Bellman equation exactly, their state maxima
 are the optimal values `V*`, and the greedy actions are the optimal policy. A one-state model
 checks the contraction constant is attained. Closed checks instantiate the consumer fit into
-the asynchronous stochastic approximation interface and two hypothesis-necessity cases.
+the asynchronous stochastic approximation interface, two hypothesis-necessity cases, and the
+closed form of `optimalQ` on the one-state model.
 -/
 
 set_option autoImplicit false
@@ -133,6 +134,21 @@ theorem tQ5_needs_gamma_lt_one :
     rw [qBellman_apply]
     simp only [Finset.sup'_const, Fin.sum_univ_one]
     norm_num
+
+/-- **Closed form on the one-state model.** With reward `r` and a certain self-loop, the
+optimal action value is the constant `r / (1 - γ)`. -/
+theorem tQ6_optimalQ_single (r γ : ℝ) (hγ0 : 0 ≤ γ) (hγ1 : γ < 1)
+    (hM : (⟨fun _ _ => r, fun _ _ _ => 1⟩ : MDP (Fin 1) (Fin 1) ℝ).Stochastic) :
+    optimalQ ⟨fun _ _ => r, fun _ _ _ => 1⟩ γ hM hγ0 hγ1 = fun _ => r / (1 - γ) := by
+  have hne : (1 : ℝ) - γ ≠ 0 := sub_ne_zero.mpr (ne_of_gt hγ1)
+  have hfix : qBellman (⟨fun _ _ => r, fun _ _ _ => 1⟩ : MDP (Fin 1) (Fin 1) ℝ) γ
+      (fun _ => r / (1 - γ)) = fun _ => r / (1 - γ) := by
+    refine funext fun ⟨s, a⟩ => ?_
+    rw [qBellman_apply]
+    simp only [Finset.sup'_const, Fin.sum_univ_one]
+    field_simp
+    ring
+  exact (eq_optimalQ_of_qBellman_eq hM hγ0 hγ1 hfix).symm
 
 #print axioms qBellman_apply
 #print axioms abs_qBellman_sub_le
