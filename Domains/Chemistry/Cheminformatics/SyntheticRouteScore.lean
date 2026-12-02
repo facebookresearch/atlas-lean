@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.Real.Sqrt
+public import PhyslibExt.Chemistry.Amounts.MolarMassComposition
 
 /-!
 # Route score of a synthetic route
@@ -32,7 +33,7 @@ Development*, ACS Central Science 8 (2022), 122–131, Eqs. 1–3,
 namespace Domains.Chemistry.Cheminformatics.SyntheticRouteScore
 
 /-- The input ledger for a single labware setup. Its real entries have no sign restrictions;
-`Step.Physical` specifies the physical regime. Only materials in `inputs` are charged. -/
+`Step.Physical` records the numerical sign conditions. Only materials in `inputs` enter the sums. -/
 structure Step (ι : Type*) where
   /-- Finite set of reactant or reagent entries for this step. -/
   inputs : Finset ι
@@ -51,8 +52,25 @@ structure Step (ι : Type*) where
   /-- Mass per unit amount, including for an intermediate with zero purchase price. -/
   molarMass : ι → ℝ
 
-/-- A step is physical if both hourly rates are positive, both times nonnegative, and each
-listed material has nonnegative amount, purchase price and molar mass. -/
+/-- Form a step ledger from its times, rates, consumed amounts and purchase prices. For each
+material, compute its molar mass from the mass and nonzero amount of a separate reference sample.
+The amount consumed in the reaction may be zero. The construction imposes no other sign or
+accounting conditions. -/
+noncomputable def Step.ofReferenceSamples {ι : Type*} (inputs : Finset ι)
+    (humanTime machineTime humanRate machineRate : ℝ) (amount price sampleMass sampleAmount : ι → ℝ)
+    (hne : ∀ i, sampleAmount i ≠ 0) : Step ι where
+  inputs := inputs
+  humanTime := humanTime
+  machineTime := machineTime
+  humanRate := humanRate
+  machineRate := machineRate
+  amount := amount
+  price := price
+  molarMass i := _root_.Chemistry.Amounts.molarMass (sampleMass i) (sampleAmount i) (hne i)
+
+/-- Numerical sign conditions: positive hourly rates, nonnegative times, and nonnegative consumed
+amount, price and molar mass for every listed input. These conditions alone do not check setup
+boundaries or whether a purchase price was already accounted for earlier in the route. -/
 structure Step.Physical {ι : Type*} (s : Step ι) : Prop where
   /-- The human hourly rate is strictly positive. -/
   humanRate_pos : 0 < s.humanRate
@@ -85,9 +103,11 @@ noncomputable def stepScore {ι : Type*} (s : Step ι) : ℝ :=
 
 end routeScore
 
-/-- Sum the step scores of a finite set of distinct setup events and divide by the target
-amount. For physical steps and a positive target this is the route score (time × money × mass
-per amount); outside that regime it is only a total real-valued formula. -/
+/-- Sum the step scores and divide by target amount. The physical route score (time × money ×
+mass per amount) requires a positive target, the numerical conditions `Step.Physical`, one entry
+per labware setup and cleanup (one entry for a one-pot sequence), and zero purchase price for
+any intermediate synthesized in an earlier step of the route. Its mass still counts. Without
+these conditions this is only a total real-valued expression. -/
 noncomputable def routeScore {σ ι : Type*} (steps : Finset σ) (data : σ → Step ι)
     (target : ℝ) : ℝ :=
   (∑ j ∈ steps, routeScore.stepScore (data j)) / target

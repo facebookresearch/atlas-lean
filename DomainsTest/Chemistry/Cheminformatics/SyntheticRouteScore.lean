@@ -8,8 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Chemistry.Cheminformatics.SyntheticRouteScore
-
+import Domains.Chemistry.Cheminformatics.SyntheticRouteScore
 import Mathlib.Tactic.NormNum.RealSqrt
 
 /-!
@@ -50,6 +49,14 @@ private noncomputable def ledger (j : Bool) : Step Bool := if j then manual else
 -- Weighted times (3, 4) give 5. Expenditure is 3 + 8 + 4; mass is 6 + 3.
 example : routeScore.stepScore mixed = 675 := by
   norm_num [routeScore.stepScore, routeScore.timeCost, mixed, Finset.sum_insert]
+
+-- A reference sample of mass 10 and amount 2 gives molar mass 5, not consumed mass 10.
+-- Three units are consumed; the second measured material is listed but none of it is consumed.
+example : routeScore {true} (fun _ ↦ Step.ofReferenceSamples ({false, true} : Finset Bool)
+    1 0 1 1 (fun i ↦ if i then 0 else 3) (fun i ↦ if i then 7 else 0)
+    (fun i ↦ if i then 18 else 10) (fun _ ↦ 2) (fun _ ↦ by norm_num)) 5 = 3 := by
+  norm_num [routeScore, routeScore.stepScore, routeScore.timeCost, Step.ofReferenceSamples,
+    _root_.Chemistry.Amounts.molarMass, Finset.sum_insert]
 
 -- Equal nonzero rates remove both weights, even when neither rate is one.
 example : routeScore.timeCost { mixed with
