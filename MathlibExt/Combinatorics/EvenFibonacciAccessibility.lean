@@ -163,7 +163,8 @@ public theorem evenFibonacciSet_degreeOfAccessibility_eq_one :
   · refine ⟨?_, le_rfl, fun c k _ => ?_⟩
     · rintro _ ⟨n, rfl⟩
       exact Nat.fib_pos.mpr (by omega)
-    · refine ⟨fun i => ⟨2 * (i : ℕ) + 1, by omega⟩, fun _ _ => Subsingleton.elim .., ?_⟩
+    · refine ⟨fun i => ⟨2 * (i : ℕ) + 1, by omega⟩,
+        IsMonochromatic.of_color_eq (a := 0) (fun _ => Subsingleton.elim ..), ?_⟩
       intro i hi
       exact ⟨2, ⟨0, by decide⟩, by simp; ring⟩
   · exact fun r hr h => even_fibonacci_not_two_accessible (IsRAccessible.mono _ h (by decide) hr)
@@ -203,7 +204,9 @@ public theorem fibonacciSet_degreeOfAccessibility_le_three :
       IsMonochromatic c x ∧ IsDDiffSequence positiveFibonacciSet (fun i => ((x i : ℕ) : ℤ)) := by
     rintro ⟨x, hmono, hdiff⟩
     have hparts (i j : Fin 4) := Prod.mk.inj (finProdFinEquiv.injective (hmono.color_eq i j))
-    refine color_avoids_four ⟨evenCeil ∘ x, fun i j => (hparts i j).2, ?_⟩
+    have hmonoEven : IsMonochromatic color (evenCeil ∘ x) :=
+      IsMonochromatic.of_color_eq (fun i => (hparts i 0).2)
+    refine color_avoids_four ⟨evenCeil ∘ x, hmonoEven, ?_⟩
     apply (isDDiffSequence_iff _ _).mpr
     intro i hi
     obtain ⟨d, hd, hgap⟩ := (isDDiffSequence_iff _ _).mp hdiff i hi
