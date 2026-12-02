@@ -7,8 +7,6 @@
 - [EVOLOMINO as a decision problem](evolomino-dec.md)
 - [Feasible instances of EVOLOMINO](evolomino-feasible.md)
 - [Instances of EVOLOMINO](evolomino-instance.md)
-- [EVOLOMINO belongs to NP](evolomino-mem-np.md)
-- [3SAT reduces to EVOLOMINO](sat3-dec-poly-many-one-red-evolomino.md)
 - [EVOLOMINO is NP-complete](evolomino-np-complete.md)
 - [FILLOMINO as a decision problem](fillomino-dec.md)
 - [Feasible instances of FILLOMINO](fillomino-feasible.md)
