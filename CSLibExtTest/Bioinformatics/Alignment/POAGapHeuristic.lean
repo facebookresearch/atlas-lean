@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Bioinformatics.Alignment.POAGapHeuristic
+import Mathlib.Basic.Real.Basic
 
 /-!
 # Tests for the minimum remaining gap cost in partial order alignment
@@ -31,6 +32,8 @@ private def branches : POAGraph (Fin 6) Char where
     decide
   start := 0
   sink := 5
+  start_ne_sink := by decide
+  start_no_in := by decide
   sink_no_out := by decide
   label := fun _ => 'A'
 
@@ -39,27 +42,29 @@ private instance (u v : Fin 6) : Decidable (branches.graph.Adj u v) := by
   dsimp only
   infer_instance
 
-private theorem shortWalk : EdgePath branches.graph 0 branches.sink 2 :=
-  .cons (v := 1) (by decide) (.cons (by decide) (.nil _))
+open Relation
 
-private theorem longWalk : EdgePath branches.graph 0 branches.sink 4 :=
-  .cons (v := 2) (by decide) <| .cons (v := 3) (by decide) <| .cons (v := 4) (by decide) <|
-    .cons (by decide) (.nil _)
+private theorem shortWalk : RelatesInSteps branches.graph.Adj 0 branches.sink 2 :=
+  .head 0 1 _ 1 (by decide) (.single (by decide))
+
+private theorem longWalk : RelatesInSteps branches.graph.Adj 0 branches.sink 4 :=
+  .head 0 2 _ 3 (by decide) <| .head 2 3 _ 2 (by decide) <|
+    .head 3 4 _ 1 (by decide) (.single (by decide))
 
 private def near (u : Fin 6) : ℕ := if u = 0 then 2 else if u = 1 then 1 else 5 - u.val
 
 private def far (u : Fin 6) : ℕ := if u = 0 then 4 else if u = 1 then 1 else 5 - u.val
 
-private theorem walk_bounds {u v d} (p : EdgePath branches.graph u v d) :
+private theorem walk_bounds {u v d} (p : RelatesInSteps branches.graph.Adj u v d) :
     near u ≤ near v + d ∧ far v + d ≤ far u := by
   have edge : ∀ a b, branches.graph.Adj a b → near a ≤ near b + 1 ∧ far b + 1 ≤ far a := by
     decide
   induction p with
-  | nil => simp
-  | cons e _ ih => obtain ⟨_, _⟩ := edge _ _ e; omega
+  | refl => simp
+  | tail _ _ _ _ e ih => obtain ⟨_, _⟩ := edge _ _ e; omega
 
 private theorem extrema : dMin branches 0 = 2 ∧ dMax branches 0 = 4 := by
-  obtain ⟨lo, hi⟩ := exact_extrema branches (reachable_iff_exists_edgePath.mpr ⟨_, shortWalk⟩)
+  obtain ⟨lo, hi⟩ := exact_extrema branches shortWalk.reflTransGen
   have low := (walk_bounds lo.1).1
   have high := (walk_bounds hi.1).2
   change 2 ≤ 0 + dMin branches 0 at low
@@ -76,8 +81,8 @@ example : minRemainingIndels branches 0 2 5 1 3 = 0 := by decide
 
 -- The sink ignores even deliberately invalid character bounds.
 example : minRemainingIndels branches branches.sink 3 5 17 19 = 2 := by decide
-example : gapHeuristic branches ⟨7, 2⟩ branches.sink 5 5 17 19 = 0 := by decide
-example : gapHeuristic branches ⟨7, 0⟩ 0 0 5 1 3 = 0 := by decide
+example : gapHeuristic branches (K := ℕ) ⟨7, 2, by decide, by decide⟩ branches.sink 5 5 17 19 = 0 := by decide
+example : gapHeuristic branches (K := ℕ) ⟨7, 0, by decide, by decide⟩ 0 0 5 1 3 = 0 := by decide
 
 private def letters {m : ℕ} (_ : Fin m) : Char := 'A'
 
@@ -99,7 +104,7 @@ private def wrongLetter : AlignPath branches (fun _ : Fin 1 => 'B') (0, 0) (bran
 private def sinkInsert : AlignPath branches (@letters 5) (branches.sink, 3) (branches.sink, 5) :=
   .cons (.insertion (by decide)) <| .cons (.insertion (by decide)) (.nil (by decide))
 
-private def costs : CostParams := ⟨7, 2⟩
+private def costs : CostParams ℕ := ⟨7, 2, by decide, by decide⟩
 
 example : longCompletion.graphSteps = 3 ∧ longCompletion.insertions = 2 ∧
     longCompletion.deletions = 0 ∧ longCompletion.pathCost costs = 4 := by decide
@@ -111,6 +116,25 @@ example : wrongLetter.mismatchCount = 1 ∧ wrongLetter.indelCount = 0 ∧
     gapHeuristic branches costs 0 0 1 1 3 < wrongLetter.pathCost costs := by decide
 example : sinkInsert.graphSteps = 0 ∧ sinkInsert.indelCount = 2 ∧
     gapHeuristic branches costs branches.sink 3 5 17 19 = sinkInsert.pathCost costs := by decide
+
+-- A nonintegral real gap cost: two missing letters cost one, not two or zero.
+private noncomputable def fractional : CostParams ℝ :=
+  ⟨3 / 2, 1 / 2, div_nonneg (Nat.cast_nonneg 3) (Nat.cast_nonneg 2),
+    div_nonneg zero_le_one (Nat.cast_nonneg 2)⟩
+
+example : gapHeuristic branches fractional 0 0 5 1 3 = 1 := by
+  have h : minRemainingIndels branches 0 0 5 1 3 = 2 := by decide
+  simp [gapHeuristic, h, fractional]
+
+example : gapHeuristic branches fractional 0 0 5 1 3 ≤ longCompletion.pathCost fractional := by
+  apply gapHeuristic_le_pathCost fractional longCompletion
+  decide
+
+example (x g : ℝ) (hx : 0 ≤ x) (hg : 0 ≤ g)
+    (p : AlignPath branches (@letters 5) (0, 0) (branches.sink, 5)) :
+    gapHeuristic branches (⟨x, g, hx, hg⟩ : CostParams ℝ) 0 0 5 1 3 ≤
+      p.pathCost ⟨x, g, hx, hg⟩ := by
+  simpa [extrema.1, extrema.2] using gapHeuristic_exact_le (⟨x, g, hx, hg⟩ : CostParams ℝ) p
 
 -- Deleting C is optimal; both a greedy A-match and keeping only nongap alternatives lose.
 example : GreedyExample.deleteC.deletions = 1 ∧ GreedyExample.deleteC.insertions = 0 ∧
