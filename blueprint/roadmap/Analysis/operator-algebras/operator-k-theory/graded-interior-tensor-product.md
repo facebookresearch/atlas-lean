@@ -65,6 +65,8 @@ representations are included.
 - [Right coefficient-valued inner product](../../not-yet-classified/right/right-inner.md).
 - [Adjointable module endomorphisms](../../not-yet-classified/adjointable/end.md).
 - [Hilbert-module grading](../../not-yet-classified/module/cstar-module-grading.md).
+- [Homomorphisms of graded C-star algebras](../../not-yet-classified/grading/hom.md).
+- [Induced grading on adjointable endomorphisms](../../not-yet-classified/module/operator-grading.md).
 
 ## Proof depends on
 
