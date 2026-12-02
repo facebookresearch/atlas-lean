@@ -5387,6 +5387,82 @@
       }
     },
     {
+      "path": "OpenConjectures/NumberTheory/OeisA261876/Statement.lean",
+      "imported_sha256": "f6c6a7c9ae9c8a0cae0a315dbccf8bad80a3a9fbeb0ceeb80d688812e42b0472",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA261876.weightedFourSquarePositivity"
+      ],
+      "upstream_code": [
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Isolated/oeis_261876_conjecture_0.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_261876_conjecture_0.lean",
+          "sha256": "97ff9a542c200c8d64e08c485f2baa26d3e5672fbc5e0a7b2261add89536cb17",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Sources/261876_58c573b5.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/261876_58c573b5.lean",
+          "sha256": "79fcd65f1108d061e0cba312dc7f38cfa968b0eb7416a11df33af830b04edd63",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "67338a157bbb8d87e9a349d662f82a868bda6327",
+          "path": "FormalConjectures/OEIS/Auto/261876_58c573b5.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/261876_58c573b5.lean",
+          "sha256": "79fcd65f1108d061e0cba312dc7f38cfa968b0eb7416a11df33af830b04edd63",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA261876.weightedFourSquarePositivity"
+        ],
+        "sources": [
+          {
+            "citation": "Zhi-Wei Sun, OEIS A261876, archived revision 42, selected conjecture comments and sequence definition.",
+            "url": "https://oeis.org/A261876"
+          },
+          {
+            "citation": "Zhi-Wei Sun, Table of n, a(n) for n = 1..10000; original href: /A261876/b261876.txt",
+            "url": "https://oeis.org/A261876/b261876.txt"
+          },
+          {
+            "citation": "Tom Adamczewski, OEIS Open: How many conjectures can language models turn into theorems?, arXiv:2608.11941 [cs.AI], 2026. See p. 11 (disproof, Appendix A).; original href: https://arxiv.org/abs/2608.11941",
+            "url": "https://arxiv.org/abs/2608.11941"
+          },
+          {
+            "citation": "Zhi-Wei Sun, Refining Lagrange's four-square theorem, arXiv:1604.06723 [math.GM], 2016.; original href: https://arxiv.org/abs/1604.06723",
+            "url": "https://arxiv.org/abs/1604.06723"
+          },
+          {
+            "citation": "Zhi-Wei Sun, Refine Lagrange's four-square theorem, a message to Number Theory List, April 26, 2016.; original href: http://listserv.nodak.edu/cgi-bin/wa.exe?A2=NMBRTHRY;852b9c4a.1604; http://listserv.nodak.edu/cgi-bin/wa.exe?A2=NMBRTHRY;852b9c4a.1604"
+          },
+          {
+            "citation": "Sequence authorship recorded by OEIS: _Zhi-Wei Sun_, May 01 2016"
+          }
+        ],
+        "comparison": "Only surviving positivity for n>0. z>0, ordered x,y,z count separately, natural remainder guarded by x²+y²+z²≤n. IsSquare is canonical. The singleton characterization is excluded following the externally reported counterexample in archived arXiv:2608.11941, p.11; this is source-attributed evidence, not a kernel-checked proof of that characterization. Final closed declarations: OpenConjectures.NumberTheory.OeisA261876.weightedFourSquarePositivity. Supporting definitions implement weightedFourSquareRepresentationCount. Only the surviving positivity clause is retained; the externally reported singleton characterization is excluded and not asserted as open."
+      },
+      "historical_labels": {
+        "source_status": "Archived arXiv:2608.11941, p.11 reports a(69383)=1 with sole tuple (x,y,z,w)=(187,147,6,113), contradicting the stated singleton characterization. This externally reported counterexample does not resolve the retained positivity clause."
+      }
+    },
+    {
       "path": "OpenConjectures/NumberTheory/OeisA262813/Statement.lean",
       "imported_sha256": "10c44d77c1e41c7eada266c1ce95c4575e86497c5eead2612626093524b8d6ce",
       "statements": [
@@ -5774,6 +5850,80 @@
       }
     },
     {
+      "path": "OpenConjectures/NumberTheory/OeisA268197/Statement.lean",
+      "imported_sha256": "eab4666d3088927682844828336c95f04cd3a14707aa89b3c899ec7e61725343",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA268197.linearSquareFourSquareUniversality",
+        "OpenConjectures.NumberTheory.OeisA268197.linearSquareFourSquareSingletonClassification"
+      ],
+      "upstream_code": [
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Isolated/oeis_268197_conjecture_i.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_268197_conjecture_i.lean",
+          "sha256": "39011e49793de7273cb905fd1f11a56997a53b75ca6a2992ac34cd9c6d73129c",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Sources/268197_8c978291.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/268197_8c978291.lean",
+          "sha256": "c1d091f2b2addd92e731923f5594abaccb436de7c95f9748719a70b762d18a11",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "67338a157bbb8d87e9a349d662f82a868bda6327",
+          "path": "FormalConjectures/OEIS/Auto/268197_8c978291.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/268197_8c978291.lean",
+          "sha256": "c1d091f2b2addd92e731923f5594abaccb436de7c95f9748719a70b762d18a11",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA268197.linearSquareFourSquareUniversality",
+          "OpenConjectures.NumberTheory.OeisA268197.linearSquareFourSquareSingletonClassification"
+        ],
+        "sources": [
+          {
+            "citation": "Zhi-Wei Sun, OEIS A268197, archived revision 38, selected conjecture comments and sequence definition.",
+            "url": "https://oeis.org/A268197"
+          },
+          {
+            "citation": "Zhi-Wei Sun, Table of n, a(n) for n = 1..10000; original href: /A268197/b268197.txt",
+            "url": "https://oeis.org/A268197/b268197.txt"
+          },
+          {
+            "citation": "Zhi-Wei Sun, Refining Lagrange's four-square theorem, arXiv:1604.06723 [math.GM], 2016.; original href: https://arxiv.org/abs/1604.06723",
+            "url": "https://arxiv.org/abs/1604.06723"
+          },
+          {
+            "citation": "Zhi-Wei Sun, Refine Lagrange's four-square theorem, a message to Number Theory List, April 26, 2016.; original href: http://listserv.nodak.edu/cgi-bin/wa.exe?A2=NMBRTHRY;852b9c4a.1604; http://listserv.nodak.edu/cgi-bin/wa.exe?A2=NMBRTHRY;852b9c4a.1604"
+          },
+          {
+            "citation": "Sequence authorship recorded by OEIS: _Zhi-Wei Sun_, May 04 2016"
+          }
+        ],
+        "comparison": "w>0; square condition is w(25w+24x+48y+96z). All four coordinates nonnegative, ordered, bounded by sqrt n (looser bound n+1 used). Singleton disjunction includes finite exceptional values and 4^k times 1,31,34. Final closed declarations: OpenConjectures.NumberTheory.OeisA268197.linearSquareFourSquareUniversality, OpenConjectures.NumberTheory.OeisA268197.linearSquareFourSquareSingletonClassification. Supporting definitions implement linearRestrictedFourSquareRepresentationCount."
+      },
+      "historical_labels": {
+        "source_status": "Archived source-status qualification: no resolution recorded in the archived OEIS record (fetched 2026-12-01) or in arXiv:2608.11941; treat as open (qualified historical status)"
+      }
+    },
+    {
       "path": "OpenConjectures/NumberTheory/OeisA270966/Statement.lean",
       "imported_sha256": "c138f709175a9b2f0c72aaa2b934c717ab845a3cb059efa381451790002d7e24",
       "statements": [
@@ -6065,6 +6215,389 @@
       }
     },
     {
+      "path": "OpenConjectures/NumberTheory/OeisA271510/Statement.lean",
+      "imported_sha256": "51dfe4002033498d907a7903be9ba33184ec53117a7bdc12f8a1812cfa3197a2",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA271510.diagonalSquareFourSquareUniversality",
+        "OpenConjectures.NumberTheory.OeisA271510.weightedDiagonalFourSquareUniversality",
+        "OpenConjectures.NumberTheory.OeisA271510.weightedSecondDiagonalFourSquareUniversality"
+      ],
+      "upstream_code": [
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Isolated/oeis_A271510_conjecture_i_positive.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_A271510_conjecture_i_positive.lean",
+          "sha256": "047c2c58a876e1d236669345e832c1885213ec7627df4bab59ae06e2c50f84de",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Isolated/oeis_A271510_conjecture_iii.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_A271510_conjecture_iii.lean",
+          "sha256": "0eb28f558c31dd1734997e50ae490090c502f70bda8d361c80927c152203f496",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Isolated/oeis_A271510_conjecture_iv.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_A271510_conjecture_iv.lean",
+          "sha256": "46eae951b648e185fa022a7ad5df0bdb6f5429f7cda69b2946daae1003a7fe72",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Sources/271510_3ed19018.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/271510_3ed19018.lean",
+          "sha256": "b233d06f081584ea4b1871cbae00d4d8045c42e5a67a0b172f28a620f116cd37",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "67338a157bbb8d87e9a349d662f82a868bda6327",
+          "path": "FormalConjectures/OEIS/Auto/271510_3ed19018.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/271510_3ed19018.lean",
+          "sha256": "b233d06f081584ea4b1871cbae00d4d8045c42e5a67a0b172f28a620f116cd37",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA271510.diagonalSquareFourSquareUniversality",
+          "OpenConjectures.NumberTheory.OeisA271510.weightedDiagonalFourSquareUniversality",
+          "OpenConjectures.NumberTheory.OeisA271510.weightedSecondDiagonalFourSquareUniversality"
+        ],
+        "sources": [
+          {
+            "citation": "Zhi-Wei Sun, OEIS A271510, archived revision 38, selected conjecture comments and sequence definition.",
+            "url": "https://oeis.org/A271510"
+          },
+          {
+            "citation": "Zhi-Wei Sun, Table of n, a(n) for n = 0..10000; original href: /A271510/b271510.txt",
+            "url": "https://oeis.org/A271510/b271510.txt"
+          },
+          {
+            "citation": "Zhi-Wei Sun, Refining Lagrange's four-square theorem, J. Number Theory 175(2017), 167-190. Also available from arXiv:1604.06723 [math.NT], 2016-2017.; original href: https://doi.org/10.1016/j.jnt.2016.11.008",
+            "url": "https://doi.org/10.1016/j.jnt.2016.11.008"
+          },
+          {
+            "citation": "Zhi-Wei Sun, Refining Lagrange's four-square theorem, J. Number Theory 175(2017), 167-190. Also available from arXiv:1604.06723 [math.NT], 2016-2017.; original href: https://arxiv.org/abs/1604.06723",
+            "url": "https://arxiv.org/abs/1604.06723"
+          },
+          {
+            "citation": "Sequence authorship recorded by OEIS: _Zhi-Wei Sun_, Apr 09 2016"
+          }
+        ],
+        "comparison": "C1 includes n=0 and x≥y. C2 and C3 universally quantify positive coefficient pairs as literal disjunctive hypotheses before n; source quadratic square conditions have leading coefficients9 and16, respectively. Canonical IsSquare replaces an unneeded synonym. Final closed declarations: OpenConjectures.NumberTheory.OeisA271510.diagonalSquareFourSquareUniversality, OpenConjectures.NumberTheory.OeisA271510.weightedDiagonalFourSquareUniversality, OpenConjectures.NumberTheory.OeisA271510.weightedSecondDiagonalFourSquareUniversality. Supporting definitions implement diagonalRestrictedFourSquareRepresentationCount."
+      },
+      "historical_labels": {
+        "source_status": "Archived source-status qualification: no resolution recorded in the archived OEIS record (fetched 2026-12-01) or in arXiv:2608.11941; treat as open (qualified historical status)"
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/OeisA271644/Statement.lean",
+      "imported_sha256": "66eb0a881ca54ee22f13ffecce73dbcc569973d4dbd8e0c79ec0cb58371b6979",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA271644.bilinearSquareFourSquareUniversality",
+        "OpenConjectures.NumberTheory.OeisA271644.bilinearSquareFourSquareSingletonClassification"
+      ],
+      "upstream_code": [
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Isolated/oeis_A271644_conjecture_i.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_A271644_conjecture_i.lean",
+          "sha256": "918a96be69ade63cfed2208bfae4a94715ae1c61ee0ebc6eb2913e5895dd37dc",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Sources/271644_01a950f9.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/271644_01a950f9.lean",
+          "sha256": "f44aba9d2b9b803c96848b0b6e06598a0acb37c02a888e88f73b1373f184d5a5",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "67338a157bbb8d87e9a349d662f82a868bda6327",
+          "path": "FormalConjectures/OEIS/Auto/271644_01a950f9.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/271644_01a950f9.lean",
+          "sha256": "f44aba9d2b9b803c96848b0b6e06598a0acb37c02a888e88f73b1373f184d5a5",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA271644.bilinearSquareFourSquareUniversality",
+          "OpenConjectures.NumberTheory.OeisA271644.bilinearSquareFourSquareSingletonClassification"
+        ],
+        "sources": [
+          {
+            "citation": "Zhi-Wei Sun, OEIS A271644, archived revision 22, selected conjecture comments and sequence definition.",
+            "url": "https://oeis.org/A271644"
+          },
+          {
+            "citation": "Zhi-Wei Sun, Table of n, a(n) for n = 1..10000; original href: /A271644/b271644.txt",
+            "url": "https://oeis.org/A271644/b271644.txt"
+          },
+          {
+            "citation": "Zhi-Wei Sun, Refining Lagrange's four-square theorem, arXiv:1604.06723 [math.GM], 2016.; original href: https://arxiv.org/abs/1604.06723",
+            "url": "https://arxiv.org/abs/1604.06723"
+          },
+          {
+            "citation": "Sequence authorship recorded by OEIS: _Zhi-Wei Sun_, Apr 11 2016"
+          }
+        ],
+        "comparison": "w>0; nested square-root bounds guarantee w²+x²+y²≤n before residual n−sum. z is uniquely recovered as nonnegative sqrt residual. Bilinear wx+2xy+2yz must be square. Both positivity and singleton clauses have n>0. Final closed declarations: OpenConjectures.NumberTheory.OeisA271644.bilinearSquareFourSquareUniversality, OpenConjectures.NumberTheory.OeisA271644.bilinearSquareFourSquareSingletonClassification. Supporting definitions implement is_square_check, bilinearRestrictedFourSquareRepresentationCount."
+      },
+      "historical_labels": {
+        "source_status": "Archived source-status qualification: no resolution recorded in the archived OEIS record (fetched 2026-12-01) or in arXiv:2608.11941; treat as open (qualified historical status)"
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/OeisA271714/Statement.lean",
+      "imported_sha256": "8291ad2ccc9f19b9a0b202849181228a0eb25960677fea339b4ba04a13e5cd68",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA271714.pythagoreanFourSquareUniversality",
+        "OpenConjectures.NumberTheory.OeisA271714.pythagoreanFourSquareSingletonClassification"
+      ],
+      "upstream_code": [
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Isolated/oeis_271714_conjecture_0.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_271714_conjecture_0.lean",
+          "sha256": "3b7f32aedc1cb7a4b212ac3f9679b236b71ff79e27d2b89ed4bd65de8de35d31",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Sources/271714_a366ae7d.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/271714_a366ae7d.lean",
+          "sha256": "a003912f1e80b79b8c7e06611ad60a70455745977bfcd17ccb223489b80110e0",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "67338a157bbb8d87e9a349d662f82a868bda6327",
+          "path": "FormalConjectures/OEIS/Auto/271714_a366ae7d.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/271714_a366ae7d.lean",
+          "sha256": "a003912f1e80b79b8c7e06611ad60a70455745977bfcd17ccb223489b80110e0",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA271714.pythagoreanFourSquareUniversality",
+          "OpenConjectures.NumberTheory.OeisA271714.pythagoreanFourSquareSingletonClassification"
+        ],
+        "sources": [
+          {
+            "citation": "Zhi-Wei Sun, OEIS A271714, archived revision 28, selected conjecture comments and sequence definition.",
+            "url": "https://oeis.org/A271714"
+          },
+          {
+            "citation": "Zhi-Wei Sun, Table of n, a(n) for n = 1..10000; original href: /A271714/b271714.txt",
+            "url": "https://oeis.org/A271714/b271714.txt"
+          },
+          {
+            "citation": "Zhi-Wei Sun, Refining Lagrange's four-square theorem, arXiv:1604.06723, 2016.; original href: https://arxiv.org/abs/1604.06723",
+            "url": "https://arxiv.org/abs/1604.06723"
+          },
+          {
+            "citation": "Sequence authorship recorded by OEIS: _Zhi-Wei Sun_, Apr 12 2016"
+          }
+        ],
+        "comparison": "w>0, square sum n and square of the Pythagorean linear legs. Positivity n>0. Singleton condition includes positive n, finite exceptions and infinite powers2, 3·2^k, 4^k times listedq; zero excluded explicitly. Final closed declarations: OpenConjectures.NumberTheory.OeisA271714.pythagoreanFourSquareUniversality, OpenConjectures.NumberTheory.OeisA271714.pythagoreanFourSquareSingletonClassification. Supporting definitions implement pythagoreanRestrictedFourSquareRepresentationCount."
+      },
+      "historical_labels": {
+        "source_status": "Archived source-status qualification: no resolution recorded in the archived OEIS record (fetched 2026-12-01) or in arXiv:2608.11941; treat as open (qualified historical status)"
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/OeisA273021/Statement.lean",
+      "imported_sha256": "67b07764338a210c3a9db765a0e108ad7cd86b3b499fcc6c84810c860df5c52a",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA273021.signedBilinearFourSquareUniversality",
+        "OpenConjectures.NumberTheory.OeisA273021.signedBilinearFourSquareSingletonClassification"
+      ],
+      "upstream_code": [
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Isolated/A273021_conjecture_i.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/A273021_conjecture_i.lean",
+          "sha256": "cf10720c54522c921e798ff0edf0d43ab3fbdcdc6c33c82f9621376b9d0283b6",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Sources/273021_90e4f5d0.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/273021_90e4f5d0.lean",
+          "sha256": "1f342d66edd3e6e65f37ec116a40cd253c9c8f24148474335a664f96706753d6",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "67338a157bbb8d87e9a349d662f82a868bda6327",
+          "path": "FormalConjectures/OEIS/Auto/273021_90e4f5d0.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/273021_90e4f5d0.lean",
+          "sha256": "1f342d66edd3e6e65f37ec116a40cd253c9c8f24148474335a664f96706753d6",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA273021.signedBilinearFourSquareUniversality",
+          "OpenConjectures.NumberTheory.OeisA273021.signedBilinearFourSquareSingletonClassification"
+        ],
+        "sources": [
+          {
+            "citation": "Zhi-Wei Sun, OEIS A273021, archived revision 9, selected conjecture comments and sequence definition.",
+            "url": "https://oeis.org/A273021"
+          },
+          {
+            "citation": "Zhi-Wei Sun, Table of n, a(n) for n = 1..10000; original href: /A273021/b273021.txt",
+            "url": "https://oeis.org/A273021/b273021.txt"
+          },
+          {
+            "citation": "Zhi-Wei Sun, Refining Lagrange's four-square theorem, arXiv:1604.06723 [math.GM], 2016.; original href: https://arxiv.org/abs/1604.06723",
+            "url": "https://arxiv.org/abs/1604.06723"
+          },
+          {
+            "citation": "Sequence authorship recorded by OEIS: _Zhi-Wei Sun_, May 13 2016"
+          }
+        ],
+        "comparison": "w>0 and x≤y. Bilinear Q=2xy+yz−zw−wx computed over Int before sign test. Q≥0 is essential: natAbs is used only after this guard; negative Q is not square. Singleton finite and4^k·m exceptional families literal. Final closed declarations: OpenConjectures.NumberTheory.OeisA273021.signedBilinearFourSquareUniversality, OpenConjectures.NumberTheory.OeisA273021.signedBilinearFourSquareSingletonClassification. Supporting definitions implement signedBilinearFourSquareRepresentationCount, a273021_M, a273021_S0, a273021_is_one_value."
+      },
+      "historical_labels": {
+        "source_status": "Archived source-status qualification: no resolution recorded in the archived OEIS record (fetched 2026-12-01) or in arXiv:2608.11941; treat as open (qualified historical status)"
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/OeisA273110/Statement.lean",
+      "imported_sha256": "da6b0d883d1615359a8aefe04d70261ce09cfbebcc32226df5924f0f7ee7d2d6",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA273110.pythagoreanLegFourSquareUniversality",
+        "OpenConjectures.NumberTheory.OeisA273110.pythagoreanLegFourSquareSingletonClassification"
+      ],
+      "upstream_code": [
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Isolated/A273110_conjecture.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/A273110_conjecture.lean",
+          "sha256": "010920429a5ffd6c06226810199a7ab848121eed87b9f74d8d40d45f652df141",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Sources/273110_65a036f4.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/273110_65a036f4.lean",
+          "sha256": "cbf1628c82eb287ab00cdc005c423672636394b420cbf2d4bee596558b00e0eb",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "67338a157bbb8d87e9a349d662f82a868bda6327",
+          "path": "FormalConjectures/OEIS/Auto/273110_65a036f4.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/273110_65a036f4.lean",
+          "sha256": "cbf1628c82eb287ab00cdc005c423672636394b420cbf2d4bee596558b00e0eb",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA273110.pythagoreanLegFourSquareUniversality",
+          "OpenConjectures.NumberTheory.OeisA273110.pythagoreanLegFourSquareSingletonClassification"
+        ],
+        "sources": [
+          {
+            "citation": "Zhi-Wei Sun, OEIS A273110, archived revision 22, selected conjecture comments and sequence definition.",
+            "url": "https://oeis.org/A273110"
+          },
+          {
+            "citation": "Zhi-Wei Sun, Table of n, a(n) for n = 1..10000; original href: /A273110/b273110.txt",
+            "url": "https://oeis.org/A273110/b273110.txt"
+          },
+          {
+            "citation": "Zhi-Wei Sun, Refining Lagrange's four-square theorem, arXiv:1604.06723 [math.GM], 2016.; original href: https://arxiv.org/abs/1604.06723",
+            "url": "https://arxiv.org/abs/1604.06723"
+          },
+          {
+            "citation": "Sequence authorship recorded by OEIS: _Zhi-Wei Sun_, May 15 2016"
+          }
+        ],
+        "comparison": "y>0, y≥z, z≤w. The displayed squared linear legs have exact coefficients. Singleton family 4^k·m uses the14-element list; positivity alone excludes n=0. Final closed declarations: OpenConjectures.NumberTheory.OeisA273110.pythagoreanLegFourSquareUniversality, OpenConjectures.NumberTheory.OeisA273110.pythagoreanLegFourSquareSingletonClassification. Supporting definitions implement pythagoreanLegFourSquareRepresentationCount, A273110_set_M."
+      },
+      "historical_labels": {
+        "source_status": "Archived source-status qualification: no resolution recorded in the archived OEIS record (fetched 2026-12-01) or in arXiv:2608.11941; treat as open (qualified historical status)"
+      }
+    },
+    {
       "path": "OpenConjectures/NumberTheory/OeisA273917/Statement.lean",
       "imported_sha256": "37874ce8ac69134908101237a4214ab9c8232b48a1e9e3ea13ee47eb11862782",
       "statements": [
@@ -6340,6 +6873,292 @@
           }
         ],
         "comparison": "Selected source part(ii) only: n>0, representation4^k(1+4x²+y²)+z² with x≤z. Count for part(i) x≤y is unrelated and removed. Final closed declarations: OpenConjectures.NumberTheory.OeisA275678.orderedDyadicFourSquareUniversality. Supporting definitions implement no additional custom helper surface."
+      },
+      "historical_labels": {
+        "source_status": "Archived source-status qualification: no resolution recorded in the archived OEIS record (fetched 2026-12-01) or in arXiv:2608.11941; treat as open (qualified historical status)"
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/OeisA281939/Statement.lean",
+      "imported_sha256": "10ce3e3dc870163af47435b61996ef35666be502ce3452b6b468a76685028f9d",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA281939.signedLinearFourSquareUniversality"
+      ],
+      "upstream_code": [
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Isolated/oeis_281939_conjecture_i.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_281939_conjecture_i.lean",
+          "sha256": "9bcc6d71ede4a1b6d1f5f7c37093d3deb1c0726e0e0df327dee7fae5e5ca00e0",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Sources/281939_3887a373.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/281939_3887a373.lean",
+          "sha256": "9f3723cad737a5b8434be6860e2fcb1758331127b00562df25afd1c67c4c4527",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "67338a157bbb8d87e9a349d662f82a868bda6327",
+          "path": "FormalConjectures/OEIS/Auto/281939_3887a373.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/281939_3887a373.lean",
+          "sha256": "9f3723cad737a5b8434be6860e2fcb1758331127b00562df25afd1c67c4c4527",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA281939.signedLinearFourSquareUniversality"
+        ],
+        "sources": [
+          {
+            "citation": "Zhi-Wei Sun, OEIS A281939, archived revision 8, selected conjecture comments and sequence definition.",
+            "url": "https://oeis.org/A281939"
+          },
+          {
+            "citation": "Zhi-Wei Sun, Table of n, a(n) for n = 0..10000; original href: /A281939/b281939.txt",
+            "url": "https://oeis.org/A281939/b281939.txt"
+          },
+          {
+            "citation": "Zhi-Wei Sun, Refining Lagrange's four-square theorem, J. Number Theory 175(2017), 167-190.; original href: https://doi.org/10.1016/j.jnt.2016.11.008",
+            "url": "https://doi.org/10.1016/j.jnt.2016.11.008"
+          },
+          {
+            "citation": "Sequence authorship recorded by OEIS: _Zhi-Wei Sun_, Feb 02 2017"
+          }
+        ],
+        "comparison": "x,y,z natural, w signed in inclusive −sqrt n..sqrt n. x−y and3z+w must be nonnegative integer squares. Int.sqrt totalizes at negative values, but explicit sign guards exclude them. No natural truncation of differences. Final closed declarations: OpenConjectures.NumberTheory.OeisA281939.signedLinearFourSquareUniversality. Supporting definitions implement signedLinearFourSquareRepresentationCount."
+      },
+      "historical_labels": {
+        "source_status": "Archived source-status qualification: no resolution recorded in the archived OEIS record (fetched 2026-12-01) or in arXiv:2608.11941; treat as open (qualified historical status)"
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/OeisA281977/Statement.lean",
+      "imported_sha256": "7c597d9725230959f4c5cdffd0831b88a5555bdd8b173303b9022fa0c433eb7e",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA281977.squareCoordinateFourSquareUniversality"
+      ],
+      "upstream_code": [
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Isolated/A281977_verified_up_to_1e6.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/A281977_verified_up_to_1e6.lean",
+          "sha256": "9f5ec791eb1ff563ea7f6976dc6e057ab741da51a13c976c70ad5a37e264977f",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Sources/281977_39e96e66.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/281977_39e96e66.lean",
+          "sha256": "d7bbd6d1294007d650375c6a0093ff854fdc99dc24eb381b35958f0b1c588b69",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "67338a157bbb8d87e9a349d662f82a868bda6327",
+          "path": "FormalConjectures/OEIS/Auto/281977_39e96e66.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/281977_39e96e66.lean",
+          "sha256": "d7bbd6d1294007d650375c6a0093ff854fdc99dc24eb381b35958f0b1c588b69",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA281977.squareCoordinateFourSquareUniversality"
+        ],
+        "sources": [
+          {
+            "citation": "Zhi-Wei Sun, OEIS A281977, archived revision 15, selected conjecture comments and sequence definition.",
+            "url": "https://oeis.org/A281977"
+          },
+          {
+            "citation": "Zhi-Wei Sun, Table of n, a(n) for n = 0..10000; original href: /A281977/b281977.txt",
+            "url": "https://oeis.org/A281977/b281977.txt"
+          },
+          {
+            "citation": "Zhi-Wei Sun, Refining Lagrange's four-square theorem, J. Number Theory 175(2017), 167-190.; original href: https://doi.org/10.1016/j.jnt.2016.11.008",
+            "url": "https://doi.org/10.1016/j.jnt.2016.11.008"
+          },
+          {
+            "citation": "Zhi-Wei Sun, Restricted sums of four squares, arXiv:1701.05868 [math.NT], 2017.; original href: https://arxiv.org/abs/1701.05868",
+            "url": "https://arxiv.org/abs/1701.05868"
+          },
+          {
+            "citation": "Sequence authorship recorded by OEIS: _Zhi-Wei Sun_, Feb 04 2017"
+          }
+        ],
+        "comparison": "Global positivity for all n restored from actual archived conjecture and unbounded upstream target; frozen ≤10^6 statement is bounded verification provenance only. x itself square; signed −7x−8y+8z+16w must be nonnegative square, guarded before Int.sqrt. Final closed declarations: OpenConjectures.NumberTheory.OeisA281977.squareCoordinateFourSquareUniversality. Supporting definitions implement squareCoordinateFourSquareRepresentationCount."
+      },
+      "historical_labels": {
+        "source_status": "Archived source-status qualification: no resolution recorded in the archived OEIS record (fetched 2026-12-01) or in arXiv:2608.11941; treat as open (qualified historical status)"
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/OeisA282091/Statement.lean",
+      "imported_sha256": "dad8509075b814d4b7ea38503b5c1691aba127e005761418f77bd808a40baacb",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA282091.parityOrderedCubicLinearFourSquareUniversality",
+        "OpenConjectures.NumberTheory.OeisA282091.orderedCubicLinearFourSquareUniversality"
+      ],
+      "upstream_code": [
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Isolated/oeis_282091_conjecture_0.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_282091_conjecture_0.lean",
+          "sha256": "dc4afae24f1e1b0fa95e771411f7db1c67967541db460a9037e35fd47546f8bb",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Sources/282091_de4cc382.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/282091_de4cc382.lean",
+          "sha256": "2ac867ac4d95a76249ce51b2ff21acc189c9333f4223ac6b7fa89e11aaca942c",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "67338a157bbb8d87e9a349d662f82a868bda6327",
+          "path": "FormalConjectures/OEIS/Auto/282091_de4cc382.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/282091_de4cc382.lean",
+          "sha256": "2ac867ac4d95a76249ce51b2ff21acc189c9333f4223ac6b7fa89e11aaca942c",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA282091.parityOrderedCubicLinearFourSquareUniversality",
+          "OpenConjectures.NumberTheory.OeisA282091.orderedCubicLinearFourSquareUniversality"
+        ],
+        "sources": [
+          {
+            "citation": "Zhi-Wei Sun, OEIS A282091, archived revision 11, selected conjecture comments and sequence definition.",
+            "url": "https://oeis.org/A282091"
+          },
+          {
+            "citation": "Zhi-Wei Sun, Table of n, a(n) for n = 0..10000; original href: /A282091/b282091.txt",
+            "url": "https://oeis.org/A282091/b282091.txt"
+          },
+          {
+            "citation": "Zhi-Wei Sun, Refining Lagrange's four-square theorem, J. Number Theory 175(2017), 167-190.; original href: https://doi.org/10.1016/j.jnt.2016.11.008",
+            "url": "https://doi.org/10.1016/j.jnt.2016.11.008"
+          },
+          {
+            "citation": "Sequence authorship recorded by OEIS: _Zhi-Wei Sun_, Feb 06 2017"
+          }
+        ],
+        "comparison": "Two separate source claims: count with x≥y≤z and x=y mod2; direct existence x≤y≤z without parity. x+y−z computed over Int and may be a negative cube. Natural residual square guarded by sum≤n. Cube predicate uses integral witness, not Nat. Final closed declarations: OpenConjectures.NumberTheory.OeisA282091.parityOrderedCubicLinearFourSquareUniversality, OpenConjectures.NumberTheory.OeisA282091.orderedCubicLinearFourSquareUniversality. Supporting definitions implement is_perfect_cube, orderedCubicLinearFourSquareRepresentationCount."
+      },
+      "historical_labels": {
+        "source_status": "Archived source-status qualification: no resolution recorded in the archived OEIS record (fetched 2026-12-01) or in arXiv:2608.11941; treat as open (qualified historical status)"
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/OeisA282542/Statement.lean",
+      "imported_sha256": "164cb1052a99e881e37b4dd24f13c65229eeeb5673d73924ff067e740524506c",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA282542.squareCoordinateLinearFourSquareUniversality"
+      ],
+      "upstream_code": [
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Isolated/oeis_282542_conjecture_0.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_282542_conjecture_0.lean",
+          "sha256": "e122e8d8c1d1f98a05114fb7b98d8985a6a2b0fec87862ea16690850ec2340f6",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Sources/282542_5e475a24.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/282542_5e475a24.lean",
+          "sha256": "bd6db2f31cc1aec93ff28999e6e8211889558a68a7f4031968255b9c7c62c055",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "67338a157bbb8d87e9a349d662f82a868bda6327",
+          "path": "FormalConjectures/OEIS/Auto/282542_5e475a24.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/282542_5e475a24.lean",
+          "sha256": "bd6db2f31cc1aec93ff28999e6e8211889558a68a7f4031968255b9c7c62c055",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA282542.squareCoordinateLinearFourSquareUniversality"
+        ],
+        "sources": [
+          {
+            "citation": "Zhi-Wei Sun, OEIS A282542, archived revision 12, selected conjecture comments and sequence definition.",
+            "url": "https://oeis.org/A282542"
+          },
+          {
+            "citation": "Zhi-Wei Sun, Table of n, a(n) for n = 0..10000; original href: /A282542/b282542.txt",
+            "url": "https://oeis.org/A282542/b282542.txt"
+          },
+          {
+            "citation": "Zhi-Wei Sun, Refining Lagrange's four-square theorem, J. Number Theory 175(2017), 167-190.; original href: https://doi.org/10.1016/j.jnt.2016.11.008",
+            "url": "https://doi.org/10.1016/j.jnt.2016.11.008"
+          },
+          {
+            "citation": "Zhi-Wei Sun, Restricted sums of four squares, arXiv:1701.05868 [math.NT], 2017.; original href: https://arxiv.org/abs/1701.05868",
+            "url": "https://arxiv.org/abs/1701.05868"
+          },
+          {
+            "citation": "Sequence authorship recorded by OEIS: _Zhi-Wei Sun_, Feb 17 2017"
+          }
+        ],
+        "comparison": "n≥0. Four-square sum, square(x+3y+5z), and at least one of y,z,w is itself square. Inclusive disjunction, no restriction to positive coordinates. Final closed declarations: OpenConjectures.NumberTheory.OeisA282542.squareCoordinateLinearFourSquareUniversality. Supporting definitions implement squareCoordinateLinearFourSquareRepresentationCount."
       },
       "historical_labels": {
         "source_status": "Archived source-status qualification: no resolution recorded in the archived OEIS record (fetched 2026-12-01) or in arXiv:2608.11941; treat as open (qualified historical status)"
