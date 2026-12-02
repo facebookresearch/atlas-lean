@@ -51,6 +51,37 @@ private lemma analyticZeroDensityNormalization : wienEntropyDensity (1 : Boltzma
     ⟨2, by norm_num⟩ ⟨3, by norm_num⟩ ⟨4, by norm_num⟩ 0 = 0 := by
   exact wienEntropyDensity_zero _ _ _ _
 
+/-- The exact integration kernel is zero at its totalized logarithm endpoint. -/
+private lemma analyticIntegrand_zero (kB : BoltzmannConstant)
+    (h α ν : {x : ℝ // 0 < x}) :
+    -((kB : ℝ) / ((h : ℝ) * ν)) * log ((0 : ℝ) / ((α : ℝ) * (ν : ℝ) ^ 3)) = 0 := by
+  simp only [zero_div, log_zero, mul_zero]
+
+/-- General negative-density boundary behavior of the analytic integral, not a radiation claim. -/
+private lemma analyticEntropyDensity_negative (kB : BoltzmannConstant)
+    (h α ν : {x : ℝ // 0 < x}) (ρ : ℝ) (hρ : ρ < 0) :
+    wienEntropyDensity kB h α ν ρ = -wienEntropyDensity kB h α ν |ρ| := by
+  rw [abs_of_neg hρ]
+  unfold wienEntropyDensity
+  rw [← intervalIntegral.integral_symm]
+  let f : ℝ → ℝ := fun x =>
+    -((kB : ℝ) / ((h : ℝ) * ν)) * log (x / ((α : ℝ) * (ν : ℝ) ^ 3))
+  have hf : (fun x => f (-x)) = f := by
+    funext x
+    dsimp only [f]
+    rw [neg_div, log_neg_eq_log]
+  have hc := intervalIntegral.integral_comp_neg (f := f) (a := 0) (b := ρ)
+  rw [hf, neg_zero] at hc
+  exact hc
+
+/-- A concrete value from the verified negative-density symmetry; analytic extension only. -/
+private lemma analyticNegativeUnitDensity : wienEntropyDensity (1 : BoltzmannConstant)
+    ⟨1, by norm_num⟩ ⟨1, by norm_num⟩ ⟨1, by norm_num⟩ (-1) = -1 := by
+  rw [analyticEntropyDensity_negative _ _ _ _ (-1) (by norm_num)]
+  simp only [abs_neg, abs_one]
+  rw [wienEntropyDensity_eq _ _ _ _ ⟨1, by norm_num⟩]
+  norm_num
+
 /-- Here density equals the prefactor, so analytic inverse temperature is zero. -/
 private lemma analyticBoundaryBandEntropy : wienEntropy (1 : BoltzmannConstant)
     ⟨1, by norm_num⟩ ⟨1, by norm_num⟩ ⟨1, by norm_num⟩
@@ -282,6 +313,9 @@ private lemma analyticEndpointIntegrability : IntervalIntegrable
 #print axioms EinsteinLightQuanta.stoppingPotential_slope
 
 #print axioms analyticZeroDensityNormalization
+#print axioms analyticIntegrand_zero
+#print axioms analyticEntropyDensity_negative
+#print axioms analyticNegativeUnitDensity
 #print axioms analyticBoundaryBandEntropy
 #print axioms wienInversion
 #print axioms positiveTemperatureModelDerivative
