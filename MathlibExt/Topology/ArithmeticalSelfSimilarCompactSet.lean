@@ -50,7 +50,7 @@ public def IsSelfSimilarCompactSet (K : Set ℝ) (μ : ℕ) (ρ : ℝ) : Prop :=
   1 < ρ ∧ K.Nonempty ∧ IsCompact K ∧ K ⊆ Set.Ici 0 ∧ K.WellFoundedOn (· > ·) ∧
     ρ • derivedSet^[μ] K = K
 
-/-- **Positivity of the ratio.** The ratio of a self-similar compact set is positive. -/
+-- Positivity accessor for the self-similarity ratio.
 public theorem IsSelfSimilarCompactSet.ratio_pos {K : Set ℝ} {μ : ℕ} {ρ : ℝ}
     (hK : IsSelfSimilarCompactSet K μ ρ) : 0 < ρ :=
   zero_lt_one.trans hK.1
