@@ -3,8 +3,17 @@
 *Setting.* Let $W$ be a $q$-dimensional [Brownian motion](../../../construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md) with its augmented filtration $(\mathcal F_t)_{0 \le t \le T}$ and consider
 the decoupled equation $S_t = S_0 + \int_0^t b(s, S_s)\,ds + \int_0^t\sigma(s, S_s)\,dW_s$ in $\mathbb{R}^d$ and
 $Y_t = \Phi(S) + \int_t^T f(s, S_s, Y_s, Z_s)\,ds - \int_t^T Z_s\,dW_s$ with $Y$ real and $Z \in \mathbb{R}^q$, where $b$ and $\sigma$ are uniformly Lipschitz
-in $(t, x)$, $f$ satisfies $|f(t_2, x_2, y_2, z_2) - f(t_1, x_1, y_1, z_1)| \le C_f(|t_2 - t_1|^{1/2} + |x_2 - x_1| + |y_2 - y_1| + |z_2 - z_1|)$, and $\Phi$ is
-Lipschitz for the uniform norm on continuous paths (assumptions (H1)–(H3)).
+in $(t, x)$, $f$ satisfies
+
+$$
+\begin{aligned}
+&|f(t_2, x_2, y_2, z_2) - f(t_1, x_1, y_1, z_1)| \\
+&\quad \le C_f\bigl(|t_2 - t_1|^{1/2} + |x_2 - x_1| \\
+&\qquad + |y_2 - y_1| + |z_2 - z_1|\bigr),
+\end{aligned}
+$$
+
+and $\Phi$ is Lipschitz for the uniform norm on continuous paths (assumptions (H1)–(H3)).
 
 *Discretization.* For $N \ge 1$ let $h = T/N$, $t_k = kh$, $\Delta W_k = W_{t_{k+1}} - W_{t_k}$, and let $S^N$ be the Euler scheme
 $S^N_0 = S_0$, $S^N_{t_{k+1}} = S^N_{t_k} + b(t_k, S^N_{t_k})h + \sigma(t_k, S^N_{t_k})\Delta W_k$. Let $(P^N_{t_k})_{0 \le k \le N}$ be an $(\mathcal F_{t_k})$-adapted
