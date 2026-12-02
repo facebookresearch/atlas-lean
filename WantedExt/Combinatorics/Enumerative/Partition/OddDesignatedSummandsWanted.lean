@@ -70,27 +70,6 @@ Partitions with Designated Summands*, INTEGERS 24 (2024), Article A16, Theorem 2
 public theorem_wanted oddDesignatedSummandsCount_two_pow_mul_eight_mul_add_seven (α n : ℕ) :
     oddDesignatedSummandsCount (2 ^ α * (8 * n + 7)) ≡ 0 [ZMOD 8]
 
-/-- **The 2-dissection of the generating function of $\mathrm{PD}_2$.** Write $\mathrm{PD}_2(m)$ for
-the number of partitions of $m$ with designated summands in which every part is odd, and write
-$f_k = \prod_{j \ge 1} (1 - q^{kj})$ for the Euler product. In the ring of integer power series in
-$q$, $f_1^2 f_3^2 f_{12}^2 \sum_{n \ge 0} \mathrm{PD}_2(2n) q^n = f_4^2 f_6^4$ and
-$f_1^4 f_4^2 f_6^2 \sum_{n \ge 0} \mathrm{PD}_2(2n + 1) q^n = f_2^6 f_{12}^2$.
-
-These are $\sum_{n} \mathrm{PD}_2(2n) q^n = f_4^2 f_6^4 / (f_1^2 f_3^2 f_{12}^2)$ and
-$\sum_{n} \mathrm{PD}_2(2n + 1) q^n = f_2^6 f_{12}^2 / (f_1^4 f_4^2 f_6^2)$ with denominators
-cleared.
-
-Source: James A. Sellers, *New Infinite Families of Congruences Modulo Powers of 2 for 2-Regular
-Partitions with Designated Summands*, INTEGERS 24 (2024), Article A16, Theorem 3
-(`integers-2024-A16-thm-3`). -/
-public theorem_wanted oddDesignatedSummandsCount_two_dissection :
-    𝔣 1 ^ 2 * 𝔣 3 ^ 2 * 𝔣 12 ^ 2 *
-        PowerSeries.mk (fun n => oddDesignatedSummandsCount (2 * n)) =
-      𝔣 4 ^ 2 * 𝔣 6 ^ 4 ∧
-    𝔣 1 ^ 4 * 𝔣 4 ^ 2 * 𝔣 6 ^ 2 *
-        PowerSeries.mk (fun n => oddDesignatedSummandsCount (2 * n + 1)) =
-      𝔣 2 ^ 6 * 𝔣 12 ^ 2
-
 /-- **The 4-dissection of the generating function of $PD_2$.** Let
 $f_k = \prod_{m \ge 1} (1 - q^{km})$ in the ring of integer power series in $q$, and let $PD_2(n)$
 be the number of partitions of $n$ with designated summands in which every part is odd. Then
