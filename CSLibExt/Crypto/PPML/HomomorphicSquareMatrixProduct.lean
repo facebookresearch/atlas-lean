@@ -298,8 +298,8 @@ theorem diagonalOffsets_psi (k : Fin d) : diagonalOffsets (psiIndex k) = {d * k.
   simp [vertical, eq_comm]
 
 /-- In a nonempty square over a semiring, a packed position permutation is a sum of masked
-rotations. At output slot `s` the mask is one precisely on its source displacement; no offset
-outside `diagonalOffsets p` is needed. -/
+rotations. At output slot `s` the coefficient is `1` if the displacement matches and `0`
+otherwise; no offset outside `diagonalOffsets p` is needed. -/
 theorem rowMajor_permuteMatrix_eq_sum_rotations (p : Equiv.Perm (Fin d × Fin d)) (A : Sq)
     (s : Fin (d * d)) :
     rowMajor (permuteMatrix p A) s = ∑ a ∈ diagonalOffsets p,
@@ -341,28 +341,6 @@ theorem diagonal_rotation_count (hd : 2 ≤ d) :
     rw [card_diagonalOffsets_phi k (by by_contra! hn; apply h; apply Fin.ext; simpa using hn),
       diagonalOffsets_psi, Finset.card_singleton]
 
-/-- Gate count of a packed masked-rotation sum for a square position permutation: one rotation
-and one plaintext mask per occupied diagonal, followed by one fewer binary additions.
-The identity rotation is charged, so skipping it can only reduce this count. -/
-def maskedRotationGates (p : Equiv.Perm (Fin d × Fin d)) : ℕ :=
-  let n := (diagonalOffsets p).card
-  n + n + (n - 1)
-
-/-- With `d ≥ 2`, evaluating the shared shears once, then each nonzero column shift and
-single row rotation, and finally the `d` parallel products and `d-1` additions, costs
-`17*d-12` gates when even identity rotations are charged. This is a linear upper bound
-for this schedule, not an optimality or wall-clock complexity claim. -/
-theorem product_gate_count (hd : 2 ≤ d) :
-    maskedRotationGates (sigmaIndex (d := d)) + maskedRotationGates (tauIndex (d := d)) +
-      (∑ k ∈ Finset.univ.erase (0 : Fin d), (maskedRotationGates (phiIndex k) + 1)) + d +
-      (d - 1) = 17 * d - 12 := by
-  simp only [maskedRotationGates, card_diagonalOffsets_sigma hd, card_diagonalOffsets_tau]
-  rw [Finset.sum_const_nat (m := 6) (fun k hk => ?_), Finset.card_erase_of_mem (Finset.mem_univ _),
-    Finset.card_univ, Fintype.card_fin]
-  · omega
-  · have h : k ≠ 0 := (Finset.mem_erase.mp hk).1
-    rw [card_diagonalOffsets_phi k (by by_contra! hn; apply h; apply Fin.ext; simpa using hn)]
-
 /-- Gates for a packed square product in `d*d` slots. `rotate a` reads `a` slots ahead,
 `mask` is multiplication by a public zero–one vector, `sum` aggregates a finite family,
 and `mul` multiplies slots. The correctness theorem states the required decoding laws;
@@ -377,25 +355,106 @@ structure PackedOps (d : ℕ) (C : Type*) where
   /-- Multiply two packed inputs slot by slot. -/
   mul : C → C → C
 
-/-- For a permutation of positions in a `d × d` square, evaluate one masked rotation per
-occupied diagonal and add the results. The mask selects exactly the destinations that read
-along that diagonal. -/
+/-- A packed gate schedule with two input wires and explicit two-wire sharing. A `share`
+node computes its two child values once; its body can read either value any number of times
+through `left` and `right`. Only members of a sum's index set are scheduled. -/
+inductive Schedule (d : ℕ) where
+  /-- Read the current left input wire. -/
+  | left
+  /-- Read the current right input wire. -/
+  | right
+  /-- Rotate a child value by the given cyclic displacement. -/
+  | rotate (a : ℕ) (x : Schedule d)
+  /-- Apply a public slot mask to a child value. -/
+  | mask (m : Fin (d * d) → Bool) (x : Schedule d)
+  /-- Add the child values indexed by a finite set. -/
+  | sum {ι : Type} (t : Finset ι) (f : ι → Schedule d)
+  /-- Multiply two child values slotwise. -/
+  | mul (x y : Schedule d)
+  /-- Compute `x` and `y` in the current context, then run `body` on those two wires. -/
+  | share (x y body : Schedule d)
+
+/-- Evaluate a two-input schedule using `ops`; sharing evaluates both producers before
+passing their results to the body. -/
+def Schedule.eval {C : Type*} (ops : PackedOps d C) : Schedule d → C → C → C
+  | .left, a, _ => a
+  | .right, _, b => b
+  | .rotate k x, a, b => ops.rotate k (x.eval ops a b)
+  | .mask m x, a, b => ops.mask m (x.eval ops a b)
+  | .sum t f, a, b => ops.sum t fun k => (f k).eval ops a b
+  | .mul x y, a, b => ops.mul (x.eval ops a b) (y.eval ops a b)
+  | .share x y body, a, b => body.eval ops (x.eval ops a b) (y.eval ops a b)
+
+/-- Count gates of a schedule, charging one per rotation (even by zero), mask, and product,
+and `t.card - 1` binary additions for a sum. Wire reads are free; a shared producer is
+charged once, not once per wire read. -/
+def Schedule.gateCount : Schedule d → ℕ
+  | .left | .right => 0
+  | .rotate _ x | .mask _ x => x.gateCount + 1
+  | .sum t f => (∑ k ∈ t, (f k).gateCount) + (t.card - 1)
+  | .mul x y => x.gateCount + y.gateCount + 1
+  | .share x y body => x.gateCount + y.gateCount + body.gateCount
+
+/-- Schedule a masked rotation of `x` for each occupied diagonal of `p`, then add the results.
+Each mask selects the destinations with the specified displacement. -/
+def Schedule.permute (p : Equiv.Perm (Fin d × Fin d)) (x : Schedule d) : Schedule d :=
+  .sum (diagonalOffsets p) fun a =>
+    .mask (fun s => decide ((finProdFinEquiv.permCongr p s - s).val = a)) (.rotate a x)
+
+/-- Evaluate the masked-rotation schedule for `p` on a packed input `c`. -/
 def PackedOps.permute {C : Type*} (ops : PackedOps d C) (p : Equiv.Perm (Fin d × Fin d))
-    (c : C) : C := ops.sum (diagonalOffsets p) fun a =>
-  ops.mask (fun s => decide ((finProdFinEquiv.permCongr p s - s).val = a)) (ops.rotate a c)
+    (c : C) : C := (Schedule.permute p .left).eval ops c c
 
-/-- Algorithm 2 on two packed inputs at positive dimension `d`: share the two shears, then
-form `d` slot products in parallel and add them. The zero shift needs no gates, and row
-shifts use unmasked rotations. The result is one packed value. -/
+/-- Algorithm 2 as a shared schedule for positive `d`: compute the two shears once, then
+sum `d` products of their shifted wires. The zero-shift term uses the wires directly. -/
+def productSchedule : Schedule d :=
+  .share (.permute sigmaIndex .left) (.permute tauIndex .right) <|
+    .sum (Finset.univ : Finset (Fin d)) fun k =>
+      if k = 0 then .mul .left .right
+      else .mul (.permute (phiIndex k) .left) (.rotate (d * k.val) .right)
+
+/-- For `d > 0`, evaluate the shared Algorithm 2 schedule on two packed inputs to obtain
+one packed output. -/
 def PackedOps.product {C : Type*} (ops : PackedOps d C) (a b : C) : C :=
-  let x := ops.permute sigmaIndex a
-  let y := ops.permute tauIndex b
-  ops.sum (Finset.univ : Finset (Fin d)) fun k =>
-    if k = 0 then ops.mul x y
-    else ops.mul (ops.permute (phiIndex k) x) (ops.rotate (d * k.val) y)
+  productSchedule.eval ops a b
 
-/-- Exact slot semantics of the four packed gates over a semiring. These are hypotheses on
-a decoder, not a construction of an encryption scheme or a bound on approximation error. -/
+private theorem eval_product {C : Type*} (ops : PackedOps d C) (a b : C) :
+    ops.product a b =
+      let x := ops.permute sigmaIndex a
+      let y := ops.permute tauIndex b
+      ops.sum (Finset.univ : Finset (Fin d)) fun k =>
+        if k = 0 then ops.mul x y
+        else ops.mul (ops.permute (phiIndex k) x) (ops.rotate (d * k.val) y) := by
+  unfold PackedOps.product productSchedule
+  simp only [Schedule.eval]
+  congr 1
+  funext k
+  split_ifs <;> rfl
+
+omit [NeZero d] in
+private theorem permutation_cost (p : Equiv.Perm (Fin d × Fin d)) (x : Schedule d) :
+    (Schedule.permute p x).gateCount =
+      (diagonalOffsets p).card * (x.gateCount + 2) + ((diagonalOffsets p).card - 1) := by
+  simp [Schedule.permute, Schedule.gateCount, Nat.add_assoc]
+
+/-- For `d ≥ 2`, the very schedule evaluated by `PackedOps.product` costs `17*d-12` primitive
+gates, charging identity rotations and binary additions. Both shears are shared. This is a
+linear upper bound when identity rotations are skipped, not a statement of optimality. -/
+theorem product_gate_count (hd : 2 ≤ d) : (productSchedule (d := d)).gateCount = 17 * d - 12 := by
+  simp only [productSchedule, Schedule.gateCount, permutation_cost, card_diagonalOffsets_sigma hd,
+    card_diagonalOffsets_tau, Finset.card_univ, Fintype.card_fin]
+  rw [← Finset.add_sum_erase _ _ (Finset.mem_univ (0 : Fin d)),
+    Finset.sum_const_nat (m := 7) (fun k hk => ?_), Finset.card_erase_of_mem (Finset.mem_univ _),
+    Finset.card_univ, Fintype.card_fin]
+  · simp only [ite_true, Schedule.gateCount]
+    omega
+  · have h : k ≠ 0 := (Finset.mem_erase.mp hk).1
+    have hk' : 0 < k.val := by by_contra! hn; apply h; apply Fin.ext; simpa using hn
+    simp [h, Schedule.gateCount, permutation_cost, card_diagonalOffsets_phi k hk']
+
+/-- Exact slot semantics of the four packed gates in `d*d` slots over a semiring for `d > 0`.
+These are hypotheses on a decoder, not a construction of an encryption scheme or a bound
+on approximation error. -/
 structure PackedOps.Decodes {C : Type*} (ops : PackedOps d C)
     (read : C → Fin (d * d) → R) : Prop where
   /-- Rotations read the source slot at the indicated cyclic displacement. -/
@@ -413,8 +472,8 @@ private theorem decode_permute {C : Type*} {ops : PackedOps d C} {read : C → F
     (h : ops.Decodes read) (p : Equiv.Perm (Fin d × Fin d)) {a : C} {A : Sq}
     (ha : read a = rowMajor A) : read (ops.permute p a) = rowMajor (permuteMatrix p A) := by
   funext s
-  rw [rowMajor_permuteMatrix_eq_sum_rotations, PackedOps.permute, h.sum]
-  simp [h.mask, h.rotate, ha, ite_mul]
+  rw [rowMajor_permuteMatrix_eq_sum_rotations]
+  simp [PackedOps.permute, Schedule.permute, Schedule.eval, h.sum, h.mask, h.rotate, ha, ite_mul]
 
 /-- Given positive dimension, semiring slots, and the exact decoding laws for the four gates,
 Algorithm 2 maps one packed input for each matrix to one packed output decoding to `A * B`.
@@ -426,7 +485,7 @@ theorem PackedOps.Decodes.product {C : Type*} {ops : PackedOps d C} {read : C �
   have hy : read (ops.permute tauIndex b) = rowMajor (tauPerm B) := decode_permute h _ hb
   funext s
   obtain ⟨⟨i, j⟩, rfl⟩ := finProdFinEquiv.surjective s
-  rw [PackedOps.product, h.sum, rowMajor_apply, mul_eq_sum_hadamard, Matrix.sum_apply]
+  rw [eval_product, h.sum, rowMajor_apply, mul_eq_sum_hadamard, Matrix.sum_apply]
   apply Finset.sum_congr rfl
   intro k _
   split_ifs with hk
@@ -437,8 +496,9 @@ theorem PackedOps.Decodes.product {C : Type*} {ops : PackedOps d C} {read : C �
       psiShift_iterate_eq_permuteMatrix, Fin.cast_val_eq_self]
 
 /-- Interpret the packed gates on pairs `(number of masks, number of ciphertext products)`
-along a longest path of each kind. Rotations preserve both depths; additions and the two
-inputs to a product combine parallel paths by coordinatewise maximum. -/
+along a longest path of each kind. A mask increments the first coordinate. Multiplication
+takes the coordinatewise maximum of its inputs and then increments the second coordinate.
+Rotations preserve both depths; additions take the coordinatewise maximum. -/
 def depthGates (d : ℕ) : PackedOps d (ℕ × ℕ) where
   rotate _ x := x
   mask _ x := (x.1 + 1, x.2)
@@ -454,7 +514,7 @@ private theorem depth_permute (p : Equiv.Perm (Fin d × Fin d)) (x : ℕ × ℕ)
 two and ciphertext-multiplication depth one. This counts the gates of the packed algorithm,
 not bit complexity, rescaling, noise growth, or security of a particular encryption scheme. -/
 theorem product_depth (hd : 2 ≤ d) : (depthGates d).product (0, 0) (0, 0) = (2, 1) := by
-  simp only [PackedOps.product, depth_permute]
+  simp only [eval_product, depth_permute]
   change (Finset.univ : Finset (Fin d)).sup (fun k => if k = 0 then (1, 1) else (2, 1)) = (2, 1)
   apply le_antisymm
   · apply Finset.sup_le
