@@ -10,9 +10,9 @@ $N_t = \sum_jN_{tj}$, $K_{t+1j} = K_{tj}^{\omega_j}X_{tj}^{1-\omega_j}$ and $H_{
 
 - [Rossi-Hansberg–Wright urban growth model](urban-growth-model.md)
 
-## Expansion
+## Proof depends on
 
-This page becomes ready once the planning problem with the optimal number of cities substituted, by [aggregate constant returns to scale](aggregate-constant-returns-to-scale.md), is shown to be a concave dynamic program whose solution exists and is unique (proof obligation; the source solves it in Appendix A.1).
+- [Aggregate constant returns to scale in the Rossi-Hansberg–Wright model](aggregate-constant-returns-to-scale.md)
 
 ## Sources
 
