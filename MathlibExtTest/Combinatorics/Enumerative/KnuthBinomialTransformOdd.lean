@@ -10,7 +10,7 @@ module
 
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
-import MathlibExt.Combinatorics.Enumerative.KnuthGammaBernstein
+import MathlibExt.Combinatorics.Enumerative.KnuthBinomialTransformOdd
 
 /-! # Odd-index transform endpoints -/
 
