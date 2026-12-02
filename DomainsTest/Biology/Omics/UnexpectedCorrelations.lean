@@ -10,7 +10,6 @@ module
 
 public import Domains.Biology.Omics.UnexpectedCorrelations
 public import Mathlib.Probability.Distributions.Gaussian.Real
-public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 
 @[expose] public section
 

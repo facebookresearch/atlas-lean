@@ -23,7 +23,7 @@ independent noise `ε_v` of mean `0` and variance `σ_v²`, and fixing the law o
 `Δ_v = E M_v^(P) - E M_v^(Q)`, a pair of genes `v, w` is an *expected link* when
 `Δ_v * Δ_w * cov(M_v^(P), M_w^(P)) > 0` and `Δ_v * Δ_w * cov(M_v^(Q), M_w^(Q)) > 0`, and an
 *unexpected link* otherwise. Their Lemma 1 says that small enough noise leaves no unexpected
-links. It is stated without hypotheses; the claim here adds those that it needs: the two states'
+links. It is stated without the hypotheses it needs; the claim here adds them: the two states'
 root means differ, their root variances are positive, and the pair `v, w` has `a_v * a_w ≠ 0`
 (both genes depend on the root).
 
@@ -82,9 +82,8 @@ variable {n : ℕ}
 real matrix, read as the weights of the network (`B v u` is the weight `c_uv` of the edge `u → v`,
 and `0` when there is no such edge), and let `o` be any gene, read as the root; the definition
 asks neither that `B` be acyclic nor that `o` have no parents. An equilibrium state on a
-probability space `(Ω, μ)` is
-given by exogenous variables `e : Fin n → Ω → ℝ` and expression levels `M : Fin n → Ω → ℝ` such
-that
+probability space `(Ω, μ)` is given by exogenous variables `e : Fin n → Ω → ℝ` and expression
+levels `M : Fin n → Ω → ℝ` such that
 
 * `M v ω = ∑ u, B v u * M u ω + e v ω` for every gene `v` and every outcome `ω` (the linear
   structural equations);
@@ -445,14 +444,14 @@ theorem exists_noise_threshold {B : Matrix (Fin n) (Fin n) ℝ} (hB : ∀ v u, v
 
 /-- **Low-noise linear regulatory networks have no unexpected correlations.**
 
-Let `B` be the weight matrix of a finite directed acyclic graph on the vertices `Fin n`, listed in
-a topological order: `B v u` is the weight of the edge `u → v`, and `B v u = 0` for `v ≤ u`. Let
-`o` be a root (`B o u = 0` for every `u`), and let `W u v` be the total path coefficient from `u`
-to `v`, the sum over the directed paths from `u` to `v` of the products of their edge weights, so
-that `a_v = W o v`. In an equilibrium state (`IsEquilibriumState B o μ e M`) the
-expression levels satisfy `M v = ∑ u, B v u * M u + e v`, where the root variable `e o = M o` and
-the noise variables `e v`, `v ≠ o`, are mutually independent and square-integrable, and the noise
-has mean `0`. For two states `P` and `Q`, write `Δ_v = μP[MP v] - μQ[MQ v]`.
+Let `B` be the weight matrix of a finite directed acyclic graph on the vertices `Fin n`, listed in a
+topological order: `B v u` is the weight of the edge `u → v`, and `B v u = 0` for `v ≤ u`. Let `o`
+be a root (`B o u = 0` for every `u`), and let `W u v` be the total path coefficient from `u` to
+`v`, the sum over the directed paths from `u` to `v` of the products of their edge weights, so that
+`a_v = W o v`. In an equilibrium state (`IsEquilibriumState B o μ e M`) the expression levels
+satisfy `M v = ∑ u, B v u * M u + e v`, where the root variable `e o = M o` and the noise variables
+`e v`, `v ≠ o`, are mutually independent and square-integrable, and the noise has mean `0`. For two
+states `P` and `Q`, write `Δ_v = μP[MP v] - μQ[MQ v]`.
 
 1. In every state, with the noise terms `η v = M v - W o v * M o`:
    `η v = ∑ u ∈ univ.erase o, W u v * e u` is a linear combination of the noise variables;
@@ -476,10 +475,9 @@ has mean `0`. For two states `P` and `Q`, write `Δ_v = μP[MP v] - μQ[MQ v]`.
 4. For a finite set `L` of links with false links `F ⊆ L`, and measurable events `U ℓ` (the link
    `ℓ` is unexpected) on a probability space, such that `μ.real (U ℓ) = 0` for every true link
    (`ℓ ∈ L`, `ℓ ∉ F`) and `μ.real (U ℓ) = 1 / 2` for every false link: twice the expected
-   proportion of
-   unexpected links, `∫ ω, 2 * (∑ ℓ ∈ L, (U ℓ).indicator 1 ω) / #L ∂μ`, is the proportion
-   `#F / #L` of false links, and the expected number of false links that are not unexpected,
-   `∫ ω, ∑ ℓ ∈ F, (U ℓ)ᶜ.indicator 1 ω ∂μ`, is `#F / 2`.
+   proportion of unexpected links, `∫ ω, 2 * (∑ ℓ ∈ L, (U ℓ).indicator 1 ω) / #L ∂μ`, is the
+   proportion `#F / #L` of false links, and the expected number of false links that are not
+   unexpected, `∫ ω, ∑ ℓ ∈ F, (U ℓ)ᶜ.indicator 1 ω ∂μ`, is `#F / 2`.
 
 Source: A. Yambartsev, M. A. Perlin, Y. Kovchegov, N. Shulzhenko, K. L. Mine, X. Dong and
 A. Morgun, *Unexpected links reflect the noise in networks*, Biology Direct 11 (2016), 52. Their
