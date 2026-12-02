@@ -4,11 +4,19 @@ This undergraduate route moves from coordinate conventions to observations, map 
 
 ## Reading route
 
-1. **Coordinates and datums.** Read [Reference surfaces and latitude conventions](reference-surfaces-and-datums.md), alongside the [spherical coordinate norm identity](../spherical-point-norm-sq.md). Identify the surface, latitude convention, prime meridian, units, axis order and datum before comparing two coordinate tuples. A projection changes the coordinate representation; it does not by itself transform the datum.
+1. **Coordinates and datums.** Read the [reference-surface comparison](#reference-surfaces-and-latitudes), the [geodetic latitude definition](reference-surfaces-and-datums.md), and the [datum context](#datums-and-coordinate-reference-systems). Identify the surface, latitude convention, prime meridian, units, axis order and datum before comparing two coordinate tuples. A projection changes the coordinate representation; it does not by itself transform the datum.
 2. **Distance and angle.** Read [Local survey observations](local-survey-observations.md). Work in a fixed orthonormal east–north–up frame and distinguish a measured slope distance from a horizontal distance and a map-grid distance. For planar triangle calculations, use the [triangle geometry reading guide](../../../Geometry/euclidean-geometry/triangle-geometry/reading-guide.md), not spherical formulas.
 3. **Positioning and uncertainty.** Follow the [GNSS pseudorange derivative](../gnss-pseudorange-positioning/gnss-directional-derivative.md) and [first-order propagation of correlated measurement uncertainty](../../../Physics/quantities-and-measurement/propagation-of-measurement-uncertainty/measurement-function-linearized-variance.md). The GNSS clock term is a length, and the derivative excludes a receiver coinciding with its satellite. The covariance formula is exact for a linearization; applying it to a nonlinear observation map is an approximation. Repeated measurements do not remove datum error or a systematic instrument bias.
 4. **Projection and area.** Read the [Lambert cylindrical equal-area capstone](lambert-cylindrical-equal-area.md). Derive the image rectangle and the sphere's area integral. Then compare the two equal-angular cells. Connect this to the [canonical spherical grid-cell weights](../area-weights-of-spherical-grid-cells/spherical-cell-area-sum.md); do not confuse the weights' algebraic telescoping identity with the projection's geometric area argument.
 5. **Raster summaries.** Apply the recipe below. Use [constant preservation](../spatial-interpolation-weights/interpolation-preserves-constant.md) and [range preservation](../spatial-interpolation-weights/interpolation-mem-range.md) as sanity checks, not as claims that interpolation recovers the unknown field.
+
+## Reference surfaces and latitudes
+
+Use a right-handed Cartesian frame centered on the reference surface, with positive $z$ northward, a declared prime meridian, common length units and angles in radians. For $R>0$, the reference sphere is $\{p:\|p\|=R\}$; the [spherical-point formula and norm identity](../spherical-point-norm-sq.md) give its latitude–longitude coordinates. Longitude is periodic modulo $2\pi$ and undefined at a pole, so the capstone chooses representatives inside one longitude chart.
+
+For $a\geq b>0$, an ellipsoid of revolution has equation $(x^2+y^2)/a^2+z^2/b^2=1$, flattening $f=(a-b)/a$ and squared first eccentricity $e^2=(a^2-b^2)/a^2$. For a point $p=(x,y,z)$ on this surface, its **geocentric latitude** is $\arcsin(z/\|p\|)\in[-\pi/2,\pi/2]$, the signed angle of the position vector above the equatorial plane. Its [**geodetic latitude**](reference-surfaces-and-datums.md) is the corresponding signed angle of the outward normal. Both are positive north of the equator and negative south of it. On the sphere ($a=b$) the normal and position directions agree; on an oblate ellipsoid they generally differ. Snyder §§2–3 give these surface and latitude conventions.
+
+The spherical approximation has exact identities within its own model. Substituting an ellipsoid's semimajor axis for $R$ does not make a spherical projection an ellipsoidal one.
 
 ## Datums and coordinate reference systems
 
@@ -48,12 +56,12 @@ Ellipsoidal geodesics, datum transformations and precise grid-to-ground reductio
 
 ## Articles
 
-- [Reference surfaces and latitude conventions](reference-surfaces-and-datums.md)
+- [Geodetic latitude on an ellipsoid of revolution](reference-surfaces-and-datums.md)
 - [Local survey observations](local-survey-observations.md)
 - [Lambert cylindrical equal-area capstone](lambert-cylindrical-equal-area.md)
 
 ## Sources
 
 - Penn State GEOG 160: [§2.2, Coordinate Systems](https://courses.ems.psu.edu/geog160/node/1914), [§2.4, The Nearly Spherical Earth](https://courses.ems.psu.edu/geog160/node/1915), [§2.3, Map Projections](https://courses.ems.psu.edu/geog160/node/1918), [§4.5, Vector Versus Raster](https://courses.ems.psu.edu/geog160/node/1935), [§5.1, Geospatial Data Quality](https://courses.ems.psu.edu/geog160/node/1922), and [§7.3.2, Spatial Resolution](https://courses.ems.psu.edu/geog160/node/1959).
-- University of Texas at Tyler, [CENG 2336 Geomatics, Fall 2026](https://www.uttyler.edu/archive/syllabi/college-of-engineering/civil-and-construction-engineering-and-management/civil-engineering/fall-2026/ceng-2336-031-hazirbaba-fall-2026.pdf), course outcomes 2, 3, 5 and 7.
-- J. P. Snyder, [*Map Projections: A Working Manual* (1987)](https://pubs.usgs.gov/publication/pp1395), §§3, 4 and 10.
+- University of Texas at Tyler, [CENG 2336 Geomatics, Fall 2026](https://www.uttyler.edu/archive/syllabi/college-of-engineering/civil-and-construction-engineering-and-management/civil-engineering/fall-2026/ceng-2336-031-hazirbaba-fall-2026.pdf), course outcomes 2, 3 and 7.
+- J. P. Snyder, [*Map Projections: A Working Manual* (1987)](https://pubs.usgs.gov/publication/pp1395), §2, p. 8; §3, pp. 11–19 (including auxiliary latitudes, p. 13); §§4 and 10.
