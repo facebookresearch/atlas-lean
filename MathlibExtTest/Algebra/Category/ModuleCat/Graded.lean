@@ -162,25 +162,44 @@ private lemma shiftedPieces_value : shiftedPieces =
     DirectSum.of _ (-1) ⟨x1, shifted_x1_mem⟩ +
       DirectSum.of _ 0 ⟨x0 * x1, shifted_product_mem⟩ := by
   letI : DirectSum.Decomposition shiftedRegular.grade := shiftedRegular.decomposition
-  change DirectSum.decompose shiftedRegular.grade (x1 + x0 * x1) = _
-  rw [DirectSum.decompose_add,
-    DirectSum.decompose_of_mem (ℳ := shiftedRegular.grade) shifted_x1_mem,
-    DirectSum.decompose_of_mem (ℳ := shiftedRegular.grade) shifted_product_mem]
+  let x : shiftedRegular.carrier := x1
+  let y : shiftedRegular.carrier := x0 * x1
+  let D : shiftedRegular.carrier →+ ⨁ i, shiftedRegular.grade i :=
+    (DirectSum.decomposeAddEquiv shiftedRegular.grade).toAddMonoidHom
+  have hx : x ∈ shiftedRegular.grade (-1) := shifted_x1_mem
+  have hy : y ∈ shiftedRegular.grade 0 := shifted_product_mem
+  have hdx : D x = DirectSum.of _ (-1) ⟨x, hx⟩ :=
+    DirectSum.decompose_of_mem (ℳ := shiftedRegular.grade) hx
+  have hdy : D y = DirectSum.of _ 0 ⟨y, hy⟩ :=
+    DirectSum.decompose_of_mem (ℳ := shiftedRegular.grade) hy
+  change D (x + y) = DirectSum.of _ (-1) ⟨x, hx⟩ + DirectSum.of _ 0 ⟨y, hy⟩
+  exact (D.map_add x y).trans
+    (congrArg₂ (fun a b : ⨁ i, shiftedRegular.grade i => a + b) hdx hdy)
 
-private lemma shifted_minus_one_value : (shiftedPieces (-1) : R) = x1 := by
-  rw [shiftedPieces_value]
-  simp [DirectSum.add_apply, DirectSum.of_eq_of_ne]
+private def shiftedCarrier : shiftedRegular.carrier →+ R where
+  toFun x := show R from x
+  map_zero' := rfl
+  map_add' _ _ := rfl
 
-private lemma shifted_zero_value : (shiftedPieces 0 : R) = x0 * x1 := by
+private abbrev shiftedCoordinate (i : ℤ) : R :=
+  shiftedCarrier (shiftedPieces i).val
+
+private lemma shifted_minus_one_value : shiftedCoordinate (-1) = x1 := by
+  change shiftedCarrier (shiftedPieces (-1)).val = x1
   rw [shiftedPieces_value]
-  simp [DirectSum.add_apply, DirectSum.of_eq_of_ne]
+  simp [shiftedCarrier, DirectSum.add_apply, DirectSum.of_eq_of_ne]
+
+private lemma shifted_zero_value : shiftedCoordinate 0 = x0 * x1 := by
+  change shiftedCarrier (shiftedPieces 0).val = x0 * x1
+  rw [shiftedPieces_value]
+  simp [shiftedCarrier, DirectSum.add_apply, DirectSum.of_eq_of_ne]
 
 example : shiftedPieces =
     DirectSum.of _ (-1) ⟨x1, shifted_x1_mem⟩ +
       DirectSum.of _ 0 ⟨x0 * x1, shifted_product_mem⟩ := shiftedPieces_value
 
-example : (shiftedPieces (-1) : R) = x1 ∧ (shiftedPieces 0 : R) = x0 * x1 ∧
-    (shiftedPieces (-1) : R) ≠ 0 ∧ (shiftedPieces 0 : R) ≠ 0 := by
+example : shiftedCoordinate (-1) = x1 ∧ shiftedCoordinate 0 = x0 * x1 ∧
+    shiftedCoordinate (-1) ≠ 0 ∧ shiftedCoordinate 0 ≠ 0 := by
   refine ⟨shifted_minus_one_value, shifted_zero_value, ?_, ?_⟩
   · rw [shifted_minus_one_value]
     exact MvPolynomial.X_ne_zero 1
@@ -231,7 +250,8 @@ private instance zeroGradeRing : GradedRing zeroGrade where
       rw [DirectSum.coeAddMonoidHom_of]
       by_cases hn : n = 0
       · subst n
-        change DirectSum.of _ 0 (toZeroGrade (v : P)) = DirectSum.of _ 0 v
+        change DirectSum.of (fun n => zeroGrade n) 0 (toZeroGrade (v : P)) =
+          DirectSum.of (fun n => zeroGrade n) 0 v
         exact congrArg (DirectSum.of (fun n => zeroGrade n) 0)
           (show toZeroGrade (v : P) = v by
             apply Subtype.ext
