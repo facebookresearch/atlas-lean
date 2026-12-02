@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Domains.Biology.Dynamics.MichaelisMenten
 
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -27,7 +27,9 @@ and stays below `1` at every finite pressure. It tends to `1` at infinity and eq
 increases strictly from zero, stays below `qₘ`, and tends to `qₘ`. The pressure derivatives are
 `b / (1 + b * P) ^ 2` and `qₘ * b / (1 + b * P) ^ 2`; the initial slopes are `b` and `qₘ * b`,
 so the low-pressure loading is `qₘ * b * P + o(P)`. The algebraic identity
-`θ(P) = 1 - 1 / (1 + b * P)` holds whenever `1 + b * P ≠ 0`.
+`θ(P) = 1 - 1 / (1 + b * P)` holds whenever `1 + b * P ≠ 0`. For `b ≠ 0`, coverage and loading
+are the Michaelis–Menten scalar functions with half-saturation parameter `1 / b` and maxima `1`
+and `qₘ`, respectively. This identifies the formulas, not the underlying physical mechanisms.
 
 ## Reference
 
@@ -38,17 +40,32 @@ R. Nix, *Surface Science*, §3.3, “Langmuir Isotherm from a Kinetics Considera
 
 namespace Domains.Chemistry.Adsorption.LangmuirIsotherm
 
-open Filter Topology
+open Filter Topology MathlibExt.Biology.Dynamics.MichaelisMenten
 
-/-- For affinity `0 < b` and pressure `0 ≤ P`, the fraction of occupied sites is
-`b * P / (1 + b * P)`. The same expression defines an algebraic extension for all real `b, P`,
-with Lean's division by zero at `1 + b * P = 0`. -/
+/-- In the fixed-temperature, single-site Langmuir model, adsorption sites are identical and
+independent, each holding at most one molecule. For affinity `0 < b` and pressure `0 ≤ P`, the
+occupied fraction is `b * P / (1 + b * P)`. This expression also defines a total real extension,
+using Lean's division by zero when `1 + b * P = 0`. -/
 noncomputable def langmuirCoverage (b P : ℝ) : ℝ := b * P / (1 + b * P)
 
-/-- For capacity `0 < qₘ`, affinity `0 < b`, and pressure `0 ≤ P`, the amount adsorbed is
-`qₘ * langmuirCoverage b P`. The product also defines a total extension for all real `qₘ, b, P`;
-only in the physical regime does `qₘ` denote a monolayer capacity. -/
+/-- In the fixed-temperature, single-site Langmuir model, the amount adsorbed at pressure `0 ≤ P`
+with affinity `0 < b` and monolayer capacity `0 < qₘ` is `qₘ * langmuirCoverage b P`. The product
+extends to all real inputs, with no physical interpretation required outside this regime. -/
 noncomputable def langmuirLoading (qₘ b P : ℝ) : ℝ := qₘ * langmuirCoverage b P
+
+/-- For `b ≠ 0` and every real `P`, coverage equals `mmRate 1 (1 / b) P`. The identity is
+algebraic, even at the common zero denominator; `0 < b`, `0 ≤ P` give physical coverage. -/
+theorem langmuirCoverage_eq_mmRate {b : ℝ} (hb : b ≠ 0) (P : ℝ) :
+    langmuirCoverage b P = mmRate 1 (1 / b) P := by
+  unfold langmuirCoverage mmRate
+  rw [one_mul, ← mul_div_mul_left P (1 / b + P) hb, mul_add, mul_one_div_cancel hb]
+
+/-- For `b ≠ 0` and all real `qₘ, P`, loading equals `mmRate qₘ (1 / b) P`. The equality of
+scalar laws holds for their total extensions; `0 < qₘ`, `0 < b`, and `0 ≤ P` give the loading
+its adsorption interpretation. -/
+theorem langmuirLoading_eq_mmRate (qₘ : ℝ) {b : ℝ} (hb : b ≠ 0) (P : ℝ) :
+    langmuirLoading qₘ b P = mmRate qₘ (1 / b) P := by
+  rw [langmuirLoading, langmuirCoverage_eq_mmRate hb, mmRate, mmRate, one_mul, mul_div_assoc]
 
 private theorem denom_pos {b P : ℝ} (hb : 0 < b) (hP : 0 ≤ P) : 0 < 1 + b * P :=
   add_pos_of_pos_of_nonneg one_pos (mul_nonneg hb.le hP)
@@ -67,12 +84,16 @@ theorem langmuirCoverage_eq_one_sub {b P : ℝ} (h : 1 + b * P ≠ 0) :
 @[simp] theorem langmuirLoading_zero (qₘ b : ℝ) : langmuirLoading qₘ b 0 = 0 := by
   simp [langmuirLoading]
 
+private theorem mmRate_mem_Ico {v k p : ℝ} (hv : 0 < v) (hk : 0 < k) (hp : 0 ≤ p) :
+    mmRate v k p ∈ Set.Ico 0 v :=
+  ⟨(mmRate_nonneg_and_le hv.le hk hp).1, mmRate_lt hv hk hp⟩
+
 /-- For `0 < b` and `0 ≤ P`, the real extension has physical coverage in `[0, 1)`:
 coverage is nonnegative and never attains full occupancy at finite pressure. -/
 theorem langmuirCoverage_mem_Ico {b P : ℝ} (hb : 0 < b) (hP : 0 ≤ P) :
-    langmuirCoverage b P ∈ Set.Ico 0 1 :=
-  ⟨div_nonneg (mul_nonneg hb.le hP) (denom_pos hb hP).le,
-    (div_lt_one (denom_pos hb hP)).2 (lt_one_add _)⟩
+    langmuirCoverage b P ∈ Set.Ico 0 1 := by
+  rw [langmuirCoverage_eq_mmRate hb.ne']
+  exact mmRate_mem_Ico one_pos (one_div_pos.mpr hb) hP
 
 /-- At strictly positive physical pressure `0 < P` and affinity `0 < b`, coverage is strictly
 positive. The total real formula need not be positive outside these hypotheses. -/
@@ -83,46 +104,37 @@ theorem langmuirCoverage_pos {b P : ℝ} (hb : 0 < b) (hP : 0 < P) : 0 < langmui
 these bounds are not asserted for the unrestricted real extension. -/
 theorem langmuirLoading_mem_Ico {qₘ b P : ℝ} (hq : 0 < qₘ) (hb : 0 < b) (hP : 0 ≤ P) :
     langmuirLoading qₘ b P ∈ Set.Ico 0 qₘ := by
-  obtain ⟨h₀, h₁⟩ := langmuirCoverage_mem_Ico hb hP
-  exact ⟨mul_nonneg hq.le h₀, (mul_lt_mul_of_pos_left h₁ hq).trans_eq (mul_one qₘ)⟩
+  rw [langmuirLoading_eq_mmRate qₘ hb.ne']
+  exact mmRate_mem_Ico hq (one_div_pos.mpr hb) hP
 
 /-- For affinity `0 < b`, coverage is strictly increasing on the physical pressure interval
 `[0, ∞)`, not necessarily on the whole real line. -/
 theorem langmuirCoverage_strictMonoOn {b : ℝ} (hb : 0 < b) :
     StrictMonoOn (langmuirCoverage b) (Set.Ici 0) := by
-  intro p hp r hr hpr
-  rw [langmuirCoverage_eq_one_sub (denom_pos hb hp).ne',
-    langmuirCoverage_eq_one_sub (denom_pos hb hr).ne']
-  exact sub_lt_sub_left (one_div_lt_one_div_of_lt (denom_pos hb hp)
-    (add_lt_add_right (mul_lt_mul_of_pos_left hpr hb) 1)) 1
+  rw [funext (langmuirCoverage_eq_mmRate hb.ne')]
+  exact mmRate_strictMono one_pos (one_div_pos.mpr hb)
 
 /-- For `0 < qₘ` and `0 < b`, loading is strictly increasing on the physical pressure interval
 `[0, ∞)`. No global monotonicity of its total real extension is claimed. -/
 theorem langmuirLoading_strictMonoOn {qₘ b : ℝ} (hq : 0 < qₘ) (hb : 0 < b) :
-    StrictMonoOn (langmuirLoading qₘ b) (Set.Ici 0) :=
-  fun _ hp _ hr hpr ↦ mul_lt_mul_of_pos_left (langmuirCoverage_strictMonoOn hb hp hr hpr) hq
+    StrictMonoOn (langmuirLoading qₘ b) (Set.Ici 0) := by
+  rw [funext (langmuirLoading_eq_mmRate qₘ hb.ne')]
+  exact mmRate_strictMono hq (one_div_pos.mpr hb)
 
 /-- For `0 < b`, physical coverage tends to `1` as `P → +∞`. The filter at infinity only sees
 nonnegative pressures eventually, so arbitrary values of the real extension at `P < 0` do not
 enter this limit. -/
 theorem tendsto_langmuirCoverage_atTop {b : ℝ} (hb : 0 < b) :
     Tendsto (langmuirCoverage b) atTop (𝓝 1) := by
-  have hd : Tendsto (fun p : ℝ ↦ 1 + b * p) atTop atTop :=
-    tendsto_atTop_add_const_left atTop 1 (tendsto_id.const_mul_atTop hb)
-  have ht : Tendsto (fun p : ℝ ↦ 1 - 1 / (1 + b * p)) atTop (𝓝 1) := by
-    simpa only [one_div, sub_zero, Function.comp_def] using
-      (tendsto_const_nhds (x := (1 : ℝ))).sub (tendsto_inv_atTop_zero.comp hd)
-  apply ht.congr'
-  filter_upwards [eventually_ge_atTop (0 : ℝ)] with p hp
-  exact (langmuirCoverage_eq_one_sub (denom_pos hb hp).ne').symm
+  rw [funext (langmuirCoverage_eq_mmRate hb.ne')]
+  exact tendsto_mmRate 1 (1 / b)
 
 /-- For `0 < b` and any real `qₘ`, loading tends to `qₘ` as `P → +∞`. For `0 < qₘ` this is
 physical saturation at monolayer capacity; other signs give only a limit of the extension. -/
 theorem tendsto_langmuirLoading_atTop (qₘ : ℝ) {b : ℝ} (hb : 0 < b) :
     Tendsto (langmuirLoading qₘ b) atTop (𝓝 qₘ) := by
-  have ht : Tendsto (langmuirLoading qₘ b) atTop (𝓝 (qₘ * 1)) :=
-    (tendsto_langmuirCoverage_atTop hb).const_mul qₘ
-  rwa [mul_one] at ht
+  rw [funext (langmuirLoading_eq_mmRate qₘ hb.ne')]
+  exact tendsto_mmRate qₘ (1 / b)
 
 private theorem coverage_deriv_of_ne {b P : ℝ} (h : 1 + b * P ≠ 0) :
     HasDerivAt (langmuirCoverage b) (b / (1 + b * P) ^ 2) P := by
@@ -167,7 +179,8 @@ theorem langmuirLoading_sub_henry_isLittleO (qₘ b : ℝ) :
 /-- For `0 < b`, the physical pressure `P = 1 / b` gives coverage exactly `1 / 2`.
 The value at a negative pressure for a negative affinity would be purely algebraic. -/
 theorem langmuirCoverage_half {b : ℝ} (hb : 0 < b) : langmuirCoverage b (1 / b) = 1 / 2 := by
-  rw [langmuirCoverage, mul_one_div_cancel hb.ne', one_add_one_eq_two]
+  rw [langmuirCoverage_eq_mmRate hb.ne']
+  exact mmRate_michaelisConstant (one_div_ne_zero hb.ne')
 
 /-- For `0 < b`, `0 ≤ P`, and an occupied fraction `0 ≤ θ < 1`, coverage equals `θ` exactly
 when `P = θ / (b * (1 - θ))`. This inverts the physical branch, not the unrestricted real law. -/
