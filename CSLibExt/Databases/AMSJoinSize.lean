@@ -9,7 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Databases.BagRelationalAlgebra
-public import Mathlib.Probability.Independence.Integration
+public import Mathlib.Data.Finsupp.Weight
+public import MathlibExt.Probability.Streaming.AMSSketch
 
 /-!
 # Join sizes and shared-sign sketches
@@ -38,8 +39,7 @@ variable {A D : Type*} {S T : Finset A} {a : A}
 
 /-- **Size under bag semantics.** The number of rows of a finite bag relation counting
 multiplicities, rather than the number of distinct tuples. -/
-noncomputable def totalMultiplicity (r : BagRelation D S) : ℕ :=
-  r.sum fun _ m => m
+noncomputable abbrev totalMultiplicity (r : BagRelation D S) : ℕ := r.degree
 
 private def keyValue (ha : a ∈ S) (t : Tuple.Over D S) : D :=
   (t.val a).get ((t.property a).2 ha)
@@ -98,7 +98,7 @@ theorem totalMultiplicity_join_eq_sum_pairs (r : BagRelation D S) (s : BagRelati
     totalMultiplicity (join r s) =
       ∑ p ∈ (r.support ×ˢ s.support).filter (fun p => p.1.val.Compatible p.2.val),
         r p.1 * s p.2 := by
-  unfold totalMultiplicity Finsupp.sum
+  simp only [Finsupp.degree_apply]
   refine Finset.sum_bij'
     (fun t _ => (t.restrict Finset.subset_union_left, t.restrict Finset.subset_union_right))
     (fun p _ => ⟨p.1.val.merge p.2.val, Tuple.isOver_merge p.1.property p.2.property⟩)
@@ -165,10 +165,11 @@ theorem totalMultiplicity_selfJoin_eq_sum_keyCounts_sq (ha : a ∈ S) (f : Equiv
 
 end Join
 
-/-- **Signed sketch of a key histogram.** The sum of the signs at supported key values,
-weighted by their multiplicities. Two sketches share signs when they use the same `ε`. -/
-noncomputable def amsSketch {Ω : Type*} (f : D →₀ ℕ) (ε : D → Ω → ℝ) (ω : Ω) : ℝ :=
-  f.sum fun k m => (m : ℝ) * ε k ω
+/-- **Signed sketch of a bag's key histogram.** Count the bag's rows by key, then sum the
+signs at supported keys, weighted by their multiplicities. -/
+noncomputable def amsSketch {Ω : Type*} [DecidableEq A] (ha : a ∈ S) (r : BagRelation D S)
+    (ε : D → Ω → ℝ) (ω : Ω) : ℝ :=
+  (keyCounts ha r).sum fun k m => (m : ℝ) * ε k ω
 
 section Expectation
 
@@ -176,44 +177,6 @@ open MeasureTheory ProbabilityTheory
 
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
 variable {ε : D → Ω → ℝ}
-
-/-- **Mean of a shared-sign sketch product.** For measurable, mean-zero signs that are
-pairwise independent, the mean of the product is the dot product of the key histograms.
-The equal-key terms have sign product one and the unequal-key terms have mean zero. -/
-theorem integral_amsSketch_mul (f g : D →₀ ℕ) (hmeas : ∀ k, Measurable (ε k))
-    (hsign : ∀ k ω, ε k ω = 1 ∨ ε k ω = -1) (hmean : ∀ k, ∫ ω, ε k ω ∂μ = 0)
-    (hind : Pairwise fun i j => IndepFun (ε i) (ε j) μ) :
-    ∫ ω, amsSketch f ε ω * amsSketch g ε ω ∂μ = ∑ k ∈ f.support, (f k : ℝ) * (g k : ℝ) := by
-  classical
-  have habs (i : D) (ω : Ω) : |ε i ω| = 1 := by
-    rcases hsign i ω with h | h <;> simp [h]
-  have hterm (i j : D) : Integrable (fun ω => ((f i : ℝ) * g j) * (ε i ω * ε j ω)) μ := by
-    refine Integrable.of_bound
-      (measurable_const.mul ((hmeas i).mul (hmeas j))).aestronglyMeasurable
-      |(f i : ℝ) * g j| (Filter.Eventually.of_forall fun ω => ?_)
-    simp [Real.norm_eq_abs, abs_mul, habs]
-  have hpair (i j : D) : (∫ ω, ε i ω * ε j ω ∂μ) = if i = j then 1 else 0 := by
-    by_cases hij : i = j
-    · subst j
-      have hsq (ω : Ω) : ε i ω * ε i ω = 1 := by
-        rcases hsign i ω with h | h <;> simp [h]
-      simp [hsq]
-    · rw [(hind hij).integral_fun_mul_eq_mul_integral
-        (hmeas i).aestronglyMeasurable (hmeas j).aestronglyMeasurable]
-      simp [hij, hmean]
-  have hexpand (ω : Ω) : amsSketch f ε ω * amsSketch g ε ω =
-      ∑ i ∈ f.support, ∑ j ∈ g.support, ((f i : ℝ) * g j) * (ε i ω * ε j ω) := by
-    simp only [amsSketch, Finsupp.sum, Finset.sum_mul_sum]
-    exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => mul_mul_mul_comm ..
-  simp_rw [hexpand]
-  rw [integral_finsetSum _ fun i _ => integrable_finsetSum _ fun j _ => hterm i j]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [integral_finsetSum _ fun j _ => hterm i j]
-  simp_rw [integral_const_mul, hpair, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq]
-  split_ifs with hi
-  · rfl
-  · rw [Finsupp.notMem_support_iff.mp hi, Nat.cast_zero, mul_zero]
-
 variable [DecidableEq A]
 
 /-- **Unbiased shared-sign estimator for a bag join.** The expected product of the two
@@ -223,11 +186,17 @@ theorem integral_amsSketch_join (ha : a ∈ S) (hb : a ∈ T) (hST : S ∩ T = {
     (r : BagRelation D S) (s : BagRelation D T) (hmeas : ∀ k, Measurable (ε k))
     (hsign : ∀ k ω, ε k ω = 1 ∨ ε k ω = -1) (hmean : ∀ k, ∫ ω, ε k ω ∂μ = 0)
     (hind : Pairwise fun i j => IndepFun (ε i) (ε j) μ) :
-    ∫ ω, amsSketch (keyCounts ha r) ε ω * amsSketch (keyCounts hb s) ε ω ∂μ =
+    ∫ ω, amsSketch ha r ε ω * amsSketch hb s ε ω ∂μ =
       (totalMultiplicity (join r s) : ℝ) := by
-  rw [integral_amsSketch_mul _ _ hmeas hsign hmean hind,
-    totalMultiplicity_join_eq_sum_keyCounts ha hb hST, Nat.cast_sum]
-  simp only [Nat.cast_mul]
+  classical
+  simp only [amsSketch, Finsupp.sum]
+  rw [MathlibExt.Probability.Streaming.AMS.integral_weightedSum_mul _ _ _ _
+    hmeas hsign hmean hind, totalMultiplicity_join_eq_sum_keyCounts ha hb hST, Nat.cast_sum]
+  simp only [Nat.cast_mul, Finset.sum_filter]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  by_cases hk : k ∈ (keyCounts hb s).support
+  · simp [hk]
+  · simp [hk, Finsupp.notMem_support_iff.mp hk]
 
 end Expectation
 
