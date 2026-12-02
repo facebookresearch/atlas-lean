@@ -8,7 +8,9 @@ $$
 
 It satisfies $\mathrm{NP} \subseteq \mathrm{NQP} \subseteq \mathrm{NEXP}$, and both inclusions are strict by the nondeterministic time hierarchy theorem.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Nondeterministic time hierarchy](../../hierarchy-theorems-and-barriers/nondet-time-hierarchy.md)
 
