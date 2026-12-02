@@ -10,9 +10,7 @@ module
 
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.LinearAlgebra.Lagrange
-public import MathlibExt.Algebra.Polynomial.FactorialEvalBound
-import Mathlib.Algebra.Order.Archimedean.Basic
-import Mathlib.Order.Filter.Cofinite
+import MathlibExt.Algebra.Polynomial.FactorialEvalBound
 import Mathlib.Algebra.Order.Ring.Abs
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
@@ -24,25 +22,21 @@ import Mathlib.Tactic.Positivity
 /-!
 # Locally integer polynomial functions
 
-## References
-
-* Alexander Borisov, *Locally Integer Polynomial Functions*, INTEGERS 25 (2025), Article A41,
-  Definition 1, Lemmas 1, 3–5, Example 2, and Theorems 2, 5 and 7 (p. 8 for Theorem 7).
-  https://math.colgate.edu/~integers/z41/z41.pdf
-
-## Overview
-
 A function on a set of integers is locally integer polynomial if it agrees with an integer
 polynomial on every finite subset. Such a function vanishes everywhere if it has infinitely
 many zeros. If its absolute value is bounded by $C|x|^d$ at infinitely many inputs, for a real
-constant $C$ and a natural number $d$, it agrees everywhere with an integer polynomial.
+constant $C$ and a natural number $d$, it agrees everywhere with an integer polynomial. So does a
+function in $\mathrm{LIP}(\mathbb{Z})$ with $|f(x)| < (2|x| - 1)!/2^{2|x| - 1}$ for all but
+finitely many $x \in \mathbb{Z}$.
 
 ## References
 
 * Alexander Borisov, *Locally Integer Polynomial Functions*, INTEGERS 25 (2025), Article A41,
-  Definition 1, Lemmas 1, 3 and 4, Example 2, and Theorems 2, 3 (pp. 5–6) and 5.
+  Definition 1, Lemmas 1, 3 and 4, Example 2, and Theorems 2, 3 (pp. 5–6), 5 and 7 (p. 8).
+  https://math.colgate.edu/~integers/z41/z41.pdf
 * `MathlibExt.Algebra.Polynomial.LowDegreeInterpolant`, `mem_lifts_of_degree_lt_of_eval_eq`:
   the same monic-remainder argument preserves evaluation at the interpolation nodes.
+* `MathlibExt.Algebra.Polynomial.FactorialEvalBound`: Borisov's Lemma 5, used for Theorem 7.
 -/
 
 open Polynomial
