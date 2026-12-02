@@ -8,10 +8,12 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.Analysis.Convex.StdSimplexWeights
 public import MathlibExt.Probability.Statistics.Bootstrap
 public import MathlibExt.Probability.Statistics.FunctionalDelta
 public import MathlibExt.Probability.Statistics.LatentWeight
 public import MathlibExt.Probability.Statistics.MultinomialProportionsCLT
+import MathlibExt.Probability.Statistics.GoodnessOfFit.Pearson
 
 /-!
 # Asymptotics of the plug-in exchangeable weight
@@ -76,7 +78,7 @@ variable {α : Type*} [Fintype α] [DecidableEq α]
 
 -- The empirical distribution of `x 0, …, x (n - 1)`; for `n = 0`, the point mass at `x 0`.
 noncomputable def empiricalDistribution (x : ℕ → α) (n : ℕ) : StdSimplex ℝ α :=
-  ofFun (fun a => (#{k ∈ range (max n 1) | x k = a} : ℝ) / (max n 1 : ℕ))
+  StdSimplex.ofWeights (fun a => (#{k ∈ range (max n 1) | x k = a} : ℝ) / (max n 1 : ℕ))
     (fun a => by positivity)
     (by
       rw [← Finset.sum_div, ← Nat.cast_sum,
@@ -89,7 +91,7 @@ theorem weights_empiricalDistribution {x : ℕ → α} {n : ℕ} (hn : n ≠ 0) 
 
 -- The mean of the one-hot vectors of `x 0, …, x (n - 1)` has the empirical frequencies as
 -- coordinates.
-theorem ofLp_oneHotMean (x : ℕ → α) (n : ℕ) (a : α) :
+private theorem ofLp_oneHotMean (x : ℕ → α) (n : ℕ) (a : α) :
     ((n : ℝ)⁻¹ • ∑ k ∈ range n, EuclideanSpace.basisFun α ℝ (x k)).ofLp a =
       (n : ℝ)⁻¹ * #{k ∈ range n | x k = a} := by
   simp [EuclideanSpace.basisFun_apply, Pi.single_apply, eq_comm]
@@ -138,7 +140,8 @@ theorem orbitMinimizers_subset (P : StdSimplex ℝ (ι → 𝒳)) (z : Finset (�
 
 theorem orbitMinimizers_nonempty (P : StdSimplex ℝ (ι → 𝒳)) {z : Finset (ι → 𝒳)}
     (hz : z.Nonempty) : (orbitMinimizers P z).Nonempty := by
-  obtain ⟨y, hy, h⟩ := exists_eq_finsetInf (f := fun y => P.weights y) hz
+  have := hz.to_subtype
+  obtain ⟨⟨y, hy⟩, h⟩ := exists_eq_ciInf_of_finite (f := fun y : z => P.weights y)
   exact ⟨y, mem_filter.2 ⟨hy, h⟩⟩
 
 -- The limit functional `G ↦ ∑_z |z| · min_{x ∈ C_z} G x`, with `C_z` the minimizers of `P` in `z`.
@@ -147,7 +150,7 @@ private noncomputable def limitFun [Fintype ι] [DecidableEq ι] [Fintype 𝒳] 
   ∑ z ∈ (univ : Finset (ι → 𝒳)).image coordOrbit, (#z : ℝ) * ⨅ x : orbitMinimizers P z, G x
 
 -- Distinct values of a function on a finite type differ by at least `2 * δ`, for some `δ > 0`.
-theorem exists_gap {α : Type*} [Finite α] (p : α → ℝ) :
+private theorem exists_gap {α : Type*} [Finite α] (p : α → ℝ) :
     ∃ δ > 0, ∀ x y, p x < p y → 2 * δ ≤ p y - p x := by
   classical
   have := Fintype.ofFinite α
@@ -167,26 +170,28 @@ theorem exists_gap {α : Type*} [Finite α] (p : α → ℝ) :
 
 -- Near `P`, the minimum over an orbit moves by the minimum of the perturbation over the
 -- minimizers of `P` in the orbit.
-theorem iInf_add_eq {P : StdSimplex ℝ (ι → 𝒳)} {δ : ℝ}
+private theorem iInf_add_eq {P : StdSimplex ℝ (ι → 𝒳)} {δ : ℝ}
     (hδ : ∀ x y, P.weights x < P.weights y → 2 * δ ≤ P.weights y - P.weights x)
     {u : (ι → 𝒳) → ℝ} (hu : ∀ x, |u x| < δ) {z : Finset (ι → 𝒳)} (hz : z.Nonempty) :
     ⨅ y : z, (P.weights y + u y) = (⨅ y : z, P.weights y) + ⨅ y : orbitMinimizers P z, u y := by
-  obtain ⟨y₁, hy₁, hu₁⟩ :=
-    exists_eq_finsetInf (f := fun y => u y) (orbitMinimizers_nonempty P hz)
+  have := hz.to_subtype
+  have := (orbitMinimizers_nonempty P hz).to_subtype
+  obtain ⟨⟨y₁, hy₁⟩, hu₁⟩ := exists_eq_ciInf_of_finite (f := fun y : orbitMinimizers P z => u y)
   have hy₁z := orbitMinimizers_subset P z hy₁
   have hPy₁ : P.weights y₁ = ⨅ y : z, P.weights y := (mem_filter.1 hy₁).2
   apply le_antisymm
   · calc ⨅ y : z, (P.weights y + u y) ≤ P.weights y₁ + u y₁ :=
-          finsetInf_le (f := fun y => P.weights y + u y) hy₁z
+          ciInf_le (Finite.bddBelow_range fun y : z => P.weights y + u y) ⟨y₁, hy₁z⟩
       _ = _ := by rw [hPy₁, hu₁]
-  · refine le_finsetInf (f := fun y => P.weights y + u y) hz fun y hy => ?_
+  · refine le_ciInf fun ⟨y, hy⟩ => ?_
     by_cases hPy : P.weights y = ⨅ y : z, P.weights y
-    · have := finsetInf_le (s := orbitMinimizers P z) (f := fun y => u y)
-        (mem_orbitMinimizers.2 ⟨hy, hPy⟩)
+    · have := ciInf_le (Finite.bddBelow_range fun y : orbitMinimizers P z => u y)
+        ⟨y, mem_orbitMinimizers.2 ⟨hy, hPy⟩⟩
       rw [hPy]
       linarith
     · have hlt : (⨅ y : z, P.weights y) < P.weights y :=
-        lt_of_le_of_ne (finsetInf_le (f := fun y => P.weights y) hy) (Ne.symm hPy)
+        lt_of_le_of_ne (ciInf_le (Finite.bddBelow_range fun y : z => P.weights y) ⟨y, hy⟩)
+          (Ne.symm hPy)
       have hgap := hδ y₁ y (hPy₁ ▸ hlt)
       have h1 := (abs_lt.1 (hu y)).1
       have h2 := (abs_lt.1 (hu y₁)).2
@@ -214,15 +219,17 @@ private theorem limitFun_smul (P : StdSimplex ℝ (ι → 𝒳)) {t : ℝ} (ht :
   rw [← Real.mul_iInf_of_nonneg ht]
   ring
 
-theorem continuous_finsetInf_apply {κ : Type*} (s : Finset κ) :
+private theorem continuous_finsetInf_apply {κ : Type*} (s : Finset κ) :
     Continuous fun v : EuclideanSpace ℝ κ => ⨅ y : s, v y := by
   rcases s.eq_empty_or_nonempty with rfl | hs
   · exact (continuous_const (y := (0 : ℝ))).congr fun v => (Real.iInf_of_isEmpty _).symm
-  · have : (fun v : EuclideanSpace ℝ κ => ⨅ y : s, v y) =
-        fun v => s.inf' hs fun y => v y := funext fun v => finsetInf_eq_inf' hs
+  · have := hs.to_subtype
+    have : (fun v : EuclideanSpace ℝ κ => ⨅ y : s, v y) =
+        fun v => (univ : Finset s).inf' univ_nonempty fun y => v y :=
+      funext fun v => (Finset.inf'_univ_eq_ciInf _).symm
     rw [this]
-    exact Continuous.finset_inf'_apply hs fun y _ =>
-      (continuous_apply y).comp (PiLp.continuous_ofLp 2 _)
+    exact Continuous.finset_inf'_apply _ fun y _ =>
+      (continuous_apply (y : κ)).comp (PiLp.continuous_ofLp 2 _)
 
 private theorem continuous_orbitMinSum : Continuous (orbitMinSum (ι := ι) (𝒳 := 𝒳)) :=
   continuous_finsetSum _ fun _ _ => continuous_finsetInf_apply _
@@ -271,7 +278,7 @@ section Gaussian
 variable {κ : Type*} [Fintype κ] [DecidableEq κ]
 
 -- `t ⬝ (diag p - p pᵀ) t = ∑ p t² - (∑ p t)²`.
-theorem dotProduct_diagonal_sub_vecMulVec_mulVec (p t : κ → ℝ) :
+private theorem dotProduct_diagonal_sub_vecMulVec_mulVec (p t : κ → ℝ) :
     t ⬝ᵥ (Matrix.diagonal p - Matrix.vecMulVec p p).mulVec t =
       ∑ a, p a * t a ^ 2 - (∑ a, p a * t a) ^ 2 := by
   rw [Matrix.sub_mulVec, dotProduct_sub, Matrix.vecMulVec_mulVec]
@@ -282,7 +289,7 @@ theorem dotProduct_diagonal_sub_vecMulVec_mulVec (p t : κ → ℝ) :
     exact Finset.sum_congr rfl fun a _ => by ring
 
 -- The projections of the multivariate Gaussian vector are centred real Gaussians.
-theorem map_inner_multivariateGaussian {S : Matrix κ κ ℝ} (hS : S.PosSemidef)
+private theorem map_inner_multivariateGaussian {S : Matrix κ κ ℝ} (hS : S.PosSemidef)
     (t : EuclideanSpace ℝ κ) :
     (multivariateGaussian 0 S).map (fun G => inner ℝ t G) =
       gaussianReal 0 (t.ofLp ⬝ᵥ S.mulVec t.ofLp).toNNReal := by
@@ -336,7 +343,11 @@ private theorem limitFun_eq_inner
   rw [inner_limitCoeff, limitFun]
   refine Finset.sum_congr rfl fun z hz => ?_
   obtain ⟨a, ha⟩ := Finset.card_eq_one.1 (hU z hz)
-  rw [ha, Finset.sum_singleton, finsetInf_singleton (f := fun x => G x)]
+  have : Nonempty ({a} : Finset (ι → 𝒳)) := ⟨⟨a, mem_singleton_self a⟩⟩
+  have h1 : ⨅ x : ({a} : Finset (ι → 𝒳)), G x = G a :=
+    le_antisymm (ciInf_le (Finite.bddBelow_range fun x : ({a} : Finset (ι → 𝒳)) => G x)
+      ⟨a, mem_singleton_self a⟩) (le_ciInf fun x => by rw [mem_singleton.1 x.2])
+  rw [ha, Finset.sum_singleton, h1]
   ring
 
 private theorem sum_weights_mul_limitCoeff
@@ -359,27 +370,13 @@ section Discrete
 variable {κ : Type*} [Fintype κ] [MeasurableSpace κ] [DiscreteMeasurableSpace κ]
   {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
 
-theorem integral_comp_eq_sum {X₀ : Ω → κ} (hX : AEMeasurable X₀ μ) {p : κ → ℝ}
-    (hp : ∀ a, μ.real {ω | X₀ ω = a} = p a) (h : κ → ℝ) :
-    ∫ ω, h (X₀ ω) ∂μ = ∑ a, p a * h a := by
-  rw [← integral_map hX (Measurable.of_discrete (f := h)).aestronglyMeasurable,
-    integral_fintype Integrable.of_finite]
-  refine Finset.sum_congr rfl fun a _ => ?_
-  rw [smul_eq_mul, map_measureReal_apply_of_aemeasurable hX (measurableSet_singleton a), ← hp a]
-  rfl
-
-theorem variance_comp_eq_sum {X₀ : Ω → κ} (hX : AEMeasurable X₀ μ) {p : κ → ℝ}
+private theorem variance_comp_eq_sum {X₀ : Ω → κ} (hX : AEMeasurable X₀ μ) {p : κ → ℝ}
     (hp : ∀ a, μ.real {ω | X₀ ω = a} = p a) (h : κ → ℝ) :
     Var[fun ω => h (X₀ ω); μ] = ∑ a, p a * h a ^ 2 - (∑ a, p a * h a) ^ 2 := by
-  have hmem : MemLp (fun ω => h (X₀ ω)) 2 μ := by
-    refine MemLp.of_bound
-      ((Measurable.of_discrete (f := h)).comp_aemeasurable hX).aestronglyMeasurable
-      (∑ a, |h a|) (ae_of_all _ fun ω => ?_)
-    rw [Real.norm_eq_abs]
-    exact Finset.single_le_sum (f := fun a => |h a|) (fun a _ => abs_nonneg _) (mem_univ _)
-  rw [variance_eq_sub hmem]
+  rw [variance_eq_sub (memLp_comp_of_discrete hX h)]
   simp only [Pi.pow_apply]
-  rw [integral_comp_eq_sum hX hp (fun a => h a ^ 2), integral_comp_eq_sum hX hp h]
+  rw [integral_comp_eq_sum_of_measureReal_preimage hX hp (fun a => h a ^ 2),
+    integral_comp_eq_sum_of_measureReal_preimage hX hp h]
 
 end Discrete
 
@@ -388,7 +385,7 @@ end Discrete
 section Bootstrap
 
 -- Equal laws give equal convergence in distribution.
-theorem tendstoInDistribution_of_map_eq {Ω₁ Ω₂ Ω' E : Type*} [MeasurableSpace Ω₁]
+private theorem tendstoInDistribution_of_map_eq {Ω₁ Ω₂ Ω' E : Type*} [MeasurableSpace Ω₁]
     [MeasurableSpace Ω₂] [MeasurableSpace Ω'] [TopologicalSpace E] [MeasurableSpace E]
     [OpensMeasurableSpace E] {ν₁ : Measure Ω₁} {ν₂ : Measure Ω₂} [IsProbabilityMeasure ν₁]
     [IsProbabilityMeasure ν₂] {μ' : Measure Ω'} [IsProbabilityMeasure μ'] {S : ℕ → Ω₁ → E}
@@ -400,8 +397,8 @@ theorem tendstoInDistribution_of_map_eq {Ω₁ Ω₂ Ω' E : Type*} [MeasurableS
   tendsto := h.tendsto.congr fun n => Subtype.ext (heq n).symm
 
 -- Transforming every resampled value transforms the bootstrap coupling of the data.
-theorem map_bootstrapMeasure {α β : Type*} [MeasurableSpace α] [MeasurableSpace β] (x : ℕ → α)
-    {f : α → β} (hf : Measurable f) :
+private theorem map_bootstrapMeasure {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
+    (x : ℕ → α) {f : α → β} (hf : Measurable f) :
     (bootstrapMeasure x).map (fun ω n k => f (ω n k)) = bootstrapMeasure fun k => f (x k) := by
   unfold bootstrapMeasure
   rw [Measure.infinitePi_map_pi

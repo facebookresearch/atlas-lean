@@ -19,14 +19,15 @@ import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Topology.Instances.Real.Lemmas
+import MathlibExt.Analysis.Convex.StdSimplexWeights
 
 /-!
 # Latent weights of model classes and the exchangeable weight
 
 Let `Ω` be a finite set and `𝒬` a class of probability distributions on `Ω`, the models. The
 *latent weight* of `𝒬` in a distribution `P` is
-`λ_𝒬(P) = sup {λ ∈ [0, 1] : λ * Q ω ≤ P ω for every ω, for some Q ∈ 𝒬}`:
-the largest fraction of `P` that a model from `𝒬` explains when the rest is arbitrary
+`λ_𝒬(P) = sup {λ ∈ [0, 1] : for some Q ∈ 𝒬, λ * Q ω ≤ P ω for every ω}`:
+the supremal fraction of `P` that a model from `𝒬` explains when the rest is arbitrary
 contamination. For the exchangeable distributions `ℰ` on the words `ι → 𝒳` it has a closed form,
 a sum of minima of `P` over the orbits of the words under the permutations of the coordinates,
 from which the behaviour under mixtures, marginals and lumping of letters follows.
@@ -89,28 +90,18 @@ section FinsetInf
 
 variable {α : Type*} {s : Finset α} {f : α → ℝ}
 
-theorem finsetInf_le {y : α} (hy : y ∈ s) : ⨅ z : s, f z ≤ f y :=
+private theorem finsetInf_le {y : α} (hy : y ∈ s) : ⨅ z : s, f z ≤ f y :=
   ciInf_le (f := fun z : s => f z) (Set.finite_range _).bddBelow (⟨y, hy⟩ : s)
 
-theorem le_finsetInf (hs : s.Nonempty) {a : ℝ} (h : ∀ y ∈ s, a ≤ f y) : a ≤ ⨅ z : s, f z := by
+private theorem le_finsetInf (hs : s.Nonempty) {a : ℝ} (h : ∀ y ∈ s, a ≤ f y) :
+    a ≤ ⨅ z : s, f z := by
   have := hs.to_subtype
   exact le_ciInf fun z => h z z.2
 
-theorem exists_eq_finsetInf (hs : s.Nonempty) : ∃ y ∈ s, f y = ⨅ z : s, f z := by
+private theorem exists_eq_finsetInf (hs : s.Nonempty) : ∃ y ∈ s, f y = ⨅ z : s, f z := by
   have := hs.to_subtype
   obtain ⟨⟨y, hy⟩, h⟩ := exists_eq_ciInf_of_finite (f := fun z : s => f z)
   exact ⟨y, hy, h⟩
-
-theorem finsetInf_singleton (a : α) : ⨅ z : ({a} : Finset α), f z = f a :=
-  le_antisymm (finsetInf_le (mem_singleton_self a))
-    (le_finsetInf (singleton_nonempty a) fun y hy => by rw [mem_singleton.1 hy])
-
-theorem finsetInf_eq_inf' (hs : s.Nonempty) : ⨅ z : s, f z = s.inf' hs f := by
-  apply le_antisymm
-  · obtain ⟨y, hy, h⟩ := Finset.exists_mem_eq_inf' hs f
-    rw [h]
-    exact finsetInf_le hy
-  · exact le_finsetInf hs fun y hy => Finset.inf'_le f hy
 
 end FinsetInf
 
@@ -121,28 +112,16 @@ section StdSimplex
 variable {Ω : Type*}
 
 -- A distribution gives positive weight to some point.
-theorem exists_pos_weights (Q : StdSimplex ℝ Ω) : ∃ ω, 0 < Q.weights ω := by
+private theorem exists_pos_weights (Q : StdSimplex ℝ Ω) : ∃ ω, 0 < Q.weights ω := by
   obtain ⟨ω, hω⟩ := Q.support_weights_nonempty
   exact ⟨ω, lt_of_le_of_ne (Q.weights_nonneg ω) (Ne.symm (Finsupp.mem_support_iff.1 hω))⟩
 
-theorem nonempty_pos_weights (Q : StdSimplex ℝ Ω) : Nonempty {ω // 0 < Q.weights ω} :=
+private theorem nonempty_pos_weights (Q : StdSimplex ℝ Ω) : Nonempty {ω // 0 < Q.weights ω} :=
   let ⟨ω, hω⟩ := exists_pos_weights Q
   ⟨⟨ω, hω⟩⟩
 
--- The distribution on a finite type with weight function `f`.
-noncomputable def ofFun [Fintype Ω] (f : Ω → ℝ) (h0 : ∀ ω, 0 ≤ f ω) (h1 : ∑ ω, f ω = 1) :
-    StdSimplex ℝ Ω where
-  weights := Finsupp.equivFunOnFinite.symm f
-  nonneg ω := by simpa using h0 ω
-  total := by simpa [Finsupp.sum_fintype] using h1
-
-@[simp]
-theorem weights_ofFun [Fintype Ω] (f : Ω → ℝ) (h0 : ∀ ω, 0 ≤ f ω) (h1 : ∑ ω, f ω = 1) (ω : Ω) :
-    (ofFun f h0 h1).weights ω = f ω := by
-  simp [ofFun]
-
 -- Two distributions with `Q ≤ P` pointwise are equal.
-theorem eq_of_forall_le [Finite Ω] {P Q : StdSimplex ℝ Ω}
+private theorem eq_of_forall_le [Finite Ω] {P Q : StdSimplex ℝ Ω}
     (h : ∀ ω, Q.weights ω ≤ P.weights ω) : Q = P := by
   have := Fintype.ofFinite Ω
   have heq := (Finset.sum_eq_sum_iff_of_le fun ω (_ : ω ∈ univ) => h ω).1
@@ -150,22 +129,13 @@ theorem eq_of_forall_le [Finite Ω] {P Q : StdSimplex ℝ Ω}
   ext ω
   exact heq ω (mem_univ ω)
 
--- The weights of a pushforward `P.map g` are the sums of the weights over the fibres of `g`.
-theorem weights_map_apply [Fintype Ω] {β : Type*} [DecidableEq β] (g : Ω → β)
-    (P : StdSimplex ℝ Ω) (y : β) :
-    (P.map g).weights y = ∑ x ∈ univ.filter (fun x => g x = y), P.weights x := by
-  rw [StdSimplex.weights_map, Finsupp.mapDomain_fintype, Finsupp.coe_finsetSum, Finset.sum_apply,
-    Finset.sum_filter]
-  refine Finset.sum_congr rfl fun x _ => ?_
-  by_cases hx : g x = y <;> simp [hx]
-
 -- Domination `t • Q ≤ P` passes to pushforwards.
-theorem mul_weights_map_le [Finite Ω] {β : Type*} (g : Ω → β) {P Q : StdSimplex ℝ Ω} {t : ℝ}
-    (h : ∀ x, t * Q.weights x ≤ P.weights x) (y : β) :
+private theorem mul_weights_map_le [Finite Ω] {β : Type*} (g : Ω → β) {P Q : StdSimplex ℝ Ω}
+    {t : ℝ} (h : ∀ x, t * Q.weights x ≤ P.weights x) (y : β) :
     t * (Q.map g).weights y ≤ (P.map g).weights y := by
   classical
   have := Fintype.ofFinite Ω
-  rw [weights_map_apply, weights_map_apply, Finset.mul_sum]
+  rw [StdSimplex.weights_map_apply, StdSimplex.weights_map_apply, Finset.mul_sum]
   exact Finset.sum_le_sum fun x _ => h x
 
 end StdSimplex
@@ -179,8 +149,8 @@ variable {Ω : Type*}
 /-- **Latent weight of a model class.** For a set `𝒬` of probability distributions on a type `Ω`
 (the model class; elements of `StdSimplex ℝ Ω`, the finitely supported distributions, which are
 all the distributions when `Ω` is finite) and a distribution `P` on `Ω`, the latent weight of `𝒬`
-in `P` is `λ_𝒬(P) = sup {λ ∈ [0, 1] : λ * Q ω ≤ P ω for every ω ∈ Ω, for some Q ∈ 𝒬}`. The set
-is bounded above by `1`; when it is empty, as for `𝒬 = ∅`, the value is `sSup ∅ = 0`.
+in `P` is `λ_𝒬(P) = sup {λ ∈ [0, 1] : for some Q ∈ 𝒬, λ * Q ω ≤ P ω for every ω ∈ Ω}`. The set
+is bounded above by `1`; for `𝒬 = ∅` the set is empty and the value is `sSup ∅ = 0`.
 
 A. Pearson and M. E. Lladser, *On contamination of symbolic datasets*, arXiv:2002.05592 (2020),
 Definition 2.1. -/
@@ -323,7 +293,7 @@ theorem latentWeight_of_isClosed [Finite Ω] (hne : 𝒬.Nonempty) (hcl : IsClos
 /-- **Latent weight as a contamination fraction.** For a set `𝒬` of probability distributions on a
 finite type `Ω` and a distribution `P` on `Ω`, `λ_𝒬(P)` is the supremum of the `λ ∈ [0, 1]` such
 that `P = λ Q + (1 - λ) R` for some `Q ∈ 𝒬` and some probability distribution `R` on `Ω`: the
-largest fraction of `P` explained by a model from `𝒬` when the rest, `R`, is arbitrary
+supremal fraction of `P` explained by a model from `𝒬` when the rest, `R`, is arbitrary
 contamination.
 
 A. Pearson and M. E. Lladser, *On contamination of symbolic datasets*, arXiv:2002.05592 (2020),
@@ -343,11 +313,11 @@ theorem latentWeight_eq_sSup_mixture [Finite Ω] (𝒬 : Set (StdSimplex ℝ Ω)
     refine ⟨Q, hQ, ?_⟩
     rcases ht.2.lt_or_eq with ht1 | rfl
     · have h1t : 0 < 1 - t := sub_pos.2 ht1
-      refine ⟨ofFun (fun ω => (P.weights ω - t * Q.weights ω) / (1 - t))
+      refine ⟨StdSimplex.ofWeights (fun ω => (P.weights ω - t * Q.weights ω) / (1 - t))
         (fun ω => div_nonneg (sub_nonneg.2 (h ω)) h1t.le) ?_, fun ω => ?_⟩
       · rw [← Finset.sum_div, Finset.sum_sub_distrib, ← Finset.mul_sum, P.total_of_fintype,
           Q.total_of_fintype, mul_one, div_self h1t.ne']
-      · rw [weights_ofFun]
+      · rw [StdSimplex.ofWeights_weights]
         field_simp
         ring
     · have hle : ∀ ω, Q.weights ω ≤ P.weights ω := fun ω => by simpa using h ω
@@ -384,8 +354,7 @@ variable {ι 𝒳 : Type*}
 /-- **Exchangeable distributions.** For types `ι` (the coordinates) and `𝒳` (the alphabet), the
 probability distributions `Q` on the words `ι → 𝒳` (elements of `StdSimplex ℝ (ι → 𝒳)`) that are
 invariant under every permutation of the coordinates: `Q (x ∘ σ) = Q x` for every word `x` and
-every permutation `σ` of `ι`. For `ι = Fin d` these are the laws of the exchangeable random
-vectors `(X_1, …, X_d)` with values in `𝒳`.
+every permutation `σ` of `ι`.
 
 A. Pearson and M. E. Lladser, *On contamination of symbolic datasets*, arXiv:2002.05592 (2020),
 Section 3. -/
@@ -481,7 +450,7 @@ end Orbit
 theorem exists_mem_exchangeableDistributions [Finite ι] [Finite 𝒳] [Nonempty (ι → 𝒳)] :
     ∃ Q, Q ∈ exchangeableDistributions ι 𝒳 := by
   have := Fintype.ofFinite (ι → 𝒳)
-  refine ⟨ofFun (fun _ => (Fintype.card (ι → 𝒳) : ℝ)⁻¹) (fun _ => by positivity) ?_,
+  refine ⟨StdSimplex.ofWeights (fun _ => (Fintype.card (ι → 𝒳) : ℝ)⁻¹) (fun _ => by positivity) ?_,
     fun σ x => by simp⟩
   rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_inv_cancel₀]
   exact_mod_cast Fintype.card_ne_zero
@@ -523,9 +492,9 @@ theorem latentWeight_exchangeableDistributions [Fintype ι] [DecidableEq ι] [Fi
   have hμ_le : μ ≤ 1 := (Finset.sum_le_sum fun x _ => hm_le x).trans_eq P.total_of_fintype
   have hμ_nonneg : 0 ≤ μ := Finset.sum_nonneg fun x _ => hm_nonneg x
   have hcomp : 0 < μ → ∃ Q ∈ exchangeableDistributions ι 𝒳, ∀ x, Q.weights x = m x / μ :=
-    fun hμ0 => ⟨ofFun (fun x => m x / μ) (fun x => div_nonneg (hm_nonneg x) hμ0.le)
+    fun hμ0 => ⟨StdSimplex.ofWeights (fun x => m x / μ) (fun x => div_nonneg (hm_nonneg x) hμ0.le)
       (by rw [← Finset.sum_div, div_self hμ0.ne']), fun σ x => by simp [hm_comp],
-      fun x => weights_ofFun _ _ _ x⟩
+      fun x => StdSimplex.ofWeights_weights _ _ _ x⟩
   have hgreat : IsGreatest
       {t : ℝ | t ∈ Set.Icc 0 1 ∧ ∃ Q ∈ exchangeableDistributions ι 𝒳,
         ∀ x, t * Q.weights x ≤ P.weights x} μ := by
@@ -612,7 +581,8 @@ theorem map_mem_exchangeableDistributions [Finite ι] [Finite 𝒳] {κ 𝒴 : T
       invFun := fun x => x ∘ σ.symm
       left_inv := fun x => by ext i; simp
       right_inv := fun x => by ext i; simp }
-  rw [weights_map_apply, weights_map_apply, Finset.sum_filter, Finset.sum_filter]
+  rw [StdSimplex.weights_map_apply, StdSimplex.weights_map_apply, Finset.sum_filter,
+    Finset.sum_filter]
   refine (Fintype.sum_equiv e _ _ fun x => ?_).symm
   simp only [e, Equiv.coe_fn_mk, hσ, hQ σ x]
   by_cases hx : g x = y

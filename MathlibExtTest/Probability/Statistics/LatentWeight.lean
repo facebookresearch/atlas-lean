@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import MathlibExt.Analysis.Convex.StdSimplexWeights
 import MathlibExt.Probability.Statistics.LatentWeight
 import Mathlib.Tactic.NormNum
 
@@ -36,7 +37,7 @@ example : latentWeight {δ₀} δ₀ = 1 :=
 /-- The inner minimum of the two-outcome example runs over the support `{0}` and is
 `P 0 / Q 0 = 1 / 1 = 1`. -/
 example : ⨅ ω : {ω // 0 < δ₀.weights ω}, δ₀.weights ω / δ₀.weights ω = 1 := by
-  have : Nonempty {ω // 0 < δ₀.weights ω} := nonempty_pos_weights δ₀
+  have : Nonempty {ω // 0 < δ₀.weights ω} := ⟨⟨0, by simp⟩⟩
   refine le_antisymm (ciInf_le (Set.finite_range _).bddBelow (⟨0, by simp⟩ : {ω // _}) |>.trans
     (by simp)) (le_ciInf fun ω => ?_)
   rw [div_self ω.2.ne']
@@ -46,7 +47,7 @@ second outcome, where `P = Q = 0`, contributes `⊤`, not `0 / 0`. -/
 example : (⨅ ω, if 0 < δ₀.weights ω then ((δ₀.weights ω / δ₀.weights ω : ℝ) : EReal) else ⊤) =
     1 := by
   rw [iInf_ite_eq_coe]
-  have : Nonempty {ω // 0 < δ₀.weights ω} := nonempty_pos_weights δ₀
+  have : Nonempty {ω // 0 < δ₀.weights ω} := ⟨⟨0, by simp⟩⟩
   have h : ⨅ ω : {ω // 0 < δ₀.weights ω}, δ₀.weights ω / δ₀.weights ω = 1 :=
     le_antisymm (ciInf_le (Set.finite_range _).bddBelow (⟨0, by simp⟩ : {ω // _}) |>.trans
       (by simp)) (le_ciInf fun ω => by rw [div_self ω.2.ne'])
@@ -98,14 +99,17 @@ example : δ01 ∉ exchangeableDistributions (Fin 2) Bool := by
 /-- The point mass at `01` has exchangeable weight `0`: every orbit contains a word of mass `0`. -/
 theorem latentWeight_δ01 : latentWeight (exchangeableDistributions (Fin 2) Bool) δ01 = 0 := by
   rw [(latentWeight_exchangeableDistributions δ01).1]
-  refine Finset.sum_eq_zero fun x _ => le_antisymm ?_
-    (le_finsetInf (coordOrbit_nonempty x) fun y _ => δ01.weights_nonneg y)
+  refine Finset.sum_eq_zero fun x _ => ?_
+  have : Nonempty (coordOrbit x) := (coordOrbit_nonempty x).to_subtype
+  refine le_antisymm ?_ (le_ciInf fun y => δ01.weights_nonneg y)
   by_cases hx : x = w01
   · subst hx
     have hmem : w10 ∈ coordOrbit w01 := by decide
-    refine (finsetInf_le (f := fun y => δ01.weights y) hmem).trans_eq ?_
+    refine (ciInf_le (Set.finite_range fun y : coordOrbit w01 => δ01.weights y).bddBelow
+      ⟨w10, hmem⟩).trans_eq ?_
     simp
-  · refine (finsetInf_le (f := fun y => δ01.weights y) (self_mem_coordOrbit x)).trans_eq ?_
+  · refine (ciInf_le (Set.finite_range fun y : coordOrbit x => δ01.weights y).bddBelow
+      ⟨x, self_mem_coordOrbit x⟩).trans_eq ?_
     simp [Ne.symm hx]
 
 /-- Swapping the two coordinates maps `{01, 10}` onto itself, and so does the identity. -/
@@ -116,7 +120,7 @@ theorem mem_pair_comp_iff (σ : Equiv.Perm (Fin 2)) (x : Fin 2 → Bool) :
 
 /-- The uniform distribution on `{01, 10}`. -/
 noncomputable def uPair : StdSimplex ℝ (Fin 2 → Bool) :=
-  ofFun (fun x => if x = w01 ∨ x = w10 then 1 / 2 else 0)
+  StdSimplex.ofWeights (fun x => if x = w01 ∨ x = w10 then 1 / 2 else 0)
     (fun x => by split_ifs <;> norm_num)
     (by
       rw [← Finset.sum_filter, Finset.sum_const]
@@ -128,7 +132,7 @@ noncomputable def uPair : StdSimplex ℝ (Fin 2 → Bool) :=
 /-- The uniform distribution on `{01, 10}` is exchangeable. -/
 theorem uPair_mem : uPair ∈ exchangeableDistributions (Fin 2) Bool := by
   intro σ x
-  simp only [uPair, weights_ofFun, mem_pair_comp_iff]
+  simp only [uPair, StdSimplex.ofWeights_weights, mem_pair_comp_iff]
 
 /-- An exchangeable distribution has exchangeable weight `1` (the class is closed). -/
 example : latentWeight (exchangeableDistributions (Fin 2) Bool) uPair = 1 :=
@@ -137,7 +141,7 @@ example : latentWeight (exchangeableDistributions (Fin 2) Bool) uPair = 1 :=
 
 /-- The even mixture of `uPair` and the point mass at `01`. -/
 noncomputable def mix : StdSimplex ℝ (Fin 2 → Bool) :=
-  ofFun (fun x => 1 / 2 * uPair.weights x + (1 - 1 / 2) * δ01.weights x)
+  StdSimplex.ofWeights (fun x => 1 / 2 * uPair.weights x + (1 - 1 / 2) * δ01.weights x)
     (fun x => by have := uPair.weights_nonneg x; have := δ01.weights_nonneg x; positivity)
     (by rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum, uPair.total_of_fintype,
       δ01.total_of_fintype]; norm_num)
@@ -146,7 +150,7 @@ noncomputable def mix : StdSimplex ℝ (Fin 2 → Bool) :=
 has exchangeable weight `1/2`. -/
 example : latentWeight (exchangeableDistributions (Fin 2) Bool) mix = 1 / 2 :=
   latentWeight_exchangeable_of_mixture (by norm_num) uPair_mem latentWeight_δ01
-    fun x => weights_ofFun _ _ _ x
+    fun x => StdSimplex.ofWeights_weights _ _ _ x
 
 /-- The weight of the point mass at `01` is at most that of its first coordinate. -/
 example : latentWeight (exchangeableDistributions (Fin 2) Bool) δ01 ≤
