@@ -2,7 +2,7 @@
 
 Installed export scope: five MathlibExt source files for admissible grids, Riesz integration and the holomorphic functional calculus. Their five active provenance rows are retained at the original files-01, files-03 and files-04 paths.
 
-Historical source dataset: the source-snapshot manifest and all four JSONL chunks retain 56 complete original MathlibExt source rows, including original author notices and byte hashes. The original source revision and every snapshot-file/line binding are unchanged. This archive count describes the reference dataset; the installed source/export scope is five.
+Historical source dataset: `source/source-snapshot/manifest.txt` and the four `part-0001.txt` through `part-0004.txt` files retain all 56 complete original MathlibExt source rows. The manifest is JSON; the parts remain UTF-8 JSON Lines with literal source text. Their placement under `source/` declares them as source archives. Original source bytes, author notices, byte hashes and row/line positions are unchanged. Manifest filenames and active provenance pointers follow this layout. Historical transfer records retain their then-published bindings. The archive count describes the reference dataset; the installed source/export scope is five.
 
 Installed source files:
 
