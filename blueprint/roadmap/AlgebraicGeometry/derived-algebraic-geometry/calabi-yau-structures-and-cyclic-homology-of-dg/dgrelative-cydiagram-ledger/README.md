@@ -9,6 +9,7 @@
 - [Relative cy cospan cyclic data](relative-cy-cospan-cyclic-data.md)
 - [Relative cy cospan class maps](relative-cy-cospan-class-maps.md)
 - [Relative cy negative class maps](relative-cy-negative-class-maps.md)
+- [Component of a negated DG-module identity](module-component-negated-module-map-id.md)
 - [Relative cy negation nondegeneracy](relative-cy-negation-nondegeneracy.md)
 - [Relative cy cospan trace integration](relative-cy-cospan-trace-integration.md)
 - [Relative calabi yau cospan composition](relative-calabi-yau-cospan-composition.md)
