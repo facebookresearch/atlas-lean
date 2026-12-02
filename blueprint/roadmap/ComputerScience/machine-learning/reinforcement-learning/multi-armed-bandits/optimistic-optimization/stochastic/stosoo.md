@@ -1,17 +1,17 @@
 # Stochastic simultaneous optimistic optimization (StoSOO)
 
-Let $(X_{h,i}, x_{h,i})$ be a [hierarchical partition](../hierarchical-partition.md) of a measurable space
-$\mathcal X$ with branching factor $K$, and let the function to optimize be observed through
-[noisy evaluations](noisy-evaluations.md) with rewards in $[0, 1]$. StoSOO has four parameters: the number $k \ge 1$
+Let $(X_{h,i}, x_{h,i})$ be a [hierarchical partition](../hierarchical-partition.md) of a set $\mathcal X$ with
+branching factor $K$, and fix a reward sequence $(y_j)_{j \ge 0}$ in $[0, 1]$: the evaluation number $j + 1$ receives
+the reward $y_j$. In the sources, the rewards come from [noisy evaluations](noisy-evaluations.md) of the function to
+optimize at the evaluated points, one way to supply them. StoSOO has four parameters: the number $k \ge 1$
 of evaluations of a point before its node is expanded, the maximal depth $H \ge 0$, the budget $n$ (the number of
-evaluations) and a confidence level $\delta \in (0, 1)$. Let $P_H$ be the finite set of the centers $x_{h,i}$ of the
-nodes of depth $h \le H$, and $m_H = \lvert P_H \rvert$ its cardinality. The budget satisfies
+evaluations) and a confidence level $\delta \in (0, 1)$; it is also given a fixed rule to break ties, such as the
+lexicographically smallest node $(h, i)$ (smallest depth, then smallest index). Let $P_H$ be the finite set of the
+centers $x_{h,i}$ of the nodes of depth $h \le H$, and $m_H = \lvert P_H \rvert$ its cardinality. The budget satisfies
 
 $$
-k + 1 \le n \le k\, m_H,
+k + 1 \le n \le k\, m_H.
 $$
-
-a range that is empty unless $m_H \ge 2$, in particular when $H = 0$.
 
 StoSOO keeps an [exploration tree](../exploration-trees.md) $T$ and evaluates only centers of its nodes. For a node
 $(h, i)$, let $T_{h,i}$ be the number of evaluations made so far at the point $x_{h,i}$ and, when $T_{h,i} \ge 1$, let
@@ -32,33 +32,28 @@ $t \le n$. A sweep does the following.
    nothing at this depth.
 
 After $n$ evaluations, when $t = n + 1$, StoSOO returns the center $x(n)$ of an expanded node whose average
-$\hat\mu_{h,j}$ is the largest among the expanded nodes. Ties are broken by a fixed rule, such as the smallest index,
-so that StoSOO chooses each point from the past rewards: it is a deterministic strategy in the model of noisy
-evaluations.
+$\hat\mu_{h,j}$ is the largest among the expanded nodes. All choices follow the tie-breaking rule. Given the rewards
+of its evaluations, a *run* of StoSOO is a sequence of evaluations and expansions that follows these rules, makes $n$
+evaluations and returns a point.
 
-The bounds on $n$ make the run reach its output. For $p \in P_H$ let $T_p$ be the number of evaluations made at $p$.
-Only points of $P_H$ are evaluated, each only while it has fewer than $k$ evaluations, so after $t - 1$ evaluations
-$t - 1 = \sum_{p \in P_H} T_p \le \sum_{p \in P_H} k = k\, m_H$; beyond $k\, m_H$ the sweeps would go on forever.
-Conversely, while $t \le n \le k\, m_H$, the sum $\sum_{p \in P_H} T_p = t - 1$ is less than $k\, m_H$, so some
-$p \in P_H$ has $T_p < k$. No node with center $p$ has been expanded (expansion needs $k$ evaluations of its center),
-so a node of depth at most $H$ with center $p$ is a leaf of the tree or lies below one; the tree thus has a leaf of
-depth at most $H$, and the sweep acts at the first depth $h \le h_{\mathrm{top}}$ that has leaves, where the b-value
-chosen is positive, hence at least $v_{\max} = 0$. A sweep thus evaluates or expands; as each of the finitely many
-nodes of depth at most $H$ is expanded at most once, the run makes its $n$ evaluations. The root, the only leaf until it
-is expanded, is expanded before any $(k + 1)$-th evaluation, so $n \ge k + 1$ makes the returned point defined.
+The rule to break ties chooses a node in each nonempty finite set of nodes. The count $T_{h,i}$ is the number of
+evaluations made at nodes whose center is $x_{h,i}$, and $\hat\mu_{h,i}$ the average of their rewards. A run is read as
+a sequence of steps: each step is the start of a sweep or one depth $h$ of a sweep, and the state after $j$ steps
+consists of the tree, the position in the current sweep, $v_{\max}$ and the list of the nodes whose centers have been
+evaluated, in order. The run ends with the step that makes the evaluation $n$. It consists of the list of the
+evaluations and expansions of its steps, in order, and of the returned point $x(n)$, the center of the expanded node of
+largest average that the rule to break ties chooses; the final tree is required to have an expanded node, which
+follows from $k + 1 \le n$, as the root, the only leaf until it is expanded, is evaluated at most $k$ times before its
+expansion. Depths and indices are counted from $0$, as in the hierarchical partition.
 
 This is the algorithm of the monograph's Figure 4.8 with the constant depth function $h_{\max}(t) = H$, the parameter
 $\eta = n\delta/k$, for which its b-values (4.3), $\hat\mu + (\log(n^2/\eta)/(2T))^{1/2}$, are those above, and a
 budget in the range above; the range of depths of a sweep is the bound of its loop, fixed when the sweep starts.
 Algorithm 1 of the 2013 paper, which introduced StoSOO, uses b-values of the same form,
-$\hat\mu_{h,i} + (\log(nk/\delta)/(2T_{h,i}))^{1/2}$, but with $T_{h,i}$ the number of times the node $(h, i)$ has
-been sampled, where the count here is the number of evaluations at its center $x_{h,i}$. When a node has the same center
-as its parent, the count at the center includes the parent's evaluations and a count of the node's own samples does
-not, so the two b-values can differ. Algorithm 1 also differs in four other points: it starts from $t = 0$ and runs
-while $t \le n$, so it makes $n + 1$ evaluations if its loop ends, which the indexing alone does not ensure (it samples
-only nodes of depth at most its maximal depth, each at most $k$ times); it starts each sweep with $b_{\max} = -\infty$;
-it updates $b_{\max}$ only when it expands a node; and it returns the node of largest average among the expanded nodes
-of largest depth.
+$\hat\mu_{h,i} + (\log(nk/\delta)/(2T_{h,i}))^{1/2}$, with $T_{h,i}$ the number of times the node $(h, i)$ has been
+sampled, where the count here is the number of evaluations at its center $x_{h,i}$. Algorithm 1 also starts from
+$t = 0$ and runs while $t \le n$, starts each sweep with $b_{\max} = -\infty$, updates $b_{\max}$ only when it
+expands a node, and returns the node of largest average among the expanded nodes of largest depth.
 
 ## Sources
 
@@ -68,17 +63,3 @@ of largest depth.
 - M. Valko, A. Carpentier and R. Munos, *Stochastic simultaneous optimistic optimization*, Proceedings of the 30th
   International Conference on Machine Learning (ICML 2013), PMLR 28, <https://proceedings.mlr.press/v28/valko13.html>,
   Section 3.2, equation (4) and Algorithm 1, where StoSOO was introduced.
-
-## Depends on
-
-- [Hierarchical partition](../hierarchical-partition.md)
-- [Exploration trees](../exploration-trees.md)
-- [Noisy evaluations](noisy-evaluations.md)
-- [Cardinality of a finite set](../../../../../../SetTheory/finite-sets/cardinality-of-finite-sets/card.md)
-- [Sum over a finite set](../../../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum.md)
-- [Real power of a real number](../../../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
-- [Real logarithm](../../../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
-
-## Proof depends on
-
-- [Termwise comparison of finite sums](../../../../../../Algebra/big-operators/inequalities-for-finite-sums-and-products-in-ord/sum-le-sum.md)
