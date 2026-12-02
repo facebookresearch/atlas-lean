@@ -25,22 +25,24 @@ sets up the model (`IsEvent`, `IsScenario`, `distance`, `chromosomeGraph`) and p
 `2 * (distance α β + ω) = n - f (β * α⁻¹) + f α + f β`,
 
 where `f` is `cycleQuotientCount`, `n` the number of genes and `ω` the number of connected
-components of `chromosomeGraph α β`, together with an optimal scenario in canonical order and the
+components of `chromosomeGraph α β`; that the explicit algorithm `canonicalScenario` returns an
+optimal scenario in canonical order, fusions, then block-interchanges, then fissions; and the
 numbers of events of each kind in every optimal scenario.
 
 The proof follows C. L. Lu, Y. L. Huang, T. C. Wang and H.-T. Chiu, *Analysis of circular genome
 rearrangement by fusions, fissions and block-interchanges*, BMC Bioinformatics 7 (2006), 295
-(Lemmas 1, 2, 5 and 7 and Theorem 1), with two changes. Fusions and fissions are counted from
-below through the number `ω` of classes of the join of the two chromosome partitions, which drops
-by at most one at a fusion and does not change otherwise, instead of through the connected
-components one at a time. The scenario is built in one pass over the whole genome: fusions inside
-cycles of `β * α⁻¹` until every chromosome of `β` lies in one of the current genome, the same from
-`β`, read backwards as fissions, and block-interchanges between the two resulting genomes, which
-have the same chromosomes; each block-interchange is the split along two consecutive genes of a
-cycle of `β * α⁻¹` followed by a join inside a cycle of the new quotient, as in the algorithm of
-Y. C. Lin, C. L. Lu, H.-Y. Chang and C. Y. Tang, *An efficient algorithm for sorting by
-block-interchanges and its application to the evolution of Vibrio species*, Journal of
-Computational Biology 12 (2005), 102–112.
+(Lemmas 1, 2, 5 and 7, Theorem 1 and Algorithm Sorting-by-ffbi), with two changes. Fusions and
+fissions are counted from below through the number `ω` of classes of the join of the two
+chromosome partitions, which drops by at most one at a fusion and does not drop otherwise, instead
+of through the connected components one at a time. The algorithm runs over the whole genome at
+once rather than one component at a time: fusions inside cycles of `β * α⁻¹` until every
+chromosome of `β` lies in one of the current genome `α'`, the same from `β` towards `α'`, read
+backwards as fissions, and block-interchanges between the two resulting genomes, which have the
+same chromosomes. Each block-interchange is the split along two consecutive genes of a cycle of
+`β * α⁻¹` followed by a join inside a cycle of the new quotient, as in the algorithm of Y. C. Lin,
+C. L. Lu, H.-Y. Chang and C. Y. Tang, *An efficient algorithm for sorting by block-interchanges and
+its application to the evolution of Vibrio species*, Journal of Computational Biology 12 (2005),
+102–112. Pairs of genes are looked up in a list `genes` of all genes.
 -/
 
 @[expose] public section
@@ -89,20 +91,22 @@ def IsEvent : EventKind → Perm E → Perm E → Prop
   | .blockInterchange, α, β => ∃ x y u v, x ≠ y ∧ α.SameCycle x y ∧ α.SameCycle x u ∧
       α.SameCycle x v ∧ ¬ (swap x y * α).SameCycle u v ∧ β = swap u v * swap x y * α
 
-/-- **Fusion, fission and block-interchange scenarios.** `IsScenario α β ks` says that events whose
-kinds, in order, are the list `ks` transform the genome `α` into the genome `β`, each event as in
-`IsEvent`; the empty list transforms every genome into itself.
+/-- **Fusion, fission and block-interchange scenarios.** A scenario is a list of steps `(k, γ)`,
+each an event of kind `k` that produces the genome `γ`. `IsScenario α steps β` says that the steps,
+in order, transform the genome `α` into the genome `β`: the first step is an event `IsEvent k α γ`
+from `α`, each later step is an event from the genome the previous one produced, and the last one
+produces `β`; the empty list transforms every genome into itself.
 
 Source: C. L. Lu, Y. L. Huang, T. C. Wang and H.-T. Chiu, *Analysis of circular genome
 rearrangement by fusions, fissions and block-interchanges*, BMC Bioinformatics 7 (2006), 295,
 Methods (series of events). -/
-inductive IsScenario : Perm E → Perm E → List EventKind → Prop
-  | nil (α : Perm E) : IsScenario α α []
-  | cons {α β γ : Perm E} {k : EventKind} {ks : List EventKind} :
-      IsEvent k α β → IsScenario β γ ks → IsScenario α γ (k :: ks)
+inductive IsScenario : Perm E → List (EventKind × Perm E) → Perm E → Prop
+  | nil (α : Perm E) : IsScenario α [] α
+  | cons {α β γ : Perm E} {k : EventKind} {steps : List (EventKind × Perm E)} :
+      IsEvent k α β → IsScenario β steps γ → IsScenario α ((k, β) :: steps) γ
 
 /-- **Fusion, fission and block-interchange distance.** For genomes `α` and `β` on the same genes,
-`distance α β` is the least length of a list `ks` of event kinds with `IsScenario α β ks`: the
+`distance α β` is the least length of a scenario transforming `α` into `β` (`IsScenario`): the
 minimum number of fusions, fissions and block-interchanges transforming `α` into `β` (the infimum
 of a set of natural numbers, `0` if it were empty).
 
@@ -110,7 +114,7 @@ Source: C. L. Lu, Y. L. Huang, T. C. Wang and H.-T. Chiu, *Analysis of circular 
 rearrangement by fusions, fissions and block-interchanges*, BMC Bioinformatics 7 (2006), 295,
 section "Optimal scenario in canonical order" (the distance `d`). -/
 noncomputable def distance (α β : Perm E) : ℕ :=
-  sInf {m | ∃ ks : List EventKind, IsScenario α β ks ∧ ks.length = m}
+  sInf {m | ∃ steps : List (EventKind × Perm E), IsScenario α steps β ∧ steps.length = m}
 
 end Definitions
 
@@ -131,6 +135,12 @@ def chromosomeGraph (α β : Perm E) :
 -- connected components of `chromosomeGraph α β` (`natCard_connectedComponent_chromosomeGraph`).
 noncomputable def componentCount (α β : Perm E) : ℕ :=
   Nat.card (Quotient (SameCycle.setoid α ⊔ SameCycle.setoid β))
+
+-- A scenario read backwards: from the genome its last step produces back to `α`, with fusions and
+-- fissions exchanged.
+def reverseSteps : Perm E → List (EventKind × Perm E) → List (EventKind × Perm E)
+  | _, [] => []
+  | α, (k, γ) :: steps => reverseSteps γ steps ++ [(k.dual, α)]
 
 /-! ### Single events -/
 
@@ -213,35 +223,18 @@ end Events
 
 section Scenarios
 
-variable [DecidableEq E]
-
-theorem IsScenario.append {α β γ : Perm E} {ks ks' : List EventKind} (h : IsScenario α β ks)
-    (h' : IsScenario β γ ks') : IsScenario α γ (ks ++ ks') := by
-  induction h with
-  | nil => exact h'
-  | cons he _ ih => exact .cons he (ih h')
-
-theorem IsScenario.single {k : EventKind} {α β : Perm E} (h : IsEvent k α β) :
-    IsScenario α β [k] :=
-  .cons h (.nil β)
-
--- A scenario read backwards, with fusions and fissions exchanged (Lu et al., Lemma 2).
-theorem IsScenario.reverse [Finite E] {α β : Perm E} {ks : List EventKind}
-    (h : IsScenario α β ks) : IsScenario β α (ks.reverse.map EventKind.dual) := by
-  induction h with
-  | nil => exact .nil _
-  | cons he _ ih =>
-    rw [List.reverse_cons, List.map_append]
-    exact ih.append (IsScenario.single he.dual)
-
 theorem EventKind.dual_dual (k : EventKind) : k.dual.dual = k := by cases k <;> rfl
 
 theorem EventKind.dual_injective : Function.Injective EventKind.dual :=
   Function.LeftInverse.injective EventKind.dual_dual
 
-theorem count_reverse_map_dual (ks : List EventKind) (k : EventKind) :
-    (ks.reverse.map EventKind.dual).count k.dual = ks.count k := by
-  rw [List.count_map_of_injective _ _ EventKind.dual_injective, List.count_reverse]
+theorem map_fst_reverseSteps (α : Perm E) (steps : List (EventKind × Perm E)) :
+    (reverseSteps α steps).map Prod.fst = (steps.map Prod.fst).reverse.map EventKind.dual := by
+  induction steps generalizing α with
+  | nil => rfl
+  | cons step steps ih =>
+    obtain ⟨k, γ⟩ := step
+    simp [reverseSteps, ih]
 
 theorem length_eq_count_add (ks : List EventKind) :
     ks.length = ks.count .fusion + ks.count .fission + ks.count .blockInterchange := by
@@ -249,13 +242,34 @@ theorem length_eq_count_add (ks : List EventKind) :
   | nil => rfl
   | cons k ks ih => cases k <;> simp [ih] <;> omega
 
+variable [DecidableEq E]
+
+theorem IsScenario.append {α β γ : Perm E} {s t : List (EventKind × Perm E)}
+    (h : IsScenario α s β) (h' : IsScenario β t γ) : IsScenario α (s ++ t) γ := by
+  induction h with
+  | nil => exact h'
+  | cons he _ ih => exact .cons he (ih h')
+
+theorem IsScenario.single {k : EventKind} {α β : Perm E} (h : IsEvent k α β) :
+    IsScenario α [(k, β)] β :=
+  .cons h (.nil β)
+
+-- A scenario read backwards, with fusions and fissions exchanged (Lu et al., Lemma 2).
+theorem IsScenario.reverse [Finite E] {α β : Perm E} {steps : List (EventKind × Perm E)}
+    (h : IsScenario α steps β) : IsScenario β (reverseSteps α steps) α := by
+  induction h with
+  | nil => exact .nil _
+  | cons he _ ih => exact ih.append (IsScenario.single he.dual)
+
 -- The transpositions of a scenario multiply to `β * α⁻¹`.
-theorem IsScenario.exists_swaps {α β : Perm E} {ks : List EventKind} (h : IsScenario α β ks) :
+theorem IsScenario.exists_swaps {α β : Perm E} {steps : List (EventKind × Perm E)}
+    (h : IsScenario α steps β) :
     ∃ l : List (Perm E), (∀ τ ∈ l, τ.IsSwap) ∧ β = l.prod * α ∧
-      l.length = ks.count .fusion + ks.count .fission + 2 * ks.count .blockInterchange := by
+      l.length = (steps.map Prod.fst).count .fusion + (steps.map Prod.fst).count .fission +
+        2 * (steps.map Prod.fst).count .blockInterchange := by
   induction h with
   | nil α => exact ⟨[], by simp, by simp, by simp⟩
-  | @cons α β γ k ks he _ ih =>
+  | @cons α β γ k steps he _ ih =>
     obtain ⟨l, hl, hγ, hlen⟩ := ih
     obtain ⟨l', hl', hβ, hlen'⟩ := he.exists_swaps
     refine ⟨l ++ l', fun τ hτ => ?_, by rw [hγ, hβ, List.prod_append, mul_assoc], ?_⟩
@@ -316,12 +330,13 @@ variable [DecidableEq E] [Fintype E]
 
 -- Counting fusions from below: a fusion lowers `f - ω` by at most one, the other events do not
 -- lower it.
-theorem cycleQuotientCount_le_count_fusion_add {α β : Perm E} {ks : List EventKind}
-    (h : IsScenario α β ks) :
-    cycleQuotientCount α ≤ ks.count .fusion + componentCount α β := by
+theorem cycleQuotientCount_le_count_fusion_add {α β : Perm E} {steps : List (EventKind × Perm E)}
+    (h : IsScenario α steps β) :
+    cycleQuotientCount α ≤ (steps.map Prod.fst).count .fusion + componentCount α β := by
   induction h with
   | nil α => rw [componentCount_self]; omega
-  | @cons α α₁ γ k ks he _ ih =>
+  | @cons α α₁ γ k steps he _ ih =>
+    rw [List.map_cons]
     cases k with
     | fusion =>
       obtain ⟨x, y, hxy, rfl⟩ := he
@@ -349,160 +364,333 @@ theorem cycleQuotientCount_le_count_fusion_add {α β : Perm E} {ks : List Event
       simp only [List.count_cons, reduceCtorEq, beq_iff_eq, ite_false, add_zero] at ih ⊢
       omega
 
-theorem cycleQuotientCount_le_count_fission_add {α β : Perm E} {ks : List EventKind}
-    (h : IsScenario α β ks) :
-    cycleQuotientCount β ≤ ks.count .fission + componentCount α β := by
+theorem cycleQuotientCount_le_count_fission_add {α β : Perm E}
+    {steps : List (EventKind × Perm E)} (h : IsScenario α steps β) :
+    cycleQuotientCount β ≤ (steps.map Prod.fst).count .fission + componentCount α β := by
   have := cycleQuotientCount_le_count_fusion_add h.reverse
-  rwa [show EventKind.fusion = EventKind.fission.dual from rfl, count_reverse_map_dual,
+  rwa [map_fst_reverseSteps, show EventKind.fusion = EventKind.fission.dual from rfl,
+    List.count_map_of_injective _ _ EventKind.dual_injective, List.count_reverse,
     componentCount_comm] at this
 
 -- The lower bound: `n - f (β * α⁻¹) + f α + f β ≤ 2 * (length + ω)`.
-theorem le_two_mul_length_add {α β : Perm E} {ks : List EventKind} (h : IsScenario α β ks) :
+theorem le_two_mul_length_add {α β : Perm E} {steps : List (EventKind × Perm E)}
+    (h : IsScenario α steps β) :
     Fintype.card E - cycleQuotientCount (β * α⁻¹) + cycleQuotientCount α + cycleQuotientCount β ≤
-      2 * (ks.length + componentCount α β) := by
+      2 * (steps.length + componentCount α β) := by
   obtain ⟨l, hl, hβ, hlen⟩ := h.exists_swaps
   have h₁ := card_sub_cycleQuotientCount_le_length hl
   have hprod : l.prod = β * α⁻¹ := by rw [hβ, mul_inv_cancel_right]
   rw [hprod, hlen] at h₁
   have h₂ := cycleQuotientCount_le_count_fusion_add h
   have h₃ := cycleQuotientCount_le_count_fission_add h
-  rw [length_eq_count_add]
+  rw [← List.length_map (f := Prod.fst), length_eq_count_add]
   omega
 
 end Partitions
 
-/-! ### An optimal scenario in canonical order -/
+/-! ### One step of the algorithm -/
 
-section Construction
+section Steps
 
 variable [DecidableEq E] [Fintype E]
 
--- Fusions inside cycles of `β * α⁻¹`, until every chromosome of `β` lies in one of the genome.
-theorem exists_fusions (α β : Perm E) :
-    ∃ α' : Perm E,
-      IsScenario α α' (List.replicate (cycleQuotientCount α - componentCount α β) .fusion) ∧
-      SameCycle.setoid α' = SameCycle.setoid α ⊔ SameCycle.setoid β ∧
-      cycleQuotientCount (β * α'⁻¹) =
+-- Every chromosome of `β` lies in one of `α` exactly when `α` has `ω` chromosomes.
+omit [DecidableEq E] in
+theorem componentCount_eq_of_le {α β : Perm E} (h : SameCycle.setoid β ≤ SameCycle.setoid α) :
+    componentCount α β = cycleQuotientCount α := by
+  unfold componentCount; rw [sup_eq_left.2 h]; rfl
+
+-- A fusion inside a cycle of `β * α⁻¹` keeps the join of the two partitions and adds one cycle to
+-- `β * α⁻¹`.
+theorem fusion_step {α β : Perm E} {x y : E} (hπ : (β * α⁻¹).SameCycle x y)
+    (hxy : ¬ α.SameCycle x y) :
+    IsEvent .fusion α (swap x y * α) ∧
+      cycleQuotientCount (swap x y * α) + 1 = cycleQuotientCount α ∧
+      SameCycle.setoid (swap x y * α) ⊔ SameCycle.setoid β =
+        SameCycle.setoid α ⊔ SameCycle.setoid β ∧
+      componentCount (swap x y * α) β = componentCount α β ∧
+      cycleQuotientCount (β * (swap x y * α)⁻¹) = cycleQuotientCount (β * α⁻¹) + 1 := by
+  have hne : x ≠ y := by rintro rfl; exact hxy (SameCycle.refl α x)
+  have hjoin : SameCycle.setoid (swap x y * α) ⊔ SameCycle.setoid β =
+      SameCycle.setoid α ⊔ SameCycle.setoid β := by
+    rw [sameCycle_setoid_swap_mul_of_not_sameCycle hxy, sup_right_comm]
+    exact sup_sameCycle_setoid_swap_eq_self (sameCycle_setoid_mul_inv_le α β hπ)
+  refine ⟨⟨x, y, hxy, rfl⟩, cycleQuotientCount_swap_mul_of_not_sameCycle hxy, hjoin,
+    by unfold componentCount; rw [hjoin], ?_⟩
+  rw [mul_inv_rev, swap_inv, ← mul_assoc]
+  exact cycleQuotientCount_mul_swap_of_sameCycle hne hπ
+
+-- When a chromosome of `β` meets two chromosomes of `α`, `α` has more than `ω` chromosomes.
+omit [DecidableEq E] in
+theorem componentCount_lt_of_not_le {α β : Perm E}
+    (h : ¬ SameCycle.setoid β ≤ SameCycle.setoid α) :
+    componentCount α β < cycleQuotientCount α := by
+  classical
+  obtain ⟨x, y, hπ, hxy⟩ := exists_sameCycle_mul_inv_of_not_le h
+  obtain ⟨-, hc, -, hω, -⟩ := fusion_step hπ hxy
+  have := componentCount_le_left (swap x y * α) β
+  omega
+
+-- A permutation other than the identity has fewer than `card E` cycles.
+omit [DecidableEq E] in
+theorem cycleQuotientCount_lt_card {π : Perm E} (h : π ≠ 1) :
+    cycleQuotientCount π < Fintype.card E := by
+  classical
+  obtain ⟨x, hx⟩ : ∃ x, π x ≠ x := by by_contra! hc; exact h (Perm.ext hc)
+  have hπ : π.SameCycle x (π x) := ⟨1, by simp⟩
+  have := cycleQuotientCount_mul_swap_of_sameCycle (fun h => hx h.symm) hπ
+  have := cycleQuotientCount_le_card (π * swap x (π x))
+  omega
+
+-- A block-interchange between genomes with the same chromosomes: the split of `α` along `x` and
+-- `y = (β * α⁻¹) x`, then a join of `u` and `v`, which share a cycle of the new quotient but no
+-- chromosome of the split genome, adds two cycles to `β * α⁻¹`.
+theorem blockInterchange_step {α β : Perm E} (h : SameCycle.setoid α = SameCycle.setoid β)
+    {x : E} (hx : (β * α⁻¹) x ≠ x) {u v : E}
+    (hπ : (β * (swap x ((β * α⁻¹) x) * α)⁻¹).SameCycle u v)
+    (huv : ¬ (swap x ((β * α⁻¹) x) * α).SameCycle u v) :
+    IsEvent .blockInterchange α (swap u v * (swap x ((β * α⁻¹) x) * α)) ∧
+      SameCycle.setoid (swap u v * (swap x ((β * α⁻¹) x) * α)) = SameCycle.setoid β ∧
+      cycleQuotientCount (β * (swap u v * (swap x ((β * α⁻¹) x) * α))⁻¹) =
+        cycleQuotientCount (β * α⁻¹) + 2 := by
+  set y := (β * α⁻¹) x
+  set σ := swap x y * α with hσ
+  have hne : x ≠ y := fun h => hx h.symm
+  have hπxy : (β * α⁻¹).SameCycle x y := ⟨1, by simp [y]⟩
+  have hjoin : SameCycle.setoid α ⊔ SameCycle.setoid β = SameCycle.setoid α := by
+    rw [h, sup_idem]
+  have hαxy : α.SameCycle x y := by
+    have := sameCycle_setoid_mul_inv_le α β hπxy
+    rwa [hjoin] at this
+  have hsplit : SameCycle.setoid α = SameCycle.setoid σ ⊔ SameCycle.setoid (swap x y) :=
+    sameCycle_setoid_eq_swap_mul_sup hαxy
+  have hσα : SameCycle.setoid σ ≤ SameCycle.setoid α := hsplit ▸ le_sup_left
+  have hαuv : α.SameCycle u v := by
+    have h₂ : SameCycle.setoid σ ⊔ SameCycle.setoid β ≤ SameCycle.setoid α :=
+      sup_le hσα (h ▸ le_rfl)
+    exact h₂ (sameCycle_setoid_mul_inv_le σ β hπ)
+  have hxu : α.SameCycle x u ∧ α.SameCycle x v := by
+    have : (SameCycle.setoid σ ⊔ SameCycle.setoid (swap x y)) u v := by
+      rw [← hsplit]; exact hαuv
+    rcases sup_sameCycle_setoid_swap_iff.1 this with h' | ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
+    · exact absurd h' huv
+    · exact ⟨(hσα h₁).symm, hαxy.trans (hσα h₂)⟩
+    · exact ⟨hαxy.trans (hσα h₁).symm, hσα h₂⟩
+  have hev : IsEvent .blockInterchange α (swap u v * σ) :=
+    ⟨x, y, u, v, hne, hαxy, hxu.1, hxu.2, huv, by rw [hσ, mul_assoc]⟩
+  have huv' : u ≠ v := by rintro rfl; exact huv (SameCycle.refl _ u)
+  refine ⟨hev, (sameCycle_setoid_of_isEvent_blockInterchange hev).trans h, ?_⟩
+  have hq₁ : cycleQuotientCount (β * σ⁻¹) = cycleQuotientCount (β * α⁻¹) + 1 := by
+    rw [hσ, mul_inv_rev, swap_inv, ← mul_assoc]
+    exact cycleQuotientCount_mul_swap_of_sameCycle hne hπxy
+  rw [mul_inv_rev, swap_inv, ← mul_assoc, cycleQuotientCount_mul_swap_of_sameCycle huv' hπ, hq₁]
+
+-- After the split, a join as in `blockInterchange_step` exists: some chromosome of `β` meets two
+-- chromosomes of the split genome.
+omit [Fintype E] in
+theorem not_le_sameCycle_setoid_split [Finite E] {α β : Perm E}
+    (h : SameCycle.setoid α = SameCycle.setoid β) {x : E} (hx : (β * α⁻¹) x ≠ x) :
+    ¬ SameCycle.setoid β ≤ SameCycle.setoid (swap x ((β * α⁻¹) x) * α) := by
+  intro hle
+  have hne : x ≠ (β * α⁻¹) x := fun h => hx h.symm
+  have hαxy : α.SameCycle x ((β * α⁻¹) x) := by
+    have := sameCycle_setoid_mul_inv_le α β (⟨1, by simp⟩ : (β * α⁻¹).SameCycle x ((β * α⁻¹) x))
+    rwa [h, sup_idem, ← h] at this
+  have hβxy : β.SameCycle x ((β * α⁻¹) x) := by
+    change SameCycle.setoid β _ _; rw [← h]; exact hαxy
+  exact (sameCycle_swap_mul_iff hne).1 (hle hβxy) hαxy
+
+end Steps
+
+/-! ### The algorithm -/
+
+section Algorithm
+
+variable [DecidableEq E] [Fintype E]
+
+-- The first pair `(x, y)` of genes of the list `genes`, in the order of their positions, such that
+-- `x` and `y` share a cycle of `β * α⁻¹` but no chromosome of `α`.
+def fusionPair? (genes : List E) (α β : Perm E) : Option (E × E) :=
+  (genes.flatMap fun x => genes.map fun y => (x, y)).find? fun q =>
+    (β * α⁻¹).SameCycle q.1 q.2 ∧ ¬ α.SameCycle q.1 q.2
+
+theorem fusionPair?_eq_some {genes : List E} {α β : Perm E} {x y : E}
+    (h : fusionPair? genes α β = some (x, y)) :
+    (β * α⁻¹).SameCycle x y ∧ ¬ α.SameCycle x y := by
+  simpa using List.find?_some h
+
+theorem fusionPair?_eq_none {genes : List E} (hg : ∀ x, x ∈ genes) {α β : Perm E}
+    (h : fusionPair? genes α β = none) : SameCycle.setoid β ≤ SameCycle.setoid α := by
+  by_contra hle
+  obtain ⟨x, y, hπ, hxy⟩ := exists_sameCycle_mul_inv_of_not_le hle
+  rw [fusionPair?, List.find?_eq_none] at h
+  exact h (x, y) (by simp [hg]) (by simpa using ⟨hπ, hxy⟩)
+
+-- Fusions inside cycles of `β * α⁻¹`, at most `k` of them: the genomes they produce, and the last
+-- genome.
+def fusionSteps (genes : List E) (β : Perm E) : ℕ → Perm E → List (Perm E) × Perm E
+  | 0, α => ([], α)
+  | k + 1, α =>
+    match fusionPair? genes α β with
+    | none => ([], α)
+    | some (x, y) =>
+      ((swap x y * α) :: (fusionSteps genes β k (swap x y * α)).1,
+        (fusionSteps genes β k (swap x y * α)).2)
+
+-- Block-interchanges towards a genome `β` with the same chromosomes, at most `k` of them: the
+-- genomes they produce.
+def blockInterchangeSteps (genes : List E) (β : Perm E) : ℕ → Perm E → List (Perm E)
+  | 0, _ => []
+  | k + 1, α =>
+    match genes.find? fun x => (β * α⁻¹) x ≠ x with
+    | none => []
+    | some x =>
+      match fusionPair? genes (swap x ((β * α⁻¹) x) * α) β with
+      | none => []
+      | some (u, v) =>
+        (swap u v * (swap x ((β * α⁻¹) x) * α)) ::
+          blockInterchangeSteps genes β k (swap u v * (swap x ((β * α⁻¹) x) * α))
+
+/-- **Canonical fusion, fission and block-interchange scenario.** For a list `genes` of genes
+and genomes `α` and `β`, the list of steps `(k, γ)` (as in `IsScenario`, each with the genome `γ`
+it produces) computed as follows. Starting from `α`, at most `card E` times and while there is
+one, take the first pair `(x, y)` of `genes × genes`, in the order of their positions, with `x` and
+`y` on one cycle of `β * α⁻¹` but on different chromosomes of the current genome `α`, and fuse
+along it: `α ↦ swap x y * α`; let `α'` be the last genome. Do the same from `β` towards `α'`, which
+gives a genome `β'` and fusions from `β` to `β'`, read backwards as fissions from `β'` to `β`.
+Then, starting from `α'`, at most `card E` times and while `genes` holds a gene moved by
+`β' * α⁻¹`, where `α` is the current genome: take the first such gene `x`, split along `x` and
+`y = (β' * α⁻¹) x`, `σ = swap x y * α`, take the first pair `(u, v)`, if there is one, with `u` and
+`v` on one cycle of `β' * σ⁻¹` but on different chromosomes of `σ`, and apply the
+block-interchange `α ↦ swap u v * σ`. The steps are the fusions, then the block-interchanges, then
+the fissions.
+
+Source: C. L. Lu, Y. L. Huang, T. C. Wang and H.-T. Chiu, *Analysis of circular genome
+rearrangement by fusions, fissions and block-interchanges*, BMC Bioinformatics 7 (2006), 295,
+Algorithm Sorting-by-ffbi, here run on the whole genome rather than on each connected component of
+`G(α, I)`, with the pairs of genes found by search rather than with disjoint sets. -/
+def canonicalScenario (genes : List E) (α β : Perm E) : List (EventKind × Perm E) :=
+  (fusionSteps genes β (Fintype.card E) α).1.map (EventKind.fusion, ·) ++
+    (blockInterchangeSteps genes
+      (fusionSteps genes (fusionSteps genes β (Fintype.card E) α).2 (Fintype.card E) β).2
+      (Fintype.card E) (fusionSteps genes β (Fintype.card E) α).2).map
+        (EventKind.blockInterchange, ·) ++
+    reverseSteps β ((fusionSteps genes (fusionSteps genes β (Fintype.card E) α).2
+      (Fintype.card E) β).1.map (EventKind.fusion, ·))
+
+theorem fusionSteps_spec {genes : List E} (hg : ∀ x, x ∈ genes) (β : Perm E) :
+    ∀ (k : ℕ) (α : Perm E), cycleQuotientCount α - componentCount α β ≤ k →
+      IsScenario α ((fusionSteps genes β k α).1.map (EventKind.fusion, ·))
+        (fusionSteps genes β k α).2 ∧
+      (fusionSteps genes β k α).1.length = cycleQuotientCount α - componentCount α β ∧
+      SameCycle.setoid (fusionSteps genes β k α).2 = SameCycle.setoid α ⊔ SameCycle.setoid β ∧
+      cycleQuotientCount (β * (fusionSteps genes β k α).2⁻¹) =
         cycleQuotientCount (β * α⁻¹) + (cycleQuotientCount α - componentCount α β) := by
-  induction hn : cycleQuotientCount α using Nat.strong_induction_on generalizing α with
-  | _ n ih =>
-  subst hn
-  by_cases hle : SameCycle.setoid β ≤ SameCycle.setoid α
-  · have hsup : SameCycle.setoid α ⊔ SameCycle.setoid β = SameCycle.setoid α := sup_eq_left.2 hle
-    have hω : componentCount α β = cycleQuotientCount α := by
-      unfold componentCount; rw [hsup]; rfl
-    refine ⟨α, ?_, hsup.symm, ?_⟩ <;> rw [hω, Nat.sub_self]
-    · exact .nil α
-    · rfl
-  · obtain ⟨x, y, hπ, hxy⟩ := exists_sameCycle_mul_inv_of_not_le hle
-    have hne : x ≠ y := by rintro rfl; exact hxy (SameCycle.refl α x)
-    set α₁ := swap x y * α with hα₁
-    have hc : cycleQuotientCount α₁ + 1 = cycleQuotientCount α :=
-      cycleQuotientCount_swap_mul_of_not_sameCycle hxy
-    have hs : SameCycle.setoid α₁ = SameCycle.setoid α ⊔ SameCycle.setoid (swap x y) :=
-      sameCycle_setoid_swap_mul_of_not_sameCycle hxy
-    have hjoin : SameCycle.setoid α₁ ⊔ SameCycle.setoid β =
-        SameCycle.setoid α ⊔ SameCycle.setoid β := by
-      rw [hs, sup_right_comm]
-      exact sup_sameCycle_setoid_swap_eq_self (sameCycle_setoid_mul_inv_le α β hπ)
-    have hω : componentCount α₁ β = componentCount α β := by
-      unfold componentCount; rw [hjoin]
-    have hq : cycleQuotientCount (β * α₁⁻¹) = cycleQuotientCount (β * α⁻¹) + 1 := by
-      rw [hα₁, mul_inv_rev, swap_inv, ← mul_assoc]
-      exact cycleQuotientCount_mul_swap_of_sameCycle hne hπ
-    have hle₁ := componentCount_le_left α₁ β
-    obtain ⟨α', hsc, hs', hq'⟩ := ih (cycleQuotientCount α₁) (by omega) α₁ rfl
-    refine ⟨α', ?_, by rw [hs', hjoin], ?_⟩
-    · have hk : cycleQuotientCount α - componentCount α β =
-          (cycleQuotientCount α₁ - componentCount α₁ β) + 1 := by omega
-      rw [hk, List.replicate_succ]
-      exact .cons ⟨x, y, hxy, rfl⟩ hsc
-    · rw [hq', hq, hω]; omega
+  -- With every chromosome of `β` in one of `α`, nothing is left to fuse.
+  have hdone : ∀ α : Perm E, SameCycle.setoid β ≤ SameCycle.setoid α →
+      IsScenario α (([] : List (Perm E)).map (EventKind.fusion, ·)) α ∧
+      ([] : List (Perm E)).length = cycleQuotientCount α - componentCount α β ∧
+      SameCycle.setoid α = SameCycle.setoid α ⊔ SameCycle.setoid β ∧
+      cycleQuotientCount (β * α⁻¹) =
+        cycleQuotientCount (β * α⁻¹) + (cycleQuotientCount α - componentCount α β) := by
+    intro α hle
+    rw [componentCount_eq_of_le hle, Nat.sub_self]
+    exact ⟨.nil α, rfl, (sup_eq_left.2 hle).symm, rfl⟩
+  intro k
+  induction k with
+  | zero =>
+    intro α hk
+    have hle : SameCycle.setoid β ≤ SameCycle.setoid α := by
+      by_contra hle
+      have := componentCount_lt_of_not_le hle
+      omega
+    exact hdone α hle
+  | succ k ih =>
+    intro α hk
+    rcases hfp : fusionPair? genes α β with _ | ⟨x, y⟩
+    · simp only [fusionSteps, hfp]
+      exact hdone α (fusionPair?_eq_none hg hfp)
+    · obtain ⟨hπ, hxy⟩ := fusionPair?_eq_some hfp
+      obtain ⟨hev, hc, hjoin, hω, hq⟩ := fusion_step hπ hxy
+      have hle₁ := componentCount_le_left (swap x y * α) β
+      obtain ⟨hsc, hlen, hs, hq'⟩ := ih (swap x y * α) (by omega)
+      simp only [fusionSteps, hfp, List.map_cons, List.length_cons]
+      refine ⟨.cons hev hsc, by omega, by rw [hs, hjoin], by rw [hq', hq, hω]; omega⟩
 
--- Block-interchanges between two genomes with the same chromosomes (Lin et al.).
-theorem exists_blockInterchanges (α β : Perm E)
-    (h : SameCycle.setoid α = SameCycle.setoid β) :
-    ∃ b : ℕ, IsScenario α β (List.replicate b .blockInterchange) ∧
-      2 * b + cycleQuotientCount (β * α⁻¹) = Fintype.card E := by
-  induction hn : Fintype.card E - cycleQuotientCount (β * α⁻¹) using Nat.strong_induction_on
-    generalizing α with
-  | _ n ih =>
-  subst hn
-  by_cases hβα : β * α⁻¹ = 1
-  · have : α = β := (mul_inv_eq_one.1 hβα).symm
+theorem blockInterchangeSteps_spec {genes : List E} (hg : ∀ x, x ∈ genes) (β : Perm E) :
+    ∀ (k : ℕ) (α : Perm E), SameCycle.setoid α = SameCycle.setoid β →
+      Fintype.card E - cycleQuotientCount (β * α⁻¹) ≤ k →
+      IsScenario α ((blockInterchangeSteps genes β k α).map (EventKind.blockInterchange, ·)) β ∧
+      2 * (blockInterchangeSteps genes β k α).length + cycleQuotientCount (β * α⁻¹) =
+        Fintype.card E := by
+  -- When `β * α⁻¹` fixes every gene, `α = β`.
+  have hdone : ∀ α : Perm E, β * α⁻¹ = 1 →
+      IsScenario α (([] : List (Perm E)).map (EventKind.blockInterchange, ·)) β ∧
+      2 * ([] : List (Perm E)).length + cycleQuotientCount (β * α⁻¹) = Fintype.card E := by
+    intro α h
+    have : α = β := (mul_inv_eq_one.1 h).symm
     subst this
-    exact ⟨0, .nil α, by rw [hβα, cycleQuotientCount_one]; simp⟩
-  · obtain ⟨x, hx⟩ : ∃ x, (β * α⁻¹) x ≠ x := by
-      by_contra! hc; exact hβα (Perm.ext hc)
-    set π := β * α⁻¹ with hπ
-    set y := π x
-    have hne : x ≠ y := fun h => hx h.symm
-    have hπxy : π.SameCycle x y := ⟨1, by simp [y]⟩
-    have hjoin : SameCycle.setoid α ⊔ SameCycle.setoid β = SameCycle.setoid α := by
-      rw [h, sup_idem]
-    have hαxy : α.SameCycle x y := by
-      have := sameCycle_setoid_mul_inv_le α β hπxy
-      rwa [hjoin] at this
-    -- Split along `x` and `y`.
-    set σ₁ := swap x y * α with hσ₁
-    have hσ₁xy : ¬ σ₁.SameCycle x y := fun h' => (sameCycle_swap_mul_iff hne).1 h' hαxy
-    have hsplit : SameCycle.setoid α = SameCycle.setoid σ₁ ⊔ SameCycle.setoid (swap x y) :=
-      sameCycle_setoid_eq_swap_mul_sup hαxy
-    have hσ₁α : SameCycle.setoid σ₁ ≤ SameCycle.setoid α := hsplit ▸ le_sup_left
-    have hnle : ¬ SameCycle.setoid β ≤ SameCycle.setoid σ₁ := fun hle =>
-      hσ₁xy (hle (show β.SameCycle x y from by
-        change SameCycle.setoid β x y; rw [← h]; exact hαxy))
-    -- Join inside a cycle of the new quotient.
-    obtain ⟨u, v, hπ₁, huv⟩ := exists_sameCycle_mul_inv_of_not_le hnle
-    have hαuv : α.SameCycle u v := by
-      have h₁ := sameCycle_setoid_mul_inv_le σ₁ β hπ₁
-      have h₂ : SameCycle.setoid σ₁ ⊔ SameCycle.setoid β ≤ SameCycle.setoid α :=
-        sup_le hσ₁α (h ▸ le_rfl)
-      exact h₂ h₁
-    have hxu : α.SameCycle x u ∧ α.SameCycle x v := by
-      have : (SameCycle.setoid σ₁ ⊔ SameCycle.setoid (swap x y)) u v := by
-        rw [← hsplit]; exact hαuv
-      rcases sup_sameCycle_setoid_swap_iff.1 this with h' | ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
-      · exact absurd h' huv
-      · exact ⟨(hσ₁α h₁).symm, hαxy.trans (hσ₁α h₂)⟩
-      · exact ⟨hαxy.trans (hσ₁α h₁).symm, hσ₁α h₂⟩
-    have hev : IsEvent .blockInterchange α (swap u v * σ₁) :=
-      ⟨x, y, u, v, hne, hαxy, hxu.1, hxu.2, huv, by rw [hσ₁, mul_assoc]⟩
-    have huv' : u ≠ v := by rintro rfl; exact huv (SameCycle.refl _ u)
-    set γ := swap u v * σ₁ with hγ
-    have hsγ : SameCycle.setoid γ = SameCycle.setoid β :=
-      (sameCycle_setoid_of_isEvent_blockInterchange hev).trans h
-    have hq₁ : cycleQuotientCount (β * σ₁⁻¹) = cycleQuotientCount π + 1 := by
-      rw [hσ₁, mul_inv_rev, swap_inv, ← mul_assoc]
-      exact cycleQuotientCount_mul_swap_of_sameCycle hne hπxy
-    have hq₂ : cycleQuotientCount (β * γ⁻¹) = cycleQuotientCount π + 2 := by
-      rw [hγ, mul_inv_rev, swap_inv, ← mul_assoc,
-        cycleQuotientCount_mul_swap_of_sameCycle huv' hπ₁, hq₁]
-    have hcard := cycleQuotientCount_le_card (β * γ⁻¹)
-    obtain ⟨b, hsc, hb⟩ := ih (Fintype.card E - cycleQuotientCount (β * γ⁻¹)) (by omega) γ hsγ rfl
-    exact ⟨b + 1, by rw [List.replicate_succ]; exact .cons hev hsc, by omega⟩
+    exact ⟨.nil α, by rw [h, cycleQuotientCount_one]; simp⟩
+  intro k
+  induction k with
+  | zero =>
+    intro α _ hk
+    refine hdone α (by_contra fun h => ?_)
+    have := cycleQuotientCount_lt_card h
+    omega
+  | succ k ih =>
+    intro α hs hk
+    rcases hx : genes.find? (fun x => (β * α⁻¹) x ≠ x) with _ | x
+    · simp only [blockInterchangeSteps, hx]
+      refine hdone α (Perm.ext fun x => ?_)
+      rw [List.find?_eq_none] at hx
+      have := hx x (hg x)
+      simp only [decide_eq_true_eq, not_not] at this
+      simpa using this
+    · have hfind := List.find?_some hx
+      have hmoved : (β * α⁻¹) x ≠ x := of_decide_eq_true hfind
+      rcases hfp : fusionPair? genes (swap x ((β * α⁻¹) x) * α) β with _ | ⟨u, v⟩
+      · exact absurd (fusionPair?_eq_none hg hfp) (not_le_sameCycle_setoid_split hs hmoved)
+      · obtain ⟨hπ, huv⟩ := fusionPair?_eq_some hfp
+        obtain ⟨hev, hs', hq⟩ := blockInterchange_step hs hmoved hπ huv
+        have hcard := cycleQuotientCount_le_card
+          (β * (swap u v * (swap x ((β * α⁻¹) x) * α))⁻¹)
+        obtain ⟨hsc, hb⟩ := ih _ hs' (by omega)
+        simp only [blockInterchangeSteps, hx, hfp, List.map_cons, List.length_cons]
+        exact ⟨.cons hev hsc, by omega⟩
 
--- An optimal scenario in canonical order: fusions, then block-interchanges, then fissions.
-theorem exists_canonical (α β : Perm E) :
-    ∃ b : ℕ, IsScenario α β
-        (List.replicate (cycleQuotientCount α - componentCount α β) .fusion ++
-          List.replicate b .blockInterchange ++
-          List.replicate (cycleQuotientCount β - componentCount α β) .fission) ∧
-      2 * b + (cycleQuotientCount α - componentCount α β) +
-        (cycleQuotientCount β - componentCount α β) + cycleQuotientCount (β * α⁻¹) =
-          Fintype.card E := by
-  obtain ⟨α', hsc₁, hs₁, hq₁⟩ := exists_fusions α β
-  obtain ⟨β', hsc₃, hs₃, hq₃⟩ := exists_fusions β α'
+theorem canonicalScenario_spec {genes : List E} (hg : ∀ x, x ∈ genes) (α β : Perm E) :
+    IsScenario α (canonicalScenario genes α β) β ∧
+      ∃ b : ℕ, (canonicalScenario genes α β).map Prod.fst =
+          List.replicate (cycleQuotientCount α - componentCount α β) .fusion ++
+            List.replicate b .blockInterchange ++
+            List.replicate (cycleQuotientCount β - componentCount α β) .fission ∧
+        2 * b + (cycleQuotientCount α - componentCount α β) +
+          (cycleQuotientCount β - componentCount α β) + cycleQuotientCount (β * α⁻¹) =
+            Fintype.card E := by
+  set n := Fintype.card E
+  set fu := fusionSteps genes β n α with hfu
+  set α' := fu.2
+  set fi := fusionSteps genes α' n β with hfi
+  set β' := fi.2
+  have hfα := cycleQuotientCount_le_card α
+  have hfβ := cycleQuotientCount_le_card β
+  obtain ⟨hsc₁, hlen₁, hs₁, hq₁⟩ := fusionSteps_spec hg β n α (by omega)
+  obtain ⟨hsc₃, hlen₃, hs₃, hq₃⟩ := fusionSteps_spec hg α' n β (by omega)
   have hle : SameCycle.setoid β ≤ SameCycle.setoid α' := hs₁ ▸ le_sup_right
-  have hsup : SameCycle.setoid β ⊔ SameCycle.setoid α' = SameCycle.setoid α' := sup_eq_right.2 hle
+  have hsup : SameCycle.setoid β ⊔ SameCycle.setoid α' = SameCycle.setoid α' :=
+    sup_eq_right.2 hle
   have hω : componentCount β α' = componentCount α β := by
     unfold componentCount; rw [hsup, hs₁]
   have hsame : SameCycle.setoid α' = SameCycle.setoid β' := by rw [hs₃, hsup]
-  obtain ⟨b, hsc₂, hb⟩ := exists_blockInterchanges α' β' hsame
-  refine ⟨b, ?_, ?_⟩
-  · have hrev := hsc₃.reverse
-    rw [List.reverse_replicate, List.map_replicate, hω] at hrev
-    exact (hsc₁.append hsc₂).append hrev
+  have hcard := cycleQuotientCount_le_card (β' * α'⁻¹)
+  obtain ⟨hsc₂, hb⟩ := blockInterchangeSteps_spec hg β' n α' hsame (by omega)
+  refine ⟨(hsc₁.append hsc₂).append hsc₃.reverse, (blockInterchangeSteps genes β' n α').length,
+    ?_, ?_⟩
+  · simp only [canonicalScenario, List.map_append, List.map_map, map_fst_reverseSteps,
+      Function.comp_def, List.map_const']
+    rw [hlen₁, hlen₃, hω, List.reverse_replicate, List.map_replicate]
+    rfl
   · -- `f (β' * α'⁻¹) = f (β * α⁻¹) + (f α - ω) + (f β - ω)`.
     have h₁ : cycleQuotientCount (β' * α'⁻¹) = cycleQuotientCount (α' * β'⁻¹) := by
       rw [← cycleQuotientCount_inv, mul_inv_rev, inv_inv]
@@ -512,7 +700,7 @@ theorem exists_canonical (α β : Perm E) :
     rw [h₁, hq₃, h₂, hq₁] at hb
     omega
 
-end Construction
+end Algorithm
 
 /-! ### The distance -/
 
@@ -520,20 +708,25 @@ section Distance
 
 variable [DecidableEq E] [Fintype E]
 
--- The canonical scenario has the least length, `(n - f (β * α⁻¹) + f α + f β) / 2 - ω`.
+-- An optimal scenario has length `(n - f (β * α⁻¹) + f α + f β) / 2 - ω`.
 theorem two_mul_distance_add (α β : Perm E) :
     2 * (distance α β + componentCount α β) =
       Fintype.card E - cycleQuotientCount (β * α⁻¹) + cycleQuotientCount α +
         cycleQuotientCount β := by
-  obtain ⟨b, hsc, hb⟩ := exists_canonical α β
-  have hmem : ((cycleQuotientCount α - componentCount α β) + b +
-      (cycleQuotientCount β - componentCount α β)) ∈
-        {m | ∃ ks : List EventKind, IsScenario α β ks ∧ ks.length = m} :=
-    ⟨_, hsc, by simp only [List.length_append, List.length_replicate, add_assoc]⟩
-  have hle := Nat.sInf_le hmem
-  obtain ⟨ks, hks, hlen⟩ := Nat.sInf_mem ⟨_, hmem⟩
-  have hlow := le_two_mul_length_add hks
-  rw [hlen] at hlow
+  classical
+  obtain ⟨hsc, b, hks, hb⟩ := canonicalScenario_spec (genes := Finset.univ.toList)
+    (by simp) α β
+  have hlen : (canonicalScenario Finset.univ.toList α β).length =
+      (cycleQuotientCount α - componentCount α β) + b +
+        (cycleQuotientCount β - componentCount α β) := by
+    rw [← List.length_map (f := Prod.fst), hks]
+    simp only [List.length_append, List.length_replicate]
+  have hle := Nat.sInf_le (s := {m | ∃ steps : List (EventKind × Perm E),
+    IsScenario α steps β ∧ steps.length = m}) ⟨_, hsc, hlen⟩
+  obtain ⟨steps, hsteps, hlen'⟩ := Nat.sInf_mem (s := {m | ∃ steps : List (EventKind × Perm E),
+    IsScenario α steps β ∧ steps.length = m}) ⟨_, _, hsc, hlen⟩
+  have hlow := le_two_mul_length_add hsteps
+  rw [hlen'] at hlow
   have h₁ := componentCount_le_left α β
   have h₂ := componentCount_le_right α β
   have h₃ := cycleQuotientCount_le_card (β * α⁻¹)
@@ -550,27 +743,31 @@ theorem distance_comm [Finite E] (α β : Perm E) : distance α β = distance β
   rw [componentCount_comm, h₃] at h₂
   omega
 
--- `distance α β` is the length of some scenario, and no scenario is shorter.
 omit [Fintype E] in
-theorem exists_isScenario_length_eq_distance [Finite E] (α β : Perm E) :
-    ∃ ks, IsScenario α β ks ∧ ks.length = distance α β := by
-  have := Fintype.ofFinite E
-  obtain ⟨b, hsc, -⟩ := exists_canonical α β
-  exact Nat.sInf_mem (s := {m | ∃ ks : List EventKind, IsScenario α β ks ∧ ks.length = m})
-    ⟨_, _, hsc, rfl⟩
+theorem distance_le_length {α β : Perm E} {steps : List (EventKind × Perm E)}
+    (h : IsScenario α steps β) : distance α β ≤ steps.length :=
+  Nat.sInf_le ⟨steps, h, rfl⟩
 
-omit [Fintype E] in
-theorem distance_le_length {α β : Perm E} {ks : List EventKind} (h : IsScenario α β ks) :
-    distance α β ≤ ks.length :=
-  Nat.sInf_le ⟨ks, h, rfl⟩
+-- The scenario of `canonicalScenario` has length `distance α β`.
+theorem length_canonicalScenario {genes : List E} (hg : ∀ x, x ∈ genes) (α β : Perm E) :
+    (canonicalScenario genes α β).length = distance α β := by
+  obtain ⟨-, b, hks, hb⟩ := canonicalScenario_spec hg α β
+  have h := two_mul_distance_add α β
+  have h₁ := componentCount_le_left α β
+  have h₂ := componentCount_le_right α β
+  have h₃ := cycleQuotientCount_le_card (β * α⁻¹)
+  rw [← List.length_map (f := Prod.fst), hks]
+  simp only [List.length_append, List.length_replicate]
+  omega
 
 -- In every optimal scenario there are `f α - ω` fusions, `f β - ω` fissions and
 -- `(n - f (β * α⁻¹) - (f α - ω) - (f β - ω)) / 2` block-interchanges.
-theorem count_of_length_eq_distance {α β : Perm E} {ks : List EventKind}
-    (h : IsScenario α β ks) (hlen : ks.length = distance α β) :
-    ks.count .fusion = cycleQuotientCount α - componentCount α β ∧
-      ks.count .fission = cycleQuotientCount β - componentCount α β ∧
-      2 * ks.count .blockInterchange + (cycleQuotientCount α - componentCount α β) +
+theorem count_of_length_eq_distance {α β : Perm E} {steps : List (EventKind × Perm E)}
+    (h : IsScenario α steps β) (hlen : steps.length = distance α β) :
+    (steps.map Prod.fst).count .fusion = cycleQuotientCount α - componentCount α β ∧
+      (steps.map Prod.fst).count .fission = cycleQuotientCount β - componentCount α β ∧
+      2 * (steps.map Prod.fst).count .blockInterchange +
+        (cycleQuotientCount α - componentCount α β) +
         (cycleQuotientCount β - componentCount α β) + cycleQuotientCount (β * α⁻¹) =
           Fintype.card E := by
   obtain ⟨l, hl, hβ, hl'⟩ := h.exists_swaps
@@ -580,7 +777,8 @@ theorem count_of_length_eq_distance {α β : Perm E} {ks : List EventKind}
   have h₂ := cycleQuotientCount_le_count_fusion_add h
   have h₃ := cycleQuotientCount_le_count_fission_add h
   have h₄ := two_mul_distance_add α β
-  have h₅ := length_eq_count_add ks
+  have h₅ := length_eq_count_add (steps.map Prod.fst)
+  rw [List.length_map] at h₅
   have h₆ := componentCount_le_left α β
   have h₇ := componentCount_le_right α β
   have h₈ := cycleQuotientCount_le_card (β * α⁻¹)
