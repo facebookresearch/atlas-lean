@@ -64,6 +64,8 @@ Moving the letters across the pairing reverses the word and exchanges `p` and `y
   q-Analogs of Multiple Zeta Values via Rota–Baxter Algebras*, in *Periods in Quantum
   Field Theory and Arithmetic*, Springer Proceedings in Mathematics & Statistics 314
   (2020), pp. 259–292, Theorem 8.3 (SZ duality).
+* The Bradley–Zhao conversion adapts the Schlesinger–Zudilin proofs `eval_tail` and
+  `conversion` in this module.
 -/
 
 open PowerSeries
@@ -168,6 +170,10 @@ public noncomputable def oozQMZVPartial : List ℕ → ℕ → ℚ⟦X⟧
   | [], _ => 1
   | k :: ks, M => ∑ m ∈ Finset.Ioo 0 M, ((1 - X ^ m)⁻¹) ^ k * oozQMZVPartial ks m
 
+/-- **Empty partial OOZ sum.** At any natural cutoff $M$, the partial OOZ sum on the empty index
+is the constant series $1$. -/
+public theorem oozQMZVPartial_nil (M : ℕ) : oozQMZVPartial [] M = 1 := rfl
+
 /-- **Ohno–Okuda–Zudilin q-multiple zeta values.** For an index $(k_1, \dots, k_r)$ of natural
 numbers with $r \ge 1$, the (extended) Ohno–Okuda–Zudilin qMZV is the formal power series in $q$
 over $\mathbb{Q}$
@@ -183,6 +189,15 @@ public noncomputable def oozQMZV : List ℕ → ℚ⟦X⟧
   | [] => 1
   | k :: ks => PowerSeries.mk fun N =>
       coeff N (∑ m ∈ Finset.Ioo 0 (N + 1), X ^ m * ((1 - X ^ m)⁻¹) ^ k * oozQMZVPartial ks m)
+
+/-- **Coefficient of a nonempty OOZ-qMZV.** The coefficient of $q^N$ on an index with first
+entry $k$ and tail $w$ is computed using the first indices $1,\ldots,N$ and the corresponding
+partial sums on $w$. -/
+public theorem coeff_oozQMZV_cons (N k : ℕ) (w : List ℕ) :
+    coeff N (oozQMZV (k :: w)) =
+      coeff N (∑ m ∈ Finset.Ioo 0 (N + 1),
+        X ^ m * ((1 - X ^ m)⁻¹) ^ k * oozQMZVPartial w m) := by
+  simp only [oozQMZV, coeff_mk]
 
 /-- **The OOZ-qMZV of the empty index.** The Ohno–Okuda–Zudilin qMZV of the empty index is $1$:
 $\zeta_q^{\mathrm{OOZ}}(\varnothing) = 1$.
@@ -200,7 +215,7 @@ Article A6, Definition of OOZ-qMZVs. -/
 public theorem coeff_zero_oozQMZV_cons (k : ℕ) (ks : List ℕ) :
     coeff 0 (oozQMZV (k :: ks)) = 0 := by
   have h : Finset.Ioo 0 1 = ∅ := by decide
-  simp [oozQMZV, h]
+  simp [coeff_oozQMZV_cons, h]
 
 /-- **Block indices for Schlesinger–Zudilin qMZVs.** For a list of pairs of natural numbers
 $(k_1, d_1), \dots, (k_r, d_r)$, the block index is the index
@@ -798,7 +813,7 @@ private lemma eval_bz_tail (w : List ℕ) (hw : ∀ a ∈ w, 1 ≤ a) (M : ℕ) 
     Finsupp.linearCombination ℚ (fun v => bzPartial v M) (oozToBZTail w) =
       oozQMZVPartial w M := by
   induction w generalizing M with
-  | nil => simp [oozToBZTail, oozQMZVPartial, bzPartial, qMZVPartial_nil]
+  | nil => simp [oozToBZTail, oozQMZVPartial_nil, bzPartial, qMZVPartial_nil]
   | cons a w ih =>
     obtain ⟨b, rfl⟩ : ∃ b, a = 1 + b := ⟨a - 1, by have := hw a (by simp); omega⟩
     rw [oozToBZTail, eval_blocks bzPartial_cons, oozQMZVPartial]
@@ -852,7 +867,7 @@ public theorem oozQMZV_eq_sum_bzQMZV_oozToBZ (k : List ℕ) (hk : ∀ a ∈ k, 1
   | nil => simp [oozQMZV_nil, oozToBZ_nil, bzPartial, qMZVPartial_nil]
   | cons a w =>
     obtain ⟨b, rfl⟩ : ∃ b, a = 2 + b := ⟨a - 2, by have := hk₁ a (by simp); omega⟩
-    rw [oozQMZV, coeff_mk, oozToBZ, eval_blocks bzPartial_cons]
+    rw [coeff_oozQMZV_cons, oozToBZ, eval_blocks bzPartial_cons]
     congr 1
     apply Finset.sum_congr rfl
     intro m hm
