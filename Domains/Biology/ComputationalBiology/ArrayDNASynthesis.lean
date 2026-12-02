@@ -226,14 +226,14 @@ private theorem get_cycle_mod (l : List α) (h : l ≠ []) (i : ℕ) :
 
 end Cycle
 
-theorem acgt_get_eq_iff (i : ℕ) (a : Base) : acgt.get i = a ↔ i % 4 = a.index := by
+theorem get_acgt_eq_iff (i : ℕ) (a : Base) : acgt.get i = a ↔ i % 4 = a.index := by
   have h : acgt.get i = acgt.get (i % 4) := get_cycle_mod _ _ i
   rw [h]
   have hk : i % 4 < 4 := Nat.mod_lt _ (by norm_num)
   generalize i % 4 = k at hk ⊢
   interval_cases k <;> cases a <;> decide
 
-theorem tgca_get_eq_iff (i : ℕ) (a : Base) : tgca.get i = a ↔ i % 4 = 3 - a.index := by
+theorem get_tgca_eq_iff (i : ℕ) (a : Base) : tgca.get i = a ↔ i % 4 = 3 - a.index := by
   have h : tgca.get i = tgca.get (i % 4) := get_cycle_mod _ _ i
   rw [h]
   have hk : i % 4 < 4 := Nat.mod_lt _ (by norm_num)
@@ -242,8 +242,8 @@ theorem tgca_get_eq_iff (i : ℕ) (a : Base) : tgca.get i = a ↔ i % 4 = 3 - a.
 
 theorem tgca_eq_map_complement : tgca = acgt.map Base.complement := by
   refine Stream'.ext fun i => ?_
-  rw [Stream'.get_map, tgca_get_eq_iff, Base.index_complement]
-  have h := (acgt_get_eq_iff i (acgt.get i)).1 rfl
+  rw [Stream'.get_map, get_tgca_eq_iff, Base.index_complement]
+  have h := (get_acgt_eq_iff i (acgt.get i)).1 rfl
   have := (acgt.get i).index_lt_four
   omega
 
@@ -299,23 +299,23 @@ private theorem synthesisCost_drop_cons (hR : ∀ i a, R.get i = a ↔ i % 4 = p
 end Periodic
 
 theorem exists_sublist_take_acgt (S : List Base) : ∃ m, S <+ acgt.take m :=
-  exists_sublist_take_drop acgt_get_eq_iff Base.index_lt_four S 0
+  exists_sublist_take_drop get_acgt_eq_iff Base.index_lt_four S 0
 
 theorem exists_sublist_take_tgca (S : List Base) : ∃ m, S <+ tgca.take m :=
-  exists_sublist_take_drop (pos := fun b => 3 - b.index) tgca_get_eq_iff (fun _ => by omega) S 0
+  exists_sublist_take_drop (pos := fun b => 3 - b.index) get_tgca_eq_iff (fun _ => by omega) S 0
 
 -- After the first `p` bases of `(ACGT)*`, a base `a` waits `(a.index + 4 - p % 4) % 4 + 1` bases.
 theorem synthesisCost_acgt_drop_cons (p : ℕ) (a : Base) (S : List Base) :
     synthesisCost (acgt.drop p) (a :: S) =
       (a.index + 4 - p % 4) % 4 + 1 + synthesisCost (acgt.drop (a.index + 1)) S :=
-  synthesisCost_drop_cons acgt_get_eq_iff Base.index_lt_four p a S
+  synthesisCost_drop_cons get_acgt_eq_iff Base.index_lt_four p a S
 
 -- After the first `p` bases of `(TGCA)*`, a base `a` waits `(3 - a.index + 4 - p % 4) % 4 + 1`
 -- bases.
 theorem synthesisCost_tgca_drop_cons (p : ℕ) (a : Base) (S : List Base) :
     synthesisCost (tgca.drop p) (a :: S) =
       (3 - a.index + 4 - p % 4) % 4 + 1 + synthesisCost (tgca.drop (3 - a.index + 1)) S :=
-  synthesisCost_drop_cons (pos := fun b => 3 - b.index) tgca_get_eq_iff (fun _ => by omega) p a S
+  synthesisCost_drop_cons (pos := fun b => 3 - b.index) get_tgca_eq_iff (fun _ => by omega) p a S
 
 -- Once a base `b` is printed, the rest `S` of a strand `b :: S` without homopolymers costs
 -- `4 * S.length` under the rests of `(ACGT)*` and `(TGCA)*` together.
