@@ -14,19 +14,8 @@ import Mathlib.Tactic.Ring
 
 namespace MathlibExt.NumberTheory.FiniteSumsFibLucasWanted
 
--- The definitions are exposed and agree with `√5` and Mathlib's golden ratio and its conjugate.
-example : sqrt5 = Real.sqrt 5 := rfl
-
-example : fibAlpha = Real.goldenRatio := rfl
-
-example : fibBeta = Real.goldenConj := rfl
-
--- `α - β = √5` and `α β = -1`.
-example : fibAlpha - fibBeta = sqrt5 :=
-  Real.goldenRatio_sub_goldenConj
-
-example : fibAlpha * fibBeta = -1 :=
-  Real.goldenRatio_mul_goldenConj
+-- Use the public identification of `β` with Mathlib's golden conjugate.
+example : fibBeta = Real.goldenConj := fibBeta_eq_goldenConj
 
 -- The public expansion requires neither falling factorials nor a bound on the derivative order.
 example (m : ℕ) (x : ℝ) :
@@ -42,7 +31,7 @@ example (x : ℝ) :
         (Real.sqrt 5) ^ k * (Nat.choose n k : ℝ) * (Nat.choose 1 n : ℝ) * (bernoulli k : ℝ) *
           ((Nat.fib (n - k + 1) : ℝ) / (n - k + 1 : ℕ)) * x ^ (1 - n) =
       x + (1 - Real.sqrt 5) / 2 := by
-  rw [← add_fibBeta_pow_eq_sum 1 x, pow_one, fibBeta]
+  rw [← add_fibBeta_pow_eq_sum 1 x, pow_one, fibBeta_eq_goldenConj, Real.goldenConj]
 
 -- With `s = m` only the term `n = 0` survives, and the double sum is `m!` for every `x`.
 example (m : ℕ) (x : ℝ) :
@@ -62,5 +51,24 @@ example (x : ℝ) :
           (Nat.descFactorial (2 - n) 1 : ℝ) * x ^ (2 - n - 1) = 2 * x + 1 - Real.sqrt 5 := by
   norm_num [Finset.sum_range_succ, bernoulli_one]
   ring
+
+-- At `m = 1`, the three summands are `1`, `-1`, and `√5`.
+example :
+    ∑ n ∈ Finset.range 2, ∑ k ∈ Finset.range (n + 1),
+        (-2 : ℝ) ^ n * (Real.sqrt 5) ^ k * (Nat.choose n k : ℝ) *
+          (Nat.choose 1 n : ℝ) * (bernoulli k : ℝ) *
+          ((Nat.fib (n - k + 1) : ℝ) / (n - k + 1 : ℕ)) =
+      Real.sqrt 5 := by
+  norm_num [Finset.sum_range_succ, bernoulli_one]
+  ring
+
+-- A client obtains the degree-two identity from the public theorem.
+example :
+    ∑ n ∈ Finset.range 3, ∑ k ∈ Finset.range (n + 1),
+        (-2 : ℝ) ^ n * (Real.sqrt 5) ^ k * (Nat.choose n k : ℝ) *
+          (Nat.choose 2 n : ℝ) * (bernoulli k : ℝ) *
+          ((Nat.fib (n - k + 1) : ℝ) / (n - k + 1 : ℕ)) =
+      (Real.sqrt 5) ^ 2 :=
+  sum_neg_two_pow_bernoulli_fib 2
 
 end MathlibExt.NumberTheory.FiniteSumsFibLucasWanted
