@@ -428,8 +428,8 @@ private theorem composition_boundary_value : triangleInput ≫
     funext n
     change (CochainComplex.mappingCone.inr zeroStep.f).f n ≫
       (CochainComplex.mappingCone.descShortComplex zeroStep).f n = 𝟙 (S.X₁.X n)
-    simp only [CochainComplex.mappingCone.descShortComplex,
-      CochainComplex.mappingCone.inr_f_desc_f, zeroStep, HomologicalComplex.id_f]
+    dsimp only [zeroStep, CochainComplex.mappingCone.descShortComplex]
+    exact CochainComplex.mappingCone.inr_f_desc_f _ _ _ _ n
   have hQ : QF.map zeroStepInr ≫ QF.map zeroStepDesc = 𝟙 (QF.obj S.X₁) := by
     calc
       _ = QF.map (zeroStepInr ≫ zeroStepDesc) := (QF.map_comp _ _).symm
@@ -452,8 +452,12 @@ private theorem composition_boundary_value : triangleInput ≫
         (mappedZeroStepInr ≫ mappedZeroStepDesc) ≫ triangleRecover := by
       simp only [Category.assoc]
     _ = triangleInput ≫ triangleDelta ≫ triangleRecover := by
-      simpa only [Category.id_comp, Category.assoc] using
-        congrArg (fun f => triangleInput ≫ triangleDelta ≫ f ≫ triangleRecover) hmap
+      calc
+        _ = triangleInput ≫ triangleDelta ≫
+            𝟙 ((F.shift (0 : ℤ)).obj (QF.obj S.X₁)) ≫ triangleRecover :=
+          congrArg (fun f => triangleInput ≫ triangleDelta ≫ f ≫ triangleRecover) hmap
+        _ = _ := congrArg (fun f => triangleInput ≫ triangleDelta ≫ f)
+          (Category.id_comp triangleRecover)
     _ = 𝟙 Q := triangle_boundary_value
 
 example : triangleInput ≫
@@ -644,8 +648,12 @@ private theorem completed_boundary_value : completedInput ≫
     _ = triangleInput ≫ (shiftedSourceInv ≫ shiftedSourceHom) ≫ compositionDelta ≫
         compositionRecover := by simp only [Category.assoc]
     _ = triangleInput ≫ compositionDelta ≫ compositionRecover := by
-      simpa only [Category.id_comp, Category.assoc] using
-        congrArg (fun f => triangleInput ≫ f ≫ compositionDelta ≫ compositionRecover) hcancel
+      calc
+        _ = triangleInput ≫ 𝟙 ((F.shift (-1 : ℤ)).obj (QF.obj cone)) ≫
+            compositionDelta ≫ compositionRecover :=
+          congrArg (fun f => triangleInput ≫ f ≫ compositionDelta ≫ compositionRecover) hcancel
+        _ = _ := congrArg (fun f => triangleInput ≫ f ≫ compositionRecover)
+          (Category.id_comp compositionDelta)
     _ = 𝟙 Q := composition_boundary_value
 
 example : completedInput ≫ B.partialTotalSpectralObject.δ fIndex gIndex (-1) 0 (by decide) ≫
