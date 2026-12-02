@@ -42,16 +42,6 @@ namespace MetaMathlibExt
 @[expose] public section
 
 
-/-- **Legal move sequences depend only on the reduction.** Let $A \subseteq \{1, \dots, n\}$ and
-let $p$ be a position of Slow$A$-Nim on $n$ stacks, with reduction $r(p)$. A finite sequence of
-moves, each given by its set of stacks, is legal from $r(p)$ if and only if it is legal from $p$.
-
-Source: Matthieu Dufour and Silvia Heubach, *On the 𝒫-Positions of Some Infinite Families of
-Slow`A`-Nim*, INTEGERS 26 (2026), Article G3, Lemma 1. -/
-public theorem_wanted slowANimLegalSeq_reduction_iff (n : ℕ) (A : Finset ℕ)
-    (hA : A ⊆ Finset.Icc 1 n) (p : Fin n → ℕ) (ss : List (Finset (Fin n))) :
-    SlowANimLegalSeq A (slowANimReduction A p) ss ↔ SlowANimLegalSeq A p ss
-
 /-- **P-positions of Slow $A$-Nim via the playable game graph.** Let $n \in \mathbb{N}$ and
 $A \subseteq \{1, \dots, n\}$. Let $\tilde P$ be a set of P-positions for the moves of the
 playable game graph of Slow$A$-Nim $\mathrm{SN}(n, A)$, whose positions are the reduced
