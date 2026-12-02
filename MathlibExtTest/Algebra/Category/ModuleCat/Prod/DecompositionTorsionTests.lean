@@ -42,19 +42,21 @@ private abbrev A : ModuleCat.{0} K := (ModuleCat.prodEmbeddingFst ℤ ℤ).obj Q
 private abbrev B : ModuleCat.{0} K := (ModuleCat.prodEmbeddingSnd ℤ ℤ).obj Q
 private abbrev M : ModuleCat.{0} K := (ModuleCat.binaryProductLimitCone A B).cone.pt
 
-private def point : M := (1, 3)
-private def firstPoint : M := (1, 0)
-private def secondPoint : M := (0, 3)
+private def point : M := ((1 : ZMod 4), (3 : ZMod 4))
+private def firstPoint : M := ((1 : ZMod 4), (0 : ZMod 4))
+private def secondPoint : M := ((0 : ZMod 4), (3 : ZMod 4))
 
 private theorem first_idempotent_value :
     ProdIdempotent.e ℤ ℤ • point = firstPoint := by
-  change ((1 : ℤ) • (1 : ZMod 4), (0 : ℤ) • (3 : ZMod 4)) = (1, 0)
-  simp
+  have h : ((1 : ℤ) • (1 : ZMod 4), (0 : ℤ) • (3 : ZMod 4)) =
+      ((1 : ZMod 4), (0 : ZMod 4)) := by decide
+  simpa only [ProdIdempotent.e, point, firstPoint] using h
 
 private theorem second_idempotent_value :
     ProdIdempotent.f ℤ ℤ • point = secondPoint := by
-  change ((0 : ℤ) • (1 : ZMod 4), (1 : ℤ) • (3 : ZMod 4)) = (0, 3)
-  simp
+  have h : ((0 : ℤ) • (1 : ZMod 4), (1 : ℤ) • (3 : ZMod 4)) =
+      ((0 : ZMod 4), (3 : ZMod 4)) := by decide
+  simpa only [ProdIdempotent.f, point, secondPoint] using h
 
 private abbrev E := ProdIdempotent.eSubmodule (R := ℤ) (S := ℤ) (M := M)
 private abbrev F := ProdIdempotent.fSubmodule (R := ℤ) (S := ℤ) (M := M)
@@ -71,7 +73,8 @@ private def secondClass : F :=
 
 private def coefficientMap : M →ₗ[K] M where
   toFun x := ((3 : ℤ) • x.1, (2 : ℤ) • x.2)
-  map_add' x y := by ext <;> simp [smul_add]
+  map_add' x y := by
+    apply Prod.ext <;> simp only [smul_add]
   map_smul' r x := by
     rcases r with ⟨r, s⟩
     apply Prod.ext
@@ -82,9 +85,11 @@ private def coefficientMap : M →ₗ[K] M where
 
 private def coefficientHom : M ⟶ M := ModuleCat.ofHom coefficientMap
 
-private theorem coefficient_value : coefficientMap point = ((3 : ZMod 4), 2) := by
-  change ((3 : ℤ) • (1 : ZMod 4), (2 : ℤ) • (3 : ZMod 4)) = (3, 2)
-  norm_num
+private theorem coefficient_value :
+    coefficientMap point = ((3 : ZMod 4), (2 : ZMod 4)) := by
+  have h : ((3 : ℤ) • (1 : ZMod 4), (2 : ℤ) • (3 : ZMod 4)) =
+      ((3 : ZMod 4), (2 : ZMod 4)) := by decide
+  simpa only [coefficientMap, point] using h
 
 private def rawDecomposition := ProdIdempotent.decompEquiv (R := ℤ) (S := ℤ) (M := M)
 private def categoricalDecomposition := ProdIdempotent.prodDecompositionIso M
@@ -117,9 +122,14 @@ private theorem categorical_decomposition_value :
 
 private theorem categorical_reconstruction_value :
     categoricalDecomposition.inv.hom independentlyFormedBiprodPoint = point := by
-  rw [ProdIdempotent.prodDecompositionIso_inv_apply]
-  change ((1 : ZMod 4), 0) + (0, 3) = (1, 3)
-  simp
+  have hcancel : categoricalDecomposition.inv.hom
+      (categoricalDecomposition.hom.hom point) = point := by
+    have h := congrArg (fun f : M ⟶ M => f.hom point)
+      categoricalDecomposition.hom_inv_id
+    exact h
+  have h := congrArg (fun z => categoricalDecomposition.inv.hom z)
+    categorical_decomposition_value
+  exact h.symm.trans hcancel
 
 private def reduction : ℤ →ₗ[ℤ] ZMod 4 :=
   (Int.castAddHom (ZMod 4)).toIntLinearMap
@@ -134,7 +144,7 @@ private theorem reduction_surjective : Function.Surjective reduction := by
 private theorem reduction_has_no_section :
     ¬ ∃ s : ZMod 4 →ₗ[ℤ] ℤ, reduction.comp s = LinearMap.id := by
   rintro ⟨s, hs⟩
-  have hfour : (4 : ℤ) • (1 : ZMod 4) = 0 := by norm_num
+  have hfour : (4 : ℤ) • (1 : ZMod 4) = 0 := by decide
   have hz : (4 : ℤ) * s 1 = 0 := by
     have h := s.map_smul (4 : ℤ) (1 : ZMod 4)
     rw [hfour, map_zero] at h
@@ -142,7 +152,7 @@ private theorem reduction_has_no_section :
   have hs1 : s 1 = 0 := (mul_eq_zero.mp hz).resolve_left (by norm_num)
   have hid := LinearMap.congr_fun hs (1 : ZMod 4)
   simp only [LinearMap.comp_apply, LinearMap.id_apply, hs1, map_zero] at hid
-  norm_num at hid
+  exact zero_ne_one hid
 
 private theorem coefficient_not_flat : ¬ Module.Flat ℤ (ZMod 4) := by
   intro hflat
@@ -150,8 +160,10 @@ private theorem coefficient_not_flat : ¬ Module.Flat ℤ (ZMod 4) := by
   have hregular : IsRegular (4 : ℤ) := IsRegular.of_ne_zero (by norm_num)
   have hinj : IsSMulRegular (ZMod 4) (4 : ℤ) :=
     Module.Flat.isSMulRegular_of_isRegular hregular
-  have hzero : (1 : ZMod 4) = 0 := hinj (by norm_num)
-  norm_num at hzero
+  have hfour : (4 : ℤ) • (1 : ZMod 4) = (4 : ℤ) • (0 : ZMod 4) := by
+    decide
+  have hzero : (1 : ZMod 4) = 0 := hinj hfour
+  exact one_ne_zero hzero
 
 private theorem ambient_not_flat : ¬ Module.Flat K M := by
   intro hflat
@@ -172,12 +184,13 @@ private theorem ambient_not_flat : ¬ Module.Flat K M := by
           (congrArg Prod.snd h)
   have hinj : IsSMulRegular M ((4 : ℤ), (4 : ℤ)) :=
     Module.Flat.isSMulRegular_of_isRegular hregular
-  have hzero : point = 0 := hinj (by
-    change ((4 : ℤ) • (1 : ZMod 4), (4 : ℤ) • (3 : ZMod 4)) = (0, 0)
-    norm_num)
-  have hfirst := congrArg (fun x : M => x.1) hzero
-  change (1 : ZMod 4) = 0 at hfirst
-  norm_num at hfirst
+  have hfour : ((4 : ℤ) • (1 : ZMod 4), (4 : ℤ) • (3 : ZMod 4)) =
+      ((0 : ZMod 4), (0 : ZMod 4)) := by decide
+  have hzero : point = 0 := hinj (by simpa only [point] using hfour)
+  have hfirst : (1 : ZMod 4) = 0 := by
+    have h := congrArg (fun x : M => (x.1 : ZMod 4)) hzero
+    simpa only [point] using h
+  exact one_ne_zero hfirst
 
 example : ProdIdempotent.e ℤ ℤ • point = firstPoint := first_idempotent_value
 
@@ -185,22 +198,23 @@ example : ProdIdempotent.f ℤ ℤ • point = secondPoint := second_idempotent_
 
 example : firstClass ≠ 0 := by
   intro h
-  have hv := congrArg (fun x : E => (x : M).1) h
-  change (1 : ZMod 4) = 0 at hv
-  norm_num at hv
+  have hv := congrArg (fun x : E => ((x : M).1 : ZMod 4)) h
+  have hfirst : (1 : ZMod 4) = 0 := by
+    simpa only [firstClass, firstPoint, Submodule.coe_zero] using hv
+  exact one_ne_zero hfirst
 
 example : secondClass ≠ 0 := by
   intro h
-  have hv := congrArg (fun x : F => (x : M).2) h
-  change (3 : ZMod 4) = 0 at hv
-  norm_num at hv
+  have hv := congrArg (fun x : F => ((x : M).2 : ZMod 4)) h
+  have hsecond : (3 : ZMod 4) = 0 := by
+    simpa only [secondClass, secondPoint, Submodule.coe_zero] using hv
+  exact (by decide : (3 : ZMod 4) ≠ 0) hsecond
 
 example : rawDecomposition point = (firstClass, secondClass) := raw_decomposition_value
 
 example : rawDecomposition.symm (firstClass, secondClass) = point := by
-  rw [ProdIdempotent.decompEquiv_symm_apply]
-  change ((1 : ZMod 4), 0) + (0, 3) = (1, 3)
-  simp
+  exact (congrArg rawDecomposition.symm raw_decomposition_value).symm.trans
+    (rawDecomposition.symm_apply_apply point)
 
 example : categoricalDecomposition.hom.hom point = independentlyFormedBiprodPoint :=
   categorical_decomposition_value
@@ -208,25 +222,29 @@ example : categoricalDecomposition.hom.hom point = independentlyFormedBiprodPoin
 example : categoricalDecomposition.inv.hom independentlyFormedBiprodPoint = point :=
   categorical_reconstruction_value
 
-example : coefficientMap point = ((3 : ZMod 4), 2) := coefficient_value
+example : coefficientMap point = ((3 : ZMod 4), (2 : ZMod 4)) := coefficient_value
 
 example : coefficientMap ≠ LinearMap.id := by
   intro h
   have hv := LinearMap.congr_fun h point
-  rw [coefficient_value] at hv
-  change ((3 : ZMod 4), 2) = (1, 3) at hv
-  have hfirst := congrArg Prod.fst hv
-  norm_num at hfirst
+  have hvalues : ((3 : ZMod 4), (2 : ZMod 4)) =
+      ((1 : ZMod 4), (3 : ZMod 4)) := by
+    calc
+      _ = coefficientMap point := coefficient_value.symm
+      _ = point := hv
+      _ = _ := rfl
+  have hfirst : (3 : ZMod 4) = 1 := congrArg Prod.fst hvalues
+  exact (by decide : (3 : ZMod 4) ≠ 1) hfirst
 
 example : (ProdIdempotent.map_eSubmodule coefficientMap firstClass : M).1 =
     (3 : ZMod 4) := by
-  change (3 : ℤ) • (1 : ZMod 4) = 3
-  norm_num
+  have h : (3 : ℤ) • (1 : ZMod 4) = (3 : ZMod 4) := by decide
+  simpa only [ProdIdempotent.map_eSubmodule, coefficientMap, firstClass, firstPoint] using h
 
 example : (ProdIdempotent.map_fSubmodule coefficientMap secondClass : M).2 =
     (2 : ZMod 4) := by
-  change (2 : ℤ) • (3 : ZMod 4) = 2
-  norm_num
+  have h : (2 : ℤ) • (3 : ZMod 4) = (2 : ZMod 4) := by decide
+  simpa only [ProdIdempotent.map_fSubmodule, coefficientMap, secondClass, secondPoint] using h
 
 example : (ProdIdempotent.eComponentFunctor.map coefficientHom).hom firstClass =
     ProdIdempotent.map_eSubmodule_R coefficientMap firstClass := rfl
