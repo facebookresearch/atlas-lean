@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import PhyslibExt.Chemistry.FiniteEnsembles
 
 /-!
 # Singlet fraction of an equilibrated singlet–triplet pair
@@ -19,9 +19,9 @@ fraction. With the convention `ΔE = E(S₁) − E(T₁)`, a positive gap suppre
 The conditioning does not require other levels to be empty. Equilibration is assumed, not
 proved by a kinetic model; the fraction is a population, not a radiative rate.
 
-The formula extends to all real arguments by totalized division. In particular, its value at
-`T = 0` is `1 / 4`, not the low-temperature limit for a positive gap. The inverted-gap results
-are mathematical consequences of the formula, not observations from a positive-gap screen.
+The formula extends to all real arguments by totalized division. Its value at `T = 0` is `1 / 4`.
+In contrast, for fixed `ΔE > 0` and `k_B > 0` the limit as `T → 0⁺` is zero. The inverted-gap
+results are mathematical consequences of the formula, not observations from a positive-gap screen.
 
 Reference: R. Gómez-Bombarelli et al., *Nature Materials* **15** (2016), 1120–1127,
 p. 1122, Eq. (1), population factor in the pre-equilibrium model,
@@ -56,15 +56,19 @@ theorem singletWeight_div_partition (E_S E_T k_B T : ℝ) (h : k_B * T ≠ 0) :
   apply (div_eq_div_iff (by positivity) (by positivity)).2
   linear_combination 3 * weights
 
-/-- With `k_B * T ≠ 0`, let sublevel `0` have energy `E_S` and the other three sublevels have
-energy `E_T`. The singlet weight divided by the sum over all four is `singletFraction` at
-`E_S − E_T`; the threefold multiplier thus counts states, not energy levels. -/
-theorem singletWeight_div_sum_four (E_S E_T k_B T : ℝ) (h : k_B * T ≠ 0) :
-    Real.exp (-E_S / (k_B * T)) /
-        (∑ i : Fin 4, Real.exp (-(if i = 0 then E_S else E_T) / (k_B * T))) =
-      singletFraction (E_S - E_T) k_B T := by
-  rw [← singletWeight_div_partition E_S E_T k_B T h, Fin.sum_univ_four]
-  norm_num
+/-- For `k_B * T ≠ 0`, the canonical weight of state `0` in a four-state ensemble with energies
+`(E_S, E_T, E_T, E_T)` and inverse temperature `1 / (k_B * T)` is `singletFraction` at `E_S − E_T`.
+When `k_B > 0` and `T > 0`, this is the conditional equilibrium population of the singlet; the
+factor three counts degenerate triplet sublevels rather than distinct energies. -/
+theorem boltzmannProb_singlet (E_S E_T k_B T : ℝ) (h : k_B * T ≠ 0) :
+    Chemistry.FiniteEnsembles.boltzmannProb (![E_S, E_T, E_T, E_T] : Fin 4 → ℝ)
+        (1 / (k_B * T)) 0 = singletFraction (E_S - E_T) k_B T := by
+  let w (E : ℝ) := Real.exp (-(1 / (k_B * T)) * E)
+  have weight (E : ℝ) : w E = Real.exp (-E / (k_B * T)) := congrArg Real.exp (by ring)
+  rw [Chemistry.FiniteEnsembles.boltzmannProb, Chemistry.FiniteEnsembles.partitionFunction,
+    Fin.sum_univ_four, ← singletWeight_div_partition E_S E_T k_B T h]
+  change w E_S / (w E_S + w E_T + w E_T + w E_T) = _
+  rw [weight, weight]
   ring
 
 /-- For all real inputs, including zero temperature in the total extension, the singlet
@@ -77,8 +81,8 @@ theorem singletFraction_mem_Ioo (ΔE k_B T : ℝ) : singletFraction ΔE k_B T �
     rw [one_mul]
     exact lt_add_of_pos_right _ (by positivity)
 
-/-- For any real `k_B` and `T`, a zero gap gives equal weights to all four sublevels and the
-formula gives `1 / 4`. -/
+/-- At zero gap, the formula gives `1 / 4` for all real `k_B` and `T`. When `k_B > 0` and
+`T > 0`, the four equally weighted sublevels have equal conditional equilibrium populations. -/
 @[simp] theorem singletFraction_zero_gap (k_B T : ℝ) : singletFraction 0 k_B T = 1 / 4 := by
   norm_num [singletFraction]
 
@@ -98,7 +102,8 @@ theorem singletFraction_lt_quarter {ΔE k_B T : ℝ} (hΔ : 0 < ΔE) (hk : 0 < k
     singletFraction ΔE k_B T < 1 / 4 := by
   simpa using singletFraction_strictAnti_gap hk hT hΔ
 
-/-- For an inverted (negative) gap and positive `k_B` and `T`, the fraction exceeds `1 / 4`. -/
+/-- For an inverted (negative) gap and positive `k_B` and `T`, the fraction exceeds `1 / 4`.
+This is a consequence of the formula outside the positive-gap regime of the screening study. -/
 theorem quarter_lt_singletFraction {ΔE k_B T : ℝ} (hΔ : ΔE < 0) (hk : 0 < k_B) (hT : 0 < T) :
     1 / 4 < singletFraction ΔE k_B T := by
   simpa using singletFraction_strictAnti_gap hk hT hΔ
