@@ -8,8 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Combinatorics.Enumerative.RectangularTorusHalfTurnEvenEven
 public import MathlibExt.Combinatorics.Enumerative.SquareGridQuarterTurnOdd
+import MathlibExt.Combinatorics.Enumerative.RectangularTorusHalfTurnEvenEven
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Dynamics.PeriodicPts.Lemmas
 import Mathlib.GroupTheory.GroupAction.Period
@@ -31,7 +31,7 @@ by the corresponding power of the tile permutation `σ`, where `σ ^ 4 = 1`.
   Journal of Integer Sequences 27 (2024), Article 24.6.1, pp. 1–35, Lemma 25 (pp. 16–17) and
   Theorem 20 (p. 12) and Theorem 39, Equation (42b) (pp. 26–28).
   <https://cs.uwaterloo.ca/journals/JIS/VOL27/Kagey/kagey6.pdf>
-* The cycle coloring uses `OddQuarterTurn.tilingsCongr` from
+* The cycle coloring uses `fixedTilingsCongr` from
   `MathlibExt.Combinatorics.Enumerative.SquareGridQuarterTurnOdd` and extends that module's
   propagation of a seed color along a cycle to arbitrary positive cycle lengths.
 -/
@@ -137,7 +137,7 @@ private noncomputable def tilingSeeds {A T : Type*} [Finite A]
     (f : Equiv.Perm A) (σ : Equiv.Perm T) :
     {F : A → T // ∀ c, F (f c) = σ (F c)} ≃
       (∀ q : Orbit f, {t : T // (σ ^ period f q) t = t}) :=
-  (OddQuarterTurn.tilingsCongr (boardEquiv f) _ _ (boardEquiv_step f) σ).symm.trans
+  (fixedTilingsCongr (boardEquiv f) _ _ (boardEquiv_step f) σ).symm.trans
     ((splitColors σ).trans
       (Equiv.piCongrRight fun q => cycleColors σ (period_pos f q)))
 
@@ -328,7 +328,7 @@ private theorem card_fix_shiftedTurn (n : ℕ) [NeZero n] (hn : Even n) (a b : Z
         have hy : x + a = y := congrArg Prod.snd h
         exact Subtype.ext (Prod.ext rfl hy)
       right_inv := fun _ => Subtype.ext rfl }
-  exact (Fintype.card_congr e).trans (card_reflection_fixed n hn (a + b))
+  exact (Fintype.card_congr e).trans (card_reflection_shift_solutions_even n hn (a + b))
 
 private theorem odd_residue_iff (n : ℕ) [NeZero n] (h : 2 ∣ n) (x : ZMod n) :
     Odd x.val ↔ ZMod.castHom h (ZMod 2) x = 1 := by
@@ -353,8 +353,8 @@ private theorem card_fix_shiftedTurn_sq (n : ℕ) [NeZero n] (hn : Even n) (a b 
   have hp : Odd (b - a).val ↔ Odd (a + b).val := by
     rw [odd_residue_iff n hd, odd_residue_iff n hd, map_sub, map_add, sub_eq_add_neg,
       ZMod.neg_eq_self_mod_two, add_comm (ZMod.castHom hd (ZMod 2) b)]
-  rw [Fintype.card_congr e, Fintype.card_prod, card_reflection_fixed n hn,
-    card_reflection_fixed n hn]
+  rw [Fintype.card_congr e, Fintype.card_prod, card_reflection_shift_solutions_even n hn,
+    card_reflection_shift_solutions_even n hn]
   by_cases h : Odd (a + b).val
   · simp [h, hp.mpr h]
   · simp [h, hp]
@@ -362,18 +362,6 @@ private theorem card_fix_shiftedTurn_sq (n : ℕ) [NeZero n] (hn : Even n) (a b 
 end EvenTorusQuarterTurn
 
 open EvenTorusQuarterTurn
-
-/-- **Enumerating fixed tilings for a shifted quarter-turn.** For a positive side length `n`, a
-finite type `T` of tiles with decidable equality, shifts `a, b : ZMod n` and a tile permutation
-`σ`, the number of tilings fixed by the quarter-turn after the shift is the number of maps
-`F : ZMod n × ZMod n → T` with `F (-1 - (y + b), x + a) = σ (F (x, y))` for every cell
-`(x, y)`. -/
-public theorem fixedTilingCount_shiftedQuarterTurn_eq_card_filter {T : Type*} [Fintype T]
-    [DecidableEq T] (n : ℕ) [NeZero n] (a b : ZMod n) (σ : Equiv.Perm T) :
-    fixedTilingCount (fun c => cellR n (c.1 + a, c.2 + b)) σ =
-      (Finset.univ.filter fun F : ZMod n × ZMod n → T =>
-        ∀ c : ZMod n × ZMod n, F (-1 - (c.2 + b), c.1 + a) = σ (F c)).card :=
-  Fintype.card_subtype _
 
 /-- **Fixed tilings for a single shifted quarter-turn on an even square torus.** For positive
 even `n`, shifts `a,b : ZMod n` and a tile permutation `σ` with `σ ^ 4 = 1`, the count is
@@ -386,8 +374,7 @@ public theorem fixedTilingCount_shiftedQuarterTurn_even {T : Type*} [Fintype T] 
       if Odd (a + b).val then
         Fintype.card T ^ ((n ^ 2 - 4) / 4) * tileFixedCount σ 1 ^ 2 * tileFixedCount σ 2
       else Fintype.card T ^ (n ^ 2 / 4) := by
-  rw [fixedTilingCount_shiftedQuarterTurn_eq_card_filter]
-  rw [← Fintype.card_subtype]
+  unfold fixedTilingCount
   change Fintype.card {F : ZMod n × ZMod n → T // ∀ c,
     F (shiftedTurn n a b c) = σ (F c)} = _
   rw [fixed_count_of_order_four _ (shiftedTurn_four n a b) σ hσ,
@@ -403,10 +390,10 @@ private theorem sum_shift_parities (n : ℕ) [NeZero n] (hn : Even n) (a : ZMod 
   have h := Finset.card_filter_add_card_filter_not
     (s := (Finset.univ : Finset (ZMod n))) (fun b => Odd b.val)
   have hn2 := Nat.mul_div_cancel' (even_iff_two_dvd.mp hn)
-  simp only [card_odd_shifts n hn, Finset.card_univ, ZMod.card] at h
+  simp only [ZMod.card_filter_odd_val n hn, Finset.card_univ, ZMod.card] at h
   have hnot : (Finset.univ.filter fun b : ZMod n => ¬ Odd b.val).card = n / 2 := by omega
   rw [hsum, Finset.sum_ite, Finset.sum_const, Finset.sum_const, nsmul_eq_mul, nsmul_eq_mul,
-    Nat.cast_id, Nat.cast_id, card_odd_shifts n hn, hnot, Nat.mul_add]
+    Nat.cast_id, Nat.cast_id, ZMod.card_filter_odd_val n hn, hnot, Nat.mul_add]
 
 /-- **Square-torus fixed points of the rotation $r$, even $n$.** Let $n$ be an even positive
 integer, let $T$ be a finite set of tile designs, and let $\sigma$ be a permutation of $T$ with
