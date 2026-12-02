@@ -22,19 +22,43 @@ while firms below the threshold do not serve $j$.
 
 **Proof.** Since $0 < \sigma_h - 1 < \gamma_h$ and $\sigma_h > 1$, each term of $A$ is less than $\mu_h$, so $0 \le A < \sum_h\mu_h \le 1$.
 
-*Profits are a fixed share of sales.* Fix $h$ (and drop it), $k$, $l$ and $P_l > 0$, and let $\bar\varphi = \bar\varphi_{kl} \ge 1$. By the [threshold page](export-productivity-threshold.md), $x_{kl}(\varphi)$ is a constant times $\varphi^{\sigma-1}$ and $x_{kl}(\bar\varphi) = \sigma f_{kl}$, so $x_{kl}(\varphi) = \sigma f_{kl}(\varphi/\bar\varphi)^{\sigma-1}$. With $\int_{\bar\varphi}^\infty\varphi^{\sigma-1}dG = \frac{\gamma}{\gamma-\sigma+1}\bar\varphi^{\sigma-1-\gamma}$ (computed on the [price-index page](equilibrium-price-index.md)) and $\int_{\bar\varphi}^\infty dG = \bar\varphi^{-\gamma}$,
+*Profits are a fixed share of sales.* Fix $h$ (and drop it), $k$, $l$ and $P_l > 0$, and let $\bar\varphi = \bar\varphi_{kl} \ge 1$. By the [threshold page](export-productivity-threshold.md), $x_{kl}(\varphi)$ is a constant times $\varphi^{\sigma-1}$ and $x_{kl}(\bar\varphi) = \sigma f_{kl}$, so $x_{kl}(\varphi) = \sigma f_{kl}(\varphi/\bar\varphi)^{\sigma-1}$. With
+
+$$\int_{\bar\varphi}^\infty\varphi^{\sigma-1}dG = \frac{\gamma}{\gamma-\sigma+1}\bar\varphi^{\sigma-1-\gamma}$$
+
+(computed on the [price-index page](equilibrium-price-index.md)) and $\int_{\bar\varphi}^\infty dG = \bar\varphi^{-\gamma}$,
 
 $$S_{kl} := \int_{\bar\varphi}^\infty x_{kl}\,dG = \frac{\sigma\gamma}{\gamma-\sigma+1}f_{kl}\bar\varphi^{-\gamma}, \qquad \int_{\bar\varphi}^\infty\pi_{kl}\,dG = \frac{S_{kl}}{\sigma} - f_{kl}\bar\varphi^{-\gamma} = \frac{\sigma-1}{\sigma\gamma}S_{kl}.$$
 
-*Sales exhaust sectoral spending.* If $P_l$ is consistent with selection, then by the threshold page $x_{kl}(\varphi) = \mu Y_lP_l^{\sigma-1}p_{kl}(\varphi)^{1-\sigma}$, so $\sum_k w_kL_kS_{kl} = \mu Y_lP_l^{\sigma-1}\cdot P_l^{1-\sigma} = \mu Y_l$ by the defining equation of $P_l$.
+*Sales exhaust sectoral spending.* If $P_l$ is consistent with selection, then by the threshold page $x_{kl}(\varphi) = \mu Y_lP_l^{\sigma-1}p_{kl}(\varphi)^{1-\sigma}$, so
 
-*The dividend.* Hence, for any $\pi \ge 0$ with its price indices, world profits are $\sum_h\frac{\sigma_h-1}{\sigma_h\gamma_h}\sum_l\mu_hY_l = AY = A(1 + \pi)\sum_nw_nL_n$, and the dividend condition reads $\pi = A(1 + \pi)$, whose only solution is $\pi = \lambda_5$. So every equilibrium has $\pi = \lambda_5$ and $Y_k = (1 + \lambda_5)w_kL_k$.
+$$\sum_k w_kL_kS_{kl} = \mu Y_lP_l^{\sigma-1}\cdot P_l^{1-\sigma} = \mu Y_l$$
+
+by the defining equation of $P_l$.
+
+*The dividend.* Hence, for any $\pi \ge 0$ with its price indices, world profits are
+
+$$\sum_h\frac{\sigma_h-1}{\sigma_h\gamma_h}\sum_l\mu_hY_l = AY = A(1 + \pi)\sum_nw_nL_n,$$
+
+and the dividend condition reads $\pi = A(1 + \pi)$, whose only solution is $\pi = \lambda_5$. So every equilibrium has $\pi = \lambda_5$ and $Y_k = (1 + \lambda_5)w_kL_k$.
 
 *Thresholds and sales.* With $\pi = \lambda_5$, the [price-index page](equilibrium-price-index.md) gives $P^h_j = \lambda_2Y_j^{1/\gamma - 1/(\sigma-1)}\theta_j$, provided the thresholds at these prices are at least $1$. Substituting into the threshold formula,
 
 $$\bar\varphi_{ij} = \lambda_1\Bigl(\frac{f_{ij}}{Y_j}\Bigr)^{1/(\sigma-1)}\frac{w_i\tau_{ij}}{\lambda_2Y_j^{1/\gamma-1/(\sigma-1)}\theta_j} = \frac{\lambda_1}{\lambda_2Y^{1/\gamma}}\Bigl(\frac{Y}{Y_j}\Bigr)^{1/\gamma}\frac{w_i\tau_{ij}}{\theta_j}f_{ij}^{1/(\sigma-1)},$$
 
-and $\bigl(\lambda_1/(\lambda_2Y^{1/\gamma})\bigr)^{\gamma} = \lambda_1^\gamma/(\lambda_2^\gamma Y) = \frac{\sigma}{\mu}\frac{\gamma}{\gamma-\sigma+1}\frac{1}{1+\lambda_5} = \lambda_4^\gamma$, using $\lambda_1^\gamma = (\sigma/\mu)^{\gamma/(\sigma-1)}(\sigma/(\sigma-1))^\gamma$. So the thresholds are the displayed numbers, which are at least $1$ by hypothesis; this makes the prices $P^h_j$ consistent with selection, and by the price-index page they are the only ones. Then $x_{ij}(\varphi) = \sigma f_{ij}(\varphi/\bar\varphi_{ij})^{\sigma-1} = \sigma\lambda_4^{1-\sigma}(Y_j/Y)^{(\sigma-1)/\gamma}(\theta_j/(w_i\tau_{ij}))^{\sigma-1}\varphi^{\sigma-1}$ for $\varphi \ge \bar\varphi_{ij}$, and firms below the threshold make losses in $j$ by the threshold page. Conversely, $\pi = \lambda_5$ with these price indices satisfies the dividend condition by the computation above, so it is an equilibrium, and it is the only one.
+and
+
+$$\bigl(\lambda_1/(\lambda_2Y^{1/\gamma})\bigr)^{\gamma} = \lambda_1^\gamma/(\lambda_2^\gamma Y) = \frac{\sigma}{\mu}\frac{\gamma}{\gamma-\sigma+1}\frac{1}{1+\lambda_5} = \lambda_4^\gamma,$$
+
+using
+
+$$\lambda_1^\gamma = (\sigma/\mu)^{\gamma/(\sigma-1)}(\sigma/(\sigma-1))^\gamma.$$
+
+So the thresholds are the displayed numbers, which are at least $1$ by hypothesis; this makes the prices $P^h_j$ consistent with selection, and by the price-index page they are the only ones. Then
+
+$$x_{ij}(\varphi) = \sigma f_{ij}(\varphi/\bar\varphi_{ij})^{\sigma-1} = \sigma\lambda_4^{1-\sigma}(Y_j/Y)^{(\sigma-1)/\gamma}(\theta_j/(w_i\tau_{ij}))^{\sigma-1}\varphi^{\sigma-1}$$
+
+for $\varphi \ge \bar\varphi_{ij}$, and firms below the threshold make losses in $j$ by the threshold page. Conversely, $\pi = \lambda_5$ with these price indices satisfies the dividend condition by the computation above, so it is an equilibrium, and it is the only one.
 
 ## Depends on
 

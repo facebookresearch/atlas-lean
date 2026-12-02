@@ -8,7 +8,11 @@ $$\frac{f_i}{\delta}\int_{\varphi_i^*}^\infty \Bigl[\Bigl(\frac{\varphi}{\varphi
 
 and this equation has exactly one solution. So the cutoff depends only on $f_i$, $f_{ei}$, $\delta$, $\sigma$ and $g$: neither on factor rewards nor on the trade regime.
 
-**Proof.** In either regime revenue has the form $r_i(\varphi) = \kappa\varphi^{\sigma-1}$ for a constant $\kappa > 0$, and the zero-profit condition $r_i(\varphi_i^*) = \sigma f_i c_i$, with $c_i = w_S^{\beta_i}w_L^{1-\beta_i}$, gives $\pi_i(\varphi) = f_ic_i[(\varphi/\varphi_i^*)^{\sigma-1} - 1]$ for $\varphi \ge \varphi_i^*$. Hence $[1 - G(\varphi_i^*)]\bar\pi_i = \int_{\varphi_i^*}^\infty \pi_i \, dG = f_ic_iJ(\varphi_i^*)$, with $J$ as on the page on the [unique survival cutoff](../heterogeneous-firms-and-selection/unique-survival-cutoff.md), and free entry becomes $f_iJ(\varphi_i^*)/\delta = f_{ei}$ after cancelling $c_i$. By that page, applied with $f = f_i$ and $f_E = \delta f_{ei}$, the equation $f_iJ(\varphi^*) = \delta f_{ei}$ has exactly one solution.
+**Proof.** In either regime revenue has the form $r_i(\varphi) = \kappa\varphi^{\sigma-1}$ for a constant $\kappa > 0$, and the zero-profit condition $r_i(\varphi_i^*) = \sigma f_i c_i$, with $c_i = w_S^{\beta_i}w_L^{1-\beta_i}$, gives $\pi_i(\varphi) = f_ic_i[(\varphi/\varphi_i^*)^{\sigma-1} - 1]$ for $\varphi \ge \varphi_i^*$. Hence
+
+$$[1 - G(\varphi_i^*)]\bar\pi_i = \int_{\varphi_i^*}^\infty \pi_i \, dG = f_ic_iJ(\varphi_i^*),$$
+
+with $J$ as on the page on the [unique survival cutoff](../heterogeneous-firms-and-selection/unique-survival-cutoff.md), and free entry becomes $f_iJ(\varphi_i^*)/\delta = f_{ei}$ after cancelling $c_i$. By that page, applied with $f = f_i$ and $f_E = \delta f_{ei}$, the equation $f_iJ(\varphi^*) = \delta f_{ei}$ has exactly one solution.
 
 ## Depends on
 

@@ -1,6 +1,10 @@
 # Sectoral labor supply with Fréchet abilities
 
-In the [multi-sector Ricardian trade model with Roy labor supply](ricardian-roy-trade-model.md), fix a country $i$, a group $g$ and wages $w_{is} > 0$, and put $\Phi_{ig} = \bigl(\sum_k A_{igk} w_{ik}^{\kappa_{ig}}\bigr)^{1/\kappa_{ig}}$ and $\xi_{ig} = \Gamma(1 - 1/\kappa_{ig})$.
+In the [multi-sector Ricardian trade model with Roy labor supply](ricardian-roy-trade-model.md), fix a country $i$, a group $g$ and wages $w_{is} > 0$, and put
+
+$$\Phi_{ig} = \bigl(\sum_k A_{igk} w_{ik}^{\kappa_{ig}}\bigr)^{1/\kappa_{ig}}$$
+
+and $\xi_{ig} = \Gamma(1 - 1/\kappa_{ig})$.
 
 **Theorem.**
 
@@ -12,7 +16,11 @@ In the [multi-sector Ricardian trade model with Roy labor supply](ricardian-roy-
 
 $$\Pr\bigl[Y \le x \text{ and } s \text{ is chosen}\bigr] = \int_0^x \prod_{k \ne s} e^{-a_k y^{-\kappa}} \, d\bigl(e^{-a_s y^{-\kappa}}\bigr) = \frac{a_s}{\Phi_{ig}^{\kappa}} e^{-\Phi_{ig}^{\kappa} x^{-\kappa}},$$
 
-so sector $s$ is chosen with probability $\pi_{igs} = a_s/\Phi_{ig}^{\kappa}$, and conditionally on that choice $Y$ has the Fréchet law $e^{-\Phi_{ig}^{\kappa} x^{-\kappa}}$, whose mean is $\Phi_{ig}\Gamma(1 - 1/\kappa) = \xi_{ig}\Phi_{ig}$ (finite as $\kappa > 1$; substitute $u = \Phi_{ig}^{\kappa} y^{-\kappa}$ in Euler's integral). Hence $w_{is} Z_{igs} = L_{ig} E[Y \, \mathbf 1\{s \text{ chosen}\}] = \xi_{ig}\Phi_{ig}\pi_{igs}L_{ig}$, which is part 2, and part 3 follows by dividing and summing over $s$.
+so sector $s$ is chosen with probability $\pi_{igs} = a_s/\Phi_{ig}^{\kappa}$, and conditionally on that choice $Y$ has the Fréchet law $e^{-\Phi_{ig}^{\kappa} x^{-\kappa}}$, whose mean is $\Phi_{ig}\Gamma(1 - 1/\kappa) = \xi_{ig}\Phi_{ig}$ (finite as $\kappa > 1$; substitute $u = \Phi_{ig}^{\kappa} y^{-\kappa}$ in Euler's integral). Hence
+
+$$w_{is} Z_{igs} = L_{ig} E[Y \, \mathbf 1\{s \text{ chosen}\}] = \xi_{ig}\Phi_{ig}\pi_{igs}L_{ig},$$
+
+which is part 2, and part 3 follows by dividing and summing over $s$.
 
 ## Depends on
 

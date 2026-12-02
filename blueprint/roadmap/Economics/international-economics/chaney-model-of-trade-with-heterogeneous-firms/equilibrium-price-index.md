@@ -4,7 +4,11 @@ In [Chaney's multi-country model of trade with heterogeneous firms](chaney-model
 
 $$P_j^{1-\sigma} = \sum_{k=1}^{N} w_kL_k\int_{\bar\varphi_{kj}}^{\infty}\Bigl(\frac{\sigma}{\sigma-1}\frac{w_k\tau_{kj}}{\varphi}\Bigr)^{1-\sigma}dG(\varphi), \qquad G(\varphi) = 1 - \varphi^{-\gamma}\ (\varphi \ge 1),$$
 
-where $\bar\varphi_{kj} = \lambda_1(f_{kj}/Y_j)^{1/(\sigma-1)}w_k\tau_{kj}/P_j$ are the [export productivity thresholds](export-productivity-threshold.md) at $(Y_j, P_j)$, and these thresholds all satisfy $\bar\varphi_{kj} \ge 1$ (the model's assumption that trade barriers are high).
+where
+
+$$\bar\varphi_{kj} = \lambda_1(f_{kj}/Y_j)^{1/(\sigma-1)}w_k\tau_{kj}/P_j$$
+
+are the [export productivity thresholds](export-productivity-threshold.md) at $(Y_j, P_j)$, and these thresholds all satisfy $\bar\varphi_{kj} \ge 1$ (the model's assumption that trade barriers are high).
 
 **Theorem.** Define the remoteness index $\theta_j > 0$ of $j$ by
 
@@ -24,15 +28,25 @@ Applying this with $a = \bar\varphi_{kj} \ge 1$, the defining equation becomes
 
 $$P_j^{1-\sigma} = \Bigl(\frac{\sigma}{\sigma-1}\Bigr)^{1-\sigma}\frac{\gamma}{\gamma-\sigma+1}\sum_k w_kL_k(w_k\tau_{kj})^{1-\sigma}\bar\varphi_{kj}^{-(\gamma-\sigma+1)}.$$
 
-Substituting $\bar\varphi_{kj}^{-(\gamma-\sigma+1)} = \lambda_1^{-(\gamma-\sigma+1)}(f_{kj}/Y_j)^{-(\gamma-\sigma+1)/(\sigma-1)}(w_k\tau_{kj})^{-(\gamma-\sigma+1)}P_j^{\gamma-\sigma+1}$ and $w_kL_k = Y_k/(1 + \pi)$, and using $(\gamma - \sigma + 1)/(\sigma - 1) = \gamma/(\sigma-1) - 1$, gives
+Substituting
+
+$$\bar\varphi_{kj}^{-(\gamma-\sigma+1)} = \lambda_1^{-(\gamma-\sigma+1)}(f_{kj}/Y_j)^{-(\gamma-\sigma+1)/(\sigma-1)}(w_k\tau_{kj})^{-(\gamma-\sigma+1)}P_j^{\gamma-\sigma+1}$$
+
+and $w_kL_k = Y_k/(1 + \pi)$, and using $(\gamma - \sigma + 1)/(\sigma - 1) = \gamma/(\sigma-1) - 1$, gives
 
 $$P_j^{1-\sigma} = C\,P_j^{\gamma-\sigma+1}\,Y_j^{\gamma/(\sigma-1) - 1}\,\frac{Y}{1+\pi}\,\theta_j^{-\gamma}, \qquad C = \Bigl(\frac{\sigma}{\sigma-1}\Bigr)^{1-\sigma}\frac{\gamma}{\gamma-\sigma+1}\lambda_1^{-(\gamma-\sigma+1)}.$$
 
-For $P_j > 0$ this is equivalent to $P_j^{-\gamma} = C\,Y_j^{\gamma/(\sigma-1)-1}\,Y\theta_j^{-\gamma}/(1 + \pi)$, whose right side is a positive constant. So a price index consistent with selection solves this equation, which has exactly one positive solution,
+For $P_j > 0$ this is equivalent to
+
+$$P_j^{-\gamma} = C\,Y_j^{\gamma/(\sigma-1)-1}\,Y\theta_j^{-\gamma}/(1 + \pi),$$
+
+whose right side is a positive constant. So a price index consistent with selection solves this equation, which has exactly one positive solution,
 
 $$P_j = \Bigl(\frac{1+\pi}{CY}\Bigr)^{1/\gamma}Y_j^{-(\gamma-\sigma+1)/(\gamma(\sigma-1))}\theta_j,$$
 
-and $-(\gamma-\sigma+1)/(\gamma(\sigma-1)) = 1/\gamma - 1/(\sigma-1)$. Conversely, if the thresholds at this $P_j$ are all at least $1$, the computation above applies to it and runs backwards, so it satisfies the defining equation and is consistent with selection; if some threshold is below $1$, it is not one, by definition. Finally, with $\lambda_1^{\gamma-\sigma+1} = (\sigma/\mu)^{(\gamma-\sigma+1)/(\sigma-1)}(\sigma/(\sigma-1))^{\gamma-\sigma+1}$,
+and $-(\gamma-\sigma+1)/(\gamma(\sigma-1)) = 1/\gamma - 1/(\sigma-1)$. Conversely, if the thresholds at this $P_j$ are all at least $1$, the computation above applies to it and runs backwards, so it satisfies the defining equation and is consistent with selection; if some threshold is below $1$, it is not one, by definition. Finally, with
+
+$$\lambda_1^{\gamma-\sigma+1} = (\sigma/\mu)^{(\gamma-\sigma+1)/(\sigma-1)}(\sigma/(\sigma-1))^{\gamma-\sigma+1},$$
 
 $$\frac{1+\pi}{CY} = \Bigl(\frac{\sigma}{\sigma-1}\Bigr)^{\sigma-1}\frac{\gamma-\sigma+1}{\gamma}\Bigl(\frac{\sigma}{\mu}\Bigr)^{\gamma/(\sigma-1)-1}\Bigl(\frac{\sigma}{\sigma-1}\Bigr)^{\gamma-\sigma+1}\frac{1+\pi}{Y} = \lambda_2^{\gamma}.$$
 
