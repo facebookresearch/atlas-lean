@@ -10,7 +10,6 @@ module
 
 public import MathlibExt.Combinatorics.Enumerative.SquareGridDiagonalReflections
 import Mathlib.Algebra.Ring.Periodic
-import Mathlib.Data.Fintype.Sum
 import Mathlib.GroupTheory.SpecificGroups.Cyclic
 import Mathlib.Tactic.Abel
 
@@ -56,41 +55,6 @@ private theorem fixedTilingCount_relabel {α β T : Type*}
     have hc := h (e c)
     change F (e.symm (ψ (e c))) = σ (F (e.symm (e c))) at hc
     simpa only [← he, e.symm_apply_apply] using hc
-
--- Choose the lesser label in each pair of the quotient involution, as for square-grid reflections.
-private theorem count_involution {α T : Type*}
-    [Fintype α] [DecidableEq α] [Fintype T] [DecidableEq T]
-    (φ : α → α) (hφ : Involutive φ) (σ : Equiv.Perm T) (hσ : Involutive σ) :
-    fixedTilingCount φ σ =
-      Fintype.card T ^ ((Fintype.card α - Fintype.card {c // φ c = c}) / 2) *
-        tileFixedCount σ 1 ^ Fintype.card {c // φ c = c} := by
-  classical
-  let label := Fintype.equivFin α
-  let p (c : α) : Prop := label c < label (φ c)
-  let q (c : α) : Prop := label (φ c) < label c
-  have hfixed (c) (h : φ c = c) : ¬p c := by simp [p, h]
-  have hflip (c) (h : φ c ≠ c) : p (φ c) ↔ ¬p c := by
-    have hn : label (φ c) ≠ label c := fun he => h (label.injective he)
-    simp only [p, hφ c, not_lt]
-    exact lt_iff_le_and_ne.trans (and_iff_left hn)
-  have hpaired : Fintype.card (Subtype p) = Fintype.card (Subtype q) :=
-    Fintype.card_congr ((hφ.toPerm φ).subtypeEquiv fun c => by
-      change label c < label (φ c) ↔ label (φ (φ c)) < label (φ c)
-      rw [hφ c])
-  have hdisjoint : Disjoint p q := fun _ hp hq c hc => (lt_asymm (hp c hc) (hq c hc)).elim
-  have hmoving (c : α) : φ c ≠ c ↔ p c ∨ q c := by
-    change (φ c ≠ c) ↔ label c < label (φ c) ∨ label (φ c) < label c
-    rw [← ne_iff_lt_or_gt, label.injective.ne_iff, ne_comm]
-  have hcount : Fintype.card α - Fintype.card {c // φ c = c} =
-      Fintype.card (Subtype p) + Fintype.card (Subtype p) := calc
-    _ = Fintype.card {c // φ c ≠ c} := (Fintype.card_subtype_compl (fun c => φ c = c)).symm
-    _ = Fintype.card {c // p c ∨ q c} := Fintype.card_congr (Equiv.subtypeEquivRight hmoving)
-    _ = _ := by rw [Fintype.card_subtype_or_disjoint p q hdisjoint, ← hpaired]
-  have hreps : Fintype.card (Subtype p) =
-      (Fintype.card α - Fintype.card {c // φ c = c}) / 2 := by rw [hcount]; omega
-  rw [fixedTilingCount, Fintype.card_congr (fixedTilingsEquiv φ hφ p hfixed hflip σ hσ),
-    Fintype.card_prod, Fintype.card_fun, Fintype.card_fun, hreps]
-  simp only [tileFixedCount, pow_one]
 
 private abbrev ShiftQuot {n : ℕ} (s : ZMod n) := ZMod n ⧸ AddSubgroup.zmultiples s
 
@@ -224,7 +188,7 @@ private def diagonalCoordinates {n : ℕ} (b : ZMod n) : ZMod n × ZMod n ≃ ZM
   right_inv c := Prod.ext (by dsimp; abel) rfl
 
 private theorem count_diagonal_shift {T : Type*} [Fintype T] [DecidableEq T]
-    (n : ℕ) [NeZero n] (a b : ZMod n) (σ : Equiv.Perm T) (hσ : Involutive σ) :
+    (n : ℕ) [NeZero n] (a b : ZMod n) (σ : Equiv.Perm T) (hσ : σ ^ 2 = 1) :
     let d := addOrderOf (a + b)
     fixedTilingCount (fun c => cellRF n (c.1 + a, c.2 + b)) σ =
       if Odd d then
@@ -242,15 +206,17 @@ private theorem count_diagonal_shift {T : Type*} [Fintype T] [DecidableEq T]
         (s - (diagonalCoordinates b c).1,
           (diagonalCoordinates b c).2 + (diagonalCoordinates b c).1) := by
     apply Prod.ext <;> dsimp [diagonalCoordinates, cellRF, s] <;> abel
+  have htiles : Involutive σ := fun t => by
+    simpa [sq] using DFunLike.congr_fun hσ t
   have hcount : fixedTilingCount (fun c => cellRF n (c.1 + a, c.2 + b)) σ =
       fixedTilingCount (quotientReflection s) σ :=
     (fixedTilingCount_relabel _ _ (diagonalCoordinates b) hcoords σ).trans
-      (Fintype.card_congr (quotientTilings s σ hσ))
+      (Fintype.card_congr (quotientTilings s σ htiles))
   have hd : d ∣ n := by
     simpa only [ZMod.card] using (addOrderOf_dvd_card (x := s))
   have hsize : n * (n / d) = n ^ 2 / d := by rw [pow_two, Nat.mul_div_assoc n hd]
-  rw [hcount, count_involution _ (quotientReflection_involutive s) σ hσ, Fintype.card_prod,
-    ZMod.card, card_shiftQuot, card_quotientReflection_fixed]
+  rw [hcount, fixedTilingCount_of_involution _ (quotientReflection_involutive s) σ hσ,
+    Fintype.card_prod, ZMod.card, card_shiftQuot, card_quotientReflection_fixed]
   change Fintype.card T ^ ((n * (n / d) - (if Odd d then n / d else 0)) / 2) *
     tileFixedCount σ 1 ^ (if Odd d then n / d else 0) = _
   by_cases ho : Odd d
@@ -289,14 +255,12 @@ public theorem squareTorus_rf {T : Type*} [Fintype T] [DecidableEq T]
     Fintype.card T ^ ((n ^ 2 - n) / (2 * d)) * tileFixedCount σ 1 ^ (n / d)
   let evenTerm (d : ℕ) := Fintype.card T ^ (n ^ 2 / (2 * d))
   let term (d : ℕ) := if Odd d then oddTerm d else evenTerm d
-  have htiles : Involutive σ := fun t => by
-    simpa [sq] using DFunLike.congr_fun hσ t
   have hshift (a : ZMod n) :
       (∑ b : ZMod n, fixedTilingCount (fun c => cellRF n (c.1 + a, c.2 + b)) σ) =
         ∑ s : ZMod n, term (addOrderOf s) := by
     calc
       _ = ∑ b : ZMod n, term (addOrderOf (a + b)) :=
-        Finset.sum_congr rfl fun b _ => count_diagonal_shift n a b σ htiles
+        Finset.sum_congr rfl fun b _ => count_diagonal_shift n a b σ hσ
       _ = _ := Equiv.sum_comp (Equiv.addLeft a) (fun s => term (addOrderOf s))
   have hsplit : (∑ d ∈ n.divisors, d.totient * term d) =
       (∑ d ∈ n.divisors.filter Odd, d.totient * oddTerm d) +
