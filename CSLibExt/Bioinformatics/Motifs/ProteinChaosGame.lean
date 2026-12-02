@@ -69,8 +69,8 @@ noncomputable def contraction : ℝ := (√5 - 1) / (√5 + 2 * √3 - 1)
 -- The edge length `a` of the dodecahedron.
 noncomputable def edgeLength : ℝ := 4 / (√3 * (1 + √5))
 
--- The vector `√3 (ω - X₀)` from the centre to the vertex of `ω`, scaled by `√3`, with
--- `(√5 + 1) / 2 = φ` and `(√5 - 1) / 2 = 1 / φ`.
+-- The vector `√3 (ω - X₀)` for the vertex `ω` of an amino acid, written with `(√5 + 1) / 2 = φ`
+-- and `(√5 - 1) / 2 = 1 / φ`.
 noncomputable def offset : AminoAcid → EuclideanSpace ℝ (Fin 3)
   | G => !₂[(√5 - 1) / 2, (√5 + 1) / 2, 0]
   | Q => !₂[-((√5 - 1) / 2), (√5 + 1) / 2, 0]
@@ -131,6 +131,14 @@ noncomputable def dipeptideBall (ω₁ ω₂ : AminoAcid) : Set (EuclideanSpace 
   closedBall ((contraction * (1 - contraction)) • (vertex ω₁ - center) +
     (contraction • center + (1 - contraction) • vertex ω₂)) (contraction ^ 2)
 
+-- The chaos game points follow the recursion of the definition.
+theorem cgrPoint_zero {N : ℕ} (p : Fin N → AminoAcid) : cgrPoint p 0 = center := rfl
+
+theorem cgrPoint_succ {N : ℕ} (p : Fin N → AminoAcid) (i : Fin N) :
+    cgrPoint p i.succ =
+      (1 - contraction) • vertex (p i) + contraction • cgrPoint p i.castSucc :=
+  rfl
+
 /-! ### The dodecahedron -/
 
 private theorem sqrt_five_sq : √5 ^ 2 = 5 := Real.sq_sqrt (by norm_num)
@@ -180,6 +188,7 @@ private theorem dist_vertex (ω ω' : AminoAcid) :
   rw [vertex, vertex, dist_add_left, dist_smul₀, norm_inv,
     Real.norm_of_nonneg (Real.sqrt_nonneg 3)]
 
+-- Every vertex lies on the unit sphere about `X₀`.
 theorem dist_vertex_center (ω : AminoAcid) : dist (vertex ω) center = 1 := by
   rw [vertex, dist_eq_norm, add_sub_cancel_left, norm_smul, norm_inv,
     Real.norm_of_nonneg (Real.sqrt_nonneg 3), norm_offset,
@@ -214,6 +223,7 @@ private theorem dist_vertex_eq_edgeLength_iff (ω ω' : AminoAcid) :
     · intro h
       linarith
 
+-- Distinct vertices are at least the edge length apart.
 theorem edgeLength_le_dist_vertex {ω ω' : AminoAcid} (h : ω ≠ ω') :
     edgeLength ≤ dist (vertex ω) (vertex ω') := by
   have hsq : edgeLength ^ 2 ≤ dist (vertex ω) (vertex ω') ^ 2 := by
@@ -226,6 +236,7 @@ theorem edgeLength_le_dist_vertex {ω ω' : AminoAcid} (h : ω ≠ ω') :
   nlinarith [edgeLength_pos, dist_nonneg (x := vertex ω) (y := vertex ω')]
 
 open scoped Classical in
+-- Each vertex is at the edge length from exactly three vertices.
 theorem card_dist_vertex_eq_edgeLength (ω : AminoAcid) :
     (Finset.univ.filter fun ω' => dist (vertex ω) (vertex ω') = edgeLength).card = 3 := by
   have h : (Finset.univ.filter fun ω' => dist (vertex ω) (vertex ω') = edgeLength) =
@@ -235,6 +246,7 @@ theorem card_dist_vertex_eq_edgeLength (ω : AminoAcid) :
   rw [h]
   cases ω <;> rfl
 
+-- Tangency of the balls of adjacent vertices, `2 u = (1 - u) a`, gives `u = a / (2 + a)`.
 theorem contraction_eq : contraction = edgeLength / (2 + edgeLength) := by
   have h5 := sqrt_five_sq
   have h5' := two_lt_sqrt_five

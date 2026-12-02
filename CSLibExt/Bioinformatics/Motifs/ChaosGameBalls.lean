@@ -105,6 +105,12 @@ theorem forwardCoord_eq_forwardPoint (U : α → Fin D → Bool) (x : Fin D → 
     simp only [forwardCoord, forwardPoint, ih, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
     ring
 
+-- The same holds for the dyadic points at the cuts.
+theorem forwardAt_eq_forwardPointAt (U : α → Fin D → Bool) (x : Fin D → ℝ) (s : Fin n → α)
+    (i : ℕ) (h : i ≤ n) :
+    forwardAt U x s i h = forwardPointAt (fun a j => bitReal (U a j)) 2⁻¹ x s i h :=
+  forwardCoord_eq_forwardPoint U x _
+
 theorem forwardPointAt_succ (x : E) (s : Fin n → α) (i : Fin n) :
     forwardPointAt V t x s (i.val + 1) i.isLt =
       (1 - t) • V (s i) + t • forwardPointAt V t x s i.val i.isLt.le :=
