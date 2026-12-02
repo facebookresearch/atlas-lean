@@ -231,6 +231,54 @@ private theorem mul_sum {p q : R} (w : ℕ → R)
 
 end secondOrder_sum_dvd_of_period_dvd
 
+/-!
+## Lucas sum identities
+
+For integer parameters $P$ and $Q \ne 0$, the two identities for the sum of the first $n$
+Lucas terms hold for every $n \ge 0$. They use $P-Q-1$ when it is nonzero and $Q-1$ when
+$P-Q-1=0$. The identities clear denominators, so the second also applies to the repeated
+root case $(P,Q)=(2,1)$.
+
+## References
+
+* Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Average of Terms of
+  Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, pp. 1–41,
+  Corollary 2.1 (i)–(ii), p. 10, and Theorem 2.2, equations (2.1)–(2.2), p. 9.
+  <https://math.colgate.edu/~integers/y36/y36.pdf#page=10>
+* Dan Kalman and Robert Mena, *The Fibonacci Numbers—Exposed*, Mathematics Magazine 76
+  (2003), pp. 167–181, especially pp. 176–177, is the source cited there for the
+  general recurrence sums. The proof below instead telescopes the recurrence directly.
+-/
+
+open secondOrder_sum_dvd_of_period_dvd in
+/-- **Sum of the first $n$ terms of a Lucas sequence.** Let $U$ be the Lucas sequence
+$U_0 = 0$, $U_1 = 1$, $U_{j+2} = P U_{j+1} - Q U_j$ with integer parameters $P$ and $Q \ne 0$,
+and let $B(n) = U_1 + \cdots + U_n$. For every $n \ge 0$: if $P - Q - 1 \ne 0$, then
+$(P - Q - 1) B(n) = U_{n+1} - 1 - Q U_n$; if $P - Q - 1 = 0$, then
+$(Q - 1) B(n) = U_{n+1} - 1 - n$.
+
+Source: Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Average of Terms of
+Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, Corollary 2.1
+(`integers-2024-A36-cor-2-1`). -/
+public theorem lucasU_sum_formula (params : LucasSequenceParams) (n : ℕ) :
+    (params.p - params.q - 1 ≠ 0 →
+      (params.p - params.q - 1) * ∑ i ∈ Finset.Icc 1 n, lucasU params i =
+        lucasU params (n + 1) - 1 - params.q * lucasU params n) ∧
+    (params.p - params.q - 1 = 0 →
+      (params.q - 1) * ∑ i ∈ Finset.Icc 1 n, lucasU params i = lucasU params (n + 1) - 1 - n) := by
+  have htel (k : ℕ) := mul_sum (lucasU params) (lucasU_add_two params) k
+  simp only [lucasU_zero, lucasU_one, sub_zero] at htel
+  constructor
+  · intro _
+    exact htel n
+  · intro hab
+    simp only [hab, zero_mul] at htel
+    induction n with
+    | zero => simp [lucasU_one]
+    | succ n ih =>
+      rw [Finset.sum_Icc_succ_top (Nat.le_add_left 1 n), mul_add, ih, Nat.cast_succ]
+      linear_combination htel (n + 1)
+
 -- The source assumes the factor is nonzero. Coprimality already suffices for cancellation.
 set_option linter.unusedVariables false in
 open secondOrder_sum_dvd_of_period_dvd lucasUPeriod_isPeriod_of_secondOrder in
