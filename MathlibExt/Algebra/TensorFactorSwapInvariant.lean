@@ -422,8 +422,11 @@ theorem factorSwapInvariant_nonconstant :
   rw [hs, det_zero]
   exact witness_nonzero
 
-/-- Cooper's question has a positive answer: a factor-swap determinant gives a nonconstant
-polynomial invariant for the special-linear action on four-by-four-by-eight complex tensors. -/
+/-- Cooper's question has a positive answer. Existence already follows from J. Bryan,
+Z. Reichstein and M. Van Raamsdonk, *Ann. Henri Poincaré* 19 (2018), Corollaries 3.2–3.3
+(arXiv:1708.01645), after M. Sato and T. Kimura, §3, Proposition 1: the semisimple group has
+dimension `15 + 15 + 63 = 93 < 128`, the dimension of the tensor space. The proof here instead
+exhibits a specific invariant, the factor-swap determinant, and certifies its nonconstancy. -/
 theorem nonconstantInvariantExists_holds : nonconstantInvariantExists :=
   ⟨factorSwapInvariant, factorSwapInvariant_invariant, factorSwapInvariant_nonconstant⟩
 
