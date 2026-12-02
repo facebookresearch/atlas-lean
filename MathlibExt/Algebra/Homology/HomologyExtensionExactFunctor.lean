@@ -53,12 +53,17 @@ private theorem connecting_mapFunctor_square (hS : S.ShortExact) (F : C ⥤ D)
         ((HomologicalComplex.mapHomologyFunctorIso j F).app S.X₁).inv =
       ((HomologicalComplex.mapHomologyFunctorIso i F).app S.X₃).inv ≫
         (hS.map_of_exact (F.mapHomologicalComplex c)).δ i j hij := by
-  let T : ShortComplex (HomologicalComplex D c) := S.map (F.mapHomologicalComplex c)
-  let hT : T.ShortExact := hS.map_of_exact (F.mapHomologicalComplex c)
   have h := mapHomologyFunctorIso_inv_comp_δ_naturality (c := c)
-    F hS hT (𝟙 T) i j hij
-  simpa only [ShortComplex.id_τ₁, ShortComplex.id_τ₃,
-    HomologicalComplex.homologyMap_id, Category.comp_id, Category.assoc] using h.symm
+    F hS (hS.map_of_exact (F.mapHomologicalComplex c))
+    (𝟙 (S.map (F.mapHomologicalComplex c))) i j hij
+  change
+    (((HomologicalComplex.mapHomologyFunctorIso i F).app S.X₃).inv ≫
+      HomologicalComplex.homologyMap (𝟙 ((F.mapHomologicalComplex c).obj S.X₃)) i) ≫
+      (hS.map_of_exact (F.mapHomologicalComplex c)).δ i j hij =
+    F.map (hS.δ i j hij) ≫
+      (((HomologicalComplex.mapHomologyFunctorIso j F).app S.X₁).inv ≫
+        HomologicalComplex.homologyMap (𝟙 ((F.mapHomologicalComplex c).obj S.X₁)) j) at h
+  simpa only [HomologicalComplex.homologyMap_id, Category.comp_id] using h.symm
 
 private theorem inverse_homology_naturality (F : C ⥤ D)
     [F.PreservesZeroMorphisms] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
