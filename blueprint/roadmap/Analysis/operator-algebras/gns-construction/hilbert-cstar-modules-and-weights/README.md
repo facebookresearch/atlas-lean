@@ -10,7 +10,3 @@ weights provide the setting for modular theory.
 - [Completion of the completely positive correspondence](../../completely-positive-maps/cp-correspondence-completion.md)
 - [The adjointable vacuum map of a CP correspondence](../../completely-positive-maps/adjointable-cp-vacuum-map.md)
 - [Modular data of a faithful normal semifinite weight](normal-semifinite-weight-modular-data.md)
-
-## Further reading
-
-- [Foundations of noncommutative index theory](noncommutative-index-foundations/README.md)
