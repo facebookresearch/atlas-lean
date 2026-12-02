@@ -59,43 +59,6 @@ namespace MetaMathlibExt
 @[expose] public section
 
 
-/-- **Roots-of-unity filter for trinomial coefficients.** Write $\binom{n}{k}_2$ for the trinomial
-coefficient, the coefficient of $t^k$ in $(1 + t + t^2)^n$. Let $n$, $x$, $b$ be natural
-numbers with $x < b$, let $z \ne 0$ be a complex number, and let $w = e^{2\pi i/b}$. Then
-
-$$\sum_{k=0}^{\lfloor (2n - x)/b \rfloor} \binom{n}{x + bk}_2 z^{x + bk} =
-\frac{z^n}{b} \sum_{j=1}^{b} w^{j(n - x)} \left(1 + z w^j + \frac{1}{z w^j}\right)^n,$$
-
-where for $x > 2n$ the left side is $0$. The hypothesis $z \ne 0$ is implicit in the
-paper's $(z w^j)^{-1}$.
-
-Source: Yassine Otmani, *The 2-Pascal Triangle and a Related Riordan Array*, Journal of
-Integer Sequences 28 (2025), Article 25.3.5, Theorem 9 (`jis-2025-25.3.5-thm-9`). -/
-public theorem_wanted sum_trinomialCoefficient_arith_prog (n x b : ℕ) (hxb : x < b) (z : ℂ)
-    (hz : z ≠ 0) :
-    let w := Complex.exp (2 * Real.pi * Complex.I / b)
-    ∑ k ∈ Finset.range ((2 * n - x) / b + 1), (trinomialCoefficient n (x + b * k) : ℂ) *
-        z ^ (x + b * k) =
-      z ^ n * (1 / b) * ∑ j ∈ Finset.Icc 1 b,
-        w ^ ((j : ℤ) * ((n : ℤ) - x)) * (1 + z * w ^ j + (z * w ^ j)⁻¹) ^ n
-
-/-- **Weighted diagonal sums of trinomial coefficients by coefficient extraction.** Write
-$\binom{n}{k}_2$ for the trinomial coefficient, the coefficient of $t^k$ in $(1+t+t^2)^n$,
-$[t^m]\,g$ for the coefficient of $t^m$ in a power series $g$, and $f_k = [t^k]\,f$. For every
-integer $n > 0$ and every formal power series $f \in \mathbb{Q}[[t]]$
-$$\sum_{k=0}^{\lfloor 2n/3 \rfloor} \binom{n-k}{k}_2 \frac{n}{n-k} f_k =
-[t^{2n}]\, \frac{(1-t+t^2)^{n-1}(3-4t+2t^2)}{1-t}\,
-f\!\left(\frac{t^3}{(1-t+t^2)(1-t)}\right).$$
-
-Source: Yassine Otmani, *The 2-Pascal Triangle and a Related Riordan Array*, Journal of
-Integer Sequences 28 (2025), Article 25.3.5, Theorem 32 (`jis-2025-25.3.5-thm-32`). -/
-public theorem_wanted sum_trinomialCoefficient_diagonal_weighted (n : ℕ) (hn : 0 < n)
-    (f : PowerSeries ℚ) :
-    ∑ k ∈ Finset.range (2 * n / 3 + 1),
-        (trinomialCoefficient (n - k) k : ℚ) * n / (n - k : ℕ) * coeff k f =
-      coeff (2 * n) ((1 - X + X ^ 2) ^ (n - 1) * (3 - 4 * X + 2 * X ^ 2) * (1 - X)⁻¹ *
-        f.subst (X ^ 3 * ((1 - X + X ^ 2) * (1 - X))⁻¹))
-
 /-- **Trinomial coefficients along lines from a square-root series.** Write
 $\binom{n}{k}_2$ for the trinomial coefficient, the coefficient of $x^k$ in $(1+x+x^2)^n$, and
 $[t^m]\,F$ for the coefficient of $t^m$ in a formal power series $F$ over $\mathbb{Q}$. Let $S$

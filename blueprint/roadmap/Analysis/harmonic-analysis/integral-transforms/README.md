@@ -2,6 +2,7 @@
 
 Laplace, Mellin and Radon transforms (Ramanujan's master theorem, Fourier slice theorem) and the Hausdorff, Stieltjes and compactly supported moment problems.
 
+- [Bilateral z-transform](bilateral-z-transform/README.md)
 - [Hausdorff moment problem](hausdorff-moment-problem/README.md)
 - [Laplace transform](laplace-transform/README.md)
 - [Mellin uniqueness over compact groups](mellin-uniqueness-over-compact-groups/README.md)
