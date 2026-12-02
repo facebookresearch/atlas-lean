@@ -155,39 +155,6 @@ public def IsEulerLucasPseudoprime (L : LucasSequenceParams) (N : ℕ) : Prop :=
 Doubling formulas for the Lucas sequences and cancellation lemmas for
 congruences, used to derive the four Frobenius congruences below. -/
 
-/-- The companion Lucas sequence in terms of the first one:
-$V_n = 2U_{n+1} - P U_n$. -/
-private theorem lucasV_eq_two_mul_lucasU_succ_sub (L : LucasSequenceParams) (n : ℕ) :
-    lucasV L n = 2 * lucasU L (n + 1) - L.p * lucasU L n := by
-  have h :=
-    MathlibExt.NumberTheory.Recurrences.KruchininPerminovaHadamardWanted.two_mul_lucasU_add
-      L n 1
-  simp only [lucasU, lucasV] at h
-  linear_combination -h
-
-/-- **Addition formula for the companion Lucas sequence.** For Lucas parameters $(P,Q)$ with
-$Q\ne 0$ and natural indices $m,n$, one has $2V_{m+n} = V_m V_n + D U_m U_n$, where
-$D = P^2 - 4Q$. -/
-public theorem two_mul_lucasV_add (L : LucasSequenceParams) (m n : ℕ) :
-    2 * lucasV L (m + n) =
-      lucasV L m * lucasV L n + (L.p ^ 2 - 4 * L.q) * lucasU L m * lucasU L n := by
-  induction n using Nat.twoStepInduction with
-  | zero => simp only [lucasU, lucasV, Nat.add_zero]; ring
-  | one =>
-    have h0 := lucasV_eq_two_mul_lucasU_succ_sub L m
-    have h1 := lucasV_eq_two_mul_lucasU_succ_sub L (m + 1)
-    have hr := lucasU_add_two L m
-    simp only [lucasU, lucasV]
-    linear_combination 2 * h1 - L.p * h0 + 4 * hr
-  | more n ih0 ih1 =>
-    have hVm : lucasV L (m + n + 2) =
-        L.p * lucasV L (m + n + 1) - L.q * lucasV L (m + n) := rfl
-    have hVn : lucasV L (n + 2) =
-        L.p * lucasV L (n + 1) - L.q * lucasV L n := rfl
-    rw [show m + (n + 1) = m + n + 1 by omega] at ih1
-    rw [show m + (n + 2) = m + n + 2 by omega, hVm, hVn, lucasU_add_two L n]
-    linear_combination L.p * ih1 - L.q * ih0
-
 /-- **Doubling a companion Lucas index.** For integers $P,Q$ with $Q \ne 0$ and
 $n \ge 0$, the companion Lucas sequence satisfies $V_{2n} = V_n^2 - 2Q^n$. -/
 public theorem lucasV_two_mul (L : LucasSequenceParams) (n : ℕ) :
