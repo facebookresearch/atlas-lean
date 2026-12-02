@@ -1644,7 +1644,7 @@ signed positions:
 
 * `𝒟ₙ` has order `2n` and is isomorphic to Mathlib's `DihedralGroup n`;
 * the cut set of `α` is the set of `i` with `(α⁻¹ c⁻¹ α c) (i, false) ≠ (i, false)`, that is,
-  `[n] ∖ Fix([α, c])`, and `α` and `d * α` have the same cut set for `d ∈ 𝒟ₙ`;
+  `[n] ∖ Fix([α, c])`, and for `α ∈ Hₙ` and `d ∈ 𝒟ₙ`, `α` and `d * α` have the same cut set;
 * `α ∈ Hₙ` has `2` cuts if and only if it is a signed inversion, and `3` cuts if and only if it
   is a signed transposition;
 * the segment exchange `segPerm s x p y fx fy` with `x, y > 0` and `x + y < n`, a block
@@ -1655,8 +1655,9 @@ signed positions:
 * for `n ≥ 4`, some `α ∈ Hₙ` with `4` cuts is not a block interchange;
 * for `2 ≤ k ≤ n`, the number of cosets `𝒟ₙ α` with `k` cuts is `n.choose k * a(k)`, where
   `a(k) = (-1)^k + ∑_{i < k} (-1)^(k-1+i) * k.choose (i + 1) * i! * 2^i`;
-* for `k ≥ 1`, `a(k)` is the number of cosets of `H_k` whose `k` junctions are all cut, the pure
-  `k`-opt moves of OEIS A061714, and this number is `1` for `k = 2` and `4` for `k = 3`.
+* for `k ≥ 1`, `a(k)` is the number of cosets of `H_k` whose `k` junctions are all cut, and this
+  number is `1` for `k = 2` and `4` for `k = 3`. (These values are OEIS A061714, which also counts
+  the pure `k`-opt moves of a tour; that identification is not proved here.)
 
 J. Stevenson, V. Terauds and J. Sumner, "Rearrangement Events on Circular Genomes", *Bull. Math.
 Biol.* 85 (2023), 107, Section 4: Definition 4.1, Propositions 4.2, 4.5 and 4.7, Lemma 4.6. -/
