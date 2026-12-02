@@ -43,34 +43,41 @@ private def favors (p : Player) (b : ℕ) : Prop := b % 2 = if p = .even then 0 
 private instance (p : Player) (b : ℕ) : Decidable (favors p b) :=
   inferInstanceAs (Decidable (_ = (if p = .even then 0 else 1)))
 
-/-- **i-sequences of visits.** Given a position sequence indexed by an ordered time type
-(for example `Fin m` for a finite play or `ℕ` for an infinite play), choose `2^i` times in
-strictly increasing order. They form an i-sequence for `p` if the maximum priority between each
-successive pair of chosen times, including both endpoints and all skipped visits, is attained
-and is even for Eve (`.even`) or odd for Adam (`.odd`). The adjacent-pair condition is vacuous
-for `i = 0`. This test of priorities does not itself assert that the sequence follows game moves.
+/-- **i-sequences of visits.** Let the game have strictly positive priorities. A position
+sequence indexed by a locally finite linear time order (for example `Fin m` or `ℕ`) must
+follow a legal move across each pair of consecutive times, including visits not selected.
+Choose `2^i` times in strictly increasing order. They form an i-sequence for `p` if the maximum
+priority between each successive pair of chosen times, including both endpoints and all skipped
+visits, is attained and is even for Eve (`.even`) or odd for Adam (`.odd`). For `i = 0` there is
+no maximum to check, but the play must still be legal and the game priorities positive.
 
 Source: Calude et al., *Deciding parity games in quasipolynomial time*, authors' preprint, §2. -/
-def IsISequence [Preorder T] (p : Player) (i : ℕ) (play : T → V)
+def IsISequence [LinearOrder T] [LocallyFiniteOrder T] (p : Player) (i : ℕ) (play : T → V)
     (times : Fin (2 ^ i) ↪o T) : Prop :=
-  ∀ j k : Fin (2 ^ i), j.val + 1 = k.val →
-    ∃ t ∈ Set.Icc (times j) (times k), favors p (G.priority (play t)) ∧
-      ∀ u ∈ Set.Icc (times j) (times k), G.priority (play u) ≤ G.priority (play t)
+  (∀ v, 0 < G.priority v) ∧
+    (∀ t u, t ⋖ u → G.Move (play t) (play u)) ∧
+    ∀ j k : Fin (2 ^ i), j.val + 1 = k.val →
+      ∃ t ∈ Finset.Icc (times j) (times k), favors p (G.priority (play t)) ∧
+        ∀ u ∈ Finset.Icc (times j) (times k), G.priority (play u) ≤ G.priority (play t)
 
 /-- **Checking an i-sequence by interval maxima.** On a locally finite linear time order, the
-intervals between consecutive selected times are nonempty finite intervals. The selections
-form an i-sequence exactly when each interval's largest priority has the player's parity. -/
+selected visits form an i-sequence exactly when the game has positive priorities, the position
+sequence makes a legal move at every cover of the time order, and the finite closed interval
+between each successive pair of selected visits has a largest priority of the player's parity. -/
 theorem isISequence_iff_interval_sup [LinearOrder T] [LocallyFiniteOrder T] (p : Player) (i : ℕ)
     (play : T → V) (times : Fin (2 ^ i) ↪o T) : G.IsISequence p i play times ↔
-    ∀ j k : Fin (2 ^ i), j.val + 1 = k.val →
-      ((Finset.Icc (times j) (times k)).sup (G.priority ∘ play)) % 2 =
-        (if p = .even then 0 else 1) := by
+    (∀ v, 0 < G.priority v) ∧
+      (∀ t u, t ⋖ u → G.Move (play t) (play u)) ∧
+      ∀ j k : Fin (2 ^ i), j.val + 1 = k.val →
+        ((Finset.Icc (times j) (times k)).sup (G.priority ∘ play)) % 2 =
+          (if p = .even then 0 else 1) := by
+  unfold IsISequence
+  refine and_congr_right' (and_congr_right' ?_)
   constructor
   · intro h j k hjk
     obtain ⟨t, ht, hp, hle⟩ := h j k hjk
     have heq : (Finset.Icc (times j) (times k)).sup (G.priority ∘ play) = G.priority (play t) :=
-      le_antisymm (Finset.sup_le fun u hu ↦ hle u (by simpa using hu))
-        (Finset.le_sup (f := G.priority ∘ play) (by simpa using ht))
+      le_antisymm (Finset.sup_le hle) (Finset.le_sup (f := G.priority ∘ play) ht)
     rw [heq]
     exact hp
   · intro h j k hjk
@@ -78,12 +85,12 @@ theorem isISequence_iff_interval_sup [LinearOrder T] [LocallyFiniteOrder T] (p :
     have hjle : j ≤ k := by omega
     have hs : s.Nonempty := ⟨times j, Finset.mem_Icc.mpr ⟨le_rfl, times.monotone hjle⟩⟩
     obtain ⟨t, ht, hmax⟩ := Finset.sup_mem_of_nonempty (f := G.priority ∘ play) hs
-    refine ⟨t, by simpa [s] using ht, ?_, fun u hu ↦ ?_⟩
+    refine ⟨t, ht, ?_, fun u hu ↦ ?_⟩
     · change (G.priority (play t)) % 2 = _
       rw [show G.priority (play t) = s.sup (G.priority ∘ play) from hmax]
       exact h j k hjk
     · rw [show G.priority (play t) = s.sup (G.priority ∘ play) from hmax]
-      exact Finset.le_sup (f := G.priority ∘ play) (s := s) (by simpa [s] using hu)
+      exact Finset.le_sup (f := G.priority ∘ play) hu
 
 variable [Fintype V]
 
@@ -193,10 +200,37 @@ winner of an arbitrary play.
 Source: Calude et al., *Deciding parity games in quasipolynomial time*, authors' preprint, §2. -/
 def DeclaredWin (r : G.WinRecord) : Prop := r.entry (Fin.last _) ≠ 0
 
-/-- **Testing the top slot for a win.** A win is declared exactly when the priority in the top
-slot is positive. -/
-theorem declaredWin_iff_pos (r : G.WinRecord) : r.DeclaredWin ↔ 0 < r.entry (Fin.last _) :=
-  Nat.pos_iff_ne_zero.symm
+/-- **When an update declares a win.** After reading a positive priority `b`, the top slot is
+nonzero precisely if it was already nonzero, or if `b` and all lower entries have the player's
+parity and all lower entries are positive. A nonzero top slot stays nonzero: it is either
+unchanged or replaced by `b`. Filling an empty top slot requires rule (a), not rule (b). -/
+theorem declaredWin_update_iff (r : G.WinRecord) (p : Player) (v : V) (hv : 0 < G.priority v) :
+    (r.update p v hv).DeclaredWin ↔ r.entry (Fin.last _) ≠ 0 ∨
+      (G.priority v % 2 = (if p = .even then 0 else 1) ∧
+        ∀ j < Fin.last _, 0 < r.entry j ∧ r.entry j % 2 = (if p = .even then 0 else 1)) := by
+  let top := Fin.last (recordTop (V := V))
+  let s := Finset.univ.filter (eligible r p (G.priority v))
+  have hs (i) : i ∈ s ↔ eligible r p (G.priority v) i := by simp [s]
+  change (r.update p v hv).entry top ≠ 0 ↔ r.entry top ≠ 0 ∨
+    (favors p (G.priority v) ∧ ∀ j < top, 0 < r.entry j ∧ favors p (r.entry j))
+  calc
+    _ ↔ r.entry top ≠ 0 ∨ top ∈ s := by
+      rw [r.update_entry_of_eligible p v hv s (fun i ↦ by simpa [eligible, favors] using hs i)]
+      by_cases ht : top ∈ s
+      · have hmax : s.max = (top : WithBot _) :=
+          le_antisymm (Finset.sup_le fun i _ ↦ WithBot.coe_le_coe.mpr (Fin.le_last i))
+            (Finset.le_max ht)
+        rw [hmax]
+        simp [ht, hv.ne']
+      · cases hm : s.max with
+        | bot => simp [ht]
+        | coe i =>
+          have hi : i ∈ s := Finset.mem_of_max hm
+          have hne : top ≠ i := fun h ↦ ht (h ▸ hi)
+          have hle : i ≤ top := Fin.le_last i
+          simp [ht, hne, hle]
+    _ ↔ _ := by
+      by_cases h : r.entry top = 0 <;> simp [hs, eligible, favors, h]
 
 end WinRecord
 

@@ -11,6 +11,7 @@ module
 import CSLibExt.Computability.Games.ParityRecords
 import Mathlib.Order.Interval.Finset.Fin
 import Mathlib.Order.Interval.Finset.Nat
+import Mathlib.Order.SuccPred.Nat
 import Mathlib.Data.Fin.VecNotation
 
 namespace Cslib.Games.ParityGame
@@ -30,28 +31,58 @@ private def endpoints : Fin 2 ↪o Fin 3 :=
 -- Both chosen endpoints are odd. An even maximum in the skipped position still counts.
 example : (complete ![1, 4, 3]).IsISequence .even 1 id endpoints := by
   rw [isISequence_iff_interval_sup]
-  decide
+  exact ⟨by decide, fun _ _ _ ↦ trivial, by decide⟩
 
 -- The skipped position also defeats Eve when it exceeds both even endpoints and is odd.
 example : ¬ (complete ![2, 5, 4]).IsISequence .even 1 id endpoints := by
   rw [isISequence_iff_interval_sup]
+  intro h
+  have hpair := h.2.2 (0 : Fin 2) 1 rfl
+  revert hpair
   decide
 
 example : (complete ![2, 5, 4]).IsISequence .odd 1 id endpoints := by
   rw [isISequence_iff_interval_sup]
-  decide
+  exact ⟨by decide, fun _ _ _ ↦ trivial, by decide⟩
 
 -- An odd maximum at the final chosen time defeats Eve even if the interior is even.
 example : ¬ (complete ![2, 4, 5]).IsISequence .even 1 id endpoints := by
   rw [isISequence_iff_interval_sup]
+  intro h
+  have hpair := h.2.2 (0 : Fin 2) 1 rfl
+  revert hpair
   decide
+
+private def stayOnly : ParityGame (Fin 3) where
+  owner _ := .even
+  Move := Eq
+  priority _ := 2
+  serial v := ⟨v, rfl⟩
+
+-- The selected interval has even maximum 2, but the step to the skipped position is illegal.
+example : ¬ stayOnly.IsISequence .even 1 id endpoints := by
+  rw [isISequence_iff_interval_sup]
+  intro h
+  exact (by decide : (0 : Fin 3) ≠ 1) (h.2.1 0 1 (by simp [Fin.covBy_iff]))
+
+-- Even a legal play with an even maximum of zero is outside the positive-priority model.
+example : ¬ (complete ![0, 0, 0]).IsISequence .even 1 id endpoints := by
+  rw [isISequence_iff_interval_sup]
+  intro h
+  exact (by decide : ¬ 0 < (0 : ℕ)) (h.1 0)
 
 private def oneVisit : Fin 1 ↪o ℕ := OrderEmbedding.ofStrictMono Fin.val (fun _ _ h ↦ h)
 
 -- A single visit to an odd priority is a 0-sequence even for Eve, since there is no pair.
 example : (complete ![1]).IsISequence .even 0 (fun _ : ℕ ↦ 0) oneVisit := by
   rw [isISequence_iff_interval_sup]
-  decide
+  exact ⟨by decide, fun _ _ _ ↦ trivial, by decide⟩
+
+-- The 0-sequence condition is vacuous for intervals only, not for legality of the play.
+example : ¬ stayOnly.IsISequence .even 0 (fun t : ℕ ↦ if t = 0 then 0 else 1) oneVisit := by
+  rw [isISequence_iff_interval_sup]
+  intro h
+  exact (by decide : (0 : Fin 3) ≠ 1) (h.2.1 0 1 (by simp))
 
 private theorem top_eq_three (n : ℕ) (hn : n = 2 ∨ n = 3) : recordTop (V := Fin n) = 3 := by
   rw [recordTop_eq_iff, Fintype.card_fin]
@@ -141,11 +172,40 @@ private theorem topCast : (3 : Fin 4).cast twoSlots.symm = Fin.last (recordTop (
   Fin.ext (top_eq_three 2 (by decide)).symm
 
 example : ¬ (afterTwos 7).DeclaredWin := by
-  rw [WinRecord.declaredWin_iff_pos, ← topCast, seventh]
-  decide
+  change ¬ ((afterTwos 6).update .even 1 (by decide)).DeclaredWin
+  rw [WinRecord.declaredWin_update_iff]
+  rintro (ht | ⟨_, hlower⟩)
+  · rw [← topCast, sixth] at ht
+    exact ht rfl
+  · have hm : (0 : Fin 4).cast twoSlots.symm < Fin.last (recordTop (V := Fin 2)) := by
+      rw [← topCast]
+      exact (by decide : (0 : ℕ) < 3)
+    have h := (hlower _ hm).1
+    rw [sixth] at h
+    exact (by decide : ¬ 0 < (0 : ℕ)) h
 
 example : (afterTwos 8).DeclaredWin := by
-  rw [WinRecord.declaredWin_iff_pos, ← topCast, eighth]
+  change ((afterTwos 7).update .even 1 (by decide)).DeclaredWin
+  rw [WinRecord.declaredWin_update_iff]
+  right
+  refine ⟨by decide, fun j hj ↦ ?_⟩
+  let k := j.cast twoSlots
+  have hk : k < 3 := by
+    rw [← topCast] at hj
+    exact hj
+  have hentry : (afterTwos 7).entry j = ![2, 2, 2, 0] k := by
+    have he : k.cast twoSlots.symm = j := Fin.ext rfl
+    simpa only [he] using seventh k
+  have htable : ∀ k : Fin 4, k < 3 → 0 < ![2, 2, 2, 0] k ∧ ![2, 2, 2, 0] k % 2 = 0 :=
+    by decide
+  rw [hentry]
+  exact htable k hk
+
+-- A subsequent move need not satisfy rule (a) for an already declared win to persist.
+example : ((afterTwos 8).update .even 0 (by decide)).DeclaredWin := by
+  rw [WinRecord.declaredWin_update_iff]
+  left
+  rw [← topCast, eighth]
   decide
 
 -- A higher odd arrival can overwrite several smaller positive slots. The greatest eligible
