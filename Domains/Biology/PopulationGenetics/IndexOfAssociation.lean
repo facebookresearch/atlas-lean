@@ -79,13 +79,12 @@ over the pairs is `0`, and so is every `h_j` (`geneDiversity_of_le_one`).
   Proc. Natl. Acad. Sci. USA 90 (1993), 4384–4388, <https://doi.org/10.1073/pnas.90.10.4384>,
   Materials and Methods, "A Measure of Association" (pp. 4384–4385): for individuals typed at
   several loci, with `h_j = 1 - ∑_i p_ij ^ 2` (no factor `n / (n - 1)`) and `K` the number of
-  loci at which two individuals differ, the mean of `K` over the pairs is `∑_j h_j` (Eq. 1), its
-  variance expected with no linkage disequilibrium is `V_E = ∑_j h_j * (1 - h_j)` (Eq. 2), and
-  the index of association is `I_A = V_O / V_E - 1`, `V_O` the observed variance of `K` (Eq. 3),
-  whose first use they attribute to A. H. D. Brown, M. W. Feldman and E. Nevo (Genetics 96
-  (1980), 523–536); and ("Expected Values of the Index of Association", p. 4385) `I_A` has
-  expected value zero with no association between loci and, without recombination, increases
-  with the number of loci.
+  loci at which two individuals differ, they give `∑_j h_j` as the mean difference between two
+  individuals (Eq. 1) and `V_E = ∑_j h_j * (1 - h_j)` as the expected variance of `K` with no
+  linkage disequilibrium (Eq. 2), and define the index of association `I_A = V_O / V_E - 1`,
+  `V_O` the observed variance of `K` (Eq. 3), which has expected value zero if there is no
+  association between loci and whose first use they attribute to A. H. D. Brown, M. W. Feldman
+  and E. Nevo (Genetics 96 (1980), 523–536).
 * R. R. Hudson, *Analytical results concerning linkage disequilibrium in models with genetic
   transformation and conjugation*, J. Evol. Biol. 7 (1994), 535–548,
   <https://doi.org/10.1046/j.1420-9101.1994.7050535.x>, which the LIAN 3.7 documentation
@@ -373,10 +372,12 @@ otherwise, and let `D` be the number of loci at which the pair differs. Over the
 
 For `n ≥ 2` the mean of `D_j` is the probability that a pair drawn uniformly at random differs
 at `j`. For `n ≤ 1` there is no pair, and the means, the variance and `h_j` are `0`. Maynard
-Smith et al. (1993, Eqs. 1–2), with `h_j = 1 - ∑_i p_ij ^ 2` and no factor `n / (n - 1)`, give
-`∑_j h_j` as the mean of `D` and `V_e = ∑_j h_j * (1 - h_j)` as its variance expected with no
-linkage disequilibrium; LIAN compares the variance of `D` with this `V_e` (Haubold and Hudson
-2000), the sum over the loci of the variances of the `D_j`. -/
+Smith et al. (1993, Eqs. 1–2) give the mean of `D` and its variance expected with no linkage
+disequilibrium in the same form, with `1 - ∑_i p_ij ^ 2` (no factor `n / (n - 1)`) in place of
+`h_j`. LIAN compares the variance of `D` with `V_e = ∑_j h_j * (1 - h_j)` computed from the
+unbiased `h_j` above (Haubold and Hudson 2000; LIAN 3.7 documentation, §1 and §4.2.1, and the
+listing of `summaryStatistics.c`), which by this theorem is the sum over the loci of the
+variances of the `D_j`. -/
 theorem locusMismatch_mean_variance (x : Fin n → Fin l → α) (j : Fin l) :
     (∀ z, (mismatchCount x z : ℝ) = ∑ k, locusMismatch x k z) ∧
       sampleMean (locusMismatch x j) = geneDiversity x j ∧
@@ -542,9 +543,10 @@ differs. Then:
 * if `l ≥ 2`, then `I_A^S > 0` exactly when `∑_j ∑_{k ≠ j} Cov(D_j, D_k) > 0`.
 
 For `l = 1` both sides of the second identity are `0`, by the convention `t / 0 = 0`. The index
-`I_A = V_D / V_e - 1` is that of Maynard Smith et al. (1993, Eq. 3), with expected value zero when
-there is no association between loci; the LIAN 3.7 documentation (§4.2.1) divides it by `l - 1`
-because it scales with `l - 1`, which it cites to Hudson (1994). -/
+`I_A = V_D / V_e - 1` is that of Maynard Smith et al. (1993, Eq. 3), with their
+`h_j = 1 - ∑_i p_ij ^ 2`, without the factor `n / (n - 1)`, in `V_e`; they note that it has
+expected value zero if there is no association between loci. The LIAN 3.7 documentation
+(§4.2.1) divides it by `l - 1` because it scales with `l - 1`, which it cites to Hudson (1994). -/
 theorem standardizedIndexOfAssociation_eq_covariance_ratio (x : Fin n → Fin l → α)
     (h : expectedMismatchVariance x ≠ 0) :
     mismatchVariance x / expectedMismatchVariance x - 1 =
