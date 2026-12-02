@@ -24,9 +24,10 @@ can replace fugacity for an ideal gas. This is the quantity equalized across com
 adsorbed solution theory. The Lean definition is a total oriented interval integral on all real
 inputs, not a physical interpretation of negative fugacities or nonintegrable ratios.
 
-A finite Henry limit suffices if the ratio is locally integrable away from zero; the square-root
-isotherm shows why the limit is not necessary. The power-law calculation uses an antiderivative
-continuous at zero, without requiring its derivative to exist there.
+A finite Henry limit suffices for integrability when the ratio is locally integrable away from
+zero. The converse fails: for `q f = √f`, the ratio tends to `+∞` as `f → 0⁺`, yet its integral
+is `2 * √p` for `p ≥ 0`. A finite integral therefore does not establish that an empirical fit
+has the low-fugacity Henry behavior recommended for ideal adsorbed solution theory (IAST).
 
 Source: C. M. Simon, B. Smit and M. Haranczyk,
 [pyIAST documentation](https://pyiast.readthedocs.io/en/latest/),
@@ -192,8 +193,8 @@ theorem reducedSpreadingPressure_langmuir (m : ℝ) {b p : ℝ} (hb : 0 < b) (hp
     _ = _ := by simp
 
 /-- For `p ≥ 0` and `n > 0`, the Freundlich ratio is integrable on `0..p` for every real
-coefficient `K`, including the physical case `K > 0`. Its power exponent `1/n - 1` exceeds `-1`,
-even when the ratio is unbounded near zero. No conclusion at negative fugacities is needed. -/
+coefficient `K`: its power exponent `1/n - 1` exceeds `-1`. The empirical model takes `K > 0`;
+that sign convention does not imply a finite Henry limit. No negative fugacities are used. -/
 theorem intervalIntegrable_freundlich (K : ℝ) {n p : ℝ} (hn : 0 < n) (hp : 0 ≤ p) :
     IntervalIntegrable (fun f : ℝ ↦ K * f ^ (1 / n) / f) volume 0 p := by
   have h : -1 < 1 / n - 1 := by linarith [one_div_pos.mpr hn]
@@ -203,9 +204,9 @@ theorem intervalIntegrable_freundlich (K : ℝ) {n p : ℝ} (hn : 0 < n) (hp : 0
   intro f hf
   simp [Real.rpow_sub_one hf.1.ne', mul_div_assoc]
 
-/-- At fugacity `p ≥ 0` and exponent parameter `n > 0`, the Freundlich loading has potential
-`n * K * p ^ (1 / n)`. A positive `K` is physical; the equality holds for every real `K`.
-The antiderivative is continuous at zero, even when its derivative there does not exist. -/
+/-- At fugacity `p ≥ 0` and exponent parameter `n > 0`, integrating the Freundlich loading gives
+`n * K * p ^ (1 / n)`. The usual empirical convention is `K > 0`, but the identity holds for
+all real `K`. It evaluates the integral without assuming Henry's law at low fugacity. -/
 theorem reducedSpreadingPressure_freundlich (K : ℝ) {n p : ℝ} (hn : 0 < n) (hp : 0 ≤ p) :
     reducedSpreadingPressure (fun f ↦ K * f ^ (1 / n)) p = n * K * p ^ (1 / n) := by
   have hr := one_div_pos.mpr hn
@@ -219,9 +220,9 @@ theorem reducedSpreadingPressure_freundlich (K : ℝ) {n p : ℝ} (hn : 0 < n) (
     rw [Real.rpow_sub_one hf.1.ne']
     field_simp [hn.ne']
 
-/-- For the nonnegative square-root loading and every `p ≥ 0`, the physical surface potential
-is `2 * √p`. This specialization of the Freundlich integral does not use a finite Henry limit
-or give a physical reading to the total square-root function at negative inputs. -/
+/-- For `q f = √f` and `p ≥ 0`, the integral is `2 * √p` even though `√f / f` diverges to `+∞`
+as `f → 0⁺`. Thus integrability does not imply a finite Henry limit. This counterexample makes
+no claim about negative fugacities or the square-root model's suitability for IAST. -/
 theorem reducedSpreadingPressure_sqrt {p : ℝ} (hp : 0 ≤ p) :
     reducedSpreadingPressure Real.sqrt p = 2 * Real.sqrt p := by
   simpa only [← Real.sqrt_eq_rpow, one_mul, mul_one] using
