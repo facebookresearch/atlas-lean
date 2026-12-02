@@ -10175,6 +10175,94 @@
       }
     },
     {
+      "path": "OpenConjectures/NumberTheory/OeisA363414/Statement.lean",
+      "imported_sha256": "ab1e0ce5d1357d9aadad426519c6fdd14e60b554351ef8d1cfc31897a241a427",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA363414.split_prime_gaussian_valuation_asymptotic"
+      ],
+      "upstream_code": [
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Isolated/oeis_363414_conjecture_type2_asymptotics.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_363414_conjecture_type2_asymptotics.lean",
+          "sha256": "140c05b6f991aa04f2d658207955bcca584537c904b216f8a57d5f72230e3bf2",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Sources/363414_e09e9b01.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/363414_e09e9b01.lean",
+          "sha256": "475453702158023331a8b26d20f7324aa6db5ea5d9fab053647357c9741d5c51",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "67338a157bbb8d87e9a349d662f82a868bda6327",
+          "path": "FormalConjectures/OEIS/Auto/363414_e09e9b01.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/363414_e09e9b01.lean",
+          "sha256": "475453702158023331a8b26d20f7324aa6db5ea5d9fab053647357c9741d5c51",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA363414.split_prime_gaussian_valuation_asymptotic"
+        ],
+        "sources": [
+          {
+            "citation": "OEIS Foundation, A363414, archived revision 16. Sequence creator credit: _Peter Bala_, Jun 01 2023.",
+            "url": "https://oeis.org/A363414"
+          },
+          {
+            "citation": "A363414: Peter Bala, recorded contributions at author[0].",
+            "url": "https://oeis.org/A363414"
+          },
+          {
+            "citation": "Victor H. Moll, An arithmetic conjecture on a sequence of arctangent sums, 2012, see f_n."
+          },
+          {
+            "citation": "A363414, source reference: http://www.tulane.edu/~vhm/papers_html/xn-final.pdf."
+          },
+          {
+            "citation": "Public mathematical or code source reference: http://www.tulane.edu/~vhm/papers_html/xn-final.pdf"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_363414_conjecture_type2_asymptotics.lean",
+            "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_363414_conjecture_type2_asymptotics.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/363414_e09e9b01.lean",
+            "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/363414_e09e9b01.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/363414_e09e9b01.lean",
+            "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/363414_e09e9b01.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://oeis.org/A363414",
+            "url": "https://oeis.org/A363414"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://www.apache.org/licenses/LICENSE-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        ],
+        "comparison": "split_prime_gaussian_valuation_asymptotic: Proposed split-prime consequence of the source Type 2 characterization and growth conjecture: the valuation of the half-imaginary Gaussian product is asymptotic to n/(p-1). Eventual nonvanishing is a derived conclusion. Closed mathematical clause: ∀ p : ℕ, p.Prime → p % 4 = 1 →\n    (∀ᶠ n in Filter.atTop, gaussianProductHalfImaginary n ≠ 0) ∧\n    Asymptotics.IsEquivalent Filter.atTop\n      (fun n : ℕ => (padicValInt p (gaussianProductHalfImaginary n) : ℝ))\n      (fun n : ℕ => (n : ℝ) / ((p : ℝ) - 1)). Source location A363414, revision 16, comment[6]. Definitions and domains follow the cited mathematical sources; all closed targets are unproved statements, not assumptions or proofs. No conjecture proof is supplied by this source comparison."
+      }
+    },
+    {
       "path": "OpenConjectures/NumberTheory/OeisA363983/Statement.lean",
       "imported_sha256": "e790366f526dbd52861020fa08347a09fe826af6e911df7e13312d2df0cf64a4",
       "statements": [
@@ -10681,6 +10769,106 @@
           }
         ],
         "comparison": "ten_three_half_integral_supercongruence: For primes p at least 5 and positive n and r, both exact rational ratios at n*p^r and n*p^(r-1) are integral, and their integer values are congruent modulo p^(3r). Integrality is retained in the unproved bundle. Closed mathematical clause: ∀ p n r : ℕ, p.Prime → 5 ≤ p → 1 ≤ n → 1 ≤ r →\n    let x := tenThreeHalfFactorialRatio (n * p ^ r)\n    let y := tenThreeHalfFactorialRatio (n * p ^ (r - 1))\n    x.den = 1 ∧ y.den = 1 ∧ Int.ModEq (p ^ (3 * r)) x.num y.num. Source location A364178, revision 15, comment[2]. Definitions and domains follow the cited mathematical sources; all closed targets are unproved statements, not assumptions or proofs. No conjecture proof is supplied by this source comparison. Archived revision15comments1and2 describe integrality and congruence conjectures. No conditional-proof attribution or independent proof verification is claimed."
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/OeisA370092/Statement.lean",
+      "imported_sha256": "84c8db82d671cf242ae980829f932ca29645c219f87d8cdad62660eb273206a2",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA370092.signed_exponential_recurrence_eventual_periodicity"
+      ],
+      "upstream_code": [
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Isolated/oeis_370092_conjecture_0.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_370092_conjecture_0.lean",
+          "sha256": "213481b4c963f02a980a0d4e10a65831c7f53a2f7fbc691b5dd2de9decb47e56",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Sources/370092_862cfcda.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/370092_862cfcda.lean",
+          "sha256": "28b2c66ca356c88f08c35beaac5b089ed804434f374a662986a0364148c97eda",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "67338a157bbb8d87e9a349d662f82a868bda6327",
+          "path": "FormalConjectures/OEIS/Auto/370092_862cfcda.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/370092_862cfcda.lean",
+          "sha256": "28b2c66ca356c88f08c35beaac5b089ed804434f374a662986a0364148c97eda",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA370092.signed_exponential_recurrence_eventual_periodicity"
+        ],
+        "sources": [
+          {
+            "citation": "OEIS Foundation, A370092, archived revision 41. Sequence creator credit: _Prabha Sivaramannair_, Feb 09 2024.",
+            "url": "https://oeis.org/A370092"
+          },
+          {
+            "citation": "A370092: Andrew Howroyd, recorded contributions at program[7].",
+            "url": "https://oeis.org/A370092"
+          },
+          {
+            "citation": "A370092: James C. McMahon, recorded contributions at mathematica[0].",
+            "url": "https://oeis.org/A370092"
+          },
+          {
+            "citation": "A370092: Peter Bala, recorded contributions at comment[1].",
+            "url": "https://oeis.org/A370092"
+          },
+          {
+            "citation": "A370092: Prabha Sivaramannair, recorded contributions at author[0].",
+            "url": "https://oeis.org/A370092"
+          },
+          {
+            "citation": "Andrew Howroyd, Table of n, a(n) for n = 0..200"
+          },
+          {
+            "citation": "A370092, source reference: /A370092/b370092.txt (archived relative href, relative to https://oeis.org)."
+          },
+          {
+            "citation": "Public mathematical or code source reference: /A370092/b370092.txt"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_370092_conjecture_0.lean",
+            "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_370092_conjecture_0.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/370092_862cfcda.lean",
+            "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/370092_862cfcda.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/370092_862cfcda.lean",
+            "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/370092_862cfcda.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://oeis.org/A370092",
+            "url": "https://oeis.org/A370092"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://www.apache.org/licenses/LICENSE-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        ],
+        "comparison": "signed_exponential_recurrence_eventual_periodicity: For every modulus k greater than 2, the integer recurrence has a positive eventual period dividing the totient of k. Closed mathematical clause: ∀ k : ℕ, 2 < k → ∃ P : ℕ, 0 < P ∧ P ∣ k.totient ∧\n    ∃ N : ℕ, ∀ n : ℕ, N ≤ n →\n      Int.ModEq k (signedExponentialBinomialRecurrence (n + P))\n        (signedExponentialBinomialRecurrence n). Source location A370092, revision 41, comment[1]. Definitions and domains follow the cited mathematical sources; all closed targets are unproved statements, not assumptions or proofs. No conjecture proof is supplied by this source comparison."
       }
     },
     {
@@ -13691,6 +13879,85 @@
           }
         ],
         "comparison": "prime_successor_of_totient_square_identity: Chosen affirmative answer: the totient-square identity forces k+1 to be prime, with k=8 explicitly excluded. Closed mathematical clause: ∀ k : ℕ, Nat.totient (k ^ 2 + 1) = k * Nat.totient (k + 1) →\n    k ≠ 8 → (k + 1).Prime. Source location A067720, revision 18, comment[1]. Definitions and domains follow the cited mathematical sources; all closed targets are unproved statements, not assumptions or proofs. No conjecture proof is supplied by this source comparison."
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/OeisA71532/Statement.lean",
+      "imported_sha256": "000331b5a1b0f36ca836ddb1b28d7600cbce4b449c2fecf9e1aee7aa75ee1d29",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA71532.three_halves_parity_balance_exceeds_square_root",
+        "OpenConjectures.NumberTheory.OeisA71532.three_halves_parity_balance_log_square_order"
+      ],
+      "upstream_code": [
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "62f56e8e4dab933a720f649721875c478b0ecf1c",
+          "path": "FormalConjectures/OEIS/71532.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/OEIS/71532.lean",
+          "sha256": "a4ac5ed4e084f27e5d0574e7b5dcb18d02445617880e7f25a309054cb19e5b33",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA71532.three_halves_parity_balance_exceeds_square_root",
+          "OpenConjectures.NumberTheory.OeisA71532.three_halves_parity_balance_log_square_order"
+        ],
+        "sources": [
+          {
+            "citation": "OEIS Foundation, A071532, archived revision 21. Sequence creator credit: _Benoit Cloitre_, Jun 20 2002.",
+            "url": "https://oeis.org/A071532"
+          },
+          {
+            "citation": "A071532: Benoit Cloitre, recorded contributions at author[0].",
+            "url": "https://oeis.org/A071532"
+          },
+          {
+            "citation": "A071532: Ralf Stephan, recorded contributions at ext[0].",
+            "url": "https://oeis.org/A071532"
+          },
+          {
+            "citation": "A071532: Samuel Schlesinger, recorded contributions at comment[4].",
+            "url": "https://oeis.org/A071532"
+          },
+          {
+            "citation": "Samuel Schlesinger, Counterexample to Positivity Conjecture"
+          },
+          {
+            "citation": "Robert G. Wilson v, Graph of first 100000 terms"
+          },
+          {
+            "citation": "A071532, source reference: /A071532/a071532.jpg (archived relative href, relative to https://oeis.org)."
+          },
+          {
+            "citation": "A071532, source reference: https://github.com/SamuelSchlesinger/a071532-counterexample.",
+            "url": "https://github.com/SamuelSchlesinger/a071532-counterexample"
+          },
+          {
+            "citation": "Public mathematical or code source reference: /A071532/a071532.jpg"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/SamuelSchlesinger/a071532-counterexample",
+            "url": "https://github.com/SamuelSchlesinger/a071532-counterexample"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/OEIS/71532.lean",
+            "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/OEIS/71532.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://oeis.org/A071532",
+            "url": "https://oeis.org/A071532"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://www.apache.org/licenses/LICENSE-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        ],
+        "comparison": "three_halves_parity_balance_exceeds_square_root: Chosen affirmative answer asking whether the parity balance eventually exceeds sqrt(n). No answer is asserted. Closed mathematical clause: ∃ N : ℕ, ∀ n : ℕ, N ≤ n →\n    (threeHalvesPowerParityBalance n : ℝ) > Real.sqrt n. Source location A071532, revision 21, comment[2]. three_halves_parity_balance_log_square_order: The proposed growth order is a positive constant times log(n)^2. The reported approximate coefficient remains context; no missing digits or accuracy interval are invented. Closed mathematical clause: ∃ C : ℝ, 0 < C ∧ Asymptotics.IsEquivalent Filter.atTop\n    (fun n : ℕ => (threeHalvesPowerParityBalance n : ℝ))\n    (fun n : ℕ => C * Real.log n ^ 2). Source location A071532, revision 21, comment[3]. Definitions and domains follow the cited mathematical sources; all closed targets are unproved statements, not assumptions or proofs. No conjecture proof is supplied by this source comparison."
       }
     },
     {
