@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Combinatorics.Enumerative.Partition.EulerQuotientInversePsiThreeDissection
+import MathlibExt.Combinatorics.Enumerative.Partition.QEulerProduct
 import Mathlib.Tactic.NormNum
 
 open MetaMathlibExt QPochhammer
@@ -39,6 +40,33 @@ example :
     simp
   dsimp only
   norm_num [h]
+
+-- Compare the q coefficients of the denominator-cleared formulas in ℤ⟦X⟧. The pentagonal
+-- series supplies the linear term of f₁; substituting qᵏ for q gives no linear term for k > 1.
+open PowerSeries in
+example :
+    let f := qEulerProduct
+    let lhs := f 1 * f 4 * (f 6 ^ 2 * f 9 ^ 2 * f 36 ^ 2 * f 18)
+    let main := f 2 * f 3 * f 12 * f 18 ^ 6
+    let correction := X * (f 2 * f 6 ^ 2 * f 9 ^ 3 * f 36 ^ 3)
+    coeff 1 lhs = -1 ∧ coeff 1 (main - correction) = -1 ∧
+      coeff 1 (main + correction) = 1 := by
+  intro f lhs main correction
+  have h₁ : coeff 1 (qEulerProduct 1) = -1 := by
+    rw [qEulerProduct_one, ← show pentagonal (1 : ℤ) = 1 by norm_num [pentagonal_def],
+      coeff_pentagonalSeries_pentagonal]
+    norm_num [Int.coe_negOnePow]
+  have h (k : ℕ) (hk : 2 ≤ k) : coeff 1 (qEulerProduct k) = 0 := by
+    have hk₀ : k ≠ 0 := by omega
+    rw [qEulerProduct_eq_expand k hk₀]
+    apply coeff_expand_of_not_dvd
+    intro hd
+    have := Nat.dvd_one.mp hd
+    omega
+  simp (disch := decide) only [lhs, main, correction, f, map_add, map_sub, coeff_one_mul,
+    coeff_one_pow, map_mul, map_pow, constantCoeff_qEulerProduct, coeff_one_X, constantCoeff_X,
+    h₁, h]
+  norm_num
 
 -- A client at a nonzero argument, where the second term enters with a minus sign.
 example :
