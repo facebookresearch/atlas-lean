@@ -149,8 +149,9 @@ theorem comparison_inv_naturality_right (d : CofibrantReplacementData (C := C))
   ((projectionIso d).inv.app X).naturality g
 
 omit [TensorCriteria C] in
-/-- The projected tensor of replacement counits `π(qX ⊗ qY)`. Cofibrancy of both `X` and `Y` is
-sufficient for this map to be invertible. -/
+/-- The projected tensor of replacement counits `π(qX ⊗ qY)`. Under `TensorCriteria C`,
+this map is invertible when both `X` and `Y` are cofibrant
+(`cofibrantComparisonMap_isIso`). -/
 def cofibrantComparisonMap (d : CofibrantReplacementData (C := C)) (X Y : C) :
     (π).obj (d.Q.obj X ⊗ d.Q.obj Y) ⟶ (π).obj (X ⊗ Y) :=
   (π).map (d.q.app X ⊗ₘ d.q.app Y)

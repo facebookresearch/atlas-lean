@@ -20,7 +20,8 @@ import MathlibExt.AlgebraicTopology.ModelCategory.PushoutProductQuillen
 /-!
 # Derived tensor and replacement API examples
 
-The examples construct the monoidal homotopy category from cofibrant replacement alone.
+The monoidal examples assume a model category with a monoidal structure and `TensorCriteria C`,
+and construct its monoidal homotopy category from cofibrant replacement data.
 The pushout-product construction is checked in a braided closed category with a unit witness;
 the closed symmetric monoidal model axioms provide a second route by typeclass inference.
 
