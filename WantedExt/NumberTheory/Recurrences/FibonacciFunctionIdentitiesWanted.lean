@@ -35,6 +35,7 @@ public import MathlibExt.NumberTheory.Recurrences.GibonacciTripleProductSeed
 public import MathlibExt.NumberTheory.Recurrences.HoradamProductExchange
 public import MathlibExt.NumberTheory.Recurrences.LucasFibonacciTelescoping
 public import MathlibExt.NumberTheory.MelhamGibonacci
+public import MathlibExt.NumberTheory.Recurrences.LucasDoublingReciprocalSeries
 
 /-!
 # Fibonacci identities via Fibonacci functions
@@ -172,39 +173,6 @@ public theorem_wanted alternating_sum_fib_sq_fib_div_fib_pow_four_sub (n : ℕ) 
               ((lucasNumber (n + 2) : ℝ) * (lucasNumber (n + 3) : ℝ)) +
             (Nat.fib (2 * n + 7) : ℝ) /
               ((lucasNumber (n + 3) : ℝ) * (lucasNumber (n + 4) : ℝ)))
-
-/-- **Reciprocal series of Lucas sequences with doubling subscripts.** Let $P \ne 0$ be an
-integer and let $U_m = U_m(P, -1)$ and $V_m = V_m(P, -1)$ be the Lucas sequences with parameters
-$(P, -1)$, so $U_0 = 0$, $U_1 = 1$, $V_0 = 2$, $V_1 = P$, and both satisfy
-$X_{m+2} = P X_{m+1} + X_m$. For every integer $k \ge 1$ and every integer $n \ge 1$,
-$$\sum_{j=0}^{n} \frac{2^j V_{k 2^j}}{U_{k 2^j}^2} = \frac{2(-1)^k + V_k}{U_k^2} +
-\frac{2(1 - (-1)^k) V_{2k}}{U_{2k}^2} - \frac{2^{n+1}}{U_{k 2^n}^2},$$
-and the real series $\sum_{j \ge 0} 2^j V_{k 2^j} / U_{k 2^j}^2$ has sum
-$$\frac{2(-1)^k + V_k}{U_k^2} + \frac{2(1 - (-1)^k) V_{2k}}{U_{2k}^2}.$$
-
-The paper's real parameter $p$ is restricted here to integers $P$.
-
-Source: Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of
-Integer Sequences 27 (2024), Article 24.6.2, Proposition 12
-(`jis-2024-24.6.2-prop-12`). -/
-public theorem_wanted sum_two_pow_lucasV_div_lucasU_sq_doubling
-    (P : ℤ) (hP : P ≠ 0) (k : ℕ) (hk : 0 < k) :
-    (∀ n : ℕ, 0 < n →
-      ∑ j ∈ Finset.range (n + 1), (2 : ℝ) ^ j *
-          (lucasV ⟨P, -1, by norm_num⟩ (k * 2 ^ j) : ℝ) /
-            (lucasU ⟨P, -1, by norm_num⟩ (k * 2 ^ j) : ℝ) ^ 2 =
-        ((-1 : ℝ) ^ k * 2 + (lucasV ⟨P, -1, by norm_num⟩ k : ℝ)) /
-            (lucasU ⟨P, -1, by norm_num⟩ k : ℝ) ^ 2 +
-          2 * (1 - (-1 : ℝ) ^ k) * (lucasV ⟨P, -1, by norm_num⟩ (2 * k) : ℝ) /
-            (lucasU ⟨P, -1, by norm_num⟩ (2 * k) : ℝ) ^ 2 -
-          (2 : ℝ) ^ (n + 1) / (lucasU ⟨P, -1, by norm_num⟩ (k * 2 ^ n) : ℝ) ^ 2) ∧
-      HasSum (fun j : ℕ => (2 : ℝ) ^ j *
-          (lucasV ⟨P, -1, by norm_num⟩ (k * 2 ^ j) : ℝ) /
-            (lucasU ⟨P, -1, by norm_num⟩ (k * 2 ^ j) : ℝ) ^ 2)
-        (((-1 : ℝ) ^ k * 2 + (lucasV ⟨P, -1, by norm_num⟩ k : ℝ)) /
-            (lucasU ⟨P, -1, by norm_num⟩ k : ℝ) ^ 2 +
-          2 * (1 - (-1 : ℝ) ^ k) * (lucasV ⟨P, -1, by norm_num⟩ (2 * k) : ℝ) /
-            (lucasU ⟨P, -1, by norm_num⟩ (2 * k) : ℝ) ^ 2)
 
 
 /-- **Seed form of a Lucas-type product identity for two gibonacci sequences.** Let
