@@ -20,10 +20,15 @@ If $A=\varnothing$ and $X\ne\varnothing$, its image has empty convex hull, which
 
 ## Depends on
 
+- [Closed set](../topological-spaces/open-and-closed-sets/closed-set.md)
+- [Continuous map between topological spaces](../topological-spaces/continuous-map.md)
+- [Subspace topology](../topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md)
 - [Convex set](../../Geometry/convex-geometry/convex-set.md)
 
 ## Proof depends on
 
+- [Open ball in a pseudometric space](../metric-spaces/metric-open-ball.md)
+- [Normal space](normal-space.md)
 - [The distance to a nonempty set vanishes exactly on its closure](../metric-spaces/distance-to-a-set-vanishes-exactly-on-the-closure.md)
 - [The distance to a set is 1-Lipschitz](../metric-spaces/distance-to-a-set.md)
 
