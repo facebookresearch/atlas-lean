@@ -77,7 +77,7 @@ example : zpowers a ⊓ zpowers ((inr q : Counterexample) * a * (inr q)⁻¹) �
     decide
   apply hz
   have hcoord := congrArg (fun g : Counterexample => (g.left 3).toAdd.1) hmem
-  simpa only [a, ← map_pow, left_inl, one_left, Pi.one_apply, toAdd_one, pow_diagonal_toAdd, Prod.fst_zero]
-    using hcoord
+  simpa only [a, ← map_pow, left_inl, one_left, Pi.one_apply, toAdd_one, pow_diagonal_toAdd,
+    Prod.fst_zero] using hcoord
 
 example : ¬ separatesCyclicIffNoCyclicNormal := separatesCyclicIffNoCyclicNormal_refuted
