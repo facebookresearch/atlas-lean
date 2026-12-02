@@ -1,4 +1,5 @@
 # Differential topology
+For a first reading, start with [charts and atlases](https://facebookresearch.github.io/atlas-lean/mathlib/Geometry/differential-topology/charts-atlases-and-structure-groupoids/index.html). A chart on a finite-dimensional real manifold without boundary identifies a neighbourhood with an open subset of Euclidean space. In a smooth atlas the changes of coordinates on overlaps are smooth in both directions. A [map between manifolds](https://facebookresearch.github.io/atlas-lean/mathlib/Geometry/differential-topology/smooth-maps-between-manifolds/index.html) is smooth if, around each point and its image, its expression in charts from the smooth atlases is smooth. Changing either chart composes that expression with a smooth change of coordinates, so the test is independent of the charts. The derivatives of chart changes identify [tangent vectors](https://facebookresearch.github.io/atlas-lean/mathlib/Geometry/differential-topology/tangent-bundles/index.html), so the [differential and chain rule](https://facebookresearch.github.io/atlas-lean/mathlib/Geometry/differential-topology/derivatives-and-tangent-maps-on-manifolds/index.html) make sense without a metric or an embedding. These links lead to the Mathlib index on this site. For an exposition, see [Paulin’s notes, §§2.3 and 3.3–3.4](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/coursENS_geodiff.pdf#page=13).
 
 Smooth manifolds and smooth maps between them: immersions, submersions, transversality, Morse theory, neighbourhood theorems and smooth structures, the de Rham theorem, and Chern–Weil forms.
 
@@ -29,7 +30,9 @@ For the compact-support topic: Tau Ceti Project, [differential geometry roadmap]
 - [Smooth retraction onto a closed embedded manifold in $\mathbb{R}^n$](tubular-smooth-retraction.md)
 - [Existence of smooth partitions of unity](partition-of-unity-existence.md)
 - [Differential of a smooth map at a point, acting on derivations](differential-smooth-map.md)
+- [Periods of differential forms](periods-of-differential-forms/README.md)
 
 ## Sources
 
 - The smooth-boundary Stokes topic follows the outward-first convention and the half-space proof in [the differential-geometry roadmap, §§5.1–5.3](https://github.com/TauCetiProject/TauCetiRoadmap/blob/8cc2f79f60ebc394160c214a3d0abd16c3c0aff9/TauCetiRoadmap/DifferentialGeometry/README.md#L1648-L1752).
+- For periods: Tau Ceti Project, [*Differential geometry*, layer 8, §§8.1–8.5](https://github.com/TauCetiProject/TauCetiRoadmap/blob/8cc2f79f60ebc394160c214a3d0abd16c3c0aff9/TauCetiRoadmap/DifferentialGeometry/README.md#layer-8-the-de-rham-theorem).

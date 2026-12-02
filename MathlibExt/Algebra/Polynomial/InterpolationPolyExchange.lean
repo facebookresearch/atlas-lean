@@ -11,9 +11,10 @@ module
 public import MathlibExt.Algebra.Polynomial.LocallyIntegerPolynomial
 import Mathlib.RingTheory.Polynomial.Basic
 import Mathlib.Tactic.LinearCombination
+import MathlibExt.Algebra.Polynomial.LowDegreeInterpolant
 
 /-!
-# Exchange formula for interpolation polynomials
+# Interpolation and Newton series of locally integer polynomial functions
 
 For `f : ℤ → ℤ` and a finite set `Y ⊆ ℤ`, `interpolationPoly Y f` is the interpolation polynomial
 `f_Y ∈ ℚ[x]` of `f` on `Y`. The main result, `MetaMathlibExt.interpolationPoly_exchange`, is
@@ -27,6 +28,22 @@ The proof follows the source. A polynomial of degree at most `|S|` that vanishes
 `f_{X ∪ {a, b}} = f_{X ∪ {d}} + c (x - d) ∏_{z ∈ X} (x - z)` for `d = a` and for `d = b`, and
 subtracting these two identities gives the formula. The source writes disjoint unions, so it
 assumes `a ≠ b`; the statement here also allows `a = b`, where both sides agree trivially.
+
+Given a bijection from the natural numbers onto a set of integers `U`, every integer Newton
+coefficient sequence gives a locally integer polynomial function on `U`, and every such function
+has a unique sequence. The proof takes successive differences of the integral interpolants on
+initial segments of the enumeration. At each node the new coefficient is determined because the
+product of its differences from the preceding nodes is nonzero.
+
+## References
+
+* Alexander Borisov, *Locally Integer Polynomial Functions*, INTEGERS 25 (2025), Article A41,
+  pp. 1–16, Theorem 1, p. 4 (Newton series); Lemma 2, p. 3 (integrality of low-degree
+  interpolants); Lemma 6 (Exchange Formula), p. 11.
+  https://math.colgate.edu/~integers/z41/z41.pdf
+* Sayak Sengupta, *Nilpotent polynomials over ℤ*, arXiv:2401.01435v3 (2024), Lemma 2.2,
+  pp. 5–6 (a related integrality criterion, cited by Borisov before Lemma 2).
+  https://arxiv.org/abs/2401.01435v3
 -/
 
 open Polynomial
@@ -109,5 +126,119 @@ public theorem interpolationPoly_exchange (X : Finset ℤ) {a b : ℤ} (ha : a �
   have hB := key b (Finset.mem_insert_of_mem (Finset.mem_insert_self _ _)) hb
   rw [C_mul, C_sub]
   linear_combination hB - hA
+
+/-- **Newton series of locally integer polynomial functions.** Let $U \subseteq \mathbb{Z}$, let
+$\mathbb{N} = \{0, 1, 2, \dots\}$, and let $\sigma : \mathbb{N} \to U$ be a bijection. For a
+sequence of integers $a = (a_k)_{k \in \mathbb{N}}$ define $f_a : U \to \mathbb{Z}$ by
+$$f_a(u) = \sum_{k=0}^{\sigma^{-1}(u)} a_k \prod_{i=0}^{k-1} (u - \sigma(i)).$$
+Then $f_a$ lies in the ring $\mathrm{LIP}(U)$ of locally integer polynomial functions on $U$ for
+every sequence $a$, and every $f \in \mathrm{LIP}(U)$ equals $f_a$ for exactly one sequence $a$.
+
+For $u = \sigma(m)$ every product with $k > m$ contains the factor $u - \sigma(m) = 0$, so $f_a$
+is the formal series $\sum_{k \ge 0} a_k \prod_{i < k} (x - \sigma(i))$ evaluated at $x = u$.
+
+Source: Alexander Borisov, *Locally Integer Polynomial Functions*, INTEGERS 25 (2025),
+Article A41, Theorem 1 (`integers-2025-A41-thm-1`), reindexed from `σ(1), σ(2), …`. -/
+public theorem lipSubring_newton_series {U : Set ℤ} (σ : ℕ ≃ U) :
+    (∀ a : ℕ → ℤ, (fun u : U => ∑ k ∈ Finset.range (σ.symm u + 1),
+        a k * ∏ i ∈ Finset.range k, ((u : ℤ) - σ i)) ∈ lipSubring U) ∧
+    ∀ f ∈ lipSubring U, ∃! a : ℕ → ℤ, (fun u : U => ∑ k ∈ Finset.range (σ.symm u + 1),
+        a k * ∏ i ∈ Finset.range k, ((u : ℤ) - σ i)) = f := by
+  classical
+  let z (i : ℕ) : ℤ := σ i
+  have hz : Function.Injective z := fun _ _ h => σ.injective (Subtype.ext h)
+  constructor
+  · intro a
+    rw [mem_lipSubring_iff]
+    intro T
+    -- One truncation suffices for every node in the finite set.
+    refine ⟨∑ k ∈ Finset.range (T.sup σ.symm + 1),
+      C (a k) * ∏ i ∈ Finset.range k, (X - C (z i)), ?_⟩
+    intro u hu
+    simp only [eval_finsetSum, eval_mul, eval_C, eval_prod, eval_sub, eval_X]
+    symm
+    refine Finset.sum_subset (Finset.range_mono (Nat.succ_le_succ (Finset.le_sup hu))) ?_
+    intro k _ hk
+    have hi : σ.symm u ∈ Finset.range k := Finset.mem_range.mpr (by
+      simp only [Finset.mem_range] at hk
+      omega)
+    rw [Finset.prod_eq_zero hi (by simp), mul_zero]
+  · intro f hf
+    let g (x : ℤ) : ℤ := if h : x ∈ U then f ⟨x, h⟩ else 0
+    let S (k : ℕ) := (Finset.range k).image z
+    let P (k : ℕ) := interpolationPoly (S k) g
+    have hcard (k : ℕ) : (S k).card = k := by
+      change ((Finset.range k).image z).card = k
+      rw [Finset.card_image_of_injective _ hz, Finset.card_range]
+    have hdeg (k : ℕ) : (P k).degree < k := by
+      simpa only [P, hcard] using degree_interpolationPoly_lt (S k) g
+    have heval (k i : ℕ) (hi : i < k) : (P k).eval (z i : ℚ) = (f (σ i) : ℚ) := by
+      change (interpolationPoly (S k) g).eval (z i : ℚ) = _
+      have hi' : z i ∈ S k := Finset.mem_image_of_mem z (Finset.mem_range.mpr hi)
+      rw [eval_interpolationPoly g hi']
+      simp [g, z]
+    have hintegral (k : ℕ) : P k ∈ Polynomial.lifts (Int.castRingHom ℚ) := by
+      obtain ⟨p, hp⟩ := mem_lipSubring_iff.mp hf ((Finset.range k).image σ)
+      refine mem_lifts_of_degree_lt_of_eval_eq (S k) (P k) (by rw [hcard]; exact hdeg k) p ?_
+      intro x hx
+      obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hx
+      rw [heval k i (Finset.mem_range.mp hi)]
+      exact_mod_cast (hp (σ i) (Finset.mem_image_of_mem σ hi)).symm
+    choose Q hQ using fun k => (Polynomial.mem_lifts (P k)).mp (hintegral k)
+    let a (k : ℕ) : ℤ := (Q (k + 1)).coeff k
+    have haCoeff (k : ℕ) : (a k : ℚ) = (P (k + 1)).coeff k := by
+      rw [← hQ (k + 1), coeff_map]
+      rfl
+    -- A successive difference vanishes on the earlier nodes and has degree at most k.
+    have hstep (k : ℕ) : P (k + 1) = P k +
+        C (a k : ℚ) * ∏ i ∈ Finset.range k, (X - C (z i : ℚ)) := by
+      have hdiff : (P (k + 1) - P k).degree < ↑((S k).card + 1) := by
+        rw [hcard, ← mem_degreeLT]
+        exact Submodule.sub_mem _ (mem_degreeLT.mpr (hdeg (k + 1)))
+          (degreeLT_mono (Nat.le_succ k) (mem_degreeLT.mpr (hdeg k)))
+      have hvanish : ∀ x ∈ S k, (P (k + 1) - P k).eval (x : ℚ) = 0 := by
+        intro x hx
+        obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hx
+        have hik := Finset.mem_range.mp hi
+        rw [eval_sub, heval (k + 1) i (Nat.lt_succ_of_lt hik), heval k i hik, sub_self]
+      have h := eq_C_coeff_mul_nodal_of_eval_eq_zero (S k) hdiff hvanish
+      rw [hcard, coeff_sub, coeff_eq_zero_of_degree_lt (hdeg k), sub_zero, ← haCoeff,
+        sub_eq_iff_eq_add', Lagrange.nodal_eq] at h
+      simpa only [S, Finset.prod_image hz.injOn] using h
+    have hpartial (k : ℕ) : P k = ∑ j ∈ Finset.range k,
+        C (a j : ℚ) * ∏ i ∈ Finset.range j, (X - C (z i : ℚ)) := by
+      induction k with
+      | zero =>
+        rw [Finset.range_zero, Finset.sum_empty]
+        ext j
+        rw [coeff_zero]
+        exact coeff_eq_zero_of_degree_lt ((hdeg 0).trans_le (by exact_mod_cast Nat.zero_le j))
+      | succ k ih => rw [hstep k, Finset.sum_range_succ, ih]
+    have ha : (fun u : U => ∑ k ∈ Finset.range (σ.symm u + 1),
+        a k * ∏ i ∈ Finset.range k, ((u : ℤ) - σ i)) = f := by
+      funext u
+      obtain ⟨m, rfl⟩ := σ.surjective u
+      have h := heval (m + 1) m (Nat.lt_succ_self m)
+      rw [hpartial] at h
+      apply Int.cast_injective (α := ℚ)
+      simpa only [Equiv.symm_apply_apply, Int.cast_sum, Int.cast_mul, Int.cast_prod,
+        Int.cast_sub, eval_finsetSum, eval_mul, eval_C, eval_prod, eval_sub, eval_X, z] using h
+    refine ⟨a, ha, ?_⟩
+    intro b hb
+    funext m
+    induction m using Nat.strong_induction_on with
+    | ind m ih =>
+      have h := congrFun (hb.trans ha.symm) (σ m)
+      simp only [Equiv.symm_apply_apply, Finset.sum_range_succ] at h
+      have hprefix : (∑ k ∈ Finset.range m, b k * ∏ i ∈ Finset.range k, (z m - z i)) =
+          ∑ k ∈ Finset.range m, a k * ∏ i ∈ Finset.range k, (z m - z i) :=
+        Finset.sum_congr rfl fun k hk => by rw [ih k (Finset.mem_range.mp hk)]
+      change (∑ k ∈ Finset.range m, b k * ∏ i ∈ Finset.range k, (z m - z i)) +
+          b m * (∏ i ∈ Finset.range m, (z m - z i)) =
+        (∑ k ∈ Finset.range m, a k * ∏ i ∈ Finset.range k, (z m - z i)) +
+          a m * (∏ i ∈ Finset.range m, (z m - z i)) at h
+      rw [hprefix, add_right_inj] at h
+      exact mul_right_cancel₀ (Finset.prod_ne_zero_iff.mpr fun i hi =>
+        sub_ne_zero.mpr (hz.ne (Nat.ne_of_lt (Finset.mem_range.mp hi)).symm)) h
 
 end MetaMathlibExt

@@ -20,15 +20,18 @@ import Mathlib.Topology.Order.IntermediateValue
 For a measurable, nonnegative net maternity density that vanishes at negative ages and
 beyond some last reproductive age, is not almost everywhere zero, and is integrable against
 every real exponential tilt, the Lotka characteristic equation has exactly one real root.
-The argument takes age zero to be a Lebesgue-null singleton, uses dominated convergence for
-continuity and decay, and bounds growth toward negative infinity by the positive first age moment.
+That root is positive, zero, or negative according as the integral of the density is greater
+than, equal to, or less than one. The argument takes age zero to be a Lebesgue-null singleton,
+uses dominated convergence for continuity and decay, and bounds growth toward negative infinity
+by the positive first age moment.
 
 ## References
 
 * F. R. Sharpe and A. J. Lotka, *L. A problem in age-distribution*, Philosophical Magazine,
   series 6, 21(124) (1911), pp. 435–438. https://doi.org/10.1080/14786440408637050
 * R. A. Fisher, *The Genetical Theory of Natural Selection*, Clarendon Press, 1930,
-  ch. II, pp. 26–27.
+  ch. II, pp. 26–27 (the sign of the intrinsic rate).
+  https://archive.org/details/geneticaltheoryo00fishuoft
 * James Holland Jones, *Population Growth in Continuous Time*, Stanford Spring Workshop
   in Formal Demography, May 5, 2008, eqs. (4) and (8), slides 12–14 (unique real root).
   https://web.stanford.edu/~jhj1/teachingdocs/Jones-Renewal050508.pdf
@@ -56,6 +59,11 @@ structure IsNetMaternity (φ : ℝ → ℝ) : Prop where
   exists_eq_zero_of_gt : ∃ β : ℝ, ∀ a, β < a → φ a = 0
   not_ae_eq_zero : ¬ φ =ᵐ[volume] 0
   integrable_exp : ∀ s : ℝ, Integrable (fun a => exp (-(s * a)) * φ a)
+
+/-- **The Lotka characteristic function at zero.** At rate zero the exponential weight is
+one, so the value is the (unweighted) integral of the density. -/
+theorem charFun_zero (φ : ℝ → ℝ) : charFun φ 0 = ∫ a, φ a := by
+  simp [charFun]
 
 /-- **Restriction to an age set.** For a measurable set `S`, zeroing the maternity function
 outside `S` gives the characteristic integral over `S`. -/
@@ -168,5 +176,20 @@ theorem existsUnique_charFun_eq_one {φ : ℝ → ℝ} (hφ : IsNetMaternity φ)
   obtain ⟨r, hr⟩ := mem_range_of_exists_le_of_exists_ge (continuous_charFun hφ)
     (hlo.imp fun _ hs => hs.le) hhi
   exact ⟨r, hr, fun s hs => (charFun_strictAnti hφ).injective (hs.trans hr.symm)⟩
+
+/-- **Sign of the intrinsic rate** (Fisher 1930, ch. II). Assuming `IsNetMaternity φ` (so `φ`
+vanishes outside a bounded reproductive span), if `r` is the real root of `charFun φ r = 1`,
+then `r > 0 ↔ R₀ > 1`, `r = 0 ↔ R₀ = 1` and `r < 0 ↔ R₀ < 1`, where `R₀ = ∫ φ = charFun φ 0`
+is the net reproduction number.
+
+Source: Fisher (1930), ch. II, pp. 26–27. -/
+theorem sign_of_charFun_eq_one {φ : ℝ → ℝ} (hφ : IsNetMaternity φ) {r : ℝ}
+    (hr : charFun φ r = 1) :
+    (0 < r ↔ 1 < ∫ a, φ a) ∧ (r = 0 ↔ ∫ a, φ a = 1) ∧ (r < 0 ↔ ∫ a, φ a < 1) := by
+  have hanti := charFun_strictAnti hφ
+  rw [← charFun_zero φ, ← hr]
+  exact ⟨hanti.lt_iff_gt.symm,
+    ⟨fun h => congrArg (charFun φ) h.symm, fun h => (hanti.injective h).symm⟩,
+    hanti.lt_iff_gt.symm⟩
 
 end Domains.Biology.Ecology.LotkaCharacteristicRoot

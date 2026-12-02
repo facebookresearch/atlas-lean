@@ -8,3 +8,4 @@
 - [Slash fricke GL slash eq self](slash-fricke-gl-slash-eq-self.md)
 - [Fricke](fricke.md)
 - [Coe fricke slash fricke GL](coe-fricke-slash-fricke-gl.md)
+- [The Fricke matrix normalises $\Gamma_0(N)$ and acts on weight-two cusp forms as an involution](fricke-involution-on-weight-two-cusp-forms.md)

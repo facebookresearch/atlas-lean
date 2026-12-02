@@ -4,7 +4,7 @@ A polynomial-time function $H$ mapping $n$-bit inputs to $\mathrm{out}(n)$-bit d
 
 ## Depends on
 
-- [Collision resistance and target collision resistance](../collision-resistance-and-target-collision-resistance.md)
+- [Collision resistance](../../security-games/collision-resistant-and-target-collision-resista/collision-resistant.md)
 - [Negligible functions](../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/negligible.md)
 
 ## Sources
