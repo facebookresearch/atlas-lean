@@ -18,11 +18,13 @@ bounded through a near-optimality dimension defined with packing numbers.
 - [Open ball of a dissimilarity](open-ball-of-a-dissimilarity.md)
 - [An open ball of a dissimilarity contains its center](open-ball-of-a-dissimilarity-contains-its-center.md)
 - [Packing number](packing-number.md)
+- [Monotonicity of packing numbers](monotonicity-of-packing-numbers.md)
 - [Geometrically shrinking regions](geometrically-shrinking-regions.md)
+- [Geometrically shrinking regions are nonempty](geometrically-shrinking-regions-are-nonempty.md)
 - [Weakly Lipschitz function](weakly-lipschitz-function.md)
 - [Near-optimality dimension through packing numbers](near-optimality-dimension-through-packing-numbers.md)
 - [Cumulative pseudo-regret](cumulative-pseudo-regret.md)
-- [Hierarchical optimistic optimization (HOO)](hoo.md)
+- [Hierarchical optimistic optimization](hierarchical-optimistic-optimization/README.md)
 - [Regions of small suboptimality](regions-of-small-suboptimality.md)
 - [Plays below a suboptimal node by HOO](plays-below-a-suboptimal-node-by-hoo.md)
 - [Regret of HOO](regret-of-hoo.md)
@@ -35,4 +37,4 @@ bounded through a near-optimality dimension defined with packing numbers.
   (2011), 1655–1695, <https://jmlr.org/papers/v12/bubeck11a.html>.
 - R. Munos, *From Bandits to Monte-Carlo Tree Search: The Optimistic Principle Applied to Optimization and Planning*,
   Foundations and Trends in Machine Learning 7(1), 2014, 1–129 (HAL hal-00747575v5,
-  <https://hal.science/hal-00747575v5>), Sections 3.4 and 4.2.
+  [From Bandits to Monte-Carlo Tree Search: The Optimistic Principle Applied to Optimization and Planning](https://hal.science/hal-00747575v5)), Sections 3.4 and 4.2.

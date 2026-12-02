@@ -5,6 +5,7 @@ In the ideal-cache model with cache size $Z$ and line length $L$: scanning $n$ c
 ## Depends on
 
 - [The ideal-cache model](the-ideal-cache-model.md)
+- [Cache complexity and cache-oblivious algorithms](cache-complexity-and-cache-oblivious-algorithms.md)
 
 ## Sources
 
