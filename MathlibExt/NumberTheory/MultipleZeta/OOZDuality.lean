@@ -170,8 +170,7 @@ public noncomputable def oozQMZVPartial : List ℕ → ℕ → ℚ⟦X⟧
   | [], _ => 1
   | k :: ks, M => ∑ m ∈ Finset.Ioo 0 M, ((1 - X ^ m)⁻¹) ^ k * oozQMZVPartial ks m
 
-/-- **Empty partial OOZ sum.** At any natural cutoff $M$, the partial OOZ sum on the empty index
-is the constant series $1$. -/
+/- Defining equation for the empty partial OOZ sum. -/
 public theorem oozQMZVPartial_nil (M : ℕ) : oozQMZVPartial [] M = 1 := rfl
 
 /-- **Ohno–Okuda–Zudilin q-multiple zeta values.** For an index $(k_1, \dots, k_r)$ of natural
@@ -190,9 +189,7 @@ public noncomputable def oozQMZV : List ℕ → ℚ⟦X⟧
   | k :: ks => PowerSeries.mk fun N =>
       coeff N (∑ m ∈ Finset.Ioo 0 (N + 1), X ^ m * ((1 - X ^ m)⁻¹) ^ k * oozQMZVPartial ks m)
 
-/-- **Coefficient of a nonempty OOZ-qMZV.** The coefficient of $q^N$ on an index with first
-entry $k$ and tail $w$ is computed using the first indices $1,\ldots,N$ and the corresponding
-partial sums on $w$. -/
+/- Defining equation for the coefficient of a nonempty OOZ-qMZV. -/
 public theorem coeff_oozQMZV_cons (N k : ℕ) (w : List ℕ) :
     coeff N (oozQMZV (k :: w)) =
       coeff N (∑ m ∈ Finset.Ioo 0 (N + 1),
@@ -795,15 +792,13 @@ private lemma bzPartial_cons (n : ℕ) (w : List ℕ) (M : ℕ) :
 private lemma binomial_bz (lo b m : ℕ) (hlo : 1 ≤ lo) (hm : 0 < m) :
     ∑ n ∈ Finset.Icc lo (lo + b), (b.choose (n - lo) : ℚ) • bzWeight n m =
       ((X : ℚ⟦X⟧) ^ m) ^ (lo - 1) * ((1 - X ^ m)⁻¹) ^ (lo + b) := by
-  have hs : Finset.Icc lo (lo + b) = Finset.Ico lo (lo + b + 1) := by
-    ext n
-    simp only [Finset.mem_Icc, Finset.mem_Ico]
-    omega
   have hW (i : ℕ) : bzWeight (lo + i) m = geom m ^ i * bzWeight lo m := by
     have he : lo + i - 1 = i + (lo - 1) := by omega
     simp only [bzWeight, he, pow_add, geom, mul_pow]
     ring
-  rw [hs, Finset.sum_Ico_eq_sum_range, show lo + b + 1 - lo = b + 1 by omega]
+  have hs : Finset.Ico lo (lo + b + 1) = Finset.Icc lo (lo + b) :=
+    Finset.Ico_succ_right_eq_Icc lo (lo + b)
+  rw [← hs, Finset.sum_Ico_eq_sum_range, show lo + b + 1 - lo = b + 1 by omega]
   simp_rw [Nat.add_sub_cancel_left, hW, ← smul_mul_assoc]
   rw [← Finset.sum_mul, binomial_tail b m hm]
   simp only [bzWeight, pow_add]

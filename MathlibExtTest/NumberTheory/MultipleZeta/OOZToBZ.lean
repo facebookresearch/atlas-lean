@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import Mathlib.RingTheory.PowerSeries.WellKnown
 import MathlibExt.NumberTheory.MultipleZeta.OOZDuality
 
 open MetaMathlibExt PowerSeries
@@ -86,15 +87,10 @@ private theorem constant_inverseFactor (m : ℕ) (hm : m ≠ 0) :
   simp [inverseFactor, constantCoeff_inv, hm]
 
 private theorem coeff_one_inverseFactor : coeff 1 (inverseFactor 1) = 1 := by
-  have hunit : (1 - X) * inverseFactor 1 = (1 : ℚ⟦X⟧) := by
-    simpa only [inverseFactor, pow_one] using
-      PowerSeries.mul_inv_cancel (1 - (X : ℚ⟦X⟧)) (by simp)
-  have hstep : inverseFactor 1 = 1 + X * inverseFactor 1 := by linear_combination hunit
-  calc
-    coeff 1 (inverseFactor 1) = coeff 1 (1 + X * inverseFactor 1) := congrArg _ hstep
-    _ = 1 := by
-      rw [map_add, coeff_succ_X_mul 0, coeff_zero_eq_constantCoeff, constant_inverseFactor 1 (by decide)]
-      simp [coeff_one]
+  have hgeom : (mk 1 : ℚ⟦X⟧) = (1 - X)⁻¹ :=
+    (eq_inv_iff_mul_eq_one (by simp)).2 (mk_one_mul_one_sub_eq_one ℚ)
+  rw [inverseFactor, pow_one, ← hgeom, coeff_mk]
+  rfl
 
 private theorem coeff_two_first (a : ℕ) :
     coeff 2 ((X : ℚ⟦X⟧) * ((1 - X)⁻¹) ^ a) = (a : ℚ) := by
