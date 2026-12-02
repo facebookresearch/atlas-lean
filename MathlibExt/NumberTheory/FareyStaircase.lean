@@ -104,8 +104,7 @@ Source: David Harry Richman, *Lower Rational Approximations and Farey Staircases
 public noncomputable def fareyZoom (n : ℕ) (x : ℝ) : ℝ :=
   n * fareyStaircase n (x / n)
 
-/-- **The zoomed Farey staircase of order zero vanishes.** For every real number $x$,
-$B_0(x) = 0$. -/
+-- The order-zero case in the definition of the zoomed Farey staircase.
 public theorem fareyZoom_zero (x : ℝ) : fareyZoom 0 x = 0 := by
   simp [fareyZoom]
 
