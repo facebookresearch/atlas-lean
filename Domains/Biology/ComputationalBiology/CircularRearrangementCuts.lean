@@ -20,7 +20,36 @@ public import Mathlib.Tactic.LinearCombination
 /-!
 # Cuts of rearrangements of a circular genome
 
-Draft.
+A signed, uni-chromosomal circular genome with `n` oriented regions is a signed permutation
+`σ ∈ Hₙ` of the signed positions `±[n]` (the position paradigm), taken up to the rotations and
+flips of the circle, which form a dihedral subgroup `𝒟ₙ ≤ Hₙ`: a genome is a coset `𝒟ₙ σ`, and a
+rearrangement `α ∈ Hₙ`, a map from positions to positions, is taken up to the left action of
+`𝒟ₙ`. With `c = (1, …, n)(n̄, …, 1̄)` the successor of signed positions, `α` cuts the junction
+`i` between positions `i` and `i + 1` when `α (c i) ≠ c (α i)`.
+
+Positions are `ZMod n`, so the source's positions `1, …, n` are `1, …, n - 1, 0` here, and
+`(p, true)` is the inverted copy `p̄` of `p`.
+
+* `hyperoctahedral`, `dihedral`, `nextPos`, `cuts`, `Genome`: the model;
+* `inversion`, `segPerm`, `IsSignedInversion`, `IsSignedTransposition`, `IsBlockInterchange`:
+  inversions of a segment and exchanges of two segments;
+* `number_of_kCut_rearrangements`: the cut set is `[n] ∖ Fix([α, c])` and depends only on the
+  coset, the classes of rearrangements with `2`, `3` and `4` cuts, and the number
+  `n.choose k * a(k)` of cosets with `k` cuts.
+
+The count follows the source's proof sketch. Each coset has one element fixing `(0, +)`. The
+number of cosets with a given cut set depends only on its size: rotating the cut set changes
+nothing, and a junction that is not cut can be contracted, which leaves a rearrangement of one
+region fewer with the same cuts. Summing over cut sets gives
+`∑ j, n.choose j * a(j) = (n - 1)! 2^(n - 1)`, the number of cosets, and binomial inversion gives
+`a(k)`. With one coset per cut set of size `2` and four per cut set of size `3`, the signed
+inversions and the signed transpositions are all the cosets with `2` and `3` cuts; for `4` cuts,
+the block interchanges give at most `16` of the `25` cosets of each cut set.
+
+## References
+
+* J. Stevenson, V. Terauds and J. Sumner, "Rearrangement Events on Circular Genomes",
+  *Bulletin of Mathematical Biology* 85 (2023), 107, Section 4 (preprint arXiv:2202.01968).
 -/
 
 @[expose] public section
@@ -31,10 +60,11 @@ open Equiv Finset
 
 variable {n : ℕ}
 
-/-- Signed positions. -/
+/-- **Signed positions of a circular genome.** The signed positions `±[n]` of a circular genome with
+`n` regions: `(p, false)` is position `p : ZMod n` and `(p, true)` its inverted copy `p̄`. -/
 abbrev SignedPos (n : ℕ) := ZMod n × Bool
 
-/-- The bar map `i ↦ ī`, `ī ↦ i`. -/
+-- The bar map `i ↦ ī`, `ī ↦ i`.
 def bar (n : ℕ) : Perm (SignedPos n) where
   toFun x := (x.1, !x.2)
   invFun x := (x.1, !x.2)
@@ -43,7 +73,8 @@ def bar (n : ℕ) : Perm (SignedPos n) where
 
 @[simp] lemma bar_apply (x : SignedPos n) : bar n x = (x.1, !x.2) := rfl
 
-/-- The hyperoctahedral group: the signed permutations, those commuting with the bar map. -/
+/-- **Hyperoctahedral group of a circular genome.** The signed permutations `Hₙ` of the signed
+positions: the permutations of `±[n]` that commute with the bar map `(p, b) ↦ (p, !b)`. -/
 def hyperoctahedral (n : ℕ) : Subgroup (Perm (SignedPos n)) :=
   Subgroup.centralizer {bar n}
 
@@ -56,7 +87,9 @@ lemma apply_bar {α : hyperoctahedral n} (x : SignedPos n) :
     α.1 (bar n x) = bar n (α.1 x) :=
   mem_hyperoctahedral.1 α.2 x
 
-/-- The successor `c = (1, …, n)(n̄, …, 1̄)` of signed positions. -/
+/-- **Successor of signed positions of a circular genome.** The permutation
+`c = (1, …, n)(n̄, …, 1̄)` of `±[n]`: `c (p, false) = (p + 1, false)` and
+`c (p, true) = (p - 1, true)`. -/
 def nextPos (n : ℕ) : Perm (SignedPos n) where
   toFun x := (if x.2 then x.1 - 1 else x.1 + 1, x.2)
   invFun x := (if x.2 then x.1 + 1 else x.1 - 1, x.2)
@@ -66,14 +99,14 @@ def nextPos (n : ℕ) : Perm (SignedPos n) where
 @[simp] lemma nextPos_false (p : ZMod n) : nextPos n (p, false) = (p + 1, false) := rfl
 @[simp] lemma nextPos_true (p : ZMod n) : nextPos n (p, true) = (p - 1, true) := rfl
 
-/-- The rotation by `i`. -/
+-- The rotation by `i`.
 def rot (i : ZMod n) : Perm (SignedPos n) where
   toFun x := (x.1 + i, x.2)
   invFun x := (x.1 - i, x.2)
   left_inv x := by simp
   right_inv x := by simp
 
-/-- The reflection `p ↦ -i - p`, which inverts every region. -/
+-- The reflection `p ↦ -i - p`, which inverts every region.
 def refl (i : ZMod n) : Perm (SignedPos n) where
   toFun x := (-i - x.1, !x.2)
   invFun x := (-i - x.1, !x.2)
@@ -83,12 +116,12 @@ def refl (i : ZMod n) : Perm (SignedPos n) where
 @[simp] lemma rot_apply (i : ZMod n) (x : SignedPos n) : rot i x = (x.1 + i, x.2) := rfl
 @[simp] lemma refl_apply (i : ZMod n) (x : SignedPos n) : refl i x = (-i - x.1, !x.2) := rfl
 
-/-- The rotations and reflections, indexed by Mathlib's dihedral group. -/
+-- The rotations and reflections, indexed by Mathlib's dihedral group.
 def dihedralFun : DihedralGroup n → Perm (SignedPos n)
   | .r i => rot i
   | .sr i => refl i
 
-/-- Mathlib's dihedral group acting on signed positions by rotations and reflections. -/
+-- Mathlib's dihedral group acting on signed positions by rotations and reflections.
 def dihedralPerm (n : ℕ) : DihedralGroup n →* Perm (SignedPos n) where
   toFun := dihedralFun
   map_one' := by
@@ -106,14 +139,16 @@ lemma dihedralPerm_mem (g : DihedralGroup n) : dihedralPerm n g ∈ hyperoctahed
   rw [mem_hyperoctahedral]
   cases g <;> rintro ⟨p, b⟩ <;> rfl
 
-/-- The dihedral group as signed permutations. -/
+-- The dihedral group as signed permutations.
 def dihedralHom (n : ℕ) : DihedralGroup n →* hyperoctahedral n :=
   (dihedralPerm n).codRestrict _ dihedralPerm_mem
 
 @[simp] lemma dihedralHom_apply (g : DihedralGroup n) :
     (dihedralHom n g).1 = dihedralPerm n g := rfl
 
-/-- The dihedral subgroup `𝒟ₙ` of rotations and flips. -/
+/-- **Dihedral subgroup of a circular genome.** The subgroup `𝒟ₙ` of `Hₙ` of the rotations
+`(p, b) ↦ (p + i, b)` and the flips `(p, b) ↦ (-i - p, !b)`, for `i : ZMod n`: the image of
+Mathlib's `DihedralGroup n`, `r i` acting as the rotation and `sr i` as the flip. -/
 def dihedral (n : ℕ) : Subgroup (hyperoctahedral n) := (dihedralHom n).range
 
 lemma dihedralPerm_comm_nextPos (g : DihedralGroup n) (x : SignedPos n) :
@@ -129,7 +164,9 @@ lemma dihedral_comm_nextPos {d : hyperoctahedral n} (hd : d ∈ dihedral n) (x :
 
 variable [NeZero n]
 
-/-- The cut set: the junctions `i` (between positions `i` and `i + 1`) that `α` separates. -/
+/-- **Cut set of a rearrangement of a circular genome.** The junctions `i : ZMod n`, between
+positions `i` and `i + 1`, that `α` separates: those with `α (c (i, false)) ≠ c (α (i, false))`,
+where `c` is `nextPos n`. -/
 def cuts (α : Perm (SignedPos n)) : Finset (ZMod n) :=
   univ.filter fun i => α (nextPos n (i, false)) ≠ nextPos n (α (i, false))
 
@@ -149,10 +186,12 @@ theorem cuts_dihedral_mul {d α : hyperoctahedral n} (hd : d ∈ dihedral n) :
   simp only [mem_cuts, Subgroup.coe_mul, Perm.mul_apply, ← dihedral_comm_nextPos hd]
   exact (d.1).injective.ne_iff
 
-/-- Genomes, or rearrangements up to the left action of `𝒟ₙ`: the cosets `𝒟ₙ α`. -/
+/-- **Circular genomes as dihedral cosets.** The cosets `𝒟ₙ α` of the signed permutations `α`:
+rearrangements taken up to the left action of `𝒟ₙ`. -/
 abbrev Genome (n : ℕ) := Quotient (QuotientGroup.rightRel (dihedral n))
 
-/-- The cut set of a coset `𝒟ₙ α`. -/
+/-- **Cut set of a coset of rearrangements of a circular genome.** The map `𝒟ₙ α ↦ cuts α` on
+cosets. -/
 def genomeCuts : Genome n → Finset (ZMod n) :=
   Quotient.lift (fun α => cuts α.1) fun α β h => by
     have hd := QuotientGroup.rightRel_apply.mp h
@@ -187,14 +226,14 @@ theorem card_dihedral : Nat.card (dihedral n) = 2 * n := by
 
 /-! ### A transversal of the cosets -/
 
-/-- The element of `𝒟ₙ` taking a signed position to `(0, +)`. -/
+-- The element of `𝒟ₙ` taking a signed position to `(0, +)`.
 def toZero (x : SignedPos n) : DihedralGroup n := if x.2 then .sr (-x.1) else .r (-x.1)
 
 omit [NeZero n] in
 lemma dihedralPerm_toZero (x : SignedPos n) : dihedralPerm n (toZero x) x = (0, false) := by
   rcases x with ⟨p, _ | _⟩ <;> simp [toZero]
 
-/-- The representative of `𝒟ₙ α` that fixes `(0, +)`. -/
+-- The representative of `𝒟ₙ α` that fixes `(0, +)`.
 def normalize (α : hyperoctahedral n) : hyperoctahedral n :=
   dihedralHom n (toZero (α.1 (0, false))) * α
 
@@ -213,10 +252,10 @@ lemma normalize_eq_of_mem {α β : hyperoctahedral n} (h : β * α⁻¹ ∈ dihe
     rw [map_mul, Perm.mul_apply, ← hβ0, dihedralPerm_toZero, dihedralPerm_toZero]
   rw [normalize, normalize, hβ, ← mul_assoc, ← map_mul, ← hβ, key]
 
-/-- Rearrangements that fix `(0, +)`. -/
+-- Rearrangements that fix `(0, +)`.
 abbrev Stab (n : ℕ) := {α : hyperoctahedral n // α.1 (0, false) = (0, false)}
 
-/-- Each coset `𝒟ₙ α` has exactly one element fixing `(0, +)`. -/
+-- Each coset `𝒟ₙ α` has exactly one element fixing `(0, +)`.
 def genomeEquivStab : Genome n ≃ Stab n where
   toFun := Quotient.lift (fun α => ⟨normalize α, normalize_apply_zero α⟩) fun α β h =>
     Subtype.ext (normalize_eq_of_mem (QuotientGroup.rightRel_apply.mp h)).symm
@@ -249,7 +288,7 @@ lemma apply_eq (α : hyperoctahedral n) (i : ZMod n) (b : Bool) :
     simp only [bar_apply, Bool.not_false] at this
     rw [this]; simp
 
-/-- A signed permutation is a permutation of positions with a sign for each position. -/
+-- A signed permutation is a permutation of positions with a sign for each position.
 def signedEquiv : hyperoctahedral n ≃ (ZMod n → Bool) × Perm (ZMod n) where
   toFun α := (fun i => (α.1 (i, false)).2,
     { toFun := fun i => (α.1 (i, false)).1
@@ -295,7 +334,7 @@ lemma mem_cuts_mul_rot (α : Perm (SignedPos n)) (s i : ZMod n) :
     i ∈ cuts (α * rot s) ↔ i + s ∈ cuts α := by
   simp only [mem_cuts, Perm.mul_apply, rot_apply, nextPos_false, add_right_comm]
 
-/-- Right multiplication by a signed permutation, on cosets. -/
+-- Right multiplication by a signed permutation, on cosets.
 def mulRight (g : hyperoctahedral n) : Genome n ≃ Genome n where
   toFun := Quotient.map' (· * g) fun a b h => by
     change QuotientGroup.rightRel _ a b at h
@@ -364,10 +403,10 @@ section Contract
 
 variable {m : ℕ} [NeZero m]
 
-/-- The first `m` of `m + 1` positions. -/
+-- The first `m` of `m + 1` positions.
 def up (p : ZMod m) : ZMod (m + 1) := (p.val : ZMod (m + 1))
 
-/-- Inverse of `up` away from the last position. -/
+-- Inverse of `up` away from the last position.
 def down (y : ZMod (m + 1)) : ZMod m := (y.val : ZMod m)
 
 omit [NeZero n] in
@@ -401,7 +440,7 @@ omit [NeZero n] in
 lemma up_injective : Function.Injective (up : ZMod m → ZMod (m + 1)) := fun p q h => by
   rw [← down_up p, h, down_up]
 
-/-- `up` as an embedding. -/
+-- `up` as an embedding.
 def upEmb : ZMod m ↪ ZMod (m + 1) := ⟨up, up_injective⟩
 
 omit [NeZero n] in
@@ -415,7 +454,7 @@ lemma up_zero : up (0 : ZMod m) = 0 := by simp [up]
 omit [NeZero n] [NeZero m] in
 lemma down_zero : down (0 : ZMod (m + 1)) = 0 := by simp [down]
 
-/-- The extension of `β` to `m + 1` positions that fixes the last one. -/
+-- The extension of `β` to `m + 1` positions that fixes the last one.
 def extendFun (β : Perm (SignedPos m)) (x : SignedPos (m + 1)) : SignedPos (m + 1) :=
   if x.1 = -1 then x else (up (β (down x.1, x.2)).1, (β (down x.1, x.2)).2)
 
@@ -429,7 +468,7 @@ lemma extendFun_extendFun (β : Perm (SignedPos m)) (x : SignedPos (m + 1)) :
     simp only [extendFun, hq, h1, ite_false, down_up, Prod.mk.eta, perm_inv_apply_self]
     rw [up_down (val_lt_of_ne_neg_one hq)]
 
-/-- The extension of `β` to `m + 1` positions that fixes the last one. -/
+-- The extension of `β` to `m + 1` positions that fixes the last one.
 def extend (β : Perm (SignedPos m)) : Perm (SignedPos (m + 1)) where
   toFun := extendFun β
   invFun := extendFun β⁻¹
@@ -456,7 +495,7 @@ lemma extend_zero {β : Perm (SignedPos m)} (h0 : β (0, false) = (0, false)) :
     extend β (0, false) = (0, false) := by
   simp [extend_apply, extendFun, down_zero, h0, up_zero]
 
-/-- The restriction of `α` to the first `m` positions, when `α` fixes the last one. -/
+-- The restriction of `α` to the first `m` positions, when `α` fixes the last one.
 def restrictFun (α : Perm (SignedPos (m + 1))) (x : SignedPos m) : SignedPos m :=
   (down (α (up x.1, x.2)).1, (α (up x.1, x.2)).2)
 
@@ -481,7 +520,7 @@ lemma restrictFun_restrictFun {α : Perm (SignedPos (m + 1))}
   have h1 : (α (up p, b)).1.val < m := val_lt_of_ne_neg_one (fst_ne_neg_one hα (p, b))
   simp only [restrictFun, up_down h1, Prod.mk.eta, perm_inv_apply_self, down_up]
 
-/-- The restriction of `α` to the first `m` positions, when `α` fixes the last one. -/
+-- The restriction of `α` to the first `m` positions, when `α` fixes the last one.
 def restrict (α : Perm (SignedPos (m + 1))) (hα : ∀ b, α (-1, b) = (-1, b)) :
     Perm (SignedPos m) where
   toFun := restrictFun α
@@ -532,7 +571,7 @@ lemma restrict_zero {α : Perm (SignedPos (m + 1))} (hα : ∀ b, α (-1, b) = (
     (h0 : α (0, false) = (0, false)) : restrict α hα (0, false) = (0, false) := by
   simp [restrict_apply, restrictFun, up_zero, h0, down_zero]
 
-/-- Extending by a fixed last position adds an uncut junction and keeps the other cuts. -/
+-- Extending by a fixed last position adds an uncut junction and keeps the other cuts.
 lemma cuts_extend {β : Perm (SignedPos m)} (hβ : β ∈ hyperoctahedral m)
     (h0 : β (0, false) = (0, false)) : cuts (extend β) = (cuts β).map upEmb := by
   have hb0 : β (0, true) = (0, true) := by
@@ -611,11 +650,11 @@ end Contract
 
 /-! ### Counting cosets by their cut set -/
 
-/-- The number of cosets `𝒟ₙ α` with cut set `S`. -/
+-- The number of cosets `𝒟ₙ α` with cut set `S`.
 noncomputable def genomeCount (n : ℕ) [NeZero n] (S : Finset (ZMod n)) : ℕ :=
   Nat.card {q : Genome n // genomeCuts q = S}
 
-/-- The rearrangements fixing `(0, +)` with cut set `S`. -/
+-- The rearrangements fixing `(0, +)` with cut set `S`.
 abbrev StabCut (n : ℕ) [NeZero n] (S : Finset (ZMod n)) :=
   {α : Perm (SignedPos n) // α ∈ hyperoctahedral n ∧ α (0, false) = (0, false) ∧ cuts α = S}
 
@@ -688,13 +727,13 @@ lemma card_genome_one : Nat.card (Genome 1) = 1 := by
   have := card_genome (n := 1)
   simpa using this
 
-/-- `allCut k` counts the cosets of `H_k` whose `k` junctions are all cut; `allCut 0 = 1`. -/
+-- `allCut k` counts the cosets of `H_k` whose `k` junctions are all cut; `allCut 0 = 1`.
 noncomputable def allCut : ℕ → ℕ
   | 0 => 1
   | k + 1 => genomeCount (k + 1) univ
 
 omit [NeZero n] in
-/-- The number of cosets with a given cut set depends only on its size. -/
+-- The number of cosets with a given cut set depends only on its size.
 theorem genomeCount_eq_allCut : ∀ (N : ℕ) [NeZero N] (S : Finset (ZMod N)),
     genomeCount N S = allCut S.card := by
   intro N
@@ -785,12 +824,11 @@ theorem binomial_inversion (A F : ℕ → ℤ)
       ← add_pow]
     simp [zero_pow (by omega : k - i ≠ 0)]
 
-/-- **Number of pure `k`-opt moves (OEIS A061714).** The page's alternating sum
-`a(k) = (-1)^k + ∑_{i=0}^{k-1} (-1)^(k-1+i) * k.choose (i + 1) * i! * 2^i`. -/
+-- The alternating sum `a(k)` of the source's Proposition 4.7 (OEIS A061714).
 def a (k : ℕ) : ℤ :=
   (-1) ^ k + ∑ i ∈ range k, (-1) ^ (k - 1 + i) * (k.choose (i + 1) : ℤ) * (i.factorial : ℤ) * 2 ^ i
 
-/-- The number of cosets of `H_k`, `(k - 1)! 2^(k - 1)`, with value `1` at `0`. -/
+-- The number of cosets of `H_k`, `(k - 1)! 2^(k - 1)`, with value `1` at `0`.
 def cosetTotal : ℕ → ℤ
   | 0 => 1
   | i + 1 => (i.factorial : ℤ) * 2 ^ i
@@ -826,7 +864,7 @@ theorem allCut_eq_a (k : ℕ) : (allCut k : ℤ) = a k := by
     simp only [cosetTotal]
     exact_mod_cast hsum.trans hF
 
-/-- The number of cosets whose cut set has `k` elements. -/
+-- The number of cosets whose cut set has `k` elements.
 theorem card_genome_cuts_card (k : ℕ) :
     (Nat.card {q : Genome n // (genomeCuts q).card = k} : ℤ) = n.choose k * a k := by
   classical
@@ -860,14 +898,14 @@ theorem card_genome_cuts_card (k : ℕ) :
 `Y` of lengths `x`, `p`, `y` and the rest `Q`, and reassembles them as `Y' P X' Q`, where `X'` is
 `X` inverted if `fx` and `Y'` is `Y` inverted if `fy`. -/
 
-/-- Target offset of the region at offset `v`. -/
+-- Target offset of the region at offset `v`.
 def bTarget (x p y : ℕ) (fx fy : Bool) (v : ℕ) : ℕ :=
   if v < x then y + p + (if fx then x - 1 - v else v)
   else if v < x + p then y + (v - x)
   else if v < x + p + y then (if fy then y - 1 - (v - x - p) else v - x - p)
   else v
 
-/-- Whether the region at offset `v` is inverted. -/
+-- Whether the region at offset `v` is inverted.
 def bSign (x p y : ℕ) (fx fy : Bool) (v : ℕ) : Bool :=
   if v < x then fx else if v < x + p then false else if v < x + p + y then fy else false
 
@@ -882,7 +920,7 @@ lemma bTarget_bTarget {x p y : ℕ} {fx fy : Bool} (v : ℕ) :
       bSign y p x fy fx (bTarget x p y fx fy v) = bSign x p y fx fy v := by
   cases fx <;> cases fy <;> simp only [bTarget, bSign] <;> split_ifs <;> simp_all <;> omega
 
-/-- The underlying map of `swapPerm`. -/
+-- The underlying map of `swapPerm`.
 def swapFun (x p y : ℕ) (fx fy : Bool) (z : SignedPos n) : SignedPos n :=
   ((bTarget x p y fx fy z.1.val : ℕ), xor z.2 (bSign x p y fx fy z.1.val))
 
@@ -895,7 +933,7 @@ lemma swapFun_swapFun {x p y : ℕ} {fx fy : Bool} (h : x + p + y ≤ n) (z : Si
   simp only [swapFun, ZMod.val_cast_of_lt hlt, h1, h2, ZMod.natCast_zmod_val, Bool.xor_assoc,
     Bool.xor_self, Bool.xor_false]
 
-/-- The segment rearrangement `X P Y Q ↦ Y' P X' Q`, read from position `0`. -/
+-- The segment rearrangement `X P Y Q ↦ Y' P X' Q`, read from position `0`.
 def swapPerm (x p y : ℕ) (fx fy : Bool) (h : x + p + y ≤ n) : Perm (SignedPos n) where
   toFun := swapFun x p y fx fy
   invFun := swapFun y p x fy fx
@@ -945,7 +983,10 @@ lemma cuts_rot_mul (s : ZMod n) (γ : Perm (SignedPos n)) : cuts (rot s * γ) = 
   rw [← dihedralPerm_r, ← dihedralPerm_comm_nextPos]
   exact (dihedralPerm n (.r s)).injective.ne_iff
 
-/-- The segment rearrangement read from position `s`. -/
+/-- **Segment exchange of a circular genome.** Read from position `s`, the circle is cut into
+consecutive segments `X`, `P` and `Y` of `x`, `p` and `y` regions and the rest `Q`, and
+`segPerm s x p y fx fy` reassembles them as `Y' P X' Q`: `X'` is `X` inverted, in order and
+orientation, when `fx` and `X` otherwise, and likewise `Y'` with `fy`. -/
 def segPerm (s : ZMod n) (x p y : ℕ) (fx fy : Bool) (h : x + p + y ≤ n) : hyperoctahedral n :=
   ⟨rot s * swapPerm x p y fx fy h * rot (-s),
     mul_mem (mul_mem (dihedralPerm_mem (.r s)) (swapPerm_mem h)) (dihedralPerm_mem (.r (-s)))⟩
@@ -977,7 +1018,7 @@ lemma bT_Q {x p y v : ℕ} {fx fy : Bool} (h1 : x + p + y ≤ v) :
   simp [bTarget, bSign, show ¬ v < x by omega, show ¬ v < x + p by omega,
     show ¬ v < x + p + y by omega]
 
-/-- Cuts of a block interchange `X P Y Q ↦ Y' P X' Q`, by offset from its start. -/
+-- Cuts of a block interchange `X P Y Q ↦ Y' P X' Q`, by offset from its start.
 lemma mem_cuts_swapPerm_interchange {x p y : ℕ} {fx fy : Bool} (h : x + p + y ≤ n)
     (hx : 0 < x) (hy : 0 < y) (hxy : x + y < n) (i : ZMod n) :
     i ∈ cuts (swapPerm x p y fx fy h) ↔
@@ -1036,7 +1077,7 @@ lemma mem_cuts_swapPerm_interchange {x p y : ℕ} {fx fy : Bool} (h : x + p + y 
     · obtain ⟨e3, e4⟩ := bT_Q (x := x) (p := p) (y := y) (fx := fx) (fy := fy) (v := v) h6
       rw [e1, e2, e3, e4]; cases fx <;> simp <;> (try split_ifs) <;> omega
 
-/-- Cuts of the inversion of the first `ℓ` positions. -/
+-- Cuts of the inversion of the first `ℓ` positions.
 lemma mem_cuts_swapPerm_inversion {ℓ : ℕ} (h : ℓ + 0 + 0 ≤ n) (hℓ : 0 < ℓ) (hℓn : ℓ < n)
     (i : ZMod n) :
     i ∈ cuts (swapPerm ℓ 0 0 true false h) ↔ i.val = n - 1 ∨ i.val = ℓ - 1 := by
@@ -1060,7 +1101,8 @@ lemma natCast_pred_eq_neg_one : ((n - 1 : ℕ) : ZMod n) = -1 := by
   have := NeZero.pos n
   rw [Nat.cast_sub (by omega), ZMod.natCast_self, zero_sub, Nat.cast_one]
 
-/-- The inversion of the `ℓ` regions at positions `s, …, s + ℓ - 1`. -/
+/-- **Inversion of a segment of a circular genome.** The rearrangement that inverts the `ℓ`
+regions at positions `s, …, s + ℓ - 1`, in order and orientation: `segPerm s ℓ 0 0 true false`. -/
 def inversion (s : ZMod n) (ℓ : ℕ) (h : ℓ ≤ n) : hyperoctahedral n :=
   segPerm s ℓ 0 0 true false (by omega)
 
@@ -1077,8 +1119,9 @@ lemma card_cuts_inversion (s : ZMod n) {ℓ : ℕ} (h : ℓ ≤ n) (hℓ : 0 < �
   rw [sub_eq_add_neg, ← natCast_pred_eq_neg_one, Ne, add_natCast_inj (by omega) (by omega)]
   omega
 
-/-- A coset is a signed inversion if it is the coset of the inversion of a segment of
-`1 ≤ ℓ ≤ n - 1` regions. -/
+/-- **Signed inversions of a circular genome.** `α` is a signed inversion when its coset `𝒟ₙ α`
+is that of `inversion s ℓ`, the inversion of a segment of `ℓ` regions, for some `s` and some
+`0 < ℓ < n`. -/
 def IsSignedInversion (α : hyperoctahedral n) : Prop :=
   ∃ (s : ZMod n) (ℓ : ℕ) (h : ℓ ≤ n), 0 < ℓ ∧ ℓ < n ∧
     (Quotient.mk _ α : Genome n) = Quotient.mk _ (inversion s ℓ h)
@@ -1141,7 +1184,7 @@ lemma sign_segPerm (s : ZMod n) {x p y : ℕ} {fx fy : Bool} (h : x + p + y ≤ 
   simp [swapFun, sub_eq_add_neg]
 
 omit [NeZero n] in
-/-- Whether two positions keep the same relative orientation is a property of the coset. -/
+-- Whether two positions keep the same relative orientation is a property of the coset.
 lemma sign_eq_iff_of_genome_eq {β γ : hyperoctahedral n}
     (hq : (Quotient.mk _ β : Genome n) = Quotient.mk _ γ) (u v : ZMod n) :
     (β.1 (u, false)).2 = (β.1 (v, false)).2 ↔ (γ.1 (u, false)).2 = (γ.1 (v, false)).2 := by
@@ -1174,8 +1217,10 @@ lemma card_cuts_transposition (s : ZMod n) {x y : ℕ} {fx fy : Bool} (h : x + 0
       add_natCast_inj (by omega) (by omega)]
     omega
 
-/-- A coset is a signed transposition if it is the coset of the exchange of two adjacent
-segments, at most one of them inverted, that leaves a third, nonempty segment in place. -/
+/-- **Signed transpositions of a circular genome.** `α` is a signed transposition when its coset
+`𝒟ₙ α` is that of `segPerm s x 0 y fx fy` for some `s`, `x, y > 0` with `x + y < n` and flags not
+both `true`: two adjacent segments are exchanged, at most one of them inverted, and at least one
+region stays in place. -/
 def IsSignedTransposition (α : hyperoctahedral n) : Prop :=
   ∃ (s : ZMod n) (x y : ℕ) (fx fy : Bool) (h : x + 0 + y ≤ n), 0 < x ∧ 0 < y ∧ x + y < n ∧
     ¬(fx = true ∧ fy = true) ∧
@@ -1330,8 +1375,10 @@ theorem card_cuts_eq_three_iff (α : hyperoctahedral n) :
     change cuts α.1 = cuts (segPerm s x 0 y fx fy h).1 at this
     rw [this, card_cuts_transposition s h hx hy hxy hf]
 
-/-- A coset is a block interchange if it is the coset of the exchange of two disjoint segments
-`X` and `Y` that leave at least one region out, with or without inverting either. -/
+/-- **Block interchanges of a circular genome.** `α` is a block interchange when its coset
+`𝒟ₙ α` is that of `segPerm s x p y fx fy` for some `s`, `x, y > 0`, `p` with `x + p + y ≤ n`
+and flags, with `x + y < n`: two disjoint segments are swapped, with or without inverting either,
+and they leave at least one region out. -/
 def IsBlockInterchange (α : hyperoctahedral n) : Prop :=
   ∃ (s : ZMod n) (x p y : ℕ) (fx fy : Bool) (h : x + p + y ≤ n), 0 < x ∧ 0 < y ∧ x + y < n ∧
     (Quotient.mk _ α : Genome n) = Quotient.mk _ (segPerm s x p y fx fy h)
@@ -1582,24 +1629,27 @@ omit [NeZero n] in
 lemma dihedral_mulEquiv : Nonempty (DihedralGroup n ≃* dihedral n) :=
   ⟨MonoidHom.ofInjective dihedralHom_injective⟩
 
-/-- **Number of k-cut rearrangements of a circular genome.** For `n ≥ 1` regions:
+/-- **Number of k-cut rearrangements of a circular genome.** For `n ≥ 1` regions, with `Hₙ`
+the signed permutations, `𝒟ₙ` the rotations and flips and `c` the successor of signed positions:
 
-* the rotations and flips form a subgroup `𝒟ₙ` of `Hₙ` of order `2n`, isomorphic to the
-  dihedral group;
-* the cut set of `α` is `[n] ∖ Fix([α, c])` with `[α, c] = α⁻¹ c⁻¹ α c`, and it is the same for
-  `α` and `d α` when `d ∈ 𝒟ₙ`;
-* the signed inversions are exactly the rearrangements with `2` cuts, and the signed
-  transpositions those with `3` cuts;
-* a block interchange whose two segments leave a region out has `2`, `3` or `4` cuts, and `2`
-  exactly when the segments are adjacent and both inverted, in which case it is the inversion of
-  their union; for `n ≥ 4` some rearrangement with `4` cuts is no block interchange;
-* for `2 ≤ k ≤ n`, the number of cosets `𝒟ₙ α` with `k` cuts is `n.choose k * a(k)` with
-  `a(k) = (-1)^k + ∑_{i < k} (-1)^(k-1+i) * k.choose (i + 1) * i! * 2^i`, and `a(k)` is the
-  number of cosets of `H_k` with all `k` junctions cut, the pure `k`-opt moves (OEIS A061714);
-  `a(2) = 1` and `a(3) = 4`.
+* `𝒟ₙ` has order `2n` and is isomorphic to Mathlib's `DihedralGroup n`;
+* the cut set of `α` is the set of `i` with `(α⁻¹ c⁻¹ α c) (i, false) ≠ (i, false)`, that is,
+  `[n] ∖ Fix([α, c])`, and `α` and `d * α` have the same cut set for `d ∈ 𝒟ₙ`;
+* `α ∈ Hₙ` has `2` cuts if and only if it is a signed inversion, and `3` cuts if and only if it
+  is a signed transposition;
+* the segment exchange `segPerm s x p y fx fy` with `x, y > 0` and `x + y < n`, a block
+  interchange, has `2`, `3` or `4` cuts, and `2` if and only if its segments are adjacent
+  (`p = 0` or `x + p + y = n`) and both inverted; then its coset is that of the inversion of the
+  union of the two segments, `inversion s (x + y)` when `p = 0` and the inversion of the `y + x`
+  regions from position `s + (x + p)` when `x + p + y = n`;
+* for `n ≥ 4`, some `α ∈ Hₙ` with `4` cuts is not a block interchange;
+* for `2 ≤ k ≤ n`, the number of cosets `𝒟ₙ α` with `k` cuts is `n.choose k * a(k)`, where
+  `a(k) = (-1)^k + ∑_{i < k} (-1)^(k-1+i) * k.choose (i + 1) * i! * 2^i`;
+* for `k ≥ 1`, `a(k)` is the number of cosets of `H_k` whose `k` junctions are all cut, the pure
+  `k`-opt moves of OEIS A061714, and this number is `1` for `k = 2` and `4` for `k = 3`.
 
-J. Stevenson, V. Terauds and J. Sumner, *Bull. Math. Biol.* 85 (2023), 107, Section 4
-(Definition 4.1, Propositions 4.2, 4.5 and 4.7, Lemma 4.6). -/
+J. Stevenson, V. Terauds and J. Sumner, "Rearrangement Events on Circular Genomes", *Bull. Math.
+Biol.* 85 (2023), 107, Section 4: Definition 4.1, Propositions 4.2, 4.5 and 4.7, Lemma 4.6. -/
 theorem number_of_kCut_rearrangements :
     Nat.card (dihedral n) = 2 * n ∧ Nonempty (DihedralGroup n ≃* dihedral n) ∧
     (∀ α : Perm (SignedPos n), cuts α =
@@ -1627,7 +1677,8 @@ theorem number_of_kCut_rearrangements :
     (∀ k : ℕ, (Nat.card {q : Genome (k + 1) // genomeCuts q = univ} : ℤ) =
       (-1) ^ (k + 1) + ∑ i ∈ range (k + 1),
         (-1) ^ (k + i) * ((k + 1).choose (i + 1) : ℤ) * (i.factorial : ℤ) * 2 ^ i) ∧
-    a 2 = 1 ∧ a 3 = 4 := by
+    Nat.card {q : Genome 2 // genomeCuts q = univ} = 1 ∧
+    Nat.card {q : Genome 3 // genomeCuts q = univ} = 4 := by
   refine ⟨card_dihedral, dihedral_mulEquiv, cuts_eq_compl_fix, fun d α hd => cuts_dihedral_mul hd,
     card_cuts_eq_two_iff, card_cuts_eq_three_iff, ?_, ?_, ?_, exists_four_cuts_not_blockInterchange,
     ?_, ?_, ?_, ?_⟩
@@ -1648,11 +1699,7 @@ theorem number_of_kCut_rearrangements :
     rw [genomeCount] at this
     rw [this, a]
     simp only [Nat.add_sub_cancel]
-  · have := allCut_eq_a 2
-    rw [allCut_two] at this
-    exact_mod_cast this.symm
-  · have := allCut_eq_a 3
-    rw [allCut_three] at this
-    exact_mod_cast this.symm
+  · exact allCut_two
+  · exact allCut_three
 
 end Domains.Biology.ComputationalBiology.CircularRearrangementCuts
