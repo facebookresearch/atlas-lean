@@ -15,6 +15,7 @@ public import Mathlib.NumberTheory.LSeries.Basic
 public import Mathlib.NumberTheory.Padics.PadicVal.Defs
 public import MathlibExt.Analysis.Series.BaseAdicMultiples
 public import MathlibExt.Analysis.Series.LambertTwoAdicMultisection
+public import MathlibExt.Analysis.Series.ParametricTwoAdicEulerDissection
 public import MathlibExt.Analysis.Series.ThreeAdicMultiples
 public import MathlibExt.Analysis.Series.ThreeAdicParametricMultisection
 public import MathlibExt.Analysis.Series.TwoAdicDoubleMultisection
@@ -61,21 +62,6 @@ public theorem_wanted lambert_sigma_eq_tsum_twoAdic (q : ℂ) (hq : ‖q‖ < 1)
               (by rw [norm_pow]; exact pow_lt_one₀ (norm_nonneg q) hq (by positivity))⟩
             - 4 * lambertG ⟨q ^ 2 ^ (x.1 + x.2 + 1),
               (by rw [norm_pow]; exact pow_lt_one₀ (norm_nonneg q) hq (by positivity))⟩)
-
-/-- **Parametric 2-adic dissection of the Euler function for real q.** Let $q$ and $p$ be real
-numbers with $0 < q < 1$, and write $(a; r)_\infty = \prod_{k \ge 0} (1 - a r^k)$ for real $a$
-and $r$ (an unconditional infinite product). Then, with real exponents $p - 1$ and $p^j$,
-$$\prod_{j \ge 0} \left( \frac{(q^{2^j}; q^{2^{j+1}})_\infty}
-{(q^{2^{j+1}}; q^{2^{j+1}})_\infty^{\,p-1}} \right)^{p^j} = (q; q)_\infty.$$
-
-Source: Christophe Vignat and Michael Milgram, *Curious Multisection Identities by
-Index Factorization*, Journal of Integer Sequences 27 (2024), Article 24.5.5,
-Proposition 19, second display, real case (`jis-2024-24.5.5-prop-19`). -/
-public theorem_wanted tprod_qPochhammer_twoAdic_parametric (q p : ℝ) (hq₀ : 0 < q)
-    (hq₁ : q < 1) :
-    ∏' j : ℕ, ((∏' k : ℕ, (1 - q ^ 2 ^ j * (q ^ 2 ^ (j + 1)) ^ k))
-        / (∏' k : ℕ, (1 - q ^ 2 ^ (j + 1) * (q ^ 2 ^ (j + 1)) ^ k)) ^ (p - 1)) ^ (p ^ j)
-      = ∏' k : ℕ, (1 - q * q ^ k)
 
 /-- **Parametric $3$-adic dissection of the Euler function.** For real numbers $x$ and $y$ with
 $0 < y < 1$ write $(x; y)_\infty = \prod_{k \ge 0} (1 - x y^k)$. For all real numbers $q$ and $p$
