@@ -99,7 +99,10 @@ private theorem mem_baseChange (hW : W.IsGoodModel O) :
     (W⁄K).a₁ ∈ O ∧ (W⁄K).a₂ ∈ O ∧ (W⁄K).a₃ ∈ O ∧ (W⁄K).a₄ ∈ O ∧ (W⁄K).a₆ ∈ O :=
   ⟨hW.a₁_mem, hW.a₂_mem, hW.a₃_mem, hW.a₄_mem, hW.a₆_mem⟩
 
-private theorem isElliptic (hW : W.IsGoodModel O) : (W⁄K).IsElliptic := by
+/-- **A good model is elliptic over `K`.** For fields `F → K`, a valuation subring `O` of `K` and a
+good model `W` over `F` at `O`, the curve `W⁄K` is elliptic: its discriminant has valuation `1`,
+so it is nonzero. -/
+theorem isElliptic (hW : W.IsGoodModel O) : (W⁄K).IsElliptic := by
   refine ⟨isUnit_iff_ne_zero.mpr ?_⟩
   rw [show (W⁄K).Δ = algebraMap F K W.Δ from WeierstrassCurve.map_Δ _ _]
   intro h0
@@ -204,7 +207,12 @@ private def IsIntegralPt (O : ValuationSubring K) {W : WeierstrassCurve F} :
 variable {k L : Type*} [Field k] [Field L] [Algebra k L] (hW : W.IsGoodModel O)
   {Er : WeierstrassCurve k} {ρ : O →+* L}
 
-private theorem reduced_isElliptic (hρ : hW.model.toAffine.map ρ = Er⁄L) : (Er⁄L).IsElliptic := by
+/-- **The curve a good model reduces to is elliptic.** For fields `F → K` and `k → L`, a valuation
+subring `O` of `K`, a good model `W` over `F` at `O` (`hW : W.IsGoodModel O`), a Weierstrass curve
+`Er` over `k`, and a ring homomorphism `ρ : O →+* L` carrying the `O`-form of `W` to `Er` over `L`
+(`hρ : hW.model.toAffine.map ρ = Er⁄L`), the curve `Er⁄L` is elliptic: `ρ` maps the discriminant
+of the `O`-form, a unit of `O`, to a unit. -/
+theorem isElliptic_of_model_map_eq (hρ : hW.model.toAffine.map ρ = Er⁄L) : (Er⁄L).IsElliptic := by
   refine ⟨?_⟩
   rw [← hρ, WeierstrassCurve.map_Δ]
   exact hW.isUnit_model_Δ.map ρ
@@ -217,7 +225,7 @@ a Weierstrass curve `Er` over `k`, and a ring homomorphism `ρ : O →+* L` carr
 theorem nonsingular_reduce (hρ : hW.model.toAffine.map ρ = Er⁄L) {x y : K}
     (h : (W⁄K).Nonsingular x y) (hx : x ∈ O) (hy : y ∈ O) :
     (Er⁄L).Nonsingular (ρ ⟨x, hx⟩) (ρ ⟨y, hy⟩) := by
-  have := hW.reduced_isElliptic hρ
+  have := hW.isElliptic_of_model_map_eq hρ
   refine equation_iff_nonsingular.mp ?_
   have hO : hW.model.toAffine.Equation ⟨x, hx⟩ ⟨y, hy⟩ :=
     ((map_equation (f := O.subtype) hW.model.toAffine Subtype.val_injective ⟨x, hx⟩

@@ -1,6 +1,6 @@
 # Each linkage class has nonnegative deficiency
 
-Let `N` be a [chemical reaction network](../../../Dynamics/smooth-dynamics/reaction-network.md) with
+Let `N` be a [chemical reaction network](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md) with
 finitely many reactions. Every linkage class `θ` of `N` has nonnegative
 [deficiency](linkage-class-deficiency.md), `0 ≤ δ_θ`, that is, `s_θ ≤ n_θ - 1`. The proof applies
 [the nonnegativity of the deficiency](../../../Biology/systems-biology/reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/card-sub-card-sub-finrank-nonneg.md)

@@ -18,7 +18,7 @@ convention of this page, not part of Ketkar et al.'s definition of $G_n$.
 
 ## Depends on
 
-- [The Pauli group on $n$ qubits](../../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/pauli-group-on-n-qubits.md)
+- [The Pauli group on $n$ qubits](pauli-group-on-n-qubits.md)
 
 ## Sources
 

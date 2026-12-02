@@ -7,4 +7,4 @@ This refutes [Erdős Problem 27 (almost covering systems with moduli in a short 
 ## Sources
 
 - T. F. Bloom, Erdős Problems, Problem #27, https://www.erdosproblems.com/27.
-- M. Filaseta, K. Ford, S. Konyagin, C. Pomerance and G. Yu, Sieving by large integers and covering systems of congruences, J. Amer. Math. Soc. 20 (2007), 495–517.
+- M. Filaseta, K. Ford, S. Konyagin, C. Pomerance and G. Yu, Sieving by large integers and covering systems of congruences, J. Amer. Math. Soc. 20 (2007), 495–517, Theorem B (which proves their Conjecture 2).
