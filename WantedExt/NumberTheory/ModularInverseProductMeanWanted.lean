@@ -229,7 +229,6 @@ public theorem_wanted sum_Icc_eq_sum_divisors_coprime (f : ℕ → ℂ) (n : ℕ
     ∑ k ∈ Icc 1 n, f k =
       ∑ d ∈ n.divisors, ∑ h ∈ Icc 1 (n / d) with Nat.Coprime (n / d) h, f (h * d)
 
-
 end
 
 end MetaMathlibExt
