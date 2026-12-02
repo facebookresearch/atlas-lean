@@ -2,6 +2,7 @@
 
 Quantitative models of stocks and of movement in space: inventory dynamics with lead times and backlogging, accessibility measures of transport networks, and spatial interaction models distributing trips or demand among destinations.
 
+- [Core–periphery model](core-periphery-model/README.md)
 - [Nonnegative urban stocks after transfers, additions and retirements](urban-stock-nonneg-of-outgoing-le.md)
 - [Cumulative-opportunity accessibility](cumulative-opportunity-accessibility/README.md)
 - [Dynamic lot sizing](dynamic-lot-sizing/README.md)
