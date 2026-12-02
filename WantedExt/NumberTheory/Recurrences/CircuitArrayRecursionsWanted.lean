@@ -71,8 +71,6 @@ public theorem_wanted annihilatesSeq_sum_prod_and_mul :
 
 /-! ### Section 4 -/
 
-
-
 end
 
 end MetaMathlibExt
