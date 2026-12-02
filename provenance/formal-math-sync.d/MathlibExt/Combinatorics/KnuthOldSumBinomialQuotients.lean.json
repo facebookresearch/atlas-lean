@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/KnuthOldSumBinomialQuotients.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "559a40082574368b30054e70e742a5153dd03edf743b2ac10891e37ede244482", "rationale": "Move the binomial quotient identity from WantedExt/Combinatorics/KnuthOldSumWanted.lean after proving it, preserving its name, statement, and source docstring. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/KnuthOldSumWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Move and prove `sum_neg_one_pow_inv_gammaBinom_of_binomial_poly_identity` here, preserving its name, statement and docstring."}
+  ]
+}
