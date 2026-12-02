@@ -10,6 +10,7 @@ module
 public import MathlibExt.AlgebraicGeometry.RelativeWittSpaceStages
 public import Mathlib.CategoryTheory.Category.Preorder
 public import Mathlib.CategoryTheory.Limits.FunctorCategory.Basic
+import Mathlib.CategoryTheory.Limits.Types.Filtered
 
 /-!
 # Normalized increasing ind-realizations of the original Witt lattices
@@ -26,7 +27,8 @@ the original bounded-lattice inclusion. No ind-Grassmannian alias or
 unrelated colimit map is assumed.
 
 Source: Zhu, arXiv:1407.8519v3, Theorems 0.1 and 1.4, pp. 3 and 9.
-Constructors and their colimit proofs remain separate Wanted requests.
+The exhaustion by bounded lattices below is a colimit of presheaves; it does not require
+geometric representatives for the stages.
 -/
 
 set_option autoImplicit false
@@ -103,6 +105,22 @@ def boundedPresheafCocone (D : ScalarExtension p k B pi n) :
         apply ConcreteCategory.hom_ext
         intro L
         rfl }
+
+/-- The bounded inclusions exhibit the full lattice presheaf as their colimit. On each perfect
+algebra every lattice has a bound, and its representatives at any two bounds agree at their
+maximum. This is the presheaf exhaustion, without any representability assumption. -/
+def boundedLatticeUnion (D : ScalarExtension p k B pi n) : IsColimit (boundedPresheafCocone D) := by
+  apply evaluationJointlyReflectsColimits
+  intro R
+  apply Types.FilteredColimit.isColimitOf
+  · intro L
+    obtain ⟨N, hN⟩ := L.down.bounded
+    exact ⟨N, ULift.up ⟨L.down, hN⟩, rfl⟩
+  · intro N M x y h
+    refine ⟨max N M, homOfLE (Nat.le_max_left N M), homOfLE (Nat.le_max_right N M), ?_⟩
+    apply ULift.ext
+    apply Subtype.ext
+    exact congrArg ULift.down h
 
 /-- Its actual fpqc sheaf cocone, using the same sheafification functor. -/
 def boundedSheafCocone (D : ScalarExtension p k B pi n) :=
