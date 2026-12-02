@@ -18,6 +18,7 @@ import Mathlib.MeasureTheory.Integral.MeanInequalities
 import Mathlib.MeasureTheory.Measure.Haar.Unique
 import Mathlib.MeasureTheory.Measure.Real
 import Mathlib.NumberTheory.Bertrand
+import MathlibExt.Algebra.Order.Floor.DivStep
 
 /-!
 # Continuous Turán numbers in finite dimensions
@@ -1156,15 +1157,6 @@ private theorem volume_le_of_free {t : ℕ} (ht : 2 ≤ t) {r c n : ℝ} (hr : 0
     _ = t * c * n ^ 2 + t * (4 * r) ^ (1 / t : ℝ) * n ^ (3 - 1 / t : ℝ) := by ring
 
 
-private theorem floor_lt_floor_of_add_le {a b u : ℝ} (hu : 0 < u) (ha : 0 ≤ a) (hab : a + u ≤ b) :
-    ⌊a / u⌋₊ < ⌊b / u⌋₊ := by
-  have h1 : a / u + 1 ≤ b / u := by
-    rw [div_add_one hu.ne', div_le_div_iff_of_pos_right hu]
-    exact hab
-  calc ⌊a / u⌋₊ < ⌊a / u⌋₊ + 1 := Nat.lt_succ_self _
-    _ = ⌊a / u + 1⌋₊ := (Nat.floor_add_one (div_nonneg ha hu.le)).symm
-    _ ≤ ⌊b / u⌋₊ := Nat.floor_le_floor h1
-
 /-- A set of cells `E ⊆ {0, …, M - 1}²` without a `t × t` grid (`t ≤ 3`) gives an open subset of
 `[0, M u]³`, made of boxes `(i u, (i + 1) u) × (0, M u) × (j u, (j + 1) u)` for `(i, j) ∈ E`, that
 avoids the stacked plus sign when the cell size `u` is at most `r` and at most `c`. -/
@@ -1256,7 +1248,7 @@ private theorem le_opxD_of_cells {t : ℕ} (ht : t ≤ 3) {r c u : ℝ} (hr : 0 
       have hlt : (((k : ℕ) : ℝ) - 1) * r < (((k' : ℕ) : ℝ) - 1) * r := by nlinarith
       have h := hf 0 (P k' k) (hP _ _) (P k k) (hP _ _) (by simpa [P] using hlt)
       simp only [P, Matrix.cons_val_zero] at h
-      refine floor_lt_floor_of_add_le hu (hcell k k).2.1.le ?_
+      refine Nat.floor_div_lt_floor_div_of_add_le hu (hcell k k).2.1.le ?_
       nlinarith
     have hmonoZ : StrictMono fun l : Fin t => ⌊f 2 ((((l : ℕ) : ℝ) + 1) * c) / u⌋₊ := by
       intro l l' hll
@@ -1264,7 +1256,7 @@ private theorem le_opxD_of_cells {t : ℕ} (ht : t ≤ 3) {r c u : ℝ} (hr : 0 
       have hlt : (((l : ℕ) : ℝ) + 1) * c < (((l' : ℕ) : ℝ) + 1) * c := by nlinarith
       have h := hf 2 (P l l') (hP _ _) (P l l) (hP _ _) (by simpa [P] using hlt)
       simp only [P, Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons] at h
-      refine floor_lt_floor_of_add_le hu (hcell l l).2.2.le ?_
+      refine Nat.floor_div_lt_floor_div_of_add_le hu (hcell l l).2.2.le ?_
       nlinarith
     classical
     refine hfree (Finset.univ.image fun k : Fin t => ⌊f 0 ((((k : ℕ) : ℝ) - 1) * r) / u⌋₊)
