@@ -263,9 +263,10 @@ public theorem mem_range_polynomialToLIP_of_bound {U : Set ℤ} (C : ℝ) (d : �
   have hdeg (q : ℤ[X]) : (q %ₘ N).degree < S.card :=
     (degree_modByMonic_lt q hN).trans_eq Lagrange.degree_nodal
   have hrem (q : ℤ[X]) (u : U) (hu : u ∈ S) : (q %ₘ N).eval (u : ℤ) = q.eval (u : ℤ) := by
-    have hz : N.eval (u : ℤ) = 0 := Lagrange.eval_nodal_at_node hu
-    conv_rhs => rw [← modByMonic_add_div q N]
-    rw [eval_add, eval_mul, hz, zero_mul, add_zero]
+    have hz : N.eval₂ (RingHom.id ℤ) (u : ℤ) = 0 := by
+      simpa only [eval₂_id] using
+        (show N.eval (u : ℤ) = 0 from Lagrange.eval_nodal_at_node hu)
+    simpa only [eval₂_id] using eval₂_modByMonic_eq_self_of_root (p := q) hz
   obtain ⟨p₀, hp₀⟩ := mem_lipSubring_iff.mp f.property S
   let p := p₀ %ₘ N
   have hpdeg : p.natDegree ≤ d := by
