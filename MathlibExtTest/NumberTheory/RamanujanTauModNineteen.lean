@@ -182,3 +182,39 @@ example : generalizedTau 24 14 ≡
         (r.negOnePow : ℤ) * generalizedTau 11 (13 - 13 * pentagonal r + 1)
       else 0 [ZMOD 13] :=
   ramanujanTau_succ_modEq_pentagonal_tau_eleven 13 (by decide)
+
+-- At n = 1 the contributing indices are (1, 0, 0, 0) and (0, 1, 0, 0), both negative.
+-- The coefficient of X in E^24 is -24, from the constant and linear coefficients of E.
+example : generalizedTau 24 2 ≡
+    ∑ l ∈ Finset.Icc (-1 : ℤ) 1, ∑ m ∈ Finset.Icc (-1 : ℤ) 1,
+      ∑ s ∈ Finset.Icc (-1 : ℤ) 1, ∑ r ∈ Finset.Icc (-1 : ℤ) 1,
+        if pentagonal l + pentagonal m + 11 * pentagonal s + 11 * pentagonal r = 1 then
+          ((l + m + s + r).negOnePow : ℤ)
+        else 0 [ZMOD 11] := by
+  have hEuler : coeff 1 (pentagonalSeries ℤ) = -1 := by
+    simpa [pentagonal_def] using coeff_pentagonalSeries_pentagonal ℤ 1
+  have htau : generalizedTau 24 2 = -24 := by
+    change generalizedTau ((24 : ℕ) : ℤ) (1 + 1) = -24
+    rw [generalizedTau_natCast_succ, coeff_one_pow, hEuler,
+      constantCoeff_pentagonalSeries_int]
+    norm_num
+  rw [htau, show Finset.Icc (-1 : ℤ) 1 = {-1, 0, 1} by decide]
+  simp only [pentagonal_def]
+  decide +kernel
+
+-- At degree 11, the dilated pentagonal series has its first nonconstant term, with sign -1.
+example : coeff 11 (expand 11 (by decide) (pentagonalSeries ℤ)) = -1 := by
+  rw [← one_mul (expand 11 (by decide) (pentagonalSeries ℤ)),
+    coeff_mul_expand_pentagonalSeries 1 11 (by decide) (show 11 ≤ 12 by decide)]
+  simp only [coeff_one, Int.Icc_eq_finset_map, Finset.sum_map, Function.Embedding.trans_apply,
+    Nat.castEmbedding_apply, addLeftEmbedding_apply, pentagonal_def]
+  decide +kernel
+
+-- Client at the first degree that can see a dilated factor.
+example : generalizedTau 24 12 ≡
+    ∑ l ∈ Finset.Icc (-11 : ℤ) 11, ∑ m ∈ Finset.Icc (-11 : ℤ) 11,
+      ∑ s ∈ Finset.Icc (-11 : ℤ) 11, ∑ r ∈ Finset.Icc (-11 : ℤ) 11,
+        if pentagonal l + pentagonal m + 11 * pentagonal s + 11 * pentagonal r = 11 then
+          ((l + m + s + r).negOnePow : ℤ)
+        else 0 [ZMOD 11] :=
+  ramanujanTau_succ_modEq_pentagonal_sum_eleven 11 (by decide)
