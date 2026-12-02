@@ -46,6 +46,7 @@ public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.RingTheory.PowerSeries.Basic
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolution
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionTribonacciTetranacci
+public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionCompProdSumTribTetraPenta
 public import MathlibExt.NumberTheory.PellNumberSequence
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionTetranacciPentanacci
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionCompProdSumEven
