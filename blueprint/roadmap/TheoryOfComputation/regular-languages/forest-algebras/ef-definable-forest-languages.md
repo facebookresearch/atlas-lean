@@ -9,12 +9,13 @@ Formulas come in two sorts, defined by mutual recursion. Every letter $a \in A$ 
 1. $H_L$ is idempotent and commutative: $h + h = h$ and $g + h = h + g$ for all $g, h \in H_L$; and
 2. $vh + h = vh$ for all $v \in V_L$ and $h \in H_L$.
 
-Since both conditions can be checked on the multiplication tables, it is decidable whether a regular forest language, given by an automaton, is EF-definable, and the procedure adapts to tree languages under tree semantics.
+**Remarks.** The hypotheses on regularity of the language and finiteness of the algebra are explicit here: the decision procedure uses finite multiplication tables, and the decomposition argument in Section 6 of the source is by induction on the size of the horizontal monoid. Since both conditions can be checked on the multiplication tables, it is decidable whether a regular forest language, given by an automaton, is EF-definable, and the procedure adapts to tree languages under tree semantics.
 
 Each condition reflects what EF cannot see: commutativity and idempotence say that the order and the number of sibling subtrees do not matter, and $vh + h = vh$ says that adding a copy of a subforest beside a context that already contains it changes nothing. For example, the language of forests with exactly one node labelled $a$ is regular but not EF-definable, since its syntactic algebra separates one $a$ from two, so $H_L$ is not idempotent. An equivalent formulation is purely algebraic: a finite forest algebra satisfies the two conditions exactly when it divides an iterated wreath product of copies of a fixed two-element forest algebra.
 
 ## Depends on
 
+- [Regular forest languages are those recognized by finite forest algebras](regular-forest-languages-are-recognized-by-finite-forest-algebras.md)
 - [Syntactic forest algebra of a forest language](syntactic-forest-algebra.md)
 
 ## Proof depends on

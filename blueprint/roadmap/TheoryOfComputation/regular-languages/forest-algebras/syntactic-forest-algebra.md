@@ -6,7 +6,7 @@ Let $L \subseteq H_A$ be a forest language over a finite alphabet $A$. A forest 
 
 The syntactic morphism recognizes $L$ and is minimal: it is surjective, and it factors through every morphism recognizing $L$. In particular $(H_L, V_L)$ divides every forest algebra that recognizes $L$, division meaning being a quotient of a subalgebra.
 
-Contexts here include those whose hole has no parent, such as $\square + t$, so two forests are equivalent only if they behave the same when siblings are added beside them, not only when they are placed below a node. For the language of forests having a node labelled $a$, two forests are equivalent exactly when both or neither contain an $a$, and the syntactic forest algebra is the two-element algebra $\{0, 1\}$ with maximum as addition described on the [forest algebra](forest-algebra.md) page.
+**Remarks.** Contexts here include those whose hole has no parent, such as $\square + t$, so two forests are equivalent only if they behave the same when siblings are added beside them, not only when they are placed below a node. For the language of forests having a node labelled $a$, two forests are equivalent exactly when both or neither contain an $a$, and the syntactic forest algebra is the two-element algebra $\{0, 1\}$ with maximum as addition described on the [forest algebra](forest-algebra.md) page.
 
 ## Depends on
 

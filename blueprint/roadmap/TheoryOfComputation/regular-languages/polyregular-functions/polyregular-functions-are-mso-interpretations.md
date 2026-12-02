@@ -11,7 +11,7 @@ A *for-program* over input alphabet $\Sigma$ and output alphabet $\Gamma$ uses p
 
 **Corollary.** String-to-string MSO interpretations are closed under composition, and the inverse image of a regular language under one is regular.
 
-The corollary is not obtained by substituting formulas: composing two interpretations of dimensions $k_1 \ge 2$ and $k_2$ would require quantifying over sets of $k_1$-tuples, which monadic logic cannot do. The proof goes through for-programs, whose closure under composition is known. Its key step shows that an MSO formula defining a linear order on $k$-tuples of positions of strings implicitly uses a form of lexicographic ordering that can be enumerated with nested loops; it need not be the usual lexicographic order on the given coordinates. Every polyregular function has output size polynomial in its input size.
+**Remarks.** The corollary is not obtained by substituting formulas: composing two interpretations of dimensions $k_1 \ge 2$ and $k_2$ would require quantifying over sets of $k_1$-tuples, which monadic logic cannot do. The proof goes through for-programs, whose closure under composition is known. Its key step shows that an MSO formula defining a linear order on $k$-tuples of positions of strings implicitly uses a form of lexicographic ordering that can be enumerated with nested loops; it need not be the usual lexicographic order on the given coordinates. Every polyregular function has output size polynomial in its input size.
 
 ## Depends on
 
