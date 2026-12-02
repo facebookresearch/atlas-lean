@@ -114,16 +114,17 @@ private theorem isP_iff_cone (p : ℕ × ℕ) :
       constructor
       · by_contra! h
         obtain ⟨j, hj, hlt, hcone⟩ := exists_cone_sub hb h
-        have hq : (a - j * b, b) ∈ euclidGame.moves (a, b) :=
-          mem_euclidGame_moves_iff.2 (Or.inl ⟨hb, j, hj, hlt, rfl⟩)
+        have hq : (a - j * b, b) ∈ euclidGame.moves (a, b) := by
+          exact mem_euclidGame_moves.mpr (mem_euclidMoves_iff.mpr (Or.inl ⟨hb, j, hj, hlt, rfl⟩))
         exact hall _ hq ((ih _ hq (Nat.sub_pos_of_lt hlt) hb).2 hcone)
       · by_contra! h
         obtain ⟨j, hj, hlt, hcone⟩ := exists_cone_sub ha h
-        have hq : (a, b - j * a) ∈ euclidGame.moves (a, b) :=
-          mem_euclidGame_moves_iff.2 (Or.inr ⟨ha, j, hj, hlt, rfl⟩)
+        have hq : (a, b - j * a) ∈ euclidGame.moves (a, b) := by
+          exact mem_euclidGame_moves.mpr (mem_euclidMoves_iff.mpr (Or.inr ⟨ha, j, hj, hlt, rfl⟩))
         exact hall _ hq ((ih _ hq ha (Nat.sub_pos_of_lt hlt)).2 ⟨hcone.2, hcone.1⟩)
     · intro hc q hq hp
-      rcases mem_euclidGame_moves_iff.1 hq with ⟨_, j, hj, hlt, rfl⟩ | ⟨_, j, hj, hlt, rfl⟩
+      have hmove := mem_euclidGame_moves.mp hq
+      rcases mem_euclidMoves_iff.1 hmove with ⟨_, j, hj, hlt, rfl⟩ | ⟨_, j, hj, hlt, rfl⟩
       · exact not_cone_sub hb hj hlt hc ((ih _ hq (Nat.sub_pos_of_lt hlt) hb).1 hp)
       · have hcone := (ih _ hq ha (Nat.sub_pos_of_lt hlt)).1 hp
         exact not_cone_sub ha hj hlt ⟨hc.2, hc.1⟩ ⟨hcone.2, hcone.1⟩
@@ -135,7 +136,8 @@ private theorem remoteness_le_row {k : ℕ} {p : ℕ × ℕ} (hp : p ∈ calkinW
     obtain ⟨a, b⟩ := p
     have hbound (q : ℕ × ℕ) (hq : q ∈ euclidGame.moves (a, b)) :
         smithRemoteness euclidGame q < k := by
-      rcases mem_euclidGame_moves_iff.1 hq with ⟨_, j, hj, hlt, rfl⟩ | ⟨_, j, hj, hlt, rfl⟩
+      have hmove := mem_euclidGame_moves.mp hq
+      rcases mem_euclidMoves_iff.1 hmove with ⟨_, j, hj, hlt, rfl⟩ | ⟨_, j, hj, hlt, rfl⟩
       · obtain ⟨hjk, hmem⟩ := (calkinWilfRow_sub_mul hp j).1 hlt
         exact (ih (k - j) (by omega) hmem).trans_lt (by omega)
       · obtain ⟨hjk, hmem⟩ := (calkinWilfRow_sub_mul hp j).2 hlt
@@ -171,7 +173,8 @@ private theorem max_remoteness_N_reply {k m n : ℕ} (hk : (m, n) ∈ calkinWilf
   have hone {j : ℕ} (hj : 0 < j) (hjk : j ≤ k) (hrow : q ∈ calkinWilfRow (k - j)) : j = 1 := by
     have := remoteness_le_row hrow
     omega
-  rcases mem_euclidGame_moves_iff.1 hq with ⟨-, j, hj, hmul, hq'⟩ | ⟨-, j, hj, hmul, hq'⟩
+  have hmove := mem_euclidGame_moves.mp hq
+  rcases mem_euclidMoves_iff.1 hmove with ⟨-, j, hj, hmul, hq'⟩ | ⟨-, j, hj, hmul, hq'⟩
   · obtain ⟨hjk, hrow⟩ := (calkinWilfRow_sub_mul hk j).1 hmul
     have hj' := hone hj hjk (hq'.symm ▸ hrow)
     subst j
@@ -305,8 +308,9 @@ public theorem golden_bounds_of_max_remoteness_P (k m n : ℕ)
       have hc' : (n : ℝ) < 2 * (m : ℝ) :=
         hc.2.trans (mul_lt_mul_of_pos_right Real.goldenRatio_lt_two hm')
       exact_mod_cast hc'
-    have hq : (m, n - m) ∈ euclidGame.moves (m, n) :=
-      mem_euclidGame_moves_iff.mpr (Or.inr ⟨hm, 1, by simp, by simpa using hlt, by simp⟩)
+    have hq : (m, n - m) ∈ euclidGame.moves (m, n) := by
+      exact mem_euclidGame_moves.mpr (mem_euclidMoves_iff.mpr
+        (Or.inr ⟨hm, 1, by simp, by simpa using hlt, by simp⟩))
     have hs := euclid_smithRemoteness_of_nearby_piles hm hn (by omega) hcap.le
     rw [hr', ite_eq_left hlt] at hs
     have hrow : (m, n - m) ∈ calkinWilfRow (k - 1) := by
@@ -324,8 +328,9 @@ public theorem golden_bounds_of_max_remoteness_P (k m n : ℕ)
       have hc' : (m : ℝ) < 2 * (n : ℝ) :=
         hc.1.trans (mul_lt_mul_of_pos_right Real.goldenRatio_lt_two hn')
       exact_mod_cast hc'
-    have hq : (m - n, n) ∈ euclidGame.moves (m, n) :=
-      mem_euclidGame_moves_iff.mpr (Or.inl ⟨hn, 1, by simp, by simpa using hlt, by simp⟩)
+    have hq : (m - n, n) ∈ euclidGame.moves (m, n) := by
+      exact mem_euclidGame_moves.mpr (mem_euclidMoves_iff.mpr
+        (Or.inl ⟨hn, 1, by simp, by simpa using hlt, by simp⟩))
     have hs := euclid_smithRemoteness_of_nearby_piles hm hn hcap.le (by omega)
     rw [hr', ite_eq_right hlt.not_gt, ite_eq_left hlt] at hs
     have hrow : (m - n, n) ∈ calkinWilfRow (k - 1) := by

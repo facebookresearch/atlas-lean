@@ -149,7 +149,10 @@ public theorem euclidRemoteness_eq (p : ℕ × ℕ) :
 
 /-- **Legal moves in pair coordinates.** For natural-number pairs $(a,b)$ and $q$, membership
 in `euclidMoves (a, b)` is given by subtracting a positive multiple of the positive smaller
-entry, leaving the larger entry positive and the smaller entry unchanged. -/
+entry, leaving the larger entry positive and the smaller entry unchanged.
+
+Source: Michael A. Jones and Brittany C. Ohlinger, *Self-Similar Structure of P-Positions
+of the Game Euclid*, The Fibonacci Quarterly 62.1 (2024), Section 3. -/
 public theorem mem_euclidMoves_iff {a b : ℕ} {q : ℕ × ℕ} :
     q ∈ euclidMoves (a, b) ↔
       (0 < b ∧ ∃ j : ℕ, 0 < j ∧ j * b < a ∧ q = (a - j * b, b)) ∨
@@ -189,17 +192,10 @@ public theorem mem_euclidMoves_iff {a b : ℕ} {q : ℕ × ℕ} :
     simp only [hb, true_and, Finset.mem_image, Finset.mem_range,
       range_iff hb, eq_comm (a := q), ← shift]
 
-/-- **Legal moves in Euclid.** For $a,b$ natural numbers, $q$ is a move from $(a,b)$ in the
-Euclid game exactly when either $b>0$ and $q=(a-jb,b)$ for some natural $j>0$ with $jb<a$,
-or $a>0$ and $q=(a,b-ja)$ for some natural $j>0$ with $ja<b$.
-
-Source: Michael A. Jones and Brittany C. Ohlinger, *Self-Similar Structure of P-Positions
-of the Game Euclid*, The Fibonacci Quarterly 62.1 (2024), Section 3. -/
-public theorem mem_euclidGame_moves_iff {a b : ℕ} {q : ℕ × ℕ} :
-    q ∈ euclidGame.moves (a, b) ↔
-      (0 < b ∧ ∃ j : ℕ, 0 < j ∧ j * b < a ∧ q = (a - j * b, b)) ∨
-      (0 < a ∧ ∃ j : ℕ, 0 < j ∧ j * a < b ∧ q = (a, b - j * a)) :=
-  mem_euclidMoves_iff
+/-- **Move projection for the Euclid game.** For natural-number pairs `p` and `q`, the
+impartial-game model has a move from `p` to `q` exactly when `q` belongs to `euclidMoves p`. -/
+public theorem mem_euclidGame_moves {p q : ℕ × ℕ} :
+    q ∈ euclidGame.moves p ↔ q ∈ euclidMoves p := Iff.rfl
 
 /-- **Correctness of the fuel-bounded Euclid classifier.** For all natural numbers $f$, $a$ and $b$
 with $a + b \le f$, the fuel-bounded evaluation of the P-positions of Euclid with fuel $f$ returns
