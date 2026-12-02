@@ -41,6 +41,9 @@ expansion of the polynomial in terms of the two differences of increasing sequen
 * Christian Kassel and Christophe Reutenauer, *Complete determination of the zeta function of the
   Hilbert scheme of n points on a two-dimensional torus*, The Ramanujan Journal 46 (2018),
   pp. 633–655, Theorem 1.3 (divisor counts) and Lemma 3.5(ii) (exponent uniqueness).
+* T. E. Mason, *On the representation of an integer as the sum of consecutive integers*,
+  American Mathematical Monthly 19 (1912), pp. 46–50. Kassel and Reutenauer credit Mason for the
+  increasing-sequence argument in §5.1 (pp. 17–18).
 * `MathlibExt.Algebra.Polynomial.ChebyshevCPartialSumLaurent`,
   `chebyshevCPartialSum_laurent_identity`, supplies the factor rewrite in `prefix_sub_laurent`.
   Its evaluation of monic Chebyshev polynomials also gives the symmetric exponent interval.
@@ -177,16 +180,9 @@ private theorem kasselReutenauerPoly_eq_endpoint_sum (n : ℕ) (hn : 1 ≤ n) :
 
 private def divisorEndpoint (n d : ℕ) : ℤ := (n / d : ℕ) - ((d : ℤ) + 1) / 2
 
-/-- **Signed Chebyshev prefixes over the odd divisors.** For `n ≥ 1`, each odd divisor `d`
-contributes `F_r` when `r = n/d - (d+1)/2 ≥ 0` and `-F_(-r-1)` otherwise. The inactive
-prefix in the difference is zero. This is the per-divisor form of Theorem 16. -/
-public theorem kasselReutenauerPoly_eq_odd_prefixes (n : ℕ) (hn : 1 ≤ n) :
+private theorem kasselReutenauerPoly_eq_odd_prefixes (n : ℕ) (hn : 1 ≤ n) :
     kasselReutenauerPoly n = ∑ d ∈ n.divisors.filter Odd,
-      let r : ℤ := (n / d : ℕ) - ((d : ℤ) + 1) / 2
-      (if 0 ≤ r then chebyshevCPartialSum r.toNat else 0) -
-        (if 0 ≤ -r - 1 then chebyshevCPartialSum (-r - 1).toNat else 0) := by
-  change kasselReutenauerPoly n = ∑ d ∈ n.divisors.filter Odd,
-      (chebyshevPrefix (divisorEndpoint n d) - chebyshevPrefix (-divisorEndpoint n d - 1))
+      (chebyshevPrefix (divisorEndpoint n d) - chebyshevPrefix (-divisorEndpoint n d - 1)) := by
   classical
   let upper (p : ℕ × ℕ) : ℤ := (p.2 : ℤ) - (p.1 : ℤ) / 2 - 1
   let before (p : ℕ × ℕ) : ℤ := ((p.1 : ℤ) + 1) / 2 - p.2 - 1
@@ -265,10 +261,7 @@ public theorem kasselReutenauerPoly_eq_oddDivisor_sum (n : ℕ) (hn : 1 ≤ n) :
           chebyshevCPartialSum (-(((n / d : ℕ) : ℤ) - ((d + 1) / 2 : ℕ)) - 1).toNat := by
   classical
   have hsign (r : ℤ) : 0 ≤ -r - 1 ↔ r < 0 := by omega
-  rw [show kasselReutenauerPoly n = ∑ d ∈ n.divisors.filter Odd,
-      (chebyshevPrefix (divisorEndpoint n d) -
-        chebyshevPrefix (-divisorEndpoint n d - 1)) from
-      kasselReutenauerPoly_eq_odd_prefixes n hn, Finset.sum_sub_distrib]
+  rw [kasselReutenauerPoly_eq_odd_prefixes n hn, Finset.sum_sub_distrib]
   simp only [divisorEndpoint, Int.natCast_ediv, Int.natCast_add, Nat.cast_one, Nat.cast_ofNat]
   congr 1
   · rw [← Finset.filter_filter, Finset.sum_filter (s := n.divisors.filter Odd)]
@@ -498,10 +491,7 @@ public theorem kasselReutenauer_C_abs_coeff_sum (n : ℕ) (hn : 1 ≤ n) :
         aeval (LaurentPolynomial.T 1 + LaurentPolynomial.T (-1) : LaurentPolynomial ℤ)
           (kasselReutenauerPoly n)).coeff.sum (fun _ c => |c|) =
       4 * (((Nat.divisors n).filter Odd).card : ℤ) := by
-  rw [show kasselReutenauerPoly n = ∑ d ∈ n.divisors.filter Odd,
-      (chebyshevPrefix (divisorEndpoint n d) -
-        chebyshevPrefix (-divisorEndpoint n d - 1)) from
-      kasselReutenauerPoly_eq_odd_prefixes n hn]
+  rw [kasselReutenauerPoly_eq_odd_prefixes n hn]
   exact sum_abs_odd_prefixes hn (Finset.Subset.refl _)
 
 private theorem oddDivisors_eq_singleton_iff {n : ℕ} (hn : n ≠ 0) :
@@ -553,10 +543,7 @@ public theorem kasselReutenauerPoly_eq_chebyshevCPartialSum_iff (n : ℕ) (hn : 
     rw [hd, Finset.mem_singleton] at h1
     rwa [← h1] at hd
   · intro h
-    rw [show kasselReutenauerPoly n = ∑ d ∈ n.divisors.filter Odd,
-        (chebyshevPrefix (divisorEndpoint n d) -
-          chebyshevPrefix (-divisorEndpoint n d - 1)) from
-        kasselReutenauerPoly_eq_odd_prefixes n hn, h, hprefix]
+    rw [kasselReutenauerPoly_eq_odd_prefixes n hn, h, hprefix]
 
 private theorem twice_progression_sum (h : ℕ) (a : ℤ) :
     2 * ∑ j ∈ Finset.Icc (a + 1) (a + h), j = (h : ℤ) * (h + 1 + 2 * a) := by
@@ -651,10 +638,7 @@ private theorem laurent_progression_sum (n : ℕ) (hn : 1 ≤ n) :
   calc
     _ = ∑ p ∈ pairs,
         (if p.2 then 1 else -1 : LaurentPolynomial ℤ) * monomialPair (progressionOffset n p) := by
-      rw [show kasselReutenauerPoly n = ∑ d ∈ n.divisors.filter Odd,
-          (chebyshevPrefix (divisorEndpoint n d) -
-            chebyshevPrefix (-divisorEndpoint n d - 1)) from
-          kasselReutenauerPoly_eq_odd_prefixes n hn, map_sum, Finset.mul_sum, Finset.sum_product]
+      rw [kasselReutenauerPoly_eq_odd_prefixes n hn, map_sum, Finset.mul_sum, Finset.sum_product]
       refine Finset.sum_congr rfl fun d _ => ?_
       rw [prefix_sub_laurent, Fintype.univ_bool, Finset.sum_pair (by decide)]
       simp [progressionOffset, sub_eq_add_neg, add_comm]
@@ -680,10 +664,7 @@ private theorem odd_divisor_terms (n : ℕ) (hn : 1 ≤ n) :
         T (-((n / d : ℕ) : ℤ) + ((d - 1) / 2 : ℕ)) -
         T (((n / d : ℕ) : ℤ) - ((d + 1) / 2 : ℕ)) -
         T (-((n / d : ℕ) : ℤ) + ((d + 1) / 2 : ℕ))) := by
-  rw [show kasselReutenauerPoly n = ∑ d ∈ n.divisors.filter Odd,
-      (chebyshevPrefix (divisorEndpoint n d) -
-        chebyshevPrefix (-divisorEndpoint n d - 1)) from
-      kasselReutenauerPoly_eq_odd_prefixes n hn, map_sum, Finset.mul_sum]
+  rw [kasselReutenauerPoly_eq_odd_prefixes n hn, map_sum, Finset.mul_sum]
   refine Finset.sum_congr rfl fun d hd => ?_
   have ho := (Finset.mem_filter.mp hd).2
   rw [Nat.odd_iff] at ho
@@ -908,8 +889,7 @@ public theorem kasselReutenauerPoly_laurent_increasingSequences (n : ℕ) (hn : 
               Finset.Icc (((n / d : ℕ) : ℤ) - ((d + 1) / 2 : ℕ) + 1)
                 (((n / d : ℕ) : ℤ) - ((d + 1) / 2 : ℕ) + d),
             LaurentPolynomial.T i -
-        ∑ d ∈ (Nat.divisors n).filter
-            (fun d => Odd d ∧ ((n / d : ℕ) : ℤ) - ((d + 1) / 2 : ℕ) < 0),
+        ∑ d ∈ (Nat.divisors n).filter (fun d => Odd d ∧ ((n / d : ℕ) : ℤ) - ((d + 1) / 2 : ℕ) < 0),
           ∑ i ∈ Finset.Icc (((n / d : ℕ) : ℤ) - ((d + 1) / 2 : ℕ) + 1)
                 (((n / d : ℕ) : ℤ) - ((d + 1) / 2 : ℕ) + d) \
               Finset.Icc (-(((n / d : ℕ) : ℤ) - ((d + 1) / 2 : ℕ)))
