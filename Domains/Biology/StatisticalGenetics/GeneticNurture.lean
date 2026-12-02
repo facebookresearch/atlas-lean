@@ -33,22 +33,29 @@ genotypes through the environment they provide. Substituting the scores gives
 `transmitted_nontransmitted_pgs_regression` states:
 
 * the substitution identity above, for all values of the scores;
-* the population least-squares regressions of `Y`, with an intercept, when the four haplotype
-  scores and `ε` are square-integrable, the haplotype scores are pairwise uncorrelated with a
-  common variance `h`, and `ε` is uncorrelated with each of them. A pair `(a, b)` of an intercept
-  and slopes minimizes the expected squared residual if and only if `a` is the mean of `Y` minus
-  the slopes times the means of the predictors, and either `h = 0` or `b` is:
-  `(δ + ηm, ηm, δ + ηp, ηp)` on `(Tm, Nm, Tp, Np)` (the virtual-parent design);
-  `(δ, ηm, ηp)` on `(C, Pm, Pp)` (full statistical control);
-  `(δ + 2/3 * ηp, ηm - 1/3 * ηp)` on `(C, Pm)` and `(δ + 2/3 * ηm, ηp - 1/3 * ηm)` on `(C, Pp)`
-  (partial statistical control). When `h = 0`, every slope vector is a minimizer with that
+* the virtual-parent design: if the four haplotype scores and `ε` are square-integrable and `ε` is
+  uncorrelated with each score, the slopes `(δ + ηm, ηm, δ + ηp, ηp)` on `(Tm, Nm, Tp, Np)`, with
+  intercept the mean of `ε`, are a population least-squares fit of `Y`, and the only one when the
+  covariance matrix of the four scores is positive definite;
+* full statistical control: if `C`, `Pm`, `Pp` and `ε` are square-integrable and `ε` is
+  uncorrelated with `C`, `Pm` and `Pp`, the slopes `(δ, ηm, ηp)` on `(C, Pm, Pp)`, with intercept
+  the mean of `ε`, are a least-squares fit, and the only one when the covariance matrix of
+  `(C, Pm, Pp)` is positive definite;
+* partial statistical control: if the four haplotype scores and `ε` are square-integrable, the
+  scores are pairwise uncorrelated with a common variance `h`, and `ε` is uncorrelated with each
+  of them, a pair `(a, b)` of an intercept and slopes on `(C, Pm)` minimizes the expected squared
+  residual if and only if `a` is the mean of `Y` minus the slopes times the means of `C` and
+  `Pm`, and either `h = 0` or `b = (δ + 2/3 * ηp, ηm - 1/3 * ηp)`; on `(C, Pp)` the vector is
+  `(δ + 2/3 * ηm, ηp - 1/3 * ηm)`. When `h = 0`, every slope vector is a minimizer with that
   intercept;
 * if a parent's two haplotype scores are measurable, independent and identically distributed,
-  and the transmitted haplotype is chosen by a measurable indicator independent of them, with
-  any transmission probability, then the transmitted and non-transmitted scores are independent,
-  and each has the law of either haplotype score.
+  and a measurable indicator independent of them chooses which of the two haplotypes is
+  transmitted whole, as one segregating unit (a single locus, or a haplotype without
+  recombination), with any transmission probability, then the transmitted and non-transmitted
+  scores are independent, and each has the law of either haplotype score.
 
-The regressions use `isMinOn_population_least_squares_multiple_iff`.
+The regressions use `isMinOn_population_least_squares_multiple_iff` and
+`isMinOn_population_least_squares_multiple_iff_of_posDef`.
 
 ## References
 
@@ -176,11 +183,49 @@ private theorem isMinOn_comb_iff {k : ℕ} {Y : Ω → ℝ} {X : Fin k → Ω �
 
 end Combinations
 
+/-- In a linear model `Y = ∑ i, β i * X i + ε` whose error `ε` is square-integrable and
+uncorrelated with every square-integrable predictor `X i`, the model's slopes `β`, with intercept
+`E[ε]`, minimize the expected squared residual, and they are its only minimizer when the
+covariance matrix of the predictors is positive definite. -/
+private theorem isMinOn_of_linear_model {k : ℕ} {Y ε : Ω → ℝ} {X : Fin k → Ω → ℝ}
+    {β : Fin k → ℝ} (hX : ∀ i, MemLp (X i) 2 μ) (hε : MemLp ε 2 μ)
+    (hεX : ∀ i, cov[ε, X i; μ] = 0) (hY : ∀ ω, Y ω = ∑ i, β i * X i ω + ε ω) :
+    IsMinOn (fun p : ℝ × (Fin k → ℝ) ↦ ∫ ω, (Y ω - p.1 - ∑ i, p.2 i * X i ω) ^ 2 ∂μ) Set.univ
+        (μ[ε], β) ∧
+      ((Matrix.of fun i j ↦ cov[X i, X j; μ]).PosDef → ∀ (a : ℝ) (b : Fin k → ℝ),
+        IsMinOn (fun p : ℝ × (Fin k → ℝ) ↦ ∫ ω, (Y ω - p.1 - ∑ i, p.2 i * X i ω) ^ 2 ∂μ)
+          Set.univ (a, b) ↔ b = β ∧ a = μ[ε]) := by
+  have hYfun : Y = fun ω ↦ ∑ i, β i * X i ω + ε ω := funext hY
+  have hsum : MemLp (fun ω ↦ ∑ i, β i * X i ω) 2 μ :=
+    memLp_finsetSum _ fun i _ ↦ (hX i).const_mul (β i)
+  have hYL2 : MemLp Y 2 μ := by
+    rw [hYfun]
+    exact hsum.add hε
+  have hres : (fun ω ↦ Y ω - ∑ j, β j * X j ω) = ε := by
+    funext ω
+    rw [hY]
+    ring
+  have hβ (i : Fin k) : cov[fun ω ↦ Y ω - ∑ j, β j * X j ω, X i; μ] = 0 := by
+    rw [hres]
+    exact hεX i
+  have hmean : μ[Y] - ∑ i, β i * μ[X i] = μ[ε] := by
+    rw [hYfun, integral_add (hsum.integrable one_le_two) (hε.integrable one_le_two),
+      integral_finsetSum _ fun i _ ↦ ((hX i).const_mul (β i)).integrable one_le_two]
+    simp only [integral_const_mul]
+    ring
+  refine ⟨?_, fun hpos a b ↦ ?_⟩
+  · have hvar0 : Var[fun _ : Ω ↦ (0 : ℝ); μ] = 0 := variance_zero μ
+    refine (isMinOn_population_least_squares_multiple_iff hYL2 hX hβ _ _).mpr
+      ⟨by simp [hvar0], ?_⟩
+    rw [hmean]
+  · rw [isMinOn_population_least_squares_multiple_iff_of_posDef hYL2 hX hβ hpos, hmean]
+
 /-! ### Transmitted and non-transmitted haplotypes under random segregation -/
 
 /-- Under random mating, a parent's two haplotype scores are independent and identically
-distributed; if the transmitted haplotype is chosen independently of them, the transmitted and
-non-transmitted scores are independent, each with the law of either haplotype score. -/
+distributed. If an indicator independent of them chooses which haplotype is transmitted, whole,
+as one segregating unit, the transmitted and non-transmitted scores are independent, each with
+the law of either haplotype score. -/
 private theorem indepFun_transmitted_nontransmitted {T N X₁ X₂ : Ω → ℝ} {S : Ω → Bool}
     (hT : ∀ ω, T ω = if S ω then X₁ ω else X₂ ω) (hN : ∀ ω, N ω = if S ω then X₂ ω else X₁ ω)
     (hX₁ : Measurable X₁) (hX₂ : Measurable X₂) (hS : Measurable S)
@@ -269,28 +314,34 @@ child and of her non-transmitted haplotype, `Tp` and `Np` those of the father, `
 child's score, `Pm = Tm + Nm` and `Pp = Tp + Np` the parents' scores, and
 `Y = δ * C + ηm * Pm + ηp * Pp + ε` the child's outcome, with direct genetic effect `δ`, genetic
 nurture effects `ηm` and `ηp`, and remainder `ε`. All are real-valued functions on a probability
-space, and `E` denotes expectation. Then:
+space, and `E` denotes expectation. A least-squares fit of `Y` on predictors `X` is a pair
+`(a, b)` of an intercept `a` and slopes `b` that minimizes the expected squared residual
+`E[(Y - a - ∑ l, b l * X l)²]` over all intercepts and slopes. Then:
 
 1. `Y = (δ + ηm) * Tm + ηm * Nm + (δ + ηp) * Tp + ηp * Np + ε`.
-2. Suppose `Tm`, `Nm`, `Tp`, `Np` and `ε` are square-integrable, the four haplotype scores are
-   pairwise uncorrelated with a common variance `h` (random mating, no population structure),
-   and `ε` is uncorrelated with each of them. For each regression below, with predictors `X`, a
-   pair `(a, b)` of an intercept `a` and slopes `b` minimizes the expected squared residual
-   `E[(Y - a - ∑ l, b l * X l)²]` over all intercepts and slopes if and only if
-   `a = E[Y] - ∑ l, b l * E[X l]` and either `h = 0` or `b` is the vector given. So for `h > 0`
-   the least-squares coefficients are unique and are these, while for `h = 0` every slope vector
-   is a minimizer with that intercept.
-   * Virtual-parent design, predictors `(Tm, Nm, Tp, Np)`: `b = (δ + ηm, ηm, δ + ηp, ηp)`. The
-     coefficient of each parent's non-transmitted score is that parent's genetic nurture effect,
-     and the transmitted coefficient minus the non-transmitted one of the same parent is `δ`.
-   * Full statistical control, predictors `(C, Pm, Pp)`: `b = (δ, ηm, ηp)`.
-   * Partial statistical control, predictors `(C, Pm)`: `b = (δ + 2/3 * ηp, ηm - 1/3 * ηp)`, so
-     the maternal coefficient differs from `ηm` by `-ηp / 3`; and predictors `(C, Pp)`:
-     `b = (δ + 2/3 * ηm, ηp - 1/3 * ηm)`.
-3. Let a parent's two haplotype scores `X₁` and `X₂` be measurable, independent and identically
+2. Virtual-parent design. If `Tm`, `Nm`, `Tp`, `Np` and `ε` are square-integrable and `ε` is
+   uncorrelated with each of the four scores, the slopes `(δ + ηm, ηm, δ + ηp, ηp)` on
+   `(Tm, Nm, Tp, Np)`, with intercept `E[ε]`, are a least-squares fit; if moreover the covariance
+   matrix of the four scores is positive definite, they are the only one. The coefficient of each
+   parent's non-transmitted score is that parent's genetic nurture effect, and the transmitted
+   coefficient minus the non-transmitted one of the same parent is `δ`.
+3. Full statistical control. If `C`, `Pm`, `Pp` and `ε` are square-integrable and `ε` is
+   uncorrelated with each of `C`, `Pm` and `Pp`, the slopes `(δ, ηm, ηp)` on `(C, Pm, Pp)`, with
+   intercept `E[ε]`, are a least-squares fit; if moreover the covariance matrix of `C`, `Pm` and
+   `Pp` is positive definite, they are the only one.
+4. Partial statistical control. Suppose `Tm`, `Nm`, `Tp`, `Np` and `ε` are square-integrable, the
+   four haplotype scores are pairwise uncorrelated with a common variance `h` (random mating, no
+   population structure), and `ε` is uncorrelated with each of them. Then `(a, b)` is a
+   least-squares fit on `(C, Pm)` if and only if `a = E[Y] - (b 0 * E[C] + b 1 * E[Pm])` and
+   either `h = 0` or `b = (δ + 2/3 * ηp, ηm - 1/3 * ηp)`. So for `h > 0` the coefficients are
+   unique and the maternal one differs from `ηm` by `-ηp / 3`, while for `h = 0` every slope
+   vector is a least-squares fit with that intercept. Symmetrically, on `(C, Pp)` the vector is
+   `(δ + 2/3 * ηm, ηp - 1/3 * ηm)`.
+5. Let a parent's two haplotype scores `X₁` and `X₂` be measurable, independent and identically
    distributed (random mating, no population structure), and let a measurable indicator `S`,
-   independent of `(X₁, X₂)`, choose the transmitted haplotype (random Mendelian segregation,
-   with any transmission probability): the transmitted score `T` is `X₁` and the
+   independent of `(X₁, X₂)`, choose which haplotype is transmitted, whole, as one segregating
+   unit (random Mendelian segregation of a single locus, or of a haplotype without
+   recombination, with any transmission probability): the transmitted score `T` is `X₁` and the
    non-transmitted score `N` is `X₂` where `S` is true, and the other way round where it is
    false. Then `T` and `N` are independent, and each has the law of `X₁`.
 
@@ -307,19 +358,28 @@ theorem transmitted_nontransmitted_pgs_regression {Tm Nm Tp Np C Pm Pp ε Y : Ω
     {δ ηm ηp : ℝ} (hC : ∀ ω, C ω = Tm ω + Tp ω) (hPm : ∀ ω, Pm ω = Tm ω + Nm ω)
     (hPp : ∀ ω, Pp ω = Tp ω + Np ω) (hY : ∀ ω, Y ω = δ * C ω + ηm * Pm ω + ηp * Pp ω + ε ω) :
     (∀ ω, Y ω = (δ + ηm) * Tm ω + ηm * Nm ω + (δ + ηp) * Tp ω + ηp * Np ω + ε ω) ∧
+    ((∀ i : Fin 4, MemLp (![Tm, Nm, Tp, Np] i) 2 μ) → MemLp ε 2 μ →
+      (∀ i : Fin 4, cov[ε, ![Tm, Nm, Tp, Np] i; μ] = 0) →
+      IsMinOn (fun p : ℝ × (Fin 4 → ℝ) ↦
+          ∫ ω, (Y ω - p.1 - (p.2 0 * Tm ω + p.2 1 * Nm ω + p.2 2 * Tp ω + p.2 3 * Np ω)) ^ 2 ∂μ)
+          Set.univ (μ[ε], ![δ + ηm, ηm, δ + ηp, ηp]) ∧
+      ((Matrix.of fun i j ↦ cov[![Tm, Nm, Tp, Np] i, ![Tm, Nm, Tp, Np] j; μ]).PosDef →
+        ∀ (a : ℝ) (b : Fin 4 → ℝ), IsMinOn (fun p : ℝ × (Fin 4 → ℝ) ↦
+          ∫ ω, (Y ω - p.1 - (p.2 0 * Tm ω + p.2 1 * Nm ω + p.2 2 * Tp ω + p.2 3 * Np ω)) ^ 2 ∂μ)
+          Set.univ (a, b) ↔ b = ![δ + ηm, ηm, δ + ηp, ηp] ∧ a = μ[ε])) ∧
+    ((∀ i : Fin 3, MemLp (![C, Pm, Pp] i) 2 μ) → MemLp ε 2 μ →
+      (∀ i : Fin 3, cov[ε, ![C, Pm, Pp] i; μ] = 0) →
+      IsMinOn (fun p : ℝ × (Fin 3 → ℝ) ↦
+          ∫ ω, (Y ω - p.1 - (p.2 0 * C ω + p.2 1 * Pm ω + p.2 2 * Pp ω)) ^ 2 ∂μ)
+          Set.univ (μ[ε], ![δ, ηm, ηp]) ∧
+      ((Matrix.of fun i j ↦ cov[![C, Pm, Pp] i, ![C, Pm, Pp] j; μ]).PosDef →
+        ∀ (a : ℝ) (b : Fin 3 → ℝ), IsMinOn (fun p : ℝ × (Fin 3 → ℝ) ↦
+          ∫ ω, (Y ω - p.1 - (p.2 0 * C ω + p.2 1 * Pm ω + p.2 2 * Pp ω)) ^ 2 ∂μ)
+          Set.univ (a, b) ↔ b = ![δ, ηm, ηp] ∧ a = μ[ε])) ∧
     (∀ h : ℝ, (∀ i : Fin 4, MemLp (![Tm, Nm, Tp, Np] i) 2 μ) → MemLp ε 2 μ →
       (Pairwise fun i j : Fin 4 ↦ cov[![Tm, Nm, Tp, Np] i, ![Tm, Nm, Tp, Np] j; μ] = 0) →
       (∀ i : Fin 4, Var[![Tm, Nm, Tp, Np] i; μ] = h) →
       (∀ i : Fin 4, cov[ε, ![Tm, Nm, Tp, Np] i; μ] = 0) →
-      (∀ (a : ℝ) (b : Fin 4 → ℝ), IsMinOn (fun p : ℝ × (Fin 4 → ℝ) ↦
-          ∫ ω, (Y ω - p.1 - (p.2 0 * Tm ω + p.2 1 * Nm ω + p.2 2 * Tp ω + p.2 3 * Np ω)) ^ 2 ∂μ)
-          Set.univ (a, b) ↔
-        (h = 0 ∨ b = ![δ + ηm, ηm, δ + ηp, ηp]) ∧
-          a = μ[Y] - (b 0 * μ[Tm] + b 1 * μ[Nm] + b 2 * μ[Tp] + b 3 * μ[Np])) ∧
-      (∀ (a : ℝ) (b : Fin 3 → ℝ), IsMinOn (fun p : ℝ × (Fin 3 → ℝ) ↦
-          ∫ ω, (Y ω - p.1 - (p.2 0 * C ω + p.2 1 * Pm ω + p.2 2 * Pp ω)) ^ 2 ∂μ)
-          Set.univ (a, b) ↔
-        (h = 0 ∨ b = ![δ, ηm, ηp]) ∧ a = μ[Y] - (b 0 * μ[C] + b 1 * μ[Pm] + b 2 * μ[Pp])) ∧
       (∀ (a : ℝ) (b : Fin 2 → ℝ), IsMinOn (fun p : ℝ × (Fin 2 → ℝ) ↦
           ∫ ω, (Y ω - p.1 - (p.2 0 * C ω + p.2 1 * Pm ω)) ^ 2 ∂μ) Set.univ (a, b) ↔
         (h = 0 ∨ b = ![δ + 2 / 3 * ηp, ηm - 1 / 3 * ηp]) ∧
@@ -336,41 +396,24 @@ theorem transmitted_nontransmitted_pgs_regression {Tm Nm Tp Np C Pm Pp ε Y : Ω
       Y ω = (δ + ηm) * Tm ω + ηm * Nm ω + (δ + ηp) * Tp ω + ηp * Np ω + ε ω := by
     rw [hY, hC, hPm, hPp]
     ring
-  refine ⟨hdecomp, fun h hL2 hε hunc hvar hεH ↦ ?_, fun T N X₁ X₂ S hT hN hX₁ hX₂ hS hind hid hseg ↦
-    indepFun_transmitted_nontransmitted hT hN hX₁ hX₂ hS hind hid hseg⟩
+  refine ⟨hdecomp, fun hL2 hε hεH ↦ ?_, fun hL2 hε hεX ↦ ?_, fun h hL2 hε hunc hvar hεH ↦ ?_,
+    fun T N X₁ X₂ S hT hN hX₁ hX₂ hS hind hid hseg ↦
+      indepFun_transmitted_nontransmitted hT hN hX₁ hX₂ hS hind hid hseg⟩
+  · -- the virtual-parent design
+    have key := isMinOn_of_linear_model (Y := Y) (X := ![Tm, Nm, Tp, Np])
+      (β := ![δ + ηm, ηm, δ + ηp, ηp]) hL2 hε hεH
+      (fun ω ↦ by rw [hdecomp]; simp [Fin.sum_univ_four])
+    simpa [Fin.sum_univ_four] using key
+  · -- full statistical control
+    have key := isMinOn_of_linear_model (Y := Y) (X := ![C, Pm, Pp]) (β := ![δ, ηm, ηp]) hL2 hε
+      hεX
+      (fun ω ↦ by rw [hY]; simp [Fin.sum_univ_three])
+    simpa [Fin.sum_univ_three] using key
   set H : Fin 4 → Ω → ℝ := ![Tm, Nm, Tp, Np] with hH_def
   have hYH (ω : Ω) : Y ω = ∑ i, ![δ + ηm, ηm, δ + ηp, ηp] i * H i ω + ε ω := by
     rw [hdecomp]
     simp [Fin.sum_univ_four, hH_def]
-  refine ⟨fun a b ↦ ?_, fun a b ↦ ?_, fun a b ↦ ?_, fun a b ↦ ?_⟩
-  · -- the virtual-parent design
-    have key := isMinOn_comb_iff (X := H) hL2 hε hunc hvar hεH ![δ + ηm, ηm, δ + ηp, ηp]
-      ![![1, 0, 0, 0], ![0, 1, 0, 0], ![0, 0, 1, 0], ![0, 0, 0, 1]] ![δ + ηm, ηm, δ + ηp, ηp]
-      hYH (fun l ω ↦ by fin_cases l <;> simp [Fin.sum_univ_four])
-      (fun l ↦ by fin_cases l <;> simp [Fin.sum_univ_four])
-      (fun d hd ↦ by
-        have h0 := hd 0
-        have h1 := hd 1
-        have h2 := hd 2
-        have h3 := hd 3
-        simp [Fin.sum_univ_four] at h0 h1 h2 h3
-        funext m
-        fin_cases m <;> simp [h0, h1, h2, h3]) a b
-    simpa [Fin.sum_univ_four, hH_def] using key
-  · -- full statistical control
-    have key := isMinOn_comb_iff (X := ![C, Pm, Pp]) hL2 hε hunc hvar hεH
-      ![δ + ηm, ηm, δ + ηp, ηp] ![![1, 0, 1, 0], ![1, 1, 0, 0], ![0, 0, 1, 1]] ![δ, ηm, ηp] hYH
-      (fun l ω ↦ by fin_cases l <;> simp [Fin.sum_univ_four, hH_def, hC, hPm, hPp])
-      (fun l ↦ by fin_cases l <;> simp [Fin.sum_univ_four, Fin.sum_univ_three])
-      (fun d hd ↦ by
-        have h0 := hd 0
-        have h1 := hd 1
-        have h2 := hd 2
-        have h3 := hd 3
-        simp [Fin.sum_univ_three] at h0 h1 h2 h3
-        funext m
-        fin_cases m <;> simp <;> linarith) a b
-    simpa [Fin.sum_univ_three] using key
+  refine ⟨fun a b ↦ ?_, fun a b ↦ ?_⟩
   · -- partial statistical control, maternal score
     have key := isMinOn_comb_iff (X := ![C, Pm]) hL2 hε hunc hvar hεH
       ![δ + ηm, ηm, δ + ηp, ηp] ![![1, 0, 1, 0], ![1, 1, 0, 0]]
