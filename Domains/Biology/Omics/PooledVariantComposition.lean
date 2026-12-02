@@ -74,9 +74,10 @@ The source's likelihood maximization is the convex program of maximizing the con
 `S`; here the maximum-likelihood compositions are the maximizers of `L` on the compact set `S`,
 which exist when `v > 0` and, for `P` with entries in `[0, 1]` and `D` nonempty, are the maximizers
 of `ℓ` on `D`. For `P` with entries in `[0, 1]` and `D` empty, the likelihood vanishes on all of
-`S`, so every composition maximizes it and uniqueness fails even when `P` has full column rank
-(the tests give an example); uniqueness is stated for a nonempty `D`. Strict concavity on `D`
-needs only the rows of `P` at the sites with reads, `ca i + cr i > 0`, to have full column rank.
+`S`, so every composition maximizes it; when `v ≥ 2` the maximizer is then not unique, even if `P`
+has full column rank (the tests give an example). Uniqueness is stated for a nonempty `D`. Strict
+concavity on `D` needs only the rows of `P` at the sites with reads, `ca i + cr i > 0`, to have
+full column rank.
 
 The simplex is ATLAS's `MathlibExt.Analysis.Convex.ConstrainedOptimization.simplex`, with its
 convexity and compactness, as Mathlib's `stdSimplex` is deprecated; the binomial law is Mathlib's
@@ -605,8 +606,8 @@ The model, the likelihood `L` and Lemmas 1 and 2 are those of R. Valieris, R. Dr
 A. Defelicibus, E. Dias-Neto, R. A. Rosales and I. T. Silva, *A mixture model for determining
 SARS-Cov-2 variant composition in pooled samples*, arXiv:2110.01117 (2021), Section 2 and
 Section 3.4, with proofs in its Appendix; the source states the concavity on all of `S`, where
-`ℓ` is `-∞` at the points of `S` outside `D`. Items 4 to 6 follow from the concavity and the
-compactness of `S`. -/
+`ℓ` is `-∞` at the points of `S` outside `D`. The source does not state items 4 to 6; it maximizes
+`ℓ` over `S` as a convex program. -/
 theorem concaveOn_logLikelihood_and_mle (P : Matrix (Fin s) (Fin v) ℝ)
     (hP : ∀ i j, P i j ∈ Icc (0 : ℝ) 1) (ca cr : Fin s → ℕ) :
     (∀ w ∈ simplex v, ∃ p : Fin s → unitInterval, (∀ i, (p i : ℝ) = (P *ᵥ w) i) ∧
