@@ -52,11 +52,12 @@ example : routeScore.stepScore mixed = 675 := by
 
 -- A reference sample of mass 10 and amount 2 gives molar mass 5, not consumed mass 10.
 -- Three units are consumed; the second measured material is listed but none of it is consumed.
-example : routeScore {true} (fun _ ↦ Step.ofReferenceSamples ({false, true} : Finset Bool)
-    1 0 1 1 (fun i ↦ if i then 0 else 3) (fun i ↦ if i then 7 else 0)
-    (fun i ↦ if i then 18 else 10) (fun _ ↦ 2) (fun _ ↦ by norm_num)) 5 = 3 := by
-  norm_num [routeScore, routeScore.stepScore, routeScore.timeCost, Step.ofReferenceSamples,
-    _root_.Chemistry.Amounts.molarMass, Finset.sum_insert]
+example : routeScoreOfReferenceSamples {true} (fun _ ↦ ({false, true} : Finset Bool))
+    (fun _ ↦ 1) (fun _ ↦ 0) (fun _ ↦ 1) (fun _ ↦ 1) (fun _ i ↦ if i then 0 else 3)
+    (fun _ i ↦ if i then 7 else 0) (fun _ i ↦ if i then 18 else 10) (fun _ _ ↦ 2)
+    (fun _ _ ↦ by norm_num) 5 = 3 := by
+  norm_num [routeScoreOfReferenceSamples, routeScore, routeScore.stepScore, routeScore.timeCost,
+    Step.ofReferenceSamples, _root_.Chemistry.Amounts.molarMass, Finset.sum_insert]
 
 -- Equal nonzero rates remove both weights, even when neither rate is one.
 example : routeScore.timeCost { mixed with
