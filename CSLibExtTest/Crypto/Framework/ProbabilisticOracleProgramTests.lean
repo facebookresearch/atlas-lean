@@ -23,8 +23,8 @@ private noncomputable def handler (s : ℕ) : (q : Signature.A) → PMF (Signatu
 
 private noncomputable def program : (WithSample uniformFinFamily Signature).FreeM (ℕ × Bool × ℕ) :=
   queryThen false fun n =>
-    sampleThen (Smp := uniformFinFamily) ⟨1⟩ fun b =>
-      queryThen true fun test => pure (n, test, b.down.val)
+    uniformThen 1 fun b =>
+      queryThen true fun test => pure (n, test, b.val)
 
 -- The first reply is 7, the second sees state 8, and the private draw does not consume a state
 -- transition. Both sample outcomes have the same two replies and final state 9.
@@ -33,11 +33,9 @@ private theorem program_law :
       (uniformOfFintype (Fin 2)).map (fun b => ((7, true, b.val), 9)) := by
   simp only [program, runProbabilisticOracle_queryThen, handler, PMF.pure_bind,
     runProbabilisticOracle_uniform, runProbabilisticOracle_pure]
-  change (uniformOfFintype (ULift.{0} (Fin 2))).bind
-    (PMF.pure ∘ fun b => ((7, true, b.down.val), 9)) = _
+  change (uniformOfFintype (Fin 2)).bind
+    (PMF.pure ∘ fun b => ((7, true, b.val), 9)) = _
   rw [PMF.bind_pure_comp]
-  rw [← uniformOfFintype_map_equiv (Equiv.ulift : ULift.{0} (Fin 2) ≃ Fin 2), PMF.map_comp]
-  rfl
 
 example : runProbabilisticOracle handler program 7 ((7, true, 0), 9) = 1 / 2 := by
   rw [program_law, PMF.map_apply, tsum_fintype, Fin.sum_univ_two]
@@ -48,9 +46,8 @@ example : runProbabilisticOracle handler program 7 ((7, true, 1), 9) = 1 / 2 := 
   norm_num [uniformOfFintype_apply]
 
 example : runProbabilisticOracle (Smp := uniformFinFamily) handler
-    (sampleThen ⟨0⟩ fun (b : ULift.{0} (Fin 1)) => pure b.down.val) 7 = PMF.pure (0, 7) := by
-  let : Unique (ULift.{0} (Fin 1)) :=
-    ⟨⟨⟨0⟩⟩, fun _ => Subsingleton.elim _ _⟩
+    (uniformThen 0 fun b => pure b.val) 7 = PMF.pure (0, 7) := by
+  let : Unique (Fin (0 + 1)) := ⟨⟨0⟩, fun i => Fin.ext (by have := i.isLt; omega)⟩
   rw [runProbabilisticOracle_uniform, uniformOfFintype_unique, PMF.pure_bind,
     runProbabilisticOracle_pure]
   rfl
@@ -69,5 +66,27 @@ example (oracle : (q : Signature.A) → PMF (Signature.B q)) :
     runProbabilisticOracle (fun (_ : Unit) q => (oracle q).map fun x => (x, ())) program () =
       (FreeM.evalPMF (withSampleOracle uniformFinFamily oracle) program).map (fun x => (x, ())) :=
   runProbabilisticOracle_stateless oracle program ()
+
+-- The query with an infinite answer type is not used: only the Bool query and the draw occur.
+private noncomputable def finiteProgram : (WithSample uniformFinFamily Signature).FreeM Bool :=
+  uniformThen 1 fun i => queryThen true fun b => pure (b && i.val == 0)
+
+example : FiniteTree finiteProgram := by
+  unfold finiteProgram
+  apply FiniteTree.uniformThen
+  intro i
+  let : Finite (Signature.B true) := inferInstanceAs (Finite Bool)
+  apply FiniteTree.queryThen (Smp := uniformFinFamily) (P := Signature) true
+  intro b
+  exact FiniteTree.pure (Smp := uniformFinFamily) (P := Signature) (b && i.val == 0)
+
+-- Actually visiting the Nat query creates infinitely many continuations, even when they
+-- all return the same value and a handler would answer deterministically.
+example : ¬ FiniteTree (queryThen (Smp := uniformFinFamily) (P := Signature) false
+    fun _ => pure ()) := by
+  intro h
+  have hf := FiniteTree.finite_response_of_queryThen
+    (Smp := uniformFinFamily) (P := Signature) false h
+  exact @Infinite.not_finite ℕ inferInstance hf
 
 end Cslib.Crypto.FrameworkTests
