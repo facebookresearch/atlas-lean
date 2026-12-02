@@ -11,7 +11,7 @@ $$h_F(B) \le h_F(A) + \log h^0(B, L|_B) + \frac{3}{2} \dim B^\perp,$$
 
 where $h_F$ is the [stable Faltings height](faltings-height.md).
 
-Gaudron and Rémond derive it from [Raynaud's estimate](raynaud-isogeny-height-estimate.md) applied
+Gaudron and Rémond derive it from [Raynaud's estimate](raynaud-isogeny-estimate/isogeny-height-estimate.md) applied
 to the addition isogeny $B \times B^\perp \to A$, whose degree $b$ satisfies $b \le h^0(B, L)\,
 h^0(B^\perp, L) / h^0(A, L) \le h^0(B, L)^2$, and from the [lower bound of
 Bost](bost-lower-bound.md) for $h_F(B^\perp)$; they first state it for their height $h$, with
@@ -36,7 +36,7 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Proof depends on
 
-- [Raynaud's estimate for the Faltings height under isogeny](raynaud-isogeny-height-estimate.md),
+- [Raynaud's estimate for the Faltings height under isogeny](raynaud-isogeny-estimate/isogeny-height-estimate.md),
   item 1 for the addition isogeny and item 2 for $h_F(B \times B^\perp)$
 - [Bost's lower bound for the Faltings height](bost-lower-bound.md), for $h_F(B^\perp) \ge
   -\frac{3}{2} \dim B^\perp$

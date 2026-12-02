@@ -6,7 +6,7 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
--- Author: @toskua, Avocado
+-- Author: @toskua
 module
 
 public import Mathlib.AlgebraicTopology.SimplicialSet.Boundary
@@ -347,7 +347,9 @@ theorem exists_isPushout_of_lt_with_witness {X : SSet.{u}} (A J : X.Subcomplex)
 
 For subcomplexes A < J of X, there exist B with A < B ≤ J, a natural dimension n and maps t :
 ∂Δ[n] → A, b : Δ[n] → B such that the square (t,boundary inclusion,A → B,b) is a pushout. The
-construction attaches a minimal-dimensional nondegenerate simplex of J missing from A. -/
+construction attaches a minimal-dimensional nondegenerate simplex of J missing from A, but this
+statement does not return it; `exists_isPushout_of_lt_with_witness` also returns that minimal
+missing simplex. -/
 theorem exists_isPushout_of_lt {X : SSet.{u}} (A J : X.Subcomplex) (h : A < J) :
     ∃ (B : X.Subcomplex) (hAB : A < B) (_ : B ≤ J) (n : ℕ)
       (t : (SSet.boundary n : SSet.{u}) ⟶ (A : SSet.{u}))

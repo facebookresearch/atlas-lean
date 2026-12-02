@@ -20,6 +20,7 @@ If $A'$ lies at distance $a$ from the upper end of $e_1$ and $B'$ at distance $b
 
 - [f2 statistic](../../patterson-s-f-statistics/f2.md)
 - [Admixture-graph drift model](../../patterson-s-f-statistics/drift-model.md)
+- [MixMapper mixed drift](../../outgroup-f3-and-admixed-branches/mixed-drift.md)
 
 ## Expansion
 
