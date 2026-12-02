@@ -88,7 +88,8 @@ noncomputable def posterior (H : Type*) [Fintype H] (D : Type*) [Fintype D]
       ← predictive_apply H D π L d]
     exact ENNReal.inv_mul_cancel h (PMF.apply_ne_top _ _))
 
-/-- The posterior probability of `h` is prior times likelihood over evidence. -/
+/-- If the predictive probability of `d` is nonzero, `predictive H D π L d ≠ 0`, the posterior
+probability of `h` is prior times likelihood over evidence. -/
 theorem posterior_apply (H : Type*) [Fintype H] (D : Type*) [Fintype D]
     (π : PMF H) (L : H → PMF D) (d : D)
     (hd : predictive H D π L d ≠ 0) (h : H) :
