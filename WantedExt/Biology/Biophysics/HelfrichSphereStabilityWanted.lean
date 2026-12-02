@@ -54,11 +54,6 @@ public import Mathlib.Algebra.BigOperators.Fin
 
 namespace WantedExt.Biology.Biophysics.HelfrichSphereStabilityWanted
 
-/-- The left-hand side of the **Helfrich shape equation**
-`p - 2λH + k_c (2H + c₀)(2H² - c₀ H - 2K) + 2 k_c ∇²H` at a point with mean curvature `H`,
-Gaussian curvature `K` and `∇²H = lapH`. -/
-def shapeLHS (p lam kc c₀ H K lapH : ℝ) : ℝ :=
-  p - 2 * lam * H + kc * (2 * H + c₀) * (2 * H ^ 2 - c₀ * H - 2 * K) + 2 * kc * lapH
 
 /-- The second variation `δ²F = ∑_{l < L} ∑_{|m| ≤ l} |a_{lm}|² q_l(p)` of the finite expansion
 with coefficients `a l m` (`m` ranging over `2l + 1` values). -/
@@ -66,14 +61,6 @@ noncomputable def secondVariation (kc c₀ R p : ℝ) (L : ℕ) (a : (l : ℕ) �
     ℝ :=
   ∑ l ∈ Finset.range L, ∑ m : Fin (2 * l + 1), ‖a l m‖ ^ 2 * modeCoeff kc c₀ R p l
 
-/-- **The sphere condition** (Ou-Yang and Helfrich 1987; Tu and Ou-Yang 2008): for `R > 0`, the
-round sphere of radius `R` (`H = -1/R`, `K = 1/R²`, `∇²H = 0`) satisfies the shape equation iff
-`p R² + 2λR - k_c c₀ (2 - c₀ R) = 0`.
-
-Source: Tu and Ou-Yang (2008), sphere condition; Ou-Yang and Helfrich (1987). -/
-public theorem_wanted shapeLHS_sphere_eq_zero_iff (p lam kc c₀ R : ℝ) (hR : 0 < R) :
-    shapeLHS p lam kc c₀ (-1 / R) (1 / R ^ 2) 0 = 0 ↔
-      p * R ^ 2 + 2 * lam * R - kc * c₀ * (2 - c₀ * R) = 0
 
 /-- **Semidefinite stability criterion** (Ou-Yang and Helfrich 1987; Tu and Ou-Yang 2008): for
 `k_c > 0` and `R > 0`, the second variation is nonnegative on every finite expansion with
