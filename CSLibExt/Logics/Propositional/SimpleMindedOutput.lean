@@ -27,16 +27,20 @@ namespace Cslib.Logic.LegacyPL.InputOutput
 
 variable {Atom : Type*} [Bot Atom]
 
-/-- Classical consequences of a set of formulas, under valuations that interpret falsum as false. -/
+/-- **Classical consequence.** A formula `x` belongs to `consequence A` exactly when it is true
+under every Boolean valuation that makes every formula in `A` true and makes `⊥` false. -/
 def consequence (A : Set (Proposition Atom)) : Set (Proposition Atom) :=
   {x | ∀ v : Atom → Bool, v ⊥ = false → (∀ a ∈ A, a.evalBool v = true) → x.evalBool v = true}
 
-/-- Close the input under consequence, collect the heads of the applicable norms, then close
-those heads under consequence. -/
+/-- **Simple-minded output.** For norms `G` and inputs `A`, this is `Cn(G(Cn(A)))`: the classical
+consequences of the heads `x` of pairs `(a, x) ∈ G` whose bodies `a` belong to `consequence A`. -/
 def simpleOutput (G : Set (Proposition Atom × Proposition Atom)) (A : Set (Proposition Atom)) :
     Set (Proposition Atom) := consequence {x | ∃ a ∈ consequence A, (a, x) ∈ G}
 
-/-- A derivation of a pair from the generating norms, the tautological pair, and SI, AND, WO. -/
+/-- **Derivable input/output pairs.** This is the least relation containing the pairs of `G` and
+`(⊤, ⊤)` and closed under three rules. SI takes `(a, x)` to `(b, x)` if `b` entails `a`.
+AND takes `(a, x)` and `(a, y)` to `(a, x ∧ y)`. WO takes `(a, x)` to `(a, y)` if `x` entails
+`y`. Here entailment is classical consequence from the singleton premise. -/
 inductive Deriv (G : Set (Proposition Atom × Proposition Atom)) :
     Proposition Atom → Proposition Atom → Prop where
   | norm {a x} : (a, x) ∈ G → Deriv G a x
@@ -45,10 +49,12 @@ inductive Deriv (G : Set (Proposition Atom × Proposition Atom)) :
   | conj {a x y} : Deriv G a x → Deriv G a y → Deriv G a (.and x y)
   | wo {a x y} : Deriv G a x → y ∈ consequence {x} → Deriv G a y
 
-/-- Conjunction of finitely many inputs, taking the empty conjunction to be a tautology. -/
+/-- **Finite input conjunction.** The list `[a₁, …, aₙ]` gives the right-associated formula
+`a₁ ∧ (a₂ ∧ ⋯ ∧ (aₙ ∧ ⊤))`; the empty list gives `⊤`. -/
 def conjoin (l : List (Proposition Atom)) : Proposition Atom := l.foldr .and ⊤
 
-/-- Set-input derivability uses a conjunction of finitely many input formulas. -/
+/-- **Derivable output from a set.** A formula `x` belongs to `derivableOutput G A` if there is
+a finite list `l` of members of `A` such that `Deriv G (conjoin l) x`. The list may be empty. -/
 def derivableOutput (G : Set (Proposition Atom × Proposition Atom)) (A : Set (Proposition Atom)) :
     Set (Proposition Atom) := {x | ∃ l : List (Proposition Atom), (∀ a ∈ l, a ∈ A) ∧
       Deriv G (conjoin l) x}
@@ -124,8 +130,9 @@ private theorem derivable_conj {G : Set (Proposition Atom × Proposition Atom)}
   · exact fun v _ h ↦ (eval_conjoin v k).2 fun a ha ↦
       (eval_conjoin v (l ++ k)).1 h a (List.mem_append_right _ ha)
 
-/-- Makinson and van der Torre's Observation 1: for any norms and inputs, simple-minded
-output consists exactly of the outputs derivable by SI, AND and WO. -/
+/-- **Rule characterization of simple-minded output** (Makinson and van der Torre, Observation 1).
+For every generating set `G` and input set `A`, `simpleOutput G A = derivableOutput G A`: the
+semantic output consists exactly of the formulas obtained by SI, AND and WO. -/
 theorem simpleOutput_eq_derivableOutput (G : Set (Proposition Atom × Proposition Atom))
     (A : Set (Proposition Atom)) : simpleOutput G A = derivableOutput G A := by
   ext x
