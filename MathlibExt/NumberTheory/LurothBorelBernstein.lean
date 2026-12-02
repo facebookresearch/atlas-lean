@@ -34,10 +34,12 @@ of the discrete block probabilities likewise determines whether the measure is z
 * Dmitry Kleinbock and Yuqing Zhang, *Metrical Properties of Functions of Consecutive Digits in
   Lüroth Series*, INTEGERS 24 (2024), Article A67, Theorems 1 and 3 (pp. 2–3, 6–7),
   with the discrete sum $H$ from (4). Their Theorem 3 uses the cylinder Borel–Cantelli lemma
-  quoted as Theorem 5. Here the proof uses independence along disjoint blocks instead.
+  quoted as Theorem 5.
 * Adam Brown-Sarre, Gerardo González Robert, and Mumtaz Hussain, *Metrical properties of
   weighted products of consecutive Lüroth digits*, arXiv:2306.06886, Lemma 3.2 (quoted as
-  Kleinbock and Zhang's Theorem 5). The proof here uses the same disjoint-block argument.
+  Kleinbock and Zhang's Theorem 5). Their argument uses pairwise factorization for separated
+  blocks. The Lean proof instead chooses a divergent residue class of mutually independent
+  blocks and applies the second Borel–Cantelli lemma.
 * H. Jager and C. de Vroedt, *Lüroth series and their ergodic properties*, Indagationes
   Mathematicae 31 (1969), pp. 31–42 (the digit law and the source of Theorem 1).
 * ATLAS, `MathlibExt.NumberTheory.LurothConsecutiveDigitsIntegral`: the finite-block laws
@@ -489,8 +491,7 @@ Consecutive Digits in Lüroth Series*, INTEGERS 24 (2024), Article A67, Theorem 
 public theorem volume_lurothConsecutiveDigits_zero_one {m : ℕ}
     (F : (Fin m → ℕ) → ℝ) (Ψ : ℕ → ℝ) :
     let H : ℝ → ℝ≥0∞ := fun y => ∑' d : Fin m → ℕ,
-      if (∀ i, 2 ≤ d i) ∧ y ≤ F d then
-        ∏ i, ENNReal.ofReal (1 / ((d i : ℝ) * ((d i : ℝ) - 1)))
+      if (∀ i, 2 ≤ d i) ∧ y ≤ F d then ∏ i, ENNReal.ofReal (1 / ((d i : ℝ) * ((d i : ℝ) - 1)))
       else 0
     let E := {x ∈ Set.Ioc (0 : ℝ) 1 |
       ∃ᶠ n in atTop, Ψ n ≤ F (fun i => lurothDigitSeq x (n + i))}
