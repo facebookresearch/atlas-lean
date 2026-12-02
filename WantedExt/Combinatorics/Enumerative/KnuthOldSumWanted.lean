@@ -25,6 +25,7 @@ public import MathlibExt.Combinatorics.Enumerative.CosinePowerIntegral
 public import MathlibExt.Combinatorics.Enumerative.KnuthAlternatingBinomialPowers
 public import MathlibExt.Combinatorics.Enumerative.KnuthGammaBernstein
 public import MathlibExt.Combinatorics.Enumerative.KnuthBinomialTransformEven
+public import MathlibExt.Combinatorics.Enumerative.KnuthBinomialTransformOdd
 public import MathlibExt.Combinatorics.Enumerative.KnuthGammaSimonsTwoParameter
 public import MathlibExt.Combinatorics.Enumerative.OddCatalanBinomialSum
 public import MathlibExt.Combinatorics.Enumerative.ParityWeightedBinomialSum
