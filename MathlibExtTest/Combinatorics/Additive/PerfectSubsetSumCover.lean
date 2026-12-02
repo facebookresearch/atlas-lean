@@ -80,4 +80,74 @@ example : (-3 : ℤ) ∈ oddCombinations {1, 2} := by
 example (j : ℤ) : (2 * j + 1) • (0 : ℤ) ∈ oddCombinations ∅ :=
   zsmul_mem_oddCombinations ∅ (zero_mem_oddCombinations ∅) j
 
+-- At `n = 1` the even tail has trivial last coordinate. Enumerate the qualifying covers directly.
+example : Nat.card {S : Finset (ZMod 2 × ZMod 2) // IsPerfectCover S ∧
+    (S.filter fun x => Odd x.2.val).card = 1} = 2 := by
+  rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
+  decide
+
+-- A perfect cover with two odd last coordinates is not counted.
+example : let S : Finset (ZMod 2 × ZMod 2) := {(0, 1), (1, 1)}
+    IsPerfectCover S ∧ (S.filter fun x => Odd x.2.val).card = 2 := by
+  decide
+
+-- At `n = 2`, doubling sends the smaller cover's last coordinate 1 to 2.
+-- Either odd residue (1 or 3) can be adjoined, and these are exactly the qualifying covers.
+example : (Finset.univ.filter fun S : Finset (ZMod 1 × ZMod 4) => IsPerfectCover S ∧
+    (S.filter fun x => Odd x.2.val).card = 1) = {{(0, 1), (0, 2)}, {(0, 3), (0, 2)}} := by
+  decide
+
+#check @card_perfectCover_one_odd
+
+private abbrev Klein := ZMod 2 × ZMod 2
+
+private def horizontal : AddSubgroup Klein where
+  carrier := {x | x.2 = 0}
+  zero_mem' := rfl
+  add_mem' := by
+    intro a b ha hb
+    change a.2 + b.2 = 0
+    change a.2 = 0 at ha
+    change b.2 = 0 at hb
+    simp [ha, hb]
+  neg_mem' := by
+    intro a ha
+    change -a.2 = 0
+    change a.2 = 0 at ha
+    simp [ha]
+
+private def horizontalEquiv : ZMod 2 ≃ ↥horizontal where
+  toFun x := ⟨(x, 0), rfl⟩
+  invFun x := x.val.1
+  left_inv _ := rfl
+  right_inv x := Subtype.ext (Prod.ext rfl x.property.symm)
+
+local instance : Fintype (↥horizontal) := Fintype.ofEquiv (ZMod 2) horizontalEquiv
+
+private def containsHorizontalCover (S : Finset Klein) : Prop :=
+  ∃ A : Finset horizontal, IsPerfectCover A ∧ A.map (Function.Embedding.subtype _) ⊆ S
+
+local instance (S : Finset Klein) : Decidable (containsHorizontalCover S) := by
+  unfold containsHorizontalCover
+  infer_instance
+
+-- The horizontal generator is forced, and the second member is a lift of the nonzero
+-- quotient element: either `(0, 1)` or `(1, 1)`.
+private theorem horizontalCovers :
+    (Finset.univ.filter fun S : Finset Klein => IsPerfectCover S ∧ containsHorizontalCover S) =
+      {{(1, 0), (0, 1)}, {(1, 0), (1, 1)}} := by
+  decide
+
+-- The opaque counting theorem agrees with the independent enumeration at index two.
+example [DecidableEq (Klein ⧸ horizontal)] :
+    2 * count (Klein ⧸ horizontal) * count horizontal = 2 := by
+  have hH : Nat.card horizontal = 2 ^ 1 := by
+    rw [← Nat.card_congr horizontalEquiv, Nat.card_zmod, Nat.pow_one]
+  have h := card_perfectCover_superset_subgroup (n := 2) (m := 1) (by decide) horizontal hH
+  change Nat.card {S : Finset Klein // IsPerfectCover S ∧ containsHorizontalCover S} =
+    2 * count (Klein ⧸ horizontal) * count horizontal at h
+  rw [Nat.card_eq_fintype_card, Fintype.card_subtype, horizontalCovers] at h
+  rw [← h]
+  decide
+
 end MetaMathlibExt

@@ -1,8 +1,8 @@
 # Theta height
 
-Let $r \ge 2$ be an even integer, $A$ an [abelian variety](../abelian-scheme.md) of dimension $g$
+Let $r \ge 2$ be an even integer, $A$ an [abelian variety](../abelian-schemes/abelian-scheme.md) of dimension $g$
 over $\overline{\mathbb{Q}}$, and $L$ an ample line bundle on $A$ that is
-[symmetric](../../not-yet-classified/canonical-polarization-data/is-symmetric.md),
+[symmetric](../fake-elliptic-curves/canonical-polarization-data/is-symmetric.md),
 $[-1]^* L \cong L$, and defines a principal [polarization](../polarization.md): $\varphi_L \colon A
 \to A^\vee$ is an isomorphism. Choose a
 [theta embedding of level $r$](theta-structure.md) $\Theta \colon A \to
@@ -38,10 +38,10 @@ them, use instead the coordinates $\theta_{(m, 0)}(r^2 \tau, 0)$, $m \in \frac{1
   ambiguity group $G$
 - [ℓ²-height of a point of projective space](../../../NumberTheory/heights-mahler-measure/l2-height-of-projective-points.md),
   for $h_2$
-- [Is Symmetric](../../not-yet-classified/canonical-polarization-data/is-symmetric.md), for
+- [Is Symmetric](../fake-elliptic-curves/canonical-polarization-data/is-symmetric.md), for
   symmetric line bundles
 - [Polarization](../polarization.md), for principal polarizations
-- [Abelian scheme](../abelian-scheme.md), for abelian varieties over a field
+- [Abelian scheme](../abelian-schemes/abelian-scheme.md), for abelian varieties over a field
 
 ## Proof depends on
 

@@ -36,9 +36,22 @@ This module proves that the image length `L_k(n) = |τ_k(x_k[0:n))|` equals `n` 
 number of letters `k` in the prefix, and `n` plus the `(k-1)`-fold iterate of `F_k`
 (`hofL_eq_add_hofCount`).
 
-Statements from Pierre Letouzey, Shuo Li, and Wolfgang Steiner, *Pointwise Order of Generalized
-Hofstadter Functions G, H, and Beyond*, Journal of Integer Sequences 29 (2026), Article 26.3.3
-(arXiv:2410.00529; TeX source read for the definitions).
+It also proves the basic properties of the iterates `F_k^j` for `j, k ≥ 1`
+(`hofstadterF_iterate_basic`): adjacent values differ by zero or one, and each iterate is
+monotone and surjective but not injective, with a collision at `1` and `2`.
+
+For $k > 1$ and $n \ge 0$, $F_k(n)$ also counts the non-`1` letters in the length-$n$ prefix
+of $x_k$. It increases by one across index $n$ exactly when that letter is not `1`.
+
+## References
+
+* Pierre Letouzey, Shuo Li, and Wolfgang Steiner, *Pointwise Order of Generalized Hofstadter
+  Functions G, H, and Beyond*, Journal of Integer Sequences 29 (2026), Article 26.3.3,
+  pp. 1–26, Proposition 2.1 (p. 7), Theorem 3.1 (pp. 8–10), Proposition 4.2 (p. 12),
+  and Proposition 4.3 (p. 13). https://cs.uwaterloo.ca/journals/JIS/VOL29/Letouzey/letouzey3.pdf
+* Pierre Letouzey, *Coq/Rocq proofs about Hofstadter's function G*, `WordGrowth.v`,
+  for the bracketing and block arguments reused here.
+  https://github.com/letouzey/hofstadter_g/blob/de2bc29a0b3a7dc1f57baf1131353856ee74ddf7/WordGrowth.v
 -/
 
 namespace MetaMathlibExt
@@ -376,12 +389,10 @@ private theorem steiner_step_E_aux {k n : ℕ} (hk : 2 ≤ k) (hn : 2 ≤ n)
     omega
   · exact h
 
-private theorem steiner_step_H_aux {k n : ℕ} (hk : 2 ≤ k) (hn : 2 ≤ n)
+private theorem steiner_step_H_aux {k n : ℕ} (hk : 2 ≤ k) (hn : 1 ≤ n)
     (E : (hofstadterF k)^[k] n = (hofstadterF k)^[k] (n - 1) + 1)
     (HL' : imageLength k k ((hofstadterF k)^[k] (n - 1)) = n - 1) :
     hofWord k (n - 1) = k ∧ hofWord k n = 1 := by
-  have hm_pos : 1 ≤ (hofstadterF k)^[k] (n - 1) :=
-    iterate_nonzero_aux k k (n - 1) (by omega)
   -- m' = F^k(n-1), m = F^k(n) = m'+1
   -- prefix L(m) = prefix (n-1) ++ block', where block' = tau^k([x[m']])
   have hprefix : hofPrefix k (imageLength k k ((hofstadterF k)^[k] n)) =
@@ -445,7 +456,7 @@ private theorem steiner_step_final_aux {k n : ℕ} (hk : 2 ≤ k) (hn : 2 ≤ n)
     have hsub : (hofstadterF k)^[k] n - 1 = (hofstadterF k)^[k] (n - 1) := by omega
     rw [hsub] at IHn_k
     omega
-  obtain ⟨hH1, hH2⟩ := steiner_step_H_aux hk hn E hHL'
+  obtain ⟨hH1, hH2⟩ := steiner_step_H_aux hk (by omega) E hHL'
   -- Now show x[F(n-1)] = k by contradiction using 1-blocks and H
   have hxFk : hofWord k (hofstadterF k (n - 1)) = k := by
     by_contra hne
@@ -706,6 +717,83 @@ private theorem hofCount_eq_iterate (k : ℕ) (hk : 1 ≤ k) (n : ℕ) :
       exact hofcount_eq_steiner_aux hk2 (by omega : 0 < n + 1)
 
 
+private theorem hofstadterF_diff_aux (k n : ℕ) (hn : 1 ≤ n) :
+    (hofstadterF k (n + 1) : ℤ) - hofstadterF k n =
+      1 - (((hofstadterF k)^[k] n : ℤ) - (hofstadterF k)^[k] (n - 1)) := by
+  have hnext := hofstadterF_succ_eq k n
+  have hprev := hofstadterF_eq k hn
+  have hle := iterate_le_aux k k n
+  have hle' := iterate_le_aux k k (n - 1)
+  omega
+
+private theorem hofstadterF_surjective_aux (k : ℕ) (hk : 1 ≤ k) :
+    Function.Surjective (hofstadterF k) := by
+  -- The unit-step property ensures that no value below a reached value is skipped.
+  have reach (n : ℕ) : ∀ y ≤ hofstadterF k n, ∃ m, hofstadterF k m = y := by
+    induction n with
+    | zero =>
+      intro y hy
+      rw [hofstadterF_zero] at hy
+      exact ⟨0, (hofstadterF_zero k).trans (Nat.le_zero.mp hy).symm⟩
+    | succ n ih =>
+      intro y hy
+      by_cases hle : y ≤ hofstadterF k n
+      · exact ih y hle
+      · refine ⟨n + 1, ?_⟩
+        rcases hofstadterF_step_aux k n with h | h <;> omega
+  intro y
+  -- A positive iterate is bounded by its first application, so the recurrence gives
+  -- `2 * y + 1 ≤ F (2 * y + 1) + F (2 * y)`.
+  have hle : (hofstadterF k)^[k] (y + y) ≤ hofstadterF k (y + y) := by
+    rw [iterate_succ_right_aux k (y + y) hk]
+    exact iterate_le_aux k (k - 1) _
+  have hrec := hofstadterF_succ_eq k (y + y)
+  apply reach (y + y + 1) y
+  rcases hofstadterF_step_aux k (y + y) with h | h <;> omega
+
+-- The recurrence complements the unit step of the kth iterate. The latter jumps just
+-- before the second position of a kth-iterate substitution block, whose letter is 1.
+private theorem hofstadterF_step_by_letter {k : ℕ} (hk : 2 ≤ k) (n : ℕ) :
+    hofstadterF k (n + 1) = hofstadterF k n + (if hofWord k n = 1 then 0 else 1) := by
+  by_cases hn : n = 0
+  · subst n
+    have hb := (letter_bounds (by omega : 1 ≤ k) 0).2
+    have hblock := iterate_letter hb (le_refl k) (by omega : k ≤ hofWord k 0 + k)
+    have hx := word_at_image (n := 0) hblock
+    rw [image_zero] at hx
+    rw [hofstadterF_zero, hofstadterF_one_aux, hx, ite_eq_right (by omega : k ≠ 1)]
+  have hs : n - 1 + 1 = n := by omega
+  have hnext := hofstadterF_eqn_add_aux k n
+  have hprev := hofstadterF_eqn_add_aux k (n - 1)
+  rw [hs] at hprev
+  have hstep := iterate_step_aux k k (n - 1)
+  rw [hs] at hstep
+  have hnow := steiner_all_aux hk n k (by omega)
+  rcases hstep with hflat | hjump
+  · have hx : hofWord k n ≠ 1 := by
+      intro hx
+      by_cases hn2 : 2 ≤ n
+      · exact steiner_exfalso_aux hk hn2 hflat hx hnow
+          (steiner_all_aux hk (n - 1) k (by omega))
+      · have hn1 : n = 1 := by omega
+        subst n
+        rw [iterate_one_eq_aux, show (1 : ℕ) - 1 = 0 from rfl, iterate_zero_eq_aux] at hflat
+        contradiction
+    rw [ite_eq_right hx]
+    omega
+  · have hb : imageLength k k ((hofstadterF k)^[k] (n - 1)) = n - 1 := by
+      by_cases hn2 : 2 ≤ n
+      · have hbefore := steiner_all_aux hk (n - 1) k (by omega)
+        simp only [LBound_aux] at hnow hbefore
+        rw [hjump, Nat.add_sub_cancel] at hnow
+        omega
+      · have hn1 : n = 1 := by omega
+        subst n
+        rw [show (1 : ℕ) - 1 = 0 from rfl, iterate_zero_eq_aux, image_zero]
+    have hx := (steiner_step_H_aux hk (by omega) hjump hb).2
+    rw [ite_eq_left hx]
+    omega
+
 @[expose] public section
 
 /-- **The image length $L_k$ as a letter count.** Let $k \ge 1$. Let $F_k$ be the generalized
@@ -723,6 +811,82 @@ public theorem hofL_eq_add_hofCount {k : ℕ} (hk : 1 ≤ k) (n : ℕ) :
     hofL k n = n + hofCount k (· = k) n ∧ hofL k n = n + (hofstadterF k)^[k - 1] n := by
   have h : hofL k n = n + hofCount k (· = k) n := image_eq_add_count k n
   exact ⟨h, by rw [h, hofCount_eq_iterate k hk n]⟩
+
+/-- **Basic properties of the iterated Hofstadter functions.** Let $j, k \ge 1$, let $F_k$ be the
+generalized Hofstadter function, and write $F_k^i$ for its $i$-fold iterate. Then
+$F_k^j(1) = F_k^j(2) = 1$; $F_k^j(n) \ge 1$ for every $n \ge 1$; $F_k^j(n) < n$ for every
+$n \ge 2$; $F_k(n+1) - F_k(n) = 1 - \bigl(F_k^k(n) - F_k^k(n-1)\bigr)$ in $\mathbb{Z}$ for every
+$n \ge 1$; $F_k^j(n+1)$ equals $F_k^j(n)$ or $F_k^j(n) + 1$ for every $n \ge 0$; and $F_k^j$ is
+monotone and surjective from $\mathbb{N}$ to $\mathbb{N}$ but not injective.
+
+Source: Pierre Letouzey, Shuo Li, and Wolfgang Steiner, *Pointwise Order of Generalized
+Hofstadter Functions G, H, and Beyond*, Journal of Integer Sequences 29 (2026), Article 26.3.3,
+Proposition 2 (`jis-2026-26.3.3-prop-2`). -/
+public theorem hofstadterF_iterate_basic {j k : ℕ} (hj : 1 ≤ j) (hk : 1 ≤ k) :
+    (hofstadterF k)^[j] 1 = 1 ∧ (hofstadterF k)^[j] 2 = 1 ∧
+      (∀ n, 1 ≤ n → 1 ≤ (hofstadterF k)^[j] n) ∧
+      (∀ n, 2 ≤ n → (hofstadterF k)^[j] n < n) ∧
+      (∀ n, 1 ≤ n →
+        (hofstadterF k (n + 1) : ℤ) - hofstadterF k n =
+          1 - (((hofstadterF k)^[k] n : ℤ) - (hofstadterF k)^[k] (n - 1))) ∧
+      (∀ n, (hofstadterF k)^[j] (n + 1) = (hofstadterF k)^[j] n ∨
+        (hofstadterF k)^[j] (n + 1) = (hofstadterF k)^[j] n + 1) ∧
+      Monotone (hofstadterF k)^[j] ∧ Function.Surjective (hofstadterF k)^[j] ∧
+      ¬ Function.Injective (hofstadterF k)^[j] := by
+  obtain ⟨i, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (show j ≠ 0 by omega)
+  have hone := iterate_one_eq_aux k (i + 1)
+  have htwo := iterate_succ_two_aux k i
+  have hmono : Monotone (hofstadterF k)^[i + 1] := by
+    apply monotone_nat_of_le_succ
+    intro n
+    rcases iterate_step_aux k (i + 1) n with h | h <;> omega
+  refine ⟨hone, htwo, ?_, ?_, hofstadterF_diff_aux k, iterate_step_aux k (i + 1),
+    hmono, (hofstadterF_surjective_aux k hk).iterate (i + 1), ?_⟩
+  · intro n hn
+    simpa only [hone] using hmono hn
+  · intro n hn
+    rw [Function.iterate_succ_apply]
+    exact (iterate_le_aux k i _).trans_lt (hofstadterF_lt_aux k n hn)
+  · intro hinj
+    exact (by decide : (1 : ℕ) ≠ 2) (hinj (hone.trans htwo.symm))
+
+/-- **Generalized Hofstadter function as a letter count.** Let $k > 1$ and $n \ge 0$. Let $F_k$ be
+the generalized Hofstadter function, defined by $F_k(0) = 0$ and $F_k(m) = m - F_k^k(m - 1)$ for
+$m \ge 1$, where $F_k^k$ is the $k$-fold iterate of $F_k$. Let $x_k[0]\,x_k[1] \cdots$ be the
+fixed point, beginning with $k$, of the substitution $\tau_k$ that sends $k$ to $k\,1$ and every
+other letter $i$ to $i + 1$, and for a property $P$ of letters let $C_k^{(P)}(n)$ be the number
+of indices $0 \le i < n$ with $P(x_k[i])$. Then $F_k(n) = n - C_k^{(=1)}(n)$ and
+$F_k(n) = C_k^{(\ne 1)}(n)$. Moreover, $F_k(n+1) = F_k(n)$ if and only if $x_k[n] = 1$, and
+$F_k(n+1) = F_k(n) + 1$ whenever $x_k[n] \ne 1$.
+
+Source: Pierre Letouzey, Shuo Li, and Wolfgang Steiner, *Pointwise Order of Generalized
+Hofstadter Functions G, H, and Beyond*, Journal of Integer Sequences 29 (2026), Article 26.3.3,
+Proposition 4.3 (p. 13) (`jis-2026-26.3.3-prop-10`). -/
+public theorem hofstadterF_eq_hofCount_ne_one {k : ℕ} (hk : 1 < k) (n : ℕ) :
+    hofstadterF k n = n - hofCount k (· = 1) n ∧ hofstadterF k n = hofCount k (· ≠ 1) n ∧
+      (hofstadterF k (n + 1) = hofstadterF k n ↔ hofWord k n = 1) ∧
+      (hofWord k n ≠ 1 → hofstadterF k (n + 1) = hofstadterF k n + 1) := by
+  have hstep := hofstadterF_step_by_letter hk n
+  have hcount : ∀ m, hofstadterF k m = hofCount k (· ≠ 1) m := by
+    intro m
+    induction m with
+    | zero => simp [hofstadterF_zero, hofCount_eq_card]
+    | succ m ih =>
+      rw [hofstadterF_step_by_letter hk m, ih, hofCount_eq_card, hofCount_eq_card,
+        Finset.range_add_one, Finset.filter_insert]
+      by_cases h : hofWord k m = 1
+      · simp [h]
+      · simp [h, Finset.card_insert_of_notMem (by simp : m ∉ (Finset.range m).filter
+          (fun i => hofWord k i ≠ 1)), Nat.add_comm]
+  have hpart : hofCount k (· = 1) n + hofCount k (· ≠ 1) n = n := by
+    classical
+    simpa only [hofCount_eq_card, Finset.card_range] using
+      (Finset.card_filter_add_card_filter_not
+        (s := Finset.range n) (fun i => hofWord k i = 1))
+  refine ⟨by rw [hcount]; omega, hcount n, ?_, ?_⟩
+  · by_cases h : hofWord k n = 1 <;> simp [hstep, h]
+  · intro h
+    simpa only [ite_eq_right h] using hstep
 
 end
 

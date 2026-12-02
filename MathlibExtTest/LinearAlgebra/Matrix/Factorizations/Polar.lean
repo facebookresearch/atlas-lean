@@ -15,11 +15,7 @@ import Mathlib.Tactic.FinCases
 namespace Matrix
 
 /-- The canonical polar factor of a zero matrix is zero in all dimensions. -/
-example (m n : ℕ) : polarFactor (0 : Matrix (Fin m) (Fin n) ℝ) = 0 := by
-  rw [polarFactor_eq_of_svd (U := 1) (V := 1) (σ := 0) (by simp) (by simp)
-    (one_mem _) (one_mem _) (by ext i j; simp [polarRectangularDiagonal])]
-  ext i j
-  simp [polarRectangularDiagonal]
+example (m n : ℕ) : polarFactor (0 : Matrix (Fin m) (Fin n) ℝ) = 0 := polarFactor_zero
 
 /-- For this rank-one `2 × 3` matrix, the factor normalizes the nonzero singular value
 and does not fill in the second diagonal entry. -/
