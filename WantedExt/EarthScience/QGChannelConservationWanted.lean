@@ -24,9 +24,9 @@ namespace EarthScience.QGChannel
 /-- **Energy and enstrophy conservation in a quasigeostrophic channel.** Let the channel lengths
 and deformation radius be positive. Suppose a streamfunction extends jointly `C³` to a
 neighborhood of the channel on an open time interval, matches periodically in the zonal direction
-through order three, and vanishes on both meridional walls. If its full beta-plane potential
-vorticity is advected by `(-ψ_y, ψ_x)`, its total energy and total potential enstrophy have the
-same values at any two times in the interval.
+through order three, and vanishes on the southern wall (`y = 0`) and the northern wall (`y = Ly`).
+If its full beta-plane potential vorticity is advected by `(-ψ_y, ψ_x)`, its total energy and
+total potential enstrophy have the same values at any two times in the interval.
 
 Source: MIT OpenCourseWare 12.820, *Turbulence in the Ocean and Atmosphere*, spring 2007,
 chapter 7, “Conserved properties”; G. K. Vallis, *Atmospheric and Oceanic Fluid Dynamics*,
