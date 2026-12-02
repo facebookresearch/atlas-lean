@@ -1159,7 +1159,7 @@ example : shear ≠ 𝟙 K := by
   intro h
   have hf := congrArg (fun f : K ⟶ K => f.f 1 ((0, (1, 0)) : K.X 1)) h
   rw [shear_middle] at hf
-  have hid : (𝟙 K).f 1 ((0, (1, 0)) : K.X 1) = ((0, (1, 0)) : K.X 1) := rfl
+  have hid : (𝟙 K : K ⟶ K).f 1 ((0, (1, 0)) : K.X 1) = ((0, (1, 0)) : K.X 1) := rfl
   have hc := congrArg Prod.fst (hf.trans hid)
   have hc' : (1 : ℚ) = 0 := by exact hc
   exact one_ne_zero hc'
