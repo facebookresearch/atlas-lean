@@ -8,3 +8,4 @@ Discrete and continuous signals and linear time-invariant systems, sampling and 
 - [Fixed-point FIR filters](fixed-point-fir-filters/README.md)
 
 - [Matched filters and Bayes detection in Gaussian noise](matched-filters-and-bayes-detection-in-gaussian/README.md)
+- [Speech, audio and music computation](speech-audio-and-music-computation/README.md)
