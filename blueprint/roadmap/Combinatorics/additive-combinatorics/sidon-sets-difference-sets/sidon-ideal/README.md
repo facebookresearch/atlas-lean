@@ -30,3 +30,4 @@
 - [The almost thin ideal is contained in the Sidon ideal](almost-thin-ideal-subset-sidon-ideal.md)
 - [A block not covered by few Sidon sets](not-sidon-block-subset-i-union-is-sidon.md)
 - [A set in the van der Waerden, lacunary and difference-set ideals outside the Sidon ideal](exists-mem-van-der-waerden-lacunary-d-fi.md)
+- [Erdős Problem 39 (infinite Sidon sets of near square-root growth)](infinite-sidon-sets-near-square-root-growth.md)

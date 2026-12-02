@@ -23,3 +23,4 @@
 ## Logarithmic density
 
 - [Logarithmic density](has-log-density.md)
+- [Erdős Problem 25 (logarithmic density of integers avoiding size-dependent residue classes)](log-density-of-size-dependent-residue-avoidance.md)
