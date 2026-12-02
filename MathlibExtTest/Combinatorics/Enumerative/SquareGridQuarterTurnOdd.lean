@@ -58,4 +58,13 @@ example : fixedTilingCount (cellR3 3) fourCycle = 25 := by
   rw [squareGrid_r3_odd 3 fourCycle fourCycle_pow_four (by decide)]
   decide +kernel
 
+-- Transporting along `finTwoEquiv`, which turns the swap of the two cells into negation,
+-- counts the tilings of a two-cell board fixed by a swap of the cells and of two tiles.
+example : Fintype.card {F : Fin 2 → Fin 3 //
+    ∀ a, F (Equiv.swap 0 1 a) = Equiv.swap (0 : Fin 3) 1 (F a)} = 3 := by
+  rw [Fintype.card_congr
+    (OddQuarterTurn.tilingsCongr finTwoEquiv (Equiv.swap 0 1) not (by decide)
+      (Equiv.swap (0 : Fin 3) 1))]
+  decide +kernel
+
 end MetaMathlibExt

@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/SquareTorusQuarterTurnEven.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b6992d3c2eeda8e3f2bb4046c416950f0344cc37b9462db94900b5cfc62b8e43", "rationale": "Move squareTorus_r_even from WantedExt/Combinatorics/Enumerative/GridCylinderTorusTilingsWanted.lean and prove the fixed-tiling formula without changing its name or statement. Also: Reuse Mathlib's cyclic rotation, function equivalences, period divisibility and parity characterization."}
+    {"path": "MathlibExt/Combinatorics/Enumerative/SquareTorusQuarterTurnEven.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7d36d2f11096bdaae0a4dad6cdbe6f965573f28def9aa541ae34a0eeb7c1a16b", "rationale": "Move squareTorus_r_even from WantedExt/Combinatorics/Enumerative/GridCylinderTorusTilingsWanted.lean and prove the fixed-tiling formula without changing its name or statement. Also: Reuse Mathlib's cyclic rotation, function equivalences, period divisibility and parity characterization."}
   ]
 }

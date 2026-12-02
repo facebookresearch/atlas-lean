@@ -363,10 +363,11 @@ end EvenTorusQuarterTurn
 
 open EvenTorusQuarterTurn
 
-/-- **Enumerating fixed tilings for a shifted quarter-turn.** For a positive side length, a finite
-type of tiles with decidable equality, and any tile permutation, the fixed-tiling count for a
-quarter-turn after a shift is the cardinality of the assignments satisfying the displayed
-coordinate equation. -/
+/-- **Enumerating fixed tilings for a shifted quarter-turn.** For a positive side length `n`, a
+finite type `T` of tiles with decidable equality, shifts `a, b : ZMod n` and a tile permutation
+`σ`, the number of tilings fixed by the quarter-turn after the shift is the number of maps
+`F : ZMod n × ZMod n → T` with `F (-1 - (y + b), x + a) = σ (F (x, y))` for every cell
+`(x, y)`. -/
 public theorem fixedTilingCount_shiftedQuarterTurn_eq_card_filter {T : Type*} [Fintype T]
     [DecidableEq T] (n : ℕ) [NeZero n] (a b : ZMod n) (σ : Equiv.Perm T) :
     fixedTilingCount (fun c => cellR n (c.1 + a, c.2 + b)) σ =
