@@ -24,6 +24,7 @@ import Mathlib.Data.Multiset.Sort
 import Mathlib.Data.Nat.Choose.Cast
 import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.Data.PNat.Basic
+import MathlibExt.NumberTheory.MultipleZeta.Convergence
 
 /-!
 # Nested sums of reciprocal odd squares
@@ -191,44 +192,46 @@ private lemma subsetSum_eq (k : ℕ) : subsetSum k = (Real.pi / 2) ^ (2 * k) / (
 
 private def finsetOfTuple {k : ℕ} (m : MultipleZeta.StrictDecreasingTuple k) :
     {s : Finset ℕ // s.card = k} :=
-  ⟨Finset.univ.image (PNat.natPred ∘ m.1), by
-    rw [Finset.card_image_of_injective _ (PNat.natPred_injective.comp m.2.injective),
+  ⟨Finset.univ.image (PNat.natPred ∘ m.toFun), by
+    rw [Finset.card_image_of_injective _ (PNat.natPred_injective.comp m.strictAnti_toFun.injective),
       Finset.card_univ, Fintype.card_fin]⟩
 
 private noncomputable def tupleEquiv (k : ℕ) :
     MultipleZeta.StrictDecreasingTuple k ≃ {s : Finset ℕ // s.card = k} where
   toFun := finsetOfTuple
-  invFun s := ⟨fun j => (s.1.orderEmbOfFin s.2 j.rev).succPNat,
-    Nat.succPNat_strictMono.comp_strictAnti
-      ((s.1.orderEmbOfFin s.2).strictMono.comp_strictAnti Fin.rev_strictAnti)⟩
+  invFun s := MultipleZeta.StrictDecreasingTuple.ofFun
+    (fun j => (s.1.orderEmbOfFin s.2 j.rev).succPNat)
+    (Nat.succPNat_strictMono.comp_strictAnti
+      ((s.1.orderEmbOfFin s.2).strictMono.comp_strictAnti Fin.rev_strictAnti))
   left_inv m := by
-    have hmono : StrictMono (fun j : Fin k => (m.1 j.rev).natPred) :=
-      fun _ _ hij => PNat.natPred_strictMono (m.2 (Fin.rev_strictAnti hij))
+    have hmono : StrictMono (fun j : Fin k => (m.toFun j.rev).natPred) :=
+      fun _ _ hij => PNat.natPred_strictMono (m.strictAnti_toFun (Fin.rev_strictAnti hij))
     have he := Finset.orderEmbOfFin_unique (finsetOfTuple m).2
       (fun j => Finset.mem_image_of_mem _ (Finset.mem_univ j.rev)) hmono
-    apply Subtype.ext
+    apply MultipleZeta.StrictDecreasingTuple.ext_toFun
+    rw [MultipleZeta.StrictDecreasingTuple.toFun_ofFun]
     funext j
-    change ((finsetOfTuple m).1.orderEmbOfFin (finsetOfTuple m).2 j.rev).succPNat = m.1 j
     rw [← congrFun he j.rev, Fin.rev_rev, Function.comp_apply, PNat.succPNat_natPred]
   right_inv s := by
     apply Subtype.ext
     refine Finset.eq_of_subset_of_card_le ?_ (s.2.trans_le (finsetOfTuple _).2.ge)
     intro n hn
     obtain ⟨j, _, rfl⟩ := Finset.mem_image.mp hn
-    change ((s.1.orderEmbOfFin s.2 j.rev).succPNat).natPred ∈ s.1
-    rw [Nat.natPred_succPNat]
+    change ((MultipleZeta.StrictDecreasingTuple.ofFun
+      (fun j => (s.1.orderEmbOfFin s.2 j.rev).succPNat) _).toFun j).natPred ∈ s.1
+    rw [MultipleZeta.StrictDecreasingTuple.toFun_ofFun, Nat.natPred_succPNat]
     exact Finset.orderEmbOfFin_mem _ _ _
 
 private lemma tsum_tuple_eq_subsetSum (k : ℕ) :
     ∑' m : MultipleZeta.StrictDecreasingTuple k,
-        ∏ j, ((2 * ((m.1 j : ℕ) : ℝ) - 1) ^ 2)⁻¹ = subsetSum k := by
+        ∏ j, ((2 * ((m.toFun j : ℕ) : ℝ) - 1) ^ 2)⁻¹ = subsetSum k := by
   rw [subsetSum, ← (tupleEquiv k).tsum_eq]
   refine tsum_congr fun m => ?_
-  change (∏ j, ((2 * ((m.1 j : ℕ) : ℝ) - 1) ^ 2)⁻¹) =
-    ∏ n ∈ Finset.univ.image (PNat.natPred ∘ m.1), oddWeight n
-  rw [Finset.prod_image (PNat.natPred_injective.comp m.2.injective).injOn]
+  change (∏ j, ((2 * ((m.toFun j : ℕ) : ℝ) - 1) ^ 2)⁻¹) =
+    ∏ n ∈ Finset.univ.image (PNat.natPred ∘ m.toFun), oddWeight n
+  rw [Finset.prod_image (PNat.natPred_injective.comp m.strictAnti_toFun.injective).injOn]
   refine Finset.prod_congr rfl fun j _ => ?_
-  exact oddWeight_natPred (m.1 j)
+  exact oddWeight_natPred (m.toFun j)
 
 end OddSquareStrictSums
 
@@ -252,30 +255,39 @@ public theorem tsum_strictDecreasing_prod_inv_odd_sq_eq (k : ℕ) :
     · simp
     · intro m hm
       exact (hm m.eq_empty).elim
-  | succ k => rw [OddSquareStrictSums.tsum_tuple_eq_subsetSum, OddSquareStrictSums.subsetSum_eq]
+  | succ k =>
+    simpa only [MultipleZeta.StrictDecreasingTuple.toFun_eq_val,
+      OddSquareStrictSums.subsetSum_eq] using OddSquareStrictSums.tsum_tuple_eq_subsetSum (k + 1)
 
 namespace OddSquareStrictSums
 
 private def multisetOfWeak {k : ℕ} (m : MultipleZeta.WeaklyDecreasingTuple k) :
     {s : Multiset ℕ // s.card = k} :=
-  ⟨List.ofFn (fun j => (m.1 j).natPred), by simp⟩
+  ⟨List.ofFn (fun j => (m.toFun j).natPred), by simp⟩
 
-private def weakOfMultiset {k : ℕ} (s : {s : Multiset ℕ // s.card = k}) :
-    MultipleZeta.WeaklyDecreasingTuple k := by
-  let l := s.1.sort (· ≥ ·)
-  have hl : l.length = k := by simp [l, s.2]
-  have hlpair : l.Pairwise (· ≥ ·) := Multiset.pairwise_sort _ _
-  refine ⟨fun j => l[j.val]'(by simpa only [hl] using j.isLt) |>.succPNat, ?_⟩
+private def sortedEntries {k : ℕ} (s : {s : Multiset ℕ // s.card = k})
+    (j : Fin k) : ℕ+ :=
+  ((s.1.sort (· ≥ ·))[j.val]'(by simp [s.2])).succPNat
+
+private theorem sortedEntries_antitone {k : ℕ} (s : {s : Multiset ℕ // s.card = k}) :
+    Antitone (sortedEntries s) := by
   intro i j hij
   rcases lt_or_eq_of_le hij with h | rfl
-  · exact Nat.succPNat_strictMono.monotone
-      (List.pairwise_iff_getElem.mp hlpair _ _ _ _ h)
+  · have hs := Multiset.pairwise_sort s.1 (· ≥ ·)
+    exact Nat.succPNat_strictMono.monotone (List.pairwise_iff_getElem.mp hs _ _ _ _ h)
   · rfl
 
+private def weakOfMultiset {k : ℕ} (s : {s : Multiset ℕ // s.card = k}) :
+    MultipleZeta.WeaklyDecreasingTuple k :=
+  MultipleZeta.WeaklyDecreasingTuple.ofFun (sortedEntries s) (sortedEntries_antitone s)
+
 private lemma ofFn_weakOfMultiset {k : ℕ} (s : {s : Multiset ℕ // s.card = k}) :
-    List.ofFn (fun j => ((weakOfMultiset s).1 j).natPred) = s.1.sort (· ≥ ·) := by
+    List.ofFn (fun j => ((weakOfMultiset s).toFun j).natPred) = s.1.sort (· ≥ ·) := by
+  have hentries : (weakOfMultiset s).toFun = sortedEntries s :=
+    MultipleZeta.WeaklyDecreasingTuple.toFun_ofFun _ _
+  rw [hentries]
   apply List.ext_getElem (by simp [s.2])
-  intro i hi _
+  intro i _ _
   rw [List.getElem_ofFn]
   exact Nat.natPred_succPNat _
 
@@ -284,20 +296,21 @@ private def weakEquiv (k : ℕ) :
   toFun := multisetOfWeak
   invFun := weakOfMultiset
   left_inv m := by
-    have hpair : (List.ofFn (fun j => (m.1 j).natPred)).Pairwise (· ≥ ·) :=
-      List.pairwise_ofFn.mpr fun i j hij => PNat.natPred_strictMono.monotone (m.2 hij.le)
-    have hsort : (multisetOfWeak m).1.sort (· ≥ ·) = List.ofFn (fun j => (m.1 j).natPred) :=
+    have hpair : (List.ofFn (fun j => (m.toFun j).natPred)).Pairwise (· ≥ ·) :=
+      List.pairwise_ofFn.mpr fun i j hij =>
+        PNat.natPred_strictMono.monotone (m.antitone_toFun hij.le)
+    have hsort : (multisetOfWeak m).1.sort (· ≥ ·) = List.ofFn (fun j => (m.toFun j).natPred) :=
       List.Perm.eq_of_pairwise' (Multiset.pairwise_sort _ _) hpair
         (Multiset.coe_eq_coe.mp (Multiset.sort_eq _ _))
     have hlist := (ofFn_weakOfMultiset (multisetOfWeak m)).trans hsort
-    apply Subtype.ext
+    apply MultipleZeta.WeaklyDecreasingTuple.ext_toFun
     funext j
     apply PNat.natPred_injective
     have h := congrArg (fun l : List ℕ => l[j.val]?) hlist
     simpa [List.getElem?_ofFn, j.isLt] using h
   right_inv s := by
     apply Subtype.ext
-    change (List.ofFn (fun j => ((weakOfMultiset s).1 j).natPred) : Multiset ℕ) = s.1
+    change (List.ofFn (fun j => ((weakOfMultiset s).toFun j).natPred) : Multiset ℕ) = s.1
     rw [ofFn_weakOfMultiset, Multiset.sort_eq]
 
 private noncomputable def multisetWeight (s : Multiset ℕ) : ℝ := (s.map oddWeight).prod
@@ -316,32 +329,24 @@ private lemma multisetWeight_ofFn {k : ℕ} (m : Fin k → ℕ) :
 
 private lemma weak_sum_eq_multisetSum (k : ℕ) :
     ∑' m : MultipleZeta.WeaklyDecreasingTuple k,
-        ∏ j, ((2 * ((m.1 j : ℕ) : ℝ) - 1) ^ 2)⁻¹ = multisetSum k := by
+        ∏ j, ((2 * ((m.toFun j : ℕ) : ℝ) - 1) ^ 2)⁻¹ = multisetSum k := by
   rw [multisetSum, ← (weakEquiv k).tsum_eq]
   refine tsum_congr fun m => ?_
-  change (∏ j, ((2 * ((m.1 j : ℕ) : ℝ) - 1) ^ 2)⁻¹) =
-    multisetWeight (List.ofFn (fun j => (m.1 j).natPred))
+  change (∏ j, ((2 * ((m.toFun j : ℕ) : ℝ) - 1) ^ 2)⁻¹) =
+    multisetWeight (List.ofFn (fun j => (m.toFun j).natPred))
   rw [multisetWeight_ofFn]
   refine Finset.prod_congr rfl fun j _ => ?_
-  exact oddWeight_natPred (m.1 j)
-
-private lemma summable_piWeight (k : ℕ) :
-    Summable (fun m : Fin k → ℕ => ∏ j, oddWeight (m j)) := by
-  induction k with
-  | zero => exact (hasSum_fintype _).summable
-  | succ k ih =>
-    rw [← (Fin.consEquiv (fun _ : Fin (k + 1) => ℕ)).summable_iff]
-    simpa [Function.comp_def, Fin.consEquiv, Fin.prod_univ_succ] using
-      (summable_oddWeight.mul_of_nonneg ih oddWeight_nonneg
-        (fun _ => Finset.prod_nonneg fun j _ => oddWeight_nonneg _))
+  exact oddWeight_natPred (m.toFun j)
 
 private lemma summable_multisetWeight (k : ℕ) :
     Summable (fun s : {s : Multiset ℕ // s.card = k} => multisetWeight s.1) := by
   rw [← (weakEquiv k).summable_iff]
   have hi : Function.Injective (fun m : MultipleZeta.WeaklyDecreasingTuple k =>
-      fun j => (m.1 j).natPred) := fun m n h =>
-    Subtype.ext (funext fun j => PNat.natPred_injective (congrFun h j))
-  refine ((summable_piWeight k).comp_injective hi).congr fun m => ?_
+      fun j => (m.toFun j).natPred) := fun m n h =>
+    MultipleZeta.WeaklyDecreasingTuple.ext_toFun
+      (funext fun j => PNat.natPred_injective (congrFun h j))
+  refine ((MultipleZeta.summable_prod_fin oddWeight summable_oddWeight
+    oddWeight_nonneg k).comp_injective hi).congr fun m => ?_
   exact (multisetWeight_ofFn _).symm
 
 private lemma multisetWeight_nonneg (s : Multiset ℕ) : 0 ≤ multisetWeight s := by
@@ -597,7 +602,7 @@ public theorem tsum_weaklyDecreasing_prod_inv_odd_sq_eq (k : ℕ) :
         ∏ j, ((2 * ((m.1 j : ℕ) : ℝ) - 1) ^ 2)⁻¹ =
       (Real.pi / 2) ^ (2 * k) * iteratedDeriv (2 * k) (fun x => (Real.cos x)⁻¹) 0 /
         (2 * k).factorial := by
-  rw [OddSquareStrictSums.weak_sum_eq_multisetSum, OddSquareStrictSums.multisetSum_eq_secCoeff]
-  rfl
+  simpa only [MultipleZeta.WeaklyDecreasingTuple.toFun_eq_val, OddSquareStrictSums.secCoeff,
+    OddSquareStrictSums.multisetSum_eq_secCoeff] using OddSquareStrictSums.weak_sum_eq_multisetSum k
 
 end MetaMathlibExt
