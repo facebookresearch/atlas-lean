@@ -53,4 +53,15 @@ example : ∃ c : ℕ+ → Fin 2, ∀ a : ℕ+, ¬ IsMonochromatic c (threeGapAP
   obtain ⟨c, hc⟩ := fibonacci_two_coloring_avoids_six_term_AP
   exact ⟨c, fun a h => hc ⟨threeGapAP a, h, threeGapAP_isDAP a⟩⟩
 
+-- The same concrete progression also rules out this simpler coloring at length six:
+-- its first and last terms are 1 and 16, of opposite parities.
+example : IsDAP positiveFibonacciSet 6 (threeGapAP 1) ∧
+    ¬ IsMonochromatic (fun n : ℕ+ => (⟨(n : ℕ) % 2, Nat.mod_lt _ two_pos⟩ : Fin 2))
+      (threeGapAP 1) := by
+  refine ⟨threeGapAP_isDAP 1, fun h => ?_⟩
+  exact (by decide : (1 : Fin 2) ≠ 0) (h.color_eq 0 5)
+
+-- Client example: 2-largeness of the positive Fibonacci set leads to a contradiction.
+example (h : IsRLarge 2 positiveFibonacciSet) : False := fibonacci_not_two_large h
+
 end MetaMathlibExt

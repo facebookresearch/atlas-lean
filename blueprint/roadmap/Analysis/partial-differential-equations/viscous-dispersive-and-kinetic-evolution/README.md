@@ -1,6 +1,6 @@
 # Viscous, dispersive and kinetic evolution
 
-- [Defocusing Schrödinger blowup](defocusing-schrodinger-blowup/README.md)
+- [Defocusing Schrödinger blowup](defocusing-schr-dinger-blowup/README.md)
 - [Turing complete fluid flows](turing-complete-fluid-flows/README.md)
 - [Forced Navier–Stokes breakdown on Euclidean three-space](forced-navier-stokes-breakdown-on-euclidean-space.md)
 - [Forced Navier–Stokes breakdown on the flat three-torus](forced-navier-stokes-breakdown-on-the-three-torus.md)
