@@ -28,8 +28,9 @@ entry of the difference from the identity matrix.
 
 public section
 
-namespace Matrix.SpecialLinearGroup
+namespace MathlibExt.GroupTheory
 
+open Matrix.SpecialLinearGroup (map)
 open scoped MatrixGroups
 
 /-- **The modular group is residually finite by congruence reduction.** The group `SL(2, ℤ)` is
@@ -52,7 +53,7 @@ theorem sl2z_residually_finite_by_reduction :
   intro A hA
   obtain ⟨i, j, hij⟩ : ∃ i j : Fin 2, A i j ≠ (1 : SL(2, ℤ)) i j := by
     by_contra! h
-    exact hA (SpecialLinearGroup.ext A 1 h)
+    exact hA (Matrix.SpecialLinearGroup.ext A 1 h)
   let d := A i j - (1 : SL(2, ℤ)) i j
   have hd : d ≠ 0 := sub_ne_zero.mpr hij
   let n := d.natAbs + 1
@@ -70,4 +71,4 @@ theorem sl2z_residually_finite_by_reduction :
     rw [Int.natAbs_natCast]
     exact Nat.lt_succ_self _)
 
-end Matrix.SpecialLinearGroup
+end MathlibExt.GroupTheory

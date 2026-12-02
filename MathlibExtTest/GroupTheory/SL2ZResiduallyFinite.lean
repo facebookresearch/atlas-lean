@@ -13,14 +13,15 @@ import Mathlib.Tactic.FinCases
 
 /-! Congruence reductions of a shear with upper-right entry `-2`. -/
 
-namespace Matrix.SpecialLinearGroup
+namespace MathlibExt.GroupTheory
 
+open Matrix.SpecialLinearGroup (map)
 open scoped MatrixGroups
 
 private def shear : SL(2, ℤ) := .mk !![1, -2; 0, 1] (by simp [Matrix.det_fin_two_of])
 
 example : map (Int.castRingHom (ZMod 2)) shear = 1 := by
-  apply SpecialLinearGroup.ext
+  apply Matrix.SpecialLinearGroup.ext
   intro i j
   fin_cases i <;> fin_cases j <;> decide
 
@@ -37,4 +38,4 @@ example : ∃ n : ℕ, 2 ≤ n ∧ Finite SL(2, ZMod n) ∧ map (Int.castRingHom
   exact sl2z_residually_finite_by_reduction.2 shear
     (fun heq ↦ h (congrArg (fun B : SL(2, ℤ) ↦ B 0 1) heq))
 
-end Matrix.SpecialLinearGroup
+end MathlibExt.GroupTheory
