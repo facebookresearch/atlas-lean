@@ -17,8 +17,8 @@ The checks cover the pattern count (overlapping occurrences, several words endin
 position, the empty word), a three-state automaton for the texts ending with `ab` that is not non
 `2`-ambiguous, the window refinement that makes an automaton non `d`-ambiguous, the truncation
 `T_{n+1}` of a polynomial, the cost of the truncated binary powers, the algorithms on an empty
-list of sequences, and an order-`1` Markov chain (the constant text under a Dirac measure), which
-shows that the hypotheses of the main theorem can hold.
+list of sequences, and two order-`1` Markov chains, which show that the hypotheses of the main
+theorem can hold: the constant text under a Dirac measure, and two independent uniform letters.
 -/
 
 @[expose] public section
@@ -156,3 +156,60 @@ example : IsOrderMarkovChain (Measure.dirac ()) constText 1 3
       rw [List.replicate_succ'] at heq
       exact hx' (List.append_inj' heq rfl).1
   · split_ifs <;> norm_num
+
+/-! ### Two independent uniform letters -/
+
+/-- The uniform probability on `Ω = {0, 1}²`. -/
+private noncomputable def unifPair : Measure (Fin 2 × Fin 2) := (4⁻¹ : ENNReal) • Measure.count
+
+/-- The text `X₁ X₂ = ω₁ ω₂`; the other letters repeat `ω₁` and play no role. -/
+private def pairText : ℕ → Fin 2 × Fin 2 → Fin 2 := fun i ω => if i = 2 then ω.2 else ω.1
+
+private theorem unifPair_real (p : Fin 2 × Fin 2 → Prop) [DecidablePred p] :
+    unifPair.real {ω | p ω} = (Finset.univ.filter p).card / 4 := by
+  have hset : {ω | p ω} = ((Finset.univ.filter p : Finset (Fin 2 × Fin 2)) : Set (Fin 2 × Fin 2)) :=
+    by ext ω; simp
+  rw [hset, unifPair, Measure.real, smul_apply, Measure.count_apply_finset, smul_eq_mul,
+    ENNReal.toReal_mul, ENNReal.toReal_inv, ENNReal.toReal_natCast]
+  norm_num
+  ring
+
+example : IsProbabilityMeasure unifPair := by
+  constructor
+  rw [unifPair, smul_apply, ← Finset.coe_univ, Measure.count_apply_finset, Finset.card_univ,
+    smul_eq_mul, Fintype.card_prod, Fintype.card_fin]
+  exact ENNReal.inv_mul_cancel (by norm_num) (by norm_num)
+
+private theorem card_fst (c : Fin 2) :
+    (Finset.univ.filter fun ω : Fin 2 × Fin 2 => ω.1 = c).card = 2 := by
+  fin_cases c <;> decide
+
+private theorem card_pair (c b : Fin 2) :
+    (Finset.univ.filter fun ω : Fin 2 × Fin 2 => ω.1 = c ∧ ω.2 = b).card = 1 := by
+  fin_cases c <;> fin_cases b <;> decide
+
+private theorem textPrefix_pairText_one (ω : Fin 2 × Fin 2) : textPrefix pairText 1 ω = [ω.1] :=
+  rfl
+
+private theorem textPrefix_pairText_two (ω : Fin 2 × Fin 2) :
+    textPrefix pairText 2 ω = [ω.1, ω.2] :=
+  rfl
+
+/-- Two independent uniform letters form an order-`1` Markov chain of length `2`, with the uniform
+starting distribution and the uniform transition probabilities. -/
+example : IsOrderMarkovChain unifPair pairText 1 2 (fun _ => 2⁻¹) (fun _ _ _ => 2⁻¹) := by
+  refine ⟨fun _ => measurable_of_finite _, fun a => ?_, fun x h hx b => ?_,
+    fun _ _ _ _ _ => by norm_num, fun _ _ _ _ => by simp⟩
+  · obtain ⟨l, hl⟩ := a
+    match l, hl with
+    | [c], _ =>
+      simp only [List.Vector.toList_mk, textPrefix_pairText_one, List.cons.injEq, and_true]
+      rw [unifPair_real, card_fst]
+      norm_num
+  · match x, h, hx with
+    | [c], h, _ =>
+      simp only [List.length_cons, List.length_nil, zero_add, Nat.reduceAdd, List.cons_append,
+        List.nil_append, textPrefix_pairText_two, textPrefix_pairText_one, List.cons.injEq,
+        and_true]
+      rw [unifPair_real, unifPair_real, card_pair, card_fst]
+      norm_num

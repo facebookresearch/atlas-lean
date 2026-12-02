@@ -38,9 +38,10 @@ truncation of its result. This file states three algorithms and their correctnes
   polynomials;
 * `recyclePowers`: for a homogeneous model, the column vectors `(P + y Q)^k 1ᵀ` are recycled
   across sequences sorted by length;
-* `recycleBinaryPowers`: the same, with the powers `(P + y Q)^k` computed by binary
-  exponentiation (`truncPow`), as a `TimeM` computation whose number of products is logarithmic
-  in the lengths (`truncPow_time_le`, `recycleBinaryAux_time_le`).
+* `recycleBinaryPowers`: the same, with each power `(P + y Q)^k` computed by its own binary
+  exponentiation (`truncPow`), a variant of the source's Algorithm 3, which computes the powers
+  `(P + y Q)^(2^k)` once and reuses them; it is a `TimeM` computation whose number of products is
+  logarithmic in the lengths (`truncPow_time_le`, `recycleBinaryAux_time_le`).
 
 ## References
 
@@ -408,16 +409,12 @@ theorem recyclePowers_eq_truncate (n : ℕ) (P Q : Matrix ι ι ℝ) (d : ℕ)
 noncomputable def truncMat (n : ℕ) (B : Matrix ι ι ℝ[X]) : Matrix ι ι ℝ[X] :=
   fun i j => truncate n (B i j)
 
-/-- **Binary powers of the transfer matrix of a pattern count.** For a natural number `n`, a square
-matrix `A` of real polynomials indexed by a finite type `ι` and a natural number `m`,
-`truncPow n A m` computes `A^m` by binary exponentiation, truncating every entry with
-`T_{n+1} = truncate n` after each product: it returns the identity matrix for `m = 0`, and
-otherwise computes `B = truncPow n A ⌊m / 2⌋`, then `S = T_{n+1}(B B)`, and returns `S` for even
-`m` and `T_{n+1}(S A)` for odd `m`. It is a `TimeM` computation that charges one unit for each
-product of two matrices.
-
-Source: G. Nuel, L. Regad, J. Martin and A.-C. Camproux, Algorithms for Molecular Biology 5
-(2010), 15, Algorithms, Algorithm 3 (powers of `P + y Q` by binary decomposition). -/
+-- Truncated binary powers: `truncPow n A m` computes `A^m` by binary exponentiation, truncating
+-- every entry with `T_{n+1} = truncate n` after each product. It returns the identity matrix for
+-- `m = 0`, and otherwise computes `B = truncPow n A ⌊m / 2⌋`, then `S = T_{n+1}(B B)`, and returns
+-- `S` for even `m` and `T_{n+1}(S A)` for odd `m`, charging one unit for each product of two
+-- matrices. Algorithm 3 of Nuel, Regad, Martin and Camproux computes the powers `A^(2^k)` once
+-- and reuses them; here each power is computed by its own binary exponentiation.
 noncomputable def truncPow (n : ℕ) (A : Matrix ι ι ℝ[X]) (m : ℕ) : TimeM ℕ (Matrix ι ι ℝ[X]) :=
   if m = 0 then ⟨1, 0⟩
   else
@@ -507,7 +504,9 @@ for each product `B E` of a matrix and a vector, and one for each product of the
 with `∑_p m(p) E(p)`; additions, truncations and products with real numbers are free.
 
 Source: G. Nuel, L. Regad, J. Martin and A.-C. Camproux, Algorithms for Molecular Biology 5
-(2010), 15, Algorithms, Algorithm 3. -/
+(2010), 15, Algorithms, Algorithm 3, of which this is a variant: there the powers
+`(P + y Q)^(2^k)` are computed once, in a shared table, and each power `(P + y Q)^(ℓ - ℓ')` is
+assembled from them; here each power is computed by its own binary exponentiation. -/
 noncomputable def recycleBinaryPowers (n : ℕ) (P Q : Matrix ι ι ℝ) (d : ℕ)
     (seqs : List ((ι → ℝ) × ℕ)) : TimeM ℕ ℝ[X] :=
   recycleBinaryAux n (stepMatrix (P, Q)) 1 1 d seqs
