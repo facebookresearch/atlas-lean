@@ -12,7 +12,7 @@ import Domains.Biology.StatisticalGenetics.PhasedDeNovoMutations
 
 /-! # Tests for the paternal fraction of phased de novo mutations -/
 
-open MeasureTheory ProbabilityTheory
+open MeasureTheory ProbabilityTheory MathlibExt.Probability.Statistics.GLM.CountData
 open Domains.Biology.StatisticalGenetics.PhasedDeNovoMutations
 open scoped NNReal unitInterval
 
@@ -63,12 +63,8 @@ example (p : I) (hp : 0 < p) :
   have hpos' := hpos hp (by norm_num)
   refine ⟨hpos', ?_⟩
   rw [(hcond 2 (hpos' 2)).measureReal_eq (p := (· = 1)) (measurableSet_singleton 1),
-    Set.ofPred_eq_eq_singleton, binomial_real_singleton, coe_paternalShare]
+    Set.ofPred_eq_eq_singleton, binomial_real_singleton, coe_libraryFraction]
   norm_num
-
--- The paternal share `λ_P / (λ_P + λ_M)`, and its value `0` when no mutation is expected.
-example : (paternalShare 3 1 : ℝ) = 3 / 4 := by norm_num [coe_paternalShare]
-example : (paternalShare 0 0 : ℝ) = 0 := by simp
 
 -- More phased than total mutations has probability zero.
 example (lam : ℝ≥0) (p : I) : phasingLaw lam p {(1, 2)} = 0 := by
