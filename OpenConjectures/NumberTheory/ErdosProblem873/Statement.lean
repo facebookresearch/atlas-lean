@@ -1,0 +1,65 @@
+/-
+Copyright 2025 The Formal Conjectures Authors.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    https://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-/
+
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
+Meta's notice applies only to the integration and adaptation changes: closed
+proposition targets, source-supported domain repairs, names, imports and tests.
+The original notices and license terms above retain their original scope.
+-/
+
+module
+
+public import Mathlib.Algebra.GCDMonoid.Finset
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Data.EReal.Basic
+public import Mathlib.Data.Set.Card
+
+@[expose] public section
+
+/-!
+# Counts of least common multiples of consecutive sequence blocks
+
+Erdős and Szemerédi's question [Er92c]: https://www.erdosproblems.com/873.
+The sequence is strictly increasing and positive, indexed from zero here.
+The count includes every starting index whose block lcm is strictly below X.
+For positive block length the count is finite; the ENat representation also
+records the infinite totalized count for length0 and X>1. Length0 therefore
+cannot witness the bound. The source states no eventual X qualifier, so the
+literal bound for every X>0 is retained. The proposition denotes the affirmative
+case of the question without supplying an answer.
+Full original bibliography and credits: SOURCE-CONTEXT.md.
+-/
+
+namespace OpenConjectures.NumberTheory.ErdosProblem873
+
+/-- Number of starting indices whose k-term block least common multiple is below X. -/
+noncomputable def blockLcmCount (a : ℕ → ℕ) (X : ℝ) (k : ℕ) : ℕ∞ :=
+  {i : ℕ | (Finset.range k).lcm (fun m => a (i + m)) < X}.encard
+
+/-- Affirmative case of the proposed subpolynomial block-lcm count bound. -/
+def block_lcm_count_subpolynomial_bound : Prop :=
+  ∀ (a : ℕ → ℕ) (ε : ℝ), 0 < ε → 0 < a 0 → StrictMono a →
+    ∃ k : ℕ, ∀ X : ℝ, 0 < X → blockLcmCount a X k < (X ^ ε).toEReal
+
+end OpenConjectures.NumberTheory.ErdosProblem873
