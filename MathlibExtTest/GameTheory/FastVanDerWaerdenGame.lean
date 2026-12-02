@@ -60,6 +60,12 @@ example (i j : Fin progression.card) (h : IsSymmetricOfType progression i j) :
     decide +kernel
   exact isSymmetricOfType_unique progression (by decide) i j _ _ h hs
 
+-- Check the exact case disjunction, cardinality bound and named arguments.
+example (S : Finset ℚ) (hS : 4 ≤ S.card) (i j : Fin S.card) (h : IsSymmetricOfType S i j) :
+    (i.val = 0 ∧ j.val = S.card - 1) ∨ (i.val = 1 ∧ j.val = S.card - 1) ∨
+      (i.val = 0 ∧ j.val = S.card - 2) :=
+  isSymmetricOfType_cases (S := S) (hS := hS) (i := i) (j := j) (h := h)
+
 private def three : Finset ℚ := ([0, 1, 2] : List ℚ).toFinset
 
 private theorem three_sort : three.sort = [0, 1, 2] :=
@@ -70,3 +76,26 @@ example : IsSymmetricOfType three ⟨0, by decide⟩ ⟨2, by decide⟩ ∧
     IsSymmetricOfType three ⟨1, by decide⟩ ⟨2, by decide⟩ := by
   refine ⟨⟨by decide, 1, 1, by decide, ?_⟩, ⟨by decide, 2, 0, by decide, ?_⟩⟩ <;>
     simp only [Finset.orderEmbOfFin_apply, three_sort, Fin.getElem_fin] <;> decide +kernel
+
+-- Check the exact conjunctive API and its named arguments on the ordinary import.
+example (S : Finset ℚ) (i j : Fin S.card) (h : IsSymmetricOfType S i j) :
+    (i.val = 1 → j.val = S.card - 1 →
+        ∃ k : ℚ, 1 < k ∧ IsRatCopy S (zeroGeometricSet S.card k)) ∧
+      (i.val = 0 → j.val = S.card - 2 →
+        ∃ k : ℚ, 1 < k ∧ IsRatReflection S (zeroGeometricSet S.card k)) :=
+  zeroGeometricSet_of_isSymmetricOfType (S := S) (i := i) (j := j) (h := h)
+
+-- Three elements already suffice, even when they form an arithmetic progression.
+example : ∃ k : ℚ, 1 < k ∧ IsRatCopy three (zeroGeometricSet three.card k) := by
+  have hs : IsSymmetricOfType three ⟨1, by decide⟩ ⟨2, by decide⟩ := by
+    refine ⟨by decide, 2, 0, by decide, ?_⟩
+    simp only [Finset.orderEmbOfFin_apply, three_sort, Fin.getElem_fin]
+    decide +kernel
+  exact (zeroGeometricSet_of_isSymmetricOfType _ _ _ hs).1 rfl (by decide)
+
+example : ∃ k : ℚ, 1 < k ∧ IsRatReflection three (zeroGeometricSet three.card k) := by
+  have hs : IsSymmetricOfType three ⟨0, by decide⟩ ⟨1, by decide⟩ := by
+    refine ⟨by decide, 1 / 2, 1, by norm_num, ?_⟩
+    simp only [Finset.orderEmbOfFin_apply, three_sort, Fin.getElem_fin]
+    decide +kernel
+  exact (zeroGeometricSet_of_isSymmetricOfType _ _ _ hs).2 rfl (by decide)

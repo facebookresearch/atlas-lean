@@ -100,7 +100,8 @@ open MathlibExt.Analysis.Numerical.PeriodicLeapfrogStencil
 
 /-! ## A. Grid norms, scaled difference and energy -/
 
-/-- Squared weighted grid norm: `h` times the sum of squares. -/
+/-- Weighted sum of squares `h * ∑ⱼ wⱼ²`, defined for every `h`; for `0 ≤ h` it is the square
+of the weighted grid norm, and for `h < 0` it can be negative. -/
 def weightedNormSq {N : ℕ} (h : ℝ) (w : Fin N → ℝ) : ℝ :=
   weightedInner h w w
 
@@ -108,8 +109,8 @@ def weightedNormSq {N : ℕ} (h : ℝ) (w : Fin N → ℝ) : ℝ :=
 def pairNormSq {N : ℕ} (h : ℝ) (u v : Fin N → ℝ) : ℝ :=
   weightedNormSq h u + weightedNormSq h v
 
-/-- Pair norm: the square root of the squared pair norm. This is
-the Euclidean pair norm, not a product maximum norm. -/
+/-- Pair norm: the square root of the squared pair norm. For `h ≥ 0` this is `√h` times the
+Euclidean norm of the concatenated vector `(u, v)`, not a product maximum norm. -/
 noncomputable def pairNorm {N : ℕ} (h : ℝ) (u v : Fin N → ℝ) : ℝ :=
   Real.sqrt (pairNormSq h u v)
 
@@ -440,7 +441,10 @@ private theorem abs_weightedInner_scaled_le {N : ℕ} (h c dt : ℝ)
 
 /-! ## C. Energy invariance and coercivity -/
 
-/-- The energy of the zero pair is zero. -/
+/-- The energy of the zero pair is zero. Here, for `N` cells, real `h`, `c`, `dt` and
+`u v : Fin N → ℝ`, the forward difference is `(D₊ v)_j = (v_{j+1} - v_j) / h`, with indices mod
+`N` and `a / 0 = 0`, and the energy is
+`Q(u, v) = h ∑ⱼ uⱼ² + h ∑ⱼ vⱼ² - h ∑ⱼ uⱼ (c * dt * D₊ v)ⱼ`. The claim is `Q(0, 0) = 0`. -/
 theorem yeeEnergy_zero {N : ℕ} (h c dt : ℝ) :
     yeeEnergy (N := N) h c dt 0 0 = 0 := by
   unfold yeeEnergy weightedNormSq weightedInner
@@ -558,7 +562,12 @@ theorem staggeredLeapfrog_energyStable {N : ℕ}
 
 /-! ## D. All iterates -/
 
-/-- Every iterate has the same energy as the initial pair. -/
+/-- Every iterate has the same energy as the initial pair. Here, for `N` cells, real `h`, `c`,
+`dt` and `u v : Fin N → ℝ`, the forward difference is `(D₊ v)_j = (v_{j+1} - v_j) / h`, with
+indices mod `N` and `a / 0 = 0`. One leapfrog step is `v' = v - c * dt * D₊ᵀ u`,
+`u' = u + c * dt * D₊ v'`, and the energy is
+`Q(u, v) = h ∑ⱼ uⱼ² + h ∑ⱼ vⱼ² - h ∑ⱼ uⱼ (c * dt * D₊ v)ⱼ`. If `(u_n, v_n)` is the `n`-th
+iterate from `(u_0, v_0)`, then `Q(u_n, v_n) = Q(u_0, v_0)` for every `n`. -/
 theorem leapfrogIterate_yeeEnergy {N : ℕ} (h c dt : ℝ)
     (u0 v0 : Fin N → ℝ) (n : ℕ) :
     yeeEnergy h c dt (leapfrogIterate h c dt u0 v0 n).1
