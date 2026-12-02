@@ -8,10 +8,10 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.Probability.Distributions.NBGammaOverdispersion
+import Domains.Biology.Omics.NBGammaOverdispersion
 
 open MeasureTheory ProbabilityTheory Real
-open MathlibExt.Probability.Distributions.NBGammaOverdispersion
+open Domains.Biology.Omics.NBGammaOverdispersion
 
 private noncomputable def s : ℝ := 2 * log 2
 
@@ -24,16 +24,30 @@ private theorem full : exp s = 4 := by
   rw [show s = log 2 + log 2 by unfold s; ring, exp_add, exp_log (by norm_num)]
   norm_num
 
--- The rate is 1/6, not the scale 6. The second raw moment is 16, not the variance 12.
-example : subjectLaw s = gammaMeasure (1 / 3) (1 / 6) := by
-  norm_num [subjectLaw, shape, rate, half, full]
+-- The effect is the shared moment fit, not a second implementation of the gamma law.
+example (t : ℝ) : subjectLaw t = gammaMeasureOfMoments (exp (t / 2)) (exp t * (exp t - 1)) := rfl
 
+-- The rate is 1/6, not the scale 6. These identities also cover totalized division at zero.
+example (t : ℝ) : subjectLaw t = gammaMeasure (1 / (exp t - 1))
+    (1 / (exp (t / 2) * (exp t - 1))) := by
+  rw [subjectLaw, gammaMeasureOfMoments, shape, rate]
+
+private theorem fitted : subjectLaw s = gammaMeasureOfMoments 2 12 := by
+  norm_num [subjectLaw, half, full]
+
+example : subjectLaw s = gammaMeasure (1 / 3) (1 / 6) := by
+  norm_num [fitted, gammaMeasureOfMoments]
+
+-- The raw second moment is 16, not the variance 12; the fitted mean is 2, not 1.
 example : (∫ w, w ∂subjectLaw s) = 2 ∧ variance id (subjectLaw s) = 12 ∧
     (∫ w, w ^ 2 ∂subjectLaw s) = 16 := by
-  norm_num [mean_subjectLaw hs, variance_subjectLaw hs, secondMoment_subjectLaw hs, half, full]
+  rw [integral_sq_subjectLaw hs, full, fitted]
+  exact ⟨integral_id_gammaMeasureOfMoments (by norm_num) (by norm_num),
+    variance_id_gammaMeasureOfMoments (by norm_num) (by norm_num), by norm_num⟩
 
--- Normalizing the subject effect to mean one would change the marginal count mean.
-example : (∫ w, w ∂subjectLaw s) ≠ 1 := by norm_num [mean_subjectLaw hs, half]
+example : (∫ w, w ∂subjectLaw s) ≠ 1 := by
+  rw [fitted, integral_id_gammaMeasureOfMoments (by norm_num) (by norm_num)]
+  norm_num
 
 -- A nonintegral NB size is admissible: at mean 6 and size 1/2, the variance is 78.
 example : (∫ k : ℕ, (k : ℝ) ∂countKernel 3 (1 / 2) 2) = 6 ∧
@@ -74,5 +88,12 @@ example : countKernel 3 0 2 = Measure.dirac 0 := by
   rw [negBinomialMeasure_singleton]
   cases n <;> simp [negBinomialReal]
 
--- Zero log-variance is a limit of the model, not a valid positive shape/rate gamma fit.
-example : ¬ (0 < shape 0 ∧ 0 < rate 0) := by norm_num [shape, rate]
+-- Neither parameter is positive at zero; negative log-variance gives two negative parameters.
+example : subjectLaw 0 = gammaMeasure 0 0 := by norm_num [subjectLaw, gammaMeasureOfMoments]
+
+example {t : ℝ} (ht : t < 0) : exp (t / 2) ^ 2 / (exp t * (exp t - 1)) < 0 ∧
+    exp (t / 2) / (exp t * (exp t - 1)) < 0 := by
+  have hg : exp t - 1 < 0 := sub_neg.mpr (exp_lt_one_iff.mpr ht)
+  rw [shape, rate]
+  exact ⟨div_neg_of_pos_of_neg zero_lt_one hg,
+    div_neg_of_pos_of_neg zero_lt_one (mul_neg_of_pos_of_neg (exp_pos _) hg)⟩
