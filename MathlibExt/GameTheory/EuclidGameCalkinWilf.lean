@@ -11,6 +11,7 @@ module
 public import Mathlib.Algebra.Ring.Int.Defs
 public import Mathlib.Data.Nat.Fib.Basic
 public import MathlibExt.GameTheory.SpragueGrundy
+public import MathlibExt.GameTheory.SmithRemoteness
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
@@ -129,17 +130,30 @@ public def euclidGame : SpragueGrundy.ImpartialGame where
   rank_lt := euclidMoves_rank_lt
   start := (1, 1)
 
-/-- **Legal moves in Euclid.** For $a,b$ natural numbers, $q$ is a move from $(a,b)$ in the
-Euclid game exactly when either $b>0$ and $q=(a-jb,b)$ for some natural $j>0$ with $jb<a$,
-or $a>0$ and $q=(a,b-ja)$ for some natural $j>0$ with $ja<b$.
+/-- **Smith remoteness in pair coordinates.** For a natural-number pair $p$, this is the
+Smith remoteness of $p$ as a position of Euclid. -/
+public noncomputable abbrev euclidRemoteness (p : ℕ × ℕ) : ℕ :=
+  SpragueGrundy.smithRemoteness euclidGame p
 
-Source: Michael A. Jones and Brittany C. Ohlinger, *Self-Similar Structure of P-Positions
-of the Game Euclid*, The Fibonacci Quarterly 62.1 (2024), Section 3. -/
-public theorem mem_euclidGame_moves_iff {a b : ℕ} {q : ℕ × ℕ} :
-    q ∈ euclidGame.moves (a, b) ↔
+/-- **Recursion for Euclid remoteness in pair coordinates.** For a pair of natural numbers, the
+Euclid remoteness is zero if there are no moves, one plus the least even follower remoteness if
+one exists, and one plus the greatest follower remoteness otherwise. -/
+public theorem euclidRemoteness_eq (p : ℕ × ℕ) :
+    euclidRemoteness p =
+      if hE : (((euclidMoves p).image euclidRemoteness).filter Even).Nonempty then
+        1 + (((euclidMoves p).image euclidRemoteness).filter Even).min' hE
+      else if hV : ((euclidMoves p).image euclidRemoteness).Nonempty then
+        1 + ((euclidMoves p).image euclidRemoteness).max' hV
+      else 0 :=
+  SpragueGrundy.smithRemoteness_eq euclidGame p
+
+/-- **Legal moves in pair coordinates.** For natural-number pairs $(a,b)$ and $q$, membership
+in `euclidMoves (a, b)` is given by subtracting a positive multiple of the positive smaller
+entry, leaving the larger entry positive and the smaller entry unchanged. -/
+public theorem mem_euclidMoves_iff {a b : ℕ} {q : ℕ × ℕ} :
+    q ∈ euclidMoves (a, b) ↔
       (0 < b ∧ ∃ j : ℕ, 0 < j ∧ j * b < a ∧ q = (a - j * b, b)) ∨
       (0 < a ∧ ∃ j : ℕ, 0 < j ∧ j * a < b ∧ q = (a, b - j * a)) := by
-  change q ∈ euclidMoves (a, b) ↔ _
   have impossible {x y j : ℕ} (hj : 0 < j) (hxy : y ≤ x) : ¬j * x < y :=
     not_lt_of_ge (hxy.trans (Nat.le_mul_of_pos_left _ hj))
   have range_iff {x y k : ℕ} (hx : 0 < x) : k < (y - 1) / x ↔ (k + 1) * x < y := by
@@ -174,6 +188,18 @@ public theorem mem_euclidGame_moves_iff {a b : ℕ} {q : ℕ × ℕ} :
     simp only [hright, or_false]
     simp only [hb, true_and, Finset.mem_image, Finset.mem_range,
       range_iff hb, eq_comm (a := q), ← shift]
+
+/-- **Legal moves in Euclid.** For $a,b$ natural numbers, $q$ is a move from $(a,b)$ in the
+Euclid game exactly when either $b>0$ and $q=(a-jb,b)$ for some natural $j>0$ with $jb<a$,
+or $a>0$ and $q=(a,b-ja)$ for some natural $j>0$ with $ja<b$.
+
+Source: Michael A. Jones and Brittany C. Ohlinger, *Self-Similar Structure of P-Positions
+of the Game Euclid*, The Fibonacci Quarterly 62.1 (2024), Section 3. -/
+public theorem mem_euclidGame_moves_iff {a b : ℕ} {q : ℕ × ℕ} :
+    q ∈ euclidGame.moves (a, b) ↔
+      (0 < b ∧ ∃ j : ℕ, 0 < j ∧ j * b < a ∧ q = (a - j * b, b)) ∨
+      (0 < a ∧ ∃ j : ℕ, 0 < j ∧ j * a < b ∧ q = (a, b - j * a)) :=
+  mem_euclidMoves_iff
 
 /-- **Correctness of the fuel-bounded Euclid classifier.** For all natural numbers $f$, $a$ and $b$
 with $a + b \le f$, the fuel-bounded evaluation of the P-positions of Euclid with fuel $f$ returns
