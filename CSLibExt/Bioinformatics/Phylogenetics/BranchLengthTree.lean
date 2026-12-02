@@ -81,7 +81,7 @@ def LengthsPos : BranchLengthTree Lf → Prop
 leaves `l` of the tree `T` with branch lengths, Felsenstein's site likelihood
 (`FelsensteinPruning.likelihood`) of the indicator leaf data `Pi.single (c l) 1` on the pruning
 tree `T.toTree Q` of the continuous-time Markov model with rate matrix `Q`, with root
-distribution `π`. It is `PhyloCSF.siteLik (T.toTree Q) π c` (`columnLik_eq_siteLik` in the tests).
+distribution `π`. It is `PhyloCSF.siteLik (T.toTree Q) π c`.
 For a rate matrix `Q`, nonnegative branch lengths and a probability vector `π`, it is the
 probability that every leaf `l` is in state `c l`. -/
 noncomputable def columnLik (T : BranchLengthTree Lf) (Q : Matrix S S ℝ) (π : S → ℝ)
