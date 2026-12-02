@@ -1,6 +1,7 @@
 # Market shares of individual varieties
 
 In [Krugman's core–periphery model](krugman-core-periphery-model.md), at an instantaneous equilibrium with $\lambda \in [0, 1]$, the consumer price in market $j$ of a variety produced in region $k$ is $w_k$ if $j = k$ and $Tw_k$ if $j \ne k$, and under the CES demand of the model its share of market $j$'s spending on manufactures is $(\text{price}/G_j)^{1-\sigma}$. Write $s_{j|k}$ for the share in market $j$ of one variety produced in region $k$, and $\phi = T^{1-\sigma}$:
+
 $$s_{1|1} = \frac{w_1^{1-\sigma}}{G_1^{1-\sigma}}, \quad s_{1|2} = \frac{\phi w_2^{1-\sigma}}{G_1^{1-\sigma}}, \quad s_{2|1} = \frac{\phi w_1^{1-\sigma}}{G_2^{1-\sigma}}, \quad s_{2|2} = \frac{w_2^{1-\sigma}}{G_2^{1-\sigma}}.$$
 
 **Theorem (derived).** At every instantaneous equilibrium:

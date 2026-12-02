@@ -1,7 +1,9 @@
 # Interior steady states in the natural state space
 
 In [Krugman's core–periphery model](krugman-core-periphery-model.md), with the natural parameters $\phi, x, \theta$ and the unique solution $(Y(\eta), \Delta(\eta), q(\eta))$ of the natural system (26) from [the natural state space](natural-state-space.md), let
+
 $$\mathcal N_0 = \{\eta > 0 : q(\eta) = 1\},$$
+
 and let $M$ be the [mobile-expenditure ratio](mobile-expenditure-ratio-is-increasing.md).
 
 **Theorem.**

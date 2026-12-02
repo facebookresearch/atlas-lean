@@ -1,9 +1,13 @@
 # The natural state space of the core–periphery model
 
 In [Krugman's core–periphery model](krugman-core-periphery-model.md), define the *natural parameters*
+
 $$\phi = T^{1-\sigma} \in (0, 1), \qquad x = \frac{L_U/2}{L + L_U/2} = \frac{1 - \mu}{1 + \mu} \in (0, 1), \qquad \theta = \frac{\mu\sigma}{\sigma - 1} > 0,$$
+
 (trade freeness (17), the "lumpy-feet" parameter (20), with the value given by the normalizations, and the forward-linkage parameter (21)). For $\lambda \in (0, 1)$ and the [instantaneous equilibrium](instantaneous-equilibrium-exists-uniquely.md) at $\lambda$, define the *natural variables*
+
 $$\eta = \frac{\lambda w_1}{(1 - \lambda)w_2}, \qquad Y = \frac{Y_1}{Y_2}, \qquad \Delta = \frac{G_1^{1-\sigma}}{G_2^{1-\sigma}}, \qquad q = \Bigl(\frac{v_1}{v_2}\Bigr)^{\sigma}.$$
+
 For given $\phi, x \in (0, 1)$ and $\theta \ge 0$, the *natural system* in the unknowns $Y > 0$, $\Delta \in (\phi, 1/\phi)$ and $q > 0$, at a given $\eta > 0$, is
 
 $$Y = \frac{\eta + x}{1 + \eta x}, \qquad \eta\Delta^\theta = q\,\frac{\Delta - \phi}{1 - \Delta\phi}, \qquad q = \Delta^\theta\,\frac{Y + \Delta\phi}{Y\phi + \Delta}. \tag{26}$$
@@ -14,7 +18,9 @@ $$Y = \frac{\eta + x}{1 + \eta x}, \qquad \eta\Delta^\theta = q\,\frac{\Delta - 
 2. For any $\phi, x \in (0, 1)$, $\theta \ge 0$ and $\eta > 0$, the natural system has exactly one solution $(Y(\eta), \Delta(\eta), q(\eta))$. The functions $Y(\cdot)$ and $\Delta(\cdot)$ are continuous and strictly increasing on $(0, \infty)$, $\Delta(\eta) \to \phi$ as $\eta \to 0^+$, $\Delta(\eta) \to 1/\phi$ as $\eta \to \infty$, and $(Y(1), \Delta(1), q(1)) = (1, 1, 1)$.
 
 **Proof.** (1) Write $\Delta_j = G_j^{1-\sigma}$. The first equation and the wage-ratio identity are shown in the reduction step of the [instantaneous-equilibrium page](instantaneous-equilibrium-exists-uniquely.md), using $\eta = \Lambda\omega$. By the price-index equations, $\Delta_1 - \phi\Delta_2 = (1 - \phi^2)\lambda w_1^{1-\sigma} > 0$ and $\Delta_2 - \phi\Delta_1 = (1 - \phi^2)(1 - \lambda)w_2^{1-\sigma} > 0$, so $\phi < \Delta < 1/\phi$ and
+
 $$\frac{\Delta - \phi}{1 - \phi\Delta} = \frac{\lambda w_1^{1-\sigma}}{(1 - \lambda)w_2^{1-\sigma}} = \eta\,\Bigl(\frac{w_1}{w_2}\Bigr)^{-\sigma}.$$
+
 Since $v_j = w_jG_j^{-\mu}$, $q = (w_1/w_2)^\sigma(\Delta_1/\Delta_2)^{\mu\sigma/(\sigma-1)} = (w_1/w_2)^\sigma\Delta^\theta$. Substituting the wage-ratio identity gives the third equation, and substituting $(w_1/w_2)^\sigma = q\Delta^{-\theta}$ in the display gives the second.
 
 (2) $Y$ is determined by $\eta$, and is strictly increasing and continuous because $dY/d\eta = (1 - x^2)/(1 + \eta x)^2 > 0$. Eliminating $q$, the second and third equations are equivalent to $\eta = P(\Delta; Y) := R(Y, \Delta)\,(\Delta - \phi)/(1 - \phi\Delta)$ together with $q = \Delta^\theta R(Y, \Delta)$, where $R(Y, \Delta) = (Y + \phi\Delta)/(\phi Y + \Delta) \in (\phi, 1/\phi)$. For fixed $Y$, $\ln P$ is strictly increasing in $\ln\Delta$ on $(\phi, 1/\phi)$. Its derivative is $\Delta/(\Delta - \phi) + \phi\Delta/(1 - \phi\Delta) + \partial\ln R/\partial\ln\Delta$; the first two terms sum to more than $1$, and $\partial\ln R/\partial\ln\Delta \in (-1, 0)$ (as computed on the instantaneous-equilibrium page). Also $P \to 0$ as $\Delta \to \phi^+$ and $P \to \infty$ as $\Delta \to (1/\phi)^-$. By the intermediate value theorem there is exactly one $\Delta(\eta)$, and $q(\eta)$ follows.

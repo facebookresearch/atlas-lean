@@ -9,7 +9,9 @@ be the average quality bought by consumers with income $y$.
 **Theorem.**
 
 1. Each $\rho_q$ is differentiable on $\mathbb R$ and, for every variety $j \in J_q$,
+
     $$\frac{1}{\rho_j(y)}\frac{d\rho_j(y)}{dy} = \frac{1}{\rho_q(y)}\frac{d\rho_q(y)}{dy} = q - q_a(y).$$
+
     So $\rho_j$ is increasing at $y$ (positive derivative) if and only if $q > q_a(y)$.
 2. If $Q = \{L, H\}$ with $L < H$, then $\rho_H$ is strictly increasing and $\rho_L$ is strictly decreasing on $\mathbb R$.
 

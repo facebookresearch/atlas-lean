@@ -11,7 +11,9 @@ Assume the following.
 - *(Sel, labeled)* A firm with $(\alpha, \phi)$ sells in $j$ exactly when $\alpha < \alpha^*_{ij}\bar\alpha_{ij}(\phi)$, with $\bar\alpha_{ij}$ as in (A20). It then charges $c_{ij}(\alpha, \phi, \alpha^*_{ij})$, and the set of firms earning exactly zero profit in a market has measure zero.
 
 **Theorem.** With $\int_0^{\infty}\!\int_0^{\bar\alpha_{ij}(\phi)\alpha^*_{ij}}$ written $\iint_{ij}$, and assuming these integrals are finite:
+
 $$P_j^{1-\sigma} = \sum_iN_i\iint_{ij}c_{ij}(\alpha, \phi, \alpha^*_{ij})^{1-\sigma}g_{ij}\,d\alpha\,d\phi, \qquad \lambda_{ij} = \frac{N_i\iint_{ij}c_{ij}^{1-\sigma}g_{ij}}{\sum_{i'}N_{i'}\iint_{i'j}c_{i'j}^{1-\sigma}g_{i'j}}, \tag{A22, A23}$$
+
 $$\Pi_j = \sum_i\frac{N_j\iint_{ji}c_{ji}^{1-\sigma}g_{ji}}{\sigma\sum_{i'}N_{i'}\iint_{i'i}c_{i'i}^{1-\sigma}g_{i'i}}\,Y_i - \sum_iN_j\iint_{ji}f_{ji}(\alpha, \phi, \alpha^*_{ji})\,g_{ji}\,d\alpha\,d\phi. \tag{A24}$$
 
 ## Depends on

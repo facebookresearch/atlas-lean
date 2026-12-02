@@ -8,7 +8,9 @@ The *Krugman economy* is the special case of a [quantitative trade model](quanti
 
 All $\tau_{ij}$ are finite, and the equilibrium relations are as follows.
 - **Prices and demand.** A firm of $i$ charges $p_{ij} = \kappa w_i\tau_{ij}\alpha_i$ in $j$, with $\kappa = \sigma/(\sigma - 1)$. Every country is served by every other, so
+
     $$P_j^{1-\sigma} = \sum_iN_i(\kappa w_i\tau_{ij}\alpha_i)^{1-\sigma}, \qquad X_{ij} = N_i\Bigl(\frac{\kappa w_i\tau_{ij}\alpha_i}{P_j}\Bigr)^{1-\sigma}Y_j.$$
+
 - **Free entry.** Each entrant hires $f_i > 0$ units of labor, and variable profits $\Pi_i = R_i/\sigma$ equal entry costs: $\Pi_i = w_iN_if_i$.
 - **Labor-market clearing.** $w_iL_i = w_iN_if_i + \frac{\sigma - 1}{\sigma}R_i$.
 - **Budget.** $Y_i = w_iL_i + \Pi_i - w_iN_if_i$.

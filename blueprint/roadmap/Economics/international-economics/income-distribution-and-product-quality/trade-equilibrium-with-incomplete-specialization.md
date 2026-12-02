@@ -10,7 +10,9 @@ $$\frac{x_q}{1 + \lambda_q} = N^k\,\mathbb E^k\Bigl[\frac{(\tilde n^k_q)^{\theta
 
 1. For each country $k$ this pair of equations has exactly one solution $(\tilde n^k_L, \tilde n^k_H)$ with both entries positive.
 2. With these solutions, a trade equilibrium with incomplete specialization exists if and only if
+
     $$\lambda_q < \frac{\tilde n^R_q}{\tilde n^P_q} < \frac{1}{\lambda_q} \qquad (q = L, H),$$
+
     and it is then unique, with $n^k_q = (\tilde n^k_q - \lambda_q\tilde n^l_q)/(1 - \lambda_q^2)$.
 3. In it, $n^R_q > n^P_q$ if and only if $\tilde n^R_q > \tilde n^P_q$.
 

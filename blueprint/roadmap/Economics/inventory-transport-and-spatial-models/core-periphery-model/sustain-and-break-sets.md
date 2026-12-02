@@ -9,15 +9,21 @@ In [Krugman's core–periphery model](krugman-core-periphery-model.md), fix $\mu
 3. *(Ranking.)* $\phi^{\mathrm{sust}} < \phi^{\mathrm{break}}$.
 
 **Proof.** (1) Let $\ln h(\phi) = \ln(\phi^2 + x) - (1 - \theta)\ln\phi - \ln(1 + x)$. Then $k = (1 + x)\phi^{1-\theta}(1 - h)$, so $k$ has the sign of $-\ln h$. Also
+
 $$\frac{d}{d\phi}\ln h = \frac{2\phi}{\phi^2 + x} - \frac{1 - \theta}{\phi} = \frac{(1 + \theta)\phi^2 - (1 - \theta)x}{\phi(\phi^2 + x)},$$
+
 which is negative on $(0, \phi^*)$ and positive on $(\phi^*, \infty)$, where $\phi^* = \sqrt{\phi^{\mathrm{break}}} \in (0, 1)$. Since $\ln h(1) = 0$, $\ln h < 0$ on $[\phi^*, 1)$. As $\phi \to 0^+$, $\ln h \to +\infty$. So by the intermediate value theorem and strict monotonicity, $\ln h$ has exactly one zero $\phi^{\mathrm{sust}} \in (0, \phi^*)$, is positive before it and negative after it on $(0, 1)$. The consequence follows from part 1 of [break and sustain points](break-and-sustain-points.md).
 
 (2) By part 3 of [behavior near the symmetric steady state](behavior-near-the-symmetric-steady-state.md).
 
 (3) Fix $x$. For $\tau \in [0, 1)$ let $\Gamma(\tau) = \ln h_\tau(\phi_b(\tau))$, where $h_\tau$ is $h$ with $\theta$ replaced by $\tau$ and $\phi_b(\tau) = x(1 - \tau)/(1 + \tau)$. Then $\Gamma(0) = \ln\bigl((x^2 + x)/(x(1 + x))\bigr) = 0$. Using $\phi_b'(\tau) = -2x/(1 + \tau)^2$ and writing $D = x(1 - \tau)^2 + (1 + \tau)^2$,
+
 $$\Gamma'(\tau) = -\frac{4x(1 - \tau)}{(1 + \tau)D} + \ln\frac{x(1 - \tau)}{1 + \tau} + \frac{2}{1 + \tau},$$
+
 and differentiating once more and collecting terms,
+
 $$\Gamma''(\tau) = \frac{4\,\bigl[2x(1 - \tau^2) - x^2(1 - \tau)^3 - (1 + \tau)^3\bigr]}{(1 - \tau)(1 + \tau)D^2}.$$
+
 The bracket is $-\bigl[(1 - \tau)^3x^2 - 2(1 - \tau)(1 + \tau)x + (1 + \tau)^3\bigr]$. As a quadratic in $x$, the expression inside has positive leading coefficient and real roots $(1 + \tau)(1 \pm \tau)/(1 - \tau)^2$; the smaller root is $(1 + \tau)/(1 - \tau) \ge 1 > x$. So it is positive at $x$, and $\Gamma'' < 0$ on $[0, 1)$. Also $\Gamma'(0) = g_0(x) := 2(1 - x)/(1 + x) + \ln x$, where $g_0(1) = 0$ and $g_0'(x) = (1 - x)^2/\bigl(x(1 + x)^2\bigr) > 0$ for $x \in (0, 1)$; so $g_0(x) < 0$. Hence $\Gamma' < \Gamma'(0) < 0$ on $(0, 1)$, and by the mean value theorem $\Gamma(\theta) < \Gamma(0) = 0$. Thus $\ln h(\phi^{\mathrm{break}}) < 0$. Since $\ln h \ge 0$ on $(0, \phi^{\mathrm{sust}}]$ and $\phi^{\mathrm{break}} \in (0, 1)$, it follows that $\phi^{\mathrm{break}} > \phi^{\mathrm{sust}}$.
 
 ## Depends on

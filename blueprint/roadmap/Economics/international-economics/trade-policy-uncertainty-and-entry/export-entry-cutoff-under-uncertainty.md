@@ -6,7 +6,9 @@ In the [Handley–Limão model of export entry under trade policy uncertainty](p
 
 1. For every $c > 0$ the Bellman equation has exactly one solution $(\Pi(a_0, c), \Pi(a_1, c), \Pi(a_2, c))$.
 2. In state $m \in \{0, 2\}$ a firm enters if and only if $c \le c_m^D$; in state $1$ it enters if and only if $c \le c_1^U$, where
+
     $$c_1^U = c_1^D\,U(\omega, \gamma).$$
+
 3. If $\tau_2 > \tau_1$ and $u(\gamma) > 0$, then $c_1^U < c_1^D$, and $c_1^U$ is strictly decreasing in $\gamma$.
 4. $c_1^U/c_0^D = U(\omega, \gamma)\,(\tau_1/\tau_0)^{-\sigma/(\sigma-1)}$; hence $c_1^U < c_0^D$ when $\tau_2 > \tau_1$ and $u(\gamma) > 0$.
 

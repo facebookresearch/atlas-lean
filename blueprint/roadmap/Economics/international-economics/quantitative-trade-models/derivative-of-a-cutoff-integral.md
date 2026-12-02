@@ -6,8 +6,11 @@ Let $\sigma > 1$, and for a pair of countries let the following be given:
 - techniques $t(\alpha, \phi, a) \ge 0$ (in the source, the optimal techniques (A17) at cutoff $a$).
 
 Put $\psi(a, \alpha, \phi) = t(\alpha, \phi, a)\,\alpha^{1-\sigma}g(\alpha, \phi)$ for $\alpha > 0$ and $\psi(a, \alpha, \phi) = 0$ for $\alpha \le 0$. For $a > 0$, let
+
 $$J(a, \phi) = \int_0^{a\bar\alpha(\phi)}\psi(a, \alpha, \phi)\,d\alpha, \qquad I(a) = \int_0^\infty J(a, \phi)\,d\phi,$$
+
 so that, in the source's notation, $(w\tau\sigma/(\sigma - 1))^{1-\sigma}I(\alpha^*)$ is the cutoff integral $\iint c^{1-\sigma}g$ of (A22) and (A23). Also put
+
 $$K(a, \phi) = \int_0^{a\bar\alpha(\phi)}\partial_a\psi(a, \alpha, \phi)\,d\alpha + \bar\alpha(\phi)\,\psi(a, a\bar\alpha(\phi), \phi).$$
 
 *Labeled hypotheses* on an open interval $V \subseteq (0, \infty)$:
