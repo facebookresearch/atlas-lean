@@ -60,6 +60,8 @@ adaptive distinguishers (`OracleComp`).
   reductions `n ↦ multiKeyReductionUniform (F n) (t n) (D n) (Q.eval n + 1)` is admissible, then PRF
   security of `F` against the admissible PRF distinguishers (`PRFSecure`) implies PRF security of
   the parallel compositions against the admissible multi-key families.
+  `prfSecure_multiKey_of_queryBounded` is the instance for the families making at most `t n`
+  queries along every path, with no other restriction, whose hypothesis on the reductions holds.
 * `multiKey_prf_of_prf`: both statements, the first with the tape length equal to the query bound.
 
 The hybrids put the random functions first; Bellare, Canetti and Krawczyk put the instances of `F`
@@ -581,6 +583,21 @@ theorem prfSecure_multiKey {K X Y S : ℕ → Type*} [∀ n, Fintype (K n)] [∀
   simp only [Polynomial.eval_natCast_map, Polynomial.eval_add, Polynomial.eval_one, Nat.cast_id,
     Nat.coe_castRingHom, Nat.cast_add, Nat.cast_one] at h ⊢
   exact h.le
+
+-- The instance for distinguishers making at most `t n` queries, with no other restriction: the
+-- hypothesis on the reductions holds.
+theorem prfSecure_multiKey_of_queryBounded {K X Y S : ℕ → Type*} [∀ n, Fintype (K n)]
+    [∀ n, Nonempty (K n)] [∀ n, Fintype (X n)] [∀ n, DecidableEq (X n)] [∀ n, Fintype (Y n)]
+    [∀ n, Nonempty (Y n)] [∀ n, Fintype (S n)] [∀ n, Nonempty (S n)]
+    (F : (n : ℕ) → K n → X n → Y n) (Q : Polynomial ℕ) (t : ℕ → ℕ)
+    (hsec : PRFSecure (S := fun n => Fin (Q.eval n + 1) × (Fin (Q.eval n) → K n) × S n ×
+      (Fin (t n) → Y n)) F fun B => ∀ n τ, FreeM.IsQueryBounded (t n) (B n τ)) :
+    PRFSecure (S := S) (fun n => multiKey (F n) (Q.eval n))
+      fun D => ∀ n s, FreeM.IsQueryBounded (t n) (D n s) :=
+  prfSecure_multiKey F Q t (fun D => ∀ n s, FreeM.IsQueryBounded (t n) (D n s))
+    (fun B => ∀ n τ, FreeM.IsQueryBounded (t n) (B n τ))
+    (fun _ hD => ⟨hD, fun n ω => isQueryBounded_multiKeyReduction (F n) (t n) (hD n) ω.1 ω.2⟩)
+    hsec
 
 /-- **Several independent keys of a pseudorandom function.**
 
