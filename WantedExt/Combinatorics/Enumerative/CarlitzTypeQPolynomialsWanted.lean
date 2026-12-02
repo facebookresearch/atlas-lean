@@ -28,7 +28,6 @@ open Filter Finset Topology
 @[expose] public section
 
 
-
 /-- **Series for the extended Carlitz $q$-Bernoulli numbers.** Let $0 < q < 1$, write
 $[x] = (q^x - 1)/(q - 1)$, and let $\beta_n^{(r)} = \beta_n^{(r)}(0)$ be the extended Carlitz
 $q$-Bernoulli numbers. For every natural number $n \ge 1$,
