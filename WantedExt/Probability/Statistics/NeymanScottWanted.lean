@@ -32,6 +32,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Probability.Distributions.Gaussian.Real
 public import Mathlib.Probability.Independence.Basic
 public import MathlibExt.Probability.Statistics.NeymanScott
+public import MathlibExt.Probability.Statistics.NeymanScottConsistency
 
 @[expose] public section
 
@@ -39,11 +40,6 @@ namespace WantedExt.Probability.Statistics.NeymanScottWanted
 
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal
-
-/-- **Difference-based variance estimate.** The conditional (difference-based) estimate
-`σ̃² = (1 / (2n)) ∑_i (y_{i1} - y_{i2})²`. -/
-noncomputable def conditionalVariance {n : ℕ} (y : Fin n → Fin 2 → ℝ) : ℝ :=
-  (∑ i, (y i 0 - y i 1) ^ 2) / (2 * n)
 
 /-- **Inconsistency of the maximum-likelihood variance.** Let `μ` be a
 probability measure and `y i t`, `i ∈ ℕ`, `t ∈ {0, 1}`, independent real random variables with
@@ -63,19 +59,5 @@ public theorem_wanted mleVariance_inconsistent {Ω : Type*} [MeasurableSpace Ω]
       ∫ ω, mleVariance (fun (i : Fin n) t => y i t ω) ∂μ = (σsq : ℝ) / 2) ∧
       ∀ᵐ ω ∂μ, Tendsto (fun n : ℕ => mleVariance (fun (i : Fin n) t => y i t ω)) atTop
         (𝓝 ((σsq : ℝ) / 2))
-
-/-- **Consistency of the conditional estimate.** Let `μ` be a probability
-measure and `y i t`, `i ∈ ℕ`, `t ∈ {0, 1}`, independent real random variables with `y i t`
-Gaussian of mean `α_i` (arbitrary reals) and variance `σ² > 0`. Then the difference-based estimate
-`σ̃²_n = (1 / (2n)) ∑_{i < n} (y_{i1} - y_{i2})² = 2 σ̂²_n` converges to `σ²` almost surely.
-
-Sources: J. Neyman and E. L. Scott, "Consistent estimates based on partially consistent
-observations", Econometrica 16 (1948) 1–32; derived. -/
-public theorem_wanted conditionalVariance_consistent {Ω : Type*} [MeasurableSpace Ω]
-    (μ : Measure Ω) [IsProbabilityMeasure μ] (α : ℕ → ℝ) (σsq : ℝ≥0) (hσ : 0 < σsq)
-    (y : ℕ → Fin 2 → Ω → ℝ) (hind : iIndepFun (fun p : ℕ × Fin 2 => y p.1 p.2) μ)
-    (hlaw : ∀ i t, μ.map (y i t) = gaussianReal (α i) σsq) :
-    ∀ᵐ ω ∂μ, Tendsto (fun n : ℕ => conditionalVariance (fun (i : Fin n) t => y i t ω)) atTop
-      (𝓝 (σsq : ℝ))
 
 end WantedExt.Probability.Statistics.NeymanScottWanted
