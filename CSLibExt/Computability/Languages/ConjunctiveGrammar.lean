@@ -24,9 +24,16 @@ concatenation of terminal words to a single terminal word.
 
 ## References
 
+* A. Okhotin, *Conjunctive grammars*, Journal of Automata, Languages and Combinatorics
+  6(4) (2001), 519–535, for the grammar and its rewriting semantics.
+* A. Okhotin, *Conjunctive grammars and systems of language equations*, Programming and
+  Computer Software 28 (2002), 243–249, for the least-solution characterization.
+* A. Jeż, *Conjunctive grammars can generate non-regular unary languages*, International
+  Journal of Foundations of Computer Science 19(3) (2008), 597–615, for the unary example.
 * A. Jeż and A. Okhotin, [Conjunctive grammars over a unary alphabet: undecidability and
   unbounded growth](https://ii.uni.wroc.pl/~aje/prace/CSR2007.pdf#page=3),
   Theory of Computing Systems 46 (2010), 27–58, §2, Definitions 1–3 and Example 2.
+  This is the presentation used here; it credits the original works above.
 -/
 
 @[expose] public section
@@ -89,6 +96,8 @@ structure Grammar (T N : Type*) where
 
 variable {T N : Type*}
 
+namespace Grammar
+
 /-- A contextual rewrite applies a production, joins two terminal words, or contracts
 conjuncts that are identical terminal words. It can occur under either operand of a
 concatenation or of a conjunction. -/
@@ -130,18 +139,12 @@ def eval (V : N → Language T) : Term T N → Language T
   | .cat t u => eval V t * eval V u
   | .conj t u => eval V t ⊓ eval V u
 
-private theorem cat_mono {L L' M M' : Language T} (hL : L ≤ L') (hM : M ≤ M') :
-    L * M ≤ L' * M' := by
-  intro w hw
-  obtain ⟨u, hu, v, hv, huv⟩ := Language.mem_mul.mp hw
-  exact Language.mem_mul.mpr ⟨u, hL hu, v, hM hv, huv⟩
-
 private theorem eval_mono {V W : N → Language T} (h : V ≤ W) (t : Term T N) :
     eval V t ≤ eval W t := by
   induction t with
   | word => exact le_rfl
   | nonterminal A => exact h A
-  | cat _ _ ht hu => exact cat_mono ht hu
+  | cat _ _ ht hu => exact mul_le_mul' ht hu
   | conj _ _ ht hu => exact inf_le_inf ht hu
 
 /-- The language-equation operator takes, at each nonterminal, the union of the interpreted
@@ -164,8 +167,8 @@ private theorem eval_le_of_step {G : Grammar T N} {V : N → Language T}
       subst w
       exact Language.append_mem_mul (Set.mem_singleton u) (Set.mem_singleton v)
   | contract w => exact le_inf le_rfl le_rfl
-  | catLeft _ _ ih => exact cat_mono ih le_rfl
-  | catRight _ _ ih => exact cat_mono le_rfl ih
+  | catLeft _ _ ih => exact mul_le_mul' ih le_rfl
+  | catRight _ _ ih => exact mul_le_mul' le_rfl ih
   | conjLeft _ _ ih => exact inf_le_inf ih le_rfl
   | conjRight _ _ ih => exact inf_le_inf le_rfl ih
 
@@ -216,7 +219,8 @@ private theorem derives_preFixed (G : Grammar T N) :
   exact (ReflTransGen.single (Step.rule r hr)).trans (eval_termLanguage_le r.rhs hwr)
 
 /-- The assignment of derivable terminal words to each nonterminal is the least fixed point
-of the grammar's language-equation operator, ordered by inclusion at every nonterminal. -/
+of the grammar's language-equation operator, ordered by inclusion at every nonterminal.
+This is Okhotin's least-solution characterization (2002). -/
 theorem nonterminalLanguages_eq_lfp (G : Grammar T N) :
     (fun A => termLanguage G (.nonterminal A)) = (equations G).lfp := by
   have hfix : equations G (equations G).lfp ≤ (equations G).lfp :=
@@ -225,7 +229,7 @@ theorem nonterminalLanguages_eq_lfp (G : Grammar T N) :
     (OrderHom.lfp_le _ (derives_preFixed G))
 
 /-- For every term, its language of derivable terminal words equals its interpretation under
- the least assignment solving the language equations. -/
+the least assignment solving the language equations. -/
 theorem termLanguage_eq_eval_lfp (G : Grammar T N) (s : Term T N) :
     termLanguage G s = eval (equations G).lfp s := by
   apply le_antisymm
@@ -282,12 +286,13 @@ def singletonRule (T N : Type*) : ContextFreeRule T N ↪ Rule T N where
 
 /-- Embed a context-free grammar with finite terminal and nonterminal alphabets and at least
 one terminal by keeping all its productions as one-conjunct rules. -/
-def ofContextFree (g : ContextFreeGrammar T) (ht : Finite T) (he : Nonempty T) (hn : Finite g.NT) :
-    Grammar T g.NT := ⟨ht, he, hn, g.initial, g.rules.map (singletonRule T g.NT)⟩
+def ofContextFree (g : ContextFreeGrammar T) [Finite T] [Nonempty T] [Finite g.NT] :
+    Grammar T g.NT :=
+  ⟨inferInstance, inferInstance, inferInstance, g.initial, g.rules.map (singletonRule T g.NT)⟩
 
-private theorem preFixed_ofContextFree_iff (g : ContextFreeGrammar T) (ht : Finite T)
-    (he : Nonempty T) (hn : Finite g.NT) (V : g.NT → Language T) :
-    equations (ofContextFree g ht he hn) V ≤ V ↔ Cslib.Language.IsValuation g V := by
+private theorem preFixed_ofContextFree_iff (g : ContextFreeGrammar T) [Finite T]
+    [Nonempty T] [Finite g.NT] (V : g.NT → Language T) :
+    (ofContextFree g).equations V ≤ V ↔ Cslib.Language.IsValuation g V := by
   constructor
   · intro h r hr w hw
     apply h r.input
@@ -304,38 +309,28 @@ private theorem preFixed_ofContextFree_iff (g : ContextFreeGrammar T) (ht : Fini
     rw [eval_ofForm] at hwr
     exact hwr
 
-/-- Turning every production of a finite context-free grammar into a single conjunct
-preserves its language over the same terminal alphabet. -/
-theorem language_ofContextFree (g : ContextFreeGrammar T) (ht : Finite T) (he : Nonempty T)
-    (hn : Finite g.NT) : language (ofContextFree g ht he hn) = g.language := by
-  let G := ofContextFree g ht he hn
+/-- Turning every production of a finite context-free grammar with at least one terminal
+into a single conjunct preserves its language. -/
+theorem language_ofContextFree (g : ContextFreeGrammar T) [Finite T] [Nonempty T]
+    [Finite g.NT] : (ofContextFree g).language = g.language := by
+  let G := ofContextFree g
   change termLanguage G (.nonterminal g.initial) = _
   rw [termLanguage_eq_eval_lfp, eval]
   apply le_antisymm
-  · have h := (preFixed_ofContextFree_iff g ht he hn _).mpr
-      Cslib.Language.isValuation_languageFrom
+  · have h := (preFixed_ofContextFree_iff g _).mpr Cslib.Language.isValuation_languageFrom
     exact (OrderHom.lfp_le _ h) g.initial
   · exact Cslib.Language.language_le_of_valuation
-      ((preFixed_ofContextFree_iff g ht he hn _).mp (le_of_eq (OrderHom.map_lfp (equations G))))
+      ((preFixed_ofContextFree_iff g _).mp (le_of_eq (OrderHom.map_lfp (equations G))))
 
-/-- The equivalence identifying words over a singleton alphabet with their lengths. -/
-def unaryWordEquiv (a : T) (h : ∀ b : T, b = a) : List T ≃ ℕ where
-  toFun := List.length
-  invFun n := List.replicate n a
-  left_inv w := by
-    induction w with
-    | nil => rfl
-    | cons b w ih =>
-      change List.replicate w.length a = w at ih
-      change List.replicate (w.length + 1) a = b :: w
-      rw [List.replicate_succ, ih, h b]
-  right_inv n := List.length_replicate
+end Grammar
+
+open Grammar
 
 private def powerMultiple (a n : ℕ) : Prop := ∃ k : ℕ, n = a * 4 ^ k
 
 private def powerSum (a b n : ℕ) : Prop := ∃ i j : ℕ, n = a * 4 ^ i + b * 4 ^ j
 
--- Normalize a two-term sum by factoring the smaller power. The gap is at least one.
+-- Factor out the smaller power. Equal exponents combine directly; otherwise the gap is positive.
 private theorem powerSum_forms {a b n : ℕ} (h : powerSum a b n) :
     (∃ i : ℕ, n = (a + b) * 4 ^ i) ∨
       (∃ i j : ℕ, n = (a + b * 4 ^ (j + 1)) * 4 ^ i) ∨
@@ -447,9 +442,9 @@ private theorem pow4_of_33_12 {n : ℕ} (h33 : powerSum 3 3 n) (h12 : powerSum 1
   · exact (different_low_digits (by decide) (by decide) (by decide) (h.symm.trans e)).elim
   · exact (different_low_digits (by decide) (by decide) (by decide) (h.symm.trans e)).elim
 
-/-- Jeż's unary conjunctive grammar from Example 2 of Jeż–Okhotin. Its nonterminals
-`0`, `1`, `2`, and `3` represent the base-four strings `1`, `2`, `3`, and `12` followed
-by zeros, respectively. The start nonterminal is `0`. -/
+/-- Jeż's unary conjunctive grammar from his 2008 construction, in the presentation of
+Example 2 of Jeż–Okhotin. Its nonterminals `0`, `1`, `2`, and `3` represent the base-four
+strings `1`, `2`, `3`, and `12` followed by zeros, respectively. The start nonterminal is `0`. -/
 def powersOfFourGrammar : Grammar Unit (Fin 4) where
   finiteTerminals := inferInstance
   nonemptyTerminals := inferInstance
@@ -473,9 +468,6 @@ private def digit (A : Fin 4) : ℕ :=
 
 private def digitLanguage (A : Fin 4) : Language Unit := {w | powerMultiple (digit A) w.length}
 
-private theorem length_injective : Function.Injective (List.length : List Unit → ℕ) :=
-  (unaryWordEquiv () (fun a => Subsingleton.elim a ())).injective
-
 private theorem eval_pair (V : Fin 4 → Language Unit) (A B : Fin 4) (w : List Unit) :
     w ∈ Cslib.Language.evalForm V [.nonterminal A, .nonterminal B] ↔ w ∈ V A * V B := by
   simp only [Cslib.Language.evalForm_cons, Cslib.Language.evalForm_nil,
@@ -491,7 +483,7 @@ private theorem eval_pair_digits (A B : Fin 4) (w : List Unit) :
   · rintro ⟨i, j, hij⟩
     refine ⟨List.replicate (digit A * 4 ^ i) (), ⟨i, List.length_replicate⟩,
       List.replicate (digit B * 4 ^ j) (), ⟨j, List.length_replicate⟩, ?_⟩
-    apply length_injective
+    apply List.length_injective
     simp only [List.length_append, List.length_replicate, hij]
 
 private theorem eval_terminal_length (V : Fin 4 → Language Unit) (n : ℕ) (w : List Unit) :
@@ -504,7 +496,7 @@ private theorem eval_terminal_length (V : Fin 4 → Language Unit) (n : ℕ) (w 
   · rintro rfl
     exact List.length_replicate
   · intro he
-    exact length_injective (he.trans List.length_replicate.symm)
+    exact List.length_injective (he.trans List.length_replicate.symm)
 
 private theorem digits_preFixed : equations powersOfFourGrammar digitLanguage ≤ digitLanguage := by
   intro A w hw
@@ -540,7 +532,7 @@ private theorem powerPair_mem {A B : Fin 4} {i j n : ℕ} (hi : unaryWord i ∈ 
     unaryWord n ∈ Cslib.Language.evalForm powerSolution [.nonterminal A, .nonterminal B] := by
   apply (eval_pair _ _ _ _).mpr
   refine Language.mem_mul.mpr ⟨_, hi, _, hj, ?_⟩
-  apply length_injective
+  apply List.length_injective
   simp only [List.length_append, List.length_replicate, hn]
 
 private theorem powerRule_pairs {A P Q R S : Fin 4} {p q r s n : ℕ}
@@ -592,7 +584,7 @@ private theorem digits_solution : powerSolution = digitLanguage := by
   intro A w hw
   obtain ⟨k, hk⟩ : powerMultiple (digit A) w.length := hw
   have he : unaryWord (digit A * 4 ^ k) = w :=
-    length_injective (List.length_replicate.trans hk.symm)
+    List.length_injective (List.length_replicate.trans hk.symm)
   rw [← he]
   have hc : ∀ A : Fin 4, A = 0 ∨ A = 1 ∨ A = 2 ∨ A = 3 := by decide
   obtain h | h | h | h := hc A <;> subst A
@@ -605,7 +597,7 @@ private theorem digits_solution : powerSolution = digitLanguage := by
 
 /-- A word over the singleton alphabet belongs to the language of Jeż's grammar if and
 only if its length is a nonnegative integral power of four, including length one. -/
-theorem mem_language_powersOfFour_iff (w : List Unit) :
+theorem mem_language_powersOfFourGrammar_iff (w : List Unit) :
     w ∈ language powersOfFourGrammar ↔ ∃ k : ℕ, w.length = 4 ^ k := by
   change w ∈ termLanguage powersOfFourGrammar (.nonterminal 0) ↔ _
   rw [termLanguage_eq_eval_lfp, eval]
@@ -617,7 +609,8 @@ theorem mem_language_powersOfFour_iff (w : List Unit) :
 /-- The unary language of Jeż's power-of-four grammar is not regular: pumping a nonempty
 part of a sufficiently long accepted word just once gives a length strictly between
 successive powers of four. -/
-theorem language_powersOfFour_not_regular : ¬(language powersOfFourGrammar).IsRegular := by
+theorem not_isRegular_language_powersOfFourGrammar :
+    ¬powersOfFourGrammar.language.IsRegular := by
   rintro ⟨σ, inst, M, hM⟩
   let _ : Fintype σ := inst
   let k := Fintype.card σ
@@ -630,7 +623,7 @@ theorem language_powersOfFour_not_regular : ¬(language powersOfFourGrammar).IsR
       omega
   let x := unaryWord (4 ^ k)
   have hx : x ∈ M.accepts := by
-    rw [hM, mem_language_powersOfFour_iff]
+    rw [hM, mem_language_powersOfFourGrammar_iff]
     exact ⟨k, List.length_replicate⟩
   have hxlen : x.length = 4 ^ k := List.length_replicate
   obtain ⟨u, v, w, hsplit, hsize, hv, hsub⟩ := M.pumping_lemma hx (hxlen ▸ bound k)
@@ -644,7 +637,7 @@ theorem language_powersOfFour_not_regular : ¬(language powersOfFourGrammar).IsR
     rw [← hM]
     exact hsub (Language.append_mem_mul
       (Language.append_mem_mul (Set.mem_singleton u) hvv) (Set.mem_singleton w))
-  obtain ⟨j, hj⟩ := (mem_language_powersOfFour_iff _).mp hnew
+  obtain ⟨j, hj⟩ := (mem_language_powersOfFourGrammar_iff _).mp hnew
   have hvpos : 0 < v.length := by
     cases v with
     | nil => exact (hv rfl).elim
