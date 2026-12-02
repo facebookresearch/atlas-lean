@@ -28,7 +28,7 @@ it states $\underline G_k(\rho) \le G_k(\rho)$ for every $k \ge 0$ and $\rho \le
 
 ## Expansion
 
-$G_k$ is non-decreasing in $\rho$, so $r \mapsto G_{k-1}(\rho/r)$ is non-increasing, and the sum over $r_1 = 2,\dots,\min(\rho,n)$ is at most the integral of the same function over $[1,\min(\rho,n)]$; an induction on $k$ carries the inequality through the recursion. The upper bound gives conservative $p$-values that protect against false positives, and the source finds the geometric mean of the upper bound and of its lower recursion (3) an accurate (though not guaranteed) approximation. Unlike the gamma approximation, which overstates small $p$-values by orders of magnitude, and unlike exact enumeration or permutation, which become infeasible for large $\rho$ or tiny $p$, these recursions are uniformly fast.
+$G_k$ is non-decreasing in $\rho$, so $r \mapsto G_{k-1}(\rho/r)$ is non-increasing, and the sum over $r_1 = 2,\dots,\min(\rho,n)$ is at most the integral of the same function over $[1,\min(\rho,n)]$; an induction on $k$, which shows the inequality for every $\rho$ (both sides vanish for $\rho < 1$, and $\overline G_{k-1}$ is non-decreasing, so $r \mapsto \overline G_{k-1}(\rho/r)$ is non-increasing too), carries it through the recursion. The upper bound gives conservative $p$-values that protect against false positives, and the source finds the geometric mean of the upper bound and of its lower recursion (3) an accurate (though not guaranteed) approximation. Unlike the gamma approximation, which overstates small $p$-values by orders of magnitude, and unlike exact enumeration or permutation, which become infeasible for large $\rho$ or tiny $p$, these recursions are uniformly fast.
 
 ## Sources
 
