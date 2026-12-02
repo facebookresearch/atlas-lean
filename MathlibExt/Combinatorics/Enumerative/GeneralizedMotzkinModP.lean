@@ -47,6 +47,8 @@ Iterating gives the product over all digits, including for the central trinomial
 * Joel A. Henningsen and Armin Straub, *Generalized Lucas congruences and linear p-schemes*,
   Advances in Applied Mathematics 141 (2022), Article 102409, 20 pp., Corollary 3.1,
   cited by Kohen for the digit-product congruence. https://doi.org/10.1016/j.aam.2022.102409
+* The block append laws generalize `res_mul_pow_add` and `res_pow_sub_one` from
+  `MathlibExt.Combinatorics.Enumerative.A005717ZeroDensity`.
 -/
 
 namespace MetaMathlibExt
@@ -90,7 +92,13 @@ private theorem middleCoeff_append_digit {p : ℕ} (hp : p.Prime)
       exact (hne (Prod.ext hid (by omega))).elim
     · rw [coeff_expand hp.pos, ite_eq_right hj, mul_zero]
 
--- Appending a digit multiplies the two constant coefficients modulo the prime.
+/-- **Single-digit append law for Laurent constant coefficients.** For integer coefficients
+`α`, `β`, `γ`, a prime `p`, and a base-`p` digit `d < p`, the constant coefficient at
+exponent `u * p + d` is the product of the constant coefficients at exponents `u` and `d`
+modulo `p`.
+
+Source: Nadav Kohen, *Density and Symmetry in the Generalized Motzkin Numbers Modulo p*,
+INTEGERS 26 (2026), Article A22, Proposition 4 (pp. 8–9). -/
 public theorem linearLaurent_append_digit (α β γ : ℤ) {p : ℕ} (hp : p.Prime)
     (u d : ℕ) (hd : d < p) :
     let f := linearLaurent α β γ
@@ -109,8 +117,55 @@ public theorem centralTrinomial_append_digit (a b : ℤ) {p : ℕ} (hp : p.Prime
   simp only [centralTrinomial_cast_eq_coeff]
   exact middleCoeff_append_digit hp _ Polynomial.natDegree_quadratic_le u d hd
 
+/-- **Digit-append law for a block.** Let `p > 0` and let `a` be an integer sequence with
+`a 0 = 1`. If appending any single digit less than `p` multiplies the corresponding values
+modulo `p`, the same law holds for a block of `k` digits represented by `v < p ^ k`. -/
+public theorem digitAppend_mul_pow_add {a : ℕ → ℤ} {p : ℕ} (hp : 0 < p) (hzero : a 0 = 1)
+    (digit : ∀ u d, d < p → a (u * p + d) ≡ a u * a d [ZMOD p])
+    (k u v : ℕ) (hv : v < p ^ k) :
+    a (u * p ^ k + v) ≡ a u * a v [ZMOD p] := by
+  induction k generalizing v with
+  | zero =>
+    obtain rfl : v = 0 := by simpa using hv
+    simp [hzero]
+  | succ k ih =>
+    have hdiv : v / p < p ^ k := by
+      rw [Nat.div_lt_iff_lt_mul hp]
+      simpa [pow_succ] using hv
+    have hmod : v % p < p := Nat.mod_lt _ hp
+    have hv' := Nat.div_add_mod' v p
+    calc
+      a (u * p ^ (k + 1) + v) = a ((u * p ^ k + v / p) * p + v % p) := by
+        congr 1
+        rw [pow_succ]
+        nth_rw 1 [← hv']
+        ring
+      _ ≡ a (u * p ^ k + v / p) * a (v % p) [ZMOD p] := digit _ _ hmod
+      _ ≡ a u * a (v / p) * a (v % p) [ZMOD p] := (ih _ hdiv).mul_right _
+      _ ≡ a u * a v [ZMOD p] := by
+        rw [mul_assoc]
+        exact ((digit (v / p) (v % p) hmod).symm.mul_left _).trans (by rw [hv'])
+
+/-- **Digit product of a block of maximal digits.** For a positive base `p`, an integer
+sequence `a` normalized by `a 0 = 1` and obeying the single-digit append law modulo `p`
+satisfies `a (p ^ k - 1) ≡ a (p - 1) ^ k` modulo `p`. -/
+public theorem digitAppend_pow_sub_one {a : ℕ → ℤ} {p : ℕ} (hp : 0 < p) (hzero : a 0 = 1)
+    (digit : ∀ u d, d < p → a (u * p + d) ≡ a u * a d [ZMOD p]) (k : ℕ) :
+    a (p ^ k - 1) ≡ a (p - 1) ^ k [ZMOD p] := by
+  induction k with
+  | zero => simp [hzero]
+  | succ k ih =>
+    have hs := congrArg (· * p) (Nat.sub_add_cancel (Nat.one_le_pow k p hp))
+    rw [Nat.add_mul, Nat.one_mul] at hs
+    have heq : p ^ (k + 1) - 1 = (p ^ k - 1) * p + (p - 1) := by
+      rw [pow_succ]
+      omega
+    rw [heq, pow_succ]
+    exact (digit _ _ (Nat.sub_lt hp Nat.one_pos)).trans (ih.mul_right _)
+
 /-- **Digit decomposition without a carry for shifted sums.** Let `a` be an integer sequence
-whose values multiply modulo the prime `p` when a base-`p` digit is appended. Form `n` by
+with `a 0 = 1` whose values multiply modulo the prime `p` when a base-`p` digit is appended.
+Form `n` by
 appending `m < p`, a block of `k` digits `p - 1`, and a last digit `d` to `q`. If `d + h < p`,
 then the sum with weights `c` over the shifts from `0` through `h` is congruent to the same sum
 at `d` times the prefix factor. The factor is the value at `(n - d) / p`, or equivalently
@@ -118,33 +173,28 @@ at `d` times the prefix factor. The factor is the value at `(n - d) / p`, or equ
 public theorem linearCombination_no_carry_of_append_digit {a : ℕ → ℤ}
     (c : ℕ → ℤ) (h p q m k n₀ n : ℕ) (hp : p.Prime) (hm : m < p) (hsmall : n₀ + h < p)
     (hn : n = ((q * p + m) * p ^ k + (p ^ k - 1)) * p + n₀)
+    (hzero : a 0 = 1)
     (digit : ∀ u d, d < p → a (u * p + d) ≡ a u * a d [ZMOD p]) :
     let b := fun r : ℕ => ∑ i ∈ Finset.range (h + 1), c i * a (r + i)
     (b n ≡ a q * a m * a (p - 1) ^ k * b n₀ [ZMOD p]) ∧
       (b n ≡ a ((n - n₀) / p) * b n₀ [ZMOD p]) := by
   intro b
-  let highDigits (j : ℕ) := (q * p + m) * p ^ j + (p ^ j - 1)
-  have hHighDigits (j : ℕ) : a (highDigits j) ≡ a q * a m * a (p - 1) ^ j [ZMOD p] := by
-    induction j with
-    | zero => simpa [highDigits] using digit q m hm
-    | succ j ih =>
-      have hpow := Nat.sub_add_cancel (Nat.one_le_pow j p hp.pos)
-      have hmul := congrArg (· * p) hpow
-      simp only [Nat.add_mul, Nat.one_mul] at hmul
-      have hs : highDigits (j + 1) = highDigits j * p + (p - 1) := by
-        simp only [highDigits, pow_succ, Nat.add_mul, Nat.mul_assoc]
-        omega
-      rw [hs, pow_succ, ← mul_assoc]
-      exact (digit _ _ (Nat.sub_lt hp.pos Nat.one_pos)).trans (ih.mul_right _)
-  have hshift : b n ≡ a (highDigits k) * b n₀ [ZMOD p] := by
+  let highDigits := (q * p + m) * p ^ k + (p ^ k - 1)
+  have hblock := digitAppend_mul_pow_add hp.pos hzero digit k (q * p + m) (p ^ k - 1)
+    (Nat.sub_lt (pow_pos hp.pos _) Nat.one_pos)
+  have hprefix : a highDigits ≡ a q * a m * a (p - 1) ^ k [ZMOD p] := by
+    refine hblock.trans ?_
+    exact ((digit q m hm).mul_right _).trans
+      ((digitAppend_pow_sub_one hp.pos hzero digit k).mul_left _)
+  have hshift : b n ≡ a (highDigits) * b n₀ [ZMOD p] := by
     dsimp only [b]
     rw [Finset.mul_sum]
     apply Int.ModEq.sum
     intro i hi
     have hi' := Finset.mem_range.mp hi
-    rw [show n + i = highDigits k * p + (n₀ + i) by rw [hn, Nat.add_assoc]]
-    simpa only [mul_left_comm] using (digit (highDigits k) (n₀ + i) (by omega)).mul_left (c i)
-  refine ⟨hshift.trans ((hHighDigits k).mul_right _), ?_⟩
+    rw [show n + i = highDigits * p + (n₀ + i) by rw [hn, Nat.add_assoc]]
+    simpa only [mul_left_comm] using (digit (highDigits) (n₀ + i) (by omega)).mul_left (c i)
+  refine ⟨hshift.trans (hprefix.mul_right _), ?_⟩
   simpa only [hn, Nat.add_sub_cancel, Nat.mul_div_cancel _ hp.pos, highDigits] using hshift
 
 set_option linter.unusedVariables false in
@@ -175,7 +225,8 @@ public theorem constantTermLinearCombination_small_last_digit
         (∑ i ∈ Finset.range (h + 1), c i * a (n₀ + i)) [ZMOD p]) ∧
       (b n ≡ a ((n - n₀) / p) * b n₀ [ZMOD p]) := by
   exact linearCombination_no_carry_of_append_digit (a := fun r => (linearLaurent α β γ ^ r).coeff 0)
-    c h p q m k n₀ n hp hm (by omega) hn (linearLaurent_append_digit α β γ hp)
+    c h p q m k n₀ n hp hm (by omega) hn
+    (by rw [pow_zero, AddMonoidAlgebra.coeff_one_zero]) (linearLaurent_append_digit α β γ hp)
 
 -- Repeatedly detach the least significant digit, starting from the empty product at zero.
 private theorem digit_product_of_append_digit {p : ℕ} (hp : p.Prime) {a : ℕ → ℤ}
@@ -342,9 +393,7 @@ public theorem centralTrinomial_prime_minus_one_sq
     have hQ : Q = Polynomial.C B * X := by simp [Q, hA]
     rw [hQ, mul_pow, ← (Polynomial.C (R := ZMod p)).map_pow, Polynomial.coeff_C_mul,
       Polynomial.coeff_X_pow, ite_eq_left rfl, mul_one, ZMod.pow_card_sub_one_eq_one hB, one_pow]
-  have htwo : (2 : ZMod p) ≠ 0 := by
-    exact fun h => (not_le_of_gt hp2) (Nat.le_of_dvd (by decide)
-      ((ZMod.natCast_eq_zero_iff 2 p).mp h))
+  have htwo : (2 : ZMod p) ≠ 0 := Ring.two_ne_zero (by rw [ZMod.ringChar_zmod_n]; omega)
   let : NeZero (2 : ZMod p) := ⟨htwo⟩
   have hQdeg : Q.natDegree ≤ 2 := Polynomial.natDegree_quadratic_le
   have htop : (Q ^ (p - 1)).coeff (2 * (p - 1)) = 1 := by
@@ -395,7 +444,7 @@ public theorem centralTrinomial_prime_minus_one_sq
 
 -- Characteristic `p` gives a repeating `1, -1, 0` coefficient pattern below degree `p`.
 -- At degree `p`, the `p`th power itself has coefficient one.
-public theorem centralTrinomial_one_one_prime_coeffs (p : ℕ) [Fact p.Prime] :
+private theorem centralTrinomial_one_one_prime_coeffs (p : ℕ) [Fact p.Prime] :
     (centralTrinomial 1 1 p : ZMod p) = 1 ∧
       (centralTrinomial 1 1 (p - 1) : ZMod p) =
         if (p - 1) % 3 = 0 then 1 else if (p - 1) % 3 = 1 then -1 else 0 := by
@@ -463,8 +512,7 @@ public theorem prime_dvd_motzkin_prime_minus_two_iff
     decide
   let : Fact p.Prime := ⟨hp⟩
   obtain ⟨hpcoeff, hprev⟩ := centralTrinomial_one_one_prime_coeffs p
-  have h₂ : (2 : ZMod p) ≠ 0 := fun h =>
-    (not_le_of_gt hp₂) (Nat.le_of_dvd (by decide) ((ZMod.natCast_eq_zero_iff 2 p).mp h))
+  have h₂ : (2 : ZMod p) ≠ 0 := Ring.two_ne_zero (by rw [ZMod.ringChar_zmod_n]; omega)
   have idx₂ : p - 2 + 2 = p := Nat.sub_add_cancel hp.two_le
   have idx₁ : p - 2 + 1 = p - 1 := by omega
   have idx₀ : ((p - 2 : ℕ) : ZMod p) = -2 := by
@@ -544,8 +592,7 @@ public theorem generalizedMotzkin_zero_digit_below_prime_minus_two
         t q * (2 * A ^ 2 * (generalizedMotzkin a b n₀ : ZMod p)) := by
       rw [hrel, hrel n₀, hsplit n₀ (by omega), hshift 1 (by decide), hshift 2 (by decide)]
       ring
-    have htwo : (2 : ZMod p) ≠ 0 := fun h =>
-      (not_le_of_gt hp2) (Nat.le_of_dvd (by decide) ((ZMod.natCast_eq_zero_iff 2 p).mp h))
+    have htwo : (2 : ZMod p) ≠ 0 := Ring.two_ne_zero (by rw [ZMod.ringChar_zmod_n]; omega)
     have hscale : 2 * A ^ 2 ≠ 0 := mul_ne_zero htwo (pow_ne_zero _ ha)
     rw [← mul_eq_zero_iff_left hscale, hfac, mul_eq_zero_iff_left hq, mul_eq_zero_iff_left hscale]
 

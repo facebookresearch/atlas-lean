@@ -46,7 +46,7 @@ private theorem linearCombination_digit_decomposition_of_append_digit
   intro b C
   have hCp : C ≤ p - n₀ - 1 := min_le_right ..
   have hlow := (linearCombination_no_carry_of_append_digit c C p q m k n₀ n
-    hp (by omega) (by omega) hn digit).1
+    hp (by omega) (by omega) hn a_zero digit).1
   let highDigits (j : ℕ) := (q * p + m) * p ^ j + (p ^ j - 1)
   have hdisj : Disjoint (Finset.range (C + 1)) (Finset.Icc (p - n₀) h) := by
     rw [Finset.disjoint_left]
@@ -60,23 +60,18 @@ private theorem linearCombination_digit_decomposition_of_append_digit
     simp only [Finset.mem_union, Finset.mem_range, Finset.mem_Icc]
     dsimp only [C]
     omega
-  -- After the carry, the trailing block consists of zero digits.
-  have hzero (v j : ℕ) : a (v * p ^ j) ≡ a v [ZMOD p] := by
-    induction j with
-    | zero => simp
-    | succ j ih =>
-      rw [pow_succ, ← Nat.mul_assoc]
-      have hstep := digit (v * p ^ j) 0 hp.pos
-      rw [Nat.add_zero, a_zero, mul_one] at hstep
-      exact hstep.trans ih
   let u := (q * p + m + 1) * p ^ k
   have hpow : 1 ≤ p ^ k := Nat.one_le_pow k p hp.pos
   have hu : highDigits k + 1 = u := by
     dsimp only [highDigits, u]
     rw [Nat.add_one_mul]
     omega
-  have hhigh : a u ≡ a q * a (m + 1) [ZMOD p] :=
-    (hzero _ _).trans (digit q (m + 1) (by omega))
+  -- After the carry the entire trailing block is zero.
+  have hzero : a u ≡ a (q * p + m + 1) [ZMOD p] := by
+    simpa only [u, Nat.add_zero, a_zero, mul_one] using
+      digitAppend_mul_pow_add hp.pos a_zero digit k (q * p + m + 1) 0 (pow_pos hp.pos _)
+  have hhigh : a u ≡ a q * a (m + 1) [ZMOD p] := by
+    exact hzero.trans (by simpa only [Nat.add_assoc] using digit q (m + 1) (by omega))
   have hcarry : (∑ i ∈ Finset.Icc (p - n₀) h, c i * a (n + i)) ≡ a q * a (m + 1) *
       (∑ i ∈ Finset.Icc (p - n₀) h, c i * a (i - (p - n₀))) [ZMOD p] := by
     rw [Finset.mul_sum]
@@ -110,7 +105,7 @@ where the last sum is empty when $h < p - n_0$.
 Source: Nadav Kohen, *Density and Symmetry in the Generalized Motzkin Numbers Modulo p*,
 INTEGERS 26 (2026), Article A22, Lemma 1. -/
 public theorem constantTermLinearCombination_digit_decomposition
-    (α β γ : ℤ) (_hdegree : α ≠ 0 ∨ γ ≠ 0) (c : ℕ → ℤ)
+    (α β γ : ℤ) (hdegree : α ≠ 0 ∨ γ ≠ 0) (c : ℕ → ℤ)
     (h p q m k n₀ n : ℕ) (hp : p.Prime) (hph : h < p)
     (hm : m < p) (hn₀ : n₀ < p) (hmne : m ≠ p - 1)
     (hn : n = ((q * p + m) * p ^ k + (p ^ k - 1)) * p + n₀) :
@@ -123,8 +118,9 @@ public theorem constantTermLinearCombination_digit_decomposition
         a (m + 1) *
           (∑ i ∈ Finset.Icc (p - n₀) h, c i * a (i - (p - n₀))))
       [ZMOD p] := by
-  -- The retained degree condition is not needed by the digit-append law.
   intro a b C
+  -- Preserve the source's named degree assumption; the append law is valid more generally.
+  have _ := hdegree
   have hzero : a 0 = 1 := by
     simp only [a, pow_zero, AddMonoidAlgebra.coeff_one_zero]
   exact linearCombination_digit_decomposition_of_append_digit a hzero c h p q m k n₀ n
