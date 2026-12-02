@@ -98,26 +98,6 @@ private theorem cramer_pdMatrix (p q f : Fin 4 → ℝ) :
   ext i j
   fin_cases j <;> simp [pdMatrix, updateCol]
 
-/-- **Press–Dyson determinant lemma** (Press and Dyson 2012, eqs. (4)–(6)). For memory-one
-strategies `p, q` (components in `[0, 1]`), every stationary distribution `v` of `M(p, q)` with
-`D(p, q, 1) ≠ 0`, and every `f : Fin 4 → ℝ`, `v · f = D(p, q, f) / D(p, q, 1)`.
-
-Source: Press and Dyson (2012), "Zero-determinant strategies", eqs. (4)–(6). -/
-public theorem dotProduct_eq_div_pdDet {p q : Fin 4 → ℝ} (hp : IsStrategy p)
-    (hq : IsStrategy q) {v : Fin 4 → ℝ} (hv : IsStationary (markovMatrix p q) v)
-    (hD : pdDet p q 1 ≠ 0) (f : Fin 4 → ℝ) : v ⬝ᵥ f = pdDet p q f / pdDet p q 1 := by
-  have _ := hp
-  have _ := hq
-  have h := congrArg (fun w => v ⬝ᵥ w) (mulVec_cramer (pdMatrix p q 1) f)
-  rw [dotProduct_mulVec, stationary_vecMul_pdMatrix hv, dotProduct_smul,
-    smul_eq_mul] at h
-  have hc : (![0, 0, 0, 1] : Fin 4 → ℝ) ⬝ᵥ cramer (pdMatrix p q 1) f =
-      pdDet p q f := by
-    simpa [dotProduct, Fin.sum_univ_succ] using cramer_pdMatrix p q f
-  rw [hc] at h
-  apply (eq_div_iff hD).2
-  simpa only [pdDet, pdMatrix, mul_comm] using h.symm
-
 end WantedExt.Biology.Ecology.ZeroDeterminantStrategyWanted
 
 namespace Domains.Biology.Ecology.ZeroDeterminantStrategyDotProductEqDivPdDet
@@ -145,5 +125,25 @@ theorem isStrategy_iff_bounds {p : Fin 4 → ℝ} :
     exact ⟨fun i => (hp i).1, fun i => (hp i).2⟩
   · rintro ⟨h₀, h₁⟩ i
     exact ⟨h₀ i, h₁ i⟩
+
+/-- **Press–Dyson determinant lemma** (Press and Dyson 2012, eqs. (4)–(6)). For memory-one
+strategies `p, q` (components in `[0, 1]`), every stationary distribution `v` of `M(p, q)` with
+`D(p, q, 1) ≠ 0`, and every `f : Fin 4 → ℝ`, `v · f = D(p, q, f) / D(p, q, 1)`.
+
+Source: Press and Dyson (2012), "Zero-determinant strategies", eqs. (4)–(6). -/
+public theorem dotProduct_eq_div_pdDet {p q : Fin 4 → ℝ} (hp : IsStrategy p)
+    (hq : IsStrategy q) {v : Fin 4 → ℝ} (hv : IsStationary (markovMatrix p q) v)
+    (hD : pdDet p q 1 ≠ 0) (f : Fin 4 → ℝ) : v ⬝ᵥ f = pdDet p q f / pdDet p q 1 := by
+  have _ := hp
+  have _ := hq
+  have h := congrArg (fun w => v ⬝ᵥ w) (mulVec_cramer (pdMatrix p q 1) f)
+  rw [dotProduct_mulVec, stationary_vecMul_pdMatrix hv, dotProduct_smul,
+    smul_eq_mul] at h
+  have hc : (![0, 0, 0, 1] : Fin 4 → ℝ) ⬝ᵥ cramer (pdMatrix p q 1) f =
+      pdDet p q f := by
+    simpa [dotProduct, Fin.sum_univ_succ] using cramer_pdMatrix p q f
+  rw [hc] at h
+  apply (eq_div_iff hD).2
+  simpa only [pdDet, pdMatrix, mul_comm] using h.symm
 
 end Domains.Biology.Ecology.ZeroDeterminantStrategyDotProductEqDivPdDet
